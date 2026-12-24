@@ -128,6 +128,23 @@ int main(void) {
     CHECK(coop_ldn_connect_private(S, netcfg, sec, sp, us, 1, 0) == 0 && coop_ldn_state(S) == COOP_LS_STATION_CONNECTED, "WhiteList with the station (its device, any node): joins");
     coop_ldn_ipv4(S, &ips, &mask); coop_ldn_ipv4(H, &iph, &mask);
 
+    // GetNetworkInfo with NodeLatestUpdate (8 bytes a node, the change first): each change is told once; a station outside a network gets the state's error, never a read of nothing
+    static uint8_t ni[0x480]; uint8_t up[8 * 8];
+#define UP(k) up[(k) * 8]
+    CHECK(coop_ldn_network_info_latest(H, ni, up, 8) == 0 && UP(0) == 1 && UP(1) == 1 && !UP(2) && ni[0x67] == 2, "the host is told of itself and of the station");
+    CHECK(coop_ldn_network_info_latest(H, ni, up, 8) == 0 && !UP(0) && !UP(1), "and only once");
+    CHECK(coop_ldn_network_info_latest(S, ni, up, 8) == 0 && UP(0) == 1 && UP(1) == 1, "the station that joined is told of both");
+    CHECK(coop_ldn_network_info_latest(H, ni, up, 9) == COOP_LDN_INVALID_ARGUMENT && coop_ldn_network_info_latest(H, ni, NULL, 8) == COOP_LDN_INVALID_ARGUMENT, "more than 8 nodes or no buffer: refused");
+    assert(coop_ldn_disconnect(S) == 0);
+    memset(up, 0xEE, sizeof up);
+    CHECK(coop_ldn_state(S) == COOP_LS_STATION && coop_ldn_network_info_latest(S, ni, up, 8) == COOP_LDN_INVALID_STATE && !UP(0) && !UP(7), "a station that only looks for networks: the state's error, no change");
+    for (int i = 0; i < 50 && H->info[0x67] != 1; i++) usleep(100000);
+    CHECK(coop_ldn_connect_private(S, netcfg, sec, sp, us, 1, 0) == 0, "joins again");
+    CHECK(coop_ldn_network_info_latest(H, ni, up, 8) == 0 && !UP(0) && UP(1) == 3, "left and came back between two calls: both");
+    CHECK(coop_ldn_clear_accept_filter(S) == COOP_LDN_INVALID_STATE && coop_ldn_clear_accept_filter(H) == 0 && H->nfilter == 0, "ClearAcceptFilter: the host's only");
+    assert(coop_ldn_add_accept_filter(H, smac) == 0);   // back for the checks below
+    coop_ldn_ipv4(S, &ips, &mask); coop_ldn_ipv4(H, &iph, &mask);
+
     // The datagram sockets: connect (default destination, only the peer's datagrams), getpeername, FIONREAD / FIONBIO, fcntl's O_NONBLOCK 0x800
     int hs = coop_vnet_socket(H, 2, 2, 17), hs2 = coop_vnet_socket(H, 2, 2, 17), ss = coop_vnet_socket(S, 2, 2, 17);
     assert(hs >= COOP_FD_BASE && hs2 >= COOP_FD_BASE && ss >= COOP_FD_BASE);

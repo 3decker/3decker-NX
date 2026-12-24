@@ -660,7 +660,7 @@ static void station_frame(coop_node *n, peer *p, int type, const uint8_t *b, siz
             break;
         }
         n->self = b[0]; n->token = get64(b + 1);
-        memcpy(n->info, info, LDN_NETINFO); n->have_info = 1; n->info_gen++;
+        memcpy(n->info, info, LDN_NETINFO); cldn_note_nodes(n, 1); n->have_info = 1; n->info_gen++;
         n->subnet = get32(n->info + 0x68) & 0xFFFFFF00u;   // node 0's address
         n->upi = idx;
         n->udp_ok = 0; n->next_uhello = now; n->uhello_until = now + UHELLO_FOR_MS;
@@ -685,7 +685,7 @@ static void station_frame(coop_node *n, peer *p, int type, const uint8_t *b, siz
                 if (n->bad_input <= 8) coop_logf(n, "mp: host %s sent a NetworkInfo update the game must not read: ignored", peer_tag(p, t, sizeof t));
                 break;
             }
-            memcpy(n->info, info, LDN_NETINFO); n->info_gen++; cldn_notify(n);
+            memcpy(n->info, info, LDN_NETINFO); cldn_note_nodes(n, 0); n->info_gen++; cldn_notify(n);
         }
         break;
     case M_KICK:

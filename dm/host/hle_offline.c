@@ -74,6 +74,19 @@ HLE_FORCE("_ZN2nn3ldn16GetNetworkConfigEPNS0_13NetworkConfigE", "local wireless:
 // Initialize makes (hooked above): a null read (Super Smash Bros. Ultimate calls it right after Initialize)
 HLE_FORCE("_ZN2nn3ldn32SetWirelessControllerRestrictionENS0_29WirelessControllerRestrictionE", "local wireless: wireless controllers alongside it; nothing to set, reports success with the co-op module, else cut", Result, h_ldn_WlCtl, int r) {
     LDN_N; (void)r; int64_t r_ = cn ? (int64_t)RES_OK : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
+// The SDK's other forms of the calls above. Each one reads the service object of the SDK's own Initialize too: unhooked, a null read (It Takes Two reads the NetworkInfo with the node
+// changes while it looks for a nearby player: sdk+0x2fa2c4, report #681). NodeLatestUpdate is 8 bytes, the change in the first
+HLE_FORCE("_ZN2nn3ldn14GetNetworkInfoEPNS0_11NetworkInfoEPNS0_16NodeLatestUpdateEi", "local wireless, with the node changes since the last call: the co-op module's, else cut", Result, h_ldn_NetInfoUpd,
+          void *o, void *u, int max) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_network_info_latest(cn, o, u, max) : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
+HLE_FORCE("_ZN2nn3ldn7ConnectERKNS0_11NetworkInfoERKNS0_14SecurityConfigERKNS0_10UserConfigEi", "local wireless: the co-op module's, else cut", Result, h_ldn_Connect4,
+          const void *a, const void *b, const void *c, int v) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_connect(cn, a, b, c, v, 1) : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }   // 1: the option the SDK gives when the game names none
+HLE_FORCE("_ZN2nn3ldn14ConnectPrivateERKNS0_13NetworkConfigERKNS0_14SecurityConfigERKNS0_17SecurityParameterERKNS0_10UserConfigEi", "local wireless: the co-op module's, else cut",
+          Result, h_ldn_ConnectP5, const void *a, const void *b, const void *c, const void *d, int v) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_connect_private(cn, a, b, c, d, v, 1) : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
+HLE_FORCE("_ZN2nn3ldn20AddAcceptFilterEntryERKNS0_8NodeInfoE", "local wireless: the co-op module's accept filter (the node's MacAddress, +4), else cut", Result, h_ldn_FilterN,
+          const uint8_t *nd) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_add_accept_filter(cn, nd + 4) : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
+HLE_FORCE("_ZN2nn3ldn17ClearAcceptFilterEv", "local wireless: the co-op module's accept filter, else cut", Result, h_ldn_FilterClr, void) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_clear_accept_filter(cn) : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
+HLE_FORCE("_ZN2nn3ldn38SetBluetoothAudioDeviceConnectableModeENS0_35BluetoothAudioDeviceConnectableModeE", "local wireless: Bluetooth audio alongside it; nothing to set, reports success with the co-op module, else cut",
+          Result, h_ldn_BtAudio, int m) { LDN_N; (void)m; int64_t r_ = cn ? (int64_t)RES_OK : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
 
 // ---------- socket: offline. Initialization succeeds (the network library's global init depends on it), every later operation fails with errno = ENETDOWN ----------
 enum { SK_ENETDOWN = 100, SK_ENETDOWN_OFF = 50, SK_EAI_FAIL = 4 };   // PEANUTS(upstream-candidate): Linux's ENETDOWN, as Horizon numbers socket errors (hle_net.c SK_ENETDOWN), only with a co-op node; SK_ENETDOWN_OFF without one   // PEANUTS

@@ -1,0 +1,9 @@
+games	010092A0172E4000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	681
+es	Ya no debería cerrarse al buscar a otro jugador cerca (juego local inalámbrico): la app no atendía una de las consultas que hace el juego en ese momento.
+pt	Não deve mais fechar ao procurar outro jogador por perto (jogo local sem fio): o app não atendia uma das consultas que o jogo faz nesse momento.
+en	It should no longer close when looking for another player nearby (local wireless play): the app did not handle one of the questions the game asks at that point.
+source	nn::ldn::GetNetworkInfo(NetworkInfo*, NodeLatestUpdate*, int) unhooked (sdk+0x2fa2c4, #681), and the SDK's other forms of the nn::ldn calls

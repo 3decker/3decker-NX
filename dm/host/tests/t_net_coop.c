@@ -59,6 +59,9 @@ int main(int argc, char **argv) {
         CHECK(h_sk_Socket(2, 2, 17) == -1 && t_skerr == SK_ENETDOWN_OFF, "C++ socket stays offline (ENETDOWN 50, as before)");   // PEANUTS: SK_ENETDOWN_OFF without a node
         CHECK(h_nsk_Socket(2, 2, 17) == -1 && t_skerr == SK_ENETDOWN_OFF, "C socket stays offline (ENETDOWN 50, as before)");   // PEANUTS: SK_ENETDOWN_OFF without a node
         CHECK(plain_h_ldn_WlCtl(0) == RES_FAIL, "no node: SetWirelessControllerRestriction fails, as the other nn::ldn calls");
+        uint8_t ni[0x480] = {0}, up[64] = {0}, nd[0x40] = {0};   // the SDK's other forms: never its own code, which reads the service object nobody made
+        CHECK(plain_h_ldn_NetInfoUpd(ni, up, 8) == RES_FAIL && plain_h_ldn_Connect4(ni, ni, ni, 0) == RES_FAIL && plain_h_ldn_ConnectP5(ni, ni, ni, ni, 0) == RES_FAIL &&
+              plain_h_ldn_FilterN(nd) == RES_FAIL && plain_h_ldn_FilterClr() == RES_FAIL && plain_h_ldn_BtAudio(0) == RES_FAIL, "no node: the other forms of the nn::ldn calls fail too");
         CHECK(plain_h_sk_Errno() == 50, "GetLastErrno without a node: 50, as before");   // PEANUTS: hle_offline.c SK_ENETDOWN_OFF
         int fd = h_sk_EventFd(1, 4); sk_pollfd p = {fd, SK_POLLIN, 0};
         CHECK(fd >= EFD_BASE && dm_sk_poll(&p, 1, 0) == 1 && p.revents == SK_POLLIN, "eventfd still works offline");
@@ -73,6 +76,11 @@ int main(int argc, char **argv) {
         if (!n) return 1;
         CHECK(coop_ldn_initialize(n) == 0, "LDN initializes without a host connection");
         CHECK(plain_h_ldn_WlCtl(0) == RES_OK && plain_h_ldn_WlCtl(1) == RES_OK, "a node: SetWirelessControllerRestriction succeeds");
+        CHECK(coop_ldn_open_station(n) == 0, "a station opens");
+        uint8_t ni[0x480] = {0}, up[64], nd[0x40] = {0}; memset(up, 0xEE, sizeof up);
+        CHECK(plain_h_ldn_NetInfoUpd(ni, up, 8) == COOP_LDN_INVALID_STATE && !up[0] && !up[56], "GetNetworkInfo with the node changes while a station looks for networks (It Takes Two): the state's error");
+        CHECK(plain_h_ldn_FilterN(nd) == COOP_LDN_INVALID_STATE && plain_h_ldn_FilterClr() == COOP_LDN_INVALID_STATE && plain_h_ldn_BtAudio(1) == RES_OK, "a station has no accept filter; Bluetooth audio succeeds");
+        CHECK(coop_ldn_close_station(n) == 0, "the station closes");
         CHECK(h_nifm_Available() == 0, "a node outside local network mode: no network");   // PEANUTS begin: nifm in local network mode
         plain_h_nifm_LocalMode(1); CHECK(h_nifm_Available() == 1, "a node in local network mode: the request is available");
         plain_h_nifm_LocalMode(0); CHECK(h_nifm_Available() == 0, "local network mode off again: no network");   // PEANUTS end
