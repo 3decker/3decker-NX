@@ -242,6 +242,14 @@ STUB_MATCH = None
 if STUB_RULES:
     from nso_match import locate_stub
     STUB_MATCH = locate_stub(IMG, TEXT_END, STUB_RULES)
+# A matched stub that keeps state asks for bytes of zeroed, writable memory with an attribute (stub.scratch, at most 0x3000): they are in the frame step page's place, the page after the
+# key page, past what a frame step uses of it (ctx.scratch, the offset; 0 = none asked for). Only a module whose rule asks and matched gets the page, and the fixups name nothing for it
+STUB_SCRATCH_OFF, STUB_SCRATCH = 0, max((getattr(r['stub'], 'scratch', 0) for r in STUB_RULES), default=0) if STUB_MATCH else 0
+if STUB_SCRATCH:
+    assert 0 < STUB_SCRATCH <= 0x3000, 'stub scratch size'
+    STUB_SCRATCH_OFF = KEY_PAGE_OFF + 0x5000
+    if FAR: IMAGE_SIZE = KEY_PAGE_OFF + 0x8000
+    elif KEY_PAGE_OFF + 0x8000 > PATCH_OFF: PATCH_OFF = (KEY_PAGE_OFF + 0x8000 + 0xFFFF) & ~0xFFFF
 for off, ob, nb, why in cuts:
     ob, nb = bytes.fromhex(ob), bytes.fromhex(nb)
     assert len(ob) == len(nb) and IMG[off:off + len(ob)] == ob, f'cut original bytes mismatch {off:#x}: {bytes(IMG[off:off + len(ob)]).hex()}'
@@ -2586,7 +2594,7 @@ elif NAME == 'main' and BUILD_ID in FRAME_STEP:   # stubs without a clock: the s
                                                             render_scale=0, build_id=MOD.build_id.hex()))
 if STUB_MATCH:   # a MATCH_STUBS rule's stub (above): the clockless stub ctx, with the matched function's start and its others
     use_area(0); STUB_MATCH[0]['stub'](types.SimpleNamespace(here=here, emit=emit, site=fs_site, put=lambda off, words, why: fs_put(off, words, why + ' [function match]', 'stub'),
-                                                             state=None, render_scale=0, build_id=MOD.build_id.hex(), base=STUB_MATCH[1], others=STUB_MATCH[2]))
+                                                             state=None, render_scale=0, build_id=MOD.build_id.hex(), base=STUB_MATCH[1], others=STUB_MATCH[2], scratch=STUB_SCRATCH_OFF))
 
 # ---- Spin waits (every module) ----
 # A guest loop that polls memory until another thread changes it fills only its own core on the Switch, where any higher-priority thread pinned there preempts it, so the
