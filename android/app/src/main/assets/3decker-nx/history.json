@@ -2329,6 +2329,26 @@
    ]
   },
   {
+   "id": "1.7.3-switch2-preparar-trabajos",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Juegos de Switch 2: si activas varios trabajos a la vez en “Preparando la GPU”, ya no se esperan unos a otros. Viene en uno a la vez y todavía no se ha probado en un teléfono.",
+    "pt": "Jogos de Switch 2: se você ativar vários trabalhos ao mesmo tempo em “Preparando a GPU”, eles não esperam mais uns pelos outros. O padrão é um por vez, e ainda não foi testado em um telefone.",
+    "en": "Switch 2 games: if you turn on several jobs at once in “Preparing the GPU”, they no longer wait for each other. The default is one at a time, and it has not been tried on a phone yet."
+   },
+   "area": "ajustes",
+   "reports": [
+    476
+   ]
+  },
+  {
    "id": "1.7.3-switch2-optimizador-espera",
    "version": "1.7.3",
    "date": "-",

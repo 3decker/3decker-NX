@@ -721,6 +721,7 @@ int vka_pso_prep_heavy(uint64_t k);
 int vka_pso_prep_skip(uint64_t k);
 void vka_pso_prep_begin(const uint64_t *keys, int n);
 void vka_pso_prep_end(const uint64_t *keys, int n);
+void vka_pso_prep_running(const uint64_t *keys, int n);
 int vka_pso_checkpoint(void);        // synchronously persist cache and stamp; nonzero only on success
 void vka_pso_prepare_hold(void);      // the boot hold (DM_VK_PREPARE): the game's submission waits while the prewarm threads make the list (mtl_prepare)
 int vka_mem_trim(int level);          // Android's memory warning (nxhost_mem_trim; onTrimMemory levels, 0 = only ask): 1 when DM_VK_MEM_TRIM is on (vka_pso.c)

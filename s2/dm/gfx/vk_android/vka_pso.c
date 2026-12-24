@@ -839,6 +839,16 @@ void vka_pso_prep_begin(const uint64_t *keys, int n) {
     if (!g_spec_exiting) { g_batch_active = 1; unf_write(g_batch_path, &batch); }
     pthread_mutex_unlock(&g_unf_mu);
 }
+// The compiles running now, for workers that take the next job on their own (vka_shader.c import_rolling): always the .batch record, also for one; n 0: none
+void vka_pso_prep_running(const uint64_t *keys, int n) {
+    if (!g_batch_path[0]) return;
+    vkpb_set batch = {0};
+    for (int i = 0; i < n; i++) vkpb_add(&batch, keys[i]);
+    pthread_mutex_lock(&g_unf_mu);
+    if (!n) unlink(g_batch_path);
+    else if (!g_spec_exiting) { g_batch_active = 1; unf_write(g_batch_path, &batch); }
+    pthread_mutex_unlock(&g_unf_mu);
+}
 void vka_pso_prep_end(const uint64_t *keys, int n) {
     if (n == 1) spec_end(keys[0]);
     else if (n && g_batch_path[0]) unlink(g_batch_path);
