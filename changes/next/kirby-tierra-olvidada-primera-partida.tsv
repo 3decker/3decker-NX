@@ -1,0 +1,10 @@
+games	01004D300C5AE000
+area	juego
+kind	gráficos
+status	en prueba
+tier	todas
+reports	-
+es	En la primera partida, los objetos y las texturas ya no deberían aparecer tarde: la app preparaba los gráficos con un ajuste que no era el del juego. No hace falta preparar el juego otra vez. Todavía no lo hemos probado en un teléfono.
+pt	Na primeira partida, os objetos e as texturas não devem mais aparecer com atraso: o app preparava os gráficos com um ajuste que não era o do jogo. Não é preciso preparar o jogo de novo. Ainda não testamos em um celular.
+en	On the first play, objects and textures should no longer appear late: the app was preparing the graphics with a setting that was not the game's. You do not need to prepare the game again. We have not tried it on a phone yet.
+source	peanuts-native 81d379f10 (#3819): depth_mode gl

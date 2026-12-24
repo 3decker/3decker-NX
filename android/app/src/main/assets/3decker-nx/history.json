@@ -698,6 +698,10 @@
    "console": "Switch 1",
    "name": "13 Sentinels: Aegis Rim (Japan)"
   },
+  "010046701B488000": {
+   "console": "Switch 1",
+   "name": "SHINOBI: Art of Vengeance"
+  },
   "01004680124E6000": {
    "console": "Switch 1",
    "name": "Bloodstained: Curse of the Moon 2"
@@ -1002,6 +1006,10 @@
    "console": "Switch 1",
    "name": "The Legend of Zelda: Link's Awakening"
   },
+  "01006BD001E06000": {
+   "console": "Switch 1",
+   "name": "Minecraft: Nintendo Switch Edition"
+  },
   "01006C300E9F0000": {
    "console": "Switch 1",
    "name": "DRAGON QUEST XI S: Echoes of an Elusive Age – Definitive Edition"
@@ -1038,6 +1046,10 @@
    "console": "Switch 1",
    "name": "Animal Crossing: New Horizons"
   },
+  "01006FD0080B2000": {
+   "console": "Switch 1",
+   "name": "Overcooked! 2"
+  },
   "01006FE013472000": {
    "console": "Switch 1",
    "name": "Mario Party Superstars"
@@ -1053,6 +1065,10 @@
   "0100713016CCC000": {
    "console": "Switch 1",
    "name": "AI: THE SOMNIUM FILES - nirvanA Initiative"
+  },
+  "010071F0143EA000": {
+   "console": "Switch 1",
+   "name": "Fire Emblem Warriors: Three Hopes"
   },
   "0100726014352000": {
    "console": "Switch 1",
@@ -1177,6 +1193,10 @@
   "01007F200B0C0000": {
    "console": "Switch 1",
    "name": "Ys VIII: Lacrimosa of DANA"
+  },
+  "0100800015926000": {
+   "console": "Switch 1",
+   "name": "Suika Game"
   },
   "010080001783A000": {
    "console": "Switch 1",
@@ -1402,6 +1422,10 @@
    "console": "Switch 1",
    "name": "Super Mario Galaxy"
   },
+  "01009AA000FAA000": {
+   "console": "Switch 1",
+   "name": "Sonic Mania"
+  },
   "01009AD023F90000": {
    "console": "Switch 1",
    "name": "PICROSS S CAPCOM CLASSICS edition"
@@ -1417,6 +1441,10 @@
   "01009B90006DC000": {
    "console": "Switch 1",
    "name": "Super Mario Maker 2"
+  },
+  "01009B900401E000": {
+   "console": "Switch 1",
+   "name": "Overcooked! Special Edition"
   },
   "01009BC00C38A000": {
    "console": "Switch 1",
@@ -1622,6 +1650,10 @@
    "console": "Switch 1",
    "name": "NieR:Automata The End of YoRHa Edition"
   },
+  "0100B9201406A000": {
+   "console": "Switch 1",
+   "name": "Neon White"
+  },
   "0100B98019068000": {
    "console": "Switch 1",
    "name": "Pepper Grinder"
@@ -1781,6 +1813,10 @@
   "0100CB000A142000": {
    "console": "Switch 1",
    "name": "Phoenix Wright: Ace Attorney Trilogy"
+  },
+  "0100CB9018F5A000": {
+   "console": "Switch 1",
+   "name": "Another Code: Recollection"
   },
   "0100CBF022E18000": {
    "console": "Switch 1",
@@ -2309,6 +2345,25 @@
  },
  "entries": [
   {
+   "id": "1.7.3-yoshi-mas-graficos",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [
+    "0400245021D2C000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación incluye ahora los gráficos de muchas más zonas del juego: antes solo llevaba los del primer capítulo. Si ya lo preparaste, prepáralo otra vez: calculamos de 4 a 8 minutos más y unos 150 MB más de espacio. Todavía no lo hemos probado en un teléfono.",
+    "pt": "A preparação agora inclui os gráficos de muito mais áreas do jogo: antes só levava os do primeiro capítulo. Se você já preparou o jogo, prepare de novo: calculamos de 4 a 8 minutos a mais e uns 150 MB a mais de espaço. Ainda não testamos em um celular.",
+    "en": "Preparing the game now includes the graphics of many more areas: before, it only had those of the first chapter. If you already prepared it, prepare it again: we estimate 4 to 8 minutes more and about 150 MB more space. We have not tried it on a phone yet."
+   },
+   "area": "juego"
+  },
+  {
    "id": "1.7.3-warhammer-survivors-apertura",
    "version": "1.7.3",
    "date": "-",
@@ -2353,6 +2408,47 @@
    ]
   },
   {
+   "id": "1.7.3-sombreadores-completos-ff5-ff6-civ6-warhammer",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [
+    "0100AA201415C000",
+    "0100AA001415E000",
+    "010044500C182000",
+    "0100CAA026246000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación incluye ahora los gráficos de todo el juego: antes solo llevaba los de los primeros minutos, y lo demás podía no dibujarse. Si ya lo preparaste, prepáralo otra vez; tarda unos minutos más. Todavía no lo hemos probado en un teléfono.",
+    "pt": "A preparação agora inclui os gráficos do jogo inteiro: antes só levava os dos primeiros minutos, e o resto podia não aparecer. Se você já preparou o jogo, prepare de novo; leva alguns minutos a mais. Ainda não testamos em um celular.",
+    "en": "Preparing the game now includes the graphics of the whole game: before, it only had those of the first minutes, and the rest could stay undrawn. If you already prepared it, prepare it again; it takes a few minutes more. We have not tried it on a phone yet."
+   },
+   "area": "juego"
+  },
+  {
+   "id": "1.7.3-princess-peach-primera-partida",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [
+    "01007A3009184000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Corregimos una causa por la que el juego podía cerrarse en la escena inicial la primera vez que se juega. No hace falta prepararlo otra vez. Todavía no lo hemos probado en un teléfono.",
+    "pt": "Corrigimos uma causa pela qual o jogo podia fechar na cena inicial na primeira vez que se joga. Não é preciso prepará-lo de novo. Ainda não testamos em um celular.",
+    "en": "We corrected one cause that could close the game in the opening scene the first time you play. You do not need to prepare it again. We have not tried it on a phone yet."
+   },
+   "area": "juego"
+  },
+  {
    "id": "1.7.3-persona-3-reload-espacio-direcciones",
    "version": "1.7.3",
    "date": "-",
@@ -2370,6 +2466,195 @@
     "en": "The game now gets the same address space as on the console at start-up, with its memory reservation left whole. No need to prepare it again. Still experimental."
    },
    "area": "juego"
+  },
+  {
+   "id": "1.7.3-pedido-suika-game",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [
+    "0100800015926000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 2.4.3. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 2.4.3. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 2.4.3. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    532
+   ]
+  },
+  {
+   "id": "1.7.3-pedido-sonic-mania",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [
+    "01009AA000FAA000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.04. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.04. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.04. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    604
+   ]
+  },
+  {
+   "id": "1.7.3-pedido-shinobi-art-of-vengeance",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [
+    "010046701B488000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.21. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.21. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.21. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    605
+   ]
+  },
+  {
+   "id": "1.7.3-pedido-overcooked-special-edition",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [
+    "01009B900401E000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.1.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.1.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.1.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    564
+   ]
+  },
+  {
+   "id": "1.7.3-pedido-overcooked-2",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [
+    "01006FD0080B2000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.19. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.19. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.19. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    571
+   ]
+  },
+  {
+   "id": "1.7.3-pedido-neon-white",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [
+    "0100B9201406A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    581
+   ]
+  },
+  {
+   "id": "1.7.3-pedido-minecraft-nintendo-switch-edition",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [
+    "01006BD001E06000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.17. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.17. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.17. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    492
+   ]
+  },
+  {
+   "id": "1.7.3-pedido-fire-emblem-warriors-three-hopes",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [
+    "010071F0143EA000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    397
+   ]
+  },
+  {
+   "id": "1.7.3-pedido-another-code-recollection",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [
+    "0100CB9018F5A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    392
+   ]
   },
   {
    "id": "1.7.3-overcooked-mas-cocinas",
@@ -2413,6 +2698,45 @@
    "reports": [
     561
    ]
+  },
+  {
+   "id": "1.7.3-kirby-tierra-olvidada-primera-partida",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [
+    "01004D300C5AE000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En la primera partida, los objetos y las texturas ya no deberían aparecer tarde: la app preparaba los gráficos con un ajuste que no era el del juego. No hace falta preparar el juego otra vez. Todavía no lo hemos probado en un teléfono.",
+    "pt": "Na primeira partida, os objetos e as texturas não devem mais aparecer com atraso: o app preparava os gráficos com um ajuste que não era o do jogo. Não é preciso preparar o jogo de novo. Ainda não testamos em um celular.",
+    "en": "On the first play, objects and textures should no longer appear late: the app was preparing the graphics with a setting that was not the game's. You do not need to prepare the game again. We have not tried it on a phone yet."
+   },
+   "area": "juego"
+  },
+  {
+   "id": "1.7.3-hyrule-warriors-pokopia-mas-graficos",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [
+    "04003F40232DE000",
+    "0400A3A01EE4C000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación incluye algunos gráficos más, de partes del juego a las que otros jugadores ya llegaron. Si algo no se dibuja, prepáralo otra vez. Todavía no lo hemos probado en un teléfono.",
+    "pt": "A preparação inclui mais alguns gráficos, de partes do jogo a que outros jogadores já chegaram. Se algo não aparecer, prepare o jogo de novo. Ainda não testamos em um celular.",
+    "en": "Preparing the game includes some more graphics, from parts of the game other players already reached. If something is not drawn, prepare it again. We have not tried it on a phone yet."
+   },
+   "area": "juego"
   },
   {
    "id": "1.7.3-bayonetta-driver-mali",

@@ -17,6 +17,13 @@ The shader split's reader of RenderDragon materials (dm/gfx/tools/ssr_renderdrag
 Overcooked! All You Can Eat's list of recorded pipelines (dm/games/0100F28011892000/pso_manifest.tsv) and the shaders it adds to
 shader_seen.tsv, from nxnative (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 
+The profiles (dm/games) of Neon White (0100B9201406A000), Sonic Mania (01009AA000FAA000), SHINOBI: Art of Vengeance (010046701B488000), Overcooked! 2 (01006FD0080B2000), Overcooked! Special Edition (01009B900401E000), Suika Game (0100800015926000), Minecraft: Nintendo Switch Edition (01006BD001E06000), Fire Emblem Warriors: Three Hopes (010071F0143EA000), Another Code: Recollection (0100CB9018F5A000),
+from nxnative (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
+
+The lists of recorded pipelines (pso_manifest.tsv) of Yoshi and the Mysterious Book, Sid Meier's Civilization VI, FINAL FANTASY V, FINAL FANTASY VI and
+Warhammer Survivors, and the shaders such lists add to shader_seen.tsv of Yoshi and the Mysterious Book, Hyrule Warriors: Age of Imprisonment and Pokemon
+Pokopia, from nxnative (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
+
 Super Mario Maker 2's profile (dm/games/01009B90006DC000) and the command segment rule in dm/gfx/nvn/nvn_hostseg.h from
 NX Pocket (https://github.com/zkkzkk/nx-pocket) by zkkzkk, a fork of nxnative (https://github.com/seedds/nxnative), under
 the MIT notice preserved below (Copyright (c) 2026 seedds)

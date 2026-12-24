@@ -986,7 +986,7 @@ class UnsignedKits(unittest.TestCase):
 
 class ReleaseProfiles(unittest.TestCase):
     def test_every_release_game_has_what_the_packer_reads(self):
-        """game.tsv (a name and a build row) for every release game, and shader_map.tsv unless the profile says the game has no NVN shaders
+        """game.tsv (a name and a build row) for every release game, and shader_map.tsv, unless the profile has no shader table at all or says the game has no NVN shaders
         (pack_android.py no_nvn_shaders: a shader_note saying so, or a vk_capture.tsv or gl_capture.tsv)"""
         games = kits.release_games(REPO)
         self.assertEqual(sorted(games), sorted((REPO / 'peanuts/release-titles.txt').read_text(encoding='utf-8').split()))
@@ -999,7 +999,11 @@ class ReleaseProfiles(unittest.TestCase):
                 self.assertTrue(any(c[0] == 'build' for c in rows), f'{g}: game.tsv has no build row')
                 note = ' '.join(c[1] for c in rows if c[0] == 'shader_note' and len(c) > 1).lower()
                 if 'no nvn shaders' not in note and not any((d / f).is_file() for f in ('vk_capture.tsv', 'gl_capture.tsv')):
-                    self.assertTrue((d / 'shader_map.tsv').is_file(), f'{g}: no shader_map.tsv')
+                    if (d / 'shader_map.tsv').is_file(): continue
+                    # 3DECKER-NX: a profile without shader tables takes the dump's at Prepare (ShaderLibs.adoptSplitTables): none of them, and what the split needs
+                    left = [f for f in ('shader_pairs.tsv', 'shader_facts.tsv', 'shader_seen.tsv', 'pso_pairs.tsv') if (d / f).is_file()]
+                    self.assertEqual(left, [], f'{g}: no shader_map.tsv, but other shader tables')
+                    self.assertTrue(any(c[0] == 'shader_groups' for c in rows), f'{g}: no shader_map.tsv and no shader_groups row')
 
     def test_notes_in_the_tree(self):
         """Every release game has versions, by the rule, with a digest at the newest; the history made of them reads as the app reads it"""

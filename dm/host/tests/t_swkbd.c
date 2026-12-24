@@ -8,6 +8,7 @@ typedef struct { int work, tc_flag, tc_cb, tc_cb_ud, tc_ud; } swkbd_layout_t;   
 extern swkbd_layout_t g_swkbd_layout;
 void swkbd_layout_read(const uint32_t *init_utf8, const uint32_t *tc_cb, const uint32_t *tc_cb_ud);
 void *guest_sym(const char *name) { (void)name; return NULL; }   // loader.c; the HLE entry asks it for the SDK's setters, which the cases below hand to swkbd_layout_read directly
+static int g_sdk = 18; int dm_sdk_major(void) { return g_sdk; }   // loader.c
 void *swkbd_ikb_hook(const char *name);
 static int g_ikb_rel, g_ikb_u16, g_ikb_u8, g_ikb_u8_len, g_ikb_u8_cur;
 static char g_ikb_u8_str[64];
@@ -181,6 +182,11 @@ int main(void) {
     printf("14 an SDK without the setters keeps the first layout and no text check\n");
     swkbd_layout_read(NULL, NULL, NULL);
     CHECK(g_swkbd_layout.work == 0x4d0 && g_swkbd_layout.tc_flag == -1, "defaults: work %#x flag %d", g_swkbd_layout.work, g_swkbd_layout.tc_flag);
+    for (g_sdk = 0; g_sdk <= 6; g_sdk++) {   // 3DECKER-NX: SDK 3 to 5 keep the work buffer at +0x400
+        swkbd_layout_read(NULL, NULL, NULL);
+        CHECK(g_swkbd_layout.work == (g_sdk >= 3 && g_sdk <= 5 ? 0x400 : 0x4d0), "SDK %d: work %#x", g_sdk, g_swkbd_layout.work);
+    }
+    g_sdk = 18; swkbd_layout_read(NULL, NULL, NULL);
     // PEANUTS end
 
 
