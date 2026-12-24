@@ -50,6 +50,17 @@ class Screens(unittest.TestCase):
             end = s[s.index('void onDestroy()'):]
             self.assertLess(end.index('play.close();'), end.index('killProcess'), f)
 
+    def test_the_next_game_waits_for_the_process(self):
+        """GbaRelaunch waits longer than the open game may take to end: the core's state (CORE_MS) and its file (close)"""
+        play, wait = read('gba/' + PKG + '/RetroPlay.java'), read('gba/' + PKG + '/GbaRelaunch.java')
+        core = int(re.search(r'CORE_MS = (\d+)', play)[1])
+        close = int(re.search(r'awaitTermination\((\d+), TimeUnit\.SECONDS\)', play)[1]) * 1000
+        self.assertGreater(int(re.search(r'WAIT_MS = ([\d_]+)', wait)[1].replace('_', '')), core + close)
+
+    def test_a_state_not_offered_stays_for_a_while(self):
+        s = read('gba/' + PKG + '/RetroPlay.java')
+        self.assertIn('else { declined = i != null && !i.broken; ready = true; }', s[s.index('void started('):s.index('void stopped(')])
+
     def test_every_console_says_which_game(self):
         self.assertEqual(len(re.findall(r'play\.game\(', read(SCREENS[0]))), 3)   # a cartridge, a DS game, a disc
 

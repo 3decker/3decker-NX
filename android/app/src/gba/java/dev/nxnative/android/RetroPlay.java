@@ -108,7 +108,7 @@ final class RetroPlay {
             @Override public void onPause(LifecycleOwner o) { leave(); }
         });
         RetroState.Info i = RetroState.info(auto());
-        if (RetroState.offer(i, core, game)) ask(i, RetroState.saveChanged(i, save)); else ready = true;
+        if (RetroState.offer(i, core, game)) ask(i, RetroState.saveChanged(i, save)); else { declined = i != null && !i.broken; ready = true; }   // not offered (another version of the emulator made it): it stays for a while too, for Load state
     }
 
     /** The emulator stopped: it is not asked for a state again */
