@@ -30,15 +30,18 @@
 #define SA_HEAPS 32                    // large heaps remembered; past them a heap is asked for its free space each time
 #define SA_PAD_MAX (SA_BIG_ALIGN - SA_PAGE)   // the most an aligned block can leave unused before it (whole pages, see above)
 
-// Whether large blocks are aligned: DM_ALLOC_BIG_ALIGN (0 / 1, one run) wins, else on for every game. The profile key alloc_big_align on (Vanillaware's
-// five profiles) keeps it in small heaps too (sa_align_forced). *why names the source for the log line
-static inline int sa_align_mode(const char *env, int profile_on, const char **why) {
+// The profile key alloc_big_align as DM_GAME_ALLOC_BIG_ALIGN (dm/games/game.py)
+enum { SA_PROFILE_UNSET = 0, SA_PROFILE_ON = 1, SA_PROFILE_OFF = 2 };
+// Whether large blocks are aligned: DM_ALLOC_BIG_ALIGN (0 / 1, one run) wins, then the profile key alloc_big_align, else on for every game. The key's on (Vanillaware's
+// five profiles) keeps it in small heaps too (sa_align_forced); its off is for a game that fills its heap with blocks of a little over 64 KB, where the padding splits the
+// free space until a large block no longer fits (Streets of Rage 4). *why names the source for the log line
+static inline int sa_align_mode(const char *env, int profile, const char **why) {
     if (env && *env) { *why = "DM_ALLOC_BIG_ALIGN"; return atoi(env) != 0; }
-    *why = profile_on ? "game profile alloc_big_align on, also the default" : "the default for every game";
-    return 1;
+    *why = profile == SA_PROFILE_OFF ? "game profile alloc_big_align off" : profile == SA_PROFILE_ON ? "game profile alloc_big_align on, also the default" : "the default for every game";
+    return profile != SA_PROFILE_OFF;
 }
 // Whether the alignment holds in small heaps too: asked for by name, for one run or by the profile
-static inline int sa_align_forced(const char *env, int profile_on) { return env && *env ? atoi(env) != 0 : profile_on; }
+static inline int sa_align_forced(const char *env, int profile) { return env && *env ? atoi(env) != 0 : profile == SA_PROFILE_ON; }
 
 typedef struct { _Atomic(const void *) big[SA_HEAPS]; } sa_heaps;
 // Whether a heap has room for the alignment. free_size is the SDK's GetTotalFreeSize (NULL in an SDK without it: every heap counts as large, as before)
@@ -78,6 +81,8 @@ static inline int sa_note(sa_stats *s, size_t size, int result) {
     if (result == 0 && atomic_fetch_add_explicit(&s->failed, 1, memory_order_relaxed) < 8) return 1;
     return !(k & (k - 1));
 }
+// Whether the k-th refusal the SDK's allocator itself gave (null to the game, any size or alignment) is logged: the first 8, then each power of two (k from 1)
+static inline int sa_log_refusal(uint64_t k) { return k <= 8 || !(k & (k - 1)); }
 // The most address space the aligned blocks counted so far can leave unused before them (an upper bound: freed blocks and gaps reused by later allocations count too)
 static inline uint64_t sa_pad_bound(const sa_stats *s) { return atomic_load_explicit(&s->n, memory_order_relaxed) * SA_PAD_MAX; }
 #endif

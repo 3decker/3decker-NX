@@ -29,6 +29,8 @@ mem_stack	0x10000000
 app_pool	0xCD500000
 # the NPDM declares 0 MB of system resource: IsVirtualAddressMemoryEnabled is false, as on Horizon (Big Brain Academy: Brain vs. Brain sets a heap only then)
 sys_resource	0x0
+# The heap fills with textures of a little over 64 KB. The host's 64 KB alignment splits its free space: 273.9 MB free, the largest block 72.2 MB, just before the movie player asked for 128 MB (README.md)
+alloc_big_align	off
 
 # ---- Shader split ----
 # MonoGame effects: SpriteBatch's and the engine's in main, the game's in shader/*.xnb (127 shaders)

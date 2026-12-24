@@ -16,6 +16,11 @@ int main(void) {
     assert(sa_align_mode("0", 1, &why) == 0 && !strcmp(why, "DM_ALLOC_BIG_ALIGN"));
     assert(sa_align_mode("0", 0, &why) == 0);
     assert(sa_align_mode("1", 0, &why) == 1 && !strcmp(why, "DM_ALLOC_BIG_ALIGN"));
+    // The profile's off: the SDK's alignment in every heap; DM_ALLOC_BIG_ALIGN=1 still turns it on for one run
+    assert(sa_align_mode(NULL, SA_PROFILE_OFF, &why) == 0 && !strcmp(why, "game profile alloc_big_align off"));
+    assert(sa_align_mode("", SA_PROFILE_OFF, &why) == 0);
+    assert(sa_align_mode("1", SA_PROFILE_OFF, &why) == 1 && !strcmp(why, "DM_ALLOC_BIG_ALIGN"));
+    assert(!sa_align_forced(NULL, SA_PROFILE_OFF) && !sa_align_forced("", SA_PROFILE_OFF) && sa_align_forced("1", SA_PROFILE_OFF));
 
     // 64 KB and more: the GPU's big page; smaller blocks keep the SDK's own Allocate(size)
     assert(sa_align_for(0xffff, 1) == 0);
@@ -52,6 +57,9 @@ int main(void) {
     memset(&s, 0, sizeof s);
     for (int i = 0; i < 1000; i++) sa_note(&s, 0x100000, 1);
     assert(sa_pad_bound(&s) == 1000ull * 0xf000);
+    // Refusals the SDK gave: the first 8, then powers of two
+    for (uint64_t k = 1; k <= 8; k++) assert(sa_log_refusal(k));
+    assert(!sa_log_refusal(9) && !sa_log_refusal(15) && sa_log_refusal(16) && !sa_log_refusal(17) && sa_log_refusal(1024));
     printf("t_sa_align: ok\n");
     return 0;
 }

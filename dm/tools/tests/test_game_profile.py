@@ -281,5 +281,15 @@ class QosMap(unittest.TestCase):   # 3DECKER-NX (from Polar 17eb912c6): qos_map 
             self.assertIn(msg, out, rows)
 
 
+class AllocBigAlign(QosMap):   # alloc_big_align (sa_align.h): unset = the host's default, on = small heaps too, off = the SDK's alignment
+    def test_defaults_and_values(self):
+        for rows, v in (('', 0), ('alloc_big_align\ton\n', 1), ('alloc_big_align\toff\n', 2)):
+            self.assertIn(f'#define DM_GAME_ALLOC_BIG_ALIGN {v}', self.header_text(rows).splitlines(), rows)
+
+    def test_rejected(self):
+        rc, out = header('alloc_big_align\tyes\n')
+        self.assertNotEqual(rc, 0); self.assertIn('alloc_big_align must be on or off', out)
+
+
 if __name__ == '__main__':
     unittest.main()
