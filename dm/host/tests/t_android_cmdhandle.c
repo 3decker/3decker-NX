@@ -41,6 +41,13 @@ int main(void) {
     CHECK(n == 2 && bad == 0 && bi == -1 && bv == NULL, "a submission of good handles changed (kept %d, left out %d, first %d)", n, bad, bi);
     n = vka_cmd_keep(g, 0, &bad, &bi, &bv);
     CHECK(n == 0 && bad == 0 && bi == -1, "an empty submission changed");
+
+    // Headers of a list whose memory holds other data by the time it is walked (Super Mario Party Jamboree, reports 746 and 747), and what every real record has
+    enum { NOPS = 60 };
+    CHECK(vka_rec_bad(0xffc16700u, 0xffc16700u, NOPS), "vertex bytes were taken for a record");
+    CHECK(vka_rec_bad(0xf0488edeu, 0x9031fu, NOPS) && vka_rec_bad(0xb0268600u, 0x8b05b11au, NOPS), "texture bytes were taken for a record");
+    CHECK(vka_rec_bad(NOPS, 16, NOPS) && vka_rec_bad(3, 0, NOPS) && vka_rec_bad(3, 20, NOPS) && vka_rec_bad(3, 0x40000000u, NOPS), "an op past the last, or a size no record has, was taken for a record");
+    CHECK(!vka_rec_bad(0, 8, NOPS) && !vka_rec_bad(1, 16, NOPS) && !vka_rec_bad(NOPS - 1, 24, NOPS) && !vka_rec_bad(7, 24 + (64 << 10), NOPS) && !vka_rec_bad(7, 1 << 20, NOPS), "a record was refused");
     printf("%s: %s\n", __FILE__, fails ? "FAILED" : "ok");
     return fails != 0;
 }
