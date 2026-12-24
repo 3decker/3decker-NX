@@ -95,6 +95,7 @@ General host and tool changes first needed here; each applies to every game:
 
 ## Open
 
+- **A save that stays on "Saving..."**: [`patches.tsv`](patches.tsv) moves one store of the save thread's start before its message is sent (from kalasyan's nx2android, commit 75865401, MIT), where the save hung on a Retroid Pocket 5 and now and then on an AYN Thor. Not seen here, and the cut is not run on a phone here yet.
 - The three thunder geometry shaders do not translate.
 - The silent first minute of sound.
 - PEANUTS, Android: the opening's Bowser scene was not checked again after the texture copy fix for the green refracting materials ([Rendering](#rendering)).

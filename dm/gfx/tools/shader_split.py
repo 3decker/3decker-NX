@@ -4215,6 +4215,16 @@ class _Sub(list):
         if i == 1: self.up[1] = v
         else: super().__setitem__(i, v)
 
+def lcd1_inflate(path):   # 3DECKER-NX: from nx2android (edb8b5021, MIT, Copyright (c) 2026 seedds)
+    """A Lancarse LCD1 file ('LCD1', u32 inflated length, one zlib stream; Cardfight!! Vanguard Dear Days 2's *.lgx) -> its inflated bytes; None when the stream does not inflate to that
+    length (another engine's file that starts with the same 4 bytes: it goes on to the other readers)"""
+    with open(path, 'rb') as f: d = f.read()
+    if len(d) < 8: return None
+    n = struct.unpack_from('<I', d, 4)[0]; z = zlib.decompressobj()
+    try: out = z.decompress(d[8:], n + 1)   # never more than the header says, plus one byte that shows it is longer
+    except zlib.error: return None
+    return out if len(out) == n and z.eof else None
+
 def scan_blob(d, label, out, depth=0, left=None):
     if depth > NEST: red(f'{label}: archives nested more than {NEST} deep')
     had = len(out)   # the shaders found before this blob: bigant_shaders reads it only when no reader below found one in it (the standalone SLCT scan included)
@@ -4868,6 +4878,9 @@ def scan_file_in(args):
         return rel, uniq_keys(found), var_pairs(found), trees
     if len(args) > 2 and args[2][0] == KIT:   # 3DECKER-NX: entries of a PhyreEngine kit part (kit_jobs)
         kit_shaders(path, rel, args[2][1], found)
+        return rel, uniq_keys(found), var_pairs(found), trees
+    if head[:4] == b'LCD1' and (z := lcd1_inflate(path)) is not None:   # 3DECKER-NX: a Lancarse LCD1 file, the GLSLC outputs in its zlib stream
+        found += glslc_shaders(z, '/' + rel, need=False)
         return rel, uniq_keys(found), var_pairs(found), trees
     if (res := shader_readers.scan(_SS, path, rel, head, args, found, trees)) is not None: return res
     # a file read whole: one of LARGE_FILE bytes or more is read by one worker at a time (LARGE_LOCK). Orbitals Deluxe Edition has a 6.4 GB IoStore container and

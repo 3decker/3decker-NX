@@ -1,0 +1,9 @@
+games	010020D01B890000
+kind	gráficos
+status	en prueba
+tier	todas
+reports	525
+es	El polvo para revelar huellas ya debería verse. Falta comprobarlo en un teléfono.
+pt	O pó para revelar impressões digitais já deve aparecer. Falta confirmar em um telefone.
+en	The fingerprint powder should show now. Still to be checked on a phone.
+source	dual_want.tsv aacc006fdaec6fd0 (reports #525, #529)

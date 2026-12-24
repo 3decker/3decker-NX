@@ -24,6 +24,7 @@ final class RetroView {
             case RetroLook.SHARP: return ShaderConfig.Sharp.INSTANCE;
             case RetroLook.LCD: return ShaderConfig.LCD.INSTANCE;
             case RetroLook.CRT: return ShaderConfig.CRT.INSTANCE;
+            case RetroLook.SMOOTH: return new ShaderConfig.CUT3();   // edges smoothed as they are enlarged
             default: return ShaderConfig.Default.INSTANCE;
         }
     }

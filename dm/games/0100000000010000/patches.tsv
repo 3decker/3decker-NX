@@ -1,0 +1,10 @@
+format	1
+# Super Mario Odyssey (0100000000010000): patches of this game's own build, as rows of the profile of kalasyan's nx2android (nxnative/dm/games/0100000000010000/patches.py, commit
+# 75865401, MIT, Copyright (c) 2026 seedds)
+# main of 1.3.0 and 1.4.1 (v262144, v393216: the same main)
+# A save could stay on "Saving..." for good, and every later save queued behind it (there: every time on a Retroid Pocket 5, now and then on an AYN Thor; not seen here).
+# al::AsyncFunctorThread::start (main+0x7aca60) sends the save thread its message and only then clears mIsDone (+0x18). The save thread has the main thread's core and a lower
+# priority, so on the Switch it cannot run in between. Here guest threads run on host cores side by side: the save thread could finish and set mIsDone before the store of 0, and
+# SaveDataAccessSequence waited for it for good. The store moves before the send: the same instructions, the flag cleared first
+cut	b424be150a8e7d78701cbe7a439d9ebf	0x7aca70	000440f9080040f9080d40f9e1030032e203003200013fd67f620039	7f620039600640f9080040f9080d40f9e1030032e203003200013fd6	al::AsyncFunctorThread::start: strb wzr,[x19,#0x18] (mIsDone = false) moved before sendMessage (ldr x0,[x0,#8] becomes ldr x0,[x19,#8])
+binding	what=save thread start: its done flag is cleared before its message is sent	now=build	goal=game	purpose=race	why=the game clears the flag after the send and counts on one core running one thread at a time; on a phone the save thread can finish first and the save waits for good

@@ -54,7 +54,7 @@ final class RetroPicture {
         box.under(Sheet.tabs(a, screens, Math.min(v[0], screens.length - 1), i -> { v[0] = i; save.run(); }));
         box.note(Lang.any(a, ds ? "Stretch uses the whole screen and changes the picture's shape." : "Stretch uses the whole screen and changes the picture's shape. Fill keeps the shape and cuts off the edges."));
         box.group(Sheet.heading(a, Lang.any(a, "Filter")));
-        box.under(Sheet.tabs(a, words(a, "Normal", "Sharp", "LCD", "CRT"), v[1], i -> { v[1] = i; save.run(); }));
+        box.under(Sheet.tabs(a, words(a, "Normal", "Sharp", "LCD", "CRT", "Smooth"), v[1], i -> { v[1] = i; save.run(); }));
         if (n64) {
             box.group(Sheet.heading(a, Lang.any(a, "Resolution")));
             box.under(Sheet.tabs(a, RetroLook.SCALES, v[2], i -> { v[2] = i; save.run(); }));

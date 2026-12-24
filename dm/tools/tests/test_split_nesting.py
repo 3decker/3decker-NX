@@ -5,6 +5,7 @@ import sys
 import tempfile
 import time
 import unittest
+import zlib
 from pathlib import Path
 from unittest import mock
 
@@ -159,6 +160,20 @@ class MemberNames(unittest.TestCase):
         t = time.monotonic(); got = list(ss.sarc_members(archive)); took = time.monotonic() - t
         self.assertEqual(got, [(n.decode(), m) for n, m in members])
         self.assertLess(took, 1.0)
+
+
+class Lcd1(unittest.TestCase):   # 3DECKER-NX: Lancarse's LCD1 files (Cardfight!! Vanguard Dear Days 2)
+    def inflate(self, data):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / 'a.lgx'; p.write_bytes(data)
+            return ss.lcd1_inflate(str(p))
+
+    def test_whole_stream_or_none(self):
+        body = bytes(range(256)) * 40; z = zlib.compress(body)
+        self.assertEqual(self.inflate(b'LCD1' + struct.pack('<I', len(body)) + z), body)
+        for bad in (b'LCD1', b'LCD1' + struct.pack('<I', len(body)) + z[:-9], b'LCD1' + struct.pack('<I', len(body) + 1) + z,
+                    b'LCD1' + struct.pack('<I', len(body) - 1) + z, b'LCD1' + struct.pack('<I', 64) + b'not a zlib stream'):
+            self.assertIsNone(self.inflate(bad))
 
 
 if __name__ == '__main__':

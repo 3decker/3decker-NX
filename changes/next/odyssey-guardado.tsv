@@ -1,0 +1,9 @@
+games	0100000000010000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	-
+es	El guardado ya no debería quedarse para siempre en «Guardando…». La app te pedirá preparar otra vez el juego; tus partidas se mantienen.
+pt	O salvamento não deve mais ficar para sempre em “Salvando…”. O app vai pedir para preparar o jogo de novo; seus saves continuam.
+en	A save should no longer stay on "Saving..." for good. The app will ask to prepare the game again; your saves stay.
+source	patches.tsv cut main+0x7aca70, from kalasyan/nx2android 75865401 (MIT)

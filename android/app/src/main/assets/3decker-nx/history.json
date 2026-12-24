@@ -1590,6 +1590,10 @@
    "console": "Switch 1",
    "name": "Graveyard Keeper"
   },
+  "0100B6F01DAF6000": {
+   "console": "Switch 1",
+   "name": "Cardfight!! Vanguard Dear Days 2"
+  },
   "0100B7C00933A000": {
    "console": "Switch 1",
    "name": "Pikmin 4"
@@ -2310,6 +2314,42 @@
    ]
   },
   {
+   "id": "1.7.2-odyssey-guardado",
+   "version": "1.7.2",
+   "date": "-",
+   "games": [
+    "0100000000010000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El guardado ya no debería quedarse para siempre en «Guardando…». La app te pedirá preparar otra vez el juego; tus partidas se mantienen.",
+    "pt": "O salvamento não deve mais ficar para sempre em “Salvando…”. O app vai pedir para preparar o jogo de novo; seus saves continuam.",
+    "en": "A save should no longer stay on \"Saving...\" for good. The app will ask to prepare the game again; your saves stay."
+   }
+  },
+  {
+   "id": "1.7.2-cardfight-vanguard-2-nuevo",
+   "version": "1.7.2",
+   "date": "-",
+   "games": [
+    "0100B6F01DAF6000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Perfil nuevo, para la actualización 1.7.2 del juego. Todavía no se ha probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Perfil novo, para a atualização 1.7.2 do jogo. Ainda não foi testado em um celular: conte como foi em «Reportar este jogo».",
+    "en": "New profile, for the game's update 1.7.2. Not tested on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
    "id": "1.7.2-app-imagen-consolas-clasicas",
    "version": "1.7.2",
    "date": "-",
@@ -2362,6 +2402,27 @@
     "en": "In Consoles, the Open button stays in sight when you choose a console. Before, on a phone screen, it was further down and the tap seemed to do nothing."
    },
    "area": "app"
+  },
+  {
+   "id": "1.7.2-apollo-justice-huellas",
+   "version": "1.7.2",
+   "date": "-",
+   "games": [
+    "010020D01B890000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El polvo para revelar huellas ya debería verse. Falta comprobarlo en un teléfono.",
+    "pt": "O pó para revelar impressões digitais já deve aparecer. Falta confirmar em um telefone.",
+    "en": "The fingerprint powder should show now. Still to be checked on a phone."
+   },
+   "reports": [
+    525
+   ]
   },
   {
    "id": "1.7.1-zelda-skyward-duo",

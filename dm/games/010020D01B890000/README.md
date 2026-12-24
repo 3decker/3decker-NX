@@ -25,4 +25,5 @@ Build the base NSP and update together with `scripts/build_ipa_from_nsp.py <NSP 
 
 ## Open
 
+- **The fingerprint powder does not show** (reports #525 and #529, Adreno 740, 1.7.0): the host named pixel shader `aacc006fdaec6fd0` as blended with a second source it has no module for. [`dual_want.tsv`](dual_want.tsv) now lists it; the picture is not checked on a phone yet, nor whether the puzzle then sees the finished print.
 Only 1.0.1 was tested. Dual Destinies and Spirit of Justice were checked at their menus. Later gameplay, other Museum screens and iPhone gameplay remain unverified.
