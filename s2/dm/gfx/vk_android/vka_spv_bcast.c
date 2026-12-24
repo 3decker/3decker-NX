@@ -335,3 +335,115 @@ done:
     free(v.w); free(site); free(m->def); free(m->lane); free(l.blk); free(l.par); free(l.pfn); free(l.merge);
     return o;
 }
+
+// vka_spv_early_z: EarlyFragmentTests on a pixel shader that stores to memory. Vulkan tests such a shader's fragments after it has run (its stores must happen for hidden fragments
+// too), so ir3 turns the early test and the low resolution depth test off for its draws and every hidden fragment is shaded in full. forced: the guest's shader asks for early tests
+// (NVN2 control +0x5a, vka_early_z.inc), which is then what the guest does; its discards, if any, do not matter. Not forced: only a shader without discards (*kind 1) or with the alpha
+// test's alone, under the specialization constant alpha_spec (*kind 2: right only with that test off); alpha to coverage needs the module as it was in both. The colour and depth are the
+// same then, but the stores of hidden fragments no longer happen. Refused (NULL, err empty): no store, a depth, stencil or sample mask output, the mode there already
+enum { EZ_EntryPoint = 15, EZ_ExecutionMode = 16, EZ_TypePointer = 32, EZ_SpecConstant = 50, EZ_Variable = 59, EZ_Store = 62, EZ_CopyMemory = 63, EZ_CopyMemorySized = 64, EZ_ImageWrite = 99,
+       EZ_Kill = 252, EZ_Terminate = 4416, EZ_Demote = 5380, EZ_AtomicStore = 228, EZ_Fragment = 4, EZ_Early = 9, EZ_DepthReplacing = 12, EZ_StencilRefReplacing = 5027 };
+static int ez_mem(uint32_t sc) { return sc == 2 || sc == 11 || sc == 12 || sc == 5349; }   // Uniform, Image, StorageBuffer, PhysicalStorageBuffer
+static uint32_t ez_ptr_class(const hb_mod *m, uint32_t ptr) {   // the storage class of a pointer value; Uniform if it is not known
+    const uint32_t *x = hb_ins(m, ptr), *t = x ? hb_ins(m, x[1]) : NULL;
+    return t && (t[0] & 0xffff) == EZ_TypePointer ? t[2] : 2;
+}
+static uint32_t ez_written(const uint32_t *x) {   // the pointer an instruction writes through, 0 none
+    uint32_t op = x[0] & 0xffff, len = x[0] >> 16;
+    if ((op == EZ_Store || op == EZ_CopyMemory || op == EZ_CopyMemorySized || op == EZ_AtomicStore) && len >= 3) return x[1];
+    return ((op >= 229 && op <= 242) || op == 5614 || op == 5615 || op == 6035) && len >= 4 ? x[3] : 0;
+}
+static int ez_index(hb_mod *m, const uint32_t *w, size_t nw, char *err, size_t errn) {   // def[] of every instruction that has a result type, and of the types
+    *m = (hb_mod){w, nw, nw >= 5 ? w[3] : 0, NULL, NULL};
+    if (nw < 5 || w[0] != 0x07230203 || !m->bound || m->bound > 1u << 22) { snprintf(err, errn, "not a SPIR-V module"); return 0; }
+    if (!(m->def = calloc(m->bound, sizeof *m->def))) { snprintf(err, errn, "out of memory"); return 0; }
+    for (size_t i = 5; i < nw;) {
+        uint32_t op = w[i] & 0xffff, len = w[i] >> 16;
+        if (!len || i + len > nw) { snprintf(err, errn, "bad instruction at word %zu", i); free(m->def); m->def = NULL; return 0; }
+        int store = op == EZ_Store || op == EZ_CopyMemory || op == EZ_CopyMemorySized || op == EZ_AtomicStore || op == EZ_ImageWrite;
+        if (op >= 19 && op <= 39 && len >= 2 && w[i + 1] < m->bound) m->def[w[i + 1]] = (uint32_t)i;
+        else if (op >= 41 && !store && op != 71 && op != 72 && len >= 3 && w[i + 1] < m->bound && w[i + 2] < m->bound && m->def[w[i + 1]] && !m->def[w[i + 2]]) {
+            uint32_t t = w[m->def[w[i + 1]]] & 0xffff; if (t >= 19 && t <= 39) m->def[w[i + 2]] = (uint32_t)i;
+        }
+        i += len;
+    }
+    return 1;
+}
+uint32_t *vka_spv_early_z(const uint32_t *w, size_t nw, int forced, uint32_t alpha_spec, size_t *out_nw, int *kind, char *err, size_t errn) {
+    *kind = 0; if (errn) err[0] = 0;
+    hb_mod m; if (!ez_index(&m, w, nw, err, errn)) return NULL;
+    size_t at = 0; uint32_t entry = 0; int kills = 0, stores = 0, aspec = 0, no = 0;
+    for (size_t i = 5; i < nw; i += w[i] >> 16) {
+        uint32_t op = w[i] & 0xffff, len = w[i] >> 16, p;
+        if (op == EZ_EntryPoint && len >= 4) { if (w[i + 1] != EZ_Fragment || entry) no = 1; entry = w[i + 2]; at = i + len; }
+        else if (op == EZ_ExecutionMode && len >= 3 && (w[i + 2] == EZ_Early || w[i + 2] == EZ_DepthReplacing || w[i + 2] == EZ_StencilRefReplacing)) no = 1;
+        else if (op == OpDecorate && len >= 4 && w[i + 2] == 1 && w[i + 3] == alpha_spec) aspec = 1;
+        else if (op == OpDecorate && len >= 4 && w[i + 2] == DecBuiltIn && (w[i + 3] == 22 || w[i + 3] == 5014 || w[i + 3] == 20)) {   // FragDepth, FragStencilRef; SampleMask as an output
+            const uint32_t *v = hb_ins(&m, w[i + 1]); if (!v || (v[0] & 0xffff) != EZ_Variable || v[3] == 3) no = 1;
+        }
+        else if (op == EZ_Kill || op == EZ_Terminate || op == EZ_Demote) kills++;
+        else if (op == EZ_ImageWrite) stores = 1;
+        else if ((p = ez_written(w + i)) && ez_mem(ez_ptr_class(&m, p))) stores = 1;
+    }
+    free(m.def);
+    if (no || !entry || !stores || (!forced && kills && !(kills == 1 && aspec))) return NULL;
+    hb_vec v = {0}; uint32_t x[] = {3u << 16 | EZ_ExecutionMode, entry, EZ_Early};
+    if (!hb_put(&v, w, at) || !hb_put(&v, x, 3) || !hb_put(&v, w + at, nw - at)) { free(v.w); snprintf(err, errn, "out of memory"); return NULL; }
+    *kind = kills && !forced ? 2 : 1; *out_nw = v.n; return v.w;
+}
+
+// vka_spv_ro_buffers: NonWritable on the storage buffers a module that writes some memory only reads. Without it Mesa takes every buffer of such a module as one that may change (nir_opt_access:
+// a buffer is read-only if the module writes none at all, or if it is decorated), and ir3 then reads it with ldib, past the texture cache, each read where it stands, and not with isam,
+// merged with equal reads or moved to the preamble. Taken: a variable used only by access chains that end in loads or OpArrayLength. Left: one a pointer of which goes anywhere else, one decorated
+// Coherent or Volatile, one at the set and binding of a variable that is not taken (another view of the same buffer). Two bindings the game gives the same memory cannot be seen here: a
+// shader that waits for its own write through the other one would not see it
+enum { RO_ArrayLength = 68, RO_AccessChain = 65, RO_InBoundsAccessChain = 66, RO_Name = 5, RO_MemberName = 6, RO_GroupDecorate = 74, RO_GroupMemberDecorate = 75, RO_DecorateId = 332 };
+uint32_t *vka_spv_ro_buffers(const uint32_t *w, size_t nw, size_t *out_nw, int *marked, char *err, size_t errn) {
+    *marked = 0; if (errn) err[0] = 0;
+    hb_mod m; if (!ez_index(&m, w, nw, err, errn)) return NULL;
+    uint32_t *root = calloc(m.bound, 4), *set = calloc(m.bound, 4), *bind = calloc(m.bound, 4); uint8_t *st = calloc(m.bound, 1), *blk = calloc(m.bound, 1);   // st: 1 a storage buffer, 2 not to be marked
+    size_t at = 0; int stores = 0, group = 0; hb_vec v = {0};
+    if (!root || !set || !bind || !st || !blk) { snprintf(err, errn, "out of memory"); goto done; }
+    for (size_t i = 5; i < nw; i += w[i] >> 16) {
+        uint32_t op = w[i] & 0xffff, len = w[i] >> 16;
+        if (op == RO_GroupDecorate || op == RO_GroupMemberDecorate) group = 1;
+        if ((op == OpDecorate || op == 72) && !at) at = i;
+        if (op != OpDecorate || len < 3 || w[i + 1] >= m.bound) continue;
+        uint32_t id = w[i + 1], d = w[i + 2];
+        if (d == 34 && len >= 4) set[id] = w[i + 3] + 1; else if (d == 33 && len >= 4) bind[id] = w[i + 3] + 1;
+        else if (d == 3) blk[id] = 1;                                        // BufferBlock
+        else if (d == 21 || d == 23 || d == 24) st[id] |= 2;                 // Volatile, Coherent, NonWritable already
+    }
+    if (group || !at) goto done;
+    for (size_t i = 5; i < nw; i += w[i] >> 16) {
+        uint32_t op = w[i] & 0xffff, len = w[i] >> 16, p;
+        if (op == EZ_Variable && len >= 4 && w[i + 2] < m.bound) {
+            uint32_t id = w[i + 2]; const uint32_t *t = hb_ins(&m, w[i + 1]), *s = t && (t[0] & 0xffff) == EZ_TypePointer ? hb_ins(&m, t[3]) : NULL;
+            while (s && ((s[0] & 0xffff) == 28 || (s[0] & 0xffff) == 29)) s = hb_ins(&m, s[2]);   // arrays of buffers
+            if (w[i + 3] == 12 || (w[i + 3] == 2 && s && blk[s[1]])) { st[id] |= 1; root[id] = id; }
+            continue;
+        }
+        if (op == EZ_ImageWrite) stores = 1;
+        if ((p = ez_written(w + i)) && ez_mem(ez_ptr_class(&m, p))) stores = 1;
+        if (op < OpFunction || op == OpDecorate || op == 72 || op == RO_DecorateId) continue;   // names, types, constants, the entry point's interface
+        if ((op == RO_AccessChain || op == RO_InBoundsAccessChain) && len >= 4 && w[i + 3] < m.bound && w[i + 2] < m.bound) { root[w[i + 2]] = root[w[i + 3]]; continue; }
+        if ((op == OpLoad || op == RO_ArrayLength) && len >= 4) {
+            if (op == OpLoad && len >= 5 && (w[i + 4] & 1) && w[i + 3] < m.bound) st[root[w[i + 3]]] |= 2;   // a Volatile load
+            continue;
+        }
+        for (uint32_t k = 1; k < len; k++) if (!(op == 12 && k == 4) && w[i + k] < m.bound && root[w[i + k]]) st[root[w[i + k]]] |= 2;   // any other use (a literal that looks like one only leaves a buffer as it was)
+    }
+    if (!stores) goto done;
+    for (uint32_t a = 1; a < m.bound; a++) if (st[a] == 3) for (uint32_t b = 1; b < m.bound; b++) if (st[b] == 1 && set[a] == set[b] && bind[a] == bind[b]) st[b] = 7;
+    if (!hb_put(&v, w, at)) { snprintf(err, errn, "out of memory"); goto done; }
+    for (uint32_t a = 1; a < m.bound; a++) if (st[a] == 1) {
+        uint32_t x[] = {3u << 16 | OpDecorate, a, 24};
+        if (!hb_put(&v, x, 3)) { snprintf(err, errn, "out of memory"); *marked = 0; goto done; }
+        ++*marked;
+    }
+    if (*marked && !hb_put(&v, w + at, nw - at)) { snprintf(err, errn, "out of memory"); *marked = 0; }
+done:
+    free(root); free(set); free(bind); free(st); free(blk); free(m.def);
+    if (!*marked) { free(v.w); return NULL; }
+    *out_nw = v.n; return v.w;
+}

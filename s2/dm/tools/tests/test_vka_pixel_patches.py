@@ -2,7 +2,8 @@
 Quad swaps: a helper's scalar shuffle of (lane & 96) | ((lane & 31) ^ p) with p 1, 2 or 3 at every call goes, with another p or an unknown one it stays beside the swaps, another
 mask is left alone; as relative shuffles (x) only constant p go. Last lane: a shuffle from the last active lane of a half (FindUMsb of a ballot) becomes two reads by lane where
 the ballot is of true and leads to the call through merges of selections, with any lanes active. Merged ifs: a run on one condition (also through select / != 0 and two nots) becomes one if with the same results, decorations follow the copies, and an
-atomic or another condition between two ifs ends the run. Built with the host's C compiler; spirv-val is used where it is installed."""
+atomic or another condition between two ifs ends the run. Early tests: a pixel shader that stores gets EarlyFragmentTests, not with a discard of its own unless forced, nor with a depth output.
+Read-only buffers: only storage buffers read through access chains, not one written, coherent, or at the binding of a written one, and only in a module that writes. Built with the host's C compiler; spirv-val is used where it is installed."""
 import shutil
 import struct
 import subprocess
@@ -19,7 +20,7 @@ MAIN = r'''
 int main(int c, char **v) {
     FILE *f = fopen(v[2], "rb"); fseek(f, 0, SEEK_END); long n = ftell(f); rewind(f);
     uint32_t *w = malloc(n); if (fread(w, 1, n, f) != (size_t)n) return 2; fclose(f);
-    size_t on = 0; int a = 0, b = 0; char err[256]; char k = v[1][0]; uint32_t *o = k == 'l' ? vka_spv_last_lane(w, n / 4, &on, &a, err, sizeof err) : k == 'm' ? vka_spv_merge_ifs(w, n / 4, &on, &a, &b, err, sizeof err)
+    size_t on = 0; int a = 0, b = 0; char err[256]; char k = v[1][0]; uint32_t *o = k == 'e' || k == 'f' ? vka_spv_early_z(w, n / 4, k == 'f', 1, &on, &a, err, sizeof err) : k == 'r' ? vka_spv_ro_buffers(w, n / 4, &on, &a, err, sizeof err) : k == 'l' ? vka_spv_last_lane(w, n / 4, &on, &a, err, sizeof err) : k == 'm' ? vka_spv_merge_ifs(w, n / 4, &on, &a, &b, err, sizeof err)
         : vka_spv_quad_swap(w, n / 4, k == 'x', &on, &a, &b, err, sizeof err);
     if (!o) { fprintf(stderr, "%s", err); return 3; }
     printf("%d %d\n", a, b); f = fopen(v[3], "wb"); fwrite(o, 4, on, f); fclose(f); return 0;
@@ -70,6 +71,26 @@ def last_module(case='same'):
     w += ins(54, 4, 30, 0, 75) + ins(55, 4, 31) + ins(55, 4, 32) + ins(55, 4, 33) + ins(248, 34) + ins(61, 4, 35, 8) + ins(194, 4, 60, 33, 74) + ins(199, 4, 61, 60, 29) + ins(200, 4, 62, 61)
     w += ins(199, 4, 63, 35, 61) + ins(199, 4, 64, 32, 62) + ins(199, 4, 65, 64, 33) + ins(197, 4, 66, 65, 63) + ins(199, 4, 67, 35, 28) + ins(197, 4, 68, 67, 66) + ins(345, 4, 69, 23, 31, 68) + ins(254, 69) + ins(56)
     return struct.pack(f'<{5 + len(w)}I', 0x07230203, 0x00010300, 0, 200, 0, *w)
+
+
+def pixel_module(store=True, kill=None, depth=False, coherent=False, alias=False):
+    """A pixel shader with three storage buffers: 50 written by an atomic (if `store`), 51 and 52 read; kill: 'own' a discard, 'alpha' one beside the alpha test's constant"""
+    out = [53] if depth else []
+    w = ins(17, 1) + ins(14, 0, 1) + ins(15, 4, 1, *struct.unpack('<2I', b'main\0\0\0\0'), *out) + ins(16, 1, 7) + (ins(16, 1, 12) if depth else [])
+    w += ins(71, 40, 3) + ins(72, 40, 0, 35, 0) + ins(71, 41, 6, 4)
+    for i, v in enumerate((50, 51, 52)): w += ins(71, v, 34, 0) + ins(71, v, 33, 0 if alias and v == 51 else i)
+    if coherent: w += ins(71, 52, 23)
+    if depth: w += ins(71, 53, 11, 22)
+    if kill == 'alpha': w += ins(71, 30, 1, 1)
+    w += ins(19, 2) + ins(33, 3, 2) + ins(21, 4, 32, 0) + ins(20, 5) + ins(22, 11, 32) + ins(43, 4, 20, 0) + ins(43, 4, 21, 1) + ins(43, 4, 22, 51) + ins(50, 4, 30, 0) + ins(43, 11, 23, 0)
+    w += ins(29, 41, 4) + ins(30, 40, 41) + ins(32, 42, 2, 40) + ins(32, 43, 2, 4) + ins(32, 44, 3, 11) + ins(59, 42, 50, 2) + ins(59, 42, 51, 2) + ins(59, 42, 52, 2)
+    if depth: w += ins(59, 44, 53, 3)
+    w += ins(54, 2, 1, 0, 3) + ins(248, 60) + ins(65, 43, 61, 51, 20, 20) + ins(61, 4, 62, 61) + ins(65, 43, 63, 52, 20, 21) + ins(61, 4, 64, 63) + ins(128, 4, 65, 62, 64)
+    if store: w += ins(65, 43, 66, 50, 20, 20) + ins(234, 4, 67, 66, 21, 20, 65)
+    if depth: w += ins(62, 53, 23)
+    if kill: w += ins(170, 5, 68, 65, 30 if kill == 'alpha' else 22) + ins(247, 70, 0) + ins(250, 68, 69, 70) + ins(248, 69) + ins(252) + ins(248, 70)
+    w += ins(253) + ins(56)
+    return struct.pack(f'<{5 + len(w)}I', 0x07230203, 0x00010000, 0, 200, 0, *w)
 
 
 def ifs_module(case='run'):
@@ -148,18 +169,39 @@ class PixelPatches(unittest.TestCase):
     @classmethod
     def tearDownClass(cls): cls.tmp.cleanup()
 
-    def patch(self, which, data):
+    def patch(self, which, data, same=True):
         a, b = self.dir / 'a.spv', self.dir / 'b.spv'; a.write_bytes(data)
         r = subprocess.run([str(self.exe), which, str(a), str(b)], capture_output=True, text=True)
         if r.returncode == 3: self.assertEqual(r.stderr, ''); return None, None
         self.assertEqual(r.returncode, 0); out = b.read_bytes()
         if val := shutil.which('spirv-val'):
             v = subprocess.run([val, '--target-env', 'vulkan1.2', str(b)], capture_output=True, text=True); self.assertEqual(v.returncode, 0, v.stderr)
-        self.assertEqual(run(data), run(out)); return tuple(map(int, r.stdout.split())), out
+        if same: self.assertEqual(run(data), run(out))
+        return tuple(map(int, r.stdout.split())), out
 
     def test_quad_swap(self):
         n, out = self.patch('q', swap_module([1, 2, 3, 1])); self.assertEqual(n, (1, 0))
         ops = [op for op, _ in walk(out)]; self.assertEqual((ops.count(345), ops.count(366)), (0, 3)); self.assertIn((17, (68,)), list(walk(out)))
+
+    def test_early_z(self):
+        early = (16, (1, 9))
+        for which, kw, kind in (('e', {}, 1), ('e', {'kill': 'alpha'}, 2), ('f', {'kill': 'own'}, 1)):
+            n, out = self.patch(which, pixel_module(**kw), same=False); self.assertEqual(n, (kind, 0)); a = list(walk(out)); self.assertEqual(a.count(early), 1)
+            a.remove(early); self.assertEqual(a, list(walk(pixel_module(**kw))))
+            self.assertEqual(self.patch('f', out, same=False), (None, None))
+        for which, kw in (('e', {'store': False}), ('f', {'store': False}), ('e', {'kill': 'own'}), ('e', {'depth': True}), ('f', {'depth': True})):
+            self.assertEqual(self.patch(which, pixel_module(**kw), same=False), (None, None))
+
+    def test_early_z_keys(self):   # the table is searched by halves
+        import re
+        k = [int(x, 16) for x in re.findall(r'0x[0-9a-f]{16}(?=ull)', (VK / 'vka_early_z.inc').read_text(encoding='utf-8'))]
+        self.assertEqual(k, sorted(set(k))); self.assertEqual(len(k), 156); self.assertIn(0x8a47660835959933, k); self.assertNotIn(0xdbfcd2cce0a18cc6, k)
+
+    def test_read_only_buffers(self):
+        for kw, marked in (({}, [51, 52]), ({'coherent': True}, [51]), ({'alias': True}, [52])):
+            n, out = self.patch('r', pixel_module(**kw), same=False); self.assertEqual(n, (len(marked), 0))
+            self.assertEqual([a[0] for op, a in walk(out) if op == 71 and a[1] == 24], marked)
+        self.assertEqual(self.patch('r', pixel_module(store=False), same=False), (None, None))
 
     def test_other_lanes_keep_the_shuffle(self):
         for ps in ([1, 5], [0, 2], [3, None]):

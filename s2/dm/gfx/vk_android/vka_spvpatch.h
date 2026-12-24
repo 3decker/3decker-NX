@@ -88,3 +88,9 @@ uint32_t *vka_spv_quad_swap(const uint32_t *w, size_t nw, int xor, size_t *out_n
 // Shuffles from the last active lane of each 32-lane half as two reads by lane (vka_spv_bcast.c vka_spv_last_lane, DM_VK_LAST_LANE), for exactly 64 lanes and
 // VK_EXT_shader_subgroup_ballot. A malloc'd copy (*out_nw words, *sites the shuffles rewritten); NULL with err empty: none; NULL with the reason in err
 uint32_t *vka_spv_last_lane(const uint32_t *w, size_t nw, size_t *out_nw, int *sites, char *err, size_t errn);
+// EarlyFragmentTests on a pixel shader that stores to memory (vka_spv_bcast.c vka_spv_early_z, DM_VK_EARLY_Z): forced = the guest asks for it; else only without discards (*kind 1) or with the
+// alpha test's alone (*kind 2: only for pipelines with that test off). A malloc'd copy (*out_nw words); NULL with err empty: not taken; NULL with the reason in err
+uint32_t *vka_spv_early_z(const uint32_t *w, size_t nw, int forced, uint32_t alpha_spec, size_t *out_nw, int *kind, char *err, size_t errn);
+// NonWritable on the storage buffers a module that writes memory only reads (vka_spv_bcast.c vka_spv_ro_buffers, DM_VK_RO_BUFFERS). A malloc'd copy (*out_nw words, *marked the
+// buffers); NULL with err empty: none; NULL with the reason in err
+uint32_t *vka_spv_ro_buffers(const uint32_t *w, size_t nw, size_t *out_nw, int *marked, char *err, size_t errn);
