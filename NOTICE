@@ -27,6 +27,10 @@ The Joy-Con IR camera's service and the shared memory it hands out (dm/host/hle_
 shader archive (dm/gfx/tools/ssr_noire.py) and its test cases after nxnative (https://github.com/seedds/nxnative), under the MIT notice
 preserved below (Copyright (c) 2026 seedds)
 
+Yo-kai Watch 4++'s profile (dm/games/010086C00AF7C000) from Peanuts Native's open pull request #3853 and the reader of Level-5's HBH1 shader files
+(dm/gfx/tools/ssr_hbh1.py, shader_split.py hbh1_shader) with its test from its #3852, both by dani1449, GPL-3.0-or-later; the reader is after nxnative's
+(https://github.com/seedds/nxnative), whose list of recorded pipelines the profile carries too, under the MIT notice preserved below (Copyright (c) 2026 seedds)
+
 The shader split's reader of RenderDragon materials (dm/gfx/tools/ssr_renderdragon.py) and its test cases from nxnative
 (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 

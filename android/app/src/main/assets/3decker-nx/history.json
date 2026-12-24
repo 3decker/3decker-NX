@@ -1258,6 +1258,10 @@
    "console": "Switch 1",
    "name": "BALL x PIT"
   },
+  "010086C00AF7C000": {
+   "console": "Switch 1",
+   "name": "Yo-kai Watch 4++"
+  },
   "010087701B092000": {
    "console": "Switch 1",
    "name": "Persona 5 Tactica"
@@ -2942,6 +2946,27 @@
     "pt": "Não fica mais em preto antes do título: 25 inícios seguidos sem falha em um Galaxy Z Fold6, onde antes falhava mais ou menos 1 em cada 6.",
     "en": "No longer stays black before the title: 25 starts in a row went well on a Galaxy Z Fold6, where about 1 in 6 failed before."
    }
+  },
+  {
+   "id": "1.8.0-pedido-yo-kai-watch-4",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "010086C00AF7C000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 2.2.0. Necesitas el juego base y esa actualización; añade también tu contenido adicional si lo tienes. Usa un driver Turnip: con el de fábrica las sombras pueden verse mal. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 2.2.0. Você precisa do jogo base e dessa atualização; adicione também seu conteúdo adicional, se tiver. Use um driver Turnip: com o de fábrica as sombras podem sair erradas. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the 2.2.0 update. You need the base game and that update; add your add-on content too if you have it. Use a Turnip driver: with the built-in one shadows may look wrong. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    430
+   ]
   },
   {
    "id": "1.8.0-pedido-sonic-racing-crossworlds",

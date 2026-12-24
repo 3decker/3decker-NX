@@ -561,6 +561,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Sonic Racing CrossWorlds](01006E001823C000/README.md) | `01006E001823C000` | 2.00 | 18.3.1 | Unreal Engine 4, CRIWARE; profile from peanuts-kits #138, untested here | NVN |
 | [Assassin's Creed: The Rebel Collection - Assassin's Creed IV: Black Flag](010044700DEB0000/README.md) | `010044700DEB0000` | 1.0.0 | 8.2.0 | Scimitar engine; profile from peanuts-kits #133, untested here | NVN |
 | [Assassin's Creed: The Rebel Collection - Assassin's Creed Rogue](010044700DEB0001/README.md) | `010044700DEB0001` | 1.0.0 (program 1) | 8.2.0 | Scimitar engine; profile from peanuts-kits #134, untested here | NVN |
+| [Yo-kai Watch 4++](010086C00AF7C000/README.md) | `010086C00AF7C000` | 2.2.0 | 7.3.2 | LEVEL5's engine, CRIWARE; profile from peanuts-native #3853, untested here | NVN |
 
 ## Keys
 
