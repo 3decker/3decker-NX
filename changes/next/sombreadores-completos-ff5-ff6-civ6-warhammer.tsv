@@ -1,0 +1,10 @@
+games	0100AA201415C000 0100AA001415E000 010044500C182000 0100CAA026246000
+area	juego
+kind	gráficos
+status	en prueba
+tier	todas
+reports	-
+es	La preparación incluye ahora los gráficos de todo el juego: antes solo llevaba los de los primeros minutos, y lo demás podía no dibujarse. Si ya lo preparaste, prepáralo otra vez; tarda unos minutos más. Todavía no lo hemos probado en un teléfono.
+pt	A preparação agora inclui os gráficos do jogo inteiro: antes só levava os dos primeiros minutos, e o resto podia não aparecer. Se você já preparou o jogo, prepare de novo; leva alguns minutos a mais. Ainda não testamos em um celular.
+en	Preparing the game now includes the graphics of the whole game: before, it only had those of the first minutes, and the rest could stay undrawn. If you already prepared it, prepare it again; it takes a few minutes more. We have not tried it on a phone yet.
+source	shader_seen.tsv removed (maps of 488 to 6,407 shaders), pso_manifest.tsv from nxnative 0e1eb3e6 (MIT)

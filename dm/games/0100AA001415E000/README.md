@@ -30,6 +30,9 @@ No game-specific code patches or frame-rate overrides. The existing function-mat
 - 3,753 unique shaders: 1,846 vertex, 1,850 pixel, 56 compute and one geometry shader; 3,742 from Unity resources and 11 GLSLC outputs from `main`. The split supplies 1,846 vertex/pixel pairs.
 - All 3,753 libraries compiled for both Mac and iOS on chain `66eab9c9a6b4`, with no translation failure, unresolved binding or unfillable driver-bank read.
 - The initial pipeline prebuild makes 1,833 bases from 1,846 pairs, with 13 deferred to their draws and zero failures. `pso_manifest.tsv` records 113 shader keys and 58 render pipelines from the opening, Narshe, first battle, menus and quick save. `shader_seen.tsv` lists those 113 shader keys; later areas build additional pipelines on first use.
+- **On the phone (3decker-NX, not run yet):** it prepares all 3,753 shaders. Until 2026-12-24 it prepared the 114 of that Mac run (`shader_seen.tsv`, removed: a map this small needs no
+  selection), and a draw with any other shader was skipped. `pso_manifest.tsv` is now nxnative's list of the pipelines its players recorded (2026-12, MIT), without the rows of shaders
+  that only other versions of the game have.
 
 ## Frame rate and audio
 

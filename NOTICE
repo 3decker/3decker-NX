@@ -17,6 +17,10 @@ The shader split's reader of RenderDragon materials (dm/gfx/tools/ssr_renderdrag
 Overcooked! All You Can Eat's list of recorded pipelines (dm/games/0100F28011892000/pso_manifest.tsv) and the shaders it adds to
 shader_seen.tsv, from nxnative (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 
+The lists of recorded pipelines (pso_manifest.tsv) of Yoshi and the Mysterious Book, Sid Meier's Civilization VI, FINAL FANTASY V, FINAL FANTASY VI and
+Warhammer Survivors, and the shaders such lists add to shader_seen.tsv of Yoshi and the Mysterious Book, Hyrule Warriors: Age of Imprisonment and Pokemon
+Pokopia, from nxnative (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
+
 Super Mario Maker 2's profile (dm/games/01009B90006DC000) and the command segment rule in dm/gfx/nvn/nvn_hostseg.h from
 NX Pocket (https://github.com/zkkzkk/nx-pocket) by zkkzkk, a fork of nxnative (https://github.com/seedds/nxnative), under
 the MIT notice preserved below (Copyright (c) 2026 seedds)
