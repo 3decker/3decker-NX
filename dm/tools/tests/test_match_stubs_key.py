@@ -128,7 +128,7 @@ class Fixes180(Scope):
     """3DECKER-NX 1.8.0's code fixes (test_code_fixes_180.py): nso_match.py learnt to place a stub by a search (`locate`), which no other profile uses, so its bytes from before are
     kept too, and only the games with a fix are written again"""
     BEFORE, COPIES = '1336cdae2303', ('nso_match.py.744396a3ee34',)
-    MOVED = {'0100000000010000', '01001F5010DFA000', '0100E95004038000', '0100F2C0115B6000', '0100FF500E34A000'}   # Odyssey, Legends: Arceus, Xenoblade 2, Tears of the Kingdom, Xenoblade DE
+    MOVED = {'0100000000010000', '01001F5010DFA000', '0100E95004038000', '0100F2C0115B6000', '0100FF500E34A000', '01007EF00011E000'}   # Odyssey, Legends: Arceus, Xenoblade 2, Tears of the Kingdom, Xenoblade DE, Breath of the Wild
     JVM_SAMPLE = ('0100000000010000', '0100F2C0115B6000', '0100152000022000', '0100A8E016236000')
 
 
