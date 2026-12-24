@@ -1,0 +1,60 @@
+// fs_reads.h: the crash report's lines about the game files read last. A .nup's blob and file records are made here (raw files, one compressed); one file is damaged after its hash was
+// taken. No POSIX and no guest: runs on any host (cc -I.. t_fs_reads.c ../../peanuts/import/nx_crypto.c)
+#include "../fs_reads.h"
+#include "../../peanuts/import/nx_crypto.h"
+#include <stdlib.h>
+static int checks, fails;
+#define CHECK(c, s) do { checks++; int ok = !!(c); fails += !ok; printf("%s %s\n", ok ? "ok  " : "FAIL", s); } while (0)
+static uint8_t file[0x90000]; static int cut;
+static int rd(int fd, void *b, size_t n, uint64_t off) { (void)fd; if (off + n > sizeof file || (cut && off + n > 0x41000 && off < 0x80000)) return 0; memcpy(b, file + off, n); return 1; }
+static void si(void *c) { nx_sha256_init(c); }
+static void su(void *c, const void *p, size_t n) { nx_sha256_update(c, p, n); }
+static void sf(void *c, uint8_t o[32]) { nx_sha256_final(c, o); }
+static NxSha256 st; static const fs_sha_fn sha = {si, su, sf, &st};
+#define RECS 0x80000ull
+static const struct { const char *name; uint64_t off, size; uint8_t codec; } F[] = {{"good.bfres", 0x1000, 0x12345, 0}, {"bad.bfres", 0x20000, 0xF79B, 0}, {"packed.bin", 0x30000, 0x2000, 1}, {"last.bin", 0x40000, 0x3000, 0}};
+static uint8_t tmp[0x50 * 3];   // smaller than the records and the files: both are read in parts
+static int info(uint64_t h, int64_t *budget, fs_file_info *f) {
+    if (!h || h > 4) return 0;
+    (void)budget; f->why = "compressed"; f->name = F[h - 1].name; f->nlen = (int)strlen(f->name); f->size = F[h - 1].size;
+    f->state = fs_file_check(3, rd, &sha, RECS, 4, F[h - 1].off, F[h - 1].size, tmp, sizeof tmp); return 1;
+}
+static int peek(uint64_t a, void *b, size_t n) { if (a < 0x1000) return 1; memcpy(b, (void *)(uintptr_t)a, n); return 0; }
+static char text[8192];
+static void dump(const uint64_t *x, int n) {
+    FILE *t = tmpfile(); if (!t) { perror("tmpfile"); exit(2); }
+    fs_reads_dump(x, n, info, peek, t); rewind(t); size_t k = fread(text, 1, sizeof text - 1, t); text[k] = 0; fclose(t); printf("%s", text);
+}
+int main(void) {
+    for (size_t i = 0; i < sizeof file; i++) file[i] = (uint8_t)(i * 2654435761u >> 13);
+    for (int i = 0; i < 4; i++) { uint8_t *r = file + RECS + 0x50 * i; memset(r, 0, 0x50); memcpy(r + 8, &F[i].size, 8); memcpy(r + 0x10, &F[i].off, 8); r[0x40] = F[i].codec; nx_sha256(file + F[i].off, F[i].size, r + 0x20); }
+    #define ST(i) fs_file_check(3, rd, &sha, RECS, 4, F[i].off, F[i].size, tmp, sizeof tmp)
+    CHECK(ST(0) == FS_FILE_OK && ST(1) == FS_FILE_OK && ST(3) == FS_FILE_OK, "whole files match their stored SHA-256");
+    CHECK(ST(2) == FS_FILE_UNCHECKED, "a compressed file is not checked");
+    file[F[1].off + 0x5000] ^= 1;
+    CHECK(ST(1) == FS_FILE_DAMAGED, "one bit changed on the phone: damaged");
+    cut = 1; CHECK(ST(3) == FS_FILE_UNREADABLE, "a file cut short cannot be read"); cut = 0;
+    CHECK(fs_file_check(3, rd, &sha, RECS, 4, 0x1000, 5, tmp, sizeof tmp) == FS_FILE_UNCHECKED, "no record of that extent and size: not checked");
+
+    { uint8_t keep[32], *h = file + RECS + 0x20; memcpy(keep, h, 32); memset(h, 0, 32); CHECK(ST(0) == FS_FILE_UNCHECKED, "a record without a hash: not checked, no false alarm"); memcpy(h, keep, 32); }
+
+    uint8_t *a = malloc(0x12345), *b = malloc(0xF79B), *c = malloc(0x2000); if (!a || !b || !c) return 2;
+    memcpy(a, file + F[0].off, 0x12345); memcpy(b, file + F[1].off, 0xF79B); memcpy(c, file + F[2].off, 0x2000);
+    fs_read_note(1, 0, a, 0xFFF); CHECK(!g_fsreads_n, "a small read is not kept");
+    fs_read_note(1, 0, a, 0x12345); fs_read_note(2, 0, b, 0xF79B); fs_read_note(3, 0, c, 0x2000);
+    uint64_t x[3] = {0, (uint64_t)(uintptr_t)b + 0x40, 7};
+    dump(x, 3);
+    CHECK(strstr(text, "[dm] [RED] fs: the game file bad.bfres is damaged on this phone: its 63387 bytes do not match the SHA-256 stored with them\n"), "the damaged file is named");
+    CHECK(strstr(text, "x1 is in bad.bfres") && strstr(text, "the file: DAMAGED; its first bytes 0x") && strstr(text, ", in memory: as read"), "a register into its buffer is told");
+    CHECK(!strstr(text, "good.bfres"), "a whole file no register points into is not named");
+    CHECK(strstr(text, "the last 3 game files read: 1 damaged, 1 not checked"), "the count");
+    CHECK(strstr(text, "is damaged on this phone") && !strstr(strstr(text, "is damaged on this phone") + 1, "is damaged on this phone"), "a damaged file is named once");
+    x[1] = (uint64_t)(uintptr_t)c; dump(x, 3); CHECK(strstr(text, "x1 is in packed.bin") && strstr(text, "not checked: compressed"), "why a file was not checked");
+    memset(a, 0xEE, 64); x[1] = (uint64_t)(uintptr_t)a; dump(x, 3);
+    CHECK(strstr(text, "x1 is in good.bfres") && strstr(text, "whole on the phone (its SHA-256 matches); its first bytes 0x") && strstr(text, ", in memory: CHANGED since the read"), "a whole file whose memory was written over is told apart");
+    for (int i = 0; i < 40; i++) fs_read_note(4, 0x1000 * (uint64_t)(i % 3), c, 0x1000);
+    x[1] = 0; dump(x, 3);
+    CHECK(strstr(text, "the last 1 game files read: 0 damaged, 0 not checked") && !strstr(text, "[RED]"), "the ring keeps the newest reads; a file read many times is checked once");
+    printf("%d checks, %d failures\n", checks, fails);
+    return fails != 0;
+}

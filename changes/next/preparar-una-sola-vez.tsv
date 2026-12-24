@@ -1,0 +1,9 @@
+games	0100152000022000 0100EA80032EA000 01005FF002E2A000 0100CAC01C2E4000
+kind	rendimiento
+status	en prueba
+tier	todas
+reports	
+es	La primera vez que se abre el juego, los shaders ya se preparan en el modo correcto. Antes, en el segundo arranque, la app volvía a preparar toda la lista.
+pt	Na primeira vez que o jogo é aberto, os shaders já são preparados no modo certo. Antes, na segunda abertura, o app preparava a lista inteira de novo.
+en	The first time the game opens, its shaders are now prepared in the right mode. Before, the app prepared the whole list again at the second start.
+source	game.tsv depth_mode; vka_pso.c pcl_open

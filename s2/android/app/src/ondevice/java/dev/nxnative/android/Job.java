@@ -1035,6 +1035,7 @@ final class Job {
                 job.reuseShaders(normal.dir);
                 PackNative.context(this);
                 File tool = new File(PackNative.repo(), "scripts/pack_android.py");
+                PackNative.game(g.titleId);   // 3DECKER-NX: run0 below does not unpack its tables
                 String[] env = java.util.Arrays.asList("DM_GAME=" + g.titleId, "DM_GAMES_DIR=", "DM_GAMES_FIRST=", "DM_REWRITE_J=1",
                         "DM_PACKER_COMMIT=" + BuildConfig.NX_COMMIT, "TMPDIR=" + getCacheDir(),
                         "DM_NUP_FD=" + (fd == null ? "" : fd.getFd() + ":" + dump.getAbsolutePath())).toArray(new String[0]);

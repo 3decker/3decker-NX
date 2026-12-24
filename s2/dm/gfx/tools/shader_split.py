@@ -326,6 +326,7 @@ def shn_shaders(d, label):
                 out.append((f'{label}#SHN@{h:#x}#var{v}', st, ctl, code))
     return out
 
+NVN2_CS_CTL = 0xbc   # what dmsh_build.py job_for reads of a compute shader's NVN2 control section
 def bahs_shaders(d, label):
     rsz, region = field(d, '<II', 0x18, f'{label} BAHS header')
     if region + rsz > len(d): red(f'{label} BAHS code region out of bounds')
@@ -349,6 +350,11 @@ def bahs_shaders(d, label):
     # length (ctl_len), not the length an entry gives it, which for such a false entry covers real entries after it (from upstream seedds/nxnative 04df08d4)
     spans = {(c, c + ctl_len(s[2])) for _, c, s in found}
     out = [s for a, _, s in found if not any(lo <= a < hi for lo, hi in spans)]
+    # A compute entry too short for the build is no entry: a row of another table whose distance lands on a real compute section (Tears of the Kingdom's Switch 2 Edition,
+    # AglShader.sharcb@0x46bc: 0xa0 bytes), and dmsh_build.py job_for, which reads a compute section up to +0xbb, stops the whole build at it (from Asterwake's pull request #100 by
+    # Drik0, GPL-3.0; it compares with the length the section names at +0xc4. Here only what job_for cannot read goes, so no shader a working library has is lost). Left out after the
+    # test above, as the section it points at is a real one: no entry inside that section comes back. A graphics entry stays: job_for reads none of those bytes for it
+    out = [s for s in out if s[1] != 'cs' or not nvn2_ctl(s[2]) or len(s[2]) >= NVN2_CS_CTL]
     bahs_variations(d, label, [o[0] for o in out])
     return out
 
@@ -973,32 +979,49 @@ def linkdata_shaders(path, rel, rng, out):
 
 KPKA = b'KPKA'
 KPKA_BLOCKS = 0x20         # header feature: a block table follows the entries
+KPKA_HASH_TABLE = 0x40     # header feature: a u32 count, a u32 not read here, then 16 bytes per pair, between the entries and the block table (Resident Evil Requiem's patch PAKs)
+KPKA_FEATURES = KPKA_BLOCKS | KPKA_HASH_TABLE
 KPKA_IN_BLOCKS = 0x1000000   # entry attribute: the entry's data is in the block table's blocks
 SDF_STAGES = ['vs', 'hs', 'ds', 'gs', 'ps', 'cs']   # an SDF entry's stage offsets, in BNSH order
+def kpka_header(f, path):
+    """(features, entry count) of an open PAK, its entry table inside the file, or None for another file"""
+    h = f.read(16)
+    if h[:4] != KPKA: return None
+    if len(h) < 16: red(f'{path}: the PAK ends inside its header')
+    ver, feat, n = struct.unpack_from('<BxHI', h, 4)
+    if ver != 4 or feat & ~KPKA_FEATURES: red(f'{path}: PAK version {ver}, features {feat:#x}: only version 4 with a plain entry table, a block table (0x20) or a hash table (0x40) is known')
+    if 16 + 0x30 * n > os.path.getsize(path): red(f'{path}: the PAK ends inside its entry table ({n} entries)')
+    return feat, n
+
 def kpka_entries(path):
     """Capcom's RE Engine PAK (Monster Hunter Rise: re_chunk_000.pak plus 16 .patch_NNN.pak, 19.6 GB): 'KPKA', u8 version 4, u8 minor version, u16 features, u32 count, u32 fingerprint,
     then count 0x30-byte entries {u64 path hash, u64 offset, u64 stored length, u64 length, u64 attributes, u64 checksum}. Monster Hunter Rise's PAKs are minor version 0 with no feature
     (its path hash is two u32 murmur hashes, lower- then upper-case path); PRAGMATA's (Switch 2) are minor version 2 with feature KPKA_BLOCKS (kpka_blocks).
     Attribute bits 0-3: 0 stored, 1 raw deflate, 2 zstd. → [(path hash, offset, stored length, length, attributes)]"""
     with open(path, 'rb') as f:
-        h = f.read(16)
-        if h[:4] != KPKA: return None
-        ver, feat, n = h[4], struct.unpack_from('<H', h, 6)[0], struct.unpack_from('<I', h, 8)[0]
-        if ver != 4 or feat & ~KPKA_BLOCKS: red(f'{path}: PAK version {ver}, features {feat:#x}: only version 4 with a plain entry table, or with a block table (0x20), is known')
-        t = f.read(0x30 * n)
+        h = kpka_header(f, path)
+        if h is None: return None
+        t = f.read(0x30 * h[1])
     return [e[:5] for e in struct.iter_unpack('<Qqqqqq', t)]
 
 @functools.lru_cache(maxsize=8)
 def kpka_blocks(path):
-    """The block table of a PAK with feature KPKA_BLOCKS (PRAGMATA's re_chunk_000.pak: 51,006 blocks, 3,288 of its 88,582 entries, the Wwise packs and movies), right after the entries:
+    """The block table of a PAK with feature KPKA_BLOCKS (PRAGMATA's re_chunk_000.pak: 51,006 blocks, 3,288 of its 88,582 entries, the Wwise packs and movies), after the entries and, with feature KPKA_HASH_TABLE, the hash table:
     u32 block length (0x80000), u32 block count, then one u64 per block, its stored length in bits 42-63 and its offset in the file in bits 0-41. A block whose stored length is the block length
     is stored, any other is one zstd frame of a whole block (the last block of an entry is padded). An entry with attribute KPKA_IN_BLOCKS starts at the block its offset field names, and its
     stored length is the sum of its blocks' stored lengths. → (block length, [(offset, stored length)]), or None"""
     with open(path, 'rb') as f:
-        h = f.read(16)
-        if h[:4] != KPKA or not struct.unpack_from('<H', h, 6)[0] & KPKA_BLOCKS: return None
-        f.seek(16 + 0x30 * struct.unpack_from('<I', h, 8)[0])
-        bl, nb = struct.unpack('<II', f.read(8))
+        h = kpka_header(f, path)
+        if h is None or not h[0] & KPKA_BLOCKS: return None
+        at, size = 16 + 0x30 * h[1], os.path.getsize(path)
+        def head(at, table):
+            if at + 8 > size: red(f'{path}: the PAK ends inside its {table}')
+            f.seek(at); return struct.unpack('<II', f.read(8))
+        if h[0] & KPKA_HASH_TABLE:
+            at += 8 + 16 * head(at, 'hash table')[0]
+            if at > size: red(f'{path}: the PAK ends inside its hash table')
+        bl, nb = head(at, 'block table')
+        if at + 8 + 8 * nb > size: red(f'{path}: the PAK ends inside its block table ({nb} blocks)')
         return bl, [(b & (1 << 42) - 1, b >> 42) for b in struct.unpack(f'<{nb}Q', f.read(8 * nb))]
 
 def kpka_block_data(d, e, blocks, head=None):
@@ -3076,11 +3099,16 @@ def ue_inline_shaders(d, label, out, kind='other', offset=0, *, oodle_inline=Fal
     import zlib, lz4.block
     taken = {}
     def take(s, at):
+        if s[4:6] in uepak.LSLG_RT_FREQUENCY and (uepak.lslg_ray(s) or uepak.lslg_rt_records(s)):
+            print(f'[RED] {label}: unsupported NVN2 ray tracing shader at {offset + at:#x} (tag {s[4:6].decode()}), left out', flush=True)
+            taken[at] = len(s)
+            return
         rec = uepak.lslg(s)
         if not rec: red(f'{label}: the shader record at {offset + at:#x} is not an LSLG record of the known layout')
         tag, ctl, code = rec; st = UE_TAG.get(tag)
         if not st: red(f'{label}: the shader record at {offset + at:#x} has stage tag {tag}')
         why = check(label, st, ctl, code)
+        if not why and nvn2_ctl(ctl) and nvn2_stage(ctl, code) != st: why = f'the control section or the code says {nvn2_stage(ctl, code)}'
         if why: red(f'{label}: shader at {offset + at:#x} ({st}): {why}')
         out.append((f'{label}#UE{offset + at:x}', st, ctl, code))
         taken[at] = len(s)
@@ -3386,6 +3414,9 @@ def slct_shaders(d, base, label):
 def monolith_shaders(d, label, out):
     """Scan decoded archive entries and their XBC1 streams without relying on
     extensions: model streams and map data embed HCPS alongside other assets."""
+    # An NDSR pack (the upscaler's networks) as an XBC1 member of an archive comes back here decoded: ndsr.pck in bf2.ard (Xenoblade Chronicles 2's Switch 2 Edition) and in
+    # stso.ard (Xenoblade Chronicles X's). The scans below see none of its shaders (from upstream seedds/nxnative d9a70339a); they still run on a member that gives none here
+    if d[:4] == b'NDSR' and (shaders := ndsr_shaders(d, label)): out.extend(shaders); return
     pos = 0; compressed = []
     # Separate literal scans use Python's fast substring search. Alternation's
     # character-set search is costly across the archive's decoded texture data.
@@ -4314,11 +4345,11 @@ def ue_record(label, i, fr, s):
     rt = uepak.LSLG_RT_FREQUENCY.get(bytes(s[4:6])) if s[:4] == b'LSLG' else None
     if rt is not None:
         mods = uepak.lslg_rt_records(s)
-        if fr != rt or mods is None: red(f'{label}: shader {i} has invalid LSLG ray module ranges or frequency {fr}')
-        print(f'[RED] {label}: shader {i}: unsupported LSLG {UE_RAY[fr]} shader (frequency {fr}, {len(mods)} module(s)), left out', flush=True)
+        if fr != rt or mods is None and not uepak.lslg_ray(s): red(f'{label}: shader {i} has invalid LSLG ray module ranges or frequency {fr}')
+        print(f'[RED] {label}: shader {i}: unsupported LSLG {UE_RAY[fr]} shader (frequency {fr}{"" if mods is None else f", {len(mods)} module(s)"}), left out', flush=True)
         return None
     rec = uepak.lslg(s)
-    if not rec:
+    if not rec or nvn2_ctl(rec[1]):   # an NVN2 record, with an LSLG header or without one: its control section and the frequency name its stage
         sage = uepak.sage_record(s)
         if not sage:
             # The layout check is what catches a decoder that returned wrong bytes (an Oodle decode gone wrong), so an unknown record stops Prepare,

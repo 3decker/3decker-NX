@@ -471,17 +471,18 @@ final class ConsolesSheet {
                     }
                 }
                 if (gc != null || wiiu != null || n3ds != null || gba != null || nds != null || n64 != null) {
-                    List<OtherGames.Game> games = OtherGames.scan(app);
+                    java.util.Set<String> unread = new java.util.HashSet<>();   // a folder that could not be read now: "no games" would be wrong
+                    List<OtherGames.Game> games = OtherGames.scan(app, unread);
                     int g0 = 0, w0 = 0, t0 = 0, b0 = 0, d0 = 0, s0 = 0;
                     for (OtherGames.Game g : games) {
                         if (OtherGames.GC.equals(g.console)) g0++; else if (OtherGames.WIIU.equals(g.console)) w0++; else if (OtherGames.GBA.equals(g.console)) b0++; else if (OtherGames.NDS.equals(g.console)) d0++; else if (OtherGames.N64K.equals(g.console)) s0++; else if (OtherGames.N3DS.equals(g.console)) t0++;
                     }
-                    if (gba != null) gbaCount = OwnConsoles.none(app, Gba.FOLDERS) ? UNKNOWN : b0;
-                    if (nds != null) ndsCount = OwnConsoles.none(app, Nds.FOLDERS) ? UNKNOWN : d0;
-                    if (n64 != null) n64Count = OwnConsoles.none(app, N64.FOLDERS) ? UNKNOWN : s0;
+                    if (gba != null) gbaCount = OwnConsoles.none(app, Gba.FOLDERS) ? UNKNOWN : known(b0, unread.contains(OtherGames.GBA));
+                    if (nds != null) ndsCount = OwnConsoles.none(app, Nds.FOLDERS) ? UNKNOWN : known(d0, unread.contains(OtherGames.NDS));
+                    if (n64 != null) n64Count = OwnConsoles.none(app, N64.FOLDERS) ? UNKNOWN : known(s0, unread.contains(OtherGames.N64K));
                     java.io.File ext = app.getExternalFilesDir(null);
                     // a list the emulator has never written (it was never opened) is not known; 3DS games installed from a .cia are not in its folder, so none found is not known either
-                    if (gc != null) gcCount = ext != null && new java.io.File(ext, "dolphin/Config/Dolphin.ini").isFile() ? g0 : UNKNOWN;
+                    if (gc != null) gcCount = ext != null && new java.io.File(ext, "dolphin/Config/Dolphin.ini").isFile() ? known(g0, unread.contains(OtherGames.GC)) : UNKNOWN;
                     if (wiiu != null) wiiuCount = ext != null && new java.io.File(ext, "cemu/title_list_cache.xml").isFile() ? w0 : UNKNOWN;
                     if (n3ds != null) n3dsCount = t0 > 0 ? t0 : UNKNOWN;
                     Map<String, AllGamesPlay.Entry> played = AllGamesPlay.all(app);
@@ -534,6 +535,9 @@ final class ConsolesSheet {
             if (list != null) for (android.app.ActivityManager.RunningAppProcessInfo i : list) out.add(i.processName);
             return out;
         }
+
+        /** A count of none is not known when a folder of the console could not be read */
+        private static int known(int count, boolean unread) { return count == 0 && unread ? UNKNOWN : count; }
 
         private void set(Console k, int count) {
             if (k == null) return;

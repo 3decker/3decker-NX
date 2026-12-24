@@ -2084,8 +2084,10 @@ NVN(nvnCommandBufferCopyTextureToTexture, void, NVNcommandBuffer *c, const NVNte
 // Streets of Rage 4 draws its movie frames into its scene target this way, from a second texture pool. Only the handle's lower 32 bits reach the GPU (bind_handles)
 NVN(nvnCommandBufferDrawTexture, void, NVNcommandBuffer *c, NVNtextureHandle h, const NVNdrawTextureRegion *d, const NVNdrawTextureRegion *s) {
     uint64_t tid = (uint32_t)h & 0xfffff, sid = (uint32_t)h >> 20;
+#ifndef __ANDROID__   // 3DECKER-NX: Vulkan adds the queue's pools at replay (vka_drawtex.inc), as for the binds (bind_handles_one)
     if (tid) tid += (uint64_t)CB(c)->tex_base;
     if (sid) sid += (uint64_t)CB(c)->samp_base;
+#endif
     *REC(c, OP_DRAW_TEX, p_draw_tex) = (p_draw_tex){tid | sid << 20, *d, *s};
 }
 NVN(nvnCommandBufferSetCopyRowStride, void, NVNcommandBuffer *c, ptrdiff_t st) { p_copy_stride *o = REC(c, OP_COPY_STRIDE, p_copy_stride); o->stride = st; o->image = 0; CB(c)->copy_row = st; }   // PEANUTS: copy_row

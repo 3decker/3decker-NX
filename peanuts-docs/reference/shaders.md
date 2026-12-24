@@ -2376,6 +2376,14 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Found on:** [Xenoblade Chronicles 2](../../dm/games/0100E95004038000/README.md) (12,028/12,028 built in 26.9 s, 0 discarded), [Xenoblade Chronicles: Definitive Edition](../../dm/games/0100FF500E34A000/README.md) (10,681/10,681 in 29.7 s, 0 discarded), and [Xenoblade Chronicles 3](../../dm/games/010074F013262000/README.md) (17,648/17,648 in 154.3 s, 0 discarded) on AYN Thor and Odin 2 (Turnip 27.0.0-R2).
 - **Check:** `python dm/peanuts/profile/gen_runtime_profile.py check-all` and `c-regions --check` (the field, its define and the dumps generated from `SCALAR`/`LAYOUT`). A profile without the row keeps the old guess (`near = 0`), so a `depth_mode gl` game needs the row stated.
 
+### Preparing shaders begins again at every start: the list does not fit in the parts cache
+
+- **Symptom:** (Android, a profile with a very long pair table) `preparing shaders:` runs for ten minutes or more, the process ends, and a later start says `[RED] vk: ….parts is 1103 MiB: not read (over 1024 MiB)` and `shader parts cache …: 0 bytes read`, then prepares the first program again.
+- **Cause:** the driver's parts are 20-30 KB a program (Turnip, Adreno 740: 714 MB for 30,280 of Metroid Prime 4's 129,972), so the whole list needs about 3 GB, and `pl_slurp` reads no file of 1024 MiB or more. Nothing stopped the step before that. The end of the process itself is a failed allocation (`scudo::die`, `std::bad_alloc`) in a preparing thread with no `MemAvailable` stop before it; that the process's memory maps ran out is likely, not proven (no count was logged).
+- **Fix:** `vka_psoguard.h` (`vkpg_parts_stop`, both Vulkan engines): a list that at the measured growth does not fit in a file that is read ends at `DM_VK_PSO_PREP_BUDGET_MB` (384), any list ends at 896 MiB; the stamp's `PSTAMP_CUT` keeps later starts from walking the rest, whose pipelines are compiled when the game draws with them. A main file of 1024 MiB or more is never written. The step also ends (and goes on at the next start) with 75 % of `vm.max_map_count` in use (`DM_VK_PSO_PREP_MAPS_PCT`), and its log lines give the maps and `MemAvailable`. The main file's stamp is removed only once the new file is whole.
+- **Found on:** [Metroid Prime 4: Beyond](../../dm/games/010019A01E2F2000/README.md), from a player's log. Not run on a phone yet.
+- **Check:** `python peanuts/tests/test_pso_prep_budget.py` (the step of both engines on a simulated driver cache), `t_android_psoguard`.
+
 <!-- PEANUTS begin -->
 ### Scrambled ZIP shader archive (Data/Shaders/Shader.dat)
 

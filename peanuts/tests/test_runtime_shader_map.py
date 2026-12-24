@@ -13,6 +13,9 @@ import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 
 REPO = Path(__file__).resolve().parents[2]
 SRC = REPO / 'android/app/src/main/java/dev/peanuts/build/RuntimeShaderMap.java'
+PACKED = REPO / 'android/app/src/main/java/dev/nxnative/android/PackedTable.java'   # 3DECKER-NX
+_sys.path.append(str(REPO / 'tools/pc-prep'))
+import packed_table  # noqa: E402
 
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
@@ -42,13 +45,20 @@ public final class RuntimeShaderMapTest {
     }
 }
 ''', encoding='utf-8', newline='')
-        javarun.run(['javac', '-d', str(cls.root), str(SRC), str(runner)], check=True)
+        javarun.run(['javac', '-d', str(cls.root), str(SRC), str(PACKED), str(runner)], check=True)
 
     @classmethod
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
     def detect(self, entries, title, library=None, static=False, builds=None):
+        """The answer for the plain tables (a kit) and for the packed ones (3DECKER-NX: the APK's tools.zip), which must be one"""
+        plain = self.detect_zip(entries, title, library, static, builds)
+        entries = {n: packed_table.pack(t.encode('utf-8')) if n.endswith('/shader_map.tsv') else t for n, t in entries.items()}
+        self.assertEqual(self.detect_zip(entries, title, library, static, builds), plain, 'with the map packed')
+        return plain
+
+    def detect_zip(self, entries, title, library, static, builds):
         archive = self.root / 'tools.zip'
         with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
             for name, text in entries.items():
@@ -306,7 +316,7 @@ public final class RuntimeShaderMapTest {
         flagged = sorted(p.parent.name for p in (REPO / 'dm/games').glob('*/shader_map.tsv') if self.all_runtime(p.read_text(encoding='utf-8')) == 'true')
         self.assertLessEqual(set(flagged), {'010021C000B6A000', '0100CAC01C2E4000', '0100F8D01A06E000',
                                               '01009BC00C38A000', '01004680124E6000',
-                                              '01008B900DC0A000', '01004B800AF5A000', '0100A2B013C4E000'})   # The Binding of Isaac: Afterbirth+ once its profile is in, Power Rangers: Rita's Rewind (#1209) and ASTLIBRA Revision (#896): every shader a run-time capture
+                                              '01008B900DC0A000', '01004B800AF5A000', '0100A2B013C4E000', '010057D0021E8000'})   # The Binding of Isaac: Afterbirth+ once its profile is in, Power Rangers: Rita's Rewind (#1209) and ASTLIBRA Revision (#896): every shader a run-time capture
         # 3DECKER-NX: The Binding of Isaac: Rebirth and Bloodstained: Curse of the Moon 2, profiles the Cherry Native 1.2.0 port carries, are all run-time captures too
         # 3DECKER-NX: FINAL FANTASY VIII Remastered (01008B900DC0A000, 34 GLSLC captures) and Bloodstained: Curse of the Moon (01004B800AF5A000, 11), from the Polar import, too; Puppy Cross (0100A2B013C4E000), from nx2android
     # PEANUTS end

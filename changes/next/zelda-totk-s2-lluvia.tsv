@@ -1,0 +1,9 @@
+games	0400F2C0115B6001
+area	juego
+kind	nuevo
+status	en prueba
+tier	todas
+es	Nueva opción del juego, Rain and smoke textures, para cuando falta la lluvia o el humo. Está apagada y falta probarla en un teléfono.
+pt	Nova opção do jogo, Rain and smoke textures, para quando falta a chuva ou a fumaça. Está desligada e falta testar em um telefone.
+en	New game option, Rain and smoke textures, for when rain or smoke is missing. It is off and not tested on a phone yet.
+source	upstream PR #3230; s2 vka_tex.c DM_VK_DIRTY_IMAGE

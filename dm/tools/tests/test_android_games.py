@@ -36,7 +36,9 @@ class Games(unittest.TestCase):
             rows = [l.split('\t') for l in (d / 'game.tsv').read_text(encoding='utf-8').splitlines()]
             note = ' '.join(c[1] for c in rows if c[0] == 'shader_note' and len(c) > 1).lower()   # pack_android.py no_nvn_shaders, as test_kits_tools reads it
             no_nvn = 'no nvn shaders' in note or any((d / f).is_file() for f in ('vk_capture.tsv', 'gl_capture.tsv'))
-            self.assertTrue(no_nvn or (d / 'shader_map.tsv').is_file(), f'{g}: no shader_map.tsv (Prepare builds its shaders from it)')
+            # 3DECKER-NX: a profile with no shader table at all takes the dump's at Prepare (ShaderLibs.adoptSplitTables); one with some has its map
+            tables = [t for t in ('shader_map.tsv', 'shader_facts.tsv', 'shader_pairs.tsv', 'pso_pairs.tsv') if (d / t).is_file()]
+            self.assertTrue(no_nvn or not tables or (d / 'shader_map.tsv').is_file(), f'{g}: no shader_map.tsv (Prepare builds its shaders from it)')
 
     def test_no_single_game_default(self):   # the old one-game default (nxGame) is gone: build.gradle reads nxGames
         self.assertNotIn('\nnxGame=', '\n' + PROPS.read_text(encoding='utf-8'))

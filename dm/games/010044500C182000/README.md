@@ -25,7 +25,9 @@ No game-code patches, fixed-address gates, host game branches or new profile swi
 - **Resolved, four compute shaders:** all 382 bindless buffer-texture accesses in `2275dfc526ca0835` (4), `9a773e7a65669a0a` (52), `a702a5e2a2dbc2d1` (205) and `ad8fb4308f8f1f70` (121) translate without deletion. Their handle ORs a word at offset 0 of uniform slot 12 with a word at offset 0, 16, 24, 32 or 40 of slot 13, loaded through the compute uniform-address table. See [Compute texture handles loaded through uniform addresses](https://github.com/seedds/nxnative/blob/main/docs/reference/shaders.md#compute-texture-handles-loaded-through-uniform-addresses). None was dispatched on the traced opening-map route; their later gameplay use remains untested.
 - Two tiny device-initialization shaders, `344200c2e0c5ae54` and `76928576cf77ad1e`, are absent from the extracted library. They appear before the main rendering device; their purpose remains open. No map shader was missing on the observed route.
 
-The seen-shader and prewarm lists cover startup, menus, game setup and the first map. Later turns and effects can require additional pipelines.
+A phone prepares all 488 shaders. Until 2026-12-24 it prepared the 117 of the Mac's first-turn run (`shader_seen.tsv`, removed: a map this small needs no selection), and a draw with
+any other shader was skipped. `pso_manifest.tsv` is nxnative's list of the pipelines its players recorded (`a95b99fa`, MIT): 165 pipelines and 8 compute shaders. Later turns and effects
+can require additional pipelines.
 
 The compute-handle fix changes 31 of the 34 compute shaders: the four restored programs and 27 whose known uniform handles previously took the general texture-pool lookup. The other three compute programs retain identical SPIR-V. Both native translator architectures produce identical SPIR-V for the four restored shaders. All 488 shaders rebuild for Mac and iOS with no deleted access, undecoded binding or unfillable driver-bank read.
 

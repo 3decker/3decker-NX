@@ -186,6 +186,9 @@ $tools = $sf.tools
 $sideName = 'Switch 1 (3decker-NX engine)'
 if ($side -eq 's2') { $sideName = 'Switch 2 (Asterwake engine)' }
 $prof = Invoke-Py @('profile', $tools, $title)
+if ($prof.tables_from_dump) {
+    Stop-Prep "$($prof.name) gets its shader list from your own copy of the game, and only the phone does that for now: prepare it in the app."
+}
 Say "game $title $($prof.name)$(if ($program) { ", program $program" }) -> $sideName tools $([IO.Path]::GetFileName($tools)), shader library v-$($sf.NX_DMSH_VK_CHAIN)"
 if (-not $Out) { $Out = "$Root\packs\$title" }
 $Out = [IO.Path]::GetFullPath($Out)

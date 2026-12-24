@@ -1,0 +1,9 @@
+games	*switch1
+area	consolas
+kind	arreglo
+status	en prueba
+tier	todas
+es	Algunos juegos de Switch 1 podían quedarse sin imagen en sus videos porque la app no pasaba unos datos que el video necesita. Ahora los pasa. Todavía no se ha probado en un teléfono.
+pt	Alguns jogos de Switch 1 podiam ficar sem imagem nos vídeos porque o app não passava uns dados de que o vídeo precisa. Agora passa. Ainda não foi testado em um telefone.
+en	Some Switch 1 games could show no picture in their videos because the app did not pass on some data the video needs. Now it does. Not tried on a phone yet.
+source	hle_codec_video.c h_cv_h264init, h_cv_h264init2

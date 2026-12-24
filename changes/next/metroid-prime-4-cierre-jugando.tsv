@@ -1,0 +1,10 @@
+games	010019A01E2F2000
+area	juego
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	623 628
+es	Ya no debería cerrarse de golpe mientras juegas: cuando el teléfono se atrasaba dibujando, el juego buscaba un hueco libre donde no quedaba ninguno. Toca Preparar de nuevo para recibir el cambio (los shaders ya preparados se conservan). Falta probarlo en un teléfono con esta app.
+pt	Não deve mais fechar de repente enquanto você joga: quando o telefone se atrasava ao desenhar, o jogo procurava um espaço livre onde não havia nenhum. Toque em Preparar de novo para receber a mudança (os shaders já preparados são mantidos). Falta testar em um telefone com este app.
+en	Should no longer close suddenly while you play: when the phone fell behind drawing, the game looked for a free slot where none was left. Tap Prepare again to get the change (the shaders already prepared are kept). Not tested on a phone with this app yet.
+source	igawa6/peanuts-native pull request 1959 (beep124214eaw); reports 623, 628: SIGSEGV at main+0x115a2c on the graphics thread

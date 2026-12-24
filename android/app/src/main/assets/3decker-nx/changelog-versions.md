@@ -1,5 +1,37 @@
 # Changelog de 3decker-NX
 
+## 1.7.3 (2026-12-24)
+
+**Resumen:** la app pesa unos 80 MB menos y ocupa mucho menos espacio al preparar juegos; nueve juegos de Switch 1 que pidieron los jugadores; Rita's Rewind ya no se cierra al arrancar; cada juego tiene un ajuste Memoria, y si se cierra, la app dice por qué cuando lo sabe.
+
+### Nuevo
+- **Nueve juegos de Switch 1 que pediste, por probar:** Sonic Mania, SHINOBI: Art of Vengeance, Neon White, Overcooked! 2, Overcooked Special Edition, Minecraft: Nintendo Switch Edition, Fire Emblem Warriors: Three Hopes, Another Code: Recollection y Suika Game. Prepararlos tarda más de lo normal. Reportes #392, #397, #492, #532, #564, #571, #581, #604 y #605.
+- **Memoria** (ajustes de cada juego): más espacio para el juego, o ahorrar la memoria del teléfono. Cuando un juego se cierra, el aviso dice por qué si se sabe, y abre el ajuste que puede ayudar.
+- **GameCube:** la app configura sola los botones del mando conectado la primera vez que abres un juego. Si ya los asignaste tú, no los toca.
+
+### Mejoras por juego
+- **Mighty Morphin Power Rangers: Rita's Rewind** (Switch 1, versión 1.0.4): ya no se cierra al arrancar. En nuestra prueba abrió 16 de 16 veces; antes se cerraba 11 de 16. La app hace una actualización rápida del juego.
+- **Mortal Kombat 11** (Switch 1, en prueba): un posible arreglo del parpadeo. Reporte #561.
+- **Más gráficos incluidos al preparar** (en prueba): Overcooked! All You Can Eat, Final Fantasy V y VI, Civilization VI, Warhammer Survivors, y en Switch 2 Yoshi, Hyrule Warriors y Pokopia. Reporte #423.
+- **Warhammer Survivors** (Switch 1, en prueba): ya no debería cerrarse al empezar el video de apertura. Reporte #599.
+- **Bayonetta** (Switch 1, en prueba): nueva opción «Protección contra cierres del driver». Reporte #551.
+- **Kirby y la tierra olvidada y Princess Peach: Showtime!** (Switch 1, en prueba): cambios para la primera vez que se juegan.
+- **Stellar Blade y Persona 3 Reload** (Switch 2, en prueba): reciben el mismo espacio de memoria que en la consola. Reportes #285 y #577.
+
+### Arreglos
+- **Switch 2:** al detener un juego, la app le avisa para que termine de guardar. Al pulsar Inicio ya no se queda detenida mientras guarda, y se recupera mejor si el driver rechaza un envío.
+- **Consolas:** ya no dice «0 juegos» cuando una carpeta no se pudo leer en ese momento.
+- **Archivos dañados:** si un juego se cierra y su archivo se dañó en el teléfono, el aviso lo dice. Reporte #585.
+
+### Teléfonos
+- **Menos espacio:** la descarga pesa unos 80 MB menos, y la app ya no guarda en tu teléfono las listas de shaders de todos los juegos (más de 1 GB), solo las de los que preparas.
+
+### Qué hacer al actualizar
+- Tus juegos y partidas se mantienen. Si ya preparaste Overcooked! All You Can Eat, Final Fantasy V o VI, Civilization VI, Warhammer Survivors, Yoshi, Hyrule Warriors o Pokopia, prepáralos otra vez para tener todos sus gráficos.
+
+### Problemas conocidos
+- **Metroid Prime 4:** la preparación de shaders puede no terminar y empezar de nuevo, y el juego puede cerrarse a los pocos minutos. Lo estamos buscando.
+
 ## 1.7.2 (2026-12-24)
 
 **Resumen:** Super Mario Maker 2 y otros cuatro juegos de Switch 1; Mario Kart Arcade GP y GP 2 arrancan y tienen botón de moneda; ajustes de imagen para Game Boy, Nintendo DS y Nintendo 64; Mario Kart World ya no se cierra al empezar por falta de memoria; la app avisa cuando un driver no es para tu GPU.

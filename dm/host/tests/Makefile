@@ -94,6 +94,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_livemap
 	$(B)/t_android_smap
 	$(B)/t_android_devalloc
+	$(B)/t_android_mali_onelane
 	$(B)/t_android_vprange
 	$(B)/t_android_linger   # PEANUTS
 	$(B)/t_android_texown
@@ -131,7 +132,9 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 # CopyCommands: a copied record's program and textures are its own copies (nvn_capture.c cap_rec_moved)
 	$(B)/t_nvn_copycmd
 	$(B)/t_android_t2tpath
+	$(B)/t_android_drawtex
 	$(B)/t_android_imgstore_dc   # PEANUTS(upstream-candidate)
+	$(B)/t_android_imgholds   # 3DECKER-NX
 	$(B)/t_android_cmdhandle
 	$(B)/t_android_wbfollow
 	$(B)/t_android_acqwait
@@ -273,6 +276,12 @@ $(B)/t_nup_lz4b: t_nup_lz4b.c ../nup_image.h ../nsp_toc.h ../romfs_image.h ../..
 .PHONY: nup-lz4b
 nup-lz4b: $(B)/t_nup_lz4b
 	$(B)/t_nup_lz4b
+# 3DECKER-NX: the crash report's check of the game files read last (fs_reads.h). No guest and no POSIX: any host
+$(B)/t_fs_reads: t_fs_reads.c ../fs_reads.h ../../peanuts/import/nx_crypto.c | $(B)
+	$(CLANG) -O1 -g -Wall -Wno-unused-function -I.. -o $@ t_fs_reads.c ../../peanuts/import/nx_crypto.c -lpthread
+.PHONY: fs-reads
+fs-reads: $(B)/t_fs_reads
+	$(B)/t_fs_reads
 
 # PEANUTS: offline web pages, a package's html/ folder (web_pages.h, nup_image.h "<selector>/html"; hle_web_session.c)
 $(B)/t_web: t_web.c ../web_pages.h ../nup_image.h ../nsp_toc.h ../romfs_image.h ../../peanuts/import/nx_crypto.c $(B)/zstddec.o | $(B)
@@ -648,6 +657,10 @@ run: $(B)/t_nvn_ctlmem
 $(B)/t_nvn_hostseg: t_nvn_hostseg.c ../../gfx/nvn/nvn_hostseg.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_nvn_hostseg.c
 run: $(B)/t_nvn_hostseg
+# 3DECKER-NX: the Mali replay's one-lane rewrite with DM_VK_ONE_LANE_ZERO (vk_android_mali/vka_spvpatch.c): a warp sum of shuffles stays the lane's own value
+run: $(B)/t_android_mali_onelane
+$(B)/t_android_mali_onelane: t_android_mali_onelane.c ../../gfx/vk_android_mali/vka_spvpatch.c ../../gfx/vk_android_mali/vka_spvpatch.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_mali_onelane.c ../../gfx/vk_android_mali/vka_spvpatch.c
 # PEANUTS: empty-pool command memory grants share a chunk per command buffer, each after the last recording (nvn_cmdarena.h; hle_nvn.c cmdarena_grant, #807)
 $(B)/t_nvn_cmdarena: t_nvn_cmdarena.c ../../gfx/nvn/nvn_cmdarena.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_nvn_cmdarena.c
@@ -664,6 +677,10 @@ run: $(B)/t_nvn_progsnap
 $(B)/t_nvn_copycmd: t_nvn_copycmd.c ../../gfx/nvn/nvn_capture.c ../../gfx/nvn/nvn_capture.h ../../gfx/nvn/nvn_progsnap.h ../../gfx/nvn/nvn_obj.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I../../gfx/nvn/include -o $@ t_nvn_copycmd.c
 run: $(B)/t_nvn_copycmd
+# DrawTexture's rectangles, scissor and texture coordinates (vka_drawtex.h; vka_drawtex.inc draw_tex)
+$(B)/t_android_drawtex: t_android_drawtex.c $(VKA)/vka_drawtex.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_drawtex.c -lm
+run: $(B)/t_android_drawtex
 # A scaled texture copy is a blit only into a blit destination; a depth one into a format that is none is a draw (vka_t2tpath.h; vka_exec.c copy_t2t)
 $(B)/t_android_t2tpath: t_android_t2tpath.c $(VKA)/vka_t2tpath.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_t2tpath.c
@@ -672,6 +689,10 @@ run: $(B)/t_android_t2tpath
 $(B)/t_android_imgstore_dc: t_android_imgstore_dc.c $(VKA)/vka_imgstore.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_imgstore_dc.c
 run: $(B)/t_android_imgstore_dc
+# 3DECKER-NX: which holders put off an image's remake with storage use (vka_imgholds.h; vka_tex.c img_storage_upgrade)
+$(B)/t_android_imgholds: t_android_imgholds.c $(VKA)/vka_imgholds.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_imgholds.c
+run: $(B)/t_android_imgholds
 # PEANUTS(upstream-candidate): multisample depth resolve SPIR-V shader validation (vka_depthcopy_spv.h; vka_exec.c t2t_depth_draw)
 $(B)/t_android_depth_resolve: t_android_depth_resolve.c $(VKA)/vka_depthcopy_spv.h $(VKA)/vka_t2tpath.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_depth_resolve.c
@@ -812,7 +833,7 @@ android-gbmove: $(B)/t_android_gbmove
 # shapes kept at 1x and the scan of a module for the translator's scale code. Built with run; android-resscale builds and runs it
 run: $(B)/t_android_resscale
 $(B)/t_android_resscale: t_android_resscale.c $(VKA)/vka_resscale.h | $(B)
-	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_resscale.c
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_resscale.c -lm
 .PHONY: android-resscale
 android-resscale: $(B)/t_android_resscale
 	$(B)/t_android_resscale

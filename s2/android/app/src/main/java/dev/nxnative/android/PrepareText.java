@@ -115,6 +115,7 @@ final class PrepareText {
 
     /** The job itself failed (an exception in the service): plain words, the exception in Details */
     static Failure crashed(String step, String exception) {
+        if (exception.contains("No space left") || exception.contains("ENOSPC")) return toolStopped(step, 1, exception, null, false);   // 3DECKER-NX: the tools or a game's tables did not fit (ToolsUnpack)
         return new Failure(step + Words.s("prepare_stopped_because_of_an_error", " stopped because of an error in the app. Tap Retry. If it stops again, Details has the error."), exception, FIX_RETRY);
     }
 

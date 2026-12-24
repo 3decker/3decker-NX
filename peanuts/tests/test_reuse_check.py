@@ -268,7 +268,7 @@ class Resume(unittest.TestCase):
         # state from the file only left such a build to the stall rule (found in review)
         s = PREPARE.read_text(encoding='utf-8')
         self.assertNotIn('written(own', s)
-        self.assertEqual(s.count('if (fs != null && fromServiceAt > lastChange) json = fs;'), 2)
+        self.assertEqual(s.count('keeper.poll(fs != null && fromServiceAt > lastChange ? fs : null, '), 2)
 
 
 class Notice(unittest.TestCase):

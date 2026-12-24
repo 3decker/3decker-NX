@@ -155,12 +155,15 @@ final class Native {
     /** Display.getRotation(). */
     static native void motionRotation(int rotation);
 
-    /** 0 onPause, 1 onStop, 2 onStart, 3 onResume, 4 pause (the game suspended while its screen shows), 5 continue, 6 process stopping (input_android.h). */
+    /** 0 onPause, 1 onStop, 2 onStart, 3 onResume, 4 pause (the game suspended while its screen shows), 5 continue, 6 process stopping, 7 wait for the pipeline cache's save, 3 s at most (input_android.h). */
     static native void lifecycle(int event);
     static synchronized void stopping() { if (loaded != null) lifecycle(6); }
 
     /** Whether the host is paused (4 until 5; nxhost_paused): 1 or 0, -1 when this host has no such entry point. */
     static native int paused();
+
+    /** Message 4 (Exit) before a stop, blocking (nxhost_request_exit; ExitRequest calls it on its own thread): 0 no exit lock, 1 the game left the section, 2 timed out, -1 no entry point. */
+    static native int requestExit(int timeoutMs);
 
     /** Android's memory warning (onTrimMemory levels; 0 only asks): 1 when the host answers warnings (DM_VK_MEM_TRIM), else 0 (nxhost_mem_trim). Not on the UI thread. */
     static native int memTrim(int level);

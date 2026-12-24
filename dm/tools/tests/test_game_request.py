@@ -2,6 +2,7 @@
 All consoles, and its request goes with no account (the prefilled GitHub form when the Worker is not there). The pure-Java part runs on the JVM (skipped
 without a JDK); the wiring, what is sent (never a path, a document address or a file name's tags), the texts' rows and the Worker's route are read from
 the source. The Worker's own tests are tools/reports/worker/request.test.mjs (node --test)."""
+import re
 import shutil
 import sys
 import tempfile
@@ -55,6 +56,14 @@ class OnTheJvm(unittest.TestCase):
         self.assertEqual(self.out['parse'], '2 v196608 /other.nsp true A B C')
         self.assertEqual(self.out['without'], '1')
 
+    def test_converted(self):   # a Switch 2 game a PC tool converted for the original Switch: its own Switch 2 ID, one this app has, and never a real game's
+        self.assertEqual(self.out['converted'], '040074A01BF12000 0400C3F00006E000 null null')
+        rows = re.findall(r'\{"(01[0-9A-F]{14})", "(04[0-9A-F]{14})"\}', (J / 'GameRequest.java').read_text(encoding='utf-8'))
+        self.assertEqual(len(rows), 8)
+        for old, new in rows:
+            self.assertTrue((REPO / 's2/dm/games' / new / 'game.tsv').is_file(), new)
+            self.assertFalse((REPO / 'dm/games' / old).exists(), old)
+
     def test_urls(self):
         self.assertEqual(self.out['url'], 'https://3decker-nx-reports.3deckertool.workers.dev/request '
                                           'https://3decker-nx-reports.3deckertool.workers.dev/request/count?id=0100ABCD00010000')
@@ -66,7 +75,7 @@ class Source(unittest.TestCase):
     def test_add_game_keeps_a_card(self):
         main = (J / 'MainActivity.java').read_text(encoding='utf-8')
         self.assertIn('GameRequestUi.added(this, new GameRequest.Entry(id, GameRequest.SWITCH1, name, dev.peanuts.ui.GameSearch.fileVersion(name),', main)
-        self.assertIn('if (!e.file.isEmpty()) keep(a, e);', self.ui)
+        self.assertIn('if (!e.file.isEmpty() && GameRequest.converted(e.titleId) == null) keep(a, e);', self.ui)
         s2 = (J / 'S2.java').read_text(encoding='utf-8')
         self.assertIn('GameRequestUi.added(a, new GameRequest.Entry(id, GameRequest.SWITCH2, name, version, file, System.currentTimeMillis(), false), null);', s2)
         s2main = (S2 / 'MainActivity.java').read_text(encoding='utf-8')
@@ -89,8 +98,15 @@ class Source(unittest.TestCase):
         self.assertIn('if (GameRequest.URL.isEmpty()) { github(a, e); return; }', self.ui)
         self.assertIn('.setPositiveButton(t(a, "Open on GitHub"), (d, w) -> github(a, e))', self.ui, 'a failed send offers the GitHub form')
 
+    def test_converted_sheet(self):   # nothing to request, no card kept: the sheet says which game the app runs
+        i, j = self.ui.index('GameRequest.converted(e.titleId);\n'), self.ui.index('sh.setPositiveButton(t(a, "Request this game")')
+        self.assertLess(i, j)
+        self.assertIn('return;', self.ui[i:j])
+
     def test_rows(self):
-        texts = ['Request this game', 'Add it now', 'Not supported yet', 'Supported now: add it', 'Open on GitHub', 'You already requested it from this phone.',
+        texts = ['A converted Switch 2 game', '{} ({}) is a Switch 2 game converted for the original Switch with a PC tool. This app does not run converted games.',
+                 'It runs the Switch 2 game itself: add your own dump of it ({}) on the Switch 2 side.',
+                 'Request this game', 'Add it now', 'Not supported yet', 'Supported now: add it', 'Open on GitHub', 'You already requested it from this phone.',
                  '{} has a profile in 3decker-NX now. Add it again to play it.', 'Already requested by 1 player', 'Already requested by {} players',
                  '{} ({}) does not have a profile in 3decker-NX yet, so it cannot be played for now.',
                  'It stays in All consoles as Not supported yet. When an update brings its profile, you can add it from there.',

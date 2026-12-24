@@ -431,6 +431,7 @@
     <string name="game_texture_softest">Lo más suave</string>
     <string name="game_texture_detail_note">Más suave omite el nivel más fino de las texturas grandes: menos tirones al cargar zonas nuevas, algo menos nítidas de cerca. Completo conserva todos los niveles; Lo más suave omite dos</string>
     <string name="game_the_game_ends_unsaved_progress">El juego termina; se pierde el progreso sin guardar. El registro se conserva para Compartir registro.</string>
+    <string name="game_saving_before_the_game_stops">Guardando antes de cerrar el juego… Si vuelves a pulsar Detener, se cierra ya.</string>
     <string name="game_the_game_s_own">El propio del juego</string>
     <string name="game_the_game_will_follow_global">El juego seguirá los ajustes globales. Las líneas de entorno adicional se conservan.</string>
     <string name="game_the_settings_you_changed_for">Los ajustes que cambiaste para este juego y que tienen una recomendación para este teléfono vuelven a tomarla. Tus demás ajustes se conservan.</string>

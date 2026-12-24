@@ -1,0 +1,9 @@
+games	040091C0232EE000
+area	juego
+kind	arreglo
+status	en prueba
+tier	todas
+es	Preparar encuentra más shaders de este juego: antes no sabía leer los que vienen dentro de sus archivos y los dejaba fuera. Falta probarlo en un teléfono.
+pt	Preparar encontra mais shaders deste jogo: antes não sabia ler os que vêm dentro dos arquivos dele e os deixava de fora. Falta testar em um telefone.
+en	Prepare finds more of this game's shaders: before, it could not read the ones stored inside its files and left them out. Not tested on a phone yet.
+source	Asterwake pull request 101 (Drik0): LSLG records with an NVN2 control section

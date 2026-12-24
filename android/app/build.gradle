@@ -183,6 +183,9 @@ def shaderInputsOf = { String game ->
             throw new GradleException("$game: guest_vulkan requires one main build ID")
         return 'vulkan:' + vk[0][1]
     }
+    // 3DECKER-NX: no shader tables in the profile: Prepare takes the dump's (ShaderLibs.adoptSplitTables), whose digest is not known here; the prefix is ShaderLibs.FROM_DUMP
+    def noNvn = tsvRows(game, 'shader_note').any { r -> r.join(' ').toLowerCase(Locale.ROOT).contains('no nvn shaders') } || ['vk_capture.tsv', 'gl_capture.tsv'].any { new File(repo, "dm/games/$game/$it").isFile() }
+    if (!new File(repo, "dm/games/$game/shader_map.tsv").isFile() && !noNvn) return 'dump:' + game
     try { def r = providers.exec { commandLine('python3', new File(repo, 'dm/gfx/tools/dmsh_chain.py').path, '--inputs'); environment('DM_GAME', game); ignoreExitValue = true }.standardOutput.asText.get().trim(); r ==~ /[0-9a-f]{12}/ ? r : 'unknown' } catch (Exception e) { 'unknown' }
 }
 // The games' profiles as the launcher reads them (Profile.java): one line per game, tab-separated: title ID, name, the shader count Prepare translates (shaderTotalOf:
@@ -985,14 +988,21 @@ if (nxPackEngine == 'native') {
         dependsOn pyZip, toolsZip
         def zips = nxPack.map { it.dir('zips') }
         def out = nxPack.map { it.dir('assets/pack') }
-        inputs.files(pyZip, toolsZip)
+        def packer = new File(repo, 'tools/pc-prep/packed_table.py')   // 3DECKER-NX: the profiles' shader maps go into the APK packed (PackedTable.java makes them again)
+        inputs.files(pyZip, toolsZip, packer)
         outputs.dir out
         doLast {
             def o = out.get().asFile
             project.delete(o); o.mkdirs()
+            // 3DECKER-NX: the script unpacks each table again and compares it before it writes it, and reads the written zip back: any difference stops the build
+            def packed = zips.get().file('tools-packed.zip').asFile
+            def p = new ProcessBuilder('python3', '-X', 'utf8', '-I', packer.path, 'zip', zips.get().file('tools.zip').asFile.path, packed.path).redirectErrorStream(true).start()
+            def said = p.inputStream.text.trim()
+            if (p.waitFor() != 0) throw new GradleException("tools.zip: its shader maps were not packed:\n$said")
+            logger.lifecycle(said)
             def md = java.security.MessageDigest.getInstance('SHA-256')
             ['python.zip', 'tools.zip'].each { n ->
-                def f = zips.get().file(n).asFile
+                def f = n == 'tools.zip' ? packed : zips.get().file(n).asFile
                 md.update(n.bytes); md.update(f.bytes)
                 java.nio.file.Files.copy(f.toPath(), new File(o, n).toPath())
             }
@@ -1159,7 +1169,7 @@ if (nxGenericHost) {
                 // and the shader inputs digest of its files (kits.py shader_inputs), which a library built from them names in its inputs.tsv: the app checks a pack's
                 // library against the kit it was built with, and asks a newer kit whether the shaders need making again (Pack.libraryProblem, Kits.fix)
                 def inputs = kitInputs[g]
-                if (!(inputs ==~ /[0-9a-f]{12}|(spirv|vulkan):\S+/)) throw new GradleException("build kits: no shader inputs digest of $g ($inputs): dmsh_chain.py --inputs needs a python3")
+                if (!(inputs ==~ /[0-9a-f]{12}|(spirv|vulkan|dump):\S+/)) throw new GradleException("build kits: no shader inputs digest of $g ($inputs): dmsh_chain.py --inputs needs a python3")
                 // no app version or commit in it: a kit that did not change between two releases keeps its bytes, its name, and every phone's copy
                 def head = ['format\t1', "title_id\t$g", "profile_schema\t${profile ? Arrays.copyOf(profile, 8).encodeHex() : ''}", "build\t$build", "play\t$play", "shader_inputs\t$inputs"]
                 def kitTsv = (head + files.collect { k, v -> "file\t$k\t${sha(v)}" }).join('\n') + '\n'

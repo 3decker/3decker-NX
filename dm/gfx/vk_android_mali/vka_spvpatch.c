@@ -202,9 +202,13 @@ int vka_spv_subgroup_rows(const uint32_t *w, size_t nw) {
     }
     return 0;
 }
-uint32_t *vka_spv_subgroup_single(const uint32_t *w, size_t nw, size_t *out_nw, int *changed, char *err, size_t errn) {
+// 3DECKER-NX: zeroed not NULL (vka_spv_subgroup_single_zero, from MaliPeanutGPT issue #40, MIT): a 32-bit shuffle whose index, XOR mask or delta is not 0 names a lane that is not
+// there and reads 0, not the lane's own value; *zeroed counts them. The translator writes a Maxwell warp sum as v += shuffle(v, 16), then 8, 4, 2 and 1: with its own value
+// each time, one lane's sum is 32 times too large (The Witcher 3's exposure histogram on a Mali-G720). 0 is right for sums and ORs and wrong for minimum and AND: per shader only
+static uint32_t *subgroup_single(const uint32_t *w, size_t nw, size_t *out_nw, int *changed, int *zeroed, char *err, size_t errn) {
 #define FAIL(...) do { snprintf(err, errn, __VA_ARGS__); goto fail; } while (0)
     enum { CapOp = 17, CapGroupNonUniform = 61, CapGroupNonUniformQuad = 68, SGSubgroupMaxSize = 37, SGSubgroupId = 40 };   // PEANUTS
+    enum { SgOpTypeFloat = 22, SgOpConstantNull = 46, SgOpIEqual = 170 }; uint32_t scal[4], znull[4][2]; int nscal = 0, nz = 0;   // the 32-bit scalar types; (a shuffle's type, its null constant)
     uint8_t *bi = NULL, *bi_keep = NULL, *chain = NULL; int32_t *cval = NULL; vec_t o = {0}; *changed = 0;   // PEANUTS: bi_keep
     if (nw < 5 || w[0] != 0x07230203) { snprintf(err, errn, "not SPIR-V"); return NULL; }
     uint32_t bound = w[3], nb = bound;
@@ -227,8 +231,14 @@ uint32_t *vka_spv_subgroup_single(const uint32_t *w, size_t nw, size_t *out_nw, 
         else if (op == OpConstant && len >= 4 && w[i + 2] < bound) cval[w[i + 2]] = (int32_t)w[i + 3];
         else if (op == OpFunction && first_fn == nw) first_fn = i;
         else if (op >= OpGNUElect && op <= OpGNUShuffleDown) any = 1;
+        if (zeroed && (op == OpTypeInt || op == SgOpTypeFloat) && len >= 3 && w[i + 2] == 32 && nscal < 4) scal[nscal++] = w[i + 1];
+        if (zeroed && op >= OpGNUShuffle && op <= OpGNUShuffleDown && len >= 6) {
+            int s = 0, k = 0; while (s < nscal && scal[s] != w[i + 1]) s++;
+            while (k < nz && znull[k][0] != w[i + 1]) k++;
+            if (s < nscal && k == nz && nz < 4) znull[nz++][0] = w[i + 1];
+        }
         // PEANUTS begin
-        else if ((op >= 340 && op <= 344) || (op >= 349 && op <= 366)) keep_sg = 1;
+        if ((op >= 340 && op <= 344) || (op >= 349 && op <= 366)) keep_sg = 1;
         if (i >= first_fn && op != OpLoad && op != OpAccessChain && op != OpInBoundsAccessChain) {
             for (uint32_t k = 1; k < len; k++) if (w[i + k] < bound && bi[w[i + k]]) bi_keep[w[i + k]] = 1;
         }
@@ -240,6 +250,7 @@ uint32_t *vka_spv_subgroup_single(const uint32_t *w, size_t nw, size_t *out_nw, 
     if (!t_u32) FAIL("no 32-bit unsigned type");
     uint32_t mk_v4 = t_v4u ? 0 : nb++, mk_bool = t_bool ? 0 : nb++; if (!t_v4u) t_v4u = mk_v4; if (!t_bool) t_bool = mk_bool;
     uint32_t c0 = nb++, c1 = nb++, cv0 = nb++, cv1 = nb++, ctrue = nb++;   // uint 0, uint 1, uvec4(0), uvec4(1, 0, 0, 0), true
+    for (int k = 0; k < nz; k++) znull[k][1] = nb++;
     if (!put_n(&o, w, 5)) FAIL("out of memory");
     for (size_t i = 5; i < nw;) {
         uint32_t op = w[i] & 0xffff, len = w[i] >> 16; const uint32_t *in = w + i;
@@ -265,6 +276,7 @@ uint32_t *vka_spv_subgroup_single(const uint32_t *w, size_t nw, size_t *out_nw, 
             uint32_t x[] = {4u << 16 | OpConstant, t_u32, c0, 0, 4u << 16 | OpConstant, t_u32, c1, 1, 7u << 16 | OpConstantComposite, t_v4u, cv0, c0, c0, c0, c0,
                             7u << 16 | OpConstantComposite, t_v4u, cv1, c1, c0, c0, c0, 3u << 16 | OpConstantTrue, t_bool, ctrue};
             if (!put_n(&o, x, sizeof x / 4)) FAIL("out of memory");
+            for (int k = 0; k < nz; k++) { uint32_t z[3] = {3u << 16 | SgOpConstantNull, znull[k][0], znull[k][1]}; if (!put_n(&o, z, 3)) FAIL("out of memory"); }
         }
         if (i >= first_fn) {
             if ((op == OpAccessChain || op == OpInBoundsAccessChain) && len >= 4 && w[i + 3] < bound && bi[w[i + 3]]) {   // a component of a mask
@@ -280,6 +292,12 @@ uint32_t *vka_spv_subgroup_single(const uint32_t *w, size_t nw, size_t *out_nw, 
             }
             if (op >= OpGNUElect && op <= OpGNUShuffleDown) {
                 uint32_t rt = w[i + 1], r = w[i + 2], v;
+                int zk = nz; if (op >= OpGNUShuffle && len >= 6) for (zk = 0; zk < nz && znull[zk][0] != rt;) zk++;
+                if (zk < nz) {   // the lane itself at 0, else 0
+                    uint32_t eq = nb++, x[] = {5u << 16 | SgOpIEqual, t_bool, eq, w[i + 5], c0, 6u << 16 | OpSelect, rt, r, eq, w[i + 4], znull[zk][1]};
+                    if (!put_n(&o, x, sizeof x / 4)) FAIL("out of memory");
+                    i += len; *changed = 1; (*zeroed)++; continue;
+                }
                 switch (op) {
                 case OpGNUElect: case OpGNUAllEqual: v = ctrue; break;
                 case OpGNUAll: case OpGNUAny: case OpGNUBroadcast: case OpGNUBroadcastFirst: case OpGNUShuffle: case OpGNUShuffleXor: case OpGNUShuffleUp: case OpGNUShuffleDown:
@@ -308,6 +326,9 @@ fail:
     return NULL;
 #undef FAIL
 }
+
+uint32_t *vka_spv_subgroup_single(const uint32_t *w, size_t nw, size_t *out_nw, int *changed, char *err, size_t errn) { return subgroup_single(w, nw, out_nw, changed, NULL, err, errn); }
+uint32_t *vka_spv_subgroup_single_zero(const uint32_t *w, size_t nw, size_t *out_nw, int *changed, int *zeroed, char *err, size_t errn) { *zeroed = 0; return subgroup_single(w, nw, out_nw, changed, zeroed, err, errn); }
 
 // vka_spv_gs_claim: a geometry shader that writes memory, made to write it once per primitive. The Adreno 840 runs a geometry shader several times for each primitive (three
 // times for a triangle in and three vertices out, counted with an atomic add per gl_PrimitiveIDIn), each run executing the whole body: whatever the shader writes to memory

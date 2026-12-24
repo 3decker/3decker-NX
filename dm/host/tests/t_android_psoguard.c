@@ -38,6 +38,26 @@ int main(void) {
     CHECK(!vkpg_low_mem(1024, VKPG_MIN_AVAIL_MB) && !vkpg_low_mem(6000, VKPG_MIN_AVAIL_MB), "enough memory goes on (the reports start at 6-8 GB)");
     CHECK(!vkpg_low_mem(100, 0), "floor 0 = off");
     CHECK(!vkpg_low_mem(0, VKPG_MIN_AVAIL_MB), "not known = goes on");
+    // 3DECKER-NX: the parts cache's budget. A player's log of Metroid Prime 4 (129,972 programs): the bytes and the programs done at saves 30 s apart
+    static const struct { uint64_t b; uint32_t n; } mp4[] = {{39924501, 1350}, {77457517, 2688}, {214653501, 7864}, {310011181, 11710}, {400627085, 15627}, {429898165, 16904}, {714027365, 30280}};
+    int end = -1;
+    for (int i = 0; i < 7 && end < 0; i++) {
+        uint64_t b = mp4[i].b, per = b / mp4[i].n; uint32_t left = 129972 - mp4[i].n, t = vkpg_parts_total(b, per, mp4[i].n, 129972, VKPG_PARTS_BUDGET_MB);
+        CHECK(t > 13000 && t < 17500, "the count shown at save %d: %u", i, t);
+        if (vkpg_parts_stop(b, per, left, VKPG_PARTS_BUDGET_MB)) end = i;
+    }
+    CHECK(end == 5, "ends at the first save over 384 MiB, got %d", end);
+    // Tears of the Kingdom (20,016 programs, 418 MB in all), Super Mario Odyssey (26,874, 251 MB): never cut, the count shown is the list's
+    for (uint32_t n = 1000; n < 20016; n += 500) CHECK(!vkpg_parts_stop(n * 20883ull, 20883, 20016 - n, 384) && vkpg_parts_total(n * 20883ull, 20883, n, 20016, 384) == 20016, "at %u of 20016", n);
+    CHECK(!vkpg_parts_stop(700ull << 20, 9340, 5000, 384), "over the budget, but it fits");
+    CHECK(vkpg_parts_stop(896ull << 20, 0, 1, 384) && vkpg_parts_stop(896ull << 20, 0, 1, 0) && !vkpg_parts_stop(896ull << 20, 0, 0, 384), "the end of what a file may hold, unless nothing is left");
+    CHECK(!vkpg_parts_stop(500ull << 20, 24000, 100000, 0), "budget 0 = none");
+    CHECK(!vkpg_parts_stop(500ull << 20, 0, 100000, 384), "a kept cache walked again (nothing grew) is not cut");
+    CHECK(vkpg_parts_wait(100ull << 20, 0, 100, 0, 0, 5, 384) == 5, "no rate known: as asked");
+    CHECK(vkpg_parts_wait(300ull << 20, 9000, 1000, 40ull << 20, 30000000000ull, 90000000000ull, 384) == 90000000000ull, "a list that fits keeps its interval");
+    CHECK(vkpg_parts_wait(364ull << 20, 24000, 100000, 40ull << 20, 30000000000ull, 90000000000ull, 384) == 16000000000ull, "a list that does not: the save where the budget ends");
+    CHECK(vkpg_parts_wait(880ull << 20, 24000, 2000, 40ull << 20, 10000000000ull, 90000000000ull, 384) == 30000000000ull, "near what a file may hold: sooner, 30 s at least");
+    CHECK(vkpg_maps_full(49148, 65530, 75) && !vkpg_maps_full(49000, 65530, 75) && !vkpg_maps_full(-1, 65530, 75) && !vkpg_maps_full(60000, 0, 75) && !vkpg_maps_full(60000, 65530, 0), "memory maps");
     printf("t_android_psoguard: %s\n", fails ? "FAILED" : "all passed");
     return fails != 0;
 }

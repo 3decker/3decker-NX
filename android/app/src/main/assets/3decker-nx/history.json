@@ -1,8 +1,12 @@
 {
  "versions": [
   {
-   "version": "1.7.3",
+   "version": "1.7.4",
    "date": "-"
+  },
+  {
+   "version": "1.7.3",
+   "date": "2026-12-24"
   },
   {
    "version": "1.7.2",
@@ -698,6 +702,10 @@
    "console": "Switch 1",
    "name": "13 Sentinels: Aegis Rim (Japan)"
   },
+  "010046701B488000": {
+   "console": "Switch 1",
+   "name": "SHINOBI: Art of Vengeance"
+  },
   "01004680124E6000": {
    "console": "Switch 1",
    "name": "Bloodstained: Curse of the Moon 2"
@@ -829,6 +837,10 @@
   "010057A01E4D4000": {
    "console": "Switch 1",
    "name": "TSUKIHIME A piece of blue glass moon"
+  },
+  "010057D0021E8000": {
+   "console": "Switch 1",
+   "name": "Shovel Knight: Treasure Trove"
   },
   "010057D006492000": {
    "console": "Switch 1",
@@ -1002,6 +1014,10 @@
    "console": "Switch 1",
    "name": "The Legend of Zelda: Link's Awakening"
   },
+  "01006BD001E06000": {
+   "console": "Switch 1",
+   "name": "Minecraft: Nintendo Switch Edition"
+  },
   "01006C300E9F0000": {
    "console": "Switch 1",
    "name": "DRAGON QUEST XI S: Echoes of an Elusive Age – Definitive Edition"
@@ -1038,6 +1054,10 @@
    "console": "Switch 1",
    "name": "Animal Crossing: New Horizons"
   },
+  "01006FD0080B2000": {
+   "console": "Switch 1",
+   "name": "Overcooked! 2"
+  },
   "01006FE013472000": {
    "console": "Switch 1",
    "name": "Mario Party Superstars"
@@ -1053,6 +1073,10 @@
   "0100713016CCC000": {
    "console": "Switch 1",
    "name": "AI: THE SOMNIUM FILES - nirvanA Initiative"
+  },
+  "010071F0143EA000": {
+   "console": "Switch 1",
+   "name": "Fire Emblem Warriors: Three Hopes"
   },
   "0100726014352000": {
    "console": "Switch 1",
@@ -1113,6 +1137,10 @@
   "0100777022394000": {
    "console": "Switch 1",
    "name": "Cozy Land"
+  },
+  "0100779004172000": {
+   "console": "Switch 1",
+   "name": "Golf Story"
   },
   "01007820196A6000": {
    "console": "Switch 1",
@@ -1177,6 +1205,10 @@
   "01007F200B0C0000": {
    "console": "Switch 1",
    "name": "Ys VIII: Lacrimosa of DANA"
+  },
+  "0100800015926000": {
+   "console": "Switch 1",
+   "name": "Suika Game"
   },
   "010080001783A000": {
    "console": "Switch 1",
@@ -1290,6 +1322,10 @@
    "console": "Switch 1",
    "name": "13 Sentinels: Aegis Rim (Asia)"
   },
+  "01008D900B984000": {
+   "console": "Switch 1",
+   "name": "FEZ"
+  },
   "01008D9022462000": {
    "console": "Switch 1",
    "name": "The Rogue Prince of Persia"
@@ -1402,6 +1438,10 @@
    "console": "Switch 1",
    "name": "Super Mario Galaxy"
   },
+  "01009AA000FAA000": {
+   "console": "Switch 1",
+   "name": "Sonic Mania"
+  },
   "01009AD023F90000": {
    "console": "Switch 1",
    "name": "PICROSS S CAPCOM CLASSICS edition"
@@ -1417,6 +1457,10 @@
   "01009B90006DC000": {
    "console": "Switch 1",
    "name": "Super Mario Maker 2"
+  },
+  "01009B900401E000": {
+   "console": "Switch 1",
+   "name": "Overcooked! Special Edition"
   },
   "01009BC00C38A000": {
    "console": "Switch 1",
@@ -1437,6 +1481,10 @@
   "01009E701356A000": {
    "console": "Switch 1",
    "name": "Destroy All Humans!"
+  },
+  "01009FB016286000": {
+   "console": "Switch 1",
+   "name": "Sonic Origins"
   },
   "0100A00019DE0000": {
    "console": "Switch 1",
@@ -1622,6 +1670,10 @@
    "console": "Switch 1",
    "name": "NieR:Automata The End of YoRHa Edition"
   },
+  "0100B9201406A000": {
+   "console": "Switch 1",
+   "name": "Neon White"
+  },
   "0100B98019068000": {
    "console": "Switch 1",
    "name": "Pepper Grinder"
@@ -1781,6 +1833,10 @@
   "0100CB000A142000": {
    "console": "Switch 1",
    "name": "Phoenix Wright: Ace Attorney Trilogy"
+  },
+  "0100CB9018F5A000": {
+   "console": "Switch 1",
+   "name": "Another Code: Recollection"
   },
   "0100CBF022E18000": {
    "console": "Switch 1",
@@ -2309,8 +2365,86 @@
  },
  "entries": [
   {
-   "id": "1.7.3-switch2-zona-nueva-sin-espera",
-   "version": "1.7.3",
+   "id": "1.7.4-zelda-totk-s2-preparar",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "0400F2C0115B6001"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar ya no debería detenerse por un shader que el juego no tiene: la app tomaba por shader unos datos de otra tabla. Falta probarlo en un teléfono.",
+    "pt": "Preparar não deve mais parar por causa de um shader que o jogo não tem: o app tomava por shader dados de outra tabela. Falta testar em um telefone.",
+    "en": "Prepare should no longer stop at a shader the game does not have: the app took data of another table for one. Not tested on a phone yet."
+   },
+   "area": "juego"
+  },
+  {
+   "id": "1.7.4-zelda-totk-s2-lluvia",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "0400F2C0115B6001"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nueva opción del juego, Rain and smoke textures, para cuando falta la lluvia o el humo. Está apagada y falta probarla en un teléfono.",
+    "pt": "Nova opção do jogo, Rain and smoke textures, para quando falta a chuva ou a fumaça. Está desligada e falta testar em um telefone.",
+    "en": "New game option, Rain and smoke textures, for when rain or smoke is missing. It is off and not tested on a phone yet."
+   },
+   "area": "juego"
+  },
+  {
+   "id": "1.7.4-witcher-3-luz-mali",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "01003D100E9C6000",
+    "0100A0800E9C4000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Para teléfonos con GPU Mali: nuevo ajuste avanzado del juego, Sunlight fix (Mali), para cuando los lugares con sol se ven blancos. Está apagado y falta probarlo en un teléfono.",
+    "pt": "Para telefones com GPU Mali: novo ajuste avançado do jogo, Sunlight fix (Mali), para quando os lugares com sol ficam brancos. Está desligado e falta testar em um telefone.",
+    "en": "For phones with a Mali GPU: a new advanced setting of the game, Sunlight fix (Mali), for when sunlit places turn white. It is off and not tested on a phone yet."
+   },
+   "area": "juego",
+   "driver": "Mali"
+  },
+  {
+   "id": "1.7.4-videos-h264-switch1",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Algunos juegos de Switch 1 podían quedarse sin imagen en sus videos porque la app no pasaba unos datos que el video necesita. Ahora los pasa. Todavía no se ha probado en un teléfono.",
+    "pt": "Alguns jogos de Switch 1 podiam ficar sem imagem nos vídeos porque o app não passava uns dados de que o vídeo precisa. Agora passa. Ainda não foi testado em um telefone.",
+    "en": "Some Switch 1 games could show no picture in their videos because the app did not pass on some data the video needs. Now it does. Not tried on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "1.7.4-switch2-zona-nueva-sin-espera",
+   "version": "1.7.4",
    "date": "-",
    "games": [],
    "kind": "rendimiento",
@@ -2329,8 +2463,8 @@
    ]
   },
   {
-   "id": "1.7.3-switch2-preparar-trabajos",
-   "version": "1.7.3",
+   "id": "1.7.4-switch2-preparar-trabajos",
+   "version": "1.7.4",
    "date": "-",
    "games": [],
    "kind": "rendimiento",
@@ -2349,8 +2483,8 @@
    ]
   },
   {
-   "id": "1.7.3-switch2-optimizador-espera",
-   "version": "1.7.3",
+   "id": "1.7.4-switch2-optimizador-espera",
+   "version": "1.7.4",
    "date": "-",
    "games": [],
    "kind": "rendimiento",
@@ -2369,11 +2503,32 @@
    ]
   },
   {
-   "id": "1.7.3-stellar-blade-espacio-direcciones",
-   "version": "1.7.3",
+   "id": "1.7.4-streets-of-rage-4-videos-negros",
+   "version": "1.7.4",
    "date": "-",
    "games": [
-    "0400341027E14000"
+    "0100EC9010258000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los videos de la historia ya no deberían verse en negro con sonido. La app se saltaba el paso que pone la imagen del video en la pantalla y ahora lo hace. No hay que preparar el juego otra vez. Todavía no se ha probado en un teléfono.",
+    "pt": "Os vídeos da história não devem mais aparecer pretos com som. O app pulava o passo que põe a imagem do vídeo na tela e agora o faz. Não é preciso preparar o jogo outra vez. Ainda não foi testado em um telefone.",
+    "en": "The story videos should no longer be black with sound. The app skipped the step that puts the video's picture on the screen, and now it does it. The game does not need to be prepared again. Not tried on a phone yet."
+   },
+   "reports": [
+    559
+   ]
+  },
+  {
+   "id": "1.7.4-s2-turnip-memoria-envios",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "*switch2"
    ],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -2381,19 +2536,138 @@
     "todas"
    ],
    "text": {
-    "es": "El juego recibe al arrancar el mismo espacio de direcciones que en la consola, porque se cerraba antes de la primera imagen al no caberle la reserva de memoria. No hace falta prepararlo de nuevo. Sigue siendo experimental y pide mucha memoria.",
-    "pt": "O jogo recebe ao iniciar o mesmo espaço de endereços do console, porque fechava antes da primeira imagem quando a reserva de memória não cabia. Não é preciso preparar de novo. Continua experimental e exige muita memória.",
-    "en": "The game now gets the same address space as on the console at start-up, because it closed before the first picture when its memory reservation did not fit. No need to prepare it again. Still experimental, and it needs a lot of memory."
+    "es": "Las partidas largas de Switch 2 deberían gastar menos memoria con un controlador Turnip que perdía un poco en cada envío a la GPU. Falta probarlo en un teléfono.",
+    "pt": "As partidas longas de Switch 2 devem gastar menos memória com um driver Turnip que perdia um pouco a cada envio à GPU. Falta testar em um telefone.",
+    "en": "Long Switch 2 sessions should use less memory with a Turnip driver that lost a little at every GPU submission. Not tested on a phone yet."
+   },
+   "area": "drivers",
+   "driver": "Turnip"
+  },
+  {
+   "id": "1.7.4-s2-texturas-en-blanco",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En los juegos de Switch 2, una textura ya no debería quedar en blanco cuando el juego vuelve a crear la memoria donde estaba, ni cuando usa muchas texturas de tamaños distintos. Falta probarlo en un teléfono.",
+    "pt": "Nos jogos de Switch 2, uma textura não deve mais ficar em branco quando o jogo recria a memória onde ela estava, nem quando usa muitas texturas de tamanhos diferentes. Falta testar em um telefone.",
+    "en": "In Switch 2 games a texture should no longer go blank when the game makes the memory it was in again, or when it uses many textures of different sizes. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.7.4-s2-qualcomm-letras",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con el controlador de Qualcomm, los menús de los juegos de Switch 2 no deberían perder letras ni mostrar cuadros rayados. Falta probarlo en un teléfono.",
+    "pt": "Com o driver da Qualcomm, os menus dos jogos de Switch 2 não devem perder letras nem mostrar blocos listrados. Falta testar em um telefone.",
+    "en": "With the Qualcomm driver, the menus of Switch 2 games should not lose letters or show striped tiles. Not tested on a phone yet."
+   },
+   "area": "drivers",
+   "driver": "Qualcomm"
+  },
+  {
+   "id": "1.7.4-resolucion-tabla-de-colores",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con la resolución por encima de 1x, los colores oscuros ya no deberían volverse rojos en juegos como Super Mario RPG. Falta probarlo en un teléfono.",
+    "pt": "Com a resolução acima de 1x, as cores escuras não devem mais ficar vermelhas em jogos como Super Mario RPG. Falta testar em um telefone.",
+    "en": "With the resolution above 1x, dark colours should no longer turn red in games like Super Mario RPG. Not tested on a phone yet."
+   },
+   "area": "ajustes"
+  },
+  {
+   "id": "1.7.4-re-requiem-preparar-parches",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "0400A58024718000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar ya no debería detenerse al leer los archivos de actualización del juego. Es un juego enorme, con cientos de miles de shaders: preparar puede tardar mucho o no terminar en teléfonos con poca memoria. Falta probarlo en un teléfono.",
+    "pt": "Preparar não deve mais parar ao ler os arquivos de atualização do jogo. É um jogo enorme, com centenas de milhares de shaders: preparar pode demorar muito ou não terminar em telefones com pouca memória. Falta testar em um telefone.",
+    "en": "Prepare should no longer stop while it reads the game's update files. It is a huge game with hundreds of thousands of shaders: preparing can take very long, or not finish on phones with little memory. Not tested on a phone yet."
    },
    "area": "juego",
    "reports": [
-    285,
-    577
+    616
    ]
   },
   {
-   "id": "1.7.3-pragmata-videos",
-   "version": "1.7.3",
+   "id": "1.7.4-preparar-una-sola-vez",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "0100152000022000",
+    "0100EA80032EA000",
+    "01005FF002E2A000",
+    "0100CAC01C2E4000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La primera vez que se abre el juego, los shaders ya se preparan en el modo correcto. Antes, en el segundo arranque, la app volvía a preparar toda la lista.",
+    "pt": "Na primeira vez que o jogo é aberto, os shaders já são preparados no modo certo. Antes, na segunda abertura, o app preparava a lista inteira de novo.",
+    "en": "The first time the game opens, its shaders are now prepared in the right mode. Before, the app prepared the whole list again at the second start."
+   }
+  },
+  {
+   "id": "1.7.4-preparar-archivo-perdido",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación ya no debería detenerse cuando el teléfono deja de dar acceso a sus archivos por un rato, algo que puede pasar con poca memoria. Ahora la app guarda una copia del avance, espera y sigue sola desde donde iba. Si no puede seguir, dice la causa. Todavía no se ha probado en un teléfono.",
+    "pt": "A preparação não deve mais parar quando o telefone deixa de dar acesso aos arquivos dela por um tempo, o que pode acontecer com pouca memória. Agora o app guarda uma cópia do andamento, espera e continua sozinho de onde estava. Se não puder continuar, diz a causa. Ainda não foi testado em um telefone.",
+    "en": "Preparing a game should no longer stop when the phone takes away access to its files for a while, which can happen when memory is low. The app now keeps a copy of the progress, waits and goes on by itself from where it was. If it cannot go on, it says why. Not tried on a phone yet."
+   },
+   "reports": [
+    651
+   ]
+  },
+  {
+   "id": "1.7.4-pragmata-videos",
+   "version": "1.7.4",
    "date": "-",
    "games": [
     "0400C76024710000"
@@ -2411,8 +2685,8 @@
    "area": "juego"
   },
   {
-   "id": "1.7.3-pragmata-sombreadores-preparar",
-   "version": "1.7.3",
+   "id": "1.7.4-pragmata-sombreadores-preparar",
+   "version": "1.7.4",
    "date": "-",
    "games": [
     "0400C76024710000"
@@ -2433,8 +2707,8 @@
    ]
   },
   {
-   "id": "1.7.3-pragmata-lecturas-memoria",
-   "version": "1.7.3",
+   "id": "1.7.4-pragmata-lecturas-memoria",
+   "version": "1.7.4",
    "date": "-",
    "games": [
     "0400C76024710000"
@@ -2455,8 +2729,8 @@
    ]
   },
   {
-   "id": "1.7.3-pragmata-geometria",
-   "version": "1.7.3",
+   "id": "1.7.4-pragmata-geometria",
+   "version": "1.7.4",
    "date": "-",
    "games": [
     "0400C76024710000"
@@ -2474,9 +2748,359 @@
    "area": "juego"
   },
   {
+   "id": "1.7.4-persona-3-reload-s2-shaders",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "040091C0232EE000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar encuentra más shaders de este juego: antes no sabía leer los que vienen dentro de sus archivos y los dejaba fuera. Falta probarlo en un teléfono.",
+    "pt": "Preparar encontra mais shaders deste jogo: antes não sabia ler os que vêm dentro dos arquivos dele e os deixava de fora. Falta testar em um telefone.",
+    "en": "Prepare finds more of this game's shaders: before, it could not read the ones stored inside its files and left them out. Not tested on a phone yet."
+   },
+   "area": "juego"
+  },
+  {
+   "id": "1.7.4-pedido-sonic-origins",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "01009FB016286000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 2.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 2.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 2.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    428
+   ]
+  },
+  {
+   "id": "1.7.4-pedido-shovel-knight",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "010057D0021E8000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 4.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 4.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 4.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    603
+   ]
+  },
+  {
+   "id": "1.7.4-pedido-golf-story",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "0100779004172000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    373
+   ]
+  },
+  {
+   "id": "1.7.4-pedido-fez",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "01008D900B984000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    632
+   ]
+  },
+  {
+   "id": "1.7.4-metroid-prime-4-preparar-shaders",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "010019A01E2F2000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparando shaders ya no debería empezar de cero en cada inicio: este juego tiene unos 130.000 y no caben todos. Ahora la app prepara una parte, la guarda y empieza el juego; el resto se prepara mientras juegas, así que algunas cosas pueden tardar un poco en aparecer. Falta probarlo en este juego.",
+    "pt": "Preparando shaders não deve mais começar do zero a cada início: este jogo tem cerca de 130.000 e nem todos cabem. Agora o app prepara uma parte, salva e inicia o jogo; o resto é preparado enquanto você joga, então algumas coisas podem demorar um pouco para aparecer. Falta testar neste jogo.",
+    "en": "Preparing shaders should no longer start from zero at every launch: this game has about 130,000 and they do not all fit. Now the app prepares a part, saves it and starts the game; the rest are made while you play, so some things may appear a little late. Not tested on this game yet."
+   },
+   "area": "juego",
+   "reports": [
+    617
+   ]
+  },
+  {
+   "id": "1.7.4-metroid-prime-4-cierre-jugando",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "010019A01E2F2000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya no debería cerrarse de golpe mientras juegas: cuando el teléfono se atrasaba dibujando, el juego buscaba un hueco libre donde no quedaba ninguno. Toca Preparar de nuevo para recibir el cambio (los shaders ya preparados se conservan). Falta probarlo en un teléfono con esta app.",
+    "pt": "Não deve mais fechar de repente enquanto você joga: quando o telefone se atrasava ao desenhar, o jogo procurava um espaço livre onde não havia nenhum. Toque em Preparar de novo para receber a mudança (os shaders já preparados são mantidos). Falta testar em um telefone com este app.",
+    "en": "Should no longer close suddenly while you play: when the phone fell behind drawing, the game looked for a free slot where none was left. Tap Prepare again to get the change (the shaders already prepared are kept). Not tested on a phone with this app yet."
+   },
+   "area": "juego",
+   "reports": [
+    623,
+    628
+   ]
+  },
+  {
+   "id": "1.7.4-app-juego-convertido",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al agregar un juego de Switch 2 convertido para la Switch original, la app ya no te ofrece pedirlo: te dice qué es y qué juego de Switch 2 agregar.",
+    "pt": "Ao adicionar um jogo de Switch 2 convertido para o Switch original, o app não oferece mais pedi-lo: explica o que é e qual jogo de Switch 2 adicionar.",
+    "en": "When you add a Switch 2 game converted for the original Switch, the app no longer offers to request it: it says what it is and which Switch 2 game to add."
+   },
+   "area": "app",
+   "reports": [
+    438,
+    517,
+    642
+   ]
+  },
+  {
+   "id": "1.7.3-yoshi-mas-graficos",
+   "version": "1.7.3",
+   "date": "2026-12-24",
+   "games": [
+    "0400245021D2C000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación incluye ahora los gráficos de muchas más zonas del juego: antes solo llevaba los del primer capítulo. Si ya lo preparaste, prepáralo otra vez: calculamos de 4 a 8 minutos más y unos 150 MB más de espacio. Todavía no lo hemos probado en un teléfono.",
+    "pt": "A preparação agora inclui os gráficos de muito mais áreas do jogo: antes só levava os do primeiro capítulo. Se você já preparou o jogo, prepare de novo: calculamos de 4 a 8 minutos a mais e uns 150 MB a mais de espaço. Ainda não testamos em um celular.",
+    "en": "Preparing the game now includes the graphics of many more areas: before, it only had those of the first chapter. If you already prepared it, prepare it again: we estimate 4 to 8 minutes more and about 150 MB more space. We have not tried it on a phone yet."
+   },
+   "area": "juego"
+  },
+  {
+   "id": "1.7.3-warhammer-survivors-apertura",
+   "version": "1.7.3",
+   "date": "2026-12-24",
+   "games": [
+    "0100CAA026246000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya no debería cerrarse al empezar el video de apertura: el juego pedía un modo de velocidad de la consola que la app no atendía. Falta comprobarlo en un teléfono.",
+    "pt": "Não deve mais fechar quando o vídeo de abertura começa: o jogo pedia um modo de velocidade do console que o app não atendia. Falta confirmar em um celular.",
+    "en": "It should no longer close when the opening video starts: the game asked for a console speed mode the app did not handle. Still to be checked on a phone."
+   },
+   "reports": [
+    599
+   ]
+  },
+  {
+   "id": "1.7.3-switch2-guardar-sombreadores-aparte",
+   "version": "1.7.3",
+   "date": "2026-12-24",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al pulsar Inicio o pausar en un juego de Switch 2, la app ya no se queda detenida mientras guarda los shaders: se guardan aparte, y al salir del juego se espera a que terminen.",
+    "pt": "Ao apertar Início ou pausar em um jogo de Switch 2, o app não fica mais parado enquanto salva os shaders: eles são salvos à parte, e ao sair do jogo o app espera terminar.",
+    "en": "When you press Home or pause in a Switch 2 game, the app no longer stands still while it saves the shaders: they are saved on the side, and leaving the game waits for them to finish."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.7.3-switch2-guardar-antes-de-cerrar",
+   "version": "1.7.3",
+   "date": "2026-12-24",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al detener un juego de Switch 2, la app ahora le avisa para que termine de guardar, y espera hasta 15 segundos si lo necesita. Si vuelves a pulsar Detener, se cierra ya.",
+    "pt": "Ao parar um jogo de Switch 2, o app agora avisa para ele terminar de salvar e espera até 15 segundos se precisar. Se você tocar em Parar de novo, ele fecha já.",
+    "en": "When you stop a Switch 2 game, the app now tells it to finish saving and waits up to 15 seconds if needed. Press Stop again and it closes at once."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.7.3-switch2-envio-rechazado",
+   "version": "1.7.3",
+   "date": "2026-12-24",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Menos cuelgues en juegos de Switch 2 cuando el driver rechaza un envío de la GPU: la imagen se recupera en vez de quedarse parada.",
+    "pt": "Menos travamentos em jogos de Switch 2 quando o driver rejeita um envio da GPU: a imagem se recupera em vez de ficar parada.",
+    "en": "Fewer freezes in Switch 2 games when the driver rejects a GPU submission: the picture recovers instead of standing still."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.7.3-stellar-blade-espacio-direcciones",
+   "version": "1.7.3",
+   "date": "2026-12-24",
+   "games": [
+    "0400341027E14000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El juego recibe al arrancar el mismo espacio de direcciones que en la consola, porque se cerraba antes de la primera imagen al no caberle la reserva de memoria. No hace falta prepararlo de nuevo. Sigue siendo experimental y pide mucha memoria.",
+    "pt": "O jogo recebe ao iniciar o mesmo espaço de endereços do console, porque fechava antes da primeira imagem quando a reserva de memória não cabia. Não é preciso preparar de novo. Continua experimental e exige muita memória.",
+    "en": "The game now gets the same address space as on the console at start-up, because it closed before the first picture when its memory reservation did not fit. No need to prepare it again. Still experimental, and it needs a lot of memory."
+   },
+   "area": "juego",
+   "reports": [
+    285,
+    577
+   ]
+  },
+  {
+   "id": "1.7.3-sombreadores-completos-ff5-ff6-civ6-warhammer",
+   "version": "1.7.3",
+   "date": "2026-12-24",
+   "games": [
+    "0100AA201415C000",
+    "0100AA001415E000",
+    "010044500C182000",
+    "0100CAA026246000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación incluye ahora los gráficos de todo el juego: antes solo llevaba los de los primeros minutos, y lo demás podía no dibujarse. Si ya lo preparaste, prepáralo otra vez; tarda unos minutos más. Todavía no lo hemos probado en un teléfono.",
+    "pt": "A preparação agora inclui os gráficos do jogo inteiro: antes só levava os dos primeiros minutos, e o resto podia não aparecer. Se você já preparou o jogo, prepare de novo; leva alguns minutos a mais. Ainda não testamos em um celular.",
+    "en": "Preparing the game now includes the graphics of the whole game: before, it only had those of the first minutes, and the rest could stay undrawn. If you already prepared it, prepare it again; it takes a few minutes more. We have not tried it on a phone yet."
+   },
+   "area": "juego"
+  },
+  {
+   "id": "1.7.3-rita-memoria",
+   "version": "1.7.3",
+   "date": "2026-12-24",
+   "games": [
+    "0100CAC01C2E4000"
+   ],
+   "kind": "arreglo",
+   "status": "arreglado",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya no se cierra al arrancar la versión 1.0.4: el juego cargaba dos archivos grandes a la vez y se quedaba sin memoria. Ahora los carga uno después del otro.",
+    "pt": "A versão 1.0.4 não fecha mais ao iniciar: o jogo carregava dois arquivos grandes ao mesmo tempo e ficava sem memória. Agora carrega um depois do outro.",
+    "en": "Version 1.0.4 no longer closes at the start: the game loaded two large files at once and ran out of memory. Now it loads them one after the other."
+   },
+   "area": "juego"
+  },
+  {
+   "id": "1.7.3-princess-peach-primera-partida",
+   "version": "1.7.3",
+   "date": "2026-12-24",
+   "games": [
+    "01007A3009184000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Corregimos una causa por la que el juego podía cerrarse en la escena inicial la primera vez que se juega. No hace falta prepararlo otra vez. Todavía no lo hemos probado en un teléfono.",
+    "pt": "Corrigimos uma causa pela qual o jogo podia fechar na cena inicial na primeira vez que se joga. Não é preciso prepará-lo de novo. Ainda não testamos em um celular.",
+    "en": "We corrected one cause that could close the game in the opening scene the first time you play. You do not need to prepare it again. We have not tried it on a phone yet."
+   },
+   "area": "juego"
+  },
+  {
    "id": "1.7.3-persona-3-reload-espacio-direcciones",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "040091C0232EE000"
    ],
@@ -2493,9 +3117,280 @@
    "area": "juego"
   },
   {
+   "id": "1.7.3-pedido-suika-game",
+   "version": "1.7.3",
+   "date": "2026-12-24",
+   "games": [
+    "0100800015926000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 2.4.3. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 2.4.3. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 2.4.3. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    532
+   ]
+  },
+  {
+   "id": "1.7.3-pedido-sonic-mania",
+   "version": "1.7.3",
+   "date": "2026-12-24",
+   "games": [
+    "01009AA000FAA000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.04. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.04. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.04. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    604
+   ]
+  },
+  {
+   "id": "1.7.3-pedido-shinobi-art-of-vengeance",
+   "version": "1.7.3",
+   "date": "2026-12-24",
+   "games": [
+    "010046701B488000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.21. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.21. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.21. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    605
+   ]
+  },
+  {
+   "id": "1.7.3-pedido-overcooked-special-edition",
+   "version": "1.7.3",
+   "date": "2026-12-24",
+   "games": [
+    "01009B900401E000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.1.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.1.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.1.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    564
+   ]
+  },
+  {
+   "id": "1.7.3-pedido-overcooked-2",
+   "version": "1.7.3",
+   "date": "2026-12-24",
+   "games": [
+    "01006FD0080B2000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.19. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.19. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.19. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    571
+   ]
+  },
+  {
+   "id": "1.7.3-pedido-neon-white",
+   "version": "1.7.3",
+   "date": "2026-12-24",
+   "games": [
+    "0100B9201406A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    581
+   ]
+  },
+  {
+   "id": "1.7.3-pedido-minecraft-nintendo-switch-edition",
+   "version": "1.7.3",
+   "date": "2026-12-24",
+   "games": [
+    "01006BD001E06000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.17. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.17. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.17. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    492
+   ]
+  },
+  {
+   "id": "1.7.3-pedido-fire-emblem-warriors-three-hopes",
+   "version": "1.7.3",
+   "date": "2026-12-24",
+   "games": [
+    "010071F0143EA000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    397
+   ]
+  },
+  {
+   "id": "1.7.3-pedido-another-code-recollection",
+   "version": "1.7.3",
+   "date": "2026-12-24",
+   "games": [
+    "0100CB9018F5A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    392
+   ]
+  },
+  {
+   "id": "1.7.3-overcooked-mas-cocinas",
+   "version": "1.7.3",
+   "date": "2026-12-24",
+   "games": [
+    "0100F28011892000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación incluye ahora los gráficos de muchas más cocinas: antes solo llevaba los de los menús y la primera cocina. Si ya lo preparaste, prepáralo otra vez. Todavía no lo hemos probado en un teléfono.",
+    "pt": "A preparação agora inclui os gráficos de muitas outras cozinhas: antes só levava os dos menus e da primeira cozinha. Se você já preparou o jogo, prepare de novo. Ainda não testamos em um celular.",
+    "en": "Preparing the game now includes the graphics of many more kitchens: before, it only had those of the menus and the first kitchen. If you already prepared it, prepare it again. We have not tried it on a phone yet."
+   },
+   "area": "juego",
+   "reports": [
+    423
+   ]
+  },
+  {
+   "id": "1.7.3-mortal-kombat-11-parpadeo",
+   "version": "1.7.3",
+   "date": "2026-12-24",
+   "games": [
+    "0100F2200C984000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Posible arreglo del parpadeo de la imagen: la app perdía lo que el juego dibuja en algunas imágenes de pantalla. Viene encendido («Arreglo de la imagen de pantalla»). Falta comprobarlo en un teléfono.",
+    "pt": "Possível correção da imagem que pisca: o app perdia o que o jogo desenha em algumas imagens da tela. Já vem ligado («Correção da imagem da tela»). Falta confirmar em um celular.",
+    "en": "Possible fix for the flickering picture: the app lost what the game draws into some screen images. It is on by default («Screen image fix»). Still to be checked on a phone."
+   },
+   "reports": [
+    561
+   ]
+  },
+  {
+   "id": "1.7.3-kirby-tierra-olvidada-primera-partida",
+   "version": "1.7.3",
+   "date": "2026-12-24",
+   "games": [
+    "01004D300C5AE000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En la primera partida, los objetos y las texturas ya no deberían aparecer tarde: la app preparaba los gráficos con un ajuste que no era el del juego. No hace falta preparar el juego otra vez. Todavía no lo hemos probado en un teléfono.",
+    "pt": "Na primeira partida, os objetos e as texturas não devem mais aparecer com atraso: o app preparava os gráficos com um ajuste que não era o do jogo. Não é preciso preparar o jogo de novo. Ainda não testamos em um celular.",
+    "en": "On the first play, objects and textures should no longer appear late: the app was preparing the graphics with a setting that was not the game's. You do not need to prepare the game again. We have not tried it on a phone yet."
+   },
+   "area": "juego"
+  },
+  {
+   "id": "1.7.3-hyrule-warriors-pokopia-mas-graficos",
+   "version": "1.7.3",
+   "date": "2026-12-24",
+   "games": [
+    "04003F40232DE000",
+    "0400A3A01EE4C000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación incluye algunos gráficos más, de partes del juego a las que otros jugadores ya llegaron. Si algo no se dibuja, prepáralo otra vez. Todavía no lo hemos probado en un teléfono.",
+    "pt": "A preparação inclui mais alguns gráficos, de partes do jogo a que outros jogadores já chegaram. Se algo não aparecer, prepare o jogo de novo. Ainda não testamos em um celular.",
+    "en": "Preparing the game includes some more graphics, from parts of the game other players already reached. If something is not drawn, prepare it again. We have not tried it on a phone yet."
+   },
+   "area": "juego"
+  },
+  {
    "id": "1.7.3-bayonetta-driver-mali",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [
     "010076F0049A2000"
    ],
@@ -2514,9 +3409,26 @@
    ]
   },
   {
+   "id": "1.7.3-app-menos-espacio",
+   "version": "1.7.3",
+   "date": "2026-12-24",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar juegos ocupa mucho menos espacio: la app guardaba en tu teléfono las listas de shaders de todos los juegos, más de 1 GB, y ahora solo las de los juegos que preparas. Al actualizar la app tampoco necesita el doble de espacio.",
+    "pt": "Preparar jogos ocupa muito menos espaço: o app guardava no seu celular as listas de shaders de todos os jogos, mais de 1 GB, e agora só as dos jogos que você prepara. Ao atualizar o app também não precisa do dobro de espaço.",
+    "en": "Preparing games takes much less space: the app kept every game's shader lists on your phone, over 1 GB, and now only those of the games you prepare. Updating the app no longer needs twice the space either."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.7.3-app-memoria-y-motivo",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -2536,7 +3448,7 @@
   {
    "id": "1.7.3-app-mando-gamecube",
    "version": "1.7.3",
-   "date": "-",
+   "date": "2026-12-24",
    "games": [],
    "kind": "controles",
    "status": "en prueba",
@@ -2549,6 +3461,60 @@
     "en": "GameCube: the app sets up the buttons of a connected controller by itself the first time you open a game. If you already set them, it leaves them alone."
    },
    "area": "app"
+  },
+  {
+   "id": "1.7.3-app-descarga-menor",
+   "version": "1.7.3",
+   "date": "2026-12-24",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La descarga de la app pesa unos 80 MB menos: las listas de shaders de los juegos van comprimidas de otra forma y quedan iguales en tu teléfono. No hay que preparar ningún juego otra vez.",
+    "pt": "O download do app tem cerca de 80 MB a menos: as listas de shaders dos jogos vão comprimidas de outra forma e ficam iguais no seu celular. Não é preciso preparar nenhum jogo de novo.",
+    "en": "The app's download is about 80 MB smaller: the games' shader lists are compressed in another way and end up the same on your phone. No game has to be prepared again."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.7.3-app-consolas-cero-juegos",
+   "version": "1.7.3",
+   "date": "2026-12-24",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Consolas ya no dice \"0 juegos\" cuando una carpeta no se pudo leer en ese momento, por ejemplo justo después de actualizar la app.",
+    "pt": "Consoles já não mostra \"0 jogos\" quando uma pasta não pôde ser lida naquele momento, por exemplo logo depois de atualizar o app.",
+    "en": "Consoles no longer says \"0 games\" when a folder could not be read at that moment, for example right after an app update."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.7.3-app-archivo-danado",
+   "version": "1.7.3",
+   "date": "2026-12-24",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si un juego se cierra y uno de los últimos archivos que leyó se dañó en el teléfono después de importarlo, el aviso lo dice y pide importar el juego otra vez. El registro también anota si esos archivos estaban bien.",
+    "pt": "Se um jogo fecha e um dos últimos arquivos que ele leu foi danificado no celular depois da importação, o aviso diz isso e pede para importar o jogo de novo. O log também registra se esses arquivos estavam bem.",
+    "en": "When a game closes and one of the last files it read was damaged on the phone after it was imported, the message says so and asks to import the game again. The log also records whether those files were whole."
+   },
+   "area": "app",
+   "reports": [
+    585
+   ]
   },
   {
    "id": "1.7.2-streets-of-rage-4-primer-video",

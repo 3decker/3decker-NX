@@ -197,6 +197,7 @@ METHOD
         File pack() { return root; }
         File dir() { return root; }
         boolean tryAnyway() { return false; }
+        boolean relaxed() { return false; }
         static void deleteTree(File f) {
             File[] children = f.listFiles();
             if (children != null) for (File child : children) deleteTree(child);
@@ -208,7 +209,7 @@ METHOD
         Profile profile() { return new Profile(); }
     }
     static class Profile { File gamesDir; IDENTITY }
-    static class PackNative { static File repo() { return root; } }
+    static class PackNative { static File game(String id) { return new File(root, "dm/games/" + id); } }
     static class DumpLayout {
         static Found input = new Found();
         static Found find(File dump) { return input; }

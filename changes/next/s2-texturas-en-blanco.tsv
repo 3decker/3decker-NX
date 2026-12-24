@@ -1,0 +1,9 @@
+games	*switch2
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	En los juegos de Switch 2, una textura ya no debería quedar en blanco cuando el juego vuelve a crear la memoria donde estaba, ni cuando usa muchas texturas de tamaños distintos. Falta probarlo en un teléfono.
+pt	Nos jogos de Switch 2, uma textura não deve mais ficar em branco quando o jogo recria a memória onde ela estava, nem quando usa muitas texturas de tamanhos diferentes. Falta testar em um telefone.
+en	In Switch 2 games a texture should no longer go blank when the game makes the memory it was in again, or when it uses many textures of different sizes. Not tested on a phone yet.
+source	upstream PRs #3660 (Filip722) and #3555; s2 hle_nvn.c nvn_pool_registration_live, vka_tex.c NVL

@@ -5,11 +5,12 @@ package dev.peanuts.ui;
 final class PrepEta {
     static final long WARM_MS = 30_000, GAP_MS = 2_000, STALL_MS = 60_000;   // measured this long before it says anything; a gap between two readings (the game paused) and a count that stands still do not count
     private long lastMs = -1, movedMs, activeMs;
-    private int firstDone, lastDone, total;
+    private int firstDone, lastDone;
 
-    /** One reading of the count at time t (ms). Whole minutes left, rounded up; -1 while not known */
+    /** One reading of the count at time t (ms). Whole minutes left, rounded up; -1 while not known. The total may move while the count goes on (a list that ends at the
+     *  shader cache's budget: its end is measured as it goes); a count that falls is another list */
     int minutes(long t, int done, int of) {
-        if (lastMs < 0 || of != total || done < lastDone) { firstDone = lastDone = done; total = of; activeMs = 0; lastMs = movedMs = t; return -1; }   // the first reading, or another list
+        if (lastMs < 0 || done < lastDone) { firstDone = lastDone = done; activeMs = 0; lastMs = movedMs = t; return -1; }   // the first reading, or another list
         long dt = t - lastMs;
         lastMs = t;
         if (done > lastDone) { lastDone = done; movedMs = t; }

@@ -802,16 +802,18 @@ def needle_shaders(d, label):
         if size < min(a + b for a, b, _ in NEEDLE_RECORD.values()) or size > len(d) - h: continue   # a literal magic string in executable code is not a container
         end = h + size; c = d.find(CTL_MAGIC, h + 12, end)
         while c >= 0:
-            desc, cmin, own = NEEDLE_RECORD[nvn2_ctl(d[c:min(c + NVN2_KEY_CTL, end)])]
+            nvn2 = nvn2_ctl(d[c:min(c + NVN2_KEY_CTL, end)])
+            desc, cmin, own = NEEDLE_RECORD[nvn2]
             if size < desc + cmin: break   # too small for this kind of payload: not a container (as before NVN2 payloads were read)
             s = c - desc
             if s < h + 12 or c + cmin > end: red(f'{label} NEEDLE @{h:#x}: incomplete NVN section at {c:#x}')
             co, ko, kn, cn = struct.unpack_from('<4I', d, s + 0x30)
-            if co != desc or cn < cmin or cn != struct.unpack_from('<I', d, c + own)[0]:
+            nctl = struct.unpack_from('<I', d, c + own)[0]   # an NVN control section's own length: the stored span can end in trailing data (SONIC FORCES; nxnative e8c62b9c, MIT)
+            if co != desc or not cmin <= nctl <= cn or nvn2 and nctl != cn:
                 red(f'{label} NEEDLE @{h:#x}: invalid control offset or control length at {s:#x}')
             if ko < co + cn or not kn or max(co + cn, ko + kn) > end - s:
                 red(f'{label} NEEDLE @{h:#x}: NVN section at {s:#x} is outside its HNSHV002 container')
-            ctl, code = d[c:c + cn], d[s + ko:s + ko + kn]
+            ctl, code = d[c:c + nctl], d[s + ko:s + ko + kn]
             st = glslc_stage(ctl, code)
             why = check(label, st, ctl, code) if st else 'unknown shader stage'
             if why: red(f'{label} NEEDLE @{h:#x}: NVN section at {s:#x}: {why}')
@@ -5946,6 +5948,7 @@ def profile_differs(t, pairsout, psopairsout, version=None):
     for name, text in (('shader_map.tsv', t['map']), ('shader_facts.tsv', t['facts']), ('shader_pairs.tsv', t['pairs'] if pairsout else None), ('pso_pairs.tsv', t['pso'] if psopairsout else None)):
         p = GAME.table(name)
         if text is None or not os.path.isfile(p): continue
+        if not absent and not version and same_rows(p, text): continue   # 3DECKER-NX: without a second copy of a large table (same_rows)
         with open(p, encoding='utf-8', newline='') as f: want = absent_tables(name, f.read(), absent)
         if version and name in ('shader_pairs.tsv', 'pso_pairs.tsv'):   # PEANUTS: another build can pair two keys that are both present here
             optional_pairs = GAME.table(name.removesuffix('.tsv') + '_optional.tsv')
@@ -5970,6 +5973,23 @@ def profile_differs(t, pairsout, psopairsout, version=None):
 
 def tables_data(text):   # a table's lines less its comment lines ('#')
     return [ln for ln in text.splitlines() if not ln.startswith('#')]
+
+def same_rows(path, text):
+    """3DECKER-NX: whether the table at path and text have the same lines less their comment lines, read a line at a time. Overcooked! All You Can Eat's shader_map.tsv is
+    104 MB: the comparison held it twice more as text and as two lists of 520,395 lines, 500 MB on top of the split's own tables. False is no answer (line ends
+    or a last line without one may differ): the caller then compares as before"""
+    at = 0
+    def comments(at):
+        while text.startswith('#', at): at = text.find('\n', at) + 1 or len(text)
+        return at
+    with open(path, encoding='utf-8', newline='\n') as f:
+        for ln in f:
+            if ln.startswith('#'): continue
+            at = comments(at)
+            if not text.startswith(ln, at): return False
+            at += len(ln)
+            if not ln.endswith('\n'): return at == len(text)   # the last line: nothing may follow on it
+    return comments(at) == len(text)
 
 def optional_keys():
     """The keys of the profile's shader_map.tsv that only some of its registered builds have (shader_optional.tsv; scripts/pack_android.py optional_keys)"""

@@ -18,6 +18,7 @@ HARNESS = r'''
 #include <stdlib.h>
 #include <string.h>
 #include "vka_pwquiesce.h"
+#include "vka_psoguard.h"
 
 #define VKA_NSTAGE 8
 #define PP_MAXT 8
@@ -79,7 +80,11 @@ static _Atomic uint32_t g_pp_left = UINT32_MAX, g_pg_skipped = 0;
 static _Atomic int g_pp_skip = 0;
 static vka_pwq g_pw_quiesce = VKA_PWQ_INIT;
 static _Atomic int g_pw_processed = 0, g_pw_start_total = 0;
-static uint32_t g_pp_total = 999, g_pp_base_pairs = 0, g_pp_base_learn = 0;
+static uint32_t g_pp_total = 999, g_pp_base_pairs = 0, g_pp_base_learn = 0, g_pp_np = 0;
+static _Atomic uint64_t g_pcl_bytes, g_pcl_made;   // 3DECKER-NX: the parts cache's budget (test_pso_prep_budget.py runs it)
+static _Atomic uint32_t g_pcl_at;
+static _Atomic int g_pp_cut, g_pg_lowmem, g_pp_maps, g_pp_maps_max;
+static uint64_t mem_avail_mb(void) { return 8000; }
 static _Atomic uint64_t g_ln_unready = 0, g_mr_unlisted = 0, g_mr_state = 0, g_mr_listed = 0;
 static pthread_mutex_t g_save_mu = PTHREAD_MUTEX_INITIALIZER, g_mu = PTHREAD_MUTEX_INITIALIZER;
 static struct { int n; } g_lib[4];

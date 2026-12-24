@@ -51,7 +51,9 @@ def decode(manifest):
             b = bytes.fromhex(c[1])
         except ValueError:
             continue
-        if len(b) not in (SIZE, SIZE - 8):
+        if len(b) not in (SIZE, SIZE - 8, SIZE + 64, SIZE + 72):   # 3DECKER-NX: + attr_hi[16], + eight flag bytes (the last: bias_clamp, a row without its pixel shader)
+            continue
+        if len(b) == SIZE + 72 and b[-1]:
             continue
         b = b.ljust(SIZE, b'\0')
         vs, fs, no_fs = library_key(b[0:24]), library_key(b[24:48]), b[24] == 0

@@ -23,3 +23,6 @@ On a Samsung Galaxy Z Fold 6 (Adreno 750, Snapdragon 8 Gen 3, Android 17), with 
 | Mario Kart World | Switch 2 | as the app picks | 12 of 12 starts with no crash; title screen at 26 to 35 fps | 1.7.2 |
 | Mario Kart Arcade GP and GP 2 (USA) | GameCube / Wii | Dolphin | Start without the camera error, the coin button works in both; a race played in GP | 1.7.2 |
 | Game Boy, Nintendo DS and Nintendo 64 picture settings | Other consoles | - | Stretch, fill, filters, resolution and colors | 1.7.2 |
+| Mighty Morphin Power Rangers: Rita's Rewind | Switch | Balemuni Apex v2 (Turnip) | Version 1.0.4: 16 of 16 starts with no crash, 60 fps | 1.7.3 |
+| Mortal Kombat 1 | Switch | Balemuni Apex v2 (Turnip) | Starts, 25 fps in a 30 s run | 1.7.3 |
+| Mario Kart World | Switch 2 | as the app picks | Title screen at 45 to 50 fps, free roam at 22 to 26 fps | 1.7.3 |

@@ -11,6 +11,19 @@ or host changes. iPhone and iPad runtime validation is open.
 
 **Android (current): ported from upstream nxnative `b2e2fdbf9`; not run on Android.** The profile and the notes below are upstream's (seedds/nxnative, commits `b2e2fdbf9`, `b12d29771`): their status, measurements and open items are from the Mac, and from the iPhone where they say so. No readiness rows, so the launcher does not list the game as supported on Android. Links to reference entries and notes this tree does not have go to upstream.
 
+## On the phone (3decker-NX, not run yet)
+
+- A phone prepares only the shaders `shader_seen.tsv` names and the pixel shaders paired with them, never the map's 520,394. Until 2026-12-24 that
+  was the Mac tests' route alone, 407 keys (501 shaders with their pairs): the menus and the first kitchen up to the chopping. A shader of a later
+  kitchen was not in the library, and its draws would have been skipped.
+- `pso_manifest.tsv` is now nxnative's list of the pipelines its players recorded (`0e1eb3e6`, 2026-12-24, MIT): 2,975 pipelines, 1,334 programs,
+  2,489 shaders, all of them in this map. 2,121 of those were not in the selection and were added: 2,528 keys, 2,928 shaders with their pairs. The shaders come from
+  both campaigns and the seasonal kitchens. nxnative's list had 2,467 shaders on 2026-12-20 and 2,487 on 2026-12-23, so it hardly grows any more. A
+  scene no player reached can still lack one: `[RED] shader <key> (program stage <n>) is not in the shader library`; add that key here.
+- The big map (reports #423, #424: 1.7.0 ran out of Java memory at "Making shaders for this phone", 1.7.1 reads it a row at a time). Measured on a PC with this
+  table: every Java reader passes in a 96 MB heap (the app may use up to 512). The Python side peaks at about 610 MB in the split (975 MB before it compared
+  the tables without a second copy), 720 MB for a moment at the start of the shaders step, then about 370 MB in the tool and in each of its up to 4 workers.
+
 ## What it needs
 
 | Setting | Where | Why |

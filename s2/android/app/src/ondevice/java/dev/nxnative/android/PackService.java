@@ -961,7 +961,7 @@ public final class PackService extends Service {
                 // writes the library without the shaders this build of the game lacks, counted in one [RED] line of shaders.log
                 // 3DECKER-NX (reports #316, #339, #389): with Try anyway (a base game of a profile made from an update) the comparison below is left out, and the tables
                 // were taken only there: vk_android_build.py then had no shader_map.tsv, and stopped at the same point at every Retry
-                if (j.buildKey() == null && !engine.simulated() && ShaderLibs.adoptSplitTables(new File(PackNative.repo(), "dm/games/" + j.titleId()), split))
+                if (j.buildKey() == null && !engine.simulated() && ShaderLibs.adoptSplitTables(PackNative.game(j.titleId()), split))
                     Log.i(TAG, "shaders: the profile " + j.titleId() + " has no shader tables of its own; this dump's split tables are taken as its own");
                 String bad = j.relaxed() ? null : splitMatchesProfile(j, split);
                 if (bad != null) return bad;
@@ -973,12 +973,12 @@ public final class PackService extends Service {
                 // keys, so vk_android_build.py with DMSH_VK_REQUIRE_ALL=1 neither stops on them nor passes a shader that did not build
                 // (or the shaders only another version in the profile's shader_versions has, ShaderLibs.otherVersionKeys: a dump of one of the versions the tables are the union of)
                 List<String> absent = generated || j.relaxed() || engine.simulated() ? null
-                        : ShaderLibs.absentOptional(new File(PackNative.repo(), "dm/games/" + j.titleId()), new File(split, "shader_map.tsv"), j.version());
+                        : ShaderLibs.absentOptional(PackNative.game(j.titleId()), new File(split, "shader_map.tsv"), j.version());
                 if (absent != null) {
-                    if (selected == null) selected = new java.util.ArrayList<>(new java.util.TreeSet<>(ShaderLibs.mapKeys(new File(PackNative.repo(), "dm/games/" + j.titleId() + "/shader_map.tsv"))));
+                    if (selected == null) selected = new java.util.ArrayList<>(new java.util.TreeSet<>(ShaderLibs.mapKeys(new File(PackNative.game(j.titleId()), "shader_map.tsv"))));
                     selected.removeAll(absent);
                     keysFrom = "shader_map.tsv without " + absent.size() + " of " + ShaderLibs.OPTIONAL;
-                    File prof = new File(PackNative.repo(), "dm/games/" + j.titleId());
+                    File prof = PackNative.game(j.titleId());
                     java.util.Set<String> theirs = ShaderLibs.otherVersionKeys(prof, j.version());
                     theirs.retainAll(absent);
                     if (!theirs.isEmpty()) {   // one plain line, in logcat and in the step's log (scripts/pack_android.py prints the same)
@@ -1253,8 +1253,7 @@ public final class PackService extends Service {
 
     /** Capture during split, after rewrite but before this build necessarily has a published pack or library. */
     private List<String> prepareGlslc(Job j, String romfs) throws IOException, InterruptedException {
-        File games = j.buildKey() == null ? new File(PackNative.repo(), "dm/games") : j.profile().gamesDir;
-        File profile = new File(games, j.titleId()), map = new File(profile, "shader_map.tsv");
+        File profile = j.buildKey() == null ? PackNative.game(j.titleId()) : new File(j.profile().gamesDir, j.titleId()), map = new File(profile, "shader_map.tsv");
         if (!map.isFile()) return null;
         // Most maps only name files shipped with the game. Avoid reopening the dump in that case.
         try (java.util.stream.Stream<String> rows = Files.lines(map.toPath(), StandardCharsets.UTF_8)) {
@@ -1419,7 +1418,7 @@ public final class PackService extends Service {
     /** The profile's selected shader keys (ShaderLibs.selection), null when it has no selected set (or the engine is simulated: no repository) */
     private List<String> selection(Job j) throws IOException {
         if (engine.simulated() || j.buildKey() != null) return null;
-        return ShaderLibs.selection(new File(PackNative.repo(), "dm/games/" + j.titleId()));
+        return ShaderLibs.selection(PackNative.game(j.titleId()));
     }
 
     /**
@@ -1430,7 +1429,7 @@ public final class PackService extends Service {
         if (engine.simulated()) return null;
         File have = new File(split, "shader_map.tsv");
         try {
-            File want = j.buildKey() == null ? new File(PackNative.repo(), "dm/games/" + j.titleId() + "/shader_map.tsv")
+            File want = j.buildKey() == null ? new File(PackNative.game(j.titleId()), "shader_map.tsv")
                     : new File(new File(j.profile().gamesDir, j.titleId()), "shader_map.tsv");
             if (ShaderLibs.sameMap(want, have)) return null;   // row by row: the comment lines are the split tool's wording, which changed (ShaderLibs.sameMap)
             if (ShaderLibs.absentOptional(want.getParentFile(), have, j.version()) != null) return null;   // a registered build that lacks only the profile's optional shaders, or only what another listed version of the game has (the shaders step leaves them out)

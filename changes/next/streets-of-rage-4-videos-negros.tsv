@@ -1,0 +1,9 @@
+games	0100EC9010258000
+kind	gráficos
+status	en prueba
+tier	todas
+reports	559
+es	Los videos de la historia ya no deberían verse en negro con sonido. La app se saltaba el paso que pone la imagen del video en la pantalla y ahora lo hace. No hay que preparar el juego otra vez. Todavía no se ha probado en un teléfono.
+pt	Os vídeos da história não devem mais aparecer pretos com som. O app pulava o passo que põe a imagem do vídeo na tela e agora o faz. Não é preciso preparar o jogo outra vez. Ainda não foi testado em um telefone.
+en	The story videos should no longer be black with sound. The app skipped the step that puts the video's picture on the screen, and now it does it. The game does not need to be prepared again. Not tried on a phone yet.
+source	vka_drawtex.inc draw_tex; DM_VK_DRAW_TEX=0 skips it

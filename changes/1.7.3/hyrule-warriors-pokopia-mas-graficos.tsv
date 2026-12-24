@@ -1,0 +1,10 @@
+games	04003F40232DE000 0400A3A01EE4C000
+area	juego
+kind	gráficos
+status	en prueba
+tier	todas
+reports	-
+es	La preparación incluye algunos gráficos más, de partes del juego a las que otros jugadores ya llegaron. Si algo no se dibuja, prepáralo otra vez. Todavía no lo hemos probado en un teléfono.
+pt	A preparação inclui mais alguns gráficos, de partes do jogo a que outros jogadores já chegaram. Se algo não aparecer, prepare o jogo de novo. Ainda não testamos em um celular.
+en	Preparing the game includes some more graphics, from parts of the game other players already reached. If something is not drawn, prepare it again. We have not tried it on a phone yet.
+source	shader_seen.tsv: 192 and 24 keys from nxnative 0e1eb3e6 (MIT)

@@ -193,6 +193,7 @@ uint32_t *vka_spv_subgroup_single(const uint32_t *w, size_t nw, size_t *out_nw, 
         if (i >= first_fn) {
             if ((op == OpAccessChain || op == OpInBoundsAccessChain) && len >= 4 && w[i + 3] < bound && bi[w[i + 3]]) {   // a component of a mask
                 if (len != 5 || w[i + 4] >= bound || cval[w[i + 4]] < 0) FAIL("an access chain into a subgroup mask with a non-constant index");
+                if (w[i + 2] >= bound) FAIL("an access chain's result %u past the bound", w[i + 2]);
                 int k = bi[w[i + 3]] & 3; chain[w[i + 2]] = (uint8_t)(k == 2 && cval[w[i + 4]] == 0 ? 2 : 1);   // bit 0 only for eq / le / ge
                 i += len; continue;   // dropped: its loads become constants
             }
@@ -853,10 +854,11 @@ static int smod_open(spvmod_t *m, const uint32_t *w, size_t n) {
     if (n < 5 || w[0] != 0x07230203) return 0;
     m->bound = w[3];
     if (!(m->op = calloc(m->bound, 4)) || !(m->a1 = calloc(m->bound, 4)) || !(m->a2 = calloc(m->bound, 4)) || !(m->a3 = calloc(m->bound, 4))) return 0;
-    for (size_t i = 5; i < n;) {
+    for (size_t i = 5, body = 0; i < n;) {
         uint32_t op = w[i] & 0xffff, len = w[i] >> 16;
         if (!len || i + len > n) return 0;
-        if (op == OpFunction) break;
+        if (op == OpFunction) body = 1;   // the function bodies: only their lengths are checked, for the callers that walk them (gs_link, gs_fill)
+        if (body) { i += len; continue; }
         // a type: its operands after the result; a variable or constant: its type, then the operands after the result (storage class; value)
         uint32_t r = 0, a[3] = {0};
         if (len >= 2 && (op == OpTypeFloat || op == OpTypeInt || op == OpTypeVector || op == OpTypePointer || op == OpTypeArrayL || op == OpTypeStruct)) {
@@ -1434,6 +1436,7 @@ uint32_t *vka_spv_input_remap(const uint32_t *w, size_t nw, uint64_t map, size_t
     for (size_t i = 5; i < nw; i += w[i] >> 16) {
         uint32_t op = w[i] & 0xffff, len = w[i] >> 16;
         if ((op == OpAccessChain || op == OpInBoundsAccessChain) && len >= 4 && w[i + 3] < bound && (kind[w[i + 3]] & 4)) {
+            if (w[i + 1] >= bound || w[i + 2] >= bound) { snprintf(e, errn, "access chain at word %zu: an id past the bound", i); goto fail; }
             if (ptr_sc[w[i + 1]] != SCInput) { snprintf(e, errn, "access chain %u into a constant input with a pointer of another storage class", w[i + 2]); goto fail; }
             kind[w[i + 2]] |= 4;
             continue;
@@ -1452,7 +1455,7 @@ uint32_t *vka_spv_input_remap(const uint32_t *w, size_t nw, uint64_t map, size_t
     }
     for (size_t i = 5; i < nw; i += w[i] >> 16) {
         uint32_t op = w[i] & 0xffff;
-        if ((op == OpAccessChain || op == OpInBoundsAccessChain) && w[i + 2] < bound && (kind[w[i + 2]] & 4)) {
+        if ((op == OpAccessChain || op == OpInBoundsAccessChain) && w[i + 1] < bound && w[i + 2] < bound && (kind[w[i + 2]] & 4)) {
             uint32_t pt = ptr_to[w[i + 1]]; int f = 0;
             for (uint32_t k = 0; k < npriv; k++) f |= priv_of[k][0] == pt;
             if (!f) { if (npriv == 8) { snprintf(e, errn, "too many pointee types"); goto fail; } priv_of[npriv][0] = pt; priv_of[npriv++][1] = nb++; }
@@ -1476,7 +1479,7 @@ uint32_t *vka_spv_input_remap(const uint32_t *w, size_t nw, uint64_t map, size_t
             /* dropped: a Private variable takes no interface decoration */
         } else if (op == OpDecorate && len >= 4 && w[i + 2] == DecLocation && w[i + 1] < bound && (kind[w[i + 1]] & 8)) {
             if (!put_n(&o, w + i, 3) || !put(&o, loc[w[i + 1]])) goto oom;
-        } else if (op == OpVariable && len >= 4 && w[i + 2] < bound && (kind[w[i + 2]] & 4) && var_ty[w[i + 2]]) {
+        } else if (op == OpVariable && len >= 4 && w[i + 1] < bound && w[i + 2] < bound && (kind[w[i + 2]] & 4) && var_ty[w[i + 2]]) {
             if (!decl_done) {   // the new types and constants, before the first constant input (its pointee types are declared before it)
                 for (uint32_t k = 0; k < npriv; k++) { uint32_t x[] = {4u << 16 | OpTypePointer, priv_of[k][1], SCPrivate, priv_of[k][0]}; if (!put_n(&o, x, 4)) goto oom; }
                 uint32_t x[] = {4u << 16 | OpConstant, t_f32, c0, 0, 4u << 16 | OpConstant, t_f32, c1, 0x3f800000u, 7u << 16 | OpConstantComposite, t_v4f, cc, c0, c0, c0, c1};
@@ -1486,7 +1489,7 @@ uint32_t *vka_spv_input_remap(const uint32_t *w, size_t nw, uint64_t map, size_t
             uint32_t pp = 0; for (uint32_t k = 0; k < npriv; k++) if (priv_of[k][0] == ptr_to[w[i + 1]]) pp = priv_of[k][1];
             uint32_t x[] = {5u << 16 | OpVariable, pp, w[i + 2], SCPrivate, cc};
             if (!put_n(&o, x, 5)) goto oom;
-        } else if ((op == OpAccessChain || op == OpInBoundsAccessChain) && len >= 4 && w[i + 2] < bound && (kind[w[i + 2]] & 4)) {
+        } else if ((op == OpAccessChain || op == OpInBoundsAccessChain) && len >= 4 && w[i + 1] < bound && w[i + 2] < bound && (kind[w[i + 2]] & 4)) {
             uint32_t pp = 0; for (uint32_t k = 0; k < npriv; k++) if (priv_of[k][0] == ptr_to[w[i + 1]]) pp = priv_of[k][1];
             if (!put(&o, w[i]) || !put(&o, pp) || !put_n(&o, w + i + 2, len - 2)) goto oom;
         } else if (!put_n(&o, w + i, len)) goto oom;

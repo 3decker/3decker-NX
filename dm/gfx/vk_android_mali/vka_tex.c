@@ -52,6 +52,7 @@
 #include "vka_bc_gpu.h"
 #include "vka_raw32.h"   // PEANUTS: profile image_raw32 (id_view)
 #include "vka_cubeview.h"   // PEANUTS(upstream-candidate): a cube view's layers, NVN cubes as Vulkan faces (view_of, storage_subres)
+#include "vka_imgholds.h"   // 3DECKER-NX
 #include "vka_relist.h"   // a sampled view in a format the image's list lacks: the image remade with it (img_relist; dm/host/tests/t_android_relist.c)
 #include "vka_sparse_plain.h"   // PEANUTS: profile sparse_plain_all, on by default (storage_mode, mirror_mip_storage, vka_tex_mirror_mip)
 #include "vka_mirror_grid.h"
@@ -3560,6 +3561,9 @@ void vka_tex_drop(vka_img *im) {
     unref_locked(im);
     pthread_mutex_unlock(&g_tmu);
 }
+// 3DECKER-NX: a hold whose commands are recorded, counted apart (vka_imgholds.h)
+void vka_tex_hold_recorded(vka_img *im) { if (im) { pthread_mutex_lock(&g_tmu); im->rec_holds++; pthread_mutex_unlock(&g_tmu); } }
+void vka_tex_drop_recorded(vka_img *im) { if (im) { pthread_mutex_lock(&g_tmu); if (im->rec_holds) im->rec_holds--; pthread_mutex_unlock(&g_tmu); vka_tex_drop(im); } }
 vka_img *vka_tex_ref(vka_img *im) { if (im) { pthread_mutex_lock(&g_tmu); im->refs++; im->holds++; im->last_fence = vka_fence_last(); pthread_mutex_unlock(&g_tmu); } return im; }
 static void wb_cancel_locked(vka_img *im);
 static void rw_cancel_locked(vka_img *im, int drop_refs);   // PEANUTS(upstream-candidate): (below, with the region writes' queue)
@@ -5098,6 +5102,8 @@ static int img_swap_in(vka_img *im, vka_img *n, VkCommandBuffer cb) {
 }
 // DM_VK_IMG_UPGRADE=0: no image intent from a binding: made and kept without storage use, the binding reads as unbound (as before); live
 // need: the view format the binding asks for (UNDEFINED: the image's own); storage use through it counts (img_create: EXTENDED_USAGE)
+// 3DECKER-NX: DM_VK_IMG_UPGRADE_HELD=1 (live, default 0): an image that recorded presents hold is remade too (vka_imgholds.h)
+static int upgrade_held(void) { return VKA_ENV("DM_VK_IMG_UPGRADE_HELD", 0) != 0; }
 static int storage_able(const vka_img *im, VkFormat need) {
     return !im->no_storage && !im->rs && VKA_ENV("DM_VK_IMG_UPGRADE", 1) && im->aspect == VK_IMAGE_ASPECT_COLOR_BIT &&
            ((feats(im->f.vk) & VK_FORMAT_FEATURE_STORAGE_IMAGE_BIT) || (need && (feats(need) & VK_FORMAT_FEATURE_STORAGE_IMAGE_BIT)));
@@ -5124,7 +5130,12 @@ static int img_storage_upgrade(vka_img *im, VkCommandBuffer cb, VkFormat need) {
     // compute pass's first storage binding of an image a companion was reading was dropped for that pass
     // PEANUTS: t_decl_remake: the declared-format remake (vka_tex_id_view_decl_remake) also takes an image the present holds (the window targets, held by their frame slot
     // until it is reused): the swap keeps the old VkImage and its views while any hold stands (zold), which is what the present's recorded blit needs
-    if (!cb || !storage_able(im, need) || im->holds - (int)im->rb_holds > 1 + t_decl_remake) return 0;
+    if (!cb || !storage_able(im, need)) return 0;
+    if (!vkih_may_remake(im->holds, im->rb_holds, im->rec_holds, upgrade_held(), t_decl_remake)) {   // 3DECKER-NX: said, with who holds it (reports show "no view of shape ... (storage)" alone)
+        static _Atomic int said; if (atomic_fetch_add(&said, 1) < 6)
+            VLOG("texture serial %llu %ux%u flags %#x: bound as a shader image, not remade with storage use now: %d holds besides the binding's (%d of recorded presents, %d of readbacks), frame %u%s", (unsigned long long)im->serial,
+                 im->w, im->h, im->d.flags, im->holds - 1, (int)im->rec_holds, (int)im->rb_holds, (unsigned)vka_frame(), upgrade_held() ? "" : "; DM_VK_IMG_UPGRADE_HELD=1 takes the recorded ones");
+        return 0; }
     tex_t t = {0}; t.serial = im->serial; t.mem = (uint8_t *)(uintptr_t)im->mem; t.d = im->d; t.d.flags |= NVN_TEXTURE_FLAGS_IMAGE; t.L = im->L;
     int prev_rswant = g_rswant;
     if (keep_rsc) g_rswant = im->rsq;   // (at the factor it was made at: a live change of DM_RES_SCALE moves it at its next use as a target, vka_resscale.inc)
@@ -5947,6 +5958,14 @@ int vka_tex_id_target(int id) {
     pthread_mutex_unlock(&g_tmu);
     return t;
 }
+int vka_tex_id_size(int id, uint32_t *w, uint32_t *h) {   // 3DECKER-NX: vka_drawtex.inc
+    pthread_mutex_lock(&g_tmu);
+    const treg_ent *te = treg_lookup(id);
+    int ok = id > 0 && te->t.serial != 0;
+    if (ok) { uint32_t lv = te->has_v && te->v.set_levels ? (uint32_t)te->v.base_level : 0; if (lv > 31) lv = 31; *w = (uint32_t)te->t.d.width >> lv; *h = (uint32_t)te->t.d.height >> lv; if (!*w) *w = 1; if (!*h) *h = 1; }
+    pthread_mutex_unlock(&g_tmu);
+    return ok;
+}
 // A buffer texture (NVN_TEXTURE_TARGET_BUFFER, as the texture or its view names it) of texture ID id: its storage's guest address, its element count and its NVN format (the
 // view's when it sets one). 0 = not a live buffer texture (vka_tbuf.c, which binds them: images are not made of them, img_create_)
 int vka_tex_id_buffer(int id, uint64_t *addr, uint32_t *elems, int *format) {
@@ -5966,7 +5985,7 @@ int vka_tex_id_storage_pending(int id) {
     pthread_mutex_lock(&g_tmu);
     const treg_ent *te = treg_lookup(id);
     smap_ent *e = id > 0 && te->t.serial ? map_get(te->t.serial) : NULL;
-    int r = e && e->im && ((!(e->im->usage & VK_IMAGE_USAGE_STORAGE_BIT) && storage_able(e->im, VK_FORMAT_UNDEFINED) && !(e->im->holds - (int)e->im->rb_holds)) || e->im->m.z || e->im->rsc);   // (a zero-shared image gets memory of its own: outside the pass too)   // PEANUTS: rsc (a scaled image is made 1x for the binding: outside the pass too); - rb_holds: a texture readback's hold does not put the upgrade off (img_storage_upgrade), so the pass is ended for it as for an image nobody holds
+    int r = e && e->im && ((!(e->im->usage & VK_IMAGE_USAGE_STORAGE_BIT) && storage_able(e->im, VK_FORMAT_UNDEFINED) && !vkih_blocking(e->im->holds, e->im->rb_holds, e->im->rec_holds, upgrade_held())) || e->im->m.z || e->im->rsc);   // (a zero-shared image gets memory of its own: outside the pass too)   // PEANUTS: rsc (a scaled image is made 1x for the binding: outside the pass too); - rb_holds: a texture readback's hold does not put the upgrade off (img_storage_upgrade), so the pass is ended for it as for an image nobody holds
     pthread_mutex_unlock(&g_tmu);
     return r;
 }

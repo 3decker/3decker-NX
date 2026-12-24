@@ -239,6 +239,17 @@ class LauncherDigest(unittest.TestCase):
         self.assertTrue(e[1].startswith('  crash-a32-heap-short: This phone is short of 32-bit memory for this game'), e)
         self.assertEqual(e[4], '  fact: crash sig=11 fault=maperr access=write pc=wild lr=wild addr=null heap32=1536 ready=pass')
 
+    def test_errors_a_damaged_game_file(self):
+        # 3DECKER-NX: the crash report's line about a game file whose bytes do not match their stored hash (dm/host/fs_reads.h), after the crash line; the lines around it name no damage
+        crash = ['[dm] CRASH sig=11 addr=0x4d8b758fb982f8e pc=sdk+0x50a378 lr=main+0x11405a4 sp=0x402b446850',
+                 '[dm] fault: code 1 (SEGV_MAPERR: nothing mapped there), write, 2 fault hooks did not claim it']
+        bad = '[dm] [RED] fs: the game file Some Map.bfres is damaged on this phone: its 1014200 bytes do not match the SHA-256 stored with them'
+        for lines, want in ((crash + [bad, '[dm] file reads: the last 9 game files read: 1 damaged, 0 not checked'], 'crash-file-damaged'),
+                            (crash + ['[dm] file reads: the last 9 game files read: 0 damaged, 0 not checked'], 'crash-game')):
+            with self.subTest(want=want):
+                e = self.error(lines)
+                self.assertTrue(e[1].startswith(f'  {want}: '), e)
+
     def test_errors_facts_before_the_tail(self):
         # a mod's module line far before the launcher's tail (past its 64 KiB head): the launcher's digest still names the mod, as the tool's (whole log) does
         filler = [f'[dm] [vk] note {i:05d} ' + 'x' * 90 for i in range(800)]

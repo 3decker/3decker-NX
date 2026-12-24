@@ -1,0 +1,10 @@
+games	0400245021D2C000
+area	juego
+kind	gráficos
+status	en prueba
+tier	todas
+reports	-
+es	La preparación incluye ahora los gráficos de muchas más zonas del juego: antes solo llevaba los del primer capítulo. Si ya lo preparaste, prepáralo otra vez: calculamos de 4 a 8 minutos más y unos 150 MB más de espacio. Todavía no lo hemos probado en un teléfono.
+pt	A preparação agora inclui os gráficos de muito mais áreas do jogo: antes só levava os do primeiro capítulo. Se você já preparou o jogo, prepare de novo: calculamos de 4 a 8 minutos a mais e uns 150 MB a mais de espaço. Ainda não testamos em um celular.
+en	Preparing the game now includes the graphics of many more areas: before, it only had those of the first chapter. If you already prepared it, prepare it again: we estimate 4 to 8 minutes more and about 150 MB more space. We have not tried it on a phone yet.
+source	shader_seen.tsv: 8,984 keys from nxnative 0e1eb3e6 (MIT)

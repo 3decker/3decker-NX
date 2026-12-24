@@ -191,6 +191,14 @@ static int storage_of(const uint32_t *w, size_t n, uint32_t var) {
     for (size_t i = 5; i < n && (w[i] >> 16); i += w[i] >> 16) if ((w[i] & 0xffff) == 59 && w[i + 2] == var) return (int)w[i + 3];
     return -1;
 }
+// Malformed modules (a tampered library, a kit's module, DM_VK_SHLIB_MODS or DM_VK_SPV_OVERRIDE) are refused, never read past or looped on. The copies are malloc'd at
+// their exact size, so a read past one is a heap overflow under ASan: the word after the first OpLabel, and a copy of w with k words inserted there
+static size_t first_body(const uint32_t *w, size_t n) { for (size_t i = 5; i < n; i += w[i] >> 16) if ((w[i] & 0xffff) == 248) return i + 2; return 0; }
+static uint32_t *insert_body(const uint32_t *w, size_t n, const uint32_t *ins, size_t k) {
+    size_t at = first_body(w, n); uint32_t *o = malloc((n + k) * 4);
+    memcpy(o, w, at * 4); memcpy(o + at, ins, k * 4); memcpy(o + at + k, w + at, (n - at) * 4);
+    return o;
+}
 // Physical pointers without 64-bit integers (vka_spv_i64_ptr), spirv-as --target-env vulkan1.1 of a compute shader in the translator's raw global memory form:
 // %cc = OpCompositeConstruct %v2uint %lo %hi; %a64 = OpBitcast %ulong %cc; %p = OpConvertUToPtr %_ptr_PhysicalStorageBuffer_v4uint %a64; OpLoad %v4uint %p Aligned 4,
 // with OpName %ulong "ulong" (Int64 declared for that alone). SPV_I64_ADD adds the 64-bit value to itself before the pointer (a real 64-bit use: refused)
@@ -391,6 +399,38 @@ int main(void) {
         free(g);
         g = vka_spv_gs_link(SPV_PASS_GEOM, gn, SPV_TRI_VERT, vn, SPV_FILL_COMP, sizeof SPV_FILL_COMP / 4, &cp, &nl, &on, err, sizeof err);   // a next stage with no inputs
         CHECK(!g && !err[0], "nothing to add: no module, no error (%s)", err);
+        size_t at = first_body(SPV_PASS_GEOM, gn);
+        for (int bad = 0; bad < 2; bad++) {   // the first body instruction 0 words long (the copy loop never moved on), then 16384 (the copy read past the module)
+            uint32_t *m = malloc(gn * 4); memcpy(m, SPV_PASS_GEOM, gn * 4); m[at] = (m[at] & 0xffff) | (bad ? 0x4000u << 16 : 0);
+            g = vka_spv_gs_link(m, gn, SPV_TRI_VERT, vn, SPV_TRI_FRAG, fn, &cp, &nl, &on, err, sizeof err);
+            CHECK(!g && err[0], "gs link: a body instruction of %u words taken (%s)", m[at] >> 16, err);
+            free(g); free(m);
+        }
+    }
+    {
+        static const uint32_t GS_SG_STRIP[156] = {
+            0x07230203, 0x00010600, 0x00070000, 0x0000001a, 0x00000000, 0x00020011, 0x00000002, 0x00020011, 0x0000003d, 0x00020011, 0x00000040, 0x0003000e,
+            0x00000000, 0x00000001, 0x0008000f, 0x00000003, 0x00000001, 0x6e69616d, 0x00000000, 0x00000002, 0x00000003, 0x00000004, 0x00030010, 0x00000001,
+            0x00000016, 0x00040010, 0x00000001, 0x00000000, 0x00000001, 0x00030010, 0x00000001, 0x0000001d, 0x00040010, 0x00000001, 0x0000001a, 0x00000003,
+            0x00040005, 0x00000003, 0x616d7165, 0x00006b73, 0x00030047, 0x00000005, 0x00000002, 0x00050048, 0x00000005, 0x00000000, 0x0000000b, 0x00000000,
+            0x00040047, 0x00000003, 0x0000000b, 0x00001140, 0x00040047, 0x00000004, 0x0000001e, 0x00000000, 0x00020013, 0x00000006, 0x00030021, 0x00000007,
+            0x00000006, 0x00030016, 0x00000008, 0x00000020, 0x00040017, 0x00000009, 0x00000008, 0x00000004, 0x00040015, 0x0000000a, 0x00000020, 0x00000000,
+            0x00040017, 0x0000000b, 0x0000000a, 0x00000004, 0x00040015, 0x0000000c, 0x00000020, 0x00000001, 0x0004002b, 0x0000000c, 0x0000000d, 0x00000000,
+            0x0004002b, 0x0000000a, 0x0000000e, 0x00000003, 0x0004002b, 0x0000000a, 0x0000000f, 0x00000000, 0x0003001e, 0x00000005, 0x00000009, 0x0004001c,
+            0x00000010, 0x00000005, 0x0000000e, 0x00040020, 0x00000011, 0x00000001, 0x00000010, 0x0004003b, 0x00000011, 0x00000002, 0x00000001, 0x00040020,
+            0x00000012, 0x00000001, 0x0000000b, 0x0004003b, 0x00000012, 0x00000003, 0x00000001, 0x00040020, 0x00000013, 0x00000003, 0x0000000b, 0x0004003b,
+            0x00000013, 0x00000004, 0x00000003, 0x00020014, 0x00000014, 0x00030029, 0x00000014, 0x00000015, 0x00050036, 0x00000006, 0x00000001, 0x00000000,
+            0x00000007, 0x000200f8, 0x00000016, 0x0004003d, 0x0000000b, 0x00000017, 0x00000003, 0x00050153, 0x0000000b, 0x00000018, 0x0000000e, 0x00000015,
+            0x000500c7, 0x0000000b, 0x00000019, 0x00000017, 0x00000018, 0x0003003e, 0x00000004, 0x00000019, 0x000100da, 0x000100db, 0x000100fd, 0x00010038
+        };
+        int chg = 0; size_t sn = 0; char serr[256] = "";
+        {   // an access chain into the SubgroupEqMask variable (%3, index %15 = 0) whose result id is past the bound
+            const uint32_t ch[5] = {5u << 16 | 65, 18, 0x100000, 3, 15};
+            uint32_t *m = insert_body(GS_SG_STRIP, sizeof GS_SG_STRIP / 4, ch, 5); serr[0] = 0;
+            uint32_t *s2 = vka_spv_subgroup_single(m, sizeof GS_SG_STRIP / 4 + 5, &sn, &chg, serr, sizeof serr);
+            CHECK(!s2 && serr[0], "subgroup single: a chain result past the bound taken (%s)", serr);
+            free(s2); free(m);
+        }
     }
     const char *dir = getenv("DM_VK_SPV_DIR");
     if (dir) {
@@ -547,6 +587,15 @@ int main(void) {
         r = vka_spv_input_remap(SPV_REMAP_FRAG, rn, map, &ron, &mv, &cs, err, sizeof err);
         CHECK(!r && err[0], "two inputs at one location refused");
         free(r);
+        {   // an access chain into the constant input whose result id is past the bound (it was marked in a table of `bound` entries)
+            uint32_t pt = 0; for (size_t i = 5; i < rn; i += SPV_REMAP_FRAG[i] >> 16) if ((SPV_REMAP_FRAG[i] & 0xffff) == 59 && SPV_REMAP_FRAG[i + 2] == v_fade) pt = SPV_REMAP_FRAG[i + 1];
+            const uint32_t ch[5] = {5u << 16 | 65, pt, 0x100000, v_fade, pt};
+            uint32_t *m = insert_body(SPV_REMAP_FRAG, rn, ch, 5);
+            map = (~0ull & ~(0xfull << 20) & ~(0xfull << 24)) | 7ull << 20 | 8ull << 24;
+            r = vka_spv_input_remap(m, rn + 5, map, &ron, &mv, &cs, err, sizeof err);
+            CHECK(pt && !r && err[0], "input remap: a chain result past the bound taken (%s)", err);
+            free(r); free(m);
+        }
         // DM_VK_REMAP_SPV=<pixel module>:<map in hex>: that module rewritten and validated (the profile's mesh_prepass_cut maps on a game's prepass pixel shaders)
         const char *rs = getenv("DM_VK_REMAP_SPV");
         if (rs) {

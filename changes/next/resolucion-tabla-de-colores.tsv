@@ -1,0 +1,9 @@
+games	*switch1
+area	ajustes
+kind	arreglo
+status	en prueba
+tier	todas
+es	Con la resolución por encima de 1x, los colores oscuros ya no deberían volverse rojos en juegos como Super Mario RPG. Falta probarlo en un teléfono.
+pt	Com a resolução acima de 1x, as cores escuras não devem mais ficar vermelhas em jogos como Super Mario RPG. Falta testar em um telefone.
+en	With the resolution above 1x, dark colours should no longer turn red in games like Super Mario RPG. Not tested on a phone yet.
+source	upstream PR #3687 (thehobbit85); vka_resscale.h vkrs_strip_lut
