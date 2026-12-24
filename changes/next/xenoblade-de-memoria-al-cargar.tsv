@@ -1,0 +1,8 @@
+games	0100FF500E34A000
+kind	estabilidad
+status	en prueba
+tier	todas
+es	El juego ya no reparte la misma memoria a dos cargas a la vez, lo que podía cerrarlo al arrancar o al cargar. Pide una actualización rápida del juego preparado (unos minutos); los sombreadores se conservan. Todavía no se ha probado en un teléfono.
+pt	O jogo não entrega mais a mesma memória a dois carregamentos ao mesmo tempo, o que podia fechá-lo ao iniciar ou ao carregar. Pede uma atualização rápida do jogo preparado (alguns minutos); os shaders são mantidos. Ainda não foi testado em um telefone.
+en	The game no longer hands the same memory to two loads at once, which could close it while starting or loading. Asks for a quick update of the prepared game (a few minutes); the shaders are kept. Not tried on a phone yet.
+source	patches.tsv cut main+0x6f6758 (nxnative 9215a6dd, MIT)

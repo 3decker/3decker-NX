@@ -1,0 +1,8 @@
+games	0100F2C0115B6000
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Arregla un cierre al buscar objetos con la Ultramano o con Retroceso: el juego soltaba un objeto que todavía estaba mirando. Pide una actualización rápida del juego preparado (unos minutos); los sombreadores se conservan. Todavía no se ha probado en un teléfono.
+pt	Corrige um fechamento ao procurar objetos com Ultrahand ou Recall: o jogo soltava um objeto que ainda estava olhando. Pede uma atualização rápida do jogo preparado (alguns minutos); os shaders são mantidos. Ainda não foi testado em um telefone.
+en	Fixes a crash while looking for objects with Ultrahand or Recall: the game let go of an object it was still looking at. Asks for a quick update of the prepared game (a few minutes); the shaders are kept. Not tried on a phone yet.
+source	patches.py MATCH_STUBS (nxnative 2d68e177..fc69f7ff, MIT)

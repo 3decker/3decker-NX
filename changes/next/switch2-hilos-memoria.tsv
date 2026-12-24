@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Algunos juegos de Switch 2 que a veces se cerraban al arrancar o al cargar deberían hacerlo menos. No se ha probado en un teléfono.
+pt	Alguns jogos de Switch 2 que às vezes fechavam ao abrir ou carregar devem fazer isso menos. Não foi testado em um celular.
+en	Some Switch 2 games that sometimes closed while starting or loading should do so less. Not tested on a phone.
+source	nxnative hle_stack_alloc.c (MIT)

@@ -282,6 +282,8 @@ General host changes first needed here; each applies to every game:
 
 ## Open
 
+- **A crash while a model loads** (null `operator new`, `main+0x155a7a4`, on `Model/FldObj_RuinStatueKnight_A-03.sbfres` when travelling to Gerudo Tower; [`patches.py`](patches.py), not run here): the game measures its command records and gives each model file a heap of the exact size. This host's records are smaller than the console's, so the game's allocator splits the pool and adds 0x3e0 bytes of bookkeeping, one page too many for that heap. The request is now rounded up to the pool's own size, with no extra GPU memory. From nxnative (MIT, seedds, commits f2b1d20f and a35c55fd), checked there on a Mac with that model; the players' retest is open. Its search proves the places (reviewed on 1.9.0) or changes nothing, with a red line in the pack's log.
+
 <!-- PEANUTS: Version coverage is recorded above. -->
 - The shipped pipeline archive without the device's own earlier prebuild files (the test iPhone's `pso_archive/` still held them, [Pipelines on a cold start](#pipelines-on-a-cold-start)): the footprint against the app's memory limit and the frame times after it.
 

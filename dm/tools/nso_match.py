@@ -9,6 +9,7 @@ together ({name, functions: [{size, fingerprints, cuts}, ...]}): a multi-functio
 applies only when every one of its functions matches, never in part.
 No fuzzy matching, raw byte scanning or guessed function boundaries.
 """
+import bisect
 import hashlib
 import json
 import struct
@@ -38,6 +39,34 @@ def _relative(w):
 
 def _pc_relative(w):
     return _relative(w) or w & 0x1f000000 == 0x10000000 or w & 0x3b000000 == 0x18000000
+
+
+def adrp_add_target(img, at):   # 3DECKER-NX: this and locator_searches from nxnative's nso_match.py (MIT), for rules with a locator
+    """The address `adrp xR, page; add xR, xR, #imm` at module offset at makes, None for other words"""
+    w0, w1 = struct.unpack_from('<II', img, at)
+    if (w0 & 0x9f000000) != 0x90000000 or (w1 & 0xff800000) != 0x91000000: return None
+    rd = w0 & 31
+    if (w1 & 31) != rd or ((w1 >> 5) & 31) != rd: return None
+    off = (w1 >> 10) & 0xfff
+    if (w1 >> 22) & 1: off <<= 12
+    return (at & ~0xfff) + (_signed(((w0 >> 5) & 0x7ffff) << 2 | ((w0 >> 29) & 3), 21) << 12) + off
+
+
+def locator_searches(module):
+    """(fn_of(address) -> (start, end) of the function holding it or None, scan_words(words) -> offsets of that run of words in the text)"""
+    img, text_end = module.image, module.text_end
+    starts = sorted(module.functions); ends = [module.functions[s] for s in starts]
+    def fn_of(addr):
+        i = bisect.bisect_right(starts, addr) - 1
+        return (starts[i], ends[i]) if i >= 0 and starts[i] <= addr < ends[i] else None
+    def scan_words(pat_words):
+        pat = struct.pack('<' + 'I' * len(pat_words), *pat_words)
+        hits, pos = [], img.find(pat, 0, text_end)
+        while pos >= 0:
+            if pos % 4 == 0: hits.append(pos)
+            pos = img.find(pat, pos + 1, text_end)
+        return hits
+    return fn_of, scan_words
 
 
 class Image:
@@ -173,6 +202,13 @@ class Image:
         self.match_patch(rule)
         return rule
 
+    @property
+    def text(self):
+        """The module's instruction words, read once (for rules with a locator)"""
+        if getattr(self, '_text', None) is None:
+            self._text = memoryview(bytes(self.image[:min(self.text_end, len(self.image)) // 4 * 4])).cast('I')
+        return self._text
+
     def locate(self, size, fingerprints):
         """The start of the one function of this size with one of these fingerprints; MatchError unless exactly one matches"""
         matches = []
@@ -248,7 +284,14 @@ def validate_function(rule):
 def validate_stub(rule):
     """A matched stub rule (patch_nso.py MATCH_STUBS, as Banana Native has it): {name, size, fingerprints, stub[, others]}, stub(ctx) writing its sites at ctx.base + offsets
     inside the function; others = {label: {size, fingerprints}} names more functions the stub patches or depends on, each found the same way (ctx.others[label], None when not
-    exactly one matches). Banana's anchored form ({name, calls, find, stub, reviewed}) is not supported here: no profile of this fork uses it"""
+    exactly one matches). Banana's anchored form ({name, calls, find, stub, reviewed}) is not supported here: no profile of this fork uses it.
+    3DECKER-NX, after nxnative: {name, locate, stub, reviewed[, others]} is placed by locate(module), which proves every site in the code and returns (function
+    start, what the stub needs (ctx.found), {label of others: its start}), or raises MatchError (a red line, no stub); reviewed lists what it returned on the builds checked"""
+    if 'locate' in rule:
+        if not {'name', 'locate', 'stub', 'reviewed'} <= set(rule) <= {'name', 'locate', 'stub', 'reviewed', 'others'}: raise ValueError('a located stub rule needs name, locate, stub and reviewed (others is optional)')
+        if not rule['name'] or not callable(rule['locate']) or not callable(rule['stub']) or not rule['reviewed']: raise ValueError('a located stub rule needs a name, two functions and a reviewed build')
+        if any(not isinstance(x, str) or not x for x in rule.get('others', ())): raise ValueError("a located stub rule's others are labels")
+        return
     if not {'name', 'size', 'fingerprints', 'stub'} <= set(rule) <= {'name', 'size', 'fingerprints', 'stub', 'others'}:
         raise ValueError('a matched stub rule needs name, size, fingerprints and stub (and may name others)')
     validate_function(rule)
@@ -257,6 +300,11 @@ def validate_stub(rule):
     for label, fn in rule.get('others', {}).items():
         if not isinstance(fn, dict) or set(fn) != {'size', 'fingerprints'}: raise ValueError(f'another function of a matched stub rule ({label}) needs size and fingerprints')
         validate_function(dict(fn, name=label))
+
+
+def _with_found(stub, got):
+    def run(ctx): ctx.found = got; stub(ctx)
+    return run
 
 
 def locate_stub(image, text_end, rules, report=print):
@@ -272,13 +320,23 @@ def locate_stub(image, text_end, rules, report=print):
         report(f'[RED] stub {name!r} skipped: {e}'); return None
     found, misses = [], []
     for i, rule in enumerate(rules, 1):
-        try: found.append((i, rule, module.locate(rule['size'], rule['fingerprints'])))
+        try:
+            if 'locate' in rule:
+                try: at, got, labels = rule['locate'](module)
+                except MatchError: raise
+                except Exception as e: raise MatchError(f'the locator could not read this code ({type(e).__name__}: {e})') from e   # never the end of the rewrite
+                if set(labels) != set(rule.get('others', ())) or any(o not in module.functions for o in (at, *labels.values())): raise MatchError('the locator named no complete unwind functions')
+                found.append((i, dict(rule, stub=_with_found(rule['stub'], got), others=labels), at))
+            else: found.append((i, rule, module.locate(rule['size'], rule['fingerprints'])))
         except MatchError as e: misses.append(str(e))
     if len(found) != 1:
         report(f'[RED] stub {name!r} skipped: ' + (f'{len(found)} implementations match (need exactly one)' if found else '; '.join(misses)))
         return None
     (i, rule, start), = found
     report(f'stub {name!r}: matched the function at {start:#x}' + (f' (implementation {i} of {len(rules)})' if len(rules) > 1 else ''))
+    if 'locate' in rule:
+        for label, at in rule['others'].items(): report(f'stub {name!r}: {label} at {at:#x}')
+        return rule, start, rule['others']
     others = {}
     for label, fn in rule.get('others', {}).items():
         try:

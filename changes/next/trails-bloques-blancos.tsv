@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	gráficos
+status	en prueba
+tier	todas
+es	Trails in the Sky 1st Chapter ya no debería mostrar bloques blancos que parpadean en el suelo y las paredes en teléfonos con GPU Adreno 735 o 750 y driver Turnip. No se ha probado en un teléfono.
+pt	Trails in the Sky 1st Chapter não deve mais mostrar blocos brancos piscando no chão e nas paredes em celulares com GPU Adreno 735 ou 750 e driver Turnip. Não foi testado em um celular.
+en	Trails in the Sky 1st Chapter should no longer show white blocks flickering on the ground and walls on phones with an Adreno 735 or 750 GPU and a Turnip driver. Not tested on a phone.
+source	Peanuts Native #3854 (GPL-3.0)

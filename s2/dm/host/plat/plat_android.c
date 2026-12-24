@@ -492,15 +492,15 @@ static int swap_stage1(const char *a, const char *b) {   // remove from b what a
     }
     int er = errno; closedir(d); errno = er; return r;
 }
-static int swap_stage2(const char *a, const char *b) {   // move a's files over b's
+static int swap_stage2(const char *a, const char *b, int top) {   // move a's files over b's (top skips .dm-keep, plat_rename_swap's)
     DIR *d = opendir(a); if (!d) return errno == ENOENT ? 0 : -1;
     int r = 0;
     for (struct dirent *e; !r && (e = readdir(d));) {
-        if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..")) continue;
+        if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..") || (top && !strcmp(e->d_name, ".dm-keep"))) continue;
         char pa[4096], pb[4096];
         if (snprintf(pa, sizeof pa, "%s/%s", a, e->d_name) >= (int)sizeof pa || snprintf(pb, sizeof pb, "%s/%s", b, e->d_name) >= (int)sizeof pb) { r = -1; errno = ENAMETOOLONG; break; }
         struct stat sa; if (lstat(pa, &sa)) continue;
-        if (S_ISDIR(sa.st_mode)) { if (mkdir(pb, sa.st_mode & 07777) && errno != EEXIST) r = -1; else if (!(r = swap_stage2(pa, pb))) rmdir(pa); }
+        if (S_ISDIR(sa.st_mode)) { if (mkdir(pb, sa.st_mode & 07777) && errno != EEXIST) r = -1; else if (!(r = swap_stage2(pa, pb, 0))) rmdir(pa); }
         else r = rename(pa, pb);
     }
     int er = errno; closedir(d); errno = er; return r;
@@ -535,13 +535,19 @@ static int swap_apply(const char *a, const char *b, int stage1) {
         if (swap_marker(m2, a) || unlink(m1)) return -1;
     } else if (unlink(m1) && errno != ENOENT) return -1;   // recovery from .pend2: a .pend1 beside it (a stop between writing .pend2 and unlinking .pend1) goes first
     swap_dir_sync(b);
-    if (swap_stage2(a, b)) return -1;
+    if (swap_stage2(a, b, 1)) return -1;
     unlink(m2); return 0;
 }
 int plat_rename_swap(const char *a, const char *b) {
     if (!syscall(SYS_renameat2, AT_FDCWD, a, AT_FDCWD, b, 2 /* RENAME_EXCHANGE */)) return 0;
     if (errno != EINVAL && errno != ENOSYS && errno != EXDEV && errno != ENOTSUP) return -1;
     char m1[4200]; if (snprintf(m1, sizeof m1, "%s.pend1", b) >= (int)sizeof m1) { errno = ENAMETOOLONG; return -1; }
+    // 3DECKER-NX: a save the game emptied has no file in its new version, which recovery takes for one whose stage 2 was done: a stop in stage 1 then left the old save in part.
+    // An empty .dm-keep (the Switch 1 host's list of what a delta copy keeps, which SaveStore.recover reads too: it keeps nothing) says that a is complete
+    if (!swap_has_files(a)) {
+        char k[4200]; if (snprintf(k, sizeof k, "%s/.dm-keep", a) >= (int)sizeof k) { errno = ENAMETOOLONG; return -1; }
+        if (swap_marker(k, "")) return -1;
+    }
     if (swap_marker(m1, a)) return -1;                                  // from here on the commit is rolled forward, also after a crash
     return swap_apply(a, b, 1);
 }

@@ -407,6 +407,11 @@ static ssize_t fault_marker(int fd, void *p, size_t n) {
     if (getenv("FAIL_MARKER")) { errno = EIO; return -1; }
     return read(fd, p, n);
 }
+static int fault_lstat(const char *p, struct stat *st) {
+    if (getenv("FAIL_LSTAT") && !strcmp(p, getenv("FAIL_LSTAT"))) { errno = EIO; return -1; }
+    return lstat(p, st);
+}
+#define lstat fault_lstat
 #define read fault_marker
 #define opendir fault_open
 #define readdir fault_read
@@ -436,6 +441,14 @@ static ssize_t fault_marker(int fd, void *p, size_t n) {
         subprocess.run(recover, check=True)
         self.assertEqual((s / 'slot0.bin').read_text(encoding='utf-8'), 'new')
         self.assertFalse(marker.exists() or staged.exists())
+
+        aside = s / '.dm-old-slot0.bin'   # a stop between a swap's two renames; the new file cannot be looked up at the next start
+        aside.write_text('old', encoding='utf-8', newline='')
+        subprocess.run(recover, env=dict(os.environ, FAIL_LSTAT=str(s / 'slot0.bin')), check=True)
+        self.assertEqual((s / 'slot0.bin').read_text(encoding='utf-8'), 'new')
+        subprocess.run(recover, check=True)
+        self.assertEqual((s / 'slot0.bin').read_text(encoding='utf-8'), 'new')
+        self.assertFalse(aside.exists())
 
     def test_folder_guest_name_and_mode_reach_the_save(self):
         s, w = self.save_and_work()

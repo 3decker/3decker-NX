@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	sonido
+status	en prueba
+tier	todas
+es	El sonido de algunos vídeos de juegos ya no debería oírse cortado ni atrasarse, sobre todo en juegos de Switch 2. No se ha probado en un teléfono.
+pt	O som de alguns vídeos dos jogos não deve mais sair picotado nem atrasar, principalmente em jogos de Switch 2. Não foi testado em um celular.
+en	The sound of some game videos should no longer be choppy or fall behind, mainly in Switch 2 games. Not tested on a phone.
+source	Swap2-Native d9df7fb, #43 (MIT)

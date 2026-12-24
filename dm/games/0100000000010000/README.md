@@ -95,6 +95,8 @@ General host and tool changes first needed here; each applies to every game:
 
 ## Open
 
+- **A new game that crashes or hangs while it starts** ([`patches.tsv`](patches.tsv) `step_*` rows, `main` `b424be15…`, updates 1.3.0 and 1.4.1; rewritten and read back here, not run on a phone yet): the opening state starts the first scene's thread and the InitSystem thread together (`main+0x4b8d30`). They take turns on the Switch and run side by side here, over the same unlocked resource tables. InitSystem now runs to its end first. From nxnative (MIT, seedds, commits a18278a6 and 2c7ace23), where 8 of 62 cold starts of the Switch 2 Edition crashed. To check: a new game from an empty save folder, many cold starts, to the first steps in Bonneton.
+
 - **A save that stays on "Saving..."**: [`patches.tsv`](patches.tsv) moves one store of the save thread's start before its message is sent (from kalasyan's nx2android, commit 75865401, MIT), where the save hung on a Retroid Pocket 5 and now and then on an AYN Thor. Not seen here, and the cut is not run on a phone here yet.
 - The three thunder geometry shaders do not translate.
 - The silent first minute of sound.

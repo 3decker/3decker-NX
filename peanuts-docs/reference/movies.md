@@ -176,6 +176,13 @@ A decoder hands out as many outputs as it has slots, and while every slot is tak
 - **Fix:** an AAC decoder now reports one frame: 1024 samples per channel, 2048 with SBR (object type 5 or 29 in the AudioSpecificConfig), which is what each output holds; Vorbis keeps the bound, its packets vary in length.
 - **Found on:** [Mario vs. Donkey Kong](../../dm/games/0100B99019412000/README.md) (1.0.1, the same movie as in [AAC decoders offer at most 32 outputs](#aac-decoders-offer-at-most-32-outputs)).
 
+### AAC with SBR that its configuration does not name
+
+- **Symptom:** a movie's picture plays and its sound is choppy or falls further and further behind.
+- **Cause:** HE-AAC gives 2,048 samples a channel per packet, AAC-LC 1,024. Only object types 5 and 29 were taken as HE-AAC, but the configuration may say plain AAC with the core's rate while the packets hold the SBR data. AMediaCodec finds it and gives 2,048, the output took 1,024, and the other half waited in a queue that only grew.
+- **Fix:** `aac_asc.h` (both hosts) also counts a track of twice the core's rate, and one of 24 kHz or less, whose container may give the core's rate. The size `GetOutputBufferSize` answers and the most an output takes both come from it. On Switch 1 the 24 kHz rule was there already (Pikmin 3 Deluxe); Switch 2 had neither. `t_aac_asc` checks the cases. The rule on the core's rate is Swap2-Native's (d9df7fb, pull request #43, MIT), after Banana Native eb08d240.
+- **Found on:** not run on our phone.
+
 ### CPU-mode output buffers smaller than a frame
 
 - **Symptom:** every movie draws as one flat colour while its sound plays; the log has `[RED] movie: client output buffer is 8 bytes, a frame needs …`.
@@ -261,6 +268,20 @@ A decoder hands out as many outputs as it has slots, and while every slot is tak
 - **Fix:** the same libvpx revision now includes its VP8 decoder. Type 2 selects `vpx_codec_vp8_dx`, type 3 selects VP9; both use the existing worker, NV12 conversion and native RGBA output. VP8 keyframe dimensions come from its ten-byte uncompressed header. Only decoded pictures and end-of-stream packets make an output ready.
 - **Found on:** [Pokémon Brilliant Diamond](../../dm/games/0100000011D90000/README.md): logos and opening WebM movies. Decoding 3,182 packets over 106 seconds averaged about 1 ms per packet; making the picture visible also needed [zero initialization of depth textures](rendering.md#new-textures-start-as-zero). [Silver Pines](../../dm/games/0100D5B026844000/README.md): the Team17 logo and the title screen's animated background, 1920x1080.
 - **Check:** `t_movie_vpx` decodes synthetic VP8 and VP9 keyframes through the real decoder, checking NV12 and RGBA pixels and a truncated VP8 header.
+
+### A VP9 movie crashes after libvpx runs out of memory
+
+- **Symptom:** `[RED] movie: VP9 decode error (first case, … bytes): Memory allocation error Failed to allocate row_mt_worker_data->dqcoeff[plane]` (or another row-MT buffer). A later packet then crashes in `memset` with `x0=0`, called from `vp9_decode_frame` (`decode_tiles_row_wise_mt`).
+- **Cause:** the host turns libvpx's row-MT on (`VP9D_SET_ROW_MT`, `hle_movie.c`). In libvpx 1.17.0, `vp9_dec_alloc_row_mt_mem` writes `num_jobs` and `num_sbs` before it allocates the mutexes, conditions, `dqcoeff[0..2]`, `eob[0..2]`, `partition`, `recon_map` and `thread_data`. When one allocation fails, `CHECK_MEM_ERROR` jumps out: the earlier buffers leak, and `num_sbs` stays set beside NULL pointers. On the next frame of the same size or smaller, `read_uncompressed_header` sees enough room, skips the allocation, and `memset(recon_map, 0, …)` writes through NULL. Also, `vp9_dec_free_row_mt_mem` leaves both counts set, `vp9_jobq_alloc` resizes without clearing the old queue, and `vp9_decoder_remove` deinits a job queue that was never allocated.
+- **Fix:** in the vendored libvpx (`vp9/decoder/vp9_decoder.c`, `vp9_decodeframe.c`), both hosts, from Swap2-Native 15b6e73 (MIT), which ported nxnative 486d4ee7a1 (MIT):
+  - a failed allocation frees what was already allocated (`vp9_dec_free_row_mt_mem`) before it reports the error;
+  - `num_sbs` is written only after every allocation succeeds;
+  - freeing resets both counts;
+  - the job queue is cleared before it is resized, and deinit runs only on an allocated queue.
+
+  The change is listed in `dm/third_party/libvpx/README.md`.
+- **Check:** `t_movie_vpx` (`vp9_row_mt_oom`) fails each of the first decode's 28 allocations in turn. After each failure it checks that the row-MT buffers are freed at once, decodes the same key frame again on that decoder, and then destroys a second decoder right after the failure. Neither case may leak. On the old libvpx the test aborts. `test_vpx_row_mt_oom.py` does the same with the two functions alone, on any computer, for both hosts' copies.
+- **Found on:** none of our games yet. Upstream found it on FINAL FANTASY RESONANCE on an iPhone, where the address space ran out ([nxnative issue #4296](https://github.com/seedds/nxnative/issues/4296)). Phones with little free memory can hit the same failing allocation.
 
 ### H.264 into an RGBA texture and AAC through AudioToolbox
 

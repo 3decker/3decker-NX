@@ -29,6 +29,8 @@ Android bring-up on an AYN Thor (Adreno 740, Android 13) with the Qualcomm syste
 
 - Shared Vulkan replay change for triangle-list indices.
 
+- **3decker-NX: a new game that crashes while it starts** ([`patches.py`](patches.py), `main` `dfc5bb2d…`; not run on a phone here yet): the first scene's thread and the InitSystem thread write the same unlocked resource tables side by side. InitSystem now runs to its end first. From nxnative (MIT, seedds, commits a18278a6 and 2c7ace23): 8 of 62 cold starts crashed on a Mac without it.
+
 ## Intro cutscene audio
 
 - **Open:** The opening cutscene in a fresh save on the AYN Thor (Turnip v27.0.0-R3) repeatedly inserts silence into the game mix before it reaches AAudio. The regular mixer held at 960 frames and reported no device underruns during steady playback. The original 48 kHz, six-channel `SoundData/streamSe/StSyD001_DemoOpening.bfstm` decodes continuously. Matching its samples against the host PCM shows audio resuming at its natural sample rate after each gap. Across 94 seconds of the cutscene at about 30–33 fps, 124 exact-zero gaps lasted at least 100 ms, with a median of 365 ms.

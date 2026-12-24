@@ -112,6 +112,7 @@ void nro_load_alone(module_t *m);   // relocate an NRO against itself only: a JI
 void nro_unload_alone(module_t *m); // the end of a load alone (DestroyJitEnvironment): inactive again, after its fini
 int svc_nro_deactivate(module_t *m);   // mark inactive under the memory map lock, refusing while a stack borrows its data
 void *module_sym(module_t *m, const char *name);
+void *guest_module_sym(uintptr_t base, const char *name);   // loader.c: a definition in the loaded module at exactly this base (nn::ro::LookupModuleSymbol by base)
 int dm_sdk_major(void);   // SDK major version from the sdk module's version string (loader.c); 0 = unknown
 int dm_sdk_ounce(void);   // 1 when the sdk module was built for the Switch 2 (its spec string "spec: Ounce", loader.c)
 void dm_sdk_image(const void *lo, size_t size);   // the sdk module's image when no 64-bit module is loaded (a 32-bit game, dm/host/a32): the two above read it

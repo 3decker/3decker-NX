@@ -199,7 +199,7 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Kingdom Hearts Birth by Sleep Final Mix | Runs with Qualcomm's 886.6 driver package (30 fps in its opening movie) |
 
 <a id="games-180"></a>
-**Switch 1 games new in 1.8.0.** Games players asked for. Their authors ran them on Android in another app; none has run with this app yet: tell us how they go with **Report this game** in the app.
+**Switch 1 games new in 1.8.0.** Games players asked for. Their authors ran them on Android in another app (BOXBOY! + BOXGIRL! and NINJA GAIDEN 3: Razor's Edge only on a Mac); none has run with this app yet: tell us how they go with **Report this game** in the app.
 
 | Game | Title ID | Status |
 |---|---|---|

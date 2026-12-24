@@ -93,6 +93,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_texlimit
 	$(B)/t_android_livemap
 	$(B)/t_android_smap
+	$(B)/t_aac_asc
 	$(B)/t_android_devalloc
 	$(B)/t_android_mali_onelane
 	$(B)/t_android_vprange
@@ -619,6 +620,10 @@ $(B)/t_android_texlimit: t_android_texlimit.c $(VKA)/vka_texlimit.h | $(B)
 $(B)/t_android_livemap: t_android_livemap.c $(VKA)/vka_livemap.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_livemap.c
 # The texture cache's serial -> image map and early-CPU-write set (vka_smap.h; vka_tex.c "Images by serial": tombstones, live count, bounded table)
+# How many samples an AAC packet gives: SBR named, implicit or possible (aac_asc.h; hle_movie.c)
+run: $(B)/t_aac_asc
+$(B)/t_aac_asc: t_aac_asc.c ../aac_asc.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_aac_asc.c
 $(B)/t_android_smap: t_android_smap.c $(VKA)/vka_smap.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_smap.c
 # The viewport range of SetViewports / SetViewportSwizzles records (../../gfx/nvn/nvn_vprange.h)
