@@ -35,6 +35,15 @@ The forms are described in nxnative's `docs/reference/shaders.md` (MIT). A build
 
 Known and left: eight pixel shaders are drawn with mesh programs and with a vertex shader, so their per-primitive value stays per vertex (the build prints them). 334 shaders (311 compute, 23 pixel) need 64-bit image atomics (`VK_EXT_shader_image_atomic_int64`); a driver without them leaves those passes out. Nothing here has run on a phone.
 
+## First phone run (3decker-NX, 2026-12-24)
+
+On a Galaxy Z Fold6 (Adreno 750, Turnip) the game started and held 60 fps, but the picture stayed black for over a minute and buttons changed nothing seen.
+
+- **Its movies could not decode.** `[RED] movie: AVC has no SPS / PPS, no pictures`. The game's player passes the parameter sets to `InitializeH264Decoder` (`main+0x46d97e4`, `main+0x46d98fc`) and nowhere else: `h_cv_h264init` / `h_cv_h264init2` (`hle_codec_video.c`) took no such argument and gave the decoder none. All 88 MP4s of 200 kB or more in the PAK's blocks are H.264; of the 12 smallest, looked at packet by packet, 11 carry their parameter sets in the `avcC` box only. Both forms pass them on now. Checked on a PC with three of the movies through the Android packet code; on the phone the opening scene now shows.
+- **Open: whether the black picture was the movie.** The log has no line of skipped draws or missing shaders, and the presses changed nothing, which fits a game waiting on its first movie; it is not shown. `DM_LOG=codec,draw,perf,present` and `DM_CODEC_STATS=2` tell: the packets and pictures of the movie, and each storage buffer binding left out (`storage buffer not bound`).
+- **Half the geometry was missing, with 51 % of the draws skipped** ("guest memory the GPU cannot see", 323,034 over 300 frames). On Android a sparse pool's addresses are a page table only. Textures went through it, and storage buffers in one physical piece; vertex streams, index buffers, uniform and texel buffers, texture copies and the table for addresses loaded from memory did not, storage buffers in several pieces were refused, and nothing asked for the GPU memory behind a vertex or index address. All of them resolve through the page table now, and a range in several physical pieces is shown by a sparse buffer bound to those pieces (`vka_mem.c`, "GPU buffers in a virtual pool"; `DM_VK_VWIN=0` turns those off). The skipped draws' addresses were not in the log, so that they lie in the sparse pool is inferred from the code. **Not run on a phone yet.**
+- **Open: a GPU hang on loading the first playable area.** The unfinished submission is compute only (queue 2). A buffer without memory reads 0, which can keep a loop from ending; whether that is what happened is not shown. `DM_VK_HANG_DISP=1` lists that submission's dispatches and the bindings that had no memory, `DM_VK_CRUMBS=2` the dispatch the GPU was in.
+
 ## Address space
 
 RE Engine asks for 32.00 GiB (the request returning to `main+0x12de5a4`) and 6.27 GiB (`main+0x14cda60`) of address space as it starts. The profile had the 4.375 GiB alias region of an iPhone, where the first request cannot be met; nxnative's notes (MIT) describe the result on iOS with that size, a SIGSEGV at `main+0x788f0`, and runs that got past it into the opening with a 40 GiB region.
@@ -54,7 +63,7 @@ Measured on the M4 Pro, in a 1920x1080 window: 60 fps at the title, 44 to 52 fps
 
 - A registered build without the profile's DLC stops at the shader split: resolved; `re_dlc_000.pak` holds 45 of the game's shaders, which are now the game's rows in `shader_map.tsv` (36,779 shaders with the DLC, 36,649 without).
 - Compute dispatches past the pipeline's thread limit: resolved, found offline (no M1 or M2 run): 73 of its 255 compute shaders above 384 threads (69 of them 1,024 threads) took more registers on `applegpu_g13s` / `applegpu_g14g` than their size allows, so on an M1 or M2 their dispatches ran nothing; with the local size on the kernel all fit, and the M4 Pro's code is unchanged. What each draws is not known.
-- H.264 parameter sets past the eighth argument: its opening movies.
+- H.264 parameter sets past the eighth argument: its opening movies. In 3decker-NX the two older `InitializeH264Decoder` forms, the only ones this game imports, still dropped them (see [First phone run](#first-phone-run-3decker-nx-2026-12-24)).
 - More than 1,024 mapped runs in a sparse pool: the GPU hang 3 to 4 minutes into the intro.
 - Pages changed under a buffer the GPU still uses: absurd indirect dispatches and a hang while it maps and unmaps sparse pages.
 - A sparse pool's runs replaced in two steps: mesh shaders `765e6d9d2588ce70` and `5aab38bb5ba67ef7` bound to a dummy buffer for a frame.

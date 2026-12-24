@@ -244,7 +244,7 @@ int main(void) {
     {   _Alignas(16) static uint8_t dh[0x400], ph[0x40], mh[64 * 64 * 4]; static uint8_t yuv[64 * 64 * 3 / 2];
         cv_pref p64 = h_cv_pref(64, 64, 3, 0);
         assert(!h_cv_poolsize(&size, &align, &p64, 1) && !h_cv_pool(ph, mh, size, &p64, 1, 0));
-        assert(!h_cv_h264init2(dh, 0x10000, 64, 64, 1, 1, 3) && cv_of(dh) && cv_of(dh)->codec == CV_H264 && cv_of(dh)->avc);
+        assert(!h_cv_h264init2(dh, 0x10000, 64, 64, 1, 1, 3, NULL, 0) && cv_of(dh) && cv_of(dh)->codec == CV_H264 && cv_of(dh)->avc);
         assert(!h_cv_h264reg(dh, 0, ph, 0) && !h_cv_h264acq(&idx, &sync, dh));
         h_cv_h264rel(dh, 0, sync); assert(!h_cv_h264acq(&idx, &sync, dh) && !h_gs_trywait(&sync));
         assert(!h_cv_h264submit(&id, dh, h264, sizeof h264, 5000000, true) && h_gs_trywait(&sync));   // end of stream: VideoToolbox gives its picture out
@@ -252,7 +252,20 @@ int main(void) {
         assert(!h_cv_nv12(ph, 0, 0, 0, 64, 64, yuv, 64, 4096, yuv + 4096, 64, 2048));
         for (int i = 0; i < 4096; i++) assert(abs(yuv[i] - 81) <= 4);
         for (int i = 4096; i < 6144; i += 2) { assert(abs(yuv[i] - 90) <= 6); assert(abs(yuv[i + 1] - 240) <= 6); }
-        assert(!h_cv_h264fin(dh) && !cv_of(dh)); h_cv_poolfin(ph);
+        assert(!h_cv_h264fin(dh) && !cv_of(dh));
+        // The parameter sets given to Initialize only, the packet with its slice alone: both overloads keep them for the decoder (PRAGMATA)
+        enum { H264_PS = 38 };   // SPS and PPS with their start codes; the slice after them starts with its own
+        for (int form = 0; form < 2; form++) {
+            memset(dh, 0, sizeof dh);
+            assert(!(form ? h_cv_h264init2(dh, 0x10000, 64, 64, 1, 1, 3, h264, H264_PS) : h_cv_h264init(dh, mh, sizeof mh, 0x10000, 64, 64, 1, 1, 3, h264, H264_PS)));
+            assert(cv_of(dh)->csd_n == H264_PS && !memcmp(cv_of(dh)->csd, h264, H264_PS));
+            assert(!h_cv_h264reg(dh, 0, ph, 0) && !h_cv_h264acq(&idx, &sync, dh));
+            h_cv_h264rel(dh, 0, sync); assert(!h_cv_h264acq(&idx, &sync, dh) && !h_gs_trywait(&sync));
+            assert(!h_cv_h264submit(&id, dh, h264 + H264_PS, sizeof h264 - H264_PS, 5000000, true) && h_gs_trywait(&sync));
+            assert(!h_cv_h264props(&w, &h, &cw, &ch, &ts, &eos, dh, 0) && w == 64 && h == 64 && ts == 5000000 && eos);
+            assert(!h_cv_h264fin(dh) && !cv_of(dh));
+        }
+        h_cv_poolfin(ph);
     }
     // The decode thread (the default): Submit returns at once and the picture comes from the thread; the thread decodes while the pictures have room (CV_HOLD waiting), the
     // packets queue apart and Submit refuses at CV_QMAX of them; a flush drops the queued packets and waits for a decode running; finalize ends the thread

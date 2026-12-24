@@ -1379,7 +1379,7 @@ void mtl_prog_prefetch(const prog_t *p) {
 
 static int mem_read(uint64_t addr, void *out, size_t n) {
     if (vka_addr(addr, n, NULL, NULL, NULL)) { memcpy(out, (const void *)(uintptr_t)addr, n); return 1; }
-    return !plat_mem_read(addr, out, n);
+    return vka_vp_maybe(addr) ? vka_vp_read(addr, out, n) : !plat_mem_read(addr, out, n);
 }
 // Whether the program's stage with this shader key is a passthrough geometry shader: SPH word 0 type 4 (geometry) with bit 24 set, read as miss_stage reads it (an NVN2
 // capture's code as is; Maxwell code after its 0x30-byte prefix and 0x12345678 magic). 1 yes, 0 no, -1 the stage or its header cannot be read (vka_tf_prepare)

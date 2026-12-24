@@ -1081,7 +1081,7 @@ static void key_topology(vka_gkey *k, VkPrimitiveTopology t, const vka_dstate *d
 
 // ---------- Guest memory as descriptors ----------
 static int cpu_read(uint64_t addr, void *out, size_t n) {   // guest bytes as the CPU sees them now, overlaid with any inline updates deferred in the open pass
-    int ok = vka_addr(addr, n, NULL, NULL, NULL) ? (memcpy(out, (const void *)(uintptr_t)addr, n), 1) : !plat_mem_read(addr, out, n);
+    int ok = vka_addr(addr, n, NULL, NULL, NULL) ? (memcpy(out, (const void *)(uintptr_t)addr, n), 1) : vka_vp_maybe(addr) ? vka_vp_read(addr, out, n) : !plat_mem_read(addr, out, n);
     if (ok && UB.n) ub_apply(addr, out, n);
     return ok;
 }
@@ -1177,7 +1177,7 @@ int vka_mesh_on(void) { return V.mesh && !V.memu; }
 static int ubo_desc(uint64_t addr, uint64_t size, VkDescriptorBufferInfo *bi) {
     if (!size || size > V.ub_range) size = size ? V.ub_range : 65536 < V.ub_range ? 65536 : V.ub_range;
     VkBuffer b; VkDeviceSize o;
-    uint64_t run = vka_addr_run(addr, size, &b, &o);
+    uint64_t run = vka_buffer_range(addr, size, 0, &b, &o, NULL, NULL);
     if (UB.n && vka_ub_overlaps(addr, run ? run : size)) {
         uint64_t sz = run && run < size ? run : size;
         if (V.ub_shadows) {
@@ -1436,12 +1436,67 @@ static void rt_peek(const char *what, int i, const tex_t *t, const vka_img *im, 
          (unsigned long long)t->serial, t->d.target, t->d.format, t->d.width, t->d.height, t->d.depth, t->d.levels, (void *)t->mem, lv, l0, nl,
          im ? (unsigned long long)im->serial : 0ULL, im ? (const void *)im->mem : NULL, im ? im->w : 0, im ? im->h : 0, im ? im->layers : 0, im ? im->levels : 0);
 }
+// Every storage buffer binding left out, not only the first address (DM_LOG=draw): the shader that binds it and whether its page is one a virtual pool has not mapped, has
+// mapped to memory the GPU was not given, or lies in no virtual pool. Each shader, binding and reason once, 64 at most
+static void ssbo_miss(uint64_t key, int st, const vka_res *r) {
+    extern int nvn_sparse_in(uint64_t a); extern uint64_t nvn_sparse_buffer_run(uint64_t a, uint64_t n, uint64_t *physical); uint64_t vka_frame(void);
+    static uint64_t seen[64]; static int n;   // the recording thread's
+    if (!LOG_ON(draw) || n == 64) return;
+    uint64_t p = 0; int why = !nvn_sparse_in(r->addr) ? 0 : nvn_sparse_buffer_run(r->addr, 1, &p) ? 2 : 1;
+    uint64_t id = (key * 0x9E3779B97F4A7C15ull) ^ (uint64_t)r->binding << 8 ^ (uint64_t)st << 4 ^ (uint64_t)why;
+    for (int i = 0; i < n; i++) if (seen[i] == id) return;
+    seen[n++] = id;
+    VLOG("storage buffer not bound: frame %llu shader %016llx stage %d binding %u address %#llx size %llu%s: %s (%#llx)", (unsigned long long)vka_frame(), (unsigned long long)key, st, r->binding,
+         (unsigned long long)r->addr, (unsigned long long)r->size, r->flags & DMSH_VK_BF_RW ? " (written)" : "",
+         why == 0 ? "in no virtual pool" : why == 1 ? "in a virtual pool, page not mapped" : "in a virtual pool, mapped", (unsigned long long)p);
+}
+// DM_VK_HANG_DISP=1 (diagnostic, restart, default 0): the last compute dispatches as they were recorded, kept on the CPU only (the GPU's work and timing stay as they are): shader,
+// groups, and each buffer binding that got no memory. After a GPU hang those of the first unfinished submission are printed (vka_exec_hang_report). An unbound buffer reads 0 and
+// drops writes (a null descriptor), so a loop that ends at a value the buffer should hold never ends. DM_VK_CRUMBS=2 says which of them the GPU stopped in
+enum { HD_N = 4096, HD_MISS = 6 };
+typedef struct { uint64_t fence, key, ind; int x, y, z; uint8_t nmiss, nbuf, raw; struct { uint64_t addr, size; uint16_t binding; uint8_t what, why, rw; } m[HD_MISS]; } hd_rec;
+static hd_rec *g_hd, g_hdc; static uint32_t g_hd_n;
+static int hd_on(void) {
+    static int on = -1;
+    if (on < 0) { on = VKA_ENV("DM_VK_HANG_DISP", 0) != 0 && (g_hd = calloc(HD_N, sizeof *g_hd)) != NULL; if (on) VLOG("DM_VK_HANG_DISP=1: the last %d dispatches are kept for a GPU hang's report", HD_N); }
+    return on;
+}
+static int buf_why(uint64_t a) {   // 0 in no virtual pool, 1 in one, its page not mapped, 2 mapped
+    extern int nvn_sparse_in(uint64_t a); extern uint64_t nvn_sparse_buffer_run(uint64_t a, uint64_t n, uint64_t *physical);
+    uint64_t p; return !vka_vp_maybe(a) || !nvn_sparse_in(a) ? 0 : nvn_sparse_buffer_run(a, 1, &p) ? 2 : 1;
+}
+static void hd_bind(const vka_res *r, int ok) {
+    g_hdc.nbuf++; if (r->what == VKA_R_GMEM_MAP) g_hdc.raw = 1;
+    if (ok) return;
+    if (g_hdc.nmiss < HD_MISS) { typeof(g_hdc.m[0]) *m = &g_hdc.m[g_hdc.nmiss]; m->addr = r->addr; m->size = r->size; m->binding = (uint16_t)r->binding; m->what = (uint8_t)r->what; m->rw = (r->flags & DMSH_VK_BF_RW) != 0; m->why = (uint8_t)buf_why(r->addr); }
+    g_hdc.nmiss++;
+}
+static void hd_put(uint64_t key, const p_dispatch *dp) {
+    g_hdc.fence = vka_rp_fence(); g_hdc.key = key; g_hdc.ind = dp->ind; g_hdc.x = dp->x; g_hdc.y = dp->y; g_hdc.z = dp->z;
+    g_hd[g_hd_n++ % HD_N] = g_hdc;
+}
+void vka_hang_disp_dump(uint64_t f) {
+    static const char *const why[] = {"in no virtual pool", "in a virtual pool, page not mapped", "in a virtual pool, mapped"};
+    if (!g_hd) return;
+    int n = 0, shown = 0; uint32_t end = g_hd_n, at = end > HD_N ? end - HD_N : 0;
+    for (uint32_t i = at; i != end; i++) {
+        const hd_rec *d = &g_hd[i % HD_N]; if (d->fence != f) continue;
+        if (++n > 96) continue;
+        char b[700]; int o = 0; b[0] = 0; shown++;
+        for (int k = 0; k < d->nmiss && k < HD_MISS && o < (int)sizeof b - 110; k++)
+            o += snprintf(b + o, sizeof b - (size_t)o, "%s binding %u%s at %#llx+%#llx (%s)", k ? "," : "; no memory for", d->m[k].binding, d->m[k].rw ? " (written)" : "", (unsigned long long)d->m[k].addr, (unsigned long long)d->m[k].size,
+                          !d->m[k].addr ? "nothing bound" : why[d->m[k].why]);
+        VRED("GPU hang: submission %llu dispatch %d: compute %016llx groups %d,%d,%d%s, %u buffers%s, %u without memory%s", (unsigned long long)f, n, (unsigned long long)d->key, d->x, d->y, d->z,
+             d->ind ? " (indirect)" : "", d->nbuf, d->raw ? " and addresses loaded from memory" : "", d->nmiss, b);
+    }
+    VRED("GPU hang: submission %llu recorded %d dispatches, %d shown (DM_VK_HANG_DISP)", (unsigned long long)f, n, shown);
+}
 static int ssbo_desc(uint64_t addr, uint64_t size, VkDescriptorBufferInfo *bi, uint64_t *physical) {
     VkBuffer b; VkDeviceSize o;
     uint64_t want = size && size < V.sb_range ? size : V.sb_range;
-    uint64_t run = vka_buffer_run(addr, want, &b, &o, physical);
-    if (run && *physical != addr && size && run < want) {
-        VRED_ONCE("storage buffer at %#llx spans separate physical ranges: it is not bound", (unsigned long long)addr);
+    int whole; uint64_t run = vka_buffer_range(addr, want, !size, &b, &o, physical, &whole);
+    if (run && !whole) {
+        VRED_ONCE("storage buffer at %#llx spans separate physical ranges that no window shows whole: it is not bound", (unsigned long long)addr);
         return 0;
     }
     if (!run) { VRED_ONCE("storage buffer at %#llx is not in placed guest RAM: it is not bound", (unsigned long long)addr); return 0; }
@@ -1499,11 +1554,10 @@ static int drv_seg(const vka_dstate *d, int st, int bank, int pool, VkDescriptor
 }
 // Raw global memory's table (dmsh_abi.h DMSH_GMEM_MAP_*): entry 0 empty (its last 8 bytes: the sink, vka_mem_sink), then the placed chunks by address with delta = device address - guest address, unused entries at ~0,
 // and the chunks' lookup hints in word 6 (vka_gmem.h)
-// (kept while no segment comes or goes: vka_mem_gen, and DM_VK_DRV_MEMO)
-uint64_t vka_mem_gen(void);
+// (kept while no segment comes or goes and no virtual pool is mapped anew: vka_map_gen, and DM_VK_DRV_MEMO)
 static int gmem_map(VkDescriptorBufferInfo *bi) {
     size_t n = (size_t)DMSH_GMEM_MAP_ENTRIES * DMSH_GMEM_MAP_ENTRY;
-    uint64_t gen = vka_mem_gen();
+    uint64_t gen = vka_map_gen();
     if (g_drv_memo && g_gm.valid && g_gm.gen == gen) { *bi = (VkDescriptorBufferInfo){g_gm.s.buf, g_gm.s.off, n}; return 1; }
     vka_span s; if (!vka_scratch(n, V.sb_align, &s)) return 0;
     memset(s.ptr, 0xff, n); memset(s.ptr, 0, DMSH_GMEM_MAP_ENTRY);
@@ -1716,7 +1770,8 @@ static inline __attribute__((always_inline)) int stage_write_descriptors(const v
             uint64_t physical;
             switch (r[i].what) {
             case VKA_R_BUF: ok = storage ? ssbo_desc(r[i].addr, r[i].size, bi, &physical) : ubo_desc(r[i].addr, r[i].size, bi);
-                if (ok && storage && (r[i].flags & DMSH_VK_BF_RW)) vka_tex_gw_opaque(physical, bi->range);   // the shader may store into it
+                if (ok && storage && (r[i].flags & DMSH_VK_BF_RW)) { if (physical == r[i].addr) vka_tex_gw_opaque(physical, bi->range); else vka_buffer_written(r[i].addr, bi->range); }   // the shader may store into it
+                if (!ok && storage) ssbo_miss(sh->key, st, &r[i]);
                 if (ok && storage) sb_peek_note(sh->key, st, &r[i]);
                 if (ok && !storage) ub_peek_note(sh->key, st, &r[i]);
                 if (ok) sb_watch_use(sh->key, st, &r[i], storage, bi);
@@ -1769,6 +1824,7 @@ static inline __attribute__((always_inline)) int stage_write_descriptors(const v
             case VKA_R_SHARED_SPILL: ok = st == 5 && g_spill_range && g_spill.buf; if (ok) *bi = (VkDescriptorBufferInfo){g_spill.buf, g_spill.off, g_spill_range}; break;
             default: ok = 0; break;
             }
+            if (st == 5 && g_hd) hd_bind(&r[i], ok);   // DM_VK_HANG_DISP
             if (!ok) { if (V.null_desc) *bi = (VkDescriptorBufferInfo){VK_NULL_HANDLE, 0, VK_WHOLE_SIZE}; else *bi = (VkDescriptorBufferInfo){storage ? g_sink.buf : g_zero.buf, storage ? g_sink.off : g_zero.off, 65536}; }
             w->pBufferInfo = bi;
             break; }
@@ -2298,8 +2354,9 @@ static void vin_bind(const vka_dstate *d) {
     for (uint32_t st = 0; st < 16; st++) if (VI.used >> st & 1) {   // each stream at its address, as far as it is bound and placed
         VkBuffer b = g_zero.buf; VkDeviceSize o = g_zero.off, sz = 65536;
         uint64_t addr = d->vbuf[st].address, size = d->vbuf[st].size;
-        if (addr) { VkBuffer cb; VkDeviceSize co; uint64_t run = vka_addr_run(addr, size ? size : 1ull << 30, &cb, &co);
-                    if (run) { b = cb; o = co; sz = run; } else VRED_ONCE("vertex stream at %#llx is not in placed guest RAM: it reads zeros", (unsigned long long)addr); }
+        if (addr) { VkBuffer cb; VkDeviceSize co; int whole = 1; uint64_t run = vka_buffer_range(addr, size ? size : 1ull << 30, !size, &cb, &co, NULL, &whole);
+                    if (run) { b = cb; o = co; sz = run; if (!whole) VRED_ONCE("vertex stream at %#llx (%llu bytes) lies in separate physical ranges that no window shows whole: bound for its first %llu bytes", (unsigned long long)addr, (unsigned long long)size, (unsigned long long)run); }
+                    else VRED_ONCE("vertex stream at %#llx is not in placed guest RAM: it reads zeros", (unsigned long long)addr); }
         vb_set(st, b, o, sz, &n0, &nn, rb, ro, rs);
     }
     if (VI.zero) vb_set(VI.zb, g_vdef.buf, g_vdef.off, VKA_VDEF_SIZE, &n0, &nn, rb, ro, rs);
@@ -2309,7 +2366,7 @@ static void vin_bind(const vka_dstate *d) {
 // The vertex input unchanged since the last draw (DM_VK_VIN_SKIP, live from the next submission, default 1; 0: built and compared every draw, as before). With vertex input
 // dynamic state the descriptions (VI) are a function of the vertex shader and the attribute and stream records alone (vin_build), so a draw with the same shader and no
 // such record since (d->s_vfmt) keeps VI and the key's retyped inputs (VC). And vin_bind of an unchanged VI, with no vertex buffer record since (d->s_vbuf) and no segment
-// come or gone (vka_mem_gen: the address lookups), into a command buffer that holds what the last vin_bind bound (VB.valid, no pipeline bind since: vin_stale), sets and
+// come or gone (vka_map_gen: the address lookups), into a command buffer that holds what the last vin_bind bound (VB.valid, no pipeline bind since: vin_stale), sets and
 // binds nothing (every slot equal to the bound one, DM_VK_VB_FILTER), so it is not run (VBC). Any other vin_bind (an instanced run's) forgets VBC
 static uint64_t g_vin_kept, g_vin_built, g_vb_kept, g_vb_bound;
 static struct { int valid; const vka_shader *vs; uint64_t s_vfmt; uint32_t vin_u, vin_s; } VC;
@@ -2320,7 +2377,7 @@ static void vin_build_kept(const vka_dstate *d, const vka_shader *vs, vka_gkey *
     VC.valid = 1; VC.vs = vs; VC.s_vfmt = d->s_vfmt; VC.vin_u = k->vin_u; VC.vin_s = k->vin_s;
 }
 static void vin_bind_kept(const vka_dstate *d) {
-    uint64_t mg = vka_mem_gen();
+    uint64_t mg = vka_map_gen();
     if (g_vin_skip && V.vin_dyn && g_vb_filter && VB.valid && !VB.vin_stale && VBC.valid && VBC.ser == g_vi_ser && VBC.s_vbuf == d->s_vbuf && VBC.mg == mg) { g_vb_kept++; return; }
     vin_bind(d); g_vb_bound++;
     VBC.valid = 1; VBC.ser = g_vi_ser; VBC.s_vbuf = d->s_vbuf; VBC.mg = mg;
@@ -2480,12 +2537,18 @@ static void inst_fast_arm(vka_dstate *d, const p_set_rt *rt, int has_rt, const p
     }
     RUN.gen = d->bind_gen; memset(d->ubo_dirty, 0, sizeof d->ubo_dirty);
 }
+// The indices of a draw as one buffer range. An indirect draw's record says on the GPU how far they go: in a virtual pool as much as a window shows from there, since the buffer
+// that holds the first index may end at a 4 MiB pool's end while the mesh goes on in the next one
+static int ibuf_at(uint64_t addr, uint64_t bytes, int ind, VkBuffer *ib, VkDeviceSize *io) {
+    if (ind && vka_vp_maybe(addr)) return vka_buffer_range(addr, 64ull << 20, 1, ib, io, NULL, NULL) >= bytes;
+    return vka_buffer_range(addr, bytes, 0, ib, io, NULL, NULL) == bytes;
+}
 // The index buffer of a direct indexed draw as the draw would bind it; 0 = not one a run can take
 static int inst_ib(const p_draw_idx *di, VkBuffer *ib, VkDeviceSize *io, VkIndexType *it) {
     *it = di->itype == 0 ? VK_INDEX_TYPE_UINT8 : di->itype == 1 ? VK_INDEX_TYPE_UINT16 : VK_INDEX_TYPE_UINT32;
     size_t isz = di->itype == 0 ? 1 : di->itype == 1 ? 2 : 4;
     if (*it == VK_INDEX_TYPE_UINT8 && !V.idx8) return 0;
-    return di->count > 0 && vka_addr(di->ibuf, isz * (uint64_t)di->count, ib, io, NULL) && !(*io % isz);
+    return di->count > 0 && ibuf_at(di->ibuf, isz * (uint64_t)di->count, 0, ib, io) && !(*io % isz);
 }
 typedef struct { uint64_t pt[9], ps[6], n, tot; } dprof;
 static void dprof_take(dprof *last, dprof *d) {   // the timed draws since the reader's last reading
@@ -2987,7 +3050,7 @@ static int g_rd_prev; static uint64_t g_rd_wa[16]; static int g_rd_nwa; static u
 static void rd_touch(void) {
     VkBuffer seen[16]; int ns = 0;
     for (int i = 0; i < g_rd_nwa; i++) {
-        VkBuffer b; VkDeviceSize o; if (!vka_addr(g_rd_wa[i], 4, &b, &o, NULL)) continue;
+        VkBuffer b; VkDeviceSize o; if (!vka_indirect_range(g_rd_wa[i], 4, &b, &o)) continue;
         int dup = 0; for (int j = 0; j < ns; j++) dup |= seen[j] == b;
         if (dup) continue;
         seen[ns++] = b;
@@ -3397,8 +3460,8 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
             if (vp) { vka_shader *ishv[VKA_NSTAGE]; memcpy(ishv, sh, sizeof ishv); ishv[0] = vv; ishv[1] = vp; ip = vka_gfx_pipeline(ishv, &lay, &k); }
             if (ip) {   // the windows: the block's buffer from the run's first offset, up to 64 KB (the translator's data[4096])
                 VkBuffer b; VkDeviceSize o; uint64_t r;
-                if (g_w.ad[i_wv] && (r = vka_addr_run(g_w.ad[i_wv], 65536, &b, &o)) && b == g_w.bi[i_wv].buffer && o == g_w.bi[i_wv].offset) wv = (r > 65536 ? 65536 : r) & ~(VkDeviceSize)15;
-                if (g_w.ad[i_wp] && (r = vka_addr_run(g_w.ad[i_wp], 65536, &b, &o)) && b == g_w.bi[i_wp].buffer && o == g_w.bi[i_wp].offset) wp = (r > 65536 ? 65536 : r) & ~(VkDeviceSize)15;
+                if (g_w.ad[i_wv] && (r = vka_buffer_range(g_w.ad[i_wv], 65536, 1, &b, &o, NULL, NULL)) && b == g_w.bi[i_wv].buffer && o == g_w.bi[i_wv].offset) wv = (r > 65536 ? 65536 : r) & ~(VkDeviceSize)15;
+                if (g_w.ad[i_wp] && (r = vka_buffer_range(g_w.ad[i_wp], 65536, 1, &b, &o, NULL, NULL)) && b == g_w.bi[i_wp].buffer && o == g_w.bi[i_wp].offset) wp = (r > 65536 ? 65536 : r) & ~(VkDeviceSize)15;
                 if (wv > V.ub_range) wv = V.ub_range & ~(VkDeviceSize)15; if (wp > V.ub_range) wp = V.ub_range & ~(VkDeviceSize)15;
             }
             istart = ip && wv >= g_w.bi[i_wv].range && wp >= g_w.bi[i_wp].range && inst_snap(&RUN.base, p, i_ib, i_io, i_it, di, d)
@@ -3642,7 +3705,7 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
             vin_bind(d); VBC.valid = 0;
             if (!sets_push(&lay, VK_PIPELINE_BIND_POINT_GRAPHICS, 0)) { g_skipped++; return; }
             ijoin = 0; ib = i_ib; io = i_io; it = i_it;
-        } else if (!vka_addr(di->ibuf, ind ? isz : isz * (uint64_t)(di->count > 0 ? di->count : 1), &ib, &io, NULL) || io % isz) SKIPD(VKS_GUESTMEM, "index buffer at %#llx is not in placed guest RAM: skipped", (unsigned long long)di->ibuf);
+        } else if (!ibuf_at(di->ibuf, ind ? isz : isz * (uint64_t)(di->count > 0 ? di->count : 1), ind != 0, &ib, &io) || io % isz) SKIPD(VKS_GUESTMEM, "index buffer at %#llx is not in placed guest RAM: skipped", (unsigned long long)di->ibuf);
         ib_bind(ib, io, it);
         if (ind) { VkBuffer b, cb; VkDeviceSize o, co; if (ind_peek(sh, ind, mdi, mdi_n, mdi_st, 1)) { g_skipped++; return; }
                    if (mdi_n) { if (mdi_ranges(ind, mdi, mdi_n, mdi_st, 20, &b, &o, &cb, &co)) vk.vkCmdDrawIndexedIndirectCount(g_cb, b, o, cb, co, mdi_n, mdi_st); else emitted = mdi_cpu(1, ind, mdi, mdi_n, mdi_st); }
@@ -4157,6 +4220,7 @@ void vka_dispatch(vka_dstate *d, const p_dispatch *dp) {
         if (dp->ind) VRED_ONCE("indirect dispatch of a program with its shared memory in the spill buffer (%016llx): its %llu slices are shared by workgroups that many apart", (unsigned long long)sh[5]->key, (unsigned long long)ns);
     }
     c0_at c0 = {0};
+    if (hd_on()) memset(&g_hdc, 0, sizeof g_hdc);
     walk_all(d, sh);
     VkPipeline p = cs_pipe(sh[5], &lay);   // (from the walk: the retyped pipeline or the base one, only the one dispatched)
     if (vka_hung()) return;   // a hang declared while the pipeline was made (this fork)
@@ -4317,6 +4381,7 @@ void vka_dispatch(vka_dstate *d, const p_dispatch *dp) {
     if (vka_gp_active) vka_gp_note('c', sh[5]->key, 0, dp->ind ? 0 : (uint64_t)(dp->x > 0 ? dp->x : 0) * (uint64_t)(dp->y > 0 ? dp->y : 0) * (uint64_t)(dp->z > 0 ? dp->z : 0));
     vka_rw_pre(g_cb);   // DM_VK_RANGE_WATCH
     vka_crumb(g_cb, CR_DISPATCH, sh[5]->key);   // DM_VK_CRUMBS=2
+    if (g_hd) hd_put(sh[5]->key, dp);
     static int captured;
     int shot = 0;
     if (sh[5]->key == 0xf59db619b5c0be33ULL && !dp->ind && dp->x > 0 && dp->y > 0 && dp->z > 0) {

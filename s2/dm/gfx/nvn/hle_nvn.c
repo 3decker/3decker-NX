@@ -575,15 +575,19 @@ static void shp_bind_slow(int k, uint64_t a, uint64_t n) {
 }
 #ifdef __ANDROID__
 // Cheap rejection for ordinary bindings. These bounds only expand; the live reservation is checked under g_vp_mu.
-static _Atomic uintptr_t g_vp_lo = UINTPTR_MAX, g_vp_hi;
-static void sparse_buffer_need(uint64_t, uint64_t);
+// (vka.h vka_vp_maybe reads them too)
+_Atomic uintptr_t nvn_vp_lo = UINTPTR_MAX, nvn_vp_hi;
+static void sparse_buffer_need(uint64_t, uint64_t); static void sparse_late_place(void);
+// A buffer made in a sparse pool: what is mapped behind it gets memory the GPU sees, now or when it is mapped, as a buffer in any other pool does (shaders may load its address
+// from memory, which no command names). Not in a pool whose first mapping has yet to say whether it is one (MapVirtual)
+static inline void vpool_buffer(const pool_t *o, uint64_t a, uint64_t n) { if (o->vp && o->vmode == 2 && n && n <= 256ull << 20) sparse_buffer_need(a, n); }
 #endif
 static inline void shp_bind(int k, uint64_t a, uint64_t n) {
     if (!a) return;
     if (__builtin_expect(atomic_load_explicit(&g_shp_n, memory_order_relaxed) != 0, 0)) shp_bind_slow(k, a, n);
 #ifdef __ANDROID__
-    if ((k == SHK_SSBO || k == SHK_IND || ((k == SHK_COPY || k == SHK_CLEAR || k == SHK_UPDATE) && n)) &&
-        a >= atomic_load_explicit(&g_vp_lo, memory_order_relaxed) && a < atomic_load_explicit(&g_vp_hi, memory_order_relaxed))
+    if ((k == SHK_SSBO || k == SHK_IND || k == SHK_VBUF || k == SHK_IBUF || k == SHK_UBO || ((k == SHK_COPY || k == SHK_CLEAR || k == SHK_UPDATE) && n)) &&
+        a >= atomic_load_explicit(&nvn_vp_lo, memory_order_relaxed) && a < atomic_load_explicit(&nvn_vp_hi, memory_order_relaxed))
         sparse_buffer_need(a, n);
 #endif
 }
@@ -1973,6 +1977,9 @@ void dm_gfx_suspend(int on) {
 // graphics gate: inside it, going to the background meanwhile (dm_gfx_suspend, on the main thread) waited for it, minutes on a first start. It stays host work for the guest scheduler. The lock
 // comes before the gate: a second submission waiting for it must not count as in flight, or the suspend waits for it while the first waits to enter the closed gate holding the lock
 NVN(nvnQueueSubmitCommands, void, NVNqueue *q, int n, const NVNcommandHandle *h) {
+#ifdef __ANDROID__
+    sparse_late_place();
+#endif
     dm_host_mutex_lock(&g_sub_mu);
     dm_host_work++; mtl_prepare(); dm_host_work--;
     gfx_enter();
@@ -2898,6 +2905,9 @@ NVN(nvnBufferInitialize, NVNboolean, NVNbuffer *buf, const NVNbufferBuilder *b) 
     if ((uint64_t)bb->off + bb->size > bb->pool->size) ONCE_LOGQ(nvn, "BufferInitialize: a buffer reaches past the end of its pool (offset %#llx size %#llx pool %#llx); only an access that leaves the pool is an error, and it is reported where it happens", (unsigned long long)bb->off, (unsigned long long)bb->size, (unsigned long long)bb->pool->size);
     *(buf_t *)buf = (buf_t){.magic = MAGIC('B', 'U', 'F', 0), .pool = bb->pool, .off = bb->off, .size = bb->size};
     pc_use(bb->pool, 'b', bb->off, bb->size); if (!shp_skip(SHK_BUFOBJ, (uint64_t)(uintptr_t)(bb->pool->mem + bb->off), bb->size)) mtl_pool_need(bb->pool->mem + bb->off, bb->size, "a buffer");   // the GPU reaches a buffer by its address (Shader-code pools: by a command naming it)
+#ifdef __ANDROID__
+    vpool_buffer(bb->pool, (uint64_t)(uintptr_t)(bb->pool->mem + bb->off), bb->size);
+#endif
     OLOG("BufferInitialize %p pool=%p off=%#llx size=%#llx", (void *)buf, (const void *)bb->pool, (unsigned long long)bb->off, (unsigned long long)bb->size);
     return 1;
 }
@@ -2976,8 +2986,8 @@ static uint8_t *vpool_reserve(pool_t *o) {   // → the reserved range, or NULL
     memmove(&g_vp[at + 1], &g_vp[at], (size_t)(g_nvp - at) * sizeof *g_vp); g_vp[at] = v; g_nvp++; o->vp = v;
     o->vmode = o->size > DM_GAME_APP_POOL ? 2 : 0;
 #ifdef __ANDROID__
-    if ((uintptr_t)a < g_vp_lo) g_vp_lo = (uintptr_t)a;
-    if ((uintptr_t)a + len > g_vp_hi) g_vp_hi = (uintptr_t)a + len;
+    if ((uintptr_t)a < nvn_vp_lo) nvn_vp_lo = (uintptr_t)a;
+    if ((uintptr_t)a + len > nvn_vp_hi) nvn_vp_hi = (uintptr_t)a + len;
 #endif
     pthread_mutex_unlock(&g_vp_mu);
     if (o->vmode == 2) LOGQ(nvn, "[nvn] virtual pool %p (%#llx bytes, flags %#x): sparse, own address range %p+%#llx, physical pages are remapped into it", (const void *)o, (unsigned long long)o->size, o->flags, a, (unsigned long long)len);
@@ -2987,6 +2997,9 @@ static void vpool_drop(pool_t *o) {   // caller holds g_vp_mu
     struct vpool *v = o->vp; if (!v) return;
     for (int k = 0; k < v->nrun; k++) mtl_pool_del(v->base + v->run[k].lo);
     munmap(v->base, v->len);
+#ifdef __ANDROID__
+    if (o->vmode == 2) atomic_fetch_add(&g_vp_gen, 1);   // addresses translated through it hold no more
+#endif
     for (uint64_t l = 0; l < (v->size + (2u << 20) - 1) >> 21; l++) free(v->pt[l]);
     for (int i = 0; i < g_nvp; i++) if (g_vp[i] == v) { memmove(&g_vp[i], &g_vp[i + 1], (size_t)(g_nvp - 1 - i) * sizeof *g_vp); g_nvp--; break; }
     free(v->buffer_pages); free(v->pt); free(v); o->vp = NULL;
@@ -3039,7 +3052,7 @@ static int vpool_map(struct vpool *v, const map_req *r) {   // caller holds g_vp
     }
     uintptr_t from = (uintptr_t)ph->mem + (uintptr_t)r->poff;
 #if !PLAT_APPLE
-    (void)from; { static _Atomic int once; if (!atomic_exchange(&once, 1)) LOG("[RED] virtual pool %p: aliasing physical pool pages is not yet on Android (memfd / placed Vulkan memory, android/PORTING.md)", (const void *)v->pool); }
+    (void)from; { static _Atomic int once; if (!atomic_exchange(&once, 1)) LOG("[nvn] virtual pool %p: the CPU cannot read its addresses on Android; the GPU resolves them through the page table (textures, and every kind of buffer: vka_mem.c)", (const void *)v->pool); }
     return 1;
 #else
     vm_prot_t cur, max;
@@ -3587,6 +3600,7 @@ static uint64_t sparse_run(uint64_t a, uint64_t n, uint64_t *physical, int mode)
 uint64_t nvn_sparse_buffer_run(uint64_t a, uint64_t n, uint64_t *physical) {
     return sparse_run(a, n, physical, BUF_REPLAY);
 }
+int nvn_sparse_in(uint64_t a) { pthread_mutex_lock(&g_vp_mu); int in = vpool_at(NULL, a) != NULL; pthread_mutex_unlock(&g_vp_mu); return in; }   // a lies in a virtual pool's range
 // Placement may wait for GPU work. Keep it outside the page table lock and off the replay thread.
 static void sparse_buffer_place(uint64_t a, uint64_t n, int record) {
     while (n) {
@@ -3596,8 +3610,52 @@ static void sparse_buffer_place(uint64_t a, uint64_t n, int record) {
         a += k; n -= k;
     }
 }
+// Commands name the same ranges again and again, and walking a range's pages takes the lock: a thread remembers the ranges it had placed, while no segment and no mapping changed
+extern uint64_t vka_map_gen(void);
 static void sparse_buffer_need(uint64_t a, uint64_t n) {
-    sparse_buffer_place(a, n ? n : 1, 1);
+    static __thread struct { uint64_t a, n, gen; } seen[64];
+    if (!n) n = 1;
+    if (n > 256ull << 20) n = 256ull << 20;   // (a range given open-ended; what the replay meets past it, it asks for: nvn_sparse_late)
+    typeof(seen[0]) *s = &seen[(a ^ a >> 12 ^ n) & 63]; uint64_t gen = vka_map_gen();
+    if (s->a == a && s->n == n && s->gen == gen) return;
+    sparse_buffer_place(a, n, 1);
+    *s = (typeof(seen[0])){a, n, gen};
+}
+// Ranges of a virtual pool the replay met with no memory for the GPU behind them (a copy's extent is not known when it is recorded, an indirect draw's indices neither): the replay
+// must not place pools itself, so the game's next submission does, and the next use of the range finds it
+static pthread_mutex_t g_late_mu = PTHREAD_MUTEX_INITIALIZER; static struct { uint64_t a, n; } g_late[64]; static _Atomic int g_nlate;
+void nvn_sparse_late(uint64_t a, uint64_t n) {
+    pthread_mutex_lock(&g_late_mu);
+    int k = atomic_load(&g_nlate), i = 0; while (i < k && g_late[i].a != a) i++;
+    if (i < k) { if (n > g_late[i].n) g_late[i].n = n; } else if (k < 64) { g_late[k].a = a; g_late[k].n = n; atomic_store(&g_nlate, k + 1); }
+    pthread_mutex_unlock(&g_late_mu);
+}
+static void sparse_late_place(void) {
+    if (!atomic_load_explicit(&g_nlate, memory_order_relaxed)) return;
+    typeof(g_late) l; pthread_mutex_lock(&g_late_mu); int k = atomic_load(&g_nlate); memcpy(l, g_late, sizeof l); atomic_store(&g_nlate, 0); pthread_mutex_unlock(&g_late_mu);
+    for (int i = 0; i < k; i++) sparse_buffer_need(l[i].a, l[i].n);
+}
+// The mapped runs of virtual pages in [lo, hi) whose physical pages follow on, by address: at most max, the count
+int nvn_sparse_runs(uint64_t lo, uint64_t hi, uint64_t *vlo, uint64_t *vhi, uint64_t *plo, int max) {
+    int n = 0; uint64_t a = 0, e = 0, p = 0;   // the run being grown
+    pthread_mutex_lock(&g_vp_mu);
+    for (int i = 0; i < g_nvp && n < max; i++) {
+        const struct vpool *v = g_vp[i]; uint64_t base = (uintptr_t)v->base, cap = v->len < v->size ? v->len : v->size;
+        if (base >= hi || base + cap <= lo) continue;
+        uint64_t o = lo > base ? (lo - base) & ~0xFFFull : 0, oe = hi - base < cap ? hi - base : cap;
+        while (o < oe && n < max) {
+            const vpte *l = v->pt[o >> 21];
+            if (!l) { o = (o | ((2u << 20) - 1)) + 1; continue; }
+            const uint8_t *ph = l[(o >> 12) & (VPT_LEAF - 1)].phys; uint64_t at = base + o; o += 0x1000;
+            if (!ph) continue;
+            if (e == at && p + (e - a) == (uintptr_t)ph) { e += 0x1000; continue; }
+            if (e) { vlo[n] = a; vhi[n] = e; plo[n] = p; n++; }
+            a = at; e = at + 0x1000; p = (uintptr_t)ph;
+        }
+    }
+    if (e && n < max) { vlo[n] = a; vhi[n] = e; plo[n] = p; n++; }
+    pthread_mutex_unlock(&g_vp_mu);
+    return n;
 }
 #endif
 int nvn_sparse_pool(const void *pool) { return pool && ((const pool_t *)pool)->vp; }   // no lock: set at Initialize, cleared at the first mapping (an aliased pool) or Finalize; called per texture lookup
