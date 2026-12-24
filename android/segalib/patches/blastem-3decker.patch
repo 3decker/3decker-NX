@@ -1,0 +1,167 @@
+diff --git a/libblastem.c b/libblastem.c
+index a2c761f..f9ac180 100644
+--- a/libblastem.c
++++ b/libblastem.c
+@@ -177,6 +177,7 @@ static const struct retro_core_option_value cdda_gain_values[] = {
+ static const struct retro_core_option_value scd_system_bram_values[] = {
+ 	{ "per bios", "Per-BIOS" },
+ 	{ "per game", "Per-Game" },
++	{ "frontend", "Per-Game, saved by the frontend" },
+ 	{ NULL, NULL }
+ };
+ static const struct retro_core_option_value scd_cart_bram_values[] = {
+@@ -793,6 +794,7 @@ static void override_overscan(const char *key, uint32_t *dst)
+ //RETRO_ENVIRONMENT_GET_OVERSCAN, which used to decide this, is deprecated and a
+ //frontend may stop answering it at all, so the core no longer asks - the option
+ //alone says what to crop, and 0 turns cropping off.
++static uint8_t av_game_gear;   //3DECKER-NX: set when the system is made (stype is declared further down)
+ static void update_overscan(void)
+ {
+ 	if (video_standard == VID_NTSC) {
+@@ -804,6 +806,13 @@ static void update_overscan(void)
+ 	}
+ 	overscan_left = 13;
+ 	overscan_right = 14;
++	//3DECKER-NX: the Game Gear's own screen: the 160x144 in the middle of the 256x192 its video chip draws (a frame of 283x243 with its borders)
++	if (av_game_gear) {
++		overscan_top = 51;
++		overscan_bot = 48;
++		overscan_left = 61;
++		overscan_right = 62;
++	}
+ 
+ 	//Unlike the rest, cropping is this file's own doing rather than something the
+ 	//emulator reads out of the config tree, so it can follow the option as soon
+@@ -1485,6 +1494,7 @@ static bool load_game(const struct retro_game_info *game)
+ 	unsigned format = RETRO_PIXEL_FORMAT_XRGB8888;
+ 	retro_environment(RETRO_ENVIRONMENT_SET_PIXEL_FORMAT, &format);
+ 
++	av_game_gear = stype == SYSTEM_GAME_GEAR;
+ 	update_av_info();
+ 	//RetroArch names the .srm after the content file, and for a game inside an
+ 	//archive after the archive: "dir/game.zip#game.md" saves as "game.srm"
+@@ -1562,7 +1572,8 @@ RETRO_API void retro_unload_game(void)
+ //the standalone emulator's save files are not touched.
+ static genesis_context *sram_view_system(void)
+ {
+-	if (stype != SYSTEM_GENESIS || !current_system) {
++	//3DECKER-NX: a 32X cartridge's too, the same machine underneath
++	if ((stype != SYSTEM_GENESIS && stype != SYSTEM_32X) || !current_system) {
+ 		return NULL;
+ 	}
+ 	genesis_context *gen = (genesis_context *)current_system;
+@@ -1811,6 +1822,13 @@ static char *bram_path(const char *name)
+ 	return alloc_concat_m(3, (char const *[]){ dir, PATH_SEP, name });
+ }
+ 
++//3DECKER-NX
++static uint8_t bram_by_frontend(void)
++{
++	const char *mode = core_option_value("blastem_scd_system_bram");
++	return (stype == SYSTEM_SEGACD || stype == SYSTEM_32XCD) && mode && !strcmp(mode, "frontend");
++}
++
+ static void bram_setup(void)
+ {
+ 	bram_release(&bram_internal);
+@@ -1834,6 +1852,10 @@ static void bram_setup(void)
+ 		char region = !(gen->version_reg & 0x80) ? 'J' : (gen->version_reg & 0x40) ? 'E' : 'U';
+ 		snprintf(name, sizeof(name), "scd_%c.brm", region);
+ 	}
++	//3DECKER-NX: "frontend": the console's own backup RAM is the frontend's save (RETRO_MEMORY_SAVE_RAM), as a cartridge's is, not a file of the core's
++	if (bram_by_frontend()) {
++		bram_open(&bram_internal, cd->bram, BRAM_INTERNAL_SIZE, NULL);
++	} else
+ 	bram_open(&bram_internal, cd->bram, BRAM_INTERNAL_SIZE, bram_path(name));
+ 	if (cd->bram_cart && cd->bram_cart_id < 8) {
+ 		static const char *sizes[8] = { "64Kbit", "128Kbit", "256Kbit", "512Kbit", "1Mbit", "2Mbit", "4Mbit", "8Mbit" };
+@@ -1891,11 +1913,20 @@ RETRO_API void *retro_get_memory_data(unsigned id)
+ 		if (sram_view) {
+ 			return sram_view;
+ 		}
+-		if (stype == SYSTEM_GENESIS) {
++		if (stype == SYSTEM_GENESIS || stype == SYSTEM_32X) {
+ 			genesis_context *gen = (genesis_context *)current_system;
+ 			if (gen->save_type != SAVE_NONE)
+ 				return gen->save_storage;
+ 		}
++		//3DECKER-NX: a Sega CD's backup RAM, and a Master System or Game Gear cartridge's RAM (the core kept neither for the frontend)
++		if (bram_by_frontend() && bram_internal.memory) {
++			return bram_internal.memory;
++		}
++#ifndef NO_Z80
++		if (stype == SYSTEM_SMS || stype == SYSTEM_GAME_GEAR) {
++			return ((sms_context *)current_system)->cart_ram;
++		}
++#endif
+ 		break;
+ 	default:
+ 		break;
+@@ -1920,11 +1951,20 @@ RETRO_API size_t retro_get_memory_size(unsigned id)
+ 		if (sram_view) {
+ 			return sram_view_size;
+ 		}
+-		if (stype == SYSTEM_GENESIS) {
++		if (stype == SYSTEM_GENESIS || stype == SYSTEM_32X) {
+ 			genesis_context *gen = (genesis_context *)current_system;
+ 			if (gen->save_type != SAVE_NONE)
+ 				return gen->save_size;
+ 		}
++		//3DECKER-NX: see retro_get_memory_data()
++		if (bram_by_frontend() && bram_internal.memory) {
++			return bram_internal.size;
++		}
++#ifndef NO_Z80
++		if (stype == SYSTEM_SMS || stype == SYSTEM_GAME_GEAR) {
++			return SMS_CART_RAM_SIZE;
++		}
++#endif
+ 		break;
+ 	default:
+ 		break;
+@@ -2006,7 +2046,8 @@ uint8_t render_get_active_framebuffer(void)
+ 
+ void render_set_video_standard(vid_std std)
+ {
+-	video_standard = std;
++	//3DECKER-NX: a Game Gear's frame is an NTSC console's; as neither it got the PAL line count, and rows of the buffer that are not the picture
++	video_standard = std == VID_GAMEGEAR ? VID_NTSC : std;
+ }
+ 
+ uint8_t render_fullscreen(void)
+@@ -2053,7 +2094,12 @@ static void poll_input(void)
+ 		{
+ 			int16_t new_state = retro_input_state(port, RETRO_DEVICE_JOYPAD, 0, id);
+ 			if (new_state != prev_state[port][id]) {
+-				if (new_state) {
++				//3DECKER-NX: a Master System's pad has no Start; the console's own Pause button does its work
++				if (id == RETRO_DEVICE_ID_JOYPAD_START && !port && (stype == SYSTEM_SMS || stype == SYSTEM_SG1000)) {
++					if (new_state) {
++						current_system->gamepad_down(current_system, GAMEPAD_MAIN_UNIT, MAIN_UNIT_PAUSE);
++					}
++				} else if (new_state) {
+ 					current_system->gamepad_down(current_system, port + 1, map[id]);
+ 				} else {
+ 					current_system->gamepad_up(current_system, port + 1, map[id]);
+diff --git a/z80.cpu b/z80.cpu
+index 980e35a..15f6bd4 100644
+--- a/z80.cpu
++++ b/z80.cpu
+@@ -1692,6 +1692,17 @@ ed 01001101 reti
+ 	lsl pch 8 pch
+ 	or pch pc pc
+ 	
++#3DECKER-NX: RETN itself is ED 45 (01000101); without this row it ran as a NOP, and every NMI handler (the Master System's Pause button) fell through its end
++ed 01NN0101 retn_nmi
++	mov iff2 iff1
++	local pch 16
++	cycles 1
++	meta high pch
++	meta low pc
++	z80_pop
++	lsl pch 8 pch
++	or pch pc pc
++	
+ ed 01NN1101 retn
+ 	mov iff2 iff1
+ 	local pch 16

@@ -1,0 +1,13 @@
+// 3DECKER-NX: Sega's consoles (android/segalib/README.md). Builds one AAR, :sega: the BlastEm libretro core and the app's bridge to RadialGamePad for their
+// buttons. build_sega.ps1 makes the core from source first (sega/jniLibs/arm64-v8a). RadialGamePad itself (:pad) is android/gbalib's module, built from the
+// checkout build_sega.ps1 pins (-PsegaSrc=<folder with RadialGamePad/>), only to compile against
+pluginManagement {
+    repositories { google(); mavenCentral(); gradlePluginPortal() }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories { google(); mavenCentral() }
+}
+rootProject.name = 'segalib'
+include ':sega', ':pad'
+project(':pad').projectDir = file('../../gbalib/project/pad')

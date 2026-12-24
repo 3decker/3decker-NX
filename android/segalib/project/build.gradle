@@ -1,0 +1,8 @@
+plugins {
+    id 'com.android.library' version '8.13.2' apply false
+    id 'org.jetbrains.kotlin.android' version '2.2.10' apply false
+}
+
+// The upstream checkouts (build_sega.ps1 fetches them at the pinned commits); gbaSrc is the name android/gbalib's :pad module reads
+ext.segaSrc = file(providers.gradleProperty('segaSrc').getOrElse('../src'))
+ext.gbaSrc = ext.segaSrc

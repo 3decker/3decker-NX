@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3DECKER-NX: Super Nintendo. Nothing of its own to declare: its games run on the Game Boy's screen (dev.nxnative.android.GbaActivity, process :retro,
+     android/gbalib's AAR), one core per process -->
+<manifest />
