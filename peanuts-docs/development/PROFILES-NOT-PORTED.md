@@ -25,19 +25,25 @@ Edition, Suika Game, Minecraft: Nintendo Switch Edition, Fire Emblem Warriors: T
 every `game.tsv` key is one this app reads (`fps_target` was left out of three: it needs nxnative's `unity_fps.py`), the shader files are of a kind
 `shader_split.py` reads, and the SDK build's address-region rules match (seven of the nine SDK builds are other profiles' here).
 
+Taken later the same day, also untested: FEZ, Sonic Origins (nxnative PR #3967, open), Shovel Knight: Treasure Trove and Golf Story (the provisional profile of
+nxnative issue #1958). Shovel Knight needed the `/glslc_capture/` rows of its 72 run-time shaders: nxnative's first commit of the game (`bf4c0261`) had them,
+before `7c21310b` removed every split table from that repository. The same commit range may hold the tables of other games that compile their shaders at run time.
+
 Asked for by players and not taken (nxnative's profiles, MIT, at `4ceb4384`):
 
 | Game | Title ID | What it needs |
 |---|---|---|
-| Shovel Knight: Treasure Trove 4.2 | `010057D0021E8000` | All 72 shaders are compiled at boot by the game's own GLSLC. This app completes a library with run-time captures (`RuntimeShaders`, `RuntimeShaderMap`) only for shaders a shipped `shader_map.tsv` names in `/glslc_capture/` rows, and a split that finds no shader is no table to adopt. Missing: those rows from one capture (`DM_GLSLC_CAPTURE` on a phone, as Mega Man 11's and Crash Bandicoot's), or a Prepare that may finish with an empty library and take its keys from the first run |
 | Yakuza Kiwami 1.01 | `0100C9801FEE6000` | nxnative's reader of SLLZ shaders in PARC archives and in `main` (`parc.py`, 116 lines, and 40 in `shader_split.py`; `5a47ad7e`), and a 36 GiB alias region. peanuts-native PR #3524 runs it at 60 fps on an Adreno 830 |
 | NINJA GAIDEN 3: Razor's Edge 1.0.1 | `01002AF014F4C000` | nxnative's Team Ninja `databin` reader (306 of its 1,179 shaders; the others are in `main`) |
 | Yo-kai Watch 4 2.2.0 | `010086C00AF7C000` | nxnative's Level-5 HBH1 reader, and its startup interval rule for 60 fps |
 | Splatoon 3 12.0.0 | `0100C2500FC20000` | nxnative's "stale floating-point storage at first use" (`d75a2157a`): without it the lobby is blown out and reflections have black blocks. Players now have 12.0.1, which peanuts-kits PR #100 (open) covers. Online play is off |
+| Undertale 1.11 | `010080B00AD66000` | It draws with OpenGL ES only. `vka_gl.c` forwards GL calls but has no window to draw into on Android: peanuts-native PR #995 (window and presenter, about 1,070 lines, 9 files) and #1204 (seven more GL calls, 73 lines), both open. With both it played at 30 fps through the Ruins on an AYN Thor; the profile is peanuts-kits PR #105 (open). They would also serve Balatro, DOOM 3 and the other OpenGL games here |
+| Assassin's Creed: The Rebel Collection 1.0.0 | `010044700DEB0000`, `010044700DEB0001` | NVN, two programs. nxnative's reader of `.forge` archives (`forge.py`, 210 lines, and its part of `shader_split.py`; `47b82b10`) and a `programs` row for the hand-over to Rogue. On Android it ran at 60 fps with peanuts-native #2036, #2062, #2035 and part of #2266 (its PR #3311, now peanuts-kits #133 and #134, open): which of those this app needs was not checked. 147,601 shaders in Black Flag alone |
+| FATAL FRAME: Maiden of Black Water | `0100BEB015604000` | No open project has a profile, only nxnative's recorded pipelines (no build IDs, modules or memory layout). A survey of a player's own dump is needed first |
 | Tony Hawk's Pro Skater 1 + 2 1.0.3 | `0100CC00102B4000` | 28,097 Unreal shaders inside Oodle-packed cooked files, decoded by the game's own code at Prepare: not checked with this game |
 | Minecraft Legends 1.18.19068.0 (v720896) | `01007C6012CC8000` | Android host work. The material reader is here (`ssr_renderdragon.py`). A port by others on Android (version 1.17.31676.0) also needed a larger alias region (out of memory after 77 s with nxnative's 4.375 GB), local sockets for its network thread, and supervisor calls kept off the game's small stacks: none was checked here |
 
-BOXBOY! + BOXGIRL! (`010018300D006000`, nxnative PR #3611) and Sonic Origins (`01009FB016286000`, PR #3967) are open pull requests there.
+BOXBOY! + BOXGIRL! (`010018300D006000`, nxnative PR #3611) is an open pull request there.
 
 ## Switch 2 (`s2/dm/games`)
 

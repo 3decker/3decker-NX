@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "1.7.4",
+   "date": "-"
+  },
+  {
    "version": "1.7.3",
    "date": "2026-12-24"
   },
@@ -834,6 +838,10 @@
    "console": "Switch 1",
    "name": "TSUKIHIME A piece of blue glass moon"
   },
+  "010057D0021E8000": {
+   "console": "Switch 1",
+   "name": "Shovel Knight: Treasure Trove"
+  },
   "010057D006492000": {
    "console": "Switch 1",
    "name": "OCTOPATH TRAVELER"
@@ -1130,6 +1138,10 @@
    "console": "Switch 1",
    "name": "Cozy Land"
   },
+  "0100779004172000": {
+   "console": "Switch 1",
+   "name": "Golf Story"
+  },
   "01007820196A6000": {
    "console": "Switch 1",
    "name": "Red Dead Redemption"
@@ -1310,6 +1322,10 @@
    "console": "Switch 1",
    "name": "13 Sentinels: Aegis Rim (Asia)"
   },
+  "01008D900B984000": {
+   "console": "Switch 1",
+   "name": "FEZ"
+  },
   "01008D9022462000": {
    "console": "Switch 1",
    "name": "The Rogue Prince of Persia"
@@ -1465,6 +1481,10 @@
   "01009E701356A000": {
    "console": "Switch 1",
    "name": "Destroy All Humans!"
+  },
+  "01009FB016286000": {
+   "console": "Switch 1",
+   "name": "Sonic Origins"
   },
   "0100A00019DE0000": {
    "console": "Switch 1",
@@ -2344,6 +2364,112 @@
   }
  },
  "entries": [
+  {
+   "id": "1.7.4-pedido-sonic-origins",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "01009FB016286000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 2.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 2.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 2.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    428
+   ]
+  },
+  {
+   "id": "1.7.4-pedido-shovel-knight",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "010057D0021E8000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 4.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 4.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 4.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    603
+   ]
+  },
+  {
+   "id": "1.7.4-pedido-golf-story",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "0100779004172000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    373
+   ]
+  },
+  {
+   "id": "1.7.4-pedido-fez",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "01008D900B984000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    632
+   ]
+  },
+  {
+   "id": "1.7.4-app-juego-convertido",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al agregar un juego de Switch 2 convertido para la Switch original, la app ya no te ofrece pedirlo: te dice qué es y qué juego de Switch 2 agregar.",
+    "pt": "Ao adicionar um jogo de Switch 2 convertido para o Switch original, o app não oferece mais pedi-lo: explica o que é e qual jogo de Switch 2 adicionar.",
+    "en": "When you add a Switch 2 game converted for the original Switch, the app no longer offers to request it: it says what it is and which Switch 2 game to add."
+   },
+   "area": "app",
+   "reports": [
+    438,
+    517,
+    642
+   ]
+  },
   {
    "id": "1.7.3-yoshi-mas-graficos",
    "version": "1.7.3",
