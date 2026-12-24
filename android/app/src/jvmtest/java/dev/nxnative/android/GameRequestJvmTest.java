@@ -12,6 +12,7 @@ public final class GameRequestJvmTest {
         System.out.println("body\t" + GameRequest.sendBody(e, "1.6.4", "Phone X1", "Adreno (TM) 750"));
         System.out.println("clean\t" + GameRequest.cleanName("Game_Name {US} [v0]  - .xci") + "|" + GameRequest.cleanName(null) + "|" + GameRequest.cleanVersion("1.2.0\"<x>"));
         System.out.println("id\t" + GameRequest.validId("0100ABCD00010000") + " " + GameRequest.validId("0400abcd00010000") + " " + GameRequest.validId("0500ABCD00010000") + " " + GameRequest.validId(null));
+        System.out.println("converted\t" + GameRequest.converted("01001cd475d56000") + " " + GameRequest.converted("01001CE75E3C2000") + " " + GameRequest.converted("0100ABCD00010000") + " " + GameRequest.converted(null));
         System.out.println("count\t" + GameRequest.count("{\"id\":\"x\",\"count\":12}") + " " + GameRequest.count("{\"error\":\"x\"}") + " " + GameRequest.count(null));
         List<GameRequest.Entry> list = new ArrayList<>();
         list = GameRequest.put(list, e);

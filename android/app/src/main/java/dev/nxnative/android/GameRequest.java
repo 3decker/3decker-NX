@@ -51,6 +51,26 @@ final class GameRequest {
     /** Whether id is a game's title ID (Switch 1: 01…, Switch 2: 04…) */
     static boolean validId(String id) { return id != null && ID.matcher(id.toUpperCase(Locale.ROOT)).matches(); }
 
+    /**
+     * Title IDs that no Nintendo game has: the ones PC tools give a Switch 2 game they convert into a package for the original Switch (Ounce2NX's
+     * games/&lt;game&gt;/profile.ini title_id, and packages made with it), each with the Switch 2 game's own ID. The app runs that game, not the converted package, so
+     * asking for a profile of it makes no sense (Donkey Kong Bananza, #517; Mario Kart World, #642; Pokemon Pokopia, #438)
+     */
+    private static final String[][] CONVERTED = {
+            {"01001CD475D56000", "040074A01BF12000"}, {"0100FDE6BB0E2000", "040074A01BF12000"},   // Donkey Kong Bananza
+            {"01001CE75E3C2000", "0400C3F00006E000"},   // Mario Kart World
+            {"0100289584648000", "0400A3A01EE4C000"},   // Pokemon Pokopia
+            {"01004065F04FC000", "0400D4201C6EA000"},   // Mario Tennis Fever
+            {"01003B3F305EA000", "0400486024DEC000"}, {"0100F605C3CA0000", "0400486024DEC000"},   // The Legend of Zelda: Ocarina of Time
+            {"0100502C8CDC6000", "040041E0212AE000"},   // Fast Fusion
+    };
+
+    /** The Switch 2 game's title ID for a package converted for the original Switch (CONVERTED); null for any other title ID */
+    static String converted(String id) {
+        for (String[] c : CONVERTED) if (c[0].equalsIgnoreCase(id)) return c[1];
+        return null;
+    }
+
     /** A file's name as a game's name: no extension, no [...] or {...} tag (title ID, version, region codes of dump tools), spaces as one; at most NAME_MAX */
     static String cleanName(String name) {
         if (name == null) return "";

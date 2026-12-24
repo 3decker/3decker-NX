@@ -76,6 +76,15 @@ public final class GameRequestUi {
             sh.setNegativeButton(t(a, "Close"), null).show();
             return;
         }
+        String switch2 = GameRequest.converted(e.titleId);
+        if (switch2 != null) {   // a Switch 2 game a PC tool converted for the original Switch: nothing to request, the app has the Switch 2 game
+            box.text(dev.peanuts.ui.Lang.format(a, "{} ({}) is a Switch 2 game converted for the original Switch with a PC tool. This app does not run converted games.", e.shown(), e.titleId));
+            box.text(dev.peanuts.ui.Lang.format(a, "It runs the Switch 2 game itself: add your own dump of it ({}) on the Switch 2 side.", switch2));
+            sh.setTitle(t(a, "A converted Switch 2 game")).setView(box);
+            if (card) sh.setNeutralButton(t(a, "Remove"), (d, w) -> { remove(a, e.titleId); if (changed != null) changed.run(); });
+            sh.setNegativeButton(t(a, "Close"), null).show();
+            return;
+        }
         box.text(dev.peanuts.ui.Lang.any(a, e.shown() + " (" + e.titleId + ") does not have a profile in 3decker-NX yet, so it cannot be played for now."));
         if (extra != null && !extra.isEmpty()) box.text(extra);
         if (!card && kept(a, e.titleId)) box.text(t(a, "It stays in All consoles as Not supported yet. When an update brings its profile, you can add it from there."));
@@ -103,7 +112,7 @@ public final class GameRequestUi {
 
     /** Add game (Home's, or the Switch 2 side's): a game with no profile: kept as a card, then its sheet (extra: a line more, such as another region's release) */
     static void added(Activity a, GameRequest.Entry e, String extra) {
-        if (!e.file.isEmpty()) keep(a, e);   // a file to add again later: a card
+        if (!e.file.isEmpty() && GameRequest.converted(e.titleId) == null) keep(a, e);   // a file to add again later: a card
         sheet(a, e, false, null, null, extra);
     }
 
