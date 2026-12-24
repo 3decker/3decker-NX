@@ -13,6 +13,7 @@
 #include "vka_psogate.h"
 #include "vka_pso_saver.h"
 #include "vka_cachefile.h"
+#include "vka_pcdelta.h"
 #include "vka_pwpriority.h"
 #include "vka_psoguard.h"
 #include "vka_libsahead.h"
@@ -218,6 +219,7 @@ static uint64_t g_probe_hit, g_probe_miss, g_probe_miss_ns;          // GPL: the
 static _Atomic uint64_t g_save_ns_total, g_hy_draws, g_pw_wait_ns;
 static void pw_load(void); static void pw_start(void); static int pw_save(void); static void unf_load(void); static int pw_pick_on(void);
 static void *saver_main(void *a);
+static int pd_routes(VkPipelineCache cache, VkPipelineCreateFlags flags); static VkResult pd_graphics(const VkGraphicsPipelineCreateInfo *ci, VkPipeline *p);   // vka_pcdelta.inc
 static pthread_mutex_t g_save_mu = PTHREAD_MUTEX_INITIALIZER;   // one save at a time (the saver thread, a forced save)
 // Mesa's Android API 35 build hides maintenance8. Without synchronized merge,
 // exclude all other host access to g_pc during vkMergePipelineCaches. Compiles
@@ -234,6 +236,7 @@ __attribute__((constructor)) static void pc_access_init(void) {
 }
 static int pc_host_sync(void) { return !V.pc_merge && V.driver_id == VK_DRIVER_ID_MESA_TURNIP; }
 static VkResult pc_graphics(VkPipelineCache cache, const VkGraphicsPipelineCreateInfo *ci, VkPipeline *p) {
+    if (pd_routes(cache, ci->flags)) return pd_graphics(ci, p);
     int sync = cache && cache == g_pc && pc_host_sync();
     if (sync) pthread_rwlock_rdlock(&g_pc_access);
     VkResult r = vk.vkCreateGraphicsPipelines(V.dev, cache, 1, ci, NULL, p);
@@ -257,9 +260,12 @@ static const void *g_pc_map; static size_t g_pc_map_len;
 static void *g_pc_compute; static size_t g_pc_compute_len;   // raw entries merged from the hold, under g_save_mu
 // The mapped file's pages out of memory once read (the load walks every entry, a save copies every entry still in the file): an entry a pipeline asks for later is read
 // again from flash, a few KB
+static void pd_map_release(void); static void pd_map_prefetch(void); static void pd_open(size_t n); static enum vka_save_work pd_work(int calm);   // vka_pcdelta.inc
+static int pd_save(void); static int pd_fold(void); static void pd_saved(void); static int pd_due(void);
 static void pc_map_release(void) {
     if (g_pc_map) madvise((void *)g_pc_map, g_pc_map_len, MADV_PAGEOUT);
     if (g_pc_compute) madvise(g_pc_compute, g_pc_compute_len, MADV_PAGEOUT);
+    pd_map_release();
 }
 // Before a save's copy: the file read in order on the saver's thread. The copy (vkGetPipelineCacheData) holds the driver's cache lock while it reads every entry still in
 // the file, in its hash order: from flash that is hundreds of MB of scattered faults with every pipeline lookup waiting on the lock; read here first, it copies from memory
@@ -273,6 +279,7 @@ static void pc_prefetch(const void *map, size_t len) {
 static void pc_map_prefetch(void) {
     pc_prefetch(g_pc_map, g_pc_map_len);
     pc_prefetch(g_pc_compute, g_pc_compute_len);
+    pd_map_prefetch();
 }
 static void pc_open_once(void) {
     const char *e = getenv("DM_VK_PCACHE"), *t = getenv("DM_TEMP"), *home = getenv("HOME");
@@ -360,14 +367,17 @@ static void pc_open_once(void) {
         if (vk.vkGetPipelineCacheData(V.dev, g_pc, &q, NULL) == VK_SUCCESS) g_pc_size = q;
         VLOGQ(pso, "pipeline cache: the driver reports %zu bytes for what it read (%.0f ms); it is written again only once it has grown", g_pc_size, (now_ns() - t0) / 1e6);
     }
+    pd_open(n);
     unf_load();
     pw_load();
     pred_conf(n == 0);
     pthread_t th;
     if (!pthread_create(&th, NULL, saver_main, NULL)) { pthread_detach(th); g_sv_up = 1; }
+    if (g_sv_up && pd_due()) vka_save_request(&g_save_queue, VKA_SAVE_ALL);   // (many sessions that never ended with Home or Stop: one file again, while the game still loads)
     pw_start();
 }
 static void pc_open(void) { static pthread_once_t once = PTHREAD_ONCE_INIT; pthread_once(&once, pc_open_once); }   // (the prewarm threads it starts call it too: they wait for it)
+#include "vka_pcdelta.inc"
 // The cache and the prewarm list to their files. vkGetPipelineCacheData runs without g_mu (the cache is internally synchronized): holding it there kept the replay thread's
 // pipeline lookups waiting for a 17 MB copy once a minute
 static int save_now(void) {
@@ -385,7 +395,9 @@ static int save_now(void) {
     int unchanged = 0;
     int published = 0;
     int same = 0;
-    if (g_pc && g_pc_path[0] && made != g_saved_at) {
+    int folded = 0;
+    if (g_pc && g_pc_path[0] && (made != g_saved_at || pd_due())) {
+        folded = pd_fold();   // (this session's pipelines, kept apart until now)
         // Pipelines the driver made from its cache count as made too, so a warm start that compiled nothing was due a save, and the save copied and wrote the whole
         // cache again (Kirby Air Riders: 1.3 GB twelve seconds after it was read, at the start's lowest free memory). The driver's cache only gains objects, so one
         // that reports the size it had when the file was read or last written holds what the file holds: no snapshot (vka_cache_same_size)
@@ -438,6 +450,7 @@ static int save_now(void) {
                 g_pc_persisted = txt && vka_cache_replace(sp, txt, tl);
                 if (!g_pc_persisted) unlink(sp);
                 if (g_pc_persisted || !g_pc_lib) g_saved_at = made;
+                if (g_pc_persisted && folded) pd_saved();   // (the segments are part of the file now)
                 free(txt);
             }
             else { static _Atomic int k; if (atomic_fetch_add(&k, 1) < 2) VRED("pipeline cache not written to %s", g_pc_path); }
@@ -459,6 +472,7 @@ static void *saver_main(void *a) {
             if (g_pred_on) pred_files_save();
             int keys = pw_save();
             if (keys > 0) VLOGQ(pso, "prewarm list: %d pipeline recipes saved independently of the driver cache", keys);
+            if (work == VKA_SAVE_DELTA) pd_save();
         }
         pthread_mutex_unlock(&g_save_mu);
         vka_save_finished(&g_save_queue);
@@ -473,7 +487,8 @@ int vka_pso_save_wait(int ms) { return vka_save_wait(&g_save_queue, ms); }
 // force 2 (a pipeline that took over 1 s): due DM_VK_PCACHE_SAVE_SLOW_S (default 3) after the last save, on the saver thread. With the 20 s rule a slow one made in the last
 // 20 s of a run was lost when the process was stopped or killed, and the next run made it again on the frame path: Ocarina of Time's compute pipeline 3d0d6d61bb9076e7,
 // 3.1 s in run p-sys1 five seconds after its last save, 2.3 s again in the warm run after it (2026-11-08). A cache over 32 MiB outside the boot hold follows vka_save_wait_s
-// instead: not saved on a schedule in play (DM_VK_PCACHE_SAVE_BIG_S 0), only at suspend, at Stop and in the hold; the boot hold makes from the recipes what a lost save would have kept
+// instead: not saved on a schedule in play (DM_VK_PCACHE_SAVE_BIG_S 0), only at suspend, at Stop and in the hold; the boot hold makes from the recipes what a lost save would have kept.
+// On Turnip its new pipelines are saved apart instead, on the small cache's schedule (vka_pcdelta.inc), and suspend and Stop write only those too until a full save is due
 // force 3 (the suspend: Home, another app, the in-game pause): now, on the saver thread. It was force 1 on the app's main thread, which then stood still for the whole
 // save (0.8 s for 376 MB): Android may close an app for that. The files are written beside the old ones and renamed, so a process closed or frozen meanwhile keeps the
 // last whole save; what ends the process waits for it (vka_pso_save_wait)
@@ -523,19 +538,21 @@ void vka_pso_save(int force) {
     if (now) vka_compute_report_log();
     uint64_t t = now_ns();
     if (g_pred_on && !now) pred_poke(t);
-    if (force == 3 && g_sv_up) { atomic_store(&g_save_ns, t); vka_save_request(&g_save_queue, VKA_SAVE_ALL); return; }
+    if (force == 3 && g_sv_up) { atomic_store(&g_save_ns, t); vka_save_request(&g_save_queue, pd_work(1)); return; }
     if (!now) {
-        uint64_t made = atomic_load_explicit(&g_made, memory_order_relaxed), saved = g_saved_at;
-        if (made <= saved) return;
+        uint64_t made = atomic_load_explicit(&g_made, memory_order_relaxed), saved = g_saved_at, apart = atomic_load(&g_pd_made);
+        if (made <= (saved > apart ? saved : apart)) return;
+        int held = atomic_load_explicit(&g_prep, memory_order_relaxed);
+        enum vka_save_work work = pd_work(held);   // (a big cache in play: its new pipelines alone)
         static _Atomic uint64_t g_quiet_made, g_quiet_ns;   // the pipeline count the last check saw and when it last changed (vka_save_wait_s quiet_s)
-        int big = g_pc_size > (32u << 20) && !atomic_load_explicit(&g_prep, memory_order_relaxed);
+        int big = g_pc_size > (32u << 20) && !held && work != VKA_SAVE_DELTA;
         if (big && atomic_exchange(&g_quiet_made, made) != made) atomic_store(&g_quiet_ns, t);   // (a new pipeline since the last look: the quiet starts again)
         int s = vka_save_wait_s(force, big, (t - atomic_load(&g_quiet_ns)) / 1e9, VKA_ENV("DM_VK_PCACHE_SAVE_S", 20), VKA_ENV("DM_VK_PCACHE_SAVE_SLOW_S", 3),
                                 VKA_ENV("DM_VK_PCACHE_SAVE_BIG_S", 0), VKA_ENV("DM_VK_PCACHE_SAVE_CALM_S", 10));
         if (s < 0) return;
         uint64_t last = atomic_load(&g_save_ns);
         if (t <= last || t - last < (uint64_t)s * 1000000000ull || !atomic_compare_exchange_strong(&g_save_ns, &last, t)) return;
-        if (g_sv_up) { vka_save_request(&g_save_queue, VKA_SAVE_ALL); return; }
+        if (g_sv_up) { vka_save_request(&g_save_queue, work); return; }
     } else atomic_store(&g_save_ns, t);
     pthread_mutex_lock(&g_save_mu); save_now(); pthread_mutex_unlock(&g_save_mu);
 }
@@ -2516,7 +2533,7 @@ static void *pw_main(void *a) {
             if (prep_low_memory(g_prep_floor ? mem_avail_mb() : 0)) { gate_leave(tok); break; }
             spec_begin(key);
         }
-        int made = 0, built = 0;
+        int made = 0, built = 0; t_compiled = 0;
         uint64_t start = now_ns();
         g_pw_build_hash = vka_pw_hash(&r, kb);
         if (!g_pw_build_hash) g_pw_build_hash = 1;
@@ -2558,7 +2575,7 @@ static void *pw_main(void *a) {
         }
         spec_end(key);   // (key is set only where spec_begin ran; a record found bad after it is ended too)
         gate_leave(tok);
-        if (left) atomic_fetch_add(&g_pw_left, 1); else if (made) atomic_fetch_add(&g_pw_made, 1); else if (!bad) atomic_fetch_add(&g_pw_had, 1);
+        if (left) atomic_fetch_add(&g_pw_left, 1); else if (made && (t_compiled || !atomic_load(&g_pd_on))) atomic_fetch_add(&g_pw_made, 1); else if (!bad) atomic_fetch_add(&g_pw_had, 1);   // (had: another thread's, or the cache's. Without the segments the two cannot be told apart and all count as made)
         // Saves come from the replay thread's submissions (vka_pso_save), and the boot hold keeps the game from submitting: a run stopped or killed in the hold kept
         // none of its compiles, and the next run made them again (upstream: Ocarina of Time on Turnip, runs stopped at 90 s and 200 s of a 204 s hold saved nothing).
         // While the hold runs, the prewarm threads ask for the save themselves, due on the same DM_VK_PCACHE_SAVE_S schedule, on the saver thread
@@ -2581,7 +2598,7 @@ static void *pw_main(void *a) {
         { uint64_t mm, mf; vka_shader_mod_stats(&mm, &mf);
           VLOGQ(shader, "shader modules after prewarm: %llu made, %llu given back to the driver, %llu held (vka_modhold.h)", (unsigned long long)mm, (unsigned long long)mf, (unsigned long long)(mm - mf)); }
         pthread_mutex_lock(&g_save_mu);
-        int saved = save_now();
+        int saved = pd_work(held) == VKA_SAVE_DELTA ? (pw_save() >= 0) & pd_save() : save_now();   // (in play not the whole of a big cache)
         pthread_mutex_unlock(&g_save_mu);
         if (held) hold_give_back();
         int complete = !atomic_load(&g_prep_low) && atomic_load(&g_pw_checked) == g_pw_target && !atomic_load(&g_pw_failed) && !atomic_load(&g_pw_left);
@@ -3184,11 +3201,19 @@ static cs_result cs_compile(VkDevice dev, PFN_vkCreateComputePipelines create, V
             .stage = {VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO, .pNext = out.subgroup ? &rsg : NULL, .stage = VK_SHADER_STAGE_COMPUTE_BIT, .module = mod, .pName = "main"}};
         int bs = track ? build_begin("compute pipeline", cs->key, 0) : -1;
         int sync = dev == V.dev && cache && cache == g_pc && pc_host_sync();
+        int apart = dev == V.dev && pd_routes(cache, flags);   // (as pd_graphics: the big cache for a hit, a miss compiled into the small one)
+        if (apart) ci.flags |= VK_PIPELINE_CREATE_FAIL_ON_PIPELINE_COMPILE_REQUIRED_BIT;
         if (sync) pthread_rwlock_rdlock(&g_pc_access);
         uint64_t start = now_ns();
         out.result = create(dev, cache, 1, &ci, NULL, &out.p);
-        out.driver_ns = now_ns() - start;
         if (sync) pthread_rwlock_unlock(&g_pc_access);
+        if (apart && out.result == VK_PIPELINE_COMPILE_REQUIRED) {
+            ci.flags = flags; out.p = VK_NULL_HANDLE; out.fb = (VkPipelineCreationFeedback){0}; t_compiled = 1;
+            pd *d = pd_take();
+            out.result = create(dev, d->c, 1, &ci, NULL, &out.p);
+            pd_give(d);
+        }
+        out.driver_ns = now_ns() - start;
         if (track) build_end(bs);
     }
     if (out.result != VK_SUCCESS) out.p = VK_NULL_HANDLE;

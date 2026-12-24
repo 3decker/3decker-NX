@@ -207,8 +207,14 @@ static int g_pred_on;   // the boot predictor (vka_prediction.inc): off here
 static void pred_conf(int fresh) { (void)fresh; }
 static void pred_poke(uint64_t t) { (void)t; }
 static void *saver_main(void *a) { return a; }
+// the session segments (vka_pcdelta.inc, t_android_pcdelta.c): off here
+static _Atomic uint64_t g_pd_made;
+static void pd_map_release(void) {} static void pd_map_prefetch(void) {} static void pd_open(size_t n) { (void)n; } static int pd_save(void) { return 1; }
+static int pd_fold(void) { return 0; } static void pd_saved(void) {} static int pd_due(void) { return 0; }
+static enum vka_save_work pd_work(int calm) { (void)calm; return VKA_SAVE_ALL; }
 static int save_now(void) { snapshots++; return 1; }
 static void vka_compute_report_log(void) {}
+static int vka_mem_trim_active(void) { return 0; }
 static size_t expect_size;
 static int honour, asked;   // the patched Turnip (android/tools/thor-turnip/pcache-ref.patch): keeps the initial data by reference when asked
 static VkResult create(VkDevice d, const VkPipelineCacheCreateInfo *ci, const VkAllocationCallbacks *a, VkPipelineCache *p) {
@@ -242,7 +248,7 @@ static struct { PFN_vkCreatePipelineCache vkCreatePipelineCache; PFN_vkGetPipeli
 int main(int argc, char **argv) {
     assert(argc == 2);
     int mode = atoi(argv[1]);
-    (void)pc_map_prefetch;   // (the save's, stubbed here)
+    (void)pc_map_prefetch; (void)pd_save; (void)pd_fold; (void)pd_saved;   // (the save's, stubbed here)
     setenv("DM_VK_PCACHE", "cache", 1);
     vk.vkCreatePipelineCache = dummy_create; vk.vkGetPipelineCacheData = size_query; vk.vkDestroyPipelineCache = destroy;
     if (mode == 9 || mode == 10) {
@@ -316,7 +322,7 @@ int main(int argc, char **argv) {
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             src, binary = root / 'driver.c', root / 'driver'
-            src.write_text(DRIVER + save + CASES)
+            src.write_text(DRIVER + 'static int pd_due(void) { return 0; } static int pd_fold(void) { return 0; } static void pd_saved(void) {}\n' + save + CASES)
             subprocess.run([os.environ.get('CC', 'cc'), '-std=gnu11', '-Wall', '-Werror', '-I', VK,
                             src, '-o', binary], check=True)
             cases = ('healthy', 'loss before save', 'loss after query', 'loss after copy',

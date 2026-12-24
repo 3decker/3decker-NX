@@ -826,6 +826,7 @@ DM_VK_PART_SERIAL	developer	Diagnostics			text			both
 DM_VK_PASS_CLEARS	developer	Graphics			text			both							
 DM_VK_PASS_KEEP	developer	Graphics			text			both							
 DM_VK_PCACHE	developer	Diagnostics			text			both							
+DM_VK_PCACHE_DELTA	developer	Memory			text			both							
 DM_VK_PCACHE_KEEP	developer	Memory			text			both							
 DM_VK_PCACHE_SAVE_BIG_S	developer	Memory			text			both							
 DM_VK_PCACHE_SAVE_CALM_S	developer	Memory			text			both							
