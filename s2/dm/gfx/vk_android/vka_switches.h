@@ -142,6 +142,7 @@
     X(DM_VK_FSR4_POWER,           VKS_AT_USE, restart, present, "", 0, "Android FSR 4.1 Lite HTP power request, balanced for Auto or burst for benchmarks") \
     X(DM_VK_FSR4_RCAS,            2, live, present, "", 0, "Android FSR 4.1 Lite RCAS sharpness in stops (2)") \
     X(DM_VK_FSR4_SHARP,           0, live, present, "", 0, "Android FSR 4.1 Lite model sharpness (0)") \
+    X(DM_VK_MAP_RANGES,          VKS_AT_USE, restart, mem, "", 0, "1: a mapping in a virtual pool ends only what was remembered of its own addresses (PRAGMATA default); 0: all of it") \
     X(DM_VK_OOT_LIGHT_ATLAS_PREFETCH, 0, live, tex, "", 0, "1: prepare Hyrule Field's baked-lighting atlases when their sampled pool slots are written") \
     X(DM_VK_ENC,                 1, live, sync, "", 0, "0: the replay makes its vkCmd* calls itself instead of through the command encoder thread (vka_enc.c,...") \
     X(DM_VK_ENC_BATCH,           4096, live, sync, "", 0, "=<bytes>: the replay feeds the command encoder thread in batches of that many bytes instead of waking it for...") \
@@ -466,6 +467,7 @@
     X(DM_VK_REMAP_SPV,           VKS_AT_USE, env, host, "", 0, "(read outside vk_android) =<pixel module .spv>:<map, 16 hex digits>: that module's inputs moved or made constant by vka_spv_input_remap...") \
     X(DM_VK_REPLAY_HOT,          0, restart, draw, "", 0, "Use lock-free fence reads, larger descriptor memos and single-pass push comparisons.") \
     X(DM_VK_REPLAY_NICE,         -8, live, sync, "", 0, "=<nice>: the replay thread's priority, as the command encoder's and the completion thread's; 0 leaves it as...") \
+    X(DM_VK_REPLAY_SPLIT,        0, live, perf, "", 0, "1: every 5 s where the replay thread's time goes, CPU beside wall, its cores and clocks (vka_split.h)") \
     X(DM_VK_RESOLVE_FIT,         1, live, tex, "", 0, "Fit color resolves to both image rectangles and mip extents") \
     X(DM_VK_REUP_LOG,            0, live, tex, "64", 0, "=<n>: the first n re-uploads of tracked images whose pages the CPU wrote, one reup log: line each: the image,...") \
     X(DM_VK_ROWS,                1, live, tex, "", 0, "0: a tracked linear 2D texture whose storage the CPU wrote is re-uploaded whole instead of only the rows...") \

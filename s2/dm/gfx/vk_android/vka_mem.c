@@ -47,6 +47,7 @@
 #include "vka_giveback.h"
 #include "vka_reskeep.h"
 #include "vka_vwin.h"
+#include "vka_split.h"
 #include <sys/resource.h>
 #include "../../host/plat/plat_guestmap.h"
 
@@ -1389,7 +1390,12 @@ extern uint64_t nvn_sparse_buffer_run(uint64_t a, uint64_t n, uint64_t *physical
 extern int nvn_sparse_runs(uint64_t lo, uint64_t hi, uint64_t *vlo, uint64_t *vhi, uint64_t *plo, int max);
 extern void nvn_sparse_late(uint64_t a, uint64_t n);
 extern uint64_t nvn_sparse_gen(void);
+extern int nvn_sparse_changed(uint64_t since, uint64_t lo, uint64_t hi);
+extern int nvn_sparse_changes(uint64_t since, uint64_t *lo, uint64_t *hi, int max);
 uint64_t vka_frame(void);
+// DM_VK_MAP_RANGES (restart; 1 in PRAGMATA, else 0): a mapping request gives up only what was remembered of the addresses it maps. Without it any request, a streamed texture's too,
+// ends every remembered translation, window and table of addresses, and has every live sparse texture's pages looked through again
+int vka_map_ranges(void) { static _Atomic int on = -1; int v = atomic_load_explicit(&on, memory_order_relaxed); if (v < 0) atomic_store(&on, v = VKA_ENV("DM_VK_MAP_RANGES", (uint64_t)DM_GAME_PROGRAM_ID == 0x0400C76024710000ull) != 0); return v; }
 uint64_t vka_map_gen(void) { return atomic_load_explicit(&g_sg_gen, memory_order_acquire) + nvn_sparse_gen(); }   // (both only grow: the sum stands still only while both do)
 
 _Atomic int vka_vp_bits = -1;
@@ -1411,24 +1417,32 @@ static uint64_t vp_run(uint64_t addr, uint64_t len, int late, VkBuffer *buf, VkD
 }
 // The replay thread's translations, remembered: it translates the same ranges for draw after draw, and each walks pages under a lock. Good while vka_map_gen and the windows stand
 enum { VW_MAX = 64, VW_RUNS = 4096, VW_BLOCK = 64 << 20 };
-typedef struct { uint64_t addr, len, gen, run, phys; VkBuffer buf; VkDeviceSize off; int8_t kind, whole; int16_t win; } vp_memo;   // kind 1 / 4 vka_buffer_run without / with late placement, 2 vka_buffer_range, 3 soft; win: the window + 1
+typedef struct { uint64_t addr, len, gen, sg, vg, run, phys; VkBuffer buf; VkDeviceSize off; int8_t kind, whole; int16_t win; } vp_memo;   // kind 1 / 4 vka_buffer_run without / with late placement, 2 vka_buffer_range, 3 soft; win: the window + 1
 static vp_memo g_vpm[4096];
 static vp_memo *vpm_at(uint64_t addr, uint64_t len, int kind) {   // NULL: not the thread that owns them
     if (__builtin_thread_pointer() != atomic_load_explicit(&g_rlc_tp, memory_order_relaxed)) return NULL;
     return &g_vpm[((addr ^ (len << 32 | len >> 32)) * 0x9E3779B97F4A7C15ull + (uint64_t)kind * 0x1000000000000000ull) >> 52];
 }
+// gen = sg + vg: sg moves with the segments (and the windows destroyed), vg with the mappings. One whose range no mapping since has reached is as good as new
+static inline int vpm_good(vp_memo *m, int kind, uint64_t addr, uint64_t len, uint64_t sg, uint64_t vg) {
+    if (!m || m->kind != kind || m->addr != addr || m->len != len || !m->gen) return 0;
+    if (m->gen == sg + vg) return 1;
+    if (!vka_map_ranges() || m->sg != sg || nvn_sparse_changed(m->vg, addr, addr + len)) return 0;
+    m->vg = vg; m->gen = sg + vg; SPL_CNT(SPC_XKEEP); return 1;
+}
 static uint64_t buffer_run(uint64_t addr, uint64_t len, int late, VkBuffer *buf, VkDeviceSize *off, uint64_t *physical) {   // late: memory missing behind it is asked for
     if (!vka_vp_maybe(addr)) { if (physical) *physical = addr; return vka_addr_run(addr, len, buf, off); }
-    int kind = late ? 4 : 1; vp_memo *m = vpm_at(addr, len, kind); uint64_t gen = vka_map_gen();   // (read before translating: a change during it leaves a key that is stale)
-    if (m && m->kind == kind && m->addr == addr && m->len == len && m->gen == gen) { *buf = m->buf; *off = m->off; if (physical) *physical = m->phys; return m->run; }
+    int kind = late ? 4 : 1; vp_memo *m = vpm_at(addr, len, kind); uint64_t sg = vka_mem_gen(), vg = nvn_sparse_gen(), gen = sg + vg;   // (read before translating: a change during it leaves a key that is stale)
+    if (vpm_good(m, kind, addr, len, sg, vg)) { *buf = m->buf; *off = m->off; if (physical) *physical = m->phys; return m->run; }
+    SPL(SPL_XLATE); SPL_CNT(SPC_XMISS);
     uint64_t p, n = vp_run(addr, len, late, buf, off, &p);
-    if (m) *m = (vp_memo){addr, len, gen, n, p, n ? *buf : VK_NULL_HANDLE, n ? *off : 0, (int8_t)kind, 0, 0};
+    if (m) *m = (vp_memo){addr, len, gen, sg, vg, n, p, n ? *buf : VK_NULL_HANDLE, n ? *off : 0, (int8_t)kind, 0, 0};
     if (physical) *physical = p;
     return n;
 }
 uint64_t vka_buffer_run(uint64_t addr, uint64_t len, VkBuffer *buf, VkDeviceSize *off, uint64_t *physical) { return buffer_run(addr, len, vka_vp_on(VKA_VP_PLACE), buf, off, physical); }
 
-typedef struct { uint64_t lo, hi, gen, used; VkBuffer buf; int np, cap, ready; vkw_piece *p; vkw_bad bad; } vwin;
+typedef struct { uint64_t lo, hi, gen, sg, vg, used; VkBuffer buf; int np, cap, ready; vkw_piece *p; vkw_bad bad; } vwin;
 static vwin g_vw[VW_MAX]; static int g_nvw; static uint64_t g_vwep;   // g_vwep: windows destroyed so far
 static uint64_t g_vwgran; static pthread_mutex_t g_vwmu = PTHREAD_MUTEX_INITIALIZER;
 static void vw_free(void *b) { vk.vkDestroyBuffer(V.dev, (VkBuffer)b, NULL); }
@@ -1439,7 +1453,9 @@ static void vw_drop(int i) {   // caller holds g_vwmu
     memset(w, 0, sizeof *w); g_vwep++;
 }
 static int vw_sync(vwin *w) {   // the binds as the mappings and the segments are now; caller holds g_vwmu
-    uint64_t gen = vka_map_gen(); if (w->ready && w->gen == gen) return 1;
+    uint64_t sg = vka_mem_gen(), vg = nvn_sparse_gen(), gen = sg + vg; if (w->ready && w->gen == gen) return 1;
+    if (w->ready && vka_map_ranges() && w->sg == sg && !nvn_sparse_changed(w->vg, w->lo, w->hi)) { w->gen = gen; w->vg = vg; SPL_CNT(SPC_WINKEEP); return 1; }
+    SPL_CNT(SPC_WIN);
     static uint64_t lo[VW_RUNS], hi[VW_RUNS], ph[VW_RUNS]; static vkw_run r[2 * VW_RUNS]; static vkw_piece np_[2 * VW_RUNS];
     int n = nvn_sparse_runs(w->lo, w->hi, lo, hi, ph, VW_RUNS), k = 0, i = 0; uint64_t shown = w->hi;   // shown: past it the runs did not fit
     if (n == VW_RUNS) shown = hi[n - 1];
@@ -1462,7 +1478,7 @@ full:
     for (int q = 0; q < np; q++) if (!vkw_has(w->p, w->np, &np_[q])) { vks_buf_bind(w->buf, np_[q].v, np_[q].n, (VkDeviceMemory)(uintptr_t)np_[q].mem, np_[q].moff); nb++; }
     static int logged; if (nb && logged < 16) { logged++;
         VLOG("virtual window %#llx+%#llx: %d pieces of physical memory shown as one buffer (%d new binds, granule %llu, %d stretches left out)", (unsigned long long)w->lo, (unsigned long long)(w->hi - w->lo), np, nb, (unsigned long long)g_vwgran, w->bad.n); }
-    memcpy(w->p, np_, (size_t)np * sizeof *np_); w->np = np; w->gen = gen; w->ready = 1;
+    memcpy(w->p, np_, (size_t)np * sizeof *np_); w->np = np; w->gen = gen; w->sg = sg; w->vg = vg; w->ready = 1;
     return 1;
 }
 static vwin *vw_new(uint64_t lo, uint64_t hi) {   // caller holds g_vwmu
@@ -1516,19 +1532,20 @@ uint64_t vka_buffer_range(uint64_t addr, uint64_t len, int use, int soft, VkBuff
     // PRAGMATA's lists of visible clusters are 80 MiB each (two follow each other in its pool at that distance), and what a shader reads or writes past the range is dropped
     { uint64_t far = vka_vp_on(VKA_VP_FAR) ? 2ull * VW_BLOCK : VW_BLOCK; if (soft && len > far) len = far; }
     int kind = soft ? 3 : 2; vp_memo *m = vpm_at(addr, len, kind);
-    uint64_t gen = vka_map_gen() + g_vwep;
-    if (m && m->kind == kind && m->addr == addr && m->len == len && m->gen == gen) {
+    uint64_t sg = vka_mem_gen() + g_vwep, vg = nvn_sparse_gen(), gen = sg + vg;
+    if (vpm_good(m, kind, addr, len, sg, vg)) {
         *buf = m->buf; *off = m->off; if (physical) *physical = m->phys; if (whole) *whole = m->whole;
         if (m->win) g_vw[m->win - 1].used = vka_frame();
         return m->run;
     }
+    SPL(SPL_XLATE);
     uint64_t p, n = buffer_run(addr, len, 1, buf, off, &p); int ok = 1, win = 0;
     if (n && n < len && p != addr) {   // (p == addr: a segment at the address itself, no virtual pool after all)
         VkBuffer b; VkDeviceSize o; uint64_t k = vw_run(addr, len, soft, &b, &o, &win);
         if (k) { *buf = b; *off = o; n = k; }
         else if (!soft) { ok = 0; nvn_sparse_late(addr, len); }
     }
-    if (m) *m = (vp_memo){addr, len, vka_map_gen() + g_vwep == gen ? gen : 0, n, p, n ? *buf : VK_NULL_HANDLE, n ? *off : 0, (int8_t)kind, (int8_t)ok, (int16_t)win};
+    if (m) *m = (vp_memo){addr, len, vka_map_gen() + g_vwep == gen ? gen : 0, sg, vg, n, p, n ? *buf : VK_NULL_HANDLE, n ? *off : 0, (int8_t)kind, (int8_t)ok, (int16_t)win};
     if (physical) *physical = p;
     if (whole) *whole = ok;
     return n;
@@ -1580,15 +1597,34 @@ static int seg_chunks(uint64_t *lo, uint64_t *hi, uint64_t *bda, int max) {   //
     int n = 0; for (int i = 0; i < g_nsg && n < max; i++) if (g_sg[i].bda) { lo[n] = g_sg[i].lo; hi[n] = g_sg[i].hi; bda[n] = g_sg[i].bda; n++; }
     return n;
 }
-int vka_mem_chunks(uint64_t *lo, uint64_t *hi, uint64_t *bda, int max) {
+// Whether the mappings since vg leave the list as it is: nothing of it lies in them, and no memory behind them is the GPU's (a streamed texture's pages: DM_VK_MAP_RANGES)
+static int chunks_stand(uint64_t vg, const uint64_t *l, const uint64_t *h, int n) {
+    enum { CH = 64 }; uint64_t lo[CH], hi[CH], vl[CH], vh[CH], vp[CH];
+    int k = nvn_sparse_changes(vg, lo, hi, CH), ok = k >= 0;
+    for (int i = 0; i < k && ok; i++) {
+        int a = 0, b = n; while (a < b) { int m = (a + b) / 2; if (h[m] <= lo[i]) a = m + 1; else b = m; }   // the first entry that ends past the range's start
+        if (a < n && l[a] < hi[i]) return 0;
+        int nr = nvn_sparse_runs(lo[i], hi[i], vl, vh, vp, CH); if (nr == CH) return 0;
+        pthread_rwlock_rdlock(&g_rw);
+        for (int r = 0; r < nr && ok; r++) {
+            int s = sg_find((uintptr_t)vp[r]);
+            ok = !(s >= 0 && vp[r] < g_sg[s].hi) && !(s + 1 < g_nsg && g_sg[s + 1].lo < vp[r] + (vh[r] - vl[r]));
+        }
+        pthread_rwlock_unlock(&g_rw);
+    }
+    return ok;
+}
+// lo NULL: only *made, which changes with the list
+static int mem_chunks(uint64_t *lo, uint64_t *hi, uint64_t *bda, int max, uint64_t *made) {
     if (atomic_load_explicit(&nvn_vp_hi, memory_order_relaxed) && vka_vp_on(VKA_VP_RAW)) {
         enum { RUNS = 8192 };
-        static pthread_mutex_t mu = PTHREAD_MUTEX_INITIALIZER; static struct { uint64_t gen; int max, n; uint64_t *v; } c;
+        static pthread_mutex_t mu = PTHREAD_MUTEX_INITIALIZER; static struct { uint64_t gen, sg, vg, made; int max, n; uint64_t *v; } c;
         pthread_mutex_lock(&mu);
-        uint64_t gen = vka_map_gen(); int n = 0;
+        uint64_t sg = vka_mem_gen(), vg = nvn_sparse_gen(), gen = sg + vg; int n = 0;
         if (!c.v) c.v = malloc((3 * RUNS + 3 * (size_t)max) * sizeof *c.v);
         if (c.v && (!c.max || c.max == max)) {
             uint64_t *l = c.v, *h = l + max, *b = h + max;
+            if (c.max == max && c.gen != gen && vka_map_ranges() && c.sg == sg && c.n < max && chunks_stand(c.vg, l, h, c.n)) { c.gen = gen; c.vg = vg; }
             if (c.max != max || c.gen != gen) {
                 uint64_t *vl = b + max, *vh = vl + RUNS, *vp = vh + RUNS;
                 int nr = nvn_sparse_runs(0, UINT64_MAX, vl, vh, vp, RUNS), i = 0, s = 0, lost = nr == RUNS;
@@ -1607,19 +1643,25 @@ int vka_mem_chunks(uint64_t *lo, uint64_t *hi, uint64_t *bda, int max) {
                 }
                 pthread_rwlock_unlock(&g_rw);
                 if (lost || (n == max && (i < nr || s < g_nsg))) VRED_ONCE("more than %d placed segments and virtual pool runs (of %d): raw global memory sees the first %d", max, RUNS, n);
-                c.gen = gen; c.max = max; c.n = n;
+                c.gen = gen; c.sg = sg; c.vg = vg; c.made++; c.max = max; c.n = n;
             }
+            if (made) *made = c.made;
+            if (!lo) { pthread_mutex_unlock(&mu); return c.n; }
             n = c.n; memcpy(lo, l, (size_t)n * 8); memcpy(hi, h, (size_t)n * 8); memcpy(bda, b, (size_t)n * 8);
             pthread_mutex_unlock(&mu); return n;
         }
         pthread_mutex_unlock(&mu);
     }
+    if (!lo) return -1;
     pthread_rwlock_rdlock(&g_rw);
     int n = seg_chunks(lo, hi, bda, max);
     if (n == max && n < g_nsg) VRED_ONCE("more than %d placed segments: raw global memory sees the first %d", max, max);
     pthread_rwlock_unlock(&g_rw);
     return n;
 }
+
+int vka_mem_chunks(uint64_t *lo, uint64_t *hi, uint64_t *bda, int max) { return mem_chunks(lo, hi, bda, max, NULL); }
+uint64_t vka_mem_chunks_made(int max) { uint64_t m = 0; return mem_chunks(NULL, NULL, NULL, max, &m) < 0 ? 0 : m; }   // the same number: the same list; 0: not known
 
 // ---------- Pools ----------
 // A pool becomes placed memory when the GPU is first given an address in it (mtl_pool_need: a buffer made on it, its buffer address, a texture's address, a linear texture,

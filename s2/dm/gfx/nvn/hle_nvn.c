@@ -13,6 +13,7 @@
 #include "nvn_count.h"
 #include "nvn_tex.h"
 #include "nvn_dpool.h"
+#include "nvn_mapring.h"
 #include "../tex/nvn_deswizzle.h"
 #include "nvn_mtl.h"
 #include "nvn_pace.h"
@@ -2984,6 +2985,7 @@ struct vpool { const pool_t *pool; uint8_t *base; uint64_t len, size, top; int n
 static struct vpool **g_vp; static int g_nvp, g_cvp;   // the pools with a range of their own, under g_vp_mu
 static pthread_mutex_t g_vp_mu = PTHREAD_MUTEX_INITIALIZER;
 static _Atomic uint64_t g_vp_gen;   // bumped per mapping request
+static nvn_mapring g_vp_ring;        // which addresses each of them changed (nvn_mapring.h), under g_vp_mu
 static struct vpool *vpool_of(const pool_t *o) { return o->vp; }
 static uint8_t *vpool_reserve(pool_t *o) {   // → the reserved range, or NULL
     if (!(o->flags & 0x200)) return NULL;
@@ -3016,7 +3018,7 @@ static void vpool_drop(pool_t *o) {   // caller holds g_vp_mu
     for (int k = 0; k < v->nrun; k++) mtl_pool_del(v->base + v->run[k].lo);
     munmap(v->base, v->len);
 #ifdef __ANDROID__
-    if (o->vmode == 2) atomic_fetch_add(&g_vp_gen, 1);   // addresses translated through it hold no more
+    if (o->vmode == 2) nvn_mapring_add(&g_vp_ring, (uintptr_t)v->base, (uintptr_t)v->base + v->size, atomic_fetch_add(&g_vp_gen, 1) + 1);   // addresses translated through it hold no more
 #endif
     for (uint64_t l = 0; l < (v->size + (2u << 20) - 1) >> 21; l++) free(v->pt[l]);
     for (int i = 0; i < g_nvp; i++) if (g_vp[i] == v) { memmove(&g_vp[i], &g_vp[i + 1], (size_t)(g_nvp - 1 - i) * sizeof *g_vp); g_nvp--; break; }
@@ -3043,6 +3045,7 @@ static void vrun_set(struct vpool *v, uint64_t lo, uint64_t hi, int mapped) {
 static const vpte *vpt_get(const struct vpool *v, uint64_t o) { const vpte *l = v->pt[o >> 21]; return l ? &l[(o >> 12) & (VPT_LEAF - 1)] : NULL; }
 static void vpt_set(struct vpool *v, uint64_t voff, uint64_t size, const uint8_t *phys) {
     uint64_t gen = atomic_fetch_add(&g_vp_gen, 1) + 1;
+    nvn_mapring_add(&g_vp_ring, (uintptr_t)v->base + voff, (uintptr_t)v->base + voff + size, gen);
     for (uint64_t o = 0; o < size; o += 0x1000) {
         vpte **l = &v->pt[(voff + o) >> 21];
         if (!*l && !phys) continue;   // never mapped: stays unmapped
@@ -3627,6 +3630,14 @@ static uint64_t sparse_run(uint64_t a, uint64_t n, uint64_t *physical, int mode)
     pthread_mutex_unlock(&g_vp_mu);
     return run;
 }
+// Whether a mapping since generation since (nvn_sparse_gen, read before the translation it stands for) reaches [lo, hi); and the ranges of those since then (-1: too many to tell)
+int nvn_sparse_changed(uint64_t since, uint64_t lo, uint64_t hi) {
+    if (atomic_load(&g_vp_gen) == since) return 0;
+    pthread_mutex_lock(&g_vp_mu); int r = nvn_mapring_hit(&g_vp_ring, since, lo, hi); pthread_mutex_unlock(&g_vp_mu); return r;
+}
+int nvn_sparse_changes(uint64_t since, uint64_t *lo, uint64_t *hi, int max) {
+    pthread_mutex_lock(&g_vp_mu); int n = nvn_mapring_list(&g_vp_ring, since, lo, hi, max); pthread_mutex_unlock(&g_vp_mu); return n;
+}
 uint64_t nvn_sparse_buffer_run(uint64_t a, uint64_t n, uint64_t *physical) {
     return sparse_run(a, n, physical, BUF_REPLAY);
 }
@@ -3641,15 +3652,15 @@ static void sparse_buffer_place(uint64_t a, uint64_t n, int record) {
     }
 }
 // Commands name the same ranges again and again, and walking a range's pages takes the lock: a thread remembers the ranges it had placed, while no segment and no mapping changed
-extern uint64_t vka_map_gen(void);
+extern uint64_t vka_mem_gen(void); extern int vka_map_ranges(void); uint64_t nvn_sparse_gen(void);
 static void sparse_buffer_need(uint64_t a, uint64_t n) {
-    static __thread struct { uint64_t a, n, gen; } seen[64];
+    static __thread struct { uint64_t a, n, gen, sg, vg; } seen[64];
     if (!n) n = 1;
     if (n > 256ull << 20) n = 256ull << 20;   // (a range given open-ended; what the replay meets past it, it asks for: nvn_sparse_late)
-    typeof(seen[0]) *s = &seen[(a ^ a >> 12 ^ n) & 63]; uint64_t gen = vka_map_gen();
-    if (s->a == a && s->n == n && s->gen == gen) return;
+    typeof(seen[0]) *s = &seen[(a ^ a >> 12 ^ n) & 63]; uint64_t sg = vka_mem_gen(), vg = nvn_sparse_gen(), gen = sg + vg;   // (vka_map_gen's two halves)
+    if (s->a == a && s->n == n && (s->gen == gen || (vka_map_ranges() && s->sg == sg && !nvn_sparse_changed(s->vg, a, a + n)))) { s->gen = gen; s->vg = vg; return; }
     sparse_buffer_place(a, n, 1);
-    *s = (typeof(seen[0])){a, n, gen};
+    *s = (typeof(seen[0])){a, n, gen, sg, vg};
 }
 // Ranges of a virtual pool the replay met with no memory for the GPU behind them (a copy's extent is not known when it is recorded, an indirect draw's indices neither): the replay
 // must not place pools itself, so the game's next submission does, and the next use of the range finds it

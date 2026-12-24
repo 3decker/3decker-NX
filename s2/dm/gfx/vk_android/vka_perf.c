@@ -10,6 +10,8 @@
 #if defined(__ANDROID__)
 #include "vka.h"
 #include "vka_pace.h"
+#include "vka_split.h"
+#include <sched.h>
 #include <dlfcn.h>
 #include <stdlib.h>
 #include <sys/resource.h>
@@ -256,6 +258,55 @@ static void pace_cost(uint64_t f, double nf, uint64_t draws, double rec_ms) {
                  rec_ms - dms - pms - bms - cms, (qn - qn0) / nf, (ql - ql0) / 1e6 / nf, (qc - qc0) / 1e6 / nf,
                  (qh[0] - qh0[0] + qh[1] - qh0[1]) / 1e6 / nf, (qh[0] - qh0[0]) / 1e6 / nf, (qh[1] - qh0[1]) / 1e6 / nf, (qh[2] - qh0[2]) / 1e6 / nf, rs, es, ep[0] ? ep : "none", dp[0] ? dp : "no draws timed");
     rtid = rt; etid = et; if (rok) r0 = r1; if (eok) e0 = e1; b0 = bg; p0 = pr; c0 = cm; sl0 = sl; jn0 = jn; ji0 = ji; ce0 = ce; cu0 = cu; cs0 = cs; ql0 = ql; qc0 = qc; qn0 = qn; for (int i = 0; i < 4; i++) qh0[i] = qh[i];
+}
+// ---------- DM_VK_REPLAY_SPLIT (vka_split.h) ----------
+int vka_split_on; _Atomic uint64_t vka_split_c[SPC_N];
+uint64_t vka_rp_frame(void); uint64_t vka_mem_gen(void); uint64_t nvn_sparse_gen(void); uint64_t nvn_dirty_now(void); uint64_t vka_enc_waits(void);
+static struct { void *tp; int cur; uint64_t w, c, wall[SPL_N], cpu[SPL_N], n[SPL_N], t0, f0, sg0, vg0, dn0, core[16], ncore, tick, cnt[SPC_N]; vkpace_thr s0; } SP;
+static uint64_t sp_cpu(void) { struct timespec t; clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t); return (uint64_t)t.tv_sec * 1000000000ull + (uint64_t)t.tv_nsec; }
+int vka_split_to(int part) {
+    if (__builtin_thread_pointer() != SP.tp || SP.cur < 0) return -1;
+    int was = SP.cur; if (part == was) return was;
+    uint64_t w = now_ns(), c = sp_cpu();
+    SP.wall[was] += w - SP.w; SP.cpu[was] += c - SP.c; SP.w = w; SP.c = c; SP.cur = part; SP.n[part]++;
+    if (!(SP.tick++ & 15)) { int k = sched_getcpu(); if (k >= 0 && k < 16) { SP.core[k]++; SP.ncore++; } }
+    return was;
+}
+static void split_reset(uint64_t now) {
+    memset(SP.wall, 0, sizeof SP.wall); memset(SP.cpu, 0, sizeof SP.cpu); memset(SP.n, 0, sizeof SP.n); memset(SP.core, 0, sizeof SP.core); SP.ncore = 0;
+    SP.t0 = now; SP.f0 = vka_rp_frame(); SP.sg0 = vka_mem_gen(); SP.vg0 = nvn_sparse_gen(); SP.dn0 = nvn_dirty_now();
+    for (int i = 0; i < SPC_N; i++) SP.cnt[i] = atomic_load_explicit(&vka_split_c[i], memory_order_relaxed);
+    if (!pace_thr(gettid(), &SP.s0)) SP.s0 = (vkpace_thr){0};
+}
+static void split_print(uint64_t now) {
+    static const char *const nm[SPL_N] = {"records and state", "waiting for a slot's GPU work", "submission start", "texture prepare", "draws", "mesh draws", "mesh look-ahead", "dispatches", "binding walk",
+                                          "descriptor sets", "address translation", "address table", "copies, fills, updates", "barriers and targets", "commit", "waiting for the encoder"};
+    double nf = (double)(vka_rp_frame() - SP.f0), s = (now - SP.t0) / 1e9; if (nf < 1) return;
+    char b[1500], cores[200], cpus[160]; size_t o = 0; uint64_t w = 0, c = 0; b[0] = 0; cores[0] = 0;
+    for (int i = 0; i < SPL_N; i++) { w += SP.wall[i]; c += SP.cpu[i];
+        if (SP.n[i] && o < sizeof b) o += (size_t)snprintf(b + o, sizeof b - o, "%s%s %.2f/%.2f (%.0f)", o ? "; " : "", nm[i], SP.cpu[i] / 1e6 / nf, SP.wall[i] / 1e6 / nf, SP.n[i] / nf); }
+    o = 0; for (int k = 0; k < 16 && o < sizeof cores; k++) if (SP.core[k]) o += (size_t)snprintf(cores + o, sizeof cores - o, "%s%d %.0f %%", o ? ", " : "", k, 100.0 * SP.core[k] / SP.ncore);
+    vkpace_thr s1 = {0}; double wt = pace_thr(gettid(), &s1) ? vkpace_thr_delta(&SP.s0, &s1).wait_ns / 1e6 / nf : -1; pace_cpu(cpus, sizeof cpus);
+    VLOG("replay split up to frame %llu (%.1f s, %.0f frames, %.1f ms each): the thread's CPU %.1f ms a frame of %.1f in submissions, ready but without a core %.1f; on core %s; CPU MHz %s",
+         (unsigned long long)vka_rp_frame(), s, nf, s * 1e3 / nf, c / 1e6 / nf, w / 1e6 / nf, wt, cores, cpus);
+    VLOG("replay split, a frame, CPU/wall ms (times entered): %s", b);
+    double d[SPC_N]; for (int i = 0; i < SPC_N; i++) d[i] = (double)(atomic_load_explicit(&vka_split_c[i], memory_order_relaxed) - SP.cnt[i]) / nf;
+    VLOG("replay split, a frame: %.1f submissions; %.1f mapping requests, %.1f segment changes, dirty clock +%.1f; %.1f texture scans, %.0f sparse textures looked through, %.0f kept; "
+         "%.0f addresses translated, %.0f kept past a mapping; %.1f windows bound again, %.1f kept; %.1f address tables made, %.1f kept",
+         d[SPC_SUB], (nvn_sparse_gen() - SP.vg0) / nf, (vka_mem_gen() - SP.sg0) / nf, (nvn_dirty_now() - SP.dn0) / nf, d[SPC_SCAN], d[SPC_IMG], d[SPC_IMGKEEP], d[SPC_XMISS], d[SPC_XKEEP], d[SPC_WIN], d[SPC_WINKEEP],
+         d[SPC_TABLE], d[SPC_TABKEEP]);
+}
+void vka_split_sub(int begin) {   // the replay thread
+    if (begin) {
+        int on = VKA_ENV("DM_VK_REPLAY_SPLIT", 0) != 0;
+        if (on && !vka_split_on) { SP.tp = __builtin_thread_pointer(); split_reset(now_ns()); }
+        vka_split_on = on; SP.cur = -1; if (!on || __builtin_thread_pointer() != SP.tp) return;
+        SP.w = now_ns(); SP.c = sp_cpu(); SP.cur = SPL_BEGIN; SP.n[SPL_BEGIN]++; SPL_CNT(SPC_SUB);
+        return;
+    }
+    if (!vka_split_on || __builtin_thread_pointer() != SP.tp || SP.cur < 0) return;
+    vka_split_to(SPL_WALK); SP.cur = -1;
+    uint64_t now = now_ns(); if (now - SP.t0 >= 5000000000ull) { split_print(now); split_reset(now); }
 }
 static void pace_tick(double period_s) {
     static vkpace P; static uint64_t sampled;
