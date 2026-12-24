@@ -206,6 +206,7 @@ static int statics(void) {
 enum { NSLOT = 8, MAXPOOLS = 64 };
 static VkDescriptorPool g_dp[NSLOT][MAXPOOLS]; static int g_ndp[NSLOT], g_cur_dp[NSLOT];
 void vka_dyn_invalidate(void);
+static void ds_forget(void);
 static void drv_memo_reset(void);
 static void stage_writer_init(void);
 static void rp_miss_reset(void);   // g_miss_n, below: a submission's draws start the render-area miss count again
@@ -857,6 +858,7 @@ static int rp_begin(const p_set_rt *rt, int has_rt, const p_scissor *sc, int has
     if (!R.classic) vk.vkCmdBeginRendering(g_cb, &ri);
     if (V.driver_id == VK_DRIVER_ID_QUALCOMM_PROPRIETARY) vka_push_forget();   // 3DECKER-NX: its 512.840 drops push descriptors at a pass's begin (upstream PR #3134)
     R.on = 1; vka_n_rp++; if (g_dyn_filter == 2) vka_dyn_invalidate();   // DM_VK_DYN_FILTER=2: the dynamic state set again at each pass (bisect)
+    else if (VKA_ENV("DM_VK_DS_PASS", V.driver_id == VK_DRIVER_ID_QUALCOMM_PROPRIETARY)) ds_forget();
     g_zdir = 0;
     if (dp) { g_zs.npb++; if (dp->loadOp == VK_ATTACHMENT_LOAD_OP_CLEAR) g_zs.nlc++; for (int k = 0; k < nlate; k++) if (late[k]->asp & VK_IMAGE_ASPECT_DEPTH_BIT) g_zs.ncl++; }
     if (vka_grid_enabled && has_rt) for (int i = 0; i < n; i++) {
@@ -2457,6 +2459,12 @@ static void ib_bind(VkBuffer b, VkDeviceSize o, VkIndexType t) {
     vk.vkCmdBindIndexBuffer(g_cb, b, o, t); IB.valid = 1; IB.b = b; IB.o = o; IB.t = t;
 }
 static void inst_reset(void);
+// 3DECKER-NX: Qualcomm's driver also loses the depth and stencil dynamic state at a new pass, which Vulkan keeps: what is drawn after a clear in the pass then failed the depth test
+// (peanuts-docs/reference/rendering.md, "Depth and stencil state lost at a new render pass on Qualcomm's driver"). The pass's first draw sets it again (some 7 calls)
+static void ds_forget(void) {
+    DY.dt = DY.dw = DY.dc = DY.dbt = DY.stt = 0xffffffffu;
+    memset(DY.sop, 0xff, sizeof DY.sop); memset(DY.smask, 0xff, sizeof DY.smask);
+}
 void vka_dyn_invalidate(void) { DY.valid = 0; VB.valid = 0; VBC.valid = 0; IB.valid = 0; g_pd[0].n = g_pd[1].n = 0; inst_reset(); }
 #define PT(i) do { if (g_prof) { uint64_t t_ = cntvct(); if ((i) > 0 && g_pt_ph == (i) - 1) g_pt[(i) > 0 ? (i) - 1 : 0] += t_ - g_pt_last; g_pt_last = t_; g_pt_ph = (i); } } while (0)
 // ---------- Instanced runs (DM_VK_INSTANCE) ----------

@@ -118,6 +118,7 @@
     X(DM_VK_DRV_STAMP,           1, live, draw, "", 0, "0: a graphics stage's driver segment (c0, c2, the push bank) is filled and compared with the last draw's at...") \
     X(DM_VK_DS_CLEAR_PASS,       V.driver_id == VK_DRIVER_ID_QUALCOMM_PROPRIETARY, live, sync, "", 0, "0 / 1: a whole depth / stencil clear outside a render pass goes through a pass whose load op clears it (stale LRZ on Adreno 830; from BananaNative)") \
     X(DM_VK_DS_FIRST_HERE,       1, live, tex, "", 0, "=0: a depth / stencil target's first content (its zero clear, a zero-shared image's new memory) goes through...") \
+    X(DM_VK_DS_PASS,             V.driver_id == VK_DRIVER_ID_QUALCOMM_PROPRIETARY, live, draw, "", 0, "0 / 1: the depth and stencil dynamic state is set again at each render pass's first draw (Qualcomm's driver loses it)") \
     X(DM_VK_DYN_FILTER,          1, live, draw, "", 0, "0 / 2: 1 skips dynamic state and pipeline binds equal to the last ones; 0 sets them at every draw; 2 sets...") \
     X(DM_VK_EAGER_TEX,           0, live, tex, "", 0, "1: a texture pool slot makes and uploads its texture when the slot is written, and the image cache keeps...") \
     X(DM_VK_EDGE_LATE_SKIP,      1, live, tex, "", 0, "1: under pressure or on Strong with block tracking, skip the first late edge hashes of tracked compressed CPU textures and count subsequent dirty uploads") \
