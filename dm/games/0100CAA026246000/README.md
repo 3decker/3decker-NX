@@ -36,7 +36,7 @@ At the title screen, press A (or Space / Enter) to enter the main menu. Select P
 
 ## Found on this game
 
-- `nn::oe::SetPerformanceConfiguration(int)` hooked in `hle_oe.c`: [oe calls through apm without an apm session](https://github.com/seedds/nxnative/blob/main/docs/reference/services.md#oe-calls-through-apm-without-an-apm-session).
+- `nn::oe::SetPerformanceConfiguration(int)` hooked in `hle_oe.c`: [oe calls through apm without an apm session](../../../peanuts-docs/reference/services.md#oe-calls-through-apm-without-an-apm-session). The profile was imported without this hook, so the first run on Android (player report #599) crashed as the opening movie started (`sdk+0x40720c`); the hook is in since 1.7.3, not run on a phone yet.
 
 ## Open
 

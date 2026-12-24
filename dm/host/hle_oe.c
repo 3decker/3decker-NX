@@ -425,6 +425,13 @@ HLE_FORCE("_ZN2nn2oe24IsInStoreDemoModeEnabledEv", "retail store demo mode (thro
 HLE_FORCE_BIG("_ZN2nn2oe27SetPerformanceConfigurationENS0_15PerformanceModeEi", "set the CPU/GPU clock config; the host does not scale clocks", void, h_oe_SetPerfCfg, int mode, int cfg) {   // PEANUTS: on the big host stack, as it logs (Resident Evil 4 crashed going to Home: the log line ran a game thread off its stack)
     LOG("oe::SetPerformanceConfiguration mode=%d cfg=%#x (ignored)", mode, cfg);
 }
+// The one-argument overload sets the configuration of both modes. SDK 14.3 calls apm for Normal and for Boost, SDK 21.4.7 goes through oe::detail::ApmSetPerformanceConfiguration; both read
+// the apm session the host never opened (Warhammer Survivors: null read at sdk+0x40720c as its opening movie starts, player report #599). Hook and cause from nxnative (MIT). Logged when the value changes:
+// a game may call it every frame (The Hundred Line's movies do with the other overload)
+static _Atomic int g_perfcfg_both = -1;
+HLE_FORCE_BIG("_ZN2nn2oe27SetPerformanceConfigurationEi", "set the CPU/GPU clock config of both modes (through apm); the host does not scale clocks", void, h_oe_SetPerfCfgBoth, int cfg) {
+    if (atomic_exchange(&g_perfcfg_both, cfg) != cfg) LOG("oe::SetPerformanceConfiguration cfg=%#x for both modes (ignored)", cfg);
+}
 
 // Scripted state changes (verify lifecycle / overheat downgrade / a graphics scale change without a window): DM_OE_SCRIPT="focus=3@10,focus=1@20,opmode=0@30,gscale=2@40" (second N;
 // gscale=-1 follows the operation mode again); bg=1 / bg=0 run the whole background round trip (see script_bg)
