@@ -23,8 +23,9 @@ class Tidy(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr)
             lines = [l.split('\t') for l in r.stdout.splitlines()]
             left = [v for k, v in lines if k == 'left']
-            self.assertEqual(left, ['guest_vk_pipelines-turnip.bin', 'save.dat', 'vk_pipelines-fp0.bin', 'vk_pipelines-qcom-fp0.bin', 'vk_pipelines.keys'])
-            self.assertEqual(dict(lines)['freed'], str(3 * 1024))
+            self.assertEqual(left, ['guest_vk_pipelines-turnip.bin', 'save.dat', 'vk_pipelines-fp0.bin', 'vk_pipelines-oq-fp0.bin', 'vk_pipelines-oq-fp0.bin.d001',
+                                    'vk_pipelines-oq-fp0.bin.d002', 'vk_pipelines-qcom-fp0.bin', 'vk_pipelines.keys'])
+            self.assertEqual(dict(lines)['freed'], str(4 * 1024))
 
 
 if __name__ == '__main__':

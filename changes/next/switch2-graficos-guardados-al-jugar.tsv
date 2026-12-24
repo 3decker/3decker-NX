@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	rendimiento
+status	en prueba
+tier	todas
+driver	Turnip
+es	Juegos de Switch 2 con el driver Turnip: los gráficos que se preparan mientras juegas se guardan cada pocos segundos, también en los juegos grandes. Si Android cierra el juego, el siguiente inicio ya no debería prepararlos otra vez. Todavía no se ha probado en un teléfono.
+pt	Jogos de Switch 2 com o driver Turnip: os gráficos preparados enquanto você joga são salvos a cada poucos segundos, também nos jogos grandes. Se o Android fechar o jogo, o próximo início não deveria prepará-los de novo. Ainda não foi testado em um telefone.
+en	Switch 2 games with the Turnip driver: the graphics prepared while you play are saved every few seconds, in big games too. If Android closes the game, the next start should not have to prepare them again. Not tried on a phone yet.
+source	vka_pcdelta.inc, vka_pso.c vka_pso_save, CacheTidy.java

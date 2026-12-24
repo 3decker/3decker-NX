@@ -360,6 +360,7 @@
     X(DM_VK_PASS_CLEARS,         1, live, sync, "", 0, "0: clears of the bound targets are made outside the render pass instead of inside the pass over them (each...") \
     X(DM_VK_PASS_KEEP,           1, live, draw, "", 0, "0: a render target change ends the open pass at once instead of only when the next draw's targets differ") \
     X(DM_VK_PCACHE,              VKS_AT_USE, restart, pso, "", 0, "=<file>: the Vulkan pipeline cache file; 0 no file; default $DM_TEMP/vk_pipelines-fp0.bin...") \
+    X(DM_VK_PCACHE_DELTA,        1, restart, pso, "", 0, "0: the pipelines a game makes in play are not saved apart (vka_pcdelta.inc): with a pipeline cache over 32 MiB they are kept only at suspend, Stop and in the boot hold") \
     X(DM_VK_PCACHE_KEEP,         50, restart, pso, "", 0, "=<percent>: a pipeline cache file of another shader library is read while the shaders it holds that the new...") \
     X(DM_VK_PCACHE_SAVE_BIG_S,    0, live, pso, "", 0, "=<s>: a cache over 32 MiB outside the boot hold is saved at most every s seconds, after DM_VK_PCACHE_SAVE_CALM_S quiet ones (0: only at suspend and Stop)") \
     X(DM_VK_PCACHE_SAVE_CALM_S,   10, live, pso, "", 0, "=<s>: with DM_VK_PCACHE_SAVE_BIG_S over 0, seconds with no new pipeline before a cache over 32 MiB is saved") \
