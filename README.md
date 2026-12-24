@@ -22,9 +22,9 @@
 
 | | |
 |---|---|
-| 🎮 **Switch 1 and Switch 2 in one app** | 446 Switch 1 games (32-bit ones too, from 1.4.3; [165 new in 1.7.1](#about-this-fork)), plus 35 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
-| 🕹️ **GameCube, Wii, Wii U and 3DS too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U), and from 1.3.7 [Azahar](https://github.com/azahar-emu/azahar) (Nintendo 3DS), run inside the app: one button on Home, your own game folders. |
-| 👾 **Game Boy, Nintendo DS and Nintendo 64** | From 1.7.0, in Consoles › All consoles: Game Boy, Color and Advance (mGBA), Nintendo DS (melonDS DS, with its touch screen) and, as a first test version, Nintendo 64 (mupen64plus-next with paraLLEl-RDP: it needs Vulkan 1.1 and, on an Adreno GPU, an installed Turnip driver). On-screen buttons or a controller, a save state, and covers. |
+| 🎮 **Switch 1 and Switch 2 in one app** | 474 Switch 1 games (32-bit ones too, from 1.4.3; [5 new in 1.7.2 and 165 in 1.7.1](#about-this-fork)), plus 35 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
+| 🕹️ **GameCube, Wii, Wii U and 3DS too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U), and from 1.3.7 [Azahar](https://github.com/azahar-emu/azahar) (Nintendo 3DS), run inside the app: one button on Home, your own game folders. From 1.7.2, **Mario Kart Arcade GP** and **GP 2** (USA) start and have a coin button. |
+| 👾 **Game Boy, Nintendo DS and Nintendo 64** | From 1.7.0, in Consoles › All consoles: Game Boy, Color and Advance (mGBA), Nintendo DS (melonDS DS, with its touch screen) and, as a first test version, Nintendo 64 (mupen64plus-next with paraLLEl-RDP: it needs Vulkan 1.1 and, on an Adreno GPU, an installed Turnip driver). On-screen buttons or a controller, a save state, and covers. From 1.7.2, their own picture settings: stretch or fill the screen, Sharp, LCD and CRT filters, the Nintendo 64's resolution and the Game Boy's colors. |
 | 🗂️ **Every game on one page** | From 1.3.8, Consoles › All consoles shows the games of every console in one grid, each with its cover, its console and its play time, with search, favorites and recent-first order. It can be the page the app opens on. |
 | 🇪🇸 **In Spanish and Portuguese** | From 1.3.8, Settings › App › App language: Automatic, English, Español or (from 1.5.3) Português (Brasil). From 1.5.5 more than 900 more texts are translated, and from 1.5.6 Spanish says *Preparar* everywhere. |
 | ⚡ **Each game tuned for your phone** | From 1.3.9, every game's page has a *Recommended for your GPU* card (driver and settings), and from 1.4.0 a *Performance* card: Battery / Balanced / Performance in one tap, how your last session ran, and a side-by-side test of two drivers. Heat and memory warnings come before the phone slows down. |
@@ -71,7 +71,7 @@ Each APK updates itself only to its own kind. To switch kind, install the other 
 
 3decker-NX is Peanuts Native with 3decker's own changes on top. It installs as its own app (**3decker-NX**, package `dev.threedecker.nx`) next to Peanuts Native, and updates itself from this repository's [releases](https://github.com/3decker/3decker-NX/releases).
 
-**Switch 1 and Switch 2 in one app.** 3decker-NX runs **446 Switch 1 games** (Peanuts Native's, plus the ones below) and **35 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
+**Switch 1 and Switch 2 in one app.** 3decker-NX runs **474 Switch 1 games** (Peanuts Native's, plus the ones below) and **35 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
 
 | Switch 2 game | Title ID | Supported version |
 |---|---|---|
@@ -86,7 +86,7 @@ Each APK updates itself only to its own kind. To switch kind, install the other 
 | Kirby Air Riders | `040077201BE50000` | v458752 |
 | Kirby and the Forgotten Land - Nintendo Switch 2 Edition | `04004D300C5AE001` | 1.1.0 |
 | Kunitsu-Gami: Path of the Goddess | `04000470212CE000` | 4.1.0 (from Cherry Native, untested) |
-| Mario Kart World | `0400C3F00006E000` | 1.8.0 and **1.9.0** (3decker-NX) |
+| Mario Kart World | `0400C3F00006E000` | 1.8.0 and **1.9.0** (3decker-NX); 1.7.2: no longer closes while starting for lack of free memory |
 | Mario Tennis Fever | `0400D4201C6EA000` | v327680 |
 | Overcooked! 2 - Nintendo Switch 2 Edition | `04006FD0080B2001` | 1.0.19 (from BananaNative, untested) |
 | Persona 3 Reload | `040091C0232EE000` | v262144 (from Cherry Native, untested) |
@@ -150,6 +150,10 @@ What it adds over Peanuts Native:
 
 Before the release, Super Mario Odyssey, Mario Kart 8 Deluxe and Super Mario Galaxy 2 were played again on the same phone: still 60 fps.
 
+**New in 1.7.2 (December 24, 2026).** **Super Mario Maker 2** at 60 fps on a Galaxy Z Fold 6, and four more Switch 1 games to try ([the list](#games-172)); **Mario Kart Arcade GP** and **GP 2** (USA) get past the camera error, with a coin button; **picture settings** for Game Boy, Nintendo DS and Nintendo 64; **Mario Kart World** no longer closes while starting when the phone runs out of free memory for an instant (5 of 11 starts before, none after, on a Galaxy Z Fold 6); the app **warns when a driver is for another Adreno family** and uses it only if you choose Ignore; Android's bar no longer covers the buttons with the phone upright, on Switch 2 and the other consoles. Still to be confirmed by players: saving in **Super Mario Odyssey**, the first video of **Streets of Rage 4** (its first mission can still close), preparing **The Adventures of Elliot** and **Stellar Blade**, and the fingerprint powder in **Apollo Justice**.
+
+**New in 1.7.1 (December 23, 2026).** **Breath of the Wild** no longer closes when a shrine ends; **Luigi's Mansion 2 HD** and **Pikmin 3 Deluxe** start on phones with little 32-bit memory; preparing **Metroid Prime 4** needs much less memory; 164 more Switch 1 games to try; the app can make your games folder; on-screen button size and place, and earlier saves, for Game Boy, Nintendo DS and Nintendo 64; reports no longer show your user name.
+
 **New in 1.7.0 (December 22, 2026).** **Game Boy, Nintendo DS and Nintendo 64** (the last one a first test version) in All consoles, with covers; swipe between consoles; home-screen shortcuts for any console's game; *Does my game work?* is now the list of every compatible game; *Request this game* for one without a profile; **New Super Mario Bros. U Deluxe** makes its sound memory smaller to start on phones with little 32-bit memory (AYN Thor, MANGMI Pocket Max); fixes in **Mortal Kombat 1** and **Luigi's Mansion 3**.
 
 **New in 1.6.0 (December 21, 2026).** **18 more Switch 2 games** to prepare and try in the standard APK (Zelda: Breath of the Wild and Tears of the Kingdom, Pokémon Scarlet and Legends Z-A, Pikmin 4, Cyberpunk 2077, The Witcher 3, Skyrim and more; not yet played on a phone, like the new **Little Nightmares II** profile), **Super Mario Galaxy 1 and 2** sound effects and voices no longer cut out (tested at 60 fps), **Luigi's Mansion 2 HD** aims at 60 fps, **built-in frame generation** (ZeroFG) works and can be adjusted without a Lossless.dll (tested in Mario Kart 8 Deluxe: 60 game fps, 120 on screen), and fewer GPU freezes when the driver rejects a submission.
@@ -188,7 +192,8 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Kingdom Hearts Final Mix, Kingdom Hearts II Final Mix, Re:Chain of Memories, MARVEL Cosmic Invasion | Runs, 60 fps with Qualcomm's 886.6 driver package (they close at start with the Turnip A6xx/A7xx P1 build) |
 | Kingdom Hearts Birth by Sleep Final Mix | Runs with Qualcomm's 886.6 driver package (30 fps in its opening movie) |
 
-**New in 1.7.2.** Super Mario Maker 2. Its shader tables come from [NX Pocket](https://github.com/zkkzkk/nx-pocket) by zkkzkk and its memory rows from [nxnative](https://github.com/seedds/nxnative) by seedds (both MIT). It plays at 60 fps on a Galaxy Z Fold 6 in a short test: tell us how it runs with **Report this game** in the app.
+<a id="games-172"></a>
+**Switch 1 games new in 1.7.2.** Super Mario Maker 2. Its shader tables come from [NX Pocket](https://github.com/zkkzkk/nx-pocket) by zkkzkk and its memory rows from [nxnative](https://github.com/seedds/nxnative) by seedds (both MIT). It plays at 60 fps on a Galaxy Z Fold 6 in a short test: tell us how it runs with **Report this game** in the app.
 
 | Game | Title ID | Status |
 |---|---|---|
