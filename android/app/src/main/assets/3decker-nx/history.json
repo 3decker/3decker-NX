@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "1.8.0",
+   "date": "-"
+  },
+  {
    "version": "1.7.4",
    "date": "2026-12-24"
   },
@@ -2364,6 +2368,24 @@
   }
  },
  "entries": [
+  {
+   "id": "1.8.0-pikmin3-inicio-en-negro",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "0100F4C009322000"
+   ],
+   "kind": "estabilidad",
+   "status": "problema conocido",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "A veces se queda en negro antes del título: si pasa, cierra el juego y ábrelo otra vez. Seguimos buscando la causa.",
+    "pt": "Às vezes fica em preto antes do título: se acontecer, feche o jogo e abra de novo. Ainda estamos procurando a causa.",
+    "en": "Sometimes stays black before the title: if it happens, close the game and open it again. We are still looking for the cause."
+   }
+  },
   {
    "id": "1.7.4-zelda-totk-s2-preparar",
    "version": "1.7.4",

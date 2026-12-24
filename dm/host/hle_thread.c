@@ -704,6 +704,7 @@ extern void dm_thread_enter(uint64_t entry, uint64_t arg, uint64_t sp);   // ent
 void (*guest_thread_enter_hook)(uint64_t entry, uint64_t arg, uint64_t sp);
 void *(*guest_thread_stack_hook)(size_t size);
 void (*guest_thread_stack_free_hook)(void *stack, size_t size);
+void (*guest_thread_dump_hook)(uint32_t handle, uint64_t entry, uint64_t arg, uint64_t lr, uint64_t sp);   // 3DECKER-NX (dm.h)
 /* 3DECKER-NX: a 32-bit game's threads get host stacks below 4 GB, which are scarce (the heap takes most of it). They used to be kept forever, 1 MB for each
    thread the game made: Pikmin 3 Deluxe makes one for each movie and died with "no room below 4 GB for a thread's stack" (report #80). Such a thread is
    made joinable; when it ends its entry is marked done (under G), and the next CreateThread joins the done ones (outside G) and hands their stacks back. */
@@ -1392,7 +1393,9 @@ void svc_thread_dump(void) {
         // pushed (x30 = the return address into the wrapper's caller, which the backtrace skips: the wrappers are leaf functions), the guest stack at the SVC follows at +16.
         // Read page by page up to the first unreadable one: a thread waiting near its stack top (a shallow worker) has PROT_NONE stack region above it, and one read would fail whole
         uint64_t *sr = atomic_load(&t->svc_regs);
-        if (sr && t->wkind) { uint64_t stk[160]; size_t got = 0; uint64_t sa = sr[99], pg = plat_page_size();
+        // 3DECKER-NX: a 32-bit game's modules are not in module_of's table and its frames have no x29 chain: dm/host/a32 names the svc's caller and the stack's return addresses
+        if (guest_thread_dump_hook && t->started && !t->exited) guest_thread_dump_hook(t->handle, t->entry, t->arg, t->last_lr, sr && t->wkind ? sr[99] : 0);
+        else if (sr && t->wkind) { uint64_t stk[160]; size_t got = 0; uint64_t sa = sr[99], pg = plat_page_size();
             while (got < sizeof stk) { size_t n = sizeof stk - got, room = pg - ((sa + got) & (pg - 1)); if (n > room) n = room;
                 if (plat_mem_read(sa + got, (uint8_t *)stk + got, n)) break;
                 got += n; }

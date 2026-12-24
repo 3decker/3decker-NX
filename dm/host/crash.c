@@ -7,6 +7,7 @@
 #include <sys/mman.h>
 #include <stdatomic.h>
 #include <time.h>
+#include "same_dump.h"   // 3DECKER-NX
 
 static _Atomic uint64_t g_watch_last_ns;
 static _Atomic uint64_t g_watch_count;
@@ -17,6 +18,9 @@ static char g_watch_stage[2][256] = {"startup", "startup"};
 static unsigned g_watch_stall;
 // PEANUTS: DM_STALL_DUMP
 static unsigned g_watch_dump_s;   // DM_STALL_DUMP=<s>: dump the threads (no exit) when no frame was presented for this long
+static unsigned g_same_dump_s;    // 3DECKER-NX: DM_SAME_DUMP=<s> (same_dump.h)
+static void (*g_same_sig)(uint64_t *frames, uint64_t *draws);   // the totals it watches (main.c)
+void crash_set_same_sig(void (*fn)(uint64_t *, uint64_t *)) { g_same_sig = fn; }
 static void (*g_dump_hook)(void);
 static int (*g_thread_line)(char *b, size_t n);   // PEANUTS: the crash thread line (hle_thread.c svc_thread_crashed, set by main.c as the thread dump is)
 static void (*g_wait_dump)(void);
@@ -44,18 +48,28 @@ void crash_watch_pregame_again(void) { atomic_store(&g_watch_pregame, 1); }   //
 void crash_dump_now(const char *why);
 static void *watchdog_main(void *arg) {
     (void)arg;
+    same_dump same = {0};   // 3DECKER-NX
     for (;;) {
         usleep(250000);
         // Read the last progress time first, then read now: reading in the opposite order, if the game thread happens to record progress between the two reads, last is newer than now and now − last underflows as unsigned into "no progress since second 18446744073",
         // which is misjudged on the spot as a hang and exits (accept inv_drag_out, local load 11, the watchdog thread was switched out between the two reads). Reading this way gives last ≤ now; and if the clock ever wraps around it is not judged either
         uint64_t last = atomic_load(&g_watch_last_ns), now = watch_now_ns();
         if (last > now) continue;
-        if (atomic_load(&g_watch_hold)) { atomic_store(&g_watch_last_ns, now); continue; }   // suspended: no stall (crash_watch_hold)
+        if (atomic_load(&g_watch_hold)) { atomic_store(&g_watch_last_ns, now); same.open = 0; continue; }   // suspended: no stall (crash_watch_hold)
         // Second-scale stall (progress has stopped for more than 1 second but has not yet reached the kill threshold): do not exit, dump what each thread is waiting on. When hitting a case of "only one frame every 2 seconds", the 15-second threshold cannot catch it and the log has nothing on what it is waiting for.
         // Dump only after entering a run; at most 3 dumps per process, at least 10 seconds between two dumps (the loading screen and the pause menu also stop ticks, do not let them flood the log)
         { static int dumps; static uint64_t last_dump, dumped_for;
           if (g_watch_stall && !atomic_load(&g_watch_pregame) && atomic_load(&g_watch_tick) > 0 && now - last >= 1000000000ull && now - last < (uint64_t)g_watch_stall * 1000000000ull
               && dumps < 3 && dumped_for != last && (!last_dump || now - last_dump >= 10000000000ull)) { dumps++; last_dump = now; dumped_for = last; crash_dump_now("progress stalled for over 1 second"); } }
+        // 3DECKER-NX: DM_SAME_DUMP=<s>: the game presents on, but with the same number of draws a frame for s seconds: dump the threads, and once more 5 s later
+        if (g_same_dump_s && g_same_sig) {
+            uint64_t f = 0, d = 0, dur = 0; double per = 0; g_same_sig(&f, &d);
+            if (same_dump_step(&same, now, f, d, (uint64_t)g_same_dump_s * 1000000000ull, &per, &dur)) {
+                char why[112]; snprintf(why, sizeof why, "%.1f draws a frame for %.1f s, frame %llu (dump %d of at most %d)", per, dur / 1e9, (unsigned long long)f, same.n, SD_MAX);
+                LOG("DM_SAME_DUMP: %s", why);
+                crash_dump_now(why);
+            }
+        }
         // PEANUTS: DM_STALL_DUMP
         // DM_STALL_DUMP=<s>: the game's presents stopped for s seconds while the app is in the foreground (sound and the overlay usually go on). Dump what every guest thread waits on and the host's
         // graphics wait points, without ending the game; again 10 s and 40 s into the same stall, so two dumps can be compared (a thread that spins shows its SVC count and CPU rising, a thread
@@ -398,7 +412,9 @@ void crash_install(void) {
     // PEANUTS: DM_STALL_DUMP
     const char *sdump = getenv("DM_STALL_DUMP");
     if (sdump && atoi(sdump) > 0) g_watch_dump_s = (unsigned)atoi(sdump);
-    if (watch || stall || g_watch_dump_s) {
+    const char *same = getenv("DM_SAME_DUMP");   // 3DECKER-NX
+    if (same && atoi(same) > 0) g_same_dump_s = (unsigned)atoi(same);
+    if (watch || stall || g_watch_dump_s || g_same_dump_s) {
         g_watch_stall = watch || stall ? (stall && atoi(stall) > 0 ? (unsigned)atoi(stall) : 15) : 0;
         atomic_store(&g_watch_last_ns, watch_now_ns());
         pthread_t th; if (pthread_create(&th, NULL, watchdog_main, NULL)) die("watchdog thread");
