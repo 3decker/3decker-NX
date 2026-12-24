@@ -61,6 +61,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | `build` → `game` | guard particle GPU readback count (+0x41a90) and zero uninitialized particle state (+0xec40, +0x37760) | rendering | gap | checked: disassembled +0xec40..+0xf000, +0x37468..+0x37764, +0x3f8e0..+0x3f964, +0x419d0..+0x41a90, +0x45ae4..+0x461c0 in 1.0.1 (v65536) | 1 | [Unravel Two](../../dm/games/0100E5D00CC0C000/README.md) | Unravel Two's particle compute shaders are missing from the Data.kit.0 shader library, so the GPU->CPU particle count readback buffer (+0x41a8c) holds unwritten pool floats (e.g. 0x3f424000); that overflows BuildSortArgs's k <<= 8 loop (+0x45f44) to 0 and corrupts the heap in 0x58-byte strides. +0xec40 and +0x37760 also fix uninitialized stack/bucket fields |
 | `build` → `game` | interval controller: the lower bound and the GPU-time path | frame rate | gap | judgement | 1 | [The Legend of Zelda: Breath of the Wild](../../dm/games/01007EF00011E000/README.md) | sead::GameFrameworkNx's interval controller in this build; Tears of the Kingdom shares sead but not this code |
 | `build` → `game` | job pool wake-up | race | gap | judgement | 1 | [FINAL FANTASY TACTICS - The Ivalice Chronicles](../../dm/games/010038B015560000/README.md) | a lost wake-up in the game's own job pool, not a host or SDK difference |
+| `game` → `engine` | model command pool rounded to its pool size | memory | gap | checked: 1.9.0 main in nxnative (a Mac probe with the model that crashed) | 1 | [The Legend of Zelda: Breath of the Wild](../../dm/games/01007EF00011E000/README.md) | the host's command records are smaller than the console's, so gsys's allocator adds bookkeeping the model's exactly sized heap has no room for |
 | `game` → `engine` | Monolith memory regions keep their lock | race | gap | judgement | 1 | [Xenoblade Chronicles 2](../../dm/games/0100E95004038000/README.md) | the engine makes its memory regions without a lock and fills them from four loader threads, which share one core on the Switch and run side by side here |
 | `build` → `game` | new game: InitSystem finishes before the first scene is made | race | gap | judgement | 1 | [Super Mario Odyssey](../../dm/games/0100000000010000/README.md) | two threads of one core and priority take turns on the Switch and run side by side on a phone, where they write the same unlocked resource tables |
 | `build` → `game` | offline start: nn::ssl::Context::Create answers success | runtime | gap | judgement | 1 | [Ultra Kaiju Monster Rancher](../../dm/games/01008E0019388000/README.md) | the game's network start-up gives up the whole start when it cannot make an SSL context, which only online play uses |
@@ -175,7 +176,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [Tales of Berseria Remastered](#tales-of-berseria-remastered) | 127 | 0 | 0 | 0 | 0 | `build` → `engine` |
 | [Tales of Berseria Remastered (Asian version)](#tales-of-berseria-remastered-asian-version) | 127 | 0 | 0 | 0 | 0 | `build` → `engine` |
 | [The Legend of Heroes: Trails into Reverie](#the-legend-of-heroes-trails-into-reverie) | 0 | 0 | 0 | 1 | 0 | `game` |
-| [The Legend of Zelda: Breath of the Wild](#the-legend-of-zelda-breath-of-the-wild) | 7 | 0 | 5 | 0 | 0 | `build` → `game` ×2 |
+| [The Legend of Zelda: Breath of the Wild](#the-legend-of-zelda-breath-of-the-wild) | 7 | 0 | 5 | 0 | 0 | `build` → `game` ×2, `game` → `engine` |
 | [The Legend of Zelda: Echoes of Wisdom](#the-legend-of-zelda-echoes-of-wisdom) | 0 | 0 | 0 | 0 | 1 | `build` → `game` |
 | [The Legend of Zelda: Link's Awakening](#the-legend-of-zelda-links-awakening) | 1 | 0 | 0 | 0 | 1 | `build` → `game` ×2 |
 | [The Legend of Zelda: Tears of the Kingdom](#the-legend-of-zelda-tears-of-the-kingdom) | 0 | 0 | 9 | 0 | 0 | `build` → `game`, `game` |
@@ -1856,10 +1857,11 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 
 ### The Legend of Zelda: Breath of the Wild
 
-[The Legend of Zelda: Breath of the Wild](../../dm/games/01007EF00011E000/README.md), `01007EF00011E000`, [patches.tsv](../../dm/games/01007EF00011E000/patches.tsv).
+[The Legend of Zelda: Breath of the Wild](../../dm/games/01007EF00011E000/README.md), `01007EF00011E000`, [patches.tsv](../../dm/games/01007EF00011E000/patches.tsv), [patches.py](../../dm/games/01007EF00011E000/patches.py).
 
 - **`build` → `game`**, frame rate, gap, judgement: interval controller: the lower bound and the GPU-time path. Sead::GameFrameworkNx's interval controller in this build; Tears of the Kingdom shares sead but not this code
 - **`build` → `game`**, frame rate, blocked: frame-step stubs have no function-matched form yet, judgement: 60 fps frame step and render scale (ksys::VFR). The game's own frame code; the frame-step state page is general
+- **`game` → `engine`**, memory, gap, checked: 1.9.0 main in nxnative (a Mac probe with the model that crashed): model command pool rounded to its pool size. The host's command records are smaller than the console's, so gsys's allocator adds bookkeeping the model's exactly sized heap has no room for
 
 - **1.9.0 `main`** `cd57b23f…` ([patches.tsv:12](../../dm/games/01007EF00011E000/patches.tsv#L12))
   - cut `+0x112670c`: lower bound of the candidate interval: fmov s0,s11 (2.0) → fmov s0,s10 (1.0)
@@ -2165,7 +2167,7 @@ Each profile row that sets a host switch for its game, and each patch of a profi
 | [Super Mario Galaxy 2](../../dm/games/0100FD8022DAA000/README.md) | `DM_SPIN_EARLY` | choice | DM_SPIN_EARLY=1 for this game: the yield back-off starts after 0.5 ms of repeated yields instead of 2 ms (hle_thread.c spin_env, as DM_SPIN=backoff=250:500) | 3DECKER-NX, recommend any: Galaxy Z Fold6 (Adreno 750) A/B 2026-12-21: 60 % fewer yields, CPU 136 → 128 %, 60 fps unchanged | — |
 | [Xenoblade Chronicles: Definitive Edition](../../dm/games/0100FF500E34A000/README.md) | `DM_VK_TU_FLUSHALL` | repair | TU_DEBUG=flushall for Turnip: its caches flushed after every draw (GameActivity.settingsEnv; vka_dev.c logs it) | recommended on the Adreno 840 with Turnip Gen8 V39-patched (driverVersion 0x06863063) only: there the GPU stops in a late part of a normal field frame and the device is lost after 2 to 36 min, at 30 and at 60 fps (a player's phone and a Galaxy Z Fold 8); with the option the Fold played the same save for 44 min without it. The cause in the driver is not found | the recommend row goes once a run of 45 min in the Colony 9 field on that GPU and driver build (or the driver build that replaces it) has no GPU hang with the option off |
 
-### Profile code: 40 enhance, 7 repair
+### Profile code: 40 enhance, 8 repair
 
 | Game | Patch | Class | Why | Retired by |
 |---|---|---|---|---|
@@ -2184,6 +2186,7 @@ Each profile row that sets a host switch for its game, and each patch of a profi
 | [Animal Crossing: New Horizons](../../dm/games/01006F8002326000/README.md) | Animal Crossing: New Horizons' 60 fps variant (VARIANT_CUTS['60']: tmouh's ACNH 60 FPS + SpeedFix v1.4.5, speedfix60/main.tsv) | enhance | a 60 fps mod the player picks (a variant) | — |
 | [ASTRAL CHAIN](../../dm/games/01007300020FA000/README.md) | 60 fps frame step (112 sites) | enhance | 60 fps: the console runs it at 30 | — |
 | [Stray](../../dm/games/010075101EF84000/README.md) | rename bUseFixedFrameRate INI lookup key to xUseFixedFrameRate | enhance | 60 fps: the game's fixed 30 | — |
+| [The Legend of Zelda: Breath of the Wild](../../dm/games/01007EF00011E000/README.md) | model command pool rounded to its pool size | repair | the host's command records are smaller than the console's and the game's allocator then adds bookkeeping its exactly sized model heap has no room for (from nxnative; not run here) | command records sized as the console's where the game reads their size back |
 | [The Legend of Zelda: Breath of the Wild](../../dm/games/01007EF00011E000/README.md) | interval controller: the lower bound and the GPU-time path | enhance | sead's interval controller let to 60 fps: the console runs it at 30 | — |
 | [The Legend of Zelda: Breath of the Wild](../../dm/games/01007EF00011E000/README.md) | 60 fps frame step and render scale (ksys::VFR) | enhance | 60 fps and a render scale choice | — |
 | [Persona 5 Strikers](../../dm/games/0100801011C3E000/README.md) | 60 Hz gameplay timing and presentation | enhance | 60 fps through the game's own update-rate writers: the console runs it at 30 (profile from Polar, a Banana Native fork; untested here) | — |
