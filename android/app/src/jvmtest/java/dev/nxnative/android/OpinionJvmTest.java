@@ -6,6 +6,7 @@ public final class OpinionJvmTest {
 
     private static void due(String name, boolean off, String asked, long at, long installed, long updated, long now) {
         System.out.println(name + "\t" + Opinion.due(off, "1.8.0", asked, at, installed, updated, now));
+        System.out.println("why " + name + "\t" + Opinion.notDue(off, "1.8.0", asked, at, installed, updated, now));
     }
 
     public static void main(String[] args) {

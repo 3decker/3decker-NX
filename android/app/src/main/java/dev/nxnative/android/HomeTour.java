@@ -107,7 +107,7 @@ final class HomeTour {
         layer.addView(bubble, new FrameLayout.LayoutParams(w, ViewGroup.LayoutParams.WRAP_CONTENT));
         int[] at = {0};
         Runnable[] show = new Runnable[1];
-        Runnable close = () -> { decor.removeView(layer); showing = null; };
+        Runnable close = () -> { decor.removeView(layer); showing = null; if (a instanceof MainActivity) OpinionForm.again((MainActivity) a); };
         show[0] = () -> {
             int i = at[0];
             Stop s = stops.get(i);
@@ -140,6 +140,9 @@ final class HomeTour {
         showing = layer;
         layer.post(show[0]);
     }
+
+    /** Whether the tour is over this screen now (a fold takes it away with the old one) */
+    static boolean shows(Activity a) { return showing != null && showing.isAttachedToWindow() && showing.getContext() == a; }
 
     /** Whether the tour is on screen: Back closes it (MainActivity.onBackPressed) */
     static boolean back() {

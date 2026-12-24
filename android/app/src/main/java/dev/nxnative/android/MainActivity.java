@@ -155,7 +155,7 @@ public final class MainActivity extends Activity {
             if (homePlace != null && pageScroll() != null && pageScroll().isInTouchMode()) homePlace.restore(pageScroll());
             homePlace = null;
         }
-        if (resumed) { onResumeViews(); if (!settings) Ondevice.resume(this); }
+        if (resumed) { onResumeViews(); if (!settings) { Ondevice.resume(this); OpinionForm.again(this); } }
     }
 
     /** A game's settings page (a tap on its tile, GameSettings): a full page in place of Home; Back returns to Home */
@@ -231,7 +231,7 @@ public final class MainActivity extends Activity {
 
     @SuppressWarnings("deprecation")
     @Override public void onBackPressed() {
-        if (HomeTour.back()) return;   // 3DECKER-NX: the Home tour closes first
+        if (HomeTour.back()) { OpinionForm.again(this); return; }   // 3DECKER-NX: the Home tour closes first
         if (ReleasePage.back(this)) return;   // the release page over Home
         if (dev.peanuts.ui.SettingsPage.onBack(this)) return;   // PEANUTS: a tablet's Settings: from a section's page back to the tiles of the sections (dev.peanuts.ui.SettingsPage)
         if (advancedOpen) closeAdvanced();
@@ -655,6 +655,7 @@ public final class MainActivity extends Activity {
         super.onWindowFocusChanged(focus);
         awake();   // a focus change (a dialog came or went) moves the background again (dev.peanuts.ui.Ambient)
         if (focus) refreshSettings();   // back from a dialog (GPU driver, Folders, …)
+        if (focus) OpinionForm.again(this);   // 3DECKER-NX: Home was not free (a slow start, another window) when its turn came
     }
 
     @Override protected void onNewIntent(Intent i) {
@@ -755,7 +756,7 @@ public final class MainActivity extends Activity {
         // start would meet the backup). The session stays to be looked at the next time Home shows
         if (switchedStart) switchedStart = false;
         else AutoBackup.afterSession(this, games);
-        if (!AfterPlay.ask(this, games) && !MaliApkTip.offer(this) && !ApkTip.offer(this) && !SamsungTips.offer(this)) OpinionForm.later(this);   // 3DECKER-NX: "How did it run?" once after a session of 5 minutes or more; else, on a Mali or PowerVR GPU in another APK, the Mali APK once (MaliApkTip); else, on a Samsung, its game tools once
+        if (!AfterPlay.ask(this, games) && !MaliApkTip.offer(this) && !ApkTip.offer(this) && !SamsungTips.offer(this)) OpinionForm.later(this); else OpinionForm.notNow();   // 3DECKER-NX: "How did it run?" once after a session of 5 minutes or more; else, on a Mali or PowerVR GPU in another APK, the Mali APK once (MaliApkTip); else, on a Samsung, its game tools once
     }
 
     public void onResumeViews() {
