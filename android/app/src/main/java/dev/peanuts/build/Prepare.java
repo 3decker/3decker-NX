@@ -291,7 +291,6 @@ final class Prepare {
         // held, which it sends a client that binds: a game's builds share one job.json). A job the packer finished while the build got ready has neither
         Set<Long> earlier = earlier(updatedOf(job), firstRead);
         ownFile = file;   // the service's messages of this job only (Link.onMessage)
-        keeper = new JobKeeper(file, jobCopies(), Upstream.jobJson(job).toString(), SystemClock.elapsedRealtime(), this::log);
         bind();
         waitForPacker(p);
         long startedAt = System.currentTimeMillis();   // a pause job.json says was written before this start is the last run's (a Resume of a paused job)
@@ -307,6 +306,7 @@ final class Prepare {
         // 5. progress from job.json (and the service's messages while bound) until the job ends
         long lastChange = SystemClock.elapsedRealtime();
         BuildWatch.Watch w = new BuildWatch.Watch(SystemClock.uptimeMillis(), hangMs);   // the watchdog (watch below)
+        keeper = new JobKeeper(file, jobCopies(), Upstream.jobJson(job).toString(), SystemClock.elapsedRealtime(), this::log);
         String lastJson = null;
         while (!cancelled) {
             SystemClock.sleep(1000);
@@ -563,7 +563,6 @@ final class Prepare {
         // held, which it sends a client that binds: a game's builds share one job.json). A job the packer finished while the build got ready has neither
         Set<Long> earlier = earlier(updatedOf(job), firstRead);
         ownFile = file;   // the service's messages of this job only (Link.onMessage)
-        keeper = new JobKeeper(file, jobCopies(), Upstream.jobJson(job).toString(), SystemClock.elapsedRealtime(), this::log);
         bind();
         waitForPacker(p);
         long startedAt = System.currentTimeMillis();   // Android's record of the packer's end is looked up from here (watch)
@@ -579,6 +578,7 @@ final class Prepare {
         long lastChange = SystemClock.elapsedRealtime();
         // the same watchdog as a build's (watch): a build with mods that hangs held the queue for good, since the queue waits while one runs (issue #348 review)
         BuildWatch.Watch w = new BuildWatch.Watch(SystemClock.uptimeMillis(), hangMs);
+        keeper = new JobKeeper(file, jobCopies(), Upstream.jobJson(job).toString(), SystemClock.elapsedRealtime(), this::log);
         String lastJson = null;
         while (!cancelled) {
             SystemClock.sleep(1000);
