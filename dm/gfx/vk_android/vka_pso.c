@@ -14,6 +14,7 @@
 #include "vka_psogate.h"
 #include "vka_zonly.h"   // PEANUTS: DM_VK_DEPTH_ONLY_BLEND
 #include "vka_psoguard.h"   // PEANUTS: the preparing step leaves out a program a killed run ended in, and stops under a MemAvailable floor
+#include "vka_psocrash.h"   // 3DECKER-NX: pipelines the driver crashed on in earlier runs
 #include "vka_pwquiesce.h"  // PEANUTS: pause detached vk-prewarm workers during pp_prepare so shader modules can be dropped safely
 #include "vka_psosync.h"   // PEANUTS: the draws that are not skipped while their pipeline is made in the background (vka_gfx_pipeline_now, below)
 #include "vka_ppcover.h"   // PEANUTS: the pixel-input cover pairs left out of the preparing step
@@ -605,7 +606,7 @@ static const char *stage_name(VkShaderStageFlagBits b) { return b == VK_SHADER_S
 // Pipelines being made now (whole pipelines, any thread): the watchdog's dump names them (vka_pso_wait_dump), so a stop inside the driver's compiler says which shaders
 // (a frame-pointer backtrace ends in the stripped driver). Slots are claimed with a compare-and-swap; a build that finds none full is simply not listed
 enum { NBUILD = 16 };
-static struct { _Atomic pid_t tid; _Atomic uint64_t t0, vs, fs; const char *_Atomic what; } g_build[NBUILD];
+static struct { _Atomic pid_t tid; _Atomic uint64_t t0, vs, fs, px; const char *_Atomic what; } g_build[NBUILD];   // px: 3DECKER-NX, px_hash of a whole pipeline (0: not remembered)
 static void vka_pso_wait_dump(void) {
     uint64_t t = now_ns(); int n = 0;
     for (int i = 0; i < NBUILD; i++) { pid_t id = atomic_load(&g_build[i].tid); if (!id) continue; n++;
@@ -613,9 +614,37 @@ static void vka_pso_wait_dump(void) {
                 (unsigned long long)atomic_load(&g_build[i].vs), (unsigned long long)atomic_load(&g_build[i].fs)); }
     if (!n) fprintf(stderr, "[dm] [vk] no pipeline being made\n");
 }
+// 3DECKER-NX: the pipelines this driver crashed on in earlier runs (vka_psocrash.h). DM_VK_PSO_CRASH_MEMO=1 (restart; default 0)
+static int g_px_fd = -1, g_px_n; static uint64_t g_px[VKPX_MAX]; static pthread_once_t g_px_once = PTHREAD_ONCE_INIT;
+static void px_open(void) {
+    if (!VKA_ENV("DM_VK_PSO_CRASH_MEMO", 0) || !g_pc_path[0]) return;
+    char p[1100]; snprintf(p, sizeof p, "%s.crashed", g_pc_path);
+    const char *b = getenv("DM_BUILD_COMMIT"); uint64_t w[VKPX_HEAD + VKPX_MAX], tag = vkpx_hash(VKPX_SEED, b ? b : "", b ? strlen(b) : 0);
+    tag = vkpx_hash(tag, V.props.pipelineCacheUUID, VK_UUID_SIZE); tag = vkpx_hash(tag, &V.props.driverVersion, sizeof V.props.driverVersion);
+    int fd = open(p, O_RDWR | O_CREAT | O_APPEND | O_CLOEXEC, 0600); if (fd < 0) return;
+    ssize_t got = pread(fd, w, sizeof w, 0); int n = vkpx_load(w, got > 0 ? (size_t)got / 8 : 0, tag, g_px);
+    if (n < 0) { uint64_t h[VKPX_HEAD] = {VKPX_MAGIC, tag}; if (ftruncate(fd, 0) || write(fd, h, sizeof h) != (ssize_t)sizeof h) { close(fd); return; } n = 0; }
+    g_px_n = n; g_px_fd = fd;
+    if (n) VLOG("%d crash(es) of the driver's compiler in earlier runs: a pipeline it crashed on once is made without optimization, twice or more is left out (DM_VK_PSO_CRASH_MEMO=0: made as before)", n);
+}
+// What the driver compiles: the stages, their fetch layout and the state it bakes in (a shader pair can crash with one vertex layout and compile with another)
+static uint64_t px_hash(const pstate *P, vka_shader *const sh[VKA_NSTAGE]) {
+    uint64_t h = VKPX_SEED;
+    for (int i = 0; i < VKA_NSTAGE; i++) { uint64_t k = sh[i] ? sh[i]->key : 0; h = vkpx_hash(h, &k, sizeof k); }
+    if (P->ci.pVertexInputState) {
+        h = vkpx_hash(h, P->vi.pVertexBindingDescriptions, P->vi.vertexBindingDescriptionCount * sizeof *P->vi.pVertexBindingDescriptions);
+        h = vkpx_hash(h, P->vi.pVertexAttributeDescriptions, P->vi.vertexAttributeDescriptionCount * sizeof *P->vi.pVertexAttributeDescriptions);
+    }
+    uint32_t s[4] = {(uint32_t)P->ms.rasterizationSamples, (uint32_t)P->ri.depthAttachmentFormat, (uint32_t)P->ri.stencilAttachmentFormat, P->mesh ? 0u : (uint32_t)P->ia.topology};
+    h = vkpx_hash(h, s, sizeof s); h = vkpx_hash(h, P->cf, P->ri.colorAttachmentCount * sizeof *P->cf);
+    h = vkpx_hash(h, P->cb, P->bs.attachmentCount * sizeof *P->cb);
+    return h ? h : 1;
+}
 // The crash report of a fault inside the driver's compiler: which pipeline this thread was making (the driver is stripped, and its frames carry no frame pointers)
 static void build_explain(void *addr) {
     (void)addr; pid_t me = gettid();
+    for (int i = 0; i < NBUILD; i++) if (atomic_load(&g_build[i].tid) == me && g_px_fd >= 0 && atomic_load(&g_build[i].px)) {   // 3DECKER-NX (a signal handler: write only)
+        uint64_t h = atomic_load(&g_build[i].px); (void)!write(g_px_fd, &h, sizeof h); }
     for (int i = 0; i < NBUILD; i++) if (atomic_load(&g_build[i].tid) == me)
         fprintf(stderr, "[dm] fault vk: this thread was making a %s: shaders %016llx %016llx\n", atomic_load(&g_build[i].what),
                 (unsigned long long)atomic_load(&g_build[i].vs), (unsigned long long)atomic_load(&g_build[i].fs));
@@ -626,7 +655,7 @@ static void build_reg(void) { crash_set_wait_dump(vka_pso_wait_dump); dm_fault_e
 static int build_begin(const char *what, uint64_t vs, uint64_t fs) {
     static pthread_once_t o = PTHREAD_ONCE_INIT; pthread_once(&o, build_reg);
     for (int i = 0; i < NBUILD; i++) { pid_t z = 0; if (atomic_compare_exchange_strong(&g_build[i].tid, &z, -1)) {
-        atomic_store(&g_build[i].what, what); atomic_store(&g_build[i].vs, vs); atomic_store(&g_build[i].fs, fs); atomic_store(&g_build[i].t0, now_ns()); atomic_store(&g_build[i].tid, gettid()); return i; } }
+        atomic_store(&g_build[i].what, what); atomic_store(&g_build[i].vs, vs); atomic_store(&g_build[i].fs, fs); atomic_store(&g_build[i].px, 0); atomic_store(&g_build[i].t0, now_ns()); atomic_store(&g_build[i].tid, gettid()); return i; } }
     return -1;
 }
 // Shaders (pre-rasterization or compute keys) whose build took a second (VKPG_HEAVY_MS) or more on this driver, kept beside its pipeline cache (<cache file>.heavy, a hex key
@@ -685,6 +714,16 @@ void vka_pso_builds_log(void) {
 // The whole pipeline (optimized), with creation feedback (core in 1.3) for the line of a slow one: whether the pipeline cache had it and each stage's share. how: NULL = on the
 // frame path (counted as the frame's), else where it was made (" in the background", " (prewarm)")
 static VkPipeline full_pipeline(pstate *P, vka_shader *const sh[VKA_NSTAGE], const char *how) {
+    pthread_once(&g_px_once, px_open);   // 3DECKER-NX begin: DM_VK_PSO_CRASH_MEMO
+    uint64_t px = g_px_fd >= 0 ? px_hash(P, sh) : 0;
+    if (px && g_px_n) {
+        enum vkpx_act act = vkpx_action(g_px, g_px_n, px); static _Atomic int told; const vka_shader *v = P->mesh ? sh[7] : sh[0];
+        if (act != VKPX_NORMAL && atomic_fetch_add(&told, 1) < 16)
+            VRED("graphics pipeline (%s %016llx fragment %016llx): the driver crashed on it in %s; %s", P->mesh ? "mesh" : "vertex", v ? (unsigned long long)v->key : 0ull, sh[1] ? (unsigned long long)sh[1]->key : 0ull,
+                 act == VKPX_SKIP ? "two runs or more" : "an earlier run", act == VKPX_SKIP ? "left out, its draws are skipped" : "made without optimization");
+        if (act == VKPX_SKIP) { pthread_mutex_lock(&g_mu); g_nfail++; pthread_mutex_unlock(&g_mu); return VK_NULL_HANDLE; }
+        if (act == VKPX_PLAIN) P->ci.flags |= VK_PIPELINE_CREATE_DISABLE_OPTIMIZATION_BIT;
+    }   // 3DECKER-NX end
     VkPipelineCreationFeedback fb_all = {0}, fb_st[5]; memset(fb_st, 0, sizeof fb_st);
     VkPipelineCreationFeedbackCreateInfo fbi = {VK_STRUCTURE_TYPE_PIPELINE_CREATION_FEEDBACK_CREATE_INFO, .pNext = P->ci.pNext, .pPipelineCreationFeedback = &fb_all,
                                                 .pipelineStageCreationFeedbackCount = P->ns, .pPipelineStageCreationFeedbacks = fb_st};
@@ -693,6 +732,7 @@ static VkPipeline full_pipeline(pstate *P, vka_shader *const sh[VKA_NSTAGE], con
     VkPipeline p = VK_NULL_HANDLE;
     const vka_shader *pre0 = P->mesh ? sh[7] : sh[0];
     int bslot = build_begin("whole graphics pipeline", pre0 ? pre0->key : 0, sh[1] ? sh[1]->key : 0);
+    if (bslot >= 0) atomic_store(&g_build[bslot].px, px);   // 3DECKER-NX
     VkResult r = vk.vkCreateGraphicsPipelines(V.dev, g_pc, 1, &P->ci, NULL, &p);
     build_end(bslot);
     P->ci.pNext = fbi.pNext;
