@@ -45,4 +45,4 @@ shader_note	Bayonetta shaders
 
 # ---- Options ----
 # report 551: Arm's r44p1 driver (Mali-G615) crashes compiling the pair 32629b34df8bb950 / 227d1acfeccfa9e1 at every start. README.md, Android
-option	DM_VK_PSO_CRASH_MEMO	Driver crash guard	Remembers a graphics program that made the phone's graphics driver crash. The next start prepares it another way, and if it crashes again the game goes on without that object. For a game that closes at the same place every time. Untested. Restart the game to apply.	restart
+option	DM_VK_PSO_CRASH_MEMO	Driver crash guard	Remembers a graphics program that made the phone's graphics driver crash. The next start prepares it another way. If it crashes again, the game goes on without that object. For a game that always closes at the same place. Untested. Restart to apply.	restart

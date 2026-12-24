@@ -17,7 +17,7 @@ import java.util.Set;
 final class GcPads {
     private GcPads() {}
 
-    private static final String PREFS = "gc_pads", LAST = "last";
+    private static final String PREFS = dev.peanuts.PrefsFiles.GC_PADS, LAST = "last";
 
     static void beforeGame(Context c) {
         File ext = c.getExternalFilesDir(null);
