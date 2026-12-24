@@ -2409,6 +2409,23 @@
  },
  "entries": [
   {
+   "id": "next-borrar-preparacion",
+   "version": "next",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un botón borra todo lo que dejó la preparación de un juego, para empezar desde cero: \"Borrar esta preparación…\", en la página del juego (Preparar) y junto a una preparación que se detuvo. Antes te dice qué se borra y cuánto ocupa. Tus partidas, tus archivos originales, mods y trucos se quedan.",
+    "pt": "Um botão apaga tudo o que a preparação de um jogo deixou, para começar do zero: \"Limpar esta preparação…\", na página do jogo (Preparar) e junto a uma preparação que parou. Antes ele diz o que será apagado e quanto ocupa. Seus saves, arquivos originais, mods e trapaças ficam.",
+    "en": "One button clears everything a game's build left, to start from the beginning: \"Clear this build…\", on the game's page (Build) and beside a build that stopped. It first says what goes and how big it is. Your saves, original files, mods and cheats stay."
+   },
+   "area": "ajustes"
+  },
+  {
    "id": "1.8.0-zelda-totk-ultramano-retroceso",
    "version": "1.8.0",
    "date": "2026-12-24",
@@ -3990,23 +4007,6 @@
     "en": "Some games that look up their own functions at start now find them. Not tested on a phone."
    },
    "area": "app"
-  },
-  {
-   "id": "1.8.0-borrar-preparacion",
-   "version": "1.8.0",
-   "date": "-",
-   "games": [],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Un botón borra todo lo que dejó la preparación de un juego, para empezar desde cero: \"Borrar esta preparación…\", en la página del juego (Preparar) y junto a una preparación que se detuvo. Antes te dice qué se borra y cuánto ocupa. Tus partidas, tus archivos originales, mods y trucos se quedan.",
-    "pt": "Um botão apaga tudo o que a preparação de um jogo deixou, para começar do zero: \"Limpar esta preparação…\", na página do jogo (Preparar) e junto a uma preparação que parou. Antes ele diz o que será apagado e quanto ocupa. Seus saves, arquivos originais, mods e trapaças ficam.",
-    "en": "One button clears everything a game's build left, to start from the beginning: \"Clear this build…\", on the game's page (Build) and beside a build that stopped. It first says what goes and how big it is. Your saves, original files, mods and cheats stay."
-   },
-   "area": "ajustes"
   },
   {
    "id": "1.8.0-ayuda-por-problema",
