@@ -3609,6 +3609,23 @@
    ]
   },
   {
+   "id": "1.8.0-driver-830-r4",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En teléfonos con Adreno 830 (como el Galaxy S25), la app recomienda Turnip v27.0.0-R4-patched en vez del driver del sistema: es el que mejor resultado da en los reportes de jugadores. Tu driver actual no cambia.",
+    "pt": "Em celulares com Adreno 830 (como o Galaxy S25), o app recomenda o Turnip v27.0.0-R4-patched em vez do driver do sistema: é o que dá melhor resultado nos relatos de jogadores. Seu driver atual não muda.",
+    "en": "On phones with an Adreno 830 (such as the Galaxy S25), the app recommends Turnip v27.0.0-R4-patched instead of the system driver: it does best in players' reports. Your current driver does not change."
+   },
+   "area": "ajustes"
+  },
+  {
    "id": "1.8.0-disgaea-4-sonido",
    "version": "1.8.0",
    "date": "-",
