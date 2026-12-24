@@ -18,3 +18,8 @@ On a Samsung Galaxy Z Fold 6 (Adreno 750, Snapdragon 8 Gen 3, Android 17), with 
 | Super Mario 3D Land (.cia) | 3DS | Azahar | Starts from All consoles | 1.5.8 |
 | Paper Mario: The Thousand-Year Door, Princess Peach Showtime!, Super Mario 3D World + Bowser's Fury, Super Mario Bros. Wonder, Super Mario RPG | Switch | Turnip | 75 s each at 60 fps | 1.5.7 |
 | Super Mario Maker 2 | Switch | Balemuni Apex v2 (Turnip) | Prepared on the phone with update 3.0.3; plays at 60 fps, a run of 4 and a half minutes with no error | 1.7.2 |
+| Super Mario Odyssey | Switch | Turnip | In play at 60 fps, prepared again for the save fix | 1.7.2 |
+| New Super Mario Bros. U Deluxe | Switch | Turnip | 60 fps | 1.7.2 |
+| Mario Kart World | Switch 2 | as the app picks | 12 of 12 starts with no crash; title screen at 26 to 35 fps | 1.7.2 |
+| Mario Kart Arcade GP and GP 2 (USA) | GameCube / Wii | Dolphin | Start without the camera error, the coin button works in both; a race played in GP | 1.7.2 |
+| Game Boy, Nintendo DS and Nintendo 64 picture settings | Other consoles | - | Stretch, fill, filters, resolution and colors | 1.7.2 |

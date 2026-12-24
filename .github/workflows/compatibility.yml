@@ -41,9 +41,12 @@ jobs:
       - name: List the reports
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api --paginate --slurp "repos/${{ github.repository }}/issues?labels=compatibility&state=all&per_page=100" > issues.json
+        run: |
+          gh api --paginate --slurp "repos/${{ github.repository }}/issues?labels=compatibility&state=all&per_page=100" > issues.json
+          # what players send from the app (public): without it the table keeps only the few issues of this repository
+          gh api --paginate --slurp "repos/3decker/3decker-NX-reports/issues?labels=works&state=all&per_page=100" > reports.json
       - name: Write the table
-        run: python3 main/tools/compat/compat_table.py issues.json COMPATIBILITY.md
+        run: python3 main/tools/compat/compat_table.py --team main/tools/compat/team_tested.md reports.json issues.json COMPATIBILITY.md
       - name: Commit it to the branch compatibility
         env:
           GH_TOKEN: ${{ github.token }}

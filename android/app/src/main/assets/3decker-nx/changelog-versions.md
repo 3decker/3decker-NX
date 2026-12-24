@@ -1,5 +1,32 @@
 # Changelog de 3decker-NX
 
+## 1.7.2 (2026-12-24)
+
+**Resumen:** Super Mario Maker 2 y otros cuatro juegos de Switch 1; Mario Kart Arcade GP y GP 2 arrancan y tienen botón de moneda; ajustes de imagen para Game Boy, Nintendo DS y Nintendo 64; Mario Kart World ya no se cierra al empezar por falta de memoria; la app avisa cuando un driver no es para tu GPU.
+
+### Nuevo
+- **Super Mario Maker 2** (Switch 1, actualización 3.0.3): 60 fps en una prueba corta en un Galaxy Z Fold6. Los niveles en línea no funcionan. Reporte #375.
+- **Cuatro juegos más de Switch 1, por probar:** Resident Evil 5, Demon Slayer: The Hinokami Chronicles, art of rally y Cardfight!! Vanguard Dear Days 2. Reportes #361, #486 y #488.
+- **Mario Kart Arcade GP y GP 2 (USA)**, en GameCube / Wii: ya no se detienen en el error de la cámara y hay un botón de moneda arriba. A acelera y acepta, B frena, y X, Y o Z usa el objeto.
+- **Ajustes de imagen de Game Boy, Nintendo DS y Nintendo 64** (Consolas, y el menú de pausa): estirar o llenar la pantalla, filtros Nítido, LCD y CRT, la resolución de Nintendo 64 y los colores de los juegos en blanco y negro de Game Boy.
+
+### Mejoras por juego
+- **Mario Kart World** (Switch 2): podía cerrarse a los pocos segundos de abrir con «el driver de GPU dejó de responder». En nuestra prueba pasó de 5 de cada 11 arranques a ninguno.
+- **Super Mario Odyssey** (Switch 1, en prueba): guardar ya no debería quedarse en «Guardando…».
+- **Streets of Rage 4** (Switch 1, en prueba): debería pasar del primer video. Todavía puede cerrarse al cargar la primera misión; seguimos buscando esa causa. Reportes #545 y #559.
+- **The Adventures of Elliot y Stellar Blade** (Switch 2, en prueba): un cambio para cuando «Preparar shaders» se detiene. Reporte #547.
+- **Apollo Justice: Ace Attorney Trilogy** (Switch 1, en prueba): el polvo para revelar huellas debería verse. Reporte #525.
+
+### Arreglos
+- **Switch 2 y las demás consolas:** con el teléfono en vertical o un plegable abierto, la barra de Android ya no tapa los botones.
+- **Consolas:** el botón Abrir queda siempre a la vista al elegir una consola.
+
+### Teléfonos
+- **Drivers:** si un driver es para otra familia de Adreno, la app avisa y solo lo usa si eliges Ignorar. Tu reporte lo dirá. Reporte #539.
+
+### Qué hacer al actualizar
+- Super Mario Odyssey pide prepararse otra vez; tus partidas se mantienen. Los demás juegos no necesitan nada.
+
 ## 1.7.1 (2026-12-23)
 
 **Resumen:** corrige el cierre de Breath of the Wild al terminar un santuario; Luigi's Mansion 2 HD y Pikmin 3 Deluxe arrancan con poca memoria de 32 bits; preparar Metroid Prime 4 necesita mucha menos memoria; 164 juegos más de Switch 1 para probar; la app puede crear tu carpeta de juegos; los reportes ya no muestran tu nombre de usuario.
