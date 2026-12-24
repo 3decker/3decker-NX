@@ -1,0 +1,9 @@
+games	0100309016E7A000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	695
+es	En teléfonos de 8 GB, «Ahorrar memoria» gasta un poco menos en todos los juegos. The Hinokami Chronicles todavía puede cerrarse al cargar por falta de memoria. No se ha probado en un teléfono.
+pt	Em celulares de 8 GB, "Economizar memória" gasta um pouco menos em todos os jogos. The Hinokami Chronicles ainda pode fechar ao carregar por falta de memória. Não foi testado em um celular.
+en	On 8 GB phones, "Save memory" uses a little less in every game. The Hinokami Chronicles can still close for lack of memory while it loads. Not tested on a phone.
+source	MemLevel.java SAVE on 8 GB; report 695
