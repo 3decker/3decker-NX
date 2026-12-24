@@ -2384,6 +2384,25 @@
    "area": "juego"
   },
   {
+   "id": "1.7.4-zelda-totk-s2-lluvia",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "0400F2C0115B6001"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nueva opción del juego, Rain and smoke textures, para cuando falta la lluvia o el humo. Está apagada y falta probarla en un teléfono.",
+    "pt": "Nova opção do jogo, Rain and smoke textures, para quando falta a chuva ou a fumaça. Está desligada e falta testar em um telefone.",
+    "en": "New game option, Rain and smoke textures, for when rain or smoke is missing. It is off and not tested on a phone yet."
+   },
+   "area": "juego"
+  },
+  {
    "id": "1.7.4-videos-h264-switch1",
    "version": "1.7.4",
    "date": "-",
@@ -2401,6 +2420,65 @@
     "en": "Some Switch 1 games could show no picture in their videos because the app did not pass on some data the video needs. Now it does. Not tried on a phone yet."
    },
    "area": "consolas"
+  },
+  {
+   "id": "1.7.4-s2-turnip-memoria-envios",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Las partidas largas de Switch 2 deberían gastar menos memoria con un controlador Turnip que perdía un poco en cada envío a la GPU. Falta probarlo en un teléfono.",
+    "pt": "As partidas longas de Switch 2 devem gastar menos memória com um driver Turnip que perdia um pouco a cada envio à GPU. Falta testar em um telefone.",
+    "en": "Long Switch 2 sessions should use less memory with a Turnip driver that lost a little at every GPU submission. Not tested on a phone yet."
+   },
+   "area": "drivers",
+   "driver": "Turnip"
+  },
+  {
+   "id": "1.7.4-s2-texturas-en-blanco",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En los juegos de Switch 2, una textura ya no debería quedar en blanco cuando el juego vuelve a crear la memoria donde estaba, ni cuando usa muchas texturas de tamaños distintos. Falta probarlo en un teléfono.",
+    "pt": "Nos jogos de Switch 2, uma textura não deve mais ficar em branco quando o jogo recria a memória onde ela estava, nem quando usa muitas texturas de tamanhos diferentes. Falta testar em um telefone.",
+    "en": "In Switch 2 games a texture should no longer go blank when the game makes the memory it was in again, or when it uses many textures of different sizes. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.7.4-s2-qualcomm-letras",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con el controlador de Qualcomm, los menús de los juegos de Switch 2 no deberían perder letras ni mostrar cuadros rayados. Falta probarlo en un teléfono.",
+    "pt": "Com o driver da Qualcomm, os menus dos jogos de Switch 2 não devem perder letras nem mostrar blocos listrados. Falta testar em um telefone.",
+    "en": "With the Qualcomm driver, the menus of Switch 2 games should not lose letters or show striped tiles. Not tested on a phone yet."
+   },
+   "area": "drivers",
+   "driver": "Qualcomm"
   },
   {
    "id": "1.7.4-re-requiem-preparar-parches",

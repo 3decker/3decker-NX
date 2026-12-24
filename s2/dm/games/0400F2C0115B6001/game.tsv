@@ -41,6 +41,9 @@ mem_stack	0x10000000
 app_pool	0x240000000
 sys_resource	0x4800000
 
+# 3DECKER-NX: the game registers its effect textures, which carry NVN's IMAGE flag, before their data is in memory (upstream Peanuts Native PR #3230, seen in the Switch 1 game)
+option	DM_VK_DIRTY_IMAGE	Rain and smoke textures	Loads effect textures the game fills late, if rain or smoke is missing. Untested. Restart the game after changing it.	restart
+
 # ---- Shader split ----
 shader_groups	/Banc/=banc /TexToGo/=textogo /Sound/=sound /UI/=ui /Pack/=pack /Model/=model /Voice/=voice /Phive/=phive /Bake/=bake /TerrainArc/=terrainarc /Cave/=cave /Effect/=effect /Logic/=logic /GrassStats/=grassstats /Event/=event /VolumeStats/=volumestats /AS/=as /Component/=component /AnimationEvent/=animationevent /Cull/=cull /Game/=game /CaveBounding/=cavebounding /Sequence/=sequence /CameraAnimation/=cameraanimation
 shader_note	The Legend of Zelda: Tears of the Kingdom – Nintendo Switch 2 Edition shaders

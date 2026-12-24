@@ -673,6 +673,7 @@ static int img_lists(const vka_img *a, VkFormat v) {   // the image's format lis
     return vkfl_has(&a->fl, a->f.vk, v);
 }
 static int vl_learn(VkFormat a, VkFormat b, uint32_t w, uint32_t h);
+int nvn_pool_registration_live(const tex_t *t, uint64_t gen);   // hle_nvn.c
 static pthread_mutex_t g_vlmu;
 static int same_shape(const vka_img *a, const tex_t *t, const vka_fmt *f, int learn) {   // learn = 0: a diagnostic's question (vka_cap_shared), nothing learned or logged
     if (a->mem != t->mem || a->d.target != t->d.target || a->d.width != t->d.width || a->d.height != t->d.height || a->d.depth != t->d.depth || a->d.levels != t->d.levels || a->d.samples != t->d.samples) return 0;
@@ -704,13 +705,13 @@ static int same_shape(const vka_img *a, const tex_t *t, const vka_fmt *f, int le
 // format and size takes the other format in its list (MUTABLE_FORMAT; that image loses UBWC). The pairs are kept in $DM_TEMP/vk_view_formats.txt, so the next run makes
 // the image right from its first use. Meanwhile the texture gets its own image (same_shape), and a view keeps the fallback to the image's own format ([RED]) for the life
 // of an image made before the pair was learned (its views are in use; replacing it would mean rebinding every view and descriptor); so it stays in a run without DM_TEMP,
-// once the table is full (64 pairs) or with 4 formats learned for that image format and size (VL_PER_IMAGE).
+// once the table is full (NVL pairs) or with 4 formats learned for that image format and size (VL_PER_IMAGE).
 // A pair is taken (learned, or read from the file) only when both formats are uncompressed colour formats (kind 0) of one texel size: a format list may hold only formats
 // compatible with the image's, and a bad pair in the file (an older build's, a hand edit) would break that rule on every image of its format in every run. The file is
 // written whole (a temporary file renamed over it), so a run that ends while writing leaves the old one. DM_VK_VIEW_LEARN=0: nothing learned or read (views in the image's
 // own format, as before)
 typedef struct { VkFormat a, b; uint32_t w, h; } vlearn;
-enum { NVL = 64 };
+enum { NVL = 2048 };   // 3DECKER-NX: 64 before (upstream Peanuts Native PR #3555): a game with many target sizes filled it, and every later view fell back to the image's own format
 static vlearn g_vl[NVL]; static int g_nvl, g_vl_loaded; static char g_vl_path[1024]; static pthread_mutex_t g_vlmu = PTHREAD_MUTEX_INITIALIZER;
 enum { VL_PER_IMAGE = VKFL_MAX };   // learned formats one image takes at most (vka_img.fl.x)   // under g_vlmu
 static int vl_bytes(VkFormat v) {   // bytes per texel of an uncompressed colour (kind 0..2) format of the textures (an image's own format or its sRGB view format), else 0
@@ -773,7 +774,7 @@ static int vl_learn(VkFormat a, VkFormat b, uint32_t w, uint32_t h) {   // calle
     int same = 0;
     for (int i = 0; i < g_nvl; i++) { if (g_vl[i].a == a && g_vl[i].b == b && g_vl[i].w == w && g_vl[i].h == h) return 0; same += g_vl[i].a == a && g_vl[i].w == w && g_vl[i].h == h; }
     if (g_nvl == NVL || same >= VL_PER_IMAGE) {
-        static int nr; if (nr++ < 4) VRED("learned view formats: VkFormat %d as a view of VkFormat %d (%ux%u) not learned: %s", b, a, w, h, same >= VL_PER_IMAGE ? "that image format and size has 4 already" : "the table is full (64 pairs)");
+        static int nr; if (nr++ < 4) VRED("learned view formats: VkFormat %d as a view of VkFormat %d (%ux%u) not learned: %s", b, a, w, h, same >= VL_PER_IMAGE ? "that image format and size has 4 already" : "the table is full");
         return 0;
     }
     g_vl[g_nvl++] = (vlearn){a, b, w, h};
@@ -1221,8 +1222,11 @@ static int storage_mode(const tex_t *t, const uint8_t *c, const vka_fmt *f, int 
     // those of nvn2_sampled_content and ft_add, which the merged change left out (its review): a texture in a pool (without one pf says nothing, and ft_add never
     // registered it), not linear, and no GPU-written image over its storage (a render target or copy destination sampled through another texture: its storage is
     // stale, and an upload would replace what the GPU drew). A compressed texture stays in: with empty storage it is uploaded from its (zero) storage either way
-    // (vka_tex_new, Vulkan cannot clear it), a GPU copy into it ends its tracking (gpu_owned), and left out, a CPU fill after its first sample would never be seen
-    else if (DM_GAME_TEX_DIRTY_UPLOAD && sampled && t->pool && !linear && !(d->flags & (NVN_TEXTURE_FLAGS_IMAGE | NVN_TEXTURE_FLAGS_COMPRESSIBLE | NVN_TEXTURE_FLAGS_SPARSE))
+    // (vka_tex_new, Vulkan cannot clear it), a GPU copy into it ends its tracking (gpu_owned), and left out, a CPU fill after its first sample would never be seen.
+    // 3DECKER-NX: DM_VK_DIRTY_IMAGE=1 takes a texture with the IMAGE flag too when its first use is a sample (upstream Peanuts Native PR #3230): Tears of the Kingdom gives its
+    // effect textures the flag and registers them before their data is in memory, so rain and smoke stayed cleared images
+    else if (DM_GAME_TEX_DIRTY_UPLOAD && sampled && t->pool && !linear && !(d->flags & (NVN_TEXTURE_FLAGS_COMPRESSIBLE | NVN_TEXTURE_FLAGS_SPARSE))
+             && (!(d->flags & NVN_TEXTURE_FLAGS_IMAGE) || VKA_ENV("DM_VK_DIRTY_IMAGE", 0))
              && !(pf & (NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS | NVN_MEMORY_POOL_FLAGS_VIRTUAL)) && !gpu_image_over(t->mem)) want = ST_TRACK;
     else if (!(d->flags & NVN_TEXTURE_FLAGS_COMPRESSIBLE) && t->pool && ((pf & (NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS | NVN_MEMORY_POOL_FLAGS_CPU_UNCACHED)) || nvn_flushed(t->mem, t->L.size))
              && mem_any_mapped(c, t)) want = ST_FILL;
@@ -3417,7 +3421,7 @@ static void img_orphans_out(uint64_t cur) {
         int reg = 0;
         for (int id = 1; id < g_ntreg && !reg; id++) {
             const treg_ent *te = &g_treg[id];
-            reg = te->t.serial == im->serial && !(te->t.pool && te->pgen && nvn_pool_live(te->t.pool, NULL, NULL) != te->pgen);
+            reg = te->t.serial == im->serial && !(te->t.pool && te->pgen && !nvn_pool_registration_live(&te->t, te->pgen));
         }
         if (vktl_orphan(cur, im->last_frame, im->gpu_owned, busy, pend, im->refs, 1, 1, reg)) { c[nc++] = im; bytes += im->bytes; }
     }
@@ -3840,7 +3844,7 @@ static void vka_tex_prune_locked(void) {
         for (int id = 1; id < g_ntreg; id++) {
             const treg_ent *te = &g_treg[id];
             if (!eager && !oot_light_atlas(te)) continue;
-            if (!te->t.serial || (te->t.pool && te->pgen && nvn_pool_live(te->t.pool, NULL, NULL) != te->pgen)) continue;   // (a finalized pool's slot has the null view: treg_dead)
+            if (!te->t.serial || (te->t.pool && te->pgen && !nvn_pool_registration_live(&te->t, te->pgen))) continue;   // (a finalized pool's slot has the null view: treg_dead)
             smap_ent *se = map_get(te->t.serial);
             if (se && se->im && se->im->pool_frame != cur_frame) { se->im->pool_frame = cur_frame; npool++; }
         }
@@ -4786,7 +4790,7 @@ static void dirty(int **list, int *n, int *cap, uint8_t **flag, int nslots, int 
 static void pfb_hit(int id, uint64_t frame, uint64_t fence, uint64_t read_frame, uint64_t read_fence) {
     if (id <= 0 || id >= g_ntreg || (uint32_t)id >= g_ntex_slots) return;
     const treg_ent *e = &g_treg[id];
-    if (!e->t.serial || e->img || (e->t.pool && e->pgen && nvn_pool_live(e->t.pool, NULL, NULL) != e->pgen)) return;   // (a storage image's ID is another table; a finalized pool's: null)
+    if (!e->t.serial || e->img || (e->t.pool && e->pgen && !nvn_pool_registration_live(&e->t, e->pgen))) return;   // (a storage image's ID is another table; a finalized pool's: null)
     g_pfb_hits++;
     smap_ent *se = map_get(e->t.serial); vka_img *im = se ? se->im : NULL;
     if (im) { if (im->last_frame < frame) im->last_frame = frame; if (im->last_fence < fence) im->last_fence = fence; if (im->pfb_frame < read_frame) im->pfb_frame = read_frame; }
@@ -5162,7 +5166,7 @@ static VkFormat img_view_learn(const treg_ent *e, vka_img *im) { return img_view
 // registered again is dirty again. pgen 0: its pool was not live at the registration (registered before the pool's Initialize, or after its Finalize): not dead by this
 // test, but storage_mode makes it zero texels while the pool is not live. The caller holds nvn_pool_use from this check until the image is made and uploaded
 static int treg_dead(int id, const treg_ent *e) {
-    int dead = e->t.pool && e->pgen && nvn_pool_live(e->t.pool, NULL, NULL) != e->pgen;
+    int dead = e->t.pool && e->pgen && !nvn_pool_registration_live(&e->t, e->pgen);   // (3DECKER-NX: a pool made again over the same storage keeps its textures)
     if (dead) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VLOGQ(tex, "texture ID %d (serial %llu, storage %p): its pool %p was finalized after the registration: null view", id, (unsigned long long)e->t.serial, (void *)e->t.mem, (const void *)e->t.pool); }
     return dead;
 }

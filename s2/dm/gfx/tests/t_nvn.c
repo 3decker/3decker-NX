@@ -1246,6 +1246,24 @@ int main(void) {
         g_shp_place = 1;
     }
 
+    // A texture ID can stay registered across a pool's Finalize and Initialize (#750).
+    {
+        pool_t storage = {.mem = poolmem, .size = 8192};
+        tex_t t = {.pool = &storage, .off = 4096, .mem = poolmem + 4096, .L.size = 4096};
+        nvn_pool_note(&storage);
+        uint64_t gen = nvn_pool_live(&storage, NULL, NULL);
+        pl_del(&storage);
+        EXPECT("finalized pool has no storage", 0, nvn_pool_registration_live(&t, gen));
+        nvn_pool_note(&storage);
+        EXPECT("recreated pool covers the last texture byte", 1, nvn_pool_registration_live(&t, gen));
+        storage.size--;
+        EXPECT("shorter pool cuts off the texture", 0, nvn_pool_registration_live(&t, gen));
+        storage.size = 8192;
+        storage.mem += 4096;
+        EXPECT("same address at a different offset", 0, nvn_pool_registration_live(&t, gen));
+        pl_del(&storage);
+    }
+
     printf("== %d checks, %d failed ==\n", g_n, g_fail);
     return g_fail != 0;
 }

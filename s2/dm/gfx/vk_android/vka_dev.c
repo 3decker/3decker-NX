@@ -113,6 +113,13 @@ static void fp_wrap_compiles(void) {
     if ((g_cgp = vk.vkCreateGraphicsPipelines)) vk.vkCreateGraphicsPipelines = fp_cgp;
     if ((g_ccp = vk.vkCreateComputePipelines)) vk.vkCreateComputePipelines = fp_ccp;
 }
+// 3DECKER-NX: the device's host allocations (DM_VK_DEV_ALLOC, restart; on with Turnip): a zero-size request is not a heap block (vka_devalloc.h; upstream Peanuts Native
+// PR #3091). DM_VK_HOSTMEM=1's counting allocator goes first
+#include "vka_devalloc.h"
+static void *VKAPI_CALL da_alloc(void *ud, size_t size, size_t align, VkSystemAllocationScope sc) { (void)ud; (void)sc; return vka_da_alloc(size, align); }
+static void *VKAPI_CALL da_realloc(void *ud, void *o, size_t size, size_t align, VkSystemAllocationScope sc) { (void)ud; (void)sc; return vka_da_realloc(o, size, align); }
+static void VKAPI_CALL da_free(void *ud, void *m) { (void)ud; vka_da_free(m); }
+static const VkAllocationCallbacks g_dev_alloc = {NULL, da_alloc, da_realloc, da_free, NULL, NULL};
 // Keep the device recipe (including all pointed-to data) for the hold's compiler.
 static VkDeviceCreateInfo g_dci;
 VkResult vka_hold_device(VkDevice *dev) { return vk.vkCreateDevice(V.pd, &g_dci, NULL, dev); }
@@ -359,7 +366,9 @@ static int init_once(void) {
     g_dci = (VkDeviceCreateInfo){VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO, .pNext = &f2, .queueCreateInfoCount = 1, .pQueueCreateInfos = &qci, .enabledExtensionCount = ndext, .ppEnabledExtensionNames = dext};
     V.driver_id = (int)pdr0.driverID;   // (kg_ioctl reads it: the driver makes its kernel context inside vkCreateDevice)
     void vka_kgsl_before(int has_ext), vka_kgsl_after(int has_hint); vka_kgsl_before(x_ph);   // the kernel contexts the device's queue gets (the KGSL floor below)
-    if ((r = vk.vkCreateDevice(V.pd, &g_dci, vka_hostmem_callbacks(), &V.dev))) { VRED("vkCreateDevice %d", r); return 0; }
+    const VkAllocationCallbacks *dac = vka_hostmem_callbacks();
+    if (!dac && VKA_ENV("DM_VK_DEV_ALLOC", V.driver_id == VK_DRIVER_ID_MESA_TURNIP)) dac = &g_dev_alloc;   // zero-size allocations
+    if ((r = vk.vkCreateDevice(V.pd, &g_dci, dac, &V.dev))) { VRED("vkCreateDevice %d", r); return 0; }
 #define D(f) vk.f = (PFN_##f)vk.vkGetDeviceProcAddr(V.dev, #f);
     VKA_DEVICE_FNS(D)
 #undef D
