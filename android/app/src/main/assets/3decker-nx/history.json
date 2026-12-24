@@ -2368,6 +2368,28 @@
    "area": "consolas"
   },
   {
+   "id": "1.7.4-metroid-prime-4-preparar-shaders",
+   "version": "1.7.4",
+   "date": "-",
+   "games": [
+    "010019A01E2F2000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparando shaders ya no debería empezar de cero en cada inicio: este juego tiene unos 130.000 y no caben todos. Ahora la app prepara una parte, la guarda y empieza el juego; el resto se prepara mientras juegas, así que algunas cosas pueden tardar un poco en aparecer. Falta probarlo en este juego.",
+    "pt": "Preparando shaders não deve mais começar do zero a cada início: este jogo tem cerca de 130.000 e nem todos cabem. Agora o app prepara uma parte, salva e inicia o jogo; o resto é preparado enquanto você joga, então algumas coisas podem demorar um pouco para aparecer. Falta testar neste jogo.",
+    "en": "Preparing shaders should no longer start from zero at every launch: this game has about 130,000 and they do not all fit. Now the app prepares a part, saves it and starts the game; the rest are made while you play, so some things may appear a little late. Not tested on this game yet."
+   },
+   "area": "juego",
+   "reports": [
+    617
+   ]
+  },
+  {
    "id": "1.7.3-yoshi-mas-graficos",
    "version": "1.7.3",
    "date": "2026-12-24",

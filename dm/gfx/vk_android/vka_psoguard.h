@@ -39,6 +39,41 @@ static inline size_t vkpg_absorb(const vkpg_inflight *f, uint64_t *list, size_t 
 static inline int vkpg_prep_full(uint64_t ram_mb, int prep, int draw_only) {
     return prep >= 2 || (!draw_only && ram_mb >= 10000);
 }
+// 3DECKER-NX: the parts cache's size. The driver's parts are 20-30 KB a program, the file is read whole at every start, and one of VKPG_PARTS_READ_MB or more is not read at
+// all, so a list that needs more than that never ends: Metroid Prime 4's 129,972 programs (a player's log, Turnip, 16 GB) wrote 714 MB for the first 30,280, the process
+// ended soon after, a later run took the file to 1103 MiB, and the start after that read none of it and began at the first program again. So, measured at each save:
+//  - a list that does not fit in a file that is read (at the rate of the last programs) ends at the budget (DM_VK_PSO_PREP_BUDGET_MB; 0 = no budget): the stamp says so
+//    and the later starts leave the rest of the profile's list to the draws. A list that fits is not cut, whatever its size;
+//  - any list ends at VKPG_PARTS_STOP_MB, with room for what is made until the next save.
+// The budget is about half of the programs that run had made when it ended, and under DM_VK_PSO_PARTS_KEEP_MB, so an app update keeps the file
+enum { VKPG_PARTS_READ_MB = 1024, VKPG_PARTS_STOP_MB = 896, VKPG_PARTS_BUDGET_MB = 384, VKPG_PREP_MAPS_PCT = 75 };
+// 1 = end the step: bytes in the cache, per bytes for each new program, left programs to go
+static inline int vkpg_parts_stop(uint64_t bytes, uint64_t per, uint64_t left, uint64_t budget_mb) {
+    if (!left) return 0;
+    if (bytes >= (uint64_t)VKPG_PARTS_STOP_MB << 20) return 1;
+    return budget_mb && bytes >= budget_mb << 20 && bytes + per * left >= (uint64_t)VKPG_PARTS_READ_MB << 20;
+}
+// How long until the next save (ns): every, or less when at the last interval's rate (grew bytes in took ns) the cache would by then be past the budget that ends the
+// step (left programs of per bytes do not fit: the count shown ends where the step does), or past what a start reads (64 MiB kept for the programs in progress; 30 s at least)
+static inline uint64_t vkpg_parts_wait(uint64_t bytes, uint64_t per, uint64_t left, uint64_t grew, uint64_t took, uint64_t every, uint64_t budget_mb) {
+    uint64_t b = budget_mb << 20, top = (uint64_t)(VKPG_PARTS_READ_MB - 64) << 20, min = 30000000000ull;
+    if (bytes < b && bytes + per * left >= (uint64_t)VKPG_PARTS_READ_MB << 20) { top = b; min = 1000000000ull; }
+    if (!grew || !took) return every;
+    double w = 1e9 + (bytes < top ? (double)(top - bytes) / (double)grew * (double)took : 0);
+    if (w >= (double)every) return every;
+    return w < (double)min ? (every < min ? every : min) : (uint64_t)w;
+}
+// The count the launcher shows as the step's end: total, or where the budget will end it when the list is far from fitting (half as much again as a file may hold: a
+// list near the limit may still fit, as the parts of later programs are smaller)
+static inline uint32_t vkpg_parts_total(uint64_t bytes, uint64_t per, uint32_t done, uint32_t total, uint64_t budget_mb) {
+    uint64_t b = budget_mb << 20;
+    if (!per || !b || done >= total || bytes + per * (total - done) < ((uint64_t)VKPG_PARTS_READ_MB << 20) / 2 * 3) return total;
+    uint64_t n = done + (bytes < b ? (b - bytes) / per : 0) + 1;
+    return n < total ? (uint32_t)n : total;
+}
+// 1 = end the step: the process's memory maps (count of max; max <= 0 or count < 0 = not known) are at pct of vm.max_map_count or more (0 = no check). The driver's
+// compiles leave maps behind (vka_psogate.h), and past the limit any allocation of the process fails: a thread of the step in the driver ends it with an abort
+static inline int vkpg_maps_full(long count, long max, int pct) { return pct > 0 && max > 0 && count >= 0 && count * 100 >= (long)pct * max; }
 // 1 = stop the step: MemAvailable (MiB; 0 = not known) is under the floor (0 = no check)
 static inline int vkpg_low_mem(uint64_t avail_mb, uint64_t floor_mb) { return floor_mb && avail_mb && avail_mb < floor_mb; }
 

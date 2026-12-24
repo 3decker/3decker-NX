@@ -2776,6 +2776,8 @@ For the system's graphics driver	Para el driver gráfico del sistema
 Play anyway: start the game now and prepare the rest next time	Jugar de todos modos: iniciar el juego ahora y preparar el resto la próxima vez
 Preparing shaders	Preparando shaders
 This happens once for each graphics driver. After that the game starts right away.	Esto pasa una vez por cada driver gráfico. Después el juego inicia de inmediato.
+This game has too many shaders to prepare them all. The rest are made while you play, so some things may appear a little late.	Este juego tiene demasiados shaders para prepararlos todos. El resto se prepara mientras juegas, así que algunas cosas pueden tardar un poco en aparecer.
+About {} minutes left. This game has too many shaders to prepare them all. The rest are made while you play, so some things may appear a little late.	Quedan unos {} minutos. Este juego tiene demasiados shaders para prepararlos todos. El resto se prepara mientras juegas, así que algunas cosas pueden tardar un poco en aparecer.
 About {} minutes left at this pace. Play anyway starts the game now and prepares the rest next time.	Quedan unos {} minutos a este ritmo. Jugar de todos modos inicia el juego ahora y prepara el resto la próxima vez.
 About {} hours left at this pace. Play anyway starts the game now and prepares the rest next time.	Quedan unas {} horas a este ritmo. Jugar de todos modos inicia el juego ahora y prepara el resto la próxima vez.
 Android keeps that button for itself.	Android se reserva ese botón.

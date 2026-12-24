@@ -34,6 +34,7 @@ public final class PrepareCover extends FrameLayout {
     private final TextView count, once;
     private final PrepEta eta = new PrepEta();   // 3DECKER-NX
     private int etaShown = -1;
+    private int lastDone, lastTotal; private boolean part, partShown;   // 3DECKER-NX: the list is cut: the host lowered its end while the count went on
     private final BananaBackgroundView back;
 
     private boolean skipped, closed;
@@ -135,6 +136,8 @@ public final class PrepareCover extends FrameLayout {
     public void set(int done, int total) {
         if (total <= 0 || skipped) return;
         if (done > total) done = total;
+        if (done < lastDone) part = false; else if (total < lastTotal && lastDone > 0) part = true;   // 3DECKER-NX: (a count that falls: another list)
+        lastDone = done; lastTotal = total;
         bar.setMax(total);
         bar.setProgress(done);
         Context c = getContext();   // 3DECKER-NX: in the app's language (es/pt), numbers as that language writes them
@@ -144,9 +147,11 @@ public final class PrepareCover extends FrameLayout {
         peanut.open(done / (float) total);
         int left = eta.minutes(android.os.SystemClock.uptimeMillis(), done, total);   // 3DECKER-NX: a long list says how long, and that the game can start now
         int say = left < 5 ? -1 : left < 120 ? left : (left + 30) / 60 * 60;
-        if (say != etaShown) {
-            etaShown = say;
-            once.setText(say < 0 ? Lang.any(c, "This happens once for each graphics driver. After that the game starts right away.")
+        if (say != etaShown || part != partShown) {
+            etaShown = say; partShown = part;
+            if (part) once.setText(say < 0 ? Lang.any(c, "This game has too many shaders to prepare them all. The rest are made while you play, so some things may appear a little late.")
+                    : Lang.format(c, "About {} minutes left. This game has too many shaders to prepare them all. The rest are made while you play, so some things may appear a little late.", say));
+            else once.setText(say < 0 ? Lang.any(c, "This happens once for each graphics driver. After that the game starts right away.")
                     : say < 120 ? Lang.format(c, "About {} minutes left at this pace. Play anyway starts the game now and prepares the rest next time.", say)
                     : Lang.format(c, "About {} hours left at this pace. Play anyway starts the game now and prepares the rest next time.", say / 60));
         }
