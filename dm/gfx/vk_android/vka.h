@@ -172,6 +172,7 @@ static inline void vka_fp_back(uint64_t was) { vka_fp_leave(was); }
 int vka_fp_guest(void);
 uint32_t vka_tbuf_align(uint32_t texel);   // 3DECKER-NX: the offset a texel buffer view of texel-byte elements must be a multiple of (vka_dev.c)
 int vka_ok(void);
+void vka_need_up(void);   // 3DECKER-NX: vka_init for a game that draws through NVN: without a device the run ends with its reason in the log (vka_need.h)
 struct AHardwareBuffer *vka_gl_ahb(uint64_t serial);   // PEANUTS: the AHardwareBuffer of an NVN texture made from a GL texture, acquired (the caller releases it); NULL for others (vka_gl.c)
 uint32_t vka_mem_type(uint32_t bits, VkMemoryPropertyFlags want, VkMemoryPropertyFlags avoid);
 VkResult vka_submit(VkCommandBuffer cb, uint64_t signal, uint32_t nwait, const VkSemaphore *wait, const uint64_t *wait_vals, const VkPipelineStageFlags *stages, VkSemaphore bin_signal);

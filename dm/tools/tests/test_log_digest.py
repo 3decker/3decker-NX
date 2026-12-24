@@ -419,7 +419,7 @@ class ErrorCatalogue(unittest.TestCase):
         for r in self.rows:
             with self.subTest(id=r['id']):
                 self.assertRegex(r['id'], r'^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$')
-                self.assertRegex(r['when'], r'^\^(?:crash|end) ', 'a row matches a crash fact or an end fact')
+                self.assertRegex(r['when'], r'^\^(?:(?:crash|end) |\(\?:crash \|end kind=)', 'a row matches a crash fact or an end fact')
                 for k in ('cause', 'player', 'do'):
                     self.assertTrue(r[k].endswith('.'), f'{k} must be one sentence ending with a period')
                     self.assertLessEqual(len(r[k]), 160, f'{k} is short')
@@ -428,6 +428,9 @@ class ErrorCatalogue(unittest.TestCase):
     def test_every_row_is_reached(self):
         """each row is the first match of at least one fact, so no row hides behind an earlier one"""
         facts = {
+            'needs-legacy-apk': 'crash sig=11 fault=maperr access=read pc=zero lr=host:libnxhost.so addr=null apk=legacy ready=fail',
+            'needs-mali-apk': 'end kind=host_fatal rule=vulkan-start android=exit_self status=43 apk=mali bg=0',
+            'vulkan-start': 'end kind=host_fatal rule=vulkan-start android=exit_self status=43 bg=0',
             'crash-mod': 'crash sig=11 fault=- access=- pc=game:main lr=mod:subsdk9 addr=null ready=pass',
             'crash-try-anyway': 'crash sig=11 fault=- access=- pc=game:main lr=game:main addr=null ready=fail',
             'crash-untested-version': 'crash sig=11 fault=- access=- pc=game:main lr=game:main addr=null version="0 (base)" supported="1.9.589692" ready=pass',
@@ -511,7 +514,7 @@ class ErrorCatalogue(unittest.TestCase):
         for lang in ('es', 'pt'):
             t = dict(x.split('\t', 1) for x in (REPO / f'android/app/src/main/assets/3decker-nx/i18n/{lang}.tsv').read_text(encoding='utf-8').split('\n') if '\t' in x and x[0] != '#')
             for r in self.rows:
-                if 'untested-version' not in r['id']: continue
+                if 'untested-version' not in r['id'] and r['id'] not in ('needs-legacy-apk', 'needs-mali-apk', 'vulkan-start'): continue
                 for k in ('cause', 'player', 'do'):
                     en = re.sub(r'\{\d\}', '{}', r[k])
                     self.assertIn(en, t, lang)

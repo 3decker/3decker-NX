@@ -191,6 +191,7 @@ void vka_signal_failed(uint64_t signal);   // a failed submission's timeline val
 static inline void vka_fp_back(uint64_t was) { vka_fp_leave(was); }
 int vka_fp_guest(void);
 int vka_ok(void);
+void vka_need_up(void);   // 3DECKER-NX: vka_init for a game that draws through NVN: without a device the run ends with its reason in the log (vka_need.h)
 PFN_vkGetInstanceProcAddr vka_gipa(void);
 void vka_fb_forget_view(VkImageView v);   // M10B-2: invalidate conventional VkFramebuffers referencing a destroyed view
 struct AHardwareBuffer *vka_gl_ahb(uint64_t serial);   // PEANUTS: the AHardwareBuffer of an NVN texture made from a GL texture, acquired (the caller releases it); NULL for others (vka_gl.c)

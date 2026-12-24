@@ -58,6 +58,9 @@ final class UpdateCheck {
     /** The release source of the app: GitHub's releases of REPO (the Forgejo form above is for an update.txt in a test app) */
     static final List<Source> SOURCES = Arrays.asList(github(REPO));
 
+    /** The latest release's page, where each APK can be downloaded */
+    static String latestPage() { return SOURCES.get(0).page + "/latest"; }
+
     /** One release: tag_name, draft, prerelease, body and its assets, and the source that listed it */
     static final class Release {
         final String tag, body; final boolean draft, prerelease; final List<Asset> assets; final Source source;

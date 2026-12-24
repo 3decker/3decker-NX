@@ -2475,6 +2475,28 @@
    "area": "ajustes"
   },
   {
+   "id": "1.8.1-app-android-12-apk-legacy",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app te dice qué APK necesitas si tu teléfono tiene Android 12. En la APK estándar los juegos de Switch necesitan Android 13: ahora el aviso lo explica antes de empezar y abre la página para bajar la APK Legacy (o la Mali). Si el juego no puede arrancar los gráficos, termina con un mensaje claro en vez de cerrarse de golpe.",
+    "pt": "O app diz de qual APK você precisa se o seu celular tem Android 12. No APK padrão os jogos de Switch precisam do Android 13: agora o aviso explica isso antes de começar e abre a página para baixar o APK Legacy (ou o Mali). Se o jogo não conseguir iniciar os gráficos, termina com uma mensagem clara em vez de fechar de repente.",
+    "en": "The app tells you which APK you need if your phone has Android 12. In the standard APK, Switch games need Android 13: the notice now says so before the start and opens the page to download the Legacy APK (or the Mali one). If a game cannot start its graphics, it ends with a clear message instead of closing suddenly."
+   },
+   "area": "app",
+   "reports": [
+    756,
+    769,
+    771
+   ]
+  },
+  {
    "id": "1.8.0-zelda-totk-ultramano-retroceso",
    "version": "1.8.0",
    "date": "2026-12-24",

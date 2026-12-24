@@ -36,7 +36,7 @@ enum ExitCause {
         String id = v.error == null ? "" : v.error.id;
         if (id.equals("crash-try-anyway") || id.equals("crash")) return v.error.fact.matches("crash .* (?:pc=|pc=system\\S* lr=)driver:.*") ? DRIVER : UNKNOWN;
         switch (id) {
-            case "crash-driver": return DRIVER;
+            case "crash-driver": case "vulkan-start": return DRIVER;
             case "crash-a32-heap-short": return SPACE_32;
             case "crash-game": case "crash-game-null": case "crash-game-unmapped": case "game-abort": case "game-break": return GAME;
             case "crash-host": case "crash-host-guest": return APP;

@@ -5871,3 +5871,16 @@ This game waits in the queue. Remove it from the queue first, then clear it.	Est
 A game is running. Close it first, then clear the build.	Hay un juego abierto. Ciérralo primero y luego borra la preparación.
 A game is being prepared now. Wait until it ends, then clear this one.	Se está preparando un juego ahora. Espera a que termine y luego borra este.
 A copy of this game's files is running. Wait until it ends, then clear the build.	Se están copiando archivos de este juego. Espera a que termine y luego borra la preparación.
+# The standard APK on Android 12 (ApkFit, dm/tools/errors.tsv needs-*-apk) and Vulkan that did not start (vulkan-start)
+This phone needs the Legacy APK	Este teléfono necesita la APK Legacy
+This phone needs the Mali APK	Este teléfono necesita la APK Mali
+This phone has Android 12. In the APK you have, Switch games need Android 13; the Legacy APK runs them on Android 12.	Este teléfono tiene Android 12. En la APK que tienes, los juegos de Switch necesitan Android 13; la APK Legacy los corre en Android 12.
+On the release page, get the APK with "legacy" in its name and install it over this app: your games and saves stay.	En la página de versiones, baja la APK que dice "legacy" en el nombre e instálala encima de esta app: tus juegos y partidas se quedan.
+This phone has Android 12. In the APK you have, Switch games need Android 13; the Mali APK runs them on Android 12.	Este teléfono tiene Android 12. En la APK que tienes, los juegos de Switch necesitan Android 13; la APK Mali los corre en Android 12.
+On the release page, get the APK with "mali" in its name and install it over this app: your games and saves stay.	En la página de versiones, baja la APK que dice "mali" en el nombre e instálala encima de esta app: tus juegos y partidas se quedan.
+If you try anyway, the game will most likely close at the start.	Si pruebas de todos modos, lo más probable es que el juego se cierre al empezar.
+The standard APK on Android 12, whose Vulkan loader is 1.1: the Switch engine needs 1.3 and did not start.	La APK estándar en Android 12, cuyo cargador de Vulkan es 1.1: el motor de Switch necesita 1.3 y no arrancó.
+This phone's GPU driver does not have the Vulkan the game needs, so the game could not start.	El driver de GPU de este teléfono no tiene el Vulkan que el juego necesita, así que el juego no pudo empezar.
+Vulkan did not start as the replay needs (the FATAL line says what was missing), and the host ended the run.	Vulkan no arrancó como lo necesita el motor gráfico (la línea FATAL dice qué faltaba), y la app terminó el juego.
+This phone's Android or its GPU driver does not have the Vulkan version the game needs, so nothing could be drawn.	El Android de este teléfono o su driver de GPU no tiene la versión de Vulkan que el juego necesita, así que no se podía dibujar nada.
+The game needs a newer Vulkan than this phone's Android or its GPU driver has. Try picking another GPU driver in Settings › GPU driver, or update the phone's Android.	El juego necesita un Vulkan más nuevo que el del Android de este teléfono o el de su driver de GPU. Prueba otro driver de GPU en Ajustes › Driver de GPU, o actualiza el Android del teléfono.
