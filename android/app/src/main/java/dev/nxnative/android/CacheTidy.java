@@ -9,7 +9,6 @@ import java.io.File;
  *   <li>a driver's cache (vk_pipelines-…-fp0.bin, its .lib, guest_vk_pipelines-….bin) not written for 45 days while another driver's cache of the same kind was
  *   written since: removed (the driver is not in use for this game any more). The newest cache of each kind always stays</li>
  * </ul>
- * A cache's session parts (.bin.d001…, vka_pcdelta.h) go with it; the last of them written is when that cache was last in use.
  * Pipeline lists (.keys) and everything else stay. No Android classes: the JVM test drives it
  */
 final class CacheTidy {
@@ -32,30 +31,14 @@ final class CacheTidy {
         return !base.endsWith("-fp0.bin");
     }
 
-    /** The cache a session part belongs to ("x.bin.d001": "x.bin"), null for any other file */
-    static String partOf(String n) {
-        return n.startsWith("vk_pipelines") && n.matches(".*\\.bin\\.d[0-9]{3}") ? n.substring(0, n.length() - 5) : null;
-    }
-
-    /** When a cache file or its stamp was last in use: itself or the newest part of its cache */
-    private static long used(File f, java.util.Map<String, Long> parts) {
-        String n = f.getName();
-        Long p = parts.get(n.endsWith(".lib") ? n.substring(0, n.length() - 4) : n);
-        return p == null ? f.lastModified() : Math.max(p, f.lastModified());
-    }
-
     /** Removes what goes from dir; the bytes freed */
     static long tidy(File dir, long now) {
         File[] fs = dir.listFiles();
         if (fs == null) return 0;
-        java.util.Map<String, Long> newest = new java.util.HashMap<>(), parts = new java.util.HashMap<>();
-        for (File f : fs) {
-            String of = partOf(f.getName());
-            if (of != null) parts.merge(of, f.lastModified(), Math::max);
-        }
+        java.util.Map<String, Long> newest = new java.util.HashMap<>();
         for (File f : fs) {
             String k = kind(f.getName());
-            if (k != null && !oldGeneration(f.getName())) newest.merge(k, used(f, parts), Math::max);
+            if (k != null && !oldGeneration(f.getName())) newest.merge(k, f.lastModified(), Math::max);
         }
         long freed = 0;
         for (File f : fs) {
@@ -63,15 +46,9 @@ final class CacheTidy {
             if (k == null || !f.isFile()) continue;
             boolean go = oldGeneration(n);
             Long top = newest.get(k);
-            long at = used(f, parts);
-            if (!go && top != null && at < top && now - at > OLD_MS) go = true;
+            if (!go && top != null && f.lastModified() < top && now - f.lastModified() > OLD_MS) go = true;
             long len = f.length();
             if (go && f.delete()) freed += len;
-        }
-        for (File f : fs) {
-            String of = partOf(f.getName());
-            long len = f.length();
-            if (of != null && !new File(dir, of).exists() && f.delete()) freed += len;
         }
         return freed;
     }

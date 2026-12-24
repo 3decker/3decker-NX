@@ -13,10 +13,6 @@ public final class CacheTidyJvmTest {
             {"vk_pipelines-turnip-fp0.bin", "1"},          // a driver not used for 99 days, another written since: goes
             {"vk_pipelines-fp0.bin", "99"},                // the newest of its kind: stays
             {"vk_pipelines-qcom-fp0.bin", "80"},           // 20 days old: stays
-            {"vk_pipelines-turnip-fp0.bin.d001", "1"},     // a part of the cache that goes: goes
-            {"vk_pipelines-oq-fp0.bin", "20"},             // 80 days old, but its last part was written yesterday: stays
-            {"vk_pipelines-oq-fp0.bin.d001", "21"},        // stays with it
-            {"vk_pipelines-oq-fp0.bin.d002", "99"},
             {"guest_vk_pipelines-turnip.bin", "2"},        // the only guest cache: stays
             {"vk_pipelines.keys", "1"},                    // a list, not a cache: stays
             {"save.dat", "1"},
