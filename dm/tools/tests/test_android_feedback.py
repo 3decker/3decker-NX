@@ -43,7 +43,8 @@ class Reports(unittest.TestCase):
             self.assertEqual(self.scrub(f'open /storage/emulated/0/My Own Game.{x} failed'), 'open <path><file> failed', x)
         for ip in ('fe80::1c2d:3eff:fe4f:5a6b', '2001:db8:85a3::8a2e:370:7334', 'fd12:3456:789a:1::1'):
             self.assertEqual(self.scrub(f'peer {ip} left'), 'peer <address> left')
-        for t in ('at 12:34:56', 'on 2026:12:23', 'frame 2048: 16.6 ms', 'main+0x2f00:0x10', 'std::abs', '12 GB free, 1.5 gba'):   # not addresses, not files
+        for t in ('at 12:34:56', 'on 2026:12:23', 'frame 2048: 16.6 ms', 'main+0x2f00:0x10', 'std::abs', '12 GB free, 1.5 gba',
+                  'game_version: 1.0.26.0', 'game versions: update 2228224 (1.0.26.0); runs 2228224 (1.0.26.0)', 'pack: made for version 2228224 (1.0.26.0), builds'):   # not addresses, not files
             self.assertEqual(self.scrub(t), t)
 
     def test_facts_stay(self):

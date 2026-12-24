@@ -415,7 +415,8 @@ final class Feedback {
      *  FILE took a whole clause, from the comma before it to ".nsp", and the report read "problema,<file> solamente") */
     private static final Pattern FILE_WORD = Pattern.compile("(?i)[^\\s<>/\\\\:;=,\"']*" + FILE_EXT);
     private static final Pattern MAIL = Pattern.compile("[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+");
-    private static final Pattern IP = Pattern.compile("\\b\\d{1,3}(?:\\.\\d{1,3}){3}(?::\\d+)?\\b");
+    // a game version of four numbers (1.0.26.0) in its own lines is no address: "game_version: ", "update 2228224 (", "made for version 2228224 (" (report #533)
+    private static final Pattern IP = Pattern.compile("(?<!game_version: )(?<!\\b(?:version|update|runs) \\d{1,10} \\()\\b\\d{1,3}(?:\\.\\d{1,3}){3}(?::\\d+)?\\b");
     /** 3DECKER-NX: an IPv6 address: a link's own (fe80::…), a home network's (fc, fd) or a public one (2…, at least four parts, so a date is not one) */
     private static final Pattern IP6 = Pattern.compile("(?i)(?<![\\w:])(?:fe80:(?:[0-9a-f]{0,4}:){1,6}|(?:2[0-9a-f]{3}|f[cd][0-9a-f]{2}):(?:[0-9a-f]{0,4}:){2,6})[0-9a-f]{1,4}(?![\\w:])");
     private static final Pattern MAC = Pattern.compile("(?i)\\b[0-9a-f]{2}(?::[0-9a-f]{2}){5}\\b");
