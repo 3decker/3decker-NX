@@ -2494,14 +2494,14 @@
     "0100CAC01C2E4000"
    ],
    "kind": "arreglo",
-   "status": "en prueba",
+   "status": "arreglado",
    "tier": [
     "todas"
    ],
    "text": {
-    "es": "Vuelve a arrancar la versión 1.0.4: el juego se cerraba al abrirlo por falta de memoria propia.",
-    "pt": "A versão 1.0.4 volta a abrir: o jogo fechava ao iniciar por falta de memória própria.",
-    "en": "Version 1.0.4 starts again: the game closed at start because it ran out of its own memory."
+    "es": "Ya no se cierra al arrancar la versión 1.0.4: el juego cargaba dos archivos grandes a la vez y se quedaba sin memoria. Ahora los carga uno después del otro.",
+    "pt": "A versão 1.0.4 não fecha mais ao iniciar: o jogo carregava dois arquivos grandes ao mesmo tempo e ficava sem memória. Agora carrega um depois do outro.",
+    "en": "Version 1.0.4 no longer closes at the start: the game loaded two large files at once and ran out of memory. Now it loads them one after the other."
    },
    "area": "juego"
   },

@@ -137,6 +137,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [Luigi's Mansion 3](#luigis-mansion-3) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [Mario Kart 8 Deluxe](#mario-kart-8-deluxe) | 318 | 231 | 0 | 0 | 0 | `build` → `game` |
 | [Metroid Dread](#metroid-dread) | 0 | 0 | 1 | 0 | 0 | `build` → unreviewed |
+| [Mighty Morphin Power Rangers: Rita's Rewind](#mighty-morphin-power-rangers-ritas-rewind) | 1 | 0 | 0 | 1 | 0 | `game` |
 | [Monster Hunter Rise](#monster-hunter-rise) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [Mortal Kombat 11](#mortal-kombat-11) | 2 | 0 | 0 | 0 | 0 | `build` → `game` |
 | [NBA 2K26](#nba-2k26) | 0 | 0 | 0 | 0 | 22 | `build` → `engine` ×2 |
@@ -1172,6 +1173,16 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 - **2.1.0 `main`** `646761f6…` ([patches.tsv:15](../../dm/games/010093801237C000/patches.tsv#L15))
   - frame step `+0x119a320`: cutscene frame time: the audio clock only below a 60 fps target (state page target fps; 0 and 30 = the original predicate)
 
+### Mighty Morphin Power Rangers: Rita's Rewind
+
+[Mighty Morphin Power Rangers: Rita's Rewind](../../dm/games/0100CAC01C2E4000/README.md), `0100CAC01C2E4000`, [patches.tsv](../../dm/games/0100CAC01C2E4000/patches.tsv).
+
+- **`game`**, memory, at goal, judgement: sprite sheet loader: three empty ticks after each sheet file. Two large sheet files loaded in ticks of one frame do not fit in the heap; how many ticks a frame takes depends on the speed of the machine
+
+- **1.0.4 `main`** `038a6f68…` ([patches.tsv:9](../../dm/games/0100CAC01C2E4000/patches.tsv#L9))
+  - cut `+0x9861c`: sprite sheet loader: after a sheet file, mov w9,#7; str w9,[x19,#0xce8] (three empty ticks) in place of a font index check that is always true there
+- **function-matched** (`main` of builds without CUTS): Rita's Rewind: a render pass between sprite sheet files: 1 function, 1 cut
+
 ### Monster Hunter Rise
 
 [Monster Hunter Rise](../../dm/games/0100B04011742000/README.md), `0100B04011742000`.
@@ -2161,7 +2172,7 @@ Each profile row that sets a host switch for its game, and each patch of a profi
 | [The Legend of Zelda: Tears of the Kingdom](../../dm/games/0100F2C0115B6000/README.md) | 60 fps frame step and render scale | enhance | 60 fps and a render scale choice | — |
 | [Xenoblade Chronicles: Definitive Edition](../../dm/games/0100FF500E34A000/README.md) | party follow above 30 fps: arrive speed-cut cap | enhance | party members follow at 60 fps as they do at 30: the console runs it at 30 | — |
 
-### Profile code, the game's own defects: 15 compat
+### Profile code, the game's own defects: 16 compat
 
 Patches of a defect in the game's own code that the console's scheduling or load timing makes rare and another device can lose. No host, translator or rewriter work retires them; their only open work is their binding (a build's offsets to a fingerprint of the game's function). Not repairs: they are not counted toward the repair target.
 
@@ -2181,4 +2192,5 @@ Patches of a defect in the game's own code that the console's scheduling or load
 | [Guilty Gear Strive](../../dm/games/0100AB401F136000/README.md) | offline recv packet construction: skip the online-subsystem calls on a null argument | the game's own online code calls through a null online-subsystem object when EOS is refused, which an offline console also refuses (profile from Polar, a Banana Native fork; untested here) |
 | [DOOM Eternal](../../dm/games/0100B1A00D8CE000/README.md) | RenderSubmit handoff: clear job handle and (fn, arg) before signaling/calling | the game's own handoff race: RenderSubmit (main+0x3298ff4) wakes the producer with blr x8 and only then clears the job handle ([x19+0x5b0]) and (fn, arg) ([x20]) that the woken producer may already have rewritten (unlocked stores in the game's code, main+0x3299044 and main+0x32b6c90); the producer runs on another core on Horizon too, so no host scheduling retires it |
 | [Cardfight!! Vanguard Dear Days 2](../../dm/games/0100B6F01DAF6000/README.md) | frame limiter and resource loader sleep instead of yielding | the game's own busy waits, cheap on the console and a whole big core on a phone (profile from nx2android, untested here) |
+| [Mighty Morphin Power Rangers: Rita's Rewind](../../dm/games/0100CAC01C2E4000/README.md) | sprite sheet loader: three empty ticks after each sheet file | the game's own loader: two large sheet files loaded in one frame do not fit in its heap, and whether they share a frame depends on how long the loading steps before them take, which no host can make the console's |
 | [Library Of Ruina](../../dm/games/0100E7A019246000/README.md) | start-up order: the option data is stored without waiting for the splash screen | the game's own start-up order (a null option model when its callback comes before the splash screen's end; profile from nx2android, untested here) |
