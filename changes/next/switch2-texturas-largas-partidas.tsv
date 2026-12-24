@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	rendimiento
+status	en prueba
+tier	todas
+es	Juegos de Switch 2: quitar una textura de la memoria cuesta menos en partidas largas (por ejemplo, en Mario Kart World). Todavía no se ha medido en un teléfono.
+pt	Jogos de Switch 2: tirar uma textura da memória custa menos em partidas longas (por exemplo, em Mario Kart World). Ainda não foi medido em um telefone.
+en	Switch 2 games: removing a texture from memory costs less in long sessions (for example, in Mario Kart World). Not measured on a phone yet.
+source	port of 7e0ecd1a8 to s2 (upstream PR #3645, Filip722)
