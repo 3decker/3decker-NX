@@ -33,6 +33,14 @@ test("bad ones are refused and not counted", async () => {
   assert.equal(w.points.length, 0);
 });
 
+test("the page's no-cors post: a text/plain body, its Origin and no app header", async () => {
+  const w = world(), plain = (ch, origin) => hit(req({ what: "visit", ch }, { "Content-Type": "text/plain;charset=UTF-8", ...(origin ? { Origin: origin } : {}) }), w, NOW);
+  for (const ch of ["app", "copiar", "qr", "otro"]) assert.equal((await plain(ch, PAGE_ORIGIN)).status, 204);
+  assert.deepEqual(w.points.map(p => p.blobs[1]), ["app", "copiar", "qr", "otro"]);
+  for (const o of ["https://other.test", "null", ""]) assert.equal((await plain("app", o)).status, 403);
+  assert.equal(w.points.length, 4);
+});
+
 test("CORS: the page's origin only", async () => {
   const pre = o => hitOptions(new Request("https://x.test/hit", { method: "OPTIONS", headers: { Origin: o } }));
   assert.deepEqual([pre(PAGE_ORIGIN).status, pre(PAGE_ORIGIN).headers.get("Access-Control-Allow-Origin"), pre(PAGE_ORIGIN).headers.get("Access-Control-Allow-Headers")], [204, PAGE_ORIGIN, "Content-Type"]);
