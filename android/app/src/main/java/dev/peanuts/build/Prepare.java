@@ -20,8 +20,6 @@ import org.json.JSONObject;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -91,6 +89,7 @@ final class Prepare {
     /** The build's percent by time (BuildPercent): the build service's for the whole build, else (a build with mods) Prepare's steps alone */
     private volatile BuildPercent percent = BuildPercent.prepareOnly();
     private volatile Link link;   // set on the main thread (bind, unbind), read by the build's thread (the stall rule, runEnded)
+    private JobKeeper keeper;   // this run's job while its file cannot be read, on the build's thread
     private volatile String logId;   // the game whose build log (BuildLog) this run's lines go to
 
     Prepare(Context c) { this.c = c.getApplicationContext(); }
@@ -136,6 +135,7 @@ final class Prepare {
         else try { id = Upstream.titleIdOf(dump); } catch (ReflectiveOperationException | RuntimeException e) { /* DumpCheck says what is wrong */ }
         if (id == null || id.isEmpty()) id = titleId;
         File jf = Upstream.jobFileOf(Upstream.workOf(dump, id));
+        JobKeeper.bringBack(jf, jobCopies(), this::log);   // a job file that was lost while its build ran: this build goes on from there
         boolean anyBuild = false;
         Object existing = null;
         if (jf.isFile()) {
@@ -291,6 +291,7 @@ final class Prepare {
         // held, which it sends a client that binds: a game's builds share one job.json). A job the packer finished while the build got ready has neither
         Set<Long> earlier = earlier(updatedOf(job), firstRead);
         ownFile = file;   // the service's messages of this job only (Link.onMessage)
+        keeper = new JobKeeper(file, jobCopies(), Upstream.jobJson(job).toString(), SystemClock.elapsedRealtime(), this::log);
         bind();
         waitForPacker(p);
         long startedAt = System.currentTimeMillis();   // a pause job.json says was written before this start is the last run's (a Resume of a paused job)
@@ -304,21 +305,15 @@ final class Prepare {
         }
         p.on(percent.hold(SystemClock.elapsedRealtime()), STEP_TEXT[0]);
         // 5. progress from job.json (and the service's messages while bound) until the job ends
-        // Allow a temporary read failure at any point, not just during the first 30 seconds.
-        long lastChange = SystemClock.elapsedRealtime(), lastReadable = lastChange;
+        long lastChange = SystemClock.elapsedRealtime();
         BuildWatch.Watch w = new BuildWatch.Watch(SystemClock.uptimeMillis(), hangMs);   // the watchdog (watch below)
         String lastJson = null;
         while (!cancelled) {
             SystemClock.sleep(1000);
-            String json = read(file);
             String fs = fromService;
-            if (fs != null && fromServiceAt > lastChange) json = fs;
-            if (json == null) {
-                if (SystemClock.elapsedRealtime() - lastReadable > 30000) { log("prepare: the job file went missing: " + file); throw new BuildListener.Failure("The build lost track of its progress. Tap Retry.", BuildListener.OTHER); }
-                continue;
-            }
-            lastReadable = SystemClock.elapsedRealtime();
-            if (!json.equals(lastJson)) { lastJson = json; lastChange = lastReadable; w.changed(SystemClock.uptimeMillis()); }
+            // the file, the packer's newer message, or the last good text while the file cannot be read (JobKeeper): the watchdog below looks at the packer meanwhile
+            String json = keeper.poll(fs != null && fromServiceAt > lastChange ? fs : null, SystemClock.elapsedRealtime(), packerHolds());
+            if (!json.equals(lastJson)) { lastJson = json; lastChange = SystemClock.elapsedRealtime(); w.changed(SystemClock.uptimeMillis()); }
             JSONObject o;
             try { o = new JSONObject(json); } catch (org.json.JSONException e) { continue; }
             String state = o.optString("state"), reason = o.optString("reason"), step = o.optString("step");
@@ -333,9 +328,11 @@ final class Prepare {
             if (state.equals("done")) {
                 log("prepare: the job is done");
                 p.on(percent.prepared(SystemClock.elapsedRealtime()), "Build finished");
+                keeper.restore();   // "done" by the packer's message alone: the file is read next
                 Object j = Upstream.jobRead(file);
                 note(Upstream.jobPack(j), o);
                 Upstream.addGame(c, j);
+                keeper.done();
                 return Upstream.jobPack(j);
             }
             if (state.equals("failed")) {
@@ -529,6 +526,7 @@ final class Prepare {
         // The variant's own work folder, not DumpCheck's fixed <dump>/../<id>-work convention (Job.create reads r.work directly)
         Upstream.resultWork(r, workDir);
         File jf = Upstream.jobFileOf(workDir);
+        JobKeeper.bringBack(jf, jobCopies(), this::log);   // as in run0
         Object job = null;
         long firstRead = -1;   // job.json's "updated" as this run first read it (as in run0)
         if (jf.isFile()) {
@@ -565,6 +563,7 @@ final class Prepare {
         // held, which it sends a client that binds: a game's builds share one job.json). A job the packer finished while the build got ready has neither
         Set<Long> earlier = earlier(updatedOf(job), firstRead);
         ownFile = file;   // the service's messages of this job only (Link.onMessage)
+        keeper = new JobKeeper(file, jobCopies(), Upstream.jobJson(job).toString(), SystemClock.elapsedRealtime(), this::log);
         bind();
         waitForPacker(p);
         long startedAt = System.currentTimeMillis();   // Android's record of the packer's end is looked up from here (watch)
@@ -577,21 +576,16 @@ final class Prepare {
             throw new BuildListener.Failure("Android did not let the build with mods start in the background. Nothing is lost. " + MODS_AGAIN, BuildListener.CANCELLED);
         }
         p.on(percent.hold(SystemClock.elapsedRealtime()), STEP_TEXT[0]);
-        long lastChange = SystemClock.elapsedRealtime(), lastReadable = lastChange;
+        long lastChange = SystemClock.elapsedRealtime();
         // the same watchdog as a build's (watch): a build with mods that hangs held the queue for good, since the queue waits while one runs (issue #348 review)
         BuildWatch.Watch w = new BuildWatch.Watch(SystemClock.uptimeMillis(), hangMs);
         String lastJson = null;
         while (!cancelled) {
             SystemClock.sleep(1000);
-            String json = read(file);
             String fs = fromService;
-            if (fs != null && fromServiceAt > lastChange) json = fs;
-            if (json == null) {
-                if (SystemClock.elapsedRealtime() - lastReadable > 30000) { log("prepare: the modded build's job file went missing: " + file); throw new BuildListener.Failure("The build with mods lost track of its progress. " + MODS_AGAIN, BuildListener.OTHER); }
-                continue;
-            }
-            lastReadable = SystemClock.elapsedRealtime();
-            if (!json.equals(lastJson)) { lastJson = json; lastChange = lastReadable; w.changed(SystemClock.uptimeMillis()); }
+            // the file, the packer's newer message, or the last good text while the file cannot be read (JobKeeper): the watchdog below looks at the packer meanwhile
+            String json = keeper.poll(fs != null && fromServiceAt > lastChange ? fs : null, SystemClock.elapsedRealtime(), packerHolds());
+            if (!json.equals(lastJson)) { lastJson = json; lastChange = SystemClock.elapsedRealtime(); w.changed(SystemClock.uptimeMillis()); }
             JSONObject o;
             try { o = new JSONObject(json); } catch (org.json.JSONException e) { continue; }
             String state = o.optString("state"), reason = o.optString("reason"), step = o.optString("step");
@@ -605,6 +599,7 @@ final class Prepare {
             String stage = st == null ? "" : st.optString("stage");
             if (state.equals("done")) {
                 p.on(percent.prepared(SystemClock.elapsedRealtime()), "Build with mods finished");
+                keeper.done();
                 return Upstream.jobPack(job);
             }
             if (state.equals("failed")) {
@@ -821,6 +816,7 @@ final class Prepare {
      * nothing behind the next game's back, and stops the build with what to do
      */
     private void watch(BuildWatch.Watch w, File file, String step, String stage, long startedAt, boolean mods) throws BuildListener.Failure {
+        if (mend(w, file, startedAt, mods)) return;
         long now = SystemClock.uptimeMillis();
         Link l = link;
         if (w.cpuDue(now)) w.cpu(now, BuildWatch.cpuTicks(PROC, packName()), TICKS);
@@ -860,6 +856,31 @@ final class Prepare {
         throw new BuildListener.Failure(what + " stopped making progress. " + goOn, BuildListener.STALLED);
     }
 
+    /** The app's copies of the jobs (JobKeeper), in its own storage */
+    private File jobCopies() { return new File(c.getNoBackupFilesDir(), "build-jobs"); }
+
+    /**
+     * 3DECKER-NX: a job.json that is, or was, out of reach while no packer runs the job (JobKeeper, report 651): written again from the app's copy, and the packer
+     * started again once, as a sticky restart would have (the job still says running, so PackService looks up how its process ended and takes fewer workers
+     * after an end for memory). A deleted folder, or a storage that stays away, ends the build with its own words. Whether it did something
+     */
+    private boolean mend(BuildWatch.Watch w, File file, long startedAt, boolean mods) throws BuildListener.Failure {
+        int todo = keeper.next(SystemClock.elapsedRealtime(), packerHolds());
+        if (todo == JobKeeper.NONE) return false;
+        if (todo == JobKeeper.RESTORE) return keeper.restore();
+        if (todo == JobKeeper.RESUME) {
+            log("prepare: the packer does not run the job since its file was out of reach (its last end: " + packerEnd(startedAt).text(null) + "): starting it again");
+            try { c.startForegroundService(Upstream.packStart(c, file)); }
+            catch (RuntimeException e) { log("PackService start refused: " + e); return false; }   // the watchdog ends the build with Resume
+            w.changed(SystemClock.uptimeMillis());
+            return true;
+        }
+        String again = mods ? MODS_AGAIN : "Tap Retry.";
+        log("prepare: the job file stays out of reach: " + keeper.why() + "; the packer's last end: " + packerEnd(startedAt).text(null));
+        if (todo == JobKeeper.FOLDER_GONE) throw new BuildListener.Failure("The folder with this build's working files was deleted during the build. " + again, BuildListener.OTHER);
+        throw new BuildListener.Failure("The app could not reach the storage with the game files for 2 minutes. Check that it is connected. " + again, BuildListener.OTHER);
+    }
+
     /**
      * Stops the packer's job for the watchdog (BuildWatch.end): kept as paused with reason (as its own Pause keeps it, so Resume goes on from there, and a
      * packer Android starts again runs only a job that is still running) and, with kill, the packer's processes ended, since its tool does not answer the
@@ -888,6 +909,8 @@ final class Prepare {
      */
     private void keepPaused(File jobFile, String reason, String detail) {
         if (jobFile == null) return;
+        JobKeeper k = keeper;
+        if (k != null && jobFile.equals(k.file)) k.restore();   // a lost file first, so Resume has a job to go on with
         try {
             Object j = Upstream.jobRead(jobFile);
             String st = Upstream.jobState(j);
@@ -918,10 +941,6 @@ final class Prepare {
 
     private static long ticks() {
         try { return Os.sysconf(OsConstants._SC_CLK_TCK); } catch (RuntimeException e) { return 100; }   // Linux's USER_HZ on every Android
-    }
-
-    private static String read(File f) {
-        try { return new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8); } catch (IOException e) { return null; }
     }
 
     // ---- The Messenger link to PackService (Ondevice.Panel's protocol: MSG_REGISTER with replyTo → MSG_STATE with "job" JSON and "alive") ----

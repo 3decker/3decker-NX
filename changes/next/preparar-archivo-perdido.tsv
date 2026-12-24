@@ -1,0 +1,9 @@
+games	*switch1
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	651
+es	La preparación ya no debería detenerse cuando el teléfono deja de dar acceso a sus archivos por un rato, algo que puede pasar con poca memoria. Ahora la app guarda una copia del avance, espera y sigue sola desde donde iba. Si no puede seguir, dice la causa. Todavía no se ha probado en un teléfono.
+pt	A preparação não deve mais parar quando o telefone deixa de dar acesso aos arquivos dela por um tempo, o que pode acontecer com pouca memória. Agora o app guarda uma cópia do andamento, espera e continua sozinho de onde estava. Se não puder continuar, diz a causa. Ainda não foi testado em um telefone.
+en	Preparing a game should no longer stop when the phone takes away access to its files for a while, which can happen when memory is low. The app now keeps a copy of the progress, waits and goes on by itself from where it was. If it cannot go on, it says why. Not tried on a phone yet.
+source	JobKeeper.java; Prepare.java mend

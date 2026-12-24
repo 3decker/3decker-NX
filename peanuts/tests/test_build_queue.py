@@ -18,9 +18,10 @@ import javarun  # noqa: E402  (UTF-8 javac/java and a timeout on every OS)
 REPO = Path(__file__).resolve().parents[2]
 APP = REPO / 'android/app/src'
 BUILD = APP / 'main/java/dev/peanuts/build'
-SRC = [BUILD / n for n in ('BuildQueue.java', 'BuildRequest.java', 'FileChoice.java', 'Reimport.java', 'BuildListener.java', 'BuildWatch.java')]
+SRC = [BUILD / n for n in ('BuildQueue.java', 'BuildRequest.java', 'FileChoice.java', 'Reimport.java', 'BuildListener.java', 'BuildWatch.java', 'JobKeeper.java')]
 TEST = APP / 'jvmtest/java/dev/peanuts/build/BuildQueueJvmTest.java'
 WATCH_TEST = APP / 'jvmtest/java/dev/peanuts/build/BuildWatchJvmTest.java'
+KEEPER_TEST = APP / 'jvmtest/java/dev/peanuts/build/JobKeeperJvmTest.java'
 
 
 def read(p):
@@ -31,9 +32,9 @@ def read(p):
 class QueueJvm(unittest.TestCase):
     def test_rules(self):
         with tempfile.TemporaryDirectory() as d:
-            c = javarun.run(['javac', '-Xlint:all,-serial', '-Werror', '-encoding', 'UTF-8', '-d', d] + [str(s) for s in SRC] + [str(TEST), str(WATCH_TEST)], capture_output=True, text=True)
+            c = javarun.run(['javac', '-Xlint:all,-serial', '-Werror', '-encoding', 'UTF-8', '-d', d] + [str(s) for s in SRC] + [str(TEST), str(WATCH_TEST), str(KEEPER_TEST)], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)
-            for cls in ('BuildQueueJvmTest', 'BuildWatchJvmTest'):
+            for cls in ('BuildQueueJvmTest', 'BuildWatchJvmTest', 'JobKeeperJvmTest'):
                 r = javarun.run(['java', '-cp', d, 'dev.peanuts.build.' + cls, d], capture_output=True, text=True, timeout=300)
                 self.assertEqual(r.returncode, 0, cls + ': ' + r.stderr)
                 self.assertEqual(r.stdout.strip(), 'ok', cls)
@@ -72,6 +73,19 @@ class Wiring(unittest.TestCase):
         self.assertIn('q.placeText(it)', s)
         self.assertIn('action("Cancel all", ACTION_CANCEL_ALL, 2)', s)
         self.assertIn('queueDone(q.readyCount() == total, q.summary(), cancelAll)', s)
+
+    def test_lost_job_file(self):
+        """A job.json out of reach (report 651): the build goes on with its copy, in both loops, and its watchdog keeps looking at the packer"""
+        self.assertNotIn('import android', read(BUILD / 'JobKeeper.java'))
+        p = read(BUILD / 'Prepare.java')
+        self.assertNotIn('lost track of its progress', p)
+        self.assertEqual(p.count('keeper = new JobKeeper(file, jobCopies(), '), 2)
+        self.assertEqual(p.count('String json = keeper.poll('), 2)
+        self.assertEqual(p.count('JobKeeper.bringBack(jf, jobCopies(), this::log);'), 2)
+        self.assertEqual(p.count('keeper.done();'), 2)
+        self.assertIn('if (mend(w, file, startedAt, mods)) return;', p)   # the watch, which both loops call
+        self.assertLess(p.index('JobKeeper.bringBack(jf'), p.index('Upstream.dumpCheck(dump, fresh, anyBuild)'))   # the check makes the job's folder
+        self.assertIn('return new File(c.getNoBackupFilesDir(), "build-jobs");', p)
 
     def test_watchdog(self):
         """A game that fails, crashes or hangs never holds the next one (the question on #448: "if queue 1 failed, queue 2 still progress"; the review of #555)"""
