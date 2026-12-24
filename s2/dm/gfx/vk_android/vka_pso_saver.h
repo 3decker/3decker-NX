@@ -12,11 +12,13 @@ typedef struct {
     pthread_cond_t changed;
     enum vka_save_work pending;
     struct timespec due;
+    unsigned asked, taken, done;   // full saves asked for, the last of them the worker took, the last of them it finished (vka_save_wait)
 } vka_save_queue;
 #define VKA_SAVE_QUEUE_INIT { .mutex = PTHREAD_MUTEX_INITIALIZER, .changed = PTHREAD_COND_INITIALIZER }
 
 static inline void vka_save_request(vka_save_queue *q, enum vka_save_work work) {
     pthread_mutex_lock(&q->mutex);
+    if (work == VKA_SAVE_ALL) q->asked++;
     if (work > q->pending) {
         if (work == VKA_SAVE_RECIPES) {
             clock_gettime(CLOCK_REALTIME, &q->due);
@@ -48,7 +50,28 @@ static inline enum vka_save_work vka_save_next(vka_save_queue *q) {
         if (pthread_cond_timedwait(&q->changed, &q->mutex, &q->due) == ETIMEDOUT) break;
     enum vka_save_work work = q->pending;
     q->pending = 0;
+    if (work == VKA_SAVE_ALL) q->taken = q->asked;
     pthread_mutex_unlock(&q->mutex);
     return work;
+}
+// The worker's word that the work it took is on disk
+static inline void vka_save_finished(vka_save_queue *q) {
+    pthread_mutex_lock(&q->mutex);
+    q->done = q->taken;
+    pthread_mutex_unlock(&q->mutex);
+}
+// Waits until the full saves asked for so far are finished, at most ms: 1 when they are. A save asked for while another is written is made after it. The worker holds
+// the queue's lock only for a moment, never during a save, so a slow one costs the caller ms and no more
+static inline int vka_save_wait(vka_save_queue *q, int ms) {
+    unsigned want = 0; int first = 1;
+    for (int left = ms;; left -= 2) {
+        pthread_mutex_lock(&q->mutex);
+        if (first) { want = q->asked; first = 0; }
+        int left_to_do = (int)(want - q->done) > 0;
+        pthread_mutex_unlock(&q->mutex);
+        if (!left_to_do) return 1;
+        if (left <= 0) return 0;
+        nanosleep(&(struct timespec){0, 2000000}, NULL);
+    }
 }
 #endif

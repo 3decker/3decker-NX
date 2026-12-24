@@ -2385,6 +2385,63 @@
    ]
   },
   {
+   "id": "1.7.3-switch2-guardar-sombreadores-aparte",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al pulsar Inicio o pausar en un juego de Switch 2, la app ya no se queda detenida mientras guarda los shaders: se guardan aparte, y al salir del juego se espera a que terminen.",
+    "pt": "Ao apertar Início ou pausar em um jogo de Switch 2, o app não fica mais parado enquanto salva os shaders: eles são salvos à parte, e ao sair do jogo o app espera terminar.",
+    "en": "When you press Home or pause in a Switch 2 game, the app no longer stands still while it saves the shaders: they are saved on the side, and leaving the game waits for them to finish."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.7.3-switch2-guardar-antes-de-cerrar",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al detener un juego de Switch 2, la app ahora le avisa para que termine de guardar, y espera hasta 15 segundos si lo necesita. Si vuelves a pulsar Detener, se cierra ya.",
+    "pt": "Ao parar um jogo de Switch 2, o app agora avisa para ele terminar de salvar e espera até 15 segundos se precisar. Se você tocar em Parar de novo, ele fecha já.",
+    "en": "When you stop a Switch 2 game, the app now tells it to finish saving and waits up to 15 seconds if needed. Press Stop again and it closes at once."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.7.3-switch2-envio-rechazado",
+   "version": "1.7.3",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Menos cuelgues en juegos de Switch 2 cuando el driver rechaza un envío de la GPU: la imagen se recupera en vez de quedarse parada.",
+    "pt": "Menos travamentos em jogos de Switch 2 quando o driver rejeita um envio da GPU: a imagem se recupera em vez de ficar parada.",
+    "en": "Fewer freezes in Switch 2 games when the driver rejects a GPU submission: the picture recovers instead of standing still."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.7.3-stellar-blade-espacio-direcciones",
    "version": "1.7.3",
    "date": "-",

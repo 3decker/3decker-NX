@@ -100,12 +100,22 @@ void crash_off(const char *tag, uint64_t a) {   // Also used by diag.c
 // Frame pointer backtrace: x29 chain [fp]=previous frame's fp, [fp+8]=return address; only 8-byte aligned, monotonically increasing frames are walked.
 // Each frame is read with vm_read_overwrite, which fails instead of faulting: code built without frame pointers keeps data in x29 (STEINS;GATE RE:BOOT's main+0x38921c: x29 = 0x430),
 // and a probe's backtrace there used to crash the host
+// A return address a game built with pointer authentication saved is signed: without its signature it names its module again (a FEAT_PAuth phone printed Elliot's guest frames
+// as bare numbers such as 0x21e2f9feeccbb0, #547). XPACLRI is a hint: nothing happens on a CPU without the feature, or to an address that is not signed
+static uint64_t strip_pac(uint64_t ra) {
+#if defined(__aarch64__)
+    register uint64_t lr __asm__("x30") = ra;
+    __asm__("hint #7" : "+r"(lr));
+    ra = lr;
+#endif
+    return ra;
+}
 void dm_backtrace(uint64_t fp) {
     fprintf(stderr, "[dm] bt:");
     for (int i = 0; i < 32 && fp && !(fp & 7); i++) {
         uint64_t w[2];
         if (plat_mem_read((uint64_t)fp, w, sizeof w)) break;
-        uint64_t nfp = w[0], ra = w[1];
+        uint64_t nfp = w[0], ra = strip_pac(w[1]);
         off("", ra);
         if (nfp <= fp) break;
         fp = nfp;

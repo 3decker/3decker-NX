@@ -1064,6 +1064,9 @@ void vka_device_lost(const char *what) {
     char w[96]; snprintf(w, sizeof w, "%s returned -4 (the device is lost)", what);
     uint64_t d = vka_done(); hang_declare(d + 1, d, 0, w);
 }
+void vka_signal_failed(uint64_t signal) {   // no safe signal of that value remains: nothing more is submitted, before scratch can be reused (from BananaNative d00ccdb920, MIT)
+    hang_declare(signal, vka_done(), 0, "could not complete the submission timeline in queue order");
+}
 static _Atomic int g_fault_reported;
 static void *hang_exit_main(void *arg) { (void)arg; pthread_setname_np(pthread_self(), "vk-hang"); dm_host_shutdown("GPU hang"); return NULL; }
 void vka_exec_hang_report(uint64_t fence);   // vka_exec.c: what the stuck submission held

@@ -1474,6 +1474,13 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     void end() {
         trackPlayTime(false);
         ExitWatch.stopped();   // first, as before: the launcher never takes this end for an unexpected one
+        if (!started) { endNow(); return; }
+        ExitRequest.then(this, this::endNow);   // the screen stays while a game that asked for it writes its save
+    }
+
+    private boolean ending;   // endProcess ran
+    private void endNow() {
+        if (isDestroyed()) { endProcess(); return; }   // the screen went while the game wrote its save: its task and Home are the player's already
         // The Thor's lower-screen cover goes now: onStop (which releases it) may not come before endProcess kills the process, and Android then started the
         // process again just to restore the cover's still-open task (an empty game process left running, a splash on the lower screen)
         ThorLowerScreen.release(this);
@@ -1496,6 +1503,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
      * for a frontend's game, whose end shows no Home to do it. Twice (end(), then its onDestroy) is harmless
      */
     private void endProcess() {
+        ending = true;
         ThorLowerScreen.release(this);   // (an end through onDestroy: the cover goes first, as at end())
         Companion.finish();
         ExitWatch.stopped();   // once per process: the player's end, not one to tell as unexpected
@@ -1517,14 +1525,14 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
 
     private static final long END_SAVE_MS = 3000;
     /**
-     * The host's background step before the kill, off screen: graphics drained and the pipeline cache saved (vka_pso_save(1)). onStop may not come before the kill, and a
+     * The host's background step before the kill, off screen: graphics drained and the pipeline cache saved (vka_pso_save(3), on its own thread: event 7 waits for it). onStop may not come before the kill, and a
      * cache over 32 MiB is not saved on a schedule in play (DM_VK_PCACHE_SAVE_BIG_S: a 376 MB save stalled 4 frames), so without it Stop kept none of the pipelines made in
      * play until the next boot hold made them again. On its own thread, waited for at most END_SAVE_MS: a save cut off by the kill leaves the old cache whole (written to a
      * snapshot, renamed when complete). Twice (end(), then onDestroy) is harmless: the host's step does nothing when it is already in the background
      */
     private void saveBeforeEnd() {
         if (!started) return;
-        Thread save = new Thread(() -> Native.lifecycle(1), "end-save");
+        Thread save = new Thread(() -> { Native.lifecycle(1); Native.lifecycle(7); }, "end-save");
         save.start();
         try { save.join(END_SAVE_MS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
     }
@@ -1571,7 +1579,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         }
         boolean ends = RunGuard.endsProcess(isFinishing(), isChangingConfigurations());
         super.onDestroy();
-        if (ends) endProcess();
+        if (!ends || ExitRequest.busy()) return;   // busy: a Stop waits for the game's save, and ends the process itself (endNow)
+        if (started && !ending) { ExitWatch.stopped(); ExitRequest.then(this, this::endProcess); }
+        else endProcess();
     }
 
     /** Play on another game while this one runs reaches this activity (singleTask, the same :game process): this game stays, and the user is told to stop it first */

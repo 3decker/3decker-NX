@@ -101,6 +101,7 @@ run: $(B)/t_oodle_stream $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_t
 	$(B)/t_android_tstick
 	$(B)/t_android_lowram
 	$(B)/t_android_livemap
+	$(B)/t_android_vprange
 	$(B)/t_android_smap
 	$(B)/t_android_ubdefer
 	$(B)/t_android_psoguard
@@ -578,6 +579,10 @@ $(B)/t_android_lowram: t_android_lowram.c $(VKA)/vka_lowram.h $(VKA)/vka_texlimi
 # The texture cache's live images by storage address (vka_livemap.h; vka_tex.c "Live images": vka_tex_get, gpu_image_over, unref_locked)
 $(B)/t_android_livemap: t_android_livemap.c $(VKA)/vka_livemap.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_livemap.c
+# The viewport range of SetViewports / SetViewportSwizzles records (../../gfx/nvn/nvn_vprange.h)
+run: $(B)/t_android_vprange
+$(B)/t_android_vprange: t_android_vprange.c ../../gfx/nvn/nvn_vprange.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -I../../gfx/nvn/include -o $@ t_android_vprange.c
 # The texture cache's serial -> image map and early-CPU-write set (vka_smap.h; vka_tex.c "Images by serial": tombstones, live count, bounded table)
 $(B)/t_android_smap: t_android_smap.c $(VKA)/vka_smap.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_smap.c
