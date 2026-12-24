@@ -170,10 +170,10 @@ escalado, aspecto), partidas y almacenamiento.
 | Ajuste | Dónde | Para qué |
 |---|---|---|
 | **GPU driver** | Ajustes › GPU driver, o los ajustes de cada juego | Turnip suele ir más rápido que el driver de fábrica. La app puede bajarlo. |
-| **Límite de fps** | Panel del juego / Game settings | 30 fps estables se sienten más fluidos (y calientan menos) que 25–35 variables. |
+| **Límite de fps** | Panel del juego / página del juego › Gráficos | 30 fps estables se sienten más fluidos (y calientan menos) que 25–35 variables. |
 | **Zoom to fill** | Ajustes de imagen del juego | Llena la pantalla sin deformar la imagen (útil en pantallas altas o plegables). |
-| **Background pipelines** | Game settings (Switch 2) | Encendido por defecto: menos congeladas la primera vez que ves algo. |
-| **Predict unseen pipelines** | Game settings (Switch 2) | Menos tirones al visitar lugares nuevos; alarga un poco la primera carga. |
+| **Background pipelines** | Página del juego (Switch 2) | Encendido por defecto: menos congeladas la primera vez que ves algo. |
+| **Predict unseen pipelines** | Página del juego (Switch 2) | Menos tirones al visitar lugares nuevos; alarga un poco la primera carga. |
 | **Saves** | Página del juego › Saves | Respaldar, restaurar e importar partidas (también de Peanuts Native: [sección 8](#8-traer-tus-partidas-de-peanuts-native-u-otro-emulador)). |
 
 <p align="center"><img src="img/06-gpu-driver.jpg" alt="Ajustes › GPU driver: los drivers instalados y dónde bajar más" width="620"></p>

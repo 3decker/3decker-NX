@@ -277,7 +277,7 @@ class LauncherDigest(unittest.TestCase):
                     self.assertTrue(py['-- error'][1].startswith(f'  {want}: '), py['-- error'])
         py, _ = self.same(start() + [line] + frames(1) + CRASH, native, CRASH_NATIVE, 11)
         self.assertEqual(py['-- error'][1], '  crash-untested-version: The game was started in a version this app was not made for.')
-        self.assertEqual(py['-- error'][2], '  do: This app supports version 1.9.589692 of the game. Add that version, then tap ⋯ › Prepare again.')
+        self.assertEqual(py['-- error'][2], '  do: This app supports version 1.9.589692 of the game. Add that version, then go to the game\'s page › Build › Prepare again.')
         self.assertIn('addr=null version="0 (base)" supported="1.9.589692" ready=pass', py['-- error'][4])
         self.assertTrue(self.error([], ended, 1, 1)[1].startswith('  not-supported: '))
         self.assertTrue(self.error(CRASH)[1].startswith('  crash-game-null: '))

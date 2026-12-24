@@ -2,7 +2,7 @@
 
 Find what you see below and try the steps in the order given: the first ones are the quickest. If nothing helps, share the log and open an issue, as the [first steps](README.md) say.
 
-Some of the app's messages name a game's settings the way its older menus did, with ⋯: "⋯ › Game settings › GPU driver", "⋯ › Prepare again", "⋯ › Restore saves". Those settings are on the game's page: on Home, hold the game's cover. This page names the place on the game's page each time.
+The app's messages name the place of a setting on the game's page, as "the game's page › Graphics › GPU driver". To open that page, hold the game's cover on Home. Versions before 1.8.0 say "⋯ › Game settings" for the same place.
 
 ## Before the game starts: a question instead of the game
 
@@ -164,8 +164,8 @@ For some ends a setting is known to help. The notice and its **What it means** p
 <!-- fix-table:begin (dm/tools/advanced_fix.py) -->
 | What you see | Settings > Advanced > row | What it does |
 |---|---|---|
-| "The game stopped unexpectedly", likely cause: Android's low-memory killer ended the game: the phone ran out of memory | the game's ... button > Game settings > Advanced switches > Memory > **Soft textures**: On | Keeps large textures without their finest level: less memory, textures look a little softer. |
-| "The game stopped unexpectedly": Android closed it, the phone ran out of memory | the game's ... button > Game settings > Advanced switches > Memory > **Soft textures**: On | Keeps large textures without their finest level: less memory, textures look a little softer. |
+| "The game stopped unexpectedly", likely cause: Android's low-memory killer ended the game: the phone ran out of memory | the game's page > Advanced > Advanced switches > Memory > **Soft textures**: On | Keeps large textures without their finest level: less memory, textures look a little softer. |
+| "The game stopped unexpectedly": Android closed it, the phone ran out of memory | the game's page > Advanced > Advanced switches > Memory > **Soft textures**: On | Keeps large textures without their finest level: less memory, textures look a little softer. |
 <!-- fix-table:end -->
 
 When memory still runs out with **Soft textures** on, the Advanced switches have two more rows for it: **Soft texture levels** ("more levels save more, textures get softer"), and **Texture cache limit**, which its own line says to lower when "the game is killed for memory".

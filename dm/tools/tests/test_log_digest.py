@@ -487,7 +487,7 @@ class ErrorCatalogue(unittest.TestCase):
         v = 'version="0 (base)" supported="1.9.589692" '
         def of(fact): return L.match_error(self.rows, fact)
         e = of(f'end kind=host_error rule=- android=exit_self status=1 {v}bg=0')
-        self.assertEqual((e['id'], e['do']), ('untested-version', 'This app supports version 1.9.589692 of the game. Add that version, then tap ⋯ › Prepare again.'))
+        self.assertEqual((e['id'], e['do']), ('untested-version', 'This app supports version 1.9.589692 of the game. Add that version, then go to the game\'s page › Build › Prepare again.'))
         for want, fact in (('untested-version', f'end kind=host_fatal rule=game-abort android=crash_native status=6 {v}bg=0'),
                            ('untested-version', f'end kind=host_fatal rule=missing-symbol android=crash_native status=6 {v}bg=0'),
                            ('files-missing', f'end kind=host_fatal rule=fatal-open android=crash_native status=6 {v}bg=0'),

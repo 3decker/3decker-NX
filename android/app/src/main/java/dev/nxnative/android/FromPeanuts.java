@@ -3,7 +3,7 @@ package dev.nxnative.android;
 /**
  * 3DECKER-NX: Settings › Help › I come from Peanuts: how a player of Peanuts Native brings the Switch games, packs and saves they have. Every text of the
  * guide is in {@link #STEPS}, in its three languages, so a correction is one line here. Checked against the code (test_from_peanuts.py): Export pack… and
- * Import pack… are under Files on a game's page (GameAreas, GameSheet.filesArea before the first Prepare), a pack is checked by dev.peanuts.pack.PackImport,
+ * Import pack… are under Files on a game's page (GameAreas, GameSheet.filesArea before the first Prepare), a pack is checked before it is copied,
  * and Back up saves writes save-backups/&lt;title ID&gt;, which Import save › A save folder reads (SaveZip.backups).
  */
 final class FromPeanuts {

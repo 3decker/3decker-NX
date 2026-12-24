@@ -68,7 +68,7 @@ The live lines on this tab (the frame rate now) refresh twice a second while it 
 - **Overlay**: the master switch and one switch per item.
 
 ### Cheats
-Only for a game with cheats and with Game settings > Cheats on: one switch per cheat, grouped by section, live. **X All off** in the tab's header turns them all off. See [Cheats](faq/mods-and-cheats.md#how-do-i-use-cheats).
+Only for a game with cheats and with **Cheats** on (the game's page › Game options): one switch per cheat, grouped by section, live. **X All off** in the tab's header turns them all off. See [Cheats](faq/mods-and-cheats.md#how-do-i-use-cheats).
 
 ### Mods
 Only for a game with mods: the game's mods, as on its Mods & Cheats page.

@@ -33,13 +33,13 @@ final class GettingStarted {
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         box.text("Four steps to your first game. You can open this again in Settings › Help › Getting started.");
         step(a, box, "1. Keys and firmware (Switch games only)",
-                "Switch and Switch 2 games need your console's keys (prod.keys) and its firmware: Settings › Console. GameCube, Wii, Wii U and 3DS games don't need them.",
+                "Switch and Switch 2 games need your console's keys (prod.keys) and its firmware: Settings › Console. Games of the other consoles don't need them.",
                 keys && firmware);
         step(a, box, "2. Add your games folder",
                 "Pick the folder where your game files are, with Add games on Home or Settings › Library › Add folder. The app finds the games in it by itself.",
                 folder);
         step(a, box, "3. Prepare each Switch game once",
-                "Before its first start, a Switch game is prepared for your phone. It takes a few minutes: leave the app open, ideally while charging. After that it opens fast.",
+                "Before its first start, a Switch game is prepared for your phone. It takes a few minutes and goes on with the screen off and when you leave the app; charge the phone if you can. After that it opens fast.",
                 false);
         step(a, box, "4. Play",
                 "Tap a game, then Play. While you play, tap the left edge of the screen near the top for the game menu, and the right edge for quick settings.",

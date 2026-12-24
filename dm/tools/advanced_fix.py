@@ -82,7 +82,7 @@ def seen_text(k, log_rules):
 
 
 def where(a, scope):
-    path = "the game's ... button > Game settings > Advanced switches" if scope == 'game' else 'Settings > Advanced'
+    path = "the game's page > Advanced > Advanced switches" if scope == 'game' else 'Settings > Advanced'
     return f'{path} > {a["area"]} > **{a["label"]}**'
 
 

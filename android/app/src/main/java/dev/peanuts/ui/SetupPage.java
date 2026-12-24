@@ -647,7 +647,7 @@ final class SetupPage {
         // 3DECKER-NX: what comes after, in three lines: where each console is, and what Build needed means
         LinearLayout tips = new LinearLayout(a);
         tips.setOrientation(LinearLayout.VERTICAL);
-        PUi.add(tips, PUi.text(a, "Switch 1 games show on Home. Switch 2, GameCube and Wii, Wii U and 3DS are under Consoles.", 13, R.color.bn_text_2, 400), 0);
+        PUi.add(tips, PUi.text(a, "Switch 1 games show on Home. Every other console, from NES to Switch 2, is under Consoles.", 13, R.color.bn_text_2, 400), 0);
         PUi.add(tips, PUi.text(a, "A game that says Build needed is prepared once for your phone: it takes a few minutes, then it opens fast.", 13, R.color.bn_text_2, 400), 8);
         PUi.add(tips, PUi.text(a, "Something fails? Settings, Help: share the log, or check that your game works.", 13, R.color.bn_text_2, 400), 8);
         PUi.add(body, tips, chips.getChildCount() > 0 ? 12 : 0, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));

@@ -563,7 +563,7 @@ public final class MainActivity extends Activity {
         help.addView(new Ui.Setting(this, "📦", "I come from Peanuts", v -> FromPeanuts.show(this))   // 3DECKER-NX: FromPeanuts
                 .value("Use the games you have there without preparing them all again").chevron(this).view);
         help.addView(new Ui.Setting(this, "🗂️", "Files each console reads", v -> ConsoleIntro.guide(this))   // 3DECKER-NX: ConsoleIntro's pages again
-                .value("Switch, GameCube, Wii, Wii U and 3DS").chevron(this).view);
+                .value("Every console, from NES to Switch 2").chevron(this).view);
         help.addView(new Ui.Setting(this, "🩺", "Check my game files", v -> GameFileScan.open(this))   // 3DECKER-NX: FileCheck over the game folders
                 .value("Finds files damaged while copying").chevron(this).view);
         help.addView(new Ui.Setting(this, "🔎", "Does my game work?", v -> GameFinder.open(this))   // 3DECKER-NX: the compatible games list, searched (GameFinder, CompatList)

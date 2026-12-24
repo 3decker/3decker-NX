@@ -850,7 +850,7 @@ public final class AllGamesActivity extends Activity {
             view.addView(name, nl);
             if (it.wanted != null && !it.supportedNow) box.setAlpha(0.45f);   // 3DECKER-NX: greyed: not supported yet
             String line = it.wanted != null ? Lang.any(AllGamesActivity.this, it.supportedNow ? "Supported now: add it" : "Not supported yet")
-                    : it.sw != null && !it.sw.ready ? (es() ? "Sin compilar" : "Not built")
+                    : it.sw != null && !it.sw.ready ? Lang.any(AllGamesActivity.this, "Build needed")
                     : it.ms > 0 ? Lang.any(AllGamesActivity.this, dev.peanuts.launch.PlayLedger.text(it.ms)) : null;
             if (line != null) view.addView(Ui.small(AllGamesActivity.this, line));
             view.setContentDescription(it.name + ", " + it.kind);

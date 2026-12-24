@@ -167,7 +167,7 @@ Each connected gamepad is a player of its own. The quick menu's **Controllers > 
 <!-- PEANUTS: the Xbox button label swap section is gone, the setting was removed (owner 2026-11-26) -->
 
 ## Motion sensitivity
-- **What it does:** how far the phone's gyro turns the aim. Steps: 10, 20, 30, 40, 50, 60, 75, 100, 125, 150 %. 100 % is the real turn, as on a console. From the next start in Game settings; the quick menu's slider applies at each step. <!-- PEANUTS: in-game menus -->
+- **What it does:** how far the phone's gyro turns the aim. Steps: 10, 20, 30, 40, 50, 60, 75, 100, 125, 150 %. 100 % is the real turn, as on a console. From the next start on the game's page; the quick menu's slider applies at each step. <!-- PEANUTS: in-game menus -->
 - **Default:** 50 %, because a held phone is heavier and less steady than a console.
 
 ## Sources

@@ -67,7 +67,7 @@ final class AfterPlay {
         String id = g.titleId, key = "offer30@" + id.toUpperCase(Locale.ROOT);
         if (Prefs.of(a).getBoolean(key, false) || !slow(m) || !PerfCard.can30(a, id) || !at60(a, id)) return false;
         Prefs.of(a).edit().putBoolean(key, true).commit();
-        String msg = dev.peanuts.ui.Lang.any(a, "{} averaged {} fps with many drops. A 30 fps cap gives steadier frames and keeps the phone cooler. You can change it later in Game settings.")
+        String msg = dev.peanuts.ui.Lang.any(a, "{} averaged {} fps with many drops. A 30 fps cap gives steadier frames and keeps the phone cooler. You can change it later in the game's page › Graphics.")
                 .replaceFirst("\\{\\}", java.util.regex.Matcher.quoteReplacement(g.name)).replaceFirst("\\{\\}", String.valueOf(SessionStats.num(m, "avg")));
         new dev.peanuts.ui.Sheet(a).setTitle("Run at a steady 30 fps?").setMessage(msg)
                 .setPositiveButton("Use 30 fps", (d, w) -> Prefs.fpsCap(a, id, 30))

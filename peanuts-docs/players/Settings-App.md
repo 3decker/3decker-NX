@@ -33,7 +33,7 @@ The rows of **Settings** that are about the app itself, your saves and getting h
 
 - **Does my game work?**: search the games this app runs. **See it on the web** opens the table of which games work, and on which GPUs.
 - **Request a game**: ask for a game to be added (opens GitHub Discussions).
-- **Files each console reads**: the files the app takes for Switch, GameCube, Wii, Wii U and 3DS games, shown again.
+- **Files each console reads**: the files the app takes for each console, from NES to Switch 2, shown again.
 
 ### Learn to use the app
 

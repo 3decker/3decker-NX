@@ -2418,6 +2418,23 @@
    "area": "ajustes"
   },
   {
+   "id": "1.8.0-un-nombre-para-cada-cosa",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los mensajes de la app dicen el lugar exacto de cada ajuste, por ejemplo «la página del juego › Gráficos › Driver de GPU», en lugar de «Ajustes del juego», que ya no existe con ese nombre. También dicen siempre «Falta preparar», nombran todas las consolas y explican que Preparar sigue con la pantalla apagada y cuando sales de la app. Todavía no se ha probado en un teléfono.",
+    "pt": "As mensagens do app dizem o lugar exato de cada opção, por exemplo \"a página do jogo › Gráficos › Driver de GPU\", em vez de \"Configurações do jogo\", que já não existe com esse nome. Também dizem sempre \"Precisa preparar\", citam todos os consoles e explicam que Preparar continua com a tela apagada e quando você sai do app. Ainda não foi testado em um celular.",
+    "en": "The app's messages name the exact place of each setting, for example \"the game's page › Graphics › GPU driver\", instead of \"Game settings\", a name that no longer exists. They also always say \"Build needed\", name every console, and explain that Prepare goes on with the screen off and when you leave the app. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.0-textos-preparar-traducidos",
    "version": "1.8.0",
    "date": "-",

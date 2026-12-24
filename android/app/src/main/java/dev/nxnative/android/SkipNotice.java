@@ -39,6 +39,6 @@ final class SkipNotice {
     /** The notice: what is wrong, where to change it, and the driver in use now (null or empty = the system's) */
     static String text(int percent, String driver) {
         String d = driver == null || driver.isEmpty() ? "System" : driver;
-        return "Part of the picture is not drawn on this GPU driver (" + percent + " % of draws skipped). Another driver may draw it: Settings › GPU driver, or this game's Game settings. Driver now: " + d + ".";
+        return "Part of the picture is not drawn on this GPU driver (" + percent + " % of draws skipped). Another driver may draw it: Settings › GPU driver, or the game's page › Graphics. Driver now: " + d + ".";
     }
 }

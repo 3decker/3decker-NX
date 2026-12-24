@@ -6,7 +6,7 @@ A game's own GPU driver is on its page: on Home, hold the game's cover › **Gra
 
 ## "Part of the picture is not drawn on this GPU driver"
 
-The full notice reads: "Part of the picture is not drawn on this GPU driver (… % of draws skipped). Another driver may draw it: Settings › GPU driver, or this game's Game settings. Driver now: …."
+The full notice reads: "Part of the picture is not drawn on this GPU driver (… % of draws skipped). Another driver may draw it: Settings › GPU driver, or the game's page › Graphics. Driver now: …."
 
 The GPU driver refused part of what the game draws (some of its shaders or pipelines, or a feature this GPU lacks), so that part is missing from the picture. The app checks this from 30 seconds after the start and shows the notice once a run, small, at the bottom; a tap closes it, and it fades after 20 seconds.
 

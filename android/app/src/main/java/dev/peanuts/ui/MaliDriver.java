@@ -33,14 +33,14 @@ public final class MaliDriver {
         String where = "Settings › GPU driver › Add a driver";
         if (driver == null)
             return ".\n\nThe phone's own Mali driver has no placed memory maps, so nothing is drawn: the screen stays black while the game runs. "
-                    + "Install a PanVK driver that has them (" + where + ") and pick it there, or in this game's Game settings.";
+                    + "Install a PanVK driver that has them (" + where + ") and pick it there, or in the game's page › Graphics.";
         boolean loaded = f != null && f.containsKey("gpu.name") && !f.getOrDefault("driver.custom", "").isEmpty();
         if (!loaded && f != null && f.containsKey("gpu.name"))
             return ".\n\nThe picked GPU driver (" + driver + ") did not load, so the phone's own Mali driver ran, and it has no placed memory maps: "
-                    + "the screen stays black while the game runs. Try another PanVK build (" + where + "), there or in this game's Game settings.";
+                    + "the screen stays black while the game runs. Try another PanVK build (" + where + "), there or in the game's page › Graphics.";
         return ".\n\nWith this GPU driver (" + driver + ") nothing is drawn: the screen stays black while the game runs. "
                 + "The phone's own Mali driver has no placed memory maps either. Pick a PanVK build that has them (" + where + "), "
-                + "there or in this game's Game settings.";
+                + "there or in the game's page › Graphics.";
     }
 
     /** The GPU driver page's hint under Add a driver on a Mali or Immortalis phone */

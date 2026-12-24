@@ -56,7 +56,7 @@ class Notice(unittest.TestCase):
     def test_text(self):
         t = self.java('text', 18, 'Mesa Turnip (26.1)')
         self.assertEqual(t, "Part of the picture is not drawn on this GPU driver (18 % of draws skipped). Another driver may draw it: Settings › GPU driver, "
-                            "or this game's Game settings. Driver now: Mesa Turnip (26.1).")
+                            "or the game's page › Graphics. Driver now: Mesa Turnip (26.1).")
         self.assertTrue(self.java('text', 6, '-').endswith('Driver now: System.'))
 
 

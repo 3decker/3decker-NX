@@ -1116,7 +1116,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                     + "The custom drivers the app can install are for Adreno GPUs only, so this phone cannot draw the game yet.");
             else if (placed) m.append(".\n\nWith this GPU driver (").append(drv == null ? "System" : drv.label()).append(") nothing is drawn: the screen stays black while the game runs. ")
                     .append(drv == null ? "Pick a custom driver that has placed memory maps" : "Pick System (the phone's own driver)")
-                    .append(" in Settings › GPU driver, or in this game's Game settings.");
+                    .append(" in Settings › GPU driver, or in the game's page › Graphics.");
             else m.append(custom ? ".\n\nThe game may stop or draw wrongly. A custom GPU driver (Settings › GPU driver) may help." : ".\n\nThe game may stop or draw wrongly.");
             readinessDialog("Not ready for this game", m.toString(), details(fails, warns, gpu), report, placed ? "Start anyway (black screen)" : "Try anyway", true);
         } else {   // warnings only ("Ready, with limits"): no notice at the start, it stopped every start; the log has the line (readinessLine) and Settings › Readiness check the details
@@ -2137,8 +2137,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private void screenRefusedNotice() {
         if (screenRefusedTold || !started || !Native.screenRefused()) return;
         screenRefusedTold = true;
-        String own = GpuDriver.selected(this, titleId()) != null ? "This GPU driver cannot show the picture on this phone. Close the game and pick System driver in Game settings › GPU driver."
-                : "This phone's GPU driver cannot show the picture. Close the game and pick another one in Game settings › GPU driver.";
+        String own = GpuDriver.selected(this, titleId()) != null ? "This GPU driver cannot show the picture on this phone. Close the game and pick System driver in the game's page › Graphics › GPU driver."
+                : "This phone's GPU driver cannot show the picture. Close the game and pick another one in the game's page › Graphics › GPU driver.";
         dev.peanuts.ui.Toasts.makeText(this, own, Toast.LENGTH_LONG).show();
     }
 

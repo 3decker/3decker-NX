@@ -51,7 +51,7 @@ final class PerfCard {
             for (int i = 0; i < labels.length; i++) labels[i] = label(modes.get(i));
             int cur = mode(a, id), sel = modes.indexOf(cur);   // -1 for Custom: none is picked
             Ui.add(card, new Ui.Segmented(a, labels, sel, k -> { apply(a, id, modes.get(k)); again.run(); }), 10);
-            Ui.add(card, Ui.small(a, cur == CUSTOM ? "Custom: you changed the frame rate cap or Dynamic resolution in Game settings." : cur == BATTERY && !Prefs.drsGame(id) ? "30 fps: cooler, and the battery lasts longer." : explain(cur)), 6);
+            Ui.add(card, Ui.small(a, cur == CUSTOM ? "Custom: you changed the frame rate cap or Dynamic resolution in the game's page › Graphics." : cur == BATTERY && !Prefs.drsGame(id) ? "30 fps: cooler, and the battery lasts longer." : explain(cur)), 6);
         }
 
         // Last time, with a tip
@@ -129,7 +129,7 @@ final class PerfCard {
         if (choices(a).size() >= 2) return "Tip: Compare drivers below: another driver may run it smoother.";
         if (Prefs.drsGame(id) && Prefs.drs(a, id) == 0) return "Tip: Performance turns on Dynamic resolution, which keeps the frame rate up in heavy scenes.";
         if (can30(a, id)) return "Tip: a 30 fps cap (Battery) gives steadier frames than an uneven 60.";
-        return "Tip: a lower Resolution in Game settings gives steadier frames.";
+        return "Tip: a lower Resolution in the game's page › Graphics gives steadier frames.";
     }
 
     // ---- Compare drivers ----

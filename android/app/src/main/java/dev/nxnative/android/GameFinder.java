@@ -161,9 +161,9 @@ final class GameFinder {
                                 typed.matches("(?i)0[14]00[0-9a-f]{12}") ? typed.toUpperCase(Locale.ROOT) : null, dev.peanuts.ui.GameSearch.fileVersion(typed), null))), 8, Ui.wrap());
             }
             Ui.add(list, Ui.small(a, CompatList.pick(lang,
-                    "GameCube, Wii, Wii U, 3DS, Game Boy, Nintendo DS and Nintendo 64 have no list by game: most of their games work. Each console's emulator lists what it runs.",
-                    "GameCube, Wii, Wii U, 3DS, Game Boy, Nintendo DS y Nintendo 64 no tienen lista por juego: la mayoría de sus juegos funciona. El emulador de cada consola dice qué corre.",
-                    "GameCube, Wii, Wii U, 3DS, Game Boy, Nintendo DS e Nintendo 64 não têm lista por jogo: a maioria dos jogos funciona. O emulador de cada console diz o que roda.")), 16);
+                    "The other consoles have no list by game: most of their games work. Each console's emulator lists what it runs.",
+                    "Las otras consolas no tienen lista por juego: la mayoría de sus juegos funciona. El emulador de cada consola dice qué corre.",
+                    "Os outros consoles não têm lista por jogo: a maioria dos jogos funciona. O emulador de cada console diz o que roda.")), 16);
             count.setText(n + (n == 1 ? CompatList.pick(lang, " game", " juego", " jogo") : CompatList.pick(lang, " games", " juegos", " jogos")));
         };
         find.addTextChangedListener(new TextWatcher() {

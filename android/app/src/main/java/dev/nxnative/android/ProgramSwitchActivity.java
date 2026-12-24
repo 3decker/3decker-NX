@@ -49,7 +49,7 @@ public final class ProgramSwitchActivity extends Activity {
         boolean[] notBuilt = {false};
         String modPack = dev.peanuts.settings.ModsSection.packToPlay(this, target.titleId, target.gameDir, target.packDir, () -> notBuilt[0] = true);
         if (!notBuilt[0] && modPack != null && !modPack.equals(target.packDir)) target = new Game(target.titleId, target.name, target.gameDir, modPack, target.used);
-        if (notBuilt[0]) { showError(req, card, Lang.t(this, "The build with mods is not ready"), Lang.format(this, "{} has code mods on and their build is not ready. Open its Game settings to build it or turn the mods off.", target.name)); return; }
+        if (notBuilt[0]) { showError(req, card, Lang.t(this, "The build with mods is not ready"), Lang.format(this, "{} has code mods on and their build is not ready. Open the game's page to prepare it or turn the mods off.", target.name)); return; }
         String problem;
         try {
             File game = new File(target.gameDir), packDir = new File(target.packDir);
@@ -77,7 +77,7 @@ public final class ProgramSwitchActivity extends Activity {
         String name = p.name.isEmpty() ? card.name : p.name;
         if (!Edition.holds(card, to))
             return Lang.format(this, "Your game files of {} do not include {}. Add the full game with its update, then prepare it again.", card.name, name);
-        return Lang.format(this, "{} is not ready yet in this collection. On Home, open {}'s Game settings, then Storage › Prepare again: the app prepares the collection's games one after another.", name, card.name);
+        return Lang.format(this, "{} is not ready yet in this collection. On Home, hold {}'s cover, then Build › Prepare again: the app prepares the collection's games one after another.", name, card.name);
     }
 
     /**
