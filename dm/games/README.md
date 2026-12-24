@@ -564,6 +564,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Yo-kai Watch 4++](010086C00AF7C000/README.md) | `010086C00AF7C000` | 2.2.0 | 7.3.2 | LEVEL5's engine, CRIWARE; profile from peanuts-native #3853, untested here | NVN |
 | [Yakuza Kiwami](0100C9801FEE6000/README.md) | `0100C9801FEE6000` | 1.01 | 18.3.2 | RGG Studio's engine (before the Dragon Engine), CRIWARE; profile from peanuts-native #3524, untested here | NVN |
 | [FIFA 18](0100F7B002340000/README.md) | `0100F7B002340000` | 1.0.0 | 3.4.0 | EA's FIFA engine; profile from peanuts-native #98, untested here | NVN |
+| [Minecraft Legends](01007C6012CC8000/README.md) | `01007C6012CC8000` | 1.18.19068.0 | 14.3.0 | RenderDragon; profile from peanuts-kits #103, untested here | NVN |
 
 ## Keys
 

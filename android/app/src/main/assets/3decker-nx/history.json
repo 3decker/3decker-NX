@@ -1206,6 +1206,10 @@
    "console": "Switch 1",
    "name": "No More Heroes 3"
   },
+  "01007C6012CC8000": {
+   "console": "Switch 1",
+   "name": "Minecraft Legends"
+  },
   "01007E3006DDA000": {
    "console": "Switch 1",
    "name": "Kirby Star Allies"
@@ -3014,6 +3018,27 @@
     "pt": "Já pode ser preparado pelo app, com a atualização 2.00. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It can now be prepared in the app, with update 2.00. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
    }
+  },
+  {
+   "id": "1.8.0-pedido-minecraft-legends",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [
+    "01007C6012CC8000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.18.19068.0. Necesitas el juego base y esa actualización. Sirve para la campaña sin internet; los modos en línea no funcionan. Usa un driver Turnip. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.18.19068.0. Você precisa do jogo base e dessa atualização. Serve para a campanha sem internet; os modos online não funcionam. Use um driver Turnip. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the 1.18.19068.0 update. You need the base game and that update. It is for the campaign without internet; the online modes do not work. Use a Turnip driver. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    598
+   ]
   },
   {
    "id": "1.8.0-pedido-fifa-18",
