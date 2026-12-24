@@ -197,7 +197,9 @@ public final class GamePage {
             View rc = f.recCard != null ? f.recCard.get() : null;   // 3DECKER-NX: the game's recommended settings for this GPU
             if (rc != null) PUi.add(p, rc, wide ? 4 : 14);
             hub(a, p, got, f, wide);
-        } else areaPage(a, p, got, f, area, wide);
+        } else {
+            try { areaPage(a, p, got, f, area, wide); } catch (RuntimeException e) { PUi.add(p, PageGuard.line(a, e), 14); }   // 3DECKER-NX: PageGuard
+        }
         watchFocus(a);
         boolean enter = entering;
         entering = false;

@@ -680,6 +680,7 @@ public final class Ui {
         private final TextView[] items;
         private int selected;
 
+        /** 3DECKER-NX: sel -1: none is picked (PerfCard: a frame rate cap of the player's own; items[-1] closed the app, issue #25) */
         public Segmented(Context c, String[] labels, int sel, java.util.function.IntConsumer pick) {
             super(c);
             setOrientation(HORIZONTAL);
@@ -713,7 +714,7 @@ public final class Ui {
                 items[i].setTextColor(col(c, on ? R.color.bn_on_banana : R.color.bn_text_2));
                 items[i].setSelected(on);
             }
-            ThemeParts.slide(this, items[k], ThemeParts.Part.PRIMARY, col(c, R.color.bn_banana), dp(c, 11));
+            if (k >= 0 && k < items.length) ThemeParts.slide(this, items[k], ThemeParts.Part.PRIMARY, col(c, R.color.bn_banana), dp(c, 11));
         }
     }
 

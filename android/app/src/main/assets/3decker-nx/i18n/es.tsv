@@ -5746,3 +5746,8 @@ QR code with the app's link	Código QR con el enlace de la app
 Pass the app's link to a friend with any app on your phone, copy it, or show it as a QR code. The page it opens helps pick the right version. Only the number of times the link is shared and opened is counted, not who does it.	Pásale el enlace de la app a un amigo con cualquier app de tu teléfono, cópialo o muéstralo como código QR. La página que abre ayuda a elegir la versión correcta. Solo se cuenta cuántas veces se comparte y se abre el enlace, no quién lo hace.
 No	No
 The log only goes with Send: Open GitHub does not take it.	El log solo se envía con Enviar: Abrir GitHub no lo lleva.
+This part could not be shown ({}). Send us a picture of this line.	Esta parte no se pudo mostrar ({}). Envíanos una captura de esta línea.
+The keyboard is hidden	El teclado está oculto
+Android hides the on-screen keyboard because this device says a physical keyboard is connected. Turn on the on-screen keyboard in Android's settings to type here.	Android oculta el teclado en pantalla porque este dispositivo dice que hay un teclado físico conectado. Activa el teclado en pantalla en los ajustes de Android para escribir aquí.
+Open Android's settings	Abrir los ajustes de Android
+Android's keyboard settings did not open	No se abrieron los ajustes de teclado de Android

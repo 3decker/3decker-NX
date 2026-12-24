@@ -654,7 +654,7 @@ public final class PUi {
                 items[i].setTextColor(col(c, on ? R.color.bn_on_banana : R.color.bn_text_2));
                 items[i].setSelected(on);
             }
-            ThemeParts.slide(this, items[k], ThemeParts.Part.PRIMARY, col(c, R.color.bn_banana), dp(c, 11));
+            if (k >= 0 && k < items.length) ThemeParts.slide(this, items[k], ThemeParts.Part.PRIMARY, col(c, R.color.bn_banana), dp(c, 11));
         }
     }
 

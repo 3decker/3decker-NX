@@ -30,9 +30,9 @@ final class PerfCard {
     static View page(MainActivity a, Game g, Runnable again) {
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
-        View rec = RecCard.build(a, g, again);
+        View rec = dev.peanuts.ui.PageGuard.part(a, () -> RecCard.build(a, g, again));
         if (rec != null) col.addView(rec);
-        View perf = build(a, g, again);
+        View perf = dev.peanuts.ui.PageGuard.part(a, () -> build(a, g, again));
         if (perf != null) Ui.add(col, perf, rec != null ? 10 : 0);
         return col.getChildCount() == 0 ? null : col;
     }
@@ -49,8 +49,8 @@ final class PerfCard {
         if (modes.size() >= 2) {
             String[] labels = new String[modes.size()];
             for (int i = 0; i < labels.length; i++) labels[i] = label(modes.get(i));
-            int cur = mode(a, id), sel = modes.indexOf(cur);
-            Ui.add(card, new Ui.Segmented(a, labels, Math.max(sel, -1), k -> { apply(a, id, modes.get(k)); again.run(); }), 10);
+            int cur = mode(a, id), sel = modes.indexOf(cur);   // -1 for Custom: none is picked
+            Ui.add(card, new Ui.Segmented(a, labels, sel, k -> { apply(a, id, modes.get(k)); again.run(); }), 10);
             Ui.add(card, Ui.small(a, cur == CUSTOM ? "Custom: you changed the frame rate cap or Dynamic resolution in Game settings." : cur == BATTERY && !Prefs.drsGame(id) ? "30 fps: cooler, and the battery lasts longer." : explain(cur)), 6);
         }
 

@@ -43,10 +43,13 @@ public final class GamePagePort {
         if (f.missing == null) f.play = () -> a.launch(g);
         f.edition = Edition.offered(g) && Edition.on(a, g.titleId);
         f.built = g.packDir != null && new File(g.packDir, "pack.tsv").isFile();
+        android.view.View[] failed = {null};   // 3DECKER-NX: the line in place of the settings' rows when they could not be made (PageGuard)
         if (f.missing == null) {
-            java.util.List<Recommend.State> st = Prefs.recStates(a, g.titleId);
-            if (Recommend.line(st, (s, v) -> Prefs.recCardName(a, g.titleId, s, v)) != null) f.recommended = Recommend.changedCount(st) == 0;
-            f.recCard = () -> withAbout(a, g, -1, PerfCard.page(a, g, again));   // 3DECKER-NX: About this game (GameAbout) over the recommended settings
+            try {
+                java.util.List<Recommend.State> st = Prefs.recStates(a, g.titleId);
+                if (Recommend.line(st, (s, v) -> Prefs.recCardName(a, g.titleId, s, v)) != null) f.recommended = Recommend.changedCount(st) == 0;
+            } catch (RuntimeException e) { android.util.Log.e(dev.peanuts.LogTags.APP, "game page: recommended settings", e); }   // the cards below say it on the page
+            f.recCard = () -> withAbout(a, g, -1, failed[0] != null ? failed[0] : PerfCard.page(a, g, again));   // 3DECKER-NX: About this game (GameAbout) over the recommended settings
         }
         f.savesLine = UserSaves.several(a, g) ? UserSaves.saveOf(a, g, "save").replace(" of " + g.name, "") : null;
         f.meta = done -> GameMeta.loadControl(new File(g.gameDir), Edition.control(a, g), m -> done.meta(m.icon, m.version, m.publisher));
@@ -56,7 +59,9 @@ public final class GamePagePort {
         String was = tab();
         harvesting = true;
         try {
-            if (f.missing == null) f.performance = off(a, g, GameSettings.PERFORMANCE, again, close);   // one build has every section's rows (the sections line's hook)
+            if (f.missing == null) try {
+                f.performance = off(a, g, GameSettings.PERFORMANCE, again, close);   // one build has every section's rows (the sections line's hook)
+            } catch (RuntimeException e) { failed[0] = dev.peanuts.ui.PageGuard.line(a, e); }   // 3DECKER-NX: the page opens with Build, Saves, Files, Help and Mods, and this line
             if (dev.peanuts.ui.GamePage.SAVES_AREA.equals(area)) { f.saves = column(a); a.gameTab(f.saves, g, true); }
             if (dev.peanuts.ui.GamePage.storageWanted(area)) { f.storage = column(a); a.gameTab(f.storage, g, false); }
         } finally {
@@ -93,9 +98,9 @@ public final class GamePagePort {
      * is there
      */
     private static android.view.View withAbout(MainActivity a, Game g, long have, android.view.View below) {
-        android.view.View about = GameAbout.card(a, g, have);
-        android.view.View history = Profile.of(g.titleId) != null || !HistoryStore.of(a, g.titleId).isEmpty()
-                ? HistoryCard.card(a, g.titleId, g.name, "Switch 1", report(a, g)) : null;
+        android.view.View about = dev.peanuts.ui.PageGuard.part(a, () -> GameAbout.card(a, g, have));
+        android.view.View history = dev.peanuts.ui.PageGuard.part(a, () -> Profile.of(g.titleId) != null || !HistoryStore.of(a, g.titleId).isEmpty()
+                ? HistoryCard.card(a, g.titleId, g.name, "Switch 1", report(a, g)) : null);
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
         for (android.view.View v : new android.view.View[] {about, history, below}) if (v != null) Ui.add(col, v, col.getChildCount() == 0 ? 0 : 10);

@@ -2840,6 +2840,23 @@
    ]
   },
   {
+   "id": "1.8.0-pagina-juego-tope-fps",
+   "version": "1.8.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app ya no se cierra al abrir la página de un juego con un tope de fps elegido por ti distinto de 30 (visto con Super Mario Bros. Wonder). Además, si una parte de la página falla, sale una línea que lo dice y el resto se abre. Todavía no se ha probado en un teléfono.",
+    "pt": "O app não fecha mais ao abrir a página de um jogo com um limite de fps escolhido por você diferente de 30 (visto com Super Mario Bros. Wonder). Além disso, se uma parte da página falhar, aparece uma linha que avisa e o resto abre. Ainda não foi testado em um celular.",
+    "en": "The app no longer closes when you open the page of a game with a fps cap of your own other than 30 (seen with Super Mario Bros. Wonder). Also, if a part of the page fails, a line says so and the rest opens. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.0-oot-cuadricula-blanca-de-verdad",
    "version": "1.8.0",
    "date": "-",
