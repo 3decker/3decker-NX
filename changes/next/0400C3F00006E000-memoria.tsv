@@ -1,0 +1,9 @@
+games	0400C3F00006E000
+kind	estabilidad
+status	arreglado
+tier	todas
+reports	-
+es	Podía cerrarse a los pocos segundos de abrir con «el driver de GPU dejó de responder» cuando el teléfono se quedaba un instante sin RAM libre. Ahora la app espera a que haya, una fracción de segundo.
+pt	Podia fechar poucos segundos depois de abrir com «o driver da GPU parou de responder» quando o celular ficava um instante sem RAM livre. Agora o app espera que haja, uma fração de segundo.
+en	It could close seconds after opening with "the GPU driver stopped responding" when the phone had no free RAM for an instant. The app now waits for some, a fraction of a second.
+source	s2 vka_sparse.c room_wait (DM_VK_SPARSE_ROOM_MB)

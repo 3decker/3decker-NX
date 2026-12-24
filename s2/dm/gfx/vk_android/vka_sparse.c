@@ -15,8 +15,13 @@
 // DM_VK_SPARSE_RES=0: dense images as before (read once)
 #if defined(__ANDROID__)
 #include "vka.h"
+#include <errno.h>
+#include <fcntl.h>
 #include <stdlib.h>
+#include <time.h>
+#include <unistd.h>
 
+int plat_maps_count(int *max);                // dm/host/plat
 #define TILE 65536u
 #define BLOCK_TILES 1024u                     // 64 MiB tile blocks
 typedef struct { VkDeviceMemory dm; uint32_t type, used; uint64_t bits[BLOCK_TILES / 64]; uint64_t free_at; } tblock;   // free_at: the sparse value after which, empty, it may be freed
@@ -229,6 +234,28 @@ void vks_free(vks_img *s) {
     free(s->slot); free(s->tail); free(s);
 }
 
+// Room before a bind batch. While a game fills its memory the phone's free pages can fall to almost none (Mario Kart World on a 12 GB Fold6: 4.4 GB to 18 MB in 12 s, before
+// Android has given pages back). The kernel's GPU driver makes page tables for a bind; when it finds no page the bind fails, and Turnip answers that with a lost device, which
+// ends the game (4 of 6 starts there). Android frees pages by itself within milliseconds, so the batch waits for them, a short while at most.
+// DM_VK_SPARSE_ROOM_MB: the free memory waited for (0 = never wait; 80 is just under the Fold6's low watermark, 83 MiB, so Android is freeing pages whenever this waits); DM_VK_SPARSE_ROOM_MS: the longest wait of one batch
+static int free_mb(void) {   // MemFree in MiB, -1 when not known
+    char b[512]; int fd = open("/proc/meminfo", O_RDONLY | O_CLOEXEC); if (fd < 0) return -1;
+    ssize_t n = read(fd, b, sizeof b - 1); close(fd); if (n <= 0) return -1;
+    b[n] = 0; const char *p = strstr(b, "MemFree:"); return p ? (int)(atoll(p + 8) / 1024) : -1;
+}
+static double mono_ms(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1e3 + t.tv_nsec / 1e6; }
+static int g_room_mb = -1, g_room_ms;   // (under g_ks)
+static double room_wait(int *first, int *last) {   // the ms waited; the free memory found and left
+    if (g_room_mb < 0) { const char *e = getenv("DM_VK_SPARSE_ROOM_MB"), *m = getenv("DM_VK_SPARSE_ROOM_MS"); g_room_ms = m && *m ? atoi(m) : 400; g_room_mb = e && *e ? atoi(e) : 80; if (g_room_mb < 0) g_room_mb = 0; }
+    *first = *last = free_mb();
+    if (!g_room_mb || *first < 0 || *first >= g_room_mb) return 0;
+    double t0 = mono_ms(), t = 0;
+    while (*last >= 0 && *last < g_room_mb && t < g_room_ms) { usleep(4000); *last = free_mb(); t = mono_ms() - t0; }
+    static double total; static uint32_t n; total += t;
+    if (++n <= 4 || !(n & (n - 1))) VLOG("sparse bind batch: %d MiB of memory free, waited %.0f ms, now %d MiB (%u batches waited, %.0f ms in all; DM_VK_SPARSE_ROOM_MB)", *first, t, *last, n, total);
+    return t;
+}
+
 // Before a submission of the replay or of an upload batch (caller holds V.qmu): the pending binds to the queue, and the wait the submission adds for the last bind batch
 // (*nw grows by one when there was any batch: ws / wv / wst have room for one more)
 // By image, then tile (subresource and offset), then the order they were made: of several binds of one tile in a batch only the last is kept (an unbind then a bind, or the reverse)
@@ -259,7 +286,8 @@ void vks_queue_locked(uint32_t *nw, VkSemaphore *ws, uint64_t *wv, VkPipelineSta
         if (ii && oi && ib && ob) {
             // Everything handed to the queue before: an empty submission signals g_sig + 1 once all of it (and the batch before, which it waits for: a timeline's values are
             // signalled in order) is done. vkQueueBindSparse does not wait for earlier submissions by itself, and replay parts and upload batches do not all signal V.tl
-            uint64_t pre = g_sig + 1, n = pre + 1;
+            int room0, room1; room_wait(&room0, &room1);
+            uint64_t pre = g_sig + 1, n = pre + 1; int err = 0;
             VkPipelineStageFlags pst = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT;
             VkTimelineSemaphoreSubmitInfo pti = {VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO, .waitSemaphoreValueCount = g_sig ? 1 : 0, .pWaitSemaphoreValues = &g_sig,
                                                  .signalSemaphoreValueCount = 1, .pSignalSemaphoreValues = &pre};
@@ -273,11 +301,11 @@ void vks_queue_locked(uint32_t *nw, VkSemaphore *ws, uint64_t *wv, VkPipelineSta
                 VkTimelineSemaphoreSubmitInfo ti = {VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO, .waitSemaphoreValueCount = 1, .pWaitSemaphoreValues = &pre, .signalSemaphoreValueCount = 1, .pSignalSemaphoreValues = &n};
                 VkBindSparseInfo bi = {VK_STRUCTURE_TYPE_BIND_SPARSE_INFO, .pNext = &ti, .waitSemaphoreCount = 1, .pWaitSemaphores = &g_stl, .imageOpaqueBindCount = no, .pImageOpaqueBinds = oi,
                                        .imageBindCount = ni, .pImageBinds = ii, .signalSemaphoreCount = 1, .pSignalSemaphores = &g_stl};
-                r = vk.vkQueueBindSparse(V.q, 1, &bi, VK_NULL_HANDLE);
+                errno = 0; r = vk.vkQueueBindSparse(V.q, 1, &bi, VK_NULL_HANDLE); err = errno;
             }
             if (r == VK_ERROR_DEVICE_LOST) vka_device_lost("a sparse bind batch");   // (it takes neither lock)
-            if (r) { static _Atomic int k; if (atomic_fetch_add(&k, 1) < 8) VRED("sparse bind batch of %u tile and %u tail binds: %s %d (kept for the next submission; what is uploaded into those tiles until then is lost until the game writes them again)",
-                                                                                  g_npi, g_npo, g_sig == pre ? "vkQueueBindSparse" : "the submission before it", r); }
+            if (r) { static _Atomic int k; int maxmaps = 0, maps = plat_maps_count(&maxmaps); if (atomic_fetch_add(&k, 1) < 8) VRED("sparse bind batch of %u tile and %u tail binds: %s %d (errno %d, %d MiB of memory free, %d of %d memory maps; kept for the next submission; what is uploaded into those tiles until then is lost until the game writes them again)",
+                                                                                  g_npi, g_npo, g_sig == pre ? "vkQueueBindSparse" : "the submission before it", r, err, free_mb(), maps, maxmaps); }
             else {
                 g_sig = g_sval = n; g_nbatch++; g_nbinds += g_npi + g_npo;
                 for (uint32_t i = 0; i < g_npi; i++) g_pi[i].s->last = n;
