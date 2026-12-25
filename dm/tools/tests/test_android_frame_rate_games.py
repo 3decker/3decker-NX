@@ -771,6 +771,13 @@ EXPECTED = {
     '0100D9D00EE8C000': ('Atelier Ayesha: The Alchemist of Dusk DX', 'limit', '-', 'own,60,45,40,30,20', 'own,60,45,40,30,20', 'own,60,45,40,30,20', '-', '-'),
     '01003AD01D316000': ('Planet of Lana', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '01004BA017CD6000': ('Biomutant', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100B6400CA56000': ('DAEMON X MACHINA', 'limit', '-', 'own,60,45,40,30,20', 'own,60,45,40,30,20', 'own,60,45,40,30,20', '-', '-'),
+    '010032C00AC58000': ("Dragon's Dogma: Dark Arisen", 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
+    '0100183010F12000': ('JUMP FORCE - Deluxe Edition', 'limit', '-', 'own,60,30,20', 'own,60,30,20', 'own,60,30,20', '-', '-'),
+    '010019401051C000': ('Mario Strikers: Battle League', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100A1A029580000': ('SONIC PICO PARK', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100111004460000': ('SONIC FORCES', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01001270012B6000': ('SONIC FORCES', 'target', '-', 'own', 'own', 'own', '60', '-'),
 }
 
 if __name__ == '__main__':

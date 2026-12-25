@@ -70,6 +70,14 @@ values. Atelier Ayesha: The Alchemist of Dusk DX's (dm/games/0100D9D00EE8C000) f
 The profiles and shader tables of Planet of Lana (dm/games/01003AD01D316000, by Nicolas Gilles, ngilles) and Biomutant (dm/games/01004BA017CD6000, by Steven, stiben7) from
 peanuts-native's open pull requests #2578 and #1610 (https://github.com/igawa6/peanuts-native), GPL-3.0-or-later
 
+The profiles and shader tables of DAEMON X MACHINA (dm/games/0100B6400CA56000) and Dragon's Dogma: Dark Arisen (dm/games/010032C00AC58000), by Steven (stiben7), and of JUMP FORCE - Deluxe
+Edition (dm/games/0100183010F12000), by 0ore, from peanuts-native's open pull requests #1602, #1235 and #890 (https://github.com/igawa6/peanuts-native), GPL-3.0-or-later
+
+The profiles of Mario Strikers: Battle League (dm/games/010019401051C000; its patches.tsv from Diego's pull request #459 there, commit 996824c96), SONIC PICO PARK (dm/games/0100A1A029580000),
+SONIC FORCES (dm/games/0100111004460000 and 01001270012B6000; their patches.tsv after dm/tools/engine_patches.py) and, for Switch 2, Sonic Racing: CrossWorlds (s2/dm/games/04006E001823C001),
+and the reader of Next Level Games' revision 4 archives (nlg4_* in dm/gfx/tools/shader_split.py, with dm/tools/tests/test_split_nlg4.py), from nxnative
+(https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
+
 The profiles (dm/games) of Terraria (0100E46006708000), Vampire Survivors (010089A0197E4000), Enter the Gungeon (01009D60076F6000), Death's Door (0100B31015AF8000), Rogue Legacy 2 (01007DA0134C0000), Core Keeper (010070201D1BA000), Another Crab's Treasure (0100A21017C42000), Cat Quest III (010088501B8F2000), Plants vs. Zombies: Replanted for Nintendo Switch™ (01008C50239BE000), SUPER BOMBERMAN R 2 (0100B87017D94000), RAIDOU Remastered: The Mystery of the Soulless Army (01002D601ADBA000), Neva (01001D301B83A000), The Messenger (0100DC300AC78000), Ultimate Chicken Horse (0100FCF002A58000), Sayonara Wild Hearts (010010A00A95E000), River City Girls 2 (0100026016320000), Sifu (01007B5017A12000), SHIN MEGAMI TENSEI V (010063B012DC6000), Little Nightmares (01002FC00412C000),
 from nxnative (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 

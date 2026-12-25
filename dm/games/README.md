@@ -614,6 +614,13 @@ One row per profile; the notes are each profile's `README.md`.
 | [Atelier Ayesha: The Alchemist of Dusk DX](0100D9D00EE8C000/README.md) | `0100D9D00EE8C000` | 1.0.0 | 8.2.1 | Gust's engine on Koei Tecmo's KTGL; profile from peanuts-kits, untested here | NVN |
 | [Planet of Lana](01003AD01D316000/README.md) | `01003AD01D316000` | 1.2.3.0 | 16.2.6 | Unity 2021.3.29f1 IL2CPP, FMOD; profile from peanuts-native, untested here | NVN |
 | [Biomutant](01004BA017CD6000/README.md) | `01004BA017CD6000` | 1.0.2 | 15.3.0 | Unreal Engine 4.26, NintendoSDK_movie; profile from peanuts-native, untested here | NVN |
+| [DAEMON X MACHINA](0100B6400CA56000/README.md) | `0100B6400CA56000` | 1.4.2 | 5.3.0 | Unreal Engine 4.16, CRIWARE; profile from peanuts-native, untested here | NVN |
+| [Dragon's Dogma: Dark Arisen](010032C00AC58000/README.md) | `010032C00AC58000` | 1.0.1 | 6.4.0 | Capcom's MT Framework; profile from peanuts-native, untested here | NVN |
+| [JUMP FORCE - Deluxe Edition](0100183010F12000/README.md) | `0100183010F12000` | 1.08 | 9.3.1 | Unreal Engine 4.22, CRIWARE, NintendoSDK_movie; profile from peanuts-native, untested here | NVN |
+| [Mario Strikers: Battle League](010019401051C000/README.md) | `010019401051C000` | 1.3.2 | 13.3.0 | Next Level Games' engine, Havok, Wwise, NintendoSDK_movie; profile from nxnative, untested here | NVN |
+| [SONIC PICO PARK](0100A1A029580000/README.md) | `0100A1A029580000` | 1.0.1a | 22.2.8 | Unity 6.3 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
+| [SONIC FORCES](0100111004460000/README.md) | `0100111004460000` | 1.1.0 | 1.5.0 | Hedgehog Engine 2, Havok, CRIWARE; profile from nxnative, untested here | NVN |
+| [SONIC FORCES](01001270012B6000/README.md) | `01001270012B6000` | 1.1.0 | 1.5.0 | Hedgehog Engine 2, Havok, CRIWARE; profile from nxnative, untested here | NVN |
 
 ## Keys
 

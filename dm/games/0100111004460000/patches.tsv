@@ -1,0 +1,10 @@
+format	1
+# SONIC FORCES main, both releases (the same modules at 1.1.0). From seedds/nxnative (dm/tools/engine_patches.py sonic_forces_render_divisor, 7e9333ff4, MIT), as rows: the game runs two 1/60 s
+# updates per rendered frame at its default divisor of 2. Divisor 1, at startup and on the loading event that sets it again, renders after each update; the engine's clock and its scene
+# rate stay. Both functions must match before either changes. Its author measured it on a Mac only; not run in this app
+match	main	SONIC FORCES 60 fps render cadence
+match_function	400	2d5627557df471674b783c04ea9a975b80ec0d5b1d608ed554044243ff3d0805,d07fad55c21b4af52ce8a564de98abb8b7e00ed55668a2b37b84d5123ef5ae8c
+match_cut	0xe4	e8031f32	e8030032	Start with one update per render
+match_function	180	d698a698b2dd9e8f066e5019a2d22f410c5ff98639876d870425a000ffa7854e
+match_cut	0x48	e1031f32	e1030032	Keep one update per render at load
+binding	what=SONIC FORCES 60 fps render cadence	now=game	goal=game	purpose=frame rate	why=the title selects the render divisor in its own startup and loading event	checked=both functions matched in 1.0.0 and 1.1.0, the divisor stores and the 1.1.0 cadence checked on a Mac by nxnative's author

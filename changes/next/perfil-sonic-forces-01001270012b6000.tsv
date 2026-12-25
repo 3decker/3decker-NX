@@ -1,0 +1,8 @@
+games	01001270012B6000
+kind	nuevo
+status	en prueba
+tier	todas
+es	Ya se puede preparar desde la app, con la actualización 1.1.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Es la edición con el ID 01001270012B6000.
+pt	Já pode ser preparado pelo app, com a atualização 1.1.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». É a edição com o ID 01001270012B6000.
+en	It can now be prepared in the app, with update 1.1.0. We have not tested it on a phone yet: tell us how it goes with «Report this game». This is the release with title ID 01001270012B6000.
+source	seedds/nxnative db0c6fec (MIT)

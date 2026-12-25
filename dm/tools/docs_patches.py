@@ -120,6 +120,10 @@ HOST_BINDING = [
      'why': 'engine code other RE Engine games ship', 'blocked': 'one RE Engine game here'}),
     ('fps_lock', 'NLG', '', {'what': "Next Level Games' frame limiter target at a fixed address", 'now': 'build', 'goal': 'engine', 'purpose': 'frame rate',
      'why': "the studio's engine, which its other games ship", 'blocked': 'one game on that engine here'}),
+    ('fps_lock', 'MT Framework target frame rate', '', {'what': "MT Framework's target frame rate float behind a fixed global (Dragon's Dogma: Dark Arisen)", 'now': 'build', 'goal': 'engine', 'purpose': 'frame rate',
+     'checked': "main 2cdb9b9d70010e88 (1.0.1), where the row was written, from a community cheat for that build (1.0.0's main differs and has no row)",
+     'why': "Capcom's engine code that other MT Framework games ship: the frame limiter reads the float, and a function fingerprint of it could find the global in another build",
+     'blocked': 'one build on hand'}),   # 3DECKER-NX: from peanuts-native #1235 (stiben7)
     ('fps_lock', 'Criterion', '', {'what': "Criterion's 60 fps mode, frame ticks and game step at fixed addresses", 'now': 'build', 'goal': 'engine', 'purpose': 'frame rate',
      'why': "the studio's engine, which its other games ship", 'blocked': 'one game on that engine here'}),
     ('fps_lock', 'FIFA', '', {'what': "Frostbite's frame regulator at a fixed pointer", 'now': 'build', 'goal': 'engine', 'purpose': 'frame rate',
@@ -439,6 +443,11 @@ _TSB_CHECK = ("a check, not a fix and no repair: the rewriter's Unity 2018 Threa
               "and the profile's `rule unity_tsb <count>` row only makes a rewrite where it changes fewer loads than the cut rows it listed until 2026-12-07 a [RED] line")
 _NIER = {'class': 'enhance', 'why': '60 fps and its dynamic-resolution floor: the console runs it at 30'}
 PATCH_LEDGER = [   # (title ID, the BINDING entry's 'what', entry {'class', 'why'[, 'retire': a repair's only]})
+    ('0100B6400CA56000', 'the start-up command "t.MaxFPS 30" read as 60', {'class': 'enhance', 'why': '60 fps: the game caps itself at 30 with its own start-up command (profile from peanuts-native #1602; untested here)'}),
+    ('0100183010F12000', 'online client made although its components report an error', {'class': 'repair', 'why': "the host refuses the game's certificate imports without a network and the game then uses a client it never made (profile from peanuts-native #890; untested here)", 'retire': "certificate imports that answer as a console's without a network (hle_offline.c)"}),
+    ('010019401051C000', 'movie event thread: an output-ready event of a player already gone is not read', {'class': 'compat', 'why': "the game's own code: the event thread does not check the movie player its main thread may have just freed (from Diego's profile, nxnative #459; untested here)"}),
+    ('0100111004460000', 'SONIC FORCES 60 fps render cadence', {'class': 'enhance', 'why': '60 fps: the game renders one of every two updates (from nxnative; untested here)'}),
+    ('01001270012B6000', 'SONIC FORCES 60 fps render cadence', {'class': 'enhance', 'why': '60 fps, as the other release (from nxnative; untested here)'}),
     ('0100AA80194B0000', 'Hagi audio timer recovery', {'class': 'repair', 'why': "Hagi mutes 100 cycles of queued sound when its audio timer wakes late, and Android's timers wake later than the console's (peanuts-kits #94, seen on an AYN Thor; untested here)", 'retire': "guest timer wakes within one audio period on a phone under load, checked by listening with the cuts off"}),
     ('0100D680194B2000', 'Hagi audio buffer and queue locks', {'class': 'repair', 'why': "the game's audio and loading threads are pinned to core 0 and count on never running at once, and the host runs them together (peanuts-kits #95: crashes at main+0x3dbfe4 and main+0x3f03bc on an AYN Thor; untested here)", 'retire': "a per-core scheduler that never runs two threads of one core at once; the obs rows go then"}),
     ('0100D680194B2000', 'Hagi audio timer recovery', {'class': 'repair', 'why': "as Pikmin 1: a late wake of the audio timer mutes 273 ms of queued sound (peanuts-kits #95, seen on an AYN Thor; untested here)", 'retire': "guest timer wakes within one audio period on a phone under load, checked by listening with the cuts off"}),
