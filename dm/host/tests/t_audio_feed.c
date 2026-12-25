@@ -101,7 +101,8 @@ static unsigned run(int feed, int *bad_samples) {
 // 3DECKER-NX: a phone's callback pattern played through the real callback, feeder look and measure on a clock of its own (now_ns), one event after another, so it gives the same
 // numbers on any machine. A round: the callbacks of pat, gap_us apart, then nothing until the time of the frames they took has passed. The game gives a released block back turn_us after
 // it was released, one at a time. The watchdog looks every 50 ms (aa_feed_grow without its thread)
-typedef struct { const char *name; int pat[8], gap_us, blocks, frames, ch, turn_us, first; } shape;   // first: the ring's size at the start (0: none)
+// vary: the callbacks of a round come out of a fixed series instead: vary of them, each of 64 to 384 frames in steps of 16
+typedef struct { const char *name; int pat[8], gap_us, blocks, frames, ch, turn_us, first, vary; } shape;   // first: the ring's size at the start (0: none)
 typedef struct { unsigned under[4]; double ms[4]; uint32_t ring, most; } played;   // each 2,000 callbacks
 static played play(const shape *g, int grow) {
     static int16_t snd[8][2048 * 6]; static gbuf b[8]; int16_t out[2048 * 2]; played r = {0};
@@ -110,7 +111,7 @@ static played play(const shape *g, int grow) {
     atomic_init(&A.q_tail, g->blocks);
     O.a = &A; O.ch = 2; O.rate = RATE;
     if (g->first) { O.ring = malloc((size_t)FEED_RING * 4); O.target = g->first; atomic_store(&O.fon, 1); while (atomic_load(&O.rt) < O.target && aa_feed_step(&O, 1500) == 500) {} }
-    uint64_t cb = 1000000000ull, feed = cb, game = 0, dog = cb, round = cb; int k = 0; unsigned n = 0, u0 = 0; uint64_t b0 = 0;
+    uint64_t cb = 1000000000ull, feed = cb, game = 0, dog = cb, round = cb; uint32_t rnd = 1077; int k = 0; unsigned n = 0, u0 = 0; uint64_t b0 = 0;
     while (n < 8000) {
         if (!game && atomic_load(&A.rel_head) != atomic_load(&A.rel_tail)) game = vt + g->turn_us * 1000ull;
         vt = cb; if (feed < vt) vt = feed; if (dog < vt) vt = dog; if (game && game < vt) vt = game;
@@ -118,9 +119,10 @@ static played play(const shape *g, int grow) {
             uint32_t h = atomic_load(&A.rel_head), t = atomic_load(&A.q_tail); A.q[t & (QMAX - 1)] = A.rel[h & (RELMAX - 1)];
             atomic_store(&A.rel_head, h + 1); atomic_store(&A.q_tail, t + 1); game = 0;
         } else if (vt == cb) {
-            int f = g->pat[k]; aa_render(NULL, &O, out, f); n++;
+            int f = g->pat[k]; if (g->vary) { rnd = rnd * 1103515245u + 12345u; f = 64 + 16 * (int)((rnd >> 16) % 21); }
+            aa_render(NULL, &O, out, f); n++;
             round += (uint64_t)f * 1000000000ull / RATE; cb += g->gap_us * 1000ull;
-            if (k == 7 || !g->pat[++k]) { k = 0; cb = round; }
+            if (g->vary ? ++k == g->vary : k == 7 || !g->pat[++k]) { k = 0; cb = round; }
             if (n % 2000 == 0) { int w = n / 2000 - 1; r.under[w] = (unsigned)(A.under_n - u0); r.ms[w] = (A.under_b - b0) / (2.0 * g->ch) / 48; u0 = A.under_n; b0 = A.under_b; }
         } else if (vt == dog) {
             dog += 50000000ull; uint32_t w = grow ? atomic_exchange(&O.want, 0) : 0;
@@ -150,6 +152,13 @@ static void patterns(void) {
                w.under[0], w.ms[0], w.under[1], w.ms[1]);
         if (i < 2) assert(fabs(o.under[1] - (i ? 1485. : 652.)) < (i ? 80 : 35) && fabs(o.ms[1] - (i ? 2966. : 2957.)) < 180);   // the reports' numbers
         fflush(stdout); assert(o.under[1] > 500 && o.ms[1] > 1000 && w.ring > w.most && w.ring <= AAD_MAX && w.ms[0] < o.ms[0] / 2 && !w.under[2] && !w.under[3]);
+    }
+    // report #1077 (the same phone model): callbacks of 64 to 384 frames, 3.0 blocks queued, 654 underruns and 2,968 ms per 2,000. How they are spread in a round is not in the log
+    for (int v = 3; v <= 4; v++) for (int f = 0; f <= 528; f += 528) {
+        const shape s = {"", {0}, 100, 3, 128, 6, 1000, f, v}; played o = play(&s, 0), w = play(&s, 1);
+        printf("audio pattern: #1077, %d callbacks of 64 to 384 in a row, ring %d: %u underruns, %.0f ms; measured (ring %u): %u / %.0f ms, then %u / %.0f, %u / %.0f, %u / %.0f ms\n", v, f, o.under[1], o.ms[1], w.ring,
+               w.under[0], w.ms[0], w.under[1], w.ms[1], w.under[2], w.ms[2], w.under[3], w.ms[3]);
+        fflush(stdout); assert(o.ms[1] > 1500 && w.ring > 528 && w.ring <= AAD_MAX && w.ms[1] < 10 && w.ms[2] < 10 && w.ms[3] < 10);
     }
     for (unsigned i = 0; i < sizeof GOOD / sizeof *GOOD; i++) {
         played w = play(&GOOD[i], 1); printf("audio pattern: %s: %u underruns, ring %u\n", GOOD[i].name, w.under[1], w.ring); fflush(stdout);
