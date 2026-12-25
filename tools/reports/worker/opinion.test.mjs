@@ -15,7 +15,7 @@ function world(repo, { stale = false, down = false } = {}) {
   const res = (b, status = 200) => ({ ok: status < 300, status, json: async () => b });
   const h = { ...h0, json: (o, status = 200) => ({ status, body: o }), keySecret: () => "k",
     hmacHex: async (k, m, len) => { const { createHmac } = await import("node:crypto"); return createHmac("sha256", k).update(m).digest("hex").slice(0, len); },
-    ghGet: async (_e, url) => { calls.push(url); if (down) return res({}, 503); return res(url.includes("/comments") ? (stale ? [] : comments) : issues); },
+    ghGet: async (_e, url) => { calls.push(url); if (down) return res({}, 503); const pg = Number((/[?&]page=(\d+)/.exec(url) || [0, 1])[1]); return res(url.includes("/comments") ? (stale ? [] : comments.slice((pg - 1) * 100, pg * 100)) : issues); },
     github: async (_e, url, p, method) => {
       if (method === "PATCH") { const i = issues.find(x => url.endsWith("/" + x.number)); Object.assign(i, p); return res(i); }
       const at = /issues\/(\d+)\/comments/.exec(url);
@@ -90,6 +90,15 @@ test("the day's total", async () => {
   await w.send(ok());
   while (w.comments.length < ALL_PER_DAY) w.comments.push({ id: 1000 + w.comments.length, body: "x" });
   assert.equal((await w.send(ok(), addr(8))).status, 429);
+});
+
+test("a day with more than 100: still taken, and a phone's own limit is seen on the second page", async () => {
+  const w = world("o/busy");
+  await w.send(ok({ text: "first" }));
+  w.comments.unshift(...Array.from({ length: 150 }, (_, i) => ({ id: 5000 + i, body: "x" })));
+  assert.equal((await w.send(ok({ text: "second" }))).status, 200);
+  assert.equal((await w.send(ok({ text: "third" }))).status, 429);
+  assert.equal((await w.send(ok(), addr(9))).status, 200);
 });
 
 test("GitHub down: nothing posted, 503", async () => {
