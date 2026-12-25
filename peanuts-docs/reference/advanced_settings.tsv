@@ -38,6 +38,7 @@ DM_AUDIO	internal	Audio			text			both						Mac or iOS only
 DM_AUDIO_CLOCK	developer	Audio			text		Per profile: own when the game profile sets audio_clock own, frames otherwise	both						
 DM_AUDIO_DUMP	developer	Diagnostics			text			both						
 DM_AUDIO_FEED	developer	Audio			text			both						
+DM_AUDIO_FEED_AUTO	developer	Audio			text			both						
 DM_AUDIO_FEED_LOOK_US	developer	Game			text			both						
 DM_AUDIO_MUTE	internal	Audio			text			both						Mac or iOS only
 DM_AUDIO_STALL_MS	developer	Diagnostics			text			both						
@@ -580,10 +581,10 @@ DM_VK_MALI_TEX_SHADOW_SYNC	developer	Graphics			text			both
 DM_VK_MALI_UI_REQ	developer	Diagnostics			text			both						
 DM_VK_MALI_UPLOAD_ATTRIB	developer	Diagnostics			text			both						
 DM_VK_MALI_UPLOAD_OPT	developer	Graphics			text			both						
-DM_VK_MAP_ORPHANS	developer	Diagnostics			text			both						
 DM_VK_MAPS	developer	Graphics			text			both						
 DM_VK_MAPS_BUDGET	developer	Graphics			text			both						
 DM_VK_MAPS_HIST	developer	Diagnostics			text			both						
+DM_VK_MAP_ORPHANS	developer	Diagnostics			text			both						
 DM_VK_MDI_GPU	developer	Graphics			text			both						
 DM_VK_MEMLOG	developer	Diagnostics			text			both						
 DM_VK_MEMU_LIB	internal	Diagnostics			text			both						test harness

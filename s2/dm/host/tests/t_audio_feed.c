@@ -14,9 +14,11 @@ void plat_sem_destroy(plat_sem_t *s) { (void)s; }
 void *dm_bigstack_caller(void *ra) { return ra; }
 #include "../hle_audio.c"
 #include <assert.h>
+#include <math.h>
 #include <time.h>
 __thread _Atomic int dm_host_work;
-uint64_t now_ns(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (uint64_t)t.tv_sec * 1000000000ull + t.tv_nsec; }
+static uint64_t vt;   // 3DECKER-NX: the clock of play(), below; 0: the real one
+uint64_t now_ns(void) { if (vt) return vt; struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (uint64_t)t.tv_sec * 1000000000ull + t.tv_nsec; }
 void *objmap_get(const void *k) { (void)k; return NULL; }
 void objmap_put(const void *k, void *v) { (void)k; (void)v; }
 void *objmap_del(const void *k) { (void)k; return NULL; }
@@ -95,7 +97,83 @@ static unsigned run(int feed, int *bad_samples) {
     aa_feed_stop(&O); atomic_store(&game_run, 0); pthread_join(g, NULL); free(O.ring);
     return (unsigned)atomic_load(&A.under_n);
 }
+// 3DECKER-NX: a phone's callback pattern played through the real callback, feeder look and measure on a clock of its own (now_ns), one event after another, so it gives the same
+// numbers on any machine. A round: the callbacks of pat, gap_us apart, then nothing until the time of the frames they took has passed. The game gives a released block back turn_us after
+// it was released, one at a time. The watchdog looks every 50 ms (aa_feed_grow without its thread)
+typedef struct { const char *name; int pat[8], gap_us, blocks, frames, ch, turn_us, first; } shape;   // first: the ring's size at the start (0: none)
+typedef struct { unsigned under[4]; double ms[4]; uint32_t ring, most; } played;   // each 2,000 callbacks
+static played play(const shape *g, int grow) {
+    static int16_t snd[8][2048 * 6]; static gbuf b[8]; int16_t out[2048 * 2]; played r = {0};
+    memset(&A, 0, sizeof A); memset(&O, 0, sizeof O); A.ch = g->ch; atomic_init(&A.state, STATE_STARTED); atomic_init(&A.vol, 0x3f800000u);
+    for (int i = 0; i < g->blocks; i++) { b[i] = (gbuf){snd[i], (uint64_t)g->frames * 2 * g->ch, (uint64_t)g->frames * 2 * g->ch}; A.q[i] = &b[i]; }
+    atomic_init(&A.q_tail, g->blocks);
+    O.a = &A; O.ch = 2; O.rate = RATE;
+    if (g->first) { O.ring = malloc((size_t)FEED_RING * 4); O.target = g->first; atomic_store(&O.fon, 1); while (atomic_load(&O.rt) < O.target && aa_feed_step(&O, 1500) == 500) {} }
+    uint64_t cb = 1000000000ull, feed = cb, game = 0, dog = cb, round = cb; int k = 0; unsigned n = 0, u0 = 0; uint64_t b0 = 0;
+    while (n < 8000) {
+        if (!game && atomic_load(&A.rel_head) != atomic_load(&A.rel_tail)) game = vt + g->turn_us * 1000ull;
+        vt = cb; if (feed < vt) vt = feed; if (dog < vt) vt = dog; if (game && game < vt) vt = game;
+        if (vt == game) {
+            uint32_t h = atomic_load(&A.rel_head), t = atomic_load(&A.q_tail); A.q[t & (QMAX - 1)] = A.rel[h & (RELMAX - 1)];
+            atomic_store(&A.rel_head, h + 1); atomic_store(&A.q_tail, t + 1); game = 0;
+        } else if (vt == cb) {
+            int f = g->pat[k]; aa_render(NULL, &O, out, f); n++;
+            round += (uint64_t)f * 1000000000ull / RATE; cb += g->gap_us * 1000ull;
+            if (k == 7 || !g->pat[++k]) { k = 0; cb = round; }
+            if (n % 2000 == 0) { int w = n / 2000 - 1; r.under[w] = (unsigned)(A.under_n - u0); r.ms[w] = (A.under_b - b0) / (2.0 * g->ch) / 48; u0 = A.under_n; b0 = A.under_b; }
+        } else if (vt == dog) {
+            dog += 50000000ull; uint32_t w = grow ? atomic_exchange(&O.want, 0) : 0;
+            if (w) { O.target = w; if (!O.ring) { O.ring = malloc((size_t)FEED_RING * 4); atomic_store(&O.fon, 2); } }
+        } else feed = vt + (atomic_load(&O.fon) == 1 ? aa_feed_step(&O, 1500) : 500) * 1000ull;
+    }
+    r.ring = O.ring ? O.target : 0; r.most = aad_most(&O.dem); free(O.ring); O.ring = NULL; vt = 0;
+    return r;
+}
+static void patterns(void) {
+    static const shape S[] = {
+        // a pattern that gives the vivo phone's two reports (the frames of one round are a guess that fits both, no log says them): 1.8.2 with a ring for a burst of 288,
+        // 651 to 653 underruns and 2,952 to 2,963 ms (#1075), and 1.8.1 without one, 1,484 and 2,963 to 2,969 ms (#997)
+        {"#1075, 832 in a row, 1.8.2's ring", {64, 384, 384}, 100, 3, 128, 6, 1000, 528},
+        {"#997, 896 in a row, no ring", {64, 64, 384, 384}, 100, 2, 200, 6, 100, 0},
+        {"832 in a row, a ring for a burst of 384", {384, 384, 64}, 100, 3, 240, 2, 300, 624},
+        {"832 in a row, no ring", {384, 384, 64}, 100, 3, 240, 2, 300, 0},
+        {"960 in a row", {384, 384, 192}, 100, 3, 240, 2, 1000, 624},
+    }, GOOD[] = {   // phones that play well: nothing may change
+        {"192 every 4 ms", {192}, 0, 4, 240, 2, 300, 0}, {"96 every 2 ms", {96}, 0, 2, 240, 2, 300, 0}, {"64 and 192", {192, 64, 192, 192}, 50, 4, 256, 6, 300, 0},
+        {"832 in a row, a game with 21 ms blocks", {384, 384, 64}, 100, 3, 1024, 2, 300, 0},
+        {"a slow game on a good phone (silence is the game's)", {192}, 0, 2, 240, 2, 6500, 0},
+    };
+    for (unsigned i = 0; i < sizeof S / sizeof *S; i++) {
+        played o = play(&S[i], 0), w = play(&S[i], 1);
+        printf("audio pattern: %s: %u underruns, %.0f ms of silence in 2,000 callbacks; measured (%u at once, ring %u): %u / %.0f ms, then %u / %.0f ms\n", S[i].name, o.under[1], o.ms[1], w.most, w.ring,
+               w.under[0], w.ms[0], w.under[1], w.ms[1]);
+        if (i < 2) assert(fabs(o.under[1] - (i ? 1485. : 652.)) < (i ? 80 : 35) && fabs(o.ms[1] - (i ? 2966. : 2957.)) < 180);   // the reports' numbers
+        fflush(stdout); assert(o.under[1] > 500 && o.ms[1] > 1000 && w.ring > w.most && w.ring <= AAD_MAX && w.ms[0] < o.ms[0] / 2 && !w.under[2] && !w.under[3]);
+    }
+    for (unsigned i = 0; i < sizeof GOOD / sizeof *GOOD; i++) {
+        played w = play(&GOOD[i], 1); printf("audio pattern: %s: %u underruns, ring %u\n", GOOD[i].name, w.under[1], w.ring); fflush(stdout);
+        assert(!w.ring && (i == 4) == !!w.under[1]);
+    }
+}
+// The ring made while the stream plays, with its threads: the callback hands the queue to the feeder and no sample is lost or doubled
+static void grown_live(void) {
+    nb = 3; bf = 256; burst = 960; setup(0); int16_t out[BURST * 2];
+    for (int i = 0; i < nb; i++) for (int f = 0; f < bf; f++) { pcm[i][f * 6] = (int16_t)(i * bf + f); pcm[i][f * 6 + 2] = 0; }   // 0 to 767, over and over
+    atomic_store(&game_run, 1); pthread_t g; pthread_create(&g, NULL, game, NULL);
+    int last = -1, wrong = 0;
+    for (int c = 0; c < 60; c++) {
+        if (c == 5) { atomic_store(&O.want, 1200); assert(aa_feed_grow(&O) == 0); }
+        if (c == 30) { atomic_store(&O.want, 1000); assert(aa_feed_grow(&O) == -1); atomic_store(&O.want, 1500); assert(aa_feed_grow(&O) == 1200); }
+        memset(out, 0, sizeof out); aa_render(NULL, &O, out, 240);
+        unsigned miss = (unsigned)(atomic_load(&A.under_b) / 12); static unsigned m0; int got = 240 - (int)(miss - m0); m0 = miss;
+        for (int f = 0; f < got; f++) { if (last >= 0 && out[f * 2] != (last + 1) % (nb * bf)) wrong++; last = out[f * 2]; }
+        usleep(5000);
+    }
+    assert(atomic_load(&O.fon) == 1); aa_feed_stop(&O); atomic_store(&game_run, 0); pthread_join(g, NULL); free(O.ring);
+    printf("audio feed: a ring made and made larger while the stream plays: %d wrong samples\n", wrong); fflush(stdout); assert(!wrong);
+}
 int main(void) {
+    patterns();   // 3DECKER-NX
     // one callback, no ring: a 6-channel block reaches the stereo device whole and in order (the frame stride is the guest's 12 bytes, the device's 4), the rest is silence
     setup(0); int16_t out[BURST * 2]; memset(out, 0x55, sizeof out);
     aa_render(NULL, &O, out, BURST);
@@ -112,6 +190,7 @@ int main(void) {
     plain = run(0, &bad); fed = run(1, &bad);
     printf("audio feed: burst of %d frames, %d-frame blocks queued x%d: %u underruns without the ring, %u with it (%d wrong samples)\n", burst, bf, nb, plain, fed, bad);
     fflush(stdout); assert(plain >= 8 && fed <= 1 && bad == 0);
+    grown_live();   // 3DECKER-NX
     puts("audio feed: six-channel blocks through the stereo path, ring, and underrun accounting passed");
     return 0;
 }

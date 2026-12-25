@@ -52,6 +52,17 @@ public final class FeedbackJvmTest {
             int at = y.indexOf("CRASH sig=11");
             System.out.println("logpre\t" + (at >= 0) + " " + y.contains("[dm] bt: main+0x1") + " " + (y.indexOf("last line before") > at) + " " + y.contains("late red line")
                     + " " + y.contains("early red line") + " " + y.contains("step 2999 ok") + " " + !y.contains("step 2900 ok") + " " + (y.length() <= Feedback.LOG_MAX));
+            // the lines said once as the game starts its sound (reports #969 to #1075 lost them): between the head and the tail, once, and not when the tail has them
+            StringBuilder q = new StringBuilder("[nxlaunch] build 3decker-nx-1.8.3\n");
+            for (int i = 0; i < 100; i++) q.append("[dm] boot ").append(i).append('\n');
+            q.append("[dm] audio #0 OpenAudioOut DeviceOut channels 6 real output (call site main+0x10)\n[dm] audio #0 AAudio stream: 48000 Hz, 2 channels, burst 192 frames, buffer 768 frames\n");
+            for (int i = 0; i < 3000; i++) q.append("[dm] frame ").append(i).append(" ok\n");
+            q.append("[dm] audio #0: the stream asks for more at once than was ready\n");
+            java.nio.file.Files.write(log.toPath(), q.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String on = Feedback.logExcerpt(log);
+            log.delete();
+            System.out.println("logonce\t" + on.contains("AAudio stream: 48000 Hz, 2 channels, burst 192") + " " + on.contains("OpenAudioOut") + " " + (on.split("the stream asks for more", -1).length == 2)
+                    + " " + (on.indexOf("lines not sent") < on.indexOf("burst 192") && on.indexOf("burst 192") < on.indexOf("frame 2999")) + " " + (on.length() <= Feedback.LOG_MAX));
             // spam (report #65): a block of six lines repeated hundreds of times, with logcat time/pid prefixes, between the useful lines
             StringBuilder m = new StringBuilder("[nxlaunch] build 3decker-nx-1.5.5\n");
             for (int i = 0; i < 100; i++) m.append("[dm] boot ").append(i).append('\n');

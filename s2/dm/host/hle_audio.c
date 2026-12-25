@@ -9,6 +9,7 @@ typedef AudioUnit au_t; typedef OSStatus au_status_t;
 #else
 #include <aaudio/AAudio.h>
 #include "android/av_android.h"
+#include "aa_demand.h"   // 3DECKER-NX: what an AAudio stream asks for ahead of time
 typedef struct aa_out *au_t; typedef int32_t au_status_t;   // an AAudio stream per output (below), in the AudioUnit's place
 #endif
 #include <stdatomic.h>
@@ -20,7 +21,7 @@ enum { BK_NONE, BK_AU, BK_NULL };   // what is consuming an output's queue right
 typedef struct { void *ptr; uint64_t cap, size; } gbuf;     // The first 24 bytes written into the guest AudioOutBuffer
 #define QMAX 64
 #define RELMAX QMAX                    // Released max = number of in-flight buffers (the game must take a buffer back before it can append again), same limit as pending
-typedef struct { uint64_t calls, count, qsum, underruns, zero_bytes; uint32_t fmin, fmax; } audio_stats;
+typedef struct { uint64_t calls, count, qsum, underruns, zero_bytes; uint32_t fmin, fmax; uint32_t most, ring; int burst; } audio_stats;   // 3DECKER-NX: most (aa_demand.h), ring, burst
 typedef struct {
     pthread_mutex_t m;
     void *event;                       // Guest SystemEvent: signaled whenever a buffer is released
@@ -284,40 +285,67 @@ static void au_teardown(au_t au) { AudioUnitUninitialize(au); AudioComponentInst
 // 3DECKER-NX: from a burst of 6 ms (was 10): a vivo phone asks for 384 frames (8 ms) in one call on a low-latency stream, more than the two small blocks some games keep queued:
 // 1,484 underruns per 2,000 callbacks at a steady 60 fps (INAZUMA ELEVEN: Victory Road, #997; Demon Slayer 2, #969). The bursts of 96 to 256 frames of the other phones stay without it
 enum { FEED_RING = 8192, FEED_MIN_BURST = 288, FEED_CHUNK = 240, FEED_MAXCH = 8 };
+// 3DECKER-NX: want: the ring's size the callback measured (aa_demand.h), for the watchdog to give (aa_feed_grow); fon: 0 the callback takes the game's blocks, 1 from the ring,
+// 2 a ring made while the stream plays: the next callback takes blocks one last time and sets 1, and only then the feeder starts (one consumer of the queue at a time)
 struct aa_out { AAudioStream *s; aout *a; int rate, ch; nx_rs rs; int16_t *scratch; uint32_t scratch_frames; _Atomic int lost;
-                int16_t *ring; uint32_t target; _Atomic uint32_t rh, rt; pthread_t ft; _Atomic int frun; int fon; };   // the ring, in frames of 48 kHz at the device's channels
-static void *aa_feeder(void *p) {
-    struct aa_out *o = p; aout *a = o->a; int16_t tmp[FEED_CHUNK * FEED_MAXCH];
-    dm_host_helper_qos(PLAT_QOS_USER_INTERACTIVE);
-    while (atomic_load_explicit(&o->frun, memory_order_acquire)) {
-        uint32_t rt = atomic_load_explicit(&o->rt, memory_order_relaxed), rh = atomic_load_explicit(&o->rh, memory_order_acquire), fill = rt - rh;
-        if (fill < o->target) {
-            uint32_t n = o->target - fill; if (n > FEED_CHUNK) n = FEED_CHUNK;
-            n = (uint32_t)(pull_device_x(a, (uint8_t *)tmp, (uint64_t)n * 2 * o->ch, 0) / (2u * o->ch));   // what the game has queued, no silence
-            if (!n) { usleep(1500); continue; }
-            for (uint32_t i = 0; i < n; i++) memcpy(o->ring + (size_t)((rt + i) & (FEED_RING - 1)) * o->ch, tmp + (size_t)i * o->ch, 2u * o->ch);
-            atomic_store_explicit(&o->rt, rt + n, memory_order_release);
-            if (fill + n < o->target) { usleep(500); continue; }   // the queue gave less than asked: look again soon
-        }
-        usleep(1500);
+                int16_t *ring; _Atomic uint32_t target; _Atomic uint32_t rh, rt; pthread_t ft; _Atomic int frun; _Atomic int fon;   // the ring, in frames of 48 kHz at the device's channels
+                aa_demand dem; _Atomic uint32_t want; int32_t burst; };
+// One look: moves what the ring lacks from the game's blocks, and returns how long to sleep, us (3DECKER-NX: a function of its own for the host test)
+static useconds_t aa_feed_step(struct aa_out *o, useconds_t look) {
+    aout *a = o->a; int16_t tmp[FEED_CHUNK * FEED_MAXCH];
+    uint32_t rt = atomic_load_explicit(&o->rt, memory_order_relaxed), rh = atomic_load_explicit(&o->rh, memory_order_acquire), fill = rt - rh;
+    const uint32_t target = atomic_load_explicit(&o->target, memory_order_relaxed);
+    if (fill < target) {
+        uint32_t n = target - fill; if (n > FEED_CHUNK) n = FEED_CHUNK;
+        n = (uint32_t)(pull_device_x(a, (uint8_t *)tmp, (uint64_t)n * 2 * o->ch, 0) / (2u * o->ch));   // what the game has queued, no silence
+        if (!n) return look;
+        for (uint32_t i = 0; i < n; i++) memcpy(o->ring + (size_t)((rt + i) & (FEED_RING - 1)) * o->ch, tmp + (size_t)i * o->ch, 2u * o->ch);
+        atomic_store_explicit(&o->rt, rt + n, memory_order_release);
+        if (fill + n < target) return 500;   // the queue gave less than asked: look again soon
     }
+    return look;
+}
+static void *aa_feeder(void *p) {
+    struct aa_out *o = p;
+    dm_host_helper_qos(PLAT_QOS_USER_INTERACTIVE);
+    const useconds_t look = 1500;
+    while (atomic_load_explicit(&o->frun, memory_order_acquire) && atomic_load_explicit(&o->fon, memory_order_acquire) != 1) usleep(500);   // 3DECKER-NX: the callback still takes the blocks
+    while (atomic_load_explicit(&o->frun, memory_order_acquire)) usleep(aa_feed_step(o, look));
     return NULL;
 }
 static void aa_feed_start(struct aa_out *o) {
-    if (!o->ring || o->fon) return;
+    if (!o->ring || atomic_load(&o->fon)) return;
     atomic_store(&o->rh, 0); atomic_store(&o->rt, 0); atomic_store(&o->frun, 1);
     if (pthread_create(&o->ft, NULL, aa_feeder, o)) { atomic_store(&o->frun, 0); return; }
-    o->fon = 1;
+    atomic_store(&o->fon, 1);
     for (int i = 0; i < 30 && atomic_load(&o->rt) < o->target; i++) usleep(1000);   // the ring is full, or the game has nothing queued, when the stream starts
 }
 static void aa_feed_stop(struct aa_out *o) {
-    if (!o->fon) return;
-    atomic_store(&o->frun, 0); pthread_join(o->ft, NULL); o->fon = 0;
+    if (!atomic_load(&o->fon)) return;
+    atomic_store(&o->frun, 0); pthread_join(o->ft, NULL); atomic_store(&o->fon, 0);
+}
+// 3DECKER-NX: a ring as large as the callback measured, while the stream plays (the watchdog, under g_aos_lock, the stream started): a larger one from the next look, or the first.
+// The old size, or -1 when there is nothing to do. DM_AUDIO_FEED_AUTO=0, or DM_AUDIO_FEED=0: never
+static int feed_auto(void) {
+    static int on = -1;
+    if (on < 0) { const char *f = getenv("DM_AUDIO_FEED"), *e = getenv("DM_AUDIO_FEED_AUTO"); on = (!f || atoi(f)) && (!e || atoi(e)); }
+    return on;
+}
+static int aa_feed_grow(struct aa_out *o) {
+    uint32_t want = atomic_exchange(&o->want, 0), had = atomic_load(&o->fon) ? atomic_load(&o->target) : 0;
+    if (want <= had || o->ch > FEED_MAXCH || (!o->ring && !(o->ring = malloc((size_t)FEED_RING * 2 * o->ch)))) return -1;
+    atomic_store(&o->target, want);
+    if (had) return (int)had;
+    atomic_store(&o->rh, 0); atomic_store(&o->rt, 0); atomic_store(&o->frun, 1);
+    if (pthread_create(&o->ft, NULL, aa_feeder, o)) { atomic_store(&o->frun, 0); return -1; }
+    atomic_store_explicit(&o->fon, 2, memory_order_release);
+    return 0;
 }
 // What the callback plays: frames of the ring, then silence, counted as an underrun as pull() counts one
 static void aa_take(struct aa_out *o, uint8_t *dst, uint64_t frames) {
     aout *a = o->a;
-    if (!o->fon) { pull_device(a, dst, frames * 2 * o->ch); return; }
+    const int fon = atomic_load_explicit(&o->fon, memory_order_acquire);
+    if (fon != 1) { pull_device(a, dst, frames * 2 * o->ch); if (fon == 2) atomic_store_explicit(&o->fon, 1, memory_order_release); return; }   // 3DECKER-NX: 2, the last time
     uint32_t rh = atomic_load_explicit(&o->rh, memory_order_relaxed), rt = atomic_load_explicit(&o->rt, memory_order_acquire), n = rt - rh;
     if (n > frames) n = (uint32_t)frames;
     for (uint32_t i = 0; i < n; i++) memcpy(dst + (size_t)i * 2 * o->ch, o->ring + (size_t)((rh + i) & (FEED_RING - 1)) * o->ch, 2u * o->ch);
@@ -336,11 +364,11 @@ static aaudio_data_callback_result_t aa_render(AAudioStream *s, void *ctx, void 
         a->st_count++;
         if (++a->st_calls % 2000 == 0 && !atomic_load_explicit(&a->st_pending, memory_order_acquire)) {
             uint64_t un = atomic_load(&a->under_n), ubb = atomic_load(&a->under_b);
-            a->st_report = (audio_stats){a->st_calls, a->st_count, a->st_qsum, un - a->st_u0, ubb - a->st_ub0, a->st_fmin, a->st_fmax};
+            a->st_report = (audio_stats){a->st_calls, a->st_count, a->st_qsum, un - a->st_u0, ubb - a->st_ub0, a->st_fmin, a->st_fmax, aad_most(&o->dem), atomic_load(&o->fon) ? atomic_load(&o->target) : 0, o->burst};
             atomic_store_explicit(&a->st_pending, 1, memory_order_release);
             a->st_fmin = ~0u; a->st_fmax = 0; a->st_qsum = a->st_count = 0; a->st_u0 = un; a->st_ub0 = ubb;
         } }
-    uint64_t fb = 2u * (uint64_t)o->ch;
+    uint64_t fb = 2u * (uint64_t)o->ch; const uint64_t ub0 = atomic_load_explicit(&a->under_b, memory_order_relaxed);
     if (o->rate == RATE) aa_take(o, data, (uint64_t)frames);   // from the ring
     else {
         int16_t *d = data; uint32_t left = (uint32_t)frames;
@@ -351,6 +379,11 @@ static aaudio_data_callback_result_t aa_render(AAudioStream *s, void *ctx, void 
             rs_run(&o->rs, o->scratch, need, d, n);
             d += (size_t)n * o->ch; left -= n;
         }
+    }
+    if (atomic_load_explicit(&a->state, memory_order_relaxed) == STATE_STARTED) {   // 3DECKER-NX: what the stream asks for ahead of time, and the ring it needs (the watchdog gives it)
+        uint32_t f48 = o->rate == RATE ? (uint32_t)frames : (uint32_t)((int64_t)frames * RATE / o->rate), miss = (uint32_t)((atomic_load_explicit(&a->under_b, memory_order_relaxed) - ub0) / (2u * a->ch));
+        uint32_t w = aad_note(&o->dem, now_ns(), f48, miss, atomic_load_explicit(&o->fon, memory_order_relaxed) ? atomic_load_explicit(&o->target, memory_order_relaxed) : 0);
+        if (w) atomic_store_explicit(&o->want, w, memory_order_relaxed);
     }
     { static int mute = -1; if (mute < 0) { const char *e = getenv("DM_AUDIO_MUTE"); mute = e && atoi(e); }
       if (mute) memset(data, 0, (size_t)frames * fb); }
@@ -398,6 +431,7 @@ static aaudio_result_t aa_open(struct aa_out *o) {
         if (!o->scratch) { aa_close(o); atomic_store(&o->lost, 1); return AAUDIO_ERROR_NO_MEMORY; }
     }
     int32_t burst = AAudioStream_getFramesPerBurst(o->s), want = 4 * burst;
+    o->burst = burst; memset(&o->dem, 0, sizeof o->dem); atomic_store(&o->want, 0);   // 3DECKER-NX: another device, measured anew
     {   // the ring (see struct aa_out)
         const char *fe = getenv("DM_AUDIO_FEED"); int feed = fe ? atoi(fe) != 0 : !o->a->host_out && burst >= (int32_t)((int64_t)FEED_MIN_BURST * o->rate / RATE);
         // (not the audio renderer's own output by default: games pace on its consumption, and Metroid Dread's cutscenes stalled behind the ring)
@@ -514,9 +548,9 @@ static int stats_take(aout *a, audio_report *r) {
 }
 static void stats_log(const audio_report *r) {
     const audio_stats *s = &r->stats;
-    LOGQ(audio, "audio #%d device callbacks %llu: %u–%u frames each, %.1f blocks queued on average at callback; in these %llu, %llu underruns, %.1f ms zero-padded", r->id,
+    LOGQ(audio, "audio #%d device callbacks %llu: %u–%u frames each, %.1f blocks queued on average at callback; in these %llu, %llu underruns, %.1f ms zero-padded; most asked at once %u frames, burst %d, ring %u", r->id,
         (unsigned long long)s->calls, s->fmin, s->fmax, (double)s->qsum / s->count, (unsigned long long)s->count,
-        (unsigned long long)s->underruns, s->zero_bytes / (2.0 * r->ch) / (RATE / 1000.0));
+        (unsigned long long)s->underruns, s->zero_bytes / (2.0 * r->ch) / (RATE / 1000.0), s->most, s->burst, s->ring);   // 3DECKER-NX: most, burst, ring (reports lost the line of the stream's start)
 }
 static void stats_drain(void) {
     audio_report reports[AOMAX]; int n = 0;
@@ -549,6 +583,12 @@ static void *au_watchdog(void *p) {
                 a->retry_ms = 0;
                 a->wd_n = n; a->wd_t = t;
             }
+#if PLAT_ANDROID
+            if (!a->host_out && a->backend == BK_AU && !g_suspended && feed_auto()) {   // 3DECKER-NX: the ring this stream was measured to need (aa_demand.h); not the audio renderer's own output, as in aa_open
+                int had = aa_feed_grow(a->au); struct aa_out *o = a->au;
+                if (had >= 0) LOG("audio #%d: the stream asks for more at once than was ready (its burst is %d frames): the ring keeps %u frames from now on (was %d)", a->id, o->burst, atomic_load(&o->target), had);
+            }
+#endif
             if (a->stalled && a->backend == BK_NULL && !g_suspended && t >= a->retry_at) {
                 null_stop(a); au_go(a, t);
                 if (a->backend == BK_AU) LOG("audio #%d: AudioUnit restarted", a->id);
