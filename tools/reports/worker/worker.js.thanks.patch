@@ -1,0 +1,29 @@
+--- a/worker/worker.js
++++ b/worker/worker.js
+@@ -15,6 +15,7 @@
+ // Settings the Worker needs (Cloudflare: the Worker > Settings > Variables and Secrets / Bindings):
+ //   GITHUB_TOKEN  secret: a fine-grained GitHub token for 3decker/3decker-NX-reports only, permission "Issues: Read and write"
+ //   LIMITS        KV namespace binding (optional but recommended): counts reports per sender, so one phone cannot flood the repo
++//   THANKS        Durable Object binding, class ThanksBook, and THANKS_KEY, a secret (thanks.js): the count of installations
+ //   STATS         Analytics Engine binding, dataset nx_share (optional): the totals of /hit; without it they are not counted
+ //
+ // What it accepts: POST /report with JSON {kind, title, report, what, log?}, header X-3decker-NX: 1. log (optional, from app 1.4.4): the part of
+@@ -36,6 +37,8 @@
+ import { communityPage } from "./community.js";
+ import { opinion } from "./opinion.js";
+ import { hit, hitOptions } from "./hit.js";
++import { thanks, thanksStats } from "./thanks.js";
++export { ThanksBook } from "./thanks.js";
+ import { answerOf, continuesOf, continuesLine, findEarlier, linkBoth } from "./continues.js";
+ 
+ const REPO = "3decker/3decker-NX-reports";
+@@ -79,6 +82,9 @@
+     // 1.8.0+: a share or a visit of the app's link, one more in the day's total (hit.js)
+     if (url.pathname === "/hit" && req.method === "OPTIONS") return hitOptions(req);
+     if (url.pathname === "/hit" && req.method === "POST") return hit(req, env);
++    // 1.8.3+: one thank-you for each installation, and the team's totals (thanks.js)
++    if (url.pathname === "/thanks" && req.method === "POST") return thanks(req, env, { json, hmacHex, keySecret });
++    if (url.pathname === "/thanks/stats" && req.method === "GET") return thanksStats(req, env, { json, hmacHex });
+     // 1.7.0+: the players' reports per game as the app's community.tsv (community.js), for Does my game work? once a day
+     if (url.pathname === "/community.tsv" && req.method === "GET") return communityPage(req, env, ctx, REPO);
+     if (url.pathname !== "/report" || req.method !== "POST") return json({ error: "not found" }, 404);

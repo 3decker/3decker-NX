@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	Un mensaje del equipo al abrir la app, una sola vez: de Navidad y Año Nuevo hasta el 6 de enero, de bienvenida el resto del año. Con ¡Gracias! sumas uno a nuestro contador de instalaciones, de forma anónima, y puedes dejar un comentario que solo lee el equipo.
+pt	Uma mensagem da equipe ao abrir o app, uma única vez: de Natal e Ano Novo até 6 de janeiro, de boas-vindas no resto do ano. Com Obrigado! você soma um ao nosso contador de instalações, de forma anônima, e pode deixar um comentário que só a equipe lê.
+en	A message from the team when the app opens, once: for Christmas and New Year until January 6, a welcome the rest of the year. Thank you! adds one to our count of installations, anonymously, and you can leave a comment that only the team reads.
+source	Wishes.java, tools/reports/worker/thanks.js
