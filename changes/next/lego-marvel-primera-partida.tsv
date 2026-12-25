@@ -3,7 +3,7 @@ kind	estabilidad
 status	en prueba
 tier	todas
 reports	411 862
-es	No debería cerrarse después de guardar la primera partida: el juego perdía la ranura que elegiste. Si ya se te cierra al abrirlo, borra su partida guardada y empieza de nuevo. Pide una actualización rápida del juego preparado (unos minutos); los sombreadores se conservan. Todavía no se ha probado en un teléfono.
-pt	Não deve mais fechar depois de salvar o primeiro jogo: o jogo perdia o espaço que você escolheu. Se ele já fecha ao abrir, apague o jogo salvo e comece de novo. Pede uma atualização rápida do jogo preparado (alguns minutos); os shaders são mantidos. Ainda não foi testado em um telefone.
-en	It should no longer close after the first save: the game lost the slot you chose. If it already closes when you open it, delete its save data and start again. Asks for a quick update of the prepared game (a few minutes); the shaders are kept. Not tried on a phone yet.
+es	No debería cerrarse después de guardar la primera partida: el juego perdía la ranura que elegiste. Si después sigue cerrándose, puede ser por la partida ya dañada: haz una copia de seguridad antes de borrarla y empezar de nuevo. Pide una actualización rápida del juego preparado (unos minutos); los sombreadores se conservan. Todavía no se ha probado en un teléfono.
+pt	Não deve mais fechar depois de salvar o primeiro jogo: o jogo perdia o espaço que você escolheu. Se depois ele continuar fechando, pode ser o jogo salvo já danificado: faça um backup antes de apagá-lo e começar de novo. Pede uma atualização rápida do jogo preparado (alguns minutos); os shaders são mantidos. Ainda não foi testado em um telefone.
+en	It should no longer close after the first save: the game lost the slot you chose. If it still closes afterwards, the save may already be damaged: make a backup before you delete it and start again. Asks for a quick update of the prepared game (a few minutes); the shaders are kept. Not tried on a phone yet.
 source	patches.py MATCH_STUBS (nxnative 2bd902bfa, MIT); reports 411, 862
