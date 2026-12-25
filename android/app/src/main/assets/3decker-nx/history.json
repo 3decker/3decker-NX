@@ -2485,6 +2485,26 @@
    }
   },
   {
+   "id": "1.8.1-s2-espera-imagen",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La imagen ya no debería quedarse parada por una espera mal calculada al mostrar un cuadro. Falta probarlo en un teléfono.",
+    "pt": "A imagem não deve mais ficar parada por uma espera mal calculada ao mostrar um quadro. Falta testar em um telefone.",
+    "en": "The picture should no longer stand still because of a wait that was worked out wrong when a frame is shown. Not tested on a phone yet."
+   },
+   "area": "app",
+   "driver": "Turnip"
+  },
+  {
    "id": "1.8.1-s2-aviso-idioma",
    "version": "1.8.1",
    "date": "-",
