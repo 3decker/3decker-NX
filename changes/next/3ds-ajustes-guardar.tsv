@@ -1,9 +1,9 @@
 games	-
 area	consolas
 kind	arreglo
-status	en prueba
+status	arreglado
 tier	todas
 es	3DS: los ajustes de Azahar (gráficos y demás) volvían a su valor de antes con el aviso "Error saving config.ini". Ahora se guardan. Además, al abrirlos desde Consolas se ven tus valores guardados y no los de fábrica.
 pt	3DS: os ajustes do Azahar (gráficos e os demais) voltavam ao valor de antes com o aviso "Error saving config.ini". Agora são salvos. Além disso, ao abri-los em Consoles aparecem os seus valores salvos e não os de fábrica.
 en	3DS: Azahar's settings (graphics and the rest) went back to their earlier value with the notice "Error saving config.ini". They are now saved. Opened from Consoles, they also show your saved values, not the defaults.
-source	proguard-rules.pro keeps org.ini4j; report 968; EmuMenus reads config.ini before the settings screen
+source	proguard-rules.pro keeps org.ini4j; report 968; EmuMenus reads config.ini before the settings screen; checked on a Galaxy Z Fold6 with 182f (2026-12-25)
