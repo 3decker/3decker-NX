@@ -8,6 +8,7 @@
 #include <stdatomic.h>
 #include <time.h>
 #include "lse_unaligned.h"
+#include "exit_over.h"   // 3DECKER-NX
 
 static _Atomic uint64_t g_watch_last_ns;
 static _Atomic uint64_t g_watch_count;
@@ -278,6 +279,11 @@ static void crash_line(const char *head, int sig, ucontext_t *uc, const char *no
     b[n++] = '\n';
     if (write(2, b, (size_t)n) < 0) {}
 }
+// 3DECKER-NX: the game has left its exit section after the player's stop (input_android.c exit_left): from here on a fault in its own code holds that thread (exit_over.h)
+static _Atomic int g_exit_over;
+void crash_exit_over(void) { atomic_store(&g_exit_over, 1); }
+__attribute__((weak)) int dm_is_guest_thread(void) { return 0; }                   // hle_thread.c's; the graphics unit tests link this file without it
+__attribute__((weak)) void dm_thread_native_wait(int entering) { (void)entering; }
 static void on_crash(int sig, siginfo_t *si, void *uc_) {
     ucontext_t *uc = uc_;
     if (sig == SIGTRAP && g_trap_hook && g_trap_hook(uc)) return;
@@ -344,6 +350,11 @@ static void on_crash(int sig, siginfo_t *si, void *uc_) {
         int is_write = (int)((fault_esr >> 6) & 1);   // The WnR bit of ESR
         for (int i = 0; i < g_nfault_hook; i++) if (g_fault_hook[i](si->si_addr, is_write, uc)) return;
         fault_report_ns = watch_now_ns();
+    }
+    if (exit_over_holds(atomic_load(&g_exit_over), sig, module_of((void *)PLAT_UC_PC(uc)) != NULL, dm_is_guest_thread())) {
+        crash_line("[dm] oe: fault after the game's exit, not a crash:", sig, uc, "a console has ended the game by now; this thread is held until the process ends");
+        dm_thread_native_wait(1);   // blocked, for the scheduler: the game's other threads of its core do not wait for it. In the game's own code it held no host lock
+        for (;;) pause();
     }
     crash_gate(sig);
     crash_gpu_dump();

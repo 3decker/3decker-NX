@@ -594,6 +594,32 @@ final class LibraryScanner {
         return null;
     }
 
+    /**
+     * 3DECKER-NX: the icon of a prepared game (its folder or .nup, as its page reads it) as files/icons/&lt;ID&gt;.png: for a game the scan has no icon for, because the
+     * NSP or XCI it came from was moved, deleted or cannot be read. Its card kept the letter while its page showed the cover. False without one; off the main thread
+     */
+    static boolean iconFromBuild(Context c, String titleId, String gameDir) {
+        File out = new File(PeanutsPrefs.iconsDir(c), titleId + ".png");
+        if (out.isFile() && out.length() > 0) return true;
+        try {
+            Bitmap b = dev.nxnative.android.GamePagePort.icon(gameDir);
+            return b != null && writePng(b, out);
+        } catch (IOException | RuntimeException | OutOfMemoryError e) { Log.w("peanuts", "icon of the prepared " + titleId + ": " + e); return false; }
+    }
+
+    /** b as a whole PNG at out, or nothing there */
+    private static boolean writePng(Bitmap b, File out) throws IOException {
+        File dir = out.getParentFile(), tmp = null;
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
+        try {
+            tmp = File.createTempFile(out.getName() + ".", ".tmp", dir);
+            try (FileOutputStream o = new FileOutputStream(tmp)) { if (!b.compress(Bitmap.CompressFormat.PNG, 100, o)) throw new IOException("the PNG encoder refused it"); }
+            if (!tmp.renameTo(out)) throw new IOException("cannot rename " + tmp.getName());
+            tmp = null;
+            return true;
+        } finally { if (tmp != null) tmp.delete(); }
+    }
+
     /** The icon inside a .nup (NupIcon.inside: a JPEG or a PNG) as a PNG at out; false when it carries none, or one the decoder does not read */
     private static boolean fromInside(File nup, File out) {
         byte[] b;
@@ -607,22 +633,9 @@ final class LibraryScanner {
             bm = BitmapFactory.decodeByteArray(b, 0, b.length);
         } catch (OutOfMemoryError e) { Log.w("peanuts", "icon inside " + nup.getName() + ": out of memory decoding it"); return false; }
         if (bm == null) { Log.w("peanuts", "icon inside " + nup.getName() + ": " + b.length + " bytes the decoder does not read"); return false; }
-        File tmp = null;
-        try {
-            File dir = out.getParentFile();
-            if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
-            tmp = File.createTempFile(out.getName() + ".", ".tmp", dir);
-            try (FileOutputStream o = new FileOutputStream(tmp)) { if (!bm.compress(Bitmap.CompressFormat.PNG, 100, o)) throw new IOException("the PNG encoder refused it"); }
-            if (!tmp.renameTo(out)) throw new IOException("cannot rename " + tmp.getName());
-            tmp = null;
-            return true;
-        } catch (IOException | RuntimeException e) {
-            Log.w("peanuts", "icon inside " + nup.getName() + ": " + e);
-            return false;
-        } finally {
-            if (tmp != null) tmp.delete();
-            bm.recycle();
-        }
+        try { return writePng(bm, out); }
+        catch (IOException | RuntimeException e) { Log.w("peanuts", "icon inside " + nup.getName() + ": " + e); return false; }
+        finally { bm.recycle(); }
     }
 
     /**

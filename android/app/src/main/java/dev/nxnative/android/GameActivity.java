@@ -443,10 +443,14 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
      * this session runs at 30 fps where the game allows it, once, 5 s into play. Not saved as the game's own cap: Standard or Performance next time plays as set
      */
     private boolean gameModeDone;
+    /** The picked driver's name when it never loaded (Readiness.pickedNotLoaded), else null */
+    private volatile String driverNotLoaded;
+    static final String DRIVER_NOT_LOADED = "The driver you picked ({}) did not load on this phone, so the phone's own is used. Pick another one in Settings › GPU driver.";
     private void gameModeTick() {
         if (gameModeDone || controlsHost == null || SessionStats.playedMs() < 5_000) return;
         gameModeDone = true;
-        if (SessionStats.driverChanged()) notice("Another GPU driver than last time: it prepares this game's shaders again, so the first minutes may stutter. It gets smoother as you play.", null, null);
+        if (driverNotLoaded != null) notice(dev.peanuts.ui.Lang.format(this, DRIVER_NOT_LOADED, driverNotLoaded), null, null);
+        else if (SessionStats.driverChanged()) notice("Another GPU driver than last time: it prepares this game's shaders again, so the first minutes may stutter. It gets smoother as you play.", null, null);
         if (android.os.Build.VERSION.SDK_INT < 31) return;
         android.app.GameManager gm = getSystemService(android.app.GameManager.class);
         int mode = gm == null ? 0 : gm.getGameMode();
@@ -1086,6 +1090,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         GpuDriver.Info picked = GpuDriver.selected(this, id);
         boolean ownPick = picked != null && picked.dir.getName().equals(probedChoice);
         KnownDrivers.Bad bad = ownPick ? KnownDrivers.find(f, null, picked.name, picked.description, picked.version) : KnownDrivers.find(f, null);
+        driverNotLoaded = ownPick && Readiness.pickedNotLoaded(picked.name + " " + picked.version + " " + picked.description, f) ? picked.label() : null;   // 3DECKER-NX (#1130)
+        if (driverNotLoaded != null) Native.note("GPU driver: the picked one did not load, the phone's own runs instead");
         badDriverLine = bad == null ? null : KnownDrivers.logLine(bad, ownPick ? picked.label() : null);
         // PEANUTS end
         String report = Readiness.report(ReadinessActivity.header(this, (p != null ? p.name + " " : "") + id + " (start-up check)"), f, l);
@@ -1122,6 +1128,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             else if (drv != null && GpuDriver.needsAndroid11(drv))   // 3DECKER-NX: Android 10 (report 1053: a black picture, the phone's own driver under the picked one's name)
                 m.append(".\n\n").append(dev.peanuts.ui.Lang.any(this, DriverAbi.TEXT));
             else m.append(custom ? ".\n\nThe game may stop or draw wrongly. A custom GPU driver (Settings › GPU driver) may help." : ".\n\nThe game may stop or draw wrongly.");
+            if (driverNotLoaded != null) m.append("\n\n").append(dev.peanuts.ui.Lang.format(this, DRIVER_NOT_LOADED, driverNotLoaded));
             readinessDialog("Not ready for this game", m.toString(), details(fails, warns, gpu), report, placed ? "Start anyway (black screen)" : "Try anyway", true);
         } else {   // warnings only ("Ready, with limits"): no notice at the start, it stopped every start; the log has the line (readinessLine) and Settings › Readiness check the details
             start();

@@ -690,10 +690,18 @@ public final class Library {
             });
             for (LibraryScanner.Title x : t) {   // the icons not kept yet (preloadIcons has the others), before anything slow: the catalog and the build ids below
                 if (IconCache.has(x.titleId)) { LibraryScanner.keep(a, x); continue; }   // a .nup without an icon of its own gets this one beside it (issue #158)
-                File f = LibraryScanner.icon(a, x);
+                File f;
+                try { f = LibraryScanner.icon(a, x); }
+                catch (RuntimeException e) { android.util.Log.w("peanuts", "icon of " + x.titleId + ": " + e); continue; }   // 3DECKER-NX: one game's file does not leave the others without their covers
                 Bitmap b = f == null ? null : IconCache.decode(f);
                 if (b == null) continue;
                 UI.post(() -> { IconCache.put(x.titleId, b); BottomScreen.icon(x.titleId, b); TextView tile = tiles.get(x.titleId); if (tile != null) Motion.cover(tile, b); });
+            }
+            for (Upstream.Entry e : list) {   // 3DECKER-NX: a prepared game the files above gave no icon for: from the prepared game itself, as its page shows it
+                File kept = new File(PeanutsPrefs.iconsDir(a), e.titleId + ".png");
+                if (kept.length() > 0 || !LibraryScanner.iconFromBuild(a, e.titleId, e.gameDir)) continue;
+                Bitmap b = IconCache.decode(kept);
+                if (b != null) UI.post(() -> { IconCache.put(e.titleId, b); landed(e.titleId, b); });
             }
             GamePictures.sync(a, t, list);   // the frontend's covers and banners (Settings › Library › Frontend pictures), after the game's own are kept
             if (!catalogFetched) {

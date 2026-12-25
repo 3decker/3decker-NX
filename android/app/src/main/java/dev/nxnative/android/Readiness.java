@@ -334,6 +334,13 @@ final class Readiness {
         return s.isEmpty() ? null : s;
     }
 
+    /** 3DECKER-NX: whether the picked driver never loaded and the phone's own runs instead (report #1130): a Mesa build (Turnip, PanVK) by its own words, while the
+     *  driver that answered is the maker's: VkDriverId 8 (Qualcomm) or 9 (Arm). False when either is not known */
+    static boolean pickedNotLoaded(String pickedWords, Map<String, String> f) {
+        String w = pickedWords == null ? "" : pickedWords.toLowerCase(java.util.Locale.ROOT), id = f.getOrDefault("driver.id", "");
+        return (w.contains("turnip") || w.contains("panvk") || w.contains("mesa")) && (id.equals("8") || id.equals("9"));
+    }
+
     /** The GPU and driver in one line: name, driver name and info, driver ID and version, and a custom driver's name */
     static String gpu(Map<String, String> f) {
         if (!f.containsKey("gpu.name")) return "GPU not reported" + (f.containsKey("error") ? " (" + f.get("error") + ")" : f.containsKey("unchecked") ? " (" + f.get("unchecked") + ")" : "");

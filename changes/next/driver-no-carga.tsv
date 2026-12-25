@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Si el driver que elegiste no se puede cargar en tu teléfono, la app te avisa al abrir el juego. Antes usaba el del teléfono sin decir nada.
+pt	Se o driver que você escolheu não pode ser carregado no seu celular, o app avisa ao abrir o jogo. Antes usava o do celular sem dizer nada.
+en	If the driver you picked cannot load on your phone, the app tells you when the game opens. It used the phone's own before without saying so.
+source	Readiness.java, GameActivity.java

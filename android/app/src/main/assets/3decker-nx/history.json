@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "1.8.4",
+   "date": "-"
+  },
+  {
    "version": "1.8.3",
    "date": "2026-12-25"
   },
@@ -2668,6 +2672,79 @@
   }
  },
  "entries": [
+  {
+   "id": "1.8.4-switch2-cierre-al-salir",
+   "version": "1.8.4",
+   "date": "-",
+   "games": [
+    "040012F028BC2000",
+    "*switch2"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al salir de un juego de Switch 2 ya no debería aparecer un aviso de fallo: el juego podía seguir funcionando un momento más y fallar ahí. Se vio una vez, en The Witcher 3. La partida se guarda igual que antes. Todavía no se ha probado en un teléfono.",
+    "pt": "Ao sair de um jogo de Switch 2 não deve mais aparecer um aviso de falha: o jogo podia continuar rodando mais um momento e falhar ali. Foi visto uma vez, em The Witcher 3. O progresso é salvo como antes. Ainda não foi testado em um celular.",
+    "en": "Leaving a Switch 2 game should no longer show a crash notice: the game could keep running for a moment and fail there. Seen once, in The Witcher 3. The game is saved as before. Not tried on a phone yet."
+   },
+   "reports": [
+    1110
+   ]
+  },
+  {
+   "id": "1.8.4-preparar-sin-permiso",
+   "version": "1.8.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si la preparación se detiene porque Android ya no deja usar una carpeta (por ejemplo, al sacar la tarjeta o el USB), la app lo dice y explica qué hacer. Otros avisos de la preparación también salen en español.",
+    "pt": "Se a preparação para porque o Android não deixa mais usar uma pasta (por exemplo, ao tirar o cartão ou o USB), o app avisa e explica o que fazer. Outros avisos da preparação também aparecem em português.",
+    "en": "If preparing stops because Android no longer lets the app use a folder (for example, when the card or USB drive is taken out), the app says so and explains what to do."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.8.4-portadas-biblioteca",
+   "version": "1.8.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Las portadas que faltaban en la biblioteca de Switch 1: si el archivo original del juego se movió, se borró o no se puede leer, la app usa la portada del juego ya preparado. Antes salía solo la letra, aunque la página del juego sí la mostraba.",
+    "pt": "As capas que faltavam na biblioteca do Switch 1: se o arquivo original do jogo foi movido, apagado ou não pode ser lido, o app usa a capa do jogo já preparado. Antes aparecia só a letra, embora a página do jogo a mostrasse.",
+    "en": "Covers missing in the Switch 1 library: if the game's original file was moved, deleted or cannot be read, the app uses the prepared game's own cover. Only the letter showed before, though the game's page had the cover."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.8.4-driver-no-carga",
+   "version": "1.8.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si el driver que elegiste no se puede cargar en tu teléfono, la app te avisa al abrir el juego. Antes usaba el del teléfono sin decir nada.",
+    "pt": "Se o driver que você escolheu não pode ser carregado no seu celular, o app avisa ao abrir o jogo. Antes usava o do celular sem dizer nada.",
+    "en": "If the driver you picked cannot load on your phone, the app tells you when the game opens. It used the phone's own before without saying so."
+   },
+   "area": "app"
+  },
   {
    "id": "1.8.3-ys8-cierre-al-cargar",
    "version": "1.8.3",

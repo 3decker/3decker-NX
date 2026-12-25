@@ -661,7 +661,8 @@ int nxhost_paused(void) {
 // ---- Exit request (input_android.h): message 4 before the launcher ends the process ----
 static pthread_mutex_t g_ex_mu = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t g_ex_cv = PTHREAD_COND_INITIALIZER;
 static int g_ex_left;
-static void exit_left(void) { pthread_mutex_lock(&g_ex_mu); g_ex_left = 1; pthread_cond_broadcast(&g_ex_cv); pthread_mutex_unlock(&g_ex_mu); }   // hle_oe.c, on the guest thread that left the section
+void crash_exit_over(void);   // crash.c: from here on a fault in the game's own code holds its thread instead of a crash (exit_over.h)
+static void exit_left(void) { crash_exit_over(); pthread_mutex_lock(&g_ex_mu); g_ex_left = 1; pthread_cond_broadcast(&g_ex_cv); pthread_mutex_unlock(&g_ex_mu); }   // hle_oe.c, on the guest thread that left the section
 int nxhost_request_exit(int timeout_ms) {
     if (!pn_oe_request_exit(exit_left)) { LOG("oe: stop: the game holds no exit lock, it ends now"); return 0; }
     pthread_mutex_lock(&g_lc_mu);
