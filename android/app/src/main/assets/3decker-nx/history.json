@@ -3709,6 +3709,29 @@
    "rebuild": true
   },
   {
+   "id": "1.8.1-naruto-cierre-peleas",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "01005A20190A6000",
+    "0100D2D0190A4000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ahora empieza a 30 fps, la velocidad del propio juego. A 60 se cerraba a los pocos minutos en un teléfono, y creemos que ese ajuste tiene que ver. Puedes volver a 60 en los ajustes del juego. Si ya elegiste un límite, se queda el tuyo. Todavía no se ha probado en un teléfono.",
+    "pt": "Agora começa a 30 fps, a velocidade do próprio jogo. A 60 ele fechava em poucos minutos em um telefone, e achamos que esse ajuste tem a ver. Você pode voltar a 60 nos ajustes do jogo. Se já escolheu um limite, o seu continua. Ainda não foi testado em um telefone.",
+    "en": "It now starts at 30 fps, the game's own rate. At 60 it closed after a few minutes on one phone, and we think that setting plays a part. You can go back to 60 in the game's settings. If you already picked a cap, yours stays. Not tried on a phone yet."
+   },
+   "reports": [
+    804,
+    827
+   ]
+  },
+  {
    "id": "1.8.1-mk1-copias-repetidas",
    "version": "1.8.1",
    "date": "-",
