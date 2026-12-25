@@ -22,6 +22,7 @@ id	console	name	versions	status	why
 0100F8D01A06E000	Switch 1	ASTLIBRA Revision	1.1.0	profile	
 01007300020FA000	Switch 1	ASTRAL CHAIN	1.0.1	profile	
 0100E63013E60000	Switch 1	ASTRONEER	1.45.1.0	untested	readme
+0100D9D00EE8C000	Switch 1	Atelier Ayesha: The Alchemist of Dusk DX	1.0.0	untested	readme
 01004D5023B32000	Switch 1	Atelier Ryza 2: Lost Legends & the Secret Fairy DX	1.1.0	untested	readme
 01005E9023A14000	Switch 1	Atelier Ryza 2: Lost Legends & the Secret Fairy DX (Asia)	1.1.0	profile	
 0100199023B2E000	Switch 1	Atelier Ryza: Ever Darkness & the Secret Hideout DX	1.2.0	untested	readme
@@ -333,6 +334,8 @@ id	console	name	versions	status	why
 01006960121A8001	Switch 1	Piczle Lines DX	1.0.0	untested	readme
 01006960121A8002	Switch 1	Piczle Lines DX 500 More Puzzles!	1.0	untested	readme
 01001A30155B6000	Switch 1	Piczle Puzzle & Watch Collection	1.01	untested	readme
+0100AA80194B0000	Switch 1	Pikmin 1	1.1.0	untested	readme
+0100D680194B2000	Switch 1	Pikmin 2	1.1.0	untested	readme
 0100F4C009322000	Switch 1	Pikmin 3 Deluxe	1.2.0	tested	team
 0100B7C00933A000	Switch 1	Pikmin 4	1.1.1 2.0.0	profile	
 010000E00E612000	Switch 1	Pixel Puzzle Makeout League	1.0.3	untested	readme
@@ -520,6 +523,7 @@ id	console	name	versions	status	why
 0100082010A4E000	Switch 1	Voxelgram	2.1.11	untested	readme
 0100CAA026246000	Switch 1	Warhammer Survivors	1.0.0	untested	readme
 0100563010E0C000	Switch 1	WarioWare: Get It Together!	1.0.0	profile	
+010045B018EC2000	Switch 1	WarioWare: Move It!	1.0.0	untested	readme
 010089D018D18000	Switch 1	We Love Katamari REROLL + Royal Reverie	1.0.2 1.0.3	profile	
 010038900DFE0000	Switch 1	What Remains of Edith Finch	1.0.0	experimental	bring-up
 010082D014B98000	Switch 1	Wife Quest	1.0.2	untested	readme

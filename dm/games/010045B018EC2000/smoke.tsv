@@ -1,0 +1,8 @@
+# Android, empty save through the opening movie and Story (one player, right hand).
+# Confirm Grip Hold with both triggers to start Stone-Cold Welcome.
+android_save	new
+android_keys	f389:A~f10,f637:A~f10,f6308:A~f12,f6557:A~f12,f6808:A~f12,f7121:A~f112,f7439:A~f12,f7720:A~f12,f8400:ZL+ZR~f108,f8800:ZL+ZR~f210
+android_secs	164
+android_reach	9300@162
+android_window	143	16
+android_shots	138,154,161

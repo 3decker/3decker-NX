@@ -608,6 +608,10 @@ One row per profile; the notes are each profile's `README.md`.
 | [THEATRHYTHM FINAL BAR LINE](010081B01777C000/README.md) | `010081B01777C000` | 1.0.5 | 13.3.5 | Unity 2021.2.19f1 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
 | [MARVEL vs. CAPCOM Fighting Collection: Arcade Classics](010069301E220000/README.md) | `010069301E220000` | 1.0.4 | 16.2.4 | Capcom's MT Framework; profile from nxnative, untested here | NVN |
 | [Cadence of Hyrule: Crypt of the NecroDancer featuring The Legend of Zelda](01000B900D8B0000/README.md) | `01000B900D8B0000` | 1.5.0 | 6.5.0 | FMOD; profile from nxnative, untested here | NVN |
+| [Pikmin 1](0100AA80194B0000/README.md) | `0100AA80194B0000` | 1.1.0 | 14.3.0 | Hagi (NERD), draws with its own Vulkan shaders; profile from peanuts-kits, untested here | Vulkan |
+| [Pikmin 2](0100D680194B2000/README.md) | `0100D680194B2000` | 1.1.0 | 14.3.0 | Hagi (NERD), draws with its own Vulkan shaders; profile from peanuts-kits, untested here | Vulkan |
+| [WarioWare: Move It!](010045B018EC2000/README.md) | `010045B018EC2000` | 1.0.0 | 14.3.0 | Bezel Engine; profile from peanuts-kits, untested here | NVN |
+| [Atelier Ayesha: The Alchemist of Dusk DX](0100D9D00EE8C000/README.md) | `0100D9D00EE8C000` | 1.0.0 | 8.2.1 | Gust's engine on Koei Tecmo's KTGL; profile from peanuts-kits, untested here | NVN |
 
 ## Keys
 

@@ -765,6 +765,10 @@ EXPECTED = {
     '010081B01777C000': ('THEATRHYTHM FINAL BAR LINE', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '010069301E220000': ('MARVEL vs. CAPCOM Fighting Collection: Arcade Classics', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '01000B900D8B0000': ('Cadence of Hyrule: Crypt of the NecroDancer featuring The Legend of Zelda', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100AA80194B0000': ('Pikmin 1', 'limit', '-', 'own,60,30', 'own,60,30', 'own,60,30', '-', '-'),
+    '0100D680194B2000': ('Pikmin 2', 'limit', '-', 'own,60', 'own,60', 'own,60', '-', '-'),
+    '010045B018EC2000': ('WarioWare: Move It!', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100D9D00EE8C000': ('Atelier Ayesha: The Alchemist of Dusk DX', 'limit', '-', 'own,60,45,40,30,20', 'own,60,45,40,30,20', 'own,60,45,40,30,20', '-', '-'),
 }
 
 if __name__ == '__main__':

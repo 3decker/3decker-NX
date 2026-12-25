@@ -62,19 +62,17 @@ Left out of peanuts-kits:
 | Trails to Azure | `0100FBE015910000` | The same as Trails from Zero |
 | Sonic Frontiers | `01004AD014BF0000` | peanuts-native #1679 (open): `unorm_tie_rtne` in `vka_shader.c`, about 30 lines and a test. Without it everything out of direct sun draws black |
 | Spyro Reignited Trilogy | `010077B00E046000` | peanuts-native #1311 (open): `movie_eos_last_time` in `hle_movie.c`, 18 lines and a profile key. Without it the title screen stays black. The other two things it needed are here |
-| Atelier Ayesha DX | `0100D9D00EE8C000` | peanuts-native #2843 (open): `main.c` gives `nnMain` its `argc` and `argv`, one line for every game; without it the game may crash as it starts. #2844 and #2845, the other two, are here |
 
-Its open pull requests (Skyrim, DREDGE, BioShock and BioShock 2, Resident Evil Revelations, Xenoverse 2 and others) are left until they are merged.
+Its open pull requests (Skyrim, DREDGE, BioShock and BioShock 2, Resident Evil Revelations, Xenoverse 2 and others) are left until they are merged, but Pikmin 1 (#94), Pikmin 2 (#95) and WarioWare: Move It! (#16), which players asked for.
 
 Left out of nxnative: the profiles with code of their own (`patches.py`), a list of shaders captured at run time, or a key no code here reads; Super Mario Party (`010036B0034E4000`), whose
 notes name two host features not described here (compare-and-exchange loops that store first, and the start of the motion sensors), with no board tried; and the rest of the 278 that would
 fit, which nobody asked for: a line in `imported.tsv` and one command bring one.
 
-Asked for on 2026-12-25. THEATRHYTHM FINAL BAR LINE (#888), MARVEL vs. CAPCOM Fighting Collection (#890) and Cadence of Hyrule (#893) were taken from nxnative, untested. Two were not:
+Asked for on 2026-12-25. THEATRHYTHM FINAL BAR LINE (#888), MARVEL vs. CAPCOM Fighting Collection (#890) and Cadence of Hyrule (#893) were taken from nxnative, untested. WarioWare: Move It! (#889) came later from peanuts-kits #16, untested, once the host had the two controller changes it needs (`hle_hid.c`); its microgames for two hands with separate motion cannot be won. One was not:
 
 | Game | Title ID | What it needs |
 |---|---|---|
-| WarioWare: Move It! 1.0.0 (#889) | `010045B018EC2000` | Two changes in `hle_hid.c`. peanuts-native #3583 (open, 10 lines): the host keeps the HOME button protection the game sets for each controller; without it the game stopped at startup with error 0x58cca on an AYN Thor. peanuts-native #2249 (open, 14 lines): a numbered controller counts as a Joy-Con pair for a game that takes no Pro Controller; without it the game stays at the choice of controller. Then its gestures need separate motion for each hand, which the phone does not give. The kit (peanuts-kits #16, a draft) had both changes, failed two of four microgames and crashed once at `main+0xfbe038` before the first frame |
 | JUMP FORCE Deluxe Edition 1.08 (#802) | `0100183010F12000` | `ImportServerPki` and `ImportClientPki` that work without a network: `hle_offline.c` answers both with a failure, and the game then reads a null pointer at `main+0x278eab0` early in its start. nxnative's fix (`fdb99ccd9`) is in `hle_ssl.c` and its Apple backend; Android needs its own. Its `patches.py` keeps the speed of fights right at 60 fps and needs `ue_cvars`, `fps_required` and `fps_ready`, which the rewriter here lacks (`nso_match.validate_stub` refuses the rule): the profile could go without it at the game's own 30 fps. Characters may also be too dark until the replay gives stencil on every channel (`514388849`), not checked here |
 
 Newer versions of games already here: nxnative registers a newer build of about 20 (Little Nightmares III 1.2.2, INAZUMA ELEVEN 7.3.0, It Takes Two 1.0.5, Mario Tennis Aces 3.1.1,

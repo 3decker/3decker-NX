@@ -1,0 +1,34 @@
+# WarioWare: Move It! 1.0.0, SDK 14.3.0.
+# 3DECKER-NX: profile of davdxpx/peanuts-kits 7e775bd5 (Filip722, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	010045B018EC2000
+program_id	010045B018EC2000
+
+# ---- App ----
+name	WarioWare: Move It!
+
+# ---- Versions ----
+build	v0	1.0.0	main=79649021424c00fc3168d8f1fea6d829	subsdk0=1da80b86dbec7b78d16ed8f10c688606	subsdk1=c781dd63daf0ddcdb9975da50a198f93	sdk=2aef2cffb104ee7c9e212fd2f4c731e9
+package	v0
+baseline	3
+shader_versions	v0
+
+# ---- Files ----
+# every module main imports from
+modules	main subsdk0 subsdk1 sdk
+romfs_marker	Archive/SoundStartup.nx.bea
+
+# ---- Memory ----
+# guess: the NPDM declares 16 MB of system resource (virtual address memory) and main sets a heap: a 5 GB block with a large alias region; the heap check sizes the heap region from the heap the game asks for
+mem_reserve	0x140000000
+# guess
+mem_alias	0x118000000
+# the NPDM declares 16 MB of system resource
+sys_resource	0x1000000
+# the NPDM declares a 39-bit address space: the Switch's 64 GB alias region, reserved without commit
+address_space	39
+
+# ---- Shader split ----
+shader_groups	/stream/=stream /Archive/=archive /movie/=movie
+shader_note	WarioWare: Move It shaders from Bezel Engine archives, modules and movies.

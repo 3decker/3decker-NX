@@ -49,7 +49,7 @@
 
 | | |
 |---|---|
-| 🎮 **Switch 1 and Switch 2 in one app** | <!-- games:switch1 -->537<!-- /games --> Switch 1 games (32-bit ones too, from 1.4.3), plus <!-- games:switch2 -->42<!-- /games --> Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). Not all of them are tested: the [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) and *Does my game work?* in the app say which ones are. |
+| 🎮 **Switch 1 and Switch 2 in one app** | <!-- games:switch1 -->541<!-- /games --> Switch 1 games (32-bit ones too, from 1.4.3), plus <!-- games:switch2 -->42<!-- /games --> Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). Not all of them are tested: the [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) and *Does my game work?* in the app say which ones are. |
 | 🕹️ **GameCube, Wii, Wii U and 3DS too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U), and from 1.3.7 [Azahar](https://github.com/azahar-emu/azahar) (Nintendo 3DS), run inside the app: one button on Home, your own game folders. From 1.7.2, **Mario Kart Arcade GP** and **GP 2** (USA) start and have a coin button. |
 | 👾 **Game Boy, Nintendo DS and Nintendo 64** | From 1.7.0, in Consoles › All consoles: Game Boy, Color and Advance (mGBA), Nintendo DS (melonDS DS, with its touch screen) and, as a first test version, Nintendo 64 (mupen64plus-next with paraLLEl-RDP: it needs Vulkan 1.1 and, on an Adreno GPU, an installed Turnip driver). On-screen buttons or a controller, a save state, and covers. From 1.7.2, their own picture settings: stretch or fill the screen, Sharp, LCD and CRT filters, the Nintendo 64's resolution and the Game Boy's colors. |
 | 🎮 **NES and Super Nintendo** | From 1.8.0, in Consoles › All consoles: NES (Nestopia) and Super Nintendo (Supafaust), with on-screen buttons or a controller, three save states, covers and picture settings. No file from the console is needed. Famicom Disk System games and the few Super Nintendo cartridges with a DSP-3, DSP-4, OBC1, S-RTC, SPC7110 or ST01x chip do not run yet. Tried on a Galaxy Z Fold 6 with free homebrew games. |
@@ -165,7 +165,7 @@ The files are on the [releases page](https://github.com/3decker/3decker-NX/relea
 
 ### Our changes, game by game
 
-**Switch 1 and Switch 2 in one app.** 3decker-NX has profiles for **<!-- games:switch1 -->537<!-- /games --> Switch 1 games** (Peanuts Native's, plus the ones below) and **<!-- games:switch2 -->42<!-- /games --> Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
+**Switch 1 and Switch 2 in one app.** 3decker-NX has profiles for **<!-- games:switch1 -->541<!-- /games --> Switch 1 games** (Peanuts Native's, plus the ones below) and **<!-- games:switch2 -->42<!-- /games --> Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
 
 <details>
 <summary><b>The Switch 2 games, with their versions</b></summary>
@@ -334,6 +334,10 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | PAW Patrol World | `0100273018D70000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (be2d595f, by Filip722; GPL-3.0-only), not tested yet in this app; update 1.0.2 (v131072) |
 | PAW Patrol Dino World | `010091B022A8A000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (d84391fe, by Filip722; GPL-3.0-only), not tested yet in this app; update 1.0.3 (v196608) |
 | SpongeBob SquarePants: The Cosmic Shake | `01009FB0172F4000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (d7ade7b5, by Filip722; GPL-3.0-only), not tested yet in this app; update 1.0.7 (v458752) |
+| Pikmin 1 | `0100AA80194B0000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (deb09520, by Filip722; GPL-3.0-only), not tested yet in this app; update 1.1.0 (v65536). It has only been played with a Turnip driver; its author advises the fixed 30 fps for a steadier pace |
+| Pikmin 2 | `0100D680194B2000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (1d9afaf3, by Filip722; GPL-3.0-only), not tested yet in this app; update 1.1.0 (v65536). It has only been played with a Turnip driver |
+| WarioWare: Move It! | `010045B018EC2000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (7e775bd5, by Filip722; GPL-3.0-only), not tested yet in this app; base version 1.0.0 (v0). The phone gives both hands the same motion, so some microgames cannot be won, and it may close as it starts |
+| Atelier Ayesha: The Alchemist of Dusk DX | `0100D9D00EE8C000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (dea40133, by mushishixian; GPL-3.0-only), not tested yet in this app; base version 1.0.0 (v0) |
 
 </details>
 

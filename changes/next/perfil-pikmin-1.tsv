@@ -1,0 +1,8 @@
+games	0100AA80194B0000
+kind	nuevo
+status	en prueba
+tier	todas
+es	Ya se puede preparar desde la app, con la actualización 1.1.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Solo se ha jugado con un driver Turnip; su autor aconseja 30 fps fijos para un ritmo más parejo.
+pt	Já pode ser preparado pelo app, com a atualização 1.1.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Só foi jogado com um driver Turnip; o autor recomenda 30 fps fixos para um ritmo mais regular.
+en	It can now be prepared in the app, with update 1.1.0. We have not tested it on a phone yet: tell us how it goes with «Report this game». It has only been played with a Turnip driver; its author advises the fixed 30 fps for a steadier pace.
+source	davdxpx/peanuts-kits deb09520 (GPL-3.0-only)
