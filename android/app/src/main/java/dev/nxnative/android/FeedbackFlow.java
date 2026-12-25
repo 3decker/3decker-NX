@@ -129,6 +129,7 @@ final class FeedbackFlow {
         java.io.File stepLog = step != null && step.isFile() ? step : null;
         java.io.File log = in.get("log") == null ? null : new java.io.File(in.get("log"));
         java.io.File runLog = log != null && log.isFile() ? log : null;
+        if (!"build".equals(in.get("kind"))) f.putAll(LongFrames.of(runLog).facts());   // what caused the stutters (stutter_*), as for Switch 1
         String shown = name + " (Switch 2)";
         if ("crash".equals(in.get("kind"))) show(a, null, shown, Feedback.Kind.CRASH, 0, f, runLog);
         else if ("build".equals(in.get("kind"))) show(a, null, shown, Feedback.Kind.BUILD, 0, f, stepLog);
@@ -308,7 +309,8 @@ final class FeedbackFlow {
         lines.setTypeface(android.graphics.Typeface.MONOSPACE);
         lines.setTextIsSelectable(true);
         android.widget.TextView none = Ui.small(a, t(a, "No file names, folders or accounts are in it."));
-        if (auto) fold(a, box, "See everything that is sent", lines, none); else { box.group(lines); box.under(none); }
+        android.widget.TextView stutter = f.containsKey("stutter_count") ? Ui.small(a, t(a, STUTTER_NOTE)) : null;
+        if (auto) fold(a, box, "See everything that is sent", stutter != null ? new View[] {lines, stutter, none} : new View[] {lines, none}); else { box.group(lines); if (stutter != null) box.under(stutter); box.under(none); }
         android.app.AlertDialog[] self = {null};
         if (auto) {   // 3DECKER-NX (reports #668, #702): GitHub's form takes no log, so it is not beside Send
             android.widget.TextView noLog = Ui.small(a, t(a, log != null ? "GitHub's page needs an account and does not take the log: with Send it goes." : "GitHub's page needs an account."));
@@ -539,9 +541,13 @@ final class FeedbackFlow {
             f.put("fps_low1", last.get("low1"));
             f.put("drops", last.get("drops"));
             f.put("thermal", thermal(last.get("thermal")));
+            f.putAll(LongFrames.of(SessionStats.logOf(c, last)).facts());   // 3DECKER-NX: what caused the stutters (stutter_*), numbers only
         } else if (SessionStats.read(c, id) != null) f.put("session", "too short for figures (about a minute of play)");
         return f;
     }
+
+    /** What the report's stutter_* lines are (LongFrames.Sum.facts), under them */
+    static final String STUTTER_NOTE = "The stutter_ lines say how the game stuttered after its first minute: how many long frames, the longest one (ms), the seconds lost, and how much of that came from preparing graphics (shaders), textures, the graphics chip (gpu), files, the processor (cpu) or an unknown cause, in percent.";
 
     /** PowerManager's thermal status in words, with its number */
     static String thermal(String n) {

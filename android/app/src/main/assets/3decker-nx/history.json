@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "1.8.3",
+   "date": "-"
+  },
+  {
    "version": "1.8.2",
    "date": "2026-12-25"
   },
@@ -2632,6 +2636,23 @@
   }
  },
  "entries": [
+  {
+   "id": "1.8.3-app-reporte-causa-tirones",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los reportes dicen qué causó los tirones: preparar gráficos, texturas, el chip gráfico, archivos o el procesador, solo con números y en juegos de Switch 1 y Switch 2. Cuando la causa está clara, la página del juego de Switch 1 también te la dice.",
+    "pt": "Os relatórios dizem o que causou os engasgos: preparar gráficos, texturas, o chip gráfico, arquivos ou o processador, só com números e em jogos de Switch 1 e Switch 2. Quando a causa está clara, a página do jogo de Switch 1 também mostra.",
+    "en": "Reports say what caused the stutters: preparing graphics, textures, the graphics chip, files or the processor, in numbers only and for Switch 1 and Switch 2 games. When the cause is clear, the Switch 1 game's page tells you too."
+   },
+   "area": "reportes"
+  },
   {
    "id": "1.8.2-unreal-hilos-hueco-ocupado",
    "version": "1.8.2",

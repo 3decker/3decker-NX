@@ -14,7 +14,8 @@ import java.util.Map;
  * <li><b>Battery / Balanced / Performance</b>: one choice that sets the frame rate cap and Dynamic resolution together (only the ones this game has). Balanced removes
  *     the game's own values of both, so the recommendation or the default applies; Battery is a 30 fps cap and Dynamic resolution down to 60 %; Performance keeps the
  *     default cap with Dynamic resolution down to 70 %. Game settings still changes each one; the choice shows Custom then.</li>
- * <li><b>Last time</b>: how the last session ran (SessionStats: the average, the 1 % low, the drops, the heat) and one tip that fits it.</li>
+ * <li><b>Last time</b>: how the last session ran (SessionStats: the average, the 1 % low, the drops, the heat), what most of its stutters came from
+ *     when the log says so clearly (LongFrames), and one tip that fits it.</li>
  * <li><b>Compare drivers</b>: about three minutes with each of two drivers (the first minute is not measured), then both results and Use for either.</li>
  * <li><b>How did it run?</b>: the report form (ReportIssue), with the last session in it.</li>
  * </ul>
@@ -57,6 +58,7 @@ final class PerfCard {
         Map<String, String> last = SessionStats.read(a, id);
         if (last != null) {
             Ui.add(card, Ui.body(a, lastLine(a, last)), 12).setTextSize(14);
+            stutters(a, card, last);
             String tip = tip(a, id, last);
             if (tip != null) Ui.add(card, Ui.small(a, tip), 4);
         } else Ui.add(card, Ui.small(a, "Play a few minutes and this card says how the game ran, with a tip."), 12);
@@ -117,6 +119,19 @@ final class PerfCard {
         if (SessionStats.num(m, "thermal") >= SessionStats.THERMAL_WARN) s += " " + dev.peanuts.ui.Lang.any(c, "The phone got hot.");
         if (m.get("watts") != null) s += " " + dev.peanuts.ui.Lang.format(c, "Battery: {} W on average ({} Wh every 10 minutes), up to {} °C.", m.get("watts"), m.get("wh10"), m.getOrDefault("batt_c", "?"));   // 3DECKER-NX (SessionStats: unplugged play only)
         return s;
+    }
+
+    /** 3DECKER-NX: where most of the last session's stutters came from (LongFrames.Sum.words), when its log says so clearly. The log is read off the main thread */
+    private static void stutters(MainActivity a, LinearLayout card, Map<String, String> last) {
+        java.io.File log = SessionStats.logOf(a, last);
+        if (log == null) return;
+        android.widget.TextView why = Ui.small(a, "");
+        why.setVisibility(View.GONE);
+        Ui.add(card, why, 4);
+        new Thread(() -> {
+            String w = LongFrames.of(log).words();
+            if (w != null) a.runOnUiThread(() -> { why.setText(dev.peanuts.ui.Lang.any(a, w)); why.setVisibility(View.VISIBLE); });
+        }, "long-frames").start();
     }
 
     /** One tip for the last session, null when it ran well */

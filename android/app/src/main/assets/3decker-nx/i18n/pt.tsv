@@ -6025,3 +6025,10 @@ The build stopped because its process ended (it went over the memory Android all
 Android ended it: the app went over its memory limit.	O Android fechou: o app passou do seu limite de memória.
 # A build with mods whose profile is of another app version (GenericProfile.fits)
 This build with mods was made by another version of the app.	Esta preparação com mods foi feita por outra versão do app.
+# What caused a session's stutters (LongFrames, FeedbackFlow.STUTTER_NOTE)
+Most of the stutters came from preparing graphics: they usually get better the second time.	A maioria dos engasgos veio de preparar os gráficos: costumam melhorar na segunda vez.
+Most of the stutters came from loading the game's textures.	A maioria dos engasgos veio de carregar as texturas do jogo.
+Most of the stutters came from the graphics chip: it had too much to draw. A lower resolution can help.	A maioria dos engasgos veio do chip gráfico: ele tinha coisas demais para desenhar. Uma resolução menor pode ajudar.
+Most of the stutters came from reading the game's files.	A maioria dos engasgos veio de ler os arquivos do jogo.
+Most of the stutters came from the processor: it had too much to do.	A maioria dos engasgos veio do processador: ele tinha trabalho demais.
+The stutter_ lines say how the game stuttered after its first minute: how many long frames, the longest one (ms), the seconds lost, and how much of that came from preparing graphics (shaders), textures, the graphics chip (gpu), files, the processor (cpu) or an unknown cause, in percent.	As linhas stutter_ dizem como foram os engasgos depois do primeiro minuto: quantos quadros demoraram demais, o mais longo (ms), os segundos perdidos e quanto veio de preparar gráficos (shaders), texturas (textures), o chip gráfico (gpu), arquivos (files), o processador (cpu) ou uma causa desconhecida (unknown), em porcentagem.
