@@ -27,6 +27,7 @@ final class Wishes {
     private static Runnable waiting;
     private static String typed = "";   // a fold makes the window anew
     private static boolean tried;       // sent once a start at most
+    private static MainActivity open;   // the screen it shows on
 
     private static String t(MainActivity a, String en) { return dev.peanuts.ui.Lang.any(a, en); }
 
@@ -54,7 +55,18 @@ final class Wishes {
         }, WAIT_MS);
     }
 
+    /** Home shows (again), as OpinionForm.resume: a window whose screen was made anew (a fold, the phone's theme) comes back on this one. Android takes it down unsaid */
+    static void resume(MainActivity a) {
+        MainActivity from = open;
+        if (from == null || from == a) return;
+        open = null;
+        int w = due(a);
+        if (w == NOT_DUE) return;
+        if (from.isChangingConfigurations()) show(a, w); else FollowUp.windowGone();   // else it was left unread: again() shows it when Home is free
+    }
+
     private static void show(MainActivity a, int w) {
+        open = a;
         LocalDate d = LocalDate.now();
         int year = Season.year(d.getYear(), d.getMonthValue());
         boolean count = !thanked(a), season = w != Season.NONE;
@@ -91,7 +103,8 @@ final class Wishes {
             send(a);
         });
         sh.setOnDismissListener(x -> {
-            if (a.isChangingConfigurations() && due(a) != NOT_DUE) { FollowUp.windowGone(); return; }   // a fold took it down: again on the new screen
+            if (open != a || a.isChangingConfigurations()) return;   // resume shows it again
+            open = null;
             if (season) Prefs.of(a).edit().putInt(SEEN, year).apply();
         });
         sh.show();

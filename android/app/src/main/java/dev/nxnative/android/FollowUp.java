@@ -135,7 +135,7 @@ public final class FollowUp {
     static boolean owed() { return owed != null || checking; }
     static boolean windowShown() { return shown; }
     static void windowIsShown() { shown = true; }
-    static void windowGone() { shown = false; }   // Wishes: a fold closed its window unread
+    static void windowGone() { shown = false; }   // Wishes: its window was left unread
 
     /** Home may be free now (OpinionForm.again's places): shows what is owed after a moment, unless a window showed already in this start; then it comes at the next one */
     static void again(MainActivity a) {
