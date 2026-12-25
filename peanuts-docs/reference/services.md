@@ -283,6 +283,14 @@ Most service calls can be found before they crash, before the first boot or the 
 - **Check:** `dm/tools/tests/test_android_saves.py` `test_case_folding_volume_copies_only_changes` (unchanged files keep their inodes on a simulated folding volume) and `test_name_differing_only_in_case_gets_a_full_copy` (the case-only rename keeps the file); each fails on the code before.
 - **Found on:** [The Legend of Zelda: Tears of the Kingdom](../../dm/games/0100F2C0115B6000/README.md) 1.4.3 on a Retroid Pocket 6 (QCS8550, Android 13), its save in a picked folder on shared storage: 25.5 s per photo before, 1.1 to 1.4 s per commit after.
 
+### A Commit waits for few fsyncs
+
+- **Symptom:** (Android) the picture stops for a moment when a game saves by itself; Peanuts Native's pull request #3796 measured 40 to 240 ms at most autosaves of Pokémon Legends: Z-A.
+- **Cause:** `Commit` returns once the save is on the storage, and nearly all of that wait is `fsync`: the changed files, the folders of their copy, both journal markers, the folder beside the save four times, and every folder of the save, changed or not. On f2fs the `fsync` of a folder writes a checkpoint. A game may hold a lock its picture needs meanwhile.
+- **Fix:** `plat_rename_swap` (`plat_android.c`, Switch 1) leaves out the steps that have nothing to do. When the new version removes no file, `.pend2` is written at once: `.pend1` only guards stage 1. A Commit that changes nothing touches nothing. Only the folders that changed are synced; a recovery still syncs all of them. The journal's format is the same.
+- **Not done:** writing the save in the background (#3796). There `Commit` answers success before the copy is made, so a save the game was told is safe is lost if the app is killed in between, and a full storage is found out after the game went on. The Switch 2 host copies the whole save at each Commit and does not sync the copied files; it is unchanged.
+- **Check:** `test_save_root.py`: a stop before every change of a Commit, a full storage from each on and each `fsync` failing (a Commit that succeeded is there at the next start; else the old save or the new one, whole), and the order of what is synced (`test_what_a_commit_syncs_is_enough_for_a_power_cut`). Three files changed in a save of 31 folders: 46 fsyncs before, 12 now; a small save: 16 before, 12 now (17 when a file is deleted too); no change: 40 before, 0 now. Not timed on a phone.
+
 ### Save data size queries
 
 - **Symptom:** SIGSEGV at address 0 in `nn::fs::GetSaveDataSizeMax`, about 13 minutes into a new game.
