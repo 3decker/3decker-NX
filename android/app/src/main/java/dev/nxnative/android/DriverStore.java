@@ -231,6 +231,30 @@ final class DriverStore {
      *  stays until the player picks again here), else null. Null pick: the emulator's own setting, never touched */
     static String pending(String pick, String applied) { return pick != null && !pick.equals(applied) ? pick : null; }
 
+    // ---- one driver for the other consoles too (ConsoleDrivers.share, unshare) ----
+
+    static final int FREE = 0, SAME = 1, OWN = 2;
+
+    /**
+     * Whether a console may take a driver shared from another one: FREE only when the player never chose one for it, here or in the emulator's own screen.
+     * pick: the console's pick; own: the emulator's settings name a driver (or could not be read); undone: pick is the SYSTEM an undo left; applied: the pick the
+     * emulator last took (an undo it has not taken yet: what its settings name is the shared driver, not the player's)
+     */
+    static int shareState(String pick, String folder, boolean own, boolean undone, String applied) {
+        if (folder.equals(pick)) return SAME;
+        if (pick == null) return own ? OWN : FREE;
+        return undone && (!own || !pick.equals(applied)) ? FREE : OWN;
+    }
+
+    /**
+     * A console's pick after an undo. shared: the driver the share picked; own, put: the emulator's settings name a driver, and it is the one the app put there. The pick
+     * as it is when the player has changed it since; system to take the app's driver out of the emulator; else null (as before: the emulator's own setting)
+     */
+    static String unshared(String pick, String shared, boolean own, boolean put, String system) {
+        if (!shared.equals(pick)) return pick;
+        return own && put ? system : null;
+    }
+
     /** A per-game or app-wide pick value after an import renamed folders: the new name, or the value as it was */
     static String renamed(String value, Map<String, String> renames) {
         String r = value == null ? null : renames.get(value);

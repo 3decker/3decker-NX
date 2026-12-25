@@ -47,6 +47,14 @@ def method_guarded(lines, n):
     return False
 
 
+class Android10(unittest.TestCase):   # 3DECKER-NX: Legacy and Mali start at API 29
+    """The window's insets controller (API 30) only through Compat, which checks: called in RetroScreen, it closed every libretro game at its start on Android 10"""
+    def test_insets_controller(self):
+        for p in sorted(SRC.glob('*/java/dev/**/*.java')):
+            if p.name == 'Compat.java': continue
+            self.assertNotRegex(p.read_text(encoding='utf-8'), r'getInsetsController\s*\(', f'{p}: use Compat.hideBars / showBars')
+
+
 def sdk_dir():
     d = os.environ.get('ANDROID_HOME') or os.environ.get('ANDROID_SDK_ROOT')
     return d if d and os.path.isdir(d) else None

@@ -40,8 +40,8 @@ public final class ReadinessJvmTest {
         check(Readiness.compare("49152", "49152") == 0 && Readiness.compare("32768", "49152") < 0 && Readiness.compare("0x10", "15") > 0, "numbers and hex");
         check(Readiness.compare("14.7", "14") > 0 && Readiness.compare("11.2", "14") < 0 && Readiness.compare("yes", "1") < 0, "decimals; text reads as 0");
 
-        // Custom drivers (libadrenotools) only on a GPU whose reported vendor ID is Qualcomm's
-        check(Readiness.customDriversFit(Map.of("gpu.vendor", "0x5143")) && !Readiness.customDriversFit(Map.of("gpu.vendor", "0x13b5"))
+        // Custom drivers (libadrenotools) only on a GPU whose reported vendor ID is Qualcomm's (Arm's too in the Mali APK)
+        check(Readiness.customDriversFit(Map.of("gpu.vendor", "0x5143")) && "mali".equals(BuildConfig.NX_FLAVOR) == Readiness.customDriversFit(Map.of("gpu.vendor", "0x13b5"))
                 && Readiness.customDriversFit(Map.of()) && Readiness.customDriversFit(null) && Readiness.customDriversFit(Map.of("gpu.vendor", "?")), "customDriversFit");
         // 3DECKER-NX: the Mali APK fits Arm and Imagination (PowerVR, Google Pixel 10) GPUs, by vendor ID, else by name
         check(Readiness.maliApkFits(Map.of("gpu.vendor", "0x13b5")) && Readiness.maliApkFits(Map.of("gpu.vendor", "0x1010")) && !Readiness.maliApkFits(Map.of("gpu.vendor", "0x5143"))
@@ -65,10 +65,23 @@ public final class ReadinessJvmTest {
         check(!Readiness.any(l, Readiness.Status.FAIL) && !Readiness.any(l, Readiness.Status.WARNING), "all present: " + l);
         // PEANUTS begin: #47 advertised placed maps fail their guest-buffer remap; a tested alias still works.
         List<Readiness.Check> brokenMaps = Readiness.evaluate(Readiness.merge(all + "memory.placedUsable=0\nmemory.placedProbe=failed placed remap (-5)\n", 14.66, 36), rows);
-        check(Readiness.any(brokenMaps, Readiness.Status.FAIL) && brokenMaps.stream().anyMatch(c -> c.status == Readiness.Status.FAIL && c.message.contains("remap test failed")), "advertised but unusable maps fail");
+        check("mali".equals(BuildConfig.NX_FLAVOR) || Readiness.any(brokenMaps, Readiness.Status.FAIL) && brokenMaps.stream().anyMatch(c -> c.status == Readiness.Status.FAIL && c.message.contains("remap test failed")), "advertised but unusable maps fail");
         List<Readiness.Check> aliasMaps = Readiness.evaluate(Readiness.merge(all + "memory.placedUsable=0\nmemory.fdAlias=1\n", 14.66, 36), rows);
         check(!Readiness.any(aliasMaps, Readiness.Status.FAIL), "tested exported alias rescues failed placed maps");
         // PEANUTS end
+        // 3DECKER-NX: Arm's own driver has no placed maps: a failure, but not in the Mali APK, whose engine copies (test_android_readiness.py compiles this for both)
+        Map<String, String> arm = Readiness.merge(all.replace("ext.VK_KHR_map_memory2=1\next.VK_EXT_map_memory_placed=1\nfeature.memoryMapPlaced=1\n", ""), 11.2, 36);
+        l = Readiness.evaluate(arm, rows.subList(1, 2));
+        String armLine = Readiness.summary("0123456789ABCDEF", arm, l);
+        if ("mali".equals(BuildConfig.NX_FLAVOR)) {
+            check(armLine.contains(": PASS; ") && !armLine.contains("missing") && armLine.endsWith("; no placed memory maps: the Mali engine's copy mode"), "the Mali APK on Arm's driver: " + armLine);
+            check(!Readiness.any(brokenMaps, Readiness.Status.FAIL), "unusable maps: copied too");
+            check(!Readiness.summary("0123456789ABCDEF", f, rows.isEmpty() ? l : Readiness.evaluate(f, rows)).contains("copy mode"), "PanVK with placed maps: no copy mode");
+            check(Readiness.any(Readiness.evaluate(Readiness.merge(all.replace("feature.dynamicRendering=1\n", ""), 11.2, 36), rows), Readiness.Status.FAIL), "another missing need still fails there");
+            return;   // the rest is about what every APK's check does, written for the standard one
+        }
+        check(armLine.contains(": FAIL; ") && armLine.contains("missing (required): Memory map 2, Placed memory maps") && !armLine.contains("copy mode"), "another APK on Arm's driver: " + armLine);
+        l = Readiness.evaluate(f, rows);
         check(Readiness.summary("0123456789ABCDEF", f, l).startsWith("[readiness] 0123456789ABCDEF: PASS; Test GPU, Vulkan 1.4.295; driver Test driver (v1 = one), driver ID 8"), "summary " + Readiness.summary("0123456789ABCDEF", f, l));
 
         // Missing: a required row fails, a degraded one warns, a degraded row of a failed fact is left out, a host need fails once per title

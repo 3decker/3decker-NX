@@ -1,0 +1,10 @@
+games	-
+area	drivers
+kind	arreglo
+status	en prueba
+tier	todas
+reports	1053
+es	Android 10: la app avisa cuando un driver necesita Android 11. El Turnip que trae la APK Legacy es uno de ellos: no se cargaba y el juego quedaba en negro sin decir por qué.
+pt	Android 10: o app avisa quando um driver precisa do Android 11. O Turnip que vem no APK Legacy é um deles: não carregava e o jogo ficava em preto sem dizer por quê.
+en	Android 10: the app says when a driver needs Android 11. The Turnip in the Legacy APK is one of them: it did not load, and the game stayed black without saying why.
+source	DriverAbi: C11 threads (mtx_*, thrd_*) are in bionic from API 30

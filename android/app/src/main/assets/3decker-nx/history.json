@@ -2655,6 +2655,83 @@
    }
   },
   {
+   "id": "1.8.3-mali-revision-driver-propio",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "APK Mali: la revisión del teléfono ya no dice que al driver del propio teléfono le falta algo obligatorio. Esta APK no necesita los mapas de memoria que echaba en falta, y tras un cierre se culpaba al driver por error.",
+    "pt": "APK Mali: a verificação do celular não diz mais que falta algo obrigatório no driver do próprio celular. Este APK não precisa dos mapas de memória que ela cobrava, e depois de um fechamento o driver levava a culpa por engano.",
+    "en": "Mali APK: the phone check no longer says that the phone's own driver lacks something required. This APK does not need the memory maps it asked for, and after a crash the driver was blamed by mistake."
+   },
+   "area": "drivers",
+   "reports": [
+    942,
+    975,
+    1017,
+    1050
+   ]
+  },
+  {
+   "id": "1.8.3-driver-para-todas-las-consolas",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un solo toque para usar tu driver en las otras consolas. En Ajustes › Driver de GPU eliges en cuáles; donde ya elegiste un driver no cambia nada, y puedes deshacerlo.",
+    "pt": "Um só toque para usar seu driver nos outros consoles. Em Configurações › Driver de GPU você escolhe em quais; onde já escolheu um driver nada muda, e dá para desfazer.",
+    "en": "One tap to use your driver in the other consoles. In Settings › GPU driver you pick which ones; where you already chose a driver nothing changes, and you can undo it."
+   },
+   "area": "drivers"
+  },
+  {
+   "id": "1.8.3-android10-driver-aviso",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Android 10: la app avisa cuando un driver necesita Android 11. El Turnip que trae la APK Legacy es uno de ellos: no se cargaba y el juego quedaba en negro sin decir por qué.",
+    "pt": "Android 10: o app avisa quando um driver precisa do Android 11. O Turnip que vem no APK Legacy é um deles: não carregava e o jogo ficava em preto sem dizer por quê.",
+    "en": "Android 10: the app says when a driver needs Android 11. The Turnip in the Legacy APK is one of them: it did not load, and the game stayed black without saying why."
+   },
+   "area": "drivers",
+   "reports": [
+    1053
+   ]
+  },
+  {
+   "id": "1.8.3-android10-consolas-clasicas",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Android 10: los juegos de Game Boy, NES, SNES, Sega, DS, PlayStation y Nintendo 64 ya no deberían cerrarse al abrirse. La app usaba una función que Android tiene desde la versión 11.",
+    "pt": "Android 10: os jogos de Game Boy, NES, SNES, Sega, DS, PlayStation e Nintendo 64 não devem mais fechar ao abrir. O app usava uma função que o Android tem desde a versão 11.",
+    "en": "Android 10: Game Boy, NES, SNES, Sega, DS, PlayStation and Nintendo 64 games should no longer close when opened. The app used a function Android has from version 11 on."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "1.8.3-0400C3F00006E000-texturas-por-partes",
    "version": "1.8.3",
    "date": "-",

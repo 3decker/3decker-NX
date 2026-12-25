@@ -1,0 +1,9 @@
+games	-
+area	drivers
+kind	nuevo
+status	en prueba
+tier	todas
+es	Un solo toque para usar tu driver en las otras consolas. En Ajustes › Driver de GPU eliges en cuáles; donde ya elegiste un driver no cambia nada, y puedes deshacerlo.
+pt	Um só toque para usar seu driver nos outros consoles. Em Configurações › Driver de GPU você escolhe em quais; onde já escolheu um driver nada muda, e dá para desfazer.
+en	One tap to use your driver in the other consoles. In Settings › GPU driver you pick which ones; where you already chose a driver nothing changes, and you can undo it.
+source	ConsoleDrivers.share, unshare

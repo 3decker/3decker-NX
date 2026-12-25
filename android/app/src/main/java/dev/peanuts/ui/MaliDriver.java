@@ -43,8 +43,9 @@ public final class MaliDriver {
                 + "there or in the game's page › Graphics.";
     }
 
-    /** The GPU driver page's hint under Add a driver on a Mali or Immortalis phone */
-    static String hint() {
+    /** The GPU driver page's hint under Add a driver on a Mali or Immortalis phone (maliApk: in the Mali APK) */
+    static String hint(boolean maliApk) {
+        if (maliApk) return "Start with the phone's own driver. A PanVK build can make a game run or look better, and another game worse. Check the release notes for your GPU model.";   // 3DECKER-NX: the Mali APK needs no placed maps
         return "Games need a PanVK build with placed memory maps, and not every build has them. Check the release notes for your GPU model.";
     }
 }

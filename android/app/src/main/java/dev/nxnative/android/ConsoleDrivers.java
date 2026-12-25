@@ -28,6 +28,7 @@ import java.util.Map;
  * </ul>
  * Drivers already installed in the old per-console folders are taken into the store once (import, deduplicated by content), and each console's current driver
  * becomes its pick here, so no player's choice changes.
+ * One driver for the others too (share, unshare): on the player's tap, and only for consoles where they never chose one; undone from the same page.
  */
 public final class ConsoleDrivers {
     private ConsoleDrivers() {}
@@ -94,6 +95,12 @@ public final class ConsoleDrivers {
 
     /** Sets a console's pick (null: back to its default); Dolphin, Cemu and Azahar take it at their next start */
     public static void pick(Context c, String console, String value) {
+        if (Prefs.of(c).contains(sharedKey(console)) || Prefs.of(c).contains(undoneKey(console)))   // the player's own choice from here on
+            Prefs.of(c).edit().remove(sharedKey(console)).remove(undoneKey(console)).commit();
+        set(c, console, value);
+    }
+
+    private static void set(Context c, String console, String value) {
         if (S2.equals(console)) {
             SharedPreferences.Editor e = s2Prefs(c).edit();
             if (value == null) e.remove("gpu_driver"); else e.putString("gpu_driver", SYSTEM.equals(value) ? "" : value);
@@ -108,6 +115,93 @@ public final class ConsoleDrivers {
     /** A driver removed from the store: every console that picked it goes to System (Switch 2 falls back by itself) */
     public static void forget(Context c, String folder) {
         for (String k : new String[] {GC, WIIU, N3DS}) if (folder.equals(pick(c, k))) pick(c, k, SYSTEM);
+    }
+
+    // ---- one driver for the other consoles too (opt-in, from Settings › GPU driver) ----
+
+    private static String sharedKey(String console) { return "driver_shared_" + console; }   // the folder share() picked for the console
+    private static String undoneKey(String console) { return "driver_unshared_" + console; }   // its pick is the SYSTEM unshare() left, not the player's
+    private static String putKey(String console) { return "driver_put_" + console; }   // the pick apply() last wrote into the emulator's settings
+
+    /** Whether a share is offered for this driver: an Adreno phone (the emulators' loaders are not known to take a Mali driver) and a driver nothing speaks against */
+    public static boolean canShare(Context c, GpuDriver.Info i) {
+        String gpu = GpuDriver.gpu(c);
+        return i != null && gpu != null && gpu.toLowerCase(java.util.Locale.ROOT).contains("adreno") && !GpuDriver.asks(c, i) && GpuDriver.problemText(c, i) == null;
+    }
+
+    /** Whether the console's own loader is safe for a driver the player did not pick for it: Azahar's and Cemu's hook libraries still export the symbols that crashed every
+     *  custom driver on Android 11 (GitHub #1; the app's own were fixed in 1.5.3), so below Android 13 those two are left out */
+    public static boolean loaderFits(String console) { return android.os.Build.VERSION.SDK_INT >= 33 || !N3DS.equals(console) && !WIIU.equals(console); }
+
+    /** DriverStore.FREE, SAME or OWN for a console and a store driver. Reads the emulator's files: call off the UI thread */
+    public static int shareState(Context c, String console, String folder) {
+        boolean undone = Prefs.of(c).getBoolean(undoneKey(console), false);
+        return DriverStore.shareState(pick(c, console), folder, inEmulator(c, console) != null, undone, Prefs.of(c).getString(appliedKey(console), null));
+    }
+
+    /** What the emulator's own settings name now: a path (Cemu) or a content hash (Dolphin, Azahar); null for none, "?" when they cannot be read. Switch 2: null, its pick says all */
+    private static String inEmulator(Context c, String console) {
+        try {
+            switch (console) {
+                case GC: {
+                    File gfx = dolphinGfx(c);
+                    String lib = gfx == null || !gfx.isFile() ? null : DriverStore.iniGet(read(gfx), "Settings", "DriverLibName");
+                    return lib == null || lib.isEmpty() ? null : orUnknown(DriverStore.hash(dolphinDriverDir(c)));
+                }
+                case N3DS: return DriverStore.isDriver(azaharDriverDir(c), META) ? orUnknown(DriverStore.hash(azaharDriverDir(c))) : null;
+                case WIIU: {
+                    File xml = cemuSettings(c);
+                    String path = xml == null || !xml.isFile() ? null : DriverStore.xmlGet(read(xml), "custom_driver_path");
+                    return path == null || path.isEmpty() ? null : path;
+                }
+                default: return null;
+            }
+        } catch (IOException | RuntimeException e) { Log.w(TAG, "GPU driver of " + label(console) + " not read: " + e); return "?"; }
+    }
+
+    private static String orUnknown(String s) { return s == null ? "?" : s; }
+
+    /**
+     * Picks a store driver for each of the consoles where the player never chose one (looked at again here); returns those that took it. The emulators' settings
+     * files are not touched here: each takes the pick at its next start, one value in place (apply), as a pick on its own page. Off the UI thread
+     */
+    public static java.util.List<String> share(Context c, String folder, java.util.List<String> consoles) throws IOException {
+        importOld(c);   // a driver from an emulator's own old folder is the player's choice there
+        java.util.List<String> out = new java.util.ArrayList<>();
+        if (!DriverStore.isDriver(new File(GpuDriver.root(c), folder), META)) throw new IOException(folder + " is not installed");
+        for (String k : consoles) {
+            if (!present(k) || !loaderFits(k) || shareState(c, k, folder) != DriverStore.FREE) continue;
+            Prefs.of(c).edit().putString(sharedKey(k), folder).remove(undoneKey(k)).commit();   // first: a pick without its note could not be undone
+            set(c, k, folder);
+            out.add(k);
+        }
+        Log.i(TAG, "GPU driver " + folder + " shared with " + out);
+        return out;
+    }
+
+    /** The consoles that still use a shared driver (none changed by the player since) */
+    public static java.util.List<String> shared(Context c) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (String k : OTHERS) {
+            String v = Prefs.of(c).getString(sharedKey(k), null);
+            if (v != null && v.equals(pick(c, k))) out.add(k);
+        }
+        return out;
+    }
+
+    /** Takes the share back: each of those consoles is as it was before it. Off the UI thread */
+    public static void unshare(Context c) {
+        for (String k : shared(c)) {
+            String v = Prefs.of(c).getString(sharedKey(k), null), put = Prefs.of(c).getString(putKey(k), null), now = inEmulator(c, k);
+            File ours = put == null ? null : new File(GpuDriver.root(c), put);
+            boolean own = now != null, mine = own && ours != null && now.equals(WIIU.equals(k) ? ours.getPath() : DriverStore.hash(ours));
+            String back = DriverStore.unshared(v, v, own, mine, SYSTEM);
+            SharedPreferences.Editor e = Prefs.of(c).edit().remove(sharedKey(k));
+            if (back == null) e.remove(undoneKey(k)); else e.putBoolean(undoneKey(k), true);
+            set(c, k, back);
+            e.commit();
+            Log.i(TAG, "GPU driver of " + label(k) + ": the shared one taken back" + (back == null ? "" : ", out of " + emulator(k) + " at its next start"));
+        }
     }
 
     // ---- an emulator's start ----
@@ -167,7 +261,7 @@ public final class ConsoleDrivers {
             }
             default: return;
         }
-        Prefs.of(c).edit().putString(appliedKey(console), todo).commit();
+        Prefs.of(c).edit().putString(appliedKey(console), todo).putString(putKey(console), driver == null ? SYSTEM : todo).commit();
         Log.i(TAG, "GPU driver for " + label(console) + ": " + describe(c, driver == null ? SYSTEM : todo) + ", from the app's driver store" + how);
     }
 

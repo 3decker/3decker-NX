@@ -103,6 +103,14 @@ class ReadinessJvm(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertRegex(r.stdout, r'^ok \d+')
 
+    def test_mali_apk(self):   # 3DECKER-NX: the Mali APK's engine runs without placed memory maps, so Arm's own driver is no failure there (reports 942, 1017)
+        with tempfile.TemporaryDirectory() as d:
+            stub = Path(d) / 'BuildConfig.java'
+            stub.write_text('package dev.nxnative.android;\npublic final class BuildConfig { public static final String NX_FLAVOR = "mali"; }\n', encoding='utf-8', newline='')
+            javarun.run(['javac', '-Xlint:all', '-Werror', '-d', str(Path(d) / 'c'), str(SRC / 'Readiness.java'), str(ONLINE_ENV), str(TEST), str(stub)], check=True, capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', str(Path(d) / 'c'), 'dev.nxnative.android.ReadinessJvmTest'], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
     def test_tested_phone(self):   # the tested phone's facts against each profile: what its players see
         if not FIXTURE.is_file(): self.skipTest('no facts of the tested phone')
         for t in tables():

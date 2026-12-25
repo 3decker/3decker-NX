@@ -26,6 +26,13 @@ class DriverStoreJvm(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertTrue(r.stdout.startswith('ok '), r.stdout)
 
+    def test_android10_imports(self):   # DriverAbi: a driver whose library asks for functions Android's C library has from 11 on (report 1053)
+        with tempfile.TemporaryDirectory() as d:
+            r = javarun.run(['javac', '-Xlint:all', '-Werror', '-d', d, str(SRC / 'DriverAbi.java'), str(TEST.with_name('DriverAbiJvmTest.java'))], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            r = javarun.run(['java', '-cp', d, 'dev.nxnative.android.DriverAbiJvmTest', d], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
 
 if __name__ == '__main__':
     unittest.main()
