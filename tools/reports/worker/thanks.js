@@ -23,7 +23,7 @@ export function validate(d) {
 
 // The day's posts of the other routes (worker.js overLimit), counted in the same class under another name ("limits"): KV's free plan writes 1,000 a day, so its count
 // stopped every report at 300 on 2026-12-25; here the plan writes 100,000 rows a day. Answers "sender", "all", or null when the post may go on (it is counted then)
-export const ALL_PER_DAY = { report: 2000, other: 500 };   // "other": each of the other routes, on its own
+export const ALL_PER_DAY = { report: 5000, followup: 2000, other: 1000 };   // "other": each route not named here, on its own
 export async function countPost(env, { day, who, pool, perSender }) {
   const all = ALL_PER_DAY[pool] || ALL_PER_DAY.other;
   const r = await env.THANKS.get(env.THANKS.idFromName("limits")).fetch("https://book/count", { method: "POST", body: JSON.stringify({ day, who: pool + ":" + who, all: "*" + pool, perSender, max: all }) });
