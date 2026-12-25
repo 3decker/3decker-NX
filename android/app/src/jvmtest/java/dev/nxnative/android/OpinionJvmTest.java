@@ -27,6 +27,9 @@ public final class OpinionJvmTest {
         due("asked once it was mended", false, Opinion.FULL_TO, full - 30 * D, full - D, full + D);
         due("kept, an hour later", false, T, T - 30 * D, T - D, T + D / 24);
         due("kept, a day later", false, T, T - 30 * D, T - D, T + D);
+        String id = "0123456789abcdef0123456789abcdef";
+        System.out.println("thanks\t" + Opinion.thanksBody(id, "1.8.3", false, " \u00a1Feliz \"Navidad\"! /storage/emulated/0/a.nsp "));
+        System.out.println("thanks, test app\t" + Opinion.thanksBody(id, "1.8.3-test", true, null));
         System.out.println("body\t" + Opinion.sendBody(4, "", " \"Bien\"\nver /storage/emulated/0/a.nsp ", "3decker-NX 1.8.0 standard", "P X", "Adreno 750", "16 (SDK 36)", "es"));
         System.out.println("cut\t" + (Opinion.sendBody(1, "", "x".repeat(3000), "", "", "", "", "en").length() < Opinion.TEXT_MAX + 120));
         System.out.println("lines\t" + Opinion.lines(0, "", "A", "D", "", "16", "en").replace('\n', '|') + " " + Opinion.lines(5, "yes", "A", "D", "G", "16", "en").replace('\n', '|'));

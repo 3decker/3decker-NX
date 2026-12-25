@@ -1,9 +1,13 @@
 ## Tested by the 3decker-NX team
 
-On a Samsung Galaxy Z Fold 6 (Adreno 750, Snapdragon 8 Gen 3, Android 17), with the version named. Short runs: a game that starts and plays here may still have problems later on. The 1.8.0 runs are from December 24 and the 1.8.1 and 1.8.2 runs from December 25, 2026, each with that version's last test builds.
+On a Samsung Galaxy Z Fold 6 (Adreno 750, Snapdragon 8 Gen 3, Android 17), with the version named. Short runs: a game that starts and plays here may still have problems later on. The 1.8.0 runs are from December 24 and the 1.8.1, 1.8.2 and 1.8.3 runs from December 25, 2026, each with that version's last test builds.
 
 | Game | Console | Driver | What was tested | App |
 |---|---|---|---|---|
+| The 21 Switch games on our phone | Switch | as each game is set | 55 s each, left untouched, with a test build of 1.8.3: no crash | 1.8.3 |
+| FIFA 23 Legacy Edition | Switch | Balemuni Apex v2 (Turnip) | 6 of 6 starts with the phone warm; title and main menu with all their letters, 60 fps. An earlier test build closed once in 25 starts | 1.8.3 |
+| Mario Kart World | Switch 2 | as the app picks | 12 of 12 starts, a save made, backed up and restored; menu at 58 to 60 fps | 1.8.3 |
+| Princess Peach Showtime! | Switch | as the game is set | Its save backed up and restored in the app: the same files | 1.8.3 |
 | Super Mario Odyssey, Princess Peach Showtime! | Switch | Turnip | 60 s each, left untouched: no crash, 60 fps | 1.8.2 |
 | Princess Peach Showtime!, MARVEL Cosmic Invasion | Switch | Qualcomm 886.6 | 70 s each: no crash, 60 fps; in Princess Peach the memory the driver left in use is freed | 1.8.2 |
 | The 21 Switch games on our phone | Switch | as each game is set | 60 s each, left untouched, with an earlier test build of 1.8.2: no crash | 1.8.2 |

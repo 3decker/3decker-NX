@@ -1,5 +1,50 @@
 # Changelog de 3decker-NX
 
+## 1.8.3 (2026-12-25)
+
+🎄 **¡Feliz Navidad y próspero Año Nuevo!** Gracias por jugar con 3decker-NX, por tus reportes y por tus palabras. Te deseamos salud, paz y muchos momentos felices con las personas que quieres.
+
+**Resumen:** menos cierres al abrir juegos de Switch 1 y Switch 2, las consolas clásicas guardan la partida cada 30 segundos, un solo toque para usar tu driver en las otras consolas y 8 perfiles de juegos nuevos en prueba.
+
+### Arreglos
+- **Cierre al abrir un juego de Switch 1 o Switch 2:** pasaba pocas veces, en los primeros segundos. La app soltaba memoria que Android ya usaba para dibujar la pantalla. Lo vimos una vez en Mario Kart World y encontramos la causa.
+- **Consolas clásicas:** Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega y PlayStation guardan la partida en el teléfono cada 30 segundos si cambió. Así un cierre inesperado no la pierde. Lo probamos con Game Boy.
+
+### Nuevo
+- **Un mensaje de Navidad y Año Nuevo** del equipo al abrir la app. Sale una sola vez. Al tocar **¡Gracias!** sumas uno a nuestro contador de instalaciones (es anónimo) y, si quieres, nos dejas un comentario que solo lee el equipo.
+- **Un driver para las otras consolas:** en Ajustes › Driver de GPU eliges en cuáles usarlo. Donde ya elegiste uno no cambia nada, y puedes deshacerlo.
+- **Reportes con la causa de los tirones:** gráficos, texturas, archivos o procesador. Solo son números.
+
+### Juegos nuevos (en prueba)
+No tenemos estos juegos y nadie los ha abierto todavía con esta app. Cuéntanos cómo te va con **Reportar este juego**.
+- **Switch 1:** DAEMON X MACHINA, Dragon's Dogma: Dark Arisen, JUMP FORCE Deluxe Edition, Mario Strikers: Battle League, SONIC FORCES (dos ediciones) y SONIC × PICO PARK.
+- **Switch 2:** Sonic Racing: CrossWorlds.
+
+### Partidas (en prueba)
+- **Colecciones y ediciones de Switch 2:** la carpeta de partidas que eliges es la que usa el juego. Si hay dos partidas, la app te pregunta cuál usar y no borra nada.
+- **Copias de seguridad:** la app avisa si una carpeta no se pudo leer, en vez de decir que la copia está completa.
+- **Fallos del almacenamiento al guardar:** ya no deberían mezclar archivos anteriores y nuevos.
+
+### Mejoras por juego (en prueba)
+- **New Super Mario Bros. U Deluxe:** no debería cerrarse al abrir en algunas AYN Thor.
+- **Ys VIII, Pokémon Sword y Untitled Goose Game:** corregida una causa de cierres en cada uno. Piden una actualización rápida.
+- **Cadence of Hyrule, Pikmin 1 y Pikmin 2:** corregida la causa que encontramos en los reportes de cierres al abrir.
+- **DYNASTY WARRIORS: ORIGINS:** la imagen no debería quedarse congelada. Pide una actualización rápida.
+- **The Adventures of Elliot y Persona 3 Reload (Switch 2):** prepararlos no debería detenerse en «Buscando los shaders».
+- **Fate/Samurai Remnant:** guardar sus gráficos al final de la preparación usa menos memoria.
+- **Mortal Kombat 1:** menos memoria en teléfonos con 10 GB o más, y posibles arreglos para los videos que tiemblan y las barras de abajo.
+- **Posibles arreglos de imagen:** FIFA 23 (letras), Splatoon 3 (manchas negras), Octopath Traveler (cuadros oscuros), Pokémon Legends: Arceus (granizo) e Immortals Fenyx Rising (objetos que faltan).
+
+### Otros cambios (en prueba)
+- **Memoria:** importar juegos grandes ya no debería llenar la memoria. Si al teléfono le falta memoria un momento mientras juegas, la app lo intenta otra vez.
+- **MicroSD lenta:** menos parones largos mientras juegas.
+- **Sonido:** otro intento para el teléfono vivo donde se corta.
+- **Android 10:** las consolas clásicas no deberían cerrarse al abrir, y la app avisa si un driver necesita Android 11.
+- **Mali:** la app espera más cuando una imagen tarda, en vez de cerrar el juego. No la hemos probado en un teléfono Mali.
+
+### Qué hacer al actualizar
+- Tus juegos preparados y tus partidas se mantienen. Solo los cuatro juegos de arriba piden una actualización rápida, que conserva los sombreadores.
+
 ## 1.8.2 (2026-12-25)
 
 **Resumen:** 53 juegos nuevos en prueba (45 de Switch 1 y 8 de Switch 2), un arreglo para la memoria de video que se llenaba con algunos drivers de Qualcomm, los ajustes de 3DS que ahora sí se guardan y varios arreglos para juegos que se cerraban o no se preparaban.

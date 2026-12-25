@@ -103,10 +103,10 @@ body:
       label: "3decker-NX version"
       description: "Settings › About shows it. In an older version, please try the newest first: many problems are fixed there."
       options:
-        - "1.8.2 (the newest)"
+        - "1.8.3 (the newest)"
+        - "1.8.2"
         - "1.8.1"
-        - "1.8.0"
-        - "1.7.4 or older"
+        - "1.8.0 or older"
         - "A test or development build (say which in \"Anything else\")"
     validations:
       required: true

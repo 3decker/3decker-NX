@@ -46,6 +46,9 @@ class OnTheJvm(unittest.TestCase):
 
     def test_what_goes(self):
         self.assertRegex(self.out['body'], r'^\{"kind":"opinion","stars":4,"text":"\\"Bien\\" ver <path>","app":"3decker-NX 1\.8\.0 standard","device":"P X","gpu":"Adreno 750","android":"16 \(SDK 36\)","lang":"es"\}$')
+        i = '0123456789abcdef0123456789abcdef'
+        self.assertEqual(self.out['thanks'], '{"id":"%s","app":"1.8.3","text":"\\u00a1Feliz \\"Navidad\\"! <path>"}'.replace('\\u00a1', '\u00a1') % i)
+        self.assertEqual(self.out['thanks, test app'], '{"id":"%s","app":"1.8.3-test","text":""}' % i)
         self.assertEqual(self.out['cut'], 'true')
         self.assertEqual(self.out['lines'], 'stars: -|app: A|device: D|android: 16|lang: en stars: 5|recommend: yes|app: A|device: D|gpu: G|android: 16|lang: en')
 
@@ -128,6 +131,22 @@ class Source(unittest.TestCase):
         self.assertIn('static final int TEXT_MAX = 1000;', (J / 'Opinion.java').read_text(encoding='utf-8'))
         self.assertNotIn('LIMITS', w)   # no KV write: those are the reports'
         self.assertIn('+    if (url.pathname === "/opinion" && req.method === "POST") return opinion(', (WORKER / 'worker.js.opinion.patch').read_text(encoding='utf-8'))
+
+    def test_thanks(self):
+        """The team's thank-you window (Wishes): what is sent, its words in both languages, the policy, the Worker's own limits"""
+        w = (J / 'Wishes.java').read_text(encoding='utf-8')
+        words = set(re.findall(r'(?:t\(a, |season \? |: )"([^"\n]{12,})"', w)) | set(re.findall(r'"([^"\n]*[!])"', w))
+        self.assertEqual(len(words), 10, words)
+        for l in ('es', 'pt'):
+            rows = {r.split('\t')[0] for r in (I18N / f'{l}.tsv').read_text(encoding='utf-8').splitlines()}
+            self.assertEqual(words - rows, set(), l)
+        p = (REPO / 'PRIVACY.md').read_text(encoding='utf-8')
+        self.assertIn('**El «¡Gracias!» de bienvenida.**', p)
+        self.assertIn('**The welcome "Thank you!".**', p)
+        js = (WORKER / 'thanks.js').read_text(encoding='utf-8')
+        self.assertIn('export const TEXT_MAX = 500,', js)
+        self.assertIn('static final int THANKS_MAX = 500;', (J / 'Opinion.java').read_text(encoding='utf-8'))
+        self.assertNotIn('LIMITS', js)
 
 
 if __name__ == '__main__':

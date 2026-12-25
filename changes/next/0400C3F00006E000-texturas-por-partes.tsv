@@ -1,9 +1,0 @@
-games	0400C3F00006E000
-kind	estabilidad
-status	en prueba
-tier	todas
-reports	-
-es	Un cierre al cargar con poca memoria libre debería ser menos probable: la app entrega las texturas grandes al driver de GPU en partes más pequeñas y, si a Android le falta memoria en ese momento, lo intenta otra vez en lugar de cerrarse. Solo con las partes pequeñas se cerró todavía 1 vez en 12 inicios; el segundo intento está en prueba.
-pt	Um fechamento ao carregar com pouca memória livre deve ser menos provável: o app entrega as texturas grandes ao driver da GPU em partes menores e, se faltar memória ao Android nesse momento, tenta de novo em vez de fechar. Só com as partes menores ainda fechou 1 vez em 12 inícios; a nova tentativa está em teste.
-en	A close while loading with little free memory should be less likely: the app hands large textures to the GPU driver in smaller parts and, if Android is out of memory at that moment, tries again instead of closing. With the smaller parts alone it still closed once in 12 starts; the second try is being tested.
-source	s2/dm/gfx/vk_android/vka_sparsesplit.h, vka_kgslretry.h

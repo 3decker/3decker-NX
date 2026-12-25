@@ -150,3 +150,18 @@ version, try this), on an open or closed report, never on one that says the game
 **The ratings' lines**, always the same: a game's report has `rating: 1` to `5`, `low_reasons:` (a `works` report of 3 stars or fewer: `sound`, `heat`, `slow`, `picture`, `closes`,
 `other`, in that order, joined by `, `), and in an answer to "Does it work now?" `follow_up: fixed|better|same` and `continues: #N` with its own `rating:`; report #N keeps its stars.
 An opinion of the app has `stars: 1` to `5` and `recommend: yes|maybe|no`. Average games and app apart. The Worker's own README has the table.
+
+# Reports Worker: the welcome "Thank you!" (`/thanks`, app 1.8.3+)
+
+How many installations use the app, which GitHub's downloads do not say (each update is one more). The app's window (`Wishes.java`) sends one random number, its version
+and a comment, once for each installation.
+
+- `thanks.js`: the routes `POST /thanks` and `GET /thanks/stats`, and the Durable Object `ThanksBook`, which keeps them. Copy beside `worker.js`; `worker.js.thanks.patch` wires it in.
+- `thanks.test.mjs`: its tests, `node --test thanks.test.mjs` (Node 22.5+).
+
+It needs the Durable Object binding `THANKS` (class `ThanksBook`, made with a `new_sqlite_classes` migration, tag `thanks1`, sent once; the binding goes with every upload)
+and the secret `THANKS_KEY` (32 characters or more), which `GET /thanks/stats` asks for as `Authorization: Bearer <key>`. Free plan. An upload without the class `ThanksBook`
+is refused once it exists: to go back to an older Worker, keep `thanks.js` and its lines in `worker.js`.
+
+The total is a floor: who never updates to 1.8.3 or never connects is not in it, and a reinstallation counts again. Anybody could send made-up numbers; the limits of a
+sender and of a day keep that small.

@@ -1,0 +1,8 @@
+games	-
+kind	arreglo
+status	en prueba
+tier	todas
+es	La copia de tus partidas antes de actualizar, y Exportar todas las partidas, ya no dicen que están completas si una carpeta no se pudo leer: ahora avisan. También se borra la copia a medias que quedaba ocupando espacio si Android cerraba la app. La copia normal funcionó en nuestro teléfono; el aviso todavía no se ha visto en uno.
+pt	A cópia dos seus salvamentos antes de atualizar, e Exportar todos os salvamentos, não dizem mais que estão completas se uma pasta não pôde ser lida: agora avisam. Também é apagada a cópia pela metade que ficava ocupando espaço se o Android fechava o app. A cópia normal funcionou no nosso telefone; o aviso ainda não foi visto em um.
+en	The copy of your saves before an update, and Export all saves, no longer say they are complete when a folder could not be read: they now tell you. The half-made copy that kept taking space when Android closed the app is deleted too. The normal copy worked on our phone; the warning has not been seen on one yet.
+source	UpdateSaves.java, SaveBulk.java
