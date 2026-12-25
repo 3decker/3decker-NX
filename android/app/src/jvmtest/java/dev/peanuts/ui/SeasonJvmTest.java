@@ -49,6 +49,16 @@ public final class SeasonJvmTest {
         check("past the end", java.util.Arrays.toString(Season.left(90_000)), "[0, 0, 0]");
         check("two digits", Season.two(5) + Season.two(42), "0542");
 
+        // the team's wishes (Wishes): Christmas until December 30, New Year from the 31st to January 6, no other day; one season has one year
+        check("wishes Dec 19", Season.wishes(12, 19), Season.NONE);
+        check("wishes Dec 25", Season.wishes(12, 25), Season.CHRISTMAS);
+        check("wishes Dec 30", Season.wishes(12, 30), Season.CHRISTMAS);
+        check("wishes Dec 31", Season.wishes(12, 31), Season.NEW_YEAR);
+        check("wishes Jan 6", Season.wishes(1, 6), Season.NEW_YEAR);
+        check("wishes Jan 7", Season.wishes(1, 7), Season.NONE);
+        check("wishes Jul 25", Season.wishes(7, 25), Season.NONE);
+        check("wishes once a season", Season.year(2026, 12), Season.year(2027, 1));
+
         check("aliases", Season.alias(Season.NONE) + Season.alias(Season.CHRISTMAS) + Season.alias(Season.NEW_YEAR), "HomeHomeChristmasHomeNewYear");
         check("modes", Season.MODES.length + "," + Season.PREVIEWS.length, "3,3");
         System.out.println("ok " + n);

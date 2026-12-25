@@ -5,7 +5,9 @@ name	Pikmin 1
 op_mode	handheld
 build	v65536	1.1.0	main=3a8e744d8f65cdeadaa1ca6782c4a12d	subsdk0=c781dd63daf0ddcdb9975da50a198f93	sdk=2aef2cffb104ee7c9e212fd2f4c731e9
 package	v65536
-baseline	3
+# Epoch 4 (3DECKER-NX): DM_VK_GUEST_SURFACE_CAPS. Hagi asks for 2 images and stops on a trap word (0xe7ffdefe) when the surface's minimum is 3, as Super Mario Galaxy
+# did: report #1136, Pikmin 1 on Android 13, right after the surface caps. Pikmin 2 has the same engine and SDK
+baseline	4
 shader_versions	v65536
 modules	main subsdk0 sdk
 romfs_marker	hagi.config

@@ -59,6 +59,7 @@ class Reports(unittest.TestCase):
         self.assertEqual(out['title'], '[Performance] Game \u00b7 Adreno 750 \u00b7 System driver \u00b7 \u2605\u2605\u2605\u2605')
         self.assertEqual(out['long'], 'true true')
         self.assertEqual(out['ram'], '8 12')
+        self.assertEqual(out['version'], 'format: 1|category: performance|game_version: 1.0.26.0|driver: peer <address>')   # report #1129
         self.assertEqual(out['words'], 'Probé otra copia, el archivo FIFA 23 <file> solamente, no deja <path> <file> y <mail>')   # report #128: not "copia,<file> solamente"
 
 
@@ -68,6 +69,7 @@ class Reports(unittest.TestCase):
         self.assertEqual(out['sendlog'], 'true')
         self.assertEqual(out['logpre'], ' '.join(['true'] * 8))   # the lines before a crash and its [RED] lines, past a long thread dump
         self.assertEqual(out['logonce'], ' '.join(['true'] * 7))   # the sound stream's line from the start of the game (reports #969 to #1075 lost it)
+        self.assertEqual(out['logtrace'], ' '.join(['true'] * 7))   # a GPU hang's submission list (reports #1126, #1130) does not fill the excerpt
         self.assertEqual(out['logspam'], ' '.join(['true'] * 11))   # a repeated block of six (report #65) as one copy and a count; the useful lines kept
 
     def test_continues_an_earlier_report(self):

@@ -45,6 +45,7 @@ final class Feedback {
     /** 3DECKER-NX: said once, as the game starts its sound or its shaders: after the head and long before the tail, so they fell in the lines not sent (the burst of the
      *  sound's stream in none of six reports of one phone, #969 to #1075). The first LOG_ONCE of them go between the head and the tail */
     static final int LOG_ONCE = 16;
+    static final int LOG_QTRACE = 60;   // of the end's lines, how many may be a GPU hang's submission list (reports #1126, #1130: some 450 of them pushed out all the rest)
     private static final Pattern ONCE = Pattern.compile("\\baudio #\\d+ (?:AAudio stream: |OpenAudioOut )|\\baudio #\\d+: the stream asks |\\bcompute lane: |\\bcompute crash memory: |\\bGPU (?:page fault|faults?) \\(Mali\\): |\\bbackground pipeline compiles: ");
     /** Log lines never sent: the player's own ids and the key and save locations */
     private static final Pattern LOG_DROP = Pattern.compile("(?i)\\b(?:DM_UID|DM_NX_KEYS|DM_SAVE|DM_ROMFS|DM_AOC_DIR|NX_SIGN|token|password)\\b");
@@ -152,11 +153,13 @@ final class Feedback {
         } catch (java.io.IOException | RuntimeException e) { return ""; }
     }
 
+    private static boolean qtrace(String l) { return l.contains("[vk] qtrace "); }
+
     /** logExcerpt's head and tail of one log, within LOG_MAX characters */
     private static String summaryExcerpt(java.io.File log, int LOG_MAX) {
         if (LOG_MAX <= 0) return null;
         java.util.List<String> head = new java.util.ArrayList<>(); java.util.ArrayDeque<String> tail = new java.util.ArrayDeque<>(); int n = 0;
-        java.util.List<String> crash = new java.util.ArrayList<>(); int crashLeft = 0;
+        java.util.List<String> crash = new java.util.ArrayList<>(); int crashLeft = 0, traces = 0;
         java.util.ArrayDeque<String> before = new java.util.ArrayDeque<>(), reds = new java.util.ArrayDeque<>();   // the last lines after the head, the last [RED] lines
         java.util.List<String> once = new java.util.ArrayList<>();   // the first ONCE lines after the head
         java.util.List<String> pre = new java.util.ArrayList<>(), preRed = new java.util.ArrayList<>();   // as they were at the last CRASH line
@@ -175,7 +178,11 @@ final class Feedback {
                 if (n < LOG_HEAD) head.add(l);
                 else {
                     if (once.size() < LOG_ONCE && ONCE.matcher(l).find()) once.add(l);
-                    tail.addLast(l); if (tail.size() > LOG_TAIL) tail.removeFirst();
+                    tail.addLast(l);
+                    if (qtrace(l) && ++traces > LOG_QTRACE) {   // the newest are the ones that tell what hung
+                        for (java.util.Iterator<String> i = tail.iterator(); i.hasNext(); ) if (qtrace(i.next())) { i.remove(); traces--; break; }
+                    }
+                    if (tail.size() > LOG_TAIL && qtrace(tail.removeFirst())) traces--;
                     before.addLast(l); if (before.size() > LOG_BEFORE) before.removeFirst();
                     if (l.contains("[RED]")) { reds.addLast(l); if (reds.size() > LOG_RED) reds.removeFirst(); }
                 }
@@ -459,7 +466,10 @@ final class Feedback {
         if (facts != null) m.putAll(facts);
         StringBuilder s = new StringBuilder();
         for (Map.Entry<String, String> e : m.entrySet()) {
-            String v = scrub(e.getValue(), e.getKey().equals("settings") ? 1200 : 300);
+            // a version of four numbers (1.0.26.0) looks like an address on its own (report #1129): scrub knows it by the words before it
+            String at = e.getKey().equals("game_version") ? "game_version: " : "";
+            String v = scrub(at + e.getValue(), e.getKey().equals("settings") ? 1200 : 300);
+            v = v.startsWith(at) ? v.substring(at.length()) : v;
             if (!v.isEmpty()) s.append(e.getKey()).append(": ").append(v).append('\n');
         }
         return s.toString().trim();

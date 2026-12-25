@@ -10,6 +10,7 @@ Switch update 1.5.0 (`v458752`) over the base NSP, with Nintendo SDK 6.5.0, NVN 
 ## Profile and shaders
 
 - The NPDM declares no system resource. The 3.14 GiB heap request fits in the profile's 3.25 GiB heap region.
+- 3DECKER-NX: on Android the rewritten modules take 80 MB, so that request did not fit in the pool and the game closed at the start (report #1135). `mem_used` 84 MB makes the game ask for less. Not run on a phone yet.
 - The shared shader splitter found 22 stages, 18 from `shaders_bin/` and four from `main`. All compiled for the Mac with Xcode 27.2 (27B52). The registered profile generated the same shader package and tables as the playtested profile.
 - The four supplied add-ons were reported as owned and mounted during boot.
 

@@ -58,6 +58,7 @@ final class OpinionForm {
     /** Home may be free now (its window got the focus, Settings, a game's page or the tour closed): the wait starts again if the window is still owed */
     static void again(MainActivity a) {
         FollowUp.again(a);   // a window about a report that waits for Home too
+        Wishes.again(a);   // the season's good wishes, once
         if (pending && a.resumed) later(a);
     }
 
