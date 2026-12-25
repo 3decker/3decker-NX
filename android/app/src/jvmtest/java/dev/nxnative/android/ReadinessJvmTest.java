@@ -139,6 +139,10 @@ public final class ReadinessJvmTest {
         check("Qualcomm 842.44".equals(Readiness.driverWord(Readiness.facts("driver.id=8\ndriver.version=0x8034a02c"))), "Qualcomm's driver version as its build string shows it");
         check("Turnip 26.1.0".equals(Readiness.driverWord(Readiness.facts("driver.id=18\ndriver.version=0x6801000"))), "Turnip's Mesa version");
         check(Readiness.driverWord(Readiness.facts("driver.id=9\ndriver.version=0x1")) == null && Readiness.driverWord(Readiness.facts("")) == null, "another driver, or none known");
+        check(Readiness.pickedNotLoaded("PanVK Kbase G615 Mesa 26.3.0-devel", Readiness.facts("driver.id=9")) && Readiness.pickedNotLoaded("Turnip 27.0.0-R2", Readiness.facts("driver.id=8")),
+                "a picked Mesa driver, and the maker's answered");
+        check(!Readiness.pickedNotLoaded("Turnip 27.0.0-R2", Readiness.facts("driver.id=18")) && !Readiness.pickedNotLoaded("Qualcomm 886.6", Readiness.facts("driver.id=8"))
+                && !Readiness.pickedNotLoaded("Turnip", Readiness.facts("")) && !Readiness.pickedNotLoaded(null, Readiness.facts("driver.id=8")), "it loaded, is the maker's own, or is not known");
         check("Adreno 840".equals(Readiness.gpuName("Adreno (TM) 840")) && Readiness.gpuName(" ") == null && Readiness.gpuName(null) == null, "the GPU's name");
 
         // A real phone's facts against a real profile's rows (the test's arguments)

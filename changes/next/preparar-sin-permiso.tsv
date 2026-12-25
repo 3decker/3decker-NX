@@ -1,6 +1,6 @@
 games	-
 area	app
-kind	mejora
+kind	arreglo
 status	en prueba
 tier	todas
 es	Si la preparación se detiene porque Android ya no deja usar una carpeta (por ejemplo, al sacar la tarjeta o el USB), la app lo dice y explica qué hacer. Otros avisos de la preparación también salen en español.
