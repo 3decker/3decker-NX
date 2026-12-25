@@ -591,6 +591,7 @@ $(B)/t_android_unreserve: t_android_unreserve.c $(VKA)/vka_unreserve.h | $(B)
 run: android-mem2
 .PHONY: android-mem2
 android-mem2: $(B)/t_android_orphan $(B)/t_android_sparsesplit $(B)/t_android_acqwait $(B)/t_android_cmdhandle
+android-mem2: $(B)/t_android_orphan $(B)/t_android_sparsesplit $(B)/t_android_kgslretry
 	$(B)/t_android_orphan
 	$(B)/t_android_acqwait
 	$(B)/t_android_cmdhandle
@@ -599,8 +600,11 @@ $(B)/t_android_acqwait: t_android_acqwait.c $(VKA)/vka_acqwait.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -o $@ t_android_acqwait.c
 $(B)/t_android_cmdhandle: t_android_cmdhandle.c $(VKA)/vka_cmdhandle.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -I.. -o $@ t_android_cmdhandle.c
+	$(B)/t_android_kgslretry
 $(B)/t_android_orphan: t_android_orphan.c $(VKA)/vka_orphan.h $(VKA)/vka_mapbudget.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -o $@ t_android_orphan.c
+$(B)/t_android_kgslretry: t_android_kgslretry.c $(VKA)/vka_kgslretry.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -o $@ t_android_kgslretry.c
 $(B)/t_android_sparsesplit: t_android_sparsesplit.c $(VKA)/vka_sparsesplit.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -o $@ t_android_sparsesplit.c
 

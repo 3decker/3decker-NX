@@ -277,6 +277,7 @@
     X(DM_VK_INSTANCE_FAST,       1, live, draw, "", 0, "0: a draw joins an instanced run only through the full path (the descriptor walk), never by the fast...") \
     X(DM_VK_KGSL_FILTER,         1, restart, dev, "", 0, "0: leaves the Vulkan driver's own kernel calls as they are; with 1 the libraries the driver brings call ioctl...") \
     X(DM_VK_KGSL_PRIO,           V.driver_id == VK_DRIVER_ID_MESA_TURNIP && (V.props.deviceID >> 24 == 0x44 || V.props.deviceID >> 24 == 8), restart, dev, "", 0, "=<0-15>: the kernel priority of the Vulkan driver's context where the driver names none; 1 the highest (default on Turnip with an Adreno 8xx), 0 the kernel's own choice (8)") \
+    X(DM_VK_KGSL_RETRY_MS,       1500, live, tex, "", 0, "=<ms>: how long a sparse bind of the driver is asked again while the kernel has no memory for it (0: not asked again)") \
     X(DM_VK_KIRBY_PROBE_SHOT,    0, live, draw, "", 1, "Kirby over-lit menu hunt: a probe screenshot request") \
     X(DM_VK_KIRBY_TILE_LIGHTS,   0, live, draw, "", 1, "Kirby over-lit menu hunt: tile-light experiment mode") \
     X(DM_VK_LAST_LANE,           0, restart, shader, "", 0, "1: PRAGMATA's pixel shaders on Turnip read the last active lane of a half by lane, not by a shuffle (vka_spv_last_lane)") \
