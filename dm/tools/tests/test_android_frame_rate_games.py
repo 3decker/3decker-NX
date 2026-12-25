@@ -725,6 +725,23 @@ EXPECTED = {
     '0100ECB027316000': ('Japanese Rural Life Adventure', 'limit', '-', 'own,60,45,40,30', 'own,90,60,45,40,30', 'own,120,90,60,45,40,30', '-', 'high'),
     '0100F3400332C000': ('Xenoblade Chronicles 2 (Japan)', 'limit', '-', 'own,60,30', 'own,60,30', 'own,60,30', '-', '-'),
     '0100F5D01DA3A000': ('Brain Memory Training Academy', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100307018934000': ('SIGNALIS', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100DCD01525A000': ('Persona 3 Portable', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01003B0012DC2000': ('Shin Megami Tensei III Nocturne HD Remaster', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100E5E01C098000': ('Darkest Dungeon II', 'limit', '-', 'own,60,45,40,30', 'own,60,45,40,30', 'own,60,45,40,30', '-', '-'),
+    '0100092021C80000': ('Tomb Raider: Definitive Edition', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100781020710000': ('NINJA GAIDEN: Ragebound', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100E67012924000': ('The Witcher 3: Wild Hunt', 'limit', '-', 'own,60,45,40,30,20', 'own,90,60,45,40,30,20', 'own,120,90,60,45,40,30,20', '-', 'high'),
+    '010009E0263CA000': ('Moomin: Midsummer Madness', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01000B202041A000': ('Dreadout', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01001B90277BE000': ('Woodo', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010030B01DC52000': ('Constance', 'limit', '-', 'own,60,45,40,30,20', 'own,60,45,40,30,20', 'own,60,45,40,30,20', '-', '-'),
+    '010049901D704000': ('Shin chan: Shiro and the Coal Town', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010038E011940000': ('Puyo Puyo Tetris 2', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01003EF007ABA000': ('Minecraft: Story Mode - Season Two', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100273018D70000': ('PAW Patrol World', 'target', '-', 'own', 'own', 'own', 'profile 30', '-'),
+    '010091B022A8A000': ('PAW Patrol Dino World', 'target', '-', 'own', 'own', 'own', 'profile 30', '-'),
+    '01009FB0172F4000': ('SpongeBob SquarePants: The Cosmic Shake', 'target', '-', 'own', 'own', 'own', 'profile 30', '-'),
 }
 
 if __name__ == '__main__':

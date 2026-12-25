@@ -49,7 +49,7 @@
 
 | | |
 |---|---|
-| 🎮 **Switch 1 and Switch 2 in one app** | <!-- games:switch1 -->497<!-- /games --> Switch 1 games (32-bit ones too, from 1.4.3), plus <!-- games:switch2 -->35<!-- /games --> Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). Not all of them are tested: the [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) and *Does my game work?* in the app say which ones are. |
+| 🎮 **Switch 1 and Switch 2 in one app** | <!-- games:switch1 -->514<!-- /games --> Switch 1 games (32-bit ones too, from 1.4.3), plus <!-- games:switch2 -->35<!-- /games --> Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). Not all of them are tested: the [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) and *Does my game work?* in the app say which ones are. |
 | 🕹️ **GameCube, Wii, Wii U and 3DS too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U), and from 1.3.7 [Azahar](https://github.com/azahar-emu/azahar) (Nintendo 3DS), run inside the app: one button on Home, your own game folders. From 1.7.2, **Mario Kart Arcade GP** and **GP 2** (USA) start and have a coin button. |
 | 👾 **Game Boy, Nintendo DS and Nintendo 64** | From 1.7.0, in Consoles › All consoles: Game Boy, Color and Advance (mGBA), Nintendo DS (melonDS DS, with its touch screen) and, as a first test version, Nintendo 64 (mupen64plus-next with paraLLEl-RDP: it needs Vulkan 1.1 and, on an Adreno GPU, an installed Turnip driver). On-screen buttons or a controller, a save state, and covers. From 1.7.2, their own picture settings: stretch or fill the screen, Sharp, LCD and CRT filters, the Nintendo 64's resolution and the Game Boy's colors. |
 | 🎮 **NES and Super Nintendo** | From 1.8.0, in Consoles › All consoles: NES (Nestopia) and Super Nintendo (Supafaust), with on-screen buttons or a controller, three save states, covers and picture settings. No file from the console is needed. Famicom Disk System games and the few Super Nintendo cartridges with a DSP-3, DSP-4, OBC1, S-RTC, SPC7110 or ST01x chip do not run yet. Tried on a Galaxy Z Fold 6 with free homebrew games. |
@@ -164,7 +164,7 @@ The files are on the [releases page](https://github.com/3decker/3decker-NX/relea
 
 ### Our changes, game by game
 
-**Switch 1 and Switch 2 in one app.** 3decker-NX has profiles for **<!-- games:switch1 -->497<!-- /games --> Switch 1 games** (Peanuts Native's, plus the ones below) and **<!-- games:switch2 -->35<!-- /games --> Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
+**Switch 1 and Switch 2 in one app.** 3decker-NX has profiles for **<!-- games:switch1 -->514<!-- /games --> Switch 1 games** (Peanuts Native's, plus the ones below) and **<!-- games:switch2 -->35<!-- /games --> Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
 
 <details>
 <summary><b>The Switch 2 games, with their versions</b></summary>
@@ -298,6 +298,52 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Mario & Luigi: Brothership, Mortal Kombat 1 | Runs |
 | Kingdom Hearts Final Mix, Kingdom Hearts II Final Mix, Re:Chain of Memories, MARVEL Cosmic Invasion | Runs, 60 fps with Qualcomm's 886.6 driver package (they close at start with the Turnip A6xx/A7xx P1 build) |
 | Kingdom Hearts Birth by Sleep Final Mix | Runs with Qualcomm's 886.6 driver package (30 fps in its opening movie) |
+
+</details>
+
+<a id="games-182"></a>
+**Switch 1 games new in 1.8.2.** The first list comes from an open project of build kits for Android, where the author of each kit played the game in another app. The second comes from [nxnative](https://github.com/seedds/nxnative) (an iPhone and Mac project, MIT), where they ran on a Mac only: preparing those takes longer than usual, because the app first reads the whole game to find its shaders. None has run with this app yet: tell us how they go with **Report this game** in the app.
+
+<details>
+<summary><b>The games of 1.8.2 played on Android in another app</b></summary>
+
+| Game | Title ID | Status |
+|---|---|---|
+| SIGNALIS | `0100307018934000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (3e1fa0f1, by marcinsz89; GPL-3.0-only), not tested yet in this app; update 1.4 (v262144) |
+| Persona 3 Portable | `0100DCD01525A000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (c78f7286, by ydorb-design, Gh107; GPL-3.0-only), not tested yet in this app; update 1.0.2 (v131072) |
+| Shin Megami Tensei III Nocturne HD Remaster | `01003B0012DC2000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (814c20d2, by ydorb-design; GPL-3.0-only), not tested yet in this app; update 1.0.3 (v196608) |
+| Darkest Dungeon II | `0100E5E01C098000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (ea383707, by boomerkuigi; GPL-3.0-only), not tested yet in this app; update 1.0.9 (v589824). Recommended with a Turnip driver: its author saw blocks on the screen with Qualcomm's own |
+| Tomb Raider: Definitive Edition | `0100092021C80000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (a9585071, by delusional-png; GPL-3.0-only), not tested yet in this app; update 1.0.1 (v65536) |
+| NINJA GAIDEN: Ragebound | `0100781020710000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (20eb4009, by marcinsz89; GPL-3.0-only), not tested yet in this app; update 1.0.7 (v458752) |
+| The Witcher 3: Wild Hunt | `0100E67012924000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (85391108, by mrsnicoleahall; GPL-3.0-only), not tested yet in this app; update 4.04b (v262144). This is the US edition, a game of its own beside `01003D100E9C6000`; its three add-ons go in with it. Its author tried it only with a Turnip driver |
+| Moomin: Midsummer Madness | `010009E0263CA000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (6b12397a, by marcinsz89; GPL-3.0-only), not tested yet in this app; update 1.0.4 (v262144) |
+| Dreadout | `01000B202041A000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (8bc0b06b, by ridhanwara; GPL-3.0-only), not tested yet in this app; update 1.0.3 (v131072) |
+| Woodo | `01001B90277BE000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (5d074d10, by marcinsz89; GPL-3.0-only), not tested yet in this app; update 1.1 (v131072) |
+| Constance | `010030B01DC52000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (151378f6, by marcinsz89; GPL-3.0-only), not tested yet in this app; update 1.1.2.18259 (v131072) |
+| Shin chan: Shiro and the Coal Town | `010049901D704000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (9eb13ced, by ling-ran; GPL-3.0-only), not tested yet in this app; update 1.0.1 (v65536) |
+| Puyo Puyo Tetris 2 | `010038E011940000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (2765b4b6, by Delete228; GPL-3.0-only), not tested yet in this app; update 1.3.2 (v524288) |
+| Minecraft: Story Mode - Season Two | `01003EF007ABA000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (a9af0d2a, by Filip722; GPL-3.0-only), not tested yet in this app; base version 1.0.0 (v0) |
+| PAW Patrol World | `0100273018D70000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (be2d595f, by Filip722; GPL-3.0-only), not tested yet in this app; update 1.0.2 (v131072) |
+| PAW Patrol Dino World | `010091B022A8A000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (d84391fe, by Filip722; GPL-3.0-only), not tested yet in this app; update 1.0.3 (v196608) |
+| SpongeBob SquarePants: The Cosmic Shake | `01009FB0172F4000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (d7ade7b5, by Filip722; GPL-3.0-only), not tested yet in this app; update 1.0.7 (v458752) |
+
+</details>
+
+<a id="games-182-nx"></a>
+<details>
+<summary><b>The games of 1.8.2 that have only run on a Mac</b></summary>
+
+| Game | Title ID | Status |
+|---|---|---|
+
+</details>
+
+<a id="games-182-s2"></a>
+<details>
+<summary><b>The Switch 2 games of 1.8.2 (only run on a Mac)</b></summary>
+
+| Game | Title ID | Status |
+|---|---|---|
 
 </details>
 
