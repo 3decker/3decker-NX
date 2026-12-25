@@ -1,0 +1,8 @@
+games	*switch1
+kind	arreglo
+status	en prueba
+tier	todas
+es	Los juegos de Switch 1 que abren y cierran hilos sin parar ya devuelven al teléfono la memoria de cada hilo que termina. Los de Switch 2 ya lo hacían. No está medido y todavía no se ha probado en un teléfono.
+pt	Os jogos de Switch 1 que abrem e fecham threads sem parar agora devolvem ao telefone a memória de cada thread que termina. Os de Switch 2 já faziam isso. Não foi medido e ainda não foi testado em um telefone.
+en	Switch 1 games that keep starting and ending threads now give the memory of each ended thread back to the phone. Switch 2 games already did. Not measured, and not tried on a phone yet.
+source	dm hle_svc.c guest_drop_pages, from s2
