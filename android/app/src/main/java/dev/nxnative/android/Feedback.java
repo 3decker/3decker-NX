@@ -42,6 +42,10 @@ final class Feedback {
     // 3DECKER-NX: with the crash header also the lines that ran just before it and the last [RED] lines before it, which the thread dump pushed out of the tail too
     // (Breath of the Wild, reports #70/#71: a SIGSEGV with only the header and the dump, nothing of what the game and the host did before)
     static final int LOG_BEFORE = 40, LOG_RED = 24;
+    /** 3DECKER-NX: said once, as the game starts its sound or its shaders: after the head and long before the tail, so they fell in the lines not sent (the burst of the
+     *  sound's stream in none of six reports of one phone, #969 to #1075). The first LOG_ONCE of them go between the head and the tail */
+    static final int LOG_ONCE = 16;
+    private static final Pattern ONCE = Pattern.compile("\\baudio #\\d+ (?:AAudio stream: |OpenAudioOut )|\\baudio #\\d+: the stream asks |\\bcompute lane: |\\bbackground pipeline compiles: ");
     /** Log lines never sent: the player's own ids and the key and save locations */
     private static final Pattern LOG_DROP = Pattern.compile("(?i)\\b(?:DM_UID|DM_NX_KEYS|DM_SAVE|DM_ROMFS|DM_AOC_DIR|NX_SIGN|token|password)\\b");
 
@@ -154,6 +158,7 @@ final class Feedback {
         java.util.List<String> head = new java.util.ArrayList<>(); java.util.ArrayDeque<String> tail = new java.util.ArrayDeque<>(); int n = 0;
         java.util.List<String> crash = new java.util.ArrayList<>(); int crashLeft = 0;
         java.util.ArrayDeque<String> before = new java.util.ArrayDeque<>(), reds = new java.util.ArrayDeque<>();   // the last lines after the head, the last [RED] lines
+        java.util.List<String> once = new java.util.ArrayList<>();   // the first ONCE lines after the head
         java.util.List<String> pre = new java.util.ArrayList<>(), preRed = new java.util.ArrayList<>();   // as they were at the last CRASH line
         try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(new java.io.FileInputStream(log), StandardCharsets.UTF_8))) {
             Repeats rep = new Repeats();   // 3DECKER-NX: runs of a repeated line or block (up to 8 lines) come as their first copy and a count
@@ -169,6 +174,7 @@ final class Feedback {
                 else if (crashLeft > 0) { if (l.startsWith("[dm] thread 0x")) crashLeft = 0; else { crash.add(l); crashLeft--; } }   // the dump's first thread ends the header
                 if (n < LOG_HEAD) head.add(l);
                 else {
+                    if (once.size() < LOG_ONCE && ONCE.matcher(l).find()) once.add(l);
                     tail.addLast(l); if (tail.size() > LOG_TAIL) tail.removeFirst();
                     before.addLast(l); if (before.size() > LOG_BEFORE) before.removeFirst();
                     if (l.contains("[RED]")) { reds.addLast(l); if (reds.size() > LOG_RED) reds.removeFirst(); }
@@ -194,6 +200,16 @@ final class Feedback {
             h.setLength(Math.max(0, cut + 1)); room = LOG_MAX - h.length() - mid.length();
         }
         String ts = cutTail(t.toString(), room);
+        // 3DECKER-NX: the ONCE lines the tail does not have
+        StringBuilder o = new StringBuilder();
+        for (String l : once) {
+            StringBuilder one = new StringBuilder(); clean(l, one);
+            if (one.length() > 0 && !ts.contains(one) && o.length() + one.length() < room / 4) o.append(one);
+        }
+        if (o.length() > 0) {
+            mid += "… (from the lines not sent: sound and shaders) …\n" + o + "… (the end of the log) …\n";
+            room = LOG_MAX - h.length() - mid.length(); ts = cutTail(t.toString(), room);
+        }
         String cs = c.toString();
         // 3DECKER-NX: the crash header the tail lost goes before the tail, and the tail gives up its oldest lines for it
         String first = cs.indexOf('\n') > 0 ? cs.substring(0, cs.indexOf('\n')) : cs;

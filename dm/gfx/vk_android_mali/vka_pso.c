@@ -14,6 +14,7 @@
 #include "vka_memu_abi.h"
 #include "vka_pwlist.h"
 #include "vka_psogate.h"
+#include "vka_lanemem.h"   // 3DECKER-NX: the compute lane with little memory free
 #include "vka_zonly.h"   // PEANUTS: DM_VK_DEPTH_ONLY_BLEND
 #include "vka_psoguard.h"   // PEANUTS: the preparing step leaves out a program a killed run ended in, and stops under a MemAvailable floor
 #include "vka_psocrash.h"   // 3DECKER-NX: pipelines the driver crashed on in earlier runs
@@ -491,7 +492,7 @@ void vka_pso_waits(uint64_t *save_ns, uint64_t *pw_wait_ns) { if (save_ns) *save
 // ---------- Graphics pipelines ----------
 // The map's value: the pipeline (VK_NULL_HANDLE = failed, its draws skipped), whether it is a fast-linked one, and whether a thread is still making it (busy: the frame path
 // waits for that thread instead of making it a second time). p and linked change in place when the optimized pipeline replaces the linked one
-typedef struct gval { VkPipeline p; uint8_t linked, busy, pw; pid_t tid; uint64_t swh; } gval;   // pw, tid: a prewarm thread is making it (busy), that thread (busy_wait); PEANUTS: swh, the list record it was made from (sw_used)
+typedef struct gval { VkPipeline p; uint8_t linked, busy, pw; pid_t tid; uint64_t swh, ask; } gval;   // pw, tid: a prewarm thread is making it (busy), that thread (busy_wait); PEANUTS: swh, the list record it was made from (sw_used); 3DECKER-NX: ask, when a dispatch last asked for it while busy (VKLM_URGENT: the frame waits), for cq_main
 typedef struct { vka_shader *sh[VKA_NSTAGE]; VkPipelineLayout layout; vka_gkey k; } gkey_full;   // (sh[5], compute, stays NULL)
 static kmap g_gfx = {.klen = sizeof(gkey_full)};
 static pthread_cond_t g_busy_cv = PTHREAD_COND_INITIALIZER;
@@ -1241,6 +1242,7 @@ static int pw_heavy_hold(uint64_t key, uint64_t heavy_ns) {
 // draws waited for queued behind 751 prewarm keys, and after them still drained at one pipeline at a time with 1.7 GB of memory and half the maps budget free.
 // The memory and maps it reads are refreshed at most every 500 ms, by the thread that finds them stale, outside the gate's lock (/proc/self/maps takes milliseconds)
 static uint64_t mem_avail_mb(void);
+static uint64_t mem_total_mb(void);   // 3DECKER-NX
 int plat_maps_count(int *max);
 static pthread_mutex_t g_gate_mu = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t g_gate_cv = PTHREAD_COND_INITIALIZER;
 static vkpg_state g_gate; static _Atomic int g_gate_slots = 1, g_gate_slots_logged, g_gate_maps = -1, g_gate_mx; static _Atomic int g_gate_spec_held; static _Atomic uint64_t g_gate_t, g_gate_frame_wait_ns, g_gate_spec_wait_ns;
@@ -1337,12 +1339,14 @@ typedef struct opt_job { struct opt_job *next; gval *g; vka_shader *sh[VKA_NSTAG
 static opt_job *g_opt_head, **g_opt_tail = &g_opt_head; static pthread_mutex_t g_opt_mu = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t g_opt_cv = PTHREAD_COND_INITIALIZER;
 static uint64_t g_opt_waiting;
 static _Atomic int g_as_depth;   // PEANUTS: the asynchronous queue's depth (defined with the queue, below), for opt_main
+static uint64_t cq_threshold(void);   // 3DECKER-NX: the compute lane's "little memory" (cq_main), for opt_main
 static void *opt_main(void *a) {
     (void)a; pthread_setname_np(pthread_self(), "vk-psopt"); vka_fp_host("vk-psopt"); pso_pin_bg();
     // Under the game's threads, as the prewarm and asynchronous threads: nothing waits for an optimized pipeline (its linked one draws meanwhile). Before 2026-11-10 it kept
     // the priority of the thread that queued its first job: nice 10 when that was an asynchronous thread, but the replay thread's -8 without DM_VK_PSO_ASYNC (the default),
     // so every optimized compile (60-130 ms each on Turnip) competed with the recording and the game's threads for a core
     setpriority(PRIO_PROCESS, 0, 10);
+    const uint64_t thr = cq_threshold();   // 3DECKER-NX
     for (;;) {
         pause_point();
         pthread_mutex_lock(&g_opt_mu);
@@ -1352,6 +1356,9 @@ static void *opt_main(void *a) {
         const vka_shader *pre = j->sh[7] ? j->sh[7] : j->sh[0];
         uint64_t key = pre ? pre->key : (j->sh[1] ? j->sh[1]->key : 0);
         while (atomic_load(&g_as_depth) > 0) { usleep(2000); pause_point(); }   // PEANUTS: not while a draw waits for its pipeline (Turnip compiles one at a time)
+        // 3DECKER-NX: with hardly any memory left it waits (its linked pipeline draws), else, with little, 250 ms before each. While the compute lane waited for memory its queue
+        // held this thread too (312 waiting in report #1071): now that the lane goes on, they must not all come at once
+        if (thr) { uint64_t av; while ((av = mem_avail_mb()) && av < thr / 3) { usleep(1000000); pause_point(); } if (av && av < thr) usleep(250000); }
         int tok = gate_enter(0, gate_heavy(pre, j->sh[1]));   // speculative: its linked pipeline draws meanwhile
         gate_hold(tok, key);
         pstate *P = calloc(1, sizeof *P);
@@ -1729,6 +1736,15 @@ static uint64_t mem_avail_mb(void) {
     while (f && fgets(line, sizeof line, f)) if (!strncmp(line, "MemAvailable:", 13)) { kb = strtoull(line + 13, NULL, 10); break; }
     if (f) fclose(f);
     return kb >> 10;
+}
+// 3DECKER-NX: the phone's memory in MiB as Linux counts it (MemTotal; 0 = not known), read once
+static uint64_t mem_total_mb(void) {
+    static _Atomic uint64_t mb; uint64_t v = atomic_load(&mb);
+    if (v) return v;
+    FILE *f = fopen("/proc/meminfo", "r"); char line[128];
+    while (f && fgets(line, sizeof line, f)) if (!strncmp(line, "MemTotal:", 9)) { v = strtoull(line + 9, NULL, 10) >> 10; break; }
+    if (f) fclose(f);
+    atomic_store(&mb, v); return v;
 }
 static _Atomic uint64_t g_pw_memwait_ns, g_pw_heavywait_ns;
 // A record of a run that drew mesh draws through compute (vka_memu.c): a compute form or a vertex shader of a task / mesh shader, whose keys are no library keys
@@ -2937,23 +2953,52 @@ static kmap g_cs = {.klen = sizeof(ckey)};
 // graphics gate, so one compute and the gate's graphics builds run at once. On Turnip the gate has one slot (vka_psogate.h): Hyrule Warriors: Age of Calamity's
 // retyped compute variants (1.5-2.4 s each, asynchronous since DM_VK_CS_ASYNC_RETYPE) held it while the draws' graphics pipelines queued behind them, 88,553 draws skipped
 // and one waiting 16.6 s in its first battle without a seed (2026-11-21). The lane waits while the phone has less than DM_VK_CS_LANE mem=<MiB> (default 1024) available
+// 3DECKER-NX: with less than that (or an eighth of the phone's memory, when that is less) it waited for ever, and the dispatches stayed skipped; now it goes on one build at a time (vka_lanemem.h)
 static as_job *g_cq_head; static pthread_mutex_t g_cq_mu = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t g_cq_cv = PTHREAD_COND_INITIALIZER;
+static vklm_state g_cq_low; static uint64_t g_cq_low_wait_ns, g_cq_low_made, g_cq_low_said;   // 3DECKER-NX: under g_cq_mu
+static uint64_t cq_threshold(void) { return vklm_threshold(VKA_ENV_OPT("DM_VK_CS_LANE", "mem", -1), mem_total_mb()); }
+// The next job, and whether it is built alone through the gate (*one)
+static as_job *cq_take(uint64_t thr, int *one) {
+    uint64_t held = 0, av = 0; vklm_go go;
+    pthread_mutex_lock(&g_cq_mu);
+    for (;;) {
+        while (!g_cq_head) { held = 0; pthread_cond_wait(&g_cq_cv, &g_cq_mu); }
+        pthread_mutex_unlock(&g_cq_mu);
+        pause_point(); av = thr ? mem_avail_mb() : 0;
+        pthread_mutex_lock(&g_cq_mu);
+        if (!g_cq_head) continue;   // the other thread took it
+        int urgent = 0; for (as_job *q = g_cq_head; q && !urgent; q = q->next) urgent = __atomic_load_n(&q->g->ask, __ATOMIC_RELAXED) == VKLM_URGENT;
+        uint64_t now = now_ns();
+        go = vklm_next(&g_cq_low, av, thr, urgent, now);
+        if (go != VKLM_WAIT) break;
+        if (!held) held = now;
+        pthread_mutex_unlock(&g_cq_mu); usleep(50000); pthread_mutex_lock(&g_cq_mu);
+    }
+    uint64_t now = now_ns(); *one = go == VKLM_ONE;
+    as_job **pp = &g_cq_head;   // the cheapest first
+    for (as_job **q = &g_cq_head; *q; q = &(*q)->next)
+        if (vklm_before(__atomic_load_n(&(*q)->g->ask, __ATOMIC_RELAXED), (*q)->cost, __atomic_load_n(&(*pp)->g->ask, __ATOMIC_RELAXED), (*pp)->cost, *one, now)) pp = q;
+    as_job *j = *pp; *pp = j->next;
+    uint64_t w = held ? now - held : 0, all = g_cq_low_wait_ns += w, made = g_cq_low_made += *one; int say = 0, left = 0;
+    if (*one && (!g_cq_low_said || now - g_cq_low_said > 30000000000ull)) { g_cq_low_said = now; say = 1; for (as_job *q = g_cq_head; q; q = q->next) left++; }
+    pthread_mutex_unlock(&g_cq_mu);
+    if (say) VLOG("compute lane: little memory: %llu of %llu MiB free (under %llu): compute pipelines are made one at a time; this one waited %.1f s for memory, %.1f s in all; %llu made this way, %d left",
+                  (unsigned long long)av, (unsigned long long)mem_total_mb(), (unsigned long long)thr, w / 1e9, all / 1e9, (unsigned long long)made, left);
+    return j;
+}
 static void *cq_main(void *a) {
     (void)a; pthread_setname_np(pthread_self(), "vk-cslane"); vka_fp_host("vk-cslane");
     setpriority(PRIO_PROCESS, 0, 10);
-    uint32_t mem_mb = (uint32_t)VKA_ENV_OPT("DM_VK_CS_LANE", "mem", 1024);
+    const uint64_t thr = cq_threshold();
     for (;;) {
         pause_point();
-        pthread_mutex_lock(&g_cq_mu);
-        while (!g_cq_head) pthread_cond_wait(&g_cq_cv, &g_cq_mu);
-        as_job **pp = &g_cq_head; for (as_job **q = &g_cq_head; *q; q = &(*q)->next) if ((*q)->cost < (*pp)->cost) pp = q;   // the cheapest first
-        as_job *j = *pp; *pp = j->next;
-        pthread_mutex_unlock(&g_cq_mu);
-        uint64_t av; while (mem_mb && (av = mem_avail_mb()) && av < mem_mb) { usleep(100000); pause_point(); }
+        int one, tok = -1; as_job *j = cq_take(thr, &one);
         pthread_mutex_lock(&g_mu); j->g->tid = gettid(); pthread_mutex_unlock(&g_mu);
+        if (one) { tok = gate_enter(1, gate_heavy(j->sh[5], NULL)); gate_hold(tok, j->sh[5]->key); }   // 3DECKER-NX: with little memory not beside another compile
         uint64_t t0 = now_ns();
         cs_build(j->g, j->sh[5], &j->lay, j->um | j->sm | j->fm ? vka_shader_img_module(j->sh[5], j->um, j->sm, j->fm, j->h4, j->h2) : vka_shader_cs_module(j->sh[5]), j->um, j->sm, j->fm, j->h4, j->h2, 0, 1);   // PEANUTS: fmask / h4mask / h2mask (vka_spv_img_floatize)
         setpriority(PRIO_PROCESS, 0, 10);
+        if (one) { gate_leave(tok); pthread_mutex_lock(&g_cq_mu); vklm_done(&g_cq_low, now_ns()); pthread_mutex_unlock(&g_cq_mu); }
         uint64_t t1 = now_ns(), lat = t1 - j->t0, cur = atomic_load(&g_as_lat_max_ns);
         while (lat > cur && !atomic_compare_exchange_weak(&g_as_lat_max_ns, &cur, lat)) {}
         atomic_fetch_add(&g_as_ns, t1 - t0); atomic_fetch_add(&g_as_made, 1); atomic_fetch_sub(&g_as_depth, 1);
@@ -2974,7 +3019,7 @@ static int cs_async_on(void) { return VKA_ENV("DM_VK_CS_ASYNC", 1) && as_threads
 static void cs_queue(gval *g, vka_shader *cs, const vka_layout *lay, VkShaderModule csm, uint64_t um, uint64_t sm, uint64_t fm, uint64_t h4, uint64_t h2) {   // PEANUTS: csm, um, sm
     as_job *j = calloc(1, sizeof *j);
     if (!j) { cs_build(g, cs, lay, csm, um, sm, fm, h4, h2, 0, 0); return; }   // PEANUTS: fmask / h4mask / h2mask (vka_spv_img_floatize)
-    j->g = g; j->sh[5] = cs; j->lay = *lay; j->t0 = now_ns(); j->cost = as_cost(j->sh); j->cs = 1; j->um = um; j->sm = sm; j->fm = fm; j->h4 = h4; j->h2 = h2;
+    j->g = g; j->sh[5] = cs; j->lay = *lay; j->t0 = now_ns(); __atomic_store_n(&g->ask, j->t0, __ATOMIC_RELAXED); j->cost = as_cost(j->sh); j->cs = 1; j->um = um; j->sm = sm; j->fm = fm; j->h4 = h4; j->h2 = h2;
     int d = atomic_fetch_add(&g_as_depth, 1) + 1, m = atomic_load(&g_as_depth_max);
     while (d > m && !atomic_compare_exchange_weak(&g_as_depth_max, &m, d)) {}
     atomic_fetch_add(&g_as_queued, 1);
@@ -3008,11 +3053,12 @@ static VkPipeline cs_obtain(vka_shader *cs, const vka_layout *lay, int prewarm, 
     if (g) {
         if (!prewarm && g->swh) sw_used(g);   // PEANUTS: Smoother next start: a pipeline made ahead from the list, used
         if (g->busy && (prewarm || async)) {   // (a frame dispatch: skipped while another thread makes it)
+            if (async && __atomic_load_n(&g->ask, __ATOMIC_RELAXED) != VKLM_URGENT) __atomic_store_n(&g->ask, now_ns(), __ATOMIC_RELAXED);   // 3DECKER-NX: the game still wants it (cq_main)
             pthread_mutex_unlock(&g_mu);
             if (async) atomic_fetch_add_explicit(&g_as_skips, 1, memory_order_relaxed);
             return VK_NULL_HANDLE;
         }
-        if (g->busy) busy_wait(g);
+        if (g->busy) { if (!prewarm) __atomic_store_n(&g->ask, VKLM_URGENT, __ATOMIC_RELAXED); busy_wait(g); }   // 3DECKER-NX: ask, the lane makes it at once
         VkPipeline p = g->p; pthread_mutex_unlock(&g_mu); return p;
     }
     g = calloc(1, sizeof *g); if (!g) { pthread_mutex_unlock(&g_mu); return VK_NULL_HANDLE; }   // (out of memory: no pipeline, the dispatch is skipped)

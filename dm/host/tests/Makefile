@@ -216,8 +216,8 @@ $(B)/t_audren_layout: t_audren_layout.c ../hle_audren.c ../hle.h ../dm.h $(GAME_
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_audren_layout.c
 # PEANUTS: the Android output path of hle_audio.c built for Linux: the NDK and arm64 headers are stand-ins in stub_aaudio/, GAME only picks a profile header
 run: $(B)/t_audio_feed
-$(B)/t_audio_feed: t_audio_feed.c ../hle_audio.c ../hle.h ../dm.h stub_aaudio/aaudio/AAudio.h $(GAME_H) | $(B)
-	$(CLANG) -O1 -g -Wall -Wno-unused-function -D__ANDROID__ -D__aarch64__ -Istub_aaudio -I.. $(GINC) -o $@ t_audio_feed.c -lpthread
+$(B)/t_audio_feed: t_audio_feed.c ../hle_audio.c ../aa_demand.h ../hle.h ../dm.h stub_aaudio/aaudio/AAudio.h $(GAME_H) | $(B)
+	$(CLANG) -O1 -g -Wall -Wno-unused-function -D__ANDROID__ -D__aarch64__ -Istub_aaudio -I.. $(GINC) -o $@ t_audio_feed.c -lpthread -lm
 .PHONY: audio-feed
 audio-feed: $(B)/t_audio_feed
 	$(B)/t_audio_feed
@@ -800,6 +800,15 @@ run: $(B)/t_android_sparse_plain
 # 3DECKER-NX: the prewarm records' compile costs, the costliest first (vka_pwcost.h)
 $(B)/t_android_pwcost: t_android_pwcost.c $(VKA)/vka_pwcost.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_pwcost.c
+# 3DECKER-NX: the compute lane with little memory free, one build at a time instead of an endless wait (vka_lanemem.h; vka_pso.c cq_main), both engines' copies
+$(B)/t_android_lanemem: t_android_lanemem.c $(VKA)/vka_lanemem.h $(VKA)_mali/vka_lanemem.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_lanemem.c
+	$(CLANG) -DLANEMEM_MALI -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@_mali t_android_lanemem.c
+.PHONY: run-lanemem
+run-lanemem: $(B)/t_android_lanemem
+	$(B)/t_android_lanemem
+	$(B)/t_android_lanemem_mali
+run: run-lanemem
 $(B)/t_android_psogate: t_android_psogate.c $(VKA)/vka_psogate.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_psogate.c
 # Automatic defaults by driver: the rules and the "[auto]" log line (vka_auto.h; vka_dev.c auto_log)

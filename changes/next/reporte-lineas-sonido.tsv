@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Los reportes con registro ya llevan las líneas que dicen cómo se abrió el sonido y cómo se preparan los gráficos. Antes se perdían en las partidas largas, y sin ellas cuesta más encontrar la causa de un fallo.
+pt	Os relatórios com registro agora levam as linhas que dizem como o som foi aberto e como os gráficos são preparados. Antes elas se perdiam nas partidas longas, e sem elas é mais difícil achar a causa de uma falha.
+en	Reports with a log now carry the lines that say how the sound was opened and how the graphics are prepared. They used to be lost in long sessions, and without them the cause of a problem is harder to find.
+source	Feedback.java ONCE; reports 969 to 1075

@@ -26,6 +26,7 @@ DM_APP_VERSION	developer	Game			text			both
 DM_AUDIO	internal	Audio			text			both						Mac or iOS only	
 DM_AUDIO_DUMP	developer	Diagnostics			text			both							
 DM_AUDIO_FEED	developer	Audio			text			both							
+DM_AUDIO_FEED_AUTO	developer	Audio			text			both							
 DM_AUDIO_FOLLOW	developer	Audio			text			both							
 DM_AUDIO_MUTE	internal	Audio			text			both						Mac or iOS only	
 DM_AUDIO_STALL_MS	developer	Diagnostics			text			both							
@@ -215,6 +216,7 @@ DM_NICK	developer	Game			text			both
 DM_NRO	developer	Game			text			both							
 DM_NRO_COLLECT_J	developer	Game			text			both							
 DM_NRO_DIR	developer	Diagnostics			text			both							
+DM_NUP_BLOCK_KB	developer	Game			text			both							
 DM_NUP_CACHE_MB	developer	Diagnostics			text			both							
 DM_NUP_DISK_MB	developer	Diagnostics			text			both							
 DM_NUP_FD	developer	Diagnostics			text			both							
@@ -468,6 +470,7 @@ DM_SPIN_POLL	developer	Performance			text			both
 DM_SPLIT_DUMP	developer	Diagnostics			text			both							
 DM_SPLIT_FILES	developer	Diagnostics			text			both							
 DM_SPLIT_GENERIC	developer	Diagnostics			text			both							
+DM_SPLIT_HEAD_THREADS	developer	Packing			text			both							
 DM_SPLIT_INCOMPLETE	internal	Packing			text			both						set by the launcher during Prepare	
 DM_SPLIT_LARGE	developer	Diagnostics			text			both							
 DM_SPLIT_NVN	developer	Diagnostics			text			both							
