@@ -19,11 +19,11 @@ final class OpinionForm {
     private OpinionForm() {}
 
     static final String URL = Feedback.SEND_URL.isEmpty() ? "" : Feedback.SEND_URL.replaceAll("/report$", "/opinion");
-    private static final String OFF = "opinion_off", AT = "opinion_at";
+    private static final String OFF = "opinion_off", AT = "opinion_at", KEPT = "opinion_kept";
     private static final long WAIT_MS = 1500;
 
     /** The form that shows, and what it holds; failed: "Could not send it" shows in its place, with that code */
-    private static final class Form { MainActivity a; boolean asked; int stars, failed; String text = "", recommend = ""; }
+    private static final class Form { MainActivity a; boolean asked; boolean lost; int stars, failed; String text = "", recommend = ""; }
     private static Form form;
     private static final android.os.Handler MAIN = new android.os.Handler(android.os.Looper.getMainLooper());
     private static Runnable waiting;
@@ -49,7 +49,9 @@ final class OpinionForm {
             pending = false;
             String late = notDue(a);   // answered from Settings meanwhile
             if (late != null) { say(late); return; }
-            show(a, new Form(), true);
+            Form f = kept(a);
+            f.lost = Opinion.lost(Prefs.of(a).getLong(AT, 0));
+            show(a, f, true);
         }, WAIT_MS);
     }
 
@@ -93,13 +95,27 @@ final class OpinionForm {
             android.content.pm.PackageInfo i = a.getPackageManager().getPackageInfo(a.getPackageName(), 0);
             installed = i.firstInstallTime; updated = i.lastUpdateTime;
         } catch (android.content.pm.PackageManager.NameNotFoundException e) { return "the installation's dates cannot be read"; }
-        return Opinion.notDue(p.getBoolean(OFF, false), p.getLong(AT, 0), installed, updated, System.currentTimeMillis());
+        return Opinion.notDue(p.getBoolean(OFF, false), p.contains(KEPT), p.getLong(AT, 0), installed, updated, System.currentTimeMillis());
+    }
+
+    /** One that could not be sent stays on the phone until the form opens again: offered as it was written, once */
+    private static void keep(android.content.Context c, Form f) {
+        Prefs.of(c).edit().putString(KEPT, f.stars + "\n" + f.recommend + "\n" + f.text).apply();
+    }
+
+    /** The form with what keep left in it, or an empty one */
+    private static Form kept(MainActivity a) {
+        Form f = new Form();
+        String[] k = Prefs.of(a).getString(KEPT, "").split("\n", 3);
+        if (k.length == 3 && k[0].matches("[1-5]")) { f.stars = k[0].charAt(0) - '0'; f.recommend = k[1]; f.text = k[2]; }
+        Prefs.of(a).edit().remove(KEPT).apply();
+        return f;
     }
 
     /** From Settings, whenever the player wants */
     static void open(MainActivity a) {
         if (URL.isEmpty()) { a.openLink(dev.peanuts.ui.AboutData.REQUEST_GAME); return; }
-        show(a, new Form(), false);
+        show(a, kept(a), false);
     }
 
     /** Home shows (again): a form whose screen a fold closed comes back on this one; any other one left is let go */
@@ -136,6 +152,7 @@ final class OpinionForm {
         f.failed = 0;
         form = f;
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
+        if (f.lost) box.text(t(a, "On December 25 our page was full and your opinion may not have reached us. Would you tell us again? Thank you!"));
         box.text(t(a, "Tap the stars. It helps us know what to improve."));
         TextView lines = Ui.small(a, "");
         lines.setTypeface(android.graphics.Typeface.MONOSPACE);
@@ -250,6 +267,7 @@ final class OpinionForm {
     }
 
     private static void done(MainActivity from, Form f, int got) {
+        if (got == 200) Prefs.of(from).edit().remove(KEPT).apply(); else keep(from, f);
         MainActivity now = home.get(), a = (from.isFinishing() || from.isDestroyed()) && now != null && now.resumed ? now : from;   // a fold while it was sent: on the new screen
         if (a.isFinishing() || a.isDestroyed()) {   // the screen was made anew meanwhile: said in a line, on whichever shows
             if (got != 200 && form == null) { f.a = from; f.failed = got; form = f; }   // what was typed, back when Home shows (resume)
@@ -268,7 +286,7 @@ final class OpinionForm {
         f.failed = got;
         form = f;
         new dev.peanuts.ui.Sheet(a).setTitle(t(a, "Could not send it"))
-                .setMessage(t(a, got == 429 ? "Too many opinions today. Try again tomorrow from Settings, Help." : "Check the internet connection and try again."))
+                .setMessage(t(a, got == 429 ? "Too many opinions today. Yours stays on this phone, and the app will offer to send it tomorrow." : "Check the internet connection and try again."))
                 .setPositiveButton(t(a, "Back to my opinion"), (d, w) -> show(a, f, false))
                 .setNegativeButton("Close", null)
                 .setOnDismissListener(d -> { if (form == f && f.a == a && f.failed != 0 && !a.isChangingConfigurations()) form = null; })   // a fold: resume shows it again

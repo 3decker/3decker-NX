@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "1.8.3",
+   "date": "-"
+  },
+  {
    "version": "1.8.2",
    "date": "2026-12-25"
   },
@@ -2632,6 +2636,23 @@
   }
  },
  "entries": [
+  {
+   "id": "1.8.3-opinion-no-se-pierde",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El 25 de diciembre la página de opiniones se llenó y rechazó las que llegaron después. A quien vio la ventana en esas horas, la app se la ofrece una vez más. Desde ahora, una opinión que no se puede enviar se queda en el teléfono y se ofrece otra vez al día siguiente.",
+    "pt": "Em 25 de dezembro a página de opiniões encheu e recusou as que chegaram depois. A quem viu a janela nessas horas, o app a oferece mais uma vez. A partir de agora, uma opinião que não pôde ser enviada fica no celular e é oferecida de novo no dia seguinte.",
+    "en": "On December 25 the opinions page filled up and refused the ones that came later. Those who saw the window in those hours are offered it once more. From now on, an opinion that could not be sent stays on the phone and is offered again the next day."
+   },
+   "area": "app"
+  },
   {
    "id": "1.8.2-unreal-hilos-hueco-ocupado",
    "version": "1.8.2",
