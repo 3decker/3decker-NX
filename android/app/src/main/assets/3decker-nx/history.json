@@ -2661,13 +2661,15 @@
     "todas"
    ],
    "text": {
-    "es": "Prepararlo podía detenerse en «Buscando los shaders» por un dato que solo parecía un shader. El cambio de la 1.7.2 no reconocía este caso; ahora la app comprueba más del dato y lo salta si no puede ser un shader. Falta probarlo con el juego.",
-    "pt": "A preparação podia parar em «Procurando os shaders» por um dado que só parecia um shader. A mudança da 1.7.2 não reconhecia este caso; agora o app confere mais do dado e o pula se não pode ser um shader. Falta testar com o jogo.",
-    "en": "Preparing it could stop at «Finding the shaders» on data that only looked like a shader. The change in 1.7.2 did not recognise this case; now the app checks more of the data and skips it when it cannot be a shader. Not tried with the game yet."
+    "es": "Prepararlo podía detenerse en «Buscando los shaders» por un dato que solo parecía un shader. Ahora la app reconoce los casos de los reportes y, si aparece otro parecido, salta ese dato, lo anota en el registro y sigue. Falta probarlo con el juego.",
+    "pt": "A preparação podia parar em «Procurando os shaders» por um dado que só parecia um shader. Agora o app reconhece os casos dos relatos e, se aparecer outro parecido, pula esse dado, anota no registro e continua. Falta testar com o jogo.",
+    "en": "Preparing it could stop at «Finding the shaders» on data that only looked like a shader. Now the app recognises the cases from the reports and, if another one like them turns up, it skips that data, notes it in the log and goes on. Not tried with the game yet."
    },
    "reports": [
     547,
-    762
+    762,
+    782,
+    792
    ]
   },
   {

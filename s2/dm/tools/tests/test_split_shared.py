@@ -814,21 +814,88 @@ class PrepareShared(unittest.TestCase):
                                  (b'\x8c\x06\0\0\xfa', 256, 250, False),   # more than it decodes to
                                  (b'\x8c\x06\x03\0\0', 0x40000, 0x50000, True),   # the first of two blocks
                                  (b'\xcc\x06', 770, 768, True), (b'\xcc\x06', 256, 768, False),   # stored
+                                 (b'\xcc\x0b\0\0', 59, 15104, False), (b'\x4c\x05\0\0', 1355, 433920, False),   # Elliot's two rows in 1.8.0: stored, of the types whose blocks are 16 KiB
+                                 (b'\xcc\x0b', 770, 768, True), (b'\xcc\x05', 0x4002, 0x5000, True), (b'\xcc\x05', 0x4001, 0x5000, False),
                                  (b'\x8c\x05\xff\xff', 256, 768, True), (b'\x8c\x0b\xff\xff', 256, 768, True)):   # LZNA and Bitknit: another block header
             self.assertEqual(fits(head + bytes(n - len(head)), raw), ok, (head, n, raw))
 
+    def test_stored_lookalikes_of_elliot_never_end_the_decoder(self):
+        self.mark_decoder()
+        rows = [(b'\xcc\x0b\0\0' + bytes(55), 15104), (b'\x4c\x05\0\0' + bytes(1351), 433920)]   # #782 and #792
+        for bogus, raw in rows:
+            with self.subTest(raw=raw):
+                self.assertTrue(split.oodle_stream(bogus))
+                self.lookalike_after_good_blocks(bogus=bogus, raw=raw)
+                asked = self.aborting_decoder()
+                self.assertEqual(len(self.publish()), 40)
+                self.assertNotIn(bogus, asked)
+                self.assertIn('shader scan: 1 possible shader rows are no Oodle stream', self.said.getvalue())
+
+    BOGUS = b'\x8c\x05\0\x10'   # an LZNA header by chance: nothing in it rules the row out, and Unreal does not write it
+
+    def ending_rows(self, n):
+        """n files that each hold one shader table by chance, between files of real shaders."""
+        self.mark_decoder()
+        raws = [pixel(i) for i in range(1, n + 3)]
+        files = []
+        for i, raw in enumerate(raws):
+            files.append((f'Content/{i:03}a.uexp', shader_table([(packed(raw), raw)])))
+            if i < n: files.append((f'Content/{i:03}b.uexp', b'metadata' + shader_table([(self.BOGUS + bytes([i]) * 252, bytes(768))]) + b'more'))
+        pak_file(self.rom / 'Game.pak', files)
+        return len(raws)
+
+    def test_unproven_row_that_ends_the_decoder_costs_only_itself(self):
+        real = self.ending_rows(5)   # more than Try anyway's own restarts
+        asked = self.aborting_decoder()
+        self.assertEqual(len(self.publish()), real)
+        said = self.said.getvalue()
+        self.assertEqual(sum(c.startswith(self.BOGUS) for c in asked), 5)
+        self.assertEqual(said.count('ended on a possible shader row, left out'), 5)
+        self.assertRegex(said, r'left out; a new decoder reads the rest: .*000b.uexp at 0x28, 256 -> 768 bytes, starts 8c 05 00 10 .* \(game called nn::diag abort')
+        self.assertRegex(said, r'shader scan: 5 possible shader rows ended the game.s decoder and were left out .*the first: .*000b.uexp')
+        self.assertIsNone(split._OODLE)
+        self.assertEqual(list((self.root / 'resume').iterdir()), [])   # the ended decoders verified nothing: no kept results
+
+    def test_too_many_rows_that_end_the_decoder_stop_prepare(self):
+        self.ending_rows(split.ROW_EXIT_LIMIT + 1)
+        asked = self.aborting_decoder()
+        with self.assertRaisesRegex(split.DecoderServiceError, f'archive decoder service exited.*unproven .*after {split.ROW_EXIT_LIMIT} other rows'): self.publish()
+        self.assertEqual(sum(c.startswith(self.BOGUS) for c in asked), split.ROW_EXIT_LIMIT + 1)
+        self.assertFalse(self.marker.exists())
+        self.assertTrue((self.root / 'resume/decoder.pending').exists())
+
+    def test_row_that_ends_the_decoder_in_a_table_with_a_shader_is_an_error(self):
+        self.mark_decoder()
+        raw = pixel(1)
+        bad, good = (self.BOGUS + bytes(252), bytes(768)), (packed(raw), raw)
+        for rows, why in (([bad, good], 'unreadable shader row'), ([good, bad], 'archive decoder service exited.*proven global table')):
+            with self.subTest(why=why):
+                pak_file(self.rom / 'Game.pak', [('Engine/GlobalShaderCache-X.bin', shader_table(rows))])
+                self.aborting_decoder()
+                with self.assertRaisesRegex(SystemExit, why): self.publish()
+                self.assertFalse(self.marker.exists())
+
+    def test_decoder_that_cannot_start_or_times_out_is_no_row_to_leave_out(self):
+        self.ending_rows(1)
+        self.aborting_decoder()
+        ask = split.oodle_ask
+        def late(code, n):
+            if code.startswith(self.BOGUS): raise split.DecoderServiceError('[RED] archive decoder service: timed out')
+            return ask(code, n)
+        with patch.object(split, 'oodle_ask', side_effect=late), self.assertRaisesRegex(split.DecoderServiceError, 'timed out'): self.publish()
+        self.assertFalse(self.marker.exists())
+
     def test_decoder_that_ends_on_a_probe_says_what_the_row_was(self):
         from test_nup import module
-        main = module(b'OodleLZ_Decompress\0LZ5_decompress_safe\0')   # an LZ5 stream has no header to check: the row is still asked, and the exit is still an error
+        main = module(b'OodleLZ_Decompress\0LZ5_decompress_safe\0')   # an LZ5 stream has no header to check: the row is still asked
         self.main.write_bytes(main)
         profile = self.profile / 'game.tsv'
         profile.write_text(profile.read_text().replace('00' * 16, main[0x40:0x50].hex()))
         bogus = self.lookalike_after_good_blocks()
         asked = self.aborting_decoder()
-        with self.assertRaisesRegex(split.DecoderServiceError, r'256 → 512 byte stream \(.*GlobalShaderCache-X.bin, shader row at 0x28, starts 00 00 00 00 01 00 00 00 02 00 00 00 03 00 00 00, unproven global table\)\n'):
-            self.publish()
-        self.assertEqual(asked[-1], bogus)
-        self.assertFalse(self.marker.exists())
+        self.assertEqual(len(self.publish()), 40)
+        self.assertEqual(asked.count(bogus), 1)
+        self.assertRegex(self.said.getvalue(), r'left out; .*GlobalShaderCache-X.bin at 0x28, 256 -> 512 bytes, starts 00 00 00 00 01 00 00 00 02 00 00 00 03 00 00 00')
 
     def test_row_no_oodle_can_read_in_a_proven_table_is_still_an_error(self):
         self.mark_decoder()

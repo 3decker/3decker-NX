@@ -2751,6 +2751,8 @@ _OODLE = None
 _OOZ = None   # native attempt for this serial split, including its resumed results
 DECODER_RESTART_LIMIT = 3
 _decoder_restarts = 0
+ROW_EXIT_LIMIT = 16   # rows of unproven tables that may end the game's decoder in one split (end_row): above a chance or two in a large game, and an end for a game this reader does not understand
+_row_exits = [0, '']   # how many did (the first one), for split.log
 _PROBE_DECODER = True
 _OODLE_ONLY = False   # main's decoder is known to be Oodle, not LZ5: hle_oodle.c dec_find takes LZ5 whenever main has it (set with _PROBE_DECODER)
 
@@ -2763,19 +2765,28 @@ def oodle_stream(code):
 def oodle_first_block_fits(code, raw):
     """Whether the first block an Oodle stream announces lies in the stream and in its output (third_party/ooz kraken.cpp: Kraken_DecodeStep, Kraken_ParseQuantumHeader). code passes
     oodle_stream. Kraken, Mermaid, Selkie and Leviathan only: after the two header bytes a big-endian u24 holds the block's size less 1 in 18 bits (all ones: a fill, whose upper bits
-    are 1), then a u24 checksum when the header says so. LZNA's and Bitknit's blocks have another header and are not looked at"""
-    out = min(raw, 0x40000)
-    if code[1] & 0x7F not in (6, 10, 12): return True
-    if code[0] & 0x40: return len(code) >= 2 + out   # stored as it is
+    are 1), then a u24 checksum when the header says so. LZNA's and Bitknit's blocks have another size header, which is not looked at.
+    Bit 6 of the first byte says of any type that the block is stored as it is: the decoder copies that many bytes (256 KiB at most; 16 KiB for LZNA and Bitknit)"""
+    kraken = code[1] & 0x7F in (6, 10, 12)
+    out = min(raw, 0x40000 if kraken else 0x4000)
+    if code[0] & 0x40: return len(code) >= 2 + out
+    if not kraken: return True
     if len(code) < 5: return False
     head = int.from_bytes(code[2:5], 'big'); size = head & 0x3FFFF
     if size == 0x3FFFF: return head >> 18 == 1
     return size + 1 <= out and 5 + (3 if code[1] & 0x80 else 0) + size + 1 <= len(code)
 
+def oodle_whole_block(code, raw):
+    """Whether these bytes are one Kraken-family block to their last byte (oodle_first_block_fits): what chance does not give, so a row that may well be a shader"""
+    return (oodle_stream(code) and code[1] & 0x7F in (6, 10, 12) and not code[0] & 0x40 and len(code) >= 5 and raw <= 0x40000 and
+            5 + (3 if code[1] & 0x80 else 0) + (int.from_bytes(code[2:5], 'big') & 0x3FFFF) + 1 == len(code))
+
 _lookalikes = [0, '']   # rows of unproven tables kept from the game's decoder in this split (a count, the first one), for split.log
 def said_lookalikes():
     if _lookalikes[0]: print(f'shader scan: {_lookalikes[0]} possible shader rows are no Oodle stream and were not sent to the game\'s decoder; the first: {_lookalikes[1]}', flush=True)
     _lookalikes[:] = 0, ''
+    if _row_exits[0]: print(f'shader scan: {_row_exits[0]} possible shader rows ended the game\'s decoder and were left out (no other row showed that they are shaders); the first: {_row_exits[1]}', flush=True)
+    _row_exits[:] = 0, ''
 
 def possible_decoder(img):
     return (b'LZ5_decompress_safe\0' in img or b'OodleLZ_Decompress\0' in img or
@@ -3193,6 +3204,7 @@ def ue_inline_shaders(d, label, out, kind='other', offset=0, *, oodle_inline=Fal
     # Stored and locally compressed LSLG records were collected above. A table can
     # mix them with Oodle. Decode each Oodle row once, including the first.
     decoded = {}
+    ended = set()   # rows that ended the decoder (end_row): not asked again for another candidate table around them
     shader_file = kind in ('global', 'shader')
     unprobed = object()
     if sys.platform == 'android':
@@ -3240,13 +3252,20 @@ def ue_inline_shaders(d, label, out, kind='other', offset=0, *, oodle_inline=Fal
                 if not _lookalikes[0]: _lookalikes[1] = f'{label} at {offset + at:#x}, {n} -> {raw} bytes, starts {bytes(code[:16]).hex(" ")}'
                 _lookalikes[0] += 1
             return None
+        if (at, n, raw) in ended: return None
         if sys.platform == 'android' and not (decoder_available or (_OOZ is not None and oodle_header)):
             red(f'{label}: possible compressed shader table at {offset + at:#x}, no recognized streaming decoder in main')
         try: data = oodle_supposed(code, raw)
         except DecoderServiceError as e:
             first, nl, rest = str(e).partition('\n')
             # What tells a real stream from a lookalike, in the line a report carries: the first bytes, and whether a sibling had proved the table
-            raise DecoderServiceError(f'{first} ({label}, shader row at {offset + at:#x}, starts {bytes(code[:16]).hex(" ")}, {"unproven" if probe else "proven"} {kind} table){nl}{rest}') from e
+            e = DecoderServiceError(f'{first} ({label}, shader row at {offset + at:#x}, starts {bytes(code[:16]).hex(" ")}, {"unproven" if probe else "proven"} {kind} table){nl}{rest}')
+            # A row that nothing but its lengths calls a shader costs itself, not the game (proved makes it an error again when another row proves the table).
+            # One with the header Unreal's own streams start with, or that is one whole block, may be a shader: it stays an error, for a shader must not go missing unsaid
+            if not probe or oodle_header or oodle_whole_block(code, raw): raise e from None
+            end_row(e, f'{label} at {offset + at:#x}, {n} -> {raw} bytes, starts {bytes(code[:16]).hex(" ")}')
+            ended.add((at, n, raw))
+            return None
         if data is None and required:
             red(f'{label}: decoder refused shader at {offset + at:#x} ({n} stored bytes, {raw} expected)')
         return data
@@ -5179,11 +5198,27 @@ def restart_decoder(error):
     """Try anyway drops the decoder that lost this stream. The next request opens a new one."""
     global _decoder_restarts
     if sys.platform != 'android' or os.environ.get('DM_SPLIT_INCOMPLETE') != '1' or not _OODLE or (_OOZ and _OOZ.used) or _decoder_restarts >= DECODER_RESTART_LIMIT: raise error   # the native attempt's errors go to main's fallback
+    drop_decoder()
+    _decoder_restarts += 1
+
+def end_row(error, row):
+    """A possible shader row of an unproven table ended the game's decoder (#547, #782, #792): count the row, say it, and let the next request open a new decoder, with or without Try
+    anyway. The error itself when the decoder did not exit (it could not start, or timed out), in the native attempt (main's fallback asks the game's), and past ROW_EXIT_LIMIT"""
+    if sys.platform != 'android' or not _OODLE or not _OODLE[0].gone or (_OOZ and _OOZ.used): raise error
+    if _row_exits[0] >= ROW_EXIT_LIMIT:
+        first, nl, rest = str(error).partition('\n')
+        raise DecoderServiceError(f'{first} (after {_row_exits[0]} other rows that ended it){nl}{rest}')
+    cause = re.search(r'game called nn::diag abort[^\n]*|\[dm\] (?:FATAL |CRASH sig=|fault:)[^\n]*', str(error))
+    print(f'shader scan: the game\'s decoder ended on a possible shader row, left out; a new decoder reads the rest: {row}' + (f' ({cause[0][:200]})' if cause else ''), flush=True)
+    if not _row_exits[0]: _row_exits[1] = row
+    _row_exits[0] += 1
+    drop_decoder()
+
+def drop_decoder():
     if rd := os.environ.get('DM_SPLIT_RESUME'):
         # This host cannot verify its earlier replies. Retry must discard these checkpoints even if a later host finishes cleanly.
         os.replace(os.path.join(rd, 'decoder.active'), os.path.join(rd, 'decoder.pending'))
     finish_decoder(interrupted=True)
-    _decoder_restarts += 1
 
 def drop_decoder_checkpoints(rd):
     # Remove the markers last. An interrupted cleanup must run again on Retry.
@@ -5195,6 +5230,7 @@ def main(require_complete=False):
     global _OOZ, _decoder_restarts
     _decoder_restarts = 0
     _lookalikes[:] = 0, ''
+    _row_exits[:] = 0, ''
     close_paks()   # cached file descriptors belong to one mount
     if sys.platform == 'android': refresh_mounts()
     uepak.aes_bytes, uepak.aes_seconds = 0, 0.0
@@ -5414,7 +5450,7 @@ def split(require_complete):
     if short and _OOZ and _OOZ.used: red(short)   # main retries with the game's decoder, which may read them
     if _OOZ and _OOZ.used: print("split: native decoder's shader tables match the profile", flush=True)
     _OOZ = None   # Decoder and tables verified. A publication error belongs to the output.
-    if rd and _decoder_restarts: drop_decoder_checkpoints(rd)
+    if rd and (_decoder_restarts or _row_exits[0]): drop_decoder_checkpoints(rd)
     elif pending: os.unlink(pending)
     if short: red(short)   # after the decoder verified its checkpoints: Try anyway resumes from them
     stage('writing the shaders found')
