@@ -3,6 +3,7 @@ area	consolas
 kind	estabilidad
 status	en prueba
 tier	todas
+rebuild	sí
 es	La imagen no debería quedarse congelada en plena partida: un hilo del juego podía seguir dormido con trabajo pendiente. También carga sus archivos grandes por partes, para evitar un cierre visto en otro juego con el mismo motor, y ahora el límite de 30 o 60 fps lo aplica el propio juego. Pide una actualización rápida del juego preparado (unos minutos); los sombreadores se conservan. Todavía no se ha probado en un teléfono.
 pt	A imagem não deve mais ficar congelada no meio da partida: uma thread do jogo podia continuar dormindo com trabalho pendente. Ele também carrega seus arquivos grandes em partes, para evitar um fechamento visto em outro jogo com o mesmo motor, e agora o limite de 30 ou 60 fps é aplicado pelo próprio jogo. Pede uma atualização rápida do jogo preparado (alguns minutos); os shaders são mantidos. Ainda não foi testado em um telefone.
 en	The picture should no longer freeze in the middle of play: a thread of the game could stay asleep with work waiting. It also loads its large files in parts, to avoid a crash seen in another game with the same engine, and the 30 or 60 fps limit is now applied by the game itself. Asks for a quick update of the prepared game (a few minutes); the shaders are kept. Not tried on a phone yet.
