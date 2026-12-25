@@ -56,6 +56,7 @@ id	console	name	versions	status	why
 010060A00B53C000	Switch 1	Broforce	1.1.3167	profile	
 01002EF01A316000	Switch 1	Brotato	v786432	profile	
 0100DBF01000A000	Switch 1	Burnout Paradise Remastered	1.0.0	profile	
+01000B900D8B0000	Switch 1	Cadence of Hyrule: Crypt of the NecroDancer featuring The Legend of Zelda	1.5.0	untested	readme
 01009BF0072D4000	Switch 1	Captain Toad: Treasure Tracker	1.3.0 1.4.2	tested	history
 01009720213B0000	Switch 1	CAPTAIN TSUBASA 2: WORLD FIGHTERS	1.0.6	profile	
 0100EAE010560000	Switch 1	Captain Tsubasa: Rise of New Champions	v1048576	profile	
@@ -218,6 +219,7 @@ id	console	name	versions	status	why
 0100B99019412000	Switch 1	Mario vs. Donkey Kong	1.0.0 1.0.1	profile	
 010059D020C26000	Switch 1	MARVEL Cosmic Invasion	1.0.1	tested	team
 010060700AC50000	Switch 1	Marvel Ultimate Alliance 3: The Black Order	4.0.1	untested	readme
+010069301E220000	Switch 1	MARVEL vs. CAPCOM Fighting Collection: Arcade Classics	1.0.4	untested	readme
 0100149019460000	Switch 1	Master Detective Archives: RAIN CODE	1.4.0	profile	
 0100B0C0086B0000	Switch 1	Mega Man 11	1.0.1	profile	
 01002D4007AE0000	Switch 1	Mega Man Legacy Collection	1.0.3	untested	readme
@@ -484,6 +486,7 @@ id	console	name	versions	status	why
 01003D100E9C6000	Switch 1	The Witcher 3: Wild Hunt — Complete Edition	v458752	profile	
 0100A0800E9C4000	Switch 1	The Witcher 3: Wild Hunt — Complete Edition	v458752	untested	readme
 0100C1500B82E000	Switch 1	The World Ends with You -Final Remix-	1.0.0	untested	readme
+010081B01777C000	Switch 1	THEATRHYTHM FINAL BAR LINE	1.0.5	untested	readme
 010008301AA96000	Switch 1	Tiebreak: Official Game of the ATP and WTA	1.5.0	profile	
 0100092021C80000	Switch 1	Tomb Raider: Definitive Edition	1.0.1	untested	readme
 010051F0207B2000	Switch 1	Tomodachi Life: Living the Dream	1.0.4	profile	

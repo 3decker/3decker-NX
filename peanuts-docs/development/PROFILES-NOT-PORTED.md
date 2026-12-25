@@ -52,7 +52,7 @@ Taken for 1.8.1, marked untested: Minecraft Dungeons 1.17.0.0 (peanuts-kits #77;
 ### Looked at for 1.8.2 (2026-12-24)
 
 peanuts-kits' `dev` at `de5d1dd` had 23 Switch 1 games this app lacks, and nxnative at `39a9369e0` 364. 17 of the first and 19 of the second were taken, all marked untested, with
-`tools/profiles/import_profile.py` (`tools/profiles/imported.tsv` lists them). None of them is a game with an open request: no project has a profile this app can use for one.
+`tools/profiles/import_profile.py` (`tools/profiles/imported.tsv` lists them). None of them was a game with an open request that day.
 
 Left out of peanuts-kits:
 
@@ -69,6 +69,13 @@ Its open pull requests (Skyrim, DREDGE, BioShock and BioShock 2, Resident Evil R
 Left out of nxnative: the profiles with code of their own (`patches.py`), a list of shaders captured at run time, or a key no code here reads; Super Mario Party (`010036B0034E4000`), whose
 notes name two host features not described here (compare-and-exchange loops that store first, and the start of the motion sensors), with no board tried; and the rest of the 278 that would
 fit, which nobody asked for: a line in `imported.tsv` and one command bring one.
+
+Asked for on 2026-12-25. THEATRHYTHM FINAL BAR LINE (#888), MARVEL vs. CAPCOM Fighting Collection (#890) and Cadence of Hyrule (#893) were taken from nxnative, untested. Two were not:
+
+| Game | Title ID | What it needs |
+|---|---|---|
+| WarioWare: Move It! 1.0.0 (#889) | `010045B018EC2000` | Two changes in `hle_hid.c`. peanuts-native #3583 (open, 10 lines): the host keeps the HOME button protection the game sets for each controller; without it the game stopped at startup with error 0x58cca on an AYN Thor. peanuts-native #2249 (open, 14 lines): a numbered controller counts as a Joy-Con pair for a game that takes no Pro Controller; without it the game stays at the choice of controller. Then its gestures need separate motion for each hand, which the phone does not give. The kit (peanuts-kits #16, a draft) had both changes, failed two of four microgames and crashed once at `main+0xfbe038` before the first frame |
+| JUMP FORCE Deluxe Edition 1.08 (#802) | `0100183010F12000` | `ImportServerPki` and `ImportClientPki` that work without a network: `hle_offline.c` answers both with a failure, and the game then reads a null pointer at `main+0x278eab0` early in its start. nxnative's fix (`fdb99ccd9`) is in `hle_ssl.c` and its Apple backend; Android needs its own. Its `patches.py` keeps the speed of fights right at 60 fps and needs `ue_cvars`, `fps_required` and `fps_ready`, which the rewriter here lacks (`nso_match.validate_stub` refuses the rule): the profile could go without it at the game's own 30 fps. Characters may also be too dark until the replay gives stencil on every channel (`514388849`), not checked here |
 
 Newer versions of games already here: nxnative registers a newer build of about 20 (Little Nightmares III 1.2.2, INAZUMA ELEVEN 7.3.0, It Takes Two 1.0.5, Mario Tennis Aces 3.1.1,
 NARUTO STORM CONNECTIONS 1.7.1, Brotato 1.1.15.4, Stray 1.6.0, New Pokemon Snap 2.0.1 and others), with no shader tables. None was added. `package` has to be the newest build row

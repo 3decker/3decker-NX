@@ -44,3 +44,6 @@ id	switch	source	authors	sdk	engine	date	reports	ran	en	es	pt	tested
 040097F018538001	2	nxnative	seedds	20.5.14	Unity 6000.0.52f1 IL2CPP, FMOD	2026-12-24		the opening, up to the first dive				
 0400A00019DE0000	2	nxnative	seedds	20.5.15	Supergiant Games' engine, FMOD	2026-12-24		the first rooms, and the save opened again				
 0400839022642001	2	nxnative	seedds	20.5.24	Unity 6000.3.7f1 IL2CPP, FMOD	2026-12-24		the opening forest				
+010081B01777C000	1	nxnative	seedds	13.3.5	Unity 2021.2.19f1 IL2CPP, FMOD, NintendoSDK_movie	2026-12-25	888	the menus and the start of Series Quests, 60 fps; no song was played				
+010069301E220000	1	nxnative	seedds	16.2.4	Capcom's MT Framework	2026-12-25	890	a training match of Marvel vs. Capcom 2, 60 fps; the other six games were not tried				
+01000B900D8B0000	1	nxnative	seedds	6.5.0	FMOD	2026-12-25	893	the opening, up to the first dialogue, 60 fps				

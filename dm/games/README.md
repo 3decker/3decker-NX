@@ -605,6 +605,9 @@ One row per profile; the notes are each profile's `README.md`.
 | [Sifu](01007B5017A12000/README.md) | `01007B5017A12000` | 0.1 | 13.3.2 | Unreal Engine 4.26.2, Wwise; profile from nxnative, untested here | NVN |
 | [SHIN MEGAMI TENSEI V](010063B012DC6000/README.md) | `010063B012DC6000` | 1.0.2 | 9.3.1 | Unreal Engine 4.23, CRIWARE; profile from nxnative, untested here | NVN |
 | [Little Nightmares](01002FC00412C000/README.md) | `01002FC00412C000` | 1.0.4 | 3.5.1 | Unreal Engine 4; profile from nxnative, untested here | NVN |
+| [THEATRHYTHM FINAL BAR LINE](010081B01777C000/README.md) | `010081B01777C000` | 1.0.5 | 13.3.5 | Unity 2021.2.19f1 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
+| [MARVEL vs. CAPCOM Fighting Collection: Arcade Classics](010069301E220000/README.md) | `010069301E220000` | 1.0.4 | 16.2.4 | Capcom's MT Framework; profile from nxnative, untested here | NVN |
+| [Cadence of Hyrule: Crypt of the NecroDancer featuring The Legend of Zelda](01000B900D8B0000/README.md) | `01000B900D8B0000` | 1.5.0 | 6.5.0 | FMOD; profile from nxnative, untested here | NVN |
 
 ## Keys
 

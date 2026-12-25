@@ -286,6 +286,10 @@
    "console": "Switch 1",
    "name": "Dreadout"
   },
+  "01000B900D8B0000": {
+   "console": "Switch 1",
+   "name": "Cadence of Hyrule: Crypt of the NecroDancer featuring The Legend of Zelda"
+  },
   "01000EA014150000": {
    "console": "Switch 1",
    "name": "FINAL FANTASY (Pixel Remaster)"
@@ -1066,6 +1070,10 @@
    "console": "Switch 1",
    "name": "Mario + Rabbids Kingdom Battle"
   },
+  "010069301E220000": {
+   "console": "Switch 1",
+   "name": "MARVEL vs. CAPCOM Fighting Collection: Arcade Classics"
+  },
   "010069401ADB8000": {
    "console": "Switch 1",
    "name": "Unicorn Overlord"
@@ -1337,6 +1345,10 @@
   "0100801011C3E000": {
    "console": "Switch 1",
    "name": "Persona 5 Strikers"
+  },
+  "010081B01777C000": {
+   "console": "Switch 1",
+   "name": "THEATRHYTHM FINAL BAR LINE"
   },
   "010082400BCC6000": {
    "console": "Switch 1",
@@ -2943,6 +2955,27 @@
    }
   },
   {
+   "id": "1.8.1-perfil-theatrhythm-final-bar-line",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "010081B01777C000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.5. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.5. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.5. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    888
+   ]
+  },
+  {
    "id": "1.8.1-perfil-the-witcher-3-wild-hunt",
    "version": "1.8.1",
    "date": "-",
@@ -3376,6 +3409,27 @@
    }
   },
   {
+   "id": "1.8.1-perfil-marvel-vs-capcom-fighting-collection-arcade-classics",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "010069301E220000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.4. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.4. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.4. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    890
+   ]
+  },
+  {
    "id": "1.8.1-perfil-little-nightmares",
    "version": "1.8.1",
    "date": "-",
@@ -3632,6 +3686,27 @@
     "pt": "Já pode ser preparado pelo app, com a atualização 1.4.7. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It can now be prepared in the app, with update 1.4.7. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
    }
+  },
+  {
+   "id": "1.8.1-perfil-cadence-of-hyrule-crypt-of-the-necrodancer-featuring-the-legend-of-zelda",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "01000B900D8B0000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.5.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.5.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.5.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    893
+   ]
   },
   {
    "id": "1.8.1-perfil-another-crabs-treasure",

@@ -67,6 +67,9 @@ The Switch 2 profiles (s2/dm/games) of Cronos: The New Dawn (040023502410A000), 
 and the answers of nvnDlssNetworkBuilderGetMethod and GetFlags (s2/dm/gfx/nvn/hle_nvn.c), from nxnative (https://github.com/seedds/nxnative), under the MIT notice
 preserved below (Copyright (c) 2026 seedds)
 
+The profiles (dm/games) of THEATRHYTHM FINAL BAR LINE (010081B01777C000), MARVEL vs. CAPCOM Fighting Collection: Arcade Classics (010069301E220000) and Cadence of Hyrule (01000B900D8B0000),
+from nxnative (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
+
 BOXBOY! + BOXGIRL!'s profile (dm/games/010018300D006000) from nxnative's open pull request #3611 (https://github.com/seedds/nxnative/pull/3611) by
 Ishtiaq Ul Haq Syed, under the MIT notice preserved below (Copyright (c) 2026 seedds)
 

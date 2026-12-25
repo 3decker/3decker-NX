@@ -762,6 +762,9 @@ EXPECTED = {
     '01007B5017A12000': ('Sifu', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
     '010063B012DC6000': ('SHIN MEGAMI TENSEI V', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
     '01002FC00412C000': ('Little Nightmares', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010081B01777C000': ('THEATRHYTHM FINAL BAR LINE', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010069301E220000': ('MARVEL vs. CAPCOM Fighting Collection: Arcade Classics', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01000B900D8B0000': ('Cadence of Hyrule: Crypt of the NecroDancer featuring The Legend of Zelda', 'target', '-', 'own', 'own', 'own', '60', '-'),
 }
 
 if __name__ == '__main__':
