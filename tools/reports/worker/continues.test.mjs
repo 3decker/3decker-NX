@@ -1,5 +1,5 @@
 // Tests for continues.js (POST /report's continues, app 1.7.0+): node --test continues.test.mjs
-// The route's tests need worker.js (with worker.js.continues.patch applied) beside this file; in 3decker-NX's tools/reports/worker they are skipped
+// The route's tests need worker.js beside this file; in 3decker-NX's tools/reports/worker they are skipped
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { answerOf, continuesOf, continuesLine, linkComment, findEarlier, mayLink, linkBoth, LABEL, CONT_PER_DAY, LINK_PREFIX } from "./continues.js";

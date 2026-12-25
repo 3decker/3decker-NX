@@ -58,7 +58,7 @@ def cell(text, limit=160):
 
 
 def app_box(s):
-    """The box "Report this game" fills (ReportForm.details): {key: value} of its "<key>: <value>" lines, and the settings below "Settings:" as 'Settings'"""
+    """The box "Report this game" filled in the older reports: {key: value} of its "<key>: <value>" lines, and the settings below "Settings:" as 'Settings'"""
     box = pick(s, 'Filled by the app')
     out, rest = {}, None
     for line in box.splitlines():

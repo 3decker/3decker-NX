@@ -1,6 +1,5 @@
 """A tiny label assembler and the fixture program for the a32 discovery and module tests: fib, a jump table (both A32
 forms), setjmp/longjmp emulated through lr, a function reached only through a data pointer. No game code."""
-import struct
 
 from a32_diff import asm
 

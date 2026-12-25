@@ -945,11 +945,4 @@ final class HistoryCard {
         return changes(c, l.size()) + " \u00B7 "
                 + Lang.pick(c, "latest: ", "último: ", "último: ") + e.version + " " + kindLabel(c, e.kind);
     }
-
-    /** The game's history texts, folded, for the search ("agua" finds Super Mario Galaxy) */
-    static String searchable(Context c, String titleId) {
-        StringBuilder b = new StringBuilder();
-        for (HistoryStore.Entry e : HistoryStore.of(c, titleId)) b.append(' ').append(text(c, e));
-        return fold(b.toString());
-    }
 }

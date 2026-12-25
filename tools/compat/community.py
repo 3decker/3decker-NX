@@ -17,7 +17,7 @@ emulator), other_works / other_fails (reports from another emulator: it ran ther
   python -I tools/compat/community.py fetch           gh api the two repositories, then write (release.ps1 runs it before the APKs)
   python -I tools/compat/community.py write <issues.json> [<more.json> ...]   from files (gh api --paginate --slurp output)
 
-The app may replace it once a day with the reports Worker's GET /community.tsv (tools/reports/worker/community.js, not deployed yet), the same format.
+The app may replace it once a day with the reports Worker's GET /community.tsv (tools/reports/worker/README.md), the same format.
 """
 import collections
 import datetime

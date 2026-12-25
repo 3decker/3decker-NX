@@ -47,9 +47,6 @@ public final class Season {
     /** Two digits, as the countdown shows them */
     public static String two(int v) { return v < 10 ? "0" + v : Integer.toString(v); }
 
-    /** Today's key (yyyymmdd) for the fireworks once a day */
-    public static int day(int year, int month, int day) { return year * 10_000 + month * 100 + day; }
-
     /** The launcher icon's alias for a season (Home: the usual one): MainActivity's aliases in the manifest */
     public static String alias(int season) { return season == CHRISTMAS ? "HomeChristmas" : season == NEW_YEAR ? "HomeNewYear" : "Home"; }
 }

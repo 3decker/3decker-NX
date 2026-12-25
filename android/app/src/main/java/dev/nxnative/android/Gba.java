@@ -150,9 +150,6 @@ final class Gba {
         AllGamesActivity.openConsole(a, OtherGames.GBA);
     }
 
-    /** The console's words for the player (All consoles' chip, Home's button) */
-    static String word() { return "Game Boy"; }
-
     /** The folders sheet: each folder (tap to remove it) and Add games folder */
     static void foldersSheet(Activity a, int request, Runnable changed) {
         foldersSheet(a, request, changed, FOLDERS, Lang.any(a, "Game Boy games folders"));

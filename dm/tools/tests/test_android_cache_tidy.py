@@ -1,7 +1,6 @@
 """CacheTidy.java: a game's old pipeline caches go (an old generation, another driver's unused for 45 days); the newest of each kind, the lists and
 other files stay. Skipped without a JDK."""
 import shutil
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path

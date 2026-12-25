@@ -1,7 +1,6 @@
 """SettingsCode.java: a game's performance settings as a shareable code and back; only the settings and types the app reads get in. The reports
 repository's tools/weekly.py reads the same codes for community.json. Skipped without a JDK."""
 import shutil
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path

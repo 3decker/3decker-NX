@@ -124,9 +124,6 @@ class Source(unittest.TestCase):
         self.assertIn('export async function requestGame(req, env, repo, h)', js)
         self.assertIn('export async function requestCount(req, env, ctx, repo, h, url)', js)
         self.assertIn('export const LABEL = "pedido-juego";', js)
-        patch = (WORKER / 'worker.js.request.patch').read_text(encoding='utf-8')
-        self.assertIn('+import { requestGame, requestCount } from "./request.js";', patch)
-        self.assertIn('if (url.pathname === "/request/count" && req.method === "GET")', patch)
         self.assertTrue((WORKER / 'request.test.mjs').is_file())
 
 

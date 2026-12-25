@@ -49,7 +49,6 @@ public final class SeasonJvmTest {
         check("past the end", java.util.Arrays.toString(Season.left(90_000)), "[0, 0, 0]");
         check("two digits", Season.two(5) + Season.two(42), "0542");
 
-        check("day key", Season.day(2026, 12, 31), 20261231);
         check("aliases", Season.alias(Season.NONE) + Season.alias(Season.CHRISTMAS) + Season.alias(Season.NEW_YEAR), "HomeHomeChristmasHomeNewYear");
         check("modes", Season.MODES.length + "," + Season.PREVIEWS.length, "3,3");
         System.out.println("ok " + n);

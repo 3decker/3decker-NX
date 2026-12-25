@@ -1,6 +1,5 @@
 """a32 code discovery on fixture modules: jump tables of both A32 forms, pointers in data (R_ARM_RELATIVE, R_ARM_ABS32),
 .ARM.exidx entries, and literal data after a return left out. Standard library only."""
-import struct
 import sys
 import unittest
 from pathlib import Path

@@ -36,11 +36,6 @@ final class OtherEmu {
 
         final String key, label, words;
         Result(String key, String label, String words) { this.key = key; this.label = label; this.words = words; }
-
-        static Result of(String key) {
-            for (Result r : values()) if (r.key.equals(key)) return r;
-            return null;
-        }
     }
 
     /** All the logs' text a report carries, together (the Worker takes 530,000 characters) */

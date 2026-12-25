@@ -67,7 +67,6 @@ public final class WebNxJvmTest {
         ck("shim has no </script>", !WebNx.SHIM.toLowerCase().contains("</script"));
         ck("deliver quotes", eq(WebNx.deliver("appear"), "window.__nxDeliver && window.__nxDeliver(\"appear\");"));
         ck("quote escapes", eq(WebNx.quote("a\"b\\c\nd</script>\u2028"), "\"a\\\"b\\\\c\\nd\\u003c/script>\\u2028\""));
-        ck("button", eq(WebNx.button("B"), "(window.__nxButton ? window.__nxButton(\"B\") : false)"));
         ck("exit reasons as the host's", WebNx.EXIT_NO_CHOICE == 0 && WebNx.EXIT_REQUESTED == 3 && WebNx.EXIT_CALLBACK_URL == 4);
 
         // The controller the page reads (Super Mario 3D All-Stars' pause menu: pad 0's buttons B 0, A 1, Y 2, X 3, - 8, + 9; A as key 32, the D-pad as 37..40)

@@ -1,7 +1,6 @@
 """The app's Send a report (Feedback.java): no paths, file names, e-mail or addresses in a report; the report's lines read back; a link GitHub accepts. The
 reports repository's tools/weekly.py reads the same "key: value" lines. Skipped without a JDK."""
 import shutil
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -129,7 +128,7 @@ class StaticWiring(unittest.TestCase):
     def test_the_figures_are_of_the_run_whose_log_goes(self):
         """Report #518: 20 minutes and 27 fps of an earlier session beside a log of 40 s"""
         d = REPO / 'android/app/src/main/java/dev/nxnative/android'
-        for f in ('FeedbackFlow', 'ReportIssue'): self.assertIn('last = SessionStats.readNewest(', (d / f'{f}.java').read_text(encoding='utf-8'), f)
+        self.assertIn('last = SessionStats.readNewest(', (d / 'FeedbackFlow.java').read_text(encoding='utf-8'))
 
     """The places that attach a build's log: a build report (FeedbackFlow) and the answer to a question about one (FollowUp, which remembers the category)"""
     def test_followup_offers_the_build_log(self):

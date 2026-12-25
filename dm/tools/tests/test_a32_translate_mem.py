@@ -6,7 +6,6 @@ import unittest
 
 import a32_diff as D
 from a32 import a64 as A
-from a32.ctx import Exit
 
 CO = D.CONDS
 

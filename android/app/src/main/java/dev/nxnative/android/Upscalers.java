@@ -33,10 +33,4 @@ public final class Upscalers {
     static {
         for (int i = 0; i < ALL.length; i++) { WORDS[i] = ALL[i].word; LABELS[i] = ALL[i].label; NDSR[i] = ALL[i].ndsr; }
     }
-
-    /** A word's stored choice, -1 for none */
-    public static int index(String word) {
-        for (int i = 0; i < WORDS.length; i++) if (WORDS[i].equals(word)) return i;
-        return -1;
-    }
 }

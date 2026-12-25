@@ -2,7 +2,6 @@
 DM_PAD_ROUTE=<files>/routes/<title ID>.route when the file is there; the released app never passes one and drops a DM_PAD_ROUTE line of the player's. The JVM part is skipped
 without a JDK."""
 import shutil
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path

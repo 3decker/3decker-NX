@@ -1,22 +1,18 @@
 """nup.py codec 2 (LZ4B: a container of LZ4 blocks) in the layout of the packers that write it (extents after the superblock, the TOC last), and the shader
 split's handling of large files. A .nup of nup_pack.py is rewritten to that layout. No game files needed."""
-import contextlib
 import hashlib
-import io
 import os
 import struct
 import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest import mock
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(REPO / 'dm/tools'), str(REPO / 'dm/gfx/tools'), str(REPO / 'dm/tools/tests')]
 os.environ.setdefault('DM_GAME', '0100000000010000')
 import nup
 import romfs
-import shader_split as ss
 import test_nup
 import lz4.block
 

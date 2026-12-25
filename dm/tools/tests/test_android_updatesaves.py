@@ -1,7 +1,6 @@
 """The save backup before an in-app update (UpdateSaves.java with android/app/src/jvmtest's UpdateSavesJvmTest; UpdateSavesUi runs it on the phone): the
 backup's name, which ones stay, the size cap, the .zip. The JVM part is skipped without a JDK."""
 import shutil
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path
