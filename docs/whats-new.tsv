@@ -1,0 +1,51 @@
+# What each version brought, in a sentence or two for players, written by hand. tools/release/public_pages.py puts it on the project's front page (README.md, en) and on the download page (es, en, pt).
+# version<TAB>language<TAB>text. A new version needs its three rows (es, en, pt) before release.ps1 lets it out; older ones only need en. Markdown bold (**) is allowed. Say "being tested" for what no phone has confirmed.
+1.8.0	es	Llegan NES, Super Nintendo, Sega y PlayStation, con tres estados guardados. Hay diez perfiles nuevos de Switch 1 que pidió la comunidad, todavía por probar. Pikmin 3 Deluxe ya no se queda en negro antes del título, y la ayuda va por problema.
+1.8.0	en	NES, Super Nintendo, Sega and PlayStation arrive, with three save states. Ten new Switch 1 profiles the community asked for, still to be tested. Pikmin 3 Deluxe no longer stays black before its title, and the help is organized by problem.
+1.8.0	pt	Chegam NES, Super Nintendo, Sega e PlayStation, com três estados salvos. Há dez perfis novos de Switch 1 que a comunidade pediu, ainda por testar. Pikmin 3 Deluxe não fica mais em preto antes do título, e a ajuda é organizada por problema.
+1.7.4	en	Fixes from reports, being tested: Metroid Prime 4 closing, black videos in Streets of Rage 4, preparations that stopped. Four new Switch 1 profiles to try.
+1.7.3	en	A download about 80 MB smaller and less space used to prepare games. Rita's Rewind 1.0.4 no longer closes at the start. A Memory setting for each game. Nine new Switch 1 profiles to try.
+1.7.2	en	Super Mario Maker 2, and four more Switch 1 profiles to try. Mario Kart Arcade GP and GP 2 start. Picture settings for Game Boy, Nintendo DS and Nintendo 64. A warning when a driver is for another GPU.
+1.7.1	en	164 more Switch 1 games to try. Breath of the Wild no longer closes when a shrine ends. Luigi's Mansion 2 HD and Pikmin 3 Deluxe start with little 32-bit memory. Reports no longer show your user name.
+1.7.0	en	Game Boy, Nintendo DS and Nintendo 64 (a first test version). The list of every compatible game inside the app. Home-screen shortcuts for any console's game.
+1.6.3	en	The app takes about 53 MB less. Fewer closes in Unreal Engine games. Sparking! ZERO no longer gets slower match after match.
+1.6.2	en	Ask the 3decker-NX team from the app and get the answer there. Reports of games tried in another emulator. Minecraft gets past the conversion of its code.
+1.6.1	en	Every game's page in your language. Games prepared with older versions no longer ask for a quick update they do not need.
+1.6.0	en	18 more Switch 2 games to prepare and try. The sound of Super Mario Galaxy 1 and 2 no longer cuts out. Built-in frame generation can be adjusted without Lossless.dll.
+1.5.9	en	Mario Party 10 (Wii U) and Super Mario RPG no longer close. Adding a Switch 2 game in the Legacy or Mali APK says which APK it needs.
+1.5.8	en	3DS games in All consoles. Reports for GameCube, Wii, Wii U and 3DS games. Fixes in Super Mario 3D All-Stars, Super Mario Galaxy, Pikmin 3 Deluxe and FIFA 23. Experimental frame generation in the Legacy APK.
+1.5.7	en	Tapping a game opens its page. The overlay shows the real CPU use. Kingdom Hearts and MARVEL Cosmic Invasion pick the driver that works for them.
+1.5.6	en	A notification when the team asks something about your report. Pikmin 3 Deluxe no longer closes after several videos.
+1.5.5	en	Report from the game's pause menu. Saver mode and GPU clock. A copy of your saves before each app update. The history of each game. Four more Switch 2 games to try. Rayman Legends and Diablo II no longer stay black.
+1.5.4	en	The team can ask for more information about a report, and you answer in the app. Downloaded drivers are checked before they are installed.
+1.5.3	en	The app in Portuguese (Brazil). Light mode for entry-level phones. 49 more Switch 1 games to try. Turnip no longer closes at the start on Android 11.
+1.5.2	en	On-screen buttons that stay pressed, repeat or run a macro. Thermal protection. Remove a game with its files, with a warning about its saves.
+1.5.1	en	Fixes when a game deletes a save folder, and for several Switch 2 games. Snow and lights for the holidays.
+1.5.0	en	Resolution and screen scaling while you play, for every Switch 1 game. A guided first setup with the driver. Check my games finds files that will not work.
+1.4.9	en	First steps on Home. Does my game work?, before you download anything. Play once without mods after a crash.
+1.4.8	en	The app tells which console a game is for and sends it to the right place.
+1.4.7	en	More private reports: folder names with spaces no longer show in the log.
+1.4.6	en	Mod downloads show their speed and the time left. Cheat lists show version numbers.
+1.4.5	en	18 more Switch 1 games to try. Download cheats for your exact version, and mods from GameBanana.
+1.4.4	en	A report can carry the game's log, cleaned of file names, folders and keys.
+1.4.3	en	32-bit Switch games. New Super Mario Bros. U Deluxe at 60 fps on a Galaxy Z Fold 6.
+1.4.2	en	Your saves are copied after each session. Share your settings as a code. See what works for others with your GPU.
+1.4.1	en	Send a report without a GitHub account. A list of the files the app does not show, and why.
+1.4.0	en	The Performance card: Battery, Balanced or Performance, how your last session ran, and a comparison of two drivers.
+1.3.9	en	A recommended driver and settings for your GPU, on each game's page.
+1.3.8	en	The app in Spanish. All consoles: every game on one page, with covers. A warning when a GPU driver does not work.
+1.3.7	en	Nintendo 3DS inside the app.
+1.3.6	en	More covers in the Switch 2 library, and a cover of your own.
+1.3.5	en	Request a game from the app.
+1.3.4	en	GameCube, Wii and Wii U inside the app. Report this game, and the public compatibility list.
+1.3.3	en	Importing saves from another app is clearer.
+1.3.2	en	Princess Peach Showtime! no longer closes a few seconds after it starts.
+1.3.1	en	A + button to add Switch 1 games. The tutorial with pictures. A first profile for Princess Peach Showtime!
+1.3.0	en	The Mali APK, for phones with Mali or Immortalis graphics. A Windows PC can prepare your games. A tutorial in Spanish.
+1.2.0	en	The Legacy APK, for Android 10, 11 and 12 and older Snapdragon GPUs.
+1.1.9	en	Preparing Switch 1 games reads each file once instead of five times.
+1.1.8	en	Switch 1 and Switch 2 in one app, with 3decker-NX's look, Mario Kart World 1.9.0 and Turnip drivers for Switch 2 (it brought what was made as 1.1.0 to 1.1.7).
+1.0.3	en	Shorter notes in the app's changelog.
+1.0.2	en	The changelog inside the app, without a connection.
+1.0.1	en	A first profile for Mortal Kombat 1.
+1.0.0	en	The first version, still private: Super Mario Galaxy 1 and 2, zoom to fill, a picture shape for each game and frame generation changes on top of Peanuts Native.
