@@ -650,9 +650,9 @@ public final class Profile {
                     : name + " runs on the Switch 2 side of this app: tap Switch 2 at the top of Home and add its game files there.";
         if (titleId != null && titleId.startsWith("04") && !s2Present()) {   // 3DECKER-NX: the Legacy and Mali APKs have no Switch 2 side: say which APK runs it
             if (name == null || name.isEmpty() || name.equals(titleId))
-                return "This is a Nintendo Switch 2 game (" + titleId + "). Switch 2 games run only in the standard APK, on a Snapdragon phone with Android 12 or later: "
+                return "This is a Nintendo Switch 2 game (" + titleId + "). Switch 2 games run only in the standard APK, on a Snapdragon phone with Android 13 or later: "
                         + "this app version (Legacy or Mali) has no Switch 2 side.";
-            return name + " is a Nintendo Switch 2 game. Switch 2 games run only in the standard APK, on a Snapdragon phone with Android 12 or later: "
+            return name + " is a Nintendo Switch 2 game. Switch 2 games run only in the standard APK, on a Snapdragon phone with Android 13 or later: "
                     + "this app version (Legacy or Mali) has no Switch 2 side.";
         }
         String notAdded = kitNotAdded(titleId);   // PEANUTS: a game the build kit index names and does not add (a profile with code): say why
