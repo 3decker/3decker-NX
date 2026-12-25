@@ -145,6 +145,9 @@ public final class FrontendLaunch extends Activity {
     }
 
     private void play(Game g) {
+        // 3DECKER-NX: a game of a collection whose picked save folder no start has honoured yet: Home's Play asks which save plays (Folders.askSave)
+        SavePick save = Folders.saveChoice(this, g);
+        if (save.ask != SavePick.Ask.NONE || !Folders.readable(this, save)) { home(new File(g.gameDir)); return; }
         // PEANUTS: use Home's launch warning and per-game driver picker when a choice is needed.
         if (GpuDriver.launchesSystem(this, g.titleId)) { home(new File(g.gameDir)); return; }
         // PEANUTS begin: a shortcut or a frontend plays the build with mods too, as Home's Play does (MainActivity.launch): it started the normal pack, so a game

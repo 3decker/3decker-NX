@@ -43,7 +43,7 @@ import dev.peanuts.ui.Lang;
 /**
  * 3DECKER-NX: the Game Boy, Game Boy Color and Game Boy Advance game screen (Gba, android/gbalib): LibretroDroid's GLRetroView running the mGBA libretro
  * core, RadialGamePad's two halves over it, and physical controllers. In its own process, :retro (the library's manifest): LibretroDroid keeps one session
- * per process and a core is not unloaded cleanly, so the process ends with the game (finish → onDestroy). The battery save is written at every pause and
+ * per process and a core is not unloaded cleanly, so the process ends with the game (finish → onDestroy). The battery save is written while the game is played (RetroAutosave), at every pause and
  * at the end; the save states, the automatic one and fast forward are RetroPlay's. Only built into an APK that has android/gbalib's AARs (build.gradle adds src/gba/java then).
  * 3DECKER-NX: a Nintendo DS game (the intent's "console" is Nds.CONSOLE; android/ndslib) runs here too, on the melonDS DS core: both screens in one picture,
  * the bottom one touched as the DS's touch screen (LibretroDroid hands a touch on the picture to the core as its pointer), the DS's buttons, its folder nds/.
@@ -409,6 +409,7 @@ public final class GbaActivity extends ComponentActivity {
                 loaded = true;
                 if (ps1) view.setControllerType(0, DUALSHOCK);
                 play.started(view, battery.bytes());
+                play.autosave(battery);
             }
             @Override public void onError(int code) {
                 Log.w(TAG, "LibretroDroid error " + code);
@@ -688,6 +689,7 @@ public final class GbaActivity extends ComponentActivity {
      */
     private void saveBattery() {
         if (!loaded || view == null || !getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.CREATED)) return;
+        play.autosaveOff();   // this is the last write until the game is back on the screen
         try {
             byte[] now = view.serializeSRAM(false);
             if (sega && battery.bytes() == null && DiscFiles.blank(now)) return;   // 3DECKER-NX: a cartridge without a battery: the core hands over empty memory
@@ -737,6 +739,7 @@ public final class GbaActivity extends ComponentActivity {
 
     private void menu() {
         if (menuOpen || view == null) return;
+        if (loaded) play.menuOpens();   // before the game stands still
         menuOpen = true;
         pauseGame(true);
         List<String> items = new ArrayList<>();

@@ -82,17 +82,137 @@ final class Folders {
 
     /** A picked save folder that is gone (GameFile.saveGone), else null */
     static File goneSave(Context a, Game g) {
-        String s = Prefs.folder(a, "save_" + g.titleId);
-        boolean readable = android.os.Environment.isExternalStorageManager() || (s != null && CopyPlan.inApp(AppStorage.root(a), s));
-        return GameFile.saveGone(s, s != null && new File(s).isDirectory(), readable) ? new File(s) : null;
+        if (g == null) return null;
+        String s = pickedSave(a, g);
+        if (s != null && gone(a, s)) return new File(s);
+        String u = SavePick.member(g.titleId) && !settled(a, g.titleId) ? Prefs.folder(a, SavePick.key(saveId(a, g))) : null;   // 3DECKER-NX: asked about beside the pick (saveChoice): gone, it could not be offered
+        return u != null && gone(a, u) ? new File(u) : null;
     }
+
+    private static boolean gone(Context a, String s) {
+        return GameFile.saveGone(s, new File(s).isDirectory(), android.os.Environment.isExternalStorageManager() || CopyPlan.inApp(AppStorage.root(a), s));
+    }
+
+    // ---- 3DECKER-NX begin: the save of a card that is one program of an application (a game of a collection): SavePick ----
+
+    /**
+     * The title ID whose save a card plays, as GameActivity: its pack's application row, for a program of an application; every other card's own. A card whose pack
+     * cannot be read now takes the application by the rule of the IDs, so its saves are never looked for in another place while the pack is made again
+     */
+    static String saveId(Context a, Game g) { return saveId(g.titleId, g.packDir); }
+
+    private static String saveId(String titleId, String packDir) {
+        if (!SavePick.member(titleId)) return titleId;
+        try {
+            String app = Pack.read(new File(packDir)).application;
+            return app.isEmpty() ? titleId : app;
+        } catch (IOException | RuntimeException e) {
+            return SavePick.application(titleId);
+        }
+    }
+
+    /** Which save folder the card plays, and what the player must be asked first */
+    static SavePick saveChoice(Context a, Game g) { return saveChoice(a, g.titleId, saveId(a, g), g.gameDir); }
+
+    static SavePick saveChoice(Context a, String cardId, String saveId, String gameDir) {
+        return SavePick.of(k -> Prefs.folder(a, k), cardId, saveId, ownSave(a, saveId, gameDir));
+    }
+
+    /** The folder picked for the card, else the one picked for its application (its save when the card has none of its own); null: none */
+    static String pickedSave(Context a, Game g) {
+        String s = Prefs.folder(a, SavePick.key(g.titleId));
+        return s != null ? s : Prefs.folder(a, SavePick.key(saveId(a, g)));
+    }
+
+    /** The card's own pick is one the player settled (SavePick), or it has none */
+    private static boolean settled(Context a, String titleId) {
+        String s = Prefs.folder(a, SavePick.key(titleId));
+        return s == null || s.equals(Prefs.folder(a, SavePick.settledKey(titleId)));
+    }
+
+    /** The card's save folder from now on, settled (null: the pick is forgotten) */
+    static void pickSave(Context a, String titleId, String path) {
+        if (SavePick.member(titleId)) Prefs.folder(a, SavePick.settledKey(titleId), path);
+        Prefs.folder(a, SavePick.key(titleId), path);
+    }
+
+    /** Whether both folders of a pick that is not settled can be read (else a save there looks like none) */
+    static boolean readable(Context a, SavePick c) {
+        if (c.ask == SavePick.Ask.NONE && !c.settle || android.os.Environment.isExternalStorageManager()) return true;
+        return CopyPlan.inApp(AppStorage.root(a), c.picked.getPath()) && CopyPlan.inApp(AppStorage.root(a), c.used.getPath());
+    }
+
+    /**
+     * Before a start: true when the player has to answer first which save plays (then runs once they have, not when they cancel). Only for a program of a
+     * collection with a picked folder no start has honoured yet, while the folder used so far holds a save. Nothing is deleted, and copied only by their choice
+     */
+    static boolean askSave(MainActivity a, Game g, Runnable then) {
+        SavePick c = saveChoice(a, g);
+        if (!readable(a, c)) return a.needAccess();
+        if (c.ask == SavePick.Ask.NONE) return false;
+        question(a, g, c.picked, c.used, c.ask == SavePick.Ask.BOTH,
+                R.string.save_pick_corrected, then);
+        return true;
+    }
+
+    /** The two folders with their dates, and the choice (askSave; savePicked, where the folder was picked just now); cancelled, nothing changes */
+    private static void question(MainActivity a, Game g, File picked, File used, boolean both, int why, Runnable then) {
+        long tp = SavePick.newest(picked), tu = SavePick.newest(used);
+        String p = picked.getPath(), u = used.getPath();
+        StringBuilder s = new StringBuilder(Tx.s(why, g.name));
+        s.append("\n\n").append(both ? Tx.s(tp > tu ? R.string.save_pick_picked_newer : R.string.save_pick_picked, p, when(tp))
+                : Tx.s(R.string.save_pick_picked_empty, p));
+        s.append("\n\n").append(Tx.s(both && tu > tp ? R.string.save_pick_used_newer : R.string.save_pick_used, u, when(tu)));
+        s.append("\n\n").append(Tx.s(both ? R.string.save_pick_both_note : R.string.save_pick_empty_note));
+        AlertDialog.Builder b = Ui.explain(a, Tx.s(R.string.save_pick_title), s, Tx.s(R.string.save_pick_times));
+        b.setNegativeButton(Tx.s(R.string.save_pick_keep), (x, w) -> { pickSave(a, g.titleId, null); then.run(); });
+        if (both) {
+            b.setPositiveButton(Tx.s(R.string.save_pick_play), (x, w) -> { pickSave(a, g.titleId, p); then.run(); }).setNeutralButton(Tx.s(R.string.common_cancel), null);
+        } else {
+            b.setPositiveButton(Tx.s(R.string.save_pick_copy), (x, w) -> copySave(a, g, used, picked, then))
+                    .setNeutralButton(Tx.s(R.string.save_pick_new), (x, w) -> { pickSave(a, g.titleId, p); then.run(); });
+        }
+        b.show();
+    }
+
+    /** The save copied into the picked folder (SavePick.copy: whole and checked, or not at all), which then is the card's; then runs after it, on failure nothing changes */
+    private static void copySave(MainActivity a, Game g, File from, File to, Runnable then) {
+        SaveUi.run(a, g, Tx.s(R.string.save_pick_copying), Tx.s(R.string.save_pick_copied), Tx.s(R.string.save_pick_not_copied), () -> {
+            SavePick.copy(from, to);
+            pickSave(a, g.titleId, to.getPath());   // here, not on the screen: a fold may have rebuilt it meanwhile
+            return null;
+        }, (r, err) -> {
+            if (err != null) Ui.explain(a, Tx.s(R.string.save_pick_not_copied), Tx.s(R.string.save_pick_unchanged), err).setPositiveButton(android.R.string.ok, null).show();
+            else then.run();
+        });
+    }
+
+    /** A save left in the card's own default folder, saves/&lt;card ID&gt;: where Import and Restore put one up to 1.8.2 for a game of a collection, and no start looked. null: none */
+    private static File strayed(Context a, Game g, File save) {
+        String id = saveId(a, g);
+        if (id.equals(g.titleId)) return null;
+        File f = AppStorage.save(a, g.titleId);
+        return SaveStore.same(f, save) || !SavePick.holds(f) ? null : f;
+    }
+
+    private static String when(long t) {
+        return t <= 0 ? "-" : java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(new java.util.Date(t));
+    }
+    // ---- 3DECKER-NX end ----
 
     /** The picked save folder that is gone: the app's own save from now on (the picked one is forgotten), or the folder picker */
     static void saveGoneDialog(MainActivity a, Game g, File gone) {
         Ui.explain(a, Tx.s(R.string.prepare_save_folder_gone), GameFile.saveGoneText(gone.getName()), gone.getPath())
-                .setPositiveButton(Tx.s(R.string.prepare_use_the_app_s_save), (x, w) -> { Prefs.folder(a, "save_" + g.titleId, null); a.refresh(); })
+                .setPositiveButton(Tx.s(R.string.prepare_use_the_app_s_save), (x, w) -> { forgetGone(a, g, gone); a.refresh(); })
                 .setNeutralButton(Tx.s(R.string.prepare_pick_the_folder), (x, w) -> { current = g; a.pickFolder(PICK_SAVE, Tx.s(R.string.prepare_pick_folder_for_save, g.name)); })
                 .setNegativeButton(Tx.s(R.string.common_cancel), null).show();
+    }
+
+    /** 3DECKER-NX: the pick that names the gone folder forgotten: the card's, or its application's (then for every game of the collection: it is gone for them all) */
+    private static void forgetGone(Context a, Game g, File gone) {
+        String s = Prefs.folder(a, SavePick.key(g.titleId));
+        if (s != null && new File(s).equals(gone)) pickSave(a, g.titleId, null);
+        else Prefs.folder(a, SavePick.key(saveId(a, g)), null);
     }
 
     /** The default pack folder (the Folders "Default" button): packFor without the picked folder */
@@ -125,12 +245,14 @@ final class Folders {
      * The save folder the next start of the game uses (the host's DM_SAVE: GameActivity.saveDir): the picked one, else the app's saves/<id>, except while an older
      * version's save beside the game waits to be copied in (SaveMigrate.needed): then that one, which the next start copies, and which Back up / Restore use until then
      */
-    static File save(Context a, Game g) {
-        if (g == null) return null;
-        String s = Prefs.folder(a, "save_" + g.titleId);
+    static File save(Context a, Game g) { return g == null ? null : saveChoice(a, g).dir(); }
+
+    /** The folder of the save titleId without a card's own pick: the title's pick, else its default save */
+    private static File ownSave(Context a, String titleId, String gameDir) {
+        String s = Prefs.folder(a, "save_" + titleId);
         if (s != null) return new File(s);
-        File app = AppStorage.save(a, g.titleId), old = Prefs.oldSaveDefault(new File(g.gameDir), g.titleId);
-        return Prefs.migratedFrom(a, g.titleId) == null && SaveMigrate.needed(old, app) ? old : app;
+        File app = AppStorage.save(a, titleId), old = Prefs.oldSaveDefault(new File(gameDir), titleId);
+        return Prefs.migratedFrom(a, titleId) == null && SaveMigrate.needed(old, app) ? old : app;
     }
 
     /**
@@ -141,9 +263,11 @@ final class Folders {
 
     /** The default save folder's state in words: in app storage (and copied there from where), or still beside the game until the next start copies it */
     static String saveState(Context a, Game g, File save) {
-        File app = AppStorage.save(a, g.titleId);
+        String id = saveId(a, g);   // 3DECKER-NX: the save it plays
+        if (Prefs.folder(a, SavePick.key(id)) != null) return Tx.s(R.string.prepare_picked_paren);
+        File app = AppStorage.save(a, id);
         if (!SaveStore.same(save, app)) return Tx.s(R.string.prepare_save_default_earlier, app.toString());
-        String from = Prefs.migratedFrom(a, g.titleId);
+        String from = Prefs.migratedFrom(a, id);
         return Tx.s(from != null ? R.string.prepare_save_default_in_app_copied : R.string.prepare_save_default_in_app, from) + (SaveUi.exports(a, g) ? " " + Tx.s(R.string.prepare_backup_makes_zip)
                 : " " + Tx.s(R.string.prepare_backup_puts_copies, SaveUi.backups(g).toString()));
     }
@@ -169,7 +293,7 @@ final class Folders {
         String packState = "\n" + (lp == null ? "Shader library " + BuildConfig.NX_DMSH_VK_CHAIN + ": present." : lp
                 + (Pack.shadersOnDemand(new File(g.packDir), g.titleId, Prefs.layerEnv(a, g.titleId)) ? " The game plays anyway and builds its shaders as you play." : ""));
         File save = save(a, g);
-        String saveKey = "save_" + g.titleId;
+        SavePick choice = saveChoice(a, g);   // 3DECKER-NX
 
         row(a, box, Nup.isNup(new File(g.gameDir)) ? "Game (.nup file)" : "Game folder", g.gameDir, Tx.s(R.string.prepare_pick), v -> { d[0].dismiss(); a.addGame(); }, null, null);
         boolean inApp = SaveStore.inside(new File(g.packDir), AppStorage.packs(a));
@@ -183,10 +307,13 @@ final class Folders {
                     if (f != null) setPack(a, g.titleId, f);
                     dialog(a, g);
                 });
-        boolean savePicked = Prefs.folder(a, saveKey) != null;
-        row(a, box, Tx.s(R.string.prepare_save_folder), save.getPath() + (savePicked ? Tx.s(R.string.prepare_picked_paren) : saveState(a, g, save)),
+        boolean savePicked = choice.picked != null;
+        row(a, box, Tx.s(R.string.prepare_save_folder), save.getPath() + (choice.ask != SavePick.Ask.NONE ? "\n\n" + Tx.s(R.string.save_pick_waits, choice.picked.getPath()) : savePicked ? Tx.s(R.string.prepare_picked_paren) : saveState(a, g, save)),
                 Tx.s(R.string.prepare_pick), v -> { d[0].dismiss(); a.pickFolder(PICK_SAVE, Tx.s(R.string.prepare_pick_folder_for_save, g.name)); },
-                savePicked ? Tx.s(R.string.home_default) : null, v -> { d[0].dismiss(); Prefs.folder(a, saveKey, null); dialog(a, g); });
+                savePicked ? Tx.s(R.string.home_default) : null, v -> { d[0].dismiss(); pickSave(a, g.titleId, null); dialog(a, g); });
+        File strayed = strayed(a, g, save);   // 3DECKER-NX: a save imported where no start looked
+        if (strayed != null) row(a, box, Tx.s(R.string.save_pick_stray), Tx.s(R.string.save_pick_stray_note, strayed.getPath(), when(SavePick.newest(strayed))),
+                Tx.s(R.string.save_pick_use), v -> { d[0].dismiss(); savePicked(a, strayed); }, null, null);
         Ui.add(box, Ui.small(a, Tx.s(R.string.prepare_these_are_kept_when_the)), 16);
         d[0] = Ui.sheet(a, Tx.s(R.string.game_title_for, Tx.s(R.string.common_folders), g.name), box).setPositiveButton(Tx.s(R.string.common_done), null).show();
     }
@@ -259,42 +386,27 @@ final class Folders {
     private static void savePicked(MainActivity a, File dir) {
         Game g = current;
         if (g == null) return;
-        String key = "save_" + g.titleId;
-        File old = save(a, g);
-        if (old != null && old.getAbsolutePath().equals(dir.getAbsolutePath())) { dialog(a, g); return; }
-        if (isEmpty(dir) && old != null && !isEmpty(old)) {
+        SavePick c = saveChoice(a, g);   // 3DECKER-NX: the save the game plays now, which a pick no start has honoured yet is not
+        boolean open = c.settle || c.ask != SavePick.Ask.NONE;
+        File old = open ? c.used : c.dir();
+        if (old != null && old.getAbsolutePath().equals(dir.getAbsolutePath())) {
+            if (open) pickSave(a, g.titleId, null);   // the folder played until now picked: that is the answer
+            dialog(a, g);
+            return;
+        }
+        if (old != null && !SaveStore.hasFiles(dir) && SavePick.holds(old)) {
             new PadFocus.Builder(a).setTitle(Tx.s(R.string.prepare_copy_the_save))
                     .setMessage(Tx.s(R.string.prepare_copy_save_question, old.toString(), dir.toString()))
-                    .setPositiveButton(Tx.s(R.string.prepare_copy_and_use), (x, w) -> new Thread(() -> {
-                        String err = null;
-                        try {
-                            copyTree(old, dir);
-                        } catch (IOException | RuntimeException e) {
-                            err = e.getMessage() != null ? e.getMessage() : e.toString();   // 3DECKER-NX: an exception without a message is not a success
-                        }
-                        String fe = err;
-                        a.runOnUiThread(() -> {
-                            if (fe != null) { a.error(Tx.s(R.string.err_copy_failed_save_unchanged, fe)); return; }
-                            Prefs.folder(a, key, dir.getPath());
-                            dialog(a, g);
-                        });
-                    }, "nx-save-copy").start())
-                    .setNeutralButton(Tx.s(R.string.prepare_use_it_empty), (x, w) -> { Prefs.folder(a, key, dir.getPath()); dialog(a, g); })
+                    .setPositiveButton(Tx.s(R.string.prepare_copy_and_use), (x, w) -> copySave(a, g, old, dir, () -> dialog(a, g)))   // 3DECKER-NX: whole and checked, or not at all: an app closed in the middle left half a save there
+                    .setNeutralButton(Tx.s(R.string.prepare_use_it_empty), (x, w) -> { pickSave(a, g.titleId, dir.getPath()); dialog(a, g); })
                     .setNegativeButton(Tx.s(R.string.common_cancel), null).show();
             return;
         }
-        Prefs.folder(a, key, dir.getPath());
+        if (!saveId(a, g).equals(g.titleId) && old == c.used && SavePick.ask(dir, old) == SavePick.Ask.BOTH) {   // 3DECKER-NX: a game of a collection, a save in each folder
+            question(a, g, dir, old, true, R.string.save_pick_two, () -> dialog(a, g));
+            return;
+        }
+        pickSave(a, g.titleId, dir.getPath());
         dialog(a, g);
-    }
-
-    private static boolean isEmpty(File d) { String[] l = d.list(); return l == null || l.length == 0; }
-
-    /** Copies, never overwrites: a file already in the target stays */
-    private static void copyTree(File from, File to) throws IOException {
-        if (from.isDirectory()) {
-            if (!to.isDirectory() && !to.mkdirs()) throw new IOException("cannot create " + to);
-            File[] l = from.listFiles();
-            if (l != null) for (File f : l) copyTree(f, new File(to, f.getName()));
-        } else if (!to.exists()) Files.copy(from.toPath(), to.toPath());   // no attributes: FUSE /sdcard has no xattrs
     }
 }

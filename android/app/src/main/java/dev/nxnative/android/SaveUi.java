@@ -127,6 +127,11 @@ public final class SaveUi {
         return false;
     }
 
+    /** 3DECKER-NX: for a game of a collection that plays the collection's save (no folder of its own): what a restore or a delete does to the other games, else "" */
+    private static String shared(Context c, Game g) {
+        return !Folders.collectionSave(c, g) ? "" : " " + dev.peanuts.ui.Lang.any(c, "The other games of the collection keep their progress in this same save.");
+    }
+
     static void backup(MainActivity a, Game g) {
         if (!ready(a, g, "back up")) return;
         File save = UserSaves.save(a, g);   // PEANUTS: the picked user's save
@@ -161,7 +166,7 @@ public final class SaveUi {
         String whom = UserSaves.forWhom(a, g);   // taken now: a removed user's save, once deleted, is no longer on the tab
         Ui.confirmDanger(a, "Delete " + UserSaves.saveOf(a, g, "save data") + "?", (UserSaves.removed(a, g) ? "" : "The game starts from the beginning" + whom + " the next time. ") + "The save is backed up first (checked), so "
                 + "Restore saves can bring it back. No backup is deleted." + UserSaves.deleteNote(a, g)
-                + (keepDevice ? " The game's device save, which every user shares, stays as it is." : "")
+                + (keepDevice ? " The game's device save, which every user shares, stays as it is." : "") + shared(a, g)
                 + "\n\nSave: " + save + "\nBackup of it: " + new File(to, st),
                 "Delete", () -> {
                     if (!ready(a, g, "delete the save")) return;
@@ -231,6 +236,12 @@ public final class SaveUi {
         List<SaveStore.Backup> l = new ArrayList<>();
         if (dev.nxnative.android.Compat.allFiles()) l.addAll(SaveStore.list(backups(g)));
         if (!SaveStore.same(appBackups(a, g), backups(g))) l.addAll(SaveStore.list(appBackups(a, g)));
+        String app = Folders.saveId(a, g);   // 3DECKER-NX: a game of a collection: the backups under its application's title ID too (GameActivity.beforeNewBuild, the other games' cards)
+        if (!app.equals(g.titleId)) {
+            File shared = Prefs.backupsDir(new File(g.gameDir), app), own = SaveZip.appBackups(AppStorage.root(a), app);
+            if (dev.nxnative.android.Compat.allFiles()) l.addAll(SaveStore.list(shared));
+            if (!SaveStore.same(own, shared)) l.addAll(SaveStore.list(own));
+        }
         l.sort(UserSaves.order(a, g));   // PEANUTS: the picked user's backups first, each part newest first (upstream: newest first)
         String[] labels = new String[l.size() + 1];
         for (int i = 0; i < l.size(); i++) {
@@ -294,13 +305,15 @@ public final class SaveUi {
         File base = new File(AppStorage.root(a), "save-import"), st = new File(base, stamp());
         run(a, g, "Reading the save…", "The save was not imported because the screen changed. Import it again.", "Not imported", () -> {
             SaveStore.deleteTree(base);   // an import left there when its question was cancelled
-            if (tree) emulatorCopy(cr, doc, new File(st, name(cr, DocumentsContract.buildDocumentUriUsingTree(doc, DocumentsContract.getTreeDocumentId(doc)), "save")), g.titleId);   // PEANUTS: of an emulator's tree, this game's folders alone (#375)
+            if (tree) emulatorCopy(cr, doc, new File(st, name(cr, DocumentsContract.buildDocumentUriUsingTree(doc, DocumentsContract.getTreeDocumentId(doc)), "save")), g.titleId, Folders.saveId(a, g));   // PEANUTS: of an emulator's tree, this game's folders alone (#375)
             else try (InputStream in = cr.openInputStream(doc)) {
                 if (in == null) throw new IOException("the zip cannot be opened");
                 SaveZip.unpack(in, st);
             }
             if (SaveZip.pack(st)) return PACK;   // 3DECKER: a game pack, never restored as a save
-            List<File> several = SaveZip.backups(st, g.titleId);   // 3DECKER: a folder of backups (Back up saves of Peanuts Native): the player picks one
+            String app = Folders.saveId(a, g);   // 3DECKER-NX: a game of a collection: the console and other apps name its save after the application
+            List<File> several = SaveZip.backups(st, g.titleId);
+            if (several.isEmpty() && !app.equals(g.titleId)) several = SaveZip.backups(st, app);   // 3DECKER: a folder of backups (Back up saves of Peanuts Native): the player picks one
             if (!several.isEmpty()) return several;
             return SaveZip.importRoot(st);
         }, (r, err) -> {
@@ -360,8 +373,10 @@ public final class SaveUi {
         }
     }
 
-    private static void emulatorCopy(ContentResolver cr, Uri tree, File to, String titleId) throws IOException {
-        EmulatorSave.Scan s = EmulatorSave.scan(new DocNode(cr, tree, DocumentsContract.getTreeDocumentId(tree), to.getName(), true), titleId);
+    private static void emulatorCopy(ContentResolver cr, Uri tree, File to, String titleId, String app) throws IOException {
+        DocNode root = new DocNode(cr, tree, DocumentsContract.getTreeDocumentId(tree), to.getName(), true);
+        EmulatorSave.Scan s = EmulatorSave.scan(root, app);   // 3DECKER-NX: the application's folder first (a game of a collection), else the card's own (this app's export up to 1.8.2)
+        if (s.found.isEmpty() && !app.equals(titleId)) { EmulatorSave.Scan own = EmulatorSave.scan(root, titleId); if (!own.found.isEmpty()) s = own; }
         if (!s.narrow()) { copyTree(cr, tree, to); return; }
         if (!to.isDirectory() && !to.mkdirs()) throw new IOException("cannot make " + to);
         List<List<EmulatorSave.Node>> empty = new ArrayList<>(s.ways);
@@ -382,8 +397,11 @@ public final class SaveUi {
     }
 
     private static void emulator(MainActivity a, Game g, File from, String what, Runnable after) {
-        EmulatorSave.Look look = EmulatorSave.look(from, g.titleId);
-        String why = EmulatorSave.refuse(from, look, g.titleId);
+        String app = Folders.saveId(a, g);
+        EmulatorSave.Look at = EmulatorSave.look(from, app);
+        if (at.found.isEmpty() && !app.equals(g.titleId)) { EmulatorSave.Look own = EmulatorSave.look(from, g.titleId); if (!own.found.isEmpty()) at = own; }   // 3DECKER-NX: as emulatorCopy
+        EmulatorSave.Look look = at;
+        String why = EmulatorSave.refuse(from, look, app);
         if (why != null) {
             after.run();
             Ui.explain(a, "Not imported", "That is not the save of " + g.name + ". Nothing was changed.", why).setPositiveButton("OK", null).show();
@@ -447,7 +465,7 @@ public final class SaveUi {
         String st = stamp();
         File to = target(a, g);
         Ui.confirmDanger(a, "Restore " + UserSaves.saveOf(a, g, "save") + "?", UserSaves.yours(a, g) + " is replaced with " + what + ". It is backed up first (checked), so Restore "   // PEANUTS: whose
-                + "saves… can undo this. No backup is deleted." + UserSaves.restoreNote(a, g, from) + "\n\nSave: " + save + "\nBackup of it: " + new File(to, st + SaveStore.BEFORE_RESTORE),   // PEANUTS: restoreNote
+                + "saves… can undo this. No backup is deleted." + UserSaves.restoreNote(a, g, from) + shared(a, g) + "\n\nSave: " + save + "\nBackup of it: " + new File(to, st + SaveStore.BEFORE_RESTORE),   // PEANUTS: restoreNote
                 "Restore", () -> {
                     if (!ready(a, g, "restore")) { if (after != null) after.run(); return; }
                     run(a, g, "Restoring " + UserSaves.saveOf(a, g, "save") + "…", "Save restored", "Not restored", () -> UserSaves.locked(a, g, save, () -> SaveStore.restore(from, save, to, st)), (r, err) -> {   // PEANUTS: whose; the game's lock for another user's

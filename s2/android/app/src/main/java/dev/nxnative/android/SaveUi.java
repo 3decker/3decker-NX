@@ -88,7 +88,7 @@ final class SaveUi {
     }
 
     /** Runs work off the main thread with a wait dialog; done gets null or the error */
-    private static void run(MainActivity a, Game g, String wait, String said, String failed, Work work, Done done) {   // 3DECKER-NX: said, failed: the result in a few words when the screen is gone
+    static void run(MainActivity a, Game g, String wait, String said, String failed, Work work, Done done) {   // 3DECKER-NX: said, failed: the result in a few words when the screen is gone
         if (!take(g.titleId)) return;
         AlertDialog w = new PadFocus.Builder(a).setMessage(wait).setCancelable(false).show();
         new Thread(() -> {
@@ -181,6 +181,12 @@ final class SaveUi {
         List<SaveStore.Backup> l = new ArrayList<>();
         if (Environment.isExternalStorageManager()) l.addAll(SaveStore.list(backups(g)));
         if (!SaveStore.same(appBackups(a, g), backups(g))) l.addAll(SaveStore.list(appBackups(a, g)));
+        String app = Folders.saveId(a, g);   // 3DECKER-NX: the backups under its application's title ID too (the card of the game itself)
+        if (!app.equals(g.titleId)) {
+            File shared = Prefs.backupsDir(new File(g.gameDir), app), own = SaveZip.appBackups(AppStorage.root(a), app);
+            if (Environment.isExternalStorageManager()) l.addAll(SaveStore.list(shared));
+            if (!SaveStore.same(own, shared)) l.addAll(SaveStore.list(own));
+        }
         l.sort((x, y) -> y.name.compareTo(x.name));
         String[] labels = new String[l.size() + 1];
         for (int i = 0; i < l.size(); i++) {

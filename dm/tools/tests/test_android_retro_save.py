@@ -22,8 +22,35 @@ class OnTheJvm(unittest.TestCase):
             r = javarun.run(['java', '-cp', str(out), 'dev.nxnative.android.RetroSaveJvmTest', str(data)], capture_output=True, text=True)
             self.assertEqual((r.returncode, r.stdout.strip()), (0, 'ok'), r.stderr)
 
+    def test_while_the_game_is_played(self):
+        """RetroAutosave: every 30 s, only a save that changed and holds still, never an empty, shorter or blank one, nor the one a save state brought"""
+        with tempfile.TemporaryDirectory(prefix='retroautosave_') as t:
+            out, data = Path(t, 'c'), Path(t, 'd')
+            out.mkdir(), data.mkdir()
+            javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(out), str(SRC / 'main' / PKG / 'RetroSave.java'), str(SRC / 'main' / PKG / 'RetroAutosave.java'),
+                         str(SRC / 'jvmtest' / PKG / 'RetroAutosaveJvmTest.java')], check=True)
+            r = javarun.run(['java', '-cp', str(out), 'dev.nxnative.android.RetroAutosaveJvmTest', str(data)], capture_output=True, text=True)
+            self.assertEqual((r.returncode, r.stdout.strip()), (0, 'ok'), r.stderr)
+
 
 class Screens(unittest.TestCase):
+    def test_written_while_the_game_is_played(self):
+        p = (SRC / 'gba' / PKG / 'RetroPlay.java').read_text(encoding='utf-8')
+        look = p[p.index('private void lookNow('):]
+        look = look[:look.index('\n    }\n')]
+        self.assertLess(look.index('files.execute('), look.index('battery.write(now, () -> turn == mine)'), 'the disk is off the screen, picture and sound threads')
+        self.assertIn('if (host.playing()) lookNow(false); else auto.still();', p, 'never a look while the game stands still')
+        self.assertIn('if (give(state)) { auto.loaded(memory()); return true; }', p, "a state's save memory is not a save of the game")
+        self.assertIn('autosaveOff();', p[p.index('void stopped()'):][:120])
+        self.assertIn('autosaveOff();', p[p.index('    void close()'):][:60])
+        for f in ('gba/' + PKG + '/GbaActivity.java', 'n64/' + PKG + '/N64Activity.java'):
+            s = (SRC / f).read_text(encoding='utf-8')
+            self.assertIn('play.autosave(battery);', s, f)
+            body = s[s.index('private void saveBattery()'):]
+            self.assertLess(body.index('play.autosaveOff();'), body.index('battery.write(now)'), f)   # what waits is dropped before the last write
+            menu = s[s.index('    private void menu() {'):]
+            self.assertLess(menu.index('if (loaded) play.menuOpens();'), menu.index('pauseGame(true);'), f)
+
     def test_both_screens_use_it(self):
         for f in ('gba/' + PKG + '/GbaActivity.java', 'n64/' + PKG + '/N64Activity.java'):
             s = (SRC / f).read_text(encoding='utf-8')

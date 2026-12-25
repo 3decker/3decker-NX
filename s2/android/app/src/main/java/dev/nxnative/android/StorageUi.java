@@ -48,7 +48,12 @@ final class StorageUi {
             ids.add(g.titleId);
             r.save(Folders.save(c, g));
             r.save(Prefs.oldSaveDefault(new File(g.gameDir), g.titleId));
+            String app = Folders.saveId(c, g);   // 3DECKER-NX: a card of an application's program 1: the folder it does not play now as well, and its application's
+            r.save(Folders.saveChoice(c, g).used);
+            r.save(Prefs.oldSaveDefault(new File(g.gameDir), app));
+            ids.add(app);
         }
+        for (String id : new ArrayList<>(ids)) ids.add(SavePick.application(id));
         for (String id : ids) {
             String picked = Prefs.folder(c, "save_" + id);
             if (picked != null) r.save(new File(picked));

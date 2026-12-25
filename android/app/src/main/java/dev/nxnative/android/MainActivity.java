@@ -674,7 +674,11 @@ public final class MainActivity extends Activity {
     private void fromIntent(Intent i) {
         i = gated(i);
         ProgramSwitchActivity.Handoff switched = ProgramSwitchActivity.take(i);   // oe::ExecuteProgram: the next program, which ProgramSwitchActivity checked, starts as Play starts a game
-        if (switched != null) { switchedStart = true; startWithDriver(switched.game, switched); return; }
+        if (switched != null) {
+            Runnable go = () -> { switchedStart = true; startWithDriver(switched.game, switched); };
+            if (!Folders.askSave(this, switched.game, go)) go.run();   // 3DECKER-NX: as launch
+            return;
+        }
         if ((settingsPage || settingsGame != null) && (i.hasExtra("game") || i.hasExtra("add_game") || i.hasExtra("ondevice_dump") || i.hasExtra("ondevice_pause"))) page(false);   // these act on Home's cards
         Ondevice.fromIntent(this, i);   // --es ondevice_dump <dump folder> [--ez ondevice_start true] (Ondevice)
         dev.peanuts.ui.BuildsPage.fromIntent(this, i);   // PEANUTS: a build's notification opens the Builds page (dev.peanuts.ui.BuildsPage)
@@ -696,7 +700,7 @@ public final class MainActivity extends Activity {
         if (pack == null) { error("No pack found for " + id + " next to " + game + "."); return; }
         if (!addWithPack(dir, id, pack)) return;
         String save = i.getStringExtra("save");
-        if (save != null) Prefs.folder(this, "save_" + id, new File(save).getPath());
+        if (save != null) Folders.pickSave(this, id, new File(save).getPath());
         if (i.getBooleanExtra("run", false)) for (Game g : games) if (GameList.samePath(g.gameDir, dir.getPath())) { launch(g); break; }
     }
 
@@ -1830,6 +1834,7 @@ public final class MainActivity extends Activity {
         if (saveGone != null) { Folders.saveGoneDialog(this, g, saveGone); return; }
         String savesFolder = Folders.savesFolderProblem(this, g);   // PEANUTS: the saves folder of Settings › Library out of reach
         if (savesFolder != null) { Folders.savesFolderDialog(this, g, savesFolder); return; }
+        if (Folders.askSave(this, g, () -> { if (plain) withoutMods.add(asked.gameDir); launch(asked); })) return;   // 3DECKER-NX: a game of a collection whose picked save folder no start has honoured yet
         String gone = gone(g);
         if (gone != null) {
             Ui.explain(this, "Game file gone", GameFile.goneText(new File(g.gameDir).getName()), gone)

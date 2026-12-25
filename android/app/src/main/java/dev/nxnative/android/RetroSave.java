@@ -26,7 +26,7 @@ final class RetroSave {
     static final String BACKUP = "backup";
 
     final File file;
-    private byte[] onDisk;       // what the file holds now, null when there is none
+    private volatile byte[] onDisk;   // what the file holds now, null when there is none (never changed in place; read without the lock, so the screen waits for no write)
     private boolean kept;        // this session's backup is made (or there was nothing to back up)
 
     private RetroSave(File file, byte[] onDisk) {
@@ -42,10 +42,14 @@ final class RetroSave {
     }
 
     /** The save the core starts with, null when there is none */
-    byte[] bytes() { return onDisk == null ? null : onDisk.clone(); }
+    byte[] bytes() { byte[] d = onDisk; return d == null ? null : d.clone(); }
 
     /** The core's save to disk: false when it could not be written (the file then holds what it held). An empty one is not a save and is never written */
-    synchronized boolean write(byte[] now) {
+    boolean write(byte[] now) { return write(now, () -> true); }
+
+    /** As write, for one made off the screen's thread (RetroPlay.autosave): not made, which is no failure, once another write of later bytes took its place (wanted, asked under the lock) */
+    synchronized boolean write(byte[] now, java.util.function.BooleanSupplier wanted) {
+        if (!wanted.getAsBoolean()) return true;
         if (now == null || now.length == 0) return false;
         if (onDisk != null && Arrays.equals(onDisk, now)) return true;
         if (!kept) kept = backUp(file, onDisk);
