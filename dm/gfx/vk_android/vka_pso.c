@@ -12,6 +12,7 @@
 #include "vka_memu_abi.h"
 #include "vka_pwlist.h"
 #include "vka_psogate.h"
+#include "vka_pwcost.h"
 #include "vka_zonly.h"   // PEANUTS: DM_VK_DEPTH_ONLY_BLEND
 #include "vka_psoguard.h"   // PEANUTS: the preparing step leaves out a program a killed run ended in, and stops under a MemAvailable floor
 #include "vka_psocrash.h"   // 3DECKER-NX: pipelines the driver crashed on in earlier runs
@@ -191,8 +192,9 @@ static _Atomic uint32_t g_sw_new; static _Atomic int g_sw_open;   // PEANUTS: th
 // PEANUTS: Smoother next start, learning on (sw_*, after pw_mark_bad): the switch (-1 not read yet), the file, the records the start makes first and waits for
 static _Atomic int g_sw_on = -1, g_sw_dirty, g_sw_loaded, g_sw_wait; static char g_sw_path[1200]; static uint32_t g_sw_hot_n; static _Atomic uint32_t g_sw_hot_done; static int g_sw_only;   // PEANUTS
 static _Atomic int g_pw_counting;   // PEANUTS: the prewarm threads count into g_pw_processed: only while the start waits for them (pp_prepare counts its own there after)
+static __thread uint64_t t_pwc_ns;   // 3DECKER-NX: how long the pipeline pw_note is told of took to make (0: linked or read from a cache), for pwc_add
 static __thread uint64_t t_sw_h;   // PEANUTS: the record a prewarm thread is making (gfx_obtain / cs_obtain keep it in the entry for sw_used)
-struct gval; static int sw_on(void); static void sw_path(void); static void sw_load(void); static void sw_save(void); static void sw_wait_hot(void); static void gate_hold_end(void); static void sw_used(struct gval *g); static void sw_run_add(uint64_t h, int learned); static void *pl_slurp(const char *path, size_t *n);   // PEANUTS
+struct gval; static int sw_on(void); static void sw_path(void); static void sw_load(void); static void sw_save(void); static void sw_wait_hot(void); static void gate_hold_end(void); static int pwc_on(void); static void pwc_load(void); static void pwc_save(void); static void pwc_add(uint64_t h, uint64_t ns, int used); static void sw_used(struct gval *g); static void sw_run_add(uint64_t h, int learned); static void *pl_slurp(const char *path, size_t *n);   // PEANUTS
 static void sw_tf_note(vka_shader *const sh[5], const void *kb, uint32_t klen);   // PEANUTS: Smoother next start: a capture pipeline made while the game ran
 static pthread_mutex_t g_pw_start_mu = PTHREAD_MUTEX_INITIALIZER;
 
@@ -276,6 +278,7 @@ static void pc_open_once(void) {
     free(data);
     pcl_open();   // PEANUTS
     pw_load();
+    pwc_load();   // 3DECKER-NX: DM_VK_PREWARM_COST
     sw_load();   // PEANUTS: Smoother next start: the pipelines the runs before used (learning on)
     pthread_t th;
     if (!pthread_create(&th, NULL, saver_main, NULL)) { pthread_detach(th); g_sv_up = 1; }
@@ -352,6 +355,7 @@ static void save_now(void) {
     }
     int keys = pw_save();
     sw_save();   // PEANUTS: Smoother next start (learning on)
+    pwc_save();   // 3DECKER-NX
     pcl_save(atomic_exchange(&g_pcl_due, 0));   // PEANUTS: the learned programs; the shader parts' cache when due
     uint64_t dt = now_ns() - t; atomic_fetch_add(&g_save_ns_total, dt);
     if (d || keys > 0) VLOG("pipeline cache: %zu bytes written to %s (%llu pipelines made this run), prewarm list %d keys, %.0f ms (on the saver thread)", n, g_pc_path[0] ? g_pc_path : "(none)",
@@ -1291,6 +1295,7 @@ static void pw_slots(vka_shader *const sh[VKA_NSTAGE], vka_shader *s5[5], int *k
 }
 // A pipeline the frame path made: into the list unless it is there. sh: the record's five slots (vertex: sh[0..4]; mesh: mesh, fragment, task; compute: the shader)
 static void pw_note(int kind, vka_shader *const sh[5], const void *kb, uint32_t klen) {
+    uint64_t cost = t_pwc_ns; t_pwc_ns = 0;   // 3DECKER-NX: pwc_add
     if (!g_pw_path[0]) return;
     pwrec r; memset(&r, 0, sizeof r); r.kind = (uint8_t)kind; r.klen = klen;
     for (int i = 0; i < 5; i++) {   // an instanced variant: its base key and its binding, so the next run makes it ahead too (its pipeline was a frame-path hitch every run)
@@ -1304,6 +1309,7 @@ static void pw_note(int kind, vka_shader *const sh[5], const void *kb, uint32_t 
     pthread_mutex_lock(&g_pw_mu);
     if (pw_set_add(h)) { pw_append(&r, kb); g_pw_dirty = 1; atomic_fetch_add_explicit(&g_sw_new, 1, memory_order_relaxed); }   // PEANUTS: g_sw_new (vka_pso_watch)
     pthread_mutex_unlock(&g_pw_mu);
+    pwc_add(h, cost, 1);   // 3DECKER-NX
     if (sw_on()) sw_run_add(h, 1);   // PEANUTS: Smoother next start: made while the game ran
 }
 // The records of one list into the run's (caller holds g_pw_mu), those already there skipped: the count taken, *skipped those with impossible values. -1 = not read (*why)
@@ -1409,6 +1415,50 @@ static void sw_run_add(uint64_t h, int learned) {   // a record this run used; l
 static void sw_used(gval *g) {
     uint64_t h = __atomic_exchange_n(&g->swh, 0, __ATOMIC_RELAXED);
     if (h && sw_on()) sw_run_add(h, 0);
+    if (h) pwc_add(h, 0, 1);   // 3DECKER-NX
+}
+// 3DECKER-NX: DM_VK_PREWARM_COST=1 (restart; default 0: nothing here reads, writes or reorders): the longest compile of each record on this driver and the runs that used it, in
+// <list>.<driver tag or system>.cost, and pw_start takes the costliest first (vka_pwcost.h). It counts where the list goes on behind the game or is cut (DM_VK_PREWARM_MAX,
+// Play anyway); a start that waits for the whole list takes as long in any order. The mesh records stay first (one worker makes them)
+static pwc_tab g_pwc; static char g_pwc_path[1300]; static _Atomic int g_pwc_dirty;
+static pthread_mutex_t g_pwc_mu = PTHREAD_MUTEX_INITIALIZER;   // a leaf: taken under g_mu (sw_used) and g_pw_mu (pwc_save)
+static int pwc_on(void) { static _Atomic int on = -1; int v = atomic_load_explicit(&on, memory_order_relaxed); if (v < 0) { const char *e = getenv("DM_VK_PREWARM_COST"); v = e && atoi(e) > 0; atomic_store(&on, v); } return v; }
+static void pwc_add(uint64_t h, uint64_t ns, int used) {
+    if (!pwc_on()) return;
+    pthread_mutex_lock(&g_pwc_mu); int ch = pwc_note(&g_pwc, h, ns, used); pthread_mutex_unlock(&g_pwc_mu);
+    if (ch) atomic_store_explicit(&g_pwc_dirty, 1, memory_order_relaxed);
+}
+static void pwc_load(void) {   // pc_open_once, before pw_start
+    if (!pwc_on() || !g_pw_path[0]) return;
+    const char *tag = vka_driver_tag(); snprintf(g_pwc_path, sizeof g_pwc_path, "%s.%s.cost", g_pw_path, tag ? tag : "system");
+    size_t len = 0; uint8_t *d = pl_slurp(g_pwc_path, &len);
+    pthread_mutex_lock(&g_pwc_mu); const char *why = d ? pwc_parse(d, len, vka_pw_layout(), &g_pwc) : "none yet"; size_t n = g_pwc.n; pthread_mutex_unlock(&g_pwc_mu);
+    free(d);
+    VLOG("prewarm costs (DM_VK_PREWARM_COST) %s: %zu records measured%s%s", g_pwc_path, n, why ? "; " : "", why ? why : "");
+}
+static int pwc_listed(uint64_t h) {   // the record is in the list (caller holds g_pw_mu)
+    if (g_pw_setcap) for (size_t j = h & (g_pw_setcap - 1); g_pw_set[j]; j = (j + 1) & (g_pw_setcap - 1)) if (g_pw_set[j] == h) return 1;
+    return 0;
+}
+static void pwc_save(void) {   // save_now
+    if (!g_pwc_path[0] || !atomic_exchange(&g_pwc_dirty, 0)) return;
+    size_t len = 0;
+    pthread_mutex_lock(&g_pw_mu); pthread_mutex_lock(&g_pwc_mu); void *d = pwc_format(&g_pwc, vka_pw_layout(), pwc_listed, &len); pthread_mutex_unlock(&g_pwc_mu); pthread_mutex_unlock(&g_pw_mu);
+    char tmp[1310]; snprintf(tmp, sizeof tmp, "%s.tmp", g_pwc_path);
+    if (!d || !pc_write_atomic(g_pwc_path, tmp, d, len)) { atomic_store(&g_pwc_dirty, 1); VRED_ONCE("prewarm costs: %s not written", g_pwc_path); }
+    free(d);
+}
+// pw_start: one part of the ordered list (the mesh records, or the rest)
+static void pwc_sort(size_t *offs, uint32_t n) {
+    uint64_t *sc = malloc((n ? n : 1) * sizeof *sc); uint32_t *o = malloc((n ? n : 1) * sizeof *o); size_t *was = malloc((n ? n : 1) * sizeof *was);
+    if (sc && o && was) {
+        pthread_mutex_lock(&g_pwc_mu);
+        for (uint32_t i = 0; i < n; i++) { pwrec r; memcpy(&r, g_pw_load + offs[i], sizeof r); const pwc_slot *s = pwc_find(&g_pwc, vka_pw_hash(&r, g_pw_load + offs[i] + sizeof r)); sc[i] = pwc_score(s ? &s->e : NULL); }
+        pthread_mutex_unlock(&g_pwc_mu);
+        memcpy(was, offs, n * sizeof *was);
+        if (pwc_order(sc, n, o)) for (uint32_t i = 0; i < n; i++) offs[i] = was[o[i]];
+    }
+    free(sc); free(o); free(was);
 }
 static void sw_path(void) {
     if (!g_pw_path[0]) return;
@@ -1736,9 +1786,11 @@ static void *pw_main(void *a) {
         }
         int made = 0;
         t_sw_h = !bad && sw_on() ? vka_pw_hash(&r, kb) : 0;   // PEANUTS: the entry made from this record notes it (sw_used)
+        if (!bad && pwc_on()) t_sw_h = vka_pw_hash(&r, kb);   // 3DECKER-NX: as PEANUTS's line above, for the costs (pwc_add)
         if (bad) { atomic_fetch_add(&g_pw_bad, 1); pw_mark_bad(offs[i]); }
         else if (atomic_load(&low_mem) || !vka_pwq_worker_enter(&g_pw_quiesce, &g_pp_skip)) { gate_leave(tok); break; }
         else {
+            uint64_t tc = now_ns();   // 3DECKER-NX: pwc_add
             if (r.kind == VKA_PW_CS) { uint64_t m5[5] = {0, 0, 0, 0, 0}; if (r.klen == 16 || r.klen == 40) memcpy(m5, kb, r.klen); cs_obtain(sh[5], &lay, 1, &made, m5[0], m5[1], m5[2], m5[3], m5[4], 0); }   // PEANUTS: the retyped variant's masks (40: with float images)
             else {
                 vka_gkey k; memset(&k, 0, sizeof k); memcpy(&k, kb, r.klen < sizeof k ? r.klen : sizeof k);
@@ -1752,6 +1804,7 @@ static void *pw_main(void *a) {
                     gfx_obtain(&fk, fnv(&fk, len, 1469598103934665603ull), len, sh, &lay, &k, 1, &made);
                 }
             }
+            if (made) pwc_add(t_sw_h, now_ns() - tc, 0);   // 3DECKER-NX (t_sw_h: PEANUTS)
             vka_pwq_worker_leave(&g_pw_quiesce);
         }
         gate_leave(tok);
@@ -1785,6 +1838,7 @@ static void pw_start(int wait) {
     if (nt <= 0 || !g_pw_load_n || !max) { if (g_pw_load_n) VLOG("prewarm: off (%s): %u keys not made ahead", getenv("DM_VK_PREWARM") ? "DM_VK_PREWARM=0" : "default on Qualcomm's driver before 512.800; DM_VK_PREWARM=4 on", g_pw_load_n); return; }
     if (nt > 4) nt = 4;
     g_pw_limit = max < g_pw_load_n ? max : g_pw_load_n;
+    if (pwc_on()) g_pw_limit = g_pw_load_n;   // 3DECKER-NX: every record ordered here too
     if (sw_on()) g_pw_limit = g_pw_load_n;   // PEANUTS: Smoother next start: every record ordered, the cap after sw_order (the runs before's records are never the ones it cuts)
     g_pw_offsets = malloc(g_pw_limit * sizeof *g_pw_offsets);
     if (!g_pw_offsets) return;
@@ -1801,6 +1855,7 @@ static void pw_start(int wait) {
         if (!k) g_pw_mesh_count = iout;
     }
     g_pw_limit = iout;
+    if (pwc_on()) { pwc_sort(g_pw_offsets, g_pw_mesh_count); pwc_sort(g_pw_offsets + g_pw_mesh_count, g_pw_limit - g_pw_mesh_count); }   // 3DECKER-NX: before sw_order, which keeps this order in its two parts
     // PEANUTS begin: Smoother next start (learning on): the records the runs before used first, and the start waits for them alone (sw_wait_hot), with a cold
     // pipeline cache too; on a driver that does not prewarm, only those are made
     g_sw_hot_n = sw_order(g_pw_offsets, &g_pw_limit, &g_pw_mesh_count, sw_only);
@@ -2777,7 +2832,7 @@ static gval *gfx_obtain(const gkey_full *fk, uint64_t h, size_t len, vka_shader 
 // A new entry g (busy) made and published. async: a frame-path miss made on a background thread (as_main): linked from parts like the frame path, its time not the frame's
 static void gfx_build(gval *g, size_t len, vka_shader *const sh[VKA_NSTAGE], const vka_layout *lay, const vka_gkey *k, int prewarm, int async, uint64_t t_make) {
     pc_open();
-    VkPipeline p = VK_NULL_HANDLE; int linked = 0;
+    VkPipeline p = VK_NULL_HANDLE; int linked = 0; uint64_t tc = now_ns();   // 3DECKER-NX: tc, for pw_note (t_make counts the queue too)
     pstate *P = malloc(sizeof *P);
     if (P && pstate_fill(P, sh, lay, k)) {   // (else logged by vka_shader_module)
         if (async && gpl_on() && !P->mesh) {
@@ -2808,7 +2863,7 @@ static void gfx_build(gval *g, size_t len, vka_shader *const sh[VKA_NSTAGE], con
         if (!p && !linked) p = full_pipeline(P, sh, prewarm ? " (prewarm)" : async ? " in the background (asynchronous)" : NULL);
     }
     free(P);
-    if (!prewarm) { int kind; vka_shader *s5[5]; pw_slots(sh, s5, &kind); pw_note(kind, s5, k, (uint32_t)(len - offsetof(gkey_full, k)));
+    if (!prewarm) { int kind; vka_shader *s5[5]; pw_slots(sh, s5, &kind); t_pwc_ns = now_ns() - tc; pw_note(kind, s5, k, (uint32_t)(len - offsetof(gkey_full, k)));
                     pw_explain(kind, s5, k, (uint32_t)(len - offsetof(gkey_full, k)), (now_ns() - t_make) / 1e6, linked, async ? " in the background" : " on the frame path"); }
     pthread_mutex_lock(&g_mu);
     __atomic_store_n(&g->linked, (uint8_t)linked, __ATOMIC_RELEASE); __atomic_store_n(&g->p, p, __ATOMIC_RELEASE); __atomic_store_n(&g->busy, 0, __ATOMIC_RELEASE);
@@ -3052,11 +3107,13 @@ static void cs_build(gval *g, vka_shader *cs, const vka_layout *lay, VkShaderMod
     if (r && !over) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 16) VRED("compute pipeline %016llx: %d; its dispatches are skipped", (unsigned long long)cs->key, r); }
     { double ms_ = (now_ns() - t0) / 1e6; static _Atomic int n; if (!r && ms_ > 50 && atomic_fetch_add(&n, 1) < 200) VLOG("compute pipeline %016llx took %.0f ms%s", (unsigned long long)cs->key, ms_, prewarm ? " (prewarm)" : async ? " in the background (asynchronous)" : "");
       // (noted before the save, so the save that follows a long one has its key: until 2026-11-15 the save came first and the key waited for the next one)
+      t_pwc_ns = prewarm || over ? 0 : now_ns() - t0;   // 3DECKER-NX: pw_note
       if (!prewarm && !over && !(umask | smask | fmask)) cs_note(cs, 0, 0, 0, 0, 0);   // (one not made stays out of the prewarm list)
       // PEANUTS: a retyped variant (integer images bound) as a record with its masks: before, it never reached the list, so no seed made it ahead and every first start built it
       // on the frame path (Hyrule Warriors: Age of Calamity: 7 programs, 0.8-3.9 s each, ~15 s of frozen frames at its first battle) while the prewarm made the base variant no draw used
       // A variant with float images (vka_spv_img_floatize) as a record of klen 40 with its five masks; an older host skips it
       if (!prewarm && !over && (umask | smask | fmask) && !r) cs_note(cs, umask, smask, fmask, h4mask, h2mask);
+      t_pwc_ns = 0;   // 3DECKER-NX: (no note took it)
       if (!prewarm && !r && ms_ > 1000) vka_pso_save(2); }
 }
 VkPipeline vka_cs_pipeline(vka_shader *cs, const vka_layout *lay) { int made; return cs_obtain(cs, lay, 0, &made, 0, 0, 0, 0, 0, 0); }   // PEANUTS: fmask / h4mask / h2mask (vka_spv_img_floatize)

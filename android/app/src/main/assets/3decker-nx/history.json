@@ -2710,6 +2710,25 @@
    "area": "partidas"
   },
   {
+   "id": "1.8.1-switch1-preparar-costosos-primero",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Hay una opción nueva, apagada de fábrica, que recuerda qué gráficos tardaron más en prepararse y los prepara primero en el siguiente inicio. No hace falta preparar el juego de nuevo. Falta medir en un teléfono si se notan menos tirones.",
+    "pt": "Há uma opção nova, desligada de fábrica, que lembra quais gráficos demoraram mais para preparar e os prepara primeiro no próximo início. Não é preciso preparar o jogo de novo. Falta medir em um celular se os engasgos diminuem.",
+    "en": "There is a new option, off by default, that remembers which graphics took longest to prepare and prepares them first at the next start. The game does not have to be prepared again. Whether there are fewer stutters is still to be measured on a phone."
+   },
+   "area": "partidas"
+  },
+  {
    "id": "1.8.1-s2-teclado-cancelar",
    "version": "1.8.1",
    "date": "-",
