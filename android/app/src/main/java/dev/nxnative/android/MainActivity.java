@@ -1423,7 +1423,6 @@ public final class MainActivity extends Activity {
         String id, name, error;   // error: why it cannot be added (unreadable, no profile in this APK), in a sentence
         String plain;             // an NSP this app does not read (Nsp.Refused): what to tell the player; error is then the technical detail
         boolean unsupported;      // no profile in this APK
-        String build = "";        // 3DECKER-NX: of an unsupported game, main's build ID when it could be read (GameRequest.buildOfKey)
         boolean dump;             // a dump Prepare starts from (Pack.isDump)
         PackFind.Found pack;      // a pack that plays now or after the automatic shader update (Folders.find), null: none
         DumpLayout.Found found;   // without a pack: the version Prepare would start from, or why it cannot (DumpLayout.find)
@@ -1437,11 +1436,7 @@ public final class MainActivity extends Activity {
     private void fill(Pick k, boolean single) {
         File g = k.game;
         String why = Profile.missing(k.id, single ? null : g.getName());
-        if (why != null) {
-            k.unsupported = true; k.error = why;
-            if (single) k.build = GameRequest.buildOfKey(BuildCheck.gameKey(g, k.id));   // 3DECKER-NX: for its request (GameRequestUi); read here, off the main thread
-            return;
-        }
+        if (why != null) { k.unsupported = true; k.error = why; return; }
         k.name = Profile.of(k.id).name;
         k.dump = Pack.isDump(g);
         String pp = Folders.pickedPack(this, k.id);
@@ -1501,7 +1496,7 @@ public final class MainActivity extends Activity {
             Pick k = picks.get(0);
             if (k.error != null) {
                 Uri from = pickedUri;
-                if (k.unsupported && wrongConsole(k.id, k.game, from, k.game.getName(), k.build)) return;   // 3DECKER-NX: a Switch 2 game, or one without a profile here
+                if (k.unsupported && wrongConsole(k.id, k.game, from, k.game.getName())) return;   // 3DECKER-NX: a Switch 2 game, or one without a profile here
                 if (k.plain != null) {
                     Runnable plain = Nsp.ENCRYPTED.equals(k.plain) ? () -> libraryOffer(k.game, from)
                             : () -> Ui.explain(this, "Cannot use this NSP", k.plain, k.error).setPositiveButton("OK", null).show();
@@ -2220,13 +2215,13 @@ public final class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if (isFinishing()) return;
                 android.util.Log.i("nxnative", "Add game: " + name + " looks like " + (id == null ? "an unknown title" : id) + " before its build");
-                if (!wrongConsole(id, f, u, name, null)) otherwise.run();
+                if (!wrongConsole(id, f, u, name)) otherwise.run();
             });
         }, "nx-title-probe").start();
     }
 
-    /** 3DECKER-NX: what the console check says for id (consoleCheck; build: the copy's build ID when it was read, for its request); false when it says nothing (a Switch 1 game this app runs, or no ID) */
-    private boolean wrongConsole(String id, File f, Uri u, String name, String build) {
+    /** 3DECKER-NX: what the console check says for id (consoleCheck); false when it says nothing (a Switch 1 game this app runs, or no ID) */
+    private boolean wrongConsole(String id, File f, Uri u, String name) {
         if (id == null) return false;
         if (id.startsWith("04") && Profile.of(id) == null) {
             if (!S2.present()) return false;
@@ -2245,7 +2240,7 @@ public final class MainActivity extends Activity {
             // 3DECKER-NX: kept as a Not supported yet card (All consoles), with Request this game (GameRequestUi): its version as its file name gives it (an update's:
             // the update's); the file (path or picked document) stays on the phone for Add it now when a profile ships. Another region's release of a game the app has: said too
             GameRequestUi.added(this, new GameRequest.Entry(id, GameRequest.SWITCH1, name, dev.peanuts.ui.GameSearch.fileVersion(name),
-                    u != null ? u.toString() : f != null ? f.getAbsolutePath() : "", System.currentTimeMillis(), false).withBuild(build), Profile.otherRegionText(id, name));
+                    u != null ? u.toString() : f != null ? f.getAbsolutePath() : "", System.currentTimeMillis(), false), Profile.otherRegionText(id, name));
             return true;
         }
         return false;

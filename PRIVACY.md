@@ -16,7 +16,7 @@
 
 **Compartir la app.** Si tocas Compartir, Copiar enlace o Mostrar QR, la app suma uno a un total. La página que abre ese enlace también cuenta sus visitas. Se guardan solo tres cosas: si fue un toque o una visita, el tipo de enlace y el día. No se guarda quién fue, su dirección IP, su teléfono ni a quién se envió. Los totales se borran a los 3 meses.
 
-**Pedir un juego.** Si usas *Pedir este juego*, se envían el nombre, el ID, la consola y la versión del juego, el identificador de compilación (build ID) de tu copia cuando la app lo conoce, el modelo del teléfono, la GPU y la versión de la app. El pedido es público, como los reportes. Al abrir ese juego, la app pregunta al servidor cuántas personas lo pidieron (solo manda el ID del juego).
+**Pedir un juego.** Si usas *Pedir este juego*, se envían el nombre, el ID, la consola y la versión del juego, el modelo del teléfono, la GPU y la versión de la app. El pedido es público, como los reportes. Al abrir ese juego, la app pregunta al servidor cuántas personas lo pidieron (solo manda el ID del juego).
 
 **El servidor de reportes** guarda una huella (hash) de tu dirección IP, no la dirección en sí, solo para limitar envíos abusivos (se borra a los 2 días) y para contar una sola vez a quien pide un juego (se borra al año). Si das un contacto de forma voluntaria (para que te avisemos), se guarda en privado hasta 1 año y no se publica.
 
@@ -42,7 +42,7 @@
 
 **Sharing the app.** If you tap Share, Copy link or Show QR, the app adds one to a total. The page that link opens counts its visits too. Only three things are kept: whether it was a tap or a visit, the kind of link and the day. Who it was, their IP address, their phone and who it was sent to are not kept. The totals are deleted after 3 months.
 
-**Requesting a game.** If you use *Request this game*, the app sends the game's name, ID, console and version, the build ID of your copy when the app knows it, the device model, the GPU and the app version. The request is public, like the reports. When you open that game, the app asks the server how many people requested it (it sends only the game's ID).
+**Requesting a game.** If you use *Request this game*, the app sends the game's name, ID, console and version, the device model, the GPU and the app version. The request is public, like the reports. When you open that game, the app asks the server how many people requested it (it sends only the game's ID).
 
 **The report server** keeps a hash of your IP address, not the address itself, only to limit abusive sending (deleted after 2 days) and to count once each person who requests a game (deleted after a year). If you choose to give a contact (so we can reply), it is kept privately for up to 1 year and is never published.
 

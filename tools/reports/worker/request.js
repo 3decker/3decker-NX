@@ -4,8 +4,7 @@
 // owner sorts the most asked games. GET /request/count?id=<title ID> answers {id, count} (0 when nobody asked), which the app shows as "Already requested by
 // N players". Goes beside worker.js in 3decker-NX-reports/worker (written in 3decker-NX's tools/reports/worker; see README.md there).
 //
-// Body: JSON {kind: "game_request", title_id, name, version, build, console, app, device, gpu} (build: the build ID of the player's copy, app 1.8.1+, only
-// when the app knows it), header X-3decker-NX: 1. Nothing else is taken: no path, file name
+// Body: JSON {kind: "game_request", title_id, name, version, console, app, device, gpu}, header X-3decker-NX: 1. Nothing else is taken: no path, file name
 // tag or game data (the app cleans the name; this checks it again). A phone is counted once per game: its address is kept only as an HMAC (KV, a year).
 // KV (LIMITS, optional): req:id:<title ID> = {n: issue number, count}; req:seen:<title ID>:<hash> = 1. Without it there, the issue is found in the list of
 // the issues labeled pedido-juego (one read of GitHub's list for every title ID, kept 5 minutes; not its search, whose 30 a minute a few made-up IDs used up)
@@ -21,7 +20,7 @@ const YEAR = 31536000;
 
 function line(s, max) { return String(s ?? "").replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max); }
 
-// A request's fields checked: {id, name, version, build, console, app, device, gpu} or {error, status}
+// A request's fields checked: {id, name, version, console, app, device, gpu} or {error, status}
 export function validate(d) {
   if (!d || typeof d !== "object") return { error: "bad json", status: 400 };
   if (d.kind !== "game_request") return { error: "bad kind", status: 400 };
@@ -35,8 +34,7 @@ export function validate(d) {
   if (/(?:content|file):\/\/|(?:^|\s)\/(?:storage|sdcard|data|mnt)\/|\b[a-z]:[\\/]/i.test(raw)) return { error: "bad name", status: 400 };
   const name = line(raw.replace(/\[[^\]]*\]|\{[^}]*\}/g, " ").replace(/\.(nsp|xci|nup|nsz|xcz)$/i, ""), 120);
   const version = line(d.version, 40).replace(/[^0-9A-Za-z.+ \-]/g, "");
-  const build = /^[0-9a-f]{32,64}$/i.test(String(d.build || "")) ? String(d.build).toLowerCase().slice(0, 32) : "";   // anything else is left out, the request goes on
-  return { id, name: name || id, version, build, console: cons, app: line(d.app, 40), device: line(d.device, 80), gpu: line(d.gpu, 80) };
+  return { id, name: name || id, version, console: cons, app: line(d.app, 40), device: line(d.device, 80), gpu: line(d.gpu, 80) };
 }
 
 // The issue's title, with the count (the owner sorts by it)
@@ -51,7 +49,7 @@ export function countOf(title) {
 }
 
 function box(v) {
-  return "```text\nformat: 1\ncategory: game_request\n" + [["game", v.name], ["title_id", v.id], ["console", v.console], ["version", v.version], ...(v.build ? [["build", v.build]] : []), ["app", v.app],
+  return "```text\nformat: 1\ncategory: game_request\n" + [["game", v.name], ["title_id", v.id], ["console", v.console], ["version", v.version], ["app", v.app],
     ["device", v.device], ["gpu", v.gpu]].map(([k, x]) => `${k}: ${String(x).replace(/```/g, "'''")}`).join("\n") + "\n```\n";
 }
 

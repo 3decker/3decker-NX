@@ -2683,7 +2683,6 @@ public final class MainActivity extends Activity {
         String plain;             // an NSP this app does not read (Nsp.Refused): what to tell the player; error is then the technical detail
         boolean switch1;          // 3DECKER-NX: a Switch 1 game (TitleProbe.switch1Only): the Switch 1 side is offered first
         boolean unsupported;      // no profile in this APK
-        String build;             // 3DECKER-NX: of an unsupported game, main's build ID (32 hex digits), null when it could not be read
         boolean dump;             // a dump Prepare starts from (Pack.isDump)
         PackFind.Found pack;      // a pack that plays now or after the automatic shader update (Folders.find), null: none
         DumpLayout.Found found;   // without a pack: the version Prepare would start from, or why it cannot (DumpLayout.find)
@@ -2727,12 +2726,7 @@ public final class MainActivity extends Activity {
                     if (k.found.error != null) { k.error = k.found.error; continue; }
                 }
                 String why = Profile.missing(k.id, single ? null : g.getName());
-                if (why != null) {
-                    k.unsupported = true; k.error = why;
-                    String key = single ? BuildCheck.gameKey(g, k.id) : null;   // 3DECKER-NX: for its request (requestGame); read here, off the main thread
-                    if (key != null) k.build = key.substring(key.lastIndexOf(':') + 1);
-                    continue;
-                }
+                if (why != null) { k.unsupported = true; k.error = why; continue; }
                 k.name = Profile.of(k.id).name;
                 k.dump = Pack.isDump(g);
                 String pp = Folders.pickedPack(this, k.id);
@@ -2772,7 +2766,7 @@ public final class MainActivity extends Activity {
                                 else pickNspKeys(k.game);
                             }).show());
                 } else if (k.plain != null) Ui.explain(this, Tx.s(R.string.home_cannot_use_this_nsp), k.plain, k.error).setPositiveButton(android.R.string.ok, null).show();
-                else if (k.unsupported && S2Hooks.requestGame != null && Profile.otherPrograms(k.id).isEmpty()) requestGame(k.game.getName(), k.id, null, pickedUri != null ? pickedUri.toString() : k.game.getAbsolutePath(), k.build);   // 3DECKER-NX: the app's No profile yet sheet, a Not supported yet card
+                else if (k.unsupported && S2Hooks.requestGame != null && Profile.otherPrograms(k.id).isEmpty()) requestGame(k.game.getName(), k.id, null, pickedUri != null ? pickedUri.toString() : k.game.getAbsolutePath());   // 3DECKER-NX: the app's No profile yet sheet, a Not supported yet card
                 else error(k.error);
                 return;
             }
@@ -3229,7 +3223,7 @@ public final class MainActivity extends Activity {
                             .setMessage(Words.s("tdx_untested_body", "%1$s (%2$s) is not one of the Switch 2 games this app was made and tested for. It can still try it with its general settings, but it may not start or may look wrong.", game.getName(), id))
                             .setPositiveButton(Words.s("tdx_add_anyway", "Import anyway"), (d, w) -> go.run())
                             .setNegativeButton(android.R.string.cancel, null);
-                    if (S2Hooks.requestGame != null) b.setNeutralButton(S2Hooks.t(this, "Request this game"), (d, w) -> requestGame(game.getName(), id, null, null, null));   // 3DECKER-NX: ask for its profile (the app's sheet)
+                    if (S2Hooks.requestGame != null) b.setNeutralButton(S2Hooks.t(this, "Request this game"), (d, w) -> requestGame(game.getName(), id, null, null));   // 3DECKER-NX: ask for its profile (the app's sheet)
                     b.show();
                     return;
                 }
@@ -3239,10 +3233,10 @@ public final class MainActivity extends Activity {
     }
 
     /** 3DECKER-NX: the app's Request this game sheet for this game (S2Hooks.requestGame): version null, the app reads it from the file name; file: the picked
-     *  path or document, so the app keeps a Not supported yet card for it (null: the sheet only); build: main's build ID, null when not known */
-    private void requestGame(String name, String id, String version, String file, String build) {
+     *  path or document, so the app keeps a Not supported yet card for it (null: the sheet only) */
+    private void requestGame(String name, String id, String version, String file) {
         java.util.function.BiConsumer<android.app.Activity, String[]> r = S2Hooks.requestGame;
-        if (r != null) r.accept(this, new String[] {name, id, version, file, build});
+        if (r != null) r.accept(this, new String[] {name, id, version, file});
     }
 
     private boolean keepSwitch1;   // 3DECKER-NX: the next addAll keeps a Switch 1 game here (Add here anyway)

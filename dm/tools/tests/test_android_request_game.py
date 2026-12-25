@@ -27,7 +27,7 @@ class RequestGame(unittest.TestCase):
         main = (S2 / 'MainActivity.java').read_text(encoding='utf-8')
         untested = main[main.index('if (TitleProbe.untested(id)) {'):]
         untested = untested[:untested.index('return;')]
-        self.assertIn('if (S2Hooks.requestGame != null) b.setNeutralButton(S2Hooks.t(this, "Request this game"), (d, w) -> requestGame(game.getName(), id, null, null, null));', untested)
+        self.assertIn('if (S2Hooks.requestGame != null) b.setNeutralButton(S2Hooks.t(this, "Request this game"), (d, w) -> requestGame(game.getName(), id, null, null));', untested)
         self.assertIn('else if (k.unsupported && S2Hooks.requestGame != null && Profile.otherPrograms(k.id).isEmpty()) requestGame(', main)
 
     def test_translated(self):

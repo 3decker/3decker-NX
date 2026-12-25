@@ -84,8 +84,7 @@ Until it is deployed the app's send fails (404) and the app offers the prefilled
 
 ## What it does
 
-The app sends `{kind: "game_request", title_id, name, version, build, console, app, device, gpu}` (`build`, app 1.8.1+: the build ID of the player's copy, only when known; a Worker
-without this change ignores it, so `request.js` has to be deployed again for the issue to show it): the name is the file's name without its extension and without
+The app sends `{kind: "game_request", title_id, name, version, console, app, device, gpu}`: the name is the file's name without its extension and without
 any `[...]` tag (the Worker cleans it again and refuses a path or a document address); no file name, folder, document address or game data is sent.
 The first request of a title ID opens `[Pedido de juego] <name> · <title ID> · 1 jugador` (labels `pedido-juego`, `automatico`) with a data box
 (`category: game_request`). A request from another phone adds a `+1` comment with its own version, phone and GPU and raises the count in the title
