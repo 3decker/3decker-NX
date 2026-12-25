@@ -115,6 +115,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 # PEANUTS: the preparing step guard (vka_psoguard.h)
 	$(B)/t_android_psoguard
 	$(B)/t_android_vidhold   # 3DECKER-NX: the hold and the second copy of a video the game decodes (vka_vidhold.h)
+	$(B)/t_android_cscrash   # 3DECKER-NX: the compute shaders a driver crashed on (vka_cscrash.h)
 	$(B)/t_android_psocrash   # 3DECKER-NX: the pipelines a driver crashed on (vka_psocrash.h)
 # PEANUTS: detached prewarm pause barrier during pp_prepare (vka_pwquiesce.h)
 	$(B)/t_android_pwquiesce
@@ -666,6 +667,10 @@ $(B)/t_android_mapbudget: t_android_mapbudget.c $(VKA)/vka_mapbudget.h | $(B)
 run: $(B)/t_android_vidhold
 $(B)/t_android_vidhold: t_android_vidhold.c $(VKA)/vka_vidhold.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_vidhold.c
+# 3DECKER-NX: compute shaders the driver's compiler crashed on (vka_cscrash.h; vka_pso.c cc_open, cs_build)
+run: $(B)/t_android_cscrash
+$(B)/t_android_cscrash: t_android_cscrash.c $(VKA)/vka_cscrash.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_cscrash.c
 # 3DECKER-NX: pipelines the driver's compiler crashed on in earlier runs (vka_psocrash.h; vka_pso.c px_open, full_pipeline)
 $(B)/t_android_psocrash: t_android_psocrash.c $(VKA)/vka_psocrash.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_psocrash.c

@@ -257,3 +257,5 @@ Mortal Kombat 1 prepares only the programs its draws missed, at any RAM size (dm
 Peanuts Native's open pull request #2799, 5b1e60bfd by aaron4567891-prog, GPL-3.0; its profile key was not taken
 A video the game decodes on its own threads is replayed once they finish it (vka_vidhold.h, vka_worker.c, vka_tex.c in both graphics trees of dm, DM_VK_VIDEO_SETTLE, its test):
 Peanuts Native's open pull request #2797, 6880b478d by aaron4567891-prog, GPL-3.0
+Compute shaders whose compile crashed the driver, remembered by the crash report (vka_cscrash.h and vka_pso.c in both graphics trees of dm, DM_VK_CS_CRASH_SKIP, its test): the idea is
+nx2android's 5d8b2d2d by Tung Pham, MIT; written anew here, with the try without optimization and the forgetting

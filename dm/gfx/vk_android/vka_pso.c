@@ -16,6 +16,7 @@
 #include "vka_pwcost.h"
 #include "vka_zonly.h"   // PEANUTS: DM_VK_DEPTH_ONLY_BLEND
 #include "vka_psoguard.h"   // PEANUTS: the preparing step leaves out a program a killed run ended in, and stops under a MemAvailable floor
+#include "vka_cscrash.h"   // 3DECKER-NX: compute shaders the driver crashed on (dm/host/tests/t_android_cscrash.c)
 #include "vka_psocrash.h"   // 3DECKER-NX: pipelines the driver crashed on in earlier runs
 #include "vka_pwquiesce.h"  // PEANUTS: pause detached vk-prewarm workers during pp_prepare so shader modules can be dropped safely
 #include "vka_psosync.h"   // PEANUTS: the draws that are not skipped while their pipeline is made in the background (vka_gfx_pipeline_now, below)
@@ -28,6 +29,7 @@
 #include <stdio.h>
 #include <unistd.h>
 #include <fcntl.h>
+#include <sys/stat.h>   // 3DECKER-NX: cc_put
 #include <sys/resource.h>
 #include <errno.h>
 #include <time.h>
@@ -634,7 +636,7 @@ static const char *stage_name(VkShaderStageFlagBits b) { return b == VK_SHADER_S
 // Pipelines being made now (whole pipelines, any thread): the watchdog's dump names them (vka_pso_wait_dump), so a stop inside the driver's compiler says which shaders
 // (a frame-pointer backtrace ends in the stripped driver). Slots are claimed with a compare-and-swap; a build that finds none full is simply not listed
 enum { NBUILD = 16 };
-static struct { _Atomic pid_t tid; _Atomic uint64_t t0, vs, fs, px; const char *_Atomic what; } g_build[NBUILD];   // px: 3DECKER-NX, px_hash of a whole pipeline (0: not remembered)
+static struct { _Atomic pid_t tid; _Atomic uint64_t t0, vs, fs, px, cc, cck; const char *_Atomic what; } g_build[NBUILD];   // px: 3DECKER-NX, px_hash of a whole pipeline (0: not remembered); cc, cck: a compute pipeline's vka_cscrash.h record
 static void vka_pso_wait_dump(void) {
     uint64_t t = now_ns(); int n = 0;
     for (int i = 0; i < NBUILD; i++) { pid_t id = atomic_load(&g_build[i].tid); if (!id) continue; n++;
@@ -668,11 +670,41 @@ static uint64_t px_hash(const pstate *P, vka_shader *const sh[VKA_NSTAGE]) {
     h = vkpx_hash(h, P->cb, P->bs.attachmentCount * sizeof *P->cb);
     return h ? h : 1;
 }
+// 3DECKER-NX begin: the compute shaders this driver crashed on in earlier runs (vka_cscrash.h). DM_VK_CS_CRASH_SKIP=0 (restart; default 1) reads and writes nothing
+static char g_cc_path[1100]; static uint64_t g_cc_tag; static vkcc_rec g_cc[VKCC_MAX]; static int g_cc_n; static pthread_once_t g_cc_once = PTHREAD_ONCE_INIT;
+// One record at the end of the file, made with its header when there is none. Called by the crash report too: open, fstat, write and close only
+static int cc_put(uint64_t h, uint64_t kind) {
+    int fd = g_cc_path[0] ? open(g_cc_path, O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0600) : -1; if (fd < 0) return 0;
+    struct stat st; uint64_t w[4] = {VKCC_MAGIC, g_cc_tag, h, kind}; int whole = !fstat(fd, &st) && st.st_size > 0; size_t n = whole ? 16 : 32;
+    int ok = write(fd, whole ? w + 2 : w, n) == (ssize_t)n; close(fd); return ok;
+}
+static void cc_open(void) {
+    if (!VKA_ENV("DM_VK_CS_CRASH_SKIP", 1) || !g_pc_path[0]) return;
+    const char *b = getenv("DM_BUILD_COMMIT"); uint64_t lib = vka_shader_lib_id(), tag = vkpx_hash(VKPX_SEED, b ? b : "", b ? strlen(b) : 0);
+    tag = vkpx_hash(tag, V.props.pipelineCacheUUID, VK_UUID_SIZE); tag = vkpx_hash(tag, &V.props.driverVersion, sizeof V.props.driverVersion); tag = vkpx_hash(tag, &lib, sizeof lib);
+    g_cc_tag = tag; snprintf(g_cc_path, sizeof g_cc_path, "%s.cscrashed", g_pc_path);
+    int fd = open(g_cc_path, O_RDWR | O_CLOEXEC); if (fd < 0) return;   // no crash yet
+    static uint64_t w[VKCC_HEAD + 2 * VKCC_MAX + 2]; ssize_t got = pread(fd, w, sizeof w, 0); size_t words = got > 0 ? (size_t)got / 8 : 0;
+    int n = vkcc_load(w, words, tag, g_cc);
+    if (n >= 0 && (size_t)got != (VKCC_HEAD + 2 * (size_t)n) * 8) (void)!ftruncate(fd, (off_t)((VKCC_HEAD + 2 * (size_t)n) * 8));   // a record cut short
+    close(fd);
+    if (n < 0) { unlink(g_cc_path); VLOG("compute crash memory: forgotten, every compute shader is made again (another app build, driver or shader library, or a full list)"); return; }
+    g_cc_n = n; if (vkcc_any_skip(g_cc, n)) cc_put(0, VKCC_START);
+}
+// What the driver compiles: the shader, the masks its images are retyped with and its subgroup size
+static uint64_t cc_hash(uint64_t key, uint64_t um, uint64_t sm, uint64_t fm, uint64_t h4, uint64_t h2, uint32_t pin) {
+    uint64_t k[7] = {key, um, sm, fm, h4, h2, pin}, h = vkpx_hash(VKPX_SEED, k, sizeof k); return h ? h : 1;
+}
+// 3DECKER-NX end
 // The crash report of a fault inside the driver's compiler: which pipeline this thread was making (the driver is stripped, and its frames carry no frame pointers)
 static void build_explain(void *addr) {
     (void)addr; pid_t me = gettid();
     for (int i = 0; i < NBUILD; i++) if (atomic_load(&g_build[i].tid) == me && g_px_fd >= 0 && atomic_load(&g_build[i].px)) {   // 3DECKER-NX (a signal handler: write only)
         uint64_t h = atomic_load(&g_build[i].px); (void)!write(g_px_fd, &h, sizeof h); }
+    for (int i = 0; i < NBUILD; i++) if (atomic_load(&g_build[i].tid) == me && atomic_load(&g_build[i].cc)) {   // 3DECKER-NX: vka_cscrash.h
+        int plain = atomic_load(&g_build[i].cck) == VKCC_CRASH_PLAIN, ok = cc_put(atomic_load(&g_build[i].cc), plain ? VKCC_CRASH_PLAIN : VKCC_CRASH);
+        fprintf(stderr, "[dm] [vk] compute crash memory: the driver crashed on compute shader %016llx%s, %s\n", (unsigned long long)atomic_load(&g_build[i].vs), plain ? " without optimization too" : "",
+                !ok ? "not noted" : plain ? "left out at the next starts" : "made without optimization at the next start"); }
     for (int i = 0; i < NBUILD; i++) if (atomic_load(&g_build[i].tid) == me)
         fprintf(stderr, "[dm] fault vk: this thread was making a %s: shaders %016llx %016llx\n", atomic_load(&g_build[i].what),
                 (unsigned long long)atomic_load(&g_build[i].vs), (unsigned long long)atomic_load(&g_build[i].fs));
@@ -683,7 +715,7 @@ static void build_reg(void) { crash_set_wait_dump(vka_pso_wait_dump); dm_fault_e
 static int build_begin(const char *what, uint64_t vs, uint64_t fs) {
     static pthread_once_t o = PTHREAD_ONCE_INIT; pthread_once(&o, build_reg);
     for (int i = 0; i < NBUILD; i++) { pid_t z = 0; if (atomic_compare_exchange_strong(&g_build[i].tid, &z, -1)) {
-        atomic_store(&g_build[i].what, what); atomic_store(&g_build[i].vs, vs); atomic_store(&g_build[i].fs, fs); atomic_store(&g_build[i].px, 0); atomic_store(&g_build[i].t0, now_ns()); atomic_store(&g_build[i].tid, gettid()); return i; } }
+        atomic_store(&g_build[i].what, what); atomic_store(&g_build[i].vs, vs); atomic_store(&g_build[i].fs, fs); atomic_store(&g_build[i].px, 0); atomic_store(&g_build[i].cc, 0); atomic_store(&g_build[i].t0, now_ns()); atomic_store(&g_build[i].tid, gettid()); return i; } }
     return -1;
 }
 // Shaders (pre-rasterization or compute keys) whose build took a second (VKPG_HEAVY_MS) or more on this driver, kept beside its pipeline cache (<cache file>.heavy, a hex key
@@ -3151,7 +3183,7 @@ static void cs_build(gval *g, vka_shader *cs, const vka_layout *lay, VkShaderMod
     for (unsigned i = 0; i < cs->e->bind_count; i++) if (cs->b[i].kind == DMSH_VK_KIND_SHARED_SPILL) spill = 1;
     VkComputePipelineCreateInfo ci = {VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO, .flags = spill ? VK_PIPELINE_CREATE_DISPATCH_BASE_BIT : 0, .layout = lay->layout,
         .stage = {VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO, .pNext = pin ? &rsg : NULL, .stage = VK_SHADER_STAGE_COMPUTE_BIT, .module = csm, .pName = "main"}};
-    VkPipeline p = VK_NULL_HANDLE; VkResult r; int over = 0;
+    VkPipeline p = VK_NULL_HANDLE; VkResult r; int over = 0, left = 0;   // left: 3DECKER-NX, not made because this driver crashed on it (over is set too: no pipeline, no note)
     // Shared memory past the device's limit is invalid usage (the driver may refuse, crash or run it with less). The translator keeps a program's shared memory past
     // DMSH_VK_SHARED_MAX in a storage buffer (DMSH_VK_KIND_SHARED_SPILL), and e->shared is then what stays in workgroup memory; a program still over this device's
     // limit (a library built before the spill, or a device under DMSH_VK_SHARED_MAX) is not made and its dispatches are skipped. peanuts-docs/reference/shaders.md "Compute
@@ -3161,9 +3193,26 @@ static void cs_build(gval *g, vka_shader *cs, const vka_layout *lay, VkShaderMod
         r = VK_ERROR_FEATURE_NOT_PRESENT; over = 1;
         static _Atomic int n; if (atomic_fetch_add(&n, 1) < 16) VRED("compute program %016llx takes %u bytes of shared memory, the device at most %u: not made, its dispatches are skipped (the first 16 are logged; the count is in the pipeline line)", (unsigned long long)cs->key, cs->e->shared, smax);
     } else if (!csm) { r = VK_ERROR_INITIALIZATION_FAILED; }
-    else { int bs = build_begin("compute pipeline", cs->key, 0); r = vk.vkCreateComputePipelines(V.dev, g_pc, 1, &ci, NULL, &p); build_end(bs); }
+    else {   // 3DECKER-NX: a shader this driver crashed on is made without optimization, or left out for a number of starts (vka_cscrash.h)
+        pthread_once(&g_cc_once, cc_open);
+        int left_n = 0, retry = 0; uint64_t ch = g_cc_path[0] ? cc_hash(cs->key, umask, smask, fmask, h4mask, h2mask, pin) : 0;
+        enum vkcc_act act = g_cc_n ? vkcc_action(g_cc, g_cc_n, ch, &left_n, &retry) : VKCC_NORMAL;
+        if (act == VKCC_SKIP) {
+            r = VK_ERROR_FEATURE_NOT_PRESENT; over = left = 1;
+            VRED("compute crash memory: compute shader %016llx crashed this driver in earlier runs: left out, tried again after %d more starts (DM_VK_CS_CRASH_SKIP=0: made now)", (unsigned long long)cs->key, left_n);
+        } else {
+            if (act == VKCC_PLAIN) {
+                ci.flags |= VK_PIPELINE_CREATE_DISABLE_OPTIMIZATION_BIT;
+                VLOG("compute crash memory: compute shader %016llx crashed this driver in an earlier run: made without optimization%s", (unsigned long long)cs->key, retry ? ", tried again after being left out" : "");
+            }
+            int bs = build_begin("compute pipeline", cs->key, 0);
+            if (bs >= 0) { atomic_store(&g_build[bs].cck, act == VKCC_PLAIN ? VKCC_CRASH_PLAIN : VKCC_CRASH); atomic_store(&g_build[bs].cc, ch); }
+            r = vk.vkCreateComputePipelines(V.dev, g_pc, 1, &ci, NULL, &p); build_end(bs);
+            if (retry && !r && cc_put(ch, VKCC_WORKED)) VLOG("compute crash memory: compute shader %016llx works now: forgotten, no longer left out", (unsigned long long)cs->key);
+        }
+    }
     pthread_mutex_lock(&g_mu);
-    if (over) { p = VK_NULL_HANDLE; g_ncs_over++; } else if (r) { p = VK_NULL_HANDLE; g_nfail++; } else { g_ncs++; g_made++; if (!prewarm && !async) g_frame_made++; }
+    if (over) { p = VK_NULL_HANDLE; g_ncs_over += !left; } else if (r) { p = VK_NULL_HANDLE; g_nfail++; } else { g_ncs++; g_made++; if (!prewarm && !async) g_frame_made++; }
     { uint64_t dns = now_ns() - t0; g_create_ms += dns / 1e6; if (!prewarm && !async) g_create_ns += dns; }
     __atomic_store_n(&g->p, p, __ATOMIC_RELEASE); __atomic_store_n(&g->busy, 0, __ATOMIC_RELEASE); pthread_cond_broadcast(&g_busy_cv);
     pthread_mutex_unlock(&g_mu);

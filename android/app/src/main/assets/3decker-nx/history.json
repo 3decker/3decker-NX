@@ -2690,6 +2690,24 @@
    ]
   },
   {
+   "id": "1.8.3-sombreador-que-cierra-el-driver",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si el controlador gráfico del teléfono falla al preparar un sombreador de cálculo y cierra el juego, el siguiente inicio lo prepara de otra forma, y si vuelve a fallar lo deja fuera durante 10 inicios para que el juego pueda seguir. Después lo vuelve a intentar, y lo olvida todo al actualizar la app o el controlador. Puede faltar algún efecto mientras tanto. Todavía no se ha probado en un teléfono.",
+    "pt": "Se o driver gráfico do celular falha ao preparar um shader de computação e fecha o jogo, o próximo início o prepara de outra forma, e se falhar de novo o deixa de fora por 10 inícios para que o jogo possa continuar. Depois tenta outra vez, e esquece tudo ao atualizar o app ou o driver. Algum efeito pode faltar enquanto isso. Ainda não foi testado em um celular.",
+    "en": "If the phone's graphics driver crashes while preparing a compute shader and closes the game, the next start prepares it another way, and if it crashes again leaves it out for 10 starts so the game can go on. It then tries again, and forgets everything when the app or the driver is updated. An effect may be missing meanwhile. Not tried on a phone yet."
+   }
+  },
+  {
    "id": "1.8.3-s2-memoria-mapas-huerfanos",
    "version": "1.8.3",
    "date": "-",
