@@ -163,11 +163,11 @@ static int ahb_check(int uncached, char *why, size_t whyn) {
         }
         lost = r == VK_TIMEOUT || r == VK_ERROR_DEVICE_LOST;
     }
-    int ok = !r && vkah_sound(NW, g2c, c2g, remap, atomics);
+    int ok = !r && vkah_sound(NW, g2c, c2g, remap, atomics, kernel);
     if (!remap) snprintf(why, whyn, "a map at a fixed address or mprotect fails");
     else if (r) snprintf(why, whyn, "the GPU's part failed (%d)", r);
     else snprintf(why, whyn, "the CPU saw %d and the GPU %d of %d words, atomics %s, CPU reads take %.1f times normal memory's, the kernel's copies %s", g2c, c2g, (int)NW, atomics ? "work" : "fail",
-                  rn ? (double)rd / (double)rn : 0.0, kernel ? "work" : "fail (cheats and the fps lock do not reach aliased memory)");
+                  rn ? (double)rd / (double)rn : 0.0, kernel ? "work" : "fail");
     if (at != MAP_FAILED) munmap(at, N);
     ahb_settle(&m, N);
     if (!lost) {   // (work the GPU may still run keeps its memory)

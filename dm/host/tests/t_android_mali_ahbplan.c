@@ -13,7 +13,8 @@ int main(void) {
     // Off, or not Arm's driver in the copy mode: as before
     for (int want = 0; want < 3; want++) for (int m = 0; m < 16; m++)
         CK(vkah_applies(want, m & 1, m >> 1 & 1, m >> 2 & 1, m >> 3 & 1) == (want > 0 && m == 9));
-    CK(vkah_sound(16, 16, 16, 1, 1) && !vkah_sound(16, 15, 16, 1, 1) && !vkah_sound(16, 16, 15, 1, 1) && !vkah_sound(16, 16, 16, 0, 1) && !vkah_sound(16, 16, 16, 1, 0) && !vkah_sound(0, 0, 0, 1, 1) && !vkah_sound(16, -1, -1, 1, 1));
+    CK(vkah_sound(16, 16, 16, 1, 1, 1) && !vkah_sound(16, 15, 16, 1, 1, 1) && !vkah_sound(16, 16, 15, 1, 1, 1) && !vkah_sound(16, 16, 16, 0, 1, 1) && !vkah_sound(16, 16, 16, 1, 0, 1) && !vkah_sound(0, 0, 0, 1, 1, 1) && !vkah_sound(16, -1, -1, 1, 1, 1));
+    CK(!vkah_sound(16, 16, 16, 1, 1, 0));   // the kernel cannot read it: not used
     CK(vkah_room(1024) == 64 && vkah_room(4096) == 256 && vkah_room(32768) == VKAH_MAX && vkah_room(~0ull) == VKAH_MAX && vkah_room(0) == 0);
     static vkah_t t; uint64_t B = 0x4000000000ull;
     CK(vkah_ask(&t, B, B + (1 << 20), PG, 0, 0) == VKAH_OFF);

@@ -2223,8 +2223,9 @@ static VkBufferView tbuf_view(const vka_shader *sh, int tid, const vka_res *r, i
         // Unreal Engine fills its particle buffers with buffer copies from a staging buffer: read as the CPU has them at recording, they were the frame before's or what the
         // memory held last, and Octopath Traveler 0's boost level 3 particles drew from garbage)
         if (seg) sp = (vka_span){.buf = (VkBuffer)seg->buf, .off = seg->off + (addr - seg->addr)};   // 3DECKER-NX: into the larger copy
-        if (seg || (vka_scratch(n, al > 16 ? al : 16, &sp) && (vka_tex_gw_read(addr, n, sp.ptr) || cpu_read(addr, sp.ptr, (size_t)n)))) {
-            if (share && !seg) vktb_seg_put(&g_tbseg, addr, n, g_tbc_sub, seq, (void *)sp.buf, sp.off);
+        int known = 0;   // 3DECKER-NX: the copy has the writes recorded so far; one without them (a write that cannot be followed) serves its own binding only
+        if (seg || (vka_scratch(n, al > 16 ? al : 16, &sp) && ((known = vka_tex_gw_read(addr, n, sp.ptr)) || cpu_read(addr, sp.ptr, (size_t)n)))) {
+            if (share && !seg && known) vktb_seg_put(&g_tbseg, addr, n, g_tbc_sub, seq, (void *)sp.buf, sp.off);
             VkBufferViewCreateInfo ci = {VK_STRUCTURE_TYPE_BUFFER_VIEW_CREATE_INFO, .buffer = sp.buf, .format = f, .offset = sp.off, .range = n};
             VkBufferView v = VK_NULL_HANDLE;
             if (!vk.vkCreateBufferView(V.dev, &ci, NULL, &v)) {

@@ -14,8 +14,9 @@ typedef struct {
 // Whether the option means anything on this device: Arm's own driver, in the copy mode, with no other way to share memory. want: DM_VK_AHB_ALIAS
 static inline int vkah_applies(int want, int arm_driver, int placed, int fd_alias, int staging) { return want > 0 && arm_driver && staging && !placed && !fd_alias; }
 // What the self-check found, for buffers of one kind: words the GPU wrote that the CPU read, words the CPU wrote that the GPU read, of nw a round, the worst round of each;
-// remap: a second map at a fixed address and mprotect work; atomics: exclusives and atomics on it work. 1 = usable
-static inline int vkah_sound(int nw, int gpu_to_cpu, int cpu_to_gpu, int remap, int atomics) { return nw > 0 && gpu_to_cpu == nw && cpu_to_gpu == nw && remap && atomics; }
+// remap: a second map at a fixed address and mprotect work; atomics: exclusives and atomics on it work; kernel: process_vm_readv reads it
+// (dm_guest_read_mapped uses it: without it textures with pending writes would upload black). 1 = usable
+static inline int vkah_sound(int nw, int gpu_to_cpu, int cpu_to_gpu, int remap, int atomics, int kernel) { return nw > 0 && gpu_to_cpu == nw && cpu_to_gpu == nw && remap && atomics && kernel; }
 // How many aliases the process's file descriptor limit leaves room for: a quarter of it, four each at most
 static inline int vkah_room(uint64_t nofile) { uint64_t k = nofile / 16; return k > VKAH_MAX ? VKAH_MAX : (int)k; }
 
