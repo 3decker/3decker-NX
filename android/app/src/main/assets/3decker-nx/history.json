@@ -2615,9 +2615,9 @@
     "todas"
    ],
    "text": {
-    "es": "Los ajustes recomendados que son solo para el driver Turnip ahora se aplican cuando tienes un Turnip instalado: la app lo confundía con otro driver. Falta probarlo en un teléfono.",
-    "pt": "Os ajustes recomendados que são só para o driver Turnip agora são aplicados quando você tem um Turnip instalado: o app o confundia com outro driver. Falta testar em um celular.",
-    "en": "Recommended settings meant only for the Turnip driver now apply when you have a Turnip installed: the app took it for another driver. Not tried on a phone yet."
+    "es": "En los aparatos cuyo propio driver del sistema es Turnip, la app ya lo reconoce: muestra su nombre y su versión, y aplica los ajustes recomendados para él desde el primer arranque. Falta probarlo en un aparato.",
+    "pt": "Nos aparelhos cujo próprio driver do sistema é o Turnip, o app agora o reconhece: mostra o nome e a versão dele e aplica os ajustes recomendados para ele desde o primeiro início. Falta testar em um aparelho.",
+    "en": "On devices whose own system driver is Turnip, the app now recognises it: it shows its name and version, and applies the settings recommended for it from the first start. Not tried on a device yet."
    },
    "area": "drivers"
   },
