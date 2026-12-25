@@ -1,0 +1,28 @@
+# Terraria 4.6.0, Unity 2021.3.44f1 IL2CPP, Nintendo SDK 18.3.5, NVN.
+# 3DECKER-NX: profile of seedds/nxnative 43099813 (seedds, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+title_id	0100E46006708000
+program_id	0100E46006708000
+name	Terraria
+ipa	Terraria.ipa
+app_category	public.app-category.games
+
+build	v1638400	4.6.0	main=15e29a146a6155321a724308172b34f5	subsdk0=8a72a4dcbfd375d2952288284259da94	sdk=6075151627016eef437c1312f2e3ed56
+package	v1638400
+shader_versions	v1638400
+
+modules	main subsdk0 sdk
+romfs_marker	Data/resources.resource
+zip_store	.dat:.nro:.resource:.unity3d
+
+# 3DECKER-NX: 1 GiB more than nxnative's: this app's SDK rules leave regions of 1 GB and more aligned to 1 GB, which cost Neon White its last one
+mem_reserve	0x180000000
+mem_alias	0x158000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x1000000
+# Leave space for Unity’s separate world allocations.
+stdalloc_cap	0x40000000
+
+shader_groups	/Data/=data
+shader_note	Terraria shaders
+depth_mode	zero

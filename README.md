@@ -49,7 +49,7 @@
 
 | | |
 |---|---|
-| 🎮 **Switch 1 and Switch 2 in one app** | <!-- games:switch1 -->514<!-- /games --> Switch 1 games (32-bit ones too, from 1.4.3), plus <!-- games:switch2 -->35<!-- /games --> Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). Not all of them are tested: the [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) and *Does my game work?* in the app say which ones are. |
+| 🎮 **Switch 1 and Switch 2 in one app** | <!-- games:switch1 -->533<!-- /games --> Switch 1 games (32-bit ones too, from 1.4.3), plus <!-- games:switch2 -->35<!-- /games --> Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). Not all of them are tested: the [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) and *Does my game work?* in the app say which ones are. |
 | 🕹️ **GameCube, Wii, Wii U and 3DS too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U), and from 1.3.7 [Azahar](https://github.com/azahar-emu/azahar) (Nintendo 3DS), run inside the app: one button on Home, your own game folders. From 1.7.2, **Mario Kart Arcade GP** and **GP 2** (USA) start and have a coin button. |
 | 👾 **Game Boy, Nintendo DS and Nintendo 64** | From 1.7.0, in Consoles › All consoles: Game Boy, Color and Advance (mGBA), Nintendo DS (melonDS DS, with its touch screen) and, as a first test version, Nintendo 64 (mupen64plus-next with paraLLEl-RDP: it needs Vulkan 1.1 and, on an Adreno GPU, an installed Turnip driver). On-screen buttons or a controller, a save state, and covers. From 1.7.2, their own picture settings: stretch or fill the screen, Sharp, LCD and CRT filters, the Nintendo 64's resolution and the Game Boy's colors. |
 | 🎮 **NES and Super Nintendo** | From 1.8.0, in Consoles › All consoles: NES (Nestopia) and Super Nintendo (Supafaust), with on-screen buttons or a controller, three save states, covers and picture settings. No file from the console is needed. Famicom Disk System games and the few Super Nintendo cartridges with a DSP-3, DSP-4, OBC1, S-RTC, SPC7110 or ST01x chip do not run yet. Tried on a Galaxy Z Fold 6 with free homebrew games. |
@@ -164,7 +164,7 @@ The files are on the [releases page](https://github.com/3decker/3decker-NX/relea
 
 ### Our changes, game by game
 
-**Switch 1 and Switch 2 in one app.** 3decker-NX has profiles for **<!-- games:switch1 -->514<!-- /games --> Switch 1 games** (Peanuts Native's, plus the ones below) and **<!-- games:switch2 -->35<!-- /games --> Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
+**Switch 1 and Switch 2 in one app.** 3decker-NX has profiles for **<!-- games:switch1 -->533<!-- /games --> Switch 1 games** (Peanuts Native's, plus the ones below) and **<!-- games:switch2 -->35<!-- /games --> Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
 
 <details>
 <summary><b>The Switch 2 games, with their versions</b></summary>
@@ -335,6 +335,25 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 
 | Game | Title ID | Status |
 |---|---|---|
+| Terraria | `0100E46006708000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (43099813, by seedds; MIT), not tested yet in this app and never run on Android; update 4.6.0 (v1638400) |
+| Vampire Survivors | `010089A0197E4000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (45c10e29, by seedds; MIT), not tested yet in this app and never run on Android; update 1.14.111 (v1572864) |
+| Enter the Gungeon | `01009D60076F6000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (2c959ba6, by seedds; MIT), not tested yet in this app and never run on Android; update 2.1.92 (v983040) |
+| Death's Door | `0100B31015AF8000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (32cbf388, by seedds; MIT), not tested yet in this app and never run on Android; update 1.1.6a (v196608) |
+| Rogue Legacy 2 | `01007DA0134C0000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (8468c5e8, by seedds; MIT), not tested yet in this app and never run on Android; update 1.2.2 (v196608) |
+| Core Keeper | `010070201D1BA000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (db0c6fec, by seedds; MIT), not tested yet in this app and never run on Android; update 1.3.0.5 (v2490368) |
+| Another Crab's Treasure | `0100A21017C42000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (8996f229, by seedds; MIT), not tested yet in this app and never run on Android; update 2.0.001.6 (v655360) |
+| Cat Quest III | `010088501B8F2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (f2121b51, by seedds; MIT), not tested yet in this app and never run on Android; update 1.4.7 (v983040) |
+| Plants vs. Zombies: Replanted for Nintendo Switch™ | `01008C50239BE000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (0dfd81e4, by seedds; MIT), not tested yet in this app and never run on Android; update 1.5.1 (v393216) |
+| SUPER BOMBERMAN R 2 | `0100B87017D94000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (db0c6fec, by seedds; MIT), not tested yet in this app and never run on Android; update 1.3.1 (v327680) |
+| RAIDOU Remastered: The Mystery of the Soulless Army | `01002D601ADBA000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (1b201153, by seedds; MIT), not tested yet in this app and never run on Android; update 1.10 (v262144) |
+| Neva | `01001D301B83A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e1a80b65, by seedds; MIT), not tested yet in this app and never run on Android; update 1.3.4 (v589824) |
+| The Messenger | `0100DC300AC78000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (93c0013e, by seedds; MIT), not tested yet in this app and never run on Android; update 2.0.3 (v589824) |
+| Ultimate Chicken Horse | `0100FCF002A58000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (a7df3fda, by seedds; MIT), not tested yet in this app and never run on Android; update 1.13.13.765 (v1507328) |
+| Sayonara Wild Hearts | `010010A00A95E000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e9a107d7, by seedds; MIT), not tested yet in this app and never run on Android; update 1.3.3 (v458752) |
+| River City Girls 2 | `0100026016320000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (6390cfb0, by seedds; MIT), not tested yet in this app and never run on Android; update 1.1.2 (v458752) |
+| Sifu | `01007B5017A12000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (ec4b28dc, by seedds; MIT), not tested yet in this app and never run on Android; update 0.1 (v393216) |
+| SHIN MEGAMI TENSEI V | `010063B012DC6000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (88e247c1, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072) |
+| Little Nightmares | `01002FC00412C000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (603eeb0f, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.4 (v262144) |
 
 </details>
 

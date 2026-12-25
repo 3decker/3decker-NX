@@ -1,0 +1,30 @@
+# Core Keeper 1.3.0.5, Unity 6000.0.59f2, Nintendo SDK 20.5.21, NVN 55.15.
+# 3DECKER-NX: profile of seedds/nxnative db0c6fec (seedds, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+title_id	010070201D1BA000
+program_id	010070201D1BA000
+name	Core Keeper
+ipa	CoreKeeper.ipa
+app_category	public.app-category.games
+
+build	v2490368	1.3.0.5	main=bc83b2f9e41fb93774cd5478d62a4207	subsdk0=a870a783a09f57256d3630b73485398e	sdk=c668ae02ea221e429677aa61d3dab7c6
+package	v2490368
+shader_versions	v2490368
+
+# subsdk0 supplies NintendoSDK_movie. The shared NRO collector finds Party.nro in RomFS.
+modules	main subsdk0 sdk
+romfs_marker	Data/StreamingAssets/aa/Switch/sfx_assets_all.bundle
+zip_store	.assets:.bundle:.dat:.gzip:.nro:.png:.resource:.ress
+
+# The NPDM declares 16 MiB of system resources, and Unity maps its memory through SDK address regions.
+# 3DECKER-NX: 1 GiB more than nxnative's: this app's SDK rules leave regions of 1 GB and more aligned to 1 GB, which cost Neon White its last one
+mem_reserve	0x180000000
+mem_alias	0x158000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x1000000
+
+# The game selects near-zero depth at NVN initialization.
+depth_mode	zero
+# 3DECKER-NX: fps_target left out: nxnative's Unity frame limit rule (unity_fps.py) is not in this app
+shader_groups	/Data/=data /.nrr/=nrr /Plugins/=plugins
+shader_note	Core Keeper shaders
