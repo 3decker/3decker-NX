@@ -1,6 +1,8 @@
 """Restoring a backup that holds no file, stopped part way (SaveStore.java of both apps): the copy beside the save says that it is complete (.dm-keep), so the next start finishes it. Without
 that, recovery took the copy for one already moved in, and what stage 1 had not deleted yet of the old save stayed, a save in part. SaveStore's own code on the JVM."""
+import os
 import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -32,8 +34,45 @@ class RestoreEmpty {
 }
 '''
 
+LOCKED = '''package dev.nxnative.android;
+import java.io.File;
+import java.nio.file.*;
+class Locked {
+    public static void main(String[] x) throws Exception {   // the start after a restore that was stopped at .pend2, one folder of its copy unreadable (x[1] 1) or readable again (0)
+        File save = Paths.get(x[0], "saves/save").toFile(), copy = Paths.get(x[0], "saves/save.restore").toFile(); String how = "";
+        if (x[1].equals("1") && new File(copy, "d").list() != null) { System.out.println("readable"); return; }
+        try { how = "recovered=" + SaveStore.recover(save); } catch (java.io.IOException e) { how = "refused"; }
+        System.out.println(how + " left=" + SaveStore.pending(save) + " copy=" + copy.exists() + " d=" + new File(save, "d/b").isFile());
+    }
+}
+'''
+
+
+def lock(folder, on):
+    if os.name != 'nt': os.chmod(folder, 0 if on else 0o755); return
+    who = os.environ['USERNAME']
+    subprocess.run(['icacls', str(folder), '/deny' if on else '/remove:d', who + ':(RD)' if on else who], check=True, capture_output=True)
+
 
 class RestoreEmpty(unittest.TestCase):
+    @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
+    def test_a_folder_of_the_copy_that_cannot_be_read_is_not_an_empty_one(self):
+        for app in ('android', 's2/android'):
+            with self.subTest(app), tempfile.TemporaryDirectory() as t:
+                d = Path(t); (d / 'Locked.java').write_text(LOCKED, encoding='utf-8', newline='')
+                b = javarun.run(['javac', '-d', str(d / 'c'), '-sourcepath', str(REPO / app / 'app/src/main/java'), '-implicit:class', str(REPO / app / SRC / 'SaveStore.java'),
+                                 str(d / 'Locked.java')], capture_output=True, text=True); self.assertEqual(b.returncode, 0, b.stderr)
+                saves = d / 'r/saves'; copy = saves / 'save.restore'; (saves / 'save').mkdir(parents=True); (copy / 'd').mkdir(parents=True)
+                (copy / 'a').write_text('new'); (copy / 'd/b').write_text('new b'); (saves / 'save.pend2').write_text(str(copy.absolute()))
+                def start(locked): return javarun.run(['java', '-cp', str(d / 'c'), 'dev.nxnative.android.Locked', str(d / 'r'), locked], capture_output=True, text=True).stdout.strip()
+                lock(copy / 'd', True)
+                try: r = start('1')
+                finally:
+                    if (copy / 'd').exists(): lock(copy / 'd', False)
+                if r == 'readable': self.skipTest('this user reads every folder')
+                self.assertEqual(r, 'refused left=true copy=true d=false')
+                self.assertEqual(start('0'), 'recovered=true left=false copy=false d=true')
+
     @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
     def test_a_stopped_restore_of_a_backup_without_files_is_finished(self):
         for app in ('android', 's2/android'):
