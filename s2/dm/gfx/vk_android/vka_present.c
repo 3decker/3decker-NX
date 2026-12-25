@@ -21,6 +21,7 @@
 #endif
 #include "vka_present_fit.h"
 #include "vka_ovl.h"
+#include "vka_acqwait.h"
 #include "../../host/companion.h"
 #include "../../host/audio_sync.h"
 #include <android/native_window.h>
@@ -68,6 +69,7 @@ static VkImage g_simg[MAXIMG]; static VkSemaphore g_sdone[MAXIMG]; static uint32
 static struct { VkCommandBuffer cb; VkFence fence; VkSemaphore acq; vka_img *held; int submitted, stale_acq; } g_fr[NFRAME];   // submitted: its fence is on the queue. stale_acq: acq was signalled for an image whose present was rejected
 static VkCommandPool g_ppool; static unsigned g_fi;
 static uint64_t g_refresh_ns, g_last_desired, g_drawable_ns;
+static int g_acq_to;   // acquires that timed out in a row (vka_acqwait.h)
 static int g_recreate, g_detached;   // g_detached: the old window's queue work could not be confirmed done, so nothing is presented until the next window
 static struct { uint64_t n; double t; } g_pres[PRING];
 static struct { uint64_t n, ns; } g_filled[PRING];   // when each ticket's frame had every submission handed to the queue (vka_present_fill), for the latency line (timing_poll)
@@ -932,6 +934,11 @@ static int present_one(const pq_item *it, int generated) {
     g_drawable_ns += now_ns() - t0;
     if (r == VK_ERROR_OUT_OF_DATE_KHR) { g_recreate = 1; vka_tex_drop(im); return 0; }
     if (r == VK_SUBOPTIMAL_KHR) suboptimal();   // presented this once; the next present recreates when the size or the rotation changed
+    if (vka_acq_timeout(&g_acq_to, r == VK_TIMEOUT)) {   // the presentation engine gives no image back: a new swapchain at the next present (vka_acqwait.h)
+        static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VRED("vkAcquireNextImageKHR timed out %d times in a row: a new swapchain", VKA_ACQ_TIMEOUTS);
+        g_recreate = 1;
+    }
+    if (r == VK_ERROR_DEVICE_LOST) vka_device_lost("vkAcquireNextImageKHR");
     if (r && r != VK_SUBOPTIMAL_KHR) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VRED("vkAcquireNextImageKHR %d", r); vka_tex_drop(im); return 0; }
     vk.vkResetFences(V.dev, 1, &g_fr[k].fence); g_fr[k].submitted = 0;
     VkCommandBuffer cb = g_fr[k].cb; vk.vkResetCommandBuffer(cb, 0);

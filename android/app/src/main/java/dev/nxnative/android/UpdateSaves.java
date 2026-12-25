@@ -105,6 +105,9 @@ final class UpdateSaves {
         File out = new File(dir, name(version, stamp)), part = new File(dir, out.getName() + ".part");
         try {
             if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot make " + dir);
+            // a copy Android ended in the middle (up to CAP bytes): no list shows it, so nothing would ever delete it
+            File[] cut = dir.listFiles((d, n) -> n.endsWith(".part") && stamp(n.substring(0, n.length() - 5)) != null);
+            if (cut != null) for (File f : cut) f.delete();
             long[] done = new long[2];
             try (ZipOutputStream z = new ZipOutputStream(new FileOutputStream(part))) {
                 byte[] buf = new byte[1 << 16];
@@ -124,7 +127,7 @@ final class UpdateSaves {
         z.putNextEntry(new ZipEntry(prefix));
         z.closeEntry();
         File[] l = dir.listFiles();
-        if (l == null) return;
+        if (l == null) throw new IOException("cannot list " + dir);   // never a backup that says it is whole and is not
         Arrays.sort(l);
         for (File f : l) {
             if (Files.isSymbolicLink(f.toPath())) continue;

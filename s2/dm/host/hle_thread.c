@@ -515,6 +515,7 @@ static void qos_apply(thr_t *t) {   // on the thread itself, holding G (prio and
 // A host helper thread (audio notify / silent sink, vsync, movie decode) created from a guest thread inherits that thread's class; under DM_QOS_MAP it sets its own instead
 void dm_host_helper_qos(plat_qos_t q) { if (g_qos_map) plat_qos_set_self(q); }
 static const char *thr_name(thr_t *t, char *buf, size_t n);
+static void thr_free(thr_t *t);
 static void *thread_main(void *p) {
     thr_t *t = p;
     pthread_setspecific(g_keythr, t);
@@ -527,7 +528,9 @@ static void *thread_main(void *p) {
     crash_thread_init();
     guest_thread_init(); guest_thread_set_id(t->id);
     guest_gate_stack(1);   // the guest runs on its own stack from dm_thread_enter on: this pthread's stack below this frame is where its SVCs run
-    pthread_mutex_lock(&G); while (!t->started) pthread_cond_wait(&t->cv, &G); t->entered = 1; pthread_mutex_unlock(&G);
+    pthread_mutex_lock(&G); while (!t->started && !t->exited) pthread_cond_wait(&t->cv, &G);
+    if (!t->started) { pthread_setspecific(g_keythr, NULL); thr_free(t); pthread_mutex_unlock(&G); return NULL; }   // closed before StartThread (CloseHandle), as the Switch 1 host
+    t->entered = 1; pthread_mutex_unlock(&G);
     // The guest has named the thread before StartThread. Use the full name before the platform truncates it.
     char nb[48], hn[64];
     const char *name = thr_name(t, nb, sizeof nb);
@@ -1597,6 +1600,7 @@ static int svc_thread_impl(int num, uint64_t *regs) {
             g_h[i].type = O_FREE; g_h[i].obj = NULL;
             t->closed = 1;
             if (t->exited) thr_free(t);
+            else if (!t->started) { t->exited = 1; pthread_cond_signal(&t->cv); }   // never started: its pthread frees it (thread_main)
         }
         pthread_mutex_unlock(&G);
         regs[0] = 0; return 1;

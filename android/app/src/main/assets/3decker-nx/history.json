@@ -2783,6 +2783,25 @@
    ]
   },
   {
+   "id": "1.8.3-sonido-avisos-juntos",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch1",
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Sonido: si el teléfono se atrasa un momento, el juego vuelve a recibir un aviso por cada trozo de sonido que terminó, y un juego que espera el primer aviso para empezar a sonar ya lo recibe. No sabemos a qué juegos nuestros les pasaba y todavía no se ha probado en un teléfono.",
+    "pt": "Som: se o telefone se atrasa por um momento, o jogo volta a receber um aviso por cada trecho de som que terminou, e um jogo que espera o primeiro aviso para começar a tocar agora o recebe. Não sabemos com quais jogos nossos isso acontecia e ainda não foi testado em um telefone.",
+    "en": "Sound: when the phone falls behind for a moment, the game is told again about each piece of sound that ended, and a game that waits for the first notice before it plays anything now gets it. We do not know which of our games it happened to; not tried on a phone yet."
+   }
+  },
+  {
    "id": "1.8.3-sombreador-que-cierra-el-driver",
    "version": "1.8.3",
    "date": "-",
@@ -2819,6 +2838,60 @@
    }
   },
   {
+   "id": "1.8.3-s2-partida-mezclada",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Partidas de Switch 2: si el teléfono falla dos veces seguidas mientras el juego guarda (por ejemplo, sin espacio), el siguiente guardado ya no mezcla archivos viejos y nuevos. Lo repetimos en una prueba en la computadora; todavía no se ha probado en un teléfono.",
+    "pt": "Jogos salvos de Switch 2: se o telefone falha duas vezes seguidas enquanto o jogo salva (por exemplo, sem espaço), o salvamento seguinte não mistura mais arquivos velhos e novos. Repetimos isso em um teste no computador; ainda não foi testado em um telefone.",
+    "en": "Switch 2 saves: when the phone fails twice in a row while the game saves (no space left, for example), the next save no longer mixes old and new files. We reproduced it in a test on the computer; not tried on a phone yet."
+   }
+  },
+  {
+   "id": "1.8.3-s2-partida-lista-cortada",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un fallo del almacenamiento mientras se guarda ya no deja fuera una parte de la partida en los juegos de Switch 2: si la carpeta no se puede leer entera, la app no reemplaza la partida anterior. No sabemos de nadie a quien le haya pasado; lo encontramos revisando el código. Todavía no se ha probado en un teléfono.",
+    "pt": "Uma falha do armazenamento durante o salvamento não deixa mais uma parte do progresso de fora nos jogos de Switch 2: se a pasta não pode ser lida inteira, o app não substitui o salvamento anterior. Não sabemos de ninguém com quem tenha acontecido; encontramos ao revisar o código. Ainda não foi testado em um telefone.",
+    "en": "A storage error while saving no longer leaves out part of the save in Switch 2 games: if the folder cannot be read whole, the app does not replace the earlier save. We know of nobody it happened to; we found it by reviewing the code. Not tried on a phone yet."
+   }
+  },
+  {
+   "id": "1.8.3-s2-pantalla-1fps",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En los juegos de Switch 2, si la pantalla deja de devolver imágenes, la app la vuelve a crear en vez de quedarse a 1 imagen por segundo hasta cerrar el juego. Los juegos de Switch 1 ya lo tenían. No sabemos de nadie a quien le haya pasado en Switch 2. Todavía no se ha probado en un teléfono.",
+    "pt": "Nos jogos de Switch 2, se a tela para de devolver imagens, o app a cria de novo em vez de ficar a 1 imagem por segundo até fechar o jogo. Os jogos de Switch 1 já tinham isso. Não sabemos de ninguém com quem tenha acontecido no Switch 2. Ainda não foi testado em um telefone.",
+    "en": "In Switch 2 games, when the screen stops giving images back, the app makes it again instead of staying at 1 frame per second until the game is closed. Switch 1 games already had this. We know of nobody it happened to on Switch 2. Not tried on a phone yet."
+   }
+  },
+  {
    "id": "1.8.3-s2-objetos-ocultos-conteo",
    "version": "1.8.3",
    "date": "-",
@@ -2852,6 +2925,24 @@
     "es": "Con el driver del sistema de Qualcomm, los juegos de Switch 2 también liberan la memoria de video que ya habían soltado. Es el mismo arreglo que ya tenían los de Switch 1. Falta confirmarlo en un teléfono.",
     "pt": "Com o driver do sistema da Qualcomm, os jogos de Switch 2 também liberam a memória de vídeo que já tinham soltado. É a mesma correção que os de Switch 1 já tinham. Falta confirmar em um celular.",
     "en": "With Qualcomm's system driver, Switch 2 games also free the video memory they had already released. It is the same fix Switch 1 games already had. Not confirmed on a phone yet."
+   }
+  },
+  {
+   "id": "1.8.3-s2-lista-dibujo-ajena",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un juego de Switch 2 ya no se cierra cuando una lista de dibujo apunta a memoria que el juego ya usó para otra cosa: esa lista termina ahí y falta lo que iba a dibujar. Es la protección que los juegos de Switch 1 ya tenían por Super Mario Party Jamboree. Todavía no se ha probado en un teléfono.",
+    "pt": "Um jogo de Switch 2 não fecha mais quando uma lista de desenho aponta para memória que o jogo já usou para outra coisa: essa lista termina ali e falta o que ia desenhar. É a proteção que os jogos de Switch 1 já tinham por causa de Super Mario Party Jamboree. Ainda não foi testado em um telefone.",
+    "en": "A Switch 2 game no longer closes when a drawing list points at memory the game has already used for something else: that list ends there and what it would have drawn is missing. Switch 1 games already had this protection because of Super Mario Party Jamboree. Not tried on a phone yet."
    }
   },
   {
@@ -3048,6 +3139,22 @@
    ]
   },
   {
+   "id": "1.8.3-partida-restaurar-lista-cortada",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Restaurar o importar una partida ya no puede dar por terminada una copia que el almacenamiento no dejó leer: la app se detiene, guarda las dos versiones y lo termina la próxima vez. No sabemos de nadie a quien le haya pasado; lo encontramos revisando el código. Todavía no se ha probado en un teléfono.",
+    "pt": "Restaurar ou importar um salvamento não pode mais dar por terminada uma cópia que o armazenamento não deixou ler: o app para, guarda as duas versões e termina na próxima vez. Não sabemos de ninguém com quem tenha acontecido; encontramos ao revisar o código. Ainda não foi testado em um telefone.",
+    "en": "Restoring or importing a save can no longer take a copy the storage did not let the app read as finished: the app stops, keeps both versions and finishes it the next time. We know of nobody it happened to; we found it by reviewing the code. Not tried on a phone yet."
+   }
+  },
+  {
    "id": "1.8.3-opinion-no-se-pierde",
    "version": "1.8.3",
    "date": "-",
@@ -3165,6 +3272,24 @@
     854,
     505
    ]
+  },
+  {
+   "id": "1.8.3-memoria-hilos-terminados",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos de Switch 1 que abren y cierran hilos sin parar ya devuelven al teléfono la memoria de cada hilo que termina. Los de Switch 2 ya lo hacían. No está medido y todavía no se ha probado en un teléfono.",
+    "pt": "Os jogos de Switch 1 que abrem e fecham threads sem parar agora devolvem ao telefone a memória de cada thread que termina. Os de Switch 2 já faziam isso. Não foi medido e ainda não foi testado em um telefone.",
+    "en": "Switch 1 games that keep starting and ending threads now give the memory of each ended thread back to the phone. Switch 2 games already did. Not measured, and not tried on a phone yet."
+   }
   },
   {
    "id": "1.8.3-memoria-32-bits-espacio-android",
@@ -3350,6 +3475,22 @@
     "en": "One tap to use your driver in the other consoles. In Settings › GPU driver you pick which ones; where you already chose a driver nothing changes, and you can undo it."
    },
    "area": "drivers"
+  },
+  {
+   "id": "1.8.3-copia-partidas-incompleta",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La copia de tus partidas antes de actualizar, y Exportar todas las partidas, ya no dicen que están completas si una carpeta no se pudo leer: ahora avisan. También se borra la copia a medias que quedaba ocupando espacio si Android cerraba la app. Todavía no se ha probado en un teléfono.",
+    "pt": "A cópia dos seus salvamentos antes de atualizar, e Exportar todos os salvamentos, não dizem mais que estão completas se uma pasta não pôde ser lida: agora avisam. Também é apagada a cópia pela metade que ficava ocupando espaço se o Android fechava o app. Ainda não foi testado em um telefone.",
+    "en": "The copy of your saves before an update, and Export all saves, no longer say they are complete when a folder could not be read: they now tell you. The half-made copy that kept taking space when Android closed the app is deleted too. Not tried on a phone yet."
+   }
   },
   {
    "id": "1.8.3-consolas-clasicas-guardado-periodico",
