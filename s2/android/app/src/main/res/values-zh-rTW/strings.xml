@@ -1246,6 +1246,7 @@
     <string name="prepare_gb_close_other_apps_then">" GB）。請關閉其他應用程式，然後點按“重試”。"</string>
     <string name="prepare_times_most_likely_for_lack">" 次，很可能是記憶體不足（最多需要 "</string>
     <string name="prepare_was_stopped_by_android">" 被 Android 停止了 "</string>
+    <string name="prepare_step_stopped">" 已停止。"</string>
     <string name="prepare_stopped_because_of_an_error">" 因應用程式內的錯誤而停止。點按“重試”。如果再次停止，“詳情”中有該錯誤。"</string>
     <string name="prepare_tap_retry_if_it_stops">" 點按“重試”。如果再次停止，“詳情”中有記錄檔。"</string>
     <string name="prepare_your_dump_s_shaders_are_2">" 你的傾印中的著色器與此應用程式對該遊戲版本所期望的不一致。如果你已重新傾印遊戲，請點按“重試”。"</string>

@@ -11,6 +11,7 @@ SRC = Path(__file__).resolve().parents[3] / 'android/app/src'
 # (pattern, what to use instead)
 BAD = [
     (re.compile(r'(?<!Files)\.(readAllBytes|readNBytes)\s*\('), 'Streams.readAll / Streams.readUpTo (InputStream.readAllBytes is API 33 on Android)'),
+    (re.compile(r'\bin\.transferTo\s*\('), 'a read loop (InputStream.transferTo is API 33 on Android)'),
     (re.compile(r'getParcelable(Extra)?\([^;]*\.class\)|getSerializable(Extra)?\([^;]*\.class\)|getParcelableArrayListExtra\([^;]*\.class\)'), 'the untyped call below API 33'),
     (re.compile(r'RECEIVER_NOT_EXPORTED|RECEIVER_EXPORTED'), 'registerReceiver without the flag below API 33'),
     (re.compile(r'\bLocaleManager\b'), 'a guard: no per-app language below API 33'),

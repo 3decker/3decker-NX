@@ -84,6 +84,12 @@ enum { NXHOST_CTRL_CANCEL = 0, NXHOST_CTRL_OK = 1, NXHOST_CTRL_JOIN_TOUCH = 2 };
 NXHOST_API void nxhost_ctrl_button(int what);
 int android_controller_support(const void *arg, int *count);   // host-internal (front_android.c): -2 without a callback
 
+// ---- A save not written (front_save_failed, hle_fs.c) ----
+// Optional. The host calls fn(ctx, err) once a run, the first time a save commit is refused or a save mounts read-only (err = the first failing errno, ENOSPC = 28
+// for a full storage). It is called on the game thread: fn must return at once and never call back into the host
+typedef void (*nxhost_save_failed_fn)(void *ctx, int err);
+NXHOST_API void nxhost_save_failed_callback(nxhost_save_failed_fn fn, void *ctx);
+
 // ---- Lifecycle ----
 // event: 0 onPause, 1 onStop, 2 onStart (after onStop), 3 onResume, 4 pause, 5 continue, 6 process stopping, 7 wait for the pipeline cache's save (the suspend starts it; returns once
 // it is on disk, 3 s at most; no change of suspension). The app is suspended while it is stopped (1 until 2) or paused (4 until 5):

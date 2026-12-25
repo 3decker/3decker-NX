@@ -1264,6 +1264,7 @@
     <string name="prepare_gb_close_other_apps_then">" GB). Chiudi le altre app, poi tocca «Riprova»."</string>
     <string name="prepare_times_most_likely_for_lack">" volte, molto probabilmente per mancanza di memoria (ne servono fino a "</string>
     <string name="prepare_was_stopped_by_android">" è stato fermato da Android "</string>
+    <string name="prepare_step_stopped">" si è fermato."</string>
     <string name="prepare_stopped_because_of_an_error">" si è fermato a causa di un errore nell'app. Tocca «Riprova». Se si ferma di nuovo, «Dettagli» contiene l'errore."</string>
     <string name="prepare_tap_retry_if_it_stops">" Tocca «Riprova». Se si ferma di nuovo, «Dettagli» contiene il log."</string>
     <string name="prepare_your_dump_s_shaders_are_2">" Gli shader del tuo dump non sono quelli che questa app si aspetta per questa versione del gioco. Se hai rifatto il dump del gioco, tocca «Riprova»."</string>

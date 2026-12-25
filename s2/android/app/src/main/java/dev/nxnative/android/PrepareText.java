@@ -57,7 +57,7 @@ final class PrepareText {
     static Failure toolStopped(String step, int code, String lastRed, String log, boolean generated) {
         String red = lastRed == null ? "" : lastRed.replaceFirst("^\\[RED\\]\\s*", "").trim();
         String detail = step + ": exit code " + code + (red.isEmpty() ? "" : "\n" + red) + (log == null ? "" : "\nLog: " + log);
-        String what = step + " stopped.";
+        String what = step + Words.s("prepare_step_stopped", " stopped.");
         if (red.startsWith(XLATE_MISMATCH))
             return new Failure(what + " " + XLATE_MISMATCH_TEXT(), detail, FIX_UPDATE);
         if (red.contains("MemoryError") || red.contains("out of memory") || code == 137)

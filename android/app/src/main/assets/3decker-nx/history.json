@@ -2435,6 +2435,23 @@
    }
   },
   {
+   "id": "1.8.1-trucos-valores",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los valores que escribes en los trucos ya no se pierden si la memoria está llena o el juego se cierra justo en ese momento. Vale para juegos de Switch y Switch 2.",
+    "pt": "Os valores que você digita nos truques não se perdem mais se o armazenamento está cheio ou o jogo fecha bem naquele momento. Vale para jogos de Switch e Switch 2.",
+    "en": "The values you type into cheats are no longer lost when the storage is full or the game closes at that very moment. For Switch and Switch 2 games."
+   },
+   "area": "ajustes"
+  },
+  {
    "id": "1.8.1-totk-switch2-shaders-videos",
    "version": "1.8.1",
    "date": "-",
@@ -2470,6 +2487,151 @@
     "pt": "A torcida não deve mais sumir nem piscar durante as partidas. Dá para desligar na página do jogo, com «Correção da torcida». Não é preciso preparar o jogo de novo. Falta testar em um celular.",
     "en": "The crowd should no longer vanish or flicker during matches. It can be turned off on the game's page, with «Crowd fix». The game does not need to be prepared again. Still to be tried on a phone."
    }
+  },
+  {
+   "id": "1.8.1-s2-teclado-cancelar",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si cierras el teclado de un juego sin aceptar, el juego recibe un texto vacío y no restos de memoria. Falta probarlo en un teléfono.",
+    "pt": "Se você fecha o teclado de um jogo sem aceitar, o jogo recebe um texto vazio e não restos de memória. Falta testar em um telefone.",
+    "en": "If you close a game's keyboard without accepting, the game gets an empty text and not leftovers of memory. Not tested on a phone yet."
+   },
+   "area": "controles"
+  },
+  {
+   "id": "1.8.1-s2-restaurar-apagon",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Restaurar una partida es más seguro si el teléfono se apaga a la mitad: la app anota en el almacenamiento por dónde iba antes de borrar nada, y termina al volver a abrirla. Falta probarlo en un teléfono.",
+    "pt": "Restaurar um jogo salvo é mais seguro se o telefone desligar no meio: o app anota no armazenamento em que ponto estava antes de apagar qualquer coisa, e termina ao ser aberto de novo. Falta testar em um telefone.",
+    "en": "Restoring a save is safer if the phone turns off halfway: the app notes on the storage where it was before it deletes anything, and finishes when you open it again. Not tested on a phone yet."
+   },
+   "area": "partidas"
+  },
+  {
+   "id": "1.8.1-s2-partida-aviso",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si un juego no pudo guardar, por ejemplo con el teléfono lleno, la app te avisa en la pantalla con el motivo. Antes fallaba en silencio. Tu último guardado se conserva. Falta probarlo en un teléfono.",
+    "pt": "Se um jogo não conseguiu salvar, por exemplo com o telefone cheio, o app avisa na tela com o motivo. Antes falhava em silêncio. Seu último salvamento é mantido. Falta testar em um telefone.",
+    "en": "If a game could not save, for example with the phone full, the app tells you on the screen and why. It failed silently before. Your last save is kept. Not tested on a phone yet."
+   },
+   "area": "partidas"
+  },
+  {
+   "id": "1.8.1-s2-espera-imagen",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La imagen ya no debería quedarse parada por una espera mal calculada al mostrar un cuadro. Falta probarlo en un teléfono.",
+    "pt": "A imagem não deve mais ficar parada por uma espera mal calculada ao mostrar um quadro. Falta testar em um telefone.",
+    "en": "The picture should no longer stand still because of a wait that was worked out wrong when a frame is shown. Not tested on a phone yet."
+   },
+   "area": "app",
+   "driver": "Turnip"
+  },
+  {
+   "id": "1.8.1-s2-aviso-idioma",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Switch 2: cuando la preparación se detiene, el aviso sale entero en tu idioma. Antes mezclaba palabras en inglés.",
+    "pt": "Switch 2: quando a preparação para, o aviso aparece inteiro no seu idioma, e sete textos que faltavam em português já estão traduzidos.",
+    "en": "Switch 2: when preparing stops, the notice is all in your language. It mixed in English words before."
+   },
+   "area": "idioma"
+  },
+  {
+   "id": "1.8.1-s2-android12",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos de Switch 2 con perfil propio ya pueden arrancar en Android 12: la app usaba una función que solo existe desde Android 13 y se cerraba. Falta probarlo en un teléfono con Android 12.",
+    "pt": "Os jogos de Switch 2 com perfil próprio já podem iniciar no Android 12: o app usava uma função que só existe a partir do Android 13 e fechava. Falta testar em um telefone com Android 12.",
+    "en": "Switch 2 games with a profile of their own can now start on Android 12: the app used a function that exists only from Android 13 on, and closed. Not tested on an Android 12 phone yet."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "1.8.1-retro-partida-aviso",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app te avisa si no pudo escribir la partida de una consola clásica, por ejemplo con el teléfono lleno. Antes fallaba en silencio. Vale para Game Boy, DS, NES, Super Nintendo, Sega, PlayStation y Nintendo 64.",
+    "pt": "O app avisa se não conseguiu gravar o jogo salvo de um console clássico, por exemplo com o telefone cheio. Antes falhava em silêncio. Vale para Game Boy, DS, NES, Super Nintendo, Sega, PlayStation e Nintendo 64.",
+    "en": "The app tells you when it could not write the save of a classic console, for example with the phone full. It failed silently before. For Game Boy, DS, NES, Super Nintendo, Sega, PlayStation and Nintendo 64."
+   },
+   "area": "partidas"
+  },
+  {
+   "id": "1.8.1-retro-boton-pegado",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con mando, el personaje ya no sigue caminando solo al cerrar el menú de pausa. Vale para Game Boy, DS, NES, Super Nintendo, Sega, PlayStation y Nintendo 64. Falta probarlo en un teléfono.",
+    "pt": "Com controle, o personagem não continua andando sozinho ao fechar o menu de pausa. Vale para Game Boy, DS, NES, Super Nintendo, Sega, PlayStation e Nintendo 64. Falta testar em um telefone.",
+    "en": "With a controller, the character no longer keeps walking on its own after the pause menu closes. For Game Boy, DS, NES, Super Nintendo, Sega, PlayStation and Nintendo 64. Not tested on a phone yet."
+   },
+   "area": "consolas"
   },
   {
    "id": "1.8.1-preparar-graficos-memoria-llena",
@@ -2540,6 +2702,40 @@
    ]
   },
   {
+   "id": "1.8.1-pedido-build-id",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al pedir un juego sin perfil, la solicitud incluye el identificador de compilación (build ID) de tu copia cuando la app puede leerlo. Lo ves en la ventana antes de enviarla. Falta probarlo en un teléfono.",
+    "pt": "Ao pedir um jogo sem perfil, o pedido inclui o identificador de compilação (build ID) da sua cópia quando o app consegue lê-lo. Você o vê na janela antes de enviar. Falta testar em um telefone.",
+    "en": "When you request a game without a profile, the request includes the build ID of your copy when the app can read it. You see it in the window before you send it. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.8.1-partidas-copia-aviso",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Respaldar o restaurar una partida de Switch 2 ya no dice que salió bien cuando falló. Si doblas el teléfono mientras tanto, la app no se cierra y un aviso te cuenta el resultado; lo mismo al exportar o importar un paquete. Falta probarlo en un teléfono.",
+    "pt": "Fazer backup ou restaurar um jogo salvo de Switch 2 não diz mais que deu certo quando falhou. Se você dobrar o telefone nesse meio-tempo, o app não fecha e um aviso conta o resultado; o mesmo ao exportar ou importar um pack. Falta testar em um telefone.",
+    "en": "Backing up or restoring a Switch 2 save no longer says it went well when it failed. If you fold the phone meanwhile, the app does not close and a notice tells you the result; the same when a pack is exported or imported. Not tested on a phone yet."
+   },
+   "area": "partidas"
+  },
+  {
    "id": "1.8.1-no-mans-sky-buscar-shaders",
    "version": "1.8.1",
    "date": "-",
@@ -2594,6 +2790,23 @@
     "pt": "O jogo não deve mais fechar ao continuar a partida nem ao entrar em uma fase: preparava ao mesmo tempo duas partes que precisam uma da outra. A correção procura o seu lugar ao preparar o jogo e, se não o encontra, não muda nada. Pede uma atualização rápida do jogo preparado (alguns minutos); os shaders são mantidos. Ainda não foi testado em um telefone.",
     "en": "The game should no longer close when you continue or enter a stage: it prepared two parts at once that need each other. The fix looks for its place while the game is prepared and changes nothing when it does not find it. Asks for a quick update of the prepared game (a few minutes); the shaders are kept. Not tried on a phone yet."
    }
+  },
+  {
+   "id": "1.8.1-informe-preparar",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si Preparar se detiene y mandas un informe, la app pregunta qué pasó con respuestas para tocar (puedes omitirla). Si hay una versión más nueva de la app, lo dice antes de enviar, con un botón para verla. Falta probarlo en un teléfono.",
+    "pt": "Se o Preparar parar e você enviar um relato, o app pergunta o que aconteceu com respostas para tocar (você pode pular). Se houver uma versão mais nova do app, ele avisa antes do envio, com um botão para vê-la. Falta testar em um telefone.",
+    "en": "When Prepare stops and you send a report, the app asks what happened, with answers to tap (you can skip it). If a newer version of the app is out, it says so before you send, with a button to see it. Not tested on a phone yet."
+   },
+   "area": "app"
   },
   {
    "id": "1.8.1-guardado-pausa-mas-corta",

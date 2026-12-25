@@ -296,7 +296,7 @@ public final class Folders {
                         try {
                             copyTree(old, dir);
                         } catch (IOException | RuntimeException e) {
-                            err = e.getMessage();
+                            err = e.getMessage() != null ? e.getMessage() : e.toString();   // 3DECKER-NX: an exception without a message is not a success
                         }
                         String fe = err;
                         a.runOnUiThread(() -> {

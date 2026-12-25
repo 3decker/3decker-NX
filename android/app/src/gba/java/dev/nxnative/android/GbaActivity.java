@@ -658,7 +658,21 @@ public final class GbaActivity extends ComponentActivity {
         w.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
     }
 
-    @Override public void onWindowFocusChanged(boolean focus) { super.onWindowFocusChanged(focus); if (focus) immersive(); }
+    @Override public void onWindowFocusChanged(boolean focus) { super.onWindowFocusChanged(focus); if (focus) immersive(); else letGo(); }
+
+    private final RetroKeys held = new RetroKeys();
+
+    /** The controller's buttons, cross and sticks at rest: what is let go from now on is told to another window (RetroKeys) */
+    private void letGo() {
+        if (view == null) return;
+        held.letGo(k -> view.sendKeyEvent(KeyEvent.ACTION_UP, k, 0));
+        if (crossX != 0 || crossY != 0) { crossX = crossY = 0; view.sendMotionEvent(GLRetroView.MOTION_SOURCE_DPAD, 0, 0, 0); }
+        if (!held.axesLetGo() || !ps1) return;
+        view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_LEFT, 0, 0, 0);
+        view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_RIGHT, 0, 0, 0);
+        trigger(0, 0, KeyEvent.KEYCODE_BUTTON_L2);
+        trigger(1, 0, KeyEvent.KEYCODE_BUTTON_R2);
+    }
 
     /** The game's bytes: the file itself, or a .zip's first entry of this console (a cartridge is 32 MB at most) */
     private byte[] readGame() throws IOException {
@@ -699,7 +713,8 @@ public final class GbaActivity extends ComponentActivity {
         try {
             byte[] now = view.serializeSRAM(false);
             if (sega && battery.bytes() == null && DiscFiles.blank(now)) return;   // 3DECKER-NX: a cartridge without a battery: the core hands over empty memory
-            battery.write(now);
+            boolean written = battery.write(now);
+            play.battery(now, written);
         } catch (RuntimeException e) { Log.w(TAG, "battery save: " + e); }
     }
 
@@ -859,7 +874,9 @@ public final class GbaActivity extends ComponentActivity {
                     showPads(false);
                     byController = true;
                 }
-                view.sendKeyEvent(e.getAction(), sega ? segaKey(k, sixButtons()) : ps1 ? ps1Key(k) : retroKey(k), 0);
+                int to = sega ? segaKey(k, sixButtons()) : ps1 ? ps1Key(k) : retroKey(k);
+                held.sent(e.getAction() == KeyEvent.ACTION_DOWN, to);
+                view.sendKeyEvent(e.getAction(), to, 0);
             }
             return true;
         }
@@ -872,6 +889,7 @@ public final class GbaActivity extends ComponentActivity {
 
     @Override public boolean dispatchGenericMotionEvent(MotionEvent e) {
         if (view != null && !menuOpen && (e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK && e.getAction() == MotionEvent.ACTION_MOVE) {
+            held.axesSent();
             // the hat, else the left stick past half its travel, as the cross
             float x = e.getAxisValue(MotionEvent.AXIS_HAT_X), y = e.getAxisValue(MotionEvent.AXIS_HAT_Y);
             if (ps1) {   // 3DECKER-NX: the sticks are the console's own (in a game that does not know them the core makes the left one the cross); some controllers' L2 and R2 are axes only

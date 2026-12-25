@@ -75,6 +75,15 @@ static int swkbd_init_text_ok(const uint8_t *arg, int work_off, int32_t ioff, in
 // Lichii 4ad2ab0f90 / 0c806a781b ("am: keep UTF-8 for Pokopia's 0x530-byte software keyboard config"); its text-check part has no counterpart here (no text check is
 // served). Behaviour reimplemented, no Lichii code copied
 static int swkbd_force_utf8(void) { const char *e = getenv("DM_SWKBD_UTF8"); return e && *e ? *e != '0' : DM_GAME_SWKBD_UTF8; }   // read at each call: a keyboard is rare
+// The text into the game's String, as ReadCloseResultAndString copies the applet's text area
+static void swkbd_put(void *out, const uint8_t *arg, int32_t maxlen, const char *text) {
+    uint8_t *buf; uint64_t cap; memcpy(&buf, (uint8_t *)out, 8); memcpy(&cap, (uint8_t *)out + 8, 8);
+    if (!buf || !cap) return;                                  // same as the SDK: if String has no buffer, the text is not read
+    memset(buf, 0, cap);
+    uint16_t u16[1003]; size_t n = swkbd_u8_to_u16(text, maxlen > 0 ? (size_t)maxlen : 1002, u16, 1003);   // truncate to the character limit (counted in UTF-16 units)
+    if (arg[ARG_UTF8] || swkbd_force_utf8()) swkbd_u16_to_u8(u16, n, (char *)buf, cap);   // String's +8 stays the game's capacity: ReadCloseResultAndString only reads it (Pikmin 4's sdk+0x39b81c)
+    else memcpy(buf, u16, (n + 1) * 2 <= cap ? n * 2 : (cap / 2 - 1) * 2);
+}
 Result swkbd_show(void *out, const void *arg_, swkbd_input_fn input) {
     const uint8_t *arg = arg_;
     char title[HEADER_N * 3 + 1], sub[SUB_N * 3 + 1], guide[GUIDE_N * 3 + 1], init[501 * 3 + 1] = "";
@@ -101,15 +110,12 @@ Result swkbd_show(void *out, const void *arg_, swkbd_input_fn input) {
     // 3DECKER-NX: the length of what was typed, never the text (often the player's name): players attach this log to public reports
     LOGQ(hle, "swkbd: title '%s' initial %zu bytes limit %d min %d → %s, %zu bytes", title, strlen(init), maxlen, minlen,
         r > 0 ? "OK" : r == 0 ? "cancel" : "no window, treated as cancel", r > 0 ? strlen(text) : (size_t)0);
-    if (r <= 0) return SWKBD_RESULT_CANCELED;
+    // 3DECKER-NX: a cancelled keyboard gives an empty text, as in Switch 1's (acef3807d; nx2android nxnative/ 41dd19d73, MIT): the SDK copies the text area whatever the close
+    // result, and a game that uses the text after a cancel read what its fresh allocation held
+    if (r <= 0) { swkbd_put(out, arg, maxlen, ""); return SWKBD_RESULT_CANCELED; }
     if (g_swkbd_name_panel && g_swkbd_unfilter && g_swkbd_unfilter()) LOGQ(hle, "swkbd: naming panel -- turned off the game's ASCII input filter on the returned string (Chinese names allowed, see hle_charname.c)");
 
-    uint8_t *buf; uint64_t cap; memcpy(&buf, (uint8_t *)out, 8); memcpy(&cap, (uint8_t *)out + 8, 8);
-    if (!buf || !cap) return RES_OK;                         // same as the SDK: if String has no buffer, the text is not read
-    memset(buf, 0, cap);
-    uint16_t u16[1003]; size_t n = swkbd_u8_to_u16(text, maxlen > 0 ? (size_t)maxlen : 1002, u16, 1003);   // truncate to the character limit (counted in UTF-16 units)
-    if (arg[ARG_UTF8] || swkbd_force_utf8()) swkbd_u16_to_u8(u16, n, (char *)buf, cap);   // String's +8 stays the game's capacity: ReadCloseResultAndString only reads it (Pikmin 4's sdk+0x39b81c)
-    else memcpy(buf, u16, (n + 1) * 2 <= cap ? n * 2 : (cap / 2 - 1) * 2);
+    swkbd_put(out, arg, maxlen, text);
     { const char *lag = getenv("DM_TEST_SWKBD_LAG_MS"); if (lag) usleep((useconds_t)atoi(lag) * 1000); }   // test: slow down "keyboard handed back → the game's thread gets the result" to verify that auto-accept does not jump the gun   // front end path cleanup (dm_cursor.c): auto-accept after the name is typed on the naming page
     return RES_OK;
 }

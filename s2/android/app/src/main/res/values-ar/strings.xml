@@ -1288,6 +1288,7 @@
     <string name="prepare_gb_close_other_apps_then">" GB). أغلق التطبيقات الأخرى ثم المس «إعادة المحاولة»."</string>
     <string name="prepare_times_most_likely_for_lack">" مرات، على الأرجح لنقص الذاكرة (يحتاج حتى "</string>
     <string name="prepare_was_stopped_by_android">" أوقفه Android "</string>
+    <string name="prepare_step_stopped">" توقف."</string>
     <string name="prepare_stopped_because_of_an_error">" توقف بسبب خطأ في التطبيق. المس «إعادة المحاولة». إن توقف مجددًا ففي «التفاصيل» الخطأ."</string>
     <string name="prepare_tap_retry_if_it_stops">" المس «إعادة المحاولة». إن توقف مجددًا ففي «التفاصيل» السجل."</string>
     <string name="prepare_your_dump_s_shaders_are_2">" مُظلِّلات تفريغك ليست التي يتوقعها هذا التطبيق لهذا الإصدار من اللعبة. إن أعدت تفريغ اللعبة فالمس «إعادة المحاولة»."</string>

@@ -1,0 +1,10 @@
+games	*switch2
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+driver	Turnip
+es	La imagen ya no debería quedarse parada por una espera mal calculada al mostrar un cuadro. Falta probarlo en un teléfono.
+pt	A imagem não deve mais ficar parada por uma espera mal calculada ao mostrar um quadro. Falta testar em um telefone.
+en	The picture should no longer stand still because of a wait that was worked out wrong when a frame is shown. Not tested on a phone yet.
+source	s2 vka_present.c, vka_gate_drain_until, as 2124d0180 for Switch 1; test_vk_gate_deadline.py

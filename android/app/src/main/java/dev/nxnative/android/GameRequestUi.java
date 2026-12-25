@@ -91,6 +91,7 @@ public final class GameRequestUi {
         TextView count = box.text("");
         count.setVisibility(View.GONE);
         box.note(t(a, "Request this game sends its name, title ID, version and console, the app's version, your phone's model and its GPU. Never your game files, keys or folders."));
+        if (!e.build.isEmpty()) box.note(dev.peanuts.ui.Lang.format(a, "It also sends the build ID of your copy, which says exactly which version of the game's code it is: {}", e.build));
         if (e.requested) box.note(t(a, "You already requested it from this phone."));
         box.add(Ui.button(a, t(a, "See compatible games"), Ui.Kind.TONAL, v -> GameFinder.open(a)), 8);   // 3DECKER-NX: the list of games with a profile (GameFinder)
         sh.setTitle(card ? e.shown() : t(a, "No profile yet")).setView(box);

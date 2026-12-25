@@ -311,6 +311,9 @@ int main(void) {
     CHECK(dm_cheat_value_set(gold, "10000") == -1 && dm_cheat_value_set(gold, "-1") == -1 && dm_cheat_value_set(gold, "x") == -1, "out-of-bounds and unparsable values are refused");
     CHECK(dm_cheat_value_set(gold, "010") == 0 && g_cheat[gold].ins[2] == 10 && dm_cheat_value_set(gold, "0x10") == 0 && g_cheat[gold].ins[2] == 16, "values are decimal, hex only with 0x");
     CHECK(dm_cheat_value_set(gold, "1234") == 0 && g_cheat[gold].ins[2] == 1234 && !strcmp(get("1111111111111111.values"), "Gold\t1234\n"), "a value goes into the program and <build>.values");
+    // A write that cannot be made (here: a folder stands where the temporary goes, as a full disk would refuse it) leaves the values saved before
+    { char b[1500]; snprintf(b, sizeof b, "%s/1111111111111111.values.tmp", g_dir); mkdir(b, 0700); dm_cheat_value_set(gold, "77");
+      CHECK(!strcmp(get("1111111111111111.values"), "Gold\t1234\n"), "a failed write keeps the values file"); rmdir(b); dm_cheat_value_set(gold, "1234"); }
     char pv[512]; int nw = dm_cheat_preview(gold, pv, sizeof pv);
     CHECK(nw == 1 && strstr(pv, "main+0x4090 (4 bytes): 0 -> 1234") && rd32(0x4090) == 0, "the dry run describes the write and writes nothing");
     on_and_pass(gold);

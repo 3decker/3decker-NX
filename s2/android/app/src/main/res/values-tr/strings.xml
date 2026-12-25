@@ -1256,6 +1256,7 @@
     <string name="prepare_gb_close_other_apps_then">" GB). Diğer uygulamaları kapatın, sonra Yeniden dene'ye dokunun."</string>
     <string name="prepare_times_most_likely_for_lack">" kez, büyük olasılıkla bellek yetersizliğinden (en çok şu kadar gerekir: "</string>
     <string name="prepare_was_stopped_by_android">" Android tarafından durduruldu "</string>
+    <string name="prepare_step_stopped">" durdu."</string>
     <string name="prepare_stopped_because_of_an_error">" uygulamadaki bir hata yüzünden durdu. Yeniden dene'ye dokunun. Yine durursa Ayrıntılar'da hata var."</string>
     <string name="prepare_tap_retry_if_it_stops">" Yeniden dene'ye dokunun. Yine durursa Ayrıntılar'da günlük var."</string>
     <string name="prepare_your_dump_s_shaders_are_2">" Dökümünüzün gölgelendiricileri, bu uygulamanın bu oyun sürümü için beklediği değil. Oyunu yeniden dökümlediyseniz Yeniden dene'ye dokunun."</string>

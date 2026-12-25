@@ -1248,6 +1248,7 @@
     <string name="prepare_gb_close_other_apps_then">" GB 필요). 다른 앱을 닫은 뒤 다시 시도를 탭하세요."</string>
     <string name="prepare_times_most_likely_for_lack">"회, 메모리 부족 때문일 가능성이 높아요(최대 "</string>
     <string name="prepare_was_stopped_by_android">" 단계가 Android에 의해 중지됨: "</string>
+    <string name="prepare_step_stopped">" 단계가 중지됐어요."</string>
     <string name="prepare_stopped_because_of_an_error">" 단계가 앱 오류로 중지됐어요. 다시 시도를 탭하세요. 또 멈추면 세부 정보에서 오류를 확인하세요."</string>
     <string name="prepare_tap_retry_if_it_stops">" 다시 시도를 탭하세요. 또 멈추면 세부 정보에서 로그를 확인하세요."</string>
     <string name="prepare_your_dump_s_shaders_are_2">" 덤프의 셰이더가 이 게임 버전에 대해 앱이 예상하는 것과 달라요. 게임을 다시 덤프했다면 다시 시도를 탭하세요."</string>

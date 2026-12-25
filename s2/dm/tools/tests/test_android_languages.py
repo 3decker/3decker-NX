@@ -35,7 +35,7 @@ class Resources(unittest.TestCase):
         used = set()
         for f in JAVA:
             used |= set(re.findall(r'R\.(?:string|plurals|array)\.([A-Za-z0-9_]+)', f.read_text(encoding='utf-8')))
-        missing = sorted(u for u in used if u not in have and not u.startswith(('app_',)) and (RES / 'values/strings.xml').read_text().find(u) < 0)
+        missing = sorted(u for u in used if u not in have and not u.startswith(('app_',)) and (RES / 'values/strings.xml').read_text(encoding='utf-8').find(u) < 0)
         self.assertEqual(missing, [])
 
     def test_translations_have_the_keys_and_placeholders(self):

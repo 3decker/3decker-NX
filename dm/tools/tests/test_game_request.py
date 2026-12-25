@@ -46,6 +46,12 @@ class OnTheJvm(unittest.TestCase):
         for never in ('storage', '.nsp', '[', 'file'):
             self.assertNotIn(never, body)
 
+    def test_build_id(self):   # the copy's build ID: sent and kept only when known, 32 hex digits, never anything else
+        b = '0123456789abcdef0123456789abcdef'
+        self.assertIn(f'"version":"v0","build":"{b}","console":"Switch 1"', self.out['buildbody'])
+        self.assertEqual(self.out['buildstore'], f'0100ABCD00010000|Switch 1|Some Game|v0||5|0|{b}~ {b}')
+        self.assertEqual(self.out['buildkey'], b + '|||')
+
     def test_clean(self):
         self.assertEqual(self.out['clean'], 'Game Name||1.2.0x')
         self.assertEqual(self.out['id'], 'true true false false')
@@ -77,9 +83,13 @@ class Source(unittest.TestCase):
         self.assertIn('GameRequestUi.added(this, new GameRequest.Entry(id, GameRequest.SWITCH1, name, dev.peanuts.ui.GameSearch.fileVersion(name),', main)
         self.assertIn('if (!e.file.isEmpty() && GameRequest.converted(e.titleId) == null) keep(a, e);', self.ui)
         s2 = (J / 'S2.java').read_text(encoding='utf-8')
-        self.assertIn('GameRequestUi.added(a, new GameRequest.Entry(id, GameRequest.SWITCH2, name, version, file, System.currentTimeMillis(), false), null);', s2)
+        self.assertIn('GameRequestUi.added(a, new GameRequest.Entry(id, GameRequest.SWITCH2, name, version, file, System.currentTimeMillis(), false).withBuild(x.length > 4 ? x[4] : null), null);', s2)
         s2main = (S2 / 'MainActivity.java').read_text(encoding='utf-8')
-        self.assertIn('requestGame(k.game.getName(), k.id, null, pickedUri != null ? pickedUri.toString() : k.game.getAbsolutePath());', s2main)
+        self.assertIn('requestGame(k.game.getName(), k.id, null, pickedUri != null ? pickedUri.toString() : k.game.getAbsolutePath(), k.build);', s2main)
+
+    def test_build_id_is_shown(self):   # on the sheet, before the button that sends it
+        shown = self.ui.index('if (!e.build.isEmpty()) box.note(')
+        self.assertLess(shown, self.ui.index('sh.setPositiveButton(t(a, "Request this game")'))
 
     def test_all_consoles_cards(self):
         all_games = (J / 'AllGamesActivity.java').read_text(encoding='utf-8')
@@ -111,6 +121,7 @@ class Source(unittest.TestCase):
                  '{} ({}) does not have a profile in 3decker-NX yet, so it cannot be played for now.',
                  'It stays in All consoles as Not supported yet. When an update brings its profile, you can add it from there.',
                  "Request this game sends its name, title ID, version and console, the app's version, your phone's model and its GPU. Never your game files, keys or folders.",
+                 "It also sends the build ID of your copy, which says exactly which version of the game's code it is: {}",
                  'Your request was sent. {} players have asked for this game.', 'Your request was sent to the developer.',
                  'You can also ask for it on GitHub, with a GitHub account: the form opens filled in.']
         for lang in ('es', 'pt'):
@@ -124,6 +135,7 @@ class Source(unittest.TestCase):
         self.assertIn('export async function requestGame(req, env, repo, h)', js)
         self.assertIn('export async function requestCount(req, env, ctx, repo, h, url)', js)
         self.assertIn('export const LABEL = "pedido-juego";', js)
+        self.assertIn('["build", v.build]', js)
         patch = (WORKER / 'worker.js.request.patch').read_text(encoding='utf-8')
         self.assertIn('+import { requestGame, requestCount } from "./request.js";', patch)
         self.assertIn('if (url.pathname === "/request/count" && req.method === "GET")', patch)

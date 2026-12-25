@@ -18,7 +18,12 @@ public final class ReportHintsJvmTest {
         eq(r + "\nlooks_wrong: Black screen\nwhen_happened: While playing", ReportHints.with(r, Feedback.Kind.GRAPHICS, two));
         eq(true, r.startsWith("format: "));   // the server reads the first line
         eq(0, ReportHints.questions(Feedback.Kind.WORKS).size());
-        eq(0, ReportHints.questions(Feedback.Kind.BUILD).size());
+        eq("prepare_stopped", ReportHints.questions(Feedback.Kind.BUILD).get(0).key);   // a Prepare that stopped has its own question, not the game's
+        eq("r\nprepare_stopped: The app closed by itself", ReportHints.with("r", Feedback.Kind.BUILD, java.util.Map.of("prepare_stopped", "The app closed by itself")));
+        eq("r", ReportHints.with("r", Feedback.Kind.BUILD, java.util.Map.of()));   // Skip: the report as before
+        eq("1.8.2", ReportHints.newer(Feedback.Kind.BUILD, "1.8.2"));
+        eq(null, ReportHints.newer(Feedback.Kind.BUILD, null));
+        eq(null, ReportHints.newer(Feedback.Kind.CRASH, "1.8.2"));
         for (Feedback.Kind k : Feedback.Kind.values()) for (ReportHints.Question q : ReportHints.questions(k)) {
             eq(true, q.key.matches("[a-z_]+"));
             for (String s : q.answers) { eq(false, s.contains("\n")); eq(false, s.contains(": ")); }

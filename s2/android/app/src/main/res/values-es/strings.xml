@@ -1270,6 +1270,7 @@
     <string name="prepare_gb_close_other_apps_then">" GB). Cierra otras apps y toca Reintentar."</string>
     <string name="prepare_times_most_likely_for_lack">" veces, con toda probabilidad por falta de memoria (necesita hasta "</string>
     <string name="prepare_was_stopped_by_android">" fue detenido por Android "</string>
+    <string name="prepare_step_stopped">" se detuvo."</string>
     <string name="prepare_stopped_because_of_an_error">" se detuvo por un error en la app. Toca Reintentar. Si se detiene otra vez, Detalles tiene el error."</string>
     <string name="prepare_tap_retry_if_it_stops">" Toca Reintentar. Si se detiene otra vez, Detalles tiene el registro."</string>
     <string name="prepare_your_dump_s_shaders_are_2">" Los shaders de tu volcado no son los que esta app espera para esta versión del juego. Si volviste a volcar el juego, toca Reintentar."</string>
@@ -1723,4 +1724,12 @@
     <string name="tdx_untested_title">No es un juego probado</string>
     <string name="tdx_untested_body">%1$s (%2$s) no es uno de los juegos de Switch 2 para los que se hizo y probó esta app. Puede intentarlo con sus ajustes generales, pero quizá no arranque o se vea mal.</string>
     <string name="tdx_add_anyway">Importar de todos modos</string>
+    <string name="game_save_failed_full">No se pudo guardar: el almacenamiento del teléfono está lleno. Libera espacio; tu último guardado se conserva.</string>
+    <string name="game_save_failed_denied">No se pudo guardar: la app no puede escribir en la carpeta de guardado. Tu último guardado se conserva.</string>
+    <string name="game_save_failed_read_only">No se pudo guardar: el almacenamiento es de solo lectura. Tu último guardado se conserva.</string>
+    <string name="game_save_failed_other">No se pudo guardar: error de almacenamiento (errno %1$d). Tu último guardado se conserva.</string>
+    <string name="game_save_restored">Partida restaurada</string>
+    <string name="game_import_screen_changed">La partida no se importó porque la pantalla cambió. Impórtala otra vez.</string>
+    <string name="prepare_pack_not_exported">Paquete no exportado</string>
+    <string name="prepare_pack_import_screen_changed">El paquete no se importó porque la pantalla cambió. Impórtalo otra vez.</string>
 </resources>

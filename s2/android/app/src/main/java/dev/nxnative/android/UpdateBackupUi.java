@@ -41,7 +41,6 @@ final class UpdateBackupUi {
     private static final String TAG = "nxupdate";
     private static final Handler UI = new Handler(Looper.getMainLooper());
 
-    private static boolean gone(Activity a) { return a.isFinishing() || a.isDestroyed(); }
 
     /** Every save the launcher knows: each game's save folder for each user, once each */
     static List<UpdateBackup.Item> items(Context c) {
@@ -75,8 +74,7 @@ final class UpdateBackupUi {
             List<UpdateBackup.Item> items = items(app);
             List<UpdateBackup.Result> blocked = UpdateBackup.blocked(items, AppStorage.root(app));
             UI.post(() -> {
-                if (wait.isShowing()) wait.dismiss();
-                if (gone(a)) return;
+                if (SaveUi.closed(a, wait)) return;
                 if (blocked.isEmpty()) { run(a, items, install, cancel); return; }
                 StringBuilder list = new StringBuilder();
                 for (UpdateBackup.Result r : blocked)
@@ -122,8 +120,7 @@ final class UpdateBackupUi {
             }));
             for (UpdateBackup.Result r : res) Logs.i(TAG, "save backup before the update: " + r.outcome + " " + r.item.save + (r.detail != null ? " (" + r.detail + ")" : ""));
             UI.post(() -> {
-                if (d.isShowing()) d.dismiss();
-                if (gone(a)) return;
+                if (SaveUi.closed(a, d)) return;
                 done(a, res, install, cancel);
             });
         }, "nx-update-saves").start();

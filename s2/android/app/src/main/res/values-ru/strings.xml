@@ -1306,6 +1306,7 @@
     <string name="prepare_gb_close_other_apps_then">" ГБ). Закройте другие приложения и нажмите «Повторить»."</string>
     <string name="prepare_times_most_likely_for_lack">" раз, вероятно, из-за нехватки памяти (нужно до "</string>
     <string name="prepare_was_stopped_by_android">" остановлено системой Android "</string>
+    <string name="prepare_step_stopped">" — остановлено."</string>
     <string name="prepare_stopped_because_of_an_error">" прервано из-за ошибки приложения. Нажмите «Повторить». Если ошибка повторится, откройте «Подробности»."</string>
     <string name="prepare_tap_retry_if_it_stops">" Нажмите «Повторить». При повторной остановке журнал доступен в разделе «Подробности»."</string>
     <string name="prepare_your_dump_s_shaders_are_2">" Шейдеры дампа не соответствуют ожидаемым для этой версии игры. Если вы создали дамп заново, нажмите «Повторить»."</string>

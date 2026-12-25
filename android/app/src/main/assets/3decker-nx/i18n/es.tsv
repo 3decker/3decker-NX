@@ -5894,3 +5894,15 @@ This phone's Android or its GPU driver does not have the Vulkan version the game
 The game needs a newer Vulkan than this phone's Android or its GPU driver has. Try picking another GPU driver in Settings › GPU driver, or update the phone's Android.	El juego necesita un Vulkan más nuevo que el del Android de este teléfono o el de su driver de GPU. Prueba otro driver de GPU en Ajustes › Driver de GPU, o actualiza el Android del teléfono.
 Another copy of this game on your list uses the same prepared game, so it stays.	Otra copia de este juego en tu lista usa el mismo juego preparado, así que se queda.
 The prepared game in its own folder stays: the app can't tell that it made it.	El juego preparado que está en otra carpeta se queda: la app no puede saber si lo hizo ella.
+Pack not exported	Paquete no exportado
+The pack was not imported because the screen changed. Import it again.	El paquete no se importó porque la pantalla cambió. Impórtalo otra vez.
+What happened?	¿Qué pasó?
+It stopped with a message	Se detuvo con un mensaje
+The app closed by itself	La app se cerró sola
+It stayed at the same step for a long time	Se quedó mucho tiempo en el mismo paso
+I left the app or the screen turned off	Salí de la app o se apagó la pantalla
+The phone ran out of space	El teléfono se quedó sin espacio
+The phone got very hot or turned off	El teléfono se calentó mucho o se apagó
+A newer version of the app is out: {}. This may already be different there: you can update and try Prepare again before you report it.	Hay una versión más nueva de la app: {}. Puede que ahí esto ya sea distinto: puedes actualizar y probar Preparar otra vez antes de reportarlo.
+See the update	Ver la actualización
+It also sends the build ID of your copy, which says exactly which version of the game's code it is: {}	También envía el identificador de compilación (build ID) de tu copia, que dice exactamente qué versión del código del juego es: {}

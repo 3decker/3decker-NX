@@ -10,9 +10,9 @@ import java.util.regex.Pattern;
  * 3DECKER-NX: Request this game, the pure part (no Android: GameRequestJvmTest runs it, dm/tools/tests/test_game_request.py). A game the player added that has
  * no profile yet (Switch 1, or Switch 2) is kept on the phone as a "Not supported yet" card (GameRequestUi, All consoles); its request goes with no account to
  * the reports Worker's /request (tools/reports/worker/request.js), which keeps one issue per title ID (label pedido-juego) and counts the players who asked.
- * What is sent: the game's name (its file's name without the extension and without any [...] tag), title ID, version, console, the app's version, the phone's
- * model and its GPU; never a path, a document address, a file name with its tags, or anything read from the game.
- * The cards: one line each, tab-separated (title ID, console, name, version, file, added, requested), in the app's settings only; the file is the path or the
+ * What is sent: the game's name (its file's name without the extension and without any [...] tag), title ID, version, console, the build ID of the player's copy
+ * when the app could read it (which code it is: a version number alone does not say it), the app's version, the phone's model and its GPU; never a path, a document address, a file name with its tags, or anything read from the game.
+ * The cards: one line each, tab-separated (title ID, console, name, version, file, added, requested, and the build ID when known), in the app's settings only; the file is the path or the
  * document address the app was given, so the card can be added again when a profile ships (never sent).
  */
 final class GameRequest {
@@ -30,6 +30,7 @@ final class GameRequest {
     static final class Entry {
         final String titleId, console, name, version, file;
         final long added;
+        String build = "";   // main's build ID, its first 32 hex digits in lower case; "" when not known (withBuild)
         boolean requested;   // sent from this phone already (the button then says so; the Worker counts a phone once anyway)
 
         Entry(String titleId, String console, String name, String version, String file, long added, boolean requested) {
@@ -41,6 +42,9 @@ final class GameRequest {
             this.added = added;
             this.requested = requested;
         }
+
+        /** The same card with the copy's build ID (cleanBuild; null or anything else: not known) */
+        Entry withBuild(String id) { build = cleanBuild(id); return this; }
 
         /** The name a card and the request show: the file's name cleaned (cleanName), else the title ID */
         String shown() { String n = cleanName(name); return n.isEmpty() ? titleId : n; }
@@ -87,6 +91,15 @@ final class GameRequest {
         return s.length() > VERSION_MAX ? s.substring(0, VERSION_MAX) : s;
     }
 
+    /** A build ID as kept, shown and sent: its first 32 hex digits, lower case; "" for anything else */
+    static String cleanBuild(String id) {
+        String s = id == null ? "" : id.trim().toLowerCase(Locale.ROOT);
+        return s.matches("[0-9a-f]{32,64}") && !s.matches("0+") ? s.substring(0, 32) : "";
+    }
+
+    /** The build ID in a game's key ("title ID:version:build ID", BuildCheck.gameKey; null when it could not be read) */
+    static String buildOfKey(String key) { return key == null ? "" : cleanBuild(key.substring(key.lastIndexOf(':') + 1)); }
+
     private static String cut(String s, int max) {
         String t = s == null ? "" : s.replaceAll("[\\p{Cntrl}]+", " ").trim();
         return t.length() > max ? t.substring(0, max) : t;
@@ -95,7 +108,7 @@ final class GameRequest {
     /** The request's JSON for the Worker's /request */
     static String sendBody(Entry e, String app, String device, String gpu) {
         return "{\"kind\":\"game_request\",\"title_id\":" + Feedback.quote(e.titleId) + ",\"name\":" + Feedback.quote(e.shown())
-                + ",\"version\":" + Feedback.quote(cleanVersion(e.version)) + ",\"console\":" + Feedback.quote(e.console)
+                + ",\"version\":" + Feedback.quote(cleanVersion(e.version)) + (e.build.isEmpty() ? "" : ",\"build\":" + Feedback.quote(e.build)) + ",\"console\":" + Feedback.quote(e.console)
                 + ",\"app\":" + Feedback.quote(cut(app, 40)) + ",\"device\":" + Feedback.quote(cut(device, DEVICE_MAX)) + ",\"gpu\":" + Feedback.quote(cut(gpu, GPU_MAX)) + "}";
     }
 
@@ -114,7 +127,7 @@ final class GameRequest {
         StringBuilder b = new StringBuilder();
         for (Entry e : list)
             b.append(e.titleId).append('\t').append(e.console).append('\t').append(e.name).append('\t').append(e.version).append('\t').append(e.file)
-                    .append('\t').append(e.added).append('\t').append(e.requested ? 1 : 0).append('\n');
+                    .append('\t').append(e.added).append('\t').append(e.requested ? 1 : 0).append(e.build.isEmpty() ? "" : "\t" + e.build).append('\n');
         return b.toString();
     }
 
@@ -126,7 +139,7 @@ final class GameRequest {
             if (c.length < 7 || !validId(c[0])) continue;
             long added;
             try { added = Long.parseLong(c[5]); } catch (NumberFormatException x) { added = 0; }
-            out.add(new Entry(c[0], c[1], c[2], c[3], c[4], added, "1".equals(c[6])));
+            out.add(new Entry(c[0], c[1], c[2], c[3], c[4], added, "1".equals(c[6])).withBuild(c.length > 7 ? c[7] : null));
         }
         return out;
     }

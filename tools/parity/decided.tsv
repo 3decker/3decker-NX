@@ -14,3 +14,7 @@ e7771fce2	s2	ported	0b922c286 and 65017068e
 7b8e3d46c	adreno	ported	DM_VK_ADPF_EFFICIENT is in its vka_perf.c
 7b8e3d46c	s2	ported	DM_VK_ADPF_EFFICIENT is in its vka_perf.c
 876c1c63e	s2	not needed	32-bit games only: no dm/host/a32 there
+4b5e5f91b	host	ported	the Switch 1 side has the notice already (SaveNotice)
+32d4e382f	host	ported	acef3807d, where it comes from
+b29b9d61d	adreno	ported	2124d0180, where it comes from
+b29b9d61d	mali	ported	2124d0180, where it comes from

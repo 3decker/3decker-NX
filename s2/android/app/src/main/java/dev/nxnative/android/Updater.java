@@ -489,9 +489,7 @@ final class Updater {
             catch (Throwable e) { err = why(e, u.release.source.name); Log.w(TAG, "download of " + u.apk.url + " failed: " + err); }
             final File got = f; final String fail = err;
             UI.post(() -> {
-                if (d.isShowing()) d.dismiss();
-                if (cancel[0]) return;
-                if (gone(a)) return;
+                if (SaveUi.closed(a, d) || cancel[0]) return;
                 if (fail != null) { msg(a, Tx.s(R.string.settings_update_not_installed), fail); return; }
                 backupThenInstall(a, got);
             });

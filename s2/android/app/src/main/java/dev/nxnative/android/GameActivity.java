@@ -207,6 +207,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         setContentView(root);
         clean(Prefs.clean(this));   // the saved clean picture applies to the controls and the panel strip too, not only to the overlay/log settings
         immersive();
+        saveScreen = this;
         TextInput.screen(this);
         CtrlScreen.screen(this);   // the controller applet's join screen shows on this screen (again, when the game was waiting on it as the screen was recreated)
         UserPicker.screen(this);   // the user selector shows on this screen, as the input box   // the keyboard applet's input box shows on this screen (again, when the game was waiting on it as the screen was recreated)
@@ -493,8 +494,27 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         String drv = SkipNotice.driverName(runDriverLine, dir -> { for (GpuDriver.Info i : GpuDriver.installed(this)) if (i.dir.getPath().equals(dir)) return i.label(); return null; });   // the run's driver, not the settings' pick
         String st = Native.skipStatus();
         Native.note("skipped work: notice shown (" + pct + " % of draws; causes: " + SkipNotice.causes(st) + "; driver: " + drv + ")");
+        bottomNotice(SkipNotice.noMesh(st) ? SkipNotice.textNoMesh(pct) : SkipNotice.missingShaders(st) ? SkipNotice.textMissingShaders(pct) : SkipNotice.text(pct));
+    }
+
+    private static volatile GameActivity saveScreen;   // the screen saveFailed's notice shows on
+
+    /** 3DECKER-NX: a save the game made was not written (SaveNotice; nxlaunch.c save_failed, on a thread of its own, once a run), as in Switch 1's GameActivity */
+    @SuppressWarnings("unused")
+    static void saveFailed(int err) {
+        final GameActivity a = saveScreen;
+        if (a == null) return;
+        a.ui.post(() -> {
+            if (saveScreen != a || a.isFinishing() || a.rootView == null) return;
+            Native.note("save not written: notice shown (errno=" + err + ")");
+            a.bottomNotice(SaveNotice.text(err));
+        });
+    }
+
+    /** A small notice at the bottom, gone at a tap or after 20 s */
+    private void bottomNotice(String text) {
         TextView h = new TextView(this);
-        h.setText(SkipNotice.noMesh(st) ? SkipNotice.textNoMesh(pct) : SkipNotice.missingShaders(st) ? SkipNotice.textMissingShaders(pct) : SkipNotice.text(pct));
+        h.setText(text);
         h.setTextColor(Color.WHITE);
         h.setTextSize(13);
         float dp = getResources().getDisplayMetrics().density;
@@ -1565,6 +1585,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         releaseUnstartedGpu();
         if (lsfgFollow != null) { lsfgFollow.run(); lsfgFollow = null; }
         if (layer != null) { layer.stop(); layer = null; }
+        if (saveScreen == this) saveScreen = null;
         TextInput.gone(this);
         UserPicker.gone(this);
         CtrlScreen.gone(this);
