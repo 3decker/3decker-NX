@@ -528,6 +528,7 @@ static int init_once(void) {
             if (x_fd && vka_fd_enabled()) { V.fd_alias = vka_fd_probe(&vk, V.pd, V.dev, &V.memp, V.bda, why, sizeof why); VLOGQ(dev, "exported guest memory alias: %s (%s)", V.fd_alias ? "on" : "unavailable", why); }
         }
     }
+    if (pdr0.driverID == VK_DRIVER_ID_QUALCOMM_PROPRIETARY) { void vka_orphan_probe(void); vka_orphan_probe(); }   // 3DECKER-NX: maps left behind after vkFreeMemory (vka_orphan.h)
     V.upload_type = V.guest_type;
     V.local_type = vka_mem_type(~0u, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, 0);
 
