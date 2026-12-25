@@ -1,0 +1,8 @@
+games	*switch2
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Debería haber menos cierres y bloqueos raros, por ejemplo al saltar un video, cuando el juego esperaba a una tarea que justo terminaba. Falta probarlo en un teléfono.
+pt	Deve haver menos fechamentos e travamentos raros, por exemplo ao pular um vídeo, quando o jogo esperava uma tarefa que acabava bem naquele momento. Falta testar em um celular.
+en	There should be fewer rare closes and freezes, for example when a video is skipped, when the game waited for a task that was just ending. Not tried on a phone yet.
+source	Peanuts Native f9d8e064; syntax check only
