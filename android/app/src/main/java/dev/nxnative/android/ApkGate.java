@@ -21,7 +21,7 @@ public final class ApkGate {
 
     /** ownDriver: the game would load a driver the player picked, not the phone's */
     static void ask(Activity a, boolean ownDriver, boolean switch2, Runnable go) {
-        String need = ApkFit.prepareNeed(BuildConfig.NX_FLAVOR, Build.VERSION.SDK_INT, mali(a), ownDriver || placed(a), switch2);
+        String need = ApkFit.prepareNeed(BuildConfig.NX_FLAVOR, Build.VERSION.SDK_INT, mali(a), ownDriver || placed(a, switch2), switch2);
         String key = switch2 ? DAY2 : DAY;
         long today = java.time.LocalDate.now().toEpochDay();
         if (need == null || a.isFinishing() || a.isDestroyed() || !ApkFit.prepareDue(Prefs.of(a).getLong(key, -1), today)) { go.run(); return; }
@@ -41,10 +41,14 @@ public final class ApkGate {
         return gpu != null ? dev.peanuts.ui.DriverAdvice.maliApkFits(gpu) : Readiness.maliApkFits(Prefs.facts(c, Recommend.SYSTEM));
     }
 
-    /** The phone's own driver has usable placed memory maps, as a readiness check read it */
-    private static boolean placed(Context c) {
-        java.util.Map<String, String> f = Prefs.facts(c, Recommend.SYSTEM);
-        return "1".equals(f.get("ext.VK_EXT_map_memory_placed")) && "1".equals(f.get("feature.memoryMapPlaced")) && !"0".equals(f.get("memory.placedUsable"));
+    /**
+     * The phone's own driver has usable placed memory maps, as a readiness check read it; for a Switch 1 game an installed driver's check counts too: with a driver picked
+     * for some games only, Build all and a Prepare whose game is not known yet have no driver to ask about, and those games run
+     */
+    private static boolean placed(Context c, boolean switch2) {
+        if (ApkFit.placedMaps(Prefs.facts(c, Recommend.SYSTEM))) return true;
+        if (!switch2) for (GpuDriver.Info i : GpuDriver.installed(c)) if (ApkFit.placedMaps(Prefs.facts(c, i.dir.getName()))) return true;
+        return false;
     }
 
     private static void page(Activity a) {
