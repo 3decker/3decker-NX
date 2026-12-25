@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	En Android 17, si el teléfono limita la memoria de cada app, Preparar usa menos procesos a la vez para no pasar ese límite con la pantalla apagada. Puede tardar más; el juego preparado es el mismo. Falta probarlo en un teléfono.
+pt	No Android 17, se o celular limita a memória de cada app, Preparar usa menos processos ao mesmo tempo para não passar desse limite com a tela apagada. Pode demorar mais; o jogo preparado é o mesmo. Falta testar em um celular.
+en	On Android 17, if the phone limits the memory of each app, Prepare runs fewer processes at once to stay under that limit with the screen off. It may take longer; the prepared game is the same. Not tried on a phone yet.
+source	BuildMemory.limitNow (cgroup memory.max and memory.high of the app, AOSP memory-limiter table); nothing changes before API 37; tested on a PC only, not on a phone

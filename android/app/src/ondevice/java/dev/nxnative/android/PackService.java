@@ -1135,7 +1135,8 @@ public final class PackService extends Service {
                 File own = new File(pack, "shaders/v-" + BuildConfig.NX_DMSH_VK_CHAIN + "/" + dev.peanuts.mods.ModShaders.LIB), lib = own.isFile() ? own : Pack.playableLibrary(new File(pack), title);
                 // the shaders step's tools and workers (step above), and nothing a job's step left: its .nup descriptor, its kept scan, its hold
                 String meminfo = BuildMemory.readMeminfo();
-                BuildMemory.Plan mem = BuildMemory.plan(BuildMemory.meminfoMb(meminfo, "MemTotal"), BuildMemory.meminfoMb(meminfo, "MemAvailable"), 0, CpuCores.shaderWorkers());
+                BuildMemory.Plan mem = BuildMemory.plan(BuildMemory.meminfoMb(meminfo, "MemTotal"), BuildMemory.meminfoMb(meminfo, "MemAvailable"), 0, CpuCores.shaderWorkers(),
+                        BuildMemory.limitNow(android.os.Build.VERSION.SDK_INT, android.os.Process.myUid(), BuildMemory.meminfoMb(meminfo, "MemTotal")));   // 3DECKER-NX: the limit
                 String pyLib = ((dalvik.system.BaseDexClassLoader) getClassLoader()).findLibrary("python3.14");
                 String w = pyLib == null ? "" : "/system/bin/linker64 " + new File(PackNative.repo().getParentFile(), "python/bin/nxpack_worker").getPath();
                 String workers = String.valueOf(pyLib == null ? 1 : mem.workers);
@@ -1428,7 +1429,8 @@ public final class PackService extends Service {
         long ramMb = BuildMemory.meminfoMb(meminfo, "MemTotal"), availMb = BuildMemory.meminfoMb(meminfo, "MemAvailable");
         File envRam = new File(od, "env.txt");
         if (envRam.isFile()) for (String l : Files.readAllLines(envRam.toPath(), StandardCharsets.UTF_8)) if (l.startsWith("BUILD_RAM_MB=")) { try { ramMb = Long.parseLong(l.substring(13).trim()); } catch (NumberFormatException e) { /* ignored */ } }
-        final BuildMemory.Plan mem = BuildMemory.plan(ramMb, availMb, j.memLevel(), engine.simulated() ? 4 : CpuCores.shaderWorkers());
+        final BuildMemory.Plan mem = BuildMemory.plan(ramMb, availMb, j.memLevel(), engine.simulated() ? 4 : CpuCores.shaderWorkers(),
+                BuildMemory.limitNow(android.os.Build.VERSION.SDK_INT, android.os.Process.myUid(), ramMb));   // 3DECKER-NX: the limit
         final int shaderWorkers = mem.workers;
         workers = Math.min(workers, Math.max(1, mem.workers * 2));
         stepLog(j, s + ": " + mem.why);

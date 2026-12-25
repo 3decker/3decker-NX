@@ -373,7 +373,7 @@ public final class BuildLogShare {
             String e = BuildLogBundle.head(new File(j.dir, "env.txt"), 64 << 10);
             if (e != null) for (String l : e.split("\n")) if (l.startsWith("BUILD_RAM_MB=")) { try { ram = Long.parseLong(l.substring(13).trim()); s.kv("BUILD_RAM_MB", ram + " (env.txt stands in for the phone's memory)"); } catch (NumberFormatException x) { /* as the packer: ignored */ } }
         }
-        s.kv("plan", BuildMemory.plan(ram, avail, memLevel, Upstream.cpuWorkers()).why);
+        s.kv("plan", BuildMemory.plan(ram, avail, memLevel, Upstream.cpuWorkers(), BuildMemory.limitNow(Build.VERSION.SDK_INT, android.os.Process.myUid(), ram)).why);
 
         s.head("Free space");
         for (String d : dev.peanuts.PeanutsPrefs.gameDirs(c)) free(s, "game folder", d);
