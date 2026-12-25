@@ -66,6 +66,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | `build` → `game` | guard particle GPU readback count (+0x41a90) and zero uninitialized particle state (+0xec40, +0x37760) | rendering | gap | checked: disassembled +0xec40..+0xf000, +0x37468..+0x37764, +0x3f8e0..+0x3f964, +0x419d0..+0x41a90, +0x45ae4..+0x461c0 in 1.0.1 (v65536) | 1 | [Unravel Two](../../dm/games/0100E5D00CC0C000/README.md) | Unravel Two's particle compute shaders are missing from the Data.kit.0 shader library, so the GPU->CPU particle count readback buffer (+0x41a8c) holds unwritten pool floats (e.g. 0x3f424000); that overflows BuildSortArgs's k <<= 8 loop (+0x45f44) to 0 and corrupts the heap in 0x58-byte strides. +0xec40 and +0x37760 also fix uninitialized stack/bucket fields |
 | `build` → `game` | interval controller: the lower bound and the GPU-time path | frame rate | gap | judgement | 1 | [The Legend of Zelda: Breath of the Wild](../../dm/games/01007EF00011E000/README.md) | sead::GameFrameworkNx's interval controller in this build; Tears of the Kingdom shares sead but not this code |
 | `build` → `game` | job pool wake-up | race | gap | judgement | 1 | [FINAL FANTASY TACTICS - The Ivalice Chronicles](../../dm/games/010038B015560000/README.md) | a lost wake-up in the game's own job pool, not a host or SDK difference |
+| `build` → `game` | job queue: a worker that finds the queue empty gives the lock back and waits again | race | gap | judgement | 1 | [Ys VIII: Lacrimosa of DANA](../../dm/games/01007F200B0C0000/README.md) | the game signals its event again when jobs are left and its workers never check that there is one: a worker that wakes late, as a thread on a phone may, finds the job taken by another; a function fingerprint could carry the check over the game's updates |
 | `game` → `engine` | model command pool rounded to its pool size | memory | gap | checked: 1.9.0 main in nxnative (a Mac probe with the model that crashed) | 1 | [The Legend of Zelda: Breath of the Wild](../../dm/games/01007EF00011E000/README.md) | the host's command records are smaller than the console's, so gsys's allocator adds bookkeeping the model's exactly sized heap has no room for |
 | `game` → `engine` | Monolith memory regions keep their lock | race | gap | judgement | 1 | [Xenoblade Chronicles 2](../../dm/games/0100E95004038000/README.md) | the engine makes its memory regions without a lock and fills them from four loader threads, which share one core on the Switch and run side by side here |
 | `build` → `game` | new game: InitSystem finishes before the first scene is made | race | gap | judgement | 1 | [Super Mario Odyssey](../../dm/games/0100000000010000/README.md) | two threads of one core and priority take turns on the Switch and run side by side on a phone, where they write the same unlocked resource tables |
@@ -200,6 +201,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [Xenoblade Chronicles 2](#xenoblade-chronicles-2) | 0 | 0 | 0 | 0 | 0 | `game` → `engine` |
 | [Xenoblade Chronicles: Definitive Edition](#xenoblade-chronicles-definitive-edition) | 1 | 0 | 1 | 0 | 0 | `build` → `game`, `build` → `engine` |
 | [Yakuza Kiwami](#yakuza-kiwami) | 10 | 0 | 0 | 0 | 0 | `build` |
+| [Ys VIII: Lacrimosa of DANA](#ys-viii-lacrimosa-of-dana) | 3 | 0 | 0 | 0 | 0 | `build` → `game` |
 | [Ys X: Nordics](#ys-x-nordics) | 7 | 1 | 0 | 0 | 1 | `build` → `game` ×3 |
 
 ## Games
@@ -2072,6 +2074,17 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
   - cut `+0x359324`: interval hook: ret
   - cut `+0x4d754`: interval auto-select: always take the sequence manager hook (mov w8, w0), not the elapsed frame time
 
+### Ys VIII: Lacrimosa of DANA
+
+[Ys VIII: Lacrimosa of DANA](../../dm/games/01007F200B0C0000/README.md), `01007F200B0C0000`, [patches.tsv](../../dm/games/01007F200B0C0000/patches.tsv).
+
+- **`build` → `game`**, race, gap, judgement: job queue: a worker that finds the queue empty gives the lock back and waits again. The game signals its event again when jobs are left and its workers never check that there is one: a worker that wakes late, as a thread on a phone may, finds the job taken by another; a function fingerprint could carry the check over the game's updates
+
+- **1.0.5 `main`** `f7c4835f…` ([patches.tsv:9](../../dm/games/01007F200B0C0000/patches.tsv#L9))
+  - cut `+0x3ecb50`: job queue: ldr x21,[x24,#0x38]; ldr x0,[x21,#0x30]; cbz x0 -> ldp x21,x8 (the job count),[x24,#0x38]; cbz x8,main+0x3ecb7c; ldr x0,[x21,#0x30]
+  - cut `+0x3ecb80`: job queue: an empty queue goes to the unlock at main+0x3ecc04
+  - cut `+0x3ecc10`: job queue: no job after the unlock: back to the wait at main+0x3ecb40, not std::bad_function_call
+
 ### Ys X: Nordics
 
 [Ys X: Nordics](../../dm/games/0100BAC01E57E000/README.md), `0100BAC01E57E000`, [patches.tsv](../../dm/games/0100BAC01E57E000/patches.tsv).
@@ -2339,7 +2352,7 @@ Each profile row that sets a host switch for its game, and each patch of a profi
 | [The Legend of Zelda: Tears of the Kingdom](../../dm/games/0100F2C0115B6000/README.md) | 60 fps frame step and render scale | enhance | 60 fps and a render scale choice | — |
 | [Xenoblade Chronicles: Definitive Edition](../../dm/games/0100FF500E34A000/README.md) | party follow above 30 fps: arrive speed-cut cap | enhance | party members follow at 60 fps as they do at 30: the console runs it at 30 | — |
 
-### Profile code, the game's own defects: 28 compat
+### Profile code, the game's own defects: 29 compat
 
 Patches of a defect in the game's own code that the console's scheduling or load timing makes rare and another device can lose. No host, translator or rewriter work retires them; their only open work is their binding (a build's offsets to a fingerprint of the game's function). Not repairs: they are not counted toward the repair target.
 
@@ -2360,6 +2373,7 @@ Patches of a defect in the game's own code that the console's scheduling or load
 | [The Legend of Zelda: Link's Awakening](../../dm/games/01006BB00C6F0000/README.md) | PhysX completion task release | a lifetime race in the game's PhysX completion task: the worker's release destroys the task after the unlock that lets the main thread rebuild it; the workers (cores 1 / 2) and the main thread (mask 0x7) legally overlap on Horizon, so no scheduling retires it (peanuts-docs/reference/threads.md, 'Late PhysX task destructor after the unlock'; dm/tools/check_thread_cuts.py replays the late release to the same null load) |
 | [LEGO MARVEL Super Heroes](../../dm/games/01006F600FFC8000/README.md) | first-run auto-load selects gameplay slots only | the game's own first-run callback loads its settings slot as gameplay and clears the slot the player chose; the next scan of the saves writes over its buffer's pointer (from nxnative; reports 411 and 862, not run here) |
 | [Diablo II: Resurrected](../../dm/games/0100726014352000/README.md) | offline play without a Battle.net login in the last 30 days | the game's own offline policy (a saved last-online time) that no offline console can meet; the host offers no online service (profile from Polar, a Banana Native fork; untested here) |
+| [Ys VIII: Lacrimosa of DANA](../../dm/games/01007F200B0C0000/README.md) | job queue: a worker that finds the queue empty gives the lock back and waits again | the game's own race, which a phone's slower thread wake-ups widen: a worker signals the queue's event again for a job another worker has already been woken for, and none checks that the queue holds a job; the cuts add the check and nothing else |
 | [Pokémon Shield](../../dm/games/01008DB008C2C000/README.md) | dress-up slots: an empty slot skips the call that reads its handle | the game's dress-up function reads an outfit part's handle without checking that the part has loaded: a null read 1.5 s into the title screen, 2 of 12 cold boots measured by nx2android on Pokémon Sword on another handheld; no load pace is a Horizon guarantee; not seen on the AYN Thor here: kept as a guard |
 | [Ori and the Will of the Wisps](../../dm/games/01008DD013200000/README.md) | NVN device registry lock | a race in the game's Unity NVN graphics device: the main thread (core 0) and UnityGfxDeviceWorker (core 1) insert into one sorted registry with no lock; the two cores legally overlap on Horizon, so no scheduling retires it (peanuts-docs/reference/threads.md, 'Two threads of a Unity NVN device'): a SIGSEGV in std::set's copy in 4 of 40 phone runs without the lock, 0 of 40 with it |
 | [Ultra Kaiju Monster Rancher](../../dm/games/01008E0019388000/README.md) | offline start: nn::ssl::Context::Create answers success | the game's own start-up needs an SSL context although it is offline (profile from nx2android, untested here) |
