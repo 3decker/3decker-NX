@@ -41,4 +41,5 @@ shader_note	Mortal Kombat 1 shaders
 # 3DECKER-NX: the meter bars sample RGB_DXT1 textures with transparent texels, which BC1_RGB reads opaque black. Seen right with an earlier build of Peanuts Native 7b6f1e3a on
 # an AYN Thor and version 1.29.0, not in this app. vka_bc1alpha.h, README.md
 option	DM_VK_BC1_ALPHA	Meter bar fix	For a black or flashing background behind the bars at the bottom: reads the transparent parts of some compressed textures as transparent. On by default for this game. Still to be checked in this app. Restart the game to apply.	restart
+# README.md, The bars at the bottom: an earlier build of the change was seen right on an AYN Thor, not in this app
 recommend	any	option.DM_VK_BC1_ALPHA=on
