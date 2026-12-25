@@ -1,0 +1,9 @@
+games	-
+area	partidas
+kind	arreglo
+status	en prueba
+tier	todas
+es	Respaldar o restaurar una partida de Switch 2 ya no dice que salió bien cuando falló. Si doblas el teléfono mientras tanto, la app no se cierra y un aviso te cuenta el resultado; lo mismo al exportar o importar un paquete. Falta probarlo en un teléfono.
+pt	Fazer backup ou restaurar um jogo salvo de Switch 2 não diz mais que deu certo quando falhou. Se você dobrar o telefone nesse meio-tempo, o app não fecha e um aviso conta o resultado; o mesmo ao exportar ou importar um pack. Falta testar em um telefone.
+en	Backing up or restoring a Switch 2 save no longer says it went well when it failed. If you fold the phone meanwhile, the app does not close and a notice tells you the result; the same when a pack is exported or imported. Not tested on a phone yet.
+source	s2 SaveUi.run and closed as 15b2dec90; PackUi.run and Folders.savePicked of both apps; test_android_work_result.py

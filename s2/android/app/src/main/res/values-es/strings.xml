@@ -1728,4 +1728,8 @@
     <string name="game_save_failed_denied">No se pudo guardar: la app no puede escribir en la carpeta de guardado. Tu último guardado se conserva.</string>
     <string name="game_save_failed_read_only">No se pudo guardar: el almacenamiento es de solo lectura. Tu último guardado se conserva.</string>
     <string name="game_save_failed_other">No se pudo guardar: error de almacenamiento (errno %1$d). Tu último guardado se conserva.</string>
+    <string name="game_save_restored">Partida restaurada</string>
+    <string name="game_import_screen_changed">La partida no se importó porque la pantalla cambió. Impórtala otra vez.</string>
+    <string name="prepare_pack_not_exported">Paquete no exportado</string>
+    <string name="prepare_pack_import_screen_changed">El paquete no se importó porque la pantalla cambió. Impórtalo otra vez.</string>
 </resources>

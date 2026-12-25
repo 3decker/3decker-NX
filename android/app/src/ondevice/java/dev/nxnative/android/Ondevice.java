@@ -871,7 +871,7 @@ public final class Ondevice {
                     Job.deleteTree(j.splitScan(a));   // the split's kept scan results, in the app's own storage
                     j.deleteResults(a);   // the shaders step's results, in the app's own storage
                     h.post(() -> {
-                        wait.dismiss();
+                        SaveUi.closed(a, wait);
                         Job.remember(a, null);
                         job = null;
                         show();

@@ -6020,3 +6020,5 @@ This phone's Android or its GPU driver does not have the Vulkan version the game
 The game needs a newer Vulkan than this phone's Android or its GPU driver has. Try picking another GPU driver in Settings › GPU driver, or update the phone's Android.	O jogo precisa de um Vulkan mais novo que o do Android deste celular ou o do seu driver de GPU. Tente outro driver de GPU em Configurações › Driver de GPU, ou atualize o Android do celular.
 Another copy of this game on your list uses the same prepared game, so it stays.	Outra cópia deste jogo na sua lista usa o mesmo jogo preparado, então ele fica.
 The prepared game in its own folder stays: the app can't tell that it made it.	O jogo preparado que está em outra pasta fica: o app não consegue saber se foi ele que o fez.
+Pack not exported	Pack não exportado
+The pack was not imported because the screen changed. Import it again.	O pack não foi importado porque a tela mudou. Importe de novo.

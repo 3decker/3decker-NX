@@ -101,7 +101,7 @@ final class PackUi {
         if (!ready(a, g)) return;
         File pack = new File(g.packDir), shaders = new File(pack, "shaders"), tmp = new File(shaders, ".import-dmsh_vk.lib.tmp");
         Profile prof = Pack.profileFor(pack, g.titleId);
-        run(a, g, Tx.s(R.string.prepare_importing_the_shader_library), () -> {
+        run(a, g, Tx.s(R.string.prepare_importing_the_shader_library), Tx.s(R.string.prepare_shader_library_imported), Tx.s(R.string.prepare_shader_library_not_imported), () -> {
             if (!pack.isDirectory()) throw new IOException("the game has no pack folder yet (" + pack + "): prepare it, or import a whole pack, first");
             if (!shaders.isDirectory() && !shaders.mkdirs()) throw new IOException("the pack's shaders folder cannot be made (" + shaders + ")");
             long size = -1;
@@ -193,7 +193,7 @@ final class PackUi {
     private static void exportRun(MainActivity a, Game g, File dir) {
         if (!ready(a, g)) return;
         File pack = new File(g.packDir);
-        run(a, g, "Exporting " + g.name + "'s pack…", () -> {
+        run(a, g, "Exporting " + g.name + "'s pack…", Tx.s(R.string.prepare_pack_exported), Tx.s(R.string.prepare_pack_not_exported), () -> {
             long need = size(pack);
             if (dir.isDirectory() && dir.getUsableSpace() < need + (64L << 20))
                 throw new IOException("the zip needs " + SaveStore.size(need) + ", and " + dir + " has " + SaveStore.size(dir.getUsableSpace()) + " free");
@@ -208,7 +208,7 @@ final class PackUi {
     private static void importRun(MainActivity a, Game g, File source) {
         if (!ready(a, g)) return;
         File packs = AppStorage.packs(a), target = AppStorage.pack(a, new File(g.gameDir), g.titleId);
-        run(a, g, "Importing " + g.name + "'s pack…", () -> {
+        run(a, g, "Importing " + g.name + "'s pack…", Tx.s(R.string.prepare_pack_import_screen_changed), Tx.s(R.string.prepare_pack_not_imported), () -> {
             long need = size(source);
             if (packs.getParentFile() != null && packs.getParentFile().getUsableSpace() < need + (256L << 20))
                 throw new IOException("the pack needs " + SaveStore.size(need) + ", and the app's storage has " + SaveStore.size(packs.getParentFile().getUsableSpace()) + " free");
@@ -253,18 +253,21 @@ final class PackUi {
     interface Work { Object run() throws IOException; }
     interface Done { void done(Object result, String error); }
 
-    private static void run(MainActivity a, Game g, String wait, Work work, Done done) {
+    private static void run(MainActivity a, Game g, String wait, String said, String failed, Work work, Done done) {   // 3DECKER-NX: said, failed: as SaveUi.run
         if (!take(g.titleId)) return;
         AlertDialog w = new PadFocus.Builder(a).setMessage(wait).setCancelable(false).show();
         new Thread(() -> {
             String err = null;
             Object r = null;
-            try { r = work.run(); } catch (IOException | RuntimeException e) { err = e.getMessage(); }
+            try { r = work.run(); } catch (IOException | RuntimeException e) { err = e.getMessage() != null ? e.getMessage() : e.toString(); }   // 3DECKER-NX: an exception without a message is not a success
             String fe = err;
             Object fr = r;
             a.runOnUiThread(() -> {
                 give(g.titleId);
-                w.dismiss();
+                if (SaveUi.closed(a, w)) {   // 3DECKER-NX: the screen was rebuilt meanwhile (a fold)
+                    android.widget.Toast.makeText(a.getApplicationContext(), fe == null ? said : failed + ": " + fe, android.widget.Toast.LENGTH_LONG).show();
+                    return;
+                }
                 done.done(fr, fe);
             });
         }, "nx-pack-zip").start();

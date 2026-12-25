@@ -34,8 +34,7 @@ final class GameDelete {
             if (isCopy) for (File s : r.saves) if (s.getPath().equals(copy.getPath()) || s.getPath().startsWith(copy.getPath() + "/")) saveInside = true;
             final boolean takeCopy = isCopy && !saveInside, keptCopy = isCopy && saveInside;
             a.runOnUiThread(() -> {
-                wait.dismiss();
-                if (a.isFinishing() || a.isDestroyed()) return;
+                if (SaveUi.closed(a, wait)) return;
                 StringBuilder m = new StringBuilder();
                 if (items.isEmpty() && !takeCopy && !nxOnly && nxBytes == 0) m.append(Tx.s(R.string.game_delete_list_only));
                 else {
@@ -80,8 +79,7 @@ final class GameDelete {
             if (takeCopy && !GameCopy.deleteCopy(app, new File(g.gameDir))) problems.add(Tx.s(R.string.err_not_all_deleted, g.gameDir));
             final long done = freed;
             a.runOnUiThread(() -> {
-                wait.dismiss();
-                if (a.isFinishing() || a.isDestroyed()) return;
+                if (SaveUi.closed(a, wait)) return;
                 a.refresh();
                 String text = Tx.s(R.string.game_n_freed, StorageScan.bytes(done));
                 if (problems.isEmpty()) new PadFocus.Builder(a).setMessage(Tx.s(R.string.game_delete_done, g.name) + " " + text).setPositiveButton(android.R.string.ok, null).show();
