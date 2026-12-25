@@ -658,7 +658,21 @@ public final class GbaActivity extends ComponentActivity {
         w.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
     }
 
-    @Override public void onWindowFocusChanged(boolean focus) { super.onWindowFocusChanged(focus); if (focus) immersive(); }
+    @Override public void onWindowFocusChanged(boolean focus) { super.onWindowFocusChanged(focus); if (focus) immersive(); else letGo(); }
+
+    private final RetroKeys held = new RetroKeys();
+
+    /** The controller's buttons, cross and sticks at rest: what is let go from now on is told to another window (RetroKeys) */
+    private void letGo() {
+        if (view == null) return;
+        held.letGo(k -> view.sendKeyEvent(KeyEvent.ACTION_UP, k, 0));
+        if (crossX != 0 || crossY != 0) { crossX = crossY = 0; view.sendMotionEvent(GLRetroView.MOTION_SOURCE_DPAD, 0, 0, 0); }
+        if (!ps1 || !byController) return;
+        view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_LEFT, 0, 0, 0);
+        view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_RIGHT, 0, 0, 0);
+        trigger(0, 0, KeyEvent.KEYCODE_BUTTON_L2);
+        trigger(1, 0, KeyEvent.KEYCODE_BUTTON_R2);
+    }
 
     /** The game's bytes: the file itself, or a .zip's first entry of this console (a cartridge is 32 MB at most) */
     private byte[] readGame() throws IOException {
@@ -860,7 +874,9 @@ public final class GbaActivity extends ComponentActivity {
                     showPads(false);
                     byController = true;
                 }
-                view.sendKeyEvent(e.getAction(), sega ? segaKey(k, sixButtons()) : ps1 ? ps1Key(k) : retroKey(k), 0);
+                int to = sega ? segaKey(k, sixButtons()) : ps1 ? ps1Key(k) : retroKey(k);
+                held.sent(e.getAction() == KeyEvent.ACTION_DOWN, to);
+                view.sendKeyEvent(e.getAction(), to, 0);
             }
             return true;
         }

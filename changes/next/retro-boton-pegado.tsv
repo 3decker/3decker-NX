@@ -1,0 +1,9 @@
+games	-
+area	consolas
+kind	arreglo
+status	en prueba
+tier	todas
+es	Con mando, el personaje ya no sigue caminando solo al cerrar el menú de pausa. Vale para Game Boy, DS, NES, Super Nintendo, Sega, PlayStation y Nintendo 64. Falta probarlo en un teléfono.
+pt	Com controle, o personagem não continua andando sozinho ao fechar o menu de pausa. Vale para Game Boy, DS, NES, Super Nintendo, Sega, PlayStation e Nintendo 64. Falta testar em um telefone.
+en	With a controller, the character no longer keeps walking on its own after the pause menu closes. For Game Boy, DS, NES, Super Nintendo, Sega, PlayStation and Nintendo 64. Not tested on a phone yet.
+source	RetroKeys, GbaActivity, N64Activity

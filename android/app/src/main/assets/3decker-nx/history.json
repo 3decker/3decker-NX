@@ -2519,6 +2519,40 @@
    "area": "consolas"
   },
   {
+   "id": "1.8.1-retro-partida-aviso",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app te avisa si no pudo escribir la partida de una consola clásica, por ejemplo con el teléfono lleno. Antes fallaba en silencio. Vale para Game Boy, DS, NES, Super Nintendo, Sega, PlayStation y Nintendo 64.",
+    "pt": "O app avisa se não conseguiu gravar o jogo salvo de um console clássico, por exemplo com o telefone cheio. Antes falhava em silêncio. Vale para Game Boy, DS, NES, Super Nintendo, Sega, PlayStation e Nintendo 64.",
+    "en": "The app tells you when it could not write the save of a classic console, for example with the phone full. It failed silently before. For Game Boy, DS, NES, Super Nintendo, Sega, PlayStation and Nintendo 64."
+   },
+   "area": "partidas"
+  },
+  {
+   "id": "1.8.1-retro-boton-pegado",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con mando, el personaje ya no sigue caminando solo al cerrar el menú de pausa. Vale para Game Boy, DS, NES, Super Nintendo, Sega, PlayStation y Nintendo 64. Falta probarlo en un teléfono.",
+    "pt": "Com controle, o personagem não continua andando sozinho ao fechar o menu de pausa. Vale para Game Boy, DS, NES, Super Nintendo, Sega, PlayStation e Nintendo 64. Falta testar em um telefone.",
+    "en": "With a controller, the character no longer keeps walking on its own after the pause menu closes. For Game Boy, DS, NES, Super Nintendo, Sega, PlayStation and Nintendo 64. Not tested on a phone yet."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "1.8.1-preparar-graficos-memoria-llena",
    "version": "1.8.1",
    "date": "-",
