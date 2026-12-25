@@ -152,6 +152,10 @@ static void check(int which) {
         *(int32_t *)(object + 0x64) = 1; *(uintptr_t *)(object + 0x20) = (uintptr_t)(object + 0x100);   // two levels from object + 0x100: level 1's count at +0x288
         sync = (int32_t *)(object + 0x100 + 0x100 + 0x88); *sync = which == 26 ? 0 : 2; sync[-0x40] = 3;   // and level 0's, which the host must not touch
         if (which != 27) { int32_t *t = (int32_t *)(base + 0x8d33de8); *t = which == 26 ? 30 : -1; }
+    } else if (which >= 36) {   // DYNASTY WARRIORS: ORIGINS 1.0.6: the Katana Engine's mode (2: 60 fps, 1: 30); 36 a cap of 60 over the game's 30, 37 of 30, 38 none, 39 a value that is no mode
+        strcpy(g_mod[0].build_id, "d411eb5d1f72afc403691bce8256ade8");
+        sync = (int32_t *)(base + 0x37e1600); sync[-1] = 17; sync[1] = 17;
+        sync[0] = which == 36 ? 1 : which == 39 ? 9 : 2;
     } else if (which >= 28) {   // Monolith's interval found by monolith_fps.py in any build (Xenoblade Chronicles 2 and 3, X DE): 2 vsyncs (1 in 29, 0 = the native 2 in 31 and 32, not
         // set yet in 33, unexpected in 34); the int32 after it belongs to the engine. 35: a required timing correction did not match (NATIVE_FPS_BLOCKED)
         strcpy(g_mod[0].build_id, "0123456789abcdef0123456789abcdef");
@@ -171,12 +175,28 @@ static void check(int which) {
     if (which == 20 || which == 21) { setenv("DM_FPS_TARGET", "0", 1); setenv("DM_FPS_DECOUPLE", "0", 1); setenv("DM_PRESENT_INTERVAL", "display", 1); setenv("DM_FPS_LIMIT", which == 20 ? "60" : "30", 1); g_gate_present = 0; }   // #207's start: Full game speed off, the host's tick, a pack without the gate
     if (which == 19) setenv("DM_FPS_TARGET", "15", 1);   // a saved cap the controller cannot hold (4 vsyncs, its maximum 3)
     if (which == 25 || which == 30) setenv("DM_FPS_TARGET", "0", 1);
-    if (which == 29 || which == 31) setenv("DM_FPS_TARGET", "30", 1);
-    int found = which >= 22 && which != 35;   // 22-34: limiters the rewriter found in any build; 35: found, but a required timing correction is missing
+    if (which == 29 || which == 31 || which == 37) setenv("DM_FPS_TARGET", "30", 1);
+    if (which == 38) setenv("DM_FPS_TARGET", "0", 1);
+    int found = which >= 22 && which < 35;   // 22-34: limiters the rewriter found in any build; 35: found, but a required timing correction is missing
     if (found) {
         if (which & 1) assert(dm_fps_lock_engine());
         dm_fps_lock_tick(); assert(dm_fps_lock_engine());
         found_check(which, base, object, f, sync);
+        munmap(base, len); return;
+    }
+    if (which >= 36) {
+        assert(dm_fps_lock_engine()); dm_fps_lock_tick(); dm_fps_lock_tick();
+        assert(dm_fps_lock_rates() == (4 | 32));   // 30 and 60: no other row of the engine's table is offered
+        if (which == 36) {
+            assert(sync[0] == 2 && writes == 1);
+            sync[0] = 1; dm_fps_lock_tick(); assert(sync[0] == 2 && writes == 2);   // the game's own setting is raised again while the cap is on
+            dm_fps_target_set(0, "test"); dm_fps_lock_tick(); assert(sync[0] == 1 && writes == 3);   // and given back
+        } else if (which == 37) {
+            assert(sync[0] == 1 && writes == 1);
+            dm_fps_target_set(40, "test"); dm_fps_lock_tick(); assert(sync[0] == 1 && writes == 1);   // no mode of 40
+            dm_fps_target_set(0, "test"); dm_fps_lock_tick(); assert(sync[0] == 2 && writes == 2);
+        } else assert(sync[0] == (which == 38 ? 2 : 9) && writes == 0);
+        assert(sync[-1] == 17 && sync[1] == 17);
         munmap(base, len); return;
     }
     if (which == 35) { assert(!dm_fps_lock_engine()); dm_fps_lock_tick(); assert(sync[0] == 2 && sync[1] == 17 && writes == 0); munmap(base, len); return; }
@@ -407,7 +427,7 @@ int main(void) {
     sead_rate_check();
     { pid_t p = fork(); assert(p >= 0); if (!p) { step_check(); _exit(0); } int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0); }
     // Each process starts the production one-time initialization with a fresh build and target.
-    for (int i = 0; i < 36; i++) {
+    for (int i = 0; i < 40; i++) {
         pid_t p = fork(); assert(p >= 0);
         if (!p) { check(i); _exit(0); }
         int status; assert(waitpid(p, &status, 0) == p); assert(WIFEXITED(status) && WEXITSTATUS(status) == 0);
