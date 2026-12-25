@@ -31,6 +31,14 @@ The game presents at 30 (present interval 2). Its engine steps by measured frame
 
 The survey's guess: `main` sets a heap of at most the pool − 64 MB (`mem_reserve 0x100000000`, `app_pool 0xCD500000`); the NPDM declares no system resource (`sys_resource 0x0`). Not measured.
 
+## The first save <!-- 3DECKER-NX -->
+
+**A crash at `main+0x271850` after the first save** (report 862, Adreno 840; [`patches.py`](patches.py), not run on a phone here). On a new save the game can try to load gameplay from `slot5`, where its language settings are. That load fails late and sets the player's chosen slot to −1. The next scan of the save folder then writes the save's time over the pointer of the save buffer, and the game reads through it. Found, traced and fixed by nxnative (MIT, seedds, commit 2bd902bfa) at this same address.
+
+- Report 862 shows it: the bad pointer is `0xa0000000e`, minute 14 and hour 10, and the log's `ToCalendarTime` line just before is 10:14. The log ends right after the first save of `slot0`.
+- Report 411 (Adreno 740, `main+0x270dd8`, thread `SaveCore`, 0.2 s after that thread starts) is the same overwrite at the next start: the pointer is `0x1000000033`, minute 51 and hour 16, and the log's line is 16:51. Here a save exists already. That it was left by a first run that crashed is likely, not shown.
+- The patch keeps the first run from clearing the slot. **It is not known to rescue a save that already crashes at the start**: that one has to be deleted. To check on a phone: with no save, New Game, choose Slot 1, reach the autosave notice, then start the game again and load it.
+
 ## Open
 
 - **Open: one `[RED] vk: buffer → texture copy source at 0x40cb3fb000 (524288 bytes) is not in placed guest RAM`** in the first run, at 189 s in Sand Central Station: a 512 KiB copy into a 1024x1024 texture (format 0x42) whose storage was not in placed guest RAM either. Nothing looked wrong on screen; it did not come back in the second run. Not looked into ([A buffer ↔ texture copy names only the bytes it copies](../../../peanuts-docs/reference/memory.md#a-buffer--texture-copy-names-only-the-bytes-it-copies-android) is the closest known case).
