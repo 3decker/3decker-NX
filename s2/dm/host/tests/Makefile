@@ -582,6 +582,10 @@ $(B)/t_android_imgmem: t_android_imgmem.c $(VKA)/vka_extents.h $(VKA)/vka_imgspa
 $(B)/t_android_hwm: t_android_hwm.c $(VKA)/vka_hwm.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_hwm.c
 
+# 3DECKER-NX: the memory probes give their reservation back without the hole the driver left (vka_unreserve.h). Built with run; needs mmap (Linux or the phone)
+run: $(B)/t_android_unreserve
+$(B)/t_android_unreserve: t_android_unreserve.c $(VKA)/vka_unreserve.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -o $@ t_android_unreserve.c
 # 3DECKER-NX: which CPU maps left behind by the driver after vkFreeMemory the host unmaps (vka_orphan.h; vka_mem.c orphan_drop), and a sparse bind batch in pieces
 # (vka_sparsesplit.h; vka_sparse.c vks_queue_locked). Built with run; android-mem2 builds and runs both
 run: android-mem2

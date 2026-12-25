@@ -50,7 +50,7 @@ static int vka_placed_probe_n(VkDeviceSize n, int adv) {
         r = vk.vkMapMemory2KHR(V.dev, &mi, &q);
         if (!r && q == at) { volatile uint32_t *w = q; w[0] = 0x5eed1234u; w[n / 4 - 1] = 0xc0ffee00u; ok = w[0] == 0x5eed1234u && w[n / 4 - 1] == 0xc0ffee00u; }
         if (!r) { VkMemoryUnmapInfoKHR ui = {VK_STRUCTURE_TYPE_MEMORY_UNMAP_INFO_KHR, .memory = mem}; vk.vkUnmapMemory2KHR(V.dev, &ui); }
-        munmap(base, n + al);
+        vka_unreserve(base, n + al, (uintptr_t)at, n, 1);   // 3DECKER-NX: not the part the driver unmapped
     }
     vk.vkFreeMemory(V.dev, mem, NULL);
     if (adv) { if (ok) VLOGQ(dev, "placed maps: advertised by the driver; a test map of %llu KiB works (vkMapMemory2 %d, asked %p, got %p)", (unsigned long long)(n >> 10), r, at, q);

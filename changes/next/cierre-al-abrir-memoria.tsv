@@ -1,0 +1,8 @@
+games	*switch1 *switch2
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Un cierre poco frecuente justo al abrir un juego de Switch 1 o Switch 2: la comprobación de memoria del arranque podía soltar memoria que Android ya estaba usando para dibujar la pantalla. Se vio una vez en Mario Kart World y ya no puede pasar por esa causa. No hay que preparar nada otra vez.
+pt	Um fechamento pouco frequente logo ao abrir um jogo de Switch 1 ou Switch 2: a verificação de memória do início podia soltar memória que o Android já estava usando para desenhar a tela. Foi visto uma vez em Mario Kart World e não pode mais acontecer por essa causa. Não é preciso preparar nada de novo.
+en	A rare crash right as a Switch 1 or Switch 2 game opens: the memory check at the start could give back memory that Android was already using to draw the screen. It was seen once in Mario Kart World and can no longer happen for that reason. Nothing has to be prepared again.
+source	dm/peanuts/vka_unreserve.h, s2 vka_unreserve.h; crash of 2026-12-25 on a Fold 6
