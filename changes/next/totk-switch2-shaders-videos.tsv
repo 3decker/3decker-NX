@@ -1,0 +1,9 @@
+games	0400F2C0115B6001
+kind	arreglo
+status	en prueba
+tier	todas
+rebuild	sí
+es	Faltaban 68 shaders, los que mejoran la imagen de los videos: la app no sabía leer su archivo. Ahora tiene cómo leerlo. Falta probarlo con el juego.
+pt	Faltavam 68 shaders, os que melhoram a imagem dos vídeos: o app não sabia ler o arquivo deles. Agora tem como lê-lo. Falta testar com o jogo.
+en	68 shaders were missing, the ones that improve the picture of the movies: the app could not read their file. Now it has a way to read it. Not tried with the game yet.
+source	s2 shader_split.py roulibr_table (after nxnative, MIT); test_ndve.py

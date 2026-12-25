@@ -2413,6 +2413,44 @@
  },
  "entries": [
   {
+   "id": "1.8.1-totk-switch2-shaders-videos",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "0400F2C0115B6001"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Faltaban 68 shaders, los que mejoran la imagen de los videos: la app no sabía leer su archivo. Ahora tiene cómo leerlo. Falta probarlo con el juego.",
+    "pt": "Faltavam 68 shaders, os que melhoram a imagem dos vídeos: o app não sabia ler o arquivo deles. Agora tem como lê-lo. Falta testar com o jogo.",
+    "en": "68 shaders were missing, the ones that improve the picture of the movies: the app could not read their file. Now it has a way to read it. Not tried with the game yet."
+   },
+   "rebuild": true
+  },
+  {
+   "id": "1.8.1-no-mans-sky-buscar-shaders",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "0100853015E86000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Prepararlo no podía encontrar ningún shader: la app no sabía leer los archivos .pak de este juego. Ahora tiene cómo leerlos. Puede que todavía falten algunos shaders al jugar. No tenemos el juego: falta que alguien lo pruebe.",
+    "pt": "A preparação não conseguia encontrar nenhum shader: o app não sabia ler os arquivos .pak deste jogo. Agora tem como lê-los. Alguns shaders ainda podem faltar durante o jogo. Não temos o jogo: falta alguém testar.",
+    "en": "Preparing it could not find any shader: the app could not read this game's .pak files. Now it has a way to read them. Some shaders may still be missing while playing. We do not have the game: it is not tried yet."
+   },
+   "rebuild": true
+  },
+  {
    "id": "1.8.1-fenyx-buscar-shaders",
    "version": "1.8.1",
    "date": "-",
@@ -2456,6 +2494,44 @@
     547,
     762
    ]
+  },
+  {
+   "id": "1.8.1-civ7-buscar-shaders",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "0100C3601518C000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Prepararlo no podía encontrar ningún shader: la app no sabía leer el archivo donde este juego los guarda. Ahora tiene cómo leerlo. No tenemos el juego: falta que alguien lo pruebe.",
+    "pt": "A preparação não conseguia encontrar nenhum shader: o app não sabia ler o arquivo em que este jogo os guarda. Agora tem como lê-lo. Não temos o jogo: falta alguém testar.",
+    "en": "Preparing it could not find any shader: the app could not read the file this game keeps them in. Now it has a way to read it. We do not have the game: it is not tried yet."
+   },
+   "rebuild": true
+  },
+  {
+   "id": "1.8.1-civ6-sam-max-shaders",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "010044500C182000",
+    "0100D5501857E000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al prepararlo, la app nombraba los shaders de otra forma que su lista: revisaba todos los archivos y avisaba que no eran los que conoce. Ahora usa los mismos nombres. No tenemos el juego: falta que alguien lo pruebe.",
+    "pt": "Na preparação, o app dava aos shaders nomes diferentes dos da sua lista: verificava todos os arquivos e avisava que não eram os que conhece. Agora usa os mesmos nomes. Não temos o jogo: falta alguém testar.",
+    "en": "While preparing it, the app named the shaders differently from its list: it searched every file and said they were not the ones it knows. Now it uses the same names. We do not have the game: it is not tried yet."
+   }
   },
   {
    "id": "1.8.1-borrar-preparacion",

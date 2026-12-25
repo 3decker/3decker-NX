@@ -1,0 +1,9 @@
+games	0100C3601518C000
+kind	arreglo
+status	en prueba
+tier	todas
+rebuild	sí
+es	Prepararlo no podía encontrar ningún shader: la app no sabía leer el archivo donde este juego los guarda. Ahora tiene cómo leerlo. No tenemos el juego: falta que alguien lo pruebe.
+pt	A preparação não conseguia encontrar nenhum shader: o app não sabia ler o arquivo em que este jogo os guarda. Agora tem como lê-lo. Não temos o jogo: falta alguém testar.
+en	Preparing it could not find any shader: the app could not read the file this game keeps them in. Now it has a way to read it. We do not have the game: it is not tried yet.
+source	ssr_civbsf.py (after Polar, MIT); test_split_civbsf.py. The profile came without its reader in 016ccd918

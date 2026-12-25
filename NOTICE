@@ -26,6 +26,11 @@ its #2062 by ingnanoIan and the shared cube map images in vka_tex.c from its #22
 The same reader's version 28 archives and the GPUCODEONLY reader (dm/gfx/tools/forge.py anvil_entries and anvil_blocks, ssr_forge.py,
 ssr_gpucode.py) with their test cases after Polar (https://github.com/hidayat077/Polar), under the MIT notice preserved below
 
+The readers of Firaxis's CIVBSF libraries (dm/gfx/tools/ssr_civbsf.py) and Hello Games' HGPAK archives (ssr_hgpak.py) with their test cases
+after Polar (https://github.com/hidayat077/Polar, commit 6853f41cb3a1; the first one itself after seedds/nxnative), and the Switch 2 split's
+reader of bare movie networks (s2/dm/gfx/tools/shader_split.py roulibr_table) after nxnative (https://github.com/seedds/nxnative), under the
+MIT notice preserved below (Copyright (c) 2026 seedds)
+
 The Joy-Con IR camera's service and the shared memory it hands out (dm/host/hle_irs.c, hle_svc.c shmem_map), the reader of L.A. Noire's
 shader archive (dm/gfx/tools/ssr_noire.py) and its test cases after nxnative (https://github.com/seedds/nxnative), under the MIT notice
 preserved below (Copyright (c) 2026 seedds)

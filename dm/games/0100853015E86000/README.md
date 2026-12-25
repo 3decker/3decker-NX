@@ -2,6 +2,8 @@
 
 > **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
 
+> **3decker-NX, shaders:** The profile came without the reader of its HGPAK archives, so up to 1.8.0 Prepare found no shader. `ssr_hgpak.py` (after Polar's) reads them since; checked on synthetic archives only, not on the game. Still missing here: Polar's second key for pixel shaders whose control `+0x718` the game sets at run time (`prog_key_alt`, "62+ missing pixel shaders" below), so those may not draw.
+
 > **3decker-NX, BC aliases:** this replay already copies GPU-written blocks from an uncompressed alias into its BC texture in both creation orders (the BC image made after the alias, or the alias written after: `vka_tex.c` `bc_alias_match`, `bc_sync_queue_rect_locked`), but only for an alias with the BC texture's own number of levels. Game settings › **Compressed texture fix** (`DM_VK_BC_ALIAS_LEVELS`, off by default) takes an alias with fewer levels too, its levels copied into the BC texture's first ones. Polar's own `vka_tex_id_bc_sync` code was not available here, so this is not a line-for-line port; aliases at a mip level's offset (the open item below) are still not matched. Untested on a phone.
 
 Base game v5308416 (display 7.10.0), SDK 20.5.17, Hello Games' own engine with Havok and Wwise, on NVN. Modules `main` and `sdk`; `rtld` is replaced by the host. The package is a `.nup` read in place: its RomFS is 99 `NMSARC*.pak` archives (3.71 GB), with no BNSH / BAHS at the top level.

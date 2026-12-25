@@ -2,6 +2,8 @@
 
 > **3decker-NX:** imported from Banana Native (Wick3dPhant0m/BananaNative, branch `android` at `0a947784ed5c`, 2026-12-21; MIT, copyright seedds and the Banana Native contributors) with its shader tables, not yet tested here; Cherry Native `cherry-v1.2.0-352` carries an older copy without tables. The profile, its tables, its notes below and the results they report are Banana Native's (an AYN Thor bring-up) and nxnative's; nothing in them was run on 3decker-NX's Switch 2 side yet. Links to `docs/` and to the Switch 1 profile below point into Banana Native's tree, which this folder does not carry. `vk_prewarm_compute.tsv` was not imported (this tree does not read it).
 
+> **3decker-NX, shaders:** 68 of the map's 56,834 shaders, those of the movie upscaler in `roulibr_nvn.dat`, had no reader here up to 1.8.0. `shader_split.py` `roulibr_table` (after nxnative's) reads them since; checked on a synthetic file only, not on the game.
+
 Version 1.4.3 uses SDK 20.5.22 for Switch 2 and NVN2. It has its own code, graphics and memory layout alongside the [Switch version](../0100F2C0115B6000/README.md). A standalone Edition archive supplies 1.4.3 as its base package (catalog version 0). The packer checks the build IDs of `main`, `subsdk0` and `sdk`.
 
 ## What it needs

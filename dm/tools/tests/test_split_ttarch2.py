@@ -6,6 +6,7 @@ import tempfile
 import unittest
 import zlib
 from pathlib import Path
+from unittest import mock
 
 from test_split_gzip import fz, ss
 
@@ -21,8 +22,7 @@ def headerless_cs():
     return bytes(ctl), code
 
 
-def archive(payload, chunk_sz=0x1000):
-    names = b'test.t3fxpack\x00'
+def archive(payload, chunk_sz=0x1000, names=b'test.t3fxpack\x00'):
     header = b'NCTT' + struct.pack('<Q', 0) + b'4ATT' + struct.pack('<II', len(names), 1)
     toc = bytes(28)
     chunks = [payload[i:i + chunk_sz] for i in range(0, len(payload), chunk_sz)] or [b'']
@@ -57,6 +57,21 @@ class Ttarch2Split(unittest.TestCase):
         self.assertEqual(sorted(v[1] for v in keys.values()), ['cs', 'ps'])
         self.assertEqual(log, '')
         self.assertTrue(all('#TT2@' in v[0] for v in keys.values()))
+
+    def test_label_is_the_one_the_profiles_map_uses(self):
+        """3DECKER-NX: Sam & Max: The Devil's Playhouse's map came from nxnative's reader, whose label names the block and the offset in it: with this reader's own label the
+        split's table was never the profile's. The archive is its form: one entry, a 0x10000-byte name table, so the block is at 0x10034"""
+        rows = '# a comment\npackage\tindex\tstage\tdm_ctl_sha16\tsource\nps_romfs.bin\t0\tpixel\t00\t/a.ttarch2#%s\n'
+        ps_ctl, ps_code = fz.PS
+        data = archive(ps_code + bytes(4) + ps_ctl, chunk_sz=0x10000, names=b'test.t3fxpack'.ljust(0x10000, b'\0'))
+        at = len(ps_code) + 4
+        with tempfile.TemporaryDirectory() as t:
+            for source, want in (('TT2@0x1', f'#TT2@{at:#x}'), ('TTFX@0x10034+0x1', f'#TTFX@0x10034+{at:#x}'), (None, f'#TT2@{at:#x}')):
+                table = Path(t, 'shader_map.tsv'); table.unlink(missing_ok=True)
+                if source: table.write_text(rows % source, encoding='utf-8')
+                with self.subTest(source=source), mock.patch.object(ss.GAME, 'table', lambda name: str(Path(t, name))):
+                    _, keys, log = self.scan(data)
+                    self.assertEqual(([v[0] for v in keys.values()], log), (['/WDG_nx_Shaders_mem.ttarch2' + want], ''))
 
     def test_non_ttarch2_ignored(self):
         paths, keys, log = self.scan(b'NOT_TTARCH2' * 8)
