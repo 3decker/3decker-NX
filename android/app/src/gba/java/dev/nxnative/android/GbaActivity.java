@@ -5,20 +5,15 @@ import android.content.res.Configuration;
 import android.graphics.RectF;
 import android.content.SharedPreferences;
 import android.net.Uri;
-import android.opengl.GLSurfaceView;
 import android.os.Bundle;
 import android.os.ParcelFileDescriptor;
 import android.util.Log;
-import android.view.Gravity;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.WindowInsets;
-import android.view.WindowInsetsController;
 import android.widget.FrameLayout;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.ComponentActivity;
@@ -338,16 +333,7 @@ public final class GbaActivity extends ComponentActivity {
     }
 
     /** A black screen while the game is read off the main thread; words on it only when that takes a moment */
-    private void waiting() {
-        TextView wait = new TextView(this);
-        wait.setTextColor(0xFFFFFFFF);
-        wait.setTextSize(18);
-        wait.setGravity(Gravity.CENTER);
-        wait.setBackgroundColor(0xFF000000);
-        wait.postDelayed(() -> wait.setText(Lang.any(this, "Reading the game files…")), 400);
-        setContentView(wait);
-        immersive();
-    }
+    private void waiting() { setContentView(RetroScreen.waiting(this)); immersive(); }
 
     /** A DS game in a .zip, or a document that cannot be opened by path: written to the cache (up to 1 GB) off the main thread, then started */
     private void ndsCopyThenStart(String file) {
@@ -636,10 +622,7 @@ public final class GbaActivity extends ComponentActivity {
         return out;
     }
 
-    private boolean portrait() {
-        Configuration c = getResources().getConfiguration();
-        return c.screenHeightDp > c.screenWidthDp;
-    }
+    private boolean portrait() { return RetroScreen.portrait(this); }
 
     /** Whose button settings these are (RetroPads): the consoles' differ; also the game's console for OtherGames */
     private String padKey() { return nds ? OtherGames.NDS : nes ? OtherGames.NES : snes ? OtherGames.SNES : sega ? OtherGames.SEGA : ps1 ? OtherGames.PS1 : OtherGames.GBA; }
@@ -651,12 +634,7 @@ public final class GbaActivity extends ComponentActivity {
         view.post(this::place);   // the view has its new size by then (a layout that does not change it says nothing)
     }
 
-    private void immersive() {
-        WindowInsetsController w = getWindow().getInsetsController();
-        if (w == null) return;
-        w.hide(WindowInsets.Type.systemBars());
-        w.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-    }
+    private void immersive() { RetroScreen.immersive(this); }
 
     @Override public void onWindowFocusChanged(boolean focus) { super.onWindowFocusChanged(focus); if (focus) immersive(); else letGo(); }
 
@@ -755,11 +733,7 @@ public final class GbaActivity extends ComponentActivity {
 
     // ---- The pause menu ----
 
-    private void pauseGame(boolean on) {
-        if (view == null) return;
-        view.setRenderMode(on ? GLSurfaceView.RENDERMODE_WHEN_DIRTY : GLSurfaceView.RENDERMODE_CONTINUOUSLY);
-        view.setAudioEnabled(!on);
-    }
+    private void pauseGame(boolean on) { RetroScreen.pause(view, on); }
 
     private void menu() {
         if (menuOpen || view == null) return;
@@ -805,11 +779,7 @@ public final class GbaActivity extends ComponentActivity {
 
     private void toast(String s) { dev.peanuts.ui.Toasts.makeText(this, s, Toast.LENGTH_SHORT).show(); }
 
-    private void fail(String why) {
-        if (isFinishing()) return;
-        new dev.peanuts.ui.Sheet(this).setTitle(name).setMessage(why).setPositiveButton(Lang.any(this, "OK"), (d, w) -> finish())
-                .setOnDismissListener(d -> finish()).show();
-    }
+    private void fail(String why) { RetroScreen.fail(this, name, why); }
 
     private void showPads(boolean on) {
         padsHidden = !on;
