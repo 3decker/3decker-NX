@@ -106,14 +106,14 @@ final class RetroPlay {
         // added after LibretroDroid's own observer, so told of the pause before it: the core and its drawing thread still work
         a.getLifecycle().addObserver(new DefaultLifecycleObserver() {
             @Override public void onPause(LifecycleOwner o) { leave(); }
-            @Override public void onResume(LifecycleOwner o) { tell(unsaved.show()); }
+            @Override public void onResume(LifecycleOwner o) { tell(unsaved.show()); autosaveOn(); }
         });
         RetroState.Info i = RetroState.info(auto());
         if (RetroState.offer(i, core, game)) ask(i, RetroState.saveChanged(i, save)); else { declined = i != null && !i.broken; ready = true; }   // not offered (another version of the emulator made it): it stays for a while too, for Load state
     }
 
     /** The emulator stopped: it is not asked for a state again */
-    void stopped() { ready = false; view = null; fast = false; }
+    void stopped() { ready = false; view = null; fast = false; autosaveOff(); }
 
     // ---- The core
 
@@ -140,7 +140,7 @@ final class RetroPlay {
         GLRetroView v = view;
         if (state == null || v == null) return false;
         byte[] was = core(() -> v.serializeState(false));
-        if (give(state)) return true;
+        if (give(state)) { auto.loaded(memory()); return true; }   // the save memory came with the state: not a save of the game (RetroAutosave)
         if (RetroState.usable(was)) give(was);
         return false;
     }
@@ -233,6 +233,57 @@ final class RetroPlay {
         });
     }
 
+    // ---- The battery save while the game is played (RetroAutosave: when; RetroSave: how)
+
+    private final RetroAutosave auto = new RetroAutosave();
+    private RetroSave battery;
+    private volatile int turn;   // a write that waits for the files' thread is made only in its own turn: the one the player leaves with takes it
+    private final Runnable look = new Runnable() {
+        @Override public void run() {
+            if (host.playing()) lookNow(false); else auto.still();
+            main.postDelayed(this, RetroAutosave.LOOK_MS);
+        }
+    };
+
+    /** The game runs, with this battery save: from now on it is written while it is played too */
+    void autosave(RetroSave battery) {
+        this.battery = battery;
+        autosaveOn();
+    }
+
+    private void autosaveOn() {
+        main.removeCallbacks(look);
+        auto.still();
+        if (battery != null && view != null && a.getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.STARTED)) main.postDelayed(look, 0);
+    }
+
+    /** The screen writes the save itself now (the player leaves, the emulator stopped): no look and no waiting write after this */
+    void autosaveOff() {
+        main.removeCallbacks(look);
+        turn++;
+    }
+
+    /** The pause menu opens: a save the game has finished is written now */
+    void menuOpens() { if (battery != null && view != null) lookNow(true); }
+
+    /** The core's save memory, on the screen's thread, which ends the core: never after that. Null when it cannot be read */
+    private byte[] memory() {
+        GLRetroView v = view;
+        if (v == null || !a.getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.CREATED)) return null;
+        try { return v.serializeSRAM(false); }
+        catch (RuntimeException e) { Log.w(TAG, "battery save not read from the core: " + e); return null; }
+    }
+
+    private void lookNow(boolean menu) {
+        byte[] now = memory();
+        if (!auto.look(now, battery.bytes(), SystemClock.elapsedRealtime(), menu)) return;
+        int mine = turn;
+        files.execute(() -> {
+            boolean written = battery.write(now, () -> turn == mine);
+            if (turn == mine) main.post(() -> { if (turn == mine) battery(now, written); });
+        });
+    }
+
     private final RetroUnsaved unsaved = new RetroUnsaved();
 
     /**
@@ -255,6 +306,7 @@ final class RetroPlay {
 
     /** The process ends with the game: first what is still being written */
     void close() {
+        autosaveOff();
         files.shutdown();
         try { if (!files.awaitTermination(4, TimeUnit.SECONDS)) Log.w(TAG, "a state was still being written"); }
         catch (InterruptedException e) { Thread.currentThread().interrupt(); }

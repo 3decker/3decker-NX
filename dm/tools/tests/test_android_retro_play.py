@@ -54,7 +54,7 @@ class Screens(unittest.TestCase):
             motion = s[s.index('boolean dispatchGenericMotionEvent'):]
             self.assertLess(motion.index('held.axesSent();'), motion.index('return super.'), f)
         play = read('gba/' + PKG + '/RetroPlay.java')
-        self.assertIn('onResume(LifecycleOwner o) { tell(unsaved.show()); }', play, 'a notice from onPause is shown when the player is back')
+        self.assertIn('onResume(LifecycleOwner o) { tell(unsaved.show()); autosaveOn(); }', play, 'a notice from onPause is shown when the player is back')
         self.assertIn('isAtLeast(Lifecycle.State.RESUMED)', play)
 
     def test_both_screens_share_it(self):

@@ -194,7 +194,7 @@ public final class N64Activity extends ComponentActivity {
         immersive();
 
         N64Bridge.watch(this, view, new N64Bridge.ViewListener() {
-            @Override public void onFirstFrame() { loaded = true; play.started(view, battery.bytes()); }
+            @Override public void onFirstFrame() { loaded = true; play.started(view, battery.bytes()); play.autosave(battery); }
             @Override public void onError(int code) {
                 Log.w(TAG, "LibretroDroid error " + code);
                 play.stopped();
@@ -268,6 +268,7 @@ public final class N64Activity extends ComponentActivity {
 
     private void saveBattery() {
         if (!loaded || view == null) return;
+        play.autosaveOff();   // this is the last write until the game is back on the screen
         try {
             byte[] now = view.serializeSRAM(false);
             boolean written = battery.write(now);
@@ -304,6 +305,7 @@ public final class N64Activity extends ComponentActivity {
 
     private void menu() {
         if (menuOpen || view == null) return;
+        if (loaded) play.menuOpens();   // before the game stands still
         menuOpen = true;
         pauseGame(true);
         List<String> items = new ArrayList<>();
