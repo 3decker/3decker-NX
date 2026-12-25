@@ -1,0 +1,9 @@
+games	0100B6400CA56000
+kind	nuevo
+status	en prueba
+tier	todas
+reports	784
+es	Ya se puede preparar desde la app, con la actualización 1.4.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Solo se ha jugado con un driver Turnip.
+pt	Já pode ser preparado pelo app, com a atualização 1.4.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Só foi jogado com um driver Turnip.
+en	It can now be prepared in the app, with update 1.4.2. We have not tested it on a phone yet: tell us how it goes with «Report this game». It has only been run with a Turnip driver.
+source	igawa6/peanuts-native f840fc56 (GPL-3.0-or-later)

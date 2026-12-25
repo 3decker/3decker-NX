@@ -49,7 +49,7 @@
 
 | | |
 |---|---|
-| 🎮 **Switch 1 and Switch 2 in one app** | <!-- games:switch1 -->543<!-- /games --> Switch 1 games (32-bit ones too, from 1.4.3), plus <!-- games:switch2 -->43<!-- /games --> Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). Not all of them are tested: the [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) and *Does my game work?* in the app say which ones are. |
+| 🎮 **Switch 1 and Switch 2 in one app** | <!-- games:switch1 -->550<!-- /games --> Switch 1 games (32-bit ones too, from 1.4.3), plus <!-- games:switch2 -->44<!-- /games --> Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). Not all of them are tested: the [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) and *Does my game work?* in the app say which ones are. |
 | 🕹️ **GameCube, Wii, Wii U and 3DS too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U), and from 1.3.7 [Azahar](https://github.com/azahar-emu/azahar) (Nintendo 3DS), run inside the app: one button on Home, your own game folders. From 1.7.2, **Mario Kart Arcade GP** and **GP 2** (USA) start and have a coin button. |
 | 👾 **Game Boy, Nintendo DS and Nintendo 64** | From 1.7.0, in Consoles › All consoles: Game Boy, Color and Advance (mGBA), Nintendo DS (melonDS DS, with its touch screen) and, as a first test version, Nintendo 64 (mupen64plus-next with paraLLEl-RDP: it needs Vulkan 1.1 and, on an Adreno GPU, an installed Turnip driver). On-screen buttons or a controller, a save state, and covers. From 1.7.2, their own picture settings: stretch or fill the screen, Sharp, LCD and CRT filters, the Nintendo 64's resolution and the Game Boy's colors. |
 | 🎮 **NES and Super Nintendo** | From 1.8.0, in Consoles › All consoles: NES (Nestopia) and Super Nintendo (Supafaust), with on-screen buttons or a controller, three save states, covers and picture settings. No file from the console is needed. Famicom Disk System games and the few Super Nintendo cartridges with a DSP-3, DSP-4, OBC1, S-RTC, SPC7110 or ST01x chip do not run yet. Tried on a Galaxy Z Fold 6 with free homebrew games. |
@@ -166,7 +166,7 @@ The files are on the [releases page](https://github.com/3decker/3decker-NX/relea
 
 ### Our changes, game by game
 
-**Switch 1 and Switch 2 in one app.** 3decker-NX has profiles for **<!-- games:switch1 -->543<!-- /games --> Switch 1 games** (Peanuts Native's, plus the ones below) and **<!-- games:switch2 -->43<!-- /games --> Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
+**Switch 1 and Switch 2 in one app.** 3decker-NX has profiles for **<!-- games:switch1 -->550<!-- /games --> Switch 1 games** (Peanuts Native's, plus the ones below) and **<!-- games:switch2 -->44<!-- /games --> Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
 
 <details>
 <summary><b>The Switch 2 games, with their versions</b></summary>
@@ -309,6 +309,32 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Game | Title ID | Status |
 |---|---|---|
 | Minecraft Dungeons | `01006C100EC08000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/pull/77) (f13eb3c, by Filip722; GPL-3.0-only), not tested yet in this app; update 1.17.0.0 (v1769472), without internet, with a Turnip driver; its author played the start of the game |
+
+<a id="games-183"></a>
+**Switch 1 and Switch 2 games new in 1.8.3.** Games players asked for, and more Sonic games. The first list comes from open profiles whose author played the game on Android in another app. The others come from [nxnative](https://github.com/seedds/nxnative) (an iPhone and Mac project, MIT), where they ran on a Mac only: preparing those takes longer than usual, because the app first reads the whole game to find its shaders. None has run with this app yet: tell us how they go with **Report this game** in the app.
+
+| Game | Title ID | Status |
+|---|---|---|
+| DAEMON X MACHINA | `0100B6400CA56000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (f840fc56, by stiben7; GPL-3.0-or-later), not tested yet in this app; update 1.4.2 (v786432). It has only been run with a Turnip driver |
+| Dragon's Dogma: Dark Arisen | `010032C00AC58000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (36640a9b, by stiben7; GPL-3.0-or-later), not tested yet in this app; update 1.0.1 (v65536). Version 1.0.0 works too, at the game's own rate. It has only been run with a Turnip driver |
+| JUMP FORCE - Deluxe Edition | `0100183010F12000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (e3e6310a, by 0ore; GPL-3.0-or-later), not tested yet in this app; update 1.08 (v458752). It has no online play. Only the New York stage has been played |
+
+<a id="games-183-nx"></a>
+Only run on a Mac (Switch 1):
+
+| Game | Title ID | Status |
+|---|---|---|
+| Mario Strikers: Battle League | `010019401051C000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (d9ae7471, by seedds, Diego; MIT), not tested yet in this app and never run on Android; update 1.3.2 (v393216). It has no online play |
+| SONIC PICO PARK | `0100A1A029580000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (2bdff9d7, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.1a (v131072). Its author only started it with two controllers |
+| SONIC FORCES | `0100111004460000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (db0c6fec, by seedds; MIT), not tested yet in this app and never run on Android; update 1.1.0 (v65536) |
+| SONIC FORCES | `01001270012B6000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (db0c6fec, by seedds; MIT), not tested yet in this app and never run on Android; update 1.1.0 (v65536). This is the release with title ID 01001270012B6000 |
+
+<a id="games-183-s2"></a>
+Only run on a Mac (Switch 2):
+
+| Game | Title ID | Status |
+|---|---|---|
+| Sonic Racing: CrossWorlds Nintendo Switch 2 Edition | `04006E001823C001` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (44edf091, by seedds; MIT), not tested yet in this app and never run on Android; base version 2.01 (v0) |
 
 <a id="games-182"></a>
 **Switch 1 games new in 1.8.2.** The first list comes from an open project of build kits for Android, where the author of each kit played the game in another app. The second comes from [nxnative](https://github.com/seedds/nxnative) (an iPhone and Mac project, MIT), where they ran on a Mac only: preparing those takes longer than usual, because the app first reads the whole game to find its shaders. None has run with this app yet: tell us how they go with **Report this game** in the app.

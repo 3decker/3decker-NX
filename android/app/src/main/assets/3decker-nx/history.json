@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "1.8.3",
+   "date": "-"
+  },
+  {
    "version": "1.8.2",
    "date": "2026-12-25"
   },
@@ -310,6 +314,10 @@
    "console": "Switch 1",
    "name": "Sayonara Wild Hearts"
   },
+  "0100111004460000": {
+   "console": "Switch 1",
+   "name": "SONIC FORCES"
+  },
   "010012100E8DC000": {
    "console": "Switch 1",
    "name": "PICROSS LORD OF THE NAZARICK"
@@ -325,6 +333,10 @@
   "010012301932A000": {
    "console": "Switch 1",
    "name": "Melatonin"
+  },
+  "01001270012B6000": {
+   "console": "Switch 1",
+   "name": "SONIC FORCES"
   },
   "01001300232F4000": {
    "console": "Switch 1",
@@ -386,6 +398,10 @@
    "console": "Switch 1",
    "name": "BOXBOY! + BOXGIRL!"
   },
+  "0100183010F12000": {
+   "console": "Switch 1",
+   "name": "JUMP FORCE - Deluxe Edition"
+  },
   "0100187003A36000": {
    "console": "Switch 1",
    "name": "Pokémon: Let's Go, Eevee!"
@@ -397,6 +413,10 @@
   "010018E011D92000": {
    "console": "Switch 1",
    "name": "Pokémon Shining Pearl"
+  },
+  "010019401051C000": {
+   "console": "Switch 1",
+   "name": "Mario Strikers: Battle League"
   },
   "010019801C616000": {
    "console": "Switch 1",
@@ -633,6 +653,10 @@
   "010032B01C6F2000": {
    "console": "Switch 1",
    "name": "Dreadout 2"
+  },
+  "010032C00AC58000": {
+   "console": "Switch 1",
+   "name": "Dragon's Dogma: Dark Arisen"
   },
   "010032E00E6E2000": {
    "console": "Switch 1",
@@ -1686,6 +1710,10 @@
    "console": "Switch 1",
    "name": "Picture Painting Puzzle 1000!"
   },
+  "0100A1A029580000": {
+   "console": "Switch 1",
+   "name": "SONIC PICO PARK"
+  },
   "0100A21017C42000": {
    "console": "Switch 1",
    "name": "Another Crab's Treasure"
@@ -1837,6 +1865,10 @@
   "0100B63016916000": {
    "console": "Switch 1",
    "name": "My Time at Sandrock"
+  },
+  "0100B6400CA56000": {
+   "console": "Switch 1",
+   "name": "DAEMON X MACHINA"
   },
   "0100B6800B5C8000": {
    "console": "Switch 1",
@@ -2506,6 +2538,10 @@
    "console": "Switch 2",
    "name": "DYNASTY WARRIORS: ORIGINS"
   },
+  "04006E001823C001": {
+   "console": "Switch 2",
+   "name": "Sonic Racing: CrossWorlds Nintendo Switch 2 Edition"
+  },
   "04006F8002326000": {
    "console": "Switch 2",
    "name": "Animal Crossing: New Horizons – Nintendo Switch 2 Edition"
@@ -2632,6 +2668,160 @@
   }
  },
  "entries": [
+  {
+   "id": "1.8.3-perfil-sonic-racing-crossworlds-nintendo-switch-2-edition-ns2",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "04006E001823C001"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 2.01, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 2.01, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 2.01, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "1.8.3-perfil-sonic-pico-park",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "0100A1A029580000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.1a. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Su autor solo lo probó con dos mandos.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1a. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». O autor só o testou com dois controles.",
+    "en": "It can now be prepared in the app, with update 1.0.1a. We have not tested it on a phone yet: tell us how it goes with «Report this game». Its author only started it with two controllers."
+   }
+  },
+  {
+   "id": "1.8.3-perfil-sonic-forces-01001270012b6000",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "01001270012B6000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.1.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Es la edición con el ID 01001270012B6000.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.1.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». É a edição com o ID 01001270012B6000.",
+    "en": "It can now be prepared in the app, with update 1.1.0. We have not tested it on a phone yet: tell us how it goes with «Report this game». This is the release with title ID 01001270012B6000."
+   }
+  },
+  {
+   "id": "1.8.3-perfil-sonic-forces",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "0100111004460000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.1.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.1.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.1.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.3-perfil-mario-strikers-battle-league",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "010019401051C000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.3.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». No tiene juego en línea.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.3.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Não tem jogo online.",
+    "en": "It can now be prepared in the app, with update 1.3.2. We have not tested it on a phone yet: tell us how it goes with «Report this game». It has no online play."
+   }
+  },
+  {
+   "id": "1.8.3-perfil-jump-force-deluxe-edition",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "0100183010F12000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.08. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». No tiene juego en línea. Solo se ha jugado en el escenario de Nueva York.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.08. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Não tem jogo online. Só foi jogado no cenário de Nova York.",
+    "en": "It can now be prepared in the app, with update 1.08. We have not tested it on a phone yet: tell us how it goes with «Report this game». It has no online play. Only the New York stage has been played."
+   },
+   "reports": [
+    802
+   ]
+  },
+  {
+   "id": "1.8.3-perfil-dragons-dogma-dark-arisen",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "010032C00AC58000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». También acepta la versión 1.0.0, a la velocidad propia del juego. Solo se ha jugado con un driver Turnip.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Também aceita a versão 1.0.0, na velocidade própria do jogo. Só foi jogado com um driver Turnip.",
+    "en": "It can now be prepared in the app, with update 1.0.1. We have not tested it on a phone yet: tell us how it goes with «Report this game». Version 1.0.0 works too, at the game's own rate. It has only been run with a Turnip driver."
+   },
+   "reports": [
+    878
+   ]
+  },
+  {
+   "id": "1.8.3-perfil-daemon-x-machina",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "0100B6400CA56000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.4.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Solo se ha jugado con un driver Turnip.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.4.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Só foi jogado com um driver Turnip.",
+    "en": "It can now be prepared in the app, with update 1.4.2. We have not tested it on a phone yet: tell us how it goes with «Report this game». It has only been run with a Turnip driver."
+   },
+   "reports": [
+    784
+   ]
+  },
   {
    "id": "1.8.2-unreal-hilos-hueco-ocupado",
    "version": "1.8.2",

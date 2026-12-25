@@ -1,0 +1,9 @@
+format	1
+# Mario Strikers: Battle League 1.3.2 main. From Diego's profile of the game (seedds/nxnative pull request #459, commit 996824c96, MIT), as rows. Its other two cuts (10 GB of address space
+# asked of StandardAllocator::Initialize, cut to 3 GB) are left out: the host caps that request in every game.
+# The menus' background movies run through an event thread (main+0xab4d84) that waits on the video decoder's four events and the player's. After an "output ready" event that is not for the
+# current player it reads the current player (manager+0x20) without checking it; the code for every other event checks first or does not read it. Leaving a menu tears its player down on the
+# main thread (main+0xab55a4: the holders' owners zeroed, the player freed, then the pointer nulled), and an event taken after that was a null read at main+0xab4e18: on the author's Mac the
+# game closed on the way into some menus. Such an event goes back to the wait, as the others do. Not run in this app
+cut	2e90f0815b1f92a1cbf013b3f4d358f4	0xab4df8	d7000034	b7fdff34	movie event thread, output ready not for the current player: cbz w23,#0xab4e10 → cbz w23,#0xab4dac (back to the wait)
+binding	what=movie event thread: an output-ready event of a player already gone is not read	now=build	goal=game	purpose=race	why=the game frees the player on its main thread while its event thread may still take that player's last event, and that one path does not check the pointer	checked=main 2e90f0815b1f92a1cbf013b3f4d358f4 (1.3.2), on its author's Mac: 33 menu changes in one run after it, a crash before it

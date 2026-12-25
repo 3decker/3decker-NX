@@ -1,0 +1,9 @@
+games	010032C00AC58000
+kind	nuevo
+status	en prueba
+tier	todas
+reports	878
+es	Ya se puede preparar desde la app, con la actualización 1.0.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». También acepta la versión 1.0.0, a la velocidad propia del juego. Solo se ha jugado con un driver Turnip.
+pt	Já pode ser preparado pelo app, com a atualização 1.0.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Também aceita a versão 1.0.0, na velocidade própria do jogo. Só foi jogado com um driver Turnip.
+en	It can now be prepared in the app, with update 1.0.1. We have not tested it on a phone yet: tell us how it goes with «Report this game». Version 1.0.0 works too, at the game's own rate. It has only been run with a Turnip driver.
+source	igawa6/peanuts-native 36640a9b (GPL-3.0-or-later)

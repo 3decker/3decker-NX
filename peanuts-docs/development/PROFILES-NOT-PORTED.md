@@ -41,7 +41,7 @@ Asked for by players and not taken (nxnative's profiles, MIT, at `4ceb4384`):
 | WWE 2K18 1.04 | `010009800203E000` | NVN, SDK 3.4.0. peanuts-native #2482 (kikamitrsh22, open, a draft). It cannot be prepared without #2480, also open, which changes the rewriter for every game (a jump table form `main` has, and data the game keeps below its stack pointer); its 60 fps mode needs #2496 (code of a variant's own), and #2497 raises the Vulkan command buffer slots for every game |
 | FATAL FRAME: Maiden of Black Water | `0100BEB015604000` | No open project has a profile, only nxnative's recorded pipelines (no build IDs, modules or memory layout). A survey of a player's own dump is needed first |
 | Tony Hawk's Pro Skater 1 + 2 1.0.3 | `0100CC00102B4000` | 28,097 Unreal shaders inside Oodle-packed cooked files, decoded by the game's own code at Prepare: not checked with this game |
-| Harvest Moon: The Winds of Anthos 1.4.3 | `0100EAB0183F4000` | A rewriter change nobody has published: Prepare stops at `main+0x443b18`, a jump table read with `ldp x18, x17, [x17]`. The profile is peanuts-kits PR #172 (open), whose author ran it with a fix of their own and says so. Memory is tight too: 7.26 of 7.375 GiB of alias region, 134,982 shaders |
+| Harvest Moon: The Winds of Anthos 1.4.3 | `0100EAB0183F4000` | A rewriter change: Prepare stops at `main+0x443b18`, a small thunk that loads its target with `ldp x18, x17, [x17, #0x138]`. It is public in peanuts-native #2011 (open, stiben7, commit `f569644c0`, 12 lines of `patch_nso.py` and a test). `patch_nso.py` is in the rewrite key of every game, so taking it asks everyone to prepare every game again, unless the old file goes to `dm/tools/rewriter_equiv` after the rewrite of the games here is shown to be the same byte for byte: it waits for a version that changes the rewriter anyway. Profiles: that request (base game) and peanuts-kits #172. Memory is tight too: 7.26 of 7.375 GiB of alias region, 134,982 shaders |
 
 Taken for 1.8.0, all marked untested: Yo-kai Watch 4++, Yakuza Kiwami, FIFA 18 (base game only), Minecraft Legends, Splatoon 3,
 BOXBOY! + BOXGIRL! and NINJA GAIDEN 3: Razor's Edge; each game's
@@ -69,11 +69,7 @@ Left out of nxnative: the profiles with code of their own (`patches.py`), a list
 notes name two host features not described here (compare-and-exchange loops that store first, and the start of the motion sensors), with no board tried; and the rest of the 278 that would
 fit, which nobody asked for: a line in `imported.tsv` and one command bring one.
 
-Asked for on 2026-12-25. THEATRHYTHM FINAL BAR LINE (#888), MARVEL vs. CAPCOM Fighting Collection (#890) and Cadence of Hyrule (#893) were taken from nxnative, untested. WarioWare: Move It! (#889) came later from peanuts-kits #16, untested, once the host had the two controller changes it needs (`hle_hid.c`); its microgames for two hands with separate motion cannot be won. One was not:
-
-| Game | Title ID | What it needs |
-|---|---|---|
-| JUMP FORCE Deluxe Edition 1.08 (#802) | `0100183010F12000` | `ImportServerPki` and `ImportClientPki` that work without a network: `hle_offline.c` answers both with a failure, and the game then reads a null pointer at `main+0x278eab0` early in its start. nxnative's fix (`fdb99ccd9`) is in `hle_ssl.c` and its Apple backend; Android needs its own. Its `patches.py` keeps the speed of fights right at 60 fps and needs `ue_cvars`, `fps_required` and `fps_ready`, which the rewriter here lacks (`nso_match.validate_stub` refuses the rule): the profile could go without it at the game's own 30 fps. Characters may also be too dark until the replay gives stencil on every channel (`514388849`), not checked here |
+Asked for on 2026-12-25. THEATRHYTHM FINAL BAR LINE (#888), MARVEL vs. CAPCOM Fighting Collection (#890) and Cadence of Hyrule (#893) were taken from nxnative, untested. WarioWare: Move It! (#889) came later from peanuts-kits #16, untested, once the host had the two controller changes it needs (`hle_hid.c`); its microgames for two hands with separate motion cannot be won. JUMP FORCE Deluxe Edition (#802) came for 1.8.3 (below).
 
 Planet of Lana 1.2.3.0 (peanuts-native #2578) and Biomutant (#1610, both open there) were taken later the same day, untested. Biomutant's author calls the build `v0`; its `main` is the
 update 1.0.2's (`v131072`), as its README.md says. The split fix it waited for (#2237, landed as #2770) was already here (`ue_pak_footer` in `shader_split.py`).
@@ -83,6 +79,22 @@ NARUTO STORM CONNECTIONS 1.7.1, Brotato 1.1.15.4, Stray 1.6.0, New Pokemon Snap 
 (`check-profiles.sh`), and `Prepare.needsShaderRepair` compares a pack of the package build with the shipped `shader_map.tsv` even when `shader_versions` does not name that version: a
 shader the new version dropped would count as missing after every Prepare. A new build row also rewrites the code of everyone on the old version. They need their tables made from a dump, or that
 comparison skipped when `shader_versions` lacks the package. OCTOPATH TRAVELER 0 1.0.6 is registered that way already. Until then a player can use Build anyway.
+
+### Looked at for 1.8.3 (2026-12-25)
+
+nxnative at `31ea80c62`, peanuts-kits' `dev` at `de5d1dd` and `main`, peanuts-native's `dev` at `4c2f71a9b`, Polar and Banana Native, with the open pull requests of the first three. Taken, all untested here:
+
+- DAEMON X MACHINA 1.4.2 (#784; peanuts-native #1602), Dragon's Dogma: Dark Arisen 1.0.0 and 1.0.1 (#878; #1235) and JUMP FORCE Deluxe Edition 1.08 (#802; #890). Each author played theirs on Android. JUMP FORCE
+  had been left out for nxnative's profile, which needs host changes; #890 keeps the game going with two cuts of its own `main`, now in its `patches.tsv`.
+- Mario Strikers: Battle League 1.3.2, with nxnative's reader of its archives (`nlg4_shaders`), SONIC PICO PARK 1.0.1a, SONIC FORCES 1.1.0 (both releases) and, for Switch 2, Sonic Racing: CrossWorlds 2.01. Only run on a Mac.
+
+A folder in nxnative's `dm/games` is not always a profile: about 30 of the games asked for have only a `pso_manifest.tsv.gz` there (pipelines its players recorded), with no build IDs, modules or memory layout.
+Sniper Elite 4 (`010007B010FCC000`) and DYNASTY WARRIORS 8 (`0100E9A00CB30000`) are two of them: no open project has a profile.
+
+| Game | Title ID | What it needs |
+|---|---|---|
+| Sonic Frontiers | `01004AD014BF0000` | As above: peanuts-native #1679 is still open |
+| MLB The Show 24 1.0.21 (#833) | `0100E2E01C32E000` | nxnative #3736, closed without merging. The profile uses keys this app reads and the replay here has its vertex formats, but the host lacks three answers it names (`nn::audio::ContainsAudioOutBuffer`, `nn::ec::ShopServiceAccessor` Finalize and Wait, `nn::oe::GetServerEnvironmentType`), and the split has no reader named for its `.fxbnvn` files: not checked. Only run on a Mac |
 
 ## Switch 2 (`s2/dm/games`)
 
