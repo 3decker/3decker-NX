@@ -262,7 +262,7 @@ Always use the GPU's tile memory (gmem): faster in some games, may draw wrong	Us
 Skip the sorting pass (nobin): fixes some flicker, slower in busy scenes	Pular a etapa de ordenação (nobin): corrige algumas piscadas, mais lento em cenas pesadas
 No image compression (noubwc): fixes blocky or striped textures, uses more memory	Sem compressão de imagens (noubwc): corrige texturas com blocos ou listras, usa mais memória
 No early depth test (nolrz): fixes missing or flickering objects, slower	Sem teste de profundidade antecipado (nolrz): corrige objetos que somem ou piscam, mais lento
-Try another mode only when this game draws wrong or flickers with Turnip. It applies from the next start and only to this game. An advanced line you wrote yourself (TU_DEBUG in env.txt) still wins.	Tente outro modo só quando este jogo desenhar errado ou piscar com o Turnip. Vale a partir do próximo início e só para este jogo. Uma linha avançada escrita por você (TU_DEBUG no env.txt) continua valendo por cima.
+Try another mode only when this game draws wrong or flickers with Turnip. The last one, Measure and pick, is for games that run slowly. It applies from the next start and only to this game. An advanced line you wrote yourself (TU_DEBUG in env.txt) still wins.	Tente outro modo só quando este jogo desenhar errado ou piscar com o Turnip. O último, Medir e escolher, é para jogos que rodam devagar. Vale a partir do próximo início e só para este jogo. Uma linha avançada escrita por você (TU_DEBUG no env.txt) continua valendo por cima.
 Turnip render mode · {}	Modo de renderização do Turnip · {}
 For this game only. Default follows Settings.	Só para este jogo. O padrão segue as Configurações.
 Game language	Idioma do jogo
@@ -6020,3 +6020,5 @@ This phone's Android or its GPU driver does not have the Vulkan version the game
 The game needs a newer Vulkan than this phone's Android or its GPU driver has. Try picking another GPU driver in Settings › GPU driver, or update the phone's Android.	O jogo precisa de um Vulkan mais novo que o do Android deste celular ou o do seu driver de GPU. Tente outro driver de GPU em Configurações › Driver de GPU, ou atualize o Android do celular.
 Another copy of this game on your list uses the same prepared game, so it stays.	Outra cópia deste jogo na sua lista usa o mesmo jogo preparado, então ele fica.
 The prepared game in its own folder stays: the app can't tell that it made it.	O jogo preparado que está em outra pasta fica: o app não consegue saber se foi ele que o fez.
+Measure and pick the faster way (profiled): may help heavy games, the frame rate can jump while it measures. Not tested yet	Medir e escolher o modo mais rápido (profiled): pode ajudar em jogos pesados, os fps podem oscilar enquanto mede. Falta testar
+Measured (profiled)	Medido (profiled)

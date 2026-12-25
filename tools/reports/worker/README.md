@@ -120,7 +120,11 @@ is opened as before. The route's checks and counts (`overLimit`, pool `report`) 
 after that the new report still says "Continúa #N" but no comment is posted. A report with `follow_up: fixed`, `better` or `same` (1.8.0+) also gets the label `ya-funciona`,
 `mejor-no-del-todo` or `sigue-igual`, and the comment on #N says the answer; #N is not reopened. The answer `{number, url, key}` and its follow-up key are the new issue's, as before.
 
-# Reports Worker: players' reports per game (`GET /community.tsv`, app 1.7.0+) — not deployed
+# Reports Worker: players' reports per game (`GET /community.tsv`, app 1.7.0+)
+
+> Deployed. The Worker's own `community.js` now reads the older reports from `snapshot.js` (with `reports.js`); those three and `compat.js` are kept in
+> 3decker-NX-reports `worker/`. The `community.js` here is the version before that, for the tests beside it: never deploy it. The snapshot is made anew at
+> each version with `tools/release/reports_snapshot.py`.
 
 For **Settings › Help › Does my game work?** (`GameFinder.java`, `CompatList.java`). The APK carries a snapshot (`assets/3decker-nx/community.tsv`,
 written at release by `tools/compat/community.py fetch`); with this route the app takes a newer one at most once a day, while the list's

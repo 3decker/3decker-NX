@@ -1,0 +1,9 @@
+games	-
+area	idioma
+kind	arreglo
+status	en prueba
+tier	todas
+es	Switch 2: cuando la preparación se detiene, el aviso sale entero en tu idioma. Antes mezclaba palabras en inglés.
+pt	Switch 2: quando a preparação para, o aviso aparece inteiro no seu idioma, e sete textos que faltavam em português já estão traduzidos.
+en	Switch 2: when preparing stops, the notice is all in your language. It mixed in English words before.
+source	PrepareText.toolStopped; reports 574, 547, 619, 791

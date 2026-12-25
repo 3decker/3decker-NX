@@ -198,6 +198,13 @@ The replay on Metal (`dm/gfx/nvn/nvn_mtl.m`) and the Vulkan and OpenGL layers. E
 - **Fix:** one copy per submission: a copy of the same range and view format made earlier in the submission being recorded is bound again, unless a GPU write recorded since overlaps the range (`vka_tex_gw_since`). The GPU runs the submission after it is recorded, so its draws read one state of the bytes on the console too. The replay's statistics line `texel buffers per frame:` counts views, copies (and their MB) and reuses.
 - **Found on:** [Hogwarts Legacy](../../dm/games/0100F7E00C70E000/README.md).
 
+### Overlapping texel buffers copied one by one (Android)
+
+- **Symptom:** (Android) recording takes 24-40 ms a frame in `other records` with the GPU at 19-25 ms, and `texel buffers per frame:` shows about 134 copies and 93-115 MB: Mortal Kombat 1 at 21-33 fps on a Galaxy Z Fold6, in six logs.
+- **Cause:** the game binds one 1 MiB buffer from a start 64 bytes further on for each draw (`tbuf static:` lines: 0x49765a0000 with 1,048,576 bytes, 0x49765a0040 with 1,048,512...). [One copy per submission](#a-texel-buffer-copied-for-every-binding-android) matches exact ranges only, so nearly the whole buffer was copied for every draw; each range was also watched and write-protected on its own.
+- **Option:** `DM_VK_TBUF_SHARE=1` (live, default 0): a range inside a copy of 4 KiB or more made earlier in the submission is a view into that copy (`vka_tbuf.h` `vktb_seg_find`), at offsets the device can view, unless a GPU write recorded since the copy or a deferred inline update is over the range. It helps when the wider range is bound first. The statistics line counts `views into a larger copy`. **Not run on a device yet**; the A/B is Mortal Kombat 1, same fight, 0 against 1.
+- **Check:** `make -C dm/host/tests android-tbuf`: the game's 134 ranges make one copy a submission; other submissions, ranges outside, offsets the device cannot view and small copies are not shared.
+
 ### Static texel buffers viewed in place (Android)
 
 - **Symptom:** (Android) a game that binds many read-only texel buffers the CPU never writes again spends milliseconds of replay CPU a frame copying them: Hogwarts Legacy's `FGPUSkinCache` binds over 1,600 static skinning buffers a frame in Hogsmeade, 1,600-2,400 copies and 8-21 MB a frame in the `texel buffers per frame:` line, 4-5 ms of recording. Its profile key `tbuf_copy off` viewed them in place, for that game only, until this became the default (the row went in 0.1.11).

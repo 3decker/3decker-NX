@@ -2435,6 +2435,41 @@
    }
   },
   {
+   "id": "1.8.1-turnip-medida",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nueva opción para que el driver Turnip mida qué forma de dibujar es más rápida. Está en los ajustes de cada juego, en Modo de dibujo de Turnip: elige la última, Medida. Viene apagada; los fps pueden variar mientras mide y falta probarla.",
+    "pt": "Nova opção para que o driver Turnip meça qual modo de desenhar é mais rápido. Fica nos ajustes de cada jogo, em Modo de renderização do Turnip: escolha a última, Medido. Vem desligada; os fps podem variar enquanto mede e falta testar.",
+    "en": "A new option that lets the Turnip driver measure which way of drawing is faster. It is in each game's settings, under Turnip render mode: pick the last one, Measured. It is off by default; the frame rate can vary while it measures, and it is not tested yet."
+   },
+   "area": "drivers",
+   "driver": "Turnip"
+  },
+  {
+   "id": "1.8.1-trucos-valores",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los valores que escribes en los trucos ya no se pierden si la memoria está llena o el juego se cierra justo en ese momento. Vale para juegos de Switch y Switch 2.",
+    "pt": "Os valores que você digita nos truques não se perdem mais se o armazenamento está cheio ou o jogo fecha bem naquele momento. Vale para jogos de Switch e Switch 2.",
+    "en": "The values you type into cheats are no longer lost when the storage is full or the game closes at that very moment. For Switch and Switch 2 games."
+   },
+   "area": "ajustes"
+  },
+  {
    "id": "1.8.1-totk-switch2-shaders-videos",
    "version": "1.8.1",
    "date": "-",
@@ -2470,6 +2505,74 @@
     "pt": "A torcida não deve mais sumir nem piscar durante as partidas. Dá para desligar na página do jogo, com «Correção da torcida». Não é preciso preparar o jogo de novo. Falta testar em um celular.",
     "en": "The crowd should no longer vanish or flicker during matches. It can be turned off on the game's page, with «Crowd fix». The game does not need to be prepared again. Still to be tried on a phone."
    }
+  },
+  {
+   "id": "1.8.1-s2-aviso-idioma",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Switch 2: cuando la preparación se detiene, el aviso sale entero en tu idioma. Antes mezclaba palabras en inglés.",
+    "pt": "Switch 2: quando a preparação para, o aviso aparece inteiro no seu idioma, e sete textos que faltavam em português já estão traduzidos.",
+    "en": "Switch 2: when preparing stops, the notice is all in your language. It mixed in English words before."
+   },
+   "area": "idioma"
+  },
+  {
+   "id": "1.8.1-s2-android12",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos de Switch 2 con perfil propio ya pueden arrancar en Android 12: la app usaba una función que solo existe desde Android 13 y se cerraba. Falta probarlo en un teléfono con Android 12.",
+    "pt": "Os jogos de Switch 2 com perfil próprio já podem iniciar no Android 12: o app usava uma função que só existe a partir do Android 13 e fechava. Falta testar em um telefone com Android 12.",
+    "en": "Switch 2 games with a profile of their own can now start on Android 12: the app used a function that exists only from Android 13 on, and closed. Not tested on an Android 12 phone yet."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "1.8.1-retro-partida-aviso",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app te avisa si no pudo escribir la partida de una consola clásica, por ejemplo con el teléfono lleno. Antes fallaba en silencio. Vale para Game Boy, DS, NES, Super Nintendo, Sega, PlayStation y Nintendo 64.",
+    "pt": "O app avisa se não conseguiu gravar o jogo salvo de um console clássico, por exemplo com o telefone cheio. Antes falhava em silêncio. Vale para Game Boy, DS, NES, Super Nintendo, Sega, PlayStation e Nintendo 64.",
+    "en": "The app tells you when it could not write the save of a classic console, for example with the phone full. It failed silently before. For Game Boy, DS, NES, Super Nintendo, Sega, PlayStation and Nintendo 64."
+   },
+   "area": "partidas"
+  },
+  {
+   "id": "1.8.1-retro-boton-pegado",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con mando, el personaje ya no sigue caminando solo al cerrar el menú de pausa. Vale para Game Boy, DS, NES, Super Nintendo, Sega, PlayStation y Nintendo 64. Falta probarlo en un teléfono.",
+    "pt": "Com controle, o personagem não continua andando sozinho ao fechar o menu de pausa. Vale para Game Boy, DS, NES, Super Nintendo, Sega, PlayStation e Nintendo 64. Falta testar em um telefone.",
+    "en": "With a controller, the character no longer keeps walking on its own after the pause menu closes. For Game Boy, DS, NES, Super Nintendo, Sega, PlayStation and Nintendo 64. Not tested on a phone yet."
+   },
+   "area": "consolas"
   },
   {
    "id": "1.8.1-preparar-graficos-memoria-llena",
@@ -2557,6 +2660,25 @@
     "en": "Preparing it could not find any shader: the app could not read this game's .pak files. Now it has a way to read them. Some shaders may still be missing while playing. We do not have the game: it is not tried yet."
    },
    "rebuild": true
+  },
+  {
+   "id": "1.8.1-mk1-copias-repetidas",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "01006560184E6000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nuevo ajuste para que el juego trabaje menos en cada imagen: copiaba los mismos datos más de cien veces y ahora puede copiarlos una sola. Está apagado: enciéndelo en los ajustes avanzados del juego (Share repeated buffers) y dinos si va más fluido. Falta probarlo en un teléfono.",
+    "pt": "Novo ajuste para que o jogo trabalhe menos em cada imagem: copiava os mesmos dados mais de cem vezes e agora pode copiá-los uma só vez. Está desligado: ligue nos ajustes avançados do jogo (Share repeated buffers) e conte se ficou mais fluido. Falta testar em um telefone.",
+    "en": "A new setting so the game does less work for each frame: it copied the same data over a hundred times and can now copy it once. It is off: turn it on in the game's advanced settings (Share repeated buffers) and tell us whether it runs smoother. Not tested on a phone yet."
+   },
+   "area": "juego"
   },
   {
    "id": "1.8.1-mario-rabbids-exposicion",

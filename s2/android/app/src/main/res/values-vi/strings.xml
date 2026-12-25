@@ -1282,6 +1282,7 @@
     <string name="prepare_gb_close_other_apps_then">" GB). Đóng các ứng dụng khác rồi chạm Thử lại."</string>
     <string name="prepare_times_most_likely_for_lack">" lần, rất có thể do thiếu bộ nhớ (cần tối đa "</string>
     <string name="prepare_was_stopped_by_android">" bị Android dừng "</string>
+    <string name="prepare_step_stopped">" đã dừng."</string>
     <string name="prepare_stopped_because_of_an_error">" đã dừng do lỗi trong ứng dụng. Chạm Thử lại. Nếu vẫn dừng, xem lỗi trong Chi tiết."</string>
     <string name="prepare_tap_retry_if_it_stops">" Chạm Thử lại. Nếu vẫn dừng, xem nhật ký trong Chi tiết."</string>
     <string name="prepare_your_dump_s_shaders_are_2">" Shader trong bản trích xuất không khớp với shader dự kiến cho phiên bản trò chơi này. Nếu đã trích xuất lại trò chơi, hãy chạm Thử lại."</string>

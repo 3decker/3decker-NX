@@ -586,8 +586,8 @@ public final class GameSettings {
         int checked = m == null ? 0 : 1 + Math.max(0, Arrays.asList(TurnipMode.MODES).indexOf(m));
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         AlertDialog[] d = new AlertDialog[1];
-        box.text("Try another mode only when this game draws wrong or flickers with Turnip. It applies from the next start and only to this game. "
-                + "An advanced line you wrote yourself (TU_DEBUG in env.txt) still wins.");
+        box.text("Try another mode only when this game draws wrong or flickers with Turnip. The last one, Measure and pick, is for games that run slowly. "
+                + "It applies from the next start and only to this game. An advanced line you wrote yourself (TU_DEBUG in env.txt) still wins.");
         android.widget.RadioGroup rg = new android.widget.RadioGroup(a);
         for (int k = 0; k < TurnipMode.LABELS.length; k++) {
             android.widget.RadioButton rb = new android.widget.RadioButton(a);

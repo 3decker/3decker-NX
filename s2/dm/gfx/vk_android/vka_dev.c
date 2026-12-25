@@ -431,6 +431,7 @@ static int init_once(void) {
         V.draw_count && f2.features.drawIndirectFirstInstance && V.props.limits.maxDrawIndirectCount == UINT32_MAX;
     vka_visibility_setup(wait_mode);
     if (oq_mode) VLOG("query waits TU_OQ_WFI=%u, single-draw counts %s", wait_mode, V.query_draw_count ? "supported" : "off");
+    if (pdr.driverID == VK_DRIVER_ID_MESA_TURNIP && getenv("TU_AUTOTUNE_ALGO")) VLOG("TU_AUTOTUNE_ALGO=%s", getenv("TU_AUTOTUNE_ALGO"));   // 3DECKER-NX: a line of the player's
     if (pdr.driverID == VK_DRIVER_ID_MESA_TURNIP && (getenv("TU_DEBUG") || getenv("DM_VK_TU_SYSMEM")))   // (what Turnip got: Fast FP16 shader math, the option or a line of the player's)
         VLOG("%sTU_DEBUG=%s", getenv("DM_VK_TU_SYSMEM") ? "DM_VK_TU_SYSMEM: " : "", getenv("TU_DEBUG") ? getenv("TU_DEBUG") : "(unset)");
     V.sysmem_cache = pdr.driverID == VK_DRIVER_ID_MESA_TURNIP && strstr(pdr.driverInfo, "[tu-sysmem-v1]");

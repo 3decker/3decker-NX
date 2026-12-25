@@ -77,6 +77,27 @@ static inline int vktb_memo_bind_gpu(const vktb_memo *m, int tid, uint8_t dim) {
 // submission's fence. sub: a count of the submissions recorded (vka_draw_sub_begin), not vka_fence_last() + 1, which stays the same over the submissions whose fences
 // the worker reserved ahead (Hogwarts Legacy: three a frame; a copy of the first was bound in the next two from memory handed out again: plants and ground black for single frames)
 static inline int vka_tbuf_copy_live(uint64_t made_sub, uint64_t cur_sub) { return made_sub == cur_sub; }
+// One copy for the overlapping ranges of a submission (3DECKER-NX: DM_VK_TBUF_SHARE, default 0; vka_draw.c tbuf_view). Mortal Kombat 1 binds one 1 MiB buffer from a start
+// 64 bytes further on for every draw (its skinning data): each is a range of its own to the copies above, so nearly the whole buffer was copied some 134 times a frame
+// (93 to 115 MB, 24 to 40 ms of recording). A range inside a copy made earlier in the same submission is a view into that copy when its offset there is one the device can view.
+// The caller checks that no GPU write recorded since the copy (seq) is over the range. Copies under VKTB_SEG_MIN are not kept: copying those again is cheaper than looking
+enum { VKTB_SEG_N = 64, VKTB_SEG_MIN = 4096 };
+typedef struct { uint64_t addr, n, sub, seq, off; void *buf; } vktb_seg;
+typedef struct { vktb_seg e[VKTB_SEG_N]; uint32_t next; } vktb_segs;
+static inline void vktb_seg_put(vktb_segs *t, uint64_t addr, uint64_t n, uint64_t sub, uint64_t seq, void *buf, uint64_t off) {
+    if (n < VKTB_SEG_MIN) return;
+    t->e[t->next] = (vktb_seg){addr, n, sub, seq, off, buf}; t->next = (t->next + 1) % VKTB_SEG_N;
+}
+// The newest copy of submission sub that holds all of [addr, addr + n) at an offset that is a multiple of al, or NULL
+static inline const vktb_seg *vktb_seg_find(const vktb_segs *t, uint64_t addr, uint64_t n, uint64_t sub, uint32_t al) {
+    for (uint32_t i = 1; n && i <= VKTB_SEG_N; i++) {
+        const vktb_seg *s = &t->e[(t->next + VKTB_SEG_N - i) % VKTB_SEG_N];
+        if (!s->n) return NULL;   // (filled in order: nothing older)
+        if (s->sub != sub) return NULL;   // (older ones are of earlier submissions)
+        if (addr >= s->addr && n <= s->n && addr - s->addr <= s->n - n && !((s->off + (addr - s->addr)) % (al ? al : 1))) return s;
+    }
+    return NULL;
+}
 // Static texel buffers (DM_VK_TBUF_STATIC, default 1, 0 the old copies; vka_draw.c tbuf_static): a read-only texel buffer the CPU no longer writes is viewed in place instead of copied
 // for every submission. The copy (DM_VK_TBUF_COPY) is there for buffers the game refills for its next frame while the GPU still reads this one (Octopath Traveler 0's
 // boost particles); Hogwarts Legacy binds over 1,600 static skinning buffers a frame, whose copies cost 4-5 ms of replay CPU (a profile can still force in-place views with tbuf_copy off).

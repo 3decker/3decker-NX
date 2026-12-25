@@ -510,6 +510,7 @@ static VkResult fp_vkCreateDevice(VkPhysicalDevice p, const VkDeviceCreateInfo *
     if (r == VK_SUCCESS) { last_physical = p; last_device = *out; gpc_open(p, *out); }
     // 3DECKER-NX: what Turnip got from the launcher (a game option such as Super Mario Galaxy's sysmem, Turnip render mode, a line of the player's); the host
     // device's line (vka_dev.c) never runs for a guest Vulkan game. Only Turnip reads TU_DEBUG
+    if (r == VK_SUCCESS && getenv("TU_AUTOTUNE_ALGO")) VLOG("guest vkCreateDevice: TU_AUTOTUNE_ALGO=%s (read by Turnip only)", getenv("TU_AUTOTUNE_ALGO"));   // 3DECKER-NX
     if (r == VK_SUCCESS && getenv("TU_DEBUG")) VLOG("guest vkCreateDevice: TU_DEBUG=%s (read by Turnip only)", getenv("TU_DEBUG"));
     return r;
 }
