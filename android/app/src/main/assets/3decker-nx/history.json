@@ -2450,6 +2450,23 @@
    "rebuild": true
   },
   {
+   "id": "1.8.1-trucos-valores",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los valores que escribes en los trucos ya no se pierden si la memoria está llena o el juego se cierra justo en ese momento. Vale para juegos de Switch y Switch 2.",
+    "pt": "Os valores que você digita nos truques não se perdem mais se o armazenamento está cheio ou o jogo fecha bem naquele momento. Vale para jogos de Switch e Switch 2.",
+    "en": "The values you type into cheats are no longer lost when the storage is full or the game closes at that very moment. For Switch and Switch 2 games."
+   },
+   "area": "ajustes"
+  },
+  {
    "id": "1.8.1-tennis-aces-publico",
    "version": "1.8.1",
    "date": "-",

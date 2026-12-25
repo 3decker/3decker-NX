@@ -1,0 +1,9 @@
+games	-
+area	ajustes
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Los valores que escribes en los trucos ya no se pierden si la memoria está llena o el juego se cierra justo en ese momento. Vale para juegos de Switch y Switch 2.
+pt	Os valores que você digita nos truques não se perdem mais se o armazenamento está cheio ou o jogo fecha bem naquele momento. Vale para jogos de Switch e Switch 2.
+en	The values you type into cheats are no longer lost when the storage is full or the game closes at that very moment. For Switch and Switch 2 games.
+source	hle_cheats.c text_replace; checked on a PC only
