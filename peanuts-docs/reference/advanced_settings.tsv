@@ -720,6 +720,7 @@ DM_VK_RP_AREA	developer	Graphics			text			both
 DM_VK_RT_LOG	developer	Diagnostics			text			both						
 DM_VK_RT_LOG_LINES	developer	Diagnostics			text			both						
 DM_VK_RT_NARROW	developer	Graphics			text			both						
+DM_VK_RT_OWN	developer	Graphics			text			both						
 DM_VK_SAMP_LOG	developer	Diagnostics			text			both						
 DM_VK_SAMP_SLOTS	developer	Diagnostics			text			both						
 DM_VK_SB_GW	developer	Diagnostics			text		1 (on) for every game	both						
