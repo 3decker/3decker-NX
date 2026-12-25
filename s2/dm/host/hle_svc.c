@@ -483,6 +483,10 @@ static uint64_t module_access_end(const module_t *m, uint64_t addr, int write) {
     module_data_query(m, off, &lo, &hi, &perm);
     return perm == 3 && off >= lo && off < hi ? base + hi : 0;
 }
+// 3DECKER-NX: the source of this thread's last MapMemory refused for its destination only. nn::os puts a thread's stack at a random free place: on 0xd401 it asks whether the
+// place's first page is free, and when it is (only the end of the place is taken) whether the source is read/write heap; if not it aborts, else it tries another place. Unreal's
+// stacks are in the host's heap, which QueryMemory answers as free, so an unlucky place ended the game (Demon Slayer 2, report #1001). Kept until the thread's next MapMemory
+static _Thread_local struct { uint64_t src, size; } t_refused;
 static int map_source_backed(uint64_t src, uint64_t size) {
     if (memory_contains((uintptr_t)g_heap, g_heap_cur, src, size)) return 1;
     int dm_ue_heap_owns(uint64_t a, uint64_t n);   // Unreal's heap on a host malloc zone outside the guest block (hle_uemalloc.c): Unreal allocates its threads' stacks there
@@ -767,9 +771,11 @@ uint64_t svc_dispatch(int num, uint64_t *regs, uint64_t orig_addr) {
         uint64_t dst = regs[0], src = regs[1], size = regs[2];
         uint32_t result = map_arguments(dst, src, size);
         if (result) { regs[0] = result; return 0; }
+        t_refused.size = 0;
         pthread_mutex_lock(&g_map_lock);
         char why[400] = "";
-        if (map_find(dst, size)) { result = 0xD401; snprintf(why, sizeof why, "the destination is mapped already"); }
+        if (map_find(dst, size)) { result = 0xD401; snprintf(why, sizeof why, "the destination is mapped already");
+            if (!map_source_busy(src, size) && map_source_backed(src, size)) { t_refused.src = src; t_refused.size = size; } }
         else if (map_source_busy(src, size)) { result = 0xD401; snprintf(why, sizeof why, "the source is mapped elsewhere"); }
         else if (!map_source_backed(src, size)) {
             result = 0xD401; void dm_ue_heap_why(uint64_t a, uint64_t n, char *buf, size_t len);   // hle_uemalloc.c
@@ -868,6 +874,7 @@ uint64_t svc_dispatch(int num, uint64_t *regs, uint64_t orig_addr) {
             if (addr < top && addr >= top - ssz) { base = top - ssz; size = ssz; state = 0xB/*Stack*/; perm = 3; }
             // Other host memory: report "free, no permissions" (the 4 KiB page around it) as Horizon does for unmapped addresses. It used to report Code+RX, and GetExceptionInfo walking back from main merged on through host memory down to 0
             else { base=addr & ~0xFFFull; size=0x1000; state=0/*Free*/; perm=0; } }
+        if (state == 0 && addr >= t_refused.src && addr - t_refused.src < t_refused.size) { base = t_refused.src; size = t_refused.size; state = 5/*Heap*/; perm = 3; }   // 3DECKER-NX
         map_source_query(addr, &base, &size, &attr, &perm);
         pthread_mutex_unlock(&g_map_lock);
         if (mi) {

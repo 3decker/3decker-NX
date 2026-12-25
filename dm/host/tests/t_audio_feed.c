@@ -57,6 +57,7 @@ aaudio_result_t AAudioStream_setBufferSizeInFrames(AAudioStream *s, int32_t n) {
 aaudio_result_t AAudioStream_waitForStateChange(AAudioStream *s, aaudio_stream_state_t i, aaudio_stream_state_t *o, int64_t t) { (void)s; (void)i; (void)o; (void)t; return -1; }
 
 enum { NB = 3, BF = 256, BURST = 960 };
+static int nb = NB, bf = BF, burst = BURST;   // 3DECKER-NX: the shape run() plays
 static int16_t pcm[NB][BF * 6];
 static gbuf blk[NB];
 static aout A; static struct aa_out O;
@@ -74,13 +75,13 @@ static void *game(void *p) {   // as the game's audio thread: a released block g
 static void setup(int feed) {
     memset(&A, 0, sizeof A); memset(&O, 0, sizeof O);
     A.ch = 6; atomic_init(&A.state, STATE_STARTED); atomic_init(&A.vol, 0x3f800000u);
-    for (int i = 0; i < NB; i++) {
-        for (int f = 0; f < BF; f++) { int16_t *s = pcm[i] + f * 6; memset(s, 0, 12); s[0] = 10000; s[2] = 10000; }   // front left and center: left 10000 + 7070, right 7070
-        blk[i] = (gbuf){pcm[i], sizeof pcm[i], sizeof pcm[i]}; A.q[i] = &blk[i];
+    for (int i = 0; i < nb; i++) {
+        for (int f = 0; f < bf; f++) { int16_t *s = pcm[i] + f * 6; memset(s, 0, 12); s[0] = 10000; s[2] = 10000; }   // front left and center: left 10000 + 7070, right 7070
+        blk[i] = (gbuf){pcm[i], (uint64_t)bf * 12, (uint64_t)bf * 12}; A.q[i] = &blk[i];
     }
-    atomic_init(&A.q_tail, NB);
+    atomic_init(&A.q_tail, nb);
     O.a = &A; O.ch = 2; O.rate = RATE; atomic_init(&O.lost, 0);
-    if (feed) { O.ring = malloc((size_t)FEED_RING * 4); O.target = BURST + RATE / 200; }
+    if (feed) { O.ring = malloc((size_t)FEED_RING * 4); O.target = burst + RATE / 200; }
 }
 static unsigned run(int feed, int *bad_samples) {
     setup(feed); atomic_store(&game_run, 1); pthread_t g; pthread_create(&g, NULL, game, NULL);
@@ -88,9 +89,9 @@ static unsigned run(int feed, int *bad_samples) {
     int16_t out[BURST * 2]; *bad_samples = 0;
     for (int c = 0; c < 25; c++) {
         memset(out, 0x55, sizeof out);
-        aa_render(NULL, &O, out, BURST);
-        if (c) for (int f = 0; f < BURST; f++) if (out[f * 2] != 10000 + 7070 || out[f * 2 + 1] != 7070) (*bad_samples)++;
-        usleep(20000);
+        aa_render(NULL, &O, out, burst);
+        if (c) for (int f = 0; f < burst; f++) if (out[f * 2] != 10000 + 7070 || out[f * 2 + 1] != 7070) (*bad_samples)++;
+        usleep((useconds_t)(burst * 1000000ll / RATE));
     }
     aa_feed_stop(&O); atomic_store(&game_run, 0); pthread_join(g, NULL); free(O.ring);
     return (unsigned)atomic_load(&A.under_n);
@@ -107,6 +108,11 @@ int main(void) {
     printf("audio feed: burst of %d frames, %d-frame blocks queued x%d: %u underruns without the ring, %u with it (%d wrong samples)\n", BURST, BF, NB, plain, fed, bad);
     fflush(stdout); assert(plain >= 20);   // a callback comes up short each time: the shallow queue, as in the report
     assert(fed <= 1 && bad == 0);   // the ring is primed before the stream starts; every sample is the downmix
+    nb = 2; bf = 240; burst = 384;   // 3DECKER-NX: a phone that asks for 384 frames at once and a game with two 240-frame blocks (#969, #997): the ring's default covers it
+    assert(burst >= FEED_MIN_BURST && 256 < FEED_MIN_BURST);
+    plain = run(0, &bad); fed = run(1, &bad);
+    printf("audio feed: burst of %d frames, %d-frame blocks queued x%d: %u underruns without the ring, %u with it (%d wrong samples)\n", burst, bf, nb, plain, fed, bad);
+    fflush(stdout); assert(plain >= 8 && fed <= 1 && bad == 0);
     puts("audio feed: six-channel blocks through the stereo path, ring, and underrun accounting passed");
     return 0;
 }

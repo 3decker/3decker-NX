@@ -279,9 +279,11 @@ static void au_teardown(au_t au) { AudioUnitUninitialize(au); AudioComponentInst
 // A stream that is not low latency calls back for a whole burst at once (960 frames, 20 ms on a Snapdragon 8 Gen 2 phone), and a game that keeps about three small blocks queued (Octopath Traveler 0's
 // six-channel output: 2.9 blocks of 5 ms) has less than that queued at the callback: 2,500 underruns per 2,000 callbacks at a steady 60 fps, 11 % of the stream zero-padded, while the game's
 // other, two-channel output (blocks of 21 ms) had none. A feeder thread takes the game's blocks at the pace the sound card plays them, 1.5 ms looks, into a ring of downmixed frames holding
-// one burst and 5 ms (aa_feeder); the callback plays from the ring, so it comes up short only when the game itself has nothing queued. A low-latency stream (a burst under 10 ms) is left
+// one burst and 5 ms (aa_feeder); the callback plays from the ring, so it comes up short only when the game itself has nothing queued. A low-latency stream (a burst under 6 ms) is left
 // as it was, and DM_AUDIO_FEED=0 / 1 turns the ring off / on for any stream (docs/reference/audio.md)
-enum { FEED_RING = 8192, FEED_MIN_BURST = 480, FEED_CHUNK = 240, FEED_MAXCH = 8 };
+// 3DECKER-NX: from a burst of 6 ms (was 10): a vivo phone asks for 384 frames (8 ms) in one call on a low-latency stream, more than the two small blocks some games keep queued:
+// 1,484 underruns per 2,000 callbacks at a steady 60 fps (INAZUMA ELEVEN: Victory Road, #997; Demon Slayer 2, #969). The bursts of 96 to 256 frames of the other phones stay without it
+enum { FEED_RING = 8192, FEED_MIN_BURST = 288, FEED_CHUNK = 240, FEED_MAXCH = 8 };
 struct aa_out { AAudioStream *s; aout *a; int rate, ch; nx_rs rs; int16_t *scratch; uint32_t scratch_frames; _Atomic int lost;
                 int16_t *ring; uint32_t target; _Atomic uint32_t rh, rt; pthread_t ft; _Atomic int frun; int fon; };   // the ring, in frames of 48 kHz at the device's channels
 static void *aa_feeder(void *p) {

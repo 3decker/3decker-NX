@@ -1,0 +1,9 @@
+games	0100AD80208A8000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	1001
+es	Corregimos una causa de cierres al azar que vimos en este juego y que puede tocar a otros hechos con Unreal: al abrir un hilo nuevo, el juego recibía una respuesta equivocada sobre su memoria y se cerraba. La prueba del motor pasa; falta confirmarlo jugando.
+pt	Corrigimos uma causa de fechamentos aleatórios que vimos neste jogo e que pode afetar outros feitos com Unreal: ao abrir uma nova thread, o jogo recebia uma resposta errada sobre a memória e fechava. O teste do motor passa; falta confirmar jogando.
+en	We corrected a cause of random closes seen in this game that can reach other Unreal games too: when starting a new thread, the game got a wrong answer about its memory and closed. The engine's test passes; it still needs confirming in play.
+source	dm/host/hle_svc.c t_refused; report 1001

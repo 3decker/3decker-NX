@@ -404,6 +404,10 @@ static void module_data_query(const module_t *m, uint64_t off, uint64_t *lo, uin
     if (m->back_len) module_readonly_run(off, m->back_off, m->back_off + m->back_len, lo, hi, perm);
     module_readonly_run(off, m->key_page_off, m->key_page_off + m->key_page_size, lo, hi, perm);
 }
+// 3DECKER-NX: the source of this thread's last MapMemory refused for its destination only. nn::os puts a thread's stack at a random free place: on 0xd401 it asks whether the
+// place's first page is free, and when it is (only the end of the place is taken) whether the source is read/write heap; if not it aborts, else it tries another place. Unreal's
+// stacks are in the host's heap, which QueryMemory answers as free, so an unlucky place ended the game (Demon Slayer 2, report #1001). Kept until the thread's next MapMemory
+static _Thread_local struct { uint64_t src, size; } t_refused;
 static int map_source_backed(uint64_t src, uint64_t size) {
     if (memory_contains((uintptr_t)g_heap, g_heap_cur, src, size)) return 1;
     int dm_ue_heap_owns(uint64_t a, uint64_t n);   // Unreal's heap on a host malloc zone outside the guest block (hle_uemalloc.c): Unreal allocates its threads' stacks there
@@ -811,9 +815,11 @@ uint64_t svc_dispatch(int num, uint64_t *regs, uint64_t orig_addr) {
         uint64_t dst = regs[0], src = regs[1], size = regs[2];
         uint32_t result = map_arguments(dst, src, size);
         if (result) { regs[0] = result; return 0; }
+        t_refused.size = 0;
         pthread_mutex_lock(&g_map_lock);
         char why[200] = "";
-        if (map_find(dst, size) || pmap_find(dst, size)) { result = 0xD401; snprintf(why, sizeof why, "the destination is mapped already"); }   // PEANUTS: or a view of code
+        if (map_find(dst, size) || pmap_find(dst, size)) { result = 0xD401; snprintf(why, sizeof why, "the destination is mapped already");
+            if (!map_source_busy(src, size) && map_source_backed(src, size)) { t_refused.src = src; t_refused.size = size; } }   // PEANUTS: or a view of code
         else if (map_source_busy(src, size)) { result = 0xD401; snprintf(why, sizeof why, "the source is mapped elsewhere"); }
         else if (!map_source_backed(src, size)) {
             result = 0xD401; void dm_ue_heap_why(uint64_t a, uint64_t n, char *buf, size_t len);   // hle_uemalloc.c
@@ -915,6 +921,7 @@ uint64_t svc_dispatch(int num, uint64_t *regs, uint64_t orig_addr) {
             // host memory down to 0; a free answer of any size stops that walk). A walk of the whole address space from 0 answered a page at a time takes about 2^36 calls and the
             // game never starts: exlaunch's FindModules in a run with a hook module, and 010008301AA96000 at boot (about 9 million QueryMemory a second, no first frame)
             else { host_free_span(addr, &base, &size, top - ssz, ssz); state = 0; perm = 0; } }
+        if (state == 0 && addr >= t_refused.src && addr - t_refused.src < t_refused.size) { base = t_refused.src; size = t_refused.size; state = 5/*Heap*/; perm = 3; }   // 3DECKER-NX
         map_source_query(addr, &base, &size, &attr, &perm);
         pthread_mutex_unlock(&g_map_lock);
         if (mi) {

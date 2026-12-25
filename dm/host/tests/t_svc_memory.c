@@ -45,7 +45,8 @@ uint64_t guest_ns(void) { return 0; }
 uint64_t guest_ticks(void) { return 0; }
 uint64_t dm_entropy64(void) { return 0; }
 int thr_limit_used(void) { return 0; }
-int dm_ue_heap_owns(uint64_t a, uint64_t n) { (void)a; (void)n; return 0; } // No Unreal allocator is installed in this fixture.
+static uint64_t ue_heap, ue_heap_n;   // Unreal's heap outside the guest block (stack_place_taken); none elsewhere in this fixture
+int dm_ue_heap_owns(uint64_t a, uint64_t n) { return ue_heap_n && a >= ue_heap && n <= ue_heap_n && a - ue_heap <= ue_heap_n - n; }
 void dm_ue_heap_why(uint64_t a, uint64_t n, char *buf, size_t len) { (void)a; (void)n; snprintf(buf, len, "no Unreal allocator in this fixture"); }
 // This fixture calls the SVC dispatcher directly, without rewritten guest gates.
 void gate_obs_set(int id, void (*fn)(uint64_t *, int)) { (void)id; (void)fn; }
@@ -678,6 +679,26 @@ static void switch_pool(void) {
     assert(!pages(0, alias, g_alias_cap) && !g_alias_mapped);
     g_rep_total = 0;
 }
+// 3DECKER-NX: nn::os's MapAliasStack at a random place whose end is taken, for a stack in Unreal's heap: the place's first page is free, so it asks for the source, which must be
+// read/write heap to its end (else it aborts); another thread and the next MapMemory do not see that answer
+static void *stack_other_thread(void *a) { assert(query((uintptr_t)a).state == 0); return NULL; }
+static void stack_place_taken(void) {
+    size_t n = 4 * P;
+    void *m = mmap(NULL, 2 * n, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0); assert(m != MAP_FAILED);
+    uintptr_t s = (uintptr_t)m, t = s + n, at = stack + 16 * P;
+    ue_heap = s; ue_heap_n = 2 * n;
+    assert(!map(at + 2 * P, s, n));
+    assert(query(t).state == 0);
+    assert(map(at, t, n) == BAD && query(at).state == 0);
+    for (uintptr_t a = t; a < t + n; a = query(a).base + query(a).size) { memory_info q = query(a); assert(q.state == 5 && !q.attr && q.perm == 3 && q.size); }
+    pthread_t o; assert(!pthread_create(&o, NULL, stack_other_thread, (void *)t) && !pthread_join(o, NULL));
+    assert(!map(at + 8 * P, t, n) && !unmap(at + 8 * P, t, n));
+    assert(query(t).state == 0);
+    ue_heap_n = n;   // a source that is not backed stays a hard error
+    assert(map(at, t, n) == BAD && query(t).state == 0);
+    assert(!unmap(at + 2 * P, s, n));
+    ue_heap = ue_heap_n = 0; assert(!munmap(m, 2 * n));
+}
 int main(int argc, char **argv) {
     if (argc == 2 && !strcmp(argv[1], "--heap-probe")) {
         mem_init();
@@ -691,6 +712,7 @@ int main(int argc, char **argv) {
     for (unsigned i = 0; i < 8; ++i) { assert(!pthread_join(threads[i], NULL)); assert(addresses[i] == addresses[0]); }
     alias = addresses[0]; stack = info(I_StackAddr); heap = info(I_HeapAddr);
     shared_mapping(); lazy_commit(); alias_lifecycle(); ownership(); module_sources(); module_back_patch(); failures(); release_fallback(); concurrency(); fragmented_queries();
+    stack_place_taken();   // 3DECKER-NX
     guest_helper(); read_mapped_race(); hook_run();   // PEANUTS: hook_run
     if (!DM_GAME_MEM_MAP_LIMIT) metadata_limit();
     else { reported_lower(); switch_pool(); }
