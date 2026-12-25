@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "1.8.1",
-   "date": "-"
+   "date": "2026-12-25"
   },
   {
    "version": "1.8.0",
@@ -2419,7 +2419,7 @@
   {
    "id": "1.8.1-witcher-3-exposicion",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "01003D100E9C6000"
    ],
@@ -2437,7 +2437,7 @@
   {
    "id": "1.8.1-trucos-valores",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -2454,7 +2454,7 @@
   {
    "id": "1.8.1-totk-switch2-shaders-videos",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "0400F2C0115B6001"
    ],
@@ -2473,7 +2473,7 @@
   {
    "id": "1.8.1-tennis-aces-publico",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "0100BDE00862A000"
    ],
@@ -2491,7 +2491,7 @@
   {
    "id": "1.8.1-s2-teclado-cancelar",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch2"
    ],
@@ -2510,7 +2510,7 @@
   {
    "id": "1.8.1-s2-restaurar-apagon",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch2"
    ],
@@ -2529,7 +2529,7 @@
   {
    "id": "1.8.1-s2-partida-aviso",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch2"
    ],
@@ -2548,7 +2548,7 @@
   {
    "id": "1.8.1-s2-espera-imagen",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch2"
    ],
@@ -2568,7 +2568,7 @@
   {
    "id": "1.8.1-s2-aviso-idioma",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -2585,7 +2585,7 @@
   {
    "id": "1.8.1-retro-partida-aviso",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -2602,7 +2602,7 @@
   {
    "id": "1.8.1-retro-boton-pegado",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -2619,7 +2619,7 @@
   {
    "id": "1.8.1-preparar-graficos-memoria-llena",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -2636,7 +2636,7 @@
   {
    "id": "1.8.1-preparar-directo-menos-espacio",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "01002B00111A2000",
     "01003AE01AA76000",
@@ -2666,7 +2666,7 @@
   {
    "id": "1.8.1-pedido-minecraft-dungeons",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "01006C100EC08000"
    ],
@@ -2687,7 +2687,7 @@
   {
    "id": "1.8.1-partidas-copia-aviso",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -2704,7 +2704,7 @@
   {
    "id": "1.8.1-no-mans-sky-buscar-shaders",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "0100853015E86000"
    ],
@@ -2723,7 +2723,7 @@
   {
    "id": "1.8.1-mario-rabbids-exposicion",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "0100317013770000"
    ],
@@ -2741,7 +2741,7 @@
   {
    "id": "1.8.1-kirby-orden-al-cargar",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "01004D300C5AE000",
     "01006B601380E000"
@@ -2760,7 +2760,7 @@
   {
    "id": "1.8.1-informe-preparar",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -2777,7 +2777,7 @@
   {
    "id": "1.8.1-guardado-pausa-mas-corta",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch1"
    ],
@@ -2796,7 +2796,7 @@
   {
    "id": "1.8.1-graficos-de-otros-jugadores",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch1"
    ],
@@ -2814,7 +2814,7 @@
   {
    "id": "1.8.1-fenyx-suelo",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "01004A600EC0A000"
    ],
@@ -2832,7 +2832,7 @@
   {
    "id": "1.8.1-fenyx-buscar-shaders",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "01004A600EC0A000"
    ],
@@ -2855,7 +2855,7 @@
   {
    "id": "1.8.1-elliot-fila-falsa",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "0400B6302227E000"
    ],
@@ -2879,7 +2879,7 @@
   {
    "id": "1.8.1-civ7-buscar-shaders",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "0100C3601518C000"
    ],
@@ -2898,7 +2898,7 @@
   {
    "id": "1.8.1-civ6-sam-max-shaders",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "010044500C182000",
     "0100D5501857E000"
@@ -2917,7 +2917,7 @@
   {
    "id": "1.8.1-borrar-preparacion",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -2934,7 +2934,7 @@
   {
    "id": "1.8.1-app-aviso-antes-de-preparar",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -2956,7 +2956,7 @@
   {
    "id": "1.8.1-app-android-12-apk-legacy",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
