@@ -2,7 +2,6 @@
 app update left behind (Library.appUpdate: its Build adopts the pack and makes only what changed). The pure parts run on the JVM against stand-ins of the
 Android and app classes it names; skipped without a JDK. The wiring and the Spanish rows are read from the sources."""
 import shutil
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path

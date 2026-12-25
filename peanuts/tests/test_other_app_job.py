@@ -2,7 +2,6 @@
 pack is in that app's Android/data folder (2026-12-15: a PermissionError at "Converting the game's code"); it starts its own. OtherAppJvmTest on the JVM,
 skipped without a JDK."""
 import shutil
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path

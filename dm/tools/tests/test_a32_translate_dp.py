@@ -5,7 +5,7 @@ import unittest
 
 import a32_diff as D
 from a32_diff import dp_imm, dp_reg, dp_rsr
-from a32.ctx import Exit, NEXT_PC
+from a32.ctx import Exit
 
 RUNS = 40
 OPS = list(D.DP)

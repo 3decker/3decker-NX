@@ -3,7 +3,7 @@
 # from the commit the APK was built from (its BuildConfig NX_COMMIT), with a BuildConfig made from the APK's own (every constant of its classes.dex; the Switch 1
 # side's NX_PROFILES, which <clinit> joins, from its rows in the string pool). S1Judge / S2Judge say which checks they run.
 # Usage: jvm_check.py <apk> <s1|s2> <pack dir> <game .nup or folder> <work dir> [<repo>]
-import json, re, shutil, subprocess, sys, zipfile
+import re, shutil, subprocess, sys, zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent

@@ -16,7 +16,6 @@ A profile is refused, with nothing written, when its game.tsv has a key no code 
 (peanuts/tests/test_profile_sources.py has both checks), or its folder has a file this tool does not know (a patches.py, a reader): those need a person."""
 import csv
 import gzip
-import io
 import os
 import re
 import subprocess

@@ -8,7 +8,7 @@
 #   assets/s2/   its APK's assets
 #   jniLibs/arm64-v8a/   its APK's libraries; the stage's ones 3decker-NX also has renamed *_s2.so (libpython3.14.so is the same file in both and is left out)
 # Usage: import_s2.py <s2 tree> <Asterwake APK> <its BuildConfig.java> <libnxpack_s2.so> <out>
-import os, re, shutil, sys, zipfile
+import re, shutil, sys, zipfile
 from pathlib import Path
 
 PKG, S2 = 'dev.nxnative.android', 'dev.nxnative.android.s2'

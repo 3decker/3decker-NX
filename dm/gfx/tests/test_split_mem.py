@@ -1,5 +1,4 @@
 """split_mem.py: the memory lines of the shader split's log (report #724), from a made-up /proc."""
-import os
 from pathlib import Path
 import re
 import subprocess

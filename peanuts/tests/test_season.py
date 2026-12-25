@@ -3,7 +3,6 @@ Christmas from December 1 to January 6, New Year from December 31 to January 2, 
 sources: the launcher aliases Seasonal switches are in the manifest with their icons, and nothing of it runs in a game."""
 import re
 import shutil
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path

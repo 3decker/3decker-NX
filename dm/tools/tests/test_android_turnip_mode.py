@@ -2,7 +2,6 @@
 put into the game's environment in GameActivity.settingsEnv (which the readiness check, the process's first Vulkan device, reads too) after the flushall option's line.
 The JVM part is skipped without a JDK."""
 import shutil
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path

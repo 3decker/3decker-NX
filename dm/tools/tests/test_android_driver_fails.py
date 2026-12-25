@@ -2,7 +2,6 @@
 android/app/src/jvmtest's DriverFailsJvmTest), and after "Keep this driver" not again for that game and driver. A start that reaches its first frame or ends on its own
 counts from zero again. The JVM part is skipped without a JDK."""
 import shutil
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path

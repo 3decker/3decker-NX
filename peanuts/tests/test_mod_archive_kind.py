@@ -2,7 +2,6 @@
 instead of installing an empty mod, and a real zip still extracts. The picker lists 7z and RAR files so the player gets that sentence. Plain javac/java."""
 import io
 import shutil
-import subprocess
 import tempfile
 import unittest
 import zipfile
