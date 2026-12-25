@@ -33,6 +33,7 @@ final class EmuMenus {
     private EmuMenus() {}
 
     private static final String DOLPHIN = "org.dolphinemu.dolphinemu.activities.EmulationActivity", AZAHAR = "org.citra.citra_emu.activities.EmulationActivity";
+    private static final String AZAHAR_SETTINGS = "org.citra.citra_emu.features.settings.ui.SettingsActivity";
     private static final String TAG = "tdx-report";
     private static final int REPORT_ITEM = 0x3dec0001;   // the Azahar menu item's ID (any number its menu does not use)
 
@@ -53,7 +54,10 @@ final class EmuMenus {
                     try { h.check(decor); } catch (RuntimeException | ReflectiveOperationException | LinkageError e) { android.util.Log.w("EmuMenus", "menu entry: " + e); }
                 });
             }
-            @Override public void onActivityPreCreated(Activity a, Bundle b) { if (a.getClass().getName().equals(DOLPHIN)) GcPads.beforeGame(a); }   // Dolphin reads its controllers as the game starts
+            @Override public void onActivityPreCreated(Activity a, Bundle b) {
+                if (a.getClass().getName().equals(DOLPHIN)) GcPads.beforeGame(a);   // Dolphin reads its controllers as the game starts
+                if (b == null && a.getClass().getName().equals(AZAHAR_SETTINGS) && !azaharSettingsLoaded()) a.finish();   // nothing is saved over what could not be read
+            }
             @Override public void onActivityCreated(Activity a, Bundle b) {}
             @Override public void onActivityStarted(Activity a) {}
             @Override public void onActivityPaused(Activity a) {}
@@ -61,6 +65,25 @@ final class EmuMenus {
             @Override public void onActivitySaveInstanceState(Activity a, Bundle b) {}
             @Override public void onActivityDestroyed(Activity a) {}
         });
+    }
+
+    /**
+     * Azahar's settings screen opened from the app's own Consoles sheet (N3ds.openSettings), before Azahar's game list: only that list and a game read config.ini, so the screen showed every
+     * setting at its default and a change wrote those defaults over the player's own. Read here first, once a process. False when they could not be read
+     */
+    private static boolean azaharSettingsLoaded() {
+        try {
+            Class<?> settings = Class.forName("org.citra.citra_emu.features.settings.model.CitraSettings");
+            Object companion = settings.getField("Companion").get(null);
+            Object active = companion.getClass().getMethod("getActiveSettings").invoke(companion);
+            if (!((java.util.Map<?, ?>) settings.getMethod("getAllGlobal").invoke(active)).isEmpty()) return true;
+            Class<?> file = Class.forName("org.citra.citra_emu.features.settings.utils.SettingsFile");
+            file.getMethod("loadGlobalSettings", settings, Class.forName("org.citra.citra_emu.features.settings.ui.SettingsActivityView")).invoke(file.getField("INSTANCE").get(null), active, null);
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            android.util.Log.w("EmuMenus", "Azahar's settings not read: " + e + (e.getCause() == null ? "" : ", " + e.getCause()));
+            return false;
+        }
     }
 
     private interface Hook { void check(View decor) throws ReflectiveOperationException; }
