@@ -2726,6 +2726,24 @@
    }
   },
   {
+   "id": "1.8.3-s2-lista-dibujo-ajena",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un juego de Switch 2 ya no se cierra cuando una lista de dibujo apunta a memoria que el juego ya usó para otra cosa: esa lista termina ahí y falta lo que iba a dibujar. Es la protección que los juegos de Switch 1 ya tenían por Super Mario Party Jamboree. Todavía no se ha probado en un teléfono.",
+    "pt": "Um jogo de Switch 2 não fecha mais quando uma lista de desenho aponta para memória que o jogo já usou para outra coisa: essa lista termina ali e falta o que ia desenhar. É a proteção que os jogos de Switch 1 já tinham por causa de Super Mario Party Jamboree. Ainda não foi testado em um telefone.",
+    "en": "A Switch 2 game no longer closes when a drawing list points at memory the game has already used for something else: that list ends there and what it would have drawn is missing. Switch 1 games already had this protection because of Super Mario Party Jamboree. Not tried on a phone yet."
+   }
+  },
+  {
    "id": "1.8.3-reporte-lineas-sonido",
    "version": "1.8.3",
    "date": "-",
