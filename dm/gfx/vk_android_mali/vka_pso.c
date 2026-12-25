@@ -2342,6 +2342,10 @@ static void pcl_open(void) {
         else if (n && n <= keep_max) kept = 1;   // PEANUTS: another library's or another list's parts: kept, walked again (above)
         else n = 0;   // started empty
     } else if (n && n <= keep_max) kept = 1; else n = 0;   // PEANUTS: kept (above)
+    if (n && st && sn == sizeof *st && st->magic == PSTAMP_MAGIC && vkpg_list_dropped(prep_full(), VKA_ENV("DM_VK_PSO_DRAW_ONLY", 0), st->pairs_done)) {   // 3DECKER-NX
+        VLOG("shader parts cache: it holds the profile's whole list (%u programs, %zu bytes), which this game no longer prepares (DM_VK_PSO_DRAW_ONLY): started empty", (unsigned)st->pairs_done, n);
+        n = 0; kept = 0; pdone = 0; ldone = 0; g_learn_main = 0;
+    }
     // 3DECKER-NX: a cache of this library and list that ended at its budget: the rest of the profile's list is left to the draws. One prepared for the other depth mode
     // (pf_drain set its programs back to none) holds parts of no use up to the budget: started empty
     if (n && st && sn == sizeof *st && st->magic == PSTAMP_MAGIC && st->lib == vka_shader_lib_id() && st->pairs_id == g_pairs_id && (st->learn_main & PSTAMP_LM_SET) && (st->learn_main & PSTAMP_CUT)) {

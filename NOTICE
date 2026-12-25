@@ -253,3 +253,5 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+Mortal Kombat 1 prepares only the programs its draws missed, at any RAM size (dm/games/01006560184E6000, DM_VK_PSO_DRAW_ONLY): the idea and the measurement are
+Peanuts Native's open pull request #2799, 5b1e60bfd by aaron4567891-prog, GPL-3.0; its profile key was not taken

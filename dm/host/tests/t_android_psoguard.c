@@ -27,6 +27,10 @@ int main(void) {
     CHECK(!vkpg_prep_full(9999, 1, 0) && vkpg_prep_full(10000, 1, 0), "default follows the RAM cutoff");
     CHECK(!vkpg_prep_full(11535, 1, 1), "draw-only avoids speculative builds even with enough RAM");
     CHECK(vkpg_prep_full(8192, 2, 1), "explicit full preparation overrides both limits");
+    CHECK(vkpg_list_dropped(0, 1, 12878), "a cache with the whole list, now left out: started empty");
+    CHECK(!vkpg_list_dropped(0, 1, 0), "a cache of learned programs only is kept");
+    CHECK(!vkpg_list_dropped(1, 1, 12878), "the whole list forced: its cache is kept");
+    CHECK(!vkpg_list_dropped(1, 0, 12878) && !vkpg_list_dropped(0, 0, 12878), "every game without the option keeps its cache");
     // the floor: stops under it; no check at 0; unknown MemAvailable never stops
     CHECK(vkpg_warm_memory(1023, 2048, 1, 0) == VKPG_WARM_STOP, "even the first worker stops below the single-worker floor");
     CHECK(vkpg_warm_memory(1024, 2048, 1, 0) == VKPG_WARM_RUN && vkpg_warm_memory(1024, 2048, 0, 0) == VKPG_WARM_WAIT, "one worker remains at half");

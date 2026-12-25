@@ -2742,6 +2742,24 @@
    "area": "app"
   },
   {
+   "id": "1.8.3-mk1-memoria-sombreadores",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "01006560184E6000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "gama alta"
+   ],
+   "text": {
+    "es": "En teléfonos con 10 GB de RAM o más debería usar menos memoria: ya no prepara de antemano todos los efectos, solo los que hacen falta al jugar. Un luchador o un escenario nuevo puede tardar un momento en verse completo la primera vez. El primer inicio puede tardar un poco más. En teléfonos con menos RAM ya funcionaba así. Todavía no se ha probado en un teléfono.",
+    "pt": "Em celulares com 10 GB de RAM ou mais deve usar menos memória: não prepara mais todos os efeitos de antemão, só os que fazem falta ao jogar. Um lutador ou um cenário novo pode demorar um momento para aparecer completo na primeira vez. O primeiro início pode demorar um pouco mais. Em celulares com menos RAM já era assim. Ainda não foi testado em um celular.",
+    "en": "On phones with 10 GB of RAM or more it should use less memory: it no longer prepares every effect beforehand, only those play needs. A new fighter or stage may take a moment to look complete the first time. The first start may take a little longer. Phones with less RAM already worked this way. Not tried on a phone yet."
+   }
+  },
+  {
    "id": "1.8.3-memoria-justa-efectos",
    "version": "1.8.3",
    "date": "-",

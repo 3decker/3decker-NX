@@ -40,6 +40,9 @@ static inline size_t vkpg_absorb(const vkpg_inflight *f, uint64_t *list, size_t 
 static inline int vkpg_prep_full(uint64_t ram_mb, int prep, int draw_only) {
     return prep >= 2 || (!draw_only && ram_mb >= 10000);
 }
+// 3DECKER-NX: a parts cache made with the profile's whole list, read by a start that leaves the list out (DM_VK_PSO_DRAW_ONLY=1, stamped pairs_done > 0): it would be kept as
+// another list's parts and fill the same memory as before, so it starts empty once and only the learned programs are made again
+static inline int vkpg_list_dropped(int full, int draw_only, uint32_t stamped_pairs) { return !full && draw_only && stamped_pairs > 0; }
 // 3DECKER-NX: the parts cache's size. The driver's parts are 20-30 KB a program, the file is read whole at every start, and one of VKPG_PARTS_READ_MB or more is not read at
 // all, so a list that needs more than that never ends: Metroid Prime 4's 129,972 programs (a player's log, Turnip, 16 GB) wrote 714 MB for the first 30,280, the process
 // ended soon after, a later run took the file to 1103 MiB, and the start after that read none of it and began at the first program again. So, measured at each save:
