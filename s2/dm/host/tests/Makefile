@@ -130,6 +130,7 @@ run: $(B)/t_oodle_stream $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_t
 	$(B)/t_android_wbfollow
 	$(B)/t_nvn_levelof
 	$(B)/t_nvn_cmdmem
+	$(B)/t_nvn_dirty_shared
 	$(B)/t_android_oqcount
 	$(B)/t_nvn_syncrec
 	$(B)/t_android_pckeep
@@ -678,6 +679,12 @@ $(B)/t_nvn_cmdmem: t_nvn_cmdmem.c ../../gfx/nvn/hle_nvn.c ../../gfx/nvn/nvn_cmdm
 	tr -d '\r' < ../../gfx/nvn/hle_nvn.c | sed -n '/^static uint8_t \*align8(/,/^NVN(nvnCommandBufferIsRecording/{/^static int cmd_cb_fault(/,/^}/d;p;}' > $(B)/cmdmem/cmdmem_body.h
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -Wno-unused-variable -Wno-unused-but-set-variable -fsanitize=address,undefined -DS2 -I$(B)/cmdmem -I../../gfx/nvn -I../../gfx/nvn/include -o $@ t_nvn_cmdmem.c -lpthread
 run: $(B)/t_nvn_cmdmem
+# 3DECKER-NX: write tracking of memory two pools hold, over a page table of the test's own (nvn_dirty.c without its dm.h)
+$(B)/t_nvn_dirty_shared: t_nvn_dirty_shared.c ../../gfx/nvn/nvn_dirty.c ../../gfx/nvn/nvn_dirty.h | $(B)
+	mkdir -p $(B)/dirtyshared
+	sed '/^#include "..\/..\/host\/dm.h"/d' ../../gfx/nvn/nvn_dirty.c > $(B)/dirtyshared/dirty_body.h
+	$(CLANG) -O1 -g -Wall -Wno-unused-function -fsanitize=address,undefined -D_GNU_SOURCE -DS2 -I$(B)/dirtyshared -I../../gfx/nvn -o $@ t_nvn_dirty_shared.c -lpthread
+run: $(B)/t_nvn_dirty_shared
 # 3DECKER-NX: the samples-passed count of a game that never resets it: vka_exec.c's own code, cut out
 $(B)/t_android_oqcount: t_android_oqcount.c $(VKA)/vka_exec.c | $(B)
 	mkdir -p $(B)/oqcount

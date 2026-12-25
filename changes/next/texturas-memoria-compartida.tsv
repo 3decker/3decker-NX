@@ -1,0 +1,8 @@
+games	*switch1 *switch2
+kind	gráficos
+status	en prueba
+tier	todas
+es	Las texturas deberían actualizarse cuando el juego las cambia en una zona de memoria que usa de dos formas a la vez: la app podía perderse el cambio y dejar la imagen vieja. Todavía no se ha probado en un teléfono.
+pt	As texturas devem se atualizar quando o jogo as muda em uma área de memória que ele usa de duas formas ao mesmo tempo: o app podia perder a mudança e deixar a imagem antiga. Ainda não foi testado em um celular.
+en	Textures should update when a game changes them in memory it uses in two ways at once: the app could miss the change and keep the old picture. Not tried on a phone yet.
+source	nvn_dirty.c protect_shared (Banana 514bf0dea, nxnative e3f735258, MIT)
