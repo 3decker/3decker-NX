@@ -699,7 +699,8 @@ public final class GbaActivity extends ComponentActivity {
         try {
             byte[] now = view.serializeSRAM(false);
             if (sega && battery.bytes() == null && DiscFiles.blank(now)) return;   // 3DECKER-NX: a cartridge without a battery: the core hands over empty memory
-            battery.write(now);
+            boolean written = battery.write(now);
+            play.battery(now, written);
         } catch (RuntimeException e) { Log.w(TAG, "battery save: " + e); }
     }
 

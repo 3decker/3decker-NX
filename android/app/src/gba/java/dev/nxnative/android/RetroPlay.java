@@ -232,6 +232,17 @@ final class RetroPlay {
         });
     }
 
+    private boolean unsavedTold;
+
+    /** The battery save the core gave (null or empty: a game without one) was not written: the player is told, once a run. It failed without a word before */
+    void battery(byte[] now, boolean written) {
+        if (written || now == null || now.length == 0 || unsavedTold) return;
+        unsavedTold = true;
+        boolean full = dir.getUsableSpace() < 1 << 20;
+        Log.w(TAG, "battery save not written" + (full ? ": no free space" : ""));
+        dev.peanuts.ui.Toasts.makeText(a, SaveNotice.text(full ? 28 : 5, Lang.spanish(a)), Toast.LENGTH_LONG).show();   // ENOSPC, else EIO
+    }
+
     /** The process ends with the game: first what is still being written */
     void close() {
         files.shutdown();

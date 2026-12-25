@@ -278,7 +278,11 @@ public final class N64Activity extends ComponentActivity {
 
     private void saveBattery() {
         if (!loaded || view == null) return;
-        try { battery.write(view.serializeSRAM(false)); } catch (RuntimeException e) { Log.w(TAG, "battery save: " + e); }
+        try {
+            byte[] now = view.serializeSRAM(false);
+            boolean written = battery.write(now);
+            play.battery(now, written);
+        } catch (RuntimeException e) { Log.w(TAG, "battery save: " + e); }
     }
 
     @Override protected void onPause() {
