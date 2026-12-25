@@ -37,6 +37,7 @@
 #include "vka_texfollow.h"   // the follow rule: CPU-written textures for every game, kept off GPU-written storage (dm/host/tests/t_android_texfollow.c)
 #include "vka_wbfollow.h"
 #include "vka_bc1alpha.h"   // 3DECKER-NX
+#include "vka_finite.h"   // 3DECKER-NX
 #include "vka_raw32.h"   // PEANUTS: profile image_raw32 (id_view)
 #include "vka_cubeview.h"   // PEANUTS(upstream-candidate): a cube view's layers, NVN cubes as Vulkan faces (view_of, storage_subres)
 #include "vka_imgholds.h"   // 3DECKER-NX
@@ -2986,6 +2987,13 @@ VkImageView vka_view(vka_img *im, VkFormat fmt, VkImageViewType type, VkImageAsp
 
 // Guest storage → image: every level and layer deswizzled (block-linear) or copied by rows (LINEAR, pitch d.stride) into scratch memory, then one copy per piece
 static void upload_(vka_img *im, const tex_t *t, VkCommandBuffer cb, uint64_t *nbytes);
+// 3DECKER-NX: DM_VK_UPLOAD_FINITE=1 (live, default 0): vka_finite.h
+static int finite_on(uint32_t fmt) { return finite_fmt(fmt) && VKA_ENV("DM_VK_UPLOAD_FINITE", 0) != 0; }
+static void finite_log(const tex_t *t, uint64_t k) {
+    static _Atomic int n; static _Atomic uint64_t total; uint64_t all = atomic_fetch_add(&total, k) + k;
+    if (atomic_fetch_add(&n, 1) < 16) VLOG("upload of texture serial %llu %ux%u layers %u format %#x from its storage: %llu non-finite texels set to 0 (%llu in all so far; DM_VK_UPLOAD_FINITE)",
+                                           (unsigned long long)t->serial, t->d.width, t->d.height, t->L.layers ? t->L.layers : 1, t->d.format, (unsigned long long)k, (unsigned long long)all);
+}
 // Large block-linear uploads deswizzled on several threads (DM_VK_UPLOAD_MT, live: helper threads, default 3, 0 = on the calling thread only): a texture's pieces (each level
 // and layer) are cut into runs of block rows (nvn_deswizzle_rows, at least ~64 KB each) that the helpers and the calling thread take in turn; the copies are recorded after
 // all of them, in the same order as before. Only uploads of at least DM_VK_UPLOAD_MT_MIN bytes (default 256 KB): the first uploads of a level's textures came in loading
@@ -3029,15 +3037,17 @@ cut:;
     free(parts);
     // A piece that could not be deswizzled ends the upload there, as on the serial path: the pieces before it are copied, it and those after it are not
     if (fail) VRED_ONCE("texture serial %llu format %#x target %d: no CPU deswizzle", (unsigned long long)t->serial, d->format, d->target);
-    uint64_t bytes = 0;
+    uint64_t bytes = 0, nf = 0; int fin = finite_on(d->format);
     for (uint32_t i = 0; i < k; i++) {
         piece_t *q = &pc[i];
         if (atomic_load(&q->bad)) break;
+        if (fin) nf += finite_fix(d->format, q->s.ptr, q->pitch * q->by * q->z);
         VkBufferImageCopy c = {q->s.off, q->bx * f->bw, q->by * f->bh, {im->aspect, q->lv, q->ly, 1}, {0, 0, 0}, {q->w, q->h, q->z}};
         vk.vkCmdCopyBufferToImage(cb, q->s.buf, im->img, VK_IMAGE_LAYOUT_GENERAL, 1, &c);
         bytes += q->pitch * q->by * q->z;
     }
     free(pc);
+    if (nf) finite_log(t, nf);
     *nbytes = bytes;
     return 1;
 }
@@ -3084,6 +3094,7 @@ static void upload_(vka_img *im, const tex_t *t, VkCommandBuffer cb, uint64_t *n
                 }
                 static _Atomic int nz; if (zb && atomic_fetch_add(&nz, 1) < 64) VLOG("NaN scan: upload of serial %llu format %#x level %u layer %u: %llu of %llu blocks all zero (storage %p)", (unsigned long long)t->serial, d->format, lv, ly, (unsigned long long)zb, (unsigned long long)nb, (const void *)t->mem);
             }
+            if (finite_on(d->format)) { uint64_t nf = finite_fix(d->format, s.ptr, piece); if (nf) finite_log(t, nf); }
             VkBufferImageCopy c = {s.off, bx * f->bw, by * f->bh, {im->aspect, lv, ly, 1}, {0, 0, 0}, {w, h, z}};
             vk.vkCmdCopyBufferToImage(cb, s.buf, im->img, VK_IMAGE_LAYOUT_GENERAL, 1, &c);
             bytes += piece;

@@ -1,0 +1,8 @@
+games	0100C2500FC20000
+kind	gráficos
+status	en prueba
+tier	todas
+es	Posible arreglo de las manchas negras en superficies brillantes y en el cielo de Side Order. Viene encendido («Arreglo de manchas negras»). Falta comprobarlo en esta app.
+pt	Possível correção das manchas pretas em superfícies brilhantes e no céu de Side Order. Já vem ligado («Correção de manchas pretas»). Falta confirmar neste app.
+en	Possible fix for the black blotches on shiny surfaces and in the sky of Side Order. It is on by default («Black blotches fix»). Still to be checked in this app.
+source	game.tsv option DM_VK_UPLOAD_FINITE (Peanuts Native pull request #3609, c01eb212; nxnative d75a2157a)
