@@ -124,6 +124,7 @@ final class OpinionForm {
         home = new java.lang.ref.WeakReference<>(a);
         FollowUp.resume(a);
         WorksNow.resume(a);
+        Wishes.resume(a);
         ShareApp.resume(a);   // the thank-you with the link to share, as this form
         Form f = form;
         if (f == null || f.a == a) return;
