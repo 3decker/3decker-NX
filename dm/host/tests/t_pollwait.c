@@ -13,7 +13,7 @@ static uint64_t test_now_ns(void) { return atomic_load(&poll_clock); }
 static _Thread_local struct timespec wait_start;
 static int test_clock_gettime(clockid_t clock, struct timespec *ts) {
     int r = clock_gettime(clock, ts);
-    if (!r && clock == CLOCK_REALTIME) wait_start = *ts;
+    if (!r && (clock == CLOCK_REALTIME || clock == CLOCK_MONOTONIC)) wait_start = *ts;   // the wait's clock (WAIT_CLOCK: monotonic on Android)
     return r;
 }
 static int signal_wait, waiter_ready;   // signal_wait is set before starting the signaller; waiter_ready is protected by G
@@ -21,7 +21,7 @@ static pthread_cond_t ready_cv = PTHREAD_COND_INITIALIZER;
 static int test_timedwait(pthread_cond_t *cv, pthread_mutex_t *mutex, const struct timespec *deadline) {
     if (!signal_wait) return pthread_cond_timedwait(cv, mutex, deadline);
     int64_t ns = (deadline->tv_sec - wait_start.tv_sec) * 1000000000ll + deadline->tv_nsec - wait_start.tv_nsec;
-    assert(ns == 250000);   // the production wait must have been lengthened, not merely counted as a backoff
+    assert(ns > 200000 && ns <= 250000);   // the production wait must have been lengthened, not merely counted as a backoff (WaitSynchronization takes off what it spent since)
     waiter_ready = 1; pthread_cond_signal(&ready_cv);
     // Only the signal case has no OS timeout: the signaller must run after this
     // waiter releases G, even when CI takes longer than 250 us to schedule it.
@@ -75,8 +75,63 @@ static void *signaller(void *unused) {
     uint64_t r[32] = {(uint64_t)&condition_key, 1}; svc_thread(0x1D, r);
     return NULL;
 }
+// 3DECKER-NX: waits with a timeout of 0 (DM_ZERO_WAIT_SLEEP)
+static _Atomic uint32_t addr_word = 1;
+enum { Z_ADDR, Z_CV, Z_SYNC };
+static int64_t zero_wait(int how, uint32_t event, uint64_t tag) {   // tag: x19, the loop's own register
+    if (how == Z_CV) atomic_store(&mutex_word, me_handle);
+    uint64_t a[32] = {(uint64_t)&addr_word, 2, 1, 0}, c[32] = {(uint64_t)&mutex_word, (uint64_t)&condition_key, me_handle, 0}, s[32] = {0, (uint64_t)&event, 1, 0};
+    uint64_t *r = how == Z_ADDR ? a : how == Z_CV ? c : s; r[19] = tag;
+    svc_thread(how == Z_ADDR ? 0x34 : how == Z_CV ? 0x1C : 0x18, r);
+    return (int64_t)r[0];
+}
+static uint64_t zero_loop(int how, uint32_t event, int n, uint64_t step_ns, int moves) {   // the back-off sleeps of n waits
+    atomic_fetch_add(&poll_clock, 30000); uint64_t b0 = backoffs();
+    for (int i = 0; i < n; i++) { if (i) atomic_fetch_add(&poll_clock, step_ns); assert(zero_wait(how, event, moves ? (uint64_t)i + 1 : 7) == R_TIMEOUT); }
+    return backoffs() - b0;
+}
+static int zero_how; static uint32_t zero_ev_w;
+static void *zero_ender(void *cancel) {   // ends the lengthened wait: its own signal, or CancelSynchronization
+    pthread_mutex_lock(&G);
+    while (!waiter_ready) pthread_cond_wait(&ready_cv, &G);
+    pthread_mutex_unlock(&G);
+    uint64_t r[32] = {0}; int svc;
+    if (cancel) { r[0] = me_handle; svc = 0x19; }
+    else if (zero_how == Z_ADDR) { r[0] = (uint64_t)&addr_word; r[3] = 1; svc = 0x35; }
+    else if (zero_how == Z_CV) { r[0] = (uint64_t)&condition_key; r[1] = 1; svc = 0x1D; }
+    else { r[0] = zero_ev_w; svc = 0x11; }
+    svc_thread(svc, r); assert(!r[0]);
+    return NULL;
+}
+static int64_t zero_ended(int how, uint32_t event, int cancel) {   // a wait that has backed off, ended by another thread: the timed wait has no OS timeout here, so a lost wake-up hangs the test
+    zero_how = how; assert(zero_loop(how, event, 201, 10000, 0) == 1);
+    waiter_ready = 0; signal_wait = 1; pthread_t s; assert(!pthread_create(&s, NULL, zero_ender, cancel ? &zero_how : NULL));
+    int64_t r = zero_wait(how, event, 7); assert(!pthread_join(s, NULL)); signal_wait = 0;
+    return r;
+}
+static void zero_waits(uint32_t ev_w, uint32_t ev_r) {
+    zero_ev_w = ev_w;
+    g_zero_wait = 0; for (int h = Z_ADDR; h <= Z_SYNC; h++) assert(!zero_loop(h, ev_r, 1000, 10000, 0));
+    g_zero_wait = -1; assert(!zero_wait_on());
+    puts("PASS: waits of 0 never back off by default");
+    g_zero_wait = 1;
+    for (int h = Z_ADDR; h <= Z_SYNC; h++) {
+        assert(!zero_loop(h, ev_r, 200, 10000, 0) && zero_loop(h, ev_r, 201, 10000, 0) == 1);
+        assert(!zero_loop(h, ev_r, 1000, 10000, 1) && !zero_loop(h, ev_r, 1000, 20001, 0));
+        assert(zero_ended(h, ev_r, 0) == 0);
+        if (h == Z_CV) assert(atomic_load(&mutex_word) == me_handle);
+        if (h == Z_SYNC) { uint64_t r[32] = {ev_r}; svc_thread(0x12, r); assert(!r[0]); }
+        uint64_t b0 = backoffs(); assert(zero_wait(h, ev_r, 7) == R_TIMEOUT && backoffs() == b0);
+    }
+    puts("PASS: with DM_ZERO_WAIT_SLEEP=1 they do at 2 ms, not in a loop that moves on or works 20 us; the signal ends the wait and the run");
+    assert(zero_ended(Z_SYNC, ev_r, 1) == R_TIMEOUT);
+    { uint64_t r[32] = {0, (uint64_t)&ev_r, 1, (uint64_t)-1}; svc_thread(0x18, r); assert(r[0] == R_CANCELLED); }
+    puts("PASS: a CancelSynchronization during a lengthened wait of 0 is left for the next wait");
+    g_zero_wait = 0;
+}
 int main(void) {
     alarm(20);
+    setenv("DM_SPIN", "pace=0", 1);   // 3DECKER-NX: this test has one guest thread, so yield pacing would back its yields off before the 2 ms it checks
     me_handle = svc_thread_main_init();
     poll_run(500, 0, 0);
     puts("PASS: 500 ns condition variable waits back off at 2 ms, not before");
@@ -108,6 +163,7 @@ int main(void) {
     assert(backoffs() == b0 + 1);
     poll_step(500, 0, 0); assert(backoffs() == b0 + 1);
     puts("PASS: a lengthened wait returns at the signal and the next poll starts a new run");
+    zero_waits(ev_w, ev_r);
     r[0] = ev_w; svc_thread(0x16, r); r[0] = ev_r; svc_thread(0x16, r);
     return 0;
 }

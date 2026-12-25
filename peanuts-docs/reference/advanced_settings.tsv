@@ -841,6 +841,7 @@ DM_ZBIC_LIB	developer	Diagnostics			text			both
 DM_ZEROFG_BACKEND	developer	Performance			text			both						
 DM_ZEROFG_MODE	developer	Performance			text			both						
 DM_ZEROFG_RGBA8_OUT	developer	Performance			text			both						
+DM_ZERO_WAIT_SLEEP	developer	Performance			text			both						
 NXIMPORT_THREADS	developer	Performance			text			both						
 NX_DEBUG	developer	Diagnostics			text			both						
 PN_BUILD_ID	developer	Diagnostics			text			both						

@@ -1214,11 +1214,28 @@ void dm_spin_wait(uint64_t gate, uint64_t site) {
 // run's steps and under SPIN_GAP_NS of guest work came after it (as for spin waits; a loop that works between its waits starts a new run each time), and once the run has lasted the
 // back-off's start its timeout becomes the back-off's sleep (yield_backoff_ns), which, unlike the sleep, ends at once when the wait is signalled. The yields' register test does not
 // apply: at the SVC the SDK's own frames hold the time left (SDK 3.5.1 InternalConditionVariableImplByHorizon::TimedWait, x21). → the timeout to wait with
-static int64_t poll_wait_begin(int64_t ns) {
-    if (ns <= 0 || ns >= 20000 || dm_detclock_enabled()) return ns;
+// 3DECKER-NX, after nxnative f9e0469b1 (lasscat, MIT): DM_ZERO_WAIT_SLEEP=1 (off by default, for an A/B run) counts a wait with a timeout of 0 as such a poll too. Visual Arts' two games
+// on LucaSystem wait for an event that way in a loop, 6.5 million SVCs a second and a whole core (its author's measure, on a Mac). A wait of 0 has no time left in x19-x28, so the yields'
+// register test applies: a loop that asks for an event once an item and moves on never sleeps. What may come late, by one sleep (250 us and the timer slack), is what the loop
+// looks at besides the object it waits for; the object's own signal ends the wait
+static _Atomic int g_zero_wait = -1;
+static int zero_wait_on(void) {
+    int v = atomic_load_explicit(&g_zero_wait, memory_order_relaxed);
+    if (v < 0) { const char *e = getenv("DM_ZERO_WAIT_SLEEP"); v = e && atoi(e) == 1; int was = -1;
+                 if (atomic_compare_exchange_strong(&g_zero_wait, &was, v) && v) LOG("DM_ZERO_WAIT_SLEEP=1: repeated waits with a timeout of 0 back off as yields do"); }
+    return v;
+}
+static int poll_wait_is(int64_t ns) { return ns >= 0 && ns < 20000 && !dm_detclock_enabled() && (ns || zero_wait_on()); }
+static int64_t poll_wait_begin(int64_t ns, const uint64_t *regs) {
+    if (!poll_wait_is(ns)) return ns;
     thr_t *me = pthread_getspecific(g_keythr); if (!me) return ns;
     uint64_t now = now_ns();
     if (me->yrun_svc + 1 != me->nsvc || now - me->poll_ret > SPIN_GAP_NS) me->yrun_t0 = now;   // a new run
+    if (!ns) {   // 3DECKER-NX: as thr_yield's test
+        uint64_t sig = 0xcbf29ce484222325ull; for (int i = 19; i <= 28; i++) sig = (sig ^ regs[i]) * 0x100000001b3ull;
+        if (me->yrun_sig != sig && me->yrun_sig2 != sig) me->yrun_t0 = now;   // the loop moved on: a new run
+        me->yrun_sig2 = me->yrun_sig; me->yrun_sig = sig;
+    }
     me->yrun_svc = me->nsvc;
     uint64_t bo = yield_backoff_ns(now - me->yrun_t0);
     if (bo <= (uint64_t)ns) return ns;
@@ -1227,7 +1244,7 @@ static int64_t poll_wait_begin(int64_t ns) {
 }
 // After the wait (ns: the guest's timeout): a signalled wait ends the run, the loop moves on
 static void poll_wait_end(int64_t ns, int64_t r) {
-    if (ns <= 0 || ns >= 20000 || dm_detclock_enabled()) return;
+    if (!poll_wait_is(ns)) return;
     thr_t *me = pthread_getspecific(g_keythr); if (!me) return;
     if (r == R_TIMEOUT) me->poll_ret = now_ns(); else me->yrun_svc = 0;
 }
@@ -1469,7 +1486,7 @@ static int svc_thread_impl(int num, uint64_t *regs) {
         st32(key, 1);
         t->wkey = key; t->waddr = addr; t->wtag = (uint32_t)regs[2];
 #endif
-        int64_t r = block(t, 2, poll_wait_begin((int64_t)regs[3]));   // Timeout: the lock is not re-acquired (user mode takes it itself)
+        int64_t r = block(t, 2, poll_wait_begin((int64_t)regs[3], regs));   // Timeout: the lock is not re-acquired (user mode takes it itself)
         pthread_mutex_unlock(&G);
         poll_wait_end((int64_t)regs[3], r);
         regs[0] = (uint64_t)r; return 1;
@@ -1492,7 +1509,7 @@ static int svc_thread_impl(int num, uint64_t *regs) {
         int ok = type == 3 ? ld64(addr) == regs[2] : type == 2 ? (int32_t)v == val : (int32_t)v < val;
         if (ok && type == 1) { while (!cas32(addr, &v, v - 1)) if (!((int32_t)v < val)) { ok = 0; break; } }
         if (!ok) r = R_BAD_STATE;
-        else { t->waddr = addr; r = block(t, 3, poll_wait_begin((int64_t)regs[3])); }
+        else { t->waddr = addr; r = block(t, 3, poll_wait_begin((int64_t)regs[3], regs)); }
         pthread_mutex_unlock(&G);
         if (ok) poll_wait_end((int64_t)regs[3], r);
         regs[0] = (uint64_t)r; return 1;
@@ -1540,11 +1557,12 @@ static int svc_thread_impl(int num, uint64_t *regs) {
         regs[0] = (uint64_t)r; return 1;
     }
     case 0x18: {  // WaitSynchronization(→w1 index; x1 handle array, w2 count, x3 timeout)
-        thr_t *t = cur(); const uint32_t *hs = (const uint32_t *)regs[1]; int n = (int)regs[2]; int64_t ns = poll_wait_begin((int64_t)regs[3]);
+        thr_t *t = cur(); const uint32_t *hs = (const uint32_t *)regs[1]; int n = (int)regs[2]; int64_t ns = poll_wait_begin((int64_t)regs[3], regs);
         int64_t deadline = ns > 0 ? (dm_detclock_enabled() ? (int64_t)guest_ns() : now_mono_ns()) + ns : 0;
         pthread_mutex_lock(&G);
-        int64_t r; int idx = -1;
+        int64_t r; int idx = -1, waited = 0;
         for (;;) {
+            if (t->cancel && waited && !regs[3]) { r = R_TIMEOUT; break; }   // 3DECKER-NX: cancelled inside a lengthened wait of 0: the next wait takes it, as on the Switch
             if (t->cancel) { t->cancel = 0; r = R_CANCELLED; break; }
             int bad = 0;
             for (int i = 0; i < n && idx < 0; i++) if (sig_obj(hs[i], &bad)) idx = i;
@@ -1552,7 +1570,7 @@ static int svc_thread_impl(int num, uint64_t *regs) {
             if (idx >= 0) { r = 0; break; }
             int64_t left = ns < 0 ? -1 : ns == 0 ? 0 : deadline - (dm_detclock_enabled() ? (int64_t)guest_ns() : now_mono_ns());
             if (ns > 0 && left <= 0) { r = R_TIMEOUT; break; }
-            t->whs = hs; t->whn = n; int64_t br = block(t, 4, left); t->whs = NULL; t->whn = 0;
+            t->whs = hs; t->whn = n; int64_t br = block(t, 4, left); t->whs = NULL; t->whn = 0; waited = 1;
             if (br == R_TIMEOUT) { r = R_TIMEOUT; break; }
             if (br >= 0) { idx = (int)br; r = 0; break; }   // the signalled index; -1 rechecks cancellation
         }

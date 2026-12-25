@@ -1081,3 +1081,4 @@ DM_XCODE_PROJECT_DIR	developer	Diagnostics			text			both
 DM_XV_FILE	developer	Diagnostics			text			both							
 DM_YIELD_BACKOFF	developer	Game			text			both							
 DM_ZBIC_LIB	developer	Diagnostics			text			both							
+DM_ZERO_WAIT_SLEEP	developer	Performance			text			both							
