@@ -9,7 +9,8 @@ that arrive after the snapshot, both pages say they are incomplete. So at each v
 The clone of 3decker-NX-reports: --repo, else the environment's NX_REPORTS_REPO, else the folder 3decker-NX-reports beside this repository. This never commits,
 pushes or deploys: it prints what is left to do. Needs gh signed in, and Node.js (or VS Code, whose own Node it uses).
 
-Exit code: 0 done, 1 an error (the snapshot stays as it was), 3 the alarm: fewer than ALARM reports still fit, so deploy the Worker with a new snapshot now.
+Exit code: 0 done, 1 an error (the snapshot stays as it was), 3 the alarm: fewer than ALARM reports still fit, so deploy the Worker with a new snapshot now,
+4 the live Worker did not say how many still fit, so the alarm is not known for it (the clone's work is done).
 """
 import argparse
 import json
@@ -26,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[2]
 REPORTS = 'repos/3decker/3decker-NX-reports/issues?state=all'
 LIVE = 'https://3decker-nx-reports.3deckertool.workers.dev/community.tsv'
 ALARM = 300
+WAIT = 600   # seconds for one command: a stuck network call must not hang a release
 
 
 class Stop(Exception):
@@ -62,8 +64,15 @@ def node():
     raise Stop('needs Node.js (or VS Code)')
 
 
+def run(cmd, **more):
+    try:
+        return subprocess.run(cmd, capture_output=True, encoding='utf-8', timeout=WAIT, **more)
+    except subprocess.TimeoutExpired:
+        raise Stop(f'{Path(cmd[0]).name} did not end in {WAIT} s') from None
+
+
 def gh(*args):
-    p = subprocess.run(['gh', 'api', *args], capture_output=True, encoding='utf-8')
+    p = run(['gh', 'api', *args])
     if p.returncode:
         raise Stop('gh api: ' + p.stderr.strip())
     return p.stdout
@@ -86,8 +95,13 @@ def clone(arg):
     return p / 'worker'
 
 
+def texts(w):
+    """snapshot.js and reports.js"""
+    return [(w / f).read_text(encoding='utf-8') for f in ('snapshot.js', 'reports.js')]
+
+
 def refresh(w):
-    """The clone's snapshot.js made anew and tested; put back as it was when a step fails. Returns the newest report's number"""
+    """The clone's snapshot.js made anew and tested; put back as it was when a step fails. Returns (the newest report's number, left()'s answer)"""
     exe, env = node()
     out, old = w / 'snapshot.js', (w / 'snapshot.js').read_bytes()
     pages = json.loads(gh('--paginate', '--slurp', REPORTS + '&per_page=100'))
@@ -95,15 +109,16 @@ def refresh(w):
         Path(t, 'issues.json').write_text(json.dumps(pages), encoding='utf-8')
         try:
             for a in ([str(w / 'snapshot-make.mjs'), str(out), str(Path(t, 'issues.json'))], [str(w / 'snapshot.test.mjs')]):
-                p = subprocess.run([exe, *a], env=env, capture_output=True, encoding='utf-8')
+                p = run([exe, *a], env=env)
                 if p.returncode:
                     raise Stop(f'{Path(a[0]).name} failed:\n{p.stdout[-3000:]}{p.stderr[-1500:]}')
                 if 'make' in a[0]:
                     print(p.stdout.strip())
+            newest = max(i['number'] for page in pages for i in page)
+            return newest, left(*texts(w), newest)
         except BaseException:
             out.write_bytes(old)
             raise
-    return max(i['number'] for page in pages for i in page)
 
 
 def main(argv=None):
@@ -114,20 +129,23 @@ def main(argv=None):
     a = ap.parse_args(argv)
     try:
         w = clone(a.repo)
-        read = lambda f: (w / f).read_text(encoding='utf-8')
-        before = read('snapshot.js')
-        newest = refresh(w) if a.what == 'refresh' else json.loads(gh(REPORTS + '&per_page=1'))[0]['number']
-        now, to = left(read('snapshot.js'), read('reports.js'), newest)
+        before = texts(w)[0]
+        if a.what == 'refresh':
+            newest, (now, to) = refresh(w)
+        else:
+            newest = json.loads(gh(REPORTS + '&per_page=1'))[0]['number']
+            now, to = left(*texts(w), newest)
     except (Stop, OSError, ValueError, LookupError) as e:
         print(f'reports_snapshot: {e}', file=sys.stderr)
         return 1
     print(f'newest report #{newest}, the clone\'s snapshot covers up to #{to}')
-    lines = [alarm('the clone\'s snapshot', now), alarm('the live Worker', live_left())]
+    live = live_left()
+    lines = [alarm('the clone\'s snapshot', now), alarm('the live Worker', live)]
     for text, _ in lines:
         print(text)
-    if a.what == 'refresh' and read('snapshot.js') != before:
+    if a.what == 'refresh' and texts(w)[0] != before:
         print('left to do: commit and push worker/snapshot.js in the clone, and deploy the Worker with it')
-    return 3 if any(bad for _, bad in lines) else 0
+    return 3 if any(bad for _, bad in lines) else 4 if live is None else 0
 
 
 if __name__ == '__main__':

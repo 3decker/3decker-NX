@@ -26,7 +26,7 @@ class Snapshot(unittest.TestCase):
             text, a = rs.alarm('x', n)
             self.assertEqual((a, text.startswith('ALARM')), (bad, bad), n)
 
-    def run_it(self, d, *argv, newest=794, live=None, **more):
+    def run_it(self, d, *argv, newest=794, live=600, **more):
         w = Path(d, 'worker')
         w.mkdir(exist_ok=True)
         for f, s in (('snapshot.js', SNAP), ('reports.js', REPORTS), ('snapshot-make.mjs', '')):
@@ -43,6 +43,8 @@ class Snapshot(unittest.TestCase):
             self.assertEqual(self.run_it(d, 'check')[0], 0)
             self.assertEqual(self.run_it(d, 'check', newest=1095)[0], 3)       # 299 left
             self.assertEqual(self.run_it(d, 'check', live=120)[0], 3)          # a new snapshot that was never deployed
+            self.assertEqual(self.run_it(d, 'check', live=None)[0], 4)         # the live Worker does not answer: not a good end
+            self.assertEqual(self.run_it(d, 'check', newest=1095, live=None)[0], 3)
 
     def test_a_failed_refresh_changes_nothing(self):
         with tempfile.TemporaryDirectory() as d:
@@ -51,6 +53,20 @@ class Snapshot(unittest.TestCase):
             with mock.patch.object(rs.subprocess, 'run', lambda a, **k: real([sys.executable, '-c', py, *a[1:]], **{x: y for x, y in k.items() if x != 'env'})):
                 code, out, left = self.run_it(d, 'refresh', node=lambda: ('node', None))
             self.assertEqual((code, left), (1, SNAP), out)
+
+    def test_a_snapshot_of_another_kind_changes_nothing(self):
+        """The maker and its tests end well, but the new file is not one this reads: put back, code 1"""
+        def done(cmd, **k):
+            if 'make' in cmd[1]:
+                Path(cmd[2]).write_text('export const OTHER = 1;', encoding='utf-8')
+            return rs.subprocess.CompletedProcess(cmd, 0, '', '')
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(rs.subprocess, 'run', done):
+            code, out, left = self.run_it(d, 'refresh', node=lambda: ('node', None))
+        self.assertEqual((code, left), (1, SNAP), out)
+
+    def test_a_stuck_command_ends(self):
+        with mock.patch.object(rs, 'WAIT', 0.2), self.assertRaisesRegex(rs.Stop, 'did not end'):
+            rs.run([sys.executable, '-c', 'import time; time.sleep(20)'])
 
 
 if __name__ == '__main__':

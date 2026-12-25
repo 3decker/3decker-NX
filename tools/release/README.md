@@ -76,4 +76,4 @@ tag or an unreleased changelog, to try the script.
 
 `python -I tools/release/reports_snapshot.py refresh --repo <clone of 3decker-NX-reports>` makes `worker/snapshot.js` anew (the reports older than the newest
 200, already reduced) and tests it; then commit and push it there, and deploy the Worker with it. `check` only says how many reports still fit. Both end with
-code 3 and `ALARM` when fewer than 300 do, in the clone or in the live Worker: deploy then, without waiting for a version.
+code 3 and `ALARM` when fewer than 300 do, in the clone or in the live Worker: deploy then, without waiting for a version. Code 4: the live Worker did not answer, so ask again later.
