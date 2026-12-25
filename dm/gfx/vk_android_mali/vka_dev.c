@@ -247,6 +247,13 @@ static int init_once(void) {
     V.gl_ahb = dm_game_imports("eglGetDisplay") && has_ext(de, nde, VK_ANDROID_EXTERNAL_MEMORY_ANDROID_HARDWARE_BUFFER_EXTENSION_NAME) && has_ext(de, nde, VK_EXT_QUEUE_FAMILY_FOREIGN_EXTENSION_NAME);
     if (V.gl_ahb) { dext[ndext++] = VK_ANDROID_EXTERNAL_MEMORY_ANDROID_HARDWARE_BUFFER_EXTENSION_NAME; dext[ndext++] = VK_EXT_QUEUE_FAMILY_FOREIGN_EXTENSION_NAME; }
     if (dm_game_imports("eglGetDisplay")) VLOG("the game imports EGL: GL textures shared with NVN through AHardwareBuffers %s", V.gl_ahb ? "on" : "off (the driver lacks VK_ANDROID_external_memory_android_hardware_buffer or VK_EXT_queue_family_foreign)");
+    // 3DECKER-NX: DM_VK_AHB_ALIAS (restart, default 0: neither extension is asked for): vka_ahb_alias.h
+    int x_ahbm = VKA_ENV("DM_VK_AHB_ALIAS", 0) > 0 && !V.gl_ahb && x_ahb && has_ext(de, nde, VK_EXT_QUEUE_FAMILY_FOREIGN_EXTENSION_NAME);
+    if (x_ahbm) {
+        VkPhysicalDeviceDriverProperties dp = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES}; VkPhysicalDeviceProperties2 p2 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2, .pNext = &dp};
+        vk.vkGetPhysicalDeviceProperties2(V.pd, &p2); x_ahbm = dp.driverID == VK_DRIVER_ID_ARM_PROPRIETARY;
+    }
+    if (x_ahbm) { dext[ndext++] = VK_ANDROID_EXTERNAL_MEMORY_ANDROID_HARDWARE_BUFFER_EXTENSION_NAME; dext[ndext++] = VK_EXT_QUEUE_FAMILY_FOREIGN_EXTENSION_NAME; }
     // The draw path (vka_draw.c): each one optional, with a fallback when absent
     int x_push = has_ext(de, nde, VK_KHR_PUSH_DESCRIPTOR_EXTENSION_NAME), x_vin = has_ext(de, nde, VK_EXT_VERTEX_INPUT_DYNAMIC_STATE_EXTENSION_NAME);
     int core_m5 = ai.apiVersion >= VK_API_VERSION_1_4 && V.props.apiVersion >= VK_API_VERSION_1_4;   // PEANUTS: bounded draw ranges
@@ -737,6 +744,7 @@ static int init_once(void) {
         }
     }
     void vka_driver_notes(void); vka_driver_notes();   // what driver_open did before the log was open (the Turnip UBWC hint)
+    { void vka_ahb_start(int enabled); vka_ahb_start(x_ahbm); }   // 3DECKER-NX: zero-copy guest memory in the copy mode (off by default)
     if (!V.placed && !V.fd_alias) {
         if (V.mali_staging) VLOG("no placed maps or exported guest memory alias: running with shadow/staging buffers (DM_VK_MALI_STAGING=1)");
         else VRED("no placed maps or exported guest memory alias: guest memory stays anonymous and the GPU sees no memory pool");

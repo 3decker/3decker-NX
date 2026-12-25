@@ -76,7 +76,7 @@ static void fb_gone(uintptr_t lo, uintptr_t hi, int back);   // a pool's range f
 typedef struct { uintptr_t lo, hi; VkDeviceMemory mem; VkBuffer buf; VkDeviceAddress bda; int refs, fd_alias;
                  VkDeviceSize boff, mem_size;
                  void *mali_mapped;
-                 uint8_t mali_cached; } seg_t;   // PEANUTS: boff, the offset of lo in buf: 0 in the table; a lookup's answer for a segment with holes is the part between two holes (lookup)
+                 uint8_t mali_cached; void *ahb; /* 3DECKER-NX: an alias of the copy mode's: its AHardwareBuffer (vka_ahb_alias.h) */ } seg_t;   // PEANUTS: boff, the offset of lo in buf: 0 in the table; a lookup's answer for a segment with holes is the part between two holes (lookup)
                                                // mali_mapped: non-NULL on a Mali shadow/staging buffer (DM_VK_MALI_STAGING): the persistent vkMapMemory pointer (lo is the guest address, NOT touched/remapped)
                                                // mali_cached: 1 when s.mem uses non-coherent HOST_CACHED memory requiring explicit flush/invalidate
 static seg_t *g_sg; static int g_nsg, g_sgcap;   // sorted by lo, disjoint
@@ -584,6 +584,7 @@ static void mali_inval_boundary_atoms(VkDeviceMemory mem, VkDeviceSize off, VkDe
     if (n) vk.vkInvalidateMappedMemoryRanges(V.dev, n, r);
 }
 
+#include "vka_ahb_alias.h"   // 3DECKER-NX: DM_VK_AHB_ALIAS
 static int lock_whole(void) { static int v = -1; if (v < 0) { v = VKA_ENV("DM_VK_MEM_LOCK_WHOLE", 0) != 0; if (v) VLOG("DM_VK_MEM_LOCK_WHOLE=1: placements hold the segment table's write lock (lookups wait for them)"); } return v; }   // (Mali: kept over Peanuts 0.2.0)
 static int place(uintptr_t lo, uintptr_t hi, VkDeviceSize *grow) {
     VkDeviceSize n = hi - lo; seg_t s = {lo, hi, .refs = 1}; VkResult r; uint64_t p0 = mono_ns(), p1, p2, p3, p4, p5;
@@ -593,7 +594,9 @@ static int place(uintptr_t lo, uintptr_t hi, VkDeviceSize *grow) {
     }
     // Mali shadow/staging buffer path (DM_VK_MALI_STAGING=1): allocate a host-visible shadow buffer and copy guest RAM into it.
     // The guest address [lo, hi) is never remapped or mprotect'd: Rule 1 (no HLE/CPU loader interference) is strictly observed.
-    if (V.mali_staging) {
+    vka_fd_memory exported = {.fd = -1};
+    if (V.mali_staging && ahb_take(lo, hi, &exported, &s.ahb)) { s.buf = exported.buf; s.mem = exported.mem; s.fd_alias = 1; }   // 3DECKER-NX: the buffer goes under the guest's own address below, as an exported alias does
+    else if (V.mali_staging) {
         if (!(s.buf = seg_buffer(n))) { VRED("pool memory %#lx+%#llx: Mali shadow buffer vkCreateBuffer failed", (unsigned long)lo, (unsigned long long)n); return 0; }
         VkMemoryRequirements mr; vk.vkGetBufferMemoryRequirements(V.dev, s.buf, &mr);
         int want_cached = VKA_ENV("DM_VK_MALI_HOST_CACHED", V.mali_policy >= 2 ? 1 : 0) != 0;
@@ -634,8 +637,8 @@ static int place(uintptr_t lo, uintptr_t hi, VkDeviceSize *grow) {
         vka_mem_grew(n);
         return 1;
     }
-    vka_fd_memory exported = {.fd = -1};
-    if (V.fd_alias) {
+    if (s.ahb) {}   // (made above)
+    else if (V.fd_alias) {
         fd_alias_gpu_probe();
         r = vka_fd_create(&vk, V.pd, V.dev, &V.memp, n, V.bda, &exported);
         if (r) { VRED("pool memory %#lx+%#llx: exported allocation %d", (unsigned long)lo, (unsigned long long)n, r); return 0; }
@@ -685,6 +688,7 @@ static int place(uintptr_t lo, uintptr_t hi, VkDeviceSize *grow) {
             }
         }
     }
+    if (s.ahb) ahb_settle(&exported, n);
     if (exported.fd >= 0) close(exported.fd);
     static int pf = -1; if (pf < 0) { const char *e = getenv("DM_VK_PREFAULT"); pf = !(e && !strcmp(e, "0")); if (!pf) VLOG("DM_VK_PREFAULT=0: placed maps are not faulted in (a diagnostic: DM_VK_NANSCAN's placed memory test shows whether the driver needs it)"); }
     p3 = mono_ns();
@@ -701,8 +705,13 @@ static int place(uintptr_t lo, uintptr_t hi, VkDeviceSize *grow) {
     g_ph[3] += p3 - p2; g_ph[4] += p4 - p3; g_ph[5] += p5 - p4;
     if (!(++g_ph_n & 255)) VLOG("placed memory: %llu placements: allocation %.0f ms, protections read %.0f ms (%.0f lines of /proc/self/maps a read), copy %.0f ms, maps %.0f ms, prefault %.0f ms, protections back %.0f ms; %d memory maps of %d at the last count",
                                (unsigned long long)g_ph_n, g_ph[0] / 1e6, g_ph[1] / 1e6, (double)g_maps_lines / g_ph_n, g_ph[2] / 1e6, g_ph[3] / 1e6, g_ph[4] / 1e6, g_ph[5] / 1e6, atomic_load(&g_maps_n), atomic_load(&g_maps_max));
+    if (!ok && s.ahb) {   // 3DECKER-NX: the range has anonymous pages with its bytes again: copied, as without the option
+        ahb_free(s.buf, s.mem, s.ahb); ahb_map_failed(lo, hi);
+        t_ahb_off = 1; int c = place(lo, hi, grow); t_ahb_off = 0; return c;
+    }
     if (!ok) { VRED("pool memory %#lx+%#llx: placed map %d at %p", (unsigned long)lo, (unsigned long long)n, r, p); if (s.fd_alias) vk.vkUnmapMemory(V.dev, s.mem); vk.vkDestroyBuffer(V.dev, s.buf, NULL); vk.vkFreeMemory(V.dev, s.mem, NULL); return 0; }
     if (V.bda) { VkBufferDeviceAddressInfo bai = {VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_INFO, .buffer = s.buf}; s.bda = vk.vkGetBufferDeviceAddress(V.dev, &bai); }
+    if (s.ahb) ahb_placed(lo, hi);
     pthread_rwlock_wrlock(&g_rw);
     sg_insert(&s);
     g_placed_bytes += n; if (g_placed_bytes > g_placed_peak) g_placed_peak = g_placed_bytes; t_place_bytes += n;
@@ -754,6 +763,8 @@ static int detach(int i, segvec *v) {   // caller holds g_pl, and g_rw for writi
 _Atomic uint32_t vka_seg_gen;   // bumped whenever a segment's buffer is destroyed: views made over segment buffers (vka_tbuf.c) are made again
 static void seg_free(const seg_t *s, int waited, uint64_t fence) {
     atomic_fetch_add(&vka_seg_gen, 1);
+    if (s->ahb) waited = ahb_gone(s->lo, s->hi, waited);   // 3DECKER-NX
+    if (waited && s->ahb) { ahb_free(s->buf, s->mem, s->ahb); return; }
     if (waited) {
         if (s->mali_mapped) vk.vkUnmapMemory(V.dev, s->mem);   // Mali shadow buffer: unmap before destroy
         else if (s->fd_alias) vk.vkUnmapMemory(V.dev, s->mem);
@@ -1512,6 +1523,7 @@ static pthread_mutex_t g_mali_cache_mu = PTHREAD_MUTEX_INITIALIZER;
 vka_m5b_diag_t g_m5b_diag;
 
 void vka_m5b_diag_log(const char *tag) {
+    ahb_line(tag);   // 3DECKER-NX
     uint64_t hits = atomic_load_explicit(&g_m5b_diag.sync_cache_hits, memory_order_relaxed);
     uint64_t misses = atomic_load_explicit(&g_m5b_diag.sync_cache_misses, memory_order_relaxed);
     uint64_t tot = hits + misses;
@@ -2051,7 +2063,9 @@ static void mali_sync_dir(uint64_t addr, uint64_t size, int to_gpu) {
                 cur += chunk; rem -= chunk;
                 continue;
             }
+            uint64_t past = g_sg[i].ahb ? g_sg[i].hi - cur : 0;   // 3DECKER-NX: an alias is not copied; what follows it may be
             pthread_rwlock_unlock(&g_rw);
+            if (past && past < rem) { cur += past; rem -= past; continue; }
             break;
         }
         pthread_rwlock_unlock(&g_rw);
@@ -2090,7 +2104,10 @@ static void mali_sync_dir(uint64_t addr, uint64_t size, int to_gpu) {
             pthread_rwlock_unlock(&g_rw);
             cur += chunk; rem -= chunk;
         } else {
+            uint64_t past = j >= 0 && (uintptr_t)physical < g_sg[j].hi && g_sg[j].ahb ? g_sg[j].hi - physical : 0;   // 3DECKER-NX: as above
             pthread_rwlock_unlock(&g_rw);
+            if (past > mapped) past = mapped;
+            if (past && past < rem) { cur += past; rem -= past; continue; }
             break;
         }
     }
@@ -2730,6 +2747,7 @@ static void join_finish(seg_t *sp, seg_t *old, int cnt, seglist *l) {
 // pool placed by parts stayed apart on such a driver: Kirby and the Forgotten Land on the Adreno 740's system driver skipped the draws of textures in its 1.4 GiB pool
 // that lie across a 16 MiB part's end (missing background textures; `which are not joined (a part is an exported alias)`, 2026-11-13)
 static int join_alias(int k0, int k1, seglist *l) {
+    if (V.mali_staging) return 0;   // 3DECKER-NX: the copy mode joins nothing (join, above), its aliases neither
     uintptr_t lo = g_sg[k0].lo, hi = g_sg[k1].hi; size_t n = hi - lo; int cnt = k1 - k0 + 1;
     vka_fd_memory ex; VkResult r = vka_fd_create(&vk, V.pd, V.dev, &V.memp, n, V.bda, &ex);
     if (r) { VRED("joining pool memory %#lx+%#zx (exported alias): no allocation for it (%d; %.2f GiB placed): its %d parts stay apart", (unsigned long)lo, n, r, g_placed_bytes / 1073741824.0, cnt); return 0; }

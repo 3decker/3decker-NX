@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	rendimiento
+status	en prueba
+tier	todas
+driver	Mali
+es	La APK Mali tiene un ajuste de desarrollador nuevo, apagado: la CPU y la GPU comparten la memoria del juego en vez de copiarla. Al iniciar comprueba si el teléfono lo permite; si no, todo sigue como antes. Es experimental y no está probado en un teléfono.
+pt	O APK Mali tem um novo ajuste de desenvolvedor, desligado: a CPU e a GPU compartilham a memória do jogo em vez de copiá-la. Ao iniciar, ele verifica se o telefone permite; se não, tudo continua como antes. É experimental e não foi testado em um telefone.
+en	The Mali APK has a new developer setting, off: the CPU and the GPU share the game's memory instead of copying it. It checks at the start whether the phone allows it; if not, everything stays as before. It is experimental and not tested on a phone.
+source	Idea from Valhall Native v2.0.0; DM_VK_AHB_ALIAS; tested on a PC only
