@@ -57,7 +57,7 @@ final class ApkFit {
     static String prepareTitle(String need) { return otherApk(need) ? title("mali-gpu".equals(need) ? "mali" : need) : "This phone cannot run Switch 2 games"; }
 
     static String[] prepareText(String need) {
-        String go = "You can still prepare it, for another phone for example, but on this phone the game will most likely not start.";
+        String go = "You can still prepare it, for another phone for example, but on this phone the game may not start.";
         if ("android13".equals(need)) return new String[] {"This phone has Android 12. Switch 2 games need Android 13 or later, and no other APK changes that.", go};
         if ("snapdragon".equals(need)) return new String[] {"Switch 2 games need a Snapdragon (Adreno) GPU, and this phone has another one. No other APK changes that.", go};
         if ("mali-gpu".equals(need)) return new String[] {"The APK you have is made for Snapdragon (Adreno) GPUs. The Mali APK is the one made for this phone's GPU.", text("mali")[1], go};
