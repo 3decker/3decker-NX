@@ -21,6 +21,16 @@ export function validate(d) {
   return { id: d.id, app: d.app, text: scrubLog(text) };
 }
 
+// The day's posts of the other routes (worker.js overLimit), counted in the same class under another name ("limits"): KV's free plan writes 1,000 a day, so its count
+// stopped every report at 300 on 2026-12-25; here the plan writes 100,000 rows a day. Answers "sender", "all", or null when the post may go on (it is counted then)
+export const ALL_PER_DAY = { report: 2000, other: 500 };   // "other": each of the other routes, on its own
+export async function countPost(env, { day, who, pool, perSender }) {
+  const all = ALL_PER_DAY[pool] || ALL_PER_DAY.other;
+  const r = await env.THANKS.get(env.THANKS.idFromName("limits")).fetch("https://book/count", { method: "POST", body: JSON.stringify({ day, who: pool + ":" + who, all: "*" + pool, perSender, max: all }) });
+  if (!r.ok) throw new Error("count " + r.status);
+  return (await r.json()).full;
+}
+
 const book = env => env.THANKS.get(env.THANKS.idFromName("all"));
 
 export async function thanks(req, env, h, now = new Date()) {
@@ -66,6 +76,15 @@ export class ThanksBook {
     return [200, { ok: true, repeat: false }];
   }
 
+  count({ day, who, all, perSender, max }) {
+    this.sql.exec("DELETE FROM senders WHERE day < ?", day);
+    const n = w => (this.rows("SELECT n FROM senders WHERE day = ? AND who = ?", day, w)[0] || { n: 0 }).n;
+    if (n(who) >= perSender) return [200, { full: "sender" }];
+    if (n(all) >= max) return [200, { full: "all" }];
+    for (const w of [all, who]) this.sql.exec("INSERT INTO senders (day, who, n) VALUES (?, ?, 1) ON CONFLICT (day, who) DO UPDATE SET n = n + 1", day, w);
+    return [200, { full: null }];
+  }
+
   stats() {
     const real = "app NOT LIKE '%-test'";
     return {
@@ -78,7 +97,8 @@ export class ThanksBook {
   }
 
   async fetch(req) {
-    const [status, out] = new URL(req.url).pathname === "/add" ? this.add(await req.json()) : [200, this.stats()];
+    const path = new URL(req.url).pathname;
+    const [status, out] = path === "/add" ? this.add(await req.json()) : path === "/count" ? this.count(await req.json()) : [200, this.stats()];
     return new Response(JSON.stringify(out), { status, headers: { "Content-Type": "application/json" } });
   }
 }

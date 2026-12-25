@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { createHmac } from "node:crypto";
-import { thanks, thanksStats, ThanksBook, validate, PER_SENDER, TEXT_MAX } from "./thanks.js";
+import { thanks, thanksStats, ThanksBook, validate, PER_SENDER, TEXT_MAX, countPost, ALL_PER_DAY } from "./thanks.js";
 
 const h = { json: (o, s = 200) => new Response(JSON.stringify(o), { status: s }), keySecret: () => "k", hmacHex: async (k, m, n) => createHmac("sha256", k).update(m).digest("hex").slice(0, n) };
 const KEY = "x".repeat(40);
@@ -60,4 +60,16 @@ test("a sender's limit holds for the day, repeats do not use it, and its marks g
   assert.equal((await post(env, { id: id(10000), app: "1.8.3" }, { now: d2 })).status, 200);
   assert.deepEqual(db.prepare("SELECT DISTINCT day FROM senders").all().map(r => r.day), ["2026-12-26"]);
   assert.ok(!JSON.stringify(db.prepare("SELECT * FROM senders").all()).includes("1.2.3.4"));
+});
+
+test("the other routes' posts: ten a sender, a cap for each route, and a new day starts from nothing", async () => {
+  const { env, db } = setup(), at = { day: "2026-12-25", who: "aa", pool: "report", perSender: 10 };
+  for (let i = 0; i < 10; i++) assert.equal(await countPost(env, at), null);
+  assert.equal(await countPost(env, at), "sender");
+  assert.equal(await countPost(env, { ...at, pool: "ask" }), null);
+  db.exec(`UPDATE senders SET n = ${ALL_PER_DAY.report} WHERE who = '*report'`);
+  assert.equal(await countPost(env, { ...at, who: "bb" }), "all");
+  assert.equal(await countPost(env, { ...at, who: "bb", pool: "followup" }), null);
+  assert.equal(await countPost(env, { ...at, day: "2026-12-26" }), null);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM senders WHERE day < '2026-12-26'").get().n, 0);
 });

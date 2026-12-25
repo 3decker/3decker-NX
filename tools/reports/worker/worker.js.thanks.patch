@@ -1,5 +1,5 @@
---- a/worker/worker.js
-+++ b/worker/worker.js
+--- ../worker-new-1225b/worker.js	2026-12-25 08:00:33.087657900 -0500
++++ worker.js	2026-12-25 14:11:36.469049200 -0500
 @@ -15,6 +15,7 @@
  // Settings the Worker needs (Cloudflare: the Worker > Settings > Variables and Secrets / Bindings):
  //   GITHUB_TOKEN  secret: a fine-grained GitHub token for 3decker/3decker-NX-reports only, permission "Issues: Read and write"
@@ -12,7 +12,7 @@
  import { communityPage } from "./community.js";
  import { opinion } from "./opinion.js";
  import { hit, hitOptions } from "./hit.js";
-+import { thanks, thanksStats } from "./thanks.js";
++import { thanks, thanksStats, countPost } from "./thanks.js";
 +export { ThanksBook } from "./thanks.js";
  import { answerOf, continuesOf, continuesLine, findEarlier, linkBoth } from "./continues.js";
  
@@ -27,3 +27,21 @@
      // 1.7.0+: the players' reports per game as the app's community.tsv (community.js), for Does my game work? once a day
      if (url.pathname === "/community.tsv" && req.method === "GET") return communityPage(req, env, ctx, REPO);
      if (url.pathname !== "/report" || req.method !== "POST") return json({ error: "not found" }, 404);
+@@ -257,11 +263,16 @@
+ 
+ async function overLimit(req, env, pool = "report", cost = 2) {
+   const kv = env.LIMITS;
+-  if (!kv) return null;
++  if (!kv && !env.THANKS) return null;
+   const day = new Date().toISOString().slice(0, 10);
+   let ip = req.headers.get("CF-Connecting-IP") || "unknown";
+   if (ip.includes(":")) ip = ip.split(":").slice(0, 4).join(":") + "::/64";
+   const hash = await hmacHex(keySecret(env) + "|ip", day + "|" + ip, 24);
++  if (env.THANKS) try {   // counted in the Durable Object, which has room for many more posts than KV (thanks.js countPost); KV's count stays for when it cannot answer
++    const full = await countPost(env, { day, who: hash, pool, perSender: PER_DAY });
++    return full === "sender" ? "Too many reports from this phone today. Try again tomorrow." : full ? "Too many reports today. Try again tomorrow, or use GitHub." : null;
++  } catch (e) { console.error("count", e && e.message || e); }
++  if (!kv) return null;
+   const mine = `s:${pool === "report" ? "" : pool + ":"}${day}:${hash}`, all = `day:${day}`;
+   let m, a;
+   try { [m, a] = await Promise.all([kv.get(mine), kv.get(all)]); } catch { return LATER; }
