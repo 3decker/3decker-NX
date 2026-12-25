@@ -114,3 +114,4 @@ Palabras que no se usan para teléfonos: viejo, antiguo, débil, potente, low-en
 7. ¿El lenguaje es neutral (segunda persona, «la comunidad», «el equipo»), sin «simplemente», «fácil», «débil» ni «viejo»?
 8. ¿Están los números de reporte de los arreglos que vinieron de la comunidad?
 9. ¿Los créditos nuevos están en Acerca de, `NOTICE` y el README, y no en la nota?
+10. ¿Está la versión en `docs/whats-new.tsv` (es, en, pt) y sus pruebas en `tools/compat/team_tested.md`? De ahí salen la portada de GitHub, la página de descarga y la lista de compatibilidad (`tools/release/README.md`).
