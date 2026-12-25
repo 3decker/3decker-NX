@@ -4,8 +4,6 @@ import android.app.Activity;
 import android.content.res.Configuration;
 import android.opengl.GLSurfaceView;
 import android.view.Gravity;
-import android.view.WindowInsets;
-import android.view.WindowInsetsController;
 import android.widget.TextView;
 
 import com.swordfish.libretrodroid.GLRetroView;
@@ -29,10 +27,7 @@ final class RetroScreen {
 
     /** No system bars; a swipe shows them for a moment */
     static void immersive(Activity a) {
-        WindowInsetsController w = a.getWindow().getInsetsController();
-        if (w == null) return;
-        w.hide(WindowInsets.Type.systemBars());
-        w.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        Compat.hideBars(a.getWindow());   // Android 10 (Legacy, Mali) has no Window.getInsetsController: called here, it closed every game at its start
     }
 
     static boolean portrait(Activity a) {
