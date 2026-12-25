@@ -1,0 +1,8 @@
+games	01002B00111A2000 01003AE01AA76000 0100544020572000 010054A020574000 01006C5012DCE000 010071F0143EA000 0100801011C3E000 01008FE00E2F6000 0100C2A01A730000 0100CD4012DCA000 0100ED7012DB2000 01007820196A6000 0100F4300BF2C000
+kind	arreglo
+status	en prueba
+tier	todas
+es	Prepararlo directamente desde el NSP o XCI necesita menos espacio libre: el paso «Buscando los shaders» ya no hace una copia temporal de sus archivos grandes. Falta probarlo en un teléfono.
+pt	Prepará-lo direto do NSP ou XCI precisa de menos espaço livre: o passo «Encontrando os shaders» não faz mais uma cópia temporária dos arquivos grandes. Falta testar em um telefone.
+en	Preparing it straight from the NSP or XCI needs less free space: the step «Finding the shaders» no longer makes a temporary copy of its large files. Not tested on a phone yet.
+source	shader_split.py idrk_shaders, ssr_drp.py, ssr_rpf6.py: ssr_rfrm.whole; test_split_direct_archives.py WholeArchives

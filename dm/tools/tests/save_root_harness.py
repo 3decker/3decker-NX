@@ -1,5 +1,6 @@
 """The save code of a host (hle_fs.c with plat_android.c's journal) cut out of its sources and built for this computer, with the SDK, logs and locks around it stood in. Shared by
 test_save_root.py of dm and s2."""
+import os
 import subprocess
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -40,23 +41,29 @@ static int bad(const char *p, int how) { if (bad_name && bad_how == how && strst
 static char t_opened[1200]; static const char *bad_stat;   // bad_stat: a path under it cannot be looked up (EIO) once the journal has begun
 static int t_lstat(const char *p, struct stat *st) { if (bad_stat && strstr(p, bad_stat) && strstr(t_opened, ".pend")) { errno = EIO; return -1; } return lstat(p, st); }
 static void step(void) { if (++steps == stop_at) _exit(77); }
+// trace: once set, each change to the disk and each fsync is written to it, in order ("<what>\t<path>"). sync_at / sync_n: so many fsyncs from that one on answer EIO
+static FILE *trace; static long syncs, sync_at = -1, sync_n = 1; static int last_fd = -1; static char last_path[1200];
+static void did(const char *what, const char *p) { if (trace) { fprintf(trace, "%s\t%s\n", what, p); fflush(trace); } }
+static int t_fsync(int fd) { syncs++; if (sync_at >= 0 && syncs >= sync_at && syncs < sync_at + sync_n) { errno = EIO; return -1; } int r = fsync(fd); if (!r) did("sync", fd == last_fd ? last_path : "?"); return r; }
 static int bad(const char *p, int how);
-static int t_rename(const char *a, const char *b) { step(); return bad(b, 'r') ? -1 : rename(a, b); }
-static int t_unlink(const char *a) { step(); if (fail_unlink && strstr(a, fail_unlink)) { errno = EIO; return -1; } if (lie_unlink && strstr(a, lie_unlink)) return 0; return unlink(a); }
-static int t_rmdir(const char *a) { step(); return rmdir(a); }
-static int t_mkdir(const char *a, int m) { step(); (void)m; return full() || bad(a, 'o') ? -1 : mkdir(a, m); }
-static int t_remove(const char *a) { struct stat st; step(); return !lstat(a, &st) && S_ISDIR(st.st_mode) ? rmdir(a) : unlink(a); }
-static ssize_t t_write(int fd, const void *b, size_t n) { step(); return full() ? -1 : write(fd, b, n); }
+static int t_rename(const char *a, const char *b) { step(); if (bad(b, 'r')) return -1; int r = rename(a, b); if (!r) did("from", a), did("to", b); return r; }
+static int t_unlink(const char *a) { step(); if (fail_unlink && strstr(a, fail_unlink)) { errno = EIO; return -1; } if (lie_unlink && strstr(a, lie_unlink)) return 0; int r = unlink(a); if (!r) did("gone", a); return r; }
+static int t_rmdir(const char *a) { step(); int r = rmdir(a); if (!r) did("gone", a); return r; }
+static int t_mkdir(const char *a, int m) { step(); (void)m; if (full() || bad(a, 'o')) return -1; int r = mkdir(a, m); if (!r) did("made", a); return r; }
+static int t_remove(const char *a) { struct stat st; step(); int r = !lstat(a, &st) && S_ISDIR(st.st_mode) ? rmdir(a) : unlink(a); if (!r) did("gone", a); return r; }
+static ssize_t t_write(int fd, const void *b, size_t n) { step(); if (full()) return -1; if (fd == last_fd) did("write", last_path); return write(fd, b, n); }
 static int t_open(const char *p, int f, ...) {
     if (f & O_CREAT) { step(); if (full()) return -1; snprintf(t_opened, sizeof t_opened, "%s", p); }
     if ((f & (O_CREAT | O_WRONLY | O_RDWR)) && bad(p, f & O_CREAT ? 'o' : 'w')) return -1;
-    return open(p, f, 0644);
+    int fd = open(p, f, 0644); last_fd = fd; snprintf(last_path, sizeof last_path, "%s", p); if (fd >= 0 && (f & O_CREAT)) did("made", p); return fd;
 }
 static int t_ftruncate(int fd, off_t n) { return bad(t_opened, 't') ? -1 : ftruncate(fd, n); }
 static DIR *t_opendir(const char *p) { return bad(p, 'l') ? NULL : opendir(p); }
 static struct dirent *t_readdir(DIR *d) { struct dirent *e = readdir(d); if (e && skip_name && skip_n > 0 && !strcmp(e->d_name, skip_name)) { skip_n--; e = readdir(d); } return e; }
 #undef rename
 #undef mkdir
+#undef fsync
+#define fsync t_fsync
 #define rename t_rename
 #define unlink t_unlink
 #define rmdir t_rmdir
@@ -133,8 +140,9 @@ static int has(const char *path) { char hp[1024]; PATH_LOCK(); return host_path_
 static Result mount_save(void) { return mount_ex("save", S, 0, 1, 0); }
 static void restart(void) { memset(g_mnt, 0, sizeof g_mnt); g_nmnt = 0; }   // a new process: the mount table is empty, the disk as it was
 static void make_old(void) { mount_save(); put("save:/a", "old"); h_fs_CreateDirectory("save:/d"); put("save:/d/b", "old b"); put("save:/z", "old z"); h_fs_Commit("save"); }
-static int old_whole(void) { return is("a", "old") && is("d/b", "old b") && is("z", "old z") && is("n", NULL); }
+static int old_whole(void) { return is("a", "old") && is("d/b", "old b") && is("z", "old z") && is("n", NULL) && is("e/f", NULL); }
 static int new_whole(void) { return is("a", "new") && is("n", "new n") && is("d/b", NULL) && is("z", NULL); }
+static int edit_whole(int z) { return is("a", "new") && is("d/b", "new b") && is("e/f", "new f") && is("z", z ? "old z" : NULL); }
 static int none(void) { return is("a", NULL) && is("d/b", NULL) && is("z", NULL) && is("n", NULL); }
 static void afresh(void) { h_fs_DeleteDirRec("save:/"); put("save:/a", "new"); put("save:/n", "new n"); h_fs_Commit("save"); }
 
@@ -301,10 +309,22 @@ int main(int argc, char **argv) {   // <what> <save folder> [STOP_AT [FULL_AT [F
         if (argv[1][0] == 'a') afresh(); else { h_fs_DeleteDirRec("save:/"); h_fs_Commit("save"); }
         return 0;
     }
-    if (!strcmp(argv[1], "look")) {   // the next start: 10 the old save, 11 the new one, 12 none, 13 a mix
+    if (!strcmp(argv[1], "edit") || !strcmp(argv[1], "mixed") || !strcmp(argv[1], "same")) {   // a Commit of a few changes (mixed: a file deleted too; same: none), its steps counted
+        // from the Commit on: 0 it succeeded, 1 it was refused and the player told, 2 it was refused, which only the game was told. SYNC_AT, SYNC_N: fsyncs that fail; TRACE: a file for what it does
+        const char *e; mount_save();
+        if (argv[1][0] != 's') { put("save:/a", "new"); put("save:/d/b", "new b"); h_fs_CreateDirectory("save:/e"); put("save:/e/f", "new f"); if (argv[1][0] == 'm') h_fs_DeleteFile("save:/z"); }
+        steps = 0; stop_at = argc > 3 ? atol(argv[3]) : -1; if (argc > 4) full_at = atol(argv[4]); if (argc > 5) full_n = atol(argv[5]);
+        if ((e = getenv("SYNC_AT"))) sync_at = atol(e);
+        if ((e = getenv("SYNC_N"))) sync_n = atol(e);
+        if ((e = getenv("TRACE"))) trace = fopen(e, "wb");
+        syncs = 0; Result r = h_fs_Commit("save");
+        return r == RES_OK ? 0 : notices ? 1 : 2;
+    }
+    if (!strcmp(argv[1], "folders")) { make_old(); for (int i = 0; i < 30; i++) { char f[64]; snprintf(f, sizeof f, "save:/f%d", i); h_fs_CreateDirectory(f); strcat(f, "/x"); put(f, "x"); } return h_fs_Commit("save") != RES_OK; }
+    if (!strcmp(argv[1], "look")) {   // the next start: 10 the old save, 11 the new one, 12 none, 13 a mix, 16 edit's, 17 mixed's
         steps = 0; stop_at = argc > 3 ? atol(argv[3]) : -1; if (mount_save() || g_mnt[0].ro) return 14;   // STOP_AT: this start is stopped too, in its recovery
         stop_at = -1;
-        int r = old_whole() ? 10 : new_whole() ? 11 : none() ? 12 : 13;
+        int r = old_whole() ? 10 : new_whole() ? 11 : none() ? 12 : edit_whole(1) ? 16 : edit_whole(0) ? 17 : 13;
         if (put("save:/a", "after") || h_fs_Commit("save") || !is("a", "after")) return 15;   // and saving goes on
         return r;
     }
@@ -355,12 +375,13 @@ def build(host, d):
     return str(d / 'save')
 
 
-OLD, NEW, NONE = 10, 11, 12   # what the next start finds; 13 is a mix, 14 a save it cannot write, 15 a save that cannot be written again
+OLD, NEW, NONE, EDIT, MIXED = 10, 11, 12, 16, 17   # what the next start finds; 13 is a mix, 14 a save it cannot write, 15 a save that cannot be written again
 
 
 class SaveRootTests:
     """The tests of one host: HOST is its folder (test_save_root.py of dm and s2)"""
     HOST = None
+    REFUSED = {1}   # how a refused Commit ends: the player is told as well as the game
 
     @classmethod
     def setUpClass(cls):
@@ -370,8 +391,8 @@ class SaveRootTests:
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
-    def run_(self, *a):
-        return subprocess.run([self.exe, *map(str, a)], capture_output=True, text=True, encoding='utf-8', errors='replace')
+    def run_(self, *a, **env):
+        return subprocess.run([self.exe, *map(str, a)], env=dict(os.environ, **{k: str(v) for k, v in env.items()}), capture_output=True, text=True, encoding='utf-8', errors='replace')
 
     def test_deleted_written_committed_and_mounted_again(self):
         r = self.run_('all', self.d / 'all'); self.assertEqual(r.returncode, 0, r.stderr)
@@ -415,3 +436,26 @@ class SaveRootTests:
             with self.subTest(what):
                 found = self.each(one, [(what, n, k) for n in range(1, 40) for k in (1, 2, 1 << 30)])
                 self.assertEqual([x for x in found if x[1] not in (OLD, last)], []); self.assertEqual({x[1] for x in found}, {OLD, last})
+
+    def test_a_commit_of_a_few_changes_stopped_full_or_failing_at_any_step(self):
+        """A stop before each change to the disk, a full storage from each on, and each fsync failing: a Commit that says it succeeded is there at the next start, one that failed
+        says so, and the next start finds the old save or the new one, whole, and can go on saving"""
+        def one(what, n, full, sync, k):
+            s = self.fresh(what, n, full, sync, k); c = self.run_(what, s, n, full, k, **({'SYNC_AT': sync, 'SYNC_N': k} if sync > 0 else {})).returncode
+            return (n, full, sync, k), c, self.run_('look', s).returncode
+        for what, last in (('edit', EDIT), ('mixed', MIXED), ('same', OLD)):
+            with self.subTest(what):
+                cases = [(n, -1, 0, 1) for n in range(1, 60)] + [(-1, n, 0, k) for n in range(0, 45) for k in (1, 2, 1 << 30)] + [(-1, -1, n, k) for n in range(1, 40) for k in (1, 2, 1 << 30)]
+                found = self.each(one, [(what, *c) for c in cases])
+                self.assertEqual([x for x in found if x[1] not in {0, 77} | self.REFUSED or x[2] not in (OLD, last) or (x[1] == 0 and x[2] != last)], [])
+                self.assertEqual({x[1] for x in found if x[0][0] > 0}, {0, 77}, 'the stops cover the whole Commit')
+                if what != 'same': self.assertEqual({x[2] for x in found if x[1] == 77}, {OLD, last})
+
+    def test_a_second_stop_in_the_recovery_of_a_few_changes(self):
+        def one(what, n, m):
+            s = self.fresh(what, 'then', n, m); self.run_(what, s, n)
+            return (n, m), self.run_('look', s, m).returncode == 77, self.run_('look', s).returncode
+        for what, last in (('edit', EDIT), ('mixed', MIXED)):
+            with self.subTest(what):
+                found = [x for x in self.each(one, [(what, n, m) for n in range(4, 44, 2) for m in range(1, 20, 2)]) if x[1]]
+                self.assertTrue(found); self.assertEqual([x for x in found if x[2] not in (OLD, last)], [])

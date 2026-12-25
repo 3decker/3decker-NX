@@ -110,6 +110,8 @@ each profile's README.md names its source. The Switch 2 launcher's handling of p
 (ShaderLibs.adoptSplitTables) follows Cherry Native 349/350
 The Switch 1 host's hook for oe::SetPerformanceConfiguration(int) (dm/host/hle_oe.c) follows nxnative
 (https://github.com/seedds/nxnative, MIT, Copyright seedds and the nxnative contributors)
+KTGL's RDB files read in slices from a direct NSP (dm/gfx/tools/shader_split.py idrk_entries, idrk_data; ssr_rfrm.py Slices.find): Peanuts Native's open pull request
+#3453, 07d858f5 by davdxpx, GPL-3.0, and #2918, 6a1f52a0 by thehobbit85, GPL-3.0
 Saves: the root of a mount that a game deletes stays (dm/host/hle_fs.c, s2/dm/host/hle_fs.c), and an old file set aside is not put back over
 one that cannot be read (dm/host/plat/plat_android.c): Peanuts Native 698948fd and 9fec8036 by davdxpx, GPL-3.0, the first found by Shape6253
 libvpx's row-MT buffers after a failed allocation (dm/third_party/libvpx and its s2 copy): nxnative 486d4ee7a1 by way of Swap2-Native's pull

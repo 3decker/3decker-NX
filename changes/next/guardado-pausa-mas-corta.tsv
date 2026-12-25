@@ -1,0 +1,9 @@
+games	*switch1
+area	partidas
+kind	rendimiento
+status	en prueba
+tier	todas
+es	La pausa cuando un juego guarda solo debería ser más corta: se escribe en el almacenamiento solo lo que cambió. La partida sigue quedando guardada antes de que el juego continúe. Falta medirlo en un teléfono.
+pt	A pausa quando um jogo salva sozinho deve ser mais curta: só o que mudou é gravado no armazenamento. O progresso continua salvo antes de o jogo seguir. Falta medir em um telefone.
+en	The pause when a game saves by itself should be shorter: only what changed is written to the storage. The save is still safe before the game goes on. Not measured on a phone yet.
+source	plat_android.c plat_rename_swap; test_save_root.py

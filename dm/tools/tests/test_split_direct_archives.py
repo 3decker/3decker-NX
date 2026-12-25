@@ -1,6 +1,9 @@
 """3DECKER-NX (report #670): the split's range readers of large archives take slices of a file whose descriptor would be a copy of all of it (a direct NSP's or
 XCI's file, nsp_romfs._NspFile; an LZ4 file of a .nup): RE Engine PAKs, Frostbite cas files and Trinity's data.trpfs. Each of a PAK's 57 jobs copied its 13 GB.
-The same shaders as from the plain file, no descriptor asked for, and a PAK's entries looked at by their first bytes only. Synthetic files, no game data."""
+The same shaders as from the plain file, no descriptor asked for, and a PAK's entries looked at by their first bytes only. Synthetic files, no game data.
+The archives that are read whole by one job (KTGL's RDB files, RPF6, DRPF) were still copied once each, four at a time (up to 3.8 GB in Age of Calamity, 6.2 GB in Red Dead
+Redemption): WholeArchives."""
+import contextlib
 import io
 import os
 import random
@@ -20,6 +23,7 @@ import nup
 import romfs
 import test_damaged_game_files as trinity
 import test_frostbite
+import test_split_stream as ktgl
 
 ss = fz.ss
 FILL = random.Random(670)
@@ -137,6 +141,71 @@ class Direct(unittest.TestCase):
             return res, out
         want = run(); self.assertEqual(len(want[0]), 1)
         with mock.patch.object(ss, 'open', direct), mock.patch.object(frostbite, 'open', direct): self.assertEqual(run(), want)
+
+
+def drpf(files, clear=False):
+    """A DRPF archive of (name, data), stored: encrypted as the game's are, or in the clear"""
+    import drp
+    table = bytes(FILL.randbytes(0x80)); tail = struct.pack('<I', len(files)) + table; seed = zlib.crc32(tail)
+    def hide(b, a, st):
+        if not clear: drp.crypt(memoryview(b).cast('I'), a, len(b) // 4, st)
+        return bytes(b)
+    head = struct.pack('<2I', drp.MAGIC, seed) + hide(bytearray(struct.pack('<2I', 0, 0) + struct.pack('<3I', drp.CHECK_MAGIC, drp.CRYPTO_BLOCK, len(files))), 2, drp.rng_state(seed, table))[8:] + table
+    out = [head]
+    for name, data in files:
+        n = name.encode() + b'\0'; n += bytes(-len(n) % 4); at = 0x18 + len(n); total = at + len(data) + (-len(data) % 4); own = zlib.crc32(data)
+        c = bytearray(struct.pack('<6I', own, drp.CHUNK_MAGIC, total, 0x2F6D9B0B, len(data), len(data)) + n + data + bytes(-len(data) % 4))
+        out.append(hide(c, 1, drp.rng_state(own, table)))
+    return b''.join(out)
+
+
+class WholeArchives(unittest.TestCase):
+    """RDB, RPF6 and DRPF files from a direct NSP: the split writes the same package and tables, byte for byte, without a copy of any of them"""
+    def setUp(self):
+        td = tempfile.TemporaryDirectory(); self.addCleanup(td.cleanup); self.root = Path(td.name); self.rom = self.root / 'romfs'; self.rom.mkdir()
+        self.addCleanup(setattr, DirectRaw, 'got', 0)
+
+    def split(self, name, direct=False):
+        """The split of the files in rom → every file it writes"""
+        out = self.root / name; said = io.StringIO(); plain = ss.open
+        def opened(p, *a, **k): return io.BufferedReader(DirectRaw(p)) if direct and Path(p).parent == self.rom else plain(p, *a, **k)
+        with mock.patch.dict(os.environ, {'PN_REUSE': '0'}), contextlib.redirect_stdout(said), mock.patch.object(ss, 'open', opened):
+            big, todo = ss.scan_jobs([(str(p), p.name) for p in sorted(self.rom.iterdir())])
+            ss.write_outputs(ss.split_tables([], big, todo, [], 1, None, {}, None), str(out / 'pkg'), *(str(out / n) for n in ('map.tsv', 'facts.tsv', 'pairs.tsv', 'pso.tsv')))
+        self.assertNotIn('[RED]', said.getvalue())
+        return {p.relative_to(out).as_posix(): p.read_bytes() for p in sorted(out.rglob('*')) if p.is_file()}
+
+    def test_the_same_package_without_a_copy(self):
+        import test_rpf6
+        g = lambda *n: b'_S2G3000' + bytes(8) + b''.join(ktgl.nvn2_output(s, i) for i in n for s in (ktgl.PS, ktgl.VS))
+        noise = FILL.randbytes(40_000)
+        rdb = b''.join(ktgl.entry(d, f) + pad for d, f, pad in ((g(1, 2), 0x400000, b''), (noise, 0x400000, bytes(16)), (g(3), 0, bytes(60_000)), (b'other' * 9, 0, bytes((8 << 10) - 4)),
+            (g(4, 5) + noise, 0x400000, bytes(3 << 20)), (g(6), 0x400000, b'')))
+        (self.rom / 'a.rdb.bin').write_bytes(rdb)
+        (self.rom / 'b.fdata').write_bytes(ktgl.fdata([g(7), g(8) + noise]))
+        z = ss.zstd_mod(); effect = b'rgxd' + bytes(64) + test_rpf6.record('vs') + b'gWorld\0' + test_rpf6.record('ps')
+        frames = [z.compress(noise + bytes(2 << 20)), ss.ZSTD_MAGIC + b' broken', noise * 30 + b'\x28\xb5\x2f', z.compress(effect), z.compress(b'no effect' + effect)]
+        (self.rom / 'c.rpf').write_bytes(b'RPF6' + bytes(60) + b''.join(frames))
+        for n, clear, i in (('d.drp', False, 9), ('e.drp', True, 10)):
+            (self.rom / n).write_bytes(drpf([('x.txt', b'text'), ('shader.nushdb', ktgl.nvn2_output(ktgl.PS, i)), ('big.bin', noise[:3000 + i]), ('y', ktgl.nvn2_output(ktgl.VS, i))], clear))
+        want = self.split('plain'); src = want['map.tsv'].decode()
+        for w, n in (('a.rdb.bin#IDRK@', 12), ('b.fdata#IDRK@', 4), ('c.rpf#ZSTD@', 2), ('d.drp#', 2), ('e.drp#', 2)): self.assertEqual(sum(w in l for l in src.splitlines()), n, w)
+        self.assertTrue(any(n.startswith('pkg/') and want[n] for n in want))
+        self.assertEqual(self.split('direct', True), want)
+        with mock.patch.object(ss, 'SPOOL', 16): self.assertEqual(self.split('spooled', True), want)
+
+    def test_find_by_pieces(self):
+        """As bytes.find for a match on either side of a piece's end, and never a read behind what was read (a compressed .nup's file starts over there)"""
+        class Forward(io.BytesIO):
+            def seek(self, at, how=0):
+                if how == 0: FORWARD.append(at)
+                return super().seek(at, how)
+        k = 1 << 13
+        for at in (0, 1, k - 5, k - 4, k - 3, k - 1, k, k + 1, 3 * k - 2, 3 * k, (4 << 20) + 7):
+            for start in (0, 1, max(at - 1, 0), at, at + 1):
+                d = bytes(at) + b'IDRK' + bytes(9); FORWARD = []
+                self.assertEqual(ss.shader_readers.ssr_rfrm.Slices(Forward(d)).find(b'IDRK', start), d.find(b'IDRK', start), (at, start))
+                self.assertEqual(FORWARD, sorted(FORWARD))
 
 
 if __name__ == '__main__': unittest.main()
