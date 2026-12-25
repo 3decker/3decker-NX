@@ -191,11 +191,12 @@ static int sync_tree(const char *p) {
     if (!S_ISDIR(st.st_mode)) { int fd = open(p, O_RDONLY | O_CLOEXEC); if (fd < 0) return -1; int r = fsync(fd), e = errno; close(fd); errno = e; return sync_ok(r) ? 0 : -1; }
     DIR *d = opendir(p); if (!d) return -1;
     struct dirent *e; char c[1100]; int rc = 0;
-    while (!rc && (e = readdir(d))) {
+    while (!rc && (errno = 0, e = readdir(d))) {
         if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..")) continue;
         if (snprintf(c, sizeof c, "%s/%s", p, e->d_name) >= (int)sizeof c) { errno = ENAMETOOLONG; rc = -1; break; }
         rc = sync_tree(c);
     }
+    if (!rc && errno) rc = -1;   // a listing that stopped on an error: not every file was synced
     int er = errno; closedir(d); sync_one(p); errno = er; return rc;
 }
 // Whether a save swap journal (plat_rename_swap's file-level fallback: <save>.pend1 / .pend2) stands beside the save
@@ -981,6 +982,8 @@ static Result commit_mount_locked(int i, int *notify_error) {
         // (the next commit is refused again and recloning is retried); the committed version is unchanged (before, the work directory was deleted first and then recloned, and a failed clone called die, so with a full disk the process exited and the work directory was gone)
         char re[1100]; snprintf(re, sizeof re, "%s.re", g_mnt[i].dir); int rerr = 0;
         if (clear_leftover(re)) rerr = errno ? errno : EIO;
+        // An earlier commit's swap stopped part way: the committed folder is half old and half new until its journal is finished, so no reclone from it (as the Switch 1 host)
+        else if (swap_journal_left(g_mnt[i].commit) && (plat_swap_recover(g_mnt[i].commit), swap_journal_left(g_mnt[i].commit))) rerr = EIO;
         else if (dm_fs_test_fail("reclone") || plat_clone_tree(g_mnt[i].commit, re)) { rerr = errno ? errno : EIO; rm_tree(re); }
         else if (plat_rename_swap(re, g_mnt[i].dir)) { rerr = errno ? errno : EIO; rm_tree(re); }
         else clear_leftover(re);                                        // the swapped-out tainted work directory

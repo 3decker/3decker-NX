@@ -757,13 +757,21 @@ HLE_FORCE("_ZN2nn5audio20AppendAudioOutBufferEPNS0_8AudioOutEPNS0_14AudioOutBuff
     pthread_mutex_unlock(&a->m);
     return ok;      // bool: false when the queue is full (the real device has a limit too)
 }
-HLE_FORCE("_ZN2nn5audio25GetReleasedAudioOutBufferEPNS0_8AudioOutE", "get a played buffer; NULL if none", gbuf *, h_au_Released, void *g) {
-    aout *a = ao(g); gbuf *b = NULL;
+static gbuf *au_pop_released(aout *a, int *more) {   // more: others are still released
+    gbuf *b = NULL;
     pthread_mutex_lock(&a->m);
     uint32_t rr = atomic_load_explicit(&a->rel_head, memory_order_relaxed);
     uint32_t rw = atomic_load_explicit(&a->rel_tail, memory_order_acquire);
     if (rr != rw) { b = a->rel[rr & (RELMAX - 1)]; atomic_store_explicit(&a->rel_head, rr + 1, memory_order_release); }
+    *more = rr != rw && rr + 1 != rw;
     pthread_mutex_unlock(&a->m);
+    return b;
+}
+// 3DECKER-NX: buffers played in one stall wake the game once, and a game that takes one buffer per wake (Unreal Engine 4's output) left the others there and went on with one block
+// queued: the event is signaled again while some remain. After nxnative 32f246a63 (MIT). The host's own readers (OutputStream, the renderer) take all of them and signal nothing
+HLE_FORCE("_ZN2nn5audio25GetReleasedAudioOutBufferEPNS0_8AudioOutE", "get a played buffer; NULL if none", gbuf *, h_au_Released, void *g) {
+    aout *a = ao(g); int more; gbuf *b = au_pop_released(a, &more);
+    if (more && a->event) hle_signal_bound_system_event(a->event);
     return b;
 }
 // Devil May Cry 3 Special Edition (SDK 8.2.0) calls it right after StopAudioOut; the SDK's version read the audout session the host never made (sdk+0x9a3e4).
@@ -815,7 +823,7 @@ typedef struct { uint8_t key[64]; pthread_mutex_t m; int ch, fmt, cap, queued, n
 typedef struct { gbuf b; int frames; int16_t pcm[]; } oblock;
 static ostream *os_of(const void *g) { ostream *o = objmap_get(g); if (!o) die("OutputStream %p was not opened by the host", g); return o; }
 static void os_reclaim(ostream *o) {   // under o->m: the blocks the output played
-    gbuf *b; while ((b = h_au_Released(o->key))) { oblock *k = (oblock *)b; o->queued -= k->frames; o->nblk--; free(k); }
+    aout *a = ao(o->key); int more; gbuf *b; while ((b = au_pop_released(a, &more))) { oblock *k = (oblock *)b; o->queued -= k->frames; o->nblk--; free(k); }
 }
 // One line about a stream's writes every 5 s while the game uses it (under o->m): what the game wrote, what the stream refused, how often it had no room, what a purge dropped. A voice that
 // stops early shows as writes that stop (the game's side) or as refusals and a full queue (the host's); nothing here changes a call's answer
@@ -869,15 +877,24 @@ HLE_FORCE("_ZN2nn5audio16OpenOutputStreamEPNS0_16OutputStreamTypeEPvmRKNS0_15Aud
     (void)buf; (void)size; (void)dev; (void)flags;
     return os_open(g, NULL, fmt, frames, __builtin_return_address(0));
 }
+// 3DECKER-NX: a stream started with room for more says so at once, not when a block ends: a game that starts it empty and waits for its event before the first write never wrote
+// (eFootball Kick-Off!). After nxnative 551a60fd7 (MIT)
+static Result os_start_one(ostream *o, int was, void *lr) {
+    Result r = au_start_at(o->key, lr); aout *a = ao(o->key);
+    if (r || was == OS_STARTED || !a->event) return r;
+    pthread_mutex_lock(&o->m); os_reclaim(o); int room = o->nblk < QMAX - 1 && o->queued < o->cap; pthread_mutex_unlock(&o->m);
+    if (room) hle_signal_bound_system_event(a->event);
+    return r;
+}
 HLE_FORCE_BIG("_ZN2nn5audio17StartOutputStreamEPNS0_16OutputStreamTypeE", "start the stream's output", Result, h_os_Start, void *g) {
-    ostream *o = os_of(g); o->state = OS_STARTED; pthread_mutex_lock(&o->m); o->starts++; os_log_stats(o, NULL); pthread_mutex_unlock(&o->m);
-    return au_start_at(o->key, dm_bigstack_caller(__builtin_return_address(0)));
+    ostream *o = os_of(g); int was = o->state; o->state = OS_STARTED; pthread_mutex_lock(&o->m); o->starts++; os_log_stats(o, NULL); pthread_mutex_unlock(&o->m);
+    return os_start_one(o, was, dm_bigstack_caller(__builtin_return_address(0)));
 }
 HLE_FORCE_BIG("_ZN2nn5audio18StartOutputStreamsEPKPNS0_16OutputStreamTypeEi", "start several streams' outputs", Result, h_os_StartN, void *const *gs, int n) {
     void *lr = dm_bigstack_caller(__builtin_return_address(0));
     for (int i = 0; i < n; i++) {
-        ostream *o = os_of(gs[i]); o->state = OS_STARTED; pthread_mutex_lock(&o->m); o->starts++; pthread_mutex_unlock(&o->m);
-        Result r = au_start_at(o->key, lr); if (r) return r;
+        ostream *o = os_of(gs[i]); int was = o->state; o->state = OS_STARTED; pthread_mutex_lock(&o->m); o->starts++; pthread_mutex_unlock(&o->m);
+        Result r = os_start_one(o, was, lr); if (r) return r;
     }
     return RES_OK;
 }
@@ -979,7 +996,7 @@ void dm_pcmout_wait(void *k, int ms) { plat_sem_wait_ns(ao(k)->rel_sem, (int64_t
 void dm_pcmout_start(void *k) { au_start_at(k, NULL); }
 void dm_pcmout_close(void *k) { au_close(k, NULL); free(k); }   // stop, take it out of the registry (frees its AOMAX slot), free it and its key
 int dm_pcmout_append(void *k, void *b) { return (int)h_au_Append(k, b); }
-void *dm_pcmout_released(void *k) { return h_au_Released(k); }
+void *dm_pcmout_released(void *k) { int more; return au_pop_released(ao(k), &more); }
 
 // Front-end lifecycle / audio session interruption: suspend real audio output, with the silent sink taking over real-time consumption meanwhile (pacing unbroken); switch back to the AudioUnit on resume.
 // The front end calls with 1 on going to background / interruption began, and with 0 on returning to foreground / interruption ended (shouldResume).

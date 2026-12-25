@@ -57,6 +57,8 @@ public final class UpdateSavesJvmTest {
         none.add(new UpdateSaves.Source("dolphin/GC/", new File(root, "dolphin/GC")));
         check(UpdateSaves.run(none, dir, "1.5.5", "20261220-101500", UpdateSaves.CAP, null).outcome == UpdateSaves.Outcome.EMPTY, "empty");
 
+        write(new File(dir, "saves-1.5.4-20261219-101500.zip.part"), "cut off when Android ended the app");
+        write(new File(dir, "mine.zip.part"), "keep me");
         long[] seen = {0};
         UpdateSaves.Result r = UpdateSaves.run(src, dir, "1.5.5", "20261220-101500", UpdateSaves.CAP, (n, all) -> seen[0] = n);
         check(r.outcome == UpdateSaves.Outcome.DONE && r.files == 2 && seen[0] == 10, "done: " + r.outcome + " " + r.detail);
@@ -70,6 +72,8 @@ public final class UpdateSavesJvmTest {
         check(l.size() == 3 && l.get(0).equals(r.zip) && l.get(2).getName().contains("1.5.3"), "the newest 3 stay: " + l);
         check(new File(dir, "notes.txt").isFile(), "other files stay");
         check(!new File(dir, r.zip.getName() + ".part").exists(), "no .part left");
+        check(!new File(dir, "saves-1.5.4-20261219-101500.zip.part").exists(), "a copy cut off in an earlier session goes");
+        check(new File(dir, "mine.zip.part").isFile(), "and nothing else does");
         System.out.println("ok");
     }
 }

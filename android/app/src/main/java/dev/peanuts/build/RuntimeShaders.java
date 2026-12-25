@@ -11,9 +11,11 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -142,7 +144,7 @@ final class RuntimeShaders {
         File od = jobFile.getParentFile();
         File env = new File(od, "env.txt");
         String text = env.isFile() ? new String(Files.readAllBytes(env.toPath()), StandardCharsets.UTF_8) : "";
-        Files.write(env.toPath(), withLine(text, ENV + "=" + captureDir(work).getPath()).getBytes(StandardCharsets.UTF_8));
+        replace(env, withLine(text, ENV + "=" + captureDir(work).getPath()));
         try {
             JSONObject o = new JSONObject(new String(Files.readAllBytes(jobFile.toPath()), StandardCharsets.UTF_8));
             JSONObject steps = o.optJSONObject("steps");
@@ -156,10 +158,20 @@ final class RuntimeShaders {
             o.remove("shaders_missing");
             o.remove("shaders_failed");
             o.remove("shader_cache");
-            Files.write(jobFile.toPath(), o.toString(1).getBytes(StandardCharsets.UTF_8));
+            replace(jobFile, o.toString(1));
         } catch (JSONException e) {
             throw new IOException("Finishing graphics setup could not go on with the build. " + Prepare.RETRY_SHARE + "\njob.json cannot be reset: " + e.getMessage());
         }
+    }
+
+    /** The file's new text whole or its old one, as Job.save: a full disk or a stop while it was written over left the build without its job.json, and Prepare began again from nothing */
+    private static void replace(File f, String text) throws IOException {
+        File tmp = new File(f.getPath() + ".tmp");
+        try (FileOutputStream out = new FileOutputStream(tmp)) {
+            out.write(text.getBytes(StandardCharsets.UTF_8));
+            out.getFD().sync();
+        }
+        Files.move(tmp.toPath(), f.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
     }
 
     private boolean gameAlive() {

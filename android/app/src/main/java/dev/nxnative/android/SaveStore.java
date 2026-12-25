@@ -501,6 +501,7 @@ public final class SaveStore {
             for (Map.Entry<File, File> e : pairs.entrySet()) set.append(e.getKey().getAbsolutePath()).append('\t').append(e.getValue().getAbsolutePath()).append('\n');
             writeSynced(setFile(save), set.toString().getBytes(StandardCharsets.UTF_8));
             for (Map.Entry<File, File> e : pairs.entrySet()) writeSynced(marker(e.getKey(), 1), e.getValue().getAbsolutePath().getBytes(StandardCharsets.UTF_8));
+            dirSync(setFile(save));   // the markers' names on the storage before the set file goes and stage 1 deletes anything (as in the Switch 2 module)
             if (!setFile(save).delete()) throw new IOException("cannot remove " + setFile(save));
             for (Map.Entry<File, File> e : pairs.entrySet()) { apply(e.getValue(), e.getKey(), true); deleteTree(e.getValue()); }
             Map<String, File> now = new LinkedHashMap<>();
@@ -588,6 +589,7 @@ public final class SaveStore {
                 // no swap has started while the set file is there: a part whose .pend1 is missing, empty or names anything but this pair's copy gets it written again
                 if (a.isDirectory() && !marker(b, 2).exists() && !names(marker(b, 1), a, b)) writeSynced(marker(b, 1), a.getAbsolutePath().getBytes(StandardCharsets.UTF_8));
             }
+            dirSync(set);   // as in restore
             if (!set.delete()) throw new IOException("cannot remove " + set);
             did = true;
         }
@@ -624,6 +626,13 @@ public final class SaveStore {
         try (FileChannel c = FileChannel.open(d.toPath(), java.nio.file.StandardOpenOption.READ)) { c.force(true); } catch (IOException | RuntimeException e) { /* not every filesystem takes it */ }
     }
 
+    /** A folder's names for the journal, null when it is not there: one that is there and cannot be listed is an error, never an empty one (its files would be dropped) */
+    private static String[] names(File d) throws IOException {
+        String[] l = d.list();
+        if (l == null && Files.exists(d.toPath(), LinkOption.NOFOLLOW_LINKS)) throw new IOException("cannot list " + d);
+        return l;
+    }
+
     private static boolean recoverPart(File b) throws IOException {
         boolean did = false;
         File old = new File(b.getPath() + ".old");   // the host's earlier three-directory-rename scheme (b -> b.old, a -> b), as plat_swap_recover handles it
@@ -641,6 +650,7 @@ public final class SaveStore {
             if (!markerOk(af, b)) throw new IOException(m + " names " + a + ", not " + b.getName() + ".new / .re / .restore: the save is left as it is; move that marker away to use the save");
             // stage 1 deletes from b whatever a lacks: with a gone it would empty b, so it is never run then
             if (k == 1 && !af.isDirectory()) throw new IOException(m + " names " + a + ", which is gone: the save is left as it is; move that marker away to use the save");
+            if (k == 1) names(af);
             if (k == 1 && !hasFiles(af) && hasFiles(b)) {   // a .pend1 left by an older recovery after its stage 2 emptied a: the swap was done, b is the new version
                 if (!m.delete()) throw new IOException("cannot remove " + m);
                 dirSync(b);
@@ -667,7 +677,7 @@ public final class SaveStore {
     }
 
     private static void stage1(File a, File b, java.util.Set<String> keep, String rel) throws IOException {   // remove from b what a does not have
-        String[] names = b.list();
+        String[] names = names(b);
         if (names == null) return;
         for (String n : names) {
             File pa = new File(a, n), pb = new File(b, n);
@@ -684,7 +694,7 @@ public final class SaveStore {
     }
 
     private static void stage2(File a, File b, boolean top) throws IOException {   // move a's files over b's
-        String[] names = a.list();
+        String[] names = names(a);
         if (names == null) return;
         for (String n : names) {
             if (top && n.equals(KEEP)) continue;

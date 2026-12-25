@@ -453,6 +453,8 @@ static void copy_xattrs(const char *from, const char *to) {
         if (k >= 0) lsetxattr(to, names + o, v, (size_t)k, 0);
     }
 }
+// The next entry of a folder; an error of the listing in *r, so a folder read in part is never taken for a whole one
+static struct dirent *save_next(DIR *d, int *r) { errno = 0; struct dirent *e = readdir(d); if (!e && errno) *r = -1; return e; }
 int plat_clone_tree(const char *from, const char *to) {
     struct stat st; if (lstat(from, &st)) return -1;
     if (S_ISLNK(st.st_mode)) { char l[4096]; ssize_t k = readlink(from, l, sizeof l - 1); if (k < 0) return -1; l[k] = 0; return symlink(l, to); }
@@ -460,7 +462,7 @@ int plat_clone_tree(const char *from, const char *to) {
     if (mkdir(to, st.st_mode & 07777)) return -1;
     DIR *d = opendir(from); if (!d) return -1;
     int r = 0;
-    for (struct dirent *e; !r && (e = readdir(d));) {
+    for (struct dirent *e; !r && (e = save_next(d, &r));) {
         if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..")) continue;
         char a[4096], b[4096];
         if (snprintf(a, sizeof a, "%s/%s", from, e->d_name) >= (int)sizeof a || snprintf(b, sizeof b, "%s/%s", to, e->d_name) >= (int)sizeof b) { errno = ENAMETOOLONG; r = -1; break; }
@@ -472,8 +474,6 @@ int plat_clone_tree(const char *from, const char *to) {
 }
 static int swap_rm_cb(const char *p, const struct stat *st, int f, struct FTW *w) { (void)st; (void)f; (void)w; return remove(p); }
 static int swap_rm_tree(const char *p) { return nftw(p, swap_rm_cb, 16, FTW_DEPTH | FTW_PHYS); }
-// The next entry of a folder; an error of the listing in *r, so a folder read in part is never taken for a whole one
-static struct dirent *save_next(DIR *d, int *r) { errno = 0; struct dirent *e = readdir(d); if (!e && errno) *r = -1; return e; }
 // RENAME_EXCHANGE where the filesystem has it (app-private ext4/f2fs). Shared storage (/sdcard, a FUSE mount) answers EINVAL, and renaming a DIRECTORY there costs
 // about 1.2 s each (measured on the phone; a file rename is 10 ms), so three directory renames made a commit take 4 s. There b is brought to a's content by FILE
 // operations under a roll-forward journal instead: marker b.pend1 (holds a's path) is written once a is complete; stage 1 deletes what b has and a lacks; b.pend2

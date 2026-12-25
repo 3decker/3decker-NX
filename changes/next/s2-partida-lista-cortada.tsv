@@ -1,0 +1,8 @@
+games	*switch2
+kind	arreglo
+status	en prueba
+tier	todas
+es	Un fallo del almacenamiento mientras se guarda ya no deja fuera una parte de la partida en los juegos de Switch 2: si la carpeta no se puede leer entera, la app no reemplaza la partida anterior. No sabemos de nadie a quien le haya pasado; lo encontramos revisando el código. Todavía no se ha probado en un teléfono.
+pt	Uma falha do armazenamento durante o salvamento não deixa mais uma parte do progresso de fora nos jogos de Switch 2: se a pasta não pode ser lida inteira, o app não substitui o salvamento anterior. Não sabemos de ninguém com quem tenha acontecido; encontramos ao revisar o código. Ainda não foi testado em um telefone.
+en	A storage error while saving no longer leaves out part of the save in Switch 2 games: if the folder cannot be read whole, the app does not replace the earlier save. We know of nobody it happened to; we found it by reviewing the code. Not tried on a phone yet.
+source	s2/dm/host/plat/plat_android.c plat_clone_tree; the Switch 1 host has it since ff0a38006

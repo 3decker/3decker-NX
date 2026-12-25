@@ -1,0 +1,8 @@
+games	*switch2
+kind	arreglo
+status	en prueba
+tier	todas
+es	En los juegos de Switch 2, si la pantalla deja de devolver imágenes, la app la vuelve a crear en vez de quedarse a 1 imagen por segundo hasta cerrar el juego. Los juegos de Switch 1 ya lo tenían. No sabemos de nadie a quien le haya pasado en Switch 2. Todavía no se ha probado en un teléfono.
+pt	Nos jogos de Switch 2, se a tela para de devolver imagens, o app a cria de novo em vez de ficar a 1 imagem por segundo até fechar o jogo. Os jogos de Switch 1 já tinham isso. Não sabemos de ninguém com quem tenha acontecido no Switch 2. Ainda não foi testado em um telefone.
+en	In Switch 2 games, when the screen stops giving images back, the app makes it again instead of staying at 1 frame per second until the game is closed. Switch 1 games already had this. We know of nobody it happened to on Switch 2. Not tried on a phone yet.
+source	s2 vka_acqwait.h, vka_present.c; Switch 1's 0cfd21d99

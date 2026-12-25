@@ -584,6 +584,13 @@ final class SaveStore {
         try (FileChannel c = FileChannel.open(d.toPath(), java.nio.file.StandardOpenOption.READ)) { c.force(true); } catch (IOException | RuntimeException e) { /* not every filesystem takes it */ }
     }
 
+    /** A folder's names for the journal, null when it is not there: one that is there and cannot be listed is an error, never an empty one (its files would be dropped) */
+    private static String[] names(File d) throws IOException {
+        String[] l = d.list();
+        if (l == null && Files.exists(d.toPath(), LinkOption.NOFOLLOW_LINKS)) throw new IOException("cannot list " + d);
+        return l;
+    }
+
     private static boolean recoverPart(File b) throws IOException {
         boolean did = false;
         File old = new File(b.getPath() + ".old");   // the host's earlier three-directory-rename scheme (b -> b.old, a -> b), as plat_swap_recover handles it
@@ -601,6 +608,7 @@ final class SaveStore {
             if (!markerOk(af, b)) throw new IOException(m + " names " + a + ", not " + b.getName() + ".new / .re / .restore: the save is left as it is; move that marker away to use the save");
             // stage 1 deletes from b whatever a lacks: with a gone it would empty b, so it is never run then
             if (k == 1 && !af.isDirectory()) throw new IOException(m + " names " + a + ", which is gone: the save is left as it is; move that marker away to use the save");
+            if (k == 1) names(af);
             if (k == 1 && !hasFiles(af) && hasFiles(b)) {   // a .pend1 left by an older recovery after its stage 2 emptied a: the swap was done, b is the new version
                 if (!m.delete()) throw new IOException("cannot remove " + m);
                 dirSync(b);
@@ -616,7 +624,7 @@ final class SaveStore {
     }
 
     private static void stage1(File a, File b) throws IOException {   // remove from b what a does not have
-        String[] names = b.list();
+        String[] names = names(b);
         if (names == null) return;
         for (String n : names) {
             File pa = new File(a, n), pb = new File(b, n);
@@ -627,7 +635,7 @@ final class SaveStore {
     }
 
     private static void stage2(File a, File b, boolean top) throws IOException {   // move a's files over b's
-        String[] names = a.list();
+        String[] names = names(a);
         if (names == null) return;
         for (String n : names) {
             if (top && n.equals(".dm-keep")) continue;   // the host's word that a, with no file of its own, is complete (plat_rename_swap): no part of the save
