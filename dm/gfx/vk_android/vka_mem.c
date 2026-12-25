@@ -64,11 +64,13 @@ static void logq_flush(void) {
 #include "vka_fileback.h"
 #include "vka_holes.h"   // PEANUTS: ranges given back inside a placed segment
 #include "vka_pend.h"
+#include "vka_orphan.h"   // 3DECKER-NX: CPU maps the driver leaves behind (orphan_drop)
 #include "../../host/plat/plat_guestmap.h"
 
 static void fb_placed(uintptr_t lo, uintptr_t hi);           // File-backed pools (below): a placement took [lo, hi) from the file
 static void fb_gone(uintptr_t lo, uintptr_t hi, int back);   // a pool's range finalized (back 1: its pieces go back to anonymous memory) or released (0: dropped)
 typedef struct { uintptr_t lo, hi; VkDeviceMemory mem; VkBuffer buf; VkDeviceAddress bda; int refs, fd_alias;
+                 void *cpu; size_t cpu_n;   // 3DECKER-NX: the map a placement copied through, when the driver kept it after vkUnmapMemory (orphan_drop); NULL = none
                  VkDeviceSize boff; } seg_t;   // PEANUTS: boff, the offset of lo in buf: 0 in the table; a lookup's answer for a segment with holes is the part between two holes (lookup)
 static seg_t *g_sg; static int g_nsg, g_sgcap;   // sorted by lo, disjoint
 // Bumped (under g_rw for writing) whenever a segment comes or goes: the replay's per-thread lookup cache (vka_addr, vka_addr_run) holds while it stands
@@ -447,7 +449,78 @@ static void unmap_placed(VkDeviceMemory m) { VkMemoryUnmapInfoKHR ui = {VK_STRUC
 // after vkUnmapMemory. Its first page still mapped (msync answers 0, ENOMEM when nothing is mapped there) counts as kept. Counted, never changed: a map the driver keeps
 // is the driver's to reuse. Reported in the maps thread's line ("CPU maps kept after vkUnmapMemory K of N")
 static _Atomic uint64_t g_um_n, g_um_kept;
-static void unmap_note(const void *p) { if (!p) return; atomic_fetch_add(&g_um_n, 1); if (!msync((void *)((uintptr_t)p & ~(uintptr_t)4095), 4096, MS_ASYNC)) atomic_fetch_add(&g_um_kept, 1); }
+static int unmap_note(const void *p) {   // 1 = kept
+    if (!p) return 0;
+    atomic_fetch_add(&g_um_n, 1); if (msync((void *)((uintptr_t)p & ~(uintptr_t)4095), 4096, MS_ASYNC)) return 0;
+    atomic_fetch_add(&g_um_kept, 1); return 1;
+}
+// 3DECKER-NX begin: the maps the driver leaves behind (vka_orphan.h says what and why)
+static _Atomic int g_or_on;   // 1 = the driver was seen to leave them (orphan_round): each is unmapped once its segment's memory is freed
+static _Atomic uint64_t g_or_n, g_or_bytes, g_or_left_n, g_or_left_bytes;   // unmapped here / left standing after their free
+static void orphan_line(uintptr_t p, char out[VKOR_LINE]) {   // the line of /proc/self/maps whose map holds p; "" = nothing there
+    out[0] = 0; FILE *f = fopen("/proc/self/maps", "re"); if (!f) return;
+    char ln[512]; int err = 0;
+    while (maps_line(f, ln, sizeof ln, &err)) {
+        unsigned long a, b; if (sscanf(ln, "%lx-%lx", &a, &b) != 2 || b <= p) continue;
+        if (a <= p) snprintf(out, VKOR_LINE, "%.*s", (int)strcspn(ln, "\n"), ln);
+        break;
+    }
+    fclose(f);
+}
+static size_t orphan_size(VkDeviceSize n) { return ((size_t)n + 4095) & ~(size_t)4095; }
+// One allocation of n bytes through a placement's steps (map, unmap, placed map elsewhere, free), as place does them. 1 = its first map is still there, untouched, after the
+// free (and is unmapped here); 0 = not, or a step failed
+static int orphan_round(size_t n) {
+    VkBuffer b = seg_buffer(n); VkDeviceMemory m = VK_NULL_HANDLE; void *p = NULL, *q = NULL, *at = MAP_FAILED; int left = 0;
+    if (!b) return 0;
+    VkMemoryRequirements mr; vk.vkGetBufferMemoryRequirements(V.dev, b, &mr);
+    size_t al = pg_align(), sz = orphan_size(mr.size);
+    VkMemoryAllocateFlagsInfo af = {VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_FLAGS_INFO, .flags = VK_MEMORY_ALLOCATE_DEVICE_ADDRESS_BIT};
+    VkMemoryAllocateInfo ai = {VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO, .pNext = V.bda ? &af : NULL, .allocationSize = mr.size, .memoryTypeIndex = V.guest_type};
+    if (V.guest_type != UINT32_MAX && (mr.memoryTypeBits >> V.guest_type & 1) && !vk.vkAllocateMemory(V.dev, &ai, NULL, &m) && !vk.vkBindBufferMemory(V.dev, b, m, 0)
+        && (at = mmap(NULL, sz + al, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0)) != MAP_FAILED && !vk.vkMapMemory(V.dev, m, 0, VK_WHOLE_SIZE, 0, &p) && p) {
+        *(volatile uint32_t *)p = 1; vk.vkUnmapMemory(V.dev, m);
+        char l0[VKOR_LINE], l1[VKOR_LINE]; orphan_line((uintptr_t)p, l0);
+        VkMemoryMapPlacedInfoEXT pi = {VK_STRUCTURE_TYPE_MEMORY_MAP_PLACED_INFO_EXT, .pPlacedAddress = (void *)(((uintptr_t)at + al - 1) & ~(uintptr_t)(al - 1))};
+        VkMemoryMapInfoKHR mi = {VK_STRUCTURE_TYPE_MEMORY_MAP_INFO_KHR, .pNext = &pi, .flags = VK_MEMORY_MAP_PLACED_BIT_EXT, .memory = m, .offset = 0, .size = VK_WHOLE_SIZE};
+        int ok = !vk.vkMapMemory2KHR(V.dev, &mi, &q) && q == pi.pPlacedAddress;
+        if (ok) unmap_placed(m);
+        vk.vkDestroyBuffer(V.dev, b, NULL); vk.vkFreeMemory(V.dev, m, NULL); b = VK_NULL_HANDLE; m = VK_NULL_HANDLE;
+        orphan_line((uintptr_t)p, l1);
+        left = ok && vkor_left(l0, l1, (uint64_t)(uintptr_t)p, sz);
+        if (left) munmap(p, sz);
+    }
+    if (b) vk.vkDestroyBuffer(V.dev, b, NULL);
+    if (m) vk.vkFreeMemory(V.dev, m, NULL);
+    // (the reservation at `at` stays: the free may have taken part of it down, and another thread's map may stand there by now. Address space only)
+    return left;
+}
+void vka_orphan_probe(void) {   // at the device's start, once the guest memory type and the placed maps are settled (vka_dev.c)
+    if (!V.placed || V.fd_alias) return;
+    if (!VKA_ENV("DM_VK_MAP_ORPHANS", 1)) { VLOG("DM_VK_MAP_ORPHANS=0: CPU maps the driver leaves behind after vkFreeMemory stay, with their memory"); return; }
+    int k = 0; while (k < VKOR_ROUNDS && orphan_round(vkor_sizes[k])) k++;
+    atomic_store(&g_or_on, k == VKOR_ROUNDS);
+    VLOG("placed memory: the driver %s", k == VKOR_ROUNDS ? "leaves the map a placement copied through behind after vkFreeMemory: the host unmaps it (DM_VK_MAP_ORPHANS=0: off)"
+                                       : k ? "leaves the copy's map behind after vkFreeMemory at some sizes only: nothing is unmapped for it" : "leaves no map behind after vkFreeMemory (or a step of the check failed)");
+}
+// The segment's memory was freed: the map its placement copied through goes too, on a driver that leaves it. Outside a swap (unmapping some MiB takes time)
+static void orphan_drop(const seg_t *s) {
+    if (!s->cpu) return;
+    static _Atomic uint64_t seq;
+    if (atomic_load(&g_or_on)) {
+        int ok = 1;
+        if (vkor_check_due(atomic_fetch_add(&seq, 1))) {
+            char l[VKOR_LINE]; orphan_line((uintptr_t)s->cpu, l);
+            if (!(ok = vkor_exact(l, (uint64_t)(uintptr_t)s->cpu, s->cpu_n))) {
+                atomic_store(&g_or_on, 0);
+                VRED("placed memory: the map left behind at %p+%#zx is not as the driver made it (%s): none is unmapped from now on", s->cpu, s->cpu_n, l[0] ? l : "nothing there");
+            }
+        }
+        if (ok && !munmap(s->cpu, s->cpu_n)) { atomic_fetch_add(&g_or_n, 1); atomic_fetch_add(&g_or_bytes, s->cpu_n); return; }
+    }
+    if (!msync(s->cpu, 4096, MS_ASYNC)) { atomic_fetch_add(&g_or_left_n, 1); atomic_fetch_add(&g_or_left_bytes, s->cpu_n); }
+}
+// 3DECKER-NX end
 static void copy_readable(uint8_t *to, uintptr_t lo, const prun *r, int n) {   // the readable runs of [lo, ...) into to; the rest zero
     for (int i = 0; i < n; i++) { uint8_t *d = to + (r[i].lo - lo); size_t k = r[i].hi - r[i].lo; if (r[i].prot >= 0 && (r[i].prot & PROT_READ)) memcpy(d, (const void *)r[i].lo, k); else memset(d, 0, k); }
 }
@@ -562,6 +635,7 @@ static int place(uintptr_t lo, uintptr_t hi, VkDeviceSize *grow) {
             vk.vkDestroyBuffer(V.dev, s.buf, NULL); return 0;
         }
         vk.vkBindBufferMemory(V.dev, s.buf, s.mem, 0);
+        s.cpu_n = orphan_size(mr.size);   // 3DECKER-NX: orphan_drop
     }
     p1 = mono_ns(); g_ph[0] += p1 - p0;
     nvn_dirty_hold((const void *)lo, n);   // (see the note above prot_known; released after swap_end)
@@ -579,11 +653,11 @@ static int place(uintptr_t lo, uintptr_t hi, VkDeviceSize *grow) {
             ok = q == (void *)lo; r = ok ? VK_SUCCESS : VK_ERROR_MEMORY_MAP_FAILED;
             if (!ok) { sw_hole_check(lo, n, 0, "exported pool memory"); if (sw_mmap_fixed(lo, n) != MAP_FAILED) memcpy((void *)lo, p, n); }
         } else {
-            vk.vkUnmapMemory(V.dev, s.mem); unmap_note(p);
+            vk.vkUnmapMemory(V.dev, s.mem); int kept = unmap_note(p);
             VkMemoryMapPlacedInfoEXT pi = {VK_STRUCTURE_TYPE_MEMORY_MAP_PLACED_INFO_EXT, .pPlacedAddress = (void *)lo};
             VkMemoryMapInfoKHR mi = {VK_STRUCTURE_TYPE_MEMORY_MAP_INFO_KHR, .pNext = &pi, .flags = VK_MEMORY_MAP_PLACED_BIT_EXT, .memory = s.mem, .offset = 0, .size = V.placed_range ? n : VK_WHOLE_SIZE};
             void *q = NULL;
-            if (!(r = vk.vkMapMemory2KHR(V.dev, &mi, &q)) && q == (void *)lo) ok = 1;   // (the driver's own mmap: not marked, see swap_end_ok below)
+            if (!(r = vk.vkMapMemory2KHR(V.dev, &mi, &q)) && q == (void *)lo) { ok = 1; if (kept) s.cpu = p; }   // (the driver's own mmap: not marked, see swap_end_ok below). 3DECKER-NX: s.cpu, orphan_drop
             else {   // the range may be gone now: put anonymous pages back with the bytes, which the memory still holds
                 if (!r) unmap_placed(s.mem);
                 sw_hole_check(lo, n, 0, "pool memory");
@@ -875,6 +949,7 @@ static void unplace(const seg_t *sp) {
     // PEANUTS begin: release dirty-page hold after swap_end and log any hole-read warning outside the hold (#1444)
     nvn_dirty_unhold();
     logq_flush();
+    if (waited && !elsewhere) orphan_drop(&s);   // 3DECKER-NX: only once the memory is freed (seg_free; not when it was deferred or kept)
     if (!nread && nh > 0 && (hbad || !hpr)) VRED("giving back pool memory %#lx+%#zx: the protections of the ranges given back inside it (%d) could not be read: %s", (unsigned long)s.lo, n, nh,
                                                  hpr ? "they are taken as inaccessible (bytes the game wrote there since are lost)" : "the whole range is taken as readable");
     // PEANUTS end
@@ -1817,7 +1892,7 @@ static int join(int k0, int k1, seglist *l) {
     prot_readonly(pr, npr);   // writers wait in the fault hook from here
     for (int i = 0; i < npr; i++) if (!(pr[i].prot & PROT_READ)) sw_mprotect(pr[i].lo, pr[i].hi - pr[i].lo, PROT_READ);   // (a page with no access: its bytes are the GPU's too)
     memcpy(p, (const void *)lo, n);
-    vk.vkUnmapMemory(V.dev, s.mem); unmap_note(p);
+    vk.vkUnmapMemory(V.dev, s.mem); s.cpu_n = orphan_size(mr.size); if (unmap_note(p)) s.cpu = p;   // 3DECKER-NX: s.cpu, orphan_drop (a failed placed map ends the run below)
     // The old memory freed before the new is mapped over its range: the Adreno driver's vkFreeMemory takes the placed range down even after an unmap with
     // VK_MEMORY_UNMAP_RESERVE_BIT_EXT (unplace), so freed later it would take the new map down. The queue is idle: nothing on the GPU uses it
     atomic_fetch_add(&vka_seg_gen, 1);   // (views over the old buffers are made again, vka_tbuf.c)
@@ -1839,6 +1914,7 @@ static int join(int k0, int k1, seglist *l) {
     swap_end();
     nvn_dirty_unhold();
     prefault_line();
+    for (int i = 0; i < cnt; i++) orphan_drop(&old[i]);   // 3DECKER-NX: the parts were freed above
     join_finish(&s, old, cnt, l);
     return 1;
 }
@@ -2253,10 +2329,11 @@ static void maps_tick(int *line_due) {
     }
     uint64_t now = mono_ns();
     if (*line_due || act || step != last_step || now - last_line_ns >= 60000000000ull) {
-        VLOG("memory maps: %ld of %d (vm.max_map_count, %d %%): placed memory %ld in %d segments (%d split, %ld pieces more than one each), guest block anonymous %ld, outside the guest block %ld (%ld of them kgsl); dirty tracking by %s%zu KiB; read in %.1f ms (DM_VK_MAPS); the driver's CPU maps kept after vkUnmapMemory %llu of %llu",
+        VLOG("memory maps: %ld of %d (vm.max_map_count, %d %%): placed memory %ld in %d segments (%d split, %ld pieces more than one each), guest block anonymous %ld, outside the guest block %ld (%ld of them kgsl); dirty tracking by %s%zu KiB; read in %.1f ms (DM_VK_MAPS); the driver's CPU maps kept after vkUnmapMemory %llu of %llu; after vkFreeMemory %llu (%.0f MiB) unmapped by the host, %llu (%.0f MiB) left",
              m.total, mx, pct, m.placed, nseg, npieced, inseg, m.guest - m.placed, m.total - m.guest, m.out_kgsl,
              nvn_dirty_block_bytes() ? "blocks of " : "pages of ", nvn_dirty_block_bytes() ? nvn_dirty_block_bytes() >> 10 : (size_t)getpagesize() >> 10, scan_ms,
-             (unsigned long long)atomic_load(&g_um_kept), (unsigned long long)atomic_load(&g_um_n));
+             (unsigned long long)atomic_load(&g_um_kept), (unsigned long long)atomic_load(&g_um_n),
+             (unsigned long long)atomic_load(&g_or_n), atomic_load(&g_or_bytes) / 1048576.0, (unsigned long long)atomic_load(&g_or_left_n), atomic_load(&g_or_left_bytes) / 1048576.0);   // 3DECKER-NX: orphan_drop
         last_line_ns = now; last_step = step; *line_due = 0;
     }
     maps_hist_log(&m, pct, step, hist_pct, now);

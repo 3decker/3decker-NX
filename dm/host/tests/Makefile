@@ -902,6 +902,10 @@ $(B)/t_android_gbmove: t_android_gbmove.c $(VKA)/vka_gbmove.h | $(B)
 .PHONY: android-gbmove
 android-gbmove: $(B)/t_android_gbmove
 	$(B)/t_android_gbmove
+# 3DECKER-NX: which CPU maps left behind by the driver after vkFreeMemory the host unmaps (vka_orphan.h; vka_mem.c orphan_drop)
+run: $(B)/t_android_orphan
+$(B)/t_android_orphan: t_android_orphan.c $(VKA)/vka_orphan.h $(VKA)/vka_mapbudget.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -o $@ t_android_orphan.c
 # PEANUTS end
 # PEANUTS begin: the resolution scale's arithmetic (vka_resscale.h; vka_tex.c vka_resscale.inc, DM_RES_SCALE): the factor, image sizes, rectangles, the table of
 # shapes kept at 1x and the scan of a module for the translator's scale code. Built with run; android-resscale builds and runs it

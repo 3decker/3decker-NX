@@ -580,6 +580,7 @@ DM_VK_MALI_TEX_SHADOW_SYNC	developer	Graphics			text			both
 DM_VK_MALI_UI_REQ	developer	Diagnostics			text			both						
 DM_VK_MALI_UPLOAD_ATTRIB	developer	Diagnostics			text			both						
 DM_VK_MALI_UPLOAD_OPT	developer	Graphics			text			both						
+DM_VK_MAP_ORPHANS	developer	Diagnostics			text			both						
 DM_VK_MAPS	developer	Graphics			text			both						
 DM_VK_MAPS_BUDGET	developer	Graphics			text			both						
 DM_VK_MAPS_HIST	developer	Diagnostics			text			both						

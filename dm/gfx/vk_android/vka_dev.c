@@ -571,6 +571,7 @@ static int init_once(void) {
         }
     }
     // PEANUTS end
+    if (pdr0.driverID == VK_DRIVER_ID_QUALCOMM_PROPRIETARY) { void vka_orphan_probe(void); vka_orphan_probe(); }   // 3DECKER-NX: maps left behind after vkFreeMemory (vka_orphan.h)
     V.upload_type = V.guest_type;
     V.local_type = vka_mem_type(~0u, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, 0);
 

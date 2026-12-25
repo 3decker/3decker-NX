@@ -3876,6 +3876,29 @@
    "area": "juego"
   },
   {
+   "id": "1.8.2-memoria-mapas-huerfanos",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "0100AD80208A8000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con el driver del sistema de los teléfonos con Adreno 840, la memoria de video que un juego ya había soltado seguía ocupada: en este juego llegaba a casi 8 GB y Android lo cerraba a los 8-17 minutos. Ahora la app la libera. Falta confirmarlo en un teléfono.",
+    "pt": "Com o driver do sistema dos celulares com Adreno 840, a memória de vídeo que um jogo já tinha liberado continuava ocupada: neste jogo chegava a quase 8 GB e o Android o fechava em 8-17 minutos. Agora o app a libera. Falta confirmar em um celular.",
+    "en": "With the system driver of phones with an Adreno 840, video memory a game had already released stayed in use: in this game it reached almost 8 GB and Android closed it after 8-17 minutes. The app now frees it. Not confirmed on a phone yet."
+   },
+   "reports": [
+    973,
+    974,
+    1026
+   ]
+  },
+  {
    "id": "1.8.2-mando-par-joycon",
    "version": "1.8.2",
    "date": "-",
