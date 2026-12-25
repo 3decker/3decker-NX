@@ -4057,6 +4057,23 @@
    "area": "app"
   },
   {
+   "id": "1.8.2-3ds-ajustes-guardar",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "3DS: los ajustes de Azahar (gráficos y demás) volvían a su valor de antes con el aviso \"Error saving config.ini\". Ahora deben guardarse.",
+    "pt": "3DS: os ajustes do Azahar (gráficos e os demais) voltavam ao valor de antes com o aviso \"Error saving config.ini\". Agora devem ser salvos.",
+    "en": "3DS: Azahar's settings (graphics and the rest) went back to their earlier value with the notice \"Error saving config.ini\". They should now be saved."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "1.8.1-witcher-3-exposicion",
    "version": "1.8.1",
    "date": "2026-12-25",

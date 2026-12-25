@@ -1692,7 +1692,7 @@ public final class PackService extends Service {
     }
 
     /** 3DECKER-NX: whether the dump's version is the one the profile's shader tables were made from (game.tsv shader_versions names it alone) */
-    private static boolean tablesOf(Job j) {
+    private static boolean tablesOf(Job j) throws java.io.IOException {
         return ShaderLibs.shaderVersions(PackNative.game(j.titleId())).equals(java.util.Collections.singletonList("v" + j.version()));
     }
 

@@ -28,6 +28,9 @@
 -keep class org.dolphinemu.dolphinemu.** { *; }
 -keep class info.cemu.cemu.** { *; }
 -keep class org.citra.citra_emu.** { *; }
+# Azahar's settings (SettingsFile): ini4j makes its own parser, writer and handlers from their class names (org.ini4j.spi.ServiceFinder). R8 merged them into other classes, so
+# every change of a 3DS setting ended in "Error saving config.ini: Provider coil.util.-Lifecycles could not be instantiated" (report 968)
+-keep class org.ini4j.** { *; }
 # OtherGames.azaharGame: Json.Default.decodeFromString(Game.serializer(), json) by name (the 3DS AAR is optional at compile time)
 -keep class kotlinx.serialization.json.Json { *; }
 -keep class kotlinx.serialization.json.Json$Default { *; }
