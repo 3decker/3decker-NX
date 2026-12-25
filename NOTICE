@@ -97,6 +97,8 @@ The Mali engine's DM_VK_MALI_TBUF_ATOMIC_SSBO (dm/gfx/vk_android_mali/vka_spvpat
 (https://github.com/Elphari97/MaliPeanutGPT, 9e2840f3), MIT, Copyright (c) 2026 seedds and Swap2-Native contributors
 The Mali engine's DM_VK_MALI_INVAL_BSEARCH (dm/gfx/vk_android_mali/vka_ivlist.h) from MaliPeanutGPT
 (https://github.com/Elphari97/MaliPeanutGPT, 8f398251), MIT, Copyright (c) 2026 seedds and Swap2-Native contributors
+The Mali engine's DM_VK_MALI_DIRTY_OPT (dm/gfx/vk_android_mali/vka_edges.h) from MaliPeanutGPT
+(https://github.com/Elphari97/MaliPeanutGPT, a6f06380), MIT, Copyright (c) 2026 seedds and Swap2-Native contributors
 The idea of the Mali engine's DM_VK_ASTC_UNORM8 (dm/gfx/vk_android_mali/vka_astcmode.h) from Valhall Native v2.0.0 by NeeKinG
 (https://github.com/NeeKinG-bot/valhall-native), GPL-3.0; written anew
 The Mali APK's Switch 1 engine (dm/gfx/vk_android_mali) is MaliPeanutGPT's, by its developers (MIT),

@@ -547,6 +547,7 @@ DM_VK_MALI_BC_DECODE	developer	Graphics			text			both
 DM_VK_MALI_BC_MIN_PX	developer	Graphics			text			both						
 DM_VK_MALI_BENCH	developer	Diagnostics			text			both						
 DM_VK_MALI_CLIP_EMU	developer	Graphics			text			both						
+DM_VK_MALI_DIRTY_OPT	developer	Graphics			text		1	both						
 DM_VK_MALI_DUP_DIAG	developer	Diagnostics			text			both						
 DM_VK_MALI_FAULT_TRACE	developer	Diagnostics			text			both						
 DM_VK_MALI_FENCE_READBACK	developer	Graphics			text			both						
