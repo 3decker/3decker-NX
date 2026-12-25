@@ -40,7 +40,8 @@
 // world steps a frame; a late frame takes it there, a quick one back, no hysteresis). Target 60 writes 0, 0 (never 30: a late frame shows one vsync late instead), 30 writes 1, 1.
 // The game rewrites both itself (boost on and off, a level's own least), so the row is re-asserted at every present; the game keeps setting its present interval (follows_game)
 // And Monolith's interval: vsyncs per frame as an int32 whose 0 means the engine's native default of 2 (VSYNCS_DEFAULT2_I32)
-enum { FPS_F32, VSYNCS_I32, MS_F32, FPS_I32, TICKS_U32, SECS_F32, MODE_U32, FPS_F64, MIN_VSYNCS_I32, STEPS_I32, EXTRA_VSYNCS_U8, VSYNCS_DEFAULT2_I32 };
+// And the Katana Engine's mode: an int32 that picks a row of its table of rates (0 and 2: 60 fps, 1: 30, 3: 120), so a cap of 30 or 60 only (KATANA_MODE_I32)
+enum { FPS_F32, VSYNCS_I32, MS_F32, FPS_I32, TICKS_U32, SECS_F32, MODE_U32, FPS_F64, MIN_VSYNCS_I32, STEPS_I32, EXTRA_VSYNCS_U8, VSYNCS_DEFAULT2_I32, KATANA_MODE_I32 };
 #define MS_MARGIN 0.5f
 static float ms_want(int fps) { return 1000.0f / (float)fps - (fps == 60 ? MS_MARGIN : 0); }
 // deref: after [main + ptr_off], nderef more pointers, each at the object reached so far + deref[i] (an object behind a global, then members)
@@ -48,7 +49,7 @@ static float ms_want(int fps) { return 1000.0f / (float)fps - (fps == 60 ? MS_MA
 typedef struct { const char *build, *what; uint64_t ptr_off; uint32_t field; uint8_t kind, copies; uint32_t scale; uint8_t nderef; uint16_t deref[3]; uint32_t flag; } lock_t;
 static int vsync_kind(int kind) { return kind == VSYNCS_I32 || kind == MIN_VSYNCS_I32 || kind == STEPS_I32 || kind == EXTRA_VSYNCS_U8 || kind == VSYNCS_DEFAULT2_I32; }
 static int follows_game(int kind) { return kind == MIN_VSYNCS_I32 || kind == STEPS_I32 || kind == EXTRA_VSYNCS_U8; }   // the game still sets its present interval itself (dm_fps_lock_engine leaves these out)
-static int rate_ok(int kind, int target) { return !vsync_kind(kind) || 60 % target == 0; }
+static int rate_ok(int kind, int target) { return kind == KATANA_MODE_I32 ? target == 30 || target == 60 : !vsync_kind(kind) || 60 % target == 0; }
 static const lock_t k_locks[] = {
     // Donkey Kong Bananza v458752: sead's dynamic present interval controller (main+0x204a18, called each frame from the framework's main+0x203674). It picks the interval from
     // the last frame's start to the later of its submission and its GPU end, clamps it to [+0, +4] (its settings, 1 and 3, made in nnMain at main+0x5bf180 and copied in by
@@ -123,6 +124,10 @@ static const lock_t k_locks[] = {
     // this row the game keeps 30 fps at the right speed (the simulation at 60 and the regulator at 30: match clock as at 30). The game asks for present interval 2
     // (BaseDisplaySettings.PresentInterval), which the profile's present_interval display ignores
     { "a48c0de3bc353efa0e4d359bde05ef24", "FIFA frame regulator", 0xda20e38, 0x8, FPS_F64, 2, 0 },
+    // DYNASTY WARRIORS: ORIGINS 1.0.6: the Katana Engine's mode, which CFrameSyncTaskNode::Execute sleeps by and the game's Graphics > Frame Rate sets (Variable: 2). The game steps by
+    // the time that passed. Found by nxnative (https://github.com/seedds/nxnative, MIT; seedds, fd590c60), which saw 29.9 fps at 30 and the right speed there; its 120 fps mode is not
+    // offered here, where no cap goes past 60. Not run on a phone yet
+    { "d411eb5d1f72afc403691bce8256ade8", "Katana Engine frame rate", 0, 0x37e1600, KATANA_MODE_I32, 1 },
 };
 #define NLOCKS ((int)(sizeof k_locks / sizeof k_locks[0]))
 // Fixed steps per frame, the profile's fps_steps rows (dm/games/game.py; one per main build): a framework at [main + global] then [that + each member], whose frame function picks
@@ -1155,6 +1160,10 @@ void dm_fps_lock_tick(void) {
                 want = L->scale / (uint32_t)target;
                 if (cur == want || cur < L->scale / 120 || cur > L->scale / 10) continue;
                 snprintf(was, sizeof was, "%u", cur);
+            } else if (L->kind == KATANA_MODE_I32) {
+                want = target == 60 ? 2 : 1;
+                if (cur == want || cur > 8) continue;   // already set, or not this mode
+                snprintf(was, sizeof was, "mode %u", cur);
             } else if (L->kind == MODE_U32) {
                 want = 1;
                 if (cur) continue;   // already 1, or not this switch: 0 is the engine's default
@@ -1177,7 +1186,7 @@ void dm_fps_lock_tick(void) {
                 if (L->kind == MS_F32) snprintf(now, sizeof now, "%.3f ms (%d fps)", ms_want(target), target);
                 else if (L->kind == SECS_F32) snprintf(now, sizeof now, "%.5f s (%d fps)", 1.0 / target, target);
                 else if (L->kind == TICKS_U32) snprintf(now, sizeof now, "%u (%d fps)", want, target);
-                else if (L->kind == MODE_U32) snprintf(now, sizeof now, "1 (%d fps)", target);
+                else if (L->kind == MODE_U32 || L->kind == KATANA_MODE_I32) snprintf(now, sizeof now, "%u (%d fps)", want, target);
                 else snprintf(now, sizeof now, "%u%s", L->kind == FPS_F32 ? (unsigned)target : want, L->kind == FPS_F32 || L->kind == FPS_I32 ? " fps" : " vsyncs");
                 LOGQ(perf, "main: %s%s %s → %s (%s)", L->what, L->copies > 1 ? (c ? " (render thread)" : " (game thread)") : "", was, now, src); }
         }

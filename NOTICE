@@ -192,6 +192,8 @@ How many samples an AAC packet gives when SBR is implicit (dm/host/aac_asc.h, s2
 MIT, under the MIT notice preserved below; the rule is Banana Native's eb08d240
 Symbol lookup by a module's base address (guest_module_sym in loader.c, hle_ro.c, both hosts): nxnative pull request #3023 (https://github.com/seedds/nxnative),
 under the MIT notice preserved below (Copyright (c) 2026 seedds)
+DYNASTY WARRIORS: ORIGINS' two code fixes and its frame rate mode (s2/dm/games/0400617024E42000/patches.py, s2/dm/host/hle_fpslock.c, their test): nxnative
+fd590c60, 581e6f8b (with Daniel Rijavec) and 93b9ff3e (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 Thread stacks when the stack region is crowded (s2/dm/host/hle_stack_alloc.c, dm_stack_place in s2/dm/host/hle_svc.c): after nxnative's
 dm/host/hle_stack_alloc.c (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 Known pipeline lists of four Switch 2 profiles (s2/dm/games/{0400486024DEC000,040074A01BF12000,0400C3F00006E000,0400E88025B1A000}/vk_known.tsv)

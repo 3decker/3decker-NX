@@ -4,6 +4,11 @@
 >
 > - Only the base game 1.0.6 (`v0`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
+> - [`patches.py`](patches.py) (since 1.8.3) puts in two fixes of the Katana Engine that nxnative's rewriter makes in every game and this app's did not: the lost wake-up of its worker threads
+>   (fd590c60: the picture freezes) and at most 512 inflate tasks at a time (581e6f8b, 93b9ff3e: a crash while loading, seen on Hyrule Warriors: Age of Imprisonment). Both are searched for in
+>   `main`; one that is not found prints a red line and changes nothing. A game prepared with 1.8.2 asks for a quick update: the code only, the shaders stay.
+> - A frame rate cap of 30 or 60 sets the engine's own mode (`main+0x37e1600`, `dm/host/hle_fpslock.c`); with no cap the game's **Graphics → Frame Rate** decides. Its 120 fps mode is not
+>   offered: no cap of this app goes past 60. So `fps_target`, `fps_max` and `fps_hold` of that commit are not in `game.tsv`.
 
 A Switch 2 game: base `1.0.6` (`v0`), SDK `20.5.14` built for the Switch 2 (`Ounce`), NVN2. Koei Tecmo's Katana Engine / KTGL with DLSS and WebM movies (`NintendoSDK_movie`). Modules `main`, `subsdk0` (`NintendoSDK_movie`), and `sdk`; `subsdk1` (CUDA) and `subsdk2` (DLSS) are not loaded. It boots and plays on the Mac development host through initial setup, the title screen, opening VP9 movies, opening real-time 3D village cutscene, and opening playable 3D village gameplay (movement, right-stick camera, and sword attacks) with no game-specific patches. Final Mac `.app` / iOS `.ipa` builds and iPhone/iPad runs have not been validated.
 
@@ -18,7 +23,7 @@ A Switch 2 game: base `1.0.6` (`v0`), SDK `20.5.14` built for the Switch 2 (`Oun
 | `shader_groups /File/ASSET/FDataPackage/Dev/=rdb /LinkData/=linkdata` | `game.tsv` | shaders split from `File/ASSET/FDataPackage/Dev/` (`52,341`), `main` (`164`), and `LinkData/` (`10`) |
 | `depth_mode zero` | `game.tsv` | the game calls `nvnDeviceSetDepthMode` with near = 0 |
 
-The profile needs no game-specific cut for this build (the rewriter automatically matches the shared KTGL parallel-inflate batching stub at `main+0xa5cba0`). [`shader_seen.tsv`](https://github.com/seedds/nxnative/blob/main/dm/games/0400617024E42000/shader_seen.tsv) lists the 322 drawn/dispatched shaders exercised across boot, initial setup, the title screen, opening movies, opening 3D cutscene, and opening playable 3D village gameplay for partial Mac builds (`--seen-shaders`).
+In nxnative the profile needs no game-specific cut for this build (its rewriter matches the shared KTGL parallel-inflate batching stub at `main+0xa5cba0`, and since fd590c60 the worker wake-up at 208 callers); here both are in `patches.py`. [`shader_seen.tsv`](https://github.com/seedds/nxnative/blob/main/dm/games/0400617024E42000/shader_seen.tsv) lists the 322 drawn/dispatched shaders exercised across boot, initial setup, the title screen, opening movies, opening 3D cutscene, and opening playable 3D village gameplay for partial Mac builds (`--seen-shaders`).
 
 ## Files and shaders
 
