@@ -42,6 +42,17 @@ public final class S2Hooks {
      *  reads a version from the file name when none is given. Null in Asterwake's own build: no Request this game button */
     public static volatile java.util.function.BiConsumer<android.app.Activity, String[]> requestGame;
 
+    /** Before the player starts a Prepare: the app's message when this phone cannot run Switch 2 games (its ApkGate), then the Runnable; from {whether the game would
+     *  load a driver the player picked (Boolean), what to go on with (Runnable)}. Null in Asterwake's own build: straight on */
+    public static volatile BiConsumer<android.app.Activity, Object[]> prepare;
+
+    /** go through {@link #prepare}, at once when the app gave none. titleId: the game, null when it is not known yet */
+    static void prepare(android.app.Activity a, String titleId, Runnable go) {
+        BiConsumer<android.app.Activity, Object[]> p = prepare;
+        if (p == null) { go.run(); return; }
+        p.accept(a, new Object[] {(titleId == null ? GpuDriver.selected(a) : GpuDriver.selected(a, titleId)) != null, go});
+    }
+
     /** text, or s as it is when the app gave none (Asterwake's own build) */
     static String t(Context c, String s) {
         BiFunction<Context, String, String> f = text;

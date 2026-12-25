@@ -1715,4 +1715,11 @@
     <string name="npu_return">Ative a NPU no app auxiliar e volte para verificar o acesso.</string>
     <string name="npu_open_helper">Abrir app auxiliar</string>
     <string name="npu_manual">Já ativei manualmente…</string>
+    <string name="tdx_switch1_title">Um jogo de Switch 1</string>
+    <string name="tdx_switch1_body">%1$s é um jogo de Nintendo Switch 1 (%2$s). Os jogos de Switch 1 rodam na parte de Switch 1 deste app, com seus próprios perfis e suporte a 32 bits: adicione-o lá.</string>
+    <string name="tdx_switch1_go">Adicionar no Switch 1</string>
+    <string name="tdx_add_here">Adicionar aqui mesmo assim</string>
+    <string name="tdx_untested_title">Não é um jogo testado</string>
+    <string name="tdx_untested_body">%1$s (%2$s) não é um dos jogos de Switch 2 para os quais este app foi feito e testado. Ele ainda pode tentar com suas configurações gerais, mas o jogo pode não iniciar ou aparecer com erros.</string>
+    <string name="tdx_add_anyway">Importar mesmo assim</string>
 </resources>

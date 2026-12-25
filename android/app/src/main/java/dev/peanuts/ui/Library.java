@@ -1462,7 +1462,7 @@ public final class Library {
                     : " have not been tested on Android yet: they may not start, may crash or may draw wrongly.");
         }
         new Sheet(a).setTitle(total == 1 ? "Build 1 game?" : "Build " + total + " games?").setMessage(m)
-                .setPositiveButton(untested.isEmpty() ? "Build all" : "Build anyway", (d, w) -> {
+                .setPositiveButton(untested.isEmpty() ? "Build all" : "Build anyway", (d, w) -> dev.nxnative.android.ApkGate.ask(a, null, () -> {   // 3DECKER-NX: ApkGate: one message for all of them
                     for (LibraryScanner.Title t : untested) BuildWarn.answered(a, t.titleId, -1);
                     List<LibraryScanner.Title> all = new ArrayList<>(need);
                     all.addAll(stale);
@@ -1475,7 +1475,7 @@ public final class Library {
                         askNotify();
                         filter = BUILDING; focusGrid = true; animateNext = true; render();
                     }
-                })
+                }))
                 .setNegativeButton("Cancel", null).setOnDismissListener(d -> buildAllRun = null).show();
     }
 
@@ -4100,6 +4100,10 @@ public final class Library {
      */
     void resumeBuild(LibraryScanner.Title t) {
         if (t == null) { Haptics.play(anchor(), Haptics.Word.REJECT); Toasts.makeText(a, "Open the game from Home to resume it.", Toast.LENGTH_LONG).show(); return; }
+        dev.nxnative.android.ApkGate.ask(a, t.titleId, () -> resumeBuildAsked(t));   // 3DECKER-NX: this phone cannot run it with this APK: said first (ApkGate); Quick update comes here too
+    }
+
+    private void resumeBuildAsked(LibraryScanner.Title t) {
         if (GameSheet.differs(a, t)) { GameSheet.importAgain(a, this, t, CompanionPort.forTitle(catalog, t.titleId), null); return; }   // what goes in was changed since (issue #867)
         GameSheet.State s = GameSheet.resumeState(a, t, CompanionPort.forTitle(catalog, t.titleId));
         String why = startBuild(s);

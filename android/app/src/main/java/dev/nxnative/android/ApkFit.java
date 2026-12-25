@@ -34,6 +34,34 @@ final class ApkFit {
                 "If you try anyway, the game will most likely close at the start."};
     }
 
+    /**
+     * What stops a Switch game on this phone, told before a Prepare (ApkGate): "legacy" / "mali" (forOldAndroid), "mali-gpu" (the Legacy or the standard APK on a Mali or
+     * PowerVR GPU), or for a Switch 2 game "android13" / "snapdragon" (no other APK runs it there). null: the game can run, or nothing says that it cannot.
+     * placedMaps: a driver the player picked, or what a readiness check read, may give that GPU the placed memory maps this APK's engine needs (PanVK)
+     */
+    static String prepareNeed(String flavor, int sdk, boolean maliGpu, boolean placedMaps, boolean switch2) {
+        String apk = forOldAndroid(flavor, sdk, maliGpu);
+        if (apk != null) return switch2 ? "android13" : apk;
+        if (!maliGpu || placedMaps || "mali".equals(flavor)) return null;
+        return switch2 ? "snapdragon" : "mali-gpu";
+    }
+
+    /** Whether another APK runs the game, so its page is offered */
+    static boolean otherApk(String need) { return !"android13".equals(need) && !"snapdragon".equals(need); }
+
+    static String prepareTitle(String need) { return otherApk(need) ? title("mali-gpu".equals(need) ? "mali" : need) : "This phone cannot run Switch 2 games"; }
+
+    static String[] prepareText(String need) {
+        String go = "You can still prepare it, for another phone for example, but on this phone the game will most likely not start.";
+        if ("android13".equals(need)) return new String[] {"This phone has Android 12. Switch 2 games need Android 13 or later, and no other APK changes that.", go};
+        if ("snapdragon".equals(need)) return new String[] {"Switch 2 games need a Snapdragon (Adreno) GPU, and this phone has another one. No other APK changes that.", go};
+        if ("mali-gpu".equals(need)) return new String[] {"The APK you have is made for Snapdragon (Adreno) GPUs. The Mali APK is the one made for this phone's GPU.", text("mali")[1], go};
+        return new String[] {text(need)[0], text(need)[1], go};
+    }
+
+    /** Once a day, whatever the game: last and today are days since 1970, last -1 when it was never shown */
+    static boolean prepareDue(long last, long today) { return last != today; }
+
     static boolean standardFits(String flavor, String gpu, int sdk) {
         if (!"legacy".equals(flavor) && !"mali".equals(flavor) || gpu == null || sdk < 33) return false;
         Matcher m = ADRENO.matcher(gpu);

@@ -5881,6 +5881,12 @@ On the release page, get the APK with "legacy" in its name and install it over t
 This phone has Android 12. In the APK you have, Switch games need Android 13; the Mali APK runs them on Android 12.	Este teléfono tiene Android 12. En la APK que tienes, los juegos de Switch necesitan Android 13; la APK Mali los corre en Android 12.
 On the release page, get the APK with "mali" in its name and install it over this app: your games and saves stay.	En la página de versiones, baja la APK que dice "mali" en el nombre e instálala encima de esta app: tus juegos y partidas se quedan.
 If you try anyway, the game will most likely close at the start.	Si pruebas de todos modos, lo más probable es que el juego se cierre al empezar.
+Prepare anyway	Preparar de todos modos
+This phone cannot run Switch 2 games	Este teléfono no puede correr juegos de Switch 2
+You can still prepare it, for another phone for example, but on this phone the game will most likely not start.	Puedes prepararlo de todos modos, por ejemplo para otro teléfono, pero en este lo más probable es que el juego no arranque.
+This phone has Android 12. Switch 2 games need Android 13 or later, and no other APK changes that.	Este teléfono tiene Android 12. Los juegos de Switch 2 necesitan Android 13 o más nuevo, y ninguna otra APK cambia eso.
+Switch 2 games need a Snapdragon (Adreno) GPU, and this phone has another one. No other APK changes that.	Los juegos de Switch 2 necesitan una GPU Snapdragon (Adreno), y este teléfono tiene otra. Ninguna otra APK cambia eso.
+The APK you have is made for Snapdragon (Adreno) GPUs. The Mali APK is the one made for this phone's GPU.	La APK que tienes está hecha para GPU Snapdragon (Adreno). La APK Mali es la que está hecha para la GPU de este teléfono.
 The standard APK on Android 12, whose Vulkan loader is 1.1: the Switch engine needs 1.3 and did not start.	La APK estándar en Android 12, cuyo cargador de Vulkan es 1.1: el motor de Switch necesita 1.3 y no arrancó.
 This phone's GPU driver does not have the Vulkan the game needs, so the game could not start.	El driver de GPU de este teléfono no tiene el Vulkan que el juego necesita, así que el juego no pudo empezar.
 Vulkan did not start as the replay needs (the FATAL line says what was missing), and the host ended the run.	Vulkan no arrancó como lo necesita el motor gráfico (la línea FATAL dice qué faltaba), y la app terminó el juego.

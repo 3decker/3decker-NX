@@ -55,20 +55,22 @@ final class Ondevice {
     static View queueButton() { return panel.queueButton; }
 
     /** Prepare the dump (MainActivity's Add game, a game card's Prepare again): checked off the main thread, then asked before anything is written */
-    static void prepare(MainActivity a, File dump, boolean again) { if (panel != null && panel.a == a) panel.picked(dump, false, null, again); }
+    static void prepare(MainActivity a, File dump, boolean again) { S2Hooks.prepare(a, null, () -> { if (panel != null && panel.a == a) panel.picked(dump, false, null, again); }); }   // 3DECKER-NX: S2Hooks.prepare: this phone cannot run it: said first
 
     /**
      * Prepare program n of a dump folder (MainActivity.launch: the player picked the Switch 2 Edition, program 1, and this APK has no profile of it nor a pack):
      * the generic host's job for that program (DumpCheck with program n, pack_android.py --program n), started without a question as Add game starts an unlisted
      * game's. Its pack goes to the app's packs/&lt;program n's ID&gt;-&lt;build&gt;, where Edition.forPlay finds it; the game's card stays the game's (addGame)
      */
-    static void prepareProgram(MainActivity a, File dump, int program) { if (panel != null && panel.a == a) panel.picked(dump, true, null, false, false, false, program); }
+    static void prepareProgram(MainActivity a, File dump, int program) { S2Hooks.prepare(a, null, () -> { if (panel != null && panel.a == a) panel.picked(dump, true, null, false, false, false, program); }); }
 
     /** Prepare asked for the shaders (the game page's Update shaders, Build all): as {@link #prepare}, with "Also build all shaders now" ticked when a code update comes first */
     static void prepareShaders(MainActivity a, File dump, boolean again) {
-        if (panel == null || panel.a != a) return;
-        panel.wantShaders = true;
-        panel.picked(dump, false, null, again);
+        S2Hooks.prepare(a, null, () -> {
+            if (panel == null || panel.a != a) return;
+            panel.wantShaders = true;
+            panel.picked(dump, false, null, again);
+        });
     }
 
     /** Shaders a delta update of this pack translates (the profile's manifest rows for the pack's older libraries, ShaderLibs.toTranslate), -1 when the manifest has none of them */
@@ -735,7 +737,7 @@ final class Ondevice {
         if (result != MainActivity.RESULT_OK || data == null || data.getData() == null || panel == null || panel.a != a) return true;
         String path = PathUtil.treeToPath(data.getData());
         if (path == null) a.error(Tx.s(R.string.err_folder_not_on_storage, data.getData()));
-        else panel.picked(new File(path), false, null);
+        else S2Hooks.prepare(a, null, () -> { if (panel != null && panel.a == a) panel.picked(new File(path), false, null); });
         return true;
     }
 
@@ -1557,7 +1559,8 @@ final class Ondevice {
             String missing = Profile.missing(job.titleId(), job.name());
             if (missing != null) { a.error(missing); return; }   // the button is hidden then; a click queued before it was is answered the same way
             if (a.needAccess(job.dump())) return;
-            startService(job);
+            Job j = job;
+            S2Hooks.prepare(a, j.titleId(), () -> { if (job == j) startService(j); });
         }
 
         void play() {

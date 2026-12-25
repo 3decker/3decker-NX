@@ -69,6 +69,10 @@ final class S2 {
             java.util.function.BiConsumer<Activity, String[]> request = S2::requestGame;
             Class.forName(HOOKS).getField("requestGame").set(null, request);
         } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no request hook: " + e); }
+        try {   // Before a Prepare there: this phone cannot run Switch 2 games (ApkGate); a module made before it has no such field
+            java.util.function.BiConsumer<Activity, Object[]> prepare = (act, x) -> ApkGate.ask(act, (Boolean) x[0], true, (Runnable) x[1]);
+            Class.forName(HOOKS).getField("prepare").set(null, prepare);
+        } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no prepare hook: " + e); }
     }
 
     /**

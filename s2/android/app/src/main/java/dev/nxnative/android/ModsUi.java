@@ -70,8 +70,10 @@ final class ModsUi {
                     Pack normal = Pack.read(new File(g.packDir));
                     ModVariant variant = new ModVariant(a, g, normal, code);
                     if (w == build) {
-                        a.startForegroundService(Job.ModBuildService.intent(a, g, variant));
-                        Toast.makeText(a, Tx.s(R.string.prepare_starting), Toast.LENGTH_SHORT).show();
+                        S2Hooks.prepare(a, g.titleId, () -> {
+                            a.startForegroundService(Job.ModBuildService.intent(a, g, variant));
+                            Toast.makeText(a, Tx.s(R.string.prepare_starting), Toast.LENGTH_SHORT).show();
+                        });
                     } else if (variant.ready()) {
                         a.launch(new Game(g.titleId, g.name, g.gameDir, variant.pack.getPath()));
                     } else a.error(Tx.s(R.string.mods_build_first));

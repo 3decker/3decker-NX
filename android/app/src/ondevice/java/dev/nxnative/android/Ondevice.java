@@ -52,7 +52,8 @@ public final class Ondevice {
     }
 
     /** Prepare the dump (MainActivity's Add game, a game card's Prepare again): checked off the main thread, then asked before anything is written */
-    static void prepare(MainActivity a, File dump, boolean again) { if (dev.peanuts.ui.Library.queuePrepare(a, dump)) return; if (panel != null && panel.a == a) panel.picked(dump, false, null, again); }   // PEANUTS: while the library builds, its build queue takes this Prepare (issue #348)
+    static void prepare(MainActivity a, File dump, boolean again) { ApkGate.ask(a, null, () -> prepareAsked(a, dump, again)); }   // 3DECKER-NX: this phone cannot run it with this APK: said first
+    private static void prepareAsked(MainActivity a, File dump, boolean again) { if (dev.peanuts.ui.Library.queuePrepare(a, dump)) return; if (panel != null && panel.a == a) panel.picked(dump, false, null, again); }   // PEANUTS: while the library builds, its build queue takes this Prepare (issue #348)
 
     /** Shaders a delta update of this pack translates (the profile's manifest rows for the pack's older libraries, ShaderLibs.toTranslate), -1 when the manifest has none of them */
     static int deltaShaders(File packDir, String titleId) { return Pack.deltaShaders(packDir, titleId); }
@@ -157,7 +158,7 @@ public final class Ondevice {
         if (result != MainActivity.RESULT_OK || data == null || data.getData() == null || panel == null || panel.a != a) return true;
         String path = PathUtil.treeToPath(data.getData());
         if (path == null) a.error("That folder is not on this phone's storage (" + data.getData() + ").");
-        else panel.picked(new File(path), false, null);
+        else ApkGate.ask(a, null, () -> { if (panel != null && panel.a == a) panel.picked(new File(path), false, null); });
         return true;
     }
 
@@ -763,7 +764,8 @@ public final class Ondevice {
             String missing = Profile.missing(job.titleId(), job.name());
             if (missing != null) { a.error(missing); return; }   // the button is hidden then; a click queued before it was is answered the same way
             if (a.needAccess(job.dump())) return;
-            startService(job);
+            Job j = job;
+            ApkGate.ask(a, j.titleId(), () -> { if (job == j) startService(j); });
         }
 
         void play() {

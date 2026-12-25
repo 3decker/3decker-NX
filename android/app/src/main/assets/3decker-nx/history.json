@@ -2726,6 +2726,28 @@
    "area": "ajustes"
   },
   {
+   "id": "1.8.1-app-aviso-antes-de-preparar",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si tu teléfono no puede correr el juego con la APK que tienes, la app te lo dice antes de preparar, no después de la espera: qué APK necesitas, con un botón para abrir la página. Sale una vez al día, también con Preparar todo y con la actualización rápida, y puedes preparar de todos modos.",
+    "pt": "Se o seu celular não pode rodar o jogo com o APK que você tem, o app avisa antes de preparar, não depois da espera: qual APK você precisa, com um botão para abrir a página. Aparece uma vez por dia, também em Preparar todos e na atualização rápida, e você pode preparar mesmo assim.",
+    "en": "If your phone cannot run the game with the APK you have, the app says so before preparing, not after the wait: which APK you need, with a button to open the page. It shows once a day, also for Build all and Quick update, and you can prepare anyway."
+   },
+   "area": "app",
+   "reports": [
+    756,
+    769,
+    771
+   ]
+  },
+  {
    "id": "1.8.1-app-android-12-apk-legacy",
    "version": "1.8.1",
    "date": "-",
