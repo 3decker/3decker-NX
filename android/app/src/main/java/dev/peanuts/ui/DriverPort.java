@@ -116,6 +116,15 @@ final class DriverPort {
 
     static void consolePick(Context c, String console, String value) { ConsoleDrivers.pick(c, console, value); }
 
+    /** Whether "Use it in the other consoles too" is offered for the picked driver, and what a share finds and does (ConsoleDrivers); all but the first off the main thread */
+    static boolean canShare(Context c, Driver d) { return d != null && ConsoleDrivers.canShare(c, d.info); }
+    static boolean shareFits(String console) { return ConsoleDrivers.loaderFits(console); }
+    /** 0 the console may take it, 1 it has it already, 2 it has the player's own choice */
+    static int shareState(Context c, String console, Driver d) { return ConsoleDrivers.shareState(c, console, d.dir.getName()); }
+    static List<String> share(Context c, Driver d, List<String> consoles) throws IOException { return ConsoleDrivers.share(c, d.dir.getName(), consoles); }
+    static List<String> shared(Context c) { return ConsoleDrivers.shared(c); }
+    static void unshare(Context c) { ConsoleDrivers.unshare(c); }
+
     /** The download sources: { GitHub owner/name, label } */
     static String[][] sources() { return DriverFetch.REPOS; }
 

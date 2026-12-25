@@ -233,6 +233,77 @@ public final class DriverActivity extends Activity {
             r.addView(chevron());
             list.addView(r);
         }
+        share(list, all, drivers);
+    }
+
+    /** Under the consoles' rows: the picked driver for the others too (only where the player never chose one), and the way back. Nothing changes without a tap */
+    private void share(LinearLayout list, List<String> all, List<DriverPort.Driver> drivers) {
+        try {
+            File app = DriverPort.selected(this);
+            DriverPort.Driver d = app == null ? null : pickedDriver(drivers, app.getName());
+            if (DriverPort.canShare(this, d)) {
+                LinearLayout r = row(Lang.pick(this, "Use " + d.name + " in the other consoles too", "Usar " + d.name + " también en las otras consolas", "Usar " + d.name + " também nos outros consoles"),
+                        Lang.pick(this, "You pick which ones. A console where you already chose a driver keeps it.", "Tú eliges en cuáles. Una consola donde ya elegiste un driver lo conserva.",
+                                "Você escolhe em quais. Um console onde você já escolheu um driver fica com ele."), v -> offerShare(d, all));
+                r.addView(chevron());
+                list.addView(r);
+            }
+            List<String> on = DriverPort.shared(this);
+            if (!on.isEmpty()) list.addView(row(Lang.pick(this, "Undo the shared driver", "Deshacer el driver compartido", "Desfazer o driver compartilhado"),
+                    Lang.pick(this, "Goes back to how it was in: ", "Vuelve a como estaba en: ", "Volta a como estava em: ") + labels(on) + ".",
+                    v -> offMain(() -> DriverPort.unshare(getApplicationContext()), this::render)));
+        } catch (RuntimeException e) { Log.w(TAG, "shared driver: " + e); }
+    }
+
+    private static String labels(List<String> consoles) {
+        StringBuilder s = new StringBuilder();
+        for (String k : consoles) s.append(s.length() > 0 ? ", " : "").append(DriverPort.consoleLabel(k));
+        return s.toString();
+    }
+
+    /** Work that reads the emulators' files, then the page's part when it still shows */
+    private void offMain(Runnable work, Runnable then) {
+        new Thread(() -> {
+            try { work.run(); } catch (RuntimeException e) { Log.w(TAG, "shared driver: " + e); }
+            ui.post(() -> { if (!isFinishing() && !isDestroyed()) then.run(); });
+        }, "driver-share").start();
+    }
+
+    private void offerShare(DriverPort.Driver d, List<String> all) {
+        List<String> free = new ArrayList<>(), own = new ArrayList<>(), old = new ArrayList<>();
+        offMain(() -> {
+            for (String k : all) {
+                int s = DriverPort.shareState(this, k, d);
+                if (s == 0) (DriverPort.shareFits(k) ? free : old).add(k); else if (s == 2) own.add(k);
+            }
+        }, () -> {
+            StringBuilder m = new StringBuilder();
+            if (free.isEmpty()) m.append(Lang.pick(this, "No other console can take it now.", "Ahora ninguna otra consola puede tomarlo.", "Agora nenhum outro console pode usá-lo."));
+            else m.append(Lang.pick(this, "It is used from each console's next start, where it draws with Vulkan. We have not tried every driver in every console: if one looks worse, undo it here.",
+                    "Se usa desde el próximo inicio de cada consola, donde dibuja con Vulkan. No hemos probado cada driver en cada consola: si alguna se ve peor, deshazlo aquí.",
+                    "É usado a partir do próximo início de cada console, onde desenha com Vulkan. Não testamos cada driver em cada console: se algum ficar pior, desfaça aqui."));
+            if (!own.isEmpty()) m.append("\n\n").append(Lang.pick(this, "They keep the driver you chose: ", "Conservan el driver que elegiste: ", "Ficam com o driver que você escolheu: ")).append(labels(own)).append('.');
+            if (!old.isEmpty()) m.append("\n\n").append(Lang.pick(this, "Left out before Android 13, where a custom driver may close them: ", "Quedan fuera antes de Android 13, donde un driver propio puede cerrarlas: ",
+                    "Ficam de fora antes do Android 13, onde um driver próprio pode fechá-los: ")).append(labels(old)).append('.');
+            Sheet sheet = new Sheet(this);
+            sheet.setTitle(Lang.pick(this, "Use " + d.name + " also in", "Usar " + d.name + " también en", "Usar " + d.name + " também em")).setMessage(m);
+            if (free.isEmpty()) { sheet.setNegativeButton(Lang.any(this, "OK"), null).show(); return; }
+            CharSequence[] items = new CharSequence[free.size()];
+            boolean[] on = new boolean[items.length];
+            for (int i = 0; i < items.length; i++) {
+                boolean emu = DriverPort.consoleEmulator(free.get(i)) != null;
+                on[i] = emu;   // Switch 2 has a working default of the app's: only when the player ticks it
+                items[i] = DriverPort.consoleLabel(free.get(i)) + (emu ? "" : Lang.pick(this, " (now: the Turnip the app carries)", " (ahora: el Turnip que trae la app)", " (agora: o Turnip que vem no app)"));
+            }
+            sheet.setMultiChoiceItems(items, on, (x, w, c) -> on[w] = c)
+                    .setPositiveButton(Lang.pick(this, "Use it there", "Usarlo ahí", "Usar neles"), (x, w) -> {
+                        List<String> want = new ArrayList<>();
+                        for (int i = 0; i < on.length; i++) if (on[i]) want.add(free.get(i));
+                        offMain(() -> {
+                            try { DriverPort.share(getApplicationContext(), d, want); } catch (IOException e) { Log.w(TAG, "shared driver: " + e); }
+                        }, this::render);
+                    }).setNegativeButton(Lang.any(this, "Cancel"), null).show();
+        });
     }
 
     /** What a console's pick reads as: its default's name, System or the driver's */

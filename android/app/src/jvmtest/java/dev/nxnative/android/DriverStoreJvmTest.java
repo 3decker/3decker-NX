@@ -149,6 +149,18 @@ public final class DriverStoreJvmTest {
         check(DriverStore.pending(null, null) == null && DriverStore.pending(null, "x") == null, "no pick: the emulator's own setting, never touched");
         check("x".equals(DriverStore.pending("x", null)) && "x".equals(DriverStore.pending("x", "y")), "a new pick is applied");
         check(DriverStore.pending("x", "x") == null, "an applied pick is not applied again");
+        // one driver for the other consoles too: only where the player never chose one; an undo leaves each as it was
+        int free = DriverStore.FREE, same = DriverStore.SAME, own = DriverStore.OWN;
+        check(DriverStore.shareState(null, "x", false, false, null) == free, "never chosen: may take it");
+        check(DriverStore.shareState(null, "x", true, false, null) == own, "chosen in the emulator's own screen: kept");
+        check(DriverStore.shareState("y", "x", false, false, "y") == own && DriverStore.shareState(":system", "x", false, false, null) == own, "chosen here, System too: kept");
+        check(DriverStore.shareState("x", "x", true, false, "x") == same, "has it already");
+        check(DriverStore.shareState(":system", "x", false, true, ":system") == free && DriverStore.shareState(":system", "x", true, true, null) == free, "after an undo, taken by the emulator or not yet");
+        check(DriverStore.shareState(":system", "x", true, true, ":system") == own, "after an undo the player picked one in the emulator");
+        check(DriverStore.unshared("x", "x", false, false, ":system") == null, "undone before the emulator took it: as before");
+        check(":system".equals(DriverStore.unshared("x", "x", true, true, ":system")), "undone after: the app's driver is taken out");
+        check(DriverStore.unshared("x", "x", true, false, ":system") == null, "undone after the player picked another in the emulator: that one stays");
+        check("y".equals(DriverStore.unshared("y", "x", true, true, ":system")), "undone after another pick here: that pick stays");
 
         // a name map for the pickers' values
         Map<String, String> r = new HashMap<>();

@@ -61,6 +61,10 @@ The app's one driver store (`files/gpu_drivers/`, `ConsoleDrivers`) serves Azaha
 names the library), so a driver picked for 3DS in the app's GPU driver page is hard-linked there (a copy when a link cannot be made) at the `:n3ds`
 process's start. A driver installed in Azahar's own screen keeps working and stays until the player picks again in the app.
 
+**At the next rebuild of the AAR:** hide liblinkernsbypass's libdl-named symbols, as `dm/third_party/libadrenotools/lib/linkernsbypass/android_linker_ns.h` does (`LINKERNSBYPASS_HIDDEN`,
+commit 0565cfed0). The AAR's `libhook_impl_3ds.so` still exports `android_get_exported_namespace` as data (read with `llvm-nm -D`), which on Android 11 made every custom driver
+crash in the Switch engine (GitHub #1). Not seen here yet; until then the app does not offer to share a driver with this console below Android 13.
+
 ## Report this game in the in-game menu
 
 Not in the patch: the app adds the item (`dev.nxnative.android.EmuMenus`, in the `:n3ds` process) to the `in_game_menu` NavigationView, before

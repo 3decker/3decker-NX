@@ -58,6 +58,9 @@ The app's one driver store (`files/gpu_drivers/`, `ConsoleDrivers`) serves Cemu 
 and copies the library itself, so a driver picked for Wii U in the app's GPU driver page is given as the store's folder, at the start of `:wiiu` and
 `:wiiu_emu`. Its `customDrivers/` folder is taken into the store once and left in place (its own screen and game profiles may name it).
 
+**At the next rebuild of the AAR:** hide liblinkernsbypass's libdl-named symbols too (android/3dslib/README.md, "GPU drivers"): `libhook_impl_wiiu.so` and
+`libCemuAndroid.so` still export them.
+
 ## Spanish and Portuguese
 
 Cemu's Android screens translate their texts with gettext (`tr("…")`, `common/ui/localization/Translation.kt`): a language is offered in Cemu's
