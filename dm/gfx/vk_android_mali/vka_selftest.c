@@ -8,7 +8,6 @@
 #include "vk_android.h"
 #include "vka_capture.h"
 #include "vka_bc_dec.h"
-#include "vka_bc_alias.h"
 #include "vka_selftest_spv.h"
 #include "vka_selftest_rt_spv.h"
 #include "../nvn/nvn_mtl.h"
