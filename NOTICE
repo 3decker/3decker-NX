@@ -171,6 +171,7 @@ nnMain entered with argc and argv (dm/host/main.c, s2/dm/host/main.c): Peanuts N
 A texture initialized again leaves the list of followed textures (s2/dm/gfx/nvn/hle_nvn.c, vka_tex.c mtl_tex_release): Peanuts Native 25ea87c6 by thehobbit85, GPL-3.0
 HOME button protection kept per npad (dm/host/hle_hid.c, t_hid.c): Peanuts Native 358f3aa4 (pull request #3583) by Filip722, GPL-3.0; the Joy-Con pair for a game without
 full-key support (the same files): Peanuts Native's open pull request #2249, 238839b6 by Steven (stiben7), GPL-3.0
+Swipe on the right stick by the finger's speed (StickFloat.java, TouchControls.java, their test): Peanuts Native abf27483 by thehobbit85, GPL-3.0
 How many samples an AAC packet gives when SBR is implicit (dm/host/aac_asc.h, s2/dm/host/aac_asc.h, their test): Swap2-Native d9df7fb, pull request #43,
 MIT, under the MIT notice preserved below; the rule is Banana Native's eb08d240
 Symbol lookup by a module's base address (guest_module_sym in loader.c, hle_ro.c, both hosts): nxnative pull request #3023 (https://github.com/seedds/nxnative),

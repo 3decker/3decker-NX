@@ -1,0 +1,9 @@
+games	-
+area	controles
+kind	controles
+status	en prueba
+tier	todas
+es	Mover la cámara deslizando el dedo (modo Deslizar de la palanca derecha) ahora va igual en pantallas de 60, 90, 120 o 144 Hz, y mover la otra palanca ya no la frena. En pantallas rápidas puede ir más deprisa que antes: ajusta la sensibilidad si hace falta. Falta probarlo en un teléfono.
+pt	Mover a câmera deslizando o dedo (modo Deslizar do analógico direito) agora fica igual em telas de 60, 90, 120 ou 144 Hz, e mover o outro analógico não a freia mais. Em telas rápidas pode ficar mais veloz que antes: ajuste a sensibilidade se precisar. Falta testar em um celular.
+en	Turning the camera by swiping (the right stick in Swipe mode) now feels the same on 60, 90, 120 or 144 Hz screens, and moving the other stick no longer slows it. On fast screens it may turn faster than before: change the sensitivity if needed. Not tried on a phone yet.
+source	Peanuts Native abf27483; StickFloatJvmTest
