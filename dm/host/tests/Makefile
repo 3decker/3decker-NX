@@ -138,6 +138,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_nvn_cmdmem
 	$(B)/t_nvn_dirty_shared
 	$(B)/t_android_rtown
+	$(B)/t_android_again
 	$(B)/t_hle_note
 # PEANUTS: #807, empty-pool command memory grants
 	$(B)/t_nvn_cmdarena
@@ -726,6 +727,10 @@ run: $(B)/t_nvn_dirty_shared
 $(B)/t_android_rtown: t_android_rtown.c $(VKA)/vka_rtown.h ../../gfx/nvn/nvn_obj.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I../../gfx/nvn -I../../gfx/nvn/include -o $@ t_android_rtown.c
 run: $(B)/t_android_rtown
+# 3DECKER-NX: driver calls without memory made again, a wait that ran into its timeout told from a lost device (vka_again.h), with a driver that fails
+$(B)/t_android_again: t_android_again.c $(VKA)/vka_again.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -o $@ t_android_again.c
+run: $(B)/t_android_again
 # 3DECKER-NX: what a report shows of a game that waits (hle_note.c)
 $(B)/t_hle_note: t_hle_note.c ../hle_note.c ../hle_note.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -o $@ t_hle_note.c -lpthread

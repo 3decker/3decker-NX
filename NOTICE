@@ -220,6 +220,8 @@ Write tracking of memory that several pools hold (nvn_dirty.c in dm/gfx/nvn and 
 nxnative e3f735258 (https://github.com/seedds/nxnative) by seedds, both under the MIT notices preserved below
 Render targets kept between submissions as copies (vka_rtown.h and vka_exec.c in the three Vulkan trees, t_android_rtown.c): the fault and its cause from Peanuts Native
 c7e53ebcc by JohnnyM93, GPL-3.0; the code is this project's own
+Driver calls without memory made again, and a semaphore wait that ran into its timeout told from a lost device (vka_again.h, vka_dev.c, t_android_again.c): after Peanuts
+Native 097110815 and df1e881ef by davdxpx, GPL-3.0
 A completed wait keeps its result when the handle closes (s2/dm/host/hle_thread.c): Peanuts Native f9d8e064 by Filip Michalski (Filip722), GPL-3.0
 The display resolution change event clears itself (s2/dm/host/hle_oe.c, t_oe.c): Peanuts Native 0763cf62 by SennNova, GPL-3.0
 The picked save folder of a collection's game (SavePick.java in both modules, Folders, GameActivity): Peanuts Native 3af28cb9 by UrDone4 and c4e8254d by davdxpx, GPL-3.0

@@ -167,6 +167,8 @@ static void desc_lock_install(const char *driver_name) {
 }
 // PEANUTS end
 #include "vka_need.h"   // 3DECKER-NX: VSTOP, vka_need_up
+#define VKA_AGAIN_VK
+#include "vka_again.h"
 // 3DECKER-NX begin: from Swap2 Native 51b2fd2 by seedds (MIT; LICENSE and NOTICE), without its table of the driver's own ranges, which this tree has not.
 // Arm's own Mali driver prints its GPU faults to the standard output and goes on, often without VK_ERROR_DEVICE_LOST (vka_mali_fault.h). That output is the log file
 // (nxlaunch.c log_open), so a thread reads the log's new bytes ten times a second through a descriptor of its own and names the placed segment at the address of each fault.
@@ -561,6 +563,7 @@ static int init_once(void) {
                  V.astc_ldr, !!(V.astc_caps & VKA_ASTC_4X4), !!(V.astc_caps & VKA_ASTC_6X6), !!(V.astc_caps & VKA_ASTC_8X8));
     }
     vk.vkGetDeviceQueue(V.dev, V.qf, 0, &V.q);
+    vka_again_install();   // calls without memory are made again; a wait that ran out is no lost device
     if (x_ph && fph.queuePerfHint) V.perf_hint = (void *)vk.vkGetDeviceProcAddr(V.dev, "vkQueueSetPerfHintQCOM");
     VLOG("GPU clock floor (VK_QCOM_queue_perf_hint): %s", V.perf_hint ? "available (DM_VK_GPU_FLOOR)" : x_ph ? "extension without the feature" : "not on this device");
     vka_kgsl_after(V.perf_hint != NULL);
@@ -1019,8 +1022,8 @@ static VkResult submit_x(VkCommandBuffer cb, uint64_t signal, uint32_t nwait, co
     VkTimelineSemaphoreSubmitInfo ti = {VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO, .waitSemaphoreValueCount = nwait, .pWaitSemaphoreValues = wv, .signalSemaphoreValueCount = ns, .pSignalSemaphoreValues = sv};
     VkSubmitInfo si = {VK_STRUCTURE_TYPE_SUBMIT_INFO, .pNext = &ti, .waitSemaphoreCount = nwait, .pWaitSemaphores = ws, .pWaitDstStageMask = wst,
                        .commandBufferCount = cb ? 1 : 0, .pCommandBuffers = &cb, .signalSemaphoreCount = ns, .pSignalSemaphores = sig};
-    VkResult r = vka_hung() ? VK_ERROR_DEVICE_LOST : vk.vkQueueSubmit(V.q, 1, &si, hf && !fence ? hf : fence);
-    if (!r && hf && fence) { VkSubmitInfo e = {VK_STRUCTURE_TYPE_SUBMIT_INFO}; r = vk.vkQueueSubmit(V.q, 1, &e, hf); }   // the caller's fence and then the host signal's (an empty submission after it)
+    VkResult r = vka_hung() ? VK_ERROR_DEVICE_LOST : vka_submit_again(V.q, &si, hf && !fence ? hf : fence);
+    if (!r && hf && fence) { VkSubmitInfo e = {VK_STRUCTURE_TYPE_SUBMIT_INFO}; r = vka_submit_again(V.q, &e, hf); }   // the caller's fence and then the host signal's (an empty submission after it)
     if (hf) tls_queued(V.tl, signal, hf, r);
     g_qs_lock_ns += t1 - t0; g_qs_call_ns += now_ns() - t1; g_qs_n++;
     if (!r && signal > V.tl_queued) __atomic_store_n(&V.tl_queued, signal, __ATOMIC_RELEASE);
@@ -1436,6 +1439,20 @@ static void sblk_trim(uint64_t done, uint64_t udone) {
         } else { if (id) idle += b->size; pp = &b->next; }
     }
 }
+// A staging block that could not be made (under g_smu): every idle block goes back to the driver and a block of just this size is asked for, then twice more, 50 ms apart
+// (the GPU's work ends meanwhile). After it failed to the end, no such wait for a second: a frame asks many times
+static sblk *sblk_again(VkDeviceSize n) {
+    static uint64_t failed; sblk *b = NULL; int full = failed && now_ns() - failed < 1000000000ull;
+    for (int i = 0; i < (full ? 1 : 3) && !b && !vka_hung(); i++) {
+        if (i) { struct timespec ts = {0, 50000000}; nanosleep(&ts, NULL); }
+        uint64_t done = vka_done(), udone = up_done();
+        for (sblk **pp = &g_busy; *pp;) { sblk *o = *pp; if (sblk_idle(o, done, udone)) { *pp = o->next; vk.vkUnmapMemory(V.dev, o->mem); vk.vkDestroyBuffer(V.dev, o->buf, NULL); vk.vkFreeMemory(V.dev, o->mem, NULL);
+            atomic_fetch_sub(&g_scratch_bytes, o->size); atomic_fetch_sub(&g_scratch_n, 1); free(o); } else pp = &o->next; }
+        b = sblk_new((n + 0xFFFF) & ~(VkDeviceSize)0xFFFF);
+    }
+    if (b) { if (failed) failed = 0; } else if (!full) failed = now_ns();
+    return b;
+}
 int vka_scratch(VkDeviceSize n, VkDeviceSize align, vka_span *out) {
     if (!align) align = 16;
     int c = vka_scr_up ? 1 : 0;
@@ -1449,7 +1466,7 @@ int vka_scratch(VkDeviceSize n, VkDeviceSize align, vka_span *out) {
         b = NULL; if (best) { b = *best; *best = b->next; }
         sblk_trim(done, udone);
         if (!b) b = sblk_new(n > (16u << 20) ? (n + 0xFFFF) & ~(VkDeviceSize)0xFFFF : 16u << 20);
-        if (!b) { pthread_mutex_unlock(&g_smu); return 0; }
+        if (!b && !(b = sblk_again(n))) { pthread_mutex_unlock(&g_smu); return 0; }
         b->used = 0; b->up = c; b->next = g_open[c]; g_open[c] = b; o = 0;
     }
     b->used = o + n; *out = (vka_span){b->buf, b->ptr + o, o};
@@ -1547,7 +1564,7 @@ void vka_up_flush(void) {
     if (!r) {
         vks_queue_locked(&nw, ws, wv, wst);
         ti.waitSemaphoreValueCount = nw; ti.pWaitSemaphoreValues = wv; si.waitSemaphoreCount = nw; si.pWaitSemaphores = ws; si.pWaitDstStageMask = wst;
-        r = vka_hung() ? VK_ERROR_DEVICE_LOST : vk.vkQueueSubmit(V.q, 1, &si, hf);
+        r = vka_hung() ? VK_ERROR_DEVICE_LOST : vka_submit_again(V.q, &si, hf);
     }
     if (hf) tls_queued(g_utl, v, hf, r);
     pthread_mutex_unlock(&V.qmu);
