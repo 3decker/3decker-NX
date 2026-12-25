@@ -4,6 +4,7 @@
 >
 > - Only the update 1.1.0 (`v65536`) is accepted.
 > - It has only been played with a Turnip driver; its author advises the fixed 30 fps for a steadier pace.
+> - 3DECKER-NX: `baseline` 4 instead of the author's 3, for the surface caps Super Mario Galaxy needs: a player's Pikmin 1 closed at the start on that check (report #1136). Not run on a phone yet.
 
 ## Status
 

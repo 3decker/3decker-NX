@@ -1,0 +1,9 @@
+games	0100AA80194B0000 0100D680194B2000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	1136
+es	No deberían cerrarse al abrirlos: el juego pide 2 imágenes para la pantalla y se detenía si el teléfono decía que el mínimo eran 3. Ahora recibe la misma respuesta que en la consola, como Super Mario Galaxy. Todavía no se ha probado en un teléfono.
+pt	Não devem mais fechar ao abrir: o jogo pede 2 imagens para a tela e parava se o celular dizia que o mínimo eram 3. Agora recebe a mesma resposta que no console, como Super Mario Galaxy. Ainda não foi testado em um celular.
+en	They should no longer close as they open: the game asks for 2 screen images and stopped when the phone said the minimum was 3. It now gets the same answer as on the console, as Super Mario Galaxy does. Not tested on a phone yet.
+source	dm/games/<id>/game.tsv (baseline 4)

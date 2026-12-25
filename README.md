@@ -110,7 +110,7 @@ Game Boy, Nintendo DS, Nintendo 64 (test version), NES, Super Nintendo, Sega and
 
 **3DS games** must be your own: dumped from your own console or cartridge (for example with GodMode9). The app carries no games, keys or Nintendo system files. Add your games folder with Azahar's **+** button, or install a `.cia` from **••• › Install CIA**.
 
-Each APK updates itself only to its own kind. To switch kind, install the other APK over it: your games and saves stay.
+Each APK updates itself only to its own kind. To switch kind, install the other APK over it, of the same version or a newer one (Android refuses an older one): your games and saves stay.
 
 **Quick start:** download the APK for your phone from the [latest release](https://github.com/3decker/3decker-NX/releases/latest), add your own `prod.keys`, firmware and game dumps, tap **Prepare**, then **Play**. Step by step, in Spanish: [docs/tutorial](docs/tutorial/README.md).
 
