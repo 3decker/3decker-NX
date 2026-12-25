@@ -1,38 +1,55 @@
 package dev.nxnative.android;
 
+import android.widget.EditText;
+
 import java.time.LocalDate;
 
 import dev.peanuts.ui.Season;
 
 /**
- * 3DECKER-NX: the team's Christmas and New Year wishes: one window on Home, once each season, in the app's language (asked by the owner, 2026-12-25). From
- * December 20 to January 6 by the phone's date (Season.wishes). It waits until Home is free, as the opinion window does, and is the only window of that start.
- * Nothing is sent. The year it was seen is kept (the coming year's, so December and January count as one season).
+ * 3DECKER-NX: the team's thank-you window on Home, in the app's language (asked by the owner, 2026-12-25). Each installation sees it once: with Christmas or New Year
+ * wishes from December 20 to January 6 by the phone's date (Season.wishes), a welcome the rest of the year. It closes with its "Thank you!" button only, which counts this
+ * installation once: the window says so, and what is sent is a random number made for this only, the app's version and the comment, if one was written (POST /thanks,
+ * tools/reports/worker/thanks.js). GitHub's downloads count each update again, so they do not say how many use the app. When it cannot be sent, the window closes all the
+ * same and the app tries again at a later start, with the same number, so it still counts once. Who has thanked sees the next seasons' wishes as a plain window:
+ * nothing is sent. It waits until Home is free, as the opinion window does, and is the only window of that start.
  */
 final class Wishes {
     private Wishes() {}
 
     private static final String SEEN = "wishes_seen_year";
+    /** The number (made at the tap); the body still to be sent, gone once it was */
+    private static final String ID = "thanks_id", OWED = "thanks_owed";
+    private static final String URL = Feedback.SEND_URL.isEmpty() ? "" : Feedback.SEND_URL.replaceAll("/report$", "/thanks");
     private static final long WAIT_MS = 1500;   // after a window about a report (FollowUp.again), which comes first
+    private static final int NOT_DUE = -1;      // Season.NONE: due, with the welcome
     private static final android.os.Handler MAIN = new android.os.Handler(android.os.Looper.getMainLooper());
     private static Runnable waiting;
+    private static String typed = "";   // a fold makes the window anew
+    private static boolean tried;       // sent once a start at most
+
+    private static String t(MainActivity a, String en) { return dev.peanuts.ui.Lang.any(a, en); }
+
+    private static boolean thanked(MainActivity a) { return URL.isEmpty() || Prefs.of(a).contains(ID); }
 
     private static int due(MainActivity a) {
+        if (!dev.peanuts.PeanutsPrefs.setupDone(a)) return NOT_DUE;
         LocalDate d = LocalDate.now();
         int w = Season.wishes(d.getMonthValue(), d.getDayOfMonth());
-        if (w == Season.NONE || !dev.peanuts.PeanutsPrefs.setupDone(a)) return Season.NONE;
-        return Prefs.of(a).getInt(SEEN, 0) == Season.year(d.getYear(), d.getMonthValue()) ? Season.NONE : w;
+        if (!thanked(a)) return w;
+        return w == Season.NONE || Prefs.of(a).getInt(SEEN, 0) == Season.year(d.getYear(), d.getMonthValue()) ? NOT_DUE : w;
     }
 
     /** Home may be free now (OpinionForm.again's places) */
     static void again(MainActivity a) {
         if (waiting != null) MAIN.removeCallbacks(waiting);
         waiting = null;
-        if (due(a) == Season.NONE || FollowUp.windowShown()) return;
+        send(a);
+        if (due(a) == NOT_DUE || FollowUp.windowShown()) return;
         MAIN.postDelayed(waiting = () -> {
             waiting = null;
             int w = due(a);
-            if (w == Season.NONE || FollowUp.windowShown() || FollowUp.owed() || OpinionForm.showing() || OpinionForm.busy(a) != null) return;   // again() comes back
+            if (w == NOT_DUE || FollowUp.windowShown() || FollowUp.owed() || OpinionForm.showing() || OpinionForm.busy(a) != null) return;   // again() comes back
             show(a, w);
         }, WAIT_MS);
     }
@@ -40,16 +57,66 @@ final class Wishes {
     private static void show(MainActivity a, int w) {
         LocalDate d = LocalDate.now();
         int year = Season.year(d.getYear(), d.getMonthValue());
+        boolean count = !thanked(a), season = w != Season.NONE;
+        String words = t(a, "Thank you for playing with 3decker-NX, for your reports and for your kind words. They help us make the app better every day.")
+                + "\n\n" + t(a, season ? "We wish you health, peace and many happy moments with the people you love. May the new year bring you everything good, and plenty of games."
+                        : "We hope you enjoy your games. If something goes wrong, tell us with Report this game: we read every report.")
+                + "\n\n" + t(a, "With love, the 3decker-NX team") + " ❤️";
         FollowUp.windowIsShown();
-        new dev.peanuts.ui.Sheet(a)
-                .setTitle(dev.peanuts.ui.Lang.any(a, w == Season.CHRISTMAS ? "🎄 Merry Christmas!" : "🎆 Happy New Year!"))
-                .setMessage(dev.peanuts.ui.Lang.any(a, "Thank you for playing with 3decker-NX, for your reports and for your kind words. They help us make the app better every day.")
-                        + "\n\n" + dev.peanuts.ui.Lang.any(a, "We wish you health, peace and many happy moments with the people you love. May the new year bring you everything good, and plenty of games.")
-                        + "\n\n" + dev.peanuts.ui.Lang.any(a, "With love, the 3decker-NX team") + " ❤️")
-                .setPositiveButton("Thank you!", null)
-                .setOnDismissListener(x -> {
-                    if (a.isChangingConfigurations()) FollowUp.windowGone();   // a fold took it down: again on the new screen
-                    else Prefs.of(a).edit().putInt(SEEN, year).apply();
-                }).show();
+        dev.peanuts.ui.Sheet sh = new dev.peanuts.ui.Sheet(a);
+        sh.setTitle(t(a, w == Season.CHRISTMAS ? "🎄 Merry Christmas!" : w == Season.NEW_YEAR ? "🎆 Happy New Year!" : "👋 Welcome to 3decker-NX!"));
+        if (count) {
+            dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
+            box.text(words);
+            EditText text = new EditText(a);
+            text.setText(typed);
+            text.setHint(t(a, "Your comment (optional)"));
+            text.setMinLines(2);
+            text.setMaxLines(4);
+            text.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+            text.setFilters(new android.text.InputFilter[] {new android.text.InputFilter.LengthFilter(Opinion.THANKS_MAX)});
+            text.addTextChangedListener(new android.text.TextWatcher() {
+                @Override public void beforeTextChanged(CharSequence s, int st, int c, int af) {}
+                @Override public void onTextChanged(CharSequence s, int st, int b, int c) {}
+                @Override public void afterTextChanged(android.text.Editable e) { typed = e.toString(); }
+            });
+            box.group(text);
+            box.note(t(a, "Your thank-you adds one to our count of installations. Only a random number, the app's version and your comment are sent. It is anonymous, and only the team reads it."));
+            sh.setView(box);
+            sh.setCancelable(false);
+        } else sh.setMessage(words);
+        sh.setPositiveButton("Thank you!", (x, b) -> {
+            if (!count) return;
+            thank(a);
+            send(a);
+        });
+        sh.setOnDismissListener(x -> {
+            if (a.isChangingConfigurations() && due(a) != NOT_DUE) { FollowUp.windowGone(); return; }   // a fold took it down: again on the new screen
+            if (season) Prefs.of(a).edit().putInt(SEEN, year).apply();
+        });
+        sh.show();
+    }
+
+    private static void thank(MainActivity a) {
+        byte[] r = new byte[16];
+        new java.security.SecureRandom().nextBytes(r);
+        StringBuilder id = new StringBuilder();
+        for (byte b : r) id.append(String.format(java.util.Locale.ROOT, "%02x", b & 255));
+        Prefs.of(a).edit().putString(ID, id.toString()).putString(OWED, Opinion.thanksBody(id.toString(), BuildConfig.VERSION_NAME, BuildConfig.NX_TEST, typed)).apply();
+        typed = "";
+        tried = false;
+    }
+
+    /** What is still owed goes now, once a start: 200 or a refusal of the body itself (400) ends it, anything else waits for a later start */
+    private static void send(MainActivity a) {
+        String json = Prefs.of(a).getString(OWED, "");
+        if (json.isEmpty() || URL.isEmpty() || tried) return;
+        tried = true;
+        android.content.Context c = a.getApplicationContext();
+        new Thread(() -> {
+            int got = OpinionForm.post(URL, json);
+            android.util.Log.i("nxnative", "thank-you sent: " + got);
+            if (got == 200 || got == 400) Prefs.of(c).edit().remove(OWED).apply();
+        }, "thanks-send").start();
     }
 }

@@ -58,7 +58,7 @@ final class OpinionForm {
     /** Home may be free now (its window got the focus, Settings, a game's page or the tour closed): the wait starts again if the window is still owed */
     static void again(MainActivity a) {
         FollowUp.again(a);   // a window about a report that waits for Home too
-        Wishes.again(a);   // the season's good wishes, once
+        Wishes.again(a);   // the team's thank-you and the season's good wishes, once
         if (pending && a.resumed) later(a);
     }
 
@@ -243,16 +243,16 @@ final class OpinionForm {
         if (!SendOnce.begin(once)) return;   // on its way already
         dev.peanuts.ui.Toasts.makeText(a, t(a, "Sending…"), Toast.LENGTH_SHORT).show();
         new Thread(() -> {
-            int got = post(json);
+            int got = post(URL, json);
             SendOnce.end(once);
             a.runOnUiThread(() -> done(a, f, got));
         }, "opinion-send").start();
     }
 
     /** The POST's HTTP code (-1: none) */
-    private static int post(String json) {
+    static int post(String url, String json) {
         try {
-            java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(URL).openConnection();
+            java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
             c.setConnectTimeout(15_000); c.setReadTimeout(30_000);
             c.setRequestMethod("POST"); c.setDoOutput(true);
             byte[] bytes = json.getBytes(java.nio.charset.StandardCharsets.UTF_8);

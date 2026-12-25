@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "1.8.3",
-   "date": "-"
+   "date": "2026-12-25"
   },
   {
    "version": "1.8.2",
@@ -2671,7 +2671,7 @@
   {
    "id": "1.8.3-ys8-cierre-al-cargar",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "01007F200B0C0000"
    ],
@@ -2695,7 +2695,7 @@
   {
    "id": "1.8.3-texturas-memoria-compartida",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch1",
     "*switch2"
@@ -2714,7 +2714,7 @@
   {
    "id": "1.8.3-sword-traje-titulo",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "0100ABF008968000"
    ],
@@ -2733,7 +2733,7 @@
   {
    "id": "1.8.3-switch2-filas-falsas",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "0400B6302227E000",
     "040091C0232EE000"
@@ -2757,7 +2757,7 @@
   {
    "id": "1.8.3-splatoon-3-manchas",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "0100C2500FC20000"
    ],
@@ -2775,7 +2775,7 @@
   {
    "id": "1.8.3-sonido-vivo-medido",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "0100B36008F90000",
     "0100AD80208A8000",
@@ -2804,7 +2804,7 @@
   {
    "id": "1.8.3-sonido-avisos-juntos",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch1",
     "*switch2"
@@ -2823,7 +2823,7 @@
   {
    "id": "1.8.3-sombreador-que-cierra-el-driver",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch1"
    ],
@@ -2841,7 +2841,7 @@
   {
    "id": "1.8.3-s2-texturas-lineales-filas",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch2"
    ],
@@ -2859,7 +2859,7 @@
   {
    "id": "1.8.3-s2-partida-mezclada",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch2"
    ],
@@ -2877,7 +2877,7 @@
   {
    "id": "1.8.3-s2-partida-lista-cortada",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch2"
    ],
@@ -2895,7 +2895,7 @@
   {
    "id": "1.8.3-s2-pantalla-1fps",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch2"
    ],
@@ -2913,7 +2913,7 @@
   {
    "id": "1.8.3-s2-objetos-ocultos-conteo",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch2"
    ],
@@ -2931,7 +2931,7 @@
   {
    "id": "1.8.3-s2-memoria-mapas-huerfanos",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch2"
    ],
@@ -2949,7 +2949,7 @@
   {
    "id": "1.8.3-s2-lista-dibujo-ajena",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch2"
    ],
@@ -2967,7 +2967,7 @@
   {
    "id": "1.8.3-reporte-lineas-sonido",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -2984,7 +2984,7 @@
   {
    "id": "1.8.3-preparar-guardar-shaders-memoria",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "01003AE01AA76000",
     "*switch1"
@@ -3006,7 +3006,7 @@
   {
    "id": "1.8.3-pokemon-mundo-granizo",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "01003D200BAA2000"
    ],
@@ -3024,7 +3024,7 @@
   {
    "id": "1.8.3-poca-memoria-reintento",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch1",
     "*switch2"
@@ -3043,7 +3043,7 @@
   {
    "id": "1.8.3-pikmin-1-2-cierre-al-abrir",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "0100AA80194B0000",
     "0100D680194B2000"
@@ -3065,7 +3065,7 @@
   {
    "id": "1.8.3-perfil-sonic-racing-crossworlds-nintendo-switch-2-edition-ns2",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "04006E001823C001"
    ],
@@ -3084,7 +3084,7 @@
   {
    "id": "1.8.3-perfil-sonic-pico-park",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "0100A1A029580000"
    ],
@@ -3102,7 +3102,7 @@
   {
    "id": "1.8.3-perfil-sonic-forces-01001270012b6000",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "01001270012B6000"
    ],
@@ -3120,7 +3120,7 @@
   {
    "id": "1.8.3-perfil-sonic-forces",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "0100111004460000"
    ],
@@ -3138,7 +3138,7 @@
   {
    "id": "1.8.3-perfil-mario-strikers-battle-league",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "010019401051C000"
    ],
@@ -3156,7 +3156,7 @@
   {
    "id": "1.8.3-perfil-jump-force-deluxe-edition",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "0100183010F12000"
    ],
@@ -3177,7 +3177,7 @@
   {
    "id": "1.8.3-perfil-dragons-dogma-dark-arisen",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "010032C00AC58000"
    ],
@@ -3198,7 +3198,7 @@
   {
    "id": "1.8.3-perfil-daemon-x-machina",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "0100B6400CA56000"
    ],
@@ -3219,7 +3219,7 @@
   {
    "id": "1.8.3-partida-restaurar-lista-cortada",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3235,7 +3235,7 @@
   {
    "id": "1.8.3-opinion-no-se-pierde",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3252,7 +3252,7 @@
   {
    "id": "1.8.3-octopath-cuadros-oscuros",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "010057D006492000"
    ],
@@ -3270,7 +3270,7 @@
   {
    "id": "1.8.3-objetivos-dibujo-guardados",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "0100D9F01D474000",
     "*switch1",
@@ -3290,7 +3290,7 @@
   {
    "id": "1.8.3-mortal-kombat-1-barras",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "01006560184E6000"
    ],
@@ -3308,7 +3308,7 @@
   {
    "id": "1.8.3-mk1-videos-tiemblan",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "01006560184E6000"
    ],
@@ -3326,7 +3326,7 @@
   {
    "id": "1.8.3-mk1-memoria-sombreadores",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "01006560184E6000"
    ],
@@ -3344,7 +3344,7 @@
   {
    "id": "1.8.3-microsd-guardado-por-partes",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch1"
    ],
@@ -3362,7 +3362,7 @@
   {
    "id": "1.8.3-memoria-ordenes-aviso-repetido",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch1",
     "*switch2"
@@ -3381,7 +3381,7 @@
   {
    "id": "1.8.3-memoria-justa-efectos",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "01004A600EC0A000",
     "0100F2200C984000",
@@ -3411,7 +3411,7 @@
   {
    "id": "1.8.3-memoria-hilos-terminados",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch1"
    ],
@@ -3429,7 +3429,7 @@
   {
    "id": "1.8.3-memoria-32-bits-espacio-android",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "0100EA80032EA000",
     "010048701995E000"
@@ -3452,7 +3452,7 @@
   {
    "id": "1.8.3-mali-revision-driver-propio",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3475,7 +3475,7 @@
   {
    "id": "1.8.3-mali-fallos-gpu-informe",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch1"
    ],
@@ -3493,7 +3493,7 @@
   {
    "id": "1.8.3-mali-espera-larga",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch1",
     "*switch2"
@@ -3512,7 +3512,7 @@
   {
    "id": "1.8.3-importar-sin-llenar-memoria",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch1"
    ],
@@ -3530,7 +3530,7 @@
   {
    "id": "1.8.3-goose-cierre-al-iniciar",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "010082400BCC6000"
    ],
@@ -3549,7 +3549,7 @@
   {
    "id": "1.8.3-fifa-23-letras",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "01001C8016B4E000"
    ],
@@ -3559,15 +3559,15 @@
     "todas"
    ],
    "text": {
-    "es": "Posible arreglo de las letras que faltan en los menús. Viene encendido («Arreglo de letras que faltan»). Falta comprobarlo en esta app.",
-    "pt": "Possível correção das letras que faltam nos menus. Já vem ligado («Correção de letras que faltam»). Falta confirmar neste app.",
-    "en": "Possible fix for letters missing in the menus. It is on by default («Missing letters fix»). Still to be checked in this app."
+    "es": "Posible arreglo de las letras que faltan en los menús. Viene encendido («Arreglo de letras que faltan»). En nuestro teléfono el título y el menú principal salen completos; falta confirmarlo donde faltaban letras.",
+    "pt": "Possível correção das letras que faltam nos menus. Já vem ligado («Correção de letras que faltam»). No nosso telefone o título e o menu principal aparecem completos; falta confirmar onde faltavam letras.",
+    "en": "Possible fix for letters missing in the menus. It is on by default («Missing letters fix»). On our phone the title and the main menu show every letter; still to be confirmed where letters were missing."
    }
   },
   {
    "id": "1.8.3-fenyx-objetos-que-faltan",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "01004A600EC0A000"
    ],
@@ -3588,7 +3588,7 @@
   {
    "id": "1.8.3-ediciones-ns2-carpeta-partidas",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "040015100B514001",
     "04004D300C5AE001",
@@ -3614,7 +3614,7 @@
   {
    "id": "1.8.3-dynasty-warriors-hilos-dormidos",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "0400617024E42000"
    ],
@@ -3634,7 +3634,7 @@
   {
    "id": "1.8.3-driver-para-todas-las-consolas",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -3651,7 +3651,7 @@
   {
    "id": "1.8.3-deseos-de-navidad",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -3659,16 +3659,16 @@
     "todas"
    ],
    "text": {
-    "es": "Un mensaje de Navidad y Año Nuevo del equipo, una sola vez, hasta el 6 de enero. No envía nada.",
-    "pt": "Uma mensagem de Natal e Ano Novo da equipe, uma única vez, até 6 de janeiro. Não envia nada.",
-    "en": "A Christmas and New Year message from the team, shown once, until January 6. Nothing is sent."
+    "es": "Un mensaje del equipo al abrir la app, una sola vez: de Navidad y Año Nuevo hasta el 6 de enero, de bienvenida el resto del año. Con ¡Gracias! sumas uno a nuestro contador de instalaciones, de forma anónima, y puedes dejar un comentario que solo lee el equipo.",
+    "pt": "Uma mensagem da equipe ao abrir o app, uma única vez: de Natal e Ano Novo até 6 de janeiro, de boas-vindas no resto do ano. Com Obrigado! você soma um ao nosso contador de instalações, de forma anônima, e pode deixar um comentário que só a equipe lê.",
+    "en": "A message from the team when the app opens, once: for Christmas and New Year until January 6, a welcome the rest of the year. Thank you! adds one to our count of installations, anonymously, and you can leave a comment that only the team reads."
    },
    "area": "app"
   },
   {
    "id": "1.8.3-copia-partidas-incompleta",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3676,15 +3676,15 @@
     "todas"
    ],
    "text": {
-    "es": "La copia de tus partidas antes de actualizar, y Exportar todas las partidas, ya no dicen que están completas si una carpeta no se pudo leer: ahora avisan. También se borra la copia a medias que quedaba ocupando espacio si Android cerraba la app. Todavía no se ha probado en un teléfono.",
-    "pt": "A cópia dos seus salvamentos antes de atualizar, e Exportar todos os salvamentos, não dizem mais que estão completas se uma pasta não pôde ser lida: agora avisam. Também é apagada a cópia pela metade que ficava ocupando espaço se o Android fechava o app. Ainda não foi testado em um telefone.",
-    "en": "The copy of your saves before an update, and Export all saves, no longer say they are complete when a folder could not be read: they now tell you. The half-made copy that kept taking space when Android closed the app is deleted too. Not tried on a phone yet."
+    "es": "La copia de tus partidas antes de actualizar, y Exportar todas las partidas, ya no dicen que están completas si una carpeta no se pudo leer: ahora avisan. También se borra la copia a medias que quedaba ocupando espacio si Android cerraba la app. La copia normal funcionó en nuestro teléfono; el aviso todavía no se ha visto en uno.",
+    "pt": "A cópia dos seus salvamentos antes de atualizar, e Exportar todos os salvamentos, não dizem mais que estão completas se uma pasta não pôde ser lida: agora avisam. Também é apagada a cópia pela metade que ficava ocupando espaço se o Android fechava o app. A cópia normal funcionou no nosso telefone; o aviso ainda não foi visto em um.",
+    "en": "The copy of your saves before an update, and Export all saves, no longer say they are complete when a folder could not be read: they now tell you. The half-made copy that kept taking space when Android closed the app is deleted too. The normal copy worked on our phone; the warning has not been seen on one yet."
    }
   },
   {
    "id": "1.8.3-consolas-clasicas-guardado-periodico",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -3701,7 +3701,7 @@
   {
    "id": "1.8.3-coleccion-carpeta-partidas",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "010049900F546001",
     "010049900F546002",
@@ -3730,7 +3730,7 @@
   {
    "id": "1.8.3-cierre-al-abrir-memoria",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch1",
     "*switch2"
@@ -3749,7 +3749,7 @@
   {
    "id": "1.8.3-cadence-memoria-al-abrir",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "01000B900D8B0000"
    ],
@@ -3770,7 +3770,7 @@
   {
    "id": "1.8.3-app-reporte-causa-tirones",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -3787,7 +3787,7 @@
   {
    "id": "1.8.3-app-reporte-bloqueo-gpu",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3809,7 +3809,7 @@
   {
    "id": "1.8.3-android10-driver-aviso",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3829,7 +3829,7 @@
   {
    "id": "1.8.3-android10-consolas-clasicas",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -3846,7 +3846,7 @@
   {
    "id": "1.8.3-0400C3F00006E000-texturas-por-partes",
    "version": "1.8.3",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "0400C3F00006E000"
    ],
@@ -3856,9 +3856,9 @@
     "todas"
    ],
    "text": {
-    "es": "Un cierre al cargar con poca memoria libre debería ser menos probable: la app entrega las texturas grandes al driver de GPU en partes más pequeñas y, si a Android le falta memoria en ese momento, lo intenta otra vez en lugar de cerrarse. Solo con las partes pequeñas se cerró todavía 1 vez en 12 inicios; el segundo intento está en prueba.",
-    "pt": "Um fechamento ao carregar com pouca memória livre deve ser menos provável: o app entrega as texturas grandes ao driver da GPU em partes menores e, se faltar memória ao Android nesse momento, tenta de novo em vez de fechar. Só com as partes menores ainda fechou 1 vez em 12 inícios; a nova tentativa está em teste.",
-    "en": "A close while loading with little free memory should be less likely: the app hands large textures to the GPU driver in smaller parts and, if Android is out of memory at that moment, tries again instead of closing. With the smaller parts alone it still closed once in 12 starts; the second try is being tested."
+    "es": "Un cierre al cargar con poca memoria libre debería ser menos probable: la app entrega las texturas grandes al driver de GPU en partes más pequeñas y, si a Android le falta memoria en ese momento, lo intenta otra vez en lugar de cerrarse. Solo con las partes pequeñas se cerró todavía 1 vez en 12 inicios; con el segundo intento, ninguno de los últimos 40 inicios en nuestro teléfono se cerró por esto.",
+    "pt": "Um fechamento ao carregar com pouca memória livre deve ser menos provável: o app entrega as texturas grandes ao driver da GPU em partes menores e, se faltar memória ao Android nesse momento, tenta de novo em vez de fechar. Só com as partes menores ainda fechou 1 vez em 12 inícios; com a nova tentativa, nenhum dos últimos 40 inícios no nosso telefone fechou por isso.",
+    "en": "A close while loading with little free memory should be less likely: the app hands large textures to the GPU driver in smaller parts and, if Android is out of memory at that moment, tries again instead of closing. With the smaller parts alone it still closed once in 12 starts; with the second try, none of the last 40 starts on our phone closed for this reason."
    }
   },
   {

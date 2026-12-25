@@ -50,4 +50,12 @@ final class Opinion {
         return "{\"kind\":\"opinion\",\"stars\":" + stars + (recommend.isEmpty() ? "" : ",\"recommend\":" + Feedback.quote(recommend)) + ",\"text\":" + Feedback.quote(t) + ",\"app\":" + Feedback.quote(app) + ",\"device\":" + Feedback.quote(device)
                 + ",\"gpu\":" + Feedback.quote(gpu) + ",\"android\":" + Feedback.quote(android) + ",\"lang\":" + Feedback.quote(lang) + "}";
     }
+
+    static final int THANKS_MAX = 500;
+    /** What the team's thank-you window sends (Wishes), all of it. The version is its three numbers, "-test" after them from the test app, which is not counted */
+    static String thanksBody(String id, String version, boolean test, String text) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("^\\d+\\.\\d+\\.\\d+").matcher(version);
+        String t = Feedback.scrubWords(text == null ? "" : text.trim(), THANKS_MAX);
+        return "{\"id\":" + Feedback.quote(id) + ",\"app\":" + Feedback.quote((m.find() ? m.group() : "0.0.0") + (test ? "-test" : "")) + ",\"text\":" + Feedback.quote(t) + "}";
+    }
 }
