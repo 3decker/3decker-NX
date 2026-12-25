@@ -2485,6 +2485,25 @@
    }
   },
   {
+   "id": "1.8.1-s2-teclado-cancelar",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si cierras el teclado de un juego sin aceptar, el juego recibe un texto vacío y no restos de memoria. Falta probarlo en un teléfono.",
+    "pt": "Se você fecha o teclado de um jogo sem aceitar, o jogo recebe um texto vazio e não restos de memória. Falta testar em um telefone.",
+    "en": "If you close a game's keyboard without accepting, the game gets an empty text and not leftovers of memory. Not tested on a phone yet."
+   },
+   "area": "controles"
+  },
+  {
    "id": "1.8.1-s2-espera-imagen",
    "version": "1.8.1",
    "date": "-",
