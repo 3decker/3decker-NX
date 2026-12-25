@@ -10,6 +10,8 @@ Pokémon Sword's title screen cuts (dm/games/0100ABF008968000/patches.tsv) from 
 Resident Evil 5's profile (dm/games/010018100CD46000) from peanuts-kits (https://github.com/davdxpx/peanuts-kits) by
 aldotms89, GPL-3.0-only
 Sonic Racing CrossWorlds' (dm/games/01006E001823C000) from peanuts-kits too, by aaron4567891-prog, GPL-3.0-only
+The AudioOut and OutputStream event signals (dm and s2 host/hle_audio.c h_au_Released, os_start_one) after nxnative (https://github.com/seedds/nxnative,
+commits 32f246a63 and 551a60fd7), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 Mario Tennis Aces' crowd fix (dm/gfx/vk_android*/vka_depthfollow.h, vka_tex.c vka_tex_depth_follow, vka_linger.h vkln_max) from
 peanuts-native #3755 (396691c33, 8ad4b5969) by TheRealGD2X, GPL-3.0
 Sleeping on repeated waits with a timeout of 0 (dm/host/hle_thread.c and s2/dm/host/hle_thread.c, DM_ZERO_WAIT_SLEEP) after
@@ -208,6 +210,18 @@ A keyboard over the app's windows on a second screen (CompanionPage, CompanionSc
 GPL-3.0
 A mod in the game's own title ID folder installs whatever its main.npdm says (ModImporter.java, its test), and a cheat file of master codes alone runs (ModCheats.java, its
 test): Peanuts Native 542ca129 and 2dc517a6 by thehobbit85, GPL-3.0
+Switch 2: a samples-passed count that starts with its first report (s2/dm/gfx/vk_android/vka_exec.c): Peanuts Native 8fdd860c (pull request #1738) by tapionallanaire
+with igawa6, GPL-3.0; and the rows of linear textures with their padding (s2/dm/gfx/nvn/nvn_tex.c, hle_nvn.c, vka_tex.c, t_tex_layout.c): Peanuts Native 49d5a9d97 by
+CerberusRev with davdxpx, GPL-3.0
+Command memory (nvn_cmdmem.h and hle_nvn.c in dm/gfx/nvn and s2/dm/gfx/nvn, t_nvn_cmdmem.c): the END kept when the next memory is added on it, after Peanuts Native
+6686a9456 (pull request #3094) by mintysheep, GPL-3.0; no memory callback from inside itself, after nxnative 044902fd6 (https://github.com/seedds/nxnative) by th0mcat,
+under the MIT notice preserved below (Copyright (c) 2026 seedds)
+Write tracking of memory that several pools hold (nvn_dirty.c in dm/gfx/nvn and s2/dm/gfx/nvn, t_nvn_dirty_shared.c): after Banana Native 514bf0dea by Wick3dPhant0m and
+nxnative e3f735258 (https://github.com/seedds/nxnative) by seedds, both under the MIT notices preserved below
+Render targets kept between submissions as copies (vka_rtown.h and vka_exec.c in the three Vulkan trees, t_android_rtown.c): the fault and its cause from Peanuts Native
+c7e53ebcc by JohnnyM93, GPL-3.0; the code is this project's own
+Driver calls without memory made again, and a semaphore wait that ran into its timeout told from a lost device (vka_again.h, vka_dev.c, t_android_again.c): after Peanuts
+Native 097110815 and df1e881ef by davdxpx, GPL-3.0
 A completed wait keeps its result when the handle closes (s2/dm/host/hle_thread.c): Peanuts Native f9d8e064 by Filip Michalski (Filip722), GPL-3.0
 The display resolution change event clears itself (s2/dm/host/hle_oe.c, t_oe.c): Peanuts Native 0763cf62 by SennNova, GPL-3.0
 The picked save folder of a collection's game (SavePick.java in both modules, Folders, GameActivity): Peanuts Native 3af28cb9 by UrDone4 and c4e8254d by davdxpx, GPL-3.0
@@ -232,6 +246,13 @@ and their text format and reader (s2/dm/tools/vk_prewarm.py known): from Alpine 
 GPL-3.0-or-later; the Ocarina of Time list by way of Banana Native, adapted from an Asterwake capture by Link-248 and its contributors
 The Switch 2 engine's growing of just-placed memory pool parts (DM_VK_PLACE_GROW) and its answer to Android's memory warnings
 (DM_VK_MEM_TRIM), in s2/dm/gfx/vk_android: adapted from Alpine 2.0.744 (GPL-3.0-or-later)
+The vertex input state kept across pipeline binds on Turnip (DM_VK_VIN_KEEP: vka_draw.c in dm/gfx/vk_android and s2/dm/gfx/vk_android): the idea
+of BananaNative 860a9d257 by Dokgo, under the MIT notice preserved below
+The importer's writer that waits for the storage every 64 MB (dm/peanuts/import/nx_behind.h, its calls in nximport.c, nx_ncz.c and nx_direct.c,
+and tests/behind_test.c): from Peanuts Native 86749e35c by thehobbit85, GPL-3.0-or-later; the app's copies do the same (SteadyFile.java)
+The pipeline cache written in pieces with rests while a game runs (DM_VK_PCACHE_PACE: vka_pcwrite.h, vka_pso.c and vka_guest.c in
+dm/gfx/vk_android and dm/gfx/vk_android_mali, dm/tools/tests/test_pcache_pace.py): adapted from BananaNative 6b8b20700 and
+80b04b6e2 by titooo7, under the MIT notice preserved below
 Turnip, Mesa's Vulkan driver for Adreno GPUs (https://gitlab.freedesktop.org/mesa/mesa), MIT, Copyright the Mesa
 authors: 3decker-NX Legacy carries Turnip 27.0.0-R2 (StevenMXZ/Adreno-Tools-Drivers release v39, Turnip_v27.0.0-R2.zip,
 SHA-256 8d30be022582d0c03b1918c019540491d00439e14e9e5e1359fe0bb19004f781); the Switch 2 engine carries its own builds

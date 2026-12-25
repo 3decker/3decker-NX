@@ -124,6 +124,8 @@ static const VkAllocationCallbacks g_dev_alloc = {NULL, da_alloc, da_realloc, da
 static VkDeviceCreateInfo g_dci;
 VkResult vka_hold_device(VkDevice *dev) { return vk.vkCreateDevice(V.pd, &g_dci, NULL, dev); }
 #include "vka_need.h"   // 3DECKER-NX: VSTOP, vka_need_up
+#define VKA_AGAIN_VK
+#include "vka_again.h"
 static int init_once(void) {
     void *lib = vka_driver_open();   // DM_VK_DRIVER: a custom driver through libadrenotools (vka_driver.c); NULL = the system's
     if (!lib) lib = dlopen(VKA_SYSTEM_LOADER, RTLD_NOW | RTLD_LOCAL);
@@ -403,6 +405,7 @@ static int init_once(void) {
         VLOGQ(dev, "exported guest memory alias: %s (%s; DM_VK_FD_ALIAS=0: off)", V.fd_alias ? "on" : "unavailable", why);
     }
     vk.vkGetDeviceQueue(V.dev, V.qf, 0, &V.q);
+    vka_again_install();   // calls without memory are made again; a wait that ran out is no lost device
     if (x_ph && fph.queuePerfHint) V.perf_hint = (void *)vk.vkGetDeviceProcAddr(V.dev, "vkQueueSetPerfHintQCOM");
     VLOGQ(dev, "GPU clock floor (VK_QCOM_queue_perf_hint): %s", V.perf_hint ? "available (DM_VK_GPU_FLOOR)" : x_ph ? "extension without the feature" : "not on this device");
     vka_kgsl_after(V.perf_hint != NULL);
@@ -722,10 +725,10 @@ static VkResult submit_x(VkCommandBuffer cb, uint64_t signal, uint32_t nwait, co
     if (!vka_hung()) {
         int trace = cb && atomic_load_explicit(&vka_crash_active, memory_order_relaxed);
         if (trace) vka_crash_submit(cb, VK_SUCCESS, 1);
-        r = vk.vkQueueSubmit(V.q, 1, &si, hf && !fence ? hf : fence);
+        r = vka_submit_again(V.q, &si, hf && !fence ? hf : fence);
         if (trace) vka_crash_submit(cb, r, 0);
     }
-    if (!r && hf && fence) { VkSubmitInfo e = {VK_STRUCTURE_TYPE_SUBMIT_INFO}; r = vk.vkQueueSubmit(V.q, 1, &e, hf); }   // the caller's fence and then the host signal's (an empty submission after it)
+    if (!r && hf && fence) { VkSubmitInfo e = {VK_STRUCTURE_TYPE_SUBMIT_INFO}; r = vka_submit_again(V.q, &e, hf); }   // the caller's fence and then the host signal's (an empty submission after it)
     if (hf) tls_queued(V.tl, signal, hf, r);
     g_qs_lock_ns += t1 - t0; g_qs_call_ns += now_ns() - t1; g_qs_n++;
     if (!r && signal > V.tl_queued) __atomic_store_n(&V.tl_queued, signal, __ATOMIC_RELEASE);
@@ -1289,6 +1292,19 @@ static sblk *ready_take(void) {   // under g_smu: a ready block, or NULL (the he
     if (g_rstate == 1) pthread_cond_signal(&g_rcv);
     return b;
 }
+// A staging block that could not be made (under g_smu): every idle block goes back to the driver and a block of just this size is asked for, then twice more, 50 ms apart
+// (the GPU's work ends meanwhile). After it failed to the end, no such wait for a second: a frame asks many times
+static sblk *sblk_again(VkDeviceSize n, int indices) {
+    static uint64_t failed; sblk *b = NULL; int full = failed && now_ns() - failed < 1000000000ull;
+    for (int i = 0; i < (full ? 1 : 3) && !b && !vka_hung(); i++) {
+        if (i) { struct timespec ts = {0, 50000000}; nanosleep(&ts, NULL); }
+        uint64_t done = vka_done(), udone = up_done();
+        for (sblk **pp = &g_busy; *pp;) { sblk *o = *pp; if (sblk_idle(o, done, udone)) { *pp = o->next; sblk_free(o); } else pp = &o->next; }
+        b = sblk_new((n + 0xFFFF) & ~(VkDeviceSize)0xFFFF, indices);
+    }
+    if (b) { if (failed) failed = 0; } else if (!full) failed = now_ns();
+    return b;
+}
 // Keep the usual allocator's block lookup free of index-usage tests.
 static inline __attribute__((always_inline)) int scratch_span(VkDeviceSize n, VkDeviceSize align, vka_span *out, int indices) {
     if (!align) align = 16;
@@ -1309,7 +1325,7 @@ static inline __attribute__((always_inline)) int scratch_span(VkDeviceSize n, Vk
         if (!b && bytes == (16u << 20)) b = ready_take();
         if (!b) { uint64_t t0 = now_ns(); b = sblk_new(bytes, indices);
                   if (b) { atomic_fetch_add_explicit(&g_scr_made, 1, memory_order_relaxed); atomic_fetch_add_explicit(&g_scr_made_ns, now_ns() - t0, memory_order_relaxed); } }
-        if (!b) { pthread_mutex_unlock(&g_smu); return 0; }
+        if (!b && !(b = sblk_again(n, indices))) { pthread_mutex_unlock(&g_smu); return 0; }
         b->used = 0; b->up = c; b->next = g_open[c]; g_open[c] = b; o = 0;
     }
     b->used = o + n; *out = (vka_span){b->buf, b->ptr + o, o};
@@ -1416,7 +1432,7 @@ void vka_up_flush(void) {
     if (!r) {
         vks_queue_locked(&nw, ws, wv, wst);
         ti.waitSemaphoreValueCount = nw; ti.pWaitSemaphoreValues = wv; si.waitSemaphoreCount = nw; si.pWaitSemaphores = ws; si.pWaitDstStageMask = wst;
-        r = vka_hung() ? VK_ERROR_DEVICE_LOST : vk.vkQueueSubmit(V.q, 1, &si, hf);
+        r = vka_hung() ? VK_ERROR_DEVICE_LOST : vka_submit_again(V.q, &si, hf);
     }
     if (hf) tls_queued(g_utl, v, hf, r);
     pthread_mutex_unlock(&V.qmu);

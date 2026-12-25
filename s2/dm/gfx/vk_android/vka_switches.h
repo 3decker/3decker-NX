@@ -581,6 +581,7 @@
     X(DM_VK_VEGETATION,          1, live, draw, "", 0, "Full vegetation (default 1). 0 omits the reviewed vegetation mesh draws in a game profile.") \
     X(DM_VK_VIEW_LEARN,          1, live, tex, "", 0, "a texture of another format over a live image's memory, or a view in a format the image's list lacks, is...") \
     X(DM_VK_VIN_DYN,             VKS_AT_USE, restart, shader, "", 0, "0 / 1 the vertex input set per draw (VK_EXT_vertex_input_dynamic_state) off / on wherever the device has it;...") \
+    X(DM_VK_VIN_KEEP,            0, live, draw, "", 0, "1: with Turnip, the vertex input state is not set again at every pipeline change, only when it changed") \
     X(DM_VK_VIN_SKIP,            1, live, draw, "", 0, "0: the vertex input descriptions are built and the vertex buffers bound (and compared) at every draw instead...") \
     X(DM_VK_VPOOL,               1, restart, mem, "", 0, "which operands in a virtual pool resolve through its page table, by bit (1 vertex and index, 511 all, PRAGMATA's default; 512 far)") \
     X(DM_VK_VWIN,                1, restart, mem, "", 0, "0: no operand of a virtual pool resolves the new way (DM_VK_VPOOL=0); 2: they do, but none is shown as a sparse buffer") \

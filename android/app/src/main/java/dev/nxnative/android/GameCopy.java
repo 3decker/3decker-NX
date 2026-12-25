@@ -11,7 +11,6 @@ import android.view.WindowManager;
 import android.widget.TextView;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -97,7 +96,7 @@ final class GameCopy {
                     File out = tree ? new File(part, i.rel) : part;
                     File parent = out.getParentFile();
                     if (parent != null && !parent.isDirectory() && !parent.mkdirs()) throw new IOException("cannot make " + parent);
-                    try (InputStream in = cr.openInputStream(i.uri); OutputStream o = new FileOutputStream(out)) {
+                    try (InputStream in = cr.openInputStream(i.uri); OutputStream o = new SteadyFile(out)) {   // 3DECKER-NX: SteadyFile
                         if (in == null) throw new IOException("cannot open " + i.rel);
                         for (int n; (n = in.read(buf)) > 0;) {
                             if (cancel[0]) throw new IOException("stopped");

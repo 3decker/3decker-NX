@@ -16,6 +16,8 @@
 #include "vka_clearmask_spv.h"
 #include "vka_t2tpath.h"
 #include "vka_qsched.h"
+#include "vka_cmdhandle.h"
+#include "vka_rtown.h"
 #include "vka_skipwarn.h"
 #include "vka_memu_order.h"
 #include "vka_rcgpu.h"
@@ -25,7 +27,7 @@
 #include <string.h>
 #include "vka_tstick.h"
 
-typedef struct { uint64_t serial; p_set_rt rt; int has_rt; p_scissor sc; int has_sc; int64_t copy_stride, copy_img_stride; int rc_skip, rc_eval, rc_gpu, rc_cat; uint32_t rc_slot, rc_inv; vka_dstate d; vka_tf_queue tf; } qstate;   // what a queue keeps between submissions (d: the draw state, vka_draw.c; rc_gpu .. rc_inv: Render conditions on the GPU)
+typedef struct { uint64_t serial; p_set_rt rt; vka_rtown rto; int has_rt; p_scissor sc; int has_sc; int64_t copy_stride, copy_img_stride; int rc_skip, rc_eval, rc_gpu, rc_cat; uint32_t rc_slot, rc_inv; vka_dstate d; vka_tf_queue tf; } qstate;   // what a queue keeps between submissions (d: the draw state, vka_draw.c; rc_gpu .. rc_inv: Render conditions on the GPU)
 static qstate S;
 vka_tf_queue *vka_tf_current(void) { return &S.tf; }
 enum { NQS = 8 };
@@ -55,7 +57,7 @@ static double ms_now(void) { return (now_ns() % 1000000000000ull) / 1e6; }
 // (open addressing, a power of two, grown at half full; one entry per address, so its size follows the game's distinct report addresses, not its reports). While that
 // submission is being recorded or still on the GPU (rc_sub_done), a timestamp report's counter reads 0 (the time goes in the second field: Tears of the Kingdom's
 // conditional clears) and a counted samples-passed report (Occlusion queries, below) is unknown; once it is done, memory holds the answer. A report the replay writes as a
-// constant (another counter, or samples passed not counted: DM_VK_OCCLUSION=0, no query pool, no reset before it) is unknown for as long as it is the latest at its address.
+// constant (another counter, or samples passed not counted: DM_VK_OCCLUSION=0, no query pool) is unknown for as long as it is the latest at its address.
 // An unknown condition keeps drawing: right for occlusion culling, which only saves work. Before 2026-11-08 only the timestamp reports of the submission being recorded
 // read 0 (an earlier submission's still on the GPU read old memory) and every address a non-timestamp report had ever written read unknown for good; before that a pair of
 // samples-passed reports both read the constant 1 and a RENDER_IF_NOT_EQUAL block on an occlusion query was skipped, and a table of 64 timestamp reports dropped the rest
@@ -173,12 +175,12 @@ void mtl_exec_rest(const uint64_t *handles, int n) { (void)handles; (void)n; }
 void vka_rp_queue_activate(uint64_t serial) {
     if (S.serial == serial) return;
     int i = 0; while (i < g_nqs && g_qs[i].serial != S.serial) i++;
-    if (S.serial) { if (i == g_nqs && g_nqs < NQS) g_nqs++; if (i < NQS) g_qs[i] = S; }
-    for (i = 0; i < g_nqs; i++) if (g_qs[i].serial == serial) { S = g_qs[i]; return; }
+    if (S.serial) { if (i == g_nqs && g_nqs < NQS) g_nqs++; if (i < NQS) { g_qs[i] = S; vka_rtown_moved(&g_qs[i].rt, &g_qs[i].rto, &S.rto); } }
+    for (i = 0; i < g_nqs; i++) if (g_qs[i].serial == serial) { S = g_qs[i]; vka_rtown_moved(&S.rt, &S.rto, &g_qs[i].rto); return; }
     memset(&S, 0, sizeof S); S.serial = serial;
 }
 void vka_rp_queue_forget(uint64_t serial) {
-    for (int i = 0; i < g_nqs; i++) if (g_qs[i].serial == serial) { g_qs[i] = g_qs[--g_nqs]; break; }
+    for (int i = 0; i < g_nqs; i++) if (g_qs[i].serial == serial) { g_qs[i] = g_qs[--g_nqs]; vka_rtown_moved(&g_qs[i].rt, &g_qs[i].rto, &g_qs[g_nqs].rto); break; }
     if (S.serial == serial) memset(&S, 0, sizeof S);
 }
 // A finalized program leaves the bindings of every queue (upstream nxnative 1440a736, there for Metal): NVN reads a program only when it is bound, so a game may finalize one that a
@@ -214,7 +216,7 @@ static void post(pop o) {
 // the replay skipped (no pipeline, no shader, DrawTexture, a GPU hang): what is not known reads as visible. A draw skipped by a render condition counts nothing, as on the
 // GPU. The queries are a ring of OQ_N by sequence number: the replay thread takes them in order and the completion thread gives them back in the same order. One count serves
 // every queue, as on Metal. Until 2026-11-08 every samples-passed report wrote a constant 1; DM_VK_OCCLUSION=0 (read once, at the first samples-passed reset or report)
-// still does, as does a report before any samples-passed reset (its count is not defined). After Swap2-Native's design and code (vka_oq_*, compile-checked there only; see the file header).
+// still does. A report before any samples-passed reset begins the count itself (oq_report). After Swap2-Native's design and code (vka_oq_*, compile-checked there only; see the file header).
 // Costs: a query pool of OQ_N (a few hundred KB of driver memory), 16 more bytes per posted report, one vkGetQueryPoolResults per counted report on the completion thread.
 // The replay statistics (DM_VK_STATS) print "occlusion queries per frame: ..."
 // A failed query may leave its output undefined. Publish device loss before any
@@ -230,6 +232,7 @@ enum { OQ_N = 16384, OQ_RB = 256 };   // queries in the ring; results read at a 
 static struct { VkQueryPool pool; int precise; PFN_vkResetQueryPool hreset; PFN_vkGetQueryPoolResults get; } OQ;
 static int g_oq = -1;                           // 1 counted; 0 the constant 1 (DM_VK_OCCLUSION=0, no device, no host query reset or no pool); -1 not decided yet
 static int g_oq_count, g_oq_fresh, g_oq_open;   // a samples-passed reset came (draws count); a reset since the last report (its count starts from 0); a query is active in the open pass
+static int g_oq_implicit;                       // the count began with a report, not a reset (oq_report)
 static uint32_t g_oq_lost;                      // draws of the segment that count 1 sample each (no query, or skipped by the replay)
 static uint64_t g_oq_head, g_oq_seg0;           // the next query's sequence number; the segment's first
 static _Atomic uint64_t g_oq_ready;             // queries below it are reset and may begin (the completion thread moves it on)
@@ -277,14 +280,18 @@ static void oq_reset(void) {   // OP_RESET_COUNTER(SAMPLES_PASSED)
     if (!oq_on()) return;
     oq_close(); vka_draw_run_break();
     if (g_oq_head > g_oq_seg0 && g_cb) post((pop){6, 0, 0, 0, 0, g_oq_seg0, g_oq_head});   // the queries since the last report: no report reads them (after a hang they are not given back)
-    g_oq_seg0 = g_oq_head; g_oq_count = 1; g_oq_fresh = 1; g_oq_lost = 0;
+    g_oq_seg0 = g_oq_head; g_oq_count = 1; g_oq_fresh = 1; g_oq_lost = 0; g_oq_implicit = 0;
 }
 typedef struct { uint64_t q0, q1; uint32_t lost, fresh; } oq_seg;   // a counted report's segment (Render conditions on the GPU)
 static int oq_report(uint64_t ad, uint32_t t, oq_seg *sg) {   // OP_REPORT_COUNTER(SAMPLES_PASSED): 1 = counted (its segment goes to the completion thread, *sg), 0 = the constant 1
     g_oqs_rep++;
-    if (!oq_on() || !g_oq_count) { g_oqs_const++; return 0; }
+    if (!oq_on()) { g_oqs_const++; return 0; }
     // No command buffer (a GPU hang: its effects run at once on the CPU, vka_fence_cpu): the constant 1, not an empty segment's 0; the segment stays open for the next counted report
     if (!g_cb) { g_oqs_const++; return 0; }
+    // NVN's counter runs from the queue's start even if the game never resets it: Unreal Engine 3 takes End - Start over pairs of reports with no reset, and 1 - 1 = 0 hid
+    // everything it asked about. The first report begins the count with 1 sample, so a report read alone is never 0 for "nothing drawn yet"; End - Start is not changed by it.
+    // As dm/gfx/vk_android has it (Peanuts Native 8fdd860c, by tapionallanaire)
+    if (!g_oq_count) { g_oq_count = 1; g_oq_fresh = 1; g_oq_seg0 = g_oq_head; g_oq_lost = 1; g_oq_implicit = 1; }
     // On Qualcomm 891.14, closing the depth pass after a counted query keeps Ocarina of Time's cave geometry stable.
     // Store and reload the attachments through vka_rp_end. The reported count and its completion fence still use the regular query path.
     int split = g_oq_open && vka_rp_depth(NULL, NULL) &&
@@ -295,6 +302,16 @@ static int oq_report(uint64_t ad, uint32_t t, oq_seg *sg) {   // OP_REPORT_COUNT
     g_oq_seg0 = g_oq_head; g_oq_fresh = 0; g_oq_lost = 0;
     if (split) vka_rp_end();
     return 1;
+}
+// The end of a submission while the count runs without resets: its queries go to the completion thread now, as a report with no address, or a game that reports seldom would
+// fill the ring. A count with resets keeps its segment whole across submissions, as before: the render conditions on the GPU read it (rc_side: a segment begun by a reset)
+static void oq_flush(void) {   // (the pass is closed)
+    if (!g_oq_implicit || !g_oq_count || !g_cb) return;
+    oq_close();
+    if (g_oq_head > g_oq_seg0 || g_oq_fresh || g_oq_lost) {
+        post((pop){5, (uint32_t)g_oq_fresh, g_oq_lost, 0, 0, g_oq_seg0, g_oq_head});
+        g_oq_seg0 = g_oq_head; g_oq_fresh = 0; g_oq_lost = 0;
+    }
 }
 static void oq_lost(uint64_t skipped0) {   // after a draw while counting: one the replay skipped counts 1
     if (!g_oq_count) return;
@@ -315,9 +332,9 @@ static void oq_done(const pop *o, uint64_t ticks) {   // post_run, after the fen
         }
         if (o->mode) g_oq_acc = 0;
         g_oq_acc += sum;
-        if (!g_oq_acc) atomic_fetch_add_explicit(&g_oqs_zero, 1, memory_order_relaxed);
+        if (!g_oq_acc && o->addr) atomic_fetch_add_explicit(&g_oqs_zero, 1, memory_order_relaxed);
         // DM_VK_OQ_MIN1=1 (diagnostic, live): a counted report of 0 samples writes 1, so nothing is hidden by occlusion while reports keep their timing
-        uint64_t rec[2] = {!g_oq_acc && VKA_ENV("DM_VK_OQ_MIN1", 0) ? 1 : g_oq_acc, ticks}; memcpy((void *)(uintptr_t)o->addr, rec, sizeof rec);
+        uint64_t rec[2] = {!g_oq_acc && VKA_ENV("DM_VK_OQ_MIN1", 0) ? 1 : g_oq_acc, ticks}; if (o->addr) memcpy((void *)(uintptr_t)o->addr, rec, sizeof rec);
     }
     if (o->q1 > o->q0 && !vka_hung()) {   // given back, in order
         for (uint64_t q = o->q0; q < o->q1 && !vka_hung();) { uint32_t s = (uint32_t)(q % OQ_N), k = (uint32_t)(o->q1 - q < OQ_N - s ? o->q1 - q : OQ_N - s); OQ.hreset(V.dev, OQ.pool, s, k); q += k; }
@@ -856,7 +873,7 @@ static void sh_save(unsigned slot) {   // the slot's last use is done: its segme
 static void abandon_recording(void) {
     vka_enc_stop();
     g_cb = VK_NULL_HANDLE;
-    g_oq_open = g_oq_count = 0; g_rcg_on = 0;
+    g_oq_open = g_oq_count = g_oq_implicit = 0; g_rcg_on = 0;
 }
 static int replay_begin_buffer(VkCommandBuffer cb) {
     if (vka_hung()) return 0;
@@ -1137,6 +1154,7 @@ uint64_t vka_rp_sub_commit(uint64_t reserved) { if (vka_split_on) vka_split_to(S
 uint64_t vka_rp_sub_commit_sig(uint64_t reserved, uint64_t signal) { if (vka_split_on) vka_split_to(SPL_COMMIT); uint64_t t0 = now_ns(), f = sub_commit(reserved, 1, signal); g_t_commit += now_ns() - t0; vka_split_sub(0); return f; }
 static uint64_t sub_commit(uint64_t reserved, int has_sig, uint64_t signal) {
     uint64_t fence = reserved ? reserved : vka_fence_next(); g_cur_fence = 0; g_crumb_fence = fence;
+    if (S.has_rt && VKA_ENV("DM_VK_RT_OWN", 1)) vka_rtown_keep(&S.rt, &S.rto);   // the records are the game's again once this submission completes (vka_rtown.h)
     {   // (diagnostic) g_post and g_carry have no lock: one thread commits
         static _Atomic(void *) tp; void *me = __builtin_thread_pointer(), *was = NULL;
         if (!atomic_compare_exchange_strong(&tp, &was, me) && was != me) { static _Atomic int k; if (atomic_fetch_add(&k, 1) < 4) VRED("submission commit on another thread than the first (fence %llu, signal %llu)", (unsigned long long)fence, (unsigned long long)signal); atomic_store(&tp, me); }
@@ -1153,6 +1171,7 @@ static uint64_t sub_commit(uint64_t reserved, int has_sig, uint64_t signal) {
         if (g_slot_ts[kc] && signal == fence) post((pop){7, 0, 0, 0, 0, kc + 1});
         if (tscal()) { g_cal_on[kc] = 1; g_cal_draws[kc] = (uint32_t)(g_stat_draws - g_sub_draws0); g_cal_sig[kc] = signal; }
     }
+    if (g_cb && g_oq_implicit) { vka_rp_end(); oq_flush(); }   // (before the effects are taken)
     pop *ops = g_npost ? malloc((size_t)g_npost * sizeof *ops) : NULL; if (ops) memcpy(ops, g_post, (size_t)g_npost * sizeof *ops);
     int n = g_npost; g_npost = 0;
     ops = carry_take(fence, signal, ops, &n);
@@ -2237,8 +2256,9 @@ static int ind_scan_collect(const uint8_t *p, int kind, uint64_t *q, int qmax) {
     for (int guard = 0; guard < 200000 && nq < qmax; guard++) {
         op_hdr h; memcpy(&h, p, sizeof h); const void *a = p + 8;
         if (h.op == OP_END) { if (!nret) break; p = ret[--nret]; continue; }
-        if (h.op == OP_JUMP) { memcpy(&p, a, 8); continue; }
-        if (h.op == OP_CALL) { if (nret == 17) break; ret[nret++] = p + h.size; memcpy(&p, a, 8); continue; }
+        if (vka_rec_bad(h.op, h.size, OP_COUNT_)) break;   // exec ends the list there (vka_cmdhandle.h)
+        if (h.op == OP_JUMP) { memcpy(&p, a, 8); if (vka_cmd_bad(p)) break; continue; }
+        if (h.op == OP_CALL) { if (nret == 17) break; ret[nret++] = p + h.size; memcpy(&p, a, 8); if (vka_cmd_bad(p)) break; continue; }
         if (h.op == OP_DISPATCH || h.op == OP_COPY_B2B || h.op == OP_CLEAR_BUF || h.op == OP_COPY_T2B || h.op == OP_UPDATE_UB) break;
         if (h.op == OP_DRAW) { p_draw t; const p_draw *d = draw_rec(a, h.size, &t);
             int match = kind ? (d->prim == NVN_DRAW_PRIMITIVE_QUADS && d->ind && !d->mdi_cnt && qdx_find(d->ind) < 0)
@@ -2479,8 +2499,9 @@ static int memu_walk(const uint8_t *p, int phase) {
     for (int guard = 0; guard < 200000; guard++) {
         op_hdr h; memcpy(&h, p, sizeof h); const void *a = p + 8;
         if (h.op == OP_END) { if (!nret) break; p = ret[--nret]; continue; }
-        if (h.op == OP_JUMP) { memcpy(&p, a, 8); continue; }
-        if (h.op == OP_CALL) { if (nret == 17) break; ret[nret++] = p + h.size; memcpy(&p, a, 8); continue; }
+        if (vka_rec_bad(h.op, h.size, OP_COUNT_)) break;   // exec ends the list there (vka_cmdhandle.h)
+        if (h.op == OP_JUMP) { memcpy(&p, a, 8); if (vka_cmd_bad(p)) break; continue; }
+        if (h.op == OP_CALL) { if (nret == 17) break; ret[nret++] = p + h.size; memcpy(&p, a, 8); if (vka_cmd_bad(p)) break; continue; }
         if (h.op == OP_BARRIER && cross && h.size >= 8) { bars++; p += h.size; continue; }
         if (h.op == OP_RENDER_COND && ccross && h.size >= 8 + sizeof(p_render_cond)) { p_render_cond rc; memcpy(&rc, a, sizeof rc); cond = vka_memu_cond_of(rc.mode); p += h.size; continue; }
         if (h.op == OP_SET_RT && h.size >= 8 + sizeof(p_set_rt) && memu_same_rt(a)) { p += h.size; continue; }   // (the targets it has: the pass stays open)
@@ -2559,12 +2580,12 @@ static int rc_block_ok(const uint8_t *p) {
     memcpy(ret, g_xret, sizeof(ret[0]) * (size_t)nret);
     for (int guard = 0; guard < 4096; guard++) {
         op_hdr h; memcpy(&h, p, sizeof h); const void *a = p + 8;
-        if (h.size < 8) return 0;
+        if (h.op != OP_END && vka_rec_bad(h.op, h.size, OP_COUNT_)) return 0;
         switch (h.op) {
         case OP_RENDER_COND: return 1;
         case OP_END: if (!nret) return 0; p = ret[--nret]; continue;
-        case OP_JUMP: memcpy(&p, a, 8); continue;
-        case OP_CALL: if (nret == 17) return 0; ret[nret++] = p + h.size; memcpy(&p, a, 8); continue;
+        case OP_JUMP: memcpy(&p, a, 8); if (vka_cmd_bad(p)) return 0; continue;
+        case OP_CALL: if (nret == 17) return 0; ret[nret++] = p + h.size; memcpy(&p, a, 8); if (vka_cmd_bad(p)) return 0; continue;
         case OP_CLEAR_COLOR: case OP_CLEAR_DS: return 0;
         case OP_BARRIER: break;
         default: if (!memu_allowed(h.op)) return 0; break;
@@ -2607,6 +2628,7 @@ static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk ho
         if (g_cb && vka_hung()) abandon_recording();
         op_hdr h; memcpy(&h, p, sizeof h);
         const void *a = p + 8;
+        if (h.op != OP_END && vka_rec_bad(h.op, h.size, OP_COUNT_)) { VRED_ONCE("replay: %p in a command list (%d calls deep) is not a record (op %#x, size %#x): the list ends there", (const void *)p, depth, h.op, h.size); return 0; }
         if (__builtin_expect(vka_split_on, 0)) vka_split_to(split_part(h.op, a, h.size));
         if (h.op == OP_DRAW || h.op == OP_DRAW_IDX) {
             if (h.size >= 8 && mdi_rest(h.op, a, h.size)) { p += h.size; continue; }
@@ -2647,9 +2669,10 @@ static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk ho
             vka_tf_state(&S.tf, g_cb, a); break;
         case OP_END: return 0;
         case OP_BEGIN: break;
-        case OP_JUMP: memcpy(&p, a, 8); continue;
+        case OP_JUMP: memcpy(&p, a, 8); if (vka_cmd_bad(p)) { VRED_ONCE("replay: a JUMP to %p, which names no record: the list ends there", (const void *)p); return 0; } continue;
         case OP_CALL: { uint64_t t; memcpy(&t, a, 8);
-            if (depth < 16) { g_xret[g_nxret++] = p + h.size; int pk = exec((const uint8_t *)(uintptr_t)t, depth + 1); g_nxret--; if (pk) return 1; } else VRED_ONCE("command lists nested deeper than 16");
+            if (vka_cmd_bad((const void *)(uintptr_t)t)) VRED_ONCE("replay: a CALL to %p, which names no record: not followed", (const void *)(uintptr_t)t);
+            else if (depth < 16) { g_xret[g_nxret++] = p + h.size; int pk = exec((const uint8_t *)(uintptr_t)t, depth + 1); g_nxret--; if (pk) return 1; } else VRED_ONCE("command lists nested deeper than 16");
             break; }
         case OP_SIGNAL_EVENT: { uint64_t val; uint32_t m, v; memcpy(&val, a, 8); memcpy(&m, (const uint8_t *)a + 8, 4); memcpy(&v, (const uint8_t *)a + 12, 4); post((pop){1, m, v, 0, val});
             vka_event_replayed((volatile uint32_t *)(uintptr_t)val, m, v); break; }
@@ -2735,7 +2758,7 @@ void vka_rp_gate(uint64_t g, VkEvent ev) {
         vka_crumb(g_cb, CR_GATE, g);   // DM_VK_CRUMBS: the GPU got past the gate's semaphore and its event (warm-play losses at a gate: which of the two held it)
     }
 }
-void vka_rp_exec(const uint8_t *handle, uint64_t fence) { if (fence) g_cur_fence = fence; if (handle) { g_pk = NULL; g_nxret = 0; exec(handle, 0); } }
+void vka_rp_exec(const uint8_t *handle, uint64_t fence) { if (fence) g_cur_fence = fence; if (handle && vka_cmd_bad(handle)) { VRED_ONCE("replay: command handle %p names no record: not replayed", (const void *)handle); return; } if (handle) { g_pk = NULL; g_nxret = 0; exec(handle, 0); } }
 // The worker's replay of one handle of a submission: 1 when it stopped at a wait that does not hold yet (out: where it goes on)
 int vka_rp_exec_pk(const uint8_t *handle, uint64_t fence, qs_cont *out) {
     if (fence) g_cur_fence = fence;

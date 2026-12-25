@@ -2693,6 +2693,25 @@
    "rebuild": true
   },
   {
+   "id": "1.8.3-texturas-memoria-compartida",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch1",
+    "*switch2"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Las texturas deberían actualizarse cuando el juego las cambia en una zona de memoria que usa de dos formas a la vez: la app podía perderse el cambio y dejar la imagen vieja. Todavía no se ha probado en un teléfono.",
+    "pt": "As texturas devem se atualizar quando o jogo as muda em uma área de memória que ele usa de duas formas ao mesmo tempo: o app podia perder a mudança e deixar a imagem antiga. Ainda não foi testado em um celular.",
+    "en": "Textures should update when a game changes them in memory it uses in two ways at once: the app could miss the change and keep the old picture. Not tried on a phone yet."
+   }
+  },
+  {
    "id": "1.8.3-sword-traje-titulo",
    "version": "1.8.3",
    "date": "-",
@@ -2783,6 +2802,25 @@
    ]
   },
   {
+   "id": "1.8.3-sonido-avisos-juntos",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch1",
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Sonido: si el teléfono se atrasa un momento, el juego vuelve a recibir un aviso por cada trozo de sonido que terminó, y un juego que espera el primer aviso para empezar a sonar ya lo recibe. No sabemos a qué juegos nuestros les pasaba y todavía no se ha probado en un teléfono.",
+    "pt": "Som: se o telefone se atrasa por um momento, o jogo volta a receber um aviso por cada trecho de som que terminou, e um jogo que espera o primeiro aviso para começar a tocar agora o recebe. Não sabemos com quais jogos nossos isso acontecia e ainda não foi testado em um telefone.",
+    "en": "Sound: when the phone falls behind for a moment, the game is told again about each piece of sound that ended, and a game that waits for the first notice before it plays anything now gets it. We do not know which of our games it happened to; not tried on a phone yet."
+   }
+  },
+  {
    "id": "1.8.3-sombreador-que-cierra-el-driver",
    "version": "1.8.3",
    "date": "-",
@@ -2801,6 +2839,96 @@
    }
   },
   {
+   "id": "1.8.3-s2-texturas-lineales-filas",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Algunas imágenes y videos de los juegos de Switch 2 no deberían verse negros ni torcidos: la app no tenía en cuenta el relleno al final de cada fila y descartaba algunas escrituras. Todavía no se ha probado en un teléfono.",
+    "pt": "Algumas imagens e vídeos dos jogos de Switch 2 não devem mais aparecer pretos nem tortos: o app não considerava o preenchimento no fim de cada linha e descartava algumas gravações. Ainda não foi testado em um celular.",
+    "en": "Some pictures and videos in Switch 2 games should no longer look black or skewed: the app did not count the padding at the end of each row and dropped some writes. Not tried on a phone yet."
+   }
+  },
+  {
+   "id": "1.8.3-s2-partida-mezclada",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Partidas de Switch 2: si el teléfono falla dos veces seguidas mientras el juego guarda (por ejemplo, sin espacio), el siguiente guardado ya no mezcla archivos viejos y nuevos. Lo repetimos en una prueba en la computadora; todavía no se ha probado en un teléfono.",
+    "pt": "Jogos salvos de Switch 2: se o telefone falha duas vezes seguidas enquanto o jogo salva (por exemplo, sem espaço), o salvamento seguinte não mistura mais arquivos velhos e novos. Repetimos isso em um teste no computador; ainda não foi testado em um telefone.",
+    "en": "Switch 2 saves: when the phone fails twice in a row while the game saves (no space left, for example), the next save no longer mixes old and new files. We reproduced it in a test on the computer; not tried on a phone yet."
+   }
+  },
+  {
+   "id": "1.8.3-s2-partida-lista-cortada",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un fallo del almacenamiento mientras se guarda ya no deja fuera una parte de la partida en los juegos de Switch 2: si la carpeta no se puede leer entera, la app no reemplaza la partida anterior. No sabemos de nadie a quien le haya pasado; lo encontramos revisando el código. Todavía no se ha probado en un teléfono.",
+    "pt": "Uma falha do armazenamento durante o salvamento não deixa mais uma parte do progresso de fora nos jogos de Switch 2: se a pasta não pode ser lida inteira, o app não substitui o salvamento anterior. Não sabemos de ninguém com quem tenha acontecido; encontramos ao revisar o código. Ainda não foi testado em um telefone.",
+    "en": "A storage error while saving no longer leaves out part of the save in Switch 2 games: if the folder cannot be read whole, the app does not replace the earlier save. We know of nobody it happened to; we found it by reviewing the code. Not tried on a phone yet."
+   }
+  },
+  {
+   "id": "1.8.3-s2-pantalla-1fps",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En los juegos de Switch 2, si la pantalla deja de devolver imágenes, la app la vuelve a crear en vez de quedarse a 1 imagen por segundo hasta cerrar el juego. Los juegos de Switch 1 ya lo tenían. No sabemos de nadie a quien le haya pasado en Switch 2. Todavía no se ha probado en un teléfono.",
+    "pt": "Nos jogos de Switch 2, se a tela para de devolver imagens, o app a cria de novo em vez de ficar a 1 imagem por segundo até fechar o jogo. Os jogos de Switch 1 já tinham isso. Não sabemos de ninguém com quem tenha acontecido no Switch 2. Ainda não foi testado em um telefone.",
+    "en": "In Switch 2 games, when the screen stops giving images back, the app makes it again instead of staying at 1 frame per second until the game is closed. Switch 1 games already had this. We know of nobody it happened to on Switch 2. Not tried on a phone yet."
+   }
+  },
+  {
+   "id": "1.8.3-s2-objetos-ocultos-conteo",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Deberían volver los objetos que desaparecen al mirarlos de frente, en los juegos de Switch 2 que cuentan los píxeles visibles sin poner el contador a cero: la app contestaba siempre que no se veía nada. Es el mismo arreglo que ya tenían los juegos de Switch 1. Todavía no se ha probado en un teléfono.",
+    "pt": "Devem voltar os objetos que somem quando você olha direto para eles, nos jogos de Switch 2 que contam os pixels visíveis sem zerar o contador: o app respondia sempre que nada estava visível. É a mesma correção que os jogos de Switch 1 já tinham. Ainda não foi testado em um celular.",
+    "en": "Objects that vanish when you look straight at them should come back in Switch 2 games that count visible pixels without setting the counter to zero: the app always answered that nothing was visible. Switch 1 games already had this fix. Not tried on a phone yet."
+   }
+  },
+  {
    "id": "1.8.3-s2-memoria-mapas-huerfanos",
    "version": "1.8.3",
    "date": "-",
@@ -2816,6 +2944,24 @@
     "es": "Con el driver del sistema de Qualcomm, los juegos de Switch 2 también liberan la memoria de video que ya habían soltado. Es el mismo arreglo que ya tenían los de Switch 1. Falta confirmarlo en un teléfono.",
     "pt": "Com o driver do sistema da Qualcomm, os jogos de Switch 2 também liberam a memória de vídeo que já tinham soltado. É a mesma correção que os de Switch 1 já tinham. Falta confirmar em um celular.",
     "en": "With Qualcomm's system driver, Switch 2 games also free the video memory they had already released. It is the same fix Switch 1 games already had. Not confirmed on a phone yet."
+   }
+  },
+  {
+   "id": "1.8.3-s2-lista-dibujo-ajena",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un juego de Switch 2 ya no se cierra cuando una lista de dibujo apunta a memoria que el juego ya usó para otra cosa: esa lista termina ahí y falta lo que iba a dibujar. Es la protección que los juegos de Switch 1 ya tenían por Super Mario Party Jamboree. Todavía no se ha probado en un teléfono.",
+    "pt": "Um jogo de Switch 2 não fecha mais quando uma lista de desenho aponta para memória que o jogo já usou para outra coisa: essa lista termina ali e falta o que ia desenhar. É a proteção que os jogos de Switch 1 já tinham por causa de Super Mario Party Jamboree. Ainda não foi testado em um telefone.",
+    "en": "A Switch 2 game no longer closes when a drawing list points at memory the game has already used for something else: that list ends there and what it would have drawn is missing. Switch 1 games already had this protection because of Super Mario Party Jamboree. Not tried on a phone yet."
    }
   },
   {
@@ -2856,6 +3002,43 @@
    "reports": [
     1084
    ]
+  },
+  {
+   "id": "1.8.3-pokemon-mundo-granizo",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "01003D200BAA2000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El granizo no debería verse más espeso de la cuenta: la app dibujaba esa capa de dos a cuatro veces por imagen. Todavía no se ha probado en un teléfono.",
+    "pt": "O granizo não deve mais aparecer mais denso do que deveria: o app desenhava essa camada de duas a quatro vezes por imagem. Ainda não foi testado em um celular.",
+    "en": "Hail should no longer look thicker than it should: the app drew that layer two to four times per picture. Not tried on a phone yet."
+   }
+  },
+  {
+   "id": "1.8.3-poca-memoria-reintento",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch1",
+    "*switch2"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cuando al teléfono le falta memoria por un momento, la app lo intenta de nuevo en vez de dejar texturas negras o cerrar el juego. Todavía no se ha probado en un teléfono.",
+    "pt": "Quando falta memória no celular por um momento, o app tenta de novo em vez de deixar texturas pretas ou fechar o jogo. Ainda não foi testado em um celular.",
+    "en": "When the phone is short of memory for a moment, the app tries again instead of leaving textures black or closing the game. Not tried on a phone yet."
+   }
   },
   {
    "id": "1.8.3-perfil-sonic-racing-crossworlds-nintendo-switch-2-edition-ns2",
@@ -3012,6 +3195,22 @@
    ]
   },
   {
+   "id": "1.8.3-partida-restaurar-lista-cortada",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Restaurar o importar una partida ya no puede dar por terminada una copia que el almacenamiento no dejó leer: la app se detiene, guarda las dos versiones y lo termina la próxima vez. No sabemos de nadie a quien le haya pasado; lo encontramos revisando el código. Todavía no se ha probado en un teléfono.",
+    "pt": "Restaurar ou importar um salvamento não pode mais dar por terminada uma cópia que o armazenamento não deixou ler: o app para, guarda as duas versões e termina na próxima vez. Não sabemos de ninguém com quem tenha acontecido; encontramos ao revisar o código. Ainda não foi testado em um telefone.",
+    "en": "Restoring or importing a save can no longer take a copy the storage did not let the app read as finished: the app stops, keeps both versions and finishes it the next time. We know of nobody it happened to; we found it by reviewing the code. Not tried on a phone yet."
+   }
+  },
+  {
    "id": "1.8.3-opinion-no-se-pierde",
    "version": "1.8.3",
    "date": "-",
@@ -3044,6 +3243,26 @@
     "es": "Posible arreglo de los cuadros oscuros sobre el mar. El cambio también llega a otros juegos que leen datos de la misma forma. Falta comprobarlo en un teléfono.",
     "pt": "Possível correção dos quadrados escuros sobre o mar. A mudança também chega a outros jogos que leem dados da mesma forma. Falta confirmar em um celular.",
     "en": "Possible fix for the dark squares on the sea. The change also reaches other games that read data the same way. Still to be checked on a phone."
+   }
+  },
+  {
+   "id": "1.8.3-objetivos-dibujo-guardados",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "0100D9F01D474000",
+    "*switch1",
+    "*switch2"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La imagen ya no debería romperse a ratos (los minijuegos de lucha de Rhythm Heaven Groove, por ejemplo): la app olvidaba dónde estaba dibujando cuando el juego volvía a usar esa memoria. Todavía no se ha probado en un teléfono.",
+    "pt": "A imagem não deve mais se quebrar de vez em quando (os minijogos de luta de Rhythm Heaven Groove, por exemplo): o app esquecia onde estava desenhando quando o jogo voltava a usar aquela memória. Ainda não foi testado em um celular.",
+    "en": "The picture should no longer break up now and then (Rhythm Heaven Groove's wrestling games, for one): the app lost track of where it was drawing when the game used that memory again. Not tried on a phone yet."
    }
   },
   {
@@ -3101,6 +3320,43 @@
    }
   },
   {
+   "id": "1.8.3-microsd-guardado-por-partes",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Menos parones largos con el juego en una microSD lenta. Mientras juegas, la app guarda los gráficos que va preparando. Antes escribía el archivo entero de golpe, y la tarjeta podía dejar el juego quieto varios segundos. Ahora lo escribe poco a poco. Falta probarlo en un teléfono.",
+    "pt": "Menos travadas longas com o jogo em um microSD lento. Enquanto você joga, o app salva os gráficos que vai preparando. Antes ele gravava o arquivo inteiro de uma vez, e o cartão podia deixar o jogo parado por vários segundos. Agora grava aos poucos. Falta testar em um celular.",
+    "en": "Fewer long freezes with the game on a slow microSD card. While you play, the app saves the graphics it prepares. It used to write the whole file at once, and the card could leave the game standing still for several seconds. It now writes it little by little. Not tried on a phone yet."
+   }
+  },
+  {
+   "id": "1.8.3-memoria-ordenes-aviso-repetido",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch1",
+    "*switch2"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "No debería cerrarse por falta de pila cuando el juego pide más memoria de dibujo y, mientras la pide, sigue dibujando: la app repetía el aviso sin fin. Todavía no se ha probado en un teléfono.",
+    "pt": "Não deve mais fechar por falta de pilha quando o jogo pede mais memória de desenho e continua desenhando enquanto pede: o app repetia o aviso sem fim. Ainda não foi testado em um celular.",
+    "en": "Should no longer close from an exhausted stack when a game asks for more drawing memory and keeps drawing while it asks: the app repeated the call without end. Not tried on a phone yet."
+   }
+  },
+  {
    "id": "1.8.3-memoria-justa-efectos",
    "version": "1.8.3",
    "date": "-",
@@ -3129,6 +3385,24 @@
     854,
     505
    ]
+  },
+  {
+   "id": "1.8.3-memoria-hilos-terminados",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos de Switch 1 que abren y cierran hilos sin parar ya devuelven al teléfono la memoria de cada hilo que termina. Los de Switch 2 ya lo hacían. No está medido y todavía no se ha probado en un teléfono.",
+    "pt": "Os jogos de Switch 1 que abrem e fecham threads sem parar agora devolvem ao telefone a memória de cada thread que termina. Os de Switch 2 já faziam isso. Não foi medido e ainda não foi testado em um telefone.",
+    "en": "Switch 1 games that keep starting and ending threads now give the memory of each ended thread back to the phone. Switch 2 games already did. Not measured, and not tried on a phone yet."
+   }
   },
   {
    "id": "1.8.3-memoria-32-bits-espacio-android",
@@ -3192,6 +3466,43 @@
     "es": "En teléfonos con gráfica Mali, los informes explican ahora los fallos que el controlador gráfico solo escribía en su registro, para averiguar por qué algunos juegos se cierran o se ven mal. No arregla esos cierres por sí solo y no añade datos personales. Todavía no se ha probado en un teléfono.",
     "pt": "Em celulares com gráficos Mali, os relatórios agora explicam as falhas que o driver gráfico só escrevia no próprio registro, para descobrir por que alguns jogos fecham ou aparecem errados. Isso não corrige esses fechamentos por si só e não acrescenta dados pessoais. Ainda não foi testado em um celular.",
     "en": "On phones with Mali graphics, reports now explain the faults the graphics driver only wrote to its log, to find out why some games close or look wrong. This does not fix those closes by itself and adds no personal data. Not tried on a phone yet."
+   }
+  },
+  {
+   "id": "1.8.3-mali-espera-larga",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch1",
+    "*switch2"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En algunos teléfonos con gráfica Mali (la G57, por ejemplo) el juego ya no debería cerrarse solo cuando una imagen tarda más de medio segundo en dibujarse, como en una pantalla de carga: la app lo tomaba por un fallo de la gráfica. Todavía no se ha probado en un teléfono.",
+    "pt": "Em alguns celulares com GPU Mali (a G57, por exemplo) o jogo não deve mais fechar sozinho quando uma imagem demora mais de meio segundo para ser desenhada, como em uma tela de carregamento: o app achava que a GPU tinha falhado. Ainda não foi testado em um celular.",
+    "en": "On some phones with a Mali GPU (the G57, for one) a game should no longer close by itself when one picture takes more than half a second to draw, as on a loading screen: the app took it for a GPU failure. Not tried on a phone yet."
+   }
+  },
+  {
+   "id": "1.8.3-importar-sin-llenar-memoria",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Importar juegos grandes ya no llena la memoria del teléfono. La app escribía más rápido de lo que el almacenamiento podía guardar, lo pendiente se acumulaba y Android podía cerrarla a medias. Ahora espera a que se guarde cada parte. Vale también para copiar un juego a la app y para exportar o importar un juego ya preparado. Falta probarlo en un teléfono.",
+    "pt": "Importar jogos grandes não enche mais a memória do celular. O app gravava mais rápido do que o armazenamento conseguia salvar, o que faltava se acumulava e o Android podia fechá-lo no meio. Agora ele espera cada parte ser salva. Vale também para copiar um jogo para o app e para exportar ou importar um jogo já preparado. Falta testar em um celular.",
+    "en": "Importing large games no longer fills the phone's memory. The app wrote faster than the storage could save, what was left piled up, and Android could close it half way. It now waits until each part is saved. This also covers copying a game into the app and exporting or importing a prepared game. Not tried on a phone yet."
    }
   },
   {
@@ -3314,6 +3625,22 @@
     "en": "One tap to use your driver in the other consoles. In Settings › GPU driver you pick which ones; where you already chose a driver nothing changes, and you can undo it."
    },
    "area": "drivers"
+  },
+  {
+   "id": "1.8.3-copia-partidas-incompleta",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La copia de tus partidas antes de actualizar, y Exportar todas las partidas, ya no dicen que están completas si una carpeta no se pudo leer: ahora avisan. También se borra la copia a medias que quedaba ocupando espacio si Android cerraba la app. Todavía no se ha probado en un teléfono.",
+    "pt": "A cópia dos seus salvamentos antes de atualizar, e Exportar todos os salvamentos, não dizem mais que estão completas se uma pasta não pôde ser lida: agora avisam. Também é apagada a cópia pela metade que ficava ocupando espaço se o Android fechava o app. Ainda não foi testado em um telefone.",
+    "en": "The copy of your saves before an update, and Export all saves, no longer say they are complete when a folder could not be read: they now tell you. The half-made copy that kept taking space when Android closed the app is deleted too. Not tried on a phone yet."
+   }
   },
   {
    "id": "1.8.3-consolas-clasicas-guardado-periodico",

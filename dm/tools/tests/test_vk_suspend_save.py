@@ -44,12 +44,16 @@ static void vka_fp_host(const char *n) { (void)n; }
 #define pthread_setname_np(a, b) ((void)0)
 static int g_pc = 1; static uint64_t g_made, g_saved_at, g_save_ns; static size_t g_pc_bytes; static _Atomic int g_pcl_due, g_sw_dirty;
 static pthread_mutex_t g_save_mu = PTHREAD_MUTEX_INITIALIZER;
+@PACE@
 @STATE@
-static _Atomic int in, most, saves; static _Atomic uint64_t disk; static _Atomic int ms = 300;
+static _Atomic int in, most, saves; static _Atomic uint64_t disk; static _Atomic int ms = 300; static _Atomic int rests;   // rests: a save in play writes so many pieces with a rest of about 100 ms each
 static void save_now(void) {
     int n = atomic_fetch_add(&in, 1) + 1; if (n > atomic_load(&most)) atomic_store(&most, n);
     uint64_t m = __atomic_load_n(&g_made, __ATOMIC_RELAXED); int due = atomic_exchange(&g_pcl_due, 0);
-    if (m != g_saved_at || due) { usleep(atomic_load(&ms) * 1000); g_saved_at = m; atomic_store(&disk, m); atomic_fetch_add(&saves, 1); }
+    if (m != g_saved_at || due) {
+        if (!t_pace) usleep(atomic_load(&ms) * 1000);
+        else for (int i = 0; i < atomic_load(&rests) && vka_pcw_paces(t_pace); i++) { t_pace->paced_ns += 100000000; for (int k = 0; k < 10 && vka_pcw_paces(t_pace); k++) usleep(10000); }
+        g_saved_at = m; atomic_store(&disk, m); atomic_fetch_add(&saves, 1); }
     atomic_fetch_sub(&in, 1);
 }
 @FUNCS@
@@ -72,6 +76,16 @@ int main(void) {
     assert(vka_pso_save_wait(5000) == 1);
     // force 1 stays on the caller, after a save in progress
     g_made = 6; vka_pso_save(3); usleep(50000); g_made = 7; vka_pso_save(1); assert(disk == 7); assert(most == 1);
+    // DM_VK_PCACHE_PACE: a save in play rests (20 pieces, 2 s). Meanwhile no other is asked for; the suspend's ends the rests and is made after it, with what is new
+    g_save_ns = 0; atomic_store(&rests, 20); atomic_store(&ms, 1); g_made = 8; vka_pso_save(0); usleep(100000); assert(disk == 7);
+    unsigned asked = atomic_load(&g_sv_req); g_made = 9; g_save_ns = 0; vka_pso_save(0); vka_pso_save(2); assert(atomic_load(&g_sv_req) == asked);
+    t = now_ns(); vka_pso_save(3); assert(vka_pso_save_wait(5000) == 1); assert(since(t) < 500); assert(disk == 9); assert(!atomic_load(&g_sv_hurry));
+    // one left alone takes its time, and the next in play keeps four times as long from its end
+    g_save_ns = 0; atomic_store(&rests, 3); g_made = 10; vka_pso_save(0); usleep(700000); assert(disk == 10); assert(atomic_load(&g_sv_gap_s) == 1); assert(since(g_save_ns) < 600);
+    atomic_store(&g_sv_gap_s, 600); g_save_ns = now_ns() - 100000000000ull; g_made = 11; asked = atomic_load(&g_sv_req); vka_pso_save(0); assert(atomic_load(&g_sv_req) == asked);
+    // the exit and a forced save do not wait for the rests either
+    atomic_store(&g_sv_gap_s, 0); g_save_ns = 0; atomic_store(&rests, 50); vka_pso_save(0); usleep(50000); t = now_ns(); assert(vka_pso_save_wait(5000) == 1); assert(since(t) < 500); assert(disk == 11);
+    g_save_ns = 0; g_made = 12; atomic_store(&g_sv_gap_s, 0); vka_pso_save(0); usleep(50000); g_made = 13; t = now_ns(); vka_pso_save(1); assert(since(t) < 500); assert(disk == 13); assert(!atomic_load(&g_sv_hurry));
     return 0;
 }
 '''
@@ -112,9 +126,9 @@ class SuspendSave(unittest.TestCase):
         for e in ('vk_android', 'vk_android_mali'):
             with self.subTest(engine=e):
                 s = (REPO / 'dm/gfx' / e / 'vka_pso.c').read_text(encoding='utf-8')
-                state = '\n'.join(re.findall(r'^static (?:pthread_mutex_t g_sv_mu|_Atomic unsigned g_sv_req).*$', s, re.M))
-                funcs = re.search(r'^static void sv_ask\(void\) .*$', s, re.M)[0] + '\n' + func(s, 'int vka_pso_save_wait(int ms) {') + func(s, 'static void *saver_main(void *a) {') + func(s, 'void vka_pso_save(int force) {')
-                run_c(self, SAVE.replace('@STATE@', state).replace('@FUNCS@', funcs))
+                state = '\n'.join(re.findall(r'^static (?:pthread_mutex_t g_sv_mu|_Atomic unsigned g_sv_req|int g_sv_now).*$', s, re.M))
+                funcs = re.search(r'^static void sv_ask\(int now\) .*$', s, re.M)[0] + '\n' + func(s, 'int vka_pso_save_wait(int ms) {') + func(s, 'static void *saver_main(void *a) {') + func(s, 'void vka_pso_save(int force) {')
+                run_c(self, SAVE.replace('@PACE@', (REPO / 'dm/gfx' / e / 'vka_pcwrite.h').read_text(encoding='utf-8')).replace('@STATE@', state).replace('@FUNCS@', funcs))
 
     def test_wiring(self):
         for e in ('vk_android', 'vk_android_mali'):

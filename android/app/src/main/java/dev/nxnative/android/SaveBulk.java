@@ -149,7 +149,7 @@ final class SaveBulk {
         z.putNextEntry(new ZipEntry(prefix));
         z.closeEntry();
         File[] l = dir.listFiles();
-        if (l == null) return;
+        if (l == null) throw new IOException("cannot list " + dir);
         for (File f : l) {
             if (java.nio.file.Files.isSymbolicLink(f.toPath())) continue;
             if (f.isDirectory()) { put(z, prefix + f.getName() + "/", f, buf, fb); continue; }

@@ -1,0 +1,8 @@
+games	01003D200BAA2000
+kind	gráficos
+status	en prueba
+tier	todas
+es	El granizo no debería verse más espeso de la cuenta: la app dibujaba esa capa de dos a cuatro veces por imagen. Todavía no se ha probado en un teléfono.
+pt	O granizo não deve mais aparecer mais denso do que deveria: o app desenhava essa camada de duas a quatro vezes por imagem. Ainda não foi testado em um celular.
+en	Hail should no longer look thicker than it should: the app drew that layer two to four times per picture. Not tried on a phone yet.
+source	nvn_cmdmem.h nvn_cmd_end_kept (Peanuts 6686a9456, #3094)

@@ -1,0 +1,8 @@
+games	*switch1 *switch2
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Cuando al teléfono le falta memoria por un momento, la app lo intenta de nuevo en vez de dejar texturas negras o cerrar el juego. Todavía no se ha probado en un teléfono.
+pt	Quando falta memória no celular por um momento, o app tenta de novo em vez de deixar texturas pretas ou fechar o jogo. Ainda não foi testado em um celular.
+en	When the phone is short of memory for a moment, the app tries again instead of leaving textures black or closing the game. Not tried on a phone yet.
+source	vka_again.h vkag_again, vka_dev.c sblk_again (Peanuts Native 097110815, GPL-3.0)

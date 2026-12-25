@@ -129,6 +129,11 @@ run: $(B)/t_oodle_stream $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_t
 	$(B)/t_android_rcgpu
 	$(B)/t_android_wbfollow
 	$(B)/t_nvn_levelof
+	$(B)/t_nvn_cmdmem
+	$(B)/t_nvn_dirty_shared
+	$(B)/t_android_rtown
+	$(B)/t_android_again
+	$(B)/t_android_oqcount
 	$(B)/t_nvn_syncrec
 	$(B)/t_android_pckeep
 	$(B)/t_android_reskeep
@@ -581,10 +586,16 @@ $(B)/t_android_hwm: t_android_hwm.c $(VKA)/vka_hwm.h | $(B)
 # (vka_sparsesplit.h; vka_sparse.c vks_queue_locked). Built with run; android-mem2 builds and runs both
 run: android-mem2
 .PHONY: android-mem2
-android-mem2: $(B)/t_android_orphan $(B)/t_android_sparsesplit $(B)/t_android_kgslretry
+android-mem2: $(B)/t_android_orphan $(B)/t_android_sparsesplit $(B)/t_android_kgslretry $(B)/t_android_acqwait $(B)/t_android_cmdhandle
 	$(B)/t_android_orphan
+	$(B)/t_android_acqwait
+	$(B)/t_android_cmdhandle
 	$(B)/t_android_sparsesplit
 	$(B)/t_android_kgslretry
+$(B)/t_android_acqwait: t_android_acqwait.c $(VKA)/vka_acqwait.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -o $@ t_android_acqwait.c
+$(B)/t_android_cmdhandle: t_android_cmdhandle.c $(VKA)/vka_cmdhandle.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -I.. -o $@ t_android_cmdhandle.c
 $(B)/t_android_orphan: t_android_orphan.c $(VKA)/vka_orphan.h $(VKA)/vka_mapbudget.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -o $@ t_android_orphan.c
 $(B)/t_android_kgslretry: t_android_kgslretry.c $(VKA)/vka_kgslretry.h | $(B)
@@ -667,6 +678,32 @@ run: $(B)/t_android_rcgpu
 $(B)/t_nvn_levelof: t_nvn_levelof.c ../../gfx/nvn/nvn_tex.c ../../gfx/nvn/nvn_tex.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_nvn_levelof.c ../../gfx/nvn/nvn_tex.c
 run: $(B)/t_nvn_levelof
+# 3DECKER-NX: command memory added at the last list's END, and records made inside the memory callback: hle_nvn.c's own code, cut out
+$(B)/t_nvn_cmdmem: t_nvn_cmdmem.c ../../gfx/nvn/hle_nvn.c ../../gfx/nvn/nvn_cmdmem.h ../../gfx/nvn/nvn_obj.h | $(B)
+	mkdir -p $(B)/cmdmem
+	tr -d '\r' < ../../gfx/nvn/hle_nvn.c | sed -n '/^static uint8_t \*align8(/,/^NVN(nvnCommandBufferIsRecording/{/^static int cmd_cb_fault(/,/^}/d;p;}' > $(B)/cmdmem/cmdmem_body.h
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -Wno-unused-variable -Wno-unused-but-set-variable -fsanitize=address,undefined -DS2 -I$(B)/cmdmem -I../../gfx/nvn -I../../gfx/nvn/include -o $@ t_nvn_cmdmem.c -lpthread
+run: $(B)/t_nvn_cmdmem
+# 3DECKER-NX: write tracking of memory two pools hold, over a page table of the test's own (nvn_dirty.c without its dm.h)
+$(B)/t_nvn_dirty_shared: t_nvn_dirty_shared.c ../../gfx/nvn/nvn_dirty.c ../../gfx/nvn/nvn_dirty.h | $(B)
+	mkdir -p $(B)/dirtyshared
+	sed '/^#include "..\/..\/host\/dm.h"/d' ../../gfx/nvn/nvn_dirty.c > $(B)/dirtyshared/dirty_body.h
+	$(CLANG) -O1 -g -Wall -Wno-unused-function -fsanitize=address,undefined -D_GNU_SOURCE -DS2 -I$(B)/dirtyshared -I../../gfx/nvn -o $@ t_nvn_dirty_shared.c -lpthread
+run: $(B)/t_nvn_dirty_shared
+# 3DECKER-NX: a queue's render targets kept between submissions as copies of its own (vka_rtown.h; DM_VK_RT_OWN)
+$(B)/t_android_rtown: t_android_rtown.c $(VKA)/vka_rtown.h ../../gfx/nvn/nvn_obj.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I../../gfx/nvn -I../../gfx/nvn/include -o $@ t_android_rtown.c
+run: $(B)/t_android_rtown
+# 3DECKER-NX: driver calls without memory made again, a wait that ran into its timeout told from a lost device (vka_again.h), with a driver that fails
+$(B)/t_android_again: t_android_again.c $(VKA)/vka_again.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -o $@ t_android_again.c
+run: $(B)/t_android_again
+# 3DECKER-NX: the samples-passed count of a game that never resets it: vka_exec.c's own code, cut out
+$(B)/t_android_oqcount: t_android_oqcount.c $(VKA)/vka_exec.c | $(B)
+	mkdir -p $(B)/oqcount
+	sed -n -e '/^enum { OQ_N = /,/^static struct { VkQueryPool/p' -e '/^static int g_oq_count/,/^static uint64_t g_oqs_reset/p' -e '/^static void oq_rec(/,/^static void oq_stats(/{/^static void oq_stats(/!p;}' $(VKA)/vka_exec.c > $(B)/oqcount/oq_body.h
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I$(B)/oqcount -o $@ t_android_oqcount.c -lpthread
+run: $(B)/t_android_oqcount
 
 # A sync fenced in a command list that was not submitted yet (nvn_syncrec.h; hle_nvn.c nvnSyncWait)
 $(B)/t_nvn_syncrec: t_nvn_syncrec.c ../../gfx/nvn/nvn_syncrec.h ../../gfx/nvn/nvn_obj.h | $(B)

@@ -106,7 +106,7 @@ final class PackZip {
         File zip = freeFile(outDir, exportName(p)), tmp = new File(zip.getPath() + PARTIAL);
         TreeMap<String, long[]> want = new TreeMap<>();
         try {
-            try (FileOutputStream fo = new FileOutputStream(tmp); ZipOutputStream z = new ZipOutputStream(fo)) {
+            try (FileOutputStream fo = new SteadyFile(tmp); ZipOutputStream z = new ZipOutputStream(fo)) {
                 z.setMethod(ZipOutputStream.STORED);
                 byte[] b = new byte[1 << 16];
                 for (java.util.Map.Entry<String, File> e : fl.entrySet()) {
@@ -218,7 +218,7 @@ final class PackZip {
                 File parent = f.getParentFile();
                 if (!parent.isDirectory() && !parent.mkdirs()) throw new IOException("cannot create " + parent);
                 if (f.exists()) throw new IOException("the zip has " + n + " twice");
-                try (InputStream in = zf.getInputStream(e); OutputStream out = new FileOutputStream(f)) {   // ZipFile checks each entry's CRC as it reads
+                try (InputStream in = zf.getInputStream(e); OutputStream out = new SteadyFile(f)) {   // ZipFile checks each entry's CRC as it reads
                     int k;
                     while ((k = in.read(b)) > 0) out.write(b, 0, k);
                     ((FileOutputStream) out).getFD().sync();

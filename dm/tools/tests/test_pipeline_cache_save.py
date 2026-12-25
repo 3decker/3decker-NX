@@ -31,6 +31,8 @@ static int t_rename(const char *a, const char *b) { return bad() ? -1 : rename(a
 #define fsync t_sync
 #define fclose t_close
 #define rename t_rename
+#include "vka_pcwrite.h"   // (a paced save, argument 5: the same steps, its pieces written by the same fwrite)
+static vka_pcw_pace pace = {25, NULL, 0, 0}, *t_pace;
 '''
 MAIN = r'''
 #undef fopen
@@ -38,7 +40,7 @@ MAIN = r'''
 #undef fclose
 static void put(const char *p, const char *t) { FILE *f = fopen(p, "wb"); assert(f); fwrite(t, 1, strlen(t), f); fclose(f); }
 int main(int argc, char **argv) {   // <fail step> <stop step> <delta> <seed>
-    assert(argc == 5); fail_at = atoi(argv[1]); stop_at = atoi(argv[2]);
+    assert(argc == 5); t_pace = &pace; fail_at = atoi(argv[1]); stop_at = atoi(argv[2]);
     if (atoi(argv[4])) { put("parts", "old"); put("parts.done", "stamp-old"); put("parts.new", "left"); }
     int ok = pc_write_parts("parts", atoi(argv[3]) ? "parts.delta" : NULL, "new", 3, "stamp-new", 9);
     printf("%d %d", ok, step);
@@ -54,7 +56,7 @@ class CacheSave(unittest.TestCase):
         code = s[s.index('static int pc_stage('):s.index('// The cache and the prewarm list to their files.')]
         with tempfile.TemporaryDirectory() as d:
             c = Path(d) / 't.c'; exe = Path(d) / 't.exe'; c.write_text(HEAD + code + MAIN, encoding='utf-8', newline='')
-            subprocess.run(['cc', '-std=gnu11', '-w', '-UNDEBUG', '-I', str(REPO / 'dm/tools/tests'), '-o', str(exe), str(c)], check=True, capture_output=True, text=True)
+            subprocess.run(['cc', '-std=gnu11', '-w', '-UNDEBUG', '-pthread', '-I', str(REPO / 'dm/tools/tests'), '-I', str(REPO / tree), '-o', str(exe), str(c)], check=True, capture_output=True, text=True)
 
             def one(fail=0, stop=0, delta=0, seed=1):
                 w = Path(d) / f'w{fail}_{stop}_{delta}_{seed}'; w.mkdir()

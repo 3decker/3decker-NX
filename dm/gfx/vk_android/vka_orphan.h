@@ -28,6 +28,7 @@ static inline int vkor_exact(const char *ln, uint64_t p, uint64_t n) {
 static inline int vkor_left(const char *unmapped, const char *freed, uint64_t p, uint64_t n) {
     return vkor_exact(unmapped, p, n) && vkor_exact(freed, p, n) && !strcmp(unmapped, freed);
 }
-// Which drops read /proc/self/maps first (milliseconds with 20,000 maps): the first 8, then one in 256
-static inline int vkor_check_due(uint64_t k) { return k < 8 || !(k & 255); }
+// Which drops read /proc/self/maps first (milliseconds with 20,000 maps): the first 8, one in 256, and each larger than every size seen to be left behind so far (proven: the
+// largest probe size, then the largest map a check found standing). Were a driver to take P down at large sizes only, the address could be somebody else's by the drop
+static inline int vkor_check_due(uint64_t k, size_t n, size_t proven) { return k < 8 || !(k & 255) || n > proven; }
 #endif
