@@ -70,6 +70,10 @@ public class AssetFileDescriptor implements Closeable {
     public FileInputStream createInputStream() throws IOException { return new FileInputStream(file); }
     public void close() {}
 }''',
+            'dev/peanuts/build/ModdedBuild.java': '''package dev.peanuts.build;
+public class ModdedBuild { public static boolean isVariantPack(java.io.File pack) { return pack.getName().equals("variant"); } }''',
+            'dev/peanuts/ui/Lang.java': '''package dev.peanuts.ui;
+public class Lang { public static String format(String s, Object... a) { return String.format(s, a); } }''',
             'dev/nxnative/android/BuildConfig.java': '''package dev.nxnative.android;
 public class BuildConfig { public static boolean NX_GENERIC_HOST = true; public static String NX_KITS = "bundled", VERSION_NAME = "0.1.10", NX_KITS_KEY = "", NX_PROFILES = "", NX_DMSH_VK_CHAIN = ""; public static boolean NX_MOD_KITS = true; }''',
             'Check.java': '''import android.content.Context;
@@ -92,7 +96,11 @@ public class Check {
         assert Files.readAllBytes(file(initial.get(3)))[0] == 7 && initial.get(3).startsWith("DM_PROFILE_PROGRAMS=");
         assert Arrays.equals(Files.readAllBytes(file(initial.get(4))), Files.readAllBytes(Path.of("expected.manifest"))) && initial.get(4).startsWith("DM_PROFILE_MANIFEST=");
         // the pairs and the recorded programs are made once per installed APK, as the assets are copied once
-        assert GenericProfile.envLines(c, "title").equals(initial) && c.opens == 3 && c.fds == 2;
+        assert GenericProfile.envLines(c, "title").equals(initial) && c.opens == 4 && c.fds == 2;   // 3DECKER-NX: 4: the profile is compared each time
+        Files.write(file(initial.get(0)), new byte[0]);   // 3DECKER-NX: a copy cut short, with the right time: made again
+        file(initial.get(0)).toFile().setLastModified(c.pm.lastUpdateTime);
+        GenericProfile.envLines(c, "title");
+        assert Files.readAllBytes(file(initial.get(0))).length == 1;
         // a game whose profile has no pairs and no manifest: empty files, so no lists
         List<String> other = GenericProfile.envLines(c, "other");
         assert other.get(2).equals("DM_PROFILE_PAIRS=") && other.get(4).equals("DM_PROFILE_MANIFEST=") : other;
@@ -115,14 +123,26 @@ public class Check {
         c.tools = Files.readAllBytes(Path.of("tools.zip"));
         c.stored = true;
 
+        // 3DECKER-NX: a mod's profile is of the form of the app's (magic and schema, the first eight bytes) and as long
+        c.profile = new byte[]{1, 1, 1, 1, 1, 1, 1, 1, 3};
         Path pack = Files.createDirectory(Path.of("mod"));
         Path override = pack.resolve("profile.bin");
-        Files.write(override, new byte[]{4});
+        Files.write(override, new byte[]{1, 1, 1, 1, 1, 1, 1, 1, 4});
         Path mod = file(GenericProfile.envLines(c, "title", pack.toFile()).get(0));
-        assert Files.readAllBytes(mod)[0] == 4 && !mod.equals(file(updated.get(0)));
-        Files.write(override, new byte[]{5});
+        assert Files.readAllBytes(mod)[8] == 4 && !mod.equals(file(updated.get(0)));
+        Files.write(override, new byte[]{1, 1, 1, 1, 1, 1, 1, 1, 5});
         GenericProfile.envLines(c, "title", pack.toFile());
-        assert Files.readAllBytes(mod)[0] == 5;
+        assert Files.readAllBytes(mod)[8] == 5;
+        // 3DECKER-NX: one of another size or schema is not given to the host: the app's own in the game's own pack, a clear stop in a build with mods
+        for (byte[] stale : new byte[][] {{1, 1, 1, 1, 1, 1, 1, 1}, {1, 1, 1, 1, 2, 1, 1, 1, 5}, {}}) {
+            Files.write(override, stale);
+            assert Arrays.equals(Files.readAllBytes(file(GenericProfile.envLines(c, "title", pack.toFile()).get(0))), c.profile);
+        }
+        Path variant = Files.createDirectory(Path.of("variant"));
+        Files.copy(override, variant.resolve("profile.bin"));
+        boolean stopped = false;
+        try { GenericProfile.envLines(c, "title", variant.toFile()); } catch (java.io.IOException e) { stopped = e.getMessage().contains("Rebuild with mods"); }
+        assert stopped;
         // a pack a remote APK built keeps its build kit's play files (<pack>/kit/)
         Path built = Files.createDirectories(Path.of("built/kit"));
         byte[] own = {'P', 'N', 'R', 'P', 1, 0, 0, 0, 10}, kept = {'P', 'N', 'R', 'P', 1, 0, 0, 0, 20}, later = {'P', 'N', 'R', 'P', 2, 0, 0, 0, 30};
@@ -145,8 +165,8 @@ public class Check {
         Files.write(built.resolve("profile.bin"), new byte[]{'P', 'N'});   // a cut one
         assert Arrays.equals(Files.readAllBytes(file(GenericProfile.envLines(c, "title", built.getParent().toFile()).get(0))), later);
         // a mod's own profile.bin still comes first
-        Files.write(built.getParent().resolve("profile.bin"), new byte[]{9});
-        assert Files.readAllBytes(file(GenericProfile.envLines(c, "title", built.getParent().toFile()).get(0)))[0] == 9;
+        Files.write(built.getParent().resolve("profile.bin"), new byte[]{'P', 'N', 'R', 'P', 2, 0, 0, 0, 9});
+        assert Files.readAllBytes(file(GenericProfile.envLines(c, "title", built.getParent().toFile()).get(0)))[8] == 9;
         // a pack a bundled APK built, in a remote one without its kit and without network: the APK's own profile, and the list the bundled APK made
         Path before = Files.createDirectories(Path.of("before"));
         List<String> moved = GenericProfile.envLines(c, "title", before.toFile());
@@ -191,5 +211,5 @@ public class Check {
             (work / 'expected.pairs').write_bytes(bytes.fromhex('00000000000000aa00000000000000bb' '00000000000000bb00000000000000aa'))
             build = ROOT / 'android/app/src/main/java/dev/peanuts/build'
             javarun.run(['javac', '-d', '.', *sources, *(build / n for n in ('GenericProfile.java', 'ProfilePairs.java', 'ProfileManifest.java', 'Kits.java', 'ModKits.java', 'KitNotes.java', 'BuildListener.java', 'BuildLogBundle.java', 'BuildLog.java')),
-                            *(build.parent / 'mods' / n for n in ('ModPort.java', 'PortInstall.java', 'ModStore.java', 'Bflan.java', 'Bflyt.java', 'Bntx.java', 'Msbt.java', 'Sarc.java'))], cwd=work, check=True)
+                            build.parents[1] / 'nxnative/android/Streams.java', *(build.parent / 'mods' / n for n in ('ModPort.java', 'PortInstall.java', 'ModStore.java', 'Bflan.java', 'Bflyt.java', 'Bntx.java', 'Msbt.java', 'Sarc.java'))], cwd=work, check=True)
             javarun.run(['java', '-ea', 'Check'], cwd=work, check=True)

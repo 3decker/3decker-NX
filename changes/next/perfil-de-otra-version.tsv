@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	936
+es	Un juego ya no debería cerrarse al abrir porque un archivo suyo quedó de otra versión de la app o a medio copiar: la app lo revisa cada vez y lo vuelve a hacer. No hay que preparar el juego de nuevo. Todavía no se ha probado en un teléfono.
+pt	Um jogo não deve mais fechar ao abrir porque um arquivo dele ficou de outra versão do app ou copiado pela metade: o app o confere a cada vez e o refaz. Não é preciso preparar o jogo de novo. Ainda não foi testado em um telefone.
+en	A game should no longer close at the start because a file of it was left from another version of the app or only half copied: the app checks it each time and makes it again. The game does not have to be prepared again. Not tried on a phone yet.
+source	GenericProfile.fits; log_rules.tsv profile-mismatch; report 936
