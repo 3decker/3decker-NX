@@ -3,8 +3,8 @@
 <h1 align="center">3decker-NX</h1>
 
 <p align="center">
-  <b>Switch 1 and Switch 2, GameCube, Wii, Wii U and 3DS games on Android, in one app.</b><br>
-  Switch games run natively: the game's own code runs on your phone's CPU, its graphics go to Vulkan. GameCube and Wii run on the built-in Dolphin, Wii U on the built-in Cemu, 3DS on the built-in Azahar.
+  <b>Switch 1 and Switch 2, GameCube, Wii, Wii U, 3DS and classic console games on Android, in one app.</b><br>
+  Switch games run natively: the game's own code runs on your phone's CPU, its graphics go to Vulkan. GameCube and Wii run on the built-in Dolphin, Wii U on the built-in Cemu, 3DS on the built-in Azahar, and Game Boy, DS, Nintendo 64, NES, Super Nintendo, Sega and PlayStation on their own built-in engines.
 </p>
 
 <p align="center">
@@ -18,11 +18,38 @@
   A fork of <a href="https://github.com/igawa6/peanuts-native">Peanuts Native</a> by 3decker. All the credit for the engine, the host, the rewriter and the app goes to their developers.
 </p>
 
+## What's new
+
+<!-- news:begin -->
+**1.8.0** (2026-12-24): NES, Super Nintendo, Sega and PlayStation arrive, with three save states. Ten new Switch 1 profiles the community asked for, still to be tested. Pikmin 3 Deluxe no longer stays black before its title, and the help is organized by problem.
+<!-- news:end -->
+
+[Every version and what it brought](#our-changes-version-by-version) · [What runs, on which phone](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md)
+
+## How we differ
+
+3decker-NX starts from [Peanuts Native](https://github.com/igawa6/peanuts-native), which runs Switch 1 games on Snapdragon phones and handhelds with Android 13 or later. The engine, the second-screen companions and much of the app are its developers' work. This is what 3decker-NX adds:
+
+| | What you get here |
+|---|---|
+| **More consoles in the same app** | Switch 2, GameCube, Wii, Wii U, 3DS, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega and PlayStation, with one page that shows all your games together. |
+| **An edition for more phones** | Besides the standard APK, **Legacy** for Android 10 to 12 and older Snapdragon GPUs, and **Mali** for Mali, Immortalis and PowerVR GPUs. |
+| **Your language** | Spanish, Portuguese (Brazil) and English. |
+| **Reports without an account** | Tell us how a game went from the app. If we need to ask something, the question reaches you there, and so does the news about your problem. |
+| **Settings that work on your GPU** | Each game's page recommends a driver and settings for your GPU, and shows what works for other people with the same one. |
+| **What was done for each game** | Its page lists every change by version, and says if it is fixed or still being tested. |
+| **Saves copied by themselves** | After each Switch 1 session in which the save changed; the last five copies are kept. |
+| **Cheats and mods from the app** | It finds the cheats for your exact version, and searches mods for your game, in community sites. |
+| **Quick update** | When a new version changes how a game is prepared, the app redoes only what changed and keeps your prepared graphics where it can. |
+| **Prepare on a PC, Switch 2 too** | A Windows tool prepares Switch 1 and Switch 2 games with the tools of your own APK. |
+
+<sub>What we say of Peanuts Native comes from [its README](https://github.com/igawa6/peanuts-native#readme) (version 0.2.2.1), read on December 24, 2026. It keeps changing, and we bring its improvements here too. We have not measured one app against the other.</sub>
+
 ## Why 3decker-NX
 
 | | |
 |---|---|
-| 🎮 **Switch 1 and Switch 2 in one app** | 497 Switch 1 games (32-bit ones too, from 1.4.3; [10 new in 1.8.0, 4 in 1.7.4, 9 in 1.7.3, 5 in 1.7.2 and 165 in 1.7.1](#about-this-fork)), plus 35 Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). |
+| 🎮 **Switch 1 and Switch 2 in one app** | <!-- games:switch1 -->497<!-- /games --> Switch 1 games (32-bit ones too, from 1.4.3), plus <!-- games:switch2 -->35<!-- /games --> Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). Not all of them are tested: the [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) and *Does my game work?* in the app say which ones are. |
 | 🕹️ **GameCube, Wii, Wii U and 3DS too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U), and from 1.3.7 [Azahar](https://github.com/azahar-emu/azahar) (Nintendo 3DS), run inside the app: one button on Home, your own game folders. From 1.7.2, **Mario Kart Arcade GP** and **GP 2** (USA) start and have a coin button. |
 | 👾 **Game Boy, Nintendo DS and Nintendo 64** | From 1.7.0, in Consoles › All consoles: Game Boy, Color and Advance (mGBA), Nintendo DS (melonDS DS, with its touch screen) and, as a first test version, Nintendo 64 (mupen64plus-next with paraLLEl-RDP: it needs Vulkan 1.1 and, on an Adreno GPU, an installed Turnip driver). On-screen buttons or a controller, a save state, and covers. From 1.7.2, their own picture settings: stretch or fill the screen, Sharp, LCD and CRT filters, the Nintendo 64's resolution and the Game Boy's colors. |
 | 🎮 **NES and Super Nintendo** | From 1.8.0, in Consoles › All consoles: NES (Nestopia) and Super Nintendo (Supafaust), with on-screen buttons or a controller, three save states, covers and picture settings. No file from the console is needed. Famicom Disk System games and the few Super Nintendo cartridges with a DSP-3, DSP-4, OBC1, S-RTC, SPC7110 or ST01x chip do not run yet. Tried on a Galaxy Z Fold 6 with free homebrew games. |
@@ -37,7 +64,7 @@
 | 🔋 **Saver mode and GPU clock** | From 1.5.5, *Saver* gives less heat and more battery in one switch, and *GPU clock* can be Automatic, Always max or Off. Saves are copied before each app update. From 1.5.8 the overlay's temperature is the phone's case (or its battery), so it shows what your hand feels. |
 | 🧩 **Cheats and mods, downloaded** | From 1.4.5, *Mods & Cheats › Add* downloads the cheats for your exact game version from the community databases (nx-cheats-db and switch-cheats-db), and mods from GameBanana, installed in one tap. |
 | 💾 **Saves and settings, shared and safe** | From 1.4.2, your saves are copied by themselves after each session (the last 5 are kept), settings can be shared as a code (`3DNX1.…`), and a game's card shows what works for other players with your GPU. |
-| 📱 **An APK for your phone** | The standard APK (Snapdragon, Android 12+), **Legacy** for older Android or older Snapdragon phones, and **Mali** for Mali GPUs. [Which APK do I need?](#which-apk-do-i-need) From 1.5.8 the Legacy APK has frame generation too, as an experimental option (off by default; it turns itself off on a GPU that cannot run it). |
+| 📱 **An APK for your phone** | The standard APK (Snapdragon, Android 13 or later for Switch 1 and Switch 2 games), **Legacy** for older Android or older Snapdragon phones, and **Mali** for Mali GPUs. [Which APK do I need?](#which-apk-do-i-need) From 1.5.8 the Legacy APK has frame generation too, as an experimental option (off by default; it turns itself off on a GPU that cannot run it). |
 | 💻 **Prepare on your PC** | [`tools/pc-prep`](tools/pc-prep/README.md) prepares a game on a Windows PC with your APK's own tools: Kirby NS2 in about 17 minutes instead of about 3 hours on the phone. |
 | 🖼️ **Made for foldables and tall screens** | Zoom to fill, per-game picture shape, Super Mario Galaxy 1 and 2 on Android, Mario Kart World 1.9.0. |
 | 🔄 **Updates itself** | Each APK updates from this page, and only to its own kind. |
@@ -48,15 +75,17 @@ Every release has three APKs. They are the same app (`dev.threedecker.nx`); what
 
 | APK | Pick it if your phone has… | Switch 1 | Switch 2 | GameCube / Wii | Wii U | 3DS |
 |---|---|---|---|---|---|---|
-| `3decker-nx-<version>.apk` (standard) | a **Snapdragon** (Adreno GPU) with **Android 12 or later**; Switch games need Android 13 | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `3decker-nx-<version>.apk` (standard) | a **Snapdragon** (Adreno GPU) with **Android 13 or later** | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `3decker-nx-legacy-<version>.apk` | a **Snapdragon** with **Android 10, 11 or 12**, or an older Snapdragon whose GPU has only Vulkan 1.1 or 1.2 | ✅ | ❌ | ✅ | ✅ on Android 11+ | ✅ |
 | `3decker-nx-mali-<version>.apk` | a **Mali, Immortalis or PowerVR GPU**: MediaTek Dimensity and Helio, Google Pixel (Tensor's Mali in the Pixel 6 to 9, PowerVR in the Pixel 10 and 11; not yet tried on a Pixel), older Samsung Exynos | ✅ | ❌ | ✅ | ✅ on Android 11+ (slow on Mali) | ✅ (not yet tried on Mali) |
 
+**Android 12 or older? Take Legacy.** The standard APK can be installed on Android 12, but Switch 1 and Switch 2 games do not start there: they need Android 13. Legacy runs Switch 1 games from Android 10; Switch 2 games have no edition for Android 12 or older.
+
 Game Boy, Nintendo DS, Nintendo 64 (test version), NES, Super Nintendo, Sega and PlayStation are in all three.
 
-**Not sure?** Look up your phone's chip ("Snapdragon", "Dimensity", "Tensor"…) in *Settings › About phone*, or in a free app like CPU-Z (its *SoC* tab shows the GPU). Snapdragon with a recent Android: the standard APK.
+**Not sure?** Look up your phone's chip ("Snapdragon", "Dimensity", "Tensor"…) in *Settings › About phone*, or in a free app like CPU-Z (its *SoC* tab shows the GPU). Snapdragon with Android 13 or later: the standard APK.
 
-**Why Legacy and Mali have no Switch 2:** the Switch 2 engine needs Android 12 or later, the newest Vulkan features and Snapdragon (Adreno) drivers, and a very powerful phone. The phones Legacy and Mali are made for cannot run it. If your phone can, it is a standard-APK phone.
+**Why Legacy and Mali have no Switch 2:** the Switch 2 engine needs Android 13 or later, the newest Vulkan features and Snapdragon (Adreno) drivers, and a very powerful phone. The phones Legacy and Mali are made for cannot run it. If your phone can, it is a standard-APK phone.
 
 **Why Wii U needs Android 11:** Cemu asks for Android 11. On Android 10 the Legacy and Mali APKs simply do not show the Wii U button. On Mali GPUs Cemu runs, but much slower than on Snapdragon.
 
@@ -73,7 +102,72 @@ Each APK updates itself only to its own kind. To switch kind, install the other 
 
 3decker-NX is Peanuts Native with 3decker's own changes on top. It installs as its own app (**3decker-NX**, package `dev.threedecker.nx`) next to Peanuts Native, and updates itself from this repository's [releases](https://github.com/3decker/3decker-NX/releases).
 
-**Switch 1 and Switch 2 in one app.** 3decker-NX runs **497 Switch 1 games** (Peanuts Native's, plus the ones below) and **35 Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
+### Our changes, version by version
+
+<!-- versions:begin -->
+- **1.8.0** (2026-12-24): NES, Super Nintendo, Sega and PlayStation arrive, with three save states. Ten new Switch 1 profiles the community asked for, still to be tested. Pikmin 3 Deluxe no longer stays black before its title, and the help is organized by problem.
+- **1.7.4** (2026-12-24): Fixes from reports, being tested: Metroid Prime 4 closing, black videos in Streets of Rage 4, preparations that stopped. Four new Switch 1 profiles to try.
+- **1.7.3** (2026-12-24): A download about 80 MB smaller and less space used to prepare games. Rita's Rewind 1.0.4 no longer closes at the start. A Memory setting for each game. Nine new Switch 1 profiles to try.
+- **1.7.2** (2026-12-24): Super Mario Maker 2, and four more Switch 1 profiles to try. Mario Kart Arcade GP and GP 2 start. Picture settings for Game Boy, Nintendo DS and Nintendo 64. A warning when a driver is for another GPU.
+- **1.7.1** (2026-12-23): 164 more Switch 1 games to try. Breath of the Wild no longer closes when a shrine ends. Luigi's Mansion 2 HD and Pikmin 3 Deluxe start with little 32-bit memory. Reports no longer show your user name.
+
+<details>
+<summary><b>Older versions (42)</b></summary>
+
+- **1.7.0** (2026-12-22): Game Boy, Nintendo DS and Nintendo 64 (a first test version). The list of every compatible game inside the app. Home-screen shortcuts for any console's game.
+- **1.6.3** (2026-12-22): The app takes about 53 MB less. Fewer closes in Unreal Engine games. Sparking! ZERO no longer gets slower match after match.
+- **1.6.2** (2026-12-22): Ask the 3decker-NX team from the app and get the answer there. Reports of games tried in another emulator. Minecraft gets past the conversion of its code.
+- **1.6.1** (2026-12-22): Every game's page in your language. Games prepared with older versions no longer ask for a quick update they do not need.
+- **1.6.0** (2026-12-21): 18 more Switch 2 games to prepare and try. The sound of Super Mario Galaxy 1 and 2 no longer cuts out. Built-in frame generation can be adjusted without Lossless.dll.
+- **1.5.9** (2026-12-21): Mario Party 10 (Wii U) and Super Mario RPG no longer close. Adding a Switch 2 game in the Legacy or Mali APK says which APK it needs.
+- **1.5.8** (2026-12-21): 3DS games in All consoles. Reports for GameCube, Wii, Wii U and 3DS games. Fixes in Super Mario 3D All-Stars, Super Mario Galaxy, Pikmin 3 Deluxe and FIFA 23. Experimental frame generation in the Legacy APK.
+- **1.5.7** (2026-12-21): Tapping a game opens its page. The overlay shows the real CPU use. Kingdom Hearts and MARVEL Cosmic Invasion pick the driver that works for them.
+- **1.5.6** (2026-12-20): A notification when the team asks something about your report. Pikmin 3 Deluxe no longer closes after several videos.
+- **1.5.5** (2026-12-20): Report from the game's pause menu. Saver mode and GPU clock. A copy of your saves before each app update. The history of each game. Four more Switch 2 games to try. Rayman Legends and Diablo II no longer stay black.
+- **1.5.4** (2026-12-20): The team can ask for more information about a report, and you answer in the app. Downloaded drivers are checked before they are installed.
+- **1.5.3** (2026-12-20): The app in Portuguese (Brazil). Light mode for entry-level phones. 49 more Switch 1 games to try. Turnip no longer closes at the start on Android 11.
+- **1.5.2** (2026-12-20): On-screen buttons that stay pressed, repeat or run a macro. Thermal protection. Remove a game with its files, with a warning about its saves.
+- **1.5.1** (2026-12-19): Fixes when a game deletes a save folder, and for several Switch 2 games. Snow and lights for the holidays.
+- **1.5.0** (2026-12-19): Resolution and screen scaling while you play, for every Switch 1 game. A guided first setup with the driver. Check my games finds files that will not work.
+- **1.4.9** (2026-12-19): First steps on Home. Does my game work?, before you download anything. Play once without mods after a crash.
+- **1.4.8** (2026-12-19): The app tells which console a game is for and sends it to the right place.
+- **1.4.7** (2026-12-19): More private reports: folder names with spaces no longer show in the log.
+- **1.4.6** (2026-12-19): Mod downloads show their speed and the time left. Cheat lists show version numbers.
+- **1.4.5** (2026-12-19): 18 more Switch 1 games to try. Download cheats for your exact version, and mods from GameBanana.
+- **1.4.4** (2026-12-19): A report can carry the game's log, cleaned of file names, folders and keys.
+- **1.4.3** (2026-12-19): 32-bit Switch games. New Super Mario Bros. U Deluxe at 60 fps on a Galaxy Z Fold 6.
+- **1.4.2** (2026-12-19): Your saves are copied after each session. Share your settings as a code. See what works for others with your GPU.
+- **1.4.1** (2026-12-18): Send a report without a GitHub account. A list of the files the app does not show, and why.
+- **1.4.0** (2026-12-18): The Performance card: Battery, Balanced or Performance, how your last session ran, and a comparison of two drivers.
+- **1.3.9** (2026-12-18): A recommended driver and settings for your GPU, on each game's page.
+- **1.3.8** (2026-12-18): The app in Spanish. All consoles: every game on one page, with covers. A warning when a GPU driver does not work.
+- **1.3.7** (2026-12-18): Nintendo 3DS inside the app.
+- **1.3.6** (2026-12-18): More covers in the Switch 2 library, and a cover of your own.
+- **1.3.5** (2026-12-18): Request a game from the app.
+- **1.3.4** (2026-12-18): GameCube, Wii and Wii U inside the app. Report this game, and the public compatibility list.
+- **1.3.3** (2026-12-17): Importing saves from another app is clearer.
+- **1.3.2** (2026-12-17): Princess Peach Showtime! no longer closes a few seconds after it starts.
+- **1.3.1** (2026-12-17): A + button to add Switch 1 games. The tutorial with pictures. A first profile for Princess Peach Showtime!
+- **1.3.0** (2026-12-17): The Mali APK, for phones with Mali or Immortalis graphics. A Windows PC can prepare your games. A tutorial in Spanish.
+- **1.2.0** (2026-12-17): The Legacy APK, for Android 10, 11 and 12 and older Snapdragon GPUs.
+- **1.1.9** (2026-12-17): Preparing Switch 1 games reads each file once instead of five times.
+- **1.1.8** (2026-12-17): Switch 1 and Switch 2 in one app, with 3decker-NX's look, Mario Kart World 1.9.0 and Turnip drivers for Switch 2 (it brought what was made as 1.1.0 to 1.1.7).
+- **1.0.3** (2026-12-16): Shorter notes in the app's changelog.
+- **1.0.2** (2026-12-16): The changelog inside the app, without a connection.
+- **1.0.1** (2026-12-16): A first profile for Mortal Kombat 1.
+- **1.0.0** (2026-12-16): The first version, still private: Super Mario Galaxy 1 and 2, zoom to fill, a picture shape for each game and frame generation changes on top of Peanuts Native.
+
+</details>
+<!-- versions:end -->
+
+The files are on the [releases page](https://github.com/3decker/3decker-NX/releases); the whole notes are in the app, in Settings › App › Changelog.
+
+### Our changes, game by game
+
+**Switch 1 and Switch 2 in one app.** 3decker-NX has profiles for **<!-- games:switch1 -->497<!-- /games --> Switch 1 games** (Peanuts Native's, plus the ones below) and **<!-- games:switch2 -->35<!-- /games --> Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
+
+<details>
+<summary><b>The Switch 2 games, with their versions</b></summary>
 
 | Switch 2 game | Title ID | Supported version |
 |---|---|---|
@@ -113,6 +207,8 @@ Each APK updates itself only to its own kind. To switch kind, install the other 
 | The Legend of Zelda: Tears of the Kingdom – Nintendo Switch 2 Edition | `0400F2C0115B6001` | 1.4.3 (from BananaNative, untested) |
 | The Witcher 3: Wild Hunt — Nintendo Switch 2 Edition | `040012F028BC2000` | 5.01 (from Cherry Native, untested) |
 
+</details>
+
 What 3decker-NX adds on the Switch 2 side:
 
 - **Mario Kart World 1.9.0:** frame rate cap steps and picture shape for the new build, no "Unsupported game version" warning, and 12 GB phones pass its memory check.
@@ -128,7 +224,7 @@ What it adds over Peanuts Native:
 | Kingdom Hearts Re:Chain of Memories | `010090C022978002` | New profile |
 | Kingdom Hearts Birth by Sleep Final Mix | `010090C022978004` | New profile |
 | MARVEL Cosmic Invasion | `010059D020C26000` | New profile (guest Vulkan, provisional); frame generation pauses during its movies |
-| Nintendo 64 – Nintendo Switch Online | `0100C9A00ECE6000` | New profile for update 4.2.0 from [seedds/nxnative](https://github.com/seedds/nxnative) (MIT), with the host's `nn::jit` service for its N64 recompiler; untested here |
+| Nintendo 64 – Nintendo Switch Online | `0100C9A00ECE6000` | New profile for update 4.2.0 from [seedds/nxnative](https://github.com/seedds/nxnative) (MIT), with the host's `nn::jit` service for its N64 recompiler; 1.8.0: 120 fps in a 75 s run on a Galaxy Z Fold 6, left untouched |
 | Super Mario 3D All-Stars (menu, Super Mario 64, Super Mario Sunshine) | `010049900F546000`, `…001`, `…002` | New profiles for update 1.1.4 from [BananaNative](https://git.eden-emu.dev/moceure/BananaNative) (MIT), with its guest Vulkan fixes for the two games (R4G4 textures, scaled vertex formats, query ranges, a barrier after the end of a command buffer); untested here; 1.5.8: Super Mario Sunshine and Super Mario 64 no longer close (both tested in play on a Galaxy Z Fold 6). **Super Mario Galaxy inside 3D All-Stars does not run and cannot yet:** that one game is a 32-bit program that draws with Vulkan, and 3decker-NX's 32-bit bridge only carries the Switch's own graphics API, not Vulkan. Picking it in the collection says so. Play the standalone **Super Mario Galaxy** (`010099C022B96000`, below) instead: it runs at 60 fps |
 | Princess Peach Showtime! | `01007A3009184000` | New profile (1.3.1), with an Unreal heap fix in 1.3.2 so it no longer crashes; tested on a Galaxy Z Fold 6 |
 | Mortal Kombat 1 | `01006560184E6000` | New profile; tested on a Galaxy Z Fold 6 |
@@ -148,9 +244,12 @@ What it adds over Peanuts Native:
 |---|---|---|
 | New Super Mario Bros. U Deluxe | `0100EA80032EA000` | Update 1.0.2. On a Galaxy Z Fold 6 (Turnip): 60 fps, prepared on the phone in about 5 minutes. Profile from [#3383](https://github.com/igawa6/peanuts-native/pull/3383) by Kyss007 |
 | Pikmin 3 Deluxe | `0100F4C009322000` | 1.5.8: no longer closes when it creates the save; on a Galaxy Z Fold 6 it reaches the Story at 30 fps (the game's own speed) |
-| Luigi's Mansion 2 HD | `010048701995E000` | Profile from upstream PR [#3288](https://github.com/igawa6/peanuts-native/pull/3288); after 1.5.8 it aims at 60 fps (the game steps by elapsed time), as [Polar](https://github.com/hidayat077/Polar) measured on a Snapdragon 870 (59.5–60.7 fps); untested here |
+| Luigi's Mansion 2 HD | `010048701995E000` | Profile from upstream PR [#3288](https://github.com/igawa6/peanuts-native/pull/3288); after 1.5.8 it aims at 60 fps (the game steps by elapsed time), as [Polar](https://github.com/hidayat077/Polar) measured on a Snapdragon 870 (59.5–60.7 fps); 1.8.0: 60 fps in a short run on a Galaxy Z Fold 6 |
 
 Before the release, Super Mario Odyssey, Mario Kart 8 Deluxe and Super Mario Galaxy 2 were played again on the same phone: still 60 fps.
+
+<details>
+<summary><b>Longer notes of versions 1.5.4 to 1.8.0</b></summary>
 
 **New in 1.8.0 (December 24, 2026).** **NES, Super Nintendo, Sega and PlayStation** in All consoles, and three save states with a picture for every console of that page's own engines; nine Switch 1 games players asked for, still to be tested ([the list](#games-180)); **Pikmin 3 Deluxe** no longer stays black before its title (25 of 25 starts on a Galaxy Z Fold 6); a clearer Help page and game page, a window for your opinion (once a week at most, it can be turned off), and news about the problems you reported. A storage failure can no longer leave a save empty. In testing, with a *Quick update* of a few minutes: Breath of the Wild, Tears of the Kingdom, Super Mario Odyssey, Pokémon Legends: Arceus, Xenoblade Chronicles: Definitive Edition and Xenoblade Chronicles 2. **PRAGMATA** (Switch 2, experimental) draws its whole first area, at about 10 frames a second on a Galaxy Z Fold 6.
 
@@ -200,8 +299,13 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Kingdom Hearts Final Mix, Kingdom Hearts II Final Mix, Re:Chain of Memories, MARVEL Cosmic Invasion | Runs, 60 fps with Qualcomm's 886.6 driver package (they close at start with the Turnip A6xx/A7xx P1 build) |
 | Kingdom Hearts Birth by Sleep Final Mix | Runs with Qualcomm's 886.6 driver package (30 fps in its opening movie) |
 
+</details>
+
 <a id="games-180"></a>
 **Switch 1 games new in 1.8.0.** Games players asked for. Their authors ran them on Android in another app (BOXBOY! + BOXGIRL! and NINJA GAIDEN 3: Razor's Edge only on a Mac); none has run with this app yet: tell us how they go with **Report this game** in the app.
+
+<details>
+<summary><b>The games of 1.8.0</b></summary>
 
 | Game | Title ID | Status |
 |---|---|---|
@@ -216,8 +320,13 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | BOXBOY! + BOXGIRL! | `010018300D006000` | Profile from [nxnative #3611](https://github.com/seedds/nxnative/pull/3611) (an open pull request by Ishtiaq Ul Haq Syed; MIT), not tested yet in this app and never run on Android; update 1.0.1 (v65536) |
 | NINJA GAIDEN 3: Razor's Edge | `01002AF014F4C000` | Profile and shader reader from [nxnative](https://github.com/seedds/nxnative) (242f11ee, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.1 (v65536) |
 
+</details>
+
 <a id="games-174"></a>
 **Switch 1 games new in 1.7.4.** Four games players asked for. The profiles come from [nxnative](https://github.com/seedds/nxnative) (an iPhone and Mac project, MIT), where they run on a Mac or an iPhone. None has run on a phone with this app yet: tell us how they go with **Report this game** in the app. Preparing three of them takes longer than usual, because the app first reads the whole game to find its shaders; Shovel Knight starts once during the preparation to make its own.
+
+<details>
+<summary><b>The games of 1.7.4</b></summary>
 
 | Game | Title ID | Status |
 |---|---|---|
@@ -226,8 +335,13 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | FEZ | `01008D900B984000` | Profile from [nxnative](https://github.com/seedds/nxnative) (56cb4558, by seedds; MIT), not tested yet in this app; update 1.0.2 (v131072) |
 | Sonic Origins | `01009FB016286000` | Profile from [nxnative#3967](https://github.com/seedds/nxnative/pull/3967) (3c1e2f14, by ishtiaq156; MIT), not tested yet in this app; update 2.0.2 (v393216) |
 
+</details>
+
 <a id="games-173"></a>
 **Switch 1 games new in 1.7.3.** Nine games players asked for. The profiles come from [nxnative](https://github.com/seedds/nxnative) by seedds (an iPhone and Mac project, MIT), where they run on a Mac. None has run on a phone yet: tell us how they go with **Report this game** in the app. Preparing them takes longer than usual, because the app first reads the whole game to find its shaders.
+
+<details>
+<summary><b>The games of 1.7.3</b></summary>
 
 | Game | Title ID | Status |
 |---|---|---|
@@ -241,8 +355,13 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Fire Emblem Warriors: Three Hopes | `010071F0143EA000` | Profile from [nxnative](https://github.com/seedds/nxnative) (3d40a84b, by seedds; MIT), not tested yet in this app; update 1.0.2 (v131072) |
 | Another Code: Recollection | `0100CB9018F5A000` | Profile from [nxnative](https://github.com/seedds/nxnative) (89abe978, by seedds; MIT), not tested yet in this app; version 1.0.0 (no update) |
 
+</details>
+
 <a id="games-172"></a>
 **Switch 1 games new in 1.7.2.** Super Mario Maker 2. Its shader tables come from [NX Pocket](https://github.com/zkkzkk/nx-pocket) by zkkzkk and its memory rows from [nxnative](https://github.com/seedds/nxnative) by seedds (both MIT). It plays at 60 fps on a Galaxy Z Fold 6 in a short test: tell us how it runs with **Report this game** in the app.
+
+<details>
+<summary><b>The games of 1.7.2</b></summary>
 
 | Game | Title ID | Status |
 |---|---|---|
@@ -252,7 +371,12 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles | `0100309016E7A000` | Profile from [tapionallanaire/peanuts-native-fork](https://github.com/tapionallanaire/peanuts-native-fork/tree/pr/demon-slayer-profile) (835972606, by Allanaire Tapion; MIT), not tested yet in this app; update 1.53 (v589824) |
 | art of rally | `0100A88012504000` | Profile from [igawa6/peanuts-native#188](https://github.com/igawa6/peanuts-native/pull/188) (17782a8ed, by kaiyoti; MIT), not tested yet in this app; update 1.1.9 (v458752) |
 
+</details>
+
 **New in 1.7.1.** 88 more Switch 1 games. These profiles come from [nx2android](https://github.com/shirai91/nx2android) by shirai91 and its contributors (its `nxnative/` folder, a port of [seedds' nxnative](https://github.com/seedds/nxnative), MIT) and have not been tested on 3decker-NX yet: tell us how they run with **Report this game** in the app.
+
+<details>
+<summary><b>The 88 games of 1.7.1</b></summary>
 
 | Game | Title ID | Status |
 |---|---|---|
@@ -345,7 +469,12 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Voxelgram | `0100082010A4E000` | Profile from nx2android |
 | Wife Quest | `010082D014B98000` | Profile from nx2android |
 
+</details>
+
 **Also new in 1.7.1.** 76 Switch 1 games whose profile was already in this repository but which the app did not offer. Those marked "Not tested yet" have only run on a Mac or in part; the others have runs on Android reported in another app. None has been run by our team: tell us how they go with **Report this game**.
+
+<details>
+<summary><b>The other 76 games of 1.7.1</b></summary>
 
 | Game | Title ID | Status |
 |---|---|---|
@@ -426,7 +555,12 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Village in the Shade | `0100254027E50000` | Reported to run on Android |
 | Xenoblade Chronicles 2 (Japan) | `0100F3400332C000` | Reported to run on Android |
 
+</details>
+
 **New in 1.5.3.** 49 more Switch 1 games. These profiles come from [Polar](https://github.com/hidayat077/Polar) by hidayat077 (a Banana Native fork, MIT) and have not been tested on 3decker-NX yet: tell us how they run with **Report this game** in the app.
+
+<details>
+<summary><b>The 49 games of 1.5.3</b></summary>
 
 | Game | Title ID | Status |
 |---|---|---|
@@ -481,7 +615,12 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | What Remains of Edith Finch | `010038900DFE0000` | Profile from Polar |
 | Ys X: Nordics | `0100BAC01E57E000` | Profile from Polar, with a 60 fps patch and a wider picture for wide phones |
 
+</details>
+
 **New in 1.4.5.** 18 more Switch 1 games, cheat and mod downloads, and more. These profiles come from Banana Native through Cherry Native 1.2.0 and have not been tested on 3decker-NX yet: tell us how they run with **Report this game** in the app.
+
+<details>
+<summary><b>The 18 games of 1.4.5</b></summary>
 
 | Game | Title ID | Status |
 |---|---|---|
@@ -503,6 +642,8 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | The Binding of Isaac: Rebirth | `01009BC00C38A000` | Profile from Banana Native (via Cherry Native 1.2.0) |
 | The Rogue Prince of Persia | `01008D9022462000` | Profile from Banana Native (via Cherry Native 1.2.0) |
 | Twelve Minutes | `0100CD701434C000` | Profile from Banana Native (via Cherry Native 1.2.0) |
+
+</details>
 
 Also in 1.4.5:
 
