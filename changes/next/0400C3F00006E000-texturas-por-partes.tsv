@@ -3,7 +3,7 @@ kind	estabilidad
 status	en prueba
 tier	todas
 reports	-
-es	Un cierre al cargar con poca memoria libre debería ser menos probable: la app entrega las texturas grandes al driver de GPU en partes más pequeñas. Pasaba en alrededor de 1 de cada 11 inicios. Falta confirmarlo en un teléfono.
-pt	Um fechamento ao carregar com pouca memória livre deve ser menos provável: o app entrega as texturas grandes ao driver da GPU em partes menores. Acontecia em cerca de 1 de cada 11 inícios. Falta confirmar em um celular.
-en	A close while loading with little free memory should be less likely: the app hands large textures to the GPU driver in smaller parts. It happened at about 1 start in 11. Not confirmed on a phone yet.
+es	Un cierre al cargar con poca memoria libre debería ser menos probable: la app entrega las texturas grandes al driver de GPU en partes más pequeñas. En nuestra prueba se cerró 1 vez en 11 inicios. Falta confirmarlo en un teléfono.
+pt	Um fechamento ao carregar com pouca memória livre deve ser menos provável: o app entrega as texturas grandes ao driver da GPU em partes menores. No nosso teste fechou 1 vez em 11 inícios. Falta confirmar em um celular.
+en	A close while loading with little free memory should be less likely: the app hands large textures to the GPU driver in smaller parts. In our test it closed once in 11 starts. Not confirmed on a phone yet.
 source	s2/dm/gfx/vk_android/vka_sparsesplit.h

@@ -284,7 +284,7 @@ static double room_wait(int *first, int *last, double spent) {   // the ms waite
     return t;
 }
 // 3DECKER-NX: the most binds of one vkQueueBindSparse (vka_sparsesplit.h). DM_VK_SPARSE_SPLIT=<n>; 0 = the whole batch at once, as before. By default 128 on Turnip, whose KGSL
-// backend is where a batch of 1,024 lost the device (Mario Kart World, about 1 start in 11), and whole batches on other drivers
+// backend is where a batch of 1,024 lost the device (Mario Kart World, once in a series of 11 starts), and whole batches on other drivers
 static uint32_t split_max(void) {
     static int v = -1;
     if (v < 0) { const char *e = getenv("DM_VK_SPARSE_SPLIT"); v = e && *e ? atoi(e) : V.driver_id == VKA_DRV_TURNIP ? 128 : 0; if (v < 0) v = 0; }
