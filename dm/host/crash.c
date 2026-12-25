@@ -211,6 +211,29 @@ static void crash_texts(const ucontext_t *uc) {
         fprintf(stderr, "[dm] x%d text: \"%s\"\n", i, t);
     }
 }
+// 3DECKER-NX: DM_CRASH_CODE=1: the game's instructions around the crash and around the calls that led to it, as words, so a patch of a game's own code (patches.tsv, which asserts
+// the bytes it replaces) can be written from a report by someone without that game version. Off unless set: a report is public, and this is a piece of the game's code
+static int g_crash_code;
+static void crash_code(const char *what, uint64_t at, int before, int after) {
+    module_t *m = module_of((void *)at); if (!m || (at & 3)) return;
+    uint64_t base = (uint64_t)m->base, from = at - base < (uint64_t)before ? base : at - before;
+    for (uint64_t a = from; a < at + (uint64_t)after; a += 32) {
+        uint32_t w[8]; if (!module_of((void *)(a + 31)) || plat_mem_read(a, w, sizeof w)) break;
+        fprintf(stderr, "[dm] code %s %s+%#llx:", what, m->name, (unsigned long long)(a - base));
+        for (int i = 0; i < 8; i++) fprintf(stderr, " %08x", w[i]);
+        fputc('\n', stderr);
+    }
+}
+static void crash_codes(ucontext_t *uc) {
+    uint64_t fp = PLAT_UC_FP(uc), pc = PLAT_UC_PC(uc) & ~31ull;
+    crash_code("pc", pc, 0xa0, 0x100);
+    for (int i = 0; i < 2 && fp && !(fp & 7); i++) {   // the two callers nearest to it
+        uint64_t w[2]; if (plat_mem_read(fp, w, sizeof w)) break;
+        crash_code("caller", strip_pac(w[1]) & ~31ull, 0xa0, 0xa0);
+        if (w[0] <= fp) break;
+        fp = w[0];
+    }
+}
 static struct sigaction crash_prev[NSIG];   // the handlers before ours (crash_install), for the tombstone
 // Whether this CPU has pointer authentication (FEAT_PAuth). The emulation below and loader.c's return rewrite are only for CPUs without it: where it exists,
 // PACIBSP really signs the return address, so a plain RET would jump to a signed address, and a SIGILL at RETAB is a real authentication failure (FPAC)
@@ -359,6 +382,7 @@ static void on_crash(int sig, siginfo_t *si, void *uc_) {
     }
     if ((sig == SIGSEGV || sig == SIGBUS) && (uint64_t)(uintptr_t)si->si_addr < 0x1000 && ((PLAT_UC_ESR(uc) >> 6) & 1)) crash_null_heaps(uc);   // 3DECKER-NX
     dm_backtrace(PLAT_UC_FP(uc));
+    if (g_crash_code) crash_codes(uc);   // 3DECKER-NX
     // Both read the stack through the kernel, a word at a time: a stack overflow's sp lies at the end of its mapping, and a fault here would end the report before the thread dump
     // Stack scan: when the frame chain is broken (a return address was overwritten, pc = lr lands on garbage) the backtrace prints nothing; scan 512 words up from sp and list everything that resolves to a module / host symbol (nearest callers first)
     {   uint64_t sp = PLAT_UC_SP(uc);   // The frame just popped (when a return address was overwritten, the bad value and the leftovers of whatever overwrote it sit below sp)
@@ -412,6 +436,7 @@ void crash_install(void) {
     // PEANUTS: DM_STALL_DUMP
     const char *sdump = getenv("DM_STALL_DUMP");
     if (sdump && atoi(sdump) > 0) g_watch_dump_s = (unsigned)atoi(sdump);
+    const char *code = getenv("DM_CRASH_CODE"); g_crash_code = code && atoi(code) > 0;   // 3DECKER-NX
     const char *same = getenv("DM_SAME_DUMP");   // 3DECKER-NX
     if (same && atoi(same) > 0) g_same_dump_s = (unsigned)atoi(same);
     if (watch || stall || g_watch_dump_s || g_same_dump_s) {

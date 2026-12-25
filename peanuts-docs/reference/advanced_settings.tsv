@@ -68,9 +68,11 @@ DM_COOP_ROOM	developer	Game			text			both
 DM_COOP_TCP	developer	Game			text			both						
 DM_CORE_LOCK_SECS	developer	Performance			text			both						
 DM_CORE_PREEMPT	developer	Game			text			both						
+DM_CRASH_CODE	developer	Diagnostics			text			both						
 DM_CRA_LIB	developer	Diagnostics			text			both						
 DM_CTL	internal	Diagnostics			text			both						Mac or iOS only
 DM_CTL_WATCH	developer	Game			text			both						
+DM_CV_HANDOFF	developer	Diagnostics			text			both						
 DM_DAV1D_FRAME_DELAY	developer	Diagnostics			text			both						
 DM_DAV1D_THREADS	developer	Diagnostics			text			both						
 DM_DBFZ_ASPECT	developer	Diagnostics			text			both						
@@ -580,10 +582,10 @@ DM_VK_MALI_TEX_SHADOW_SYNC	developer	Graphics			text			both
 DM_VK_MALI_UI_REQ	developer	Diagnostics			text			both						
 DM_VK_MALI_UPLOAD_ATTRIB	developer	Diagnostics			text			both						
 DM_VK_MALI_UPLOAD_OPT	developer	Graphics			text			both						
-DM_VK_MAP_ORPHANS	developer	Diagnostics			text			both						
 DM_VK_MAPS	developer	Graphics			text			both						
 DM_VK_MAPS_BUDGET	developer	Graphics			text			both						
 DM_VK_MAPS_HIST	developer	Diagnostics			text			both						
+DM_VK_MAP_ORPHANS	developer	Diagnostics			text			both						
 DM_VK_MDI_GPU	developer	Graphics			text			both						
 DM_VK_MEMLOG	developer	Diagnostics			text			both						
 DM_VK_MEMU_LIB	internal	Diagnostics			text			both						test harness
