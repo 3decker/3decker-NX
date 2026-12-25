@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "1.8.4",
+   "date": "-"
+  },
+  {
    "version": "1.8.3",
    "date": "2026-12-25"
   },
@@ -2669,8 +2673,8 @@
  },
  "entries": [
   {
-   "id": "next-preparar-sin-permiso",
-   "version": "next",
+   "id": "1.8.4-preparar-sin-permiso",
+   "version": "1.8.4",
    "date": "-",
    "games": [],
    "kind": "arreglo",
@@ -2686,8 +2690,8 @@
    "area": "app"
   },
   {
-   "id": "next-driver-no-carga",
-   "version": "next",
+   "id": "1.8.4-driver-no-carga",
+   "version": "1.8.4",
    "date": "-",
    "games": [],
    "kind": "arreglo",
