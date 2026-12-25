@@ -1,10 +1,14 @@
 """A profile's selected set (shader_seen.tsv) holds every shader of the pipelines players recorded (pso_manifest.tsv), and only a profile whose map is far larger than what
 play reaches has one: FINAL FANTASY VI prepared 114 of its 3,753 shaders, and a draw with any other was skipped. No game files needed."""
 import re
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
+sys.path[:0] = [str(REPO / p) for p in ('dm/tools', 'dm/gfx/tools', 'dm/games', 'scripts')]
+import recorded_programs as rp  # noqa: E402
 LARGE = 50000   # shaders of a map: below it a phone prepares them all in some minutes
 
 
@@ -14,11 +18,14 @@ def stages(profile):
 
 
 def recorded(profile):
-    """The keys the R and C rows name, each with its stage (pso_skey: the vertex shader's name in the first 24 bytes, the pixel shader's in the next)"""
+    """The keys the R, C and P rows name, each with its stage (pso_skey: the vertex shader's name in the first 24 bytes, the pixel shader's in the next)"""
     out = {}
     p = profile / 'pso_manifest.tsv'
     for l in p.read_text(encoding='utf-8').splitlines() if p.is_file() else ():
         if l.startswith('C\t'): out[l.split('\t')[1][:16]] = 'compute'
+        if l.startswith('P\t'):   # a program alone (recorded_programs.py)
+            c = l.split('\t'); out[c[1]] = 'vertex'
+            if c[2] != '-': out[c[2]] = 'pixel'
         if not l.startswith('R\t'): continue
         b = bytes.fromhex(l[2:].strip())
         for at, stage in ((0, 'vertex'), (24, 'pixel')):
@@ -49,6 +56,51 @@ class RecordedSelection(unittest.TestCase):
                 d = REPO / 'dm/games' / title; stage = stages(d); keys = recorded(d)
                 self.assertGreater(len(keys), programs)
                 self.assertFalse([k for k, s in keys.items() if stage.get(k) != s][:5], 'a row of a shader the map lacks')
+
+    def test_p_rows(self):
+        games = total = 0
+        for m in sorted(REPO.glob('dm/games/*/pso_manifest.tsv')):
+            text = m.read_text(encoding='utf-8')
+            if rp.MARK not in text: continue
+            with self.subTest(m.parent.name):
+                d = m.parent; rows = [l for l in text.splitlines() if l.startswith('P\t')]; games += 1; total += len(rows)
+                self.assertTrue(0 < len(rows) <= rp.CAP); self.assertEqual(len(set(rows)), len(rows), 'a row twice')
+                self.assertFalse([r for r in rows if not re.fullmatch(r'P\t[0-9a-f]{16}\t([0-9a-f]{16}|-)(\t[0-9]{1,3}(\t1)?)?', r)][:3])
+                stage = stages(d); seen = d / 'shader_seen.tsv'
+                have = {k for k in stage if not seen.is_file()} or rp.keys(seen)
+                for r in rows:
+                    c = r.split('\t')
+                    self.assertTrue(stage.get(c[1]) == 'vertex' and c[1] in have and (c[2] == '-' or stage.get(c[2]) == 'pixel' and c[2] in have), r)
+        self.assertGreater(games, 250); self.assertGreater(total, 200000)
+
+    def test_select(self):
+        V, W, P, Q = ('%016x' % i for i in range(1, 5))
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            (d / 'shader_map.tsv').write_text(''.join(f'a\t0\t{s}\t{k}\tx\n' for k, s in ((V, 'vertex'), (W, 'vertex'), (P, 'pixel'))), encoding='utf-8')
+            (d / 'shader_pairs.tsv').write_text(f'{V}\t{P}\n', encoding='utf-8')
+            theirs = [(V, P, 1, 0), (V, P, 4, 0), (W, P, 1, 0), (W, '-', 1, 0), (W, Q, 1, 0), (P, V, 1, 0)]
+            self.assertEqual(rp.select(d, theirs, True), ([(V, P, 4, 0), (W, P, 1, 0), (W, '-', 1, 0)], 4, ''), 'no unknown shader, no swapped stage, no pair the step has')
+            self.assertEqual(rp.select(d, theirs, True, cap=1)[0], [(V, P, 4, 0)])
+            self.assertEqual(rp.select(d, theirs[4:] + theirs[:1], False), ([], 1, 'another build'))
+            (d / 'shader_seen.tsv').write_text(f'{V}\tvertex\n{P}\tpixel\n', encoding='utf-8')
+            self.assertEqual(rp.select(d, theirs, True)[0], [(V, P, 4, 0)], 'only shaders of the selected set')
+        self.assertEqual([rp.row(p) for p in ((V, P, 1, 0), (V, '-', 4, 0), (V, P, 1, 1))], [f'P\t{V}\t{P}', f'P\t{V}\t-\t4', f'P\t{V}\t{P}\t1\t1'])
+
+    def test_no_key_reads_the_list(self):
+        """No game is prepared again for a change of pso_manifest.tsv: over all profiles, neither the shader inputs digest nor the rewrite key opens it"""
+        import dmsh_chain
+        import game
+        import pack_android
+        opened = []; on = [True]
+        sys.addaudithook(lambda e, a: opened.append(str(a[0])) if on[0] and e == 'open' else None)
+        with tempfile.TemporaryDirectory() as t:
+            mod = Path(t) / 'main'; mod.write_bytes(b'NSO0' + bytes(0x200)); n = 0
+            for g in game.all_games():
+                self.assertRegex(dmsh_chain.inputs(g), '^[0-9a-f]{12}$'); self.assertTrue(pack_android.rewrite_key(mod, g)); n += 1
+        on[0] = False
+        self.assertGreater(n, 400); self.assertTrue([p for p in opened if p.endswith('shader_map.tsv')], 'the hook sees the reads')
+        self.assertFalse([p for p in opened if 'pso_manifest' in p])
 
 
 if __name__ == '__main__': unittest.main()

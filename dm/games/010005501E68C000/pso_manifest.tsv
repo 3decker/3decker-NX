@@ -1,1 +1,9 @@
 # Prewarm seed list (shipped in the app, next to shader_map.tsv). Rows: S<TAB>shader key<TAB>stage / R<TAB>render pipeline key (pso_skey hex) / C<TAB>compute shader key. Not recorded yet
+# Recorded programs (P rows) from nxnative a8980282 (MIT), dm/tools/recorded_programs.py
+P	9bb9f25b7d580d92	32643b6d855a41a6	4
+P	f8bbf4fbd13d3781	0830d959f0d373da	4
+P	04f2b205f387ea87	-
+P	6ad7d770cef52aa3	1910214ab83f0db0	4
+P	798241cfb127fb48	0b06b1dd56a1d46b	4
+P	cecf06fd91306136	742864049ab8869c	4
+P	d0c077d35336b69a	d63ec478e84f347d	4
