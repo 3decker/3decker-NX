@@ -129,6 +129,7 @@ run: $(B)/t_oodle_stream $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_t
 	$(B)/t_android_rcgpu
 	$(B)/t_android_wbfollow
 	$(B)/t_nvn_levelof
+	$(B)/t_android_oqcount
 	$(B)/t_nvn_syncrec
 	$(B)/t_android_pckeep
 	$(B)/t_android_reskeep
@@ -664,6 +665,12 @@ run: $(B)/t_android_rcgpu
 $(B)/t_nvn_levelof: t_nvn_levelof.c ../../gfx/nvn/nvn_tex.c ../../gfx/nvn/nvn_tex.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_nvn_levelof.c ../../gfx/nvn/nvn_tex.c
 run: $(B)/t_nvn_levelof
+# 3DECKER-NX: the samples-passed count of a game that never resets it: vka_exec.c's own code, cut out
+$(B)/t_android_oqcount: t_android_oqcount.c $(VKA)/vka_exec.c | $(B)
+	mkdir -p $(B)/oqcount
+	sed -n -e '/^enum { OQ_N = /,/^static struct { VkQueryPool/p' -e '/^static int g_oq_count/,/^static uint64_t g_oqs_reset/p' -e '/^static void oq_rec(/,/^static void oq_stats(/{/^static void oq_stats(/!p;}' $(VKA)/vka_exec.c > $(B)/oqcount/oq_body.h
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I$(B)/oqcount -o $@ t_android_oqcount.c -lpthread
+run: $(B)/t_android_oqcount
 
 # A sync fenced in a command list that was not submitted yet (nvn_syncrec.h; hle_nvn.c nvnSyncWait)
 $(B)/t_nvn_syncrec: t_nvn_syncrec.c ../../gfx/nvn/nvn_syncrec.h ../../gfx/nvn/nvn_obj.h | $(B)

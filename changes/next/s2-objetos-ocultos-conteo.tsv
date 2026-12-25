@@ -1,0 +1,8 @@
+games	*switch2
+kind	gráficos
+status	en prueba
+tier	todas
+es	Deberían volver los objetos que desaparecen al mirarlos de frente, en los juegos de Switch 2 que cuentan los píxeles visibles sin poner el contador a cero: la app contestaba siempre que no se veía nada. Es el mismo arreglo que ya tenían los juegos de Switch 1. Todavía no se ha probado en un teléfono.
+pt	Devem voltar os objetos que somem quando você olha direto para eles, nos jogos de Switch 2 que contam os pixels visíveis sem zerar o contador: o app respondia sempre que nada estava visível. É a mesma correção que os jogos de Switch 1 já tinham. Ainda não foi testado em um celular.
+en	Objects that vanish when you look straight at them should come back in Switch 2 games that count visible pixels without setting the counter to zero: the app always answered that nothing was visible. Switch 1 games already had this fix. Not tried on a phone yet.
+source	s2 vka_exec.c oq_report, oq_flush (dm 8fdd860c)
