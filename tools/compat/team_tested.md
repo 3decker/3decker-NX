@@ -1,9 +1,13 @@
 ## Tested by the 3decker-NX team
 
-On a Samsung Galaxy Z Fold 6 (Adreno 750, Snapdragon 8 Gen 3, Android 17), with the version named. Short runs: a game that starts and plays here may still have problems later on. The 1.8.0 runs are from December 24, 2026, with its last test build.
+On a Samsung Galaxy Z Fold 6 (Adreno 750, Snapdragon 8 Gen 3, Android 17), with the version named. Short runs: a game that starts and plays here may still have problems later on. The 1.8.0 runs are from December 24 and the 1.8.1 runs from December 25, 2026, each with that version's last test build.
 
 | Game | Console | Driver | What was tested | App |
 |---|---|---|---|---|
+| New Super Mario Bros. U Deluxe, Super Mario Odyssey, Mario Kart 8 Deluxe, Rayman Legends: Definitive Edition, Captain Toad: Treasure Tracker, Donkey Kong Country Returns HD, Mario & Luigi: Brothership, MARVEL Cosmic Invasion, Mighty Morphin Power Rangers: Rita's Rewind, Paper Mario: The Thousand-Year Door, Super Mario 3D World + Bowser's Fury, Super Mario Bros. Wonder, Super Mario RPG, FIFA 23 Legacy Edition, Luigi's Mansion 2 HD, Super Mario Maker 2, Nintendo 64 and Super Nintendo – Nintendo Classics | Switch | Turnip and Qualcomm 886.6, as each game is set | 60 s each, left untouched: no crash, 60 fps | 1.8.1 |
+| Princess Peach Showtime!, Pikmin 3 Deluxe, Mortal Kombat 1 | Switch | Balemuni Apex v2 (Turnip) | 60 s each, left untouched: no crash, 56, 30 and 27 to 30 fps | 1.8.1 |
+| Mario Kart 8 Deluxe, Nintendo 64 – Nintendo Classics | Switch | as each game is set | App closed while the game saves: the save is whole and the game starts again. A save takes 33 ms in Mario Kart 8 Deluxe (62 in 1.8.0) | 1.8.1 |
+| Mario Kart World | Switch 2 | Turnip | Title screen at 36 to 60 fps | 1.8.1 |
 | Super Mario Galaxy, Super Mario Galaxy 2, Super Mario Odyssey, Mario Kart 8 Deluxe, New Super Mario Bros. U Deluxe, Super Mario 3D World + Bowser's Fury, Super Mario Bros. Wonder, Super Mario RPG, Super Mario Maker 2, Super Mario 3D All-Stars, Paper Mario: The Thousand-Year Door, Mario & Luigi: Brothership, Luigi's Mansion 2 HD, Donkey Kong Country Returns HD, The Legend of Zelda: Breath of the Wild | Switch | Balemuni Apex v2 (Turnip) | 75 s each, left untouched: no crash, 59 to 60 fps | 1.8.0 |
 | Kingdom Hearts Final Mix, Kingdom Hearts Re:Chain of Memories, Kingdom Hearts II Final Mix, Kingdom Hearts Birth by Sleep Final Mix, MARVEL Cosmic Invasion, Mighty Morphin Power Rangers: Rita's Rewind, Rayman Legends: Definitive Edition, FIFA 23 Legacy Edition, Super Nintendo Entertainment System – Nintendo Classics | Switch | Balemuni Apex v2 (Turnip) | 75 s each, left untouched: no crash, 59 to 60 fps | 1.8.0 |
 | Nintendo 64 – Nintendo Switch Online | Switch | Balemuni Apex v2 (Turnip) | 75 s, left untouched: no crash, 120 fps | 1.8.0 |

@@ -1,8 +1,12 @@
 {
  "versions": [
   {
-   "version": "1.8.1",
+   "version": "1.8.2",
    "date": "-"
+  },
+  {
+   "version": "1.8.1",
+   "date": "2026-12-25"
   },
   {
    "version": "1.8.0",
@@ -2601,26 +2605,8 @@
  },
  "entries": [
   {
-   "id": "1.8.1-witcher-3-exposicion",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "01003D100E9C6000"
-   ],
-   "kind": "gráficos",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Los sitios con sol no deberían quedarse en blanco: el juego medía el brillo de la imagen antes de terminar de borrar la medida anterior. El arreglo busca su sitio al preparar el juego y, si no lo encuentra, no cambia nada. Pide una actualización rápida del juego preparado (unos minutos); los sombreadores se conservan. Todavía no se ha probado en un teléfono.",
-    "pt": "Os lugares com sol não devem mais ficar brancos: o jogo media o brilho da imagem antes de terminar de apagar a medida anterior. A correção procura o seu lugar ao preparar o jogo e, se não o encontra, não muda nada. Pede uma atualização rápida do jogo preparado (alguns minutos); os shaders são mantidos. Ainda não foi testado em um telefone.",
-    "en": "Sunlit places should no longer stay white: the game measured the picture's brightness before the last measure was fully cleared. The fix looks for its place while the game is prepared and changes nothing when it does not find it. Asks for a quick update of the prepared game (a few minutes); the shaders are kept. Not tried on a phone yet."
-   }
-  },
-  {
-   "id": "1.8.1-turnip-medida",
-   "version": "1.8.1",
+   "id": "1.8.2-turnip-medida",
+   "version": "1.8.2",
    "date": "-",
    "games": [],
    "kind": "rendimiento",
@@ -2637,9 +2623,1139 @@
    "driver": "Turnip"
   },
   {
+   "id": "1.8.2-switch1-turnip-preparar-varios",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con el driver Turnip hay una opción nueva, apagada de fábrica, para preparar varios gráficos a la vez mientras el juego espera para empezar. Al empezar el juego vuelve a uno a la vez. Falta medir en un teléfono si la espera baja.",
+    "pt": "Com o driver Turnip há uma opção nova, desligada de fábrica, para preparar vários gráficos ao mesmo tempo enquanto o jogo espera para começar. Quando o jogo começa, volta a um por vez. Falta medir em um celular se a espera diminui.",
+    "en": "With the Turnip driver there is a new option, off by default, to prepare several graphics at once while the game waits to start. When the game starts it goes back to one at a time. Whether the wait is shorter is still to be measured on a phone."
+   },
+   "area": "partidas"
+  },
+  {
+   "id": "1.8.2-switch1-preparar-costosos-primero",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Hay una opción nueva, apagada de fábrica, que recuerda qué gráficos tardaron más en prepararse y los prepara primero en el siguiente inicio. No hace falta preparar el juego de nuevo. Falta medir en un teléfono si se notan menos tirones.",
+    "pt": "Há uma opção nova, desligada de fábrica, que lembra quais gráficos demoraram mais para preparar e os prepara primeiro no próximo início. Não é preciso preparar o jogo de novo. Falta medir em um celular se os engasgos diminuem.",
+    "en": "There is a new option, off by default, that remembers which graphics took longest to prepare and prepares them first at the next start. The game does not have to be prepared again. Whether there are fewer stutters is still to be measured on a phone."
+   },
+   "area": "partidas"
+  },
+  {
+   "id": "1.8.2-preparar-limite-memoria",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En Android 17, si el teléfono limita la memoria de cada app, Preparar usa menos procesos a la vez para no pasar ese límite con la pantalla apagada. Puede tardar más; el juego preparado es el mismo. Falta probarlo en un teléfono.",
+    "pt": "No Android 17, se o celular limita a memória de cada app, Preparar usa menos processos ao mesmo tempo para não passar desse limite com a tela apagada. Pode demorar mais; o jogo preparado é o mesmo. Falta testar em um celular.",
+    "en": "On Android 17, if the phone limits the memory of each app, Prepare runs fewer processes at once to stay under that limit with the screen off. It may take longer; the prepared game is the same. Not tried on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.8.2-perfil-woodo",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "01001B90277BE000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-vampire-survivors",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "010089A0197E4000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.14.111. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.14.111. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.14.111. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-ultimate-chicken-horse",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "0100FCF002A58000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.13.13.765. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.13.13.765. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.13.13.765. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-tomb-raider-definitive-edition",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "0100092021C80000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-theatrhythm-final-bar-line",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "010081B01777C000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.5. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.5. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.5. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    888
+   ]
+  },
+  {
+   "id": "1.8.2-perfil-the-witcher-3-wild-hunt",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "0100E67012924000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 4.04b. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Es la edición de Estados Unidos, distinta de la europea; añade también sus tres DLC. Solo se jugó con un driver Turnip.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 4.04b. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». É a edição dos Estados Unidos, diferente da europeia; adicione também os três DLCs. Só foi jogada com um driver Turnip.",
+    "en": "It can now be prepared in the app, with update 4.04b. We have not tested it on a phone yet: tell us how it goes with «Report this game». This is the US edition, apart from the European one; add its three DLC too. It has only been played with a Turnip driver."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-the-messenger",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "0100DC300AC78000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 2.0.3. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 2.0.3. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 2.0.3. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-terraria",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "0100E46006708000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 4.6.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 4.6.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 4.6.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-super-bomberman-r-2",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "0100B87017D94000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.3.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.3.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.3.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-spongebob-squarepants-the-cosmic-shake",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "01009FB0172F4000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.7. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.7. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.7. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-signalis",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "0100307018934000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.4. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.4. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.4. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-sifu",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "01007B5017A12000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 0.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 0.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 0.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-shin-megami-tensei-v",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "010063B012DC6000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-shin-megami-tensei-iii-nocturne-hd-remaster",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "01003B0012DC2000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.3. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.3. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.3. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-shin-chan-shiro-and-the-coal-town",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "010049901D704000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-sayonara-wild-hearts",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "010010A00A95E000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.3.3. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.3.3. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.3.3. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-rogue-legacy-2",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "01007DA0134C0000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.2.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.2.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.2.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-river-city-girls-2",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "0100026016320000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.1.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.1.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.1.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-raidou-remastered-the-mystery-of-the-soulless-army-ns2",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "04003FB022F4E000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.11, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.11, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.11, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "1.8.2-perfil-raidou-remastered-the-mystery-of-the-soulless-army",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "01002D601ADBA000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.10. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.10. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.10. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-puyo-puyo-tetris-2",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "010038E011940000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.3.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.3.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.3.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-plants-vs-zombies-replanted-for-nintendo-switch",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "01008C50239BE000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.5.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.5.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.5.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-persona-3-portable",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "0100DCD01525A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-paw-patrol-world",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "0100273018D70000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-paw-patrol-dino-world",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "010091B022A8A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.3. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.3. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.3. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-ninja-gaiden-ragebound",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "0100781020710000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.7. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.7. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.7. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-neva",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "01001D301B83A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.3.4. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.3.4. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.3.4. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-moomin-midsummer-madness",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "010009E0263CA000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.4. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.4. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.4. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-minecraft-story-mode-season-two",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "01003EF007ABA000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-marvel-vs-capcom-fighting-collection-arcade-classics",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "010069301E220000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.4. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.4. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.4. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    890
+   ]
+  },
+  {
+   "id": "1.8.2-perfil-little-nightmares",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "01002FC00412C000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.4. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.4. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.4. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-harvest-moon-echoes-of-teradea-nintendo-switch-2-edition-ns2",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "0400839022642001"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.1.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.1.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.1.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "1.8.2-perfil-hades-ii-nintendo-switch-2-edition-ns2",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "0400A00019DE0000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.132876, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.132876, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.132876, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "1.8.2-perfil-fatal-frame-ii-crimson-butterfly-remake-ns2",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "04005550254B8000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.04.00. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.04.00. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.04.00. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "1.8.2-perfil-enter-the-gungeon",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "01009D60076F6000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 2.1.92. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 2.1.92. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 2.1.92. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-dynasty-warriors-origins-ns2",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "0400617024E42000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.6, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.6, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.6, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "1.8.2-perfil-dreadout",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "01000B202041A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.3. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.3. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.3. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-deaths-door",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "0100B31015AF8000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.1.6a. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.1.6a. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.1.6a. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-dave-the-diver-nintendo-switch-2-edition-ns2",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "040097F018538001"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.5.1111, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.5.1111, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.5.1111, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "1.8.2-perfil-darkest-dungeon-ii",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "0100E5E01C098000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.9. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Recomendado con un driver Turnip: con el de Qualcomm se veían bloques en la pantalla.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.9. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Recomendado com um driver Turnip: com o da Qualcomm apareciam blocos na tela.",
+    "en": "It can now be prepared in the app, with update 1.0.9. We have not tested it on a phone yet: tell us how it goes with «Report this game». Recommended with a Turnip driver: its author saw blocks on the screen with Qualcomm's own."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-cronos-the-new-dawn-ns2",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "040023502410A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización v655360. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização v655360. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update v655360. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "1.8.2-perfil-core-keeper",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "010070201D1BA000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.3.0.5. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.3.0.5. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.3.0.5. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-constance",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "010030B01DC52000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.1.2.18259. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.1.2.18259. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.1.2.18259. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-cat-quest-iii",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "010088501B8F2000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.4.7. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.4.7. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.4.7. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-perfil-cadence-of-hyrule-crypt-of-the-necrodancer-featuring-the-legend-of-zelda",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "01000B900D8B0000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.5.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.5.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.5.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    893
+   ]
+  },
+  {
+   "id": "1.8.2-perfil-another-crabs-treasure",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "0100A21017C42000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 2.0.001.6. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 2.0.001.6. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 2.0.001.6. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.2-naruto-cierre-peleas",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "01005A20190A6000",
+    "0100D2D0190A4000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ahora empieza a 30 fps, la velocidad del propio juego. A 60 se cerraba a los pocos minutos en un teléfono, y creemos que ese ajuste tiene que ver. Puedes volver a 60 en los ajustes del juego. Si ya elegiste un límite, se queda el tuyo. Todavía no se ha probado en un teléfono.",
+    "pt": "Agora começa a 30 fps, a velocidade do próprio jogo. A 60 ele fechava em poucos minutos em um telefone, e achamos que esse ajuste tem a ver. Você pode voltar a 60 nos ajustes do jogo. Se já escolheu um limite, o seu continua. Ainda não foi testado em um telefone.",
+    "en": "It now starts at 30 fps, the game's own rate. At 60 it closed after a few minutes on one phone, and we think that setting plays a part. You can go back to 60 in the game's settings. If you already picked a cap, yours stays. Not tried on a phone yet."
+   },
+   "reports": [
+    804,
+    827
+   ]
+  },
+  {
+   "id": "1.8.2-mortal-kombat-11-escenarios",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "0100F2200C984000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los escenarios deberían parpadear menos: «Pipelines en segundo plano» ahora viene apagado en este juego. A un jugador se le quitó así el parpadeo. La primera vez que sale cada escenario puede ir a tirones. Si ya cambiaste ese ajuste, se queda como lo dejaste.",
+    "pt": "Os cenários devem piscar menos: \"Pipelines em segundo plano\" agora vem desligado neste jogo. Para um jogador, isso acabou com o pisca-pisca. Na primeira vez que cada cenário aparece, o jogo pode engasgar. Se você já mudou esse ajuste, ele fica como você deixou.",
+    "en": "Stages should flicker less: \"Background pipelines\" is now off by default for this game. That stopped the flicker for one player. The game may stutter the first time each stage appears. If you already changed that setting, it stays as you left it."
+   },
+   "reports": [
+    809,
+    822
+   ]
+  },
+  {
+   "id": "1.8.2-mk1-copias-repetidas",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "01006560184E6000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nuevo ajuste para que el juego trabaje menos en cada imagen: copiaba los mismos datos más de cien veces y ahora puede copiarlos una sola. Está apagado: enciéndelo en los ajustes avanzados del juego (Share repeated buffers) y dinos si va más fluido. Falta probarlo en un teléfono.",
+    "pt": "Novo ajuste para que o jogo trabalhe menos em cada imagem: copiava os mesmos dados mais de cem vezes e agora pode copiá-los uma só vez. Está desligado: ligue nos ajustes avançados do jogo (Share repeated buffers) e conte se ficou mais fluido. Falta testar em um telefone.",
+    "en": "A new setting so the game does less work for each frame: it copied the same data over a hundred times and can now copy it once. It is off: turn it on in the game's advanced settings (Share repeated buffers) and tell us whether it runs smoother. Not tested on a phone yet."
+   },
+   "area": "juego"
+  },
+  {
+   "id": "1.8.2-mali-memoria-compartida",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La APK Mali tiene un ajuste de desarrollador nuevo, apagado: la CPU y la GPU comparten la memoria del juego en vez de copiarla. Al iniciar comprueba si el teléfono lo permite; si no, todo sigue como antes. Es experimental y no está probado en un teléfono.",
+    "pt": "O APK Mali tem um novo ajuste de desenvolvedor, desligado: a CPU e a GPU compartilham a memória do jogo em vez de copiá-la. Ao iniciar, ele verifica se o telefone permite; se não, tudo continua como antes. É experimental e não foi testado em um telefone.",
+    "en": "The Mali APK has a new developer setting, off: the CPU and the GPU share the game's memory instead of copying it. It checks at the start whether the phone allows it; if not, everything stays as before. It is experimental and not tested on a phone."
+   },
+   "area": "app",
+   "driver": "Mali"
+  },
+  {
+   "id": "1.8.2-mali-cpu-opciones",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La APK Mali tiene dos ajustes de desarrollador nuevos, apagados, que ahorran trabajo de CPU en cada dibujo. No están probados en un teléfono.",
+    "pt": "O APK Mali tem dois novos ajustes de desenvolvedor, desligados, que poupam trabalho de CPU em cada desenho. Não foram testados em um telefone.",
+    "en": "The Mali APK has two new developer settings, off, that save CPU work on each draw. They are not tested on a phone."
+   },
+   "area": "app",
+   "driver": "Mali"
+  },
+  {
+   "id": "1.8.2-mali-cpu-ahorros",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En la APK Mali el motor hace menos trabajo de CPU al revisar las texturas y la memoria que escribe el juego. La imagen debe ser la misma. No sabemos aún si da más fps: falta probarlo en un teléfono.",
+    "pt": "No APK Mali o motor faz menos trabalho de CPU ao verificar as texturas e a memória que o jogo escreve. A imagem deve ser a mesma. Ainda não sabemos se dá mais fps: falta testar em um telefone.",
+    "en": "In the Mali APK the engine does less CPU work when it checks the textures and memory the game writes. The picture should be the same. We do not know yet if it gives more fps: not tested on a phone."
+   },
+   "area": "app",
+   "driver": "Mali"
+  },
+  {
+   "id": "1.8.2-mali-consejo-driver",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El consejo de driver para las GPU Mali ya no dice que ningún driver personalizado ayuda. Cuenta en qué GPU hay reportes de juegos que funcionan con PanVK, y pide volver al driver del sistema si va peor.",
+    "pt": "O conselho de driver para as GPUs Mali não diz mais que nenhum driver personalizado ajuda. Ele conta em quais GPUs há relatos de jogos que funcionam com o PanVK, e pede para voltar ao driver do sistema se piorar.",
+    "en": "The driver advice for Mali GPUs no longer says that no custom driver helps. It says on which GPUs there are reports of games that work with PanVK, and to go back to the system driver if it goes worse."
+   },
+   "area": "app",
+   "driver": "Mali"
+  },
+  {
+   "id": "1.8.2-mali-astc-8-bits",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En la APK Mali hay un ajuste de desarrollador nuevo para las texturas ASTC, apagado. Las lee con menos precisión para ocupar menos caché de la GPU. No sabemos aún si da más fps: falta probarlo en un teléfono.",
+    "pt": "No APK Mali há um novo ajuste de desenvolvedor para as texturas ASTC, desligado. Ele as lê com menos precisão para ocupar menos cache da GPU. Ainda não sabemos se dá mais fps: falta testar em um telefone.",
+    "en": "The Mali APK has a new developer setting for ASTC textures, off. It reads them with less precision, to take less of the GPU's cache. We do not know yet if it gives more fps: not tested on a phone."
+   },
+   "area": "app",
+   "driver": "Mali"
+  },
+  {
+   "id": "1.8.2-lego-marvel-primera-partida",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "01006F600FFC8000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "No debería cerrarse después de guardar la primera partida: el juego perdía la ranura que elegiste. Si después sigue cerrándose, puede ser por la partida ya dañada: haz una copia de seguridad antes de borrarla y empezar de nuevo. Pide una actualización rápida del juego preparado (unos minutos); los sombreadores se conservan. Todavía no se ha probado en un teléfono.",
+    "pt": "Não deve mais fechar depois de salvar o primeiro jogo: o jogo perdia o espaço que você escolheu. Se depois ele continuar fechando, pode ser o jogo salvo já danificado: faça um backup antes de apagá-lo e começar de novo. Pede uma atualização rápida do jogo preparado (alguns minutos); os shaders são mantidos. Ainda não foi testado em um telefone.",
+    "en": "It should no longer close after the first save: the game lost the slot you chose. If it still closes afterwards, the save may already be damaged: make a backup before you delete it and start again. Asks for a quick update of the prepared game (a few minutes); the shaders are kept. Not tried on a phone yet."
+   },
+   "reports": [
+    411,
+    862
+   ]
+  },
+  {
+   "id": "1.8.2-hogwarts-mali-cuadros",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "0100F7E00C70E000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En la APK Mali, con GPU Mali-G925 y el driver del teléfono: un arreglo para los cuadros oscuros en el suelo y las paredes de Hogwarts Legacy. No hay que preparar el juego de nuevo. Falta probarlo en un teléfono.",
+    "pt": "No APK Mali, com GPU Mali-G925 e o driver do telefone: uma correção para os quadrados escuros no chão e nas paredes de Hogwarts Legacy. Não é preciso preparar o jogo de novo. Falta testar em um telefone.",
+    "en": "In the Mali APK, with a Mali-G925 GPU and the phone's own driver: a fix for the dark squares on the floor and walls of Hogwarts Legacy. The game needs no new preparation. Not tested on a phone yet."
+   },
+   "area": "juego",
+   "driver": "Mali"
+  },
+  {
+   "id": "1.8.2-app-limite-memoria-aviso",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si Android 17 cierra un juego porque la app pasó la memoria que permite a cada una, el aviso ahora lo dice y explica qué hacer: activar Ahorro de RAM, bajar la resolución y no preparar un juego mientras juegas. Falta probarlo en un teléfono.",
+    "pt": "Se o Android 17 fechar um jogo porque o app passou da memória que ele permite a cada um, o aviso agora diz isso e explica o que fazer: ativar Economia de RAM, baixar a resolução e não preparar um jogo enquanto você joga. Falta testar em um celular.",
+    "en": "If Android 17 closes a game because the app went over the memory it allows each app, the notice now says so and tells you what to do: turn on RAM saver, lower the resolution and do not prepare a game while you play. Not tried on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.8.1-witcher-3-exposicion",
+   "version": "1.8.1",
+   "date": "2026-12-25",
+   "games": [
+    "01003D100E9C6000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los sitios con sol no deberían quedarse en blanco: el juego medía el brillo de la imagen antes de terminar de borrar la medida anterior. El arreglo busca su sitio al preparar el juego y, si no lo encuentra, no cambia nada. Pide una actualización rápida del juego preparado (unos minutos); los sombreadores se conservan. Todavía no se ha probado en un teléfono.",
+    "pt": "Os lugares com sol não devem mais ficar brancos: o jogo media o brilho da imagem antes de terminar de apagar a medida anterior. A correção procura o seu lugar ao preparar o jogo e, se não o encontra, não muda nada. Pede uma atualização rápida do jogo preparado (alguns minutos); os shaders são mantidos. Ainda não foi testado em um telefone.",
+    "en": "Sunlit places should no longer stay white: the game measured the picture's brightness before the last measure was fully cleared. The fix looks for its place while the game is prepared and changes nothing when it does not find it. Asks for a quick update of the prepared game (a few minutes); the shaders are kept. Not tried on a phone yet."
+   }
+  },
+  {
    "id": "1.8.1-trucos-valores",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -2656,7 +3772,7 @@
   {
    "id": "1.8.1-totk-switch2-shaders-videos",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "0400F2C0115B6001"
    ],
@@ -2675,7 +3791,7 @@
   {
    "id": "1.8.1-tennis-aces-publico",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "0100BDE00862A000"
    ],
@@ -2691,47 +3807,9 @@
    }
   },
   {
-   "id": "1.8.1-switch1-turnip-preparar-varios",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "*switch1"
-   ],
-   "kind": "rendimiento",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Con el driver Turnip hay una opción nueva, apagada de fábrica, para preparar varios gráficos a la vez mientras el juego espera para empezar. Al empezar el juego vuelve a uno a la vez. Falta medir en un teléfono si la espera baja.",
-    "pt": "Com o driver Turnip há uma opção nova, desligada de fábrica, para preparar vários gráficos ao mesmo tempo enquanto o jogo espera para começar. Quando o jogo começa, volta a um por vez. Falta medir em um celular se a espera diminui.",
-    "en": "With the Turnip driver there is a new option, off by default, to prepare several graphics at once while the game waits to start. When the game starts it goes back to one at a time. Whether the wait is shorter is still to be measured on a phone."
-   },
-   "area": "partidas"
-  },
-  {
-   "id": "1.8.1-switch1-preparar-costosos-primero",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "*switch1"
-   ],
-   "kind": "rendimiento",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Hay una opción nueva, apagada de fábrica, que recuerda qué gráficos tardaron más en prepararse y los prepara primero en el siguiente inicio. No hace falta preparar el juego de nuevo. Falta medir en un teléfono si se notan menos tirones.",
-    "pt": "Há uma opção nova, desligada de fábrica, que lembra quais gráficos demoraram mais para preparar e os prepara primeiro no próximo início. Não é preciso preparar o jogo de novo. Falta medir em um celular se os engasgos diminuem.",
-    "en": "There is a new option, off by default, that remembers which graphics took longest to prepare and prepares them first at the next start. The game does not have to be prepared again. Whether there are fewer stutters is still to be measured on a phone."
-   },
-   "area": "partidas"
-  },
-  {
    "id": "1.8.1-s2-teclado-cancelar",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch2"
    ],
@@ -2750,7 +3828,7 @@
   {
    "id": "1.8.1-s2-restaurar-apagon",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch2"
    ],
@@ -2769,7 +3847,7 @@
   {
    "id": "1.8.1-s2-partida-aviso",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch2"
    ],
@@ -2788,7 +3866,7 @@
   {
    "id": "1.8.1-s2-espera-imagen",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch2"
    ],
@@ -2808,7 +3886,7 @@
   {
    "id": "1.8.1-s2-aviso-idioma",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -2823,26 +3901,9 @@
    "area": "idioma"
   },
   {
-   "id": "1.8.1-s2-android12",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [],
-   "kind": "estabilidad",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Los juegos de Switch 2 con perfil propio ya pueden arrancar en Android 12: la app usaba una función que solo existe desde Android 13 y se cerraba. Falta probarlo en un teléfono con Android 12.",
-    "pt": "Os jogos de Switch 2 com perfil próprio já podem iniciar no Android 12: o app usava uma função que só existe a partir do Android 13 e fechava. Falta testar em um telefone com Android 12.",
-    "en": "Switch 2 games with a profile of their own can now start on Android 12: the app used a function that exists only from Android 13 on, and closed. Not tested on an Android 12 phone yet."
-   },
-   "area": "consolas"
-  },
-  {
    "id": "1.8.1-retro-partida-aviso",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -2859,7 +3920,7 @@
   {
    "id": "1.8.1-retro-boton-pegado",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -2874,26 +3935,9 @@
    "area": "consolas"
   },
   {
-   "id": "1.8.1-preparar-limite-memoria",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [],
-   "kind": "estabilidad",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "En Android 17, si el teléfono limita la memoria de cada app, Preparar usa menos procesos a la vez para no pasar ese límite con la pantalla apagada. Puede tardar más; el juego preparado es el mismo. Falta probarlo en un teléfono.",
-    "pt": "No Android 17, se o celular limita a memória de cada app, Preparar usa menos processos ao mesmo tempo para não passar desse limite com a tela apagada. Pode demorar mais; o jogo preparado é o mesmo. Falta testar em um celular.",
-    "en": "On Android 17, if the phone limits the memory of each app, Prepare runs fewer processes at once to stay under that limit with the screen off. It may take longer; the prepared game is the same. Not tried on a phone yet."
-   },
-   "area": "app"
-  },
-  {
    "id": "1.8.1-preparar-graficos-memoria-llena",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -2910,7 +3954,7 @@
   {
    "id": "1.8.1-preparar-directo-menos-espacio",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "01002B00111A2000",
     "01003AE01AA76000",
@@ -2938,853 +3982,9 @@
    }
   },
   {
-   "id": "1.8.1-perfil-woodo",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "01001B90277BE000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-vampire-survivors",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "010089A0197E4000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.14.111. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.14.111. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.14.111. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-ultimate-chicken-horse",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "0100FCF002A58000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.13.13.765. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.13.13.765. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.13.13.765. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-tomb-raider-definitive-edition",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "0100092021C80000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.0.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.0.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-theatrhythm-final-bar-line",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "010081B01777C000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.0.5. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.5. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.0.5. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   },
-   "reports": [
-    888
-   ]
-  },
-  {
-   "id": "1.8.1-perfil-the-witcher-3-wild-hunt",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "0100E67012924000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 4.04b. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Es la edición de Estados Unidos, distinta de la europea; añade también sus tres DLC. Solo se jugó con un driver Turnip.",
-    "pt": "Já pode ser preparado pelo app, com a atualização 4.04b. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». É a edição dos Estados Unidos, diferente da europeia; adicione também os três DLCs. Só foi jogada com um driver Turnip.",
-    "en": "It can now be prepared in the app, with update 4.04b. We have not tested it on a phone yet: tell us how it goes with «Report this game». This is the US edition, apart from the European one; add its three DLC too. It has only been played with a Turnip driver."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-the-messenger",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "0100DC300AC78000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 2.0.3. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 2.0.3. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 2.0.3. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-terraria",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "0100E46006708000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 4.6.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 4.6.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 4.6.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-super-bomberman-r-2",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "0100B87017D94000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.3.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.3.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.3.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-spongebob-squarepants-the-cosmic-shake",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "01009FB0172F4000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.0.7. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.7. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.0.7. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-signalis",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "0100307018934000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.4. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.4. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.4. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-sifu",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "01007B5017A12000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 0.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 0.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 0.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-shin-megami-tensei-v",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "010063B012DC6000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-shin-megami-tensei-iii-nocturne-hd-remaster",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "01003B0012DC2000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.0.3. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.3. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.0.3. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-shin-chan-shiro-and-the-coal-town",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "010049901D704000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.0.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.0.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-sayonara-wild-hearts",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "010010A00A95E000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.3.3. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.3.3. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.3.3. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-rogue-legacy-2",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "01007DA0134C0000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.2.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.2.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.2.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-river-city-girls-2",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "0100026016320000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.1.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.1.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.1.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-raidou-remastered-the-mystery-of-the-soulless-army-ns2",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "04003FB022F4E000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la versión base 1.11, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a versão base 1.11, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with the base version 1.11, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   },
-   "area": "consolas"
-  },
-  {
-   "id": "1.8.1-perfil-raidou-remastered-the-mystery-of-the-soulless-army",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "01002D601ADBA000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.10. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.10. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.10. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-puyo-puyo-tetris-2",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "010038E011940000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.3.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.3.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.3.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-plants-vs-zombies-replanted-for-nintendo-switch",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "01008C50239BE000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.5.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.5.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.5.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-persona-3-portable",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "0100DCD01525A000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-paw-patrol-world",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "0100273018D70000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-paw-patrol-dino-world",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "010091B022A8A000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.0.3. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.3. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.0.3. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-ninja-gaiden-ragebound",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "0100781020710000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.0.7. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.7. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.0.7. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-neva",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "01001D301B83A000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.3.4. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.3.4. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.3.4. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-moomin-midsummer-madness",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "010009E0263CA000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.0.4. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.4. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.0.4. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-minecraft-story-mode-season-two",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "01003EF007ABA000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-marvel-vs-capcom-fighting-collection-arcade-classics",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "010069301E220000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.0.4. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.4. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.0.4. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   },
-   "reports": [
-    890
-   ]
-  },
-  {
-   "id": "1.8.1-perfil-little-nightmares",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "01002FC00412C000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.0.4. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.4. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.0.4. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-harvest-moon-echoes-of-teradea-nintendo-switch-2-edition-ns2",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "0400839022642001"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la versión base 1.1.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a versão base 1.1.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with the base version 1.1.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   },
-   "area": "consolas"
-  },
-  {
-   "id": "1.8.1-perfil-hades-ii-nintendo-switch-2-edition-ns2",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "0400A00019DE0000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la versión base 1.0.132876, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.132876, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with the base version 1.0.132876, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   },
-   "area": "consolas"
-  },
-  {
-   "id": "1.8.1-perfil-fatal-frame-ii-crimson-butterfly-remake-ns2",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "04005550254B8000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.04.00. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.04.00. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.04.00. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   },
-   "area": "consolas"
-  },
-  {
-   "id": "1.8.1-perfil-enter-the-gungeon",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "01009D60076F6000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 2.1.92. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 2.1.92. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 2.1.92. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-dynasty-warriors-origins-ns2",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "0400617024E42000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la versión base 1.0.6, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.6, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with the base version 1.0.6, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   },
-   "area": "consolas"
-  },
-  {
-   "id": "1.8.1-perfil-dreadout",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "01000B202041A000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.0.3. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.3. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.0.3. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-deaths-door",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "0100B31015AF8000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.1.6a. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.1.6a. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.1.6a. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-dave-the-diver-nintendo-switch-2-edition-ns2",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "040097F018538001"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la versión base 1.0.5.1111, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.5.1111, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with the base version 1.0.5.1111, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   },
-   "area": "consolas"
-  },
-  {
-   "id": "1.8.1-perfil-darkest-dungeon-ii",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "0100E5E01C098000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.0.9. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Recomendado con un driver Turnip: con el de Qualcomm se veían bloques en la pantalla.",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.9. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Recomendado com um driver Turnip: com o da Qualcomm apareciam blocos na tela.",
-    "en": "It can now be prepared in the app, with update 1.0.9. We have not tested it on a phone yet: tell us how it goes with «Report this game». Recommended with a Turnip driver: its author saw blocks on the screen with Qualcomm's own."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-cronos-the-new-dawn-ns2",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "040023502410A000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización v655360. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização v655360. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update v655360. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   },
-   "area": "consolas"
-  },
-  {
-   "id": "1.8.1-perfil-core-keeper",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "010070201D1BA000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.3.0.5. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.3.0.5. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.3.0.5. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-constance",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "010030B01DC52000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.1.2.18259. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.1.2.18259. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.1.2.18259. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-cat-quest-iii",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "010088501B8F2000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.4.7. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.4.7. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.4.7. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
-   "id": "1.8.1-perfil-cadence-of-hyrule-crypt-of-the-necrodancer-featuring-the-legend-of-zelda",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "01000B900D8B0000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 1.5.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 1.5.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 1.5.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   },
-   "reports": [
-    893
-   ]
-  },
-  {
-   "id": "1.8.1-perfil-another-crabs-treasure",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "0100A21017C42000"
-   ],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ya se puede preparar desde la app, con la actualización 2.0.001.6. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
-    "pt": "Já pode ser preparado pelo app, com a atualização 2.0.001.6. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
-    "en": "It can now be prepared in the app, with update 2.0.001.6. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
-   }
-  },
-  {
    "id": "1.8.1-pedido-minecraft-dungeons",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "01006C100EC08000"
    ],
@@ -3805,7 +4005,7 @@
   {
    "id": "1.8.1-partidas-copia-aviso",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3822,7 +4022,7 @@
   {
    "id": "1.8.1-no-mans-sky-buscar-shaders",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "0100853015E86000"
    ],
@@ -3839,73 +4039,9 @@
    "rebuild": true
   },
   {
-   "id": "1.8.1-naruto-cierre-peleas",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "01005A20190A6000",
-    "0100D2D0190A4000"
-   ],
-   "kind": "estabilidad",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Ahora empieza a 30 fps, la velocidad del propio juego. A 60 se cerraba a los pocos minutos en un teléfono, y creemos que ese ajuste tiene que ver. Puedes volver a 60 en los ajustes del juego. Si ya elegiste un límite, se queda el tuyo. Todavía no se ha probado en un teléfono.",
-    "pt": "Agora começa a 30 fps, a velocidade do próprio jogo. A 60 ele fechava em poucos minutos em um telefone, e achamos que esse ajuste tem a ver. Você pode voltar a 60 nos ajustes do jogo. Se já escolheu um limite, o seu continua. Ainda não foi testado em um telefone.",
-    "en": "It now starts at 30 fps, the game's own rate. At 60 it closed after a few minutes on one phone, and we think that setting plays a part. You can go back to 60 in the game's settings. If you already picked a cap, yours stays. Not tried on a phone yet."
-   },
-   "reports": [
-    804,
-    827
-   ]
-  },
-  {
-   "id": "1.8.1-mortal-kombat-11-escenarios",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "0100F2200C984000"
-   ],
-   "kind": "gráficos",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Los escenarios deberían parpadear menos: «Pipelines en segundo plano» ahora viene apagado en este juego. A un jugador se le quitó así el parpadeo. La primera vez que sale cada escenario puede ir a tirones. Si ya cambiaste ese ajuste, se queda como lo dejaste.",
-    "pt": "Os cenários devem piscar menos: \"Pipelines em segundo plano\" agora vem desligado neste jogo. Para um jogador, isso acabou com o pisca-pisca. Na primeira vez que cada cenário aparece, o jogo pode engasgar. Se você já mudou esse ajuste, ele fica como você deixou.",
-    "en": "Stages should flicker less: \"Background pipelines\" is now off by default for this game. That stopped the flicker for one player. The game may stutter the first time each stage appears. If you already changed that setting, it stays as you left it."
-   },
-   "reports": [
-    809,
-    822
-   ]
-  },
-  {
-   "id": "1.8.1-mk1-copias-repetidas",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "01006560184E6000"
-   ],
-   "kind": "rendimiento",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Nuevo ajuste para que el juego trabaje menos en cada imagen: copiaba los mismos datos más de cien veces y ahora puede copiarlos una sola. Está apagado: enciéndelo en los ajustes avanzados del juego (Share repeated buffers) y dinos si va más fluido. Falta probarlo en un teléfono.",
-    "pt": "Novo ajuste para que o jogo trabalhe menos em cada imagem: copiava os mesmos dados mais de cem vezes e agora pode copiá-los uma só vez. Está desligado: ligue nos ajustes avançados do jogo (Share repeated buffers) e conte se ficou mais fluido. Falta testar em um telefone.",
-    "en": "A new setting so the game does less work for each frame: it copied the same data over a hundred times and can now copy it once. It is off: turn it on in the game's advanced settings (Share repeated buffers) and tell us whether it runs smoother. Not tested on a phone yet."
-   },
-   "area": "juego"
-  },
-  {
    "id": "1.8.1-mario-rabbids-exposicion",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "0100317013770000"
    ],
@@ -3921,121 +4057,9 @@
    }
   },
   {
-   "id": "1.8.1-mali-memoria-compartida",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [],
-   "kind": "rendimiento",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "La APK Mali tiene un ajuste de desarrollador nuevo, apagado: la CPU y la GPU comparten la memoria del juego en vez de copiarla. Al iniciar comprueba si el teléfono lo permite; si no, todo sigue como antes. Es experimental y no está probado en un teléfono.",
-    "pt": "O APK Mali tem um novo ajuste de desenvolvedor, desligado: a CPU e a GPU compartilham a memória do jogo em vez de copiá-la. Ao iniciar, ele verifica se o telefone permite; se não, tudo continua como antes. É experimental e não foi testado em um telefone.",
-    "en": "The Mali APK has a new developer setting, off: the CPU and the GPU share the game's memory instead of copying it. It checks at the start whether the phone allows it; if not, everything stays as before. It is experimental and not tested on a phone."
-   },
-   "area": "app",
-   "driver": "Mali"
-  },
-  {
-   "id": "1.8.1-mali-cpu-opciones",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [],
-   "kind": "rendimiento",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "La APK Mali tiene dos ajustes de desarrollador nuevos, apagados, que ahorran trabajo de CPU en cada dibujo. No están probados en un teléfono.",
-    "pt": "O APK Mali tem dois novos ajustes de desenvolvedor, desligados, que poupam trabalho de CPU em cada desenho. Não foram testados em um telefone.",
-    "en": "The Mali APK has two new developer settings, off, that save CPU work on each draw. They are not tested on a phone."
-   },
-   "area": "app",
-   "driver": "Mali"
-  },
-  {
-   "id": "1.8.1-mali-cpu-ahorros",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [],
-   "kind": "rendimiento",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "En la APK Mali el motor hace menos trabajo de CPU al revisar las texturas y la memoria que escribe el juego. La imagen debe ser la misma. No sabemos aún si da más fps: falta probarlo en un teléfono.",
-    "pt": "No APK Mali o motor faz menos trabalho de CPU ao verificar as texturas e a memória que o jogo escreve. A imagem deve ser a mesma. Ainda não sabemos se dá mais fps: falta testar em um telefone.",
-    "en": "In the Mali APK the engine does less CPU work when it checks the textures and memory the game writes. The picture should be the same. We do not know yet if it gives more fps: not tested on a phone."
-   },
-   "area": "app",
-   "driver": "Mali"
-  },
-  {
-   "id": "1.8.1-mali-consejo-driver",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [],
-   "kind": "arreglo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "El consejo de driver para las GPU Mali ya no dice que ningún driver personalizado ayuda. Cuenta en qué GPU hay reportes de juegos que funcionan con PanVK, y pide volver al driver del sistema si va peor.",
-    "pt": "O conselho de driver para as GPUs Mali não diz mais que nenhum driver personalizado ajuda. Ele conta em quais GPUs há relatos de jogos que funcionam com o PanVK, e pede para voltar ao driver do sistema se piorar.",
-    "en": "The driver advice for Mali GPUs no longer says that no custom driver helps. It says on which GPUs there are reports of games that work with PanVK, and to go back to the system driver if it goes worse."
-   },
-   "area": "app",
-   "driver": "Mali"
-  },
-  {
-   "id": "1.8.1-mali-astc-8-bits",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [],
-   "kind": "rendimiento",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "En la APK Mali hay un ajuste de desarrollador nuevo para las texturas ASTC, apagado. Las lee con menos precisión para ocupar menos caché de la GPU. No sabemos aún si da más fps: falta probarlo en un teléfono.",
-    "pt": "No APK Mali há um novo ajuste de desenvolvedor para as texturas ASTC, desligado. Ele as lê com menos precisão para ocupar menos cache da GPU. Ainda não sabemos se dá mais fps: falta testar em um telefone.",
-    "en": "The Mali APK has a new developer setting for ASTC textures, off. It reads them with less precision, to take less of the GPU's cache. We do not know yet if it gives more fps: not tested on a phone."
-   },
-   "area": "app",
-   "driver": "Mali"
-  },
-  {
-   "id": "1.8.1-lego-marvel-primera-partida",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "01006F600FFC8000"
-   ],
-   "kind": "estabilidad",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "No debería cerrarse después de guardar la primera partida: el juego perdía la ranura que elegiste. Si después sigue cerrándose, puede ser por la partida ya dañada: haz una copia de seguridad antes de borrarla y empezar de nuevo. Pide una actualización rápida del juego preparado (unos minutos); los sombreadores se conservan. Todavía no se ha probado en un teléfono.",
-    "pt": "Não deve mais fechar depois de salvar o primeiro jogo: o jogo perdia o espaço que você escolheu. Se depois ele continuar fechando, pode ser o jogo salvo já danificado: faça um backup antes de apagá-lo e começar de novo. Pede uma atualização rápida do jogo preparado (alguns minutos); os shaders são mantidos. Ainda não foi testado em um telefone.",
-    "en": "It should no longer close after the first save: the game lost the slot you chose. If it still closes afterwards, the save may already be damaged: make a backup before you delete it and start again. Asks for a quick update of the prepared game (a few minutes); the shaders are kept. Not tried on a phone yet."
-   },
-   "reports": [
-    411,
-    862
-   ]
-  },
-  {
    "id": "1.8.1-kirby-orden-al-cargar",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "01004D300C5AE000",
     "01006B601380E000"
@@ -4054,7 +4078,7 @@
   {
    "id": "1.8.1-informe-preparar",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4069,29 +4093,9 @@
    "area": "app"
   },
   {
-   "id": "1.8.1-hogwarts-mali-cuadros",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [
-    "0100F7E00C70E000"
-   ],
-   "kind": "gráficos",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "En la APK Mali, con GPU Mali-G925 y el driver del teléfono: un arreglo para los cuadros oscuros en el suelo y las paredes de Hogwarts Legacy. No hay que preparar el juego de nuevo. Falta probarlo en un teléfono.",
-    "pt": "No APK Mali, com GPU Mali-G925 e o driver do telefone: uma correção para os quadrados escuros no chão e nas paredes de Hogwarts Legacy. Não é preciso preparar o jogo de novo. Falta testar em um telefone.",
-    "en": "In the Mali APK, with a Mali-G925 GPU and the phone's own driver: a fix for the dark squares on the floor and walls of Hogwarts Legacy. The game needs no new preparation. Not tested on a phone yet."
-   },
-   "area": "juego",
-   "driver": "Mali"
-  },
-  {
    "id": "1.8.1-guardado-pausa-mas-corta",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch1"
    ],
@@ -4101,16 +4105,16 @@
     "todas"
    ],
    "text": {
-    "es": "La pausa cuando un juego guarda solo debería ser más corta: se escribe en el almacenamiento solo lo que cambió. La partida sigue quedando guardada antes de que el juego continúe. Falta medirlo en un teléfono.",
-    "pt": "A pausa quando um jogo salva sozinho deve ser mais curta: só o que mudou é gravado no armazenamento. O progresso continua salvo antes de o jogo seguir. Falta medir em um telefone.",
-    "en": "The pause when a game saves by itself should be shorter: only what changed is written to the storage. The save is still safe before the game goes on. Not measured on a phone yet."
+    "es": "La pausa cuando un juego guarda solo debería ser más corta: se escribe en el almacenamiento solo lo que cambió. La partida sigue quedando guardada antes de que el juego continúe. En nuestro teléfono, guardar en Mario Kart 8 Deluxe bajó de 62 a 33 milésimas de segundo.",
+    "pt": "A pausa quando um jogo salva sozinho deve ser mais curta: só o que mudou é gravado no armazenamento. O progresso continua salvo antes de o jogo seguir. No nosso telefone, salvar no Mario Kart 8 Deluxe caiu de 62 para 33 milésimos de segundo.",
+    "en": "The pause when a game saves by itself should be shorter: only what changed is written to the storage. The save is still safe before the game goes on. On our phone, a save in Mario Kart 8 Deluxe went from 62 to 33 thousandths of a second."
    },
    "area": "partidas"
   },
   {
    "id": "1.8.1-graficos-de-otros-jugadores",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "*switch1"
    ],
@@ -4128,7 +4132,7 @@
   {
    "id": "1.8.1-fenyx-suelo",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "01004A600EC0A000"
    ],
@@ -4146,7 +4150,7 @@
   {
    "id": "1.8.1-fenyx-buscar-shaders",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "01004A600EC0A000"
    ],
@@ -4169,7 +4173,7 @@
   {
    "id": "1.8.1-elliot-fila-falsa",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "0400B6302227E000"
    ],
@@ -4193,7 +4197,7 @@
   {
    "id": "1.8.1-civ7-buscar-shaders",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "0100C3601518C000"
    ],
@@ -4212,7 +4216,7 @@
   {
    "id": "1.8.1-civ6-sam-max-shaders",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [
     "010044500C182000",
     "0100D5501857E000"
@@ -4231,7 +4235,7 @@
   {
    "id": "1.8.1-borrar-preparacion",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4246,26 +4250,9 @@
    "area": "ajustes"
   },
   {
-   "id": "1.8.1-app-limite-memoria-aviso",
-   "version": "1.8.1",
-   "date": "-",
-   "games": [],
-   "kind": "estabilidad",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Si Android 17 cierra un juego porque la app pasó la memoria que permite a cada una, el aviso ahora lo dice y explica qué hacer: activar Ahorro de RAM, bajar la resolución y no preparar un juego mientras juegas. Falta probarlo en un teléfono.",
-    "pt": "Se o Android 17 fechar um jogo porque o app passou da memória que ele permite a cada um, o aviso agora diz isso e explica o que fazer: ativar Economia de RAM, baixar a resolução e não preparar um jogo enquanto você joga. Falta testar em um celular.",
-    "en": "If Android 17 closes a game because the app went over the memory it allows each app, the notice now says so and tells you what to do: turn on RAM saver, lower the resolution and do not prepare a game while you play. Not tried on a phone yet."
-   },
-   "area": "app"
-  },
-  {
    "id": "1.8.1-app-aviso-antes-de-preparar",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -4287,7 +4274,7 @@
   {
    "id": "1.8.1-app-android-12-apk-legacy",
    "version": "1.8.1",
-   "date": "-",
+   "date": "2026-12-25",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",

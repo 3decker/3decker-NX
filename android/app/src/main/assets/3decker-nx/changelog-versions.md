@@ -1,5 +1,32 @@
 # Changelog de 3decker-NX
 
+## 1.8.1 (2026-12-25)
+
+**Resumen:** arreglos para juegos que no se podían preparar, pausas más cortas cuando un juego guarda, un botón para preparar un juego desde cero y avisos más claros antes de empezar.
+
+### Nuevo
+- **Borrar esta preparación:** en la página del juego, un botón borra todo lo que dejó su preparación, para empezar de nuevo. Te dice cuánto espacio libera. Tus partidas y tus archivos del juego se quedan. Para Switch 1 y Switch 2 (Switch 2, en prueba).
+- **La APK correcta, antes de esperar (en prueba):** si tu teléfono necesita la APK Legacy o la Mali, la app te lo dice antes de preparar un juego. Con la APK estándar, los juegos de Switch necesitan Android 13.
+
+- **Minecraft Dungeons** (Switch 1, versión 1.17.0.0, en prueba): ya se puede preparar. Nos lo pidieron; no tenemos el juego.
+
+### Rendimiento
+- **Pausas más cortas cuando guarda un juego de Switch 1:** la app escribe solo lo que cambió. En Mario Kart 8 Deluxe, guardar bajó de 62 a 33 milésimas de segundo en nuestro teléfono.
+- **Menos pausas la primera vez (en prueba):** 287 juegos preparan gráficos que otras personas ya encontraron. El primer inicio tarda un poco más, solo una vez. Para teléfonos con 12 GB de memoria o más.
+- **Menos espacio libre para preparar (en prueba)** algunos juegos grandes directamente desde NSP o XCI, como New Pokémon Snap, Red Dead Redemption y Age of Calamity.
+
+### Mejoras por juego (en prueba: cuéntanos cómo te va)
+- **Ya deberían terminar de prepararse:** Immortals Fenyx Rising, The Adventures of Elliot, Civilization VI, Civilization VII, No Man's Sky y Sam & Max: The Devil's Playhouse.
+- **Piden una «Actualización rápida» de unos minutos:** Kirby and the Forgotten Land y Kirby's Return to Dream Land Deluxe (cierres al cargar una fase), The Witcher 3 (una de sus dos ediciones) y Mario + Rabbids Sparks of Hope (escenas lavadas en blanco) e Immortals Fenyx Rising (suelo que desaparece). No tenemos estos juegos.
+- **Zelda: Tears of the Kingdom** (edición de Switch 2): la app ya sabe leer 68 gráficos de sus videos que antes faltaban. Falta probarlo.
+- **Mario Tennis Aces:** el público ya no debería parpadear.
+
+### Arreglos (en prueba)
+- **Partidas de Switch 2:** si un respaldo o una restauración falla, la app ahora lo dice; antes podía decir que salió bien. También avisa si un juego no pudo guardar. Restaurar es más seguro si el teléfono se apaga a la mitad.
+- **Consolas clásicas:** aviso si la partida no se pudo guardar, por ejemplo con el teléfono lleno. Los botones y las palancas del mando ya no quedan apretados al abrir el menú.
+- **Trucos:** los valores que escribes ya no se pierden si el teléfono se llena.
+- **Reportar que un juego no se preparó:** la app pregunta lo que hace falta y te dice si ya hay una versión más nueva.
+
 ## 1.8.0 (2026-12-24)
 
 **Resumen:** llegan NES, Super Nintendo, Sega y PlayStation; nueve juegos de Switch 1 que pediste; una app más ordenada, con ayuda por problema y reportes más cortos; y arreglos para juegos que se cerraban o no se preparaban.
