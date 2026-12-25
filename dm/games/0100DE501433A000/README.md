@@ -53,6 +53,7 @@ From the survey, before any rewrite:
 - The rewriter found `t.MaxFPS`, `rhi.SyncInterval` and `r.Streaming.PoolSize` in `main` (`ue_cvar.py`); no frame-rate or streaming key is set yet.
 - Memory: the layout is the Unreal guess; measure it at the first boot.
 - The base game 1.0.0 has no `build` row.
+- <!-- 3DECKER-NX: #780 --> 3decker-NX report 780 (app 1.7.4, AYN Thor, Turnip T31v2) prepared and ran the base game 1.0.0, which this profile does not cover: 9 minutes at 60 fps with 35 draws, 4 pipelines and 3 textures, the player said before any picture. The log sent leaves out the start, so what it waits for is not known. nxnative plays both versions with the game's own online module loaded (`EOSSDK-Switch-Shipping.nro`, 1.0.0 built from its own shader split); here the offline stand-in answers for it and has not been seen past the start on either version. First question for the player: does the update 2.0.2.2 start?
 - Online play (NEX) is not expected to work.
 
 ## Android on the AYN Thor
