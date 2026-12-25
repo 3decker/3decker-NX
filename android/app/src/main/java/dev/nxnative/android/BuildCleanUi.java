@@ -48,8 +48,8 @@ public final class BuildCleanUi {
         return null;
     }
 
-    /** target is made off the main thread (it reads the .nup); done runs once everything was cleared */
-    public static void ask(Activity act, String titleId, java.util.function.Supplier<Target> target, Runnable done) {
+    /** target is made off the main thread (it reads the .nup); done runs after the deletion, with whether everything went */
+    public static void ask(Activity act, String titleId, java.util.function.Supplier<Target> target, java.util.function.Consumer<Boolean> done) {
         if (!(act instanceof MainActivity)) return;
         MainActivity a = (MainActivity) act;
         String why = busy(a, titleId);
@@ -71,7 +71,7 @@ public final class BuildCleanUi {
         }, "nx-clear-plan").start();
     }
 
-    private static void confirm(MainActivity a, Target t, StorageScan.Roots r, GameFiles.Folders fs, BuildClean.Where w, BuildClean.Plan p, Runnable done) {
+    private static void confirm(MainActivity a, Target t, StorageScan.Roots r, GameFiles.Folders fs, BuildClean.Where w, BuildClean.Plan p, java.util.function.Consumer<Boolean> done) {
         boolean nup = p.has(BuildClean.Kind.NUP);
         // each sentence a line of its own: the language tables look a text up line by line
         String nupLine = nup ? "The game's .nup goes too: you must add the game again from your own file, which stays."
@@ -95,7 +95,7 @@ public final class BuildCleanUi {
         Ui.confirmDanger(a, dev.peanuts.ui.Lang.format(a, "Clear the build of {}?", t.name), m, dev.peanuts.ui.Lang.format(a, "Clear {}", StorageScan.bytes(p.total())), () -> clear(a, t, r, fs, w, p, done));
     }
 
-    private static void clear(MainActivity a, Target t, StorageScan.Roots r, GameFiles.Folders fs, BuildClean.Where w, BuildClean.Plan p, Runnable done) {
+    private static void clear(MainActivity a, Target t, StorageScan.Roots r, GameFiles.Folders fs, BuildClean.Where w, BuildClean.Plan p, java.util.function.Consumer<Boolean> done) {
         String why = busy(a, t.titleId);   // something may have started while the question showed
         if (why != null) { a.error(why); return; }
         List<StorageScan.Listed> listed = StorageUi.listed(Game.load(a));
@@ -110,10 +110,10 @@ public final class BuildCleanUi {
                 boolean gone = SaveUi.closed(a, wait);
                 if (res.gameGone) for (Game g : Game.load(a)) if (g.titleId.equalsIgnoreCase(t.titleId) && g.gameDir.equals((t.nup != null ? t.nup : t.direct).getPath())) a.dropEntry(g);   // its file is gone: the list entry too
                 if (gone) return;
-                if (done != null && res.problems.isEmpty()) done.run();
                 Ondevice.reload(a);
+                done.accept(res.problems.isEmpty());   // the library's last look still has the build: Home, Continue and the page follow now, then the folders are read again
                 a.refresh();
-                dev.peanuts.ui.CtlPort.rescan(a);   // the library's last look still has the build
+                GamePagePort.cleared(a, t.titleId);
                 String freed = dev.peanuts.ui.Lang.format(a, "{} freed.", StorageScan.bytes(res.freed));
                 if (res.problems.isEmpty()) new dev.peanuts.ui.Sheet(a).setTitle("Build cleared").setMessage(freed + "\n" + (res.gameGone
                         ? "To play again, add the game from your own file and prepare it." : "To play again, prepare the game from the beginning.")).setPositiveButton("OK", null).show();

@@ -72,6 +72,12 @@ public final class AllGamesActivity extends Activity {
         S2Game(String rawId, String name, String game, String pack, long used) {
             this.rawId = rawId; this.titleId = rawId.toUpperCase(Locale.ROOT); this.name = name; this.game = game; this.pack = pack; this.used = used;
         }
+        /** 3DECKER-NX (public issue 28): it has a prepared game (its pack was not cleared), or plays its Switch 2 Edition, whose pack is another; for Continue */
+        boolean canPlay(android.content.Context c) {
+            if (new java.io.File(pack, "pack.tsv").isFile()) return true;
+            @SuppressWarnings("deprecation") android.content.SharedPreferences p = c.getSharedPreferences("s2_launcher", android.content.Context.MODE_MULTI_PROCESS);
+            return p.getBoolean("edition_program1@" + rawId, false);
+        }
     }
 
     /** Asterwake's list of Switch 2 games, read from its own preferences (pure but for the read) */

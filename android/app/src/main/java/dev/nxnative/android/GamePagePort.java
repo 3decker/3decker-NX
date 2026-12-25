@@ -40,7 +40,6 @@ public final class GamePagePort {
         f.again = again;
         f.close = close;
         f.top = a::gameSettingsTop;
-        if (f.missing == null) f.play = () -> a.launch(g);
         f.edition = Edition.offered(g) && Edition.on(a, g.titleId);
         f.built = g.packDir != null && new File(g.packDir, "pack.tsv").isFile();
         android.view.View[] failed = {null};   // 3DECKER-NX: the line in place of the settings' rows when they could not be made (PageGuard)
@@ -54,6 +53,7 @@ public final class GamePagePort {
         f.savesLine = UserSaves.several(a, g) ? UserSaves.saveOf(a, g, "save").replace(" of " + g.name, "") : null;
         f.meta = done -> GameMeta.loadControl(new File(g.gameDir), Edition.control(a, g), m -> done.meta(m.icon, m.version, m.publisher));
         f.sheet = dev.peanuts.ui.GameSheet.forPage(a, g.titleId, g.name);   // PEANUTS: its Build area
+        if (f.missing == null && (f.built || !f.sheet.toBuild())) f.play = () -> a.launch(g);   // 3DECKER-NX: its pack was cleared (BuildClean): Build, as for a game never built
         f.historyBadge = historyBadge(a, g);   // 3DECKER-NX
         String area = dev.peanuts.ui.GamePage.area(g.titleId);
         String was = tab();
@@ -168,6 +168,24 @@ public final class GamePagePort {
         dev.peanuts.ui.GamePage.openAt(area);
         dev.peanuts.ui.BottomScreen.page(a);   // off Home: the second screen explains the page, as from a held cover
         a.gameSettings(g);
+    }
+
+    /**
+     * 3DECKER-NX (public issue 28): the page of a game whose build was cleared, drawn again where it is when it shows: Build in place of Play. When its .nup went
+     * too it stands for the player's own file from now on, and Home shows when the library no longer has the game
+     */
+    public static void cleared(android.app.Activity act, String titleId) {
+        if (!(act instanceof MainActivity) || act.isFinishing() || act.isDestroyed()) return;
+        MainActivity a = (MainActivity) act;
+        if (a.settingsGame == null || !a.settingsGame.titleId.equalsIgnoreCase(titleId)) return;
+        Game g = byTitle(a, titleId);
+        if (g == null) {
+            String[] t = dev.peanuts.ui.Library.scannedGame(titleId);
+            if (t == null) { showHome(a); return; }
+            g = new Game(a.settingsGame.titleId, t[0], t[1], "");
+        }
+        a.settingsGame = g;
+        a.gameSettingsAgainFor(g.titleId);
     }
 
     /**
