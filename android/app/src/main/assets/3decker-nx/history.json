@@ -2484,6 +2484,23 @@
    }
   },
   {
+   "id": "1.8.1-s2-android12",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos de Switch 2 con perfil propio ya pueden arrancar en Android 12: la app usaba una función que solo existe desde Android 13 y se cerraba. Falta probarlo en un teléfono con Android 12.",
+    "pt": "Os jogos de Switch 2 com perfil próprio já podem iniciar no Android 12: o app usava uma função que só existe a partir do Android 13 e fechava. Falta testar em um telefone com Android 12.",
+    "en": "Switch 2 games with a profile of their own can now start on Android 12: the app used a function that exists only from Android 13 on, and closed. Not tested on an Android 12 phone yet."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "1.8.1-preparar-graficos-memoria-llena",
    "version": "1.8.1",
    "date": "-",

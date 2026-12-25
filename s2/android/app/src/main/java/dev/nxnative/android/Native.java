@@ -68,7 +68,7 @@ final class Native {
                 continue;
             }
             byte[] data;
-            try (InputStream in = c.getAssets().open("hostprofile/" + titleId + "/" + name)) { data = in.readAllBytes(); }
+            try (InputStream in = c.getAssets().open("hostprofile/" + titleId + "/" + name)) { data = Streams.readAll(in); }   // (InputStream.readAllBytes is Android 13's: NoSuchMethodError on Android 12)
             if (out.length() == data.length && Arrays.equals(java.nio.file.Files.readAllBytes(out.toPath()), data)) continue;
             File tmp = new File(dir, name + "." + android.os.Process.myPid() + ".tmp");
             try (FileOutputStream o = new FileOutputStream(tmp)) { o.write(data); o.getFD().sync(); }
