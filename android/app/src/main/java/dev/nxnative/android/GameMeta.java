@@ -48,6 +48,12 @@ final class GameMeta {
         }, "nx-game-meta").start();
     }
 
+    /** 3DECKER-NX: the icon a prepared game's own files hold (its folder's control data, a .nup's meta block), read here and now; null without one. Off the main thread */
+    static Bitmap iconNow(File dump) {
+        GameMeta m = Nup.isNup(dump) || Nup.picked(dump) ? read(dump) : dump.isDirectory() ? readFolder(DumpLayout.controlDir(dump)) : null;
+        return m == null ? null : m.icon;
+    }
+
     private static GameMeta readFolder(File control) {
         if (control == null) return null;
         File nacp = new File(control, "control.nacp");

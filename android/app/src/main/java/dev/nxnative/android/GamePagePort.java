@@ -16,6 +16,9 @@ import java.io.File;
 public final class GamePagePort {
     private GamePagePort() {}
 
+    /** 3DECKER-NX: the cover the game's page shows, from the prepared game itself: for Home, when the file the game came from is gone or cannot be read. Off the main thread */
+    public static android.graphics.Bitmap icon(String gameDir) { return gameDir == null || gameDir.isEmpty() ? null : GameMeta.iconNow(new File(gameDir)); }
+
     private static boolean harvesting;   // upstream's page is being built off the page for its rows: the hooks stand aside
 
     /** GameSettings.build's wide line (PEANUTS hook): while its rows are taken, upstream builds its narrow column, where every section is in the page */

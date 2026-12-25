@@ -2712,6 +2712,23 @@
    "area": "app"
   },
   {
+   "id": "1.8.4-portadas-biblioteca",
+   "version": "1.8.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Las portadas que faltaban en la biblioteca de Switch 1: si el archivo original del juego se movió, se borró o no se puede leer, la app usa la portada del juego ya preparado. Antes salía solo la letra, aunque la página del juego sí la mostraba.",
+    "pt": "As capas que faltavam na biblioteca do Switch 1: se o arquivo original do jogo foi movido, apagado ou não pode ser lido, o app usa a capa do jogo já preparado. Antes aparecia só a letra, embora a página do jogo a mostrasse.",
+    "en": "Covers missing in the Switch 1 library: if the game's original file was moved, deleted or cannot be read, the app uses the prepared game's own cover. Only the letter showed before, though the game's page had the cover."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.4-driver-no-carga",
    "version": "1.8.4",
    "date": "-",
