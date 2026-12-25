@@ -1118,15 +1118,20 @@ static void running_update(void) {
 // toggle and when a one-pass cheat fired, read at each load; the safe-mode flag follows the states. The content is
 // built here under g_lock and written by the files queue
 typedef struct { char *text, *path; } states_job;
-static void states_write(void *p) {
-    states_job *j = p; const char *path = j->path;
-    // Written to a temporary beside it and renamed over the old file: fopen("w") truncates first, so an exit (or a
-    // crash) in the middle would leave the saved toggles empty; the rename is atomic, the old file stays until then
+// Written to a temporary beside it and renamed over the old file: fopen("w") truncates first, so an exit (or a
+// crash) in the middle would leave the saved toggles (or typed values) empty; the rename is atomic, the old file stays until then
+static void text_replace(const char *path, const char *text) {
     char tmp[1500]; snprintf(tmp, sizeof tmp, "%s.tmp", path);
     FILE *f = fopen(tmp, "w");
-    if (!f) LOG("cheats: cannot write %s (errno %d)", tmp, errno);
-    else if (fputs(j->text, f) < 0 || fclose(f)) { LOG("cheats: cannot write %s (errno %d)", tmp, errno); unlink(tmp); }
+    if (!f) { LOG("cheats: cannot write %s (errno %d)", tmp, errno); return; }
+    int bad = fputs(text, f) < 0, e = errno;
+    if (fclose(f) && !bad) { bad = 1; e = errno; }
+    if (bad) { LOG("cheats: cannot write %s (errno %d)", tmp, e); unlink(tmp); }
     else if (rename(tmp, path)) { LOG("cheats: cannot rename %s over %s (errno %d)", tmp, path, errno); unlink(tmp); }
+}
+static void states_write(void *p) {
+    states_job *j = p;
+    text_replace(j->path, j->text);
     free(j->text); free(j->path); free(j);
 }
 static void states_save(void) {
@@ -1280,17 +1285,20 @@ static void value_get(const cheat_t *c, char *out, size_t n) {
 }
 
 // Save the panel's values: <build>.values, one "key<TAB>value" line per ask cheat
-static void values_save(void) {
+static void values_save(void) {   // 3DECKER-NX: through text_replace: it was fopen("w") on the file itself, so a full disk or an exit in the middle lost every value
     if (!g_dir[0] || !g_build[0]) return;
     char path[1400]; snprintf(path, sizeof path, "%s/%s.values", g_dir, g_build);
-    FILE *f = fopen(path, "w");
-    if (!f) { LOG("cheats: cannot write %s (errno %d)", path, errno); return; }
+    size_t cap = (size_t)g_ncheat * (CHEAT_NAME_MAX + 16 + 64 + 2) + 1, o = 0;   // every key and value with its tab and newline fits
+    char *text = malloc(cap);
+    if (!text) return;
+    text[0] = 0;
     for (int i = 0; i < g_ncheat; i++) {
         if (!g_cheat[i].ask) continue;
         char k[CHEAT_NAME_MAX + 16], v[64]; cheat_key(&g_cheat[i], k, sizeof k); value_get(&g_cheat[i], v, sizeof v);
-        fprintf(f, "%s\t%s\n", k, v);
+        o += (size_t)snprintf(text + o, cap - o, "%s\t%s\n", k, v);
     }
-    fclose(f);
+    text_replace(path, text);
+    free(text);
 }
 
 // Apply <build>.values (a value that no longer fits its bounds keeps the file's own)
