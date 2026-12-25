@@ -1098,6 +1098,7 @@ def main(argv=None):
         print(f'log_digest: cannot read {a.log}: {e}', file=sys.stderr); return 2
     except re.error as e:
         print(f'log_digest: bad --keep regex: {e}', file=sys.stderr); return 2
+    if hasattr(sys.stdout, 'reconfigure'): sys.stdout.reconfigure(encoding='utf-8')   # a Windows console's own code page has no arrow and stopped the digest
     sys.stdout.write(out)
     return 0
 
