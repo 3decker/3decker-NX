@@ -9,6 +9,7 @@
 #include <pthread.h>
 #include <stdatomic.h>
 #include "../nvn/nvn_obj.h"
+#include "../nvn/nvn_syncrec.h"
 #include "../../host/dm.h"
 #include "vka_fmtlist.h"
 #include "vka_soft.h"

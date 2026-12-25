@@ -117,6 +117,7 @@ HLE_FORCE("nvnBootstrapLoader", "the NVN graphics API is replaced wholesale with
 #define B(x) ((x) & 0xff)
 
 #include "nvn_obj.h"
+#include "nvn_syncrec.h"   // a sync fenced in a command list not submitted yet
 #include "nvn_progsnap.h"   // a BindProgram record's copy of the program
 #include "nvn_capture.h"   // DM_NVN_CAPTURE hooks
 
@@ -1433,6 +1434,9 @@ static NVNsyncWaitResult sync_poll_unfenced(const void *s) {
 NVN(nvnSyncWait, NVNsyncWaitResult, const NVNsync *s, uint64_t timeout) {
     if (sync_low("nvnSyncWait", s, 2, (uint64_t)__builtin_return_address(0))) return NVN_SYNC_WAIT_RESULT_ALREADY_SIGNALED;   // PEANUTS(upstream-candidate): a NULL sync is already signaled
     const sync_t *o = (const sync_t *)s;
+    // Fenced in a command list not submitted yet: no wait can end before the game submits it. The console answers FAILED (nxnative 94043e4b3); a poll keeps "not yet", its answer here for a
+    // fence to come (Little Nightmares II, above)
+    if (nvn_sync_unsubmitted(o)) { atomic_fetch_add_explicit(&nvn_sync_wait_n[3], 1, memory_order_relaxed); return timeout ? NVN_SYNC_WAIT_RESULT_FAILED : NVN_SYNC_WAIT_RESULT_TIMEOUT_EXPIRED; }
     if (!o->fenced) { atomic_fetch_add_explicit(&nvn_sync_wait_n[3], 1, memory_order_relaxed); return timeout ? NVN_SYNC_WAIT_RESULT_ALREADY_SIGNALED : sync_poll_unfenced(o); }   // PEANUTS(upstream-candidate)
     if (o->fenced == 3) return nvn_gl_sync_wait(o->fence, timeout) ? NVN_SYNC_WAIT_RESULT_CONDITION_SATISFIED : NVN_SYNC_WAIT_RESULT_TIMEOUT_EXPIRED;   // PEANUTS: a GL fence (GL interop)
     int (*w)(uint64_t, uint64_t) = o->fenced == 2 ? mtl_wait_acq : mtl_wait;
@@ -1572,6 +1576,19 @@ static size_t hostseg_size(const cmd_t *o, int empty_pool, size_t want) {
     (void)o; if (empty_pool) return HOSTSEG_SZ;   // PEANUTS: #807, the small grants outside a recording take a room (cmdarena_grant)
     return want + 16 > HOSTSEG_SZ ? (want + 16 + 0xfff) & ~(size_t)0xfff : HOSTSEG_SZ;   // 16: room for the next JUMP (want holds OP_RESERVE already, this is slack for the alignment)
 }
+// 3DECKER-NX: what holds the cap, in the last lines a report carries (#926: Splatoon 3 after 814 s, and nothing said which rule kept the segments)
+static void hostseg_cap_note(uint64_t f) {
+    int busy = 0, none = 0, big = 0, old = 0; uint64_t first = f;
+    pthread_mutex_lock(&g_hostseg_mu);
+    for (int i = 0; i < g_nhostseg; i++) {
+        const hostseg_t *h = &g_hostseg[i]; if (!h->busy) continue;
+        busy++; none += !h->org_hi; big += h->n > HOSTSEG_SZ; old += h->frame + 600 < f; if (h->frame < first) first = h->frame;
+    }
+    int all = g_nhostseg; uint64_t bytes = g_hostseg_bytes;
+    pthread_mutex_unlock(&g_hostseg_mu);
+    LOG("[nvn] lent command memory at the cap: frame %llu, %llu KB, %d segments, %d in use: %d without a guest range, %d larger than %u KB, %d lent over 600 frames ago (the oldest at frame %llu)",
+        (unsigned long long)f, (unsigned long long)(bytes >> 10), all, busy, none, big, HOSTSEG_SZ >> 10, old, (unsigned long long)first);
+}
 // Take a segment of n bytes: origin = the current recording's guest bytes in the last grant through the JUMP; if the write pointer is already in a host segment (overflowing again), keep that segment's origin
 static uint8_t *hostseg_take(const cmd_t *o, size_t n) {
     static unsigned total; uint64_t f = dm_nvn_frame_count(); uint8_t *m = NULL;
@@ -1597,7 +1614,7 @@ static uint8_t *hostseg_take(const cmd_t *o, size_t n) {
     if (m) atomic_store_explicit(&g_hostseg_any, 1, memory_order_release);
     unsigned t = ++total; int ns = g_nhostseg; uint64_t bytes = g_hostseg_bytes;
     pthread_mutex_unlock(&g_hostseg_mu);
-    if (!m) die("NVN command memory: the game's pool is empty and host-lent segments reached %u MB without being reclaimed by the game's blocks", HOSTSEG_CAP >> 20);
+    if (!m) { hostseg_cap_note(f); die("NVN command memory: the game's pool is empty and host-lent segments reached %u MB without being reclaimed by the game's blocks", HOSTSEG_CAP >> 20); }
     if (t == 1 || t % 1024 == 0) LOG("[nvn] the game's command memory ran short, the host lends a segment of %zu KB (%u times so far, frame %llu, segment pool %d segments, %llu KB)", n >> 10, t, (unsigned long long)f, ns, (unsigned long long)(bytes >> 10));
     return m;
 }
@@ -1624,7 +1641,7 @@ static uint8_t *cmdarena_room(void) {   // NULL at the cap
 static void cmdarena_grant(cmd_t *o) {
     pthread_mutex_lock(&g_hostseg_mu); g_cmdarena_grants++; if (!o->cur) g_cmdarena_fresh++; pthread_mutex_unlock(&g_hostseg_mu);   // counts for the log line
     uint8_t *p = cmdarena_room();
-    if (!p) die("NVN command memory: the game's pool is empty and host-lent segments reached %u MB without being reclaimed by the game's blocks", HOSTSEG_CAP >> 20);
+    if (!p) { hostseg_cap_note(dm_nvn_frame_count()); die("NVN command memory: the game's pool is empty and host-lent segments reached %u MB without being reclaimed by the game's blocks", HOSTSEG_CAP >> 20); }
     cmd_new_segment(o, p, HOSTSEG_SMALL);
 }
 // EndRecording: a recording that ended in the room handed out last gives the room's tail back, and its command buffer's segment ends at the END
@@ -1783,6 +1800,11 @@ int nvn_recorded_cmd_sync(void) { return atomic_load_explicit(&g_recorded_cmd_sy
 // A fence recorded in a command buffer: the replay fences the sync with the submission that reaches this point (OP_FENCE_SYNC). Unreal Engine's NVN RHI fences its command buffers this way (Octopath Traveler 0); Pokémon Legends: Z-A fences once a frame this way and waits on it
 NVN(nvnCommandBufferFenceSync, void, NVNcommandBuffer *c, NVNsync *s, NVNsyncCondition cond, int flags) {
     (void)cond; (void)flags;
+    if ((uintptr_t)s >= 0x10000) {   // until the submit gives it its fence, SyncWait must not answer for the fence before it (nvn_syncrec.h)
+        sync_t *o = (sync_t *)s;
+        if (o->fenced == 3) { nvn_gl_sync_free(o->fence); o->fence = 0; }   // a GL fence's handle is no fence value
+        nvn_sync_record(o);
+    }
     uint8_t *p = cmd_alloc(CB(c), 16); put_hdr(p, OP_FENCE_SYNC, 16); memcpy(p + 8, &s, 8);
     nvn_note_recorded_cmd_sync();
 }

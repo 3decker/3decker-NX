@@ -2466,6 +2466,10 @@
    "console": "Switch 2",
    "name": "RAIDOU Remastered: The Mystery of the Soulless Army"
   },
+  "0400410024C4E000": {
+   "console": "Switch 2",
+   "name": "High On Life 2"
+  },
   "040041E0212AE000": {
    "console": "Switch 2",
    "name": "Fast Fusion"
@@ -2727,6 +2731,26 @@
     "en": "There is a new option, off by default, that remembers which graphics took longest to prepare and prepares them first at the next start. The game does not have to be prepared again. Whether there are fewer stutters is still to be measured on a phone."
    },
    "area": "partidas"
+  },
+  {
+   "id": "1.8.2-stardew-switch2-shaders",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Stardew Valley para Switch 2: la búsqueda de shaders ya no debería detenerse en el primero. El juego sigue sin estar entre los compatibles, así que puede fallar más adelante. Todavía no se ha probado en un teléfono.",
+    "pt": "Stardew Valley para Switch 2: a busca de shaders não deve mais parar no primeiro. O jogo ainda não está entre os compatíveis, então pode falhar mais adiante. Ainda não foi testado em um telefone.",
+    "en": "Stardew Valley for Switch 2: the search for shaders should no longer stop at the first one. The game is still not among the supported ones, so it may fail further on. Not tried on a phone yet."
+   },
+   "area": "app",
+   "reports": [
+    935
+   ]
   },
   {
    "id": "1.8.2-preparar-limite-memoria",
@@ -3368,6 +3392,25 @@
    }
   },
   {
+   "id": "1.8.2-perfil-high-on-life-2-ns2",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "0400410024C4E000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.9, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.9, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.9, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "1.8.2-perfil-harvest-moon-echoes-of-teradea-nintendo-switch-2-edition-ns2",
    "version": "1.8.2",
    "date": "-",
@@ -3496,6 +3539,26 @@
     "pt": "Já pode ser preparado pelo app, com a atualização 1.1.6a. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It can now be prepared in the app, with update 1.1.6a. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
    }
+  },
+  {
+   "id": "1.8.2-perfil-de-otra-version",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un juego ya no debería cerrarse al abrir porque un archivo suyo quedó de otra versión de la app o a medio copiar: la app lo revisa cada vez y lo vuelve a hacer. No hay que preparar el juego de nuevo. Todavía no se ha probado en un teléfono.",
+    "pt": "Um jogo não deve mais fechar ao abrir porque um arquivo dele ficou de outra versão do app ou copiado pela metade: o app o confere a cada vez e o refaz. Não é preciso preparar o jogo de novo. Ainda não foi testado em um telefone.",
+    "en": "A game should no longer close at the start because a file of it was left from another version of the app or only half copied: the app checks it each time and makes it again. The game does not have to be prepared again. Not tried on a phone yet."
+   },
+   "area": "app",
+   "reports": [
+    936
+   ]
   },
   {
    "id": "1.8.2-perfil-dave-the-diver-nintendo-switch-2-edition-ns2",
@@ -3915,6 +3978,49 @@
    },
    "area": "juego",
    "driver": "Mali"
+  },
+  {
+   "id": "1.8.2-ff8-la-noire-preparar",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "01008B900DC0A000",
+    "0100830004FB6000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar el juego ya no debería detenerse diciendo que faltan shaders o contenido adicional: esos shaders los crea el propio juego al abrirse, y la app lo abre una vez para guardarlos. Todavía no se ha probado en un teléfono.",
+    "pt": "Preparar o jogo não deve mais parar dizendo que faltam shaders ou conteúdo adicional: esses shaders são criados pelo próprio jogo ao abrir, e o app o abre uma vez para guardá-los. Ainda não foi testado em um telefone.",
+    "en": "Preparing the game should no longer stop saying that shaders or add-on content are missing: the game itself makes those shaders when it opens, and the app opens it once to keep them. Not tried on a phone yet."
+   },
+   "reports": [
+    950,
+    951
+   ]
+  },
+  {
+   "id": "1.8.2-espera-antes-de-enviar",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "*switch1",
+    "*switch2"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Algunos juegos podían usar de nuevo datos que el chip gráfico aún estaba leyendo, lo que puede verse como modelos deformados o parpadeos. Ahora se les dice que esperen. No sabemos todavía qué juegos lo notan; falta probarlo en un teléfono.",
+    "pt": "Alguns jogos podiam reutilizar dados que o chip gráfico ainda estava lendo, o que pode aparecer como modelos deformados ou imagens piscando. Agora eles são avisados para esperar. Ainda não sabemos quais jogos mudam; falta testar em um telefone.",
+    "en": "Some games could reuse data the graphics chip was still reading, which can show as distorted models or flicker. They are now told to wait. We do not know yet which games it changes; not tested on a phone yet."
+   },
+   "area": "app"
   },
   {
    "id": "1.8.2-deslizar-camara-velocidad",

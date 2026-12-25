@@ -16,6 +16,8 @@ import java.util.Collections;
 import java.util.List;
 
 import dev.nxnative.android.BuildConfig;
+import dev.nxnative.android.Streams;
+import dev.peanuts.ui.Lang;
 
 /** Makes the generic host's per-title APK assets, and the game's pairs and recorded programs from tools.zip, available as ordinary files to the game and pack processes. */
 public final class GenericProfile {
@@ -40,6 +42,10 @@ public final class GenericProfile {
         }
 
         File override = packDir == null ? null : new File(packDir, "profile.bin");
+        if (override != null && override.isFile() && !fits(c, titleId, override)) {   // 3DECKER-NX: an older build with mods left it (#936): the host refuses it at the start
+            if (ModdedBuild.isVariantPack(packDir)) throw new IOException(Lang.format("This build with mods was made by another version of the app.") + " " + Lang.format("Tap Rebuild with mods in the game's Mods & Cheats area to make it again."));
+            override = null;   // the game's own pack: the app's profile, as for a pack without one
+        }
         boolean kept = plays(c, titleId, packDir);
         File[] kit = kept ? null : kitPlay(c, titleId, dir);   // PEANUTS: a game a build kit added (Kits.overlay), before its pack keeps the kit's: the APK has no play files of it
         File profile;
@@ -101,6 +107,17 @@ public final class GenericProfile {
         return out;
     }
 
+    /**
+     * 3DECKER-NX: whether a pack's own profile.bin is one this app's host reads: the magic, the schema and the size of the app's own for the game (dm/peanuts/profile/profile_rt.c
+     * refuses any other and the game ends at once). True for a game the APK has no profile of: nothing to compare with
+     */
+    private static boolean fits(Context c, String titleId, File own) throws IOException {
+        byte[] app;
+        try (InputStream in = c.getAssets().open("profiles/" + titleId + ".profile.bin")) { app = Streams.readAll(in); }
+        catch (FileNotFoundException e) { return true; }
+        try (InputStream in = new FileInputStream(own)) { return own.length() == app.length && java.util.Arrays.equals(form(in), form(new ByteArrayInputStream(app))); }
+    }
+
     private static byte[] form(InputStream in) throws IOException {
         byte[] b = new byte[8];
         int n = 0;
@@ -119,7 +136,8 @@ public final class GenericProfile {
 
     private static File asset(Context c, File dest, long installed, boolean required) throws IOException {
         // The install time also changes when a development APK reuses its version code.
-        if (installed > 0 && dest.isFile() && dest.lastModified() == installed) return dest;
+        // 3DECKER-NX: the profile itself is compared with the APK's at every start: a copy cut short by a full disk or a phone that switched off has the right time too
+        if (!required && installed > 0 && dest.isFile() && dest.lastModified() == installed) return dest;
         String path = "profiles/" + dest.getName();
         InputStream stream;
         try {
@@ -129,7 +147,10 @@ public final class GenericProfile {
             throw new IOException("This app version is missing a file it needs for this game. Install the app again, then tap Retry.\nNo generic host profile at assets/" + path, e);
         }
         try (InputStream in = stream) {
-            return install(in, dest, installed);
+            if (!required) return install(in, dest, installed);
+            byte[] own = Streams.readAll(in);
+            if (dest.isFile() && dest.length() == own.length && java.util.Arrays.equals(Files.readAllBytes(dest.toPath()), own)) return dest;
+            return install(new ByteArrayInputStream(own), dest, installed);
         }
     }
 

@@ -761,6 +761,20 @@ int main(void) {
     EXPECT("poll of an unfenced sync after 0.5 s = already signaled (0)", 0, P(nvnSyncWait)(&s1, 0));
     P(nvnQueueFenceSync)(&q, &s1, NVN_SYNC_CONDITION_ALL_GPU_COMMANDS_COMPLETE, 0);
     EXPECT("wait after fence = already signaled (0)", 0, P(nvnSyncWait)(&s1, 0));
+    {   // Fenced in a command list: not done before the submit, also when the sync holds an older fence (nvn_syncrec.h; nxnative 94043e4b3)
+        NVNsync sr; P(nvnSyncInitialize)(&sr, &dev);
+        for (int again = 0; again < 2; again++) {
+            P(nvnCommandBufferBeginRecording)(&cb);
+            P(nvnCommandBufferFenceSync)(&cb, &sr, NVN_SYNC_CONDITION_ALL_GPU_COMMANDS_COMPLETE, 0);
+            NVNcommandHandle hr = P(nvnCommandBufferEndRecording)(&cb);
+            EXPECT("wait on a recorded fence before its submit = failed (3)", 3, P(nvnSyncWait)(&sr, 1000));
+            EXPECT("poll of a recorded fence before its submit = timeout (2)", 2, P(nvnSyncWait)(&sr, 0));
+            P(nvnQueueSubmitCommands)(&q, 1, &hr);
+            int r = P(nvnSyncWait)(&sr, 5000000000ull);
+            EXPECT("wait after the submit succeeds (0 or 1)", 1, r == 0 || r == 1);
+        }
+        P(nvnSyncFinalize)(&sr);
+    }
     // PEANUTS(upstream-candidate): a sync pointer below 0x10000 is no sync object (a NULL sync): the three sync calls pass without reading or writing it, each is counted, and a real sync is not
     {
         uint64_t n0 = atomic_load(&nvn_sync_low_n);

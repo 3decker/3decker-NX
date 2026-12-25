@@ -6023,3 +6023,5 @@ Closing other apps does not help. Turn on RAM saver in the game's page › Advan
 Why: the app went over the memory Android allows one app.	Por quê: o app passou da memória que o Android permite a um só app.
 The build stopped because its process ended (it went over the memory Android allows one app) and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.	A preparação parou porque o processo dela terminou (passou da memória que o Android permite a um só app) e o Android não o iniciou de novo. O que já foi feito fica salvo. Toque em Retomar no cartão do jogo para continuar.
 Android ended it: the app went over its memory limit.	O Android fechou: o app passou do seu limite de memória.
+# A build with mods whose profile is of another app version (GenericProfile.fits)
+This build with mods was made by another version of the app.	Esta preparação com mods foi feita por outra versão do app.

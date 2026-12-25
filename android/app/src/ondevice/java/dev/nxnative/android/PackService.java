@@ -1331,7 +1331,8 @@ public final class PackService extends Service {
                 // keys, so vk_android_build.py with DMSH_VK_REQUIRE_ALL=1 neither stops on them nor passes a shader that did not build
                 List<String> absent = j.tryAnyway() || engine.simulated() ? null : ShaderLibs.absentOptional(PackNative.game(j.titleId()), new File(split, "shader_map.tsv"), j.version());   // PEANUTS: j.version(): also the shaders only another listed version of the game has (ShaderLibs.otherVersionKeys)
                 if (absent == null && !j.tryAnyway() && !engine.simulated()) absent = dev.peanuts.build.RuntimeShaderMap.missingRuntime(   // PEANUTS: translate all file-based shaders before internal runtime capture
-                        new File(PackNative.game(j.titleId()), "shader_map.tsv"), new File(split, "shader_map.tsv"));   // PEANUTS
+                        new File(PackNative.game(j.titleId()), "shader_map.tsv"), new File(split, "shader_map.tsv"), tablesOf(j));   // PEANUTS
+                if (absent != null && absent.isEmpty()) absent = null;   // 3DECKER-NX: the split only holds more than the map (missingRuntime): every key of the map is built
                 if (absent != null) {
                     if (selected == null) selected = new java.util.ArrayList<>(new java.util.TreeSet<>(ShaderLibs.mapKeys(new File(PackNative.game(j.titleId()), "shader_map.tsv"))));
                     selected.removeAll(absent);
@@ -1634,7 +1635,7 @@ public final class PackService extends Service {
             File want = new File(PackNative.game(j.titleId()), "shader_map.tsv");
             if (ShaderLibs.sameRows(want, have)) return null;   // PEANUTS: without the comment lines (shader_split.py tables_data, upstream's since Banana Native v0.3.22; table_rows before: the header prose changed with the tool's wording on 2026-10-28, and 86 profiles carry the older prose)
             if (ShaderLibs.absentOptional(want.getParentFile(), have, j.version()) != null) return null;   // a registered build that lacks only the profile's optional shaders (the shaders step leaves them out); PEANUTS: j.version(): or only what another listed version of the game has, checked before any message below
-            if (dev.peanuts.build.RuntimeShaderMap.missingRuntime(want, have) != null) return null;   // PEANUTS: boot-generated shaders are completed by Build, not missing DLC
+            if (dev.peanuts.build.RuntimeShaderMap.missingRuntime(want, have, tablesOf(j)) != null) return null;   // PEANUTS: boot-generated shaders are completed by Build, not missing DLC
         } catch (IOException | RuntimeException | UnsatisfiedLinkError e) {
             // the app's own list is missing (work() refuses a game this APK does not include, so this is an app built without the profile's tables) or the split's
             String why = "cannot compare the dump's shaders with the app's list: " + e.getMessage();
@@ -1688,6 +1689,11 @@ public final class PackService extends Service {
         failure = PrepareText.shadersDiffer(j.name(), ver, differs + ".\n" + log);
         return "the dump's shaders are not the ones this app knows for " + j.name() + " (" + Profile.versionName(j.version()) + ", " + have.getName()
                 + " differs). The dump may be incomplete or modified: dump the game again, then Retry";
+    }
+
+    /** 3DECKER-NX: whether the dump's version is the one the profile's shader tables were made from (game.tsv shader_versions names it alone) */
+    private static boolean tablesOf(Job j) {
+        return ShaderLibs.shaderVersions(PackNative.game(j.titleId())).equals(java.util.Collections.singletonList("v" + j.version()));
     }
 
     // PEANUTS begin: a profile whose every shader is a GLSLC run-time capture (RuntimeShaderMap.allRuntime); false when its map does not read
@@ -1748,7 +1754,7 @@ public final class PackService extends Service {
             java.util.Map<String, Boolean> there = new java.util.HashMap<>();   // each file is looked up once
             for (java.util.Map.Entry<String, String> e : ShaderLibs.missingSources(want, splitMap).entrySet()) {
                 String f = e.getValue();
-                if (may.contains(e.getKey())) continue;
+                if (may.contains(e.getKey()) || f.startsWith("/glslc_capture/")) continue;   // 3DECKER-NX: a shader the game compiles as it runs is in nobody's files: never "missing DLC"
                 if (l.missing++ == 0) { l.key = e.getKey(); l.file = f; }
                 if (f.isEmpty()) continue;
                 Boolean has = there.get(f);

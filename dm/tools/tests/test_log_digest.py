@@ -494,6 +494,7 @@ class ErrorCatalogue(unittest.TestCase):
         e = of(f'end kind=host_error rule=- android=exit_self status=1 {v}bg=0')
         self.assertEqual((e['id'], e['do']), ('untested-version', 'This app supports version 1.9.589692 of the game. Add that version, then go to the game\'s page › Build › Prepare again.'))
         for want, fact in (('untested-version', f'end kind=host_fatal rule=game-abort android=crash_native status=6 {v}bg=0'),
+                           ('pack-mismatch', 'end kind=host_fatal rule=profile-mismatch android=exit_self status=1 bg=0'),   # 3DECKER-NX
                            ('untested-version', f'end kind=host_fatal rule=missing-symbol android=crash_native status=6 {v}bg=0'),
                            ('files-missing', f'end kind=host_fatal rule=fatal-open android=crash_native status=6 {v}bg=0'),
                            ('address-space', f'end kind=host_fatal rule=guest-block android=crash_native status=6 {v}bg=0'),

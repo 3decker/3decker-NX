@@ -112,7 +112,15 @@ public final class RuntimeShaderMap {
     }
 
     /** A first build may lack only boot-generated outputs; every file-based key must still be present. Null preserves normal failure handling. */
-    public static java.util.List<String> missingRuntime(File profile, File found) throws IOException {
+    public static java.util.List<String> missingRuntime(File profile, File found) throws IOException { return missingRuntime(profile, found, false); }
+
+    /**
+     * 3DECKER-NX: sameBuild: the dump is the one version the profile's tables were made from. A split may then also hold shaders the map does not name (a reader newer than
+     * the map, or a capture's own): with every file-based key there it is not another build, and the extra ones are left out, as the library takes the map's keys only.
+     * FINAL FANTASY VIII Remastered and L.A. Noire (#951, #950) stopped before their capture start for them, and the player was told that DLC was missing.
+     * An empty list: nothing is missing, the split only holds more. Only for a map with run-time rows; any other keeps the exact comparison
+     */
+    public static java.util.List<String> missingRuntime(File profile, File found, boolean sameBuild) throws IOException {
         Set<String> expected = new HashSet<>(), runtime = new HashSet<>(), have = new HashSet<>();
         for (File file : new File[] {profile, found}) {
             try (BufferedReader r = java.nio.file.Files.newBufferedReader(file.toPath(), StandardCharsets.UTF_8)) {
@@ -126,9 +134,10 @@ public final class RuntimeShaderMap {
                 }
             }
         }
-        if (!expected.containsAll(have)) return null;   // a changed or different build
+        boolean more = !expected.containsAll(have);
+        if (more && (!sameBuild || runtime.isEmpty())) return null;   // a changed or different build
         expected.removeAll(have);
-        if (expected.isEmpty() || !runtime.containsAll(expected)) return null;
+        if (expected.isEmpty() && !more || !runtime.containsAll(expected)) return null;
         return new java.util.ArrayList<>(new java.util.TreeSet<>(expected));
     }
 
