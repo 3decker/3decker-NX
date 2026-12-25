@@ -44,6 +44,12 @@ public final class Season {
         return new int[] {s / 3600, s / 60 % 60, s % 60};
     }
 
+    /** The team's good wishes (dev.nxnative.android.Wishes) on a date: CHRISTMAS from December 20 to 30, NEW_YEAR from December 31 to January 6, else NONE */
+    public static int wishes(int month, int day) {
+        if (month == 12 && day >= 20 && day <= 30) return CHRISTMAS;
+        return month == 12 && day == 31 || month == 1 && day <= 6 ? NEW_YEAR : NONE;
+    }
+
     /** Two digits, as the countdown shows them */
     public static String two(int v) { return v < 10 ? "0" + v : Integer.toString(v); }
 

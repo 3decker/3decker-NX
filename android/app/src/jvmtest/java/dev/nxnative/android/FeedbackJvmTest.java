@@ -18,6 +18,9 @@ public final class FeedbackJvmTest {
         String r = Feedback.report(Feedback.Kind.PERFORMANCE, 4, f);
         System.out.println("parsed\t" + Feedback.parse(r));
         System.out.println("title\t" + Feedback.title(Feedback.Kind.PERFORMANCE, "Game", "Adreno 750", null, 4));
+        Map<String, String> v4 = new LinkedHashMap<>();
+        v4.put("game_version", "1.0.26.0"); v4.put("driver", "peer 203.0.113.7");
+        System.out.println("version\t" + Feedback.report(Feedback.Kind.PERFORMANCE, 0, v4).replace('\n', '|'));
         StringBuilder big = new StringBuilder();
         for (int i = 0; i < 400; i++) big.append("k").append(i).append(": ").append("x".repeat(40)).append('\n');
         String u = Feedback.url(Feedback.Kind.CRASH, "t", big.toString().trim());
@@ -65,6 +68,18 @@ public final class FeedbackJvmTest {
             log.delete();
             System.out.println("logonce\t" + on.contains("AAudio stream: 48000 Hz, 2 channels, burst 192") + " " + on.contains("OpenAudioOut") + " " + on.contains("compute shader b940aa86d8939c47 crashed") + " " + on.contains("GPU page fault (Mali): address 0x60639b8000, read") + " " + (on.split("the stream asks for more", -1).length == 2)
                     + " " + (on.indexOf("lines not sent") < on.indexOf("burst 192") && on.indexOf("burst 192") < on.indexOf("frame 2999")) + " " + (on.length() <= Feedback.LOG_MAX));
+            // a GPU hang's list of submissions (reports #1126, #1130): its newest lines only, so what ran before it stays
+            StringBuilder g = new StringBuilder("[nxlaunch] build 3decker-nx-1.8.3\n");
+            for (int i = 0; i < 100; i++) g.append("[dm] boot ").append(i).append('\n');
+            for (int i = 0; i < 700; i++) g.append("[dm] frame ").append(i).append(" ok\n");
+            g.append("[dm] [RED] vk: GPU hang\n");
+            for (int i = 0; i < 500; i++) g.append("[dm] [vk] qtrace -").append(5000 - i).append(".00 ms: submission ").append(i).append(": handed to the queue\n");
+            g.append("[dm] after the list\n");
+            java.nio.file.Files.write(log.toPath(), g.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String gh = Feedback.logExcerpt(log);
+            log.delete();
+            System.out.println("logtrace\t" + (gh.split("qtrace", -1).length - 1 == Feedback.LOG_QTRACE) + " " + gh.contains("submission 499:") + " " + !gh.contains("submission 439:")
+                    + " " + gh.contains("[RED] vk: GPU hang") + " " + gh.contains("frame 200 ok") + " " + gh.contains("after the list") + " " + (gh.length() <= Feedback.LOG_MAX));
             // spam (report #65): a block of six lines repeated hundreds of times, with logcat time/pid prefixes, between the useful lines
             StringBuilder m = new StringBuilder("[nxlaunch] build 3decker-nx-1.5.5\n");
             for (int i = 0; i < 100; i++) m.append("[dm] boot ").append(i).append('\n');

@@ -3041,6 +3041,28 @@
    }
   },
   {
+   "id": "1.8.3-pikmin-1-2-cierre-al-abrir",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "0100AA80194B0000",
+    "0100D680194B2000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "No deberían cerrarse al abrirlos: el juego pide 2 imágenes para la pantalla y se detenía si el teléfono decía que el mínimo eran 3. Ahora recibe la misma respuesta que en la consola, como Super Mario Galaxy. Todavía no se ha probado en un teléfono.",
+    "pt": "Não devem mais fechar ao abrir: o jogo pede 2 imagens para a tela e parava se o celular dizia que o mínimo eram 3. Agora recebe a mesma resposta que no console, como Super Mario Galaxy. Ainda não foi testado em um celular.",
+    "en": "They should no longer close as they open: the game asks for 2 screen images and stopped when the phone said the minimum was 3. It now gets the same answer as on the console, as Super Mario Galaxy does. Not tested on a phone yet."
+   },
+   "reports": [
+    1136
+   ]
+  },
+  {
    "id": "1.8.3-perfil-sonic-racing-crossworlds-nintendo-switch-2-edition-ns2",
    "version": "1.8.3",
    "date": "-",
@@ -3627,6 +3649,23 @@
    "area": "drivers"
   },
   {
+   "id": "1.8.3-deseos-de-navidad",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un mensaje de Navidad y Año Nuevo del equipo, una sola vez, hasta el 6 de enero. No envía nada.",
+    "pt": "Uma mensagem de Natal e Ano Novo da equipe, uma única vez, até 6 de janeiro. Não envia nada.",
+    "en": "A Christmas and New Year message from the team, shown once, until January 6. Nothing is sent."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.3-copia-partidas-incompleta",
    "version": "1.8.3",
    "date": "-",
@@ -3653,9 +3692,9 @@
     "todas"
    ],
    "text": {
-    "es": "Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega y PlayStation: la partida guardada dentro del juego se escribe en el teléfono mientras juegas, cada 30 segundos si cambió, y también al abrir el menú. Antes solo se escribía al salir o al pasar a otra app, y un cierre inesperado podía perderla. Todavía no se ha probado en un teléfono.",
-    "pt": "Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega e PlayStation: o jogo salvo dentro do próprio jogo é gravado no telefone enquanto você joga, a cada 30 segundos se mudou, e também ao abrir o menu. Antes só era gravado ao sair ou ao passar para outro app, e um fechamento inesperado podia perdê-lo. Ainda não foi testado em um telefone.",
-    "en": "Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega and PlayStation: the save made inside the game is written to the phone while you play, every 30 seconds if it changed, and also when the menu opens. Before, it was only written when you left or moved to another app, and an unexpected close could lose it. Not tried on a phone yet."
+    "es": "Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega y PlayStation: la partida guardada dentro del juego se escribe en el teléfono mientras juegas, cada 30 segundos si cambió, y también al abrir el menú. Antes solo se escribía al salir o al pasar a otra app, y un cierre inesperado podía perderla. Probado en un teléfono con Game Boy; las demás consolas usan el mismo código.",
+    "pt": "Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega e PlayStation: o jogo salvo dentro do próprio jogo é gravado no telefone enquanto você joga, a cada 30 segundos se mudou, e também ao abrir o menu. Antes só era gravado ao sair ou ao passar para outro app, e um fechamento inesperado podia perdê-lo. Testado em um telefone com Game Boy; os outros consoles usam o mesmo código.",
+    "en": "Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega and PlayStation: the save made inside the game is written to the phone while you play, every 30 seconds if it changed, and also when the menu opens. Before, it was only written when you left or moved to another app, and an unexpected close could lose it. Tried on a phone with Game Boy; the other consoles use the same code."
    },
    "area": "consolas"
   },
@@ -3708,6 +3747,27 @@
    }
   },
   {
+   "id": "1.8.3-cadence-memoria-al-abrir",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "01000B900D8B0000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "No debería cerrarse al abrirlo: el juego pedía más memoria de la que cabía junto a su propio código, y ahora la app le dice cuánta queda de verdad. Todavía no se ha probado en un teléfono.",
+    "pt": "Não deve mais fechar ao abrir: o jogo pedia mais memória do que cabia junto com o próprio código, e agora o app informa quanto sobra de verdade. Ainda não foi testado em um celular.",
+    "en": "It should no longer close as it opens: the game asked for more memory than fitted beside its own code, and the app now tells it how much is really left. Not tested on a phone yet."
+   },
+   "reports": [
+    1135
+   ]
+  },
+  {
    "id": "1.8.3-app-reporte-causa-tirones",
    "version": "1.8.3",
    "date": "-",
@@ -3723,6 +3783,28 @@
     "en": "Reports say what caused the stutters: preparing graphics, textures, the graphics chip, files or the processor, in numbers only and for Switch 1 and Switch 2 games. When the cause is clear, the Switch 1 game's page tells you too."
    },
    "area": "reportes"
+  },
+  {
+   "id": "1.8.3-app-reporte-bloqueo-gpu",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cuando el chip gráfico se bloquea, el reporte lleva también lo que pasó antes, no solo la lista de trabajos pendientes. Y ya no borra la versión del juego cuando tiene cuatro números.",
+    "pt": "Quando o chip gráfico trava, o relatório também leva o que aconteceu antes, não só a lista de trabalhos pendentes. E não apaga mais a versão do jogo quando ela tem quatro números.",
+    "en": "When the graphics chip hangs, the report also carries what happened before it, not only the list of pending work. And it no longer hides the game version when it has four numbers."
+   },
+   "area": "reportes",
+   "reports": [
+    1126,
+    1129,
+    1130
+   ]
   },
   {
    "id": "1.8.3-android10-driver-aviso",

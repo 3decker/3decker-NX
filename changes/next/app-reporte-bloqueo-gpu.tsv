@@ -1,0 +1,10 @@
+games	-
+area	reportes
+kind	arreglo
+status	en prueba
+tier	todas
+reports	1126 1129 1130
+es	Cuando el chip gráfico se bloquea, el reporte lleva también lo que pasó antes, no solo la lista de trabajos pendientes. Y ya no borra la versión del juego cuando tiene cuatro números.
+pt	Quando o chip gráfico trava, o relatório também leva o que aconteceu antes, não só a lista de trabalhos pendentes. E não apaga mais a versão do jogo quando ela tem quatro números.
+en	When the graphics chip hangs, the report also carries what happened before it, not only the list of pending work. And it no longer hides the game version when it has four numbers.
+source	Feedback.java

@@ -1,0 +1,9 @@
+games	01000B900D8B0000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	1135
+es	No debería cerrarse al abrirlo: el juego pedía más memoria de la que cabía junto a su propio código, y ahora la app le dice cuánta queda de verdad. Todavía no se ha probado en un teléfono.
+pt	Não deve mais fechar ao abrir: o jogo pedia mais memória do que cabia junto com o próprio código, e agora o app informa quanto sobra de verdade. Ainda não foi testado em um celular.
+en	It should no longer close as it opens: the game asked for more memory than fitted beside its own code, and the app now tells it how much is really left. Not tested on a phone yet.
+source	dm/games/01000B900D8B0000/game.tsv (mem_used)
