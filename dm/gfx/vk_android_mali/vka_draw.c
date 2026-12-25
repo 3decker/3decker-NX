@@ -2306,6 +2306,25 @@ static void sb_unsized_note(uint64_t addr, uint64_t tracked, uint64_t bound, uin
     VLOG("unsized storage buffer write at %#llx: %llu bytes tracked of %llu bound (nvn_buf_span %llu)", (unsigned long long)addr,
          (unsigned long long)tracked, (unsigned long long)bound, (unsigned long long)span);
 }
+// 3DECKER-NX: from MaliPeanutGPT 9e2840f3 (MIT): a buffer texture whose record was made a storage buffer (vka_shader.c tbuf_atomic_ssbo_of), bound in place
+static int res_tbuf_ssbo(const vka_res *r) { return r->desc == VK_DESCRIPTOR_TYPE_STORAGE_BUFFER && (r->what == VKA_R_IMG || r->what == VKA_R_TBUF); }
+static int tbuf_ssbo_desc(const vka_shader *sh, const vka_res *r, VkDescriptorBufferInfo *bi) {
+    uint64_t addr = 0; uint32_t elems = 0; int nf = 0; vka_fmt f;
+    if (!r->tid || !vka_tex_id_buffer(r->tid, &addr, &elems, &nf) || !elems || !vka_fmt_of(nf, &f) || f.bpb != 4) return 0;   // (32-bit texels: the atomic's own size)
+    uint64_t bytes = (uint64_t)elems * 4;
+    if (V.sb_range && bytes > V.sb_range) bytes = V.sb_range;
+    VkBuffer b = VK_NULL_HANDLE; VkDeviceSize o = 0;
+    uint64_t run = vka_gpu_addr_run(addr, bytes, &b, &o), al = V.sb_align > 1 ? V.sb_align : 1;
+    if (run < bytes || o % al) {
+        static _Atomic int nm; if (atomic_fetch_add(&nm, 1) < 8)
+            VRED("shader %016llx binding %u: the buffer texture at %#llx (%llu bytes), a storage buffer for its atomics, is %s: not bound (DM_VK_MALI_TBUF_ATOMIC_SSBO=0: a texel buffer again)",
+                 (unsigned long long)sh->key, r->binding, (unsigned long long)addr, (unsigned long long)bytes, run < bytes ? "not in placed guest memory" : "not aligned to the device's storage buffer offset");
+        return 0; }
+    vka_tex_gw_sync_cpu_to_gpu_src(addr, bytes, 1, M6E_SRC_TBUF);   // as tbuf_view does for a storage texel buffer
+    if ((r->flags & (DMSH_VK_BF_RW | DMSH_VK_BF_ATOMIC)) && tbuf_gw_on()) vka_tex_gw_tbuf(addr, bytes);
+    *bi = (VkDescriptorBufferInfo){b, o, bytes};
+    return 1;
+}
 static int stage_writes(const vka_dstate *d, int st, const vka_shader *sh, const vka_res *r, int n, int pool, c0_at *c0) {
     int tbuf_gw = vka_tex_gw_tbuf_pending(0, UINT64_MAX);   // PEANUTS(upstream-candidate)
     for (int i = 0; i < n; i++) {
@@ -2363,6 +2382,7 @@ static int stage_writes(const vka_dstate *d, int st, const vka_shader *sh, const
                 break; }
             case VKA_R_GMEM_MAP: ok = gmem_map(bi); break;
             case VKA_R_GMEM_LOG: ok = gmem_log(bi); break;
+            case VKA_R_IMG: case VKA_R_TBUF: ok = storage && tbuf_ssbo_desc(sh, &r[i], bi); break;   // 3DECKER-NX
             case VKA_R_SHARED_SPILL: ok = st == 5 && g_spill_range && g_spill.buf; if (ok) *bi = (VkDescriptorBufferInfo){g_spill.buf, g_spill.off, g_spill_range}; break;
             default: ok = 0; break;
             }
@@ -2777,7 +2797,7 @@ static int make_images(const vka_dstate *d, vka_shader *const sh[VKA_NSTAGE], in
         const vka_res *r = g_wk.r[st];
         // PEANUTS begin: single-pass image preparation over stage bindings
         for (int i = 0; i < g_wk.n[st]; i++) {
-            if ((r[i].what != VKA_R_TEX && r[i].what != VKA_R_IMG) || !r[i].tid || r[i].desc == VK_DESCRIPTOR_TYPE_STORAGE_TEXEL_BUFFER || r[i].desc == VK_DESCRIPTOR_TYPE_UNIFORM_TEXEL_BUFFER) continue;
+            if ((r[i].what != VKA_R_TEX && r[i].what != VKA_R_IMG) || !r[i].tid || r[i].desc == VK_DESCRIPTOR_TYPE_STORAGE_TEXEL_BUFFER || r[i].desc == VK_DESCRIPTOR_TYPE_UNIFORM_TEXEL_BUFFER || res_tbuf_ssbo(&r[i]) /* 3DECKER-NX */) continue;
             int is_buf = vka_tex_id_is_buffer(r[i].tid);
             if (tbuf_gw && is_buf && r[i].desc != VK_DESCRIPTOR_TYPE_STORAGE_IMAGE && tbuf_img_gpu(r[i].tid, r[i].dim)) {   // PEANUTS(upstream-candidate)
                 if (r[i].what == VKA_R_TEX && tbuf_img_make(r[i].tid, r[i].dim, dry)) { any = 1; if (dry) return 1; }
@@ -4898,7 +4918,7 @@ void vka_dispatch(vka_dstate *d, const p_dispatch *dp) {
     vka_rw_point(g_cb, 'd', sh[5]->key, 0, 0);
     if (vka_nan_on()) {   // DM_VK_NANSCAN: the storage images this dispatch wrote
         vka_img *ims[32]; int m = 0;
-        for (int i = 0; i < g_wk.n[5] && m < 32; i++) if (g_wk.r[5][i].what == VKA_R_IMG && g_wk.r[5][i].tid && g_wk.r[5][i].desc != VK_DESCRIPTOR_TYPE_STORAGE_TEXEL_BUFFER /* PEANUTS: no image */) ims[m++] = vka_tex_id_img(g_wk.r[5][i].tid, g_cb);
+        for (int i = 0; i < g_wk.n[5] && m < 32; i++) if (g_wk.r[5][i].what == VKA_R_IMG && g_wk.r[5][i].tid && g_wk.r[5][i].desc != VK_DESCRIPTOR_TYPE_STORAGE_TEXEL_BUFFER /* PEANUTS: no image */ && !res_tbuf_ssbo(&g_wk.r[5][i])) ims[m++] = vka_tex_id_img(g_wk.r[5][i].tid, g_cb);
         vka_nan_dispatch(g_cb, sh[5]->key, ims, m);
     }
     g_dispatches++;

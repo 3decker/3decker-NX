@@ -1,0 +1,10 @@
+games	0100F7E00C70E000
+area	juego
+kind	gráficos
+status	en prueba
+tier	todas
+driver	Mali
+es	En la APK Mali, con GPU Mali-G925 y el driver del teléfono: un arreglo para los cuadros oscuros en el suelo y las paredes de Hogwarts Legacy. No hay que preparar el juego de nuevo. Falta probarlo en un teléfono.
+pt	No APK Mali, com GPU Mali-G925 e o driver do telefone: uma correção para os quadrados escuros no chão e nas paredes de Hogwarts Legacy. Não é preciso preparar o jogo de novo. Falta testar em um telefone.
+en	In the Mali APK, with a Mali-G925 GPU and the phone's own driver: a fix for the dark squares on the floor and walls of Hogwarts Legacy. The game needs no new preparation. Not tested on a phone yet.
+source	MaliPeanutGPT 9e2840f3 (ADR-017), DM_VK_MALI_TBUF_ATOMIC_SSBO; tested on a PC only

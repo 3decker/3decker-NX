@@ -688,6 +688,83 @@ static const csimg_ent *csimg_of(const vka_shlib *L, const dmsh_vk_entry *e) {
     tl = copy; return &tl;
 }
 // PEANUTS end
+// 3DECKER-NX: from MaliPeanutGPT 9e2840f3 (MIT). Arm's r49p1 driver on a Mali-G925 wraps the coordinate of an atomic on a storage texel buffer at 65536 (measured
+// there on Hogwarts Legacy's light grid: every texel from 65536 on stayed 0 and the lower ones held the others' data: dark squares). Such a binding is made a storage
+// buffer, in the module (lib_words) and in the shader's records (vka_shader_make). DM_VK_MALI_TBUF_ATOMIC_SSBO (restart): 1 on Arm's driver only, whatever the GPU;
+// 0 never; unset: only Hogwarts Legacy on a G925 with Arm's driver, the one game and GPU it was seen on. Not run on a phone by us
+typedef struct { const dmsh_vk_entry *e; dmsh_vk_bind *b; uint64_t rmask; } tas_ent;
+static tas_ent *g_tas; static size_t g_ntas, g_tascap; static pthread_mutex_t g_tasmu = PTHREAD_MUTEX_INITIALIZER;
+static _Atomic uint64_t g_tas_on, g_tas_refused;
+static int tbuf_atomic_ssbo_enabled(void) {
+    static int env = -2;
+    if (V.driver_id != VK_DRIVER_ID_ARM_PROPRIETARY) return 0;
+    if (env == -2) { const char *q = getenv("DM_VK_MALI_TBUF_ATOMIC_SSBO"); env = q && *q ? *q != '0' : strstr(V.props.deviceName, "G925") && !strcmp(DM_GAME_ID, "0100F7E00C70E000"); }
+    return env;
+}
+static const tas_ent *tbuf_atomic_ssbo_of(const vka_shlib *L, const dmsh_vk_entry *e) {
+    if (!e || !tbuf_atomic_ssbo_enabled() || csimg_of(L, e)) return NULL;   // (one with csimg's records keeps its texel buffers: one rewrite of the records at a time)
+    static _Thread_local tas_ent tl;
+    pthread_mutex_lock(&g_tasmu);
+    for (size_t i = 0; i < g_ntas; i++) if (g_tas[i].e == e) {
+        const tas_ent *r = NULL;
+        if (g_tas[i].b) { tl = g_tas[i]; r = &tl; }
+        pthread_mutex_unlock(&g_tasmu);
+        return r;
+    }
+    pthread_mutex_unlock(&g_tasmu);
+    const dmsh_vk_bind *base_b = vka_shlib_binds(L, e);
+    uint64_t cmask = 0;
+    for (unsigned i = 0; i < e->bind_count; i++) {
+        if (base_b[i].set == DMSH_VK_SET_DRAW && base_b[i].desc == VK_DESCRIPTOR_TYPE_STORAGE_TEXEL_BUFFER &&
+            base_b[i].binding < 64 && base_b[i].count <= 1)
+            cmask |= 1ull << base_b[i].binding;
+    }
+    if (!cmask) return NULL;
+    tas_ent n = {.e = e};
+    uint64_t rmask = 0; int first = 1, ok = 1; char err[200] = "";
+    for (int v = 0; ok && v <= DMSH_VK_MOD_SHUFFLE_LDS; v++) {
+        const dmsh_vk_module *m = vka_shlib_module(L, e, v); if (!m) continue;
+        size_t nb = 0, on = 0; uint64_t vm = 0; char e2[96];
+        uint32_t *w = vka_shlib_spirv(L, m, &nb, e2, sizeof e2);
+        uint32_t *o = w ? vka_spv_tbuf_atomic_ssbo(w, nb / 4, DMSH_VK_SET_DRAW, cmask, &on, &vm, err, sizeof err) : NULL;
+        free(w); free(o);
+        if (err[0]) { ok = 0; break; }
+        if (first) { rmask = vm; first = 0; }
+        else if (vm != rmask) { ok = 0; break; }
+    }
+    if (ok && rmask) {
+        n.b = malloc((e->bind_count ? e->bind_count : 1) * sizeof *n.b);
+        if (n.b) {
+            memcpy(n.b, base_b, e->bind_count * sizeof *base_b);
+            for (unsigned i = 0; i < e->bind_count; i++)
+                if (n.b[i].set == DMSH_VK_SET_DRAW && n.b[i].desc == VK_DESCRIPTOR_TYPE_STORAGE_TEXEL_BUFFER &&
+                    n.b[i].binding < 64 && ((rmask >> n.b[i].binding) & 1ull))
+                    n.b[i].desc = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
+            n.rmask = rmask;
+        }
+    } else if (err[0] && atomic_fetch_add(&g_tas_refused, 1) < 8) {
+        VRED("shader %016llx: atomic R32ui texel buffer not rewritten to SSBO: %s", (unsigned long long)e->key, err);
+    }
+    pthread_mutex_lock(&g_tasmu);
+    size_t at = g_ntas; for (size_t i = 0; i < g_ntas; i++) if (g_tas[i].e == e) at = i;
+    if (at == g_ntas) {
+        if (g_ntas == g_tascap) { size_t c = g_tascap ? 2 * g_tascap : 64; tas_ent *p = realloc(g_tas, c * sizeof *p); if (p) { g_tas = p; g_tascap = c; } }
+        if (g_ntas < g_tascap) {
+            g_tas[g_ntas++] = n;
+            if (n.b) {
+                uint64_t k = atomic_fetch_add(&g_tas_on, 1) + 1;
+                if (k <= 8 || !(k & (k - 1)))
+                    VLOG("tbuf atomic SSBO (Mali): shader %016llx rewritten binding mask %#llx to StorageBuffer (%llu total; DM_VK_MALI_TBUF_ATOMIC_SSBO=0 off)",
+                         (unsigned long long)e->key, (unsigned long long)rmask, (unsigned long long)k);
+            }
+        } else { free(n.b); at = SIZE_MAX; }
+    } else free(n.b);
+    const tas_ent *r = at != SIZE_MAX && g_tas[at].b ? &g_tas[at] : NULL;
+    tas_ent copy; if (r) copy = *r;
+    pthread_mutex_unlock(&g_tasmu);
+    if (!r) return NULL;
+    tl = copy; return &tl;
+}
 // A library module's words. With the mesh draws drawn through compute (V.memu, vka_memu.c), a pixel shader of per-primitive inputs is only ever drawn behind the generated
 // vertex shader: every module of it is made from its words with those inputs flat (vka_memu_fs_flat), so the variants and retypes made from them are too
 static uint32_t *lib_words(const vka_shlib *L, const dmsh_vk_entry *e, const dmsh_vk_module *m, size_t *nb, char *err, size_t errn) {
@@ -726,6 +803,9 @@ static uint32_t *lib_words(const vka_shlib *L, const dmsh_vk_entry *e, const dms
             }
         }
     }
+    const tas_ent *tas = w ? tbuf_atomic_ssbo_of(L, e) : NULL;   // 3DECKER-NX: atomics on a storage texel buffer through a storage buffer (above)
+    if (tas) { size_t on = 0; uint64_t vm = 0; char e2[200]; uint32_t *o = vka_spv_tbuf_atomic_ssbo(w, *nb / 4, DMSH_VK_SET_DRAW, tas->rmask, &on, &vm, e2, sizeof e2);
+               if (o) { free(w); w = o; *nb = on * 4; } }
     if (w && V.memu && e && e->stage == DMSH_VK_STAGE_FS && (e->flags & DMSH_VK_F_MESH_PRIM)) {
         size_t on = 0; char e2[160]; uint32_t *o = vka_memu_fs_flat(w, *nb / 4, &on, e2, sizeof e2);
         if (o) { free(w); w = o; *nb = on * 4; }
@@ -1740,6 +1820,20 @@ vka_shader *vka_shader_make(const vka_shlib *L, uint64_t key) {
         why = refusal(L, e);
         { const tp_ent *tp = why ? NULL : tabpool_of(L, e); if (tp) s->b = tp->b; }   // PEANUTS: its arrays over tables of handles as their samplers (tabpool, above)
         { const csimg_ent *ci = why ? NULL : csimg_of(L, e); if (ci) { s->e = ci->e; s->b = ci->b; } }   // PEANUTS: compute UBO_PTR NOSLOT storage image arrays -> scalar IMG_UBO
+        {   // 3DECKER-NX: the records of the storage texel buffers whose atomics go through a storage buffer (tbuf_atomic_ssbo_of)
+            const tas_ent *tas = why ? NULL : tbuf_atomic_ssbo_of(L, e);
+            if (tas) {
+                dmsh_vk_bind *mb = malloc((s->e->bind_count ? s->e->bind_count : 1) * sizeof *mb);
+                if (!mb) why = "out of memory";
+                else {
+                    memcpy(mb, s->b, s->e->bind_count * sizeof *mb);
+                    for (unsigned i = 0; i < s->e->bind_count; i++)
+                        if (mb[i].set == DMSH_VK_SET_DRAW && mb[i].desc == VK_DESCRIPTOR_TYPE_STORAGE_TEXEL_BUFFER && mb[i].binding < 64 && (tas->rmask >> mb[i].binding & 1))
+                            mb[i].desc = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
+                    s->b = mb;
+                }
+            }
+        }
         const dmsh_vk_module *m = why ? NULL : vka_shlib_module(L, e, DMSH_VK_MOD_BASE);
         if (!why && !m) why = "no base module";
         memset(s->fcomp, 0xf, sizeof s->fcomp);

@@ -2571,6 +2571,26 @@
    }
   },
   {
+   "id": "1.8.1-hogwarts-mali-cuadros",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "0100F7E00C70E000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En la APK Mali, con GPU Mali-G925 y el driver del teléfono: un arreglo para los cuadros oscuros en el suelo y las paredes de Hogwarts Legacy. No hay que preparar el juego de nuevo. Falta probarlo en un teléfono.",
+    "pt": "No APK Mali, com GPU Mali-G925 e o driver do telefone: uma correção para os quadrados escuros no chão e nas paredes de Hogwarts Legacy. Não é preciso preparar o jogo de novo. Falta testar em um telefone.",
+    "en": "In the Mali APK, with a Mali-G925 GPU and the phone's own driver: a fix for the dark squares on the floor and walls of Hogwarts Legacy. The game needs no new preparation. Not tested on a phone yet."
+   },
+   "area": "juego",
+   "driver": "Mali"
+  },
+  {
    "id": "1.8.1-guardado-pausa-mas-corta",
    "version": "1.8.1",
    "date": "-",

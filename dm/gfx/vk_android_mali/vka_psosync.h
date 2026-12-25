@@ -29,9 +29,11 @@
 static inline int vkps_single_buffer_writer(const dmsh_vk_entry *e, const dmsh_vk_bind *b, int x, int y, int z, uint64_t indirect) {
     if (indirect || x != 1 || y != 1 || z != 1 || e->local[0] != 1 || e->local[1] != 1 || e->local[2] != 1) return 0;
     // 3DECKER-NX: a storage texel buffer too (peanuts-native #3564 / #3822, Filip722): Princess Peach: Showtime! writes the group counts of a later indirect dispatch there
-    enum { VKPS_STORAGE_TEXEL_BUFFER = 5 };   // VkDescriptorType, as stored in dmsh_vk_bind.desc
+    // and one whose atomics go through a storage buffer (vka_shader.c tbuf_atomic_ssbo_of): its kind is still an image's
+    enum { VKPS_STORAGE_TEXEL_BUFFER = 5, VKPS_STORAGE_BUFFER = 7 };   // VkDescriptorType, as stored in dmsh_vk_bind.desc
     for (unsigned i = 0; i < e->bind_count; i++)
-        if ((b[i].kind == DMSH_VK_KIND_SBUF || b[i].kind == DMSH_VK_KIND_SBUF_UBO || b[i].desc == VKPS_STORAGE_TEXEL_BUFFER) && (b[i].flags & DMSH_VK_BF_RW)) return 1;
+        if ((b[i].kind == DMSH_VK_KIND_SBUF || b[i].kind == DMSH_VK_KIND_SBUF_UBO || b[i].desc == VKPS_STORAGE_TEXEL_BUFFER ||
+             (b[i].kind == DMSH_VK_KIND_IMG && b[i].desc == VKPS_STORAGE_BUFFER)) && (b[i].flags & DMSH_VK_BF_RW)) return 1;
     return 0;
 }
 

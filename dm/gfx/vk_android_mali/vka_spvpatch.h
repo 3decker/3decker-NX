@@ -172,3 +172,7 @@ uint32_t *vka_spv_lower_addr64(vka_addr64_res *lo, const uint32_t *spv, size_t n
 // Whether every module made goes through vka_spv_lower_addr64: sw the DM_VK_I64_ADDR_LOWER value (-1 unset, 0 off, else on), has_int64 the device's shaderInt64
 static inline int vka_spv_addr64_wanted(int sw, int has_int64) { return sw < 0 ? !has_int64 : sw != 0; }
 // PEANUTS end
+// 3DECKER-NX: from MaliPeanutGPT 9e2840f3 (MIT): the storage texel buffers (Dim=Buffer, R32ui) of set `set` in bind_mask that a module only uses through
+// OpImageTexelPointer + OpAtomic* and OpImageQuerySize become storage buffers (struct { uint data[]; }): Arm's r49p1 driver on a Mali-G925 wraps such a texel
+// pointer's coordinate at 65536. Returns malloc'd SPIR-V (*out_nw words) with the rewritten bindings in *out_mask; NULL, *out_mask 0 and err empty: nothing to rewrite
+uint32_t *vka_spv_tbuf_atomic_ssbo(const uint32_t *w, size_t nw, uint32_t set, uint64_t bind_mask, size_t *out_nw, uint64_t *out_mask, char *err, size_t errn);

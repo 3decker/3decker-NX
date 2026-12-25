@@ -568,6 +568,7 @@ DM_VK_MALI_RS_RECOVER	developer	Graphics			text			both
 DM_VK_MALI_STAGING	developer	Graphics			text			both						
 DM_VK_MALI_SW_CACHE	developer	Memory			text			both						
 DM_VK_MALI_TBDR_OPT	developer	Graphics			text			both						
+DM_VK_MALI_TBUF_ATOMIC_SSBO	developer	Graphics			text		1 for Hogwarts Legacy on a Mali-G925, 0 for others	both						
 DM_VK_MALI_TEX_OUTPUT	developer	Graphics			text			both						
 DM_VK_MALI_TEX_SHADOW_SYNC	developer	Graphics			text			both						
 DM_VK_MALI_UI_REQ	developer	Diagnostics			text			both						
