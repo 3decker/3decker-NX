@@ -121,7 +121,10 @@ class About(unittest.TestCase):
         data = (UI / 'AboutData.java').read_text(encoding='utf-8')
         rows = {m.group(1): m.group(2) for m in re.finditer(r'\{"([^"]+)", "[^"]*", "([^"]+)", ', data)}
         for name, lic in rows.items():
-            if 'GPL' in lic:
+            if name == 'SwanStation':   # its own project names no version rule, so neither do we; android/NOTICE.md says the same
+                self.assertEqual(lic, 'GPL-3.0')
+                self.assertIn('as it was under the GPL, GPL-3.0', (REPO / 'android/NOTICE.md').read_text(encoding='utf-8'))
+            elif 'GPL' in lic:
                 self.assertRegex(lic, r'^(?:L|A)?GPL-\d\.\d-(?:only|or-later)$', name + ': ' + lic)
         readme = (REPO / 'README.md').read_text(encoding='utf-8')
         self.assertIn('The project is licensed ' + rows['3decker-NX'] + '.', readme)   # PEANUTS: the README's sentence after the trim

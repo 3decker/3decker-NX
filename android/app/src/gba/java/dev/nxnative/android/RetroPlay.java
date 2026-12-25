@@ -246,7 +246,7 @@ final class RetroPlay {
         Log.w(TAG, "battery save not written" + (full ? ": no free space" : ""));
         tell(unsaved.failed(SaveNotice.text(full ? 28 : 5, Lang.spanish(a)), a.getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)));   // ENOSPC, else EIO
         String last = a.isFinishing() ? unsaved.show() : null;
-        if (last != null) Toast.makeText(a.getApplicationContext(), Lang.any(a, last), Toast.LENGTH_LONG).show();
+        if (last != null) dev.peanuts.ui.Toasts.makeText(a.getApplicationContext(), Lang.any(a, last), Toast.LENGTH_LONG).show();
     }
 
     private void tell(String notice) {

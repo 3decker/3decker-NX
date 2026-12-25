@@ -68,7 +68,7 @@ class Wiring(unittest.TestCase):
         up = body((APP / 'main/java/dev/nxnative/android/Ui.java').read_text(encoding='utf-8'), 'static final class Segmented')
         ours = body((UI / 'PUi.java').read_text(encoding='utf-8'), 'public static final class Segmented')
         up = up.replace('dev.peanuts.ui.Feel.picked(v); ', '').replace('   // PEANUTS: Feel.picked, the choice\'s haptic', '')
-        norm = lambda s: re.sub(r'\bpublic ', '', s)
+        norm = lambda s: re.sub(r'\bpublic ', '', re.sub(r'(?m)^[ \t]*/\*\* 3DECKER-NX:.*\n', '', s))   # our own notes are not code
         self.assertEqual(norm(ours), norm(up))
 
 
