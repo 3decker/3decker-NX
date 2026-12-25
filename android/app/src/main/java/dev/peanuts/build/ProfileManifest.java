@@ -56,6 +56,14 @@ public final class ProfileManifest {
         BufferedReader r = new BufferedReader(new InputStreamReader(manifest, StandardCharsets.UTF_8));
         for (String l; (l = r.readLine()) != null; ) {
             String[] c = l.trim().split("\\s+");
+            if (c.length >= 3 && c[0].equals("P")) {   // 3DECKER-NX: a program alone
+                n.rows++;
+                byte[] rec = program(c);
+                if (rec == null) n.malformed++;
+                else if (!seen.add(new String(rec, StandardCharsets.ISO_8859_1))) n.duplicates++;
+                else { out.write(rec, 0, RECORD); n.records++; }
+                continue;
+            }
             if (c.length < 2 || !c[0].equals("R")) continue;
             n.rows++;
             byte[] k = hex(c[1]);
@@ -76,6 +84,23 @@ public final class ProfileManifest {
             n.records++;
         }
         return out.toByteArray();
+    }
+
+    /**
+     * 3DECKER-NX: the record of a P row (dm/tools/recorded_programs.py): vertex key, pixel key or "-", then the samples (1 when absent) and 1 for alpha to coverage.
+     * What an R row gives, in 40 bytes of table instead of 880 or more. null when it is no such row
+     */
+    private static byte[] program(String[] c) {
+        byte[] vs = c[1].length() == 16 ? hex(c[1]) : null, fs = c[2].equals("-") ? new byte[8] : c[2].length() == 16 ? hex(c[2]) : null;
+        int samples = c.length > 3 && c[3].matches("[0-9]{1,3}") ? Integer.parseInt(c[3]) : c.length > 3 ? 0 : 1;
+        if (vs == null || fs == null || samples < 1 || samples > 255) return null;
+        byte[] rec = new byte[RECORD];
+        System.arraycopy(vs, 0, rec, 0, 8);
+        System.arraycopy(fs, 0, rec, 8, 8);
+        rec[48] = (byte) (c[2].equals("-") ? 1 : 2);
+        rec[51] = (byte) (c.length > 4 && c[4].equals("1") ? 1 : 0);
+        rec[52] = (byte) samples;
+        return rec;
     }
 
     /** The game's records from a tools.zip at [start, start + length) of a file, read in place as ProfilePairs.fromZip reads it. Empty when the game has no manifest. */

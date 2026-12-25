@@ -104,6 +104,13 @@ public final class ProfileManifestJvmTest {
         n = new ProfileManifest.Counts();
         byte[] longer = ProfileManifest.of(text("R\t" + flags + "\nR\t" + attrHi + "\nR\t" + bias + "\nR\t" + flags + "00\n"), n);
         check(Arrays.equals(longer, RECORD) && n.records == 1 && n.duplicates == 1 && n.fz == 1 && n.malformed == 1, "longer rows: " + hexOf(longer));
+        // 3DECKER-NX: P rows, the same programs without the rest of the key
+        String p = "P\t5ecb85db0d7fd45b\t";
+        n = new ProfileManifest.Counts();
+        byte[] rows = ProfileManifest.of(text("R\t" + ROW + "\n" + p + "6404d021f84209fa\n" + p + "6404d021f84209fa\t4\n" + p + "-\n" + p + "6404d021f84209fa\t1\t1\n"
+                + p + "6404\n" + p + "6404d021f84209fa\t0\n" + p + "6404d021f84209fa\tx\n" + "P\t5ecb85db0d7fd45g\t-\n"), n);
+        check(Arrays.equals(rows, want.toByteArray()), "P rows: " + hexOf(rows));
+        check(n.rows == 9 && n.records == 4 && n.duplicates == 1 && n.malformed == 4, "P rows counted");
         check(ProfileManifest.of(null, null).length == 0 && ProfileManifest.of(text("# nothing\n"), null).length == 0, "no manifest: no records");
 
         String id = "0100199023B2E000";
