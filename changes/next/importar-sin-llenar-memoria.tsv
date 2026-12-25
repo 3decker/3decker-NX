@@ -1,0 +1,8 @@
+games	*switch1
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Importar juegos grandes ya no llena la memoria del teléfono. La app escribía más rápido de lo que el almacenamiento podía guardar, lo pendiente se acumulaba y Android podía cerrarla a medias. Ahora espera a que se guarde cada parte. Vale también para copiar un juego a la app y para exportar o importar un juego ya preparado. Falta probarlo en un teléfono.
+pt	Importar jogos grandes não enche mais a memória do celular. O app gravava mais rápido do que o armazenamento conseguia salvar, o que faltava se acumulava e o Android podia fechá-lo no meio. Agora ele espera cada parte ser salva. Vale também para copiar um jogo para o app e para exportar ou importar um jogo já preparado. Falta testar em um celular.
+en	Importing large games no longer fills the phone's memory. The app wrote faster than the storage could save, what was left piled up, and Android could close it half way. It now waits until each part is saved. This also covers copying a game into the app and exporting or importing a prepared game. Not tried on a phone yet.
+source	dm/peanuts/import/nx_behind.h, SteadyFile.java, pack_android.py copy_counted; Peanuts Native 86749e35c

@@ -6,6 +6,7 @@
 #endif
 #include "nximport.h"
 #include "nx_internal.h"
+#include "nx_behind.h"   // 3DECKER-NX
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -159,6 +160,7 @@ static int copy_file_synced(const char *src, const char *dst) {
     if (out < 0) { nx_err("cannot create %s: %s", tmp, strerror(errno)); close(in); return -1; }
     uint8_t *buf = malloc(NX_CHUNK);
     int rc = buf ? 0 : -1;
+    NxBehind behind; nx_behind_start(&behind, out, 0); uint64_t all = 0;   // 3DECKER-NX: the pages behind the copy
     if (!buf) nx_err("out of memory");
     while (!rc) {
         ssize_t got = read(in, buf, NX_CHUNK);
@@ -170,6 +172,7 @@ static int copy_file_synced(const char *src, const char *dst) {
             if (w < 0) { if (errno == EINTR) continue; nx_err("write %s failed: %s", tmp, strerror(errno)); rc = -1; break; }
             put += (size_t)w;
         }
+        if (!rc && nx_behind(&behind, all += (uint64_t)got, in)) { nx_err("write %s failed: %s", tmp, strerror(errno)); rc = -1; }   // 3DECKER-NX
     }
     free(buf);
     if (!rc && fsync(out)) { nx_err("fsync %s failed: %s", tmp, strerror(errno)); rc = -1; }

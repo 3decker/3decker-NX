@@ -30,7 +30,7 @@ class PackZipJvm(unittest.TestCase):
             d = Path(d)
             (d / 'stub').mkdir()
             (d / 'stub/BuildConfig.java').write_text(STUB, encoding='utf-8', newline='')
-            srcs = [SRC / f'{n}.java' for n in ('PackZip', 'Pack', 'DumpLayout', 'BuildCheck', 'RomfsCheck', 'Nup', 'Lz4b', 'Nsp', 'Zstd', 'Profile', 'ShaderLibs', 'SaveStore', 'CopyTree', 'Streams')]   # PEANUTS: Streams.java (Android 12: the stream helpers)
+            srcs = [SRC / f'{n}.java' for n in ('PackZip', 'SteadyFile', 'Pack', 'DumpLayout', 'BuildCheck', 'RomfsCheck', 'Nup', 'Lz4b', 'Nsp', 'Zstd', 'Profile', 'ShaderLibs', 'SaveStore', 'CopyTree', 'Streams')]   # PEANUTS: Streams.java (Android 12: the stream helpers)
             r = javarun.run(['javac', '-Xlint:all,-try', '-Werror', '-d', str(d / 'classes'), *map(str, srcs), str(TEST), str(d / 'stub/BuildConfig.java')],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)

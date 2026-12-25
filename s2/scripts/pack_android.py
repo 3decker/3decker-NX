@@ -76,11 +76,19 @@ def stage(text, every=0.0):
 
 def copy_counted(src, dst, what):
     """shutil.copy2 (its metadata best effort) in 8 MiB pieces with 'stage: <what>: <n> of <m> MB' at most twice a second: the shader library (700 MB for Ocarina of Time) to shared storage"""
-    total = os.path.getsize(src); done = 0
+    total = os.path.getsize(src); done = behind = 0
     stage(f'{what}: 0 of {total >> 20:,} MB')
     with open(src, 'rb') as i, open(dst, 'wb') as o:
         while b := i.read(8 << 20):
-            o.write(b); done += len(b)
+            o.write(b); done += len(b); behind += len(b)
+            if behind >= 64 << 20:   # 3DECKER-NX: its pages do not wait in memory for the storage (dm/peanuts/reuse/steady_shaders.py)
+                behind = 0; o.flush()
+                try:
+                    getattr(os, 'fdatasync', os.fsync)(o.fileno())
+                    if hasattr(os, 'posix_fadvise'):
+                        for f in (i, o): os.posix_fadvise(f.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
+                except OSError as e:
+                    if e.errno in (errno.EIO, errno.ENOSPC): raise   # (a storage without the calls copies as before)
             stage(f'{what}: {done >> 20:,} of {total >> 20:,} MB', 0.5)
     keep_times(src, dst)
 

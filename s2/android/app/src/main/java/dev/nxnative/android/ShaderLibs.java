@@ -657,7 +657,11 @@ final class ShaderLibs {
             byte[] a = abi.getBytes(StandardCharsets.US_ASCII);
             System.arraycopy(a, 0, h, STAMP_ABI_AT, Math.min(a.length, STAMP_ABI_LEN));
             out.write(h); md.update(h);
-            for (int n; (n = in.read(buf)) > 0; ) { out.write(buf, 0, n); md.update(buf, 0, n); }
+            long waiting = 0;
+            for (int n; (n = in.read(buf)) > 0; ) {
+                out.write(buf, 0, n); md.update(buf, 0, n);
+                if ((waiting += n) >= 64L << 20) { waiting = 0; out.getFD().sync(); }   // 3DECKER-NX: as SteadyFile (this class is compiled alone by its tests)
+            }
             out.getFD().sync();
         }
         return hex(md.digest());

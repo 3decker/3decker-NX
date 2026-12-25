@@ -232,6 +232,8 @@ and their text format and reader (s2/dm/tools/vk_prewarm.py known): from Alpine 
 GPL-3.0-or-later; the Ocarina of Time list by way of Banana Native, adapted from an Asterwake capture by Link-248 and its contributors
 The Switch 2 engine's growing of just-placed memory pool parts (DM_VK_PLACE_GROW) and its answer to Android's memory warnings
 (DM_VK_MEM_TRIM), in s2/dm/gfx/vk_android: adapted from Alpine 2.0.744 (GPL-3.0-or-later)
+The importer's writer that waits for the storage every 64 MB (dm/peanuts/import/nx_behind.h, its calls in nximport.c, nx_ncz.c and nx_direct.c,
+and tests/behind_test.c): from Peanuts Native 86749e35c by thehobbit85, GPL-3.0-or-later; the app's copies do the same (SteadyFile.java)
 The pipeline cache written in pieces with rests while a game runs (DM_VK_PCACHE_PACE: vka_pcwrite.h, vka_pso.c and vka_guest.c in
 dm/gfx/vk_android and dm/gfx/vk_android_mali, dm/tools/tests/test_pcache_pace.py): adapted from BananaNative 6b8b20700 and
 80b04b6e2 by titooo7, under the MIT notice preserved below
