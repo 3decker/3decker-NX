@@ -60,6 +60,10 @@ int main(void) {
     CHECK(vkpg_maps_full(49148, 65530, 75) && !vkpg_maps_full(49000, 65530, 75) && !vkpg_maps_full(-1, 65530, 75) && !vkpg_maps_full(60000, 0, 75) && !vkpg_maps_full(60000, 65530, 0), "memory maps");
     CHECK(vkpg_maps_wait(5306, 30000, 25000000) == 200000000ull && vkpg_maps_wait(30000, 31000, 90000000) == 200000000ull, "maps that climb are counted again at once");
     CHECK(vkpg_maps_wait(-1, 5306, 3000000) == 200000000ull && vkpg_maps_wait(40000, 40010, 30000000) == 600000000ull && vkpg_maps_wait(40000, 30000, 500000000) == 2000000000ull && vkpg_maps_wait(5, -1, ~0ull) == 2000000000ull, "steady maps: a twentieth of the time at most");
+    static uint32_t l[VKPG_RECORDED_FIRST + 3]; const size_t np = VKPG_RECORDED_FIRST, nr = 3;
+    for (size_t i = 0; i < np + nr; i++) l[i] = (uint32_t)i;
+    CHECK(!vkpg_recorded_first(l, 4, np - nr, nr) && !vkpg_recorded_first(l, 4, np + nr, 0) && !vkpg_recorded_first(l, 4, 0, np + nr) && l[0] == 0, "a list that fits keeps its order");
+    CHECK(vkpg_recorded_first(l, 4, np, nr) && l[0] == np && l[2] == np + 2 && l[3] == 0 && l[np + 2] == np - 1, "a long one: the recorded programs first, both parts in order");
     printf("t_android_psoguard: %s\n", fails ? "FAILED" : "all passed");
     return fails != 0;
 }

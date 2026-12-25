@@ -11,6 +11,7 @@
 #define VKA_PSOGUARD_H
 #include <stddef.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
 
 enum { VKPG_SLOTS = 8,            // the step's threads at most (PP_MAXT)
@@ -80,6 +81,18 @@ static inline uint64_t vkpg_maps_wait(long was, long now, uint64_t took_ns) {
     const uint64_t lo = 200000000ull, hi = 2000000000ull;
     if (was >= 0 && now >= 0 && now - was >= 1000) return lo;
     return took_ns >= hi / 20 ? hi : took_ns * 20 < lo ? lo : took_ns * 20;
+}
+// 3DECKER-NX: a list of more than VKPG_RECORDED_FIRST programs may end at the budget above before its last one, and the programs of real play (vk_programs.bin, then the
+// recorded ones of pso_manifest.tsv) come after the pairs, which are often only the shader files' own pairing. So in such a list they go first: list holds pairs records
+// of size bytes, then rec more. 1 when it was changed (the stamp's list hash must then differ). A shorter list keeps its order, and with it what is already prepared
+enum { VKPG_RECORDED_FIRST = 30000 };
+static inline int vkpg_recorded_first(void *list, size_t size, size_t pairs, size_t rec) {
+    if (!rec || !pairs || pairs + rec <= VKPG_RECORDED_FIRST) return 0;
+    uint8_t *l = (uint8_t *)list; void *t = malloc(rec * size);
+    if (!t) return 0;
+    memcpy(t, l + pairs * size, rec * size); memmove(l + rec * size, l, pairs * size); memcpy(l, t, rec * size);
+    free(t);
+    return 1;
 }
 // 1 = stop the step: MemAvailable (MiB; 0 = not known) is under the floor (0 = no check)
 static inline int vkpg_low_mem(uint64_t avail_mb, uint64_t floor_mb) { return floor_mb && avail_mb && avail_mb < floor_mb; }
