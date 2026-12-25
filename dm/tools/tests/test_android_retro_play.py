@@ -31,7 +31,23 @@ class OnTheJvm(unittest.TestCase):
             self.assertEqual((r.returncode, r.stdout.strip()), (0, 'ok'), r.stderr)
 
 
+    def test_held_buttons(self):
+        with tempfile.TemporaryDirectory(prefix='retrokeys_') as t:
+            c = javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', t, str(SRC / 'main' / PKG / 'RetroKeys.java'), str(SRC / 'jvmtest' / PKG / 'RetroKeysJvmTest.java')], capture_output=True, text=True)
+            self.assertEqual(c.returncode, 0, c.stderr)
+            r = javarun.run(['java', '-cp', t, 'dev.nxnative.android.RetroKeysJvmTest'], capture_output=True, text=True)
+            self.assertEqual((r.returncode, r.stdout.strip()), (0, 'ok'), r.stderr)
+
+
 class Screens(unittest.TestCase):
+    def test_nothing_stays_held_nor_unsaved_without_a_word(self):
+        """A button let go over the menu never reaches the game: both screens give all of them up with the focus; and a battery save that was not written is told"""
+        for f in SCREENS:
+            s = read(f)
+            self.assertIn('if (focus) immersive(); else letGo();', s, f)
+            self.assertIn('held.sent(e.getAction() == KeyEvent.ACTION_DOWN, ', s, f)
+            self.assertIn('play.battery(now, written);', s, f)
+
     def test_both_screens_share_it(self):
         for f in SCREENS:
             s = read(f)
