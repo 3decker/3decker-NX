@@ -42,6 +42,11 @@ static void fbl_pass_begin(void);   // PEANUTS: feedback loops (below, beside DY
 static VkCommandBuffer g_cb; static unsigned g_slot; static int g_prof, g_dyn_filter = 1, g_pass_keep = 1, g_vb_filter = 1;   // g_prof: this draw is timed (vka_draw)
 static int g_prof_all, g_prof_every;   // DM_VK_PROF: every draw timed; the pace line's sample (DM_VK_PACE_PROF): one draw in g_prof_every
 static int g_vin_skip = 1;             // DM_VK_VIN_SKIP (vin_build_kept)
+// 3DECKER-NX: DM_VK_VIN_KEEP (live from the next submission, default 0; Turnip only): the vertex input state is not set again only because a pipeline was bound. Vulkan does not
+// disturb a dynamic state when the new pipeline has it dynamic too ("Dynamic state current value"), and every vertex pipeline here has (vka_pso.c pstate_fill, V.vin_dyn); a
+// mesh pipeline has not, so it is lost there. The depth, stencil and raster states are already kept so (DY). After Banana Native 860a9d257 (MIT, NOTICE)
+static int g_vin_keep;
+static inline int vin_lost(int mesh) { return mesh || !g_vin_keep || g_dyn_filter != 1; }   // at a pipeline bind: whether the vertex input must be set again
 static int g_inst_on;   // DM_VK_INSTANCE (the instanced runs below)
 static int g_vattr_clear = 1;   // DM_VK_VATTR_CLEAR: a BindVertexAttribState replaces the whole attribute state, as the Metal backend does (S.nattr = b->n);
                                 // 0 = the old merge, where the attributes past its count keep the earlier binds' formats and offsets
@@ -212,6 +217,7 @@ void vka_draw_sub_begin(VkCommandBuffer cb, unsigned slot) {
     if ((g_tbs_on = VKA_ENV("DM_VK_TBUF_STATIC", 1))) g_tbs_sub++;   // static texel buffers look at each range once a submission (tbuf_static); live, from this submission
     g_prof_all = VKA_ENV("DM_VK_PROF", 0) != 0; g_prof = g_prof_all; g_prof_every = VKA_ENV("DM_VK_PACE_LOG", 5000) > 0 ? VKA_ENV("DM_VK_PACE_PROF", 16) : 0; g_dyn_filter = VKA_ENV("DM_VK_DYN_FILTER", !V.qcom_old); g_pass_keep = VKA_ENV("DM_VK_PASS_KEEP", 1); g_vb_filter = VKA_ENV("DM_VK_VB_FILTER", 1); g_inst_on = VKA_ENV("DM_VK_INSTANCE", 0);   // live: from this submission; PEANUTS(upstream-candidate): !V.qcom_old
     g_vin_skip = VKA_ENV("DM_VK_VIN_SKIP", 1);
+    g_vin_keep = VKA_ENV("DM_VK_VIN_KEEP", 0) && V.driver_id == VK_DRIVER_ID_MESA_TURNIP;   // 3DECKER-NX
     g_vattr_clear = VKA_ENV("DM_VK_VATTR_CLEAR", 1);
     for (int i = 0; i < g_ndp[g_slot]; i++) vk.vkResetDescriptorPool(V.dev, g_dp[g_slot][i], 0);   // the slot's last submission is done (mtl_sub_begin waited for it)
     g_cur_dp[g_slot] = 0;
@@ -2743,7 +2749,7 @@ static void vin_bind(const vka_dstate *d) {
 // The vertex input unchanged since the last draw (DM_VK_VIN_SKIP, live from the next submission, default 1; 0: built and compared every draw, as before). With vertex input
 // dynamic state the descriptions (VI) are a function of the vertex shader and the attribute and stream records alone (vin_build), so a draw with the same shader and no
 // such record since (d->s_vfmt) keeps VI and the key's retyped inputs (VC). And vin_bind of an unchanged VI, with no vertex buffer record since (d->s_vbuf) and no segment
-// come or gone (vka_mem_gen: the address lookups), into a command buffer that holds what the last vin_bind bound (VB.valid, no pipeline bind since: vin_stale), sets and
+// come or gone (vka_mem_gen: the address lookups), into a command buffer that holds what the last vin_bind bound (VB.valid, no pipeline bind since that lost it: vin_stale), sets and
 // binds nothing (every slot equal to the bound one, DM_VK_VB_FILTER), so it is not run (VBC). Any other vin_bind (an instanced run's) forgets VBC
 static uint64_t g_vin_kept, g_vin_built, g_vb_kept, g_vb_bound;
 static struct { int valid; const vka_shader *vs; uint64_t s_vfmt; uint32_t vin_u, vin_s; } VC;
@@ -3622,7 +3628,7 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
     int ijoin = icand && RUN.open && p == RUN.base.p && DY.valid && DY.pipe == RUN.ipipe && vka_enc_total() == RUN.mark && inst_same_draw(&RUN.base, i_ib, i_io, i_it, di, d);
     if (!ijoin) {
         if (RUN.open) inst_close();
-        if (!DY.valid || !g_dyn_filter || DY.pipe != p) { vk.vkCmdBindPipeline(g_cb, VK_PIPELINE_BIND_POINT_GRAPHICS, p); DY.pipe = p; VB.vin_stale = 1; }
+        if (!DY.valid || !g_dyn_filter || DY.pipe != p) { vk.vkCmdBindPipeline(g_cb, VK_PIPELINE_BIND_POINT_GRAPHICS, p); DY.pipe = p; if (vin_lost(mesh)) VB.vin_stale = 1; }
     }
     if (vka_nan_on()) vka_nan_draw(mesh ? sh[7]->key : sh[0]->key, fs ? fs->key : 0);
     PT(5);
