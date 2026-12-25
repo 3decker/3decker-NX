@@ -10,10 +10,12 @@ imported.tsv has one row a game: what the tool cannot read in the profile (who m
 Sources:
   kits       davdxpx/peanuts-kits, kits/<id>/: profile/game.tsv, profile/smoke.tsv, README.md and shaders/base/*.tsv. runtime.toml holds nothing game.tsv does not
              (it is made from it), so it is not brought. GPL-3.0-only.
+             kits#<n> is its open pull request <n>: <rev> is that request's commit, and the links go to it.
   nxnative   seedds/nxnative, dm/games/<id>/: game.tsv, README.md, pso_manifest.tsv(.gz). No shader tables: Prepare takes the dump's (ShaderLibs.adoptSplitTables). MIT.
 
 A profile is refused, with nothing written, when its game.tsv has a key no code here reads, its shader_map.tsv names a kind of source no reader here writes
-(peanuts/tests/test_profile_sources.py has both checks), or its folder has a file this tool does not know (a patches.py, a reader): those need a person."""
+(peanuts/tests/test_profile_sources.py has both checks), or its folder has a file this tool does not know (a patches.py, a reader): those need a person. A patches.tsv (rows the packer checks against the
+build and its bytes) comes along: read it first."""
 import csv
 import gzip
 import os
@@ -28,9 +30,18 @@ sys.path[:0] = [str(REPO / 'peanuts/tests'), str(REPO / 'dm/tools')]
 SIDES = {'1': ('Switch 1', 'dm'), '2': ('Switch 2', 's2/dm')}
 SOURCES = {'kits': ('davdxpx/peanuts-kits', 'GPL-3.0-only', 'kits', 'dev'), 'nxnative': ('seedds/nxnative', 'MIT', 'dm/games', 'main')}
 TABLES = {'shader_map.tsv', 'shader_map.tsv.conflicts.tsv', 'shader_facts.tsv', 'shader_facts_manual.tsv', 'shader_pairs.tsv', 'shader_pairs_optional.tsv', 'pso_pairs.tsv',
-          'pso_pairs_optional.tsv', 'pso_manifest.tsv', 'shader_files.tsv', 'shader_optional.tsv', 'bf_want.tsv', 'dual_want.tsv', 'geo_mesh.tsv', 'smoke.tsv'}
+          'pso_pairs_optional.tsv', 'pso_manifest.tsv', 'shader_files.tsv', 'shader_optional.tsv', 'bf_want.tsv', 'dual_want.tsv', 'geo_mesh.tsv', 'smoke.tsv', 'patches.tsv'}
 LEFT = {'kit.toml', 'NOTES.tsv', 'tests.toml', 'runtime.toml', 'shader_seen.tsv'}   # the kit's own packaging; nxnative's shader_seen.tsv is a Mac library's selection
 UNTESTED = 'not yet tested in 3decker-NX (sin probar)'
+
+
+def origin(r):   # (repository, licence, folder of the profiles, branch or commit page, pull request or '')
+    name, _, pull = r['source'].partition('#')
+    repo, licence, root, branch = SOURCES[name]
+    return repo, licence, root, branch, pull
+
+
+def empty(text): return not [l for l in text.splitlines() if l and l[0] != '#' and not l.startswith('package\tindex\t')]   # a table with its header alone
 
 
 def rows():
@@ -77,7 +88,7 @@ def package(text):   # (version, what a player reads of it: '1.0.2', or the vers
 def game_tsv(r, text, commit):
     """The profile as this app takes it. The author's lines stay; what is left out or changed is said in a comment"""
     text = text.replace('packer/', 'dm/gfx/tools/')
-    repo, licence = SOURCES[r['source']][:2]
+    repo, licence = origin(r)[:2]
     lines, unity = text.rstrip('\n').split('\n'), 'Unity' in r['engine']
     head = [f"# 3DECKER-NX: profile of {repo} {commit} ({r['authors']}, {licence}). Not run in this app yet."]
     if r['source'] == 'nxnative': head[0] += " No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables)."
@@ -85,6 +96,7 @@ def game_tsv(r, text, commit):
     out = []
     for l in lines:
         c = l.split('\t')
+        if c[0] == 'guest_vulkan': l = '\t'.join(c[:2])   # the kit names the engine after the main build; pack_android.py takes the build alone
         if c[0] == 'zip_store': l = '\t'.join([c[0], ':'.join(x for x in c[1].split(':') if x != '.metallib')])   # the Mac's shader library
         rule = "Unity's frame limit (unity_fps.py)" if unity else "the Katana Engine's own frame rate setting" if 'Katana' in r['engine'] else None   # what fps_target would need
         if c[0] == 'fps_target' and rule and r['source'] == 'nxnative':
@@ -99,10 +111,10 @@ def game_tsv(r, text, commit):
 
 def note(r, text, commit):
     """README.md's lines on what this app has: build.gradle and games_list.py read 'not yet tested in 3decker-NX' in it"""
-    repo, licence, root, branch = SOURCES[r['source']]
+    repo, licence, root, branch, pull = origin(r)
     v, shown = package(text)
-    link = f"[{repo}](https://github.com/{repo}/tree/{branch}/{root}/{r['id']})"
-    if r['source'] == 'kits':
+    link = f"[{repo}'s open pull request #{pull}](https://github.com/{repo}/pull/{pull})" if pull else f"[{repo}](https://github.com/{repo}/tree/{branch}/{root}/{r['id']})"
+    if r['source'].startswith('kits'):
         out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. The runs below are its author's, on Peanuts Native: {r['ran']}."]
     else:
         out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. **It has never run on Android, in any app:** the runs below are its author's, on a Mac: {r['ran']}."]
@@ -129,7 +141,8 @@ def readme(r, text, tsv, commit):
                 slugs = {re.sub(r'[^\w\- ]', '', h.lower()).strip().replace(' ', '-') for h in re.findall(r'^#+ (.+)$', body, re.M)}
                 if not anchor or anchor in slugs: return f'](../../../{"../" if r["switch"] == "2" else ""}peanuts-docs/{name})'.replace('../../../../', up)
         elif t in kept or re.fullmatch(r'\.\./0[0-9A-F]{15}/README\.md(#.*)?', t) and (folder(r).parent / t.split('/')[1]).is_dir(): return m[0]
-        repo, _, root, branch = SOURCES[r['source']]
+        repo, _, root, branch, pull = origin(r)
+        if pull: branch = commit
         return '](' + f'https://github.com/{repo}/blob/{branch}/' + os.path.normpath(f"{root}/{r['id']}/{t}").replace('\\', '/') + ')'
     kept = {'game.tsv', 'smoke.tsv', 'pso_manifest.tsv'}
     text = text.replace('packer/', 'dm/gfx/tools/')
@@ -154,10 +167,10 @@ def manifest(text):   # one R row a program: the preparing step takes the progra
 def files(clone, rev, r):
     import test_profile_sources as sources
     side, tree = SIDES[r['switch']]
-    root = f"{SOURCES[r['source']][2]}/{r['id']}"
+    root = f"{origin(r)[2]}/{r['id']}"
     have = blobs(clone, rev, root)
     if not have: raise SystemExit(f"{r['id']}: not in {rev}")
-    paths = [f'{root}/profile', f'{root}/shaders'] if r['source'] == 'kits' else [f'{root}/game.tsv']
+    paths = [f'{root}/profile', f'{root}/shaders'] if r['source'].startswith('kits') else [f'{root}/game.tsv']
     commit = git(clone, 'log', '-1', '--format=%h', '--abbrev=8', rev, '--', *paths).decode().strip()
     new, unknown = {}, []
     for name, data in have.items():
@@ -166,6 +179,8 @@ def files(clone, rev, r):
         if base in ('game.tsv', 'README.md') or base in TABLES: new[base] = lf(data).decode('utf-8')
         elif base not in LEFT: unknown.append(name)
     if unknown: raise SystemExit(f"{r['id']}: files this tool does not know: {' '.join(unknown)}")
+    if value(new['game.tsv'], 'guest_vulkan'):   # the game brings its own SPIR-V: the kit's shader tables are headers alone, and Prepare splits nothing
+        for n in [n for n in new if n.startswith(('shader_', 'pso_')) and empty(new[n])]: del new[n]
     tsv = new['game.tsv'] = game_tsv(r, new['game.tsv'], commit)
     words = sources.code_words(side) | {k for s, k in sources.NO_USE if s == side}
     keys = {l.split('\t')[0] for l in tsv.splitlines() if l and l[0] not in '# \t'}
@@ -221,7 +236,7 @@ def lists(which):
     for r in which:
         tsv = (folder(r) / 'game.tsv').read_text(encoding='utf-8')
         i, name, (v, shown), commit = r['id'], value(tsv, 'name'), package(tsv), commit_of(tsv)
-        repo, licence = SOURCES[r['source']][:2]
+        repo, licence = origin(r)[:2]
         base, what = v == 'v0', shown + ('' if shown == v else f' ({v})')
         if r['switch'] == '1':
             edit('peanuts/release-titles.txt', lambda t: add_id(t, i))
@@ -235,7 +250,7 @@ def lists(which):
         never = ' and never run on Android' if r['source'] == 'nxnative' else ''
         status = f"Profile from [{repo}](https://github.com/{repo}) ({commit}, by {r['authors']}; {licence}), not tested yet in this app{never}; {'base version' if base else 'update'} {what}"
         if r['en']: status += '. ' + r['en'].rstrip('.')
-        anchor = {'kits': '<a id="games-182"></a>', 'nxnative': '<a id="games-182-nx"></a>'}[r['source']] if r['switch'] == '1' else '<a id="games-182-s2"></a>'
+        anchor = {'kits': '<a id="games-182"></a>', 'nxnative': '<a id="games-182-nx"></a>'}[r['source'].partition('#')[0]] if r['switch'] == '1' else '<a id="games-182-s2"></a>'
         edit('README.md', lambda t: table_row(t, i, f'| {name} | `{i}` | {status} |', anchor, '|'))
         with_ = {'es': f'con la versión base {shown}, sin actualizaciones' if base else f'con la actualización {shown}',
                  'pt': f'com a versão base {shown}, sem atualizações' if base else f'com a atualização {shown}',

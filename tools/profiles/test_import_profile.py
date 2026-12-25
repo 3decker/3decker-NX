@@ -29,6 +29,17 @@ class Import(unittest.TestCase):
         self.assertIn('not yet tested in 3decker-NX', text); self.assertIn('never run on Android', text); self.assertIn('the update 1.0.1 (`v65536`)', text)
         self.assertIn('[a](https://github.com/seedds/nxnative/blob/main/docs/no-page.md#x) [b](game.tsv) [c](https://x.y/z)', text)
 
+    def test_a_pull_request_of_the_kits(self):
+        r = dict(ROW, source='kits#94')
+        text = t.readme(r, '# A game\n\n[a](../../docs/no-page.md#x)\n', GAME, 'abcdef12')
+        self.assertIn("[davdxpx/peanuts-kits's open pull request #94](https://github.com/davdxpx/peanuts-kits/pull/94) (abcdef12, by someone; GPL-3.0-only)", text)
+        self.assertIn('[a](https://github.com/davdxpx/peanuts-kits/blob/abcdef12/docs/no-page.md#x)', text); self.assertNotIn('never run on Android', text)
+
+    def test_a_game_that_draws_with_vulkan(self):
+        g = t.game_tsv(dict(ROW, source='kits#94'), GAME + 'guest_vulkan\tab12\thagi\n', 'abcdef12').splitlines()
+        self.assertIn('guest_vulkan\tab12', g)   # pack_android.guest_vulkan_main takes one value
+        self.assertTrue(t.empty('# rows\n\n')); self.assertFalse(t.empty('# rows\nx\t1\n'))
+
     def test_a_table_gets_a_row_once(self):
         s = 'x\n| Game | Title ID |\n|---|---|\n| [A](a) | `1` |\n\n| other |\n'
         out = t.table_row(s, '2', '| [B](b) | `2` |', '| Game | Title ID')
