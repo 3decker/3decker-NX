@@ -1,0 +1,9 @@
+games	-
+area	partidas
+kind	arreglo
+status	en prueba
+tier	todas
+es	La app te avisa si no pudo escribir la partida de una consola clásica, por ejemplo con el teléfono lleno. Antes fallaba en silencio. Vale para Game Boy, DS, NES, Super Nintendo, Sega, PlayStation y Nintendo 64.
+pt	O app avisa se não conseguiu gravar o jogo salvo de um console clássico, por exemplo com o telefone cheio. Antes falhava em silêncio. Vale para Game Boy, DS, NES, Super Nintendo, Sega, PlayStation e Nintendo 64.
+en	The app tells you when it could not write the save of a classic console, for example with the phone full. It failed silently before. For Game Boy, DS, NES, Super Nintendo, Sega, PlayStation and Nintendo 64.
+source	RetroPlay.battery; not run on a phone
