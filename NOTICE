@@ -60,6 +60,10 @@ from peanuts-kits (https://github.com/davdxpx/peanuts-kits, branch dev), GPL-3.0
 The profiles (dm/games) of Terraria (0100E46006708000), Vampire Survivors (010089A0197E4000), Enter the Gungeon (01009D60076F6000), Death's Door (0100B31015AF8000), Rogue Legacy 2 (01007DA0134C0000), Core Keeper (010070201D1BA000), Another Crab's Treasure (0100A21017C42000), Cat Quest III (010088501B8F2000), Plants vs. Zombies: Replanted for Nintendo Switch™ (01008C50239BE000), SUPER BOMBERMAN R 2 (0100B87017D94000), RAIDOU Remastered: The Mystery of the Soulless Army (01002D601ADBA000), Neva (01001D301B83A000), The Messenger (0100DC300AC78000), Ultimate Chicken Horse (0100FCF002A58000), Sayonara Wild Hearts (010010A00A95E000), River City Girls 2 (0100026016320000), Sifu (01007B5017A12000), SHIN MEGAMI TENSEI V (010063B012DC6000), Little Nightmares (01002FC00412C000),
 from nxnative (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 
+The Switch 2 profiles (s2/dm/games) of Cronos: The New Dawn (040023502410A000), FATAL FRAME II: Crimson Butterfly REMAKE (04005550254B8000), DYNASTY WARRIORS: ORIGINS (0400617024E42000), RAIDOU Remastered: The Mystery of the Soulless Army (04003FB022F4E000), DAVE THE DIVER – Nintendo Switch 2 Edition (040097F018538001), Hades II – Nintendo Switch 2 Edition (0400A00019DE0000), Harvest Moon: Echoes of Teradea – Nintendo Switch 2 Edition (0400839022642001),
+and the answers of nvnDlssNetworkBuilderGetMethod and GetFlags (s2/dm/gfx/nvn/hle_nvn.c), from nxnative (https://github.com/seedds/nxnative), under the MIT notice
+preserved below (Copyright (c) 2026 seedds)
+
 BOXBOY! + BOXGIRL!'s profile (dm/games/010018300D006000) from nxnative's open pull request #3611 (https://github.com/seedds/nxnative/pull/3611) by
 Ishtiaq Ul Haq Syed, under the MIT notice preserved below (Copyright (c) 2026 seedds)
 

@@ -37,3 +37,10 @@ id	switch	source	authors	sdk	engine	date	reports	ran	en	es	pt	tested
 01007B5017A12000	1	nxnative	seedds	13.3.2	Unreal Engine 4.26.2, Wwise	2026-12-24		the opening courtyard, 60 fps; no combat				
 010063B012DC6000	1	nxnative	seedds	9.3.1	Unreal Engine 4.23, CRIWARE	2026-12-24		the opening, up to the school, 60 fps				
 01002FC00412C000	1	nxnative	seedds	3.5.1	Unreal Engine 4	2026-12-24		Six's opening room				
+040023502410A000	2	nxnative	seedds	20.5.7	Unreal Engine 5, Wwise, Bink 2, Oodle, DLSS	2026-12-24		the opening and its calibration sequence, 30 fps				
+04005550254B8000	2	nxnative	seedds	20.5.14	Koei Tecmo's Katana Engine / KTGL, DLSS, NintendoSDK_movie	2026-12-24		the opening forest, 60 fps				
+0400617024E42000	2	nxnative	seedds	20.5.14	Koei Tecmo's Katana Engine / KTGL, DLSS, NintendoSDK_movie	2026-12-24		the opening village				
+04003FB022F4E000	2	nxnative	seedds	19.3.7	Unity 6000.0.28f1 IL2CPP, CRIWARE, FMOD	2026-12-24		the opening, up to the training hall				
+040097F018538001	2	nxnative	seedds	20.5.14	Unity 6000.0.52f1 IL2CPP, FMOD	2026-12-24		the opening, up to the first dive				
+0400A00019DE0000	2	nxnative	seedds	20.5.15	Supergiant Games' engine, FMOD	2026-12-24		the first rooms, and the save opened again				
+0400839022642001	2	nxnative	seedds	20.5.24	Unity 6000.3.7f1 IL2CPP, FMOD	2026-12-24		the opening forest				

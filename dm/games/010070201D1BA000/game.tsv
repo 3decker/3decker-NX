@@ -25,6 +25,6 @@ sys_resource	0x1000000
 
 # The game selects near-zero depth at NVN initialization.
 depth_mode	zero
-# 3DECKER-NX: fps_target left out: nxnative's Unity frame limit rule (unity_fps.py) is not in this app
+# 3DECKER-NX: fps_target left out: nxnative's rule for Unity's frame limit (unity_fps.py) is not in this app
 shader_groups	/Data/=data /.nrr/=nrr /Plugins/=plugins
 shader_note	Core Keeper shaders

@@ -2402,6 +2402,10 @@
    "console": "Switch 2",
    "name": "Mario Kart 8 Deluxe"
   },
+  "040023502410A000": {
+   "console": "Switch 2",
+   "name": "Cronos: The New Dawn"
+  },
   "0400245021D2C000": {
    "console": "Switch 2",
    "name": "Yoshi and the Mysterious Book"
@@ -2422,6 +2426,10 @@
    "console": "Switch 2",
    "name": "Hyrule Warriors: Age of Imprisonment"
   },
+  "04003FB022F4E000": {
+   "console": "Switch 2",
+   "name": "RAIDOU Remastered: The Mystery of the Soulless Army"
+  },
   "040041E0212AE000": {
    "console": "Switch 2",
    "name": "Fast Fusion"
@@ -2434,6 +2442,10 @@
    "console": "Switch 2",
    "name": "Kirby and the Forgotten Land - Nintendo Switch 2 Edition"
   },
+  "04005550254B8000": {
+   "console": "Switch 2",
+   "name": "FATAL FRAME II: Crimson Butterfly REMAKE"
+  },
   "0400569027BF4000": {
    "console": "Switch 2",
    "name": "Resident Evil 4"
@@ -2441,6 +2453,10 @@
   "040057C02159A000": {
    "console": "Switch 2",
    "name": "Nintendo Switch 2 Welcome Tour"
+  },
+  "0400617024E42000": {
+   "console": "Switch 2",
+   "name": "DYNASTY WARRIORS: ORIGINS"
   },
   "04006F8002326000": {
    "console": "Switch 2",
@@ -2466,6 +2482,10 @@
    "console": "Switch 2",
    "name": "Fire Emblem Fortune's Weave"
   },
+  "0400839022642001": {
+   "console": "Switch 2",
+   "name": "Harvest Moon: Echoes of Teradea – Nintendo Switch 2 Edition"
+  },
   "04008C6024BB4000": {
    "console": "Switch 2",
    "name": "The Elder Scrolls V: Skyrim Anniversary Edition"
@@ -2490,9 +2510,17 @@
    "console": "Switch 2",
    "name": "Super Mario Party Jamboree - Nintendo Switch 2 Edition + Jamboree TV"
   },
+  "040097F018538001": {
+   "console": "Switch 2",
+   "name": "DAVE THE DIVER – Nintendo Switch 2 Edition"
+  },
   "0400984020BE8000": {
    "console": "Switch 2",
    "name": "eFootball Kick-Off!"
+  },
+  "0400A00019DE0000": {
+   "console": "Switch 2",
+   "name": "Hades II – Nintendo Switch 2 Edition"
   },
   "0400A3A01EE4C000": {
    "console": "Switch 2",
@@ -2965,6 +2993,25 @@
    }
   },
   {
+   "id": "1.8.1-perfil-raidou-remastered-the-mystery-of-the-soulless-army-ns2",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "04003FB022F4E000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.11, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.11, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.11, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "1.8.1-perfil-raidou-remastered-the-mystery-of-the-soulless-army",
    "version": "1.8.1",
    "date": "-",
@@ -3163,6 +3210,63 @@
    }
   },
   {
+   "id": "1.8.1-perfil-harvest-moon-echoes-of-teradea-nintendo-switch-2-edition-ns2",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "0400839022642001"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.1.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.1.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.1.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "1.8.1-perfil-hades-ii-nintendo-switch-2-edition-ns2",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "0400A00019DE0000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.132876, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.132876, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.132876, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "1.8.1-perfil-fatal-frame-ii-crimson-butterfly-remake-ns2",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "04005550254B8000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.04.00. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.04.00. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.04.00. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "1.8.1-perfil-enter-the-gungeon",
    "version": "1.8.1",
    "date": "-",
@@ -3179,6 +3283,25 @@
     "pt": "Já pode ser preparado pelo app, com a atualização 2.1.92. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It can now be prepared in the app, with update 2.1.92. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
    }
+  },
+  {
+   "id": "1.8.1-perfil-dynasty-warriors-origins-ns2",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "0400617024E42000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.6, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.6, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.6, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "area": "consolas"
   },
   {
    "id": "1.8.1-perfil-dreadout",
@@ -3217,6 +3340,25 @@
    }
   },
   {
+   "id": "1.8.1-perfil-dave-the-diver-nintendo-switch-2-edition-ns2",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "040097F018538001"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.5.1111, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.5.1111, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.5.1111, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "1.8.1-perfil-darkest-dungeon-ii",
    "version": "1.8.1",
    "date": "-",
@@ -3233,6 +3375,25 @@
     "pt": "Já pode ser preparado pelo app, com a atualização 1.0.9. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Recomendado com um driver Turnip: com o da Qualcomm apareciam blocos na tela.",
     "en": "It can now be prepared in the app, with update 1.0.9. We have not tested it on a phone yet: tell us how it goes with «Report this game». Recommended with a Turnip driver: its author saw blocks on the screen with Qualcomm's own."
    }
+  },
+  {
+   "id": "1.8.1-perfil-cronos-the-new-dawn-ns2",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "040023502410A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización v655360. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização v655360. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update v655360. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "area": "consolas"
   },
   {
    "id": "1.8.1-perfil-core-keeper",

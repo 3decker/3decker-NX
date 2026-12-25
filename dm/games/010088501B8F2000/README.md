@@ -4,7 +4,7 @@
 >
 > - Only the update 1.4.7 (`v983040`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
-> - `fps_target` is left out: nxnative's rule for Unity's frame limit is not in this app, so the game keeps its own frame rate.
+> - `fps_target` is left out: nxnative's rule for it is not in this app, so the game keeps its own frame rate.
 > - The alias region is 5.375 GiB here instead of 4.375 (`game.tsv` says why). It is address space, not memory.
 
 Update 1.4.7 (`v983040`) uses Unity 2022.3.55f1 IL2CPP, FMOD, Nintendo SDK 19.3.13 and NVN. The host loads `main`, `subsdk0` (`NintendoSDK_movie`) and `sdk`. The shared SDK rewriter matches the `AddressRegionManager` node area function (`0x1423fc`, `0x142468`), and `unity_fps.py` matches `Application.targetFrameRate` and `QualitySettings.vSyncCount`. Cat Quest III needs no game-code patch. [Game profile](game.tsv) · [SDK address regions](../../../peanuts-docs/reference/memory.md#the-sdks-address-region-node-area)

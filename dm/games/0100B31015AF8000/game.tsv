@@ -36,4 +36,4 @@ shader_note	Death's Door shaders
 # Offline pipeline bases use the near-zero depth mode selected at NVN initialization.
 depth_mode	zero
 
-# 3DECKER-NX: fps_target left out: nxnative's Unity frame limit rule (unity_fps.py) is not in this app
+# 3DECKER-NX: fps_target left out: nxnative's rule for Unity's frame limit (unity_fps.py) is not in this app

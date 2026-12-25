@@ -38,7 +38,7 @@ stdalloc_cap	0x40000000
 depth_mode	zero
 # The opening camera follows elapsed time at 30 and 60 FPS.
 present_interval	display
-# 3DECKER-NX: fps_target left out: nxnative's Unity frame limit rule (unity_fps.py) is not in this app
+# 3DECKER-NX: fps_target left out: nxnative's rule for Unity's frame limit (unity_fps.py) is not in this app
 
 # ---- Shader split ----
 shader_groups	/Data/=data

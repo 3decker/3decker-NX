@@ -534,12 +534,18 @@ id	console	name	versions	status	why
 0100BAC01E57E000	Switch 1	Ys X: Nordics	1.0.3	experimental	bring-up
 0100276009872000	Switch 1	ŌKAMI HD	1.0.0	tested	history
 0400DC401FCE6000	Switch 2	Bravely Default Flying Fairy HD Remaster	v131072	experimental	bring-up
+040023502410A000	Switch 2	Cronos: The New Dawn	v655360	experimental	bring-up
 0400DDB020648000	Switch 2	Cyberpunk 2077	v262144	experimental	bring-up
+040097F018538001	Switch 2	DAVE THE DIVER – Nintendo Switch 2 Edition	v0	experimental	bring-up
 0400CA902660C000	Switch 2	Devil May Cry 5	1.1.0	experimental	bring-up
 040074A01BF12000	Switch 2	Donkey Kong Bananza	v458752	tested	playable
+0400617024E42000	Switch 2	DYNASTY WARRIORS: ORIGINS	1.0.6	experimental	bring-up
 0400984020BE8000	Switch 2	eFootball Kick-Off!	v0	experimental	bring-up
 040041E0212AE000	Switch 2	Fast Fusion	v262144	experimental	bring-up
+04005550254B8000	Switch 2	FATAL FRAME II: Crimson Butterfly REMAKE	1.04.00	experimental	bring-up
 04007EF01F8AE000	Switch 2	Fire Emblem Fortune's Weave	v131072	tested	playable
+0400A00019DE0000	Switch 2	Hades II – Nintendo Switch 2 Edition	1.0.132876	experimental	bring-up
+0400839022642001	Switch 2	Harvest Moon: Echoes of Teradea – Nintendo Switch 2 Edition	1.1.0	experimental	bring-up
 04003F40232DE000	Switch 2	Hyrule Warriors: Age of Imprisonment	v196608	experimental	bring-up
 040077201BE50000	Switch 2	Kirby Air Riders	1.3.3	experimental	bring-up
 04004D300C5AE001	Switch 2	Kirby and the Forgotten Land - Nintendo Switch 2 Edition	1.1.0	tested	history
@@ -552,6 +558,7 @@ id	console	name	versions	status	why
 0400A3A01EE4C000	Switch 2	Pokemon Pokopia	v655360	tested	playable
 0400F43008C44001	Switch 2	Pokémon Legends: Z-A – Nintendo Switch 2 Edition	2.0.2	experimental	bring-up
 0400A3D008C5C000	Switch 2	Pokémon Scarlet – Nintendo Switch 2 Edition	4.0.0	experimental	bring-up
+04003FB022F4E000	Switch 2	RAIDOU Remastered: The Mystery of the Soulless Army	1.11	experimental	bring-up
 040000B0196AA000	Switch 2	Red Dead Redemption: Nintendo Switch 2 Edition	v458752	experimental	bring-up
 0400101024F7A000	Switch 2	Resident Evil 7 Biohazard Gold Edition	v0	experimental	bring-up
 0400A58024718000	Switch 2	Resident Evil Requiem	v0	experimental	bring-up

@@ -4,7 +4,7 @@
 >
 > - Only the update 1.3.0.5 (`v2490368`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
-> - `fps_target` is left out: nxnative's rule for Unity's frame limit is not in this app, so the game keeps its own frame rate.
+> - `fps_target` is left out: nxnative's rule for it is not in this app, so the game keeps its own frame rate.
 > - The alias region is 5.375 GiB here instead of 4.375 (`game.tsv` says why). It is address space, not memory.
 
 The [profile](game.tsv) registers Switch update 1.3.0.5 (`v2490368`) over the base package. This build uses Unity 6000.0.59f2 IL2CPP, FMOD, Nintendo SDK 20.5.21 and NVN 55.15. The host loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. The shared loader also loaded the registered `Plugins/Party.nro` from RomFS during startup.

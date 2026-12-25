@@ -87,9 +87,10 @@ def game_tsv(r, text, commit):
     for l in lines:
         c = l.split('\t')
         if c[0] == 'zip_store': l = '\t'.join([c[0], ':'.join(x for x in c[1].split(':') if x != '.metallib')])   # the Mac's shader library
-        if c[0] == 'fps_target' and unity and r['source'] == 'nxnative':
-            while out and out[-1].startswith('#') and re.search(r'fps|frame|interval|targetFrameRate|vSync', out[-1], re.I): out.pop()
-            l = "# 3DECKER-NX: fps_target left out: nxnative's Unity frame limit rule (unity_fps.py) is not in this app"
+        rule = "Unity's frame limit (unity_fps.py)" if unity else "the Katana Engine's own frame rate setting" if 'Katana' in r['engine'] else None   # what fps_target would need
+        if c[0] == 'fps_target' and rule and r['source'] == 'nxnative':
+            while out and out[-1].startswith('#') and re.search(r'fps|frame[ -]rate|limit|interval|targetFrameRate|vSync', out[-1], re.I): out.pop()
+            l = f"# 3DECKER-NX: fps_target left out: nxnative's rule for {rule} is not in this app"
         if alias and c[0] == 'mem_reserve': out.append("# 3DECKER-NX: 1 GiB more than nxnative's: this app's SDK rules leave regions of 1 GB and more aligned to 1 GB, which cost Neon White its last one"); l = 'mem_reserve\t0x180000000'
         if alias and c[0] == 'mem_alias': l = 'mem_alias\t0x158000000'
         out.append(l)
@@ -109,7 +110,7 @@ def note(r, text, commit):
     out.append('>')
     out.append(f"> - Only {'the base game' if v == 'v0' else 'the update'} {shown}{'' if shown == v else f' (`{v}`)'} is accepted{', with no update' if v == 'v0' and r['switch'] == '1' else ''}.")
     if r['source'] == 'nxnative': out.append("> - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.")
-    if '# 3DECKER-NX: fps_target left out' in text: out.append("> - `fps_target` is left out: nxnative's rule for Unity's frame limit is not in this app, so the game keeps its own frame rate.")
+    if '# 3DECKER-NX: fps_target left out' in text: out.append("> - `fps_target` is left out: nxnative's rule for it is not in this app, so the game keeps its own frame rate.")
     if '# 3DECKER-NX: 1 GiB more' in text: out.append('> - The alias region is 5.375 GiB here instead of 4.375 (`game.tsv` says why). It is address space, not memory.')
     if r['en']: out.append(f"> - {r['en']}")
     return '\n'.join(out)

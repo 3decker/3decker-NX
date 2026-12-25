@@ -4,7 +4,7 @@
 >
 > - Only the update 2.0.001.6 (`v655360`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
-> - `fps_target` is left out: nxnative's rule for Unity's frame limit is not in this app, so the game keeps its own frame rate.
+> - `fps_target` is left out: nxnative's rule for it is not in this app, so the game keeps its own frame rate.
 > - The alias region is 5.375 GiB here instead of 4.375 (`game.tsv` says why). It is address space, not memory.
 
 Switch update 2.0.001.6 (`v655360`) uses Unity 2020.3.48f1 IL2CPP, FMOD, Nintendo SDK 16.2.4 and NVN 55.15. The Switch control data reports 2.0.001.6. The title screen shows the internal release tag `v2.0.000.5`. The [profile](game.tsv) loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk`.

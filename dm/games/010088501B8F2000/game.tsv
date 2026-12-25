@@ -31,7 +31,7 @@ sys_resource	0x1000000
 # Cap StandardAllocator's virtual reservation at 1 GiB so Unity's other pools fit inside the 4.375 GiB fallback alias region while keeping the stock application pool.
 stdalloc_cap	0x40000000
 
-# 3DECKER-NX: fps_target left out: nxnative's Unity frame limit rule (unity_fps.py) is not in this app
+# 3DECKER-NX: fps_target left out: nxnative's rule for Unity's frame limit (unity_fps.py) is not in this app
 
 # ---- Shaders ----
 shader_groups	/Data/=data

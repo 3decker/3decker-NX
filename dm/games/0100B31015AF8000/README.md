@@ -4,7 +4,7 @@
 >
 > - Only the update 1.1.6a (`v196608`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
-> - `fps_target` is left out: nxnative's rule for Unity's frame limit is not in this app, so the game keeps its own frame rate.
+> - `fps_target` is left out: nxnative's rule for it is not in this app, so the game keeps its own frame rate.
 > - The alias region is 5.375 GiB here instead of 4.375 (`game.tsv` says why). It is address space, not memory.
 
 The [profile](game.tsv) registers Switch update 1.1.6a (`v196608`) over the base NSP. It uses Unity 2019.4.29f1 IL2CPP, Wwise, Nintendo SDK 12.3.6 and NVN. `subsdk0` is NintendoSDK_movie. The shared rewriter matches the SDK's address-region node area and large-region alignment rules. [The SDK's address-region node area](../../../peanuts-docs/reference/memory.md#the-sdks-address-region-node-area)
