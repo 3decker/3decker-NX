@@ -2450,6 +2450,10 @@
    "console": "Switch 2",
    "name": "RAIDOU Remastered: The Mystery of the Soulless Army"
   },
+  "0400410024C4E000": {
+   "console": "Switch 2",
+   "name": "High On Life 2"
+  },
   "040041E0212AE000": {
    "console": "Switch 2",
    "name": "Fast Fusion"
@@ -3241,6 +3245,25 @@
     "pt": "Já pode ser preparado pelo app, com a atualização 1.0.4. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It can now be prepared in the app, with update 1.0.4. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
    }
+  },
+  {
+   "id": "1.8.2-perfil-high-on-life-2-ns2",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "0400410024C4E000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.9, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.9, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.9, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "area": "consolas"
   },
   {
    "id": "1.8.2-perfil-harvest-moon-echoes-of-teradea-nintendo-switch-2-edition-ns2",

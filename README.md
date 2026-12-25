@@ -381,6 +381,7 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | DAVE THE DIVER – Nintendo Switch 2 Edition | `040097F018538001` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (aaeb58f3, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.5.1111 (v0) |
 | Hades II – Nintendo Switch 2 Edition | `0400A00019DE0000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (5d83b0da, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.132876 (v0) |
 | Harvest Moon: Echoes of Teradea – Nintendo Switch 2 Edition | `0400839022642001` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (c19c4c99, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.1.0 (v0) |
+| High On Life 2 | `0400410024C4E000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (8de324f5, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.9 (v0) |
 
 </details>
 
