@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Un mod guardado en la carpeta de tu juego ya no se rechaza por traer el identificador de otro, y un archivo de trucos que solo tiene códigos siempre activos ahora funciona. Falta probarlo en un teléfono.
+pt	Um mod guardado na pasta do seu jogo não é mais recusado por trazer o identificador de outro, e um arquivo de trapaças que só tem códigos sempre ativos agora funciona. Falta testar em um celular.
+en	A mod kept in your game's folder is no longer refused for carrying another game's ID, and a cheat file that has only always-on codes now works. Not tried on a phone yet.
+source	Peanuts Native 542ca129 (#1940), 2dc517a6 (#2813); JVM tests
