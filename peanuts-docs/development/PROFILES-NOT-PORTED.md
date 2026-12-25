@@ -68,6 +68,12 @@ Left out of nxnative: the profiles with code of their own (`patches.py`), a list
 notes name two host features not described here (compare-and-exchange loops that store first, and the start of the motion sensors), with no board tried; and the rest of the 278 that would
 fit, which nobody asked for: a line in `imported.tsv` and one command bring one.
 
+Newer versions of games already here: nxnative registers a newer build of about 20 (Little Nightmares III 1.2.2, INAZUMA ELEVEN 7.3.0, It Takes Two 1.0.5, Mario Tennis Aces 3.1.1,
+NARUTO STORM CONNECTIONS 1.7.1, Brotato 1.1.15.4, Stray 1.6.0, New Pokemon Snap 2.0.1 and others), with no shader tables. None was added. `package` has to be the newest build row
+(`check-profiles.sh`), and `Prepare.needsShaderRepair` compares a pack of the package build with the shipped `shader_map.tsv` even when `shader_versions` does not name that version: a
+shader the new version dropped would count as missing after every Prepare. A new build row also rewrites the code of everyone on the old version. They need their tables made from a dump, or that
+comparison skipped when `shader_versions` lacks the package. OCTOPATH TRAVELER 0 1.0.6 is registered that way already. Until then a player can use Build anyway.
+
 ## Switch 2 (`s2/dm/games`)
 
 Each needs an engine change in `s2/` first, so none is imported yet. The engine change lands on its own, then the profile, marked untested.
