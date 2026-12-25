@@ -21,6 +21,7 @@
 #include "vka.h"
 #include "vka_qsched.h"
 #include "vka_cmdhandle.h"
+#include "vka_vidhold.h"   // 3DECKER-NX
 #include "../nvn/nvn_mtl.h"
 #include <stdlib.h>
 #include <string.h>
@@ -45,6 +46,7 @@ typedef struct {
     int nwait;                                   // J_SUB: the GPU waits among its records (qs_merges)
     qs_wsnap *ws; int nws;                       // J_SUB: what the syncs of its WAIT_SYNC records held when it was submitted
     int w0done, w0kind; volatile uint32_t *w0word; uint32_t w0mode, w0value; uint64_t w0fence;   // J_SUB: its first wait, when no event signal comes before it (qs_sub.w0kind)
+    uint64_t t_sub;                              // 3DECKER-NX: J_SUB: when the game submitted it (wns), 0 when nothing is held (replay_hold)
     uint64_t ticket; tex_t t; double period; int has_crop, crop[4]; vka_img *pin;   // J_PRESENT (pin: PEANUTS(upstream-candidate), vka_present_fill)
 } job_t;
 // Room for a frame of a game that submits its command buffers one by one (Pikmin 3 Deluxe: 1,800 submissions a frame): with 256 its thread waited 8 to 10 ms a frame for the
@@ -320,6 +322,19 @@ static int sub_join(job_t *j, uint64_t *f0) {
     g_merged += (uint64_t)n;
     return n;
 }
+// 3DECKER-NX: while a video plays, a submission is replayed no sooner than DM_VK_REPLAY_DELAY_MS after the game submitted it (vka_vidhold.h; 0 = never held, the default)
+uint64_t vka_tex_video_plane_ns(void);   // vka_tex.c
+static uint64_t g_hold_ns, g_hold_cut;   // the time held since the worker's last line, and the holds a waiting game thread ended early
+static _Atomic int g_push_wait;          // game threads waiting for room in the queue (push)
+static int hold_ms(void) { return VKA_ENV("DM_VK_REPLAY_DELAY_MS", VKA_ENV("DM_VK_VIDEO_SETTLE", 0) ? VKVH_DELAY_MS : 0); }
+static void replay_hold(const job_t *j) {
+    if (!j->t_sub) return;
+    int ms = hold_ms(), cut = 0; uint64_t plane = vka_tex_video_plane_ns(), t0 = wns(), now = t0, w;
+    while ((w = vkvh_wait(now, j->t_sub, plane, ms, j->fence, vka_worker_cpu_blocked(), atomic_load(&g_push_wait), &cut))) {
+        struct timespec ts = {0, (long)w}; nanosleep(&ts, NULL); now = wns();
+    }
+    g_hold_ns += now - t0; g_hold_cut += (uint64_t)cut;
+}
 static void *worker_main(void *arg) {
     (void)arg; pthread_setname_np(pthread_self(), "vk-replay"); vka_fp_host("vk-replay");
     t_worker = 1; int qon = qs_on();
@@ -343,6 +358,7 @@ static void *worker_main(void *arg) {
         if (qon) qs_step(have);
         if (!have) continue;
         aff_check();
+        if (j.kind == J_SUB) replay_hold(&j);   // 3DECKER-NX
         int joined = 0;
         if (j.kind == J_SUB && qon) {
             uint64_t f0; joined = sub_join(&j, &f0);
@@ -376,6 +392,7 @@ static void *worker_main(void *arg) {
         if (j.kind == J_PRESENT && j.ticket % 300 == 0) {
             VLOG("replay worker up to present %llu: busy %.1f ms a frame (submissions %.1f), idle %.1f; the game waited %.1f ms a frame for the worker",
                  (unsigned long long)j.ticket, g_busy_ns / 300e6, g_sub_ns / 300e6, g_idle_ns / 300e6, g_room_ns / 300e6);
+            if (g_hold_ns) { VLOG("replay worker up to present %llu: submissions held %.1f ms a frame for a video, %llu holds ended early (DM_VK_REPLAY_DELAY_MS)", (unsigned long long)j.ticket, g_hold_ns / 300e6, (unsigned long long)g_hold_cut); g_hold_ns = g_hold_cut = 0; }   // 3DECKER-NX
             if (g_merged) VLOG("replay worker: %.1f submissions a frame joined the one before them (DM_VK_SUB_MERGE)", g_merged / 300.0);
             g_busy_ns = g_idle_ns = g_room_ns = g_sub_ns = g_merged = 0;
             if (qon) qs_stats(j.ticket); }
@@ -398,7 +415,7 @@ static int up(void) {
 static void push(const job_t *j) {
     uint64_t t0 = wns();
     pthread_mutex_lock(&g_mu);
-    while (g_qin - g_qout >= NJOB || (j->kind == J_PRESENT && g_pres_in - g_pres_out >= (uint64_t)g_frames)) pthread_cond_wait(&g_cv, &g_mu);
+    while (g_qin - g_qout >= NJOB || (j->kind == J_PRESENT && g_pres_in - g_pres_out >= (uint64_t)g_frames)) { atomic_fetch_add(&g_push_wait, 1); pthread_cond_wait(&g_cv, &g_mu); atomic_fetch_sub(&g_push_wait, 1); }   // 3DECKER-NX: g_push_wait
     { uint64_t w = wns() - t0; g_room_ns += w; atomic_fetch_add_explicit(&g_room_all, w, memory_order_relaxed); }
     g_q[g_qin % NJOB] = *j; g_qin++; if (j->kind == J_PRESENT) g_pres_in++;
     pthread_cond_broadcast(&g_cv);
@@ -456,7 +473,7 @@ uint64_t mtl_sub_commit(void) {
     j.h = malloc((size_t)(j.nh ? j.nh : 1) * sizeof *j.h); if (j.nh) memcpy(j.h, g_cur.h, (size_t)j.nh * sizeof *j.h);
     { int bad, bi; const uint8_t *bv; int n = j.nh; j.nh = vka_cmd_keep(j.h, n, &bad, &bi, &bv);   // a handle that names no record would fault in the walk below (vka_cmdhandle.h)
       if (bad) VRED_ONCE("submit: command handle %d of %d is %p, which names no record: left out (%d of this submission)", bi, n, (const void *)bv, bad); }
-    j.fence = vka_fence_next(); j.frame = vka_frame();
+    j.fence = vka_fence_next(); j.frame = vka_frame(); j.t_sub = hold_ms() > 0 ? wns() : 0;   // 3DECKER-NX: t_sub
     if (nvn_recorded_cmd_sync()) {
         int cap = 0;
         for (int i = 0; i < j.nh; i++) fence_syncs(j.h[i], j.fence, 0, &j, &cap);

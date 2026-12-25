@@ -1,0 +1,8 @@
+games	01006560184E6000
+kind	gráficos
+status	en prueba
+tier	todas
+es	Los vídeos deberían dejar de temblar o cortarse: cada cuadro se muestra cuando el juego terminó de dibujarlo. Viene encendido («Vídeos sin temblores») y no cambia nada durante los combates. Todavía no se ha probado en un teléfono.
+pt	Os vídeos devem parar de tremer ou de se cortar: cada quadro aparece quando o jogo terminou de desenhá-lo. Já vem ligado («Vídeos sem tremor») e não muda nada durante as lutas. Ainda não foi testado em um celular.
+en	Videos should stop shaking or tearing: each frame is shown once the game has finished drawing it. It is on by default («Steady videos») and changes nothing during fights. Not tried on a phone yet.
+source	game.tsv option DM_VK_VIDEO_SETTLE (Peanuts Native pull request #2797, 6880b478d, GPL-3.0)

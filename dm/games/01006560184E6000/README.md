@@ -35,6 +35,12 @@ Here the option **Prepare shaders from gameplay** (`DM_VK_PSO_DRAW_ONLY=1`, on b
 
 The cost: a fighter or a stage not drawn before can miss for a moment the first time; it is prepared at the next start. A parts cache made earlier with the whole list is started empty once (`vkpg_list_dropped`), or it would fill the same memory; only the programs learned in play are made again, behind Preparing shaders.
 
+## Videos
+
+Not tried in 3decker-NX yet. Peanuts Native's open pull request #2797 (6880b478d, aaron4567891-prog) found why the Bink videos shake: the render thread wakes the decoder threads and submits the draw that shows their planes about 0.1 ms later; the decoders finish 2-5 ms after, so about one frame in ten was copied half decoded. Its author counted 20-80 bad frames a minute on an AYN Thor (Turnip, version 1.29.0), and about 4 with the change.
+
+**Steady videos** (`DM_VK_VIDEO_SETTLE=1`, on by default for this game only) holds a submission up to 8 ms after the game made it, only within 250 ms of a copied video plane, and copies a plane again when the CPU wrote into it meanwhile. The hold ends early when the game waits for that work. Fights and menus are not held. To check: the intro and a story video with it on and off, their frame rate (the author saw 42-54 fps with a hold that did not end early), and the log's `submissions held` line.
+
 ## Open
 
 - First boot, memory keys, frame rate cap and game speed (fighting games usually step by frame), Bink movies, both drivers.

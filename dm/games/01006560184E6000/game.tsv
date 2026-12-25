@@ -42,3 +42,9 @@ shader_note	Mortal Kombat 1 shaders
 option	DM_VK_PSO_DRAW_ONLY	Prepare shaders from gameplay	Prepare programs learned from draws instead of all shader pairs. This avoids running out of memory at startup. New effects may pause the first time they appear. Restart the game to apply.	restart
 # README.md, Memory
 recommend	any	option.DM_VK_PSO_DRAW_ONLY=on
+
+# ---- Videos ----
+# 3DECKER-NX: README.md, Videos: the game submits the draw that shows a Bink frame before its decoder threads have finished it (vka_vidhold.h)
+option	DM_VK_VIDEO_SETTLE	Steady videos	Shows each frame of a video once the game has finished drawing it, for videos that shake or tear. Untested. Turn it off if videos run slowly.	live
+# README.md, Videos
+recommend	any	option.DM_VK_VIDEO_SETTLE=on
