@@ -612,6 +612,8 @@ One row per profile; the notes are each profile's `README.md`.
 | [Pikmin 2](0100D680194B2000/README.md) | `0100D680194B2000` | 1.1.0 | 14.3.0 | Hagi (NERD), draws with its own Vulkan shaders; profile from peanuts-kits, untested here | Vulkan |
 | [WarioWare: Move It!](010045B018EC2000/README.md) | `010045B018EC2000` | 1.0.0 | 14.3.0 | Bezel Engine; profile from peanuts-kits, untested here | NVN |
 | [Atelier Ayesha: The Alchemist of Dusk DX](0100D9D00EE8C000/README.md) | `0100D9D00EE8C000` | 1.0.0 | 8.2.1 | Gust's engine on Koei Tecmo's KTGL; profile from peanuts-kits, untested here | NVN |
+| [Planet of Lana](01003AD01D316000/README.md) | `01003AD01D316000` | 1.2.3.0 | 16.2.6 | Unity 2021.3.29f1 IL2CPP, FMOD; profile from peanuts-native, untested here | NVN |
+| [Biomutant](01004BA017CD6000/README.md) | `01004BA017CD6000` | 1.0.2 | 15.3.0 | Unreal Engine 4.26, NintendoSDK_movie; profile from peanuts-native, untested here | NVN |
 
 ## Keys
 

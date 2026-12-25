@@ -678,6 +678,10 @@
    "console": "Switch 1",
    "name": "MEGAMAN BATTLE NETWORK LEGACY COLLECTION Vol.1"
   },
+  "01003AD01D316000": {
+   "console": "Switch 1",
+   "name": "Planet of Lana"
+  },
   "01003AE01AA76000": {
    "console": "Switch 1",
    "name": "Fate/Samurai Remnant"
@@ -853,6 +857,10 @@
   "01004B800AF5A000": {
    "console": "Switch 1",
    "name": "Bloodstained: Curse of the Moon"
+  },
+  "01004BA017CD6000": {
+   "console": "Switch 1",
+   "name": "Biomutant"
   },
   "01004BC0166CC000": {
    "console": "Switch 1",
@@ -3238,6 +3246,24 @@
    }
   },
   {
+   "id": "1.8.2-perfil-planet-of-lana",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "01003AD01D316000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.2.3.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.2.3.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.2.3.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
    "id": "1.8.2-perfil-pikmin-2",
    "version": "1.8.2",
    "date": "-",
@@ -3737,6 +3763,24 @@
    "reports": [
     893
    ]
+  },
+  {
+   "id": "1.8.2-perfil-biomutant",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "01004BA017CD6000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Solo se ha abierto con un driver Turnip, y la única prueba medida termina en la pantalla del brillo.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Só foi aberto com um driver Turnip, e o único teste medido termina na tela de brilho.",
+    "en": "It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game». It has only been run with a Turnip driver, and the one measured run ends at the brightness screen."
+   }
   },
   {
    "id": "1.8.2-perfil-atelier-ayesha-the-alchemist-of-dusk-dx",

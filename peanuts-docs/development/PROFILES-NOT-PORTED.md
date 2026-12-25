@@ -75,6 +75,9 @@ Asked for on 2026-12-25. THEATRHYTHM FINAL BAR LINE (#888), MARVEL vs. CAPCOM Fi
 |---|---|---|
 | JUMP FORCE Deluxe Edition 1.08 (#802) | `0100183010F12000` | `ImportServerPki` and `ImportClientPki` that work without a network: `hle_offline.c` answers both with a failure, and the game then reads a null pointer at `main+0x278eab0` early in its start. nxnative's fix (`fdb99ccd9`) is in `hle_ssl.c` and its Apple backend; Android needs its own. Its `patches.py` keeps the speed of fights right at 60 fps and needs `ue_cvars`, `fps_required` and `fps_ready`, which the rewriter here lacks (`nso_match.validate_stub` refuses the rule): the profile could go without it at the game's own 30 fps. Characters may also be too dark until the replay gives stencil on every channel (`514388849`), not checked here |
 
+Planet of Lana 1.2.3.0 (peanuts-native #2578) and Biomutant (#1610, both open there) were taken later the same day, untested. Biomutant's author calls the build `v0`; its `main` is the
+update 1.0.2's (`v131072`), as its README.md says. The split fix it waited for (#2237, landed as #2770) was already here (`ue_pak_footer` in `shader_split.py`).
+
 Newer versions of games already here: nxnative registers a newer build of about 20 (Little Nightmares III 1.2.2, INAZUMA ELEVEN 7.3.0, It Takes Two 1.0.5, Mario Tennis Aces 3.1.1,
 NARUTO STORM CONNECTIONS 1.7.1, Brotato 1.1.15.4, Stray 1.6.0, New Pokemon Snap 2.0.1 and others), with no shader tables. None was added. `package` has to be the newest build row
 (`check-profiles.sh`), and `Prepare.needsShaderRepair` compares a pack of the package build with the shipped `shader_map.tsv` even when `shader_versions` does not name that version: a

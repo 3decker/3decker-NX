@@ -11,6 +11,8 @@ Sources:
   kits       davdxpx/peanuts-kits, kits/<id>/: profile/game.tsv, profile/smoke.tsv, README.md and shaders/base/*.tsv. runtime.toml holds nothing game.tsv does not
              (it is made from it), so it is not brought. GPL-3.0-only.
              kits#<n> is its open pull request <n>: <rev> is that request's commit, and the links go to it.
+  peanuts#<n>  igawa6/peanuts-native's open pull request <n>, games/<id>/ (peanuts-dm#<n>: dm/games/<id>/, a request older than its layout of 2026-12-17): the same files, the tables
+             beside game.tsv. GPL-3.0-or-later.
   nxnative   seedds/nxnative, dm/games/<id>/: game.tsv, README.md, pso_manifest.tsv(.gz). No shader tables: Prepare takes the dump's (ShaderLibs.adoptSplitTables). MIT.
 
 A profile is refused, with nothing written, when its game.tsv has a key no code here reads, its shader_map.tsv names a kind of source no reader here writes
@@ -28,7 +30,8 @@ REPO = Path(__file__).resolve().parents[2]
 LIST = Path(__file__).with_name('imported.tsv')
 sys.path[:0] = [str(REPO / 'peanuts/tests'), str(REPO / 'dm/tools')]
 SIDES = {'1': ('Switch 1', 'dm'), '2': ('Switch 2', 's2/dm')}
-SOURCES = {'kits': ('davdxpx/peanuts-kits', 'GPL-3.0-only', 'kits', 'dev'), 'nxnative': ('seedds/nxnative', 'MIT', 'dm/games', 'main')}
+SOURCES = {'kits': ('davdxpx/peanuts-kits', 'GPL-3.0-only', 'kits', 'dev'), 'nxnative': ('seedds/nxnative', 'MIT', 'dm/games', 'main'),
+           'peanuts': ('igawa6/peanuts-native', 'GPL-3.0-or-later', 'games', 'dev'), 'peanuts-dm': ('igawa6/peanuts-native', 'GPL-3.0-or-later', 'dm/games', 'dev')}
 TABLES = {'shader_map.tsv', 'shader_map.tsv.conflicts.tsv', 'shader_facts.tsv', 'shader_facts_manual.tsv', 'shader_pairs.tsv', 'shader_pairs_optional.tsv', 'pso_pairs.tsv',
           'pso_pairs_optional.tsv', 'pso_manifest.tsv', 'shader_files.tsv', 'shader_optional.tsv', 'bf_want.tsv', 'dual_want.tsv', 'geo_mesh.tsv', 'smoke.tsv', 'patches.tsv'}
 LEFT = {'kit.toml', 'NOTES.tsv', 'tests.toml', 'runtime.toml', 'shader_seen.tsv'}   # the kit's own packaging; nxnative's shader_seen.tsv is a Mac library's selection
@@ -114,7 +117,7 @@ def note(r, text, commit):
     repo, licence, root, branch, pull = origin(r)
     v, shown = package(text)
     link = f"[{repo}'s open pull request #{pull}](https://github.com/{repo}/pull/{pull})" if pull else f"[{repo}](https://github.com/{repo}/tree/{branch}/{root}/{r['id']})"
-    if r['source'].startswith('kits'):
+    if r['source'].startswith(('kits', 'peanuts')):
         out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. The runs below are its author's, on Peanuts Native: {r['ran']}."]
     else:
         out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. **It has never run on Android, in any app:** the runs below are its author's, on a Mac: {r['ran']}."]
@@ -170,7 +173,8 @@ def files(clone, rev, r):
     root = f"{origin(r)[2]}/{r['id']}"
     have = blobs(clone, rev, root)
     if not have: raise SystemExit(f"{r['id']}: not in {rev}")
-    paths = [f'{root}/profile', f'{root}/shaders'] if r['source'].startswith('kits') else [f'{root}/game.tsv']
+    if r['source'].startswith('peanuts'): paths = [root]
+    else: paths = [f'{root}/profile', f'{root}/shaders'] if r['source'].startswith('kits') else [f'{root}/game.tsv']
     commit = git(clone, 'log', '-1', '--format=%h', '--abbrev=8', rev, '--', *paths).decode().strip()
     new, unknown = {}, []
     for name, data in have.items():
@@ -250,7 +254,7 @@ def lists(which):
         never = ' and never run on Android' if r['source'] == 'nxnative' else ''
         status = f"Profile from [{repo}](https://github.com/{repo}) ({commit}, by {r['authors']}; {licence}), not tested yet in this app{never}; {'base version' if base else 'update'} {what}"
         if r['en']: status += '. ' + r['en'].rstrip('.')
-        anchor = {'kits': '<a id="games-182"></a>', 'nxnative': '<a id="games-182-nx"></a>'}[r['source'].partition('#')[0]] if r['switch'] == '1' else '<a id="games-182-s2"></a>'
+        anchor = ('<a id="games-182-nx"></a>' if r['source'] == 'nxnative' else '<a id="games-182"></a>') if r['switch'] == '1' else '<a id="games-182-s2"></a>'
         edit('README.md', lambda t: table_row(t, i, f'| {name} | `{i}` | {status} |', anchor, '|'))
         with_ = {'es': f'con la versión base {shown}, sin actualizaciones' if base else f'con la actualización {shown}',
                  'pt': f'com a versão base {shown}, sem atualizações' if base else f'com a atualização {shown}',

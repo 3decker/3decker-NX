@@ -769,6 +769,8 @@ EXPECTED = {
     '0100D680194B2000': ('Pikmin 2', 'limit', '-', 'own,60', 'own,60', 'own,60', '-', '-'),
     '010045B018EC2000': ('WarioWare: Move It!', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100D9D00EE8C000': ('Atelier Ayesha: The Alchemist of Dusk DX', 'limit', '-', 'own,60,45,40,30,20', 'own,60,45,40,30,20', 'own,60,45,40,30,20', '-', '-'),
+    '01003AD01D316000': ('Planet of Lana', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01004BA017CD6000': ('Biomutant', 'target', '-', 'own', 'own', 'own', '60', '-'),
 }
 
 if __name__ == '__main__':
