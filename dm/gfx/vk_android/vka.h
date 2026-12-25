@@ -262,6 +262,7 @@ typedef struct vks_img vks_img;
 int vks_timeline(void);                             // the sparse timeline exists (made on the first call): 1 = yes
 int vks_buf_bind(VkBuffer buf, VkDeviceSize at, VkDeviceSize n, VkDeviceMemory mem, VkDeviceSize moff);   // queue a bind of n bytes of a sparse buffer at `at` to mem + moff (mem NULL: unbind); 1 = queued
 uint64_t vka_vwin_run(uint64_t addr, uint64_t len, VkBuffer *buf, VkDeviceSize *off);   // vka_mem.c: a range of a virtual pool across several runs of physical memory as one buffer range (len), or 0
+uint64_t vka_vwin_index(uint64_t addr, uint64_t len, uint64_t must, VkBuffer *buf, VkDeviceSize *off);   // vka_mem.c: the same for an index buffer, whose first must bytes have memory (DM_VK_IB_VWIN)
 int vks_on(void);                                   // the device can (V.sparse_res) and DM_VK_SPARSE_RES is not 0
 int vks_va_take(uint64_t bytes);                    // sparse address space for an image of that virtual size: 1 = taken
 void vks_va_give(uint64_t bytes);
@@ -561,8 +562,9 @@ int vka_tex_id_buffer(int id, uint64_t *addr, uint32_t *elems, int *format);   /
 int vka_tex_id_is_buffer(int id);                   // texture ID id was registered as a buffer texture (no lock)
 // ---------- Buffer textures (vka_tbuf.c) ----------
 VkBufferView vka_tbuf_view(int id, int storage);     // a texel buffer view over buffer texture id's guest memory; VK_NULL_HANDLE = none (logged)
+uint64_t vka_replay_frame(void);                    // the frame of the submission being replayed: the game may be past it (vka_exec.c)
 int vka_tbuf_pending(int id, uint8_t dim);           // buffer texture id read as an image of shape dim needs its copy refreshed (outside a render pass: vka_tbuf_refresh)
-void vka_tbuf_refresh(int id, uint8_t dim, VkCommandBuffer cb);   // copies buffer texture id's guest memory into its image (outside a render pass)
+int vka_tbuf_refresh(int id, uint8_t dim, VkCommandBuffer cb);   // copies buffer texture id's guest memory into its image (outside a render pass); 1 = the copy is current
 VkImageView vka_tbuf_image_view(int id, uint8_t dim, VkFormat *actual);   // PEANUTS: on success, optionally returns the copied image's actual view format
 void vka_tbuf_wrote(uint64_t addr, uint64_t n);     // GPU work that writes guest memory [addr, addr+n) was recorded (vka_tex.c gw_add): images of buffer textures over it are copied again at their next use
 int vka_tex_id_pending(int id);                     // texture ID id is registered and its image is not made yet (its first use records commands)

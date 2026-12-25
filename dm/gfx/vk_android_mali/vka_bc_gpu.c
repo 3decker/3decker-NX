@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Isolated GPU BCn compute decoder for Mali (M9B-1)
 #if defined(__ANDROID__)
+#include "vka_bc1alpha.h"   // 3DECKER-NX
 #include "vka.h"
 #include "vka_bc_gpu.h"
 #include "vka_bc_dec.h"
@@ -171,7 +172,7 @@ int vka_bc_gpu_dispatch(VkCommandBuffer cb, int nvn_format,
                         uint32_t width, uint32_t height, uint32_t depth,
                         uint32_t row_blocks, uint32_t slice_rows) {
     int pipe_idx = -1;
-    int vk_fmt = nvn_to_vk_bcn(nvn_format, &pipe_idx);
+    int vk_fmt = nvn_to_vk_bcn(bc1a_fmt(nvn_format, bc1a_on()), &pipe_idx);   // 3DECKER-NX: DM_VK_BC1_ALPHA
     if (!cb || vk_fmt == VK_FORMAT_UNDEFINED || !width || !height || !depth) return 0;
     if (!vka_bc_gpu_init()) return 0;
 
@@ -455,7 +456,7 @@ int vka_bc_gpu_selftest(void) {
                     }
                     if (max_diff > 4) { VRED("M9B-1 BC6H FAIL fmt=%#x %ux%ux%u max_diff=%d", nf, w, h, d, max_diff); fails++; }
                 } else {
-                    int is_bc1_rgb = (nf == 0x41 || nf == 0x45);
+                    int is_bc1_rgb = (nf == 0x41 || nf == 0x45) && !bc1a_on();
                     for (size_t i = 0; i < px_tot * 4u; i++) {
                         // Legacy CPU DecodeBc1 outputs A=0 on c0<=c1 idx=3 even for opaque BC1_RGB (0x41/0x45);
                         // Khronos BC1_RGB spec requires A=255.

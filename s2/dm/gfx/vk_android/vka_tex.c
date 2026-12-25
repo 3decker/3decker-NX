@@ -5402,7 +5402,8 @@ static void write_tex(int id, VkCommandBuffer cb, VkWriteDescriptorSet *w, VkDes
                   (unsigned long long)e->t.serial, why, (unsigned long long)im->serial, im->mode, im->gpu_owned);
     }
     im_unhold_locked(im);
-    if (im && e->img) { pthread_mutex_unlock(&g_tmu); vka_img_written(im, VKA_SUP_BIND); pthread_mutex_lock(&g_tmu); }   // an image registration: shaders write it (vka_tex_id_view)
+    // 3DECKER-NX: with DM_VK_IMG_REG_CPU=1 a linear texture is not marked (vka_wbfollow.h wbf_reg_writes)
+    if (im && e->img && wbf_reg_writes(img_wb_kind(im->par ? im->par : im), VKA_ENV("DM_VK_IMG_REG_CPU", 0) != 0)) { pthread_mutex_unlock(&g_tmu); vka_img_written(im, VKA_SUP_BIND); pthread_mutex_lock(&g_tmu); }   // an image registration: shaders write it (vka_tex_id_view)
     *ii = (VkDescriptorImageInfo){VK_NULL_HANDLE, view, VK_IMAGE_LAYOUT_GENERAL};
     *w = (VkWriteDescriptorSet){VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, .dstSet = g_set, .dstBinding = e->img ? 2 : 0, .dstArrayElement = (uint32_t)id, .descriptorCount = 1,
                                 .descriptorType = e->img ? VK_DESCRIPTOR_TYPE_STORAGE_IMAGE : VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, .pImageInfo = ii};

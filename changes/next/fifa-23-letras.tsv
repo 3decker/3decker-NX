@@ -1,0 +1,8 @@
+games	01001C8016B4E000
+kind	gráficos
+status	en prueba
+tier	todas
+es	Posible arreglo de las letras que faltan en los menús. Viene encendido («Arreglo de letras que faltan»). Falta comprobarlo en esta app.
+pt	Possível correção das letras que faltam nos menus. Já vem ligado («Correção de letras que faltam»). Falta confirmar neste app.
+en	Possible fix for letters missing in the menus. It is on by default («Missing letters fix»). Still to be checked in this app.
+source	game.tsv option DM_VK_IMG_REG_CPU (Peanuts Native pull request #3635, 260d122f)

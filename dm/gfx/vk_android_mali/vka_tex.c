@@ -49,6 +49,8 @@
 #include "vka_texcontent.h"   // PEANUTS: which first-sampled textures take their content from their storage, NVN2 and NVN1 (dm/host/tests/t_android_texcontent.c)
 #include "vka_texfollow.h"   // the follow rule: CPU-written textures for every game, kept off GPU-written storage (dm/host/tests/t_android_texfollow.c)
 #include "vka_wbfollow.h"
+#include "vka_bc1alpha.h"   // 3DECKER-NX
+#include "vka_finite.h"   // 3DECKER-NX
 #include "vka_bc_dec.h"
 #include "vka_bc_alias.h"
 #include "vka_bc_gpu.h"
@@ -75,6 +77,7 @@ uint64_t vka_frame(void);
 // ---------- Formats ----------
 typedef struct { VkFormat vk; uint8_t kind, srgb; } fmt_ent;
 static fmt_ent fmt_ent_of(int f) {
+    f = bc1a_fmt(f, bc1a_on());   // 3DECKER-NX: DM_VK_BC1_ALPHA, RGB_DXT1 with its one-bit alpha
 #define C(v) (fmt_ent){VK_FORMAT_##v, 0, 0}
 #define U(v) (fmt_ent){VK_FORMAT_##v, 1, 0}
 #define S(v) (fmt_ent){VK_FORMAT_##v, 2, 0}
@@ -3670,6 +3673,13 @@ VkImageView vka_rt_view(vka_img *im, VkFormat fmt, VkImageViewType type, VkImage
 
 // Guest storage → image: every level and layer deswizzled (block-linear) or copied by rows (LINEAR, pitch d.stride) into scratch memory, then one copy per piece
 static void upload_(vka_img *im, const tex_t *t, VkCommandBuffer cb, uint64_t *nbytes);
+// 3DECKER-NX: DM_VK_UPLOAD_FINITE=1 (live, default 0): vka_finite.h
+static int finite_on(uint32_t fmt) { return finite_fmt(fmt) && VKA_ENV("DM_VK_UPLOAD_FINITE", 0) != 0; }
+static void finite_log(const tex_t *t, uint64_t k) {
+    static _Atomic int n; static _Atomic uint64_t total; uint64_t all = atomic_fetch_add(&total, k) + k;
+    if (atomic_fetch_add(&n, 1) < 16) VLOG("upload of texture serial %llu %ux%u layers %u format %#x from its storage: %llu non-finite texels set to 0 (%llu in all so far; DM_VK_UPLOAD_FINITE)",
+                                           (unsigned long long)t->serial, t->d.width, t->d.height, t->L.layers ? t->L.layers : 1, t->d.format, (unsigned long long)k, (unsigned long long)all);
+}
 // Large block-linear uploads deswizzled on several threads (DM_VK_UPLOAD_MT, live: helper threads, default 3, 0 = on the calling thread only): a texture's pieces (each level
 // and layer) are cut into runs of block rows (nvn_deswizzle_rows, at least ~64 KB each) that the helpers and the calling thread take in turn; the copies are recorded after
 // all of them, in the same order as before. Only uploads of at least DM_VK_UPLOAD_MT_MIN bytes (default 256 KB): the first uploads of a level's textures came in loading
@@ -3713,15 +3723,17 @@ cut:;
     free(parts);
     // A piece that could not be deswizzled ends the upload there, as on the serial path: the pieces before it are copied, it and those after it are not
     if (fail) VRED_ONCE("texture serial %llu format %#x target %d: no CPU deswizzle", (unsigned long long)t->serial, d->format, d->target);
-    uint64_t bytes = 0;
+    uint64_t bytes = 0, nf = 0; int fin = finite_on(d->format);
     for (uint32_t i = 0; i < k; i++) {
         piece_t *q = &pc[i];
         if (atomic_load(&q->bad)) break;
+        if (fin) nf += finite_fix(d->format, q->s.ptr, q->pitch * q->by * q->z);
         VkBufferImageCopy c = {q->s.off, q->bx * f->bw, q->by * f->bh, {im->aspect, q->lv, q->ly, 1}, {0, 0, 0}, {q->w, q->h, q->z}};
         vk.vkCmdCopyBufferToImage(cb, q->s.buf, im->img, VK_IMAGE_LAYOUT_GENERAL, 1, &c);
         bytes += q->pitch * q->by * q->z;
     }
     free(pc);
+    if (nf) finite_log(t, nf);
     *nbytes = bytes;
     return 1;
 }
@@ -3889,6 +3901,7 @@ static void upload_(vka_img *im, const tex_t *t, VkCommandBuffer cb, uint64_t *n
                     }
                     static _Atomic int nz; if (zb && atomic_fetch_add(&nz, 1) < 64) VLOG("NaN scan: upload of serial %llu format %#x level %u layer %u: %llu of %llu blocks all zero (storage %p)", (unsigned long long)t->serial, d->format, lv, ly, (unsigned long long)zb, (unsigned long long)nb, (const void *)t->mem);
                 }
+                if (finite_on(d->format)) { uint64_t nf = finite_fix(d->format, s.ptr, piece); if (nf) finite_log(t, nf); }
                 VkBufferImageCopy c = {s.off, bx * f->bw, by * f->bh, {im->aspect, lv, ly, 1}, {0, 0, 0}, {w, h, z}};
                 vk.vkCmdCopyBufferToImage(cb, s.buf, im->img, VK_IMAGE_LAYOUT_GENERAL, 1, &c);
                 bytes += piece;
@@ -5325,7 +5338,8 @@ static void write_tex(int id, VkCommandBuffer cb, VkWriteDescriptorSet *w, VkDes
     }
     im_unhold_locked(im);
     // PEANUTS: t_no_wr_stamp: the slot is written whenever it is made or dirtied again (redirty_ids after an eviction), not when a shader writes the image, so it counts no redraw
-    if (im && e->img) { pthread_mutex_unlock(&g_tmu); t_no_wr_stamp = 1; vka_img_written(im); t_no_wr_stamp = 0; pthread_mutex_lock(&g_tmu); }   // an image registration: shaders write it (vka_tex_id_view)
+    // 3DECKER-NX: with DM_VK_IMG_REG_CPU=1 a linear texture is not marked (vka_wbfollow.h wbf_reg_writes)
+    if (im && e->img && wbf_reg_writes(img_wb_kind(im->par ? im->par : im), VKA_ENV("DM_VK_IMG_REG_CPU", 0) != 0)) { pthread_mutex_unlock(&g_tmu); t_no_wr_stamp = 1; vka_img_written(im); t_no_wr_stamp = 0; pthread_mutex_lock(&g_tmu); }   // an image registration: shaders write it (vka_tex_id_view)
     *ii = (VkDescriptorImageInfo){VK_NULL_HANDLE, view, VK_IMAGE_LAYOUT_GENERAL};
     *w = (VkWriteDescriptorSet){VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, .dstSet = g_set, .dstBinding = e->img ? 2 : 0, .dstArrayElement = (uint32_t)id, .descriptorCount = 1,
                                 .descriptorType = e->img ? VK_DESCRIPTOR_TYPE_STORAGE_IMAGE : VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, .pImageInfo = ii};
@@ -6440,7 +6454,7 @@ static void mali_bc_alias_ordered_locked(VkCommandBuffer cb, const bc_ent *ent, 
                             continue;
                         }
                         if ((uint64_t)r->dst_sz > peak_dst_sz) peak_dst_sz = (uint64_t)r->dst_sz;
-                        int dec_rc = vka_bc_decode_alias(dst->d.format, hb.p + r->cpu_off, s.ptr,
+                        int dec_rc = vka_bc_decode_alias(bc1a_fmt(dst->d.format, bc1a_on()), hb.p + r->cpu_off, s.ptr,
                                                          r->px.w, r->px.h, dst_snorm);
                         if (dec_rc) {
                             atomic_fetch_add_explicit(&g_bc_alias.fallback[BC_ALIAS_FORMAT], 1, memory_order_relaxed);
@@ -6625,7 +6639,7 @@ static void mali_bc_alias_sync_locked(VkCommandBuffer cb, vka_img *src, vka_img 
                 size_t band_dst_sz = (size_t)mw[l] * ph * (size_t)dst_bpp;
                 vka_span s;
                 if (!vka_scratch(band_dst_sz, 16, &s)) break;
-                vka_bc_decode_alias(dst->d.format, src_base + (size_t)by0 * msw[l] * src->f.bpb, s.ptr, mw[l], ph, dst_snorm);
+                vka_bc_decode_alias(bc1a_fmt(dst->d.format, bc1a_on()), src_base + (size_t)by0 * msw[l] * src->f.bpb, s.ptr, mw[l], ph, dst_snorm);
                 bc_in_total += band_src_sz;
                 bc_out_total += band_dst_sz;
                 VkBufferImageCopy bic = {s.off, 0, 0, {dst->aspect, l, ly, 1}, {0, (int32_t)py0, 0}, {mw[l], ph, 1}};

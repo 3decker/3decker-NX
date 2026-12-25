@@ -43,3 +43,10 @@ option	DM_VK_PSO_DRAW_ONLY	Prepare shaders from gameplay	Prepare programs learne
 recommend	any	pso_async=off
 # README.md, Shader preparation: compiling unused shader pairs exhausted memory on the author's phone
 recommend	any	option.DM_VK_PSO_DRAW_ONLY=on
+
+# ---- Graphics ----
+# 3DECKER-NX: Side Order's reflection cube array is uploaded from storage that holds NaN texels. Measured by the author of Peanuts Native c01eb212 on an AYN Thor with version
+# 12.0.0 (3,541 texels, the blotches gone), not in this app. vka_finite.h, README.md
+option	DM_VK_UPLOAD_FINITE	Black blotches fix	For black blotches on shiny surfaces and in the sky: clears invalid values from the reflection textures. On by default for this game. Still to be checked in this app. Restart the game to apply.	restart
+# README.md, first note: measured by the author of the change in Side Order on an AYN Thor, not in this app
+recommend	any	option.DM_VK_UPLOAD_FINITE=on

@@ -47,6 +47,12 @@ recommend	any	option.DM_VK_WORKER_OFF=on
 # a player option: untested in this replay, README.md
 option	DM_VK_TBUF_RUNS	Split buffer fix	Copies buffer textures whose memory lies in several pieces one piece at a time, so meshes and characters that read them are not left without data. Untested. Restart the game to apply.	restart
 
+# 3DECKER-NX: index buffers in several pieces of a sparse virtual pool: such a draw was skipped, or read past its first piece when indirect (DM_VK_IB_VWIN, vka_mem.c
+# vka_vwin_index). Polar found the need on this game and copies them together; that these are the objects missing on a player's phone is not known. README.md
+option	DM_VK_IB_VWIN	Missing objects fix	For objects that are not drawn: also draws those whose geometry lists lie in several pieces of memory. Needs a driver with sparse memory, and does nothing without it. On by default for this game. Untested. Restart the game to apply.	restart
+# README.md, In testing: objects missing: not run on a phone; it acts only on draws that were skipped or cut
+recommend	any	option.DM_VK_IB_VWIN=on
+
 # ---- Shaders ----
 # All NVN programs are in the root ShaderDataNVN.bin: repeated GPUCODEONLY code-only blobs whose control
 # sections pair with the code area ending four bytes before each (graphics headed, compute headerless).

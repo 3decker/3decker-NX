@@ -190,6 +190,17 @@ Turnip told by its own Vulkan driver ID (Readiness.java, Recommend.java, their t
 A released movie slot looks for a ready H.264 picture again (hle_movie.c in both hosts, t_movie_avc.c): Peanuts Native be8b283c by Filip722, GPL-3.0
 nnMain entered with argc and argv (dm/host/main.c, s2/dm/host/main.c): Peanuts Native 7dc3d214 by MushishiXian, GPL-3.0
 A texture initialized again leaves the list of followed textures (s2/dm/gfx/nvn/hle_nvn.c, vka_tex.c mtl_tex_release): Peanuts Native 25ea87c6 by thehobbit85, GPL-3.0
+A linear texture registered as an image is not taken for a GPU write (vka_wbfollow.h, vka_tex.c in the three graphics trees, DM_VK_IMG_REG_CPU, their test):
+Peanuts Native's open pull request #3635, 260d122f by pd-phuc, GPL-3.0
+RGB_DXT1 textures with their one-bit alpha (vka_bc1alpha.h in dm/gfx/vk_android and dm/gfx/vk_android_mali, DM_VK_BC1_ALPHA, its test): Peanuts Native's open pull
+request #2798, 7b6f1e3a by aaron4567891-prog, GPL-3.0
+Non-finite texels of float textures uploaded from storage go in as 0 (vka_finite.h and vka_tex.c in dm/gfx/vk_android and dm/gfx/vk_android_mali, DM_VK_UPLOAD_FINITE,
+their test): Peanuts Native's open pull request #3609, c01eb212 by Yusfft, GPL-3.0; the cause was found by nxnative d75a2157a (https://github.com/seedds/nxnative,
+by seedds with RobiiAragon), under the MIT notice preserved below (Copyright (c) 2026 seedds)
+Images of buffer textures follow the frame of the submission being replayed (vka_tbuf.c, vka_tbuf.h, vka_exec.c, vka_draw.c in dm/gfx/vk_android and
+dm/gfx/vk_android_mali, their test): Peanuts Native's open pull request #1972, fbed39ad by Allanaire Tapion, GPL-3.0
+Index buffers in several pieces of a virtual pool (vka_vwidx.h, vka_vwin_index in vka_mem.c, DM_VK_IB_VWIN): the need was found by Polar
+(https://github.com/hidayat077/Polar, MIT) on Immortals Fenyx Rising; the code is 3decker-NX's, on Peanuts Native's sparse windows (GPL-3.0)
 HOME button protection kept per npad (dm/host/hle_hid.c, t_hid.c): Peanuts Native 358f3aa4 (pull request #3583) by Filip722, GPL-3.0; the Joy-Con pair for a game without
 full-key support (the same files): Peanuts Native's open pull request #2249, 238839b6 by Steven (stiben7), GPL-3.0
 Swipe on the right stick by the finger's speed (StickFloat.java, TouchControls.java, their test): Peanuts Native abf27483 by thehobbit85, GPL-3.0

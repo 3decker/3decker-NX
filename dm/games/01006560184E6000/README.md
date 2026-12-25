@@ -41,6 +41,16 @@ Not tried in 3decker-NX yet. Peanuts Native's open pull request #2797 (6880b478d
 
 **Steady videos** (`DM_VK_VIDEO_SETTLE=1`, on by default for this game only) holds a submission up to 8 ms after the game made it, only within 250 ms of a copied video plane, and copies a plane again when the CPU wrote into it meanwhile. The hold ends early when the game waits for that work. Fights and menus are not held. To check: the intro and a story video with it on and off, their frame rate (the author saw 42-54 fps with a hold that did not end early), and the log's `submissions held` line.
 
+## The bars at the bottom (not yet tried here)
+
+Peanuts Native's pull request #2798 (7b6f1e3a) found that the meter bars sample
+RGB_DXT1 textures with transparent texels, which Vulkan's BC1_RGB reads as opaque
+black: a black background, flashing, and a block above the bar. An earlier build of
+it showed them right on an AYN Thor (Turnip) with version 1.29.0; this profile is
+1.0.0. `DM_VK_BC1_ALPHA` (**Meter bar fix**, on by default for this game only) does
+the same. No preparation is needed again. To check: a story fight with it on and off,
+and that no other picture gained holes.
+
 ## Open
 
 - First boot, memory keys, frame rate cap and game speed (fighting games usually step by frame), Bink movies, both drivers.
