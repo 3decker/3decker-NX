@@ -2,7 +2,6 @@
 pictures. The pure-Java part runs on the JVM (skipped without a JDK); the wiring, the picker, the pictures' size, the texts' rows and the Worker's route are
 read from the source."""
 import shutil
-import subprocess
 import tempfile
 import unittest
 import sys
@@ -92,8 +91,6 @@ class Source(unittest.TestCase):
         self.assertIn('labels: ["otro-emulador"]', w)
         self.assertIn('export const BRANCH = "adjuntos";', w)
         self.assertIn('export const IMAGE_MAX = 700 * 1024;', w)
-        p = (WORKER / 'worker.js.patch').read_text(encoding='utf-8')
-        self.assertIn('+    if (url.pathname === "/other" && req.method === "POST") return otherReport(req, env, REPO, { json, overLimit, plain, quiet, reportKey });', p)
 
     def test_rows(self):
         for l in ('es', 'pt'):

@@ -95,9 +95,6 @@ class Source(unittest.TestCase):
         self.assertRegex(w, r'TOPICS = \{\s*start: .*\s*prepare: .*\s*performance: .*\s*controls: .*\s*consoles: .*\s*other: ')
         for k, _ in re.findall(r'\{"(\w+)", "([^"]+)"\}', self.pure):   # every topic the app sends is one the Worker knows
             self.assertRegex(w, r'\n  %s: "' % k)
-        p = (WORKER / 'worker.js.ask.patch').read_text(encoding='utf-8')
-        self.assertIn('+    if (url.pathname === "/ask" && req.method === "POST") return ask(req, env, REPO, { json, overLimit, plain, quiet, reportKey, github, keepContact, contactNote: CONTACT_NOTE });', p)
-        self.assertIn('+  let body = (asked === "question" ? REPLY_HEADING : ANSWER_HEADING)', p)
 
     def test_rows(self):
         for l in ('es', 'pt'):

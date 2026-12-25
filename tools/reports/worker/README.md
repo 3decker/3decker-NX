@@ -1,19 +1,21 @@
+The reports Worker's source lives in the reports repository (`3decker/3decker-NX-reports`, folder `worker/`). The files here are the parts written with the
+app: each `.js` goes beside `worker.js` there, and each `worker.js.*.patch` left here (`twice`, `opinion`, `hit`, `news`, in that order) has the lines
+that wire it in and that repository's public `main` does not have yet; they were made on its later commits, so they may not apply to `main` as it is.
+The patches of `/other`, `/ask`, `/request`, `continues`, `/community.tsv` and the compatibility page's history are in that `main` since 2026-12-23,
+so they are not kept here any more (this repository's git history has them).
+
 # Reports Worker: Report from another emulator (`/other`, app 1.6.2+)
 
-The reports Worker's source lives in the reports repository (`3decker/3decker-NX-reports`, folder `worker/`). These files are the part made for
-the app's **Settings › Help › Report from another emulator** (`OtherEmuReport.java`), to be copied there:
+For the app's **Settings › Help › Report from another emulator** (`OtherEmuReport.java`):
 
-- `otheremu.js`: the route `POST /other` (copy beside `worker.js`).
-- `worker.js.patch`: the three lines that wire it into `worker.js` (`git apply tools/.../worker.js.patch` from the reports repository's root, or by hand).
+- `otheremu.js`: the route `POST /other`.
 - `otheremu.test.mjs`: its tests, `node --test otheremu.test.mjs` beside `otheremu.js`.
 
-## Deploying (the owner)
+## What it needs
 
-1. Copy `otheremu.js` and `otheremu.test.mjs` into `3decker-NX-reports/worker/`, apply `worker.js.patch` to `worker/worker.js`.
-2. Cloudflare: the Worker `3decker-nx-reports` → *Edit code* → add the file `otheremu.js` beside `worker.js`, paste the new `worker.js` → *Deploy*.
-3. GitHub token (`GITHUB_TOKEN`): the fine-grained token also needs **Contents: Read and write** on `3decker-NX-reports` (pictures and big logs are
+- GitHub token (`GITHUB_TOKEN`): the fine-grained token also needs **Contents: Read and write** on `3decker-NX-reports` (pictures and big logs are
    committed to the branch `adjuntos`). Without it the issue still opens, saying the pictures could not be saved.
-4. Optional: make the labels `otro-emulador` and `no-arranca` beforehand (GitHub makes them on first use otherwise), and the branch `adjuntos`
+- Optional: make the labels `otro-emulador` and `no-arranca` beforehand (GitHub makes them on first use otherwise), and the branch `adjuntos`
    (the Worker makes it from the default branch the first time).
 
 Nothing new is paid for: it uses the same free Worker, KV limits (pool `other`, 10 a sender a day) and GitHub.
@@ -35,19 +37,11 @@ For the app's **Settings › Help › Ask the developer** (`AskDev.java`, `AskDe
 
 - `askdev.js`: the route `POST /ask` (it replaces the `ask` function that was inside `worker.js`; the web help chat's requests work as before) and
   what `/followup/check` shows (`asksFor`, `pickAsk`). Copy beside `worker.js`.
-- `worker.js.ask.patch`: the changes to `worker.js` (on top of the `/other` patch, which the reports repository already has): the `/ask` route
-  calls `askdev.js`, `question()` uses `pickAsk`, `POST /followup` takes replies on `pregunta` issues, `github()` takes a method (PATCH).
 - `askdev.test.mjs`: its tests. Beside `worker.js` (the reports repository) all of them run; here the three that need `worker.js` are skipped.
 - `otheremu.js`: `scrubLog`'s e-mail pattern bounded (a long token without spaces took seconds of CPU; a Worker has milliseconds).
 
-## Deploying (the owner)
-
-1. Copy `askdev.js`, `askdev.test.mjs` and `otheremu.js` into `3decker-NX-reports/worker/`, then from that repository's root
-   `git apply <3decker-NX>/tools/reports/worker/worker.js.ask.patch`. Check: `node --test worker/askdev.test.mjs worker/otheremu.test.mjs`.
-2. Cloudflare: the Worker `3decker-nx-reports` → *Edit code* → add the file `askdev.js` beside `worker.js` (the modules are then `worker.js`,
-   `help.js`, `compat.js`, `history.js`, `upstream.js`, `otheremu.js`, `askdev.js`), paste the new `worker.js` and `otheremu.js` → *Deploy*.
-3. Nothing else: no new secret or binding (it uses `FOLLOWUP_SECRET`, `GITHUB_TOKEN` with Issues: Read and write, and the `LIMITS` KV pool `ask`).
-   GitHub makes the label `app` on first use.
+It needs no secret or binding of its own (it uses `FOLLOWUP_SECRET`, `GITHUB_TOKEN` with Issues: Read and write, and the `LIMITS` KV pool `ask`).
+GitHub makes the label `app` on first use.
 
 ## What it does
 
@@ -68,19 +62,12 @@ For the app's **Request this game** (`GameRequest.java`, `GameRequestUi.java`): 
 **Not supported yet** card in All consoles, on the game page of a Library game with no profile, and on the Switch 2 side's Not a tested game sheet.
 
 - `request.js`: the routes `POST /request` and `GET /request/count?id=<title ID>`. Copy beside `worker.js`.
-- `worker.js.request.patch`: the lines that wire it into `worker.js` (on top of the `/other` and `/ask` patches, which the reports repository has).
 - `request.test.mjs`: its tests, `node --test request.test.mjs` beside `request.js` (no `worker.js` needed).
 
-## Deploying (the owner)
+It needs `GITHUB_TOKEN` with Issues: Read and write, `FOLLOWUP_SECRET` and the `LIMITS` KV: pool `request`, 10 a sender a day;
+`req:id:<title ID>` keeps each game's issue and count, `req:seen:<title ID>:<hash>` counts a phone once, for a year.
 
-1. Copy `request.js` and `request.test.mjs` into `3decker-NX-reports/worker/`, then from that repository's root
-   `git apply <3decker-NX>/tools/reports/worker/worker.js.request.patch`. Check: `node --test worker/request.test.mjs`.
-2. Cloudflare: the Worker `3decker-nx-reports` → *Edit code* → add the file `request.js` beside `worker.js`, paste the new `worker.js` → *Deploy*.
-3. Nothing else: no new secret or binding (`GITHUB_TOKEN` with Issues: Read and write, `FOLLOWUP_SECRET`, the `LIMITS` KV: pool `request`, 10 a
-   sender a day; `req:id:<title ID>` keeps each game's issue and count, `req:seen:<title ID>:<hash>` counts a phone once, for a year).
-   Optional: make the label `pedido-juego` beforehand (GitHub makes it on first use otherwise).
-
-Until it is deployed the app's send fails (404) and the app offers the prefilled GitHub form instead; the count line stays hidden.
+When the route does not answer, the app offers the prefilled GitHub form instead and the count line stays hidden.
 
 ## What it does
 
@@ -98,18 +85,8 @@ For the report form's **Is this the same problem as your report #N?** (`Feedback
 for **Does it work now?** (`WorksNow.java`, 1.8.0+): the app sends the earlier report's number as `continues` with the report.
 
 - `continues.js`: what `/report` does with it. Copy beside `worker.js`.
-- `worker.js.continues.patch`: the lines in `worker.js`'s `/report` (on top of the `/other`, `/ask` and `/request` patches, which the reports repository has).
 - `askdev.js`: `APP_POSTS` also leaves out the link comment, so it is never shown to a player as the developer's question.
 - `continues.test.mjs`: its tests. Beside `worker.js` (patched) all of them run; here the three that need `worker.js` are skipped.
-
-## Deploying (the owner)
-
-1. Copy `continues.js`, `continues.test.mjs` and `askdev.js` into `3decker-NX-reports/worker/`, then from that repository's root
-   `git apply <3decker-NX>/tools/reports/worker/worker.js.continues.patch`. Check: `node --test worker/continues.test.mjs worker/askdev.test.mjs`.
-2. Cloudflare: the Worker `3decker-nx-reports` → *Edit code* → add the file `continues.js` beside `worker.js`, paste the new `worker.js` and `askdev.js` → *Deploy*.
-3. Nothing else: no new secret or binding. Optional: make the label `continuacion` beforehand (GitHub makes it on first use otherwise).
-
-Until it is deployed the Worker ignores the field: the report is opened as before, unlinked.
 
 ## What it does
 
@@ -128,14 +105,10 @@ after that the new report still says "Continúa #N" but no comment is posted. A 
 
 For **Settings › Help › Does my game work?** (`GameFinder.java`, `CompatList.java`). The APK carries a snapshot (`assets/3decker-nx/community.tsv`,
 written at release by `tools/compat/community.py fetch`); with this route the app takes a newer one at most once a day, while the list's
-**Update players' reports** switch is on. Until it is deployed the app gets a 404, ignores it and keeps the snapshot.
+**Update players' reports** switch is on. Without an answer it keeps the snapshot.
 
 - `community.js`: the route (copy beside `worker.js`). Same columns and rules as `community.py`; a report without a title ID is kept by console and
   name, and the old `compatibility` issues of 3decker-NX are not read.
-- `worker.js.community.patch`: the import and the route (`git apply` from the reports repository's root; it applies on top of `/request`).
-
-Deploy: copy `community.js`, apply the patch, then in Cloudflare add `community.js` and paste the new `worker.js` → *Deploy*. It needs nothing new (the
-same `GITHUB_TOKEN`, read only; one GitHub listing an hour thanks to the cache). Not tested with node on the dev PC (no node there).
 
 ## Players' names and the same report twice (after 1.7.0)
 
