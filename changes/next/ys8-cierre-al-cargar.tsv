@@ -1,0 +1,10 @@
+games	01007F200B0C0000
+kind	estabilidad
+status	en prueba
+tier	todas
+rebuild	sí
+reports	895 901 1024
+es	El juego no debería cerrarse al cargar una zona, a veces a los 12 minutos y a veces más tarde: un hilo del juego tomaba un trabajo de una lista vacía. El arreglo viene de nx2android, que vio el mismo cierre. Pide una actualización rápida del juego preparado; los sombreadores se conservan. Todavía no se ha probado en 3decker-NX.
+pt	O jogo não deve mais fechar ao carregar uma área, às vezes aos 12 minutos e às vezes mais tarde: uma thread do jogo pegava um trabalho de uma lista vazia. A correção vem do nx2android, que viu o mesmo fechamento. Pede uma atualização rápida do jogo preparado; os shaders são mantidos. Ainda não foi testado no 3decker-NX.
+en	The game should no longer close while loading an area, sometimes after 12 minutes and sometimes later: a thread of the game took a job from an empty list. The fix comes from nx2android, which met the same crash. Asks for a quick update of the prepared game; the shaders are kept. Not tried in 3decker-NX yet.
+source	patches.tsv (nx2android 2c020112, MIT)
