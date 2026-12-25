@@ -554,6 +554,7 @@ DM_VK_MALI_GW_ROW_OPT	developer	Graphics			text			both
 DM_VK_MALI_GW_ROW_OPT2	developer	Graphics			text			both						
 DM_VK_MALI_HOST_CACHED	developer	Memory			text			both						
 DM_VK_MALI_INTERVAL_CACHE	developer	Memory			text			both						
+DM_VK_MALI_INVAL_BSEARCH	developer	Graphics			text		1	both						
 DM_VK_MALI_KEEP_RTVIEW	developer	Graphics			text		1 with Arm's driver, 0 with others	both						
 DM_VK_MALI_NO_AFBC	developer	Graphics			text		1 with Arm's driver, 0 with others	both						
 DM_VK_MALI_OPT_SCOPE	developer	Graphics			text			both						
