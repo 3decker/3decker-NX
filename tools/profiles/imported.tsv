@@ -1,0 +1,46 @@
+# Profiles brought from other open projects by import_profile.py (its help says what each column is for). ran: who made it, where it ran, in the author's words; en, es, pt: a line for players;
+# reports: request numbers; tested: where it ran with this app, empty while nobody has run it.
+id	switch	source	authors	sdk	engine	date	reports	ran	en	es	pt	tested
+0100307018934000	1	kits	marcinsz89	14.3.0	Unity 2020.3.36f1 IL2CPP, FMOD	2026-12-24		AYN Thor (Snapdragon 8 Gen 2), Turnip T31 and Qualcomm's driver: about 15 minutes, 30 fps				
+0100DCD01525A000	1	kits	ydorb-design, Gh107	14.3.0	Atlus in-house (CRI middleware)	2026-12-24		AYN Thor (Snapdragon 8 Gen 2): 12 minutes with Turnip and 10 with Qualcomm's driver, 60 fps				
+01003B0012DC2000	1	kits	ydorb-design	10.4.1	Unity 2019.4.10f1 IL2CPP, FMOD	2026-12-24		AYN Thor (Snapdragon 8 Gen 2), Turnip 27.0.0-R2: 12 minutes from a new game, 30 fps				
+0100E5E01C098000	1	kits	boomerkuigi	17.5.3	Unity 2022.3.16f1 IL2CPP, FMOD	2026-12-24		OnePlus 13s (Adreno 830) and Galaxy Tab S9 Ultra, Turnip	Recommended with a Turnip driver: its author saw blocks on the screen with Qualcomm's own.	Recomendado con un driver Turnip: con el de Qualcomm se veían bloques en la pantalla.	Recomendado com um driver Turnip: com o da Qualcomm apareciam blocos na tela.	
+0100092021C80000	1	kits	delusional-png	19	Crystal Dynamics' Foundation engine	2026-12-24		OnePlus Pad 2 (Adreno 750): 34 minutes with Turnip 27.0.0-R2 and 31 with Qualcomm's driver, 30 fps				
+0100781020710000	1	kits	marcinsz89	19.3.15	Unity 2022.3.62f3 IL2CPP	2026-12-24		AYN Thor (Snapdragon 8 Gen 2): 11 minutes, 60 fps				
+0100E67012924000	1	kits	mrsnicoleahall	15.3.0	REDengine 3 (Saber Interactive port), Havok, Wwise	2026-12-24		AYN Thor (Snapdragon 8 Gen 2), Turnip 27.0.0-R2: 38 minutes, only the first room of Kaer Morhen, 60 fps	This is the US edition, apart from the European one; add its three DLC too. It has only been played with a Turnip driver.	Es la edición de Estados Unidos, distinta de la europea; añade también sus tres DLC. Solo se jugó con un driver Turnip.	É a edição dos Estados Unidos, diferente da europeia; adicione também os três DLCs. Só foi jogada com um driver Turnip.	
+010009E0263CA000	1	kits	marcinsz89	21.4.4	Unity 6000.3.12f1 IL2CPP, FMOD	2026-12-24		AYN Thor (Snapdragon 8 Gen 2), Turnip T31: 12 minutes				
+01000B202041A000	1	kits	ridhanwara	17.5.6	Unity IL2CPP, FMOD, NintendoSDK_movie	2026-12-24		Galaxy S23 (8 GB): 31 minutes with Qualcomm's driver and 10 with Turnip, 30 fps				
+01001B90277BE000	1	kits	marcinsz89	20.5.28	Unity 6000.0.64f1 IL2CPP, FMOD	2026-12-24		AYN Thor (Snapdragon 8 Gen 2), Turnip: 14 minutes				
+010030B01DC52000	1	kits	marcinsz89	20.5.27	Unity 6000.0.61f1 IL2CPP, FMOD	2026-12-24		AYN Thor (Snapdragon 8 Gen 2): 11 minutes, 60 fps				
+010049901D704000	1	kits	ling-ran	15.3.2	Unity 2021.3.18f1 IL2CPP, FMOD	2026-12-24		Galaxy Tab S9+: 15 minutes, 30 fps				
+010038E011940000	1	kits	Delete228	10.4.0	SEGA, CRIWARE	2026-12-24		AYN Thor (Snapdragon 8 Gen 2), Turnip 27.0.0-R2: 10 minutes of Tetris Marathon, 60 fps				
+01003EF007ABA000	1	kits	Filip722	4.5.0	Telltale Tool	2026-12-24		AYN Thor (Snapdragon 8 Gen 2): 33 minutes, 60 fps				
+0100273018D70000	1	kits	Filip722	15.3.0	Unreal Engine 4, FMOD	2026-12-24		AYN Thor (Snapdragon 8 Gen 2), Turnip 27.0.0-R2: the first missions, 30 fps				
+010091B022A8A000	1	kits	Filip722	20.5.28	Unreal Engine 4, FMOD	2026-12-24		AYN Thor (Snapdragon 8 Gen 2), Turnip 27.0.0-R2: the first level, 30 fps				
+01009FB0172F4000	1	kits	Filip722	14.3.0	Unreal Engine 4	2026-12-24		AYN Thor (Snapdragon 8 Gen 2), Turnip 27.0.0-R2: the first world, 30 fps				
+0100E46006708000	1	nxnative	seedds	18.3.5	Unity 2021.3.44f1 IL2CPP, FMOD	2026-12-24		a new medium world, 60 fps				
+010089A0197E4000	1	nxnative	seedds	19.3.13	Unity 6000.0.36f1 IL2CPP, FMOD	2026-12-24		a run of Mad Forest to its Game Over, 60 fps				
+01009D60076F6000	1	nxnative	seedds	4.5.0	Unity 2017.4.3f1 IL2CPP, Wwise	2026-12-24		the Breach, 60 fps; no combat				
+0100B31015AF8000	1	nxnative	seedds	12.3.6	Unity 2019.4.29f1 IL2CPP, Wwise	2026-12-24		the opening, up to walking outside the headquarters				
+01007DA0134C0000	1	nxnative	seedds	16.2.0	Unity 2020.3.47f1 IL2CPP, FMOD	2026-12-24		the opening shore and its tutorial, 60 fps				
+010070201D1BA000	1	nxnative	seedds	20.5.21	Unity 6000.0.59f2 IL2CPP, FMOD	2026-12-24		a new world, saved and opened again				
+0100A21017C42000	1	nxnative	seedds	16.2.4	Unity 2020.3.48f1 IL2CPP, FMOD	2026-12-24		five minutes, up to the opening beach				
+010088501B8F2000	1	nxnative	seedds	19.3.13	Unity 2022.3.55f1 IL2CPP, FMOD, NintendoSDK_movie	2026-12-24		the opening beach and its first fights, and the save opened again				
+01008C50239BE000	1	nxnative	seedds	20.5.17	Unity 6000.0.52f1 IL2CPP, FMOD	2026-12-24		the first lawn, 60 fps				
+0100B87017D94000	1	nxnative	seedds	14.3.0	Unity 2020.3.36f1 IL2CPP, FMOD	2026-12-24		the first planet of the story				
+01002D601ADBA000	1	nxnative	seedds	18.3.2	Unity 2022.3.47f1 IL2CPP, CRIWARE, FMOD	2026-12-24		the opening, up to the training hall				
+01001D301B83A000	1	nxnative	seedds	18.3.2	Unity 2022.3.50f1 IL2CPP, Wwise	2026-12-24		the opening forest, 60 fps				
+0100DC300AC78000	1	nxnative	seedds	5.5.0	Unity 2017.4.12f1 IL2CPP, FMOD	2026-12-24		about a minute in Ninja Village, 60 fps				
+0100FCF002A58000	1	nxnative	seedds	18.3.5	Unity 2021.3.45f1 IL2CPP, Wwise	2026-12-24		the local lobby and the choice of character; no match				
+010010A00A95E000	1	nxnative	seedds	6.4.0	Unity 2018.2.17f1 IL2CPP, FMOD	2026-12-24		its first level, 60 fps				
+0100026016320000	1	nxnative	seedds	14.3.0	Unity 2019.4.39f1 IL2CPP, FMOD	2026-12-24		four minutes, up to the school tutorial				
+01007B5017A12000	1	nxnative	seedds	13.3.2	Unreal Engine 4.26.2, Wwise	2026-12-24		the opening courtyard, 60 fps; no combat				
+010063B012DC6000	1	nxnative	seedds	9.3.1	Unreal Engine 4.23, CRIWARE	2026-12-24		the opening, up to the school, 60 fps				
+01002FC00412C000	1	nxnative	seedds	3.5.1	Unreal Engine 4	2026-12-24		Six's opening room				
+040023502410A000	2	nxnative	seedds	20.5.7	Unreal Engine 5, Wwise, Bink 2, Oodle, DLSS	2026-12-24		the opening and its calibration sequence, 30 fps				
+04005550254B8000	2	nxnative	seedds	20.5.14	Koei Tecmo's Katana Engine / KTGL, DLSS, NintendoSDK_movie	2026-12-24		the opening forest, 60 fps				
+0400617024E42000	2	nxnative	seedds	20.5.14	Koei Tecmo's Katana Engine / KTGL, DLSS, NintendoSDK_movie	2026-12-24		the opening village				
+04003FB022F4E000	2	nxnative	seedds	19.3.7	Unity 6000.0.28f1 IL2CPP, CRIWARE, FMOD	2026-12-24		the opening, up to the training hall				
+040097F018538001	2	nxnative	seedds	20.5.14	Unity 6000.0.52f1 IL2CPP, FMOD	2026-12-24		the opening, up to the first dive				
+0400A00019DE0000	2	nxnative	seedds	20.5.15	Supergiant Games' engine, FMOD	2026-12-24		the first rooms, and the save opened again				
+0400839022642001	2	nxnative	seedds	20.5.24	Unity 6000.3.7f1 IL2CPP, FMOD	2026-12-24		the opening forest				

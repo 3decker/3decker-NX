@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""import_profile.py on made-up profiles: what it changes, what it leaves, and that every imported game is on its lists. Run: python -I tools/profiles/test_import_profile.py"""
+import sys, unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import import_profile as t
+
+ROW = {'id': '0100000000000AAA', 'switch': '1', 'source': 'nxnative', 'authors': 'someone', 'sdk': '1', 'engine': 'Unity 1', 'date': '2026-01-01', 'reports': '', 'ran': 'the menu',
+       'en': '', 'es': '', 'pt': '', 'tested': ''}
+GAME = ('# A game\n\nname\tA game\nbuild\tv65536\t1.0.1\tmain=0\npackage\tv65536\nzip_store\t.a:.metallib:.b\nmem_reserve\t0x140000000\nmem_alias\t0x118000000\nsys_resource\t0x1000000\n'
+        '# the frame limit\nfps_target\t60\ndepth_mode\tzero\n')
+
+
+class Import(unittest.TestCase):
+    def test_a_unity_profile_of_nxnative(self):
+        g = t.game_tsv(ROW, GAME, 'abcdef12').splitlines()
+        self.assertEqual(g[0], '# A game'); self.assertIn('nxnative abcdef12', g[1]); self.assertIn('zip_store\t.a:.b', g)
+        self.assertIn('mem_reserve\t0x180000000', g); self.assertIn('mem_alias\t0x158000000', g)
+        self.assertFalse([l for l in g if l.startswith('fps_target') or l == '# the frame limit']); self.assertIn('depth_mode\tzero', g)
+
+    def test_others_keep_their_values(self):
+        for r in (dict(ROW, engine='Unreal Engine 4'), dict(ROW, source='kits')):
+            g = t.game_tsv(r, GAME, 'abcdef12').splitlines()
+            for l in ('fps_target\t60', 'mem_alias\t0x118000000', 'mem_reserve\t0x140000000', '# the frame limit'): self.assertIn(l, g)
+
+    def test_the_note_says_not_tested(self):
+        text = t.readme(ROW, '# A game\n\n[a](../../../docs/no-page.md#x) [b](game.tsv) [c](https://x.y/z)\n', GAME, 'abcdef12')
+        self.assertIn('not yet tested in 3decker-NX', text); self.assertIn('never run on Android', text); self.assertIn('the update 1.0.1 (`v65536`)', text)
+        self.assertIn('[a](https://github.com/seedds/nxnative/blob/main/docs/no-page.md#x) [b](game.tsv) [c](https://x.y/z)', text)
+
+    def test_a_table_gets_a_row_once(self):
+        s = 'x\n| Game | Title ID |\n|---|---|\n| [A](a) | `1` |\n\n| other |\n'
+        out = t.table_row(s, '2', '| [B](b) | `2` |', '| Game | Title ID')
+        self.assertEqual(out, s.replace('`1` |\n', '`1` |\n| [B](b) | `2` |\n')); self.assertEqual(t.table_row(out, '2', 'no', '| Game | Title ID'), out)
+
+    def test_every_imported_game_is_on_its_lists(self): self.assertEqual(t.problems(), [])
+
+
+if __name__ == '__main__': unittest.main()

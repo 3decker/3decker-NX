@@ -569,6 +569,42 @@ One row per profile; the notes are each profile's `README.md`.
 | [BOXBOY! + BOXGIRL!](010018300D006000/README.md) | `010018300D006000` | 1.0.1 | 6.4.2 | Unity 2017.4 IL2CPP, FMOD; profile from nxnative #3611, untested here | NVN |
 | [NINJA GAIDEN 3: Razor's Edge](01002AF014F4C000/README.md) | `01002AF014F4C000` | 1.0.1 | 10.4.1 | Team Ninja's KTGL, KTSL; profile from nxnative, untested here | NVN |
 | [Minecraft Dungeons](01006C100EC08000/README.md) | `01006C100EC08000` | 1.17.0.0 | 7.7.0 | Unreal Engine 4.22; profile from peanuts-kits #77, untested here | NVN |
+| [SIGNALIS](0100307018934000/README.md) | `0100307018934000` | 1.4 | 14.3.0 | Unity 2020.3.36f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
+| [Persona 3 Portable](0100DCD01525A000/README.md) | `0100DCD01525A000` | 1.0.2 | 14.3.0 | Atlus in-house (CRI middleware); profile from peanuts-kits, untested here | NVN |
+| [Shin Megami Tensei III Nocturne HD Remaster](01003B0012DC2000/README.md) | `01003B0012DC2000` | 1.0.3 | 10.4.1 | Unity 2019.4.10f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
+| [Darkest Dungeon II](0100E5E01C098000/README.md) | `0100E5E01C098000` | 1.0.9 | 17.5.3 | Unity 2022.3.16f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
+| [Tomb Raider: Definitive Edition](0100092021C80000/README.md) | `0100092021C80000` | 1.0.1 | 19 | Crystal Dynamics' Foundation engine; profile from peanuts-kits, untested here | NVN |
+| [NINJA GAIDEN: Ragebound](0100781020710000/README.md) | `0100781020710000` | 1.0.7 | 19.3.15 | Unity 2022.3.62f3 IL2CPP; profile from peanuts-kits, untested here | NVN |
+| [The Witcher 3: Wild Hunt](0100E67012924000/README.md) | `0100E67012924000` | 4.04b | 15.3.0 | REDengine 3 (Saber Interactive port), Havok, Wwise; profile from peanuts-kits, untested here | NVN |
+| [Moomin: Midsummer Madness](010009E0263CA000/README.md) | `010009E0263CA000` | 1.0.4 | 21.4.4 | Unity 6000.3.12f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
+| [Dreadout](01000B202041A000/README.md) | `01000B202041A000` | 1.0.3 | 17.5.6 | Unity IL2CPP, FMOD, NintendoSDK_movie; profile from peanuts-kits, untested here | NVN |
+| [Woodo](01001B90277BE000/README.md) | `01001B90277BE000` | 1.1 | 20.5.28 | Unity 6000.0.64f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
+| [Constance](010030B01DC52000/README.md) | `010030B01DC52000` | 1.1.2.18259 | 20.5.27 | Unity 6000.0.61f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
+| [Shin chan: Shiro and the Coal Town](010049901D704000/README.md) | `010049901D704000` | 1.0.1 | 15.3.2 | Unity 2021.3.18f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
+| [Puyo Puyo Tetris 2](010038E011940000/README.md) | `010038E011940000` | 1.3.2 | 10.4.0 | SEGA, CRIWARE; profile from peanuts-kits, untested here | NVN |
+| [Minecraft: Story Mode - Season Two](01003EF007ABA000/README.md) | `01003EF007ABA000` | 1.0.0 | 4.5.0 | Telltale Tool; profile from peanuts-kits, untested here | NVN |
+| [PAW Patrol World](0100273018D70000/README.md) | `0100273018D70000` | 1.0.2 | 15.3.0 | Unreal Engine 4, FMOD; profile from peanuts-kits, untested here | NVN |
+| [PAW Patrol Dino World](010091B022A8A000/README.md) | `010091B022A8A000` | 1.0.3 | 20.5.28 | Unreal Engine 4, FMOD; profile from peanuts-kits, untested here | NVN |
+| [SpongeBob SquarePants: The Cosmic Shake](01009FB0172F4000/README.md) | `01009FB0172F4000` | 1.0.7 | 14.3.0 | Unreal Engine 4; profile from peanuts-kits, untested here | NVN |
+| [Terraria](0100E46006708000/README.md) | `0100E46006708000` | 4.6.0 | 18.3.5 | Unity 2021.3.44f1 IL2CPP, FMOD; profile from nxnative, untested here | NVN |
+| [Vampire Survivors](010089A0197E4000/README.md) | `010089A0197E4000` | 1.14.111 | 19.3.13 | Unity 6000.0.36f1 IL2CPP, FMOD; profile from nxnative, untested here | NVN |
+| [Enter the Gungeon](01009D60076F6000/README.md) | `01009D60076F6000` | 2.1.92 | 4.5.0 | Unity 2017.4.3f1 IL2CPP, Wwise; profile from nxnative, untested here | NVN |
+| [Death's Door](0100B31015AF8000/README.md) | `0100B31015AF8000` | 1.1.6a | 12.3.6 | Unity 2019.4.29f1 IL2CPP, Wwise; profile from nxnative, untested here | NVN |
+| [Rogue Legacy 2](01007DA0134C0000/README.md) | `01007DA0134C0000` | 1.2.2 | 16.2.0 | Unity 2020.3.47f1 IL2CPP, FMOD; profile from nxnative, untested here | NVN |
+| [Core Keeper](010070201D1BA000/README.md) | `010070201D1BA000` | 1.3.0.5 | 20.5.21 | Unity 6000.0.59f2 IL2CPP, FMOD; profile from nxnative, untested here | NVN |
+| [Another Crab's Treasure](0100A21017C42000/README.md) | `0100A21017C42000` | 2.0.001.6 | 16.2.4 | Unity 2020.3.48f1 IL2CPP, FMOD; profile from nxnative, untested here | NVN |
+| [Cat Quest III](010088501B8F2000/README.md) | `010088501B8F2000` | 1.4.7 | 19.3.13 | Unity 2022.3.55f1 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
+| [Plants vs. Zombies: Replanted for Nintendo Switch™](01008C50239BE000/README.md) | `01008C50239BE000` | 1.5.1 | 20.5.17 | Unity 6000.0.52f1 IL2CPP, FMOD; profile from nxnative, untested here | NVN |
+| [SUPER BOMBERMAN R 2](0100B87017D94000/README.md) | `0100B87017D94000` | 1.3.1 | 14.3.0 | Unity 2020.3.36f1 IL2CPP, FMOD; profile from nxnative, untested here | NVN |
+| [RAIDOU Remastered: The Mystery of the Soulless Army](01002D601ADBA000/README.md) | `01002D601ADBA000` | 1.10 | 18.3.2 | Unity 2022.3.47f1 IL2CPP, CRIWARE, FMOD; profile from nxnative, untested here | NVN |
+| [Neva](01001D301B83A000/README.md) | `01001D301B83A000` | 1.3.4 | 18.3.2 | Unity 2022.3.50f1 IL2CPP, Wwise; profile from nxnative, untested here | NVN |
+| [The Messenger](0100DC300AC78000/README.md) | `0100DC300AC78000` | 2.0.3 | 5.5.0 | Unity 2017.4.12f1 IL2CPP, FMOD; profile from nxnative, untested here | NVN |
+| [Ultimate Chicken Horse](0100FCF002A58000/README.md) | `0100FCF002A58000` | 1.13.13.765 | 18.3.5 | Unity 2021.3.45f1 IL2CPP, Wwise; profile from nxnative, untested here | NVN |
+| [Sayonara Wild Hearts](010010A00A95E000/README.md) | `010010A00A95E000` | 1.3.3 | 6.4.0 | Unity 2018.2.17f1 IL2CPP, FMOD; profile from nxnative, untested here | NVN |
+| [River City Girls 2](0100026016320000/README.md) | `0100026016320000` | 1.1.2 | 14.3.0 | Unity 2019.4.39f1 IL2CPP, FMOD; profile from nxnative, untested here | NVN |
+| [Sifu](01007B5017A12000/README.md) | `01007B5017A12000` | 0.1 | 13.3.2 | Unreal Engine 4.26.2, Wwise; profile from nxnative, untested here | NVN |
+| [SHIN MEGAMI TENSEI V](010063B012DC6000/README.md) | `010063B012DC6000` | 1.0.2 | 9.3.1 | Unreal Engine 4.23, CRIWARE; profile from nxnative, untested here | NVN |
+| [Little Nightmares](01002FC00412C000/README.md) | `01002FC00412C000` | 1.0.4 | 3.5.1 | Unreal Engine 4; profile from nxnative, untested here | NVN |
 
 ## Keys
 

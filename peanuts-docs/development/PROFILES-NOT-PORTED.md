@@ -18,7 +18,7 @@ Not counted, for a later decision:
   baked in the APK is that of a profile with no tables); `ShaderLibs.selection`; `test_android_no_shader_tables.py`; and a Prepare on a phone.
 - nxnative itself has about 420 more profiles with a `game.tsv` (most Switch 1, many only for the iPhone and Mac), with no shader tables. Since
   2026-12-24 (`83f6c43fd`, 1.7.3) such a profile takes the dump's own tables at Prepare, so it can be added as it is when the tools and the host here
-  have what it uses. Only games players asked for are taken: nobody has run any of them on a phone.
+  have what it uses. Until 1.8.2 only games players asked for were taken: nobody has run any of them on a phone.
 
 Taken this way on 2026-12-24, all untested (nxnative, MIT): Neon White, Sonic Mania, SHINOBI: Art of Vengeance, Overcooked! 2, Overcooked! Special
 Edition, Suika Game, Minecraft: Nintendo Switch Edition, Fire Emblem Warriors: Three Hopes and Another Code: Recollection. What was checked for each:
@@ -49,6 +49,33 @@ README.md says from where.
 
 Taken for 1.8.1, marked untested: Minecraft Dungeons 1.17.0.0 (peanuts-kits #77; nxnative's own profile has only run on a Mac).
 
+### Looked at for 1.8.2 (2026-12-24)
+
+peanuts-kits' `dev` at `de5d1dd` had 23 Switch 1 games this app lacks, and nxnative at `39a9369e0` 364. 17 of the first and 19 of the second were taken, all marked untested, with
+`tools/profiles/import_profile.py` (`tools/profiles/imported.tsv` lists them). None of them is a game with an open request: no project has a profile this app can use for one.
+
+Left out of peanuts-kits:
+
+| Game | Title ID | What it needs |
+|---|---|---|
+| Trails from Zero | `01001920156C2000` | Its DXVK makes two Vulkan devices and destroys the first; `vka_guest.c` keeps only the last one made. Its author used a change that is not published |
+| Trails to Azure | `0100FBE015910000` | The same as Trails from Zero |
+| Sonic Frontiers | `01004AD014BF0000` | peanuts-native #1679 (open): `unorm_tie_rtne` in `vka_shader.c`, about 30 lines and a test. Without it everything out of direct sun draws black |
+| Spyro Reignited Trilogy | `010077B00E046000` | peanuts-native #1311 (open): `movie_eos_last_time` in `hle_movie.c`, 18 lines and a profile key. Without it the title screen stays black. The other two things it needed are here |
+| Atelier Ayesha DX | `0100D9D00EE8C000` | peanuts-native #2843 (open): `main.c` gives `nnMain` its `argc` and `argv`, one line for every game; without it the game may crash as it starts. #2844 and #2845, the other two, are here |
+
+Its open pull requests (Skyrim, DREDGE, BioShock and BioShock 2, Resident Evil Revelations, Xenoverse 2 and others) are left until they are merged.
+
+Left out of nxnative: the profiles with code of their own (`patches.py`), a list of shaders captured at run time, or a key no code here reads; Super Mario Party (`010036B0034E4000`), whose
+notes name two host features not described here (compare-and-exchange loops that store first, and the start of the motion sensors), with no board tried; and the rest of the 278 that would
+fit, which nobody asked for: a line in `imported.tsv` and one command bring one.
+
+Newer versions of games already here: nxnative registers a newer build of about 20 (Little Nightmares III 1.2.2, INAZUMA ELEVEN 7.3.0, It Takes Two 1.0.5, Mario Tennis Aces 3.1.1,
+NARUTO STORM CONNECTIONS 1.7.1, Brotato 1.1.15.4, Stray 1.6.0, New Pokemon Snap 2.0.1 and others), with no shader tables. None was added. `package` has to be the newest build row
+(`check-profiles.sh`), and `Prepare.needsShaderRepair` compares a pack of the package build with the shipped `shader_map.tsv` even when `shader_versions` does not name that version: a
+shader the new version dropped would count as missing after every Prepare. A new build row also rewrites the code of everyone on the old version. They need their tables made from a dump, or that
+comparison skipped when `shader_versions` lacks the package. OCTOPATH TRAVELER 0 1.0.6 is registered that way already. Until then a player can use Build anyway.
+
 ## Switch 2 (`s2/dm/games`)
 
 Each needs an engine change in `s2/` first, so none is imported yet. The engine change lands on its own, then the profile, marked untested.
@@ -66,3 +93,11 @@ Each needs an engine change in `s2/` first, so none is imported yet. The engine 
 
 `dlss_input_range` is the smallest change that unblocks two of them (Xenoblade Chronicles 3 and ELDEN RING). Banana Native's unmerged branch
 `ports/dec22-switch2` (`d1b99f3e8`, 2026-12-22) has 12 more provisional Switch 2 profiles from nxnative, not checked here.
+
+Brought for 1.8.2 from nxnative (MIT), marked untested and never run on Android: Cronos: The New Dawn, FATAL FRAME II: Crimson Butterfly REMAKE (with the two DLSS builder answers it asks
+for), DYNASTY WARRIORS: ORIGINS, RAIDOU Remastered, DAVE THE DIVER, Hades II and Harvest Moon: Echoes of Teradea. BananaNative's 12 provisional Switch 2 profiles (`a38deade6`, 2026-12-22)
+are nxnative's with the notes cut, and say "Gameplay has yet to be verified here", so the originals were used.
+
+Not taken, by what nxnative's notes name: guest Vulkan (Minecraft, Super Mario Galaxy 2); shader or replay work `s2` was not checked for (Assassin's Creed Shadows, Star Wars Outlaws,
+FINAL FANTASY VII REMAKE and REBIRTH, HITMAN, Fallout 4, Resident Evil Village, MONSTER HUNTER STORIES 3, Lies of P, Metroid Prime 4, EA SPORTS FC 26, Yakuza 0, Mina the Hollower); an
+alias region of 12 GiB or more (MOUSE: P.I. For Hire, Starsand Island, Yakuza Kiwami). Back to the Dawn has none of these and was not asked for.
