@@ -363,10 +363,6 @@ run: $(B)/t_a32_fit   # 3DECKER-NX: a smaller block for a 32-bit game's refused 
 	$(B)/t_a32_fit
 $(B)/t_a32_fit: t_a32_fit.c ../a32/a32_fit.h | $(B)
 	$(CLANG) -O1 -Wall -Wextra -Werror -o $@ t_a32_fit.c
-run: $(B)/t_cv_handoff   # 3DECKER-NX: DM_CV_HANDOFF's text and its end
-	$(B)/t_cv_handoff
-$(B)/t_cv_handoff: t_cv_handoff.c ../cv_handoff.h | $(B)
-	$(CLANG) -O1 -Wall -Wextra -Werror -o $@ t_cv_handoff.c
 run: $(B)/t_same_dump   # 3DECKER-NX: DM_SAME_DUMP's decision
 	$(B)/t_same_dump
 $(B)/t_same_dump: t_same_dump.c ../same_dump.h | $(B)

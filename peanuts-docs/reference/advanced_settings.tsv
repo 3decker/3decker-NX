@@ -73,7 +73,6 @@ DM_CRASH_CODE	developer	Diagnostics			text			both
 DM_CRA_LIB	developer	Diagnostics			text			both						
 DM_CTL	internal	Diagnostics			text			both						Mac or iOS only
 DM_CTL_WATCH	developer	Game			text			both						
-DM_CV_HANDOFF	developer	Diagnostics			text			both						
 DM_DAV1D_FRAME_DELAY	developer	Diagnostics			text			both						
 DM_DAV1D_THREADS	developer	Diagnostics			text			both						
 DM_DBFZ_ASPECT	developer	Diagnostics			text			both						
