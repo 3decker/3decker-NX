@@ -2814,6 +2814,25 @@
    ]
   },
   {
+   "id": "1.8.3-goose-cierre-al-iniciar",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "010082400BCC6000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El juego no debería cerrarse en la primera carga: usaba una textura que todavía no estaba lista. El arreglo viene de nx2android, que vio el cierre en 2 de 10 inicios y en ninguno de 47 con el cambio. Pide una actualización rápida del juego preparado; los sombreadores se conservan. Todavía no se ha probado en 3decker-NX.",
+    "pt": "O jogo não deve mais fechar no primeiro carregamento: ele usava uma textura que ainda não estava pronta. A correção vem do nx2android, que viu o fechamento em 2 de 10 inícios e em nenhum de 47 com a mudança. Pede uma atualização rápida do jogo preparado; os shaders são mantidos. Ainda não foi testado no 3decker-NX.",
+    "en": "The game should no longer close during its first load: it used a texture that was not ready yet. The fix comes from nx2android, which saw the crash in 2 of 10 starts and in none of 47 with the change. Asks for a quick update of the prepared game; the shaders are kept. Not tried in 3decker-NX yet."
+   },
+   "rebuild": true
+  },
+  {
    "id": "1.8.3-ediciones-ns2-carpeta-partidas",
    "version": "1.8.3",
    "date": "-",

@@ -53,6 +53,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | `build` → `engine` | camera projection: no letterbox at the picture's shape | rendering | gap | judgement | 1 | [DRAGON BALL FighterZ](../../dm/games/0100A250097F0000/README.md) | Unreal Engine 4's FMinimalViewInfo::CalculateProjectionMatrixGivenView; a function match could find it in other Unreal Engine 4 games |
 | `build` → `engine` | Monolith memory regions keep their lock | race | gap | checked: 1.1.2 main in nxnative (9 of 25 starts crashed without it, 0 of 30 with it, on a Mac) | 1 | [Xenoblade Chronicles: Definitive Edition](../../dm/games/0100FF500E34A000/README.md) | regions are made without a lock and filled by four loader threads, which share one core on the Switch and run side by side here |
 | `build` → `engine` | r.SetRes sink: the window's width follows the picture's shape | rendering | gap | judgement | 1 | [DRAGON BALL FighterZ](../../dm/games/0100A250097F0000/README.md) | Unreal Engine 4's FSystemResolution sink; a function match could find it in other Unreal Engine 4 games |
+| `build` → `engine` | texture binding: a binding that takes its sampler from an empty slot is skipped | rendering | gap | judgement | 1 | [Untitled Goose Game](../../dm/games/010082400BCC6000/README.md) | Unity 2018.4's own NVN texture binding reads a local array it never clears: the function could be found in other games of that Unity |
 | `build` → `engine` | texture streamer: a mip kept without adding size does not end the loop | rendering | gap | judgement | 1 | [Romancing SaGa 2: Revenge of the Seven](../../dm/games/010045301B86C000/README.md) | Unreal's KeepOneMip answers 0 for a mip that adds no storage (sparse textures take whole 64 KB tiles), the loop takes that as nothing left to keep, and the big mips are read again half a second later: blurred field and characters after every menu |
 | `build` → `engine` | Unity QualitySettings.vSyncCount held at 1 | frame rate | gap | judgement | 1 | [Fire Emblem Engage](../../dm/games/0100A6301214E000/README.md) | an IL2CPP player registers the setter by its icall name, so the place can be found in any Unity game; holding it at 1 stays this profile's choice (its logic steps by the count) |
 | `build` → `game` | 1280x1080 preview textures take the uncompressed path | rendering | gap | judgement | 1 | [Mortal Kombat 11](../../dm/games/0100F2200C984000/README.md) | the static preview textures of exactly 1280x1080 draw corrupted through the compressed path of RHICreateTexture2DFromDecompressedImage |
@@ -198,6 +199,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [The Witcher 3: Wild Hunt — Complete Edition (01003D100E9C6000)](#the-witcher-3-wild-hunt--complete-edition-01003d100e9c6000) | 0 | 0 | 0 | 0 | 0 | `game` → `engine` |
 | [Ultra Kaiju Monster Rancher](#ultra-kaiju-monster-rancher) | 1 | 0 | 0 | 0 | 0 | `build` → `game` |
 | [Unravel Two](#unravel-two) | 3 | 5 | 3 | 0 | 1 | `build` → `game` ×4 |
+| [Untitled Goose Game](#untitled-goose-game) | 8 | 0 | 0 | 0 | 0 | `build` → `engine` |
 | [Xenoblade Chronicles 2](#xenoblade-chronicles-2) | 0 | 0 | 0 | 0 | 0 | `game` → `engine` |
 | [Xenoblade Chronicles: Definitive Edition](#xenoblade-chronicles-definitive-edition) | 1 | 0 | 1 | 0 | 0 | `build` → `game`, `build` → `engine` |
 | [Yakuza Kiwami](#yakuza-kiwami) | 10 | 0 | 0 | 0 | 0 | `build` |
@@ -2043,6 +2045,22 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
   - stub `+0x41a90`: particle GPU readback: zero bogus live count >= 65536 when compute dispatch is skipped
   - host [unravel_wide.c:36](../../dm/host/android/unravel_wide.c#L36): build check
 
+### Untitled Goose Game
+
+[Untitled Goose Game](../../dm/games/010082400BCC6000/README.md), `010082400BCC6000`, [patches.tsv](../../dm/games/010082400BCC6000/patches.tsv).
+
+- **`build` → `engine`**, rendering, gap, judgement: texture binding: a binding that takes its sampler from an empty slot is skipped. Unity 2018.4's own NVN texture binding reads a local array it never clears: the function could be found in other games of that Unity
+
+- ** `main`** `dbc3424a…` ([patches.tsv:10](../../dm/games/010082400BCC6000/patches.tsv#L10))
+  - cut `+0x1b2a40c`: deferred sampler slot: adrp x10 → ldr x9,[x26,x9,lsl #3] (the slot's texture, moved up)
+  - cut `+0x1b2a410`: deferred sampler slot: ldr x10,[x10,#0xe80] → cbz x9,0x1b2a484 (an empty slot: next binding)
+  - cut `+0x1b2a414`: deferred sampler slot: ldr x9,[x26,x9,lsl #3] → ldr w1,[x8,#0xd0] (texture ID)
+  - cut `+0x1b2a418`: deferred sampler slot: ldr w1,[x8,#0xd0] → ldr w2,[x9,#0xd4] (sampler ID)
+  - cut `+0x1b2a41c`: deferred sampler slot: adrp x8,0x3fb4000 → adrp x8,0x3fb3000 (both GOT entries from one page)
+  - cut `+0x1b2a420`: deferred sampler slot: ldr x0,[x10] → ldr x0,[x8,#0xe80] (the device pointer's GOT entry)
+  - cut `+0x1b2a424`: deferred sampler slot: ldr w2,[x9,#0xd4] → ldr x8,[x8,#0x1538] (the handle function's GOT entry)
+  - cut `+0x1b2a428`: deferred sampler slot: ldr x8,[x8,#0x538] → ldr x0,[x0] (the device)
+
 ### Xenoblade Chronicles 2
 
 [Xenoblade Chronicles 2](../../dm/games/0100E95004038000/README.md), `0100E95004038000`, [patches.py](../../dm/games/0100E95004038000/patches.py).
@@ -2357,7 +2375,7 @@ Each profile row that sets a host switch for its game, and each patch of a profi
 | [The Legend of Zelda: Tears of the Kingdom](../../dm/games/0100F2C0115B6000/README.md) | 60 fps frame step and render scale | enhance | 60 fps and a render scale choice | — |
 | [Xenoblade Chronicles: Definitive Edition](../../dm/games/0100FF500E34A000/README.md) | party follow above 30 fps: arrive speed-cut cap | enhance | party members follow at 60 fps as they do at 30: the console runs it at 30 | — |
 
-### Profile code, the game's own defects: 30 compat
+### Profile code, the game's own defects: 31 compat
 
 Patches of a defect in the game's own code that the console's scheduling or load timing makes rare and another device can lose. No host, translator or rewriter work retires them; their only open work is their binding (a build's offsets to a fingerprint of the game's function). Not repairs: they are not counted toward the repair target.
 
@@ -2379,6 +2397,7 @@ Patches of a defect in the game's own code that the console's scheduling or load
 | [LEGO MARVEL Super Heroes](../../dm/games/01006F600FFC8000/README.md) | first-run auto-load selects gameplay slots only | the game's own first-run callback loads its settings slot as gameplay and clears the slot the player chose; the next scan of the saves writes over its buffer's pointer (from nxnative; reports 411 and 862, not run here) |
 | [Diablo II: Resurrected](../../dm/games/0100726014352000/README.md) | offline play without a Battle.net login in the last 30 days | the game's own offline policy (a saved last-online time) that no offline console can meet; the host offers no online service (profile from Polar, a Banana Native fork; untested here) |
 | [Ys VIII: Lacrimosa of DANA](../../dm/games/01007F200B0C0000/README.md) | job queue: a worker that finds the queue empty gives the lock back and waits again | the game's own race, which a phone's slower thread wake-ups widen: a worker signals the queue's event again for a job another worker has already been woken for, and none checks that the queue holds a job; the cuts add the check and nothing else |
+| [Untitled Goose Game](../../dm/games/010082400BCC6000/README.md) | texture binding: a binding that takes its sampler from an empty slot is skipped | Unity 2018.4's own texture binding reads a slot of a local array that its first pass never filled and nothing clears: stack leftovers, null here, 2 crashes in 10 launches without the cuts and 0 in 47 with them, measured by nx2android on a Legion Y700; not tried in 3decker-NX |
 | [Pokémon Shield](../../dm/games/01008DB008C2C000/README.md) | dress-up slots: an empty slot skips the call that reads its handle | the game's dress-up function reads an outfit part's handle without checking that the part has loaded: a null read 1.5 s into the title screen, 2 of 12 cold boots measured by nx2android on Pokémon Sword on another handheld; no load pace is a Horizon guarantee; not seen on the AYN Thor here: kept as a guard |
 | [Ori and the Will of the Wisps](../../dm/games/01008DD013200000/README.md) | NVN device registry lock | a race in the game's Unity NVN graphics device: the main thread (core 0) and UnityGfxDeviceWorker (core 1) insert into one sorted registry with no lock; the two cores legally overlap on Horizon, so no scheduling retires it (peanuts-docs/reference/threads.md, 'Two threads of a Unity NVN device'): a SIGSEGV in std::set's copy in 4 of 40 phone runs without the lock, 0 of 40 with it |
 | [Ultra Kaiju Monster Rancher](../../dm/games/01008E0019388000/README.md) | offline start: nn::ssl::Context::Create answers success | the game's own start-up needs an SSL context although it is offline (profile from nx2android, untested here) |

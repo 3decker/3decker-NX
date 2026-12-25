@@ -1,0 +1,18 @@
+format	1
+# Untitled Goose Game (010082400BCC6000): patches of this game's own build, as rows of nx2android's profile (nxnative/dm/games/010082400BCC6000/patches.py, commit ae3378a1,
+# by Tung Pham, MIT, Copyright (c) 2026 seedds)
+# main of 1.1.2 (v458752), Unity 2018.4's NVN texture binding (main+0x1b2a0c0, on the render thread): a first pass over a draw's bindings puts each texture that is ready (a
+# texture ID at +0xd0 and a sampler ID at +0xd4) in a local array of 32 slots and skips the others; then the bindings that take their sampler from another slot (flag bit 10)
+# read that slot's texture from the array for its sampler ID. The array is not cleared, so a slot the first pass skipped holds stack leftovers: a null one closed the game at
+# main+0x1b2a424 (address 0xd4), 2 of 10 launches in nx2android's test on a Legion Y700 and 0 of 47 with the cuts. The deferred binding now skips an empty slot, as the first
+# pass skips a texture that is not ready (the slot keeps the handle it had). Room for the check: the device pointer and the handle function are loaded from their GOT entries
+# (0x3fb3e80 and 0x3fb4538) through one adrp
+cut	dbc3424ab22de644a987386dc692d327	0x1b2a40c	4a2401b0	497b69f8	deferred sampler slot: adrp x10 → ldr x9,[x26,x9,lsl #3] (the slot's texture, moved up)
+cut	dbc3424ab22de644a987386dc692d327	0x1b2a410	4a4147f9	a90300b4	deferred sampler slot: ldr x10,[x10,#0xe80] → cbz x9,0x1b2a484 (an empty slot: next binding)
+cut	dbc3424ab22de644a987386dc692d327	0x1b2a414	497b69f8	01d140b9	deferred sampler slot: ldr x9,[x26,x9,lsl #3] → ldr w1,[x8,#0xd0] (texture ID)
+cut	dbc3424ab22de644a987386dc692d327	0x1b2a418	01d140b9	22d540b9	deferred sampler slot: ldr w1,[x8,#0xd0] → ldr w2,[x9,#0xd4] (sampler ID)
+cut	dbc3424ab22de644a987386dc692d327	0x1b2a41c	482401d0	482401b0	deferred sampler slot: adrp x8,0x3fb4000 → adrp x8,0x3fb3000 (both GOT entries from one page)
+cut	dbc3424ab22de644a987386dc692d327	0x1b2a420	400140f9	004147f9	deferred sampler slot: ldr x0,[x10] → ldr x0,[x8,#0xe80] (the device pointer's GOT entry)
+cut	dbc3424ab22de644a987386dc692d327	0x1b2a424	22d540b9	089d4af9	deferred sampler slot: ldr w2,[x9,#0xd4] → ldr x8,[x8,#0x1538] (the handle function's GOT entry)
+cut	dbc3424ab22de644a987386dc692d327	0x1b2a428	089d42f9	000040f9	deferred sampler slot: ldr x8,[x8,#0x538] → ldr x0,[x0] (the device)
+binding	what=texture binding: a binding that takes its sampler from an empty slot is skipped	now=build	goal=engine	purpose=rendering	why=Unity 2018.4's own NVN texture binding reads a local array it never clears: the function could be found in other games of that Unity

@@ -19,6 +19,10 @@ Tested on OnePlus 13R (`CPH2691`, Snapdragon 8 Gen 3, Adreno 750, 12 GB / 11.0 G
 - **Qualcomm `< 512.800` rendering note:** with push descriptors on, terrain and hill meshes flickered and disappeared when push descriptors and the deferred uniform updates (`DM_VK_UB_DEFER=1`) were both active (#888). The profile's `push_desc_qcom_old off` turned push descriptors off for draw and compute layouts there only, a per-game key because turning push descriptors off cost Breath of the Wild about 45 % more replay CPU on the stock 512.676 driver. Since 0.1.11 the replay's rule for Qualcomm's driver before 512.800 (descriptor writes one thread at a time, `DM_VK_DESC_LOCK`) replaces the profile's `push_desc_qcom_old off` for every game on that driver and keeps push descriptors; Turnip and Qualcomm `512.800` or later are unchanged ([rendering.md](../../../peanuts-docs/reference/rendering.md#push-descriptors-corrupt-deferred-ubo-updates-inside-a-render-pass-on-qualcomms-driver-android)). `DM_VK_PUSH_DESC=0` still turns them off by hand. Not yet checked on this game. <!-- PEANUTS: #907 as a profile key -->
 - **Not tested:** 2-player mode (no physical controllers available).
 
+## Crash at the first load (not tried in 3decker-NX)
+
+[`patches.tsv`](patches.tsv), eight cuts from nx2android (ae3378a1, by Tung Pham, MIT). Unity's texture binding (`main+0x1b2a0c0`) fills a local array only with the textures that are ready, never clears it, and later reads a slot of it for a sampler: an empty slot closed the game on the render thread at `main+0x1b2a424` (address 0xd4). Its author saw 2 crashes in 10 launches before and 0 in 47 after, on a Legion Y700 (Adreno 830). The runs in the Android section above are from before the cuts and did not meet it; no report of ours names it. It is a build patch: the game must be updated again.
+
 ## Frame rate caps
 
 Supports 30, 40, 45, 60, 90, and 120 fps (`present_interval display`, `fps_limit 60`, `fps_limit_min 30`, `fps_limit_max 120`) with no binary patch or `DM_FPSLOCKER` entry required; Unity scales cleanly at 1x gameplay speed across all caps.
