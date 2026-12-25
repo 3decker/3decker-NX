@@ -89,7 +89,7 @@ def shader_table(rows):
         inline(code) + struct.pack('<IB', len(raw), 3) for code, raw in rows)
 
 
-def packed(raw): return b'\x8c\x06' + zlib.compress(raw)
+def packed(raw): body = zlib.compress(raw); return b'\x8c\x06' + (len(body) - 1).to_bytes(3, 'big') + body   # the header of a real stream: its one block's size less 1
 def checked(body): return b'\x8c\x86' + (len(body) - 1).to_bytes(3, 'big') + bytes(3) + body   # the header of a stream with checksums: its one block's size less 1, a checksum
 
 
@@ -738,7 +738,7 @@ class PrepareShared(unittest.TestCase):
                     if not code.startswith(b'\x8c\x06'):
                         log.write(b'[dm] game called nn::diag abort: Result 0\n'); log.flush()
                         return
-                    raw = zlib.decompress(code[2:])
+                    raw = zlib.decompress(code[5:])
                     sock.sendall(struct.pack('<Q', len(raw)) + raw)
                     done += 1
                 log.write(f'[dm] DM_OODLE_SERVE: {done} requests, 0 failed\n'.encode()); log.flush()
@@ -831,7 +831,32 @@ class PrepareShared(unittest.TestCase):
                 self.assertNotIn(bogus, asked)
                 self.assertIn('shader scan: 1 possible shader rows are no Oodle stream', self.said.getvalue())
 
-    BOGUS = b'\x8c\x05\0\x10'   # an LZNA header by chance: nothing in it rules the row out, and Unreal does not write it
+    BOGUS = b'\x0c\x06\0\0'   # a Kraken header by chance, whose one block fits: nothing in it rules the row out, and it is not the one Unreal writes
+
+    def test_rows_no_unreal_stream_can_be_never_reach_the_decoder(self):
+        self.mark_decoder()
+        rows = [(bytes.fromhex('8c0a0000770000008d0a000077000000') + bytes(103), 695040),   # #1091, The Adventures of Elliot: Unreal's own header, a block of 125 bytes in 119
+                (bytes.fromhex('0c050000e6190000050c0000807f0000') + bytes(6614), 1900544),   # #1010, Persona 3 Reload: LZNA
+                (bytes.fromhex('0c0b0000ac5300000c0b0000') + bytes(21918), 16711680),   # the same, Bitknit
+                (bytes.fromhex('0c060000e6190000') + bytes(6622), 1900544)]   # a Kraken block that fits, and none behind it for the other 1.6 MB
+        raws = [pixel(i) for i in range(1, 4)]
+        for bogus, raw in rows:
+            with self.subTest(starts=bogus[:5].hex()):
+                pak_file(self.rom / 'Game.pak', [(f'Content/{i}.uexp', shader_table([(packed(r), r)])) for i, r in enumerate(raws)] +
+                         [('Content/9.uexp', b'metadata' + shader_table([(bogus, bytes(raw))]) + b'more')])
+                asked = self.aborting_decoder()
+                self.assertEqual(len(self.publish()), len(raws))
+                self.assertNotIn(bogus, asked)
+                self.assertRegex(self.said.getvalue(), rf'shader scan: \d+ possible shader rows are no Oodle stream')
+
+    def test_blocks_of_a_long_stream(self):
+        no = split.oodle_no_unreal
+        block = b'\x0c\x06\0\0\x0f' + bytes(16)   # 256 KiB of output each
+        self.assertFalse(no(block * 3, 0xA0000))
+        self.assertTrue(no(block * 2, 0xA0000))
+        self.assertFalse(no(b'\x8c\x8c\0\0\x0f' + bytes(19) + b'\x0c\x06\x07\xff\xff\0' + block, 0xA0000))   # with a checksum, then a fill
+        self.assertFalse(no(b'\x4c\x06' + bytes(0x40000) + block, 0x40100))   # stored
+        self.assertTrue(no(b'\x8c\x05' + bytes(90), 700)); self.assertTrue(no(b'\x8c\x8b' + bytes(90), 700))
 
     def ending_rows(self, n):
         """n files that each hold one shader table by chance, between files of real shaders."""
@@ -851,7 +876,7 @@ class PrepareShared(unittest.TestCase):
         said = self.said.getvalue()
         self.assertEqual(sum(c.startswith(self.BOGUS) for c in asked), 5)
         self.assertEqual(said.count('ended on a possible shader row, left out'), 5)
-        self.assertRegex(said, r'left out; a new decoder reads the rest: .*000b.uexp at 0x28, 256 -> 768 bytes, starts 8c 05 00 10 .* \(game called nn::diag abort')
+        self.assertRegex(said, r'left out; a new decoder reads the rest: .*000b.uexp at 0x28, 256 -> 768 bytes, starts 0c 06 00 00 .* \(game called nn::diag abort')
         self.assertRegex(said, r'shader scan: 5 possible shader rows ended the game.s decoder and were left out .*the first: .*000b.uexp')
         self.assertIsNone(split._OODLE)
         self.assertEqual(list((self.root / 'resume').iterdir()), [])   # the ended decoders verified nothing: no kept results
@@ -959,7 +984,7 @@ class PrepareShared(unittest.TestCase):
         package = zen('levelsequence', metadata + shader_table([(packed(b), b)]))
         container(self.rom, 'Game.utoc', [(chunk_id(7, 1), package)], names=['Content/Sequence.uasset'])
         def decode(code, n):
-            return (None if code == b'field' else zlib.decompress(code[8 if code[1] & 0x80 else 2:])), False
+            return (None if code == b'field' else zlib.decompress(code[8 if code[1] & 0x80 else 5:])), False
         with patch.object(split, 'oodle_ask', side_effect=decode) as ask:
             rows = self.publish()
         self.assertEqual({r[3]: r[4].split('#')[-1] for r in rows},
@@ -999,7 +1024,7 @@ class PrepareShared(unittest.TestCase):
         self.mark_decoder()
         raw = pixel(1)
         real = packed(raw)
-        candidate = b'\x8c\x06' + shader_table([(real, raw)])
+        candidate = b'\x8c\x06\0\0\0' + shader_table([(real, raw)])
         other = b'other field'
         table = shader_table([(candidate, bytes(2048)), (other, bytes(1024))])
         package = zen('geometrycollection', table)
@@ -1189,8 +1214,8 @@ class PrepareShared(unittest.TestCase):
         profile.write_text(profile.read_text().replace('00' * 16, main[0x40:0x50].hex()))
         def table(i):
             raw = pixel(i)
-            packed = b'\x8c\x06' + zlib.compress(raw)
-            return struct.pack('<I', 1) + bytes(20) + struct.pack('<II', 1, len(packed)) + packed + struct.pack('<IB', len(raw), 3)
+            code = packed(raw)
+            return struct.pack('<I', 1) + bytes(20) + struct.pack('<II', 1, len(code)) + code + struct.pack('<IB', len(raw), 3)
         def package(cls, payload):
             # UE5.1 FZenPackageSummary and one 72-byte FExportMapEntry with a script class.
             head = bytearray(128)
@@ -1221,7 +1246,7 @@ class PrepareShared(unittest.TestCase):
         stand = self.root / 'picker.nup'
         self.argv[1:3] = [f'{stand}:base/romfs', f'{stand}:base/exefs/main']
         with nup.open('rb') as fd, patch.dict(os.environ, DM_NUP_FD=f'{fd.fileno()}:{stand}'), \
-                patch.object(split, 'oodle_ask', side_effect=lambda b, n: (zlib.decompress(b[2:]), False)) as inner:
+                patch.object(split, 'oodle_ask', side_effect=lambda b, n: (zlib.decompress(b[5:]), False)) as inner:
             rows = self.publish()
         self.assertEqual({r[3] for r in rows}, {'39bded2c92589b48', 'e90e3cb8c17e5da5', '4fe2c422709c7437'})
         self.assertTrue(all(any(name in r[4] for r in rows) for name in (cache, *shader_names)))
