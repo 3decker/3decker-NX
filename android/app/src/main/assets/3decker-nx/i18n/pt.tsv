@@ -111,7 +111,6 @@ What games find on a console of their own: its keys, its firmware, its language 
 What each screen shows, where the companion goes, and when the screen stays on.	O que cada tela mostra, onde fica a tela complementar e quando a tela fica ligada.
 Who plays, and the Miis and amiibo games can use.	Quem joga, e os Miis e amiibo que os jogos podem usar.
 How the app looks and feels, its pop-ups, its in-game panel, and its updates.	A aparência e a sensação do app, seus avisos, seu painel no jogo e suas atualizações.
-Checks for this device, the log, and answers to common questions.	Testes para este aparelho, o log e respostas para dúvidas comuns.
 The app, the games in it and the people who made it.	O app, os jogos nele e as pessoas que o fizeram.
 For testing and for adb. Leave these as they are unless you were asked to change one. To hide notices while you play, use App › Extras › Smooth Experience.	Para testes e para adb. Deixe como está, a menos que peçam para você mudar algo. Para esconder avisos enquanto joga, use App › Extras › Experiência fluida.
 Choose a screen to go to its settings.	Escolha uma tela para ir às configurações dela.
@@ -146,7 +145,6 @@ In-game panel	Painel no jogo
 Updates	Atualizações
 Extras	Extras
 Testing	Testes
-Questions and logs	Dúvidas e logs
 Checks	Verificações
 PC	PC
 # Settings: rows
@@ -475,9 +473,7 @@ This release has no notes.	Esta versão não tem notas.
 Allow installs	Permitir instalações
 Open the download page	Abrir a página de download
 No browser	Nenhum navegador
-Website	Site
 Thanks to everyone who tested a game on their device and wrote what they saw.	Obrigado a todos que testaram um jogo no seu aparelho e escreveram o que viram.
-Plays your own Switch games natively on this device. A fork of Peanuts Native by igawa6, davdxpx and the Peanuts Native contributors (GPL-3.0), with changes by 3decker and from Cherry Native.	Roda seus próprios jogos de Switch nativamente neste aparelho. Um fork do Peanuts Native de igawa6, davdxpx e dos colaboradores do Peanuts Native (GPL-3.0), com mudanças do 3decker e do Cherry Native.
 You can leave this page. The download goes on while the app is open.	Você pode sair desta página. O download continua enquanto o app estiver aberto.
 The notes could not be shown. They are on the release page.	Não foi possível mostrar as notas. Elas estão na página da versão.
 Save to a folder	Salvar numa pasta
@@ -489,7 +485,6 @@ Got it	Entendi
 Open	Abrir
 Add games folder	Adicionar pasta de jogos
 All consoles	Todos os consoles
-Games of every console in one list	Jogos de todos os consoles numa lista
 FAQ	FAQ
 Settings (X)	Configurações (X)
 # Settings: row descriptions (seen on the pages)
@@ -498,7 +493,6 @@ Advanced and testing	Avançado e testes
 Asks when there are two or more users	Pergunta quando há dois ou mais usuários
 Bottom screen, Games without a companion, Swap screens and Match main screen brightness are for a second screen built into the device. This phone has none.	Tela de baixo, Jogos sem tela complementar, Trocar telas e Igualar o brilho da tela principal são para uma segunda tela embutida no aparelho. Este celular não tem.
 Change picture	Trocar imagem
-Checks, log and answers	Testes, log e respostas
 Companion, TV and rotation	Tela complementar, TV e rotação
 Firmware and keys should be the same version.	Firmware e chaves devem ser da mesma versão.
 For every game. A game's own settings come first.	Para todos os jogos. As configurações próprias de um jogo vêm primeiro.
@@ -882,7 +876,6 @@ Target frame rate	FPS alvo
 Add game	Adicionar jogo
 Allow All files access	Permitir acesso a todos os arquivos
 Automatic: the game follows the phone's rotation, portrait too	Automático: o jogo segue a rotação do celular, inclusive retrato
-Based on nxnative by seedds. LSFG from Eden (GPL-3.0).	Baseado no nxnative de seedds. LSFG do Eden (GPL-3.0).
 Build not finished	Preparação não terminada
 Build unfinished	Preparação incompleta
 Cannot use this NSP	Não é possível usar este NSP
@@ -949,7 +942,6 @@ This file is not an NSP (it has no NSP header), although its name ends in .nsp. 
 This is not an NSP Box package: it has no content metadata. Only the plain NSPs that NSP Box writes are read.	Este não é um pacote do NSP Box: não tem metadados de conteúdo. Só são lidos os NSPs simples que o NSP Box gera.
 Games of every console	Jogos de todos os consoles
 Looking for games…	Procurando jogos…
-No GameCube, Wii, Wii U or 3DS games yet. Open the console from Home and add the folder with your games; they show here. Switch games are on Home.	Ainda não há jogos de GameCube, Wii, Wii U ou 3DS. Abra o console no Início e adicione a pasta com seus jogos; eles aparecem aqui. Os jogos de Switch ficam no Início.
 It has no shaders for this app version yet. Build makes them.	Ainda não tem shaders para esta versão do app. Preparar os cria.
 Its shaders are from an earlier app version. The game plays with them until they are updated.	Os shaders são de uma versão anterior do app. O jogo roda com eles até serem atualizados.
 Its shaders were made from another version of the app's list for this game. Build makes them again.	Os shaders foram feitos com outra versão da lista do app para este jogo. Preparar os cria de novo.
@@ -2244,7 +2236,6 @@ This zip cannot be read.	Não dá para ler este zip.
 It was made for a newer version of 3decker-NX.	Foi feito para uma versão mais nova do 3decker-NX.
 Its skin.json is not a skin's description.	O skin.json dele não é a descrição de uma skin.
 This file is not a skin: a skin is a .zip with pictures of the controls.	Este arquivo não é uma skin: uma skin é um .zip com imagens dos controles.
-All notices	Todos os avisos
 Cemu (SSimco's Android port)	Cemu (port para Android do SSimco)
 Every amiibo's name, use and picture	Nome, uso e imagem de cada amiibo
 From Eden and lsfg-vk	Do Eden e do lsfg-vk
@@ -2256,7 +2247,6 @@ Some fixes, adapted	Algumas correções, adaptadas
 The Miis' colours and face layout	As cores e o layout do rosto dos Miis
 The companions' runtime	O runtime dos companions
 The font games fall back to	A fonte reserva dos jogos
-This app's license notice	O aviso de licença deste app
 Unpacks the Mii parts' textures	Descompacta as texturas das partes dos Miis
 Unpacks the shader library	Descompacta a biblioteca de shaders
 All	Todos
@@ -2881,7 +2871,6 @@ Keys, firmware and the clock	Chaves, firmware e o relógio
 Keys, firmware, language and the clock	Chaves, firmware, idioma e o relógio
 Look, feel and updates	Aparência, sensação e atualizações
 Needs	Precisa
-Getting started, checks, the log, answers and feedback	Como começar, verificações, log, respostas e sugestões
 Reverse	Invertido
 The app, credits and licenses	O app, créditos e licenças
 The app, its games, credits, licenses and circuits lit	O app, seus jogos, créditos, licenças e circuitos acesos
@@ -3261,7 +3250,6 @@ Lower to 30 fps	Baixar para 30 fps
 Frame rate cap: 30 fps	Limite de fps: 30 fps
 Compare drivers: this run is done. Close the game to go on.	Comparar drivers: este teste terminou. Feche o jogo para continuar.
 How did {} run?	Como {} rodou?
-A report helps others with your phone, and helps recommend settings for it. It opens GitHub's form; nothing is sent until you send it there.	Um relatório ajuda outras pessoas com seu celular e ajuda a recomendar configurações para ele. Abre o formulário do GitHub; nada é enviado até você enviar lá.
 It ran well: report it	Rodou bem: reportar
 It had problems: report them	Teve problemas: reportar
 Don't ask again	Não perguntar de novo
@@ -3279,8 +3267,6 @@ Another driver can be faster or fix a wrong picture: try Compare drivers on the 
 Handheld: lighter and cooler. Docked: sharper, up to 1080p.	Portátil: mais leve e mais frio. Na TV: mais nítido, até 1080p.
 On: smoother motion. Costs: a little input delay.	Ativado: movimento mais fluido. Custo: um pouco de atraso nos comandos.
 Report {} on GitHub	Reportar {} no GitHub
-It works: share the driver and settings	Funciona: compartilhe o driver e as configurações
-So others with the same phone can use them	Para outros com o mesmo celular usarem
 A problem: it crashes, draws wrong or runs slowly	Um problema: fecha, mostra errado ou roda lento
 Attach its log there (Share log… on this page)	Anexe o log lá (Compartilhar log… nesta página)
 30 fps: cooler, and the battery lasts longer.	30 fps: mais frio, e a bateria dura mais.
@@ -3318,7 +3304,6 @@ For entry-level phones: games start at a lower resolution scale (0.75x, or 0.5x 
 Off, on in Light mode	Desligado, ligado no Modo leve
 Send the developer an idea for the app: a new option, a change or a fix, with no account. Your phone's model and GPU go with it, and ideas are public on GitHub.	Envie ao desenvolvedor uma ideia para o app: uma opção nova, uma mudança ou uma correção, sem conta. O modelo e a GPU do seu celular vão junto, e as ideias são públicas no GitHub.
 Opens the help page in the app's language: answers to common questions, and a way to ask the developer.	Abre a página de ajuda no idioma do app: respostas a perguntas comuns e um jeito de perguntar ao desenvolvedor.
-Opens the table of which games work, and on which GPUs, built from players' reports.	Abre a tabela de quais jogos funcionam, e em quais GPUs, feita com os relatos da comunidade.
 While it charges, Game Booster's "Pause USB PD charging" runs the phone from the charger without heating the battery.	Enquanto carrega, o "Pausar carregamento USB PD" do Game Booster faz o celular funcionar pelo carregador sem esquentar a bateria.
 Battery mode is on in the phone's game panel: this game runs at 30 fps, cooler and longer on the battery.	O modo Bateria está ativado no painel de jogos do celular: este jogo roda a 30 fps, mais frio e com mais bateria.
 Another GPU driver than last time: it prepares this game's shaders again, so the first minutes may stutter. It gets smoother as you play.	Driver de GPU diferente da última vez: ele prepara os shaders deste jogo de novo, então os primeiros minutos podem engasgar. Fica mais fluido conforme você joga.
@@ -3420,7 +3405,6 @@ A Switch 2 game	Um jogo de Switch 2
 {} is a Nintendo Switch 2 game ({}). Switch 2 games run on the Switch 2 side of this app: add it there.	{} é um jogo de Nintendo Switch 2 ({}). Jogos de Switch 2 rodam na parte Switch 2 deste app: adicione lá.
 Add on Switch 2	Adicionar no Switch 2
 No profile yet	Sem perfil ainda
-{} ({}) does not have a profile in 3decker-NX yet, so it cannot be played for now. You can ask for it in Settings › Help › Request a game.	{} ({}) ainda não tem perfil no 3decker-NX, então não dá para jogar por enquanto. Você pode pedir em Configurações › Ajuda › Pedir um jogo.
 Add it from a game folder	Adicione a partir de uma pasta de jogos
 {} is read from a game folder, with your console's prod.keys: add the folder that holds it in Settings › Library › Add folder.	{} é lido de uma pasta de jogos, com as prod.keys do seu console: adicione a pasta que o contém em Configurações › Biblioteca › Adicionar pasta.
 {} is read from a game folder, with your console's prod.keys: the app finds the game in it and prepares it. Add {} as a game folder?	{} é lido de uma pasta de jogos, com as prod.keys do seu console: o app encontra o jogo nela e o prepara. Adicionar {} como pasta de jogos?
@@ -3444,8 +3428,6 @@ Recommended for this phone: {}	Recomendado para este celular: {}
 System · {}	Sistema · {}
 Turnip · {}	Turnip · {}
 Does my game work?	Meu jogo funciona?
-Search the games this app runs	Pesquise os jogos que este app roda
-Search the games this app has a profile for, Switch 1 and Switch 2, by name or title ID, before you download one.	Pesquise os jogos que têm perfil neste app, Switch 1 e Switch 2, por nome ou ID do título, antes de baixar um.
 Every compatible game and what players report	Todos os jogos compatíveis e o que os jogadores relatam
 Every game with a profile, Switch 1 and Switch 2, with the versions it is made for, how well we tested it and what players report. Search by name or title ID before you get a game. See it on the web opens the game compatibility table, with the GPUs each game works on.	Todos os jogos com perfil, de Switch 1 e Switch 2, com as versões para as quais foi feito, o quanto testamos e o que os jogadores relatam. Pesquise por nome ou código antes de conseguir um jogo. Ver na web abre a tabela de compatibilidade de jogos, com as GPUs em que cada um funciona.
 See compatible games	Ver jogos compatíveis
@@ -3835,7 +3817,6 @@ Download from {}	Baixar de {}
 Use the phone's own driver (System) instead? You can pick another one any time in the game's settings › GPU driver. Only this game changes; this question is asked once.	Usar o driver do próprio celular (System)? Você pode escolher outro quando quiser nas configurações do jogo › Driver de GPU. Só este jogo muda; esta pergunta é feita uma vez.
 Use the phone's own driver (System) instead? You can pick another one any time in Settings › GPU driver.	Usar o driver do próprio celular (System)? Você pode escolher outro quando quiser em Configurações › Driver de GPU.
 Game compatibility	Compatibilidade de jogos
-Which games work, and on which GPUs, from players' reports	Quais jogos funcionam e em quais GPUs, pelos relatórios da comunidade
 We need more information	Precisamos de mais informações
 The developer has a question about your report #{}:	O desenvolvedor tem uma pergunta sobre seu relatório #{}:
 Your answer (optional)	Sua resposta (opcional)
@@ -5275,7 +5256,6 @@ Changes here are kept for this game only. Sections marked All games change every
 For this game only. What you don't change here follows Settings, which counts for all games.	Só para este jogo. O que você não mudar aqui segue as Configurações, que valem para todos os jogos.
 A game starts and plays without technical details: the 3decker-NX logo and the game's cover instead of log lines, and no notices about graphics work over the game. The parts show under it while it is on. The logs keep every detail. Testers who want more detail use Developer › Developer view.	O jogo começa e roda sem detalhes técnicos: o logo do 3decker-NX e a capa do jogo no lugar das linhas do log, e sem avisos do trabalho gráfico por cima do jogo. As partes aparecem embaixo enquanto está ligada. O log guarda todos os detalhes. Quem testa o app e quer mais detalhes usa Desenvolvedor › Visão de desenvolvedor.
 Where one game's files, pack and saves are	Onde ficam os arquivos, o pack e os salvamentos de um jogo
-Community & feedback	Comunidade e sugestões
 Getting started	Como começar
 Four steps to your first game. You can open this again in Settings › Help › Getting started.	Quatro passos para o seu primeiro jogo. Você pode rever isto em Configurações › Ajuda › Como começar.
 1. Keys and firmware (Switch games only)	1. Chaves e firmware (só jogos de Switch)
@@ -5473,7 +5453,6 @@ A {} game is running. Close it first, then use the shortcut again. One game runs
 Go back to the game	Voltar ao jogo
 This version of the app cannot play that console's games. Install the version that has it, then add the shortcut again.	Esta versão do app não consegue jogar os jogos desse console. Instale a versão que o tem e depois adicione o atalho de novo.
 The game this shortcut starts is not where it was: it was moved or deleted, or its folder was taken off the list. Find it here, hold it and tap Add to home screen to make the shortcut again.	O jogo que este atalho inicia não está mais onde estava: foi movido ou apagado, ou a pasta dele saiu da lista. Encontre-o aqui, mantenha pressionado e toque em Adicionar à tela inicial para criar o atalho de novo.
-Type only the report's number, for example 311 or #311	Digite só o número do relatório, por exemplo 311 ou #311
 A 32-bit game keeps all its memory below 4 GB, and on this phone Android already holds part of that space: the game got less than it needs and stopped.	Um jogo de 32 bits precisa manter toda a memória abaixo de 4 GB, e neste celular o Android já ocupa parte desse espaço: o jogo recebeu menos do que precisa e parou.
 This phone is short of 32-bit memory for this game: Android leaves less free than it needs. It is not a problem with your settings.	Falta memória de 32 bits neste celular para este jogo: o Android deixa livre menos do que ele precisa. Não é um problema da sua configuração.
 Changing settings or the GPU driver does not help here. Share log, so the app can look for more room.	Mudar a configuração ou o driver de GPU não ajuda aqui. Compartilhe o log, assim o app pode procurar mais espaço.
