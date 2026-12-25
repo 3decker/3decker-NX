@@ -1,0 +1,8 @@
+games	*switch1 *switch2
+kind	arreglo
+status	en prueba
+tier	todas
+es	Sonido: si el teléfono se atrasa un momento, el juego vuelve a recibir un aviso por cada trozo de sonido que terminó, y un juego que espera el primer aviso para empezar a sonar ya lo recibe. No sabemos a qué juegos nuestros les pasaba y todavía no se ha probado en un teléfono.
+pt	Som: se o telefone se atrasa por um momento, o jogo volta a receber um aviso por cada trecho de som que terminou, e um jogo que espera o primeiro aviso para começar a tocar agora o recebe. Não sabemos com quais jogos nossos isso acontecia e ainda não foi testado em um telefone.
+en	Sound: when the phone falls behind for a moment, the game is told again about each piece of sound that ended, and a game that waits for the first notice before it plays anything now gets it. We do not know which of our games it happened to; not tried on a phone yet.
+source	dm and s2 hle_audio.c; nxnative 32f246a63, 551a60fd7; test_host_waits.py
