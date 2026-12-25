@@ -116,12 +116,6 @@ final class DriverStore {
         return copied;
     }
 
-    /** Whether target already holds driver's files, byte for byte (no work at a start when nothing changed) */
-    static boolean same(File driver, File target) {
-        String a = hash(driver), b = hash(target);
-        return a != null && a.equals(b);
-    }
-
     /** Moves each driver folder of old into root (ConsoleDrivers.importS2: a free name moved, the same name and content dropped, the same name and other content as <name>-s2); returns old name → new name for the renamed ones */
     static Map<String, String> moveInto(File old, File root, DriverZip.MetaReader meta) throws IOException {
         Map<String, String> renames = new java.util.HashMap<>();

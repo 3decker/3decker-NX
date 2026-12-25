@@ -106,9 +106,6 @@ final class DiscFiles {
     /** A name inside a .cue or .m3u that stays in the same folder; a path to somewhere else is not opened */
     static boolean sibling(String name) { return name != null && !name.isEmpty() && name.indexOf('/') < 0 && name.indexOf('\\') < 0 && !name.equals("..") && !name.equals("."); }
 
-    /** A .chd starts with this word, a CSO or an encrypted file does not */
-    static boolean chd(byte[] b) { return b != null && b.length >= 8 && new String(b, 0, 8, StandardCharsets.US_ASCII).equals("MComprHD"); }
-
     /** Where a disc's first sector's data starts in an image: 16 bytes in for a raw 2352-byte sector (its sync mark), else at once */
     static int dataStart(byte[] b) {
         if (b == null || b.length < 16) return 0;

@@ -83,7 +83,7 @@ final class OtherGames {
         while (m.find()) {
             String body = m.group(1);
             String name = tag(body, "name"), path = tag(body, "path");
-            if (path != null && !path.isEmpty()) out.add(new Game(WIIU, name == null || name.isEmpty() ? path : unxml(name), unxml(path)));
+            if (path != null && !path.isEmpty()) out.add(new Game(WIIU, name == null || name.isEmpty() ? path : DriverStore.unescape(name), DriverStore.unescape(path)));
         }
         return out;
     }
@@ -92,8 +92,6 @@ final class OtherGames {
         Matcher m = Pattern.compile("<" + t + ">(.*?)</" + t + ">", Pattern.DOTALL).matcher(body);
         return m.find() ? m.group(1).trim() : null;
     }
-
-    static String unxml(String s) { return s.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&apos;", "'").replace("&amp;", "&"); }
 
     /** Every game found, by console, then by name; on a thread of its own (it reads folders) */
     static List<Game> scan(Context c) { return scan(c, new java.util.HashSet<>()); }

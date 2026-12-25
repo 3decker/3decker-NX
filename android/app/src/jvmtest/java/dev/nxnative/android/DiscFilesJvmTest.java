@@ -83,8 +83,6 @@ public final class DiscFilesJvmTest {
         eq(false, DiscFiles.segaCdBiosImage(with(64 << 10, 0x100, "SEGA")));
         eq(true, DiscFiles.ps1BiosSize(524288));
         eq(false, DiscFiles.ps1BiosSize(131072));
-        eq(true, DiscFiles.chd(with(16, 0, "MComprHD")));
-        eq(false, DiscFiles.chd(with(16, 0, "CISO")));
         eq(true, DiscFiles.blank(new byte[4]));
         eq(false, DiscFiles.blank(new byte[] {0, 1}));
 

@@ -154,7 +154,6 @@ class Source(unittest.TestCase):
         finder = (J / 'GameFinder.java').read_text(encoding='utf-8')
         self.assertIn('CompatList.merge', finder)
         self.assertIn('HistoryCard.badge', finder)   # New in / Improved in, from the history
-        self.assertNotIn('HistoryCard.searchable', finder)   # the search matches the name and title ID only ("kart" is not NSMBUD)
         self.assertIn('Theme_DeviceDefault_NoActionBar', finder)   # a full page, not a narrow dialog on a wide screen
         # the list's column is measured EXACTLY (Filled), so its weight-1 list gets the height between the search and the bar (an AT_MOST column gave it 0)
         self.assertIn('LinearLayout page = new Filled(a);', finder)

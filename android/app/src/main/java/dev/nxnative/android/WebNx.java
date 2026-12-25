@@ -304,9 +304,6 @@ final class WebNx {
         return pathOk(p) ? p : null;
     }
 
-    /** The script that runs the page's footer button k (A, B, X, Y, L, R): its value is true when the page had one */
-    static String button(String k) { return "(window.__nxButton ? window.__nxButton(" + quote(k) + ") : false)"; }
-
     /** A string as a JavaScript string literal (JSON's escapes, and the two line separators JavaScript does not take raw in older engines) */
     static String quote(String s) {
         StringBuilder b = new StringBuilder(s.length() + 2).append('"');

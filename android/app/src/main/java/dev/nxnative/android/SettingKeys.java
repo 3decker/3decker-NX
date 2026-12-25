@@ -119,7 +119,6 @@ public final class SettingKeys {
         for (Key r : ALL) if (r.has(f) && (r.flags & not) == 0) out.add(r.key);
         return out.toArray(new String[0]);
     }
-    public static Key of(String key) { for (Key r : ALL) if (r.key.equals(key)) return r; return null; }
 
     /** The keys Use recommended removes for a recommendation setting (Recommend's name); an option's ("option.<ENV>") is its opt_<ENV> */
     public static List<String> recKeys(String setting, boolean dlssGame) {

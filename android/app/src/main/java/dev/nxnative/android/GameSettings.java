@@ -796,7 +796,6 @@ public final class GameSettings {
     static int display(android.content.Context a, Game g) { return Prefs.display(a, g.titleId, filling(a, g)); }   // Fill as the opened card has it (#701 review)
     // PEANUTS: Display › Zoom to fill (DM_VK_ZOOM), any game: as Stretch and Fill leave it, it shows only while neither is chosen
     static String zoomLabel(android.content.Context a, String id) { int p = Prefs.zoomPct(a, id); return "Zoom to fill" + (p < 100 ? " (" + p + " %)" : ""); }   // PEANUTS: the in-game panel's strength
-    static boolean zoomed(android.content.Context a, String id) { return Prefs.display(a, id, false) == DisplayMode.ZOOM; }
     /** Display's choice w: 0 Fit, 1 Stretch, 2 Fill (a fillable game only). The dialog below and the adb control's set display (dev.peanuts.ctl.Up) both store it here */
     public static void setDisplay(android.content.Context a, String id, int w) { storeDisplay(a, id, w, filling(a, id)); }
     static void setDisplay(android.content.Context a, Game g, int w) { storeDisplay(a, g.titleId, w, filling(a, g)); }   // the dialog's: Fill as the opened card has it (#701 review)

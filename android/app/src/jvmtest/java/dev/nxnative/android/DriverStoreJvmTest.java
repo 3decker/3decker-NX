@@ -112,7 +112,6 @@ public final class DriverStoreJvmTest {
         check(!new File(ext, "old.so").exists(), "the folder emptied first");
         check(read(new File(ext, "libvulkan_freedreno.so")).equals("THOR") && new File(ext, "meta.json").isFile(), "the driver's files are there");
         check(!new File(ext, ".bundled").exists(), "a stamp is not mirrored");
-        check(DriverStore.same(new File(root, "Turnip_c5ef4bd_universal_oq"), ext), "same content");
         if (copied == 0) check(Files.isSameFile(new File(ext, "libvulkan_freedreno.so").toPath(), new File(root, "Turnip_c5ef4bd_universal_oq/libvulkan_freedreno.so").toPath()), "hard-linked");
         DriverZip.deleteTree(ext);   // the emulator's own uninstall: the store's copy stays
         check(read(new File(root, "Turnip_c5ef4bd_universal_oq/libvulkan_freedreno.so")).equals("THOR"), "deleting the emulator's copy keeps the store's");
