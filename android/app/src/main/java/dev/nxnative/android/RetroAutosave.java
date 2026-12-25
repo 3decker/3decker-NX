@@ -27,10 +27,10 @@ final class RetroAutosave {
     /** The game's screen came back, or a menu closed: what was seen before says nothing about a save going on now */
     void still() { seen = null; }
 
-    /** A save state was loaded, and the save memory it brought (null or empty: none) */
+    /** A save state was loaded, and the save memory it brought (null or empty: it could not be read, so what the next look finds counts as brought by it) */
     void loaded(byte[] now) {
         given = now;
-        begun = true;
+        begun = now != null && now.length > 0;
         seen = null;
     }
 

@@ -79,6 +79,10 @@ public final class RetroAutosaveJvmTest {
         check(!menu(b(1), 5000) && disk[0] == 7, "nor by the menu");
         for (int i = 0; i < 8; i++) look(b(8));
         check(disk[0] == 8, "the game saved after it");
+        s.loaded(null);   // its save memory could not be read then: the state's older save stays out of the file all the same
+        for (int i = 0; i < 50; i++) check(!look(b(1)), "a state whose save memory was not read");
+        for (int i = 0; i < 8; i++) look(b(9));
+        check(disk[0] == 9, "the game saved after that one");
 
         order(new File(a[0], "saves"));
         System.out.println("ok");
