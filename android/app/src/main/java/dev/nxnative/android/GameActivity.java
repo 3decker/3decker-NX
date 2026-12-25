@@ -648,9 +648,14 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
      * copied in once, when the app's save is empty (defaultSave, SaveMigrate). An empty folder is then filled from the private save of the first versions
      * (&lt;app files&gt;/save/&lt;id&gt;, "migrated"), else from &lt;Switch2 root&gt;/save-seed/&lt;id&gt; (seeded). Falls back to that private folder.
      */
-    private File saveDir(File files, File game, String id) throws IOException {
+    private File saveDir(File files, File game, String id, String cardId) throws IOException {
         File priv = new File(files, "save/" + id);
-        String chosen = Prefs.folder(this, "save_" + id);   // the user's pick (Folders…): used as it is, never migrated into or seeded (the launcher asked about copying)
+        // 3DECKER-NX: the card's pick, kept under its own title ID: for a game of a collection that is not id, the application's (SavePick). One the player has to be
+        // asked about first (Folders.askSave: every start from Home and from a frontend asks) opens no save here, neither the picked one nor the one played so far
+        SavePick pick = Folders.saveChoice(this, cardId, id, game.getPath());
+        if (testSave == null && (pick.ask != SavePick.Ask.NONE || !Folders.readable(this, pick)))
+            throw new IOException(dev.peanuts.ui.Lang.any(this, "This game has a save in two folders. Start it from Home, which asks which one plays. The game was not started."));
+        String chosen = pick.picked != null ? pick.picked.getPath() : Prefs.folder(this, "save_" + id);   // the user's pick (Folders…): used as it is, never migrated into or seeded (the launcher asked about copying)
         // PEANUTS: the saves folder of Settings › Library, set but out of reach (no All files access, the folder gone, or this game's folder in it gone once it
         // played from there): never the app's older save, or a new empty one, in its place
         if (testSave == null && chosen == null) { String why = AppStorage.saveFolderProblem(this, id); if (why != null) throw new IOException(why + " " + DefaultSaves.NOT_STARTED); }
@@ -660,6 +665,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         // The save's lock first (kept while the game runs), then a restore (Restore saves…) or swap stopped part way is finished (SaveStore's journal, the host's
         // rules); one that cannot be finished stops the start: never a half save
         holdLock(dir);
+        if (testSave == null && pick.settle) Folders.pickSave(this, cardId, chosen);   // 3DECKER-NX: played from here on: a save made elsewhere later asks nothing
         try {
             if (SaveStore.recoverLocked(dir)) saveNote = "a save restore or swap that was stopped was finished first";
             { String users = UserSaveDirs.recoverUsers(dir); if (users != null) saveNote = users; }   // PEANUTS: each user's save (UserSaveDirs; one that cannot be finished stops no start)
@@ -1273,7 +1279,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             String saveId = pack.application.isEmpty() ? id : pack.application;
             File save = dev.peanuts.build.ShaderCapture.save(this);   // PEANUTS: a preparation boot never opens the player's save
             if (save == null) {
-                try { save = saveDir(files, game, saveId); }
+                try { save = saveDir(files, game, saveId, id); }
                 catch (SaveBusy e) { if (waitForSave(e.save, name)) return; throw e; }   // 3DECKER-NX: held by a backup that is finishing: wait for it (SaveLockWait), then start() again
                 beforeNewBuild(save, game, id, saveId, packDir);   // PEANUTS: beforeNewBuild (#514)
             }

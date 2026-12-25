@@ -5899,3 +5899,25 @@ The build stopped because its process ended (it went over the memory Android all
 Android ended it: the app went over its memory limit.	Android lo cerró: la app pasó su límite de memoria.
 # A build with mods whose profile is of another app version (GenericProfile.fits)
 This build with mods was made by another version of the app.	Esta preparación con mods la hizo otra versión de la app.
+# The save folder of a game of a collection (Folders.question, SavePick)
+You picked a save folder for {}, but the app kept playing the save in another folder. That is corrected now, so choose which save plays.	Elegiste una carpeta de partidas para {}, pero la app seguía usando la partida de otra carpeta. Ya está corregido: elige con cuál quieres jugar.
+The folder you picked for {} holds a save, and so does the one the game plays now. Choose which save plays.	La carpeta que elegiste para {} tiene una partida, y la que el juego usa ahora también. Elige con cuál quieres jugar.
+The folder you picked: {}\nSaved {} (newer)	La carpeta que elegiste: {}\nGuardada {} (más reciente)
+The folder you picked: {}\nSaved {}	La carpeta que elegiste: {}\nGuardada {}
+The folder you picked: {}\nIt has no save	La carpeta que elegiste: {}\nNo tiene partida
+The folder played until now: {}\nSaved {} (newer)	La carpeta usada hasta ahora: {}\nGuardada {} (más reciente)
+The folder played until now: {}\nSaved {}	La carpeta usada hasta ahora: {}\nGuardada {}
+The other save stays in its folder: nothing is deleted or copied.	La otra partida se queda en su carpeta: no se borra ni se copia nada.
+The save played until now stays in its folder: nothing is deleted. It is copied only if you choose to copy it.	La partida que usabas se queda en su carpeta: no se borra nada. Solo se copia si eliges copiarla.
+Which save do you want to play?	¿Con qué partida quieres jugar?
+Play the folder I picked	Usar la carpeta que elegí
+Copy it to my folder	Copiarla a mi carpeta
+Start a new save there	Empezar una partida nueva ahí
+The save folder was not changed, and your save is where it was.	La carpeta de partidas no cambió y tu partida sigue donde estaba.
+You picked {}: Play asks which save to use.	Elegiste {}: al pulsar Jugar se te pregunta qué partida usar.
+Another save of this game	Otra partida de este juego
+{}\nSaved {}. The game does not play it.	{}\nGuardada {}. El juego no la usa.
+Use this folder	Usar esta carpeta
+{} (picked for the whole collection)	{} (elegida para toda la colección)
+This game has a save in two folders. Start it from Home, which asks which one plays. The game was not started.	Este juego tiene una partida en dos carpetas. Ábrelo desde Inicio, que te pregunta cuál usar. El juego no se abrió.
+The other games of the collection keep their progress in this same save.	Los otros juegos de la colección guardan su progreso en esta misma partida.

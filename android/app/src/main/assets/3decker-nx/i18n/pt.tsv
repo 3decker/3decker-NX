@@ -6025,3 +6025,25 @@ The build stopped because its process ended (it went over the memory Android all
 Android ended it: the app went over its memory limit.	O Android fechou: o app passou do seu limite de memória.
 # A build with mods whose profile is of another app version (GenericProfile.fits)
 This build with mods was made by another version of the app.	Esta preparação com mods foi feita por outra versão do app.
+# The save folder of a game of a collection (Folders.question, SavePick)
+You picked a save folder for {}, but the app kept playing the save in another folder. That is corrected now, so choose which save plays.	Você escolheu uma pasta de salvamento para {}, mas o app continuava usando o salvamento de outra pasta. Isso já foi corrigido: escolha com qual quer jogar.
+The folder you picked for {} holds a save, and so does the one the game plays now. Choose which save plays.	A pasta que você escolheu para {} tem um salvamento, e a que o jogo usa agora também. Escolha com qual quer jogar.
+The folder you picked: {}\nSaved {} (newer)	A pasta que você escolheu: {}\nSalvo em {} (mais recente)
+The folder you picked: {}\nSaved {}	A pasta que você escolheu: {}\nSalvo em {}
+The folder you picked: {}\nIt has no save	A pasta que você escolheu: {}\nNão tem salvamento
+The folder played until now: {}\nSaved {} (newer)	A pasta usada até agora: {}\nSalvo em {} (mais recente)
+The folder played until now: {}\nSaved {}	A pasta usada até agora: {}\nSalvo em {}
+The other save stays in its folder: nothing is deleted or copied.	O outro salvamento fica na pasta dele: nada é apagado nem copiado.
+The save played until now stays in its folder: nothing is deleted. It is copied only if you choose to copy it.	O salvamento que você usava fica na pasta dele: nada é apagado. Ele só é copiado se você escolher copiar.
+Which save do you want to play?	Com qual salvamento você quer jogar?
+Play the folder I picked	Usar a pasta que escolhi
+Copy it to my folder	Copiar para a minha pasta
+Start a new save there	Começar um salvamento novo lá
+The save folder was not changed, and your save is where it was.	A pasta de salvamento não mudou e o seu salvamento continua onde estava.
+You picked {}: Play asks which save to use.	Você escolheu {}: ao tocar em Jogar, o app pergunta qual salvamento usar.
+Another save of this game	Outro salvamento deste jogo
+{}\nSaved {}. The game does not play it.	{}\nSalvo em {}. O jogo não o usa.
+Use this folder	Usar esta pasta
+{} (picked for the whole collection)	{} (escolhida para toda a coleção)
+This game has a save in two folders. Start it from Home, which asks which one plays. The game was not started.	Este jogo tem um salvamento em duas pastas. Abra-o pelo Início, que pergunta qual usar. O jogo não foi aberto.
+The other games of the collection keep their progress in this same save.	Os outros jogos da coleção guardam o progresso neste mesmo salvamento.

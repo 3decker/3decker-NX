@@ -97,9 +97,11 @@ final class SaveBulk {
                 if (o == null) throw new IOException("the picked place gave nothing to write to");
                 ZipOutputStream z = new ZipOutputStream(o);
                 byte[] buf = new byte[1 << 16];
+                java.util.Set<String> bases = new java.util.HashSet<>(), named = new java.util.HashSet<>();   // 3DECKER-NX: the games of a collection share one save: once, under the application's ID
                 for (Game g : games) {
                     File base = Folders.save(a, g);
                     if (base == null) continue;
+                    if (bases.contains(SaveStore.canon(base))) { done.add(g.name); continue; }
                     if (SaveUi.busy(g.titleId)) { skipped.add(g.name + ": a backup or restore of it is working"); continue; }
                     List<UserSaves.Who> who = UserSaves.who(a, g);
                     boolean any = SaveStore.hasFiles(SaveStore.device(base));
@@ -107,7 +109,9 @@ final class SaveBulk {
                     if (!any) continue;
                     try (SaveStore.Lock l = SaveStore.tryLock(base)) {   // the game's own lock: a game start takes it too, so no save is read while its game writes it
                         if (l == null) { skipped.add(g.name + ": it is running"); continue; }
-                        String tid = g.titleId.toUpperCase(Locale.ROOT);
+                        String tid = Folders.saveId(a, g).toUpperCase(Locale.ROOT);
+                        if (!named.add(tid)) tid = g.titleId.toUpperCase(Locale.ROOT);   // another game of the collection with a save folder of its own
+                        bases.add(SaveStore.canon(base));
                         for (UserSaves.Who u : who) {
                             File s = Users.saveDir(base, u.uid);
                             if (SaveStore.hasFiles(s)) put(z, NAND + u.uid.toUpperCase(Locale.ROOT) + "/" + tid + "/", s, buf, fb);
@@ -197,18 +201,26 @@ final class SaveBulk {
                 Map<String, List<List<EmulatorSave.Node>>> all = EmulatorSave.all(new SaveUi.DocNode(cr, tree, root, "picked", true), ways);
                 for (List<EmulatorSave.Node> p : ways) mk(under(st, p));
                 List<Game> mine = new ArrayList<>();
-                for (Game g : games) if (all.containsKey(g.titleId.toUpperCase(Locale.ROOT))) mine.add(g);
-                others[0] = all.size() - mine.size();
+                Map<Game, String> ids = new java.util.HashMap<>();   // 3DECKER-NX: whose folder is a game's: its application's (a game of a collection), else its own title ID's
+                java.util.Set<String> bases = new java.util.HashSet<>();
+                for (Game g : games) {
+                    String tid = Folders.saveId(a, g).toUpperCase(Locale.ROOT);
+                    if (!all.containsKey(tid)) tid = g.titleId.toUpperCase(Locale.ROOT);
+                    if (!all.containsKey(tid)) continue;
+                    ids.put(g, tid);
+                    if (bases.add(SaveStore.canon(Folders.save(a, g)))) mine.add(g);   // the games that share one save: once
+                }
+                others[0] = all.size() - new java.util.HashSet<>(ids.values()).size();
                 for (Game g : mine) {
                     try {
                         long[] left = {SaveZip.MAX_FILES, SaveZip.MAX_BYTES};
-                        for (List<EmulatorSave.Node> p : all.get(g.titleId.toUpperCase(Locale.ROOT)))
+                        for (List<EmulatorSave.Node> p : all.get(ids.get(g)))
                             SaveUi.copyTree(cr, tree, ((SaveUi.DocNode) p.get(p.size() - 1)).doc, under(st, p), left);
                     } catch (IOException e) {
                         problems.add(g.name + ": " + e.getMessage());
                         continue;
                     }
-                    EmulatorSave.Look look = EmulatorSave.look(st, g.titleId);
+                    EmulatorSave.Look look = EmulatorSave.look(st, ids.get(g));
                     if (look.found.isEmpty()) problems.add(g.name + ": only the emulator's device save, or an empty folder");
                     else hits.add(new Hit(g, look.found.get(0), look.found.size()));
                 }

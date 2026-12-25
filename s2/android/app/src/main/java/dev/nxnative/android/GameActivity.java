@@ -585,15 +585,20 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
      * copied in once, when the app's save is empty (defaultSave, SaveMigrate). An empty folder is then filled from the private save of the first versions
      * (&lt;app files&gt;/save/&lt;id&gt;, "migrated"), else from &lt;Switch2 root&gt;/save-seed/&lt;id&gt; (seeded). Falls back to that private folder.
      */
-    private File saveDir(File files, File game, String id) throws IOException {
+    private File saveDir(File files, File game, String id, String cardId) throws IOException {
         File priv = new File(files, "save/" + id);
-        String chosen = Prefs.folder(this, "save_" + id);   // the user's pick (Folders…): used as it is, never migrated into or seeded (the launcher asked about copying)
+        // 3DECKER-NX: the card's pick, kept under its own title ID: for a Switch 2 Edition's program 1 with a card of its own that is not id, the application's
+        // (SavePick). One the player has to be asked about first (Folders.askSave) opens no save here, neither the picked one nor the one played so far
+        SavePick pick = Folders.saveChoice(this, cardId, id, game.getPath());
+        if (testSave == null && (pick.ask != SavePick.Ask.NONE || !Folders.readable(this, pick))) throw new IOException(Tx.s(R.string.save_pick_from_home));
+        String chosen = pick.picked != null ? pick.picked.getPath() : Prefs.folder(this, "save_" + id);   // the user's pick (Folders…): used as it is, never migrated into or seeded (the launcher asked about copying)
         File dir = testSave != null ? new File(testSave) : chosen != null ? new File(chosen) : defaultSave(game, id);
         // A picked save folder that is gone is never made again here: that would start a new empty save in its place (the launcher asks: the app's save, or pick it again)
         if (testSave == null && chosen != null && !dir.isDirectory()) throw new IOException(GameFile.saveGoneText(dir.getName()));
         // The save's lock first (kept while the game runs), then a restore (Restore saves…) or swap stopped part way is finished (SaveStore's journal, the host's
         // rules); one that cannot be finished stops the start: never a half save
         holdLock(dir);
+        if (testSave == null && pick.settle) Folders.pickSave(this, cardId, chosen);   // 3DECKER-NX: played from here on: a save made elsewhere later asks nothing
         try {
             if (SaveStore.recoverLocked(dir)) saveNote = "a save restore or swap that was stopped was finished first";
         } catch (IOException e) {
@@ -1202,7 +1207,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             // the save is the application's: a program pack (a Switch 2 Edition's program 1, its pack.tsv's application row) keeps the game's save, as on the console;
             // its temp, logs and host are its own. So every start of it (the card's edition switch, a frontend, a shortcut) plays the same save
             String saveId = pack.application.isEmpty() ? id : pack.application;
-            File save = saveDir(files, game, saveId), root = mkdirs(new File(files, "root"));
+            File save = saveDir(files, game, saveId, id), root = mkdirs(new File(files, "root"));
             // The DLC links live in internal app storage: the external files folder is shared storage (FUSE), which refuses symbolic links (errno not yet confirmed on a phone; a refused link is now a [RED] line), so
             // every link failed there and no game saw its DLC (docs/reference/packing.md "DLC links in shared storage"). Their targets stay where they are
             File aoc = aocLinks(mkdirs(new File(getFilesDir(), "aoc/" + id)), game, pack, nupFd);

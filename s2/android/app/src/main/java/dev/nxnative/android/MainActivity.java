@@ -1253,7 +1253,7 @@ public final class MainActivity extends Activity {
         if (pack == null) { error(Tx.s(R.string.err_no_pack_found_next_to, id, game)); return; }
         if (!addWithPack(dir, id, pack)) return;
         String save = i.getStringExtra("save");
-        if (save != null) Prefs.folder(this, "save_" + id, new File(save).getPath());
+        if (save != null) Folders.pickSave(this, id, new File(save).getPath());
         if (i.getBooleanExtra("run", false)) for (Game g : games) if (GameList.samePath(g.gameDir, dir.getPath())) { launch(g); break; }
     }
 
@@ -2977,6 +2977,7 @@ public final class MainActivity extends Activity {
     }
 
     private void launch(Game card, Game artCard) {
+        Game asked = card;
         if (!NxPlayback.appLocal(this, card) && needAccess()) return;
         if (Edition.offered(card) && !Edition.chosen(this, card.titleId)) {   // a set with a Switch 2 Edition: which program Play starts, asked once (the game page's switch changes it)
             Game c = card;
@@ -3003,6 +3004,7 @@ public final class MainActivity extends Activity {
         Game g = Folders.repack(this, card);   // a remembered pack folder that is gone: the usual search instead
         File saveGone = Folders.goneSave(this, g);
         if (saveGone != null) { Folders.saveGoneDialog(this, g, saveGone); return; }
+        if (Folders.askSave(this, g, () -> launch(asked, artCard))) return;   // 3DECKER-NX: a picked save folder no start has honoured yet (SavePick)
         String gone = gone(g);
         if (gone != null) {
             Ui.explain(this, Tx.s(R.string.home_game_file_gone), GameFile.goneText(new File(g.gameDir).getName()), gone)

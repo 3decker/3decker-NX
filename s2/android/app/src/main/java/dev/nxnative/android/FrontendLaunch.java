@@ -169,6 +169,8 @@ public final class FrontendLaunch extends Activity {
     }
 
     private void play(Game g) {
+        SavePick save = Folders.saveChoice(this, g);   // 3DECKER-NX: a picked save folder no start has honoured yet: Home's Play asks which save plays (Folders.askSave)
+        if (save.ask != SavePick.Ask.NONE || !Folders.readable(this, save)) { home(new File(g.gameDir)); return; }
         startActivity(new Intent(this, GameActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 .putExtra("title_id", g.titleId).putExtra("name", g.name).putExtra("game", g.gameDir).putExtra("pack", g.packDir));
         GameReturn.remember(this, g.titleId, g.name, g.gameDir, g.packDir);   // the app's icon goes back to this game while it runs

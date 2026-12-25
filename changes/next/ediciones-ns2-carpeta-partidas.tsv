@@ -1,0 +1,8 @@
+games	040015100B514001 04004D300C5AE001 04006FD0080B2001 04007EF00011E001 0400839022642001 0400965017338001 040097F018538001 0400F2C0115B6001 0400F43008C44001
+kind	arreglo
+status	en prueba
+tier	todas
+es	Respaldar, restaurar e importar la partida, y la carpeta de partidas que eliges, usan ahora la misma partida que el juego cuando la edición de Switch 2 tiene su propia tarjeta. Si la carpeta que elegiste abriría otra partida, la app te pregunta antes de empezar cuál usar, con la fecha de cada una; no borra nada. Todavía no se ha probado en un teléfono.
+pt	Fazer backup, restaurar e importar o salvamento, e a pasta de salvamento que você escolhe, agora usam o mesmo salvamento que o jogo quando a edição de Switch 2 tem o seu próprio cartão. Se a pasta que você escolheu abriria outro salvamento, o app pergunta antes de começar qual usar, com a data de cada um; não apaga nada. Ainda não foi testado em um telefone.
+en	Back up, restore and import, and the save folder you pick, now use the same save as the game when the Switch 2 Edition has a card of its own. If the folder you picked would open another save, the app asks which to use before the game starts, with the date of each; it deletes nothing. Not tried on a phone yet.
+source	SavePick.java in the Switch 2 module (peanuts-native 3af28cb9, c4e8254d, GPL-3.0)

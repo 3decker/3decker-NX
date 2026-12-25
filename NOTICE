@@ -188,6 +188,7 @@ A mod in the game's own title ID folder installs whatever its main.npdm says (Mo
 test): Peanuts Native 542ca129 and 2dc517a6 by thehobbit85, GPL-3.0
 A completed wait keeps its result when the handle closes (s2/dm/host/hle_thread.c): Peanuts Native f9d8e064 by Filip Michalski (Filip722), GPL-3.0
 The display resolution change event clears itself (s2/dm/host/hle_oe.c, t_oe.c): Peanuts Native 0763cf62 by SennNova, GPL-3.0
+The picked save folder of a collection's game (SavePick.java in both modules, Folders, GameActivity): Peanuts Native 3af28cb9 by UrDone4 and c4e8254d by davdxpx, GPL-3.0
 How many samples an AAC packet gives when SBR is implicit (dm/host/aac_asc.h, s2/dm/host/aac_asc.h, their test): Swap2-Native d9df7fb, pull request #43,
 MIT, under the MIT notice preserved below; the rule is Banana Native's eb08d240
 Symbol lookup by a module's base address (guest_module_sym in loader.c, hle_ro.c, both hosts): nxnative pull request #3023 (https://github.com/seedds/nxnative),
