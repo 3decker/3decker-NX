@@ -168,6 +168,7 @@ mintysheep (https://github.com/igawa6/peanuts-native), GPL-3.0-or-later
 Turnip told by its own Vulkan driver ID (Readiness.java, Recommend.java, their tests): Peanuts Native 9dd5f285 by davdxpx, GPL-3.0
 A released movie slot looks for a ready H.264 picture again (hle_movie.c in both hosts, t_movie_avc.c): Peanuts Native be8b283c by Filip722, GPL-3.0
 nnMain entered with argc and argv (dm/host/main.c, s2/dm/host/main.c): Peanuts Native 7dc3d214 by MushishiXian, GPL-3.0
+A texture initialized again leaves the list of followed textures (s2/dm/gfx/nvn/hle_nvn.c, vka_tex.c mtl_tex_release): Peanuts Native 25ea87c6 by thehobbit85, GPL-3.0
 How many samples an AAC packet gives when SBR is implicit (dm/host/aac_asc.h, s2/dm/host/aac_asc.h, their test): Swap2-Native d9df7fb, pull request #43,
 MIT, under the MIT notice preserved below; the rule is Banana Native's eb08d240
 Symbol lookup by a module's base address (guest_module_sym in loader.c, hle_ro.c, both hosts): nxnative pull request #3023 (https://github.com/seedds/nxnative),
