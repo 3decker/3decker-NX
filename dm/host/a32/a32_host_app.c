@@ -597,7 +597,7 @@ static void push_and_go_on(a32_ctx *c, uint32_t off, uint32_t regs) {   /* push 
    own blocks and thread stacks. 0: none */
 static uint32_t lm2_second_range(void) {
     uint32_t lo, hi, at = a32_mem_reserve(3u * LM2_TRANSIENT_FRAME, 0x200000u);
-    if (!at && a32_mem_region_tail(A32_ART_KEEP, &lo, &hi) && a32_mem_give_back(lo, hi)) {
+    if (!at && a32_mem_region_tail(A32_ART_KEEP, &lo, &hi, NULL) && a32_mem_give_back(lo, hi)) {
         LOG("a32: the unused end of Android's region space given back for the game's transient memory (%#x-%#x, %u MB)", lo, hi, (hi - lo) >> 20);
         at = a32_mem_reserve(3u * LM2_TRANSIENT_FRAME, 0x200000u);
     }
@@ -883,7 +883,9 @@ static int region_tail_early(void) {
     const char *ft = getenv("DM_A32_HEAP_FIT"); if (!ft || !*ft || *ft == '0') return 0;
     a32_gap g[256 + 2]; uint32_t lo, hi, was, now; int n = a32_mem_gaps(g, 256);
     if (n && a32_mem_has_sentinel()) g[n++] = (a32_gap){A32_ART_SENTINEL, A32_ART_SENTINEL + (uint32_t)sysconf(_SC_PAGESIZE)};   /* given back in any case, below */
-    if (!n || (was = a32_mem_largest_joined(g, n)) >= 0x74000000u || !a32_mem_region_tail(A32_ART_KEEP, &lo, &hi)) return 0;
+    if (!n || (was = a32_mem_largest_joined(g, n)) >= 0x74000000u) return 0;
+    const char *why;
+    if (!a32_mem_region_tail(A32_ART_KEEP, &lo, &hi, &why)) { LOG("a32: nothing taken from Android's region space: %s", why); return 0; }
     g[n++] = (a32_gap){lo, hi};
     if ((now = a32_mem_largest_joined(g, n)) <= was || !a32_mem_give_back(lo, hi)) return 0;
     int joined = a32_mem_drop_sentinel();
