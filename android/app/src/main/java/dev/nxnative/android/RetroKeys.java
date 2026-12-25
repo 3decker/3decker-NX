@@ -20,4 +20,12 @@ final class RetroKeys {
         down.clear();
         for (int key : all) up.accept(key);
     }
+
+    private boolean axes;   // a controller's stick or trigger was sent to the game since the last axesLetGo
+
+    /** A controller's axes were sent to the game: with the on-screen buttons shown or hidden, by a button before it or not */
+    void axesSent() { axes = true; }
+
+    /** Whether the game may still have a controller's stick or trigger held, to be put at rest now; once */
+    boolean axesLetGo() { boolean b = axes; axes = false; return b; }
 }

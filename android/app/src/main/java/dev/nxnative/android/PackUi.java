@@ -116,7 +116,7 @@ public final class PackUi {
     private static void exportRun(MainActivity a, Game g, File dir) {
         if (!ready(a, g)) return;
         File pack = new File(g.packDir);
-        run(a, g, "Exporting " + g.name + "'s pack…", () -> {
+        run(a, g, "Exporting " + g.name + "'s pack…", "Pack exported", "Pack not exported", () -> {
             long need = size(pack);
             if (dir.isDirectory() && dir.getUsableSpace() < need + (64L << 20))
                 throw new IOException("the zip needs " + SaveStore.size(need) + ", and " + dir + " has " + SaveStore.size(dir.getUsableSpace()) + " free");
@@ -132,7 +132,7 @@ public final class PackUi {
     private static void importRun(MainActivity a, Game g, File source) {
         if (!ready(a, g)) return;
         File packs = AppStorage.packs(a), target = AppStorage.pack(a, g.titleId);
-        run(a, g, "Importing " + g.name + "'s pack…", () -> {
+        run(a, g, "Importing " + g.name + "'s pack…", "The pack was not imported because the screen changed. Import it again.", "Pack not imported", () -> {
             long need = size(source);
             if (packs.getParentFile() != null && packs.getParentFile().getUsableSpace() < need + (256L << 20))
                 throw new IOException("the pack needs " + SaveStore.size(need) + ", and the app's storage has " + SaveStore.size(packs.getParentFile().getUsableSpace()) + " free");
@@ -175,18 +175,21 @@ public final class PackUi {
     interface Work { Object run() throws IOException; }
     interface Done { void done(Object result, String error); }
 
-    private static void run(MainActivity a, Game g, String wait, Work work, Done done) {
+    private static void run(MainActivity a, Game g, String wait, String said, String failed, Work work, Done done) {   // 3DECKER-NX: said, failed: as SaveUi.run
         if (!take(g.titleId)) return;
         AlertDialog w = new dev.peanuts.ui.Sheet(a).setMessage(wait).setCancelable(false).show();
         new Thread(() -> {
             String err = null;
             Object r = null;
-            try { r = work.run(); } catch (IOException | RuntimeException e) { err = e.getMessage(); }
+            try { r = work.run(); } catch (IOException | RuntimeException e) { err = e.getMessage() != null ? e.getMessage() : e.toString(); }   // 3DECKER-NX: an exception without a message is not a success
             String fe = err;
             Object fr = r;
             a.runOnUiThread(() -> {
                 give(g.titleId);
-                w.dismiss();
+                if (SaveUi.closed(a, w)) {   // 3DECKER-NX: the screen was rebuilt meanwhile (a fold)
+                    dev.peanuts.ui.Toasts.makeText(a.getApplicationContext(), fe == null ? said : dev.peanuts.ui.Lang.any(a, failed) + ": " + fe, android.widget.Toast.LENGTH_LONG).show();
+                    return;
+                }
                 done.done(fr, fe);
             });
         }, "nx-pack-zip").start();

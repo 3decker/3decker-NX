@@ -89,7 +89,7 @@ public final class UpdatePage extends Activity {
         return true;
     }
 
-    static void open(Activity a) { a.startActivity(new Intent(a, UpdatePage.class)); }
+    public static void open(Activity a) { a.startActivity(new Intent(a, UpdatePage.class)); }
 
     /** Settings › App › Beta updates changed (Updates.betaChanged); before Home's start there is nothing to change */
     static void betaChanged(Activity a, boolean on) { if (source != null) Updates.betaChanged(a, source, on); }

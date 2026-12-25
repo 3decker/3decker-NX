@@ -240,6 +240,7 @@ final class FeedbackFlow {
         box.text(t(a, auto ? "Tap Send: no account is needed. Reports are public: they help others with your phone and help improve the settings."
                 : "GitHub opens with this filled in. Sign in, add what happened if you like, and press Create. Reports are public: they help others with your phone and help improve the settings."));
         android.widget.TextView lines = Ui.small(a, report.get());
+        newerVersion(a, k, box);
         fixesOff(a, id, k, box);
         for (ReportHints.Question q : ReportHints.questions(k)) {   // 3DECKER-NX: each can be answered or changed here too
             String had = answers.get(q.key);
@@ -345,6 +346,18 @@ final class FeedbackFlow {
             on[0] = !on[0];
             b.setText(word + (on[0] ? "  ▴" : "  ▾"));
         });
+    }
+
+    /**
+     * 3DECKER-NX: a Prepare that stopped, and a newer version of the app is out: said before the report is sent, with a button to the update's page. What the
+     * app's own check found at its start (Updates.offer), so nothing is asked of the network here, and nothing about it goes in the report
+     */
+    private static void newerVersion(Activity a, Feedback.Kind k, dev.peanuts.ui.Sheet.Body box) {
+        dev.peanuts.update.Offer o = dev.peanuts.update.Updates.offer();
+        String v = ReportHints.newer(k, o == null ? null : o.version);
+        if (v == null) return;
+        box.text(dev.peanuts.ui.Lang.format(a, "A newer version of the app is out: {}. This may already be different there: you can update and try Prepare again before you report it.", v));
+        box.group(Ui.button(a, t(a, "See the update"), Ui.Kind.TONAL, x -> dev.peanuts.ui.UpdatePage.open(a)));
     }
 
     /**

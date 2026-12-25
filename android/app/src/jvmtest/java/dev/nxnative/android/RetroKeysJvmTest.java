@@ -21,6 +21,17 @@ public final class RetroKeysJvmTest {
         k.sent(true, 22);
         k.letGo(up::add);
         yes(up.equals(List.of(22, 99, 22)), "pressed again after the menu");
+        yes(!k.axesLetGo(), "no stick was sent");
+        k.axesSent(); k.axesSent();
+        yes(k.axesLetGo() && !k.axesLetGo(), "the sticks go to rest once");
+        RetroUnsaved u = new RetroUnsaved();
+        yes(u.show() == null, "nothing to tell");
+        yes(u.failed("full", false) == null && "full".equals(u.show()), "failed while leaving: told on the way back");
+        yes(u.show() == null && u.failed("full", false) == null && u.show() == null && u.failed("full", true) == null, "once a run");
+        u = new RetroUnsaved();
+        u.failed("full", false); u.saved();
+        yes(u.show() == null, "written meanwhile: nothing to tell");
+        yes("full".equals(u.failed("full", true)), "in front: told at the time");
         System.out.println("ok");
     }
 }

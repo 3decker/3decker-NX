@@ -26,6 +26,9 @@ final class ReportHints {
             "All the time", "Only in some places", "Short stutters now and then", "After playing for a while, when the phone is hot", "After changing a setting");
     static final Question SOUNDS = new Question("sounds_wrong", "What do you hear?",
             "No sound at all", "It cuts out or crackles", "Some sounds or voices are missing", "It is late or too slow", "Noise or distorted sound");
+    static final Question STOPPED = new Question("prepare_stopped", "What happened?",
+            "It stopped with a message", "The app closed by itself", "It stayed at the same step for a long time", "I left the app or the screen turned off",
+            "The phone ran out of space", "The phone got very hot or turned off");
 
     /** The questions of a kind of report: the first is asked before the preview, each can be answered or changed there */
     static List<Question> questions(Feedback.Kind k) {
@@ -33,6 +36,7 @@ final class ReportHints {
         if (k == Feedback.Kind.GRAPHICS) return List.of(LOOKS, WHEN);
         if (k == Feedback.Kind.PERFORMANCE) return List.of(SLOW);
         if (k == Feedback.Kind.SOUND) return List.of(SOUNDS);
+        if (k == Feedback.Kind.BUILD) return List.of(STOPPED);
         return List.of();
     }
 
@@ -42,6 +46,10 @@ final class ReportHints {
         for (Question q : questions(k)) { String v = answers.get(q.key); if (v != null) s.append('\n').append(q.key).append(": ").append(v); }
         return s.toString();
     }
+
+    /** The version to offer before a report of a Prepare that stopped: the newer release the app already knows of (offered; null: none), else null. Only said on the
+     *  sheet: the report does not carry it */
+    static String newer(Feedback.Kind k, String offered) { return k == Feedback.Kind.BUILD && offered != null && !offered.isEmpty() ? offered : null; }
 
     /** The recommended options (the profile's fixes for this phone) that the player turned off */
     static List<Recommend.State> off(List<Recommend.State> states) {

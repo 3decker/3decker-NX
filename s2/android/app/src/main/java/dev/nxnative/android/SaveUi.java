@@ -1,5 +1,6 @@
 package dev.nxnative.android;
 
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ContentResolver;
 import android.content.Context;
@@ -87,21 +88,33 @@ final class SaveUi {
     }
 
     /** Runs work off the main thread with a wait dialog; done gets null or the error */
-    private static void run(MainActivity a, Game g, String wait, Work work, Done done) {
+    private static void run(MainActivity a, Game g, String wait, String said, String failed, Work work, Done done) {   // 3DECKER-NX: said, failed: the result in a few words when the screen is gone
         if (!take(g.titleId)) return;
         AlertDialog w = new PadFocus.Builder(a).setMessage(wait).setCancelable(false).show();
         new Thread(() -> {
             String err = null;
             Object r = null;
-            try { r = work.run(); } catch (IOException | RuntimeException e) { err = e.getMessage(); }
+            try { r = work.run(); } catch (IOException | RuntimeException e) { err = e.getMessage() != null ? e.getMessage() : e.toString(); }   // 3DECKER-NX: an exception without a message is not a success
             String fe = err;
             Object fr = r;
             a.runOnUiThread(() -> {
                 give(g.titleId);
-                w.dismiss();
+                if (closed(a, w)) {   // 3DECKER-NX: the screen was rebuilt meanwhile (a fold): done's sheets cannot show on the old one
+                    Toast.makeText(a.getApplicationContext(), fe == null ? said : failed + ": " + fe, Toast.LENGTH_LONG).show();
+                    return;
+                }
                 done.done(fr, fe);
             });
         }, "nx-save").start();
+    }
+
+    /**
+     * 3DECKER-NX: the wait dialog closed, and whether its screen is gone (as Switch 1's SaveUi.closed). A phone folded during a backup or a restore rebuilds MainActivity: Android
+     * has then taken the old one's dialog away, so dismiss() throws, and no sheet can be shown on it
+     */
+    static boolean closed(Activity a, AlertDialog w) {
+        try { if (w.isShowing()) w.dismiss(); } catch (IllegalArgumentException e) { /* taken away with its screen */ }
+        return a.isFinishing() || a.isDestroyed();
     }
 
     interface Work { Object run() throws IOException; }
@@ -125,7 +138,7 @@ final class SaveUi {
             return;
         }
         File to = backups(g);
-        run(a, g, Tx.s(R.string.game_backing_up_save, g.name), () -> SaveStore.backup(save, to, stamp()), (r, err) -> {
+        run(a, g, Tx.s(R.string.game_backing_up_save, g.name), Tx.s(R.string.game_saves_backed_up), Tx.s(R.string.game_no_backup_made), () -> SaveStore.backup(save, to, stamp()), (r, err) -> {
             if (err != null) { Ui.explain(a, Tx.s(R.string.game_no_backup_made), Tx.s(R.string.game_the_save_could_not_be), err + "\nSave: " + save).setPositiveButton(android.R.string.ok, null).show(); return; }
             SaveStore.Backup b = (SaveStore.Backup) r;
             Ui.explain(a, Tx.s(R.string.game_saves_backed_up), Tx.s(R.string.game_backup_summary, b.files, SaveStore.size(b.bytes), b.device ? Tx.s(R.string.game_with_the_device_save) : ""), b.dir.getPath()).setPositiveButton(android.R.string.ok, null).show();
@@ -137,7 +150,7 @@ final class SaveUi {
         if (!ready(a, g, Tx.s(R.string.game_back_up))) return;
         File save = Folders.userSave(a, g);
         ContentResolver cr = a.getContentResolver();
-        run(a, g, Tx.s(R.string.game_backing_up_save, g.name), () -> {
+        run(a, g, Tx.s(R.string.game_backing_up_save, g.name), Tx.s(R.string.game_saves_backed_up), Tx.s(R.string.game_backup_not_exported), () -> {
             SaveStore.Backup b = SaveStore.backup(save, appBackups(a, g), stamp());
             try (OutputStream o = cr.openOutputStream(doc, "wt")) {
                 if (o == null) throw new IOException("the picked place gave nothing to write to");
@@ -217,7 +230,7 @@ final class SaveUi {
         if (!ready(a, g, "import")) return;
         ContentResolver cr = a.getContentResolver();
         File base = new File(AppStorage.root(a), "save-import"), st = new File(base, stamp());
-        run(a, g, Tx.s(R.string.game_reading_the_save), () -> {
+        run(a, g, Tx.s(R.string.game_reading_the_save), Tx.s(R.string.game_import_screen_changed), Tx.s(R.string.game_not_imported), () -> {
             SaveStore.deleteTree(base);   // an import left there when its question was cancelled
             if (tree) copyTree(cr, doc, new File(st, name(cr, DocumentsContract.buildDocumentUriUsingTree(doc, DocumentsContract.getTreeDocumentId(doc)), "save")));
             else try (InputStream in = cr.openInputStream(doc)) {
@@ -282,7 +295,7 @@ final class SaveUi {
         Ui.confirmDanger(a, Tx.s(R.string.game_restore_save_question, g.name), Tx.s(R.string.game_restore_save_message, what, save.toString(), new File(to, st + SaveStore.BEFORE_RESTORE).toString()),
                 Tx.s(R.string.game_restore), () -> {
                     if (!ready(a, g, "restore")) { if (after != null) after.run(); return; }
-                    run(a, g, Tx.s(R.string.game_restoring_save, g.name), () -> SaveStore.restore(from, save, to, st), (r, err) -> {
+                    run(a, g, Tx.s(R.string.game_restoring_save, g.name), Tx.s(R.string.game_save_restored), Tx.s(R.string.game_not_restored), () -> SaveStore.restore(from, save, to, st), (r, err) -> {
                         if (after != null) after.run();
                         if (err != null) {
                             Ui.explain(a, Tx.s(R.string.game_not_restored), SaveStore.pending(save) ? Tx.s(R.string.game_save_as_it_was_but_swap) : Tx.s(R.string.game_save_as_it_was), err + "\nSave: " + save).setPositiveButton(android.R.string.ok, null).show();

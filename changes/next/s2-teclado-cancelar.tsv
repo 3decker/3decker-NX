@@ -1,0 +1,9 @@
+games	*switch2
+area	controles
+kind	arreglo
+status	en prueba
+tier	todas
+es	Si cierras el teclado de un juego sin aceptar, el juego recibe un texto vacío y no restos de memoria. Falta probarlo en un teléfono.
+pt	Se você fecha o teclado de um jogo sem aceitar, o jogo recebe um texto vazio e não restos de memória. Falta testar em um telefone.
+en	If you close a game's keyboard without accepting, the game gets an empty text and not leftovers of memory. Not tested on a phone yet.
+source	s2 hle_swkbd.c swkbd_put, as acef3807d for Switch 1 (nx2android nxnative/ 41dd19d73); t_swkbd.c case 2

@@ -64,6 +64,15 @@ public final class RetroSaveJvmTest {
         boolean threw = false;
         try { RetroSave.open(bad); } catch (java.io.IOException e) { threw = true; }
         check(threw, "a save that cannot be read is an error, not an empty save");
+        File full = new File(saves, "Full.srm");   // a save that could not be written (here a folder where its temporary file goes): said, and written the next time
+        Files.write(full.toPath(), new byte[] {1});
+        RetroSave w = RetroSave.open(full);
+        File block = new File(full.getPath() + ".tmp");
+        check(block.mkdir() && Files.write(new File(block, "x").toPath(), new byte[] {0}) != null, "the write is blocked");
+        check(!w.write(new byte[] {2}) && Arrays.equals(Files.readAllBytes(full.toPath()), new byte[] {1}), "a write that failed says so and leaves the save as it was");
+        check(!w.write(new byte[] {2}), "the same data again is not taken as written");
+        check(new File(block, "x").delete() && (!block.exists() || block.delete()), "room again");
+        check(w.write(new byte[] {2}) && Arrays.equals(Files.readAllBytes(full.toPath()), new byte[] {2}), "the next pause writes it");
         check(!new File(saves, "Tetris.srm.tmp").exists(), "no temporary file is left");
         System.out.println("ok");
     }

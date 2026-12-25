@@ -2507,6 +2507,83 @@
    }
   },
   {
+   "id": "1.8.1-s2-teclado-cancelar",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si cierras el teclado de un juego sin aceptar, el juego recibe un texto vacío y no restos de memoria. Falta probarlo en un teléfono.",
+    "pt": "Se você fecha o teclado de um jogo sem aceitar, o jogo recebe um texto vazio e não restos de memória. Falta testar em um telefone.",
+    "en": "If you close a game's keyboard without accepting, the game gets an empty text and not leftovers of memory. Not tested on a phone yet."
+   },
+   "area": "controles"
+  },
+  {
+   "id": "1.8.1-s2-restaurar-apagon",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Restaurar una partida es más seguro si el teléfono se apaga a la mitad: la app anota en el almacenamiento por dónde iba antes de borrar nada, y termina al volver a abrirla. Falta probarlo en un teléfono.",
+    "pt": "Restaurar um jogo salvo é mais seguro se o telefone desligar no meio: o app anota no armazenamento em que ponto estava antes de apagar qualquer coisa, e termina ao ser aberto de novo. Falta testar em um telefone.",
+    "en": "Restoring a save is safer if the phone turns off halfway: the app notes on the storage where it was before it deletes anything, and finishes when you open it again. Not tested on a phone yet."
+   },
+   "area": "partidas"
+  },
+  {
+   "id": "1.8.1-s2-partida-aviso",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si un juego no pudo guardar, por ejemplo con el teléfono lleno, la app te avisa en la pantalla con el motivo. Antes fallaba en silencio. Tu último guardado se conserva. Falta probarlo en un teléfono.",
+    "pt": "Se um jogo não conseguiu salvar, por exemplo com o telefone cheio, o app avisa na tela com o motivo. Antes falhava em silêncio. Seu último salvamento é mantido. Falta testar em um telefone.",
+    "en": "If a game could not save, for example with the phone full, the app tells you on the screen and why. It failed silently before. Your last save is kept. Not tested on a phone yet."
+   },
+   "area": "partidas"
+  },
+  {
+   "id": "1.8.1-s2-espera-imagen",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La imagen ya no debería quedarse parada por una espera mal calculada al mostrar un cuadro. Falta probarlo en un teléfono.",
+    "pt": "A imagem não deve mais ficar parada por uma espera mal calculada ao mostrar um quadro. Falta testar em um telefone.",
+    "en": "The picture should no longer stand still because of a wait that was worked out wrong when a frame is shown. Not tested on a phone yet."
+   },
+   "area": "app",
+   "driver": "Turnip"
+  },
+  {
    "id": "1.8.1-s2-aviso-idioma",
    "version": "1.8.1",
    "date": "-",
@@ -2641,6 +2718,23 @@
    "reports": [
     786
    ]
+  },
+  {
+   "id": "1.8.1-partidas-copia-aviso",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Respaldar o restaurar una partida de Switch 2 ya no dice que salió bien cuando falló. Si doblas el teléfono mientras tanto, la app no se cierra y un aviso te cuenta el resultado; lo mismo al exportar o importar un paquete. Falta probarlo en un teléfono.",
+    "pt": "Fazer backup ou restaurar um jogo salvo de Switch 2 não diz mais que deu certo quando falhou. Se você dobrar o telefone nesse meio-tempo, o app não fecha e um aviso conta o resultado; o mesmo ao exportar ou importar um pack. Falta testar em um telefone.",
+    "en": "Backing up or restoring a Switch 2 save no longer says it went well when it failed. If you fold the phone meanwhile, the app does not close and a notice tells you the result; the same when a pack is exported or imported. Not tested on a phone yet."
+   },
+   "area": "partidas"
   },
   {
    "id": "1.8.1-no-mans-sky-buscar-shaders",
@@ -2806,6 +2900,23 @@
     "pt": "O jogo não deve mais fechar ao continuar a partida nem ao entrar em uma fase: preparava ao mesmo tempo duas partes que precisam uma da outra. A correção procura o seu lugar ao preparar o jogo e, se não o encontra, não muda nada. Pede uma atualização rápida do jogo preparado (alguns minutos); os shaders são mantidos. Ainda não foi testado em um telefone.",
     "en": "The game should no longer close when you continue or enter a stage: it prepared two parts at once that need each other. The fix looks for its place while the game is prepared and changes nothing when it does not find it. Asks for a quick update of the prepared game (a few minutes); the shaders are kept. Not tried on a phone yet."
    }
+  },
+  {
+   "id": "1.8.1-informe-preparar",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si Preparar se detiene y mandas un informe, la app pregunta qué pasó con respuestas para tocar (puedes omitirla). Si hay una versión más nueva de la app, lo dice antes de enviar, con un botón para verla. Falta probarlo en un teléfono.",
+    "pt": "Se o Preparar parar e você enviar um relato, o app pergunta o que aconteceu com respostas para tocar (você pode pular). Se houver uma versão mais nova do app, ele avisa antes do envio, com um botão para vê-la. Falta testar em um telefone.",
+    "en": "When Prepare stops and you send a report, the app asks what happened, with answers to tap (you can skip it). If a newer version of the app is out, it says so before you send, with a button to see it. Not tested on a phone yet."
+   },
+   "area": "app"
   },
   {
    "id": "1.8.1-hogwarts-mali-cuadros",
