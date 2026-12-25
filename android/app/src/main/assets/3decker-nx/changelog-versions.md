@@ -1,5 +1,40 @@
 # Changelog de 3decker-NX
 
+## 1.8.2 (2026-12-25)
+
+**Resumen:** 53 juegos nuevos en prueba (45 de Switch 1 y 8 de Switch 2), un arreglo para la memoria de video que se llenaba con algunos drivers de Qualcomm, los ajustes de 3DS que ahora sí se guardan y varios arreglos para juegos que se cerraban o no se preparaban.
+
+### Juegos nuevos (en prueba)
+No tenemos estos juegos: nadie los ha abierto todavía con esta app. Cuéntanos cómo te va con **Reportar este juego**.
+- **Switch 1, jugados en Android con otra app:** Pikmin 1, Pikmin 2, Persona 3 Portable, Planet of Lana, Biomutant, SIGNALIS, Shin Megami Tensei III Nocturne HD Remaster, Darkest Dungeon II, Tomb Raider: Definitive Edition, NINJA GAIDEN: Ragebound, The Witcher 3 (edición de Estados Unidos), WarioWare: Move It!, Puyo Puyo Tetris 2 y 10 más.
+- **Switch 1, solo jugados en una Mac:** Terraria, Vampire Survivors, Enter the Gungeon, Shin Megami Tensei V, Sifu, Little Nightmares, Core Keeper, Cadence of Hyrule, Theatrhythm Final Bar Line y 13 más. Pueden tardar más en prepararse.
+- **Switch 2, solo jugados en una Mac:** Cronos: The New Dawn, FATAL FRAME II, DYNASTY WARRIORS: ORIGINS, RAIDOU Remastered, DAVE THE DIVER, Hades II, Harvest Moon: Echoes of Teradea y High On Life 2.
+
+### Arreglos
+- **3DS:** los ajustes de gráficos y los demás ya se guardan. Antes volvían a su valor anterior con un aviso de error.
+- **Memoria de video con algunos drivers de Qualcomm:** la memoria que un juego ya había soltado seguía ocupada. En nuestro teléfono ya se libera. Falta confirmarlo en Demon Slayer: The Hinokami Chronicles 2 con Adreno 840, donde Android cerraba el juego a los 8-17 minutos.
+
+### Mejoras por juego (en prueba)
+- **Demon Slayer: The Hinokami Chronicles 2:** corregida una causa de cierres al azar que puede tocar a otros juegos hechos con Unreal.
+- **FINAL FANTASY VIII Remastered y L.A. Noire:** prepararlos ya no debería detenerse diciendo que faltan shaders.
+- **Mortal Kombat 11:** los escenarios deberían parpadear menos. La primera vez que sale cada uno puede ir a tirones.
+- **Naruto x Boruto Storm Connections:** empieza a 30 fps, la velocidad del juego, porque a 60 se cerraba. Puedes cambiarlo en sus ajustes.
+- **LEGO MARVEL Super Heroes:** no debería cerrarse después de guardar la primera partida. Si sigue, haz una copia de seguridad antes de borrar la partida.
+
+### Otros cambios (en prueba)
+- **Sonido:** ya no debería cortarse en un modelo vivo que pide el sonido en trozos grandes.
+- **Mando:** los juegos que solo aceptan los dos Joy-Con ahora reciben los botones de tu mando o de la pantalla.
+- **Mover la cámara deslizando:** va igual en pantallas de 60, 90, 120 o 144 Hz. Si va muy rápido, baja la sensibilidad.
+- **Android 17:** la app explica cuándo el sistema cierra un juego por memoria, y preparar usa menos memoria si el teléfono la limita.
+- **Juegos preparados con otra versión de la app:** la app revisa sus archivos al abrirlos, para que no se cierren por eso.
+- **Mods y trucos:** se aceptan más mods, y funcionan los archivos que solo tienen códigos siempre activos.
+
+### Teléfonos
+- **Versión Mali:** menos trabajo de procesador y un arreglo para los cuadros oscuros de Hogwarts Legacy en Mali-G925. No la hemos probado en un teléfono Mali.
+
+### Qué hacer al actualizar
+- Nada: tus juegos preparados y tus partidas se mantienen.
+
 ## 1.8.1 (2026-12-25)
 
 **Resumen:** arreglos para juegos que no se podían preparar, pausas más cortas cuando un juego guarda, un botón para preparar un juego desde cero y avisos más claros antes de empezar.
