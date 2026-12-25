@@ -951,6 +951,7 @@ DM_VK_RP_SHARED	developer	Graphics			text			both
 DM_VK_RT_DUP	developer	Graphics			text			both							
 DM_VK_RT_LOG	developer	Diagnostics			text			both							
 DM_VK_RT_LOG_LINES	developer	Diagnostics			text			both							
+DM_VK_RT_OWN	developer	Graphics			text			both							
 DM_VK_SAMP_FILTER	developer	Diagnostics			text		1	both							
 DM_VK_SAMP_RAW	developer	Graphics			text			both							
 DM_VK_SB_PEEK	developer	Diagnostics			text			both							

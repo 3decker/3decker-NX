@@ -484,6 +484,7 @@
     X(DM_VK_RT_DUP,              1, live, draw, "", 0, "0: a colour view bound at two slots of a pass is attached at both, as before") \
     X(DM_VK_RT_LOG,              VKS_AT_USE, live, draw, "", 0, "=<w>x<h>: every render pass of that size logs its begin (rt log pass: targets, load ops, clear values, late...") \
     X(DM_VK_RT_LOG_LINES,        400, live, draw, "", 0, "=<n>: with DM_VK_RT_LOG, the most lines in a run (default 400; only logged lines count, so raising it later...") \
+    X(DM_VK_RT_OWN,              1, live, draw, "", 0, "0: a queue keeps pointers to its render targets in the game's command memory between submissions, as before") \
     X(DM_VK_SAMP_FILTER,         1, restart, tex, "", 0, "1: select direct samplers by the bound view format and size the sampler cache to the device limit") \
     X(DM_VK_SAMP_RAW,            1, live, tex, "", 0, "Read a type-2 sampler ID from its uniform word") \
     X(DM_VK_SB_PEEK,             VKS_AT_USE, restart, draw, "", 0, "=<hex key>[,…]: logs the storage buffers those shaders bind (draws and dispatches): their address and first...") \
