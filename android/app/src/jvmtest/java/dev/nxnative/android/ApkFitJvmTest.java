@@ -61,6 +61,14 @@ public final class ApkFitJvmTest {
             if (!all.contains("\"" + apk + "\"") || all.toLowerCase(java.util.Locale.ROOT).contains("legacy".equals(apk) ? "mali" : "legacy")) throw new AssertionError(all);
         }
         prepare();
+        java.util.Map<String, String> f = new java.util.HashMap<>();
+        if (ApkFit.placedMaps(f)) throw new AssertionError("no check yet");
+        f.put("ext.VK_EXT_map_memory_placed", "1");
+        if (ApkFit.placedMaps(f)) throw new AssertionError("the extension alone");
+        f.put("feature.memoryMapPlaced", "1");
+        if (!ApkFit.placedMaps(f)) throw new AssertionError("PanVK's facts");
+        f.put("memory.placedUsable", "0");
+        if (ApkFit.placedMaps(f)) throw new AssertionError("maps that did not work");
         System.out.println("ok");
     }
 }

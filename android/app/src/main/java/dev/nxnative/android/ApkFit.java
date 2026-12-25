@@ -46,6 +46,11 @@ final class ApkFit {
         return switch2 ? "snapdragon" : "mali-gpu";
     }
 
+    /** Whether a driver's readiness facts (Prefs.facts) say that it has usable placed memory maps */
+    static boolean placedMaps(java.util.Map<String, String> f) {
+        return "1".equals(f.get("ext.VK_EXT_map_memory_placed")) && "1".equals(f.get("feature.memoryMapPlaced")) && !"0".equals(f.get("memory.placedUsable"));
+    }
+
     /** Whether another APK runs the game, so its page is offered */
     static boolean otherApk(String need) { return !"android13".equals(need) && !"snapdragon".equals(need); }
 
