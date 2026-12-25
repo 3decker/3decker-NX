@@ -27,3 +27,9 @@ sys_resource	0x800000
 
 shader_groups	/data/=data
 shader_note	FIFA 23 Legacy Edition NXSHADER programs
+
+# ---- Graphics ----
+# 3DECKER-NX: the game draws its letters with the CPU into a linear 1024x1024 R8 texture that it also registers as an image. Each registration marked it GPU-written, so the
+# image was copied back over newer letters. Measured by the author of Peanuts Native 260d122f on an Adreno 650 with Turnip, not in this app. vka_wbfollow.h, README.md
+option	DM_VK_IMG_REG_CPU	Missing letters fix	For menus with missing letters: keeps the letters the game draws into its text image. On by default for this game. Still to be checked in this app. Restart the game to apply.	restart
+recommend	any	option.DM_VK_IMG_REG_CPU=on

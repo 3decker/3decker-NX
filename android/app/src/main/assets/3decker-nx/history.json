@@ -2795,6 +2795,24 @@
    ]
   },
   {
+   "id": "1.8.3-fifa-23-letras",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "01001C8016B4E000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Posible arreglo de las letras que faltan en los menús. Viene encendido («Arreglo de letras que faltan»). Falta comprobarlo en esta app.",
+    "pt": "Possível correção das letras que faltam nos menus. Já vem ligado («Correção de letras que faltam»). Falta confirmar neste app.",
+    "en": "Possible fix for letters missing in the menus. It is on by default («Missing letters fix»). Still to be checked in this app."
+   }
+  },
+  {
    "id": "1.8.3-ediciones-ns2-carpeta-partidas",
    "version": "1.8.3",
    "date": "-",
