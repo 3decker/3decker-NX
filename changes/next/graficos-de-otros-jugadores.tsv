@@ -1,0 +1,8 @@
+games	*switch1
+kind	rendimiento
+status	en prueba
+tier	gama alta
+es	En 287 juegos, «Preparar gráficos» hace antes de empezar gráficos que otros jugadores ya encontraron, para que haya menos pausas al llegar por primera vez a un lugar. El primer inicio tarda un poco más, solo una vez, y se puede saltar con «Jugar de todos modos». Es para teléfonos con 12 GB de memoria o más. No hace falta preparar ningún juego otra vez. Falta probarlo en un teléfono.
+pt	Em 287 jogos, «Preparar gráficos» faz antes de começar gráficos que outros jogadores já encontraram, para haver menos pausas ao chegar pela primeira vez a um lugar. O primeiro início demora um pouco mais, só uma vez, e dá para pular com «Jogar mesmo assim». É para celulares com 12 GB de memória ou mais. Não é preciso preparar nenhum jogo de novo. Falta testar em um celular.
+en	In 287 games, preparing the graphics before the game starts now includes some that other players already came across, for fewer pauses the first time you reach a place. The first start takes a little longer, once, and can be skipped with «Play anyway». It is for phones with 12 GB of memory or more. No game needs to be prepared again. Still to be tried on a phone.
+source	nxnative a8980282 (MIT): P rows of pso_manifest.tsv, dm/tools/recorded_programs.py

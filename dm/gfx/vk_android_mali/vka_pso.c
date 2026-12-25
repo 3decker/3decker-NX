@@ -2284,6 +2284,10 @@ static void pcl_open(void) {
     if (nq) { memcpy(g_pairs + g_npairs, qd, nq * sizeof(prec)); for (size_t i = 0; i < nq; i++) if (g_pairs[g_npairs + i].n > 6) g_pairs[g_npairs + i].n = 0;
               g_pairs_id = fnv(qd, nq * sizeof(prec), g_pairs_id ? g_pairs_id : 1469598103934665603ull); g_npairs += nq; }
     free(pd); free(qd);
+    if (vkpg_recorded_first(g_pairs, sizeof *g_pairs, g_npairs - (nq), nq)) {   // 3DECKER-NX: before the pairs in a list that may end at the budget
+        g_pairs_id = fnv("first", 5, g_pairs_id);
+        VLOG("shader parts: %zu programs of real play go before the profile's %zu pairs (a long list may end at the cache's budget)", nq, g_npairs - (nq));
+    }
     size_t ln = 0; void *ld = pl_slurp(g_pl_path, &ln);
     pthread_mutex_lock(&g_pl_mu);
     for (size_t i = 0; i < g_npairs; i++) pl_add(prec_hash(&g_pairs[i]));

@@ -45,6 +45,13 @@ def decode(manifest):
     seen, out = set(), bytearray()
     for line in manifest.read_text(encoding='utf-8').splitlines():
         c = line.split()
+        if len(c) > 2 and c[0] == 'P':   # 3DECKER-NX: vertex key, pixel key or -, samples, alpha to coverage
+            rec = (bytes.fromhex(c[1]) + (bytes(8) if c[2] == '-' else bytes.fromhex(c[2])) + bytes(32)
+                   + struct.pack('<8B2I', 1 if c[2] == '-' else 2, 0, 0, int(c[4:5] == ['1']), int(c[3]) if len(c) > 3 else 1, 0, 0, 0, 0, 0))
+            if rec not in seen:
+                seen.add(rec)
+                out += rec
+            continue
         if len(c) < 2 or c[0] != 'R':
             continue
         try:
