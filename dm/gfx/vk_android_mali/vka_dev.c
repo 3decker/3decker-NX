@@ -167,6 +167,47 @@ static void desc_lock_install(const char *driver_name) {
 }
 // PEANUTS end
 #include "vka_need.h"   // 3DECKER-NX: VSTOP, vka_need_up
+// 3DECKER-NX begin: from Swap2 Native 51b2fd2 by seedds (MIT; LICENSE and NOTICE), without its table of the driver's own ranges, which this tree has not.
+// Arm's own Mali driver prints its GPU faults to the standard output and goes on, often without VK_ERROR_DEVICE_LOST (vka_mali_fault.h). That output is the log file
+// (nxlaunch.c log_open), so a thread reads the log's new bytes ten times a second through a descriptor of its own and names the placed segment at the address of each fault.
+// Each address is reported at its 1st, 10th, 100th ... fault, with addresses and the status word only. DM_VK_MALI_FAULTS (restart, default 1): 0 off, 2 reads the log on
+// any driver (to try the path: a line in the driver's form appended to the log is named like a fault)
+#include "vka_mali_fault.h"
+#include <errno.h>
+#include <fcntl.h>
+#include <pthread.h>
+#include <sys/stat.h>
+#include <unistd.h>
+static vkmf_table g_mf;   // (the thread's alone)
+static void mali_fault(uint64_t addr, uint32_t status, void *u) {
+    (void)u; uint32_t c = vkmf_count(&g_mf, addr, status); char k[160], d[320];
+    if (g_mf.other == 1) VRED_ONCE("GPU fault (Mali): more than %d addresses: the others are not named", VKMF_ADDRS);
+    if (!c) return;
+    vkmf_status(status, k, sizeof k);
+    if (!vkmf_is_memory(status)) { VRED("GPU fault (Mali): %s, sideband %#llx, %u time%s (%u faults in all)", k, (unsigned long long)addr, c, c == 1 ? "" : "s", g_mf.all); return; }
+    void vka_mem_describe_gpu(uint64_t, char *, size_t); vka_mem_describe_gpu(addr, d, sizeof d);
+    VRED("GPU page fault (Mali): address %#llx, %s, %u time%s (%u faults in all): %s", (unsigned long long)addr, k, c, c == 1 ? "" : "s", g_mf.all, d);
+}
+static void *mali_fault_main(void *arg) {
+    int fd = (int)(intptr_t)arg; pthread_setname_np(pthread_self(), "vk-malifault"); vka_fp_host("vk-malifault");
+    static vkmf_scan sc; static char b[16384]; off_t at = lseek(fd, 0, SEEK_END); if (at < 0) at = 0;
+    for (;;) {
+        ssize_t n = pread(fd, b, sizeof b, at);
+        if (n > 0) { at += n; vkmf_feed(&sc, b, (size_t)n, mali_fault, NULL); continue; }
+        if (n < 0 && errno != EINTR) { VLOG("GPU faults (Mali): the log cannot be read (%s): not named any more", strerror(errno)); close(fd); return NULL; }
+        struct stat st; if (!fstat(fd, &st) && st.st_size < at) at = st.st_size;   // (truncated)
+        nanosleep(&(struct timespec){0, 100000000}, NULL);
+    }
+}
+static void mali_fault_start(void) {   // after the device is made
+    int on = VKA_ENV("DM_VK_MALI_FAULTS", 1); if (!on || (V.driver_id != VK_DRIVER_ID_ARM_PROPRIETARY && on != 2)) return;
+    struct stat st; int fd = -1; pthread_t th;
+    if (fstat(1, &st) || !S_ISREG(st.st_mode)) { VLOG("GPU faults (Mali): the standard output is not a file: the driver's faults are not named"); return; }
+    if ((fd = open("/proc/self/fd/1", O_RDONLY | O_CLOEXEC)) < 0) { VLOG("GPU faults (Mali): the log cannot be opened for reading (%s): the driver's faults are not named", strerror(errno)); return; }
+    if (pthread_create(&th, NULL, mali_fault_main, (void *)(intptr_t)fd)) { close(fd); VLOG("GPU faults (Mali): the reading thread did not start"); return; }
+    pthread_detach(th); VLOG("GPU faults (Mali): the driver's GROUP_ERROR lines are read from the log and their addresses named (DM_VK_MALI_FAULTS=0 off)");
+}
+// 3DECKER-NX end
 static int init_once(void) {
     void *lib = vka_driver_open();   // DM_VK_DRIVER: a custom driver through libadrenotools (vka_driver.c); NULL = the system's
     if (!lib) lib = dlopen("libvulkan.so", RTLD_NOW | RTLD_LOCAL);
@@ -648,6 +689,7 @@ static int init_once(void) {
     V.guest_type = vka_mem_type(~0u, HV | VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT | VK_MEMORY_PROPERTY_HOST_CACHED_BIT, 0);
     if (V.guest_type == UINT32_MAX) V.guest_type = vka_mem_type(~0u, HV | VK_MEMORY_PROPERTY_HOST_CACHED_BIT, 0);
     if (V.guest_type == UINT32_MAX) V.guest_type = vka_mem_type(~0u, HV, 0);
+    mali_fault_start();   // 3DECKER-NX
     // PEANUTS begin: an advertised placed-map feature can still reject guest pool remaps (#47, PanVK).
     if (placed && V.placed) {
         char why[160]; V.placed = peanuts_placed_probe(&vk, V.dev, V.guest_type, V.bda, V.placed_align, why, sizeof why);

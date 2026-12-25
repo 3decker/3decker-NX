@@ -554,6 +554,7 @@ DM_VK_MALI_CLIP_EMU	developer	Graphics			text			both
 DM_VK_MALI_DIRTY_OPT	developer	Graphics			text		1	both						
 DM_VK_MALI_DRV_STAMP_GUARD	developer	Graphics			text		0	both						
 DM_VK_MALI_DUP_DIAG	developer	Diagnostics			text			both						
+DM_VK_MALI_FAULTS	developer	Diagnostics			text			both						
 DM_VK_MALI_FAULT_TRACE	developer	Diagnostics			text			both						
 DM_VK_MALI_FENCE_READBACK	developer	Graphics			text			both						
 DM_VK_MALI_GW_ROW_OPT	developer	Graphics			text			both						

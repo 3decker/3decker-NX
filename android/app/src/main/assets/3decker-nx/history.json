@@ -2849,6 +2849,24 @@
    ]
   },
   {
+   "id": "1.8.3-mali-fallos-gpu-informe",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En teléfonos con gráfica Mali, los informes explican ahora los fallos que el controlador gráfico solo escribía en su registro, para averiguar por qué algunos juegos se cierran o se ven mal. No arregla esos cierres por sí solo y no añade datos personales. Todavía no se ha probado en un teléfono.",
+    "pt": "Em celulares com gráficos Mali, os relatórios agora explicam as falhas que o driver gráfico só escrevia no próprio registro, para descobrir por que alguns jogos fecham ou aparecem errados. Isso não corrige esses fechamentos por si só e não acrescenta dados pessoais. Ainda não foi testado em um celular.",
+    "en": "On phones with Mali graphics, reports now explain the faults the graphics driver only wrote to its log, to find out why some games close or look wrong. This does not fix those closes by itself and adds no personal data. Not tried on a phone yet."
+   }
+  },
+  {
    "id": "1.8.3-ediciones-ns2-carpeta-partidas",
    "version": "1.8.3",
    "date": "-",

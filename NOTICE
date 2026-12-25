@@ -191,6 +191,14 @@ The display resolution change event clears itself (s2/dm/host/hle_oe.c, t_oe.c):
 The picked save folder of a collection's game (SavePick.java in both modules, Folders, GameActivity): Peanuts Native 3af28cb9 by UrDone4 and c4e8254d by davdxpx, GPL-3.0
 How many samples an AAC packet gives when SBR is implicit (dm/host/aac_asc.h, s2/dm/host/aac_asc.h, their test): Swap2-Native d9df7fb, pull request #43,
 MIT, under the MIT notice preserved below; the rule is Banana Native's eb08d240
+Mortal Kombat 1 prepares only the programs its draws missed, at any RAM size (dm/games/01006560184E6000, DM_VK_PSO_DRAW_ONLY): the idea and the measurement are
+Peanuts Native's open pull request #2799, 5b1e60bfd by aaron4567891-prog, GPL-3.0; its profile key was not taken
+A video the game decodes on its own threads is replayed once they finish it (vka_vidhold.h, vka_worker.c, vka_tex.c in both graphics trees of dm, DM_VK_VIDEO_SETTLE, its test):
+Peanuts Native's open pull request #2797, 6880b478d by aaron4567891-prog, GPL-3.0
+Compute shaders whose compile crashed the driver, remembered by the crash report (vka_cscrash.h and vka_pso.c in both graphics trees of dm, DM_VK_CS_CRASH_SKIP, its test): the idea is
+nx2android's 5d8b2d2d by Tung Pham, MIT; written anew here, with the try without optimization and the forgetting
+The GPU faults Arm's Mali driver prints, read back from the log and named (dm/gfx/vk_android_mali/vka_mali_fault.h, vka_dev.c, vka_mem.c, their test): Swap2-Native 51b2fd2
+by seedds, MIT, under the MIT notice preserved below (Copyright (c) 2026 Swap2-Native contributors, moceure (Banana Native) and seedds)
 Symbol lookup by a module's base address (guest_module_sym in loader.c, hle_ro.c, both hosts): nxnative pull request #3023 (https://github.com/seedds/nxnative),
 under the MIT notice preserved below (Copyright (c) 2026 seedds)
 DYNASTY WARRIORS: ORIGINS' two code fixes and its frame rate mode (s2/dm/games/0400617024E42000/patches.py, s2/dm/host/hle_fpslock.c, their test): nxnative
@@ -253,9 +261,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-Mortal Kombat 1 prepares only the programs its draws missed, at any RAM size (dm/games/01006560184E6000, DM_VK_PSO_DRAW_ONLY): the idea and the measurement are
-Peanuts Native's open pull request #2799, 5b1e60bfd by aaron4567891-prog, GPL-3.0; its profile key was not taken
-A video the game decodes on its own threads is replayed once they finish it (vka_vidhold.h, vka_worker.c, vka_tex.c in both graphics trees of dm, DM_VK_VIDEO_SETTLE, its test):
-Peanuts Native's open pull request #2797, 6880b478d by aaron4567891-prog, GPL-3.0
-Compute shaders whose compile crashed the driver, remembered by the crash report (vka_cscrash.h and vka_pso.c in both graphics trees of dm, DM_VK_CS_CRASH_SKIP, its test): the idea is
-nx2android's 5d8b2d2d by Tung Pham, MIT; written anew here, with the try without optimization and the forgetting
