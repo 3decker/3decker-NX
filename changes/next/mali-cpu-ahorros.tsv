@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	rendimiento
+status	en prueba
+tier	todas
+driver	Mali
+es	En la APK Mali el motor hace menos trabajo de CPU al revisar las texturas y la memoria que escribe el juego. La imagen debe ser la misma. No sabemos aún si da más fps: falta probarlo en un teléfono.
+pt	No APK Mali o motor faz menos trabalho de CPU ao verificar as texturas e a memória que o jogo escreve. A imagem deve ser a mesma. Ainda não sabemos se dá mais fps: falta testar em um telefone.
+en	In the Mali APK the engine does less CPU work when it checks the textures and memory the game writes. The picture should be the same. We do not know yet if it gives more fps: not tested on a phone.
+source	MaliPeanutGPT 8f398251 and a6f06380; DM_VK_MALI_INVAL_BSEARCH, DM_VK_MALI_DIRTY_OPT; tested on a PC only

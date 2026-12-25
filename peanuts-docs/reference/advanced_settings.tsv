@@ -548,6 +548,7 @@ DM_VK_MALI_BC_MIN_PX	developer	Graphics			text			both
 DM_VK_MALI_BENCH	developer	Diagnostics			text			both						
 DM_VK_MALI_CLIP_EMU	developer	Graphics			text			both						
 DM_VK_MALI_DIRTY_OPT	developer	Graphics			text		1	both						
+DM_VK_MALI_DRV_STAMP_GUARD	developer	Graphics			text		0	both						
 DM_VK_MALI_DUP_DIAG	developer	Diagnostics			text			both						
 DM_VK_MALI_FAULT_TRACE	developer	Diagnostics			text			both						
 DM_VK_MALI_FENCE_READBACK	developer	Graphics			text			both						
@@ -570,6 +571,7 @@ DM_VK_MALI_RS_COMPUTE	developer	Graphics			text			both
 DM_VK_MALI_RS_RECOVER	developer	Graphics			text			both						
 DM_VK_MALI_STAGING	developer	Graphics			text			both						
 DM_VK_MALI_SW_CACHE	developer	Memory			text			both						
+DM_VK_MALI_SW_HASH_OPT	developer	Memory			text		0	both						
 DM_VK_MALI_TBDR_OPT	developer	Graphics			text			both						
 DM_VK_MALI_TBUF_ATOMIC_SSBO	developer	Graphics			text		1 for Hogwarts Legacy on a Mali-G925, 0 for others	both						
 DM_VK_MALI_TEX_OUTPUT	developer	Graphics			text			both						

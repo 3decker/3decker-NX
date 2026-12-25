@@ -2552,6 +2552,42 @@
    }
   },
   {
+   "id": "1.8.1-mali-cpu-opciones",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La APK Mali tiene dos ajustes de desarrollador nuevos, apagados, que ahorran trabajo de CPU en cada dibujo. No están probados en un teléfono.",
+    "pt": "O APK Mali tem dois novos ajustes de desenvolvedor, desligados, que poupam trabalho de CPU em cada desenho. Não foram testados em um telefone.",
+    "en": "The Mali APK has two new developer settings, off, that save CPU work on each draw. They are not tested on a phone."
+   },
+   "area": "app",
+   "driver": "Mali"
+  },
+  {
+   "id": "1.8.1-mali-cpu-ahorros",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En la APK Mali el motor hace menos trabajo de CPU al revisar las texturas y la memoria que escribe el juego. La imagen debe ser la misma. No sabemos aún si da más fps: falta probarlo en un teléfono.",
+    "pt": "No APK Mali o motor faz menos trabalho de CPU ao verificar as texturas e a memória que o jogo escreve. A imagem deve ser a mesma. Ainda não sabemos se dá mais fps: falta testar em um telefone.",
+    "en": "In the Mali APK the engine does less CPU work when it checks the textures and memory the game writes. The picture should be the same. We do not know yet if it gives more fps: not tested on a phone."
+   },
+   "area": "app",
+   "driver": "Mali"
+  },
+  {
    "id": "1.8.1-mali-astc-8-bits",
    "version": "1.8.1",
    "date": "-",

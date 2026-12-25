@@ -35,6 +35,7 @@ static void fbl_pass_begin(void);   // PEANUTS: feedback loops (below, beside DY
 #include "vka_imgstore.h"   // PEANUTS(upstream-candidate): image-store-only pass storeOp check
 #include "vka_spvpatch.h"   // PEANUTS: VKA_VIN_CVT (vin_build)
 #include "../../host/dm_mod.h"   // the vertex hook and the viewport request a mod library may set (vka_vertex_hook, vka_vp_adjust)
+#include "vka_bindmemo.h"   // 3DECKER-NX
 #include <math.h>
 #include <stdio.h>
 #include <stddef.h>
@@ -114,6 +115,7 @@ static _Atomic uint64_t g_m11_def_calls, g_m11_def_cpugpu, g_m11_def_plat, g_m11
 static _Atomic uint64_t g_m11_desc_tot, g_m11_desc_tid0, g_m11_desc_noview, g_m11_desc_ph;
 static _Atomic uint64_t g_m11c_dup_passes, g_m11c_dup_slots, g_m11c_dup_dropped, g_m11c_dup_both_active, g_m11c_dup_neither_active, g_m11c_dup_split;
 static int mali_pass_dup_null_on(void) { return V.mali_staging && VKA_ENV("DM_VK_MALI_PASS_DUP_NULL", 0); }
+static int stamp_guard(void) { return V.mali_staging && VKA_ENV("DM_VK_MALI_DRV_STAMP_GUARD", 0) != 0; }   // 3DECKER-NX: a bind of what is bound already keeps the stamp (vka_bindmemo.h)
 int vka_state_op(vka_dstate *d, uint32_t op, const void *a) {
     if (!d->inited) vka_dstate_reset(d);
     if (op != OP_BIND_UBO && op != OP_BIND_UBO_SMALL) { d->bind_gen++; }
@@ -152,7 +154,7 @@ int vka_state_op(vka_dstate *d, uint32_t op, const void *a) {
     case OP_BIND_VSTREAM: { const p_bind_vstream *b = a; d->s_vfmt = vka_stamp(); if ((unsigned)b->first <= 16 && (unsigned)b->n <= 16u - (unsigned)b->first) { memcpy(&d->stream[b->first], b->st, 8 * (size_t)b->n); if (b->first + b->n > d->nstream) d->nstream = b->first + b->n; } break; }   // PEANUTS: bounded draw ranges
     case OP_BIND_VBUF: case OP_BIND_VBUF1: { p_bind_vbuf tmp; const p_bind_vbuf *b = vbuf_rec(op, a, &tmp); d->s_vbuf = vka_stamp(); if ((unsigned)b->first <= 16 && (unsigned)b->n <= 16u - (unsigned)b->first) memcpy(&d->vbuf[b->first], b->r, sizeof *b->r * (size_t)b->n); break; }
     case OP_BIND_UBO: case OP_BIND_UBO_SMALL: { p_bind_buf tmp; const p_bind_buf *b = bind_buf_rec(op, a, &tmp); if (b->stage >= 0 && b->stage < VKA_NSTAGE && b->index >= 0 && b->index < 16) { d->ubo_dirty[b->stage] |= 1u << b->index; d->b.ubo[b->stage][b->index] = (vka_range){b->addr, b->size}; } break; }
-    case OP_BIND_SSBO: { const p_bind_buf *b = a; if (b->stage >= 0 && b->stage < VKA_NSTAGE && b->index >= 0 && b->index < 16) { d->b.ssbo[b->stage][b->index] = (vka_range){b->addr, b->size}; d->s_ssbo[b->stage] = vka_stamp(); } break; }
+    case OP_BIND_SSBO: { const p_bind_buf *b = a; if (b->stage >= 0 && b->stage < VKA_NSTAGE && b->index >= 0 && b->index < 16) { vka_range v = {b->addr, b->size}; if (vkbm_put(&d->b.ssbo[b->stage][b->index], &v, sizeof v, stamp_guard())) d->s_ssbo[b->stage] = vka_stamp(); } break; }
     case OP_BIND_TEX: case OP_BIND_TEX1: { p_bind_handles t1; const p_bind_handles *b = bind_rec(op, a, &t1);
         if (b->n < 0 || b->n > 32) { VRED_ONCE("texture bind record with count %d: overwritten after recording", b->n); break; }
         uint64_t h[32]; memcpy(h, b->h, 8 * (size_t)b->n);
@@ -164,10 +166,10 @@ int vka_state_op(vka_dstate *d, uint32_t op, const void *a) {
             else for (int k = 0; k < b->n; k++) { if (!plat_mem_read(b->src + 4u * k, &w[k], 4)) h[k] = w[k]; else atomic_fetch_add_explicit(&g_m11_def_fail, 1, memory_order_relaxed); }   // a run across an unreadable page: word by word
             for (int k = 0; k < b->n; k++) atomic_fetch_add_explicit(h[k] ? &g_m11_def_hnz : &g_m11_def_h0, 1, memory_order_relaxed);
         }
-        if (b->stage >= 0 && b->stage < VKA_NSTAGE && b->first >= 0 && b->first + b->n <= VKA_NTEX) { memcpy(&d->b.tex[b->stage][b->first], h, 8 * (size_t)b->n); d->s_tex[b->stage] = vka_stamp(); }
+        if (b->stage >= 0 && b->stage < VKA_NSTAGE && b->first >= 0 && b->first + b->n <= VKA_NTEX) { if (vkbm_put(&d->b.tex[b->stage][b->first], h, 8 * (size_t)b->n, stamp_guard())) d->s_tex[b->stage] = vka_stamp(); }
         break; }
-    case OP_BIND_SAMP: { const p_bind_handles *b = a; if (b->stage >= 0 && b->stage < VKA_NSTAGE && b->first >= 0 && b->n >= 0 && b->first + b->n <= 128) { memcpy(&d->b.samp[b->stage][b->first], b->h, 8 * (size_t)b->n); d->s_tex[b->stage] = vka_stamp(); } else VRED_ONCE("sampler bind record stage %d first %d count %d: past the 128-entry table, dropped", b->stage, b->first, b->n); break; }
-    case OP_BIND_IMG: { const p_bind_handles *b = a; if (b->stage >= 0 && b->stage < VKA_NSTAGE && b->first >= 0 && b->n >= 0 && b->first + b->n <= 32) { memcpy(&d->b.img[b->stage][b->first], b->h, 8 * (size_t)b->n); d->s_tex[b->stage] = vka_stamp(); } else VRED_ONCE("image bind record stage %d first %d count %d: past the 32-entry table, dropped", b->stage, b->first, b->n); break; }
+    case OP_BIND_SAMP: { const p_bind_handles *b = a; if (b->stage >= 0 && b->stage < VKA_NSTAGE && b->first >= 0 && b->n >= 0 && b->first + b->n <= 128) { if (vkbm_put(&d->b.samp[b->stage][b->first], b->h, 8 * (size_t)b->n, stamp_guard())) d->s_tex[b->stage] = vka_stamp(); } else VRED_ONCE("sampler bind record stage %d first %d count %d: past the 128-entry table, dropped", b->stage, b->first, b->n); break; }
+    case OP_BIND_IMG: { const p_bind_handles *b = a; if (b->stage >= 0 && b->stage < VKA_NSTAGE && b->first >= 0 && b->n >= 0 && b->first + b->n <= 32) { if (vkbm_put(&d->b.img[b->stage][b->first], b->h, 8 * (size_t)b->n, stamp_guard())) d->s_tex[b->stage] = vka_stamp(); } else VRED_ONCE("image bind record stage %d first %d count %d: past the 32-entry table, dropped", b->stage, b->first, b->n); break; }
     case OP_STENCIL: { const p_stencil *b = a;
         for (int f = 0; f < 2; f++) if (b->face & (1 << f)) { if (b->which == 0) d->st_vmask[f] = (uint32_t)b->value_mask; else if (b->which == 1) d->st_wmask[f] = (uint32_t)b->mask; else d->st_ref[f] = (uint32_t)b->ref; }
         break; }
@@ -178,7 +180,7 @@ int vka_state_op(vka_dstate *d, uint32_t op, const void *a) {
     case OP_VP_SWIZZLE: { const p_vp_swizzle *b = a; if (nvn_vp_range_ok(b->first, b->n)) memcpy(d->vp_sw[b->first], b->sw, 4 * (size_t)b->n); break; }
     case OP_BLEND_COLOR: memcpy(d->blend_color, ((const p_blend_color *)a)->rgba, 16); break;
     case OP_ALPHA_REF: d->alpha_ref = ((const p_alpha_ref *)a)->ref; break;
-    case OP_PUSH_CONST: { const p_push_const *b = a; if ((uint32_t)b->offset + b->size <= DMSH_PUSH_SIZE) { memcpy(d->b.push[b->compute ? 1 : 0] + b->offset, b->data, b->size); d->s_push = vka_stamp(); } break; }
+    case OP_PUSH_CONST: { const p_push_const *b = a; if ((uint32_t)b->offset + b->size <= DMSH_PUSH_SIZE) { if (vkbm_put(d->b.push[b->compute ? 1 : 0] + b->offset, b->data, b->size, stamp_guard())) d->s_push = vka_stamp(); } break; }
     case OP_TF_BIND: { const p_tf_bind *b = a; if (b->index >= 0 && b->index < 4) d->tf[b->index] = *b; break; }   // PEANUTS: kept for the captures (vka_tf.c)
     case OP_TF_STATE: { const p_tf_state *b = a; d->tf_on = b->what == 0 || b->what == 3; break; }
     case OP_PRIM_RESTART: d->restart = *(const p_prim_restart *)a; break;
@@ -223,13 +225,15 @@ typedef struct {
 } sw_buf_ent_t;
 static sw_buf_ent_t g_sw_buf[SW_BUF_CACHE_N];
 static uint64_t g_sw_sub = 1, g_sw_hit, g_sw_miss;
-static int g_sw_cache_on = 1;
+static int g_sw_cache_on = 1, g_sw_hash;
+_Static_assert(SW_BUF_CACHE_N == VKBM_SLOTS, "vkbm_slot");
 
 static int g_tbs_on; static uint64_t g_tbs_sub = 1;   // PEANUTS: static texel buffers (tbuf_static): DM_VK_TBUF_STATIC as this submission read it, and the submissions recorded with it on
 void vka_draw_sub_begin(VkCommandBuffer cb, unsigned slot) {
     g_cb = cb; g_slot = slot % NSLOT; vka_dyn_invalidate();
     g_sw_sub++;
     g_sw_cache_on = V.mali_staging && VKA_ENV("DM_VK_MALI_SW_CACHE", 1);
+    { int h = VKA_ENV("DM_VK_MALI_SW_HASH_OPT", 0) != 0; if (h != g_sw_hash) { memset(g_sw_buf, 0, sizeof g_sw_buf); g_sw_hash = h; } }   // 3DECKER-NX: vka_bindmemo.h
     rp_miss_reset();
     vka_mali_sync_reset();
     { void vka_mem_rec_thread(void); vka_mem_rec_thread(); }   // the address lookups' cache outside TLS for the recording thread (vka_mem.c)
@@ -1495,7 +1499,7 @@ static int ubo_desc(uint64_t addr, uint64_t size, VkDescriptorBufferInfo *bi) {
         gw_ep = vka_tex_gw_epoch();
         iv_gen = vka_mali_iv_gen();
         seg_gen = atomic_load_explicit(&vka_seg_gen, memory_order_relaxed);
-        ce = &g_sw_buf[((addr * 0x9e3779b97f4a7c15ull) ^ size) & (SW_BUF_CACHE_N - 1)];
+        ce = &g_sw_buf[vkbm_slot(addr, size, 0, g_sw_hash)];
         if (ce->valid && ce->sub == g_sw_sub && ce->gw_ep == gw_ep && ce->iv_gen == iv_gen &&
             ce->seg_gen == seg_gen && ce->ub_seq == UB.q.seq && !ce->storage && ce->addr == addr && ce->size == size) {
             g_sw_hit++;
@@ -1807,7 +1811,7 @@ static int ssbo_desc(uint64_t addr, uint64_t size, VkDescriptorBufferInfo *bi) {
         gw_ep = vka_tex_gw_epoch();
         iv_gen = vka_mali_iv_gen();
         seg_gen = atomic_load_explicit(&vka_seg_gen, memory_order_relaxed);
-        ce = &g_sw_buf[((addr * 0x9e3779b97f4a7c15ull) ^ size ^ 1ull) & (SW_BUF_CACHE_N - 1)];
+        ce = &g_sw_buf[vkbm_slot(addr, size, 1, g_sw_hash)];
         if (ce->valid && ce->sub == g_sw_sub && ce->gw_ep == gw_ep && ce->iv_gen == iv_gen &&
             ce->seg_gen == seg_gen && ce->ub_seq == UB.q.seq && ce->storage == 1 && ce->addr == addr && ce->size == size) {
             g_sw_hit++;
