@@ -100,6 +100,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_mali_ivlist
 	$(B)/t_android_mali_edges
 	$(B)/t_android_mali_bindmemo
+	$(B)/t_android_mali_ahbplan
 	$(B)/t_android_mali_astcmode
 	$(B)/t_android_vprange
 	$(B)/t_android_linger   # PEANUTS
@@ -717,6 +718,10 @@ $(B)/t_android_mali_edges: t_android_mali_edges.c ../../gfx/vk_android_mali/vka_
 run: $(B)/t_android_mali_bindmemo
 $(B)/t_android_mali_bindmemo: t_android_mali_bindmemo.c ../../gfx/vk_android_mali/vka_bindmemo.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_android_mali_bindmemo.c
+# 3DECKER-NX: DM_VK_AHB_ALIAS's account of what is aliased (vk_android_mali/vka_ahbplan.h)
+run: $(B)/t_android_mali_ahbplan
+$(B)/t_android_mali_ahbplan: t_android_mali_ahbplan.c ../../gfx/vk_android_mali/vka_ahbplan.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_android_mali_ahbplan.c
 # PEANUTS: empty-pool command memory grants share a chunk per command buffer, each after the last recording (nvn_cmdarena.h; hle_nvn.c cmdarena_grant, #807)
 $(B)/t_nvn_cmdarena: t_nvn_cmdarena.c ../../gfx/nvn/nvn_cmdarena.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_nvn_cmdarena.c
