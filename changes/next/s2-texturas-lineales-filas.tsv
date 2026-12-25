@@ -1,0 +1,8 @@
+games	*switch2
+kind	gráficos
+status	en prueba
+tier	todas
+es	Algunas imágenes y videos de los juegos de Switch 2 no deberían verse negros ni torcidos: la app no tenía en cuenta el relleno al final de cada fila y descartaba algunas escrituras. Todavía no se ha probado en un teléfono.
+pt	Algumas imagens e vídeos dos jogos de Switch 2 não devem mais aparecer pretos nem tortos: o app não considerava o preenchimento no fim de cada linha e descartava algumas gravações. Ainda não foi testado em um celular.
+en	Some pictures and videos in Switch 2 games should no longer look black or skewed: the app did not count the padding at the end of each row and dropped some writes. Not tried on a phone yet.
+source	s2 nvn_tex.c nvn_tex_linear_stride, hle_nvn.c write_texels (dm 49d5a9d97)

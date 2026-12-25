@@ -1,0 +1,8 @@
+games	*switch1 *switch2
+kind	estabilidad
+status	en prueba
+tier	todas
+es	No debería cerrarse por falta de pila cuando el juego pide más memoria de dibujo y, mientras la pide, sigue dibujando: la app repetía el aviso sin fin. Todavía no se ha probado en un teléfono.
+pt	Não deve mais fechar por falta de pilha quando o jogo pede mais memória de desenho e continua desenhando enquanto pede: o app repetia o aviso sem fim. Ainda não foi testado em um celular.
+en	Should no longer close from an exhausted stack when a game asks for more drawing memory and keeps drawing while it asks: the app repeated the call without end. Not tried on a phone yet.
+source	nvn_cmdmem.h in_cb (nxnative 044902fd6, MIT)

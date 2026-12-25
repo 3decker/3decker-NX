@@ -1,0 +1,8 @@
+games	*switch1 *switch2
+kind	estabilidad
+status	en prueba
+tier	todas
+es	En algunos teléfonos con gráfica Mali (la G57, por ejemplo) el juego ya no debería cerrarse solo cuando una imagen tarda más de medio segundo en dibujarse, como en una pantalla de carga: la app lo tomaba por un fallo de la gráfica. Todavía no se ha probado en un teléfono.
+pt	Em alguns celulares com GPU Mali (a G57, por exemplo) o jogo não deve mais fechar sozinho quando uma imagem demora mais de meio segundo para ser desenhada, como em uma tela de carregamento: o app achava que a GPU tinha falhado. Ainda não foi testado em um celular.
+en	On some phones with a Mali GPU (the G57, for one) a game should no longer close by itself when one picture takes more than half a second to draw, as on a loading screen: the app took it for a GPU failure. Not tried on a phone yet.
+source	vka_again.h vkag_wait (Peanuts Native df1e881ef, GPL-3.0)
