@@ -137,6 +137,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_nvn_hostseg
 	$(B)/t_nvn_cmdmem
 	$(B)/t_nvn_dirty_shared
+	$(B)/t_android_rtown
 	$(B)/t_hle_note
 # PEANUTS: #807, empty-pool command memory grants
 	$(B)/t_nvn_cmdarena
@@ -721,6 +722,10 @@ $(B)/t_nvn_dirty_shared: t_nvn_dirty_shared.c ../../gfx/nvn/nvn_dirty.c ../../gf
 	sed '/^#include "..\/..\/host\/dm.h"/d' ../../gfx/nvn/nvn_dirty.c > $(B)/dirtyshared/dirty_body.h
 	$(CLANG) -O1 -g -Wall -Wno-unused-function -fsanitize=address,undefined -D_GNU_SOURCE -I$(B)/dirtyshared -I../../gfx/nvn -o $@ t_nvn_dirty_shared.c -lpthread
 run: $(B)/t_nvn_dirty_shared
+# 3DECKER-NX: a queue's render targets kept between submissions as copies of its own (vka_rtown.h; DM_VK_RT_OWN)
+$(B)/t_android_rtown: t_android_rtown.c $(VKA)/vka_rtown.h ../../gfx/nvn/nvn_obj.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I../../gfx/nvn -I../../gfx/nvn/include -o $@ t_android_rtown.c
+run: $(B)/t_android_rtown
 # 3DECKER-NX: what a report shows of a game that waits (hle_note.c)
 $(B)/t_hle_note: t_hle_note.c ../hle_note.c ../hle_note.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -o $@ t_hle_note.c -lpthread

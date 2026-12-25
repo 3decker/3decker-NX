@@ -3227,6 +3227,26 @@
    }
   },
   {
+   "id": "1.8.3-objetivos-dibujo-guardados",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "0100D9F01D474000",
+    "*switch1",
+    "*switch2"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La imagen ya no debería romperse a ratos (los minijuegos de lucha de Rhythm Heaven Groove, por ejemplo): la app olvidaba dónde estaba dibujando cuando el juego volvía a usar esa memoria. Todavía no se ha probado en un teléfono.",
+    "pt": "A imagem não deve mais se quebrar de vez em quando (os minijogos de luta de Rhythm Heaven Groove, por exemplo): o app esquecia onde estava desenhando quando o jogo voltava a usar aquela memória. Ainda não foi testado em um celular.",
+    "en": "The picture should no longer break up now and then (Rhythm Heaven Groove's wrestling games, for one): the app lost track of where it was drawing when the game used that memory again. Not tried on a phone yet."
+   }
+  },
+  {
    "id": "1.8.3-mortal-kombat-1-barras",
    "version": "1.8.3",
    "date": "-",

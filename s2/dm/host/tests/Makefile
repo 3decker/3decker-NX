@@ -131,6 +131,7 @@ run: $(B)/t_oodle_stream $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_t
 	$(B)/t_nvn_levelof
 	$(B)/t_nvn_cmdmem
 	$(B)/t_nvn_dirty_shared
+	$(B)/t_android_rtown
 	$(B)/t_android_oqcount
 	$(B)/t_nvn_syncrec
 	$(B)/t_android_pckeep
@@ -685,6 +686,10 @@ $(B)/t_nvn_dirty_shared: t_nvn_dirty_shared.c ../../gfx/nvn/nvn_dirty.c ../../gf
 	sed '/^#include "..\/..\/host\/dm.h"/d' ../../gfx/nvn/nvn_dirty.c > $(B)/dirtyshared/dirty_body.h
 	$(CLANG) -O1 -g -Wall -Wno-unused-function -fsanitize=address,undefined -D_GNU_SOURCE -DS2 -I$(B)/dirtyshared -I../../gfx/nvn -o $@ t_nvn_dirty_shared.c -lpthread
 run: $(B)/t_nvn_dirty_shared
+# 3DECKER-NX: a queue's render targets kept between submissions as copies of its own (vka_rtown.h; DM_VK_RT_OWN)
+$(B)/t_android_rtown: t_android_rtown.c $(VKA)/vka_rtown.h ../../gfx/nvn/nvn_obj.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I../../gfx/nvn -I../../gfx/nvn/include -o $@ t_android_rtown.c
+run: $(B)/t_android_rtown
 # 3DECKER-NX: the samples-passed count of a game that never resets it: vka_exec.c's own code, cut out
 $(B)/t_android_oqcount: t_android_oqcount.c $(VKA)/vka_exec.c | $(B)
 	mkdir -p $(B)/oqcount

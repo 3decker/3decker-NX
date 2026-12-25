@@ -17,6 +17,7 @@
 #include "vka_t2tpath.h"
 #include "vka_qsched.h"
 #include "vka_cmdhandle.h"
+#include "vka_rtown.h"
 #include "vka_skipwarn.h"
 #include "vka_memu_order.h"
 #include "vka_rcgpu.h"
@@ -26,7 +27,7 @@
 #include <string.h>
 #include "vka_tstick.h"
 
-typedef struct { uint64_t serial; p_set_rt rt; int has_rt; p_scissor sc; int has_sc; int64_t copy_stride, copy_img_stride; int rc_skip, rc_eval, rc_gpu, rc_cat; uint32_t rc_slot, rc_inv; vka_dstate d; vka_tf_queue tf; } qstate;   // what a queue keeps between submissions (d: the draw state, vka_draw.c; rc_gpu .. rc_inv: Render conditions on the GPU)
+typedef struct { uint64_t serial; p_set_rt rt; vka_rtown rto; int has_rt; p_scissor sc; int has_sc; int64_t copy_stride, copy_img_stride; int rc_skip, rc_eval, rc_gpu, rc_cat; uint32_t rc_slot, rc_inv; vka_dstate d; vka_tf_queue tf; } qstate;   // what a queue keeps between submissions (d: the draw state, vka_draw.c; rc_gpu .. rc_inv: Render conditions on the GPU)
 static qstate S;
 vka_tf_queue *vka_tf_current(void) { return &S.tf; }
 enum { NQS = 8 };
@@ -174,12 +175,12 @@ void mtl_exec_rest(const uint64_t *handles, int n) { (void)handles; (void)n; }
 void vka_rp_queue_activate(uint64_t serial) {
     if (S.serial == serial) return;
     int i = 0; while (i < g_nqs && g_qs[i].serial != S.serial) i++;
-    if (S.serial) { if (i == g_nqs && g_nqs < NQS) g_nqs++; if (i < NQS) g_qs[i] = S; }
-    for (i = 0; i < g_nqs; i++) if (g_qs[i].serial == serial) { S = g_qs[i]; return; }
+    if (S.serial) { if (i == g_nqs && g_nqs < NQS) g_nqs++; if (i < NQS) { g_qs[i] = S; vka_rtown_moved(&g_qs[i].rt, &g_qs[i].rto, &S.rto); } }
+    for (i = 0; i < g_nqs; i++) if (g_qs[i].serial == serial) { S = g_qs[i]; vka_rtown_moved(&S.rt, &S.rto, &g_qs[i].rto); return; }
     memset(&S, 0, sizeof S); S.serial = serial;
 }
 void vka_rp_queue_forget(uint64_t serial) {
-    for (int i = 0; i < g_nqs; i++) if (g_qs[i].serial == serial) { g_qs[i] = g_qs[--g_nqs]; break; }
+    for (int i = 0; i < g_nqs; i++) if (g_qs[i].serial == serial) { g_qs[i] = g_qs[--g_nqs]; vka_rtown_moved(&g_qs[i].rt, &g_qs[i].rto, &g_qs[g_nqs].rto); break; }
     if (S.serial == serial) memset(&S, 0, sizeof S);
 }
 // A finalized program leaves the bindings of every queue (upstream nxnative 1440a736, there for Metal): NVN reads a program only when it is bound, so a game may finalize one that a
@@ -1153,6 +1154,7 @@ uint64_t vka_rp_sub_commit(uint64_t reserved) { if (vka_split_on) vka_split_to(S
 uint64_t vka_rp_sub_commit_sig(uint64_t reserved, uint64_t signal) { if (vka_split_on) vka_split_to(SPL_COMMIT); uint64_t t0 = now_ns(), f = sub_commit(reserved, 1, signal); g_t_commit += now_ns() - t0; vka_split_sub(0); return f; }
 static uint64_t sub_commit(uint64_t reserved, int has_sig, uint64_t signal) {
     uint64_t fence = reserved ? reserved : vka_fence_next(); g_cur_fence = 0; g_crumb_fence = fence;
+    if (S.has_rt && VKA_ENV("DM_VK_RT_OWN", 1)) vka_rtown_keep(&S.rt, &S.rto);   // the records are the game's again once this submission completes (vka_rtown.h)
     {   // (diagnostic) g_post and g_carry have no lock: one thread commits
         static _Atomic(void *) tp; void *me = __builtin_thread_pointer(), *was = NULL;
         if (!atomic_compare_exchange_strong(&tp, &was, me) && was != me) { static _Atomic int k; if (atomic_fetch_add(&k, 1) < 4) VRED("submission commit on another thread than the first (fence %llu, signal %llu)", (unsigned long long)fence, (unsigned long long)signal); atomic_store(&tp, me); }
