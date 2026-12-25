@@ -191,11 +191,12 @@ static int sync_tree(const char *p) {
     if (!S_ISDIR(st.st_mode)) { int fd = open(p, O_RDONLY | O_CLOEXEC); if (fd < 0) return -1; int r = fsync(fd), e = errno; close(fd); errno = e; return sync_ok(r) ? 0 : -1; }
     DIR *d = opendir(p); if (!d) return -1;
     struct dirent *e; char c[1100]; int rc = 0;
-    while (!rc && (e = readdir(d))) {
+    while (!rc && (errno = 0, e = readdir(d))) {
         if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..")) continue;
         if (snprintf(c, sizeof c, "%s/%s", p, e->d_name) >= (int)sizeof c) { errno = ENAMETOOLONG; rc = -1; break; }
         rc = sync_tree(c);
     }
+    if (!rc && errno) rc = -1;   // a listing that stopped on an error: not every file was synced
     int er = errno; closedir(d); sync_one(p); errno = er; return rc;
 }
 // Whether a save swap journal (plat_rename_swap's file-level fallback: <save>.pend1 / .pend2) stands beside the save

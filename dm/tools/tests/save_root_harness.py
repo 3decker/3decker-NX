@@ -34,8 +34,8 @@ HEAD = r'''
 // Each call that changes the disk is counted: STOP_AT=<n> ends the process before the n-th, as a kill there would; fail_unlink names a file that cannot be deleted
 static long steps, stop_at = -1; static const char *fail_unlink;
 // full_at / full_n: from that change on, so many calls that write or make something answer ENOSPC. bad_name: what is made under a path holding it answers bad_e (bad_how: 'o' the
-// open, 't' the file's size, 'a' its guest name, 'r' a rename to it, 'l' the listing of that folder). lie_unlink: a file whose delete answers yes and does nothing. skip_name: a name left out of the next skip_n listings
-static long full_at = -1, full_n = 1L << 40; static const char *bad_name, *lie_unlink, *skip_name; static int bad_e, bad_how = 'o', skip_n;
+// open, 't' the file's size, 'a' its guest name, 'r' a rename to it, 'l' the listing of that folder). lie_unlink: a file whose delete answers yes and does nothing. skip_name: a name left out of the next skip_n listings. cut_name: the listing of a folder whose path ends so stops with EIO after one name
+static long full_at = -1, full_n = 1L << 40; static const char *bad_name, *lie_unlink, *skip_name, *cut_name; static int bad_e, bad_how = 'o', skip_n, cut_left; static DIR *cut_dir;
 static int full(void) { if (full_at >= 0 && steps >= full_at && steps < full_at + full_n) { errno = ENOSPC; return 1; } return 0; }
 static int bad(const char *p, int how) { if (bad_name && bad_how == how && strstr(p, bad_name)) { errno = bad_e; return 1; } return 0; }
 static char t_opened[1200]; static const char *bad_stat;   // bad_stat: a path under it cannot be looked up (EIO) once the journal has begun
@@ -58,8 +58,12 @@ static int t_open(const char *p, int f, ...) {
     int fd = open(p, f, 0644); last_fd = fd; snprintf(last_path, sizeof last_path, "%s", p); if (fd >= 0 && (f & O_CREAT)) did("made", p); return fd;
 }
 static int t_ftruncate(int fd, off_t n) { return bad(t_opened, 't') ? -1 : ftruncate(fd, n); }
-static DIR *t_opendir(const char *p) { return bad(p, 'l') ? NULL : opendir(p); }
-static struct dirent *t_readdir(DIR *d) { struct dirent *e = readdir(d); if (e && skip_name && skip_n > 0 && !strcmp(e->d_name, skip_name)) { skip_n--; e = readdir(d); } return e; }
+static DIR *t_opendir(const char *p) {
+    DIR *d = bad(p, 'l') ? NULL : opendir(p); size_t l = strlen(p), k = cut_name ? strlen(cut_name) : 0;
+    if (d && k && l >= k && !strcmp(p + l - k, cut_name)) cut_dir = d, cut_left = 1; else if (d == cut_dir) cut_dir = NULL;
+    return d;
+}
+static struct dirent *t_readdir(DIR *d) { struct dirent *e = readdir(d); if (d == cut_dir && e && strcmp(e->d_name, ".") && strcmp(e->d_name, "..") && !cut_left--) { cut_left = 0; errno = EIO; return NULL; } if (e && skip_name && skip_n > 0 && !strcmp(e->d_name, skip_name)) { skip_n--; e = readdir(d); } return e; }
 #undef rename
 #undef mkdir
 #undef fsync
@@ -193,7 +197,7 @@ static void all(const char *tmp) {
     restart(); h_fs_DeleteCache(3); cache_dir(3, c, sizeof c); CHECK(lstat(c, &st) != 0, "one that is not mounted goes with its folder");
 }
 #define N(a) ((int)(sizeof(a) / sizeof *(a)))
-static void clean(void) { bad_stat = bad_name = lie_unlink = fail_unlink = skip_name = NULL; bad_how = 'o'; skip_n = 0; }
+static void clean(void) { bad_stat = bad_name = lie_unlink = fail_unlink = skip_name = cut_name = NULL; cut_dir = NULL; bad_how = 'o'; skip_n = 0; }
 // A Commit that must be refused: the save committed last is whole, the player is told, and saving goes on
 static void refused(const char *what) {
     int n = notices; clean();
@@ -297,6 +301,17 @@ static void failures(void) {
     // a new file that cannot be looked up in the middle of a commit is not a missing one: the commit fails, and the next start finishes it
     CHECK(put("save:/a", "new") == RES_OK, "a change"); bad_stat = ".new/a"; CHECK(h_fs_Commit("save") != RES_OK, "a commit that cannot read its new file fails"); clean(); restart(); mount_save();
     CHECK((is("a", "old") || is("a", "new")) && is("d/b", "old b") && is("z", "old z"), "and loses neither version"); put("save:/a", "old"); h_fs_Commit("save"); CHECK(old_whole(), "back");
+    // a folder whose listing stops on an error is not a shorter folder: what was not listed is neither left out of a new version nor of the folder the game works in
+    { static const char *const cut[] = {".work", ".work/d", ".new"};
+      CHECK(put("save:/d/c", "old c") == RES_OK && h_fs_Commit("save") == RES_OK, "two files in a folder");
+      for (int k = 0; k < 3; k++) {
+          CHECK(put("save:/a", "new") == RES_OK, "a change"); cut_name = cut[k]; Result r = h_fs_Commit("save"); clean();
+          CHECK(is("d/b", "old b") && is("d/c", "old c") && is("z", "old z") && (r == RES_OK || is("a", "old") || k == 2), "a commit whose listing stops loses nothing"); CHECK(k == 2 || r != RES_OK, "and is refused");
+          h_fs_Commit("save"); CHECK(is("a", "new") && is("d/b", "old b") && is("d/c", "old c") && is("z", "old z"), "the next one goes through"); put("save:/a", "old"); CHECK(h_fs_Commit("save") == RES_OK && is("a", "old"), "back");
+      }
+      char w2[1100]; snprintf(w2, sizeof w2, "%s.work", S); restart(); rm_tree(w2); cut_name = "/save"; if (strlen(S) > 5 && strcmp(S + strlen(S) - 5, "/save")) cut_name = strrchr(S, '/'); CHECK(mount_save() == RES_OK && g_mnt[0].ro, "a save that cannot be listed whole at its mount is mounted read-only"); clean();
+      put("save:/a", "new"); h_fs_Commit("save"); CHECK(is("d/b", "old b") && is("d/c", "old c") && is("z", "old z"), "and nothing of it is lost");
+      restart(); mount_save(); put("save:/a", "old"); h_fs_DeleteFile("save:/d/c"); CHECK(h_fs_Commit("save") == RES_OK && old_whole(), "back"); }
     lie_unlink = "/z"; CHECK(h_fs_DeleteDirRec("save:/") != RES_OK, "what is still there is a failure"); refused("and the Commit after it is refused");
 }
 int main(int argc, char **argv) {   // <what> <save folder> [STOP_AT [FULL_AT [FULL_N]]]
