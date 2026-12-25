@@ -387,6 +387,7 @@ DM_VK_BANDS_MT	developer	Graphics			text			both
 DM_VK_BAR_KEEP	developer	Diagnostics			text			both						
 DM_VK_BAR_NARROW	developer	Graphics			text			both						
 DM_VK_BAR_SCOPED	developer	Graphics			text			both						
+DM_VK_BC1_ALPHA	developer	Graphics			text			both						
 DM_VK_BC_ALIAS_LEVELS	developer	Graphics			text			both						
 DM_VK_BC_ALIAS_TEST	developer	Diagnostics			text			both						
 DM_VK_BC_GPU_TEST	developer	Diagnostics			text			both						

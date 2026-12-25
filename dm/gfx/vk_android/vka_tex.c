@@ -36,6 +36,7 @@
 #include "vka_texcontent.h"   // PEANUTS: which first-sampled textures take their content from their storage, NVN2 and NVN1 (dm/host/tests/t_android_texcontent.c)
 #include "vka_texfollow.h"   // the follow rule: CPU-written textures for every game, kept off GPU-written storage (dm/host/tests/t_android_texfollow.c)
 #include "vka_wbfollow.h"
+#include "vka_bc1alpha.h"   // 3DECKER-NX
 #include "vka_raw32.h"   // PEANUTS: profile image_raw32 (id_view)
 #include "vka_cubeview.h"   // PEANUTS(upstream-candidate): a cube view's layers, NVN cubes as Vulkan faces (view_of, storage_subres)
 #include "vka_imgholds.h"   // 3DECKER-NX
@@ -59,6 +60,7 @@ uint64_t vka_frame(void);
 // ---------- Formats ----------
 typedef struct { VkFormat vk; uint8_t kind, srgb; } fmt_ent;
 static fmt_ent fmt_ent_of(int f) {
+    f = bc1a_fmt(f, bc1a_on());   // 3DECKER-NX: DM_VK_BC1_ALPHA, RGB_DXT1 with its one-bit alpha
 #define C(v) (fmt_ent){VK_FORMAT_##v, 0, 0}
 #define U(v) (fmt_ent){VK_FORMAT_##v, 1, 0}
 #define S(v) (fmt_ent){VK_FORMAT_##v, 2, 0}

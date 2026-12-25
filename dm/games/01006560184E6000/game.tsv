@@ -36,3 +36,9 @@ address_space	39
 # the decoded shader code archives: the engine's global shaders and the game's material shaders
 shader_groups	ShaderArchive-Global-=global ShaderArchive-=game
 shader_note	Mortal Kombat 1 shaders
+
+# ---- Graphics ----
+# 3DECKER-NX: the meter bars sample RGB_DXT1 textures with transparent texels, which BC1_RGB reads opaque black. Seen right with an earlier build of Peanuts Native 7b6f1e3a on
+# an AYN Thor and version 1.29.0, not in this app. vka_bc1alpha.h, README.md
+option	DM_VK_BC1_ALPHA	Meter bar fix	For a black or flashing background behind the bars at the bottom: reads the transparent parts of some compressed textures as transparent. On by default for this game. Still to be checked in this app. Restart the game to apply.	restart
+recommend	any	option.DM_VK_BC1_ALPHA=on

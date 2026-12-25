@@ -49,6 +49,7 @@
 #include "vka_texcontent.h"   // PEANUTS: which first-sampled textures take their content from their storage, NVN2 and NVN1 (dm/host/tests/t_android_texcontent.c)
 #include "vka_texfollow.h"   // the follow rule: CPU-written textures for every game, kept off GPU-written storage (dm/host/tests/t_android_texfollow.c)
 #include "vka_wbfollow.h"
+#include "vka_bc1alpha.h"   // 3DECKER-NX
 #include "vka_bc_dec.h"
 #include "vka_bc_alias.h"
 #include "vka_bc_gpu.h"
@@ -75,6 +76,7 @@ uint64_t vka_frame(void);
 // ---------- Formats ----------
 typedef struct { VkFormat vk; uint8_t kind, srgb; } fmt_ent;
 static fmt_ent fmt_ent_of(int f) {
+    f = bc1a_fmt(f, bc1a_on());   // 3DECKER-NX: DM_VK_BC1_ALPHA, RGB_DXT1 with its one-bit alpha
 #define C(v) (fmt_ent){VK_FORMAT_##v, 0, 0}
 #define U(v) (fmt_ent){VK_FORMAT_##v, 1, 0}
 #define S(v) (fmt_ent){VK_FORMAT_##v, 2, 0}
@@ -6419,7 +6421,7 @@ static void mali_bc_alias_ordered_locked(VkCommandBuffer cb, const bc_ent *ent, 
                             continue;
                         }
                         if ((uint64_t)r->dst_sz > peak_dst_sz) peak_dst_sz = (uint64_t)r->dst_sz;
-                        int dec_rc = vka_bc_decode_alias(dst->d.format, hb.p + r->cpu_off, s.ptr,
+                        int dec_rc = vka_bc_decode_alias(bc1a_fmt(dst->d.format, bc1a_on()), hb.p + r->cpu_off, s.ptr,
                                                          r->px.w, r->px.h, dst_snorm);
                         if (dec_rc) {
                             atomic_fetch_add_explicit(&g_bc_alias.fallback[BC_ALIAS_FORMAT], 1, memory_order_relaxed);
@@ -6604,7 +6606,7 @@ static void mali_bc_alias_sync_locked(VkCommandBuffer cb, vka_img *src, vka_img 
                 size_t band_dst_sz = (size_t)mw[l] * ph * (size_t)dst_bpp;
                 vka_span s;
                 if (!vka_scratch(band_dst_sz, 16, &s)) break;
-                vka_bc_decode_alias(dst->d.format, src_base + (size_t)by0 * msw[l] * src->f.bpb, s.ptr, mw[l], ph, dst_snorm);
+                vka_bc_decode_alias(bc1a_fmt(dst->d.format, bc1a_on()), src_base + (size_t)by0 * msw[l] * src->f.bpb, s.ptr, mw[l], ph, dst_snorm);
                 bc_in_total += band_src_sz;
                 bc_out_total += band_dst_sz;
                 VkBufferImageCopy bic = {s.off, 0, 0, {dst->aspect, l, ly, 1}, {0, (int32_t)py0, 0}, {mw[l], ph, 1}};

@@ -2742,6 +2742,24 @@
    "area": "app"
   },
   {
+   "id": "1.8.3-mortal-kombat-1-barras",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "01006560184E6000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Posible arreglo del fondo negro que parpadea en las barras de abajo durante las peleas. Viene encendido («Arreglo de las barras de abajo»). Falta comprobarlo en esta app.",
+    "pt": "Possível correção do fundo preto que pisca nas barras de baixo durante as lutas. Já vem ligado («Correção das barras de baixo»). Falta confirmar neste app.",
+    "en": "Possible fix for the flashing black background of the bars at the bottom during fights. It is on by default («Meter bar fix»). Still to be checked in this app."
+   }
+  },
+  {
    "id": "1.8.3-memoria-justa-efectos",
    "version": "1.8.3",
    "date": "-",

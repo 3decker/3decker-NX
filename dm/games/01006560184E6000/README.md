@@ -24,6 +24,16 @@ Base 1.0.0 (`v0`), SDK `15.3.2`, NVN graphics, Wwise audio, Havok, Bink movies, 
 - Two stored shader code archives in it: `ShaderArchive-Global-SF_GLSL_SWITCH_MOBILE.ushaderbytecode` (1,028 shaders) and `ShaderArchive-MK12-SF_GLSL_SWITCH_MOBILE.ushaderbytecode` (27,885). Every shader is an LZ4 block (Unreal 4.26 and later), so no Oodle decoder is needed: `uepak.py job` found 0 Oodle records.
 - The split (`DM_UE_DECODE`, on Windows): `shaders: 27925 (compute 3434, pixel 18052, vertex 6439); sources game 26902, global 1023`; 6,439 vertex shaders are single-stage programs paired with a cover of 2 pixel shaders; 12,878 variation pairs.
 
+## The bars at the bottom (not yet tried here)
+
+Peanuts Native's pull request #2798 (7b6f1e3a) found that the meter bars sample
+RGB_DXT1 textures with transparent texels, which Vulkan's BC1_RGB reads as opaque
+black: a black background, flashing, and a block above the bar. An earlier build of
+it showed them right on an AYN Thor (Turnip) with version 1.29.0; this profile is
+1.0.0. `DM_VK_BC1_ALPHA` (**Meter bar fix**, on by default for this game only) does
+the same. No preparation is needed again. To check: a story fight with it on and off,
+and that no other picture gained holes.
+
 ## Open
 
 - First boot, memory keys, frame rate cap and game speed (fighting games usually step by frame), Bink movies, both drivers.

@@ -778,6 +778,9 @@ run: $(B)/t_nvn_syncrec
 $(B)/t_android_wbfollow: t_android_wbfollow.c $(VKA)/vka_wbfollow.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_wbfollow.c
 run: $(B)/t_android_wbfollow
+$(B)/t_android_bc1alpha: t_android_bc1alpha.c $(VKA)/vka_bc1alpha.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_bc1alpha.c
+run: $(B)/t_android_bc1alpha
 # Swapchain acquires that time out one after another make a new swapchain (vka_acqwait.h; vka_present.c present_one)
 $(B)/t_android_acqwait: t_android_acqwait.c $(VKA)/vka_acqwait.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_acqwait.c
