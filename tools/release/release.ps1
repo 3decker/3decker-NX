@@ -141,6 +141,13 @@ if ($Force) {
     cmd /c "`"$py`" -I tools/compat/community.py fetch 2>&1"
     if ($LASTEXITCODE -ne 0) { Fail 'community.py fetch failed (above): gh must be signed in' }
   }
+  # what players say of the app (README.md and the download page): once a day too; an old count is no reason to stop a release
+  $stars = Join-Path $root 'docs\stars.tsv'
+  if (-not ((Test-Path $stars) -and ((Get-Content $stars -TotalCount 1 -Encoding UTF8) -match "up to $today"))) {
+    cmd /c "`"$py`" -I tools/release/stars.py fetch 2>&1"
+    if ($LASTEXITCODE -ne 0) { Write-Host '  the players'' opinions could not be read: the last count stays' -ForegroundColor Yellow }
+    if (git status --porcelain -- docs/stars.tsv) { Fail 'commit docs/stars.tsv (the players'' opinions, above), then run this again' }
+  }
   cmd /c "`"$py`" -I tools/compat/games_list.py build 2>&1"
   if ($LASTEXITCODE -ne 0) { Fail 'games_list.py build failed (above)' }
   $lists = git status --porcelain -- android/app/src/main/assets/3decker-nx/games.tsv android/app/src/main/assets/3decker-nx/community.tsv

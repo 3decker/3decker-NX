@@ -24,6 +24,23 @@ def git(*args, cwd):
 
 
 class PublicPages(unittest.TestCase):
+    def test_stars(self):
+        op = lambda s, r='': f'### x\n\nwords\n\n```text\nformat: 1\ncategory: opinion\nstars: {s}\n{r}app: a\n```\n\n<!-- opinion 0a1b 2c3d -->\n'
+        n = pp.player_stars.count([op(5, 'recommend: yes\n'), op(5), op(4, 'recommend: maybe\n'), op(1, 'recommend: no\n'), op(9), 'a comment by hand, stars: 5', op(5).split('<!--')[0]])
+        self.assertEqual({'5': 2, '4': 1, '3': 0, '2': 0, '1': 1, 'yes': 1, 'maybe': 1, 'no': 1}, n)
+        marks = '\n<!-- stars:begin -->\nold\n<!-- stars:end -->\n'
+        self.assertIn('old', pp.site(self.repo, '2.0.0', PAGE + marks))   # no figures yet: as it was
+        (self.repo / 'docs').mkdir(exist_ok=True)
+        pp.player_stars.write(self.repo / 'docs/stars.tsv', n, '2026-12-25')
+        self.put('README.md', README + marks)
+        text = pp.readme(self.repo, '2.0.0')
+        self.assertIn('**★ 3.8 out of 5**, from 4 opinions sent from the app up to 2026-12-25. **1 of the 3 people**', text)
+        self.assertIn('| ★☆☆☆☆ | 1 |', text)
+        page = pp.site(self.repo, '2.0.0', PAGE + marks)
+        for want in ('3.8 de 5 estrellas', '3.8 out of 5 stars', '3,8 de 5 estrelas', 'hasta el 25/12/2026'):
+            self.assertIn(want, page)
+        self.assertEqual(PAGE.count('stars'), pp.site(self.repo, '2.0.0', PAGE).count('stars'))   # a page without the marks
+
     def setUp(self):
         t = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.addCleanup(t.cleanup)

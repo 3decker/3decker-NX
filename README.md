@@ -24,6 +24,25 @@
 **1.8.2** (2026-12-25): 53 new games being tested: 45 for Switch 1, such as Pikmin 1 and 2, Terraria and Persona 3 Portable, and 8 for Switch 2. The 3DS settings are saved now, and the video memory some Qualcomm drivers left in use is freed. Fixes being tested for games that close, sound that cuts out and games that did not finish preparing.
 <!-- news:end -->
 
+<!-- stars:begin -->
+## What players say
+
+**★ 4.8 out of 5**, from 113 opinions sent from the app up to 2026-12-25. **63 of the 76 people** who answered would recommend it to a friend, 11 said maybe and 2 said no. Every opinion counts here, the bad ones too: [read them all](https://github.com/3decker/3decker-NX-reports/issues?q=label%3Aopinion).
+
+<details>
+<summary>By stars</summary>
+
+| Stars | Opinions |
+|---|---|
+| ★★★★★ | 97 |
+| ★★★★☆ | 12 |
+| ★★★☆☆ | 2 |
+| ★★☆☆☆ | 0 |
+| ★☆☆☆☆ | 2 |
+
+</details>
+<!-- stars:end -->
+
 [Every version and what it brought](#our-changes-version-by-version) · [What runs, on which phone](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md)
 
 ## How we differ

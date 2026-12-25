@@ -8,6 +8,7 @@ team's own runs (tools/compat/team_tested.md). The tool only puts them, and the 
   README.md    <!-- games:switch1 -->N<!-- /games -->, <!-- games:switch2 -->N<!-- /games -->   games.tsv's rows (tools/compat/games_list.py)
                <!-- news:begin --> ... <!-- news:end -->            the version's text
                <!-- versions:begin --> ... <!-- versions:end -->    every version, the older ones folded
+  both         <!-- stars:begin --> ... <!-- stars:end -->          the players' opinions of the app (docs/stars.tsv, tools/release/stars.py)
   index.html   <!-- news:begin --> ... <!-- news:end -->            the version's text in the three languages, and the figures
 
   python -I tools/release/public_pages.py update  [--version X.Y.Z]    writes README.md's marked parts (the newest dated version of changes/versions.tsv)
@@ -31,7 +32,9 @@ import sys
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / 'tools/compat'))
-import compat_table  # noqa: E402  (python -I leaves the script's folder out)
+import compat_table  # noqa: E402
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import stars as player_stars  # noqa: E402  (python -I leaves the script's folder out)
 
 LANGS = ('es', 'en', 'pt')
 SHOWN = 5   # versions of README's list that stay unfolded
@@ -43,6 +46,10 @@ SITE_GAMES = {'es': 'Tiene perfiles para {} juegos de Switch 1 y {} de Switch 2.
               'en': 'It has profiles for {} Switch 1 games and {} Switch 2 games. Not all of them are tested: see the {}.',
               'pt': 'Tem perfis para {} jogos de Switch 1 e {} de Switch 2. Nem todos foram testados: veja a {}.'}
 SITE_LIST = {'es': 'lista de compatibilidad', 'en': 'compatibility list', 'pt': 'lista de compatibilidade'}
+SITE_STARS = {'es': ('{} de 5 estrellas', '{} opiniones enviadas desde la app hasta el {}.', '{} de las {} personas que contestaron la recomendarían.', 'Léelas todas'),
+              'en': ('{} out of 5 stars', '{} opinions sent from the app up to {}.', '{} of the {} people who answered would recommend it.', 'Read them all'),
+              'pt': ('{} de 5 estrelas', '{} opiniões enviadas pelo app até {}.', '{} das {} pessoas que responderam a recomendariam.', 'Leia todas')}
+STARS_URL = 'https://github.com/3decker/3decker-NX-reports/issues?q=label%3Aopinion'
 LIST_URL = 'https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md'
 
 
@@ -105,6 +112,19 @@ def between(text, name, body, where):
     return text[:text.index(a) + len(a)] + '\n' + body.strip('\n') + '\n' + text[text.index(b):]
 
 
+def with_stars(repo, text, body, where):
+    """text with the players' opinions between its stars marks: body(counts) makes them. Nothing without docs/stars.tsv or without the marks"""
+    n = player_stars.read(repo)
+    return between(text, 'stars', body(n), where) if n and '<!-- stars:begin -->' in text else text
+
+
+def readme_stars(n):
+    bars = '\n'.join(f'| {"★" * i}{"☆" * (5 - i)} | {n[str(i)]} |' for i in range(5, 0, -1))
+    would = f' **{n["yes"]} of the {n["answered"]} people** who answered would recommend it to a friend, {n["maybe"]} said maybe and {n["no"]} said no.' if n['answered'] else ''
+    return (f'## What players say\n\n**★ {n["average"]} out of 5**, from {n["total"]} opinions sent from the app up to {n["day"]}.{would} Every opinion counts here, the bad ones too: '
+            f'[read them all]({STARS_URL}).\n\n<details>\n<summary>By stars</summary>\n\n| Stars | Opinions |\n|---|---|\n{bars}\n\n</details>')
+
+
 # ---- README.md
 def readme(repo, version):
     """README.md as it must be for version"""
@@ -116,6 +136,7 @@ def readme(repo, version):
         text, found = re.subn(rf'(<!-- games:{key} -->)[^<]*(<!-- /games -->)', rf'\g<1>{n}\g<2>', text)
         if not found:
             raise Stop(f'README.md has no <!-- games:{key} -->N<!-- /games --> mark')
+    text = with_stars(repo, text, readme_stars, 'README.md')
     text = between(text, 'news', f'**{version}** ({day[version]}): {text_of(repo, version)["en"]}', 'README.md')
     order = list(day)
     rows = [f'- **{v}** ({day[v]}): {texts[v]["en"]}' for v in order[order.index(version):] if 'en' in texts.get(v, {})]
@@ -130,6 +151,19 @@ def bold(text):
     return re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', html.escape(text, quote=False))
 
 
+def site_stars(n):
+    out = []
+    for l in LANGS:
+        head, many, would, link = SITE_STARS[l]
+        day = '/'.join(reversed(n['day'].split('-'))) if l != 'en' else n['day']
+        average = n['average'] if l == 'en' else n['average'].replace('.', ',') if l == 'pt' else n['average']
+        out += [f'      <div data-only="{l}" lang="{l}"{"" if l == "es" else " hidden"}>',
+                f'        <h2><span aria-hidden="true">★</span> {head.format(average)}</h2>',
+                f'        <p>{many.format(n["total"], day)}{" " + would.format(n["yes"], n["answered"]) if n["answered"] else ""} <a href="{STARS_URL}">{link}</a>.</p>',
+                '      </div>']
+    return '\n'.join(out)
+
+
 def site(repo, version, page):
     """index.html with the version's news. Spanish shows without JavaScript; the page's script shows the reader's language ([data-only])"""
     t, n = text_of(repo, version), figures(repo)
@@ -141,7 +175,8 @@ def site(repo, version, page):
                 f'        <p>{bold(t[l])}</p>',
                 f'        <p class="after">{SITE_GAMES[l].format(n["switch1"], n["switch2"], link)}</p>',
                 '      </div>']
-    return between(page.replace('\r\n', '\n'), 'news', '\n'.join(out), 'index.html (branch gh-pages)')
+    page = with_stars(repo, page.replace('\r\n', '\n'), site_stars, 'index.html (branch gh-pages)')
+    return between(page, 'news', '\n'.join(out), 'index.html (branch gh-pages)')
 
 
 # ---- The compatibility list
