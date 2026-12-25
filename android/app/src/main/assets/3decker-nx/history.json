@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "1.8.3",
+   "date": "-"
+  },
+  {
    "version": "1.8.2",
    "date": "2026-12-25"
   },
@@ -2632,6 +2636,36 @@
   }
  },
  "entries": [
+  {
+   "id": "1.8.3-memoria-justa-efectos",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "01004A600EC0A000",
+    "0100F2200C984000",
+    "01006560184E6000",
+    "01001C8016B4E000",
+    "*switch1"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "gama baja",
+    "gama media"
+   ],
+   "text": {
+    "es": "Con poca memoria libre, los efectos que faltan vuelven a prepararse. En teléfonos de 6 y 8 GB esa preparación podía quedarse esperando toda la partida, y una parte de la imagen no se dibujaba. Ahora sigue, de una en una para no llenar la memoria. Falta probarlo en un teléfono; no sabemos todavía si es la causa de cada caso.",
+    "pt": "Com pouca memória livre, os efeitos que faltam voltam a ser preparados. Em celulares de 6 e 8 GB essa preparação podia ficar esperando a partida inteira, e uma parte da imagem não era desenhada. Agora ela continua, um de cada vez para não encher a memória. Falta testar em um celular; ainda não sabemos se é a causa de cada caso.",
+    "en": "With little free memory, missing effects are prepared again. On 6 and 8 GB phones that preparation could stay waiting for the whole session, and part of the picture was not drawn. It now goes on, one at a time so memory does not fill up. Not tried on a phone yet; we do not know if it is the cause of every case."
+   },
+   "reports": [
+    1071,
+    1035,
+    994,
+    854,
+    505
+   ]
+  },
   {
    "id": "1.8.2-unreal-hilos-hueco-ocupado",
    "version": "1.8.2",
