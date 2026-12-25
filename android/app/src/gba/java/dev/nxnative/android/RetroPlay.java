@@ -22,6 +22,7 @@ import android.widget.Toast;
 
 import androidx.activity.ComponentActivity;
 import androidx.lifecycle.DefaultLifecycleObserver;
+import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleOwner;
 
 import com.swordfish.libretrodroid.GLRetroView;
@@ -106,6 +107,7 @@ final class RetroPlay {
         // added after LibretroDroid's own observer, so told of the pause before it: the core and its drawing thread still work
         a.getLifecycle().addObserver(new DefaultLifecycleObserver() {
             @Override public void onPause(LifecycleOwner o) { leave(); }
+            @Override public void onResume(LifecycleOwner o) { tell(unsaved.show()); }
         });
         RetroState.Info i = RetroState.info(auto());
         if (RetroState.offer(i, core, game)) ask(i, RetroState.saveChanged(i, save)); else { declined = i != null && !i.broken; ready = true; }   // not offered (another version of the emulator made it): it stays for a while too, for Load state
@@ -232,15 +234,24 @@ final class RetroPlay {
         });
     }
 
-    private boolean unsavedTold;
+    private final RetroUnsaved unsaved = new RetroUnsaved();
 
-    /** The battery save the core gave (null or empty: a game without one) was not written: the player is told, once a run. It failed without a word before */
+    /**
+     * The battery save the core gave (null or empty: a game without one), and whether it was written. When not, the player is told, once a run: now with the
+     * game in front, else when it comes back (RetroUnsaved). A game that ends does not come back: Android's own notice then, which outlives this screen
+     */
     void battery(byte[] now, boolean written) {
-        if (written || now == null || now.length == 0 || unsavedTold) return;
-        unsavedTold = true;
+        if (now == null || now.length == 0) return;
+        if (written) { unsaved.saved(); return; }
         boolean full = dir.getUsableSpace() < 1 << 20;
         Log.w(TAG, "battery save not written" + (full ? ": no free space" : ""));
-        dev.peanuts.ui.Toasts.makeText(a, SaveNotice.text(full ? 28 : 5, Lang.spanish(a)), Toast.LENGTH_LONG).show();   // ENOSPC, else EIO
+        tell(unsaved.failed(SaveNotice.text(full ? 28 : 5, Lang.spanish(a)), a.getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)));   // ENOSPC, else EIO
+        String last = a.isFinishing() ? unsaved.show() : null;
+        if (last != null) Toast.makeText(a.getApplicationContext(), Lang.any(a, last), Toast.LENGTH_LONG).show();
+    }
+
+    private void tell(String notice) {
+        if (notice != null) main.post(() -> { if (!a.isDestroyed()) dev.peanuts.ui.Toasts.makeText(a, notice, Toast.LENGTH_LONG).show(); });
     }
 
     /** The process ends with the game: first what is still being written */
