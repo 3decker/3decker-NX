@@ -35,6 +35,12 @@ class Import(unittest.TestCase):
         self.assertIn("[davdxpx/peanuts-kits's open pull request #94](https://github.com/davdxpx/peanuts-kits/pull/94) (abcdef12, by someone; GPL-3.0-only)", text)
         self.assertIn('[a](https://github.com/davdxpx/peanuts-kits/blob/abcdef12/docs/no-page.md#x)', text); self.assertNotIn('never run on Android', text)
 
+    def test_a_pull_request_of_peanuts_native(self):
+        for source, root in (('peanuts#1', 'games'), ('peanuts-dm#1', 'dm/games')):
+            text = t.readme(dict(ROW, source=source), '# A game\n\n[a](other.tsv)\n', GAME, 'abcdef12')
+            self.assertIn("[igawa6/peanuts-native's open pull request #1](https://github.com/igawa6/peanuts-native/pull/1) (abcdef12, by someone; GPL-3.0-or-later)", text)
+            self.assertIn(f'[a](https://github.com/igawa6/peanuts-native/blob/abcdef12/{root}/0100000000000AAA/other.tsv)', text); self.assertNotIn('never run on Android', text)
+
     def test_a_game_that_draws_with_vulkan(self):
         g = t.game_tsv(dict(ROW, source='kits#94'), GAME + 'guest_vulkan\tab12\thagi\n', 'abcdef12').splitlines()
         self.assertIn('guest_vulkan\tab12', g)   # pack_android.guest_vulkan_main takes one value

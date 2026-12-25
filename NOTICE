@@ -64,6 +64,9 @@ The profiles of Pikmin 1 (dm/games/0100AA80194B0000), Pikmin 2 (dm/games/0100D68
 requests #94, #95 and #16 (https://github.com/davdxpx/peanuts-kits), by Filip Michalski (Filip722), GPL-3.0-only; the frame rate rows of the two Pikmin after Hazerou's timing
 values. Atelier Ayesha: The Alchemist of Dusk DX's (dm/games/0100D9D00EE8C000) from its branch dev, by mushishixian, GPL-3.0-only
 
+The profiles and shader tables of Planet of Lana (dm/games/01003AD01D316000, by Nicolas Gilles, ngilles) and Biomutant (dm/games/01004BA017CD6000, by Steven, stiben7) from
+peanuts-native's open pull requests #2578 and #1610 (https://github.com/igawa6/peanuts-native), GPL-3.0-or-later
+
 The profiles (dm/games) of Terraria (0100E46006708000), Vampire Survivors (010089A0197E4000), Enter the Gungeon (01009D60076F6000), Death's Door (0100B31015AF8000), Rogue Legacy 2 (01007DA0134C0000), Core Keeper (010070201D1BA000), Another Crab's Treasure (0100A21017C42000), Cat Quest III (010088501B8F2000), Plants vs. Zombies: Replanted for Nintendo Switch™ (01008C50239BE000), SUPER BOMBERMAN R 2 (0100B87017D94000), RAIDOU Remastered: The Mystery of the Soulless Army (01002D601ADBA000), Neva (01001D301B83A000), The Messenger (0100DC300AC78000), Ultimate Chicken Horse (0100FCF002A58000), Sayonara Wild Hearts (010010A00A95E000), River City Girls 2 (0100026016320000), Sifu (01007B5017A12000), SHIN MEGAMI TENSEI V (010063B012DC6000), Little Nightmares (01002FC00412C000),
 from nxnative (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 

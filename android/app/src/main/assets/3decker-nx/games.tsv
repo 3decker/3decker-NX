@@ -41,6 +41,7 @@ id	console	name	versions	status	why
 01004A4010FEA000	Switch 1	Bayonetta 3	1.2.0	profile	
 0100CF5010FEC000	Switch 1	Bayonetta Origins: Cereza and the Lost Demon	1.0.0	untested	readme
 0100620012D6E000	Switch 1	Big Brain Academy: Brain vs. Brain	1.2.0	untested	readme
+01004BA017CD6000	Switch 1	Biomutant	1.0.2	untested	readme
 0100D560102C8000	Switch 1	BioShock Infinite: The Complete Edition	1.0.1	profile	
 0100698009C6E000	Switch 1	Blasphemous	1.0.8	untested	readme
 010040801A4C8000	Switch 1	Blasphemous 2	1.0.8	untested	readme
@@ -339,6 +340,7 @@ id	console	name	versions	status	why
 0100F4C009322000	Switch 1	Pikmin 3 Deluxe	1.2.0	tested	team
 0100B7C00933A000	Switch 1	Pikmin 4	1.1.1 2.0.0	profile	
 010000E00E612000	Switch 1	Pixel Puzzle Makeout League	1.0.3	untested	readme
+01003AD01D316000	Switch 1	Planet of Lana	1.2.3.0	untested	readme
 010015401F89E000	Switch 1	Planet of Lana II	1.0.3	untested	readme
 01008C50239BE000	Switch 1	Plants vs. Zombies: Replanted for Nintendo Switch™	1.5.1	untested	readme
 0100000011D90000	Switch 1	Pokémon Brilliant Diamond	1.3.0	profile	

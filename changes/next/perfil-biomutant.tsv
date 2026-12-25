@@ -1,0 +1,8 @@
+games	01004BA017CD6000
+kind	nuevo
+status	en prueba
+tier	todas
+es	Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Solo se ha abierto con un driver Turnip, y la única prueba medida termina en la pantalla del brillo.
+pt	Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Só foi aberto com um driver Turnip, e o único teste medido termina na tela de brilho.
+en	It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game». It has only been run with a Turnip driver, and the one measured run ends at the brightness screen.
+source	igawa6/peanuts-native 92c02a2d (GPL-3.0-or-later)
