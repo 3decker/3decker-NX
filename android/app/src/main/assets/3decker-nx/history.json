@@ -2743,6 +2743,22 @@
    "area": "app"
   },
   {
+   "id": "1.8.3-partida-restaurar-lista-cortada",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Restaurar o importar una partida ya no puede dar por terminada una copia que el almacenamiento no dejó leer: la app se detiene, guarda las dos versiones y lo termina la próxima vez. No sabemos de nadie a quien le haya pasado; lo encontramos revisando el código. Todavía no se ha probado en un teléfono.",
+    "pt": "Restaurar ou importar um salvamento não pode mais dar por terminada uma cópia que o armazenamento não deixou ler: o app para, guarda as duas versões e termina na próxima vez. Não sabemos de ninguém com quem tenha acontecido; encontramos ao revisar o código. Ainda não foi testado em um telefone.",
+    "en": "Restoring or importing a save can no longer take a copy the storage did not let the app read as finished: the app stops, keeps both versions and finishes it the next time. We know of nobody it happened to; we found it by reviewing the code. Not tried on a phone yet."
+   }
+  },
+  {
    "id": "1.8.3-opinion-no-se-pierde",
    "version": "1.8.3",
    "date": "-",
