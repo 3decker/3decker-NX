@@ -1,0 +1,9 @@
+games	0100F2200C984000
+kind	gráficos
+status	en prueba
+tier	todas
+reports	809 822
+es	Los escenarios deberían parpadear menos: «Pipelines en segundo plano» ahora viene apagado en este juego. A un jugador se le quitó así el parpadeo. La primera vez que sale cada escenario puede ir a tirones. Si ya cambiaste ese ajuste, se queda como lo dejaste.
+pt	Os cenários devem piscar menos: "Pipelines em segundo plano" agora vem desligado neste jogo. Para um jogador, isso acabou com o pisca-pisca. Na primeira vez que cada cenário aparece, o jogo pode engasgar. Se você já mudou esse ajuste, ele fica como você deixou.
+en	Stages should flicker less: "Background pipelines" is now off by default for this game. That stopped the flicker for one player. The game may stutter the first time each stage appears. If you already changed that setting, it stays as you left it.
+source	game.tsv recommend pso_async=off; reports 809, 822

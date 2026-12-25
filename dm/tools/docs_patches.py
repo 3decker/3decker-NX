@@ -403,6 +403,8 @@ OPTION_LEDGER = [   # (title ID, row, entry)
     ('0100F2200C984000', 'DM_VK_IMG_UPGRADE_HELD', {'class': 'repair', 'what': "a window texture bound as a shader image without the image flag is remade with storage use also while recorded presents hold it (vka_tex.c img_storage_upgrade, vka_imgholds.h)",
      'why': "3DECKER-NX, recommend any (report 561): the log shows a 1920x1080 display texture without a storage view, so what the game's compute shader wrote into it was lost. Not run on a phone; that it is the flicker's cause is not proven",
      'retire': "recorded holds stop counting for every game, once phone runs of this game and of others with window textures as shader images show the picture right"}),
+    ('0100F2200C984000', 'pso_async=off', {'class': 'choice', 'what': 'Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame',
+     'why': "3DECKER-NX, recommend any: one player (Adreno 732, reports 809 and 822) saw stages flicker with background pipelines on and right with them off; an earlier log counts 22,963 draws left out by frame 2700. Off, a new stage may pause the first time"}),
     ('0100F2200C984000', 'DM_NET_CLOCK', {'class': 'repair', 'what': "nn::time::StandardNetworkSystemClock::GetCurrentTime answers with the user clock instead of a failure (hle_time.c h_time_NetNow)",
      'why': "3DECKER-NX, recommend any (reports 561, 688): the game can stay on Updating Game Data at the title; nx2android, where it plays, answers this call that way. A guess: no log shows that the game asks. Not run on a phone",
      'retire': "a log's [asked] lines show that the game never asks for the network clock, or phone runs show that every game takes the answer"}),
