@@ -3208,6 +3208,24 @@
    }
   },
   {
+   "id": "1.8.3-microsd-guardado-por-partes",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Menos parones largos con el juego en una microSD lenta. Mientras juegas, la app guarda los gráficos que va preparando. Antes escribía el archivo entero de golpe, y la tarjeta podía dejar el juego quieto varios segundos. Ahora lo escribe poco a poco. Falta probarlo en un teléfono.",
+    "pt": "Menos travadas longas com o jogo em um microSD lento. Enquanto você joga, o app salva os gráficos que vai preparando. Antes ele gravava o arquivo inteiro de uma vez, e o cartão podia deixar o jogo parado por vários segundos. Agora grava aos poucos. Falta testar em um celular.",
+    "en": "Fewer long freezes with the game on a slow microSD card. While you play, the app saves the graphics it prepares. It used to write the whole file at once, and the card could leave the game standing still for several seconds. It now writes it little by little. Not tried on a phone yet."
+   }
+  },
+  {
    "id": "1.8.3-memoria-justa-efectos",
    "version": "1.8.3",
    "date": "-",
@@ -3317,6 +3335,24 @@
     "es": "En teléfonos con gráfica Mali, los informes explican ahora los fallos que el controlador gráfico solo escribía en su registro, para averiguar por qué algunos juegos se cierran o se ven mal. No arregla esos cierres por sí solo y no añade datos personales. Todavía no se ha probado en un teléfono.",
     "pt": "Em celulares com gráficos Mali, os relatórios agora explicam as falhas que o driver gráfico só escrevia no próprio registro, para descobrir por que alguns jogos fecham ou aparecem errados. Isso não corrige esses fechamentos por si só e não acrescenta dados pessoais. Ainda não foi testado em um celular.",
     "en": "On phones with Mali graphics, reports now explain the faults the graphics driver only wrote to its log, to find out why some games close or look wrong. This does not fix those closes by itself and adds no personal data. Not tried on a phone yet."
+   }
+  },
+  {
+   "id": "1.8.3-importar-sin-llenar-memoria",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Importar juegos grandes ya no llena la memoria del teléfono. La app escribía más rápido de lo que el almacenamiento podía guardar, lo pendiente se acumulaba y Android podía cerrarla a medias. Ahora espera a que se guarde cada parte. Vale también para copiar un juego a la app y para exportar o importar un juego ya preparado. Falta probarlo en un teléfono.",
+    "pt": "Importar jogos grandes não enche mais a memória do celular. O app gravava mais rápido do que o armazenamento conseguia salvar, o que faltava se acumulava e o Android podia fechá-lo no meio. Agora ele espera cada parte ser salva. Vale também para copiar um jogo para o app e para exportar ou importar um jogo já preparado. Falta testar em um celular.",
+    "en": "Importing large games no longer fills the phone's memory. The app wrote faster than the storage could save, what was left piled up, and Android could close it half way. It now waits until each part is saved. This also covers copying a game into the app and exporting or importing a prepared game. Not tried on a phone yet."
    }
   },
   {

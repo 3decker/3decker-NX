@@ -2026,6 +2026,16 @@ On the Retroid Pocket Flip 2, PurpleVK T30 (`git-62ac221a33`) reports a 33.11 ns
 - **Fix:** a timestamp pair per part (two queries per part, `NCHUNK + 1` parts a slot); the frame's GPU time is the sum of the parts' busy times (overlaps merged), and the span (first top to last bottom) is kept beside it. The `[longframe]` line prints both: `GPU 2.1 ms (busy; span 410.0 ms, 407.9 waiting for the recording)` is a replay-thread stall, not GPU work. The overlay's GPU time and the ADPF reports read the busy time too.
 - **Found on:** [Donkey Kong Bananza](../../dm/games/040074A01BF12000/README.md) on the Honor PNM-N49 (Adreno 840): warm-cache runs with 2-12 "GPU" spikes of 200-980 ms and 0 new pipelines; in a 425 s session every frame that made pipelines showed a GPU time equal to the pipelines' creation time (e.g. 1,457 ms frame, 1,451 ms "GPU", 1,397 ms making 15 pipelines). Open: what the remaining spikes are once they are measured this way.
 
+### The game stands still for seconds after a pipeline cache save on a slow card
+
+- **Symptom:** while new pipelines are made, the picture freezes for 1-7 s and goes on; the freeze starts with or just after a `pipeline cache: … bytes written` line, with little CPU time and few or no new pipelines in its `[longframe]` line.
+- **Cause:** a save handed the whole file to the storage at once. A microSD card then needs seconds to take it, and a game thread that reads a file waits behind it.
+- **Fix:** general, both Switch 1 engines (`vka_pcwrite.h` `vka_pcw_write`; `vka_pso.c` `pc_stage`, `saver_main`; `vka_guest.c` `gpc_save`). A save in play goes in 1 MiB pieces, each waited for (`sync_file_range`; `fdatasync` on FUSE and sdcardfs, where the first waits for nothing), with a rest three times as long (`DM_VK_PCACHE_PACE`, 25 percent). The copy's memory is given back piece by piece. The next save in play keeps four times the paced time from the end of this one. Suspend, Stop and the end of the run write at once and end the rests of a save being written. The file is still written beside the old one, synced and renamed.
+- **Measured:** by Banana Native, on a Snapdragon 8 Gen 3 with Linux and a microSD card: 6 freezes of 1.1-6.5 s in 6.3 min before; after it, none from 7 saves of 127-130 MB. Not measured here, and not tried on a phone yet.
+- **Check:** `dm/tools/tests/test_pcache_pace.py`, `test_vk_suspend_save.py`, `test_pipeline_cache_save.py`.
+- **Cost:** a process killed during a paced save, or in the longer wait after it, loses the pipelines made since the file before: they are compiled again.
+- **Switch 2:** not needed there. `s2` does not save a cache over 32 MiB in play (`vka_pso_saver.h` `vka_save_wait_s`), and its new pipelines go to small segments.
+
 ### Pipelines made on the frame path on the Vulkan replay
 
 - **Symptom:** (Android) stutters of 50 ms to several seconds in a level, each `[longframe]` line naming new pipelines (`new pipelines 15 …, 1396.6 ms in all`), worst on a first visit to an area, after a driver change or with an empty pipeline cache; per pipeline 30-60 ms at full clocks and 150-500 ms with the CPU thermally capped at 1 GHz. With graphics pipeline libraries on (`DM_VK_GPL`, default) cold runs were no better, and the `draws with a hybrid pipeline` count was always 0.

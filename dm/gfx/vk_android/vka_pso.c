@@ -11,6 +11,7 @@
 #include "../../peanuts/peanuts_swtf.h"   // PEANUTS: and the transform feedback capture pipelines they made (sw_tf_*)
 #include "vka_memu_abi.h"
 #include "vka_pwlist.h"
+#include "vka_pcwrite.h"   // 3DECKER-NX: DM_VK_PCACHE_PACE
 #include "vka_psogate.h"
 #include "vka_lanemem.h"   // 3DECKER-NX: the compute lane with little memory free
 #include "vka_pwcost.h"
@@ -213,6 +214,9 @@ void vka_perf_bg_thread(void);   // 3DECKER-NX: vka_perf.c DM_VK_ADPF_BG
 static pthread_mutex_t g_save_mu = PTHREAD_MUTEX_INITIALIZER;   // one save at a time (the saver thread, a forced save)
 static pthread_mutex_t g_sv_mu = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t g_sv_cv = PTHREAD_COND_INITIALIZER; static int g_sv_want, g_sv_up;
 static _Atomic unsigned g_sv_req, g_sv_done;   // 3DECKER-NX: saves asked of the saver thread, and the last of them it has finished (vka_pso_save_wait)
+// 3DECKER-NX: DM_VK_PCACHE_PACE (vka_pcwrite.h). g_sv_now: the save asked for is a suspend's, at once (under g_sv_mu). g_sv_hurry: how many wait for the save being written, which then
+// goes on without rests. g_sv_paced: a paced one is being written, no other is asked for in play. g_sv_gap_s: the seconds the next one in play keeps from the last
+static int g_sv_now; static _Atomic int g_sv_hurry, g_sv_paced, g_sv_gap_s; static __thread vka_pcw_pace *t_pace;   // t_pace: the saver thread's alone
 static void pc_open_once(void) {
     const char *e = getenv("DM_VK_PCACHE"), *t = getenv("DM_TEMP"), *home = getenv("HOME");
     if ((e && !strcmp(e, "0")) || vka_fp_guest()) g_pc_path[0] = 0;
@@ -294,7 +298,7 @@ static void pc_open(void) { static pthread_once_t once = PTHREAD_ONCE_INIT; pthr
 static int pc_stage(const char *tmp, const void *data, size_t len) {
     FILE *f = data ? fopen(tmp, "wb") : NULL;
     if (!f) return 0;
-    int ok = fwrite(data, 1, len, f) == len;
+    int ok = t_pace ? vka_pcw_write(f, data, len, t_pace) : fwrite(data, 1, len, f) == len;   // 3DECKER-NX: t_pace
     if (ok && (fflush(f) || fsync(fileno(f)))) ok = 0;   // the data on disk before the rename makes it the cache: a power loss must not leave an empty or torn file
     if (fclose(f)) ok = 0;
     return ok;
@@ -343,7 +347,9 @@ static void save_now(void) {
         if (gr != VK_SUCCESS) { free(d); d = NULL; n = 0; static _Atomic int k; if (atomic_fetch_add(&k, 1) < 4) VRED("pipeline cache not saved: vkGetPipelineCacheData %d after 3 tries (pipelines being added meanwhile); the next save tries again", (int)gr); }
         if (d) {
             char tmp[1100]; snprintf(tmp, sizeof tmp, "%s.tmp", g_pc_path);
-            if (pc_write_atomic(g_pc_path, tmp, d, n)) {   // PEANUTS(upstream-candidate): one close on every save path
+            if (t_pace) t_pace->drop = 1;   // 3DECKER-NX: the copy is not read again
+            int wrote = pc_write_atomic(g_pc_path, tmp, d, n); if (t_pace) t_pace->drop = 0;
+            if (wrote) {   // PEANUTS(upstream-candidate): one close on every save path
                 g_saved_at = made; __atomic_store_n(&g_pc_bytes, n, __ATOMIC_RELAXED);   // PEANUTS: g_pc_bytes
                 // Its stamp after it: the shaders it was read with that this library keeps, and those this run made. Written whole or not at all (a stamp that
                 // cannot be written is removed, and the next run starts empty)
@@ -360,25 +366,35 @@ static void save_now(void) {
     sw_save();   // PEANUTS: Smoother next start (learning on)
     pwc_save();   // 3DECKER-NX
     pcl_save(atomic_exchange(&g_pcl_due, 0));   // PEANUTS: the learned programs; the shader parts' cache when due
-    uint64_t dt = now_ns() - t; atomic_fetch_add(&g_save_ns_total, dt);
-    if (d || keys > 0) VLOG("pipeline cache: %zu bytes written to %s (%llu pipelines made this run), prewarm list %d keys, %.0f ms (on the saver thread)", n, g_pc_path[0] ? g_pc_path : "(none)",
-                            (unsigned long long)made, keys, dt / 1e6);
+    uint64_t paced = t_pace ? t_pace->paced_ns : 0, dt = now_ns() - t - paced; atomic_fetch_add(&g_save_ns_total, dt);
+    if (d || keys > 0) VLOG("pipeline cache: %zu bytes written to %s (%llu pipelines made this run), prewarm list %d keys, %.0f ms (on the saver thread) + %.0f ms in pieces", n, g_pc_path[0] ? g_pc_path : "(none)",
+                            (unsigned long long)made, keys, dt / 1e6, paced / 1e6);
     free(d);
 }
-// 3DECKER-NX: a save for the saver thread. One asked for while another is being written is made after it, with what was added meanwhile (nothing new: nothing is written)
-static void sv_ask(void) { pthread_mutex_lock(&g_sv_mu); g_sv_want = 1; atomic_fetch_add(&g_sv_req, 1); pthread_cond_signal(&g_sv_cv); pthread_mutex_unlock(&g_sv_mu); }
+// 3DECKER-NX: a save for the saver thread. One asked for while another is being written is made after it, with what was added meanwhile (nothing new: nothing is written). now: a suspend's, written
+// at once, and the one being written ends its rests
+static void sv_ask(int now) { pthread_mutex_lock(&g_sv_mu); g_sv_want = 1; if (now && !g_sv_now) { g_sv_now = 1; atomic_fetch_add(&g_sv_hurry, 1); } atomic_fetch_add(&g_sv_req, 1); pthread_cond_signal(&g_sv_cv); pthread_mutex_unlock(&g_sv_mu); }
 // Before the process ends (dm_host_shutdown, a program switch, the launcher's Stop: nxhost_lifecycle 6): waits until the saves asked for so far are on disk, at most ms.
 // 1 when they are. It takes no lock, so a slow save costs its caller ms and no more
 int vka_pso_save_wait(int ms) {
     unsigned want = atomic_load(&g_sv_req); uint64_t t0 = now_ns();
-    while ((int)(want - atomic_load(&g_sv_done)) > 0) { if (now_ns() - t0 >= (uint64_t)ms * 1000000ull) return 0; usleep(2000); }
-    return 1;
+    int left; atomic_fetch_add(&g_sv_hurry, 1);
+    while ((left = (int)(want - atomic_load(&g_sv_done)) > 0)) { if (now_ns() - t0 >= (uint64_t)ms * 1000000ull) break; usleep(2000); }
+    atomic_fetch_sub(&g_sv_hurry, 1);
+    return !left;
 }
 static void *saver_main(void *a) {
     (void)a; pthread_setname_np(pthread_self(), "vk-pcache"); vka_fp_host("vk-pcache");
     for (;;) {
-        pthread_mutex_lock(&g_sv_mu); while (!g_sv_want) pthread_cond_wait(&g_sv_cv, &g_sv_mu); g_sv_want = 0; unsigned rq = atomic_load(&g_sv_req); pthread_mutex_unlock(&g_sv_mu);
-        pthread_mutex_lock(&g_save_mu); save_now(); pthread_mutex_unlock(&g_save_mu);
+        pthread_mutex_lock(&g_sv_mu); while (!g_sv_want) pthread_cond_wait(&g_sv_cv, &g_sv_mu); g_sv_want = 0; unsigned rq = atomic_load(&g_sv_req);
+        int now = g_sv_now; g_sv_now = 0; if (now) atomic_fetch_sub(&g_sv_hurry, 1); pthread_mutex_unlock(&g_sv_mu);
+        pthread_mutex_lock(&g_save_mu);
+        vka_pcw_pace pace = {now ? 0 : VKA_ENV("DM_VK_PCACHE_PACE", 25), &g_sv_hurry, 0, 0}; int on = pace.pct > 0 && pace.pct < 100;
+        if (on) { t_pace = &pace; atomic_store(&g_sv_paced, 1); }
+        save_now(); t_pace = NULL;
+        atomic_store(&g_sv_gap_s, vka_pcw_gap_s(pace.paced_ns));
+        if (pace.paced_ns) __atomic_store_n(&g_save_ns, now_ns(), __ATOMIC_RELAXED);   // (the wait counts from its end)
+        atomic_store(&g_sv_paced, 0); pthread_mutex_unlock(&g_save_mu);
         atomic_store(&g_sv_done, rq);   // 3DECKER-NX
     }
     return NULL;
@@ -395,7 +411,7 @@ static void *saver_main(void *a) {
 void vka_pso_save(int force) {
     if (!g_pc) return;
     uint64_t t = now_ns();
-    if (force == 3 && g_sv_up) { g_save_ns = t; atomic_store(&g_pcl_due, 1); sv_ask(); return; }   // 3DECKER-NX
+    if (force == 3 && g_sv_up) { g_save_ns = t; atomic_store(&g_pcl_due, 1); sv_ask(1); return; }   // 3DECKER-NX
     if (force != 1 && force != 3) {
         uint64_t made = __atomic_load_n(&g_made, __ATOMIC_RELAXED);   // PEANUTS: below
         if (made == g_saved_at && !atomic_load(&g_pcl_due) && !atomic_load(&g_sw_dirty)) return;   // PEANUTS: g_pcl_due (the shader parts' cache has something to save), g_sw_dirty (Smoother next start)
@@ -409,13 +425,16 @@ void vka_pso_save(int force) {
         if (force != 2 && made != g_saved_at && made - g_saved_at < PC_FEW && __atomic_load_n(&g_pc_bytes, __ATOMIC_RELAXED) > (size_t)PC_BIG_MB << 20) {   // PEANUTS: above
             int big = VKA_ENV("DM_VK_PCACHE_SAVE_BIG_S", 150); if (big > s) s = big;
         }
-        if (t - g_save_ns < (uint64_t)s * 1000000000ull) return;
+        if (atomic_load(&g_sv_paced)) return;   // 3DECKER-NX: one is being written in pieces: what is new goes with the next, asked for by a later submission
+        int gap = atomic_load(&g_sv_gap_s); if (gap > s) s = gap;
+        uint64_t last = __atomic_load_n(&g_save_ns, __ATOMIC_RELAXED);
+        if (t < last || t - last < (uint64_t)s * 1000000000ull) return;   // (t < last: a paced one ended just now)
         g_save_ns = t;
-        if (g_sv_up) { sv_ask(); return; }
+        if (g_sv_up) { sv_ask(0); return; }
     }
     g_save_ns = t;
     if (force) atomic_store(&g_pcl_due, 1);   // PEANUTS: the shader parts' cache too
-    pthread_mutex_lock(&g_save_mu); save_now(); pthread_mutex_unlock(&g_save_mu);
+    atomic_fetch_add(&g_sv_hurry, 1); pthread_mutex_lock(&g_save_mu); atomic_fetch_sub(&g_sv_hurry, 1); save_now(); pthread_mutex_unlock(&g_save_mu);
 }
 // PEANUTS: the Android front end calls this after the profile and pack are loaded, before entering guest code.
 void vka_pso_prepare_launch(void) {

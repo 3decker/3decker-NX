@@ -319,6 +319,14 @@
 - **Fix:** general: the copies take only the modification time (`copy_time`), never the permission bits or flags, and where the storage refuses it (EPERM, EACCES, ENOTSUP, ENOSYS) the copy is kept without it, with a line in `pack.log`; any other error still stops the pack. On such storage the next pack copies the library again, since its time differs from the cache's. Tests: `test_pack_android_copy_time.py` (a simulated card: `copy_counted` and `pack_shaders` finish and copy again; another error still stops). Not yet run on a phone with a card.
 - **Found on:** [Hogwarts Legacy](../../dm/games/0100F7E00C70E000/README.md#found-on-this-game) (issue #495, 0.1.7 and 0.1.8, its build folder on a microSD card); applies to every game prepared into a build folder on a microSD card or a USB drive.
 
+### Android ends the app during a large import, with most of the memory free (Android)
+
+- **Symptom:** a large game's build ends at "Importing the game files" and starts again from 0 (`the last run of … ended with the app's process in its import step (low_memory, status 0)`), on phones with 8 to 16 GB. The app holds about 0.5 GB. Other apps are ended in the same second.
+- **Cause:** the import writes faster than the storage takes it, and the rest waits in memory. Those pages cannot be given back at once, so a process that needs memory waits for the storage, and Android's low-memory killer acts on that wait.
+- **Fix:** every 64 MB the import waits until what it wrote is on the storage and says that those pages, and the ones it read, are not needed again (`dm/peanuts/import/nx_behind.h`: the `.nup`, an `.nsz` unpacked on the way, a file moved by copy). The same wait in the app's long copies: Copy into the app and Export / Import pack (`SteadyFile.java`), a restamped shader library (`ShaderLibs.copyStamped`), and the library copied into a build (`pack_android.py` `copy_counted`). The bytes written are the same and no key changes. Switch 2's converter already did it (`s2/android/host/nxformat-android.patch`).
+- **Measured:** by Peanuts Native, before the fix, on a 16 GB AYN Thor: 27 GB imported left 11.3 GB cached, up to 1.6 GB of it not yet written, and 60 to 120 MB free. The fix was not measured by them on a phone, nor here.
+- **Check:** `dm/tools/tests/test_steady_copies.py`; `behind_test` and `ncz_behind_test` (importer ctest, Linux; the second was not run for this change). On a phone, `Dirty` in `/proc/meminfo` should stay under about 200 MB during an import.
+
 ### Prepare stays at 1 % while it rewrites the code
 
 - **Symptom:** Prepare's bar sits at 1 % under "Rewriting the game code" for minutes, with no count, and looks stalled; players reported it on 0.2.1.

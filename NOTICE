@@ -234,6 +234,13 @@ and their text format and reader (s2/dm/tools/vk_prewarm.py known): from Alpine 
 GPL-3.0-or-later; the Ocarina of Time list by way of Banana Native, adapted from an Asterwake capture by Link-248 and its contributors
 The Switch 2 engine's growing of just-placed memory pool parts (DM_VK_PLACE_GROW) and its answer to Android's memory warnings
 (DM_VK_MEM_TRIM), in s2/dm/gfx/vk_android: adapted from Alpine 2.0.744 (GPL-3.0-or-later)
+The vertex input state kept across pipeline binds on Turnip (DM_VK_VIN_KEEP: vka_draw.c in dm/gfx/vk_android and s2/dm/gfx/vk_android): the idea
+of BananaNative 860a9d257 by Dokgo, under the MIT notice preserved below
+The importer's writer that waits for the storage every 64 MB (dm/peanuts/import/nx_behind.h, its calls in nximport.c, nx_ncz.c and nx_direct.c,
+and tests/behind_test.c): from Peanuts Native 86749e35c by thehobbit85, GPL-3.0-or-later; the app's copies do the same (SteadyFile.java)
+The pipeline cache written in pieces with rests while a game runs (DM_VK_PCACHE_PACE: vka_pcwrite.h, vka_pso.c and vka_guest.c in
+dm/gfx/vk_android and dm/gfx/vk_android_mali, dm/tools/tests/test_pcache_pace.py): adapted from BananaNative 6b8b20700 and
+80b04b6e2 by titooo7, under the MIT notice preserved below
 Turnip, Mesa's Vulkan driver for Adreno GPUs (https://gitlab.freedesktop.org/mesa/mesa), MIT, Copyright the Mesa
 authors: 3decker-NX Legacy carries Turnip 27.0.0-R2 (StevenMXZ/Adreno-Tools-Drivers release v39, Turnip_v27.0.0-R2.zip,
 SHA-256 8d30be022582d0c03b1918c019540491d00439e14e9e5e1359fe0bb19004f781); the Switch 2 engine carries its own builds
