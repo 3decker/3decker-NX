@@ -2335,7 +2335,7 @@ def mgfx_effect(d, p, label):
             nctl = struct.unpack_from('<I', bc, 0)[0]; ncode = struct.unpack_from('<I', bc, 4 + nctl)[0] if 8 + nctl <= n else -1
             if vs > 1 or 8 + nctl + ncode != n: red(f'{label} MGFX @{p:#x} shader {i}: {n:#x} bytes, not a control section and a code area')
             ctl, code = bc[4:4 + nctl], bc[8 + nctl:]
-            st = sph_stage(code) if code[:4] == GFX_MAGIC else None
+            st = nvn2_stage(ctl, code) if nvn2_ctl(ctl) else sph_stage(code) if code[:4] == GFX_MAGIC else None   # 3DECKER-NX: an NVN2 code area has no header (Stardew Valley Nintendo Switch 2 Edition, #935)
         why = check(label, st, ctl, code) if st == ('ps', 'vs')[vs] else f'the SPH stage is {st}, the effect says {("pixel", "vertex")[vs]}'
         if why: red(f'{label} MGFX @{p:#x} shader {i}: {why}')
         out.append((f'{label}#MGFX@{p:#x}#{i}', st, ctl, code))

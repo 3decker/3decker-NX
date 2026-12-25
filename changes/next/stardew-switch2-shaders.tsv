@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	935
+es	Stardew Valley para Switch 2: la búsqueda de shaders ya no debería detenerse en el primero. El juego sigue sin estar entre los compatibles, así que puede fallar más adelante. Todavía no se ha probado en un teléfono.
+pt	Stardew Valley para Switch 2: a busca de shaders não deve mais parar no primeiro. O jogo ainda não está entre os compatíveis, então pode falhar mais adiante. Ainda não foi testado em um telefone.
+en	Stardew Valley for Switch 2: the search for shaders should no longer stop at the first one. The game is still not among the supported ones, so it may fail further on. Not tried on a phone yet.
+source	s2 shader_split.py mgfx_effect (nvn2_stage); report 935

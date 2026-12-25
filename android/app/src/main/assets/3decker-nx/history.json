@@ -2661,6 +2661,26 @@
    "area": "partidas"
   },
   {
+   "id": "1.8.2-stardew-switch2-shaders",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Stardew Valley para Switch 2: la búsqueda de shaders ya no debería detenerse en el primero. El juego sigue sin estar entre los compatibles, así que puede fallar más adelante. Todavía no se ha probado en un teléfono.",
+    "pt": "Stardew Valley para Switch 2: a busca de shaders não deve mais parar no primeiro. O jogo ainda não está entre os compatíveis, então pode falhar mais adiante. Ainda não foi testado em um telefone.",
+    "en": "Stardew Valley for Switch 2: the search for shaders should no longer stop at the first one. The game is still not among the supported ones, so it may fail further on. Not tried on a phone yet."
+   },
+   "area": "app",
+   "reports": [
+    935
+   ]
+  },
+  {
    "id": "1.8.2-preparar-limite-memoria",
    "version": "1.8.2",
    "date": "-",
@@ -3373,6 +3393,26 @@
    }
   },
   {
+   "id": "1.8.2-perfil-de-otra-version",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un juego ya no debería cerrarse al abrir porque un archivo suyo quedó de otra versión de la app o a medio copiar: la app lo revisa cada vez y lo vuelve a hacer. No hay que preparar el juego de nuevo. Todavía no se ha probado en un teléfono.",
+    "pt": "Um jogo não deve mais fechar ao abrir porque um arquivo dele ficou de outra versão do app ou copiado pela metade: o app o confere a cada vez e o refaz. Não é preciso preparar o jogo de novo. Ainda não foi testado em um telefone.",
+    "en": "A game should no longer close at the start because a file of it was left from another version of the app or only half copied: the app checks it each time and makes it again. The game does not have to be prepared again. Not tried on a phone yet."
+   },
+   "area": "app",
+   "reports": [
+    936
+   ]
+  },
+  {
    "id": "1.8.2-perfil-dave-the-diver-nintendo-switch-2-edition-ns2",
    "version": "1.8.2",
    "date": "-",
@@ -3716,6 +3756,29 @@
    },
    "area": "juego",
    "driver": "Mali"
+  },
+  {
+   "id": "1.8.2-ff8-la-noire-preparar",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "01008B900DC0A000",
+    "0100830004FB6000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar el juego ya no debería detenerse diciendo que faltan shaders o contenido adicional: esos shaders los crea el propio juego al abrirse, y la app lo abre una vez para guardarlos. Todavía no se ha probado en un teléfono.",
+    "pt": "Preparar o jogo não deve mais parar dizendo que faltam shaders ou conteúdo adicional: esses shaders são criados pelo próprio jogo ao abrir, e o app o abre uma vez para guardá-los. Ainda não foi testado em um telefone.",
+    "en": "Preparing the game should no longer stop saying that shaders or add-on content are missing: the game itself makes those shaders when it opens, and the app opens it once to keep them. Not tried on a phone yet."
+   },
+   "reports": [
+    950,
+    951
+   ]
   },
   {
    "id": "1.8.2-app-limite-memoria-aviso",
