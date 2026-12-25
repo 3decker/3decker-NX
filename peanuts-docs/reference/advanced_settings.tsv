@@ -634,6 +634,7 @@ DM_VK_PASS_KEEP	developer	Graphics			text			both
 DM_VK_PCACHE	developer	Diagnostics			text			both						
 DM_VK_PCACHE_KEEP	developer	Memory			text			both						
 DM_VK_PCACHE_NULL	developer	Diagnostics			text			both						
+DM_VK_PCACHE_PACE	developer	Memory			text			both						
 DM_VK_PCACHE_SAVE_BIG_S	developer	Memory			text			both						The large pipeline cache's save interval [PEANUTS]
 DM_VK_PCACHE_SAVE_S	developer	Memory			text			both						
 DM_VK_PEEK_DUMP	developer	Diagnostics			text			both						

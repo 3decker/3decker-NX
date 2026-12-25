@@ -1,0 +1,8 @@
+games	*switch1
+kind	rendimiento
+status	en prueba
+tier	todas
+es	Menos parones largos con el juego en una microSD lenta. Mientras juegas, la app guarda los gráficos que va preparando. Antes escribía el archivo entero de golpe, y la tarjeta podía dejar el juego quieto varios segundos. Ahora lo escribe poco a poco. Falta probarlo en un teléfono.
+pt	Menos travadas longas com o jogo em um microSD lento. Enquanto você joga, o app salva os gráficos que vai preparando. Antes ele gravava o arquivo inteiro de uma vez, e o cartão podia deixar o jogo parado por vários segundos. Agora grava aos poucos. Falta testar em um celular.
+en	Fewer long freezes with the game on a slow microSD card. While you play, the app saves the graphics it prepares. It used to write the whole file at once, and the card could leave the game standing still for several seconds. It now writes it little by little. Not tried on a phone yet.
+source	DM_VK_PCACHE_PACE; vka_pcwrite.h; BananaNative 6b8b20700, 80b04b6e2

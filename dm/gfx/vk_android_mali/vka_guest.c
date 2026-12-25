@@ -5,6 +5,7 @@
 // code. The Mali engine builds without NX_LSFG: the guest frame generation below compiles out and a game that asks for it is told "not in this build"
 #if defined(__ANDROID__)
 #include "vka.h"
+#include "vka_pcwrite.h"   // 3DECKER-NX
 #include "vk_android.h"
 #include "vka_guest_ext.h"
 #include "vka_guest_crop.h"
@@ -249,7 +250,7 @@ GUEST_BIGSTACK(fp_vkQueueWaitIdle)
 // driver, an optimization only: a game reading its cache's data back gets what it put in, none); a thread writes it back (a temporary file renamed over it) every
 // 20 s after new pipelines were made. A file of another driver or GPU is left out (its header's IDs). DM_VK_GUEST_PCACHE=0 (Game settings › Shader cache, per
 // game; restart): no cache, as before
-static struct { VkDevice dev; VkPipelineCache pc; char path[1024]; _Atomic int dirty; size_t bytes; PFN_vkGetPipelineCacheData get; } GPC;
+static struct { VkDevice dev; VkPipelineCache pc; char path[1024]; _Atomic int dirty; int gap; size_t bytes; PFN_vkGetPipelineCacheData get; } GPC;
 static VkPipelineCache gpc_for(VkDevice d, VkPipelineCache c) {
     if (!GPC.pc || d != GPC.dev) return c;
     atomic_store_explicit(&GPC.dirty, 1, memory_order_relaxed);
@@ -265,9 +266,12 @@ static void gpc_save(void) {
     { FP_IN; r = GPC.get(GPC.dev, GPC.pc, &n, data); FP_OUT; }
     char tmp[1100]; snprintf(tmp, sizeof tmp, "%s.tmp", GPC.path);
     FILE *f = r == VK_SUCCESS || r == VK_INCOMPLETE ? fopen(tmp, "wb") : NULL;
-    int ok = f && fwrite(data, 1, n, f) == n;
+    // 3DECKER-NX: in pieces with rests (vka_pcwrite.h, DM_VK_PCACHE_PACE), and on the storage before it replaces the file
+    vka_pcw_pace pace = {VKA_ENV("DM_VK_PCACHE_PACE", 25), NULL, 1, 0};
+    int ok = f && vka_pcw_write(f, data, n, &pace) && !fflush(f) && !fsync(fileno(f));
     if (f && fclose(f)) ok = 0;
     if (ok && rename(tmp, GPC.path)) ok = 0;
+    int gap = vka_pcw_gap_s(pace.paced_ns); GPC.gap = gap > 120 ? 120 : gap;   // (no save at the end here: two minutes at most)
     if (!ok) { unlink(tmp); VRED("guest pipeline cache %s: not saved (%zu bytes)", GPC.path, n); }
     else { static int told; if (told++ < 20) VLOG("guest pipeline cache %s: %zu bytes saved (%.0f ms)", GPC.path, n, (now_ns() - t0) / 1e6); GPC.bytes = n; }
     free(data);
@@ -276,7 +280,7 @@ static void *gpc_main(void *arg) {
     (void)arg;
     pthread_setname_np(pthread_self(), "guest-pcache");
     for (;;) {
-        sleep(20);
+        sleep(20); if (GPC.gap > 20) sleep((unsigned)GPC.gap - 20);
         if (atomic_exchange_explicit(&GPC.dirty, 0, memory_order_relaxed)) gpc_save();
     }
     return NULL;
