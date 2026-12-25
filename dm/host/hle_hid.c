@@ -400,7 +400,11 @@ static int player_of(uint32_t id) {   // the reported player on npad id; -1 when
 // (styles_now), so no game is left without input.
 static _Atomic int g_styles_set;
 static int styles_set(void) { return atomic_load(&g_styles_set); }
-static uint32_t style_for_player(uint32_t id, int p) { return p < 0 || !styles_set() ? 0 : id == NPAD_HANDHELD ? STYLE_HANDHELD : STYLE_FULLKEY; }   // PEANUTS: styles_set
+// A numbered npad is a Pro Controller, unless the game's supported styles leave it out and have the Joy-Con pair: then it is the pair, as the console connects no controller of a style the
+// game does not take. Ben 10 and WarioWare: Move It! take no full-key controller and read no input at all from one (Peanuts pull request #2249; s2/dm/host/hle_hid.c pad_style)
+static uint32_t g_styles_supported = 0xffffffffu;
+static uint32_t numbered_style(void) { return !(g_styles_supported & STYLE_FULLKEY) && (g_styles_supported & STYLE_JOYDUAL) ? STYLE_JOYDUAL : STYLE_FULLKEY; }
+static uint32_t style_for_player(uint32_t id, int p) { return p < 0 || !styles_set() ? 0 : id == NPAD_HANDHELD ? STYLE_HANDHELD : numbered_style(); }   // PEANUTS: styles_set
 static uint32_t style_of(uint32_t id) { return style_for_player(id, player_of(id)); }
 static int32_t ax(uint64_t v, int i) { return (int16_t)(v >> (16 * i)); }
 static int32_t pick(int32_t a, int32_t b) { return (a < 0 ? -a : a) >= (b < 0 ? -b : b) ? a : b; }   // whichever of two sources is deflected more
@@ -704,7 +708,6 @@ HLE_FORCE("_ZN2nn3hid22SetSupportedNpadIdTypeEPKjm", "supported controller ids; 
     note_merged();
     usable_changed();   // controllers on players the game no longer reads move to free ones it reads
 }
-static uint32_t g_styles_supported = 0xffffffffu;
 HLE_FORCE("_ZN2nn3hid24SetSupportedNpadStyleSetENS_4util10BitFlagSetILi32ENS0_12NpadStyleTagEEE", "supported controller styles; the host records them and picks the reported style from them", void, h_hid_SetStyles, uint32_t styles) {
     if (styles != g_styles_supported) LOG("hid supported controller styles %#x", styles); g_styles_supported = styles;
     if (styles) styles_now("the game set its supported styles");   // PEANUTS
@@ -1126,6 +1129,17 @@ HLE_FORCE("_ZN2nn3hid12GetNpadStateEPNS0_17NpadHandheldStateERKj", "handheld con
 HLE_FORCE("_ZN2nn3hid12GetNpadStateEPNS0_16NpadJoyDualStateERKj", "dual Joy-Con current state (not connected on the host)", void, h_hid_StateJoyDual, NpadState *s, const uint32_t *id) { fill(s, *id, STYLE_JOYDUAL); }
 HLE_FORCE("_ZN2nn3hid12GetNpadStateEPNS0_16NpadJoyLeftStateERKj", "left Joy-Con current state (not connected on the host)", void, h_hid_StateJoyLeft, NpadState *s, const uint32_t *id) { fill(s, *id, STYLE_JOYLEFT); }
 HLE_FORCE("_ZN2nn3hid12GetNpadStateEPNS0_17NpadJoyRightStateERKj", "right Joy-Con current state (not connected on the host)", void, h_hid_StateJoyRight, NpadState *s, const uint32_t *id) { fill(s, *id, STYLE_JOYRIGHT); }
+
+// A guard against a HOME press made by accident on a controller. The host handles HOME itself, so the game's setting is only kept per npad, also before a controller connects. The
+// SDK's own asks the hid service: WarioWare: Move It! aborted with 0x58cca there before its controller instructions (Peanuts 358f3aa4; s2/dm/host/hle_hid.c has it too)
+static _Atomic uint32_t g_home_protect;
+HLE_FORCE("_ZN2nn3hid44IsUnintendedHomeButtonInputProtectionEnabledERKj", "Home button protection: what the game set (off by default)", bool, h_hid_GetHomeProtection, const uint32_t *id) {
+    return id && (atomic_load(&g_home_protect) & id_bit(*id));
+}
+HLE_FORCE("_ZN2nn3hid41EnableUnintendedHomeButtonInputProtectionERKjb", "Home button protection: remembered, the host handles Home itself", void, h_hid_SetHomeProtection, const uint32_t *id, bool on) {
+    uint32_t b = id ? id_bit(*id) : 0;
+    if (on) atomic_fetch_or(&g_home_protect, b); else atomic_fetch_and(&g_home_protect, ~b);
+}
 
 static uint32_t g_comm_mode, g_hh_mode;
 HLE_FORCE("_ZN2nn3hid18GetNpadJoyHoldTypeEv", "Joy-Con hold orientation: returns the value that was set", int, h_hid_GetHold, void) { return (int)g_hold_type; }

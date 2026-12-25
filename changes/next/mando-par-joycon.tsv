@@ -1,0 +1,9 @@
+games	*switch1
+area	controles
+kind	arreglo
+status	en prueba
+tier	todas
+es	Los juegos que solo aceptan los dos Joy-Con, y no el mando Pro, ahora reciben los botones de tu mando o de la pantalla. Falta probarlo en un teléfono.
+pt	Os jogos que só aceitam os dois Joy-Con, e não o controle Pro, agora recebem os botões do seu controle ou da tela. Falta testar em um celular.
+en	Games that take only the two Joy-Con, and not the Pro Controller, now get the buttons of your controller or the screen. Not tried on a phone yet.
+source	Peanuts Native #2249 238839b6, 358f3aa4; t_hid on a PC

@@ -3623,6 +3623,25 @@
    "area": "juego"
   },
   {
+   "id": "1.8.2-mando-par-joycon",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos que solo aceptan los dos Joy-Con, y no el mando Pro, ahora reciben los botones de tu mando o de la pantalla. Falta probarlo en un teléfono.",
+    "pt": "Os jogos que só aceitam os dois Joy-Con, e não o controle Pro, agora recebem os botões do seu controle ou da tela. Falta testar em um celular.",
+    "en": "Games that take only the two Joy-Con, and not the Pro Controller, now get the buttons of your controller or the screen. Not tried on a phone yet."
+   },
+   "area": "controles"
+  },
+  {
    "id": "1.8.2-mali-memoria-compartida",
    "version": "1.8.2",
    "date": "-",
