@@ -1,0 +1,8 @@
+games	010057D006492000
+kind	gráficos
+status	en prueba
+tier	todas
+es	Posible arreglo de los cuadros oscuros sobre el mar. El cambio también llega a otros juegos que leen datos de la misma forma. Falta comprobarlo en un teléfono.
+pt	Possível correção dos quadrados escuros sobre o mar. A mudança também chega a outros jogos que leem dados da mesma forma. Falta confirmar em um celular.
+en	Possible fix for the dark squares on the sea. The change also reaches other games that read data the same way. Still to be checked on a phone.
+source	dm/gfx/vk_android/vka_tbuf.c vktb_img_stale (Peanuts Native pull request #1972, fbed39ad)

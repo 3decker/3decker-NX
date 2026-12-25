@@ -174,6 +174,7 @@ void mtl_set_frame(uint64_t f) {
     }
 }
 uint64_t vka_frame(void) { return g_frame; }
+uint64_t vka_replay_frame(void) { return g_job_frame_set ? g_job_frame : g_frame; }   // the frame of the submission being replayed (Peanuts Native fbed39ad)
 uint64_t vka_clip_diag_replay(uint64_t *frame) {
     *frame = g_job_frame_set ? g_job_frame : g_frame;
     return S.serial;
