@@ -1,0 +1,9 @@
+games	*switch1
+area	partidas
+kind	rendimiento
+status	en prueba
+tier	todas
+es	Con el driver Turnip hay una opción nueva, apagada de fábrica, para preparar varios gráficos a la vez mientras el juego espera para empezar. Al empezar el juego vuelve a uno a la vez. Falta medir en un teléfono si la espera baja.
+pt	Com o driver Turnip há uma opção nova, desligada de fábrica, para preparar vários gráficos ao mesmo tempo enquanto o jogo espera para começar. Quando o jogo começa, volta a um por vez. Falta medir em um celular se a espera diminui.
+en	With the Turnip driver there is a new option, off by default, to prepare several graphics at once while the game waits to start. When the game starts it goes back to one at a time. Whether the wait is shorter is still to be measured on a phone.
+source	DM_VK_PREPARE_SLOTS (vka_pso.c gate_cap, gate_hold_end; vka_psogate.h vkpg_hold_cap); tested on a PC only, not on a phone

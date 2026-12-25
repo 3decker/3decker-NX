@@ -77,6 +77,12 @@ int main(void) {
     // The default cap by driver
     CHECK(vkpg_cap_default(1) == 1 && vkpg_cap_default(0) == VKPG_CAP, "one compile at a time on Turnip, the cap elsewhere");
     CHECK(vkpg_slots(6430, 10616, 65530, vkpg_cap_default(1)) == 1, "Turnip with memory and maps to spare: still one");
+    // 3DECKER-NX: DM_VK_PREPARE_SLOTS: off and after the start's wait the driver's own cap; more only while it waits; never fewer
+    for (int h = 0; h < 2; h++) CHECK(vkpg_hold_cap(1, h, 0) == 1 && vkpg_hold_cap(4, h, 0) == 4, "off: the cap as it was");
+    CHECK(vkpg_hold_cap(1, 1, 4) == 4 && vkpg_hold_cap(1, 0, 4) == 1, "Turnip: 4 while the start waits, 1 in the game");
+    CHECK(vkpg_hold_cap(4, 1, 2) == 4, "it never lowers the cap");
+    CHECK(vkpg_slots(2000, 10616, 65530, vkpg_hold_cap(1, 1, 4)) == 1, "one with little memory, waiting or not");
+    CHECK(vkpg_slots(6430, 60000, 65530, vkpg_hold_cap(1, 1, 4)) == 1, "one near the maps' limit too");
     // Speculative compiles and the maps (from BananaNative, MIT): under half of vm.max_map_count only; an unknown count or limit holds nothing
     CHECK(vkpg_spec_ok(11645, 65530, 50) && vkpg_spec_ok(32764, 65530, 50), "speculative compiles start under half of the limit");
     CHECK(!vkpg_spec_ok(32765, 65530, 50) && !vkpg_spec_ok(57807, 65530, 50) && !vkpg_spec_ok(66276, 65530, 50) && !vkpg_spec_ok(11645, 65530, 10), "and not from half of it on");

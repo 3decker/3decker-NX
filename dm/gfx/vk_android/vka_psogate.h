@@ -40,6 +40,10 @@ static inline int vkpg_slots(uint64_t avail_mb, long maps, long maps_max, int ca
     return n < 1 ? 1 : n;
 }
 
+// 3DECKER-NX (as our Switch 2 engine): the cap while the start waits for the prewarm list, before the game's code runs and the GPU gets work; prep is DM_VK_PREPARE_SLOTS (0: off),
+// and never lowers the cap
+static inline int vkpg_hold_cap(int cap, int holding, int prep) { return holding && prep > cap ? prep : cap; }
+
 // Whether a speculative compile (one no draw waits for: prewarm of earlier runs' keys, the optimizer's twin) may start at maps of max (the last count; max <= 0 or maps < 0:
 // not known, allowed). From BananaNative (MIT; its issue #338, "the driver runs out of memory mappings"): drivers' compilers leave maps behind that do not come back
 // (Qualcomm's, Adreno 830, Ocarina of Time: prewarm of compute shaders took the process from 12,000 to 49,000 maps outside the guest block while the count never fell;

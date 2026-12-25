@@ -192,7 +192,7 @@ static _Atomic uint32_t g_sw_new; static _Atomic int g_sw_open;   // PEANUTS: th
 static _Atomic int g_sw_on = -1, g_sw_dirty, g_sw_loaded, g_sw_wait; static char g_sw_path[1200]; static uint32_t g_sw_hot_n; static _Atomic uint32_t g_sw_hot_done; static int g_sw_only;   // PEANUTS
 static _Atomic int g_pw_counting;   // PEANUTS: the prewarm threads count into g_pw_processed: only while the start waits for them (pp_prepare counts its own there after)
 static __thread uint64_t t_sw_h;   // PEANUTS: the record a prewarm thread is making (gfx_obtain / cs_obtain keep it in the entry for sw_used)
-struct gval; static int sw_on(void); static void sw_path(void); static void sw_load(void); static void sw_save(void); static void sw_wait_hot(void); static void sw_used(struct gval *g); static void sw_run_add(uint64_t h, int learned); static void *pl_slurp(const char *path, size_t *n);   // PEANUTS
+struct gval; static int sw_on(void); static void sw_path(void); static void sw_load(void); static void sw_save(void); static void sw_wait_hot(void); static void gate_hold_end(void); static void sw_used(struct gval *g); static void sw_run_add(uint64_t h, int learned); static void *pl_slurp(const char *path, size_t *n);   // PEANUTS
 static void sw_tf_note(vka_shader *const sh[5], const void *kb, uint32_t klen);   // PEANUTS: Smoother next start: a capture pipeline made while the game ran
 static pthread_mutex_t g_pw_start_mu = PTHREAD_MUTEX_INITIALIZER;
 
@@ -423,7 +423,7 @@ void vka_pso_prepare_launch(void) {
         if (atomic_load(&g_pw_start_total) > 0) {
             if (g_sw_wait) sw_wait_hot(); else   // PEANUTS: the pipelines the runs before used only; the rest of the list goes on in the background
             for (int i = 0; i < g_pw_threads; i++) pthread_join(g_pw_workers[i], NULL);
-            atomic_store(&g_pw_counting, 0);   // PEANUTS: what goes on in the background counts no more (pp_prepare's progress below is its own)
+            gate_hold_end();   // g_pw_counting = 0. PEANUTS: what goes on in the background counts no more (pp_prepare's progress below is its own)
             vka_pso_save(1);
             VLOG("startup prewarm complete: %u keys processed before guest entry", (unsigned)atomic_load(&g_pw_processed));
         }
@@ -1091,7 +1091,11 @@ int plat_maps_count(int *max);
 static pthread_mutex_t g_gate_mu = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t g_gate_cv = PTHREAD_COND_INITIALIZER;
 static vkpg_state g_gate; static _Atomic int g_gate_slots = 1, g_gate_slots_logged, g_gate_maps = -1, g_gate_mx; static _Atomic int g_gate_spec_held; static _Atomic uint64_t g_gate_t, g_gate_frame_wait_ns, g_gate_spec_wait_ns;
 // DM_VK_PSO_SLOTS's default: 1 on Turnip (driverID), 4 elsewhere (vka_psogate.h vkpg_cap_default)
-static int gate_cap(void) { return VKA_ENV("DM_VK_PSO_SLOTS", vkpg_cap_default(V.driver_id == VK_DRIVER_ID_MESA_TURNIP)); }
+static int gate_cap_game(void) { return VKA_ENV("DM_VK_PSO_SLOTS", vkpg_cap_default(V.driver_id == VK_DRIVER_ID_MESA_TURNIP)); }
+// 3DECKER-NX: DM_VK_PREPARE_SLOTS (default 0: off): more at once only while the start waits for the prewarm list (g_pw_counting), when the game has given the GPU no work. Four at
+// once with the GPU busy lost the device on Turnip (vkpg_cap_default), so gate_hold_end brings the game's cap back before the game starts
+static int gate_prep_slots(void) { return VKA_ENV("DM_VK_PREPARE_SLOTS", 0); }
+static int gate_cap(void) { return vkpg_hold_cap(gate_cap_game(), atomic_load(&g_pw_counting), gate_prep_slots()); }
 static int gate_slots(void) {
     uint64_t t = now_ns(), last = atomic_load(&g_gate_t);
     if ((!last || t - last >= 500000000ull) && atomic_compare_exchange_strong(&g_gate_t, &last, t)) {
@@ -1132,6 +1136,7 @@ static int gate_enter(int frame, int heavy) {
         int slots = gate_slots();   // (outside the lock: a refresh reads /proc/self/maps)
         if (hot && slots > 1) slots = 1;   // 3DECKER-NX: the thermal guard
         pthread_mutex_lock(&g_gate_mu);
+        if (!atomic_load(&g_pw_counting) && gate_prep_slots() > 0) { int c = gate_cap_game(); if (c < 1) c = 1; if (slots > c) slots = c; }   // 3DECKER-NX: a count read during the wait (gate_hold_end)
         vkpg_state o = g_gate;   // the others: this thread's own wait left out
         if (waited) { if (frame) { if (heavy) o.frame_heavy_wait--; else o.frame_wait--; } else { if (heavy) o.spec_heavy_wait--; else o.spec_wait--; } }
         // A speculative compile waits while the maps are over vkpg_spec_ok's share (the count is the slots' own, read every 0.5 s); the frame's never does (from
@@ -1159,6 +1164,20 @@ static void gate_leave(int tok) {
     pthread_mutex_lock(&g_gate_mu);
     g_gate.busy--; if (tok) g_gate.heavy_busy--;
     pthread_cond_broadcast(&g_gate_cv);
+    pthread_mutex_unlock(&g_gate_mu);
+}
+// 3DECKER-NX: the start's wait for the prewarm list is over. With DM_VK_PREPARE_SLOTS, returns only when no more compiles run than the game's cap: the flag falls under the gate's lock,
+// so no compile enters on the wait's count after it
+static void gate_hold_end(void) {
+    pthread_mutex_lock(&g_gate_mu);
+    atomic_store(&g_pw_counting, 0);
+    int cap = gate_cap_game(); if (cap < 1) cap = 1;
+    if (gate_prep_slots() > cap) {
+        uint64_t t0 = now_ns(); int busy = g_gate.busy;
+        while (g_gate.busy > cap) pthread_cond_wait(&g_gate_cv, &g_gate_mu);
+        atomic_store(&g_gate_t, 0);   // (the slots are read again by the next compile)
+        VLOG("the start's wait is over: background pipeline compiles back to %d at once at most (%d were running, %.2f s for the others to end)", cap, busy, (now_ns() - t0) / 1e9);
+    }
     pthread_mutex_unlock(&g_gate_mu);
 }
 // A job's shaders against the .heavy list: its pre-rasterization (or compute) shader or its fragment shader
@@ -1517,7 +1536,7 @@ static void sw_wait_hot(void) {
     uint64_t t0 = now_ns();
     while (atomic_load(&g_sw_hot_done) < g_sw_hot_n && atomic_load(&g_pw_running) > 0 && !atomic_load(&g_pp_skip)) usleep(5000);
     for (int i = 0; i < g_pw_threads; i++) pthread_detach(g_pw_workers[i]);
-    atomic_store(&g_pw_counting, 0); atomic_store(&g_sw_wait, 0);   // the start's progress is pp_prepare's from here (it counts in g_pw_processed); detached prewarm
+    gate_hold_end(); atomic_store(&g_sw_wait, 0);   // the start's progress is pp_prepare's from here (it counts in g_pw_processed); detached prewarm
                                                                      // workers keep running in the background without blocking pp_prepare
     uint32_t done = atomic_load(&g_sw_hot_done);
     VLOG("Smoother next start: %u of the %u pipelines the runs before used made before the game starts, in %.2f s%s%s", done, g_sw_hot_n, (now_ns() - t0) / 1e9,

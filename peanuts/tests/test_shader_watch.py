@@ -156,7 +156,8 @@ class OffMeansOff(unittest.TestCase):
     def test_the_start_counts_only_what_it_waits_for(self):
         self.assertIn('for (;; sw_step(&sw_cur)) {', self.s)
         self.assertIn('if (atomic_load(&g_pw_counting)) atomic_fetch_add(&g_pw_processed, 1);', body(self.s, 'static void sw_step(uint32_t *cur)'))
-        self.assertIn('atomic_store(&g_pw_counting, 0); atomic_store(&g_sw_wait, 0);', body(self.s, 'static void sw_wait_hot(void)'))
+        self.assertIn('gate_hold_end(); atomic_store(&g_sw_wait, 0);', body(self.s, 'static void sw_wait_hot(void)'))   # 3DECKER-NX: the count falls in gate_hold_end
+        self.assertIn('atomic_store(&g_pw_counting, 0);', body(self.s, 'static void gate_hold_end(void)'))
 
     def test_bounded(self):
         h = read(HOT)

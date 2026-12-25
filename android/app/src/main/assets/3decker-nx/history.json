@@ -2691,6 +2691,25 @@
    }
   },
   {
+   "id": "1.8.1-switch1-turnip-preparar-varios",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con el driver Turnip hay una opción nueva, apagada de fábrica, para preparar varios gráficos a la vez mientras el juego espera para empezar. Al empezar el juego vuelve a uno a la vez. Falta medir en un teléfono si la espera baja.",
+    "pt": "Com o driver Turnip há uma opção nova, desligada de fábrica, para preparar vários gráficos ao mesmo tempo enquanto o jogo espera para começar. Quando o jogo começa, volta a um por vez. Falta medir em um celular se a espera diminui.",
+    "en": "With the Turnip driver there is a new option, off by default, to prepare several graphics at once while the game waits to start. When the game starts it goes back to one at a time. Whether the wait is shorter is still to be measured on a phone."
+   },
+   "area": "partidas"
+  },
+  {
    "id": "1.8.1-s2-teclado-cancelar",
    "version": "1.8.1",
    "date": "-",
