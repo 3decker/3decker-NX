@@ -2776,6 +2776,22 @@ def oodle_first_block_fits(code, raw):
     if size == 0x3FFFF: return head >> 18 == 1
     return size + 1 <= out and 5 + (3 if code[1] & 0x80 else 0) + size + 1 <= len(code)
 
+def oodle_no_unreal(code, raw):
+    """Whether a stream with a readable header cannot be one that Unreal wrote: LZNA or Bitknit (Unreal's compressor list has Kraken, Mermaid, Selkie and Leviathan alone, and a newer
+    Oodle ends the program on the old types), or a block announced after the first 256 KiB of output that is not there. Persona 3 Reload (#1010): 6630 -> 1900544 bytes, 0c 05, and
+    21930 -> 16711680, 0c 0b, both integers of a skeletal mesh; sixteen rows ended its decoder in the first 2 % of the game"""
+    at = 0
+    while raw > 0:
+        part = code[at:]
+        if not oodle_stream(part) or part[1] & 0x7F not in (6, 10, 12) or not oodle_first_block_fits(part, raw): return True
+        out = min(raw, 0x40000)
+        if part[0] & 0x40: at += 2 + out
+        else:
+            size = int.from_bytes(part[2:5], 'big') & 0x3FFFF
+            at += 6 if size == 0x3FFFF else 5 + (3 if part[1] & 0x80 else 0) + size + 1   # a fill: the value follows its size
+        raw -= out
+    return False
+
 def oodle_whole_block(code, raw):
     """Whether these bytes are one Kraken-family block to their last byte (oodle_first_block_fits): what chance does not give, so a row that may well be a shader"""
     return (oodle_stream(code) and code[1] & 0x7F in (6, 10, 12) and not code[0] & 0x40 and len(code) >= 5 and raw <= 0x40000 and
@@ -3246,8 +3262,9 @@ def ue_inline_shaders(d, label, out, kind='other', offset=0, *, oodle_inline=Fal
         # libraries. The Adventures of Elliot's decoder aborted on a row of those sizes (#547; its first bytes are not in that log, the message below now has them). LZ5 streams have
         # no such header, so only when main's decoder is Oodle
         # A second player's row (256 -> 768 bytes, 0c 8c ff ff) had a header, by chance: Leviathan with checksums. Its first block would be over 0x3ff00 bytes long, in a stream of 256.
-        # A row with the header Unreal's own streams start with (oodle_header) is asked as before
-        if _OODLE_ONLY and not (oodle_stream(code) and (oodle_header or oodle_first_block_fits(code, raw))):
+        # That holds for the header Unreal's own streams start with (oodle_header) too: 119 -> 695040 bytes, 8c 0a 00 00 77, a block of 125 bytes in 119 (#1091). A row of a table
+        # that is proven, or of a shader file, is asked as before: there a refusal is an error, not a lookalike
+        if _OODLE_ONLY and not (oodle_stream(code) and (oodle_header and required or oodle_first_block_fits(code, raw)) and (oodle_header or not probe or not oodle_no_unreal(code, raw))):
             if probe:
                 if not _lookalikes[0]: _lookalikes[1] = f'{label} at {offset + at:#x}, {n} -> {raw} bytes, starts {bytes(code[:16]).hex(" ")}'
                 _lookalikes[0] += 1

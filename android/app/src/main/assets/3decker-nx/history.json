@@ -2712,6 +2712,30 @@
    "rebuild": true
   },
   {
+   "id": "1.8.3-switch2-filas-falsas",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "0400B6302227E000",
+    "040091C0232EE000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "«Buscando los shaders» en juegos de Switch 2 con Unreal: la app ya no le pide al juego que lea más datos que no son gráficos, que cerraban la preparación en The Adventures of Elliot y Persona 3 Reload. Ningún juego ya preparado se prepara de nuevo. Falta probarlo con los juegos.",
+    "pt": "«Procurando os shaders» em jogos de Switch 2 com Unreal: o app não pede mais que o jogo leia outros dados que não são gráficos, o que fechava a preparação em The Adventures of Elliot e Persona 3 Reload. Nenhum jogo já preparado é preparado de novo. Falta testar com os jogos.",
+    "en": "\"Finding the shaders\" in Switch 2 games made with Unreal: the app no longer asks the game to read more data that is not a shader, which ended the build in The Adventures of Elliot and Persona 3 Reload. No game already prepared is prepared again. Not tried with the games yet."
+   },
+   "reports": [
+    547,
+    1010,
+    1091
+   ]
+  },
+  {
    "id": "1.8.3-splatoon-3-manchas",
    "version": "1.8.3",
    "date": "-",
@@ -2810,6 +2834,28 @@
     "en": "Reports with a log now carry the lines that say how the sound was opened and how the graphics are prepared. They used to be lost in long sessions, and without them the cause of a problem is harder to find."
    },
    "area": "app"
+  },
+  {
+   "id": "1.8.3-preparar-guardar-shaders-memoria",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "01003AE01AA76000",
+    "*switch1"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar un juego con muchos gráficos usa menos memoria al guardarlos. En Fate/Samurai Remnant ya estaban hechos los 77 671, pero Android cerraba la preparación una y otra vez en ese último paso. Ningún juego se prepara de nuevo por este cambio. Falta probarlo en un teléfono.",
+    "pt": "Preparar um jogo com muitos gráficos usa menos memória na hora de salvá-los. Em Fate/Samurai Remnant os 77.671 já estavam prontos, mas o Android fechava a preparação repetidamente nessa última etapa. Nenhum jogo é preparado de novo por causa desta mudança. Falta testar em um celular.",
+    "en": "Preparing a game with many shaders uses less memory while it saves them. In Fate/Samurai Remnant all 77,671 were made, but Android closed the build again and again in that last step. No game is prepared again because of this change. Not tried on a phone yet."
+   },
+   "reports": [
+    1084
+   ]
   },
   {
    "id": "1.8.3-perfil-sonic-racing-crossworlds-nintendo-switch-2-edition-ns2",
@@ -3082,6 +3128,29 @@
     994,
     854,
     505
+   ]
+  },
+  {
+   "id": "1.8.3-memoria-32-bits-espacio-android",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "0100EA80032EA000",
+    "010048701995E000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Juegos de 32 bits en teléfonos como algunas AYN Thor: la parte de la memoria que Android no usa llega de verdad al juego. El cambio de la 1.8.0 no podía actuar en la app publicada, y New Super Mario Bros. U Deluxe se cerraba al abrir. No hay que preparar nada otra vez. Falta probarlo en un teléfono así.",
+    "pt": "Jogos de 32 bits em aparelhos como alguns AYN Thor: a parte da memória que o Android não usa chega de verdade ao jogo. A mudança da 1.8.0 não conseguia agir no app publicado, e New Super Mario Bros. U Deluxe fechava ao abrir. Não é preciso preparar nada de novo. Falta testar em um aparelho assim.",
+    "en": "32-bit games on phones like some AYN Thors: the part of the memory Android does not use now really reaches the game. The change in 1.8.0 could not act in the published app, and New Super Mario Bros. U Deluxe closed while opening. Nothing has to be prepared again. Not tried on such a phone yet."
+   },
+   "reports": [
+    618,
+    1041
    ]
   },
   {
