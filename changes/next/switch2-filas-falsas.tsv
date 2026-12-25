@@ -1,0 +1,9 @@
+games	0400B6302227E000 040091C0232EE000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	547 1010 1091
+es	«Buscando los shaders» en juegos de Switch 2 con Unreal: la app ya no le pide al juego que lea más datos que no son gráficos, que cerraban la preparación en The Adventures of Elliot y Persona 3 Reload. Ningún juego ya preparado se prepara de nuevo. Falta probarlo con los juegos.
+pt	«Procurando os shaders» em jogos de Switch 2 com Unreal: o app não pede mais que o jogo leia outros dados que não são gráficos, o que fechava a preparação em The Adventures of Elliot e Persona 3 Reload. Nenhum jogo já preparado é preparado de novo. Falta testar com os jogos.
+en	"Finding the shaders" in Switch 2 games made with Unreal: the app no longer asks the game to read more data that is not a shader, which ended the build in The Adventures of Elliot and Persona 3 Reload. No game already prepared is prepared again. Not tried with the games yet.
+source	s2/dm/gfx/tools/shader_split.py oodle_no_unreal; reports 547, 1010, 1091

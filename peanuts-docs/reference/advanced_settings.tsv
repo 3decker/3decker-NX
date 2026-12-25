@@ -387,6 +387,7 @@ DM_VK_BANDS_MT	developer	Graphics			text			both
 DM_VK_BAR_KEEP	developer	Diagnostics			text			both						
 DM_VK_BAR_NARROW	developer	Graphics			text			both						
 DM_VK_BAR_SCOPED	developer	Graphics			text			both						
+DM_VK_BC1_ALPHA	developer	Graphics			text			both						
 DM_VK_BC_ALIAS_LEVELS	developer	Graphics			text			both						
 DM_VK_BC_ALIAS_TEST	developer	Diagnostics			text			both						
 DM_VK_BC_GPU_TEST	developer	Diagnostics			text			both						
@@ -411,6 +412,7 @@ DM_VK_CRT	developer	Graphics			text			both
 DM_VK_CRT_LINES	developer	Graphics			text			both						
 DM_VK_CS_ASYNC	developer	Graphics			text			both						
 DM_VK_CS_ASYNC_RETYPE	developer	Graphics			text			both						
+DM_VK_CS_CRASH_SKIP	developer	Graphics			text			both						
 DM_VK_CS_IMG_ALIAS	developer	Graphics			text			both						
 DM_VK_CS_IMG_UBO	developer	Graphics			text			both						
 DM_VK_CS_LANE	developer	Performance			text			both						
@@ -514,6 +516,7 @@ DM_VK_HANG_S	developer	Graphics			text			both
 DM_VK_HOOKDIR	developer	Diagnostics			text			both						
 DM_VK_I64_ADDR_LOWER	developer	Graphics			text			both						
 DM_VK_I64_SPV_DIR	internal	Diagnostics			text			both						test harness
+DM_VK_IB_VWIN	developer	Graphics			text			both						
 DM_VK_IMGMEM	developer	Memory			text			both						
 DM_VK_IMGMEM_BLOCK_MB	developer	Memory			text			both						
 DM_VK_IMGMEM_FIT	developer	Memory			text			both						
@@ -528,6 +531,7 @@ DM_VK_IMG_GPU_ONCE	developer	Memory			text			both
 DM_VK_IMG_HOLD	developer	Memory			text			both						
 DM_VK_IMG_LIMIT_MB	advanced	Memory	Texture cache limit	the game is killed for memory (lower it) or textures keep reloading (raise it)	number	512..8192 MiB|1024,2048,3072,4096	Measured from free memory	both	Too high a limit lets Android kill the game.					
 DM_VK_IMG_PSI	advanced	Memory	Memory pressure guard	textures reload and stutter although the phone has free memory (Off gives the older behaviour)	toggle	Off=0;On=1	On: the texture cache shrinks when Android stalls on memory	both						
+DM_VK_IMG_REG_CPU	developer	Graphics			text			both						
 DM_VK_IMG_RESERVE_MB	developer	Memory			text			both						
 DM_VK_IMG_RETYPE	developer	Memory			text			both						
 DM_VK_IMG_SPV	internal	Diagnostics			text			both						test harness
@@ -553,6 +557,7 @@ DM_VK_MALI_CLIP_EMU	developer	Graphics			text			both
 DM_VK_MALI_DIRTY_OPT	developer	Graphics			text		1	both						
 DM_VK_MALI_DRV_STAMP_GUARD	developer	Graphics			text		0	both						
 DM_VK_MALI_DUP_DIAG	developer	Diagnostics			text			both						
+DM_VK_MALI_FAULTS	developer	Diagnostics			text			both						
 DM_VK_MALI_FAULT_TRACE	developer	Diagnostics			text			both						
 DM_VK_MALI_FENCE_READBACK	developer	Graphics			text			both						
 DM_VK_MALI_GW_ROW_OPT	developer	Graphics			text			both						
@@ -704,6 +709,7 @@ DM_VK_READBACK_LOG	developer	Diagnostics			text			both
 DM_VK_RED_REPEAT	developer	Graphics			text			both						
 DM_VK_RELEASE_PART	developer	Graphics			text			both						
 DM_VK_REMAP_SPV	internal	Diagnostics			text			both						test harness
+DM_VK_REPLAY_DELAY_MS	developer	Graphics			text			both						
 DM_VK_REPLAY_NICE	developer	Graphics			text			both						
 DM_VK_REUP_LOG	developer	Diagnostics			text			both						
 DM_VK_REUP_SAME	developer	Graphics			text			both						
@@ -770,6 +776,8 @@ DM_VK_TEX_LINGER_FRESH	developer	Graphics			text			both
 DM_VK_TEX_LINGER_MAX	developer	Graphics			text			both						
 DM_VK_TEX_MEMO	developer	Memory			text			both						
 DM_VK_TEX_PEEK	developer	Diagnostics			text			both						
+DM_VK_TEX_SETTLE	developer	Graphics			text			both						
+DM_VK_TEX_SETTLE_US	developer	Diagnostics			text			both						
 DM_VK_TEX_SOFT	advanced	Memory	Soft textures	the game runs out of memory; large textures lose their finest level and look a little softer	toggle	Off=0;On=1	The game's profile decides	game	Textures look slightly softer. Not measured on every game.				lmk-kill;killed;out of memory	
 DM_VK_TEX_SOFT_LEVELS	advanced	Memory	Soft texture levels	the game still runs out of memory with Soft textures on (more levels save more, textures get softer)	choice	1 level=1;2 levels=2;3 levels=3	1 level	game	Textures look softer with more levels.					
 DM_VK_TEX_SPV	internal	Diagnostics			text			both						test harness
@@ -800,6 +808,7 @@ DM_VK_UB_STATS	developer	Diagnostics			text			both
 DM_VK_UNPLACE_REMAP	developer	Diagnostics			text			both						
 DM_VK_UPGRADE_INPUTS	developer	Diagnostics			text			both						
 DM_VK_UPGRADE_VALIDATE	developer	Graphics			text			both						
+DM_VK_UPLOAD_FINITE	developer	Graphics			text			both						
 DM_VK_UPLOAD_INFLIGHT_MB	developer	Graphics			text			both						
 DM_VK_UPLOAD_MT	developer	Graphics			text			both						
 DM_VK_UPLOAD_MT_MIN	developer	Graphics			text			both						
@@ -808,6 +817,7 @@ DM_VK_VALIDATE	developer	Diagnostics			text			both
 DM_VK_VATTR_CLEAR	developer	Graphics			text			both						
 DM_VK_VB_FILTER	developer	Graphics			text			both						
 DM_VK_VEGETATION	advanced	Graphics	Full vegetation		toggle			game		Game settings > Full vegetation				
+DM_VK_VIDEO_SETTLE	internal	Graphics			text			game						Selected by the game profile as an option
 DM_VK_VIEW_LEARN	developer	Graphics			text			both						
 DM_VK_VIEW_LEARN_3D	developer	Graphics			text			both						
 DM_VK_VIEW_RELIST	developer	Graphics			text			both						
@@ -841,6 +851,7 @@ DM_ZBIC_LIB	developer	Diagnostics			text			both
 DM_ZEROFG_BACKEND	developer	Performance			text			both						
 DM_ZEROFG_MODE	developer	Performance			text			both						
 DM_ZEROFG_RGBA8_OUT	developer	Performance			text			both						
+DM_ZERO_WAIT_SLEEP	developer	Performance			text			both						
 NXIMPORT_THREADS	developer	Performance			text			both						
 NX_DEBUG	developer	Diagnostics			text			both						
 PN_BUILD_ID	developer	Diagnostics			text			both						

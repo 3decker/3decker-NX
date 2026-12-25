@@ -720,6 +720,7 @@ DM_VK_IMG_PSI	advanced	Memory	Memory pressure guard	textures reload and stutter 
 DM_VK_IMG_PSI_EASE	developer	Diagnostics			text			both							
 DM_VK_IMG_PSI_HOLD	developer	Diagnostics			text			both							
 DM_VK_IMG_PSI_SHRINK	developer	Diagnostics			text			both							
+DM_VK_IMG_REG_CPU	developer	Graphics			text			both							
 DM_VK_IMG_RESERVE_MB	developer	Memory			text			both							
 DM_VK_IMG_RETYPE	developer	Memory			text			both							
 DM_VK_IMG_SAMP_MEMO	developer	Graphics			text			both							
@@ -1082,3 +1083,4 @@ DM_XCODE_PROJECT_DIR	developer	Diagnostics			text			both
 DM_XV_FILE	developer	Diagnostics			text			both							
 DM_YIELD_BACKOFF	developer	Game			text			both							
 DM_ZBIC_LIB	developer	Diagnostics			text			both							
+DM_ZERO_WAIT_SLEEP	developer	Performance			text			both							

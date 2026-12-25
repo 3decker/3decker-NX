@@ -36,3 +36,22 @@ address_space	39
 # the decoded shader code archives: the engine's global shaders and the game's material shaders
 shader_groups	ShaderArchive-Global-=global ShaderArchive-=game
 shader_note	Mortal Kombat 1 shaders
+
+# ---- Memory of the shader preparation ----
+# 3DECKER-NX: README.md, Memory: a phone with 10000 MiB of RAM or more prepared all 12,878 pairs of the profile and the driver keeps those parts in memory beside the game; phones with less never did
+option	DM_VK_PSO_DRAW_ONLY	Prepare shaders from gameplay	Prepare programs learned from draws instead of all shader pairs. This avoids running out of memory at startup. New effects may pause the first time they appear. Restart the game to apply.	restart
+# README.md, Memory
+recommend	any	option.DM_VK_PSO_DRAW_ONLY=on
+
+# ---- Videos ----
+# 3DECKER-NX: README.md, Videos: the game submits the draw that shows a Bink frame before its decoder threads have finished it (vka_vidhold.h)
+option	DM_VK_VIDEO_SETTLE	Steady videos	Shows each frame of a video once the game has finished drawing it, for videos that shake or tear. Untested. Turn it off if videos run slowly.	live
+# README.md, Videos
+recommend	any	option.DM_VK_VIDEO_SETTLE=on
+
+# ---- Graphics ----
+# 3DECKER-NX: the meter bars sample RGB_DXT1 textures with transparent texels, which BC1_RGB reads opaque black. Seen right with an earlier build of Peanuts Native 7b6f1e3a on
+# an AYN Thor and version 1.29.0, not in this app. vka_bc1alpha.h, README.md
+option	DM_VK_BC1_ALPHA	Meter bar fix	For a black or flashing background behind the bars at the bottom: reads the transparent parts of some compressed textures as transparent. On by default for this game. Still to be checked in this app. Restart the game to apply.	restart
+# README.md, The bars at the bottom: an earlier build of the change was seen right on an AYN Thor, not in this app
+recommend	any	option.DM_VK_BC1_ALPHA=on

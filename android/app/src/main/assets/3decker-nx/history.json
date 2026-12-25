@@ -314,6 +314,10 @@
    "console": "Switch 1",
    "name": "Sayonara Wild Hearts"
   },
+  "0100111004460000": {
+   "console": "Switch 1",
+   "name": "SONIC FORCES"
+  },
   "010012100E8DC000": {
    "console": "Switch 1",
    "name": "PICROSS LORD OF THE NAZARICK"
@@ -329,6 +333,10 @@
   "010012301932A000": {
    "console": "Switch 1",
    "name": "Melatonin"
+  },
+  "01001270012B6000": {
+   "console": "Switch 1",
+   "name": "SONIC FORCES"
   },
   "01001300232F4000": {
    "console": "Switch 1",
@@ -390,6 +398,10 @@
    "console": "Switch 1",
    "name": "BOXBOY! + BOXGIRL!"
   },
+  "0100183010F12000": {
+   "console": "Switch 1",
+   "name": "JUMP FORCE - Deluxe Edition"
+  },
   "0100187003A36000": {
    "console": "Switch 1",
    "name": "Pokémon: Let's Go, Eevee!"
@@ -401,6 +413,10 @@
   "010018E011D92000": {
    "console": "Switch 1",
    "name": "Pokémon Shining Pearl"
+  },
+  "010019401051C000": {
+   "console": "Switch 1",
+   "name": "Mario Strikers: Battle League"
   },
   "010019801C616000": {
    "console": "Switch 1",
@@ -637,6 +653,10 @@
   "010032B01C6F2000": {
    "console": "Switch 1",
    "name": "Dreadout 2"
+  },
+  "010032C00AC58000": {
+   "console": "Switch 1",
+   "name": "Dragon's Dogma: Dark Arisen"
   },
   "010032E00E6E2000": {
    "console": "Switch 1",
@@ -1690,6 +1710,10 @@
    "console": "Switch 1",
    "name": "Picture Painting Puzzle 1000!"
   },
+  "0100A1A029580000": {
+   "console": "Switch 1",
+   "name": "SONIC PICO PARK"
+  },
   "0100A21017C42000": {
    "console": "Switch 1",
    "name": "Another Crab's Treasure"
@@ -1841,6 +1865,10 @@
   "0100B63016916000": {
    "console": "Switch 1",
    "name": "My Time at Sandrock"
+  },
+  "0100B6400CA56000": {
+   "console": "Switch 1",
+   "name": "DAEMON X MACHINA"
   },
   "0100B6800B5C8000": {
    "console": "Switch 1",
@@ -2510,6 +2538,10 @@
    "console": "Switch 2",
    "name": "DYNASTY WARRIORS: ORIGINS"
   },
+  "04006E001823C001": {
+   "console": "Switch 2",
+   "name": "Sonic Racing: CrossWorlds Nintendo Switch 2 Edition"
+  },
   "04006F8002326000": {
    "console": "Switch 2",
    "name": "Animal Crossing: New Horizons – Nintendo Switch 2 Edition"
@@ -2661,6 +2693,67 @@
    "rebuild": true
   },
   {
+   "id": "1.8.3-sword-traje-titulo",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "0100ABF008968000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El juego no debería cerrarse en la pantalla de título cuando ya hay una partida guardada: leía una prenda del personaje que todavía no había cargado. El arreglo viene de nx2android, que vio el cierre en 2 de 12 arranques. Pide una actualización rápida del juego preparado; los sombreadores se conservan. Todavía no se ha probado en 3decker-NX.",
+    "pt": "O jogo não deve mais fechar na tela de título quando já existe um save: ele lia uma roupa do personagem que ainda não tinha carregado. A correção vem do nx2android, que viu o fechamento em 2 de 12 inícios. Pede uma atualização rápida do jogo preparado; os shaders são mantidos. Ainda não foi testado no 3decker-NX.",
+    "en": "The game should no longer close on the title screen when there is already a save: it read a piece of the character's outfit that had not loaded yet. The fix comes from nx2android, which saw the crash in 2 of 12 starts. Asks for a quick update of the prepared game; the shaders are kept. Not tried in 3decker-NX yet."
+   },
+   "rebuild": true
+  },
+  {
+   "id": "1.8.3-switch2-filas-falsas",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "0400B6302227E000",
+    "040091C0232EE000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "«Buscando los shaders» en juegos de Switch 2 con Unreal: la app ya no le pide al juego que lea más datos que no son gráficos, que cerraban la preparación en The Adventures of Elliot y Persona 3 Reload. Ningún juego ya preparado se prepara de nuevo. Falta probarlo con los juegos.",
+    "pt": "«Procurando os shaders» em jogos de Switch 2 com Unreal: o app não pede mais que o jogo leia outros dados que não são gráficos, o que fechava a preparação em The Adventures of Elliot e Persona 3 Reload. Nenhum jogo já preparado é preparado de novo. Falta testar com os jogos.",
+    "en": "\"Finding the shaders\" in Switch 2 games made with Unreal: the app no longer asks the game to read more data that is not a shader, which ended the build in The Adventures of Elliot and Persona 3 Reload. No game already prepared is prepared again. Not tried with the games yet."
+   },
+   "reports": [
+    547,
+    1010,
+    1091
+   ]
+  },
+  {
+   "id": "1.8.3-splatoon-3-manchas",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "0100C2500FC20000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Posible arreglo de las manchas negras en superficies brillantes y en el cielo de Side Order. Viene encendido («Arreglo de manchas negras»). Falta comprobarlo en esta app.",
+    "pt": "Possível correção das manchas pretas em superfícies brilhantes e no céu de Side Order. Já vem ligado («Correção de manchas pretas»). Falta confirmar neste app.",
+    "en": "Possible fix for the black blotches on shiny surfaces and in the sky of Side Order. It is on by default («Black blotches fix»). Still to be checked in this app."
+   }
+  },
+  {
    "id": "1.8.3-sonido-vivo-medido",
    "version": "1.8.3",
    "date": "-",
@@ -2688,6 +2781,24 @@
     1023,
     1075
    ]
+  },
+  {
+   "id": "1.8.3-sombreador-que-cierra-el-driver",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si el controlador gráfico del teléfono falla al preparar un sombreador de cálculo y cierra el juego, el siguiente inicio lo prepara de otra forma, y si vuelve a fallar lo deja fuera durante 10 inicios para que el juego pueda seguir. Después lo vuelve a intentar, y lo olvida todo al actualizar la app o el controlador. Puede faltar algún efecto mientras tanto. Todavía no se ha probado en un teléfono.",
+    "pt": "Se o driver gráfico do celular falha ao preparar um shader de computação e fecha o jogo, o próximo início o prepara de outra forma, e se falhar de novo o deixa de fora por 10 inícios para que o jogo possa continuar. Depois tenta outra vez, e esquece tudo ao atualizar o app ou o driver. Algum efeito pode faltar enquanto isso. Ainda não foi testado em um celular.",
+    "en": "If the phone's graphics driver crashes while preparing a compute shader and closes the game, the next start prepares it another way, and if it crashes again leaves it out for 10 starts so the game can go on. It then tries again, and forgets everything when the app or the driver is updated. An effect may be missing meanwhile. Not tried on a phone yet."
+   }
   },
   {
    "id": "1.8.3-s2-memoria-mapas-huerfanos",
@@ -2725,6 +2836,182 @@
    "area": "app"
   },
   {
+   "id": "1.8.3-preparar-guardar-shaders-memoria",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "01003AE01AA76000",
+    "*switch1"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar un juego con muchos gráficos usa menos memoria al guardarlos. En Fate/Samurai Remnant ya estaban hechos los 77 671, pero Android cerraba la preparación una y otra vez en ese último paso. Ningún juego se prepara de nuevo por este cambio. Falta probarlo en un teléfono.",
+    "pt": "Preparar um jogo com muitos gráficos usa menos memória na hora de salvá-los. Em Fate/Samurai Remnant os 77.671 já estavam prontos, mas o Android fechava a preparação repetidamente nessa última etapa. Nenhum jogo é preparado de novo por causa desta mudança. Falta testar em um celular.",
+    "en": "Preparing a game with many shaders uses less memory while it saves them. In Fate/Samurai Remnant all 77,671 were made, but Android closed the build again and again in that last step. No game is prepared again because of this change. Not tried on a phone yet."
+   },
+   "reports": [
+    1084
+   ]
+  },
+  {
+   "id": "1.8.3-perfil-sonic-racing-crossworlds-nintendo-switch-2-edition-ns2",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "04006E001823C001"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 2.01, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 2.01, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 2.01, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "1.8.3-perfil-sonic-pico-park",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "0100A1A029580000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.1a. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Su autor solo lo probó con dos mandos.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1a. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». O autor só o testou com dois controles.",
+    "en": "It can now be prepared in the app, with update 1.0.1a. We have not tested it on a phone yet: tell us how it goes with «Report this game». Its author only started it with two controllers."
+   }
+  },
+  {
+   "id": "1.8.3-perfil-sonic-forces-01001270012b6000",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "01001270012B6000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.1.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Es la edición con el ID 01001270012B6000.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.1.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». É a edição com o ID 01001270012B6000.",
+    "en": "It can now be prepared in the app, with update 1.1.0. We have not tested it on a phone yet: tell us how it goes with «Report this game». This is the release with title ID 01001270012B6000."
+   }
+  },
+  {
+   "id": "1.8.3-perfil-sonic-forces",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "0100111004460000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.1.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.1.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.1.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.3-perfil-mario-strikers-battle-league",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "010019401051C000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.3.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». No tiene juego en línea.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.3.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Não tem jogo online.",
+    "en": "It can now be prepared in the app, with update 1.3.2. We have not tested it on a phone yet: tell us how it goes with «Report this game». It has no online play."
+   }
+  },
+  {
+   "id": "1.8.3-perfil-jump-force-deluxe-edition",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "0100183010F12000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.08. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». No tiene juego en línea. Solo se ha jugado en el escenario de Nueva York.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.08. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Não tem jogo online. Só foi jogado no cenário de Nova York.",
+    "en": "It can now be prepared in the app, with update 1.08. We have not tested it on a phone yet: tell us how it goes with «Report this game». It has no online play. Only the New York stage has been played."
+   },
+   "reports": [
+    802
+   ]
+  },
+  {
+   "id": "1.8.3-perfil-dragons-dogma-dark-arisen",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "010032C00AC58000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». También acepta la versión 1.0.0, a la velocidad propia del juego. Solo se ha jugado con un driver Turnip.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Também aceita a versão 1.0.0, na velocidade própria do jogo. Só foi jogado com um driver Turnip.",
+    "en": "It can now be prepared in the app, with update 1.0.1. We have not tested it on a phone yet: tell us how it goes with «Report this game». Version 1.0.0 works too, at the game's own rate. It has only been run with a Turnip driver."
+   },
+   "reports": [
+    878
+   ]
+  },
+  {
+   "id": "1.8.3-perfil-daemon-x-machina",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "0100B6400CA56000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.4.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Solo se ha jugado con un driver Turnip.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.4.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Só foi jogado com um driver Turnip.",
+    "en": "It can now be prepared in the app, with update 1.4.2. We have not tested it on a phone yet: tell us how it goes with «Report this game». It has only been run with a Turnip driver."
+   },
+   "reports": [
+    784
+   ]
+  },
+  {
    "id": "1.8.3-opinion-no-se-pierde",
    "version": "1.8.3",
    "date": "-",
@@ -2740,6 +3027,78 @@
     "en": "On December 25 the opinions page filled up and refused the ones that came later. Those who saw the window in those hours are offered it once more. From now on, an opinion that could not be sent stays on the phone and is offered again the next day."
    },
    "area": "app"
+  },
+  {
+   "id": "1.8.3-octopath-cuadros-oscuros",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "010057D006492000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Posible arreglo de los cuadros oscuros sobre el mar. El cambio también llega a otros juegos que leen datos de la misma forma. Falta comprobarlo en un teléfono.",
+    "pt": "Possível correção dos quadrados escuros sobre o mar. A mudança também chega a outros jogos que leem dados da mesma forma. Falta confirmar em um celular.",
+    "en": "Possible fix for the dark squares on the sea. The change also reaches other games that read data the same way. Still to be checked on a phone."
+   }
+  },
+  {
+   "id": "1.8.3-mortal-kombat-1-barras",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "01006560184E6000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Posible arreglo del fondo negro que parpadea en las barras de abajo durante las peleas. Viene encendido («Arreglo de las barras de abajo»). Falta comprobarlo en esta app.",
+    "pt": "Possível correção do fundo preto que pisca nas barras de baixo durante as lutas. Já vem ligado («Correção das barras de baixo»). Falta confirmar neste app.",
+    "en": "Possible fix for the flashing black background of the bars at the bottom during fights. It is on by default («Meter bar fix»). Still to be checked in this app."
+   }
+  },
+  {
+   "id": "1.8.3-mk1-videos-tiemblan",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "01006560184E6000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los vídeos deberían dejar de temblar o cortarse: cada cuadro se muestra cuando el juego terminó de dibujarlo. Viene encendido («Vídeos sin temblores») y no cambia nada durante los combates. Todavía no se ha probado en un teléfono.",
+    "pt": "Os vídeos devem parar de tremer ou de se cortar: cada quadro aparece quando o jogo terminou de desenhá-lo. Já vem ligado («Vídeos sem tremor») e não muda nada durante as lutas. Ainda não foi testado em um celular.",
+    "en": "Videos should stop shaking or tearing: each frame is shown once the game has finished drawing it. It is on by default («Steady videos») and changes nothing during fights. Not tried on a phone yet."
+   }
+  },
+  {
+   "id": "1.8.3-mk1-memoria-sombreadores",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "01006560184E6000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "gama alta"
+   ],
+   "text": {
+    "es": "En teléfonos con 10 GB de RAM o más debería usar menos memoria: ya no prepara de antemano todos los efectos, solo los que hacen falta al jugar. Un luchador o un escenario nuevo puede tardar un momento en verse completo la primera vez. El primer inicio puede tardar un poco más. En teléfonos con menos RAM ya funcionaba así. Todavía no se ha probado en un teléfono.",
+    "pt": "Em celulares com 10 GB de RAM ou mais deve usar menos memória: não prepara mais todos os efeitos de antemão, só os que fazem falta ao jogar. Um lutador ou um cenário novo pode demorar um momento para aparecer completo na primeira vez. O primeiro início pode demorar um pouco mais. Em celulares com menos RAM já era assim. Ainda não foi testado em um celular.",
+    "en": "On phones with 10 GB of RAM or more it should use less memory: it no longer prepares every effect beforehand, only those play needs. A new fighter or stage may take a moment to look complete the first time. The first start may take a little longer. Phones with less RAM already worked this way. Not tried on a phone yet."
+   }
   },
   {
    "id": "1.8.3-memoria-justa-efectos",
@@ -2772,6 +3131,29 @@
    ]
   },
   {
+   "id": "1.8.3-memoria-32-bits-espacio-android",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "0100EA80032EA000",
+    "010048701995E000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Juegos de 32 bits en teléfonos como algunas AYN Thor: la parte de la memoria que Android no usa llega de verdad al juego. El cambio de la 1.8.0 no podía actuar en la app publicada, y New Super Mario Bros. U Deluxe se cerraba al abrir. No hay que preparar nada otra vez. Falta probarlo en un teléfono así.",
+    "pt": "Jogos de 32 bits em aparelhos como alguns AYN Thor: a parte da memória que o Android não usa chega de verdade ao jogo. A mudança da 1.8.0 não conseguia agir no app publicado, e New Super Mario Bros. U Deluxe fechava ao abrir. Não é preciso preparar nada de novo. Falta testar em um aparelho assim.",
+    "en": "32-bit games on phones like some AYN Thors: the part of the memory Android does not use now really reaches the game. The change in 1.8.0 could not act in the published app, and New Super Mario Bros. U Deluxe closed while opening. Nothing has to be prepared again. Not tried on such a phone yet."
+   },
+   "reports": [
+    618,
+    1041
+   ]
+  },
+  {
    "id": "1.8.3-mali-revision-driver-propio",
    "version": "1.8.3",
    "date": "-",
@@ -2792,6 +3174,82 @@
     975,
     1017,
     1050
+   ]
+  },
+  {
+   "id": "1.8.3-mali-fallos-gpu-informe",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En teléfonos con gráfica Mali, los informes explican ahora los fallos que el controlador gráfico solo escribía en su registro, para averiguar por qué algunos juegos se cierran o se ven mal. No arregla esos cierres por sí solo y no añade datos personales. Todavía no se ha probado en un teléfono.",
+    "pt": "Em celulares com gráficos Mali, os relatórios agora explicam as falhas que o driver gráfico só escrevia no próprio registro, para descobrir por que alguns jogos fecham ou aparecem errados. Isso não corrige esses fechamentos por si só e não acrescenta dados pessoais. Ainda não foi testado em um celular.",
+    "en": "On phones with Mali graphics, reports now explain the faults the graphics driver only wrote to its log, to find out why some games close or look wrong. This does not fix those closes by itself and adds no personal data. Not tried on a phone yet."
+   }
+  },
+  {
+   "id": "1.8.3-goose-cierre-al-iniciar",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "010082400BCC6000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El juego no debería cerrarse en la primera carga: usaba una textura que todavía no estaba lista. El arreglo viene de nx2android, que vio el cierre en 2 de 10 inicios y en ninguno de 47 con el cambio. Pide una actualización rápida del juego preparado; los sombreadores se conservan. Todavía no se ha probado en 3decker-NX.",
+    "pt": "O jogo não deve mais fechar no primeiro carregamento: ele usava uma textura que ainda não estava pronta. A correção vem do nx2android, que viu o fechamento em 2 de 10 inícios e em nenhum de 47 com a mudança. Pede uma atualização rápida do jogo preparado; os shaders são mantidos. Ainda não foi testado no 3decker-NX.",
+    "en": "The game should no longer close during its first load: it used a texture that was not ready yet. The fix comes from nx2android, which saw the crash in 2 of 10 starts and in none of 47 with the change. Asks for a quick update of the prepared game; the shaders are kept. Not tried in 3decker-NX yet."
+   },
+   "rebuild": true
+  },
+  {
+   "id": "1.8.3-fifa-23-letras",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "01001C8016B4E000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Posible arreglo de las letras que faltan en los menús. Viene encendido («Arreglo de letras que faltan»). Falta comprobarlo en esta app.",
+    "pt": "Possível correção das letras que faltam nos menus. Já vem ligado («Correção de letras que faltam»). Falta confirmar neste app.",
+    "en": "Possible fix for letters missing in the menus. It is on by default («Missing letters fix»). Still to be checked in this app."
+   }
+  },
+  {
+   "id": "1.8.3-fenyx-objetos-que-faltan",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "01004A600EC0A000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Posible arreglo de objetos que no se dibujan. Viene encendido («Arreglo de objetos que faltan») y solo actúa si el driver tiene memoria dispersa. Sin probar en un teléfono. El registro ahora cuenta los objetos que se saltan por esto.",
+    "pt": "Possível correção de objetos que não são desenhados. Já vem ligado («Correção de objetos que faltam») e só age se o driver tiver memória esparsa. Não testado em um celular. O registro agora conta os objetos pulados por isso.",
+    "en": "Possible fix for objects that are not drawn. It is on by default («Missing objects fix») and only acts when the driver has sparse memory. Not tried on a phone. The log now counts the objects skipped for this."
+   },
+   "reports": [
+    1071
    ]
   },
   {

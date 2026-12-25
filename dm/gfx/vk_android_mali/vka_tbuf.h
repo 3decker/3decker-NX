@@ -59,6 +59,10 @@ static inline int vka_tbuf_img_choice(int switches, int shape, int cls, int fits
 // binding them), and a store the draw's own earlier binding records changes what the tracker says in between: the first answer holds for the draw. fresh: the
 // copy was made, or found made this frame and not written over since, when the draw's images were made; only then is it bound (an older copy is another frame's
 // bytes). A full memo answers the row image for what it cannot hold
+// Peanuts Native fbed39ad: a buffer texture's image is copied again when it was never copied, its copy is of another frame (the frame of the submission being replayed,
+// vka_exec.c vka_replay_frame: the game's own may have moved on between the copy and the check, and the draw then read the row image, OCTOPATH TRAVELER's dark squares) or
+// GPU work wrote the range since. copied: a copy made in frame 0 counts
+static inline int vktb_img_stale(int copied, uint64_t copied_frame, uint64_t frame, int dirty) { return !copied || copied_frame != frame || dirty; }
 enum { VKTB_MEMO_N = 64 };
 typedef struct { int n; struct { int tid; uint8_t dim, gpu, fresh; } e[VKTB_MEMO_N]; } vktb_memo;
 static inline void vktb_memo_reset(vktb_memo *m) { m->n = 0; }

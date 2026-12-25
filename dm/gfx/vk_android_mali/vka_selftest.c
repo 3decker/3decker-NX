@@ -4,6 +4,7 @@
 // (three small shaders written for the library's descriptor ABI, selftest/*.vert / .frag / .comp, not game code), programs, vertex attributes and streams, a uniform buffer,
 // a texture and a sampler registered in the pools, the binding walker, set 0, pipelines, the render pass; for the dispatch a storage buffer and the driver segment c0
 #if defined(__ANDROID__)
+#include "vka_bc1alpha.h"   // 3DECKER-NX
 #include "vka.h"
 #include "vk_android.h"
 #include "vka_capture.h"
@@ -972,7 +973,7 @@ static int st_alias_check_roi(const char *tag, uint64_t serial, int nvn_fmt,
     uint8_t *want = malloc(full_sz);
     uint8_t *got = malloc(roi_sz);
     if (!want || !got) { free(want); free(got); return 1; }
-    int rc = vka_bc_decode_alias(nvn_fmt, ref_raw, want, dw, dh, 0);
+    int rc = vka_bc_decode_alias(bc1a_fmt(nvn_fmt, bc1a_on()), ref_raw, want, dw, dh, 0);
     if (rc || !st_alias_read_roi(serial, lv, ly, rx, ry, rw, rh, got)) {
         VLOG("selftest: bc_alias %s lv=%u ly=%u readback/decode failed (rc=%d)", tag, lv, ly, rc);
         free(want); free(got);

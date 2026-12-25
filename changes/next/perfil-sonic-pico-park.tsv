@@ -1,0 +1,8 @@
+games	0100A1A029580000
+kind	nuevo
+status	en prueba
+tier	todas
+es	Ya se puede preparar desde la app, con la actualización 1.0.1a. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Su autor solo lo probó con dos mandos.
+pt	Já pode ser preparado pelo app, com a atualização 1.0.1a. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». O autor só o testou com dois controles.
+en	It can now be prepared in the app, with update 1.0.1a. We have not tested it on a phone yet: tell us how it goes with «Report this game». Its author only started it with two controllers.
+source	seedds/nxnative 2bdff9d7 (MIT)

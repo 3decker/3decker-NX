@@ -1,0 +1,9 @@
+games	01003AE01AA76000 *switch1
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	1084
+es	Preparar un juego con muchos gráficos usa menos memoria al guardarlos. En Fate/Samurai Remnant ya estaban hechos los 77 671, pero Android cerraba la preparación una y otra vez en ese último paso. Ningún juego se prepara de nuevo por este cambio. Falta probarlo en un teléfono.
+pt	Preparar um jogo com muitos gráficos usa menos memória na hora de salvá-los. Em Fate/Samurai Remnant os 77.671 já estavam prontos, mas o Android fechava a preparação repetidamente nessa última etapa. Nenhum jogo é preparado de novo por causa desta mudança. Falta testar em um celular.
+en	Preparing a game with many shaders uses less memory while it saves them. In Fate/Samurai Remnant all 77,671 were made, but Android closed the build again and again in that last step. No game is prepared again because of this change. Not tried on a phone yet.
+source	dm/peanuts/reuse/steady_shaders.py, PackService.java; report 1084

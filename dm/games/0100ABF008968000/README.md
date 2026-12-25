@@ -12,6 +12,7 @@ Update 1.3.2 (`v458752`) over the base game, SDK 7.3.2. Game Freak's engine befo
 | Node area cut and 2 MB alignment of large regions (SDK 20's) | `dm/tools/sdk_patches.py` SDK-wide rules, `sdk` build `fcf93a41…` | DRAGON QUEST XI S's build, cut by the SDK-wide rules; this game has no virtual address memory |
 | Opening crowd at 60 fps | [`patches.tsv`](patches.tsv) | Hold the authored texture-atlas samples for the four affected tracks in Sword 1.3.2 |
 | Dynamax in Max Raids | [`patches.tsv`](patches.tsv) | Give the appearance task 16 seconds at both 30 and 60 fps. |
+| Dress-up slots at the title | [`patches.tsv`](patches.tsv) | A part of the outfit that has not loaded is skipped (below) |
 
 ## Performance and memory
 
@@ -77,6 +78,10 @@ General host changes first needed here; each applies to every game:
 From upstream PR #3300 (sin probar en 3decker-NX; it is a build patch, so the game must be built again). On Sword 1.3.2 the Pokémon appearance task starts with a 480-frame timeout. That gives it 16 seconds at 30 fps but only 8 at 60. [KM Editor's timing notes](https://github.com/kotmatrosk1n/km-editor/wiki/60FPS-Patch) and [appearance patch](https://github.com/kotmatrosk1n/km-editor/blob/79d71b0a58c97042f2d81f0ff5c20b4cd1aba2f1/src/KM.SwSh/FpsPatch/SwShFpsClockPatches.cs#L69-L70) pointed to this timer. The checked branch at `main+0x9b7654` reads the interval-2 period from the engine table below at task creation. Only the 60 fps value (16,666,666 ns) selects 960 frames. The other caps keep 480. Switching caps mid-animation does not reset an existing timer.
 
 Upstream checked it on an AYN Thor (Adreno 740, Turnip 27.0.0-R2): a solo four-star raid that stalled after Rayquaza used Dynamax at 60 fps reached Max Airstream and the next turn with the change, at 60 and at 30. Shield and other builds were not tested.
+
+## Title screen with a save (not tried in 3decker-NX)
+
+From nx2android (82de22cb, by rospec14, MIT). With a save, the title screen builds the player's character; the game reads an outfit part's handle without checking that the part has loaded, and closes at `main+0x64fa78` (address 0x58) about 1.5 s in. Its author measured 2 of 12 cold boots without the four cuts and 0 of 12 with them, on an AYN Odin 2 (Adreno 740, Turnip). The cuts skip a part that is not there yet, so it may be missing from the character on that screen. Pokémon Shield has the same cuts. No report of ours names this crash. It is a build patch: the game must be updated again.
 
 ## Engine frame-limit row (`fps_lock`)
 

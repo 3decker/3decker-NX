@@ -9,6 +9,7 @@
 #include "vka.h"
 #include "../nvn/nvn_vprange.h"   // the viewport range of a VIEWPORTS or VP_SWIZZLE record (vka_state_op)
 #include <ctype.h>
+#include "vka_vwidx.h"   // 3DECKER-NX
 #include "vka_draw_range.h"   // PEANUTS: bounded draw ranges
 #include "vka_ub_defer.h"     // PEANUTS: coalesced inline uniform buffer updates
 static void fbl_pass_begin(void);   // PEANUTS: feedback loops (below, beside DY)
@@ -2151,8 +2152,7 @@ static int tbuf_img_gpu(int tid, uint8_t dim) {
 static int tbuf_img_make(int tid, uint8_t dim, int dry) {
     if (vka_tbuf_pending(tid, dim)) {
         if (dry) return 1;
-        vka_tbuf_refresh(tid, dim, g_cb);
-        if (vka_tbuf_pending(tid, dim) || !vka_tbuf_image_view(tid, dim, NULL)) { vka_tex_id_view(tid, g_cb, dim, 0, NULL); return 1; }   // PEANUTS
+        if (!vka_tbuf_refresh(tid, dim, g_cb) || !vka_tbuf_image_view(tid, dim, NULL)) { vka_tex_id_view(tid, g_cb, dim, 0, NULL); return 1; }   // PEANUTS
         vktb_memo_fresh(&g_tig, tid, dim); return 1;
     }
     vktb_memo_fresh(&g_tig, tid, dim); return 0;
@@ -3312,6 +3312,18 @@ static void inst_fast_arm(vka_dstate *d, const p_set_rt *rt, int has_rt, const p
     }
     RUN.gen = d->bind_gen; memset(d->ubo_dirty, 0, sizeof d->ubo_dirty);
 }
+// 3DECKER-NX: index buffers in several pieces of memory (a sparse virtual pool; Immortals Fenyx Rising): direct draws skipped for it, indirect draws that keep the first piece
+// only (counted with the switch on), and draws made through a sparse window (vka_mem.c vka_vwin_index). DM_VK_IB_VWIN=1 (live, default 0): the windows
+enum { IXP_SKIP, IXP_CUT, IXP_WIN, IXP_N };
+static uint64_t g_ixp[IXP_N];
+static uint64_t ib_pieces(uint64_t addr, uint64_t need, int ind, unsigned isz, uint64_t run, VkBuffer *ib, VkDeviceSize *io) {
+    uint64_t ph;
+    if (V.mali_staging || !VKA_ENV("DM_VK_IB_VWIN", 0) || (!ind && run >= need) || !nvn_sparse_run(addr, 1, &ph)) return run;
+    if (ind) { need = nvn_buf_span(addr); if (need > VWIX_MAX_SPAN) need = VWIX_MAX_SPAN; if (run >= need) return run; }
+    VkBuffer b; VkDeviceSize o; uint64_t r = vka_vwin_index(addr, need, ind ? run + 1 : need, &b, &o);
+    if (!r || o % isz) { if (ind) g_ixp[IXP_CUT]++; return run; }
+    *ib = b; *io = o; g_ixp[IXP_WIN]++; return r;
+}
 // The index buffer of a direct indexed draw as the draw would bind it; 0 = not one a run can take
 static int inst_ib(const p_draw_idx *di, VkBuffer *ib, VkDeviceSize *io, VkIndexType *it) {
     *it = di->itype == 0 ? VK_INDEX_TYPE_UINT8 : di->itype == 1 ? VK_INDEX_TYPE_UINT16 : VK_INDEX_TYPE_UINT32;
@@ -4346,6 +4358,8 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
         }
         else {
             uint64_t run = vka_gpu_addr_run(di->ibuf, ind ? UINT64_MAX : ibytes, &ib, &io);   // PEANUTS: bounded index range
+            run = ib_pieces(di->ibuf, ibytes, ind != 0, (unsigned)isz, run, &ib, &io);   // 3DECKER-NX: DM_VK_IB_VWIN
+            if (!ind && run && run < ibytes) g_ixp[IXP_SKIP]++;
             ibytes = vkdi_index_span(run, (unsigned)isz, (uint32_t)di->count, ind != 0);
             if (!ibytes || io % isz) SKIPU(UNP_INDEX, di->ibuf, "index buffer at %#llx has no aligned, fully placed index range: skipped", (unsigned long long)di->ibuf);
             uint64_t idx_sync = ind ? run : ibytes;
@@ -4797,14 +4811,16 @@ void vka_dispatch(vka_dstate *d, const p_dispatch *dp) {
     c0_at c0 = {0};
     g_rs_cur_rt = NULL; g_rs_cur_has_rt = 0;
     walk_all(d, sh);
+    // The retype and the reset come before the images are made (Peanuts Native fbed39ad): else the first use of an integer buffer texture was answered before its class was known
+    p = img_retype(sh[5], &lay, p, may_skip);
+    if (!p) { g_skipped++; g_skip_warm++; return; }   // PEANUTS: its retyped variant is being made in the background
+    vktb_memo_reset(&g_tig);   // PEANUTS: this dispatch's answers (tbuf_img_gpu)
     if (vka_tex_bc_sync_any_pending() || make_sampled_images(sh, 1)) {   // PEANUTS: sampled images and their BC alias writes before the dispatch's writes (PR #824)
         make_sampled_images(sh, 0);
         bc_sync_reads(sh, 0, "dispatch sampled texture");   // (no pass is open: vka_rp_end above)
     }
     if (vka_rs_on()) rs_fetch_fix(sh, d);   // PEANUTS: DM_RES_SCALE: a shader that fetches by pixel sees its 2D textures at one scale
     if (g_do_nk || g_do_all) dobj_note(sh[5]->key, g_wk.r[5], g_wk.n[5]);   // DM_VK_DISP_OBJ (g_do_nk -1: not read yet)
-    p = img_retype(sh[5], &lay, p, may_skip);
-    if (!p) { g_skipped++; g_skip_warm++; return; }   // PEANUTS: its retyped variant is being made in the background
     {   // DM_VK_BIND_LOG=<hex key>[,…]: the binding records of those compute shaders' dispatches (the first 12 in all) (what each binding is bound to), to follow a pass's inputs and outputs
         static env_keys blk; static _Atomic int nb; int hit = env_keys_has(env_keys_get(&blk, "DM_VK_BIND_LOG"), sh[5]->key);   // parsed when a switch changes, not getenv at every dispatch
         int stall_hit = !hit && vka_m5c_is_stall_key(sh[5]->key);
@@ -4884,7 +4900,6 @@ void vka_dispatch(vka_dstate *d, const p_dispatch *dp) {
         }
       } }
   ndsr_net:
-    vktb_memo_reset(&g_tig);   // PEANUTS: this dispatch's answers (tbuf_img_gpu)
     for (int i = 0; i < g_wk.n[5]; i++) if (g_wk.r[5][i].what == VKA_R_TEX && g_wk.r[5][i].tid && g_wk.r[5][i].desc != VK_DESCRIPTOR_TYPE_STORAGE_IMAGE && vka_tex_id_is_buffer(g_wk.r[5][i].tid)
                                             && tbuf_img_gpu(g_wk.r[5][i].tid, g_wk.r[5][i].dim))   // PEANUTS: only where the choice is upstream's copy (tbuf_img_gpu)
         tbuf_img_make(g_wk.r[5][i].tid, g_wk.r[5][i].dim, 0);   // buffer textures read as images: their copies (vka_tbuf.c; no pass is open)   // PEANUTS: tbuf_img_make (upstream: vka_tbuf_refresh when vka_tbuf_pending)
@@ -4943,14 +4958,20 @@ void vka_draw_stats(uint64_t *draws, uint64_t *skipped, uint64_t *dispatches, ui
 }
 // PEANUTS begin: the uses of memory that is not placed since the last line and in all, for the replay statistics (vka_exec.c mtl_set_frame); "" while none is new
 void vka_draw_unplaced(char *b, size_t n) {
-    static uint64_t last[UNP_N]; uint64_t d[UNP_N], dt = 0;
+    static uint64_t last[UNP_N], lastix[IXP_N]; uint64_t d[UNP_N], dx[IXP_N], dt = 0;
     for (int i = 0; i < UNP_N; i++) { d[i] = g_unp[i] - last[i]; dt += d[i]; }
+    for (int i = 0; i < IXP_N; i++) { dx[i] = g_ixp[i] - lastix[i]; dt += dx[i]; }
     b[0] = 0; if (!dt) return;
     snprintf(b, n, "guest memory that is not placed, since the last line (in all): %llu (%llu) draws skipped for their index buffer, %llu (%llu) draws or dispatches skipped for their indirect arguments, "
              "%llu (%llu) vertex streams read zeros, %llu (%llu) storage buffers not bound, %llu (%llu) uniform buffers bound as copies, %llu (%llu) inline buffer updates cut; the last: %s at %#llx",
              (unsigned long long)d[UNP_INDEX], (unsigned long long)g_unp[UNP_INDEX], (unsigned long long)d[UNP_INDIRECT], (unsigned long long)g_unp[UNP_INDIRECT], (unsigned long long)d[UNP_VERTEX], (unsigned long long)g_unp[UNP_VERTEX],
              (unsigned long long)d[UNP_STORAGE], (unsigned long long)g_unp[UNP_STORAGE], (unsigned long long)d[UNP_UNIFORM], (unsigned long long)g_unp[UNP_UNIFORM], (unsigned long long)d[UNP_UPDATE], (unsigned long long)g_unp[UNP_UPDATE],
              g_unp_name[g_unp_kind], (unsigned long long)g_unp_addr);
+    if (g_ixp[IXP_SKIP] | g_ixp[IXP_CUT] | g_ixp[IXP_WIN]) {   // 3DECKER-NX
+        size_t o = strlen(b); snprintf(b + o, n - o, "; index buffers in several pieces: %llu (%llu) of those draws, %llu (%llu) indirect draws cut at the first piece, %llu (%llu) drawn through a window",
+            (unsigned long long)dx[IXP_SKIP], (unsigned long long)g_ixp[IXP_SKIP], (unsigned long long)dx[IXP_CUT], (unsigned long long)g_ixp[IXP_CUT], (unsigned long long)dx[IXP_WIN], (unsigned long long)g_ixp[IXP_WIN]);
+    }
+    memcpy(lastix, g_ixp, sizeof lastix);
     memcpy(last, g_unp, sizeof last);
 }
 // PEANUTS end

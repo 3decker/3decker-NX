@@ -1,0 +1,9 @@
+format	1
+# JUMP FORCE - Deluxe Edition 1.08 main. From 0ore's profile (igawa6/peanuts-native pull request #890, commit e3e6310af, GPL-3.0-or-later), its patches.py as rows. A workaround:
+# the game's online client ("CSprdJ5Client", set up from main+0x28421a8 in main+0x27b4420) is the object behind the global main+0x787f748; the startup code right after it (main+0x28423b4 →
+# the constructor main+0x278ea10) reads that global and calls through its +0x11b0 without a null check. Without a network the client was never made: main+0x27b4420 stops at the first
+# negative result, from the start of its online components or from main+0x2848800 in main+0x2848710, which then makes the client, and the first run crashed at main+0x278eab0 before the first
+# frame (nxnative found the failing calls: ImportServerPki and ImportClientPki, fdb99ccd9). Online play is not used, so the two ways out go and the client is made. Not run in this app
+cut	1667568420912c733119f8ed92a52794	0x27b4678	0806f837	1f2003d5	online client setup: tbnz w8, #31, main+0x27b4738 (the components' start failed: no client) → nop
+cut	1667568420912c733119f8ed92a52794	0x2848740	8802f837	1f2003d5	online client creation: tbnz w8, #31, main+0x2848790 (its start failed: no client) → nop
+binding	what=online client made although its components report an error	now=build	goal=host	purpose=runtime	why=the game's startup uses the online client without a null check, and its components fail without a network	blocked=certificate imports that answer as a console's without a network (hle_offline.c refuses them for every game)	checked=main 1667568420912c733119f8ed92a52794 (1.08), on its author's Lenovo TB323FU (Adreno 840), in another app

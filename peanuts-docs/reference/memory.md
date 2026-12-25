@@ -849,6 +849,10 @@ The guest address space, heaps, pools, virtual address memory and the allocators
   larger, no page there was ever touched (pagemap) and the largest range is below 1,856 MB. The manifest stays as it is (the launcher and Prepare keep the large Java heap). ART
   does not learn of it: it hands out regions from the lowest free one, and clears memory only up to the highest region in use, so it would reach that end only with a
   Java heap of hundreds of MB in the game's process. Luigi's Mansion 2 HD can also put its 342 MB transient pool in the second range (its README).
+- **It never ran in a published APK of 1.8.0 to 1.8.2 (report 1041):** `/proc/self/pagemap` has mode 0400 and belongs to root while a process is not dumpable, which is every app
+  that is not debuggable, so the check said "cannot tell" and nothing was given back; a debuggable build does not show it. Reports of published versions have the line
+  `file-backed pools: … pagemap not readable`. `a32_mem.c pagemap_open` sets `PR_SET_DUMPABLE` for the open alone and puts it back. When nothing is given back the log says why
+  (`a32: nothing taken from Android's region space: …`). `a32_mem_test` repeats the case without the flag. Not run on a phone yet.
 - **Measured and made automatic (2026-12-22):** Galaxy Z Fold6, region 1,568 MB, `SoundHeap` capped at 224 MB: no crash, 60 fps for 3 min on the title and demo levels;
   911 MB of the heap touched at 20 s, 967 MB at 3 min, 231 heaps. `SoundHeapSub` (inside `SoundHeap`, its free size less 10 MB, for `Sound.bfsar`'s 338 MiB) had 211 of its
   214 MB touched, so 224 MB is the floor; the course caches were not touched but what they hold was not read, so they stay. The profile's option `DM_A32_HEAP_FIT`

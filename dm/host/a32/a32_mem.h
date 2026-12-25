@@ -23,9 +23,9 @@ uint32_t a32_mem_take_los(uint32_t want, uint32_t min, char *why, size_t why_siz
    1,536 MB on a 768m one. For an app without android:largeHeap ActivityThread has it cut to twice the growth limit (RegionSpace::ClampGrowthLimit unmaps the rest); ours asks for the
    large heap (launcher and Prepare), so the ":game" process keeps all of it. The runtime takes regions from the lowest free one up (RegionSpace::AllocateRegion), so the end of the
    space is used only by a Java heap of hundreds of MB. This finds what lies past the first keep bytes of it: 1 with [*lo, *hi), 0 when there is no such space (another collector),
-   it is not much larger, or a page there was ever touched or pagemap cannot tell. Nothing is given back yet: a32_mem_give_back does that */
+   it is not much larger, or a page there was ever touched or pagemap cannot tell; why (may be NULL) gets which. Nothing is given back yet: a32_mem_give_back does that */
 #define A32_ART_KEEP 0x20000000u   /* 512 MB: what the runtime's own cut leaves with a 256 MB growth limit */
-int a32_mem_region_tail(uint32_t keep, uint32_t *lo, uint32_t *hi);
+int a32_mem_region_tail(uint32_t keep, uint32_t *lo, uint32_t *hi, const char **why);
 int a32_mem_give_back(uint32_t lo, uint32_t hi);   /* unmaps it; 1 on success */
 /* the largest range left when the n free ranges of f (any order; changed) are joined where they touch: what the largest free range would be with others given back too */
 uint32_t a32_mem_largest_joined(a32_gap *f, int n);

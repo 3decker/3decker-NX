@@ -49,6 +49,17 @@ over `EnableCrashReport` and `DisableCrashReport` (the host sends no crash
 reports). With it the game reached the EA user agreement and its intro at 60 fps
 and ran 120 s untouched without a crash; nothing past the agreement was tried.
 
+## 3decker-NX: letters missing in the menus (not yet tried here)
+
+Peanuts Native's pull request #3635 (260d122f, pd-phuc) found the cause on a Galaxy
+S20 FE (Adreno 650, Turnip): the game draws glyphs with the CPU into a linear
+1024x1024 R8 texture that is also registered as an image, each registration marked
+the texture as written by the GPU, and the whole image was copied back over the
+newer glyphs. `DM_VK_IMG_REG_CPU` (**Missing letters fix**, on by default for this
+game only) leaves the mark out. No preparation is needed again. To check: the menus
+with it on and off, "MATCH TYPE" in Kick Off among them. That black characters have
+the same cause is not known.
+
 ## What it needs
 
 BIG4 archives contain EASF-encrypted chunkzip archives and NXSHADER programs.

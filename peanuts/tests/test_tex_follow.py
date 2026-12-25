@@ -53,6 +53,7 @@ KEPT = {
     '01003AE01AA76000': 'Fate/Samurai Remnant: the 3D colour grading table the CPU fills with no flush',
     '010054A020574000': 'Atelier Yumia (Japanese): an atlas made over empty memory and filled later',
     '0100B6F01DAF6000': 'Cardfight!! Vanguard Dear Days 2: fonts and labels the CPU fills in uncached pools with no flush',
+    '0100183010F12000': 'JUMP FORCE (peanuts-native #890): streamed textures the CPU fills after their first use with no flush, seen right there with the keys',
     '0100E2D00FE90000': 'TRIALS of MANA (Korean version): interface images the CPU writes with no flush',
 }
 

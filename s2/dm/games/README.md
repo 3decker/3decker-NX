@@ -240,6 +240,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Hades II – Nintendo Switch 2 Edition](0400A00019DE0000/README.md) | `0400A00019DE0000` | 1.0.132876 (Switch 2; from nxnative, untested here) | 20.5.15 (Ounce) | Supergiant Games' engine, FMOD | NVN2 |
 | [Harvest Moon: Echoes of Teradea – Nintendo Switch 2 Edition](0400839022642001/README.md) | `0400839022642001` | 1.1.0 (Switch 2; from nxnative, untested here) | 20.5.24 (Ounce) | Unity 6000.3.7f1 IL2CPP, FMOD | NVN2 |
 | [High On Life 2](0400410024C4E000/README.md) | `0400410024C4E000` | 1.0.9 (Switch 2; from nxnative, untested here) | 20.5.17 (Ounce) | Unreal Engine 5, Wwise, Bink 2, Oodle, DLSS, NintendoSDK_movie | NVN2 |
+| [Sonic Racing: CrossWorlds Nintendo Switch 2 Edition](04006E001823C001/README.md) | `04006E001823C001` | 2.01 (Switch 2; from nxnative, untested here) | 19.3.14 (Ounce) | Unreal Engine 5, CRIWARE, NintendoSDK_movie | NVN2 |
 
 ## Keys
 

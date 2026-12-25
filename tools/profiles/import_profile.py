@@ -17,7 +17,7 @@ Sources:
 
 A profile is refused, with nothing written, when its game.tsv has a key no code here reads, its shader_map.tsv names a kind of source no reader here writes
 (peanuts/tests/test_profile_sources.py has both checks), or its folder has a file this tool does not know (a patches.py, a reader): those need a person. A patches.tsv (rows the packer checks against the
-build and its bytes) comes along: read it first."""
+build and its bytes) comes along: read it first. A patches.py is code: write its cuts as the profile's patches.tsv here first, by hand, and the tool then leaves the patches.py out."""
 import csv
 import gzip
 import os
@@ -34,7 +34,7 @@ SOURCES = {'kits': ('davdxpx/peanuts-kits', 'GPL-3.0-only', 'kits', 'dev'), 'nxn
            'peanuts': ('igawa6/peanuts-native', 'GPL-3.0-or-later', 'games', 'dev'), 'peanuts-dm': ('igawa6/peanuts-native', 'GPL-3.0-or-later', 'dm/games', 'dev')}
 TABLES = {'shader_map.tsv', 'shader_map.tsv.conflicts.tsv', 'shader_facts.tsv', 'shader_facts_manual.tsv', 'shader_pairs.tsv', 'shader_pairs_optional.tsv', 'pso_pairs.tsv',
           'pso_pairs_optional.tsv', 'pso_manifest.tsv', 'shader_files.tsv', 'shader_optional.tsv', 'bf_want.tsv', 'dual_want.tsv', 'geo_mesh.tsv', 'smoke.tsv', 'patches.tsv'}
-LEFT = {'kit.toml', 'NOTES.tsv', 'tests.toml', 'runtime.toml', 'shader_seen.tsv'}   # the kit's own packaging; nxnative's shader_seen.tsv is a Mac library's selection
+LEFT = {'kit.toml', 'NOTES.tsv', 'tests.toml', 'runtime.toml', 'shader_seen.tsv', 'readiness.tsv'}   # the kit's own packaging; nxnative's shader_seen.tsv is a Mac library's selection
 UNTESTED = 'not yet tested in 3decker-NX (sin probar)'
 
 
@@ -95,7 +95,7 @@ def game_tsv(r, text, commit):
     lines, unity = text.rstrip('\n').split('\n'), 'Unity' in r['engine']
     head = [f"# 3DECKER-NX: profile of {repo} {commit} ({r['authors']}, {licence}). Not run in this app yet."]
     if r['source'] == 'nxnative': head[0] += " No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables)."
-    alias = unity and r['source'] == 'nxnative' and int(value(text, 'sys_resource') or '0', 16) and value(text, 'mem_alias') == '0x118000000' and value(text, 'mem_reserve') == '0x140000000'
+    alias = (unity or 'Next Level Games' in r['engine']) and r['source'] == 'nxnative' and int(value(text, 'sys_resource') or '0', 16) and value(text, 'mem_alias') == '0x118000000' and value(text, 'mem_reserve') == '0x140000000'
     out = []
     for l in lines:
         c = l.split('\t')
@@ -181,6 +181,7 @@ def files(clone, rev, r):
         base = name.rsplit('/', 1)[-1]
         if base.endswith('.gz'): base, data = base[:-3], gzip.decompress(data)
         if base in ('game.tsv', 'README.md') or base in TABLES: new[base] = lf(data).decode('utf-8')
+        elif base == 'patches.py' and (folder(r) / 'patches.tsv').is_file(): print(f"{r['id']}: patches.py left out, patches.tsv here stands for it")
         elif base not in LEFT: unknown.append(name)
     if unknown: raise SystemExit(f"{r['id']}: files this tool does not know: {' '.join(unknown)}")
     if value(new['game.tsv'], 'guest_vulkan'):   # the game brings its own SPIR-V: the kit's shader tables are headers alone, and Prepare splits nothing
@@ -254,7 +255,7 @@ def lists(which):
         never = ' and never run on Android' if r['source'] == 'nxnative' else ''
         status = f"Profile from [{repo}](https://github.com/{repo}) ({commit}, by {r['authors']}; {licence}), not tested yet in this app{never}; {'base version' if base else 'update'} {what}"
         if r['en']: status += '. ' + r['en'].rstrip('.')
-        anchor = ('<a id="games-182-nx"></a>' if r['source'] == 'nxnative' else '<a id="games-182"></a>') if r['switch'] == '1' else '<a id="games-182-s2"></a>'
+        anchor = ('<a id="games-183-nx"></a>' if r['source'] == 'nxnative' else '<a id="games-183"></a>') if r['switch'] == '1' else '<a id="games-183-s2"></a>'
         edit('README.md', lambda t: table_row(t, i, f'| {name} | `{i}` | {status} |', anchor, '|'))
         with_ = {'es': f'con la versión base {shown}, sin actualizaciones' if base else f'con la actualización {shown}',
                  'pt': f'com a versão base {shown}, sem atualizações' if base else f'com a atualização {shown}',
@@ -265,7 +266,9 @@ def lists(which):
         body = [f'games\t{i}', 'area\tconsolas', 'kind\tnuevo', 'status\ten prueba', 'tier\ttodas'] if r['switch'] == '2' else [f'games\t{i}', 'kind\tnuevo', 'status\ten prueba', 'tier\ttodas']
         if r['reports']: body.append(f"reports\t{r['reports']}")
         body += [f"{l}\t{said[l].format(with_[l])}{' ' + r[l] if r[l] else ''}" for l in ('es', 'pt', 'en')] + [f'source\t{repo} {commit} ({licence})']
-        (REPO / f"changes/next/perfil-{slug(name)}{'-ns2' if r['switch'] == '2' else ''}.tsv").write_bytes(('\n'.join(body) + '\n').encode('utf-8'))
+        same = [x for x in rows() if x < i and (REPO / SIDES[r['switch']][1] / 'games' / x / 'game.tsv').is_file() and value((folder(rows()[x]) / 'game.tsv').read_text(encoding='utf-8'), 'name') == name]
+        (REPO / 'changes/next').mkdir(exist_ok=True)   # two releases of a game with one name: the ID tells their files apart
+        (REPO / f"changes/next/perfil-{slug(name)}{'-' + i.lower() if same else ''}{'-ns2' if r['switch'] == '2' else ''}.tsv").write_bytes(('\n'.join(body) + '\n').encode('utf-8'))
     ones = [r['id'] for r in which if r['switch'] == '1']
     if ones: frame_rates(ones)
 

@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
+#include <sys/prctl.h>
 #include <unistd.h>
 #include "a32_mem.h"
 
@@ -49,11 +50,21 @@ int a32_mem_has_sentinel(void) {
 }
 int a32_mem_drop_sentinel(void) { return a32_mem_has_sentinel() && !munmap((void *)(uintptr_t)A32_ART_SENTINEL, (size_t)sysconf(_SC_PAGESIZE)); }
 
+/* /proc/self/pagemap, or -1. Its mode is 0400 and its owner is root while the process is not dumpable, which is every app that is not debuggable: the published APK cannot open
+   it and a debuggable build can (reports' "file-backed pools: ... pagemap not readable"). The flag is set for the open alone, as Android's own crash handler does, and put back */
+static int pagemap_open(void) {
+    int fd = open("/proc/self/pagemap", O_RDONLY | O_CLOEXEC);
+    if (fd >= 0 || errno != EACCES || prctl(PR_GET_DUMPABLE, 0, 0, 0, 0) == 1 || prctl(PR_SET_DUMPABLE, 1, 0, 0, 0)) return fd;
+    fd = open("/proc/self/pagemap", O_RDONLY | O_CLOEXEC);
+    int e = errno; prctl(PR_SET_DUMPABLE, 0, 0, 0, 0); errno = e;
+    return fd;
+}
+
 /* The lowest address from which [that, hi) has no page in memory or swapped out, lo at the least (/proc/self/pagemap: bits 63 and 62), read from the top down.
    Without pagemap (*how 0): mincore, which sees only the pages in memory */
 static uint64_t untouched_from(uint64_t lo, uint64_t hi, int *how) {
     uint64_t pg = (uint64_t)sysconf(_SC_PAGESIZE), e[512];
-    int fd = open("/proc/self/pagemap", O_RDONLY | O_CLOEXEC);
+    int fd = pagemap_open();
     *how = fd >= 0;
     while (hi > lo) {
         size_t n = (size_t)((hi - lo) / pg); if (n > 512) n = 512;
@@ -75,7 +86,7 @@ static uint64_t untouched_from(uint64_t lo, uint64_t hi, int *how) {
 
 uint64_t a32_mem_touched(uint32_t lo, uint32_t size, int *how) {
     uint64_t pg = (uint64_t)sysconf(_SC_PAGESIZE), e[512], got = 0, at = lo, hi = (uint64_t)lo + size;
-    int fd = open("/proc/self/pagemap", O_RDONLY | O_CLOEXEC), h = fd >= 0;
+    int fd = pagemap_open(), h = fd >= 0;
     if (how) *how = h;
     while (at < hi) {
         size_t n = (size_t)((hi - at) / pg); if (n > 512) n = 512; if (!n) break;
@@ -130,14 +141,19 @@ uint32_t a32_mem_take_los(uint32_t want, uint32_t min, char *why, size_t why_siz
 
 #define REGION_NAME "[anon:dalvik-main space (region space)]"
 
-int a32_mem_region_tail(uint32_t keep, uint32_t *lo, uint32_t *hi) {
+int a32_mem_region_tail(uint32_t keep, uint32_t *lo, uint32_t *hi, const char **why) {
+    const char *none; if (!why) why = &none;
+    *why = "/proc/self/maps unreadable";
     FILE *f = fopen("/proc/self/maps", "r"); if (!f) return 0;
     char line[512]; unsigned long long a, b, flo = 0, fhi = 0; int n = 0;
     while (fgets(line, sizeof line, f)) if (strstr(line, REGION_NAME) && sscanf(line, "%llx-%llx", &a, &b) == 2) { flo = a; fhi = b; n++; }
     fclose(f);
+    *why = !n ? "there is none" : n > 1 ? "it is more than one mapping" : "it is not below 4 GB, or not much larger than what the runtime keeps";
     if (n != 1 || fhi > TOP || fhi - flo < (unsigned long long)keep + 0x4000000u) return 0;   /* one mapping, as the runtime makes it; under 64 MB past keep is not worth it */
     int how; uint64_t from = untouched_from(flo + keep, fhi, &how);
+    *why = !how ? "/proc/self/pagemap cannot be read" : "its end was in use";
     if (!how || from != flo + keep) return 0;
+    *why = "";
     *lo = (uint32_t)from; *hi = fhi == TOP ? 0xFFFFF000u : (uint32_t)fhi;
     return 1;
 }

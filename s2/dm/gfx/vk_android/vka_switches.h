@@ -259,6 +259,7 @@
     X(DM_VK_IMG_PSI_EASE,        VKS_AT_USE, live, tex, "", 0, "=<percent>: the some avg10 below which the pressure policy lets go, once MemAvailable also holds the reserve...") \
     X(DM_VK_IMG_PSI_HOLD,        VKS_AT_USE, live, tex, "", 0, "=<percent>: the some avg10 at which the texture cache answers memory pressure: the reserve becomes an eighth...") \
     X(DM_VK_IMG_PSI_SHRINK,      VKS_AT_USE, live, tex, "", 0, "=<percent>: the some avg10 from which the cache gives an eighth of the image bytes that are not its working...") \
+    X(DM_VK_IMG_REG_CPU,         0, live, tex, "", 0, "1: a linear texture registered as an image is not marked GPU-written by that, so the CPU's writes into it stay...") \
     X(DM_VK_IMG_RESERVE_MB,      0, live, tex, "", 0, "0 / =<MiB>: the RAM the texture cache's limit keeps free: 0 a 32nd of MemTotal and at least 512 MiB, an...") \
     X(DM_VK_IMG_RETYPE,          1, live, tex, "", 0, "0: a compute shader's float storage images bound to integer textures (an R32_UINT view of an RGB9E5 target)...") \
     X(DM_VK_IMG_SAMP_MEMO,       0, restart, tex, "", 0, "Reuse combined sampled image and sampler descriptors during recording.") \
