@@ -188,6 +188,8 @@ their test): Peanuts Native's open pull request #3609, c01eb212 by Yusfft, GPL-3
 by seedds with RobiiAragon), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 Images of buffer textures follow the frame of the submission being replayed (vka_tbuf.c, vka_tbuf.h, vka_exec.c, vka_draw.c in dm/gfx/vk_android and
 dm/gfx/vk_android_mali, their test): Peanuts Native's open pull request #1972, fbed39ad by Allanaire Tapion, GPL-3.0
+Index buffers in several pieces of a virtual pool (vka_vwidx.h, vka_vwin_index in vka_mem.c, DM_VK_IB_VWIN): the need was found by Polar
+(https://github.com/hidayat077/Polar, MIT) on Immortals Fenyx Rising; the code is 3decker-NX's, on Peanuts Native's sparse windows (GPL-3.0)
 HOME button protection kept per npad (dm/host/hle_hid.c, t_hid.c): Peanuts Native 358f3aa4 (pull request #3583) by Filip722, GPL-3.0; the Joy-Con pair for a game without
 full-key support (the same files): Peanuts Native's open pull request #2249, 238839b6 by Steven (stiben7), GPL-3.0
 Swipe on the right stick by the finger's speed (StickFloat.java, TouchControls.java, their test): Peanuts Native abf27483 by thehobbit85, GPL-3.0

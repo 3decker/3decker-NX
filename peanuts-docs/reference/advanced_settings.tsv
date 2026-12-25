@@ -515,6 +515,7 @@ DM_VK_HANG_S	developer	Graphics			text			both
 DM_VK_HOOKDIR	developer	Diagnostics			text			both						
 DM_VK_I64_ADDR_LOWER	developer	Graphics			text			both						
 DM_VK_I64_SPV_DIR	internal	Diagnostics			text			both						test harness
+DM_VK_IB_VWIN	developer	Graphics			text			both						
 DM_VK_IMGMEM	developer	Memory			text			both						
 DM_VK_IMGMEM_BLOCK_MB	developer	Memory			text			both						
 DM_VK_IMGMEM_FIT	developer	Memory			text			both						

@@ -2867,6 +2867,27 @@
    }
   },
   {
+   "id": "1.8.3-fenyx-objetos-que-faltan",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "01004A600EC0A000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Posible arreglo de objetos que no se dibujan. Viene encendido («Arreglo de objetos que faltan») y solo actúa si el driver tiene memoria dispersa. Sin probar en un teléfono. El registro ahora cuenta los objetos que se saltan por esto.",
+    "pt": "Possível correção de objetos que não são desenhados. Já vem ligado («Correção de objetos que faltam») e só age se o driver tiver memória esparsa. Não testado em um celular. O registro agora conta os objetos pulados por isso.",
+    "en": "Possible fix for objects that are not drawn. It is on by default («Missing objects fix») and only acts when the driver has sparse memory. Not tried on a phone. The log now counts the objects skipped for this."
+   },
+   "reports": [
+    1071
+   ]
+  },
+  {
    "id": "1.8.3-ediciones-ns2-carpeta-partidas",
    "version": "1.8.3",
    "date": "-",
