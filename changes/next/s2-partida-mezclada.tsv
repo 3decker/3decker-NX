@@ -1,0 +1,8 @@
+games	*switch2
+kind	arreglo
+status	en prueba
+tier	todas
+es	Partidas de Switch 2: si el teléfono falla dos veces seguidas mientras el juego guarda (por ejemplo, sin espacio), el siguiente guardado ya no mezcla archivos viejos y nuevos. Lo repetimos en una prueba en la computadora; todavía no se ha probado en un teléfono.
+pt	Jogos salvos de Switch 2: se o telefone falha duas vezes seguidas enquanto o jogo salva (por exemplo, sem espaço), o salvamento seguinte não mistura mais arquivos velhos e novos. Repetimos isso em um teste no computador; ainda não foi testado em um telefone.
+en	Switch 2 saves: when the phone fails twice in a row while the game saves (no space left, for example), the next save no longer mixes old and new files. We reproduced it in a test on the computer; not tried on a phone yet.
+source	s2 hle_fs.c commit_mount_locked; test_save_root.py

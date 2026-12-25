@@ -982,6 +982,8 @@ static Result commit_mount_locked(int i, int *notify_error) {
         // (the next commit is refused again and recloning is retried); the committed version is unchanged (before, the work directory was deleted first and then recloned, and a failed clone called die, so with a full disk the process exited and the work directory was gone)
         char re[1100]; snprintf(re, sizeof re, "%s.re", g_mnt[i].dir); int rerr = 0;
         if (clear_leftover(re)) rerr = errno ? errno : EIO;
+        // An earlier commit's swap stopped part way: the committed folder is half old and half new until its journal is finished, so no reclone from it (as the Switch 1 host)
+        else if (swap_journal_left(g_mnt[i].commit) && (plat_swap_recover(g_mnt[i].commit), swap_journal_left(g_mnt[i].commit))) rerr = EIO;
         else if (dm_fs_test_fail("reclone") || plat_clone_tree(g_mnt[i].commit, re)) { rerr = errno ? errno : EIO; rm_tree(re); }
         else if (plat_rename_swap(re, g_mnt[i].dir)) { rerr = errno ? errno : EIO; rm_tree(re); }
         else clear_leftover(re);                                        // the swapped-out tainted work directory

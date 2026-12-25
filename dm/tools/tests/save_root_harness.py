@@ -313,6 +313,13 @@ static void failures(void) {
       put("save:/a", "new"); h_fs_Commit("save"); CHECK(is("d/b", "old b") && is("d/c", "old c") && is("z", "old z"), "and nothing of it is lost");
       restart(); mount_save(); put("save:/a", "old"); h_fs_DeleteFile("save:/d/c"); CHECK(h_fs_Commit("save") == RES_OK && old_whole(), "back"); }
     lie_unlink = "/z"; CHECK(h_fs_DeleteDirRec("save:/") != RES_OK, "what is still there is a failure"); refused("and the Commit after it is refused");
+    // a commit that stops half way in the committed folder (its journal stays), then a write that fails: the game's folder is not made again from that half
+    { char hb[1100]; snprintf(hb, sizeof hb, "%s/d/b", S); CHECK(old_whole() && put("save:/a", "new") == RES_OK && put("save:/d/b", "new b") == RES_OK, "two changes");
+      bad_name = hb; bad_e = EIO; bad_how = 'r'; CHECK(h_fs_Commit("save") != RES_OK, "a commit stopped between them");
+      save_poison_txn(g_mnt[0].txn_root, EIO); CHECK(h_fs_Commit("save") != RES_OK, "a failed write: refused"); clean();
+      for (int k = 0; k < 3 && h_fs_Commit("save") != RES_OK; k++) { }
+      CHECK(is("a", "new") && is("d/b", "new b") && is("z", "old z"), "the next commit that goes through holds both changes, not one");
+      put("save:/a", "old"); put("save:/d/b", "old b"); CHECK(h_fs_Commit("save") == RES_OK && old_whole(), "back"); }
 }
 int main(int argc, char **argv) {   // <what> <save folder> [STOP_AT [FULL_AT [FULL_N]]]
     snprintf(S, sizeof S, "%s", argv[2]); for (char *p = S; *p; p++) if (*p == '\\') *p = '/';
