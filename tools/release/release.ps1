@@ -8,7 +8,9 @@
     1. Each game's history: while changes/versions.tsv has X.Y.Z without a date, it runs tools/history/history.py release X.Y.Z (with the
        changelog's date) and build, then stops for you to commit them. Then: the work tree is clean, the tag vX.Y.Z does not exist here or on GitHub, the in-app changelog has "## X.Y.Z (<date>)" (not "sin publicar"),
        the issue forms list X.Y.Z as the newest (peanuts/scripts/issue_forms.py --check), and the changelog's X.Y.Z entry passes
-       tools/release/lint_notes.py (with -Publish, the -Notes file too: docs/release-notes-template.md).
+       tools/release/lint_notes.py (with -Publish, the -Notes file too: docs/release-notes-template.md). README.md's marked parts are written for X.Y.Z, and
+       it stops while the version's texts (docs/whats-new.tsv), a team row (tools/compat/team_tested.md) or the download page's marks are missing
+       (tools/release/public_pages.py check).
     2. The tests (those in the list below): issue forms, Settings sections, notes, texts, history, compatible games, engines, saves, reports, the updater.
     3. The standard, Legacy and Mali APKs (gradlew apk -PnxRelease=true), each checked: its versionName is X.Y.Z, apksigner verifies it and it has one
        signer, the release key (its certificate's full SHA-256 is -CertSha256), it carries the changelog's X.Y.Z entry, every engine's native libraries
@@ -19,6 +21,8 @@
        the release go out together (GPL).
     5. The GitHub release "3decker-NX X.Y.Z" on 3decker/3decker-NX with -Notes, the standard APK uploaded first, then Legacy, then Mali; then it checks that
        GitHub calls it the latest release and that it has the three APKs.
+    6. The public pages (tools/release/public_pages.py publish --push): the download page (branch gh-pages) and the compatibility list (branch
+       compatibility). Last, and never a stop: the release is out already, so a failure only says which command to run again. Not for a beta: -Promote does it.
 
   -Beta (with -Publish): the same, but the GitHub release is a pre-release: only players with Settings › App › Beta updates on are offered it
   (UpdateCheck.pick), and GitHub's latest release stays the last stable one. -Promote: no build; the beta vX.Y.Z becomes a normal release, the latest,
@@ -48,6 +52,22 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 if ($Beta -and -not $Publish) { throw '-Beta goes with -Publish' }
+# 3DECKER-NX: the download page and the compatibility list of a release that is already out: whatever fails here is said, never thrown
+function Publish-Pages {
+  $again = "python -I tools/release/public_pages.py publish --version $Version --push"
+  $keep = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+  $code = 1
+  try {
+    Push-Location (Join-Path $PSScriptRoot '..\..')
+    try {
+      cmd /c "python -I tools/release/public_pages.py publish --version $Version --push 2>&1" | ForEach-Object { Write-Host "$_" }
+      $code = $LASTEXITCODE
+    } finally { Pop-Location }
+  } catch { Write-Host "  $_" -ForegroundColor Yellow }
+  $ErrorActionPreference = $keep
+  if ($code -eq 0) { Write-Host '  ok  download page and compatibility list' -ForegroundColor Green }
+  else { Write-Host "  $Version IS published; the download page or the compatibility list is not up to date (above). Run again: $again" -ForegroundColor Yellow }
+}
 if ($Promote) {
   if ($Publish -or $Beta) { throw '-Promote stands alone: the beta is built and published already' }
   $t = "v$Version"
@@ -61,6 +81,7 @@ if ($Promote) {
   $latest = gh api "repos/$Repo/releases/latest" --jq '.tag_name'
   if ($latest -ne $t) { throw "GitHub's latest release is $latest, not $t" }
   Write-Host "$t is now the release for everyone (the latest)." -ForegroundColor Green
+  Publish-Pages
   exit 0
 }
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
@@ -129,6 +150,18 @@ if ($Force) {
   }
   Ok 'compatible games list and players'' reports up to date'
 }
+# 3DECKER-NX: the public pages (tools/release/public_pages.py): README.md's figures and versions are written here; the texts only a person can write (what the
+# version brings, what was tested on a phone, the marks in the download page) are only checked to be there
+if (-not $Force) {
+  cmd /c "`"$py`" -I tools/release/public_pages.py update --version $Version 2>&1"
+  if ($LASTEXITCODE -ne 0) { Fail 'README.md could not be written for this version (above)' }
+  if (git status --porcelain -- README.md) { Fail 'commit README.md (its figures and versions, written above), then run this again' }
+}
+cmd /c "`"$py`" -I tools/release/public_pages.py check --version $Version 2>&1"
+if ($LASTEXITCODE -ne 0) {
+  if ($Force) { Write-Host '  (-Force) a real run stops for the MISSING lines above' -ForegroundColor Yellow }
+  else { Fail "the public pages are not ready for $Version (MISSING lines above)" }
+} else { Ok "README, download page and team table mention $Version" }
 function Check($bad, $why) { if ($bad) { if ($Force) { Write-Host "  (-Force) $why" -ForegroundColor Yellow; return $false } else { Fail $why } }; return $true }
 if (Check (git status --porcelain) 'the work tree has changes: commit or set them aside first') { Ok 'work tree clean' }
 $remoteTag = cmd /c "git ls-remote --tags origin refs/tags/$tag 2>nul"
@@ -161,7 +194,7 @@ if (Test-Path (Join-Path $root 'android\s2lib\src\main\AndroidManifest.xml')) {
 # ---- 2. Tests
 Step 'Tests'
 # 3DECKER-NX: these run here, on this PC, before every release: GitHub Actions is not used for this fork's checks (no Actions minutes)
-foreach ($t in 'peanuts/tests/test_issue_forms.py', 'peanuts/tests/test_settings_sections.py', 'dm/tools/tests/test_android_exitnotice.py', 'tools/release/test_lint_notes.py',
+foreach ($t in 'peanuts/tests/test_issue_forms.py', 'peanuts/tests/test_settings_sections.py', 'dm/tools/tests/test_android_exitnotice.py', 'tools/release/test_lint_notes.py', 'tools/release/test_public_pages.py', 'tools/compat/test_compat_table.py',
                'peanuts/tests/test_i18n_tables.py', 'peanuts/tests/test_check_untranslated.py', 'tools/history/test_history.py', 'tools/parity/test_one_copy.py',
                'dm/tools/tests/test_android_compat_list.py', 'peanuts/tests/test_check_apk_libs.py', 'dm/tools/tests/test_android_retro_save.py', 'dm/tools/tests/test_android_retro_play.py', 'dm/tools/tests/test_android_nes_snes.py', 'dm/tools/tests/test_android_sega_ps1.py', 'dm/tools/tests/test_android_auto_backup.py',
                'dm/tools/tests/test_android_feedback.py', 'dm/tools/tests/test_android_update.py', 'dm/tools/tests/test_android_updatesaves.py') {   # the saves, what a report sends, the updater, the newer Android calls
@@ -280,3 +313,9 @@ $names = (gh release view $tag --repo $Repo --json assets --jq '.assets[].name')
 foreach ($f in $apks) { if ($names -notmatch [regex]::Escape((Split-Path $f -Leaf))) { Fail "the release lacks $(Split-Path $f -Leaf)" } }
 Ok $(if ($Beta) { "GitHub: $tag is a beta (pre-release), with $($apks.Count) APKs; promote it later with -Promote" } else { "GitHub: $tag is the latest release, with $($apks.Count) APKs" })
 Write-Host "`n$Version is published (branch $branch)." -ForegroundColor Green
+
+# ---- 6. The public pages: last, so nothing here can stop a release that is out
+Step 'Download page and compatibility list'
+if ($Beta) { Write-Host '  a beta: they stay on the last stable version (-Promote updates them)' }
+else { Publish-Pages }
+exit 0

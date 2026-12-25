@@ -22,13 +22,19 @@ pushed or uploaded.
 1. Put the release date in the in-app changelog heading (`## <version> (<date>)`), run `python peanuts/scripts/issue_forms.py`, commit.
    Write the notes with `docs/release-notes-template.md` and check them: `python -I tools/release/lint_notes.py --version <version>` (and the GitHub
    notes file: `python -I tools/release/lint_notes.py <notes file>`). A FAIL stops `release.ps1`; read the WARN lines too.
+   Then the public pages' own texts, which nobody can write for you:
+   - `docs/whats-new.tsv`: what the version brings, one row each in es, en and pt (a sentence or two).
+   - `tools/compat/team_tested.md`: a row for each thing tested on a phone, with the version (or `<!-- <version>: no runs -->` when nothing was).
+   - Only if it changed: "How we differ", in README.md and in the download page's `index.html` (branch `gh-pages`).
 2. Dry run:
    ```
    .\tools\release\release.ps1 -Version <version> -PackStage <builder stage folder>
    ```
    If `changes/versions.tsv` still has `<version>` without a date (or `changes/next/` has fragments), it first does the history's release step itself:
    `history.py release <version> --date <the changelog's date>` and `history.py build`, then stops so you commit `changes/` and the APK's `history.tsv` and
-   `history.json`; run it again after the commit. Then it checks a clean work tree, a free tag, the changelog heading, the issue forms, the changelog entry's notes (`lint_notes.py`); runs its list of tests (forms, Settings sections, notes, texts, history, compatible games, engines, saves, reports, updater); builds the
+   `history.json`; run it again after the commit. It does the same with README.md: it writes its figures and version list
+   (`public_pages.py update`), and stops for the commit if they changed. Then it checks that README.md, the download page and the team table are ready for the version (`public_pages.py check`: it
+   stops with a MISSING line for each text that is not there), a clean work tree, a free tag, the changelog heading, the issue forms, the changelog entry's notes (`lint_notes.py`); runs its list of tests (forms, Settings sections, notes, texts, history, compatible games, engines, saves, reports, updater); builds the
    standard, Legacy and Mali APKs (first checking that every engine's AARs (Dolphin, Cemu, Azahar, Game Boy, Nintendo DS, Nintendo 64) and the Switch 2 module are there, since the build leaves a
    missing engine out without an error); and checks each one's version, signature (apksigner must pass, one signer, the release certificate's full
    SHA-256, `-CertSha256`), changelog entry, every engine's native libraries (`check_apk_libs.py`, `expected_libs.tsv`) and dead bytes (`check-apk-holes.py`).
@@ -37,7 +43,30 @@ pushed or uploaded.
    .\tools\release\release.ps1 -Version <version> -PackStage <builder stage folder> -Publish -Notes <notes file>
    ```
    It first checks the `-Notes` file with `lint_notes.py` as well, then tags `v<version>`, pushes the branch and tag to the private repo and to the public one, makes the release "3decker-NX <version>" with the standard
-   APK first, then Legacy and Mali, and checks that GitHub calls it the latest with all three APKs.
+   APK first, then Legacy and Mali, and checks that GitHub calls it the latest with all three APKs. Last, it updates the public pages (below).
+
+## The public pages
+
+`public_pages.py` keeps three pages up with each release. It writes only between their marks; every other word is written by hand.
+
+| Page | Where | What the tool writes |
+|---|---|---|
+| Front page | `README.md` (`main`) | The number of games (from `games.tsv`), "What's new" and the list of versions |
+| Download page | `index.html` (branch `gh-pages`) | The version's news in es, en and pt, and the number of games |
+| Compatibility list | `COMPATIBILITY.md` (branch `compatibility`) | All of it: the team's runs and the reports. A GitHub bot also makes it again every day |
+
+```
+python -I tools/release/public_pages.py update  --version <version>            # README.md, here
+python -I tools/release/public_pages.py check   --version <version>            # what is missing
+python -I tools/release/public_pages.py pages   --version <version> --out <folder>   # both pages, to look at
+python -I tools/release/public_pages.py publish --version <version>            # a dry run
+python -I tools/release/public_pages.py publish --version <version> --push     # publishes both
+```
+
+`release.ps1 -Publish` runs the last one after the release is up and checked. If it fails (no connection, GitHub's limit), the release stays as it is and the
+script says what to run again; a page already up to date is left alone. A beta does not touch the pages: `-Promote` does.
+To change the download page by hand, edit a copy of `index.html`, keep its `<!-- news:begin -->` and `<!-- news:end -->` marks, and publish it with
+`publish --only site --page <file> --push`.
 
 The signing key is read from `NX_SIGN_STORE`, `NX_SIGN_ALIAS`, `NX_SIGN_PASS`, or from the `KEY=value` lines of `-SignFile` (default
 `.3decker-nx\sign.txt` in the user's folder). `-SkipBuild` checks APKs already in `android/app/out`; `-Force` lets a dry run go on past a dirty tree, a used
