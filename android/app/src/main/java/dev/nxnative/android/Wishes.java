@@ -45,6 +45,7 @@ final class Wishes {
     static void again(MainActivity a) {
         if (waiting != null) MAIN.removeCallbacks(waiting);
         waiting = null;
+        if (BuildConfig.NX_TEST && new java.io.File(a.getExternalFilesDir(null), "thanks-again").delete()) Prefs.of(a).edit().remove(ID).commit();   // the test app only: the window once more
         send(a);
         if (due(a) == NOT_DUE || FollowUp.windowShown()) return;
         MAIN.postDelayed(waiting = () -> {
@@ -107,7 +108,9 @@ final class Wishes {
             open = null;
             if (season) Prefs.of(a).edit().putInt(SEEN, year).apply();
         });
-        sh.show();
+        android.app.AlertDialog dialog = sh.show();
+        if (count && dialog.getWindow() != null)   // the keyboard makes the window smaller instead of covering its only button; it comes with a tap on the field
+            dialog.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE | android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN);
     }
 
     private static void thank(MainActivity a) {
