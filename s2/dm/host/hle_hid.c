@@ -635,9 +635,15 @@ void dm_pad_assign_callback(void (*fn)(int op, int a, int b)) { atomic_store(&g_
 static int player_of_npad(uint32_t id) { return id == connected_id() ? 0 : id > 0 && id < DM_PLAYERS ? (int)id : -1; }
 HLE_FORCE("_ZN2nn3hid14DisconnectNpadERKj", "disconnect a controller: the front end lets its controller go until it presses again", void, h_hid_Disconnect, const uint32_t *id) {
     int p = id ? player_of_npad(*id) : -1;
-    LOGQ(input, "hid: the game disconnects npad %#x (player %d)", id ? *id : 0, p + 1);
+    // An npad with no controller on it changes nothing, so no style event and one log line for it, as dm/host/hle_hid.c does: a game that disconnects the empty npads again and
+    // again while it plays (Mario vs. Donkey Kong) was woken on each call and filled the log
+    int had = p == 0 || (p > 0 && atomic_load(&g_players) >> p & 1);
+    static _Atomic uint32_t said;
+    uint32_t bit = id && *id < 32 ? 1u << *id : 1u << 31;
+    if (had) LOGQ(input, "hid: the game disconnects npad %#x (player %d)", id ? *id : 0, p + 1);
+    else if (!(atomic_fetch_or(&said, bit) & bit)) LOGQ(input, "hid: the game disconnects npad %#x (player %d), which has no controller: nothing changes (said once per npad)", id ? *id : 0, p + 1);
     void (*fn)(int, int, int) = atomic_load(&g_assign_fn);
-    if (p >= 0 && fn) { fn(DM_PAD_DISCONNECT, p, 0); style_changed(id ? *id : 0); }
+    if (p >= 0 && fn) { fn(DM_PAD_DISCONNECT, p, 0); if (had) style_changed(id ? *id : 0); }
 }
 static uint32_t g_hold_type;
 HLE_FORCE("_ZN2nn3hid18SetNpadJoyHoldTypeENS0_15NpadJoyHoldTypeE", "Joy-Con hold orientation; the host only records it", void, h_hid_HoldType, int t) { g_hold_type = (uint32_t)t; }
