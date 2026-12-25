@@ -65,6 +65,10 @@ public final class PrepareText {   // PEANUTS: Home and Prepare use the same fai
         return c;
     }
 
+    /** 3DECKER-NX: a file or folder Android does not let the app use any more */
+    static final String NO_ACCESS = "Android does not let the app use one of its files or folders. If your games are on a card or USB drive, check that it is in, "
+            + "add your games folder again in Settings › Library, then tap Retry.";
+
     /** What a failure the app cannot name asks of the player: the card keeps the tool's own words for Details and the build log */
     static final String RETRY_SHARE = "Tap Retry. If it stops again, share the build log with a bug report.";
 
@@ -152,6 +156,9 @@ public final class PrepareText {   // PEANUTS: Home and Prepare use the same fai
         if (bug.find())
             return coded(ID_TOOL_BUG, step, code, red, new Failure(step + " stopped on a bug in the app's tools (" + bug.group(1) + "), so Retry will stop the same way. "
                     + "Check Settings › Updates for a newer version, or share the build log with a bug report.", detail, FIX_UPDATE));
+        // 3DECKER-NX: Android refuses a file of the work folder: a card or USB drive that was taken out, or a folder whose permission is gone (report #1127)
+        if (red.startsWith("PermissionError") || red.contains("[Errno 13]"))
+            return coded(ID_READ, step, code, red, new Failure(what + " " + NO_ACCESS, detail, FIX_RETRY));
         Matcher io = READ_EXCEPTION.matcher(red);
         if (io.find())
             return coded(ID_READ, step, code, red, new Failure(step + " stopped: a file could not be read or written (" + io.group(1) + "). " + RETRY_SHARE, detail, FIX_RETRY));

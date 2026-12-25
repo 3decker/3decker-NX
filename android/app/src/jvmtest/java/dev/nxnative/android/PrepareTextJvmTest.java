@@ -207,6 +207,9 @@ public final class PrepareTextJvmTest {
         f = PrepareText.toolStopped(step, 1, "[RED] EOFError: Compressed file ended before the end-of-stream marker was reached (nsz.py:88)", log);
         plain(f.text, "a file that could not be read");
         check(f.id.equals(PrepareText.ID_READ) && f.fix.equals(PrepareText.FIX_RETRY) && f.text.contains("(EOFError)") && f.text.contains("Tap Retry"), "a read error: Retry: " + f.text);
+        f = PrepareText.toolStopped(step, 1, "[RED] PermissionError: [Errno 13] Permission denied: '/storage/0000-0000/work/exefs/main' (__init__.py:1011)", log);   // 3DECKER-NX: #1127
+        plain(f.text, "a folder Android refuses");
+        check(f.id.equals(PrepareText.ID_READ) && f.fix.equals(PrepareText.FIX_RETRY) && f.text.equals(step + " stopped. " + PrepareText.NO_ACCESS), "no access: " + f.text);
         f = PrepareText.toolStopped(step, 1, "[RED] lz4.frame.LZ4FrameError: frame corrupt (nxlz4.py:12)", log);
         check(f.id.equals(PrepareText.ID_EXCEPTION) && f.fix.equals(PrepareText.FIX_RETRY), "another exception: as before, Retry: " + f.text);
         f = PrepareText.toolStopped(step, 9, null, log);

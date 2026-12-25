@@ -6079,3 +6079,9 @@ With love, the 3decker-NX team	Com carinho, a equipe do 3decker-NX
 Restore {}'s save from	Restaurar o save de {} de
 Restore {}'s save?	Restaurar o save de {}?
 Your current save is replaced with {}. It is backed up first (checked), so Restore saves… can undo this. No backup is deleted.{}\n\nSave: {}\nBackup of it: {}	Seu save atual é substituído por {}. Antes é feito um backup (verificado), então Restaurar saves… pode desfazer isso. Nenhum backup é apagado.{}\n\nSave: {}\nBackup dele: {}
+{} stopped. Android does not let the app use one of its files or folders. If your games are on a card or USB drive, check that it is in, add your games folder again in Settings › Library, then tap Retry.	{}: a etapa parou. O Android não deixa o app usar um dos seus arquivos ou pastas. Se seus jogos estão em um cartão ou USB, veja se ele está conectado, adicione sua pasta de jogos de novo em Ajustes › Biblioteca e toque em Tentar de novo.
+{} stopped. The storage is full. Free some space, then tap Retry.	{}: a etapa parou. O armazenamento está cheio. Libere espaço e toque em Tentar de novo.
+{} stopped. The phone ran out of memory. Close other apps, then tap Retry.	{}: a etapa parou. O telefone ficou sem memória. Feche outros apps e toque em Tentar de novo.
+{} stopped. Android closed it. Close other apps, then tap Retry.	{}: o Android parou a etapa. Feche outros apps e toque em Tentar de novo.
+{} stopped. A game file is damaged: {}. Copy or dump the game again, then import it again.	{}: a etapa parou. Um arquivo do jogo está danificado: {}. Copie ou extraia o jogo de novo e importe outra vez.
+{} stopped: a file could not be read or written ({}). Tap Retry. If it stops again, share the build log with a bug report.	{}: a etapa parou porque não foi possível ler ou gravar um arquivo ({}). Toque em Tentar de novo. Se parar outra vez, compartilhe o registro de preparação com um relatório de erro.

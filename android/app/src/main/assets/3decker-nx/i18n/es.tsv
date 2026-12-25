@@ -5953,3 +5953,9 @@ With love, the 3decker-NX team	Con cariño, el equipo de 3decker-NX
 Restore {}'s save from	Restaurar la partida de {} desde
 Restore {}'s save?	¿Restaurar la partida de {}?
 Your current save is replaced with {}. It is backed up first (checked), so Restore saves… can undo this. No backup is deleted.{}\n\nSave: {}\nBackup of it: {}	Tu partida actual se reemplaza por {}. Primero se respalda (verificado), así que Restaurar partidas… puede deshacerlo. No se borra ninguna copia de seguridad.{}\n\nPartida: {}\nSu copia de seguridad: {}
+{} stopped. Android does not let the app use one of its files or folders. If your games are on a card or USB drive, check that it is in, add your games folder again in Settings › Library, then tap Retry.	{}: el paso se detuvo. Android no deja que la app use uno de sus archivos o carpetas. Si tus juegos están en una tarjeta o un USB, comprueba que esté puesto, agrega de nuevo tu carpeta de juegos en Ajustes › Biblioteca y toca Reintentar.
+{} stopped. The storage is full. Free some space, then tap Retry.	{}: el paso se detuvo. El almacenamiento está lleno. Libera espacio y toca Reintentar.
+{} stopped. The phone ran out of memory. Close other apps, then tap Retry.	{}: el paso se detuvo. El teléfono se quedó sin memoria. Cierra otras apps y toca Reintentar.
+{} stopped. Android closed it. Close other apps, then tap Retry.	{}: Android detuvo el paso. Cierra otras apps y toca Reintentar.
+{} stopped. A game file is damaged: {}. Copy or dump the game again, then import it again.	{}: el paso se detuvo. Un archivo del juego está dañado: {}. Copia o vuelca el juego otra vez e impórtalo de nuevo.
+{} stopped: a file could not be read or written ({}). Tap Retry. If it stops again, share the build log with a bug report.	{}: el paso se detuvo porque no se pudo leer o escribir un archivo ({}). Toca Reintentar. Si se detiene otra vez, comparte el registro de preparación con un reporte de error.
