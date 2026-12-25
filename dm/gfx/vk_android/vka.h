@@ -11,6 +11,7 @@
 #include <string.h>
 #include <stdlib.h>   // PEANUTS: getenv/atoi (vka_red_repeat)
 #include "../nvn/nvn_obj.h"
+#include "../nvn/nvn_syncrec.h"
 #include "../nvn/nvn_progsnap.h"   // vka_dstate.pown: the queue's own copies of the programs it binds
 #include "../../host/dm.h"
 #include "vka_fmtlist.h"

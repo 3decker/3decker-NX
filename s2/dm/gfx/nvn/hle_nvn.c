@@ -122,6 +122,7 @@ HLE_FORCE("nvnBootstrapLoader", "the NVN graphics API is replaced wholesale with
 #define B(x) ((x) & 0xff)
 
 #include "nvn_obj.h"
+#include "nvn_syncrec.h"   // a sync fenced in a command list not submitted yet
 #include "nvn_push.h"
 #include "nvn_vprange.h"   // the viewport range of SetViewports and SetViewportSwizzles
 #include "nvn_capture.h"   // DM_NVN_CAPTURE hooks
@@ -1298,6 +1299,9 @@ static void poll_explain(void *addr) {
 NVN(nvnSyncWait, NVNsyncWaitResult, const NVNsync *s, uint64_t timeout) {
     const sync_t *o = (const sync_t *)s;
     { static _Atomic int reg; if (!atomic_load_explicit(&reg, memory_order_relaxed) && !atomic_exchange(&reg, 1)) dm_fault_explain_register(poll_explain); }
+    // Fenced in a command list not submitted yet: no wait can end before the game submits it. The console answers FAILED (nxnative 94043e4b3); a poll keeps "not yet", its answer here for a
+    // fence to come
+    if (nvn_sync_unsubmitted(o)) { atomic_fetch_add_explicit(&nvn_sync_wait_n[3], 1, memory_order_relaxed); poll_note(o, 'u', 0); return timeout ? NVN_SYNC_WAIT_RESULT_FAILED : NVN_SYNC_WAIT_RESULT_TIMEOUT_EXPIRED; }
     if (!o->fenced) { atomic_fetch_add_explicit(&nvn_sync_wait_n[3], 1, memory_order_relaxed); poll_note(o, 'u', 0); return NVN_SYNC_WAIT_RESULT_TIMEOUT_EXPIRED; }
     int (*w)(uint64_t, uint64_t) = o->fenced == 2 ? mtl_wait_acq : mtl_wait;
     if (w(o->fence, 0)) { atomic_fetch_add_explicit(&nvn_sync_wait_n[0], 1, memory_order_relaxed); return NVN_SYNC_WAIT_RESULT_ALREADY_SIGNALED; }
@@ -1578,6 +1582,9 @@ NVN(nvnCommandBufferSignalEvent, void, NVNcommandBuffer *c, const NVNevent *e, N
 // A fence recorded in a command buffer: the replay fences the sync with the submission that reaches this point (OP_FENCE_SYNC). Unreal Engine's NVN RHI fences its command buffers this way (Octopath Traveler 0); Pokémon Legends: Z-A fences once a frame this way and waits on it
 NVN(nvnCommandBufferFenceSync, void, NVNcommandBuffer *c, NVNsync *s, NVNsyncCondition cond, int flags) {
     (void)cond; (void)flags;
+    if ((uintptr_t)s >= 0x10000) {   // until the submit gives it its fence, SyncWait must not answer for the fence before it (nvn_syncrec.h)
+        nvn_sync_record((sync_t *)s);
+    }
     uint8_t *p = cmd_alloc(CB(c), 16); put_hdr(p, OP_FENCE_SYNC, 16); memcpy(p + 8, &s, 8);
 }
 NVN(nvnCommandBufferResetCounter, void, NVNcommandBuffer *c, NVNcounterType t) {

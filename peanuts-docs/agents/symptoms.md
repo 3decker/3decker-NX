@@ -787,6 +787,7 @@ One line per symptom in the [subsystem references](../reference/): what you see 
 - intermittent 1-frame bloom / exposure brightness flashes in still scenes on both Turnip and Stock Qualcomm, accompanied by ~1,400 `nvnSamplerPoolRegisterSampler` calls per second (`DM_VK_SAMP_LOG=1`) and occasional wrong-LOD bindings (`lod 1..1`–`4..4` instead of `0..0`) on mip-chain passes. → [`NVNsampler` layout and uninitialized trailing bytes thrash sampler pool deduplication](../reference/nvn-objects.md#nvnsampler-layout-and-uninitialized-trailing-bytes-thrash-sampler-pool-deduplication)
 - game render thread spins indefinitely on an `NVNsync` wait before its first `nvnWindowAcquireTexture` instead of proceeding with frame submission. → [Unfenced nvnSyncWait returning timeout on early spin](../reference/nvn-objects.md#unfenced-nvnsyncwait-returning-timeout-on-early-spin)
 - a null read in the game's render thread (`CRASH sig=11`, a low address) when it locks a GPU readback's staging buffer; Little Nightmares II stops as the room with the TV loads (upstream issue #2503). → [A poll of a sync never fenced reads as done](../reference/nvn-objects.md#a-poll-of-a-sync-never-fenced-reads-as-done)
+- upstream: broken geometry and interface, black frames, in Kingdom Come: Deliverance on a Mac (26 of 31 frames of its main menu). No game of this app is known to show it. → [A sync fenced in a command list not submitted yet reads as done](../reference/nvn-objects.md#a-sync-fenced-in-a-command-list-not-submitted-yet-reads-as-done)
 
 ## Rendering
 

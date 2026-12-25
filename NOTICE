@@ -147,6 +147,9 @@ them from nxnative (https://github.com/seedds/nxnative, MIT, Copyright seedds an
 of Zelda: Tears of the Kingdom - Nintendo Switch 2 Edition (0400F2C0115B6001) from BananaNative (MIT, notice below);
 each profile's README.md names its source. The Switch 2 launcher's handling of profiles without shader tables
 (ShaderLibs.adoptSplitTables) follows Cherry Native 349/350
+A sync fenced in a command list that was not submitted yet (dm/gfx/nvn/nvn_syncrec.h and its s2 copy, nvnSyncWait in both hle_nvn.c) after nxnative
+(https://github.com/seedds/nxnative, 94043e4b3, by seedds and OGMIIR), under the MIT notice preserved below (Copyright (c) 2026 seedds)
+
 The Switch 1 host's hook for oe::SetPerformanceConfiguration(int) (dm/host/hle_oe.c) follows nxnative
 (https://github.com/seedds/nxnative, MIT, Copyright seedds and the nxnative contributors)
 KTGL's RDB files read in slices from a direct NSP (dm/gfx/tools/shader_split.py idrk_entries, idrk_data; ssr_rfrm.py Slices.find): Peanuts Native's open pull request

@@ -1,0 +1,9 @@
+games	*switch1 *switch2
+area	app
+kind	gráficos
+status	en prueba
+tier	todas
+es	Algunos juegos podían usar de nuevo datos que el chip gráfico aún estaba leyendo, lo que puede verse como modelos deformados o parpadeos. Ahora se les dice que esperen. No sabemos todavía qué juegos lo notan; falta probarlo en un teléfono.
+pt	Alguns jogos podiam reutilizar dados que o chip gráfico ainda estava lendo, o que pode aparecer como modelos deformados ou imagens piscando. Agora eles são avisados para esperar. Ainda não sabemos quais jogos mudam; falta testar em um telefone.
+en	Some games could reuse data the graphics chip was still reading, which can show as distorted models or flicker. They are now told to wait. We do not know yet which games it changes; not tested on a phone yet.
+source	nvn_syncrec.h; nxnative 94043e4b3 (MIT)
