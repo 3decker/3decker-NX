@@ -14,8 +14,12 @@ import java.util.Locale;
 final class TurnipMode {
     private TurnipMode() {}
 
-    /** The presets, by TU_DEBUG flag. Each one only changes how Turnip draws (no flag that dumps files, logs every call or turns off a check) */
-    static final String[] MODES = {"sysmem", "gmem", "nobin", "noubwc", "nolrz"};
+    /** The presets, by TU_DEBUG flag (all but PROFILED). Each one only changes how Turnip draws (no flag that dumps files, logs every call or turns off a check) */
+    static final String[] MODES = {"sysmem", "gmem", "nobin", "noubwc", "nolrz", "profiled"};
+
+    /** The preset that is no TU_DEBUG flag: TU_AUTOTUNE_ALGO=profiled has Turnip time each render pass both ways (tile memory, straight to memory) and keep the faster
+     *  one (Mesa: docs/drivers/freedreno.rst, tu_autotune.cc; without it Turnip estimates from the bandwidth). A Turnip too old for the name says so and keeps its own */
+    private static final String PROFILED = "profiled";
 
     /** The picker's lines, English; index k + 1 is MODES[k], 0 is the driver's own choice */
     static final String[] LABELS = {
@@ -25,9 +29,10 @@ final class TurnipMode {
         "Skip the sorting pass (nobin): fixes some flicker, slower in busy scenes",
         "No image compression (noubwc): fixes blocky or striped textures, uses more memory",
         "No early depth test (nolrz): fixes missing or flickering objects, slower",
+        "Measure and pick the faster way (profiled): may help heavy games, the frame rate can jump while it measures. Not tested yet",
     };
     /** 3DECKER-NX: the row's short value for each of MODES, in plain words with the flag in brackets (players search for it) */
-    private static final String[] SHORT = {"Straight to memory (sysmem)", "Tile memory (gmem)", "No sorting pass (nobin)", "No compression (noubwc)", "No early depth test (nolrz)"};
+    private static final String[] SHORT = {"Straight to memory (sysmem)", "Tile memory (gmem)", "No sorting pass (nobin)", "No compression (noubwc)", "No early depth test (nolrz)", "Measured (profiled)"};
 
     /** The row's short value */
     static String label(String mode) {
@@ -51,7 +56,8 @@ final class TurnipMode {
     }
 
     /** The environment with the preset added to TU_DEBUG: the last TU_DEBUG line (flushall or sysmem from a game option) and the preset become one line, at the end.
-     *  The player's render mode wins over the other one a game option asked for: gmem drops an option's sysmem, sysmem drops gmem (Turnip would take only one) */
+     *  The player's render mode wins over the other one a game option asked for: gmem drops an option's sysmem, sysmem drops gmem (Turnip would take only one), and
+     *  profiled drops both (Turnip measures nothing with either forced) */
     static void merge(List<String> env, String mode) {
         mode = known(mode);
         if (mode == null) return;
@@ -62,9 +68,11 @@ final class TurnipMode {
             if (flags.isEmpty()) for (String f : l.substring("TU_DEBUG=".length()).split(",")) if (!f.trim().isEmpty()) flags.add(f.trim());
             env.remove(k);
         }
-        if (mode.equals("gmem")) flags.remove("sysmem");
-        if (mode.equals("sysmem")) flags.remove("gmem");
-        flags.add(mode);
-        env.add("TU_DEBUG=" + String.join(",", new ArrayList<>(flags)));
+        boolean profiled = mode.equals(PROFILED);
+        if (profiled || mode.equals("gmem")) flags.remove("sysmem");
+        if (profiled || mode.equals("sysmem")) flags.remove("gmem");
+        if (profiled) env.add("TU_AUTOTUNE_ALGO=profiled");
+        else flags.add(mode);
+        if (!flags.isEmpty()) env.add("TU_DEBUG=" + String.join(",", new ArrayList<>(flags)));
     }
 }

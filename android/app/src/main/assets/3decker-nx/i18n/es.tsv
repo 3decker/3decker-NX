@@ -262,7 +262,7 @@ Always use the GPU's tile memory (gmem): faster in some games, may draw wrong	Us
 Skip the sorting pass (nobin): fixes some flicker, slower in busy scenes	Saltar la pasada de ordenado (nobin): arregla algunos parpadeos, más lento en escenas cargadas
 No image compression (noubwc): fixes blocky or striped textures, uses more memory	Sin compresión de imágenes (noubwc): arregla texturas con bloques o rayas, usa más memoria
 No early depth test (nolrz): fixes missing or flickering objects, slower	Sin prueba de profundidad temprana (nolrz): arregla objetos que faltan o parpadean, más lento
-Try another mode only when this game draws wrong or flickers with Turnip. It applies from the next start and only to this game. An advanced line you wrote yourself (TU_DEBUG in env.txt) still wins.	Prueba otro modo solo si este juego se ve mal o parpadea con Turnip. Se aplica desde el próximo inicio y solo a este juego. Si escribiste una línea avanzada propia (TU_DEBUG en env.txt), esa manda.
+Try another mode only when this game draws wrong or flickers with Turnip. The last one, Measure and pick, is for games that run slowly. It applies from the next start and only to this game. An advanced line you wrote yourself (TU_DEBUG in env.txt) still wins.	Prueba otro modo solo si este juego se ve mal o parpadea con Turnip. La última, Medir y elegir, es para juegos que van lentos. Se aplica desde el próximo inicio y solo a este juego. Si escribiste una línea avanzada propia (TU_DEBUG en env.txt), esa manda.
 Turnip render mode · {}	Modo de dibujo de Turnip · {}
 For this game only. Default follows Settings.	Solo para este juego. Por defecto sigue Ajustes.
 Game language	Idioma del juego
@@ -5886,3 +5886,5 @@ This phone's GPU driver does not have the Vulkan the game needs, so the game cou
 Vulkan did not start as the replay needs (the FATAL line says what was missing), and the host ended the run.	Vulkan no arrancó como lo necesita el motor gráfico (la línea FATAL dice qué faltaba), y la app terminó el juego.
 This phone's Android or its GPU driver does not have the Vulkan version the game needs, so nothing could be drawn.	El Android de este teléfono o su driver de GPU no tiene la versión de Vulkan que el juego necesita, así que no se podía dibujar nada.
 The game needs a newer Vulkan than this phone's Android or its GPU driver has. Try picking another GPU driver in Settings › GPU driver, or update the phone's Android.	El juego necesita un Vulkan más nuevo que el del Android de este teléfono o el de su driver de GPU. Prueba otro driver de GPU en Ajustes › Driver de GPU, o actualiza el Android del teléfono.
+Measure and pick the faster way (profiled): may help heavy games, the frame rate can jump while it measures. Not tested yet	Medir y elegir la forma más rápida (profiled): puede ayudar en juegos pesados, los fps pueden saltar mientras mide. Falta probarlo
+Measured (profiled)	Medida (profiled)

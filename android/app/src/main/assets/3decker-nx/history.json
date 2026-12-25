@@ -2431,6 +2431,24 @@
    }
   },
   {
+   "id": "1.8.1-turnip-medida",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nueva opción para que el driver Turnip mida qué forma de dibujar es más rápida. Está en los ajustes de cada juego, en Modo de dibujo de Turnip: elige la última, Medida. Viene apagada; los fps pueden variar mientras mide y falta probarla.",
+    "pt": "Nova opção para que o driver Turnip meça qual modo de desenhar é mais rápido. Fica nos ajustes de cada jogo, em Modo de renderização do Turnip: escolha a última, Medido. Vem desligada; os fps podem variar enquanto mede e falta testar.",
+    "en": "A new option that lets the Turnip driver measure which way of drawing is faster. It is in each game's settings, under Turnip render mode: pick the last one, Measured. It is off by default; the frame rate can vary while it measures, and it is not tested yet."
+   },
+   "area": "drivers",
+   "driver": "Turnip"
+  },
+  {
    "id": "1.8.1-tennis-aces-publico",
    "version": "1.8.1",
    "date": "-",

@@ -478,6 +478,7 @@ static int init_once(void) {
     if (getenv("DM_VK_TU_FLUSHALL") && V.driver_id == VK_DRIVER_ID_MESA_TURNIP) VLOG("DM_VK_TU_FLUSHALL: TU_DEBUG=%s", getenv("TU_DEBUG") ? getenv("TU_DEBUG") : "(unset)");
     // 3DECKER-NX: Game settings' Turnip render mode (TurnipMode.java) or a TU_DEBUG line of the player's: say what Turnip got
     else if (getenv("TU_DEBUG") && V.driver_id == VK_DRIVER_ID_MESA_TURNIP) VLOG("TU_DEBUG=%s", getenv("TU_DEBUG"));
+    if (getenv("TU_AUTOTUNE_ALGO") && V.driver_id == VK_DRIVER_ID_MESA_TURNIP) VLOG("TU_AUTOTUNE_ALGO=%s", getenv("TU_AUTOTUNE_ALGO"));   // 3DECKER-NX: Turnip render mode, Measured
     // PEANUTS: DM_VK_IR3_NOPREAMBLE=1 (a game option) has the launcher put IR3_SHADER_DEBUG=nopreamble in the environment (GameActivity.settingsEnv): say what Turnip got
     if (getenv("DM_VK_IR3_NOPREAMBLE") && V.driver_id == VK_DRIVER_ID_MESA_TURNIP) VLOG("DM_VK_IR3_NOPREAMBLE: IR3_SHADER_DEBUG=%s", getenv("IR3_SHADER_DEBUG") ? getenv("IR3_SHADER_DEBUG") : "(unset)");
     if (getenv("DM_VK_TU_NO_LRZ_FC") && V.driver_id == VK_DRIVER_ID_MESA_TURNIP) VLOG("DM_VK_TU_NO_LRZ_FC: TU_DEBUG=%s", getenv("TU_DEBUG") ? getenv("TU_DEBUG") : "(unset)");   // PEANUTS: the same for TU_DEBUG=nolrzfc

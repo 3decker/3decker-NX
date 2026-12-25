@@ -38,6 +38,17 @@ public final class TurnipModeJvmTest {
         env = new ArrayList<>(List.of("TU_DEBUG=gmem"));
         TurnipMode.merge(env, "sysmem");
         check(env.equals(List.of("TU_DEBUG=sysmem")), "sysmem replaces gmem: " + env);
+        // the measured choice is no TU_DEBUG flag: a line of its own, with the other flags kept and a forced way dropped
+        env = new ArrayList<>(List.of("DM_A=1"));
+        TurnipMode.merge(env, "profiled");
+        check(env.equals(List.of("DM_A=1", "TU_AUTOTUNE_ALGO=profiled")), "profiled alone: " + env);
+        env = new ArrayList<>(List.of("TU_DEBUG=flushall,sysmem"));
+        TurnipMode.merge(env, "profiled");
+        check(env.equals(List.of("TU_AUTOTUNE_ALGO=profiled", "TU_DEBUG=flushall")), "profiled drops sysmem: " + env);
+        env = new ArrayList<>(List.of("TU_DEBUG=gmem"));
+        TurnipMode.merge(env, "profiled");
+        check(env.equals(List.of("TU_AUTOTUNE_ALGO=profiled")), "no empty TU_DEBUG: " + env);
+        check(TurnipMode.label("profiled").contains("profiled"), "its short value");
         check(TurnipMode.LABELS.length == TurnipMode.MODES.length + 1, "a label each, and the driver's default");
         System.out.println("ok");
     }
