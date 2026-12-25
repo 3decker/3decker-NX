@@ -1,0 +1,9 @@
+games	01006C100EC08000
+kind	nuevo
+status	en prueba
+tier	todas
+reports	786
+es	Ya se puede preparar desde la app, con la actualización 1.17.0.0. Necesitas el juego base y esa actualización, y un driver Turnip si tu teléfono es Snapdragon. Sirve para jugar sin internet. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».
+pt	Já pode ser preparado pelo app, com a atualização 1.17.0.0. Você precisa do jogo base e dessa atualização, e de um driver Turnip se o seu celular é Snapdragon. Serve para jogar sem internet. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».
+en	It can now be prepared in the app, with the 1.17.0.0 update. You need the base game and that update, and a Turnip driver if your phone is a Snapdragon. It is for playing without internet. We have not tested it on a phone yet: tell us how it goes with «Report this game».
+source	davdxpx/peanuts-kits #77 (GPL-3.0-only), seedds/nxnative (MIT)

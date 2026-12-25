@@ -1042,6 +1042,10 @@
    "console": "Switch 1",
    "name": "Minecraft: Nintendo Switch Edition"
   },
+  "01006C100EC08000": {
+   "console": "Switch 1",
+   "name": "Minecraft Dungeons"
+  },
   "01006C300E9F0000": {
    "console": "Switch 1",
    "name": "DRAGON QUEST XI S: Echoes of an Elusive Age – Definitive Edition"
@@ -2513,6 +2517,27 @@
     "pt": "Prepará-lo direto do NSP ou XCI precisa de menos espaço livre: o passo «Encontrando os shaders» não faz mais uma cópia temporária dos arquivos grandes. Falta testar em um telefone.",
     "en": "Preparing it straight from the NSP or XCI needs less free space: the step «Finding the shaders» no longer makes a temporary copy of its large files. Not tested on a phone yet."
    }
+  },
+  {
+   "id": "1.8.1-pedido-minecraft-dungeons",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "01006C100EC08000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.17.0.0. Necesitas el juego base y esa actualización, y un driver Turnip si tu teléfono es Snapdragon. Sirve para jugar sin internet. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.17.0.0. Você precisa do jogo base e dessa atualização, e de um driver Turnip se o seu celular é Snapdragon. Serve para jogar sem internet. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the 1.17.0.0 update. You need the base game and that update, and a Turnip driver if your phone is a Snapdragon. It is for playing without internet. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    786
+   ]
   },
   {
    "id": "1.8.1-no-mans-sky-buscar-shaders",

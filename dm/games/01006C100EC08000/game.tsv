@@ -1,0 +1,45 @@
+# 3DECKER-NX: from peanuts-kits #77 (f13eb3c, Filip722, GPL-3.0-only; first posted as peanuts-native #1400). Not run in this app yet
+# Minecraft Dungeons 1.17.0.0 (v1769472): Unreal Engine 4.22, Nintendo SDK 7.7.0, NVN.
+# Format: see dm/games/README.md.
+
+# ---- Identity ----
+title_id	01006C100EC08000
+program_id	01006C100EC08000
+
+# ---- App ----
+name	Minecraft Dungeons
+ipa	MinecraftDungeons.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+baseline	3
+build	v1769472	1.17.0.0	main=13f573e3017996e41e3018a128ea6944	subsdk0=53b869228939cca9485d8d758b153cf4	sdk=430702781e271d4efb48530edff83534
+package	v1769472
+shader_versions	v1769472
+
+# ---- Files ----
+# subsdk0 is NintendoSDK_movie.
+modules	main subsdk0 sdk
+romfs_marker	Dungeons/Content/Paks/pakchunk4-Switch.pak
+zip_store	.mp4:.pak:.metallib
+
+# ---- Memory ----
+# The author's Squid Coast run on a phone used these guest address-space reservations. The NPDM declares 80 MiB of system resource memory.
+mem_reserve	0x1028000000
+mem_alias	0x1000000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x5000000
+
+# ---- Frame rate ----
+# Unreal's t.MaxFPS and rhi.SyncInterval, which the rewriter finds by name, support 30 and 60 fps.
+fps_limit	60
+fps_modes	30,60
+
+# ---- Graphics ----
+# The game sets the NVN near plane to zero in startup (nxnative's profile). Read by the Mac build only.
+depth_mode	zero
+
+# ---- Shader split ----
+shader_groups	ShaderArchive-Global-=global ShaderArchive-=game
+shader_note	Minecraft Dungeons NVN shaders

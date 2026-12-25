@@ -47,6 +47,8 @@ Taken for 1.8.0, all marked untested: Yo-kai Watch 4++, Yakuza Kiwami, FIFA 18 (
 BOXBOY! + BOXGIRL! and NINJA GAIDEN 3: Razor's Edge; each game's
 README.md says from where.
 
+Taken for 1.8.1, marked untested: Minecraft Dungeons 1.17.0.0 (peanuts-kits #77; nxnative's own profile has only run on a Mac).
+
 ## Switch 2 (`s2/dm/games`)
 
 Each needs an engine change in `s2/` first, so none is imported yet. The engine change lands on its own, then the profile, marked untested.

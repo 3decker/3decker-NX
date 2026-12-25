@@ -568,6 +568,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Splatoon 3](0100C2500FC20000/README.md) | `0100C2500FC20000` | 12.0.1 | 20.5.32 | Nintendo EPD (sead / agl); profile from peanuts-kits #100, untested here | NVN |
 | [BOXBOY! + BOXGIRL!](010018300D006000/README.md) | `010018300D006000` | 1.0.1 | 6.4.2 | Unity 2017.4 IL2CPP, FMOD; profile from nxnative #3611, untested here | NVN |
 | [NINJA GAIDEN 3: Razor's Edge](01002AF014F4C000/README.md) | `01002AF014F4C000` | 1.0.1 | 10.4.1 | Team Ninja's KTGL, KTSL; profile from nxnative, untested here | NVN |
+| [Minecraft Dungeons](01006C100EC08000/README.md) | `01006C100EC08000` | 1.17.0.0 | 7.7.0 | Unreal Engine 4.22; profile from peanuts-kits #77, untested here | NVN |
 
 ## Keys
 
