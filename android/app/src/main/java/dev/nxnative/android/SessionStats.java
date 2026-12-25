@@ -196,6 +196,14 @@ final class SessionStats {
         return m != null && Feedback.ofRun(m, log == null ? null : log.getName()) ? m : null;
     }
 
+    /** 3DECKER-NX: the log of the run these figures are of (its name is in them from 1.7.1), null without one or once it was cleaned up */
+    static File logOf(Context c, Map<String, String> m) {
+        String n = m == null ? null : m.get("log");
+        File ext = n == null || n.contains("/") || n.contains("..") ? null : c.getExternalFilesDir(null);
+        File f = ext == null ? null : new File(new File(ext, "logs"), n);
+        return f != null && f.isFile() ? f : null;
+    }
+
     static void delete(Context c, String name) { new File(new File(c.getFilesDir(), "perf"), name + ".tsv").delete(); }
 
     private static void put(File f, String body) {

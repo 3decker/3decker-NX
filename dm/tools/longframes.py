@@ -119,18 +119,62 @@ def cause(r):
     return 'unexplained'
 
 
+# 3DECKER-NX: the causes as the app's reports give them (LongFrames.java, whose cause() is these rules; test_android_long_frames.py runs both on the same lines)
+KEYS = ('shaders', 'textures', 'gpu', 'files', 'cpu', 'unknown')
+GROUPS = {'pipelines': 'shaders', 'pipelines (old line: GPU = recording stall)': 'shaders', 'texture uploads': 'textures', 'new images (first texture uses)': 'textures',
+          'game waiting for the texture lock': 'textures', 'GPU': 'gpu', 'game waiting on GPU fences': 'gpu', 'GPU fences: replay recording busy (CPU)': 'cpu',
+          "game thread's CPU": 'cpu', 'file reads': 'files', 'page faults from storage': 'files'}
+BUSY = ('game waiting for the replay worker', 'game thread waiting on a game thread', 'game thread in a service wait', 'game thread sleeping')
+
+
+def group(r):
+    c = cause(r)
+    if c.startswith('texture prepare'):
+        return 'textures'
+    if c in BUSY:   # another thread was computing: the replay for 40 % of the frame, or one for half of the time the busiest threads were measured over
+        over, _, names = r.get('busy', '').partition(' ms')
+        top = max([float(v) for n, v in re.findall(r"'([^']*)' ([\d.]+)", names) if not n.startswith('vk-') or n == 'vk-replay'], default=0)
+        return 'cpu' if r.get('rec_cpu', 0) >= 0.4 * r['fr'] or (over and top >= 0.5 * float(over)) else 'unknown'
+    return GROUPS.get(c, 'unknown')
+
+
+def summary(lines):
+    """The report's stutter_* fields: long frames after the first minute, without a frame that holds a pause of the app (LongFrames.java says what else is left out)"""
+    n, worst, lost, resumed, skip = 0, 0.0, dict.fromkeys(KEYS, 0.0), False, -1
+    for line in lines:
+        if '[nvn] graphics resumed' in line:
+            resumed = True
+            continue
+        r = parse(line)
+        if not r or 'frame' not in r or 't' not in r or ' ms, submit+present ' not in line:   # a line cut before its numbers
+            continue
+        if resumed:
+            resumed, skip = False, r['frame'] + 10
+        if r['frame'] <= skip or r['t'] < 60 or not 20 < r['fr'] < 10000:
+            continue
+        n, worst = n + 1, max(worst, r['fr'])
+        lost[group(r)] += r['fr'] - 1000 / 60
+    if not n:
+        return {}
+    total = sum(lost.values())
+    share = [lost[k] * 100 / total for k in KEYS]
+    pct = [int(v) for v in share]
+    for i in sorted(range(len(KEYS)), key=lambda i: pct[i] - share[i])[:100 - sum(pct)]:
+        pct[i] += 1
+    out = {'stutter_count': n, 'stutter_worst_ms': int(worst + 0.5), 'stutter_lost_s': f'{total / 1000:.1f}'}
+    out.update({f'stutter_{k}_pct': p for k, p in zip(KEYS, pct) if p})
+    return {k: str(v) for k, v in out.items()}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=(__doc__ or '').split('\n')[0])   # PEANUTS(upstream-candidate): docs can be stripped.
     ap.add_argument('log')
     ap.add_argument('--min-ms', type=float, default=50)
     ap.add_argument('--top', type=int, default=20)
     a = ap.parse_args(argv)
-    rows = []
-    with open(a.log, errors='replace') as f:
-        for line in f:
-            r = parse(line)
-            if r:
-                rows.append(r)
+    with open(a.log, encoding='utf-8', errors='replace') as f:
+        lines = f.readlines()
+    rows = [r for r in map(parse, lines) if r]
     long_ = [r for r in rows if r['fr'] >= a.min_ms]
     print(f'{len(rows)} [longframe] lines, {len(long_)} of at least {a.min_ms:g} ms; time over 16.7 ms: {sum(max(r["fr"] - 16.7, 0) for r in rows) / 1000:.1f} s')
     by = {}
@@ -143,6 +187,7 @@ def main(argv=None):
     print(f'pipelines made on the frame path: {sum(r.get("pso", 0) for r in rows):.0f}, {sum(r.get("make", 0) for r in rows) / 1000:.1f} s; draws with a linked (GPL) pipeline: {sum(r.get("hy", 0) for r in rows):.0f}')
     print(f'kept-result pipelines waited for: {sum(r.get("kept", 0) for r in rows) / 1000:.1f} s; pipeline states filled: {sum(r.get("pfill", 0) for r in rows) / 1000:.1f} s; '
           f'skipped draws: {sum(r.get("skip", 0) for r in rows):.0f} in {sum(1 for r in rows if r.get("skip", 0))} frames')   # PEANUTS
+    print('as a report says it (after the first minute): ' + (', '.join(f'{k}={v}' for k, v in summary(lines).items()) or 'no long frames'))   # 3DECKER-NX
     print(f'longest {a.top}:')
     for r in sorted(long_, key=lambda r: -r['fr'])[:a.top]:
         keys = ('gpu', 'span', 'pso', 'make', 'up', 'up_ms', 'fence', 'cpu', 'pcpu', 'majflt', 'file_ms', 'room', 'tlock', 'tlreg', 'pq', 'prep', 'prep_n', 'rec', 'enc', 'pw', 'rec_cpu', 'gw', 'gsl', 'gnat', 'place', 'give', 'lkr', 'lko', 'kept', 'pfill', 'skip')
