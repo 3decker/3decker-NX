@@ -10,6 +10,7 @@
 // Semantics follow the public Horizon kernel behavior (KConditionVariable / KAddressArbiter / KSynchronization of Atmosphère mesosphère).
 // All waits hang on one global lock G, with one condition variable per thread; correctness first, performance to be measured later.
 #include "dm.h"
+#include "cv_handoff.h"   // 3DECKER-NX
 #include <errno.h>
 #include <sched.h>
 #include <signal.h>
@@ -113,6 +114,7 @@ typedef struct thr {
     const uint32_t *whs; int whn;   // WaitSynchronization's handle array (guest memory, valid while the thread waits there): a signal wakes only waiters that hold the signalled object
     int ctx_ok; uint64_t ctx_x[29], ctx_fp, ctx_lr, ctx_sp, ctx_pc; uint32_t ctx_pstate, ctx_fpcr, ctx_fpsr; __uint128_t ctx_v[32];
     pthread_cond_t pcv;
+    uint32_t cvh;              // 3DECKER-NX: DM_CV_HANDOFF: the thread this one's last signal on the switch's key woke (its handle), until this one's next unlock
     uint32_t woke_by;          // the guest thread whose wake() ended the current wait (its handle; 0 = a host thread or a timeout)
     uint64_t gw_ns, gw_max_ns; uint32_t gw_max_by; int gw_max_kind;
     uint64_t gsl_ns, gnat_ns, gnat_t0;   // time in SleepThread's sleeps and in native HLE waits (dm_thread_native_wait) since the last dm_guest_wait_take   // time blocked in guest waits since the last dm_guest_wait_take, and the longest one (who ended it, its kind)
@@ -590,6 +592,30 @@ static inline uint64_t ld64(uint64_t a) { return __atomic_load_n((uint64_t *)a, 
 static inline void st32(uint64_t a, uint32_t v) { __atomic_store_n((uint32_t *)a, v, __ATOMIC_SEQ_CST); }
 static inline int cas32(uint64_t a, uint32_t *exp, uint32_t v) { return __atomic_compare_exchange_n((uint32_t *)a, exp, v, 0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST); }
 
+// 3DECKER-NX begin: DM_CV_HANDOFF (cv_handoff.h)
+static cv_handoff g_cvh; static uint64_t g_cvh_key;   // the key's address: main's base and the offset, found at the first signal (under G)
+static int cvh_is_key(uint64_t key) {
+    if (!g_cvh.off) return 0;
+    if (!g_cvh_key) for (int i = 0; i < g_nmod; i++) if (!strcmp(g_mod[i].name, "main") && g_cvh.off < g_mod[i].size) g_cvh_key = (uint64_t)(uintptr_t)g_mod[i].base + g_cvh.off;
+    return key == g_cvh_key;
+}
+// After the unlock behind such a signal: stand until the woken thread blocks. Its record may be freed while G is let go, so it is looked up again each time.
+// The first 16 are logged with what the woken thread did, so a report tells whether the switch reached the case it is for
+static void cvh_wait(thr_t *me) {
+    static int n; uint32_t h = me->cvh; me->cvh = 0;
+    pthread_mutex_lock(&G);
+    uint64_t t0 = now_ns(), d = 0; thr_t *w;
+    for (;;) { w = h_peek(h, O_THREAD); d = now_ns() - t0;
+        if (!cv_handoff_hold(&g_cvh, w && !w->exited && thr_runnable(w), d)) break;
+        main_handoff_wait(me, w); }
+    int k = w ? w->wkind : -1; uint64_t a = k == 1 ? w->waddr : k == 2 ? w->wkey : 0; int say = n < 16 ? ++n : 0;
+    pthread_mutex_unlock(&G);
+    if (say) { module_t *m = a ? module_of((void *)(uintptr_t)a) : NULL;
+        LOG("DM_CV_HANDOFF: %#x woke %#x and stood %.3f ms: it %s %s%s%#llx", me->handle, h, d / 1e6,
+            k == 1 ? "waits for the lock" : k == 2 ? "waits for the condition" : k > 0 ? "waits" : k < 0 ? "is gone" : d >= g_cvh.cap_ns ? "still runs, the time is up" : "stopped running",
+            m ? m->name : "", m ? "+" : "", (unsigned long long)(m ? a - (uint64_t)(uintptr_t)m->base : a)); }
+}
+// 3DECKER-NX end
 // Release the lock at addr: hand it to the first thread waiting on it, or clear it to zero (holding G)
 static void lock_handoff(uint64_t addr) {
     thr_t *w = pick(1, addr); int more = 0;
@@ -1118,8 +1144,11 @@ uint32_t svc_thread_main_init(void) {
 #else
     { const char *e = getenv("DM_MAIN_HANDOFF_NOTIFY"); g_main_handoff_notify = e && atoi(e); }   // PEANUTS
 #endif
+    { const char *e = getenv("DM_CV_HANDOFF");   // 3DECKER-NX
+      if (cv_handoff_parse(e, &g_cvh)) LOG("DM_CV_HANDOFF: a signal on main+%#llx stands until the thread it woke blocks, at most %llu us", (unsigned long long)g_cvh.off, (unsigned long long)(g_cvh.cap_ns / 1000));
+      else if (e && *e) LOG("[RED] DM_CV_HANDOFF=%s is not <offset of main>[,<us>]: off", e); }
+    if (g_main_handoff_notify || g_cvh.off) wait_cv_init(&g_main_handoff_cv);   // 3DECKER-NX: cvh_wait stands on it too
     if (g_main_handoff_notify) {
-        wait_cv_init(&g_main_handoff_cv);
         LOG("guest threads: notified same-core handoffs (DM_MAIN_HANDOFF_NOTIFY=1)");
     }
     pause_install();
@@ -1782,6 +1811,7 @@ int svc_thread(int num, uint64_t *regs) {
         hme->hist[k].by = hme->woke_by; hme->hist[k].svc = (uint16_t)num; hme->hist[k].n = (uint16_t)(hme->nmade - hn0);
     }
     thr_t *me = pthread_getspecific(g_keythr);
+    if (num == 0x1B && me && me->cvh) cvh_wait(me);   // 3DECKER-NX: DM_CV_HANDOFF
     // The default path hands off only after a wake. The optional broader mode
     // also checks peers that were already runnable, without serializing every
     // game's SVCs behind unrelated busy workers by default.
@@ -1966,7 +1996,8 @@ static int svc_thread_impl(int num, uint64_t *regs) {
     case 0x1D: {  // SignalProcessWideKey(x0 condition key, w1 count, <=0 all)
         uint64_t key = regs[0]; int cnt = (int)regs[1], n = 0;
         pthread_mutex_lock(&G);
-        for (thr_t *w; (cnt <= 0 || n < cnt) && (w = pick(2, key)); n++) lock_acquire_for(w, w->waddr, w->wtag);   // In kernel order; once turned into a lock wait or woken it is no longer kind 2
+        int cvh = cvh_is_key(key);   // 3DECKER-NX: DM_CV_HANDOFF
+        for (thr_t *w; (cnt <= 0 || n < cnt) && (w = pick(2, key)); n++) { if (cvh) cur()->cvh = w->handle; lock_acquire_for(w, w->waddr, w->wtag); }   // In kernel order; once turned into a lock wait or woken it is no longer kind 2
         int left = 0; for (thr_t *w = g_wait; w; w = w->next) if (w->wkind == 2 && w->wkey == key) { left = 1; break; }
         if (!left) st32(key, 0);
         pthread_mutex_unlock(&G);
