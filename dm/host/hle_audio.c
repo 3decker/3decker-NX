@@ -239,7 +239,7 @@ static int aa_feed_grow(struct aa_out *o) {
 static void aa_take(struct aa_out *o, uint8_t *dst, uint64_t frames) {
     aout *a = o->a;
     const int fon = atomic_load_explicit(&o->fon, memory_order_acquire);
-    if (fon != 1) { pull_device(a, dst, frames * 2 * o->ch); if (fon == 2) atomic_store_explicit(&o->fon, 1, memory_order_release); return; }   // 3DECKER-NX: 2, the last time
+    if (fon != 1) { pull_device(a, dst, frames * 2 * o->ch); if (fon == 2) { int two = 2; atomic_compare_exchange_strong(&o->fon, &two, 1); } return; }   // 3DECKER-NX: 2, the last time (only from 2: a stop meanwhile set 0, and a 1 over it would leave a ring nobody fills)
     uint32_t rh = atomic_load_explicit(&o->rh, memory_order_relaxed), rt = atomic_load_explicit(&o->rt, memory_order_acquire), n = rt - rh;
     if (n > frames) n = (uint32_t)frames;
     for (uint32_t i = 0; i < n; i++) memcpy(dst + (size_t)i * 2 * o->ch, o->ring + (size_t)((rh + i) & (FEED_RING - 1)) * o->ch, 2u * o->ch);

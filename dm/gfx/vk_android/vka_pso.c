@@ -1205,6 +1205,15 @@ static opt_job *g_opt_head, **g_opt_tail = &g_opt_head; static pthread_mutex_t g
 static _Atomic uint64_t g_opt_waiting;   // PEANUTS: _Atomic so pf_main yields to opt_main
 static _Atomic int g_as_depth;   // PEANUTS: the asynchronous queue's depth (defined with the queue, below), for opt_main
 static uint64_t cq_threshold(void);   // 3DECKER-NX: the compute lane's "little memory" (cq_main), for opt_main
+// 3DECKER-NX: gate_enter for a background build, with the memory read again once inside (the wait for the gate can take seconds): under the floor it leaves the gate, so the
+// frame's compiles pass, and comes back when there is memory. g: its pipeline, which goes on if the frame waits for it (NULL: none can)
+static int gate_enter_mem(int frame, int heavy, uint64_t thr, const gval *g) {
+    for (;;) {
+        int tok = gate_enter(frame, heavy);
+        if (!vklm_starved(mem_avail_mb(), thr) || (g && __atomic_load_n(&g->ask, __ATOMIC_RELAXED) == VKLM_URGENT)) return tok;
+        gate_leave(tok); usleep(250000); pause_point();
+    }
+}
 static void *opt_main(void *a) {
     (void)a; pthread_setname_np(pthread_self(), "vk-psopt"); vka_fp_host("vk-psopt"); vka_perf_bg_thread();   // 3DECKER-NX: the background ADPF session (DM_VK_ADPF_BG)
     // Under the game's threads, as the prewarm and asynchronous threads: nothing waits for an optimized pipeline (its linked one draws meanwhile). Before 2026-11-10 it kept
@@ -1220,11 +1229,15 @@ static void *opt_main(void *a) {
         pthread_mutex_unlock(&g_opt_mu);
         const vka_shader *pre = j->sh[7] ? j->sh[7] : j->sh[0];
         uint64_t key = pre ? pre->key : (j->sh[1] ? j->sh[1]->key : 0);
-        while (atomic_load(&g_as_depth) > 0) { usleep(2000); pause_point(); }   // PEANUTS: not while a draw waits for its pipeline (Turnip compiles one at a time)
-        // 3DECKER-NX: with hardly any memory left it waits (its linked pipeline draws), else, with little, 250 ms before each. While the compute lane waited for memory its queue
+        // PEANUTS: not while a draw waits for its pipeline (Turnip compiles one at a time). 3DECKER-NX: with little memory the lane's queue can last minutes, or stand still: 20 s of it at most
+        for (uint64_t w0 = now_ns(); atomic_load(&g_as_depth) > 0;) {
+            usleep(2000); pause_point();
+            if (thr && now_ns() - w0 > VKLM_OPT_LANE_MS * 1000000ull) { uint64_t av = mem_avail_mb(); if (av && av < thr) break; w0 = now_ns() - (VKLM_OPT_LANE_MS - 1000) * 1000000ull; }
+        }
+        // 3DECKER-NX: with hardly any memory left it waits (its linked pipeline draws), 5 s at most, else, with little, 250 ms before each; under the floor until memory is back (gate_enter_mem). While the compute lane waited for memory its queue
         // held this thread too (312 waiting in report #1071): now that the lane goes on, they must not all come at once
-        if (thr) { uint64_t av; while ((av = mem_avail_mb()) && av < thr / 3) { usleep(1000000); pause_point(); } if (av && av < thr) usleep(250000); }
-        int tok = gate_enter(0, gate_heavy(pre, j->sh[1]));   // speculative: its linked pipeline draws meanwhile
+        if (thr) { uint64_t av; for (int w = 0; (av = mem_avail_mb()) && av < thr / 3 && w < VKLM_OPT_MS; w += 1000) { usleep(1000000); pause_point(); } if (av && av < thr) usleep(250000); }
+        int tok = gate_enter_mem(0, gate_heavy(pre, j->sh[1]), thr, NULL);   // speculative: its linked pipeline draws meanwhile
         gate_hold(tok, key);
         pstate *P = malloc(sizeof *P);
         VkPipeline p = P && pstate_fill(P, j->sh, &j->lay, &j->k) ? full_pipeline(P, j->sh, " in the background") : VK_NULL_HANDLE;
@@ -3025,7 +3038,7 @@ static void *cq_main(void *a) {
         pause_point();
         int one, tok = -1; as_job *j = cq_take(thr, &one);
         pthread_mutex_lock(&g_mu); j->g->tid = gettid(); pthread_mutex_unlock(&g_mu);
-        if (one) { tok = gate_enter(1, gate_heavy(j->sh[5], NULL)); gate_hold(tok, j->sh[5]->key); }   // 3DECKER-NX: with little memory not beside another compile
+        if (one) { tok = gate_enter_mem(1, gate_heavy(j->sh[5], NULL), thr, j->g); gate_hold(tok, j->sh[5]->key); }   // 3DECKER-NX: with little memory not beside another compile
         uint64_t t0 = now_ns();
         cs_build(j->g, j->sh[5], &j->lay, j->um | j->sm | j->fm ? vka_shader_img_module(j->sh[5], j->um, j->sm, j->fm, j->h4, j->h2) : vka_shader_cs_module(j->sh[5]), j->um, j->sm, j->fm, j->h4, j->h2, 0, 1);   // PEANUTS: fmask / h4mask / h2mask (vka_spv_img_floatize)
         setpriority(PRIO_PROCESS, 0, 10);

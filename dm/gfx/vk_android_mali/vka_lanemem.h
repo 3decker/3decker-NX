@@ -6,7 +6,9 @@
 //  - the lane first waits for the memory to come back, VKLM_GRACE_MS at most;
 //  - then it builds one pipeline at a time and through the gate, so with no graphics compile beside it: never more compiles at once than the gate alone allows;
 //  - with a pause after each, longer when hardly any memory is left, so what a compile freed is given back before the next;
-//  - the pipelines the game asked for in the last second first, and one the frame itself waits for at once
+//  - the pipelines the game asked for in the last second first, and one the frame itself waits for at once;
+//  - under a floor (a quarter of the threshold) nothing starts until memory is back: Android is then near closing the game, and a skipped effect costs less than that. Only one
+//    the frame waits for still goes, after VKLM_GRACE_MS of the spell: the game would hang otherwise. The floor's size is a guess, no phone has measured it
 #ifndef VKA_LANEMEM_H
 #define VKA_LANEMEM_H
 #include <stdint.h>
@@ -16,6 +18,8 @@ enum { VKLM_FREE_MB = 1024,        // MemAvailable from which the lane builds be
        VKLM_GRACE_MS = 2000,       // how long a spell of little memory holds the lane before it builds one at a time
        VKLM_PAUSE_MS = 100,        // between two builds of such a spell ...
        VKLM_PAUSE_LOW_MS = 1000,   // ... and under a third of the threshold
+       VKLM_OPT_MS = 5000,         // the optimizer's wait before each of its builds under a third of the threshold ...
+       VKLM_OPT_LANE_MS = 20000,   // ... and for the lane's queue to end, with little memory
        VKLM_RECENT_MS = 1000 };    // a pipeline asked for this recently is one the game wants now
 #define VKLM_URGENT UINT64_MAX     // asked: the frame waits for it (a dispatch that is not skipped)
 
@@ -28,11 +32,15 @@ static inline uint64_t vklm_threshold(int64_t set, uint64_t total_mb) {
     uint64_t t = total_mb / VKLM_FREE_DIV;
     return total_mb && t < VKLM_FREE_MB ? t : VKLM_FREE_MB;
 }
+// Under this much nothing starts in the background (thr_mb 0: the player asked for no wait)
+static inline uint64_t vklm_floor(uint64_t thr_mb) { return thr_mb / 4; }
+static inline int vklm_starved(uint64_t avail_mb, uint64_t thr_mb) { return avail_mb && avail_mb < vklm_floor(thr_mb); }
 // avail_mb 0: not known, not held. urgent: the frame waits for one of the queue. VKLM_ONE sets busy: the caller calls vklm_done when that build ends
 static inline vklm_go vklm_next(vklm_state *s, uint64_t avail_mb, uint64_t thr_mb, int urgent, uint64_t now) {
     if (!thr_mb || !avail_mb || avail_mb >= thr_mb) { s->low_t0 = 0; return VKLM_FREE; }
     if (!s->low_t0) { s->low_t0 = now ? now : 1; }
     if (s->busy) return VKLM_WAIT;
+    if (vklm_starved(avail_mb, thr_mb) && !(urgent && now - s->low_t0 >= VKLM_GRACE_MS * 1000000ull)) return VKLM_WAIT;
     uint64_t pause = (avail_mb < thr_mb / 3 ? VKLM_PAUSE_LOW_MS : VKLM_PAUSE_MS) * 1000000ull;
     if (!urgent && (now - s->low_t0 < VKLM_GRACE_MS * 1000000ull || (s->last_end && now - s->last_end < pause))) return VKLM_WAIT;
     s->busy = 1;

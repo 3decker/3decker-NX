@@ -35,8 +35,9 @@ int main(void) {
     // report #1071: 435 MiB free of 7213, 128 compute pipelines waiting. Before: none, ever
     m = play(435, 901, 128, 150, 60000, &most); CHECK(m == 128 && most == 1, "435 MiB: %d of 128 in 60 s, %d at once", m, most);
     printf("lane: 435 of 7213 MiB free: %d of 128 pipelines of 150 ms in 60 s, %d at once\n", m, most);
-    m = play(120, 901, 128, 150, 60000, &most); CHECK(m > 30 && m < 60 && most == 1, "120 MiB: %d in 60 s, %d at once", m, most);
-    printf("lane: 120 of 7213 MiB free: %d of 128 pipelines of 150 ms in 60 s, %d at once\n", m, most);
+    m = play(120, 901, 128, 150, 60000, &most); CHECK(m == 0, "120 MiB, under the floor: %d started", m);
+    m = play(260, 901, 128, 150, 60000, &most); CHECK(m > 30 && m < 60 && most == 1, "260 MiB: %d in 60 s, %d at once", m, most);
+    printf("lane: 260 of 7213 MiB free: %d of 128 pipelines of 150 ms in 60 s, %d at once\n", m, most);
     m = play(3000, 1024, 128, 150, 60000, &most); CHECK(m == 128 && most == 2, "enough: both threads (%d, %d)", m, most);
     m = play(100, 0, 8, 150, 5000, &most); CHECK(m == 8 && most == 2, "mem=0: never held (%d, %d)", m, most);
     m = play(0, 1024, 8, 150, 5000, &most); CHECK(m == 8 && most == 2, "not known: not held (%d, %d)", m, most);
@@ -50,7 +51,15 @@ int main(void) {
     vklm_done(&s, 5300 * MS);
     CHECK(vklm_next(&s, 400, 900, 0, 5350 * MS) == VKLM_WAIT && vklm_next(&s, 400, 900, 1, 5350 * MS) == VKLM_ONE, "the frame's does not pause");
     vklm_done(&s, 5400 * MS);
-    CHECK(vklm_next(&s, 200, 900, 0, 6300 * MS) == VKLM_WAIT && vklm_next(&s, 200, 900, 0, 6400 * MS) == VKLM_ONE, "hardly any memory: 1 s apart");
+    CHECK(vklm_next(&s, 250, 900, 0, 6300 * MS) == VKLM_WAIT && vklm_next(&s, 250, 900, 0, 6400 * MS) == VKLM_ONE, "hardly any memory: 1 s apart");
+    vklm_done(&s, 6500 * MS);
+
+    // under the floor nothing starts, but the frame's after the grace; and it goes on when memory is back over it
+    CHECK(vklm_floor(900) == 225 && vklm_starved(224, 900) && !vklm_starved(225, 900) && !vklm_starved(0, 900) && !vklm_starved(10, 0), "the floor");
+    CHECK(vklm_next(&s, 200, 900, 0, 600000 * MS) == VKLM_WAIT, "under the floor, however long");
+    CHECK(vklm_next(&s, 300, 900, 0, 600050 * MS) == VKLM_ONE, "back over it");
+    vklm_state u = {0};
+    CHECK(vklm_next(&u, 100, 900, 1, 1000 * MS) == VKLM_WAIT && vklm_next(&u, 100, 900, 1, 3000 * MS) == VKLM_ONE, "the frame's under the floor: 2 s, then it goes");
 
     // the order: the frame's, then what the game asks for now, then the cheapest; with memory as before (the cheapest)
     uint64_t now = 100000 * MS;
