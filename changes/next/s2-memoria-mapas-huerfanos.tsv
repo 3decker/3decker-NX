@@ -1,0 +1,9 @@
+games	*switch2
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	-
+es	Con el driver del sistema de Qualcomm, los juegos de Switch 2 también liberan la memoria de video que ya habían soltado. Es el mismo arreglo que ya tenían los de Switch 1. Falta confirmarlo en un teléfono.
+pt	Com o driver do sistema da Qualcomm, os jogos de Switch 2 também liberam a memória de vídeo que já tinham soltado. É a mesma correção que os de Switch 1 já tinham. Falta confirmar em um celular.
+en	With Qualcomm's system driver, Switch 2 games also free the video memory they had already released. It is the same fix Switch 1 games already had. Not confirmed on a phone yet.
+source	s2/dm/gfx/vk_android/vka_orphan.h (as dm/gfx/vk_android)

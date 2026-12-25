@@ -20,6 +20,8 @@
 #include <stdlib.h>
 #include <time.h>
 #include <unistd.h>
+#include "vka_auto.h"          // VKA_DRV_TURNIP
+#include "vka_sparsesplit.h"   // 3DECKER-NX: a batch in pieces
 
 int plat_maps_count(int *max);                // dm/host/plat
 #define TILE 65536u
@@ -271,15 +273,22 @@ static int free_mb(void) {   // MemFree in MiB, -1 when not known
 }
 static double mono_ms(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1e3 + t.tv_nsec / 1e6; }
 static int g_room_mb = -1, g_room_ms;   // (under g_ks)
-static double room_wait(int *first, int *last) {   // the ms waited; the free memory found and left
+static double room_wait(int *first, int *last, double spent) {   // the ms waited; the free memory found and left. spent: ms already waited for the same batch (its earlier pieces)
     if (g_room_mb < 0) { const char *e = getenv("DM_VK_SPARSE_ROOM_MB"), *m = getenv("DM_VK_SPARSE_ROOM_MS"); g_room_ms = m && *m ? atoi(m) : 400; g_room_mb = e && *e ? atoi(e) : 80; if (g_room_mb < 0) g_room_mb = 0; }
     *first = *last = free_mb();
-    if (!g_room_mb || *first < 0 || *first >= g_room_mb) return 0;
+    if (!g_room_mb || *first < 0 || *first >= g_room_mb || spent >= g_room_ms) return 0;
     double t0 = mono_ms(), t = 0;
-    while (*last >= 0 && *last < g_room_mb && t < g_room_ms) { usleep(4000); *last = free_mb(); t = mono_ms() - t0; }
+    while (*last >= 0 && *last < g_room_mb && spent + t < g_room_ms) { usleep(4000); *last = free_mb(); t = mono_ms() - t0; }
     static double total; static uint32_t n; total += t;
     if (++n <= 4 || !(n & (n - 1))) VLOG("sparse bind batch: %d MiB of memory free, waited %.0f ms, now %d MiB (%u batches waited, %.0f ms in all; DM_VK_SPARSE_ROOM_MB)", *first, t, *last, n, total);
     return t;
+}
+// 3DECKER-NX: the most binds of one vkQueueBindSparse (vka_sparsesplit.h). DM_VK_SPARSE_SPLIT=<n>; 0 = the whole batch at once, as before. By default 128 on Turnip, whose KGSL
+// backend is where a batch of 1,024 lost the device (Mario Kart World, about 1 start in 11), and whole batches on other drivers
+static uint32_t split_max(void) {
+    static int v = -1;
+    if (v < 0) { const char *e = getenv("DM_VK_SPARSE_SPLIT"); v = e && *e ? atoi(e) : V.driver_id == VKA_DRV_TURNIP ? 128 : 0; if (v < 0) v = 0; }
+    return (uint32_t)v;
 }
 
 // Before a submission of the replay or of an upload batch (caller holds V.qmu): the pending binds to the queue, and the wait the submission adds for the last bind batch
@@ -315,35 +324,57 @@ void vks_queue_locked(uint32_t *nw, VkSemaphore *ws, uint64_t *wv, VkPipelineSta
         if (ii && oi && ib && ob && bu && bb) {
             // Everything handed to the queue before: an empty submission signals g_sig + 1 once all of it (and the batch before, which it waits for: a timeline's values are
             // signalled in order) is done. vkQueueBindSparse does not wait for earlier submissions by itself, and replay parts and upload batches do not all signal V.tl
-            int room0, room1; room_wait(&room0, &room1);
-            uint64_t pre = g_sig + 1, n = pre + 1; int err = 0;
+            int room0, room1, room = -1; double waited = room_wait(&room0, &room1, 0);
+            uint64_t pre = g_sig + 1; int err = 0;
             VkPipelineStageFlags pst = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT;
             VkTimelineSemaphoreSubmitInfo pti = {VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO, .waitSemaphoreValueCount = g_sig ? 1 : 0, .pWaitSemaphoreValues = &g_sig,
                                                  .signalSemaphoreValueCount = 1, .pSignalSemaphoreValues = &pre};
             VkSubmitInfo psi = {VK_STRUCTURE_TYPE_SUBMIT_INFO, .pNext = &pti, .waitSemaphoreCount = g_sig ? 1 : 0, .pWaitSemaphores = &g_stl, .pWaitDstStageMask = &pst,
                                 .signalSemaphoreCount = 1, .pSignalSemaphores = &g_stl};
             VkResult r = vk.vkQueueSubmit(V.q, 1, &psi, VK_NULL_HANDLE);
+            // 3DECKER-NX begin: the binds in pieces (vka_sparsesplit.h), each waiting for the value before it and signalling the next. V.qmu is held throughout, so nothing
+            // is submitted between them. A piece on the queue is done with (its binds leave the pending ones); after a failure the rest wait for the next submission
+            const int submitted = !r; const uint32_t total[VKSS_KINDS] = {g_npb, g_npo, g_npi}, max = split_max();
+            uint32_t done = 0, np = 0, k = 0; vkss_piece pc = {0};
             if (!r) {
                 g_sig = pre;
-                ni = 0; for (uint32_t i = 0; i < g_npi; i++) { ib[i] = g_pi[i].b; if (!i || g_pi[i].s != g_pi[i - 1].s) { ii[ni].image = g_pi[i].s->img; ii[ni].pBinds = &ib[i]; ni++; } ii[ni - 1].bindCount++; }
-                no = 0; for (uint32_t i = 0; i < g_npo; i++) { ob[i] = g_po[i].b; if (!i || g_po[i].s != g_po[i - 1].s) { oi[no].image = g_po[i].s->img; oi[no].pBinds = &ob[i]; no++; } oi[no - 1].bindCount++; }
-                nbuf = 0; for (uint32_t i = 0; i < g_npb; i++) { bb[i] = g_pb[i].b; if (!i || g_pb[i].buf != g_pb[i - 1].buf) { bu[nbuf].buffer = g_pb[i].buf; bu[nbuf].pBinds = &bb[i]; nbuf++; } bu[nbuf - 1].bindCount++; }
-                VkTimelineSemaphoreSubmitInfo ti = {VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO, .waitSemaphoreValueCount = 1, .pWaitSemaphoreValues = &pre, .signalSemaphoreValueCount = 1, .pSignalSemaphoreValues = &n};
-                VkBindSparseInfo bi = {VK_STRUCTURE_TYPE_BIND_SPARSE_INFO, .pNext = &ti, .waitSemaphoreCount = 1, .pWaitSemaphores = &g_stl, .bufferBindCount = nbuf, .pBufferBinds = bu, .imageOpaqueBindCount = no, .pImageOpaqueBinds = oi,
-                                       .imageBindCount = ni, .pImageBinds = ii, .signalSemaphoreCount = 1, .pSignalSemaphores = &g_stl};
-                errno = 0; r = vk.vkQueueBindSparse(V.q, 1, &bi, VK_NULL_HANDLE); err = errno;
+                for (uint32_t i = 0; i < g_npi; i++) ib[i] = g_pi[i].b;
+                for (uint32_t i = 0; i < g_npo; i++) ob[i] = g_po[i].b;
+                for (uint32_t i = 0; i < g_npb; i++) bb[i] = g_pb[i].b;
+                while ((k = vkss_next(total, done, max, &pc))) {
+                    if (np) waited += room_wait(&room0, &room1, waited);
+                    room = room1;
+                    const uint32_t i0 = pc.at[VKSS_IMG], i1 = i0 + pc.n[VKSS_IMG], o0 = pc.at[VKSS_OPQ], o1 = o0 + pc.n[VKSS_OPQ], b0 = pc.at[VKSS_BUF], b1 = b0 + pc.n[VKSS_BUF];
+                    ni = 0; for (uint32_t i = i0; i < i1; i++) { if (i == i0 || g_pi[i].s != g_pi[i - 1].s) ii[ni++] = (VkSparseImageMemoryBindInfo){.image = g_pi[i].s->img, .pBinds = &ib[i]}; ii[ni - 1].bindCount++; }
+                    no = 0; for (uint32_t i = o0; i < o1; i++) { if (i == o0 || g_po[i].s != g_po[i - 1].s) oi[no++] = (VkSparseImageOpaqueMemoryBindInfo){.image = g_po[i].s->img, .pBinds = &ob[i]}; oi[no - 1].bindCount++; }
+                    nbuf = 0; for (uint32_t i = b0; i < b1; i++) { if (i == b0 || g_pb[i].buf != g_pb[i - 1].buf) bu[nbuf++] = (VkSparseBufferMemoryBindInfo){.buffer = g_pb[i].buf, .pBinds = &bb[i]}; bu[nbuf - 1].bindCount++; }
+                    const uint64_t from = g_sig, n = from + 1;
+                    VkTimelineSemaphoreSubmitInfo ti = {VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO, .waitSemaphoreValueCount = 1, .pWaitSemaphoreValues = &from, .signalSemaphoreValueCount = 1, .pSignalSemaphoreValues = &n};
+                    VkBindSparseInfo bi = {VK_STRUCTURE_TYPE_BIND_SPARSE_INFO, .pNext = &ti, .waitSemaphoreCount = 1, .pWaitSemaphores = &g_stl, .bufferBindCount = nbuf, .pBufferBinds = bu, .imageOpaqueBindCount = no, .pImageOpaqueBinds = oi,
+                                           .imageBindCount = ni, .pImageBinds = ii, .signalSemaphoreCount = 1, .pSignalSemaphores = &g_stl};
+                    errno = 0; r = vk.vkQueueBindSparse(V.q, 1, &bi, VK_NULL_HANDLE); err = errno;
+                    if (r) break;
+                    g_sig = g_sval = n; done += k; np++;
+                    for (uint32_t i = i0; i < i1; i++) g_pi[i].s->last = n;
+                    for (uint32_t i = o0; i < o1; i++) g_po[i].s->last = n;
+                }
             }
+            const int after = r ? free_mb() : -1;   // (before vka_device_lost, which takes its time)
             if (r == VK_ERROR_DEVICE_LOST) vka_device_lost("a sparse bind batch");   // (it takes neither lock)
-            if (r) { static _Atomic int k; int maxmaps = 0, maps = plat_maps_count(&maxmaps); if (atomic_fetch_add(&k, 1) < 8) VRED("sparse bind batch of %u tile, %u tail and %u buffer binds: %s %d (errno %d, %d MiB of memory free, %d of %d memory maps; kept for the next submission; what is uploaded into those tiles until then is lost until the game writes them again)",
-                                                                                  g_npi, g_npo, g_npb, g_sig == pre ? "vkQueueBindSparse" : "the submission before it", r, err, free_mb(), maps, maxmaps); }
-            else {
-                g_sig = g_sval = n; g_nbatch++; g_nbinds += g_npi + g_npo + g_npb;
-                for (uint32_t i = 0; i < g_npi; i++) g_pi[i].s->last = n;
-                for (uint32_t i = 0; i < g_npo; i++) g_po[i].s->last = n;
-                for (uint32_t i = 0; i < g_nrel; i++) slot_give(g_rel[i], n);   // reused only by a later batch, which runs after this one
-                g_npi = g_npo = g_npb = g_nrel = 0;
-                blocks_trim();
+            // (errno: what the driver left there. Mesa logs a lost device after the call that failed, which can change it: it is not the kernel's answer for sure)
+            if (r) { static _Atomic int logs; int maxmaps = 0, maps = plat_maps_count(&maxmaps); if (atomic_fetch_add(&logs, 1) < 8) VRED("sparse bind batch of %u tile, %u tail and %u buffer binds: %s %d (errno %d, piece %u of %u binds after %u on the queue; %d MiB of memory free just before it, %d after, %.0f ms waited; %d of %d memory maps; the rest kept for the next submission; what is uploaded into those tiles until then is lost until the game writes them again)",
+                                                                                  total[VKSS_IMG], total[VKSS_OPQ], total[VKSS_BUF], submitted ? "vkQueueBindSparse" : "the submission before it", r, err, np + 1, k, done, room, after, waited, maps, maxmaps); }
+            if (done) {
+                g_nbatch += np; g_nbinds += done;
+                if (vkss_next(total, done, 0, &pc)) {   // a piece failed after others went through: at[] is what each array has on the queue
+                    vkss_drop(g_pb, &g_npb, pc.at[VKSS_BUF], sizeof *g_pb); vkss_drop(g_po, &g_npo, pc.at[VKSS_OPQ], sizeof *g_po); vkss_drop(g_pi, &g_npi, pc.at[VKSS_IMG], sizeof *g_pi);
+                } else {
+                    for (uint32_t i = 0; i < g_nrel; i++) slot_give(g_rel[i], g_sval);   // once every unbind is on the queue: reused only by a later batch, which runs after this one
+                    g_npi = g_npo = g_npb = g_nrel = 0;
+                    blocks_trim();
+                }
             }
+            // 3DECKER-NX end
         } else VRED_ONCE("sparse bind batch not built (no memory): the binds wait for the next submission");
         free(ii); free(oi); free(ib); free(ob); free(bu); free(bb);
     }

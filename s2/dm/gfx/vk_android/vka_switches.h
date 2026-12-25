@@ -288,6 +288,7 @@
     X(DM_VK_LOOP_GUARD,          1, restart, shader, "", 0, "1: the compute shaders named for a game leave their loops after a number of turns; 0: none; 2: every compute shader") \
     X(DM_VK_LOW_RAM,             -1, restart, mem, "", 0, "0 / 1: the profile's low-RAM keys (low_ram_place_part_mb, low_ram_img_cache_max_mb, low_ram_app_pool_mb,...") \
     X(DM_VK_LRZ_TOUCH,           0, live, draw, "", 0, "1: before a render pass with a depth image, the depth image the pass before used is read and written back one...") \
+    X(DM_VK_MAP_ORPHANS,         1, restart, mem, "", 0, "0: the CPU maps Qualcomm's driver leaves behind after vkFreeMemory stay, with their memory") \
     X(DM_VK_MAPS,                1, restart, mem, "", 0, "0: the memory maps thread is not started: no count of /proc/self/maps, no memory maps: lines, no coarser...") \
     X(DM_VK_MAPS_BUDGET,         VKS_AT_USE, live, mem, "", 0, "=<percent>: the share of vm.max_map_count from which placed segments split by write protection get their CPU...") \
     X(DM_VK_MAPS_CACHE,          1, live, mem, "", 0, "placing and giving back memory pools take the page protections from a snapshot of /proc/self/maps, read again...") \
@@ -508,6 +509,7 @@
     X(DM_VK_SPARSE_LEVELS,       VKS_AT_USE, env, tex, "", 0, "=0: makes every sampled texture of a sparse pool an image at its full size, as before, instead of an image of...") \
     X(DM_VK_SPARSE_RES,          VKS_AT_USE, env, tex, "", 0, "=0: makes large sampled textures of sparse pools dense images again instead of sparse residency images bound...") \
     X(DM_VK_SPARSE_RES_MB,       32.0, live, tex, "", 0, "=<MiB>: the size from which a sampled sparse-pool texture's image (from its base level) is a sparse residency...") \
+    X(DM_VK_SPARSE_SPLIT,        VKS_AT_USE, restart, tex, "", 0, "=<n>: the most binds one vkQueueBindSparse takes (default 128 on Turnip, whole batches elsewhere; 0: whole...") \
     X(DM_VK_SPEC_FOLD,           1, restart, shader, "", 0, "0: leaves task and mesh shaders' specialization constants as they are (a VkSpecializationInfo) instead of...") \
     X(DM_VK_SPEC_MAPS_PCT,       VKS_AT_USE, live, pso, "", 0, "=<n>: speculative pipeline compiles (prewarm, optimizer) wait while the memory maps are at n % of...") \
     X(DM_VK_SPV_DIR,             VKS_AT_USE, env, host, "", 0, "(read outside vk_android) =<dir> t_android_spvpatch: runs the vertex input retype rewrite on every .spv module there and checks them") \

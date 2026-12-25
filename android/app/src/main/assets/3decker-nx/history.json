@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "1.8.3",
+   "date": "-"
+  },
+  {
    "version": "1.8.2",
    "date": "2026-12-25"
   },
@@ -2632,6 +2636,42 @@
   }
  },
  "entries": [
+  {
+   "id": "1.8.3-s2-memoria-mapas-huerfanos",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con el driver del sistema de Qualcomm, los juegos de Switch 2 también liberan la memoria de video que ya habían soltado. Es el mismo arreglo que ya tenían los de Switch 1. Falta confirmarlo en un teléfono.",
+    "pt": "Com o driver do sistema da Qualcomm, os jogos de Switch 2 também liberam a memória de vídeo que já tinham soltado. É a mesma correção que os de Switch 1 já tinham. Falta confirmar em um celular.",
+    "en": "With Qualcomm's system driver, Switch 2 games also free the video memory they had already released. It is the same fix Switch 1 games already had. Not confirmed on a phone yet."
+   }
+  },
+  {
+   "id": "1.8.3-0400C3F00006E000-texturas-por-partes",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "0400C3F00006E000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un cierre al cargar con poca memoria libre debería ser menos probable: la app entrega las texturas grandes al driver de GPU en partes más pequeñas. Pasaba en alrededor de 1 de cada 11 inicios. Falta confirmarlo en un teléfono.",
+    "pt": "Um fechamento ao carregar com pouca memória livre deve ser menos provável: o app entrega as texturas grandes ao driver da GPU em partes menores. Acontecia em cerca de 1 de cada 11 inícios. Falta confirmar em um celular.",
+    "en": "A close while loading with little free memory should be less likely: the app hands large textures to the GPU driver in smaller parts. It happened at about 1 start in 11. Not confirmed on a phone yet."
+   }
+  },
   {
    "id": "1.8.2-unreal-hilos-hueco-ocupado",
    "version": "1.8.2",

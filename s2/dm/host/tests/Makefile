@@ -577,6 +577,18 @@ $(B)/t_android_imgmem: t_android_imgmem.c $(VKA)/vka_extents.h $(VKA)/vka_imgspa
 $(B)/t_android_hwm: t_android_hwm.c $(VKA)/vka_hwm.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_hwm.c
 
+# 3DECKER-NX: which CPU maps left behind by the driver after vkFreeMemory the host unmaps (vka_orphan.h; vka_mem.c orphan_drop), and a sparse bind batch in pieces
+# (vka_sparsesplit.h; vka_sparse.c vks_queue_locked). Built with run; android-mem2 builds and runs both
+run: android-mem2
+.PHONY: android-mem2
+android-mem2: $(B)/t_android_orphan $(B)/t_android_sparsesplit
+	$(B)/t_android_orphan
+	$(B)/t_android_sparsesplit
+$(B)/t_android_orphan: t_android_orphan.c $(VKA)/vka_orphan.h $(VKA)/vka_mapbudget.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -o $@ t_android_orphan.c
+$(B)/t_android_sparsesplit: t_android_sparsesplit.c $(VKA)/vka_sparsesplit.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -o $@ t_android_sparsesplit.c
+
 # Zero-shared image memory's bookkeeping (vka_zshare.h; vka_imgmem.c vka_imem_bind_zero, vka_tex.c img_own)
 $(B)/t_android_zshare: t_android_zshare.c $(VKA)/vka_zshare.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_zshare.c
