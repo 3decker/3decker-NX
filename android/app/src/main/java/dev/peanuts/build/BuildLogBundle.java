@@ -380,6 +380,7 @@ public final class BuildLogBundle {
             case 14: return "freezer";
             case 15: return "package_state_change";
             case 16: return "package_updated";
+            case 17: return "memory_limiter";   // 3DECKER-NX: Android 17 QPR2
             default: return "unknown";
         }
     }
@@ -396,6 +397,7 @@ public final class BuildLogBundle {
             case 10: return "Stopped from the system (Force stop, a reinstall or adb).";
             case 11: return "Stopped by the user from the system.";
             case 16: return "The app was updated.";
+            case 17: return "Android ended it: the app went over its memory limit.";
             case 9: return "Android ended it for using too many resources.";
             case 14: return "Ended while frozen in the background.";
             default: return "";

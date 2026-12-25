@@ -59,7 +59,7 @@ public final class BuildWatch {
     /** What {@link Watch#verdict} finds */
     static final int NONE = 0, GONE = 1, HANG = 2, STALL = 3;
     /** ApplicationExitInfo.REASON_* (the values Android documents), mirrored so this class needs no Android */
-    static final int SIGNALED = 2, LOW_MEMORY = 3, CRASH = 4, CRASH_NATIVE = 5, ANR = 6;
+    static final int SIGNALED = 2, LOW_MEMORY = 3, CRASH = 4, CRASH_NATIVE = 5, ANR = 6, OTHER = 13, MEMORY_LIMITER = 17;
     /** The test file of a build with the fake engine (-PnxPackEngine=fake): the hang time in seconds, so a test on a phone need not wait half an hour */
     static final String TEST_FILE = "test-hang-seconds";
     /** The name of the thread the import's native calls run on (BuildService.stepImport). Linux gives a thread's name to the threads it starts, so the
@@ -355,6 +355,11 @@ public final class BuildWatch {
     }
 
     /** A process's end in the player's words ("it crashed"), "" when Android's record says nothing a player can use */
+    static String endWords(int reason, String desc) {
+        if (reason == MEMORY_LIMITER || reason == OTHER && desc != null && desc.contains("MemoryLimiter")) return "it went over the memory Android allows one app";   // 3DECKER-NX: ExitNotice.memoryLimiter
+        return endWords(reason);
+    }
+
     static String endWords(int reason) {
         switch (reason) {
             case CRASH:

@@ -187,7 +187,8 @@ final class LogDigest {
     static final Pattern HOST_LIB = Pattern.compile("nxhost|nxlaunch|dmhost|^Java_|^JNI_", FLAGS);
     static final Pattern DRIVER_LIB = Pattern.compile("(?i)vulkan|freedreno|turnip|adreno|gsl|glnext|vklayer|mali|xclipse|sgpu|^vk[A-Z]", FLAGS);
     private static final String[] REASON_NAMES = {"unknown", "exit_self", "signaled", "low_memory", "crash", "crash_native", "anr", "initialization_failure", "permission_change",
-            "excessive_resource_usage", "user_requested", "user_stopped", "dependency_died", "other", "freezer", "package_state_change", "package_updated"};
+            "excessive_resource_usage", "user_requested", "user_stopped", "dependency_died", "other", "freezer", "package_state_change", "package_updated",
+            "memory_limiter"};
 
     static boolean errorLine(String line) {
         return (line.contains("[RED]") || line.contains("FATAL") || line.contains("CRASH") || line.contains("terminating") || line.contains("Abort") || line.contains("Fatal"))
@@ -418,6 +419,7 @@ final class LogDigest {
         String st = rec.get("state");
         String d = lower(desc);
         int gpu = firstRule("driver"), oom = firstRule("oom"), fatal = firstRule("fatal"), hang = firstRule("hang");
+        if (ExitNotice.memoryLimiter(reason, desc)) reason = ExitNotice.MEMORY_LIMITER;   // 3DECKER-NX: one name for both forms (errors.tsv android=memory_limiter)
         boolean lmk = reason == R_LOW_MEMORY || d.contains("lmk") || d.contains("low memory") || d.contains("lowmemory") || d.contains("oom");
         boolean crashed = crash != null || "native".equals(st) || reason == R_CRASH_NATIVE;
         Verdict v = new Verdict();
@@ -436,6 +438,7 @@ final class LogDigest {
             if ("0".equals(rec.getOrDefault("rc", "0"))) set(v, "normal_exit", "ran and exited normally", null);
             else { set(v, "host_error", "host error", ExitNotice.HOST_ERROR); rule = fatal; }
         }
+        else if (reason == ExitNotice.MEMORY_LIMITER) { set(v, "out_of_memory", "out of memory", background ? ExitNotice.LIMIT_BG : ExitNotice.LIMIT); rule = oom; }   // 3DECKER-NX
         else if (lmk) { set(v, "out_of_memory", "out of memory", background ? ExitNotice.MEMORY_BG : ExitNotice.MEMORY); rule = oom; }
         else if (reason == R_ANR) set(v, "anr", "not responding", ExitNotice.ANR_TEXT);
         else if (reason == R_RESOURCES) set(v, "killed", "killed by Android", ExitNotice.RESOURCES);

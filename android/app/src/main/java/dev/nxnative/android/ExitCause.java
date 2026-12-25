@@ -9,6 +9,7 @@ enum ExitCause {
     DRIVER("Why: the GPU driver failed."),
     GAME("Why: an error in the game's own code."),
     PHONE_MEMORY("Why: the phone ran out of memory (RAM)."),
+    APP_LIMIT("Why: the app went over the memory Android allows one app."),
     SPACE_32("Why: there is not enough 32-bit memory for this game on this phone."),
     GAME_MEMORY("Why: the memory the game has for itself is full."),
     APP_MEMORY("Why: the app could not get more memory."),
@@ -23,12 +24,12 @@ enum ExitCause {
 
     /** v, d: the log's verdict and digest (null without a log); st: the exit record's state; reason, desc: Android's (ExitNotice.NONE without one) */
     static ExitCause of(LogDigest.Verdict v, LogDigest d, String st, int reason, String desc) {
-        boolean killed = ExitNotice.memoryKill(reason, desc);
-        if (v == null || d == null) return "java".equals(st) || reason == ExitNotice.CRASH ? APP : killed ? PHONE_MEMORY : UNKNOWN;
+        boolean limit = ExitNotice.memoryLimiter(reason, desc), killed = ExitNotice.memoryKill(reason, desc);
+        if (v == null || d == null) return "java".equals(st) || reason == ExitNotice.CRASH ? APP : limit ? APP_LIMIT : killed ? PHONE_MEMORY : UNKNOWN;
         switch (v.kind) {
             case "driver_lost": return DRIVER;
             case "java_crash": return APP;
-            case "out_of_memory": return d.gameMemoryFull() ? GAME_MEMORY : killed || "lmk-kill".equals(v.rule) ? PHONE_MEMORY : APP_MEMORY;
+            case "out_of_memory": return d.gameMemoryFull() ? GAME_MEMORY : limit ? APP_LIMIT : killed || "lmk-kill".equals(v.rule) ? PHONE_MEMORY : APP_MEMORY;
             case "crashed": case "host_fatal": case "host_error": break;
             default: return UNKNOWN;
         }
@@ -67,7 +68,7 @@ enum ExitCause {
         switch (this) {
             case DRIVER: return choice ? Fix.DRIVER : Fix.NONE;
             case GAME: case UNKNOWN: if (otherFamily) return Fix.DRIVER; return this == UNKNOWN && maybeMemory && level != MemLevel.MOST ? Fix.MEMORY : Fix.NONE;
-            case PHONE_MEMORY: case APP_MEMORY: return level != MemLevel.MOST ? Fix.MEMORY : Fix.NONE;
+            case PHONE_MEMORY: case APP_LIMIT: case APP_MEMORY: return level != MemLevel.MOST ? Fix.MEMORY : Fix.NONE;
             case GAME_MEMORY: return aligned && roomFits && level != MemLevel.ROOM ? Fix.MEMORY : Fix.NONE;
             default: return Fix.NONE;
         }

@@ -966,6 +966,8 @@
     <string name="err_android_closed_it_without_saying">Android menutup game tanpa keterangan. Penyebabnya sering kali kekurangan memori. Coba tutup aplikasi lain sebelum bermain.</string>
     <string name="err_android_closed_it_while_it">Android menutup game di latar belakang karena ponsel kehabisan memori. Progres yang belum disimpan hilang.</string>
     <string name="err_android_closed_it_the_phone">Android menutup game karena ponsel kehabisan memori. Coba tutup aplikasi lain sebelum bermain.</string>
+    <string name="err_android_app_memory_limit">Android menutup game: aplikasi ini melewati memori yang diizinkan Android untuk satu aplikasi. Menutup aplikasi lain tidak membantu. Aktifkan Penghemat RAM atau turunkan resolusi, dan jangan menyiapkan game saat bermain.</string>
+    <string name="err_android_app_memory_limit_bg">Android menutup game di latar belakang, tempat aplikasi diberi memori lebih sedikit. Progres yang belum disimpan hilang. Simpan di dalam game sebelum beralih ke aplikasi lain.</string>
     <string name="err_the_gpu_driver_stopped_responding">Driver GPU berhenti merespons sehingga game harus ditutup.</string>
     <string name="err_the_game_reached_something_the">Game dihentikan karena menjalankan sesuatu yang belum bisa ditangani aplikasi.</string>
     <string name="err_the_game_ran_into_an">Game mengalami error dan berhenti mendadak.</string>

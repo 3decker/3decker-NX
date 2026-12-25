@@ -16,7 +16,7 @@ final class ExitNotice {
 
     // ApplicationExitInfo.REASON_* (the values Android documents), mirrored so this class needs no Android
     static final int UNKNOWN = 0, EXIT_SELF = 1, SIGNALED = 2, LOW_MEMORY = 3, CRASH = 4, CRASH_NATIVE = 5, ANR = 6, INITIALIZATION_FAILURE = 7, PERMISSION_CHANGE = 8,
-            EXCESSIVE_RESOURCE_USAGE = 9, USER_REQUESTED = 10, USER_STOPPED = 11, DEPENDENCY_DIED = 12, OTHER = 13, FREEZER = 14, PACKAGE_STATE_CHANGE = 15, PACKAGE_UPDATED = 16;
+            EXCESSIVE_RESOURCE_USAGE = 9, USER_REQUESTED = 10, USER_STOPPED = 11, DEPENDENCY_DIED = 12, OTHER = 13, FREEZER = 14, PACKAGE_STATE_CHANGE = 15, PACKAGE_UPDATED = 16, MEMORY_LIMITER = 17;
     /** No ApplicationExitInfo was found for the run's process */
     static final int NONE = -1;
 
@@ -29,6 +29,8 @@ final class ExitNotice {
     static final String GPU = "The GPU driver stopped responding, so the game had to close.";
     static final String MEMORY = "Android closed it: the phone ran out of memory. Closing other apps before playing can help.";
     static final String MEMORY_BG = "Android closed it while it was in the background: the phone ran out of memory. Unsaved progress is lost.";
+    static final String LIMIT = "Android closed it: this app went over the memory Android allows one app. Closing other apps does not help. Turn on RAM saver or lower the resolution, and do not prepare a game while you play.";
+    static final String LIMIT_BG = "Android closed it while it was in the background, where it allows an app less memory. Unsaved progress is lost. Save in the game before you switch to another app.";
     static final String KILLED = "Android closed it without saying why. This is often for memory: closing other apps before playing can help.";
     static final String KILLED_BG = "Android closed it while it was in the background, without saying why. This is often for memory. Unsaved progress is lost.";
     static final String ANR_TEXT = "Android closed it because it stopped responding.";
@@ -65,6 +67,11 @@ final class ExitNotice {
         return reducePackWorkers(reason, status, reportsMemoryKills, null);
     }
 
+    /** 3DECKER-NX: also after Android 17's limit for each app (memoryLimiter), which only the description tells apart before QPR2 */
+    static boolean reducePackWorkers(int reason, int status, boolean reportsMemoryKills, String abortMessage, String desc) {
+        return memoryLimiter(reason, desc) || reducePackWorkers(reason, status, reportsMemoryKills, abortMessage);
+    }
+
     /** PEANUTS: also step down on a native allocator OOM abort (CRASH_NATIVE with an out-of-memory tombstone abort_message). */
     static boolean reducePackWorkers(int reason, int status, boolean reportsMemoryKills, String abortMessage) {
         if (reason == LOW_MEMORY || (reason == SIGNALED && status == 9 && !reportsMemoryKills)) return true;
@@ -74,9 +81,17 @@ final class ExitNotice {
         return m.contains("out of memory") || m.contains("no memory");
     }
 
-    /** An end Android reports as for memory: its low-memory reason, or a kill whose description names the low-memory killer */
+    /**
+     * 3DECKER-NX: Android 17's limit for each app (not a phone short of memory). Up to 17 QPR1 the reason is OTHER with "MemoryLimiter:AnonSwap" in the description, from
+     * QPR2 on it is a reason of its own (developer.android.com, Android 17 behavior changes, "App memory limits")
+     */
+    static boolean memoryLimiter(int reason, String desc) {
+        return reason == MEMORY_LIMITER || reason == OTHER && desc != null && desc.contains("MemoryLimiter");
+    }
+
+    /** An end Android reports as for memory: its low-memory reason, its limit for each app, or a kill whose description names the low-memory killer */
     static boolean memoryKill(int reason, String desc) {
-        if (reason == LOW_MEMORY) return true;
+        if (reason == LOW_MEMORY || memoryLimiter(reason, desc)) return true;
         String d = desc == null ? "" : desc.toLowerCase(Locale.ROOT);
         return d.contains("lmk") || d.contains("low memory") || d.contains("lowmemory") || d.contains("oom");
     }
@@ -105,6 +120,7 @@ final class ExitNotice {
             return rc == null || rc.equals("0") ? null : HOST_ERROR;
         }
         // state=running: the process ended without the app seeing it
+        if (memoryLimiter(reason, desc)) return background ? LIMIT_BG : LIMIT;   // 3DECKER-NX
         if (memoryKill(reason, desc)) return background ? MEMORY_BG : MEMORY;
         switch (reason) {
             case ANR: return ANR_TEXT;

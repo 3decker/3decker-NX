@@ -4191,6 +4191,23 @@
    "area": "ajustes"
   },
   {
+   "id": "1.8.1-app-limite-memoria-aviso",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si Android 17 cierra un juego porque la app pasó la memoria que permite a cada una, el aviso ahora lo dice y explica qué hacer: activar Ahorro de RAM, bajar la resolución y no preparar un juego mientras juegas. Falta probarlo en un teléfono.",
+    "pt": "Se o Android 17 fechar um jogo porque o app passou da memória que ele permite a cada um, o aviso agora diz isso e explica o que fazer: ativar Economia de RAM, baixar a resolução e não preparar um jogo enquanto você joga. Falta testar em um celular.",
+    "en": "If Android 17 closes a game because the app went over the memory it allows each app, the notice now says so and tells you what to do: turn on RAM saver, lower the resolution and do not prepare a game while you play. Not tried on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.1-app-aviso-antes-de-preparar",
    "version": "1.8.1",
    "date": "-",

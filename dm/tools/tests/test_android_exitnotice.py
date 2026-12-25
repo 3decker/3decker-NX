@@ -54,6 +54,10 @@ class ExitNotice(unittest.TestCase):
             with self.subTest(reason=reason, status=status, abort=abort):
                 self.assertEqual(self.java('workers', reason, status, str(reports).lower(), abort), str(expected).lower())
 
+    def test_worker_reduction_after_androids_limit(self):   # 3DECKER-NX: whatever the phone reports about its low-memory killer
+        for reason, desc, expected in ((13, 'MemoryLimiter:AnonSwap', 'true'), (17, '-', 'true'), (13, 'other kills by system', 'false')):
+            self.assertEqual(self.java('workers', reason, 0, 'true', '-', desc), expected, (reason, desc))
+
     def file(self, text):
         if text is None: return '-'
         type(self).n += 1
@@ -101,6 +105,11 @@ class ExitNotice(unittest.TestCase):
     def test_android_closed_it(self):
         mem = 'Android closed it: the phone ran out of memory. Closing other apps before playing can help.'
         self.assertEqual(self.cause(RUN, LOW_MEMORY), mem)
+        limit = 'Android closed it: this app went over the memory Android allows one app.'
+        for r, d in ((13, 'MemoryLimiter:AnonSwap'), (17, None), (17, 'x')):   # 3DECKER-NX: Android 17's limit for each app, before and from QPR2
+            self.assertTrue(self.cause(RUN, r, 0, d).startswith(limit), (r, d))
+            self.assertTrue(self.cause(RUN, r, 0, d, bg=True).startswith('Android closed it while it was in the background, where it allows an app less memory'), (r, d))
+        self.assertFalse((self.cause(RUN, 13, 0, 'other') or '').startswith(limit))
         self.assertEqual(self.cause(RUN, SIGNALED, 9, 'lmk'), mem)                               # phones that report the low-memory killer as a signal
         # PEANUTS(upstream-candidate): these exit records must produce a cause before prefix checks.
         background = self.cause(RUN, LOW_MEMORY, bg=True); unknown = self.cause(RUN, SIGNALED, 9)

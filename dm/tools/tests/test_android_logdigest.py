@@ -106,6 +106,10 @@ class LauncherDigest(unittest.TestCase):
     def test_memory_and_android_kills(self):
         _, v = self.same(start() + frames(1) + ['[dm] [RED] mmap: out of memory'], RUN, LOW_MEMORY, 0, bg=True)
         self.assertEqual(v[:2], ['out_of_memory', 'oom-line'])
+        for r, d_ in ((13, 'MemoryLimiter:AnonSwap'), (17, None)):   # 3DECKER-NX: Android 17's limit for each app
+            for bg in (False, True):
+                _, v = self.same(start() + frames(1), RUN, r, 0, d_, bg=bg)
+                self.assertEqual(v[0], 'out_of_memory')
         _, v = self.same(start() + frames(1), RUN, SIGNALED, 9, 'killed by lmkd')
         self.assertEqual(v, ['out_of_memory', '-', '-', '-'])          # no line says why: no likely cause, no link
         _, v = self.same(start() + frames(1), RUN, SIGNALED, 9)
@@ -305,6 +309,8 @@ class LauncherDigest(unittest.TestCase):
     def test_errors_ends(self):
         lost = ['[dm] [RED] vk: VK_ERROR_DEVICE_LOST in vkQueueSubmit']
         self.assertTrue(self.error(lost, RUN, 1, 0)[1].startswith('  gpu-lost: '))
+        self.assertTrue(self.error([], RUN, 13, 0, desc='MemoryLimiter:AnonSwap')[1].startswith('  oom-app-limit: '))   # 3DECKER-NX
+        self.assertTrue(self.error([], RUN, 17, 0, bg=True)[1].startswith('  oom-app-limit-background: '))
         self.assertTrue(self.error([], RUN, LOW_MEMORY, 0)[1].startswith('  oom-android: '))
         self.assertTrue(self.error([], RUN, LOW_MEMORY, 0, bg=True)[1].startswith('  oom-background: '))
         self.assertTrue(self.error([], RUN, SIGNALED, 9)[1].startswith('  killed-unknown: '))

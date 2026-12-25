@@ -1030,6 +1030,8 @@
     <string name="err_android_closed_it_without_saying">Android closed it without saying why. This is often for memory: closing other apps before playing can help.</string>
     <string name="err_android_closed_it_while_it">Android closed it while it was in the background: the phone ran out of memory. Unsaved progress is lost.</string>
     <string name="err_android_closed_it_the_phone">Android closed it: the phone ran out of memory. Closing other apps before playing can help.</string>
+    <string name="err_android_app_memory_limit">Android closed it: this app went over the memory Android allows one app. Closing other apps does not help. Turn on RAM saver or lower the resolution, and do not prepare a game while you play.</string>
+    <string name="err_android_app_memory_limit_bg">Android closed it while it was in the background, where it allows an app less memory. Unsaved progress is lost. Save in the game before you switch to another app.</string>
     <string name="err_the_gpu_driver_stopped_responding">The GPU driver stopped responding, so the game had to close.</string>
     <string name="err_the_game_reached_something_the">The game reached something the app cannot handle yet, so it was stopped.</string>
     <string name="err_the_game_ran_into_an">The game ran into an error and crashed.</string>

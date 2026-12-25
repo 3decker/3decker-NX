@@ -48,6 +48,8 @@ NOTICE = {
     'MEMORY': 'Android closed it: the phone ran out of memory. Closing other apps before playing can help.',
     'MEMORY_BG': 'Android closed it while it was in the background: the phone ran out of memory. Unsaved progress is lost.',
     'KILLED_BG': 'Android closed it while it was in the background, without saying why. This is often for memory. Unsaved progress is lost.',
+    'LIMIT': 'Android closed it: this app went over the memory Android allows one app. Closing other apps does not help. Turn on RAM saver or lower the resolution, and do not prepare a game while you play.',
+    'LIMIT_BG': 'Android closed it while it was in the background, where it allows an app less memory. Unsaved progress is lost. Save in the game before you switch to another app.',
     'KILLED': 'Android closed it without saying why. This is often for memory: closing other apps before playing can help.',
     'ANR_TEXT': 'Android closed it because it stopped responding.',
     'RESOURCES': "Android closed it for using too much of the phone's resources.",
@@ -56,6 +58,7 @@ NOTICE = {
 }
 # ApplicationExitInfo.REASON_* (as ExitNotice mirrors them)
 R_EXIT_SELF, R_SIGNALED, R_LOW_MEMORY, R_CRASH, R_CRASH_NATIVE, R_ANR, R_RESOURCES = 1, 2, 3, 4, 5, 6, 9
+R_OTHER, R_MEMORY_LIMITER = 13, 17   # 3DECKER-NX: Android 17's limit for each app (ExitNotice.memoryLimiter)
 R_USER = (10, 11, 15, 16)   # USER_REQUESTED, USER_STOPPED, PACKAGE_STATE_CHANGE, PACKAGE_UPDATED
 
 
@@ -599,7 +602,7 @@ DRIVER_LIB = re.compile(r'(?i)vulkan|freedreno|turnip|adreno|gsl|glnext|vklayer|
 SIG_NAMES = {4: 'SIGILL', 5: 'SIGTRAP', 6: 'SIGABRT', 7: 'SIGBUS', 11: 'SIGSEGV', 14: 'SIGALRM'}
 REASON_NAMES = {-1: 'none', 0: 'unknown', 1: 'exit_self', 2: 'signaled', 3: 'low_memory', 4: 'crash', 5: 'crash_native', 6: 'anr', 7: 'initialization_failure',
                 8: 'permission_change', 9: 'excessive_resource_usage', 10: 'user_requested', 11: 'user_stopped', 12: 'dependency_died', 13: 'other', 14: 'freezer',
-                15: 'package_state_change', 16: 'package_updated'}
+                15: 'package_state_change', 16: 'package_updated', 17: 'memory_limiter'}
 
 
 def where(tok, lib, ctx, addr=False, fault='-', sp=None):
@@ -644,6 +647,7 @@ def exit_info(rec):
     try: status = int(rec.get('android_status', 0))
     except ValueError: status = 0
     bg = int(rec.get('android_importance', '100') or 100) > 200 if rec.get('android_importance', '').isdigit() else False
+    if reason == R_OTHER and 'MemoryLimiter' in rec.get('android_description', ''): reason = R_MEMORY_LIMITER
     return reason, status, bg
 
 
@@ -894,6 +898,7 @@ class Digest:
         elif hang and hang['id'] == 'watchdog': v = ('hang', 'hang (watchdog)', hang['cause'], hang)
         elif st == 'host_exit':
             v = ('normal_exit', 'ran and exited normally', None, None) if rec.get('rc', '0') == '0' else ('host_error', 'host error', NOTICE['HOST_ERROR'], fatal)
+        elif reason == R_MEMORY_LIMITER: v = ('out_of_memory', 'out of memory', NOTICE['LIMIT_BG'] if bg else NOTICE['LIMIT'], oom)
         elif lmk: v = ('out_of_memory', 'out of memory', NOTICE['MEMORY_BG'] if bg else NOTICE['MEMORY'], oom)
         elif reason == R_ANR: v = ('anr', 'not responding', NOTICE['ANR_TEXT'], None)
         elif reason == R_RESOURCES: v = ('killed', 'killed by Android', NOTICE['RESOURCES'], None)

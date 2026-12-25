@@ -76,6 +76,8 @@ class OnTheJvm(unittest.TestCase):
             ('UNKNOWN', s, crash),                             # a crash without a CRASH line
             ('UNKNOWN', s, {}),
             ('PHONE_MEMORY', None, dict(reason=LOW_MEMORY)),
+            ('APP_LIMIT', None, dict(reason=13, desc='MemoryLimiter:AnonSwap')),   # 3DECKER-NX: Android 17
+            ('APP_LIMIT', s, dict(reason=17)),
             ('UNKNOWN', None, {}),
         ):
             with self.subTest(want=want, kw=kw, last=lines and lines[-1]):

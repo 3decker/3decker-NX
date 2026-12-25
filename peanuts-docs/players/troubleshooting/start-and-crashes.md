@@ -86,6 +86,8 @@ Most notices have three parts: what happened, what to do, and a code: "Code: gpu
 | Code | The notice says | What to do |
 |---|---|---|
 | `oom-android`, `oom-android-log` | "Android closed the game to free memory." | Close other apps before playing. Take the notice's **Try: Soft textures** when it shows. Turn on **RAM saver** for this game (hold its cover › **Advanced** › **RAM saver**: "Keeps texture data in a file instead of compressed memory. Needs gigabytes free."). Lower **Resolution** (hold its cover › **Graphics**). |
+| `oom-app-limit` | "Android closed the game: this app went over the memory Android allows one app." | Android 17 sets this limit for each app, so closing other apps does not help. Turn on **RAM saver**, lower **Resolution**, and do not prepare a game while you play. |
+| `oom-app-limit-background` | "Android closed the game in the background: this app was using more memory than Android allows it there. Unsaved progress is lost." | Save in the game before you switch to another app. |
 | `oom-alloc` | "The game ran out of memory." | The same as `oom-android`. |
 | `oom-background` | "Android closed the game in the background to free memory. Unsaved progress is lost." | Save in the game before you switch to another app, and close other apps first ([below](#the-game-closes-when-you-switch-away-and-come-back)). |
 | `killed-unknown` | "Android closed the game without saying why, often to free memory." | Close other apps before playing, then as for `oom-android`. |
@@ -148,6 +150,8 @@ When the app has no log of the run, or Android ended the game without a reason t
 | "The GPU driver stopped responding, so the game had to close." | [The GPU driver](#the-gpu-driver) |
 | "Android closed it: the phone ran out of memory. Closing other apps before playing can help." | [Memory](#memory) |
 | "Android closed it while it was in the background: the phone ran out of memory. Unsaved progress is lost." | [Memory](#memory), `oom-background` |
+| "Android closed it: this app went over the memory Android allows one app. Closing other apps does not help. Turn on RAM saver or lower the resolution, and do not prepare a game while you play." | `oom-app-limit` |
+| "Android closed it while it was in the background, where it allows an app less memory. Unsaved progress is lost. Save in the game before you switch to another app." | `oom-app-limit-background` |
 | "Android closed it without saying why. This is often for memory: closing other apps before playing can help." | [Memory](#memory) |
 | "Android closed it for using too much of the phone's resources." | [Memory](#memory) |
 | "The game ran into an error and crashed." | [The game's own code](#the-games-own-code) |

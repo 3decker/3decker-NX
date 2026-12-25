@@ -92,6 +92,11 @@ class ExitNotice(unittest.TestCase):
     def test_android_closed_it(self):
         mem = 'Android closed it: the phone ran out of memory. Closing other apps before playing can help.'
         self.assertEqual(self.cause(RUN, LOW_MEMORY), mem)
+        limit = 'Android closed it: this app went over the memory Android allows one app.'
+        for r, d in ((13, 'MemoryLimiter:AnonSwap'), (17, None), (17, 'x')):   # 3DECKER-NX: Android 17's limit for each app, before and from QPR2
+            self.assertTrue(self.cause(RUN, r, 0, d).startswith(limit), (r, d))
+            self.assertTrue(self.cause(RUN, r, 0, d, bg=True).startswith('Android closed it while it was in the background, where it allows an app less memory'), (r, d))
+        self.assertFalse((self.cause(RUN, 13, 0, 'other') or '').startswith(limit))
         self.assertEqual(self.cause(RUN, SIGNALED, 9, 'lmk'), mem)                               # phones that report the low-memory killer as a signal
         self.assertTrue(self.cause(RUN, LOW_MEMORY, bg=True).startswith('Android closed it while it was in the background'))
         self.assertTrue(self.cause(RUN, SIGNALED, 9).startswith('Android closed it without saying why'))

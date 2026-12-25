@@ -369,21 +369,22 @@ public final class PackService extends Service {
                 // split went 4 → 2 → 1 workers over three ends with 11 GB free, each run slower than the one before, and nothing in the log said what ended it
                 ApplicationExitInfo exit = ExitWatch.exitInfo(this, android.app.Application.getProcessName(), j.packPid(), j.updated());   // PEANUTS (3DECKER-NX: null on Android 10)
                 int reason = ExitNotice.NONE, status = 0;
-                String abort = null, detail = "Android has no matching exit record";
+                String abort = null, desc = null, detail = "Android has no matching exit record";
                 boolean lmkReport = false;
                 if (android.os.Build.VERSION.SDK_INT >= 30) {   // 3DECKER-NX: Android 10 has no ApplicationExitInfo: no record, the workers stay
                     lmkReport = ActivityManager.isLowMemoryKillReportSupported();
                     if (exit != null) {
                         reason = exit.getReason();
                         status = exit.getStatus();
+                        desc = exit.getDescription();   // 3DECKER-NX
                         if (reason == ExitNotice.CRASH_NATIVE) {
                             try { abort = dev.peanuts.build.BuildWatch.abortMessage(exit.getTraceInputStream(), 32 << 20); } catch (IOException ignored) {}
                         }
-                        detail = dev.peanuts.build.BuildLogBundle.reason(reason) + ", status " + status + ", " + exit.getRss() / 1024 + " MB resident"
+                        detail = dev.peanuts.build.BuildLogBundle.reason(reason) + ", status " + status + ", " + exit.getRss() / 1024 + " MB resident" + (ExitNotice.memoryLimiter(reason, desc) ? ", over Android's memory limit for an app" : "")
                                 + (abort == null ? "" : ", abort message: " + abort.replace('\n', ' '));   // a crash that steps the workers down stays visible in the log
                     }
                 }
-                boolean reduce = ExitNotice.reducePackWorkers(reason, status, lmkReport, abort);
+                boolean reduce = ExitNotice.reducePackWorkers(reason, status, lmkReport, abort, desc);
                 if (reduce) j.memLevelUp();
                 stepLog(j, "the build process ended (" + detail + "); resuming with " + (reduce ? "fewer" : "the same")
                         + " workers (level " + j.memLevel() + "; " + memLine() + ")");

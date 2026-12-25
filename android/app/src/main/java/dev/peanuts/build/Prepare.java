@@ -836,11 +836,11 @@ final class Prepare {
             log("prepare: the packer's process ended at " + at + " and the job has not changed for " + BuildService.minutes(back) + " since (" + end.text(abort) + "): the job is kept as paused");
             endPacker(file, ENDED, null, false);
             // Resume starts from a paused job, which PackService does not look an end up for (only a running one): without this it ran out of memory the same way
-            if (dev.nxnative.android.ExitWatch.packMemoryEnd(end.reason, end.status, abort)) fewerWorkers(file);
+            if (dev.nxnative.android.ExitWatch.packMemoryEnd(end.reason, end.status, abort, end.desc)) fewerWorkers(file);
             int same = end.crashes == 0 || mods ? 0 : BuildLog.crashesInARow(BuildLog.tail(BuildLog.file(BuildLogShare.dir(c), logId), 512 << 10), step);
             if (same > 1)   // Resume alone went round for good: the player is told that it will not help, and what does
                 throw new BuildListener.Failure(String.format(Locale.ROOT, CRASHES_AGAIN, same, STEP_TEXT[Math.max(0, java.util.Arrays.asList(STEPS).indexOf(step))]), BuildListener.STALLED);
-            String words = BuildWatch.endWords(end.reason);
+            String words = BuildWatch.endWords(end.reason, end.desc);
             throw new BuildListener.Failure(what + " stopped because its process ended" + (words.isEmpty() ? "" : " (" + words + ")") + " and Android did not start it again. "
                     + "What it made so far is kept. " + goOn, BuildListener.STALLED);
         }

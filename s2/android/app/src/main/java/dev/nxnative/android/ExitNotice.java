@@ -16,7 +16,7 @@ final class ExitNotice {
 
     // ApplicationExitInfo.REASON_* (the values Android documents), mirrored so this class needs no Android
     static final int UNKNOWN = 0, EXIT_SELF = 1, SIGNALED = 2, LOW_MEMORY = 3, CRASH = 4, CRASH_NATIVE = 5, ANR = 6, INITIALIZATION_FAILURE = 7, PERMISSION_CHANGE = 8,
-            EXCESSIVE_RESOURCE_USAGE = 9, USER_REQUESTED = 10, USER_STOPPED = 11, DEPENDENCY_DIED = 12, OTHER = 13, FREEZER = 14, PACKAGE_STATE_CHANGE = 15, PACKAGE_UPDATED = 16;
+            EXCESSIVE_RESOURCE_USAGE = 9, USER_REQUESTED = 10, USER_STOPPED = 11, DEPENDENCY_DIED = 12, OTHER = 13, FREEZER = 14, PACKAGE_STATE_CHANGE = 15, PACKAGE_UPDATED = 16, MEMORY_LIMITER = 17;
     /** No ApplicationExitInfo was found for the run's process */
     static final int NONE = -1;
 
@@ -29,6 +29,8 @@ final class ExitNotice {
     static String GPU() { return Words.s("err_the_gpu_driver_stopped_responding", "The GPU driver stopped responding, so the game had to close."); }
     static String MEMORY() { return Words.s("err_android_closed_it_the_phone", "Android closed it: the phone ran out of memory. Closing other apps before playing can help."); }
     static String MEMORY_BG() { return Words.s("err_android_closed_it_while_it", "Android closed it while it was in the background: the phone ran out of memory. Unsaved progress is lost."); }
+    static String LIMIT() { return Words.s("err_android_app_memory_limit", "Android closed it: this app went over the memory Android allows one app. Closing other apps does not help. Turn on RAM saver or lower the resolution, and do not prepare a game while you play."); }
+    static String LIMIT_BG() { return Words.s("err_android_app_memory_limit_bg", "Android closed it while it was in the background, where it allows an app less memory. Unsaved progress is lost. Save in the game before you switch to another app."); }
     static String KILLED() { return Words.s("err_android_closed_it_without_saying", "Android closed it without saying why. This is often for memory: closing other apps before playing can help."); }
     static String ANR_TEXT() { return Words.s("err_android_closed_it_because_it", "Android closed it because it stopped responding."); }
     static String RESOURCES() { return Words.s("err_android_closed_it_for_using", "Android closed it for using too much of the phone's resources."); }
@@ -67,9 +69,17 @@ final class ExitNotice {
         return "java".equals(st) || "native".equals(st) || "host_exit".equals(st);
     }
 
-    /** An end Android reports as for memory: its low-memory reason, or a kill whose description names the low-memory killer */
+    /**
+     * 3DECKER-NX: Android 17's limit for each app (not a phone short of memory). Up to 17 QPR1 the reason is OTHER with "MemoryLimiter:AnonSwap" in the description, from
+     * QPR2 on it is a reason of its own (developer.android.com, Android 17 behavior changes, "App memory limits")
+     */
+    static boolean memoryLimiter(int reason, String desc) {
+        return reason == MEMORY_LIMITER || reason == OTHER && desc != null && desc.contains("MemoryLimiter");
+    }
+
+    /** An end Android reports as for memory: its low-memory reason, its limit for each app, or a kill whose description names the low-memory killer */
     static boolean memoryKill(int reason, String desc) {
-        if (reason == LOW_MEMORY) return true;
+        if (reason == LOW_MEMORY || memoryLimiter(reason, desc)) return true;
         String d = desc == null ? "" : desc.toLowerCase(Locale.ROOT);
         return d.contains("lmk") || d.contains("low memory") || d.contains("lowmemory") || d.contains("oom");
     }
@@ -98,6 +108,7 @@ final class ExitNotice {
             return rc == null || rc.equals("0") ? null : HOST_ERROR();
         }
         // state=running: the process ended without the app seeing it
+        if (memoryLimiter(reason, desc)) return background ? LIMIT_BG() : LIMIT();   // 3DECKER-NX
         if (memoryKill(reason, desc)) return background ? MEMORY_BG() : MEMORY();
         switch (reason) {
             case ANR: return ANR_TEXT();

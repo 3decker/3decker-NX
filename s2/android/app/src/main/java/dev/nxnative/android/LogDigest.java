@@ -342,6 +342,7 @@ final class LogDigest {
             if ("0".equals(rec.getOrDefault("rc", "0"))) set(v, "normal_exit", "ran and exited normally", null);
             else { set(v, "host_error", "host error", ExitNotice.HOST_ERROR()); rule = fatal; }
         }
+        else if (ExitNotice.memoryLimiter(reason, desc)) { set(v, "out_of_memory", "out of memory", background ? ExitNotice.LIMIT_BG() : ExitNotice.LIMIT()); rule = oom; }   // 3DECKER-NX
         else if (lmk) { set(v, "out_of_memory", "out of memory", background ? ExitNotice.MEMORY_BG() : ExitNotice.MEMORY()); rule = oom; }
         else if (reason == R_ANR) set(v, "anr", "not responding", ExitNotice.ANR_TEXT());
         else if (reason == R_RESOURCES) set(v, "killed", "killed by Android", ExitNotice.RESOURCES());

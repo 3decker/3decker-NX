@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Si Android 17 cierra un juego porque la app pasó la memoria que permite a cada una, el aviso ahora lo dice y explica qué hacer: activar Ahorro de RAM, bajar la resolución y no preparar un juego mientras juegas. Falta probarlo en un teléfono.
+pt	Se o Android 17 fechar um jogo porque o app passou da memória que ele permite a cada um, o aviso agora diz isso e explica o que fazer: ativar Economia de RAM, baixar a resolução e não preparar um jogo enquanto você joga. Falta testar em um celular.
+en	If Android 17 closes a game because the app went over the memory it allows each app, the notice now says so and tells you what to do: turn on RAM saver, lower the resolution and do not prepare a game while you play. Not tried on a phone yet.
+source	ExitNotice.memoryLimiter (reason OTHER with MemoryLimiter in the description, or reason 17 from QPR2), errors.tsv oom-app-limit; tested on a PC only, not on a phone

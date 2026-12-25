@@ -87,9 +87,9 @@ public final class ExitWatch {
         if (owned) append(recordFile, "log=" + log.getName() + "\n");
     }
 
-    /** 3DECKER-NX: whether the packer's process ended for memory (ExitNotice.reducePackWorkers): the build then goes on with fewer workers. abort: its tombstone's abort message */
-    public static boolean packMemoryEnd(int reason, int status, String abort) {
-        return android.os.Build.VERSION.SDK_INT >= 30 && ExitNotice.reducePackWorkers(reason, status, ActivityManager.isLowMemoryKillReportSupported(), abort);
+    /** 3DECKER-NX: whether the packer's process ended for memory (ExitNotice.reducePackWorkers): the build then goes on with fewer workers. abort: its tombstone's abort message; desc: Android's description */
+    public static boolean packMemoryEnd(int reason, int status, String abort, String desc) {
+        return android.os.Build.VERSION.SDK_INT >= 30 && ExitNotice.reducePackWorkers(reason, status, ActivityManager.isLowMemoryKillReportSupported(), abort, desc);
     }
 
     /** The player stopped the game (Stop, Back at a start that cannot go on): no notice */
@@ -456,7 +456,7 @@ public final class ExitWatch {
     }
 
     static String turnipTip(Context c, Map<String, String> rec, End end) {
-        if (end == null || end.reason == ApplicationExitInfo.REASON_LOW_MEMORY || end.background) return null;
+        if (end == null || ExitNotice.memoryKill(end.reason, end.desc) || end.background) return null;
         Map<String, String> last = SessionStats.read(c, rec.get("title"));
         if (last == null) return null;
         String drv = String.valueOf(last.get("driver"));

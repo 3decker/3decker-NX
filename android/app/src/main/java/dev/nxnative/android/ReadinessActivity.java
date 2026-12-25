@@ -452,9 +452,7 @@ public final class ReadinessActivity extends Activity {
     /** An end for memory: Android's low-memory reason, or a kill whose description names the low-memory killer (phones without the reason report a signal) */
     @android.annotation.TargetApi(30)   // 3DECKER-NX: called only behind an SDK_INT >= 30 check
     private static boolean memoryKill(ApplicationExitInfo e) {
-        if (e.getReason() == ApplicationExitInfo.REASON_LOW_MEMORY) return true;
-        String d = e.getDescription();
-        return d != null && (d.contains("lmk") || d.toLowerCase(Locale.ROOT).contains("low memory"));
+        return ExitNotice.memoryKill(e.getReason(), e.getDescription());
     }
 
     private static String exitName(int reason) {
