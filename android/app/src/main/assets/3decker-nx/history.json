@@ -2750,6 +2750,23 @@
    }
   },
   {
+   "id": "1.8.1-informe-preparar",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si Preparar se detiene y mandas un informe, la app pregunta qué pasó con respuestas para tocar (puedes omitirla). Si hay una versión más nueva de la app, lo dice antes de enviar, con un botón para verla. Falta probarlo en un teléfono.",
+    "pt": "Se o Preparar parar e você enviar um relato, o app pergunta o que aconteceu com respostas para tocar (você pode pular). Se houver uma versão mais nova do app, ele avisa antes do envio, com um botão para vê-la. Falta testar em um telefone.",
+    "en": "When Prepare stops and you send a report, the app asks what happened, with answers to tap (you can skip it). If a newer version of the app is out, it says so before you send, with a button to see it. Not tested on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.1-guardado-pausa-mas-corta",
    "version": "1.8.1",
    "date": "-",

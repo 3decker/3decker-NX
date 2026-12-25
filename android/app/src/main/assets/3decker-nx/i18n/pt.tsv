@@ -6022,3 +6022,12 @@ Another copy of this game on your list uses the same prepared game, so it stays.
 The prepared game in its own folder stays: the app can't tell that it made it.	O jogo preparado que está em outra pasta fica: o app não consegue saber se foi ele que o fez.
 Pack not exported	Pack não exportado
 The pack was not imported because the screen changed. Import it again.	O pack não foi importado porque a tela mudou. Importe de novo.
+What happened?	O que aconteceu?
+It stopped with a message	Parou com uma mensagem
+The app closed by itself	O app fechou sozinho
+It stayed at the same step for a long time	Ficou muito tempo na mesma etapa
+I left the app or the screen turned off	Saí do app ou a tela apagou
+The phone ran out of space	O telefone ficou sem espaço
+The phone got very hot or turned off	O telefone esquentou muito ou desligou
+A newer version of the app is out: {}. This may already be different there: you can update and try Prepare again before you report it.	Há uma versão mais nova do app: {}. Talvez isso já seja diferente nela: você pode atualizar e tentar Preparar de novo antes de relatar.
+See the update	Ver a atualização
