@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	En aparatos con dos pantallas, el teclado que se abre en la segunda ya no debería quedar tapado por la página de la app. Falta probarlo en un aparato.
+pt	Em aparelhos com duas telas, o teclado aberto na segunda não deve mais ficar coberto pela página do app. Falta testar em um aparelho.
+en	On devices with two screens, a keyboard opened on the second one should no longer be covered by the app's page. Not tried on a device yet.
+source	Peanuts Native 285600cc; FLAG_ALT_FOCUSABLE_IM

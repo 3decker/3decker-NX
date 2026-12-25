@@ -2640,6 +2640,23 @@
    "driver": "Turnip"
   },
   {
+   "id": "1.8.2-teclado-segunda-pantalla",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En aparatos con dos pantallas, el teclado que se abre en la segunda ya no debería quedar tapado por la página de la app. Falta probarlo en un aparato.",
+    "pt": "Em aparelhos com duas telas, o teclado aberto na segunda não deve mais ficar coberto pela página do app. Falta testar em um aparelho.",
+    "en": "On devices with two screens, a keyboard opened on the second one should no longer be covered by the app's page. Not tried on a device yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.2-switch1-turnip-preparar-varios",
    "version": "1.8.2",
    "date": "-",
