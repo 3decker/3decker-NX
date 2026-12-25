@@ -3539,6 +3539,26 @@
    }
   },
   {
+   "id": "1.8.2-peliculas-ultima-imagen",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [
+    "*switch1",
+    "*switch2"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un video del juego que se quedaba parado en una imagen, como un logo al empezar, puede seguir: cuando la última imagen llega tarde, ahora se recoge. Falta probarlo en un teléfono.",
+    "pt": "Um vídeo do jogo que ficava parado em uma imagem, como um logo no começo, pode continuar: quando a última imagem chega tarde, agora ela é recolhida. Falta testar em um celular.",
+    "en": "A game video that stopped on one picture, such as a logo at the start, can go on: when the last picture comes late, it is now picked up. Not tried on a phone yet."
+   },
+   "area": "partidas"
+  },
+  {
    "id": "1.8.2-naruto-cierre-peleas",
    "version": "1.8.2",
    "date": "-",
