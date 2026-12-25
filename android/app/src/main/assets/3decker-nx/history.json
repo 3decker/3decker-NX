@@ -2605,6 +2605,23 @@
  },
  "entries": [
   {
+   "id": "1.8.2-turnip-reconocido",
+   "version": "1.8.2",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los ajustes recomendados que son solo para el driver Turnip ahora se aplican cuando tienes un Turnip instalado: la app lo confundía con otro driver. Falta probarlo en un teléfono.",
+    "pt": "Os ajustes recomendados que são só para o driver Turnip agora são aplicados quando você tem um Turnip instalado: o app o confundia com outro driver. Falta testar em um celular.",
+    "en": "Recommended settings meant only for the Turnip driver now apply when you have a Turnip installed: the app took it for another driver. Not tried on a phone yet."
+   },
+   "area": "drivers"
+  },
+  {
    "id": "1.8.2-turnip-medida",
    "version": "1.8.2",
    "date": "-",

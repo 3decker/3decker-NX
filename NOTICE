@@ -165,6 +165,7 @@ Images of buffer textures found through a hash, up to 4,096 (s2/dm/gfx/vk_androi
 pull request #43 (https://github.com/mamcjr/Swap2-Native), MIT, under the MIT notice preserved below; found by Drik0, Asterwake pull request #94
 The audio renderer's DeviceSink told by its shape when its ID is another command's (hle_audren.c, t_audren_layout.c, both hosts): Peanuts eb11aeed by
 mintysheep (https://github.com/igawa6/peanuts-native), GPL-3.0-or-later
+Turnip told by its own Vulkan driver ID (Readiness.java, Recommend.java, their tests): Peanuts Native 9dd5f285 by davdxpx, GPL-3.0
 How many samples an AAC packet gives when SBR is implicit (dm/host/aac_asc.h, s2/dm/host/aac_asc.h, their test): Swap2-Native d9df7fb, pull request #43,
 MIT, under the MIT notice preserved below; the rule is Banana Native's eb08d240
 Symbol lookup by a module's base address (guest_module_sym in loader.c, hle_ro.c, both hosts): nxnative pull request #3023 (https://github.com/seedds/nxnative),
