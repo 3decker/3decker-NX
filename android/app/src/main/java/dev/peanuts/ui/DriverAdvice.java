@@ -133,14 +133,16 @@ public final class DriverAdvice {
                     "Las GPU PowerVR (Imagination, como en el Google Pixel 10) solo tienen el driver del propio teléfono: no hay drivers personalizados para ellas. Usa la APK Mali: está hecha para GPU que no son Adreno y corre los juegos sin mapas de memoria fijos.",
                     "Switch 2 games are not available on this GPU.", "Los juegos de Switch 2 no están disponibles en esta GPU.", LOW, null);
         if (g.contains("mali") || g.contains("immortalis")) {
-            boolean newer = Pattern.compile("(?i)g(6[1-9]\\d|7[1-9]\\d)\\b").matcher(g).find();   // G610 to G720: Valhall 4th generation and later
+            boolean panvk = Pattern.compile("(?i)g(68|710|720|925)\\b").matcher(g).find();   // the GPUs with player reports of games that work on PanVK (3decker-NX issues, December 2026)
             return new Advice(true, "System driver", "Driver del sistema",
-                    maliApk ? "Mali and Immortalis GPUs run games best on the phone's own driver; keep the phone's system updates current. Switch 2 games need an Adreno GPU."
-                            : "Mali and Immortalis GPUs (Google Tensor in the Pixel 6 to 9 too) run games best on the phone's own driver. Use the Mali APK: it is made for this GPU. Switch 2 games need an Adreno GPU.",
-                    maliApk ? "Las GPU Mali e Immortalis corren mejor con el driver del propio teléfono; mantén al día las actualizaciones del sistema. Los juegos de Switch 2 necesitan una GPU Adreno."
-                            : "Las GPU Mali e Immortalis (también Google Tensor en los Pixel 6 a 9) corren mejor con el driver del propio teléfono. Usa la APK Mali: está hecha para esta GPU. Los juegos de Switch 2 necesitan una GPU Adreno.",
-                    newer ? "To try, at your own risk: a PanVK build with placed memory maps." : "Custom drivers do not help this GPU yet.",
-                    newer ? "Para probar, bajo tu riesgo: un build de PanVK con mapas de memoria fijos." : "Los drivers personalizados todavía no ayudan a esta GPU.", MEDIUM, null);
+                    maliApk ? "Mali and Immortalis GPUs: start with the phone's own driver, and keep the phone's system updates current. Switch 2 games need an Adreno GPU."
+                            : "Mali and Immortalis GPUs (Google Tensor in the Pixel 6 to 9 too): use the Mali APK, it is made for this GPU, and start with the phone's own driver. Switch 2 games need an Adreno GPU.",
+                    maliApk ? "GPU Mali e Immortalis: empieza con el driver del propio teléfono y mantén al día las actualizaciones del sistema. Los juegos de Switch 2 necesitan una GPU Adreno."
+                            : "GPU Mali e Immortalis (también Google Tensor en los Pixel 6 a 9): usa la APK Mali, está hecha para esta GPU, y empieza con el driver del propio teléfono. Los juegos de Switch 2 necesitan una GPU Adreno.",
+                    panvk ? "If a game does not start or looks wrong: a PanVK driver (faux123's, in the downloads). Players sent reports of games that work with one on Mali-G68, G710, G720 and G925; other games still fail. If it goes worse, go back to the system driver."
+                            : "No player has told us yet that a custom driver helps this GPU. You can try a PanVK driver, and go back to the system driver if it goes worse.",
+                    panvk ? "Si un juego no inicia o se ve mal: un driver PanVK (los de faux123, en las descargas). Hay reportes de jugadores con juegos que funcionan así en Mali-G68, G710, G720 y G925; otros juegos siguen fallando. Si va peor, vuelve al driver del sistema."
+                            : "Ningún jugador nos ha dicho todavía que un driver personalizado ayude a esta GPU. Puedes probar un driver PanVK y volver al driver del sistema si va peor.", MEDIUM, null);
         }
         if (g.contains("xclipse")) return new Advice(true, "System driver", "Driver del sistema",
                 "Samsung Xclipse has only experimental community drivers (radv-xclipse); the phone's own driver is the safe choice.",

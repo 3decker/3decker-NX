@@ -2588,6 +2588,24 @@
    "driver": "Mali"
   },
   {
+   "id": "1.8.1-mali-consejo-driver",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El consejo de driver para las GPU Mali ya no dice que ningún driver personalizado ayuda. Cuenta en qué GPU hay reportes de juegos que funcionan con PanVK, y pide volver al driver del sistema si va peor.",
+    "pt": "O conselho de driver para as GPUs Mali não diz mais que nenhum driver personalizado ajuda. Ele conta em quais GPUs há relatos de jogos que funcionam com o PanVK, e pede para voltar ao driver do sistema se piorar.",
+    "en": "The driver advice for Mali GPUs no longer says that no custom driver helps. It says on which GPUs there are reports of games that work with PanVK, and to go back to the system driver if it goes worse."
+   },
+   "area": "app",
+   "driver": "Mali"
+  },
+  {
    "id": "1.8.1-mali-astc-8-bits",
    "version": "1.8.1",
    "date": "-",
