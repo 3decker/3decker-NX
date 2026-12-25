@@ -2504,6 +2504,25 @@
    "area": "controles"
   },
   {
+   "id": "1.8.1-s2-restaurar-apagon",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Restaurar una partida es más seguro si el teléfono se apaga a la mitad: la app anota en el almacenamiento por dónde iba antes de borrar nada, y termina al volver a abrirla. Falta probarlo en un teléfono.",
+    "pt": "Restaurar um jogo salvo é mais seguro se o telefone desligar no meio: o app anota no armazenamento em que ponto estava antes de apagar qualquer coisa, e termina ao ser aberto de novo. Falta testar em um telefone.",
+    "en": "Restoring a save is safer if the phone turns off halfway: the app notes on the storage where it was before it deletes anything, and finishes when you open it again. Not tested on a phone yet."
+   },
+   "area": "partidas"
+  },
+  {
    "id": "1.8.1-s2-espera-imagen",
    "version": "1.8.1",
    "date": "-",
