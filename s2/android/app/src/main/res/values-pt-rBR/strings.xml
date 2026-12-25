@@ -1723,4 +1723,8 @@
     <string name="tdx_untested_title">Não é um jogo testado</string>
     <string name="tdx_untested_body">%1$s (%2$s) não é um dos jogos de Switch 2 para os quais este app foi feito e testado. Ele ainda pode tentar com suas configurações gerais, mas o jogo pode não iniciar ou aparecer com erros.</string>
     <string name="tdx_add_anyway">Importar mesmo assim</string>
+    <string name="game_save_failed_full">Não foi possível salvar: o armazenamento do celular está cheio. Libere espaço; seu último salvamento foi mantido.</string>
+    <string name="game_save_failed_denied">Não foi possível salvar: o app não tem permissão para gravar na pasta de salvamentos. Seu último salvamento foi mantido.</string>
+    <string name="game_save_failed_read_only">Não foi possível salvar: o armazenamento é somente leitura. Seu último salvamento foi mantido.</string>
+    <string name="game_save_failed_other">Não foi possível salvar: erro de armazenamento (errno %1$d). Seu último salvamento foi mantido.</string>
 </resources>

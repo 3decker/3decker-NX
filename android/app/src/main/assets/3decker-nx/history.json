@@ -2523,6 +2523,25 @@
    "area": "partidas"
   },
   {
+   "id": "1.8.1-s2-partida-aviso",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "*switch2"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si un juego no pudo guardar, por ejemplo con el teléfono lleno, la app te avisa en la pantalla con el motivo. Antes fallaba en silencio. Tu último guardado se conserva. Falta probarlo en un teléfono.",
+    "pt": "Se um jogo não conseguiu salvar, por exemplo com o telefone cheio, o app avisa na tela com o motivo. Antes falhava em silêncio. Seu último salvamento é mantido. Falta testar em um telefone.",
+    "en": "If a game could not save, for example with the phone full, the app tells you on the screen and why. It failed silently before. Your last save is kept. Not tested on a phone yet."
+   },
+   "area": "partidas"
+  },
+  {
    "id": "1.8.1-s2-espera-imagen",
    "version": "1.8.1",
    "date": "-",

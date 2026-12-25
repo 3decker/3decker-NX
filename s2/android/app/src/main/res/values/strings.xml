@@ -1812,4 +1812,8 @@
     <string name="tdx_untested_title">Not a tested game</string>
     <string name="tdx_untested_body">%1$s (%2$s) is not one of the Switch 2 games this app was made and tested for. It can still try it with its general settings, but it may not start or may look wrong.</string>
     <string name="tdx_add_anyway">Import anyway</string>
+    <string name="game_save_failed_full">Could not save: the phone\'s storage is full. Free some storage space; your last save is kept.</string>
+    <string name="game_save_failed_denied">Could not save: the app is not allowed to write to the save folder. Your last save is kept.</string>
+    <string name="game_save_failed_read_only">Could not save: the storage is read-only. Your last save is kept.</string>
+    <string name="game_save_failed_other">Could not save: a storage error (errno %1$d). Your last save is kept.</string>
 </resources>
