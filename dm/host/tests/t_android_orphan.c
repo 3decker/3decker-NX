@@ -22,8 +22,10 @@ int main(void) {
     CHECK(!vkor_exact(anon, p, n));                  // the address now somebody else's
     CHECK(!vkor_exact(bare, p, n));
     CHECK(!vkor_exact("not a line", p, n));
-    int due = 0; for (uint64_t k = 0; k < 4096; k++) due += vkor_check_due(k);
-    CHECK(vkor_check_due(0) && vkor_check_due(7) && !vkor_check_due(8) && due == 8 + 15);
+    int due = 0; for (uint64_t k = 0; k < 4096; k++) due += vkor_check_due(k, 4096, vkor_sizes[VKOR_ROUNDS - 1]);
+    CHECK(vkor_sizes[VKOR_ROUNDS - 1] == 5u << 20);   // where vka_mem.c's proven starts
+    CHECK(vkor_check_due(0, 1, 1) && vkor_check_due(7, 1, 1) && !vkor_check_due(8, 1, 1) && due == 8 + 15);
+    CHECK(vkor_check_due(9, (5u << 20) + 4096, 5u << 20) && !vkor_check_due(9, 5u << 20, 5u << 20));   // larger than any size proven: looked at first
     printf(fails ? "t_android_orphan: %d FAILED\n" : "t_android_orphan: OK\n", fails);
     return fails != 0;
 }

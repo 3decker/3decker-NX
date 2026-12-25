@@ -506,15 +506,15 @@ void vka_orphan_probe(void) {   // at the device's start, once the guest memory 
 // The segment's memory was freed: the map its placement copied through goes too, on a driver that leaves it. Outside a swap (unmapping some MiB takes time)
 static void orphan_drop(const seg_t *s) {
     if (!s->cpu) return;
-    static _Atomic uint64_t seq;
+    static _Atomic uint64_t seq; static _Atomic size_t proven = 5u << 20;   // vkor_sizes' largest
     if (atomic_load(&g_or_on)) {
         int ok = 1;
-        if (vkor_check_due(atomic_fetch_add(&seq, 1))) {
+        if (vkor_check_due(atomic_fetch_add(&seq, 1), s->cpu_n, atomic_load(&proven))) {
             char l[VKOR_LINE]; orphan_line((uintptr_t)s->cpu, l);
             if (!(ok = vkor_exact(l, (uint64_t)(uintptr_t)s->cpu, s->cpu_n))) {
                 atomic_store(&g_or_on, 0);
                 VRED("placed memory: the map left behind at %p+%#zx is not as the driver made it (%s): none is unmapped from now on", s->cpu, s->cpu_n, l[0] ? l : "nothing there");
-            }
+            } else if (s->cpu_n > atomic_load(&proven)) atomic_store(&proven, s->cpu_n);   // (two drops at once: one check more)
         }
         if (ok && !munmap(s->cpu, s->cpu_n)) { atomic_fetch_add(&g_or_n, 1); atomic_fetch_add(&g_or_bytes, s->cpu_n); return; }
     }
