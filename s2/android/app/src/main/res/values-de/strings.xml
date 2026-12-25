@@ -1256,6 +1256,7 @@
     <string name="prepare_gb_close_other_apps_then">" GB). Schließe andere Apps und tippe dann auf „Wiederholen“."</string>
     <string name="prepare_times_most_likely_for_lack">" Mal, höchstwahrscheinlich wegen Speichermangel (es braucht bis zu "</string>
     <string name="prepare_was_stopped_by_android">" wurde von Android gestoppt "</string>
+    <string name="prepare_step_stopped">" wurde gestoppt."</string>
     <string name="prepare_stopped_because_of_an_error">" wurde wegen eines Fehlers in der App gestoppt. Tippe auf „Wiederholen“. Wenn es erneut stoppt, enthält „Details“ den Fehler."</string>
     <string name="prepare_tap_retry_if_it_stops">" Tippe auf „Wiederholen“. Wenn es erneut stoppt, enthält „Details“ das Log."</string>
     <string name="prepare_your_dump_s_shaders_are_2">" Die Shader deines Dumps sind nicht die, die diese App für diese Spielversion erwartet. Wenn du das Spiel erneut gedumpt hast, tippe auf „Wiederholen“."</string>

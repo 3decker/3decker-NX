@@ -1248,6 +1248,7 @@
     <string name="prepare_gb_close_other_apps_then">" GB）。请关闭其他应用，然后点按“重试”。"</string>
     <string name="prepare_times_most_likely_for_lack">" 次，很可能是内存不足（最多需要 "</string>
     <string name="prepare_was_stopped_by_android">" 被 Android 停止了 "</string>
+    <string name="prepare_step_stopped">" 已停止。"</string>
     <string name="prepare_stopped_because_of_an_error">" 因应用内的错误而停止。点按“重试”。如果再次停止，“详情”中有该错误。"</string>
     <string name="prepare_tap_retry_if_it_stops">" 点按“重试”。如果再次停止，“详情”中有日志。"</string>
     <string name="prepare_your_dump_s_shaders_are_2">" 你的转储中的着色器与此应用对该游戏版本所期望的不一致。如果你已重新转储游戏，请点按“重试”。"</string>

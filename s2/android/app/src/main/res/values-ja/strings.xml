@@ -1283,6 +1283,7 @@
     <string name="prepare_gb_close_other_apps_then">" GB）。他のアプリを閉じて「再試行」をタップしてください。"</string>
     <string name="prepare_times_most_likely_for_lack">" 回停止しました。メモリ不足の可能性があります（必要なメモリは最大 "</string>
     <string name="prepare_was_stopped_by_android">" がAndroidにより "</string>
+    <string name="prepare_step_stopped">" が停止しました。"</string>
     <string name="prepare_stopped_because_of_an_error">" がアプリのエラーで停止しました。「再試行」をタップしてください。再び停止した場合は「詳細」でエラーを確認できます。"</string>
     <string name="prepare_tap_retry_if_it_stops">" 「再試行」をタップしてください。再び停止した場合は「詳細」でログを確認できます。"</string>
     <string name="prepare_your_dump_s_shaders_are_2">" ダンプのシェーダーがこのゲームのバージョンで想定されるものと異なります。再ダンプした場合は「再試行」をタップしてください。"</string>

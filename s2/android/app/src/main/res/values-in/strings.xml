@@ -1282,6 +1282,7 @@
     <string name="prepare_gb_close_other_apps_then">" GB). Tutup aplikasi lain lalu ketuk Coba lagi."</string>
     <string name="prepare_times_most_likely_for_lack">" kali, kemungkinan karena kekurangan memori (memerlukan hingga "</string>
     <string name="prepare_was_stopped_by_android">" dihentikan oleh Android "</string>
+    <string name="prepare_step_stopped">" terhenti."</string>
     <string name="prepare_stopped_because_of_an_error">" terhenti karena error aplikasi. Ketuk Coba lagi. Jika terhenti lagi, lihat error di Detail."</string>
     <string name="prepare_tap_retry_if_it_stops">" Ketuk Coba lagi. Jika terhenti lagi, lihat log di Detail."</string>
     <string name="prepare_your_dump_s_shaders_are_2">" Shader dump tidak sesuai dengan yang diharapkan aplikasi untuk versi game ini. Jika sudah membuat ulang dump, ketuk Coba lagi."</string>
