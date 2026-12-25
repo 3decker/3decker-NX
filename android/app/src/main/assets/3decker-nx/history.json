@@ -2699,6 +2699,96 @@
    }
   },
   {
+   "id": "1.8.1-mali-memoria-compartida",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La APK Mali tiene un ajuste de desarrollador nuevo, apagado: la CPU y la GPU comparten la memoria del juego en vez de copiarla. Al iniciar comprueba si el teléfono lo permite; si no, todo sigue como antes. Es experimental y no está probado en un teléfono.",
+    "pt": "O APK Mali tem um novo ajuste de desenvolvedor, desligado: a CPU e a GPU compartilham a memória do jogo em vez de copiá-la. Ao iniciar, ele verifica se o telefone permite; se não, tudo continua como antes. É experimental e não foi testado em um telefone.",
+    "en": "The Mali APK has a new developer setting, off: the CPU and the GPU share the game's memory instead of copying it. It checks at the start whether the phone allows it; if not, everything stays as before. It is experimental and not tested on a phone."
+   },
+   "area": "app",
+   "driver": "Mali"
+  },
+  {
+   "id": "1.8.1-mali-cpu-opciones",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La APK Mali tiene dos ajustes de desarrollador nuevos, apagados, que ahorran trabajo de CPU en cada dibujo. No están probados en un teléfono.",
+    "pt": "O APK Mali tem dois novos ajustes de desenvolvedor, desligados, que poupam trabalho de CPU em cada desenho. Não foram testados em um telefone.",
+    "en": "The Mali APK has two new developer settings, off, that save CPU work on each draw. They are not tested on a phone."
+   },
+   "area": "app",
+   "driver": "Mali"
+  },
+  {
+   "id": "1.8.1-mali-cpu-ahorros",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En la APK Mali el motor hace menos trabajo de CPU al revisar las texturas y la memoria que escribe el juego. La imagen debe ser la misma. No sabemos aún si da más fps: falta probarlo en un teléfono.",
+    "pt": "No APK Mali o motor faz menos trabalho de CPU ao verificar as texturas e a memória que o jogo escreve. A imagem deve ser a mesma. Ainda não sabemos se dá mais fps: falta testar em um telefone.",
+    "en": "In the Mali APK the engine does less CPU work when it checks the textures and memory the game writes. The picture should be the same. We do not know yet if it gives more fps: not tested on a phone."
+   },
+   "area": "app",
+   "driver": "Mali"
+  },
+  {
+   "id": "1.8.1-mali-consejo-driver",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El consejo de driver para las GPU Mali ya no dice que ningún driver personalizado ayuda. Cuenta en qué GPU hay reportes de juegos que funcionan con PanVK, y pide volver al driver del sistema si va peor.",
+    "pt": "O conselho de driver para as GPUs Mali não diz mais que nenhum driver personalizado ajuda. Ele conta em quais GPUs há relatos de jogos que funcionam com o PanVK, e pede para voltar ao driver do sistema se piorar.",
+    "en": "The driver advice for Mali GPUs no longer says that no custom driver helps. It says on which GPUs there are reports of games that work with PanVK, and to go back to the system driver if it goes worse."
+   },
+   "area": "app",
+   "driver": "Mali"
+  },
+  {
+   "id": "1.8.1-mali-astc-8-bits",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En la APK Mali hay un ajuste de desarrollador nuevo para las texturas ASTC, apagado. Las lee con menos precisión para ocupar menos caché de la GPU. No sabemos aún si da más fps: falta probarlo en un teléfono.",
+    "pt": "No APK Mali há um novo ajuste de desenvolvedor para as texturas ASTC, desligado. Ele as lê com menos precisão para ocupar menos cache da GPU. Ainda não sabemos se dá mais fps: falta testar em um telefone.",
+    "en": "The Mali APK has a new developer setting for ASTC textures, off. It reads them with less precision, to take less of the GPU's cache. We do not know yet if it gives more fps: not tested on a phone."
+   },
+   "area": "app",
+   "driver": "Mali"
+  },
+  {
    "id": "1.8.1-kirby-orden-al-cargar",
    "version": "1.8.1",
    "date": "-",
@@ -2716,6 +2806,26 @@
     "pt": "O jogo não deve mais fechar ao continuar a partida nem ao entrar em uma fase: preparava ao mesmo tempo duas partes que precisam uma da outra. A correção procura o seu lugar ao preparar o jogo e, se não o encontra, não muda nada. Pede uma atualização rápida do jogo preparado (alguns minutos); os shaders são mantidos. Ainda não foi testado em um telefone.",
     "en": "The game should no longer close when you continue or enter a stage: it prepared two parts at once that need each other. The fix looks for its place while the game is prepared and changes nothing when it does not find it. Asks for a quick update of the prepared game (a few minutes); the shaders are kept. Not tried on a phone yet."
    }
+  },
+  {
+   "id": "1.8.1-hogwarts-mali-cuadros",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "0100F7E00C70E000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En la APK Mali, con GPU Mali-G925 y el driver del teléfono: un arreglo para los cuadros oscuros en el suelo y las paredes de Hogwarts Legacy. No hay que preparar el juego de nuevo. Falta probarlo en un teléfono.",
+    "pt": "No APK Mali, com GPU Mali-G925 e o driver do telefone: uma correção para os quadrados escuros no chão e nas paredes de Hogwarts Legacy. Não é preciso preparar o jogo de novo. Falta testar em um telefone.",
+    "en": "In the Mali APK, with a Mali-G925 GPU and the phone's own driver: a fix for the dark squares on the floor and walls of Hogwarts Legacy. The game needs no new preparation. Not tested on a phone yet."
+   },
+   "area": "juego",
+   "driver": "Mali"
   },
   {
    "id": "1.8.1-guardado-pausa-mas-corta",

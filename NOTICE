@@ -96,6 +96,18 @@ The Switch 1 engine's rule that a colour table laid out as a strip stays at 1x (
 from Peanuts Native's open pull request #3687 by thehobbit85, GPL-3.0-or-later
 The Mali engine's DM_VK_ONE_LANE_ZERO (dm/gfx/vk_android_mali/vka_spvpatch.c, vka_shader.c) from the patch in MaliPeanutGPT's issue #40
 (https://github.com/Elphari97/MaliPeanutGPT/issues/40), MIT
+The Mali engine's DM_VK_MALI_TBUF_ATOMIC_SSBO (dm/gfx/vk_android_mali/vka_spvpatch.c, vka_shader.c, vka_draw.c) from MaliPeanutGPT
+(https://github.com/Elphari97/MaliPeanutGPT, 9e2840f3), MIT, Copyright (c) 2026 seedds and Swap2-Native contributors
+The Mali engine's DM_VK_MALI_INVAL_BSEARCH (dm/gfx/vk_android_mali/vka_ivlist.h) from MaliPeanutGPT
+(https://github.com/Elphari97/MaliPeanutGPT, 8f398251), MIT, Copyright (c) 2026 seedds and Swap2-Native contributors
+The Mali engine's DM_VK_MALI_DIRTY_OPT (dm/gfx/vk_android_mali/vka_edges.h) from MaliPeanutGPT
+(https://github.com/Elphari97/MaliPeanutGPT, a6f06380), MIT, Copyright (c) 2026 seedds and Swap2-Native contributors
+The Mali engine's DM_VK_MALI_DRV_STAMP_GUARD and DM_VK_MALI_SW_HASH_OPT (dm/gfx/vk_android_mali/vka_bindmemo.h) from MaliPeanutGPT
+(https://github.com/Elphari97/MaliPeanutGPT, 598423e7 and 8f398251), MIT, Copyright (c) 2026 seedds and Swap2-Native contributors
+The idea of the Mali engine's DM_VK_ASTC_UNORM8 (dm/gfx/vk_android_mali/vka_astcmode.h) from Valhall Native v2.0.0 by NeeKinG
+(https://github.com/NeeKinG-bot/valhall-native), GPL-3.0; written anew
+The idea of the Mali engine's DM_VK_AHB_ALIAS (dm/gfx/vk_android_mali/vka_ahb_alias.h) from Valhall Native v2.0.0 by NeeKinG
+(https://github.com/NeeKinG-bot/valhall-native), GPL-3.0; written anew
 The Mali APK's Switch 1 engine (dm/gfx/vk_android_mali) is MaliPeanutGPT's, by its developers (MIT),
 as Cherry Native vendors it (see android/NOTICE.md)
 Built-in frame generation: ZeroFG 1.3 (https://github.com/ZeroFGLabs/ZeroFG), Copyright 2026 hy300leosquizz and the

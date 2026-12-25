@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	rendimiento
+status	en prueba
+tier	todas
+driver	Mali
+es	La APK Mali tiene dos ajustes de desarrollador nuevos, apagados, que ahorran trabajo de CPU en cada dibujo. No están probados en un teléfono.
+pt	O APK Mali tem dois novos ajustes de desenvolvedor, desligados, que poupam trabalho de CPU em cada desenho. Não foram testados em um telefone.
+en	The Mali APK has two new developer settings, off, that save CPU work on each draw. They are not tested on a phone.
+source	MaliPeanutGPT 598423e7 and 8f398251; DM_VK_MALI_DRV_STAMP_GUARD, DM_VK_MALI_SW_HASH_OPT; tested on a PC only
