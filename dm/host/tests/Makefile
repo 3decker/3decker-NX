@@ -135,6 +135,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_nvn_shpcache
 	$(B)/t_nvn_ctlmem
 	$(B)/t_nvn_hostseg
+	$(B)/t_nvn_cmdmem
 	$(B)/t_hle_note
 # PEANUTS: #807, empty-pool command memory grants
 	$(B)/t_nvn_cmdarena
@@ -707,6 +708,12 @@ run: $(B)/t_nvn_ctlmem
 $(B)/t_nvn_hostseg: t_nvn_hostseg.c ../../gfx/nvn/nvn_hostseg.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_nvn_hostseg.c
 run: $(B)/t_nvn_hostseg
+# 3DECKER-NX: command memory added at the last list's END, and records made inside the memory callback: hle_nvn.c's own code, cut out
+$(B)/t_nvn_cmdmem: t_nvn_cmdmem.c ../../gfx/nvn/hle_nvn.c ../../gfx/nvn/nvn_cmdmem.h ../../gfx/nvn/nvn_obj.h | $(B)
+	mkdir -p $(B)/cmdmem
+	tr -d '\r' < ../../gfx/nvn/hle_nvn.c | sed -n '/^static uint8_t \*align8(/,/^NVN(nvnCommandBufferIsRecording/{/^static int cmd_cb_fault(/,/^}/d;p;}' > $(B)/cmdmem/cmdmem_body.h
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -Wno-unused-variable -Wno-unused-but-set-variable -fsanitize=address,undefined -I$(B)/cmdmem -I../../gfx/nvn -I../../gfx/nvn/include -o $@ t_nvn_cmdmem.c -lpthread
+run: $(B)/t_nvn_cmdmem
 # 3DECKER-NX: what a report shows of a game that waits (hle_note.c)
 $(B)/t_hle_note: t_hle_note.c ../hle_note.c ../hle_note.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -o $@ t_hle_note.c -lpthread

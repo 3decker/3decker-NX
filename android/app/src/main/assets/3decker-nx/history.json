@@ -2985,6 +2985,24 @@
    ]
   },
   {
+   "id": "1.8.3-pokemon-mundo-granizo",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "01003D200BAA2000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El granizo no debería verse más espeso de la cuenta: la app dibujaba esa capa de dos a cuatro veces por imagen. Todavía no se ha probado en un teléfono.",
+    "pt": "O granizo não deve mais aparecer mais denso do que deveria: o app desenhava essa camada de duas a quatro vezes por imagem. Ainda não foi testado em um celular.",
+    "en": "Hail should no longer look thicker than it should: the app drew that layer two to four times per picture. Not tried on a phone yet."
+   }
+  },
+  {
    "id": "1.8.3-perfil-sonic-racing-crossworlds-nintendo-switch-2-edition-ns2",
    "version": "1.8.3",
    "date": "-",
@@ -3241,6 +3259,25 @@
     "es": "En teléfonos con 10 GB de RAM o más debería usar menos memoria: ya no prepara de antemano todos los efectos, solo los que hacen falta al jugar. Un luchador o un escenario nuevo puede tardar un momento en verse completo la primera vez. El primer inicio puede tardar un poco más. En teléfonos con menos RAM ya funcionaba así. Todavía no se ha probado en un teléfono.",
     "pt": "Em celulares com 10 GB de RAM ou mais deve usar menos memória: não prepara mais todos os efeitos de antemão, só os que fazem falta ao jogar. Um lutador ou um cenário novo pode demorar um momento para aparecer completo na primeira vez. O primeiro início pode demorar um pouco mais. Em celulares com menos RAM já era assim. Ainda não foi testado em um celular.",
     "en": "On phones with 10 GB of RAM or more it should use less memory: it no longer prepares every effect beforehand, only those play needs. A new fighter or stage may take a moment to look complete the first time. The first start may take a little longer. Phones with less RAM already worked this way. Not tried on a phone yet."
+   }
+  },
+  {
+   "id": "1.8.3-memoria-ordenes-aviso-repetido",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch1",
+    "*switch2"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "No debería cerrarse por falta de pila cuando el juego pide más memoria de dibujo y, mientras la pide, sigue dibujando: la app repetía el aviso sin fin. Todavía no se ha probado en un teléfono.",
+    "pt": "Não deve mais fechar por falta de pilha quando o jogo pede mais memória de desenho e continua desenhando enquanto pede: o app repetia o aviso sem fim. Ainda não foi testado em um celular.",
+    "en": "Should no longer close from an exhausted stack when a game asks for more drawing memory and keeps drawing while it asks: the app repeated the call without end. Not tried on a phone yet."
    }
   },
   {

@@ -213,6 +213,9 @@ test): Peanuts Native 542ca129 and 2dc517a6 by thehobbit85, GPL-3.0
 Switch 2: a samples-passed count that starts with its first report (s2/dm/gfx/vk_android/vka_exec.c): Peanuts Native 8fdd860c (pull request #1738) by tapionallanaire
 with igawa6, GPL-3.0; and the rows of linear textures with their padding (s2/dm/gfx/nvn/nvn_tex.c, hle_nvn.c, vka_tex.c, t_tex_layout.c): Peanuts Native 49d5a9d97 by
 CerberusRev with davdxpx, GPL-3.0
+Command memory (nvn_cmdmem.h and hle_nvn.c in dm/gfx/nvn and s2/dm/gfx/nvn, t_nvn_cmdmem.c): the END kept when the next memory is added on it, after Peanuts Native
+6686a9456 (pull request #3094) by mintysheep, GPL-3.0; no memory callback from inside itself, after nxnative 044902fd6 (https://github.com/seedds/nxnative) by th0mcat,
+under the MIT notice preserved below (Copyright (c) 2026 seedds)
 A completed wait keeps its result when the handle closes (s2/dm/host/hle_thread.c): Peanuts Native f9d8e064 by Filip Michalski (Filip722), GPL-3.0
 The display resolution change event clears itself (s2/dm/host/hle_oe.c, t_oe.c): Peanuts Native 0763cf62 by SennNova, GPL-3.0
 The picked save folder of a collection's game (SavePick.java in both modules, Folders, GameActivity): Peanuts Native 3af28cb9 by UrDone4 and c4e8254d by davdxpx, GPL-3.0
