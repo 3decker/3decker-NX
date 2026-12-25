@@ -1192,6 +1192,22 @@ void vka_mem_describe(uint64_t addr, char *out, size_t n) {
         o += (size_t)snprintf(out + o, n - o, "%s[%#lx-%#lx refs %d mem %#llx] ", k == i ? "*" : "", (unsigned long)g_sg[k].lo, (unsigned long)g_sg[k].hi, g_sg[k].refs, (unsigned long long)(uintptr_t)g_sg[k].mem);
     pthread_rwlock_unlock(&g_rw);
 }
+// 3DECKER-NX: from Swap2 Native 51b2fd2 by seedds (MIT; LICENSE and NOTICE): the placed segment whose buffer holds a GPU address, or the nearest below it (vka_dev.c mali_fault)
+void vka_mem_describe_gpu(uint64_t va, char *out, size_t n) {
+    pthread_rwlock_rdlock(&g_rw);
+    int hit = -1, near = -1; uint64_t gap = ~0ull;
+    for (int k = 0; k < g_nsg; k++) {
+        uint64_t b = g_sg[k].bda, e = b + (g_sg[k].hi - g_sg[k].lo); if (!b) continue;
+        if (va >= b && va < e) { hit = k; break; }
+        if (va >= e && va - e < gap) { gap = va - e; near = k; }
+    }
+    if (hit >= 0) snprintf(out, n, "in placed segment [%#lx-%#lx] (device %#llx, +%#llx; refs %d)", (unsigned long)g_sg[hit].lo, (unsigned long)g_sg[hit].hi,
+                           (unsigned long long)g_sg[hit].bda, (unsigned long long)(va - g_sg[hit].bda), g_sg[hit].refs);
+    else if (near >= 0) snprintf(out, n, "no placed segment's buffer (%d segments; the nearest below, [%#lx-%#lx] device %#llx, ends %#llx before: an image, a freed segment or the driver's memory)",
+                                 g_nsg, (unsigned long)g_sg[near].lo, (unsigned long)g_sg[near].hi, (unsigned long long)g_sg[near].bda, (unsigned long long)gap);
+    else snprintf(out, n, "no placed segment's buffer (%d segments)", g_nsg);
+    pthread_rwlock_unlock(&g_rw);
+}
 uint64_t vka_addr_run(uint64_t addr, uint64_t len, VkBuffer *buf, VkDeviceSize *off) {
     seg_t tmp; const seg_t *g = lookup((uintptr_t)addr, &tmp); uint64_t n = 0;
     if (g) { n = g->hi - addr; if (n > len) n = len; *buf = g->buf; *off = addr - g->lo + g->boff; }   // PEANUTS: boff

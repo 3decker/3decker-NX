@@ -114,6 +114,9 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_pwcost
 # PEANUTS: the preparing step guard (vka_psoguard.h)
 	$(B)/t_android_psoguard
+	$(B)/t_android_vidhold   # 3DECKER-NX: the hold and the second copy of a video the game decodes (vka_vidhold.h)
+	$(B)/t_android_cscrash   # 3DECKER-NX: the compute shaders a driver crashed on (vka_cscrash.h)
+	$(B)/t_android_malifault   # 3DECKER-NX: the GPU faults Arm's Mali driver prints (vka_mali_fault.h)
 	$(B)/t_android_psocrash   # 3DECKER-NX: the pipelines a driver crashed on (vka_psocrash.h)
 # PEANUTS: detached prewarm pause barrier during pp_prepare (vka_pwquiesce.h)
 	$(B)/t_android_pwquiesce
@@ -661,6 +664,18 @@ run: $(B)/t_android_texfollow
 # The memory maps budget: the dirty tracker's block size by share of vm.max_map_count, compaction's picks, the lines of /proc/self/maps (vka_mapbudget.h; vka_mem.c maps_tick)
 $(B)/t_android_mapbudget: t_android_mapbudget.c $(VKA)/vka_mapbudget.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_mapbudget.c
+# 3DECKER-NX: a video the game decodes on its own threads: the replay's hold and the copy made again (vka_vidhold.h; vka_worker.c replay_hold, vka_tex.c upload_rows_settled)
+run: $(B)/t_android_vidhold
+$(B)/t_android_vidhold: t_android_vidhold.c $(VKA)/vka_vidhold.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_vidhold.c
+# 3DECKER-NX: the GPU faults Arm's Mali driver prints, read back from the log (vk_android_mali/vka_mali_fault.h; vka_dev.c mali_fault_main)
+run: $(B)/t_android_malifault
+$(B)/t_android_malifault: t_android_malifault.c ../../gfx/vk_android_mali/vka_mali_fault.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_malifault.c
+# 3DECKER-NX: compute shaders the driver's compiler crashed on (vka_cscrash.h; vka_pso.c cc_open, cs_build)
+run: $(B)/t_android_cscrash
+$(B)/t_android_cscrash: t_android_cscrash.c $(VKA)/vka_cscrash.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_cscrash.c
 # 3DECKER-NX: pipelines the driver's compiler crashed on in earlier runs (vka_psocrash.h; vka_pso.c px_open, full_pipeline)
 $(B)/t_android_psocrash: t_android_psocrash.c $(VKA)/vka_psocrash.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_psocrash.c

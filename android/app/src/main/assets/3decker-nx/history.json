@@ -2741,6 +2741,24 @@
    ]
   },
   {
+   "id": "1.8.3-sombreador-que-cierra-el-driver",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si el controlador gráfico del teléfono falla al preparar un sombreador de cálculo y cierra el juego, el siguiente inicio lo prepara de otra forma, y si vuelve a fallar lo deja fuera durante 10 inicios para que el juego pueda seguir. Después lo vuelve a intentar, y lo olvida todo al actualizar la app o el controlador. Puede faltar algún efecto mientras tanto. Todavía no se ha probado en un teléfono.",
+    "pt": "Se o driver gráfico do celular falha ao preparar um shader de computação e fecha o jogo, o próximo início o prepara de outra forma, e se falhar de novo o deixa de fora por 10 inícios para que o jogo possa continuar. Depois tenta outra vez, e esquece tudo ao atualizar o app ou o driver. Algum efeito pode faltar enquanto isso. Ainda não foi testado em um celular.",
+    "en": "If the phone's graphics driver crashes while preparing a compute shader and closes the game, the next start prepares it another way, and if it crashes again leaves it out for 10 starts so the game can go on. It then tries again, and forgets everything when the app or the driver is updated. An effect may be missing meanwhile. Not tried on a phone yet."
+   }
+  },
+  {
    "id": "1.8.3-s2-memoria-mapas-huerfanos",
    "version": "1.8.3",
    "date": "-",
@@ -2947,6 +2965,42 @@
    "area": "app"
   },
   {
+   "id": "1.8.3-mk1-videos-tiemblan",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "01006560184E6000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los vídeos deberían dejar de temblar o cortarse: cada cuadro se muestra cuando el juego terminó de dibujarlo. Viene encendido («Vídeos sin temblores») y no cambia nada durante los combates. Todavía no se ha probado en un teléfono.",
+    "pt": "Os vídeos devem parar de tremer ou de se cortar: cada quadro aparece quando o jogo terminou de desenhá-lo. Já vem ligado («Vídeos sem tremor») e não muda nada durante as lutas. Ainda não foi testado em um celular.",
+    "en": "Videos should stop shaking or tearing: each frame is shown once the game has finished drawing it. It is on by default («Steady videos») and changes nothing during fights. Not tried on a phone yet."
+   }
+  },
+  {
+   "id": "1.8.3-mk1-memoria-sombreadores",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "01006560184E6000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "gama alta"
+   ],
+   "text": {
+    "es": "En teléfonos con 10 GB de RAM o más debería usar menos memoria: ya no prepara de antemano todos los efectos, solo los que hacen falta al jugar. Un luchador o un escenario nuevo puede tardar un momento en verse completo la primera vez. El primer inicio puede tardar un poco más. En teléfonos con menos RAM ya funcionaba así. Todavía no se ha probado en un teléfono.",
+    "pt": "Em celulares com 10 GB de RAM ou mais deve usar menos memória: não prepara mais todos os efeitos de antemão, só os que fazem falta ao jogar. Um lutador ou um cenário novo pode demorar um momento para aparecer completo na primeira vez. O primeiro início pode demorar um pouco mais. Em celulares com menos RAM já era assim. Ainda não foi testado em um celular.",
+    "en": "On phones with 10 GB of RAM or more it should use less memory: it no longer prepares every effect beforehand, only those play needs. A new fighter or stage may take a moment to look complete the first time. The first start may take a little longer. Phones with less RAM already worked this way. Not tried on a phone yet."
+   }
+  },
+  {
    "id": "1.8.3-memoria-justa-efectos",
    "version": "1.8.3",
    "date": "-",
@@ -2998,6 +3052,24 @@
     1017,
     1050
    ]
+  },
+  {
+   "id": "1.8.3-mali-fallos-gpu-informe",
+   "version": "1.8.3",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En teléfonos con gráfica Mali, los informes explican ahora los fallos que el controlador gráfico solo escribía en su registro, para averiguar por qué algunos juegos se cierran o se ven mal. No arregla esos cierres por sí solo y no añade datos personales. Todavía no se ha probado en un teléfono.",
+    "pt": "Em celulares com gráficos Mali, os relatórios agora explicam as falhas que o driver gráfico só escrevia no próprio registro, para descobrir por que alguns jogos fecham ou aparecem errados. Isso não corrige esses fechamentos por si só e não acrescenta dados pessoais. Ainda não foi testado em um celular.",
+    "en": "On phones with Mali graphics, reports now explain the faults the graphics driver only wrote to its log, to find out why some games close or look wrong. This does not fix those closes by itself and adds no personal data. Not tried on a phone yet."
+   }
   },
   {
    "id": "1.8.3-goose-cierre-al-iniciar",

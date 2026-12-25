@@ -56,12 +56,14 @@ public final class FeedbackJvmTest {
             StringBuilder q = new StringBuilder("[nxlaunch] build 3decker-nx-1.8.3\n");
             for (int i = 0; i < 100; i++) q.append("[dm] boot ").append(i).append('\n');
             q.append("[dm] audio #0 OpenAudioOut DeviceOut channels 6 real output (call site main+0x10)\n[dm] audio #0 AAudio stream: 48000 Hz, 2 channels, burst 192 frames, buffer 768 frames\n");
+            q.append("[dm] [vk] compute crash memory: compute shader b940aa86d8939c47 crashed this driver in an earlier run: made without optimization\n");
+            q.append("[dm] [RED] vk: GPU page fault (Mali): address 0x60639b8000, read, translation fault (nothing mapped there), level 1, source 0x300 (status 0x30002c1), 1 time (1 faults in all): no placed segment's buffer (9 segments)\n");
             for (int i = 0; i < 3000; i++) q.append("[dm] frame ").append(i).append(" ok\n");
             q.append("[dm] audio #0: the stream asks for more at once than was ready\n");
             java.nio.file.Files.write(log.toPath(), q.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
             String on = Feedback.logExcerpt(log);
             log.delete();
-            System.out.println("logonce\t" + on.contains("AAudio stream: 48000 Hz, 2 channels, burst 192") + " " + on.contains("OpenAudioOut") + " " + (on.split("the stream asks for more", -1).length == 2)
+            System.out.println("logonce\t" + on.contains("AAudio stream: 48000 Hz, 2 channels, burst 192") + " " + on.contains("OpenAudioOut") + " " + on.contains("compute shader b940aa86d8939c47 crashed") + " " + on.contains("GPU page fault (Mali): address 0x60639b8000, read") + " " + (on.split("the stream asks for more", -1).length == 2)
                     + " " + (on.indexOf("lines not sent") < on.indexOf("burst 192") && on.indexOf("burst 192") < on.indexOf("frame 2999")) + " " + (on.length() <= Feedback.LOG_MAX));
             // spam (report #65): a block of six lines repeated hundreds of times, with logcat time/pid prefixes, between the useful lines
             StringBuilder m = new StringBuilder("[nxlaunch] build 3decker-nx-1.5.5\n");

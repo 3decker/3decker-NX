@@ -1991,6 +1991,28 @@ static int upload_rows_tracked_ovr(vka_img *im, const tex_t *t, VkCommandBuffer 
 static int upload_rows_tracked(vka_img *im, const tex_t *t, VkCommandBuffer cb, size_t lo, size_t hi) {
     return upload_rows_tracked_ovr(im, t, cb, lo, hi, NULL, 0, 0, 0);
 }
+// 3DECKER-NX: upload_rows_tracked for a texture the game's threads may still be writing (vka_vidhold.h: DM_VK_VIDEO_SETTLE, DM_VK_TEX_SETTLE; off: the same call as before). A copy
+// the CPU wrote into while it was made is made again, every row, after DM_VK_TEX_SETTLE_US; the later copy is recorded behind the first, so it is the one the image keeps.
+// *whole = 1 when that happened: the image then holds the whole storage, not only [lo, hi)
+#include "vka_vidhold.h"
+static _Atomic uint64_t g_vplane_ns;   // when a video plane was last copied (vka_worker.c replay_hold)
+uint64_t vka_tex_video_plane_ns(void) { return atomic_load_explicit(&g_vplane_ns, memory_order_relaxed); }
+static int upload_rows_settled(vka_img *im, const tex_t *t, VkCommandBuffer cb, size_t lo, size_t hi, int *whole) {
+    *whole = 0;
+    if (!upload_rows_tracked(im, t, cb, lo, hi)) return 0;
+    int on = VKA_ENV("DM_VK_VIDEO_SETTLE", 0) != 0, most = VKA_ENV("DM_VK_TEX_SETTLE", on ? VKVH_TRIES : 0);
+    if ((!on && most <= 0) || t->d.target == NVN_TEXTURE_TARGET_BUFFER || !im->track) return 1;
+    if (vkvh_plane(im->f.bpb, im->f.bw, im->w)) atomic_store_explicit(&g_vplane_ns, now_ns(), memory_order_relaxed);
+    for (int tries = 0; vkvh_again(tries, most, nvn_dirty_since_span(im->span, t->mem, t->L.size, im->stamp)); tries++) {
+        int us = VKA_ENV("DM_VK_TEX_SETTLE_US", VKVH_SETTLE_US); if (us > 0) usleep((useconds_t)(us > 2000 ? 2000 : us));
+        vka_barrier(cb);   // (two copies into one image)
+        if (!upload_rows_tracked(im, t, cb, 0, t->L.size)) break;
+        *whole = 1;
+        static uint64_t n_; uint64_t k = ++n_;
+        if (k <= 4 || !(k & (k - 1))) VLOG("texture serial %llu %ux%u format %#x: written while it was copied, copied again (%llu so far; DM_VK_VIDEO_SETTLE)", (unsigned long long)im->serial, im->w, im->h, im->d.format, (unsigned long long)k);
+    }
+    return 1;
+}
 // A dense block-linear 2D texture whose pages the CPU wrote since im->stamp (old): only the bands (one row of GOB blocks, one range of the storage) with a written page
 // (within lo..hi) are deswizzled and copied, runs of them through scratch memory, as upload_sparse_parts does. Splatoon Raiders keeps an 8192x8192 BC5 texture (85.3 MiB with its levels)
 // in memory beside data the CPU writes every frame: the whole texture was deswizzled and copied 9-10 times a frame (850 MB, 255 ms) for a few 64 KiB blocks. DM_VK_BANDS=0 = whole
@@ -7433,7 +7455,8 @@ void vka_tex_prepare(VkCommandBuffer cb, uint64_t fence) {   // PEANUTS: image r
                                                                          (unsigned long long)im->serial, im->w, im->h, im->d.format, (unsigned long long)k, (unsigned long long)g_wbf_waits); }
             int rows = VKA_ENV("DM_VK_ROWS", 1);
             uint64_t m5c_du0 = now_ns();
-            if (rows && upload_rows_tracked(im, &t, cb, lo, hi)) { atomic_fetch_add_explicit(&g_m5b_diag.tex_reupload_dirty, 1, memory_order_relaxed); m5c_tstat_note(im, hi > lo ? hi - lo : im->L.size, 0); g_m5c_dirty_up_ns += now_ns() - m5c_du0; continue; }
+            int whole; if (rows && upload_rows_settled(im, &t, cb, lo, hi, &whole)) {   // 3DECKER-NX: settled
+                atomic_fetch_add_explicit(&g_m5b_diag.tex_reupload_dirty, 1, memory_order_relaxed); m5c_tstat_note(im, hi > lo ? hi - lo : im->L.size, 0); g_m5c_dirty_up_ns += now_ns() - m5c_du0; continue; }
             if (upload_bands_tracked(im, &t, cb, lo, hi, im->stamp)) { atomic_fetch_add_explicit(&g_m5b_diag.tex_reupload_dirty, 1, memory_order_relaxed); m5c_tstat_note(im, hi > lo ? hi - lo : im->L.size, 0); g_m5c_dirty_up_ns += now_ns() - m5c_du0; if (g_reup++ < 8) VLOG("texture serial %llu %ux%u format %#x: the bands of its storage that changed re-uploaded", (unsigned long long)im->serial, im->w, im->h, im->d.format); continue; }
             upload_tracked(im, &t, cb);
             atomic_fetch_add_explicit(&g_m5b_diag.tex_reupload_dirty, 1, memory_order_relaxed);
