@@ -344,7 +344,7 @@ HLE_FORCE("_ZN2nn2oe27GetDefaultDisplayResolutionEPiS1_", "default display resol
 }
 HLE_FORCE("_ZN2nn2oe38GetDefaultDisplayResolutionChangeEventEPNS_2os11SystemEventE", "default display resolution change event: signalled when the operation mode changes",
           void, h_oe_DefResEv, void *ev) {
-    hle_bind_system_event(ev, 0);
+    hle_bind_system_event(ev, 1);   // auto-clear, as on a console: TryWaitSystemEvent takes the signal, so a game that polls it makes its window again once, not every frame
     int n = atomic_load(&g_defres_n);
     for (int i = 0; i < n; i++) if (g_defres_ev[i] == ev) return;
     if (n < DEFRES_EV) { g_defres_ev[n] = ev; atomic_store(&g_defres_n, n + 1); }
