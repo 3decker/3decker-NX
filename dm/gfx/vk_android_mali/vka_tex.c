@@ -7300,7 +7300,7 @@ void vka_tex_prepare(VkCommandBuffer cb, uint64_t fence) {   // PEANUTS: image r
                     size_t rhi = w->hi < b ? (size_t)(w->hi - a) : (size_t)im->L.size;
                     size_t bx = (im->w + im->f.bw - 1) / im->f.bw;
                     size_t pitch = bx * im->f.bpb;
-                    size_t st = (im->d.target == NVN_TEXTURE_TARGET_BUFFER) ? pitch : (im->d.stride ? im->d.stride : ((pitch + 127) & ~(size_t)127));
+                    size_t st = (im->d.target == NVN_TEXTURE_TARGET_BUFFER) ? pitch : nvn_tex_linear_stride(&im->d, &im->L, pitch);   // 3DECKER-NX: the rows' own padding (32 bytes for LINEAR, 128 for a linear render target)
                     uint64_t row_lo = a, row_hi = b;
                     if (st >= pitch && pitch > 0) {
                         uint32_t r0 = (uint32_t)(rlo / st), r1 = (uint32_t)((rhi + st - 1) / st);
