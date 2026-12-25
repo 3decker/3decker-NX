@@ -99,6 +99,9 @@ EltonGu), Immortals Fenyx Rising (01004A600EC0A000, 0f72835f), Kirby and the For
 01006B601380E000, 4cf671e2, with 780478500-ux and icebear9122), and their tests (dm/tools/tests/test_code_fixes_181.py), by seedds, from nxnative
 (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 
+The code fix of LEGO MARVEL Super Heroes' first save (dm/games/01006F600FFC8000/patches.py), by seedds, from nxnative
+(https://github.com/seedds/nxnative, 2bd902bfa), under the MIT notice preserved below (Copyright (c) 2026 seedds)
+
 The recorded programs (P rows) of the Switch 1 profiles' pso_manifest.tsv, 249,650 in 287 games, made by dm/tools/recorded_programs.py from the pipeline lists of
 nxnative (https://github.com/seedds/nxnative, a8980282), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 

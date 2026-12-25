@@ -70,6 +70,16 @@ Caps above 60 are not offered. The logic is fixed at 60 steps a second, so a hig
 Tested on an AYN Thor (Turnip 27.0.0-R2) with the US release: the plan applied (`main: reviewed FPS code plan: 280 words; selected`), the game ran at 59.6 to 59.8 fps at the 60 cap with no crash in a short session, and the owner found it fine. Not yet measured: the game speed at each cap (10 game seconds in 10 s), the 20 to 45 caps, and a movie.
 <!-- PEANUTS end -->
 
+<!-- 3DECKER-NX begin -->
+**Starts at the game's own 30 since the version after 1.8.1** (`recommend any fps_cap=own`; the caps stay a choice). Likely, not proven, and not run on a phone here:
+
+- Reports 804 and 827 (one player, Adreno 740, cap 60): SIGSEGV at `main+0x11df10c` in `PARTICLE_DRAW_MANAGER_THREAD`, after 10 and 4 minutes. The first word of the object it reads is garbage (`0x3db1fc2c00000000`, `0xfe979e8100000000`).
+- The game ran at 25.3 and 20.4 fps there, so the plan ran two or three logic steps before most frames. In the extra steps it returns at once from the layer-job wait (`main+0x11c1a7c`) and leaves out the deferred particle task (`main+0x87fd60`). It also filters doubles out of the particle delete queue (`main+0x11e4cec`), in the code beside the crash. An effect freed while the draw thread still holds it would look like this.
+- Every cap uses the plan, 30 too (two steps a frame): only Game owned leaves the game's code as it is.
+- The run that tested the plan held 59.6 to 59.8 fps, so it hardly ever ran an extra step. The 11 minutes on an Adreno 740 with no crash were at the game's own rate.
+- What would settle it: the same player at the game's own rate for more than 10 minutes of fights.
+<!-- 3DECKER-NX end -->
+
 ## Found on this game
 
 - [A material's body invisible or black: NVN_FORMAT_BGR5A1 had no Vulkan format](../../../peanuts-docs/reference/rendering.md#a-materials-body-invisible-or-black-nvn_format_bgr5a1-had-no-vulkan-format)

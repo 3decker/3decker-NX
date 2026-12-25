@@ -46,6 +46,9 @@ shader_note	NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS shaders
 # game's own 30 FPS mode. Game owned applies none of these rows. Above 60 would only repeat frames (logic is fixed at 60 steps/s).
 fps_limit	60
 fps_modes	20,30,40,45,60
+# 3DECKER-NX: starts at the game's own 30; every cap stays a choice. Reports 804 and 827 (Adreno 740, cap 60, 20-25 fps): the same crash in the particle thread, whose waits
+# and tasks the plan skips in its extra logic steps. At the game's own rate the same GPU played 11 minutes with none. Not proven, not run on a phone here (../01005A20190A6000/README.md, Frame rate)
+recommend	any	fps_cap=own
 fpslocker_plan	48ece454b61412b9fb46fab2be3f5ef7	c0x0	-	p17:0x0
 fpslocker_plan	48ece454b61412b9fb46fab2be3f5ef7	c0x4	-	0f008052
 fpslocker_plan	48ece454b61412b9fb46fab2be3f5ef7	c0x8	-	2f0200b9

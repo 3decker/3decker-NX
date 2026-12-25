@@ -38,6 +38,10 @@ option	DM_VK_IMG_UPGRADE_HELD	Screen image fix	For a flickering picture: keeps w
 # On for every GPU until a phone says otherwise (README.md of this game: the two logs of #561)
 recommend	any	option.DM_VK_IMG_UPGRADE_HELD=on
 
+# 3DECKER-NX: Background pipelines off. One player (Adreno 732, Turnip T31v2, 1.8.0) saw stages flicker with them on and right with them off (reports 809, 822).
+# README.md, Open
+recommend	any	pso_async=off
+
 # ---- Clock ----
 # 3DECKER-NX: the game can stay on "Updating Game Data..." (reports #561, #688). One difference from nx2android, where it plays: there the network clock answers. A guess, not run on a phone (README.md)
 option	DM_NET_CLOCK	Clock answer without internet	For a game that stays on "Updating Game Data...": the game gets the phone's time when it asks for the internet clock. On by default for this game. Not tested yet. Restart the game to apply.	restart
