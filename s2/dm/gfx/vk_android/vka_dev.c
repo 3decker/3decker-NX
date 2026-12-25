@@ -1593,6 +1593,7 @@ void vka_floor_stats(char *b, size_t n) {   // the replay statistics: frames at 
 #include <dirent.h>
 #include <unistd.h>
 #include <errno.h>
+#include "vka_kgslretry.h"
 struct kgsl_dc { unsigned int type, context_id; void *data; size_t size; };
 struct kgsl_gp { unsigned int type; void *value; size_t sizebytes; };
 #define KGSL_IOCTL_SETPROPERTY _IOW(0x09, 0x32, struct kgsl_gp)
@@ -1645,6 +1646,27 @@ static _Atomic int g_kf_prio_err;
 static int g_kg_tried;   // the clock floor goes through the kernel contexts
 static int kg_is_dev(int fd) { char p[40], to[24]; snprintf(p, sizeof p, "/proc/self/fd/%d", fd); ssize_t n = readlink(p, to, sizeof to - 1); return n > 12 && !strncmp(to, "/dev/kgsl-3d", 12); }
 static int kg_ours(unsigned id) { for (int k = 0; k < g_kg_n; k++) if (g_kg[k].id == id) return 1; return 0; }
+typedef struct { int fd, req; void *arg; } kf_call;
+static int kf_do(void *u) { const kf_call *c = u; return g_kf_ioctl(c->fd, c->req, c->arg); }
+static double kf_nap(int ms) {
+    struct timespec a, b; clock_gettime(CLOCK_MONOTONIC, &a); usleep((useconds_t)ms * 1000); clock_gettime(CLOCK_MONOTONIC, &b);
+    return (double)(b.tv_sec - a.tv_sec) * 1e3 + (double)(b.tv_nsec - a.tv_nsec) / 1e6;
+}
+static void kf_meminfo(char *o, size_t n) {   // "MemFree 80 MiB, CmaFree 60": an allocation of the kernel's own cannot take CMA pages
+    char b[4096]; int fd = open("/proc/meminfo", O_RDONLY | O_CLOEXEC); ssize_t k = fd < 0 ? -1 : read(fd, b, sizeof b - 1); if (fd >= 0) close(fd);
+    b[k > 0 ? k : 0] = 0; const char *f = strstr(b, "MemFree:"), *c = strstr(b, "CmaFree:");
+    snprintf(o, n, "MemFree %lld MiB, CmaFree %lld", f ? atoll(f + 8) / 1024 : -1, c ? atoll(c + 8) / 1024 : -1);
+}
+static int kf_aux(int fd, int req, void *arg) {   // the driver's binds, again while the kernel has no memory for them (vka_kgslretry.h)
+    static _Atomic int logs; kf_call c = {fd, req, arg}; vkkr_result o; char m[80];
+    int r = vkkr_run(kf_do, &c, kf_nap, VKA_ENV("DM_VK_KGSL_RETRY_MS", 1500), &o), e = errno;
+    if (o.first_err && o.first_err != EINTR && o.first_err != EAGAIN && atomic_fetch_add(&logs, 1) < 16) {
+        kf_meminfo(m, sizeof m);
+        if (!r) VLOG("KGSL: the kernel refused a bind of the driver (errno %d) and took it at try %d, %.0f ms later (%s now; DM_VK_KGSL_RETRY_MS)", o.first_err, o.tries, o.ms, m);
+        else VRED("KGSL: the kernel refused a bind of the driver: errno %d, at the end %d after %d tries in %.0f ms (%s now; DM_VK_KGSL_RETRY_MS); the driver takes it for a lost device", o.first_err, o.err, o.tries, o.ms, m);
+    }
+    errno = e; return r;
+}
 static int kg_ioctl(int fd, int req, ...) {
     va_list ap; va_start(ap, req); void *arg = va_arg(ap, void *); va_end(ap);
     if ((unsigned)req == (unsigned)KGSL_IOCTL_DRAWCTXT_CREATE && arg && kg_is_dev(fd)) {
@@ -1669,6 +1691,7 @@ static int kg_ioctl(int fd, int req, ...) {
             return 0;
         }
     }
+    if (vkkr_is_aux((unsigned)req) && kg_is_dev(fd)) return kf_aux(fd, req, arg);
     return g_kf_ioctl(fd, req, arg);
 }
 static int kg_mark_cb(struct kg_info *in, size_t sz, void *u) { (void)sz; (void)u; if (g_kf_nmark < KG_MARK) g_kf_mark[g_kf_nmark++] = in->addr; return 0; }

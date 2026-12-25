@@ -581,11 +581,14 @@ $(B)/t_android_hwm: t_android_hwm.c $(VKA)/vka_hwm.h | $(B)
 # (vka_sparsesplit.h; vka_sparse.c vks_queue_locked). Built with run; android-mem2 builds and runs both
 run: android-mem2
 .PHONY: android-mem2
-android-mem2: $(B)/t_android_orphan $(B)/t_android_sparsesplit
+android-mem2: $(B)/t_android_orphan $(B)/t_android_sparsesplit $(B)/t_android_kgslretry
 	$(B)/t_android_orphan
 	$(B)/t_android_sparsesplit
+	$(B)/t_android_kgslretry
 $(B)/t_android_orphan: t_android_orphan.c $(VKA)/vka_orphan.h $(VKA)/vka_mapbudget.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -o $@ t_android_orphan.c
+$(B)/t_android_kgslretry: t_android_kgslretry.c $(VKA)/vka_kgslretry.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -o $@ t_android_kgslretry.c
 $(B)/t_android_sparsesplit: t_android_sparsesplit.c $(VKA)/vka_sparsesplit.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -o $@ t_android_sparsesplit.c
 
