@@ -1304,6 +1304,7 @@
     <string name="prepare_gb_close_other_apps_then">" GB). Feche outros apps e toque em Tentar novamente."</string>
     <string name="prepare_times_most_likely_for_lack">" vezes, provavelmente por falta de memória (requer até "</string>
     <string name="prepare_was_stopped_by_android">" foi interrompido pelo Android "</string>
+    <string name="prepare_step_stopped">" parou."</string>
     <string name="prepare_stopped_because_of_an_error">" parou por um erro no app. Toque em Tentar novamente. Se parar de novo, veja o erro em Detalhes."</string>
     <string name="prepare_tap_retry_if_it_stops">" Toque em Tentar novamente. Se parar de novo, veja o log em Detalhes."</string>
     <string name="prepare_your_dump_s_shaders_are_2">" Os shaders do dump não são os esperados pelo app para esta versão do jogo. Se você refez o dump, toque em Tentar novamente."</string>
@@ -1715,4 +1716,11 @@
     <string name="npu_return">Ative a NPU no app auxiliar e volte para verificar o acesso.</string>
     <string name="npu_open_helper">Abrir app auxiliar</string>
     <string name="npu_manual">Já ativei manualmente…</string>
+    <string name="tdx_switch1_title">Um jogo de Switch 1</string>
+    <string name="tdx_switch1_body">%1$s é um jogo de Nintendo Switch 1 (%2$s). Os jogos de Switch 1 rodam na parte de Switch 1 deste app, com seus perfis e o suporte a 32 bits: adicione-o lá.</string>
+    <string name="tdx_switch1_go">Adicionar no Switch 1</string>
+    <string name="tdx_add_here">Adicionar aqui mesmo assim</string>
+    <string name="tdx_untested_title">Não é um jogo testado</string>
+    <string name="tdx_untested_body">%1$s (%2$s) não é um dos jogos de Switch 2 para os quais este app foi feito e testado. Ele pode tentar com as configurações gerais, mas talvez o jogo não abra ou apareça errado.</string>
+    <string name="tdx_add_anyway">Importar mesmo assim</string>
 </resources>
