@@ -35,7 +35,9 @@ class OnTheJvm(unittest.TestCase):
 
     def test_when(self):
         for k, want in {'new installation': 'false', 'new installation, a week later': 'true', 'updated to the first version that asks': 'true', 'asked': 'false',
-                        'asked, a week later': 'true', 'asked, then updated': 'false', 'asked, updated, a week later': 'true', 'off': 'false', 'clock a little back': 'false', 'clock was far ahead': 'true'}.items():
+                        'asked, a week later': 'true', 'asked, then updated': 'false', 'asked, updated, a week later': 'true', 'off': 'false', 'clock a little back': 'false', 'clock was far ahead': 'true',
+                        'asked while the page was full': 'true', 'asked while the page was full, off': 'false', 'asked the evening before': 'false', 'asked once it was mended': 'false',
+                        'kept, an hour later': 'false', 'kept, a day later': 'true'}.items():
             self.assertEqual(self.out[k], want, k)
             self.assertEqual(self.out['why ' + k] == 'null', want == 'true', k)   # the log has a reason exactly when it is not time
         self.assertEqual(self.out['why asked'], 'already shown 144 h ago, less than a week')

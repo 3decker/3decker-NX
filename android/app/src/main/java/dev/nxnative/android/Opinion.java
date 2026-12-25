@@ -11,21 +11,29 @@ final class Opinion {
     /** "Would you recommend it to a friend?": what goes ("" when not answered) and the words */
     static final String[] RECOMMEND = {"yes", "maybe", "no"}, RECOMMEND_WORDS = {"Yes", "Maybe", "No"};
     static final long EVERY_MS = 7L * 24 * 3600 * 1000;
+    /** When one that could not be sent is offered again, as it was written */
+    static final long AGAIN_MS = 20L * 3600 * 1000;
+    /** 2026-12-25, 08:40 to 13:04 UTC: the page took 100 opinions a day and refused every one sent then. Nothing of them was kept on the phone, only when it asked */
+    static final long FULL_FROM = 1_798_188_000_000L, FULL_TO = 1_798_203_840_000L;
+
+    /** The window last showed while the page was full: what the player sent then did not arrive, so they are asked once more (showing it moves askedAt on) */
+    static boolean lost(long askedAt) { return askedAt >= FULL_FROM && askedAt < FULL_TO; }
 
     /**
      * Whether Home asks now: at least a week after it last showed (or Does it work now?, WorksNow, did), whatever was updated meanwhile; when it never did, right after an
      * update of the app, and in a new installation a week after it. off: Don't ask again. askedAt: when it last showed (0: never). installed, updated: Android's first
-     * install and last update times (the same in a new installation)
+     * install and last update times (the same in a new installation). kept: one that could not be sent waits on the phone (AGAIN_MS)
      */
-    static boolean due(boolean off, long askedAt, long installed, long updated, long now) {
-        return notDue(off, askedAt, installed, updated, now) == null;
+    static boolean due(boolean off, boolean kept, long askedAt, long installed, long updated, long now) {
+        return notDue(off, kept, askedAt, installed, updated, now) == null;
     }
 
     /** Why it is not time (due's rule), for the log; null: it is time */
-    static String notDue(boolean off, long askedAt, long installed, long updated, long now) {
+    static String notDue(boolean off, boolean kept, long askedAt, long installed, long updated, long now) {
         if (off) return "Don't ask again was picked";
         if (askedAt == 0) return updated > installed || now - installed >= EVERY_MS ? null : "new installation, " + hours(now - installed) + " h ago";
         if (now - askedAt >= EVERY_MS || askedAt - now > EVERY_MS) return null;   // the second: the phone's clock was ahead that time
+        if (lost(askedAt) || kept && now - askedAt >= AGAIN_MS) return null;
         return "already shown " + hours(now - askedAt) + " h ago, less than a week";
     }
     private static long hours(long ms) { return ms / 3_600_000; }

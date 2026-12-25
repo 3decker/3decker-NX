@@ -10,7 +10,7 @@
 import { readJson, scrubLog } from "./otheremu.js";
 
 export const LABEL = "opinion";
-export const PER_DAY = 2, ALL_PER_DAY = 100;   // 100: one page of GitHub's comments
+export const PER_DAY = 2, ALL_PER_DAY = 1000;   // read in pages of 100 of GitHub's comments; 100 a day was reached on 2026-12-25
 export const TEXT_MAX = 1000;
 const TITLE = "[Opiniones] Semana ";
 const recent = [];   // {at, day, who, post, out}: this copy's own posts, which GitHub's list may not show yet
@@ -94,9 +94,13 @@ async function post(req, env, repo, h, v, now) {
   if (n === null) n = (recent.find(x => x.repo === repo && x.week === w.id) || {}).n || null;   // opened a moment ago
   let today = [];
   if (n) {
-    const r = await h.ghGet(env, `https://api.github.com/repos/${repo}/issues/${n}/comments?since=${day}T00:00:00Z&per_page=100`).catch(() => null);
-    today = r && r.ok ? await r.json().catch(() => null) : null;
-    if (!Array.isArray(today)) return h.json({ error: "unavailable", message: LATER }, 503);   // not counted: not posted
+    for (let page = 1; page <= ALL_PER_DAY / 100; page++) {
+      const r = await h.ghGet(env, `https://api.github.com/repos/${repo}/issues/${n}/comments?since=${day}T00:00:00Z&per_page=100&page=${page}`).catch(() => null);
+      const some = r && r.ok ? await r.json().catch(() => null) : null;
+      if (!Array.isArray(some)) return h.json({ error: "unavailable", message: LATER }, 503);   // not counted: not posted
+      today = today.concat(some);
+      if (some.length < 100) break;
+    }
   }
   const own = recent.filter(x => x.repo === repo), ids = new Set(today.map(c => c.id)), extra = own.filter(x => !ids.has(x.id));
   const url = `https://github.com/${repo}/issues/${n}`;
