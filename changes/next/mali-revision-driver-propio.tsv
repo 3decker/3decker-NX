@@ -1,0 +1,10 @@
+games	-
+area	drivers
+kind	arreglo
+status	en prueba
+tier	todas
+reports	942 975 1017 1050
+es	APK Mali: la revisión del teléfono ya no dice que al driver del propio teléfono le falta algo obligatorio. Esta APK no necesita los mapas de memoria que echaba en falta, y tras un cierre se culpaba al driver por error.
+pt	APK Mali: a verificação do celular não diz mais que falta algo obrigatório no driver do próprio celular. Este APK não precisa dos mapas de memória que ela cobrava, e depois de um fechamento o driver levava a culpa por engano.
+en	Mali APK: the phone check no longer says that the phone's own driver lacks something required. This APK does not need the memory maps it asked for, and after a crash the driver was blamed by mistake.
+source	Readiness.copyMode; the digest read ready=fail as crash-try-anyway

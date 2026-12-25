@@ -1087,10 +1087,6 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         readinessDone = true;
         List<Readiness.Check> fails = Readiness.of(l, Readiness.Status.FAIL), warns = Readiness.of(l, Readiness.Status.WARNING);
         String gpu = "GPU: " + Readiness.gpu(f) + "\nMemory: " + f.get("ram_gib") + " GiB as Android reports it.";
-        // 3DECKER-NX Mali: the Mali engine (dm/gfx/vk_android_mali) keeps a copy of the game's GPU memory where the driver has no placed memory maps (its shadow-copy
-        // mode), so missing placed maps are no "black screen" verdict there, as in Cherry Native Mali: the check's line stays in the log, the start goes on
-        if ("mali".equals(BuildConfig.NX_FLAVOR) && fails.removeIf(c -> "ext.VK_KHR_map_memory2".equals(c.fact) || "ext.VK_EXT_map_memory_placed".equals(c.fact) || "feature.memoryMapPlaced".equals(c.fact)))
-            android.util.Log.i("nxnative", "[nxlaunch] [readiness] " + id + ": no placed memory maps: the Mali engine runs in its copy mode");
         // The notice is short (what is missing, by name); Details has each item's sentence, the GPU and Copy report
         if (!fails.isEmpty()) {
             if (dev.peanuts.build.ShaderCapture.active(this)) { fail(readinessLine); return; }   // PEANUTS: report preparation failure to Build, no Play prompt
@@ -1117,6 +1113,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             else if (placed) m.append(".\n\nWith this GPU driver (").append(drv == null ? "System" : drv.label()).append(") nothing is drawn: the screen stays black while the game runs. ")
                     .append(drv == null ? "Pick a custom driver that has placed memory maps" : "Pick System (the phone's own driver)")
                     .append(" in Settings › GPU driver, or in the game's page › Graphics.");
+            else if (drv != null && GpuDriver.needsAndroid11(drv))   // 3DECKER-NX: Android 10 (report 1053: a black picture, the phone's own driver under the picked one's name)
+                m.append(".\n\n").append(dev.peanuts.ui.Lang.any(this, DriverAbi.TEXT));
             else m.append(custom ? ".\n\nThe game may stop or draw wrongly. A custom GPU driver (Settings › GPU driver) may help." : ".\n\nThe game may stop or draw wrongly.");
             readinessDialog("Not ready for this game", m.toString(), details(fails, warns, gpu), report, placed ? "Start anyway (black screen)" : "Try anyway", true);
         } else {   // warnings only ("Ready, with limits"): no notice at the start, it stopped every start; the log has the line (readinessLine) and Settings › Readiness check the details

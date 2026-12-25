@@ -6025,3 +6025,6 @@ The build stopped because its process ended (it went over the memory Android all
 Android ended it: the app went over its memory limit.	O Android fechou: o app passou do seu limite de memória.
 # A build with mods whose profile is of another app version (GenericProfile.fits)
 This build with mods was made by another version of the app.	Esta preparação com mods foi feita por outra versão do app.
+# GPU drivers: Android 10, the Mali APK (DriverAbi, MaliDriver.hint)
+This driver needs Android 11 or later. On this phone it cannot load, and the phone's own driver is used instead.	Este driver precisa do Android 11 ou mais novo. Neste celular ele não pode ser carregado, e o driver do próprio celular é usado no lugar.
+Start with the phone's own driver. A PanVK build can make a game run or look better, and another game worse. Check the release notes for your GPU model.	Comece com o driver do próprio celular. Uma versão do PanVK pode fazer um jogo rodar ou ficar melhor, e outro pior. Veja as notas da versão para o modelo da sua GPU.

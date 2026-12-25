@@ -176,11 +176,15 @@ public final class GpuDriver {
     public static String problemText(Context c, Info i) {
         String other = otherGpu(c, i);
         if (other != null) return DriverGpu.line(other, gpu(c));   // 3DECKER-NX: a Turnip on a Mali phone, a PanVK on an Adreno one
+        if (needsAndroid11(i)) return DriverAbi.TEXT;   // 3DECKER-NX: Android 10 cannot load it
         KnownDrivers.Bad b = problem(c, i);
         if (b == null) return i == null ? null : DriverGpu.familyLine(i.name, i.version, gpu(c));   // 3DECKER-NX: a driver for another Adreno family (#539)
         return KnownDrivers.pickerText(b);
     }
     // PEANUTS end
+
+    /** 3DECKER-NX: on Android 10, whether the driver's library asks for C functions Android has from 11 on (DriverAbi): it cannot load, and the phone's own driver runs instead */
+    static boolean needsAndroid11(Info i) { return i != null && android.os.Build.VERSION.SDK_INT < 30 && DriverAbi.needsAndroid11(new File(i.dir, i.library)); }
 
     // 3DECKER-NX begin: a driver for another maker's GPU (DriverGpu) is never picked by an install, and asked about when picked by hand or at a game's start
     /** This phone's GPU name, null while unknown (GLES's in the launcher, the last one it read in another process) */

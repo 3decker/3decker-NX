@@ -119,6 +119,13 @@ final class Readiness {
         return f;
     }
 
+    /** 3DECKER-NX: a placed memory map requirement the Mali APK's engine does without on this driver (its copy mode); vulkan facts known only */
+    static boolean copyMode(String flavor, String fact, Map<String, String> f) {
+        if (!"mali".equals(flavor) || !fact.equals("ext.VK_KHR_map_memory2") && !fact.equals("ext.VK_EXT_map_memory_placed") && !fact.equals("feature.memoryMapPlaced")) return false;
+        String have = f.get(fact);
+        return have == null || compare(have, "1") < 0 || fact.equals("feature.memoryMapPlaced") && "0".equals(f.get("memory.placedUsable"));
+    }
+
     /** Checked: the host's needs, then the game's rows. A degraded row of a fact whose required row failed is left out (one message per missing thing) */
     static List<Check> evaluate(Map<String, String> facts, List<Req> game) {
         List<Check> out = new ArrayList<>();
@@ -155,6 +162,12 @@ final class Readiness {
             if ("1".equals(facts.get("memory.fdAlias")) && compare("1", r.min) >= 0 &&
                     (r.fact.equals("ext.VK_EXT_map_memory_placed") || r.fact.equals("feature.memoryMapPlaced") || r.fact.equals("ext.VK_KHR_map_memory2"))) {
                 out.add(new Check(r.title, Status.PASS, "Guest-address memory is available through a tested exported-memory alias (memory.fdAlias=1).", null));
+                continue;
+            }
+            // 3DECKER-NX Mali: the Mali engine keeps a copy of the game's GPU memory where the driver has no usable placed maps, so their absence is no failure there: said as
+            // one, the check called every Mali phone's own driver unfit and each crash on it "started anyway" (reports 942, 1017)
+            if (copyMode(BuildConfig.NX_FLAVOR, r.fact, facts)) {
+                out.add(new Check(r.title, Status.PASS, "Not in this driver: the Mali APK keeps its own copy of the game's GPU memory instead.", null));
                 continue;
             }
             // PEANUTS begin: advertised placed maps that fail a real guest-buffer remap are unusable (#47).
@@ -346,6 +359,8 @@ final class Readiness {
             s.append("; ").append(st == Status.FAIL ? "missing (required): " : "missing (degraded): ");
             for (int i = 0; i < m.size(); i++) s.append(i == 0 ? "" : ", ").append(m.get(i).title);
         }
+        if (!f.containsKey("error") && !f.containsKey("unchecked") && !"1".equals(f.get("memory.fdAlias")) && (copyMode(BuildConfig.NX_FLAVOR, "ext.VK_EXT_map_memory_placed", f)
+                || copyMode(BuildConfig.NX_FLAVOR, "feature.memoryMapPlaced", f))) s.append("; no placed memory maps: the Mali engine's copy mode");   // 3DECKER-NX
         return s.toString();
     }
 

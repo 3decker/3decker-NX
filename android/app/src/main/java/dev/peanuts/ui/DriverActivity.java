@@ -281,7 +281,7 @@ public final class DriverActivity extends Activity {
         String family = DriverMatch.family(gpu);
         if (gpu != null) PUi.add(content, PUi.small(this, "This phone's GPU is " + gpu + ". "
                 + (family == null ? "Check each release's supported GPUs."
-                : family.equals(DriverMatch.MALI) ? MaliDriver.hint()
+                : family.equals(DriverMatch.MALI) ? MaliDriver.hint("mali".equals(dev.nxnative.android.BuildConfig.NX_FLAVOR))
                 : "Look for drivers made for Adreno " + family + ".")), 8);
         LinearLayout sources = PUi.add(content, PUi.listCard(this), 8);
         String[][] all = new String[0][];
