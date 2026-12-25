@@ -445,6 +445,19 @@ def rouleau_shaders(d, label):
     if not 12 + 0x20 <= end <= len(d): return []
     return ndsr_shaders(d[12:end], label + '#ROUL') + movie_networks(d, end, label, 'ROUL')
 
+def roulibr_table(d):
+    """3DECKER-NX: whether d is a movie network file without the NDVE or ROUL wrapper (after seedds/nxnative, MIT). Tears of the Kingdom Switch 2 Edition's
+    Lib/Rouleau/rouleau_resource-legacy.Nin_Ounce_NVN2.sarc.zs, member roulibr_nvn.dat: u32 count, 1, the table's length (16 + 16 count), a u32, then per shader the control section's
+    offset, its length, the code area's length and 0; more networks follow in the same form. Every entry is checked against the control section it points at"""
+    if len(d) < 0x20: return False
+    cnt, one, tl, _ = struct.unpack_from('<4I', d)
+    if one != 1 or not 0 < cnt <= 64 or tl != 16 + 16 * cnt or tl > len(d): return False
+    for i in range(cnt):
+        c, cl, kl, z = struct.unpack_from('<4I', d, 16 + 16 * i)
+        if z or c & 3 or c < tl or c + 0x48 > len(d) or c + cl + kl > len(d) or not nvn2_ctl(d[c:c + 0x48]) or struct.unpack_from('<I', d, c + 0x30)[0] != cl or struct.unpack_from('<I', d, c + 0x44)[0] != kl:
+            return False
+    return True
+
 def movie_networks(d, start, label, tag, version=0x14):   # version None: any control section version (the networks after two NDSR packs, ndve_shaders)
     out = []
     for m in re.compile(re.escape(CTL_MAGIC)).finditer(d, start):
@@ -3854,6 +3867,7 @@ def scan_blob(d, label, out, depth=0, left=None):
     if d[:4] == b'NDSR': out.extend(ndsr_shaders(d, label)); return
     if d[:4] == b'NDVE': out.extend(ndve_shaders(d, label)); return
     if d[:4] == b'ROUL': out.extend(rouleau_shaders(d, label)); return
+    if roulibr_table(d): out.extend(movie_networks(d, 0, label, 'ROULIBR', None)); return   # 3DECKER-NX: Tears of the Kingdom Switch 2 Edition's movie shaders
     if shaders := sead_prim_shaders(d, label): out.extend(shaders); return
     if d[:len(TFXO)] == TFXO: out.extend(tfxo_shaders(d, label)); return
     if d[:4] == b'MSHD': out.extend(mshd_shaders(d, label)); return

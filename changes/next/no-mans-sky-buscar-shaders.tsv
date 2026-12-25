@@ -1,0 +1,9 @@
+games	0100853015E86000
+kind	arreglo
+status	en prueba
+tier	todas
+rebuild	sí
+es	Prepararlo no podía encontrar ningún shader: la app no sabía leer los archivos .pak de este juego. Ahora tiene cómo leerlos. Puede que todavía falten algunos shaders al jugar. No tenemos el juego: falta que alguien lo pruebe.
+pt	A preparação não conseguia encontrar nenhum shader: o app não sabia ler os arquivos .pak deste jogo. Agora tem como lê-los. Alguns shaders ainda podem faltar durante o jogo. Não temos o jogo: falta alguém testar.
+en	Preparing it could not find any shader: the app could not read this game's .pak files. Now it has a way to read them. Some shaders may still be missing while playing. We do not have the game: it is not tried yet.
+source	ssr_hgpak.py (after Polar, MIT); test_split_hgpak.py. The profile came without its reader in 016ccd918; prog_key_alt is not ported

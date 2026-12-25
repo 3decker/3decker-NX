@@ -68,6 +68,18 @@ class NdveTests(unittest.TestCase):
             split.scan_blob(invalid, 'Movie/x.dat', found)
             self.assertEqual(found, [])
 
+    def test_bare_network_file(self):
+        """3DECKER-NX: Tears of the Kingdom Switch 2 Edition's roulibr_nvn.dat, the networks without a wrapper (after nxnative's test, MIT)"""
+        a, b = ctl(0xd8, 0xe0, 0x100), ctl(0x14, 0xe0, 0x80)
+        one, two = 0x30, 0x30 + len(a) + 0x100
+        net = struct.pack('<12I', 2, 1, 0x30, 0, one, len(a), 0x100, 0, two, len(b), 0x80, 0) + a + b'net1'.ljust(0x100, b'\0') + b + b'net2'.ljust(0x80, b'\0')
+        found = []
+        split.scan_blob(net, '/a.sarc.zs/roulibr_nvn.dat', found)
+        self.assertEqual([(w, st, code[:4]) for w, st, _, code in found], [(f'/a.sarc.zs/roulibr_nvn.dat#ROULIBR@{one:#x}', 'cs', b'net1'), (f'/a.sarc.zs/roulibr_nvn.dat#ROULIBR@{two:#x}', 'cs', b'net2')])
+        for at, value in ((0, 65), (4, 2), (8, 0x40), (0x14, 0xe4), (0x18, 0x101), (0x1c, 1)):   # a table that disagrees with a control section it names, or is none
+            bad = bytearray(net); struct.pack_into('<I', bad, at, value)
+            with self.subTest(at=at): self.assertFalse(split.roulibr_table(bytes(bad)))
+
     def test_key_ignores_the_offset_word(self):
         """the host's key takes the first 0x48 bytes with +0x30 zeroed: a section's code offset does not change its key"""
         found = split.ndve_shaders(pack(), 'x')

@@ -2,6 +2,8 @@
 
 > **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
 
+> **3decker-NX, shaders:** The profile came without the reader of its CIVBSF library, so up to 1.8.0 Prepare found no shader. `ssr_civbsf.py` (after Polar's) reads it since; checked on synthetic libraries only, not on the game.
+
 Version 1.5.1 (`v1703936`), SDK 19.3.11, Firaxis's engine with Coherent Gameface / V8 and Wwise, on NVN. These module build IDs are from the 1.5.1 `.nup`: `main` (`e656e23d5435311081509ba2a2ae81d3`) and `sdk` (`ad9ee4518b1d8ca811fbdf35fc4f26d5`); the registered `MediaDecoders.NN.nro` is rewritten and loaded through `nn::ro`. The gameplay check below was on 1.5.0.1 (`v1638400`, `main` `5d9401301ab2bb4917bafd939e5b3dd8`, `sdk` `df7a3960c74c3a4803f826c587153252`).
 
 **Mac gameplay tested, 2026-11-15:** first-run display options, main menu, leader/civilization selection, world generation, unit selection and the founder's settlement action (London, turn 1), then Quick Save. Audio plays with no underruns. The gameplay check stayed under ten minutes. iOS is blocked by address space, not yet supported; see [Memory](#memory).

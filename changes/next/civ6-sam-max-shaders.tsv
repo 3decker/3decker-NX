@@ -1,0 +1,9 @@
+games	010044500C182000 0100D5501857E000
+kind	arreglo
+status	en prueba
+tier	todas
+rebuild	no
+es	Al prepararlo, la app nombraba los shaders de otra forma que su lista: revisaba todos los archivos y avisaba que no eran los que conoce. Ahora usa los mismos nombres. No tenemos el juego: falta que alguien lo pruebe.
+pt	Na preparação, o app dava aos shaders nomes diferentes dos da sua lista: verificava todos os arquivos e avisava que não eram os que conhece. Agora usa os mesmos nomes. Não temos o jogo: falta alguém testar.
+en	While preparing it, the app named the shaders differently from its list: it searched every file and said they were not the ones it knows. Now it uses the same names. We do not have the game: it is not tried yet.
+source	ssr_civbsf.py; shader_split.py ttarch2_tag; test_split_civbsf.py, test_split_ttarch2.py
