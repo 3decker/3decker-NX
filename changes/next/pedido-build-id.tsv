@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	Al pedir un juego sin perfil, la solicitud incluye el identificador de compilación (build ID) de tu copia cuando la app puede leerlo. Lo ves en la ventana antes de enviarla. Falta probarlo en un teléfono.
+pt	Ao pedir um jogo sem perfil, o pedido inclui o identificador de compilação (build ID) da sua cópia quando o app consegue lê-lo. Você o vê na janela antes de enviar. Falta testar em um telefone.
+en	When you request a game without a profile, the request includes the build ID of your copy when the app can read it. You see it in the window before you send it. Not tested on a phone yet.
+source	GameRequest.withBuild, GameRequestUi.sheet, MainActivity.fill of both apps; tools/reports/worker/request.js; test_game_request.py

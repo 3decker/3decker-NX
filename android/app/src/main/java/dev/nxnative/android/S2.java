@@ -77,14 +77,14 @@ final class S2 {
 
     /**
      * Request this game for a Switch 2 game (S2Hooks.requestGame): {the picked file's name, title ID, version or null (then the one its file name gives,
-     * GameSearch.fileVersion), the file's path or document address or null}. With a file: Add game found no profile, so it is kept as a Not supported yet
+     * GameSearch.fileVersion), the file's path or document address or null, main's build ID or null (a module made before it sends four)}. With a file: Add game found no profile, so it is kept as a Not supported yet
      * card (GameRequestUi.added); without: the Not a tested game sheet's button, the request sheet only
      */
     static void requestGame(Activity a, String[] x) {
         String name = x.length > 0 ? x[0] : null, id = x.length > 1 ? x[1] : null, version = x.length > 2 && x[2] != null ? x[2] : dev.peanuts.ui.GameSearch.fileVersion(name),
                 file = x.length > 3 ? x[3] : null;
         if (!GameRequest.validId(id)) return;
-        GameRequestUi.added(a, new GameRequest.Entry(id, GameRequest.SWITCH2, name, version, file, System.currentTimeMillis(), false), null);
+        GameRequestUi.added(a, new GameRequest.Entry(id, GameRequest.SWITCH2, name, version, file, System.currentTimeMillis(), false).withBuild(x.length > 4 ? x[4] : null), null);
     }
 
     /** The module's word that its GpuDriver.root is the app's one driver store (S2Dirs.SHARED_GPU_DRIVERS, import_s2.py writes it); false without it or for an older module */

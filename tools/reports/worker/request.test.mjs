@@ -51,6 +51,19 @@ test("the body and a +1 hold the data box, without a fence break", () => {
   assert.match(plusOne(v, 2), /^### \+1 \(2\)\n/);
 });
 
+test("the build ID of the player's copy: kept when it is one, left out when it is not", () => {
+  const id = "0123456789ABCDEF0123456789ABCDEF";
+  assert.equal(validate(ok({ build: id + "00000000" })).build, id.toLowerCase());
+  assert.match(issueBody(validate(ok({ build: id })), plain), /version: v131072\nbuild: 0123456789abcdef0123456789abcdef\napp: /);
+  assert.match(plusOne(validate(ok({ build: id })), 2), /build: 0123456789abcdef0123456789abcdef\n/);
+  for (const bad of [undefined, "", "12", "/storage/x", id + "\ncategory: x", { a: 1 }]) {
+    const v = validate(ok({ build: bad }));
+    assert.equal(v.error, undefined);
+    assert.equal(v.build, "");
+    assert.ok(!issueBody(v, plain).includes("build:"));
+  }
+});
+
 // A fake GitHub and KV: what the route posts
 function world({ kv = true, issues = [] } = {}) {
   const store = new Map(), calls = [];

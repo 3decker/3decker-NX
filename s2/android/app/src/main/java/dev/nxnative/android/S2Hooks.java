@@ -38,7 +38,7 @@ public final class S2Hooks {
      *  of that name. Null in Asterwake's own build, which keeps its own icons */
     public static volatile BiFunction<Context, String, android.graphics.drawable.Drawable> menuIcon;
     /** Request this game (Switch 2): the app's request sheet (its GameRequestUi: sent with no account, or its GitHub form), from {the picked file's name, title ID,
-     *  version or null, the file's path or document address or null}; with a file the app keeps the game as a Not supported yet card (All consoles). The app
+     *  version or null, the file's path or document address or null, main's build ID or null}; with a file the app keeps the game as a Not supported yet card (All consoles). The app
      *  reads a version from the file name when none is given. Null in Asterwake's own build: no Request this game button */
     public static volatile java.util.function.BiConsumer<android.app.Activity, String[]> requestGame;
 
