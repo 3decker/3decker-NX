@@ -2027,15 +2027,18 @@ static unsigned g_tbv_n;   // PEANUTS: views in g_tbv now
 typedef struct { uint64_t addr, n, fence, seq; VkFormat f; VkBufferView v; } tbc_ent;
 enum { TBC_CAP = 1024, TBC_MASK = TBC_CAP - 1, TBC_MAX = 768 };   // PEANUTS: open-addressed submission copy cache (64 direct-mapped thrashed >2,000 copies/frame in Hogwarts Legacy Hogsmeade)
 static tbc_ent g_tbc[TBC_CAP]; static unsigned g_tbc_n;
+static vktb_segs g_tbseg; static uint64_t g_tbseg_hits;   // 3DECKER-NX: DM_VK_TBUF_SHARE: the larger copies of the submission, for ranges inside them (vka_tbuf.h vktb_seg_find)
 static uint64_t g_tbc_copies, g_tbc_hits, g_tbc_bytes, g_tbv_made, g_tbv_restarts;
 static uint64_t g_tbs_place, g_tbs_static, g_tbs_back, g_tbs_dyn, g_tbs_again, g_tbs_gpu;   // static texel buffers (tbuf_static): bindings viewed in place, ranges found static, sent back, found refilled, watched again, GPU writes seen
 enum { TBS_CAP = 8192, TBS_MAX = 7168 };
 static vktb_static g_tbs_e[TBS_CAP];
 static vktb_stable g_tbs = {g_tbs_e, TBS_CAP, TBS_MAX, 0, 0, 0, 0, 0};   // PEANUTS: the ranges watched (vka_tbuf.h vktb_static_get)
 void vka_tbuf_stats(char *b, size_t n, double frames) {   // since the last line
-    static uint64_t c0, h0, b0, m0, r0, p0;
+    static uint64_t c0, h0, b0, m0, r0, p0, s0;
     int k = snprintf(b, n, "texel buffers per frame: %.1f views made in place (table started again %.2f times), %.1f copies of the CPU's bytes (%.2f MB), %.1f bindings of a copy made earlier in the submission",
              (g_tbv_made - m0) / frames, (g_tbv_restarts - r0) / frames, (g_tbc_copies - c0) / frames, (g_tbc_bytes - b0) / frames / 1e6, (g_tbc_hits - h0) / frames);
+    if (g_tbseg_hits && k > 0 && (size_t)k < n) { int j = snprintf(b + k, n - (size_t)k, ", %.1f views into a larger copy (DM_VK_TBUF_SHARE)", (g_tbseg_hits - s0) / frames); if (j > 0) k += j; }   // 3DECKER-NX
+    s0 = g_tbseg_hits;
     // PEANUTS: DM_VK_TBUF_STATIC's own figures, once it has watched a range (the A/B's line: in place instead of copied, and the ranges sent back to copies)
     if ((g_tbs.n || g_tbs.rebuilds) && k > 0 && (size_t)k < n)
         snprintf(b + k, n - (size_t)k, "; tbuf static: %.1f bindings in place, %u ranges watched, %llu static, %llu back to copies after a CPU or GPU write, %llu refilled (copied), %llu watched again after a hold, %llu GPU writes seen, %llu not watched (table full), table rebuilt %llu times (%llu ranges dropped)",
@@ -2172,7 +2175,11 @@ static VkBufferView tbuf_view(const vka_shader *sh, int tid, const vka_res *r, i
     int viewable = run >= bytes && !(o % al);
     int gw = !storage && bytes && bytes <= VKTB_COPY_MAX && (copy_sw || !viewable || g_tbuf_disp) && tbuf_gw_on() && vka_tex_gw_tbuf_pending(addr, bytes);
     int path = vka_tbuf_path(storage, bytes, run >= bytes, !(o % al), copy_sw, gw, !g_tbuf_disp);
-    if (path == VKTB_CPU && !gw && viewable && copy_sw && g_tbs_on && tbuf_static(addr, bytes)) path = VKTB_PLACE;   // PEANUTS: a static texel buffer (tbuf_static)
+    // 3DECKER-NX: a range inside a copy made earlier in this submission reads that copy (DM_VK_TBUF_SHARE, live, default 0; vka_tbuf.h vktb_seg_find), unless a GPU write recorded
+    // since the copy, or an inline update still deferred, is over the range. Asked before tbuf_static: such a range needs no copy and so no watching (page protection) either
+    int share = path == VKTB_CPU && VKA_ENV("DM_VK_TBUF_SHARE", 0) != 0; const vktb_seg *seg = NULL;
+    if (share && !gw && (seg = vktb_seg_find(&g_tbseg, addr, bytes, g_tbc_sub, al)) && (vka_tex_gw_since(addr, bytes, seg->seq) || (UB.q.n && ub_overlaps(addr, bytes)))) seg = NULL;
+    if (path == VKTB_CPU && !seg && !gw && viewable && copy_sw && g_tbs_on && tbuf_static(addr, bytes)) path = VKTB_PLACE;   // PEANUTS: a static texel buffer (tbuf_static)
     if (gw) tbuf_gw_note(sh, r, addr, bytes, path, (uint32_t)(o % al), al);
     if (gw && path == VKTB_PLACE && g_tbuf_disp) vka_disp_settle(g_cb);   // (a dispatch reading what a dispatch before it stored: the barrier the replay leaves pending after a dispatch is needed here, unless the game's own came since)
     if (path == VKTB_GPU) {
@@ -2207,11 +2214,13 @@ static VkBufferView tbuf_view(const vka_shader *sh, int tid, const vka_res *r, i
                 slot = c; replace = 1; break;
             }
         }
-        uint64_t seq = vka_tex_gw_seq();
+        uint64_t seq = seg ? seg->seq : vka_tex_gw_seq();
         // (its bytes as the GPU will have them at this point of the submission: guest memory with the buffer copies, fills and inline updates recorded so far, vka_tex_gw_read.
         // Unreal Engine fills its particle buffers with buffer copies from a staging buffer: read as the CPU has them at recording, they were the frame before's or what the
         // memory held last, and Octopath Traveler 0's boost level 3 particles drew from garbage)
-        if (vka_scratch(n, al > 16 ? al : 16, &sp) && (vka_tex_gw_read(addr, n, sp.ptr) || cpu_read(addr, sp.ptr, (size_t)n))) {
+        if (seg) sp = (vka_span){.buf = (VkBuffer)seg->buf, .off = seg->off + (addr - seg->addr)};   // 3DECKER-NX: into the larger copy
+        if (seg || (vka_scratch(n, al > 16 ? al : 16, &sp) && (vka_tex_gw_read(addr, n, sp.ptr) || cpu_read(addr, sp.ptr, (size_t)n)))) {
+            if (share && !seg) vktb_seg_put(&g_tbseg, addr, n, g_tbc_sub, seq, (void *)sp.buf, sp.off);
             VkBufferViewCreateInfo ci = {VK_STRUCTURE_TYPE_BUFFER_VIEW_CREATE_INFO, .buffer = sp.buf, .format = f, .offset = sp.off, .range = n};
             VkBufferView v = VK_NULL_HANDLE;
             if (!vk.vkCreateBufferView(V.dev, &ci, NULL, &v)) {
@@ -2219,7 +2228,8 @@ static VkBufferView tbuf_view(const vka_shader *sh, int tid, const vka_res *r, i
                 if (!replace && (!slot || g_tbc_n >= TBC_MAX)) { tbc_reset(); slot = &g_tbc[ch]; }
                 *slot = (tbc_ent){addr, n, g_tbc_sub, seq, f, v};
                 if (!replace) g_tbc_n++;
-                g_tbc_copies++; g_tbc_bytes += n; return v;
+                if (seg) g_tbseg_hits++; else { g_tbc_copies++; g_tbc_bytes += n; }
+                return v;
             }
         }
         // PEANUTS end

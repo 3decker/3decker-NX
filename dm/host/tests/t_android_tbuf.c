@@ -119,6 +119,23 @@ int main(void) {
     #undef ASK
     (void)nc;
 
+    // 3DECKER-NX: ranges inside a copy made earlier in the submission (DM_VK_TBUF_SHARE): Mortal Kombat 1's draws, each binding one 1 MiB buffer from 64 bytes further on
+    { static vktb_segs G; const uint64_t A = 0x49765a0000ull, N = 1u << 20; uint64_t copied = 0; int buf, other;
+      for (uint64_t sub = 5; sub < 7; sub++) for (uint64_t k = 0; k < 134; k++) {
+          const vktb_seg *g = vktb_seg_find(&G, A + 64 * k, N - 64 * k, sub, 64);
+          if (g) { CHECK(g->buf == &buf && g->addr + (A + 64 * k - g->addr) + (N - 64 * k) <= g->addr + g->n, "the range is inside the copy"); continue; }
+          copied += N - 64 * k; vktb_seg_put(&G, A + 64 * k, N - 64 * k, sub, 1, &buf, 256); }
+      CHECK(copied == 2 * N, "one copy a submission, not 134: %llu bytes", (unsigned long long)copied);
+      CHECK(!vktb_seg_find(&G, A, N, 7, 64), "a copy of an earlier submission is not read");
+      CHECK(!vktb_seg_find(&G, A - 64, N, 6, 64) && !vktb_seg_find(&G, A + 64, N, 6, 64) && !vktb_seg_find(&G, A + N, 64, 6, 64), "a range partly or wholly outside the copy");
+      CHECK(vktb_seg_find(&G, A + N - 64, 64, 6, 64) && !vktb_seg_find(&G, A, 0, 6, 64), "its last bytes; an empty range");
+      CHECK(!vktb_seg_find(&G, A + 32, 64, 6, 64) && vktb_seg_find(&G, A + 32, 64, 6, 16), "an offset the device cannot view, and one it can");
+      CHECK(!vktb_seg_find(&G, A, ~0ull, 6, 64), "a size that would wrap");
+      vktb_seg_put(&G, A, N, 6, 9, &other, 0); CHECK(vktb_seg_find(&G, A + 64, 64, 6, 64)->buf == &other, "the newest copy (made after a GPU write) wins");
+      vktb_seg_put(&G, A + 2 * N, VKTB_SEG_MIN - 1, 6, 9, &buf, 0); CHECK(!vktb_seg_find(&G, A + 2 * N, 64, 6, 64), "a small copy is not kept");
+      for (int i = 0; i < 3 * VKTB_SEG_N; i++) vktb_seg_put(&G, A + (4 + (uint64_t)i) * N, N, 8, 1, &buf, 0);
+      CHECK(vktb_seg_find(&G, A + (3 + 3 * VKTB_SEG_N) * N, 64, 8, 64) && !vktb_seg_find(&G, A + 4 * N, 64, 8, 64), "a full table keeps the last %d", VKTB_SEG_N); }
+
     // PEANUTS: The copy kept for the submission (vka_tbuf_copy_live): Hogwarts Legacy's frame, three submissions whose fences the worker reserved before the first is recorded, so
     // vka_fence_last() + 1 is the same in all three (the key the copy was matched by before): a copy made in the first is not bound in the second or third
     { uint64_t fence_last = 7581, sub = 100, made_key_old = fence_last + 1, made_sub = sub;

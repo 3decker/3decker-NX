@@ -2466,6 +2466,25 @@
    "area": "app"
   },
   {
+   "id": "1.8.1-mk1-copias-repetidas",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [
+    "01006560184E6000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nuevo ajuste para que el juego trabaje menos en cada imagen: copiaba los mismos datos más de cien veces y ahora puede copiarlos una sola. Está apagado: enciéndelo en los ajustes avanzados del juego (Share repeated buffers) y dinos si va más fluido. Falta probarlo en un teléfono.",
+    "pt": "Novo ajuste para que o jogo trabalhe menos em cada imagem: copiava os mesmos dados mais de cem vezes e agora pode copiá-los uma só vez. Está desligado: ligue nos ajustes avançados do jogo (Share repeated buffers) e conte se ficou mais fluido. Falta testar em um telefone.",
+    "en": "A new setting so the game does less work for each frame: it copied the same data over a hundred times and can now copy it once. It is off: turn it on in the game's advanced settings (Share repeated buffers) and tell us whether it runs smoother. Not tested on a phone yet."
+   },
+   "area": "juego"
+  },
+  {
    "id": "1.8.1-mario-rabbids-exposicion",
    "version": "1.8.1",
    "date": "-",
