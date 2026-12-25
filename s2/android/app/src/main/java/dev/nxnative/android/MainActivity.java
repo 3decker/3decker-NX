@@ -222,6 +222,9 @@ public final class MainActivity extends Activity {
         if (resumed) onResumeViews();
     }
 
+    /** 3DECKER-NX: the game's page again while it still shows titleId (BuildCleanUi: its build was cleared) */
+    void gameSettingsAgainFor(String titleId) { if (settingsGame != null && settingsGame.titleId.equals(titleId)) gameSettingsAgain(); }
+
     /** The game's settings page again after a choice changed its rows, scrolled where it was */
     private void gameSettingsAgain() {
         if (settingsGame == null) return;
@@ -2128,6 +2131,9 @@ public final class MainActivity extends Activity {
         if (noProfile == null)
             pack.addView(new Ui.Setting(this, "📲", Tx.s(R.string.common_import_pack), v -> PackUi.importPick(this, g)).value(Tx.s(R.string.home_a_zip_or_a_pack)).chevron(this).view);
         pack.addView(new Ui.Setting(this, "📁", Tx.s(R.string.common_folders), v -> Folders.dialog(this, g)).value(Tx.s(R.string.common_game_pack_and_save_folders)).chevron(this).view);
+        if (BuildCleanUi.offered(this, g))   // 3DECKER-NX: public issue 28
+            pack.addView(new Ui.Setting(this, "🧹", S2Hooks.t(this, "Clear this build…"), v -> BuildCleanUi.ask(this, g))
+                    .value(S2Hooks.t(this, "Deletes everything this game's builds made, to start from the beginning. Asks first. Your saves and your own files stay.")).chevron(this).view);
         java.util.function.BiFunction<android.app.Activity, Object[], View> history = S2Hooks.history;   // 3DECKER-NX: what has been worked on in this game (S2Hooks.history)
         if (history != null) {
             Runnable rep = S2Hooks.report == null ? null : () -> {

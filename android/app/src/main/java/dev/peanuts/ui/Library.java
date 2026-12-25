@@ -547,8 +547,43 @@ public final class Library {
         if (current != null && current.a == a) current.restoreKey = "cover:" + id;
     }
 
-    /** 3DECKER-NX: a cleared game's stopped build card goes from Home (BuildCleanPort) */
-    static void dropStopped(String titleId) { if (build != null && build.failed && build.titleId.equalsIgnoreCase(titleId)) build = null; }
+    /** 3DECKER-NX (public issue 28): the game whose build was cleared, until the scan after it is in; whether a scan that ran meanwhile must be followed by another */
+    private static String cleared;
+    private static boolean scanAgain;
+
+    /**
+     * 3DECKER-NX: a game's build was cleared (BuildCleanPort): what the last scan said of its pack no longer holds, so its cover, Continue and its page show a game to
+     * build at once; then the folders are read again. all: everything went, so its stopped build card goes from Home too
+     */
+    static void cleared(Activity a, String titleId, boolean all) {
+        if (all && build != null && build.failed && build.titleId.equalsIgnoreCase(titleId)) build = null;
+        cleared = titleId;
+        packGone(lastTitles, titleId);
+        Library l = of(a);
+        if (l == null) return;
+        packGone(l.titles, titleId);
+        if (l.scanning) scanAgain = true;   // it may have read the pack before it went
+        else rescan(a);
+    }
+
+    /** The titles of this game whose pack is no longer there are to be built, as a scan would say */
+    private static void packGone(List<LibraryScanner.Title> titles, String titleId) {
+        for (LibraryScanner.Title t : titles) {
+            if (!t.titleId.equalsIgnoreCase(titleId) || t.status != LibraryScanner.Status.READY || t.packDir != null && new File(t.packDir, "pack.tsv").isFile()) continue;
+            t.status = LibraryScanner.Status.BUILD;
+            t.packDir = null;
+            t.supportedBuilds = t.profileBuilds;   // the version state itself comes with the scan (it asks for the chosen update's file)
+        }
+    }
+
+    /** A scan ended: a clear that came while it ran is followed by another scan, else the cleared game's page, when it shows, is drawn from what this one found */
+    private void clearedScan() {
+        if (cleared == null) return;
+        String id = cleared;
+        if (scanAgain) { scanAgain = false; packGone(titles, id); if (box != null && box.isAttachedToWindow()) refresh.run(); scan(); return; }
+        cleared = null;
+        dev.nxnative.android.GamePagePort.cleared(a, id);
+    }
 
     /** Settings › Library › Rescan, a folder change: the folders are read again */
     static void rescan(Activity a) {
@@ -651,6 +686,7 @@ public final class Library {
                 if (!checkingPacks) { List<Row> rs = rows(); if (!rs.isEmpty() && PeanutsPrefs.gameDir(a) != null && PeanutsPrefs.setupDone(a)) tools(rs, true); }   // 3DECKER-NX: the built games' packs are checked now (the refresh above may not rebuild Home when the list kept its size)
                 PackImportUi.scanned(a);   // a pack picked while Android made the process anew (GitHub issue #44) goes on now that the game is known
                 LibrarySettings.scanned();   // Settings › Library › Rescan says what it found
+                clearedScan();   // 3DECKER-NX
             });
             for (LibraryScanner.Title x : t) {   // the icons not kept yet (preloadIcons has the others), before anything slow: the catalog and the build ids below
                 if (IconCache.has(x.titleId)) { LibraryScanner.keep(a, x); continue; }   // a .nup without an icon of its own gets this one beside it (issue #158)
@@ -672,7 +708,7 @@ public final class Library {
             for (LibraryScanner.Title x : t)   // the fonts and build id every ready game's env needs (GameEnv)
                 if (x.status == LibraryScanner.Status.READY && x.launch != null) { GameEnv.ensureDefaults(a, x.titleId); GameEnv.ensureBuildId(a, x.titleId, x.launch); }
         } catch (RuntimeException e) {   // a failed scan must not leave the library "scanning" for good
-            UI.post(() -> { scanning = false; LogoSpark.Scan.stop(); if (current == this) { render(); PackImportUi.scanned(a); LibrarySettings.scanned(); } });   // a waiting pick: its checks say what is wrong
+            UI.post(() -> { scanning = false; LogoSpark.Scan.stop(); if (current == this) { render(); PackImportUi.scanned(a); LibrarySettings.scanned(); clearedScan(); } });   // a waiting pick: its checks say what is wrong
         } }, "peanuts-scan").start();
     }
 
@@ -1025,11 +1061,20 @@ public final class Library {
                 if (!Upstream.hasProfile(entry.titleId)) return NO_PROFILE;
                 if (title != null && title.versionState == LibraryScanner.VersionState.FILE_GONE) return BUILD;
                 if (title == null && directMissing()) return BUILD;
+                if (unbuilt()) return BUILD;
                 return READY;
             }
             return title.status == LibraryScanner.Status.READY ? READY : title.status == LibraryScanner.Status.BUILD ? BUILD : NO_PROFILE;
         }
         long used() { return entry != null ? entry.used : 0; }
+        private Boolean unbuilt;
+        /** 3DECKER-NX (public issue 28): a game of the list whose pack is gone (Clear this build): the scan found none and the entry's folder has none, so it is to
+         *  be built, not played. The folder is looked at only for a title the scan has no pack for */
+        private boolean unbuilt() {
+            if (title == null || title.status != LibraryScanner.Status.BUILD || title.packDir != null) return false;
+            if (unbuilt == null) unbuilt = entry.packDir == null || entry.packDir.isEmpty() || !new File(entry.packDir, "pack.tsv").isFile();
+            return unbuilt;
+        }
     }
 
     /**

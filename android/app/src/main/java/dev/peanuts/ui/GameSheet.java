@@ -141,6 +141,9 @@ public final class GameSheet {
     /** Whether the scan knows the game (its page then has a Build area with its files) */
     boolean scanned() { return title != null; }
 
+    /** 3DECKER-NX (public issue 28): the scan found this game's files and no pack, so its page offers Build in place of Play (GamePagePort, for a game still listed) */
+    public boolean toBuild() { return title != null && title.status == LibraryScanner.Status.BUILD && title.packDir == null && title.base != null && !fileGone(); }
+
     /** The scan says this game is not supported (a page of the Build area's sentence only) */
     boolean unknown() { return title != null && title.status == LibraryScanner.Status.NO_PROFILE; }
 

@@ -472,7 +472,7 @@ final class ConsolesSheet {
                 if (switch2 != null) {
                     List<AllGamesActivity.S2Game> s2 = AllGamesActivity.s2Games(app);
                     s2Count = s2.size();
-                    for (AllGamesActivity.S2Game g : s2) if (g.used > 0 && (best == null || g.used > best.at)) {
+                    for (AllGamesActivity.S2Game g : s2) if (g.used > 0 && (best == null || g.used > best.at) && g.canPlay(app)) {
                         android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_MAIN).setClassName(app.getPackageName(), "dev.nxnative.android.s2.FrontendLaunch")
                                 .putExtra("title_id", g.titleId).putExtra("name", g.name).putExtra("game", g.game).putExtra("pack", g.pack);   // as All consoles starts it
                         best = new Last("Switch 2", g.name, g.used, () -> a.startActivity(i));

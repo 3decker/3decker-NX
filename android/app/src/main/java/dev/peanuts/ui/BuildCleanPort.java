@@ -32,7 +32,7 @@ final class BuildCleanPort {
         LibraryScanner.Title title = t;
         List<LibraryScanner.Title> all = new ArrayList<>(Library.titlesNow());
         Context app = a.getApplicationContext();
-        BuildCleanUi.ask(a, titleId, () -> target(app, title, all), () -> Library.dropStopped(titleId));
+        BuildCleanUi.ask(a, titleId, () -> target(app, title, all), whole -> Library.cleared(a, titleId, whole));
     }
 
     /** Off the main thread: it reads the .nup's list of contents */

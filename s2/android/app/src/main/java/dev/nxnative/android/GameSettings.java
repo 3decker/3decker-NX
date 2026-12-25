@@ -324,6 +324,7 @@ final class GameSettings {
         boolean convertible = NxPlayback.canConvert(a, g);
         if (convertible || nxSource != NxPlayback.Source.ORIGINAL) labels[labels.length - 1] += " · NX";
         boolean playNx = nxSource == NxPlayback.Source.NX;
+        prepareFor = missing == null && !playNx && unprepared(a, g) ? g : null;   // 3DECKER-NX: Prepare in place of Play
         int t = Math.max(0, Arrays.asList(keys).indexOf(tab));
         tab = keys[t];
         final LinearLayout content;
@@ -704,14 +705,14 @@ final class GameSettings {
         bar.addView(names, Ui.weight());
         if (play) {   // Play: a round banana button, so the name keeps the room
             ImageView b = new ImageView(a);
-            b.setImageDrawable(Ui.icon(a, R.drawable.ic_play, R.color.bn_on_banana));
+            b.setImageDrawable(Ui.icon(a, prepareFor != null ? R.drawable.ic_build : R.drawable.ic_play, R.color.bn_on_banana));
             b.setPadding(Ui.dp(a, 10), Ui.dp(a, 10), Ui.dp(a, 6), Ui.dp(a, 10));   // the triangle looks centred a little right of its box
             b.setBackground(Ui.round(Ui.col(a, R.color.bn_banana), Ui.dp(a, 999), 0, 0));
             b.setContentDescription(playLabel(playNx));
             b.setTooltipText(playLabel(playNx));
             b.setClickable(true);
             b.setFocusable(true);
-            b.setOnClickListener(Ui.clickFeedback(v -> a.launch(g)));
+            b.setOnClickListener(Ui.clickFeedback(v -> playOrPrepare(a, g)));
             LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(Ui.dp(a, 44), Ui.dp(a, 44));
             pl.setMarginStart(Ui.dp(a, 8));
             bar.addView(b, pl);
@@ -725,7 +726,26 @@ final class GameSettings {
         });
     }
 
+    private static Game prepareFor;   // 3DECKER-NX (public issue 28): the page's game has no prepared game to play (never made, or cleared: BuildClean); null: Play
+
+    /** 3DECKER-NX: nothing to play and a file to prepare it from. The usual search for a pack that was moved comes first, as at Play (Folders.repack) */
+    private static boolean unprepared(MainActivity a, Game g) {
+        if (Edition.on(a, g.titleId) && Edition.offered(g)) return Edition.forPlay(a, g) == null;
+        if (new File(g.packDir, "pack.tsv").isFile() || !android.os.Environment.isExternalStorageManager()
+                && !(CopyPlan.inApp(AppStorage.root(a), g.gameDir) && CopyPlan.inApp(AppStorage.root(a), g.packDir))) return false;   // not to be told without access
+        return Pack.isDump(new File(g.gameDir)) && !new File(Folders.repack(a, g).packDir, "pack.tsv").isFile();
+    }
+
+    /** 3DECKER-NX: the page's button: Play, or Prepare (Ondevice asks first; Play itself prepares a Switch 2 Edition without a pack) */
+    private static void playOrPrepare(MainActivity a, Game g) {
+        if (g != prepareFor || Edition.on(a, g.titleId) && Edition.offered(g)) { a.launch(g); return; }
+        if (a.needAccess(new File(g.gameDir))) return;
+        a.page(false);
+        Ondevice.prepare(a, new File(g.gameDir), false);
+    }
+
     private static String playLabel(boolean playNx) {
+        if (prepareFor != null) return Tx.s(R.string.common_prepare);
         return Tx.s(playNx ? R.string.nx_play_archive : R.string.nx_play_original);
     }
 
@@ -745,13 +765,13 @@ final class GameSettings {
         ls.addView(left);
         body.addView(ls, new LinearLayout.LayoutParams(Ui.dp(a, 180), ViewGroup.LayoutParams.MATCH_PARENT));
         if (play) {
-            android.widget.Button b = Ui.button(a, playLabel(playNx), Ui.Kind.PRIMARY, v -> a.launch(g));
+            android.widget.Button b = Ui.button(a, playLabel(playNx), Ui.Kind.PRIMARY, v -> playOrPrepare(a, g));
             b.setTextSize(14);
             b.setMaxLines(2);
             b.setPadding(Ui.dp(a, 9), Ui.dp(a, 5), Ui.dp(a, 9), Ui.dp(a, 5));
             b.setMinHeight(Ui.dp(a, 44));
             b.setMinimumHeight(Ui.dp(a, 44));
-            b.setCompoundDrawablesRelativeWithIntrinsicBounds(Ui.icon(a, R.drawable.ic_play, R.color.bn_on_banana), null, null, null);
+            b.setCompoundDrawablesRelativeWithIntrinsicBounds(Ui.icon(a, prepareFor != null ? R.drawable.ic_build : R.drawable.ic_play, R.color.bn_on_banana), null, null, null);
             b.setCompoundDrawablePadding(Ui.dp(a, 4));
             left.addView(b, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         }
