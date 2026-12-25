@@ -1,0 +1,9 @@
+games	01008B900DC0A000 0100830004FB6000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	950 951
+es	Preparar el juego ya no debería detenerse diciendo que faltan shaders o contenido adicional: esos shaders los crea el propio juego al abrirse, y la app lo abre una vez para guardarlos. Todavía no se ha probado en un teléfono.
+pt	Preparar o jogo não deve mais parar dizendo que faltam shaders ou conteúdo adicional: esses shaders são criados pelo próprio jogo ao abrir, e o app o abre uma vez para guardá-los. Ainda não foi testado em um telefone.
+en	Preparing the game should no longer stop saying that shaders or add-on content are missing: the game itself makes those shaders when it opens, and the app opens it once to keep them. Not tried on a phone yet.
+source	RuntimeShaderMap.missingRuntime sameBuild; reports 950, 951

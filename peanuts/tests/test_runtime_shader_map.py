@@ -35,6 +35,7 @@ public final class RuntimeShaderMapTest {
             else if (args.length == 2 && args[1].equals("all-runtime")) System.out.println(RuntimeShaderMap.allRuntime(new File(args[0])));   // PEANUTS
             else if (args.length > 2 && args[2].equals("capture-keys")) System.out.println("[" + RuntimeShaderMap.captureKeys(new FileInputStream(args[0]), args[1]) + "]");
             else if (args.length > 3 && args[3].equals("runtime-files")) System.out.println(RuntimeShaderMap.missingRuntime(new File(args[0]), new File(args[2])));
+            else if (args.length > 3 && args[3].equals("runtime-files-same-build")) System.out.println(RuntimeShaderMap.missingRuntime(new File(args[0]), new File(args[2]), true));   // 3DECKER-NX
             else if (args.length > 4) System.out.println(RuntimeShaderMap.matchesBuild(new FileInputStream(args[0]), args[1], java.util.Arrays.asList(args[4].split(","))));
             else if (args.length > 3) System.out.println(RuntimeShaderMap.missingStatic(new FileInputStream(args[0]), args[1], new File(args[2])));
             else if (args.length > 2) System.out.println(RuntimeShaderMap.missing(new FileInputStream(args[0]), args[1], new File(args[2])));
@@ -222,11 +223,11 @@ public final class RuntimeShaderMapTest {
         entries[f'dm/games/{title}/shader_seen.tsv'] = '0000000000000001\n'
         self.assertEqual(self.detect(entries, title, lib, static=True), '0')
 
-    def runtime_files(self, profile, found):
+    def runtime_files(self, profile, found, mode='runtime-files'):
         want, have = self.root / 'want.tsv', self.root / 'have.tsv'
         want.write_text(profile, encoding='utf-8', newline='')
         have.write_text(found, encoding='utf-8', newline='')
-        return javarun.check_output(['java', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', str(want), 'unused', str(have), 'runtime-files'], text=True).strip()
+        return javarun.check_output(['java', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', str(want), 'unused', str(have), mode], text=True).strip()
 
     def test_first_build_accepts_only_runtime_generated_deficit(self):
         title = '010055D009F78000'
@@ -240,6 +241,22 @@ public final class RuntimeShaderMapTest {
         self.assertEqual(self.runtime_files(profile, incomplete), 'null')
         extra = static + '\nvs_other.bin\t0\tvertex\t123456789abcdef0\t/other/file\n'
         self.assertEqual(self.runtime_files(profile, extra), 'null')
+
+    def test_same_build_with_more_shaders_than_the_map_goes_on_to_its_capture(self):
+        # 3DECKER-NX: FINAL FANTASY VIII Remastered (#951: every row is a capture) and L.A. Noire (#950: 29 of 8,968)
+        extra = '\nvs_other.bin\t0\tvertex\t123456789abcdef0\t/other/file\n'
+        for title, captured in (('01008B900DC0A000', 34), ('0100830004FB6000', 29)):
+            profile = (REPO / f'dm/games/{title}/shader_map.tsv').read_text(encoding='utf-8')
+            static = '\n'.join(line for line in profile.splitlines() if '/glslc_capture/' not in line)
+            self.assertEqual(self.runtime_files(profile, static + extra), 'null')
+            before = self.runtime_files(profile, static + extra, 'runtime-files-same-build')
+            self.assertEqual(len(before.strip('[]').split(', ')), captured)
+            self.assertEqual(self.runtime_files(profile, profile + extra, 'runtime-files-same-build'), '[]')   # after the capture
+            self.assertEqual(self.runtime_files(profile, profile, 'runtime-files-same-build'), 'null')   # the same tables: nothing to say
+        lines = static.splitlines()
+        lines.remove(next(line for line in lines if line.startswith('vs_') and '.bin\t' in line))
+        self.assertEqual(self.runtime_files(profile, '\n'.join(lines) + extra, 'runtime-files-same-build'), 'null')   # a file-based shader is missing
+        self.assertEqual(self.runtime_files(static, static + extra, 'runtime-files-same-build'), 'null')   # a map without run-time rows: exact, as before
 
     def test_static_repair_map_build_matches_module_ids(self):
         title = '01006B601380E000'
