@@ -73,7 +73,7 @@ h1 { font-size: clamp(1.75rem, 9vw, 2.25rem); white-space: nowrap; font-weight: 
 .qr { display: block; width: 11rem; height: 11rem; margin: 1rem auto 0; background: #fff; border-radius: .5rem; }
 
 section { padding: 1.75rem 0; border-top: 1px solid var(--line); }
-section > h2 { font-size: 1.5rem; margin-bottom: 1rem; }
+section > h2, [data-only] h2 { font-size: 1.5rem; margin-bottom: 1rem; }
 .decks { list-style: none; padding: 0; display: grid; gap: .75rem; }
 .decks li { background: var(--deck); border: 1px solid var(--line); border-bottom: .375rem solid var(--c); border-radius: 1rem; padding: 1rem 1.25rem; display: grid; gap: .35rem; align-content: start; }
 .decks h3 { font-size: 1.125rem; }
@@ -83,6 +83,11 @@ section > h2 { font-size: 1.5rem; margin-bottom: 1rem; }
 .steps { padding-left: 1.5rem; display: grid; gap: .75rem; max-width: 42rem; }
 .steps li::marker { font-weight: 700; }
 .steps li { padding-left: .35rem; }
+.diffs { list-style: none; padding: 0; display: grid; gap: 1rem; }
+.diffs li { border-left: .25rem solid var(--d1); padding-left: 1rem; }
+.diffs p { color: var(--soft); font-size: 1rem; }
+.diffs h3 { font-size: 1.0625rem; }
+[data-only] p { max-width: 42rem; }
 .after { margin-top: 1rem; color: var(--soft); max-width: 42rem; }
 footer { border-top: 1px solid var(--line); padding-top: 1.5rem; color: var(--soft); font-size: 1rem; }
 footer nav { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
@@ -94,6 +99,7 @@ footer p { margin-top: .75rem; max-width: 42rem; }
   h1 { font-size: 3rem; }
   .decks { grid-template-columns: repeat(3, 1fr); }
   .decks li { grid-template-rows: auto auto 1fr auto; }
+  .diffs { grid-template-columns: repeat(2, 1fr); gap: 1.25rem 2rem; }
 }
 </style>
 </head>
@@ -126,7 +132,7 @@ footer p { margin-top: .75rem; max-width: 42rem; }
       <ul class="decks">
         <li style="--c: var(--d1)" data-ed="standard">
           <h3 data-t="nStandard">Normal</h3>
-          <p data-t="dStandard">Para teléfonos con Snapdragon y Android 13 o más nuevo.</p>
+          <p data-t="dStandard">Para teléfonos con Snapdragon y Android 13 o más nuevo. En Android 12 se instala, pero los juegos de Switch 1 y Switch 2 no abren. Para Switch 1, usa la Legacy.</p>
           <p class="mine" data-t="mine" hidden>La de tu teléfono</p>
           <a href="https://github.com/3decker/3decker-NX/releases/latest">Descargar</a>
         </li>
@@ -154,6 +160,40 @@ footer p { margin-top: .75rem; max-width: 42rem; }
         <li data-t="s3">Toca un juego. Si dice Preparar, espera a que termine y luego toca Jugar.</li>
       </ol>
     </section>
+
+    <!-- The version's news: tools/release/public_pages.py of the main branch writes it from docs/whats-new.tsv at each release. Keep the two marks -->
+    <section aria-label="Novedades" data-label="news">
+<!-- news:begin -->
+      <div data-only="es" lang="es">
+        <h2>Novedades de la versión 1.8.0</h2>
+        <p>Llegan NES, Super Nintendo, Sega y PlayStation, con tres estados guardados. Hay diez perfiles nuevos de Switch 1 que pidió la comunidad, todavía por probar. Pikmin 3 Deluxe ya no se queda en negro antes del título, y la ayuda va por problema.</p>
+        <p class="after">Tiene perfiles para 497 juegos de Switch 1 y 35 de Switch 2. No todos están probados: mira la <a href="https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md">lista de compatibilidad</a>.</p>
+      </div>
+      <div data-only="en" lang="en" hidden>
+        <h2>New in version 1.8.0</h2>
+        <p>NES, Super Nintendo, Sega and PlayStation arrive, with three save states. Ten new Switch 1 profiles the community asked for, still to be tested. Pikmin 3 Deluxe no longer stays black before its title, and the help is organized by problem.</p>
+        <p class="after">It has profiles for 497 Switch 1 games and 35 Switch 2 games. Not all of them are tested: see the <a href="https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md">compatibility list</a>.</p>
+      </div>
+      <div data-only="pt" lang="pt" hidden>
+        <h2>Novidades da versão 1.8.0</h2>
+        <p>Chegam NES, Super Nintendo, Sega e PlayStation, com três estados salvos. Há dez perfis novos de Switch 1 que a comunidade pediu, ainda por testar. Pikmin 3 Deluxe não fica mais em preto antes do título, e a ajuda é organizada por problema.</p>
+        <p class="after">Tem perfis para 497 jogos de Switch 1 e 35 de Switch 2. Nem todos foram testados: veja a <a href="https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md">lista de compatibilidade</a>.</p>
+      </div>
+<!-- news:end -->
+    </section>
+
+    <section aria-labelledby="h-df">
+      <h2 id="h-df" data-t="differ">Qué nos diferencia</h2>
+      <ul class="diffs">
+        <li><h3 data-t="f1">Muchas consolas en una app</h3><p data-t="g1">Switch 1 y Switch 2, GameCube, Wii, Wii U, 3DS, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega y PlayStation. Algunas dependen de la edición.</p></li>
+        <li><h3 data-t="f2">En tu idioma</h3><p data-t="g2">La app está en español, inglés y portugués.</p></li>
+        <li><h3 data-t="f3">Reportas sin cuenta y te respondemos</h3><p data-t="g3">Cuentas cómo va un juego desde la app. Si hace falta preguntarte algo, la pregunta te llega ahí.</p></li>
+        <li><h3 data-t="f4">Ajustes para tu gráfica</h3><p data-t="g4">Cada juego recomienda un driver y ajustes para tu teléfono, y muestra qué les funciona a otras personas con tu gráfica.</p></li>
+        <li><h3 data-t="f5">Tus partidas se copian solas</h3><p data-t="g5">Después de jugar a Switch 1, si la partida cambió. Se guardan las cinco últimas copias.</p></li>
+        <li><h3 data-t="f6">Sabes qué se hizo en cada juego</h3><p data-t="g6">Su página dice cada cambio, en qué versión llegó y si todavía está en prueba.</p></li>
+      </ul>
+      <p class="after"><span data-t="base">3decker-NX parte de</span> <a href="https://github.com/igawa6/peanuts-native">Peanuts Native</a><span data-t="base2">, un proyecto libre que ejecuta juegos de Switch 1. Su motor es trabajo de sus desarrolladores.</span></p>
+    </section>
   </main>
   <footer>
     <nav aria-label="Enlaces" data-label="links">
@@ -176,7 +216,7 @@ footer p { margin-top: .75rem; max-width: 42rem; }
 
   var T = {
     es: {
-      title: "3decker-NX para Android", links: "Enlaces",
+      title: "3decker-NX para Android", links: "Enlaces", news: "Novedades",
       go: "Descargar para mi teléfono", goOther: "Descargar", goTry: "Probar la edición normal", goTryLegacy: "Probar la edición Legacy", edition: "Edición {}", size: "{} MB",
       yours: "La edición {} es la tuya", saw: "Tu teléfono tiene una gráfica {}.",
       needs12: "Si tu Android es 12 o más antiguo, usa la Legacy.",
@@ -192,12 +232,12 @@ footer p { margin-top: .75rem; max-width: 42rem; }
       again: "Elegir otra vez", down: "Descargar"
     },
     en: {
-      title: "3decker-NX for Android", links: "Links",
+      title: "3decker-NX for Android", links: "Links", news: "News",
       lead: "Play your own games from several consoles on your Android phone. It is free and open source.",
       own: "You need your own games and files: the app includes none.",
       any: "Download the app", anyText: "There are three editions. Below you can see which phone each one is for.", goAny: "See the downloads",
       editions: "The three editions", nStandard: "Standard", nLegacy: "Legacy", nMali: "Mali",
-      dStandard: "For phones with a Snapdragon chip and Android 13 or later.",
+      dStandard: "For phones with a Snapdragon chip and Android 13 or later. It installs on Android 12, but Switch 1 and Switch 2 games do not open there. For Switch 1, use Legacy.",
       dLegacy: "For older Snapdragon phones, or phones with Android 10, 11 or 12.",
       dMali: "For phones with Mali, Immortalis or PowerVR graphics, such as those with a Dimensity, Helio or Tensor chip.",
       mine: "The one for your phone", switch: "Picked the wrong one? Install the other one over it: your games and saves stay.",
@@ -207,6 +247,13 @@ footer p { margin-top: .75rem; max-width: 42rem; }
       s3: "Tap a game. If it says Prepare, wait until it finishes and then tap Play.",
       source: "Source code", help: "Help", privacy: "Privacy",
       count: "We count how many visits this page gets in total, without knowing who you are. Your phone's graphics chip is only read here to pick the edition: it is not sent.",
+      differ: "How we differ", base: "3decker-NX starts from", base2: ", an open source project that runs Switch 1 games. Its engine is its developers' work.",
+      f1: "Many consoles in one app", g1: "Switch 1 and Switch 2, GameCube, Wii, Wii U, 3DS, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega and PlayStation. Some depend on the edition.",
+      f2: "In your language", g2: "The app is in Spanish, Portuguese and English.",
+      f3: "Report without an account, and get an answer", g3: "Tell us how a game runs from the app. If we need to ask something, the question reaches you there.",
+      f4: "Settings for your graphics chip", g4: "Each game recommends a driver and settings for your phone, and shows what works for other people with your chip.",
+      f5: "Your saves are copied by themselves", g5: "After you play a Switch 1 game, if its save changed. The last five copies are kept.",
+      f6: "You know what was done for each game", g6: "Its page says each change, the version it came in, and if it is still being tested.",
       go: "Download for my phone", goOther: "Download", goTry: "Try the Standard edition", goTryLegacy: "Try the Legacy edition", edition: "{} edition", size: "{} MB",
       yours: "The {} edition is yours", saw: "Your phone has {} graphics.",
       needs12: "If your Android is 12 or older, use Legacy.",
@@ -222,12 +269,12 @@ footer p { margin-top: .75rem; max-width: 42rem; }
       again: "Choose again", down: "Download"
     },
     pt: {
-      title: "3decker-NX para Android", links: "Links",
+      title: "3decker-NX para Android", links: "Links", news: "Novidades",
       lead: "Jogue seus próprios jogos de vários consoles no seu celular Android. É grátis e de código aberto.",
       own: "Você precisa dos seus próprios jogos e arquivos: o app não inclui nenhum.",
       any: "Baixe o app", anyText: "Há três edições. Abaixo está para qual celular é cada uma.", goAny: "Ver os downloads",
       editions: "As três edições", nStandard: "Normal", nLegacy: "Legacy", nMali: "Mali",
-      dStandard: "Para celulares com Snapdragon e Android 13 ou mais novo.",
+      dStandard: "Para celulares com Snapdragon e Android 13 ou mais novo. No Android 12 ele instala, mas os jogos de Switch 1 e Switch 2 não abrem. Para Switch 1, use a Legacy.",
       dLegacy: "Para celulares com Snapdragon mais antigos, ou com Android 10, 11 ou 12.",
       dMali: "Para celulares com GPU Mali, Immortalis ou PowerVR, como os que têm chip Dimensity, Helio ou Tensor.",
       mine: "A do seu celular", switch: "Escolheu errado? Instale a outra por cima: seus jogos e saves continuam lá.",
@@ -237,6 +284,13 @@ footer p { margin-top: .75rem; max-width: 42rem; }
       s3: "Toque em um jogo. Se aparecer Preparar, espere terminar e depois toque em Jogar.",
       source: "Código-fonte", help: "Ajuda", privacy: "Privacidade",
       count: "Contamos quantas visitas esta página recebe no total, sem saber quem você é. A GPU do seu celular só é lida aqui para escolher a edição: ela não é enviada.",
+      differ: "O que nos diferencia", base: "O 3decker-NX parte do", base2: ", um projeto livre que executa jogos de Switch 1. O motor é trabalho dos seus desenvolvedores.",
+      f1: "Muitos consoles em um app", g1: "Switch 1 e Switch 2, GameCube, Wii, Wii U, 3DS, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega e PlayStation. Alguns dependem da edição.",
+      f2: "No seu idioma", g2: "O app está em português, espanhol e inglês.",
+      f3: "Reporte sem conta e receba resposta", g3: "Conte pelo app como um jogo roda. Se precisarmos perguntar algo, a pergunta chega ali.",
+      f4: "Ajustes para a sua GPU", g4: "Cada jogo recomenda um driver e ajustes para o seu celular, e mostra o que funciona para outras pessoas com a sua GPU.",
+      f5: "Seus saves são copiados sozinhos", g5: "Depois de jogar Switch 1, se o save mudou. As cinco últimas cópias são guardadas.",
+      f6: "Você sabe o que foi feito em cada jogo", g6: "A página dele diz cada mudança, em qual versão chegou e se ainda está em teste.",
       go: "Baixar para o meu celular", goOther: "Baixar", goTry: "Testar a edição Normal", goTryLegacy: "Testar a edição Legacy", edition: "Edição {}", size: "{} MB",
       yours: "A edição {} é a sua", saw: "Seu celular tem uma GPU {}.",
       needs12: "Se o seu Android é 12 ou mais antigo, use a Legacy.",
@@ -344,6 +398,7 @@ footer p { margin-top: .75rem; max-width: 42rem; }
     document.title = t("title");
     all("[data-t]").forEach(function (e) { e.textContent = t(e.getAttribute("data-t")); });
     all("[data-label]").forEach(function (e) { e.setAttribute("aria-label", t(e.getAttribute("data-label"))); });
+    all("[data-only]").forEach(function (e) { e.hidden = e.getAttribute("data-only") !== lang; });
     all("[data-lang]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === lang)); });
     $("help").href = WORKER + "/help?lang=" + lang;
     all("[data-ed]").forEach(function (li) {
