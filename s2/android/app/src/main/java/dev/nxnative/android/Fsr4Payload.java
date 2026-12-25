@@ -36,7 +36,7 @@ final class Fsr4Payload {
                 File tmp = File.createTempFile("npu", ".tmp", dir);
                 try {
                     try (InputStream in = c.getAssets().open(base + "/" + name, AssetManager.ACCESS_STREAMING);
-                         OutputStream out = new FileOutputStream(tmp)) { in.transferTo(out); }
+                         OutputStream out = new FileOutputStream(tmp)) { byte[] b = new byte[1 << 16]; for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n); }   // (InputStream.transferTo is Android 13's)
                     if (!tmp.renameTo(new File(dir, name))) throw new IOException(name);
                 } finally { tmp.delete(); }
             }
