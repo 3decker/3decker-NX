@@ -928,6 +928,16 @@ final class Job {
         }
     }
 
+    /** 3DECKER-NX (public issue 28): a cleared build's job is no longer the one the launcher shows, nor a finished one Home has still to see */
+    static void forget(Context c, File jobFile) {
+        if (jobFile.equals(remembered(c))) remember(c, null);
+        File[] receipts = completedDir(c).listFiles((dir, name) -> name.endsWith(".job"));
+        if (receipts != null) for (File f : receipts) try {
+            String[] entry = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8).split("\n", 2);
+            if (entry.length == 2 && jobFile.getPath().equals(entry[1])) Files.deleteIfExists(f.toPath());
+        } catch (IOException e) { android.util.Log.w("nxpack", "receipt: " + e.getMessage()); }
+    }
+
     static Job readCompleted(File receipt) throws IOException {
         String[] entry = new String(Files.readAllBytes(receipt.toPath()), StandardCharsets.UTF_8).split("\n", 2);
         if (entry.length != 2) return null;

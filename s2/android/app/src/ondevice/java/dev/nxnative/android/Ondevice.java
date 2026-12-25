@@ -675,6 +675,15 @@ final class Ondevice {
         return panel.status.getText().toString();
     }
 
+    /** 3DECKER-NX (public issue 28): a build was cleared (BuildCleanUi): a job whose files went is no longer shown or queued */
+    static void forgetCleared(MainActivity a) {
+        if (panel == null || panel.a != a) return;
+        panel.gpuQueue.keySet().removeIf(f -> !f.isFile());
+        if (panel.job == null || panel.job.file.isFile()) return;
+        panel.job = null;
+        panel.show();
+    }
+
     /** The job's game name */
     static String jobName() { return panel != null && panel.job != null ? panel.job.name() : ""; }
 

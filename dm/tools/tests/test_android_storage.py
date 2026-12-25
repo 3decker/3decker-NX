@@ -84,5 +84,23 @@ class BuildCleanJvm(unittest.TestCase):
         self.assertIn('DIRECT_MANIFEST = "nsp-direct.tsv"', clean)
 
 
+@unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
+class S2BuildCleanJvm(unittest.TestCase):
+    """Clear this build of a Switch 2 game (s2/'s own BuildClean.java with its jvmtest's S2BuildCleanJvmTest)"""
+    def test_jvm(self):
+        s2 = REPO / 's2/android/app/src'
+        src = s2 / 'main/java/dev/nxnative/android'
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            r = javarun.run(['javac', '-Xlint:all,-try', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes'),
+                             *(str(src / (n + '.java')) for n in ('BuildClean', 'StorageScan', 'CopyPlan', 'GpuCacheLease', 'SaveStore', 'Words')),
+                             str(s2 / 'jvmtest/java/dev/nxnative/android/S2BuildCleanJvmTest.java')], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            (d / 'run').mkdir()
+            r = javarun.run(['java', '-cp', str(d / 'classes'), 'dev.nxnative.android.S2BuildCleanJvmTest', str(d / 'run')], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertEqual(r.stdout.strip().splitlines()[-1], 'ok', r.stdout)
+
+
 if __name__ == '__main__':
     unittest.main()

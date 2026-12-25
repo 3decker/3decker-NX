@@ -5997,3 +5997,5 @@ This game waits in the queue. Remove it from the queue first, then clear it.	Est
 A game is running. Close it first, then clear the build.	Há um jogo aberto. Feche-o primeiro e depois limpe a preparação.
 A game is being prepared now. Wait until it ends, then clear this one.	Um jogo está sendo preparado agora. Espere terminar e depois limpe este.
 A copy of this game's files is running. Wait until it ends, then clear the build.	Os arquivos deste jogo estão sendo copiados. Espere terminar e depois limpe a preparação.
+Another copy of this game on your list uses the same prepared game, so it stays.	Outra cópia deste jogo na sua lista usa o mesmo jogo preparado, então ele fica.
+The prepared game in its own folder stays: the app can't tell that it made it.	O jogo preparado que está em outra pasta fica: o app não consegue saber se foi ele que o fez.
