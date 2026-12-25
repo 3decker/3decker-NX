@@ -6,6 +6,7 @@
 // one object and a present through another meet. Every image stays in VK_IMAGE_LAYOUT_GENERAL after its first use: no layout tracking until the draw path needs it
 #if defined(__ANDROID__)
 #include "vka.h"
+#include "vka_astcmode.h"
 #include "vka_astc_gpu.h"
 #include "vka_capture.h"
 #include "vka_poolslot.h"
@@ -3660,6 +3661,9 @@ static VkImageView image_view_locked(vka_img *im, VkFormat fmt, VkImageViewType 
     _Static_assert(VKFL_USAGE_STORAGE == VK_IMAGE_USAGE_STORAGE_BIT && VKFL_FEAT_STORAGE_IMAGE == VK_FORMAT_FEATURE_STORAGE_IMAGE_BIT, "vka_fmtlist.h usage bits");
     VkImageViewUsageCreateInfo vu = {VK_STRUCTURE_TYPE_IMAGE_VIEW_USAGE_CREATE_INFO, .usage = vkfl_view_usage(im->usage, feats(fmt))};
     VkImageViewCreateInfo ci = {VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO, .pNext = vu.usage != im->usage ? &vu : NULL, .image = im->img, .viewType = type, .format = fmt, .components = *swz, .subresourceRange = {asp, level, nlevels, layer, nlayers}};
+    VkImageViewASTCDecodeModeEXT am = {VK_STRUCTURE_TYPE_IMAGE_VIEW_ASTC_DECODE_MODE_EXT, .decodeMode = VK_FORMAT_R8G8B8A8_UNORM};   // 3DECKER-NX: DM_VK_ASTC_UNORM8 (vka_astcmode.h)
+    _Static_assert(VKAM_ASTC_FIRST == VK_FORMAT_ASTC_4x4_UNORM_BLOCK && VKAM_ASTC_LAST == VK_FORMAT_ASTC_12x12_SRGB_BLOCK, "vka_astcmode.h format numbers");
+    if (vka_astc_unorm8(V.astc_mode, fmt)) { am.pNext = ci.pNext; ci.pNext = &am; }
     VkImageView view = VK_NULL_HANDLE; VkResult r = vk.vkCreateImageView(V.dev, &ci, NULL, &view);
     if (r) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VRED("image view of serial %llu format %d type %d levels %u+%u layers %u+%u: %d", (unsigned long long)im->serial, fmt, type, level, nlevels, layer, nlayers, r); }
     else { view_ent *v = malloc(sizeof *v); *v = (view_ent){VIEWS(im), view, fmt, type, asp, level, nlevels, layer, nlayers, *swz, (uint8_t)(rt != 0)}; VIEWS(im) = v; }

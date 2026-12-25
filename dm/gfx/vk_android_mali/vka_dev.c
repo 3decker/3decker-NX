@@ -228,7 +228,7 @@ static int init_once(void) {
 
     uint32_t nde = 0; vk.vkEnumerateDeviceExtensionProperties(V.pd, NULL, &nde, NULL);
     VkExtensionProperties *de = calloc(nde ? nde : 1, sizeof *de); vk.vkEnumerateDeviceExtensionProperties(V.pd, NULL, &nde, de);
-    const char *dext[28]; uint32_t ndext = 0;   // PEANUTS: 28 (the AHardwareBuffer import below)
+    const char *dext[40]; uint32_t ndext = 0;   // 3DECKER-NX: 40 (was 28): more than the 32 names the code below can add
     { char q[700]; size_t qn = 0; q[0] = 0;   // the vendor's own extensions (tile properties, render pass transforms ...): what a tiler-specific path could use
       for (uint32_t i = 0; i < nde && qn < sizeof q; i++) if (strstr(de[i].extensionName, "_QCOM_")) qn += (size_t)snprintf(q + qn, sizeof q - qn, " %s", de[i].extensionName + 3);
       if (qn) VLOG("device extensions of the vendor:%s", q); }
@@ -300,6 +300,9 @@ static int init_once(void) {
     // On for every game (found on Xenoblade Chronicles: Definitive Edition's roads); DM_VK_UBWC_RAWVIEW=0: the device is made as before
     int x_icc = VKA_ENV("DM_VK_UBWC_RAWVIEW", 1) && has_ext(de, nde, VK_EXT_IMAGE_COMPRESSION_CONTROL_EXTENSION_NAME);
     if (x_icc) dext[ndext++] = VK_EXT_IMAGE_COMPRESSION_CONTROL_EXTENSION_NAME;
+    V.astc_mode = VKA_ENV("DM_VK_ASTC_UNORM8", 0) == 1 && has_ext(de, nde, VK_EXT_ASTC_DECODE_MODE_EXTENSION_NAME);   // 3DECKER-NX: off by default (restart; vka_astcmode.h)
+    if (V.astc_mode) dext[ndext++] = VK_EXT_ASTC_DECODE_MODE_EXTENSION_NAME;
+    if (VKA_ENV("DM_VK_ASTC_UNORM8", 0) == 1) VLOG("DM_VK_ASTC_UNORM8=1: linear ASTC textures decoded to 8 bits a channel: %s", V.astc_mode ? "on" : "not possible, the driver lacks VK_EXT_astc_decode_mode");
     // PEANUTS: VK_EXT_conditional_rendering for render conditions the GPU decides (vka_exec.c "Render conditions", vka_rcgpu.h): only with DM_VK_RC_GPU=1 (restart), so by
     // default the device is made as before and conditions are decided at record time
     int x_cr = VKA_ENV("DM_VK_RC_GPU", 0) == 1 && has_ext(de, nde, VK_EXT_CONDITIONAL_RENDERING_EXTENSION_NAME);

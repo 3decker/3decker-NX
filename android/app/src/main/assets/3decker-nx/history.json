@@ -2552,6 +2552,24 @@
    }
   },
   {
+   "id": "1.8.1-mali-astc-8-bits",
+   "version": "1.8.1",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En la APK Mali hay un ajuste de desarrollador nuevo para las texturas ASTC, apagado. Las lee con menos precisión para ocupar menos caché de la GPU. No sabemos aún si da más fps: falta probarlo en un teléfono.",
+    "pt": "No APK Mali há um novo ajuste de desenvolvedor para as texturas ASTC, desligado. Ele as lê com menos precisão para ocupar menos cache da GPU. Ainda não sabemos se dá mais fps: falta testar em um telefone.",
+    "en": "The Mali APK has a new developer setting for ASTC textures, off. It reads them with less precision, to take less of the GPU's cache. We do not know yet if it gives more fps: not tested on a phone."
+   },
+   "area": "app",
+   "driver": "Mali"
+  },
+  {
    "id": "1.8.1-kirby-orden-al-cargar",
    "version": "1.8.1",
    "date": "-",
