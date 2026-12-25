@@ -60,6 +60,8 @@ static unsigned vka_pw_layout(void) { return 1; }
 #define VKA_PW_MAGIC2 "PWTEST00"
 #define VKA_ENV(name, fallback) (fallback)
 #define VRED(...) ((void)0)
+#include "vka_pcwrite.h"   // 3DECKER-NX: pc_stage's paced writer (test_pcache_pace.py has its own cases); no pace here, as in a forced save
+static vka_pcw_pace *t_pace;
 #define fopen open_save
 #define fwrite write_save
 #define fsync sync_save
@@ -144,7 +146,7 @@ class PipelineCacheSave(unittest.TestCase):
             src, exe = path / 'save.c', path / 'save'
             src.write_text(HARNESS.replace('PRODUCTION', helper).replace('PREWARM', prewarm), encoding='utf-8', newline='')
             subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror',
-                            '-pthread', '-fsanitize=address,undefined', str(src), '-o', str(exe)], check=True)
+                            '-pthread', '-fsanitize=address,undefined', '-I', str(ROOT / 'dm/gfx/vk_android'), str(src), '-o', str(exe)], check=True)
             subprocess.run([str(exe)], cwd=td, check=True)
 
 
