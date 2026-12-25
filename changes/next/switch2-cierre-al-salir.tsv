@@ -1,0 +1,9 @@
+games	040012F028BC2000 *switch2
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	1110
+es	Al salir de un juego de Switch 2 ya no debería aparecer un aviso de fallo: el juego podía seguir funcionando un momento más y fallar ahí. Se vio una vez, en The Witcher 3. La partida se guarda igual que antes. Todavía no se ha probado en un teléfono.
+pt	Ao sair de um jogo de Switch 2 não deve mais aparecer um aviso de falha: o jogo podia continuar rodando mais um momento e falhar ali. Foi visto uma vez, em The Witcher 3. O progresso é salvo como antes. Ainda não foi testado em um celular.
+en	Leaving a Switch 2 game should no longer show a crash notice: the game could keep running for a moment and fail there. Seen once, in The Witcher 3. The game is saved as before. Not tried on a phone yet.
+source	s2/dm/host/exit_over.h, crash.c
