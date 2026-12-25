@@ -42,3 +42,9 @@ pushed or uploaded.
 The signing key is read from `NX_SIGN_STORE`, `NX_SIGN_ALIAS`, `NX_SIGN_PASS`, or from the `KEY=value` lines of `-SignFile` (default
 `.3decker-nx\sign.txt` in the user's folder). `-SkipBuild` checks APKs already in `android/app/out`; `-Force` lets a dry run go on past a dirty tree, a used
 tag or an unreleased changelog, to try the script.
+
+## The reports Worker's snapshot, at each version
+
+`python -I tools/release/reports_snapshot.py refresh --repo <clone of 3decker-NX-reports>` makes `worker/snapshot.js` anew (the reports older than the newest
+200, already reduced) and tests it; then commit and push it there, and deploy the Worker with it. `check` only says how many reports still fit. Both end with
+code 3 and `ALARM` when fewer than 300 do, in the clone or in the live Worker: deploy then, without waiting for a version.
