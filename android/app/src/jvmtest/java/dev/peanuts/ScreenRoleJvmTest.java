@@ -37,6 +37,9 @@ public final class ScreenRoleJvmTest {
         check(ScreenRole.of(ScreenRole.EXTERNAL, false, true, 0, true, false), D, "Swap screens on: a cable screen of unknown size is the clip-on one");
         check(ScreenRole.of(ScreenRole.EXTERNAL, false, true, 10.3, true, false), D, "Swap screens on: also when the fallback density makes it look large");
         // Wireless, simulated and virtual displays
+        check(ScreenRole.of(ScreenRole.EXTERNAL, false, true, 27.5, true, false), D, "Swap screens on: a 4K screen at the fallback density can still be the clip-on one");
+        check(ScreenRole.of(ScreenRole.EXTERNAL, false, true, 43, true, false), T, "Swap screens on: a 43 inch TV is a TV (report 1151)");
+        check(ScreenRole.of(ScreenRole.UNKNOWN, false, true, 55, true, false), T, "Swap screens on, the type not read: a 55 inch TV");
         check(ScreenRole.of(ScreenRole.WIFI, false, false, 6, false, false), T, "Smart View or Miracast (the report in #358)");
         check(ScreenRole.of(ScreenRole.OVERLAY, false, false, 6, false, false), T, "a simulated display (Developer options)");
         check(ScreenRole.of(ScreenRole.VIRTUAL, false, false, 0, false, false), N, "another app's virtual display: no game, no page there");

@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Con Intercambiar pantallas encendido, una TV grande conectada por cable ya no se toma por la segunda pantalla del equipo: manda la opción TV y monitores.
+pt	Com Trocar telas ligado, uma TV grande conectada por cabo não é mais tratada como a segunda tela do aparelho: vale a opção TV e monitores.
+en	With Swap screens on, a large TV on a cable is no longer taken for the device's second screen: the TV and monitors option decides.
+source	ScreenRole.java
