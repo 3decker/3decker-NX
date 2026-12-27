@@ -17,6 +17,7 @@ peanuts-native #3755 (396691c33, 8ad4b5969) by TheRealGD2X, GPL-3.0
 The drain before the pipeline threads pause (vka_exec.c mtl_drain, dm/tools/tests/test_suspend_drain_order.py), the pools and textures tried again after the
 driver refused memory for them (vka_mem.c alloc_refused, vka_tex.c g_nomem) from peanuts-native #3987, #3995 and #3996 by thehobbit85, GPL-3.0
 RGB5A1 textures on a driver without that format (vka_rbswap.h and its uses, dm/host/tests/t_android_rbswap.c) from peanuts-native #4022, GPL-3.0
+Draws into a copied-back compressed target not skipped (vka_psosync.h, vka_draw.c) from peanuts-native #3918, long frames in more parts (dm/gfx/vk_android/vka_exec.c part_draws) from #3958, a game's build variables not passed to the next (ToolEnv.java, PackEngine.java, dm/tools/tests/test_tool_env.py) from #4024, GPL-3.0
 The import of games whose compression table has L2 nodes (dm/peanuts/import/nx_nca.c comp_load) from peanuts-native #4026 (91627afe2), GPL-3.0
 Sleeping on repeated waits with a timeout of 0 (dm/host/hle_thread.c and s2/dm/host/hle_thread.c, DM_ZERO_WAIT_SLEEP) after
 nxnative f9e0469b1 by lasscat, under the MIT notice preserved below
