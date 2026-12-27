@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "1.9.0",
+   "date": "-"
+  },
+  {
    "version": "1.8.6",
    "date": "2026-12-27"
   },
@@ -3008,6 +3012,25 @@
   }
  },
  "entries": [
+  {
+   "id": "1.9.0-mk1-dos-mandos",
+   "version": "1.9.0",
+   "date": "-",
+   "games": [
+    "01006560184E6000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con dos mandos en modo portátil, cada jugador tiene su propio mando, como en una consola. Antes se desconectaban.",
+    "pt": "Com dois controles no modo portátil, cada jogador tem o seu próprio controle, como em um console. Antes eles desconectavam.",
+    "en": "With two controllers in Handheld mode, each player has a controller of their own, as on a console. They used to disconnect."
+   },
+   "area": "app"
+  },
   {
    "id": "1.8.6-version-desconocida",
    "version": "1.8.6",
