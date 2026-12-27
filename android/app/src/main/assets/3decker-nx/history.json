@@ -2765,6 +2765,23 @@
    "area": "consolas"
   },
   {
+   "id": "1.8.5-importar-tablas-grandes",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "The Witcher 3: la edición de Asia ya no debería detenerse al importar con el aviso \"compression entries (not supported)\". Vale para otros juegos muy grandes. Comprobado con archivos de prueba, no con el juego.",
+    "pt": "The Witcher 3: a edição da Ásia não deve mais parar na importação com o aviso \"compression entries (not supported)\". Vale para outros jogos muito grandes. Verificado com arquivos de teste, não com o jogo.",
+    "en": "The Witcher 3: the Asian edition should no longer stop during the import with \"compression entries (not supported)\". It covers other very large games too. Checked with test files, not with the game."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.5-dynasty-origins-memoria",
    "version": "1.8.5",
    "date": "-",
