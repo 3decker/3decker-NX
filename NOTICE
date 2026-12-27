@@ -276,6 +276,8 @@ The Switch 2 engine's pool memory given back behind closed pages (s2/dm/gfx/vk_a
 from Alpine 2.0.840 (first in 2.0.748), GPL-3.0-or-later
 The Switch 2 engine's wait for the copy before (DM_VK_PRESENT_PREV_WAIT) and its safe present order after a stall (DM_VK_PRESENT_ORDER=2),
 in s2/dm/gfx/vk_android/vka_present.c: after Alpine 2.0.762 and 2.0.783, GPL-3.0-or-later
+Which Switch 2 games start with which of the engine's speed switches on an Adreno 740 with Turnip, and Orbitals' memory and handheld rows
+(s2/dm/games/*/game.tsv, each named in a comment there): after the settings and measurements of Alpine 2.0.840, GPL-3.0-or-later
 The vertex input state kept across pipeline binds on Turnip (DM_VK_VIN_KEEP: vka_draw.c in dm/gfx/vk_android and s2/dm/gfx/vk_android): the idea
 of BananaNative 860a9d257 by Dokgo, under the MIT notice preserved below
 The importer's writer that waits for the storage every 64 MB (dm/peanuts/import/nx_behind.h, its calls in nximport.c, nx_ncz.c and nx_direct.c,

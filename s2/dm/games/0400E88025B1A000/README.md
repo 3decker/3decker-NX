@@ -84,3 +84,7 @@ The GPU is already past its budget at 768x432, so the higher choices cost frame 
 - The 3D scene choices on a phone: whether the engine takes the arguments (see [The Picture](#the-picture), phone verification) and what each costs in frame rate.
 - `nn::socket::EventFd` returns stub error; HTTP thread polls without wake-up (harmless offline).
 - Open (2026-11-16), current: #238 (0.3.15, Odin 3): voice lines in cutscenes cut off after about 0.5 s. The stream and the Opus manager showed no error in that log (no underruns, no `[RED]` audio line), and no line says whether the game stopped writing or the host stopped taking. The log now has the [OutputStream write lines and the Opus window lines](../../../docs/reference/audio.md#a-sound-report-with-no-line-for-the-symptom); a lead only: Wwise plays a voice's first half second from memory and streams the rest from the file, so a stop at 0.5 s may be the file read, not the audio.
+
+## Alpine's settings
+
+Each is an option of the game (`game.tsv`), recommended only for an Adreno 740 on Turnip; the player's choice wins. **Not run on a phone here.** Alpine measured on an AYN Thor Max (2.0.700): `vkQueuePresentKHR` held the queue's lock for 24-55 ms a frame and a frame reached the screen 52-102 ms after its last submission, against 9-36 ms in Ocarina of Time, which waits for the frame's own GPU work first.

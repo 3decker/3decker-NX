@@ -3039,6 +3039,24 @@
    "area": "app"
   },
   {
+   "id": "1.8.5-s2-star-fox-respuesta",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "0400E88025B1A000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "gama alta"
+   ],
+   "text": {
+    "es": "Con Adreno 740 (como el AYN Thor) y el driver Turnip, los botones deberían responder antes, porque cada cuadro sale a la pantalla cuando está listo. Se puede apagar en los ajustes del juego. Todavía no lo hemos probado en un aparato así.",
+    "pt": "Com Adreno 740 (como o AYN Thor) e o driver Turnip, os botões devem responder antes, porque cada quadro vai para a tela quando está pronto. Dá para desligar nos ajustes do jogo. Ainda não testamos em um aparelho assim.",
+    "en": "With Adreno 740 (such as the AYN Thor) and the Turnip driver, buttons should respond sooner, because each frame goes to the screen once it is ready. You can turn it off in the game's settings. We have not tested it on such a device yet."
+   }
+  },
+  {
    "id": "1.8.5-s2-devolver-memoria",
    "version": "1.8.5",
    "date": "-",
@@ -3054,6 +3072,26 @@
     "es": "Con el ajuste que devuelve memoria en segundo plano (encendido en los teléfonos con Adreno 740 y Turnip), algo que el juego acababa de escribir podía perderse y causar un cierre. Ahora el juego espera ese instante. Todavía no lo hemos probado en un teléfono.",
     "pt": "Com o ajuste que devolve memória em segundo plano (ligado nos celulares com Adreno 740 e Turnip), algo que o jogo tinha acabado de escrever podia se perder e causar um fechamento. Agora o jogo espera esse instante. Ainda não testamos em um celular.",
     "en": "With the setting that gives memory back in the background (on for phones with Adreno 740 and Turnip), something the game had just written could be lost and cause a crash. The game now waits for that instant. We have not tested it on a phone yet."
+   }
+  },
+  {
+   "id": "1.8.5-s2-ajustes-adreno-740",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "0400C3F00006E000",
+    "040074A01BF12000",
+    "0400380020056000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "gama alta"
+   ],
+   "text": {
+    "es": "En consolas y teléfonos con Adreno 740 (como el AYN Thor) y el driver Turnip, el juego empieza ahora con varios ajustes de velocidad encendidos. Los puedes apagar uno por uno en los ajustes del juego. Vienen de Alpine; todavía no los hemos probado en un aparato así.",
+    "pt": "Em consoles e celulares com Adreno 740 (como o AYN Thor) e o driver Turnip, o jogo agora começa com vários ajustes de velocidade ligados. Você pode desligar um por um nos ajustes do jogo. Eles vêm do Alpine; ainda não testamos em um aparelho assim.",
+    "en": "On handhelds and phones with Adreno 740 (such as the AYN Thor) and the Turnip driver, the game now starts with several speed settings on. You can turn each one off in the game's settings. They come from Alpine; we have not tested them on such a device yet."
    }
   },
   {

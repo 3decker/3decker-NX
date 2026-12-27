@@ -114,3 +114,7 @@ The work folder's `run/drive.sh <name> <secs> "<sec> <control line>"…` boots i
 - [An upscaler's colour read from its code](https://github.com/seedds/nxnative/blob/main/docs/reference/rendering.md#an-upscalers-colour-read-from-its-code): the washed-out picture with upstream's DM_UPSCALER=metalfx at the time, a switch this repository never had (its Mac host's MetalFX present scaling is `DM_PRESENT_UPSCALE`; [#1156](https://github.com/seedds/nxnative/issues/1156)).
 - [Android: the phone's sensors never started](../../../docs/reference/services.md#android-the-phones-sensors-never-started): gyro aiming did nothing because `onResume` ran before the start; resolved, to check on a phone with `DM_MOTION_LOG=1`.
 - [The phone's gyro aims badly: big movements, no steady hold](../../../docs/reference/services.md#the-phones-gyro-aims-badly-big-movements-no-steady-hold): issue 174; Motion sensitivity, a dead zone and a stricter tilt correction. Phone check open.
+
+## Alpine's settings
+
+Each is an option of the game (`game.tsv`), recommended only for an Adreno 740 on Turnip; the player's choice wins. **Not run on a phone here.** Alpine measured in raids on an AYN Thor: 18-20 ms from the first recorded command to the end of the GPU work with 13-14 ms of GPU work in it, a third of the frames shown for 3 refreshes instead of 2, 18,000 yields in 5 s of its frame workers. It also shares render passes by texture serial (297 passes a frame to about 90), which this host does not have yet.

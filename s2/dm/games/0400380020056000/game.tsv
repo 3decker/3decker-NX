@@ -54,3 +54,18 @@ gpu_timestamps	segment
 graphics_scale	2560x1440	1	console
 graphics_scale	1920x1080	0	handheld
 graphics_scale	1280x720	2	handheld
+
+# ---- Speed on an Adreno 740 with Turnip (after Alpine 2.0.840, GPL-3.0; README.md "Alpine's settings") ----
+# Alpine's Splatoon Raiders bundle: 35-60 fps at 720p in its first run; a third of the frames stood 3 refreshes for 2 before the two present rows; 18,000 yields in 5 s.
+# Not measured here
+option	DM_VK_REPLAY_HOT	Faster graphics recording	Uses faster fence lookups and descriptor tracking to record graphics commands.	restart
+option	DM_VK_PUSH_DELTA	Partial descriptor updates	Writes only changed graphics descriptors when the pipeline layout stays the same.	live
+option	DM_VK_TEX_SCOPED	Keep texture lookups	When a texture goes away, only its own lookups are forgotten, not those of every texture. Restart the game to apply	restart
+option	DM_QOS_MAP	Favor game threads	Gives game threads priority over loading threads.	restart
+option	DM_VK_UNPLACE_ASYNC	Release memory pools in background	Returns freed graphics memory on a worker to reduce hitches (Turnip)	restart
+option	DM_VK_CORES	Graphics thread on the fastest core	Keeps the thread that records the graphics on the phone's fastest core. Turn it off if the phone gets hotter without being faster	live	value=2
+option	DM_OOT_SHORT_YIELD	Short game thread yields	Avoids long Android scheduler delays when the main game thread and frame workers yield.	restart
+option	DM_VK_PRESENT_ORDER	Careful picture after a stop	After a long stop, frames go to the screen only once finished for a moment, to avoid flashes	live	value=2
+option	DM_VK_PRESENT_PREV_WAIT	Wait for the picture before	Lets the next frame's work go ahead while the screen takes the last picture: steadier frames in heavy scenes	live
+# Measured by Alpine: README.md "Alpine's settings"
+recommend	gpu.vendor=0x5143,gpu.device=0x43050a01,driver.id=18	option.DM_VK_REPLAY_HOT=on	option.DM_VK_PUSH_DELTA=on	option.DM_VK_TEX_SCOPED=on	option.DM_QOS_MAP=on	option.DM_VK_UNPLACE_ASYNC=on	option.DM_VK_CORES=on	option.DM_OOT_SHORT_YIELD=on	option.DM_VK_PRESENT_ORDER=on	option.DM_VK_PRESENT_PREV_WAIT=on
