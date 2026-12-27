@@ -102,7 +102,7 @@ public final class HomeFront {
     /** Home's library was drawn (its scan came in, a game was played): its number of games and the last game may be others */
     public static void libraryDrawn(android.app.Activity a) {
         HomeFront f = current;
-        if (f != null && f.a == a) f.frame.post(() -> { if (current == f) { f.room(); f.lastPlayed(); f.count(AllGamesActivity.SWITCH); f.count(ALL); if (ALL.equals(f.chosen)) f.games(); } });
+        if (f != null && f.a == a) f.frame.post(() -> { if (current == f) { f.lastPlayed(); f.count(AllGamesActivity.SWITCH); f.count(ALL); if (ALL.equals(f.chosen)) f.games(); } });
     }
 
     private static List<String> consoles(Context c) {
@@ -390,7 +390,11 @@ public final class HomeFront {
     private void room() {
         boolean low = rail && a.getResources().getConfiguration().screenHeightDp < 480;
         words.setVisibility(low ? View.GONE : View.VISIBLE);
-        hero.setVisibility(low && AllGamesActivity.SWITCH.equals(chosen) && Library.onShelf(a) ? View.GONE : View.VISIBLE);
+        boolean twice = AllGamesActivity.SWITCH.equals(chosen) && Library.onShelf(a) && (low || !rail && heroKey.startsWith("s:"));   // upright: when it is the same game
+        int show = twice ? View.GONE : View.VISIBLE;
+        if (hero.getVisibility() == show) return;
+        hero.setVisibility(show);
+        Library.fitAgain(a);
     }
 
     private boolean moves() { return !dev.peanuts.PeanutsPrefs.motionReduced(a) && ValueAnimator.areAnimatorsEnabled(); }
@@ -646,8 +650,9 @@ public final class HomeFront {
         String key = mine ? "s:" + s1[0] : best.key, name = mine ? s1[1] : best.name, console = mine ? "Switch 1" : best.kind;
         Bitmap cover = mine ? SwitchGamesPort.cover(s1[0]) : PICTURES.get(key);
         String look = key + back + (cover != null);
-        if (look.equals(heroKey)) return;   // nothing to draw again
+        if (look.equals(heroKey)) { room(); return; }   // nothing to draw again
         heroKey = look;
+        room();
         Entry e = best;
         Runnable go = mine ? () -> Library.playGame(a, s1[0]) : () -> play(e);
         boolean focus = hero.hasFocus();

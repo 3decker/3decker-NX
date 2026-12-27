@@ -2959,7 +2959,9 @@ public final class Library {
         }
         unclip(sh);
         fillFacts(ks.get(at));
-        fit(sh, view, beside, upright ? big : Math.round(content * (carousel ? 0.34f : 0.36f)));
+        int forView = view, widest = upright ? big : Math.round(content * (carousel ? 0.34f : 0.36f));
+        fit(sh, forView, beside, widest);
+        refit = () -> { if (shelf == sh) { fit(sh, forView, beside, widest); sh.requestLayout(); } };   // 3DECKER-NX: Home's front took or left room over it
     }
 
     /**
@@ -2988,6 +2990,7 @@ public final class Library {
                     pg.getLocationInWindow(p);
                     st.getLocationInWindow(s);
                     int keys = keyBar != null && keyBar.getParent() != null ? keyBar.getHeight() + PUi.dp(a, 8) : 0;
+                    if (docked() && dev.nxnative.android.HomeFront.shows(a)) keys += PUi.dp(a, 84);   // 3DECKER-NX: the dock stands over the page: Play above it
                     int avail = pg.getHeight() - pg.getPaddingBottom() - keys - (s[1] - p[1]);
                     if (avail > 0) stH = Math.min(stH, avail);
                 }
@@ -3245,6 +3248,9 @@ public final class Library {
     private boolean docked() { Configuration c = a.getResources().getConfiguration(); return HomeViews.dock(c.screenWidthDp, c.screenHeightDp, c.smallestScreenWidthDp); }
 
     private int heightDp() { return a.getResources().getConfiguration().screenHeightDp; }
+
+    private Runnable refit;
+    public static void fitAgain(Activity a) { Library l = current; if (l != null && l.a == a && l.refit != null) l.refit.run(); }
 
     private List<Row> toolRows;
     private boolean toolGames;
