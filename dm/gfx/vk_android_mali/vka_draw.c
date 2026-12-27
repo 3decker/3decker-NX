@@ -942,6 +942,7 @@ static int rp_begin(const p_set_rt *rt, int has_rt, const p_scissor *sc, int has
         const tex_t *t = rt->color[i]; if (!t) continue;
         vka_img *im = vka_tex_get(t, g_cb); vka_fmt f;
         if (!im || !vka_fmt_of(rt->has_cview[i] && rt->cview[i].set_format ? rt->cview[i].format : t->d.format, &f)) continue;
+        if (f.rb) { VRED_ONCE("colour target %d (format %#x): an attachment cannot exchange red and blue (vka_rbswap.h): not drawn into", i, t->d.format); continue; }
         if (im->f.kind >= 3 && f.kind < 3) {   // PEANUTS: a depth texture drawn through a colour view uses its colour shadow (zrt_attach)
             uint32_t zw, zh, znl; vka_img *zs = NULL; VkImageView zv = zrt_attach(rt, i, im, &f, &zw, &zh, &znl, &zs);
             if (zv) {
@@ -2128,7 +2129,7 @@ static int tbuf_img_ask(int tid, uint8_t dim) {
     int sw = tbuf_gw_on() && VKA_ENV("DM_VK_TBUF", 1);
     int shape = !(dim & (DMSH_VK_DIM_ARRAY | DMSH_VK_DIM_MS | DMSH_VK_DIM_DEPTH)) && (dim & DMSH_VK_DIM_MASK) <= 1;
     uint64_t addr; uint32_t elems; int format; vka_fmt f;
-    if (!sw || !shape || !vka_tex_id_buffer(tid, &addr, &elems, &format) || !elems || !vka_fmt_of(format, &f) || f.bw != 1 || f.bh != 1 || f.kind >= 3 || !f.bpb) return 0;
+    if (!sw || !shape || !vka_tex_id_buffer(tid, &addr, &elems, &format) || !elems || !vka_fmt_of(format, &f) || f.bw != 1 || f.bh != 1 || f.kind >= 3 || !f.bpb || f.rb) return 0;
     int want = dim & DMSH_VK_DIM_SINT ? 2 : dim & DMSH_VK_DIM_UINT ? 1 : 0, have = f.kind == 1 ? 1 : f.kind == 2 ? 2 : 0;
     int fits = (dim & DMSH_VK_DIM_MASK) != 1 || (elems + 16383) / 16384 <= V.props.limits.maxImageDimension2D;
     uint64_t bytes = (uint64_t)elems * f.bpb; VkBuffer b; VkDeviceSize o = 0;
@@ -4025,11 +4026,13 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
     int warm = !p && vka_pso_last_pending();   // PEANUTS: being made in the background, not refused (g_skip_warm)
     // PEANUTS begin: with DM_VK_PSO_ASYNC a pipeline the cache lacks is made in the background and its draws skipped until then. Not the draws whose result the game
     // keeps (vka_psosync.h vkps_why: a draw into a target of at most 64x64 of the game's pixels, or 128x128 a layer for a layered one, a draw that writes memory
-    // or runs with the rasterizer off): theirs is made now, on the frame path (Super Mario Odyssey stayed black for a whole first run). Looked at only when a
+    // or runs with the rasterizer off, a draw into a block-compressed target drawn through its shadow and copied back at the pass end): theirs is made now, on the
+    // frame path (Super Mario Odyssey stayed black for a whole first run; Mario Golf: Super Rush kept a black Mii face). Looked at only when a
     // pipeline is missing. A fixed rule, no switch
     if (!p && !mesh) {
         float rf = R.rsf > 0.f ? R.rsf : 1.f;   // (the target in the game's own pixels: DM_RES_SCALE)
         vkps_draw q = {.writes = d->rast_discard || draw_writes(sh, d), .w = (uint32_t)(R.full_w / rf + 0.5f), .h = (uint32_t)(R.full_h / rf + 0.5f), .layers = R.layers};
+        for (int i = 0; i < R.nbc && !q.copyback; i++) if (!R.bc[i].zb) q.copyback = 1;   // (bcrt_attach's shadow, copied back by bcrt_flush; zrt_attach's staging buffer zb is not this kind)
         int why = vkps_why(&q);
         if (why) { p = vka_gfx_pipeline_now(sh, why, ind != 0 || mdi != 0 ? -1 : (long long)(dw ? dw->count : di->count), q.w, q.h); warm = 0; }   // (none now: refused)
     }

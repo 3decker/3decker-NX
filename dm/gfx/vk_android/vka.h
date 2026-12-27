@@ -307,6 +307,7 @@ typedef struct {
     uint8_t kind;          // 0 float / unorm / snorm, 1 uint, 2 sint, 3 depth, 4 stencil, 5 depth-stencil
     uint8_t srgb;          // stored as UNORM, cleared with an sRGB-encoded colour
     uint8_t bpb, bw, bh;
+    uint8_t rb;            // the image holds the NVN format's bits in a Vulkan format with red and blue the other way round (vka_rbswap.h)
 } vka_fmt;
 int vka_fmt_of(int nvn_format, vka_fmt *f);         // 0 = no Vulkan format (logged once per format)
 // An image's memory (vka_imgmem.c): space in a shared block (blk, at off, units of 256 bytes) or a dedicated allocation (blk NULL, off 0); size = its memory requirements' size
@@ -398,10 +399,11 @@ typedef struct vka_img {
     int32_t reg_id;    // the texture ID img_registered_locked last found it under (0: none), under g_tmu
     uint64_t *sb_ph; uint32_t sb_np; uint8_t sb_ok;   // PEANUTS: DM_VK_REUP_SAME (vka_tex.c same_skip): a hash per 4 KiB page of its storage as the image holds it (0 = not known), sb_np pages; sb_ok: the hashes stand
     uint32_t dg_n, dg_same; uint64_t dg_bytes, dg_hash;   // PEANUTS: DM_VK_REUP_LOG (vka_tex.c reup_note): re-uploads since the last line, those whose bytes matched the previous one, bytes, that hash
+    int idl;   // 3DECKER-NX: evicted with others: the chain of its texture IDs, -1 = none yet; 0 outside that (vka_tex.c vka_ids_collect)
 } vka_img;
 // The image family and texel buffer switches (DM_VK_IMG_FAMILY, DM_VK_TBUF_STATIC) leave these as they were: the sizes and the offset below are
-// the ones before them on 64-bit Android (arm64-v8a). A change of either struct for another reason updates the numbers (PEANUTS: 848 with wr_last, wr_run and the re-upload fields)
-_Static_assert(sizeof(void *) != 8 || (sizeof(vka_imem) == 40 && sizeof(vka_img) == 848 && __builtin_offsetof(vka_img, gl_ahb) == 268), "vka_imem / vka_img layout");
+// the ones before them on 64-bit Android (arm64-v8a). A change of either struct for another reason updates the numbers (PEANUTS: 848 with wr_last, wr_run and the re-upload fields; 3DECKER-NX: + 8 with idl)
+_Static_assert(sizeof(void *) != 8 || (sizeof(vka_imem) == 40 && sizeof(vka_img) == 856 && __builtin_offsetof(vka_img, gl_ahb) == 268), "vka_imem / vka_img layout");
 // PEANUTS begin: resolution scale (DM_RES_SCALE, live: vka_rs_live): vka_resscale.h the arithmetic, vka_resscale.inc (in vka_tex.c) the images and what the rest is for
 #include "vka_resscale.h"
 #include "vka_imgdecl.h"   // PEANUTS: the formats its shader images declare (vka_shader.c, vka_draw.c)

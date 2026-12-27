@@ -1,5 +1,6 @@
 // NVN textures as Vulkan images, and the texture / sampler pools as update-after-bind descriptor arrays.
 // An image lives in its own device memory, not over the pool: Vulkan's optimal tiling is not the Tegra block-linear layout. A texture the CPU filled (packaged data, WriteTexels,
+#include "vka_rbswap.h"
 // a CPU write the dirty tracker saw: mtl_tex_cpu_written) is deswizzled from its pool storage (nvn_tex.c layout, tex/nvn_deswizzle.c) into scratch memory and copied in;
 // every other texture starts cleared to zero and is GPU content from then on (render targets, copy destinations), as nvn_mtl.m's private textures are.
 // Images are found by the texture's serial (the game copies texture objects by value). A texture over the same storage and shape as a live one shares its image, so a clear through
@@ -126,16 +127,22 @@ int vka_fmt_of(int nf, vka_fmt *o) {
     }
     return fmt_of_slow(nf, o);
 }
+static int fmt_usable(VkFormat f) { return (feats(f) & (VK_FORMAT_FEATURE_TRANSFER_DST_BIT | VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT)) != 0; }
 static int fmt_of_slow(int nf, vka_fmt *o) {
-    fmt_ent e = fmt_ent_of(nf); int bw, bh, bpb = nvn_fmt_bpb(nf, &bw, &bh);
+    fmt_ent e = fmt_ent_of(nf); int bw, bh, bpb = nvn_fmt_bpb(nf, &bw, &bh); uint8_t rb = 0;
+    // A1B5G5R5 came with VK_KHR_maintenance5: without it (Qualcomm 512.676) an RGB5A1 texture had no image and read as unbound. A1R5G5B5 is core, with red and blue exchanged
+    if (e.vk == VK_FORMAT_A1B5G5R5_UNORM_PACK16 && vkrb_fallback(fmt_usable(e.vk), fmt_usable(VK_FORMAT_A1R5G5B5_UNORM_PACK16))) {
+        e.vk = VK_FORMAT_A1R5G5B5_UNORM_PACK16; rb = 1;
+        VLOG("NVN format %#x: this device has no A1B5G5R5, its textures are A1R5G5B5 images sampled with red and blue exchanged", nf);
+    }
     if (e.vk == VK_FORMAT_D24_UNORM_S8_UINT && !(feats(e.vk) & VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT)) e.vk = VK_FORMAT_D32_SFLOAT_S8_UINT;
     if (e.vk == VK_FORMAT_X8_D24_UNORM_PACK32 && !(feats(e.vk) & VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT)) e.vk = VK_FORMAT_D32_SFLOAT;
-    if (e.vk == VK_FORMAT_UNDEFINED || !bpb || !(feats(e.vk) & (VK_FORMAT_FEATURE_TRANSFER_DST_BIT | VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT))) {
+    if (e.vk == VK_FORMAT_UNDEFINED || !bpb || !fmt_usable(e.vk)) {
         static uint64_t logged[4]; unsigned b = (unsigned)nf & 255;
         if (!(__atomic_fetch_or(&logged[b >> 6], 1ull << (b & 63), __ATOMIC_RELAXED) >> (b & 63) & 1)) VRED("NVN format %#x has no Vulkan format on this device (VkFormat %d)", nf, e.vk);
         return 0;
     }
-    *o = (vka_fmt){e.vk, e.srgb ? srgb_twin(e.vk) : e.vk, e.kind, e.srgb, (uint8_t)bpb, (uint8_t)bw, (uint8_t)bh};
+    *o = (vka_fmt){e.vk, e.srgb ? srgb_twin(e.vk) : e.vk, e.kind, e.srgb, (uint8_t)bpb, (uint8_t)bw, (uint8_t)bh, rb};
     return 1;
 }
 static VkImageAspectFlags aspect_of(int kind) { return kind == 3 ? VK_IMAGE_ASPECT_DEPTH_BIT : kind == 4 ? VK_IMAGE_ASPECT_STENCIL_BIT : kind == 5 ? VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT : VK_IMAGE_ASPECT_COLOR_BIT; }
@@ -287,6 +294,30 @@ static void map_del_im(vka_img *im) { if (im && vksm_del_im(&g_smap, im)) atomic
 static int cpuw_take(uint64_t s, int add) {   // add: insert; else: remove and say whether it was there
     if (add) { vksm_put(&g_cpuw, s, NULL); return 0; }
     return vksm_del(&g_cpuw, s);
+}
+// 3DECKER-NX: after Peanuts #3996 (GPL-3.0).
+// Textures whose image could not be made for want of memory. A refused
+// format lasts, short memory passes: each of them is made again at a later use. Until then its entry in g_smap is NULL and the draws go on without it. All under g_tmu
+static vksm g_nomem;          // their serials (a set, as g_cpuw)
+static uint64_t g_nomem_at;   // now_ns() from which the next may be tried
+static int g_img_nomem;       // memory is why img_create_ made no image (vka_tex_get clears it first)
+// img_create_ made no image, Vulkan's answer was r. 1: log it (a refusal always; for want of memory, which is tried again, the first 64 and then ever fewer)
+static int img_failed(VkResult r) {
+    static uint64_t n;
+    g_img_nomem = r == VK_ERROR_OUT_OF_HOST_MEMORY || r == VK_ERROR_OUT_OF_DEVICE_MEMORY || r == VK_ERROR_TOO_MANY_OBJECTS;
+    return !g_img_nomem || ++n <= 64 || !(n & (n - 1));
+}
+static void nomem_add(uint64_t s) { vksm_put(&g_nomem, s, NULL); g_nomem_at = now_ns() + 1000000000ull; }
+// At a submission's start, outside any render pass: one of them loses its NULL entry, so its next use is a first use again (vka_tex_id_pending ends the pass for it). A try that
+// fails (nomem_add) holds the next one back for a second: while memory stays short that is one try a second for all of them, not one a draw
+static void vka_tex_nomem_retry_locked(void) {
+    static size_t at; static uint64_t n;   // at: goes round the set, so one that never fits does not keep the others waiting
+    if (!g_nomem.live || now_ns() < g_nomem_at) return;
+    smap_ent *w, *e;
+    do { if (at >= g_nomem.cap) at = 0; w = &g_nomem.e[at++]; } while (!w->serial || w->serial == VKSM_TOMB);
+    uint64_t s = w->serial; vksm_del_ent(&g_nomem, w);
+    if ((e = map_get(s)) && !e->im) map_del(s);
+    if (++n <= 16 || !(n & (n - 1))) VLOG("texture serial %llu: no image for want of memory, made again at its next use (%zu more wait; %llu so far)", (unsigned long long)s, g_nomem.live, (unsigned long long)n);
 }
 
 static void img_destroy(void *arg) {
@@ -1035,7 +1066,7 @@ static vka_img *img_create_(const tex_t *t, const vka_fmt *f, uint32_t base, int
     }
     VkResult r = image_create_handle(im, &im->img);
     if (r && res) { VRED_ONCE("sparse residency image of serial %llu: vkCreateImage %d: dense images instead", (unsigned long long)t->serial, r); *why = 2; free(im); return NULL; }
-    if (r) { VRED("texture serial %llu %ux%ux%u format %#x (VkFormat %d) levels %u layers %u samples %u: vkCreateImage %d", (unsigned long long)t->serial, im->w, im->h, im->depth, d->format, f->vk, im->levels, im->layers, im->samples, r); free(im); return NULL; }
+    if (r) { if (img_failed(r)) VRED("texture serial %llu %ux%ux%u format %#x (VkFormat %d) levels %u layers %u samples %u: vkCreateImage %d", (unsigned long long)t->serial, im->w, im->h, im->depth, d->format, f->vk, im->levels, im->layers, im->samples, r); free(im); return NULL; }
     VkMemoryRequirements mr; vk.vkGetImageMemoryRequirements(V.dev, im->img, &mr);
     uint32_t mt = vka_mem_type(mr.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, 0); if (mt == UINT32_MAX) mt = vka_mem_type(mr.memoryTypeBits, 0, 0);
     if (res) {   // no memory of its own: tiles bound as the page table maps them (vks_tile), the rest now (vks_new)
@@ -1060,7 +1091,7 @@ static vka_img *img_create_(const tex_t *t, const vka_fmt *f, uint32_t base, int
         else if (!im->m.z) zs = 0;   // (the table had no room: the allocation is its own)
     } else zs = 0;
     if (!im->m.dm && (r = vka_imem_bind_kind(im->img, mt, &mr, g_imkind, &im->m))) {   // a run of a shared block, or a dedicated allocation (vka_imgmem.c)
-        VRED("texture serial %llu: %llu bytes of image memory not allocated (%d; %.0f MiB in %d images, %llu image allocations, at most %u allocations)", (unsigned long long)t->serial,
+        if (img_failed(r)) VRED("texture serial %llu: %llu bytes of image memory not allocated (%d; %.0f MiB in %d images, %llu image allocations, at most %u allocations)", (unsigned long long)t->serial,
              (unsigned long long)mr.size, r, g_img_bytes / 1048576.0, g_nlive, (unsigned long long)vka_imem_allocations(), V.props.limits.maxMemoryAllocationCount);
         vk.vkDestroyImage(V.dev, im->img, NULL); free(im); return NULL;
     }
@@ -4082,7 +4113,9 @@ vka_img *vka_tex_get(const tex_t *t, VkCommandBuffer cb) {
                 atomic_store_explicit(&g_touch.active, 1, memory_order_relaxed);
                 touch_faults(1);
             }
-            mode = first_mode(t, &f, cpuw_take(t->serial, 0));
+            g_img_nomem = 0;
+            int cw = cpuw_take(t->serial, 0);
+            mode = first_mode(t, &f, cw);
             if (touch_active()) touch_faults(0);
             t_scanned = now_ns();
             soft = !base && soft_want(t, &f, mode);
@@ -4092,6 +4125,7 @@ vka_img *vka_tex_get(const tex_t *t, VkCommandBuffer cb) {
             g_imkind = mode == ST_ZERO;
             im = img_create(t, &f, soft ? soft_levels(d_levels_of(t)) : base);
             g_zwant = 0; g_imkind = 0;
+            if (!im && g_img_nomem) { nomem_add(t->serial); if (cw) cpuw_take(t->serial, 1); }   // no memory now: made again later, with the CPU's writes known to it as they were
             if (im && soft) soft_note(im, t);   // (a soft texture: from level 1, "Soft textures" above)
             if (im && g_img_saver.cap && vktl_gone_take(g_saver_gone, vktl_gone_key(t->mem, t->d.width, t->d.height, t->d.format), vka_frame(), VKTL_SHIELD_WINDOW)) {
                 im->saver_recurs = 1; g_img_saver.remade++; g_img_saver.remade_bytes += im->bytes;   // (back soon after the saver took it)
@@ -4423,7 +4457,7 @@ int mtl_tex_release(tex_t *t) {
     }
     smap_ent *e = map_get(t->serial); vka_img *im = e ? e->im : NULL;
     if (e) map_del(t->serial);
-    cpuw_take(t->serial, 0);
+    cpuw_take(t->serial, 0); vksm_del(&g_nomem, t->serial);
     if (im) { g_park_ok = 1; unref_locked(im); g_park_ok = 0; }   // (DM_VK_IMG_PARK: the image may wait for a texture object of the same storage and shape)
     pthread_mutex_unlock(&g_tmu);
     return 1;
@@ -4583,7 +4617,7 @@ static void redo_add_locked(vka_img *im) {   // (g_tmu held) its guest storage h
 void mtl_tex_cpu_written(const tex_t *t) {
     pthread_mutex_lock(&g_tmu);
     smap_ent *e = map_get(t->serial);
-    if (!e) cpuw_take(t->serial, 1);
+    if (!e || !e->im) cpuw_take(t->serial, 1);   // (no image yet, or none for want of memory: vka_tex_nomem_retry_locked)
     else redo_add_locked(e->im);
     pthread_mutex_unlock(&g_tmu);
 }
@@ -5126,6 +5160,12 @@ void vka_tex_feedback(vka_img *const *ims, const uint32_t *levels, int n) {
         for (int i = 0; i < g_nfb; i++) g_fb_bits |= fb_bit(g_fb_im[i]);
     }
 }
+_Static_assert(VKRB_IDENTITY == VK_COMPONENT_SWIZZLE_IDENTITY && VKRB_R == VK_COMPONENT_SWIZZLE_R && VKRB_B == VK_COMPONENT_SWIZZLE_B && VKRB_A == VK_COMPONENT_SWIZZLE_A, "vka_rbswap.h components");
+// A shader image takes no swizzle: one in a format whose image has red and blue exchanged (vka_rbswap.h) stays unbound
+static int rb_refused(const vka_fmt *f) {
+    if (f->rb) VRED_ONCE("an RGB5A1 texture bound as a shader image: not on this device, which has no A1B5G5R5: it reads as unbound");
+    return f->rb;
+}
 static VkImageView view_of(const treg_ent *e, vka_img *im, int vt_want, int storage, VkFormat ovr, VkFormat *actual) {
     vka_fmt f; const view_t *v = e->has_v ? &e->v : NULL;
     if (!vka_fmt_of(v && v->set_format ? v->format : e->t.d.format, &f)) f = im->f;
@@ -5149,6 +5189,10 @@ static VkImageView view_of(const treg_ent *e, vka_img *im, int vt_want, int stor
     else if (v && v->set_swizzle) m = (VkComponentMapping){swz1(v->swz[0]), swz1(v->swz[1]), swz1(v->swz[2]), swz1(v->swz[3])};
     else if (e->t.set_swz) m = (VkComponentMapping){swz1(e->t.swz & 7), swz1(e->t.swz >> 3 & 7), swz1(e->t.swz >> 6 & 7), swz1(e->t.swz >> 9 & 7)};
     else { int fmt = v && v->set_format ? v->format : e->t.d.format; if (fmt == 0x37 || fmt == 0x6D || fmt == 0x6E || fmt == 0x6F || fmt == 0x70 || (fmt >= 0x71 && fmt <= 0x78) || fmt == 0x99 || fmt == 0x9B) m.a = VK_COMPONENT_SWIZZLE_ONE; }
+    if (f.rb && !ovr) {   // (a reinterpretation, ovr, takes the bits as they are)
+        if (storage || e->img) { rb_refused(&f); return VK_NULL_HANDLE; }
+        m = (VkComponentMapping){(VkComponentSwizzle)vkrb_comp(m.r, 0), (VkComponentSwizzle)vkrb_comp(m.g, 1), (VkComponentSwizzle)vkrb_comp(m.b, 2), (VkComponentSwizzle)vkrb_comp(m.a, 3)};
+    }
     VkImageViewType vt = vt_want >= 0 ? (VkImageViewType)vt_want : view_type(tgt, na);
     // What the image's type lets the view be (img_create: 3D for a 3D target, 1D for the 1D targets, cube-compatible for square 2D images of whole cubes)
     int img3d = im->d.target == NVN_TEXTURE_TARGET_3D;
@@ -6097,6 +6141,7 @@ static VkImageView id_view(int id, VkCommandBuffer cb, uint8_t dim, int storage,
         ovr = class_twin(vf.vk, want);
         if (!ovr || vf.kind > 2) { pthread_mutex_lock(&g_tmu); im_unhold_locked(im); pthread_mutex_unlock(&g_tmu); return VK_NULL_HANDLE; }
     }
+    if (storage && !ovr && rb_refused(&vf)) { pthread_mutex_lock(&g_tmu); im_unhold_locked(im); pthread_mutex_unlock(&g_tmu); return VK_NULL_HANDLE; }   // (before the image counts as written)
     VkFormat need = storage ? img_view_learn_fmt(ovr ? ovr : vf.vk, im) : VK_FORMAT_UNDEFINED;   // (a storage view in a format the image's list lacks: learned, the image remade below)
     if (storage && im->m.z) { pthread_mutex_lock(&g_tmu); img_own(im, cb); pthread_mutex_unlock(&g_tmu); }   // (a shader image: memory of its own before the draw writes it; vka_tex_id_storage_pending ended the pass)
     if (!storage && im->m.size >= big_min()) { pthread_mutex_lock(&g_tmu); im->nsamp++; pthread_mutex_unlock(&g_tmu); }   // (DM_VK_BIGIMG_MB: bound for sampling)
@@ -6420,6 +6465,7 @@ void vka_tex_prepare(VkCommandBuffer cb) {
     pthread_mutex_lock(&g_tmu);
     pfb_consume_locked();   // completed pool reads protect their images before either eviction pass
     if (vka_atlas_on() && now_ns() >= g_ao.end) atlas_finish();
+    vka_tex_nomem_retry_locked();   // (a texture that got no memory for its image: made again at its next use)
     img_drain_blocks(vka_frame(), cb);   // first: its moves' copies come before every upload below, which then write the moved images' new memory
     {   // DM_VK_POOL_REWRITE=<n> (diagnostic, live): each new nonzero value forgets what the pool slots hold and marks every registered texture ID dirty, so this prepare writes every slot again
         static int last; int rw = VKA_ENV("DM_VK_POOL_REWRITE", 0);

@@ -1,0 +1,9 @@
+games	-
+area	ajustes
+kind	rendimiento
+status	en prueba
+tier	todas
+es	Cuando un juego tira cientos de texturas de golpe (pasa en DOOM Eternal) la limpieza podía parar la imagen una décima de segundo. Ahora se hace de una sola pasada.
+pt	Quando um jogo descarta centenas de texturas de uma vez (acontece em DOOM Eternal) a limpeza podia parar a imagem por um décimo de segundo. Agora é feita em uma só passada.
+en	When a game drops hundreds of textures at once (it happens in DOOM Eternal) cleaning them up could stop the picture for a tenth of a second. It is now done in one pass.
+source	vka_ids_collect

@@ -1,0 +1,9 @@
+games	-
+area	drivers
+kind	gráficos
+status	en prueba
+tier	todas
+es	Con algunos drivers de Qualcomm faltaban las texturas de un formato de color antiguo (RGB5A1) y se veían negras o vacías. Ahora deberían verse.
+pt	Com alguns drivers da Qualcomm faltavam as texturas de um formato de cor antigo (RGB5A1), que apareciam pretas ou vazias. Agora devem aparecer.
+en	On some Qualcomm drivers the textures of an old colour format (RGB5A1) were missing and looked black or empty. They should show now.
+source	vka_rbswap.h

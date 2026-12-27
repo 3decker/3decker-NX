@@ -1,0 +1,32 @@
+# Gloomhaven 1.0.7.0, Unity 2021.3.5f1 IL2CPP and Nintendo SDK 14.3.0.
+# 3DECKER-NX: profile of seedds/nxnative b69bc8a6 (seedds, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+title_id	010035E0184E2000
+program_id	010035E0184E2000
+name	Gloomhaven
+ipa	Gloomhaven.ipa
+app_category	public.app-category.games
+
+build	v458752	1.0.7.0	main=70d1df3be68e4c8669d23b13c69e5432	subsdk0=c781dd63daf0ddcdb9975da50a198f93	sdk=2aef2cffb104ee7c9e212fd2f4c731e9
+package	v458752
+shader_versions	v458752
+
+# subsdk0 supplies NintendoSDK_movie. The shared NRO collector handles ApparanceEngine.nro.
+modules	main subsdk0 sdk
+romfs_marker	Data/resources.resource
+zip_store	.assets:.bundle:.dat:.mp4:.nro:.png:.resource:.ress:.ruleset
+
+# The NPDM declares 16 MiB of system resource for virtual address memory.
+# 3DECKER-NX: 1 GiB more than nxnative's: this app's SDK rules leave regions of 1 GB and more aligned to 1 GB, which cost Neon White its last one
+mem_reserve	0x180000000
+mem_alias	0x158000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x1000000
+# Keep space for Unity's address regions in the smaller alias layout.
+stdalloc_cap	0x60000000
+
+# NVN sets near depth to zero at startup.
+depth_mode	zero
+# 3DECKER-NX: fps_target left out: nxnative's rule for Unity's frame limit (unity_fps.py) is not in this app
+shader_groups	/Data/=data /.nrr/=nrr /Plugins/=plugins
+shader_note	Gloomhaven shaders

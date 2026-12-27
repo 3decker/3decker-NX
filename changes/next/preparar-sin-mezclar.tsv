@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Al preparar varios juegos seguidos, ajustes de uno podían colarse en el siguiente y estropear su preparación. Ahora cada juego empieza limpio.
+pt	Ao preparar vários jogos seguidos, ajustes de um podiam passar para o seguinte e estragar a preparação. Agora cada jogo começa limpo.
+en	When several games were prepared in a row, settings of one could reach the next and spoil its preparation. Each game now starts clean.
+source	ToolEnv

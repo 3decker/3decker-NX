@@ -14,6 +14,14 @@ The AudioOut and OutputStream event signals (dm and s2 host/hle_audio.c h_au_Rel
 commits 32f246a63 and 551a60fd7), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 Mario Tennis Aces' crowd fix (dm/gfx/vk_android*/vka_depthfollow.h, vka_tex.c vka_tex_depth_follow, vka_linger.h vkln_max) from
 peanuts-native #3755 (396691c33, 8ad4b5969) by TheRealGD2X, GPL-3.0
+The drain before the pipeline threads pause (vka_exec.c mtl_drain, dm/tools/tests/test_suspend_drain_order.py), the pools and textures tried again after the
+driver refused memory for them (vka_mem.c alloc_refused, vka_tex.c g_nomem) from peanuts-native #3987, #3995 and #3996 by thehobbit85, GPL-3.0
+RGB5A1 textures on a driver without that format (vka_rbswap.h and its uses, dm/host/tests/t_android_rbswap.c) from peanuts-native #4022, GPL-3.0
+Draws into a copied-back compressed target not skipped (vka_psosync.h, vka_draw.c) from peanuts-native #3918, long frames in more parts (dm/gfx/vk_android/vka_exec.c part_draws) from #3958, a game's build variables not passed to the next (ToolEnv.java, PackEngine.java, dm/tools/tests/test_tool_env.py) from #4024, GPL-3.0
+The scratch pool that keeps the blocks a heavy frame needs (vka_sblk.h, vka_dev.c sblk_trim, dm/tools/tests/test_scratch_keep.py) from peanuts-native #3956 and the eviction of many images in one walk (vka_tex.c vka_ids_collect, dm/tools/tests/test_evict_one_walk.py) from #3962 (thehobbit85), GPL-3.0
+Swap screens after the second screen went away in sleep (Companion.java screenBack, dm/tools/tests/test_swap_screens_sleep.py) from peanuts-native #3961 (thehobbit85), GPL-3.0
+Unreal shader archives no longer held twice while a game is prepared (dm/gfx/tools/shader_split.py LastShaders, ue_archive, ue_shaders; dm/tools/tests/test_split_ue_memory.py) from peanuts-native #4025 (thehobbit85, davdxpx), GPL-3.0
+The import of games whose compression table has L2 nodes (dm/peanuts/import/nx_nca.c comp_load) from peanuts-native #4026 (91627afe2), GPL-3.0
 Sleeping on repeated waits with a timeout of 0 (dm/host/hle_thread.c and s2/dm/host/hle_thread.c, DM_ZERO_WAIT_SLEEP) after
 nxnative f9e0469b1 by lasscat, under the MIT notice preserved below
 Assassin's Creed: The Rebel Collection's (dm/games/010044700DEB0000 and 010044700DEB0001) from peanuts-kits too, by GJR787878,
@@ -79,6 +87,24 @@ The profiles of Mario Strikers: Battle League (dm/games/010019401051C000; its pa
 SONIC FORCES (dm/games/0100111004460000 and 01001270012B6000; their patches.tsv after dm/tools/engine_patches.py) and, for Switch 2, Sonic Racing: CrossWorlds (s2/dm/games/04006E001823C001),
 and the reader of Next Level Games' revision 4 archives (nlg4_* in dm/gfx/tools/shader_split.py, with dm/tools/tests/test_split_nlg4.py), from nxnative
 (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
+
+Teenage Mutant Ninja Turtles: Splintered Fate's, Darksiders Warmastered Edition's and SnowRunner's shader archives (dm/gfx/tools/ssr_pak2.py, ssr_keen.py, ssr_keen_main.py and saber_sdc.py;
+dm/tools/tests/test_split_pak2.py, test_split_keen_pak.py and test_split_saber.py), from nxnative (https://github.com/seedds/nxnative) b69bc8a6, under the MIT notice preserved below
+(Copyright (c) 2026 seedds)
+
+The 82 game profiles brought on 2026-12-27 (dm/games/<ID>: game.tsv, README.md and pso_manifest.tsv), from seedds/nxnative b69bc8a6, MIT:
+0100001019F6E000, 010029300E5C4000, 01004FF021942000, 010054E01D878000, 0100696014F4A000, 010073C01AF34000, 0100F300169B6000, 0100FA501AF90000,
+0100009013566000, 0100016028148000, 010048B026AE8000, 0100665017A3A000, 010001701248C000, 010008501186E000, 01000A001E978000, 01000AA018F24000,
+01000D3015088000, 010016E004796000, 010023201421E000, 0100D8701421C000, 010095E018944000, 01009A9012022000, 0100A4C023B34000, 
+010022D016030000, 010071400F836000, 0100C39012E2A000, 01001E0013208000, 0100DC60167B4000, 01002DD016E50000, 010094E00B52E000, 01002CC003FE6000,
+010031200E044000, 0100D4A012FF2000, 0100327005C94000, 0100354017668000, 010035E0184E2000, 010036F01AE9E000, 01003EC027CC8000, 010040502453E000,
+0100453012FEA000, 01004890117B2000, 010051D00E3A4000, 010057D00B612000, 010056500AD50000, 01005B901F8EE000, 01005D001AE48000, 010071800BA98000,
+01007740160D4000, 010078C021280000, 0100A0D02127E000, 0100EC70226F0000, 01007FB013B10000, 010081D01E246000, 01008CD0172D6000, 01008E100E416000,
+0100BA5012E54000, 010091801BF70000, 01009F301D746000, 0100A73016576000, 0100AC800D022000, 0100AD10185F8000, 0100B62017E68000, 0100BAB00E8C0000,
+0100C1101EE5A000, 0100C5D01128E000, 0100D2600736A000, 0100D3D02477A000, 0100D8800B87C000, 0100DC0012E48000, 0100DD30110CC000, 0100E05011350000,
+0100EF901E552000, 0100F2900B3E2000, 0100F7300B24E000, 0100F9600E746000, 0100371013B3E000, 0100BE1025DA8000, 0100C0401921A000,
+010026501B4C6000, 01005CF01E784000, 0100E1400BA96000, 0100FBD013AB6000
+from nxnative (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 
 The profiles (dm/games) of Terraria (0100E46006708000), Vampire Survivors (010089A0197E4000), Enter the Gungeon (01009D60076F6000), Death's Door (0100B31015AF8000), Rogue Legacy 2 (01007DA0134C0000), Core Keeper (010070201D1BA000), Another Crab's Treasure (0100A21017C42000), Cat Quest III (010088501B8F2000), Plants vs. Zombies: Replanted for Nintendo Switch™ (01008C50239BE000), SUPER BOMBERMAN R 2 (0100B87017D94000), RAIDOU Remastered: The Mystery of the Soulless Army (01002D601ADBA000), Neva (01001D301B83A000), The Messenger (0100DC300AC78000), Ultimate Chicken Horse (0100FCF002A58000), Sayonara Wild Hearts (010010A00A95E000), River City Girls 2 (0100026016320000), Sifu (01007B5017A12000), SHIN MEGAMI TENSEI V (010063B012DC6000), Little Nightmares (01002FC00412C000),
 from nxnative (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)

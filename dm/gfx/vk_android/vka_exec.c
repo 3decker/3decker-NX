@@ -15,6 +15,7 @@
 #include "vka_mclear_spv.h"   // PEANUTS
 #include "vka_memu_ahead.h"
 #include "vka_t2tpath.h"
+#include "vka_rbswap.h"
 #include "vka_qsched.h"
 #include "vka_cmdhandle.h"
 #include "vka_rtown.h"
@@ -33,7 +34,7 @@ static qstate S;
 enum { NQS = 8 };
 static qstate g_qs[NQS]; static int g_nqs;
 enum { NSLOT = 8 };
-enum { NCHUNK = 32 };
+enum { NCHUNK = 80, NCHUNK_SHORT = 32 };   // the parts a submission may have after its first (chunk); how many of its parts are cut at DM_VK_CHUNK draws, the later ones at twice that (part_draws)
 static struct { VkCommandBuffer cb; uint64_t fence; VkCommandBuffer x[NCHUNK]; VkFence vf; int vf_on; } g_slot[NSLOT];   // vf: set when its commit had no timeline signal (vf_on)   // x: the command buffers a submission goes on in once it hands its first part to the queue (chunk)
 static unsigned g_slot_i;
 static int g_chunk_draws = -1, g_nx; static uint64_t g_chunk_d0;   // chunk(): draws a part, parts this submission, draws at its part's start
@@ -726,6 +727,11 @@ static void chunk(void) {
     vka_draw_cb_switch(g_cb); vka_gp_part(g_cb);
     g_chunk_d0 = g_stat_draws; g_n_chunks++;
 }
+// 3DECKER-NX, after peanuts-native #3958 (GPL-3.0): how many draws the part in progress takes before it is cut, for n = DM_VK_CHUNK or DM_VK_CHUNK_PASS: n in the first NCHUNK_SHORT parts, 2n in the later ones. Once no part is
+// left, all that follows is one part, which the GPU gets only when the recording ends. With 32 parts of 150 draws that part began at draw 4,800: in the long frames of Animal
+// Crossing: New Horizons at 6,800 draws the GPU waited 5 to 6 ms for the recording (0.7 ms with DM_VK_CHUNK=250, 27 parts; issue #3294). 32 parts of 150 draws and 48 of 300 go
+// as far as 32 of 600 did, 19,200 draws. Not above 300: Turnip draws a pass of 320 draws or more in tile memory, where a pass that reads its own attachment goes wrong (#1358)
+static uint64_t part_draws(int n) { return g_nx < NCHUNK_SHORT ? (uint64_t)n : 2 * (uint64_t)n; }
 // PEANUTS: DM_VK_CHUNK_PASS's default, on its own line to change after a wider comparison: 150 since 2026-11-21 (was 600), measured only on Breath of the Wild with
 // Turnip (see DM_VK_CHUNK above). Each in-pass split ends the pass and opens it again with loadOp LOAD, a store and a load of its targets on a tiler, in every game
 #define VKA_CHUNK_PASS_DEFAULT 150   // PEANUTS: DM_VK_CHUNK_PASS default
@@ -744,9 +750,9 @@ static inline void chunk_check(void) {
     }
     if (!g_cb || g_nx >= NCHUNK) return;   // no part left: chunk() would do nothing and leave the draw count, so every later draw would end its pass
     uint64_t in = g_stat_draws - g_chunk_d0;
-    if (g_chunk_draws > 0 && in >= (uint64_t)g_chunk_draws && vka_rp_split_ok(&S.rt, S.has_rt)) { vka_rp_end(); chunk(); return; }
+    if (g_chunk_draws > 0 && in >= part_draws(g_chunk_draws) && vka_rp_split_ok(&S.rt, S.has_rt)) { vka_rp_end(); chunk(); return; }
     int cp = VKA_ENV("DM_VK_CHUNK_PASS", VKA_CHUNK_PASS_DEFAULT);   // PEANUTS: the default above
-    if (cp > 0 && in >= (uint64_t)cp && vka_rp_open_for(&S.rt, S.has_rt)) {
+    if (cp > 0 && in >= part_draws(cp) && vka_rp_open_for(&S.rt, S.has_rt)) {
         uint32_t w = 0, h = 0; int dep = vka_rp_depth(&w, &h);
         if ((uint64_t)w * h >= (16ull << 20)) return;   // a 6400x6400 ink map costs ~400 MB to store and load on a tiler: never split it mid-pass for chunking
         if (VKA_ENV("DM_VK_PARTLOG", 0)) VLOG("part split inside a pass of %ux%u%s", w, h, dep ? " with depth" : "");
@@ -878,7 +884,9 @@ int mtl_wait_acq(uint64_t fence, uint64_t timeout_ns) { return vka_wait_done(fen
 void mtl_finish(void) { vka_wait_done(vka_fence_last(), UINT64_MAX); }
 void mtl_present_flush(void);
 void vka_pso_pause(int on);
-void mtl_drain(void) { vka_pso_pause(1); vka_pso_save(3); mtl_present_flush(); mtl_finish(); if (vka_ok()) vka_queue_idle(); }
+// 3DECKER-NX: the pipeline threads are paused last, once nothing submitted is left to replay. A draw or dispatch that is not skipped waits for a pipeline another thread has
+// taken or queued; with the threads paused first it was never made, and this wait, on the app's UI thread, did not end. After Peanuts #3987 (GPL-3.0)
+void mtl_drain(void) { vka_pso_save(3); mtl_present_flush(); mtl_finish(); if (vka_ok()) vka_queue_idle(); vka_pso_pause(1); }
 
 // ---------- Buffers ----------
 static void buf_copy(uint64_t src, uint64_t dst, uint64_t n) {
@@ -934,8 +942,10 @@ static VkClearColorValue color_value(const vka_fmt *f, const float rgba[4]) {
         else if (f->kind == 2) v.int32[i] = (int32_t)rgba[i];
         else v.float32[i] = f->srgb && i < 3 ? srgb_enc(rgba[i]) : rgba[i];
     }
+    if (f->rb) { float r = v.float32[0]; v.float32[0] = v.float32[2]; v.float32[2] = r; }   // vka_rbswap.h (clear_mask: the channels with it)
     return v;
 }
+static uint32_t clear_mask(const vka_fmt *f, uint32_t mask) { return f->rb ? vkrb_mask(mask) : mask; }
 static void level_size(const vka_img *im, uint32_t lv, uint32_t *w, uint32_t *h) { *w = im->w >> lv ? im->w >> lv : 1; *h = im->h >> lv ? im->h >> lv : 1; }
 static void rt_range(const vka_img *im, const view_t *v, int has_v, uint32_t *lv, uint32_t *l0, uint32_t *nl) {
     *lv = has_v && v->set_levels ? v->base_level : 0;
@@ -1046,7 +1056,7 @@ static void clear_color(const p_clear_color *c) {
     vka_img_written(im); g_stat_ops++;
     // PEANUTS: a channel-masked clear is drawn outside the pass (color_masked)
     uint32_t has = fmt_chan_mask(f.view);   // PEANUTS: a mask that covers every channel of the format is a whole clear
-    if ((c->mask & has) != has) { vka_rp_end(); color_masked(im, f.vk, f.kind, lv, l0, nl, rc, c->mask, &pc.out.color); vka_barrier(g_cb); return; }
+    if ((c->mask & has) != has) { vka_rp_end(); color_masked(im, f.vk, f.kind, lv, l0, nl, rc, clear_mask(&f, c->mask), &pc.out.color); vka_barrier(g_cb); return; }
     int inpass = clear_in_pass(&pc); if (!inpass) vka_clear_outside(&pc);
     if (g_rcl > 0 && im->d.target == NVN_TEXTURE_TARGET_3D) { g_rcl--; VLOG("rc 3d clear: frame %llu serial %llu %ux%ux%u fmt %#x level %u slices %u+%u of %u, %s, %s, rgba %g %g %g %g", (unsigned long long)g_frame, (unsigned long long)im->serial,
         im->w, im->h, vka_img_slices(im, 0), t->d.format, lv, l0, nl, vka_img_slices(im, lv), part ? "scissored" : "whole", inpass ? "in the pass" : "outside", c->rgba[0], c->rgba[1], c->rgba[2], c->rgba[3]); }   // DM_VK_RC_LOG
@@ -1222,7 +1232,7 @@ static void clear_tex(const p_clear_tex *c) {
         int32_t x0 = c->r.xoffset > 0 ? c->r.xoffset : 0, y0 = c->r.yoffset > 0 ? c->r.yoffset : 0;
         int64_t x1 = (int64_t)c->r.xoffset + c->r.width, y1 = (int64_t)c->r.yoffset + c->r.height; if (x1 > w) x1 = w; if (y1 > h) y1 = h;
         if (x1 <= x0 || y1 <= y0) return;
-        color_masked(im, f.vk, f.kind, lv, l0, nl, (VkRect2D){{x0, y0}, {(uint32_t)(x1 - x0), (uint32_t)(y1 - y0)}}, c->mask, &val.color);
+        color_masked(im, f.vk, f.kind, lv, l0, nl, (VkRect2D){{x0, y0}, {(uint32_t)(x1 - x0), (uint32_t)(y1 - y0)}}, clear_mask(&f, c->mask), &val.color);
         vka_img_written(im); g_stat_ops++;
         vka_barrier(g_cb);
         return;
@@ -1422,6 +1432,7 @@ static void copy_t2t(const p_copy_t2t *c) {
     vka_fmt tsf = s->f, tdf = d->f, tq;
     if (c->src->d.format != s->d.format && vka_fmt_of(c->src->d.format, &tq) && tq.bpb == s->f.bpb && tq.bw == s->f.bw && tq.bh == s->f.bh) tsf = tq;
     if (c->dst->d.format != d->d.format && vka_fmt_of(c->dst->d.format, &tq) && tq.bpb == d->f.bpb && tq.bw == d->f.bw && tq.bh == d->f.bh) tdf = tq;
+    if (tsf.rb != tdf.rb) { VRED_ONCE("texture copy %#x → %#x: a blit cannot exchange red and blue (vka_rbswap.h): not done", c->src->d.format, c->dst->d.format); return; }
     int fs = tsf.vk != s->f.vk, fd = tdf.vk != d->f.vk;
     unsigned sl = c->has_sv && c->sv.set_levels ? c->sv.base_level : 0, dl = c->has_dv && c->dv.set_levels ? c->dv.base_level : 0;
     unsigned sz0 = c->has_sv && c->sv.set_layers ? c->sv.min_layer : 0, dz0 = c->has_dv && c->dv.set_layers ? c->dv.min_layer : 0;
@@ -1655,6 +1666,7 @@ static void dlss_eval(const p_dlss *o) {
     vka_fmt cf, of;
     if (!vka_fmt_of(ct->d.format, &cf)) cf = s->f;
     if (!vka_fmt_of(ot->d.format, &of)) of = d->f;
+    if (cf.rb || of.rb) { VRED_ONCE("DLSS stand-in: formats %#x → %#x: red and blue exchanged on this device (vka_rbswap.h): the output stays unwritten", ct->d.format, ot->d.format); return; }
     const VkFormat sfmt = cf.vk == s->f.vk ? cf.view : VK_FORMAT_UNDEFINED;   // the texture's view format over its image (a format of its own: the image's view)
     const int in_srgb = sfmt != VK_FORMAT_UNDEFINED ? cf.srgb : s->f.srgb, enc = of.vk == d->f.vk ? of.srgb : d->f.srgb;
     {   // once per change: what the game hands DLSS (NGX's feature flags: 1 IsHDR, 2 MVLowRes, 4 MVJittered, 8 DepthInverted, 0x20 DoSharpening, 0x40 AutoExposure)

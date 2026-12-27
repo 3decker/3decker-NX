@@ -15,6 +15,7 @@
 #include "vka_depthcopy_spv.h"
 #include "vka_clearmask_spv.h"
 #include "vka_t2tpath.h"
+#include "vka_rbswap.h"
 #include "vka_qsched.h"
 #include "vka_cmdhandle.h"
 #include "vka_rtown.h"
@@ -1276,7 +1277,9 @@ int mtl_wait_acq(uint64_t fence, uint64_t timeout_ns) { return vka_wait_done(fen
 void mtl_finish(void) { vka_wait_done(vka_fence_last(), UINT64_MAX); }
 void mtl_present_flush(void);
 void vka_pso_pause(int on);
-void mtl_drain(void) { vka_sup_report(); vka_pso_pause(1); vka_pso_save(3); mtl_present_flush(); mtl_finish(); if (vka_ok()) vka_queue_idle(); }
+// 3DECKER-NX: the pipeline threads are paused last, once nothing submitted is left to replay. A draw or dispatch that is not skipped waits for a pipeline another thread has
+// taken or queued; with the threads paused first it was never made, and this wait, on the app's UI thread, did not end. After Peanuts #3987 (GPL-3.0)
+void mtl_drain(void) { vka_sup_report(); vka_pso_save(3); mtl_present_flush(); mtl_finish(); if (vka_ok()) vka_queue_idle(); vka_pso_pause(1); }
 
 // ---------- Buffers ----------
 static void buf_copy(uint64_t src, uint64_t dst, uint64_t n) {
@@ -1325,8 +1328,10 @@ static VkClearColorValue color_value(const vka_fmt *f, const float rgba[4]) {
         else if (f->kind == 2) v.int32[i] = (int32_t)rgba[i];
         else v.float32[i] = f->srgb && i < 3 ? srgb_enc(rgba[i]) : rgba[i];
     }
+    if (f->rb) { float r = v.float32[0]; v.float32[0] = v.float32[2]; v.float32[2] = r; }   // vka_rbswap.h (clear_mask: the channels with it)
     return v;
 }
+static uint32_t clear_mask(const vka_fmt *f, uint32_t mask) { return f->rb ? vkrb_mask(mask) : mask; }
 static void level_size(const vka_img *im, uint32_t lv, uint32_t *w, uint32_t *h) { *w = im->w >> lv ? im->w >> lv : 1; *h = im->h >> lv ? im->h >> lv : 1; }
 static void rt_range(const vka_img *im, const view_t *v, int has_v, uint32_t *lv, uint32_t *l0, uint32_t *nl) {
     *lv = has_v && v->set_levels ? v->base_level : 0;
@@ -1527,7 +1532,7 @@ static void clear_color(const p_clear_color *c) {
     vka_pclear pc = {c->index, im, f.vk, VK_IMAGE_ASPECT_COLOR_BIT, lv, l0, nl, rc, !part, {.color = color_value(&f, c->rgba)}, {.color = color_value(&fl, c->rgba)}};
     if ((c->mask & 0xf) != 0xf) {   // some channels only: a draw outside the pass (the sRGB view encodes the linear colour)
         vka_rp_end();
-        color_masked(im, f.vk, f.kind, lv, l0, nl, rc, c->mask & 0xf, &pc.out.color);
+        color_masked(im, f.vk, f.kind, lv, l0, nl, rc, clear_mask(&f, c->mask & 0xf), &pc.out.color);
         vka_img_written(im, VKA_SUP_PART); g_stat_ops++; vka_barrier(g_cb);
         return;
     }
@@ -1635,7 +1640,7 @@ static void clear_tex(const p_clear_tex *c) {
         vka_fmt fl = f; fl.srgb = 0; VkClearColorValue lin = val.color;
         if (!c->is_uint) lin = color_value(&fl, c->c.f);
         vka_rp_end();
-        color_masked(im, f.vk, f.kind, lv, l0, nl, (VkRect2D){{(int32_t)x0, (int32_t)y0}, {(uint32_t)(x1 - x0), (uint32_t)(y1 - y0)}}, c->mask & 0xf, &lin);
+        color_masked(im, f.vk, f.kind, lv, l0, nl, (VkRect2D){{(int32_t)x0, (int32_t)y0}, {(uint32_t)(x1 - x0), (uint32_t)(y1 - y0)}}, clear_mask(&f, c->mask & 0xf), &lin);
         vka_img_written(im, VKA_SUP_PART); g_stat_ops++; vka_barrier(g_cb);
         return;
     }
@@ -1953,6 +1958,7 @@ static void copy_t2t(const p_copy_t2t *c) {
         if (formats && sn != s->d.format) { sv = t2t_format(s, sn); sf = &sv; }
         if (formats && dn != d->d.format) { dv = t2t_format(d, dn); df = &dv; }
     }
+    if ((!plain || formats) && sf->rb != df->rb) { VRED_ONCE("texture copy %#x → %#x: a blit cannot exchange red and blue (vka_rbswap.h): not done", c->src->d.format, c->dst->d.format); return; }
     // Keep size-compatible bits when the requested conversion has no blit path.
     if (plain && (!formats || sf->view == df->view || sf->kind || df->kind || sf->bw > 1 || sf->bh > 1 || s->samples > 1)) {
 bit_copy:
@@ -2074,6 +2080,7 @@ static void dlss_eval(const p_dlss *o) {
     vka_fmt cf, of;
     if (!vka_fmt_of(ct->d.format, &cf)) cf = s->f;
     if (!vka_fmt_of(ot->d.format, &of)) of = d->f;
+    if (cf.rb || of.rb) { VRED_ONCE("DLSS stand-in: formats %#x → %#x: red and blue exchanged on this device (vka_rbswap.h): the output stays unwritten", ct->d.format, ot->d.format); return; }
     const VkFormat sfmt = cf.vk == s->f.vk ? cf.view : VK_FORMAT_UNDEFINED;   // the texture's view format over its image (a format of its own: the image's view)
     const int in_srgb = sfmt != VK_FORMAT_UNDEFINED ? cf.srgb : s->f.srgb, enc = of.vk == d->f.vk ? of.srgb : d->f.srgb;
     {   // once per change: what the game hands DLSS (NGX's feature flags: 1 IsHDR, 2 MVLowRes, 4 MVJittered, 8 DepthInverted, 0x20 DoSharpening, 0x40 AutoExposure)

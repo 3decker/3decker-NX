@@ -1,0 +1,33 @@
+# GRIME 1.3.9 (Switch v458752). Unity 2021.3.30f1 IL2CPP, FMOD, SDK 16.2.6, NVN.
+# 3DECKER-NX: profile of seedds/nxnative b69bc8a6 (seedds, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+title_id	0100F300169B6000
+program_id	0100F300169B6000
+name	GRIME
+ipa	Grime.ipa
+app_category	public.app-category.games
+
+build	v458752	1.3.9	main=326ac32516e23370564437435eb05d35	subsdk0=220d36873cbb6d5dc39a9a37127ea80d	sdk=a5cb2175cad2ca2afdd4c13577dbd079
+package	v458752
+shader_versions	v458752
+
+# subsdk0 is NintendoSDK_movie.
+modules	main subsdk0 sdk
+romfs_marker	Data/StreamingAssets/aa/Switch/51fd8938f702edf3388de403ce6327b1.bundle
+zip_store	.assets:.bundle:.dat:.json:.png:.ress
+
+# The NPDM declares 16 MiB of system resource. Unity uses virtual address regions.
+# 3DECKER-NX: 1 GiB more than nxnative's: this app's SDK rules leave regions of 1 GB and more aligned to 1 GB, which cost Neon White its last one
+mem_reserve	0x180000000
+mem_alias	0x158000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x1000000
+# Leave alias space for Unity's regions after StandardAllocator at startup.
+stdalloc_cap	0x40000000
+
+# Match the game's near-zero depth mode when building pipeline bases offline.
+depth_mode	zero
+shader_groups	/Data/=data
+shader_note	GRIME shaders
+
+# 3DECKER-NX: fps_target left out: nxnative's rule for Unity's frame limit (unity_fps.py) is not in this app
