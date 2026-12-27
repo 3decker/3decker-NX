@@ -1,0 +1,9 @@
+games	*switch1
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	Guardar estados (experimental, apagado, solo en la app normal, no en Mali ni Legacy): en la página del juego enciende «Guardar estados» y guarda cualquier momento desde el menú del juego. No funciona en todos los juegos; sigue guardando también dentro del juego.
+pt	Estados salvos (experimental, desligado, só no app normal, não no Mali nem no Legacy): na página do jogo ligue «Estados salvos» e salve qualquer momento pelo menu do jogo. Não funciona em todos os jogos; continue salvando também dentro do jogo.
+en	Save states (experimental, off, in the standard app only, not Mali or Legacy): turn on "Save states" on the game's page and save any moment from the game menu. It does not work in every game; keep saving in the game too.
+source	ESTADOS-1227; Princess Peach and Super Mario RPG on the Fold 6, 2026-12-27

@@ -45,7 +45,7 @@ A state so belongs to one build of the app and one version of the game: the head
 
 ## Refused, with a message
 
-32-bit games; games whose threads take turns (the core lock); games that use OpenGL or Vulkan themselves; games that make code as they run (JIT) or run code hooks; a co-op room; a paused game; while the game writes its own save; a RAM disk; another resolution scale than the state's; too little storage. The Mali and Legacy apps are built without it (CMake `NX_SAVESTATES`).
+32-bit games; games whose threads take turns (the core lock); games that use OpenGL or Vulkan themselves; games that make code as they run (JIT) or run code hooks; a co-op room; a paused game; while the game writes its own save; a RAM disk; an old SDK's sound renderer that the host serves (`dm_audren_served`); too little storage. A state of another resolution scale is not refused: the running game goes to the state's scale first, as a live change does. The Mali and Legacy apps are built without it (CMake `NX_SAVESTATES`).
 
 A movie, sound decoder or output stream that is open cannot be described (`dm_ss_bound`): such a state loads only in the run that made it. Images with MSAA, sparse images and video images are not kept.
 
@@ -54,4 +54,5 @@ A movie, sound decoder or output stream that is open cannot be described (`dm_ss
 - A `static` in an `hle_*.c` file that changes while the game runs: `DM_SS_KEEP(name)`.
 - Something before a save or after a load: `DM_SS_BEFORE(f)`, `DM_SS_AFTER(f)`.
 - Anything that changes an address, thread or allocation: behind `dm_ss_on()`.
+- `dm_ss_on()` never from a constructor or anything it calls: the app sets its environment after the library is loaded, and the answer is kept for the whole file. `hle_nvn.c` asked there, so every run gave its textures the same serials and a state of another run mixed them (Princess Peach: Showtime! without its background).
 - Any change to what is written: raise `VER` in `hle_savestate.c`.
