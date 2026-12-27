@@ -24,6 +24,8 @@ uint64_t now_ns(void);
 void dm_thread_native_wait(int entering);
 void dm_thread_service_connect(void);   // an HLE call that stands for connecting to a service on Horizon: threads started so far get to run (hle_thread.c)
 void dm_thread_service_request(void);   // an HLE call that is a blocking service request on Horizon: the caller gives up its core (hle_thread.c)
+extern void (*dm_fs_opened)(const char *path);   // called with every file the game opened (hle_fs.c), when set before the game runs: android/mkw_map.c
+uint8_t *dm_fs_read_game(const char *path, size_t *n);   // a whole file of the game by the game's own path, unpacked when it is a zstd file, malloc'd; NULL when it cannot be read (hle_fs.c). Any thread
 uint64_t guest_ns(void);              // Guest clock (hle_os.c; does not advance while frozen, guest_clock_freeze)
 int dm_detclock_enabled(void);
 void dm_guest_clock_advanced(void);

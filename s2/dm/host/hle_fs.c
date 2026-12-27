@@ -1223,6 +1223,9 @@ static int64_t img_serve(mount_t *m, int64_t k, const char *path) {
 }
 // Xbox button labels (DM_XBOX_LABELS=1, below h_fs_GetFileOpenMode): a font archive the game opens is served patched from memory; -1 when it is not one or the patch did not apply
 static int labels_open(const char *path, int mode);
+void (*dm_fs_opened)(const char *path);   // hle.h
+static __thread int g_own_read;   // this thread reads a game file for the host itself (dm_fs_read_game): not the game's open
+static void fs_opened(const char *path) { if (dm_fs_opened && !g_own_read) dm_fs_opened(path); }
 HLE_FORCE("_ZN2nn2fs8OpenFileEPNS0_10FileHandleEPKci", "fsp-srv → open(2)", Result, h_fs_OpenFile, uint64_t *out, const char *path, int mode) { dm_thread_service_request();
     pthread_once(&g_fslog_once, fslog_init);
     int mi; int64_t k; uint64_t fst0 = now_ns();
@@ -1243,6 +1246,7 @@ HLE_FORCE("_ZN2nn2fs8OpenFileEPNS0_10FileHandleEPKci", "fsp-srv → open(2)", Re
         *out = FH_OUT(IMG_HANDLE(mi, k));
         fs_stat_note(0, fst0, 0);
         fslog_img_open(mi, k, path);   // DM_FSLOG names image files
+        fs_opened(path);
         if (g_flag.fs) LOG("fs open [%.2fs] %s mode=%d → image entry %lld", (now_ns() - g_t0_ns) / 1e9, path, mode, (long long)k);
         return RES_OK;
     }
@@ -1263,6 +1267,7 @@ HLE_FORCE("_ZN2nn2fs8OpenFileEPNS0_10FileHandleEPKci", "fsp-srv → open(2)", Re
       atomic_store(&g_ftxn[fd], token); }
     if (g_fslog && fd < 4096) { pthread_mutex_lock(&g_fslog_lock); free(g_fdpath[fd]); g_fdpath[fd] = strdup(path); pthread_mutex_unlock(&g_fslog_lock); }
     fs_stat_note(0, fst0, 0);
+    fs_opened(path);
     if (g_flag.fs) LOG("fs open [%.2fs] %s mode=%d → fd %d", (now_ns() - g_t0_ns) / 1e9, path, mode, fd);
     return RES_OK;
 }
@@ -1555,8 +1560,29 @@ out:
     free(z); free(a); free(o); g_labels_busy = 0;
     return fd;
 }
+// hle.h: a file of the game for the host's own use, through the same opens and reads as the game's (folder, image, .nup, a mod's file over it)
+uint8_t *dm_fs_read_game(const char *path, size_t *n) {
+    enum { MOST = 64 << 20 };
+    uint64_t h = 0; int64_t zn = 0; uint8_t *z = NULL, *d = NULL; size_t got = 0; *n = 0;
+    g_own_read++;
+    if (h_fs_OpenFile(&h, path, MODE_READ) == RES_OK) {
+        if (h_fs_GetFileSize(&zn, h) == RES_OK && zn > 4 && zn <= MOST && (z = malloc((size_t)zn)) && (h_fs_ReadFile(&got, h, 0, z, (size_t)zn) != RES_OK || got != (size_t)zn)) { free(z); z = NULL; }
+        h_fs_CloseFile(h);
+    }
+    g_own_read--;
+    if (!z) return NULL;
+    static const uint8_t frame[4] = {0x28, 0xb5, 0x2f, 0xfd};
+    if (memcmp(z, frame, 4)) { *n = (size_t)zn; return z; }
+    unsigned long long dn = ZSTD_getFrameContentSize(z, (size_t)zn);   // (its two error values are above MOST)
+    if (dn && dn <= MOST && (d = malloc((size_t)dn))) {
+        size_t r = ZSTD_decompress(d, (size_t)dn, z, (size_t)zn);
+        if (ZSTD_isError(r) || r != dn) { free(d); d = NULL; } else *n = r;
+    }
+    free(z); return d;
+}
 #else
 static int labels_open(const char *path, int mode) { (void)path; (void)mode; return -1; }
+uint8_t *dm_fs_read_game(const char *path, size_t *n) { (void)path; *n = 0; return NULL; }   // (no zstd in this host)
 #endif
 
 // ---------- Path operations ----------

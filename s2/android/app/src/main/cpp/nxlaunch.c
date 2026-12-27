@@ -31,6 +31,15 @@ int nxhost_main(int argc, char **argv);
 #include "vk_android.h"
 #pragma weak nxhost_env_changed
 void nxhost_env_changed(void);
+// Mario Kart World's race companion (dm/host/android/mkw_map.c)
+#pragma weak nxhost_kart_map
+int nxhost_kart_map(float *out, int max);
+#pragma weak nxhost_kart_hud
+int nxhost_kart_hud(char *out, int max);
+#pragma weak nxhost_kart_maps
+int nxhost_kart_maps(char *out, int max);
+#pragma weak nxhost_kart_picture
+int nxhost_kart_picture(const char *rel, const char *out_path);
 #pragma weak nxhost_set_window
 #pragma weak nxhost_vk_selftest
 #pragma weak nxhost_input_device_added
@@ -790,3 +799,29 @@ JNIEXPORT jstring JNICALL Java_dev_nxnative_android_s2_Native_prepareStatus(JNIE
     return (*env)->NewStringUTF(env, buf);
 }
 JNIEXPORT void JNICALL Java_dev_nxnative_android_s2_Native_prepareSkip(JNIEnv *env, jclass cls) { (void)env; (void)cls; if (nxhost_pso_prepare_skip) nxhost_pso_prepare_skip(); }
+
+// ---- Mario Kart World's race companion (KartCompanionView.java) ----
+// The map and its icons as numbers (dm/host/android/mkw_map.h mkm_read); how many, 0: none now, or not in this host
+JNIEXPORT jint JNICALL Java_dev_nxnative_android_s2_Native_kartMap(JNIEnv *env, jclass cls, jfloatArray out) {
+    (void)cls; float v[320]; if (!nxhost_kart_map || !out) return 0;
+    int n = (*env)->GetArrayLength(env, out); if (n > 320) n = 320;
+    n = nxhost_kart_map(v, n); if (n > 0) (*env)->SetFloatArrayRegion(env, out, 0, n, v);
+    return n;
+}
+// The place, lap, coins, items and faces as text; null: nothing new
+JNIEXPORT jstring JNICALL Java_dev_nxnative_android_s2_Native_kartHud(JNIEnv *env, jclass cls) {
+    (void)cls; char s[4096]; return nxhost_kart_hud && nxhost_kart_hud(s, sizeof s) > 0 ? (*env)->NewStringUTF(env, s) : NULL;
+}
+// The map pictures the game opened, the newest first, a line each
+JNIEXPORT jstring JNICALL Java_dev_nxnative_android_s2_Native_kartMaps(JNIEnv *env, jclass cls) {
+    (void)cls; char s[1200]; return nxhost_kart_maps && nxhost_kart_maps(s, sizeof s) > 0 ? (*env)->NewStringUTF(env, s) : NULL;
+}
+// A picture of the player's own game file into out_path (nxhost_kart_picture); 0: there. Not on the main thread
+JNIEXPORT jint JNICALL Java_dev_nxnative_android_s2_Native_kartPicture(JNIEnv *env, jclass cls, jstring rel, jstring out_path) {
+    (void)cls; if (!nxhost_kart_picture || !rel || !out_path) return -1;
+    const char *r = (*env)->GetStringUTFChars(env, rel, NULL), *o = r ? (*env)->GetStringUTFChars(env, out_path, NULL) : NULL;
+    int n = o ? nxhost_kart_picture(r, o) : -1;
+    if (o) (*env)->ReleaseStringUTFChars(env, out_path, o);
+    if (r) (*env)->ReleaseStringUTFChars(env, rel, r);
+    return n;
+}

@@ -3013,6 +3013,25 @@
  },
  "entries": [
   {
+   "id": "1.9.0-s2-mario-kart-mapa-carrera",
+   "version": "1.9.0",
+   "date": "-",
+   "games": [
+    "0400C3F00006E000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En la AYN Thor, la pantalla inferior muestra el circuito con todos los corredores, tu puesto, la vuelta, las monedas y los objetos. Un botón vuelve a las estadísticas y las apps. No hay que preparar el juego de nuevo.",
+    "pt": "No AYN Thor, a tela inferior mostra a pista com todos os corredores, sua posição, a volta, as moedas e os itens. Um botão volta às estatísticas e aos apps. Não é preciso preparar o jogo de novo.",
+    "en": "On the AYN Thor, the lower screen shows the course with every racer, your place, lap, coins and items. A button goes back to the stats and apps. The game does not need to be prepared again."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "1.9.0-pikmin3-video-memoria",
    "version": "1.9.0",
    "date": "-",

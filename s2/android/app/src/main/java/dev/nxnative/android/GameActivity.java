@@ -1330,6 +1330,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             nx = null;
             hostRunning = true;
             Companion.start(this, id, pack, game);
+            raceMapTest();
             HomeKeeper.start(this);
             runIntent = new Intent(getIntent());
             if ("java".equals(testCrash)) { Native.note("[RED] DM_TEST_CRASH=java: an exception on the main thread in 10 s"); ExitWatch.testCrash(ui); }   // =native: nxlaunch.c
@@ -1994,8 +1995,22 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         }
     }
 
+    private View raceMap;
+    /** The test build only, with its switch on (KartCompanionView.test): the Thor's race map over the lower half of this screen, to look at it on a phone. Read at the
+     *  game's start and on each return to it */
+    private void raceMapTest() {
+        boolean on = rootView != null && hostRunning && KartCompanionView.test(this, titleId());
+        if (raceMap != null && !on) { rootView.removeView(raceMap); raceMap = null; }
+        if (raceMap != null || !on) return;
+        View v = raceMap = new KartCompanionView(this, titleId(), () -> { if (raceMap != null) { rootView.removeView(raceMap); raceMap = null; } });
+        int h = rootView.getHeight() > 0 ? rootView.getHeight() : getResources().getDisplayMetrics().heightPixels;
+        rootView.addView(v, panel != null ? rootView.indexOfChild(panel) : rootView.getChildCount(), new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, h / 2, Gravity.BOTTOM));
+        Native.note("[nxlaunch] race map: the test view is over the lower half of the screen");
+    }
+
     @Override protected void onStart() {
         super.onStart();
+        raceMapTest();
         if (audio != null) lowerScreen();   // (before the start: hostSetup shows it)
         if (!started) return;
         Native.audioVolume(AppVolume.gain(Prefs.volume(this, titleId())));   // a volume changed in the launcher meanwhile (the game's own, or the default)

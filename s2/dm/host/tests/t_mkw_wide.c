@@ -11,6 +11,8 @@ int g_nmod;
 static void (*callbacks[OBS_MAX])(uint64_t *, int);
 void gate_obs_set(int id, void (*fn)(uint64_t *, int)) { assert(id > 0 && id < OBS_MAX); callbacks[id] = fn; }
 
+static int panes; void mkw_map_pane(uint64_t mtx, uint64_t size) { (void)mtx; (void)size; panes++; }   // (mkw_map.c, tested by t_android_mkwmap.c)
+
 static void setup(int which, double *A, int *on) {   // which: 0 unset, 1 16:9, 2 other build, 3 21:9, 4 1:1, 5 4:3
     g_nmod = 1;
     strcpy(g_mod[0].name, "main");
