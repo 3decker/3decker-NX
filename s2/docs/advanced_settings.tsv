@@ -880,6 +880,7 @@ DM_VK_PRESENT_GATE_WAIT	developer	Performance			text		30 ms with Turnip (150 ms 
 DM_VK_PRESENT_NEAREST	developer	Performance			text			both							
 DM_VK_PRESENT_ORDER	developer	Performance			text			both							
 DM_VK_PRESENT_OWNFMT	developer	Diagnostics			text			both							
+DM_VK_PRESENT_PREV_WAIT	developer	Performance			text			both							
 DM_VK_PRESENT_PREWAIT	developer	Diagnostics			text			both							
 DM_VK_PRESENT_SCALE	developer	Performance			text			both							
 DM_VK_PRETRANSFORM	developer	Graphics			text			both							

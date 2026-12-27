@@ -136,9 +136,11 @@ static int g_qs_on = -1;   // DM_VK_EVENT_WAIT (default: the profile's event_wai
 static _Thread_local int t_worker;
 static _Atomic uint64_t g_park_min = UINT64_MAX, g_cpu_want; static _Atomic int g_cpu_nwait; static qs_cpu_hold g_hold;   // what a park holds back; the highest fence CPU threads block on, how many; since when the worker is stuck, and the GPU idle
 static int g_kick;   // (under g_mu) an event word written on the CPU
+_Atomic uint64_t vka_park_let_go_ns;
 static uint64_t qs_done_cb(void *c) { (void)c; return vka_done(); }
 static uint64_t qs_now_cb(void *c) { (void)c; return vka_pso_active_ns(); }
 static void qs_timeout_cb(void *c, const qs_sub *s) {
+    atomic_store(&vka_park_let_go_ns, wns());
     (void)c; static _Atomic uint64_t n; uint64_t k = atomic_fetch_add(&n, 1) + 1;
     if (k > 8 && (k & (k - 1))) return;
     if (s->wkind == 1) VRED("a GPU wait parked queue %llu for %.0f ms: its producer did not come (event %p: wants %s %u, holds %u; fence %llu): released (%llu so far)",
@@ -330,7 +332,7 @@ static void qs_step(int have) {   // the parked queues whose waits hold now; wit
     int parked = qs_parked(&g_qs), moved = parked ? qs_poll(&g_qs) : 0;
     uint64_t want = parked ? vka_worker_cpu_blocked() : 0;
     int stuck = parked && !moved && !have && qs_parked(&g_qs) && want && want >= qs_park_min(&g_qs);
-    if (qs_cpu_hold_step(&g_hold, stuck, stuck && vka_done() >= vka_fence_queued(), vka_pso_active_ns(), park_cpu_ns(), QS_STUCK_NS)) qs_force_all(&g_qs, QS_WHY_CPU_WAIT);
+    if (qs_cpu_hold_step(&g_hold, stuck, stuck && vka_done() >= vka_fence_queued(), vka_pso_active_ns(), park_cpu_ns(), QS_STUCK_NS)) { atomic_store(&vka_park_let_go_ns, wns()); qs_force_all(&g_qs, QS_WHY_CPU_WAIT); }
     if (parked) qs_publish();
 }
 static void qs_stats(uint64_t ticket) {

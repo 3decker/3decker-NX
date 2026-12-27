@@ -776,6 +776,7 @@ static void window_take(void) {   // g_pmu held
 }
 
 // ---------- The present queue ----------
+static uint64_t g_order_safe, g_prev_ns;   // frames kept to the safe way (present_order); time waited for the copy before (present_one)
 typedef struct { tex_t t; double period; int crop[4], has_crop; uint64_t ticket, fence; vka_img *window, *src; double hold; int fit_w, fit_h, first; } pq_item;   // src, hold: a generated frame (vka_framegen.c); fit_w, fit_h: the size it is placed by (its game frame's crop), 0 = its own; first: a game frame's first image
 static pq_item g_pq[PQ];
 static uint64_t g_pq_in, g_pq_read, g_pq_done, g_pq_fill;   // tickets: reserved, taken by the present thread, shown; filled (a ticket is reserved by the game's present, filled when the replay reaches it: vka_worker.c)
@@ -794,6 +795,7 @@ static void timing_poll(void) {
         if (nl == 300) {
             for (int a = 1; a < nl; a++) for (int b = a; b > 0 && lat[b - 1] > lat[b]; b--) { double x = lat[b]; lat[b] = lat[b - 1]; lat[b - 1] = x; }
             VLOG("present latency: last submission to screen p50/p90 %.1f/%.1f ms over %d frames (DM_VK_PRESENT_ORDER=%d)", lat[150], lat[270], nl, (int)VKA_ENV("DM_VK_PRESENT_ORDER", 1));
+            if (g_order_safe || g_prev_ns) VLOGQ(present, "present: %.0f ms waited in all for the copy before (DM_VK_PRESENT_PREV_WAIT), %llu frames after a stall (DM_VK_PRESENT_ORDER=2 shows those the safe way)", g_prev_ns / 1e6, (unsigned long long)g_order_safe);
             nl = 0;
         }
     }
@@ -897,7 +899,19 @@ static _Atomic uint64_t g_last_game_present;
 uint64_t nxhost_game_present(void) { return atomic_load_explicit(&g_last_game_present, memory_order_relaxed); }
 // A frame whose submissions are all on the queue already, with DM_VK_PRESENT_ORDER on (the default): its copy (and frame generation's work) need no wait for it (see present_one)
 // (Not with the test switch DM_VK_TEST_HANG set: its copy must wait for a timeline value)
-static int present_order(uint64_t fence) { return VKA_ENV("DM_VK_PRESENT_ORDER", 1) && !getenv("DM_VK_TEST_HANG") && fence <= __atomic_load_n(&V.tl_queued, __ATOMIC_ACQUIRE); }
+// 2 (after Alpine 2.0.783, GPL-3.0): as 1, but as 0 for 1.5 s after a frame of more than 120 ms and after a GPU wait let go before its producer came (a scene loading: the picture
+// may not be whole yet, and shown by the queue's order alone it could flash). order_watch runs on the present thread once per game frame
+enum { ORDER_LONG_NS = 120000000, ORDER_CALM_NS = 1500000000 };
+static uint64_t g_order_calm, g_order_last;   // safe until; the last frame
+static void order_watch(void) {
+    uint64_t t = now_ns(), w = atomic_load(&vka_park_let_go_ns);
+    if ((g_order_last && t - g_order_last > ORDER_LONG_NS) || (w && (t < w || t - w < ORDER_CALM_NS))) g_order_calm = t + ORDER_CALM_NS;
+    g_order_last = t; g_order_safe += t < g_order_calm;
+}
+static int present_order(uint64_t fence) {
+    int o = VKA_ENV("DM_VK_PRESENT_ORDER", 1);
+    return o && !(o == 2 && now_ns() < g_order_calm) && !getenv("DM_VK_TEST_HANG") && fence <= __atomic_load_n(&V.tl_queued, __ATOMIC_ACQUIRE);
+}
 static int present_one(const pq_item *it, int generated) {
     if (g_detached || !g_surf || vka_hung()) return 0;
     { static int rw = -1; int w = rot_wanted(); if (rw >= 0 && w != rw) { VLOG("DM_VK_PRETRANSFORM=%d: new swapchain", w); g_recreate = 1; } rw = w; }
@@ -1033,6 +1047,14 @@ static int present_one(const pq_item *it, int generated) {
     if (fence && !vka_hung() && VKA_ENV("DM_VK_PRESENT_PREWAIT", 1) && fence <= __atomic_load_n(&V.tl_queued, __ATOMIC_ACQUIRE)) {
         VkResult vka_tl_wait(VkSemaphore s, uint64_t v, uint64_t timeout_ns); vka_tl_wait(V.tl, fence, vka_hang_ns());   // a timeout: the submission below waits as before, and the hang handling sees it
     }
+    // The copy before this one done on the GPU before the queue lock is taken: Android's queueBuffer waits for the image queued before, and vkQueuePresentKHR runs under the
+    // lock, so the replay's submissions waited too. DM_VK_PRESENT_PREV_WAIT=1 (live, off; after Alpine 2.0.762, GPL-3.0). g_fi counted this present already: the one before is
+    // g_fi - 2, whose fence only this thread resets
+    if (g_fi > 1 && VKA_ENV("DM_VK_PRESENT_PREV_WAIT", 0)) {
+        unsigned b = (unsigned)((g_fi - 2) % NFRAME); uint64_t p0 = now_ns();
+        if (b != k && g_fr[b].cb && g_fr[b].submitted && !vka_hung()) vk.vkWaitForFences(V.dev, 1, &g_fr[b].fence, VK_TRUE, 100000000ull);
+        g_prev_ns += now_ns() - p0;
+    }
     // No gate pending when the copy goes to the queue (vka_dev.c vka_gate_drain_until): on Turnip the driver would hold the copy back behind the gated work while Android
     // already shows the image. DM_VK_PRESENT_GATE_WAIT=<ms> (live; 30 on Turnip, 0 = off elsewhere): the longest wait, after which the present goes on as before.
     // 150 on Turnip with render conditions decided on the GPU (DM_VK_RC_GPU=1): at 30 the copy could go with a gated submission pending and Android showed a frame from
@@ -1166,6 +1188,7 @@ static void *present_main(void *arg) {
         // the queue lock until the frame ends, which held the replay's next submissions back)
         double game_t = g_filled[it.ticket % PRING].n == it.ticket ? g_filled[it.ticket % PRING].ns / 1e9 : 0;
         vka_img *snapshot = NULL;
+        order_watch();
         int ng = g_surf && !g_detached ? vka_fg_frame(it.window, it.t.serial, it.has_crop ? it.crop : NULL, it.period, it.fence && present_order(it.fence) ? 0 : it.fence, (int)it.t.d.format, gen, &hold, &out_period, game_t, &snapshot) : 0;
         double game_period = it.period;
         g_fg_on = out_period > 0;

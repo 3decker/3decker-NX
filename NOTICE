@@ -274,6 +274,8 @@ The Switch 2 engine's growing of just-placed memory pool parts (DM_VK_PLACE_GROW
 (DM_VK_MEM_TRIM), in s2/dm/gfx/vk_android: adapted from Alpine 2.0.744 (GPL-3.0-or-later)
 The Switch 2 engine's pool memory given back behind closed pages (s2/dm/gfx/vk_android/vka_putback.h, its use in vka_mem.c, their test):
 from Alpine 2.0.840 (first in 2.0.748), GPL-3.0-or-later
+The Switch 2 engine's wait for the copy before (DM_VK_PRESENT_PREV_WAIT) and its safe present order after a stall (DM_VK_PRESENT_ORDER=2),
+in s2/dm/gfx/vk_android/vka_present.c: after Alpine 2.0.762 and 2.0.783, GPL-3.0-or-later
 The vertex input state kept across pipeline binds on Turnip (DM_VK_VIN_KEEP: vka_draw.c in dm/gfx/vk_android and s2/dm/gfx/vk_android): the idea
 of BananaNative 860a9d257 by Dokgo, under the MIT notice preserved below
 The importer's writer that waits for the storage every 64 MB (dm/peanuts/import/nx_behind.h, its calls in nximport.c, nx_ncz.c and nx_direct.c,
