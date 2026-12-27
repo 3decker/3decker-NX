@@ -1,5 +1,8 @@
 # What each version brought, in a sentence or two for players, written by hand. tools/release/public_pages.py puts it on the project's front page (README.md, en) and on the download page (es, en, pt).
 # version<TAB>language<TAB>text. A new version needs its three rows (es, en, pt) before release.ps1 lets it out; older ones only need en. Markdown bold (**) is allowed. Say "being tested" for what no phone has confirmed.
+1.8.6	es	Una pantalla de inicio nueva con todas las consolas: el último juego que jugaste, un carrusel y los juegos de cada una. También arreglos en prueba para Mortal Kombat 1 (actualización 1.29.0), Civilization VI y Final Fantasy VIII.
+1.8.6	en	A new Home with every console: the game you played last, a carousel, and the games of each one. Also fixes being tested for Mortal Kombat 1 (update 1.29.0), Civilization VI and Final Fantasy VIII.
+1.8.6	pt	Uma tela inicial nova com todos os consoles: o último jogo que você jogou, um carrossel e os jogos de cada um. Também correções em teste para Mortal Kombat 1 (atualização 1.29.0), Civilization VI e Final Fantasy VIII.
 1.8.5	es	82 juegos de Switch 1 nuevos para probar, versiones más nuevas en 25 juegos y mejoras en prueba para juegos de Switch 2, sobre todo en el AYN Thor. El gatillo izquierdo de Xbox ya hace de Z en Nintendo 64.
 1.8.5	en	82 new Switch 1 games to try, newer versions in 25 games, and improvements being tested for Switch 2 games, above all on the AYN Thor. The Xbox left trigger is now Z in Nintendo 64.
 1.8.5	pt	82 jogos novos de Switch 1 para testar, versões mais novas em 25 jogos e melhorias em teste para jogos de Switch 2, principalmente no AYN Thor. O gatilho esquerdo do Xbox agora é o Z no Nintendo 64.

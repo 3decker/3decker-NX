@@ -4,6 +4,9 @@ On a Samsung Galaxy Z Fold 6 (Adreno 750, Snapdragon 8 Gen 3, Android 17), with 
 
 | Game | Console | Driver | What was tested | App |
 |---|---|---|---|---|
+| The 21 Switch games on our phone | Switch | as each game is set | Opened one by one with a test build of 1.8.6: none closed, picture and speed as before | 1.8.6 |
+| Super Mario Maker 2, Mortal Kombat 1 (1.0.0) | Switch | as each game is set | A good picture at 60 fps (Mortal Kombat 1: 47 to 60) | 1.8.6 |
+| Super Mario Odyssey, Mario Kart World, Super Mario 64 DS | Switch, Switch 2, Nintendo DS | as the app picks | Open from the new Home | 1.8.6 |
 | The 21 Switch games on our phone | Switch | as each game is set | 45 s each, left untouched, with a test build of 1.8.5: no crash, nothing to prepare again | 1.8.5 |
 | Mario Kart World | Switch 2 | as the app picks | 2 of 2 starts up to the title screen: no crash, 29 to 45 fps there | 1.8.5 |
 | Paper Mario | Nintendo 64 | – | The left trigger of a simulated Xbox controller works as Z, with a test build of 1.8.5 | 1.8.5 |

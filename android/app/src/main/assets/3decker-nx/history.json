@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "1.8.6",
-   "date": "-"
+   "date": "2026-12-27"
   },
   {
    "version": "1.8.5",
@@ -3011,7 +3011,7 @@
   {
    "id": "1.8.6-version-desconocida",
    "version": "1.8.6",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "*switch1"
    ],
@@ -3030,7 +3030,7 @@
   {
    "id": "1.8.6-opinion-motivo",
    "version": "1.8.6",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "*switch1"
    ],
@@ -3049,7 +3049,7 @@
   {
    "id": "1.8.6-mk1-negro",
    "version": "1.8.6",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01006560184E6000"
    ],
@@ -3068,7 +3068,7 @@
   {
    "id": "1.8.6-ff8-modulos",
    "version": "1.8.6",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01008B900DC0A000"
    ],
@@ -3087,12 +3087,12 @@
   {
    "id": "1.8.6-continuar-switch2",
    "version": "1.8.6",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "*switch2"
    ],
    "kind": "arreglo",
-   "status": "en prueba",
+   "status": "arreglado",
    "tier": [
     "todas"
    ],
@@ -3106,7 +3106,7 @@
   {
    "id": "1.8.6-civ6-memoria",
    "version": "1.8.6",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010044500C182000"
    ],
@@ -3125,12 +3125,12 @@
   {
    "id": "1.8.6-carrusel-consolas",
    "version": "1.8.6",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "*switch1"
    ],
    "kind": "nuevo",
-   "status": "en prueba",
+   "status": "mejorado",
    "tier": [
     "todas"
    ],
@@ -3144,7 +3144,7 @@
   {
    "id": "1.8.6-aviso-version-mali",
    "version": "1.8.6",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "*switch1"
    ],

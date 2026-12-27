@@ -1,5 +1,25 @@
 # Changelog de 3decker-NX
 
+## 1.8.6 (2026-12-27)
+
+**Resumen:** una pantalla de inicio nueva con todas las consolas, y arreglos en prueba para Mortal Kombat 1, Civilization VI y Final Fantasy VIII.
+
+### Nuevo
+- **Pantalla de inicio con todas las consolas:** arriba, el último juego que jugaste en cualquiera de ellas; en el centro, un carrusel de consolas; abajo, los juegos de la que elijas. En pantallas anchas, las consolas salen a un lado. Con un control se cambia de consola con L y R.
+- **¿Prefieres la de antes?** Ajustes › App › Todas las consolas en Inicio.
+- **Botón Jugar** más visible en las vistas Fila y Carrusel.
+- **Opinión sobre la app:** con 1, 2 o 3 estrellas te pregunta el problema principal, con un solo toque. De cada instalación cuenta solo la última opinión.
+
+### Mejoras (en prueba)
+- **Mortal Kombat 1 con la actualización 1.29.0:** ya no debería quedarse la pantalla negra. Si ya lo tenías preparado, bórralo y prepáralo otra vez.
+- **Civilization VI** y **Final Fantasy VIII** ya deberían abrir.
+- **Actualizaciones que la app no conoce:** «Probar de todos modos» prepara ahora los gráficos de esa actualización.
+- **Teléfonos Mali y Google Pixel con otra versión de la app:** un aviso descarga la versión Mali y la instala encima.
+
+### Qué hacer al actualizar
+- Instala el APK encima de la versión que tienes. Tus juegos preparados y tus partidas se mantienen.
+- **Solo Mortal Kombat 1 con la actualización 1.29.0** se tiene que borrar y preparar otra vez.
+
 ## 1.8.5 (2026-12-27)
 
 **Resumen:** 82 juegos nuevos de Switch 1 para probar, versiones más nuevas en 25 juegos y mejoras para juegos de Switch 2, sobre todo en el AYN Thor.
