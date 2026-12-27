@@ -57,6 +57,18 @@ final class SaveStates {
     /** A game's states, inside the app: they are of one installed build and take hundreds of MB */
     private static File dir(Context c, String id) { return new File(c.getFilesDir(), "states/" + id.replaceAll("[^0-9A-Za-z]", "")); }
 
+    /** The setting went off: the game's states stay in the app's storage with no place that shows them, so the player says whether they go (one question; nothing without states) */
+    static void askLeftOvers(Activity a, String id) {
+        File[] fs = dir(a, id).listFiles();
+        long n = 0;
+        if (fs != null) for (File f : fs) n += f.length();
+        if (n == 0) return;
+        new Sheet(a).setTitle(Lang.any(a, "Delete this game's states too?"))
+                .setMessage(Lang.any(a, "They take {} on this device. The game's own save is not touched.").replace("{}", SaveStore.size(n)))
+                .setPositiveButton(Lang.any(a, "Delete"), (d, w) -> { for (File f : fs) if (!f.delete() && f.exists()) android.util.Log.w(TAG, "cannot delete " + f.getName()); })
+                .setNegativeButton(Lang.any(a, "Keep"), null).show();
+    }
+
     static void open(Activity a, SurfaceView game) {
         if (busy || a.isFinishing() || a.isDestroyed()) return;
         new Slots(a, game, dir(a, String.valueOf(a.getIntent().getStringExtra("title_id")))).show();

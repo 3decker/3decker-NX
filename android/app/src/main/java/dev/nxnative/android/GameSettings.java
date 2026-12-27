@@ -342,7 +342,7 @@ public final class GameSettings {
         advanced.add(new Ui.Setting(a, "💾", "RAM saver", null).toggle(a, Prefs.ramSaver(a, id), (b, on) -> { Prefs.ramSaver(a, id, on); if (!on) MemLevelUi.ramSaverOff(a, id); again.run(); })
                 .says("Texture data in a file: needs GBs free", "Texture data in compressed RAM"));
         if (SaveStates.available()) {   // 3DECKER-NX: SaveStates.java
-            Ui.Setting st = new Ui.Setting(a, "📌", "Save states", null).toggle(a, Prefs.saveStates(a, id), (b, on) -> Prefs.saveStates(a, id, on));
+            Ui.Setting st = new Ui.Setting(a, "📌", "Save states", null).toggle(a, Prefs.saveStates(a, id), (b, on) -> { Prefs.saveStates(a, id, on); if (!on) SaveStates.askLeftOvers(a, id); });
             st.badge("Experimental").says("Save any moment from the game menu", "Off: only the game's own saves");
             advanced.add(st);
         }
