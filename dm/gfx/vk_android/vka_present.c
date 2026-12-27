@@ -9,6 +9,7 @@
 // hle_nvn.c's frame statistics read (mtl_presented_time)
 #if defined(__ANDROID__)
 #include "vka.h"
+#include "../../host/hle_savestate.h"
 #include <stdio.h>
 #include "vk_android.h"
 #include "../nvn/nvn_mtl.h"
@@ -1362,7 +1363,7 @@ void vka_present_fill(uint64_t tk, const tex_t *t, double period_s, const int cr
     pthread_mutex_unlock(&g_pmu);
 }
 uint64_t vka_present_inline(const tex_t *t, double period_s, const int crop[4]) { uint64_t tk = vka_present_reserve(); vka_present_fill(tk, t, period_s, crop, VKA_ENV("DM_VK_PRESENT_BY_STORAGE", 1) ? vka_tex_acquire_tex(t) : NULL); return tk; }   // PEANUTS(upstream-candidate): the pin
-void mtl_present_wait(uint64_t tk) { pthread_mutex_lock(&g_pmu); while (g_pq_done < tk) pthread_cond_wait(&g_pcv, &g_pmu); pthread_mutex_unlock(&g_pmu); }
+void mtl_present_wait(uint64_t tk) { pthread_mutex_lock(&g_pmu); while (g_pq_done < tk && !(dm_ss_on() && tk > g_pq_in) /* Save states: above: a save state's, of another run */) pthread_cond_wait(&g_pcv, &g_pmu); pthread_mutex_unlock(&g_pmu); }
 void mtl_present_flush(void) { pthread_mutex_lock(&g_pmu); uint64_t h = g_pq_in; pthread_mutex_unlock(&g_pmu); mtl_present_wait(h); }
 // The acquire sync of a window image (hle_nvn.c WindowAcquireTexture): the fence of the commits that drew it when it was last presented, not every commit so far. By the time
 // the acquire returns, the present of that image has been handed to the queue (mtl_present_wait of its ticket), its copy waiting for that fence; the game's later

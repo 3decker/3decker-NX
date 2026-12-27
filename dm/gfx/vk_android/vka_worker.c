@@ -19,6 +19,7 @@
 // The game runs at most DM_VK_WORKER_FRAMES (default 1) presents ahead of the worker. DM_VK_WORKER=0 replays inline on the submitting thread, as before (waits pass).
 #if defined(__ANDROID__)
 #include "vka.h"
+#include "../../host/hle_savestate.h"
 #include "vka_qsched.h"
 #include "vka_cmdhandle.h"
 #include "vka_vidhold.h"   // 3DECKER-NX
@@ -483,7 +484,7 @@ uint64_t mtl_sub_commit(void) {
 }
 // nvnQueueWaitSync on a fenced sync (hle_nvn.c): the queue's later work waits for that fence's submission
 void mtl_queue_wait_fence(uint64_t serial, uint64_t fence) {
-    if (!fence || !up()) return;   // inline: in submission order, which already has the fence's submission before it
+    if (!fence || (dm_ss_on() && fence > vka_fence_last() + 1) || !up()) return;   // (SwitchUNative: above the last: from a save state of another run, done) inline: in submission order, which already has the fence's submission before it
     job_t j = {J_WAIT}; j.serial = serial; j.fence = fence; j.frame = vka_frame(); push(&j);
 }
 // nvnEventSignal wrote an event word on the CPU: a queue parked on it looks again

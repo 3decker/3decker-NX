@@ -13,6 +13,7 @@
 //     the NVN texture's image (vka_tex.c img_create_gl). No copy per frame
 //   GL -> NVN (nvn_gl_sync_from_gl): an EGL fence at the game's glFenceSync; QueueWaitSync waits for it before NVN commands that read the image are recorded
 //   NVN -> GL (nvn_gl_sync_to_gl): a GLsync of this layer's own; glWaitSync / glClientWaitSync on it wait for the NVN fence on the CPU (mtl_wait)
+#include <stdatomic.h>
 #include "vka.h"
 #include "vka_glattr.h"
 #include "../nvn/nvn_mtl.h"
@@ -128,7 +129,9 @@ HOOK(eglChooseConfig, EGLBoolean, EGLDisplay d, const EGLint *attr, EGLConfig *c
     return ok;
 }
 // The game's attributes without the desktop ones (the profile mask, the forward-compatible flag; vka_glattr.h); it asks for version 3
+_Atomic int vka_gl_used;   // a context was made: such a game's textures, buffers and programs live in the driver, which no save state holds (hle_savestate.c)
 HOOK(eglCreateContext, EGLContext, EGLDisplay d, EGLConfig cfg, EGLContext share, const EGLint *attr) {
+    atomic_store_explicit(&vka_gl_used, 1, memory_order_relaxed);
     REAL(eglCreateContext); if (!r_) return EGL_NO_CONTEXT;
     EGLint a[64]; vkg_context_attrs(attr, a, 64);
     FP_IN; EGLContext c = r_(d, cfg, share, a); FP_OUT;

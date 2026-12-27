@@ -36,6 +36,7 @@
 #include <sys/resource.h>
 #include <assert.h>
 #include <stdatomic.h>
+#include "../../host/hle_savestate.h"
 
 // ---------- Slot table, thunks, unimplemented stubs ----------
 typedef struct { _Atomic uint64_t cnt; void *fn; } nvn_slot_t;
@@ -82,12 +83,17 @@ static pthread_mutex_t g_sub_mu = PTHREAD_MUTEX_INITIALIZER;
 static _Atomic uint64_t g_serial;
 uint64_t nvn_new_serial(void) { return ++g_serial; }
 void nvn_serial_floor(uint64_t s) { uint64_t c = atomic_load(&g_serial); while (c < s && !atomic_compare_exchange_weak(&g_serial, &c, s)) {} }
+// Save states: every run numbers its objects from its own start, so a state's textures, programs and pools (whose numbers are in the game's memory) are never taken for this run's
+static uint64_t ss_run_base(void) { struct timespec t; clock_gettime(CLOCK_REALTIME, &t); return ((uint64_t)t.tv_sec > 1700000000u ? (uint64_t)t.tv_sec - 1700000000u : 1) << 20; }
+static void ss_serial_init(void) { nvn_serial_floor(ss_run_base()); }   // (nvn_init_slots, before the game makes its first object; only with DM_SAVESTATES=1)
+static uint64_t ss_gen_next(uint64_t g) { return g || !dm_ss_on() ? g + 1 : ss_run_base(); }   // the next pool number after g
 static unsigned g_nsem;                          // Number of semantic implementations (filled by nvn_init_slots)
 #define OLOG(...) do { if (g_log) LOG("[nvn] " __VA_ARGS__); } while (0)
 
 static void nvn_init_slots(void) {
     static int done; if (done) return; done = 1;
     g_log = getenv("DM_NVN_LOG") != NULL;
+    if (dm_ss_on()) ss_serial_init();   // Save states
     unsigned long sz;
     const nvn_impl *im = (const nvn_impl *)plat_table("swnvn", &sz);
     unsigned nim = im ? (unsigned)(sz / sizeof *im) : 0, hit = 0;
@@ -404,7 +410,7 @@ static void pl_put(const pool_t *p, uint64_t gen) {   // caller holds g_pl_mu
     if (!g_pl[i].p) g_npl++;   // (a deleted slot reused is counted already)
     g_pl[i] = (plive){p, gen};
 }
-void nvn_pool_note(const void *p) { pthread_mutex_lock(&g_pl_mu); pl_put((const pool_t *)p, ++g_plgen); pthread_mutex_unlock(&g_pl_mu); }   // a pool object the host made itself (the frame replayer)
+void nvn_pool_note(const void *p) { pthread_mutex_lock(&g_pl_mu); pl_put((const pool_t *)p, (g_plgen = ss_gen_next(g_plgen))); pthread_mutex_unlock(&g_pl_mu); }   // a pool object the host made itself (the frame replayer)
 static void pl_del(const pool_t *p) { pthread_mutex_lock(&g_pl_mu); plive *e = pl_find(p); if (e) { e->p = (const pool_t *)1; e->gen = 0; atomic_fetch_add(&g_plfin, 1); } pthread_mutex_unlock(&g_pl_mu); }   // (the slot stays counted until a grow)
 // Whether pool is live: its Initialize serial (0: not live, or no pool), and under the table's lock its flags and whether it reads through a page table (nvn_sparse_pool)
 uint64_t nvn_pool_live(const void *pool, unsigned *flags, int *sparse) {
@@ -610,7 +616,7 @@ NVN(nvnMemoryPoolInitialize, NVNboolean, NVNmemoryPool *p, const NVNmemoryPoolBu
     const pool_builder_t *s = (const pool_builder_t *)b; pool_t *o = (pool_t *)p;
     pthread_mutex_lock(&g_pl_mu);   // (a pool initialized again without a Finalize: readers see its new fields only with its new serial)
     o->magic = MAGIC('P', 'O', 'O', 'L'); o->flags = s->flags; o->mem = s->mem; o->size = s->size; o->vp = NULL; o->vmode = 0;
-    pl_put(o, ++g_plgen); uint64_t gen = g_plgen; pthread_mutex_unlock(&g_pl_mu);
+    pl_put(o, (g_plgen = ss_gen_next(g_plgen))); uint64_t gen = g_plgen; pthread_mutex_unlock(&g_pl_mu);
     if (o->mem && !(o->flags & NVN_MEMORY_POOL_FLAGS_VIRTUAL) && (o->flags & NVN_MEMORY_POOL_FLAGS_SHADER_CODE) && shp_on()) shp_add(o, gen);   // (Shader-code pools)
     if (!o->mem && (o->flags & 0x200)) { uint8_t *vr = vpool_reserve(o); if (vr) o->mem = vr; }   // a virtual pool's own address range until its first mapping decides (see MapVirtual)
     else if (o->mem) {
@@ -1573,6 +1579,20 @@ typedef struct { uint8_t *mem; size_t n; uint64_t frame; int busy; uintptr_t org
 static atomic_int g_hostseg_any;   // 3DECKER-NX: a segment was lent (hostseg_overwrite's quick way out)
 static hostseg_t *g_hostseg; static int g_nhostseg, g_caphostseg; static uint64_t g_hostseg_bytes;
 static pthread_mutex_t g_hostseg_mu = PTHREAD_MUTEX_INITIALIZER;
+// Save states (from SwitchUNative, MIT): lent segments and rooms lie in one range at a fixed address, handed out from its start on and never freed, so that a saved state carries them (nvn_ss_ranges) and the
+// game's command handles into them hold in another run too. Where the range cannot be had: malloc as before, and such states load in the same run only
+#define CMDWIN_AT 0x3700000000ull
+#define CMDWIN_CAP (HOSTSEG_CAP + (64u << 20))   // and room for the copies of programs that records name (ps_bind)
+static uint8_t *g_cmdwin; static size_t g_cmdwin_top; static atomic_uint g_cmdarena_gen;   // gen: loads of a state so far; a thread's rooms are of one (cmdarena_mine)
+static int cmdwin_open(void) { static int no; if (!g_cmdwin && !no && !(g_cmdwin = plat_map_at(CMDWIN_AT, CMDWIN_CAP, PROT_READ | PROT_WRITE))) no = 1; return g_cmdwin != NULL; }
+static int cmdwin_has(const void *p) { return g_cmdwin && (const uint8_t *)p >= g_cmdwin && (const uint8_t *)p < g_cmdwin + CMDWIN_CAP; }
+static uint8_t *cmdwin_take(size_t n) {   // g_hostseg_mu held
+    if (!dm_ss_on()) return malloc(n);
+    n = (n + 4095) & ~(size_t)4095; if (!cmdwin_open() || g_cmdwin_top + n > CMDWIN_CAP) return malloc(n);
+    uint8_t *p = g_cmdwin + g_cmdwin_top; g_cmdwin_top += n; return p;
+}
+int nvn_ss_ranges(ss_range *r, int max) { if (!g_cmdwin_top) return 0; if (max < 1) return -1; r[0] = (ss_range){(uintptr_t)g_cmdwin, g_cmdwin_top}; return 1; }
+// (save states end)
 static size_t hostseg_size(const cmd_t *o, int empty_pool, size_t want) {
     (void)o; if (empty_pool) return HOSTSEG_SZ;   // PEANUTS: #807, the small grants outside a recording take a room (cmdarena_grant)
     return want + 16 > HOSTSEG_SZ ? (want + 16 + 0xfff) & ~(size_t)0xfff : HOSTSEG_SZ;   // 16: room for the next JUMP (want holds OP_RESERVE already, this is slack for the alignment)
@@ -1610,7 +1630,7 @@ static uint8_t *hostseg_take(const cmd_t *o, size_t n) {
         if (g_hostseg[i].busy && g_hostseg[i].n == n && !g_hostseg[i].org_lo && !g_hostseg[i].org_hi && g_hostseg[i].frame + 8 < f) {
             g_hostseg[i] = (hostseg_t){ g_hostseg[i].mem, n, f, 1, lo, hi }; m = g_hostseg[i].mem;
         }
-    if (!m && g_hostseg_bytes + n <= HOSTSEG_CAP && (m = malloc(n))) {
+    if (!m && g_hostseg_bytes + n <= HOSTSEG_CAP && (m = cmdwin_take(n))) {
         if (g_nhostseg == g_caphostseg) { g_caphostseg = g_caphostseg ? g_caphostseg * 2 : 64; g_hostseg = realloc(g_hostseg, sizeof *g_hostseg * (size_t)g_caphostseg); }
         g_hostseg[g_nhostseg++] = (hostseg_t){ m, n, f, 1, lo, hi, cb }; g_hostseg_bytes += n;
     }
@@ -1627,12 +1647,14 @@ static uint8_t *hostseg_take(const cmd_t *o, size_t n) {
 // reserved whole at its grant, so a recording ended on another thread than its grant's only keeps its whole room. The counts in the log line: grants whose command buffer was initialized again since its last recording (no write
 // pointer: Odyssey's case, every grant), and rooms whose tail went back
 static __thread nvn_cmdarena t_cmdarena; static atomic_int g_cmdarena_on; static unsigned g_cmdarena_chunks, g_cmdarena_grants, g_cmdarena_fresh; static atomic_uint g_cmdarena_back;
+static void cmdarena_mine(void) { static __thread unsigned gen; unsigned g = atomic_load_explicit(&g_cmdarena_gen, memory_order_relaxed); if (gen != g) { gen = g; memset(&t_cmdarena, 0, sizeof t_cmdarena); } }   // Save states: rooms of before a loaded state are not handed out again
 static uint8_t *cmdarena_room(void) {   // NULL at the cap
+    cmdarena_mine();
     int lane = nvn_cmdarena_lane_pick(&t_cmdarena);
     uint8_t *p = nvn_cmdarena_take(&t_cmdarena, lane, HOSTSEG_SMALL), *m = NULL;
     if (p) return p;
     pthread_mutex_lock(&g_hostseg_mu);
-    if (g_hostseg_bytes + HOSTSEG_SZ <= HOSTSEG_CAP && (m = malloc(HOSTSEG_SZ))) { g_hostseg_bytes += HOSTSEG_SZ; g_cmdarena_chunks++; }
+    if (g_hostseg_bytes + HOSTSEG_SZ <= HOSTSEG_CAP && (m = cmdwin_take(HOSTSEG_SZ))) { g_hostseg_bytes += HOSTSEG_SZ; g_cmdarena_chunks++; }
     unsigned k = g_cmdarena_chunks; uint64_t bytes = g_hostseg_bytes;
     pthread_mutex_unlock(&g_hostseg_mu);
     if (!m) return NULL;
@@ -1650,6 +1672,7 @@ static void cmdarena_grant(cmd_t *o) {
 // EndRecording: a recording that ended in the room handed out last gives the room's tail back, and its command buffer's segment ends at the END
 static void cmdarena_end(cmd_t *o) {
     if (!atomic_load_explicit(&g_cmdarena_on, memory_order_relaxed)) return;
+    cmdarena_mine();
     if (nvn_cmdarena_end(&t_cmdarena, o->cur, o->end)) { o->end = o->cur; atomic_fetch_add_explicit(&g_cmdarena_back, 1, memory_order_relaxed);
         __atomic_store_n(&o->mem_size, (uint64_t)(o->begin ? o->used : 0), __ATOMIC_RELAXED); }   // the segment now ends here: GetCommandMemorySize stays used + free (free is 0)
 }
@@ -1657,6 +1680,7 @@ static void cmdarena_end(cmd_t *o) {
 // segment allowed): a new room right where the tail went back, if nothing took it meanwhile. 1: done
 static int cmdarena_reopen(cmd_t *o) {
     if (!atomic_load_explicit(&g_cmdarena_on, memory_order_relaxed) || o->recording != 2 || !o->cur || o->cur != o->end) return 0;
+    cmdarena_mine();
     int lane = nvn_cmdarena_lane_at(&t_cmdarena, o->end);
     uint8_t *p = lane >= 0 ? nvn_cmdarena_take(&t_cmdarena, lane, HOSTSEG_SMALL) : NULL;
     if (p) cmd_new_segment(o, p, HOSTSEG_SMALL);
@@ -1919,6 +1943,14 @@ NVN(nvnCommandBufferSetDepthRange, void, NVNcommandBuffer *c, float n, float f) 
 // The copy is the host's, one per program serial (ps_bind), and the record is 16 bytes: a copy inside the record took the game's command memory, and DRAGON QUEST XI S's
 // pipeline command buffer, a fixed block whose memory callback asserts, ran out ("PSO CommandMemory OOM Event")
 static pthread_mutex_t g_ps_mu = PTHREAD_MUTEX_INITIALIZER; static plat_ptrmap_t *g_ps; static prog_snap_chunk *g_ps_chunks; static unsigned g_ps_n;
+// Save states: the copies' chunks come from the range at a fixed address, as records in the game's memory name them. (Out of room there: nvn_prog_snap_new's own, and such states load in the same run only)
+static int g_ps_out;
+static void ps_chunk_lent(void) {   // g_ps_mu held
+    if (g_ps_out || (g_ps_chunks && g_ps_chunks->n < PROG_SNAP_CHUNK)) return;
+    pthread_mutex_lock(&g_hostseg_mu); prog_snap_chunk *c = (prog_snap_chunk *)cmdwin_take(sizeof *c); int in = cmdwin_has(c); pthread_mutex_unlock(&g_hostseg_mu);
+    if (!in) { free(c); g_ps_out = 1; return; }
+    memset(c, 0, sizeof *c); c->next = g_ps_chunks; g_ps_chunks = c;
+}
 static const prog_t *ps_bind(const prog_t *g) {
     if (!g || g->magic != PROG_MAGIC) return g;
     uint8_t key[6][8]; uint8_t ok = pk_copy(g, key); const uint8_t (*kp)[8] = ok ? (const uint8_t (*)[8])key : NULL;
@@ -1926,6 +1958,7 @@ static const prog_t *ps_bind(const prog_t *g) {
     if (!g_ps) g_ps = plat_ptrmap_create();
     prog_snap_t *s = (prog_snap_t *)plat_ptrmap_get(g_ps, pk_id(g)); unsigned n = 0;
     if (!s || !nvn_prog_snap_same(s, g, kp, ok)) {
+        if (dm_ss_on()) ps_chunk_lent();   // Save states
         if ((s = nvn_prog_snap_new(&g_ps_chunks))) { nvn_prog_snap(s, g, kp, ok); plat_ptrmap_set(g_ps, pk_id(g), s); n = ++g_ps_n; }
     }
     pthread_mutex_unlock(&g_ps_mu);
@@ -2376,7 +2409,8 @@ NVN(nvnWindowAcquireTexture, NVNwindowAcquireTextureResult, NVNwindow *w, NVNsyn
     win_t *o = (win_t *)w;
     *idx = o->ntex ? o->next++ % o->ntex : 0;
     // Vsync blocks here (real-device NVN: when all textures in the swapchain are waiting for display, wait for the next one to be released), not in present -- the game often calls present while holding a lock
-    uint64_t at = *idx < 4 ? o->avail[*idx] : 0, now = dm_detclock_enabled() ? guest_ns() : now_ns(), wait = at > now ? at - now : 0, pace_ns = 0;
+    uint64_t at = *idx < 4 ? o->avail[*idx] : 0, now = dm_detclock_enabled() ? guest_ns() : now_ns(); if (dm_ss_on() && at > now + 1000000000ull) at = 0;   // Save states: from a save state of before the device was started
+    uint64_t wait = at > now ? at - now : 0, pace_ns = 0;
     if (!dm_detclock_enabled()) {   // Register the acquire thread as a time-constraint thread (no longer registered only when it "arrived early": it must also declare itself when it is constantly behind in the hot state)
         static uint64_t rt_period; uint64_t period = present_period(o), rtp = rt_period_ns(o, period);
         if (rtp && rt_period != rtp) { rt_period = rtp; set_time_constraint(rtp); }
@@ -3088,6 +3122,7 @@ NVN(nvnQueuePresentTexture, void, NVNqueue *q, NVNwindow *w, int idx) {
     // PEANUTS: DM_VK_PACE_PANEL: the slots are whole refreshes of the panel as measured, not sixtieths of a second on the host's clock (an AYN Thor's panel runs at
     // 59.83 Hz: the game outran it and waited about 24 ms in an acquire every few seconds). Only when the game may go on changes: the period it is told stays
     g_pace_nominal = period; if (!dm_detclock_enabled()) period = vka_panel_tick(period); g_pace_tick = period;
+    if (dm_ss_on() && o->pace > now + 1000000000ull) o->pace = 0;   // Save states: from a save state of before the device was started
     nvn_pacer pc = {o->pace};
     uint64_t slot = now + nvn_pace(&pc, now, period);
     o->pace = pc.target;
@@ -3244,24 +3279,40 @@ static pthread_mutex_t g_vp_mu = PTHREAD_MUTEX_INITIALIZER;
 static _Atomic int g_vp_count;   // PEANUTS: lock-free sparse pool count for fast-path lookups
 static _Atomic uint64_t g_vp_gen;   // bumped per mapping request
 static struct vpool *vpool_of(const pool_t *o) { return o->vp; }
-static uint8_t *vpool_reserve(pool_t *o) {   // → the reserved range, or NULL
+// Save states (from SwitchUNative, MIT): on Android the ranges lie in a window of their own, so a save state of another run finds its addresses free (nvn_ss_after). Below every other fixed address
+// (hle_savestate.c) and what the kernel hands out
+#define VP_LO 0x0800000000ull
+#define VP_HI 0x3700000000ull
+static int vp_fixed(uint64_t a, uint64_t n) { return PLAT_ANDROID && a >= VP_LO && a + n <= VP_HI; }
+static void *vpool_room(uint64_t at, uint64_t len) {   // at 0: the first gap that holds it; NULL: none. Caller holds g_vp_mu
+#if PLAT_ANDROID
+    if (!dm_ss_on()) return NULL;
+    if (!at) { at = VP_LO; for (int i = 0; i < g_nvp; i++) { uint64_t b = (uint64_t)(uintptr_t)g_vp[i]->base; if (b < VP_LO) continue; if (b >= VP_HI || at + len + 0x10000 <= b) break; at = (b + g_vp[i]->len + 0x1ffff) & ~0xffffull; } }
+    return vp_fixed(at, len) ? plat_map_at(at, len, PROT_NONE) : NULL;
+#else
+    (void)at; (void)len; return NULL;
+#endif
+}
+static uint8_t *vpool_reserve_at(pool_t *o, uint64_t at) {   // → the reserved range, or NULL (at: exactly there)
+// (save states end)
     if (!(o->flags & 0x200)) return NULL;
     uint64_t len = o->size < (64ull << 30) ? o->size : 64ull << 30;
     len = (len + (uint64_t)getpagesize() - 1) & ~((uint64_t)getpagesize() - 1);
-    void *a = mmap(NULL, len, PROT_NONE, MAP_ANON | MAP_PRIVATE, -1, 0);
-    if (a == MAP_FAILED) { LOG("[RED] virtual pool %p: cannot reserve %#llx bytes of address space (errno %d)", (const void *)o, (unsigned long long)len, errno); return NULL; }
+    pthread_mutex_lock(&g_vp_mu); void *a = vpool_room(at, len); if (!a && at) { pthread_mutex_unlock(&g_vp_mu); return NULL; }   // Save states
+    if (!a) a = mmap(NULL, len, PROT_NONE, MAP_ANON | MAP_PRIVATE, -1, 0);
+    if (a == MAP_FAILED) { pthread_mutex_unlock(&g_vp_mu); LOG("[RED] virtual pool %p: cannot reserve %#llx bytes of address space (errno %d)", (const void *)o, (unsigned long long)len, errno); return NULL; }
     struct vpool *v = calloc(1, sizeof *v);
     if (!v || !(v->pt = calloc((o->size + (2u << 20) - 1) >> 21, sizeof *v->pt))) die("sparse pool allocation failed");
-    v->pool = o; v->base = a; v->len = len; v->size = o->size;
-    pthread_mutex_lock(&g_vp_mu);
+    v->pool = o; v->base = a; v->len = len; v->size = o->size;   // (under g_vp_mu since the address was chosen: SwitchUNative)
     if (g_nvp == g_cvp && !(g_vp = realloc(g_vp, (g_cvp = g_cvp ? 2 * g_cvp : 64) * sizeof *g_vp))) die("sparse pool table allocation failed");
-    int at = g_nvp; while (at > 0 && g_vp[at - 1]->base > v->base) at--;   // (kept sorted by base: vpool_at's binary search)
-    memmove(&g_vp[at + 1], &g_vp[at], (size_t)(g_nvp - at) * sizeof *g_vp); g_vp[at] = v; g_nvp++; atomic_store_explicit(&g_vp_count, g_nvp, memory_order_release); o->vp = v;   // PEANUTS: g_vp_count
+    int vi = g_nvp; while (vi > 0 && g_vp[vi - 1]->base > v->base) vi--;   // (kept sorted by base: vpool_at's binary search)
+    memmove(&g_vp[vi + 1], &g_vp[vi], (size_t)(g_nvp - vi) * sizeof *g_vp); g_vp[vi] = v; g_nvp++; atomic_store_explicit(&g_vp_count, g_nvp, memory_order_release); o->vp = v;   // PEANUTS: g_vp_count
     o->vmode = o->size > DM_GAME_APP_POOL ? 2 : 0;
     pthread_mutex_unlock(&g_vp_mu);
     if (o->vmode == 2) LOG("[nvn] virtual pool %p (%#llx bytes, flags %#x): sparse, own address range %p+%#llx, physical pages are remapped into it", (const void *)o, (unsigned long long)o->size, o->flags, a, (unsigned long long)len);
     return a;
 }
+static uint8_t *vpool_reserve(pool_t *o) { return vpool_reserve_at(o, 0); }   // Save states
 static void vpool_drop(pool_t *o) {   // caller holds g_vp_mu
     struct vpool *v = o->vp; if (!v) return;
     for (int k = 0; k < v->nrun; k++) mtl_pool_del(v->base + v->run[k].lo);
@@ -4176,3 +4227,133 @@ int nvn_host_signal_sync(void *nvnsync) {
     o->fence = 0; o->fenced = 1; return 0;
 }
 NVN(nvnTextureFlushTexels, void, const NVNtexture *t, const NVNtextureView *v, const NVNcopyRegion *r) { (void)t; (void)v; (void)r; }   // unified memory + dirty page tracking: nothing to flush
+
+#ifdef NX_SAVESTATES
+// Save states (from SwitchUNative, MIT) (dm/host/hle_savestate.c): the tables kept beside the game's NVN objects. Every game thread is stopped and the GPU is idle for all of these
+typedef struct { const pool_t *p; uint64_t gen; pool_t o; } ss_pool;
+typedef struct { uint64_t id; prog_keys_t k; } ss_pk;   // a program's stage keys, by its serial (what they are made from may be gone)
+typedef struct { const pool_t *p; uint64_t base, len, size, top; int first, n; } ss_vp;   // a sparse virtual pool: its range, and its mappings in ss_nvn.vm
+typedef struct { uint64_t v, ph, n; } ss_vm;                                              // [v, v+n) of the pool is the memory at ph
+struct ss_nvn { int nvp, nvm; ss_vp *vp; ss_vm *vm; nvn_dpool_tab tpt, spt; int lim[NVN_NDPOOL]; int np; ss_pool *p; size_t nft, nfl; flush_tex *ft; fl_span *fl; int nseg; hostseg_t *seg; size_t wtop; uint64_t segb; int rooms; int nrun; uint64_t (*run)[2]; int npk; ss_pk *pk; int foreign; int nbuf; nvn_bufreg_ent *buf; int nps; uint64_t (*ps)[2]; prog_snap_chunk *psc; unsigned psn; int psout; };   // buf: the buffer objects; ps: the program copies records name, by serial; psc: their newest chunk
+#if PLAT_ANDROID
+int vka_mem_placed_runs(uint64_t (*v)[2], int max);
+#else
+static int vka_mem_placed_runs(uint64_t (*v)[2], int max) { (void)v; (void)max; return 0; }
+#endif
+void nvn_ss_free(struct ss_nvn *o) {
+    if (!o) return;
+    free(o->p); free(o->ft); free(o->fl); free(o->seg); free(o->run); free(o->pk); free(o->vp); free(o->vm); free(o->buf); free(o->ps); free(o);
+}
+static int ss_pools(ss_pool **out) {   // the live pools
+    pthread_mutex_lock(&g_pl_mu); ss_pool *v = calloc((size_t)g_cpl + 1, sizeof *v); int n = 0;
+    for (uint32_t i = 0; v && i < g_cpl; i++) if (g_pl[i].p && g_pl[i].p != (const pool_t *)1) { v[n].p = g_pl[i].p; v[n].gen = g_pl[i].gen; v[n].o = *g_pl[i].p; n++; }
+    pthread_mutex_unlock(&g_pl_mu); *out = v; return n;
+}
+static int ss_vpools(struct ss_nvn *o) {   // the sparse pools' page tables, as runs of pages that follow each other on both sides
+    pthread_mutex_lock(&g_vp_mu); int cap = 0, ok = (o->vp = calloc((size_t)g_nvp + 1, sizeof *o->vp)) != NULL;
+    for (int i = 0; ok && i < g_nvp; i++) {
+        const struct vpool *v = g_vp[i]; ss_vp *d = &o->vp[o->nvp++]; *d = (ss_vp){v->pool, (uint64_t)(uintptr_t)v->base, v->len, v->size, v->top, o->nvm, 0}; ss_vm *m = NULL;
+        for (uint64_t l = 0; ok && l < (v->size + (2u << 20) - 1) >> 21; l++) if (v->pt[l]) for (uint64_t e = 0; e < VPT_LEAF; e++) {
+            uint64_t ph = (uint64_t)(uintptr_t)v->pt[l][e].phys, at = (l << 21) + (e << 12); if (!ph) { m = NULL; continue; }
+            if (m && m->v + m->n == at && m->ph + m->n == ph) { m->n += 0x1000; continue; }
+            if (o->nvm == cap) { ss_vm *q = realloc(o->vm, (size_t)(cap = cap ? cap * 2 : 1024) * sizeof *q); if (!q) { ok = 0; break; } o->vm = q; }
+            m = &o->vm[o->nvm++]; *m = (ss_vm){at, ph, 0x1000}; d->n++;
+        }
+    }
+    if (ok && !o->vm) ok = (o->vm = malloc(1)) != NULL;
+    pthread_mutex_unlock(&g_vp_mu); return ok;
+}
+static void ss_vpt_sync(struct vpool *v, const ss_vm *m, int n) {   // v maps what m says; only pages that change take a new generation, so only textures over them are read again
+    uint64_t gen = atomic_fetch_add(&g_vp_gen, 1) + 1; int k = 0;
+    for (uint64_t l = 0; l < (v->size + (2u << 20) - 1) >> 21; l++) {
+        uint64_t lo = l << 21; while (k < n && m[k].v + m[k].n <= lo) k++;
+        if (!v->pt[l]) { if (k == n || m[k].v >= lo + (2u << 20)) continue; if (!(v->pt[l] = calloc(VPT_LEAF, sizeof **v->pt))) die("sparse pool page table allocation failed"); }
+        int j = k; for (uint64_t e = 0; e < VPT_LEAF; e++) { uint64_t at = lo + (e << 12); while (j < n && m[j].v + m[j].n <= at) j++;
+            const uint8_t *ph = j < n && m[j].v <= at ? (const uint8_t *)(uintptr_t)(m[j].ph + (at - m[j].v)) : NULL; if (v->pt[l][e].phys != ph) v->pt[l][e] = (vpte){ph, gen}; }
+    }
+}
+struct ss_nvn *nvn_ss_save(void) {
+    struct ss_nvn *o = calloc(1, sizeof *o); if (!o) return NULL;
+    pthread_mutex_lock(&g_dpool_mu); o->tpt = g_tpt; o->spt = g_spt; memcpy(o->lim, g_texpool_lim, sizeof o->lim); pthread_mutex_unlock(&g_dpool_mu);
+    o->np = ss_pools(&o->p);
+    pthread_mutex_lock(&g_ft_mu); o->nft = g_nft; o->ft = malloc(g_nft * sizeof *o->ft + 1); if (o->ft) memcpy(o->ft, g_ft, g_nft * sizeof *o->ft); pthread_mutex_unlock(&g_ft_mu);
+    pthread_mutex_lock(&g_fl_mu); o->nfl = g_nfl; o->fl = malloc(g_nfl * sizeof *o->fl + 1); if (o->fl) memcpy(o->fl, g_fl, g_nfl * sizeof *o->fl); pthread_mutex_unlock(&g_fl_mu);
+    pthread_mutex_lock(&g_hostseg_mu); o->nseg = g_nhostseg; o->seg = malloc((size_t)g_nhostseg * sizeof *o->seg + 1); o->wtop = g_cmdwin_top; o->segb = g_hostseg_bytes; o->rooms = atomic_load(&g_cmdarena_on); int bad = !o->seg || !o->p || !o->ft || !o->fl;
+    if (!bad) memcpy(o->seg, g_hostseg, (size_t)g_nhostseg * sizeof *o->seg);
+    pthread_mutex_unlock(&g_hostseg_mu);
+    int mr = vka_mem_placed_runs(NULL, 0) + 256; o->run = malloc((size_t)mr * sizeof *o->run); if (!o->run) bad = 1; else { o->nrun = vka_mem_placed_runs(o->run, mr); if (o->nrun > mr) o->nrun = mr; }
+    pthread_mutex_lock(&g_pk_mu); size_t np = g_pk ? plat_ptrmap_list(g_pk, NULL, NULL, 0) : 0; const void **pi = malloc((np + 1) * sizeof *pi); void **pv = malloc((np + 1) * sizeof *pv); o->pk = malloc((np + 1) * sizeof *o->pk);
+    if (!pi || !pv || !o->pk) bad = 1; else { if (np) np = plat_ptrmap_list(g_pk, pi, pv, np); for (size_t i = 0; i < np; i++) { o->pk[i].id = (uint64_t)(uintptr_t)pi[i]; o->pk[i].k = *(prog_keys_t *)pv[i]; } o->npk = (int)np; }
+    pthread_mutex_unlock(&g_pk_mu); free(pi); free(pv);
+    pthread_mutex_lock(&g_bufreg_mu); o->nbuf = g_bufreg.n; if (!(o->buf = malloc((size_t)g_bufreg.n * sizeof *o->buf + 1))) bad = 1; else if (g_bufreg.n) memcpy(o->buf, g_bufreg.e, (size_t)g_bufreg.n * sizeof *o->buf); pthread_mutex_unlock(&g_bufreg_mu);
+    pthread_mutex_lock(&g_ps_mu); np = g_ps ? plat_ptrmap_list(g_ps, NULL, NULL, 0) : 0; pi = malloc((np + 1) * sizeof *pi); pv = malloc((np + 1) * sizeof *pv); o->ps = malloc((np + 1) * sizeof *o->ps); o->psc = g_ps_chunks; o->psn = g_ps_n; o->psout = g_ps_out;
+    if (!pi || !pv || !o->ps) bad = 1; else { if (np) np = plat_ptrmap_list(g_ps, pi, pv, np); for (size_t i = 0; i < np; i++) { o->ps[i][0] = (uint64_t)(uintptr_t)pi[i]; o->ps[i][1] = (uint64_t)(uintptr_t)pv[i]; } o->nps = (int)np; }
+    pthread_mutex_unlock(&g_ps_mu); free(pi); free(pv);
+    if (bad || !ss_vpools(o)) { nvn_ss_free(o); return NULL; }
+    int virt = 0; for (int i = 0; i < o->np; i++) virt += o->p[i].o.vp != NULL;
+    LOG("save state: %d memory pools (%d virtual), %d texture and %d sampler descriptor pools, %zu textures waiting for CPU data, %zu KB of lent command memory", o->np, virt, g_tpt.n, g_spt.n, o->nft, o->wtop >> 10);
+    return o;
+}
+int nvn_ss_bound(const struct ss_nvn *o) {   // what of it only this run can put back: lent command memory and virtual pools
+    int n = (o->rooms && !o->wtop) + o->psout; for (int i = 0; i < o->nseg; i++) n += o->seg[i].busy && !cmdwin_has(o->seg[i].mem); for (int i = 0; i < o->nvp; i++) n += !vp_fixed(o->vp[i].base, o->vp[i].len); return n;
+}
+void nvn_ss_io(ss_ar *a, struct ss_nvn **pp) {
+    struct ss_nvn *o = *pp; if (a->rd) { o = *pp = calloc(1, sizeof *o); if (!o) { a->bad = 1; return; } }
+    ss_io(a, o, sizeof *o); if (a->rd) { o->vp = NULL; o->vm = NULL; o->p = NULL; o->ft = NULL; o->fl = NULL; o->seg = NULL; o->run = NULL; o->pk = NULL; o->buf = NULL; o->ps = NULL; if (a->bad) { memset(o, 0, sizeof *o); return; } }
+    ss_arr(a, &o->p, (size_t)o->np * sizeof *o->p); ss_arr(a, &o->ft, o->nft * sizeof *o->ft); ss_arr(a, &o->fl, o->nfl * sizeof *o->fl); ss_arr(a, &o->seg, (size_t)o->nseg * sizeof *o->seg);
+    ss_arr(a, &o->vp, (size_t)o->nvp * sizeof *o->vp); ss_arr(a, &o->vm, (size_t)o->nvm * sizeof *o->vm);
+    ss_arr(a, &o->run, (size_t)o->nrun * sizeof *o->run); ss_arr(a, &o->pk, (size_t)o->npk * sizeof *o->pk);
+    ss_arr(a, &o->buf, (size_t)o->nbuf * sizeof *o->buf); ss_arr(a, &o->ps, (size_t)o->nps * sizeof *o->ps);
+}
+void nvn_ss_foreign(struct ss_nvn *o, int on) { o->foreign = on; }   // the state is of another run: its pools' numbers mean nothing here
+static const ss_pool *ss_pool_in(const ss_pool *v, int n, const ss_pool *p) { for (int i = 0; i < n; i++) if (v[i].p == p->p && v[i].gen == p->gen) return &v[i]; return NULL; }
+static int ss_kept(const ss_pool *v, int n, const ss_pool *p) { const ss_pool *q = ss_pool_in(v, n, p); return q && q->o.vp == p->o.vp && q->o.vmode == p->o.vmode; }
+int nvn_ss_before(const struct ss_nvn *o, char *why, size_t nwhy) {   // guest memory still as it is now: pools made since the state go. 0: the state cannot be put back, nothing changed
+    ss_pool *c; int nc = ss_pools(&c), gone = 0, made = 0, virt = 0; if (!c) { snprintf(why, nwhy, "no memory"); return 0; }
+    for (int i = 0; i < o->np; i++) if (!ss_kept(c, nc, &o->p[i])) { made++; if (o->p[i].o.vp) for (int k = 0; k < o->nvp; k++) virt += o->vp[k].p == o->p[i].p && !vp_fixed(o->vp[k].base, o->vp[k].len); }   // (its addresses cannot be had again)
+    if (virt) { snprintf(why, nwhy, "%d virtual memory pools changed", virt); free(c); return 0; }
+    pthread_mutex_lock(&g_hostseg_mu); int win = !o->wtop || cmdwin_open(); pthread_mutex_unlock(&g_hostseg_mu); if (!win) { snprintf(why, nwhy, "there is no room for the game's command memory"); free(c); return 0; }
+    for (int i = 0; i < nc; i++) if (!ss_kept(o->p, o->np, &c[i])) { gone++; h_nvnMemoryPoolFinalize((NVNmemoryPool *)c[i].p); }
+    if (gone || made) LOG("save state: memory pools: %d made since go, %d come back", gone, made);
+    free(c); return 1;
+}
+void nvn_ss_after(const struct ss_nvn *o) {   // guest memory put back
+    ss_pool *c; int nc = ss_pools(&c);
+    for (int i = 0; c && i < o->np; i++) if (!ss_pool_in(c, nc, &o->p[i])) {
+        pool_t *p = (pool_t *)o->p[i].p; pool_builder_t b = {.mem = o->p[i].o.mem, .size = o->p[i].o.size, .flags = o->p[i].o.flags};
+        const ss_vp *vp = NULL; for (int k = 0; o->p[i].o.vp && k < o->nvp; k++) if (o->vp[k].p == o->p[i].p) vp = &o->vp[k];
+        if (vp) {   // a sparse one: its range at its addresses (the window is ours alone, and what lay there has gone); its mappings below
+            *p = o->p[i].o; p->vp = NULL; p->mem = NULL; pthread_mutex_lock(&g_pl_mu); pl_put(p, (g_plgen = ss_gen_next(g_plgen))); pthread_mutex_unlock(&g_pl_mu);
+            if (!(p->mem = vpool_reserve_at(p, vp->base))) die("save state: the address range of a virtual memory pool is taken"); p->vmode = o->p[i].o.vmode; continue;
+        }
+        if (o->p[i].o.flags & 0x200) {   // a virtual pool that stands for a whole physical one: its storage is that pool's, so only the object and its number
+            *p = o->p[i].o; pthread_mutex_lock(&g_pl_mu); pl_put(p, (g_plgen = ss_gen_next(g_plgen))); pthread_mutex_unlock(&g_pl_mu); continue;
+        }
+        h_nvnMemoryPoolInitialize((NVNmemoryPool *)p, (const NVNmemoryPoolBuilder *)&b);
+    }
+    free(c); int nr = 0;
+    pthread_mutex_lock(&g_vp_mu); for (int i = 0; i < o->nvp; i++) { struct vpool *v = o->vp[i].p->vp; if (v) { ss_vpt_sync(v, o->vm + o->vp[i].first, o->vp[i].n); v->top = o->vp[i].top; } } pthread_mutex_unlock(&g_vp_mu);
+    for (int i = 0; i < o->np; i++) if (!(o->p[i].o.flags & 0x200)) {   // what the GPU had been given of each pool (its buffers are there already: nothing else would ask for it)
+        uint64_t a = (uint64_t)(uintptr_t)o->p[i].o.mem, e = a + o->p[i].o.size; int lo = 0, hi = o->nrun; while (lo < hi) { int m = (lo + hi) / 2; if (o->run[m][1] <= a) lo = m + 1; else hi = m; }
+        for (; lo < o->nrun && o->run[lo][0] < e; lo++) { uint64_t x = o->run[lo][0] > a ? o->run[lo][0] : a, y = o->run[lo][1] < e ? o->run[lo][1] : e; mtl_pool_need((const void *)(uintptr_t)x, y - x, "a save state"); nr++; }
+    }
+    LOG("save state: %d placed ranges of the pools asked for again", nr);
+    pthread_mutex_lock(&g_dpool_mu); g_tpt = o->tpt; g_spt = o->spt; memcpy(g_texpool_lim, o->lim, sizeof o->lim); pthread_mutex_unlock(&g_dpool_mu);
+    pthread_mutex_lock(&g_fl_mu); if (g_cfl < o->nfl) { fl_span *q = realloc(g_fl, o->nfl * sizeof *q); if (q) { g_fl = q; g_cfl = o->nfl; } } if (g_cfl >= o->nfl) { memcpy(g_fl, o->fl, o->nfl * sizeof *o->fl); g_nfl = o->nfl; } pthread_mutex_unlock(&g_fl_mu);
+    pthread_mutex_lock(&g_ft_mu); vksx_clear(&g_ftix); if (g_cft < o->nft) { if (!(g_ft = realloc(g_ft, o->nft * sizeof *g_ft)) || !(g_ftbits = realloc(g_ftbits, (o->nft + 63) / 64 * sizeof *g_ftbits))) die("save state: no memory"); g_cft = o->nft; }
+    if (g_cft >= o->nft) { memcpy(g_ft, o->ft, o->nft * sizeof *o->ft); g_nft = o->nft; for (size_t i = 0; i < g_nft; i++) { g_ft[i].span = nvn_dirty_span(g_ft[i].mem, g_ft[i].size); vksx_insert(&g_ftix, (uint32_t)i, ft_lo(i), ft_lo(i) + g_ft[i].size); } } pthread_mutex_unlock(&g_ft_mu);
+    for (int i = 0; i < o->npk; i++) { prog_keys_t *k; pthread_mutex_lock(&g_pk_mu); if (!g_pk) g_pk = plat_ptrmap_create(); if (!(k = (prog_keys_t *)plat_ptrmap_get(g_pk, (const void *)(uintptr_t)o->pk[i].id)) && (k = calloc(1, sizeof *k))) plat_ptrmap_set(g_pk, (const void *)(uintptr_t)o->pk[i].id, k); if (k) *k = o->pk[i].k; pthread_mutex_unlock(&g_pk_mu); }
+    pthread_mutex_lock(&g_bufreg_mu); free(g_bufreg.e); free(g_bufreg.by.keys); free(g_bufreg.by.vals); g_bufreg = (nvn_bufreg){0};
+    for (int i = 0; i < o->nbuf; i++) nvn_bufreg_put(&g_bufreg, (const void *)(uintptr_t)o->buf[i].obj, o->buf[i].addr, o->buf[i].size);
+    atomic_fetch_add_explicit(&g_bufreg_gen, 1, memory_order_release); pthread_mutex_unlock(&g_bufreg_mu);
+    pthread_mutex_lock(&g_ps_mu); g_ps = plat_ptrmap_create(); for (int i = 0; i < o->nps; i++) plat_ptrmap_set(g_ps, (const void *)(uintptr_t)o->ps[i][0], (void *)(uintptr_t)o->ps[i][1]);   // (the map of before stays behind: a copy made since the state names memory that is the state's now)
+    g_ps_chunks = o->psc; g_ps_n = o->psn; g_ps_out = o->psout; pthread_mutex_unlock(&g_ps_mu);
+    for (unsigned i = 0; i < SYNC_POLL_SLOTS; i++) atomic_store(&g_sync_poll[i].s, 0);
+    pthread_mutex_lock(&g_hostseg_mu);
+    if (o->nseg > g_caphostseg) { hostseg_t *q = realloc(g_hostseg, sizeof *q * (size_t)o->nseg); if (!q) die("save state: no memory"); g_hostseg = q; g_caphostseg = o->nseg; }   // (their contents came with the memory)
+    g_nhostseg = 0; for (int i = 0; i < o->nseg; i++) if (cmdwin_has(o->seg[i].mem)) { g_hostseg[g_nhostseg] = o->seg[i]; g_hostseg[g_nhostseg++].frame = dm_nvn_frame_count(); }
+    g_cmdwin_top = o->wtop; g_hostseg_bytes = o->segb; atomic_store(&g_hostseg_any, g_nhostseg > 0); if (o->rooms) atomic_store(&g_cmdarena_on, 1); atomic_fetch_add(&g_cmdarena_gen, 1);
+    pthread_mutex_unlock(&g_hostseg_mu);
+}
+// (save states end)
+#endif

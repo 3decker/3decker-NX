@@ -1433,6 +1433,8 @@ uint64_t vka_mem_sink(void) {
 // The list changes only with the segment table (holes included: g_sg_gen) or the virtual pools' maps (nvn_sparse_gen), and the draws and the write logs ask for it several
 // times a frame: the last answer is kept per generation pair and max. The generations are read before the walk, so a change during it leaves a stale key and the next call walks again
 static int chunks_walk(uint64_t *lo, uint64_t *hi, uint64_t *bda, int max);
+// Save states: the placed ranges, for a save state (hle_nvn.c nvn_ss_*): pools it makes again get no new buffer, so they are placed by it. At most max into v; how many there are
+int vka_mem_placed_runs(uint64_t (*v)[2], int max) { pthread_rwlock_rdlock(&g_rw); int n = g_nsg; for (int i = 0; i < n && i < max; i++) { v[i][0] = g_sg[i].lo; v[i][1] = g_sg[i].hi; } pthread_rwlock_unlock(&g_rw); return n; }
 int vka_mem_chunks(uint64_t *lo, uint64_t *hi, uint64_t *bda, int max) {
     static pthread_mutex_t mu = PTHREAD_MUTEX_INITIALIZER;
     static struct { uint64_t sg, sp, *v; size_t cap; int max, n; } c = {.max = -1};
