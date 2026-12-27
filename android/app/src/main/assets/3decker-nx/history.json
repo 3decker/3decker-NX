@@ -3013,6 +3013,25 @@
  },
  "entries": [
   {
+   "id": "1.9.0-pikmin3-video-memoria",
+   "version": "1.9.0",
+   "date": "-",
+   "games": [
+    "0100F4C009322000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Se cerraba al empezar un vídeo en algunos teléfonos porque pedía demasiada memoria de una vez. Ahora pide menos.",
+    "pt": "Fechava ao começar um vídeo em alguns telefones porque pedia memória demais de uma vez. Agora pede menos.",
+    "en": "It closed when a movie started on some phones because it asked for too much memory at once. It now asks for less."
+   },
+   "area": "engine"
+  },
+  {
    "id": "1.9.0-mk1-dos-mandos",
    "version": "1.9.0",
    "date": "-",

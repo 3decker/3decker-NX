@@ -72,7 +72,7 @@ typedef struct {
     void *evc;                                   // the client's DecoderEvents: {input, output, format, error} EventType*, read at signal time as the SDK does (md_event)
     void *ev[4];                                 // the entries that were events at registration: used when the client's entry no longer is one (by Metroid Dread's second movie its struct had been overwritten and Start crashed signalling)
     int w, h, fmt_sent, started, in_eos;          // in_eos: an end-of-stream packet was sent; no input until Flush / Stop (h_movie_AcqIn)
-    uint8_t *in[MD_NIN]; int infree[MD_NIN], ninfree;                     // queue of free input indices
+    uint8_t *in[MD_NIN]; uint32_t incap; int infree[MD_NIN], ninfree;                     // queue of free input indices
     int inown[MD_NIN]; uint64_t instale[MD_NIN];                          // inown: acquired by the client and not sent yet; instale: when a Flush / Stop found it held (the client may still send it), 0 if not
     struct { int used, pic, cli, rnd; int64_t pts; uint32_t flags; uint8_t *frm; size_t cap, bytes; } out[MD_NOUT];   // pic: frm holds a decoded picture (audio: bytes of PCM); cli: acquired by the client and not released; rnd: written into the client's texture, waiting for the client's release (md_rendered); cap: bytes in frm
     int tex_rel;                                                          // the client released a slot written into its texture itself: rendered slots wait for its release (md_rendered)
@@ -161,16 +161,28 @@ static void md32_set_rect(void *md, const char *k, int l, int t, int r, int b) {
 static int md32_find_i32(const void *md, const char *k, int *v) { return G32.find_i32(md, md_low_key(k), v); }
 static int md32_find_buf(const void *md, const char *k, void **buf) { return G32.find_buf(md, md_low_key(k), buf); }   // 4 bytes written: the callers' *buf is NULL before
 // the input buffers, which the game fills: for a 32-bit game one mapping below 4 GB for all of a decoder's, kept for the next decoder
-static pthread_mutex_t g_in32mu = PTHREAD_MUTEX_INITIALIZER; static uint8_t *g_in32[MD_N32]; static int g_nin32;
-static void md_in_new(mdec_t *d) {
+// 3DECKER-NX: a sound decoder's buffers are 512 KB each there (a packet is a few KB), and a video decoder takes smaller ones, down to 1 MB, when the low 4 GB have no 16 MB in one piece left:
+// Pikmin 3 Deluxe's movie has both, its heap can take all but about 60 MB, and the second 16 MB ended the game with 12 MB still free in smaller ranges (reports #1556 #1661 #2239 #2422)
+extern void *(*dm_guest_low_try)(size_t);   // as dm_guest_low_map, NULL when there is no room
+static pthread_mutex_t g_in32mu = PTHREAD_MUTEX_INITIALIZER; static struct { uint8_t *p; uint32_t cap; } g_in32[MD_N32]; static int g_nin32;
+static void md_in_new(mdec_t *d, int sound) {
+    d->incap = MD_INCAP;
     if (!dm_guest_ptr4) { for (int i = 0; i < MD_NIN; i++) d->in[i] = malloc(MD_INCAP); return; }
-    pthread_mutex_lock(&g_in32mu); uint8_t *p = g_nin32 ? g_in32[--g_nin32] : NULL; pthread_mutex_unlock(&g_in32mu);
-    if (!p && !(p = dm_guest_low_map((size_t)MD_NIN * MD_INCAP))) die("movie: no room below 4 GB for the input buffers");
-    for (int i = 0; i < MD_NIN; i++) d->in[i] = p + (size_t)i * MD_INCAP;
+    uint32_t cap = sound ? MD_INCAP / 8 : MD_INCAP, least = sound ? cap : MD_INCAP / 4; uint8_t *p = NULL;
+    for (; !p; cap /= 2) {
+        pthread_mutex_lock(&g_in32mu);
+        for (int i = 0; i < g_nin32 && !p; i++) if (g_in32[i].cap == cap) { p = g_in32[i].p; g_in32[i] = g_in32[--g_nin32]; }
+        pthread_mutex_unlock(&g_in32mu);
+        if (!p) p = cap > least && dm_guest_low_try ? dm_guest_low_try((size_t)MD_NIN * cap) : dm_guest_low_map((size_t)MD_NIN * cap);
+        if (p) { d->incap = cap; break; }
+        if (cap <= least) die("movie: no room below 4 GB for the input buffers");
+    }
+    if (!sound && d->incap < MD_INCAP) LOG("[movie] input buffers of %u KB instead of %u KB: no larger piece is left below 4 GB", d->incap >> 10, MD_INCAP >> 10);
+    for (int i = 0; i < MD_NIN; i++) d->in[i] = p + (size_t)i * d->incap;
 }
 static void md_in_free(mdec_t *d) {
     if (!dm_guest_ptr4) { for (int i = 0; i < MD_NIN; i++) free(d->in[i]); return; }
-    pthread_mutex_lock(&g_in32mu); g_in32[g_nin32++] = d->in[0]; pthread_mutex_unlock(&g_in32mu);   // as many as decoders, MD_N32 at most
+    pthread_mutex_lock(&g_in32mu); g_in32[g_nin32].p = d->in[0]; g_in32[g_nin32++].cap = d->incap; pthread_mutex_unlock(&g_in32mu);   // as many as decoders, MD_N32 at most
 }
 static void md_syms(void) {
     if (G.signal) return;
@@ -639,7 +651,7 @@ static void md_pump(mdec_t *d) {
         pthread_mutex_unlock(&d->mu);
         int got = 0, avc = d->type == MD_TYPE_AVC;
         int eos = (pk.flags & 4) != 0;   // MediaCodec BUFFER_FLAG_END_OF_STREAM
-        if (eos && (pk.pts < 0 || (uint32_t)pk.size >= MD_INCAP)) pk.size = 0;   // Monster Hunter Rise ends a stream with time -1 and the whole input buffer (4 MB) as its length: no data (decoding it gave VideoToolbox -12909 and AudioToolbox -50); an end-of-stream packet as long as the whole buffer is the same, with a real time (from PR #36)
+        if (eos && (pk.pts < 0 || (uint32_t)pk.size >= d->incap)) pk.size = 0;   // Monster Hunter Rise ends a stream with time -1 and the whole input buffer (4 MB) as its length: no data (decoding it gave VideoToolbox -12909 and AudioToolbox -50); an end-of-stream packet as long as the whole buffer is the same, with a real time (from PR #36)
         // H.264 end of stream: this packet's output takes the first queued picture (jflush). Taking none put a black picture without the flag ahead of the last
         // `depth` pictures, a black flash before the movie's last frames. No picture carries the flag: CRI Sofdec2 (Catherine: Full Body) drops a picture flagged end-of-stream and then
         // waits for it for good, so every picture leaves as a frame of the movie and an output without one ends it, as for VP9 and Baseline streams whose end-of-stream packet has no data
@@ -691,7 +703,7 @@ HLE_FORCE("_ZN5movie7DecoderC1ENS_11DecoderTypeENS_19DecoderOutputFormatENS_11De
     // audio behind the next video packet, whose clock the player follows, ran dry: 86 pictures in 25 s, a black screen with a loading icon. With 16 (or 32) all 1,960 play at 30 fps.
     // A video slot is allocated when first used, so the 8 more cost a greedy player 24 MB of NV12 at 1080p (64 MB as RGBA)
     d->nout = !audio ? MD_NOUT_VIDEO : type == MD_TYPE_AAC ? MD_NOUT_AAC : MD_NOUT;
-    md_in_new(d); for (int i = 0; i < MD_NIN; i++) d->infree[i] = i;
+    md_in_new(d, audio); for (int i = 0; i < MD_NIN; i++) d->infree[i] = i;
     d->ninfree = MD_NIN;
     /*PEANUTS 75c1a8cf*/ pthread_mutex_init(&d->pkm, NULL); pthread_cond_init(&d->pkc, NULL);
     if (!audio) { if (pthread_create(&d->pk, NULL, md_pump_thread, d)) die("movie: failed to create the decoder's thread"); d->pk_on = 1; }
@@ -859,13 +871,13 @@ HLE_FORCE("_ZN5movie7Decoder23AcquireInputBufferIndexEPiS1_", "movie decoder: ac
 HLE_FORCE("_ZN5movie7Decoder14GetInputBufferEiPNS_6BufferE", "movie decoder: hand out an input buffer", int, h_movie_GetIn, void *self, int i, void *buf) {
     mdec_t *d = md_of(self); if (!d) return 0x1000;
     if (!buf || i < 0 || i >= MD_NIN) return 0x100b;
-    G.set_data(buf, d->in[i], MD_INCAP); G.set_range(buf, 0, (int)MD_INCAP);
+    G.set_data(buf, d->in[i], d->incap); G.set_range(buf, 0, (int)d->incap);
     return 0;
 }
 HLE_FORCE("_ZN5movie7Decoder24SendInputBufferForDecodeEiiilj", "movie decoder: send a packet for decoding (VP8 / VP9 with libvpx, AVC with VideoToolbox)", int, h_movie_SendIn,
           void *self, int i, int off, int size, int64_t pts, uint32_t flags) {
     mdec_t *d = md_of(self); if (!d) return 0x1000;
-    if (i < 0 || i >= MD_NIN || off < 0 || size < 0 || (uint32_t)off + (uint32_t)size > MD_INCAP) return 0x100b;
+    if (i < 0 || i >= MD_NIN || off < 0 || size < 0 || (uint32_t)off + (uint32_t)size > d->incap) return 0x100b;
     dm_host_mutex_lock(&d->mu);
     for (int k = 0; k < d->npend; k++) if (d->pend[k].in == i) { pthread_mutex_unlock(&d->mu); if (!d->red_dec++) LOG("[RED] movie: input index %d sent twice, the second packet is dropped (first case)", i); return 0x100b; }
     // PEANUTS: nxnative 637f3fa7

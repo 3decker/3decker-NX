@@ -426,6 +426,7 @@ uint64_t a32_thunk_call(uint64_t i, const uint64_t *x) {
 
 /* ---- the game's other threads (svc CreateThread / StartThread): their entries run through the a32 runtime ---- */
 static void *low_stack(size_t size);
+static void *low_try(size_t size);
 static void low_stack_free(void *stack, size_t size);
 static a32_low g_low;   /* the host's memory below 4 GB (a32_low.h) */
 static uint32_t low_reserve(uint32_t size);
@@ -943,8 +944,8 @@ void a32_app_preload(const char *dir, const char **names, int n) {
     guest_thread_enter_hook = thread_enter; guest_thread_dump_hook = thread_dump; guest_code_hook = code_pc;
     guest_thread_stack_hook = low_stack; guest_thread_stack_free_hook = low_stack_free;
     dm_guest_ptr4 = 1; dm_guest_code = guest_code;
-    extern void *(*dm_guest_low_alloc)(size_t), *(*dm_guest_low_map)(size_t); extern void (*dm_guest_low_free)(void *); extern void *(*dm_guest_entry_hook)(void (*)(void *));
-    dm_guest_low_alloc = guest_malloc; dm_guest_low_map = low_stack; dm_guest_low_free = guest_free; dm_guest_entry_hook = guest_entry;
+    extern void *(*dm_guest_low_alloc)(size_t), *(*dm_guest_low_map)(size_t), *(*dm_guest_low_try)(size_t); extern void (*dm_guest_low_free)(void *); extern void *(*dm_guest_entry_hook)(void (*)(void *));
+    dm_guest_low_alloc = guest_malloc; dm_guest_low_map = low_stack; dm_guest_low_try = low_try; dm_guest_low_free = guest_free; dm_guest_entry_hook = guest_entry;
     /* The largest that fits, up to the 2 GB a 32-bit game's heap region has on a console: a game sizes its heaps by what GetInfo says it has (Pikmin 3 Deluxe asks 0x60900000
        + 0x3400000; Luigi's Mansion 2 HD all of it, and needs more than 1,664 MB for the clips of its guide) */
     /* 3DECKER-NX: DM_A32_HEAP_MB=<MB> caps it for a test, so a phone with room for 2 GB starts as one with less does (an AYN Thor's 1,548 MB: reports 260, 263, 266) */
@@ -990,6 +991,7 @@ static void low_report(size_t asked) {
     for (int i = 0; i < ng && i < 8; i++) LOG("a32:   %#x-%#x (%u KB)", gap[i].lo, gap[i].hi, (gap[i].hi - gap[i].lo) >> 10);
 }
 static void low_stack_free(void *stack, size_t size) { a32_low_put(&g_low, stack, size); }
+static void *low_try(size_t size) { return a32_low_get(&g_low, size); }   /* 3DECKER-NX: hle_movie.c */
 static void *low_stack(size_t size) {
     void *p = a32_low_get(&g_low, size);
     if (!p) { low_report(size); die("a32: no room below 4 GB for a thread's stack"); }

@@ -15,6 +15,7 @@ static uint8_t *low; static size_t low_n;   // memory the 32-bit game can addres
 static void *low_get(size_t n) { void *p = low + low_n; low_n += (n + 15) & ~(size_t)15; assert(low_n <= 64u << 20); return p; }
 static int below(const void *p) { return (uintptr_t)p < 0x100000000ull; }
 void *(*dm_guest_low_alloc)(size_t) = low_get; void *(*dm_guest_low_map)(size_t) = low_get;
+static size_t largest = ~(size_t)0; static void *low_try(size_t n) { return n > largest ? NULL : low_get(n); } void *(*dm_guest_low_try)(size_t) = low_try;
 static void *code(const char *n) { return !strcmp(n, "_ZTVN5movie7DecoderE") ? (void *)(uintptr_t)0x1000 : NULL; }
 void *(*dm_guest_code)(const char *) = code;
 static void *signalled, *data; static size_t datacap; static int keys_low = 1, i32s;
@@ -75,11 +76,19 @@ int main(void) {
     for (int i = 0; i < 4; i++) { e[i] = low_get(64); ev[i] = (uint32_t)(uintptr_t)e[i]; }
     assert(!h_movie_RegEv((void *)self, (void *)ev));
     for (int i = 0; i < 4; i++) { signalled = NULL; md_event(md_of((void *)self), i); assert(signalled == e[i]); }
-    for (int i = 0; i < MD_NIN; i++) { assert(!h_movie_GetIn((void *)self, i, buf)); assert(below((uint8_t *)data + MD_INCAP) && datacap == MD_INCAP); memset(data, i, 64); }
+    for (int i = 0; i < MD_NIN; i++) { assert(!h_movie_GetIn((void *)self, i, buf)); assert(below((uint8_t *)data + MD_INCAP / 8) && datacap == MD_INCAP / 8); memset(data, i, 64); }
     size_t used = low_n;
     h_movie_DecD1((void *)self); assert(!self[1]);
     h_movie_Decoder((void *)self, MD_TYPE_AAC, MD_FMT_PCM16, 1, 16); assert(self[1] && low_n == used);   // the input buffers are used again
     h_movie_DecD1((void *)self);
+    // a video decoder's: 4 MB each, and smaller ones where the low 4 GB have no such piece left (3DECKER-NX)
+    static const struct { size_t largest; uint32_t cap; } c[] = {{~(size_t)0, MD_INCAP}, {12u << 20, MD_INCAP / 2}, {5u << 20, MD_INCAP / 4}, {0, MD_INCAP / 4}};
+    for (int i = 0; i < 4; i++) {
+        mdec_t d[1]; memset(d, 0, sizeof d); g_nin32 = 0; low_n = 1u << 20; largest = c[i].largest; md_in_new(d, 0);
+        assert(d->incap == c[i].cap && d->in[MD_NIN - 1] == d->in[0] + 3 * (size_t)d->incap && below(d->in[3] + d->incap));
+        uint8_t *was = d->in[0]; size_t n = low_n; md_in_free(d); md_in_new(d, 0); assert(d->in[0] == was && low_n == n); md_in_free(d);   // used again
+        mdec_t a[1]; memset(a, 0, sizeof a); md_in_new(a, 1); assert(a->incap == MD_INCAP / 8 && a->in[0] != was);                        // a sound decoder does not take them
+    }
     puts("movie decoder, 32-bit game: PASS");
     return 0;
 }
