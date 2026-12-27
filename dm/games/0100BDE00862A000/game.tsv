@@ -15,7 +15,9 @@ app_category	public.app-category.games
 
 # ---- Versions ----
 build	v786432	3.1.0	main=32487e7e3d94954e6eb824abe489b2fc	subsdk0=303578054faefc2198114b62e408c498	sdk=e01ad5381c948c4ec3b0bb210b08d5c8
-package	v786432
+# 3DECKER-NX: 3.1.1 from nxnative (b69bc8a6, MIT), not run here. shader_versions leaves it out: its shader tables are made from the dump (dm/games/README.md)
+build	v851968	3.1.1	main=52cc27e48904c4073907588df35c4347	subsdk0=303578054faefc2198114b62e408c498	sdk=e01ad5381c948c4ec3b0bb210b08d5c8
+package	v851968
 shader_versions	v786432
 
 # ---- Files ----

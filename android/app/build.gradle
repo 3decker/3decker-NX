@@ -191,8 +191,8 @@ def shaderInputsOf = { String game ->
     }
     def vk = tsvRows(game, 'guest_vulkan')  // PEANUTS: a guest Vulkan game whose SPIR-V is RomFS files (Hades): locked to its main build
     if (!vk.isEmpty()) {
-        if (vk.size() != 1 || vk[0].size() != 2 || !(vk[0][1] ==~ /[0-9a-f]{32}/))
-            throw new GradleException("$game: guest_vulkan requires one main build ID")
+        if (vk.size() != 1 || vk[0].size() != 2 || !(vk[0][1] ==~ /[0-9a-f]{32}(,[0-9a-f]{32})*/))   // 3DECKER-NX: or several, ',' between them
+            throw new GradleException("$game: guest_vulkan requires one row of main build IDs")
         return 'vulkan:' + vk[0][1]
     }
     // 3DECKER-NX: no shader tables in the profile: Prepare takes the dump's (ShaderLibs.adoptSplitTables), whose digest is not known here; the prefix is ShaderLibs.FROM_DUMP

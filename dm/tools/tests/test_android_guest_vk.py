@@ -106,6 +106,8 @@ int main(void) {
         # PEANUTS: another main build (#2184, Hades' base game) is refused with the version the row's build is, which the launcher's card shows
         self.assertIsNone(pack_android.guest_vulkan_main(G([]), 'bb'))
         self.assertEqual(pack_android.guest_vulkan_main(G([['aa']]), 'aa'), 'aa')
+        self.assertEqual([pack_android.guest_vulkan_main(G([['aa,ee']]), m) for m in ('aa', 'ee')], ['aa', 'ee'])   # 3DECKER-NX: several versions of a game
+        with self.assertRaises(pack_android.Error): pack_android.guest_vulkan_main(G([['aa,ee']]), 'bb')
         with self.assertRaises(pack_android.Error) as e:
             pack_android.guest_vulkan_main(G([['aa']]), 'bb')
         self.assertTrue(str(e.exception).startswith(f'Hades {pack_android.GUEST_VULKAN_ONLY} version 1.0.38233 (v589824); the main build packed here is bb,'), str(e.exception))

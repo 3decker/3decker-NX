@@ -95,7 +95,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [LIVE A LIVE](0100C29017106000/README.md) | `0100C29017106000` | 1.0.0 (base) | 12.3.2 | Unreal Engine 4; profile from upstream PR #3550, untested | NVN |
 | [Tales of Vesperia: Definitive Edition](01002C0008E52000/README.md) | `01002C0008E52000` | 1.0.2 | 5.4.0 | not identified; profile from upstream PR #3136, untested | NVN |
 | [SHIN MEGAMI TENSEI V: Vengeance (Asian release)](0100FD401AB0E000/README.md) | `0100FD401AB0E000` | 1.0.3 | 15.3.2 | Unreal Engine 4.27; profile from upstream PR #3159, untested | NVN |
-| [Life is Strange Remastered](0100DC301186A000/README.md) | `0100DC301186A000` | 1.0.0 (base) | 10.4.1 | Unreal Engine 4.26 / 4.27, Wwise; profile from upstream PR #3317, untested | NVN |
+| [Life is Strange Remastered](0100DC301186A000/README.md) | `0100DC301186A000` | 1.0.0 (base), 1.0.1 | 10.4.1 | Unreal Engine 4.26 / 4.27, Wwise; profile from upstream PR #3317, untested | NVN |
 | [Nine Sols](0100D810170D0000/README.md) | `0100D810170D0000` | 1.5 | 18.3.2 | Unity 2022.3.33f1 IL2CPP, FMOD, Wwise; profile from upstream PR #3336, untested | NVN |
 | [Shantae: Half-Genie Hero](0100AE0003424000/README.md) | `0100AE0003424000` | 1.0.5 | 1.4.0 | WayForward's engine; profile from upstream PR #3152, untested | NVN |
 | [Resident Evil 0 HD Remaster](010097000BC10000/README.md) | `010097000BC10000` | 1.0.0 | 5.4.0 | Capcom MT Framework; profile from upstream PR #3323, untested | NVN |
@@ -125,8 +125,8 @@ One row per profile; the notes are each profile's `README.md`.
 | [BALL x PIT](010086A022444000/README.md) | `010086A022444000` | 1.308 | 20.5.19 | Unity 6000.0.62f1 IL2CPP | NVN <!-- PEANUTS: 1.308 for Android (was 1.293) --> |
 | [Balatro](0100CD801CE5E000/README.md) | `0100CD801CE5E000` | 1.1.3 | 18.3.2 | LÖVE 11.4 (love-nx, LuaJIT, SDL) | OpenGL |
 | [Bastion](010038600B27E000/README.md) | `010038600B27E000` | 1.0.0 (base) | 5.4.0 | Supergiant Games' engine on MonoGame 3.0 | NVN |
-| [Batman: Arkham City](01003F00163CE000/README.md) | `01003F00163CE000` | 1.0.1 | 14.3.0 | Unreal Engine 3 (Rocksteady), Wwise | NVN |
-| [Batman: Arkham Asylum](0100E870163CA000/README.md) | `0100E870163CA000` | 1.0.0 (base) | 14.3.0 | Unreal Engine 3 (Rocksteady), FMOD | NVN |
+| [Batman: Arkham City](01003F00163CE000/README.md) | `01003F00163CE000` | 1.0.1, 1.0.2 | 14.3.0 | Unreal Engine 3 (Rocksteady), Wwise | NVN |
+| [Batman: Arkham Asylum](0100E870163CA000/README.md) | `0100E870163CA000` | 1.0.0 (base), 1.0.1 | 14.3.0 | Unreal Engine 3 (Rocksteady), FMOD | NVN |
 | [Batman: Arkham Knight](0100ACD0163D0000/README.md) | `0100ACD0163D0000` | 1.0.5 | 14.3.0 | Unreal Engine 3 (Rocksteady), Wwise | NVN |
 | [Battle Brothers](0100C5000F294000/README.md) | `0100C5000F294000` | 1.14.0 | 13.3.2 | Overhype Studios' engine (Squirrel 3, NoesisGUI) | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Bayonetta](010076F0049A2000/README.md) | `010076F0049A2000` | 1.1 | 3.6.0 | PlatinumGames' engine (Wii U form) | NVN |
@@ -140,7 +140,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Borderlands 3 Ultimate Edition](01009970122E4000/README.md) | `01009970122E4000` | 1.0.3 | 16.2.3 | Unreal Engine 4.20 (Gearbox / Saber / Fractured Byte), Havok, Wwise, Bink 2 | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Brain Memory Training Academy](0100F5D01DA3A000/README.md) | `0100F5D01DA3A000` | 1.0.0 (base) | 16.2.4 | Unity 2022.3.5f1 IL2CPP | NVN |
 | [Broforce](010060A00B53C000/README.md) | `010060A00B53C000` | 1.1.3167 | 5.4.0 | Unity 2017.4.7f1 IL2CPP, FMOD | NVN <!-- PEANUTS: a Peanuts profile, run on Android only --> |
-| [Brotato](01002EF01A316000/README.md) | `01002EF01A316000` | 1.1.14.5a | 20.5.17 | Godot 3.6.1 (Blobfish, .hvp archives) | NVN <!-- PEANUTS: Peanuts-only profile --> |
+| [Brotato](01002EF01A316000/README.md) | `01002EF01A316000` | 1.1.14.5a, 1.1.15.4 | 20.5.17 | Godot 3.6.1 (Blobfish, .hvp archives) | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Captain Tsubasa 2: World Fighters](01009720213B0000/README.md) | `01009720213B0000` | 1.0.6 | 18.3.1 | Unreal, Wwise | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Captain Tsubasa: Rise of New Champions](0100EAE010560000/README.md) | `0100EAE010560000` | v1048576 | 9.3.0 | Tamsoft in-house engine, CRIWARE | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Captain Toad: Treasure Tracker](01009BF0072D4000/README.md) | `01009BF0072D4000` | 1.4.2 | 8.2.0 | Nintendo EPD Tokyo (`al` over sead / agl) | NVN |
@@ -161,7 +161,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Devil May Cry 3 Special Edition](01007B600D5BC000/README.md) | `01007B600D5BC000` | 1.0.0, 1.0.1 | 8.2.0 | Capcom MT Framework, FMOD, NintendoSDK_movie | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Dead Cells](0100646009FBE000/README.md) | `0100646009FBE000` | 1.25.0 | 13.3.5 | Heaps / HashLink (HL/C) | NVN |
 | [DEAD OR ALIVE Xtreme 3 Scarlet](01009CC00C97C000/README.md) | `01009CC00C97C000` | 1.0.6 | 6.4.2 | Koei Tecmo's KTGL | NVN <!-- PEANUTS: Peanuts-only profile --> |
-| [Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2](0100AD80208A8000/README.md) | `0100AD80208A8000` | 1.80 | 16.2.3 | Unreal Engine 5.3.2 | NVN <!-- PEANUTS: Peanuts-only profile --> |
+| [Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2](0100AD80208A8000/README.md) | `0100AD80208A8000` | 1.80, 2.01 | 16.2.3 | Unreal Engine 5.3.2 | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Disco Elysium - The Final Cut](01006C5015E84000/README.md) | `01006C5015E84000` | update v851968 | 11 | Unity 2020.3.12f1 IL2CPP | NVN |
 | [Dreadout 2](010032B01C6F2000/README.md) | `010032B01C6F2000` | 0.7 | 15.3.2 | Unreal Engine 4 (NVN) | NVN → Vulkan |
 | [Diablo III: Eternal Collection](01001B300B9BE000/README.md) | `01001B300B9BE000` | 2.7.7.92380 | 8.2.0 | Blizzard's engine, FMOD | NVN |
@@ -189,7 +189,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [FINAL FANTASY CRYSTAL CHRONICLES Remastered Edition](0100CE4010AAC000/README.md) | `0100CE4010AAC000` | 1.0.3 | 8.2.1 | Unity 2018.4.2f1 IL2CPP, FMOD | NVN |
 | [FINAL FANTASY RESONANCE](0100606026F12000/README.md) | `0100606026F12000` | 1.0.1 | 20.5.17 | Unreal Engine 5.6.1 | NVN |
 | [FINAL FANTASY RESONANCE, Asian release](0100B8A026F14000/README.md) | `0100B8A026F14000` | 1.0.1 | 20.5.17 | Unreal Engine 5.6.1 | NVN |
-| [FINAL FANTASY TACTICS - The Ivalice Chronicles](010038B015560000/README.md) | `010038B015560000` | 1.4.0 | 19.3.9 | Square Enix's engine | NVN |
+| [FINAL FANTASY TACTICS - The Ivalice Chronicles](010038B015560000/README.md) | `010038B015560000` | 1.4.0, 1.5.1 | 19.3.9 | Square Enix's engine | NVN |
 | [FINAL FANTASY X/X-2 HD Remaster](0100BC300CB48000/README.md) | `0100BC300CB48000` | 1.0.0 (base) | 5.4.0 | PhyreEngine (Virtuos) | NVN |
 | [FINAL FANTASY XII THE ZODIAC AGE](0100EB100AB42000/README.md) | `0100EB100AB42000` | 1.1.0 | 6.4.0 | PhyreEngine (Virtuos) | NVN |
 | [Fire Emblem Engage](0100A6301214E000/README.md) | `0100A6301214E000` | 2.0.0 | 12.3.7 | Unity 2020.3.18f1 IL2CPP, Wwise | NVN |
@@ -207,7 +207,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Hotline Miami 2: Wrong Number](0100D0E00E51E002/README.md) | `0100D0E00E51E002` | 2.03 | 12.3.3 | not identified | NVN |
 | [Hyrule Warriors: Age of Calamity](01002B00111A2000/README.md) | `01002B00111A2000` | 1.3.0, 1.4.1 | 9.6.0 | Koei Tecmo's KTGL | NVN |
 | [Hyrule Warriors: Definitive Edition](0100AE00096EA000/README.md) | `0100AE00096EA000` | 1.0.1 | 3.5.1 | Koei Tecmo's KTGL | NVN |
-| [INAZUMA ELEVEN: Victory Road](0100B36008F90000/README.md) | `0100B36008F90000` | 7.0.0 | 20.5.15 | LEVEL5's engine, CRIWARE | NVN |
+| [INAZUMA ELEVEN: Victory Road](0100B36008F90000/README.md) | `0100B36008F90000` | 7.0.0, 7.3.0 | 20.5.15 | LEVEL5's engine, CRIWARE | NVN |
 | [INSIDE](0100D2D009028000/README.md) | `0100D2D009028000` | 1.0.3 (and 1.0.0) | 3.5.2 | Unity IL2CPP | NVN |
 | [Iconoclasts](0100BC60099FE000/README.md) | `0100BC60099FE000` | 1.15p | 5.3.0 | Konjak's own engine | NVN |
 | [Inscryption](010027F017B12000/README.md) | `010027F017B12000` | 1.41.2 | 14.3.0 | Unity 2019.4.39f1 IL2CPP | NVN |
@@ -227,7 +227,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Romance of the Three Kingdoms XIV with Power Up Kit (KR)](01006C5012DCE000/README.md) | `01006C5012DCE000` | 1.0.8 | 10.4.1 | Koei Tecmo KTGL | NVN |
 | [LEGO 2K Drive](0100739018020000/README.md) | `0100739018020000` | 1.17 | 14.3.0 | Unreal Engine 4.27.2, FMOD | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [LEGO CITY UNDERCOVER](010085500130A000/README.md) | `010085500130A000` | 1.0.3 | 1.3.1 | TT Games' engine (Nu2) | NVN <!-- PEANUTS: Peanuts-only profile --> |
-| [MARVEL Cosmic Invasion](010059D020C26000/README.md) | `010059D020C26000` | 1.0.1 | ? | FNA / .NET NativeAOT (FNA3D's Vulkan driver), FMOD; provisional, untested | Vulkan |
+| [MARVEL Cosmic Invasion](010059D020C26000/README.md) | `010059D020C26000` | 1.0.1, 1.10 | ? | FNA / .NET NativeAOT (FNA3D's Vulkan driver), FMOD; provisional, untested | Vulkan |
 | [Mortal Kombat 1](01006560184E6000/README.md) | `01006560184E6000` | 1.0.0 (base) | 15.3.2 | NetherRealm's Unreal Engine 4 port (mobile renderer), Wwise, Havok, Bink | NVN <!-- 3DECKER-NX: 3decker-NX profile --> |
 | [Princess Peach Showtime!](01007A3009184000/README.md) | `01007A3009184000` | 1.0.0 (base) | 15.3.2 | Unreal Engine 4 (Good-Feel), Wwise | NVN <!-- 3DECKER-NX: 3decker-NX profile --> |
 | [Yoshi and the Mysterious Book](0400245021D2C000/README.md) | `0400245021D2C000` | 1.0.2 (Switch 2) | 20.5.15 (Ounce) | Unreal Engine 5.4.4 | NVN2 <!-- 3DECKER-NX: 3decker-NX profile --> |
@@ -242,14 +242,14 @@ One row per profile; the notes are each profile's `README.md`.
 | [Mario + Rabbids Kingdom Battle](010067300059A000/README.md) | `010067300059A000` | 1.9.589692 | 4.4.0 | Ubisoft Snowdrop | NVN |
 | [Mario + Rabbids Sparks of Hope](0100317013770000/README.md) | `0100317013770000` | 1.6.2225577 | 13.3.5 | Ubisoft Snowdrop | NVN |
 | [Mario Party Superstars](01006FE013472000/README.md) | `01006FE013472000` | 1.1.1 | 11.4.3 | NintendoWare Bezel Engine 1.55 | NVN |
-| [Mario Tennis Aces](0100BDE00862A000/README.md) | `0100BDE00862A000` | 3.1.0 | 4.5.0 | Camelot's engine, NintendoWare | NVN <!-- PEANUTS: Peanuts-only profile --> |
+| [Mario Tennis Aces](0100BDE00862A000/README.md) | `0100BDE00862A000` | 3.1.0, 3.1.1 | 4.5.0 | Camelot's engine, NintendoWare | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Mario vs. Donkey Kong](0100B99019412000/README.md) | `0100B99019412000` | 1.0.1 (cartridge base) | 15.3.0 | Nintendo (sead / agl / gsys) | NVN |
 | [Master Detective Archives: RAIN CODE](0100149019460000/README.md) | `0100149019460000` | 1.4.0 | 14.3.0 | Unreal Engine 4 | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Melatonin](010012301932A000/README.md) | `010012301932A000` | 231013_2 (provisional; plays on Android with Turnip) | 14.3.1 | Unity 2021.3.8f1 IL2CPP, FMOD | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
 | [Metroid Dread](010093801237C000/README.md) | `010093801237C000` | 2.1.0 | 11.4.3 | MercurySteam's engine | NVN |
 | [Metroid Prime Remastered](010012101468C000/README.md) | `010012101468C000` | 1.0.0 (base) | 12.3.1 | Retro Studios' engine | NVN |
 | [Mighty Morphin Power Rangers: Rita's Rewind](0100CAC01C2E4000/README.md) | `0100CAC01C2E4000` | 1.0.7 (Android bring-up) | 17.5.4 | Digital Eclipse | NVN <!-- PEANUTS: Peanuts-only profile --> |
-| [Mina the Hollower](0100DCD01F306000/README.md) | `0100DCD01F306000` | 1.0.0 | 21.4.3 | Yacht Club Games' engine (YCD containers) | NVN <!-- PEANUTS: Peanuts-only profile --> |
+| [Mina the Hollower](0100DCD01F306000/README.md) | `0100DCD01F306000` | 1.0.0, 1.0.6 | 21.4.3 | Yacht Club Games' engine (YCD containers) | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Minecraft Dungeons II](0100A7C01B792000/README.md) | `0100A7C01B792000` | 1.1.3.0 | 20.5.15 | Unreal Engine 5.6.1 (IoStore), Wwise | NVN <!-- PEANUTS: Peanuts-only profile; runs on Turnip, system driver untested --> |
 | [Monster Hunter Rise](0100B04011742000/README.md) | `0100B04011742000` | 16.0.2 | 11.4.3 | Capcom's RE Engine | NVN |
 | [Monster Hunter Stories 2: Wings of Ruin](0100E21011446000/README.md) | `0100E21011446000` | 1.5.2 / 1.6.1 | 9.6.0 | Capcom MT Framework | NVN |
@@ -258,11 +258,11 @@ One row per profile; the notes are each profile's `README.md`.
 | [MotoGP 25](01006C7021024000/README.md) | `01006C7021024000` | 1.0.4 (`v262144`) | 18 | Unreal Engine 5 | NVN <!-- PEANUTS: Switch 1; observed on Android on one device with one custom driver --> |
 | [My Time at Sandrock](0100B63016916000/README.md) | `0100B63016916000` | 1.4.2.0 (provisional, packed on a PC, not run on a device) | 16.2.0 | Unity 2021.3.26f1 IL2CPP, Wwise | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
 | [NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS](01005A20190A6000/README.md) | `01005A20190A6000` | 1.70 (Android bring-up) | 14.3.0 | CyberConnect2 NUCC, Scaleform GFx on OpenGL | NVN, OpenGL UI <!-- PEANUTS: Peanuts-only profile --> |
-| [NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS, US release](0100D2D0190A4000/README.md) | `0100D2D0190A4000` | 1.70 (Android bring-up) | 14.3.0 | CyberConnect2 NUCC, Scaleform GFx on OpenGL | NVN, OpenGL UI <!-- PEANUTS: Peanuts-only profile --> |
+| [NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS, US release](0100D2D0190A4000/README.md) | `0100D2D0190A4000` | 1.70 (Android bring-up), 1.7.1 | 14.3.0 | CyberConnect2 NUCC, Scaleform GFx on OpenGL | NVN, OpenGL UI <!-- PEANUTS: Peanuts-only profile --> |
 | [NBA 2K26](0100CBF022E18000/README.md) | `0100CBF022E18000` | 1.03 / 1.10 | 19.3.11 | Visual Concepts engine, FMOD | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Need for Speed: Hot Pursuit Remastered](010029B0118E8000/README.md) | `010029B0118E8000` | 1.0.3 | 10.4.1 | Criterion's engine (Stellar Entertainment port) | NVN |
 | [NEO: The World Ends with You](010043B013C5C000/README.md) | `010043B013C5C000` | 1.03 (`v196608`) | 10.4.1 | Unity 2019.4.16f1 IL2CPP, CRIWARE, FMOD | NVN |
-| [New Pokemon Snap](0100F4300BF2C000/README.md) | `0100F4300BF2C000` | v0 | 10 | Bandai Namco nu/nv, Wwise | NVN <!-- PEANUTS: Peanuts-only profile --> |
+| [New Pokemon Snap](0100F4300BF2C000/README.md) | `0100F4300BF2C000` | v0, 2.0.1 | 10 | Bandai Namco nu/nv, Wwise | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [NieR:Automata The End of YoRHa Edition](010056B015FE8000/README.md) | `010056B015FE8000` | 1.0.2, 1.0.3 | 12.3.9 | PlatinumGames' engine | NVN |
 | [NieR:Automata The End of YoRHa Edition, Asian release](0100B8E016F76000/README.md) | `0100B8E016F76000` | 1.0.3 | 12.3.9 | PlatinumGames' engine | NVN |
 | [No More Heroes 3](01007C600EB42000/README.md) | `01007C600EB42000` | 1.1.1 | 10.4.1 | Unreal Engine 4.26 / 4.27 | NVN <!-- PEANUTS: Peanuts-only profile --> |
@@ -282,22 +282,22 @@ One row per profile; the notes are each profile's `README.md`.
 | [Persona 5 Royal](01005CA01580E000/README.md) | `01005CA01580E000` | 1.0.2 | 13.3.2 | Atlus GFD / Needle (CRI middleware) | NVN |
 | [Persona 5 Royal, Asian release](01004B10157F2000/README.md) | `01004B10157F2000` | 1.0.2 | 13.3.2 | Atlus GFD / Needle (CRI middleware) | NVN |
 | [PICROSS S](0100BA0003EEA000/README.md) | `0100BA0003EEA000` | 1.6.2 | 13.3.2 | Unity 2019.4.35f1 IL2CPP | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
-| [PICROSS S GENESIS & Master System edition](010089701567A000/README.md) | `010089701567A000` | 1.1.0 | 10.4.1 | Unity 2019.4.8f1 IL2CPP | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
+| [PICROSS S GENESIS & Master System edition](010089701567A000/README.md) | `010089701567A000` | 1.1.0, 1.2.1 | 10.4.1 | Unity 2019.4.8f1 IL2CPP | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
 | [PICROSS S2](0100C9600A88E000/README.md) | `0100C9600A88E000` | 1.5.3 | 13.3.2 | Unity 2019.4.35f1 IL2CPP | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
 | [PICROSS S3](010079200D330000/README.md) | `010079200D330000` | 1.5.3 | 13.3.2 | Unity 2019.4.35f1 IL2CPP | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
 | [PICROSS S4](0100C250115DC000/README.md) | `0100C250115DC000` | 1.4.2 | 13.3.2 | Unity 2019.4.35f1 IL2CPP | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
 | [PICROSS S5](0100AC30133EC000/README.md) | `0100AC30133EC000` | 1.3.2 | 13.3.2 | Unity 2019.4.35f1 IL2CPP | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
-| [PICROSS S6](010025901432A000/README.md) | `010025901432A000` | 1.3.0 | 13.3.2 | Unity 2019.4.35f1 IL2CPP | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
+| [PICROSS S6](010025901432A000/README.md) | `010025901432A000` | 1.3.0, 1.3.1 | 13.3.2 | Unity 2019.4.35f1 IL2CPP | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
 | [PICROSS S7](01009B2016104000/README.md) | `01009B2016104000` | 1.2.0 | 12.3.6 | Unity 2019.4.29f1 IL2CPP | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
 | [PICROSS S8](01002CE017D26000/README.md) | `01002CE017D26000` | 1.0.0 (base) | 13.3.2 | Unity 2019.4.35f1 IL2CPP | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
-| [PICROSS S9](010021A0197BA000/README.md) | `010021A0197BA000` | 1.0.0 (base) | 14.3.0 | Unity 2019.4.40f1 IL2CPP | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
+| [PICROSS S9](010021A0197BA000/README.md) | `010021A0197BA000` | 1.0.0 (base), 1.0.1 | 14.3.0 | Unity 2019.4.40f1 IL2CPP | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
 | [Pikmin 4](0100B7C00933A000/README.md) | `0100B7C00933A000` | 1.1.1, 2.0.0 | 10.4.8 | Unreal Engine 4.26.2 | NVN |
 | [Pokémon Brilliant Diamond](0100000011D90000/README.md) | `0100000011D90000` | 1.3.0 | 11.4.3 | Unity 2019.4.27f1 IL2CPP | NVN |
 | [Pokémon Legends: Arceus](01001F5010DFA000/README.md) | `01001F5010DFA000` | 1.1.1 | 11.4.0 | Game Freak's engine (between Sword's and Trinity) | NVN |
 | [Pokémon Legends: Z-A](0100F43008C44000/README.md) | `0100F43008C44000` | 2.0.2 | 19.3.11 | Game Freak's Trinity engine | NVN · [AYN Thor](0100F43008C44000/README.md#peanuts-native-on-android) | <!-- PEANUTS -->
 | [Pokémon: Let's Go, Eevee!](0100187003A36000/README.md) | `0100187003A36000` | 1.0.2 | 5.4.151 | Game Freak's engine (before Sword's) | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Pokémon: Let's Go, Pikachu!](010003F003A34000/README.md) | `010003F003A34000` | 1.0.2 | 5.4.151 | Game Freak's engine (before Sword's) | NVN <!-- PEANUTS: Peanuts-only profile --> |
-| [Pokémon Mystery Dungeon: Rescue Team DX](01003D200BAA2000/README.md) | `01003D200BAA2000` | 1.0.0 (base) | 7.4.0 | Unity 2018.3.12f1 IL2CPP, FMOD | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
+| [Pokémon Mystery Dungeon: Rescue Team DX](01003D200BAA2000/README.md) | `01003D200BAA2000` | 1.0.0 (base), 1.0.2 | 7.4.0 | Unity 2018.3.12f1 IL2CPP, FMOD | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
 | [Pokémon Scarlet](0100A3D008C5C000/README.md) | `0100A3D008C5C000` | 1.0.0, 4.0.0 | 13.3.5, 13.3.13 | Game Freak's Trinity engine | NVN <!-- PEANUTS: Android bring-up on 4.0.0 --> |
 | [Pokémon Shining Pearl](010018E011D92000/README.md) | `010018E011D92000` | 1.3.0 | 11.4.3 | Unity 2019.4.27f1 IL2CPP | NVN |
 | [Pokémon Shield](01008DB008C2C000/README.md) | `01008DB008C2C000` | 1.3.2 | 7.3.2 | Game Freak's engine (before Trinity) | NVN |
@@ -316,7 +316,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [ROMANCE OF THE THREE KINGDOMS 8 REMAKE](0100C2A01A730000/README.md) | `0100C2A01A730000` | 1.1.3 | 17.5.3 | Koei Tecmo's KTGL | NVN |
 | [Sea of Stars](01008C0016544000/README.md) | `01008C0016544000` | 1.0.45861 / 2.0.59001 / 3.0.60151 | 16.2.0 | Unity 2021.3.25f1 IL2CPP | NVN <!-- PEANUTS: added v0 and v983040 --> |
 | [SHIN MEGAMI TENSEI V: Vengeance](010069C01AB82000/README.md) | `010069C01AB82000` | 1.0.3 | 15.3.2 | Unreal Engine 4.27 | NVN |
-| [Silver Pines](0100D5B026844000/README.md) | `0100D5B026844000` | 1.0.0 (base) | 21.4.7 | Unity 6000.3.15f1 IL2CPP | NVN |
+| [Silver Pines](0100D5B026844000/README.md) | `0100D5B026844000` | 1.0.0 (base), 1.0.2 | 21.4.7 | Unity 6000.3.15f1 IL2CPP | NVN |
 | [SONIC X SHADOW GENERATIONS](01005EA01C0FC000/README.md) | `01005EA01C0FC000` | 1.1.0 | 17.5.3 | Hedgehog Engine 2, CRIWARE | NVN |
 | [SONIC X SHADOW GENERATIONS - Sonic Generations](01005EA01C0FC001/README.md) | `01005EA01C0FC001` | 1.1.0 (program 1) | 17.5.3 | Hedgehog Engine, CRIWARE | NVN |
 | [Spiritfarer](0100BD400DC52000/README.md) | `0100BD400DC52000` | 1.14 | 13 | Unity 2020.3.26f1 IL2CPP | NVN |
@@ -337,7 +337,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Streets of Rage 4](0100EC9010258000/README.md) | `0100EC9010258000` | 1.0.9 | 9.3.1 | MonoGame (C# → C++ by BRUTE) | NVN |
 | [Subnautica](0100429011144000/README.md) | `0100429011144000` | 1.23.83358 | 13.3.5 | Unity 2019.4.36f1 IL2CPP, FMOD | NVN |
 | [Subnautica: Below Zero](010014C011146000/README.md) | `010014C011146000` | 1.23.55063 | 13.3.5 | Unity 2019.4.36f1 IL2CPP, FMOD | NVN |
-| [Stray](010075101EF84000/README.md) | `010075101EF84000` | 1.0.0 (base) | 17.5.6 | Unreal Engine 4 | NVN <!-- PEANUTS: Peanuts-only profile --> |
+| [Stray](010075101EF84000/README.md) | `010075101EF84000` | 1.0.0 (base), 1.6.0 | 17.5.6 | Unreal Engine 4 | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Suikoden I&II HD Remaster](01004BD017080000/README.md) | `01004BD017080000` | 1.0.3 | 17.5.7 | Unity 2022.3.28f1 IL2CPP, CRIWARE, FMOD | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Super Mario 3D All-Stars](010049900F546000/README.md) | `010049900F546000` | 1.1.4 | 10.8.1 | Nintendo EPD (sead / agl / gsys, NintendoWare), the collection's launcher; profile from BananaNative, untested here | NVN |
 | [Super Mario 3D All-Stars: Super Mario 64](010049900F546001/README.md) | `010049900F546001` | 1.1.4 (program 1) | 10.8.1 | Nintendo's N64 layer (recompiled MIPS, JIT through `nn::jit`); profile from BananaNative, untested here | Vulkan |
@@ -442,7 +442,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Alan Wake Remastered](0100623017A58000/README.md) | `0100623017A58000` | 1.0.1 | 13.3.0 | Remedy's engine (RFX / `.rmdp`), Havok, FMOD; profile from Polar (a Banana Native fork), untested here | NVN |
 | [Borderlands: Game of the Year Edition](010064800F66A000/README.md) | `010064800F66A000` | 1.0.2 | 9.3.0 | Unreal Engine 3 (package version 595), FMOD; profile from Polar (a Banana Native fork), untested here | NVN |
 | [Little Nightmares II](010097100EDD6000/README.md) | `010097100EDD6000` | 1.4 | 10.4.1 | Unreal Engine 4 (project Helios), Wwise; profile from Polar (a Banana Native fork), untested here | NVN |
-| [Little Nightmares III](010066101A55A000/README.md) | `010066101A55A000` | 1.2.1 | 20.5.27 | Unreal Engine 4.27.2, Wwise; profile from Polar (a Banana Native fork), untested here | NVN |
+| [Little Nightmares III](010066101A55A000/README.md) | `010066101A55A000` | 1.2.1, 1.2.2 | 20.5.27 | Unreal Engine 4.27.2, Wwise; profile from Polar (a Banana Native fork), untested here | NVN |
 | [BRAVELY DEFAULT Ⅱ](01006DC010326000/README.md) | `01006DC010326000` | 1.0.0 (base) | 10.4.0 | Unreal Engine 4.23, CRIWARE; profile from Polar (a Banana Native fork), untested here | NVN |
 | [Fate/hollow ataraxia REMASTERED](010070E022546000/README.md) | `010070E022546000` | 1.0.2 | 16.2.6 | TYPE-MOON's Fuzz engine (`smash::fw`); profile from Polar (a Banana Native fork), untested here | OpenGL |
 | [Diablo II: Resurrected](0100726014352000/README.md) | `0100726014352000` | 1.0.34.0 | 11.4.3 | Blizzard's D2R engine, FMOD; profile from Polar (a Banana Native fork), untested here | NVN |
@@ -470,12 +470,12 @@ One row per profile; the notes are each profile's `README.md`.
 | [Re:ZERO -Starting Life in Another World- The Prophecy of the Throne](0100D800117F4000/README.md) | `0100D800117F4000` | 1.0.2 | 9.5.0 | The Forge renderer; profile from Polar (a Banana Native fork), untested here | Vulkan |
 | [Outlast 2](0100DE70085E8000/README.md) | `0100DE70085E8000` | 1.0.0 (base) | 4.4.1 | Unreal Engine 3 (Red Barrels), Wwise; profile from Polar (a Banana Native fork), untested here | NVN |
 | [Unravel Two](0100E5D00CC0C000/README.md) | `0100E5D00CC0C000` | 1.0.1 (base) | 6.4.0 | PhyreEngine, FMOD; profile from Polar (a Banana Native fork), untested here | NVN |
-| [Graveyard Keeper 2](0100005027A18000/README.md) | `0100005027A18000` | 1.0.4 | 21.4.4 | Unity 6000.3.9f1 IL2CPP; profile from nx2android, untested here | NVN |
+| [Graveyard Keeper 2](0100005027A18000/README.md) | `0100005027A18000` | 1.0.4, 1.0.5 | 21.4.4 | Unity 6000.3.9f1 IL2CPP; profile from nx2android, untested here | NVN |
 | [Pixel Puzzle Makeout League](010000E00E612000/README.md) | `010000E00E612000` | 1.0.3 | 10 | Unity 2018.4.27f1; profile from nx2android, untested here | NVN |
 | [Voxelgram](0100082010A4E000/README.md) | `0100082010A4E000` | 2.1.11 | 18 | Unity 2022.3; profile from nx2android, untested here | NVN |
 | [Piczle Cross Adventure](01000EE010B40000/README.md) | `01000EE010B40000` | 1.0.1 | 8 | Unreal Engine 4; profile from nx2android, untested here | NVN |
 | [PICROSS LORD OF THE NAZARICK](010012100E8DC000/README.md) | `010012100E8DC000` | 1.0.0 | 6 | Jupiter's own engine; profile from nx2android, untested here | NVN |
-| [PICROSS S SNK CLASSICS & NEOGEO edition](0100122023706000/README.md) | `0100122023706000` | 1.0.1 | 20 | Jupiter's own engine; profile from nx2android, untested here | NVN |
+| [PICROSS S SNK CLASSICS & NEOGEO edition](0100122023706000/README.md) | `0100122023706000` | 1.0.1, 1.0.3 | 20 | Jupiter's own engine; profile from nx2android, untested here | NVN |
 | [OCTOPATH TRAVELER 0 (Asian version)](01001300232F4000/README.md) | `01001300232F4000` | 1.0.4, 1.0.5 | 19.0.0 | Unreal Engine 5; profile from nx2android, untested here | NVN |
 | [Piczle Cross: Rune Factory](0100147020984000/README.md) | `0100147020984000` | 1.04 | 16 | Unreal Engine; profile from nx2android, untested here | NVN |
 | [PICROSS S NAMCO LEGENDARY edition](010015101DEF8000/README.md) | `010015101DEF8000` | 1.0.2 | 16 | Unity; profile from nx2android, untested here | NVN |
@@ -524,7 +524,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Stacklands](01008B701BEE8000/README.md) | `01008B701BEE8000` | 1.4.2.0 | 16.2.4 | Unity 2022.3.4f1 IL2CPP; profile from nx2android, untested here | NVN |
 | [Ultra Kaiju Monster Rancher](01008E0019388000/README.md) | `01008E0019388000` | 1.0.1 | 13.3.5 | engine not recorded; profile from nx2android, untested here | NVN |
 | [Five Nights at Freddy's: Security Breach](01009060193C4000/README.md) | `01009060193C4000` | 0.5 | 17 | Unreal Engine 4; profile from nx2android, untested here | NVN |
-| [PICROSS S CAPCOM CLASSICS edition](01009AD023F90000/README.md) | `01009AD023F90000` | 1.0.1 | 20 | Jupiter's own engine; profile from nx2android, untested here | NVN |
+| [PICROSS S CAPCOM CLASSICS edition](01009AD023F90000/README.md) | `01009AD023F90000` | 1.0.1, 1.0.3 | 20 | Jupiter's own engine; profile from nx2android, untested here | NVN |
 | [Lonely Mountains: Downhill](0100A0C00E0DE000/README.md) | `0100A0C00E0DE000` | 1.0.5 | 9.3.1 | Unity 2018.4.14f1 IL2CPP; profile from nx2android, untested here | NVN |
 | [Picture Painting Puzzle 1000!](0100A1A00C5D8000/README.md) | `0100A1A00C5D8000` | 1.0.2 | 4 | Unity 2017.4.0f1; profile from nx2android, untested here | NVN |
 | [Puppy Cross](0100A2B013C4E000/README.md) | `0100A2B013C4E000` | 1.0.2 | 14 | engine not recorded; profile from nx2android, untested here | NVN |
@@ -572,15 +572,15 @@ One row per profile; the notes are each profile's `README.md`.
 | [SIGNALIS](0100307018934000/README.md) | `0100307018934000` | 1.4 | 14.3.0 | Unity 2020.3.36f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
 | [Persona 3 Portable](0100DCD01525A000/README.md) | `0100DCD01525A000` | 1.0.2 | 14.3.0 | Atlus in-house (CRI middleware); profile from peanuts-kits, untested here | NVN |
 | [Shin Megami Tensei III Nocturne HD Remaster](01003B0012DC2000/README.md) | `01003B0012DC2000` | 1.0.3 | 10.4.1 | Unity 2019.4.10f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
-| [Darkest Dungeon II](0100E5E01C098000/README.md) | `0100E5E01C098000` | 1.0.9 | 17.5.3 | Unity 2022.3.16f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
-| [Tomb Raider: Definitive Edition](0100092021C80000/README.md) | `0100092021C80000` | 1.0.1 | 19 | Crystal Dynamics' Foundation engine; profile from peanuts-kits, untested here | NVN |
+| [Darkest Dungeon II](0100E5E01C098000/README.md) | `0100E5E01C098000` | 1.0.9, 1.1.0 | 17.5.3 | Unity 2022.3.16f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
+| [Tomb Raider: Definitive Edition](0100092021C80000/README.md) | `0100092021C80000` | 1.0.1, 1.0.4 | 19 | Crystal Dynamics' Foundation engine; profile from peanuts-kits, untested here | NVN |
 | [NINJA GAIDEN: Ragebound](0100781020710000/README.md) | `0100781020710000` | 1.0.7 | 19.3.15 | Unity 2022.3.62f3 IL2CPP; profile from peanuts-kits, untested here | NVN |
 | [The Witcher 3: Wild Hunt](0100E67012924000/README.md) | `0100E67012924000` | 4.04b | 15.3.0 | REDengine 3 (Saber Interactive port), Havok, Wwise; profile from peanuts-kits, untested here | NVN |
 | [Moomin: Midsummer Madness](010009E0263CA000/README.md) | `010009E0263CA000` | 1.0.4 | 21.4.4 | Unity 6000.3.12f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
 | [Dreadout](01000B202041A000/README.md) | `01000B202041A000` | 1.0.3 | 17.5.6 | Unity IL2CPP, FMOD, NintendoSDK_movie; profile from peanuts-kits, untested here | NVN |
 | [Woodo](01001B90277BE000/README.md) | `01001B90277BE000` | 1.1 | 20.5.28 | Unity 6000.0.64f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
 | [Constance](010030B01DC52000/README.md) | `010030B01DC52000` | 1.1.2.18259 | 20.5.27 | Unity 6000.0.61f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
-| [Shin chan: Shiro and the Coal Town](010049901D704000/README.md) | `010049901D704000` | 1.0.1 | 15.3.2 | Unity 2021.3.18f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
+| [Shin chan: Shiro and the Coal Town](010049901D704000/README.md) | `010049901D704000` | 1.0.1, 1.0.2 | 15.3.2 | Unity 2021.3.18f1 IL2CPP, FMOD; profile from peanuts-kits, untested here | NVN |
 | [Puyo Puyo Tetris 2](010038E011940000/README.md) | `010038E011940000` | 1.3.2 | 10.4.0 | SEGA, CRIWARE; profile from peanuts-kits, untested here | NVN |
 | [Minecraft: Story Mode - Season Two](01003EF007ABA000/README.md) | `01003EF007ABA000` | 1.0.0 | 4.5.0 | Telltale Tool; profile from peanuts-kits, untested here | NVN |
 | [PAW Patrol World](0100273018D70000/README.md) | `0100273018D70000` | 1.0.2 | 15.3.0 | Unreal Engine 4, FMOD; profile from peanuts-kits, untested here | NVN |
@@ -717,8 +717,8 @@ One row per profile; the notes are each profile's `README.md`.
 | `build <ver> <display version> <module>=<build ID>…` | One row per version the game was brought up on. The NSP script builds any version (the base game alone, any update): a registered one from the profile as it is, any other from a profile derived from it (`<id>_build/profile`: the same keys, that version's own shader tables; `derive_profile`), with a red line naming the modules whose build no row registers, which the per-build cuts and host fixes do not reach. The host reports the display version by `main`'s build ID |
 | `nro_build <ver> <NRO name>=<build ID>…` | The build IDs of the NROs a version's game loads (from its RomFS, or decoded by `main` at run time), for the per-build rows of the profile's `patches.py` that name them (the rewriter keys an NRO's rewrite by its own build ID). Not part of the `build` row: the launcher's dump check and the NSP script look for every `build` module in the ExeFS. Mario Tennis Fever: `nro0`'s size gate |
 | `nro_optional <SHA-256>…` | Registered NROs known to be in no file of the game (an NRR hash without its module: Nintendo 64 – Nintendo Switch Online's `l-classics-app.nrr`). `dm/tools/nro_collect.py --optional` does not require them (or scan the big files for them); one found is still collected |
-| `package` | The version the profile's tables, prewarm list and notes were made on. The NSP script packs the newest version in the folder (`-p` / `PACKAGE` picks another) |
-| `shader_versions` | Versions whose union the shader tables are (base game first). A registered version is built from the profile as it is only when all of them are in the folder; otherwise from a derived profile, with tables from the packed version alone |
+| `package` | The newest registered version (`check-profiles.sh`), the one the profile's tables, prewarm list and notes were made on when `shader_versions` names it. The NSP script packs the newest version in the folder (`-p` / `PACKAGE` picks another) |
+| `shader_versions` | Versions whose union the shader tables are (base game first). A registered version is built from the profile as it is only when all of them are in the folder; otherwise from a derived profile, with tables from the packed version alone. On the phone (3decker-NX) a registered version that this row leaves out is split whole, and when its shaders are not this folder's the dump's own tables take their place for that build (`ShaderLibs.adoptSplitTables`; `pack.tsv` then says `shader_tables dump`): so a newer version can be added with its `build` row and `package` alone. Players on the listed versions keep what they prepared: do not change `shader_*` rows or tables with it, as a library's `inputs` digest them. The PC packer still refuses such a version |
 | `modules` | Code modules rewritten and loaded, in load order. `rtld` is replaced by the host |
 | `romfs_marker` | A path that must exist in the RomFS; empty checks the directory itself for a program without a data section (ANIMAL WELL) |
 | `romfs_check <path> <line> <expected>` | A RomFS file line that tells this version's patched RomFS from another version's data, where `romfs_marker` cannot (a file every version has). `<line>` counts from 1; `<expected>` is the line's text, or `main`: the line is the start (16 hex digits or more) of the build ID of the `main` the RomFS is for. Rows may repeat. The Android launcher checks them before Prepare and on the game's card (`RomfsCheck.java`), for folders and `.nup` files in any layout. Donkey Kong Bananza: `System/RegionLangMask.txt 4 main` |
@@ -774,7 +774,7 @@ One row per profile; the notes are each profile's `README.md`.
 | `alloc_big_align` | `on` / `off`: `nn::mem::StandardAllocator::Allocate` aligns blocks of 64 KB or more to 64 KB (`hle_os.c`). The host does this for every game in heaps seen with 8 MB free (`dm/host/sa_align.h`; `DM_ALLOC_BIG_ALIGN=0` turns it off for one run); `on` does it in small heaps too (the five Vanillaware profiles), `off` keeps the SDK's own 4 KB alignment everywhere (a game that fills its heap with blocks of a little over 64 KB: the padding splits the free space); without the key, the host's default. Vanillaware's engine (13 Sentinels: Aegis Rim, Unicorn Overlord) takes a memory pool's storage from malloc and cuts ring heaps out of it at 64 KB alignment relative to the pool's GPU address. On the Switch that address is big-page aligned; the host's is the CPU address, only 4 KB aligned, so the last ring heap does not fit and keeps base 0, and the game writes through a null pointer (13 Sentinels entering its first battle, Unicorn Overlord past the title screen) |
 | `depth_mode` | `gl` (the default, NVN's near = −w) or `zero` (near = 0): the depth mode the game sets with `nvnDeviceSetDepthMode`, for the pipeline bases made before the game runs: the [pipeline archive made offline](../../peanuts-docs/development/development.md#the-pipeline-archive-made-offline) for the iPhone (`main0` or `main0_z` vertex entries; built for a game with `pso_mtl4 on` or with `DM_PSO_GPUS`) and the NSP script's Mac prebuild (`DM_PSO_PREBUILD_DEPTH`). The host itself follows the mode the game sets; a wrong value only costs the device its own prebuild. Great Ace Attorney Chronicles, 13 Sentinels (both releases), Big Brain Academy, Link's Awakening, Engage, ASTRAL CHAIN, Luigi's Mansion 3 and Octopath Traveler 0 set `zero` |
 | `guest_spirv <main build ID> <hex offset> <hex size> <SHA-256>` | A game that draws with Vulkan and its own SPIR-V, embedded in `main`, not NVN: the bank of modules at that offset and size of that main build, with its digest. The packer (`pack_android.py` `verified_guest_bank`) and the launcher (`build.gradle` `shaderInputsOf`, `GameActivity` `DM_GUEST_VULKAN`) check it before the game's Vulkan imports go to the phone's driver (`dm/gfx/vk_android/vka_guest.c`); a wrong build, range or digest stops the pack. No shader library is made. Kingdom Hearts Final Mix and Kingdom Hearts II Final Mix (#226, #997) |
-| `guest_vulkan <main build ID>` | A game that draws with Vulkan and its own SPIR-V read from its RomFS (Hades): the main build the path is locked to (`build.gradle` `shaderInputsOf`, `PackService`, `vka_guest.c`). No shader library is made |
+| `guest_vulkan <main build ID>[,<main build ID>…]` | A game that draws with Vulkan and its own SPIR-V read from its RomFS (Hades): the main builds the path is locked to (`build.gradle` `shaderInputsOf`, `PackService`, `vka_guest.c`). No shader library is made |
 | `render_base` | The 3D views' base size, docked then handheld (`1600x900 1280x720`): what `DM_RENDER_SCALE` scales. Only a legacy key now (the iOS and Mac launchers that read it are gone; it stays accepted). |
 | `op_mode` | The operation mode the game sees at start: `console` (the default, docked) or `handheld`. Super Mario Galaxy and Captain Toad: Treasure Tracker use `handheld`: docked, their pointer is the Joy-Con gyro, which the host does not have; handheld, it is the touch screen, which the iPhone front end feeds with the touches no gamepad control takes (in the 3D layout, outside the right third of the screen, which is the right stick; `DmGamepad.m`). Handheld also renders at 720p. `DM_OPMODE=0` / `1` overrides, also from `Documents/env.txt` |
 | `graphics_scale` | For a game that sizes its scenes by the Switch 2 graphics scale rather than its window (no `window_fn`): one row per Game resolution choice of the Android launcher, `<WxH or original>` `<DM_GRAPHICS_SCALE 0, 1 or 2>` `<console or handheld>` (the operation mode that scale gives that size in; `DM_OPMODE`). Original without a row sets nothing (the game's own); a size without a row takes the row of the largest size that fits in it, or the smallest row when none fits (`Profile.resolutionEnv`), so every choice does something. The launcher offers Game resolution only for a game with `window_fn` (`DM_WINDOW_SIZE`) or `graphics_scale` rows; `game.py` refuses both in one profile. Mario Kart World and Splatoon Raiders: `2560x1440 1 console`, `1920x1080 0 handheld`, `1280x720 2 handheld`; Ocarina of Time adds `original 1 console` (its profile's default is handheld). A profile whose rows are exactly one console row and one handheld row, both sizes, gets two choices in Game settings and the in-game panel instead of the phone sizes: **Docked (<height>p)** and **Handheld (<height>p)** (`Profile.modes`), each its own row. The in-game panel's Resolution row applies these rows while the game runs (`Profile.resolutionLive`). |

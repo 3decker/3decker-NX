@@ -1,0 +1,8 @@
+games	0100AD80208A8000
+kind	arreglo
+status	en prueba
+tier	todas
+es	Ya acepta también la actualización 2.01. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. En esta versión va a la velocidad propia del juego; los ajustes de fps siguen siendo solo para la versión anterior. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».
+pt	Agora aceita também a atualização 2.01. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Nesta versão ele roda na velocidade própria do jogo; os ajustes de fps continuam só para a versão anterior. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».
+en	It now takes update 2.01 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. On this version it runs at the game's own frame rate; the fps settings are still only for the previous version. We have not tested it on a phone: tell us how it goes with «Report this game».
+source	seedds/nxnative b69bc8a6 (MIT)

@@ -290,6 +290,9 @@ public final class RuntimeShaderMapTest {
         self.assertEqual(self.detect(entries, title, lib, static=True), '2')
         entries[f'dm/games/{title}/game.tsv'] = game.replace('package\tv200', 'package\tv300') + 'shader_versions\tv100 v200\n'
         self.assertEqual(self.detect(entries, title, lib, static=True), '2')   # a package version the tables were not made from: as before
+        entries[f'dm/games/{title}/game.tsv'] += 'build\tv300\t3.0.0\tmain=' + 'c' * 32 + '\n'   # 3DECKER-NX: registered: the map is still 2.0.0's, and so are its packs
+        self.assertEqual(self.detect(entries, title, lib, static=True), '0')
+        self.assertEqual([self.detect(entries, title, lib, static=True, builds='main=' + c * 32) for c in 'abc'], ['false', 'true', 'false'])
 
     def test_shipped_multi_version_profiles_built_from_their_package_version(self):
         # #658 and #1819: the card asked to build after every build, for the 1,185 and 451 rows of the other version the packer leaves out

@@ -1,6 +1,8 @@
 <!-- PEANUTS: a Peanuts Native profile (Banana Native has none for this title) -->
 # Mario Tennis Aces (`0100BDE00862A000`)
 
+> **3decker-NX, 2026-12-27:** also takes 3.1.1 (`v851968`), its build from [nxnative](https://github.com/seedds/nxnative) (b69bc8a6, MIT), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 3.1.0 stays as it is.
+
 Update 3.1.0 (`v786432`). SDK 4.5.0 (2018), Camelot's engine on NintendoWare (`Atk` / `G3d` / `Ui2d` / `Vfx` / `Font`) and Pia 5.9.0, on NVN. Modules `main`, `subsdk0` (`NintendoSDK_movie`) and `sdk`.
 
 ## Status

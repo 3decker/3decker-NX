@@ -5,8 +5,10 @@ import re
 import shutil
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import javarun  # UTF-8 javac/java and a timeout on every OS
 
@@ -65,8 +67,67 @@ class Adopt(unittest.TestCase):
         self.assertEqual(self.java('adopt', gl, split), 'adopt false')
         self.assertFalse((gl / 'shader_map.tsv').exists())
 
+    def test_a_version_the_tables_were_not_made_from(self):
+        """A game that gained an update: its dump's tables take the place of the app's, which come back for a dump they were made from"""
+        game = 'name\tA game\nbuild\tv0\t1.0\tmain=aa\nbuild\tv65536\t1.1\tmain=bb\nshader_versions\tv0\npackage\tv65536\n'
+        prof = self.folder('p4', game=game, shader_map=ROWS, shader_facts='# own facts\n')
+        same = self.folder('s4', shader_map='# another wording\n' + ROWS, shader_facts='# f\n')
+        new = self.folder('s5', shader_map=ROWS + 'ps_0.bin\t0\tps\t00000000000000aa\t/x\n', shader_facts='# new facts\n', pso_pairs='# pairs\n')
+        own = {f.name: f.read_bytes() for f in prof.iterdir()}
+        now = lambda: {f.name: f.read_bytes() for f in prof.iterdir()}   # noqa: E731
+        for split, version, why in ((same, 65536, 'the same shaders'), (new, 0, 'the version of the tables'), (new, 131072, 'a version the profile does not register')):
+            self.assertEqual(self.java('adoptversion', prof, split, version), 'adopt false', why)
+            self.assertEqual(now(), own, why)
+        self.assertEqual(self.java('restore', prof), 'restore false')
+        for _ in range(2):   # a Retry takes the split's again
+            self.assertEqual(self.java('adoptversion', prof, new, 65536), 'adopt true')
+            self.assertEqual((prof / 'shader_map.tsv').read_bytes(), (new / 'shader_map.tsv').read_bytes())
+            self.assertEqual((prof / 'shader_facts.tsv').read_bytes(), b'# new facts\n')
+        self.assertEqual(self.java('restore', prof), 'restore true')
+        self.assertEqual(now(), own, 'every table as the app shipped it, and nothing left')
+        for name, extra in (('p5', {'shader_seen': 'key\tstage\n'}), ('p6', {'shader_map': ROWS + 'x.bin\t0\tps\t00000000000000cc\t/glslc_capture/1\n'}), ('p7', {'game': game.replace('shader_versions\tv0\n', '')})):
+            p = self.folder(name, **{**dict(game=game, shader_map=ROWS), **extra}); before = (p / 'shader_map.tsv').read_bytes()
+            self.assertEqual(self.java('adoptversion', p, new, 65536), 'adopt false', name)
+            self.assertEqual((p / 'shader_map.tsv').read_bytes(), before)
+
+
+class Library(unittest.TestCase):
+    def test_the_pack_step_takes_a_library_of_the_dumps_tables(self):
+        """pack_android.py library_from_dump, from_dump_tables: a job that only redoes the code finds the app's tables, not those its library was made from; the pack says it"""
+        with tempfile.TemporaryDirectory(prefix='fromdump_') as t, mock.patch.object(pack_android, 'library_current') as current:
+            pack, prof = Path(t) / 'pack', Path(t) / 'prof'; lib = pack / 'shaders/v-1'; lib.mkdir(parents=True); prof.mkdir()
+            g = types.SimpleNamespace(id='0100000000000000', dir=prof)
+            stamp, tsv = lib / 'inputs.tsv', pack / 'pack.tsv'
+            self.assertFalse(pack_android.library_from_dump(lib, g), 'no library')
+            (lib / pack_android.VK_LIB).write_bytes(b'x'); stamp.write_text(f'game\t{g.id}\ninputs\tabcd\n', encoding='utf-8'); (prof / 'shader_map.tsv').write_text(ROWS, encoding='utf-8')
+            self.assertFalse(pack_android.library_from_dump(lib, g), 'the pack does not say it')
+            tsv.write_text('format\t1\n', encoding='utf-8')
+            current.return_value = True
+            self.assertFalse(pack_android.from_dump_tables(lib, g), "the app's own tables")
+            (prof / 'shader_tables_adopted').write_text('x', encoding='utf-8'); (prof / 'shader_tables_shipped').mkdir()
+            self.assertTrue(pack_android.from_dump_tables(lib, g), "the dump's are in their place")
+            tsv.write_text('format\t1\nshader_tables\tdump\n', encoding='utf-8')
+            shutil.rmtree(prof / 'shader_tables_shipped'); (prof / 'shader_tables_adopted').unlink()
+            current.return_value = False   # after an app update: the shipped tables, the older library
+            self.assertTrue(pack_android.library_from_dump(lib, g)); self.assertTrue(pack_android.from_dump_tables(lib, g))
+            stamp.write_text('game\t0100000000000001\ninputs\tabcd\n', encoding='utf-8')
+            self.assertFalse(pack_android.library_from_dump(lib, g), "another game's library")
+            stamp.write_text(f'game\t{g.id}\ninputs\tabcd\n', encoding='utf-8'); (prof / 'shader_map.tsv').unlink()
+            self.assertTrue(pack_android.library_from_dump(lib, g), 'a profile without tables'); self.assertFalse(pack_android.from_dump_tables(lib, g))
+
 
 class Sources(unittest.TestCase):
+    def test_the_apps_tables_come_back_before_any_step(self):
+        src = PACK_SERVICE.read_text(encoding='utf-8')
+        at = src.index('ShaderLibs.restoreShipped(')
+        self.assertLess(at, src.index('while ((i = nextStep(j)) >= 0)'))
+        self.assertLess(src.rindex('PackNative.game(j.titleId());   // 3DECKER-NX: its tables', 0, at), at)
+
+    def test_the_launcher_knows_a_pack_of_the_dumps_tables(self):
+        self.assertIn('fromDumpTables(dir, titleId)', (JAVA / 'Pack.java').read_text(encoding='utf-8'))
+        prepare = (RUNTIME.parent / 'Prepare.java').read_text(encoding='utf-8')
+        self.assertLess(prepare.index('Upstream.packFromDumpTables(pack, titleId)'), prepare.index('RuntimeShaderMap.matchesBuild('))
+
     def test_adopted_before_the_comparison_also_with_try_anyway(self):
         src = PACK_SERVICE.read_text(encoding='utf-8')
         at = src.index('ShaderLibs.adoptSplitTables(')

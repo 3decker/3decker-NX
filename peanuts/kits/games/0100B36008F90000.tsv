@@ -1,4 +1,6 @@
 # kit notes	format 1
+version	1.1.0	2026-12-27	0.2.2.1
+game	Builds version 7.3.0 as well as 7.0.0.
 version	1.0.1	2026-12-10	0.2.0	a38074454939a0d2797081f2384bf6e0019e331f4cd3ca19bd3ce7977019c479
 changed	The Exposure fix option is gone: 3D scenes now draw at the right brightness without it.	igawa6	2442
 version	1.0.0	2026-12-10	0.2.0

@@ -161,12 +161,23 @@ public final class RuntimeShaderMap {
     }
     // PEANUTS end
 
+    /**
+     * 3DECKER-NX: the version the shipped map describes: the package build, or the last of shader_versions when the package is a registered build that shader_versions
+     * leaves out (a game that gained an update: the map is still the older version's)
+     */
+    private static String mapVersion(String pkg, java.util.List<String> versions, Set<String> builds) {
+        return pkg == null || versions.isEmpty() || versions.contains(pkg) || !builds.contains(pkg) ? pkg : versions.get(versions.size() - 1);
+    }
+
+    private static void versions(String row, java.util.List<String> into) { for (String v : row.trim().split("\\s+")) if (v.matches("v[0-9]+")) into.add(v); }
+
     /** The shipped shader map describes the package build, not every registered older game version. */
     static boolean matchesBuild(InputStream tools, String titleId, java.util.List<String> actual) throws IOException {
         String name = "dm/games/" + titleId + "/game.tsv";
         String kitName = "dm/games/" + titleId + "/game.tsv";   // kit format
         String primary = null;
         java.util.Map<String, String[]> builds = new java.util.HashMap<>();
+        java.util.List<String> listed = new java.util.ArrayList<>();   // 3DECKER-NX
         try (ZipInputStream zip = new ZipInputStream(tools)) {
             for (ZipEntry e; (e = zip.getNextEntry()) != null; ) {
                 if (!name.equals(e.getName()) && !kitName.equals(e.getName())) continue;
@@ -175,11 +186,12 @@ public final class RuntimeShaderMap {
                     String[] cols = line.split("\t");
                     if (cols.length > 1 && cols[0].equals("package")) primary = cols[1];
                     if (cols.length > 3 && cols[0].equals("build")) builds.put(cols[1], cols);
+                    if (cols.length > 1 && cols[0].trim().equals("shader_versions")) versions(cols[1], listed);   // 3DECKER-NX
                 }
                 break;
             }
         }
-        String[] expected = builds.get(primary);
+        String[] expected = builds.get(mapVersion(primary, listed, builds.keySet()));   // 3DECKER-NX: mapVersion
         if (expected == null) return false;
         boolean checked = false;
         for (int i = 3; i < expected.length; i++) {
@@ -209,6 +221,7 @@ public final class RuntimeShaderMap {
         String root = "dm/games/" + titleId + "/";
         String kitRoot = "dm/games/" + titleId + "/";   // kit format
         String pkg = null;
+        Set<String> builds = new HashSet<>();   // 3DECKER-NX
         boolean found = false, selected = false;
         try (ZipInputStream zip = new ZipInputStream(tools)) {
             for (ZipEntry e; (e = zip.getNextEntry()) != null; ) {
@@ -225,7 +238,8 @@ public final class RuntimeShaderMap {
                         String[] c = line.split("\t", 2);
                         if (c.length < 2) continue;
                         if (c[0].trim().equals("package")) pkg = c[1].trim();
-                        if (c[0].trim().equals("shader_versions")) for (String v : c[1].trim().split("\\s+")) if (v.matches("v[0-9]+")) versions.add(v);
+                        if (c[0].trim().equals("shader_versions")) versions(c[1], versions);
+                        if (c[0].trim().equals("build")) builds.add(c[1].split("\t", 2)[0].trim());   // 3DECKER-NX
                         continue;
                     }
                     if (line.isEmpty() || line.startsWith("#") || line.startsWith("package\t")) continue;
@@ -242,6 +256,7 @@ public final class RuntimeShaderMap {
         }
         if (!found) return 0;   // a generated profile may live only with its pack: no shipped map to compare
         keys.removeAll(optional);
+        pkg = mapVersion(pkg, versions, builds);   // 3DECKER-NX
         if (pkg != null && versions.contains(pkg))
             for (String v : versions) if (!v.equals(pkg)) for (String[] t : tagged) if (taggedWith(t[1], v)) keys.remove(Long.parseUnsignedLong(t[0], 16));
         return selected ? 0 : missingKeys(keys, titleId, library);

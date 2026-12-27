@@ -1,5 +1,7 @@
 # INAZUMA ELEVEN: Victory Road (`0100B36008F90000`)
 
+> **3decker-NX, 2026-12-27:** also takes 7.3.0 (`v1376256`), its build from [nxnative](https://github.com/seedds/nxnative) (b69bc8a6, MIT), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 7.0.0 stays as it is. The frame rate row is of 7.0.0's `main` alone: 7.3.0 keeps the game's own. nxnative caps the first allocator of 7.3.0 (`stdalloc_cap 0xb8000000`) in the same memory layout; it is not set here, as 7.0.0 plays without it: the first thing to try when 7.3.0 stops at its start.
+
 Update 7.0.0 (v1048576) over the base game, SDK 20.5.15. LEVEL5's engine on NVN, CRIWARE audio and movies (`subsdk0` is NintendoSDK_movie). Modules `main`, `subsdk0` and `sdk`. The base game alone stops at START GAME with "Please apply the latest update" (igawa6/peanuts-native#242), so the profile registers the update only.
 
 ## Status

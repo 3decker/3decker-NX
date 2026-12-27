@@ -5,6 +5,8 @@
 > - Only the update 1.0.9 (`v589824`) is accepted.
 > - Recommended with a Turnip driver: its author saw blocks on the screen with Qualcomm's own.
 
+> **3decker-NX, 2026-12-27:** also takes 1.1.0 (`v655360`), its build from [nxnative](https://github.com/seedds/nxnative) (b69bc8a6, MIT), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.0.9 stays as it is.
+
 Update `v589824` (display 1.0.9), SDK 17.5.3. Red Hook Studios' **Unity 2022.3.16f1 IL2CPP** game (URP) on **NVN**, with FMOD
 (`.bank` files) and `NintendoSDK_movie` (`subsdk0`). Modules `main`, `subsdk0` and `sdk`. The update carries the whole game: the base
 game (`v0`) is needed only to import it. No game code is cut and no host rule is added; the SDK's own cuts for this `sdk` build

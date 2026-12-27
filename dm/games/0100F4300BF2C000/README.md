@@ -1,5 +1,7 @@
 # New Pokemon Snap
 
+> **3decker-NX, 2026-12-27:** also takes 2.0.1 (`v262144`), its build from [nxnative](https://github.com/seedds/nxnative) (b69bc8a6, MIT), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from ? stays as it is.
+
 <!-- PEANUTS: a Peanuts Native profile and note (Banana Native has none for this title). -->
 
 **Status (current): runs on Android on Turnip (the contributor's report, below); the system driver is untested.**

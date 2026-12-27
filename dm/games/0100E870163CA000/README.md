@@ -1,5 +1,7 @@
 # Batman: Arkham Asylum (`0100E870163CA000`)
 
+> **3decker-NX, 2026-12-27:** also takes 1.0.1 (`v65536`), its build from [nxnative](https://github.com/seedds/nxnative) (b69bc8a6, MIT), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.0.0 stays as it is. The 60 fps rows (`fps_memory`) are of 1.0.0's `main` alone: 1.0.1 keeps the game's own frame rate.
+
 Base game 1.0.0 (v0), no update. SDK 14.3.0, the same `sdk` build as Batman: Arkham Knight's (`2aef2cff…`). Rocksteady's Unreal Engine 3 (package version 579, licensee 0x15) on NVN, with FMOD for the sound and Bink for the movies (`.bik`). Modules `main` and `sdk`.
 
 ## Status

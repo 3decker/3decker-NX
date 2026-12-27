@@ -1,5 +1,7 @@
 # Brotato (`01002EF01A316000`)
 
+> **3decker-NX, 2026-12-27:** also takes 1.1.15.4 (`v851968`), its build from [nxnative](https://github.com/seedds/nxnative) (b69bc8a6, MIT), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.1.14.5a stays as it is.
+
 <!-- PEANUTS: Peanuts-only profile (Banana Native has none for this title) -->
 
 Blobfish's *Brotato* (Godot 3.6.1 with its own NVN renderer, SDK `20.5.17`, NVN).

@@ -162,6 +162,7 @@ final class Upstream {
     static String packTitleId(Object pack) { return str(((Pack) pack).titleId); }
     static String packName(Object pack) { return str(((Pack) pack).name); }
     static List<String> packBuilds(Object pack) { return ((Pack) pack).builds; }
+    static boolean packFromDumpTables(File pack, String titleId) { return Pack.fromDumpTables(pack, titleId); }   // 3DECKER-NX
 
     static File appPack(Context c, String titleId) {
         return AppStorage.pack(c, titleId);

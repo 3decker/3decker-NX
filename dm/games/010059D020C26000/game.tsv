@@ -12,12 +12,14 @@ ipa	MarvelCosmicInvasion.ipa
 app_category	public.app-category.action-games
 # ---- Versions ----
 build	v65536	1.0.1	main=477b20d002d199efd645f9bc7e809d5a	sdk=190030518b5d64e5d87b84bc54661af9
-package	v65536
+# 3DECKER-NX: 1.10 from nxnative (b69bc8a6, MIT), not run here
+build	v589824	1.10	main=4b8064a4a57b1ec333220daf331d31de	sdk=a5813da32d12ef17099152ca79c9b24d
+package	v589824
 shader_versions	v65536
 # ---- Graphics ----
 # PEANUTS: on Android the guest's Vulkan goes straight to the phone's loader/driver (dm/gfx/vk_android/vka_guest.c), as for Hades: the SPIR-V MojoShader makes
-# at run time is the driver's input as it is, so the pack needs no shader library. guest_vulkan <main build>: the launcher and pack_android.py allow it for this build only
-guest_vulkan	477b20d002d199efd645f9bc7e809d5a
+# at run time is the driver's input as it is, so the pack needs no shader library. guest_vulkan <main build>: the launcher and pack_android.py allow it for these builds only
+guest_vulkan	477b20d002d199efd645f9bc7e809d5a,4b8064a4a57b1ec333220daf331d31de
 # ---- Files ----
 # load order as on Horizon: main, sdk. Not loaded: subsdk0 (NVIDIA's Vulkan driver, replaced by the phone's) and subsdk1 (NVIDIA's OpenGL driver)
 modules	main sdk

@@ -74,11 +74,21 @@ Asked for on 2026-12-25. THEATRHYTHM FINAL BAR LINE (#888), MARVEL vs. CAPCOM Fi
 Planet of Lana 1.2.3.0 (peanuts-native #2578) and Biomutant (#1610, both open there) were taken later the same day, untested. Biomutant's author calls the build `v0`; its `main` is the
 update 1.0.2's (`v131072`), as its README.md says. The split fix it waited for (#2237, landed as #2770) was already here (`ue_pak_footer` in `shader_split.py`).
 
-Newer versions of games already here: nxnative registers a newer build of about 20 (Little Nightmares III 1.2.2, INAZUMA ELEVEN 7.3.0, It Takes Two 1.0.5, Mario Tennis Aces 3.1.1,
-NARUTO STORM CONNECTIONS 1.7.1, Brotato 1.1.15.4, Stray 1.6.0, New Pokemon Snap 2.0.1 and others), with no shader tables. None was added. `package` has to be the newest build row
-(`check-profiles.sh`), and `Prepare.needsShaderRepair` compares a pack of the package build with the shipped `shader_map.tsv` even when `shader_versions` does not name that version: a
-shader the new version dropped would count as missing after every Prepare. A new build row also rewrites the code of everyone on the old version. They need their tables made from a dump, or that
-comparison skipped when `shader_versions` lacks the package. OCTOPATH TRAVELER 0 1.0.6 is registered that way already. Until then a player can use Build anyway.
+Newer versions of games already here: 25 were added on 2026-12-27, from nxnative (b69bc8a6) and nx2android's `nxnative/` folder (edb8b502), none run here. What had kept them out was solved in the app:
+
+- A new `build` row no longer makes the code of everyone on the older version stale (`pack_android.py` `rows_since`, `RewriteKey.rowsSince`).
+- A version that `shader_versions` leaves out takes the shader tables of its own dump on the phone (`ShaderLibs.adoptSplitTables`), and its library counts as current (`Pack.fromDumpTables`).
+- GOD EATER 3 `v720896`, Immortals Fenyx Rising `v720896` and Kirby's Dream Buffet `v65536` needed no row: their modules are those of our `v0` row, and a dump is matched by its build IDs (`DumpLayout.versionWith`).
+- `RuntimeShaderMap` compares a pack with the shipped map only when it is of a version the map was made from.
+
+Left out, as one profile cannot hold both versions safely:
+
+| Game | Title ID | Version | Why |
+|---|---|---|---|
+| The Binding of Isaac: Afterbirth+ | `010021C000B6A000` | 1.7.17 | It compiles its shaders at run time: the map lists the older version's captures, no split finds the new ones, and SDK 21 needs one more answer from the host |
+| Xenoblade Chronicles: Definitive Edition | `0100FF500E34A000` | 2.0.0 | The cut that stops 1.1.2's lock crash has no known place in 2.0.0 |
+| Mortal Kombat 1 | `01006560184E6000` | 1.29.0 | nx2android registers it as `v1`, which is no update number |
+| Pokopia (Switch 2) | `0400A3A01EE4C000` | 3.0.0 | A selected shader set: its tables would have to change for the players of the version that works |
 
 ### Looked at for 1.8.3 (2026-12-25)
 
