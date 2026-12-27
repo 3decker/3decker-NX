@@ -80,7 +80,6 @@ Building	Preparando
 Queued	En cola
 A game's name	Nombre de un juego
 Consoles	Consolas
-Show it when the app opens	Mostrarlo al abrir la app
 Switch 2 games	Juegos de Switch 2
 GameCube and Wii games	Juegos de GameCube y Wii
 Wii U games	Juegos de Wii U
@@ -6011,3 +6010,6 @@ Play both with one controller	Jugar con los dos con un solo control
 For playing alone: a tap of the left stick's button (L3) changes who you move. What you hold stays held for the other one. Click both sticks to move both. Restart the game to apply	Para jugar solo: un toque al botón de la palanca izquierda (L3) cambia a quién mueves. Lo que tenías presionado sigue así para el otro. Presiona las dos palancas para mover a los dos. Reinicia el juego para aplicarlo
 Player 2	Jugador 2
 Players 1 and 2	Jugadores 1 y 2
+All consoles on Home	Todas las consolas en Inicio
+Home shows every console and the game you played last. Off: only your Switch 1 games, as before	Inicio muestra todas las consolas y el último juego que jugaste. Apagado: solo tus juegos de Switch 1, como antes
+Your games of this console will show here.	Aquí saldrán tus juegos de esta consola.

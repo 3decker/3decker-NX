@@ -106,16 +106,16 @@ public final class AllGamesActivity extends Activity {
     }
 
     /** A Switch 2 game's picture: the cover the player gave it there, else the icon Asterwake kept, else the Switch 1 game's (a Switch 2 Edition's base) */
-    private Bitmap s2Picture(S2Game g) {
-        java.io.File s2 = new java.io.File(getFilesDir(), "s2");
+    static Bitmap s2Picture(android.content.Context c, S2Game g, int px) {
+        java.io.File s2 = new java.io.File(c.getFilesDir(), "s2");
         for (java.io.File f : new java.io.File[] {new java.io.File(new java.io.File(s2, "covers"), s2CoverName(g.titleId, g.pack)), new java.io.File(new java.io.File(s2, "net-icons"), g.titleId + ".jpg")}) {
             if (!f.isFile()) continue;
-            Bitmap b = GameArt.sampled(f, null, tilePx);   // 3DECKER-NX: decoded at the tile's size (was halved only past 400 KB)
+            Bitmap b = GameArt.sampled(f, null, px);   // 3DECKER-NX: decoded at the tile's size (was halved only past 400 KB)
             if (b != null) return b;
         }
         Bitmap own = SwitchGamesPort.cover(g.titleId);
         if (own == null && g.titleId.matches("04[0-9A-F]{11}001")) own = SwitchGamesPort.cover("01" + g.titleId.substring(2, 13) + "000");   // an Edition: program 1 of the Switch game
-        if (own == null) own = GameArt.switchIcon(getApplicationContext(), g.titleId, tilePx);   // its icon is inside the game (read with the keys): one an earlier version kept
+        if (own == null) own = GameArt.switchIcon(c, g.titleId, px);   // its icon is inside the game (read with the keys): one an earlier version kept
         return own;
     }
 
@@ -267,7 +267,7 @@ public final class AllGamesActivity extends Activity {
             Bitmap cover = have;
             try {
                 if (cover == null && it.sw != null) cover = SwitchGamesPort.cover(it.sw.titleId);
-                else if (cover == null && it.s2 != null) cover = s2Picture(it.s2);
+                else if (cover == null && it.s2 != null) cover = s2Picture(getApplicationContext(), it.s2, tilePx);
                 else if (cover == null && it.other != null) cover = GameArt.picture(getApplicationContext(), it.other, GameArt.facts(getApplicationContext(), it.other), tilePx);
             } catch (RuntimeException e) { cover = null; }
             Bitmap c = cover;
@@ -536,6 +536,8 @@ public final class AllGamesActivity extends Activity {
                 sortItems();
                 render();
                 if (!scanned || found.size() != before.size()) load();
+                String held = scanned ? null : getIntent().getStringExtra(MENU);   // Home's front: a long press there
+                if (held != null) for (Item it : items) if (it.key.equals(held)) { menu(it); break; }
                 scanned = true;
                 if (!switchListed) waitForSwitch();
             });
@@ -549,7 +551,7 @@ public final class AllGamesActivity extends Activity {
             for (Item it : todo) {
                 if (gone) return;
                 if (it.sw != null) it.picture = SwitchGamesPort.cover(it.sw.titleId);
-                else if (it.s2 != null) it.picture = s2Picture(it.s2);
+                else if (it.s2 != null) it.picture = s2Picture(getApplicationContext(), it.s2, tilePx);
                 else if (it.wanted != null) it.picture = SwitchGamesPort.cover(it.wanted.titleId);   // a catalog game's cover, when the app has one; else its letter
                 else {
                     GameArt.Facts f = GameArt.facts(getApplicationContext(), it.other);
@@ -584,7 +586,7 @@ public final class AllGamesActivity extends Activity {
     }
 
     /** Whether this APK has the console at all (Console order lists only those) */
-    private static boolean has(String k) {
+    static boolean has(String k) {
         switch (k) {
             case SWITCH2: return S2.present();
             case OtherGames.GC: return Gc.present();
@@ -789,7 +791,7 @@ public final class AllGamesActivity extends Activity {
     }
 
     /** Whether the app itself keeps this console's folders (the others' are in their emulators' settings) */
-    private static boolean folders(String console) { return OtherGames.GBA.equals(console) || OtherGames.NDS.equals(console) || OtherGames.N64K.equals(console)
+    static boolean folders(String console) { return OtherGames.GBA.equals(console) || OtherGames.NDS.equals(console) || OtherGames.N64K.equals(console)
             || OtherGames.NES.equals(console) || OtherGames.SNES.equals(console) || OtherGames.SEGA.equals(console) || OtherGames.PS1.equals(console); }
 
     /** count: its games */
@@ -1004,6 +1006,11 @@ public final class AllGamesActivity extends Activity {
     private boolean emptyConsole(String k) { return OtherGames.GBA.equals(k) && OwnConsoles.none(this, Gba.FOLDERS) || OtherGames.NDS.equals(k) && OwnConsoles.none(this, Nds.FOLDERS)
             || OtherGames.NES.equals(k) && OwnConsoles.none(this, Nes.FOLDERS) || OtherGames.SNES.equals(k) && OwnConsoles.none(this, Snes.FOLDERS)
             || OtherGames.SEGA.equals(k) && OwnConsoles.none(this, Sega.FOLDERS) || OtherGames.PS1.equals(k) && OwnConsoles.none(this, Ps1.FOLDERS); }
+
+    private static final String MENU = "tdx_menu";
+
+    /** The console's games with one game's long-press menu open (HomeFront) */
+    static void openMenu(Activity a, String console, String key) { a.startActivity(new Intent(a, AllGamesActivity.class).putExtra(CONSOLE, console).putExtra(MENU, key)); }
 
     static void openConsole(Activity a, String console) { a.startActivity(new Intent(a, AllGamesActivity.class).putExtra(CONSOLE, console)); }
 

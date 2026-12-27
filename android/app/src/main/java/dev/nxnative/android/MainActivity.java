@@ -206,6 +206,7 @@ public final class MainActivity extends Activity {
             return true;
         }
         int step = PadFocus.tabStep(k);
+        if (step != 0 && front != null && onHome() && !advancedOpen) return e.getAction() != KeyEvent.ACTION_DOWN || e.getRepeatCount() != 0 || front.step(step);   // 3DECKER-NX: L and R: the console before or after
         if (step != 0 && settingsGame != null) {
             if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0 && GameSettings.stepTab(settingsGame, step)) gameSettingsTop();
             return true;
@@ -242,9 +243,10 @@ public final class MainActivity extends Activity {
     /** (Re)builds the current page above the bananas (Ui.page: the same gutter, width and header spacing as every screen; a game's settings page wider on a wide window, for its rail) */
     public void build() {
         FrameLayout frame = (FrameLayout) bananas.getParent();
+        if (front != null) { front.gone(); front = null; }
         while (frame.getChildCount() > 1) frame.removeViewAt(1);
         boolean wide = getResources().getConfiguration().screenWidthDp >= 600;
-        LinearLayout content = Ui.page(this, frame, settingsGame != null && !advancedOpen && wide ? 1040 : 900);   // PEANUTS: four covers per row on a handheld (upstream: 640)
+        LinearLayout content = Ui.page(this, frame, settingsGame != null && !advancedOpen && wide ? 1040 : onHome() && !advancedOpen ? HomeFront.pageDp(this) : 900);   // PEANUTS: four covers per row on a handheld (upstream: 640)
         poppedText = null;
         if (settingsGame != null) for (Game x : Game.load(this)) if (x.gameDir.equals(settingsGame.gameDir) && !GameList.otherProgram(x.titleId, settingsGame.titleId, x.gameDir)) { settingsGame = x; break; }   // its folders as they are now (Folders, Import pack)
         if (advancedOpen) { gameBox = null; overlayRow = null; AdvancedPage.build(this, content, advancedTitleId, advancedName, this::closeAdvanced); }
@@ -327,7 +329,7 @@ public final class MainActivity extends Activity {
         if (Gc.present() || WiiU.present() || N3ds.present() || Gba.present()) { words.add("All consoles"); descriptions.add("Games of every console on one page"); icons.add(R.drawable.ic_all_consoles); opens.add(() -> AllGamesActivity.open(this)); }   // 3DECKER-NX: AllGamesActivity, covers of every console; a tap starts the game
         // 3DECKER-NX: a button each only for one or two consoles on a wide screen; with Switch 2, GC / Wii, Wii U, 3DS and All consoles the Fold open
         // (about 880 dp) had no room left beside the library's tools, and FAQ and Settings went off the bar
-        if (words.size() == 1 || (!words.isEmpty() && words.size() <= 2 && getResources().getConfiguration().screenWidthDp >= 600)) {
+        if (!HomeFront.shows(this) && (words.size() == 1 || (!words.isEmpty() && words.size() <= 2 && getResources().getConfiguration().screenWidthDp >= 600))) {
             // one console, or two on a wide screen (600 dp or more: the Fold open, a tablet): a button each, its word beside its icon
             for (int i = 0; i < words.size(); i++) {
                 Runnable open = opens.get(i);
@@ -336,7 +338,7 @@ public final class MainActivity extends Activity {
                 b.word.setVisibility(View.VISIBLE);
                 bar.addView(b);
             }
-        } else if (!words.isEmpty()) {
+        } else if (!words.isEmpty() && !HomeFront.shows(this)) {   // Home's front has them on the page
             // several on a narrow screen, where a button each would squeeze the title and push FAQ and Settings off the bar: one Consoles button and its sheet
             // (ConsolesSheet: Continue playing, a card per console with its games and state, and Open, Add games and Settings for the chosen one)
             dev.peanuts.ui.HomeBar.Item b = dev.peanuts.ui.HomeBar.item(this, R.drawable.ic_all_consoles, "Consoles", String.join(", ", words) + " games", null,
@@ -360,7 +362,7 @@ public final class MainActivity extends Activity {
         LinearLayout trailing = dev.peanuts.ui.Library.headerTools(this);
         headerButtons(trailing);
         // PEANUTS end
-        content.addView(dev.peanuts.ui.Library.homeHeader(Ui.header(this, Ui.badge(this, 44), "3decker-NX", "Switch 1 · " + Prefs.homeVersion(), trailing)));   // the build identifier under the title (Prefs.buildId, the part of the overlay's build tag after the app's name), so a screenshot of Home names its build; Settings › About has the full tag   // PEANUTS: rebrand; homeHeader: the build line is no focus stop
+        content.addView(dev.peanuts.ui.Library.homeHeader(Ui.header(this, Ui.badge(this, 44), "3decker-NX", (HomeFront.shows(this) ? "" : "Switch 1 · ") + Prefs.homeVersion(), trailing)));   // the build identifier under the title (Prefs.buildId, the part of the overlay's build tag after the app's name), so a screenshot of Home names its build; Settings › About has the full tag   // PEANUTS: rebrand; homeHeader: the build line is no focus stop
         dev.peanuts.ui.Seasonal.lights(this, content);   // 3DECKER-NX: Christmas lights under the top bar (dev.peanuts.ui.Seasonal)
         dev.peanuts.ui.BottomScreen.home(this, () -> page(true));   // PEANUTS: bottom screen (dev.peanuts.ui.BottomScreen)
         Ondevice.attach(this, content, content.getChildCount());   // a game being prepared and its progress (hidden when there is none)
@@ -370,7 +372,8 @@ public final class MainActivity extends Activity {
         Ui.add(content, firstSteps, 0);
         gameBox = new LinearLayout(this);
         gameBox.setOrientation(LinearLayout.VERTICAL);
-        Ui.add(content, gameBox, 16);
+        Ui.add(content, gameBox, HomeFront.shows(this) ? 10 : 16);
+        if (HomeFront.shows(this)) front = new HomeFront(this, (FrameLayout) bananas.getParent(), content, gameBox);   // 3DECKER-NX: the consoles and the game played last over the games
         content.addView(new View(this), new LinearLayout.LayoutParams(1, dp(88)));   // 3DECKER: room under the last row for the floating Add game
         refresh();
     }
@@ -534,6 +537,8 @@ public final class MainActivity extends Activity {
                 }).setNegativeButton("Cancel", null).show());
         appLang.value(dev.peanuts.ui.Lang.NAMES[Math.max(0, java.util.Arrays.asList(dev.peanuts.ui.Lang.CODES).indexOf(dev.peanuts.ui.Lang.code(this)))]);
         sys.addView(appLang.view);
+        sys.addView(new Ui.Setting(this, "🎮", "All consoles on Home", null).toggle(this, HomeFront.on(this), (b, on) -> HomeFront.on(this, on))
+                .value("Home shows every console and the game you played last. Off: only your Switch 1 games, as before").view);
         // 3DECKER-NX: the app's icon opens Consoles › All consoles (AllGamesActivity) over Home
         sys.addView(new Ui.Setting(this, "🏠", "Open on All consoles", null).toggle(this, AllGamesActivity.openHere(this), (b, on) -> AllGamesActivity.openHere(this, on))
                 .value("The app's icon opens every console's games; Back goes to Home").view);
@@ -749,6 +754,7 @@ public final class MainActivity extends Activity {
             });
         }
         onResumeViews();
+        if (front != null) HomeFront.read(this);   // 3DECKER-NX: back from a game or a folder picked: its time and games
         Ondevice.resume(this);
         OpinionForm.resume(this);   // 3DECKER-NX: as the next one
         OtherEmuReport.resume(this);   // 3DECKER-NX: its form again after a fold made this screen anew
@@ -762,7 +768,7 @@ public final class MainActivity extends Activity {
         // start would meet the backup). The session stays to be looked at the next time Home shows
         if (switchedStart) switchedStart = false;
         else AutoBackup.afterSession(this, games);
-        if (!AfterPlay.ask(this, games) && !MaliApkTip.offer(this) && !ApkTip.offer(this) && !SamsungTips.offer(this)) { OpinionForm.later(this); ConsolesSheet.atStart(this, () -> page(true)); } else OpinionForm.notNow();   // 3DECKER-NX: "How did it run?" once after a session of 5 minutes or more; else, on a Mali or PowerVR GPU in another APK, the Mali APK once (MaliApkTip); else, on a Samsung, its game tools once
+        if (!AfterPlay.ask(this, games) && !MaliApkTip.offer(this) && !ApkTip.offer(this) && !SamsungTips.offer(this)) OpinionForm.later(this); else OpinionForm.notNow();   // 3DECKER-NX: "How did it run?" once after a session of 5 minutes or more; else, on a Mali or PowerVR GPU in another APK, the Mali APK once (MaliApkTip); else, on a Samsung, its game tools once
     }
 
     public void onResumeViews() {
@@ -827,6 +833,7 @@ public final class MainActivity extends Activity {
 
     /** Home's games: a heading with Add game over one card per game (also over no card while a game is being prepared); with none, a single card that says what to do */
     private LinearLayout firstSteps;
+    private HomeFront front;   // 3DECKER-NX: null: turned off, or another page shows
 
     /** 3DECKER-NX: FirstSteps' All files access step */
     void openAccessSettingsForSteps() { openAccessSettings(); }

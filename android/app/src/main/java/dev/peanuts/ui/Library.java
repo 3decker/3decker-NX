@@ -1683,7 +1683,8 @@ public final class Library {
             chipRow.addView(nsB, nlp);
         }
         if (chipRow.getChildCount() == 0) { HomeDock dk = HomeDock.of(frame()); if (dk != null) dk.pinTabs(null, null); }
-        Row last = filter == ALL && find.isEmpty() ? lastPlayed(rows) : null;   // Continue: the game played last
+        dev.nxnative.android.HomeFront.libraryDrawn(a);
+        Row last = filter == ALL && find.isEmpty() && !dev.nxnative.android.HomeFront.shows(a) ? lastPlayed(rows) : null;   // 3DECKER-NX: Home's front has it, for every console;   // Continue: the game played last
         View goOn = last != null && !docked() ? continuePill(last) : null;
         if (goOn != null && chipRow.getChildCount() == 0) {   // no tabs: Continue alone, at the end of their line
             LinearLayout line = PUi.row(a);
@@ -3241,11 +3242,21 @@ public final class Library {
 
     private int heightDp() { return a.getResources().getConfiguration().screenHeightDp; }
 
+    private List<Row> toolRows;
+    private boolean toolGames;
+    /** 3DECKER-NX: Home's front shows this console's games or another's: the buttons that act on them come or go */
+    public static void toolsAgain(Activity a) {
+        Library l = current;
+        if (l != null && l.a == a && l.toolRows != null) l.tools(l.toolRows, l.toolGames);
+    }
+
     private Tools dockTools;
     private HomeDock dockOwner;
 
     /** The header bar's buttons, or the dock's: what they say, and whether they show (a library with games; on a phone upright the dock, else the bar) */
-    private void tools(List<Row> rows, boolean any) {
+    private void tools(List<Row> rows, boolean games) {
+        boolean any = games && !dev.nxnative.android.HomeFront.elsewhere();   // 3DECKER-NX: another console's games show in the library's place
+        toolRows = rows; toolGames = games;
         boolean docked = docked(), several = rows.size() > 1, canBuildAll = any && offersBuildAll(rows);
         if (headerTools != null) headerTools.show(a, find, view, HomeViews.tools(any && !docked, several, !find.isEmpty(), canBuildAll));
         FrameLayout f = frame();

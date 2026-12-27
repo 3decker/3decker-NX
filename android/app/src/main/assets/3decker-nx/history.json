@@ -3116,9 +3116,9 @@
     "todas"
    ],
    "text": {
-    "es": "Las consolas se pueden ver en carrusel: una tarjeta grande por consola, que se mueve con el dedo o con el mando y se abre con A. Se activa con el botón «Carrusel» dentro de Consolas, y puede salir sola al abrir la app.",
-    "pt": "Os consoles podem ser vistos em carrossel: um cartão grande por console, que se move com o dedo ou com o controle e abre com A. Ative com o botão «Carrossel» dentro de Consoles; ele também pode aparecer sozinho ao abrir o app.",
-    "en": "The consoles can be seen as a carousel: one large card for each console, moved with a finger or a controller and opened with A. Turn it on with the \"Carousel\" button inside Consoles; it can also come up by itself when the app opens."
+    "es": "Nueva pantalla de inicio con todas las consolas: arriba, el último juego que jugaste en cualquiera de ellas; en el centro, un carrusel de consolas; abajo, los juegos de la que elijas. Se mueve con el dedo o con L y R del mando, y recuerda tu última consola. ¿Prefieres la de antes? Ajustes › App › Todas las consolas en Inicio.",
+    "pt": "Nova tela inicial com todos os consoles: em cima, o último jogo que você jogou em qualquer um deles; no centro, um carrossel de consoles; embaixo, os jogos do que você escolher. Move-se com o dedo ou com L e R do controle, e lembra o seu último console. Prefere a de antes? Configurações › App › Todos os consoles no Início.",
+    "en": "New Home with every console: at the top, the game you played last on any of them; in the middle, a carousel of consoles; below, the games of the one you choose. It moves with a finger or with L and R on a controller, and remembers your last console. Prefer the old one? Settings › App › All consoles on Home."
    },
    "area": "consolas"
   },

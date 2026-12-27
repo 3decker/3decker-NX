@@ -72,7 +72,7 @@ class Source(unittest.TestCase):
     main = (J / 'MainActivity.java').read_text(encoding='utf-8')
 
     def test_only_a_home_with_nothing_else(self):
-        self.assertIn('!SamsungTips.offer(this)) { OpinionForm.later(this); ConsolesSheet.atStart(this, () -> page(true)); } else OpinionForm.notNow();', self.main)   # after every other window Home may offer
+        self.assertIn('!SamsungTips.offer(this)) OpinionForm.later(this); else OpinionForm.notNow();', self.main)   # after every other window Home may offer
         later = self.form[self.form.index('static void later('):self.form.index('private static void say(')]
         for w in ('setupDone(a)', 'a.resumed', 'a.onHome()', 'a.advancedOpen', 'HomeTour.shows(a)', 'ReleasePage.shows(a)', 'a.hasWindowFocus()', 'dev.peanuts.Installer.gameRunning(a)'):
             self.assertIn(w, later)

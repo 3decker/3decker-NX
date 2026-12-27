@@ -35,7 +35,7 @@ import java.util.Map;
  * app already keeps: Home's library for Switch 1, Asterwake's list for Switch 2, and for the others the folders and lists their emulators keep (OtherGames),
  * read on a thread; a console whose list cannot be read without starting it says "Open to see your games".
  * The cards show as a grid or as a carousel (the button beside Close; a player asked for it): one large card in the middle, moved with a finger or a controller,
- * opened with a tap or A. The carousel can come up by itself when the app opens (atStart), only if the player turned that on.
+ * opened with a tap or A. Home's front (HomeFront) has the consoles on Home itself; this sheet is for a Home without it.
  */
 final class ConsolesSheet {
     private ConsolesSheet() {}
@@ -77,26 +77,14 @@ final class ConsolesSheet {
         Last(String console, String name, long at, Runnable play) { this.console = console; this.name = name; this.at = at; this.play = play; }
     }
 
-    private static final String CAROUSEL = "consoles_carousel", AT_START = "consoles_at_start";
-    private static boolean started;   // the app's process: once for each start of the app
+    private static final String CAROUSEL = "consoles_carousel";
 
     static void show(MainActivity a, Runnable settings) {
-        started = true;
         new ConsolesSheet.Shown(a, settings).show();
     }
 
-    /** Home shows and offered no other window: the carousel, once a start, when the player asked for it. Whether it showed */
-    static boolean atStart(MainActivity a, Runnable settings) {
-        if (started) return false;
-        started = true;
-        android.content.SharedPreferences p = Prefs.of(a);
-        if (!p.getBoolean(AT_START, false) || !p.getBoolean(CAROUSEL, false) || !dev.peanuts.PeanutsPrefs.setupDone(a) || !a.onHome() || dev.peanuts.Installer.gameRunning(a)) return false;
-        show(a, settings);
-        return true;
-    }
-
     /** The carousel's row: a push or a finger lifted stops it on a card, and the sheet, not Android, says where a card with the focus goes (the middle) */
-    private static final class Strip extends android.widget.HorizontalScrollView {
+    static final class Strip extends android.widget.HorizontalScrollView {
         int step = 1;   // from one card's start to the next one's
         java.util.function.IntConsumer stopped;
         int first = -1;   // the card in the middle when it opens (before the first layout there is nothing to scroll)
@@ -106,7 +94,7 @@ final class ConsolesSheet {
             super.onLayout(changed, l, t, r, b);
             if (first >= 0) { scrollTo(first * step, 0); first = -1; }
         }
-        @Override public void fling(int velocity) { flung = true; stop(velocity > 0 ? 0.5f : -0.5f); }
+        @Override public void fling(int velocity) { flung = true; stop(Math.signum(velocity) * Math.min(3f, Math.max(0.5f, Math.abs(velocity) / getResources().getDisplayMetrics().density / 1200f))); }   // a hard push goes on over two or three cards
         @android.annotation.SuppressLint("ClickableViewAccessibility")
         @Override public boolean onTouchEvent(android.view.MotionEvent e) {
             flung = false;
@@ -243,7 +231,6 @@ final class ConsolesSheet {
 
             body.addView(continueRow(c), gap(c, 4));
             body.addView(carousel ? strip(c) : grid(c), gap(c, 14));
-            if (carousel) body.addView(startRow(c), gap(c, 8));
             // 3DECKER-NX: the chosen card's buttons stay in sight under the cards: at the end of the scroll a tap on a card seemed to do nothing on a phone's screen.
             // Too short for both (held sideways): they scroll with the cards, and a tap brings them into view (select)
             pinned = c.getResources().getConfiguration().screenHeightDp >= PINNED_MIN_DP;
@@ -424,19 +411,6 @@ final class ConsolesSheet {
             k.card = card;
             fill(k);
             return card;
-        }
-
-        /** Under the carousel: whether it comes up by itself when the app opens */
-        private View startRow(Context c) {
-            android.widget.CheckBox b = new android.widget.CheckBox(c);
-            b.setText("Show it when the app opens");
-            b.setTextSize(14);
-            b.setTextColor(TEXT_2);
-            b.setButtonTintList(ColorStateList.valueOf(PURPLE));
-            b.setMinHeight(dp(c, 48));
-            b.setChecked(Prefs.of(a).getBoolean(AT_START, false));
-            b.setOnCheckedChangeListener((v, on) -> Prefs.of(a).edit().putBoolean(AT_START, on).apply());
-            return b;
         }
 
         private View card(Context c, Console k, int index) {
