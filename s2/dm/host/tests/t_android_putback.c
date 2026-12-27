@@ -20,7 +20,7 @@ enum { NT = 4 };
 static void *game(void *v) {   // word 0 of each page is its counter; word 1 never changes. Pauses between the writes: one that comes before the gap waits it out
     int id = (int)(intptr_t)v; static uint64_t want[N / 4096]; uint64_t k = 0; uint32_t rs = 77u + (uint32_t)id;
     while (!atomic_load(&stop)) {
-        rs = rs * 1664525u + 1013904223u; for (uint32_t i = 0, e = (rs >> 16) * 4; i < e; i++) __asm__ volatile("" ::: "memory");
+        rs = rs * 1664525u + 1013904223u; for (uint32_t i = 0, e = (rs >> 16) * 32; i < e; i++) __asm__ volatile("" ::: "memory");
         size_t p = (size_t)(k++ * 7919 % (N / 4096 / NT)) * NT + (size_t)id; volatile uint64_t *w = (volatile uint64_t *)(g + p * 4096);
         if (w[0] != want[p]) { atomic_fetch_add(&lost, 1); }
         if (w[1] != 0xff57a593ff57a593ull) atomic_fetch_add(&zero, 1);
