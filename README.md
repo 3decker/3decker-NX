@@ -2,6 +2,15 @@
 
 <h1 align="center">3decker-NX</h1>
 
+<h2 align="center">📖 <a href="https://3decker.github.io/3decker-NX/tutorial/">New here? Start with the interactive tutorial</a></h2>
+
+<p align="center">
+  <b>Step by step, with pictures: install the app, add your games, play, and change the GPU driver.</b><br><br>
+  <a href="https://3decker.github.io/3decker-NX/tutorial/?lang=en"><b>👉 OPEN THE TUTORIAL (English)</b></a><br>
+  <a href="https://3decker.github.io/3decker-NX/tutorial/?lang=es"><b>👉 ABRE EL TUTORIAL (español)</b></a><br>
+  <a href="https://3decker.github.io/3decker-NX/tutorial/?lang=pt"><b>👉 ABRA O TUTORIAL (português)</b></a>
+</p>
+
 <p align="center">
   <b>Switch 1 and Switch 2, GameCube, Wii, Wii U, 3DS and classic console games on Android, in one app.</b><br>
   Switch games run natively: the game's own code runs on your phone's CPU, its graphics go to Vulkan. GameCube and Wii run on the built-in Dolphin, Wii U on the built-in Cemu, 3DS on the built-in Azahar, and Game Boy, DS, Nintendo 64, NES, Super Nintendo, Sega and PlayStation on their own built-in engines.
