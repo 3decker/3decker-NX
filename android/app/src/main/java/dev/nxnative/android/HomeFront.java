@@ -69,7 +69,7 @@ public final class HomeFront {
     private final FrameLayout frame;
     private final View switchGames;   // Home's library
     private final boolean rail;
-    private final LinearLayout hero, actions, grid;
+    private final LinearLayout hero, actions, grid, words;
     private final TextView title, about;
     private final Map<String, View> cards = new HashMap<>();
     private final Map<String, ImageView[]> covers = new HashMap<>();   // the grid's pictures that wait: back, front
@@ -102,7 +102,7 @@ public final class HomeFront {
     /** Home's library was drawn (its scan came in, a game was played): its number of games and the last game may be others */
     public static void libraryDrawn(android.app.Activity a) {
         HomeFront f = current;
-        if (f != null && f.a == a) f.frame.post(() -> { if (current == f) { f.lastPlayed(); f.count(AllGamesActivity.SWITCH); f.count(ALL); if (ALL.equals(f.chosen)) f.games(); } });
+        if (f != null && f.a == a) f.frame.post(() -> { if (current == f) { f.room(); f.lastPlayed(); f.count(AllGamesActivity.SWITCH); f.count(ALL); if (ALL.equals(f.chosen)) f.games(); } });
     }
 
     private static List<String> consoles(Context c) {
@@ -140,6 +140,7 @@ public final class HomeFront {
         head.addView(words);
         actions = new LinearLayout(a);
         head.addView(actions, fill(8));
+        this.words = words;
         content.addView(head, at, fill(14));
         grid = new LinearLayout(a);
         grid.setOrientation(LinearLayout.VERTICAL);
@@ -375,6 +376,7 @@ public final class HomeFront {
         count(chosen);
         switchGames.setVisibility(own ? View.VISIBLE : View.GONE);
         grid.setVisibility(own ? View.GONE : View.VISIBLE);
+        room();
         Library.toolsAgain(a);
         actions.removeAllViews();
         if (!own) actions();
@@ -382,6 +384,13 @@ public final class HomeFront {
         if (!own) games();
         color(color(chosen), glide && moves());
         if (glide && moves()) { View in = own ? switchGames : grid; in.setAlpha(0f); in.animate().alpha(1f).setDuration(180).start(); }
+    }
+
+    /** A phone on its side is low: the column already names the console and its games, and Switch 1 as Row or Carousel shows the last game large itself */
+    private void room() {
+        boolean low = rail && a.getResources().getConfiguration().screenHeightDp < 480;
+        words.setVisibility(low ? View.GONE : View.VISIBLE);
+        hero.setVisibility(low && AllGamesActivity.SWITCH.equals(chosen) && Library.onShelf(a) ? View.GONE : View.VISIBLE);
     }
 
     private boolean moves() { return !dev.peanuts.PeanutsPrefs.motionReduced(a) && ValueAnimator.areAnimatorsEnabled(); }

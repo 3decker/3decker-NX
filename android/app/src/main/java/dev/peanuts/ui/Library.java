@@ -3083,12 +3083,14 @@ public final class Library {
         boolean carousel = view == HomeViews.CAROUSEL, upright = heightDp() > widthDp();
         int along = carousel ? Gravity.CENTER_HORIZONTAL : Gravity.START;
         facts.setGravity(along);
-        String p = k.primaryLabel(), q = k.secondLabel();
-        Runnable primary = k.tap, second = k.secondAction();
+        boolean playFirst = k.pageFirst && !k.building && k.r.status() == READY;   // 3DECKER-NX: a tap opens the game's page, yet Play is the large button (the keys stay: A the page, Y Play)
+        String p = playFirst ? k.secondLabel() : k.primaryLabel(), q = playFirst ? k.primaryLabel() : k.secondLabel();
+        Runnable primary = playFirst ? k.secondAction() : k.tap, second = playFirst ? k.tap : k.secondAction();
+        int icon = playFirst ? R.drawable.ic_play : k.primaryIcon();
         if (keyBar != null) {   // the console's footer: what A and Y do for this game
             keyBar.removeAllViews();
-            keyHint("A", p, primary, k.plays);
-            keyHint("Y", q, second, false);
+            keyHint(playFirst ? "Y" : "A", p, primary, k.plays);
+            keyHint(playFirst ? "A" : "Y", q, second, false);
         }
         TextView n = PUi.text(a, k.name, upright ? 24 : dual ? 18 : 21, R.color.bn_text, 800);
         n.setMaxLines(upright ? 2 : 1);   // a wide screen's stage keeps its height whatever the name
@@ -3147,7 +3149,7 @@ public final class Library {
         if (upright) {   // a phone upright: Play and Game page under the facts, as large buttons
             View pb = null, qb = null;
             if (p != null) {
-                PUi.Action act = PUi.action(a, k.primaryIcon(), p, PUi.Kind.PRIMARY, v -> { Haptics.play(v, k.plays ? Haptics.Word.HEAVY : Haptics.Word.CLICK); primary.run(); });
+                PUi.Action act = PUi.action(a, icon, p, PUi.Kind.PRIMARY, v -> { Haptics.play(v, k.plays ? Haptics.Word.HEAVY : Haptics.Word.CLICK); primary.run(); });
                 pb = act;
             }
             if (q != null) qb = PUi.button(a, q, PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> second.run()));
@@ -3172,11 +3174,11 @@ public final class Library {
             View gap = new View(a);
             row.addView(gap, new LinearLayout.LayoutParams(PUi.dp(a, 18), 1));
         }
-        if (p != null) row.addView(keyButton(pad ? "A" : null, p, primary, k.plays, true, k.primaryIcon()), PUi.wrap());
+        if (p != null) row.addView(keyButton(pad ? playFirst ? "Y" : "A" : null, p, primary, k.plays, true, icon), PUi.wrap());
         if (q != null) {
             LinearLayout.LayoutParams ql = PUi.wrap();
             if (p != null) ql.leftMargin = PUi.dp(a, 12);
-            row.addView(keyButton(pad ? "Y" : null, q, second, false, false, 0), ql);
+            row.addView(keyButton(pad ? playFirst ? "A" : "Y" : null, q, second, false, false, 0), ql);
         }
     }
 
@@ -3246,6 +3248,9 @@ public final class Library {
 
     private List<Row> toolRows;
     private boolean toolGames;
+    /** 3DECKER-NX: Home shows its games as Row or Carousel, which take the height the page leaves */
+    public static boolean onShelf(Activity a) { Library l = current; return l != null && l.a == a && HomeViews.shelf(l.view); }
+
     /** 3DECKER-NX: Home's front shows this console's games or another's: the buttons that act on them come or go */
     public static void toolsAgain(Activity a) {
         Library l = current;
