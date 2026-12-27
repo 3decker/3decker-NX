@@ -40,7 +40,7 @@ void dm_guest_clock_floor(uint64_t ns); int dm_objmap_get(void **kv, int max); v
 #if PLAT_ANDROID
 int dm_ss_ueheap_ranges(ss_range *r, int max); void dm_ss_ueheap_loaded(void); int dm_ue_heap_lost(void);   // hle_ueheap.c, hle_uemalloc.c
 struct ss_nvn *nvn_ss_save(void); void nvn_ss_free(struct ss_nvn *); int nvn_ss_before(const struct ss_nvn *, char *, size_t); void nvn_ss_after(const struct ss_nvn *); void nvn_ss_io(ss_ar *, struct ss_nvn **); int nvn_ss_bound(const struct ss_nvn *); void nvn_ss_foreign(struct ss_nvn *, int); int nvn_ss_ranges(ss_range *, int);
-struct ss_vka *vka_ss_save(void); void vka_ss_free(struct ss_vka *); void vka_ss_load(const struct ss_vka *); int vka_ss_idle(uint64_t ns); int vka_ss_fit(const struct ss_vka *, char *, size_t); void vka_ss_io(ss_ar *, struct ss_vka **);
+struct ss_vka *vka_ss_save(void); void vka_ss_free(struct ss_vka *); void vka_ss_load(const struct ss_vka *); int vka_ss_idle(uint64_t ns); int vka_ss_fit(const struct ss_vka *, char *, size_t); double vka_ss_scale(const struct ss_vka *); void dm_gfx_ctl_env(const char *key, const char *val); void vka_ss_io(ss_ar *, struct ss_vka **);
 #endif
 // ---------- Lent blocks: BIGS slots of 16 MB, then SMALLS of 64 KB ----------
 #define LEND_AT 0x3fc0000000ull
@@ -335,6 +335,14 @@ int dm_state_load(const char *path, char *msg, size_t n) {
     if (foreign && dm_nvn_frame_count() < 60) { snprintf(msg, n, "the game is still starting"); goto out; }
     if (dm_audren_served() || !settled(msg, n)) { if (!msg[0]) snprintf(msg, n, "this game's sound cannot be put back"); goto out; }
     { ss_ar a = {.f = fopen(path, "r"), .rd = 1}; if (!a.f || fseeko(a.f, (off_t)h->rest, SEEK_SET)) a.bad = 1; else { setvbuf(a.f, NULL, _IOFBF, 1 << 20); parts(&a, s); } if (a.f) fclose(a.f); if (a.bad) { snprintf(msg, n, "the file cannot be read"); goto out; } }
+    // 3DECKER-NX: a state made at another resolution scale: the running game goes to that one first, as a live change does (vka_rs_live). The scale also changes by itself when the phone is
+    // hot, and the player was told to set one they could not. What follows it later (the panel, the heat) goes on as ever
+    if (!vka_ss_fit(s->vka, msg, n)) {
+        char v[16]; snprintf(v, sizeof v, "%g", vka_ss_scale(s->vka)); LOG("save state: the state is of resolution scale %s: changing to it", v); dm_gfx_ctl_env("DM_RES_SCALE", v);
+        for (int i = 0; i < 300 && !vka_ss_fit(s->vka, msg, n); i++) { struct timespec ts = {0, 10000000}; nanosleep(&ts, 0); }
+        if (!vka_ss_fit(s->vka, msg, n)) goto out;
+        msg[0] = 0; for (uint64_t f = dm_nvn_frame_count() + 4, i = 0; i < 100 && dm_nvn_frame_count() < f; i++) { struct timespec ts = {0, 10000000}; nanosleep(&ts, 0); }
+    }
     atomic_store(&g_prog, 8);
     if (foreign) { job_t v = {.s = s, .load = 2, .p0 = 8, .p1 = 40}; crew(work, &v); if (atomic_load(&v.bad)) { snprintf(msg, n, "the file is damaged"); goto out; } }   // (it also brings the file into memory, so the game stands for less long)
     dm_ss_hosts_begin(); { int want = dm_audren_retire() + dm_ss_movie_retire(); left = 1; for (int i = 0; i < 400 && dm_ss_hosts_left() < want; i++) { struct timespec ts = {0, 5000000}; nanosleep(&ts, 0); } if (dm_ss_hosts_left() < want) { snprintf(msg, n, "the sound did not stop"); goto out; } }

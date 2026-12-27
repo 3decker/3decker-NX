@@ -17,6 +17,21 @@ import java.util.zip.ZipInputStream;
 public final class RuntimeShaderMap {
     private RuntimeShaderMap() {}
 
+    /**
+     * 3DECKER-NX: the games whose map has rows with an /nvn_shdump/ source: shaders no reader finds in the game files, which the host can only save when the game binds
+     * them (vka_shader.c, DM_NVN_SHDUMP). Prepare said the player's files were damaged ("50 of the 4,294 shaders ..."), and Marvel Ultimate Alliance 3 drew no ground
+     * after Try anyway (ten reports). Now such a game is prepared without them, saves what it meets into playDir while it is played, and the next Prepare takes those
+     */
+    public static final Set<String> PLAY = Set.of("010060700AC50000", "010075D00E8BA000", "0100BB8017F24000");
+    /** Where the game's own saved shaders go: a folder a game, so that one game's never reach another's split */
+    public static File playDir(File ext, String titleId) { return new File(new File(ext, "nvn_shdump"), titleId.toUpperCase(java.util.Locale.ROOT)); }
+    /** Whether the folder holds a shader saved after the pack's library was made */
+    public static boolean newerSaved(File dir, File library) {
+        File[] f = dir.listFiles((d, n) -> n.endsWith(".code")); if (f == null) return false;
+        for (File x : f) if (x.lastModified() > library.lastModified()) return true;
+        return false;
+    }
+
     static boolean compilesAtRunTime(InputStream tools, String titleId) throws IOException {
         return !runtimeKeys(tools, titleId).isEmpty();
     }
@@ -129,7 +144,7 @@ public final class RuntimeShaderMap {
                     if (cols.length < 5 || !cols[0].endsWith(".bin")) continue;
                     if (file == profile) {
                         expected.add(cols[3]);
-                        if (cols[4].startsWith("/glslc_capture/")) runtime.add(cols[3]);
+                        if (cols[4].startsWith("/glslc_capture/") || cols[4].startsWith("/nvn_shdump/")) runtime.add(cols[3]);   // 3DECKER-NX: or made while playing (PLAY)
                     } else have.add(cols[3]);
                 }
             }
@@ -214,7 +229,7 @@ public final class RuntimeShaderMap {
      * (matchesBuild), and the packer leaves those rows out for it (ShaderLibs.otherVersionKeys, pack_android.py may_lack). Counted, they asked for a build
      * after every build: 1,185 for Breath of the Wild 1.9.0, 451 for DRAGON BALL: Sparking! ZERO 2.0.76 (#658, #1819)
      */
-    static int missingStatic(InputStream tools, String titleId, File library) throws IOException {
+    static int missingStatic(InputStream tools, String titleId, File library, File saved) throws IOException {   // 3DECKER-NX: saved: playDir
         Set<Long> keys = new HashSet<>(), optional = new HashSet<>();
         java.util.List<String[]> tagged = new java.util.ArrayList<>();   // {key, source} of the rows whose source may name a version
         java.util.List<String> versions = new java.util.ArrayList<>();
@@ -245,6 +260,7 @@ public final class RuntimeShaderMap {
                     if (line.isEmpty() || line.startsWith("#") || line.startsWith("package\t")) continue;
                     String[] cols = line.split("\t");
                     try {
+                        if (map && cols.length >= 5 && cols[4].startsWith("/nvn_shdump/") && (saved == null || !new File(saved, cols[3] + ".code").isFile())) continue;   // 3DECKER-NX: not seen on this phone yet
                         if (map && cols.length >= 5 && cols[0].endsWith(".bin") && !cols[4].startsWith("/glslc_capture/")) {
                             keys.add(Long.parseUnsignedLong(cols[3], 16));
                             if (cols[4].startsWith("/v") || cols[4].contains("@v")) tagged.add(new String[] {cols[3], cols[4]});

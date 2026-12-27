@@ -1,4 +1,5 @@
 """Runtime shader detection reads the APK tools archive without loading PackNative/CPython."""
+import re
 import shutil
 import struct
 import subprocess
@@ -37,7 +38,7 @@ public final class RuntimeShaderMapTest {
             else if (args.length > 3 && args[3].equals("runtime-files")) System.out.println(RuntimeShaderMap.missingRuntime(new File(args[0]), new File(args[2])));
             else if (args.length > 3 && args[3].equals("runtime-files-same-build")) System.out.println(RuntimeShaderMap.missingRuntime(new File(args[0]), new File(args[2]), true));   // 3DECKER-NX
             else if (args.length > 4) System.out.println(RuntimeShaderMap.matchesBuild(new FileInputStream(args[0]), args[1], java.util.Arrays.asList(args[4].split(","))));
-            else if (args.length > 3) System.out.println(RuntimeShaderMap.missingStatic(new FileInputStream(args[0]), args[1], new File(args[2])));
+            else if (args.length > 3) System.out.println(RuntimeShaderMap.missingStatic(new FileInputStream(args[0]), args[1], new File(args[2]), args[3].isEmpty() || !new File(args[3]).isDirectory() ? null : new File(args[3])));
             else if (args.length > 2) System.out.println(RuntimeShaderMap.missing(new FileInputStream(args[0]), args[1], new File(args[2])));
             else System.out.println(RuntimeShaderMap.compilesAtRunTime(new FileInputStream(args[0]), args[1]));
         } catch (IOException e) {
@@ -202,6 +203,16 @@ public final class RuntimeShaderMapTest {
         self.assertEqual(self.detect(entries, title, lib, static=True), '9693')
         lib = self.library(title, [(k, 1) for k in sorted(all_keys)])
         self.assertEqual(self.detect(entries, title, lib, static=True), '0')
+
+    def test_shaders_saved_while_playing(self):   # 3DECKER-NX: Marvel Ultimate Alliance 3's /nvn_shdump/ rows are in no game file
+        text = SRC.read_text(encoding='utf-8')
+        listed = set(re.findall(r'"(0100[0-9A-F]{12})"', text[text.index('PLAY = Set.of('):].split(';')[0]))
+        having = {p.parent.name for p in (REPO / 'dm/games').glob('*/shader_map.tsv') if '/nvn_shdump/' in p.read_text(encoding='utf-8', errors='replace')}
+        self.assertEqual(listed, having, 'RuntimeShaderMap.PLAY names every profile with such rows')
+        head = 'package\tindex\tstage\tdm_ctl_sha16\tsource\n'
+        file, played = 'a.bin\t0\tvertex\t' + '1' * 16 + '\t/x\n', 'b.bin\t0\tpixel\t' + '2' * 16 + '\t/nvn_shdump/' + '2' * 16 + '\n'
+        self.assertEqual(self.runtime_files(head + file + played, head + file), '[' + '2' * 16 + ']')
+        self.assertEqual(self.runtime_files(head + file + played, head + played), 'null', 'a shader of the files is still missed')
 
     def test_static_repair_leaves_runtime_keys_to_capture(self):
         title = '0100000000000001'

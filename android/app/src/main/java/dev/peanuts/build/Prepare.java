@@ -497,7 +497,7 @@ final class Prepare {
             if (!RuntimeShaderMap.matchesBuild(Kits.tables(c, titleId), titleId, builds)) return false;
         } catch (RuntimeException e) { return false; }   // cannot establish that this map describes the pack
         int missing;
-        try { missing = RuntimeShaderMap.missingStatic(Kits.tables(c, titleId), titleId, library); }
+        try { missing = RuntimeShaderMap.missingStatic(Kits.tables(c, titleId), titleId, library, RuntimeShaderMap.playDir(c.getExternalFilesDir(null), titleId)); }
         catch (IOException e) {   // a library that cannot be read, is another game's or has a cut entry table is what this repair is for: its shaders are made again
             log("prepare: the shader library of " + titleId + " cannot be checked (" + e.getMessage() + "): rebuilding shaders");
             return true;

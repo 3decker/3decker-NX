@@ -6015,6 +6015,7 @@ struct ss_vka { uint32_t rsq; int now; ss_own *own; size_t nq; void *q; int nt, 
 enum { SS_BATCH = 128 << 20 };
 // The region writes the game queued (mtl_tex_write_region) reach their images with the next submission: until then their texels are in neither
 int vka_ss_idle(uint64_t ns) { if (!vka_wait_done(vka_fence_last(), ns)) return 0; pthread_mutex_lock(&g_tmu); int n = g_nreg_writes; pthread_mutex_unlock(&g_tmu); return !n; }
+double vka_ss_scale(const struct ss_vka *o) { return o->rsq / 4.0; }   // DM_RES_SCALE as the state had it
 int vka_ss_fit(const struct ss_vka *o, char *msg, size_t n) {   // drawn images only go back into images of their size
     if (o->rsq == vka_rs_q) return 1;
     snprintf(msg, n, "it was made at another resolution (x%.2f, now x%.2f): set that one first", o->rsq / 4.0, vka_rs_q / 4.0); return 0;

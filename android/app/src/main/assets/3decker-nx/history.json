@@ -3093,6 +3093,27 @@
    "area": "app"
   },
   {
+   "id": "1.9.0-imagen-que-falta-al-jugar",
+   "version": "1.9.0",
+   "date": "-",
+   "games": [
+    "010060700AC50000",
+    "010075D00E8BA000",
+    "0100BB8017F24000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya no dice que tus archivos están dañados. Las partes de la imagen que faltan se guardan mientras juegas: después, prepara el juego otra vez para verlas.",
+    "pt": "Já não diz que seus arquivos estão danificados. As partes da imagem que faltam são salvas enquanto você joga: depois, prepare o jogo de novo para vê-las.",
+    "en": "It no longer says your files are damaged. The parts of the picture that are missing are saved while you play: then prepare the game again to see them."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.9.0-dragons-dogma-preparar",
    "version": "1.9.0",
    "date": "-",

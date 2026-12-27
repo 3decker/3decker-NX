@@ -960,6 +960,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         env.add("DM_VK_PSO_ASYNC=" + (Prefs.psoAsync(this, id) ? 2 : 0));   // Game settings › Background pipelines (an env.txt line of the player's comes later and wins)
         if (Pack.guestVulkan(id)) env.add("DM_VK_GUEST_PCACHE=" + (Prefs.guestPcache(this, id) ? 1 : 0));   // PEANUTS: Game settings › Shader cache (guest Vulkan games)
         if (Prefs.ramSaver(this, id)) { env.add("DM_MEM_FILEBACK=1"); env.add("DM_MEM_FILEBACK_KINDS=shader,texture"); }   // Game settings › RAM saver: texture pools in a file in TMPDIR, the cache folder (vka_mem.c "File-backed pools"); lines of env.txt or the game's own come later and win
+        if (dev.peanuts.build.RuntimeShaderMap.PLAY.contains(id)) {   // 3DECKER-NX: shaders the game files do not give are saved as the game uses them; the next Prepare takes them
+            File save = dev.peanuts.build.RuntimeShaderMap.playDir(getExternalFilesDir(null), id);
+            if (save.isDirectory() || save.mkdirs()) env.add("DM_NVN_SHDUMP=" + save.getPath());
+        }
         if (SaveStates.on(this, id)) env.add("DM_SAVESTATES=1");   // 3DECKER-NX: Game settings › Save states (hle_savestate.c)
         env.addAll(MemLevel.lines(MemLevelUi.level(this, id), id, LightMode.ram(this)));   // 3DECKER-NX: Game settings › Memory (Automatic: no line); lines of the player's come later and win
         // 3DECKER-NX Mali: Cherry Native Mali's low-RAM defaults for its engine (dm/gfx/vk_android_mali: its copy mode keeps the GPU's pools twice): the engine's RAM saver
@@ -1367,6 +1371,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             // (hle_cheats.c reads a single flat folder by build ID); a "code" mod's exefs/exefs_patches never reach this process at all.
             String modOverlay = dev.peanuts.mods.ModRuntime.romfsOverlayEnv(this, modHome, id, sceneOverlay, packDir);   // PEANUTS: mods beside the game; packDir: a code mod's files only with its build
             if (modOverlay != null) env.add(modOverlay);
+            if (dev.peanuts.build.RuntimeShaderMap.PLAY.contains(id) && dev.peanuts.build.RuntimeShaderMap.newerSaved(   // 3DECKER-NX: what the last run saved is not in the pack yet
+                    dev.peanuts.build.RuntimeShaderMap.playDir(getExternalFilesDir(null), id), new File(packDir, "shaders/v-" + BuildConfig.NX_DMSH_VK_CHAIN + "/dmsh_vk.lib")))
+                android.widget.Toast.makeText(this, dev.peanuts.ui.Lang.any(this, "Missing parts of the picture were saved while you played. Prepare the game again to see them."), android.widget.Toast.LENGTH_LONG).show();
             String modShaders = dev.peanuts.mods.ModRuntime.shadersEnv(modHome, id, packDir, BuildConfig.NX_DMSH_VK_CHAIN);   // PEANUTS: the same mods' own shaders (vka_shader.c)
             if (modShaders != null) env.add(modShaders);
             env.addAll(dev.peanuts.mods.ModRuntime.addOnOverlayEnv(modHome, id, packDir));   // PEANUTS: mods for the game's add-on content (#633)

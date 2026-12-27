@@ -1529,7 +1529,8 @@ public final class PackService extends Service {
         // nvn_dumps. A game may bind at run time shaders its own files do not hold in a form any reader decodes yet (Teenage Mutant Ninja Turtles: Shredder's
         // Revenge, 0100BB8017F24000: 12 of its 17 shaders live in its .zxnb container, and without the save the split lacks them, so the library has no program for
         // the frame and the game draws black over its own sound). The folder is where env-<title ID>.txt tells the game to save; env.txt below still wins.
-        File shd = new File(getExternalFilesDir(null), "nvn_shdump");
+        File shd = dev.peanuts.build.RuntimeShaderMap.playDir(getExternalFilesDir(null), j.titleId());   // 3DECKER-NX: the game's own, saved while it was played (GameActivity)
+        if (!shd.isDirectory()) shd = new File(getExternalFilesDir(null), "nvn_shdump");
         if (!PackEngine.ENV.containsKey("DM_NVN_SHDUMP_DIR")) {
             String[] saved = shd.list();
             if (shd.isDirectory() && saved != null && saved.length > 0) {

@@ -6078,3 +6078,4 @@ a sound or movie player was opened or closed in between ({} then, {} now)	se abr
 the game's main thread is not where it was	el juego no está en el mismo sitio que entonces
 the memory of one of the state's threads is in use	una parte de la memoria que necesita el estado está ocupada
 Load	Cargar
+Missing parts of the picture were saved while you played. Prepare the game again to see them.	Mientras jugabas se guardaron partes de la imagen que faltaban. Prepara el juego otra vez para verlas.
