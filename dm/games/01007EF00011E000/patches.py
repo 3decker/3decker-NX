@@ -245,8 +245,14 @@ MATCH_STUBS = {'main': [
      'reviewed': [{'site_off': 0xc1c, 'src_reg': 8, 'adrp_off': 0x2c, 'ldr_off': 0x34, 'flags_off': 0x80, 'min_pool_off': 0x78}]},   # nxnative, 1.9.0
 ]}
 
+# 3DECKER-NX: the pause of a job queue's poll that takes its lock with ldxr / cbnz / stxr / cbnz and gives it back with dmb ish / str wzr (patch_nso.py "Spin waits", spin_bare; after
+# peanuts-native #3957). Only here, not for every game: the rule is in the rewriter, and a game that does not name it keeps the code it has. The full poll of 1.6.0 was not seen
+RULES = {'spin_short_lock': "1.6.0's job workers poll their queue behind this lock (412 of them in its main, peanuts-native's threads.md): at full speed they keep it from the main thread"}
+
 BINDING = [
     {'what': 'model command pool rounded to its pool size', 'now': 'game', 'goal': 'engine', 'purpose': 'memory',
      'why': "the host's command records are smaller than the console's, so gsys's allocator adds bookkeeping the model's exactly sized heap has no room for",
      'checked': '1.9.0 main in nxnative (a Mac probe with the model that crashed)'},
+    {'what': "a pause in polls behind the short spin lock form", 'now': 'game', 'goal': 'engine', 'purpose': 'race',
+     'why': 'the poll is found by its shape in any module; named by one game so that only its packs are written again'},
 ]

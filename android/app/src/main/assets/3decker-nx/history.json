@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "1.9.0",
+   "date": "-"
+  },
+  {
    "version": "1.8.6",
    "date": "2026-12-27"
   },
@@ -3008,6 +3012,25 @@
   }
  },
  "entries": [
+  {
+   "id": "1.9.0-botw-pausas-160",
+   "version": "1.9.0",
+   "date": "-",
+   "games": [
+    "01007EF00011E000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con la versión 1.6.0, el juego se paraba entre 0,1 y 1,7 segundos una y otra vez en algunos teléfonos. Sus hilos de trabajo miraban una lista sin descanso y frenaban al principal. Ahora hacen una pausa entre una mirada y otra. Pide una actualización rápida del juego preparado (unos minutos); los gráficos preparados se conservan. Todavía no se ha probado en un teléfono.",
+    "pt": "Com a versão 1.6.0, o jogo parava entre 0,1 e 1,7 segundo repetidas vezes em alguns celulares. Suas threads de trabalho olhavam uma lista sem descanso e atrasavam a principal. Agora fazem uma pausa entre uma olhada e outra. Pede uma atualização rápida do jogo preparado (alguns minutos); os gráficos preparados são mantidos. Ainda não foi testado em um celular.",
+    "en": "With version 1.6.0, the game stopped for 0.1 to 1.7 seconds again and again on some phones. Its worker threads looked at a list without rest and held back the main one. They now pause between looks. Asks for a quick update of the prepared game (a few minutes); the prepared graphics are kept. Not tried on a phone yet."
+   },
+   "area": "app"
+  },
   {
    "id": "1.8.6-version-desconocida",
    "version": "1.8.6",
