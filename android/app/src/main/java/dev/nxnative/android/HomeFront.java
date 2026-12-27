@@ -80,6 +80,7 @@ public final class HomeFront {
     private GradientDrawable glow;
     private ValueAnimator glowing;
     private int glowColor;
+    private View.OnLayoutChangeListener fitted;
     private String heroKey = "";
 
     // ---- On or off ----
@@ -155,7 +156,7 @@ public final class HomeFront {
     void gone() {
         if (glowing != null) glowing.cancel();
         View back = frame.getChildAt(0);
-        if (back != null && glow != null) back.getOverlay().remove(glow);
+        if (back != null && glow != null) { back.getOverlay().remove(glow); back.removeOnLayoutChangeListener(fitted); }
         if (current == this) current = null;
     }
 
@@ -649,16 +650,22 @@ public final class HomeFront {
     }
 
     private View heroCard(String name, String console, Bitmap cover, boolean back, Runnable go) {
-        FrameLayout f = new FrameLayout(a);
+        boolean low = a.getResources().getConfiguration().screenHeightDp < 480;   // a phone on its side: the games need the room
+        ImageView wash = new ImageView(a);   // the cover, dim, behind the card
+        FrameLayout f = new FrameLayout(a) {
+            @Override protected void onMeasure(int w, int h) {   // as tall as the card's words and cover, whatever the picture's size
+                super.onMeasure(w, h);
+                wash.measure(View.MeasureSpec.makeMeasureSpec(getMeasuredWidth(), View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(getMeasuredHeight(), View.MeasureSpec.EXACTLY));
+            }
+        };
         f.setBackground(Ui.round(Ui.col(a, R.color.bn_card), Ui.dp(a, 24), 0, 0));
         f.setClipToOutline(true);
-        int side = Ui.dp(a, 112), p = Ui.dp(a, 14);
+        int side = Ui.dp(a, low ? 72 : 112), p = Ui.dp(a, low ? 10 : 14);
         if (cover != null) {
-            ImageView wash = new ImageView(a) { @Override protected void onMeasure(int w, int h) { setMeasuredDimension(View.MeasureSpec.getSize(w), side + 2 * p); } };   // behind the card, never taller than it
             wash.setImageBitmap(cover);
             wash.setScaleType(ImageView.ScaleType.CENTER_CROP);
             wash.setAlpha(0.28f);
-            f.addView(wash, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, side + 2 * p));
+            f.addView(wash, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1));
         }
         LinearLayout row = new LinearLayout(a);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -680,7 +687,7 @@ public final class HomeFront {
         LinearLayout words = new LinearLayout(a);
         words.setOrientation(LinearLayout.VERTICAL);
         String label = back ? Lang.any(a, "Still open") : Lang.any(a, "Continue playing · " + console);
-        TextView top = Ui.text(a, label, 12, R.color.bn_accent, 800), n = Ui.text(a, name, 19, R.color.bn_text, 800);
+        TextView top = Ui.text(a, label, 12, R.color.bn_accent, 800), n = Ui.text(a, name, 17, R.color.bn_text, 800);
         top.setMaxLines(1);
         top.setEllipsize(TextUtils.TruncateAt.END);
         n.setMaxLines(2);
@@ -693,10 +700,11 @@ public final class HomeFront {
         b.setContentDescription(b.getText() + ", " + name);
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         bl.topMargin = Ui.dp(a, 8);
-        words.addView(b, bl);
+        if (low) { bl.topMargin = 0; bl.setMarginStart(p); } else words.addView(b, bl);
         LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
         wl.setMarginStart(p);
         row.addView(words, wl);
+        if (low) row.addView(b, bl);   // beside the words
         f.addView(row, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         f.setOnClickListener(v -> go.run());
         f.setFocusable(false);   // a controller goes to its button
@@ -710,9 +718,9 @@ public final class HomeFront {
         glow = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] {0, 0});
         glowColor = color(chosen);
         back.getOverlay().add(glow);
-        Runnable fit = () -> glow.setBounds(0, 0, back.getWidth(), back.getHeight() * 2 / 3);
+        Runnable fit = () -> { glow.setBounds(0, 0, back.getWidth(), back.getHeight() * 2 / 3); back.invalidate(); };
         fit.run();
-        back.post(fit);
+        back.addOnLayoutChangeListener(fitted = (v, l, t, r, b, ol, ot, or, ob) -> fit.run());   // the first layout, a fold
     }
 
     private void color(int to, boolean glide) {
@@ -728,6 +736,8 @@ public final class HomeFront {
         glowColor = c;
         glow.setColors(new int[] {(c & 0x00FFFFFF) | 0x66000000, c & 0x00FFFFFF});
         frame.getChildAt(0).invalidate();
+        View top = frame.getChildAt(2);   // the strip behind the status bar (Ui.page): the same colour, or it cut the page's with a dark edge
+        if (top != null && top.getBackground() instanceof android.graphics.drawable.ColorDrawable) top.setBackgroundColor((mix(Ui.col(a, R.color.bn_bg), c, 0.4f) & 0x00FFFFFF) | 0xEE000000);
     }
 
     // ---- The consoles' looks ----
