@@ -88,3 +88,6 @@ recommend	driver.id=18	option.DM_VK_QUAD_SWAP=on
 # Qualcomm's own driver before 512.800 -> an installed Turnip: on an AYN Thor the stock 512.676 wrote over the process's heap, a crash within 25-75 s in every one of 12 runs; Turnip ran
 # (Alpine's profile). As Fire Emblem Fortune's Weave's row; README.md "Alpine's settings"
 recommend	driver.id=8,driver.version&0xffc00000=0x80000000,driver.version&0x3ff000<0x320000	driver=18
+
+# One controller for both players (the launcher's own, DuoPad.java; after Alpine 2.0.825, GPL-3.0): the game asks for two players and two controllers. Not run on a phone here
+option	DM_PAD_DUO	Play both with one controller	For playing alone: a tap of the left stick's button (L3) changes who you move. What you hold stays held for the other one. Click both sticks to move both. Restart the game to apply	restart

@@ -73,6 +73,21 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     // and the keys the panel took a press of (their release is the panel's too, also after it closed)
     private PadPanel.Combo combo = new PadPanel.Combo(PadPanel.OPEN_BOTH);
     private final HashMap<Integer, HashSet<Integer>> gameKeys = new HashMap<>();
+    private DuoPad duo;   // one controller for both players of a two-player game (the game option DM_PAD_DUO); null: off
+    private android.widget.Toast duoSays;
+    private boolean padKey(int device, int code, boolean down) { return duo != null ? duo.key(device, code, down) : Native.key(device, code, down); }
+    private boolean padAxes(int device, int[] have, float[] values) { return duo != null ? duo.axes(device, have, values) : Native.axes(device, have, values); }
+    private void duoStart() {
+        if (!Prefs.gameOption(this, String.valueOf(getIntent().getStringExtra("title_id")), "DM_PAD_DUO")) return;
+        duo = new DuoPad(new DuoPad.Out() {
+            @Override public boolean key(int d, int c, boolean x) { return Native.key(d, c, x); }
+            @Override public boolean axes(int d, int[] a, float[] v) { return Native.axes(d, a, v); }
+        }, (ms, r) -> ui.postDelayed(r, ms), () -> {
+            if (duoSays != null) duoSays.cancel();
+            duoSays = Toast.makeText(this, duo.both() ? "Players 1 and 2" : duo.turn() == 0 ? "Player 1" : "Player 2", Toast.LENGTH_SHORT);
+            duoSays.show();
+        });
+    }
     private final HashSet<Integer> panelKeys = new HashSet<>();
     private final Runnable comboHeld = () -> { if (panel != null && combo.fire(android.os.SystemClock.uptimeMillis())) panel.padToggle(); };
     private File log;
@@ -1791,6 +1806,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             @Override public int player(int id) { return Native.devicePlayer(id); }
         }, Prefs.padFirst(this));
         ui.postDelayed(padPlayers, 1000);
+        duoStart();
         java.util.List<PadOrder.Pad> now = new java.util.ArrayList<>();
         for (int id : inputManager.getInputDeviceIds()) { InputDevice d = InputDevice.getDevice(id); if (gamepadLike(d)) now.add(pad(d)); }
         order.start(now);   // best first: an external controller is player 1 before a phone's own gamepad-like device (PadOrder)
@@ -1875,6 +1891,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
      */
     private void releaseGameInput() {
         if (!input) return;
+        if (duo != null) duo.release();
         for (Map.Entry<Integer, HashSet<Integer>> d : gameKeys.entrySet()) for (int k : d.getValue()) Native.key(d.getKey(), k, false);
         gameKeys.clear();
         for (Map.Entry<Integer, int[]> d : deviceAxes.entrySet())
@@ -2125,6 +2142,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         deviceAxes.remove(id);
     }
     @Override public void onInputDeviceRemoved(int id) {
+        if (duo != null) duo.gone(id);
         Native.deviceRemoved(id); deviceAxes.remove(id);
         if (padMotion != null) padMotion.detach(id);
         if (order != null) order.removed(id);
@@ -2133,6 +2151,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private void padConnected(int id) {
         if (!pads.add(id)) return;
         controls.setGamepad(true);
+        // The second player's controller, once the real one has a player (DuoPad)
+        InputDevice own = duo != null && Native.devicePlayer(DuoPad.SECOND) < 0 ? InputDevice.getDevice(id) : null;
+        if (own != null) Native.deviceAdded(DuoPad.SECOND, own.getName(), usesThorLabels(own));   // (its name and labels: the same buttons)
         if (rumble != null) rumble.route(id);
         if (padMotion != null) padMotion.attach(id);
     }
@@ -2168,7 +2189,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (input && gamepad(e.getSource()) && e.getDevice() != null && !e.getDevice().isVirtual()
                 && (e.getAction() == KeyEvent.ACTION_DOWN || e.getAction() == KeyEvent.ACTION_UP)
                 && (order.plays(e.getDeviceId()) || e.getAction() == KeyEvent.ACTION_DOWN && padKey(e.getKeyCode()) && order.active(pad(e.getDevice())))
-                && Native.key(e.getDeviceId(), e.getKeyCode(), e.getAction() == KeyEvent.ACTION_DOWN)) {
+                && padKey(e.getDeviceId(), e.getKeyCode(), e.getAction() == KeyEvent.ACTION_DOWN)) {
             HashSet<Integer> held = gameKeys.computeIfAbsent(e.getDeviceId(), x -> new HashSet<>());
             if (down) held.add(k); else held.remove(k);
             padConnected(e.getDeviceId());
@@ -2203,7 +2224,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         // A device without a player gets one when a stick or trigger is pushed past half (PadOrder.wakes), not from a resting stick's noise
         if (!order.plays(e.getDeviceId()) && !(gamepadLike(e.getDevice()) && PadOrder.wakes(axisValues, have.length) && order.active(pad(e.getDevice()))))
             return super.onGenericMotionEvent(e);
-        return Native.axes(e.getDeviceId(), have, axisValues) || super.onGenericMotionEvent(e);   // the host reads have.length values
+        return padAxes(e.getDeviceId(), have, axisValues) || super.onGenericMotionEvent(e);   // the host reads have.length values
     }
 
 

@@ -5997,3 +5997,7 @@ Reads neighbour pixels another way, so walls and floors have no rows of white do
 
 Join the ink counts	Juntar los conteos de tinta
 This game counts the ink on the ground hundreds of times a frame. The graphics chip does them together instead of one by one. Turn it off if the ink looks wrong	Este juego cuenta la tinta del suelo cientos de veces por cuadro. El chip gráfico los hace juntos y no uno por uno. Apágalo si la tinta se ve mal
+Play both with one controller	Jugar con los dos con un solo control
+For playing alone: a tap of the left stick's button (L3) changes who you move. What you hold stays held for the other one. Click both sticks to move both. Restart the game to apply	Para jugar solo: un toque al botón de la palanca izquierda (L3) cambia a quién mueves. Lo que tenías presionado sigue así para el otro. Presiona las dos palancas para mover a los dos. Reinicia el juego para aplicarlo
+Player 2	Jugador 2
+Players 1 and 2	Jugadores 1 y 2
