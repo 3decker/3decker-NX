@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	gráficos
+status	en prueba
+tier	gama baja,gama media
+es	Si al teléfono le falta memoria un momento, la app vuelve a intentar darle al juego la memoria y las texturas que le negó. Antes esos objetos podían quedar negros o no verse hasta cerrar el juego.
+pt	Se faltar memória no celular por um momento, o app tenta de novo dar ao jogo a memória e as texturas que foram negadas. Antes esses objetos podiam ficar pretos ou sumir até fechar o jogo.
+en	When the phone runs short of memory for a moment, the app tries again to give the game the memory and the textures it was refused. Before, those objects could stay black or missing until the game was closed.
+source	vka_mem.c pool_need, vka_tex.c vka_tex_nomem_retry_locked

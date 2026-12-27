@@ -2728,6 +2728,24 @@
    "area": "controles"
   },
   {
+   "id": "1.8.5-memoria-negada",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "gama baja",
+    "gama media"
+   ],
+   "text": {
+    "es": "Si al teléfono le falta memoria un momento, la app vuelve a intentar darle al juego la memoria y las texturas que le negó. Antes esos objetos podían quedar negros o no verse hasta cerrar el juego.",
+    "pt": "Se faltar memória no celular por um momento, o app tenta de novo dar ao jogo a memória e as texturas que foram negadas. Antes esses objetos podiam ficar pretos ou sumir até fechar o jogo.",
+    "en": "When the phone runs short of memory for a moment, the app tries again to give the game the memory and the textures it was refused. Before, those objects could stay black or missing until the game was closed."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.5-mario-golf-mii",
    "version": "1.8.5",
    "date": "-",
