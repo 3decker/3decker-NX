@@ -91,6 +91,8 @@ public final class HomeFront {
     /** Whether Home has it: turned on, and this APK has a console beside Switch 1 */
     public static boolean shows(Context c) { return on(c) && consoles(c).size() > 1; }
     static boolean wide(Context c) { return c.getResources().getConfiguration().screenWidthDp >= 600; }
+    /** What the consoles' column takes of the screen's width, in dp */
+    public static int railDp(Context c) { return shows(c) && wide(c) ? RAIL_DP : 0; }
     /** The page's widest column: with the consoles beside it the games take the rest of the screen */
     static int pageDp(Context c) { return shows(c) && wide(c) ? 900 + 2 * RAIL_DP : 900; }
 
@@ -368,7 +370,7 @@ public final class HomeFront {
         boolean own = AllGamesActivity.SWITCH.equals(chosen);
         View c = cards.get(chosen);
         if (strip != null && strip.first < 0) { int x = order.indexOf(chosen) * strip.step; if (glide && moves()) strip.smoothScrollTo(x, 0); else strip.scrollTo(x, 0); }
-        if (rail && c != null) c.post(() -> c.requestRectangleOnScreen(new android.graphics.Rect(0, 0, c.getWidth(), c.getHeight()), !glide));
+        if (rail && c != null) c.post(() -> c.requestRectangleOnScreen(new android.graphics.Rect(0, -Ui.dp(a, 60), c.getWidth(), c.getHeight() + Ui.dp(a, 60)), !glide));   // with the console before and after in sight
         title.setText(label(chosen));
         count(chosen);
         switchGames.setVisibility(own ? View.VISIBLE : View.GONE);
@@ -390,7 +392,7 @@ public final class HomeFront {
         if (ALL.equals(k)) { action("Search", () -> AllGamesActivity.open(a)); return; }
         boolean folders = AllGamesActivity.folders(k);
         if (folders) action("Add games", () -> AllGamesActivity.openFolders(a, k));
-        else action("Open", () -> open(k));
+        else action("Full page", () -> open(k));   // its own page: its folders, its tools, its settings
         if (folders) action("Picture", () -> RetroPicture.open(a, k));
         if (OtherGames.GC.equals(k)) action("Settings", () -> { if (!Gc.openSettings(a)) Gc.open(a); });
         if (OtherGames.N3DS.equals(k)) action("Settings", () -> { if (!N3ds.openSettings(a)) N3ds.open(a); });
@@ -656,7 +658,7 @@ public final class HomeFront {
     }
 
     private View heroCard(String name, String console, Bitmap cover, boolean back, Runnable go) {
-        boolean low = a.getResources().getConfiguration().screenHeightDp < 480;   // a phone on its side: the games need the room
+        boolean low = rail;   // a wide screen is low for its width: the games need the room
         ImageView wash = new ImageView(a);   // the cover, dim, behind the card
         FrameLayout f = new FrameLayout(a) {
             @Override protected void onMeasure(int w, int h) {   // as tall as the card's words and cover, whatever the picture's size

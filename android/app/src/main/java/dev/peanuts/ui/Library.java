@@ -2272,7 +2272,8 @@ public final class Library {
         e.requestFocus();
     }
 
-    private int widthDp() { Configuration c = a.getResources().getConfiguration(); return c.screenWidthDp; }
+    /** 3DECKER-NX: the width Home leaves the games: the consoles' column (HomeFront) takes its part of a wide screen */
+    private int widthDp() { Configuration c = a.getResources().getConfiguration(); return c.screenWidthDp - dev.nxnative.android.HomeFront.railDp(a); }
     private int fullColumns() { return widthDp() >= 700 ? 2 : 1; }
 
     /** Views in rows of cols weighted cells, colGap dp apart, rowGap dp between rows; an odd last cell keeps its width (empty cells fill the rest) */
@@ -3133,7 +3134,7 @@ public final class Library {
                 LinearLayout.LayoutParams plp = PUi.wrap();
                 plp.topMargin = PUi.dp(a, 4);
                 facts.addView(pt, plp);
-            } else {
+            } else if (widthDp() >= 800) {   // 3DECKER-NX: beside the consoles' column a phone on its side has no room for it: the buttons were cut
                 pt.setSingleLine(true);
                 pt.setEllipsize(TextUtils.TruncateAt.END);
                 LinearLayout.LayoutParams plp = PUi.wrap();
@@ -3186,7 +3187,7 @@ public final class Library {
             if (pl[i].isEmpty()) continue;
             if (i == 2) sb.append("    ");
             int from = sb.length();
-            sb.append(i % 2 == 1 ? " " + Lang.any(a, pl[i].trim()) : pl[i]);   // 3DECKER-NX: "played" and "last time" in Spanish (the page walk knows only whole texts)
+            sb.append(i % 2 == 1 ? " " + Lang.any(a, pl[i].trim()) : Lang.any(a, pl[i]));   // 3DECKER-NX: "Less than a minute", "played" and "last time" in Spanish (the page walk knows only whole texts)
             sb.setSpan(new ForegroundColorSpan(PUi.col(a, i % 2 == 0 ? R.color.bn_text : R.color.bn_text_2)), from, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             if (i % 2 == 0) sb.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), from, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
