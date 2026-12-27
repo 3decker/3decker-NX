@@ -450,10 +450,11 @@ typedef struct vka_img {
     uint64_t rb_gen, rb_fence, rb_pgen, rb_pfence, rb_frame; uint8_t rb_rt, rb_redrawn, rb_pok, rb_srgb; uint16_t rb_holds, rec_holds;   // 3DECKER-NX: rec_holds: how many are a present's or frame generation's whose commands are recorded (vka_imgholds.h)
     uint32_t smap_n;   // PEANUTS: its entries in the serial map (vka_smap.h vksm_del_im), under g_tmu
     int32_t reg_id;    // the texture ID img_registered_locked last found it under (0: none), under g_tmu (3DECKER-NX: abda70601)
+    int idl;   // 3DECKER-NX: evicted with others: the chain of its texture IDs, -1 = none yet; 0 outside that (vka_tex.c vka_ids_collect)
 } vka_img;
 // The image family and texel buffer switches (DM_VK_IMG_FAMILY, DM_VK_TBUF_STATIC) leave these as they were: the sizes and the offset below are
 // the ones before them on 64-bit Android (arm64-v8a). A change of either struct for another reason updates the numbers (PEANUTS: 808 with wr_last, wr_run; 3DECKER-NX: d6c53de08)
-_Static_assert(sizeof(void *) != 8 || (sizeof(vka_imem) == 40 && sizeof(vka_img) == 808 && __builtin_offsetof(vka_img, gl_ahb) == 270), "vka_imem / vka_img layout");   // Mali: 270 (its mali_bc_dec / mali_astc_out bytes come before gl_ahb)
+_Static_assert(sizeof(void *) != 8 || (sizeof(vka_imem) == 40 && sizeof(vka_img) == 816 && __builtin_offsetof(vka_img, gl_ahb) == 270), "vka_imem / vka_img layout");   // Mali: 270 (its mali_bc_dec / mali_astc_out bytes come before gl_ahb)
 // PEANUTS begin: resolution scale (DM_RES_SCALE, live: vka_rs_live): vka_resscale.h the arithmetic, vka_resscale.inc (in vka_tex.c) the images and what the rest is for
 #include "vka_resscale.h"
 #include "vka_imgdecl.h"   // PEANUTS: the formats its shader images declare (vka_shader.c, vka_draw.c)
