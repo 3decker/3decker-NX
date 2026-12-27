@@ -27,18 +27,18 @@
 <!-- stars:begin -->
 ## What players say
 
-**★ 4.7 out of 5**, from 222 opinions sent from the app up to 2026-12-26. **124 of the 148 people** who answered would recommend it to a friend, 21 said maybe and 3 said no. Every opinion counts here, the bad ones too: [read them all](https://github.com/3decker/3decker-NX-reports/issues?q=label%3Aopinion).
+**★ 4.7 out of 5**, from 272 opinions sent from the app up to 2026-12-26. **152 of the 181 people** who answered would recommend it to a friend, 25 said maybe and 4 said no. Every opinion counts here, the bad ones too: [read them all](https://github.com/3decker/3decker-NX-reports/issues?q=label%3Aopinion).
 
 <details>
 <summary>By stars</summary>
 
 | Stars | Opinions |
 |---|---|
-| ★★★★★ | 182 |
-| ★★★★☆ | 24 |
-| ★★★☆☆ | 8 |
+| ★★★★★ | 220 |
+| ★★★★☆ | 32 |
+| ★★★☆☆ | 11 |
 | ★★☆☆☆ | 3 |
-| ★☆☆☆☆ | 5 |
+| ★☆☆☆☆ | 6 |
 
 </details>
 <!-- stars:end -->
