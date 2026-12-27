@@ -1,0 +1,9 @@
+games	0400C3F00006E000
+area	consolas
+kind	nuevo
+status	en prueba
+tier	todas
+es	En la AYN Thor, la pantalla inferior muestra el circuito con todos los corredores, tu puesto, la vuelta, las monedas y los objetos. Un botón vuelve a las estadísticas y las apps. No hay que preparar el juego de nuevo.
+pt	No AYN Thor, a tela inferior mostra a pista com todos os corredores, sua posição, a volta, as moedas e os itens. Um botão volta às estatísticas e aos apps. Não é preciso preparar o jogo de novo.
+en	On the AYN Thor, the lower screen shows the course with every racer, your place, lap, coins and items. A button goes back to the stats and apps. The game does not need to be prepared again.
+source	from Alpine 2.0.840; not tested on a Thor yet

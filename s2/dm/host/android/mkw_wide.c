@@ -45,6 +45,8 @@ static _Thread_local _Alignas(16) unsigned char t_di[0x60];   // a DrawInfo stan
 
 static double aspect(void) { return ws_aspect(&g_cfg, strcmp(dm_main_build(), MKW_MAIN_BUILD_190) ? MKW_MAIN_BUILD : MKW_MAIN_BUILD_190, "mkw"); }
 
+void mkw_map_pane(uint64_t mtx, uint64_t size);   // mkw_map.c: the race companion's look at the pane, before the picture's shape matters (it is asked for in 16:9 too)
+
 static void cam(uint64_t *r, int reg) {
     double A = aspect();
     if (!A || reg < 0 || reg > 28) return;
@@ -142,7 +144,7 @@ static void mkw_wide_gate(uint64_t *r, int param) {
     if (param < 0) return;
     switch (param >> 5) {
     case 0: cam(r, param & 31); break;
-    case 1: ui_getter(r, 0); break;
+    case 1: mkw_map_pane(r[23], r[22]); ui_getter(r, 0); break;
     case 2: ui_getter(r, 1); break;
     case 3: ui_rows(r); break;
     }

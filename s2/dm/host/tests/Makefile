@@ -42,6 +42,9 @@ run: $(B)/t_oodle_stream $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_t
 	$(B)/t_oot_foliage
 	$(B)/t_dkb_wide
 	$(B)/t_mkw_wide
+	$(B)/t_android_mkwmap
+	$(B)/t_android_mkwhud
+	cd $(B) && ./t_android_mkwpic
 	$(B)/t_mtf_glyph
 	$(B)/t_mtf_size
 	$(B)/t_mtf_speed
@@ -929,6 +932,15 @@ run: net-eventfd
 ifneq ($(wildcard $(COOP_DIR)/coop.h),)
 run: net-coop
 endif
+
+# Mario Kart World's race companion (../android/mkw_map.c): the map and the racers' icons, the race's HUD, a picture of the game's file
+run: $(B)/t_android_mkwmap $(B)/t_android_mkwhud $(B)/t_android_mkwpic
+$(B)/t_android_mkwmap: t_android_mkwmap.c ../android/mkw_map.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_mkwmap.c -lm
+$(B)/t_android_mkwhud: t_android_mkwhud.c ../android/mkw_hud.h ../android/mkw_map.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_mkwhud.c -lm
+$(B)/t_android_mkwpic: t_android_mkwpic.c ../android/mkw_pic.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_mkwpic.c
 
 run: $(B)/t_mkw_wide
 $(B)/t_mkw_wide: t_mkw_wide.c ../android/mkw_wide.c ../android/wide_shape.h ../hle.h ../dm.h $(GAME_H) | $(B)

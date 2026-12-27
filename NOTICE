@@ -289,6 +289,10 @@ A Switch 2 render pass kept open over the same targets set again (DM_VK_RT_SERIA
 after Alpine 2.0.784 and Banana Native afb6e331, GPL-3.0-or-later
 An Unreal draw's parameters for a shader that is not there, passed over (s2/dm/host/hle_uecvar.c, its test): from Alpine 2.0.840, GPL-3.0-or-later
 One controller for a game's two players (s2/android/app/src/main/java/dev/nxnative/android/DuoPad.java): after Alpine 2.0.825's SoloPads, GPL-3.0-or-later
+Mario Kart World's race map for a second screen (s2/dm/host/android/mkw_map.h, mkw_map.c, mkw_hud.h, mkw_pic.h, KartCompanionView.java, KartMap.java and
+KartPictures.java in s2/android/app/src/main/java/dev/nxnative/android, and the three t_android_mkw tests): from Alpine 2.0.840
+(https://github.com/AlpineBuilds/alpine-releases), GPL-3.0-or-later (mkw_map and mkw_hud under MIT headers of their own); the layout of the game's panes in them
+is adriadam10's mkw-recomp, MIT (https://github.com/adriadam10/mkw-recomp)
 Which Switch 2 games start with which of the engine's speed switches on an Adreno 740 with Turnip, and Orbitals' memory and handheld rows
 (s2/dm/games/*/game.tsv, each named in a comment there): after the settings and measurements of Alpine 2.0.840, GPL-3.0-or-later
 The vertex input state kept across pipeline binds on Turnip (DM_VK_VIN_KEEP: vka_draw.c in dm/gfx/vk_android and s2/dm/gfx/vk_android): the idea

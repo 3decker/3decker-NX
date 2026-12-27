@@ -15,10 +15,12 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.system.Os;
 import android.view.Display;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import java.io.File;
@@ -48,6 +50,7 @@ public final class ThorLowerScreen extends Activity {
     private ImageView art;
     private CompanionPage companion;
     private LowerApps apps;   // open over the page
+    private KartCompanionView kart;   // Mario Kart World's race map, in place of the page
     private float[] rate;
     private boolean hadFrames, resetCpu;
     private long pausedAt;
@@ -158,6 +161,7 @@ public final class ThorLowerScreen extends Activity {
             setContentView(companion);
             return;
         }
+        if (onLowerScreen(this) && KartCompanionView.wanted(this, game.titleId())) { showKart(); return; }
         showMode(mode);
     }
 
@@ -166,8 +170,51 @@ public final class ThorLowerScreen extends Activity {
         if (game == null) return;
         // With the lower screen switch off the cover was only there for the companion (GameActivity.onStart): the lower screen goes back to the player
         if (!Prefs.of(this).getBoolean(Prefs.gameKey("quiet_lower_screen", game.titleId()), true)) { release(game); return; }
+        if (KartCompanionView.wanted(this, game.titleId())) { showKart(); return; }
         showMode(Prefs.lowerScreen(this));
         startWorker();
+    }
+
+    /** Mario Kart World's race map in place of the page; its button brings the page (kept for the next start), and the page's button the map */
+    private void showKart() {
+        kart = new KartCompanionView(this, game.titleId(), this::leaveKart);
+        setContentView(kart);
+    }
+
+    private void leaveKart() {
+        if (kart == null || game == null || isFinishing()) return;
+        KartCompanionView.want(this, game.titleId(), false);
+        kart = null;
+        showMode(Prefs.lowerScreen(this));
+        startWorker();
+    }
+
+    private void backToKart() {
+        if (kart != null || game == null || isFinishing()) return;
+        KartCompanionView.want(this, game.titleId(), true);
+        hideApps();
+        ui.removeCallbacks(sample);
+        if (worker != null) { worker.getLooper().quit(); worker = null; }   // (as stopWorker, but the page is still in front)
+        owner = null;
+        stats = null;
+        art = null;
+        coverReady = false;
+        showKart();
+    }
+
+    /** The page with the way back to the race map under it */
+    private void addKartButton() {
+        ViewGroup content = findViewById(android.R.id.content);
+        View page = content.getChildAt(0);
+        content.removeView(page);
+        LinearLayout both = new LinearLayout(this);
+        both.setOrientation(LinearLayout.VERTICAL);
+        both.setBackgroundColor(Color.BLACK);
+        both.addView(page, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        LinearLayout.LayoutParams end = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        end.gravity = Gravity.END;
+        both.addView(Ui.button(this, S2Hooks.t(this, "Race map"), Ui.Kind.SOFT, v -> backToKart()), end);
+        setContentView(both);
     }
 
     private void showMode(int mode) {
@@ -180,6 +227,7 @@ public final class ThorLowerScreen extends Activity {
             if (mode == Prefs.LOWER_COVER) showCover();
             else showStats(owner.getIntent());
         }
+        if (KartCompanionView.has(game.titleId())) addKartButton();
         // Held: the player's apps. Touching this window, which takes no focus, leaves the keys with the game
         View page = findViewById(android.R.id.content);
         page.setOnClickListener(v -> Toast.makeText(this, R.string.lower_screen_hold, Toast.LENGTH_SHORT).show());

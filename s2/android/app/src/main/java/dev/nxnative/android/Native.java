@@ -282,4 +282,13 @@ final class Native {
     static native String prepareStatus();
     /** Ends the boot hold: the game goes on and the rest of the pipelines are made beside it (vka_pso.c nxhost_pso_prepare_skip; nothing from a host without it) */
     static native void prepareSkip();
+    // ---- Mario Kart World's race map (KartCompanionView; dm/host/android/mkw_map.c). Asking for the map is what turns the reading on; it stops 2 s after the last ask ----
+    /** The game's map and the racers' icons on it as numbers (mkw_map.h mkm_read); returns how many, 0: nothing now */
+    static native int kartMap(float[] out);
+    /** "place=5 lap=2/3 coins=12 items=… behind=… time=… faces=…", each part only while it is known; null: nothing now */
+    static native String kartHud();
+    /** The course map files the game opened, the newest first, one a line; null: none */
+    static native String kartMaps();
+    /** A picture of the player's own game file ("<file>", or "<archive>#<file in it>#<texture>") into out, for KartPictures; 0: it is there. Reads and unpacks: not on the main thread */
+    static native int kartPicture(String rel, String out);
 }
