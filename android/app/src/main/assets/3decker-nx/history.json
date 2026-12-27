@@ -2798,6 +2798,23 @@
    "area": "app"
   },
   {
+   "id": "1.8.5-memoria-escenas-pesadas",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En escenas muy cargadas la app pedía y devolvía la misma memoria en cada cuadro, y eso podía dar tirones. Ahora la conserva mientras hace falta.",
+    "pt": "Em cenas muito carregadas o app pedia e devolvia a mesma memória a cada quadro, e isso podia causar travadinhas. Agora ele a mantém enquanto é necessária.",
+    "en": "In very heavy scenes the app asked for and gave back the same memory in every frame, which could cause stutter. It now keeps it while it is needed."
+   },
+   "area": "ajustes"
+  },
+  {
    "id": "1.8.5-mario-golf-mii",
    "version": "1.8.5",
    "date": "-",
