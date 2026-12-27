@@ -2,6 +2,8 @@
 
 > **3decker-NX:** its author and others report runs on Android in another app (below); our own team has not run it here yet.
 
+> **3decker-NX, 2026-12-27:** also takes 1.0.2 (`v131072`), its build from [nxnative](https://github.com/seedds/nxnative) (b69bc8a6, MIT), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.0.1 stays as it is. The 60 fps rows (`fps_memory`) are of 1.0.1's `main` alone: 1.0.2 keeps the game's own frame rate.
+
 Update v65536 over the base game; the base NSP is a 7.9 MB stub and the update holds the game (11.84 GB of RomFS), as with Batman: Arkham Knight. SDK 14.3.0, the same `sdk` build as Batman: Arkham Asylum's and Batman: Arkham Knight's (`2aef2cff…`). Rocksteady's Unreal Engine 3 on NVN, with Wwise for the sound and CRI Sofdec for the movies (`.usm`). Modules `main` and `sdk`.
 
 ## Status

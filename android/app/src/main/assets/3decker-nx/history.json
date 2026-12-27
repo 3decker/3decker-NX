@@ -3005,6 +3005,457 @@
  },
  "entries": [
   {
+   "id": "1.8.5-version-0100f4300bf2c000",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "0100F4300BF2C000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 2.0.1. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 2.0.1. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 2.0.1 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.5-version-0100e870163ca000",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "0100E870163CA000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 1.0.1. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. En esta versión va a la velocidad propia del juego; los ajustes de fps siguen siendo solo para la versión anterior. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 1.0.1. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Nesta versão ele roda na velocidade própria do jogo; os ajustes de fps continuam só para a versão anterior. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 1.0.1 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. On this version it runs at the game's own frame rate; the fps settings are still only for the previous version. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.5-version-0100e5e01c098000",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "0100E5E01C098000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 1.1.0. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 1.1.0. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 1.1.0 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.5-version-0100dcd01f306000",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "0100DCD01F306000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 1.0.6. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 1.0.6. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 1.0.6 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.5-version-0100dc301186a000",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "0100DC301186A000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 1.0.1. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 1.0.1. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 1.0.1 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.5-version-0100d5b026844000",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "0100D5B026844000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 1.0.2. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 1.0.2. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 1.0.2 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.5-version-0100d2d0190a4000",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "0100D2D0190A4000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 1.7.1. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. En esta versión va a la velocidad propia del juego; los ajustes de fps siguen siendo solo para la versión anterior. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 1.7.1. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Nesta versão ele roda na velocidade própria do jogo; os ajustes de fps continuam só para a versão anterior. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 1.7.1 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. On this version it runs at the game's own frame rate; the fps settings are still only for the previous version. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.5-version-0100bde00862a000",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "0100BDE00862A000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 3.1.1. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 3.1.1. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 3.1.1 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.5-version-0100b36008f90000",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "0100B36008F90000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 7.3.0. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. En esta versión va a la velocidad propia del juego; los ajustes de fps siguen siendo solo para la versión anterior. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 7.3.0. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Nesta versão ele roda na velocidade própria do jogo; os ajustes de fps continuam só para a versão anterior. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 7.3.0 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. On this version it runs at the game's own frame rate; the fps settings are still only for the previous version. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.5-version-0100ad80208a8000",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "0100AD80208A8000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 2.01. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. En esta versión va a la velocidad propia del juego; los ajustes de fps siguen siendo solo para la versión anterior. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 2.01. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Nesta versão ele roda na velocidade própria do jogo; os ajustes de fps continuam só para a versão anterior. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 2.01 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. On this version it runs at the game's own frame rate; the fps settings are still only for the previous version. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.5-version-01009ad023f90000",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "01009AD023F90000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 1.0.3. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 1.0.3. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 1.0.3 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.5-version-010089701567a000",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "010089701567A000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 1.2.1. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 1.2.1. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 1.2.1 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.5-version-010075101ef84000",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "010075101EF84000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 1.6.0. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. En esta versión va a sus 30 fps; los 60 siguen siendo solo para la versión base. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 1.6.0. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Nesta versão ele roda aos seus 30 fps; os 60 continuam só para a versão base. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 1.6.0 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. On this version it runs at its own 30 fps; 60 is still only for the base version. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.5-version-010066101a55a000",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "010066101A55A000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 1.2.2. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 1.2.2. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 1.2.2 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.5-version-010059d020c26000",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "010059D020C26000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 1.10. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 1.10. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 1.10 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.5-version-010049901d704000",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "010049901D704000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 1.0.2. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 1.0.2. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 1.0.2 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.5-version-01003f00163ce000",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "01003F00163CE000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 1.0.2. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. En esta versión va a la velocidad propia del juego; los ajustes de fps siguen siendo solo para la versión anterior. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 1.0.2. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Nesta versão ele roda na velocidade própria do jogo; os ajustes de fps continuam só para a versão anterior. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 1.0.2 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. On this version it runs at the game's own frame rate; the fps settings are still only for the previous version. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.5-version-01003d200baa2000",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "01003D200BAA2000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 1.0.2. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 1.0.2. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 1.0.2 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.5-version-010038b015560000",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "010038B015560000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 1.5.1. Al actualizar la app, este juego pide una preparación corta, solo del código: los shaders se conservan. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 1.5.1. Ao atualizar o app, este jogo pede uma preparação curta, só do código: os shaders são mantidos. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 1.5.1 too. After updating the app, this game asks for a short preparation, of its code only: the shaders are kept. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   },
+   "rebuild": true
+  },
+  {
+   "id": "1.8.5-version-01002ef01a316000",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "01002EF01A316000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 1.1.15.4. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 1.1.15.4. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 1.1.15.4 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.5-version-010025901432a000",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "010025901432A000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 1.3.1. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 1.3.1. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 1.3.1 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.5-version-010021a0197ba000",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "010021A0197BA000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 1.0.1. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 1.0.1. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 1.0.1 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.5-version-0100122023706000",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "0100122023706000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 1.0.3. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 1.0.3. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 1.0.3 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.5-version-0100092021c80000",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "0100092021C80000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 1.0.4. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 1.0.4. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 1.0.4 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.8.5-version-0100005027a18000",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "0100005027A18000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 1.0.5. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 1.0.5. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 1.0.5 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
    "id": "1.8.5-texturas-rgb5a1",
    "version": "1.8.5",
    "date": "-",

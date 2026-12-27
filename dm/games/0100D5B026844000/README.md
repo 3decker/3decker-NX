@@ -2,6 +2,8 @@
 
 > **3decker-NX:** not yet tested in 3decker-NX (sin probar): the runs described below are from a Mac or another app, not from an Android phone with this app.
 
+> **3decker-NX, 2026-12-27:** also takes 1.0.2 (`v131072`), its build from [nx2android](https://github.com/shirai91/nx2android) (its `nxnative/` folder, edb8b502; MIT), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.0.0 stays as it is. The memory block is now the one its tester ran 1.0.2 with on Android (address space only: 13.4 GB of alias region instead of 4.4).
+
 The base game, 1.0.0 (v0). Unity 6000.3.15f1 IL2CPP with the Universal Render Pipeline, FMOD, SDK 21.4.7, NVN. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. Plays on the Mac at its own 30 fps. No IPA has been built; iOS is untested.
 
 ## What it needs

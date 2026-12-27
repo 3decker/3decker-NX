@@ -1,5 +1,7 @@
 # FINAL FANTASY TACTICS - The Ivalice Chronicles (`010038B015560000`)
 
+> **3decker-NX, 2026-12-27:** also takes 1.5.1 (`v524288`), its build from [nx2android](https://github.com/shirai91/nx2android) (its `nxnative/` folder, edb8b502; MIT), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). Its job-pool wake-up is at the same offsets as 1.5.0's, and the cut is registered for it too (`patches.tsv`): without it nx2android's tester got a black screen 25 seconds after the start on an AYN Thor. The new rows change the key of the prepared code, so a game prepared before asks for its code once more; its shaders stay.
+
 Update 1.4.0 (v393216; 1.5.0, v458752, is registered too) over the base game, SDK 19.3.9 (its `sdk` is byte-identical to Hades II's, [0100A00019DE0000](../0100A00019DE0000/README.md)). Square Enix's engine on NVN: `main` imports only `nvnBootstrapLoader`, and the bundled OpenGL driver (`subsdk0`, NintendoSDK_OpenGL) is not loaded, as `main` takes nothing from it the host does not supply. Modules `main` and `sdk`. Files are loose in `resources/` and `resources_nx/` (textures `.tex`, models, CRI ADX audio, CRI USM movies decoded by the game's own CRI Mana on the CPU); CRI Mana movies and ADX audio run in the game's own code. Playable on an iPhone.
 
 ## Status

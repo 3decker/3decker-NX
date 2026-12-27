@@ -1,5 +1,7 @@
 # MARVEL Cosmic Invasion (`010059D020C26000`)
 
+> **3decker-NX, 2026-12-27:** also takes 1.10 (`v589824`), its build from [nxnative](https://github.com/seedds/nxnative) (b69bc8a6, MIT), not run in this app. It needs no shader library. A game prepared from 1.0.1 stays as it is. `guest_vulkan` names both main builds.
+
 Base game v0 with update 1.0.1 (v65536), from Tribute Games and Dotemu. FNA (XNA 4 in C#) compiled with .NET NativeAOT (the project path in `main` names `NativeAOT-NX`), the same runtime as [Absolum](../0100A83022A22000/README.md). Unlike Absolum, FNA3D renders with Vulkan: `main` imports 72 `vk*` functions (with `vkCreateViSurfaceNN`) and 97 GL ones for SDL, and no NVN. `subsdk0` is NVIDIA's Vulkan driver (`vulkan.nss`) and `subsdk1` its OpenGL driver (`opengl.nss`); neither is loaded, and the game's Vulkan goes to the phone's driver through the guest Vulkan path, as for Hades (`guest_vulkan`).
 
 The effects are `Content/Shaders/*.fxb` (13 files, D3D9 bytecode); MojoShader makes SPIR-V of them at run time, so the pack has no shader library.

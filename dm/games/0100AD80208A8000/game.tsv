@@ -8,7 +8,9 @@ ipa	DemonSlayerTheHinokamiChronicles2.ipa
 app_category	public.app-category.games
 
 build	v917504	1.80	main=dadf52c97d951fbcc95f1a7468a7fd3e	subsdk0=7c1a58cac01c4aa3935c6243f69cf0d3	sdk=835c229763ce5c1816a70f875bd70ccd
-package	v917504
+# 3DECKER-NX: 2.01 from nxnative (b69bc8a6, MIT), not run here. shader_versions leaves it out: its shader tables are made from the dump (dm/games/README.md)
+build	v1114112	2.01	main=23f5e6c535c45844a242b4f0bb62bd2d	subsdk0=ab62fe8edd07a6a293f885d54359e559	sdk=0023a1b06130cd795f7bc4613772af0a
+package	v1114112
 shader_versions	v917504
 
 modules	main subsdk0 sdk

@@ -1,6 +1,8 @@
 <!-- PEANUTS: new profile, provisional -->
 # PICROSS S6 (`010025901432A000`)
 
+> **3decker-NX, 2026-12-27:** also takes 1.3.1 (`v393216`), its build from [nxnative](https://github.com/seedds/nxnative) (b69bc8a6, MIT), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.3.0 stays as it is.
+
 Update 1.3.0 (`v327680`), SDK 13.3.2. **Unity 2019.4.35f1** (IL2CPP), rendering with **NVN**, 64-bit. Modules `main`, `subsdk0` and `sdk`. The other PICROSS S profiles share the engine and most of them the same `sdk` build (SDK 13.3.2, `357efc19…`).
 
 ## Status

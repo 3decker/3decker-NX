@@ -1,0 +1,8 @@
+games	0100D5B026844000
+kind	arreglo
+status	en prueba
+tier	todas
+es	Ya acepta también la actualización 1.0.2. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».
+pt	Agora aceita também a atualização 1.0.2. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».
+en	It now takes update 1.0.2 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game».
+source	shirai91/nx2android nxnative/ edb8b502 (MIT)

@@ -13,7 +13,9 @@ app_category	public.app-category.games
 
 # ---- Versions ----
 build	v0	1.0.0	main=ca19d0695861144b8a0fd0c438264a76	subsdk0=baee264d3658fc6b6b581e5cbb662e3a	sdk=e30d2170165e907aba457c79fd83383d
-package	v0
+# 3DECKER-NX: 1.0.2 from nx2android's nxnative/ folder (edb8b502, MIT), not run here. shader_versions leaves it out: its shader tables are made from the dump (dm/games/README.md)
+build	v131072	1.0.2	main=3ab632dee82d59448599b2291f30994a	subsdk0=baee264d3658fc6b6b581e5cbb662e3a	sdk=e30d2170165e907aba457c79fd83383d
+package	v131072
 shader_versions	v0
 
 # ---- Files ----

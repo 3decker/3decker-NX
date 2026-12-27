@@ -15,7 +15,9 @@ app_category	public.app-category.games
 # ---- Versions ----
 # 1.70: main's own build path names MasterV170 (the dump has no control data)
 build	v655360	1.70	main=48ece454b61412b9fb46fab2be3f5ef7	subsdk0=c781dd63daf0ddcdb9975da50a198f93	sdk=2aef2cffb104ee7c9e212fd2f4c731e9
-package	v655360
+# 3DECKER-NX: 1.7.1 from nxnative (b69bc8a6, MIT), not run here. shader_versions leaves it out: its shader tables are made from the dump (dm/games/README.md)
+build	v720896	1.7.1	main=1db3976bc6f11c208b4957b837b0781a	subsdk0=c781dd63daf0ddcdb9975da50a198f93	sdk=2aef2cffb104ee7c9e212fd2f4c731e9
+package	v720896
 shader_versions	v655360
 
 # ---- Files ----

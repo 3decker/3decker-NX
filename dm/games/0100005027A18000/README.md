@@ -2,10 +2,12 @@
 
 > **3decker-NX:** profile from [nx2android](https://github.com/shirai91/nx2android) (its `nxnative/` folder, 91e723a; by Phạm Minh Tùng, MIT), not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
 
+> **3decker-NX, 2026-12-27:** also takes 1.0.5 (`v327680`), its build from [nxnative](https://github.com/seedds/nxnative) (b69bc8a6, MIT), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.0.4 stays as it is.
+
 ## Status
 
 - Unity 6000.3.9f1 IL2CPP, Nintendo SDK 21.4.4, NVN.
-- Builds: 1.0.4 (`v262144`). The preparation takes these versions only.
+- Builds: 1.0.4 (`v262144`), 1.0.5 (`v327680`). The preparation takes these versions only.
 - Reported there as **playable**. Not run on any device in 3decker-NX: only the profile checks passed.
 
 ## Differences from the source profile

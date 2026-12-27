@@ -1,13 +1,15 @@
 <!-- PEANUTS: new profile, provisional -->
 # Pokémon Mystery Dungeon: Rescue Team DX (`01003D200BAA2000`)
 
+> **3decker-NX, 2026-12-27:** also takes 1.0.2 (`v131072`), its build from [nx2android](https://github.com/shirai91/nx2android) (its `nxnative/` folder, edb8b502; MIT), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.0.0 stays as it is. The start-hang fix is the rewriter's Unity 2018 rule, which finds 1.0.2's places by itself (131, as in 1.0.0).
+
 Base game 1.0.0 (`v0`), SDK 7.4.0. **Unity 2018.3.12f1** (IL2CPP) with FMOD, rendering with **NVN**, 64-bit (the NPDM's byte 0xC is 0x17). Modules `main`, `subsdk0` and `sdk`. The closest profiles are the other Unity 2018 ones: [Raging Loop](../010020400E1C2000/README.md) (Unity 2018.3.10f1), [FINAL FANTASY CRYSTAL CHRONICLES Remastered Edition](../0100CE4010AAC000/README.md) (Unity 2018.4.2f1) and [Monster Sanctuary](../0100A0F00DA68000/README.md) (Unity 2018.4.23f1).
 
 ## Status
 
 **Provisional.** The profile is the survey's: `scripts/build_ipa_from_nsp.py` with `dm/games/profile_guess.py` wrote `game.tsv` and `shader_split.py` wrote the shader tables beside it. Nothing in it was checked by hand. It runs on an AYN Thor (Snapdragon 8 Gen 2, Turnip 27.0.0-R2) at 30 FPS, through the start hang that the rewriter's Unity 2018 rule addresses (see [Found on this game](#found-on-this-game)) into play. It is on the 0.1.8 list of supported games.
 
-**Build it from the base game 1.0.0.** The hang fix is for 1.0.0's code only: update 1.0.2 (`v131072`) has no build row and no fix, and its starts can hang. Leave the update out of the build until a 1.0.2 row is added.
+The base game 1.0.0 is the version that ran; update 1.0.2 (`v131072`) has a build row since 2026-12-27.
 
 ## Builds
 
@@ -70,5 +72,5 @@ The keys are the survey's, as generated; the heap check that would correct them 
 - On the launcher's system driver the game renders with missing texture content: the intro's Pelippers missing
   most of its textures, in-game foliage drawing solid green. The logs are silent (no `[RED]` lines, no skipped
   draws) and Turnip renders both correctly, a host Adreno-740 path issue, filed separately.
-- No build row for the update 1.0.2 (`v131072`, `main` build ID `3ab632dee82d59448599b2291f30994a`).
+- The update 1.0.2 (`v131072`) was not run in this app.
 - The DLC (`01003D200BAA2800`) is not imported.

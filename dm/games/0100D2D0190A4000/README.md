@@ -1,5 +1,7 @@
 # NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS, US release (`0100D2D0190A4000`)
 
+> **3decker-NX, 2026-12-27:** also takes 1.7.1 (`v720896`), its build from [nxnative](https://github.com/seedds/nxnative) (b69bc8a6, MIT), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.70 stays as it is. The frame rate plan is of 1.70's `main` alone: 1.7.1 keeps the game's own frame rate.
+
 <!-- PEANUTS -->
 Update **1.70 (`v655360`)**, SDK 14.3.0: the US release, under its own title ID. CyberConnect2's NUCC engine on NVN with a Scaleform UI drawn with OpenGL ES through EGL, as in the EU release ([01005A20190A6000](../01005A20190A6000/README.md)), whose note covers the game, its keys, its shaders and the fixes it needed. Modules `main`, `subsdk0` and `sdk`. `main` (`48ece454…`) is the EU 1.70's build, and so are `subsdk0` and `sdk` (below).
 
@@ -38,4 +40,4 @@ Nothing beyond the EU release: no host change was needed for this release.
 ## Open
 
 - Everything open in the [EU note](../01005A20190A6000/README.md#open).
-- The base game's own build IDs are not registered: only 1.70 plays.
+- The base game's own build IDs are not registered: only 1.70 and 1.7.1 are.

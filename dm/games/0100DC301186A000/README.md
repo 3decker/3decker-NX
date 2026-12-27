@@ -2,6 +2,8 @@
 
 > **3decker-NX:** profile from upstream PR igawa6/peanuts-native#3317, not yet tested in 3decker-NX (sin probar). The runs below are the PR author's, on Peanuts Native.
 
+> **3decker-NX, 2026-12-27:** also takes 1.0.1 (`v65536`), its build from [nxnative](https://github.com/seedds/nxnative) (b69bc8a6, MIT), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.0.0 stays as it is.
+
 <!-- PEANUTS: Peanuts-only profile (Banana Native has none for this title) -->
 
 *Life is Strange Remastered* (the Arcadia Bay Collection's first game; *Before the Storm Remastered* is a separate title, `010008501186E000`, not covered here) (Deck Nine / Square Enix; Unreal Engine 4.26 / 4.27, project "Lis"/"Medusa": `FMallocBinned3`; SDK `10.4.1`, NVN, Wwise). `subsdk0` is the movie module. The `sdk` module's build ID is the same as No More Heroes 3's, and the NPDM declares the same 80 MB of system resource, so the profile starts from that game's memory keys.

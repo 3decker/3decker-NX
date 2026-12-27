@@ -15,7 +15,9 @@ baseline	3
 
 # ---- Versions ----
 build	v65536	1.0.1	main=6df5e252b072bfcda7479628c29fef33	subsdk0=368f01d5cb42f06cd125dc739d036719	sdk=8618895246b420329b77746b960a66ab
-package	v65536
+# 3DECKER-NX: 1.0.2 from nxnative (b69bc8a6, MIT), not run here. shader_versions leaves it out: its shader tables are made from the dump (dm/games/README.md)
+build	v131072	1.0.2	main=b6acb0f1227e5a35499f621b0055635c	subsdk0=368f01d5cb42f06cd125dc739d036719	sdk=8618895246b420329b77746b960a66ab
+package	v131072
 shader_versions	v65536
 
 # ---- Files ----
@@ -26,9 +28,10 @@ zip_store	.bundle:.dat:.json:.mp4:.ress
 
 # ---- Memory ----
 # guess: the NPDM declares 16 MB of system resource (virtual address memory) and main sets a heap: a 5 GB block with a large alias region; the heap check sizes the heap region from the heap the game asks for
-mem_reserve	0x140000000
+# 3DECKER-NX: nxnative's, for 1.0.2: it used 4.52 GB of the alias region (0x118000000 before)
+mem_reserve	0x200000000
 # guess
-mem_alias	0x118000000
+mem_alias	0x180000000
 # guess: not measured on this game
 mem_stack	0x10000000
 # guess: a 1 GB application pool, to leave room in the alias region for the engine's own
