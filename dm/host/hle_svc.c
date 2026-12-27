@@ -796,6 +796,10 @@ uint64_t svc_dispatch(int num, uint64_t *regs, uint64_t orig_addr) {
         if (size < previous && map_source_busy((uintptr_t)g_heap + size, previous - size)) {
             pthread_mutex_unlock(&g_map_lock); regs[0] = 0xD401; return 0;
         }
+        // 3DECKER-NX: what GetInfo told the game is granted. A game sizes its heap as total - used, and used counts 64 MB of modules (or mem_used) whatever they really take: GOD EATER 3, Red Dead
+        // Redemption, The Messenger and others with 66 to 122 MB asked for exactly that, were refused and closed at the start (reports #2338, #2317, #2514). Their pages are only committed as they are
+        // touched and the heap region holds them. Never less than before: modules smaller than that keep their own size
+        size_t promised = (size_t)DM_GAME_MEM_USED + big_bss_bytes(); if (image > promised) image = promised;
         if (image > APP_POOL || size > APP_POOL - image) {   // ResultLimitReached; games retry in 2 MB decrements
             // Logged once (Mario's retries would repeat it): a game that sizes its heap as pool − used memory and does not retry stops here when its modules are larger than the used memory reported
             // (profile mem_used; the NSP script's probe boot reads this line, and sets mem_used when no SetHeapSize succeeds afterwards)

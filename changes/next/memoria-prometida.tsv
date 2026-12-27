@@ -1,0 +1,9 @@
+games	0100696014F4A000 01001C700873E000 010069301E220000 01007820196A6000 01009D60076F6000 010064800F66A000 0100DC300AC78000
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Varios juegos se cerraban al abrir porque la app les ofrecía una cantidad de memoria y luego se la negaba. Ahora les da la que ofreció. No hay que preparar nada otra vez.
+pt	Vários jogos fechavam ao abrir porque o app oferecia uma quantidade de memória e depois a negava. Agora dá a que ofereceu. Não é preciso preparar nada de novo.
+en	Several games closed while opening because the app offered them an amount of memory and then refused it. Now it gives what it offered. Nothing has to be prepared again.
+source	reports #2338 #2297 #2317 #1900 #1391 #2514 #2504

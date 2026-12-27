@@ -755,6 +755,11 @@ int main(int argc, char **argv) {
     assert(info(I_UsedMem) == DM_GAME_MEM_USED + 0xfec0000);
     g_mod[0].back_len = 0;
     assert(image_bytes() == 0x10000000);
+    // 3DECKER-NX: a heap of total - used is what GetInfo promised: granted although the modules take more than the used memory counts for them, and not a step more
+    g_nmod = 1; g_mod[0] = (module_t){.size=DM_GAME_MEM_USED + 0x400000};
+    uint64_t promised = info(I_TotalMem) - info(I_UsedMem);
+    if (promised <= DM_GAME_APP_POOL && promised + 0x200000 <= g_heap_cap && !g_ml) { assert(!resize(promised) && g_heap_cur == promised); assert(resize(promised + 0x200000) == LIMIT); assert(!resize(0)); }
+    else assert(!resize(promised) && !resize(0));
     g_nmod = 0;
     free(g_alias_bits); free(g_alias_exposed); assert(!munmap(g_as, RESERVE));
     printf("memory SVCs passed (map limit=%d, host page=%d)\n", DM_GAME_MEM_MAP_LIMIT, memory_getpagesize());

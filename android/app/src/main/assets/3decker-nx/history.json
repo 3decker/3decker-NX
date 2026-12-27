@@ -3032,6 +3032,31 @@
    "area": "app"
   },
   {
+   "id": "1.9.0-memoria-prometida",
+   "version": "1.9.0",
+   "date": "-",
+   "games": [
+    "0100696014F4A000",
+    "01001C700873E000",
+    "010069301E220000",
+    "01007820196A6000",
+    "01009D60076F6000",
+    "010064800F66A000",
+    "0100DC300AC78000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Varios juegos se cerraban al abrir porque la app les ofrecía una cantidad de memoria y luego se la negaba. Ahora les da la que ofreció. No hay que preparar nada otra vez.",
+    "pt": "Vários jogos fechavam ao abrir porque o app oferecia uma quantidade de memória e depois a negava. Agora dá a que ofereceu. Não é preciso preparar nada de novo.",
+    "en": "Several games closed while opening because the app offered them an amount of memory and then refused it. Now it gives what it offered. Nothing has to be prepared again."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.6-version-desconocida",
    "version": "1.8.6",
    "date": "2026-12-27",
