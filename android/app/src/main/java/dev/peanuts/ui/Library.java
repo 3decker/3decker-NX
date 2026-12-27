@@ -3019,7 +3019,7 @@ public final class Library {
         if (box == null || !(box.getLayoutParams() instanceof LinearLayout.LayoutParams)) return;
         android.widget.ScrollView pg = page();
         if (pg != null && !docked()) {   // a wide screen: the page stays at its top (a rounding's pixel, a swipe on the strip); upright the dock follows the scroll (HomeDock.follow)
-            if (on) { pg.setOnScrollChangeListener((v, x, y, ox, oy) -> { if (y != 0) v.scrollTo(0, 0); }); pg.scrollTo(0, 0); }
+            if (on) { pg.setOnScrollChangeListener((v, x, y, ox, oy) -> { if (y != 0 && !dev.nxnative.android.HomeFront.elsewhere()) v.scrollTo(0, 0); }); pg.scrollTo(0, 0); }
             else pg.setOnScrollChangeListener(null);
         }
         stageLocked = on && pg != null && !docked();
@@ -3248,7 +3248,10 @@ public final class Library {
     /** 3DECKER-NX: Home's front shows this console's games or another's: the buttons that act on them come or go */
     public static void toolsAgain(Activity a) {
         Library l = current;
-        if (l != null && l.a == a && l.toolRows != null) l.tools(l.toolRows, l.toolGames);
+        if (l == null || l.a != a || l.toolRows == null) return;
+        l.tools(l.toolRows, l.toolGames);
+        android.widget.ScrollView pg = l.stageLocked ? l.page() : null;   // back on a view that holds still: its page at the top again
+        if (pg != null && !dev.nxnative.android.HomeFront.elsewhere()) pg.scrollTo(0, 0);
     }
 
     private Tools dockTools;
