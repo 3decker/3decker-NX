@@ -10,6 +10,14 @@ final class Opinion {
     static final int TEXT_MAX = 1000;
     /** "Would you recommend it to a friend?": what goes ("" when not answered) and the words */
     static final String[] RECOMMEND = {"yes", "maybe", "no"}, RECOMMEND_WORDS = {"Yes", "Maybe", "No"};
+    /** The main problem of someone who gives 1, 2 or 3 stars: what goes, and the words. One has to be picked to send those stars (ready); 4 and 5 stars send none */
+    static final String[] WHY = {"start", "slow", "crash", "picture", "hard", "other"},
+            WHY_WORDS = {"My game does not open", "It runs slowly", "It closes by itself", "The picture or sound is wrong", "It is hard to use", "Something else"};
+    static boolean asksWhy(int stars) { return stars >= 1 && stars <= 3; }
+    /** Whether it can be sent: stars, and with 1 to 3 of them the problem, in a few words when it is something else */
+    static boolean ready(int stars, String why, String text) {
+        return stars >= 1 && (!asksWhy(stars) || !why.isEmpty() && (!why.equals("other") || text != null && text.trim().length() >= 3));
+    }
     static final long EVERY_MS = 7L * 24 * 3600 * 1000;
     /** When one that could not be sent is offered again, as it was written */
     static final long AGAIN_MS = 20L * 3600 * 1000;
@@ -39,15 +47,18 @@ final class Opinion {
     private static long hours(long ms) { return ms / 3_600_000; }
 
     /** What goes with the stars, one "key: value" a line, as the form shows it */
-    static String lines(int stars, String recommend, String app, String device, String gpu, String android, String lang) {
-        return "stars: " + (stars < 1 ? "-" : String.valueOf(stars)) + (recommend.isEmpty() ? "" : "\nrecommend: " + recommend) + "\napp: " + app + "\ndevice: " + device + (gpu.isEmpty() ? "" : "\ngpu: " + gpu) + "\nandroid: " + android + "\nlang: " + lang;
+    static String lines(int stars, String recommend, String why, String app, String device, String gpu, String android, String lang) {
+        return "stars: " + (stars < 1 ? "-" : String.valueOf(stars)) + (recommend.isEmpty() ? "" : "\nrecommend: " + recommend) + (why.isEmpty() || !asksWhy(stars) ? "" : "\nproblem: " + why) + "\napp: " + app + "\ndevice: " + device + (gpu.isEmpty() ? "" : "\ngpu: " + gpu) + "\nandroid: " + android + "\nlang: " + lang;
     }
 
-    /** The Worker's request body; the comment cleaned as a report's words are (no paths, file names or e-mail) and cut to TEXT_MAX */
-    static String sendBody(int stars, String recommend, String text, String app, String device, String gpu, String android, String lang) {
+    /**
+     * The Worker's request body; the comment cleaned as a report's words are (no paths, file names or e-mail) and cut to TEXT_MAX. id: a random number of this
+     * installation, made for the opinions only (OpinionForm.id), so that the last opinion of each counts and the earlier ones do not
+     */
+    static String sendBody(int stars, String recommend, String why, String text, String id, String app, String device, String gpu, String android, String lang) {
         String t = Feedback.scrubWords(text == null ? "" : text.trim(), TEXT_MAX);
         if (t.length() > TEXT_MAX) t = t.substring(0, TEXT_MAX);
-        return "{\"kind\":\"opinion\",\"stars\":" + stars + (recommend.isEmpty() ? "" : ",\"recommend\":" + Feedback.quote(recommend)) + ",\"text\":" + Feedback.quote(t) + ",\"app\":" + Feedback.quote(app) + ",\"device\":" + Feedback.quote(device)
+        return "{\"kind\":\"opinion\",\"stars\":" + stars + (recommend.isEmpty() ? "" : ",\"recommend\":" + Feedback.quote(recommend)) + (why.isEmpty() || !asksWhy(stars) ? "" : ",\"problem\":" + Feedback.quote(why)) + ",\"text\":" + Feedback.quote(t) + ",\"id\":" + Feedback.quote(id) + ",\"app\":" + Feedback.quote(app) + ",\"device\":" + Feedback.quote(device)
                 + ",\"gpu\":" + Feedback.quote(gpu) + ",\"android\":" + Feedback.quote(android) + ",\"lang\":" + Feedback.quote(lang) + "}";
     }
 

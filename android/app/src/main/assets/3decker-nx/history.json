@@ -3009,6 +3009,25 @@
  },
  "entries": [
   {
+   "id": "1.8.6-opinion-motivo",
+   "version": "1.8.6",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si das 1, 2 o 3 estrellas a la app, ahora te pregunta cuál es el problema principal, con un solo toque, para saber qué arreglar primero. Y de cada instalación cuenta solo la última opinión.",
+    "pt": "Se você der 1, 2 ou 3 estrelas ao app, agora ele pergunta qual é o problema principal, com um só toque, para sabermos o que consertar primeiro. E de cada instalação só conta a última opinião.",
+    "en": "If you give the app 1, 2 or 3 stars, it now asks what the main problem is, with a single tap, so we know what to fix first. And only the last opinion of each installation counts."
+   },
+   "area": "reportes"
+  },
+  {
    "id": "1.8.6-aviso-version-mali",
    "version": "1.8.6",
    "date": "-",

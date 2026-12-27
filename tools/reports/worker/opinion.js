@@ -2,7 +2,8 @@
 // once a week. Every opinion of an ISO week is one comment on that week's issue, labeled opinion, so they never fill the list of reports. Goes beside worker.js in
 // 3decker-NX-reports/worker (written in 3decker-NX's tools/reports/worker).
 //
-// Body: JSON {kind: "opinion", stars, recommend ("yes", "maybe" or "no"; may be missing), text, app, device, gpu, android, lang}, header X-3decker-NX: 1. Nothing else is taken.
+// Body: JSON {kind: "opinion", stars, recommend ("yes", "maybe" or "no"; may be missing), problem (WHY, with 1 to 3 stars, app 1.8.6+), id (a random number of the
+// installation, app 1.8.6+: only its HMAC is published, the same one each time, so stars.py counts the last opinion of each), text, app, device, gpu, android, lang}, header X-3decker-NX: 1. Nothing else is taken.
 // Limits: PER_DAY opinions a sender and ALL_PER_DAY in all, counted from the day's own comments on GitHub, not in KV: the KV writes of a day (worker.js overLimit) stay for
 // the reports, questions and requests. A comment carries a hidden mark: an HMAC, with the Worker's secret, of the sender and the day (another one the next day) and one of
 // the whole post, so the same one sent twice is posted once. The address itself is never kept, and nothing can be read from the marks.
@@ -12,6 +13,7 @@ import { readJson, scrubLog } from "./otheremu.js";
 export const LABEL = "opinion";
 export const PER_DAY = 2, ALL_PER_DAY = 1000;   // read in pages of 100 of GitHub's comments; 100 a day was reached on 2026-12-25
 export const TEXT_MAX = 1000;
+export const WHY = ["start", "slow", "crash", "picture", "hard", "other"];   // Opinion.java's
 const TITLE = "[Opiniones] Semana ";
 const recent = [];   // {at, day, who, post, out}: this copy's own posts, which GitHub's list may not show yet
 
@@ -24,9 +26,12 @@ export function validate(d) {
   if (!Number.isInteger(d.stars) || d.stars < 1 || d.stars > 5) return { error: "bad stars", status: 400 };
   const recommend = d.recommend ?? "";
   if (!["", "yes", "maybe", "no"].includes(recommend)) return { error: "bad recommend", status: 400 };
+  const problem = d.problem ?? "", id = d.id ?? "";
+  if (problem !== "" && !WHY.includes(problem)) return { error: "bad problem", status: 400 };
+  if (id !== "" && !/^[0-9a-f]{32}$/.test(typeof id === "string" ? id : "-")) return { error: "bad id", status: 400 };
   const raw = String(d.text ?? "").trim();
   if (raw.length > TEXT_MAX) return { error: "too long", status: 400 };
-  return { stars: d.stars, ...(recommend ? { recommend } : {}), text: scrubLog(raw), app: line(d.app, 60), device: line(d.device, 80), gpu: line(d.gpu, 80), android: line(d.android, 40),
+  return { stars: d.stars, ...(recommend ? { recommend } : {}), ...(problem && d.stars <= 3 ? { problem } : {}), ...(id ? { id } : {}), text: scrubLog(raw), app: line(d.app, 60), device: line(d.device, 80), gpu: line(d.gpu, 80), android: line(d.android, 40),
     lang: ["es", "en", "pt"].includes(d.lang) ? d.lang : "en" };
 }
 
@@ -49,10 +54,10 @@ export function issueBody(w) {
 }
 
 export function commentBody(v, marks, h) {
-  const box = [["stars", v.stars], ...(v.recommend ? [["recommend", v.recommend]] : []), ["app", v.app], ["device", v.device], ["gpu", v.gpu], ["android", v.android], ["lang", v.lang]]
+  const box = [["stars", v.stars], ...(v.recommend ? [["recommend", v.recommend]] : []), ...(v.problem ? [["problem", v.problem]] : []), ["app", v.app], ["device", v.device], ["gpu", v.gpu], ["android", v.android], ["lang", v.lang]]
     .map(([k, x]) => `${k}: ${String(x).replace(/```/g, "'''")}`).join("\n");
   return `### ${"★".repeat(v.stars)}${"☆".repeat(5 - v.stars)} (${v.stars}/5)\n\n` + (v.text ? h.plain(v.text) + "\n\n" : "")
-    + "```text\nformat: 1\ncategory: opinion\n" + h.quiet(box) + "\n```\n" + (marks ? `\n<!-- opinion ${marks.who} ${marks.post} -->\n` : "");
+    + "```text\nformat: 1\ncategory: opinion\n" + h.quiet(box) + "\n```\n" + (marks ? `\n<!-- opinion ${marks.who} ${marks.post} -->\n` : "") + (marks && marks.voter ? `<!-- voter ${marks.voter} -->\n` : "");
 }
 
 async function marksOf(req, env, v, day, h) {
@@ -60,8 +65,8 @@ async function marksOf(req, env, v, day, h) {
   if (!ip) return null;
   if (ip.includes(":")) ip = ip.split(":").slice(0, 4).join(":") + "::/64";
   const key = h.keySecret(env) + "|opinion";
-  const [who, post] = await Promise.all([h.hmacHex(key, "who|" + day + "|" + ip, 24), h.hmacHex(key, JSON.stringify([day, ip, v]), 24)]);
-  return { who, post };
+  const [who, post, voter] = await Promise.all([h.hmacHex(key, "who|" + day + "|" + ip, 24), h.hmacHex(key, JSON.stringify([day, ip, v]), 24), v.id ? h.hmacHex(key, "voter|" + v.id, 24) : ""]);
+  return { who, post, voter };
 }
 
 // The week's issue: its number, null when there is none, undefined when GitHub could not say. The oldest one, should there ever be two

@@ -19,11 +19,11 @@ final class OpinionForm {
     private OpinionForm() {}
 
     static final String URL = Feedback.SEND_URL.isEmpty() ? "" : Feedback.SEND_URL.replaceAll("/report$", "/opinion");
-    private static final String OFF = "opinion_off", AT = "opinion_at", KEPT = "opinion_kept";
+    private static final String OFF = "opinion_off", AT = "opinion_at", KEPT = "opinion_kept", ID = "opinion_id";
     private static final long WAIT_MS = 1500;
 
     /** The form that shows, and what it holds; failed: "Could not send it" shows in its place, with that code */
-    private static final class Form { MainActivity a; boolean asked; boolean lost; int stars, failed; String text = "", recommend = ""; }
+    private static final class Form { MainActivity a; boolean asked; boolean lost; int stars, failed; String text = "", recommend = "", why = ""; }
     private static Form form;
     private static final android.os.Handler MAIN = new android.os.Handler(android.os.Looper.getMainLooper());
     private static Runnable waiting;
@@ -102,16 +102,28 @@ final class OpinionForm {
 
     /** One that could not be sent stays on the phone until the form opens again: offered as it was written, once */
     private static void keep(android.content.Context c, Form f) {
-        Prefs.of(c).edit().putString(KEPT, f.stars + "\n" + f.recommend + "\n" + f.text).apply();
+        Prefs.of(c).edit().putString(KEPT, f.stars + "\n" + f.recommend + "," + f.why + "\n" + f.text).apply();
     }
 
     /** The form with what keep left in it, or an empty one */
     private static Form kept(MainActivity a) {
         Form f = new Form();
         String[] k = Prefs.of(a).getString(KEPT, "").split("\n", 3);
-        if (k.length == 3 && k[0].matches("[1-5]")) { f.stars = k[0].charAt(0) - '0'; f.recommend = k[1]; f.text = k[2]; }
+        if (k.length == 3 && k[0].matches("[1-5]")) { f.stars = k[0].charAt(0) - '0'; String[] r = k[1].split(",", 2); f.recommend = r[0]; f.why = r.length > 1 ? r[1] : ""; f.text = k[2]; }
         Prefs.of(a).edit().remove(KEPT).apply();
         return f;
+    }
+
+    /** The random number of this installation's opinions: made the first time one is sent, used for nothing else, gone with the app or its data */
+    private static String id(android.content.Context c) {
+        String s = Prefs.of(c).getString(ID, "");
+        if (s.matches("[0-9a-f]{32}")) return s;
+        byte[] r = new byte[16];
+        new java.security.SecureRandom().nextBytes(r);
+        StringBuilder b = new StringBuilder();
+        for (byte x : r) b.append(String.format(java.util.Locale.ROOT, "%02x", x & 255));
+        Prefs.of(c).edit().putString(ID, b.toString()).apply();
+        return b.toString();
     }
 
     /** From Settings, whenever the player wants */
@@ -158,6 +170,7 @@ final class OpinionForm {
         if (f.lost) box.text(t(a, "On December 25 our page was full and your opinion may not have reached us. Would you tell us again? Thank you!"));
         box.text(t(a, "Tap the stars. It helps us know what to improve."));
         TextView lines = Ui.small(a, "");
+        Button[] send = {null};
         lines.setTypeface(android.graphics.Typeface.MONOSPACE);
         EditText text = new EditText(a);
         text.setText(f.text);
@@ -168,20 +181,31 @@ final class OpinionForm {
         text.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int st, int c, int af) {}
             @Override public void onTextChanged(CharSequence s, int st, int b, int c) {}
-            @Override public void afterTextChanged(android.text.Editable e) { f.text = e.toString(); }
+            @Override public void afterTextChanged(android.text.Editable e) { f.text = e.toString(); if (send[0] != null) send[0].setEnabled(Opinion.ready(f.stars, f.why, f.text)); }
         });
         LinearLayout row = new LinearLayout(a);
         Button[] stars = new Button[5];
         LinearLayout friend = new LinearLayout(a);
         Button[] would = new Button[3];
-        Button[] send = {null};
+        LinearLayout problem = new LinearLayout(a);   // with 1 to 3 stars only
+        Button[] whys = new Button[Opinion.WHY.length];
         Runnable paint = () -> {
             for (int i = 0; i < 5; i++) {
                 stars[i].setText(i < f.stars ? "★" : "☆");
                 stars[i].setTextColor(a.getColor(i < f.stars ? R.color.bn_accent : R.color.bn_text_2));
                 stars[i].setSelected(i == f.stars - 1);
             }
-            text.setHint(t(a, f.stars == 1 || f.stars == 2 ? "What went wrong? (optional)" : "Your comment (optional)"));
+            boolean ask = Opinion.asksWhy(f.stars);
+            problem.setVisibility(ask ? android.view.View.VISIBLE : android.view.View.GONE);
+            for (int i = 0; i < whys.length; i++) {
+                boolean on = Opinion.WHY[i].equals(f.why);
+                String word = t(a, Opinion.WHY_WORDS[i]);
+                whys[i].setText(on ? "✓ " + word : word);
+                whys[i].setContentDescription(word);
+                whys[i].setSelected(on);
+                whys[i].setTextColor(a.getColor(on ? R.color.bn_accent : R.color.bn_text_2));
+            }
+            text.setHint(t(a, ask && f.why.equals("other") ? "Tell us what happened" : ask ? "What went wrong? (optional)" : "Your comment (optional)"));
             for (int i = 0; i < 3; i++) {
                 boolean on = Opinion.RECOMMEND[i].equals(f.recommend);
                 String word = t(a, Opinion.RECOMMEND_WORDS[i]);
@@ -190,8 +214,8 @@ final class OpinionForm {
                 would[i].setSelected(on);
                 would[i].setTextColor(a.getColor(on ? R.color.bn_accent : R.color.bn_text_2));
             }
-            lines.setText(Opinion.lines(f.stars, f.recommend, app(), device(), gpu(a), android(), lang(a)));
-            if (send[0] != null) send[0].setEnabled(f.stars > 0);
+            lines.setText(Opinion.lines(f.stars, f.recommend, f.why, app(), device(), gpu(a), android(), lang(a)));
+            if (send[0] != null) send[0].setEnabled(Opinion.ready(f.stars, f.why, f.text));
         };
         for (int i = 0; i < 5; i++) {
             int n = i + 1;
@@ -204,6 +228,14 @@ final class OpinionForm {
             row.addView(stars[i], new LinearLayout.LayoutParams(0, Ui.dp(a, 56), 1));
         }
         box.group(row);
+        problem.setOrientation(LinearLayout.VERTICAL);
+        problem.addView(dev.peanuts.ui.Sheet.heading(a, t(a, "What is the main problem? Pick one to send your opinion")));
+        for (int i = 0; i < whys.length; i++) {
+            String is = Opinion.WHY[i];
+            whys[i] = Ui.button(a, "", Ui.Kind.QUIET, v -> { f.why = is; paint.run(); });
+            problem.addView(whys[i], new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        box.group(problem);
         boolean large = a.getResources().getConfiguration().fontScale > 1.3f;   // the three answers one under the other
         friend.setOrientation(large ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         for (int i = 0; i < 3; i++) {
@@ -218,6 +250,7 @@ final class OpinionForm {
         box.group(text);
         box.note(t(a, "Opinions are public on GitHub: don't write personal data (email, phone). This goes with your comment:"));
         box.under(lines);
+        box.note(t(a, "A random number of this installation goes too, so that only your last opinion counts. It says nothing about you."));
         Button privacy = Ui.button(a, t(a, "Privacy"), Ui.Kind.QUIET, v -> dev.peanuts.ui.LegalText.privacy(a));
         privacy.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         box.add(privacy, dev.peanuts.ui.Sheet.NOTE);
@@ -240,7 +273,7 @@ final class OpinionForm {
     }
 
     private static void send(MainActivity a, Form f) {
-        String json = Opinion.sendBody(f.stars, f.recommend, f.text, app(), device(), gpu(a), android(), lang(a));
+        String json = Opinion.sendBody(f.stars, f.recommend, f.why, f.text, id(a), app(), device(), gpu(a), android(), lang(a));
         String once = SendOnce.key("opinion", json);
         if (!SendOnce.begin(once)) return;   // on its way already
         dev.peanuts.ui.Toasts.makeText(a, t(a, "Sending…"), Toast.LENGTH_SHORT).show();

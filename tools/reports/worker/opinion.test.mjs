@@ -45,6 +45,19 @@ test("would recommend: yes, maybe, no or not answered", () => {
   for (const r of ["si", 1, ["yes"], {}]) assert.equal(validate(ok({ recommend: r })).error, "bad recommend");
 });
 
+test("the main problem goes with 1 to 3 stars only; the installation's number is never published, and its mark is always the same", async () => {
+  assert.match(commentBody(validate(ok({ stars: 2, problem: "slow" })), null, h0), /\nstars: 2\nproblem: slow\napp: /);
+  assert.ok(!commentBody(validate(ok({ stars: 5, problem: "slow" })), null, h0).includes("problem"));
+  for (const problem of ["bad", 1, ["slow"], {}]) assert.equal(validate(ok({ stars: 1, problem })).error, "bad problem");
+  const id = "0123456789abcdef".repeat(2), mark = c => (/<!-- voter ([0-9a-f]{24}) -->/.exec(c.body) || [])[1];
+  for (const x of ["abc", 5, id.toUpperCase(), id + "0", [id]]) assert.equal(validate(ok({ id: x })).error, "bad id");
+  const w = world("o/voter");
+  await w.send(ok({ id })); await w.send(ok({ id, stars: 5 }), addr(6), new Date("2026-12-31T18:00:00Z")); await w.send(ok({ id: "f".repeat(32) }), addr(7)); await w.send(ok(), addr(8));
+  const [a, b, c, d] = w.comments;
+  assert.ok(mark(a) && mark(a) === mark(b) && mark(a) !== mark(c) && mark(d) === undefined);
+  assert.ok(!w.comments.some(x => x.body.includes(id)));
+});
+
 test("ISO weeks, also around a new year", () => {
   assert.deepEqual(week(NOW), { id: "2026-W52", monday: "2026-12-21" });
   assert.equal(week(new Date("2027-01-03T23:59:00Z")).id, "2026-W53");

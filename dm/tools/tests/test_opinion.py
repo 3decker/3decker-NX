@@ -45,7 +45,7 @@ class OnTheJvm(unittest.TestCase):
         self.assertEqual(self.out['why off'], "Don't ask again was picked")
 
     def test_what_goes(self):
-        self.assertRegex(self.out['body'], r'^\{"kind":"opinion","stars":4,"text":"\\"Bien\\" ver <path>","app":"3decker-NX 1\.8\.0 standard","device":"P X","gpu":"Adreno 750","android":"16 \(SDK 36\)","lang":"es"\}$')
+        self.assertRegex(self.out['body'], r'^\{"kind":"opinion","stars":4,"text":"\\"Bien\\" ver <path>","id":"0123456789abcdef0123456789abcdef","app":"3decker-NX 1\.8\.0 standard","device":"P X","gpu":"Adreno 750","android":"16 \(SDK 36\)","lang":"es"\}$')
         i = '0123456789abcdef0123456789abcdef'
         self.assertEqual(self.out['thanks'], '{"id":"%s","app":"1.8.3","text":"\\u00a1Feliz \\"Navidad\\"! <path>"}'.replace('\\u00a1', '\u00a1') % i)
         self.assertEqual(self.out['thanks, test app'], '{"id":"%s","app":"1.8.3-test","text":""}' % i)
@@ -53,6 +53,9 @@ class OnTheJvm(unittest.TestCase):
         self.assertEqual(self.out['lines'], 'stars: -|app: A|device: D|android: 16|lang: en stars: 5|recommend: yes|app: A|device: D|gpu: G|android: 16|lang: en')
 
         self.assertEqual(self.out['recommend'], 'true')
+        self.assertEqual(self.out['low lines'], 'stars: 2|problem: crash|app: A|device: D|android: 16|lang: en')
+        self.assertTrue(self.out['low body'].startswith('{"kind":"opinion","stars":3,"recommend":"no","problem":"other","text":"x","id":"ab",'))
+        self.assertEqual(self.out['ready'], 'falsetruefalsetruefalsetrue')   # 1 to 3 stars need the problem, and something else needs words
 
     def test_share(self):
         self.assertEqual(self.out['tap'], '{"what":"tap","ch":"copiar"}')   # nothing about the player
@@ -113,6 +116,7 @@ class Source(unittest.TestCase):
     def test_rows_and_privacy(self):
         share = (J / 'ShareApp.java').read_text(encoding='utf-8')
         words = set(re.findall(r't\(a, "([^"]+)"\)', self.form + share)) | {'Yes', 'Maybe', 'No', 'Share 3decker-NX', 'Pass the link to a friend, or show them a QR code'}
+        words |= set(re.findall(r'"([^"]+)"', re.search(r'WHY_WORDS = \{([^}]+)\}', (J / 'Opinion.java').read_text(encoding='utf-8')).group(1))) | {'Tell us what happened'}
         words |= set(re.findall(r'"(I\'m using [^"]+)"', share)) | {'What went wrong? (optional)', 'Your comment (optional)', '1 star', '{} stars', 'Give us your opinion',
                                                                     'Stars and a comment on how the app is going for you'}
         self.assertGreater(len(words), 8)
@@ -128,6 +132,8 @@ class Source(unittest.TestCase):
     def test_worker(self):
         w = (WORKER / 'opinion.js').read_text(encoding='utf-8')
         self.assertIn('export const TEXT_MAX = 1000;', w)
+        java = (J / 'Opinion.java').read_text(encoding='utf-8')
+        self.assertEqual(re.search(r'WHY = \{([^}]+)\}', java).group(1), re.search(r'WHY = \[([^\]]+)\]', w).group(1))
         self.assertIn('static final int TEXT_MAX = 1000;', (J / 'Opinion.java').read_text(encoding='utf-8'))
         self.assertNotIn('LIMITS', w)   # no KV write: those are the reports'
         self.assertIn('+    if (url.pathname === "/opinion" && req.method === "POST") return opinion(', (WORKER / 'worker.js.opinion.patch').read_text(encoding='utf-8'))
