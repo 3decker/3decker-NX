@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Preparar juegos grandes hechos con Unreal (por ejemplo los DRAGON QUEST HD-2D) gasta menos memoria, y así es menos fácil que Android corte la preparación en teléfonos de 8 GB o menos.
+pt	Preparar jogos grandes feitos com Unreal (por exemplo os DRAGON QUEST HD-2D) gasta menos memória, e assim é mais difícil que o Android interrompa a preparação em celulares de 8 GB ou menos.
+en	Preparing big games made with Unreal (for example the DRAGON QUEST HD-2D ones) uses less memory, so Android is less likely to stop it on phones with 8 GB or less.
+source	LastShaders
