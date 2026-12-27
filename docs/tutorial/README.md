@@ -1,5 +1,7 @@
 # Cómo usar 3decker-NX: tutorial paso a paso
 
+> **¿Prefieres verlo paso a paso, con el lugar donde tocar marcado?** Abre el [tutorial interactivo](https://3decker.github.io/3decker-NX/tutorial/). Esta guía tiene más detalle, por ejemplo para preparar juegos en la PC.
+
 Esta guía te lleva desde instalar la app hasta jugar tu primer juego de **Switch 1** y de **Switch 2**. Al final explica la
 herramienta de PC para preparar juegos más rápido.
 
