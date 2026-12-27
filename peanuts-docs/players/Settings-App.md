@@ -12,6 +12,7 @@ The rows of **Settings** that are about the app itself, your saves and getting h
 
 - **Achievements (RetroAchievements)** (App › Extras): for GameCube and Wii games, turn it on and log in with your RetroAchievements account.
 - **App language**: the language of the app's own text. The page opens again in the language you pick.
+- **All consoles on Home**: Home shows every console and the game you played last (on by default). Off: only your Switch 1 games.
 - **Open on All consoles**: the app's icon opens the All consoles page instead of Home.
 - **Automatic save backups**: after each session the game's save is copied to the `save-backups` folder, if it changed. The last 5 stay; a sync app can copy that folder off the phone. Off: only the backups you make.
 - **Saves of every game**: where the saves are, and three rows:

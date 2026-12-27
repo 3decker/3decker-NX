@@ -79,7 +79,7 @@ class Library(unittest.TestCase):
         self.assertIn('return shoulders.onKey(v, code, ev);', lib, 'L and R still switch the tabs')
 
     def test_buttons_and_dock(self):
-        tools = method(self.src, 'private void tools(List<Row> rows, boolean any) {')
+        tools = method(self.src, 'private void tools(List<Row> rows, boolean games) {')
         self.assertIn('canBuildAll = any && offersBuildAll(rows)', tools)
         self.assertIn('headerTools.show(a, find, view, HomeViews.tools(any && !docked, several, !find.isEmpty(), canBuildAll));', tools,
                       "no library buttons in the bar without games, nor on a phone upright (the dock's then)")
@@ -150,7 +150,7 @@ class Library(unittest.TestCase):
 
     def test_settings(self):
         sec = (UI / 'SettingsSections.java').read_text(encoding='utf-8')
-        self.assertIn('new Group("Look", r("Home view", "library"), r("Theme", "contrast"), r("App language", "language"), r("Open on All consoles", "library"),', sec)   # 3DECKER-NX: language and All consoles
+        self.assertIn('new Group("Look", r("Home view", "library"), r("Theme", "contrast"), r("App language", "language"), r("All consoles on Home", "library"), r("Open on All consoles", "library"),', sec)   # 3DECKER-NX: language and All consoles
         lib = (UI / 'LibrarySettings.java').read_text(encoding='utf-8')
         self.assertIn('"Home view"', lib)
         self.assertIn('Library.chooseView(a, LibrarySettings::refreshRows)', lib)

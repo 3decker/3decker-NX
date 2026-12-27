@@ -99,7 +99,7 @@ public final class HomeFront {
     /** Home's library was drawn (its scan came in, a game was played): its number of games and the last game may be others */
     public static void libraryDrawn(android.app.Activity a) {
         HomeFront f = current;
-        if (f != null && f.a == a) f.frame.post(() -> { if (current == f) { f.lastPlayed(); f.count(AllGamesActivity.SWITCH); if (ALL.equals(f.chosen)) f.games(); } });
+        if (f != null && f.a == a) f.frame.post(() -> { if (current == f) { f.lastPlayed(); f.count(AllGamesActivity.SWITCH); f.count(ALL); if (ALL.equals(f.chosen)) f.games(); } });
     }
 
     private static List<String> consoles(Context c) {
@@ -122,15 +122,17 @@ public final class HomeFront {
         order = sorted();
         chosen = Prefs.of(a).getString(LAST, AllGamesActivity.SWITCH);
         if (!order.contains(chosen)) chosen = AllGamesActivity.SWITCH;
+        title = Ui.text(a, "", 22, R.color.bn_text, 800);   // before the consoles: a card says its number there too
+        about = Ui.text(a, "", 14, R.color.bn_text_2, 600);
+        content.setClipChildren(false);   // the carousel goes from edge to edge, past the page's margins
+        if (content.getParent() instanceof ViewGroup) ((ViewGroup) content.getParent()).setClipChildren(false);
         if (rail) rail(); else content.addView(strip(), at++, wideRow());
         LinearLayout head = new LinearLayout(a);
         head.setOrientation(LinearLayout.VERTICAL);
         LinearLayout words = new LinearLayout(a);
         words.setGravity(Gravity.CENTER_VERTICAL);
-        title = Ui.text(a, "", 22, R.color.bn_text, 800);
         title.setAccessibilityHeading(true);
         words.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        about = Ui.text(a, "", 14, R.color.bn_text_2, 600);
         words.addView(about);
         head.addView(words);
         actions = new LinearLayout(a);
