@@ -1,0 +1,8 @@
+games	01006F8002326000
+kind	rendimiento
+status	en prueba
+tier	todas
+es	En escenas con muchísimos objetos (por ejemplo una isla muy decorada de Animal Crossing) la gráfica empieza a trabajar antes en lugar de esperar al final del cuadro. Puede dar algo más de fluidez.
+pt	Em cenas com muitíssimos objetos (por exemplo uma ilha muito decorada de Animal Crossing) o chip gráfico começa a trabalhar antes em vez de esperar pelo fim do quadro. Pode dar um pouco mais de fluidez.
+en	In scenes with very many objects (for example a heavily decorated Animal Crossing island) the graphics chip starts working earlier instead of waiting for the end of the frame. It may run a little smoother.
+source	part_draws
