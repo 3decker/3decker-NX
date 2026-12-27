@@ -117,7 +117,7 @@ public final class SettingsSections {
                     new Group("Something does not work", r("A game fails or runs slow", "warning"), r("Check my game files", "search"), r("Readiness check", "check"),
                             r("Graphics self-test", "self-test"), r("Share log", "share")),
                     new Group("My games", r("Does my game work?", "search"), r("Request a game", "add"), r("Files each console reads", "question")),
-                    new Group("Learn to use the app", r("Getting started", "info"), r("I come from Peanuts", "pack-in"), r("Questions and answers", "question"), r("Samsung tips", "info")),
+                    new Group("Learn to use the app", r("Tutorial with pictures", "eye"), r("Getting started", "info"), r("I come from Peanuts", "pack-in"), r("Questions and answers", "question"), r("Samsung tips", "info")),
                     new Group("Talk to us", r("Ask the developer", "question"), r("Help chat", "question"), r("Suggest an improvement", "add"), r("Give us your opinion", "star"),
                             r("Share 3decker-NX", "share"), r("Report from another emulator", "log"))),
             new Section("developer", "Developer", "developer", "For testing and for adb. Leave these as they are unless you were asked to change one. To hide notices while you play, use App › Extras › Smooth Experience.",

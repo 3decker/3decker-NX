@@ -24,6 +24,12 @@ final class ScreenRole {
     /** A screen on a cable up to this diagonal is a device's own (a clip-on screen), larger is a TV or monitor. Handhelds stop near 7 inches, monitors start near 13 */
     static final double CLIP_ON_MAX_INCHES = 9.0;
 
+    /**
+     * With Swap screens on, a screen on a cable larger than this is a TV all the same. A clip-on screen without a size in its EDID reads as Android's 160 dots
+     * per inch: 13.8 inches at 1080p, 27.5 at 4K, so nothing below 30 tells the two apart
+     */
+    static final double SURE_TV_INCHES = 30.0;
+
     private ScreenRole() {}
 
     /**
@@ -57,9 +63,9 @@ final class ScreenRole {
         return w == dw && h == dh || w == dh && h == dw;
     }
 
-    /** A screen on a cable: with Swap screens on it is the clip-on screen whatever size it reports (a missing EDID size reads as Android's fallback density) */
+    /** A screen on a cable: with Swap screens on it is the clip-on screen (a missing EDID size reads as Android's fallback density), unless only a TV is that large */
     private static int byCable(double inches, boolean clipOnSetup) {
-        if (clipOnSetup) return DEVICE;
+        if (clipOnSetup) return inches > SURE_TV_INCHES ? TV : DEVICE;
         return inches > 0 && inches <= CLIP_ON_MAX_INCHES ? DEVICE : TV;
     }
 

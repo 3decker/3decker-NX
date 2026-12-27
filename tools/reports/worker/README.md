@@ -163,5 +163,7 @@ It needs the Durable Object binding `THANKS` (class `ThanksBook`, made with a `n
 and the secret `THANKS_KEY` (32 characters or more), which `GET /thanks/stats` asks for as `Authorization: Bearer <key>`. Free plan. An upload without the class `ThanksBook`
 is refused once it exists: to go back to an older Worker, keep `thanks.js` and its lines in `worker.js`.
 
+The same class, under the name `limits`, counts the posts of every other route (`countPost`, called by `overLimit`): 30 a sender a day on each route, 5,000 reports, 2,000 replies and 1,000 on each of the others. KV held that count before and stopped every report at 300 on 2026-12-25; it is still used when the Durable Object cannot answer.
+
 The total is a floor: who never updates to 1.8.3 or never connects is not in it, and a reinstallation counts again. Anybody could send made-up numbers; the limits of a
 sender and of a day keep that small.

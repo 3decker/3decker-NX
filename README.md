@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://github.com/3decker/3decker-NX/releases/latest"><img alt="Download the latest release" src="https://img.shields.io/github/v/release/3decker/3decker-NX?label=Download&style=for-the-badge&color=7b5cff"></a>
-  <a href="docs/tutorial/README.md"><img alt="Tutorial en español" src="https://img.shields.io/badge/Tutorial-en%20espa%C3%B1ol-2ea8ff?style=for-the-badge"></a>
+  <a href="https://3decker.github.io/3decker-NX/tutorial/"><img alt="Tutorial with pictures: español, English, português" src="https://img.shields.io/badge/Tutorial-ES%20%C2%B7%20EN%20%C2%B7%20PT-2ea8ff?style=for-the-badge"></a>
   <a href="https://github.com/3decker/3decker-NX/discussions"><img alt="Discussions" src="https://img.shields.io/badge/Questions-Discussions-ff7a45?style=for-the-badge"></a>
   <a href="https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md"><img alt="Compatibility reports" src="https://img.shields.io/badge/Compatibility-reports-2ecc71?style=for-the-badge"></a>
 </p>
@@ -27,18 +27,18 @@
 <!-- stars:begin -->
 ## What players say
 
-**★ 4.8 out of 5**, from 141 opinions sent from the app up to 2026-12-25. **78 of the 93 people** who answered would recommend it to a friend, 13 said maybe and 2 said no. Every opinion counts here, the bad ones too: [read them all](https://github.com/3decker/3decker-NX-reports/issues?q=label%3Aopinion).
+**★ 4.7 out of 5**, from 272 opinions sent from the app up to 2026-12-26. **152 of the 181 people** who answered would recommend it to a friend, 25 said maybe and 4 said no. Every opinion counts here, the bad ones too: [read them all](https://github.com/3decker/3decker-NX-reports/issues?q=label%3Aopinion).
 
 <details>
 <summary>By stars</summary>
 
 | Stars | Opinions |
 |---|---|
-| ★★★★★ | 120 |
-| ★★★★☆ | 14 |
-| ★★★☆☆ | 3 |
-| ★★☆☆☆ | 1 |
-| ★☆☆☆☆ | 3 |
+| ★★★★★ | 220 |
+| ★★★★☆ | 32 |
+| ★★★☆☆ | 11 |
+| ★★☆☆☆ | 3 |
+| ★☆☆☆☆ | 6 |
 
 </details>
 <!-- stars:end -->
@@ -112,7 +112,7 @@ Game Boy, Nintendo DS, Nintendo 64 (test version), NES, Super Nintendo, Sega and
 
 Each APK updates itself only to its own kind. To switch kind, install the other APK over it, of the same version or a newer one (Android refuses an older one): your games and saves stay.
 
-**Quick start:** download the APK for your phone from the [latest release](https://github.com/3decker/3decker-NX/releases/latest), add your own `prod.keys`, firmware and game dumps, tap **Prepare**, then **Play**. Step by step, in Spanish: [docs/tutorial](docs/tutorial/README.md).
+**Quick start:** download the APK for your phone from the [latest release](https://github.com/3decker/3decker-NX/releases/latest), add your own `prod.keys`, firmware and game dumps, tap **Prepare**, then **Play**. Step by step, with pictures, in English, Spanish and Portuguese: **[interactive tutorial](https://3decker.github.io/3decker-NX/tutorial/)**.
 
 <p align="center"><img src="docs/tutorial/img/04-jugando.jpg" alt="Super Mario Galaxy 2 on 3decker-NX" width="49%"> <img src="docs/tutorial/img/05-jugando.jpg" alt="Mario Kart World on 3decker-NX" width="49%"></p>
 <p align="center"><sub>Super Mario Galaxy 2 (Switch 1) and Mario Kart World (Switch 2) on a Galaxy Z Fold 6.</sub></p>
@@ -818,7 +818,9 @@ Also in 1.4.5:
 
 **Credits.** 3decker-NX is based on [Peanuts Native](https://github.com/igawa6/peanuts-native) by igawa6, davdxpx and the Peanuts Native contributors, which is a fork of Banana Native by moceure, based on nxnative by seedds. The Yoshi profile, 17 more Switch 2 profiles (nxnative's, by seedds, MIT) and some graphics fixes come from [Cherry Native](https://github.com/skoghostz/cherry-native) by skoghostz; the Switch 2 profile of Tears of the Kingdom comes from [BananaNative](https://git.eden-emu.dev/Wick3dPhant0m/BananaNative) (MIT). 48 Switch 1 profiles and three wide-picture camera fixes (Unravel Two, Ys X, Outlast 2) come from [Polar](https://github.com/hidayat077/Polar) by hidayat077 (MIT; the camera fixes GPL-3.0-or-later). The Mali APK's Switch 1 engine is MaliPeanutGPT's by its developers (MIT), as Cherry Native carries it, with Granite's BCn shaders by Hans-Kristian Arntzen (MIT), BOTWRecompAndroid's ASTC decoder (MIT) and bc_decoder (MPL-2.0). The Switch 2 side is [Asterwake](https://github.com/Link-248/asterwake) by Link-248 (in `s2/`, with its own credits and license). GameCube and Wii run on [Dolphin](https://github.com/dolphin-emu/dolphin) 2609b by the Dolphin Emulator Project (GPL-2.0-or-later), Wii U on [Cemu's Android port](https://github.com/SSimco/Cemu) 0.5 by SSimco and the Cemu project (MPL-2.0), Nintendo 3DS on [Azahar](https://github.com/azahar-emu/azahar) 2127.1.1 by the Azahar and Citra projects (GPL-3.0-or-later): all built as libraries, with our changes and build steps in [`android/gclib`](android/gclib/README.md), [`android/wiiulib`](android/wiiulib/README.md) and [`android/3dslib`](android/3dslib/README.md). Game Boy, Game Boy Color and Game Boy Advance run on [mGBA](https://github.com/mgba-emu/mgba) 0.10.5's libretro core by endrift and the mGBA contributors (MPL-2.0), through [LibretroDroid](https://github.com/Swordfish90/LibretroDroid) 0.14.0 with [RadialGamePad](https://github.com/Swordfish90/RadialGamePad) 2.0.0 by Filippo Scognamiglio (GPL-3.0), built from source ([`android/gbalib`](android/gbalib/README.md)). Nintendo DS runs on [melonDS DS](https://github.com/JesseTG/melonds-ds) 1.4.0 by Jesse Talavera-Greenberg, a libretro core around [melonDS](https://melonds.kuribo64.net) by the melonDS team (GPL-3.0-or-later), on the same LibretroDroid, also built from source ([`android/ndslib`](android/ndslib/README.md)). Frame generation comes from Eden and lsfg-vk. Everything stays under the GNU GPL-3.0-or-later ([LICENSE](LICENSE), [NOTICE](NOTICE)). The full history of the original project is kept in this repository.
 
-**Tutorial (en español).** Step by step, from installing the app to playing Switch 1 and Switch 2 games, and preparing games on a Windows PC: [docs/tutorial](docs/tutorial/README.md).
+**[Interactive tutorial](https://3decker.github.io/3decker-NX/tutorial/)** in English, Spanish and Portuguese: install, add games, play and change the GPU driver.
+
+**Guide in Spanish.** Step by step, from installing the app to playing Switch 1 and Switch 2 games, and preparing games on a Windows PC: [docs/tutorial](docs/tutorial/README.md).
 
 **No games included.** The app ships no game, key, firmware or game file. You need your own legally dumped games and keys.
 

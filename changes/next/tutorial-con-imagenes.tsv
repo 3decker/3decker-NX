@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	Tutorial con imágenes, paso a paso, en Ajustes › Ayuda. La app avisa una vez de que existe.
+pt	Tutorial com imagens, passo a passo, em Configurações › Ajuda. O app avisa uma vez que ele existe.
+en	A tutorial with pictures, step by step, in Settings › Help. The app says once that it exists.
+source	TutorialTip.java

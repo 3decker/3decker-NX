@@ -21,6 +21,16 @@ export function validate(d) {
   return { id: d.id, app: d.app, text: scrubLog(text) };
 }
 
+// The day's posts of the other routes (worker.js overLimit), counted in the same class under another name ("limits"): KV's free plan writes 1,000 a day, so its count
+// stopped every report at 300 on 2026-12-25; here the plan writes 100,000 rows a day. Answers "sender", "all", or null when the post may go on (it is counted then)
+export const ALL_PER_DAY = { report: 5000, followup: 2000, other: 1000 };   // "other": each route not named here, on its own
+export async function countPost(env, { day, who, pool, perSender }) {
+  const all = ALL_PER_DAY[pool] || ALL_PER_DAY.other;
+  const r = await env.THANKS.get(env.THANKS.idFromName("limits")).fetch("https://book/count", { method: "POST", body: JSON.stringify({ day, who: pool + ":" + who, all: "*" + pool, perSender, max: all }) });
+  if (!r.ok) throw new Error("count " + r.status);
+  return (await r.json()).full;
+}
+
 const book = env => env.THANKS.get(env.THANKS.idFromName("all"));
 
 export async function thanks(req, env, h, now = new Date()) {
@@ -54,6 +64,30 @@ export class ThanksBook {
     this.sql.exec("CREATE TABLE IF NOT EXISTS senders (day TEXT NOT NULL, who TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, who)) WITHOUT ROWID");
   }
 
+  // The tutorial page's answers (tutorial.js), in this class under another name ("tutorial"); its table is made there only
+  tutorial({ id, help, part, lang, text, day, who, perSender, max }) {
+    this.tutorialTable();
+    const [, c] = this.count({ day, who, all: "*", perSender, max });
+    if (c.full) return [429, { error: "limit" }];
+    this.sql.exec("INSERT INTO tutorial (id, day, help, part, lang, text) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET day = excluded.day, help = excluded.help, part = excluded.part, lang = excluded.lang, text = excluded.text", id, day, help, part, lang, text);
+    return [200, { ok: true }];
+  }
+
+  tutorialTable() {
+    this.sql.exec("CREATE TABLE IF NOT EXISTS tutorial (id TEXT PRIMARY KEY, day TEXT NOT NULL, help TEXT NOT NULL, part TEXT NOT NULL, lang TEXT NOT NULL, text TEXT NOT NULL) WITHOUT ROWID");
+  }
+
+  tutorialStats() {
+    this.tutorialTable();
+    return {
+      total: this.rows("SELECT COUNT(*) AS n FROM tutorial")[0].n,
+      help: this.rows("SELECT help, COUNT(*) AS n FROM tutorial GROUP BY help ORDER BY n DESC"),
+      parts: this.rows("SELECT part, COUNT(*) AS n FROM tutorial WHERE part <> '' GROUP BY part ORDER BY n DESC"),
+      langs: this.rows("SELECT lang, COUNT(*) AS n FROM tutorial GROUP BY lang ORDER BY n DESC"),
+      comments: this.rows("SELECT day, help, part, lang, text FROM tutorial WHERE text <> '' ORDER BY day DESC LIMIT 2000"),
+    };
+  }
+
   rows(q, ...p) { return [...this.sql.exec(q, ...p)]; }
 
   add({ id, app, text, day, who }) {
@@ -64,6 +98,15 @@ export class ThanksBook {
     for (const w of who ? ["*", who] : ["*"]) this.sql.exec("INSERT INTO senders (day, who, n) VALUES (?, ?, 1) ON CONFLICT (day, who) DO UPDATE SET n = n + 1", day, w);
     this.sql.exec("INSERT INTO thanks (id, day, app, text) VALUES (?, ?, ?, ?)", id, day, app, text);
     return [200, { ok: true, repeat: false }];
+  }
+
+  count({ day, who, all, perSender, max }) {
+    this.sql.exec("DELETE FROM senders WHERE day < ?", day);
+    const n = w => (this.rows("SELECT n FROM senders WHERE day = ? AND who = ?", day, w)[0] || { n: 0 }).n;
+    if (n(who) >= perSender) return [200, { full: "sender" }];
+    if (n(all) >= max) return [200, { full: "all" }];
+    for (const w of [all, who]) this.sql.exec("INSERT INTO senders (day, who, n) VALUES (?, ?, 1) ON CONFLICT (day, who) DO UPDATE SET n = n + 1", day, w);
+    return [200, { full: null }];
   }
 
   stats() {
@@ -78,7 +121,9 @@ export class ThanksBook {
   }
 
   async fetch(req) {
-    const [status, out] = new URL(req.url).pathname === "/add" ? this.add(await req.json()) : [200, this.stats()];
+    const path = new URL(req.url).pathname;
+    const [status, out] = path === "/add" ? this.add(await req.json()) : path === "/count" ? this.count(await req.json()) : path === "/tutorial" ? this.tutorial(await req.json())
+      : path === "/tutorial/stats" ? [200, this.tutorialStats()] : [200, this.stats()];
     return new Response(JSON.stringify(out), { status, headers: { "Content-Type": "application/json" } });
   }
 }
