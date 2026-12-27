@@ -26,7 +26,7 @@
 #include <sys/statvfs.h>
 #include "hle_coop.h"
 struct ss_threads; struct ss_map; struct ss_nvn; struct ss_vka; struct ss_fs; struct ss_ar;
-const char *dm_ss_threads_refuse(void), *dm_ss_map_refuse(void); int dm_ss_fs_saving(char *why, size_t n); int vka_guest_enabled(void); extern _Atomic int vka_gl_used; extern int dm_jit_used, g_hook_pack; coop_node *dm_coop_node_made(void);
+const char *dm_ss_threads_refuse(void), *dm_ss_map_refuse(void); int dm_ss_fs_saving(char *why, size_t n); int vka_guest_enabled(void); extern _Atomic int vka_gl_used; extern int dm_jit_used, g_hook_pack;
 int dm_ss_stop(uint64_t timeout_ns, char *why, size_t n); void dm_guest_resume_all(void); int dm_ss_busy(void);
 struct ss_threads *dm_ss_threads_save(void); void dm_ss_threads_free(struct ss_threads *); int dm_ss_threads_fit(const struct ss_threads *, int, char *, size_t); void dm_ss_threads_load(const struct ss_threads *, int); void dm_ss_threads_io(ss_ar *, struct ss_threads **);
 int dm_ss_hosts_bound(const struct ss_threads *); void dm_ss_hosts_begin(void); int dm_ss_hosts_left(void); void dm_ss_hosts_revive(void);
@@ -245,6 +245,15 @@ static int settled(char *msg, size_t n) {   // every thread has taken up the sta
     if (dm_ss_busy()) { snprintf(msg, n, "the last load is still settling"); return 0; }
     dm_ss_threads_free(g_taken); g_taken = NULL; return 1;
 }
+// 3DECKER-NX: a room of ours or one we joined: the other phone would go on in another moment. The node alone says nothing: a game with local play has it from its start (DM_COOP=auto), alone too
+static int coop_room_open(void) {
+#if NX_COOP_VENDOR
+    coop_node *n = dm_coop_node_made(); if (!n) return 0;
+    int st = coop_ldn_state(n); return st >= COOP_LS_AP && st <= COOP_LS_STATION_CONNECTED;
+#else
+    return 0;
+#endif
+}
 // 3DECKER-NX: games and moments a state cannot hold are refused before anything is touched. 0: refused, msg
 static int allowed(char *msg, size_t n) {
     const char *w = !dm_ss_on() ? "save states are off: turn them on in the settings and start the game again" : dm_ss_threads_refuse();
@@ -253,7 +262,7 @@ static int allowed(char *msg, size_t n) {
     if (!w && g_hook_pack) w = "this game runs with a code mod, and that cannot be saved yet";
     if (!w && vka_guest_enabled()) w = "this game draws with Vulkan by itself, and that cannot be saved yet";
     if (!w && atomic_load(&vka_gl_used)) w = "this game draws with OpenGL, and that cannot be saved yet";
-    if (!w && dm_coop_node_made()) w = "not while playing with others";
+    if (!w && coop_room_open()) w = "not while playing with others";
     uint64_t top = 0, sz = 0;
     if (!w && (!plat_main_stack(&top, &sz) || host_at() != HOST_AT)) w = "the phone did not give the game its fixed place in memory: close the app and start the game again";
     if (w) snprintf(msg, n, "%s", w);

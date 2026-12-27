@@ -3093,6 +3093,25 @@
    "area": "app"
   },
   {
+   "id": "1.9.0-dragons-dogma-preparar",
+   "version": "1.9.0",
+   "date": "-",
+   "games": [
+    "010032C00AC58000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación se paraba diciendo que miles de archivos estaban dañados. No lo estaban: la app no entendía parte de ellos. Ahora los salta y sigue.",
+    "pt": "A preparação parava dizendo que milhares de arquivos estavam danificados. Não estavam: o app não entendia parte deles. Agora ele os pula e continua.",
+    "en": "Preparing stopped and said thousands of files were damaged. They were not: the app did not understand some of them. It now skips those and goes on."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.6-version-desconocida",
    "version": "1.8.6",
    "date": "2026-12-27",

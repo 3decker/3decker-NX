@@ -64,6 +64,17 @@ class LegacyTests(unittest.TestCase):
                 self.assertEqual([(stage, ctl, code) for _, stage, ctl, code in found], shaders)
                 self.assertTrue(all('#sc/NX_64/root#MTSPK@' in tag for tag, *_ in found))
 
+    def test_v7_oodle_members_are_left_out(self):   # 3DECKER-NX: Dragon's Dogma: Dark Arisen
+        for path_size in (64, 128):
+            def made(other):
+                rows = [('sc\\NX_64\\root', zlib.compress(b'SPK\0 shaders'), 12), (other, b'\x8c\x06' + b'x' * 30, 99)]
+                o, table, body = 8 + (path_size + 16) * 2, b'', b''
+                for path, c, n in rows:
+                    table += path.encode().ljust(path_size, b'\0') + struct.pack('<4I', 1, len(c), n | 2 << 29, o + len(body)); body += c
+                return b'ARC\0' + struct.pack('<HH', 7, 2) + table + body
+            self.assertEqual(list(split.mtarc_members(made('model\\pl\\pl00'), 'x')), [('sc/NX_64/root', b'SPK\0 shaders')])
+            with self.assertRaises((SystemExit, zlib.error, ValueError)): list(split.mtarc_members(made('sc\\NX_64\\Game'), 'x'))
+
     def test_code_first_package_must_end_at_eof(self):
         ctl, code = shader('vs', 0x100)
         with self.assertRaisesRegex(SystemExit, r'^\[RED\] fixture SPK'):

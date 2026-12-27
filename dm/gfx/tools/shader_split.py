@@ -1897,6 +1897,9 @@ MTARC, MTSPK = b'ARC\0', b'SPK\0'
 def _zlib_header(d):
     return len(d) >= 2 and (d[0] & 0xf) == 8 and (d[0] >> 4) <= 7 and (d[0] * 256 + d[1]) % 31 == 0
 
+def _oodle_header(d):   # 3DECKER-NX: an Oodle stream (LZNA to Leviathan): its two header bytes, never a zlib header
+    return len(d) >= 2 and d[0] & 0xf == 0xc and not d[0] & 0x30 and d[1] & 0x7f in (5, 6, 10, 11, 12)
+
 def mtarc_members(d, label):
     """Capcom MT Framework ARC: magic, u16 version, u16 count, then a table.
     Version 7 entries are 0x90 bytes in The Great Ace Attorney Chronicles (128-byte path)
@@ -1907,6 +1910,8 @@ def mtarc_members(d, label):
     a 64-byte path, type hash, stored size, size, flags (2 in every entry) and offset;
     the first member starts at 0x8000. Every member there is a zlib stream, even when
     the stored size equals the size (a 0x10-byte member is stored in 0x18 bytes).
+    3DECKER-NX: about 12 % of the version 7 members of Dragon's Dogma: Dark Arisen are Oodle streams (models, textures, sound). They hold no shaders and are
+    left out; they failed all 8,505 archives before (reports #1515 #1928 #1959 #2131). One under sc\\, where the shader packages are, is an error as before.
     """
     import zlib
     if len(d) < 8: red(f'{label}: truncated ARC header')
@@ -1976,13 +1981,16 @@ def mtarc_members(d, label):
             rows.append((path, csz, usz & 0x1fffffff, off))
         return rows
 
+    def other(path, csz, usz, off):   # 3DECKER-NX: an Oodle member that is no shader package
+        return csz != usz and _oodle_header(d[off:off + 2]) and not path.lower().replace('/', '\\').startswith('sc\\')
+
     def member(path, csz, usz, off):
         return d[off:off + csz] if csz == usz else zlib.decompress(memoryview(d)[off:off + csz])
 
     def wide_reads():
         """Whether every 0x90 entry decodes to its stated length (what failed with a struct, zlib or [RED] length error before the 0x50 layout was known)"""
         try:
-            return all(len(member(*r)) == r[2] for r in wide())
+            return all(other(*r) or len(member(*r)) == r[2] for r in wide())
         except (struct.error, zlib.error):
             return False
 
@@ -1998,6 +2006,7 @@ def mtarc_members(d, label):
         else: rows = strict(64)
     if rows is None: red(f'{label}: no consistent ARC v7 entry layout (0x90 or 0x50)')
     for path, csz, usz, off in rows:
+        if other(path, csz, usz, off): continue
         data = member(path, csz, usz, off)
         if len(data) != usz: red(f'{label}#{path}: {len(data):#x} bytes, the entry says {usz:#x}')
         yield path.replace('\\', '/'), data

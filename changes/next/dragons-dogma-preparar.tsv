@@ -1,0 +1,9 @@
+games	010032C00AC58000
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	La preparación se paraba diciendo que miles de archivos estaban dañados. No lo estaban: la app no entendía parte de ellos. Ahora los salta y sigue.
+pt	A preparação parava dizendo que milhares de arquivos estavam danificados. Não estavam: o app não entendia parte deles. Agora ele os pula e continua.
+en	Preparing stopped and said thousands of files were damaged. They were not: the app did not understand some of them. It now skips those and goes on.
+source	reports #1515 #1928 #1959 #2131
