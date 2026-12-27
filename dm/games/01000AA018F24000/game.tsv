@@ -1,0 +1,41 @@
+# SANABI 1.0.11, Unity 2019.4.41f1 IL2CPP, FMOD, Nintendo SDK 14.3.1.
+# Format: see dm/games/README.md
+# 3DECKER-NX: profile of seedds/nxnative b69bc8a6 (seedds, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+
+# ---- Identity ----
+title_id	01000AA018F24000
+program_id	01000AA018F24000
+
+# ---- App ----
+name	SANABI
+ipa	Sanabi.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v720896	1.0.11	main=8934d85c8be9fd42aff0456b2654a973	subsdk0=75c83c09e25f9a4e60bd960815722e86	sdk=2587a39ac2547a780ec0e4b77e22afab
+package	v720896
+shader_versions	v720896
+
+# ---- Files ----
+# subsdk0 is NintendoSDK_movie.
+modules	main subsdk0 sdk
+romfs_marker	Data/boot.config
+zip_store	.assets:.bundle:.dat:.json:.ress
+
+# ---- Memory ----
+# The NPDM declares 16 MiB of system resource. The Mac startup check reached
+# 3.92 GiB into the 4.38 GiB alias region in the first 15 seconds of nnMain.
+# 3DECKER-NX: 1 GiB more than nxnative's: this app's SDK rules leave regions of 1 GB and more aligned to 1 GB, which cost Neon White its last one
+mem_reserve	0x180000000
+mem_alias	0x158000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x1000000
+
+# ---- Shader split ----
+shader_groups	/Data/=data
+shader_note	SANABI shaders
+
+# ---- Graphics ----
+# Match the game's near-zero NVN depth mode when prebuilding pipelines.
+depth_mode	zero

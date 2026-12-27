@@ -1,0 +1,38 @@
+# Monument Valley 2 1.0.385 (v0), Nintendo SDK 18.3.2, NVN.
+# Format: see dm/games/README.md
+# 3DECKER-NX: profile of seedds/nxnative b69bc8a6 (seedds, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+
+# ---- Identity ----
+title_id	010078C021280000
+program_id	010078C021280000
+
+# ---- App ----
+name	Monument Valley 2
+ipa	MonumentValley2.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v0	1.0.385	main=88f8d692157f055a7f2b14e729584be2	subsdk0=ca1378cdd05a63438ef12ee7fbd5ca9c	sdk=f118ae1c2e7728471aaf1a0d58484968
+package	v0
+shader_versions	v0
+
+# ---- Files ----
+# subsdk0 provides NintendoSDK_movie.
+modules	main subsdk0 sdk
+romfs_marker	Data/data.unity3d
+zip_store	.bnk:.dat:.unity3d
+
+# ---- Memory ----
+# The NPDM declares 16 MB of system resource. The Mac address-region check reached alias +3.89 GB within the 4.375 GB region.
+# 3DECKER-NX: 1 GiB more than nxnative's: this app's SDK rules leave regions of 1 GB and more aligned to 1 GB, which cost Neon White its last one
+mem_reserve	0x180000000
+mem_alias	0x158000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x1000000
+
+# ---- Graphics ----
+# Match the game's nvnDeviceSetDepthMode call when prebuilding pipelines.
+depth_mode	zero
+shader_groups	/Data/=data
+shader_note	Monument Valley 2 shaders

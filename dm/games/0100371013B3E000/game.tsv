@@ -1,0 +1,34 @@
+# Shadowrun Returns 1.3.0, Unity 2020.3.25f1 IL2CPP, FMOD, Nintendo SDK 13.3.2, NVN.
+# 3DECKER-NX: profile of seedds/nxnative b69bc8a6 (seedds, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+
+title_id	0100371013B3E000
+program_id	0100371013B3E000
+name	Shadowrun Returns
+ipa	ShadowrunReturns.ipa
+app_category	public.app-category.games
+
+build	v196608	1.3.0	main=32567e52f6fa7ce6cf086643fca5a4bd	subsdk0=a8cb97803f7f442a3b6cce1c7cd4ee4a	sdk=357efc198e728cb5d55265aff304f03c
+package	v196608
+shader_versions	v196608
+
+# subsdk0 is NintendoSDK_movie.
+modules	main subsdk0 sdk
+romfs_marker	Data/resources.assets
+zip_store	.assetbundle:.assets:.bundle:.dat:.ress
+
+# The NPDM declares 16 MiB of system resource. Unity uses address regions for its allocator.
+# 3DECKER-NX: 1 GiB more than nxnative's: this app's SDK rules leave regions of 1 GB and more aligned to 1 GB, which cost Neon White its last one
+mem_reserve	0x180000000
+mem_alias	0x158000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x1000000
+# The uncapped 3.14 GiB StandardAllocator reservation leaves too little alias space for the first scene.
+stdalloc_cap	0xA0000000
+
+# The game selects near-zero depth. Use it for offline pipelines.
+depth_mode	zero
+shader_groups	/Data/=data
+shader_note	Shadowrun Returns shaders
+
+# 3DECKER-NX: fps_target left out: nxnative's rule for Unity's frame limit (unity_fps.py) is not in this app

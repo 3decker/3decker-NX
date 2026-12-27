@@ -1,0 +1,38 @@
+# Monument Valley 3 1.5.20461 (v393216), Nintendo SDK 20.5.19, NVN.
+# Format: see dm/games/README.md
+# 3DECKER-NX: profile of seedds/nxnative b69bc8a6 (seedds, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+
+# ---- Identity ----
+title_id	0100EC70226F0000
+program_id	0100EC70226F0000
+
+# ---- App ----
+name	Monument Valley 3
+ipa	MonumentValley3.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v393216	1.5.20461	main=fa1ea3ade8d3dc7f0ca2aa103a633800	subsdk0=b1b31ebc17b9417164a4f5fea049367e	sdk=8bfebccd6f5c1392597b364b9ab22a8d
+package	v393216
+shader_versions	v393216
+
+# ---- Files ----
+# subsdk0 provides NintendoSDK_movie.
+modules	main subsdk0 sdk
+romfs_marker	Data/StreamingAssets/Audio/GeneratedSoundBanks/Switch/MV3_Global.bnk
+zip_store	.bnk:.bundle:.dat:.resource:.unity3d
+
+# ---- Memory ----
+# The NPDM declares 16 MB of system resource. The Mac address-region check reached alias +1.53 GB within the 4.375 GB region.
+# 3DECKER-NX: 1 GiB more than nxnative's: this app's SDK rules leave regions of 1 GB and more aligned to 1 GB, which cost Neon White its last one
+mem_reserve	0x180000000
+mem_alias	0x158000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x1000000
+
+# ---- Graphics ----
+# Match the game's nvnDeviceSetDepthMode call when prebuilding pipelines.
+depth_mode	zero
+shader_groups	/Data/=data
+shader_note	Monument Valley 3 shaders

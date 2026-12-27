@@ -62,3 +62,82 @@ id	switch	source	authors	sdk	engine	date	reports	ran	en	es	pt	tested
 0100111004460000	1	nxnative	seedds	1.5.0	Hedgehog Engine 2, Havok, CRIWARE	2026-12-25		standing in the first stage, Lost Valley, 60 fps; the opening movie at 30				
 01001270012B6000	1	nxnative	seedds	1.5.0	Hedgehog Engine 2, Havok, CRIWARE	2026-12-25		the notices and the title card; no game was started	This is the release with title ID 01001270012B6000.	Es la edición con el ID 01001270012B6000.	É a edição com o ID 01001270012B6000.	
 04006E001823C001	2	nxnative	seedds	19.3.14	Unreal Engine 5, CRIWARE, NintendoSDK_movie	2026-12-25		the opening, the hub and a race at E-Stadium, 60 fps				
+0100001019F6E000	1	nxnative	seedds	14.3.1	Unreal Engine 4.27, FMOD	2026-12-27	1462	from an empty save, the opening movies and the introductory race				
+010029300E5C4000	1	nxnative	seedds	13.3.2	Unity 2019.4.33f1 IL2CPP, FMOD	2026-12-27	1610	Stanley's office				
+01004FF021942000	1	nxnative	seedds	19.3.3	Frostbite 2024.1.2 (its NVN renderer in an NRO)	2026-12-27	1419	an offline Kick Off match to 21:46 on the match clock				
+010054E01D878000	1	nxnative	seedds	17.5.0	Frostbite (its NVN renderer in an NRO)	2026-12-27	1778	an offline Kick Off match to 15:04 on the match clock				
+0100696014F4A000	1	nxnative	seedds	10.9.0	Team Ninja's KTGL, KTSL	2026-12-27	1440	the first fight in Sky City Tokyo, on Acolyte				
+010073C01AF34000	1	nxnative	seedds	16.2.0	Unreal Engine 5, Wwise, Bink 2	2026-12-27	1281	the Mother's Heart prologue, 60 fps				
+0100F300169B6000	1	nxnative	seedds	16.2.6	Unity 2021.3.30f1 IL2CPP, FMOD, NintendoSDK_movie	2026-12-27	1350	the first movement prompt on a fresh save				
+0100FA501AF90000	1	nxnative	seedds	17.5.4	M2, NintendoSDK_movie	2026-12-27	1267	the collection menu, the start of its games and Stage 1 of Haunted Castle Revisited				
+0100009013566000	1	nxnative	seedds	10.4.1	Unity 2019.4.17f1 IL2CPP, FMOD, NintendoSDK_movie	2026-12-27		the opening				
+0100016028148000	1	nxnative	seedds	20.5.27	Unity 6000.3.5f2 IL2CPP, FMOD	2026-12-27		a fresh save into the opening room				
+010048B026AE8000	1	nxnative	seedds	20.5.27	Unity 6000.3.5f2 IL2CPP, FMOD	2026-12-27		the tutorial				
+0100665017A3A000	1	nxnative	seedds	14.3.0	Unity 2020.3.34f1 IL2CPP, FMOD	2026-12-27		the tutorial, from a fresh save				
+010001701248C000	1	nxnative	seedds	10.4.1	Unity 2020.2.7f1 IL2CPP, CRIWARE, FMOD	2026-12-27		the opening movie and Jungle Island 1-1				
+010008501186E000	1	nxnative	seedds	13.3.5	Unity 2019.4.36f1 IL2CPP, CRIWARE	2026-12-27		the opening				
+01000A001E978000	1	nxnative	seedds	20.5.17	Douze Dixièmes’ Tonic, FMOD	2026-12-27		the first 3D room, and a resume from the title menu				
+01000AA018F24000	1	nxnative	seedds	14.3.1	Unity 2019.4.41f1 IL2CPP, FMOD	2026-12-27		the opening dialogue and the first movement tutorial				
+01000D3015088000	1	nxnative	seedds	19.3.14	Unity 2022.3.62f2 IL2CPP, FMOD	2026-12-27		the opening tutorial, 60 fps				
+010016E004796000	1	nxnative	seedds	8.3.2	Unity 2019.1.14f1 IL2CPP, FMOD	2026-12-27		on an iPhone, by touch through the third level				
+010023201421E000	1	nxnative	seedds	10.6.0	Gust's engine on Koei Tecmo's KTGL	2026-12-27		the opening and Ertona; no battle or synthesis				
+0100D8701421C000	1	nxnative	seedds	10.6.0	Gust's engine on Koei Tecmo's KTGL	2026-12-27		the prologue and the Atelier; no battle or synthesis				
+010095E018944000	1	nxnative	seedds	14.3.0	Gust's engine on Koei Tecmo's KTGL	2026-12-27		the start of the field with the tutorial battle; no synthesis				
+01009A9012022000	1	nxnative	seedds	9.6.0	Gust's engine on Koei Tecmo's KTGL	2026-12-27		the opening movie, the title and the start of the story; no battle or synthesis				
+0100A4C023B34000	1	nxnative	seedds	18.3.2	Gust's engine on Koei Tecmo's KTGL	2026-12-27		the title and the opening beach				
+010021101831E000	1	nxnative	seedds	14.3.0	Terrible Toybox's engine (Zipline), FMOD	2026-12-27		New Game on Casual, the Prelude and its opening dialogue				
+010022D016030000	1	nxnative	seedds	13.3.5	Unity 2019.4.36f1 IL2CPP, CRIWARE	2026-12-27		the opening				
+010071400F836000	1	nxnative	seedds	10.4.1	Unity 2019.4.18f1 IL2CPP, CRIWARE	2026-12-27		the opening				
+0100C39012E2A000	1	nxnative	seedds	12.3.9	Unity 2019.4.31f1 IL2CPP, CRIWARE	2026-12-27		the opening				
+01001E0013208000	1	nxnative	seedds	10.4.1	Capcom's RE Engine, Havok, Wwise	2026-12-27		the opening menus and one cabinet; the other games were not run				
+0100DC60167B4000	1	nxnative	seedds	13.3.0	Capcom's RE Engine	2026-12-27		the opening movies, a save made and loaded again; most of the arcade games were not run				
+01002DD016E50000	1	nxnative	seedds	16.2.4	Capcom's MT Framework	2026-12-27		the title, a save and a standing Darkstalkers fight; the other games were not run				
+010094E00B52E000	1	nxnative	seedds	5.4.0	Capcom's MT Framework	2026-12-27		the title, a save made and loaded again, and Final Fight's opening street, 60 fps				
+01002CC003FE6000	1	nxnative	seedds	6.4.0	Ubisoft Snowdrop, Havok, Wwise	2026-12-27		the flight tutorial, standing still				
+010031200E044000	1	nxnative	seedds	9.4.1	Unity 2018.4.16f1 IL2CPP, FMOD	2026-12-27		the opening hospital				
+0100D4A012FF2000	1	nxnative	seedds	16.2.0	Unity 2020.3.47f1 IL2CPP, FMOD	2026-12-27		the opening movie and the first campus, Freshleigh Meadows				
+0100327005C94000	1	nxnative	seedds	16.2.0	Unity 2021.3.24f1 IL2CPP, FMOD, NintendoSDK_movie	2026-12-27		Act I's opening and Equus Oils, 60 fps				
+0100354017668000	1	nxnative	seedds	13.3.7	Unity 2020.3.26f1 IL2CPP, FMOD	2026-12-27		(also on an iPhone) more than ten levels, 30 fps				
+010035E0184E2000	1	nxnative	seedds	14.3.0	Unity 2021.3.5f1 IL2CPP, FMOD	2026-12-27		a new campaign's map and the opening board of the tutorial				
+010036F01AE9E000	1	nxnative	seedds	16.2.0	Unity 2021.3.23f1 IL2CPP, FMOD	2026-12-27		the opening, 60 fps				
+01003EC027CC8000	1	nxnative	seedds	21.4.11	Unity 6000.4.12f1 IL2CPP, FMOD	2026-12-27		the main menu, a save and Crystalline Caverns				
+010040502453E000	1	nxnative	seedds	20.5.19	Unity 6000.0.62f1 IL2CPP, FMOD	2026-12-27		the opening				
+0100453012FEA000	1	nxnative	seedds	10.4.1	Unity 2019.4.4f1 IL2CPP, FMOD	2026-12-27		the start of Survival, A Walk in the Park, 30 fps				
+01004890117B2000	1	nxnative	seedds	12.3.9	Unity 2019.4.29f1 IL2CPP, FMOD	2026-12-27		a fresh game to the cabin				
+010051D00E3A4000	1	nxnative	seedds	6.5.0	Hakama / Marvelous (32-bit ARM)	2026-12-27		the opening airship scene				
+010057D00B612000	1	nxnative	seedds	13.3.5	Subset Games' engine, FMOD, Lua	2026-12-27		a Rift Walkers run into the Combat Simulation on Archive				
+010056500AD50000	1	nxnative	seedds	5.4.0	MonoGame, XACT	2026-12-27		almost two hours by hand in the castle and the Manor, 60 fps				
+01005B901F8EE000	1	nxnative	seedds	18.3.2	Unity 2022.3.52f1 IL2CPP, FMOD	2026-12-27		the main menu and the opening beach in local co-op				
+01005D001AE48000	1	nxnative	seedds	14.3.1	Unity 2021.3.16f1 IL2CPP, FMOD, EOS	2026-12-27		the menus and Stage 1's combat, 60 fps				
+010071800BA98000	1	nxnative	seedds	8.2.0	Vigil / Gunfire (`OblivionGame`), Havok, Wwise	2026-12-27		the opening cutscene and the start of the Veil				
+01007740160D4000	1	nxnative	seedds	10.4.1	Unity 2020.2.0f1 IL2CPP, FMOD	2026-12-27		the first room with its enemies, 60 fps				
+010078C021280000	1	nxnative	seedds	18.3.2	Unity 2022.3.53f1 IL2CPP, Wwise	2026-12-27		the opening puzzle, 60 fps				
+0100A0D02127E000	1	nxnative	seedds	18.3.2	Unity 2022.3.53f1 IL2CPP, FMOD	2026-12-27		the first puzzle, 60 fps				
+0100EC70226F0000	1	nxnative	seedds	20.5.19	Unity 6000.0.54f1 IL2CPP, Wwise	2026-12-27		the first minutes				
+01007FB013B10000	1	nxnative	seedds	10.4.1	Unity 2019.4.13f1 IL2CPP, Wwise, FMOD	2026-12-27		the beach introduction and its movement tutorial				
+010081D01E246000	1	nxnative	seedds	20.5.19	Unity 6000.0.60f1 IL2CPP, FMOD	2026-12-27		the USA tutorial to the first turn				
+01008CD0172D6000	1	nxnative	seedds	14.3.0	Unity 2021.3.5f1 IL2CPP, FMOD	2026-12-27		the opening dock and the mayor's dialogue				
+01008E100E416000	1	nxnative	seedds	13.3.2	KEX Engine	2026-12-27		the opening level, Tomb				
+0100BA5012E54000	1	nxnative	seedds	20.5.28	KEX Engine	2026-12-27		the first built-in demo, 60 fps				
+010091801BF70000	1	nxnative	seedds	16.2.3	Unity 2021.3.26f1 IL2CPP, FMOD	2026-12-27		the first playable morning				
+01009F301D746000	1	nxnative	seedds	18.3.2	Unity 2022.3.38f1 IL2CPP, FMOD	2026-12-27		the title and the first investigation				
+0100A73016576000	1	nxnative	seedds	14.3.0	Unity 2020.3.35f1 IL2CPP, Wwise, FMOD, NintendoSDK_movie	2026-12-27		Transidor Crossing, at the start of the game				
+0100AC800D022000	1	nxnative	seedds	6.5.0	Unreal Engine 4.20, NintendoSDK_movie	2026-12-27		the opening, 60 fps				
+0100AD10185F8000	1	nxnative	seedds	15.3.4	NintendoWare Bezel Engine 1.59.0	2026-12-27		a Super Mario Bros. challenge in World 1-1				
+0100B62017E68000	1	nxnative	seedds	14.3.0	Unity 2021.3.4f1 IL2CPP, FMOD	2026-12-27		the campfire introduction and the opening scene				
+0100BAB00E8C0000	1	nxnative	seedds	5.4.0	Unity 2018.1.3f1 IL2CPP, FMOD	2026-12-27		the openings of both games				
+0100C1101EE5A000	1	nxnative	seedds	18.3.2	Unreal Engine 4, Wwise, Bink 2	2026-12-27		the opening				
+0100C5D01128E000	1	nxnative	seedds	13.3.0	Unity 2020.3.22f1 IL2CPP, FMOD, NintendoSDK_movie	2026-12-27		character creation, Radlandia and the pier tutorial				
+0100D2600736A000	1	nxnative	seedds	3.6.0	Unity 2017.1.2p4 IL2CPP, FMOD	2026-12-27		the title menu and the opening forest				
+0100D3D02477A000	1	nxnative	seedds	20.5.21	Unity 6000.3.0b6 IL2CPP, FMOD	2026-12-27		a Fruit Planet round				
+0100D8800B87C000	1	nxnative	seedds	4.5.0	Unity 2017.4.2f2 IL2CPP, FMOD	2026-12-27		a new city with its first dialogs and the camera, 60 fps				
+0100DC0012E48000	1	nxnative	seedds	12.3.9	Bugbear's ROMU engine, Wwise	2026-12-27		an opening event				
+0100DD30110CC000	1	nxnative	seedds	9.4.1	Unity 2018.4.16f1 IL2CPP, Wwise	2026-12-27		the opening tutorial				
+0100E05011350000	1	nxnative	seedds	20.5.15	Unity 6000.0.58f2 IL2CPP, FMOD	2026-12-27		the first turn of a local Custom Game				
+0100EF901E552000	1	nxnative	seedds	18.3.1	Unreal Engine 5.4.4, FMOD	2026-12-27		the introduction and the first room				
+0100F2900B3E2000	1	nxnative	seedds	10.4.1	Unity 2019.4.17f1 IL2CPP, FMOD	2026-12-27		the first tutorial				
+0100F7300B24E000	1	nxnative	seedds	4.5.0	Unity 2017.4.4f1 IL2CPP	2026-12-27		the menu room and the start of a game				
+0100F9600E746000	1	nxnative	seedds	7.4.0	M2's engine (`m2engage`), emulating Cave's 1998 arcade board	2026-12-27		Stage 1 of the arcade game and a session by hand				
+0100371013B3E000	1	nxnative	seedds	13.3.2	Unity 2020.3.25f1 IL2CPP, FMOD	2026-12-27		character creation and the opening apartment of Down and Out				
+0100BE1025DA8000	1	nxnative	seedds	20.5.19	Unity 6000.0.58f2 IL2CPP, FMOD	2026-12-27		Imperial University and the first lesson's puzzle board, 60 fps				
+0100C0401921A000	1	nxnative	seedds	14.3.0	Unity 2020.3.36f1 IL2CPP, FMOD	2026-12-27		the first school-gate fight, 60 fps				

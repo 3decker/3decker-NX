@@ -1,0 +1,32 @@
+# Deep Rock Galactic: Survivor 1.0.3 (Switch v196608). Unity 6000.4.12f1 IL2CPP, FMOD, Nintendo SDK 21.4.11, NVN.
+# 3DECKER-NX: profile of seedds/nxnative b69bc8a6 (seedds, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+title_id	01003EC027CC8000
+program_id	01003EC027CC8000
+name	Deep Rock Galactic: Survivor
+ipa	DeepRockGalacticSurvivor.ipa
+app_category	public.app-category.games
+
+build	v196608	1.0.3	main=84ca95b165e778e31a812f5e361d5845	subsdk0=ad9ab2f4d3a3f5beff99d002777afa57	sdk=f1dac4718472539c213a4892547608a5
+package	v196608
+shader_versions	v196608
+
+# subsdk0 is NintendoSDK_movie.
+modules	main subsdk0 sdk
+romfs_marker	Data/resources.assets.resS
+zip_store	.assets:.bundle:.dat:.resource:.ress
+
+# The NPDM declares 16 MiB of system resource. Unity reserves its own address regions.
+# 3DECKER-NX: 1 GiB more than nxnative's: this app's SDK rules leave regions of 1 GB and more aligned to 1 GB, which cost Neon White its last one
+mem_reserve	0x180000000
+mem_alias	0x158000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x1000000
+
+# Match the depth mode the game sets before drawing when building pipeline bases.
+depth_mode	zero
+shader_groups	/Data/=data
+shader_note	Deep Rock Galactic: Survivor shaders
+
+# Use the shared Unity NVN pacing rule to accept each fresh vblank at 60 Hz.
+# 3DECKER-NX: fps_target left out: nxnative's rule for Unity's frame limit (unity_fps.py) is not in this app
