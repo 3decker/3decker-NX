@@ -151,7 +151,7 @@ int main(void) {
       const char *in[] = { p[B_SOLID], p[U_SOLID], a.path }; same("unpacked into NXIMPORT_TMPDIR", ref, in, 3, TID);
       DIR *d = opendir(tmpd); int left = 0; struct dirent *e; while (d && (e = readdir(d))) left += e->d_name[0] != '.'; if (d) closedir(d);
       CHECK(exists(tmpd) && !left, "  that folder stays, empty"); unsetenv("NXIMPORT_TMPDIR"); }
-    { nx_ncz_test_unlinked_refuses(1);   // issue #829: storage that refuses every write to a file unlinked while open (Android's FUSE on some phones)
+    for (int how = 1; how <= 2; how++) { nx_ncz_test_unlinked_refuses(how);   // issue #829: storage that refuses every write to a file unlinked while open (Android's FUSE on some phones); 2: only its sync
       const char *in[] = { p[B_SOLID], p[U_SOLID], a.path }; same("solid NSZs where a file unlinked while open cannot be written", ref, in, 3, TID);
       char tmpd[700]; snprintf(tmpd, sizeof tmpd, "%s/elsewhere", dir); setenv("NXIMPORT_TMPDIR", tmpd, 1);
       same("  and unpacked into NXIMPORT_TMPDIR", ref, in, 3, TID);

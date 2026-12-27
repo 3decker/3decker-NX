@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	En algunos teléfonos, importar un .nsz se paraba al instante con «cannot write into». Pasaba desde la 1.8.3. Ya no debería ocurrir.
+pt	Em alguns telefones, importar um .nsz parava na hora com «cannot write into». Acontecia desde a 1.8.3. Não deve mais ocorrer.
+en	On some phones, importing a .nsz stopped at once with "cannot write into". It happened since 1.8.3. It should no longer happen.
+source	reports #1541 #1736 #2311 #2495

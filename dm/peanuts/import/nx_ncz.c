@@ -309,11 +309,21 @@ void nx_ncz_test_unlinked_refuses(int on) { t_unlinked_refuses = on; }
 // (ENOENT at the first write: a Retroid Pocket 5 on Android 13, issue #829, where every solid .nsz stopped the import at once)
 static int unlinked_writes(int fd) {
 #ifdef NX_TEST_HOOKS
-    if (t_unlinked_refuses) { errno = ENOENT; return 0; }
+    if (t_unlinked_refuses == 1) { errno = ENOENT; return 0; }
 #endif
     for (;;) {
         ssize_t k = pwrite(fd, "", 1, 0);   // the body's first byte, written over by the body
-        if (k == 1) return 1;
+        if (k == 1) {   // 3DECKER-NX: and what is written reaches the storage. On some phones the write goes through and only the sync is refused (ENOENT), which nx_behind asks for every 64 MB: since
+            // 1.8.3 every solid .nsz stopped there at once (reports #1541 #1736 #2311 #2495)
+#ifdef NX_TEST_HOOKS
+            if (t_unlinked_refuses == 2) { errno = ENOENT; return 0; }
+#endif
+#ifndef _WIN32
+            int r; while ((r = fdatasync(fd)) && errno == EINTR) {}
+            if (r && errno == ENOENT) return 0;
+#endif
+            return 1;
+        }
         if (k < 0 && errno == EINTR) continue;
         return 0;
     }

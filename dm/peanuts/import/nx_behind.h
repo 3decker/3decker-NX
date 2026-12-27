@@ -25,7 +25,7 @@ static inline int nx_behind(NxBehind *b, uint64_t end, int in) {
     if (b->off || end - b->at < NX_BEHIND_WINDOW) return 0;
     while (fdatasync(b->fd)) {
         if (errno == EINTR) continue;
-        if (errno == EINVAL || errno == ENOSYS || errno == EOPNOTSUPP) { b->off = 1; return 0; }   // a file system without it
+        if (errno == EINVAL || errno == ENOSYS || errno == EOPNOTSUPP || errno == ENOENT) { b->off = 1; return 0; }   // a file system without it; ENOENT: Android's shared storage, for a file unlinked while open: nothing was lost
         return -1;
     }
     (void)posix_fadvise(b->fd, (off_t)b->at, (off_t)(end - b->at), POSIX_FADV_DONTNEED);
