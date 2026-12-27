@@ -212,6 +212,9 @@ R8G8B8A8_UINT images without UBWC on Turnip with an Adreno 735 or 750 (dm/gfx/vk
 tapionallanaire, Peanuts Native's open pull request #3854, GPL-3.0
 Images of buffer textures found through a hash, up to 4,096 (s2/dm/gfx/vk_android/vka_tbuf_index.h, vka_tbuf.c, its test): Swap2-Native d9df7fb,
 pull request #43 (https://github.com/mamcjr/Swap2-Native), MIT, under the MIT notice preserved below; found by Drik0, Asterwake pull request #94
+Save states (dm/host/hle_savestate.c, hle_savestate.h, hle_ueheap.c and its test, android nxplace.c and the parts marked "Save states" in dm/host, dm/gfx/nvn and
+dm/gfx/vk_android) from SwitchUNative 59efe610 and later (https://github.com/aidencantcode/SwitchUNative) by aidencantcode, MIT, under the MIT notice preserved below
+LZ4 (dm/third_party/lz4), Copyright (c) Yann Collet, BSD 2-Clause: dm/third_party/lz4/LICENSE
 The audio renderer's DeviceSink told by its shape when its ID is another command's (hle_audren.c, t_audren_layout.c, both hosts): Peanuts eb11aeed by
 mintysheep (https://github.com/igawa6/peanuts-native), GPL-3.0-or-later
 Turnip told by its own Vulkan driver ID (Readiness.java, Recommend.java, their tests): Peanuts Native 9dd5f285 by davdxpx, GPL-3.0

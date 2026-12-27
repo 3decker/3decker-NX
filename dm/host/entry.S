@@ -113,7 +113,7 @@ _dm_gate:
     ldr x0, [sp, #240]        // Return point = gate identifier
     mov x1, sp                // regs
     bl _gate_dispatch
-    ldr x9, [sp, #784]
+2:  ldr x9, [sp, #784]
     msr fpcr, x9
     ldr x9, [sp, #776]
     msr fpsr, x9
@@ -156,6 +156,62 @@ _dm_gate:
     ldr x30, [sp, #240]
     ldr x29, [sp, #792]
     mov sp, x29
+    ret
+// Save states: a save state puts a thread back into a system call it was waiting in (hle_thread.c ss_run): x0 = the gate frame; the way out of the gate from there
+    .globl _dm_gate_finish
+    .p2align 2
+_dm_gate_finish:
+    mov sp, x0
+    b 2b
+
+// Save states: dm_spawn_tramp(p) (hle_guestthread.c): notes the callee-saved registers at p+16, then dm_spawn_body(p); dm_spawn_resume(p): takes them from there, then the same
+    .globl _dm_spawn_tramp
+    .p2align 2
+_dm_spawn_tramp:
+    add x9, x0, #16
+    stp x19, x20, [x9, #0]
+    stp x21, x22, [x9, #16]
+    stp x23, x24, [x9, #32]
+    stp x25, x26, [x9, #48]
+    stp x27, x28, [x9, #64]
+    stp x29, x30, [x9, #80]
+    stp d8, d9, [x9, #96]
+    stp d10, d11, [x9, #112]
+    stp d12, d13, [x9, #128]
+    stp d14, d15, [x9, #144]
+    mov x10, sp
+    str x10, [x9, #160]
+    b _dm_spawn_body
+    .globl _dm_spawn_resume
+    .p2align 2
+_dm_spawn_resume:
+    add x9, x0, #16
+    ldp x19, x20, [x9, #0]
+    ldp x21, x22, [x9, #16]
+    ldp x23, x24, [x9, #32]
+    ldp x25, x26, [x9, #48]
+    ldp x27, x28, [x9, #64]
+    ldp x29, x30, [x9, #80]
+    ldp d8, d9, [x9, #96]
+    ldp d10, d11, [x9, #112]
+    ldp d12, d13, [x9, #128]
+    ldp d14, d15, [x9, #144]
+    ldr x10, [x9, #160]
+    mov sp, x10
+    b _dm_spawn_body
+// Save states: dm_call_on(fn, sp): fn on another stack, then back
+    .globl _dm_call_on
+    .p2align 2
+_dm_call_on:
+    stp x29, x30, [sp, #-32]!
+    str x19, [sp, #16]
+    mov x29, sp
+    mov x19, sp
+    mov sp, x1
+    blr x0
+    mov sp, x19
+    ldr x19, [sp, #16]
+    ldp x29, x30, [sp], #32
     ret
 
 // 3) dm_thread_enter(entry, arg, sp): guest thread start. Switch to the guest stack given by the SDK and call entry with x0 = argument;
