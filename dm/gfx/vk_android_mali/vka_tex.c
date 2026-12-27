@@ -1,5 +1,6 @@
 // NVN textures as Vulkan fmages, and the texture / sampler pools as update-after-bind descriptor arrays.
 // An image lives in its own device memory, not over the pool: Vulkan's optimal tiling is not the Tegra block-linear layout. A texture the CPU filled (packaged data, WriteTexels,
+#include "vka_rbswap.h"
 // a CPU write the dirty tracker saw: mtl_tex_cpu_written) is deswizzled from its pool storage (nvn_tex.c layout, tex/nvn_deswizzle.c) into scratch memory and copied in;
 // every other texture starts cleared to zero and is GPU content from then on (render targets, copy destinations), as nvn_mtl.m's private textures are.
 // Images are found by the texture's serial (the game copies texture objects by value). A texture over the same storage and shape as a live one shares its image, so a clear through
@@ -165,8 +166,14 @@ int vka_fmt_of(int nf, vka_fmt *o) {
     }
     return fmt_of_slow(nf, o);
 }
+static int fmt_usable(VkFormat f) { return (feats(f) & (VK_FORMAT_FEATURE_TRANSFER_DST_BIT | VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT)) != 0; }
 static int fmt_of_slow(int nf, vka_fmt *o) {
-    fmt_ent e = fmt_ent_of(nf); int bw, bh, bpb = nvn_fmt_bpb(nf, &bw, &bh);
+    fmt_ent e = fmt_ent_of(nf); int bw, bh, bpb = nvn_fmt_bpb(nf, &bw, &bh); uint8_t rb = 0;
+    // A1B5G5R5 came with VK_KHR_maintenance5: without it (Qualcomm 512.676) an RGB5A1 texture had no image and read as unbound. A1R5G5B5 is core, with red and blue exchanged
+    if (e.vk == VK_FORMAT_A1B5G5R5_UNORM_PACK16 && vkrb_fallback(fmt_usable(e.vk), fmt_usable(VK_FORMAT_A1R5G5B5_UNORM_PACK16))) {
+        e.vk = VK_FORMAT_A1R5G5B5_UNORM_PACK16; rb = 1;
+        VLOG("NVN format %#x: this device has no A1B5G5R5, its textures are A1R5G5B5 images sampled with red and blue exchanged", nf);
+    }
     if (e.vk == VK_FORMAT_D24_UNORM_S8_UINT && !(feats(e.vk) & VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT)) e.vk = VK_FORMAT_D32_SFLOAT_S8_UINT;
     if (e.vk == VK_FORMAT_X8_D24_UNORM_PACK32 && !(feats(e.vk) & VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT)) e.vk = VK_FORMAT_D32_SFLOAT;
     if (e.vk == VK_FORMAT_UNDEFINED || !bpb || !(feats(e.vk) & (VK_FORMAT_FEATURE_TRANSFER_DST_BIT | VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT))) {
@@ -203,7 +210,7 @@ static int fmt_of_slow(int nf, vka_fmt *o) {
         }
         return 0;
     }
-    *o = (vka_fmt){e.vk, e.srgb ? srgb_twin(e.vk) : e.vk, e.kind, e.srgb, (uint8_t)bpb, (uint8_t)bw, (uint8_t)bh};
+    *o = (vka_fmt){e.vk, e.srgb ? srgb_twin(e.vk) : e.vk, e.kind, e.srgb, (uint8_t)bpb, (uint8_t)bw, (uint8_t)bh, rb};
     return 1;
 }
 static VkImageAspectFlags aspect_of(int kind) { return kind == 3 ? VK_IMAGE_ASPECT_DEPTH_BIT : kind == 4 ? VK_IMAGE_ASPECT_STENCIL_BIT : kind == 5 ? VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT : VK_IMAGE_ASPECT_COLOR_BIT; }
@@ -5077,6 +5084,12 @@ static int cube_view_layers(const view_t *v, const vka_img *im, int tgt, int sha
     return how;
 }
 // PEANUTS(upstream-candidate) end
+_Static_assert(VKRB_IDENTITY == VK_COMPONENT_SWIZZLE_IDENTITY && VKRB_R == VK_COMPONENT_SWIZZLE_R && VKRB_B == VK_COMPONENT_SWIZZLE_B && VKRB_A == VK_COMPONENT_SWIZZLE_A, "vka_rbswap.h components");
+// A shader image takes no swizzle: one in a format whose image has red and blue exchanged (vka_rbswap.h) stays unbound
+static int rb_refused(const vka_fmt *f) {
+    if (f->rb) VRED_ONCE("an RGB5A1 texture bound as a shader image: not on this device, which has no A1B5G5R5: it reads as unbound");
+    return f->rb;
+}
 static VkImageView view_of(const treg_ent *e, vka_img *im, int vt_want, int storage, VkFormat ovr, int strict, VkFormat *actual) {   // PEANUTS
     vka_fmt f; const view_t *v = e->has_v ? &e->v : NULL;
     int vf_nvn = v && v->set_format ? v->format : e->t.d.format;
@@ -5119,6 +5132,10 @@ static VkImageView view_of(const treg_ent *e, vka_img *im, int vt_want, int stor
     else if (v && v->set_swizzle) m = (VkComponentMapping){swz1(v->swz[0]), swz1(v->swz[1]), swz1(v->swz[2]), swz1(v->swz[3])};
     else if (e->t.set_swz) m = (VkComponentMapping){swz1(e->t.swz & 7), swz1(e->t.swz >> 3 & 7), swz1(e->t.swz >> 6 & 7), swz1(e->t.swz >> 9 & 7)};
     else { int fmt = v && v->set_format ? v->format : e->t.d.format; if (fmt == 0x37 || fmt == 0x6D || fmt == 0x6E || fmt == 0x6F || fmt == 0x70 || (fmt >= 0x71 && fmt <= 0x78) || fmt == 0x99 || fmt == 0x9B) m.a = VK_COMPONENT_SWIZZLE_ONE; }
+    if (f.rb && !ovr) {   // (a reinterpretation, ovr, takes the bits as they are)
+        if (storage || e->img) { rb_refused(&f); return VK_NULL_HANDLE; }
+        m = (VkComponentMapping){(VkComponentSwizzle)vkrb_comp(m.r, 0), (VkComponentSwizzle)vkrb_comp(m.g, 1), (VkComponentSwizzle)vkrb_comp(m.b, 2), (VkComponentSwizzle)vkrb_comp(m.a, 3)};
+    }
     VkImageViewType vt = vt_want >= 0 ? (VkImageViewType)vt_want : view_type(tgt, na);
     // What the image's type lets the view be (img_create: 3D for a 3D target, 1D for the 1D targets, cube-compatible for square 2D images of whole cubes).
     // PEANUTS: a 3D image also takes a 2D or 2D-array view of one or more of its depth slices (img_create's VK_IMAGE_CREATE_2D_ARRAY_COMPATIBLE_BIT, Vulkan 1.1
@@ -5566,7 +5583,7 @@ int vka_tex_id_tbuf(int id, int want, int storage, uint64_t *addr, uint64_t *byt
     const treg_ent *e = treg_lookup(id);   // PEANUTS(upstream-candidate)
     if (id > 0 && e->t.serial && e->t.d.target == NVN_TEXTURE_TARGET_BUFFER && e->t.mem) {
         vka_fmt f;
-        if (vka_fmt_of(e->has_v && e->v.set_format ? e->v.format : e->t.d.format, &f) && f.bw == 1 && f.bh == 1 && f.kind < 3 && f.bpb) {
+        if (vka_fmt_of(e->has_v && e->v.set_format ? e->v.format : e->t.d.format, &f) && f.bw == 1 && f.bh == 1 && f.kind < 3 && f.bpb && !f.rb) {
             int have = f.kind == 1 ? 1 : f.kind == 2 ? 2 : 0; VkFormat vf = f.vk;
             if (want != have) vf = class_twin(f.vk, want);
             uint64_t n = (uint64_t)e->t.d.width * f.bpb; if (e->t.L.size && n > e->t.L.size) n = e->t.L.size / f.bpb * f.bpb;
@@ -5771,6 +5788,7 @@ VkImageView vka_tex_alias_copy(int id, VkCommandBuffer cb, uint8_t dim, uint32_t
     vka_fmt vf = view_fmt(&e, im);
     VkFormat ovr = VK_FORMAT_UNDEFINED;
     if (!dim_view_fmt_ovr(&vf, dim, 1, im->aspect, &ovr)) { pthread_mutex_unlock(&g_tmu); return VK_NULL_HANDLE; }
+    if (!ovr && rb_refused(&vf)) { pthread_mutex_unlock(&g_tmu); return VK_NULL_HANDLE; }
     VkFormat view_f = ovr ? ovr : vf.vk;
     VkFormat img_f = im->f.vk;
     VkImage src_img = im->img;
@@ -5905,6 +5923,7 @@ static VkImageView id_view(int id, VkCommandBuffer cb, uint8_t dim, int storage,
         pthread_mutex_lock(&g_tmu); im_unhold_locked(im); pthread_mutex_unlock(&g_tmu); return VK_NULL_HANDLE;
     }
     // PEANUTS end
+    if (storage && !ovr && rb_refused(&vf)) { pthread_mutex_lock(&g_tmu); im_unhold_locked(im); pthread_mutex_unlock(&g_tmu); return VK_NULL_HANDLE; }   // (before the image counts as written)
     VkFormat need = storage ? img_view_learn_fmt(ovr ? ovr : vf.vk, im) : VK_FORMAT_UNDEFINED;   // (a storage view in a format the image's list lacks: learned, the image remade below)
     if (storage && im->m.z) { pthread_mutex_lock(&g_tmu); int owned = img_own(im, cb); pthread_mutex_unlock(&g_tmu); if (owned == 2) rewrite_pool_slots_now(im); }   // (a shader image: memory of its own before the draw writes it; vka_tex_id_storage_pending ended the pass)
     if (!storage && im->m.size >= big_min()) { pthread_mutex_lock(&g_tmu); im->nsamp++; pthread_mutex_unlock(&g_tmu); }   // (DM_VK_BIGIMG_MB: bound for sampling)

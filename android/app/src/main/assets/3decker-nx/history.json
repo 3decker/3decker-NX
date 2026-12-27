@@ -2677,6 +2677,23 @@
  },
  "entries": [
   {
+   "id": "1.8.5-texturas-rgb5a1",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con algunos drivers de Qualcomm faltaban las texturas de un formato de color antiguo (RGB5A1) y se veían negras o vacías. Ahora deberían verse.",
+    "pt": "Com alguns drivers da Qualcomm faltavam as texturas de um formato de cor antigo (RGB5A1), que apareciam pretas ou vazias. Agora devem aparecer.",
+    "en": "On some Qualcomm drivers the textures of an old colour format (RGB5A1) were missing and looked black or empty. They should show now."
+   },
+   "area": "drivers"
+  },
+  {
    "id": "1.8.5-salir-pausar-colgado",
    "version": "1.8.5",
    "date": "-",
