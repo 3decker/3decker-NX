@@ -3057,6 +3057,24 @@
    }
   },
   {
+   "id": "1.8.5-s2-raiders-tinta",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "0400380020056000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "gama alta"
+   ],
+   "text": {
+    "es": "El chip gráfico trabaja menos al contar la tinta del suelo en las incursiones, así que deberían ir más estables. Viene encendido solo con Adreno 740 y el driver Turnip, y se puede apagar en los ajustes del juego. Todavía no lo hemos probado en un aparato así.",
+    "pt": "O chip gráfico trabalha menos ao contar a tinta do chão nas incursões, então elas devem ficar mais estáveis. Vem ligado só com Adreno 740 e o driver Turnip, e dá para desligar nos ajustes do jogo. Ainda não testamos em um aparelho assim.",
+    "en": "The graphics chip works less when it counts the ink on the ground in raids, so they should run steadier. It is on only with Adreno 740 and the Turnip driver, and you can turn it off in the game's settings. We have not tested it on such a device yet."
+   }
+  },
+  {
    "id": "1.8.5-s2-pokopia-poca-memoria",
    "version": "1.8.5",
    "date": "-",

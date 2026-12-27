@@ -67,5 +67,6 @@ option	DM_VK_CORES	Graphics thread on the fastest core	Keeps the thread that rec
 option	DM_OOT_SHORT_YIELD	Short game thread yields	Avoids long Android scheduler delays when the main game thread and frame workers yield.	restart
 option	DM_VK_PRESENT_ORDER	Careful picture after a stop	After a long stop, frames go to the screen only once finished for a moment, to avoid flashes	live	value=2
 option	DM_VK_PRESENT_PREV_WAIT	Wait for the picture before	Lets the next frame's work go ahead while the screen takes the last picture: steadier frames in heavy scenes	live
+option	DM_VK_RT_SERIAL	Join the ink counts	This game counts the ink on the ground hundreds of times a frame. The graphics chip does them together instead of one by one. Turn it off if the ink looks wrong	live
 # Measured by Alpine: README.md "Alpine's settings"
-recommend	gpu.vendor=0x5143,gpu.device=0x43050a01,driver.id=18	option.DM_VK_REPLAY_HOT=on	option.DM_VK_PUSH_DELTA=on	option.DM_VK_TEX_SCOPED=on	option.DM_QOS_MAP=on	option.DM_VK_UNPLACE_ASYNC=on	option.DM_VK_CORES=on	option.DM_OOT_SHORT_YIELD=on	option.DM_VK_PRESENT_ORDER=on	option.DM_VK_PRESENT_PREV_WAIT=on
+recommend	gpu.vendor=0x5143,gpu.device=0x43050a01,driver.id=18	option.DM_VK_REPLAY_HOT=on	option.DM_VK_PUSH_DELTA=on	option.DM_VK_TEX_SCOPED=on	option.DM_QOS_MAP=on	option.DM_VK_UNPLACE_ASYNC=on	option.DM_VK_CORES=on	option.DM_OOT_SHORT_YIELD=on	option.DM_VK_PRESENT_ORDER=on	option.DM_VK_PRESENT_PREV_WAIT=on	option.DM_VK_RT_SERIAL=on

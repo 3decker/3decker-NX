@@ -19,7 +19,22 @@ static int is(const p_set_rt *r, int n, uint64_t serial, int depth) {
     for (int i = 0; i < n; i++) if (!r->color[i] || r->color[i]->serial != serial + (uint64_t)i) return 0;
     return r->n == n && (depth ? r->depth && r->depth->serial == serial + 100 : !r->depth);
 }
+static int veq(const view_t *a, const view_t *b) { return !memcmp(a, b, sizeof *a); }
+static void keys(void) {   // DM_VK_RT_SERIAL: the same targets in another record
+    rec *c = calloc(1, sizeof *c), *d = calloc(1, sizeof *d); set(c, 2, 10, 1); set(d, 2, 10, 1);
+    vka_rtkey k = vka_rtkey_of(&c->r, 1), m = vka_rtkey_of(&d->r, 1), none = vka_rtkey_of(&c->r, 0);
+    CHECK(vka_rtkey_same(&k, &m, veq), "two records of the same textures");
+    memset(c, 0xA5, sizeof *c); CHECK(vka_rtkey_same(&k, &m, veq), "the key does not read the record again");
+    CHECK(!vka_rtkey_same(&none, &m, veq) && !vka_rtkey_same(&m, &none, veq) && !vka_rtkey_same(&none, &none, veq), "no targets: never the same");
+    d->t[1].serial = 99; m = vka_rtkey_of(&d->r, 1); CHECK(!vka_rtkey_same(&k, &m, veq), "another texture");
+    set(d, 2, 10, 0); m = vka_rtkey_of(&d->r, 1); CHECK(!vka_rtkey_same(&k, &m, veq), "no depth target");
+    set(d, 1, 10, 1); m = vka_rtkey_of(&d->r, 1); CHECK(!vka_rtkey_same(&k, &m, veq), "one colour target less");
+    set(d, 2, 10, 1); d->r.has_cview[0] = 1; d->r.cview[0].set_levels = 1; d->r.cview[0].base_level = 1; m = vka_rtkey_of(&d->r, 1); CHECK(!vka_rtkey_same(&k, &m, veq), "another view");
+    k = m; CHECK(vka_rtkey_same(&k, &m, veq), "the same view");
+    free(c); free(d);
+}
 int main(void) {
+    keys();
     static qs S, other; rec *c = malloc(sizeof *c), *d = malloc(sizeof *d);
     set(c, 3, 10, 1); S.rt = c->r;
     CHECK(S.rt.color[0] == &c->t[0], "within the submission: the record's own pointers");

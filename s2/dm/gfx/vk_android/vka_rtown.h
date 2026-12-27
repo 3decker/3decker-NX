@@ -18,4 +18,19 @@ static inline void vka_rtown_moved(p_set_rt *rt, vka_rtown *to, const vka_rtown 
     for (int i = 0; i < 8; i++) if (rt->color[i] == &from->t[i]) rt->color[i] = &to->t[i];
     if (rt->depth == &from->t[8]) rt->depth = &to->t[8];
 }
+// The same targets by value: the same textures (by their serial, which every initialization makes new) and the same views of them, whatever records the snapshots are in.
+// DM_VK_RT_SERIAL (vka_draw.c vka_rp_set_rt); after Alpine 2.0.840 and Banana Native afb6e331, GPL-3.0. The key is copied when a pass opens, so no old record is read
+typedef struct { int has, n; struct { uint64_t id; int has_v; view_t v; } a[9]; } vka_rtkey;   // the 8 colour targets, then depth
+static inline vka_rtkey vka_rtkey_of(const p_set_rt *rt, int has) {
+    vka_rtkey k = {0}; if (!has || !rt) return k;
+    k.has = 1; k.n = rt->n < 0 ? 0 : rt->n > 8 ? 8 : rt->n;
+    for (int i = 0; i < k.n; i++) { k.a[i].id = rt->color[i] ? rt->color[i]->serial : 0; if (rt->color[i] && rt->has_cview[i]) { k.a[i].has_v = 1; k.a[i].v = rt->cview[i]; } }
+    k.a[8].id = rt->depth ? rt->depth->serial : 0; if (rt->depth && rt->has_dview) { k.a[8].has_v = 1; k.a[8].v = rt->dview; }
+    return k;
+}
+static inline int vka_rtkey_same(const vka_rtkey *a, const vka_rtkey *b, int (*view_eq)(const view_t *, const view_t *)) {
+    if (!a->has || !b->has || a->n != b->n) return 0;
+    for (int i = 0; i < 9; i++) if (a->a[i].id != b->a[i].id || a->a[i].has_v != b->a[i].has_v || (a->a[i].has_v && !view_eq(&a->a[i].v, &b->a[i].v))) return 0;
+    return 1;
+}
 #endif

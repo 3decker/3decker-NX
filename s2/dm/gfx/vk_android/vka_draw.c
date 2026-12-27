@@ -9,6 +9,7 @@
 #include "vka_split.h"
 #include "vka_texprobe.h"
 #include "vka_rpdup.h"
+#include "vka_rtown.h"
 #include "vka_cskeep.h"
 #include "vka_tf.h"
 #include "vka_ub_defer.h"
@@ -405,6 +406,7 @@ static int rt_same(const p_set_rt *a, int ha, const p_set_rt *b, int hb) {
     }
     return 1;
 }
+static vka_rtkey g_rp_key;   // the open pass's targets by value (rp_begin, DM_VK_RT_SERIAL); has 0: not kept
 int vka_rt_same(const p_set_rt *a, int ha, const p_set_rt *b, int hb) { return rt_same(a, ha, b, hb); }
 // ---------- Classic render passes (DM_VK_CLASSIC_RP) ----------
 // The game's passes as VkRenderPass objects begun with an imageless VkFramebuffer instead of dynamic rendering. Qualcomm's driver (Adreno 740, 512.863) spends 13 us of
@@ -676,7 +678,8 @@ static void rt_range(const vka_img *im, const view_t *v, int has_v, uint32_t *lv
     if (*l0 + *nl > all) *nl = *l0 < all ? all - *l0 : 0;
 }
 // Whether a draw's scissor fits inside a narrowed renderArea (R.area_cut): a draw outside it ends the pass so the next one opens over its own area
-static p_set_rt g_miss_rt; static int g_miss_n;   // draws that did not fit a narrowed area, over the same targets: from the 2nd, those targets keep the full area for the rest of the submission (each of the ink map's ~600 occlusion queries has its own scissor, so narrowing again would end the pass for every one); a miss on another 16M-pixel target replaces the record
+static p_set_rt g_miss_rt; static vka_rtkey g_miss_key; static int g_miss_n;   // draws that did not fit a narrowed area, over the same targets: from the 2nd, those targets keep the full area for the rest of the submission (each of the ink map's ~600 occlusion queries has its own scissor, so narrowing again would end the pass for every one); a miss on another 16M-pixel target replaces the record
+static int miss_same(const p_set_rt *rt) { if (rt_same(rt, 1, &g_miss_rt, 1)) return 1; if (!VKA_ENV("DM_VK_RT_SERIAL", 0)) return 0; vka_rtkey k = vka_rtkey_of(rt, 1); return vka_rtkey_same(&k, &g_miss_key, view_same); }
 static void rp_miss_reset(void) { g_miss_n = 0; }   // a new submission starts the count again (a later pass on those targets may narrow once more)
 static int rp_area_fits(const p_scissor *sc, int has_sc, const vka_dstate *d, const p_set_rt *rt, int has_rt) {
     if (!R.area_cut || d->rast_discard) return 1;
@@ -684,7 +687,7 @@ static int rp_area_fits(const p_scissor *sc, int has_sc, const vka_dstate *d, co
     int64_t x1 = (int64_t)sc->x + sc->w, y1 = (int64_t)sc->y + sc->h;
     if (x1 > R.full_w) x1 = R.full_w; if (y1 > R.full_h) y1 = R.full_h;
     if (x1 <= (int64_t)R.area.extent.width && y1 <= (int64_t)R.area.extent.height) return 1;
-    if (rt && has_rt) { if (g_miss_n && rt_same(rt, 1, &g_miss_rt, 1)) g_miss_n++; else { g_miss_rt = *rt; g_miss_n = 1; } }
+    if (rt && has_rt) { if (g_miss_n && miss_same(rt)) g_miss_n++; else { g_miss_n = 1; g_miss_rt = *rt; g_miss_key = vka_rtkey_of(rt, 1); } }
     return 0;
 }
 // Whether the pass's draws may be skipped while their pipeline is made in the background (DM_VK_PSO_ASYNC, vka_pso.c vka_pso_redrawn): only when the game drew every one of
@@ -719,6 +722,7 @@ static int rp_begin(const p_set_rt *rt, int has_rt, const p_scissor *sc, int has
     vka_img **s_im = R.target; uint32_t s_lv[9] = {0}, s_nl[9] = {0};   // per colour slot and the depth / stencil target (8): for a classic pass's framebuffer
     memset(&R, 0, sizeof R);
     if (has_rt) R.rt = *rt; R.has_rt = has_rt;
+    if (has_rt && VKA_ENV("DM_VK_RT_SERIAL", 0)) g_rp_key = vka_rtkey_of(rt, 1); else g_rp_key.has = 0;
     int n = has_rt ? (rt->n < 8 ? rt->n : 8) : 0;
     for (int i = 0; i < n; i++) {
         ca[i] = (VkRenderingAttachmentInfo){VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO, .imageLayout = VK_IMAGE_LAYOUT_GENERAL, .loadOp = VK_ATTACHMENT_LOAD_OP_LOAD, .storeOp = VK_ATTACHMENT_STORE_OP_STORE};
@@ -811,7 +815,7 @@ static int rp_begin(const p_set_rt *rt, int has_rt, const p_scissor *sc, int has
     uint32_t aw = w, ah = h;
     // Passes on very large targets (>= 16M pixels: Splatoon Raiders' 6400x6400 ink map) that load the attachments (no pending clears) and draw inside a scissor covering at most
     // half the target area bound their renderArea to the scissor's far corner (DM_VK_RP_AREA, default 1); a later draw or clear outside that area ends the pass
-    if (VKA_ENV("DM_VK_RP_AREA", 1) && !R.half && (uint64_t)w * h >= (16ull << 20) && !(g_miss_n >= 2 && has_rt && rt_same(rt, 1, &g_miss_rt, 1)) && !PC.n && has_sc && !d->rast_discard) {
+    if (VKA_ENV("DM_VK_RP_AREA", 1) && !R.half && (uint64_t)w * h >= (16ull << 20) && !(g_miss_n >= 2 && has_rt && miss_same(rt)) && !PC.n && has_sc && !d->rast_discard) {
         int64_t x0 = sc->x < 0 ? 0 : sc->x, y0 = sc->y < 0 ? 0 : sc->y, x1 = (int64_t)sc->x + sc->w, y1 = (int64_t)sc->y + sc->h;
         if (x1 > w) x1 = w; if (y1 > h) y1 = h;
         if (x1 > x0 && y1 > y0 && (uint64_t)x1 * y1 * 2 <= (uint64_t)w * h && ((uint32_t)x1 < w || (uint32_t)y1 < h)) {
@@ -929,7 +933,18 @@ static int rp_begin(const p_set_rt *rt, int has_rt, const p_scissor *sc, int has
     return 1;
 }
 int vka_pass_keep(void) { return g_pass_keep; }
-void vka_rp_set_rt(const p_set_rt *rt) { if (R.on && rt && rt_same(rt, 1, &R.rt, R.has_rt)) R.rt_cont = 1; }
+// DM_VK_RT_SERIAL=1 (live, off; after Alpine 2.0.784, GPL-3.0): a SET_RT of the open pass's own targets in another record keeps the pass open too, by the textures' serials
+// (Splatoon Raiders sets its ink map again before each of the 200-690 counts of a frame: 770-785 passes a frame there, 83-92 kept so, the GPU's p90 28 -> 16 ms). What
+// the pass's end gave until then is kept: a pass that wrote memory ends as before, and a draw that samples a target of the pass, or writes memory, ends it (bar_hazard).
+// Clears waiting for a pass still compare by record: they are done outside, as before
+void vka_rp_set_rt(const p_set_rt *rt) {
+    if (!R.on || !rt) return;
+    if (rt_same(rt, 1, &R.rt, R.has_rt)) { R.rt_cont = 1; return; }
+    if (!g_rp_key.has || R.swrite || !VKA_ENV("DM_VK_RT_SERIAL", 0)) return;
+    vka_rtkey k = vka_rtkey_of(rt, 1); if (!vka_rtkey_same(&k, &g_rp_key, view_same)) return;
+    R.rt = *rt; R.rt_cont = 1; R.bar_pending = 1;   // (this record's pointers from now on: the draws after it compare with those)
+    static uint64_t n; if (++n == 1000) VLOGQ(draw, "render passes kept open over the same targets set again: %llu (DM_VK_RT_SERIAL)", (unsigned long long)n);
+}
 // A game barrier (nvnCommandBufferBarrier) with a draw pass open. NVN orders the work before it against the work after it (ORDER_PRIMITIVES / ORDER_FRAGMENTS, the cache
 // invalidations); the replay used to end the pass there and record a full barrier, so every barrier between draws into the same targets cost a pass end, a store and a
 // load of every attachment on a tiler (the next draw reopens it with LOAD). Inside a pass Vulkan already keeps the attachment writes of draws in rasterization order, so
@@ -980,6 +995,7 @@ int vka_rp_clear(const p_set_rt *rt, int has_rt, const vka_dstate *d, const vka_
         return 1;
     }
     int ci = c->ci; uint32_t nl = c->nl; VkRect2D rc = c->rc;
+    if (ci < 0 && R.dread && g_rp_key.has) return 0;   // (DM_VK_RT_SERIAL) draws of the pass sampled the depth target: cleared after them, outside
     if (ci >= 0 ? ci >= 8 || !R.cf[ci] || R.cnl[ci] != nl || nl != R.layers : ((c->asp & VK_IMAGE_ASPECT_DEPTH_BIT) && !R.df) || ((c->asp & VK_IMAGE_ASPECT_STENCIL_BIT) && !R.sf) || R.dnl != nl || nl != R.layers) return 0;
     if ((uint32_t)rc.offset.x + rc.extent.width > R.area.extent.width || (uint32_t)rc.offset.y + rc.extent.height > R.area.extent.height) return 0;
     VkClearAttachment ca = {c->asp, ci >= 0 ? (uint32_t)ci : 0, c->in}; VkClearRect cr = {rc, 0, nl};

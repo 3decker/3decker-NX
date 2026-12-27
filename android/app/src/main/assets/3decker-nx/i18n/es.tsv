@@ -5995,3 +5995,5 @@ The graphics chip also gets the data this game keeps next to its shaders. Withou
 No white dots on edges	Sin puntos blancos en los bordes
 Reads neighbour pixels another way, so walls and floors have no rows of white dots with the Turnip driver. Restart the game to apply	Quita las filas de puntos blancos en paredes y pisos con el driver Turnip. Reinicia el juego para aplicarlo
 
+Join the ink counts	Juntar los conteos de tinta
+This game counts the ink on the ground hundreds of times a frame. The graphics chip does them together instead of one by one. Turn it off if the ink looks wrong	Este juego cuenta la tinta del suelo cientos de veces por cuadro. El chip gráfico los hace juntos y no uno por uno. Apágalo si la tinta se ve mal
