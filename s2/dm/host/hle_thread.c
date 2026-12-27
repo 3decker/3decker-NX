@@ -107,7 +107,7 @@ static thr_t *g_all;
 extern __thread _Atomic int dm_host_work;   // declared in hle.h too; defined in hle_nvn.c
 static _Atomic uint64_t g_preempt_n, g_preempt_ns;   // same-core handoffs: count and total wait (svc_thread)
 static int g_guest_wait_trace;  // DM_GUEST_WAIT_TRACE
-static int g_oot_short_yield;   // DM_OOT_SHORT_YIELD
+static int g_oot_short_yield;   // DM_OOT_SHORT_YIELD (any game; 2: WorkerMgr threads too)
 static int g_core_preempt;   // also check already-runnable peers after every thread SVC (profile / DM_PREEMPT)
 
 static pthread_mutex_t G = PTHREAD_MUTEX_INITIALIZER;
@@ -535,7 +535,8 @@ static void *thread_main(void *p) {
     char nb[48], hn[64];
     const char *name = thr_name(t, nb, sizeof nb);
     t->short_yield = g_oot_short_yield && (!strncmp(name, "BaseProcExecutor", sizeof "BaseProcExecutor" - 1) ||
-                                         !strncmp(name, "ModuleSystemWorker", sizeof "ModuleSystemWorker" - 1));
+                                         !strncmp(name, "ModuleSystemWorker", sizeof "ModuleSystemWorker" - 1) ||
+                                         (g_oot_short_yield == 2 && !strncmp(name, "WorkerMgr", sizeof "WorkerMgr" - 1)));   // (2: Mario Kart World's workers, after Alpine 2.0.710, GPL-3.0)
     snprintf(hn, sizeof hn, "%#x %s", t->handle, name);
     plat_thread_set_name(hn);
     dm_thread_enter(t->entry, t->arg, t->stack_top);   // Does not return: the guest must exit through ExitThread
@@ -805,13 +806,13 @@ uint32_t svc_thread_main_init(void) {
     g_guest_wait_trace = wait_trace && atoi(wait_trace) != 0;
 #ifdef __ANDROID__
     const char *short_yield = getenv("DM_OOT_SHORT_YIELD");
-    g_oot_short_yield = short_yield && atoi(short_yield) != 0;
+    g_oot_short_yield = short_yield ? atoi(short_yield) : 0;
 #endif
     { const char *e = getenv("DM_PREEMPT"); g_core_preempt = e ? atoi(e) != 0 : DM_GAME_CORE_PREEMPT; }
     pause_install();
     hitch_init();
     thr_t *t = calloc(1, sizeof *t);
-    t->short_yield = g_oot_short_yield;
+    t->short_yield = g_oot_short_yield != 0;
     wait_cv_init(&t->cv); wait_cv_init(&t->pcv);
     // Its affinity is its ideal core alone, as Horizon creates every thread (Mesosphere KThread::Initialize); it was 7, which a same-core handoff now takes for a thread that can run elsewhere (dm_yield_to_core_peers)
     t->started = t->entered = 1; t->prio = 44; t->core = 0; t->mask = 1; t->pt = pthread_self(); t->mport = plat_thread_of(t->pt); t->host_work = &dm_host_work;

@@ -70,7 +70,7 @@ static void aff_set(pid_t tid, unsigned mask) {
     if (sched_setaffinity(tid, sizeof cs, &cs)) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 4) VRED("sched_setaffinity(%d, %#x): errno %d", (int)tid, mask, errno); }
 }
 // ---------- DM_VK_CORES ----------
-// By bit (live, 0; PRAGMATA only): 1 = the threads that compile pipelines behind the game keep off the fastest core, 2 = the replay thread runs on it alone and the command encoder keeps off it.
+// By bit (live, 0; every game since Alpine 2.0.716, GPL-3.0, measured the replay thread on the fastest core in Mario Kart World on an AYN Thor: 4.1-4.8 us a draw against 6.3-6.6): 1 = the threads that compile pipelines behind the game keep off the fastest core, 2 = the replay thread runs on it alone and the command encoder keeps off it.
 // The system places threads by how much each runs: a compile that never pauses asks for the fastest core as much as the replay thread does, and its priority only counts between threads on one
 // core. In PRAGMATA's corridor the same recording took 75 ms of CPU a frame in one run and 124 in another, with the same clock caps and the same compile times: most likely another core. A mask
 // the system refuses (a core it has parked) leaves the thread where it was. Masks are set from the replay thread when the value changes, by the threads' names, and by a new thread for itself;
@@ -104,7 +104,6 @@ static void cores_apply(int bits) {   // every thread of the process with a role
     if (d) closedir(d);
 }
 static void cores_check(void) {   // the replay thread, at each job
-    if ((uint64_t)DM_GAME_PROGRAM_ID != 0x0400C76024710000ull) return;
     static uint64_t again; int bits = VKA_ENV("DM_VK_CORES", 0) & 3, was = atomic_load_explicit(&g_core_bits, memory_order_relaxed);
     if (bits == was && !((bits & VKC_REPLAY_PRIME) && wns() - again > 5000000000ull)) return;
     if (!atomic_load(&g_core_all)) { atomic_store(&g_core_all, core_get(0)); atomic_store(&g_core_prime, cores_prime()); }
