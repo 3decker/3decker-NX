@@ -1,0 +1,9 @@
+games	*switch1
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Preparar un juego con muchísimos gráficos debería necesitar menos memoria: antes Android podía cerrar el paso al empezar, al terminar el último o al guardarlos. Lo ya preparado sigue valiendo, sin preparar nada otra vez. Todavía no se ha probado en un teléfono.
+pt	Preparar um jogo com muitíssimos gráficos deve precisar de menos memória: antes o Android podia fechar a etapa ao começar, ao terminar o último ou ao salvá-los. O que já está preparado continua valendo, sem preparar nada de novo. Ainda não foi testado em um celular.
+en	Preparing a game with a very large number of graphics should need less memory: Android could end the step as it started, after the last one or while saving them. What is already prepared stays valid, with nothing to prepare again. Not tried on a phone yet.
+source	peanuts-native #3907 (open); library byte-identical in full builds on a PC; memory on Android not measured
