@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "1.8.6",
+   "date": "-"
+  },
+  {
    "version": "1.8.5",
    "date": "2026-12-27"
   },
@@ -3004,6 +3008,25 @@
   }
  },
  "entries": [
+  {
+   "id": "1.8.6-aviso-version-mali",
+   "version": "1.8.6",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si tienes un teléfono con GPU Mali o un Google Pixel y otra versión de la app, el aviso ahora descarga e instala la versión Mali por ti, encima de la que tienes. Tus juegos y partidas se quedan. Sale una vez en cada versión, y puedes pedir que no vuelva a salir.",
+    "pt": "Se você tem um celular com GPU Mali ou um Google Pixel e outra versão do app, o aviso agora baixa e instala a versão Mali para você, por cima da que você tem. Seus jogos e saves continuam. Ele aparece uma vez em cada versão, e você pode pedir para não aparecer mais.",
+    "en": "If you have a phone with a Mali GPU or a Google Pixel and another version of the app, the notice now downloads and installs the Mali version for you, over the one you have. Your games and saves stay. It shows once in each version, and you can ask it not to show again."
+   },
+   "area": "app"
+  },
   {
    "id": "1.8.5-version-0100f4300bf2c000",
    "version": "1.8.5",

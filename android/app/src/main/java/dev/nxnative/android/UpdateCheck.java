@@ -207,19 +207,38 @@ final class UpdateCheck {
      *  The marks a flavor's APK name carries (3decker-nx-legacy-<version>.apk, 3decker-nx-mali-<version>.apk); the standard APK carries none. Each flavor takes only
      *  the asset with exactly its own mark, so no build updates into another flavor */
     static final String[] FLAVOR_MARKS = {"legacy", "mali"};
-    static boolean ownFlavor(String name) {
+    static boolean ownFlavor(String name) { return ofFlavor(name, BuildConfig.NX_FLAVOR); }
+    static boolean ofFlavor(String name, String flavor) {
         String n = name.toLowerCase(Locale.ROOT);
-        for (String m : FLAVOR_MARKS) if (n.contains("-" + m) != m.equals(BuildConfig.NX_FLAVOR)) return false;
+        for (String m : FLAVOR_MARKS) if (n.contains("-" + m) != m.equals(flavor)) return false;
         return true;
     }
 
+    /**
+     * 3DECKER-NX: the newest stable release that is not older than the app (current) and has the APK of another flavor, for a player who has the wrong one
+     * (MaliApkTip); null when there is none. The only way a flavor takes another's APK, and only when the player asks. Never an older version: Android refuses it
+     */
+    static Update pickFlavor(List<List<Release>> lists, int[] current, String flavor) {
+        if (lists == null || current == null) return null;
+        Update best = null;
+        for (List<Release> l : lists) if (l != null) for (Release r : l) {
+            if (r == null || r.draft || r.prerelease) continue;
+            int[] v = tagVersion(r.tag);
+            if (v == null || compare(v, current) < 0 || best != null && compare(v, best.version) <= 0) continue;
+            Asset a = apk(r, flavor);
+            if (a != null) best = new Update(r, v, a, sha256(a.digest));
+        }
+        return best;
+    }
+
     /** A release's APK: the first asset whose name ends in .apk with an https download link on its source's asset hosts and a usable digest; null when it has none */
-    static Asset apk(Release r) {
+    static Asset apk(Release r) { return apk(r, BuildConfig.NX_FLAVOR); }
+    private static Asset apk(Release r, String flavor) {
         if (r.assets == null) return null;
         for (Asset a : r.assets) {
             if (a == null || a.name == null || a.url == null) continue;
             if (!a.name.toLowerCase(Locale.ROOT).endsWith(".apk") || !allowedAsset(a.url, r.source)) continue;
-            if (!ownFlavor(a.name)) continue;   // 3DECKER-NX: each flavor takes only its own APK (FLAVOR_MARKS)
+            if (!ofFlavor(a.name, flavor)) continue;   // 3DECKER-NX: each flavor takes only its own APK (FLAVOR_MARKS)
             if (BAD_DIGEST.equals(sha256(a.digest))) continue;
             return a;
         }

@@ -444,6 +444,29 @@ final class Updater {
         }, "nx-update-download").start();
     }
 
+    /**
+     * 3DECKER-NX: the APK of another flavor (UpdateCheck.pickFlavor) downloaded, checked and installed over this one as an update is; failed runs when it could not be
+     * found (no connection, a test app, a release without it), so the caller can open the release page
+     */
+    static void switchFlavor(Activity a, String flavor, Runnable failed) {
+        Context app = a.getApplicationContext();
+        int[] cur = UpdateCheck.appVersion(version(app));
+        if (cur == null || !available(app)) { failed.run(); return; }
+        AlertDialog wait = new dev.peanuts.ui.Sheet(a).setMessage("Checking for updates…").setCancelable(false).create();
+        wait.show();
+        new Thread(() -> {
+            UpdateCheck.Update u = null;
+            try { u = UpdateCheck.pickFlavor(releases(app), cur, flavor); }
+            catch (Throwable e) { Log.w(TAG, "the " + flavor + " APK was not found: " + why(e, "the release sources")); }
+            final UpdateCheck.Update got = u;
+            UI.post(() -> {
+                if (gone(a)) return;
+                wait.dismiss();
+                if (got == null) failed.run(); else download(a, got);
+            });
+        }, "nx-flavor-check").start();
+    }
+
     interface Progress { void at(long n, long total); }
 
     /** Downloads the APK into the cache and checks it: the size the API gives, and the SHA-256 of its digest when it has one. Only a checked file is returned */

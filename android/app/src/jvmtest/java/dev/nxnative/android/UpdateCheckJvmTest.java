@@ -366,6 +366,16 @@ public final class UpdateCheckJvmTest {
         // PEANUTS end
         eq("117.7 MB", UpdateCheck.mb(123456789), "size text");
 
+        // 3DECKER-NX: a phone with the wrong APK asks for the Mali one (Updater.switchFlavor): only that file, never an older, draft or beta version
+        java.util.function.Function<String, UpdateCheck.Asset> file = f -> new UpdateCheck.Asset(f, "https://github.com/3decker/3decker-NX/releases/download/x/" + f, 5, null);
+        UpdateCheck.Asset[] three = {file.apply("3decker-nx-1.8.6.apk"), file.apply("3decker-nx-legacy-1.8.6.apk"), file.apply("3decker-nx-mali-1.8.6.apk")};
+        int[] own = {1, 8, 6, 0};
+        eq("3decker-nx-mali-1.8.6.apk", UpdateCheck.pickFlavor(Arrays.asList(null, Arrays.asList(rel("v1.8.6", false, false, three))), own, "mali").apk.name, "the same version's Mali APK");
+        eq("3decker-nx-1.8.6.apk", UpdateCheck.apk(rel("v1.8.6", false, false, three)).name, "an update keeps the flavor");
+        eq(null, UpdateCheck.pickFlavor(Arrays.asList(Arrays.asList(rel("v1.8.5", false, false, three), rel("v1.8.7", false, true, three), rel("v1.8.8", true, false, three))), own, "mali"), "no older, beta or draft one");
+        eq(null, UpdateCheck.pickFlavor(Arrays.asList(Arrays.asList(rel("v1.8.6", false, false, three[0], three[1]))), own, "mali"), "a release without it");
+        eq("v1.8.7", UpdateCheck.pickFlavor(Arrays.asList(Arrays.asList(rel("v1.8.6", false, false, three), rel("v1.8.7", false, false, three))), own, "mali").tag(), "the newest one");
+
         System.out.println("ok " + n);
     }
 }
