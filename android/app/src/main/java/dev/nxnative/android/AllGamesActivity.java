@@ -78,6 +78,13 @@ public final class AllGamesActivity extends Activity {
             @SuppressWarnings("deprecation") android.content.SharedPreferences p = c.getSharedPreferences("s2_launcher", android.content.Context.MODE_MULTI_PROCESS);
             return p.getBoolean("edition_program1@" + rawId, false);
         }
+        /** 3DECKER-NX: starts it; from here Asterwake's own list keeps no time of play (only its Home does), so it is noted here: Continue and the order by last played */
+        Intent start(android.content.Context c) {
+            Prefs.of(c).edit().putLong(STARTED + titleId + "|" + pack, System.currentTimeMillis()).apply();
+            return new Intent(Intent.ACTION_MAIN).setClassName(c.getPackageName(), "dev.nxnative.android.s2.FrontendLaunch")
+                    .putExtra("title_id", titleId).putExtra("name", name).putExtra("game", game).putExtra("pack", pack);
+        }
+        static final String STARTED = "s2_started.";
     }
 
     /** Asterwake's list of Switch 2 games, read from its own preferences (pure but for the read) */
@@ -92,7 +99,8 @@ public final class AllGamesActivity extends Activity {
                 String id = o.optString("title_id"), name = o.optString("name");
                 if (id.isEmpty()) continue;
                 if (name.isEmpty() || name.equalsIgnoreCase(id)) for (CompatList.Game g : GameFinder.load(c)) if (id.equalsIgnoreCase(g.id) && !g.name.isEmpty()) name = g.name;   // 3DECKER-NX: listed with no name of its own: the compatibility list's
-                out.add(new S2Game(id, name.isEmpty() ? id : name, o.optString("game"), o.optString("pack"), o.optLong("used", 0)));
+                out.add(new S2Game(id, name.isEmpty() ? id : name, o.optString("game"), o.optString("pack"),
+                        Math.max(o.optLong("used", 0), Prefs.of(c).getLong(S2Game.STARTED + id.toUpperCase(Locale.ROOT) + "|" + o.optString("pack"), 0))));
             }
         } catch (org.json.JSONException e) { /* another format: none listed */ }
         return out;
@@ -978,8 +986,7 @@ public final class AllGamesActivity extends Activity {
             return;
         }
         if (it.s2 != null) {   // as Asterwake's own shortcuts: its FrontendLaunch finds the game on its Home by title ID
-            startActivity(new Intent(Intent.ACTION_MAIN).setClassName(getPackageName(), "dev.nxnative.android.s2.FrontendLaunch")
-                    .putExtra("title_id", it.s2.titleId).putExtra("name", it.s2.name).putExtra("game", it.s2.game).putExtra("pack", it.s2.pack));
+            startActivity(it.s2.start(this));
             return;
         }
         OtherGames.start(this, it.other);

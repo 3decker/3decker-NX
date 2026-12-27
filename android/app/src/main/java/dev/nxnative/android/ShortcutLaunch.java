@@ -57,9 +57,8 @@ public final class ShortcutLaunch extends Activity {
             AllGamesActivity.S2Game found = null;
             for (AllGamesActivity.S2Game g : AllGamesActivity.s2Games(getApplicationContext())) if (g.titleId.equals(tid) && (found == null || g.used > found.used)) found = g;
             if (found == null) return () -> gone(null, console, WHY_GONE);
-            Intent i = new Intent(Intent.ACTION_MAIN).setClassName(getPackageName(), "dev.nxnative.android.s2.FrontendLaunch").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    .putExtra("title_id", found.titleId).putExtra("name", found.name).putExtra("game", found.game).putExtra("pack", found.pack);   // as All consoles starts it
-            return guarded(console, false, () -> handOn(i));
+            AllGamesActivity.S2Game game = found;
+            return guarded(console, false, () -> handOn(game.start(this).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
         }
         ShortcutKeys.Record r = ConsoleShortcuts.record(this, key);
         if (r == null || !r.console.equals(console)) return () -> gone(null, console, WHY_GONE);

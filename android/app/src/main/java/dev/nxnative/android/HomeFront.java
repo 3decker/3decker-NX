@@ -517,9 +517,8 @@ public final class HomeFront {
     private void play(Entry e) {
         if (e.switchId != null) { if (!Library.playGame(a, e.switchId)) SwitchGamesPort.open(a, e.switchId); return; }
         if (e.s2 == null) { OtherGames.start(a, e.other); return; }
-        Intent i = new Intent(Intent.ACTION_MAIN);
-        if (e.s2.canPlay(a)) i.setClassName(a.getPackageName(), "dev.nxnative.android.s2.FrontendLaunch").putExtra("title_id", e.s2.titleId).putExtra("name", e.s2.name).putExtra("game", e.s2.game).putExtra("pack", e.s2.pack);
-        else i.setClassName(a.getPackageName(), "dev.nxnative.android.s2.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("tdx_game_page", e.s2.titleId).putExtra("tdx_game_page_dir", e.s2.game);
+        if (e.s2.canPlay(a)) { a.startActivity(e.s2.start(a)); return; }
+        Intent i = new Intent(Intent.ACTION_MAIN).setClassName(a.getPackageName(), "dev.nxnative.android.s2.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("tdx_game_page", e.s2.titleId).putExtra("tdx_game_page_dir", e.s2.game);
         a.startActivity(i);
     }
 
