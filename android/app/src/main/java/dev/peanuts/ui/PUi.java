@@ -134,6 +134,22 @@ public final class PUi {
         return s;
     }
 
+    /** 3DECKER-NX: a joined line with each part in the app's language (the page walk knows whole texts alone) */
+    public static CharSequence joinedIn(Context c, CharSequence line) {
+        if (!(line instanceof android.text.Spanned)) return line;
+        android.text.Spanned s = (android.text.Spanned) line;
+        Bar[] bars = s.getSpans(0, s.length(), Bar.class);
+        if (bars.length == 0) return line;
+        java.util.Arrays.sort(bars, (x, y) -> s.getSpanStart(x) - s.getSpanStart(y));
+        CharSequence[] parts = new CharSequence[bars.length + 1];
+        int from = 0;
+        for (int i = 0; i <= bars.length; i++) {
+            parts[i] = Lang.any(c, s.subSequence(from, i < bars.length ? s.getSpanStart(bars[i]) : s.length()).toString());
+            if (i < bars.length) from = s.getSpanEnd(bars[i]);
+        }
+        return joined(parts);
+    }
+
     /** Cap height, 35 % of the text colour, scales with the text */
     private static final class Bar extends android.text.style.ReplacementSpan {
         @Override public int getSize(android.graphics.Paint p, CharSequence t, int start, int end, android.graphics.Paint.FontMetricsInt fm) {

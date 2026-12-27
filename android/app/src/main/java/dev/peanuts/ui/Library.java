@@ -2361,7 +2361,7 @@ public final class Library {
         n.setMaxLines(3);
         n.setEllipsize(TextUtils.TruncateAt.END);
         PUi.add(paneBox, n, 14);
-        PUi.add(paneBox, PUi.text(a, k.state, 15, k.stateColor, 600), 4);
+        PUi.add(paneBox, PUi.text(a, PUi.joinedIn(a, k.state), 15, k.stateColor, 600), 4);
         dev.peanuts.launch.PlayLedger.Entry e = play(k.r.id());
         if (e != null) PUi.add(paneBox, playText(e), 4);
         String p = k.primaryLabel();
@@ -2822,7 +2822,7 @@ public final class Library {
             ok.setElevation(0);
             line.addView(ok);
         }
-        TextView st = PUi.text(a, k.state, 14, k.stateColor, 600);
+        TextView st = PUi.text(a, PUi.joinedIn(a, k.state), 14, k.stateColor, 600);
         st.setSingleLine(true);
         st.setEllipsize(TextUtils.TruncateAt.END);
         line.addView(st, PUi.wrap());
@@ -3107,7 +3107,7 @@ public final class Library {
             ok.setElevation(0);
             line.addView(ok, olp);
         }
-        TextView sw = PUi.text(a, k.state, 15, k.stateColor, 600);
+        TextView sw = PUi.text(a, PUi.joinedIn(a, k.state), 15, k.stateColor, 600);
         sw.setSingleLine(true);
         sw.setEllipsize(TextUtils.TruncateAt.END);
         line.addView(sw, PUi.wrap());
@@ -3153,6 +3153,7 @@ public final class Library {
             if (q != null) qb = PUi.button(a, q, PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> second.run()));
             LinearLayout.LayoutParams blp = PUi.fill();
             blp.topMargin = PUi.dp(a, 16);
+            if (dev.nxnative.android.HomeFront.railDp(a) > 0) blp.rightMargin = PUi.dp(a, 76);   // 3DECKER-NX: Home's + stands at this corner
             if (pb != null && qb != null) {
                 qb.setMinimumHeight(PUi.dp(a, 56));
                 ((Button) qb).setMinHeight(PUi.dp(a, 56));
