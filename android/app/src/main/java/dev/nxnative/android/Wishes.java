@@ -12,7 +12,7 @@ import dev.peanuts.ui.Season;
  * installation once: the window says so, and what is sent is a random number made for this only, the app's version and the comment, if one was written (POST /thanks,
  * tools/reports/worker/thanks.js). GitHub's downloads count each update again, so they do not say how many use the app. When it cannot be sent, the window closes all the
  * same and the app tries again at a later start, with the same number, so it still counts once. Who has thanked sees the next seasons' wishes as a plain window:
- * nothing is sent. It waits until Home is free, as the opinion window does, and is the only window of that start.
+ * nothing is sent. It waits until Home is free, as the opinion window does; only the tutorial's window (TutorialTip) follows it in that start.
  */
 final class Wishes {
     private Wishes() {}
@@ -107,6 +107,7 @@ final class Wishes {
             if (open != a || a.isChangingConfigurations()) return;   // resume shows it again
             open = null;
             if (season) Prefs.of(a).edit().putInt(SEEN, year).apply();
+            TutorialTip.afterWishes(a);
         });
         android.app.AlertDialog dialog = sh.show();
         if (count && dialog.getWindow() != null)   // the keyboard makes the window smaller instead of covering its only button; it comes with a tap on the field
