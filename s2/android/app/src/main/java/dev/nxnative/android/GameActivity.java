@@ -84,7 +84,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             @Override public boolean axes(int d, int[] a, float[] v) { return Native.axes(d, a, v); }
         }, (ms, r) -> ui.postDelayed(r, ms), () -> {
             if (duoSays != null) duoSays.cancel();
-            duoSays = Toast.makeText(this, duo.both() ? "Players 1 and 2" : duo.turn() == 0 ? "Player 1" : "Player 2", Toast.LENGTH_SHORT);
+            duoSays = Toast.makeText(this, S2Hooks.t(this, duo.both() ? "Players 1 and 2" : duo.turn() == 0 ? "Player 1" : "Player 2"), Toast.LENGTH_SHORT);
             duoSays.show();
         });
     }
