@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "1.8.5",
+   "date": "-"
+  },
+  {
    "version": "1.8.4",
    "date": "2026-12-27"
   },
@@ -2672,6 +2676,23 @@
   }
  },
  "entries": [
+  {
+   "id": "1.8.5-n64-gatillos",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nintendo 64: el gatillo izquierdo de los controles de Xbox ya debería hacer de botón Z. Antes la app no leía los gatillos analógicos en esta consola.",
+    "pt": "Nintendo 64: o gatilho esquerdo dos controles de Xbox já deve funcionar como botão Z. Antes o app não lia os gatilhos analógicos neste console.",
+    "en": "Nintendo 64: the left trigger of Xbox controllers should now work as the Z button. The app did not read analog triggers in this console before."
+   },
+   "area": "controles"
+  },
   {
    "id": "1.8.4-tv-intercambiar-pantallas",
    "version": "1.8.4",

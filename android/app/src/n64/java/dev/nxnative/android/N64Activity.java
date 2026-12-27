@@ -246,6 +246,7 @@ public final class N64Activity extends ComponentActivity {
     private void letGo() {
         if (view == null) return;
         held.letGo(k -> view.sendKeyEvent(KeyEvent.ACTION_UP, k, 0));
+        triggers[0] = triggers[1] = false;
         if (!held.axesLetGo()) return;   // the on-screen stick is let go by its own touch
         view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_LEFT, 0, 0, 0);
         view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_RIGHT, 0, 0, 0);
@@ -395,9 +396,23 @@ public final class N64Activity extends ComponentActivity {
             view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_LEFT, e.getAxisValue(MotionEvent.AXIS_X), e.getAxisValue(MotionEvent.AXIS_Y), 0);
             view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_RIGHT, e.getAxisValue(MotionEvent.AXIS_Z), e.getAxisValue(MotionEvent.AXIS_RZ), 0);
             view.sendMotionEvent(GLRetroView.MOTION_SOURCE_DPAD, e.getAxisValue(MotionEvent.AXIS_HAT_X), e.getAxisValue(MotionEvent.AXIS_HAT_Y), 0);
+            // 3DECKER-NX: an Xbox controller's triggers are axes only, and Z is the left one
+            trigger(0, Math.max(e.getAxisValue(MotionEvent.AXIS_LTRIGGER), e.getAxisValue(MotionEvent.AXIS_BRAKE)), KeyEvent.KEYCODE_BUTTON_L2);
+            trigger(1, Math.max(e.getAxisValue(MotionEvent.AXIS_RTRIGGER), e.getAxisValue(MotionEvent.AXIS_GAS)), KeyEvent.KEYCODE_BUTTON_R2);
             return true;
         }
         return super.dispatchGenericMotionEvent(e);
+    }
+
+    private final boolean[] triggers = new boolean[2];
+
+    /** A trigger's axis as its button, sent when it changes (as GbaActivity's) */
+    private void trigger(int which, float at, int key) {
+        boolean down = triggers[which] ? at > 0.3f : at > 0.5f;
+        if (down == triggers[which]) return;
+        triggers[which] = down;
+        held.sent(down, key);
+        view.sendKeyEvent(down ? KeyEvent.ACTION_DOWN : KeyEvent.ACTION_UP, key, 0);
     }
 
     @Override public boolean dispatchTouchEvent(MotionEvent e) {

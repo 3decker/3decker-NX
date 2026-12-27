@@ -1,0 +1,9 @@
+games	-
+area	controles
+kind	arreglo
+status	en prueba
+tier	todas
+es	Nintendo 64: el gatillo izquierdo de los controles de Xbox ya debería hacer de botón Z. Antes la app no leía los gatillos analógicos en esta consola.
+pt	Nintendo 64: o gatilho esquerdo dos controles de Xbox já deve funcionar como botão Z. Antes o app não lia os gatilhos analógicos neste console.
+en	Nintendo 64: the left trigger of Xbox controllers should now work as the Z button. The app did not read analog triggers in this console before.
+source	N64Activity.java
