@@ -1,0 +1,9 @@
+games	01006560184E6000
+area	app
+kind	gráficos
+status	en prueba
+tier	todas
+es	Pantalla negra con la actualización 1.29.0: la app preparaba los gráficos de la versión 1.0.0, a los que les faltan casi todos los de la nueva. No era culpa del driver. Ahora prepara los del propio juego. Si ya lo tenías preparado, bórralo y prepáralo otra vez.
+pt	Tela preta com a atualização 1.29.0: o app preparava os gráficos da versão 1.0.0, aos quais faltam quase todos os da nova. Não era culpa do driver. Agora prepara os do próprio jogo. Se já o tinha preparado, apague e prepare de novo.
+en	Black screen with update 1.29.0: the app prepared the graphics of version 1.0.0, which lack nearly all of the new one's. The driver was not to blame. It now prepares the game's own. If you had it prepared, delete that and prepare it again.
+source	reports #1367 #1550 #1697 #1701 #2163 #2203 #2237 #2260 #2343

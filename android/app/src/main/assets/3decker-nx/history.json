@@ -3009,6 +3009,25 @@
  },
  "entries": [
   {
+   "id": "1.8.6-version-desconocida",
+   "version": "1.8.6",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Juegos con una actualización que la app todavía no conoce: si eliges «Probar de todos modos», ahora prepara los gráficos de esa actualización y no los de la versión anterior, que podían dejar la pantalla negra o partes sin dibujar.",
+    "pt": "Jogos com uma atualização que o app ainda não conhece: se você escolher «Tentar mesmo assim», agora ele prepara os gráficos dessa atualização e não os da versão anterior, que podiam deixar a tela preta ou partes sem desenhar.",
+    "en": "Games with an update the app does not know yet: if you choose \"Try anyway\", it now prepares that update's graphics, not the older version's, which could leave the screen black or parts undrawn."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.6-opinion-motivo",
    "version": "1.8.6",
    "date": "-",
@@ -3026,6 +3045,25 @@
     "en": "If you give the app 1, 2 or 3 stars, it now asks what the main problem is, with a single tap, so we know what to fix first. And only the last opinion of each installation counts."
    },
    "area": "reportes"
+  },
+  {
+   "id": "1.8.6-mk1-negro",
+   "version": "1.8.6",
+   "date": "-",
+   "games": [
+    "01006560184E6000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Pantalla negra con la actualización 1.29.0: la app preparaba los gráficos de la versión 1.0.0, a los que les faltan casi todos los de la nueva. No era culpa del driver. Ahora prepara los del propio juego. Si ya lo tenías preparado, bórralo y prepáralo otra vez.",
+    "pt": "Tela preta com a atualização 1.29.0: o app preparava os gráficos da versão 1.0.0, aos quais faltam quase todos os da nova. Não era culpa do driver. Agora prepara os do próprio jogo. Se já o tinha preparado, apague e prepare de novo.",
+    "en": "Black screen with update 1.29.0: the app prepared the graphics of version 1.0.0, which lack nearly all of the new one's. The driver was not to blame. It now prepares the game's own. If you had it prepared, delete that and prepare it again."
+   },
+   "area": "app"
   },
   {
    "id": "1.8.6-ff8-modulos",

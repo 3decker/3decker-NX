@@ -13,14 +13,17 @@ app_category	public.app-category.games
 
 # ---- Versions ----
 build	v0	1.0.0	main=08e8842919224d63e3b0e27c8cbcdb8f	subsdk0=368f01d5cb42f06cd125dc739d036719	sdk=8618895246b420329b77746b960a66ab
-package	v0
+# 1.29.0 by its real number (reports #1367 #1697 #2163); its main as nx2android (edb8b502) and Peanuts Native #2804 have it. shader_versions leaves it out: its 131,586 shaders are not this
+# folder's 27,925, and the phone takes the dump's own (ShaderLibs.adoptSplitTables). Before, the 1.0.0 list was prepared and the game was black
+build	v1900544	1.29.0	main=6e3d5f5c37d6ab858d2fd8bab6946bee	subsdk0=368f01d5cb42f06cd125dc739d036719	sdk=8618895246b420329b77746b960a66ab
+package	v1900544
 shader_versions	v0
 
 # ---- Files ----
 # every module main imports from
 modules	main subsdk0 sdk
 romfs_marker	MK12/Content/Paks/MK12-Switch.pak
-zip_store	.bk2:.mp4:.pak:.ttf:.metallib
+zip_store	.bk2:.mov:.mp4:.pak:.ttf:.ucas:.utoc:.metallib
 
 # ---- Memory ----
 # guess: Unreal: nninitStartup reserves a 62 GB address region and its FMallocBinned3 takes 37 GB of it, so a 64 GB alias region for the bring-up on the Mac. The rewriter cuts the allocator in any Unreal 4 / 5 main (dm/tools/ue_malloc.py) and gives the region what the alias region has room for (dm/tools/ue_region.py), so an iPhone takes a smaller guest block, as Octopath Traveler 0's profile (peanuts-docs/reference/memory.md)

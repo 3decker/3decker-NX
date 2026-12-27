@@ -78,7 +78,14 @@ class Adopt(unittest.TestCase):
         for split, version, why in ((same, 65536, 'the same shaders'), (new, 0, 'the version of the tables'), (new, 131072, 'a version the profile does not register')):
             self.assertEqual(self.java('adoptversion', prof, split, version), 'adopt false', why)
             self.assertEqual(now(), own, why)
+        for split, version, why in ((new, 0, 'the version of the tables'), (same, 131072, 'the same shaders')):
+            self.assertEqual(self.java('adoptversion', prof, split, version, 'anyway'), 'adopt false', why)
+            self.assertEqual(now(), own, why)
         self.assertEqual(self.java('restore', prof), 'restore false')
+        self.assertEqual(self.java('adoptversion', prof, new, 131072, 'anyway'), 'adopt true', 'Try anyway with a version the profile does not register')
+        self.assertEqual((prof / 'shader_map.tsv').read_bytes(), (new / 'shader_map.tsv').read_bytes())
+        self.assertEqual(self.java('restore', prof), 'restore true')
+        self.assertEqual(now(), own)
         for _ in range(2):   # a Retry takes the split's again
             self.assertEqual(self.java('adoptversion', prof, new, 65536), 'adopt true')
             self.assertEqual((prof / 'shader_map.tsv').read_bytes(), (new / 'shader_map.tsv').read_bytes())

@@ -475,9 +475,13 @@ final class ShaderLibs {
     static final String SHIPPED = "shader_tables_shipped";
 
     /** Whether version is a build the profile registers but its shader tables were not made from (game.tsv: a build row, and a shader_versions without it) */
-    static boolean outsideTables(File profile, long version) {
+    static boolean outsideTables(File profile, long version) { return outsideTables(profile, version, false); }
+
+    /** anyway: also a version the profile does not register at all (Try anyway) */
+    private static boolean outsideTables(File profile, long version, boolean anyway) {
         List<String> listed = shaderVersions(profile);
         if (listed.isEmpty() || listed.contains("v" + version)) return false;
+        if (anyway) return true;
         try {
             for (String l : Files.readAllLines(new File(profile, "game.tsv").toPath(), StandardCharsets.UTF_8)) {
                 String[] c = l.split("\t", 3);
@@ -491,11 +495,14 @@ final class ShaderLibs {
      * The same for a game that has its own tables, made from other versions of it than the dump's ({@link #outsideTables}): a newer update has shaders of its own, so
      * the comparison refused the dump and Try anyway built the older version's list. When the split's map is not the profile's, the profile's tables are set aside
      * ({@link #SHIPPED}) and the dump's take their place; {@link #restoreShipped} brings them back for a dump they were made from, whose players notice nothing.
-     * Not for a profile with a selected set or with shaders the game makes at run time: their lists are no split's
+     * Not for a profile with a selected set or with shaders the game makes at run time: their lists are no split's.
+     * anyway: Try anyway with a version the profile does not register. The older version's list was built then too, and the game drew with the few shaders both have:
+     * Mortal Kombat 1 1.29.0 was black on every driver in 14 reports (#1367 #1550 #1697 #2163 ...), and fine in packs that another app made with the update's own shaders
      */
-    static boolean adoptSplitTables(File profile, File split, long version) throws IOException {
+    static boolean adoptSplitTables(File profile, File split, long version) throws IOException { return adoptSplitTables(profile, split, version, false); }
+    static boolean adoptSplitTables(File profile, File split, long version, boolean anyway) throws IOException {
         File map = new File(profile, "shader_map.tsv"), found = new File(split, "shader_map.tsv");
-        if (map.isFile() && !new File(profile, ADOPTED).isFile() && found.isFile() && !noNvnShaders(profile) && outsideTables(profile, version)
+        if (map.isFile() && !new File(profile, ADOPTED).isFile() && found.isFile() && !noNvnShaders(profile) && outsideTables(profile, version, anyway)
                 && !new File(profile, SELECTED).isFile() && !sameRows(map, found) && !runtimeRows(map)) {
             File kept = new File(profile, SHIPPED), tmp = new File(profile, SHIPPED + ".tmp");
             if (!kept.isDirectory()) {

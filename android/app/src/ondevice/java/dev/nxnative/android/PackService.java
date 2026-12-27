@@ -1324,7 +1324,7 @@ public final class PackService extends Service {
                 if (empty != null) return empty;
                 // PEANUTS end
                 // 3DECKER-NX: before the comparison, which Try anyway leaves out: vk_android_build.py reads the profile's map either way
-                if (!engine.simulated() && ShaderLibs.adoptSplitTables(PackNative.game(j.titleId()), split, j.version()))
+                if (!engine.simulated() && ShaderLibs.adoptSplitTables(PackNative.game(j.titleId()), split, j.version(), j.tryAnyway()))
                     Log.i(TAG, "shaders: the profile " + j.titleId() + " has no shader tables for this version of the game; this dump's split tables are taken as its own");
                 String bad = j.tryAnyway() ? null : splitMatchesProfile(j, split);
                 if (bad != null) return bad;

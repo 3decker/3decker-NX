@@ -1,0 +1,9 @@
+games	*switch1
+area	app
+kind	gráficos
+status	en prueba
+tier	todas
+es	Juegos con una actualización que la app todavía no conoce: si eliges «Probar de todos modos», ahora prepara los gráficos de esa actualización y no los de la versión anterior, que podían dejar la pantalla negra o partes sin dibujar.
+pt	Jogos com uma atualização que o app ainda não conhece: se você escolher «Tentar mesmo assim», agora ele prepara os gráficos dessa atualização e não os da versão anterior, que podiam deixar a tela preta ou partes sem desenhar.
+en	Games with an update the app does not know yet: if you choose "Try anyway", it now prepares that update's graphics, not the older version's, which could leave the screen black or parts undrawn.
+source	Mortal Kombat 1 reports, 2026-12-27

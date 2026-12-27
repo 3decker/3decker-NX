@@ -111,7 +111,7 @@ public final class ShaderLibsJvmTest {
                 break;
             case "adoptversion":   // 3DECKER-NX: adoptversion <profile dir> <split dir> <version> → "adopt true|false" (ShaderLibs.adoptSplitTables with the dump's version)
                 try {
-                    System.out.println("adopt " + ShaderLibs.adoptSplitTables(new File(a[1]), new File(a[2]), Long.parseLong(a[3])));
+                    System.out.println("adopt " + ShaderLibs.adoptSplitTables(new File(a[1]), new File(a[2]), Long.parseLong(a[3]), a.length > 4));
                 } catch (java.io.IOException e) {
                     System.out.println("failed: " + e.getMessage());
                 }
