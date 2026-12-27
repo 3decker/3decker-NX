@@ -141,3 +141,7 @@ id	switch	source	authors	sdk	engine	date	reports	ran	en	es	pt	tested
 0100371013B3E000	1	nxnative	seedds	13.3.2	Unity 2020.3.25f1 IL2CPP, FMOD	2026-12-27		character creation and the opening apartment of Down and Out				
 0100BE1025DA8000	1	nxnative	seedds	20.5.19	Unity 6000.0.58f2 IL2CPP, FMOD	2026-12-27		Imperial University and the first lesson's puzzle board, 60 fps				
 0100C0401921A000	1	nxnative	seedds	14.3.0	Unity 2020.3.36f1 IL2CPP, FMOD	2026-12-27		the first school-gate fight, 60 fps				
+010026501B4C6000	1	nxnative	seedds	16.2.3	Big Ant Studios' engine, Wwise	2026-12-27	1488	a match in Sydney, 60 fps				
+01005CF01E784000	1	nxnative	seedds	17.5.0	Super Evil Megacorp's engine, FMOD	2026-12-27	1231	the tutorial as Leonardo, 60 fps				
+0100E1400BA96000	1	nxnative	seedds	5.6.0	Vigil / Kaiko (Keen, Havok, FMOD, Scaleform)	2026-12-27	1189	the opening in the burning city				
+0100FBD013AB6000	1	nxnative	seedds	10.4.1	Saber Interactive's engine, Havok	2026-12-27	1490	the opening scene in Michigan				

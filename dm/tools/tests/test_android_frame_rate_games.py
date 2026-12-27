@@ -857,6 +857,10 @@ EXPECTED = {
     '0100371013B3E000': ('Shadowrun Returns', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100BE1025DA8000': ('Opus Magnum: Complete Edition', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100C0401921A000': ('River City: Rival Showdown', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010026501B4C6000': ('Cricket 24', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
+    '01005CF01E784000': ('Teenage Mutant Ninja Turtles: Splintered Fate', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100E1400BA96000': ('Darksiders Warmastered Edition', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
+    '0100FBD013AB6000': ('SnowRunner', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
 }
 
 if __name__ == '__main__':

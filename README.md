@@ -437,6 +437,10 @@ Only run on a Mac (Switch 1):
 | Shadowrun Returns | `0100371013B3E000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.3.0 (v196608) |
 | Opus Magnum: Complete Edition | `0100BE1025DA8000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.4.1 (v327680) |
 | River City: Rival Showdown | `0100C0401921A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.4 (v262144) |
+| Cricket 24 | `010026501B4C6000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.2.0 (v131072) |
+| Teenage Mutant Ninja Turtles: Splintered Fate | `01005CF01E784000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 2.1.1 (v2228224) |
+| Darksiders Warmastered Edition | `0100E1400BA96000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0) |
+| SnowRunner | `0100FBD013AB6000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.42 (v2490368) |
 
 <a id="games-183-s2"></a>
 Only run on a Mac (Switch 2):

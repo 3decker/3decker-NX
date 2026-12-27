@@ -124,9 +124,10 @@ alias region of 12 GiB or more (MOUSE: P.I. For Hire, Starsand Island, Yakuza Ki
 
 ## 2026-12-27
 
-Every project of the list was looked at again. 79 Switch 1 profiles came from nxnative `b69bc8a6` (imported.tsv has them), untested. What was checked for each, on a PC only: the importer reads
-every `game.tsv` key; the entries of nxnative's reference pages that its README links to are in `peanuts-docs/reference` too (so the readers and services it needs are here); 75 of the 79 use an
-SDK build that another profile here uses. The other four are Rune Factory 4 Special, EA SPORTS FC 25, NINJA GAIDEN Σ2 and Nintendo World Championships: NES Edition.
+Every project of the list was looked at again. 83 Switch 1 profiles came from nxnative `b69bc8a6` (imported.tsv has them), untested; three of them with their shader reader (Splintered Fate, Darksiders Warmastered
+Edition, SnowRunner; Cricket 24's shaders are read by `bigant_shaders`, made here for Tiebreak). What was checked for each, on a PC only: the importer reads
+every `game.tsv` key; the entries of nxnative's reference pages that its README links to are in `peanuts-docs/reference` too (so the readers and services it needs are here); most use an
+SDK build that another profile here uses. The exceptions among the first 79 are Rune Factory 4 Special, EA SPORTS FC 25, NINJA GAIDEN Σ2 and Nintendo World Championships: NES Edition.
 
 Not taken from nxnative, Switch 1:
 
@@ -135,11 +136,11 @@ Not taken from nxnative, Switch 1:
 - `patches.py` or a reader's own table, which need a person: GRIME II, WRC Generations - The FIA WRC Official Game, The Elder Scrolls V: Skyrim, Wargroove, JoJo's Bizarre Adventure: All-Star Battle R, The Legend of Heroes: Trails from Zero, Super Mario Bros. 35, Hitman: Absolution, Crysis 2 Remastered, Valkyria Chronicles 4, NARUTO SHIPPUDEN: Ultimate Ninja STORM 3 Full Burst, DRAGON BALL XENOVERSE 2 FOR NINTENDO SWITCH, Undertale, The Talos Principle, 010099801C4FA001, FINAL FANTASY VII, 0100C6F01C4F8001, Xenoblade Chronicles 2: Torna - The Golden Country, Crysis 3 Remastered, Romancing SaGa 3, 0100D0B01C4F4002, Nintendo Switch Sports, GRID Autosport, 0100DCD01E9EE001, 0100DCD01E9EE002, Beyond Good & Evil - 20th Anniversary Edition, Crysis Remastered, Uncharted Waters IV with Power-Up Kit HD Version, Teenage Mutant Ninja Turtles: Shredder's Revenge.
 - OpenGL games (`gl_capture.tsv`): Yoku's Island Express, The Cosmic Wheel Sisterhood, Tomb Raider I-III Remastered Starring Lara Croft, Katana ZERO, Xuan Yuan Sword: Mists Beyond the Mountains, Hyper Light Drifter - Special Edition, NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO, Unrailed!, Shantae, Eigengrau, Undertale, The Journey Down Trilogy, Darkest Dungeon, Downwell, LIMBO, Barony, TetherGeist, Tomb Raider IV-VI Remastered, Risk of Rain Returns, The Case of the Golden Idol, Chicory: A Colorful Tale, Layton's Mystery Journey: Katrielle and the Millionaires' Conspiracy – Deluxe Edition, DELTARUNE.
 - Atelier Lydie & Suelle DX: it needs a cut of nxnative's `dm/tools/engine_patches.py`, or the second start hangs.
-- A shader reader that `shader_split.py` here does not have (the entry of nxnative's `docs/reference/shaders.md`):
+- A shader reader that may be missing here (the entry of nxnative's `docs/reference/shaders.md`, found by comparing the pages' titles, so look in `shader_readers.py` first: a reader made
+  apart can do the same, as with Cricket 24 and the Telltale archives):
   - Ken Follett's The Pillars of the Earth (`010000C013C42000`): glsl-embedded-in-lua-scripts
   - Batman: The Telltale Series (`0100011005D92000`): telltale-effect-packs-in-ttarch2-archives
   - Tony Hawk's Pro Skater 3 + 4 (`01000AD01F94A000`): unreal-shader-scans-report-encrypted-configuration-files
-  - Cricket 24 (`010026501B4C6000`): big-ant-studios-blob-shader-archive-data-0blobsetnx--shadersblob
   - Ring Fit Adventure (`01002FF008C24000`): nvn1-primitive-drawer-and-font-programs
   - ACE COMBAT 7: SKIES UNKNOWN DELUXE EDITION (cartridge) (`010039301B7E0000`): a-query-only-texture-slot-with-no-other-instruction-gets-a-2d-binding
   - Splatoon 2 (`01003BC0000A0000`): system-gameplay-recording-with-a-work-buffer, sarc-byte-order-and-agl-fallback-archives
@@ -148,7 +149,6 @@ Not taken from nxnative, Switch 1:
   - Clubhouse Games: 51 Worldwide Classics (`010047700D540000`): swipes-across-the-pictures-edge, a-controller-applet-that-does-not-take-handheld, maxwell-jump-tables-bounded-by-a-register, raw-global-memory-writes-in-another-shader-function
   - Sonic Frontiers (`01004AD014BF0000`): shaders-in-hedgehog-engine-2s-pacx-403-archives
   - LEGO Harry Potter Collection (`010052A00B5D2000`): tt-games--double-eleven-datnx-gameplay-shaders-are-missing, depth-mode-reset-across-nvndeviceinitialize, uncompressed-pkdswitch-members
-  - Teenage Mutant Ninja Turtles: Splintered Fate (`01005CF01E784000`): super-evil-megacorp-pak2-shader-resources
   - The Walking Dead: The Final Season (`010060F00AA70000`): overlapping-sdk-allocator-rules, telltale-effect-packs-in-ttarch2-archives
   - Danganronpa V3: Killing Harmony Anniversary Edition (`010063F014176000`): window-origin-belongs-to-the-presented-frame, depth-mode-belongs-to-the-programs-device, stripped-unity-20201-shader-types
   - Grand Theft Auto: San Andreas – The Definitive Edition (`010065A014024000`): single-block-unreal-pak-entries-truncated-by-their-6-bit-block-size
@@ -191,14 +191,12 @@ Not taken from nxnative, Switch 1:
   - Danganronpa S: Ultimate Summer Camp (`0100DF3014170000`): depth-mode-belongs-to-the-programs-device, stripped-unity-20201-shader-types
   - The Wolf Among Us Remastered (`0100E000276F6000`): exit-request-handling-section-msg_exit--lockexit, telltale-effect-packs-in-ttarch2-archives
   - Tactics Ogre: Reborn (`0100E12013C1A000`): glslc-outputs-in-a-bl-shader-archive
-  - Darksiders Warmastered Edition (`0100E1400BA96000`): kaiko--keen-pakfiledevice-kpkl--bkpk-archives
   - ACE COMBAT 7: SKIES UNKNOWN DELUXE EDITION (`0100E3401D660000`): a-query-only-texture-slot-with-no-other-instruction-gets-a-2d-binding, standalone-glslc-outputs-inside-unreal-paks, unreal-inline-shader-scan-stalls-on-large-pak-entries
   - Ni no Kuni Wrath of the White Witch (`0100E5600D446000`): arm-and-thumb-interworking, arm32-vector-bit-tests, arm32-movie-callback-mutex-ownership, offline-page-footer-buttons, synchronous-offline-pages-on-arm32, vfs3-archives-with-pack-assets
   - Batman: The Enemy Within (`0100E6300AA3A000`): upload-retirement-can-block-metal-4-feedback, telltale-effect-packs-in-ttarch2-archives
   - No More Heroes (`0100F0400F202000`): vfs3-archives-with-64-bit-file-offsets
   - Darksiders III (`0100F8F014190000`): oodle-compressed-shader-archives-inside-unreal-paks
   - PARANORMASIGHT: The Mermaid's Curse (`0100FA801DB0A000`): unityfs-bundles-with-a-short-prefix
-  - SnowRunner (`0100FBD013AB6000`): sabers-shader-caches-in-padded-zip-archives
 - A host service or rule this app does not have:
   - Axiom Verge (`0100052004384000`): linear-textures-a-device-cannot-view-on-their-pools-buffer, a-specialization-descriptor-ios-260-returns-autoreleased
   - Fitness Boxing 2: Rhythm & Exercise (`0100073011382000`): unity-releases-cached-renderers-before-their-culling-jobs-finish

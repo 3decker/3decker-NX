@@ -574,6 +574,10 @@
    "console": "Switch 1",
    "name": "Slay the Spire"
   },
+  "010026501B4C6000": {
+   "console": "Switch 1",
+   "name": "Cricket 24"
+  },
   "0100273018D70000": {
    "console": "Switch 1",
    "name": "PAW Patrol World"
@@ -1133,6 +1137,10 @@
   "01005CA01580E000": {
    "console": "Switch 1",
    "name": "Persona 5 Royal"
+  },
+  "01005CF01E784000": {
+   "console": "Switch 1",
+   "name": "Teenage Mutant Ninja Turtles: Splintered Fate"
   },
   "01005D001AE48000": {
    "console": "Switch 1",
@@ -2554,6 +2562,10 @@
    "console": "Switch 1",
    "name": "Wingspan"
   },
+  "0100E1400BA96000": {
+   "console": "Switch 1",
+   "name": "Darksiders Warmastered Edition"
+  },
   "0100E1D01EB2E000": {
    "console": "Switch 1",
    "name": "Squeakross: Home Squeak Home"
@@ -2745,6 +2757,10 @@
   "0100FA501AF90000": {
    "console": "Switch 1",
    "name": "Castlevania Dominus Collection"
+  },
+  "0100FBD013AB6000": {
+   "console": "Switch 1",
+   "name": "SnowRunner"
   },
   "0100FCF002A58000": {
    "console": "Switch 1",
@@ -3387,6 +3403,27 @@
    }
   },
   {
+   "id": "1.8.5-perfil-teenage-mutant-ninja-turtles-splintered-fate",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "01005CF01E784000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 2.1.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 2.1.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 2.1.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    1231
+   ]
+  },
+  {
    "id": "1.8.5-perfil-super-monkey-ball-banana-mania",
    "version": "1.8.5",
    "date": "-",
@@ -3439,6 +3476,27 @@
     "pt": "Já pode ser preparado pelo app, com a atualização 1.0.6. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It can now be prepared in the app, with update 1.0.6. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
    }
+  },
+  {
+   "id": "1.8.5-perfil-snowrunner",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "0100FBD013AB6000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.42. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.42. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.42. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    1490
+   ]
   },
   {
    "id": "1.8.5-perfil-shovel-knight-dig",
@@ -4233,6 +4291,27 @@
    }
   },
   {
+   "id": "1.8.5-perfil-darksiders-warmastered-edition",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "0100E1400BA96000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    1189
+   ]
+  },
+  {
    "id": "1.8.5-perfil-darksiders-ii-deathinitive-edition",
    "version": "1.8.5",
    "date": "-",
@@ -4249,6 +4328,27 @@
     "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
    }
+  },
+  {
+   "id": "1.8.5-perfil-cricket-24",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "010026501B4C6000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.2.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.2.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.2.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    1488
+   ]
   },
   {
    "id": "1.8.5-perfil-cities-skylines-nintendo-switch-edition",

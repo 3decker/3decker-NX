@@ -700,6 +700,10 @@ One row per profile; the notes are each profile's `README.md`.
 | [Shadowrun Returns](0100371013B3E000/README.md) | `0100371013B3E000` | 1.3.0 | 13.3.2 | Unity 2020.3.25f1 IL2CPP, FMOD; profile from nxnative, untested here | NVN |
 | [Opus Magnum: Complete Edition](0100BE1025DA8000/README.md) | `0100BE1025DA8000` | 1.4.1 | 20.5.19 | Unity 6000.0.58f2 IL2CPP, FMOD; profile from nxnative, untested here | NVN |
 | [River City: Rival Showdown](0100C0401921A000/README.md) | `0100C0401921A000` | 1.0.4 | 14.3.0 | Unity 2020.3.36f1 IL2CPP, FMOD; profile from nxnative, untested here | NVN |
+| [Cricket 24](010026501B4C6000/README.md) | `010026501B4C6000` | 1.2.0 | 16.2.3 | Big Ant Studios' engine, Wwise; profile from nxnative, untested here | NVN |
+| [Teenage Mutant Ninja Turtles: Splintered Fate](01005CF01E784000/README.md) | `01005CF01E784000` | 2.1.1 | 17.5.0 | Super Evil Megacorp's engine, FMOD; profile from nxnative, untested here | NVN |
+| [Darksiders Warmastered Edition](0100E1400BA96000/README.md) | `0100E1400BA96000` | 1.0.0 | 5.6.0 | Vigil / Kaiko (Keen, Havok, FMOD, Scaleform); profile from nxnative, untested here | NVN |
+| [SnowRunner](0100FBD013AB6000/README.md) | `0100FBD013AB6000` | 1.0.42 | 10.4.1 | Saber Interactive's engine, Havok; profile from nxnative, untested here | NVN |
 
 ## Keys
 
