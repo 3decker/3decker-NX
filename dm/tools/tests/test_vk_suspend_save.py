@@ -133,7 +133,7 @@ class SuspendSave(unittest.TestCase):
     def test_wiring(self):
         for e in ('vk_android', 'vk_android_mali'):
             s = (REPO / 'dm/gfx' / e / 'vka_exec.c').read_text(encoding='utf-8')
-            self.assertIn('void mtl_drain(void) { vka_pso_pause(1); vka_pso_save(3);', s)
+            self.assertIn('void mtl_drain(void) { vka_pso_save(3);', s)
         # every end of the process that follows a suspend waits for it
         for f in ('dm/host/hle_lifecycle.c', 'dm/host/hle_oe.c'):
             self.assertRegex((REPO / f).read_text(encoding='utf-8'), r'dm_gfx_suspend\(1\);\n    if \(&vka_pso_save_wait\) vka_pso_save_wait\(')

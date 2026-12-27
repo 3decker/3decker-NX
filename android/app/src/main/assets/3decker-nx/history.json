@@ -2677,6 +2677,23 @@
  },
  "entries": [
   {
+   "id": "1.8.5-salir-pausar-colgado",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Salir de un juego o pausarlo ya no debería dejar la app congelada cuando todavía se estaban preparando efectos gráficos. No lo hemos podido repetir en un teléfono; si te pasaba, cuéntanos.",
+    "pt": "Sair de um jogo ou pausá-lo não deve mais deixar o app travado quando efeitos gráficos ainda estavam sendo preparados. Não conseguimos repetir isso em um celular; se acontecia com você, conte para nós.",
+    "en": "Leaving a game or pausing it should no longer freeze the app while graphics effects were still being prepared. We could not repeat it on a phone; if it happened to you, tell us."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.5-reportes-preparacion",
    "version": "1.8.5",
    "date": "-",

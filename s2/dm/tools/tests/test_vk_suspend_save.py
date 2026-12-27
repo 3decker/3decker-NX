@@ -101,7 +101,7 @@ class SuspendSave(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_wiring(self):
-        self.assertIn('vka_pso_pause(1); vka_pso_save(3);', read(VK / 'vka_exec.c'))
+        self.assertIn('vka_queue_idle(); vka_pso_pause(1); }', read(VK / 'vka_exec.c'))
         # every end of the process that follows a suspend waits for it
         life = read(REPO / 'dm/host/hle_lifecycle.c')
         self.assertLess(life.index('dm_gfx_suspend(1);'), life.index('vka_pso_save_wait(1400)'))

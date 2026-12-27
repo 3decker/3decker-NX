@@ -1029,7 +1029,9 @@ int mtl_wait_acq(uint64_t fence, uint64_t timeout_ns) { int r = vka_wait_done(fe
 void mtl_finish(void) { vka_wait_done(vka_fence_last(), UINT64_MAX); if (V.mali_staging) vka_tex_gw_sync_done(vka_done()); }
 void mtl_present_flush(void);
 void vka_pso_pause(int on);
-void mtl_drain(void) { vka_pso_pause(1); vka_pso_save(3); mtl_present_flush(); mtl_finish(); if (vka_ok()) vka_queue_idle(); }
+// 3DECKER-NX: the pipeline threads are paused last, once nothing submitted is left to replay. A draw or dispatch that is not skipped waits for a pipeline another thread has
+// taken or queued; with the threads paused first it was never made, and this wait, on the app's UI thread, did not end. After Peanuts #3987 (GPL-3.0)
+void mtl_drain(void) { vka_pso_save(3); mtl_present_flush(); mtl_finish(); if (vka_ok()) vka_queue_idle(); vka_pso_pause(1); }
 
 // ---------- Buffers ----------
 static void buf_copy(uint64_t src, uint64_t dst, uint64_t n) {

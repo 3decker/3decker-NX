@@ -14,6 +14,9 @@ The AudioOut and OutputStream event signals (dm and s2 host/hle_audio.c h_au_Rel
 commits 32f246a63 and 551a60fd7), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 Mario Tennis Aces' crowd fix (dm/gfx/vk_android*/vka_depthfollow.h, vka_tex.c vka_tex_depth_follow, vka_linger.h vkln_max) from
 peanuts-native #3755 (396691c33, 8ad4b5969) by TheRealGD2X, GPL-3.0
+The drain before the pipeline threads pause (vka_exec.c mtl_drain, dm/tools/tests/test_suspend_drain_order.py), the pools and textures tried again after the
+driver refused memory for them (vka_mem.c alloc_refused, vka_tex.c g_nomem) from peanuts-native #3987, #3995 and #3996 by thehobbit85, GPL-3.0
+The import of games whose compression table has L2 nodes (dm/peanuts/import/nx_nca.c comp_load) from peanuts-native #4026 (91627afe2), GPL-3.0
 Sleeping on repeated waits with a timeout of 0 (dm/host/hle_thread.c and s2/dm/host/hle_thread.c, DM_ZERO_WAIT_SLEEP) after
 nxnative f9e0469b1 by lasscat, under the MIT notice preserved below
 Assassin's Creed: The Rebel Collection's (dm/games/010044700DEB0000 and 010044700DEB0001) from peanuts-kits too, by GJR787878,
