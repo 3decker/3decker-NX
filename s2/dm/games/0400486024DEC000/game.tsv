@@ -36,6 +36,9 @@ mem_alias	0x200000000
 mem_stack	0x10000000
 app_pool	0x240000000
 sys_resource	0x3000000
+# Phones of 12 GB or less: pools of 64 MiB or more go to the GPU by parts, only where it reads them, as RAM saver Strong does on 8 GB (after Alpine 2.0.840, GPL-3.0; README.md
+# "Asterwake on Adreno 740"). DM_VK_LOW_RAM=0 turns it off
+low_ram_place_part_mb	64
 
 # ---- Language ----
 # The languages the game ships (Mals/ has a message archive for each: JPja USen EUen EUfr USfr EUde EUit EUes USes EUnl USpt EUru KRko CNzh TWzh EUpl; no Thai, no European Portuguese). The host gives the game
