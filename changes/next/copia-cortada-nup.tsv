@@ -1,0 +1,9 @@
+games	-
+area	partidas
+kind	arreglo
+status	en prueba
+tier	todas
+source	alpine 2.0.840 (GPL): Nup.blank
+es	«Revisar mis juegos» y el botón de abrir un archivo ahora avisan si un juego .nup se copió a medias y quedó con partes vacías. Antes el juego abría y se cerraba sin explicación.
+pt	«Verificar meus jogos» e o botão de abrir um arquivo agora avisam se um jogo .nup foi copiado pela metade e ficou com partes vazias. Antes o jogo abria e fechava sem explicação.
+en	"Check my game files" and opening a file now tell you when a .nup game was only partly copied and has empty parts. Before, the game opened and closed with no explanation.

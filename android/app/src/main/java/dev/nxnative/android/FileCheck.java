@@ -10,12 +10,13 @@ import java.util.Locale;
  * 0x0A byte: the file's header and data no longer read. In a game's own data about one 0x0A byte in 256 is not after a 0x0D; in such a copy none is.
  * Also the header each format starts with, a 3DS .cia with a part still encrypted (Azahar refuses to install it: "Blocked unauthorized encrypted CIA
  * installation"; a player's Super Mario 3D Land, its manual encrypted, 2026-12-19), and Nintendo DS files, which no console here runs.
+ * And a .nup whose copy was cut: it keeps its size and its list of files, and the ones it did not get are zeros (Nup.blank); the game starts and then stops.
  * Pure Java (no Android): reads at most three 1 MB pieces. (Read a phone's file with adb exec-out, never adb shell: its terminal adds the 0x0D itself.)
  */
 public final class FileCheck {
     private FileCheck() {}
 
-    public static final int OK = 0, TEXT_MODE = 1, BAD_HEADER = 2, UNREADABLE = 3, ENCRYPTED_CIA = 4, DS_GAME = 5;
+    public static final int OK = 0, TEXT_MODE = 1, BAD_HEADER = 2, UNREADABLE = 3, ENCRYPTED_CIA = 4, DS_GAME = 5, BLANK = 6;
 
     private static final int PIECE = 1 << 20;
 
@@ -35,11 +36,17 @@ public final class FileCheck {
                 for (int i = 1; i < n; i++) if (buf[i] == 0x0A) { lf++; if (buf[i - 1] == 0x0D) crlf++; }
             }
             int v = verdict(head, ext(f.getName()), lf, crlf);
+            if (v == OK && "nup".equals(ext(f.getName())) && blankNup(f)) return BLANK;
             if (v == OK && "cia".equals(ext(f.getName())) && ciaEncrypted(r)) return ENCRYPTED_CIA;
             return v;
         } catch (IOException | RuntimeException e) {
             return UNREADABLE;
         }
+    }
+
+    /** Whether a .nup has a stretch of files that are only zeros. One that does not open is not judged here: starting it says why */
+    private static boolean blankNup(java.io.File f) {
+        try { return Nup.open(f).blank(() -> false) != null; } catch (IOException | RuntimeException e) { return false; }
     }
 
     /** Whether a CIA has a content whose NCCH is still encrypted (its flags lack NoCrypto): the TMD's content sizes say where each starts */
@@ -138,6 +145,9 @@ public final class FileCheck {
             case DS_GAME: return es
                     ? name + " es un juego de Nintendo DS, no de 3DS. El 3DS de esta app (Azahar) no corre juegos de DS, y ninguna otra consola de la app tampoco."
                     : name + " is a Nintendo DS game, not a 3DS one. This app's 3DS (Azahar) does not run DS games, and no other console in the app does.";
+            case BLANK: return es
+                    ? name + " está dañado: varios archivos del juego son solo ceros, porque la copia se cortó. El juego puede abrir y cerrarse después. Cópialo otra vez desde el original."
+                    : name + " is damaged: several of the game's files are only zeros, because the copy was cut. The game may open and close later. Copy it again from the original.";
             case UNREADABLE: return es ? name + " no se pudo leer: puede estar incompleto." : name + " could not be read: it may be incomplete.";
             default: return null;
         }

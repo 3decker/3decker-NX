@@ -13,6 +13,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -449,6 +450,63 @@ public final class Nup {
         Node npdm = lookup(p, "exefs/main.npdm");
         if (npdm != null && !npdm.dir) return Pack.programId(read(npdm, -1), file.getName() + ":" + p.selector() + "/exefs/main.npdm");
         return String.format(Locale.ROOT, "%016X", p.titleId);
+    }
+
+    // ---- Blank stretches (3DECKER-NX: from Alpine 2.0.840, GPL-3.0-or-later) ----
+
+    /** One blank file among this many is a dump's own flaw (Ocarina of Time's update holds two, far apart); a copy that was cut leaves whole runs of neighbours */
+    static final int BLANK_RUN = 4;
+    /** Two neighbours of this size are enough: large files are few in a stretch (Fortune's Weave's sound streams, 1.4 MB each, a player's report of 2026-12-26) */
+    static final long BLANK_BIG = 1 << 19;
+
+    /**
+     * The first file of a blank stretch, null when none is found: a copy that stopped keeps its size and its table of contents, and the files it did not get to read as zeros
+     * (the game starts, then stops at the first of them). A file the package keeps compressed, and a .zs of the game's own, never begins with four zeros, so one of these is
+     * looked at every half MiB of the .nup, and around a blank one its neighbours: BLANK_RUN blank ones within 64 name the copy damaged. 13.6 GB took 2 s from an SSD.
+     * stop: asked before each read; true ends the check with an IOException
+     */
+    String blank(java.util.function.BooleanSupplier stop) throws IOException {
+        if (synth != null || fileCount > 4_000_000 || poolSize > (64L << 20)) return null;
+        try (Source r = source(file)) {
+            int n = (int) fileCount;
+            byte[] pool = toc(r, poolOff, (int) poolSize);
+            long[] at = new long[n];
+            Map<Long, Long> size = new HashMap<>();
+            int m = 0;
+            for (int i = 0; i < n; ) {
+                int k = Math.min(8192, n - i);
+                byte[] t = toc(r, offFile + 0x50L * i, 0x50 * k);
+                if (stop.getAsBoolean()) throw new IOException("stopped");
+                for (int j = 0; j < k; j++) {
+                    int o = 0x50 * j;
+                    long nm = u32(t, o), nl = u32(t, o + 4), eo = u64(t, o + 0x10), es = u64(t, o + 0x18);
+                    if (es < 16 || eo < blobOffset || eo + es > fileSize || nm + nl > poolSize) continue;
+                    int e = (int) (nm + nl);
+                    if ((t[o + 0x40] & 0xff) == 1 || nl > 3 && pool[e - 3] == '.' && pool[e - 2] == 'z' && pool[e - 1] == 's') { at[m++] = eo; if (es >= BLANK_BIG) size.put(eo, es); }
+                }
+                i += k;
+            }
+            at = Arrays.copyOf(at, m);
+            Arrays.sort(at);
+            long last = Long.MIN_VALUE / 2;
+            for (int i = 0; i < m; i++) {
+                if (at[i] < last + (1 << 19)) continue;
+                last = at[i];
+                if (stop.getAsBoolean()) throw new IOException("stopped");
+                if (!zeros(r, at[i])) continue;
+                int run = 0, big = 0;
+                long first = at[i];
+                for (int j = Math.max(0, i - 64); j < Math.min(m, i + 65); j++) if (zeros(r, at[j])) { run++; first = Math.min(first, at[j]); if (size.containsKey(at[j])) big++; }
+                if (run >= BLANK_RUN || big >= 2) return run + " files around byte " + first;
+            }
+            return null;
+        }
+    }
+
+    private static boolean zeros(Source r, long pos) throws IOException {
+        byte[] b = new byte[4];
+        r.read(pos, b, 0, 4);
+        return (b[0] | b[1] | b[2] | b[3]) == 0;
     }
 
     // ---- The tree ----
