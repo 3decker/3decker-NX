@@ -644,7 +644,6 @@ One row per profile; the notes are each profile's `README.md`.
 | [Atelier Ryza 3: Alchemist of the End & the Secret Key](010095E018944000/README.md) | `010095E018944000` | 1.6.0 | 14.3.0 | Gust's engine on Koei Tecmo's KTGL; profile from nxnative, untested here | NVN |
 | [Atelier Ryza 2: Lost Legends & the Secret Fairy](01009A9012022000/README.md) | `01009A9012022000` | 1.0.7 | 9.6.0 | Gust's engine on Koei Tecmo's KTGL; profile from nxnative, untested here | NVN |
 | [Atelier Ryza 3: Alchemist of the End & the Secret Key DX](0100A4C023B34000/README.md) | `0100A4C023B34000` | 1.1.0 | 18.3.2 | Gust's engine on Koei Tecmo's KTGL; profile from nxnative, untested here | NVN |
-| [Return to Monkey Island](010021101831E000/README.md) | `010021101831E000` | 1.1.1a | 14.3.0 | Terrible Toybox's engine (Zipline), FMOD; profile from nxnative, untested here | NVN |
 | [Voice of Cards: The Beasts of Burden](010022D016030000/README.md) | `010022D016030000` | 1.0.1 | 13.3.5 | Unity 2019.4.36f1 IL2CPP, CRIWARE; profile from nxnative, untested here | NVN |
 | [Voice of Cards: The Isle Dragon Roars](010071400F836000/README.md) | `010071400F836000` | 1.0.3 | 10.4.1 | Unity 2019.4.18f1 IL2CPP, CRIWARE; profile from nxnative, untested here | NVN |
 | [Voice of Cards: The Forsaken Maiden](0100C39012E2A000/README.md) | `0100C39012E2A000` | 1.0.3 | 12.3.9 | Unity 2019.4.31f1 IL2CPP, CRIWARE; profile from nxnative, untested here | NVN |

@@ -801,7 +801,6 @@ EXPECTED = {
     '010095E018944000': ('Atelier Ryza 3: Alchemist of the End & the Secret Key', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
     '01009A9012022000': ('Atelier Ryza 2: Lost Legends & the Secret Fairy', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100A4C023B34000': ('Atelier Ryza 3: Alchemist of the End & the Secret Key DX', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
-    '010021101831E000': ('Return to Monkey Island', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '010022D016030000': ('Voice of Cards: The Beasts of Burden', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '010071400F836000': ('Voice of Cards: The Isle Dragon Roars', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100C39012E2A000': ('Voice of Cards: The Forsaken Maiden', 'target', '-', 'own', 'own', 'own', '60', '-'),

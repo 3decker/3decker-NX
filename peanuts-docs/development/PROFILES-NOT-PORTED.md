@@ -124,10 +124,10 @@ alias region of 12 GiB or more (MOUSE: P.I. For Hire, Starsand Island, Yakuza Ki
 
 ## 2026-12-27
 
-Every project of the list was looked at again. 83 Switch 1 profiles came from nxnative `b69bc8a6` (imported.tsv has them), untested; three of them with their shader reader (Splintered Fate, Darksiders Warmastered
+Every project of the list was looked at again. 82 Switch 1 profiles came from nxnative `b69bc8a6` (imported.tsv has them), untested; three of them with their shader reader (Splintered Fate, Darksiders Warmastered
 Edition, SnowRunner; Cricket 24's shaders are read by `bigant_shaders`, made here for Tiebreak). What was checked for each, on a PC only: the importer reads
 every `game.tsv` key; the entries of nxnative's reference pages that its README links to are in `peanuts-docs/reference` too (so the readers and services it needs are here); most use an
-SDK build that another profile here uses. The exceptions among the first 79 are Rune Factory 4 Special, EA SPORTS FC 25, NINJA GAIDEN Σ2 and Nintendo World Championships: NES Edition.
+SDK build that another profile here uses. The exceptions are Rune Factory 4 Special, EA SPORTS FC 25, NINJA GAIDEN Σ2 and Nintendo World Championships: NES Edition.
 
 Not taken from nxnative, Switch 1:
 
@@ -135,6 +135,7 @@ Not taken from nxnative, Switch 1:
   Archives TETRIS THE GRAND MASTER 2 PLUS.
 - `patches.py` or a reader's own table, which need a person: GRIME II, WRC Generations - The FIA WRC Official Game, The Elder Scrolls V: Skyrim, Wargroove, JoJo's Bizarre Adventure: All-Star Battle R, The Legend of Heroes: Trails from Zero, Super Mario Bros. 35, Hitman: Absolution, Crysis 2 Remastered, Valkyria Chronicles 4, NARUTO SHIPPUDEN: Ultimate Ninja STORM 3 Full Burst, DRAGON BALL XENOVERSE 2 FOR NINTENDO SWITCH, Undertale, The Talos Principle, 010099801C4FA001, FINAL FANTASY VII, 0100C6F01C4F8001, Xenoblade Chronicles 2: Torna - The Golden Country, Crysis 3 Remastered, Romancing SaGa 3, 0100D0B01C4F4002, Nintendo Switch Sports, GRID Autosport, 0100DCD01E9EE001, 0100DCD01E9EE002, Beyond Good & Evil - 20th Anniversary Edition, Crysis Remastered, Uncharted Waters IV with Power-Up Kit HD Version, Teenage Mutant Ninja Turtles: Shredder's Revenge.
 - OpenGL games (`gl_capture.tsv`): Yoku's Island Express, The Cosmic Wheel Sisterhood, Tomb Raider I-III Remastered Starring Lara Croft, Katana ZERO, Xuan Yuan Sword: Mists Beyond the Mountains, Hyper Light Drifter - Special Edition, NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO, Unrailed!, Shantae, Eigengrau, Undertale, The Journey Down Trilogy, Darkest Dungeon, Downwell, LIMBO, Barony, TetherGeist, Tomb Raider IV-VI Remastered, Risk of Rain Returns, The Case of the Golden Idol, Chicory: A Colorful Tale, Layton's Mystery Journey: Katrielle and the Millionaires' Conspiracy – Deluxe Edition, DELTARUNE.
+- Return to Monkey Island draws with Vulkan: here a profile names its build in `guest_vulkan` with a `baseline`, which nobody has tried for it.
 - Atelier Lydie & Suelle DX: it needs a cut of nxnative's `dm/tools/engine_patches.py`, or the second start hangs.
 - A shader reader that may be missing here (the entry of nxnative's `docs/reference/shaders.md`, found by comparing the pages' titles, so look in `shader_readers.py` first: a reader made
   apart can do the same, as with Cricket 24 and the Telltale archives):
