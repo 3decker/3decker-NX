@@ -4,6 +4,9 @@ On a Samsung Galaxy Z Fold 6 (Adreno 750, Snapdragon 8 Gen 3, Android 17), with 
 
 | Game | Console | Driver | What was tested | App |
 |---|---|---|---|---|
+| The 21 Switch games on our phone | Switch | as each game is set | 45 s each, left untouched, with a test build of 1.8.5: no crash, nothing to prepare again | 1.8.5 |
+| Mario Kart World | Switch 2 | as the app picks | 2 of 2 starts up to the title screen: no crash, 29 to 45 fps there | 1.8.5 |
+| Paper Mario | Nintendo 64 | – | The left trigger of a simulated Xbox controller works as Z, with a test build of 1.8.5 | 1.8.5 |
 | The 21 Switch games on our phone | Switch | as each game is set | 55 s each, left untouched, with a test build of 1.8.4: no crash | 1.8.4 |
 | Mario Kart World | Switch 2 | as the app picks | 3 of 3 starts; stopped from its menu once, with no crash notice | 1.8.4 |
 | The 21 Switch games on our phone | Switch | as each game is set | 55 s each, left untouched, with a test build of 1.8.3: no crash | 1.8.3 |

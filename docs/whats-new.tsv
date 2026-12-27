@@ -1,5 +1,8 @@
 # What each version brought, in a sentence or two for players, written by hand. tools/release/public_pages.py puts it on the project's front page (README.md, en) and on the download page (es, en, pt).
 # version<TAB>language<TAB>text. A new version needs its three rows (es, en, pt) before release.ps1 lets it out; older ones only need en. Markdown bold (**) is allowed. Say "being tested" for what no phone has confirmed.
+1.8.5	es	82 juegos de Switch 1 nuevos para probar, versiones más nuevas en 25 juegos y mejoras en prueba para juegos de Switch 2, sobre todo en el AYN Thor. El gatillo izquierdo de Xbox ya hace de Z en Nintendo 64.
+1.8.5	en	82 new Switch 1 games to try, newer versions in 25 games, and improvements being tested for Switch 2 games, above all on the AYN Thor. The Xbox left trigger is now Z in Nintendo 64.
+1.8.5	pt	82 jogos novos de Switch 1 para testar, versões mais novas em 25 jogos e melhorias em teste para jogos de Switch 2, principalmente no AYN Thor. O gatilho esquerdo do Xbox agora é o Z no Nintendo 64.
 1.8.4	es	Un tutorial con imágenes, paso a paso, en Ajustes › Ayuda y en la web. Y arreglos en prueba: TV por cable con Intercambiar pantallas, portadas que faltaban, y avisos claros si Android no deja usar una carpeta o si un driver no carga.
 1.8.4	en	A tutorial with pictures, step by step, in Settings › Help and on the web. And fixes being tested: a TV on a cable with Swap screens, missing covers, and clear notices when Android blocks a folder or a driver does not load.
 1.8.4	pt	Um tutorial com imagens, passo a passo, em Configurações › Ajuda e na web. E correções em teste: TV por cabo com Trocar telas, capas que faltavam, e avisos claros quando o Android não deixa usar uma pasta ou um driver não carrega.

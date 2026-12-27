@@ -1,5 +1,26 @@
 # Changelog de 3decker-NX
 
+## 1.8.5 (2026-12-27)
+
+**Resumen:** 82 juegos nuevos de Switch 1 para probar, versiones más nuevas en 25 juegos y mejoras para juegos de Switch 2, sobre todo en el AYN Thor.
+
+### Nuevo (en prueba)
+- **82 juegos de Switch 1** se pueden preparar por primera vez: Dredge, High On Life, EA SPORTS FC 25 y 26, Two Point Hospital, Monument Valley y más. No los hemos probado: cuéntanos cómo van.
+- **25 juegos aceptan una versión más nueva**, sin perder la que ya tenías: Stray 1.6.0, Mario Tennis Aces 3.1.1, New Pokémon Snap 2.0.1 y otros.
+- **Orbitals:** un solo control puede mover a los dos personajes. Se activa en los ajustes del juego.
+
+### Mejoras (en prueba)
+- **AYN Thor y otros con Adreno 740 y driver Turnip:** ajustes de velocidad en Mario Kart World, Donkey Kong Bananza, Splatoon Raiders, Star Fox y Orbitals. Cada uno se puede apagar.
+- **12 GB de memoria o menos:** Ocarina of Time y Pokopia deberían cerrarse menos.
+- **Nintendo 64:** el gatillo izquierdo de un control de Xbox hace de botón Z.
+- **Mario Golf: Super Rush:** el modo aventura ya debería empezar.
+- **DYNASTY WARRIORS: ORIGINS:** ya debería abrir.
+- **Salir o pausar** ya no debería dejar la app congelada.
+
+### Qué hacer al actualizar
+- Instala el APK encima de la versión que tienes. Tus juegos preparados y tus partidas se mantienen.
+- **Solo FINAL FANTASY TACTICS** pide una preparación corta, sin rehacer los shaders.
+
 ## 1.8.4 (2026-12-27)
 
 **Resumen:** una versión pequeña, con un tutorial con imágenes y arreglos que pidieron los jugadores.
