@@ -5970,3 +5970,66 @@ New: a tutorial with pictures	Nuevo: un tutorial con imágenes
 It shows step by step how to add your games, prepare them, play, and install or change the GPU driver. You can open it whenever you want in Settings › Help › Tutorial with pictures.	Te enseña paso a paso a agregar tus juegos, prepararlos, jugar, e instalar o cambiar el driver de GPU. Puedes abrirlo cuando quieras en Ajustes › Ayuda › Tutorial con imágenes.
 See the tutorial	Ver el tutorial
 Android does not let the app use one of its files or folders. If your games are on a card or USB drive, check that it is in, add your games folder again in Settings › Library, then tap Retry.	Android no deja que la app use uno de sus archivos o carpetas. Si tus juegos están en una tarjeta o un USB, comprueba que esté puesto, agrega de nuevo tu carpeta de juegos en Ajustes › Biblioteca y toca Reintentar.
+Save states	Guardar estados
+Save any moment from the game menu	Guarda cualquier momento desde el menú del juego
+Off: only the game's own saves	Apagado: solo las partidas del propio juego
+Experimental. A state is not the game's own save: keep saving in the game too. It loads only in the app version that made it.	Experimental. Un estado no es la partida del juego: sigue guardando también dentro del juego. Solo se carga en la versión de la app que lo hizo.
+Save here, over it	Guardar aquí, encima
+Delete this state?	¿Borrar este estado?
+The game's own save is not touched.	La partida del juego no se toca.
+Load this state?	¿Cargar este estado?
+What you did since then is lost. The game's own save stays as it is now, but when the game saves again it writes over it with the progress of this state. A copy of the save is made first.	Lo que hiciste desde entonces se pierde. La partida del juego queda como está ahora, pero cuando el juego vuelva a guardar la reemplazará con el avance de este estado. Antes se hace una copia de la partida.
+Made with another version of the app: it cannot load.	Hecho con otra versión de la app: no se puede cargar.
+It could only load until the game was closed.	Solo se podía cargar hasta cerrar el juego.
+Loads only until you close the game.	Solo se carga hasta que cierres el juego.
+The game stands still for a moment. Keep it open until this is done.	El juego se detiene un momento. No lo cierres hasta que termine.
+Saving to slot {}	Guardando en el espacio {}
+Loading slot {}	Cargando el espacio {}
+Saved to slot {}	Guardado en el espacio {}
+Saved, but it loads only until you close the game: a movie or a sound was open.	Guardado, pero solo se carga hasta que cierres el juego: había un vídeo o un sonido abierto.
+The state was not saved	El estado no se guardó
+The state was not loaded	El estado no se cargó
+the save is being copied	la partida se está copiando
+the save could not be copied first	no se pudo copiar antes la partida
+the file cannot be written	no se puede escribir el archivo
+the file cannot be written ({})	no se puede escribir el archivo ({})
+the file cannot be read	no se puede leer el archivo
+the file is damaged	el archivo está dañado
+the file is not a whole state	el archivo está incompleto
+there is no saved state	no hay ningún estado guardado
+there is not enough memory	no hay memoria suficiente
+there is not enough storage	no hay espacio suficiente
+there is not enough storage: about {} MB must be free	no hay espacio suficiente: hacen falta unos {} MB libres
+it was made with another version of the app	se hizo con otra versión de la app
+it was made with another version of the game, or other mods	se hizo con otra versión del juego o con otros mods
+it is of another game	es de otro juego
+the game is still starting	el juego todavía está arrancando
+the game is paused	el juego está en pausa
+the game is writing its own save	el juego está guardando su partida
+the game is reading a folder	el juego está leyendo una carpeta
+the last load is still settling	la última carga todavía está terminando
+it was made while the game was writing its own save	se hizo mientras el juego guardaba su partida
+this game keeps files in memory, and those cannot be saved yet	este juego guarda archivos en la memoria y esos todavía no se pueden guardar
+32-bit games cannot be saved this way yet	los juegos de 32 bits todavía no se pueden guardar así
+this game's threads take turns, and those cannot be saved yet	este juego funciona de una forma que todavía no se puede guardar
+this game makes code while it runs, and that cannot be saved yet	este juego crea código mientras funciona y eso todavía no se puede guardar
+this game's sound cannot be saved yet	el sonido de este juego todavía no se puede guardar
+this game's sound cannot be put back	el sonido de este juego no se puede recuperar
+the sound did not stop	el sonido no se detuvo
+the GPU did not finish	la gráfica no terminó
+save states are off: turn them on in the settings and start the game again	los estados están apagados: enciéndelos en los ajustes y vuelve a abrir el juego
+this game runs with a code mod, and that cannot be saved yet	este juego usa un mod de código y eso todavía no se puede guardar
+this game draws with Vulkan by itself, and that cannot be saved yet	este juego dibuja con su propio Vulkan y eso todavía no se puede guardar
+this game draws with OpenGL, and that cannot be saved yet	este juego dibuja con OpenGL y eso todavía no se puede guardar
+not while playing with others	no se puede mientras juegas con otras personas
+the phone did not give the game its fixed place in memory: close the app and start the game again	el teléfono no le dio al juego su lugar fijo en la memoria: cierra la app y vuelve a abrir el juego
+part of this game's memory is out of reach	una parte de la memoria del juego no se puede guardar
+it was made at another resolution (x{}, now x{}): set that one first	se hizo con otra resolución (x{}, ahora x{}): pon primero la de antes
+it only loads in the run it was made in: {}	solo se carga antes de cerrar el juego: {}
+the game has not opened its files yet ({}): load once its title screen is there	el juego todavía no abrió sus archivos ({}): carga cuando se vea la pantalla de título
+the game's files are not mounted as they were ({})	los archivos del juego no están como estaban ({})
+{} was opened or closed since: try again after it	se abrió o se cerró algo desde entonces ({}): inténtalo después
+a sound or movie player was opened or closed in between ({} then, {} now)	se abrió o se cerró un sonido o un vídeo entretanto (antes {}, ahora {})
+the game's main thread is not where it was	el juego no está en el mismo sitio que entonces
+the memory of one of the state's threads is in use	una parte de la memoria que necesita el estado está ocupada
+Load	Cargar

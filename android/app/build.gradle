@@ -597,7 +597,7 @@ android {
                 // run time, instead of a compiled-in pair per title - gated here, not on by default, so the per-title path (today's APK) stays available.
                 if (nxGenericHost) {
                     arguments('-DNX_GENERIC_HOST=ON', '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON', "-DNX_LSFG=${nxLsfg ? 'ON' : 'OFF'}", "-DNX_VK_LEGACY=${nxLegacy ? 'ON' : 'OFF'}", *(nxMali ? ['-DNX_VK_MALI=ON'] : []))   // 3DECKER-NX: the Mali engine (only the mali flavor passes it)
-                    targets(*(['nxhost', 'nxlaunch', 'nxadreno', 'hook_impl', 'main_hook'] + nxModLibs + (nxApp == 'peanuts' ? ['nximport'] : [])))
+                    targets(*(['nxhost', 'nxplace', 'nxlaunch', 'nxadreno', 'hook_impl', 'main_hook'] + nxModLibs + (nxApp == 'peanuts' ? ['nximport'] : [])))
                 } else {
                     arguments("-DNX_GAMES=${nxGames.join(',')}", '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON', "-DNX_LSFG=${nxLsfg ? 'ON' : 'OFF'}", "-DNX_VK_LEGACY=${nxLegacy ? 'ON' : 'OFF'}", *(nxMali ? ['-DNX_VK_MALI=ON'] : []))   // 3DECKER-NX: the Mali engine (only the mali flavor passes it)
                     // a host and its shim per game, then the custom GPU drivers' loader and hooks (DM_VK_DRIVER)

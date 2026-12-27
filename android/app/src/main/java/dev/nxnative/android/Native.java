@@ -14,7 +14,9 @@ public final class Native {
     private Native() {}
 
     /** Loads the host of a game this APK runs (Profile). Throws IllegalStateException with a sentence for the user when it has none, or another game's is loaded */
-    static synchronized void load(String titleId) {
+    static void load(String titleId) { load(titleId, false); }
+    /** states: 3DECKER-NX: the host goes to its fixed address (nxplace.c), which save states need; only where the player turned them on */
+    static synchronized void load(String titleId, boolean states) {
         if (titleId.equals(loaded)) return;
         if (loaded != null) throw new IllegalStateException("this process runs the host of " + loaded + ", not " + titleId);
         String why = Profile.missing(titleId, null);
@@ -22,13 +24,16 @@ public final class Native {
         try {
             // PEANUTS: -PnxGenericHost=true builds one libnxhost.so/libnxlaunch.so for every title instead of a pair per title;
             // the title's own data comes from its profile.bin at start (DM_PROFILE_PATH, dm/host/main.c host_preload), not from which library got loaded.
-            if (BuildConfig.NX_GENERIC_HOST) { System.loadLibrary("nxhost"); System.loadLibrary("nxlaunch"); }
+            if (BuildConfig.NX_GENERIC_HOST) { if (states) place(); System.loadLibrary("nxhost"); System.loadLibrary("nxlaunch"); }
             else { System.loadLibrary("nxhost_" + titleId); System.loadLibrary("nxlaunch_" + titleId); }
         } catch (UnsatisfiedLinkError e) {
             throw new IllegalStateException("The host of " + titleId + " cannot be loaded: " + e.getMessage());
         }
         loaded = titleId;
     }
+
+    /** Without it the game runs as always, and the host refuses a state */
+    private static void place() { try { System.loadLibrary("nxplace"); } catch (UnsatisfiedLinkError e) { android.util.Log.w("nxnative", "save states: " + e.getMessage()); } }
 
     /** Starts nxhost_main(args) on a thread with an 8 MB stack after setting env (KEY=VALUE) and sending stdout / stderr to logPath. 0 = started. */
     static native int start(String[] args, String[] env, String logPath, String cwd);
@@ -227,4 +232,9 @@ public final class Native {
     static native String perfStatus();
     /** PEANUTS: a game movie is playing now (hle_movie.c nxhost_movie_playing; the on-screen controls' Fewer controls during movies): 1 or 0, -1 = this host cannot say */
     static native int moviePlaying();
+    /** 3DECKER-NX: save states (hle_savestate.c; SaveStates.java): writes the game as it stands to path, or puts it back. False: why[0] says why, and nothing changed. Off the UI thread */
+    static native boolean stateSave(String path, String[] why);
+    static native boolean stateLoad(String path, String[] why);
+    /** How far the call above is, 0 to 100; -1: none runs, or this host has no save states */
+    static native int stateProgress();
 }

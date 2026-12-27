@@ -1,0 +1,57 @@
+# Save states (experimental)
+
+The whole game as it stands, written to a file and put back, in the same run or in a later one. Android, the standard app only, one game at a time: Game settings › Save states, off by default, which starts the game with `DM_SAVESTATES=1` and loads the host through `nxplace.c`. From SwitchUNative (MIT; NOTICE).
+
+The game is ARM code on the phone's own threads, and much of what it uses is the host's: threads, events, Vulkan images, sound outputs, files. A state holds the game's memory as it is, and each host object that memory refers to as a description from which it is made again.
+
+## What a state holds
+
+| Part | Where | How it comes back |
+|---|---|---|
+| Guest memory: heap, mappings, module data, stacks, an Unreal game's heap, lent blocks and command memory | `hle_savestate.c` | Blocks of 256 KiB in LZ4; a load writes only the pages that differ |
+| The memory map | `hle_svc.c` `dm_ss_map_*` | Mappings undone and made until they match |
+| Threads, waits, events | `hle_thread.c` `dm_ss_threads_*` | Registers and thread block; a wait goes on with the time it had left |
+| Host variables | `DM_SS_KEEP(v)` beside each | Copied |
+| Open files | `hle_fs.c` `dm_ss_fs_*` | Opened again under the same handle |
+| NVN: pools, descriptor pools, program keys and copies, buffer list, queue bindings | `hle_nvn.c` `nvn_ss_*`, `vka_exec.c` | Made again |
+| Images the GPU wrote | `vka_tex.c` `vka_ss_*` | Their texels; every other image is read again from guest memory at its next use |
+| Sound outputs, the audio renderer | `hle_audio.c`, `hle_audren.c` | Opened again with the blocks they still had to play |
+
+The game's save files are never in a state and never written by a load. After a load the game has the memory of the older moment, so its next save writes that progress over the newer one: the launcher says so and copies the save before each load (`SaveStates.java`).
+
+## Fixed addresses (only with the switch)
+
+Pointers are not translated: everything lies at the same address in every run.
+
+| Address | What |
+|---|---|
+| `0x0800000000`-`0x3700000000` | virtual memory pools |
+| `0x3700000000` | command memory and program copies lent by the host |
+| `0x3800000000` | an Unreal game's heap (`hle_ueheap.c`) |
+| `0x3e00000000` | `libnxhost.so` (`nxplace.c`) |
+| `0x3f00000000`, `0x3f80000000` | the game's modules, its NROs |
+| `0x3fc0000000` | lent blocks (`dm_lend`) |
+| `0x3fd0000000`, `0x3ff0000000` | the main thread's stack, thread blocks |
+| `0x4000000000` | guest memory (with or without the switch) |
+
+A state so belongs to one build of the app and one version of the game: the header's host hash and module list are checked first and another build's state is refused.
+
+## Order of a load
+
+1. The header, the parts and, for a state of another run, every block are read and checked.
+2. The host's sound and movie threads leave, every game thread stops where it can be put back, the GPU finishes.
+3. The last checks that need the game to stand. Until here a refusal leaves the game as it was.
+4. The state is put back whole. A failure from here on ends the game with a message in the log.
+
+## Refused, with a message
+
+32-bit games; games whose threads take turns (the core lock); games that use OpenGL or Vulkan themselves; games that make code as they run (JIT) or run code hooks; a co-op room; a paused game; while the game writes its own save; a RAM disk; another resolution scale than the state's; too little storage. The Mali and Legacy apps are built without it (CMake `NX_SAVESTATES`).
+
+A movie, sound decoder or output stream that is open cannot be described (`dm_ss_bound`): such a state loads only in the run that made it. Images with MSAA, sparse images and video images are not kept.
+
+## Adding something
+
+- A `static` in an `hle_*.c` file that changes while the game runs: `DM_SS_KEEP(name)`.
+- Something before a save or after a load: `DM_SS_BEFORE(f)`, `DM_SS_AFTER(f)`.
+- Anything that changes an address, thread or allocation: behind `dm_ss_on()`.
+- Any change to what is written: raise `VER` in `hle_savestate.c`.

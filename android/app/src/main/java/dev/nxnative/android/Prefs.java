@@ -702,6 +702,9 @@ public final class Prefs {
      */
     static boolean ramSaver(Context c, String titleId) { return of(c).getBoolean(gameKey("ram_saver", titleId), LightMode.ramSaver(c)); }   // 3DECKER-NX: Light mode on a 6 GB phone
     static void ramSaver(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("ram_saver", titleId), on).commit(); }
+    /** 3DECKER-NX: Game settings › Save states (per game, off by default, experimental): DM_SAVESTATES=1 and the host at its fixed address (Native.load); SaveStates.java */
+    static boolean saveStates(Context c, String titleId) { return of(c).getBoolean(gameKey("save_states", titleId), false); }
+    static void saveStates(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("save_states", titleId), on).commit(); }
     /** Game settings › Classic render passes (DM_VK_CLASSIC_RP): VkRenderPasses with imageless framebuffers instead of dynamic rendering. Off by default (a GPU loss on Adreno 830 with Turnip, open) */
     static boolean classicPasses(Context c, String titleId) { return of(c).getBoolean(gameKey("vk_classic_rp", titleId), false); }
     static void classicPasses(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("vk_classic_rp", titleId), on).commit(); }

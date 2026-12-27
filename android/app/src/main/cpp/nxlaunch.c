@@ -915,3 +915,20 @@ JNIEXPORT jint JNICALL Java_dev_nxnative_android_Native_moviePlaying(JNIEnv *env
 #pragma weak nxhost_warm_status
 int nxhost_warm_status(void);   // vka_exec.c
 JNIEXPORT jint JNICALL Java_dev_nxnative_android_Native_warmStatus(JNIEnv *env, jclass cls) { (void)env; (void)cls; return nxhost_warm_status ? nxhost_warm_status() : -1; }
+// Save states, from SwitchUNative (MIT) (Native.stateSave / stateLoad / stateProgress; hle_savestate.c)
+#pragma weak nxhost_state_save
+int nxhost_state_save(const char *path, char *msg, int n);
+#pragma weak nxhost_state_load
+int nxhost_state_load(const char *path, char *msg, int n);
+#pragma weak nxhost_state_progress
+int nxhost_state_progress(void);
+static jboolean state_call(JNIEnv *env, int (*f)(const char *, char *, int), jstring path, jobjectArray why) {
+    char msg[256] = ""; int ok = 0; const char *p = path ? (*env)->GetStringUTFChars(env, path, NULL) : NULL;
+    if (!f) snprintf(msg, sizeof msg, "this version has no save states"); else if (p) ok = f(p, msg, sizeof msg);
+    if (p) (*env)->ReleaseStringUTFChars(env, path, p);
+    if (why && (*env)->GetArrayLength(env, why) > 0) { jstring s = (*env)->NewStringUTF(env, msg); if (s) (*env)->SetObjectArrayElement(env, why, 0, s); }
+    return ok ? JNI_TRUE : JNI_FALSE;
+}
+JNIEXPORT jboolean JNICALL Java_dev_nxnative_android_Native_stateSave(JNIEnv *env, jclass cls, jstring path, jobjectArray why) { (void)cls; return state_call(env, nxhost_state_save, path, why); }
+JNIEXPORT jboolean JNICALL Java_dev_nxnative_android_Native_stateLoad(JNIEnv *env, jclass cls, jstring path, jobjectArray why) { (void)cls; return state_call(env, nxhost_state_load, path, why); }
+JNIEXPORT jint JNICALL Java_dev_nxnative_android_Native_stateProgress(JNIEnv *env, jclass cls) { (void)env; (void)cls; return nxhost_state_progress ? nxhost_state_progress() : -1; }

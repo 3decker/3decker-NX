@@ -119,6 +119,11 @@ public final class InGamePanel {
         if (qk != 0) quickRow.value(dev.peanuts.ui.QuickButton.name(qk), false);   // the player's own button for it
         backupRow = new GameMenu.Item("save-up", "Back up the save", false, () -> backup(a));
         rows.add(backupRow);
+        if (SaveStates.on(a, id)) rows.add(new GameMenu.Item("save-state", "Save states", true, () -> {   // 3DECKER-NX: experimental, the game's setting
+            SidePanel open = one();
+            if (open != null) open.close();
+            menu.close(() -> SaveStates.open(a, GameActivity.surface(a)));
+        }));
         // The game's players as tabs, Settings' Button mapping under each controller's; a change applies when the game is back on screen. The menu closes
         // first, as for the other pages, and the return does not pause the game (GameActivity.controllersOpened). Not in a local room: the page over the game
         // would stop this device's game while the others play on
