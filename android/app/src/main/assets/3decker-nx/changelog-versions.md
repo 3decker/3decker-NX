@@ -1,5 +1,22 @@
 # Changelog de 3decker-NX
 
+## 1.8.4 (2026-12-27)
+
+**Resumen:** una versión pequeña, con un tutorial con imágenes y arreglos que pidieron los jugadores.
+
+### Nuevo
+- **Tutorial con imágenes:** paso a paso, cómo agregar tus juegos, prepararlos, jugar e instalar o cambiar el driver de GPU. Está en **Ajustes › Ayuda › Tutorial con imágenes**. La app te avisa una sola vez de que existe. Se abre en tu navegador, en español, inglés o portugués.
+
+### Arreglos (en prueba)
+- **TV con Intercambiar pantallas:** una TV grande conectada por cable ya no se toma por la segunda pantalla del equipo.
+- **Carpeta sin permiso:** si Android ya no deja usar la carpeta de un juego al prepararlo, la app lo dice y explica qué hacer.
+- **Driver que no carga:** si el driver que elegiste no se puede cargar, la app te avisa al abrir el juego.
+- **Portadas de Switch 1:** si falta el archivo original, se usa la portada del juego ya preparado.
+- **Juegos de Switch 2:** al salir ya no debería aparecer un aviso de fallo. Se vio una vez, en The Witcher 3.
+
+### Qué hacer al actualizar
+- Instala el APK encima de la versión que tienes. Tus juegos preparados y tus partidas se mantienen, y no hay que preparar nada otra vez.
+
 ## 1.8.3 (2026-12-25)
 
 🎄 **¡Feliz Navidad y próspero Año Nuevo!** Gracias por jugar con 3decker-NX, por tus reportes y por tus palabras. Te deseamos salud, paz y muchos momentos felices con las personas que quieres.

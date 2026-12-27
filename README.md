@@ -30,7 +30,7 @@
 ## What's new
 
 <!-- news:begin -->
-**1.8.3** (2026-12-25): 🎄 Merry Christmas! Fewer crashes when Switch 1 and Switch 2 games open. The classic consoles save your game every 30 seconds. One tap to use your driver on the other consoles. 8 new game profiles being tested, such as Dragon's Dogma and Mario Strikers, and fixes being tested for crashes and picture in more games.
+**1.8.4** (2026-12-27): A tutorial with pictures, step by step, in Settings › Help and on the web. And fixes being tested: a TV on a cable with Swap screens, missing covers, and clear notices when Android blocks a folder or a driver does not load.
 <!-- news:end -->
 
 <!-- stars:begin -->
@@ -133,15 +133,16 @@ Each APK updates itself only to its own kind. To switch kind, install the other 
 ### Our changes, version by version
 
 <!-- versions:begin -->
+- **1.8.4** (2026-12-27): A tutorial with pictures, step by step, in Settings › Help and on the web. And fixes being tested: a TV on a cable with Swap screens, missing covers, and clear notices when Android blocks a folder or a driver does not load.
 - **1.8.3** (2026-12-25): 🎄 Merry Christmas! Fewer crashes when Switch 1 and Switch 2 games open. The classic consoles save your game every 30 seconds. One tap to use your driver on the other consoles. 8 new game profiles being tested, such as Dragon's Dogma and Mario Strikers, and fixes being tested for crashes and picture in more games.
 - **1.8.2** (2026-12-25): 53 new games being tested: 45 for Switch 1, such as Pikmin 1 and 2, Terraria and Persona 3 Portable, and 8 for Switch 2. The 3DS settings are saved now, and the video memory some Qualcomm drivers left in use is freed. Fixes being tested for games that close, sound that cuts out and games that did not finish preparing.
 - **1.8.1** (2026-12-25): One button clears what a game's preparation left, to start from zero. Pauses are shorter when a Switch 1 game saves, and the app says before preparing if your phone needs another APK. Fixes being tested for games that did not finish preparing, such as Immortals Fenyx Rising and No Man's Sky.
 - **1.8.0** (2026-12-24): NES, Super Nintendo, Sega and PlayStation arrive, with three save states. Ten new Switch 1 profiles the community asked for, still to be tested. Pikmin 3 Deluxe no longer stays black before its title, and the help is organized by problem.
-- **1.7.4** (2026-12-24): Fixes from reports, being tested: Metroid Prime 4 closing, black videos in Streets of Rage 4, preparations that stopped. Four new Switch 1 profiles to try.
 
 <details>
-<summary><b>Older versions (45)</b></summary>
+<summary><b>Older versions (46)</b></summary>
 
+- **1.7.4** (2026-12-24): Fixes from reports, being tested: Metroid Prime 4 closing, black videos in Streets of Rage 4, preparations that stopped. Four new Switch 1 profiles to try.
 - **1.7.3** (2026-12-24): A download about 80 MB smaller and less space used to prepare games. Rita's Rewind 1.0.4 no longer closes at the start. A Memory setting for each game. Nine new Switch 1 profiles to try.
 - **1.7.2** (2026-12-24): Super Mario Maker 2, and four more Switch 1 profiles to try. Mario Kart Arcade GP and GP 2 start. Picture settings for Game Boy, Nintendo DS and Nintendo 64. A warning when a driver is for another GPU.
 - **1.7.1** (2026-12-23): 164 more Switch 1 games to try. Breath of the Wild no longer closes when a shrine ends. Luigi's Mansion 2 HD and Pikmin 3 Deluxe start with little 32-bit memory. Reports no longer show your user name.
