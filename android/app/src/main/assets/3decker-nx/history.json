@@ -2745,6 +2745,23 @@
    "area": "app"
   },
   {
+   "id": "1.8.5-pantallas-tras-dormir",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con \"Cambiar pantallas\" y una segunda pantalla que se apaga al dormir la consola, el juego se quedaba en la otra pantalla al despertar. Ahora debería volver a la suya.",
+    "pt": "Com \"Trocar telas\" e uma segunda tela que se desliga quando o console dorme, o jogo ficava na outra tela ao acordar. Agora deve voltar para a dele.",
+    "en": "With Swap screens and a second screen that goes off when the console sleeps, the game stayed on the other screen after waking. It should now go back to its own."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.5-n64-gatillos",
    "version": "1.8.5",
    "date": "-",

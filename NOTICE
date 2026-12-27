@@ -19,6 +19,7 @@ driver refused memory for them (vka_mem.c alloc_refused, vka_tex.c g_nomem) from
 RGB5A1 textures on a driver without that format (vka_rbswap.h and its uses, dm/host/tests/t_android_rbswap.c) from peanuts-native #4022, GPL-3.0
 Draws into a copied-back compressed target not skipped (vka_psosync.h, vka_draw.c) from peanuts-native #3918, long frames in more parts (dm/gfx/vk_android/vka_exec.c part_draws) from #3958, a game's build variables not passed to the next (ToolEnv.java, PackEngine.java, dm/tools/tests/test_tool_env.py) from #4024, GPL-3.0
 The scratch pool that keeps the blocks a heavy frame needs (vka_sblk.h, vka_dev.c sblk_trim, dm/tools/tests/test_scratch_keep.py) from peanuts-native #3956 and the eviction of many images in one walk (vka_tex.c vka_ids_collect, dm/tools/tests/test_evict_one_walk.py) from #3962 (thehobbit85), GPL-3.0
+Swap screens after the second screen went away in sleep (Companion.java screenBack, dm/tools/tests/test_swap_screens_sleep.py) from peanuts-native #3961 (thehobbit85), GPL-3.0
 The import of games whose compression table has L2 nodes (dm/peanuts/import/nx_nca.c comp_load) from peanuts-native #4026 (91627afe2), GPL-3.0
 Sleeping on repeated waits with a timeout of 0 (dm/host/hle_thread.c and s2/dm/host/hle_thread.c, DM_ZERO_WAIT_SLEEP) after
 nxnative f9e0469b1 by lasscat, under the MIT notice preserved below
