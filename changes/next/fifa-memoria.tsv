@@ -1,0 +1,9 @@
+games	01001C8016B4E000 0100F7B002340000
+area	juego
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Algunos cierres repentinos mientras se juega o en una pantalla de carga: dos partes del juego podían recibir el mismo trozo de memoria a la vez. Pide una actualización rápida del juego, sin rehacer los gráficos. A nosotros no nos pasa, así que cuéntanos si a ti se te arregla.
+pt	Alguns fechamentos repentinos durante o jogo ou numa tela de carregamento: duas partes do jogo podiam receber o mesmo pedaço de memória ao mesmo tempo. Pede uma atualização rápida do jogo, sem refazer os gráficos. Não acontece conosco, então conte para nós se foi resolvido para você.
+en	Some sudden closes while playing or on a loading screen: two parts of the game could be given the same piece of memory at once. It asks for a quick update of the game, with its graphics kept. We have not seen the close ourselves, so please tell us whether it is gone for you.
+source	#1680 #2173 #1654

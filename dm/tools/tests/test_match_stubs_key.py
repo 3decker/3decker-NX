@@ -142,10 +142,10 @@ class Fixes181(Scope):
 
 class SpinShortLock190(Scope):
     """3DECKER-NX 1.9.0's pause for polls behind the short lock form (test_spin_short_lock.py): patch_nso.py and rwspin.c changed for every game, but the rule runs only where a profile
-    names it, so patch_nso.py's bytes from before are kept too, and only Breath of the Wild is written again"""
+    names it, so patch_nso.py's bytes from before are kept too, and only Breath of the Wild is written again. The same for the rule acquire_exclusives of FIFA 23 and FIFA 18"""
     BEFORE, COPIES = '46cf9c178', ('patch_nso.py.64b37d2bf310',)   # 1.8.6
-    MOVED = {'01007EF00011E000'}
-    JVM_SAMPLE = ('01007EF00011E000', '0100152000022000', '0100F2C0115B6000', '0100A8E016236000')
+    MOVED = {'01007EF00011E000', '01001C8016B4E000', '0100F7B002340000'}
+    JVM_SAMPLE = ('01007EF00011E000', '01001C8016B4E000', '0100152000022000', '0100F2C0115B6000', '0100A8E016236000')
 
 
 if __name__ == '__main__':

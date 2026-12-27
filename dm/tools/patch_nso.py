@@ -147,6 +147,7 @@ else:
 #     those modules from there with DM_PATCH_VARIANT=<variant> (loader.c), the launcher's Game settings › Aspect ratio
 #   RULES = {rule name: reason}: the rewriter's rules the profile names, for every build of the game (patches.tsv `rule` rows; unity_tsb, Unity 2018's ThreadedStreamBuffer, runs on every Unity 2018 module anyway: the row asks for its [RED] check;
 #     spin_short_lock, the spin waits' short lock form, runs only where it is named, in patches.py, which is the app's own: a kit's patches.tsv can reach an app without the rule)
+#     acquire_exclusives, every plain exclusive load of main made a load-acquire, likewise
 #   RULE_COUNTS = {rule name: count}: of a `rule <name> <count> <reason>` row, the loads the rule must change in the module it reaches; fewer give a [RED] line naming the shortfall (unity_tsb_red)
 #   BINDING = [{what, now, goal, purpose, why[, blocked or kept][, checked]}]: not read here; each patch's binding now and the loosest it could have (dm/tools/docs_patches.py "Binding", docs/agents/game-patches.md)
 PATCH_FILES = [os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sdk_patches.py')]
@@ -1044,6 +1045,20 @@ def acquire_lock_sites(img, ranges):
 for o in acquire_lock_sites(IMG, CODE_RANGES):
     struct.pack_into('<I', IMG, o, struct.unpack_from('<I', IMG, o)[0] | 0x8000)   # ldxr → ldaxr
     stat('acquire_lock')
+def acquire_exclusives(img, ranges):
+    """3DECKER-NX: offsets of every ldxr (w or x) with a stxr / stlxr of its size to the same address among the 12 words before or after it: a loop's plain exclusive load, which as an ldaxr does
+    the same and only adds ordering. For a module whose lock takes its word in several shapes, a count of the owner's entries among them (EA's EAThread::Futex, inlined all over FIFA's
+    main: ldxr; cbnz <out>; mov; stxr, ldxr; add; stxr, and a spin whose stxr comes first, none followed by a barrier), so no single shape stands for the acquire"""
+    out = []
+    for s, e in ranges:
+        w = struct.unpack_from(f'<{(e - s) // 4}I', img, s)
+        for i, x in enumerate(w):
+            if x & 0xBFFFFC00 == 0x885F7C00 and any(y & 0xBFE07C00 == 0x88007C00 and (y ^ x) & 0x400003E0 == 0 for y in w[max(i - 12, 0):i + 13]): out.append(s + 4 * i)
+    return out
+if NAME == 'main' and 'acquire_exclusives' in PATCHES['RULES']:   # only where the profile's patches.py names it: no other game's bytes change
+    for o in acquire_exclusives(IMG, CODE_RANGES):
+        struct.pack_into('<I', IMG, o, struct.unpack_from('<I', IMG, o)[0] | 0x8000)   # ldxr → ldaxr
+        stat('acquire_exclusives')
 # Unity 2018's ThreadedStreamBuffer, the ring buffer every Unity worker thread is fed through (UnityGfxDeviceWorker, BatchDeleteObjects, ...), wakes a sleeping side with a
 # Dekker handshake on two words: one side stores its word with a store-release (stlr) and then loads the other side's with a plain ldr. AArch64 lets that plain load complete
 # before the store is visible, so both sides can read the old value and neither wakes the other (Pokémon Mystery Dungeon DX on the AYN Thor, FINAL FANTASY CRYSTAL CHRONICLES

@@ -66,3 +66,18 @@ With 6-minute halves, 6.25 match minutes take 50 s at full speed.
 - **Replays, celebrations, training, the goalkeeper's camera and similar close-up views: the players are not visible, on Qualcomm's driver 0676.53 (Retroid Pocket 6) only.** Turnip, and Qualcomm's `1a285a84ae` on the Odin 2, show them. They are drawn (with the pitch's pixel shaders skipped through `DM_VK_SKIP_FS`, every player shows, textured), but the pitch, drawn after them in the next render pass on the same targets with the same less-or-equal test, covers them. In a normal match the passes come in the same order and the players show, so the players' depth in these camera modes is wrong or lost there. Not yet found which part of that driver's handling of these passes does it.
 - Not run: handheld mode (720p), an update, a companion, the Mac, penalty and free-kick cameras, a frame rate cap. Rain was seen only on the Retroid Pocket 6.
 - `nvnCommandBufferSetSubpixelPrecisionBias` and `nvnQueueGetTotal*MemoryUsed` / `nvnQueueResetMemoryUsageCounts` are unimplemented (red lines, no visible effect).
+
+## 3decker-NX: two threads get the same block (being tested)
+
+Players' reports #1680 and #2173 (FIFA 23, Adreno 610 and 644: `main+0xf998`) and #1654 (FIFA 18, Xclipse 940:
+`main+0xeffc`): a write to 0 on purpose, the small block allocator's own check. The next free block it read was not
+an address but text (`NAME0`, `FILE_PAT`): the block had already been handed out and written.
+
+- **Cause (from the code and the three register dumps):** the allocator's lock is `EAThread::Futex`, inlined. It takes its
+  word with `ldxr; cbnz <out>; mov; stxr` (or `ldxr; add; stxr`) and no barrier after it, so the reads of the free
+  list may be done before the lock is held, and two threads take the same block. The rewriter already repairs the
+  shorter form of this lock everywhere (`acquire_lock_sites`), but not this one.
+- **Fix:** `patches.py` names the rule `acquire_exclusives`: every plain exclusive load of `main` with its store near
+  becomes a load-acquire (FIFA 23 1.0.3: 10,343 of 10,377). It only adds ordering. The game asks for a quick update; its shaders are kept.
+- **Open:** not seen here (the crash never came on the Galaxy Z Fold6), so the players' next reports decide.
+  #1899 and #1960 (a jump to a wild address on the main thread) may be the same damage or something else.
