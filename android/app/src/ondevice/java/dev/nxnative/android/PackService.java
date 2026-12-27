@@ -754,6 +754,9 @@ public final class PackService extends Service {
                 dev.peanuts.build.Kits.place(this, PackNative.repo(), j.titleId());   // PEANUTS: a remote APK's build kit, over the game's folder of the unpacked tools
             }
             if (!engine.simulated()) PackNative.game(j.titleId());   // 3DECKER-NX: its tables, before any step (a full storage is said here, not in the middle of one)
+            // 3DECKER-NX: the app's own tables again after a dump of another version took their place, unless this job goes on from that dump's split
+            if (!engine.simulated() && !(j.splitComplete() && ShaderLibs.outsideTables(PackNative.game(j.titleId()), j.version()))
+                    && ShaderLibs.restoreShipped(PackNative.game(j.titleId()))) stepLog(j, "the app's own shader tables of " + j.titleId() + " are back in place");
             // 3DECKER-NX: a game with no NVN shaders, no shader tables and no guest Vulkan path (ShaderLibs.noShaderTables; Minecraft, #304): its rewrite and split took
             // minutes, then the shaders step stopped with "Tap Retry" (no list to compare the dump with), and a pack without a library would not play. One sentence
             // instead, before the rewrite, and no Retry (FIX_NONE). After Kits.place: a build kit may bring the tables
@@ -1321,8 +1324,8 @@ public final class PackService extends Service {
                 if (empty != null) return empty;
                 // PEANUTS end
                 // 3DECKER-NX: before the comparison, which Try anyway leaves out: vk_android_build.py reads the profile's map either way
-                if (!engine.simulated() && ShaderLibs.adoptSplitTables(PackNative.game(j.titleId()), split))
-                    Log.i(TAG, "shaders: the profile " + j.titleId() + " has no shader tables of its own; this dump's split tables are taken as its own");
+                if (!engine.simulated() && ShaderLibs.adoptSplitTables(PackNative.game(j.titleId()), split, j.version()))
+                    Log.i(TAG, "shaders: the profile " + j.titleId() + " has no shader tables for this version of the game; this dump's split tables are taken as its own");
                 String bad = j.tryAnyway() ? null : splitMatchesProfile(j, split);
                 if (bad != null) return bad;
                 tool = engine.simulated() ? "dm/gfx/tools/vk_android_build.py" : "dm/peanuts/reuse/steady_shaders.py";   // 3DECKER-NX: shader_reuse.py in less memory (report 1084) // PEANUTS: vk_android_build.py run by a wrapper that keeps the older library's shaders whose translation is the same (issue #120)

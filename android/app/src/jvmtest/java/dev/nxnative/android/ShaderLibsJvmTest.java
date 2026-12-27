@@ -109,6 +109,20 @@ public final class ShaderLibsJvmTest {
             case "nonvn":
                 System.out.println("nonvn " + ShaderLibs.noNvnShaders(new File(a[1])));
                 break;
+            case "adoptversion":   // 3DECKER-NX: adoptversion <profile dir> <split dir> <version> → "adopt true|false" (ShaderLibs.adoptSplitTables with the dump's version)
+                try {
+                    System.out.println("adopt " + ShaderLibs.adoptSplitTables(new File(a[1]), new File(a[2]), Long.parseLong(a[3])));
+                } catch (java.io.IOException e) {
+                    System.out.println("failed: " + e.getMessage());
+                }
+                break;
+            case "restore":   // 3DECKER-NX: restore <profile dir> → "restore true|false" (ShaderLibs.restoreShipped)
+                try {
+                    System.out.println("restore " + ShaderLibs.restoreShipped(new File(a[1])));
+                } catch (java.io.IOException e) {
+                    System.out.println("failed: " + e.getMessage());
+                }
+                break;
             case "adopt":   // 3DECKER-NX: adopt <profile dir> <split dir> → "adopt true|false" (ShaderLibs.adoptSplitTables)
                 try {
                     System.out.println("adopt " + ShaderLibs.adoptSplitTables(new File(a[1]), new File(a[2])));

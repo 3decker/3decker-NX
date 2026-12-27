@@ -64,16 +64,17 @@ GUEST_VULKAN_ONLY = 'draws with its own Vulkan shaders, which this app passes to
 
 def guest_vulkan_main(g, main_id):
     """The main build a guest_vulkan row names (None without the row). Error when the row is not one build, or when main_id (the main being packed) is
-    another build: the error names the version of the profile's build row with that main"""
+    another build: the error names the version of the profile's build row with that main. 3DECKER-NX: the row may name several builds, ',' between them (a game
+    that gained a version: MARVEL Cosmic Invasion 1.0.1 and 1.10); then the one packed"""
     vk = g.values('guest_vulkan')   # SPIR-V from RomFS files (Hades): the main build alone identifies the guest Vulkan build
     if not vk: return None
     if len(vk) != 1 or len(vk[0]) != 1 or not vk[0][0]: raise Error('guest_vulkan does not name one main build')
-    want = vk[0][0]
-    if main_id != want:
-        vers = [f'{b["display"]} ({v})' for v, b in g.builds().items() if b.get('main') == want]
-        raise Error(f'{g.get("name", "this game")} {GUEST_VULKAN_ONLY} version {" or ".join(vers) or "of main build " + want}; '
+    want = vk[0][0].split(',')
+    if main_id not in want:
+        vers = [f'{b["display"]} ({v})' for v, b in g.builds().items() if b.get('main') in want]
+        raise Error(f'{g.get("name", "this game")} {GUEST_VULKAN_ONLY} version {" or ".join(vers) or "of main build " + " or ".join(want)}; '
                     f'the main build packed here is {main_id or "none"}, so this version cannot be played: build the game with that version')
-    return want
+    return main_id
 # PEANUTS end
 
 
@@ -256,6 +257,21 @@ def build_rows(b):
 def part(h, name, b): h.update(name.encode() + b'\0' + b)
 
 
+def rows_since(old, new, name, bid):
+    """3DECKER-NX: whether game.tsv bytes new only add build rows to old, and old already registers this module's build: every row of build_rows(old) is in
+    build_rows(new), in its order, the others are build rows, and one of old's names bid for the module. patch_nso.py reads the build rows of a registered build only
+    to know that it is one (own; the other builds' cuts go to a <module>.match.tsv that it does not write then), so the rewrite made with old is the one made with new:
+    a game that gains a version (Stray 1.6.0 beside 1.0.0) does not ask the players of the version it had to prepare again"""
+    if not bid: return False
+    a, b = build_rows(old).splitlines(), build_rows(new).splitlines()
+    at, added = 0, []
+    for r in b:
+        if at < len(a) and r == a[at]: at += 1
+        else: added.append(r)
+    want = f'{name}={bid}'.encode()
+    return at == len(a) and bool(added) and all(r.startswith(b'build\t') for r in added) and any(r.startswith(b'build\t') and want in r.split(b'\t')[3:] for r in a)
+
+
 def rewrite_key(src, g):
     """The key a module rewritten now carries (the current formula, the current rewriter files)"""
     return rewrite_keys(src, g)[0]
@@ -329,7 +345,8 @@ def rewrite_keys(src, g, pack=None):
     """Every key that counts as the current rewriter's, rewrite_key's first: for the current REWRITER files and each with earlier equivalent bytes (EQUIV) in
     their place, the current key (ROWS), then the v1 key with the profile's game.tsv, then the v1 key with pack/game.tsv when pack names a pack folder that has
     one whose build rows are the profile's (the same rule as the launcher's RewriteKey.keys). Also each with an sdk_patches.py of the time its rows were in it, and
-    no SDK_ROWS, while the module's rows are that copy's (sdk_legacy)"""
+    no SDK_ROWS, while the module's rows are that copy's (sdk_legacy). 3DECKER-NX: and all of these with the pack's game.tsv in place of the profile's when
+    the profile only gained other builds since (rows_since)"""
     eq, legacy = equiv_files(), sdk_legacy()
     files = {f: [(REPO / 'dm/tools' / f).read_bytes()] + eq.get(f, []) for f in REWRITER}
     variants = [([], None)]   # (files, the legacy sdk_patches.py's index in legacy, None for none: such a key has no SDK_ROWS)
@@ -341,6 +358,15 @@ def rewrite_keys(src, g, pack=None):
             v = [(f, lb if f == SDK_CODE else shas[f].get(s.get(f, ''))) for f in REWRITER]
             if all(b is not None for _, b in v): variants.append((v, i))
     mod, gt = src.read_bytes(), (g.dir / 'game.tsv').read_bytes()
+    pg = pack / 'game.tsv' if pack is not None else None
+    pb = pg.read_bytes() if pg is not None and pg.is_file() else None
+    out = keys_with(src, g, variants, legacy, mod, gt, pb)
+    if pb is not None and rows_since(pb, gt, src.name, module_build_id(mod[:0x60])): out += [k for k in keys_with(src, g, variants, legacy, mod, pb, None) if k not in out]
+    return out
+
+
+def keys_with(src, g, variants, legacy, mod, gt, pb):
+    """rewrite_keys for one game.tsv (gt: its bytes) over the rewriter's variants; pb: the pack's copy, or None"""
     if SDK_CODE in REWRITER:
         builds = sdk_builds(src.name, module_build_id(mod[:0x60]), gt)
         data = REPO / 'dm/tools' / SDK_DATA
@@ -357,8 +383,7 @@ def rewrite_keys(src, g, pack=None):
         for h, old in hs:
             if old is None: part(h, SDK_ROWS, rows)
     tails = [(ROWS, build_rows(gt)), ('game.tsv', gt)]
-    pg = pack / 'game.tsv' if pack is not None else None
-    if pg is not None and pg.is_file() and (pb := pg.read_bytes()) != gt and build_rows(pb) == build_rows(gt): tails.append(('game.tsv', pb))
+    if pb is not None and pb != gt and build_rows(pb) == build_rows(gt): tails.append(('game.tsv', pb))
     out = []
     for name, b in tails:
         for h, _ in hs:
@@ -1129,6 +1154,24 @@ def library_current(lib_dir, g):
     return (lib_dir / VK_LIB).is_file() and st.get('game') == g.id and st.get('inputs') == dmsh_chain.inputs(g)
 
 
+def library_from_dump(lib_dir, g):
+    """3DECKER-NX: True when lib_dir holds this game's library and it was made from the shader tables of its own dump, not the profile's: the profile ships none, or
+    the pack the library is in says so (pack.tsv's shader_tables row, from_dump_tables). Those tables are gone after an app update, and a pack step that only redoes
+    the code found "no current shader library". The launcher's rule: Pack.libraryProblem"""
+    st = lib_stamp(lib_dir)
+    if not (lib_dir / VK_LIB).is_file() or st.get('game') != g.id or not st.get('inputs'): return False
+    if not (g.dir / 'shader_map.tsv').is_file(): return True
+    pt = lib_dir.parent.parent / 'pack.tsv'   # <pack>/shaders/v-<V>
+    return pt.is_file() and 'shader_tables\tdump' in pt.read_text(encoding='utf-8').splitlines()
+
+
+def from_dump_tables(lib, g):
+    """3DECKER-NX: whether the library just packed (its cache folder) is of the dump's own tables: the phone put them in the profile's place because the dump is of a
+    version the profile's were not made from (ShaderLibs.adoptSplitTables, its two marks), or library_from_dump"""
+    if not (g.dir / 'shader_map.tsv').is_file(): return False   # a profile that ships none: the launcher knows it (Pack.libraryProblem, "dump:")
+    return (g.dir / 'shader_tables_adopted').is_file() and (g.dir / 'shader_tables_shipped').is_dir() if library_current(lib, g) else library_from_dump(lib, g)
+
+
 # PEANUTS: the split package a library was built from (#670). The library's own stamp (inputs.tsv) names the profile's inputs only, so a package that changed
 # under the same profile (shaders captured from a run added to it, a split of another dump) left a library that was called current and packed without them.
 # The package's digest goes in a file beside the library in the cache (not in the library, whose files are the chain's), and a library is taken only with it.
@@ -1351,7 +1394,7 @@ def pack_shaders(a, g, work, out, vdir, parts=None, aoc=()):
     dst = out / 'shaders' / name
     stage('checking the saved shaders')  # PEANUTS: build text in the player's words (0.1.8)
     pkg = (a.shader_pkg or work / 'android-shaders' / 'pkg').resolve()
-    current = library_current(lib, g)
+    current = library_current(lib, g) or a.in_process and library_from_dump(lib, g)   # 3DECKER-NX: from_dump
     if current and not package_current(lib, pkg):   # PEANUTS: the profile's inputs are the same, the package is not (#670)
         print(f'shaders: {lib} was built from another shader package than {pkg}: building it again', flush=True); current = False
     if not current:
@@ -1699,6 +1742,7 @@ def main():
         # PEANUTS(upstream-candidate): pass DLC RomFS directories for program 0 as well as program n > 0 (e.g. Snowdrop DLC .sdfdata shader slices)
         guest_vk = verified_guest_bank(g, out, ids.get('main'))  # PEANUTS: verify before omitting the NVN translation.
         shaders = None if guest_vk or a.no_shaders else pack_shaders(a, g, work, out, vdir, (conorig, exe) if a.program else (romfs, exe), indexed_aoc(dlc, app))
+        own_tables = shaders is not None and from_dump_tables((a.shader_cache or work / 'android-shaders' / 'lib').resolve() / shaders.parent.name, g)   # 3DECKER-NX
         scenes = scene_overlays(g, romfs, out)
         ready = variant_overlays(g, romfs, out, ids)   # PEANUTS: complete variants and their game data (pack.tsv variant rows)
         ui = ui_overlay(g, romfs, out)
@@ -1712,7 +1756,7 @@ def main():
                 # program n > 0: which program it is, the application (its save and add-ons), and each program index's RomFS (DM_ROMFS_PROGRAM_<i>: 0 is the game's, "conorig")
                 *([('program', str(a.program)), ('application', f'{app0:016X}'), ('romfs_program', f'0\t{rel(conorig)}'), ('romfs_program', f'{a.program}\t{rel(romfs)}')] if a.program else []),
                 *([('program', str(nup_program)), ('application', f'{app0:016X}'), ('romfs_program', f'{nup_program}\t{rel(romfs)}')] if nup_program else []),   # PEANUTS: a .nup of program N: its save and add-ons are the application's
-                *([('shaders', shaders.relative_to(out).as_posix())] if shaders else []), *[('scene_res', f'{n}\t{p}') for n, p in scenes], *[('variant', f'{v}\t{p}') for v, p in ready], *([('ui_shape', ui)] if ui else []), ('packer', commit()), *([('made_by', a.made_by)] if a.made_by else []), *contract_rows(out, mods, shaders)]   # PEANUTS: variant rows
+                *([('shaders', shaders.relative_to(out).as_posix())] if shaders else []), *([('shader_tables', 'dump')] if own_tables else []), *[('scene_res', f'{n}\t{p}') for n, p in scenes], *[('variant', f'{v}\t{p}') for v, p in ready], *([('ui_shape', ui)] if ui else []), ('packer', commit()), *([('made_by', a.made_by)] if a.made_by else []), *contract_rows(out, mods, shaders)]   # PEANUTS: variant rows
         stage('listing the build\'s files')
         tmp = out / 'pack.tsv.partial'
         write_lf(tmp, ''.join(f'{k}\t{v}\n' for k, v in rows)); os.replace(tmp, out / 'pack.tsv')

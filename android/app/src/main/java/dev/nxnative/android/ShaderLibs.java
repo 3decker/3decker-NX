@@ -460,11 +460,75 @@ final class ShaderLibs {
         if (map.isFile() && !marker.isFile() || noNvnShaders(profile) || !new File(split, "shader_map.tsv").isFile()) return false;
         Files.write(marker.toPath(), "the shader tables of this folder are a dump's split tables (ShaderLibs.adoptSplitTables)\n".getBytes(StandardCharsets.UTF_8));
         Files.deleteIfExists(map.toPath());
-        for (String t : new String[] {"shader_facts.tsv", "shader_pairs.tsv", "pso_pairs.tsv", "shader_map.tsv"}) {
+        for (String t : SPLIT_TABLES) {
             File from = new File(split, t), to = new File(profile, t);
             if (from.isFile()) Files.copy(from.toPath(), to.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             else Files.deleteIfExists(to.toPath());
         }
+        return true;
+    }
+
+    /** The tables of a dump's split that {@link #adoptSplitTables} takes, the map last */
+    private static final String[] SPLIT_TABLES = {"shader_facts.tsv", "shader_pairs.tsv", "pso_pairs.tsv", "shader_map.tsv"};
+
+    /** Where the app's own tables wait while the profile folder holds the tables of a dump of another version ({@link #adoptSplitTables(File, File, long)}) */
+    static final String SHIPPED = "shader_tables_shipped";
+
+    /** Whether version is a build the profile registers but its shader tables were not made from (game.tsv: a build row, and a shader_versions without it) */
+    static boolean outsideTables(File profile, long version) {
+        List<String> listed = shaderVersions(profile);
+        if (listed.isEmpty() || listed.contains("v" + version)) return false;
+        try {
+            for (String l : Files.readAllLines(new File(profile, "game.tsv").toPath(), StandardCharsets.UTF_8)) {
+                String[] c = l.split("\t", 3);
+                if (c.length > 1 && c[0].trim().equals("build") && c[1].trim().equals("v" + version)) return true;
+            }
+        } catch (IOException e) { /* not readable: not known */ }
+        return false;
+    }
+
+    /**
+     * The same for a game that has its own tables, made from other versions of it than the dump's ({@link #outsideTables}): a newer update has shaders of its own, so
+     * the comparison refused the dump and Try anyway built the older version's list. When the split's map is not the profile's, the profile's tables are set aside
+     * ({@link #SHIPPED}) and the dump's take their place; {@link #restoreShipped} brings them back for a dump they were made from, whose players notice nothing.
+     * Not for a profile with a selected set or with shaders the game makes at run time: their lists are no split's
+     */
+    static boolean adoptSplitTables(File profile, File split, long version) throws IOException {
+        File map = new File(profile, "shader_map.tsv"), found = new File(split, "shader_map.tsv");
+        if (map.isFile() && !new File(profile, ADOPTED).isFile() && found.isFile() && !noNvnShaders(profile) && outsideTables(profile, version)
+                && !new File(profile, SELECTED).isFile() && !sameRows(map, found) && !runtimeRows(map)) {
+            File kept = new File(profile, SHIPPED), tmp = new File(profile, SHIPPED + ".tmp");
+            if (!kept.isDirectory()) {
+                deleteTree(tmp);
+                if (!tmp.mkdirs()) throw new IOException("cannot make " + tmp);
+                for (String t : SPLIT_TABLES) if (new File(profile, t).isFile()) Files.copy(new File(profile, t).toPath(), new File(tmp, t).toPath());
+                if (!tmp.renameTo(kept)) throw new IOException("cannot rename " + tmp + " to " + kept);
+            }
+            Files.delete(map.toPath());
+        }
+        return adoptSplitTables(profile, split);
+    }
+
+    /** Whether a shader_map.tsv has a shader the game compiles at run time (a /glslc_capture/ source), which no split finds */
+    private static boolean runtimeRows(File map) throws IOException {
+        try (BufferedReader r = rows(map)) {
+            for (String l; (l = row(r)) != null; ) if (l.contains("\t/glslc_capture/")) return true;
+        }
+        return false;
+    }
+
+    /** The app's own tables back in the profile folder when a dump's took their place; the copy goes last, so a stop half-way does it again. true when it did */
+    static boolean restoreShipped(File profile) throws IOException {
+        File kept = new File(profile, SHIPPED);
+        if (!kept.isDirectory()) return false;
+        Files.deleteIfExists(new File(profile, "shader_map.tsv").toPath());
+        for (String t : SPLIT_TABLES) {
+            File from = new File(kept, t), to = new File(profile, t);
+            if (from.isFile()) Files.copy(from.toPath(), to.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            else Files.deleteIfExists(to.toPath());
+        }
+        Files.deleteIfExists(new File(profile, ADOPTED).toPath());
+        deleteTree(kept);
         return true;
     }
     // 3DECKER-NX end

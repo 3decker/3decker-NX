@@ -85,6 +85,7 @@ public final class PackFindJvmTest {
         guestShaders(new File(t, "guest"));
         guestRomfs(new File(t, "guest-romfs"));   // PEANUTS: guest_vulkan: the main build is the check   // PEANUTS: no stale NVN fallback for a corrupt direct Vulkan pack.
         keptKit(new File(t, "kept-kit"));
+        dumpTables(new File(t, "dump-tables"));   // 3DECKER-NX
         scan(repo, new File(t, "scan"));
         System.out.println("ok " + n);
     }
@@ -119,6 +120,19 @@ public final class PackFindJvmTest {
         check(Pack.playableLibrary(dir, id) == null && Pack.legacyLibrary(dir, id) == null, "no NVN fallback");
         write(main, "ab");
         check(Pack.libraryProblem(dir, id) != null, "short bank");
+    }
+
+    // 3DECKER-NX: a library of other inputs counts when the pack says it is of its own dump's shader tables (pack.tsv shader_tables dump), for this game only
+    static void dumpTables(File dir) throws IOException {
+        String cur = BuildConfig.NX_DMSH_VK_CHAIN;
+        pack(dir, DKB, "aa", cur);
+        File lib = new File(dir, "shaders/v-" + cur + "/dmsh_vk.lib"), stamp = new File(lib.getParentFile(), "inputs.tsv"), meta = new File(dir, "pack.tsv");
+        write(stamp, "game\t" + DKB + "\ninputs\t0123456789ab\n");
+        check(Pack.libraryProblem(dir, DKB) != null && !Pack.fromDumpTables(dir, DKB), "other shader tables");
+        write(meta, Files.readString(meta.toPath()) + "shader_tables\tdump\n");
+        check(Pack.libraryProblem(dir, DKB) == null && Pack.fromDumpTables(dir, DKB), "its own dump's shader tables");
+        write(stamp, "game\t0100000000010000\ninputs\t0123456789ab\n");
+        check(Pack.libraryProblem(dir, DKB) != null, "another game's library");
     }
 
     // PEANUTS: a guest_vulkan profile (Hades: SPIR-V in the RomFS): this main build only, never an NVN library

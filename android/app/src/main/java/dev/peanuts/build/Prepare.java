@@ -490,6 +490,7 @@ final class Prepare {
         if (PackNote.without(pack) != null) return false;   // the player's explicit choice to build without add-on content
         File library = new File(pack, "shaders/v-" + dev.nxnative.android.BuildConfig.NX_DMSH_VK_CHAIN + "/dmsh_vk.lib");
         if (!library.isFile()) return false;   // the normal version check already rebuilds it
+        if (Upstream.packFromDumpTables(pack, titleId)) return false;   // 3DECKER-NX: made from its own dump's shader tables, not the app's: nothing to compare it with
         try {
             Object p = Upstream.packRead(pack);
             java.util.List<String> builds = Upstream.packBuilds(p);

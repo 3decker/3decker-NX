@@ -22,6 +22,7 @@ public final class Pack {
     final String shadersRel;   // the shader library's path in the pack (its "shaders" row), null when the pack has none
     public final boolean simulated;   // made by the on-device flow's simulated engine (FakeEngine): a placeholder, never started
     final Map<Integer, String> aoc = new LinkedHashMap<>();   // DLC index → its RomFS folder inside the game folder (a .nup game: <name>.nup:addon/<tid>/romfs beside it)
+    final boolean fromDump;   // 3DECKER-NX: its shader_tables row says dump (fromDumpTables)
     final String[] modules;   // the profile's modules, rewritten in the pack
     public final List<String> builds;   // "main=<build ID>" rows: the NSO builds the code was rewritten from (PackCheck.build)
     final String packer;   // the commit of the tools that made it ("" when not recorded)
@@ -67,6 +68,7 @@ public final class Pack {
         List<String> sh = rows.get("shaders");
         shadersRel = sh == null || sh.isEmpty() || sh.get(0).isEmpty() ? null : sh.get(0);
         simulated = rows.containsKey("simulated");
+        fromDump = rows.getOrDefault("shader_tables", List.of()).contains("dump");
         for (String v : rows.getOrDefault("aoc", List.of())) {
             String[] c = v.split("\t", 2);
             if (c.length == 2) aoc.put(Integer.parseInt(c[0]), c[1]);
@@ -210,7 +212,7 @@ public final class Pack {
             Pack pack = read(dir);
             if (bank.length == 2 && bank[0].equals("vulkan")) {   // PEANUTS: guest_vulkan (Hades): the game reads its SPIR-V from the RomFS; the identity is the whole check
                 if (!pack.titleId.equals(prof.titleId) || !java.util.Arrays.asList(pack.modules).contains("main")
-                        || !bank[1].equals(BuildCheck.builds(pack).get("main")) || pack.program != Profile.program(prof.titleId))
+                        || !java.util.Arrays.asList(bank[1].split(",")).contains(BuildCheck.builds(pack).get("main")) || pack.program != Profile.program(prof.titleId))   // 3DECKER-NX: one of its main builds
                     return "This pack is not for the registered guest Vulkan build.";
                 return null;
             }
@@ -282,6 +284,17 @@ public final class Pack {
         return false;
     }
 
+    /**
+     * 3DECKER-NX: whether the pack's library was made from its own dump's shader tables (pack.tsv's shader_tables row, pack_android.py from_dump_tables): the dump was
+     * of a version the app's tables were not made from (ShaderLibs.adoptSplitTables), so those say nothing about the library
+     */
+    public static boolean fromDumpTables(File dir, String titleId) {
+        try {
+            Pack k = read(dir);
+            return k.fromDump && k.titleId.equalsIgnoreCase(titleId);
+        } catch (IOException | RuntimeException e) { return false; }
+    }
+
     /** Why the game (titleId) would draw nothing with this pack folder, in one sentence; null when it has this APK's shader library built from that game's profile */
     public static String libraryProblem(File dir, String titleId) {
         Profile prof = Profile.of(titleId);
@@ -313,6 +326,8 @@ public final class Pack {
             // current when its stamp names this game
             if (inputs.startsWith(ShaderLibs.FROM_DUMP) && st.get("inputs") != null && !st.get("inputs").isEmpty()
                     && (st.get("game") == null || titleId.equalsIgnoreCase(st.get("game")))) return null;
+            // 3DECKER-NX: the same for a pack whose library is of its own dump's tables (another version of the game than the app's)
+            if (st.get("inputs") != null && !st.get("inputs").isEmpty() && (st.get("game") == null || titleId.equalsIgnoreCase(st.get("game"))) && fromDumpTables(dir, titleId)) return null;
             return "The pack's shader library was built from other shader tables (inputs " + st.get("inputs") + ") than " + (kit != null ? "its build kit's" : "this app's")
                     + " (" + inputs + "): its shaders need making again.";
         }

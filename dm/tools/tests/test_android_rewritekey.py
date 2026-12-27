@@ -224,6 +224,21 @@ class Formula(Tree):
         self.assertEqual((self.pack / 'main.patched.bin').read_bytes(), b'code')   # kept: no rewrite ran
         self.assertEqual((self.pack / 'main.android.key').read_text(encoding='utf-8').strip(), pack_android.rewrite_key(self.mod, g))
 
+    def test_a_version_added_beside_the_packs(self):   # 3DECKER-NX: the profile gained build rows and the pack's build was registered before: the same rewrite
+        bid, other = '11' * 16, '22' * 16
+        self.mod.write_bytes(nso(bid))
+        old = PROFILE.replace('main=aa', f'main={bid}'); row = f'build\tv2\t1.0.1\tmain={other}\tsdk=bb\n'
+        for new, ok in ((old + row, True), (row + old, True), (old.replace('1.0.0', '1.0.9') + row, False), (row, False), (old + row + 'fps_decouple\tsead\n', False)):
+            (self.gdir / 'game.tsv').write_text(new, encoding='utf-8', newline='')
+            for v1 in (False, True):
+                k = key_with(self.tree, self.cur, self.mod, self.gdir, old.encode(), v1=v1)
+                self.assertEqual(self.accepted(k, old), (ok, ok), (new, v1))
+                self.assertEqual(self.accepted(k, None), (False, False), 'no copy to compare with')
+        (self.gdir / 'game.tsv').write_text(old + row, encoding='utf-8', newline='')
+        gone = PROFILE + row.replace(other, 'cc')   # the pack's rows did not name this module's build: it was made by matching, which reads the other rows
+        (self.gdir / 'game.tsv').write_text(gone, encoding='utf-8', newline='')
+        self.assertEqual(self.accepted(key_with(self.tree, self.cur, self.mod, self.gdir, PROFILE.encode()), PROFILE), (False, False))
+
     def test_upgrade_leaves_other_keys(self):
         (self.pack / 'main.android.key').write_text('other target=android\n', encoding='utf-8', newline='')
         pack_android.upgrade_keys({'main': self.mod}, self.pack, types.SimpleNamespace(dir=self.gdir, id=GAME))

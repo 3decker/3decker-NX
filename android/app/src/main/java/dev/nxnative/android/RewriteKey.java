@@ -87,6 +87,29 @@ final class RewriteKey {
     }
 
     /**
+     * 3DECKER-NX: whether game.tsv only gained build rows since the pack's copy, which already registers this module's build (pack_android.py rows_since says why the
+     * rewrite is then the same): a game that gains a version does not ask the players of the version it had to prepare again
+     */
+    static boolean rowsSince(byte[] old, byte[] now, String module, String id) {
+        if (id == null) return false;
+        String[] a = lines(buildRows(old)), b = lines(buildRows(now));
+        int at = 0, added = 0;
+        for (String r : b) {
+            if (at < a.length && r.equals(a[at])) { at++; continue; }
+            if (!r.startsWith("build\t")) return false;
+            added++;
+        }
+        if (at < a.length || added == 0) return false;
+        for (String r : a) {
+            String[] c = r.split("\t", -1);
+            if (c[0].equals("build") && c.length > 3 && Arrays.asList(c).subList(3, c.length).contains(module + "=" + id)) return true;
+        }
+        return false;
+    }
+
+    private static String[] lines(byte[] rows) { return rows.length == 0 ? new String[0] : new String(rows, StandardCharsets.ISO_8859_1).split("\n"); }
+
+    /**
      * The tools a remote APK's key is made with: the game's folder as Kits.place leaves it for the packer. Its code (.py) stays the APK's; every other file of
      * the folder (game.tsv, patches.tsv) is the kit's, and a file the kit lacks is not there, whatever tools holds. kit: the kit's files by path (gameDir...);
      * the packer hashed the placed folder (pack_android.py rewrite_keys reads g.dir), so the launcher must hash the same bytes or the pack shows stale forever
@@ -130,6 +153,7 @@ final class RewriteKey {
     /**
      * Every key that counts as the current rewriter's, its own first. tools: the APK's tools by path (dm/tools/&lt;file&gt;, dm/tools/rewriter_equiv/&lt;file&gt;.&lt;commit&gt;,
      * &lt;gameDir&gt;patches.py, patches.tsv and game.tsv); packGameTsv: the pack's copy of game.tsv, or null; the module is read once for all of them.
+     * 3DECKER-NX: also with the pack's game.tsv in place of the profile's when the profile only gained other builds since ({@link #rowsSince}).
      */
     static List<String> keys(Map<String, byte[]> tools, String[] rewriter, String gameDir, String module, Module nso, byte[] packGameTsv) throws IOException {
         Map<String, byte[]> sorted = new java.util.TreeMap<>(tools);
@@ -194,8 +218,24 @@ final class RewriteKey {
         if (pt != null) part(all, "patches.tsv", pt);
         byte[] gt = tools.get(gameDir + "game.tsv");
         if (gt == null) throw new IOException("the APK's tools have no " + gameDir + "game.tsv");
+        String id = buildId(head.bytes());
+        List<String> out = keysWith(tools, module, id, copies(hs), legacy, legacyData, sdk, gt, packGameTsv);
+        if (packGameTsv != null && rowsSince(packGameTsv, gt, module, id))
+            for (String k : keysWith(tools, module, id, hs, legacy, legacyData, sdk, packGameTsv, null)) if (!out.contains(k)) out.add(k);
+        return out;
+    }
+
+    private static List<MessageDigest> copies(List<MessageDigest> hs) throws IOException {
+        List<MessageDigest> out = new ArrayList<>();
+        try { for (MessageDigest h : hs) out.add((MessageDigest) h.clone()); } catch (CloneNotSupportedException e) { throw new IOException(e); }
+        return out;
+    }
+
+    /** {@link #keys} for one game.tsv (gt) from the hashes made up to it (hs, which this adds to) */
+    private static List<String> keysWith(Map<String, byte[]> tools, String module, String id, List<MessageDigest> hs, List<Integer> legacy, List<byte[]> legacyData, boolean sdk,
+            byte[] gt, byte[] packGameTsv) throws IOException {
         if (sdk) {
-            java.util.Set<String> builds = sdkBuilds(module, buildId(head.bytes()), gt);
+            java.util.Set<String> builds = sdkBuilds(module, id, gt);
             byte[] rows = sdkRows(tools.get("dm/tools/" + SDK_DATA), builds);
             List<MessageDigest> kept = new ArrayList<>();
             for (int i = 0; i < hs.size(); i++) {
@@ -245,7 +285,7 @@ final class RewriteKey {
     }
 
     /** Raised when RewriteKey's formula changes: a kept key of the earlier formula is then never read (KeyCache) */
-    static final String FORMULA = "rewrite keys 2";
+    static final String FORMULA = "rewrite keys 3";
 
     /**
      * What {@link #keys} reads, as one SHA-256 (KeyCache's stamp): the formula, the REWRITER files and their earlier equivalents, the module's name, the
