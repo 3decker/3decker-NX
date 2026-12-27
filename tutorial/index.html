@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorial de 3decker-NX</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Aprende a instalar y usar 3decker-NX paso a paso, con fotos: qué APK necesitas, cómo agregar tus juegos, prepararlos, jugar y cambiar el driver de GPU.">
+<link rel="canonical" href="https://3decker.github.io/3decker-NX/tutorial/">
+<link rel="icon" type="image/png" href="../icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="3decker-NX">
+<meta property="og:url" content="https://3decker.github.io/3decker-NX/tutorial/">
+<meta property="og:title" content="Tutorial de 3decker-NX">
+<meta property="og:description" content="Aprende a instalar y usar 3decker-NX paso a paso, con fotos: qué APK necesitas, cómo agregar tus juegos, prepararlos, jugar y cambiar el driver de GPU.">
+<meta property="og:image" content="https://3decker.github.io/3decker-NX/preview.jpg">
+<style>
+:root{color-scheme:light;--bg:#eef3f7;--deck:#fff;--ink:#16202a;--soft:#4a5a69;--line:#cbd6df;--go:#0a638c;--goink:#fff;--link:#0a5f86;--d1:#1d9fcb;--d2:#8a4fd0;--d3:#dd5a33}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#18212c;--deck:#212d3a;--ink:#edf3f8;--soft:#aebdca;--line:#37475a;--go:#5ccbf2;--goink:#0b1a24;--link:#83d6f5;--d1:#4cc3ef;--d2:#a878ec;--d3:#ff8055}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#18212c;--deck:#212d3a;--ink:#edf3f8;--soft:#aebdca;--line:#37475a;--go:#5ccbf2;--goink:#0b1a24;--link:#83d6f5;--d1:#4cc3ef;--d2:#a878ec;--d3:#ff8055}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.55 system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0}h1,h2{line-height:1.15;text-wrap:balance}a{color:var(--link);text-underline-offset:.2em}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--d2);outline-offset:3px}
+header,main,footer{max-width:70rem;margin:0 auto;padding-inline:max(1rem,3vw)}
+header{display:flex;align-items:center;gap:.75rem;padding-block:.9rem}
+header img{width:2.75rem;height:2.75rem;border-radius:.7rem}h1{font-size:1.25rem;flex:1}
+nav{display:flex;gap:.5rem;overflow-x:auto;padding:.25rem .25rem .75rem;scrollbar-width:thin}
+nav button{flex:none;min-height:2.75rem;padding:.3rem .9rem;border:1px solid var(--line);border-radius:.75rem;background:var(--deck);font-size:1rem}
+nav button.done::after{content:" ✓";color:var(--d1);font-weight:800}
+nav button[aria-current]{background:var(--go);color:var(--goink);border-color:var(--go);font-weight:700}nav button[aria-current]::after{color:inherit}
+.bar{height:.4rem;border-radius:1rem;background:var(--line);overflow:hidden;margin-bottom:1.25rem}.bar i{display:block;height:100%;background:var(--d1);transition:width .25s}
+#step{display:grid;gap:1.25rem;align-items:start}
+.say{display:grid;gap:.9rem;align-content:start}.say h2{font-size:clamp(1.5rem,5vw,2.1rem);font-weight:800}
+.say .where{color:var(--soft);font-size:1rem}.say ul{padding-left:1.25rem;display:grid;gap:.45rem}
+.tip{background:var(--deck);border:1px solid var(--line);border-radius:.75rem;padding:.8rem 1rem;font-size:1rem}
+.shot{position:relative;overflow:hidden;border-radius:1rem;background:#111922;border:1px solid var(--line)}
+.shot img{position:absolute;display:block;max-width:none}
+.hot{position:absolute;padding:0;border:.2rem solid #ffcf3f;border-radius:.8rem;background:rgba(255,207,63,.14);box-shadow:0 0 0 .2rem rgba(0,0,0,.55);animation:p 1.5s infinite}
+.hot:focus-visible{outline-offset:6px}
+@keyframes p{50%{box-shadow:0 0 0 .2rem rgba(0,0,0,.55),0 0 0 .8rem rgba(255,207,63,.35)}}
+.cap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem 1rem;color:var(--soft);font-size:.9375rem;margin-top:.4rem}
+.cap button{border:0;background:none;color:var(--link);text-decoration:underline;min-height:2.75rem;padding:0}
+.move{position:sticky;bottom:0;display:flex;gap:.75rem;padding-block:.75rem;margin-top:1rem;background:var(--bg)}
+.move button,.big{min-height:3.25rem;border-radius:.75rem;font-weight:700;border:2px solid var(--go);background:none;padding:.5rem 1.25rem}
+.move #next,.big{flex:1;background:var(--go);color:var(--goink)}.big{display:grid;place-content:center;text-align:center;text-decoration:none}
+.move button:disabled{opacity:.35}
+.opts{display:flex;flex-wrap:wrap;gap:.6rem}.opts button{flex:1 1 9rem;min-height:3rem;border:2px solid var(--line);border-radius:.75rem;background:var(--deck);padding:.4rem .8rem}
+.opts button[aria-pressed=true]{border-color:var(--go);font-weight:700;box-shadow:inset 0 0 0 1px var(--go)}
+.opts.small button{flex:0 1 auto}
+.ans{background:var(--deck);border:1px solid var(--line);border-bottom:.375rem solid var(--c,var(--d1));border-radius:1rem;padding:1rem 1.25rem;display:grid;gap:.7rem}.ans h3{font-size:1.2rem}
+label.ck{display:flex;gap:.75rem;align-items:flex-start;background:var(--deck);border:1px solid var(--line);border-radius:.75rem;padding:.75rem 1rem}
+label.ck input{width:1.4rem;height:1.4rem;flex:none;margin:.1rem 0 0;accent-color:var(--go)}
+details{background:var(--deck);border:1px solid var(--line);border-radius:.75rem;padding:0 1rem}summary{padding:.8rem 0;font-weight:700;cursor:pointer}details>*:last-child{padding-bottom:.9rem}
+.wide{grid-column:1/-1;max-width:46rem}
+footer{color:var(--soft);font-size:1rem;padding-block:1.5rem 2rem}
+@media(min-width:44rem){#step.two{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:2rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><a href="../"><img src="../icon.png" alt="Página de descarga de 3decker-NX"></a><h1>Tutorial de 3decker-NX</h1></header>
+<main>
+<nav id="nav" aria-label="Temas"></nav>
+<div class="bar"><i id="bar"></i></div>
+<div id="step" aria-live="polite"></div>
+<div class="move"><button id="back" type="button">Atrás</button><button id="next" type="button">Siguiente</button></div>
+</main>
+<footer>La app no trae juegos, claves ni firmware, y aquí no se dice dónde bajarlos: tienen que ser los de tu propia consola. Fotos tomadas en un Galaxy Z Fold 6; en tu teléfono las pantallas pueden verse más angostas.</footer>
+<script>
+{
+const REL='https://github.com/3decker/3decker-NX/releases/latest',W=1856;
+// each picture: its first and last row on the phone's 1856x2160 screen
+const IMG={home:[100,2030],ajustes:[100,1760],consola:[100,1345],biblio:[100,1263],carpeta:[300,1800],pag1:[100,2030],pgprep:[100,1210],graficos:[100,1130],drivers:[100,2030],drivers2:[400,2030],drivers3:[620,2030],descargar:[100,2030],pggraf:[100,1880],pgdriver:[100,2030],juego:[0,1980],menu:[0,1980],panel:[0,1980],consolas:[100,1700],s2:[100,2030],ayuda:[100,2030]};
+// step: t title, w where, b text (html), img, v view [x0,y0,x1,y1], h place to tap [x0,y0,x1,y1], tip
+const C=[
+{id:'apk',n:'Mi APK',s:[{t:'¿Qué APK necesitas?',x:'apk'}]},
+{id:'instalar',n:'Instalar',s:[
+ {t:'Ten esto a mano',x:'check'},
+ {t:'Instala la APK',b:`<ul><li>Abre el archivo <b>.apk</b> que descargaste.</li><li>Si Android dice que no puede instalar apps de esa fuente, toca <b>Ajustes</b>, enciende <b>Permitir de esta fuente</b> y vuelve atrás.</li><li>Toca <b>Instalar</b> y luego <b>Abrir</b>.</li></ul>`,tip:'<b>En Samsung:</b> si no te deja, abre Ajustes › Seguridad y privacidad › Bloqueador automático y apágalo mientras instalas.',tip2:'<b>Para actualizar:</b> instala la APK nueva encima. No desinstales la anterior: al desinstalar, Android borra las partidas guardadas dentro de la app.'},
+ {t:'La primera vez que la abres',b:`<p>La app te lleva por cinco pasos cortos. Haz cada uno y toca <b>Continuar</b>:</p><ul><li><b>Permitir acceso a archivos:</b> Android abre su página; enciende el interruptor y vuelve a la app.</li><li><b>Agrega tus claves:</b> tu archivo <b>prod.keys</b>.</li><li><b>Agrega tu firmware.</b></li><li><b>¿Dónde están tus juegos?</b> Elige la carpeta.</li><li><b>Elige el driver gráfico:</b> usa el que la app recomienda.</li></ul>`,tip:'¿Te saltaste alguno? No pasa nada. Los temas que siguen muestran dónde está cada cosa en Ajustes.'}]},
+{id:'claves',n:'Claves y firmware',s:[
+ {t:'Abre Ajustes',w:'Pantalla principal',b:'<p>Toca el engranaje, arriba a la derecha.</p>',tip:'Las claves y el firmware son para los juegos de <b>Switch 1 y Switch 2</b>. Si solo vas a jugar otras consolas, salta este tema.',img:'home',v:[850,100,1856,900],h:[1676,130,1792,246]},
+ {t:'Entra en Consola',w:'Ajustes',img:'ajustes',v:[0,100,1856,1260],h:[498,299,911,757]},
+ {t:'Elige tu prod.keys',w:'Ajustes › Consola',b:'<p>Toca <b>Claves</b> y busca tu archivo <b>prod.keys</b>. Cuando está bien, dice «prod.keys está en la app».</p>',img:'consola',v:[0,100,1500,860],h:[69,430,1787,565]},
+ {t:'Agrega el firmware',w:'Ajustes › Consola',b:'<p>Toca <b>Firmware</b> y elige la carpeta o el <b>.zip</b>.</p>',tip:'Las claves y el firmware deben ser de la <b>misma versión</b>. Agrega primero las claves.',img:'consola',v:[0,100,1500,860],h:[69,570,1787,705]}]},
+{id:'juegos',n:'Agregar juegos',s:[
+ {t:'Junta tus juegos en una carpeta',b:'<p>Copia tus juegos al teléfono o a la tarjeta SD, todos en la misma carpeta. Por ejemplo <b>Download/Juegos</b>. La app busca ahí y los muestra sola.</p><p>Mira qué archivos acepta cada consola:</p>',x:'files'},
+ {t:'Entra en Biblioteca',w:'Pantalla principal › Ajustes',img:'ajustes',v:[0,100,1856,1260],h:[53,299,466,757]},
+ {t:'Toca Agregar carpeta',w:'Ajustes › Biblioteca',b:'<p>Puedes agregar todas las que quieras.</p>',img:'biblio',v:[0,100,1500,1100],h:[69,850,1787,970]},
+ {t:'Di qué hay en la carpeta',w:'Ajustes › Biblioteca › Agregar carpeta',b:'<p>Toca <b>Juegos</b>. Android te muestra tus carpetas: entra en la tuya, toca <b>Usar esta carpeta</b> y luego <b>Permitir</b>.</p>',img:'carpeta',v:[52,320,1804,1240],h:[115,622,1741,772]},
+ {t:'Actualizaciones y DLC',w:'Ajustes › Biblioteca › Agregar carpeta',b:'<p>Si tienes las actualizaciones (updates) y los DLC en otra carpeta, agrégala aquí. La app los une con su juego.</p>',tip:'Un archivo <b>.nup</b> se usa tal como está: ya debe traer adentro la actualización que pide el juego.',img:'carpeta',v:[52,320,1804,1240],h:[115,780,1741,930]},
+ {t:'Mira tu biblioteca',w:'Pantalla principal',b:'<p>Tus juegos aparecen con su portada. El <b>✓ verde</b> dice que ya se puede jugar. Si no lo tiene, falta prepararlo.</p>',tip:'¿No aparece un juego? Ve a Ajustes › Biblioteca y toca <b>Volver a buscar</b>.',img:'home',v:[0,460,1400,1560],h:[370,525,440,600]}]},
+{id:'preparar',n:'Preparar',s:[
+ {t:'Toca el juego',w:'Pantalla principal',b:'<p>Cada juego de Switch se <b>prepara una sola vez</b> para tu teléfono antes de abrirlo.</p>',tip:'Los juegos de las consolas clásicas, GameCube, Wii, Wii U y 3DS no se preparan.',img:'home',v:[0,1000,1400,2030],h:[53,1575,466,2025]},
+ {t:'Toca Preparar',w:'La página del juego',b:'<p>Si el juego no está preparado, el botón grande dice <b>Preparar</b>. También está en esta casilla.</p>',img:'pag1',v:[0,1000,1856,2030],h:[652,1634,1217,1792]},
+ {t:'Espera a que termine',b:'<p>Tarda desde unos minutos hasta cerca de una hora, según el juego y el teléfono. Los juegos de Switch 2 muy grandes pueden tardar horas.</p><ul><li>Conecta el cargador.</li><li>Puedes apagar la pantalla o usar otra app.</li><li>Deja varios GB libres.</li></ul>',tip:'¿Tienes una PC con Windows? Puede prepararlos mucho más rápido: <a href="https://github.com/3decker/3decker-NX/blob/3decker-nx/docs/tutorial/README.md#7-preparar-juegos-en-la-pc-herramienta-pc-prep">guía para preparar en la PC</a>.'},
+ {t:'Después de actualizar la app',w:'La página del juego › Preparar',b:'<p>Si un juego falla después de una actualización, toca <b>Preparar de nuevo</b>. No borra tu partida.</p>',img:'pgprep',v:[640,100,1856,1210],h:[689,562,1104,688]}]},
+{id:'jugar',n:'Jugar',s:[
+ {t:'Toca Jugar',w:'La página del juego',b:'<p>La primera vez puede tardar más en abrir.</p>',img:'pag1',v:[0,100,1300,2030],h:[53,1866,604,1992]},
+ {t:'Juega con la pantalla o con un mando',b:'<p>Los botones aparecen en la pantalla. Si conectas un mando por Bluetooth o USB, úsalo directo.</p>',tip:'El teléfono se calienta y baja la velocidad: quítale la funda y, si puedes, juega sin cargarlo.',img:'juego',v:[0,0,1856,1980]},
+ {t:'El menú del juego',w:'Mientras juegas: borde izquierdo',b:'<p>Toca o desliza desde el <b>borde izquierdo</b>. Aquí pausas, respaldas la partida y cierras el juego.</p>',tip:'Guarda primero dentro del juego, como en la consola, y después toca <b>Detener el juego</b>.',img:'menu',v:[0,0,1300,1450],h:[26,1264,762,1390]},
+ {t:'Los ajustes rápidos',w:'Mientras juegas: borde derecho',b:'<p>Toca o desliza desde el <b>borde derecho</b>. Si va lento, prueba en este orden:</p><ul><li>Modo <b>Portátil</b>.</li><li>Un <b>límite de FPS</b> de 30.</li><li>Una <b>escala de resolución</b> menor de 1x.</li></ul>',img:'panel',v:[820,0,1856,1980],h:[1012,1857,1840,1962]}]},
+{id:'drivers',n:'Drivers de GPU',s:[
+ {t:'Qué es el driver',b:'<p>Es el programa que dibuja los juegos con el chip gráfico de tu teléfono. Cambiarlo puede hacer que un juego <b>abra, se vea bien o vaya más rápido</b>.</p><ul><li>No cambia nada fuera de la app.</li><li>No necesitas root.</li><li>Siempre puedes volver al de antes.</li></ul>',tip:'<b>Snapdragon (Adreno):</b> el más usado es <b>Turnip</b>. <b>Mali:</b> Turnip no sirve; existe <b>PanVK</b>, solo para algunos modelos.'},
+ {t:'Entra en Gráficos',w:'Pantalla principal › Ajustes',img:'ajustes',v:[0,100,1856,1260],h:[943,299,1357,757]},
+ {t:'Toca Driver de GPU',w:'Ajustes › Gráficos',b:'<p>Es la primera opción de la lista.</p>',img:'graficos',v:[0,100,1856,1120],h:[69,440,1787,710]},
+ {t:'Usa el recomendado',w:'Ajustes › Gráficos › Driver de GPU',b:'<p>La app reconoce tu chip y marca el mejor con una <b>★</b>. Toca el botón azul: lo instala si hace falta y lo deja elegido.</p>',tip:'Es lo mejor para empezar. Lo que sigue es solo si un juego falla o quieres probar otros.',img:'drivers',v:[0,430,1856,1290],h:[100,922,886,1048]},
+ {t:'Instala otro driver',w:'Driver de GPU › Agregar un driver',b:'<p>Baja hasta <b>Agregar un driver</b> y toca una de las fuentes. Arriba de la lista la app te dice qué chip tienes.</p>',img:'drivers2',v:[0,1390,1856,2030],h:[69,1580,1787,1770]},
+ {t:'Toca Instalar',w:'Agregar un driver › la fuente',b:'<p>Elige uno que diga que es para tu Adreno y toca <b>Instalar</b>. La app lo descarga, lo instala y lo deja <b>ya elegido</b>.</p>',img:'descargar',v:[0,100,1856,1420],h:[1543,1245,1770,1373]},
+ {t:'¿Lo tienes en un .zip?',w:'Driver de GPU › Desde un archivo',b:'<p>Al final de la página toca <b>Elegir un archivo zip</b>. No lo descomprimas.</p>',img:'drivers3',v:[0,1340,1856,2030],h:[69,1790,1787,1955]},
+ {t:'Cambia de driver',w:'Driver de GPU › En este teléfono',b:'<p>Aquí están todos los instalados. Toca el <b>círculo</b> del que quieras usar. Para volver al del teléfono, elige <b>Sistema</b>.</p>',tip:'El cambio se nota la próxima vez que abras el juego: si está abierto, detenlo primero.',img:'drivers',v:[0,1270,1856,2030],h:[69,1375,1787,1533]},
+ {t:'Un driver solo para un juego',w:'La página del juego › Gráficos',b:'<p>Si solo un juego falla, no cambies el de todos. Abre la página de ese juego, entra en <b>Gráficos</b> y toca <b>Driver de GPU</b>.</p>',tip:'Para quitarlo, elige <b>Predeterminado</b> en esa misma lista.',img:'pggraf',v:[640,100,1856,880],h:[669,440,1787,765]},
+ {t:'Deja que la app los compare',w:'La página del juego',b:'<p><b>Comparar drivers</b> prueba dos, unos tres minutos cada uno, y te enseña con cuál fue mejor. Necesitas tener al menos dos para elegir.</p>',img:'pag1',v:[640,300,1856,1100],h:[689,781,1766,907]}]},
+{id:'consolas',n:'Otras consolas',s:[
+ {t:'Abre Consolas',w:'Pantalla principal',b:'<p>Switch 1 está en la pantalla principal. Las demás consolas están en este botón.</p>',img:'home',v:[850,100,1856,900],h:[1277,130,1554,246]},
+ {t:'Elige la consola',w:'Consolas',b:'<p>Toca una y luego <b>Abrir</b>. La primera vez, la app te dice qué archivos acepta.</p>',tip:'Switch 2 solo está en la APK normal: necesita Snapdragon y Android 13 o más nuevo. Wii U necesita Android 11.',img:'consolas',v:[0,100,1856,1700],h:[641,533,1214,897]},
+ {t:'Agrega juegos de Switch 2',w:'Consolas › Switch 2',b:'<p>Toca el <b>+</b> y elige el archivo del juego. Después toca el juego y <b>Preparar</b>, igual que en Switch 1.</p>',tip:'Cada juego de Switch 2 necesita una versión concreta. Si la tuya no es, la app te avisa.',img:'s2',v:[500,700,1856,2030],h:[1655,1866,1792,2003]},
+ {t:'El driver de las otras consolas',w:'Ajustes › Gráficos › Driver de GPU',b:'<p>Un driver instalado sirve para todas. Con <b>Usar … también en las otras consolas</b> eliges en cuáles.</p>',img:'drivers2',v:[0,400,1856,1420],h:[69,1140,1787,1345]}]},
+{id:'ayuda',n:'Algo falla',s:[
+ {t:'¿Qué te pasa?',x:'faq'},
+ {t:'Cuéntanoslo desde la app',w:'Ajustes › Ayuda',b:'<p>Toca <b>Un juego falla o va lento</b>, elige el juego y di qué viste. No necesitas cuenta. Si hace falta preguntarte algo, la pregunta te llega en la app.</p>',tip:'Mira antes si tu juego funciona en la <a href="https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md">lista de compatibilidad</a>.',img:'ayuda',v:[0,100,1856,1160],h:[69,432,1787,572]},
+ {t:'¡Listo!',b:'<p>Ya sabes instalar la app, agregar juegos, prepararlos, jugar y cambiar el driver. Puedes volver a cualquier tema con los botones de arriba.</p>',x:'end'}]}];
+const FILES={'Switch 1':'.nsp, .nsz, .xci, .xcz, .nup o una carpeta de dump. Necesita tus claves y tu firmware.','Switch 2':'.nsp, .nsz, .xci, .xcz, .nup o una carpeta de dump. Se agregan desde Consolas › Switch 2.','GameCube / Wii':'.iso, .rvz, .gcz, .wbfs, .ciso y .wia. Canales en .wad.','Wii U':'Carpetas descifradas (con code, content y meta), .wua y .wuhb. Los .wud y .wux cifrados necesitan el keys.txt de tu consola.','3DS':'.3ds, .cci y .cxi descifrados, .3dsx, y .cia, que se instala con Añadir juegos.','Game Boy':'.gb, .gbc, .gba o un .zip. No necesita BIOS.','Nintendo DS':'.nds o un .zip. No necesita BIOS.','Nintendo 64':'.z64, .n64 y .v64.','NES':'.nes, .unf y .unif, o un .zip.','Super Nintendo':'.sfc, .smc, .swc y .fig, o un .zip.','Sega':'Genesis .md, .gen, .smd, .bin; Master System .sms; Game Gear .gg; 32X .32x. Sega CD en .cue con sus .bin, .chd, .iso o .m3u. Sega CD y 32X necesitan la BIOS de tu consola.','PlayStation':'.cue con sus .bin en la misma carpeta, .chd, .pbp e .iso, sin comprimir. No necesita BIOS.'};
+const FAQ=[['Un juego no aparece en la lista','Revisa que esté en una carpeta agregada y que el archivo sea de los que acepta la app. Luego: Ajustes › Biblioteca › <b>Volver a buscar</b>.','juegos'],
+['El juego no abre o se cierra','Prueba en este orden: el driver recomendado; el driver <b>Sistema</b>; <b>Preparar de nuevo</b>. Revisa también en la página del juego que «Tu juego» y «Hecho para» tengan la misma versión.','drivers'],
+['Se ve negro, con rayas o colores raros','Casi siempre es el driver. Cambia el de ese juego y vuelve a abrirlo.','drivers'],
+['Va lento o a tirones','Los primeros minutos puede trabarse mientras prepara los gráficos. Si sigue: modo Portátil, límite de 30 FPS, menos resolución, y deja enfriar el teléfono.','jugar'],
+['Dice que faltan claves o firmware','Agrega tu <b>prod.keys</b> y tu firmware otra vez, los dos de la misma versión.','claves'],
+['La preparación se detiene o da error','Revisa que haya varios GB libres y conecta el cargador. En Ajustes › Ayuda, <b>Revisar mis juegos</b> encuentra archivos que se copiaron mal.','preparar'],
+['Quiero traer mi partida de otra app','En la página del juego entra en <b>Partidas</b> y toca <b>Importar partida</b>. Haz antes la copia en la otra app. <a href="https://github.com/3decker/3decker-NX/blob/3decker-nx/docs/tutorial/README.md#8-traer-tus-partidas-de-peanuts-native-u-otro-emulador">Guía completa</a>.','']];
+const CHECK=['La APK para tu teléfono','Tus juegos, copiados de tus propios cartuchos o compras','Para Switch: tu archivo prod.keys','Para Switch: el firmware de tu consola, de la misma versión que las claves','Espacio libre: el juego y varios GB más para prepararlo'];
+const $=i=>document.getElementById(i),KEY='3dtuto',flat=C.flatMap((c,i)=>c.s.map((s,j)=>({c:i,j,s})));
+let st={at:0,ck:{},seen:{}};try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const first=id=>flat.findIndex(f=>C[f.c].id===id);
+let full=false,chip='',andr='',con='Switch 1';
+if(!(st.at>=0&&st.at<flat.length))st.at=0;
+const h0=first(location.hash.slice(1));if(h0>=0)st.at=h0;
+const btns=(name,list,on)=>list.map(([v,l])=>`<button type="button" data-${name}="${v}" aria-pressed="${v===on}">${l}</button>`).join('');
+function shot(s){
+  const m=IMG[s.img],v=full||!s.v?[0,m[0],W,m[1]]:s.v,w=v[2]-v[0],h=v[3]-v[1],p=(n,d)=>(n/d*100).toFixed(3)+'%',q=s.h&&[Math.max(s.h[0],v[0]+8),Math.max(s.h[1],v[1]+8),Math.min(s.h[2],v[2]-8),Math.min(s.h[3],v[3]-8)];
+  return `<div><div class="shot" style="aspect-ratio:${w}/${h}"><img src="img/${s.img}.webp" alt="Pantalla de la app: ${s.w||s.t}" style="width:${p(W,w)};left:${p(-v[0],w)};top:${p(m[0]-v[1],h)}">${q?`<button class="hot" id="hot" type="button" aria-label="Toca aquí: ${s.t}" style="left:${p(q[0]-v[0],w)};top:${p(q[1]-v[1],h)};width:${p(q[2]-q[0],w)};height:${p(q[3]-q[1],h)}"></button>`:''}</div><div class="cap"><span>${q?'Toca el recuadro amarillo para seguir':''}</span>${s.v&&s.v[2]-s.v[0]<W||s.v&&s.v[3]-s.v[1]<m[1]-m[0]?`<button type="button" id="full">${full?'Ver de cerca':'Ver la pantalla entera'}</button>`:''}</div></div>`;
+}
+function apk(){
+  let a='';
+  if(chip==='no')a=`<div class="ans"><h3>Cómo saberlo</h3><p>En tu teléfono abre <b>Ajustes › Acerca del teléfono</b> y busca el procesador. Si no aparece, busca en internet el modelo de tu teléfono y la palabra «procesador». Luego vuelve y elige.</p></div>`;
+  else if(chip&&andr){
+    const r=andr==='9'?['','No hay una APK para tu teléfono','3decker-NX necesita Android 10 o más nuevo.','--d3']:chip==='mali'?['3decker-nx-mali-….apk','La tuya es la Mali','Tiene Switch 1 y las otras consolas. No tiene Switch 2.','--d3']:andr==='13'?['3decker-nx-….apk','La tuya es la normal','Es la que no dice legacy ni mali. Tiene Switch 1, Switch 2 y las otras consolas.','--d1']:['3decker-nx-legacy-….apk','La tuya es la Legacy','Tiene Switch 1 y las otras consolas. No tiene Switch 2.','--d2'];
+    a=`<div class="ans" style="--c:var(${r[3]})"><h3>${r[1]}</h3><p>${r[2]}</p>${r[0]?`<p>En la página de descargas, baja hasta <b>Assets</b> y toca el archivo <b>${r[0]}</b></p><a class="big" href="${REL}">Ir a las descargas</a><p class="where">¿Te equivocaste? Instala la otra encima: tus juegos y partidas se quedan.</p>`:''}${chip==='mali'&&andr!=='9'?'<p class="where">Algunos Samsung con Exynos nuevo usan una gráfica Xclipse. Ahí puedes probar la normal, pero es posible que los juegos no abran.</p>':''}</div>`;
+  }
+  return `<p>Hay tres. Contesta dos preguntas y te decimos cuál es la tuya.</p><h3>1. ¿Qué procesador tiene tu teléfono?</h3><div class="opts">${btns('chip',[['snap','Snapdragon'],['mali','MediaTek, Exynos o Tensor (Pixel)'],['no','No lo sé']],chip)}</div><h3>2. ¿Qué Android tienes?</h3><p class="where">Lo dice en Ajustes › Acerca del teléfono › Información de software.</p><div class="opts">${btns('andr',[['13','13 o más nuevo'],['10','10, 11 o 12'],['9','9 o más antiguo']],andr)}</div>${a}`;
+}
+const X={apk,
+ check:()=>'<p>Marca lo que ya tienes. Se queda guardado en este navegador.</p>'+CHECK.map((t,i)=>`<label class="ck" for="ck${i}"><input type="checkbox" id="ck${i}" ${st.ck[i]?'checked':''}><span>${t}</span></label>`).join('')+'<p class="tip">Se recomiendan 12 GB de RAM. Con 8 GB funcionan muchos juegos; los más grandes pueden cerrarse.</p>',
+ files:()=>`<div class="opts small">${btns('con',Object.keys(FILES).map(k=>[k,k]),con)}</div><div class="ans"><h3>${con}</h3><p>${FILES[con]}</p></div>`,
+ faq:()=>'<p>Toca lo que se parezca a tu problema.</p>'+FAQ.map(f=>`<details><summary>${f[0]}</summary><div><p>${f[1]}</p>${f[2]?`<p><a href="#${f[2]}">Ver cómo se hace</a></p>`:''}</div></details>`).join(''),
+ end:()=>`<a class="big" href="${REL}">Descargar 3decker-NX</a>`};
+function draw(top){
+  const f=flat[st.at],s=f.s,pic=!!s.img;
+  $('nav').innerHTML=C.map((c,i)=>`<button type="button" data-go="${i}" class="${c.s.every((_,j)=>st.seen[c.id+j])?'done':''}" ${i===f.c?'aria-current="step"':''}>${c.n}</button>`).join('');
+  $('step').className=pic?'two':'';
+  $('step').innerHTML=`<div class="say ${pic?'':'wide'}"><p class="where">${C[f.c].n}, paso ${f.j+1} de ${C[f.c].s.length}${s.w?`<br>Dónde: ${s.w}`:''}</p><h2 tabindex="-1" id="h">${s.t}</h2>${s.b||''}${s.x?X[s.x]():''}${s.tip?`<p class="tip">${s.tip}</p>`:''}${s.tip2?`<p class="tip">${s.tip2}</p>`:''}</div>${pic?shot(s):''}`;
+  $('bar').style.width=(st.at+1)/flat.length*100+'%';
+  $('back').disabled=!st.at;
+  const n=flat[st.at+1];$('next').textContent=!n?'Empezar otra vez':n.c!==f.c?'Sigue: '+C[n.c].n:'Siguiente';
+  const cur=$('nav').querySelector('[aria-current]');$('nav').scrollLeft=cur.offsetLeft-$('nav').offsetLeft-16;
+  if(top){scrollTo(0,0);$('h').focus({preventScroll:true})}
+  if(n&&n.s.img)new Image().src=`img/${n.s.img}.webp`;
+}
+function go(i){const f=flat[st.at];if(i>st.at)st.seen[C[f.c].id+f.j]=1;st.at=i;full=false;save();try{history.replaceState(null,'','#'+C[flat[i].c].id)}catch(e){}draw(true)}
+const next=()=>{if(st.at+1<flat.length)go(st.at+1);else{st.seen[C[C.length-1].id+(C[C.length-1].s.length-1)]=1;go(0)}};
+$('next').onclick=next;$('back').onclick=()=>st.at&&go(st.at-1);
+$('nav').onclick=e=>{const b=e.target.closest('[data-go]');if(b)go(first(C[+b.dataset.go].id))};
+$('step').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(b.id==='hot')return next();if(b.id==='full')full=!full;else if(d.chip)chip=d.chip;else if(d.andr)andr=d.andr;else if(d.con)con=d.con;else return;draw()};
+$('step').onchange=e=>{if(/^ck/.test(e.target.id)){st.ck[e.target.id.slice(2)]=e.target.checked;save()}};
+addEventListener('hashchange',()=>{const i=first(location.hash.slice(1));if(i>=0&&flat[st.at].c!==flat[i].c)go(i)});
+draw();
+}
+</script>
+</body>
+</html>
