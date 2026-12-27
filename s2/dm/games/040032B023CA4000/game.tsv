@@ -13,6 +13,9 @@ ipa	Orbitals.ipa
 app_category	public.app-category.adventure-games
 # a 3D field for two players, both sticks in use
 pad_layout	full
+# Handheld mode (after Alpine 2.0.840, GPL-3.0): Unreal's Switch 2 handheld profile draws the scene at 1600x900 instead of 1920x1080. Split screen on an AYN Thor there: 14.4 -> 18.0 fps,
+# GPU 69 -> 55 ms, the picture slightly softer. Not measured here
+op_mode	handheld
 
 # ---- Versions ----
 # v327680 is the update's title version, the title screen says 1.1.2.0-178968 (the NUP carries no display version)
@@ -28,6 +31,12 @@ zip_store	.bk2:.pak:.ttf:.txt:.ucas:.utoc:.metallib
 # ---- Graphics ----
 # The game sets near-zero NVN depth (nvnDeviceSetDepthMode); offline pipeline bases use main0_z.
 depth_mode	zero
+# Unreal's dynamic resolution reads the GPU time between a frame's timestamp reports: with one time for the whole submission it read 0 and stayed at 100 % at ~58 ms a frame
+# (Alpine's profile, GPL-3.0: 10.5-11 -> 12.0 fps on an AYN Thor). Not measured here
+gpu_timestamps	segment
+# Textures whole: Unreal fills the next, larger texture by copying the levels it has on the GPU, and one kept without its finest level was made again from storage that never held them
+# (Alpine 2.0.808). About 140 MiB more
+tex_soft	off
 
 # Warp-synchronous shared memory (the Niagara GPU sort's digit histogram, the aurora): a subgroup memory barrier before each shared load a shared store reaches with no barrier
 # between (vka_spvpatch.c vka_spv_warp_shared, after Lichii 42f94b8d7e). Not yet checked on a device here
@@ -36,10 +45,11 @@ warp_shared_order	on
 # ---- Memory ----
 # Unreal Engine 5.6: nninitStartup reserves one 62 GB region for the engine; the rewriter's engine-wide rules cut the FMallocBinned3 constructor call (the host runs Unreal's heap on a malloc zone,
 # dm/tools/ue_malloc.py, hle_uemalloc.c) and give the region what the alias region has room for (dm/tools/ue_region.py, hle_svc.c), after the SDK's node area cut to 62 MB (sdk_patches.py, the
-# SDK 21.4 rule). Engage's 5 GB block, as Yoshi and the Mysterious Book's: a 4.375 GB alias region for an iPhone (the Mac reserves 64 GB whatever this says). See the note's Memory section.
+# SDK 21.4 rule). The 16 GB alias region of Star Fox and Fire Emblem Fortune's Weave, address space only (as Alpine 2.0.840's profile, GPL-3.0): Engage's 4.375 GB one left the engine about
+# 0.12 GB in the first area, and past it Unreal stops for lack of memory. See the note's Memory section.
 # 9 GB application pool as the Switch 2's. The NPDM declares 20 MB of system resource, so virtual address memory is on
-mem_reserve	0x140000000
-mem_alias	0x118000000
+mem_reserve	0x550000000
+mem_alias	0x400000000
 mem_stack	0x10000000
 app_pool	0x240000000
 sys_resource	0x1400000
@@ -52,3 +62,29 @@ shader_note	Orbitals shaders
 # Turnip puts the depth prepass (1,200 draws, 6.8 M vertices a frame) in tile memory, where binning runs its vertex shader twice: Alpine 2.0.744 measured 83 -> 72.5-75 ms
 # of GPU time a frame, 11.8 -> 13.1-13.7 fps in system memory, and has it always on. Not measured here, so an option, off
 option	DM_VK_TU_SYSMEM	Draw straight to memory	Skips the GPU's tile memory, which can be faster in this game. Turnip driver only. Untested. Restart the game to apply	restart
+
+# ---- Speed on an Adreno 740 with Turnip (after Alpine 2.0.840, GPL-3.0; README.md "Alpine's settings") ----
+# Alpine's Orbitals bundle on an AYN Thor: scenes of 36-39 ms of GPU work sat at 20.0 fps and ran at 24-26 with the two present rows; Draw straight to memory (above): GPU 83 -> 72.5-75 ms.
+# Not measured here
+option	DM_VK_REPLAY_HOT	Faster graphics recording	Uses faster fence lookups and descriptor tracking to record graphics commands.	restart
+option	DM_VK_PUSH_DELTA	Partial descriptor updates	Writes only changed graphics descriptors when the pipeline layout stays the same.	live
+option	DM_VK_TEX_SCOPED	Keep texture lookups	When a texture goes away, only its own lookups are forgotten, not those of every texture. Restart the game to apply	restart
+option	DM_QOS_MAP	Favor game threads	Gives game threads priority over loading threads.	restart
+option	DM_VK_UNPLACE_ASYNC	Release memory pools in background	Returns freed graphics memory on a worker to reduce hitches (Turnip)	restart
+option	DM_VK_CORES	Graphics thread on the fastest core	Keeps the thread that records the graphics on the phone's fastest core. Turn it off if the phone gets hotter without being faster	live	value=2
+option	DM_VK_PRESENT_ORDER	Careful picture after a stop	After a long stop, frames go to the screen only once finished for a moment, to avoid flashes	live	value=2
+option	DM_VK_PRESENT_PREV_WAIT	Wait for the picture before	Lets the next frame's work go ahead while the screen takes the last picture: steadier frames in heavy scenes	live
+# Measured by Alpine: README.md "Alpine's settings"
+recommend	gpu.vendor=0x5143,gpu.device=0x43050a01,driver.id=18	option.DM_VK_REPLAY_HOT=on	option.DM_VK_PUSH_DELTA=on	option.DM_VK_TEX_SCOPED=on	option.DM_QOS_MAP=on	option.DM_VK_UNPLACE_ASYNC=on	option.DM_VK_CORES=on	option.DM_VK_PRESENT_ORDER=on	option.DM_VK_PRESENT_PREV_WAIT=on	option.DM_VK_TU_SYSMEM=on
+# Unreal makes its pools with the shader code flag whatever they hold and takes buffers from addresses in uniform buffers, which no command names: such a pool stayed out of the GPU's
+# memory and its buffers read zeros, so what moves lost its place (Alpine 2.0.812). On for every phone (README.md)
+option	DM_VK_PLACE_SHADER_POOLS	Data in shader memory	The graphics chip also gets the data this game keeps next to its shaders. Without it characters and moving things can be missing. Restart the game to apply	restart
+# README.md "Alpine's settings"
+recommend	any	option.DM_VK_PLACE_SHADER_POOLS=on
+# The slope at a pixel is taken from its neighbours with a shuffle, which Turnip answers with leftovers at a triangle's edge: rows of white dots (Alpine 2.0.824: gone on the device)
+option	DM_VK_QUAD_SWAP	No white dots on edges	Reads neighbour pixels another way, so walls and floors have no rows of white dots with the Turnip driver. Restart the game to apply	restart
+# README.md "Alpine's settings"
+recommend	driver.id=18	option.DM_VK_QUAD_SWAP=on
+# Qualcomm's own driver before 512.800 -> an installed Turnip: on an AYN Thor the stock 512.676 wrote over the process's heap, a crash within 25-75 s in every one of 12 runs; Turnip ran
+# (Alpine's profile). As Fire Emblem Fortune's Weave's row; README.md "Alpine's settings"
+recommend	driver.id=8,driver.version&0xffc00000=0x80000000,driver.version&0x3ff000<0x320000	driver=18

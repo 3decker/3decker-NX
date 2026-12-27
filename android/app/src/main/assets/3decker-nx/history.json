@@ -3075,6 +3075,24 @@
    }
   },
   {
+   "id": "1.8.5-s2-orbitals-alpine",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "040032B023CA4000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El juego corre ahora en modo portátil, que pide menos al teléfono, con la imagen un poco más suave. También tiene más espacio de memoria y deberían verse los personajes y objetos que faltaban. Todavía no lo hemos probado en un teléfono.",
+    "pt": "O jogo agora roda em modo portátil, que exige menos do celular, com a imagem um pouco mais suave. Também tem mais espaço de memória, e os personagens e objetos que faltavam devem aparecer. Ainda não testamos em um celular.",
+    "en": "The game now runs in handheld mode, which asks less of the phone, with a slightly softer picture. It also has more memory room, and the characters and objects that were missing should show. We have not tested it on a phone yet."
+   }
+  },
+  {
    "id": "1.8.5-s2-devolver-memoria",
    "version": "1.8.5",
    "date": "-",
