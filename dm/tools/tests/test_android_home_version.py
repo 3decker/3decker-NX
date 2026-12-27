@@ -8,7 +8,7 @@ SRC = ROOT / 'android/app/src/main/java/dev/nxnative/android'
 class HomeVersion(unittest.TestCase):
     def test_header_shows_short_version_in_every_flavor(self):
         main = (SRC / 'MainActivity.java').read_text(encoding='utf-8')
-        self.assertIn('"3decker-NX", "Switch 1 · " + Prefs.homeVersion(), trailing)', main)
+        self.assertIn('"3decker-NX", (HomeFront.shows(this) ? "" : "Switch 1 · ") + Prefs.homeVersion(), trailing)', main)
         self.assertNotIn('(S2.present() ? "Switch 1 · " : "") + Prefs.buildId()', main)
 
     def test_home_version(self):

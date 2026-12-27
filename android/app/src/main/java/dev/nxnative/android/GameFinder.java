@@ -267,6 +267,13 @@ final class GameFinder {
         return CompatList.merge(games, community, extra);
     }
 
+    /** A title's name in the tables, also one that nobody said runs yet; "" when none has it */
+    static String nameOf(Context c, String id) {
+        for (CompatList.Game g : load(c)) if (id.equalsIgnoreCase(g.id) && !id.equalsIgnoreCase(g.name)) return g.name;
+        for (CompatList.Community g : CompatList.community(asset(c, CompatList.COMMUNITY_ASSET))) if (id.equalsIgnoreCase(g.id)) return g.name;
+        return "";
+    }
+
     private static File cached(Context c) { return new File(c.getFilesDir(), "community.tsv"); }
 
     private static String asset(Context c, String name) {

@@ -402,6 +402,13 @@ public final class HomeFront {
         actions.addView(Ui.button(a, Lang.any(a, word), Ui.Kind.TONAL, v -> r.run()), lp);
     }
 
+    /** Home's + adds to the console it shows: its games folders, or its own page, which has the button for its files; false: Switch 1's (All: too, it knows a Switch 2 file) */
+    boolean add() {
+        if (AllGamesActivity.SWITCH.equals(chosen) || ALL.equals(chosen)) return false;
+        if (AllGamesActivity.folders(chosen)) AllGamesActivity.openFolders(a, chosen); else open(chosen);
+        return true;
+    }
+
     /** The console's own page, as the Consoles sheet opens it */
     private void open(String k) {
         switch (k) {

@@ -389,7 +389,7 @@ public final class MainActivity extends Activity {
         b.setTooltipText("Add game");
         b.setClickable(true);
         b.setFocusable(true);
-        b.setOnClickListener(v -> addGame());
+        b.setOnClickListener(v -> { if (front == null || !front.add()) addGame(); });   // 3DECKER-NX: to the console Home shows
         return b;
     }
 
