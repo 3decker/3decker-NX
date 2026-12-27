@@ -1,0 +1,8 @@
+games	0400A3A01EE4C000
+kind	estabilidad
+status	en prueba
+tier	todas
+source	alpine 2.0.840 (GPL)
+es	En teléfonos con 12 GB de memoria o menos, la carga necesita menos memoria de una sola vez, así que el sistema debería cerrar menos el juego. Todavía no lo hemos probado en un teléfono.
+pt	Em celulares com 12 GB de memória ou menos, o carregamento precisa de menos memória de uma vez, então o sistema deve fechar menos o jogo. Ainda não testamos em um celular.
+en	On phones with 12 GB of memory or less, loading needs less memory at once, so the system should close the game less often. We have not tested it on a phone yet.
