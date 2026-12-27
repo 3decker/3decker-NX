@@ -10,6 +10,13 @@ static module_t test_modules[1];
 module_t *g_mod = test_modules;
 int g_nmod;
 static int writes;
+static int (*fault_hook)(void *, int, void *);
+void dm_fault_hook_register(int (*fn)(void *, int, void *)) { fault_hook = fn; }
+// The parameters of a shader that is not there (ue_null_shader): only those four instructions, that address and no shader
+static void check_null_shader(void) {
+    uint32_t in[4] = {0x39427028, 0x7100051f, 0x5400010d, 0x7100091f}; assert(ue_null_shader(in, 0x9c, 0)); assert(!ue_null_shader(in, 0x9c, 0x7000)); assert(!ue_null_shader(in, 0x98, 0));
+    in[2] = 0x5400010c; assert(!ue_null_shader(in, 0x9c, 0)); in[2] = 0x5400020d; assert(ue_null_shader(in, 0x9c, 0)); in[0] ^= 1; assert(!ue_null_shader(in, 0x9c, 0));
+}
 void dm_guest_write_prepare(void *p, size_t n) { (void)p; assert(n == 4); writes++; }
 
 enum { SIZE = 0x30000 };
@@ -36,6 +43,7 @@ static void check(int which) {
 }
 
 int main(void) {
+    check_null_shader();
     // Each process starts the one-time lookup with fresh state
     for (int i = 0; i < 3; i++) {
         pid_t p = fork(); assert(p >= 0);

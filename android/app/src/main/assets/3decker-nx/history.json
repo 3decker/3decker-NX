@@ -3093,6 +3093,24 @@
    }
   },
   {
+   "id": "1.8.5-s2-orbitals-cierre-raro",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "040032B023CA4000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Evitamos un cierre raro que podía ocurrir mientras el juego bajaba la calidad de la imagen para ir más rápido. Todavía no lo hemos probado en un teléfono.",
+    "pt": "Evitamos um fechamento raro que podia acontecer enquanto o jogo baixava a qualidade da imagem para ir mais rápido. Ainda não testamos em um celular.",
+    "en": "We avoid a rare crash that could happen while the game lowered the picture quality to run faster. We have not tested it on a phone yet."
+   }
+  },
+  {
    "id": "1.8.5-s2-orbitals-alpine",
    "version": "1.8.5",
    "date": "-",
