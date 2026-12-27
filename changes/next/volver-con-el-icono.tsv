@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Si salías con el botón de inicio del teléfono y volvías tocando el icono de la app, el juego se cerraba y empezaba de nuevo. Ahora vuelve a donde estabas.
+pt	Ao sair com o botão de início do telefone e voltar tocando no ícone do app, o jogo fechava e começava de novo. Agora volta para onde você estava.
+en	Leaving with the phone's home button and coming back through the app's icon closed the game and started it over. Now it goes back to where you were.
+source	own test 2026-12-27; e591d52b1 against GameReturn

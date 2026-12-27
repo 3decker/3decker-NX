@@ -1667,6 +1667,19 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     /** A game a frontend started (FrontendLaunch): the app's task goes behind the frontend, so its stop shows the frontend, not Home */
     public void backToFrontend() { if (getIntent().getBooleanExtra("frontend", false)) moveTaskToBack(true); }
 
+    private int task = -1;   // 3DECKER-NX: this screen's task, asked while it is in it (onResume)
+
+    /** 3DECKER-NX: this screen's task goes on without it, with Home in it: the screen was cleared from it, the task was not removed */
+    private boolean taskStays() {
+        try {
+            for (android.app.ActivityManager.AppTask t : getSystemService(android.app.ActivityManager.class).getAppTasks()) {
+                android.app.ActivityManager.RecentTaskInfo r = t.getTaskInfo();
+                if (r.taskId == task && r.baseActivity != null && !GameActivity.class.getName().equals(r.baseActivity.getClassName())) return true;
+            }
+        } catch (RuntimeException e) { android.util.Log.w("nxnative", "tasks: " + e); }
+        return false;
+    }
+
     /**
      * The screen goes (Stop, or Android recreating the activity while the game runs, which then attaches a new one): what hostSetup registered is let go, and the
      * overlay and log loops stop, so a screen created again does not double them (two deviceAdded per pad, two route resets per change) or keep this one alive.
@@ -1676,7 +1689,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         // #3023: the screen finishing with no stop asked (the game's own task removed from Recents: GameHold, a foreground service, keeps the process
         // alive, and the game would stay suspended in it). The game gets message 4 when it holds the exit lock, then the process ends as Stop ends it.
         // Before Companion.stop below, which leaves GameHold up while ExitRequest.busy()
-        if (isFinishing() && !ExitRequest.asked() && activeInstance == this && started) {
+        // 3DECKER-NX: not when the app's icon was tapped: Android then clears this screen from the task above Home, which stays, and GameReturn starts it again
+        // (the game was closed there and started from the beginning)
+        if (isFinishing() && !ExitRequest.asked() && activeInstance == this && started && !taskStays()) {
             Native.note("the game's screen was closed (task removed): stopping");
             ExitWatch.stopped();
             dev.peanuts.launch.PlayTime.stopped(this);
@@ -2349,7 +2364,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         SaveStates.lifecycle(2);
     }
     @Override protected void onResume() {
-        super.onResume();
+        super.onResume(); task = getTaskId();
         resumedNow = true;   // also before the start: start() can come after the first onResume (the readiness check), and hostSetup() then starts the sensors
         if (!started) return;
         SaveStates.lifecycle(3);
