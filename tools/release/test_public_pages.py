@@ -24,6 +24,25 @@ def git(*args, cwd):
 
 
 class PublicPages(unittest.TestCase):
+    def test_stars_one_vote_each(self):
+        """The last opinion of an installation counts (voter mark); the older app's have none and count one each; by chip, by version and by problem"""
+        op = lambda s, gpu, app, voter='', why='': (f'```text\nformat: 1\ncategory: opinion\nstars: {s}\n{why and "problem: " + why + chr(10)}app: 3decker-NX {app} standard\ngpu: {gpu}\n```\n\n'
+                                                    f'<!-- opinion 0a1b 2c3d -->\n{voter and f"<!-- voter {voter} -->"}\n')
+        st = pp.player_stars
+        n = st.count([op(1, 'Mali-G68', '1.8.6', 'aa', 'slow'), op(5, 'Mali-G68', '1.8.7', 'aa'), op(3, 'Adreno 810', '1.8.6', 'bb', 'crash'), op(4, 'Adreno 830', '1.8.5'), op(4, 'Adreno 830', '1.8.5')])
+        self.assertEqual([n[k] for k in '54321'], [1, 2, 1, 0, 0])
+        self.assertEqual((n['gpu mali 5'], n['gpu adreno 3'], n['gpu fast 4'], n['why crash'], 'why slow' in n, 'gpu mali 1' in n), (1, 1, 2, 1, False, False))
+        self.assertEqual([st.kind(g) for g in ('Adreno 750', 'Adreno 825', 'Adreno 735', 'Mali-G720-Immortalis MC12', 'PowerVR D-Series', 'ANGLE ((Samsung Xclipse 960) on Vulkan 1.4)')],
+                         ['fast', 'fast', 'adreno', 'mali', 'mali', 'other'])
+        n = st.count([op(4, 'Adreno 750', '1.8.6', f'{i:02x}') for i in range(20)] + [op(1, 'Mali-G68', '1.8.10', 'ff', 'start')])
+        st.write(self.repo / 'docs/stars.tsv', n, '2026-12-28')
+        r = st.read(self.repo)
+        self.assertEqual((r['newest'], r['kinds'], r['problems'], r['total']), (('1.8.6', '4.0', 20), [('fast', '4.0', 20), ('mali', '1.0', 1)], [('start', 1)], 21))
+        text = pp.readme_stars(r)
+        for want in ('Version 1.8.6 alone: **4.0 out of 5**, from 20', '| Mali and PowerVR | 1.0 | 1 |', '| A game does not open | 1 |'):
+            self.assertIn(want, text)
+        self.assertIn('Solo de la versión 1.8.6: 4.0 de 5, con 20 opiniones.', pp.site_stars(r))
+
     def test_stars(self):
         op = lambda s, r='': f'### x\n\nwords\n\n```text\nformat: 1\ncategory: opinion\nstars: {s}\n{r}app: a\n```\n\n<!-- opinion 0a1b 2c3d -->\n'
         n = pp.player_stars.count([op(5, 'recommend: yes\n'), op(5), op(4, 'recommend: maybe\n'), op(1, 'recommend: no\n'), op(9), 'a comment by hand, stars: 5', op(5).split('<!--')[0]])

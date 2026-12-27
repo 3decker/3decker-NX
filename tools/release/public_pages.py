@@ -49,6 +49,9 @@ SITE_LIST = {'es': 'lista de compatibilidad', 'en': 'compatibility list', 'pt': 
 SITE_STARS = {'es': ('{} de 5 estrellas', '{} opiniones enviadas desde la app hasta el {}.', '{} de las {} personas que contestaron la recomendarían.', 'Léelas todas'),
               'en': ('{} out of 5 stars', '{} opinions sent from the app up to {}.', '{} of the {} people who answered would recommend it.', 'Read them all'),
               'pt': ('{} de 5 estrelas', '{} opiniões enviadas pelo app até {}.', '{} das {} pessoas que responderam a recomendariam.', 'Leia todas')}
+STARS_KIND = {'fast': 'Fast Snapdragon (Adreno 740 and up)', 'adreno': 'Other Snapdragon (Adreno)', 'mali': 'Mali and PowerVR', 'other': 'Others (Samsung Xclipse)'}
+STARS_WHY = {'start': 'A game does not open', 'slow': 'It runs slowly', 'crash': 'It closes by itself', 'picture': 'Picture or sound', 'hard': 'Hard to use', 'other': 'Something else'}
+SITE_NEWEST = {'es': 'Solo de la versión {}: {} de 5, con {} opiniones.', 'en': 'Version {} alone: {} out of 5, from {} opinions.', 'pt': 'Só da versão {}: {} de 5, com {} opiniões.'}
 STARS_URL = 'https://github.com/3decker/3decker-NX-reports/issues?q=label%3Aopinion'
 LIST_URL = 'https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md'
 
@@ -120,9 +123,12 @@ def with_stars(repo, text, body, where):
 
 def readme_stars(n):
     bars = '\n'.join(f'| {"★" * i}{"☆" * (5 - i)} | {n[str(i)]} |' for i in range(5, 0, -1))
+    newest = f'\n\nVersion {n["newest"][0]} alone: **{n["newest"][1]} out of 5**, from {n["newest"][2]} opinions.' if n['newest'] else ''
+    kinds = '\n\n| Graphics chip | Average | Opinions |\n|---|---|---|\n' + '\n'.join(f'| {STARS_KIND[k]} | {a} | {c} |' for k, a, c in n['kinds']) if n['kinds'] else ''
+    why = '\n\n| Main problem, from those who gave 1 to 3 stars | Opinions |\n|---|---|\n' + '\n'.join(f'| {STARS_WHY[k]} | {c} |' for k, c in n['problems']) if n['problems'] else ''
     would = f' **{n["yes"]} of the {n["answered"]} people** who answered would recommend it to a friend, {n["maybe"]} said maybe and {n["no"]} said no.' if n['answered'] else ''
-    return (f'## What players say\n\n**★ {n["average"]} out of 5**, from {n["total"]} opinions sent from the app up to {n["day"]}.{would} Every opinion counts here, the bad ones too: '
-            f'[read them all]({STARS_URL}).\n\n<details>\n<summary>By stars</summary>\n\n| Stars | Opinions |\n|---|---|\n{bars}\n\n</details>')
+    return (f'## What players say\n\n**★ {n["average"]} out of 5**, from {n["total"]} opinions sent from the app up to {n["day"]}.{would} The bad ones count too, and each installation counts once from version 1.8.6 on: '
+            f'[read them all]({STARS_URL}).{newest}\n\n<details>\n<summary>By stars and by phone</summary>\n\n| Stars | Opinions |\n|---|---|\n{bars}{kinds}{why}\n\n</details>')
 
 
 # ---- README.md
@@ -157,9 +163,10 @@ def site_stars(n):
         head, many, would, link = SITE_STARS[l]
         day = '/'.join(reversed(n['day'].split('-'))) if l != 'en' else n['day']
         average = n['average'] if l == 'en' else n['average'].replace('.', ',') if l == 'pt' else n['average']
+        newest = ' ' + SITE_NEWEST[l].format(n['newest'][0], n['newest'][1].replace('.', ',') if l == 'pt' else n['newest'][1], n['newest'][2]) if n['newest'] else ''
         out += [f'      <div data-only="{l}" lang="{l}"{"" if l == "es" else " hidden"}>',
                 f'        <h2><span aria-hidden="true">★</span> {head.format(average)}</h2>',
-                f'        <p>{many.format(n["total"], day)}{" " + would.format(n["yes"], n["answered"]) if n["answered"] else ""} <a href="{STARS_URL}">{link}</a>.</p>',
+                f'        <p>{many.format(n["total"], day)}{" " + would.format(n["yes"], n["answered"]) if n["answered"] else ""}{newest} <a href="{STARS_URL}">{link}</a>.</p>',
                 '      </div>']
     return '\n'.join(out)
 
