@@ -81,6 +81,7 @@ section > h2, [data-only] h2 { font-size: 1.5rem; margin-bottom: 1rem; }
 .decks .mine { font-weight: 700; color: var(--ink); }
 .decks a { display: inline-block; padding: .55rem 0; font-weight: 600; align-self: end; }
 .steps { padding-left: 1.5rem; display: grid; gap: .75rem; max-width: 42rem; }
+.tut { max-width: 26rem; margin-top: 1.25rem; }
 .steps li::marker { font-weight: 700; }
 .steps li { padding-left: .35rem; }
 .diffs { list-style: none; padding: 0; display: grid; gap: 1rem; }
@@ -177,6 +178,8 @@ footer p { margin-top: .75rem; max-width: 42rem; }
         <li data-t="s2">Abre 3decker-NX y elige la carpeta donde tienes tus juegos. La app te dice qué más hace falta.</li>
         <li data-t="s3">Toca un juego. Si dice Preparar, espera a que termine y luego toca Jugar.</li>
       </ol>
+      <a class="go tut" id="tut" href="tutorial/" data-t="tutorial">Ver el tutorial con imágenes</a>
+      <p class="after" data-t="tutorialText">Paso a paso: instalar, agregar tus juegos, jugar y cambiar el driver de GPU.</p>
     </section>
 
     <!-- The version's news: tools/release/public_pages.py of the main branch writes it from docs/whats-new.tsv at each release. Keep the two marks -->
@@ -263,6 +266,7 @@ footer p { margin-top: .75rem; max-width: 42rem; }
       s1: "Download the file and open it. If Android asks, allow your browser to install apps.",
       s2: "Open 3decker-NX and pick the folder with your games. The app tells you what else it needs.",
       s3: "Tap a game. If it says Prepare, wait until it finishes and then tap Play.",
+      tutorial: "See the tutorial with pictures", tutorialText: "Step by step: install, add your games, play and change the GPU driver.",
       source: "Source code", help: "Help", privacy: "Privacy",
       count: "We count how many visits this page gets in total, without knowing who you are. Your phone's graphics chip is only read here to pick the edition: it is not sent.",
       differ: "How we differ", base: "3decker-NX starts from", base2: ", an open source project that runs Switch 1 games. Its engine is its developers' work.",
@@ -300,6 +304,7 @@ footer p { margin-top: .75rem; max-width: 42rem; }
       s1: "Baixe o arquivo e abra. Se o Android perguntar, permita que o navegador instale apps.",
       s2: "Abra o 3decker-NX e escolha a pasta onde estão seus jogos. O app diz o que mais falta.",
       s3: "Toque em um jogo. Se aparecer Preparar, espere terminar e depois toque em Jogar.",
+      tutorial: "Ver o tutorial com imagens", tutorialText: "Passo a passo: instalar, adicionar seus jogos, jogar e trocar o driver de GPU.",
       source: "Código-fonte", help: "Ajuda", privacy: "Privacidade",
       count: "Contamos quantas visitas esta página recebe no total, sem saber quem você é. A GPU do seu celular só é lida aqui para escolher a edição: ela não é enviada.",
       differ: "O que nos diferencia", base: "O 3decker-NX parte do", base2: ", um projeto livre que executa jogos de Switch 1. O motor é trabalho dos seus desenvolvedores.",
@@ -419,6 +424,7 @@ footer p { margin-top: .75rem; max-width: 42rem; }
     all("[data-only]").forEach(function (e) { e.hidden = e.getAttribute("data-only") !== lang; });
     all("[data-lang]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === lang)); });
     $("help").href = WORKER + "/help?lang=" + lang;
+    $("tut").href = "tutorial/?lang=" + lang;
     all("[data-ed]").forEach(function (li) {
       var ed = li.getAttribute("data-ed"), f = files[ed], a = li.querySelector("a"), name = t(NAME[ed]);
       a.href = f ? f.url : RELEASE;
