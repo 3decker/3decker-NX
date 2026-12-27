@@ -91,7 +91,7 @@ public final class AllGamesActivity extends Activity {
                 org.json.JSONObject o = a.getJSONObject(i);
                 String id = o.optString("title_id"), name = o.optString("name");
                 if (id.isEmpty()) continue;
-                if (name.isEmpty() || name.equalsIgnoreCase(id)) for (String[] p : GameFinder.switch2()) if (p[0].equalsIgnoreCase(id)) name = p[1];   // 3DECKER-NX: listed with no name of its own: its profile's
+                if (name.isEmpty() || name.equalsIgnoreCase(id)) for (CompatList.Game g : GameFinder.load(c)) if (id.equalsIgnoreCase(g.id) && !g.name.isEmpty()) name = g.name;   // 3DECKER-NX: listed with no name of its own: the compatibility list's
                 out.add(new S2Game(id, name.isEmpty() ? id : name, o.optString("game"), o.optString("pack"), o.optLong("used", 0)));
             }
         } catch (org.json.JSONException e) { /* another format: none listed */ }
