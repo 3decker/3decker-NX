@@ -551,7 +551,7 @@ static void *motion_thread(void *arg) {
     // PEANUTS: ALLOW_NON_CALLBACKS, not 0: the sensor queue below is added to this looper without a callback, which a looper prepared with 0 refuses ("Looper: Invalid attempt
     // to set NULL callback but not allowed for this looper" in logcat). The queue then never woke the poll: the thread read the sensors when its 200 ms timeout ran out, so
     // motion reached the game in bursts five times a second, up to 200 ms late (aiming by gyroscope trailed the hand and moved in steps)
-    ALooper *lp = ALooper_prepare(ALOOPER_PREPARE_ALLOW_NON_CALLBACKS); atomic_store(&g_mo_looper, lp);
+    ALooper *lp = ALooper_prepare(ALOOPER_PREPARE_ALLOW_NON_CALLBACKS); ALooper_acquire(lp); atomic_store(&g_mo_looper, lp);   // 3DECKER-NX: held until nxhost_motion_stop has joined this thread
     ASensorManager *m = ASensorManager_getInstanceForPackage("dev.nxnative.host");
     const ASensor *acc = m ? ASensorManager_getDefaultSensor(m, ASENSOR_TYPE_ACCELEROMETER) : NULL, *gyr = m ? ASensorManager_getDefaultSensor(m, ASENSOR_TYPE_GYROSCOPE) : NULL;
     ASensorEventQueue *q = m ? ASensorManager_createEventQueue(m, lp, 1, NULL, NULL) : NULL;
@@ -615,7 +615,6 @@ static void *motion_thread(void *arg) {
         }
     }
     if (q) { if (acc) ASensorEventQueue_disableSensor(q, acc); if (gyro) ASensorEventQueue_disableSensor(q, gyr); ASensorManager_destroyEventQueue(m, q); }
-    atomic_store(&g_mo_looper, NULL);
     return NULL;
 }
 bool nxhost_motion_start(void) {
@@ -634,6 +633,8 @@ void nxhost_motion_stop(void) {
         atomic_store(&g_mo_run, 0);
         ALooper *lp = atomic_load(&g_mo_looper); if (lp) ALooper_wake(lp);
         pthread_join(g_mo_th, NULL); g_mo_on = 0;
+        // 3DECKER-NX: only now. The thread may see g_mo_run and end before the wake, and its looper went with it: "Could not write wake signal to fd -1", an abort as the game was left
+        if ((lp = atomic_exchange(&g_mo_looper, NULL))) ALooper_release(lp);
         pthread_mutex_lock(&g_mu); if (g_shake_btn) { g_shake_btn = 0; touch_once(); publish_touch_pad(); } pthread_mutex_unlock(&g_mu);
     }
     pthread_mutex_unlock(&g_mo_mu);

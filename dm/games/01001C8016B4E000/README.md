@@ -167,7 +167,7 @@ an address but text (`NAME0`, `FILE_PAT`): the block had already been handed out
   word with `ldxr; cbnz <out>; mov; stxr` (or `ldxr; add; stxr`) and no barrier after it, so the reads of the free
   list may be done before the lock is held, and two threads take the same block. The rewriter already repairs the
   shorter form of this lock everywhere (`acquire_lock_sites`), but not this one.
-- **Fix:** `patches.py` names the rule `acquire_exclusives`: every plain exclusive load of `main` with its store near
-  becomes a load-acquire (FIFA 23 1.0.3: 10,343 of 10,377). It only adds ordering. The game asks for a quick update; its shaders are kept.
+- **Fix:** `patches.py` names the rule `acquire_exclusives`: every plain exclusive load and store of `main`
+  becomes a load-acquire and a store-release. It only adds ordering; seedds/nxnative does it to every game (e3ad8255b). The game asks for a quick update; its shaders are kept.
 - **Open:** not seen here (the crash never came on the Galaxy Z Fold6), so the players' next reports decide.
   #1899 and #1960 (a jump to a wild address on the main thread) may be the same damage or something else.

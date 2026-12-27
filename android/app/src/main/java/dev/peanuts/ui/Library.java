@@ -3274,7 +3274,7 @@ public final class Library {
     private void tools(List<Row> rows, boolean games) {
         boolean any = games && !dev.nxnative.android.HomeFront.elsewhere();   // 3DECKER-NX: another console's games show in the library's place
         toolRows = rows; toolGames = games;
-        boolean docked = docked(), several = rows.size() > 1, canBuildAll = any && offersBuildAll(rows);
+        boolean docked = docked(), several = rows.size() > 1, build = games && offersBuildAll(rows), canBuildAll = any && build;   // 3DECKER-NX: asked for another console's games too: it starts the pack check, which Play needs (updateFirst)
         if (headerTools != null) headerTools.show(a, find, view, HomeViews.tools(any && !docked, several, !find.isEmpty(), canBuildAll));
         FrameLayout f = frame();
         HomeDock d = docked && any && f != null ? HomeDock.in(f) : HomeDock.of(f);
@@ -3566,15 +3566,41 @@ public final class Library {
 
     /** 3DECKER-NX: the cover's question for appUpdate: Update builds it again (only what changed), Play now plays it as it is and asks no more in this run */
     private void askAppUpdate(Row r) {
+        if (appUpdate(r) == null) { if (r.game != null) play(r); else sheet(r.title); return; }
+        askAppUpdate(r, () -> { if (r.game != null) play(r); else render(); });
+    }
+
+    private void askAppUpdate(Row r, Runnable playNow) {
         String[] u = appUpdate(r);
-        if (u == null) { if (r.game != null) play(r); else sheet(r.title); return; }
         String what = "An app update changed how " + r.name() + " is built. Update makes only what changed and keeps the rest of your build."   // (one sentence a line: Lang's rows)
                 + (u[1] == null ? "" : "\nHere it takes " + u[1] + ".") + "\nYour game files and saves stay as they are.";
         new Sheet(a).setTitle(u[0]).setMessage(what)
-                .setPositiveButton("Update", (x, w) -> resumeBuild(r.title))
-                .setNegativeButton("Play now", (x, w) -> { updateLater.add(r.id()); if (r.game != null) play(r); else render(); })
+                .setPositiveButton("Update", (x, w) -> {
+                    resumeBuild(r.title);
+                    if (dev.nxnative.android.HomeFront.elsewhere() && building(r.id()))   // 3DECKER-NX: another console's games are on Home: the build card is not in sight
+                        Toasts.makeText(a, "Updating " + r.name() + ". Its progress is in Switch 1, and a notification says when it is done.", Toast.LENGTH_LONG).show();
+                })
+                .setNegativeButton("Play now", (x, w) -> { updateLater.add(r.id()); playNow.run(); })
                 .show();
     }
+
+    /**
+     * 3DECKER-NX: every Play comes here first (MainActivity.launch: Continue, the game's page, a shortcut), not only the cover's tap: a game whose pack an app update left
+     * behind asks the cover's question, once a run. True when it asked; playNow starts the game as it is. Nothing is asked while the pack check has no answer
+     */
+    public static boolean updateFirst(Activity a, String titleId, Runnable playNow) {
+        Library l = current;
+        if (l == null || l.a != a || titleId == null) return false;
+        for (Row r : l.rows()) if (titleId.equalsIgnoreCase(r.id())) {
+            if (l.appUpdate(r) == null) return false;
+            l.askAppUpdate(r, playNow);
+            return true;
+        }
+        return false;
+    }
+
+    /** 3DECKER-NX: a start from the control interface plays the game as it is: nobody may be there to answer (updateFirst) */
+    public static void playAsIs(String titleId) { if (titleId != null) updateLater.add(titleId); }
 
     private void askFound(Row r, UpdateFound.Found f) {
         AlertDialog.Builder d = new Sheet(a).setTitle(UpdateFound.what(f, updateName(r, f))).setMessage(UpdateFound.ask(f, r.name()))

@@ -201,7 +201,13 @@ static void render_mu_init(void) { pthread_mutexattr_t a; pthread_mutexattr_init
 // neither side ever went on, the renderer stopped for good and the game's cutscene clock with it (Metroid Dread, issue #8: the game's 45,692nd render)
 static void render_lock(void) { pthread_once(&g_render_mu_once, render_mu_init); dm_host_mutex_lock(&g_render_mu); }
 static void render_unlock(void) { pthread_mutex_unlock(&g_render_mu); }
-void dm_audren_hold(int on) { if (on) render_lock(); else render_unlock(); }   // Save states (hle_savestate.c): the renderers held between two blocks
+// Save states (hle_savestate.c): the renderers held between two blocks. 3DECKER-NX: taken while no thread of the game is inside an update: one that is may want a catch-up frame, waits for this lock
+// and so never comes to a place it can be stopped at (Paper Mario: The Thousand-Year Door's sound thread). For at most 40 ms, a game may update without a pause
+static atomic_int g_upd_in;
+void dm_audren_hold(int on) {
+    if (!on) { render_unlock(); return; }
+    for (int i = 0; ; i++) { render_lock(); if (!atomic_load(&g_upd_in) || i >= 200) return; render_unlock(); usleep(200); }
+}
 
 __attribute__((weak)) void dm_guest_thread_again(void); __attribute__((weak)) void dm_ss_host_leave(void);   // Save states: hle_guestthread.c, hle_thread.c
 static void render_main(void *arg) {
@@ -733,10 +739,12 @@ HLE_FORCE("_ZN2nn5audio6server17AudioRenderSystem29ExecuteAudioRendererRendering
 // queued frame updated with nothing rendered since, which rendered the next catch-up frame, and so on (Big Brain Academy: Brain vs. Brain, one catch-up per update instead of 37 a run)
 // Holding ordinary updates too can drain a streaming voice. In Skyward Sword HD (#3141) the sound
 // thread makes several updates under one lock. Each wait kept the refill thread out for another 5 ms.
+static void upd_out(void *p) { (void)p; atomic_fetch_sub(&g_upd_in, 1); }
 HLE_FORCE("_ZN2nn5audio6server17AudioRenderSystem6UpdateEPvmS3_mPKvm", "renderer update: give a new effect a frame to initialize before the next update can overwrite its flag",
           Result, h_ars_Update, uint8_t *sys, void *o, size_t on, void *p, size_t pn, const void *in, size_t inn) {
     static Result (*orig)(void *, void *, size_t, void *, size_t, const void *, size_t); if (!orig) orig = gsym("_ZN2nn5audio6server17AudioRenderSystem6UpdateEPvmS3_mPKvm");
     // PEANUTS: the update's own renderer (nxnative 18b435ac38): its counts, queue and render thread, in every a-> below
+    struct upd_in { int n; } in_upd __attribute__((cleanup(upd_out))) = {atomic_fetch_add(&g_upd_in, 1)}; (void)in_upd;   // 3DECKER-NX: dm_audren_hold
     ar_t *a = ar_of_sys_wait(sys);
     if (!a) return orig(sys, o, on, p, pn, in, inn);   // two renderers just opened, neither has rendered within 15 ms
     uint64_t u = atomic_fetch_add(&a->updates, 1) + 1, r = atomic_load(&a->renders);

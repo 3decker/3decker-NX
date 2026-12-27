@@ -1,0 +1,9 @@
+games	0100C2500FC20000
+area	juego
+kind	estabilidad
+status	en prueba
+tier	todas
+es	El juego se cerraba a los pocos minutos porque la app le prestaba demasiada memoria para listas de dibujo muy cortas. Ahora empieza prestando trozos pequeños. No tenemos el juego: cuéntanos si ya aguanta.
+pt	O jogo fechava após alguns minutos porque o app emprestava memória demais para listas de desenho muito curtas. Agora começa emprestando pedaços pequenos. Não temos o jogo: conte para nós se já aguenta.
+en	The game closed after a few minutes because the app lent it far too much memory for very short drawing lists. It now starts with small pieces. We do not have the game: please tell us whether it lasts now.
+source	#2587 #926 #928

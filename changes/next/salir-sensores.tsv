@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	A veces, al salir de un juego o dejarlo en segundo plano, se cerraba como si hubiera fallado, por la forma de apagar los sensores de movimiento del teléfono.
+pt	Às vezes, ao sair de um jogo ou deixá-lo em segundo plano, ele fechava como se tivesse falhado, pela forma de desligar os sensores de movimento do celular.
+en	Leaving a game or putting it in the background sometimes ended it as if it had crashed, because of how the phone's motion sensors were switched off.
+source	#2573

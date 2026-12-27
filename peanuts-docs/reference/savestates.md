@@ -43,6 +43,10 @@ A state so belongs to one build of the app and one version of the game: the head
 3. The last checks that need the game to stand. Until here a refusal leaves the game as it was.
 4. The state is put back whole. A failure from here on ends the game with a message in the log.
 
+## Threads that never come back on their own
+
+A thread in host code cannot be described, so the stop is tried again until each stands in the game's code or in a kernel wait. Two kinds never got there: a sound thread inside `AudioRenderSystem::Update` (it waits for the render lock a hold keeps: `dm_audren_hold` now takes the lock while no update runs) and one in the blocking `oe::PopNotificationMessage` (it sleeps there for the whole game: `dm_ss_oe_nudge` sends it back with a repeated focus notice, 15, while the stop is asked for). Measured on a Fold 6: Mario Kart 8 Deluxe in a race, state of another run loaded; Paper Mario: The Thousand-Year Door now stops, and is refused for its RAM disk. A menu with a movie behind it (Mario Kart 8 Deluxe's) gives a state for that run and that movie only.
+
 ## Refused, with a message
 
 32-bit games; games whose threads take turns (the core lock); games that use OpenGL or Vulkan themselves; games that make code as they run (JIT) or run code hooks; a co-op room; a paused game; while the game writes its own save; a RAM disk; an old SDK's sound renderer that the host serves (`dm_audren_served`); too little storage. A state of another resolution scale is not refused: the running game goes to the state's scale first, as a live change does. The Mali and Legacy apps are built without it (CMake `NX_SAVESTATES`).

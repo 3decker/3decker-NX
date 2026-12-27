@@ -3030,6 +3030,42 @@
    "area": "app"
   },
   {
+   "id": "1.9.0-splatoon3-memoria",
+   "version": "1.9.0",
+   "date": "-",
+   "games": [
+    "0100C2500FC20000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El juego se cerraba a los pocos minutos porque la app le prestaba demasiada memoria para listas de dibujo muy cortas. Ahora empieza prestando trozos pequeños. No tenemos el juego: cuéntanos si ya aguanta.",
+    "pt": "O jogo fechava após alguns minutos porque o app emprestava memória demais para listas de desenho muito curtas. Agora começa emprestando pedaços pequenos. Não temos o jogo: conte para nós se já aguenta.",
+    "en": "The game closed after a few minutes because the app lent it far too much memory for very short drawing lists. It now starts with small pieces. We do not have the game: please tell us whether it lasts now."
+   },
+   "area": "juego"
+  },
+  {
+   "id": "1.9.0-salir-sensores",
+   "version": "1.9.0",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "A veces, al salir de un juego o dejarlo en segundo plano, se cerraba como si hubiera fallado, por la forma de apagar los sensores de movimiento del teléfono.",
+    "pt": "Às vezes, ao sair de um jogo ou deixá-lo em segundo plano, ele fechava como se tivesse falhado, pela forma de desligar os sensores de movimento do celular.",
+    "en": "Leaving a game or putting it in the background sometimes ended it as if it had crashed, because of how the phone's motion sensors were switched off."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.9.0-s2-mario-kart-mapa-carrera",
    "version": "1.9.0",
    "date": "-",
@@ -3208,6 +3244,25 @@
    "area": "app"
   },
   {
+   "id": "1.9.0-dredge-preparar",
+   "version": "1.9.0",
+   "date": "-",
+   "games": [
+    "01008CD0172D6000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación se detenía al convertir el código del juego. Ahora la app usa otra forma de leer la parte que no entendía. No tenemos el juego para probarlo: cuéntanos si ya se prepara.",
+    "pt": "A preparação parava ao converter o código do jogo. Agora o app usa outra forma de ler a parte que não entendia. Não temos o jogo para testar: conte para nós se já prepara.",
+    "en": "Preparing stopped while converting the game's code. The app now has another way to read the part it did not understand. We do not have the game to try it: please tell us whether it prepares now."
+   },
+   "area": "juego"
+  },
+  {
    "id": "1.9.0-dragons-dogma-preparar",
    "version": "1.9.0",
    "date": "-",
@@ -3242,6 +3297,23 @@
     "es": "Con la versión 1.6.0, el juego se paraba entre 0,1 y 1,7 segundos una y otra vez en algunos teléfonos. Sus hilos de trabajo miraban una lista sin descanso y frenaban al principal. Ahora hacen una pausa entre una mirada y otra. Pide una actualización rápida del juego preparado (unos minutos); los gráficos preparados se conservan. Todavía no se ha probado en un teléfono.",
     "pt": "Com a versão 1.6.0, o jogo parava entre 0,1 e 1,7 segundo repetidas vezes em alguns celulares. Suas threads de trabalho olhavam uma lista sem descanso e atrasavam a principal. Agora fazem uma pausa entre uma olhada e outra. Pede uma atualização rápida do jogo preparado (alguns minutos); os gráficos preparados são mantidos. Ainda não foi testado em um celular.",
     "en": "With version 1.6.0, the game stopped for 0.1 to 1.7 seconds again and again on some phones. Its worker threads looked at a list without rest and held back the main one. They now pause between looks. Asks for a quick update of the prepared game (a few minutes); the prepared graphics are kept. Not tried on a phone yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.9.0-aviso-actualizar-juego",
+   "version": "1.9.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cuando una actualización de la app mejora un juego que ya tenías preparado, ahora se avisa al tocar Jugar desde cualquier sitio, no solo en la lista de Switch 1. Actualizar rehace solo lo que cambió; también puedes jugar sin actualizar.",
+    "pt": "Quando uma atualização do app melhora um jogo que você já tinha preparado, agora o aviso aparece ao tocar em Jogar em qualquer lugar, não só na lista do Switch 1. Atualizar refaz só o que mudou; você também pode jogar sem atualizar.",
+    "en": "When an app update improves a game you already prepared, Play now tells you from anywhere, not only in the Switch 1 list. Updating redoes only what changed; you can also play without updating."
    },
    "area": "app"
   },

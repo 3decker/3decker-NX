@@ -38,3 +38,10 @@ The 60 FPS development host also reached the dock with the compact iPhone layout
 ## Found on this game
 
 - [Sizing the pool and alias region for virtual address memory](../../../peanuts-docs/reference/memory.md#sizing-the-pool-and-alias-region-for-virtual-address-memory).
+
+## 3decker-NX: "Converting the game's code stopped" (being tested)
+
+Reports #2589 and #2610 (1.8.6): `AssertionError: jump table 1c4a08` in `main`: a table of jumps whose bound none of
+this rewriter's forms reads. nxnative's rewriter proves such tables over the whole function (`jump_solver.py`, MIT), and
+this app now asks it for a table nothing else reads (`dm/tools/jump_prove.py`). There is no dump here: whether the
+solver reads this one, and what comes after it, only a player's next preparation can tell.

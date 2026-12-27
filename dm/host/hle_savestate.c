@@ -27,12 +27,12 @@
 #include "hle_coop.h"
 struct ss_threads; struct ss_map; struct ss_nvn; struct ss_vka; struct ss_fs; struct ss_ar;
 const char *dm_ss_threads_refuse(void), *dm_ss_map_refuse(void); int dm_ss_fs_saving(char *why, size_t n); int vka_guest_enabled(void); extern _Atomic int vka_gl_used; extern int dm_jit_used, g_hook_pack;
-int dm_ss_stop(uint64_t timeout_ns, char *why, size_t n); void dm_guest_resume_all(void); int dm_ss_busy(void);
+int dm_ss_stop(uint64_t timeout_ns, char *why, size_t n); const char *dm_ss_stop_why(void); void dm_guest_resume_all(void); int dm_ss_busy(void);
 struct ss_threads *dm_ss_threads_save(void); void dm_ss_threads_free(struct ss_threads *); int dm_ss_threads_fit(const struct ss_threads *, int, char *, size_t); void dm_ss_threads_load(const struct ss_threads *, int); void dm_ss_threads_io(ss_ar *, struct ss_threads **);
 int dm_ss_hosts_bound(const struct ss_threads *); void dm_ss_hosts_begin(void); int dm_ss_hosts_left(void); void dm_ss_hosts_revive(void);
 int dm_ss_regions(ss_range *r, int max); struct ss_map *dm_ss_map_save(void); void dm_ss_map_free(struct ss_map *); int dm_ss_map_fit(const struct ss_map *, char *, size_t); void dm_ss_map_load(const struct ss_map *); void dm_ss_map_io(ss_ar *, struct ss_map **); int dm_ss_modules(ss_mod *, int);
 struct ss_fs *dm_ss_fs_save(void); void dm_ss_fs_free(struct ss_fs *); void dm_ss_fs_io(ss_ar *, struct ss_fs **); int dm_ss_fs_fit(const struct ss_fs *, char *, size_t); void dm_ss_fs_load(const struct ss_fs *, int); int dm_ss_fs_dirs(void);
-void dm_audren_hold(int on); int dm_audren_retire(void); void dm_audren_back(void); int dm_audren_served(void);
+void dm_ss_oe_nudge(int on); void dm_audren_hold(int on); int dm_audren_retire(void); void dm_audren_back(void); int dm_audren_served(void);
 struct ss_ar *dm_ss_audren_save(void); void dm_ss_audren_free(struct ss_ar *); void dm_ss_audren_io(ss_ar *, struct ss_ar **); int dm_ss_audren_open(const struct ss_ar *); void dm_ss_audren_load(const struct ss_ar *);
 struct ss_aouts *dm_ss_aouts_save(void); void dm_ss_aouts_free(struct ss_aouts *); void dm_ss_aouts_io(ss_ar *, struct ss_aouts **); void dm_ss_aouts_load(const struct ss_aouts *); void dm_ss_aouts_hold(int on);
 int dm_ss_movie_retire(void), dm_ss_movie_thread(void); void dm_ss_movie_back(int thr);
@@ -227,16 +227,18 @@ static void head(hdr_t *h) {
 static int hold(uint64_t timeout_ns, char *msg, size_t n) {
     uint64_t t0 = now_ns();
     do {
-        dm_audren_hold(1); dm_ss_aouts_hold(1);
+        dm_ss_oe_nudge(1); dm_audren_hold(1); dm_ss_aouts_hold(1);
         if (!dm_ss_stop(60000000ull, msg, n)) {
             if (dm_ss_fs_dirs() && now_ns() - t0 < timeout_ns / 4) snprintf(msg, n, "the game is reading a folder");   // (a folder it never closes does not count)
             else if (dm_ss_fs_saving(msg, n)) ;   // the game's own save is never caught half written
-            else if (vka_ss_idle(400000000ull)) return 1;
+            else if (vka_ss_idle(400000000ull)) { dm_ss_oe_nudge(0); return 1; }
             else snprintf(msg, n, "the GPU did not finish");
             dm_guest_resume_all();
         }
-        dm_audren_hold(0); dm_ss_aouts_hold(0); struct timespec ts = {0, 3000000}; nanosleep(&ts, 0);
+        dm_ss_oe_nudge(0); dm_audren_hold(0); dm_ss_aouts_hold(0); struct timespec ts = {0, 12000000 + (long)(now_ns() % 9000000)}; nanosleep(&ts, 0);   // the sound's 5 ms rounds go on in between, each time for another while
+        if (strstr(msg, "cannot be saved yet")) return 0;   // 3DECKER-NX: another try finds the same
     } while (now_ns() - t0 < timeout_ns);
+    if (*dm_ss_stop_why()) LOG("save state: no moment to stop in %.1f s; at the last try: %s", (double)(now_ns() - t0) / 1e9, dm_ss_stop_why());
     return 0;
 }
 static void let_go(void) { dm_guest_resume_all(); dm_audren_hold(0); dm_ss_aouts_hold(0); }

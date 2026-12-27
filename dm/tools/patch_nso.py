@@ -147,7 +147,7 @@ else:
 #     those modules from there with DM_PATCH_VARIANT=<variant> (loader.c), the launcher's Game settings › Aspect ratio
 #   RULES = {rule name: reason}: the rewriter's rules the profile names, for every build of the game (patches.tsv `rule` rows; unity_tsb, Unity 2018's ThreadedStreamBuffer, runs on every Unity 2018 module anyway: the row asks for its [RED] check;
 #     spin_short_lock, the spin waits' short lock form, runs only where it is named, in patches.py, which is the app's own: a kit's patches.tsv can reach an app without the rule)
-#     acquire_exclusives, every plain exclusive load of main made a load-acquire, likewise
+#     acquire_exclusives, every plain exclusive load and store of main made a load-acquire and a store-release, likewise
 #   RULE_COUNTS = {rule name: count}: of a `rule <name> <count> <reason>` row, the loads the rule must change in the module it reaches; fewer give a [RED] line naming the shortfall (unity_tsb_red)
 #   BINDING = [{what, now, goal, purpose, why[, blocked or kept][, checked]}]: not read here; each patch's binding now and the loosest it could have (dm/tools/docs_patches.py "Binding", docs/agents/game-patches.md)
 PATCH_FILES = [os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sdk_patches.py')]
@@ -1046,18 +1046,22 @@ for o in acquire_lock_sites(IMG, CODE_RANGES):
     struct.pack_into('<I', IMG, o, struct.unpack_from('<I', IMG, o)[0] | 0x8000)   # ldxr → ldaxr
     stat('acquire_lock')
 def acquire_exclusives(img, ranges):
-    """3DECKER-NX: offsets of every ldxr (w or x) with a stxr / stlxr of its size to the same address among the 12 words before or after it: a loop's plain exclusive load, which as an ldaxr does
-    the same and only adds ordering. For a module whose lock takes its word in several shapes, a count of the owner's entries among them (EA's EAThread::Futex, inlined all over FIFA's
-    main: ldxr; cbnz <out>; mov; stxr, ldxr; add; stxr, and a spin whose stxr comes first, none followed by a barrier), so no single shape stands for the acquire"""
+    """3DECKER-NX: offsets of every plain exclusive load and store (ldxr / stxr, w or x) with one of the other kind, its size, to the same address among the 12 words around it. As ldaxr and
+    stlxr they do the same and only add ordering. For a module whose lock takes its word in several shapes, a count of the owner's entries among them (EA's EAThread::Futex, inlined all
+    over FIFA's main: ldxr; cbnz <out>; mov; stxr, ldxr; add; stxr, and a spin whose stxr comes first, none followed by a barrier), so no single shape stands for the acquire.
+    seedds/nxnative (e3ad8255b) does this to every module of every game, with the measurements; here only where a profile names it, so the other games' prepared code stays"""
     out = []
     for s, e in ranges:
         w = struct.unpack_from(f'<{(e - s) // 4}I', img, s)
         for i, x in enumerate(w):
-            if x & 0xBFFFFC00 == 0x885F7C00 and any(y & 0xBFE07C00 == 0x88007C00 and (y ^ x) & 0x400003E0 == 0 for y in w[max(i - 12, 0):i + 13]): out.append(s + 4 * i)
+            if x & 0xBFFFFC00 == 0x885F7C00: m, v = 0xBFE07C00, 0x88007C00   # ldxr: a stxr or stlxr
+            elif x & 0xBFE0FC00 == 0x88007C00: m, v = 0xBFFF7C00, 0x885F7C00   # stxr: an ldxr or ldaxr
+            else: continue
+            if any(y & m == v and (y ^ x) & 0x400003E0 == 0 for y in w[max(i - 12, 0):i + 13]): out.append(s + 4 * i)
     return out
 if NAME == 'main' and 'acquire_exclusives' in PATCHES['RULES']:   # only where the profile's patches.py names it: no other game's bytes change
     for o in acquire_exclusives(IMG, CODE_RANGES):
-        struct.pack_into('<I', IMG, o, struct.unpack_from('<I', IMG, o)[0] | 0x8000)   # ldxr → ldaxr
+        struct.pack_into('<I', IMG, o, struct.unpack_from('<I', IMG, o)[0] | 0x8000)   # ldxr → ldaxr, stxr → stlxr
         stat('acquire_exclusives')
 # Unity 2018's ThreadedStreamBuffer, the ring buffer every Unity worker thread is fed through (UnityGfxDeviceWorker, BatchDeleteObjects, ...), wakes a sleeping side with a
 # Dekker handshake on two words: one side stores its word with a store-release (stlr) and then loads the other side's with a plain ldr. AArch64 lets that plain load complete
@@ -2312,7 +2316,7 @@ def analyse_fn(fa, fb):
     own_j, own_t = len(jumps), len(tabjumps)
     insl = disasm_fn(fa, fb)
     ws = find_windows(insl)
-    done, tails, rets = set(), [], []
+    done, tails, rets, proved = set(), [], [], None
     scheduled_dispatches = {}  # PEANUTS(upstream-candidate): return dispatch windows to the parent
     guarded = {}   # br → guard address of each table jump_guarded_tail resolved: nothing may land past the guard (checked after every function, below)
     for wseg in ws:
@@ -2356,7 +2360,13 @@ def analyse_fn(fa, fb):
                 if not tgt and (g := jump_guarded_tail(insl, j)): tgt = g[0]; guarded[ins.address] = g[1]   # a bit test or a compare further back bounding the index (ULTRA STREET FIGHTER II 1.1.1)
                 if not tgt and (scheduled := jump_scheduled_offsets(insl, j, IMG, MOD.segments[1], bounds, adr=True)):   # 3DECKER-NX: adr-relative entries, the index maybe copied after the guard (Yakuza Kiwami); after every form that was here before
                     tgt, scheduled_dispatches[ins.address] = scheduled
-                assert tgt, f'jump table {ins.address:x}'
+                if not tgt:   # 3DECKER-NX: no form reads it, which stopped the rewrite here: proved by dataflow over the whole function, or it still stops
+                    if proved is None:
+                        import jump_prove
+                        proved = jump_prove.prove(IMG, CODE_RANGES, insl, fa, fb, (fa, fb) == func_of(fa) and fa in starts)
+                    tgt = proved[0].get(ins.address)
+                    if tgt: guarded[ins.address] = (fa, fb, tgt); print(f'jump table {ins.address:x}: {len(tgt)} entries, proved over the function (jump_prove.py)')
+                assert tgt, f'jump table {ins.address:x} ({proved[1].get(ins.address, "not a dispatch")})'
                 tabjumps[ins.address] = tgt; continue
             jumps[ins.address] = (base, width)
     # No branch from outside may enter the middle of a window, except an out-of-line retry onto its store-exclusive (retry_block).  # PEANUTS (PR #164)
@@ -2381,11 +2391,12 @@ def analyse_fn(fa, fb):
 progress('functions')   # PEANUTS(upstream-candidate): analyse_fn in workers, what crosses functions here (above)
 scheduled_dispatches = {}  # PEANUTS(upstream-candidate): merge worker results before global validation
 guarded_tails = {}   # jump_guarded_tail's tables: br → guard
+proved_tables = {}   # 3DECKER-NX: jump_prove.py's: br → (function start, end, targets)
 for (fa, fb), r in zip(funcs, in_parallel(analyse_fn, funcs, 'functions')):
     if r[6]: r = analyse_fn(fa, fb)   # it read the jump tables: again with every earlier function's (jumps, tabjumps are this process's now)
     wl, rets, rmid, tails, jl, tl, _, scheduled, guarded = r  # PEANUTS(upstream-candidate)
     scheduled_dispatches.update(scheduled)  # PEANUTS(upstream-candidate)
-    guarded_tails.update(guarded)
+    guarded_tails.update({k: v for k, v in guarded.items() if not isinstance(v, tuple)}); proved_tables.update({k: v for k, v in guarded.items() if isinstance(v, tuple)})
     ws = [[dis(struct.unpack_from('<I', IMG, a)[0], a) for a in w] for w in wl]
     for wseg in ws:
         windows.append(wseg); done |= {x.address for x in wseg}
@@ -2422,6 +2433,15 @@ if scheduled_dispatches:
             target = at + 4 * ((disp ^ sign) - sign)
             assert target not in protected, f'branch {at:x} enters scheduled dispatch at {target:x}'
     print('scheduled offset jump tables: ' + ', '.join(f'{at:x}' for at in scheduled_dispatches))
+# 3DECKER-NX: jump_prove.py saw the direct branches of the whole module, not the tables of other functions: what lands from those inside its function is an entry too, and the proof is made again
+for fa, fb in sorted({v[:2] for v in proved_tables.values()}):
+    into = {t for at, tgt in tabjumps.items() if not fa <= at < fb for t in tgt if fa <= t < fb}
+    for at, (base, width) in jumps.items():
+        if not fa <= at < fb: into.update(range(max(base, fa), min(base + 4 * width, fb), 4))
+    if not into: continue
+    import jump_prove
+    again = jump_prove.prove(IMG, CODE_RANGES, disasm_fn(fa, fb), fa, fb, (fa, fb) == func_of(fa) and fa in starts, into)[0]
+    for at, v in proved_tables.items(): assert v[:2] != (fa, fb) or again.get(at) == v[2], f'jump table {at:x}: an entry from another function is not proved'
 # jump_guarded_tail saw the direct branches of its own function and the tables resolved before it; tables resolved later and branches from anywhere else are checked here
 if guarded_tails:
     past_guard = {a for end, head in guarded_tails.items() for a in range(head + 4, end + 4, 4)}

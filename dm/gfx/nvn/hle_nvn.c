@@ -1574,6 +1574,7 @@ static void cmd_new_segment(cmd_t *o, uint8_t *mem, size_t n) {
 #define HOSTSEG_SZ (256u << 10)
 #define HOSTSEG_SMALL (4u << 10)
 #define HOSTSEG_CAP (1u << 30)
+#define HOSTSEG_ROOMY (64u << 20)   // 3DECKER-NX: with this much lent, a list's segments start small (nvn_hostseg_lend). DM_HOSTSEG_ROOMY_MB: another bound, for tests
 uint64_t dm_nvn_frame_count(void);
 typedef struct { uint8_t *mem; size_t n; uint64_t frame; int busy; uintptr_t org_lo, org_hi; int cb; } hostseg_t;   // cb: lent to a record made inside the game's memory callback (nvn_cmdmem.h); org: the guest range of the recording it hangs off (0 = unknown, never reclaimed; PEANUTS: except UE 4.20's age reuse in hostseg_take)
 static atomic_int g_hostseg_any;   // 3DECKER-NX: a segment was lent (hostseg_overwrite's quick way out)
@@ -1611,15 +1612,20 @@ static void hostseg_cap_note(uint64_t f) {
         (unsigned long long)f, (unsigned long long)(bytes >> 10), all, busy, none, big, HOSTSEG_SZ >> 10, old, (unsigned long long)first);
 }
 // Take a segment of n bytes: origin = the current recording's guest bytes in the last grant through the JUMP; if the write pointer is already in a host segment (overflowing again), keep that segment's origin
-static uint8_t *hostseg_take(const cmd_t *o, size_t n) {
+static uint8_t *hostseg_take(const cmd_t *o, size_t *pn, size_t want) {   // *pn: the size asked for in, the segment's out
+    size_t n = *pn, from = 0; static int roomy_mb = -2; if (roomy_mb == -2) { const char *e = getenv("DM_HOSTSEG_ROOMY_MB"); roomy_mb = e && *e ? atoi(e) : -1; }
     static unsigned total; uint64_t f = dm_nvn_frame_count(); uint8_t *m = NULL;
     uintptr_t lo = 0, hi = 0, cur = o ? (uintptr_t)o->cur : 0;
     pthread_mutex_lock(&g_hostseg_mu);
     int in_seg = 0;   // by the segment's end too: a small segment can end where another one starts
-    for (int i = 0; i < g_nhostseg && cur; i++) if (cur >= (uintptr_t)g_hostseg[i].mem && o->end == g_hostseg[i].mem + g_hostseg[i].n) { lo = g_hostseg[i].org_lo; hi = g_hostseg[i].org_hi; in_seg = 1; break; }
+    for (int i = 0; i < g_nhostseg && cur; i++) if (cur >= (uintptr_t)g_hostseg[i].mem && o->end == g_hostseg[i].mem + g_hostseg[i].n) { lo = g_hostseg[i].org_lo; hi = g_hostseg[i].org_hi; in_seg = 1; from = g_hostseg[i].n; break; }
     if (!in_seg && o) nvn_hostseg_origin(DM_GAME_CMD_RECLAIM_WRITE, o->recording, (uintptr_t)o->begin, cur, o->used, &lo, &hi);   // 3DECKER-NX: moved to nvn_hostseg.h
     int cb = o && o->in_cb;
     if (cb) for (int i = 0; i < g_nhostseg; i++) if (g_hostseg[i].busy && nvn_cmd_cbseg_old(g_hostseg[i].cb, g_hostseg[i].org_hi, g_hostseg[i].frame, f)) g_hostseg[i].busy = 0;
+    if (n == HOSTSEG_SZ && hi && g_hostseg_bytes >= (roomy_mb >= 0 ? (uint64_t)roomy_mb << 20 : HOSTSEG_ROOMY)) {   // 3DECKER-NX: only a list with a guest range, and only when no full one is free
+        int free1 = 0; for (int i = 0; i < g_nhostseg && !free1; i++) free1 = !g_hostseg[i].busy && g_hostseg[i].n == n;
+        if (!free1) *pn = n = nvn_hostseg_lend(HOSTSEG_SZ, from, want);
+    }
     for (int i = 0; i < g_nhostseg && !m; i++)
         if (!g_hostseg[i].busy && g_hostseg[i].n == n) { g_hostseg[i] = (hostseg_t){ g_hostseg[i].mem, n, f, 1, lo, hi, cb }; m = g_hostseg[i].mem; }
     // PEANUTS: a segment lent to an empty-pool grant (origin 0, no guest range) whose command buffer the game finalized long ago is reusable. BORDERLANDS 3 creates one
@@ -1703,7 +1709,7 @@ static void hostseg_overwrite(uintptr_t lo, uintptr_t hi, const uint8_t *keep) {
 NVN(nvnCommandBufferAddCommandMemory, void, NVNcommandBuffer *c, const NVNmemoryPool *p, ptrdiff_t off, size_t n) {
     const pool_t *pl = (const pool_t *)p;
     if (!pl && n && n <= HOSTSEG_SMALL && !CB(c)->recording) { if (cs_on()) { pthread_mutex_lock(&g_cs_mu); g_cs.hostseg++; pthread_mutex_unlock(&g_cs_mu); } cmdarena_grant(CB(c)); return; }   // PEANUTS: #807
-    if (!pl || n < 64) { if (cs_on()) { pthread_mutex_lock(&g_cs_mu); g_cs.hostseg++; pthread_mutex_unlock(&g_cs_mu); } size_t sz = hostseg_size(CB(c), !pl, n); cmd_new_segment(CB(c), hostseg_take(CB(c), sz), sz); return; }
+    if (!pl || n < 64) { if (cs_on()) { pthread_mutex_lock(&g_cs_mu); g_cs.hostseg++; pthread_mutex_unlock(&g_cs_mu); } size_t sz = hostseg_size(CB(c), !pl, n); uint8_t *m = hostseg_take(CB(c), &sz, n); cmd_new_segment(CB(c), m, sz); return; }
     if (!pl->mem) { LOG("[RED] AddCommandMemory: pool has no CPU storage"); return; }
     if (!DM_GAME_CMD_RECLAIM_WRITE) hostseg_release((uintptr_t)(pl->mem + off), (uintptr_t)(pl->mem + off + n));   // 3DECKER-NX: else at the writes (hostseg_overwrite)
     dm_guest_write_prepare(pl->mem + off, n);
@@ -1757,7 +1763,7 @@ static uint8_t *cmd_alloc_keep(cmd_t *o, uint32_t size, uint32_t keep) {
         if (lend && size + keep <= HOSTSEG_SMALL && cmdarena_reopen(o)) break;   // PEANUTS: #807
         if (lend) {
             static int once; if (!once++) LOG("[nvn] command memory: the game's callback did not add enough (cb=%p, need %u bytes), using a host-lent segment", (void *)o->cb, size + keep);
-            size_t sz = o->in_cb && size + keep + 16 <= HOSTSEG_SMALL ? HOSTSEG_SMALL : hostseg_size(o, 0, size + keep); cmd_new_segment(o, hostseg_take(o, sz), sz); break;
+            size_t sz = o->in_cb && size + keep + 16 <= HOSTSEG_SMALL ? HOSTSEG_SMALL : hostseg_size(o, 0, size + keep); uint8_t *m = hostseg_take(o, &sz, size + keep); cmd_new_segment(o, m, sz); break;
         }
         if (cs_on()) { pthread_mutex_lock(&g_cs_mu); g_cs.cbs++; pthread_mutex_unlock(&g_cs_mu); }
         { static int cblog = -1; if (cblog < 0) cblog = getenv("DM_NVN_CBLOG") != NULL; static uint64_t ncb;

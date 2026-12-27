@@ -1801,6 +1801,8 @@ public final class MainActivity extends Activity {
     }
 
     public void launch(Game card) {
+        final Game first = card;
+        if (dev.peanuts.ui.Library.updateFirst(this, card.titleId, () -> launch(first))) return;   // 3DECKER-NX: an app update left its pack behind: Update, or Play now
         if (AfterPlay.memoryAsk(this, card)) return;   // 3DECKER-NX: little free memory for a game that needs much: close other apps first, or Play anyway
         final Game asked = card;   // PEANUTS: the card as asked for, before its edition switch: what Play without mods starts again (modsNotReady)
         dev.peanuts.play.PlayMode.launching(this, card.titleId);   // PEANUTS: the device's player ID for Peanuts Local, made in the launcher before any start, and a fresh Nextendo game token (PlayMode)

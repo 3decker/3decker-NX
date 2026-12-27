@@ -958,6 +958,7 @@ static void pause_install(void) {
 // -1: not all stopped within timeout_ns; -2: another stop was under way for all of timeout_ns. After -1 and -2 every thread runs again and nothing is held.
 // One stop at a time (g_world_mu): a second caller waits for the first, within its own bound
 static pthread_mutex_t g_world_mu = PTHREAD_MUTEX_INITIALIZER;
+static char g_stop_late[160];   // 3DECKER-NX: under g_world_mu then G: the first thread that had not stopped when a stop gave up (save states name it)
 static void world_release(void) {   // holding G: the threads this stop paused run again
     for (thr_t *t = g_all; t; t = t->all) if (t->world) {
         // (paused of a thread held in the signal handler is the handler's to clear when it leaves: until then it is still there, and a new stop finds it so)
@@ -987,7 +988,11 @@ int dm_guest_stop_all(uint64_t timeout_ns) {
             if (!t->paused && !t->native_wait) { pending++; pthread_kill(t->pt, SIGUSR2); }   // holding G: a thread not yet exited under G is still there to signal
         }
         if (!pending) return 0;   // G and g_world_mu stay held
-        if (now_ns() - t0 >= timeout_ns) break;
+        if (now_ns() - t0 >= timeout_ns) {
+            for (thr_t *t = g_all; t; t = t->all) if (t != me && t->started && !t->exited && !t->host_owned && !t->paused && !t->native_wait) {
+                char nb[48]; snprintf(g_stop_late, sizeof g_stop_late, "%d not stopped, the first is thread %u '%s' (last call %#x, state %d, in a call %d)", pending, (unsigned)t->id, thr_name(t, nb, sizeof nb), (unsigned)t->last_svc, atomic_load(&t->svc_state), atomic_load(&t->svc_regs) != NULL); break; }
+            break;
+        }
         pthread_mutex_unlock(&G);   // the handlers and the SVC gates need G to report
         { struct timespec ts = {0, 100000}; nanosleep(&ts, 0); }
         pthread_mutex_lock(&G);
@@ -996,6 +1001,7 @@ int dm_guest_stop_all(uint64_t timeout_ns) {
     pthread_mutex_unlock(&G); pthread_mutex_unlock(&g_world_mu);
     return -1;
 }
+int dm_guest_pause_asked(void) { thr_t *t = pthread_getspecific(g_keythr); return t && atomic_load(&t->pause_req); }   // 3DECKER-NX: this thread is to stop at its next place in the game's code (hle_oe.c)
 void dm_guest_resume_all(void) { world_release(); pthread_mutex_unlock(&G); pthread_mutex_unlock(&g_world_mu); }
 // Between dm_guest_stop_all and dm_guest_resume_all: how many game threads may be executing in [lo, hi) of code or come back into it, for a writer of several
 // instructions there. Conservative: a thread counts when its pc, its link register, any of its general registers or any 8-byte word of its stack from the saved sp to the
@@ -1126,16 +1132,19 @@ const char *dm_ss_threads_refuse(void) {
     if (dm_guest_suspended()) return "the game is paused";
     return NULL;
 }
+static char g_ss_late[240];   // what stood in the way, for the log; the player reads SS_LATE
+#define SS_LATE "the game was in the middle of something it cannot be stopped in: try again in a moment, or in another place"
+const char *dm_ss_stop_why(void) { return g_ss_late; }
 int dm_ss_stop(uint64_t timeout_ns, char *why, size_t nwhy) {
     uint64_t t0 = now_ns(); int tries = 0;
     for (;;) {
-        tries++; int r = dm_guest_stop_all(1000000000ull);
-        if (r) snprintf(why, nwhy, "the threads did not stop (%d)", r);
+        tries++; int r = dm_guest_stop_all(150000000ull);   // 3DECKER-NX: was 1 s: a thread that is not there by now waits for something held meanwhile
+        if (r) { snprintf(g_ss_late, sizeof g_ss_late, "the threads did not stop (%d): %s", r, g_stop_late); snprintf(why, nwhy, "%s", SS_LATE); }
         else for (int k = 0; k < 20; k++) {
             const thr_t *bad = NULL; int nat = 0;
             for (thr_t *t = g_all; t; t = t->all) if (t->started && !t->exited && !t->host_owned && !ss_class(t)) { bad = t; nat |= t->native_wait; }
             if (!bad && !g_ss_pending) { if (tries > 1 || k) LOG("save state: the threads stood right at stop %d.%d, %.1f ms", tries, k, (double)(now_ns() - t0) / 1e6); return 0; }
-            if (bad) snprintf(why, nwhy, "thread %u stood in %s (last call %#x, wait %d)", (unsigned)bad->id, bad->native_wait ? "a host wait" : atomic_load(&bad->svc_regs) ? "a system call" : "other code", (unsigned)bad->last_svc, bad->wkind);
+            if (bad) { char nb[48]; snprintf(why, nwhy, "%s", SS_LATE); snprintf(g_ss_late, sizeof g_ss_late, "thread %u '%s' stood in %s (last call %#x, wait %d)", (unsigned)bad->id, thr_name((thr_t *)bad, nb, sizeof nb), bad->native_wait ? "a host wait" : atomic_load(&bad->svc_regs) ? "a system call" : "other code", (unsigned)bad->last_svc, bad->wkind); }
             else snprintf(why, nwhy, "%d threads still take up the last state", g_ss_pending);
             if (nat || !bad) break;   // it can only come back once everything runs
             pthread_mutex_unlock(&G); { struct timespec ts = {0, 50000}; nanosleep(&ts, 0); } pthread_mutex_lock(&G);   // a call being served ends by itself

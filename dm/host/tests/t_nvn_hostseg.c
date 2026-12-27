@@ -28,6 +28,10 @@ int main(void) {
         nvn_hostseg_origin(w, 0, 0x1000, 0x1040, 0x40, &lo, &hi); CHECK(!lo && !hi, "an origin outside a recording");
         nvn_hostseg_origin(w, 1, 0, 0, 0, &lo, &hi); CHECK(!lo && !hi, "an origin with no write position");
     }
+    // the bytes lent once much is: small first, four times the one outgrown, never less than the record and the JUMP need, never more than full
+    const size_t F = 256 << 10;
+    CHECK(nvn_hostseg_lend(F, 0, 40) == 16 << 10 && nvn_hostseg_lend(F, 16 << 10, 40) == 64 << 10 && nvn_hostseg_lend(F, 64 << 10, 40) == F && nvn_hostseg_lend(F, F, 40) == F, "the steps");
+    CHECK(nvn_hostseg_lend(F, 0, 16 << 10) == 64 << 10 && nvn_hostseg_lend(F, 0, (16 << 10) - 16) == 16 << 10 && nvn_hostseg_lend(F, 0, F - 16) == F, "a large record");
     if (!fails) printf("t_nvn_hostseg: ok\n");
     return fails != 0;
 }

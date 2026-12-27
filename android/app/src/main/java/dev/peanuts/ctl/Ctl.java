@@ -665,6 +665,7 @@ public final class Ctl {
         launched = null;
         watch();
         String[] d;
+        dev.peanuts.ui.Library.playAsIs(g.titleId);   // 3DECKER-NX
         try { Up.launch(a, g.raw); } finally { d = watched(); }
         Launch l = launched;
         if (l != null && l.titleId.equalsIgnoreCase(id)) {

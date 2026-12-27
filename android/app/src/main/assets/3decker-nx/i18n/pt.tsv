@@ -6177,6 +6177,7 @@ it is of another game	é de outro jogo
 the game is still starting	o jogo ainda está iniciando
 the game is paused	o jogo está pausado
 the game is writing its own save	o jogo está gravando o próprio salvamento
+the game was in the middle of something it cannot be stopped in: try again in a moment, or in another place	o jogo estava no meio de algo e não podia ser parado: tente de novo em um instante, ou em outro lugar
 the game is reading a folder	o jogo está lendo uma pasta
 the last load is still settling	o último carregamento ainda está terminando
 it was made while the game was writing its own save	foi feito enquanto o jogo gravava o salvamento
@@ -6269,3 +6270,4 @@ Two Green Shells	Dois cascos verdes
 Two Red Shells	Dois cascos vermelhos
 Two Mushrooms	Dois cogumelos
 Dash Food	Comida turbo
+Updating {}. Its progress is in Switch 1, and a notification says when it is done.	Atualizando {}. O progresso aparece no Switch 1, e uma notificação avisa quando terminar.

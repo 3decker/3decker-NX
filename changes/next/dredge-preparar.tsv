@@ -1,0 +1,9 @@
+games	01008CD0172D6000
+area	juego
+kind	estabilidad
+status	en prueba
+tier	todas
+es	La preparación se detenía al convertir el código del juego. Ahora la app usa otra forma de leer la parte que no entendía. No tenemos el juego para probarlo: cuéntanos si ya se prepara.
+pt	A preparação parava ao converter o código do jogo. Agora o app usa outra forma de ler a parte que não entendia. Não temos o jogo para testar: conte para nós se já prepara.
+en	Preparing stopped while converting the game's code. The app now has another way to read the part it did not understand. We do not have the game to try it: please tell us whether it prepares now.
+source	#2589 #2610; seedds/nxnative jump_solver.py (MIT)

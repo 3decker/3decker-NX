@@ -5,6 +5,7 @@
 // Tested by dm/host/tests/t_nvn_hostseg.c
 #ifndef NVN_HOSTSEG_H
 #define NVN_HOSTSEG_H
+#include <stddef.h>
 #include <stdint.h>
 enum { NVN_SEG_JUMP = 16 };
 // recording: 1 with a record, 2 none yet; begin: its first record; cur: the write position, where the JUMP into the segment goes; used: its bytes in the last grant.
@@ -19,6 +20,15 @@ static inline void nvn_hostseg_origin(int by_write, int recording, uintptr_t beg
     // was reset at the last guest grant. A grant in the gap must not release the segment holding this list's tail.
     if (cur - *lo > used) *lo = cur - used;
     *hi = cur + NVN_SEG_JUMP;
+}
+// The bytes to lend once much is lent already (hle_nvn.c HOSTSEG_ROOMY). A game that keeps thousands of short prerecorded lists, each a little over the memory it measured for it, holds one
+// segment for each: Splatoon 3 had 4,096 of 256 KB in use, all with a guest range, and reached the cap in two minutes (report #2587). There a list starts with a small segment, and only one
+// that outgrows it gets four times as much each time, up to full. from: the segment it outgrew, 0 its first; want: bytes that must fit, less than full
+enum { NVN_SEG_FIRST = 16 << 10 };
+static inline size_t nvn_hostseg_lend(size_t full, size_t from, size_t want) {
+    size_t n = from ? from * 4 : NVN_SEG_FIRST;
+    while (n < want + NVN_SEG_JUMP && n < full) n *= 4;
+    return n < full ? n : full;
 }
 static inline int nvn_hostseg_dead(uintptr_t org_lo, uintptr_t org_hi, uintptr_t lo, uintptr_t hi) { return org_hi > lo && org_lo < hi; }
 #endif

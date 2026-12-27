@@ -52,11 +52,11 @@ class AcquireExclusives(unittest.TestCase):   # 3DECKER-NX: the named rule (FIFA
         spin = img(0xC80A7E89, 0x3400012A, 0xC85F7E8A, 0xB4FFFFAA)
         code = take + count + spin
         self.assertEqual(find(code, [(0, len(code))]), [])
-        self.assertEqual(ns['acquire_exclusives'](code, [(0, len(code))]), [0, 20, 44])
+        self.assertEqual(ns['acquire_exclusives'](code, [(0, len(code))]), [0, 12, 20, 28, 36, 44])
 
     def test_left_alone(self):
         nop = 0xD503201F
-        for name, w in (('already ldaxr', (ldxr(9, 23) | 0x8000, stxr(9, 8, 23))), ('other base', (ldxr(9, 23), stxr(9, 8, 22))), ('other size', (ldxr(9, 23, 1), stxr(9, 8, 23))),
+        for name, w in (('both ordered', (ldxr(9, 23) | 0x8000, stxr(9, 8, 23) | 0x8000)), ('other base', (ldxr(9, 23), stxr(9, 8, 22))), ('other size', (ldxr(9, 23, 1), stxr(9, 8, 23))),
                         ('no store near', (ldxr(9, 23),) + (nop,) * 12 + (stxr(9, 8, 23),))):
             code = img(*w)
             self.assertEqual(ns['acquire_exclusives'](code, [(0, len(code))]), [], name)

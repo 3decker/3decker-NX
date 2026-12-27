@@ -80,7 +80,7 @@ class Library(unittest.TestCase):
 
     def test_buttons_and_dock(self):
         tools = method(self.src, 'private void tools(List<Row> rows, boolean games) {')
-        self.assertIn('canBuildAll = any && offersBuildAll(rows)', tools)
+        self.assertIn('build = games && offersBuildAll(rows), canBuildAll = any && build', tools)   # 3DECKER-NX: the pack check starts with another console's games on Home too
         self.assertIn('headerTools.show(a, find, view, HomeViews.tools(any && !docked, several, !find.isEmpty(), canBuildAll));', tools,
                       "no library buttons in the bar without games, nor on a phone upright (the dock's then)")
         self.assertIn('dockTools.show(a, find, view, HomeViews.tools(true, several, !find.isEmpty(), canBuildAll));', tools)

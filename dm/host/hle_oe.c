@@ -503,14 +503,21 @@ HLE_FORCE_BIG("_ZN2nn2oe25TryPopNotificationMessageEPj", "system notification qu
     mq_ev_sync();   // signalled again while notifications remain, cleared when the queue is empty (also a signal left behind by a pop that found it empty)
     return ok;
 }
+// 3DECKER-NX: save states. A thread that sits in the blocking form below stands in host code for the whole game (Mario Kart 8 Deluxe), where no state can put it back. While a stop is asked
+// for (hle_savestate.c hold) it is sent back to the game with a second notice of the focus state (15), which a game answers by reading a state that has not changed, and it is stopped there
+static atomic_int g_ss_nudge; int dm_guest_pause_asked(void);   // hle_thread.c
+void dm_ss_oe_nudge(int on) { atomic_store(&g_ss_nudge, on); if (on) { pthread_mutex_lock(&g_mq_lock); pthread_cond_broadcast(&g_mq_cond); pthread_mutex_unlock(&g_mq_lock); } }
 // The blocking form (Link's Awakening pops on a thread of its own, main+0xfa1ff8): the SDK's version waits on the system event oe::Initialize would have created,
 // and the host's oe::Initialize is a no-op, so it aborted on an uninitialized event. Wait for the host queue instead, then take the message the Try path's way
 HLE_FORCE_BIG("_ZN2nn2oe22PopNotificationMessageEv", "system notification queue (blocking); waits on the host queue", uint32_t, h_oe_PopMsg, void) {   // PEANUTS: on the big host stack, as it logs (Resident Evil 4 crashed going to Home: the log line ran a game thread off its stack)
     pthread_once(&g_oe_once, oe_script_start);   // DM_OE_SCRIPT also for games that only pop this way (Mario Kart 8 Deluxe): the wait below reaches the Try path only once a notification is queued
     uint32_t m = 0;
+    // it came back before the stop reached it: slowly until the stop is asked of it, then at once, since only between two calls it stands in the game's code
+    for (int i = 0; i < 20 && atomic_load(&g_ss_nudge) && !dm_guest_pause_asked(); i++) usleep(200);
     for (;;) {
+        if (atomic_load(&g_ss_nudge)) return 15;
         pthread_mutex_lock(&g_mq_lock);
-        while (!g_mqn) {
+        while (!g_mqn && !atomic_load(&g_ss_nudge)) {
             dm_thread_native_wait(1);
             pthread_cond_wait(&g_mq_cond, &g_mq_lock);
             // PEANUTS(upstream-candidate) begin: leave the native wait without holding g_mq_lock so a thread paused while waiting parks for resume without blocking notifications
@@ -520,6 +527,7 @@ HLE_FORCE_BIG("_ZN2nn2oe22PopNotificationMessageEv", "system notification queue 
             // PEANUTS(upstream-candidate) end
         }
         pthread_mutex_unlock(&g_mq_lock);
+        if (atomic_load(&g_ss_nudge)) return 15;
         if (h_oe_TryPopMsg(&m)) return m;   // another thread may have taken it in between: wait again
     }
 }
