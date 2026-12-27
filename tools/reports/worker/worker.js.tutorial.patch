@@ -1,0 +1,21 @@
+--- ../worker-new-1225e/worker.js	2026-12-25 16:30:52.620553900 -0500
++++ worker.js
+@@ -39,6 +39,7 @@
+ import { hit, hitOptions } from "./hit.js";
+ import { thanks, thanksStats, countPost } from "./thanks.js";
+ export { ThanksBook } from "./thanks.js";
++import { tutorial, tutorialStats, tutorialOptions } from "./tutorial.js";
+ import { answerOf, continuesOf, continuesLine, findEarlier, linkBoth } from "./continues.js";
+ 
+ const REPO = "3decker/3decker-NX-reports";
+@@ -85,6 +86,10 @@
+     // 1.8.3+: one thank-you for each installation, and the team's totals (thanks.js)
+     if (url.pathname === "/thanks" && req.method === "POST") return thanks(req, env, { json, hmacHex, keySecret });
+     if (url.pathname === "/thanks/stats" && req.method === "GET") return thanksStats(req, env, { json, hmacHex });
++    // the tutorial page: did it help, and what to improve (tutorial.js)
++    if (url.pathname === "/tutorial" && req.method === "OPTIONS") return tutorialOptions(req);
++    if (url.pathname === "/tutorial" && req.method === "POST") return tutorial(req, env, { json, hmacHex, keySecret });
++    if (url.pathname === "/tutorial/stats" && req.method === "GET") return tutorialStats(req, env, { json, hmacHex });
+     // 1.7.0+: the players' reports per game as the app's community.tsv (community.js), for Does my game work? once a day
+     if (url.pathname === "/community.tsv" && req.method === "GET") return communityPage(req, env, ctx, REPO);
+     if (url.pathname !== "/report" || req.method !== "POST") return json({ error: "not found" }, 404);

@@ -558,6 +558,8 @@ public final class MainActivity extends Activity {
                 .value("Can this phone run your games?").chevron(this).view);   // (ReadinessActivity.java)
         help.addView(new Ui.Setting(this, "🧪", "Graphics self-test", v -> startActivity(new Intent(this, SelftestActivity.class))).value("Needs no game").chevron(this).view);
         help.addView(new Ui.Setting(this, "📨", "Share log", v -> dev.peanuts.ui.BuildLogUi.shareLog(this, this::shareLog)).value("The newest log").chevron(this).view);   // PEANUTS: the newest build instead, when a build log changed after the newest run (Share build log)
+        help.addView(new Ui.Setting(this, "📖", "Tutorial with pictures", v -> TutorialTip.open(this))   // 3DECKER-NX: TutorialTip, the page on the project's site
+                .value("Step by step: add games, play, change the GPU driver (opens the browser)").chevron(this).view);
         help.addView(new Ui.Setting(this, "🚀", "Getting started", v -> GettingStarted.show(this, null))   // 3DECKER-NX: GettingStarted, again
                 .value("What to do first: keys, your games folder, Prepare, Play").chevron(this).view);
         help.addView(new Ui.Setting(this, "📦", "I come from Peanuts", v -> FromPeanuts.show(this))   // 3DECKER-NX: FromPeanuts

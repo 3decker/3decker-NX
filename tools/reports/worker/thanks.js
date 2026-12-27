@@ -64,6 +64,30 @@ export class ThanksBook {
     this.sql.exec("CREATE TABLE IF NOT EXISTS senders (day TEXT NOT NULL, who TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, who)) WITHOUT ROWID");
   }
 
+  // The tutorial page's answers (tutorial.js), in this class under another name ("tutorial"); its table is made there only
+  tutorial({ id, help, part, lang, text, day, who, perSender, max }) {
+    this.tutorialTable();
+    const [, c] = this.count({ day, who, all: "*", perSender, max });
+    if (c.full) return [429, { error: "limit" }];
+    this.sql.exec("INSERT INTO tutorial (id, day, help, part, lang, text) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET day = excluded.day, help = excluded.help, part = excluded.part, lang = excluded.lang, text = excluded.text", id, day, help, part, lang, text);
+    return [200, { ok: true }];
+  }
+
+  tutorialTable() {
+    this.sql.exec("CREATE TABLE IF NOT EXISTS tutorial (id TEXT PRIMARY KEY, day TEXT NOT NULL, help TEXT NOT NULL, part TEXT NOT NULL, lang TEXT NOT NULL, text TEXT NOT NULL) WITHOUT ROWID");
+  }
+
+  tutorialStats() {
+    this.tutorialTable();
+    return {
+      total: this.rows("SELECT COUNT(*) AS n FROM tutorial")[0].n,
+      help: this.rows("SELECT help, COUNT(*) AS n FROM tutorial GROUP BY help ORDER BY n DESC"),
+      parts: this.rows("SELECT part, COUNT(*) AS n FROM tutorial WHERE part <> '' GROUP BY part ORDER BY n DESC"),
+      langs: this.rows("SELECT lang, COUNT(*) AS n FROM tutorial GROUP BY lang ORDER BY n DESC"),
+      comments: this.rows("SELECT day, help, part, lang, text FROM tutorial WHERE text <> '' ORDER BY day DESC LIMIT 2000"),
+    };
+  }
+
   rows(q, ...p) { return [...this.sql.exec(q, ...p)]; }
 
   add({ id, app, text, day, who }) {
@@ -98,7 +122,8 @@ export class ThanksBook {
 
   async fetch(req) {
     const path = new URL(req.url).pathname;
-    const [status, out] = path === "/add" ? this.add(await req.json()) : path === "/count" ? this.count(await req.json()) : [200, this.stats()];
+    const [status, out] = path === "/add" ? this.add(await req.json()) : path === "/count" ? this.count(await req.json()) : path === "/tutorial" ? this.tutorial(await req.json())
+      : path === "/tutorial/stats" ? [200, this.tutorialStats()] : [200, this.stats()];
     return new Response(JSON.stringify(out), { status, headers: { "Content-Type": "application/json" } });
   }
 }

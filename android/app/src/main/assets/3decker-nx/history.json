@@ -2690,6 +2690,23 @@
    "area": "app"
   },
   {
+   "id": "1.8.4-tutorial-con-imagenes",
+   "version": "1.8.4",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Tutorial con imágenes, paso a paso, en Ajustes › Ayuda. La app avisa una vez de que existe.",
+    "pt": "Tutorial com imagens, passo a passo, em Configurações › Ajuda. O app avisa uma vez que ele existe.",
+    "en": "A tutorial with pictures, step by step, in Settings › Help. The app says once that it exists."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.8.4-switch2-cierre-al-salir",
    "version": "1.8.4",
    "date": "-",

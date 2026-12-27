@@ -6089,3 +6089,9 @@ Your thank-you adds one to our count of installations. Only a random number, the
 {} stopped. A game file is damaged: {}. Copy or dump the game again, then import it again.	{}: a etapa parou. Um arquivo do jogo está danificado: {}. Copie ou extraia o jogo de novo e importe outra vez.
 {} stopped: a file could not be read or written ({}). Tap Retry. If it stops again, share the build log with a bug report.	{}: a etapa parou porque não foi possível ler ou gravar um arquivo ({}). Toque em Tentar de novo. Se parar outra vez, compartilhe o registro de preparação com um relatório de erro.
 The driver you picked ({}) did not load on this phone, so the phone's own is used. Pick another one in Settings › GPU driver.	O driver que você escolheu ({}) não pôde ser carregado neste celular, então é usado o do celular. Escolha outro em Ajustes › Driver de GPU.
+Tutorial with pictures	Tutorial com imagens
+Step by step: add games, play, change the GPU driver (opens the browser)	Passo a passo: adicionar jogos, jogar, trocar o driver de GPU (abre o navegador)
+Opens in your browser a tutorial with pictures of the app: which APK you need, keys and firmware, adding games, preparing, playing and GPU drivers. It needs a connection.	Abre no navegador um tutorial com imagens do app: qual APK você precisa, chaves e firmware, adicionar jogos, preparar, jogar e drivers de GPU. Precisa de conexão.
+New: a tutorial with pictures	Novo: um tutorial com imagens
+It shows step by step how to add your games, prepare them, play, and install or change the GPU driver. You can open it whenever you want in Settings › Help › Tutorial with pictures.	Mostra passo a passo como adicionar seus jogos, prepará-los, jogar e instalar ou trocar o driver de GPU. Você pode abri-lo quando quiser em Configurações › Ajuda › Tutorial com imagens.
+See the tutorial	Ver o tutorial

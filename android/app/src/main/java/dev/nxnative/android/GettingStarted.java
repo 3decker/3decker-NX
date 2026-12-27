@@ -45,6 +45,8 @@ final class GettingStarted {
                 "Tap a game, then Play. While you play, tap the left edge of the screen near the top for the game menu, and the right edge for quick settings.",
                 false);
         box.note("Something not working? Settings › Help › Readiness check says whether your phone is ready, and Share log sends what happened.");
+        box.group(dev.peanuts.ui.PUi.listCard(a)).addView(new Ui.Setting(a, "📖", "Tutorial with pictures", v -> TutorialTip.open(a))
+                .value("Step by step: add games, play, change the GPU driver (opens the browser)").chevron(a).view);
         if (after == null) {   // from Settings: the tour of Home too (after the setup it follows by itself)
             LinearLayout card = box.group(dev.peanuts.ui.PUi.listCard(a));
             card.addView(new Ui.Setting(a, "🧭", "Show the Home tour", v -> {
