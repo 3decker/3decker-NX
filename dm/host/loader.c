@@ -976,6 +976,19 @@ static void fpslocker_seal(module_t *m) {
 int dm_fpslocker_plan_active(void) { for (int i=0;i<g_nmod;i++) if (g_mod[i].fpslocker_active) return 1;return 0; }
 static int fpslocker_clock_selected(void) { for (int i=0;i<g_nmod;i++) if (g_mod[i].fpslocker_clock) return 1;return 0; }
 
+// 3DECKER-NX: the module's data may start in the text's last 16 KB: FINAL FANTASY VIII Remastered has NROs with a 4 KB text, and data at 0x2000 (report #1961: their first
+// relocation wrote to a sealed page). The text is sealed to the host's own page then, and where even that one holds data (16 KB pages) it stays writable
+static uint64_t text_seal_len(uint64_t text_end, uint64_t data_off, uint64_t page, int *shared) {
+    uint64_t rx = (text_end + 0x3FFF) & ~0x3FFFull;
+    if (data_off && data_off < rx) rx = (text_end + page - 1) & ~(page - 1);
+    *shared = data_off && data_off < rx;
+    return rx;
+}
+static void seal_text(module_t *m) {
+    int shared; uint64_t rx = text_seal_len(m->text_end, m->data_off, (uint64_t)getpagesize(), &shared), whole = shared ? rx - (uint64_t)getpagesize() : rx;
+    if (whole && mprotect(m->base, whole, PROT_READ | PROT_EXEC)) die("%s mprotect text", m->name);
+    if (shared && mprotect(m->base + whole, rx - whole, PROT_READ | PROT_WRITE | PROT_EXEC)) die("%s mprotect text and data", m->name);
+}
 // Seal the code area immediately after copying into anonymous pages (16 KB pages): [0, text_end) and the patch area are read-only+execute, and from then on any write to the code area crashes on the spot;
 // what lies between (ro and data on the same page can only go together) is writable
 static void map_image(module_t *m, const char *dir) {
@@ -994,8 +1007,7 @@ static void map_image(module_t *m, const char *dir) {
         memcpy(m->base, raw, fl); memcpy(a, raw + fl, sz - bl - fl); if (bl) memcpy(m->base + m->back_off, raw + sz - bl, bl);
         free(raw); install_key_page(m); window_apply(m); fiber_pac_apply(m); pac_patch_text(m); option_apply_patches(m); fpslocker_apply_plan(m);
         if (bl && mprotect(m->base + m->back_off, bl, PROT_READ | PROT_EXEC)) die("%s mprotect back patch", m->name);
-        uint64_t rx = (m->text_end + 0x3FFF) & ~0x3FFFull;
-        if (mprotect(m->base, rx, PROT_READ | PROT_EXEC)) die("%s mprotect text", m->name);
+        seal_text(m);
         if (mprotect(a, m->patch_len, PROT_READ | PROT_EXEC)) die("%s mprotect patch", m->name);
         if (pre > m->patch_len && mprotect(a + m->patch_len, pre - m->patch_len, PROT_NONE)) die("%s mprotect gap", m->name);
         fpslocker_seal(m);
@@ -1005,8 +1017,7 @@ static void map_image(module_t *m, const char *dir) {
     m->base = module_mmap(m->name, m->size, m->nro);   // PEANUTS: module arena (see above)
     if (m->base == MAP_FAILED) die("%s mmap", m->name);
     memcpy(m->base, raw, sz); free(raw); install_key_page(m); window_apply(m); fiber_pac_apply(m); pac_patch_text(m); option_apply_patches(m); fpslocker_apply_plan(m);
-    uint64_t rx = (m->text_end + 0x3FFF) & ~0x3FFFull;
-    if (mprotect(m->base, rx, PROT_READ | PROT_EXEC)) die("%s mprotect text", m->name);
+    seal_text(m);
     uint64_t po = m->patch_off & ~0x3FFFull;
     if (mprotect(m->base + po, m->size - po, PROT_READ | PROT_EXEC)) die("%s mprotect patch", m->name);
     fpslocker_seal(m);

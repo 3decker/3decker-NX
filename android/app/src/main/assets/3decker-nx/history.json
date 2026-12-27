@@ -3028,6 +3028,63 @@
    "area": "reportes"
   },
   {
+   "id": "1.8.6-ff8-modulos",
+   "version": "1.8.6",
+   "date": "-",
+   "games": [
+    "01008B900DC0A000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Se cerraba al abrir, antes de la primera imagen, porque una parte muy pequeña del juego quedaba protegida contra escritura. Ya no se protege de más.",
+    "pt": "Fechava ao abrir, antes da primeira imagem, porque uma parte muito pequena do jogo ficava protegida contra escrita. Agora não se protege além do necessário.",
+    "en": "It closed while opening, before any picture, because a very small part of the game was left write-protected. It no longer is."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.8.6-civ6-memoria",
+   "version": "1.8.6",
+   "date": "-",
+   "games": [
+    "010044500C182000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Civilization VI recibe toda la memoria que pide. Antes se quedaba con muy poca y se cerraba al abrir.",
+    "pt": "Civilization VI recebe toda a memória que pede. Antes ficava com muito pouca e fechava ao abrir.",
+    "en": "Civilization VI gets all the memory it asks for. Before, it was left with very little and closed while opening."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.8.6-carrusel-consolas",
+   "version": "1.8.6",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Las consolas se pueden ver en carrusel: una tarjeta grande por consola, que se mueve con el dedo o con el mando y se abre con A. Se activa con el botón «Carrusel» dentro de Consolas, y puede salir sola al abrir la app.",
+    "pt": "Os consoles podem ser vistos em carrossel: um cartão grande por console, que se move com o dedo ou com o controle e abre com A. Ative com o botão «Carrossel» dentro de Consoles; ele também pode aparecer sozinho ao abrir o app.",
+    "en": "The consoles can be seen as a carousel: one large card for each console, moved with a finger or a controller and opened with A. Turn it on with the \"Carousel\" button inside Consoles; it can also come up by itself when the app opens."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "1.8.6-aviso-version-mali",
    "version": "1.8.6",
    "date": "-",

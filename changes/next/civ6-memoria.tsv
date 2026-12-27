@@ -1,0 +1,9 @@
+games	010044500C182000
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Civilization VI recibe toda la memoria que pide. Antes se quedaba con muy poca y se cerraba al abrir.
+pt	Civilization VI recebe toda a memória que pede. Antes ficava com muito pouca e fechava ao abrir.
+en	Civilization VI gets all the memory it asks for. Before, it was left with very little and closed while opening.
+source	report #1764

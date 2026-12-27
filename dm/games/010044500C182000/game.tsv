@@ -27,6 +27,9 @@ mem_reserve	0x100000000
 mem_alias	0x10000000
 mem_stack	0x10000000
 app_pool	0xCD500000
+# The rewritten main, subsdk0 and sdk come to 0x5c00000 (92 MB), above the default 64 MB: profile_guess.mem_used's rule, the image rounded to 2 MB plus 4 MB. Without it
+# SetHeapSize(0xc9400000) was refused on Android and the game went on with a 32 MB heap, whose refusals ended in a null buffer (report #1764, app 1.8.3)
+mem_used	0x6000000
 # The NPDM declares no system resource: SDK virtual address memory is disabled.
 sys_resource	0x0
 

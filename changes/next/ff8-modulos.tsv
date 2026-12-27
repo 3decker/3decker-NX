@@ -1,0 +1,9 @@
+games	01008B900DC0A000
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Se cerraba al abrir, antes de la primera imagen, porque una parte muy pequeña del juego quedaba protegida contra escritura. Ya no se protege de más.
+pt	Fechava ao abrir, antes da primeira imagem, porque uma parte muito pequena do jogo ficava protegida contra escrita. Agora não se protege além do necessário.
+en	It closed while opening, before any picture, because a very small part of the game was left write-protected. It no longer is.
+source	report #1961

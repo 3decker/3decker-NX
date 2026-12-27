@@ -34,6 +34,8 @@ import java.util.Map;
  * ready), and for the chosen card Open, Add games and Settings. A tap chooses a card; a double tap or a long press opens it. Every number comes from what the
  * app already keeps: Home's library for Switch 1, Asterwake's list for Switch 2, and for the others the folders and lists their emulators keep (OtherGames),
  * read on a thread; a console whose list cannot be read without starting it says "Open to see your games".
+ * The cards show as a grid or as a carousel (the button beside Close; a player asked for it): one large card in the middle, moved with a finger or a controller,
+ * opened with a tap or A. The carousel can come up by itself when the app opens (atStart), only if the player turned that on.
  */
 final class ConsolesSheet {
     private ConsolesSheet() {}
@@ -75,8 +77,40 @@ final class ConsolesSheet {
         Last(String console, String name, long at, Runnable play) { this.console = console; this.name = name; this.at = at; this.play = play; }
     }
 
+    private static final String CAROUSEL = "consoles_carousel", AT_START = "consoles_at_start";
+    private static boolean started;   // the app's process: once for each start of the app
+
     static void show(MainActivity a, Runnable settings) {
+        started = true;
         new ConsolesSheet.Shown(a, settings).show();
+    }
+
+    /** Home shows and offered no other window: the carousel, once a start, when the player asked for it. Whether it showed */
+    static boolean atStart(MainActivity a, Runnable settings) {
+        if (started) return false;
+        started = true;
+        android.content.SharedPreferences p = Prefs.of(a);
+        if (!p.getBoolean(AT_START, false) || !p.getBoolean(CAROUSEL, false) || !dev.peanuts.PeanutsPrefs.setupDone(a) || !a.onHome() || dev.peanuts.Installer.gameRunning(a)) return false;
+        show(a, settings);
+        return true;
+    }
+
+    /** The carousel's row: a push or a finger lifted stops it on a card, and the sheet, not Android, says where a card with the focus goes (the middle) */
+    private static final class Strip extends android.widget.HorizontalScrollView {
+        int step = 1;   // from one card's start to the next one's
+        java.util.function.IntConsumer stopped;
+        private boolean flung;
+        Strip(Context c) { super(c); }
+        @Override public void fling(int velocity) { flung = true; stop(velocity > 0 ? 0.5f : -0.5f); }
+        @android.annotation.SuppressLint("ClickableViewAccessibility")
+        @Override public boolean onTouchEvent(android.view.MotionEvent e) {
+            flung = false;
+            boolean r = super.onTouchEvent(e);
+            if (!flung && (e.getActionMasked() == android.view.MotionEvent.ACTION_UP || e.getActionMasked() == android.view.MotionEvent.ACTION_CANCEL)) stop(0);
+            return r;
+        }
+        private void stop(float more) { if (stopped != null) stopped.accept(Math.round((float) getScrollX() / step + more)); }
+        @Override protected int computeScrollDeltaToGetChildRectOnScreen(android.graphics.Rect r) { return 0; }
     }
 
     private static int dp(Context c, float v) { return Ui.dp(c, v); }
@@ -85,6 +119,9 @@ final class ConsolesSheet {
     private static final class Shown {
         final MainActivity a;
         final Dialog d;
+        final Runnable settingsPage;
+        final boolean carousel;
+        Strip strip;   // the carousel's; null: the grid
         final List<Console> consoles = new ArrayList<>();
         Console switch1, switch2, gc, wiiu, n3ds, gba, nds, n64, nes, snes, sega, ps1, all;
         int selected;
@@ -98,6 +135,8 @@ final class ConsolesSheet {
 
         Shown(MainActivity a, Runnable settings) {
             this.a = a;
+            settingsPage = settings;
+            carousel = Prefs.of(a).getBoolean(CAROUSEL, false);
             d = new Dialog(a);
             switch1 = new Console("Switch 1", R.drawable.ic_switch1, CORAL, true, () -> {}, a::addGame, settings);
             consoles.add(switch1);
@@ -153,6 +192,21 @@ final class ConsolesSheet {
             TextView title = text(c, "Consoles", 20, TEXT, 700);
             title.setAccessibilityHeading(true);
             head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            TextView look = text(c, carousel ? "Grid" : "Carousel", 13, TEXT, 600);   // the other way to see the cards
+            look.setGravity(Gravity.CENTER);
+            look.setMinHeight(dp(c, 44));
+            look.setPadding(dp(c, 16), 0, dp(c, 16), 0);
+            look.setBackground(pressable(c, CLOSE_BG, 999, 0, 0));
+            look.setFocusable(true);
+            look.setClickable(true);
+            look.setOnClickListener(v -> {
+                Prefs.of(a).edit().putBoolean(CAROUSEL, !carousel).apply();
+                d.dismiss();
+                ConsolesSheet.show(a, settingsPage);
+            });
+            LinearLayout.LayoutParams lookL = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lookL.setMarginEnd(dp(c, 8));
+            head.addView(look, lookL);
             ImageView close = new ImageView(c);
             Drawable x = c.getDrawable(R.drawable.ic_close).mutate();
             x.setTint(TEXT);
@@ -183,7 +237,8 @@ final class ConsolesSheet {
             root.addView(scroll, sl);
 
             body.addView(continueRow(c), gap(c, 4));
-            body.addView(grid(c), gap(c, 14));
+            body.addView(carousel ? strip(c) : grid(c), gap(c, 14));
+            if (carousel) body.addView(startRow(c), gap(c, 8));
             // 3DECKER-NX: the chosen card's buttons stay in sight under the cards: at the end of the scroll a tap on a card seemed to do nothing on a phone's screen.
             // Too short for both (held sideways): they scroll with the cards, and a tap brings them into view (select)
             pinned = c.getResources().getConfiguration().screenHeightDp >= PINNED_MIN_DP;
@@ -217,6 +272,7 @@ final class ConsolesSheet {
             if (w != null) { PadFocus.watch(w); Lang.watch(w); }
             View first = consoles.get(selected).card;   // a controller starts on the chosen card
             if (first != null && !first.isInTouchMode()) first.requestFocus();
+            if (strip != null) strip.post(() -> middle(selected, false));
             load();
         }
 
@@ -301,6 +357,88 @@ final class ConsolesSheet {
             return g;
         }
 
+        /** The carousel: every card in one row, with room at both ends for the first and the last one to stand in the middle */
+        private View strip(Context c) {
+            android.content.res.Configuration conf = c.getResources().getConfiguration();
+            int view = Math.min(c.getResources().getDisplayMetrics().widthPixels, dp(c, 720)) - dp(c, 32), wide = Math.min(dp(c, 250), view * 62 / 100), gap = dp(c, 12);
+            strip = new Strip(c);
+            strip.step = wide + gap;
+            strip.stopped = i -> { int k = Math.max(0, Math.min(consoles.size() - 1, i)); if (k != selected) select(k, true); else middle(k, true); };
+            strip.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+            strip.setHorizontalScrollBarEnabled(false);
+            strip.setOverScrollMode(View.OVER_SCROLL_NEVER);
+            strip.setFocusable(false);
+            LinearLayout row = new LinearLayout(c);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setPadding((view - wide) / 2, 0, (view - wide) / 2, 0);
+            boolean low = conf.screenHeightDp < PINNED_MIN_DP;
+            for (int i = 0; i < consoles.size(); i++) {
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(wide, ViewGroup.LayoutParams.MATCH_PARENT);
+                if (i > 0) lp.setMarginStart(gap);
+                row.addView(bigCard(c, consoles.get(i), i, low), lp);
+            }
+            strip.addView(row);
+            return strip;
+        }
+
+        private void middle(int index, boolean smooth) {
+            if (strip == null) return;
+            if (smooth) strip.smoothScrollTo(index * strip.step, 0); else strip.scrollTo(index * strip.step, 0);
+        }
+
+        /** The carousel's card: the console's picture, name, games and state. The one in the middle opens with a tap or A; another one comes to the middle */
+        private View bigCard(Context c, Console k, int index, boolean low) {
+            LinearLayout card = new LinearLayout(c);
+            card.setOrientation(LinearLayout.VERTICAL);
+            card.setGravity(Gravity.CENTER);
+            card.setMinimumHeight(dp(c, low ? 150 : 250));
+            card.setPadding(dp(c, 14), dp(c, 14), dp(c, 14), dp(c, 14));
+            card.setFocusable(true);
+            card.setClickable(true);
+            FrameLayout picture = new FrameLayout(c);
+            picture.setBackground(Ui.round(k.color, dp(c, low ? 18 : 28), 0, 0));
+            ImageView i = new ImageView(c);
+            Drawable dr = c.getDrawable(k.icon).mutate();
+            dr.setTint(INK);
+            i.setImageDrawable(dr);
+            picture.addView(i, new FrameLayout.LayoutParams(dp(c, low ? 40 : 72), dp(c, low ? 40 : 72), Gravity.CENTER));
+            picture.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            card.addView(picture, new LinearLayout.LayoutParams(dp(c, low ? 68 : 120), dp(c, low ? 68 : 120)));
+            TextView name = text(c, k.name, low ? 17 : 21, TEXT, 700);
+            name.setGravity(Gravity.CENTER);
+            card.addView(name, gap(c, low ? 6 : 12));
+            k.countLine = text(c, "…", 14, TEXT_2, 400);
+            k.countLine.setGravity(Gravity.CENTER);
+            card.addView(k.countLine, gap(c, 4));
+            statusRow(c, k);
+            k.statusRow.setGravity(Gravity.CENTER);
+            card.addView(k.statusRow, gap(c, 6));
+            card.setOnClickListener(v -> { if (index == selected) open(k); else select(index, true); });
+            card.setOnFocusChangeListener((v, has) -> { if (has && index != selected) select(index, false); });
+            card.setOnKeyListener((v, key, e) -> {
+                int to = index + (key == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : key == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 0);
+                if (to == index) return false;
+                if (e.getAction() == KeyEvent.ACTION_DOWN && to >= 0 && to < consoles.size()) consoles.get(to).card.requestFocus();
+                return true;   // at an end the focus stays on the card
+            });
+            k.card = card;
+            fill(k);
+            return card;
+        }
+
+        /** Under the carousel: whether it comes up by itself when the app opens */
+        private View startRow(Context c) {
+            android.widget.CheckBox b = new android.widget.CheckBox(c);
+            b.setText("Show it when the app opens");
+            b.setTextSize(14);
+            b.setTextColor(TEXT_2);
+            b.setButtonTintList(ColorStateList.valueOf(PURPLE));
+            b.setMinHeight(dp(c, 48));
+            b.setChecked(Prefs.of(a).getBoolean(AT_START, false));
+            b.setOnCheckedChangeListener((v, on) -> Prefs.of(a).edit().putBoolean(AT_START, on).apply());
+            return b;
+        }
+
         private View card(Context c, Console k, int index) {
             LinearLayout card = new LinearLayout(c);
             card.setOrientation(LinearLayout.VERTICAL);
@@ -327,15 +465,7 @@ final class ConsolesSheet {
             card.addView(name, gap(c, 8));
             k.countLine = text(c, "…", 13, TEXT_2, 400);
             card.addView(k.countLine, gap(c, 4));
-            k.statusRow = new LinearLayout(c);
-            k.statusRow.setOrientation(LinearLayout.HORIZONTAL);
-            k.statusRow.setGravity(Gravity.CENTER_VERTICAL);
-            k.dot = new View(c);
-            k.statusRow.addView(k.dot, new LinearLayout.LayoutParams(dp(c, 8), dp(c, 8)));
-            k.statusWord = text(c, "", 12, GREY, 600);
-            LinearLayout.LayoutParams swl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            swl.setMarginStart(dp(c, 6));
-            k.statusRow.addView(k.statusWord, swl);
+            statusRow(c, k);
             card.addView(k.statusRow, gap(c, 6));
             card.setOnClickListener(v -> {
                 long now = SystemClock.uptimeMillis();
@@ -348,6 +478,19 @@ final class ConsolesSheet {
             k.card = card;
             fill(k);
             return card;
+        }
+
+        /** The state's dot and word */
+        private void statusRow(Context c, Console k) {
+            k.statusRow = new LinearLayout(c);
+            k.statusRow.setOrientation(LinearLayout.HORIZONTAL);
+            k.statusRow.setGravity(Gravity.CENTER_VERTICAL);
+            k.dot = new View(c);
+            k.statusRow.addView(k.dot, new LinearLayout.LayoutParams(dp(c, 8), dp(c, 8)));
+            k.statusWord = text(c, "", 12, GREY, 600);
+            LinearLayout.LayoutParams swl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            swl.setMarginStart(dp(c, 6));
+            k.statusRow.addView(k.statusWord, swl);
         }
 
         /** A 40 dp rounded tile in the console's color with its icon in dark ink */
@@ -419,7 +562,9 @@ final class ConsolesSheet {
                 boolean on = o == k;
                 o.card.setBackground(pressable(a, CARD, 18, on ? PURPLE : Color.TRANSPARENT, 2));
                 o.card.setSelected(on);
+                if (strip != null) { o.card.setAlpha(on ? 1f : 0.6f); o.card.setScaleX(on ? 1f : 0.92f); o.card.setScaleY(on ? 1f : 0.92f); }
             }
+            middle(index, true);
             panelTitle.setText(k.name);
             buttons.removeAllViews();
             addButton("Open", true, () -> open(k));
@@ -427,7 +572,7 @@ final class ConsolesSheet {
             if (k.picture != null) addButton("Picture", false, () -> { d.dismiss(); k.picture.run(); });
             if (k.settings != null) addButton(k.settingsWord, false, () -> { d.dismiss(); k.settings.run(); });
             if (fromTap) k.card.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
-            if (fromTap && !pinned) scroll.post(() -> scroll.smoothScrollTo(0, panel.getBottom()));
+            if (fromTap && !pinned && strip == null) scroll.post(() -> scroll.smoothScrollTo(0, panel.getBottom()));
         }
 
         private void addButton(String word, boolean primary, Runnable r) {
