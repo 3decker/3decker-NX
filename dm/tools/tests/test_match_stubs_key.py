@@ -140,5 +140,13 @@ class Fixes181(Scope):
     JVM_SAMPLE = ('01003D100E9C6000', '01004D300C5AE000', '0100152000022000', '0100A8E016236000')
 
 
+class SpinShortLock190(Scope):
+    """3DECKER-NX 1.9.0's pause for polls behind the short lock form (test_spin_short_lock.py): patch_nso.py and rwspin.c changed for every game, but the rule runs only where a profile
+    names it, so patch_nso.py's bytes from before are kept too, and only Breath of the Wild is written again"""
+    BEFORE, COPIES = '46cf9c178', ('patch_nso.py.64b37d2bf310',)   # 1.8.6
+    MOVED = {'01007EF00011E000'}
+    JVM_SAMPLE = ('01007EF00011E000', '0100152000022000', '0100F2C0115B6000', '0100A8E016236000')
+
+
 if __name__ == '__main__':
     unittest.main()

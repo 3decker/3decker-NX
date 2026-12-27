@@ -3032,6 +3032,25 @@
    "area": "consolas"
   },
   {
+   "id": "1.9.0-preparar-sombreadores-memoria",
+   "version": "1.9.0",
+   "date": "-",
+   "games": [
+    "*switch1"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar un juego con muchísimos gráficos debería necesitar menos memoria: antes Android podía cerrar el paso al empezar, al terminar el último o al guardarlos. Lo ya preparado sigue valiendo, sin preparar nada otra vez. Todavía no se ha probado en un teléfono.",
+    "pt": "Preparar um jogo com muitíssimos gráficos deve precisar de menos memória: antes o Android podia fechar a etapa ao começar, ao terminar o último ou ao salvá-los. O que já está preparado continua valendo, sem preparar nada de novo. Ainda não foi testado em um celular.",
+    "en": "Preparing a game with a very large number of graphics should need less memory: Android could end the step as it started, after the last one or while saving them. What is already prepared stays valid, with nothing to prepare again. Not tried on a phone yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.9.0-pikmin3-video-memoria",
    "version": "1.9.0",
    "date": "-",
@@ -3148,6 +3167,25 @@
     "es": "La preparación se paraba diciendo que miles de archivos estaban dañados. No lo estaban: la app no entendía parte de ellos. Ahora los salta y sigue.",
     "pt": "A preparação parava dizendo que milhares de arquivos estavam danificados. Não estavam: o app não entendia parte deles. Agora ele os pula e continua.",
     "en": "Preparing stopped and said thousands of files were damaged. They were not: the app did not understand some of them. It now skips those and goes on."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.9.0-botw-pausas-160",
+   "version": "1.9.0",
+   "date": "-",
+   "games": [
+    "01007EF00011E000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con la versión 1.6.0, el juego se paraba entre 0,1 y 1,7 segundos una y otra vez en algunos teléfonos. Sus hilos de trabajo miraban una lista sin descanso y frenaban al principal. Ahora hacen una pausa entre una mirada y otra. Pide una actualización rápida del juego preparado (unos minutos); los gráficos preparados se conservan. Todavía no se ha probado en un teléfono.",
+    "pt": "Com a versão 1.6.0, o jogo parava entre 0,1 e 1,7 segundo repetidas vezes em alguns celulares. Suas threads de trabalho olhavam uma lista sem descanso e atrasavam a principal. Agora fazem uma pausa entre uma olhada e outra. Pede uma atualização rápida do jogo preparado (alguns minutos); os gráficos preparados são mantidos. Ainda não foi testado em um celular.",
+    "en": "With version 1.6.0, the game stopped for 0.1 to 1.7 seconds again and again on some phones. Its worker threads looked at a list without rest and held back the main one. They now pause between looks. Asks for a quick update of the prepared game (a few minutes); the prepared graphics are kept. Not tried on a phone yet."
    },
    "area": "app"
   },

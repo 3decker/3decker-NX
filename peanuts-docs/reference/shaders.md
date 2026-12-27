@@ -2230,6 +2230,30 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Fix:** expand `shader_split.py` to inspect stage slots 7 and 8 for task and mesh programs, adding them to `shader_map.tsv` with appropriate stage tags.
 - **Found on:** [The Legend of Zelda: Ocarina of Time](../../dm/games/0400486024DEC000/README.md).
 
+### Android stops Prepare at zero shaders
+
+- **Symptom:** after checking the saved results, Prepare shows zero translated shaders and Android stops it, even with one worker.
+- **Cause:** before the translation, `record_index` (borrowed from `dmsh_build.py`) touched every page of the mapped shader package to find the record markers: the largest package was resident all at once.
+- **Fix:** `vk_android_build.py` has its own `record_index`, which reads 1 MiB at a time and keeps the offsets and up to seven bytes between reads, so a marker can cross a boundary; bytes already matched are skipped. The Mac and iOS build keeps `dmsh_build.py`'s: that file is part of DMSH_CHAIN, and a change there would make every library again.
+- **Found on:** Overcooked! All You Can Eat 1.0.12, by upstream (peanuts-native #3907): the pixel package alone was 1.24 GiB. Not measured on a phone here.
+- **Check:** `test_vk_android_results.py` (`test_package_records_found_in_pieces`).
+
+### Android runs out of memory after translating the last shader
+
+- **Symptom:** Prepare reaches the full shader count, then Android stops the step while it gathers or saves the shaders. A resumed step can run out even earlier.
+- **Cause:** `vk_android_build.py` kept the decoded reflection of every shader for the index and the summary, and after a restart a second copy in each checked result's header. The idle workers stayed in memory meanwhile.
+- **Fix:** of the results that pass the check only the keys stay, and which were reused. The workers end after the last batch. Each result is counted for the summary as it is read, its reflection goes to a temporary index, and only its packed library entry stays; the index takes its name once the library is written. The library, `index.json` and `_vk_build.json` are byte-identical, so the library version did not change (`vk_android_same.tsv`).
+- **Found on:** Overcooked! All You Can Eat 1.0.12, by upstream (peanuts-native #3907): 7,091 MiB at 520,394 of 520,394 shaders. Fate/Samurai Remnant's step ended in the same place here. Not measured on a phone here.
+- **Check:** `test_vk_android_results.py`.
+
+### Android restarts Prepare after every shader passed the check
+
+- **Symptom:** the log reports every shader built and the library version, and Android stops Prepare while it keeps the library for the next build or copies it into the pack.
+- **Cause:** the builder's functions refer back to the globals with the shader tables, so the tables outlived `runpy.run_path`, while the copy put hundreds of MiB of writes in flight.
+- **Fix:** `steady_shaders.py` collects those cycles before a library's copy and syncs the copy every 32 MB and at its end. It does so from outside `shader_reuse.py`, whose own bytes decide whether the shaders kept from earlier builds are trusted. `pack_android.py`'s copy to the pack already synced on the way.
+- **Found on:** Overcooked! All You Can Eat 1.0.12, by upstream (peanuts-native #3907). Not measured on a phone here.
+- **Check:** `test_steady_shaders.py`.
+
 ### A Vulkan shader library past 4 GiB
 
 - **Symptom:** the Android library build translates every shader, then stops in `write_library` with `struct.error: 'I' format requires 0 <= number <= 4294967295` and writes no `dmsh_vk.lib`; before that the build's memory grows with the blob (about 10 GB held at once for the game below, which a 16 GB machine may not have).

@@ -1,6 +1,6 @@
-"""dm/peanuts/reuse/steady_shaders.py (report 1084): the phone's shaders step with one copy of each text of the reflections, and its library sent to storage as it
-is written. Both must leave every byte as it was."""
-import json, os, re, sys, tempfile, tracemalloc, unittest
+"""dm/peanuts/reuse/steady_shaders.py (report 1084): the phone's shaders step sends its library, and the library's copies, to storage as they are
+written. Every byte must be as it was."""
+import os, shutil, sys, tempfile, unittest
 from pathlib import Path
 from unittest import mock
 
@@ -11,29 +11,27 @@ import steady_shaders as ss   # noqa: E402
 BUILD = (REPO / 'dm/gfx/tools/vk_android_build.py').read_text(encoding='utf-8')
 
 
-def head(i):
-    b = [{'kind': 'ubo', 'set': 0, 'binding': n, 'name': f'fp_c{n}', 'flags': n, 'size': 65536, 'skind': None} for n in range(12)]
-    return json.dumps({'vk': 'a' * 12, 'key': f'{i:016x}', 'refl': {'stage': 'fs', 'c1': '', 'flags': i, 'precise': True, 'scale': 1.0, 'one': 1, 'bindings': b}, 'modules': [[0, 1, 2, 3]]},
-                      separators=(',', ':')).encode()
-
-
 class Steady(unittest.TestCase):
-    def test_reflections_equal_and_smaller(self):
-        heads = [head(i) for i in range(2000)]
-        def size(load):
-            tracemalloc.start(); r = [load(h) for h in heads]; n = tracemalloc.get_traced_memory()[0]; tracemalloc.stop()
-            return n, r
-        plain, a = size(json.loads); shared, b = size(ss.sharing_loads(json.loads))
-        self.assertEqual([json.dumps(x) for x in a], [json.dumps(x) for x in b])   # order and types too (True, 1 and 1.0 are equal to Python)
-        self.assertLess(shared, plain * 0.75)
-        a[0]['refl']['bindings'][0]['kind_num'] = 5; b[0]['refl']['bindings'][0]['kind_num'] = 5   # no dict is shared: the tool writes into them
-        self.assertNotIn('kind_num', b[1]['refl']['bindings'][0])
+    def test_a_copy_of_the_library_is_synced_to_its_last_byte(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, 'dmsh_vk.lib'); dst = os.path.join(d, 'dmsh_vk.tmp'); data = os.urandom((20 << 20) + 7); Path(src).write_bytes(data)
+            real = mock.Mock(side_effect=shutil.copyfile); copy = ss.steady_copyfile(real)
+            made = []
+            class Noted(ss.SteadyWriter):
+                def __init__(self, path): super().__init__(path, 8 << 20); made.append(self)
+            with mock.patch.object(ss, 'SteadyWriter', Noted), mock.patch.object(ss.gc, 'collect') as gc: self.assertEqual(copy(src, dst), dst)
+            self.assertEqual(Path(dst).read_bytes(), data)
+            self.assertEqual((made[0].synced, made[0].waiting), (3, 0))   # two whole steps and the rest
+            gc.assert_called_once_with(); real.assert_not_called()
+            copy(src, dst, follow_symlinks=True); other = os.path.join(d, 'x'); copy(dst, other)   # another way of calling it, another file: Python's own
+            self.assertEqual(real.call_count, 2); self.assertEqual(Path(other).read_bytes(), data)
 
-    def test_other_json_is_left_alone(self):
-        real = mock.Mock(side_effect=json.loads); loads = ss.sharing_loads(real)
-        self.assertEqual(loads('{"vk": 1}'), {'vk': 1})
-        self.assertEqual(loads('[1.5]', parse_float=str), ['1.5'])
-        with self.assertRaises(ValueError): loads(b'{"vk":')   # a cut head: the tool counts on the ValueError
+    def test_a_full_storage_still_stops_the_copy(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, 'dmsh_vk.lib'); Path(src).write_bytes(b'a' * 100)
+            with mock.patch.object(ss.SteadyWriter, 'write', side_effect=OSError(28, 'No space left on device')), self.assertRaises(OSError) as e:
+                ss.steady_copyfile(shutil.copyfile)(src, os.path.join(d, 't'))
+            self.assertEqual(e.exception.errno, 28)
 
     def test_library_same_bytes_and_synced_on_the_way(self):
         with tempfile.TemporaryDirectory() as d:
@@ -58,21 +56,22 @@ class Steady(unittest.TestCase):
 
     def test_run_puts_everything_back(self):
         import builtins
-        before = builtins.open, json.loads
+        before = builtins.open, shutil.copyfile
         with tempfile.TemporaryDirectory() as d:
             t = Path(d) / 'tool.py'
-            t.write_text(f"import json, sys\nf = open({os.path.join(d, ss.LIBRARY)!r}, 'wb')\nprint(type(f).__name__); f.close()\nsys.exit(3)\n", encoding='utf-8')
+            t.write_text(f"import sys\nf = open({os.path.join(d, ss.LIBRARY)!r}, 'wb')\nprint(type(f).__name__); f.close()\nsys.exit(3)\n", encoding='utf-8')
             with self.assertRaises(SystemExit) as e: ss.run(t)
         self.assertEqual(e.exception.code, 3)
-        self.assertEqual(before, (builtins.open, json.loads))
+        self.assertEqual(before, (builtins.open, shutil.copyfile))
 
     def test_the_tool_still_does_what_this_counts_on(self):
         self.assertIn("path = os.path.join(out, VK['LIB_FILE']); tmp = path + '.tmp'\n    with open(tmp, 'wb') as f:", BUILD)
         abi = (REPO / 'dm/gfx/nvn/dmsh_abi_vk.h').read_text(encoding='utf-8')
         self.assertIn(ss.LIBRARY[:-4], BUILD + abi)
-        self.assertRegex(BUILD, r"h = \{'vk': TOOLS,")
-        self.assertIn('h = json.loads(f.read(n))', BUILD)
-        self.assertNotRegex(BUILD, r'from json import')
+        reuse = (REPO / 'dm/peanuts/reuse/shader_reuse.py').read_text(encoding='utf-8')
+        self.assertIn("else: shutil.copyfile(src, tmp); os.replace(tmp, dst)", reuse)   # keep_library
+        self.assertIn("shutil.copyfile(new_dir / 'dmsh_vk.lib', tmp)", reuse)   # the full check's
+        self.assertNotRegex(reuse, r'from shutil import')
         svc = (REPO / 'android/app/src/ondevice/java/dev/nxnative/android/PackService.java').read_text(encoding='utf-8')
         self.assertIn('"dm/peanuts/reuse/steady_shaders.py"', svc)
 

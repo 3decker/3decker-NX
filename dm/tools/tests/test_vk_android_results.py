@@ -2,8 +2,11 @@
 on storage that lost the end of a renamed file (#82), is not a result: the start's check (result_file) has it translated again, and read_result raises ResultCut for one
 cut later, which the build translates again instead of stopping. The functions are taken from the script (it cannot be imported) with stand-in globals."""
 import ast
+import collections
+import concurrent.futures as cf
 import json
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -15,7 +18,8 @@ from unittest import mock
 
 REPO = Path(__file__).resolve().parents[3]
 TOOLS = REPO / 'dm/gfx/tools'
-NAMES = ('ResultCut', 'Stored', 'stored_bytes', 'result_path', 'result_file', 'result_head', 'write_result', 'read_result', 'sync_results', 'run_batch', '_tmp_owner_gone')
+NAMES = ('record_index', 'translate_keys', 'close_pool', 'read_all', 'entry_parts', 'ReflectionStats',
+         'ResultCut', 'Stored', 'stored_bytes', 'result_path', 'result_file', 'result_head', 'write_result', 'read_result', 'sync_results', 'run_batch', '_tmp_owner_gone')
 
 
 def vk_functions(res):
@@ -23,7 +27,7 @@ def vk_functions(res):
     # PEANUTS(upstream-candidate): retain the statement list type accepted by ast.Module.
     keep: list[ast.stmt] = [n for n in ast.parse(src).body if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and n.name in NAMES
             or isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'RESULT_MAGIC' for t in n.targets)]
-    ns = {'os': os, 'sys': sys, 'json': json, 'struct': struct, 'RES': str(res), 'TOOLS': 'vk0', 'INPUTS': 'in0', 'RAW': False, 'VAL_ID': 'val0',
+    ns = {'os': os, 're': re, 'sys': sys, 'json': json, 'struct': struct, 'RES': str(res), 'TOOLS': 'vk0', 'INPUTS': 'in0', 'RAW': False, 'VAL_ID': 'val0',
           'STAGE_OF': {}, 'VK': {'CODEC_ZSTD': 1}, 'zstd': None}
     exec(compile(ast.Module(body=keep, type_ignores=[]), 'vk_android_build.py', 'exec'), ns)
     return ns
@@ -50,6 +54,60 @@ class Results(unittest.TestCase):
         self.assertEqual((key, st, refl), ('00000000000000aa', 'ok', {'stage': 'ps'}))
         self.assertEqual([self.ns['stored_bytes'](m[2]) for m in mods], [b'\x03\x02\x23\x07' * 8, b'\x03\x02\x23\x07' * 3])
         self.assertEqual([n for n in os.listdir(self.res)], ['00000000000000aa.r'])   # no temporary file left
+
+    def test_gather_keeps_the_packed_entry_and_writes_the_reflection(self):
+        key, failed = '00000000000000aa', '00000000000000bb'
+        self.ns.update(ORDER=[failed, key], stage=mock.Mock(), collections=collections,
+                       CHAIN='chain', VKV='vk', GAME=mock.Mock(id='game'))
+        self.ns['STAGE_OF'].update({key: 'ps', failed: 'vs'})
+        refl = {'stage': 'ps', 'reused': 'older', 'lib': {'entry': 'ab', 'binds': 'cd', 'c1': 'ef'}}
+        self.ns['write_result'](failed, 'error', 'no module', None, None)
+        self.ns['write_result'](key, 'ok', '', (refl, []), None)
+        tmp = self.res / 'index.json.tmp'
+        results, cut, stats = self.ns['read_all'](tmp)
+        self.assertFalse(cut)
+        self.assertEqual(stats.translated, 0)
+        self.assertIsNone(results[0][3])
+        self.assertEqual(results[1][3][0], (b'\xab', b'\xcd', b'\xef'))
+        index = {'chain': 'chain', 'vk_chain': 'vk', 'game': 'game', 'inputs': 'in0', 'shaders': {key: refl}}
+        self.assertEqual(tmp.read_text(), json.dumps(index, separators=(',', ':')))
+
+    def test_release_workers_after_both_phases(self):
+        pool = mock.Mock(workers=[1])
+        self.ns.update(POOL=[pool], _PROC_TRIED=[1], pool_for=lambda n: pool, split_pool=mock.Mock(PipePool=mock.Mock),
+                       STAGE_OF={'v': 'vs', 'p': 'ps'}, keys=[], PAIRS={}, BATCH=1, stage=mock.Mock(), cf=cf, run_batch=pool.batch)
+        self.ns['translate_keys'](['v', 'p'])
+        self.assertEqual(pool.method_calls, [mock.call.batch(['p'], True, pool), mock.call.batch(['v'], True, pool),
+                                             mock.call.shutdown(cancel=False)])
+        self.assertFalse(self.ns['POOL'])
+        self.assertFalse(self.ns['_PROC_TRIED'])
+
+    def test_gather_reports_missing_files_without_a_second_scan(self):
+        self.ns.update(ORDER=['first', 'second'], stage=mock.Mock(), collections=collections,
+                       CHAIN='chain', VKV='vk', GAME=mock.Mock(id='game'))
+        with mock.patch.object(os.path, 'exists', side_effect=AssertionError('extra scan')):
+            with self.assertRaisesRegex(SystemExit, '2 shaders have no result .*from first'):
+                self.ns['read_all'](self.res / 'index.json.tmp')
+
+    def test_gather_retries_a_success_without_a_reflection(self):
+        key = '00000000000000aa'
+        self.ns.update(ORDER=[key], stage=mock.Mock(), collections=collections,
+                       CHAIN='chain', VKV='vk', GAME=mock.Mock(id='game'))
+        self.ns['STAGE_OF'][key] = 'ps'
+        self.ns['write_result'](key, 'ok', '', None, None)
+        results, cut, _ = self.ns['read_all'](self.res / 'index.json.tmp')
+        self.assertEqual((results, cut), ([], [key]))
+
+    def test_package_records_found_in_pieces(self):   # record_index: the offsets a search over the whole file gives, a marker across two reads or right after another one too
+        chunk = 1 << 20; m = b'BTCDBTCD'
+        cases = [b'', b'no marker', b'header' + m + b'\1' * 40 + m + b'\2' * 7 + m, b'x' * (chunk - 8) + b'BTCDBTCDBTCD' + b'x' * (chunk - 8) + b'BTCDBTCDend']
+        cases += [b'y' * (chunk - k) + m + b'z' * 5 + m for k in range(0, 13)] + [m * (chunk // 4), b'BTCD' * (chunk // 2 + 1)]
+        pread = getattr(os, 'pread', None) or (lambda fd, n, off: (os.lseek(fd, off, os.SEEK_SET), os.read(fd, n))[1])
+        with mock.patch.object(os, 'pread', pread, create=True), mock.patch.object(os, 'O_RDONLY', os.O_RDONLY | getattr(os, 'O_BINARY', 0)):
+            for n, data in enumerate(cases):
+                p = self.res / f'{n}.bin'; p.write_bytes(data)
+                fd, offs = self.ns['record_index'](str(p)); os.close(fd)
+                self.assertEqual(offs, [x.start() for x in re.finditer(m, data)] + [len(data)], n)
 
     def test_cut_modules(self):   # #82: the head whole, the modules not: not a result, so the shader is translated again
         p = self.write('00000000000000bb')
