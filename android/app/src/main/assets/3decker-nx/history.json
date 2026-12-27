@@ -3039,6 +3039,24 @@
    "area": "app"
   },
   {
+   "id": "1.8.5-s2-devolver-memoria",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "0400486024DEC000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "gama alta"
+   ],
+   "text": {
+    "es": "Con el ajuste que devuelve memoria en segundo plano (encendido en los teléfonos con Adreno 740 y Turnip), algo que el juego acababa de escribir podía perderse y causar un cierre. Ahora el juego espera ese instante. Todavía no lo hemos probado en un teléfono.",
+    "pt": "Com o ajuste que devolve memória em segundo plano (ligado nos celulares com Adreno 740 e Turnip), algo que o jogo tinha acabado de escrever podia se perder e causar um fechamento. Agora o jogo espera esse instante. Ainda não testamos em um celular.",
+    "en": "With the setting that gives memory back in the background (on for phones with Adreno 740 and Turnip), something the game had just written could be lost and cause a crash. The game now waits for that instant. We have not tested it on a phone yet."
+   }
+  },
+  {
    "id": "1.8.5-reportes-preparacion",
    "version": "1.8.5",
    "date": "-",
