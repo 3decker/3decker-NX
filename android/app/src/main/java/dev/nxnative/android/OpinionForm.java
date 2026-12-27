@@ -232,7 +232,7 @@ final class OpinionForm {
         problem.addView(dev.peanuts.ui.Sheet.heading(a, t(a, "What is the main problem? Pick one to send your opinion")));
         for (int i = 0; i < whys.length; i++) {
             String is = Opinion.WHY[i];
-            whys[i] = Ui.button(a, "", Ui.Kind.QUIET, v -> { f.why = is; paint.run(); });
+            whys[i] = Ui.button(a, "", Ui.Kind.QUIET, v -> { f.why = is; paint.run(); if (is.equals("other")) text.post(text::requestFocus); });   // "other" waits for words: the window scrolls down to where they go
             problem.addView(whys[i], new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         }
         box.group(problem);

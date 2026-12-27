@@ -99,8 +99,13 @@ final class ConsolesSheet {
     private static final class Strip extends android.widget.HorizontalScrollView {
         int step = 1;   // from one card's start to the next one's
         java.util.function.IntConsumer stopped;
+        int first = -1;   // the card in the middle when it opens (before the first layout there is nothing to scroll)
         private boolean flung;
         Strip(Context c) { super(c); }
+        @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
+            super.onLayout(changed, l, t, r, b);
+            if (first >= 0) { scrollTo(first * step, 0); first = -1; }
+        }
         @Override public void fling(int velocity) { flung = true; stop(velocity > 0 ? 0.5f : -0.5f); }
         @android.annotation.SuppressLint("ClickableViewAccessibility")
         @Override public boolean onTouchEvent(android.view.MotionEvent e) {
@@ -272,7 +277,6 @@ final class ConsolesSheet {
             if (w != null) { PadFocus.watch(w); Lang.watch(w); }
             View first = consoles.get(selected).card;   // a controller starts on the chosen card
             if (first != null && !first.isInTouchMode()) first.requestFocus();
-            if (strip != null) strip.post(() -> middle(selected, false));
             load();
         }
 
@@ -363,7 +367,8 @@ final class ConsolesSheet {
             int view = Math.min(c.getResources().getDisplayMetrics().widthPixels, dp(c, 720)) - dp(c, 32), wide = Math.min(dp(c, 250), view * 62 / 100), gap = dp(c, 12);
             strip = new Strip(c);
             strip.step = wide + gap;
-            strip.stopped = i -> { int k = Math.max(0, Math.min(consoles.size() - 1, i)); if (k != selected) select(k, true); else middle(k, true); };
+            strip.first = selected;
+            strip.stopped = i -> { int k = Math.max(0, Math.min(consoles.size() - 1, i)); if (k != selected) select(k, true); else strip.smoothScrollTo(k * strip.step, 0); };
             strip.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
             strip.setHorizontalScrollBarEnabled(false);
             strip.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -379,11 +384,6 @@ final class ConsolesSheet {
             }
             strip.addView(row);
             return strip;
-        }
-
-        private void middle(int index, boolean smooth) {
-            if (strip == null) return;
-            if (smooth) strip.smoothScrollTo(index * strip.step, 0); else strip.scrollTo(index * strip.step, 0);
         }
 
         /** The carousel's card: the console's picture, name, games and state. The one in the middle opens with a tap or A; another one comes to the middle */
@@ -564,7 +564,7 @@ final class ConsolesSheet {
                 o.card.setSelected(on);
                 if (strip != null) { o.card.setAlpha(on ? 1f : 0.6f); o.card.setScaleX(on ? 1f : 0.92f); o.card.setScaleY(on ? 1f : 0.92f); }
             }
-            middle(index, true);
+            if (strip != null && strip.first < 0) strip.smoothScrollTo(index * strip.step, 0);   // not before its first layout (Strip.first)
             panelTitle.setText(k.name);
             buttons.removeAllViews();
             addButton("Open", true, () -> open(k));
