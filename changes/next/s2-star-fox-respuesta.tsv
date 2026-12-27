@@ -1,0 +1,8 @@
+games	0400E88025B1A000
+kind	rendimiento
+status	en prueba
+tier	gama alta
+source	alpine 2.0.840 (GPL)
+es	Con Adreno 740 (como el AYN Thor) y el driver Turnip, los botones deberían responder antes, porque cada cuadro sale a la pantalla cuando está listo. Se puede apagar en los ajustes del juego. Todavía no lo hemos probado en un aparato así.
+pt	Com Adreno 740 (como o AYN Thor) e o driver Turnip, os botões devem responder antes, porque cada quadro vai para a tela quando está pronto. Dá para desligar nos ajustes do jogo. Ainda não testamos em um aparelho assim.
+en	With Adreno 740 (such as the AYN Thor) and the Turnip driver, buttons should respond sooner, because each frame goes to the screen once it is ready. You can turn it off in the game's settings. We have not tested it on such a device yet.

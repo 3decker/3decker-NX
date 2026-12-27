@@ -89,7 +89,7 @@
     X(DM_VK_COARSE,              0, restart, draw, "", 0, "1 / 2: chosen pixel shaders run once for 2x1 / 2x2 pixels (PRAGMATA's lighting pass, or DM_VK_COARSE_PS), softer edges there") \
     X(DM_VK_COARSE_PS,           VKS_AT_USE, restart, draw, "", 0, "=<key,key...>: the pixel shaders DM_VK_COARSE acts on instead of its own list, 16 at most") \
     X(DM_VK_COPY_FMT,            1, live, tex, "", 0, "Use the texture formats for copies and convert between linear and sRGB colour") \
-    X(DM_VK_CORES,               0, live, perf, "", 0, "PRAGMATA, by bit: 1 the threads compiling behind the game keep off the fastest core, 2 the replay thread alone on it (vka_cores.h)") \
+    X(DM_VK_CORES,               0, live, perf, "", 0, "by bit: 1 the threads compiling behind the game keep off the fastest core, 2 the replay thread alone on it (vka_cores.h)") \
     X(DM_VK_CRASH_TRACE,         0, restart, sync, "", 0, "1: tracks GPU completion of guest render passes and compute dispatches. On a hang, reports the last observed...") \
     X(DM_VK_CRUMBS,              VKS_AT_USE, restart, sync, "", 0, "=<level>: GPU breadcrumbs: the GPU writes a number into host memory at each part's start and end of a...") \
     X(DM_VK_CS_ASYNC,            1, live, pso, "", 0, "0: the frame waits for a compute pipeline a dispatch needs; 1 a compute pipeline the map lacks is made on the...") \
@@ -413,7 +413,8 @@
     X(DM_VK_GATE_SYNC_OPENS,     0, live, sync, "", 0, "1: the game's own SyncWait on a gated submission opens that gate after DM_VK_GATE_CPU_MS, as before 2026-12-06 (Ocarina of Time's blinking vegetation)") \
     X(DM_VK_GATE_CPU_MS,         2, live, sync, "", 0, "=<ms>: how long a gate waits for its event while a CPU thread is blocked on work at or after it (not the game's own SyncWait on it) before it opens") \
     X(DM_VK_GATE_AFTER_PRESENT,  1, live, present, "", 0, "0: the replay makes a gate without first waiting until the presents it filled are on the queue (vka_present_settle)") \
-    X(DM_VK_PRESENT_ORDER,       1, live, present, "", 0, "0: the present copy waits for its frame's timeline value again (as before upstream #604); 1: by the queue's order and a barrier when the frame is all on the queue") \
+    X(DM_VK_PRESENT_ORDER,       1, live, present, "", 0, "0: the present copy waits for its frame's timeline value again (as before upstream #604); 1: by the queue's order and a barrier when the frame is all on the queue; 2: as 1, but as 0 for 1.5 s after a stall") \
+    X(DM_VK_PRESENT_PREV_WAIT,   0, live, present, "", 0, "1: before a present takes the queue lock it waits for the copy before it to finish on the GPU") \
     X(DM_VK_PRESENT_PREWAIT,     1, live, present, "", 0, "0: the present thread does not wait on the CPU for the frame before it takes the queue lock (as before; for...") \
     X(DM_VK_PRESENT_SCALE,       VKS_AT_USE, live, present, "", 0, "=nearest|bilinear|bicubic|fsr1|sgsr1|device: how the present scales the picture to the screen, in place of...") \
     X(DM_VK_PRETRANSFORM,        1, live, present, "", 0, "0: no pre-rotation: the compositor rotates the picture instead of it being drawn in the panel's own...") \
@@ -484,6 +485,7 @@
     X(DM_VK_RT_DUP,              1, live, draw, "", 0, "0: a colour view bound at two slots of a pass is attached at both, as before") \
     X(DM_VK_RT_LOG,              VKS_AT_USE, live, draw, "", 0, "=<w>x<h>: every render pass of that size logs its begin (rt log pass: targets, load ops, clear values, late...") \
     X(DM_VK_RT_LOG_LINES,        400, live, draw, "", 0, "=<n>: with DM_VK_RT_LOG, the most lines in a run (default 400; only logged lines count, so raising it later...") \
+    X(DM_VK_RT_SERIAL,           0, live, draw, "", 0, "1: a render pass stays open over a SetRenderTargets of the same textures and views in another record; a pass that wrote memory, and a draw that samples its targets, end it as before") \
     X(DM_VK_RT_OWN,              1, live, draw, "", 0, "0: a queue keeps pointers to its render targets in the game's command memory between submissions, as before") \
     X(DM_VK_SAMP_FILTER,         1, restart, tex, "", 0, "1: select direct samplers by the bound view format and size the sampler cache to the device limit") \
     X(DM_VK_SAMP_RAW,            1, live, tex, "", 0, "Read a type-2 sampler ID from its uniform word") \

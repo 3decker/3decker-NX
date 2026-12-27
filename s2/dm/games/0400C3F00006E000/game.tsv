@@ -92,3 +92,16 @@ aspect	1:1
 
 # Known pipelines made before a first start (vk_known.tsv, from Alpine 2.0.744, GPL; DM_VK_PREWARM_KNOWN). Off by default: that start takes minutes longer. Not yet run on a phone here
 option	DM_VK_PREWARM_KNOWN	Build known shaders first	Before the first start, builds the shaders another phone already needed in this game, so new places stutter less. That start takes several minutes longer, once, and you can skip it. Best with 12 GB of memory or more. Untested	restart
+
+# ---- Speed on an Adreno 740 with Turnip (after Alpine 2.0.840, GPL-3.0; README.md "Alpine's settings") ----
+# Alpine's Mario Kart World bundle on an AYN Thor Max: a race follows the recording thread (11.5 ms + 0.76 ms a frame for each ms of recording); a draw took 7.7 us, then
+# 5.3 with the first five, then 4.1-4.8 on the fastest core (6.3-6.6 on any); 15,000 yields in 5 s. Not measured here
+option	DM_VK_REPLAY_HOT	Faster graphics recording	Uses faster fence lookups and descriptor tracking to record graphics commands.	restart
+option	DM_VK_PUSH_DELTA	Partial descriptor updates	Writes only changed graphics descriptors when the pipeline layout stays the same.	live
+option	DM_VK_TEX_SCOPED	Keep texture lookups	When a texture goes away, only its own lookups are forgotten, not those of every texture. Restart the game to apply	restart
+option	DM_QOS_MAP	Favor game threads	Gives game threads priority over loading threads.	restart
+option	DM_VK_UNPLACE_ASYNC	Release memory pools in background	Returns freed graphics memory on a worker to reduce hitches (Turnip)	restart
+option	DM_VK_CORES	Graphics thread on the fastest core	Keeps the thread that records the graphics on the phone's fastest core. Turn it off if the phone gets hotter without being faster	live	value=2
+option	DM_OOT_SHORT_YIELD	Short game thread yields	Avoids long Android scheduler delays when the main game thread and frame workers yield.	restart	value=2
+# Measured by Alpine: README.md "Alpine's settings"
+recommend	gpu.vendor=0x5143,gpu.device=0x43050a01,driver.id=18	option.DM_VK_REPLAY_HOT=on	option.DM_VK_PUSH_DELTA=on	option.DM_VK_TEX_SCOPED=on	option.DM_QOS_MAP=on	option.DM_VK_UNPLACE_ASYNC=on	option.DM_VK_CORES=on	option.DM_OOT_SHORT_YIELD=on

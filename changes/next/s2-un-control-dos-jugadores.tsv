@@ -1,0 +1,8 @@
+games	040032B023CA4000
+kind	controles
+status	en prueba
+tier	todas
+source	alpine 2.0.825 (GPL): SoloPads
+es	Nueva opción para jugar solo: un control mueve a los dos personajes. Un toque a la palanca izquierda (L3) cambia de uno a otro, y el que dejas sigue presionando lo que tenía. Viene apagada, en los ajustes del juego. Todavía no la hemos probado en un teléfono.
+pt	Nova opção para jogar sozinho: um controle move os dois personagens. Um toque no analógico esquerdo (L3) troca de um para o outro, e o que você deixa continua apertando o que tinha. Vem desligada, nos ajustes do jogo. Ainda não testamos em um celular.
+en	New option for playing alone: one controller moves both characters. A tap of the left stick (L3) changes from one to the other, and the one you leave keeps holding what it had. It is off by default, in the game's settings. We have not tested it on a phone yet.

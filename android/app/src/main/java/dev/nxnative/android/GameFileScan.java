@@ -17,7 +17,7 @@ import java.util.Set;
 final class GameFileScan {
     private GameFileScan() {}
 
-    private static final String EXTS = "nsp|nsz|xci|xcz|3ds|cci|cxi|cia|rvz|wia|wbfs|gcz|iso|gcm|nds|dsi";
+    private static final String EXTS = "nup|nsp|nsz|xci|xcz|3ds|cci|cxi|cia|rvz|wia|wbfs|gcz|iso|gcm|nds|dsi";
 
     static void open(Activity a) {
         boolean es = dev.peanuts.ui.Lang.spanish(a);

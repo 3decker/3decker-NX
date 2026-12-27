@@ -311,3 +311,7 @@ In the order they block. Line numbers are those of `dm/gfx/vk_android/vka_tex.c`
 - [Upload staging grows within one Vulkan submission (Android)](../../../docs/reference/memory.md#upload-staging-grows-within-one-vulkan-submission-android): its boot ran out of memory on the phone (resolved; the images are the next wall).
 - [Cleared images the GPU never writes hold memory of their own (Android)](../../../docs/reference/memory.md#cleared-images-the-gpu-never-writes-hold-memory-of-their-own-android): its four 16384² R8 terrain targets, sampled but never written in the roaming scene; 1,024 MiB less image memory on the phone (resolved, zs0 / zs1).
 - [The host stops at a module its pack does not have (Android)](../../../docs/reference/packing.md#the-host-stops-at-a-module-its-pack-does-not-have-android): 1.0.0 has no `subsdk1`; the host loads the modules the pack names (`pack.tsv`).
+
+## Alpine's settings
+
+Each is an option of the game (`game.tsv`), recommended only for an Adreno 740 on Turnip; the player's choice wins. **Not run on a phone here.** Alpine measured on an AYN Thor Max (its builds 2.0.709-2.0.716): races at 34-50 fps at 720p with 15-22 ms of recording a frame and 7.7 us a draw; 5.3 us a draw with the lookup, push, texture, thread class and give-back switches; 4.1-4.8 us with the recording thread on the fastest core against 6.3-6.6 on any. From there the GPU holds a race (17-20 ms a frame, 43-51 fps).

@@ -5970,3 +5970,34 @@ New: a tutorial with pictures	Nuevo: un tutorial con imágenes
 It shows step by step how to add your games, prepare them, play, and install or change the GPU driver. You can open it whenever you want in Settings › Help › Tutorial with pictures.	Te enseña paso a paso a agregar tus juegos, prepararlos, jugar, e instalar o cambiar el driver de GPU. Puedes abrirlo cuando quieras en Ajustes › Ayuda › Tutorial con imágenes.
 See the tutorial	Ver el tutorial
 Android does not let the app use one of its files or folders. If your games are on a card or USB drive, check that it is in, add your games folder again in Settings › Library, then tap Retry.	Android no deja que la app use uno de sus archivos o carpetas. Si tus juegos están en una tarjeta o un USB, comprueba que esté puesto, agrega de nuevo tu carpeta de juegos en Ajustes › Biblioteca y toca Reintentar.
+Faster graphics recording	Grabar los gráficos más rápido
+Uses faster fence lookups and descriptor tracking to record graphics commands.	Usa una forma más rápida de preparar las órdenes de los gráficos.
+Partial descriptor updates	Actualizar solo lo que cambió
+Writes only changed graphics descriptors when the pipeline layout stays the same.	Al dibujar, manda al chip gráfico solo los datos que cambiaron. Apágalo si ves texturas equivocadas.
+Keep texture lookups	Recordar las texturas en uso
+When a texture goes away, only its own lookups are forgotten, not those of every texture. Restart the game to apply	Cuando una textura se va, solo se olvida esa y no todas. Reinicia el juego para aplicarlo
+Favor game threads	Dar prioridad al juego
+Gives game threads priority over loading threads.	El juego va antes que las cargas en segundo plano.
+Short game thread yields	Pausas cortas entre tareas del juego
+Avoids long Android scheduler delays when the main game thread and frame workers yield.	Evita esperas largas de Android cuando las tareas del juego se turnan.
+Release memory pools in background	Devolver memoria en segundo plano
+Returns freed graphics memory on a worker to reduce hitches (Turnip)	Devuelve la memoria de gráficos sin detener el juego, para tener menos tirones (Turnip)
+Graphics thread on the fastest core	Gráficos en el núcleo más rápido
+Keeps the thread that records the graphics on the phone's fastest core. Turn it off if the phone gets hotter without being faster	Prepara los gráficos siempre en el núcleo más rápido del teléfono. Apágalo si el teléfono se calienta más y no va más rápido
+Show each frame once it is finished	Mostrar cada cuadro al terminarlo
+A frame goes to the screen after its graphics work ends, so touches and buttons show sooner. Turn it off if the frame rate drops	Cada cuadro sale a la pantalla cuando está listo, así los botones responden antes. Apágalo si bajan los cuadros por segundo
+Careful picture after a stop	Imagen con cuidado tras una pausa
+After a long stop, frames go to the screen only once finished for a moment, to avoid flashes	Después de una pausa larga, por un momento solo se muestran cuadros terminados, para evitar destellos
+Wait for the picture before	Esperar la imagen anterior
+Lets the next frame's work go ahead while the screen takes the last picture: steadier frames in heavy scenes	Deja avanzar el cuadro siguiente mientras la pantalla recibe el anterior: más estable en escenas pesadas
+Data in shader memory	Datos junto a los sombreadores
+The graphics chip also gets the data this game keeps next to its shaders. Without it characters and moving things can be missing. Restart the game to apply	El chip gráfico recibe también los datos que el juego guarda junto a sus sombreadores. Sin esto pueden faltar personajes y cosas que se mueven. Reinicia el juego para aplicarlo
+No white dots on edges	Sin puntos blancos en los bordes
+Reads neighbour pixels another way, so walls and floors have no rows of white dots with the Turnip driver. Restart the game to apply	Quita las filas de puntos blancos en paredes y pisos con el driver Turnip. Reinicia el juego para aplicarlo
+
+Join the ink counts	Juntar los conteos de tinta
+This game counts the ink on the ground hundreds of times a frame. The graphics chip does them together instead of one by one. Turn it off if the ink looks wrong	Este juego cuenta la tinta del suelo cientos de veces por cuadro. El chip gráfico los hace juntos y no uno por uno. Apágalo si la tinta se ve mal
+Play both with one controller	Jugar con los dos con un solo control
+For playing alone: a tap of the left stick's button (L3) changes who you move. What you hold stays held for the other one. Click both sticks to move both. Restart the game to apply	Para jugar solo: un toque al botón de la palanca izquierda (L3) cambia a quién mueves. Lo que tenías presionado sigue así para el otro. Presiona las dos palancas para mover a los dos. Reinicia el juego para aplicarlo
+Player 2	Jugador 2
+Players 1 and 2	Jugadores 1 y 2

@@ -16,8 +16,31 @@ uint64_t dm_ue_cvar(const char *name) {
 // device profile sets it (DRAGON QUEST VII Reimagined: 200 on the Switch, 1000 on Windows) and the streaming manager reads it again whenever it changes. The host raises a smaller
 // value the game sets to the target, whenever the game sets it back; a larger one, or -1 (no pool size: the engine sizes its pool otherwise), stays. The profile key applies on the
 // Mac; on iOS only DM_UE_TEXTURE_POOL turns it on (Documents/env.txt), until an iPhone run shows the memory fits. DM_UE_TEXTURE_POOL=0 leaves the game's value
+// Unreal 5 hands a draw's parameters to a shader that is not there: FRHICommandSetShaderParameters calls the context's RHISetShaderParameters with a null shader, whose first
+// instructions read the shader's frequency (+0x9c) and branch on it. Orbitals does it now and then while its dynamic resolution goes down (Alpine's two runs), and the read ends
+// the run. There is nothing to set for a stage without a shader, so the call returns to its caller, exact at a function's first instruction. Found by those instructions, not
+// by an address (after Alpine 2.0.840, GPL-3.0). Any main where the rewriter found an Unreal console variable; nothing but a fault that would have ended the run gets here
+static int ue_null_shader(const uint32_t in[4], uint64_t addr, uint64_t shader) {   // ldrb w8,[x1,#0x9c]; cmp w8,#1; b.le ...; cmp w8,#2
+    return !shader && addr == 0x9c && in[0] == 0x39427028 && in[1] == 0x7100051f && (in[2] & 0xff00001f) == 0x5400000d && in[3] == 0x7100091f;
+}
+#if defined(__aarch64__) || defined(__arm64__)
+static int ue_null_shader_fault(void *addr, int is_write, void *ucv) {
+    ucontext_t *uc = ucv; uint32_t in[4]; uint64_t pc = PLAT_UC_PC(uc);
+    if (is_write || (uint64_t)(uintptr_t)addr != 0x9c || PLAT_UC_X(uc, 1) || plat_mem_read(pc, in, sizeof in) || !ue_null_shader(in, (uint64_t)(uintptr_t)addr, PLAT_UC_X(uc, 1))) return 0;
+    static _Atomic unsigned n_; unsigned n = ++n_; PLAT_UC_PC(uc) = PLAT_UC_LR(uc);
+    if (n <= 3 || n == 100 || n == 10000) fprintf(stderr, "[dm] main: Unreal set parameters for a shader that is not there: passed over, %u so far\n", n);
+    return 1;
+}
+#endif
+static void ue_null_shader_hook(void) {
+#if defined(__aarch64__) || defined(__arm64__)
+    static int hooked; if (hooked) return;
+    hooked = 1; if (dm_ue_cvar("r.Streaming.PoolSize")) dm_fault_hook_register(ue_null_shader_fault);
+#endif
+}
 void dm_ue_cvar_tick(void) {
     static int state = -1, target, nlog; static uint64_t obj_off; static const char *src;
+    ue_null_shader_hook();
     if (!state) return;
     if (state < 0) {
         state = 0;

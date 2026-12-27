@@ -47,6 +47,7 @@
 #include "vka_giveback.h"
 #include "vka_reskeep.h"
 #include "vka_vwin.h"
+#include "vka_putback.h"
 #include "vka_split.h"
 #include "vka_written.h"
 #include "vka_orphan.h"   // 3DECKER-NX: CPU maps the driver leaves behind (orphan_drop)
@@ -245,6 +246,7 @@ static long sw_mprotect(uintptr_t a, size_t n, int prot) { long r = syscall(__NR
 // Anonymous pages over [a, a + n) of the guest block with the block's flags and name (plat_guestmap.h): they merge with their neighbours. Without MAP_NORESERVE the map had
 // VM_ACCOUNT and no VM_NORESERVE, so every give-back left a mapping of its own for the process's life
 static void *sw_mmap_fixed(uintptr_t a, size_t n) { long r = syscall(__NR_mmap, a, n, PROT_READ | PROT_WRITE, PLAT_GUEST_MAP | MAP_FIXED, -1, 0); if (r == -1 || r != (long)a) { g_sw_fail = 1; return MAP_FAILED; } plat_mem_name_guest((void *)r, n); return (void *)r; }
+static void *sw_mmap_none(uintptr_t a, size_t n) { long r = syscall(__NR_mmap, a, n, PROT_NONE, PLAT_GUEST_MAP | MAP_FIXED, -1, 0); if (r == -1 || r != (long)a) { g_sw_fail = 1; return MAP_FAILED; } plat_mem_name_guest((void *)r, n); return (void *)r; }
 static int prot_runs_text(uintptr_t lo, uintptr_t hi, prun *out, int max);
 #ifndef MAP_FIXED_NOREPLACE
 #define MAP_FIXED_NOREPLACE 0x100000
@@ -985,7 +987,7 @@ static void unplace_after(const seg_t *sp, uint64_t fence, int waited, int worke
     // DM_VK_UNPLACE_REMAP=1 (experiment, off): map the memory again where the driver likes, so that the address the driver keeps is outside the guest range, then move the
     // pages in before the free (no hole, if the driver's free takes down only its last map). Checked after the free: a range the free took down anyway is [RED]
     void *elsewhere = NULL;
-    int restored = 0;
+    int restored = 0, closed = 0, lost = t == MAP_FAILED;   // closed: the range's fresh pages have no access yet
     if (!s.fd_alias && waited && t != MAP_FAILED && VKA_ENV("DM_VK_UNPLACE_REMAP", 0) && (vk.vkMapMemory(V.dev, s.mem, 0, VK_WHOLE_SIZE, 0, &elsewhere) || !elsewhere)) elsewhere = NULL;
     if (!s.fd_alias && !elsewhere) seg_free(&s, waited, fence);
     // Open: from the driver's vkFreeMemory, which takes the range down (above), to this mremap the guest range has a hole, and another thread's mmap(NULL) (the driver's,
@@ -998,6 +1000,17 @@ static void unplace_after(const seg_t *sp, uint64_t fence, int waited, int worke
     if (t == MAP_FAILED) {
         VRED_ONCE("giving back pool memory %#lx+%#zx: no anonymous pages with its bytes: they are lost", (unsigned long)s.lo, n);
         sw_mmap_fixed(s.lo, n);
+    } else if (worker) {
+        // The game may have this memory again already: no access until the bytes are in, so a write of its waits for the swap's end instead of being covered by the old
+        // bytes (vka_putback.h, after Alpine 2.0.748, GPL-3.0: Pokemon Pokopia crashed on a list of its own full of a finished picture's colours)
+        void *dst = sw_mmap_none(s.lo, n);
+        static int how;   // what the log's one line says (one swap at a time)
+        if (dst != MAP_FAILED && vkpb_fill(vkpb_fd(), s.lo, t, n)) { closed = restored = 1; how = 1; }
+        else if (syscall(__NR_mremap, t, n, n, MREMAP_MAYMOVE | MREMAP_FIXED, s.lo) == (long)s.lo) { restored = 1; how = 2; plat_mem_name_guest((void *)s.lo, n); t = NULL; }
+        else if ((dst = sw_mmap_fixed(s.lo, n)) != MAP_FAILED) { memcpy(dst, t, n); restored = 1; how = 3; }   // (the pages open while they are filled, as before)
+        else { lost = 1; VRED_ONCE("giving back pool memory %#lx+%#zx: fixed map failed (errno %d): its bytes are lost", (unsigned long)s.lo, n, errno); }
+        static int said; if (how && said != how) { said = how; VLOGQ(mem, "pool memory given back by the worker: %s", how == 1 ? "filled behind closed pages" : how == 2 ? "its pages moved in" : "filled while open, as before"); }
+        if (t) munmap(t, n);
     } else {
         void *dst = sw_mmap_fixed(s.lo, n);
         restored = dst != MAP_FAILED;
@@ -1020,12 +1033,13 @@ static void unplace_after(const seg_t *sp, uint64_t fence, int waited, int worke
         vk.vkUnmapMemory(V.dev, s.mem); seg_free(&s, waited, fence);
         if (msync((void *)s.lo, n, MS_ASYNC)) {   // the free took the range down after all: the bytes are lost
             static int nr; if (nr++ < 4) VRED("DM_VK_UNPLACE_REMAP: the driver's vkFreeMemory took down pool memory %#lx+%#zx after the anonymous pages moved in: the experiment fails on this driver (the bytes are lost)", (unsigned long)s.lo, n);
-            restored = 0;
+            restored = closed = 0;
             sw_mmap_fixed(s.lo, n);
         } else { static int nl; if (!nl++) VLOG("DM_VK_UNPLACE_REMAP: pool memory %#lx+%#zx freed after the anonymous pages moved in, and the range stayed mapped", (unsigned long)s.lo, n); }
     }
+    if (closed) sw_mprotect(s.lo, n, PROT_READ | PROT_WRITE);   // (whole, as a fresh map; the runs that differ below)
     for (int k = 0; k < npr; k++) if (pr[k].prot >= 0 && pr[k].prot != (PROT_READ | PROT_WRITE)) sw_mprotect(pr[k].lo, pr[k].hi - pr[k].lo, pr[k].prot);
-    swap_end_ok(t != MAP_FAILED && exact);   // (marked as well when a call failed, e.g. the mremap and its fallback map)
+    swap_end_ok(!lost && exact);   // (marked as well when a call failed, e.g. the mremap and its fallback map)
     swap_end();
     if (worker) nvn_dirty_give_unhold(untracked);
     if (waited && !elsewhere) orphan_drop(&s);   // 3DECKER-NX: only once the memory is freed (seg_free above; not when it was kept)

@@ -1,0 +1,8 @@
+games	0400486024DEC000
+kind	estabilidad
+status	en prueba
+tier	todas
+source	alpine 2.0.840 (GPL)
+es	En teléfonos y consolas de 12 GB o menos, la memoria del juego se entrega a la GPU solo donde se usa. Debería cerrarse menos por falta de memoria. Todavía no lo hemos probado en un teléfono.
+pt	Em celulares e consoles de 12 GB ou menos, a memória do jogo é entregue à GPU só onde é usada. Deve fechar menos por falta de memória. Ainda não testamos em um celular.
+en	On phones and handhelds with 12 GB or less, the game's memory is given to the GPU only where it is used. It should close less often for lack of memory. We have not tested it on a phone yet.

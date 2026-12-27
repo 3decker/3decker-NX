@@ -1,0 +1,8 @@
+games	0400C3F00006E000 040074A01BF12000 0400380020056000
+kind	rendimiento
+status	en prueba
+tier	gama alta
+source	alpine 2.0.840 (GPL)
+es	En consolas y teléfonos con Adreno 740 (como el AYN Thor) y el driver Turnip, el juego empieza ahora con varios ajustes de velocidad encendidos. Los puedes apagar uno por uno en los ajustes del juego. Vienen de Alpine; todavía no los hemos probado en un aparato así.
+pt	Em consoles e celulares com Adreno 740 (como o AYN Thor) e o driver Turnip, o jogo agora começa com vários ajustes de velocidade ligados. Você pode desligar um por um nos ajustes do jogo. Eles vêm do Alpine; ainda não testamos em um aparelho assim.
+en	On handhelds and phones with Adreno 740 (such as the AYN Thor) and the Turnip driver, the game now starts with several speed settings on. You can turn each one off in the game's settings. They come from Alpine; we have not tested them on such a device yet.
