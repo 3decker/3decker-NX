@@ -2961,7 +2961,8 @@ public final class Library {
         fillFacts(ks.get(at));
         int forView = view, widest = upright ? big : Math.round(content * (carousel ? 0.34f : 0.36f));
         fit(sh, forView, beside, widest);
-        refit = () -> { if (shelf == sh) { fit(sh, forView, beside, widest); sh.requestLayout(); } };   // 3DECKER-NX: Home's front took or left room over it
+        refit = () -> { if (shelf == sh) { int most = PUi.dp(a, widest); fit(sh, forView, beside, widest); sh.resize(most, smallFor(most, beside)); sh.requestLayout(); } };   // at its largest first: the stage is as tall as the strip, and fit only makes it smaller
+        // 3DECKER-NX: Home's front took or left room over it
     }
 
     /**
