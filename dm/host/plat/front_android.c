@@ -3,6 +3,7 @@
 // PEANUTS: The front end prepares cold Vulkan pipelines before entering the guest.
 #include "../dm.h"
 #include "../front.h"
+#include "../hle_savestate.h"
 #include "../android/input_android.h"
 #ifdef NX_VK_MALI   // 3DECKER-NX: the Mali flavor's Switch 1 replay
 #include "../../gfx/vk_android_mali/vk_android.h"
@@ -14,7 +15,7 @@
 void front_run(void (*guest)(void)) {
     vka_pso_prepare_launch();   // PEANUTS: startup waits for the cold pipeline build when a seed ships
     LOG("front end: the guest runs on this thread; presents go to the launcher's window (nxhost_set_window)");
-    guest();
+    if (dm_ss_on()) plat_main_stack_run(guest); else guest();   // Save states: on a stack at a fixed address
 }
 void *front_metal_layer(void) { return NULL; }
 int front_screen_max_fps(void) { return 0; }

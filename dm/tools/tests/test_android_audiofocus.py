@@ -22,7 +22,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('focusState.requested(g)', t)                          # every request's answer is recorded
         start = t[t.index('protected void onStart()'):t.index('protected void onResume()')]
         self.assertIn('focusState.askAgain()', start)                        # the return asks again
-        self.assertLess(start.index('focusState.askAgain()'), start.index('Native.lifecycle(2)'))   # before the host resumes the sound
+        self.assertLess(start.index('focusState.askAgain()'), start.index('SaveStates.lifecycle(2)'))   # before the host resumes the sound
 
     # PEANUTS begin: Settings › App › Extras › Play with other apps' sound (#819). Off (the default) the focus above as it was; on, no focus, and the audio
     # mode stands in for a phone call
@@ -38,7 +38,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('removeOnModeChangedListener(audioMode)', t)                          # the listener goes with the screen
         start = t[t.index('protected void onStart()'):t.index('protected void onResume()')]
         self.assertIn('if (audio != null && audioMode != null) Native.audioInterrupt(AudioFocus.interrupts(audio.getMode()));', start)
-        self.assertLess(start.index('AudioFocus.interrupts(audio.getMode())'), start.index('Native.lifecycle(2)'))   # the return follows the mode as it is now
+        self.assertLess(start.index('AudioFocus.interrupts(audio.getMode())'), start.index('SaveStates.lifecycle(2)'))   # the return follows the mode as it is now
         self.assertIn('getBoolean("mix_audio", false)', PREFS.read_text(encoding='utf-8'))  # off by default
 
     def test_settings_value_follows_the_audio_preference(self):

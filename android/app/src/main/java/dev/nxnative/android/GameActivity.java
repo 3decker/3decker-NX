@@ -115,7 +115,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         // The run's exit record and the uncaught-exception handler (ExitWatch): first, so even a failure below reaches the launcher's notice. A new record only for a new run
         ExitWatch.game(this, id, getIntent().getStringExtra("name"), saved == null && !hostRunning);
         try {
-            Native.load(id);
+            Native.load(id, SaveStates.on(this, id));   // 3DECKER-NX: SaveStates
         } catch (IllegalStateException e) {
             setContentView(new FrameLayout(this));
             fail(e.getMessage());
@@ -960,6 +960,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         env.add("DM_VK_PSO_ASYNC=" + (Prefs.psoAsync(this, id) ? 2 : 0));   // Game settings › Background pipelines (an env.txt line of the player's comes later and wins)
         if (Pack.guestVulkan(id)) env.add("DM_VK_GUEST_PCACHE=" + (Prefs.guestPcache(this, id) ? 1 : 0));   // PEANUTS: Game settings › Shader cache (guest Vulkan games)
         if (Prefs.ramSaver(this, id)) { env.add("DM_MEM_FILEBACK=1"); env.add("DM_MEM_FILEBACK_KINDS=shader,texture"); }   // Game settings › RAM saver: texture pools in a file in TMPDIR, the cache folder (vka_mem.c "File-backed pools"); lines of env.txt or the game's own come later and win
+        if (SaveStates.on(this, id)) env.add("DM_SAVESTATES=1");   // 3DECKER-NX: Game settings › Save states (hle_savestate.c)
         env.addAll(MemLevel.lines(MemLevelUi.level(this, id), id, LightMode.ram(this)));   // 3DECKER-NX: Game settings › Memory (Automatic: no line); lines of the player's come later and win
         // 3DECKER-NX Mali: Cherry Native Mali's low-RAM defaults for its engine (dm/gfx/vk_android_mali: its copy mode keeps the GPU's pools twice): the engine's RAM saver
         // unless the player turned Game settings › RAM saver off, 16 MiB image blocks (emptied and freed sooner), images held while memory is short. env.txt lines win
@@ -1625,9 +1626,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         // The host is still stopped (the screen that went sent onStop; nothing runs before onStart). It stays paused when it was (the in-game panel's Pause, or a return
         // not yet continued), and is paused when pause-on-return is on, as a return from the background is: the overlay shows whenever the host is paused, a tap continues
         int hostPaused = Native.paused();
-        if (hostPaused < 0) Native.lifecycle(5);   // a host without nxhost_paused: its pause is not known, so it is continued and paused again by the setting alone
+        if (hostPaused < 0) SaveStates.lifecycle(5);   // a host without nxhost_paused: its pause is not known, so it is continued and paused again by the setting alone
         // Pause-on-return only after a real trip to the background: a screen recreated while it showed (a wallpaper colour or theme change) does not pause the game
-        if (hostPaused == 1 || hostInBackground && Prefs.pauseOnReturn(this, titleId()) && !dev.peanuts.local.LocalStart.active()) { paused = true; Native.lifecycle(4); pausedView.setVisibility(View.VISIBLE); }   // PEANUTS: not in a local room (LocalStart)
+        if (hostPaused == 1 || hostInBackground && Prefs.pauseOnReturn(this, titleId()) && !dev.peanuts.local.LocalStart.active()) { paused = true; SaveStates.lifecycle(4); pausedView.setVisibility(View.VISIBLE); }   // PEANUTS: not in a local room (LocalStart)
         ui.postDelayed(this::fpsTick, 500);
         pinStart();
         skipStart();
@@ -1780,6 +1781,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
 
     private static SaveStore.Lock saveLock;
     private static File saveLocked;
+    static SurfaceView surface(android.app.Activity a) { return a instanceof GameActivity ? ((GameActivity) a).gameSurface : null; }   // 3DECKER-NX: a state's picture (SaveStates)
     static File runSave() { return saveLocked; }   // PEANUTS: the save this game runs on, for the game menu's Back up the save (InGamePanel)
 
     private static synchronized void holdLock(File save) throws IOException {
@@ -2019,7 +2021,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         java.util.List<PadOrder.Pad> now = new java.util.ArrayList<>();
         for (int id : inputManager.getInputDeviceIds()) { InputDevice d = InputDevice.getDevice(id); if (gamepadLike(d)) now.add(pad(d)); }
         order.start(now);   // best first: an external controller is player 1 before a phone's own gamepad-like device (PadOrder)
-        if (resumedNow) { Native.lifecycle(3); rotationWatch.resume(); } else rotationWatch.now();   // PEANUTS: resumed before the start, onResume did not follow the turns (#811) or set host g_resumed
+        if (resumedNow) { SaveStates.lifecycle(3); rotationWatch.resume(); } else rotationWatch.now();   // PEANUTS: resumed before the start, onResume did not follow the turns (#811) or set host g_resumed
         if (resumedNow && !paused) { Native.motionStart(); padMotion.resume(); }   // the screen was resumed before the game started (onResume then did nothing): the sensors start here
         audio = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         // PEANUTS begin: Settings › App › Extras › Play with other apps' sound (PeanutsPrefs.mixAudio, off by default; #819). On: no audio focus, so the game plays
@@ -2256,7 +2258,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     void pause() {
         if (!started || paused) return;
         paused = true;
-        Native.lifecycle(4);
+        SaveStates.lifecycle(4);
         Native.motionStop();
         if (padMotion != null) padMotion.pause();
         if (rumble != null) rumble.stopAll();
@@ -2267,7 +2269,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (!paused) return;
         paused = false;
         pausedView.setVisibility(View.GONE);
-        Native.lifecycle(5);
+        SaveStates.lifecycle(5);
         if (resumedNow) { Native.motionStart(); if (padMotion != null) padMotion.resume(); }
     }
 
@@ -2323,7 +2325,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         long ctlAt = controllersOpenAt; controllersOpenAt = 0;   // PEANUTS: back from the Controllers page the game menu opened: no pause, unless the page went to the background or it is long ago
         boolean fromControllers = ctlAt > 0 && android.os.SystemClock.elapsedRealtime() - ctlAt < CONTROLLERS_NO_PAUSE_MS && dev.peanuts.controllers.PadPrefs.pageLeftAt(this) < ctlAt;
         if (stopped && !paused && !fromControllers && Prefs.pauseOnReturn(this, titleId()) && !getIntent().getBooleanExtra("no_pause", false) && !dev.peanuts.local.LocalStart.active()) {   // PEANUTS: not in a local room (LocalStart)
-            paused = true; Native.lifecycle(4);
+            paused = true; SaveStates.lifecycle(4);
             if (!controls.editing()) pausedView.setVisibility(View.VISIBLE);   // the layout editor stays usable; its Done shows Paused (onEditEnd)
         }
         stopped = false;
@@ -2337,13 +2339,13 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         }
         // PEANUTS: Play with other apps' sound (no focus): the sound on the return follows the audio mode as it is now, only a call still going on keeps it interrupted
         if (audio != null && audioMode != null) Native.audioInterrupt(AudioFocus.interrupts(audio.getMode()));
-        Native.lifecycle(2);
+        SaveStates.lifecycle(2);
     }
     @Override protected void onResume() {
         super.onResume();
         resumedNow = true;   // also before the start: start() can come after the first onResume (the readiness check), and hostSetup() then starts the sensors
         if (!started) return;
-        Native.lifecycle(3);
+        SaveStates.lifecycle(3);
         rotationWatch.resume();   // PEANUTS: told again, then every turn while resumed (#811: a half turn between the landscape sides changes no configuration)
         for (int id : pads) padSetup(id);   // the Controllers page may have changed a controller's setup while this screen was away
         if (rumble != null) rumble.reroute(pads);
@@ -2373,12 +2375,12 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         resumedNow = false;
         rotationWatch.pause();   // PEANUTS: #811
         if (controls != null) controls.releaseTimed();
-        if (started) { Native.motionStop(); if (padMotion != null) padMotion.pause(); Native.lifecycle(0); }
+        if (started) { Native.motionStop(); if (padMotion != null) padMotion.pause(); SaveStates.lifecycle(0); }
         if (started && !isChangingConfigurations() && controls != null) GameCapture.keepFrame(this, gameSurface, controls.pictureRect(), titleId());   // the layout editor's background
         super.onPause();
     }
     @Override protected void onStop() {
-        if (started) { stopped = true; if (!isChangingConfigurations()) hostInBackground = true; Native.lifecycle(1); }
+        if (started) { stopped = true; if (!isChangingConfigurations()) hostInBackground = true; SaveStates.lifecycle(1); }
         if (!isChangingConfigurations()) dev.peanuts.Companion.away();   // PEANUTS: Home or another app is in front: the companion's window leaves the second display (a Presentation outlives its activity's stop)
         super.onStop();
     }

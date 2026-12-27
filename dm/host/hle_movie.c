@@ -231,10 +231,17 @@ static void md_defer_drop(void *d) {
     g_ndfq = n; pthread_mutex_unlock(&g_dfmu);
 }
 // signal under the lock: the destructor first drops pending entries under it, so a signal never interleaves with destruction
+#include "hle_savestate.h"
+__attribute__((weak)) void dm_guest_thread_again(void); __attribute__((weak)) void dm_ss_host_leave(void);   // Save states: hle_guestthread.c, hle_thread.c
+static int g_dfgo, g_dfup;   // Save states (save states, hle_savestate.c): the thread leaves for a load; it runs. Both under g_dfmu
+int dm_ss_movie_retire(void) { pthread_mutex_lock(&g_dfmu); int n = g_dfup; g_dfgo = n; if (n) pthread_cond_broadcast(&g_dfcv); pthread_mutex_unlock(&g_dfmu); return n; }
+void dm_ss_movie_back(int thr) { pthread_mutex_lock(&g_dfmu); g_dfgo = 0; if (thr >= 0) { g_dfthr = thr; g_ndfq = 0; } pthread_mutex_unlock(&g_dfmu); }   // thr: whether the state has it (-1: nothing was loaded)
+int dm_ss_movie_thread(void) { return g_dfthr; }
 static void md_defer_body(void *arg) {
-    (void)arg;
-    dm_host_lock(&g_dfmu);
+    (void)arg; if (dm_guest_thread_again) dm_guest_thread_again();
+    dm_host_lock(&g_dfmu); g_dfup = 1;
     for (;;) {
+        if (g_dfgo) { g_dfup = 0; pthread_mutex_unlock(&g_dfmu); dm_ss_host_leave(); }   // Save states
         uint64_t now = now_ns(), next = 0; int k = -1;
         for (int i = 0; i < g_ndfq && k < 0; i++) { if (g_dfq[i].due <= now) k = i; else if (!next || g_dfq[i].due < next) next = g_dfq[i].due; }
         if (k >= 0) {
@@ -654,6 +661,7 @@ static void md_pump(mdec_t *d) {
     pthread_mutex_unlock(&d->dmu);
 }
 
+static void md_drop(void *dec);   // Save states
 HLE_FORCE("_ZN5movie7DecoderC1ENS_11DecoderTypeENS_19DecoderOutputFormatENS_11DecoderModeEi", "movie decoder: host implementation (no NVIDIA hardware decoder; VP8 / VP9 with libvpx, AVC with VideoToolbox)",
           void, h_movie_Decoder, void *self, int type, int fmt, int mode, int prio) {
     static void *vt; if (!vt) { uint8_t *t = dm_guest_ptr4 ? dm_guest_code("_ZTVN5movie7DecoderE") : guest_sym("_ZTVN5movie7DecoderE"); if (!t) die("movie: missing the vtable of movie::Decoder"); vt = t + (dm_guest_ptr4 ? 8 : 0x10); }
@@ -690,7 +698,7 @@ HLE_FORCE("_ZN5movie7DecoderC1ENS_11DecoderTypeENS_19DecoderOutputFormatENS_11De
     pthread_attr_t a; pthread_attr_init(&a); pthread_attr_setstacksize(&a, 1 << 20);
     if (pthread_create(&d->wk, &a, md_worker, d)) die("movie: failed to create the decoder thread");
     pthread_attr_destroy(&a);
-    md_put(self, d);
+    md_put(self, d); dm_ss_bind_drop(d, "a movie", md_drop);   // Save states: dm_ss_bind
     LOG("[movie] decoder %p: type %d output %d mode %d priority %d", (void *)self, type, fmt, mode, prio);
 }
 // SDK 4's constructor has no priority argument (Dark Souls Remastered, NintendoSDK_movie 4.5.0). Without this take-over the SDK built its own decoder and the host's Configure read it as a host one (a call through a null pointer)
@@ -715,13 +723,16 @@ HLE_FORCE("_ZN5movie7DecoderC1ENS_11DecoderTypeENS_19DecoderOutputFormatE", "mov
 }
 static void md_free(void *self) {
     mdec_t *d = md_of(self); if (!d) return;
+    dm_ss_bind(d, NULL); md_drop(d); md_put(self, NULL);   // Save states: the decoder's own part is md_drop, which a saved state's load uses too
+}
+static void md_drop(void *dec) {   // Save states
+    mdec_t *d = dec; void *self = dec;
     // The pump thread first, before its pending signals are dropped, the decoder thread is told to quit and any buffer is freed: a pump still running queues signals for
     // this decoder (md_defer_at), and one queued after the drop would reach the deferred thread after free(d)
     // PEANUTS: nxnative 75c1a8cf
     if (d->pk_on) { pthread_mutex_lock(&d->pkm); d->pk_quit = 1; pthread_cond_signal(&d->pkc); pthread_mutex_unlock(&d->pkm); pthread_join(d->pk, NULL); }
     md_defer_drop(d);
     if (!MD_AUDIO(d)) atomic_store_explicit(&g_movie_pic_ns, 0, memory_order_relaxed);
-    md_put(self, NULL);
     LOG("[movie] decoder %p destroyed: %lu packets in, %lu frames out; decoded %llu packets, average %.2f ms per packet, longest %.2f ms", (void *)self, d->ncall[7], d->ncall[8],
         (unsigned long long)d->dec_n, d->dec_n ? d->dec_ns / 1e6 / d->dec_n : 0.0, d->dec_max / 1e6);
     if (d->avc_ahead) LOG("[movie] decoder %p: %lu H.264 pictures handed out with no packet waiting", (void *)self, d->avc_ahead);   // PEANUTS(upstream-candidate)

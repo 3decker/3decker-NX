@@ -17,7 +17,7 @@ TEST = REPO / 'android/app/src/jvmtest/java/dev/nxnative/android/SettingKeysJvmT
 STUB = 'package dev.nxnative.android;\npublic final class BuildConfig { public static final String NX_PROFILES = "", NX_FLAVOR = ""; }\n'
 
 # The hand-written lists as they stood before the registry (a32 at 30ee49175)
-GAME_SETTINGS = ['window', 'fps_cap', 'gpu_driver', 'gpu_ts', 'pause_return', 'ndsr_choice2', 'ndsr_sharp', 'drs2', 'ram_saver', 'mem_level', 'decouple', 'hold60',
+GAME_SETTINGS = ['window', 'fps_cap', 'gpu_driver', 'gpu_ts', 'pause_return', 'ndsr_choice2', 'ndsr_sharp', 'drs2', 'ram_saver', 'mem_level', 'save_states', 'decouple', 'hold60',
                  'full_vegetation', 'gsr2_clarity', 'dlss_sharp', 'dlss_mode', 'scene_res', 'res_preset', 'aspect', 'cheats', 'console_mode', 'res_scale', 'lsfg',
                  'tu_mode', 'res_scale_image', 'battery_saver']
 RESET_ALSO = ['own_rate', 'pin_threads', 'rumble', 'stretch', 'zoompct', 'zoom', 'picture_size', 'crt_mode', 'vk_skip_layers', 'vk_pso_async', 'vk_guest_pcache',

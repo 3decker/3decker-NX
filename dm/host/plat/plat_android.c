@@ -214,6 +214,9 @@ void plat_ptrmap_set(plat_ptrmap_t *m, const void *k, void *v) {
     if (tomb != SIZE_MAX) i = tomb; else m->used++;
     m->k[i] = k; m->v[i] = v;
 }
+size_t plat_ptrmap_list(plat_ptrmap_t *m, const void **k, void **v, size_t max) {   // Save states
+    size_t n = 0; for (size_t i = 0; i < m->cap; i++) if (m->k[i] && m->k[i] != TOMB) { if (k) { if (n >= max) break; k[n] = m->k[i]; v[n] = m->v[i]; } n++; } return n;
+}
 void plat_ptrmap_remove(plat_ptrmap_t *m, const void *k) {
     for (size_t i = ph(k, m->cap), n = 0; n < m->cap && m->k[i]; i = (i + 1) & (m->cap - 1), n++) if (m->k[i] == k) { m->k[i] = TOMB; m->v[i] = NULL; return; }
 }
@@ -257,7 +260,29 @@ void plat_thread_set_name(const char *name) { char b[16]; plat_thread_name_ascii
 // PEANUTS(upstream-candidate): general host fix, not Peanuts-specific — excludes the guard page from the reported stack range.
 // Bionic's pthread_getattr_np range starts at the mapping base, so it includes the PROT_NONE guard below the stack (glibc and Darwin leave it out). svcQueryMemory reports this range
 // as the main thread stack and IL2CPP's GC scans all of it: Fire Emblem Engage faulted in the guard page (main+0x4731f4, GC_mark_from) ~1 s after nnMain. The guard is left out here
+// Save states (from SwitchUNative, MIT)
+#ifndef MAP_FIXED_NOREPLACE
+#define MAP_FIXED_NOREPLACE 0x100000
+#endif
+void *plat_map_at(uint64_t at, size_t n, int prot) {
+    void *p = mmap((void *)(uintptr_t)at, n, prot, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE | MAP_FIXED_NOREPLACE, -1, 0);
+    if (p == MAP_FAILED) return NULL;
+    if (p != (void *)(uintptr_t)at) { munmap(p, n); return NULL; }   // (a kernel without the flag takes the address as a hint)
+    return p;
+}
+#define MAIN_STACK_AT 0x3fd0000000ull
+#define MAIN_STACK (8u << 20)
+static uint64_t g_mstk; static pid_t g_mstk_tid;
+extern void dm_call_on(void (*fn)(void), void *sp);   // entry.S
+void plat_main_stack_run(void (*fn)(void)) {
+    uint8_t *p = plat_map_at(MAIN_STACK_AT, MAIN_STACK + (64u << 10), PROT_READ | PROT_WRITE);
+    if (!p || mprotect(p, 64u << 10, PROT_NONE)) { fn(); return; }
+    g_mstk = (uint64_t)(uintptr_t)p + (64u << 10); g_mstk_tid = gettid(); dm_call_on(fn, (void *)(uintptr_t)(g_mstk + MAIN_STACK - 64));
+}
+int plat_main_stack(uint64_t *top, uint64_t *size) { if (!g_mstk) return 0; *top = g_mstk + MAIN_STACK; *size = MAIN_STACK; return 1; }
+// (save states end)
 void plat_thread_stack(uint64_t *top, uint64_t *size) {
+    if (g_mstk && gettid() == g_mstk_tid) { *top = g_mstk + MAIN_STACK; *size = MAIN_STACK; return; }   // Save states
     pthread_attr_t a; void *lo = NULL; size_t n = 0, g = 0;
     if (!pthread_getattr_np(pthread_self(), &a)) { pthread_attr_getstack(&a, &lo, &n); pthread_attr_getguardsize(&a, &g); pthread_attr_destroy(&a); }
     if (g < n) { lo = (char *)lo + g; n -= g; }

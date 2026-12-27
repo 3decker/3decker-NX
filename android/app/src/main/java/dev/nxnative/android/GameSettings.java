@@ -341,6 +341,11 @@ public final class GameSettings {
         advanced.add(MemLevelUi.row(a, g, again));   // 3DECKER-NX: Memory (MemLevel)
         advanced.add(new Ui.Setting(a, "💾", "RAM saver", null).toggle(a, Prefs.ramSaver(a, id), (b, on) -> { Prefs.ramSaver(a, id, on); if (!on) MemLevelUi.ramSaverOff(a, id); again.run(); })
                 .says("Texture data in a file: needs GBs free", "Texture data in compressed RAM"));
+        if (SaveStates.available()) {   // 3DECKER-NX: SaveStates.java
+            Ui.Setting st = new Ui.Setting(a, "📌", "Save states", null).toggle(a, Prefs.saveStates(a, id), (b, on) -> Prefs.saveStates(a, id, on));
+            st.badge("Experimental").says("Save any moment from the game menu", "Off: only the game's own saves");
+            advanced.add(st);
+        }
         advanced.add(new Ui.Setting(a, "⚡", "Use fast cores", null).toggle(a, Prefs.pinThreads(a, id), (b, on) -> Prefs.pinThreads(a, id, on))
                 .says("Busy threads off the small cores", "Android places the threads"));
         advanced.add(new Ui.Setting(a, "⏸️", "Pause on return", null).toggle(a, Prefs.pauseOnReturn(a, id), (b, on) -> Prefs.pauseOnReturn(a, id, on))

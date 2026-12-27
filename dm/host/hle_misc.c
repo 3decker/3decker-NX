@@ -2,6 +2,7 @@
 // On the real device each goes through IPC or a system applet; the host gives results as single-player offline. Pure-computation SDK parts (hash, util, software Opus) are not taken over, the original implementation is used directly.
 #include "hle.h"
 #include "hle_note.h"   // 3DECKER-NX
+#include "hle_savestate.h"   // Save states
 #include "hle_coop.h"
 #include <dirent.h>
 #include <pthread.h>
@@ -57,6 +58,8 @@ HLE_FORCE_BIG("_ZN2nn2ec24ShowShopAddOnContentListEv", "shop applet, out of scop
 // uses an AOC service session which the offline host does not open. There are no purchases to enqueue: give every
 // watcher the same borrowed, unsignalled SystemEvent for the life of the process, including after reinitialization.
 static _Alignas(16) uint8_t purchase_event[0x80];
+// Save states: a save state carries these (hle_savestate.h)
+DM_SS_KEEP(purchase_event)
 static pthread_once_t purchase_event_once = PTHREAD_ONCE_INIT;
 static void bind_purchase_event(void) { hle_bind_system_event(purchase_event, 0); }
 HLE_FORCE("_ZN2nn2ec24InitializePurchasedEventEv", "offline purchased-item queue is empty", void, h_ec_InitPurchased, void) {}
@@ -229,6 +232,8 @@ HLE_FORCE("_ZN2nn10streamplay25DestroyIndividualDisplaysEv", "guest displays: no
 HLE_FORCE("_ZN2nn10streamplay21GetNativeWindowHandleENS0_7GuestIdE", "guest window: none (no guest)", void *, h_stpl_NativeWindow, int guest) { (void)guest; return NULL; }
 // The connection state change event: a host-owned SystemEvent, bound on first use and never signaled (the state never changes)
 static uint8_t g_stpl_ev[0x80] __attribute__((aligned(16)));
+// Save states: a save state carries these (hle_savestate.h)
+DM_SS_KEEP(g_stpl_ev)
 HLE_FORCE("_ZN2nn10streamplay30GetConnectionStateChangedEventEv", "streamplay connection state event: bound, never signaled", void *, h_stpl_ConnEv, void) {
     hle_bind_system_event(g_stpl_ev, 0); return g_stpl_ev; }
 HLE_FORCE("_ZN2nn10streamplay18GetConnectionStateEPNS0_15ConnectionStateE", "streamplay connection state: not connected (0)", void, h_stpl_ConnState, uint32_t *s) { *s = 0; }

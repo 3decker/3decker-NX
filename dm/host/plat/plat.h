@@ -78,6 +78,7 @@ typedef struct plat_ptrmap plat_ptrmap_t;
 PLAT_FN plat_ptrmap_t *plat_ptrmap_create(void);
 PLAT_FN void *plat_ptrmap_get(plat_ptrmap_t *m, const void *k);
 PLAT_FN void plat_ptrmap_set(plat_ptrmap_t *m, const void *k, void *v);
+PLAT_FN size_t plat_ptrmap_list(plat_ptrmap_t *m, const void **k, void **v, size_t max);   // Save states: its entries, at most max; k NULL: how many
 PLAT_FN void plat_ptrmap_remove(plat_ptrmap_t *m, const void *k);
 
 // ---- Guest thread slots ----
@@ -110,6 +111,11 @@ PLAT_FN int plat_thread_suspend(plat_thread_t t);   // 0 = stopped
 PLAT_FN int plat_thread_get_regs(plat_thread_t t, plat_regs_t *r);   // 0 = read (the thread is suspended)
 PLAT_FN void plat_thread_resume(plat_thread_t t);
 // Scheduler state (TH_STATE_* numbering: 1 running, 3 waiting, …; -1 unknown) and CPU time in µs (user + system; -1 unknown)
+// Save states (from SwitchUNative, MIT): fixed addresses, and the guest's main stack, which is not the thread's own
+PLAT_FN void *plat_map_at(uint64_t at, size_t n, int prot);   // n fresh bytes at exactly that address; NULL: taken (or not on this platform)
+PLAT_FN void plat_main_stack_run(void (*fn)(void));           // fn on a stack of 8 MB at a fixed address, when that can be had
+PLAT_FN int plat_main_stack(uint64_t *top, uint64_t *size);   // that stack; 0: there is none
+// (save states end)
 PLAT_FN void plat_thread_stack(uint64_t *top, uint64_t *size);   // this thread's stack: its highest address and its size
 PLAT_FN int plat_thread_run_state(plat_thread_t t);
 PLAT_FN int64_t plat_thread_cpu_us(plat_thread_t t);

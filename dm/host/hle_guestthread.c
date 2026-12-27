@@ -6,6 +6,7 @@
 #include "hle.h"
 #include <stdatomic.h>
 #include <unistd.h>
+#include "hle_savestate.h"
 typedef int (*create_fn)(void *tt, void (*fn)(void *), void *arg, void *stack, size_t size, int prio);
 typedef void (*tt_fn)(void *tt);
 static void *need(const char *n) { void *p = guest_sym(n); if (!p) die("host guest thread: missing symbol %s", n); return p; }
@@ -19,7 +20,14 @@ static void *low_calloc(size_t n) { void *p = dm_guest_low_alloc ? dm_guest_low_
 static void low_free(void *p) { if (dm_guest_low_free) dm_guest_low_free(p); else free(p); }
 // an entry shim: first register the thread as host-created (hle_thread.c dm_yield_to_core_peers does not wait for them), then run fn
 typedef struct { void (*fn)(void *); void *arg; } spawn_arg;
-typedef struct { _Alignas(16) uint8_t tt[0x200]; void *stack_alloc; uint64_t stack_region, stack_pages; } host_thread;
+// Save states (from SwitchUNative, MIT; DM_SAVESTATES=1, 64-bit games): the record is in memory a save state carries (dm_lend), and the shim notes the registers it was entered with
+// (entry.S): the same thread can be started again in another run of the host from right there (dm_guest_thread_resume), with the SDK's frames above it as they were
+typedef struct { void (*fn)(void *); void *arg; uint64_t regs[24]; } again_arg;
+typedef struct { _Alignas(16) uint8_t tt[0x200]; void *stack_alloc; uint64_t stack_region, stack_pages; again_arg sa; int lent; } host_thread;
+__attribute__((weak)) void dm_thread_mark_again(void *tt);   // hle_thread.c
+__attribute__((weak)) void *dm_lend(size_t n); __attribute__((weak)) int dm_lend_free(void *p);   // hle_savestate.c (a test links this file alone)
+static __thread host_thread *t_gt_self;   // the record of the lent thread this is
+void dm_guest_thread_again(void) { if (t_gt_self && dm_thread_mark_again) dm_thread_mark_again(t_gt_self); }   // called by a body that can be started again at any time from its beginning
 // The stack from the SDK's virtual address memory when the game's malloc gives none: WWE 2K18 (SDK 3.4.0) defines malloc in main over a StandardAllocator it never
 // initializes (main+0x173c7b8 returns NULL while main+0x3836560 is 0) and hands its whole 1.36 GB heap to allocators of its own in nninitStartup, so the audio renderer's
 // render thread died here. AllocateAddressRegion + AllocateMemoryPages take the stack from the alias region through the SDK's own bookkeeping (the game's regions stay
@@ -39,11 +47,24 @@ static int stack_from_vam(host_thread *t, size_t size) {
 }
 void dm_thread_mark_host(void);
 static void spawn_tramp(void *p) { spawn_arg a = *(spawn_arg *)p; low_free(p); dm_thread_mark_host(); a.fn(a.arg); }
+void dm_spawn_body(again_arg *a) { dm_thread_mark_host(); t_gt_self = (host_thread *)((uint8_t *)a - __builtin_offsetof(host_thread, sa)); a->fn(a->arg); }   // (from entry.S; it returns to the SDK)
+#if PLAT_ANDROID
+void dm_spawn_tramp(void *p); void dm_spawn_resume(void *p);   // entry.S: both go on in dm_spawn_body
+_Static_assert(__builtin_offsetof(again_arg, regs) == 16, "entry.S dm_spawn_tramp");
+void dm_guest_thread_resume(void *tt) { dm_spawn_resume(&((host_thread *)tt)->sa); }   // on a pthread that has taken the thread's identity (hle_thread.c ss_host_main)
+#else
+static void dm_spawn_tramp(void *p) { (void)p; }
+void dm_guest_thread_resume(void *tt) { (void)tt; die("host guest thread: cannot be started again here"); }
+#endif
 void *dm_guest_thread_spawn(void (*fn)(void *), void *arg, int prio, size_t stack_size) {
-    spawn_arg *sa = low_calloc(sizeof *sa); if (!sa) die("host guest thread: allocation failed"); sa->fn = fn; sa->arg = arg; arg = sa;
-    fn = dm_guest_entry_hook ? (void (*)(void *))dm_guest_entry_hook(spawn_tramp) : spawn_tramp;
+    host_thread *t = dm_ss_on() && !dm_guest_low_alloc && dm_lend ? dm_lend(sizeof *t) : NULL;
+    if (t) { memset(t, 0, sizeof *t); t->lent = 1; t->sa.fn = fn; t->sa.arg = arg; fn = dm_spawn_tramp; arg = &t->sa; }
+    else {
+        spawn_arg *sa = low_calloc(sizeof *sa); if (!sa) die("host guest thread: allocation failed"); sa->fn = fn; sa->arg = arg; arg = sa;
+        fn = dm_guest_entry_hook ? (void (*)(void *))dm_guest_entry_hook(spawn_tramp) : spawn_tramp;
+    }
     stack_size = (stack_size + 0xfff) & ~(size_t)0xfff;
-    host_thread *t = low_calloc(sizeof *t);                      // ThreadType is first, 0x1c0 bytes with headroom
+    if (!t) t = low_calloc(sizeof *t);              // ThreadType is first, 0x1c0 bytes with headroom
     if (!t) die("host guest thread: allocation failed");
     // CreateThread borrows this range through MapMemory. Host malloc has no
     // guest backing/state (the audio worker failed here in Tears of the Kingdom).
@@ -69,7 +90,7 @@ void dm_guest_thread_join(void *tt) {
         ((int (*)(uint64_t, size_t))need("_ZN2nn2os15FreeMemoryPagesEmm"))(t->stack_region, t->stack_pages);
         ((int (*)(uint64_t))need("_ZN2nn2os17FreeAddressRegionEm"))(t->stack_region);
     }
-    low_free(t);
+    if (!t->lent || !dm_lend_free(t)) low_free(t);
 }
 
 static struct { int malloc_ok, lock_owned, handle; } g_st;

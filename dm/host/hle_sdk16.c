@@ -2,6 +2,7 @@
 // On the real device all of these go through Horizon system services (IPC); the host gives values directly or makes them "unavailable".
 #include "hle.h"
 #include "hle_note.h"   // 3DECKER-NX
+#include "hle_savestate.h"   // Save states
 #include <fcntl.h>
 #include <pthread.h>
 #include <stdatomic.h>
@@ -47,6 +48,8 @@ HLE_FORCE("_ZN2nn4time21GetDeviceLocationNameEPNS0_12LocationNameE", "device tim
 HLE_FORCE("_ZN2nn4time8FinalizeEv", "pairs with Initialize; the host has no session", Result, h_time_Finalize, void) { return RES_OK; }
 // "Ensure network clock availability" async task: no request is sent; the finish event fires immediately and the result is failure. The object itself is untouched (constructor / destructor no-ops), the event lives in host static storage
 static _Alignas(16) uint8_t g_ev_netclock[0x100];
+// Save states: a save state carries these (hle_savestate.h)
+DM_SS_KEEP(g_ev_netclock)
 HLE_FORCE("_ZN2nn4time39AsyncEnsureNetworkClockAvailabilityTaskC1Ev", "network clock task constructor; the host opens no session", void, h_time_NcCtor, void *self) { (void)self; }
 HLE_FORCE("_ZN2nn4time39AsyncEnsureNetworkClockAvailabilityTaskD1Ev", "network clock task destructor; no session to close", void, h_time_NcDtor, void *self) { (void)self; }
 HLE_FORCE("_ZN2nn4time39AsyncEnsureNetworkClockAvailabilityTask10InitializeENS_2os14EventClearModeE", "network clock task init (offline)", Result, h_time_NcInit, void *self, int mode) { (void)self; (void)mode; return RES_OK; }
@@ -413,6 +416,7 @@ void dm_host_helper_qos(plat_qos_t q);   // hle_thread.c
 typedef struct vsync_event { void *ev; uint64_t binding; struct vsync_event *next; } vsync_event_t;
 static pthread_mutex_t g_vs_mu = PTHREAD_MUTEX_INITIALIZER;
 static vsync_event_t *g_vs_events;
+static struct { void *ev; uint64_t binding; } g_vs_keep[8]; static uint32_t g_vs_nk; DM_SS_KEEP(g_vs_keep) DM_SS_KEEP(g_vs_nk)   // Save states: the bindings made, for a save state (the newest 8)
 static int vsync_tick(vsync_event_t *v) {   // 0: the event is gone and this thread has left the table
     if (hle_signal_system_event_binding(v->binding)) return 1;
     pthread_mutex_lock(&g_vs_mu);
@@ -443,16 +447,26 @@ static void *vsync_thread(void *arg) {
 HLE_FORCE("_ZN2nn2vi33GetIndirectImageMemoryRequirementEPmS1_ii", "indirect layer image memory: RGBA8 linear, 4 KB aligned", Result, h_vi_IndirectReq, size_t *size, size_t *align, int w, int h) {
     *size = ((size_t)(w > 0 ? w : 0) * (size_t)(h > 0 ? h : 0) * 4 + 0xfff) & ~(size_t)0xfff; *align = 0x1000; return RES_OK;
 }
+static int vsync_start(void *ev, uint64_t binding) {   // under g_vs_mu; 1: its thread already runs
+    for (vsync_event_t *v = g_vs_events; v; v = v->next) if (v->binding == binding) return 1;
+    vsync_event_t *v = calloc(1, sizeof *v); if (!v) die("cannot allocate a vsync event");
+    v->ev = ev; v->binding = binding; v->next = g_vs_events; g_vs_events = v;
+    pthread_t th; if (pthread_create(&th, NULL, vsync_thread, v)) die("cannot start the vsync thread"); pthread_detach(th);
+    return 0;
+}
+// Save states: a save state was loaded: its events get their threads (the threads of events it does not have end by themselves)
+static void vsync_ss_loaded(int foreign) {
+    (void)foreign; pthread_mutex_lock(&g_vs_mu);
+    for (int i = 0; i < 8; i++) if (g_vs_keep[i].binding && hle_system_event_binding(g_vs_keep[i].ev) == g_vs_keep[i].binding && !vsync_start(g_vs_keep[i].ev, g_vs_keep[i].binding)) LOG("vi: vsync event %p signalled again after a save state", g_vs_keep[i].ev);
+    pthread_mutex_unlock(&g_vs_mu);
+}
+DM_SS_AFTER(vsync_ss_loaded)
 HLE_FORCE("_ZN2nn2vi20GetDisplayVsyncEventEPNS_2os15SystemEventTypeEPNS0_7DisplayE", "vsync event: a host thread signals it at 60 Hz", Result, h_vi_VsyncEvent, void *ev, void *disp) {
     (void)disp; hle_bind_system_event(ev, 1);
     uint64_t binding = hle_system_event_binding(ev);
     pthread_mutex_lock(&g_vs_mu);
-    int running = 0; for (vsync_event_t *v = g_vs_events; v; v = v->next) running |= v->binding == binding;
-    if (!running) {
-        vsync_event_t *v = calloc(1, sizeof *v); if (!v) die("cannot allocate a vsync event");
-        v->ev = ev; v->binding = binding; v->next = g_vs_events; g_vs_events = v;
-        pthread_t th; if (pthread_create(&th, NULL, vsync_thread, v)) die("cannot start the vsync thread"); pthread_detach(th);
-    }
+    int running = vsync_start(ev, binding);
+    if (!running) { g_vs_keep[g_vs_nk % 8].ev = ev; g_vs_keep[g_vs_nk++ % 8].binding = binding; }   // Save states
     pthread_mutex_unlock(&g_vs_mu);
     LOG("vi::GetDisplayVsyncEvent: %p signalled by the host at 60 Hz%s", ev, running ? " (its thread already runs)" : ""); return RES_OK;
 }

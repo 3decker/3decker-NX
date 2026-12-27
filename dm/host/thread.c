@@ -4,12 +4,43 @@
 // written in, and its ID once the thread table has one (guest_thread_set_id)
 #include "dm.h"
 #include <sys/mman.h>
+#include "hle_savestate.h"
 #define TLS_SIZE 8192
 #define TLR_SIZE 0x200
 #define THREAD_OBJ_SIZE 0x400
 static pthread_key_t g_keyown;   // raw pointers of the TLS block / thread-local region this thread allocated (see the end of guest_thread_init)
 static pthread_once_t g_keyown_once = PTHREAD_ONCE_INIT;
-static void own_free(void *p) { void **own = p; free(own[0]); free(own[1]); free(own); }
+// Save states (from SwitchUNative, MIT; DM_SAVESTATES=1 only): the blocks come from one range at a fixed address, a slot per thread, so that a save state can give a thread it makes
+// again the block it had: the game and the SDK keep pointers into it (hle_thread.c dm_ss_*). guest_tls_want: the slot the thread about to call guest_thread_init takes, whoever
+// had it (-1: a free one). Without the switch each block is an allocation of its own, as before
+#define TLS_SLOT 16384
+#define TLS_SLOTS 1024
+#define TLS_ARENA 0x3ff0000000ull
+_Static_assert(TLS_SIZE + TLR_SIZE + THREAD_OBJ_SIZE <= TLS_SLOT, "a thread's blocks fit their slot");
+__thread int guest_tls_want = -1;
+static uint8_t *g_tls; static void *g_tls_own[TLS_SLOTS]; static pthread_mutex_t g_tls_mu = PTHREAD_MUTEX_INITIALIZER;
+int guest_tls_slot_of(const void *p) { uintptr_t a = (uintptr_t)p, b = (uintptr_t)g_tls; return b && a >= b && a - b < (uintptr_t)TLS_SLOT * TLS_SLOTS ? (int)((a - b) / TLS_SLOT) : -1; }
+static uint8_t *tls_take(void *own) {   // NULL: the range or a slot cannot be had (the caller allocates; a save state is refused then, hle_thread.c ss_class)
+    pthread_mutex_lock(&g_tls_mu); uint8_t *b = NULL;
+#ifdef MAP_FIXED_NOREPLACE
+    static int tried;
+    if (!g_tls && !tried++) {
+        void *p = mmap((void *)(uintptr_t)TLS_ARENA, (size_t)TLS_SLOT * TLS_SLOTS, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON | MAP_FIXED_NOREPLACE, -1, 0);
+        if (p != MAP_FAILED && p != (void *)(uintptr_t)TLS_ARENA) { munmap(p, (size_t)TLS_SLOT * TLS_SLOTS); p = MAP_FAILED; }
+        if (p != MAP_FAILED) g_tls = p; else LOG("save states: the guest thread blocks' fixed address is taken");
+    }
+#endif
+    int k = guest_tls_want; guest_tls_want = -1;
+    if (k < 0) for (k = 0; k < TLS_SLOTS && g_tls_own[k]; k++) {}
+    if (g_tls && k < TLS_SLOTS) { g_tls_own[k] = own; b = g_tls + (size_t)k * TLS_SLOT; memset(b, 0, TLS_SIZE + TLR_SIZE + THREAD_OBJ_SIZE); }
+    pthread_mutex_unlock(&g_tls_mu); return b;
+}
+static void own_free(void *p) {
+    void **own = p; int k = guest_tls_slot_of(own[0]);
+    if (k < 0) { free(own[0]); free(own[1]); }
+    else { pthread_mutex_lock(&g_tls_mu); if (g_tls_own[k] == p) g_tls_own[k] = NULL; pthread_mutex_unlock(&g_tls_mu); }   // (not when a loaded state gave the slot to another)
+    free(own);
+}
 static void own_key_init(void) { if (pthread_key_create(&g_keyown, own_free)) die("cannot create the free key for thread-local blocks"); }
 void guest_thread_init(void) {
     dm_slot_set(18, 0);
@@ -17,15 +48,17 @@ void guest_thread_init(void) {
     // the raw pointers that were allocated are recorded separately on this file's own key g_keyown and freed by its destructor (key destructors run at pthread_exit, like crash.c's signal alternate stack; the destructor only calls free, which is safe on a guest thread's small stack too).
     // They used not to be freed: every short-lived thread the game started leaked 8192 + 0x200 + 0x400 = 9728 bytes. The thread-local region and the current thread object are one block (the SDK may also overwrite the TLR[0x1f8] slot)
     pthread_once(&g_keyown_once, own_key_init);
-    void **own = calloc(2, sizeof *own); uint8_t *tlr = calloc(1, TLR_SIZE + THREAD_OBJ_SIZE);
+    void **own = calloc(2, sizeof *own); uint8_t *slot = own && dm_ss_on() ? tls_take(own) : NULL;   // Save states: tls_take
+    uint8_t *tlr = slot ? slot + TLS_SIZE : calloc(1, TLR_SIZE + THREAD_OBJ_SIZE);
     if (!own || !tlr) die("guest thread-local block allocation failed");
-    own[0] = calloc(1, TLS_SIZE); own[1] = tlr;
+    own[0] = slot ? slot : calloc(1, TLS_SIZE); own[1] = tlr;
     if (!own[0]) die("guest thread TLS block allocation failed");
     *(void **)(tlr + 0x1f8) = tlr + TLR_SIZE;               // current thread object
     dm_slot_set(tls, own[0]); dm_slot_set(tlr, tlr);
     void **prev = pthread_getspecific(g_keyown); if (prev) own_free(prev);   // re-initialised on the same thread: free the previous set first (the new one is what the slots now point to)
     pthread_setspecific(g_keyown, own);
 }
+void *guest_thread_own_tls(void) { void **own = pthread_getspecific(g_keyown); return own ? own[0] : NULL; }   // this thread's TLS block, for a save state
 // The thread's kernel ID at TLR[0x110], the one svcGetThreadId answers (hle_thread.c's thr_t id, never 0: 0 is the owner word of an unlocked mutex). Without it every
 // unlocked SDK 22 mutex reads as the caller's and the first heap lock aborts (peanuts-docs/reference/threads.md)
 void guest_thread_set_id(uint64_t id) { *(uint32_t *)((uint8_t *)dm_slot_get(tlr) + 0x110) = (uint32_t)id; }

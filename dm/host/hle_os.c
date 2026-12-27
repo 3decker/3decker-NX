@@ -96,6 +96,27 @@ void guest_clock_freeze_for(int reason, int on) {
     pthread_mutex_unlock(&g_gfz_mu);
 }
 void guest_clock_freeze(int on) { guest_clock_freeze_for(0, on); }
+// Save states (hle_savestate.c, after SwitchUNative, MIT). A state of another run was loaded: the guest's clock is at least at ns. It only ever moves on; it is behind when the device
+// was restarted since the state. g_glag is what the guest's clock is behind the host's, so it wraps below zero here, which the subtraction takes back
+void dm_guest_clock_floor(uint64_t ns) {
+    pthread_mutex_lock(&g_gfz_mu);
+    if (atomic_load(&g_gfz)) { if (atomic_load(&g_gfrozen) < ns) atomic_store(&g_gfrozen, ns); }
+    else if (now_ns() - atomic_load(&g_glag) < ns) atomic_store(&g_glag, now_ns() - ns);
+    if (atomic_load(&g_gdet_on) && atomic_load(&g_gdet) < ns) atomic_store(&g_gdet, ns);
+    pthread_mutex_unlock(&g_gfz_mu);
+}
+// The side table for a state: what is in memory the state carries (dm_lend). n: how many, at most max
+#define OM_LENT(v) ((uint64_t)(uintptr_t)(v) >= 0x3fc0000000ull && (uint64_t)(uintptr_t)(v) < 0x3fd0000000ull)
+int dm_objmap_get(void **kv, int max) {
+    int n = 0; pthread_mutex_lock(&g_om_lock);
+    for (unsigned i = 0; i < OM_SIZE; i++) if (g_om[i].k && g_om[i].k != (void *)1 && OM_LENT(g_om[i].v) && n < max) { kv[n * 2] = (void *)g_om[i].k; kv[n * 2 + 1] = g_om[i].v; n++; }
+    pthread_mutex_unlock(&g_om_lock); return n;
+}
+void dm_objmap_drop_lent(void) {   // the lent entries go (the state's are put in with objmap_put)
+    pthread_mutex_lock(&g_om_lock);
+    for (unsigned i = 0; i < OM_SIZE; i++) if (g_om[i].k && g_om[i].k != (void *)1 && OM_LENT(g_om[i].v)) { g_om[i].k = (void *)1; g_om[i].v = NULL; }
+    pthread_mutex_unlock(&g_om_lock);
+}
 // The suspended application (Android: the game paused by the user or on its return, and in the background; nxhost_lifecycle). The clock freeze above stops only the threads
 // that read the clock: guest sleeps and timed waits run on host time, so a thread looping on a timed wait, a sleep, a yield or a spin gate went on waking hundreds of times a
 // second with the game frozen, which burns power for nothing. Horizon suspends the whole process; here each guest thread stops at its next SVC (hle.c gate_dispatch), spin

@@ -133,6 +133,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_imgfam   # image families (vka_imgfam.h)
 	$(B)/t_nvn_dpool
 	$(B)/t_nvn_shpcache
+	$(B)/t_ueheap   # the Unreal heap a save state carries (hle_ueheap.c)
 	$(B)/t_nvn_ctlmem
 	$(B)/t_nvn_hostseg
 	$(B)/t_nvn_cmdmem
@@ -1034,6 +1035,11 @@ $(B)/t_android_spanix: t_android_spanix.c $(VKA)/vka_spanix.h $(VKA)/vka_tbuf.h 
 android-spanix: $(B)/t_android_spanix
 	$(B)/t_android_spanix
 # PEANUTS end
+# Save states: the Unreal heap a state carries (hle_ueheap.c): random blocks from several threads, a state put back. Linux only (futex)
+run: $(B)/t_ueheap
+$(B)/t_ueheap: t_ueheap.c ../hle_ueheap.c ../hle_ueheap.h ../hle_savestate.h | $(B)
+	$(CLANG) -O1 -g -Wno-unused-function -DNX_SAVESTATES $(GINC) -o $@ t_ueheap.c -lpthread
+
 # The registered textures' address index (hle_nvn.c g_ft, g_ftix through vka_spanix.h): its flushes against the linear one they replace, over random adds,
 # deletes and removals. Built with run; nvn-ftix builds and runs it
 run: $(B)/t_nvn_ftix

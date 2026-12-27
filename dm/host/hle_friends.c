@@ -2,10 +2,13 @@
 // Not cut: the getters of Friend / Profile / FriendPresence and the constructors of Friend / Profile / UserPresence (they only read and write the game's own objects and do not go through the service).
 // Return convention: Result returns RES_FAIL; bool returns false; event pointers get a SystemEvent that is bound to a kernel event and never fires.
 #include "hle.h"
+#include "hle_savestate.h"   // Save states
 #include "hle_coop.h"   // PEANUTS(upstream-candidate): the play history key while a co-op node exists
 
 // Notification event that never fires (GetSystemEvent-style calls return a pointer; bound on the guest thread on first use)
 static _Alignas(16) uint8_t g_ev_notify[0x100], g_ev_invite[0x100];
+// Save states: a save state carries these (hle_savestate.h)
+DM_SS_KEEP(g_ev_notify) DM_SS_KEEP(g_ev_invite)
 static void *quiet_event(uint8_t *ev) { hle_bind_system_event(ev, 0); return ev; }
 
 HLE_FORCE("_ZN2nn7friends10InitializeEv", "connects to the friends service (cut)", void, h_fr_Initialize, void) {}

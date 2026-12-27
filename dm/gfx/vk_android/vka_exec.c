@@ -19,6 +19,7 @@
 #include "vka_qsched.h"
 #include "vka_cmdhandle.h"
 #include "vka_rtown.h"
+#include "../../host/hle_savestate.h"
 #include "vka_skipwarn.h"
 #include "vka_warmnote.h"   // PEANUTS
 #include "vka_rcgpu.h"   // PEANUTS: DM_VK_RC_GPU
@@ -192,6 +193,35 @@ void vka_rp_queue_forget(uint64_t serial) {
     for (int i = 0; i < g_nqs; i++) if (g_qs[i].serial == serial) { g_qs[i] = g_qs[--g_nqs]; vka_dstate_moved(&g_qs[i].d, &g_qs[g_nqs].d); vka_rtown_moved(&g_qs[i].rt, &g_qs[i].rto, &g_qs[g_nqs].rto); break; }
     if (S.serial == serial) memset(&S, 0, sizeof S);
 }
+#ifdef NX_SAVESTATES
+// Save states (from SwitchUNative, MIT) (vka_tex.c vka_ss_save): what every queue keeps between submissions. Unity binds its samplers for the vertex stage once, at the start. The replay is idle
+// (*n bytes, malloc'd; NULL: no memory)
+#define SS_QAT 0x10000ull   // where a queue's state "lies" in the file: no address of the game's or the host's
+static const void *ss_ptr(const void *p, uint64_t from, size_t n, uint64_t to) { uint64_t a = (uint64_t)(uintptr_t)p; return a >= from && a < from + n ? (const void *)(uintptr_t)(a - from + to) : p; }
+// The pointers of q that lie in the own copies (programs, render targets) of the state at `at` now lie in those of the state at `to`
+static void ss_q_place(qstate *q, uint64_t at, uint64_t to) {
+    uint64_t po = offsetof(qstate, d) + offsetof(vka_dstate, pown), ro = offsetof(qstate, rto);
+    for (int s = 0; s < VKA_NSTAGE; s++) q->d.bst[s] = ss_ptr(q->d.bst[s], at + po, sizeof q->d.pown, to + po);
+    q->d.cprog = ss_ptr(q->d.cprog, at + po, sizeof q->d.pown, to + po);
+    for (int i = 0; i < 8; i++) q->rt.color[i] = ss_ptr(q->rt.color[i], at + ro, sizeof q->rto, to + ro);
+    q->rt.depth = ss_ptr(q->rt.depth, at + ro, sizeof q->rto, to + ro);
+}
+void *vka_exec_ss_save(size_t *n) {
+    qstate *q = calloc(NQS + 1, sizeof *q); int k = 0; if (!q) return NULL;   // (its pointers into a queue's own copies are kept as places in them: ss_q_place)
+    if (S.serial) { q[k] = S; ss_q_place(&q[k++], (uint64_t)(uintptr_t)&S, SS_QAT); }
+    for (int i = 0; i < g_nqs; i++) if (g_qs[i].serial && g_qs[i].serial != S.serial && k < NQS) { q[k] = g_qs[i]; ss_q_place(&q[k++], (uint64_t)(uintptr_t)&g_qs[i], SS_QAT); }
+    *n = (size_t)k * sizeof *q; return q;
+}
+void vka_exec_ss_load(const void *p, size_t n) {
+    int k = (int)(n / sizeof(qstate)); if (k > NQS) k = NQS;
+    memset(&S, 0, sizeof S); memcpy(g_qs, p, (size_t)k * sizeof *g_qs); g_nqs = k;
+    for (int i = 0; i < k; i++) { ss_q_place(&g_qs[i], SS_QAT, (uint64_t)(uintptr_t)&g_qs[i]); g_qs[i].rcg.sub = 0; }   // (a render condition's predicate is made again)
+    for (int i = 0; i < k; i++) { vka_dstate *d = &g_qs[i].d; if (!d->inited) continue;   // no input a draw derived before is this state's
+        d->bind_gen++; d->s_vfmt = vka_stamp(); d->s_vbuf = vka_stamp(); d->s_push = vka_stamp(); for (int s = 0; s < VKA_NSTAGE; s++) { d->ubo_dirty[s] = ~0u; d->s_ssbo[s] = vka_stamp(); d->s_tex[s] = vka_stamp(); } }
+    VLOG("save state: the bindings of %d queues put back", k);
+}
+// (save states end)
+#endif
 // A finalized program leaves the bindings of every queue (upstream nxnative 1440a736, there for Metal): NVN reads a program only when it is bound, so a game may finalize one that a
 // queue still has bound and reuse its memory. Fire Emblem Fortune's Weave does this when its title screen hands over to the opening demo; a binding left in place made the next draw
 // read the program's stages from the reused memory. In submission order (the replay worker's job queue), so lists submitted before the finalize still draw with it.
@@ -871,7 +901,10 @@ uint64_t mtl_last_fence(void) { return vka_fence_last(); }
 // DM_VK_SYNCLOG=n (live): the next n of the game's blocking waits (the fence against the last reserved and the last queued, when the wait began and ended), and each
 // submission's recording and queueing times (vka_rp_sub_commit), on one clock (ms): where a frame's wait goes. The count starts again when the value changes
 static int synclog(void) { static int last; int v = VKA_ENV("DM_VK_SYNCLOG", 0); if (v != last) { last = v; atomic_store(&g_synclog, v); } return atomic_load(&g_synclog) > 0; }
+// Save states: a fence the game's memory holds from another run (a save state): all of that run's work was done. One of this run is at most the next
+static int fence_old(uint64_t fence) { return dm_ss_on() && fence > vka_fence_last() + 1; }
 int mtl_wait(uint64_t fence, uint64_t timeout_ns) {
+    if (fence_old(fence)) return 1;   // Save states
     if (timeout_ns && vka_done() < fence && synclog()) {
         double t0 = ms_now(); int r = vka_wait_done(fence, timeout_ns);
         if (atomic_fetch_sub(&g_synclog, 1) > 0) VLOG("sync wait: frame %llu fence %llu (last reserved %llu, queued %llu, done %s): %.2f-%.2f ms, %.2f ms", (unsigned long long)g_frame, (unsigned long long)fence,
@@ -880,7 +913,7 @@ int mtl_wait(uint64_t fence, uint64_t timeout_ns) {
     }
     return vka_wait_done(fence, timeout_ns);
 }
-int mtl_wait_acq(uint64_t fence, uint64_t timeout_ns) { return vka_wait_done(fence, timeout_ns); }
+int mtl_wait_acq(uint64_t fence, uint64_t timeout_ns) { return fence_old(fence) || vka_wait_done(fence, timeout_ns); }
 void mtl_finish(void) { vka_wait_done(vka_fence_last(), UINT64_MAX); }
 void mtl_present_flush(void);
 void vka_pso_pause(int on);

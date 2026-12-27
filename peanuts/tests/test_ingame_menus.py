@@ -106,8 +106,9 @@ class Menus(unittest.TestCase):
         b = (LAUNCHER / 'InGamePanel.java').read_text(encoding='utf-8')
         rows = re.findall(r'new GameMenu\.Item\("([\w-]+)", "([^"]+)"', b)
         # Companion only on a device without a second screen of its own, for a game with one (#1013)
-        self.assertEqual([t for _, t in rows], ['Back to the game', 'Pause the game', 'Companion', 'Arrange screens', 'Quick menu', 'Back up the save', 'Controllers', 'Share log', 'Send a report', 'Stop the game'])
+        self.assertEqual([t for _, t in rows], ['Back to the game', 'Pause the game', 'Companion', 'Arrange screens', 'Quick menu', 'Back up the save', 'Save states', 'Controllers', 'Share log', 'Send a report', 'Stop the game'])
         self.assertIn('if (dev.peanuts.Companion.inMenu(a)) {', b)
+        self.assertIn('if (SaveStates.on(a, id)) rows.add(new GameMenu.Item("save-state", "Save states"', b)   # 3DECKER-NX: only where the player turned them on
         for icon, _ in rows:
             self.assertTrue((RES / 'drawable' / f'pis_{icon.replace("-", "_")}.xml').is_file(), f'the solid icon {icon}')
         gm = (INGAME / 'GameMenu.java').read_text(encoding='utf-8')
@@ -123,7 +124,7 @@ class Menus(unittest.TestCase):
             self.assertIn(f'<style name="{s}">', styles)
         for f in (RES / 'drawable').glob('pis_*.xml'):
             x = f.read_text(encoding='utf-8')
-            if f.name == 'pis_peanut.xml':   # 3DECKER-NX: the app's own mark, drawn for the fork (the solid icons' script is upstream's design repository)
+            if f.name in ('pis_peanut.xml', 'pis_save_state.xml'):   # 3DECKER-NX: the app's own mark, drawn for the fork (the solid icons' script is upstream's design repository)
                 self.assertIn('3DECKER-NX: the app\'s in-game icon (solid)', x)
             else:
                 self.assertIn('generated from icons.py', x, f'{f.name}: made by design/peanuts-native/icons/icons.py')
