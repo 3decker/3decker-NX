@@ -3153,7 +3153,7 @@ public final class Library {
             if (q != null) qb = PUi.button(a, q, PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> second.run()));
             LinearLayout.LayoutParams blp = PUi.fill();
             blp.topMargin = PUi.dp(a, 16);
-            if (dev.nxnative.android.HomeFront.railDp(a) > 0) blp.rightMargin = PUi.dp(a, 76);   // 3DECKER-NX: Home's + stands at this corner
+            if (dev.nxnative.android.HomeFront.railDp(a) > 0) { blp.rightMargin = PUi.dp(a, 76); if (carousel) blp.leftMargin = blp.rightMargin; }   // 3DECKER-NX: Home's + stands at this corner; the Carousel's stay in the middle
             if (pb != null && qb != null) {
                 qb.setMinimumHeight(PUi.dp(a, 56));
                 ((Button) qb).setMinHeight(PUi.dp(a, 56));
