@@ -85,7 +85,7 @@ uint64_t nvn_new_serial(void) { return ++g_serial; }
 void nvn_serial_floor(uint64_t s) { uint64_t c = atomic_load(&g_serial); while (c < s && !atomic_compare_exchange_weak(&g_serial, &c, s)) {} }
 // Save states: every run numbers its objects from its own start, so a state's textures, programs and pools (whose numbers are in the game's memory) are never taken for this run's
 static uint64_t ss_run_base(void) { struct timespec t; clock_gettime(CLOCK_REALTIME, &t); return ((uint64_t)t.tv_sec > 1700000000u ? (uint64_t)t.tv_sec - 1700000000u : 1) << 20; }
-static void ss_serial_init(void) { nvn_serial_floor(ss_run_base()); }   // (nvn_init_slots, before the game makes its first object; only with DM_SAVESTATES=1)
+static void ss_serial_init(void) { nvn_serial_floor(ss_run_base()); }   // (nvn_lookup, the game's first call, before it makes an object; only with DM_SAVESTATES=1. Not nvn_init_slots: a constructor runs that before the app's environment is set, and dm_ss_on would answer 0 in this file for good)
 static uint64_t ss_gen_next(uint64_t g) { return g || !dm_ss_on() ? g + 1 : ss_run_base(); }   // the next pool number after g
 static unsigned g_nsem;                          // Number of semantic implementations (filled by nvn_init_slots)
 #define OLOG(...) do { if (g_log) LOG("[nvn] " __VA_ARGS__); } while (0)
@@ -93,7 +93,6 @@ static unsigned g_nsem;                          // Number of semantic implement
 static void nvn_init_slots(void) {
     static int done; if (done) return; done = 1;
     g_log = getenv("DM_NVN_LOG") != NULL;
-    if (dm_ss_on()) ss_serial_init();   // Save states
     unsigned long sz;
     const nvn_impl *im = (const nvn_impl *)plat_table("swnvn", &sz);
     unsigned nim = im ? (unsigned)(sz / sizeof *im) : 0, hit = 0;
@@ -109,6 +108,7 @@ static void nvn_init_slots(void) {
 
 static void *nvn_lookup(const char *name) {
     nvn_init_slots();
+    static _Atomic int ss; if (!atomic_exchange(&ss, 1) && dm_ss_on()) ss_serial_init();   // Save states
     for (unsigned i = 0; i < NVN_NFUNC; i++)
         if (!strcmp(nvn_names[i], name)) return nvn_counting() ? nvn_thunk[i] : nvn_thunk_fast[i];
     LOG("[RED] NVN address lookup of an unknown name: %s", name ? name : "(null)");
