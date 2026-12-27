@@ -7,6 +7,7 @@
 // TouchState (0x28 bytes, = libnx HidTouchState): +0 delta_time (ns, i64), +8 attributes (bit0 Start / bit1 End), +0xc finger_id,
 // +0x10 x, +0x14 y, +0x18 diameter x, +0x1c diameter y, +0x20 rotation angle, +0x24 reserved. TouchScreenState<16>: +0 sample number, +8 touch count, 16 TouchState from +0x10.
 #include "dm.h"
+#include "hle_savestate.h"   // Save states
 #include "front.h"
 #include <math.h>
 #include <pthread.h>
@@ -190,6 +191,8 @@ enum { TOUCH_HIST = 16 };
 static pthread_mutex_t g_th_mu = PTHREAD_MUTEX_INITIALIZER;
 static uint8_t g_th[TOUCH_HIST][0x10 + 0x28 * 16];
 static uint32_t g_th_w, g_th_n;   // the next slot to write, how many are kept
+// Save states: a save state carries these (hle_savestate.h)
+DM_SS_KEEP(g_tsamp) DM_SS_KEEP(g_gr) DM_SS_KEEP(g_gw) DM_SS_KEEP(g_gctx) DM_SS_KEEP(g_th) DM_SS_KEEP(g_th_w) DM_SS_KEEP(g_th_n)
 int touch_history(void *s, int N, int n, void (*read)(void *, int)) {   // read(state, N): one TouchScreenState<N> read (hle_hid.c touch_read)
     if (n <= 0) return 0;
     if (n > TOUCH_HIST) n = TOUCH_HIST;

@@ -1122,3 +1122,82 @@ uint64_t svc_dispatch(int num, uint64_t *regs, uint64_t orig_addr) {
         regs[0] = 0; return 0;
     }
 }
+
+// Save states (from SwitchUNative, MIT) (hle_savestate.c): the guest's writable memory, and whether its map is the one a state was taken with
+#include "hle_savestate.h"
+int dm_ss_host_stack(uintptr_t a, size_t n);   // hle_thread.c
+struct ss_map { size_t heap; int n; uint64_t (*m)[4]; uint64_t *bits; size_t nbits; };
+static void ss_range_add(ss_range *r, int max, int *n, uintptr_t a, uintptr_t e) { if (e > a && *n < max) r[(*n)++] = (ss_range){a, e - a}; }
+int dm_ss_module(uintptr_t a, char *out, size_t n) {   // a lies in a module of the game: its name and the offset
+    for (int i = 0; i < g_nmod; i++) { uintptr_t b = (uintptr_t)g_mod[i].base, lo = g_mod[i].patch_off < 0 ? b + (uintptr_t)g_mod[i].patch_off : b; if (a >= lo && a < b + g_mod[i].size) { if (out) snprintf(out, n, "%s+%#lx", g_mod[i].name, (unsigned long)(a - b)); return 1; } }
+    if (out && g_heap && a >= (uintptr_t)g_heap && a < (uintptr_t)g_heap + g_heap_cur) snprintf(out, n, "heap"); else if (out && g_alias && a >= (uintptr_t)g_alias && a < (uintptr_t)g_alias + g_alias_cap) snprintf(out, n, "alias"); else if (out) snprintf(out, n, "map");
+    return 0;
+}
+int dm_ss_regions(ss_range *r, int max) {   // every game thread stopped. Page aligned, none overlapping; -1: more than max
+    int n = 0; pthread_mutex_lock(&g_map_lock);
+    ss_range_add(r, max, &n, (uintptr_t)g_heap, (uintptr_t)g_heap + g_heap_cur);
+    if (atomic_load(&g_alias_mapped)) for (uint64_t p = 0, np = g_alias_cap >> 12; p < np; ) {
+        if (!(atomic_load(&g_alias_bits[p >> 6]) >> (p & 63) & 1)) { p++; continue; }
+        uint64_t q = p; while (q < np && (atomic_load(&g_alias_bits[q >> 6]) >> (q & 63) & 1)) q++;
+        ss_range_add(r, max, &n, (uintptr_t)g_alias + (p << 12), (uintptr_t)g_alias + (q << 12)); p = q;
+    }
+    for (int i = 0; i < g_nmap; i++) if (!dm_ss_host_stack(g_map[i].base, g_map[i].size)) ss_range_add(r, max, &n, g_map[i].base, g_map[i].base + g_map[i].size);
+    pthread_mutex_unlock(&g_map_lock);
+    FILE *f = fopen("/proc/self/maps", "r"); if (!f) return -1;   // the modules' data: what is writable inside their images
+    char l[512]; while (fgets(l, sizeof l, f)) {
+        unsigned long a, b; char pr[8]; if (sscanf(l, "%lx-%lx %7s", &a, &b, pr) != 3 || pr[0] != 'r' || pr[1] != 'w') continue;
+        for (int i = 0; i < g_nmod; i++) { uintptr_t lo = (uintptr_t)g_mod[i].base, hi = lo + g_mod[i].size; ss_range_add(r, max, &n, a > lo ? a : lo, b < hi ? b : hi); }
+    }
+    fclose(f); return n >= max ? -1 : n;
+}
+// 3DECKER-NX: a view of code the game is making as it runs (svcMapProcessMemory) is not in a state. NULL: none
+const char *dm_ss_map_refuse(void) { pthread_mutex_lock(&g_map_lock); int n = g_npmap; pthread_mutex_unlock(&g_map_lock); return n ? "this game makes code while it runs, and that cannot be saved yet" : NULL; }
+struct ss_map *dm_ss_map_save(void) {
+    struct ss_map *o = calloc(1, sizeof *o); if (!o) return NULL;
+    pthread_mutex_lock(&g_map_lock); o->heap = g_heap_cur; size_t nb = (g_alias_cap >> 18) + 1; o->nbits = nb * 8; if ((o->bits = malloc(nb * 8))) memcpy(o->bits, (const void *)g_alias_bits, nb * 8); o->m = calloc((size_t)g_nmap + 1, sizeof *o->m);
+    for (int i = 0; o->m && i < g_nmap; i++) if (!dm_ss_host_stack(g_map[i].base, g_map[i].size)) { o->m[o->n][0] = g_map[i].base; o->m[o->n][1] = g_map[i].size; o->m[o->n][3] = g_map[i].state; o->m[o->n++][2] = g_map[i].src; }
+    pthread_mutex_unlock(&g_map_lock); return o;
+}
+void dm_ss_map_io(ss_ar *a, struct ss_map **pp) {
+    struct ss_map *o = *pp; if (a->rd) { o = *pp = calloc(1, sizeof *o); if (!o) { a->bad = 1; return; } }
+    ss_io(a, o, sizeof *o); if (a->rd) { o->m = NULL; o->bits = NULL; if (a->bad || o->nbits != ((g_alias_cap >> 18) + 1) * 8) { a->bad = 1; o->n = 0; return; } }
+    ss_arr(a, &o->m, (size_t)o->n * sizeof *o->m); ss_arr(a, &o->bits, o->nbits);
+}
+int dm_ss_modules(ss_mod *v, int max) {   // the game's modules: where they are and which build
+    int n = 0; for (int i = 0; i < g_nmod && n < max; i++) { memset(&v[n], 0, sizeof v[n]); snprintf(v[n].name, sizeof v[n].name, "%s", g_mod[i].name); snprintf(v[n].build, sizeof v[n].build, "%s", g_mod[i].build_id); v[n].base = (uint64_t)(uintptr_t)g_mod[i].base; v[n++].size = g_mod[i].size; } return n;
+}
+void dm_ss_map_free(struct ss_map *o) { if (o) { free(o->m); free(o->bits); free(o); } }
+int dm_ss_map_fit(const struct ss_map *o, char *why, size_t nwhy) {   // the host's own stacks are in the way of nothing the state has mapped
+    int bad = 0; pthread_mutex_lock(&g_map_lock);
+    for (int i = 0; i < g_nmap; i++) if (dm_ss_host_stack(g_map[i].base, g_map[i].size)) for (int k = 0; k < o->n; k++) bad |= o->m[k][0] < g_map[i].base + g_map[i].size && g_map[i].base < o->m[k][0] + o->m[k][1];
+    pthread_mutex_unlock(&g_map_lock);
+    if (bad) snprintf(why, nwhy, "the memory of one of the state's threads is in use");
+    return !bad;
+}
+void dm_ss_map_load(const struct ss_map *o) {   // stopped, GPU idle, fits: the guest's map as it was (contents follow)
+    uint64_t rg[31] = {0}; int go = 0, come = 0; size_t in = 0, out = 0;
+    if (g_heap_cur != o->heap) { LOG("save state: heap %zu MB -> %zu MB", g_heap_cur >> 20, o->heap >> 20); rg[1] = o->heap; svc_dispatch(0x01, rg, 0); }
+    pthread_mutex_lock(&g_map_lock);
+    for (int i = 0; i < g_nmap; ) {
+        int f = dm_ss_host_stack(g_map[i].base, g_map[i].size); for (int k = 0; k < o->n && !f; k++) f = o->m[k][0] == g_map[i].base && o->m[k][1] == g_map[i].size && o->m[k][2] == g_map[i].src;
+        if (f) i++; else { map_del(i); go++; }
+    }
+    for (int k = 0; k < o->n; k++) {
+        int f = 0; for (int i = 0; i < g_nmap && !f; i++) f = o->m[k][0] == g_map[i].base; if (f) continue;
+        uint64_t mask = (size_t)getpagesize() - 1, lo = o->m[k][0] & ~mask, hi = (o->m[k][0] + o->m[k][1] + mask) & ~mask;
+        if (mprotect((void *)lo, hi - lo, PROT_READ | PROT_WRITE)) die("save state: mapping a stack, errno %d", errno);
+        map_add(o->m[k][0], o->m[k][1], o->m[k][2], (uint32_t)o->m[k][3]); come++;
+    }
+    pthread_mutex_unlock(&g_map_lock);
+    for (int add = 0; add < 2; add++) for (uint64_t p = 0, np = g_alias_cap >> 12; p < np; ) {   // first what goes, then what comes
+#define SS_D(q) ((add ? o->bits[(q) >> 6] & ~atomic_load(&g_alias_bits[(q) >> 6]) : atomic_load(&g_alias_bits[(q) >> 6]) & ~o->bits[(q) >> 6]) >> ((q) & 63) & 1)
+        if (!SS_D(p)) { p++; continue; }
+        uint64_t q = p; while (q < np && SS_D(q)) q++;
+        rg[0] = (uint64_t)(uintptr_t)g_alias + (p << 12); rg[1] = (q - p) << 12; svc_dispatch(add ? 0x2C : 0x2D, rg, 0); if (add) in += q - p; else out += q - p;
+        if (rg[0] && add) die("save state: %llu pages at +%#llx could not be mapped (%#llx)", (unsigned long long)(q - p), (unsigned long long)(p << 12), (unsigned long long)rg[0]);
+        p = q;
+#undef SS_D
+    }
+    if (go || come || in || out) LOG("save state: map: %d stacks unmapped, %d mapped; physical memory %zu MB given back, %zu MB taken", go, come, out >> 8, in >> 8);
+}
+// (save states end)

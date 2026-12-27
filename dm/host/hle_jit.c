@@ -51,7 +51,9 @@ static void *jit_resolve(const char *name) {
 static int range_ok(const jit_range *r, uint64_t size) { return r->offset <= size && r->size <= size - r->offset; }
 
 // The code memory: read + write + execute for the plugin's writes and the game's calls
+int dm_jit_used;   // the game made code memory: a save state holds none (hle_savestate.c)
 static uint8_t *jit_code_map(uint64_t size) {
+    dm_jit_used = 1;
 #if defined(__APPLE__) && TARGET_OS_IPHONE
     (void)size; die("jit::CreateJitEnvironment: iOS runs no code generated at run time");
 #elif defined(__APPLE__)

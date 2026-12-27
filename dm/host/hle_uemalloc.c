@@ -49,6 +49,32 @@ _Static_assert(sizeof k_lay / sizeof k_lay[0] == UE_NLAYOUT, "ue_malloc_row.h na
 enum { NSLOT = 32 };
 
 static plat_zone_t *g_zone;
+// Save states (from SwitchUNative, MIT): on Android the heap lies at a fixed address with its bookkeeping (hle_ueheap.c), so a save state can hold it; DM_UE_HEAP=0: the system's malloc, as before, and no save states
+static int g_ueh, g_ueh_out;   // it is in use; a block had to come from elsewhere
+int dm_ue_heap_lost(void) { return g_zone && PLAT_ANDROID && (!g_ueh || g_ueh_out); }
+#if PLAT_ANDROID
+#include "hle_ueheap.h"
+#include "hle_savestate.h"
+static void ueh_use(void) { const char *e = getenv("DM_UE_HEAP"); if (!dm_ss_on()) return; g_ueh = !(e && *e == '0') && ueh_open(); LOG("[mem] Unreal heap: %s", g_ueh ? "the host's own, at a fixed address" : "the system's malloc: this game cannot be saved as a state"); }
+static void *z_malloc(size_t n, uint32_t a) {
+    void *p = g_ueh ? ueh_alloc(n, a) : NULL; if (p) return p;
+    if (g_ueh && !g_ueh_out) { g_ueh_out = 1; LOG("[RED] Unreal heap: %zu bytes do not fit in its range: from the system's malloc, no save states from here on", n); }
+    return a == 16 ? plat_zone_malloc(g_zone, n) : plat_zone_memalign(g_zone, a, n);
+}
+static void *z_realloc(void *p, size_t n) { return ueh_owns(p) ? ueh_realloc(p, n) : plat_zone_realloc(g_zone, p, n); }
+static void z_free(void *p) { if (ueh_owns(p)) ueh_free(p); else plat_zone_free(g_zone, p); }
+static size_t z_size(const void *p) { return ueh_owns(p) ? ueh_size(p) : plat_malloc_size(p); }
+static size_t z_good(size_t n) { return g_ueh ? ueh_good(n) : plat_malloc_good_size(n); }
+#else
+static void ueh_use(void) {}
+static int ueh_owns(const void *p) { (void)p; return 0; }
+static void *z_malloc(size_t n, uint32_t a) { return a == 16 ? plat_zone_malloc(g_zone, n) : plat_zone_memalign(g_zone, a, n); }
+static void *z_realloc(void *p, size_t n) { return plat_zone_realloc(g_zone, p, n); }
+static void z_free(void *p) { plat_zone_free(g_zone, p); }
+static size_t z_size(const void *p) { return plat_malloc_size(p); }
+static size_t z_good(size_t n) { return plat_malloc_good_size(n); }
+#endif
+// (save states end)
 static _Atomic int64_t g_used, g_peak;   // bytes in use (usable sizes) and their high-water mark, for the [mem] line (one per 256 MB of new peak)
 static void used(int64_t d) {
     int64_t after = atomic_fetch_add(&g_used, d) + d, peak = atomic_load(&g_peak);
@@ -72,8 +98,8 @@ static uint32_t align_of(size_t n, uint32_t a) {
 static size_t malloc16_size(size_t n) { return n < 16 ? 16 : n; }   // PEANUTS(upstream-candidate): #455
 static void *alloc(size_t n, uint32_t a) {
     a = align_of(n, a);   // PEANUTS: #236
-    void *p = a == 16 ? plat_zone_malloc(g_zone, malloc16_size(n)) : plat_zone_memalign(g_zone, a, n ? n : 1);   // PEANUTS(upstream-candidate): #455
-    if (p) used((int64_t)plat_malloc_size(p));
+    void *p = z_malloc(a == 16 ? malloc16_size(n) : n ? n : 1, a);   // PEANUTS(upstream-candidate): #455
+    if (p) used((int64_t)z_size(p));
     return p;
 }
 // DM_UE_FREE_CHECK=1 (diagnostic): a block freed or moved by realloc while it holds the source of a live MapMemory (a thread stack moved into the stack region) is logged with
@@ -82,18 +108,18 @@ static int free_check(void) { static int v = -1; if (v < 0) { const char *e = ge
 static void check_freed(void *p, const char *how) {
     if (!p || !free_check()) return;
     int dm_map_source_overlap(uint64_t addr, uint64_t size, uint64_t *s, uint64_t *n);   // hle_svc.c
-    uint64_t s, n, sz = plat_malloc_size(p);
+    uint64_t s, n, sz = z_size(p);
     if (dm_map_source_overlap((uint64_t)(uintptr_t)p, sz, &s, &n)) { static _Atomic int k; if (atomic_fetch_add(&k, 1) < 32)
         LOG("[RED] Unreal heap: block %p +%#llx %s while it holds the source of a live MapMemory (%#llx +%#llx): its UnmapMemory will copy a stack over it", p, (unsigned long long)sz, how, (unsigned long long)s, (unsigned long long)n); }
 }
-static void release(void *p) { if (p) { check_freed(p, "freed"); used(-(int64_t)plat_malloc_size(p)); plat_zone_free(g_zone, p); } }
+static void release(void *p) { if (p) { check_freed(p, "freed"); used(-(int64_t)z_size(p)); z_free(p); } }
 static void *realloc_aligned(void *p, size_t n, uint32_t a) {
     if (!p) return alloc(n, a);
     if (!n) { release(p); return NULL; }
-    size_t old = plat_malloc_size(p);
+    size_t old = z_size(p);
     if (free_check()) check_freed(p, "reallocated");
     a = align_of(n, a);   // PEANUTS: #236
-    if (a == 16) { void *q = plat_zone_realloc(g_zone, p, malloc16_size(n)); if (q) used((int64_t)plat_malloc_size(q) - (int64_t)old); return q; }   // PEANUTS(upstream-candidate): #455
+    if (a == 16) { void *q = z_realloc(p, malloc16_size(n)); if (q) used((int64_t)z_size(q) - (int64_t)old); return q; }   // PEANUTS(upstream-candidate): #455
     if (!((uintptr_t)p & (a - 1)) && old >= n) return p;
     void *q = alloc(n, a); if (!q) return NULL;
     memcpy(q, p, old < n ? old : n); release(p); return q;
@@ -112,12 +138,12 @@ static void *m_Realloc(void *self, void *p, size_t n, uint32_t a) {
 }
 static void *m_TryRealloc(void *self, void *p, size_t n, uint32_t a) { (void)self; return realloc_aligned(p, n, a); }
 static void m_Free(void *self, void *p) { (void)self; release(p); }
-static size_t m_QuantizeSize(void *self, size_t n, uint32_t a) { (void)self; (void)a; return plat_malloc_good_size(n); }
-static bool m_GetAllocationSize(void *self, void *p, size_t *out) { (void)self; if (!p) return false; *out = plat_malloc_size(p); return true; }
+static size_t m_QuantizeSize(void *self, size_t n, uint32_t a) { (void)self; (void)a; return z_good(n); }
+static bool m_GetAllocationSize(void *self, void *p, size_t *out) { (void)self; if (!p) return false; *out = z_size(p); return true; }
 static void *m_Malloc32(void *self, uint32_t n, uint32_t a) { return m_Malloc(self, n, a); }
 static void *m_Realloc32(void *self, void *p, uint32_t n, uint32_t a) { return m_Realloc(self, p, n, a); }
-static uint32_t m_QuantizeSize32(void *self, uint32_t n, uint32_t a) { (void)self; (void)a; size_t q = plat_malloc_good_size(n); return q > UINT32_MAX ? n : (uint32_t)q; }
-static bool m_GetAllocationSize32(void *self, void *p, uint32_t *out) { (void)self; if (!p) return false; *out = (uint32_t)plat_malloc_size(p); return true; }
+static uint32_t m_QuantizeSize32(void *self, uint32_t n, uint32_t a) { (void)self; (void)a; size_t q = z_good(n); return q > UINT32_MAX ? n : (uint32_t)q; }
+static bool m_GetAllocationSize32(void *self, void *p, uint32_t *out) { (void)self; if (!p) return false; *out = (uint32_t)z_size(p); return true; }
 static void m_Nothing(void *self) { (void)self; }   // Trim (its bool argument is ignored), the thread-local cache setup and teardown, DumpAllocatorStats
 static void *g_vt_storage[2 + NSLOT];   // PEANUTS: keep the Itanium offset-to-top and RTTI words before the address point
 static void **const g_vt = g_vt_storage + 2;
@@ -149,6 +175,7 @@ static void obj_made(uint64_t *regs, int param) {
 // 0x6fd233f000, lay across 0x6fd2301000+0x40000 and the next entry), so each mapping from a on is taken in turn, all of them read-write and with no gap between them
 int dm_ue_heap_owns(uint64_t a, uint64_t n) {
     if (!g_zone || !a || !n || n > UINT64_MAX - a) return 0;
+    if (ueh_owns((void *)(uintptr_t)a) && ueh_owns((void *)(uintptr_t)(a + n - 1))) return 1;   // Save states
     int dm_guest_as_contains(uintptr_t a);   // hle_svc.c
     if (dm_guest_as_contains((uintptr_t)a) || dm_guest_as_contains((uintptr_t)(a + n - 1))) return 0;   // inside the guest block: not this heap
     for (uint64_t cur = a, end = a + n; cur < end;) {
@@ -188,7 +215,7 @@ static void fill(const uint8_t *vtable, int L, const char *what) {
     g_vt[k_lay[L].free_] = (void *)m_Free;
     g_vt[k_lay[L].quantize] = s32 ? (void *)m_QuantizeSize32 : (void *)m_QuantizeSize; g_vt[k_lay[L].get_size] = s32 ? (void *)m_GetAllocationSize32 : (void *)m_GetAllocationSize;
     for (int s = 0; s < 6 && k_lay[L].nothing[s]; s++) g_vt[k_lay[L].nothing[s]] = (void *)m_Nothing;
-    g_zone = plat_zone_create("guest Unreal heap"); g_what = what;
+    g_zone = plat_zone_create("guest Unreal heap"); g_what = what; ueh_use();   // Save states: ueh_use
 }
 
 // PEANUTS: the profile's ue_malloc row of this main build (DM_UE_MALLOC), installed when it parses, fits main and finds the allocator's cut there: 1; else 0, with a [RED] line for a row that is there

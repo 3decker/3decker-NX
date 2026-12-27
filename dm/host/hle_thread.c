@@ -122,7 +122,14 @@ typedef struct thr {
     uint64_t w_t0, w_dur; int64_t w_ns; uint32_t held_by, nmade;
     struct { uint64_t t, a0, a1, dur; uint32_t res, by; uint16_t svc, n; } hist[8]; unsigned nhist;
     // PEANUTS end
+    // Save states (dm_ss_*): in_svc: the thread system call being served (0: none, or another kind); svc_done: served, its results are in the frame; at_leave: held at its exit by a stop; slots: the thread's own slots;
+    // rst: the state this thread has to take up as soon as it may (under G), rst_go: it asked for it itself and is in the signal handler for that
+    int in_svc, svc_done, at_leave; void *slots, *own_tls; struct ss_thr *_Atomic rst; int rst_go;
+    int rs_cls; int64_t rs_ns;   // what ss_run goes on with
+    struct ss_thr *hs; void *again; int retired;   // one of the host's: what it is started again from; it has left without the SDK knowing
 } thr_t;
+void *guest_thread_own_tls(void);   // thread.c
+int svc_thread(int num, uint64_t *regs); static void ss_jump(thr_t *t); static void ss_apply(thr_t *t, void *uc);   // Save states
 static thr_t *g_all;
 extern __thread _Atomic int dm_host_work;   // declared in hle.h too; defined in hle_nvn.c
 static _Atomic uint64_t g_preempt_n, g_preempt_ns;   // same-core handoffs: count and total wait (svc_thread)
@@ -156,6 +163,11 @@ static _Atomic int g_handoff_waiters_a;     // Lock-free fast-path hint for Slee
 static void main_handoff_wait(thr_t *self, thr_t *peer);
 
 static pthread_mutex_t G = PTHREAD_MUTEX_INITIALIZER;
+#if PLAT_ANDROID   // Save states: the thread's slot block, for another thread's save state
+#define SS_SLOTS ((void *)plat_slots())
+#else
+#define SS_SLOTS NULL
+#endif
 #define MAX_H 4096
 static struct { int type; void *obj; } g_h[MAX_H];
 static pthread_key_t g_keythr;
@@ -571,7 +583,8 @@ static int64_t block_wait(thr_t *t, int kind, int64_t ns) {
     uint64_t guest_deadline = det_wait ? guest_ns() + (uint64_t)ns : 0;
     if (ns > 0 && !det_wait) { clock_gettime(WAIT_CLOCK, &dl); dl.tv_sec += ns / 1000000000; dl.tv_nsec += ns % 1000000000;   // PEANUTS: the clock of the thread's cv (WAIT_CLOCK above)
                   if (dl.tv_nsec >= 1000000000) { dl.tv_sec++; dl.tv_nsec -= 1000000000; } }
-    while (!t->woke) {
+    while (!t->woke || atomic_load(&t->rst)) {
+        if (atomic_load(&t->rst)) ss_jump(t);   // Save states: a loaded state (does not return)
         int rc;
         if (det_wait) {
             uint64_t now = guest_ns();
@@ -579,6 +592,7 @@ static int64_t block_wait(thr_t *t, int kind, int64_t ns) {
             (void)(guest_deadline - now);
             rc = pthread_cond_wait(&t->cv, &G);
         } else rc = ns > 0 ? pthread_cond_timedwait(&t->cv, &G, &dl) : pthread_cond_wait(&t->cv, &G);
+        if (atomic_load(&t->rst)) continue;   // Save states
         if (rc == ETIMEDOUT && !t->woke && (!det_wait || guest_ns() >= guest_deadline)) { wait_unlink(t); t->wkind = 0; return R_TIMEOUT; }
     }
     return t->wres;
@@ -798,9 +812,11 @@ static void *thread_main(void *p) {
     guest_thread_init(); guest_thread_set_id(t->id);
     timer_slack_keep(t);   // DM_TIMER_SLACK_NS (off by default)
     t->clk = -1;   // PEANUTS: core lock, no core lock held yet
+    t->slots = SS_SLOTS; t->own_tls = guest_thread_own_tls();   // Save states
     guest_gate_stack(1);   // the guest runs on its own stack from dm_thread_enter on: this pthread's stack below this frame is where its SVCs run
     pthread_mutex_lock(&G); while (!t->started && !t->exited) pthread_cond_wait(&t->cv, &G);
     if (!t->started) { pthread_setspecific(g_keythr, NULL); if (t->lstk) t->lstk->done = 1; thr_free(t); pthread_mutex_unlock(&G); return NULL; }   // closed before StartThread (CloseHandle); 3DECKER-NX: its low stack can be reaped
+    if (atomic_load(&t->rst)) { t->entered = 1; while (t->pause_req) pthread_cond_wait(&t->pcv, &G); ss_jump(t); }   // Save states: a loaded state ends it
     t->entered = 1; pthread_mutex_unlock(&G);
     { char nb[48], hn[64]; snprintf(hn, sizeof hn, "%#x %s", t->handle, thr_name(t, nb, sizeof nb)); plat_thread_set_name(hn); }   // the guest's name (set before StartThread) for sample / Instruments
     core_lock_take(t);   // PEANUTS: core lock
@@ -857,6 +873,7 @@ static int guest_code_extra(uint64_t pc) { uint64_t lo = atomic_load(&g_xcode_lo
 static void on_pause_sig(int sig, siginfo_t *si, void *uc_) {
     (void)sig; (void)si;
     thr_t *t = pthread_getspecific(g_keythr);
+    if (t && t->rst_go) { t->rst_go = 0; pthread_mutex_lock(&G); ss_apply(t, uc_); pthread_mutex_unlock(&G); return; }   // Save states: ss_jump
     if (!t || !atomic_load(&t->pause_req) || atomic_load(&t->svc_regs)) return;
     ucontext_t *uc = uc_;
     if (!module_of((void *)PLAT_UC_PC(uc)) && !guest_code_extra(PLAT_UC_PC(uc))) return;   // in host code: do not stop; the requester resends   // PEANUTS: a companion's helper code is guest code too (guest_code_extra)
@@ -873,6 +890,7 @@ static void on_pause_sig(int sig, siginfo_t *si, void *uc_) {
         t->ctx_ok = 1; t->paused = 1; pthread_cond_broadcast(&t->pcv);
         while (t->pause_req) pthread_cond_wait(&t->pcv, &G);
         t->paused = 0; t->ctx_ok = 0;
+        if (atomic_load(&t->rst)) ss_apply(t, uc);   // Save states
     }
     pthread_mutex_unlock(&G);
 }
@@ -894,6 +912,7 @@ void thr_svc_enter(uint64_t *regs, uint64_t pc) {
     thr_t *t = pthread_getspecific(g_keythr); if (!t) return;
     if (dm_core_excl_held && dm_core_excl_release) dm_core_excl_release();   // PEANUTS: an SVC is where a thread blocks (dm_core_excl_held above)
     core_lock_give(t);   // PEANUTS: core lock
+    t->in_svc = 0; t->svc_done = 0;   // Save states
     t->svc_pc = pc; t->svc_x18 = (uint64_t)(uintptr_t)dm_slot_get(18); atomic_store(&t->svc_regs, regs); atomic_fetch_or(&t->svc_state, 1);
     if (atomic_load_explicit(&t->qos_pending, memory_order_relaxed) && atomic_exchange(&t->qos_pending, 0)) {
         pthread_mutex_lock(&G); qos_apply(t); pthread_mutex_unlock(&G);
@@ -903,13 +922,16 @@ void thr_svc_enter(uint64_t *regs, uint64_t pc) {
 void thr_svc_leave(void) {
     thr_t *t = pthread_getspecific(g_keythr); if (!t) return;
     core_lock_take(t);   // PEANUTS: core lock
+    if (atomic_load(&t->rst)) { pthread_mutex_lock(&G); while (t->pause_req) { t->paused = 1; pthread_cond_broadcast(&t->pcv); pthread_cond_wait(&t->pcv, &G); } t->paused = 0; if (atomic_load(&t->rst)) ss_jump(t); pthread_mutex_unlock(&G); }   // Save states
     // PEANUTS begin: stamp wake return time and advance svc_gen once thr_svc_leave finishes (#299)
     int in = 1; if (atomic_compare_exchange_strong(&t->svc_state, &in, 0)) {   // no pause requested: G is not needed (every other thread's SVC takes it)
         if (t->wake_ts_pending) { t->wake_ts_pending = 0; atomic_store(&t->hand_epoch_ns, now_ns()); }
         atomic_fetch_add(&t->svc_gen, 1); atomic_store(&t->svc_regs, NULL); return;
     }
     pthread_mutex_lock(&G);
+    t->at_leave = 1;   // Save states
     while (t->pause_req) { t->paused = 1; pthread_cond_broadcast(&t->pcv); pthread_cond_wait(&t->pcv, &G); }
+    t->at_leave = 0; if (atomic_load(&t->rst)) { t->paused = 0; ss_jump(t); }   // Save states
     t->paused = 0; atomic_fetch_and(&t->svc_state, ~1);
     if (t->wake_ts_pending) { t->wake_ts_pending = 0; atomic_store(&t->hand_epoch_ns, now_ns()); }
     atomic_fetch_add(&t->svc_gen, 1); atomic_store(&t->svc_regs, NULL);
@@ -1010,6 +1032,329 @@ int dm_guest_stopped_in(uint64_t lo, uint64_t hi) {
     return n;
 }
 // PEANUTS end
+#include "hle_savestate.h"
+// Save states (from SwitchUNative, MIT) (hle_savestate.c; peanuts-docs/reference/savestates.md): the threads. A state is taken and put back with every game thread stopped at a place it can be put
+// back to:
+//   code   in game code, between two instructions (held in the pause signal's handler): all its registers;
+//   done   in a system call that has been served (its results are in the gate frame), or in SleepThread: the frame; the thread leaves the call with it;
+//   wait   blocked in a lock, condition, address or synchronization wait: the frame and the wait. The wait lists are put back as a whole under G, before anything runs,
+//          so a waiter cannot miss a wake, and a condition waiter does not release its mutex a second time.
+// A thread anywhere else (a call being served, a native HLE wait, the host's big stack under a callback) is not ready: everything runs on for a moment and is stopped again.
+// Putting back: each thread takes its state up itself (ss_apply), from the pause signal's handler: one held there at once, one in a system call when its host wait ends or is
+// woken for it (ss_jump). The host frames it stood in are dropped: at those places they hold nothing (G is released by hand)
+// Threads the game ended since are made again (ss_main) with the same handle, ID and thread block; threads it made since end (ss_quit). The host's own guest threads must be the same
+enum { SS_NOT, SS_CODE, SS_DONE, SS_WAIT, SS_NEW /* made, not started */, SS_QUIT /* not in the state: it ends */ };
+#define SS_TLS 8192
+#define SS_TLR 0x600
+typedef struct ss_thr {
+    uint64_t id; uint32_t handle; uint64_t entry, arg, stack_top; int cls, num, wkind; uint32_t wtag; uint64_t waddr, wkey, wseq; int64_t left;
+    int cancel, prio, core; uint64_t mask, svc_pc, svc_x18;
+    uint64_t frame[100];   // the gate frame (entry.S), or for SS_CODE x0-x28, x29 fp, x30 lr, 31 sp, 32 pc, 33 pstate, 34 fpcr, 35 fpsr, 36.. v0-v31
+    void *slot18, *slottls, *slottlr, *own_tls; uint8_t tls[SS_TLS], tlr[SS_TLR];
+    uintptr_t sp, stk; size_t stkn; uint8_t *stkd;   // the main thread's stack lies outside the guest's memory
+} ss_thr;
+typedef struct { int type; void *obj; int signaled, refs, dead; uint64_t id; } ss_h;   // a thread: its ID, dead: it had ended
+struct ss_threads { int n; ss_thr *v; int nh; ss_h *h; int nse; void *se; int nhost; uint64_t host[16]; int nhs; ss_thr *hs; };   // hs: the host's own guest threads that can be started again (the audio renderers'); host: others, which must be the same
+static ss_thr g_ss_quit = {.cls = SS_QUIT};
+extern __thread int guest_tls_want; int guest_tls_slot_of(const void *p);   // thread.c
+static int g_ss_pending;   // under G: threads that have not taken their state up yet
+void dm_gate_finish(uint64_t *frame);   // entry.S
+int dm_guest_as_contains(uintptr_t a);
+__attribute__((noreturn)) static void ss_run(thr_t *t) {   // on the gate stack, right under the frame put back
+    uint64_t *regs = atomic_load(&t->svc_regs);
+    if (t->rs_cls == SS_WAIT) {
+        if (t->in_svc == 0x18) svc_thread(0x18, regs);   // looked at afresh: its events are put back too
+        else { pthread_mutex_lock(&G); int64_t r = block_wait(t, t->wkind, t->rs_ns); pthread_mutex_unlock(&G); regs[0] = (uint64_t)r; }
+    }
+    t->svc_done = 1; thr_svc_leave(); dm_gate_finish(regs); __builtin_trap();
+}
+static void thr_free(thr_t *t);
+__attribute__((noreturn)) static void ss_quit(thr_t *t) {
+    pthread_mutex_lock(&G); t->exited = 1; pthread_setspecific(g_keythr, NULL); thr_free(t); pthread_mutex_unlock(&G); pthread_exit(NULL);
+}
+static void ss_jump(thr_t *t) {   // holding G, in host code of t's own system call; does not return
+    t->rst_go = 1; pthread_mutex_unlock(&G); pthread_kill(pthread_self(), SIGUSR2); die("save state: thread %#x was not put back", t->handle);
+}
+static void ss_apply(thr_t *t, void *uc_) {   // holding G, on t, in the signal handler
+    ss_thr *s = atomic_exchange(&t->rst, NULL); if (!s) return;
+    g_ss_pending--;
+#if PLAT_ANDROID
+    ucontext_t *uc = uc_; plat_slots_t *sl = t->slots;
+    t->rs_cls = s->cls; t->rs_ns = s->left; t->at_leave = 0;
+    const uint64_t *f = s->frame;
+    extern uint64_t dm_gate_top[]; extern const uint8_t dm_gate_stubs[];
+    uint64_t *fr = (uint64_t *)(uintptr_t)(dm_gate_top[((const uint8_t *)sl->slotgate - dm_gate_stubs) / 16] - 800);
+    if (s->cls == SS_QUIT) { atomic_store(&t->svc_regs, NULL); PLAT_UC_X(uc, 0) = (uint64_t)(uintptr_t)t; PLAT_UC_FP(uc) = 0; PLAT_UC_LR(uc) = 0; PLAT_UC_SP(uc) = (uint64_t)(uintptr_t)fr; PLAT_UC_PC(uc) = (uint64_t)(uintptr_t)ss_quit; PLAT_UC_CPSR(uc) &= ~0xC00ull; return; }
+    sl->slot18 = s->slot18; sl->slottls = s->slottls; sl->slottlr = s->slottlr;
+    memcpy(t->own_tls, s->tls, SS_TLS); if (s->slottlr) memcpy(s->slottlr, s->tlr, SS_TLR);
+    if (s->cls == SS_CODE) {
+        for (int i = 0; i < 29; i++) if (i != 18) PLAT_UC_X(uc, i) = f[i];   // (x18 is the host's)
+        PLAT_UC_FP(uc) = f[29]; PLAT_UC_LR(uc) = f[30]; PLAT_UC_SP(uc) = f[31]; PLAT_UC_PC(uc) = f[32]; PLAT_UC_CPSR(uc) = f[33];
+        PLAT_UC_FPCR(uc) = (uint32_t)f[34]; PLAT_UC_FPSR(uc) = (uint32_t)f[35]; memcpy(PLAT_UC_V(uc), f + 36, 512);
+        t->in_svc = 0; atomic_store(&t->svc_regs, NULL); atomic_fetch_and(&t->svc_state, ~1); return;
+    }
+    uint64_t hx18 = PLAT_UC_X(uc, 18); memcpy(fr, f, 800); fr[18] = hx18;
+    t->svc_pc = s->svc_pc; t->svc_x18 = s->svc_x18; t->in_svc = s->num; t->svc_done = s->cls == SS_DONE; atomic_store(&t->svc_regs, fr); atomic_fetch_or(&t->svc_state, 1);
+    PLAT_UC_X(uc, 0) = (uint64_t)(uintptr_t)t; PLAT_UC_FP(uc) = 0; PLAT_UC_LR(uc) = 0; PLAT_UC_SP(uc) = (uint64_t)(uintptr_t)fr; PLAT_UC_PC(uc) = (uint64_t)(uintptr_t)ss_run; PLAT_UC_CPSR(uc) &= ~0xC00ull;
+#else
+    (void)uc_; (void)s;
+#endif
+}
+static uintptr_t ss_sp(const thr_t *t) { const uint64_t *r = atomic_load(&t->svc_regs); return r ? (uintptr_t)r[99] : t->ctx_ok ? (uintptr_t)t->ctx_sp + 32 : 0; }
+// The main thread's own stack, from its first page that holds anything; 0: sp is not on it. Also what lies below sp: Tears of the Kingdom's main thread only waits after its start, and the
+// resource table of the world manager stays in a frame it has left (main+0x6a9008), where nothing overwrites it
+static int ss_stack(const thr_t *t, uintptr_t sp, uintptr_t *lo, size_t *n) {
+    uint64_t top = 0, sz = 0; if (t->handle != 0x1001 || !plat_main_stack(&top, &sz)) return 0;
+    uintptr_t b = (uintptr_t)(top - sz);
+    if (sp < b + 4096 || sp >= b + sz) return 0;
+    *lo = b; *n = sz; return 1;
+}
+static int ss_zero(const void *p) { const uint64_t *q = p; for (int i = 0; i < 512; i++) if (q[i]) return 0; return 1; }   // a page
+static int ss_class(const thr_t *t) {   // holding G, t stopped
+    if (atomic_load(&t->rst) || t->rst_go || t->native_wait) return SS_NOT;
+    uintptr_t sp = ss_sp(t), l; size_t n; if (!sp || (!dm_guest_as_contains(sp) && !ss_stack(t, sp, &l, &n))) return SS_NOT;
+    if (!atomic_load(&t->svc_regs)) return t->ctx_ok ? SS_CODE : SS_NOT;
+    if (t->at_leave || t->svc_done || t->in_svc == 0x0B) return SS_DONE;
+    if (t->wkind && !t->woke && (t->in_svc == 0x1A || t->in_svc == 0x1C || t->in_svc == 0x34 || t->in_svc == 0x18)) return SS_WAIT;
+    return SS_NOT;
+}
+// 0: every game thread stands where it can be put back, G and the stop are held until dm_guest_resume_all; else -1 (nothing held), *why names a thread in the way
+// 3DECKER-NX: what a state does not know how to put back here. NULL: nothing
+const char *dm_ss_threads_refuse(void) {
+    if (dm_guest_ptr4) return "32-bit games cannot be saved this way yet";
+    if (core_lock_on()) return "this game's threads take turns, and those cannot be saved yet";
+    if (dm_guest_suspended()) return "the game is paused";
+    return NULL;
+}
+int dm_ss_stop(uint64_t timeout_ns, char *why, size_t nwhy) {
+    uint64_t t0 = now_ns(); int tries = 0;
+    for (;;) {
+        tries++; int r = dm_guest_stop_all(1000000000ull);
+        if (r) snprintf(why, nwhy, "the threads did not stop (%d)", r);
+        else for (int k = 0; k < 20; k++) {
+            const thr_t *bad = NULL; int nat = 0;
+            for (thr_t *t = g_all; t; t = t->all) if (t->started && !t->exited && !t->host_owned && !ss_class(t)) { bad = t; nat |= t->native_wait; }
+            if (!bad && !g_ss_pending) { if (tries > 1 || k) LOG("save state: the threads stood right at stop %d.%d, %.1f ms", tries, k, (double)(now_ns() - t0) / 1e6); return 0; }
+            if (bad) snprintf(why, nwhy, "thread %u stood in %s (last call %#x, wait %d)", (unsigned)bad->id, bad->native_wait ? "a host wait" : atomic_load(&bad->svc_regs) ? "a system call" : "other code", (unsigned)bad->last_svc, bad->wkind);
+            else snprintf(why, nwhy, "%d threads still take up the last state", g_ss_pending);
+            if (nat || !bad) break;   // it can only come back once everything runs
+            pthread_mutex_unlock(&G); { struct timespec ts = {0, 50000}; nanosleep(&ts, 0); } pthread_mutex_lock(&G);   // a call being served ends by itself
+        }
+        if (!r) dm_guest_resume_all();
+        if (now_ns() - t0 >= timeout_ns) return -1;
+        struct timespec ts = {0, 300000 + (long)(now_ns() % 1700000)}; nanosleep(&ts, 0);   // another moment of the frame each time
+    }
+}
+// fn(arg) on a game thread that stands (dm_ss_stop, G held), on a stack of its own above whatever it stands in: for what only that thread can do, OpenGL above all (vka_glss.h). It
+// stands in the game's code or in a wait of the host's that holds nothing, so anything may be called but what takes G. 0: no such thread, or it did not answer
+#if PLAT_ANDROID
+static struct { void (*fn)(void *); void *arg; pthread_t pt; uint8_t *stk; _Atomic int st; } g_scall;
+static void scall_run(void) { g_scall.fn(g_scall.arg); }
+static void on_call_sig(int sig, siginfo_t *si, void *uc) {
+    (void)sig; (void)si; (void)uc; void dm_call_on(void (*f)(void), void *sp); int e = errno, want = 1;
+    if (!pthread_equal(pthread_self(), g_scall.pt) || !atomic_compare_exchange_strong(&g_scall.st, &want, 2)) return;
+    dm_call_on(scall_run, (void *)(((uintptr_t)g_scall.stk + (4u << 20) - 64) & ~(uintptr_t)15)); errno = e; atomic_store(&g_scall.st, 3);
+}
+#endif
+uint64_t dm_ss_self(void) { const thr_t *t = pthread_getspecific(g_keythr); return t ? t->id : 0; }
+int dm_ss_call(uint64_t thread, void (*fn)(void *), void *arg) {
+#if PLAT_ANDROID
+    thr_t *t = NULL; for (thr_t *u = g_all; u && !t; u = u->all) if (u->id == thread && u->started && !u->exited) t = u;
+    if (!t || !(g_scall.stk = plat_map_at(0x3fe0000000ull, 4u << 20, PROT_READ | PROT_WRITE))) { LOG("[RED] save state: thread %llu cannot be called", (unsigned long long)thread); return 0; }
+    static int once; if (!once++) { struct sigaction sa = {.sa_sigaction = on_call_sig, .sa_flags = SA_SIGINFO | SA_ONSTACK | SA_RESTART}; sigemptyset(&sa.sa_mask); sigaction(SIGRTMIN + 7, &sa, NULL); }
+    g_scall.fn = fn; g_scall.arg = arg; g_scall.pt = t->pt; atomic_store(&g_scall.st, 1); pthread_kill(t->pt, SIGRTMIN + 7); uint64_t t0 = now_ns(); int s;
+    while ((s = atomic_load(&g_scall.st)) != 3) { if (s == 1 && now_ns() - t0 > 3000000000ull) { s = 1; if (atomic_compare_exchange_strong(&g_scall.st, &s, 0)) break; } struct timespec ts = {0, 200000}; nanosleep(&ts, 0); }
+    munmap(g_scall.stk, 4u << 20); return s == 3;
+#else
+    (void)thread; (void)fn; (void)arg; return 0;
+#endif
+}
+void dm_ss_threads_free(struct ss_threads *o) { if (!o) return; for (int i = 0; i < o->n; i++) free(o->v[i].stkd); free(o->v); free(o->h); free(o->se); free(o->hs); free(o); }
+int dm_ss_busy(void) { pthread_mutex_lock(&G); int n = g_ss_pending; pthread_mutex_unlock(&G); return n; }
+// Stacks of the host's own guest threads lie in guest memory and are in use throughout: 1 when [a, a + n) holds one
+static int ss_host_can(const thr_t *t);
+int dm_ss_host_stack(uintptr_t a, size_t n) { for (thr_t *t = g_all; t; t = t->all) if (t->host_owned && !t->exited && !ss_host_can(t) && t->stack_top - 1 >= a && t->stack_top - 1 < a + n) return 1; return 0; }
+__attribute__((weak)) void dm_guest_thread_resume(void *tt);    // hle_guestthread.c
+static void ss_host_note(const thr_t *t, ss_thr *s) {   // what one of the host's guest threads is started again from
+    memset(s, 0, sizeof *s); s->id = t->id; s->handle = t->handle; s->entry = t->entry; s->arg = t->arg; s->stack_top = t->stack_top; s->prio = t->prio; s->core = t->core; s->mask = t->mask; s->own_tls = t->own_tls; s->svc_pc = (uint64_t)(uintptr_t)t->again;   // (svc_pc: where its record is)
+#if PLAT_ANDROID
+    const plat_slots_t *sl = t->slots; s->slot18 = sl->slot18; s->slottls = sl->slottls; s->slottlr = sl->slottlr;
+#endif
+    memcpy(s->tls, t->own_tls, SS_TLS); if (s->slottlr) memcpy(s->tlr, s->slottlr, SS_TLR);
+}
+static int ss_host_can(const thr_t *t) { return dm_guest_thread_resume && t->again && t->slots; }
+void dm_thread_mark_again(void *tt) { thr_t *t = pthread_getspecific(g_keythr); if (t) t->again = tt; }
+int dm_ss_hosts_bound(const struct ss_threads *o) { return o->nhost; }
+void dm_ss_threads_io(ss_ar *a, struct ss_threads **pp) {
+    struct ss_threads *o = *pp; if (a->rd) { o = *pp = calloc(1, sizeof *o); if (!o) { a->bad = 1; return; } }
+    ss_io(a, o, sizeof *o); if (a->rd) { o->v = NULL; o->h = NULL; o->se = NULL; o->hs = NULL; if (a->bad) { memset(o, 0, sizeof *o); return; } }
+    ss_arr(a, &o->v, (size_t)o->n * sizeof *o->v); ss_arr(a, &o->h, MAX_H * sizeof *o->h); ss_arr(a, &o->se, sizeof g_se); ss_arr(a, &o->hs, (size_t)o->nhs * sizeof *o->hs);
+    if (a->rd && (!o->v || a->bad)) { o->n = 0; a->bad = 1; return; }
+    if (a->rd) for (int i = 0; i < o->n; i++) if (o->v[i].stkd) o->v[i].stkd = (uint8_t *)1;
+    for (int i = 0; i < o->n; i++) if (o->v[i].stkd) { if (a->rd) o->v[i].stkd = NULL; if (!a->bad) ss_arr(a, &o->v[i].stkd, o->v[i].stkn); }
+}
+struct ss_threads *dm_ss_threads_save(void) {   // stopped (dm_ss_stop)
+    struct ss_threads *o = calloc(1, sizeof *o); int n = 0; if (!o) return NULL;
+    for (thr_t *t = g_all; t; t = t->all) n += !t->exited && !t->host_owned;
+    o->v = calloc((size_t)n, sizeof *o->v); o->h = calloc(MAX_H, sizeof *o->h); o->nse = g_nse; o->se = malloc(sizeof g_se); o->hs = calloc(16, sizeof *o->hs); if (!o->v || !o->h || !o->se || !o->hs) { dm_ss_threads_free(o); return NULL; }
+    int cls[6] = {0};
+    for (thr_t *t = g_all; t; t = t->all) {
+        if (t->host_owned && !t->exited && ss_host_can(t) && o->nhs < 16) ss_host_note(t, &o->hs[o->nhs++]);
+        else if (t->host_owned && !t->exited && o->nhost < 16) o->host[o->nhost++] = t->id;
+        if (t->exited || t->host_owned) continue;
+        ss_thr *s = &o->v[o->n++]; const uint64_t *r = atomic_load(&t->svc_regs);
+        s->id = t->id; s->handle = t->handle; s->entry = t->entry; s->arg = t->arg; s->stack_top = t->stack_top; s->prio = t->prio; s->core = t->core; s->mask = t->mask;
+        if (!t->started) { s->cls = SS_NEW; cls[SS_NEW]++; continue; }
+        s->cls = ss_class(t); cls[s->cls]++; s->num = t->in_svc; s->cancel = t->cancel; s->own_tls = t->own_tls;
+        s->svc_pc = t->svc_pc; s->svc_x18 = t->svc_x18;
+        if (s->cls == SS_WAIT) { s->wkind = t->wkind; s->waddr = t->waddr; s->wkey = t->wkey; s->wtag = t->wtag; s->wseq = t->wseq;
+            uint64_t el = now_ns() - t->w_t0; s->left = t->w_ns < 0 ? -1 : (uint64_t)t->w_ns > el + 1000 ? t->w_ns - (int64_t)el : 1000; }
+        if (r) memcpy(s->frame, r, 800);
+        else { memcpy(s->frame, t->ctx_x, sizeof t->ctx_x); s->frame[29] = t->ctx_fp; s->frame[30] = t->ctx_lr; s->frame[31] = t->ctx_sp + 32; s->frame[32] = t->ctx_pc; s->frame[33] = t->ctx_pstate;
+               s->frame[34] = t->ctx_fpcr; s->frame[35] = t->ctx_fpsr; memcpy(s->frame + 36, t->ctx_v, 512); }
+#if PLAT_ANDROID
+        const plat_slots_t *sl = t->slots; s->slot18 = sl->slot18; s->slottls = sl->slottls; s->slottlr = sl->slottlr;
+#endif
+        memcpy(s->tls, t->own_tls, SS_TLS); if (s->slottlr) memcpy(s->tlr, s->slottlr, SS_TLR);
+        s->sp = ss_sp(t);
+        if (!dm_guest_as_contains(s->sp) && ss_stack(t, s->sp, &s->stk, &s->stkn)) { while (s->stkn > 4096 && ss_zero((const void *)s->stk)) { s->stk += 4096; s->stkn -= 4096; } s->stkd = malloc(s->stkn); if (!s->stkd) { dm_ss_threads_free(o); return NULL; } memcpy(s->stkd, (void *)s->stk, s->stkn); }
+    }
+    for (int i = 0; i < MAX_H; i++) {
+        ss_h *h = &o->h[i]; h->type = g_h[i].type; h->obj = g_h[i].obj;
+        if (h->type == O_EVENT_R || h->type == O_EVENT_W) { const event_t *e = h->obj; h->signaled = e->signaled; h->refs = e->refs; }
+        else if (h->type == O_THREAD) { const thr_t *t = h->obj; h->id = t->id; h->dead = t->exited; }
+    }
+    pthread_mutex_lock(&g_se_lock); memcpy(o->se, g_se, sizeof g_se); o->nse = g_nse; pthread_mutex_unlock(&g_se_lock);
+    LOG("save state: %d threads (%d in game code, %d leaving a call, %d waiting, %d not started, %d the host's own)", o->n, cls[SS_CODE], cls[SS_DONE], cls[SS_WAIT], cls[SS_NEW], o->nhost + o->nhs);
+    return o;
+}
+int dm_ss_threads_fit(const struct ss_threads *o, int foreign, char *why, size_t nwhy) {   // stopped: the host's own guest threads are the ones of the state; the game's can be made and ended
+    int n = 0, miss = 0;
+    for (thr_t *t = g_all; t; t = t->all) if (t->host_owned && !t->exited) { n++; int f = 0; for (int i = 0; i < o->nhost; i++) f |= o->host[i] == t->id; miss += !f; }
+    if (foreign) { const thr_t *m = NULL; for (thr_t *t = g_all; t; t = t->all) if (t->handle == 0x1001) m = t; const ss_thr *s = NULL; for (int i = 0; i < o->n; i++) if (o->v[i].handle == 0x1001) s = &o->v[i];
+        if (!m || m->exited || !s || s->own_tls != m->own_tls || s->cls == SS_NEW) { snprintf(why, nwhy, "the game's main thread is not where it was"); return 0; } }
+    if (miss || n != o->nhost) { snprintf(why, nwhy, "a sound or movie player was opened or closed in between (%d then, %d now)", o->nhost, n); return 0; }
+    return 1;
+}
+static void *ss_main(void *p) {   // a thread of the state that has ended since: as thread_main up to the game's code, then its state
+    thr_t *t = p; pthread_setspecific(g_keythr, t);
+    pthread_mutex_lock(&G); plat_qos_set_self(prio_qos(t->prio)); t->qos = (uint32_t)plat_qos_of(pthread_self()); t->pt = pthread_self(); t->mport = plat_thread_of(pthread_self()); t->host_work = &dm_host_work;
+    ss_thr *s = atomic_load(&t->rst); pthread_mutex_unlock(&G);
+    crash_thread_init(); guest_tls_want = guest_tls_slot_of(s->own_tls); guest_thread_init(); guest_thread_set_id(t->id);
+    t->clk = -1; t->slots = SS_SLOTS; t->own_tls = guest_thread_own_tls();
+    guest_gate_stack(1);
+    { char nb[48], hn[64]; snprintf(hn, sizeof hn, "%#x %s", t->handle, thr_name(t, nb, sizeof nb)); plat_thread_set_name(hn); }
+    pthread_mutex_lock(&G); while (t->pause_req) pthread_cond_wait(&t->pcv, &G);
+    ss_jump(t); return NULL;
+}
+static thr_t *ss_make(const ss_thr *s) {   // holding G
+    thr_t *t = calloc(1, sizeof *t); if (!t) die("save state: thread allocation failed");
+    wait_cv_init(&t->cv); pthread_cond_init(&t->pcv, NULL);
+    t->id = s->id; t->handle = s->handle; t->entry = s->entry; t->arg = s->arg; t->stack_top = s->stack_top; t->prio = s->prio; t->core = s->core; t->mask = s->mask; t->born_ns = now_ns(); t->clk = -1;
+    t->all = g_all; g_all = t; return t;
+}
+static void *ss_host_main(void *p) {   // one of the host's guest threads, started again: as thread_main up to the guest's code, with the identity it had, then its work from the start
+    thr_t *t = p; pthread_setspecific(g_keythr, t);
+    pthread_mutex_lock(&G); plat_qos_set_self(prio_qos(t->prio)); t->qos = (uint32_t)plat_qos_of(pthread_self()); t->pt = pthread_self(); t->mport = plat_thread_of(pthread_self()); t->host_work = &dm_host_work; ss_thr *s = t->hs; t->hs = NULL; pthread_mutex_unlock(&G);
+    crash_thread_init(); guest_tls_want = guest_tls_slot_of(s->own_tls); guest_thread_init(); guest_thread_set_id(t->id);
+    t->clk = -1; t->slots = SS_SLOTS; t->own_tls = guest_thread_own_tls(); guest_gate_stack(1);
+#if PLAT_ANDROID
+    plat_slots_t *sl = t->slots; sl->slot18 = s->slot18; sl->slottls = s->slottls; sl->slottlr = s->slottlr;
+    memcpy(t->own_tls, s->tls, SS_TLS); if (s->slottlr) memcpy(s->slottlr, s->tlr, SS_TLR);
+#endif
+    { char nb[48], hn[64]; snprintf(hn, sizeof hn, "%#x %s", t->handle, thr_name(t, nb, sizeof nb)); plat_thread_set_name(hn); }
+    void *tt = (void *)(uintptr_t)s->svc_pc; free(s); dm_guest_thread_resume(tt); return NULL;
+}
+static void ss_start(thr_t *t, void *(*fn)(void *)) {
+    pthread_attr_t a; pthread_attr_init(&a); pthread_attr_setstacksize(&a, 1 << 20); pthread_attr_setdetachstate(&a, PTHREAD_CREATE_DETACHED);
+    if (pthread_create(&t->pt, &a, fn, t)) die("save state: pthread_create"); pthread_attr_destroy(&a);
+}
+static void ss_host_start(thr_t *t, const ss_thr *s) {   // holding G
+    if (!(t->hs = malloc(sizeof *s))) die("save state: no memory");
+    memcpy(t->hs, s, sizeof *s); t->entry = s->entry; t->arg = s->arg; t->stack_top = s->stack_top; t->prio = s->prio; t->core = s->core; t->mask = s->mask; t->handle = s->handle; t->host_owned = 1; t->again = NULL; t->exited = 0; t->retired = 0; t->closed = 0; t->started = t->entered = 1; t->wkind = 0; atomic_store(&t->svc_regs, NULL);
+    ss_start(t, ss_host_main);
+}
+// A render thread leaves for a state to be loaded (hle_audren.c render_main): between two blocks, holding nothing. The SDK is not told: its side of the thread is in guest memory and
+// comes back with the state, or stays as it is when the load is refused after all (dm_ss_hosts_revive). Its stack is guest memory, so it goes from a stack of the host's
+static _Atomic int g_ss_left; static ss_thr g_ss_gone[16]; static int g_ss_ngone;   // (under G)
+static void ss_host_bye(void) {
+    thr_t *t = pthread_getspecific(g_keythr); pthread_mutex_lock(&G); if (g_ss_ngone < 16) ss_host_note(t, &g_ss_gone[g_ss_ngone++]); pthread_setspecific(g_keythr, NULL); t->exited = 1; t->retired = 1; pthread_mutex_unlock(&G);
+    atomic_fetch_add(&g_ss_left, 1); pthread_exit(NULL);
+}
+void dm_ss_host_leave(void) { void dm_call_on(void (*fn)(void), void *sp); enum { N = 128 << 10 }; uint8_t *m = malloc(N); if (!m) die("save state: no memory"); dm_call_on(ss_host_bye, (void *)(((uintptr_t)m + N - 64) & ~(uintptr_t)15)); }   // (the few KB it used stay)
+void dm_ss_hosts_begin(void) { pthread_mutex_lock(&G); g_ss_ngone = 0; pthread_mutex_unlock(&G); atomic_store(&g_ss_left, 0); }
+int dm_ss_hosts_left(void) { return atomic_load(&g_ss_left); }
+void dm_ss_hosts_revive(void) {
+    pthread_mutex_lock(&G); for (int i = 0; i < g_ss_ngone; i++) for (thr_t *t = g_all; t; t = t->all) if (t->id == g_ss_gone[i].id && t->retired) { ss_host_start(t, &g_ss_gone[i]); break; } g_ss_ngone = 0; pthread_mutex_unlock(&G);
+}
+static thr_t *ss_find(uint64_t id) { for (thr_t *t = g_all; t; t = t->all) if (t->id == id && !(atomic_load(&t->rst) == &g_ss_quit)) return t; return NULL; }
+void dm_ss_threads_load(const struct ss_threads *o, int foreign) {   // stopped, fits, guest memory put back. foreign: the state is of another run: of its threads only the main one is there
+    // threads: those not in the state end, those it has and that ended since are made again
+    int quit = 0, made = 0, kept = 0;
+    for (thr_t *t = g_wait, *nx; t; t = nx) { nx = t->next; if (!t->host_owned) wait_unlink(t); }
+    for (thr_t *t = g_all; t; t = t->all) atomic_store(&t->wake_by, NULL);
+    for (thr_t *t = g_all; t; t = t->all) {
+        if (t->host_owned || t->exited) continue;
+        const ss_thr *s = NULL; for (int i = 0; i < o->n && !s; i++) if (o->v[i].id == t->id && (o->v[i].cls == SS_NEW) == !t->started && (!t->started || o->v[i].own_tls == t->own_tls)) s = &o->v[i];
+        if (s && (!foreign || t->handle == 0x1001)) continue;
+        quit++; t->closed = 1; t->wkind = 0; t->woke = 0; t->yield_pending = 0; t->nhand = 0; t->start_by = NULL; atomic_store(&t->rst, &g_ss_quit); g_ss_pending++;
+        if (!t->started) { t->started = t->entered = 1; }   // it stands in thread_main before the game's code
+        pthread_cond_broadcast(&t->cv);
+    }
+    thr_t **now = calloc((size_t)o->n + 1, sizeof *now); if (!now) die("save state: no memory");
+    for (int i = 0; i < o->n; i++) { thr_t *t = ss_find(o->v[i].id); if (t && !t->exited) { now[i] = t; kept++; } }
+    // handles and events: an event object both know keeps its place; one closed since is made again; one made since goes (its few bytes stay)
+    void **nobj = calloc(MAX_H, sizeof *nobj); if (!nobj) die("save state: no memory");
+    for (int i = 0; i < MAX_H; i++) {
+        const ss_h *h = &o->h[i];
+        if (h->type == O_THREAD) {
+            thr_t *t = ss_find(h->id);
+            if (t && !h->dead && t->exited && !t->retired) t = NULL;
+            if (t && t->retired) { int hs = 0; for (int k = 0; k < o->nhs; k++) hs |= o->hs[k].id == h->id; if (!hs) t = NULL; }
+            else if (t && foreign && t->handle != 0x1001) t = NULL;
+            if (!t) { const ss_thr *s = NULL; for (int k = 0; k < o->n; k++) if (o->v[k].id == h->id) s = &o->v[k];
+                ss_thr d = {.id = h->id, .handle = 0x1000u + (uint32_t)i, .prio = 44, .mask = 1}; t = ss_make(s ? s : &d); made++; if (!s) t->exited = t->started = 1; else now[s - o->v] = t; }
+            t->closed = 0; nobj[i] = t; continue;
+        }
+        if (h->type == O_SHMEM) { nobj[i] = h->obj; continue; }   // a constant of the host library's own, which lies where it did
+        if (h->type != O_EVENT_R && h->type != O_EVENT_W) continue;
+        if (!foreign && g_h[i].type == h->type && g_h[i].obj == h->obj) nobj[i] = h->obj;
+        for (int j = 0; j < i && !nobj[i]; j++) if (o->h[j].obj == h->obj && (o->h[j].type == O_EVENT_R || o->h[j].type == O_EVENT_W)) nobj[i] = nobj[j];
+        if (!nobj[i]) nobj[i] = calloc(1, sizeof(event_t));
+        event_t *e = nobj[i]; if (!e) die("save state: no memory"); e->signaled = h->signaled; e->refs = h->refs;
+    }
+    for (int i = 0; i < MAX_H; i++) { g_h[i].type = o->h[i].type; g_h[i].obj = nobj[i]; }
+    for (int i = 0; i < o->n; i++) if (!now[i]) { now[i] = ss_make(&o->v[i]); now[i]->closed = 1; made++; }   // running with its handle closed
+    for (thr_t *t = g_all, *nx; t; t = nx) { nx = t->all; if (!t->exited || (t->host_owned && !t->retired)) continue; int used = 0; for (int i = 0; i < MAX_H && !used; i++) used = nobj[i] == t; if (!used) thr_free(t); }
+    free(nobj);
+    pthread_mutex_lock(&g_se_lock); memcpy(g_se, o->se, sizeof g_se); g_nse = o->nse; for (int i = 0; i < g_nse; i++) if (g_se[i].id >= g_next_se_id) g_next_se_id = g_se[i].id + 1; pthread_mutex_unlock(&g_se_lock);
+    for (int i = 0; i < o->n; i++) if (o->v[i].id >= g_next_id) g_next_id = o->v[i].id + 1;
+    uint64_t base = g_wseq;
+    for (int i = 0; i < o->n; i++) {
+        ss_thr *s = &o->v[i]; thr_t *t = now[i]; int fresh = !t->slots && !t->started;
+        if (s->cls == SS_NEW) { if (!t->pt) ss_start(t, thread_main); continue; }
+        t->wkind = 0; t->woke = 0; t->whs = NULL; t->whn = 0; t->cancel = s->cancel; t->yield_pending = 0; t->nhand = 0; t->start_by = NULL; atomic_fetch_add(&t->hand_epoch, 1); t->sleeping = 0;
+        if (t->prio != s->prio) { t->prio = s->prio; atomic_store(&t->qos_pending, 1); }
+        t->core = s->core; t->mask = s->mask; t->entry = s->entry; t->arg = s->arg; t->stack_top = s->stack_top;
+        if (s->cls == SS_WAIT && s->num != 0x18) {
+            t->wkind = s->wkind; t->waddr = s->waddr; t->wkey = s->wkey; t->wtag = s->wtag; t->w_t0 = now_ns(); t->w_ns = s->left; t->next = g_wait; t->wait_link = &g_wait; if (t->next) t->next->wait_link = &t->next; g_wait = t;
+            uint64_t k = 0; for (int j = 0; j < o->n; j++) k += o->v[j].cls == SS_WAIT && o->v[j].wseq <= s->wseq;   // the order they came in
+            t->wseq = base + k;
+        }
+        if (s->stkd) { uint64_t top = 0, sz = 0; if (plat_main_stack(&top, &sz)) for (uintptr_t p = (uintptr_t)(top - sz); p < s->stk; p += 4096) if (!ss_zero((const void *)p)) memset((void *)p, 0, 4096); memcpy((void *)s->stk, s->stkd, s->stkn); }
+        atomic_store(&t->rst, s); g_ss_pending++; pthread_cond_broadcast(&t->cv);
+        if (fresh) { t->started = t->entered = 1; atomic_store(&t->svc_state, 0); ss_start(t, ss_main); }
+    }
+    g_wseq = base + (uint64_t)o->n + 1; free(now);
+    for (int i = 0; i < o->nhs; i++) {   // the host's own: on the object their handle names (above), or on a new one
+        const ss_thr *s = &o->hs[i]; thr_t *t = NULL; for (thr_t *u = g_all; u && !t; u = u->all) if (u->id == s->id && (u->retired || u->exited)) t = u;
+        if (!t) { t = ss_make(s); t->closed = 1; }
+        ss_host_start(t, s);
+    }
+    g_ss_ngone = 0;
+    if (quit || made) LOG("save state: threads: %d go on, %d made since end, %d made again", kept, quit, made);
+}
+// (save states end)
 // Horizon svc::ThreadContext (arm64, 0x320 bytes)
 typedef struct { uint64_t r[29], fp, lr, sp, pc; uint32_t pstate, pad; __uint128_t v[32]; uint32_t fpcr, fpsr; uint64_t tpidr; } hz_ctx_t;
 _Static_assert(sizeof(hz_ctx_t) == 0x320, "ThreadContext");
@@ -1134,6 +1479,7 @@ uint32_t svc_thread_main_init(void) {
     t->qos = (uint32_t)plat_qos_of(pthread_self());
     pthread_mutex_lock(&G); t->handle = h_new(O_THREAD, t); t->id = g_next_id++; t->all = g_all; g_all = t; pthread_mutex_unlock(&G);
     pthread_setspecific(g_keythr, t);
+    t->slots = SS_SLOTS; t->own_tls = guest_thread_own_tls();   // Save states
     t->clk = -1; core_lock_take(t);   // PEANUTS: core lock
     if (core_lock_on()) {
         const char *w = getenv("DM_CORE_LOCK_SECS"); long secs = w ? atol(w) : core_lock_always() ? 0 : 20; g_core_lock_end = secs > 0 ? now_ns() + (uint64_t)secs * 1000000000ull : 0;
@@ -1793,6 +2139,7 @@ int svc_thread(int num, uint64_t *regs) {
     g_in_wake_svc = wake_svc(num);   // PEANUTS: #299
     int r = svc_thread_impl(num, regs);
     g_in_wake_svc = 0;               // PEANUTS: #299
+    { thr_t *st = pthread_getspecific(g_keythr); if (st) st->svc_done = 1; }   // Save states
     if (hme) {   // PEANUTS: written by the thread itself, read by the dump without a lock (a line of it may be half new)
         unsigned k = hme->nhist++ & 7;
         hme->hist[k].t = now_ns(); hme->hist[k].a0 = ha0; hme->hist[k].a1 = ha1; hme->hist[k].dur = hme->w_dur; hme->hist[k].res = (uint32_t)regs[0];
@@ -1814,7 +2161,7 @@ int svc_thread(int num, uint64_t *regs) {
     return r;
 }
 static int svc_thread_impl(int num, uint64_t *regs) {
-    { thr_t *me = pthread_getspecific(g_keythr); if (me) { me->last_svc = num; me->last_lr = regs[30]; me->nsvc++; me->svcs[me->nsvcs++ & 7] = (uint8_t)num; } }
+    { thr_t *me = pthread_getspecific(g_keythr); if (me) { me->last_svc = num; me->in_svc = num; me->last_lr = regs[30]; me->nsvc++; me->svcs[me->nsvcs++ & 7] = (uint8_t)num; } }   // Save states: in_svc
     if (g_flag.thr && num != 0x0B) { thr_t *me = pthread_getspecific(g_keythr); LOG("[%#x] svc %#x x0=%#llx x1=%#llx x2=%#llx x3=%#llx", me ? me->handle : 0, num, regs[0], regs[1], regs[2], regs[3]); }
     switch (num) {
     case 0x08: {  // CreateThread(→w1 handle; x1 entry, x2 argument, x3 stack top, w4 priority, w5 core)

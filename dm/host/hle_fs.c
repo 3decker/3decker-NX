@@ -5,6 +5,7 @@
 // Paths look like "rom:/data/x". FileHandle / DirectoryHandle are 8 bytes passed by value, here they store the host fd (FH_OUT) / DIR*.
 // Struct layout follows the public Horizon ABI: DirectoryEntry = {char name[0x301], pad[3], s8 type, pad[3], s64 size} (0x310 bytes).
 #include "hle.h"
+#include "hle_savestate.h"
 #include "hle_note.h"   // 3DECKER-NX
 #include "front.h"
 #include <dirent.h>
@@ -97,6 +98,18 @@ static void path_unlock(pthread_mutex_t **m) { pthread_mutex_unlock(*m); }
 #define PATH_LOCK() pthread_mutex_t *path_guard __attribute__((cleanup(path_unlock))) = &g_path_lock; pthread_mutex_lock(path_guard)
 static uint8_t g_fmode[65536];              // fd → open mode
 static _Atomic uint16_t g_ftxn[65536];       // fd → 1-based canonical transaction index, or 0
+// Save states: the files the game has open, for save states (end of this file): the handle as the game has it, the path and mode it was opened with; n: how often (an image file has the same handle each time)
+typedef struct { uint64_t h; int mode, n; uint64_t ser; char path[512]; } fh_ent;
+static fh_ent *g_fh; static int g_nfh, g_cfh; static uint64_t g_fhser; static pthread_mutex_t g_fh_mu = PTHREAD_MUTEX_INITIALIZER;
+static void fh_note(uint64_t h, const char *path, int mode) {
+    if (!dm_ss_on()) return;
+    pthread_mutex_lock(&g_fh_mu); int i = 0; while (i < g_nfh && g_fh[i].h != h) i++;
+    if (i == g_nfh) { if (g_nfh == g_cfh) { int c = g_cfh ? g_cfh * 2 : 64; fh_ent *q = realloc(g_fh, (size_t)c * sizeof *q); if (!q) { pthread_mutex_unlock(&g_fh_mu); return; } g_fh = q; g_cfh = c; } memset(&g_fh[g_nfh++], 0, sizeof *g_fh); }
+    g_fh[i].h = h; g_fh[i].mode = mode; g_fh[i].n++; g_fh[i].ser = ++g_fhser; snprintf(g_fh[i].path, sizeof g_fh[i].path, "%s", path); pthread_mutex_unlock(&g_fh_mu);
+}
+static void fh_drop(uint64_t h) { if (!dm_ss_on()) return; pthread_mutex_lock(&g_fh_mu); for (int i = 0; i < g_nfh; i++) if (g_fh[i].h == h) { if (!--g_fh[i].n) g_fh[i] = g_fh[--g_nfh]; break; } pthread_mutex_unlock(&g_fh_mu); }
+static _Atomic int g_ndirs;   // directories the game has open
+static int fd_high(int fd) { if (!dm_ss_on()) return fd; int hi = fd < 0 ? -1 : fcntl(fd, F_DUPFD_CLOEXEC, 2048); if (hi < 0) return fd; close(fd); return hi; }   // the game's files are numbered from 2048 on, where nothing of the host's is: a state opens them at the same numbers
 static _Atomic int g_save_writes;           // number of writes on the save mount (shared by the injection point and the commit log)
 static pthread_once_t g_save_test_once = PTHREAD_ONCE_INIT;
 static int g_save_kill_n, g_save_fail_n, g_save_fail_e;
@@ -1432,7 +1445,7 @@ static int labels_open(const char *path, int mode);
 static void img_ref_cleanup(int *si) { if (*si >= 0) img_put_ref(*si); }
 HLE_FORCE("_ZN2nn2fs8OpenFileEPNS0_10FileHandleEPKci", "fsp-srv → open(2)", Result, h_fs_OpenFile, uint64_t *out, const char *path, int mode) { dm_thread_service_request();
     int mi, si = -1; uint16_t gen = 0; int64_t k; uint64_t fst0 = now_ns();
-    { int lf = labels_open(path, mode); if (lf >= 0) { g_fmode[lf] = (uint8_t)mode; *out = FH_OUT(lf); return RES_OK; } }
+    { int lf = labels_open(path, mode); if (lf >= 0) { lf = fd_high(lf); g_fmode[lf] = (uint8_t)mode; *out = FH_OUT(lf); fh_note(*out, path, mode); return RES_OK; } }   // Save states: fd_high, fh_note
     if (img_path_ref(path, &mi, &k, &si, &gen)) {
         if (k < 0) return err_res("open", path);
         romfs_img *m = g_imgs[si].img;
@@ -1447,7 +1460,7 @@ HLE_FORCE("_ZN2nn2fs8OpenFileEPNS0_10FileHandleEPKci", "fsp-srv → open(2)", Re
             char why[200] = "";
             if (!nup_z_get(m, ent->a, why, sizeof why)) { LOG("[RED] fs %s: cannot decompress it from %s: %s", path, ((nup_aux *)m->aux)->what, why); img_put_ref(si); return RES_FAIL; }
         }
-        *out = FH_OUT(IMG_HANDLE(si, gen, k));
+        *out = FH_OUT(IMG_HANDLE(si, gen, k)); fh_note(*out, path, mode);   // Save states: fh_note
         fslog_img_open(si, k, path);   // DM_FSLOG names image files (fslog_img_open above)
         if (g_flag.fs) LOG("fs open [%.2fs] %s mode=%d → image entry %lld", (now_ns() - g_t0_ns) / 1e9, path, mode, (long long)k);
         return RES_OK;
@@ -1462,8 +1475,9 @@ HLE_FORCE("_ZN2nn2fs8OpenFileEPNS0_10FileHandleEPKci", "fsp-srv → open(2)", Re
     if (fd < 0) { if (w) save_change_failed(hp); return err_res("open", hp); }
     struct stat st; fstat(fd, &st);
     if (S_ISDIR(st.st_mode)) { close(fd); return RES_PATH_NOT_FOUND; }
+    fd = fd_high(fd);   // Save states
     if (fd >= (int)sizeof g_fmode) die("fd beyond the table");
-    g_fmode[fd] = (uint8_t)mode; *out = FH_OUT(fd);
+    g_fmode[fd] = (uint8_t)mode; *out = FH_OUT(fd); fh_note(*out, path, mode);   // Save states: fh_note
     { const char *c = strchr(path, ':'); size_t ln = c ? (size_t)(c - path) : 0; uint16_t token = 0;
       for (int i = 0; c && i < g_nmnt; i++) if (strlen(g_mnt[i].name) == ln && !strncmp(g_mnt[i].name, path, ln) && g_mnt[i].txn_root >= 0) { token = (uint16_t)(g_mnt[i].txn_root + 1); break; }
       atomic_store(&g_ftxn[fd], token); }
@@ -1630,7 +1644,7 @@ HLE_FORCE("_ZN2nn2fs9FlushFileENS0_10FileHandleE", "fsp-srv; host writes are alr
     uint64_t fh = FH_IN(h); if (fh && !IMG_H(fh) && atomic_load(&g_ftxn[(int)fh & 0xffff])) dm_thread_save_request();   // PEANUTS: save fd only (#299)
     return RES_OK;
 }
-HLE_FORCE("_ZN2nn2fs9CloseFileENS0_10FileHandleE", "fsp-srv → close(2)", void, h_fs_CloseFile, uint64_t h) { dm_thread_service_request(); h = FH_IN(h);
+HLE_FORCE("_ZN2nn2fs9CloseFileENS0_10FileHandleE", "fsp-srv → close(2)", void, h_fs_CloseFile, uint64_t h) { dm_thread_service_request(); fh_drop(h); /* save states */ h = FH_IN(h);
     // PEANUTS begin: use detached image slot g_imgs[si] without g_path_lock
     if (h && IMG_H(h)) {   // an image entry holds no descriptor; a compressed NUP file gives back the bytes its open held
         int si = -1; uint32_t k = 0;
@@ -2049,7 +2063,7 @@ HLE_FORCE("_ZN2nn2fs13OpenDirectoryEPNS0_15DirectoryHandleEPKci", "fsp-srv → o
             memcpy(o->name, m->names + c->name, c->nlen < sizeof o->name ? c->nlen : sizeof o->name - 1);
             o->type = c->type ? ENT_FILE : ENT_DIR; o->size = c->type ? (int64_t)c->b : 0;
         }
-        *out = (uint64_t)h; return RES_OK;
+        *out = (uint64_t)h; atomic_fetch_add(&g_ndirs, 1); /* save states */ return RES_OK;
     }
     if (is_save_path(path)) dm_thread_save_request();   // PEANUTS: save mounts only, after RomFS/image fast path (#299)
     HP(path); DIR *d = opendir(hp);
@@ -2061,7 +2075,7 @@ HLE_FORCE("_ZN2nn2fs13OpenDirectoryEPNS0_15DirectoryHandleEPKci", "fsp-srv → o
     if (c) for (int i = 0; i < g_nmnt; i++) if (g_mnt[i].overlay[0] && strlen(g_mnt[i].name) == (size_t)(c - path) && !strncmp(g_mnt[i].name, path, (size_t)(c - path))) {
         dir_snapshot(h, &g_mnt[i], c + 1); break;
     }
-    *out = (uint64_t)h; return RES_OK;
+    *out = (uint64_t)h; atomic_fetch_add(&g_ndirs, 1); /* save states */ return RES_OK;
 }
 HLE_FORCE("_ZN2nn2fs13ReadDirectoryEPlPNS0_14DirectoryEntryENS0_15DirectoryHandleEl", "fsp-srv → readdir(3)", Result, h_fs_ReadDirectory, int64_t *count, DirectoryEntry *ents, uint64_t hh, int64_t max) { dm_thread_service_request();
     if (!hh) { *count = 0; return RES_FAIL; }
@@ -2083,6 +2097,7 @@ HLE_FORCE("_ZN2nn2fs13ReadDirectoryEPlPNS0_14DirectoryEntryENS0_15DirectoryHandl
 }
 HLE_FORCE("_ZN2nn2fs14CloseDirectoryENS0_15DirectoryHandleE", "fsp-srv → closedir(3)", void, h_fs_CloseDirectory, uint64_t hh) { dm_thread_service_request();
     if (!hh) return;   // the game also closes after a failed open (handle 0): nothing to do in the original either
+    atomic_fetch_sub(&g_ndirs, 1);   // Save states
     dirh_t *h = (dirh_t *)hh; if (h->d) closedir(h->d); if (h->od) closedir(h->od); free(h->snap); free(h);
 }
 
@@ -2133,3 +2148,86 @@ HLE_FORCE("_ZN2nn2fs18IsSaveDataExistingERKNS_7account3UidE", "fsp-srv; save dat
 HLE_FORCE("_ZN2nn2fs26SetPriorityOnCurrentThreadENS0_8PriorityE", "fsp-srv; file read priority, ignored by the host", void, h_fs_SetPrio, int prio) { (void)prio; }
 HLE_FORCE("_ZN2nn2fs6detail18IsEnabledAccessLogEj", "fsp-srv; access log always off (returns bool)", unsigned, h_fs_AccessLogMask, unsigned mask) { (void)mask; return 0; }
 HLE_FORCE("_ZN2nn2fs6detail18IsEnabledAccessLogEv", "fsp-srv; access log always off (returns bool)", unsigned, h_fs_AccessLog, void) { return 0; }
+
+// Save states (from SwitchUNative, MIT) (hle_savestate.c): the files the game has open and what it has mounted. Every game thread is stopped outside any call here
+typedef struct { char name[64]; int img, save, held; } ss_mnt;
+struct ss_fs { int n, nm; fh_ent *f; ss_mnt *m; };
+int dm_ss_fs_dirs(void) { return atomic_load(&g_ndirs); }
+void dm_ss_fs_free(struct ss_fs *o) { if (o) { free(o->f); free(o->m); free(o); } }
+struct ss_fs *dm_ss_fs_save(void) {
+    struct ss_fs *o = calloc(1, sizeof *o); if (!o) return NULL;
+    pthread_mutex_lock(&g_fh_mu); o->n = g_nfh; o->f = malloc((size_t)g_nfh * sizeof *o->f + 1); if (o->f && g_nfh) memcpy(o->f, g_fh, (size_t)g_nfh * sizeof *o->f); pthread_mutex_unlock(&g_fh_mu);
+    o->m = calloc(MAX_MOUNT, sizeof *o->m); if (!o->f || !o->m) { dm_ss_fs_free(o); return NULL; }
+    PATH_LOCK(); for (int i = 0; i < g_nmnt; i++) if (g_mnt[i].name[0]) { snprintf(o->m[o->nm].name, sizeof o->m[0].name, "%s", g_mnt[i].name); o->m[o->nm].save = g_mnt[i].save; o->m[o->nm].held = g_mnt[i].held; o->m[o->nm++].img = g_mnt[i].img != NULL; }
+    return o;
+}
+// 3DECKER-NX: the game's own save. A state never holds it and a load never touches it, so neither may happen while the game is part way through writing it: a file of the save open
+// for writing, or changes the game has not committed. A state made then would go on writing at old offsets into a save that has moved on since. Also a RAM disk of the
+// game's, whose files a state does not hold. Every game thread stands. 0: neither; else why
+int dm_ss_fs_saving(char *why, size_t nwhy) {
+    int r = 0;
+    pthread_mutex_lock(&g_fh_mu);
+    for (int i = 0; i < g_nfh && !r; i++) if ((g_fh[i].mode & (MODE_WRITE | MODE_APPEND)) && is_save_path(g_fh[i].path)) r = 1;
+    pthread_mutex_unlock(&g_fh_mu);
+    { PATH_LOCK();
+      for (int i = 0; i < g_nmnt && !r; i++) {
+          if (!g_mnt[i].name[0]) continue;
+          int x = g_mnt[i].txn_root;
+          if (x >= 0 && (atomic_load(&g_mnt[x].first_write_ns) || atomic_load(&g_mnt[x].poison) || g_mnt[x].emptied)) r = 1;
+          else if (g_mnt[i].scratch) r = 2;
+      } }
+    if (r) snprintf(why, nwhy, r == 1 ? "the game is writing its own save" : "this game keeps files in memory, and those cannot be saved yet");
+    return r;
+}
+void dm_ss_fs_io(ss_ar *a, struct ss_fs **pp) {
+    struct ss_fs *o = *pp; if (a->rd) { o = *pp = calloc(1, sizeof *o); if (!o) { a->bad = 1; return; } }
+    ss_io(a, o, sizeof *o); if (a->rd) { o->f = NULL; o->m = NULL; if (a->bad) { memset(o, 0, sizeof *o); return; } }
+    ss_arr(a, &o->f, (size_t)o->n * sizeof *o->f); ss_arr(a, &o->m, (size_t)o->nm * sizeof *o->m);
+}
+// What a handle to an image's file needs held: the image, and a compressed file's bytes. on 0: given back
+static int ss_img_hold(uint64_t h, int on) {
+    int si = -1; uint32_t k = 0; if (!img_get_handle_ref(FH_IN(h), &si, &k)) return 0;
+    romfs_img *m = g_imgs[si].img; const img_ent *x = &m->e[k]; int z = (x->flags & IMG_ENT_ZSTD) != 0; char why[200] = "";
+    if (on) { if (z && !nup_z_get(m, x->a, why, sizeof why)) { img_put_ref(si); return 0; } return 1; }   // (the reference just taken stays)
+    if (z) nup_z_put(m, x->a);
+    img_put_ref(si); img_put_ref(si); return 1;
+}
+int dm_ss_fs_fit(const struct ss_fs *o, char *why, size_t nwhy) {
+    for (int i = 0; i < o->nm; i++) { int f = 0; { PATH_LOCK(); for (int k = 0; k < g_nmnt; k++) f |= !strcmp(g_mnt[k].name, o->m[i].name) && (g_mnt[k].img != NULL) == o->m[i].img && g_mnt[k].save == o->m[i].save; } if (!f) { snprintf(why, nwhy, "the game has not opened its files yet (%s): load once its title screen is there", o->m[i].name); return 0; } }
+    for (int i = 0; i < o->n; i++) if ((o->f[i].mode & (MODE_WRITE | MODE_APPEND)) && is_save_path(o->f[i].path)) { snprintf(why, nwhy, "it was made while the game was writing its own save"); return 0; }
+    for (int i = 0; i < o->n; i++) if (IMG_H(FH_IN(o->f[i].h))) {
+        int mi, si = -1; uint16_t gen = 0; int64_t k = -1; int r = img_path_ref(o->f[i].path, &mi, &k, &si, &gen); if (r && si >= 0) img_put_ref(si);
+        uint64_t h = FH_IN(o->f[i].h); int si2 = -1; uint32_t k2 = 0; int live = img_get_handle_ref(h, &si2, &k2); if (live) img_put_ref(si2);
+        if (!live || (r && k >= 0 && (h >> 32) != (IMG_HANDLE(si, gen, 0) >> 32))) { snprintf(why, nwhy, "the game's files are not mounted as they were (%s)", o->f[i].path); return 0; }
+    }
+    return 1;
+}
+static int ss_fd_open(const fh_ent *e, int want) {   // a host file again, at the number the game knows it by
+    int fd = labels_open(e->path, e->mode);
+    if (fd < 0) { char hp[1100]; int ro = 0; { PATH_LOCK(); if (!host_path(e->path, hp, sizeof hp, &ro)) return 0; }
+                  fd = open(hp, (e->mode & (MODE_WRITE | MODE_APPEND)) ? ((e->mode & MODE_READ) ? O_RDWR : O_WRONLY) : O_RDONLY); }
+    if (fd < 0) return 0;
+    if (fd != want) { int r = dup3(fd, want, O_CLOEXEC); close(fd); if (r != want) return 0; }
+    g_fmode[want] = (uint8_t)e->mode; const char *c = strchr(e->path, ':'); size_t ln = c ? (size_t)(c - e->path) : 0; uint16_t token = 0;
+    for (int i = 0; c && i < g_nmnt; i++) if (strlen(g_mnt[i].name) == ln && !strncmp(g_mnt[i].name, e->path, ln) && g_mnt[i].txn_root >= 0) { token = (uint16_t)(g_mnt[i].txn_root + 1); break; }
+    atomic_store(&g_ftxn[want], token); return 1;
+}
+void dm_ss_fs_load(const struct ss_fs *o, int foreign) {
+    { PATH_LOCK(); for (int k = 0; k < g_nmnt; k++) if (g_mnt[k].name[0] && g_mnt[k].save) { int held = 0; for (int i = 0; i < o->nm; i++) if (!strcmp(g_mnt[k].name, o->m[i].name)) held = o->m[i].held; g_mnt[k].held = held; } }   // what the game thinks it has mounted (mount_rom_ex)
+    int same = 0, closed = 0, opened = 0, lost = 0; pthread_mutex_lock(&g_fh_mu); int nc = g_nfh; fh_ent *c = malloc((size_t)nc * sizeof *c + 1); if (!c) die("save state: no memory"); if (nc) memcpy(c, g_fh, (size_t)nc * sizeof *c); pthread_mutex_unlock(&g_fh_mu);
+    for (int pass = 0; pass < 2; pass++) {   // first what comes to an image's file, so that none is let go that is needed again; then what goes
+        for (int i = 0; i < o->n; i++) if (IMG_H(FH_IN(o->f[i].h))) { int have = 0; for (int k = 0; k < nc; k++) if (c[k].h == o->f[i].h) have = c[k].n;
+            if (!pass) { for (int q = have; q < o->f[i].n; q++) if (ss_img_hold(o->f[i].h, 1)) opened++; else lost++; } else for (int q = o->f[i].n; q < have; q++) { ss_img_hold(o->f[i].h, 0); closed++; } }
+    }
+    for (int k = 0; k < nc; k++) { int f = 0; for (int i = 0; i < o->n; i++) f |= o->f[i].h == c[k].h && (IMG_H(FH_IN(c[k].h)) || (!foreign && o->f[i].ser == c[k].ser));
+        if (f) { same++; continue; }
+        if (IMG_H(FH_IN(c[k].h))) for (int q = 0; q < c[k].n; q++) ss_img_hold(c[k].h, 0); else { int fd = (int)FH_IN(c[k].h); g_fmode[fd] = 0; atomic_store(&g_ftxn[fd], 0); close(fd); } closed++; }
+    for (int i = 0; i < o->n; i++) if (!IMG_H(FH_IN(o->f[i].h))) { int f = 0; for (int k = 0; k < nc; k++) f |= !foreign && c[k].h == o->f[i].h && c[k].ser == o->f[i].ser;
+        if (f) continue;
+        if (ss_fd_open(&o->f[i], (int)FH_IN(o->f[i].h))) opened++; else { lost++; LOG("[RED] save state: %s could not be opened again: errno %d", o->f[i].path, errno); } }
+    pthread_mutex_lock(&g_fh_mu); if (g_cfh < o->n) { fh_ent *q = realloc(g_fh, (size_t)o->n * sizeof *q); if (!q) die("save state: no memory"); g_fh = q; g_cfh = o->n; } g_nfh = o->n; if (o->n) memcpy(g_fh, o->f, (size_t)o->n * sizeof *g_fh);
+    if (foreign) for (int i = 0; i < g_nfh; i++) g_fh[i].ser = ++g_fhser;   // numbers of this run
+    pthread_mutex_unlock(&g_fh_mu); free(c);
+    if (closed || opened || lost) LOG("save state: files: %d as they were, %d closed, %d opened again, %d not possible", same, closed, opened, lost);
+}
+// (save states end)

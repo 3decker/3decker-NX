@@ -84,6 +84,11 @@ static struct dirent *t_readdir(DIR *d) { struct dirent *e = readdir(d); if (d =
 typedef uint32_t Result;
 typedef struct romfs_img romfs_img;
 static struct { int fs; } g_flag;
+static int dm_ss_on(void) { return 0; }   // save states off, as they are by default (hle_savestate.h)
+#ifndef F_DUPFD_CLOEXEC
+#define F_DUPFD_CLOEXEC 0
+#define fcntl(...) (-1)
+#endif
 #define RES_OK 0u
 #define RES_FAIL 0xffffu
 static int reds, notices;
