@@ -1,0 +1,9 @@
+games	0400617024E42000
+area	consolas
+kind	arreglo
+status	en prueba
+tier	todas
+es	El juego se cerraba al abrir porque la app le negaba la memoria que pide. Ahora ya debería dársela; falta que un jugador lo confirme.
+pt	O jogo fechava ao abrir porque o app negava a memória que ele pede. Agora já deve recebê-la; falta a confirmação de um jogador.
+en	The game closed on opening because the app refused the memory it asks for. It should get it now; a player still has to confirm it.
+source	s2/dm/games/0400617024E42000/game.tsv

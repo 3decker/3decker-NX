@@ -506,6 +506,17 @@ final class Feedback {
         return m;
     }
 
+    /**
+     * 3DECKER-NX: whether a run's log is of a preparation boot (ShaderCapture: silent, with an empty save), by the environment lines it starts with. A sound report
+     * carried one and said nothing of the player's session (report #2132)
+     */
+    static boolean preparationLog(java.io.File log) {
+        byte[] b = new byte[16384]; int n = 0, r;
+        try (java.io.InputStream in = new java.io.FileInputStream(log)) { while (n < b.length && (r = in.read(b, n, b.length - n)) > 0) n += r; }
+        catch (java.io.IOException e) { return false; }
+        return new String(b, 0, n, java.nio.charset.StandardCharsets.UTF_8).contains("env DM_GLSLC_CAPTURE=");
+    }
+
     /** 3DECKER-NX: whether a session's figures (SessionStats) are of the run with this log (&lt;title ID&gt;-&lt;yyyyMMdd-HHmmss&gt;.log): by the log's name, or for a file of before 1.7.1 by when it ended */
     static boolean ofRun(Map<String, String> m, String newestLog) {
         if (newestLog == null) return true;   // no log left to tell by

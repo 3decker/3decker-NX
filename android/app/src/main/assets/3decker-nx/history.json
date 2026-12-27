@@ -2677,6 +2677,23 @@
  },
  "entries": [
   {
+   "id": "1.8.5-reportes-preparacion",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los reportes ya no llevan por error el registro ni los fps de la preparación del juego: solo los de una partida de verdad.",
+    "pt": "Os relatos não levam mais por engano o registro nem os fps da preparação do jogo: só os de uma partida de verdade.",
+    "en": "Reports no longer carry the log or the frame rate of the game's preparation by mistake: only those of a real play session."
+   },
+   "area": "reportes"
+  },
+  {
    "id": "1.8.5-n64-gatillos",
    "version": "1.8.5",
    "date": "-",
@@ -2692,6 +2709,44 @@
     "en": "Nintendo 64: the left trigger of Xbox controllers should now work as the Z button. The app did not read analog triggers in this console before."
    },
    "area": "controles"
+  },
+  {
+   "id": "1.8.5-mario-golf-mii",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "0100C9C00E25C000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El modo aventura te devolvía a la partida porque pide crear un Mii. Ahora la app pone uno básico y ya debería empezar; falta que un jugador lo confirme.",
+    "pt": "O modo aventura voltava para a escolha do jogo salvo porque pede para criar um Mii. Agora o app coloca um básico e já deve começar; falta a confirmação de um jogador.",
+    "en": "The adventure mode went back to the save slots because it asks to make a Mii. The app now gives it a basic one and it should start; a player still has to confirm it."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "1.8.5-dynasty-origins-memoria",
+   "version": "1.8.5",
+   "date": "-",
+   "games": [
+    "0400617024E42000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El juego se cerraba al abrir porque la app le negaba la memoria que pide. Ahora ya debería dársela; falta que un jugador lo confirme.",
+    "pt": "O jogo fechava ao abrir porque o app negava a memória que ele pede. Agora já deve recebê-la; falta a confirmação de um jogador.",
+    "en": "The game closed on opening because the app refused the memory it asks for. It should get it now; a player still has to confirm it."
+   },
+   "area": "consolas"
   },
   {
    "id": "1.8.4-tv-intercambiar-pantallas",

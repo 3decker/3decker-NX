@@ -186,13 +186,13 @@ final class FeedbackFlow {
         preview(a, g, Feedback.Kind.CRASH, 0, c, log != null && log.isFile() ? log : lastLog(a, g.titleId));
     }
 
-    /** The game's newest run log (files/logs/<title id>-<date>.log), or null */
+    /** The newest log of a play session of the game (files/logs/<title id>-<date>.log; none of a preparation boot: Feedback.preparationLog), or null */
     static java.io.File lastLog(Context c, String titleId) {
         java.io.File ext = c.getExternalFilesDir(null);
         if (ext == null || titleId == null) return null;
         java.io.File[] l = new java.io.File(ext, "logs").listFiles((d, n) -> n.endsWith(".log") && n.toUpperCase(java.util.Locale.ROOT).startsWith(titleId.toUpperCase(java.util.Locale.ROOT) + "-"));
         java.io.File best = null;
-        if (l != null) for (java.io.File f : l) if (best == null || f.lastModified() > best.lastModified()) best = f;
+        if (l != null) for (java.io.File f : l) if ((best == null || f.lastModified() > best.lastModified()) && !Feedback.preparationLog(f)) best = f;
         return best;
     }
 

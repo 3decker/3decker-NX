@@ -178,6 +178,10 @@ public final class FeedbackJvmTest {
             java.util.function.BiFunction<Long, String, Map<String, String>> st4 = (end, name) -> { Map<String, String> m4 = new LinkedHashMap<>(); m4.put("ended", String.valueOf(end)); if (name != null) m4.put("log", name); return m4; };
             System.out.println("ofrun\t" + Feedback.ofRun(st4.apply(at4 + 1200_000, l1), l1) + " " + Feedback.ofRun(st4.apply(at4 + 1200_000, l1), l2) + " " + Feedback.ofRun(st4.apply(at4 + 1200_000, null), l1)
                     + " " + Feedback.ofRun(st4.apply(at4 + 1200_000, null), l2) + " " + Feedback.ofRun(st4.apply(at4, l1), null));
+            java.io.File prep = new java.io.File(logs, "prep.log"), play = new java.io.File(logs, "play.log");
+            java.nio.file.Files.write(prep.toPath(), "[nxlaunch] build 1\n[nxlaunch] env DM_GLSLC_CAPTURE=/x\n[nxlaunch] env DM_AUDIO=0\n".getBytes());
+            java.nio.file.Files.write(play.toPath(), "[nxlaunch] build 1\n[nxlaunch] env DM_ROOT=/x\n".getBytes());
+            System.out.println("preplog\t" + Feedback.preparationLog(prep) + " " + Feedback.preparationLog(play) + " " + Feedback.preparationLog(new java.io.File(logs, "none.log"))); prep.delete(); play.delete();
             String sa = SendOnce.key("report", "a", "bc", null), sb = SendOnce.key("report", "ab", "c", "");
             System.out.println("once\t" + SendOnce.begin(sa) + " " + SendOnce.begin(sa) + " " + SendOnce.begin(sb) + " " + (SendOnce.begin(SendOnce.key("report", "a", "bc", "")))); SendOnce.end(sa);
             System.out.println("again\t" + SendOnce.begin(sa));

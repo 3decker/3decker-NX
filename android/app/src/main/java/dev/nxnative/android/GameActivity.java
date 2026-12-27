@@ -619,7 +619,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
      */
     private void fpsTick() {
         dev.peanuts.launch.PlayTime.tick(this, titleId(), started && resumedNow && !stopped && !paused && prewarmCover == null);   // PEANUTS: total play time (only while the game runs, not behind "Preparing shaders")
-        SessionStats.tick(this, titleId(), started && resumedNow && !stopped && !paused && prewarmCover == null, this::heatShow);   // 3DECKER-NX: how this session runs (the game page's last-session line, Compare drivers)
+        if (!dev.peanuts.build.ShaderCapture.active(this)) SessionStats.tick(this, titleId(), started && resumedNow && !stopped && !paused && prewarmCover == null, this::heatShow);   // 3DECKER-NX: how this session runs (the game page's last-session line, Compare drivers)
         gameModeTick();   // 3DECKER-NX: Battery from the phone's game panel (Game Mode)
         compareTick();   // 3DECKER-NX
         dev.peanuts.online.OnlineBeat.tick(this, titleId(), started && resumedNow && !stopped && !paused && prewarmCover == null);   // PEANUTS: an online start's beat to Nextendo, once a minute while it runs

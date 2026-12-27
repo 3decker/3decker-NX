@@ -1,5 +1,6 @@
 // Mii service layer (nn::mii::Database, the Mii editor applet). On hardware Database talks to the mii:u service (an IDatabaseService the SDK keeps at Database +0) and AppendMii /
-// ShowMiiEdit start the MiiEdit library applet; the host has neither. It answers as a console with no Mii of its own: the six default Miis, an empty database, and the editor cancelled.
+// ShowMiiEdit start the MiiEdit library applet; the host has neither. It answers as a console with no Mii of its own: the six default Miis, the player's Miis of the app's settings, and in the editor's place
+// (AppendMii) a new default Mii kept in a file of the host's own.
 // Mario Kart 8 Deluxe (SDK 4.4.0) initializes a Database at boot (mii:e and mii:u were the first services it opened itself) and builds 12 random Miis for its title screen's demo race; their
 // heads are drawn by the SDK's Mii rendering code linked into main, from the MiiModel system data (the host's stand-in below, mounted by hle_fs.c MountSystemData).
 // The CharInfo the host builds (0x58 bytes) is the system's default Mii as the mii service's StoreData::BuildDefault makes it: the 3DS-era default parameters, with the colours converted to
@@ -7,6 +8,8 @@
 // every field is within CharInfoRaw::Verify's ranges (SDK 4.4.0 sdk+0x1b68c8), so CharInfoAccessor::IsValid accepts it.
 #include "hle.h"
 #include <sys/stat.h>
+#include <stdatomic.h>
+#include <unistd.h>
 
 uint64_t dm_entropy64(void);
 
@@ -87,13 +90,14 @@ HLE_FORCE_BIG("_ZN2nn3mii8Database10InitializeEv", "mii:u service; the host's da
 }
 HLE_FORCE("_ZN2nn3mii8Database8FinalizeEv", "mii:u service; nothing to release", void, h_mii_Fin, void *self) { (void)self; }
 HLE_FORCE("_ZNK2nn3mii8Database11IsAvailableEv", "mii:u service; always available", int, h_mii_Avail, const void *self) { (void)self; return 1; }
-HLE_FORCE("_ZN2nn3mii8Database9IsUpdatedEi", "mii:u service; the empty database never changes", int, h_mii_Updated, void *self, int src) { (void)self; (void)src; return 0; }
-HLE_FORCE("_ZNK2nn3mii8Database14IsFullDatabaseEv", "mii:u service; empty, so not full", int, h_mii_Full, const void *self) { (void)self; return 0; }
+static atomic_int g_mii_changed;   // 3DECKER-NX: AppendMii added a Mii since the game last asked about the database (source 1)
+HLE_FORCE("_ZN2nn3mii8Database9IsUpdatedEi", "mii:u service; true once after AppendMii added a Mii", int, h_mii_Updated, void *self, int src) { (void)self; return (src & 1) ? atomic_exchange(&g_mii_changed, 0) : 0; }
 // PEANUTS begin: the player's own Miis, made in the Android app's Settings › Miis (dev.peanuts.mii.MiiStore) and handed over as DM_MII_DB=<file>: "PNMII1\0\0", a u32
 // count, then that many 0x58-byte CharInfo records. They are the console's database (source 1): Database::Get lists them before the six default Miis, GetIndex and
 // UpdateLatest find them by create ID. A record that fails the ranges CharInfoRaw::Verify checks is skipped (a game's CharInfoAccessor::IsValid would refuse it)
 enum { MII_DB_MAX = 100 };
-static mii_charinfo g_mii_db[MII_DB_MAX]; static int g_mii_db_n;   // PEANUTS: 0 until mii_db_load publishes it
+static mii_charinfo g_mii_db[MII_DB_MAX]; static atomic_int g_mii_db_n;   // PEANUTS: 0 until mii_db_load publishes it
+static int g_mii_own;   // 3DECKER-NX: how many of them are the player's; the ones after were made in the editor's place (h_mii_Append)
 static int mii_ok(const mii_charinfo *c) {
     static const struct { uint8_t off, max; } r[] = {
         {38, 3}, {39, 11}, {40, 1}, {41, 127}, {42, 127}, {43, 1}, {44, 3}, {45, 11}, {46, 9}, {47, 11}, {48, 11}, {49, 131}, {50, 99}, {51, 1},
@@ -107,29 +111,37 @@ static int mii_ok(const mii_charinfo *c) {
 }
 // PEANUTS: loaded once under pthread_once (the array is complete before the count is published), only from the big-stack take-overs
 static pthread_once_t g_mii_once = PTHREAD_ONCE_INIT;
-static void mii_db_load(void) {
-    int n_ok = 0;
-    const char *path = getenv("DM_MII_DB"); if (!path || !*path) { g_mii_db_n = 0; return; }
-    FILE *f = fopen(path, "rb"); if (!f) { if (errno != ENOENT) LOG("[RED] mii: cannot open DM_MII_DB %s: %s", path, strerror(errno)); g_mii_db_n = 0; return; }   // no file yet: no Miis of the player's
+static int mii_db_read(const char *path, int n_ok) {   // the file's Miis after the n_ok there are; the count then
+    FILE *f = fopen(path, "rb"); if (!f) { if (errno != ENOENT) LOG("[RED] mii: cannot open %s: %s", path, strerror(errno)); return n_ok; }   // no file yet: no Miis
     uint8_t h[12]; uint32_t n = 0;
     if (fread(h, 1, 12, f) == 12 && !memcmp(h, "PNMII1\0\0", 8)) {
         memcpy(&n, h + 8, 4);
         for (uint32_t i = 0; i < n && n_ok < MII_DB_MAX; i++) {
             mii_charinfo c; if (fread(&c, 1, sizeof c, f) != sizeof c) break;
-            if (mii_ok(&c)) g_mii_db[n_ok++] = c; else LOG("[RED] mii: Mii %u of DM_MII_DB is out of range, skipped", i);
+            if (mii_ok(&c)) g_mii_db[n_ok++] = c; else LOG("[RED] mii: Mii %u of %s is out of range, skipped", i, path);
         }
-    } else LOG("[RED] mii: DM_MII_DB %s is not a Mii file", path);
+    } else LOG("[RED] mii: %s is not a Mii file", path);
     fclose(f);
-    LOG("mii: %d of the player's own Miis (DM_MII_DB)", n_ok);
-    g_mii_db_n = n_ok;   // published last
+    return n_ok;
 }
-static int mii_db(void) { pthread_once(&g_mii_once, mii_db_load); return g_mii_db_n; }
+// 3DECKER-NX: the Miis made in the editor's place are kept for every game beside the player's file, as <DM_MII_DB>.host in the same format; the player's own file is never written
+static int mii_host_path(char *p, size_t n) { const char *e = getenv("DM_MII_DB"); return e && *e && snprintf(p, n, "%s.host", e) < (int)n; }
+static void mii_db_load(void) {
+    const char *path = getenv("DM_MII_DB"); char hp[1024]; int n = 0;
+    if (path && *path) n = mii_db_read(path, 0);
+    g_mii_own = n;
+    if (mii_host_path(hp, sizeof hp)) n = mii_db_read(hp, n);
+    if (path && *path) LOG("mii: %d of the player's own Miis (DM_MII_DB), %d made in the editor's place", g_mii_own, n - g_mii_own);
+    atomic_store(&g_mii_db_n, n);   // published last
+}
+static int mii_db(void) { pthread_once(&g_mii_once, mii_db_load); return atomic_load(&g_mii_db_n); }
 static int mii_db_find(const void *info) {
     for (int i = 0; info && i < mii_db(); i++) if (!memcmp(g_mii_db[i].create_id, info, 16)) return i;
     return -1;
 }
 // PEANUTS end
-// Source flags: 1 the console's database (empty here), 2 the six default Miis every console has. Mario Kart 8 Deluxe asks for the defaults with room for 6 and never reads the count
+HLE_FORCE_BIG("_ZNK2nn3mii8Database14IsFullDatabaseEv", "mii:u service; full at 100 Miis", int, h_mii_Full, const void *self) { (void)self; return mii_db() >= MII_DB_MAX; }
+// Source flags: 1 the console's database (the player's Miis), 2 the six default Miis every console has. Mario Kart 8 Deluxe asks for the defaults with room for 6 and never reads the count
 // (main+0x81e954): its boot-time list of Mii icons (main+0x419dc8) builds a head for each of the six, and zeroed entries failed the model's CharInfo check
 enum { MII_SRC_DATABASE = 1, MII_SRC_DEFAULT = 2, MII_DEFAULTS = 6 };
 static int mii_get(void *buf, int n, int src, size_t stride) {
@@ -247,6 +259,29 @@ int dm_mii_standin(const char *dir) {   // written once per process (the query a
     return ok;
 }
 
-// The Mii editor (MiiEdit library applet): the player closed it without adding a Mii
-HLE_FORCE_BIG("_ZN2nn3mii9AppendMiiEPi", "MiiEdit applet; cancelled", Result, h_mii_Append, int *index) { DM_APPLET("Mii editor"); (void)index; LOG("mii: AppendMii (the host has no Mii editor: cancelled)"); return MII_RES_CANCELED; }   // PEANUTS: big stack (DM_APPLET logs; a game thread's small stack overflowed in AppendMii)
+// The Mii editor (MiiEdit library applet). 3DECKER-NX: AppendMii opens it to make a new Mii; the host answers as a player who saves the editor's starting Mii: the default one with a
+// create ID of its own, added to the database and kept (mii_host_path). It used to answer "cancelled", and Mario Golf: Super Rush's Golf Adventure, played as a Mii, went back to its
+// save slots at every press. After nxnative 281267503 (MIT)
+static int mii_host_save(int n) {   // the Miis g_mii_own..n-1, in a new file that then replaces the old one
+    char p[1024], t[1040]; if (!mii_host_path(p, sizeof p)) return 0;
+    snprintf(t, sizeof t, "%s.new", p);
+    uint8_t h[12] = "PNMII1\0\0"; uint32_t k = (uint32_t)(n - g_mii_own); memcpy(h + 8, &k, 4);
+    FILE *f = fopen(t, "wb");
+    int ok = f && fwrite(h, 1, sizeof h, f) == sizeof h && fwrite(g_mii_db + g_mii_own, sizeof(mii_charinfo), k, f) == k;
+    if (f && fclose(f)) ok = 0;
+    if (!ok || rename(t, p)) { LOG("[RED] mii: cannot write %s: the new Mii is kept for this run only", p); unlink(t); return 0; }
+    return 1;
+}
+HLE_FORCE_BIG("_ZN2nn3mii9AppendMiiEPi", "MiiEdit applet; the default Mii, as if the player saved it", Result, h_mii_Append, int *index) {   // PEANUTS: big stack (DM_APPLET logs; a game thread's small stack overflowed in AppendMii)
+    DM_APPLET("Mii editor");
+    static pthread_mutex_t mu = PTHREAD_MUTEX_INITIALIZER; pthread_mutex_lock(&mu);
+    int n = mii_db();
+    if (n >= MII_DB_MAX) { pthread_mutex_unlock(&mu); LOG("mii: AppendMii: the database is full (%d): cancelled", n); return MII_RES_CANCELED; }
+    mii_default(&g_mii_db[n], 0, -1);
+    mii_host_save(n + 1); atomic_store(&g_mii_db_n, n + 1); atomic_store(&g_mii_changed, 1);
+    if (index) *index = n;
+    pthread_mutex_unlock(&mu);
+    LOG("mii: AppendMii: the host has no Mii editor: a default Mii was made in its place, entry %d", n);
+    return RES_OK;
+}
 HLE_FORCE_BIG("_ZN2nn3mii11ShowMiiEditEv", "MiiEdit applet; closed at once", Result, h_mii_Edit, void) { DM_APPLET("Mii editor"); LOG("mii: ShowMiiEdit (the host has no Mii editor)"); return RES_OK; }   // PEANUTS: big stack (DM_APPLET logs; a game thread's small stack overflowed in AppendMii)

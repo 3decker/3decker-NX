@@ -1,0 +1,9 @@
+games	0100C9C00E25C000
+area	consolas
+kind	arreglo
+status	en prueba
+tier	todas
+es	El modo aventura te devolvía a la partida porque pide crear un Mii. Ahora la app pone uno básico y ya debería empezar; falta que un jugador lo confirme.
+pt	O modo aventura voltava para a escolha do jogo salvo porque pede para criar um Mii. Agora o app coloca um básico e já deve começar; falta a confirmação de um jogador.
+en	The adventure mode went back to the save slots because it asks to make a Mii. The app now gives it a basic one and it should start; a player still has to confirm it.
+source	dm/host/hle_mii.c

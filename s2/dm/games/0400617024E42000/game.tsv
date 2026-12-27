@@ -33,6 +33,9 @@ mem_alias	0x10000000
 mem_stack	0x10000000
 app_pool	0x240000000
 sys_resource	0x0
+# nninitStartup asks for pool - used memory and does not check the answer (the same call as Hyrule Warriors: Age of Imprisonment); this app's rewritten modules take 76 MB, more than the
+# default 64 MB SetHeapSize checks the request against, so the heap was refused and the start ended at once (3decker-NX report #2270). Not run with it yet
+mem_used	0x5600000
 
 # ---- Graphics ----
 # the game calls nvnDeviceSetDepthMode with near = 0

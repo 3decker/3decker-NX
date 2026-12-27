@@ -1,0 +1,9 @@
+games	-
+area	reportes
+kind	arreglo
+status	en prueba
+tier	todas
+es	Los reportes ya no llevan por error el registro ni los fps de la preparación del juego: solo los de una partida de verdad.
+pt	Os relatos não levam mais por engano o registro nem os fps da preparação do jogo: só os de uma partida de verdade.
+en	Reports no longer carry the log or the frame rate of the game's preparation by mistake: only those of a real play session.
+source	Feedback.java, FeedbackFlow.java, GameActivity.java
