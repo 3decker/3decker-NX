@@ -1,6 +1,6 @@
 # World War Z (`010099F013898000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010099F013898000) (76fe0d3b, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: M6 Mac: the first rooftop of the New York episode at 60 fps.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010099F013898000) (76fe0d3b, by seedds; MIT), not shown to play in 3decker-NX yet: in 2.0.0 and 2.0.1 it closed on its first load ([Memory](#memory)), and the change for that has not been tried. The runs below are its author's, on a Mac: M6 Mac: the first rooftop of the New York episode at 60 fps.
 >
 > - Only the update 1.0.8 (`v458752`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
@@ -10,9 +10,19 @@ The Switch 1.0.8 update (`v458752`) uses Saber Interactive's engine, Havok, FMOD
 
 ## Profile
 
-The NPDM declares 32 MiB of system resource. During the 15-second Mac address check, StandardAllocator requested 8 GiB at `main+0xca0ce0` and mapped 26.25 MiB. Later reservations needed 3.17 GiB. The profile limits that allocator's reservation to 896 MiB to fit the 4.375 GiB alias region. The game sets NVN depth to near = 0.
+The NPDM declares 32 MiB of system resource. During the 15-second Mac address check, StandardAllocator requested 8 GiB at `main+0xca0ce0` and mapped 26.25 MiB. Later reservations needed 3.17 GiB. Its author's profile limited that allocator's reservation to 896 MiB to fit the 4.375 GiB alias region; ours gives the Switch's 64 GiB instead ([Memory](#memory)). The game sets NVN depth to near = 0.
 
 The shader split reads 47 indexed caches from `preload/paks/client/initial.pak`. The 30-second capture boot produced no new GLSLC output. All 87 shader keys it submitted were in the offline map.
+
+## Memory
+
+**Closed about 10 s in, on the first load (3decker-NX 2.0.0 and 2.0.1: #3394, #3484, #3486, all Adreno 825; #3390, Adreno 750, without a log). Cause found in the logs; the fix has not run on a phone.**
+
+- The loader (thread `load_async_cb_p`) asks for an address region (`nn::os::AllocateAddressRegion`, returning to `main+0xca53bc`) and three instructions later maps memory at the address it got (`AllocateMemoryPages`, returning to `main+0xca53c8`). It does not look at the result in between.
+- The alias region of the 5 GB block (4.375 GiB) had no room left for it. #3486 logs the refusal: `[mem] address region refused (inferred): 0.02 GB asked, returning to main+0xca53bc`. Only 1.5 GB of the 3.21 GB pool was mapped: address space ran out, not memory.
+- So the game maps what its variable held. In #3394 and #3484 that was an address of its own heap that is not page aligned (`0x405b9a9120+0x2120000`, `0x405b4efb80+0x1410000`), the kernel call fails with 0xd401 and the SDK aborts. In #3486 it was an access to a page not mapped instead, in the decompressor (`main+0x6c9334`), and #3390 (no log) stopped the same way in the same thread, 0x44 bytes further on if its mapping starts at `main`. That these two follow from the refused region is likely, not shown.
+- **Fix:** `address_space 39`, the Switch's own 64 GiB alias region, reserved without commit ([The Switch's alias region for a 39-bit address space](../../../peanuts-docs/reference/memory.md#the-switchs-alias-region-for-a-39-bit-address-space)), and no `stdalloc_cap`. The type is inferred, there are no game files here to read the NPDM: the game asks for one region of 8 GiB at its start, more than the alias region of a 36-bit process (6 GiB) holds.
+- The host does not check the game's address for it: a refused region stays the game's to notice, as on the console.
 
 ## Found on this game
 

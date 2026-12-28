@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "2.0.2",
+   "date": "-"
+  },
+  {
    "version": "2.0.1",
    "date": "2026-12-28"
   },
@@ -4348,6 +4352,30 @@
   }
  },
  "entries": [
+  {
+   "id": "2.0.2-world-war-z-cierre-carga",
+   "version": "2.0.2",
+   "date": "-",
+   "games": [
+    "010099F013898000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya no debería cerrarse a los pocos segundos, en la primera carga: el juego pedía un espacio que la app no le dejaba, y ahora tiene el mismo que en la consola. En prueba, no tenemos el juego.",
+    "pt": "Não deve mais fechar após poucos segundos, no primeiro carregamento: o jogo pedia um espaço que o app não lhe dava, e agora tem o mesmo que no console. Em teste, não temos o jogo.",
+    "en": "It should no longer close after a few seconds, on the first load: the game asked for room the app did not give it, and now it has the same as on the console. Being tested, we do not have the game."
+   },
+   "reports": [
+    3390,
+    3394,
+    3484,
+    3486
+   ]
+  },
   {
    "id": "2.0.1-wolfenstein-2-lectura",
    "version": "2.0.1",

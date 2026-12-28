@@ -1,0 +1,9 @@
+games	010099F013898000
+kind	arreglo
+status	en prueba
+tier	todas
+es	Ya no debería cerrarse a los pocos segundos, en la primera carga: el juego pedía un espacio que la app no le dejaba, y ahora tiene el mismo que en la consola. En prueba, no tenemos el juego.
+pt	Não deve mais fechar após poucos segundos, no primeiro carregamento: o jogo pedia um espaço que o app não lhe dava, e agora tem o mesmo que no console. Em teste, não temos o jogo.
+en	It should no longer close after a few seconds, on the first load: the game asked for room the app did not give it, and now it has the same as on the console. Being tested, we do not have the game.
+reports	3390 3394 3484 3486
+source	game.tsv address_space 39, stdalloc_cap removed (dm/games/010099F013898000/README.md, Memory)

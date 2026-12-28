@@ -19,8 +19,9 @@ mem_alias	0x118000000
 mem_stack	0x10000000
 app_pool	0xCD500000
 sys_resource	0x2000000
-# Leave room for the 3.17 GiB reserved after StandardAllocator's 8 GiB request.
-stdalloc_cap	0x38000000
+# 3DECKER-NX: the Switch's 64 GB alias region, reserved without commit (README.md, Memory; reports #3394, #3484, #3486). Its author's stdalloc_cap 0x38000000,
+# which squeezed StandardAllocator's 8 GiB request into the 4.375 GiB one, is gone: with the room the game's own request stays as it is
+address_space	39
 
 depth_mode	zero
 
