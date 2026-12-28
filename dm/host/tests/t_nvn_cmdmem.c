@@ -9,6 +9,8 @@
 #include "nvn_obj.h"
 #include "nvn_cmdmem.h"
 #ifndef S2
+#include "nvn_ctlmem.h"
+#include "nvn_cmdlast.h"
 #include "nvn_hostseg.h"
 #include "nvn_cmdarena.h"
 #endif
@@ -86,11 +88,32 @@ static void t_overflow(void) {
     }
     g_cmd_ovh = 0;
 }
+// SnowRunner: an empty list in a buffer with 64 KB of command memory and no control memory, as its crash reports show it. With DM_NVN_CTL_MEM the game's callback is asked for control
+// memory and the list counts nothing; a list with commands stays the same in both
+static int g_ask_cmd, g_ask_ctl, g_give; static uint64_t g_ctl[64];
+static void ask_cb(NVNcommandBuffer *c, NVNcommandBufferMemoryEvent e, size_t need, void *d) {
+    (void)d; if (e != NVN_COMMAND_BUFFER_MEMORY_EVENT_OUT_OF_CONTROL_MEMORY) { g_ask_cmd++; return; }
+    CHECK(need == 8, "asked for %zu bytes of control memory", need); g_ask_ctl++; if (g_give) h_nvnCommandBufferAddControlMemory(c, g_ctl, 16);
+}
+static void t_control(void) {
+    int nf;
+    for (int on = 0; on < 2; on++) for (g_give = 0; g_give < 2; g_give++) {
+        g_ctl_mem = on; g_ask_cmd = g_ask_ctl = 0; NVNcommandBuffer o; memset(&o, 0, sizeof o); CB(&o)->cb = ask_cb; add(&o, 0, 65536);
+        h_nvnCommandBufferBeginRecording(&o); const uint8_t *a = (const uint8_t *)(uintptr_t)h_nvnCommandBufferEndRecording(&o);
+        CHECK(a && walk(a, &nf) == 0, "switch %d: an empty list does not end", on); CHECK(!CB(&o)->recording && CB(&o)->used == (on ? 0 : 8), "switch %d: an empty list uses %llu", on, (unsigned long long)CB(&o)->used);
+        CHECK(g_ask_ctl == (on ? g_give ? 1 : 2 : 0) && !g_ask_cmd, "switch %d: asked %d times for control memory, %d for command memory", on, g_ask_ctl, g_ask_cmd);
+        CHECK(CB(&o)->ctl_ent == (on && g_give ? 8u : 0u), "switch %d: %u bytes of control memory taken", on, CB(&o)->ctl_ent);
+        h_nvnCommandBufferBeginRecording(&o); rec(&o, OP_DRAW); const uint8_t *b = (const uint8_t *)(uintptr_t)h_nvnCommandBufferEndRecording(&o);
+        CHECK(walk(b, &nf) == 1 && walk(a, &nf) == 0, "switch %d: a list after an empty one", on);
+        if (on && g_give) { h_nvnCommandBufferBeginRecording(&o); h_nvnCommandBufferEndRecording(&o); CHECK(g_ask_ctl == 2 && CB(&o)->ctl_ent == 8, "a full block is not asked for again"); }
+    }
+    g_ctl_mem = 0;
+}
 #endif
 int main(void) {
     int nf; g_pool.mem = (uint8_t *)g_mem; g_pool.size = sizeof g_mem; t_end();
 #ifndef S2
-    t_overflow();
+    t_overflow(); t_control();
 #endif
     memset(g_mem, 0xff, sizeof g_mem);
     // the callback records on its own buffer

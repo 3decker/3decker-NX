@@ -139,6 +139,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_nvn_ctlmem
 	$(B)/t_nvn_hostseg
 	$(B)/t_nvn_cmdmem
+	$(B)/t_nvn_cmdlast
 	$(B)/t_nvn_dirty_shared
 	$(B)/t_android_rtown
 	$(B)/t_android_again
@@ -744,6 +745,10 @@ $(B)/t_nvn_cmdmem: t_nvn_cmdmem.c ../../gfx/nvn/hle_nvn.c ../../gfx/nvn/nvn_cmdm
 	tr -d '\r' < ../../gfx/nvn/hle_nvn.c | sed -n '/^static uint8_t \*align8(/,/^NVN(nvnCommandBufferIsRecording/{/^static int cmd_cb_fault(/,/^}/d;p;}' > $(B)/cmdmem/cmdmem_body.h
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -Wno-unused-variable -Wno-unused-but-set-variable -fsanitize=address,undefined -I$(B)/cmdmem -I../../gfx/nvn -I../../gfx/nvn/include -o $@ t_nvn_cmdmem.c -lpthread
 run: $(B)/t_nvn_cmdmem
+# 3DECKER-NX: the last command buffer calls in a crash report
+$(B)/t_nvn_cmdlast: t_nvn_cmdlast.c ../../gfx/nvn/nvn_cmdlast.h | $(B)
+	$(CLANG) -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -o $@ t_nvn_cmdlast.c
+run: $(B)/t_nvn_cmdlast
 # 3DECKER-NX: write tracking of memory two pools hold, over a page table of the test's own (nvn_dirty.c without its dm.h)
 $(B)/t_nvn_dirty_shared: t_nvn_dirty_shared.c ../../gfx/nvn/nvn_dirty.c ../../gfx/nvn/nvn_dirty.h | $(B)
 	mkdir -p $(B)/dirtyshared

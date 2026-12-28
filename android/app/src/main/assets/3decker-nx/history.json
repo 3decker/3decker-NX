@@ -4401,6 +4401,35 @@
    ]
   },
   {
+   "id": "2.0.3-snowrunner-cierre-al-cargar",
+   "version": "2.0.3",
+   "date": "-",
+   "games": [
+    "0100FBD013AB6000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Todavía se cierra al cargar. Hay una opción nueva para probar: «Cierre al cargar (en prueba)», en las opciones del juego. Viene apagada. No tenemos este juego y no la hemos probado. Si se sigue cerrando, tu reporte ahora trae más datos técnicos de ese punto.",
+    "pt": "Ainda fecha ao carregar. Há uma opção nova para testar: «Fechamento ao carregar (em teste)», nas opções do jogo. Vem desligada. Não temos este jogo e não a testamos. Se ainda fechar, seu relato agora traz mais dados técnicos desse ponto.",
+    "en": "It still closes while loading. There is a new option to try: \"Loading crash (test)\", in the game's options. It is off. We do not own this game and have not tested it. If it still closes, your report now has more technical details of that point."
+   },
+   "area": "juego",
+   "reports": [
+    2800,
+    3285,
+    3287,
+    3303,
+    3333,
+    3347,
+    3388,
+    3541
+   ]
+  },
+  {
    "id": "2.0.3-minecraft-dungeons-2-parpadeo-mali",
    "version": "2.0.3",
    "date": "-",
