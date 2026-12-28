@@ -122,6 +122,7 @@ DM_FPS_HOLD60	developer	Performance			text			both
 DM_FPS_LIMIT	advanced	Performance	Frame rate cap		toggle			game		Game settings > Frame rate cap				
 DM_FPS_LOCK_ROWS	developer	Performance			text			both						
 DM_FPS_TARGET	advanced	Performance	Frame rate cap		toggle			game		Game settings > Frame rate cap				
+DM_FRIENDS_QUEUE	developer	Game			text			both						
 DM_FS	developer	Diagnostics			text			both						
 DM_FSLOG	developer	Diagnostics			text			both						
 DM_FSLOG_HASH	developer	Diagnostics			text			both						
@@ -214,6 +215,7 @@ DM_NVN_CMD_OVERFLOW_HOST	developer	Graphics			text			both
 DM_NVN_FRAMES	developer	Diagnostics			text			both						
 DM_NVN_GPU_TS	advanced	Performance	GPU timing		toggle			game		Game settings > GPU timing				
 DM_NVN_LOG	developer	Diagnostics			text			both						
+DM_NVN_NMS	developer	Graphics			text			both						
 DM_NVN_POOLS	developer	Diagnostics			text			both						
 DM_NVN_PROF	developer	Diagnostics			text			both						
 DM_NVN_PROGTRACE	developer	Diagnostics			text			both						
@@ -343,6 +345,7 @@ DM_STACK_SIZE	developer	Diagnostics			text			both
 DM_STALL_DUMP	developer	Diagnostics			text			both						
 DM_SVC	developer	Diagnostics			text			both						
 DM_SWKBD_INLINE_DELAY	developer	Game			text			both						
+DM_SWKBD_INLINE_ECHO	developer	Game			text			both						
 DM_SYMCHECK	developer	Diagnostics			text			both						
 DM_TEAM_ID	internal	Game			text			both						iOS / Mac only: nothing on Android reads it [3DECKER-NX]
 DM_TEMP	internal	Diagnostics			text			both						Mac or iOS only

@@ -97,6 +97,10 @@ typedef uint32_t Result;
 #define HLE_FORCE(mangled, why, ret, cname, ...) static ret cname(__VA_ARGS__); static ret cname(__VA_ARGS__)
 #define HLE_FORCE_BIG HLE_FORCE
 static void *guest_sym(const char *n) { (void)n; return NULL; }
+static int dm_sdk_major(void) { return 15; }
+#ifdef _WIN32
+static int setenv(const char *k, const char *v, int over) { (void)k; (void)v; (void)over; return 0; }
+#endif
 static void guest_clock_freeze_for(int reason, int on) { (void)reason; (void)on; }
 '''
 KEYBOARD = r'''
