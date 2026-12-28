@@ -118,10 +118,12 @@ HLE_FORCE("_ZN2nn7friends18GetBlockedUserListEPiPNS_7account23NetworkServiceAcco
 // Online play sessions (DRAGON QUEST XI S)
 HLE_FORCE("_ZN2nn7friends28DeclareOpenOnlinePlaySessionERKNS_7account3UidE", "online play session unavailable (cut)", Result, h_fr_OpenSession, const void *uid) { (void)uid; return RES_FAIL; }
 HLE_FORCE("_ZN2nn7friends29DeclareCloseOnlinePlaySessionERKNS_7account3UidE", "online play session unavailable (cut)", Result, h_fr_CloseSession, const void *uid) { (void)uid; return RES_FAIL; }
-// Presence
-HLE_FORCE("_ZN2nn7friends12UserPresence10InitializeERKNS_7account3UidE", "presence unavailable (cut)", Result, h_fr_UpInit, void *self, const void *uid) { (void)self; (void)uid; return RES_FAIL; }
-HLE_FORCE("_ZN2nn7friends12UserPresence14SetDescriptionEPKc", "presence unavailable (cut)", Result, h_fr_UpDesc, void *self, const char *s) { (void)self; (void)s; return RES_FAIL; }
-HLE_FORCE("_ZN2nn7friends12UserPresence6CommitEv", "presence unavailable (cut)", Result, h_fr_UpCommit, void *self) { (void)self; return RES_FAIL; }
+// Presence. 3DECKER-NX: DM_FRIENDS_PRESENCE=1 (an option of the games that end their start on the failure: DRAGON BALL XENOVERSE 2, Twelve Minutes): accepted and sent nowhere, as an offline console takes it.
+// Not for every game: after a success a game goes on to the class's other members, which run the SDK's own code on an object Initialize did not fill. After Peanuts Native #3794 (Gh107, GPL-3.0-or-later) and nxnative (seedds, MIT)
+static Result fr_presence(void) { static int on = -1; if (on < 0) { const char *e = getenv("DM_FRIENDS_PRESENCE"); on = e && atoi(e) == 1; } return on ? RES_OK : RES_FAIL; }
+HLE_FORCE("_ZN2nn7friends12UserPresence10InitializeERKNS_7account3UidE", "presence unavailable (cut); DM_FRIENDS_PRESENCE=1: accepted, sent nowhere", Result, h_fr_UpInit, void *self, const void *uid) { (void)self; (void)uid; return fr_presence(); }
+HLE_FORCE("_ZN2nn7friends12UserPresence14SetDescriptionEPKc", "presence unavailable (cut); DM_FRIENDS_PRESENCE=1: accepted, sent nowhere", Result, h_fr_UpDesc, void *self, const char *s) { (void)self; (void)s; return fr_presence(); }
+HLE_FORCE("_ZN2nn7friends12UserPresence6CommitEv", "presence unavailable (cut); DM_FRIENDS_PRESENCE=1: accepted, sent nowhere", Result, h_fr_UpCommit, void *self) { (void)self; return fr_presence(); }
 // The rest of the application's own calls that reached friend:u with no session (SUPER BOMBERMAN R 2 1.3.1, reports #2737 #2739: Result 0xe15 after half an hour): the forms with
 // no Uid, for the open user, and the friend request ones. Each answers as its Uid form above and in hle_offline.c does
 HLE_FORCE("_ZN2nn7friends27CheckFriendListAvailabilityEPb", "friend list unavailable (cut)", Result, h_fr_ListAvailNoUid, uint8_t *out) { if (out) *out = 0; return RES_OK; }

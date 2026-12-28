@@ -2,6 +2,8 @@
 
 > **Cherry Native:** profile imported from Banana Native (`03effde7`) on 2026-12-19, not yet run in Cherry. It has never been run on Android: the status below comes from the Mac port.
 
+> **3DECKER-NX, 2026-12-28:** until 2.0.0 this app's host failed the friends presence, so the loading screen should have stayed at 22% here (see below). The option `DM_FRIENDS_PRESENCE` (on by default) accepts it and sends it nowhere. Not run here yet.
+
 Base game 1.0.1 (v0), SDK 12.3.7. Unity 2019.4.31f1 IL2CPP with FMOD Studio on NVN. Modules `main`, `subsdk0` and `sdk`. The uncapped layout reaches the opening credits and reloads the save on the Mac. Its 1.78 GiB IPA still needs a first-load and save-relaunch check on the affected iPhone. An earlier capped build passed the first load on an iPhone Duo running iOS 27. The older 2 GiB-pool build reached every ending on that device.
 
 **Android (current): ported from upstream nxnative `220bbc0e4`; not run on Android.** The profile and the notes below are upstream's (seedds/nxnative, commits `220bbc0e4`): their status, measurements and open items are from the Mac, and from the iPhone where they say so. No readiness rows, so the launcher does not list the game as supported on Android. Links to reference entries and notes this tree does not have go to upstream.
@@ -10,7 +12,7 @@ Base game 1.0.1 (v0), SDK 12.3.7. Unity 2019.4.31f1 IL2CPP with FMOD Studio on N
 
 | Setting | Where | Why |
 |---|---|---|
-| `UserPresence::Initialize`, `SetDescription` and `Commit` succeed | `hle_friends.c`, for every game | a failed `Initialize` ended the start-up before `MountSaveData`: Friends presence is accepted offline |
+| `UserPresence::Initialize`, `SetDescription` and `Commit` succeed | `hle_friends.c`, with this game's option `DM_FRIENDS_PRESENCE` | a failed `Initialize` ended the start-up before `MountSaveData`: Friends presence is accepted offline |
 | 5.5 GiB guest layout with a 4.875 GiB alias region and the Switch's 3285 MiB pool | [`game.tsv`](game.tsv) | Both StandardAllocator's original request and Unity's later reservations fit during the first load. See [Memory](#memory). |
 | `shader_groups /Data/=data`, `depth_mode zero` | `game.tsv` | from the NSP script's survey and heap check |
 

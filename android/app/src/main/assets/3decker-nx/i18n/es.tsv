@@ -6363,3 +6363,7 @@ Settings of the whole app	Ajustes de toda la app
 Search Settings for: {}	Buscar en Ajustes: {}
 Note where the graphics stop	Anotar dónde se detienen los gráficos
 Writes down each step of the graphics chip, so a report can say what stopped it. A little slower. Restart the game to apply	Anota cada paso del chip gráfico, para que un reporte pueda decir qué lo detuvo. Va un poco más lento. Reinicia el juego para aplicarlo
+Start-up fix	Arreglo del inicio
+The game can close or stay on its loading screen at the start without this. Untested. Restart the game to apply.	Sin esto el juego puede cerrarse o quedarse en la pantalla de carga al empezar. Sin probar. Reinicia el juego para aplicarlo.
+Music fix	Arreglo de música
+For music that plays only in part, with gaps. Untested. Restart the game to apply.	Para la música que suena solo en parte, con cortes. Sin probar. Reinicia el juego para aplicarlo.

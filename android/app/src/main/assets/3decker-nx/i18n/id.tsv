@@ -6577,3 +6577,7 @@ Settings of the whole app	Pengaturan seluruh aplikasi
 Search Settings for: {}	Cari di Pengaturan: {}
 Note where the graphics stop	Catat di mana grafis berhenti
 Writes down each step of the graphics chip, so a report can say what stopped it. A little slower. Restart the game to apply	Mencatat setiap langkah chip grafis, agar laporan bisa menunjukkan apa yang menghentikannya. Sedikit lebih lambat. Mulai ulang game untuk menerapkan
+Start-up fix	Perbaikan awal game
+The game can close or stay on its loading screen at the start without this. Untested. Restart the game to apply.	Tanpa ini game bisa tertutup atau berhenti di layar pemuatan saat mulai. Belum diuji. Mulai ulang game untuk menerapkannya.
+Music fix	Perbaikan musik
+For music that plays only in part, with gaps. Untested. Restart the game to apply.	Untuk musik yang hanya terdengar sebagian, terputus-putus. Belum diuji. Mulai ulang game untuk menerapkannya.

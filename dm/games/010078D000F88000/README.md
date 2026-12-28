@@ -2,7 +2,8 @@
 
 > **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010078D000F88000) (db0c6fec, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: what this page says below.
 >
-> - Only the update 1.26.01 (`v2621440`) is accepted.
+> - The updates 1.26.01 (`v2621440`) and, since 2.0.1, 1.27.00 (`v2686976`) are accepted. The build of 1.27.00 is from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/pull/125) (b11fe83b, by Gh107; GPL-3.0-only), who played its hub and first battles on a vivo with an Adreno 840. Not run in this app. A game prepared from 1.26.01 stays as it is.
+> - The option `DM_FRIENDS_PRESENCE` (on by default) accepts the friends presence and sends it nowhere: 1.27.00 closes at its start (Result `0x2a2`) when `nn::friends::UserPresence` fails. That 1.26.01 needs it too is likely, not proven: its runs on the Mac were on a host that already accepted it.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 > - `patches.py` left out: its 60 fps code is not taken; the game keeps the console's frame rate.
 > - Online play is not available.

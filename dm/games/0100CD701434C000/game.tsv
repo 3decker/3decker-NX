@@ -30,6 +30,12 @@ app_pool	0xCD500000
 # the NPDM declares 16 MB of system resource
 sys_resource	0x1000000
 
+# 3DECKER-NX: the friends presence is accepted and sent nowhere (DM_FRIENDS_PRESENCE, hle_friends.c). Without it the loading screen stays at 22 percent (nxnative)
+# On by default, not run here yet, README.md
+option	DM_FRIENDS_PRESENCE	Start-up fix	The game can close or stay on its loading screen at the start without this. Untested. Restart the game to apply.	restart
+# On for every phone (README.md, first notes)
+recommend	any	option.DM_FRIENDS_PRESENCE=on
+
 # ---- Shader split ----
 shader_groups	/Data/=data
 shader_note	Twelve Minutes shaders
