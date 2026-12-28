@@ -26,3 +26,5 @@ int dm_lsk_eventfd_read(int fd, uint64_t *out);
 int dm_lsk_eventfd_write(int fd, uint64_t v);
 int dm_lsk_poll(void *fds, uint64_t n, int ms);
 int dm_lsk_select(int nfds, uint64_t *r, uint64_t *w, uint64_t *e, const int64_t *tv);
+void dm_lsk_state(char *out, size_t n);        // the open sockets and what went through them, in one line for the log
+void *dm_net_force(const char *name);          // hle_net.c: the host's version of an SDK socket function that only a profile with net_local_sockets takes over; NULL: not one, or not that profile

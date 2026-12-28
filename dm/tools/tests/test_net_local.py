@@ -105,7 +105,7 @@ class NetLocal(unittest.TestCase):
 
     def test_no_way_to_a_network(self):   # no header or call of the system's sockets
         s = (REPO / 'dm/host/net_local.c').read_text(encoding='utf-8')
-        self.assertEqual(re.findall(r'^#include\s+(\S+)', s, re.M), ['"hle.h"', '"net_local.h"', '<pthread.h>', '<time.h>'])
+        self.assertEqual(re.findall(r'^#include\s+(\S+)', s, re.M), ['"hle.h"', '"net_local.h"', '<pthread.h>', '<stdatomic.h>', '<time.h>'])
         code = re.sub(r'//[^\n]*', '', s)
         self.assertEqual(re.findall(r'(?<![\w.>])(?:socket|connect|bind|listen|accept4?|sendto|sendmsg|recvfrom|recvmsg|getaddrinfo|syscall|dlsym|open)\s*\(', code), [])
 

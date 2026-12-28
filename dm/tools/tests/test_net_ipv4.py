@@ -39,7 +39,7 @@ class NetIpv4(unittest.TestCase):
         self.assertEqual((REPO / 'dm/host/net_ipv4.h').read_bytes(), (REPO / 's2/dm/host/net_ipv4.h').read_bytes())
         for t in ('dm', 's2/dm'):
             s = (REPO / t / 'host/hle_net.c').read_text(encoding='utf-8')
-            self.assertEqual(s.count('return sk_gethost(n); }'), 3, t)
+            self.assertEqual(s.count('return sk_gethost(n); }'), 4 if t == 'dm' else 3, t)   # dm's fourth: GetHostByName, only with net_local_sockets
             self.assertIn('DM_GAME_NET_IPV4_LITERAL ? net_ipv4_hostent(n) : NULL', s, t)
         on = [p.parent.name for p in (REPO / 'dm/games').glob('*/game.tsv') if re.search(r'^net_ipv4_literal\ton', p.read_text(encoding='utf-8'), re.M)]
         self.assertLessEqual(set(on), {'010099F013898000'})

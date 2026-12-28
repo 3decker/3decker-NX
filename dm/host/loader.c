@@ -237,6 +237,7 @@ static void force_init(void) {
             if (!strcmp(g_force[g_fidx[j] - 1].name, g_force[i].name)) die("duplicate entry in the forced takeover list: %s", g_force[i].name);
         }
 }
+__attribute__((weak)) void *dm_net_force(const char *name) { (void)name; return NULL; }   // 3DECKER-NX: hle_net.c; tests that link the loader alone have no sockets
 static void *force_lookup(const char *name) {
 #ifdef PN_AMIIBO   // PEANUTS: a game the player turned amiibo on for (PN_AMIIBO=1) gets dm/peanuts/peanuts_amiibo.c's nfc and nfp in place of hle_sdk16.c's; NULL for any other
     { void *peanuts_amiibo_force(const char *), *hlecount_wrap(const char *, const char *, void *); void *p = peanuts_amiibo_force(name); if (p) return hlecount_wrap("FORCE", name, p); }
@@ -244,6 +245,7 @@ static void *force_lookup(const char *name) {
 #if PLAT_ANDROID   // PEANUTS: the online hooks (dm/peanuts/net, Android's host only) win while PN_ONLINE=1
     { void *pn_force_lookup(const char *); void *pn = pn_force_lookup(name); if (pn) return pn; }
 #endif
+    { void *hlecount_wrap(const char *, const char *, void *); void *p = dm_net_force(name); if (p) return hlecount_wrap("FORCE", name, p); }   // 3DECKER-NX: only a profile with net_local_sockets
     if (!g_fmask) return NULL;
     for (unsigned j = sym_hash(name) & g_fmask; g_fidx[j]; j = (j + 1) & g_fmask) {
         unsigned i = g_fidx[j] - 1;

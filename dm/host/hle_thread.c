@@ -2000,6 +2000,47 @@ static void yield_wait(thr_t *me, uint64_t sig, uint64_t now) {
 }
 void dm_yield_top(char *out, size_t n);
 void dm_thread_cpu(char *out, size_t n, double secs);
+// 3DECKER-NX: a picture that stopped while the game runs on (World War Z, reports 3659, 3662 and 3668: the sound goes on, no error, and no line says what the game waits for). With
+// the yield report, once no frame has been presented for STILL_NS: what the main thread, the thread busiest since the start (as a rule the one that draws) and the two busiest of the
+// last window wait for, with the return addresses on their stacks, and the sockets of a profile that has them (hle_net.c dm_net_state). At most STILL_MAX times a run; only reads.
+// DM_STALL_DUMP says all of it for every thread, but is off unless set, and longer than a report's log
+#define STILL_NS 10000000000ull
+#define STILL_MAX 6
+__attribute__((weak)) uint64_t crash_watch_idle_ns(void) { return 0; }   // crash.c and hle_net.c have these two; tests that link this file alone do not
+__attribute__((weak)) int dm_net_state(char *out, size_t n) { (void)out; (void)n; return 0; }
+static void still_thread(thr_t *t, uint64_t now, char *out, size_t n) {   // caller holds G
+    static const char *kinds[] = {"no guest wait", "a mutex", "a condition variable", "an address", "a sync object"};
+    static uint64_t stk[160];   // (one caller at a time, yield_report; a game thread's stack can be small)
+    char nb[32]; const module_t *m = module_of((void *)t->last_lr); size_t o = 0, got = 0; int frames = 0;
+    o += (size_t)snprintf(out, n, "%#x '%s' svc %llu, in %s", t->handle, thr_name(t, nb, sizeof nb), (unsigned long long)t->nsvc, kinds[t->wkind & 7]);
+    if (t->wkind && o < n) o += (size_t)snprintf(out + o, n - o, " for %.1f s (%s)", (now - t->w_t0) / 1e9, t->w_ns < 0 ? "no timeout" : "with a timeout");
+    else if (o < n) o += (size_t)snprintf(out + o, n - o, "%s%s", t->native_wait ? ", in a host wait" : "", t->sleeping ? ", sleeping" : "");
+    if (o < n) o += (size_t)snprintf(out + o, n - o, ", last svc %#x from %s+%#llx; stack:", t->last_svc, m ? m->name : "?", (unsigned long long)(m ? t->last_lr - (uint64_t)m->base : 0));
+    uint64_t *sr = atomic_load(&t->svc_regs), sa = t->wkind && sr ? sr[99] : t->native_wait ? t->nat_sp : 0, pg = plat_page_size();   // as svc_thread_dump reads it
+    while (sa && got < sizeof stk) { size_t k = sizeof stk - got, room = pg - ((sa + got) & (pg - 1)); if (k > room) k = room;
+        if (plat_mem_read(sa + got, (uint8_t *)stk + got, k)) break;
+        got += k; }
+    for (size_t i = 0; i < got / 8 && frames < 10 && o < n; i++) { const module_t *f = module_of((void *)stk[i]);
+        if (f && stk[i] - (uint64_t)f->base < f->text_end) { o += (size_t)snprintf(out + o, n - o, " %s+%#llx", f->name, (unsigned long long)(stk[i] - (uint64_t)f->base)); frames++; } }
+}
+static void still_report(uint64_t now) {   // before dm_thread_cpu, which starts a new window
+    static int said; static char b[4][480], net[640];
+    uint64_t idle = crash_watch_idle_ns(); if (idle < STILL_NS || said >= STILL_MAX) return;
+    said++;
+    thr_t *pick[4] = {0}; uint64_t most[4] = {0};
+    pthread_mutex_lock(&G);
+    for (int k = 0; k < 4; k++) for (thr_t *t = g_all; t; t = t->all) {
+        if (!t->started || t->exited || t->host_owned || !t->mport || t == pick[0] || t == pick[1] || t == pick[2]) continue;
+        if (!k) { if (t->handle == 0x1001) { pick[0] = t; break; } continue; }
+        int64_t us = plat_thread_cpu_us(t->mport); if (us <= 0) continue;
+        uint64_t v = k == 1 ? (uint64_t)us : (uint64_t)us > t->cpu_seen_us ? (uint64_t)us - t->cpu_seen_us : 0;
+        if (v > most[k]) { most[k] = v; pick[k] = t; }
+    }
+    for (int k = 0; k < 4; k++) if (pick[k]) still_thread(pick[k], now, b[k], sizeof b[k]);
+    pthread_mutex_unlock(&G);
+    for (int k = 0; k < 4; k++) if (pick[k]) LOG("no new picture for %.0f s: %s", idle / 1e9, b[k]);
+    if (dm_net_state(net, sizeof net)) LOG("no new picture for %.0f s: the game's own sockets: %s", idle / 1e9, net);
+}
 // Every 30 s, from a yielding thread: the yields and how they waited, and the process's CPU time (Android has no power line; this one proves which back-off runs). The yields split
 // into those that moved on (a work loop: they return with no host call) and waits; a wait's step is a plain sched_yield (a host busy spin) before the back-off starts, else a back-off
 // sleep (both counts include the spin gates' steps). Then, where there is no power line to print them (Android), the threads that yielded most and the guest threads' CPU (dm_yield_top, dm_thread_cpu)
@@ -2020,6 +2061,7 @@ static void yield_report(uint64_t now) {
 #ifndef __APPLE__   // Apple's power line (hle_nvn.c) reads these two itself, and each call starts a new window
     char b[512];
     dm_yield_top(b, sizeof b); LOG("yields last %.0f s by thread: %s", s, b);
+    still_report(now);
     dm_thread_cpu(b, sizeof b, s); LOG("guest thread CPU last %.0f s: %s", s, b);
 #endif
 }

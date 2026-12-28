@@ -7,11 +7,18 @@
 #include "hle.h"
 #include "net_local.h"
 #include <pthread.h>
+#include <stdatomic.h>
 #include <time.h>
 
 void dm_guest_sleep_ns(int64_t ns);
-static int sk_error(int error) { dm_sk_seterr(error); return -1; }
-static int sk_fail(void) { return sk_error(100); }   // ENETDOWN
+// For dm_lsk_state: how many calls failed (an empty non-blocking socket, EAGAIN, is not one), and the last one with its error; of a refused option, the level and the option
+static _Atomic unsigned g_sk_bad; static const char *_Atomic g_sk_bad_call; static _Atomic int g_sk_bad_err, g_sk_bad_level, g_sk_bad_option;
+static int sk_error_at(int error, const char *call) {
+    if (error != 11) { atomic_fetch_add(&g_sk_bad, 1); atomic_store(&g_sk_bad_call, call); atomic_store(&g_sk_bad_err, error); }
+    dm_sk_seterr(error); return -1;
+}
+#define sk_error(error) sk_error_at(error, __func__)
+#define sk_fail() sk_error(100)   // ENETDOWN
 static int sk_idle(int64_t ms) { dm_thread_native_wait(1); dm_guest_sleep_ns((ms < 0 ? 100 : ms) * 1000000); dm_thread_native_wait(0); return 0; }
 typedef struct { int32_t fd; int16_t events, revents; } sk_pollfd;
 enum { EFD_MAX = 64, SK_POLLIN = 1, SK_POLLPRI = 2, SK_POLLOUT = 4, SK_POLLERR = 8, SK_POLLHUP = 0x10, SK_POLLNVAL = 0x20, SK_POLLRDNORM = 0x40, SK_POLLWRNORM = 4,
@@ -39,7 +46,7 @@ static struct {
     int64_t recv_timeout, send_timeout; sk_packet *head, *tail; size_t queued; unsigned packets;
     sk_pipe *pipe, *accept_head, *accept_tail;
 } g_efd[EFD_MAX];
-static uint64_t g_sk_generation;
+static uint64_t g_sk_generation, g_sk_sent, g_sk_taken, g_sk_lost;   // datagrams queued for a socket, read from one, and sent to a port nobody has or a full queue
 static uint16_t g_sk_ephemeral = 49152;
 static pthread_mutex_t g_efd_m = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t g_efd_c = PTHREAD_COND_INITIALIZER;
@@ -361,6 +368,7 @@ int dm_lsk_setopt(int fd, int level, int option, const void *value, unsigned siz
             }
         } else err = SK_ENOPROTOOPT;
     } else err = SK_ENOPROTOOPT;
+    if (err == SK_ENOPROTOOPT) { atomic_store(&g_sk_bad_level, level); atomic_store(&g_sk_bad_option, option); }
     pthread_mutex_unlock(&g_efd_m); return err ? sk_error(err) : 0;
 }
 int dm_lsk_getopt(int fd, int level, int option, void *value, unsigned *size) {
@@ -457,12 +465,12 @@ long dm_lsk_sendto(int fd, const void *data, unsigned long n, int flags, const v
             if (!p) { err = SK_ENOBUFS; goto done; }
             p->next = NULL; p->addr = src; p->port = g_efd[s].port; p->size = n; if (n) memcpy(p->data, data, n);
             if (g_efd[i].tail) g_efd[i].tail->next = p; else g_efd[i].head = p;
-            g_efd[i].tail = p; g_efd[i].queued += n; g_efd[i].packets++; pthread_cond_broadcast(&g_efd_c);
-        }
-    }
+            g_efd[i].tail = p; g_efd[i].queued += n; g_efd[i].packets++; g_sk_sent++; pthread_cond_broadcast(&g_efd_c);
+        } else g_sk_lost++;
+    } else g_sk_lost++;
     r = (long)n;
 done:
-    pthread_mutex_unlock(&g_efd_m); if (r < 0) dm_sk_seterr(err); return r;
+    pthread_mutex_unlock(&g_efd_m); if (r < 0) sk_error(err); return r;
 }
 long dm_lsk_read(int fd, void *data, unsigned long size) {
     dm_host_mutex_lock(&g_efd_m); int event = efd_used(fd); pthread_mutex_unlock(&g_efd_m);
@@ -531,7 +539,7 @@ long dm_lsk_recvfrom(int fd, void *data, unsigned long n, int flags, void *a, un
         sk_packet *p = g_efd[s].head;
         if (p) {
             size_t copied = n < p->size ? n : p->size; if (copied) memcpy(data, p->data, copied); sk_addr_write(a, al, p->addr, p->port); r = (long)copied;
-            if (!(flags & SK_MSG_PEEK)) { g_efd[s].head = p->next; if (!p->next) g_efd[s].tail = NULL; g_efd[s].queued -= p->size; g_efd[s].packets--; free(p); }
+            if (!(flags & SK_MSG_PEEK)) { g_efd[s].head = p->next; if (!p->next) g_efd[s].tail = NULL; g_efd[s].queued -= p->size; g_efd[s].packets--; g_sk_taken++; free(p); }
             break;
         }
         if (g_efd[s].shut_read) { r = 0; break; }
@@ -542,7 +550,7 @@ long dm_lsk_recvfrom(int fd, void *data, unsigned long n, int flags, void *a, un
         sk_wait(left);
     }
 done:
-    pthread_mutex_unlock(&g_efd_m); if (r < 0) dm_sk_seterr(err); return r;
+    pthread_mutex_unlock(&g_efd_m); if (r < 0) sk_error(err); return r;
 }
 // Closed/reused descriptors from this wait report POLLNVAL. Descriptors the host never made retain the prior offline behavior: nothing ready at the timeout.
 static int efd_ready(sk_pollfd *p, uint64_t n, uint64_t open, const uint64_t generation[EFD_MAX]) {
@@ -661,4 +669,22 @@ int dm_lsk_accept(int fd, void *a, unsigned *n) {
     }
 done:
     pthread_mutex_unlock(&g_efd_m); return r < 0 ? sk_error(err) : r;
+}
+// The sockets in one line, for the log of a picture that stopped (hle_thread.c still_report): which are open, with their ports, and whether anything goes through them
+void dm_lsk_state(char *out, size_t n) {
+    dm_host_mutex_lock(&g_efd_m); size_t o = 0; int events = 0, any = 0;
+    for (int i = 0; i < EFD_MAX && o < n; i++) {
+        if (g_efd[i].used == SK_EFD) events++;
+        if (!sk_is_sock(g_efd[i].used)) continue;
+        o += (size_t)snprintf(out + o, n - o, "%s%s port %u%s", any++ ? ", " : "open: ", g_efd[i].used == SK_TCP ? "TCP" : "UDP", g_efd[i].port, g_efd[i].listening ? " listening" : "");
+        if (o < n && g_efd[i].connected) o += (size_t)snprintf(out + o, n - o, " to %u", g_efd[i].peer_port);
+        if (o < n && g_efd[i].packets) o += (size_t)snprintf(out + o, n - o, " (%u unread)", g_efd[i].packets);
+    }
+    if (o < n) o += (size_t)snprintf(out + o, n - o, "%s; %d event descriptors; datagrams %llu delivered, %llu read, %llu lost; ", any ? "" : "none open", events,
+                                     (unsigned long long)g_sk_sent, (unsigned long long)g_sk_taken, (unsigned long long)g_sk_lost);
+    pthread_mutex_unlock(&g_efd_m);
+    unsigned bad = atomic_load(&g_sk_bad); const char *call = atomic_load(&g_sk_bad_call); int err = atomic_load(&g_sk_bad_err);
+    if (o < n) o += (size_t)snprintf(out + o, n - o, "%u calls failed", bad);
+    if (o < n && bad && call) o += (size_t)snprintf(out + o, n - o, ", the last %s with %d", call, err);
+    if (o < n && atomic_load(&g_sk_bad_option)) snprintf(out + o, n - o, "; option %#x of level %#x refused", (unsigned)atomic_load(&g_sk_bad_option), (unsigned)atomic_load(&g_sk_bad_level));
 }

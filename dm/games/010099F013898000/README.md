@@ -1,6 +1,6 @@
 # World War Z (`010099F013898000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010099F013898000) (76fe0d3b, by seedds; MIT), not yet tested in 3decker-NX (sin probar) as it is now: in 2.0.0 and 2.0.1 it closed on its first load ([Memory](#memory)), and the change for that has not been tried. The runs below are its author's, on a Mac: M6 Mac: the first rooftop of the New York episode at 60 fps.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010099F013898000) (76fe0d3b, by seedds; MIT), not yet tested in 3decker-NX (sin probar) as it is now: in 2.0.0 and 2.0.1 it closed on its first load ([Memory](#memory)); with 2.0.2 three reports pass it and the picture stops later ([The picture stops](#the-picture-stops)). The runs below are its author's, on a Mac: M6 Mac: the first rooftop of the New York episode at 60 fps.
 >
 > - Only the update 1.0.8 (`v458752`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
@@ -16,13 +16,30 @@ The shader split reads 47 indexed caches from `preload/paks/client/initial.pak`.
 
 ## Memory
 
-**Closed about 10 s in, on the first load (3decker-NX 2.0.0 and 2.0.1: #3394, #3484, #3486, all Adreno 825; #3390, Adreno 750, without a log). Cause found in the logs; the fix has not run on a phone.**
+**Closed about 10 s in, on the first load (3decker-NX 2.0.0 and 2.0.1: #3394, #3484, #3486, all Adreno 825; #3390, Adreno 750, without a log; 2.0.0 on an Adreno 720: #3602, #3608). Cause found in the logs. In the three logs of 2.0.2 (#3659, #3662, #3668, Adreno 830) the alias region is 64 GB, the first load passes and nothing is refused.**
 
 - The loader (thread `load_async_cb_p`) asks for an address region (`nn::os::AllocateAddressRegion`, returning to `main+0xca53bc`) and three instructions later maps memory at the address it got (`AllocateMemoryPages`, returning to `main+0xca53c8`). It does not look at the result in between.
 - The alias region of the 5 GB block (4.375 GiB) had no room left for it. #3486 logs the refusal: `[mem] address region refused (inferred): 0.02 GB asked, returning to main+0xca53bc`. Only 1.5 GB of the 3.21 GB pool was mapped: address space ran out, not memory.
 - So the game maps what its variable held. In #3394 and #3484 that was an address of its own heap that is not page aligned (`0x405b9a9120+0x2120000`, `0x405b4efb80+0x1410000`), the kernel call fails with 0xd401 and the SDK aborts. In #3486 it was an access to a page not mapped instead, in the decompressor (`main+0x6c9334`), and #3390 (no log) stopped the same way in the same thread, 0x44 bytes further on if its mapping starts at `main`. That these two follow from the refused region is likely, not shown.
 - **Fix:** `address_space 39`, the Switch's own 64 GiB alias region, reserved without commit ([The Switch's alias region for a 39-bit address space](../../../peanuts-docs/reference/memory.md#the-switchs-alias-region-for-a-39-bit-address-space)), and no `stdalloc_cap`. The type is inferred, there are no game files here to read the NPDM: the game asks for one region of 8 GiB at its start, more than the alias region of a 36-bit process (6 GiB) holds.
 - The host does not check the game's address for it: a refused region stays the game's to notice, as on the console.
+
+## The picture stops
+
+**Open.** 2.0.2, Adreno 830 (#3659, #3662: one phone; #3668): 105 to 118 s in, from a scene at 60 fps, no more frames come while the sound goes on, until the player leaves.
+
+What the three logs show:
+
+- No crash, no `[RED]` line and nothing about a GPU fence in the lines sent: the last frames are ordinary ones. (The middle of each log is not in the reports.)
+- The picture stops as the network thread `netRedstoneInte` (0x1032) starts: one thread stack is mapped (`MapMemory … +0x20000`) after the last frame line, and in #3668 the thread's yields, counted back, begin within a second of it. It does not spin: 830 to 900 yields a second at 35 to 46 ms of CPU a second, a loop that looks about once a millisecond. `DLL_SERVER_MAIN` (0x1020), the embedded server, runs too (12 to 20 ms a second).
+- The main thread and `gsRenderMng`, the busiest until then, drop out of the list of threads that use CPU: they wait. No line says for what.
+- #3668 lists the services asked for: the only name lookups (3, `nnsocketGetHostByNameWithOptions`, each with a server name and a refused socket call, so the online sign-in) came 102 s before the end, some 20 s before the picture stopped. No lookup the host serves came with the stop.
+
+That is how its author describes the campaign before the local server worked: the main thread waits for the server's ready event ([Offline campaign](#offline-campaign)). That it is the same wait here is likely, not shown.
+
+**Found in the code:** the local sockets lacked five of the SDK's names for them, which the author's host has: `nn::socket::GetHostByName`, `nnsocketSendTo`, `nnsocketRecvFrom`, `nnsocketRead` and `nnsocketWrite`. They ran the SDK's own code, which knows neither these sockets nor that the library was never started. They are the host's now, for a profile with `net_local_sockets` (`hle_net.c` `dm_net_force`). Whether the game calls them is not known, there are no game files here: a log says `socket: … is the host's` for each one it imports. Not run on a phone.
+
+**What the next log says by itself:** once no frame has come for 10 s, the 30 s report adds `no new picture for … s:` lines: what the main thread, the drawing thread and the two busiest wait for, with the return addresses on their stacks, and the open sockets with their ports, datagrams, last failed call and lookups (`hle_thread.c` `still_report`). `DM_STALL_DUMP=10` lists every thread, for more.
 
 ## Found on this game
 

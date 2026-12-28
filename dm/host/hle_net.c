@@ -279,8 +279,10 @@ SKF("_ZN2nn6socket8ShutdownEiNS0_14ShutdownMethodE", h_sk_Shutdown21, int s, int
 HLE_FORCE("_ZN2nn6socket4ReadEiPvm", "bsd socket service (cut)", long, h_sk_Read, int s, void *b, unsigned long n) { if (dm_lsk_on()) return dm_lsk_read(s, b, n); if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_recvfrom(dm_coop_node(), s, b, n, 0, NULL, NULL)); LUDP(recvfrom, s, b, n, 0, NULL, NULL); return sk_fail(); }
 HLE_FORCE("_ZN2nn6socket5WriteEiPKvm", "bsd socket service (cut)", long, h_sk_Write, int s, const void *b, unsigned long n) { if (dm_lsk_on()) return dm_lsk_write(s, b, n); if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_sendto(dm_coop_node(), s, b, n, 0, NULL, 0)); LUDP(sendto, s, b, n, 0, NULL, 0); return sk_fail(); }
 // 3DECKER-NX: a host lookup. Offline every name fails; with the profile's net_ipv4_literal on, an IPv4 address in digits is answered here, with nothing sent (net_ipv4.h)
+static _Atomic unsigned g_gethost_ok, g_gethost_no;   // lookups answered and refused, for the log (dm_net_state)
 static void *sk_gethost(const char *n) {
     void *e = DM_GAME_NET_IPV4_LITERAL ? net_ipv4_hostent(n) : NULL;
+    atomic_fetch_add(e ? &g_gethost_ok : &g_gethost_no, 1);
     if (e) { static _Atomic int once; if (!atomic_exchange(&once, 1)) LOG("socket: a host lookup of an address in digits answered offline (net_ipv4_literal)"); return e; }
     t_skerr = sk_enetdown(); return NULL;
 }
@@ -318,6 +320,31 @@ SKF("nnsocketResolverSetOption", h_nsk_ResSet, const void *o) { (void)o; return 
 HLE_FORCE("nnsocketRecv", "bsd socket service (cut)", long, h_nsk_Recv, int s, void *b, unsigned long n, int f) { if (dm_lsk_on()) return dm_lsk_recvfrom(s, b, n, f, NULL, NULL); if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_recvfrom(dm_coop_node(), s, b, n, f, NULL, NULL)); LUDP(recvfrom, s, b, n, f, NULL, NULL); return sk_fail(); }
 HLE_FORCE("nnsocketSend", "bsd socket service (cut)", long, h_nsk_Send, int s, const void *b, unsigned long n, int f) { if (dm_lsk_on()) return dm_lsk_sendto(s, b, n, f, NULL, 0); if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_sendto(dm_coop_node(), s, b, n, f, NULL, 0)); LUDP(sendto, s, b, n, f, NULL, 0); return sk_fail(); }
 HLE_FORCE("nnsocketGetHostByNameWithOptions", "name resolution (cut): NULL, an address in digits by the profile", void *, h_nsk_GetHost, const char *n, const void *o, unsigned long c) { HLE_NOTE("name lookup (C)"); (void)o; (void)c; return sk_gethost(n); }
+// 3DECKER-NX: the SDK's other names for calls served above. With no version of the host's they run the SDK's own code, which knows neither the sockets of net_local.c nor that the
+// library was never started, so the call fails. Not HLE_FORCE entries, which are every game's: only a profile with net_local_sockets gets them (loader.c force_lookup), any other
+// game keeps the SDK's. World War Z's author has them for all (nxnative dm/host/hle_net.c 57105b99f8, MIT, Copyright (c) 2026 seedds)
+static long lsk_c_SendTo(int s, const void *b, unsigned long n, int f, const void *a, unsigned al) { if (dm_lsk_on()) return dm_lsk_sendto(s, b, n, f, a, al); if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_sendto(dm_coop_node(), s, b, n, f, a, al)); return sk_fail(); }
+static long lsk_c_RecvFrom(int s, void *b, unsigned long n, int f, void *a, unsigned *al) { return h_sk_RecvFrom(s, b, n, f, a, al); }
+static long lsk_c_Read(int s, void *b, unsigned long n) { return h_sk_Read(s, b, n); }
+static long lsk_c_Write(int s, const void *b, unsigned long n) { return h_sk_Write(s, b, n); }
+static void *lsk_GetHostByName(const char *n) { HLE_NOTE("name lookup (old)"); return sk_gethost(n); }
+void *dm_net_force(const char *name) {
+    static const struct { const char *name; void *fn; } t[] = {
+        {"_ZN2nn6socket13GetHostByNameEPKc", (void *)lsk_GetHostByName}, {"nnsocketSendTo", (void *)lsk_c_SendTo}, {"nnsocketRecvFrom", (void *)lsk_c_RecvFrom},
+        {"nnsocketRead", (void *)lsk_c_Read}, {"nnsocketWrite", (void *)lsk_c_Write}};
+    if (!DM_GAME_NET_LOCAL_SOCKETS) return NULL;
+    for (size_t i = 0; i < sizeof t / sizeof *t; i++) if (!strcmp(name, t[i].name)) {
+        static _Atomic unsigned said; if (!(atomic_fetch_or(&said, 1u << i) >> i & 1)) LOG("socket: %s is the host's (net_local_sockets)", name);
+        return t[i].fn;
+    }
+    return NULL;
+}
+// What the game's sockets are doing, for the log of a picture that stopped (hle_thread.c still_report); 0: no profile key for them, nothing to say
+int dm_net_state(char *out, size_t n) {
+    if (dm_lsk_on()) dm_lsk_state(out, n); else return 0;
+    size_t o = strlen(out); if (o < n) snprintf(out + o, n - o, "; addresses in digits looked up %u, other names refused %u", atomic_load(&g_gethost_ok), atomic_load(&g_gethost_no));
+    return 1;
+}
 HLE_FORCE("nnsocketGetLastErrno", "socket error code kept by the host", int, h_nsk_GetErrno, void) { return t_skerr; }
 HLE_FORCE("nnsocketSetLastErrno", "socket error code kept by the host", void, h_nsk_SetErrno, int e) { t_skerr = e; }
 
