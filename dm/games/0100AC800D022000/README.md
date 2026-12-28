@@ -14,6 +14,8 @@ Switch update `1.0.1` (`v65536`) over the base game (`v0`) uses Unreal Engine `4
 - **Shared Unreal matchers**: `dm/tools/patch_nso.py` automatically matches the UE4 Switch `movie::Decoder::AcquireOutputBufferIndex` end-marker stub (`main+0x31de120`) and the Unreal console variables (`t.MaxFPS` at `main+0x741e760`, `rhi.SyncInterval` at `main+0x72fbc08`, `r.Streaming.PoolSize` at `main+0x741c9a8`). The rewriter found `nvn.NumBufferedFrames=3` without a verified slot-rotation lock and left its 3 dynamic buffer copies intact; opening renders showed no black silhouettes.
 - **Full gamepad (`pad_layout full`)**: 3D RPG using D-pad, right stick camera, and L3 / R3 on the iPhone's virtual gamepad.
 
+- **3decker-NX, 2.0.1 (being tested; not run with the game here):** [patches.py](patches.py) holds the movie end-marker rule named above, which this app's rewriter does not search for in every game: a movie that follows a looping one could hang.
+
 ## Shaders
 
 All shaders live inside `TLR/Content/Paks/TLR-Switch.pak` (version 5 pak, `212,877` entries): engine global shaders in `Engine/GlobalShaderCache-GLSL_SWITCH.bin` (`1,247` stages), engine materials under `Engine/` (`650` stages), and game materials inline in cooked packages under `TLR/` (`42,054` stages).

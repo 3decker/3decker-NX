@@ -93,6 +93,8 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | `game` → `engine` | Snowdrop luminance histogram clear barrier | race | gap | judgement | 1 | [Mario + Rabbids® Sparks of Hope (0100317013770000)](../../dm/games/0100317013770000/README.md) | the engine clears its exposure histogram and adds to it in two compute dispatches with no barrier between them, which the replay may run side by side |
 | `build` → `game` | start-up order: the option data is stored without waiting for the splash screen | race | gap | judgement | 1 | [Library Of Ruina](../../dm/games/0100E7A019246000/README.md) | the title's callback reads the option data that EntryScene.Update stores only once the splash screen ended; on a phone the callback comes first, the method throws and the game stays on the opening movie's last picture |
 | `build` → `game` | the loading screen's idle thread looks every 4 ms, not every 1 | power | gap | checked: its author's runs on an AYN Odin 2: 2,200 wake-ups a second became 800; not run in this app | 1 | [Atelier Escha & Logy: Alchemists of the Dusk Sky DX](../../dm/games/0100E5600EE8E000/README.md) | one thread's own sleep time; a function-matched rule could carry it to other builds |
+| `game` → `engine` | Unity renderer cleanup after culling | race | gap | judgement | 1 | [Cultist Simulator: Initiate Edition](../../dm/games/01006F40119B6000/README.md) | Unity 2019.3 frees a dropped camera's renderers while the culling jobs of the same frame may still read them, and waits for those jobs only afterwards |
+| `game` → `engine` | Unreal movie end marker timing | runtime | gap | judgement | 1 | [THE LAST REMNANT Remastered](../../dm/games/0100AC800D022000/README.md) | the engine's movie player takes the empty end marker of a movie as a picture, which makes the time between pictures negative and the next movie's first time wrong |
 | `build` → `sdk` | rows the rules would add the alignment cuts to (2d369d99, 12f16103, 311deab1) | address space | blocked: the games that reach them (Pokémon Brilliant Diamond, Monster Hunter Rise, 13 Sentinels: Aegis Rim; Brain Memory Training Academy; Ace Attorney Investigations Collection) have no Mac build: run one per build with the alignment cuts | checked: the rules resolved on each build's sdk, 2026-10-29 and 2026-10-30 | 42 | [sdk_patches.tsv](../../dm/tools/sdk_patches.tsv) | the rules give these builds the same node area cut and the three alignment cuts more; each row keeps the alignment out |
 | `build` → `sdk` | VammManager node area and alignment, SDK 4.4.0 (9de92bad) | address space | blocked: one game ships it | judgement | 5 | [sdk_patches.tsv](../../dm/tools/sdk_patches.tsv) | an older implementation no rule covers (its large regions aligned to 32 MB, not the rules' 2 MB); a rule once a second game ships it |
 | `build` → `sdk` | rows of builds not on the game drive (9c73fb73, e01950c5) | address space | blocked: no copy on the drive to compare | judgement | 4 | [sdk_patches.tsv](../../dm/tools/sdk_patches.tsv) | likely what the rules give (each names one of their implementations) |
@@ -153,6 +155,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [Atelier Lydie & Suelle: The Alchemists and the Mysterious Paintings DX](#atelier-lydie--suelle-the-alchemists-and-the-mysterious-paintings-dx) | 0 | 0 | 0 | 0 | 0 | `game` |
 | [Batman: Arkham Knight](#batman-arkham-knight) | 0 | 0 | 0 | 0 | 0 | `game` ×2 |
 | [Cardfight!! Vanguard Dear Days 2](#cardfight-vanguard-dear-days-2) | 2 | 0 | 0 | 0 | 0 | `build` → `game` |
+| [Cultist Simulator: Initiate Edition](#cultist-simulator-initiate-edition) | 0 | 0 | 0 | 0 | 0 | `game` → `engine` |
 | [DAEMON X MACHINA](#daemon-x-machina) | 1 | 0 | 0 | 0 | 0 | `build` → `engine` |
 | [Dark Auction](#dark-auction) | 7 | 0 | 0 | 0 | 0 | `build` → unreviewed ×2 |
 | [DARK SOULS: REMASTERED](#dark-souls-remastered) | 0 | 0 | 2 | 0 | 0 | `build` → `game` |
@@ -232,6 +235,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [Tape to Tape](#tape-to-tape) | 3 | 0 | 4 | 0 | 0 | `build` → `host`, `build` |
 | [Teenage Mutant Ninja Turtles: Shredder's Revenge (0100FE701475A000)](#teenage-mutant-ninja-turtles-shredders-revenge-0100fe701475a000) | 0 | 0 | 0 | 1 | 0 | `game` |
 | [The Elder Scrolls V: Skyrim](#the-elder-scrolls-v-skyrim) | 0 | 0 | 0 | 0 | 0 | `game` |
+| [THE LAST REMNANT Remastered](#the-last-remnant-remastered) | 0 | 0 | 0 | 0 | 0 | `game` → `engine` |
 | [The Legend of Heroes: Trails into Reverie](#the-legend-of-heroes-trails-into-reverie) | 0 | 0 | 0 | 1 | 0 | `game` |
 | [The Legend of Zelda: Breath of the Wild](#the-legend-of-zelda-breath-of-the-wild) | 7 | 0 | 5 | 0 | 0 | `build` → `game` ×2, `game` → `engine` ×2 |
 | [The Legend of Zelda: Echoes of Wisdom](#the-legend-of-zelda-echoes-of-wisdom) | 0 | 0 | 0 | 0 | 1 | `build` → `game` |
@@ -418,6 +422,13 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 - **1.7.2 `main`** `31705d2a…` ([patches.tsv:16](../../dm/games/0100B6F01DAF6000/patches.tsv#L16))
   - cut `+0x3fa190`: frame limiter wait (thunk + padding): fsub s2,s0,s1; fmul s2,s2,s3; fcvtzu x0,s2; b nn::os::SleepThread (PLT main+0xd4dde0): sleep until the next frame is due
   - cut `+0x280654`: ResMgr idle poll: mov w0,#1 → mov w0,#4 (ms, SleepThread through main+0x3fa180)
+
+### Cultist Simulator: Initiate Edition
+
+[Cultist Simulator: Initiate Edition](../../dm/games/01006F40119B6000/README.md), `01006F40119B6000`, [patches.py](../../dm/games/01006F40119B6000/patches.py).
+
+- **`game` → `engine`**, race, gap, judgement: Unity renderer cleanup after culling. Unity 2019.3 frees a dropped camera's renderers while the culling jobs of the same frame may still read them, and waits for those jobs only afterwards
+
 
 ### DAEMON X MACHINA
 
@@ -2305,6 +2316,13 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 - **`game`**, race, at goal, checked: listener and singleton initialization on v0 and 1.1.404.0, a new build-ID copy of the update, and delayed-thread boot tests on the Mac: keep startup input and file I/O outside the Havok router table. Skyrim starts the two helper threads before installing its Havok listener and their entry notifications can arrive after it is installed. The guard follows Skyrim’s singleton initializers
 
 
+### THE LAST REMNANT Remastered
+
+[THE LAST REMNANT Remastered](../../dm/games/0100AC800D022000/README.md), `0100AC800D022000`, [patches.py](../../dm/games/0100AC800D022000/patches.py).
+
+- **`game` → `engine`**, runtime, gap, judgement: Unreal movie end marker timing. The engine's movie player takes the empty end marker of a movie as a picture, which makes the time between pictures negative and the next movie's first time wrong
+
+
 ### The Legend of Heroes: Trails into Reverie
 
 [The Legend of Heroes: Trails into Reverie](../../dm/games/01008CB0156BC000/README.md), `01008CB0156BC000`, [patches.tsv](../../dm/games/01008CB0156BC000/patches.tsv).
@@ -2857,7 +2875,7 @@ Each profile row that sets a host switch for its game, and each patch of a profi
 | [The Legend of Zelda: Tears of the Kingdom](../../dm/games/0100F2C0115B6000/README.md) | 60 fps frame step and render scale | enhance | 60 fps and a render scale choice | — |
 | [Xenoblade Chronicles: Definitive Edition](../../dm/games/0100FF500E34A000/README.md) | party follow above 30 fps: arrive speed-cut cap | enhance | party members follow at 60 fps as they do at 30: the console runs it at 30 | — |
 
-### Profile code, the game's own defects: 41 compat
+### Profile code, the game's own defects: 43 compat
 
 Patches of a defect in the game's own code that the console's scheduling or load timing makes rare and another device can lose. No host, translator or rewriter work retires them; their only open work is their binding (a build's offsets to a fingerprint of the game's function). Not repairs: they are not counted toward the repair target.
 
@@ -2881,6 +2899,7 @@ Patches of a defect in the game's own code that the console's scheduling or load
 | [Digimon Story Time Stranger](../../dm/games/010062E01FE0C000/README.md) | animation job pool: the wait no longer tidies the job vectors it may empty under running workers (crash at main+0xb7f958 / +0xb7f980, the picture stopping) | the game's pool wait tidies its job vectors holding neither mutex while PoseWorker threads on other cores take and move jobs: the waiting main thread is pinned to core 0 (mask 0x1, with PoseWorker01), PoseWorker00 to core 2 (mask 0x4) and PoseWorker02 runs on any core (mask 0x7), so the tidy and the workers legally overlap on Horizon and no scheduling retires it. AYN Thor A/B, 2026-12-08: with the cut 3/3 boots clean; without it 3/4 stopped (the main thread in the wait at main+0xb7f16c); without it and with the core lock held for good (DM_CORE_PREEMPT=lock, DM_CORE_LOCK_SECS=0) 4/8 stopped the same way (peanuts-docs/reference/threads.md, 'Job vectors emptied by a tidy while workers take from them') |
 | [Kirby's Return to Dream Land Deluxe](../../dm/games/01006B601380E000/README.md) | HAL Basil BaseSystem initialization precedes Info setup | the game's own setup race: two jobs of one parallel batch, each reading something the other makes (from nxnative, its place only read there; not run here) |
 | [The Legend of Zelda: Link's Awakening](../../dm/games/01006BB00C6F0000/README.md) | PhysX completion task release | a lifetime race in the game's PhysX completion task: the worker's release destroys the task after the unlock that lets the main thread rebuild it; the workers (cores 1 / 2) and the main thread (mask 0x7) legally overlap on Horizon, so no scheduling retires it (peanuts-docs/reference/threads.md, 'Late PhysX task destructor after the unlock'; dm/tools/check_thread_cuts.py replays the late release to the same null load) |
+| [Cultist Simulator: Initiate Edition](../../dm/games/01006F40119B6000/README.md) | Unity renderer cleanup after culling | the engine's own order: it frees a dropped camera's renderers before it waits for the culling jobs that read them (from nxnative; not run here) |
 | [LEGO MARVEL Super Heroes](../../dm/games/01006F600FFC8000/README.md) | first-run auto-load selects gameplay slots only | the game's own first-run callback loads its settings slot as gameplay and clears the slot the player chose; the next scan of the saves writes over its buffer's pointer (from nxnative; reports 411 and 862, not run here) |
 | [Diablo II: Resurrected](../../dm/games/0100726014352000/README.md) | offline play without a Battle.net login in the last 30 days | the game's own offline policy (a saved last-online time) that no offline console can meet; the host offers no online service (profile from Polar, a Banana Native fork; untested here) |
 | [Ys VIII: Lacrimosa of DANA](../../dm/games/01007F200B0C0000/README.md) | job queue: a worker that finds the queue empty gives the lock back and waits again | the game's own race, which a phone's slower thread wake-ups widen: a worker signals the queue's event again for a job another worker has already been woken for, and none checks that the queue holds a job; the cuts add the check and nothing else |
@@ -2894,6 +2913,7 @@ Patches of a defect in the game's own code that the console's scheduling or load
 | [Kirby's Dream Buffet](../../dm/games/0100A8E016236000/README.md) | BaseSystem initialization before dependent Info setup | the game's own setup race: RewardGet.OnSetup caches the GamePauseManager BaseSystem creates, and on the host Info setup can run first (profile from Banana Native via Cherry Native, untested here) |
 | [Guilty Gear Strive](../../dm/games/0100AB401F136000/README.md) | offline recv packet construction: skip the online-subsystem calls on a null argument | the game's own online code calls through a null online-subsystem object when EOS is refused, which an offline console also refuses (profile from Polar, a Banana Native fork; untested here) |
 | [Pokémon Sword](../../dm/games/0100ABF008968000/README.md) | dress-up slots: an empty slot skips the call that reads its handle | the game's dress-up function reads an outfit part's handle without checking that the part has loaded: a null read 1.5 s into the title screen, 2 of 12 cold boots without the cuts and 0 of 12 with them, measured by nx2android on an AYN Odin 2; no load pace is a Horizon guarantee; not tried in 3decker-NX |
+| [THE LAST REMNANT Remastered](../../dm/games/0100AC800D022000/README.md) | Unreal movie end marker timing | the engine's own movie player counts a movie's empty end marker as a picture (from nxnative; not run here) |
 | [DOOM Eternal](../../dm/games/0100B1A00D8CE000/README.md) | RenderSubmit handoff: clear job handle and (fn, arg) before signaling/calling | the game's own handoff race: RenderSubmit (main+0x3298ff4) wakes the producer with blr x8 and only then clears the job handle ([x19+0x5b0]) and (fn, arg) ([x20]) that the woken producer may already have rewritten (unlocked stores in the game's code, main+0x3299044 and main+0x32b6c90); the producer runs on another core on Horizon too, so no host scheduling retires it |
 | [Cardfight!! Vanguard Dear Days 2](../../dm/games/0100B6F01DAF6000/README.md) | frame limiter and resource loader sleep instead of yielding | the game's own busy waits, cheap on the console and a whole big core on a phone (profile from nx2android, untested here) |
 | [Xenoblade Chronicles 2: Torna - The Golden Country](../../dm/games/0100C9F009F7A000/README.md) | Monolith memory regions keep their lock | the engine's own regions made without a lock and filled by four loader threads that share one core on the console (from nxnative; not run here) |

@@ -4365,6 +4365,42 @@
    }
   },
   {
+   "id": "2.0.1-last-remnant-videos",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [
+    "0100AC800D022000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un video que viene después de otro que se repite podía quedarse parado: el juego tomaba la marca de fin como una imagen más. El arreglo busca su sitio al preparar el juego y, si no lo encuentra, no cambia nada. Pide una actualización rápida del juego preparado; los sombreadores se conservan. Todavía no se ha probado con el juego.",
+    "pt": "Um vídeo que vem depois de outro que se repete podia ficar parado: o jogo tomava a marca de fim como mais uma imagem. A correção procura o seu lugar ao preparar o jogo e, se não o encontra, não muda nada. Pede uma atualização rápida do jogo preparado; os shaders são mantidos. Ainda não foi testado com o jogo.",
+    "en": "A movie that follows a repeating one could stay stuck: the game took the end mark for one more picture. The fix looks for its place while the game is prepared and changes nothing when it does not find it. Asks for a quick update of the prepared game; the shaders are kept. Not tried with the game yet."
+   }
+  },
+  {
+   "id": "2.0.1-cultist-cierres",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [
+    "01006F40119B6000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Podía cerrarse al azar mientras dibujaba: el juego soltaba objetos que otra tarea todavía estaba leyendo. Ahora espera a que esa tarea termine. El arreglo busca su sitio al preparar el juego y, si no lo encuentra, no cambia nada. Pide una actualización rápida del juego preparado; los sombreadores se conservan. Todavía no se ha probado con el juego.",
+    "pt": "Podia fechar ao acaso enquanto desenhava: o jogo soltava objetos que outra tarefa ainda estava lendo. Agora espera essa tarefa terminar. A correção procura o seu lugar ao preparar o jogo e, se não o encontra, não muda nada. Pede uma atualização rápida do jogo preparado; os shaders são mantidos. Ainda não foi testado com o jogo.",
+    "en": "It could close at random while drawing: the game let go of objects another task was still reading. It now waits for that task to end. The fix looks for its place while the game is prepared and changes nothing when it does not find it. Asks for a quick update of the prepared game; the shaders are kept. Not tried with the game yet."
+   }
+  },
+  {
    "id": "2.0.1-civ7-terreno",
    "version": "2.0.1",
    "date": "-",
