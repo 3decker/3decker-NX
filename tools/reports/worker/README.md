@@ -167,3 +167,17 @@ The same class, under the name `limits`, counts the posts of every other route (
 
 The total is a floor: who never updates to 1.8.3 or never connects is not in it, and a reinstallation counts again. Anybody could send made-up numbers; the limits of a
 sender and of a day keep that small.
+
+# Reports Worker: the team's answers to a comment (`/reply`, app 1.9.3+)
+
+The team can answer a player who left a comment with their stars (`/opinion`) or in the thank-you window (`/thanks`). The answer shows once in that player's app
+(`TeamReplies.java`) and stays in Settings › Help › Answers from the team. It is never published.
+
+- `reply.js`: `POST /reply`, `GET /reply` and `DELETE /reply?n=` for the team (`Authorization: Bearer <THANKS_KEY>`), and `POST /reply/check` for the app. Copy beside `worker.js`;
+  `worker.js.reply.patch` wires it in, on top of `/language`. **Deploying takes `reply.js` as a module too**, with the new `thanks.js` and `opinion.js`.
+- `reply.test.mjs`: its tests (the one through `worker.js` is skipped without it).
+
+`to` is the hidden `voter` mark of the opinion's comment on GitHub, or the `ref` that `GET /thanks/stats` now gives with each comment (made at random and kept in the book; the
+installation's number never leaves it). The answers live in two tables of their own in `ThanksBook`, `refs` and `replies`, made when first needed: no migration, and the table of
+installations is not touched. 800 characters a text, 10 answers a player, 2,000 in all, 90 days. An older Worker works with them there. If `FOLLOWUP_SECRET` changes, the
+voter marks change too, and opinions from before cannot be answered any more.

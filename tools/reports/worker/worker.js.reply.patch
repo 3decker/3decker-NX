@@ -1,0 +1,20 @@
+--- ../worker-new-1228/worker.js
++++ worker.js
+@@ -41,6 +41,7 @@
+ export { ThanksBook } from "./thanks.js";
+ import { tutorial, tutorialStats, tutorialOptions } from "./tutorial.js";
+ import { language, languageStats } from "./language.js";
++import { reply, replyCheck } from "./reply.js";
+ import { answerOf, continuesOf, continuesLine, findEarlier, linkBoth } from "./continues.js";
+ 
+ const REPO = "3decker/3decker-NX-reports";
+@@ -94,6 +95,9 @@
+     // 1.9.1+: which language the app should speak next (language.js)
+     if (url.pathname === "/language" && req.method === "POST") return language(req, env, { json, hmacHex, keySecret });
+     if (url.pathname === "/language/stats" && req.method === "GET") return languageStats(req, env, { json, hmacHex });
++    // 1.9.3+: the team's answers to a comment of an opinion or a thank-you, read by that player's app only (reply.js)
++    if (url.pathname === "/reply/check" && req.method === "POST") return replyCheck(req, env, { json, hmacHex, keySecret });
++    if (url.pathname === "/reply" && ["GET", "POST", "DELETE"].includes(req.method)) return reply(req, env, { json, hmacHex }, url);
+     // 1.7.0+: the players' reports per game as the app's community.tsv (community.js), for Does my game work? once a day
+     if (url.pathname === "/community.tsv" && req.method === "GET") return communityPage(req, env, ctx, REPO);
+     if (url.pathname !== "/report" || req.method !== "POST") return json({ error: "not found" }, 404);

@@ -60,12 +60,15 @@ export function commentBody(v, marks, h) {
     + "```text\nformat: 1\ncategory: opinion\n" + h.quiet(box) + "\n```\n" + (marks ? `\n<!-- opinion ${marks.who} ${marks.post} -->\n` : "") + (marks && marks.voter ? `<!-- voter ${marks.voter} -->\n` : "");
 }
 
+// The mark of an installation's opinions, by which the team also answers one (reply.js): the same one every time
+export const voterOf = (env, id, h) => h.hmacHex(h.keySecret(env) + "|opinion", "voter|" + id, 24);
+
 async function marksOf(req, env, v, day, h) {
   let ip = req.headers.get("CF-Connecting-IP") || "";
   if (!ip) return null;
   if (ip.includes(":")) ip = ip.split(":").slice(0, 4).join(":") + "::/64";
   const key = h.keySecret(env) + "|opinion";
-  const [who, post, voter] = await Promise.all([h.hmacHex(key, "who|" + day + "|" + ip, 24), h.hmacHex(key, JSON.stringify([day, ip, v]), 24), v.id ? h.hmacHex(key, "voter|" + v.id, 24) : ""]);
+  const [who, post, voter] = await Promise.all([h.hmacHex(key, "who|" + day + "|" + ip, 24), h.hmacHex(key, JSON.stringify([day, ip, v]), 24), v.id ? voterOf(env, v.id, h) : ""]);
   return { who, post, voter };
 }
 
