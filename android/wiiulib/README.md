@@ -49,6 +49,9 @@ Then build 3decker-NX as always: `android/app/build.gradle` adds the AAR and its
 - `libadrenotools`: its four hook libraries are built and loaded as `*_wiiu`.
 - H264 video decoder (`src/Cafe/OS/libs/h264_avc`, `dependencies/ih264d`): upstream Cemu's H264 fixes made after 0.5 (a39e99ec, 359f1d9b, 0e1c927d, a53cf0ec, 02b5f211, 8e4eb1e5) and its ARM colour fix (65a37336). Without them Mario Party 10 crashed at the start of every minigame (its instruction video overwrote the game's memory; cemu-project/Cemu#1470), and the minigame titles lost letters.
 - CPU and memory fixes from upstream (3a1d2573, 10ba5585, 8cf39971, 9a5b3301, daacdda0), NaN-safe 32-bit `fctiwz`, a longer crash log, and a debug-only `norec.txt` in Cemu's folder that keeps listed guest address ranges interpreted (nothing happens without the file).
+- The pad window on a screen of its own (`LatteRenderTarget.cpp`, `RendererOuputShader.cpp`, `VPADController.cpp`, `NativeInput.cpp`, `NativeEmulation.cpp`/`.kt`): with
+  `NativeEmulation.setPadOnOwnScreen(true)`, Replace TV with PAD gives the pad window the TV's picture in place of the GamePad's on both, and a touch on that picture is none. Each
+  window keeps its own picture's size, so a graphic pack that widens only the TV's picture does not move the GamePad's touch. `getPadImageArea()` says where the pad window's picture is.
 - Resources: `ic_add`, `ic_build`, `ic_close`, `ic_delete`, `ic_refresh`, `ic_save`, `ic_search`, `ic_settings`, `ic_launcher`, `ic_launcher_round`,
   `app_name`, `backup_rules` and `data_extraction_rules` are `wiiu_*`.
 
@@ -73,5 +76,7 @@ After a new Cemu version, extract the `tr("…")` and `trNoop("…")` texts agai
 
 The app shows it (`dev.nxnative.android.WiiUPad`, in the `:wiiu_emu` process; off by default): a window on the other display with a surface that gets Cemu's own
 `EmulationViewModel.padHolderCallback`, the one its **Show PAD** uses, and touches given to `NativeInput.onTouchDown/Move/Up(x, y, isTV = false)` by the app's own rules
-(`PadTouch`: Cemu's `CanvasOnTouchListener` loses quick taps and cancelled ones). Cemu passes a touch on only when a controller's type is Wii U GamePad (`getControllersCount`). After a new Cemu version, check those, `isEmulationInitialized`,
+(`PadTouch`: Cemu's `CanvasOnTouchListener` loses quick taps and cancelled ones). A finger that goes down on the black bars is none (`PadArea`).
+The window follows a screen that is connected or taken away; with Settings › TV and monitors › Play on the TV it goes to the TV and Replace TV with PAD is turned on for it. With an AAR older than
+`setPadOnOwnScreen` the second screen works as before: no TV, and Replace TV with PAD shows the GamePad on both screens. Cemu passes a touch on only when a controller's type is Wii U GamePad (`getControllersCount`). After a new Cemu version, check those, `isEmulationInitialized`,
 `emulationError`, `sideMenuState`/`updateSideMenuState` and `SideMenuState`'s four fields.

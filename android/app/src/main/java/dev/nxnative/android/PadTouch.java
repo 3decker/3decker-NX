@@ -39,6 +39,9 @@ final class PadTouch {
         since = now;
     }
 
+    /** The first finger of a new gesture: whatever was down before is gone, also when Android never said so */
+    void fresh() { if (finger >= 0) cancel(); }
+
     void move(int id, int x, int y) { if (id == finger) out.move(x, y); }
 
     void up(int id, int x, int y, long now) {

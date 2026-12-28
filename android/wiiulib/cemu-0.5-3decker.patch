@@ -1869,3 +1869,209 @@ index 6f2b3cf6..2d5aaf1a 100644
  };
  
  class NALInputBitstream
+diff --git a/src/Cafe/HW/Latte/Core/Latte.h b/src/Cafe/HW/Latte/Core/Latte.h
+index 99468801..bed6b540 100644
+--- a/src/Cafe/HW/Latte/Core/Latte.h
++++ b/src/Cafe/HW/Latte/Core/Latte.h
+@@ -88,6 +88,10 @@ void LatteRenderTarget_updateScissorBox();
+ void LatteRenderTarget_trackUpdates();
+ 
+ void LatteRenderTarget_getScreenImageArea(sint32* x, sint32* y, sint32* width, sint32* height, sint32* fullWidth, sint32* fullHeight, bool padView = false);
++// 3DECKER: the pad window is on a screen of its own (a handheld's second screen, a TV), so showing the GamePad on the main one gives that window the TV's picture
++void LatteRenderTarget_setPadOnOwnScreen(bool ownScreen);
++bool LatteRenderTarget_isPadOnOwnScreen();
++bool LatteRenderTarget_padWindowShowsTV();
+ void LatteRenderTarget_copyToBackbuffer(LatteTextureView* textureView, bool isPadView);
+ 
+ void LatteRenderTarget_GetCurrentVirtualViewportSize(sint32* viewportWidth, sint32* viewportHeight);
+diff --git a/src/Cafe/HW/Latte/Core/LatteRenderTarget.cpp b/src/Cafe/HW/Latte/Core/LatteRenderTarget.cpp
+index 18a2f2f9..1502952d 100644
+--- a/src/Cafe/HW/Latte/Core/LatteRenderTarget.cpp
++++ b/src/Cafe/HW/Latte/Core/LatteRenderTarget.cpp
+@@ -824,27 +824,53 @@ void LatteRenderTarget_itHLEClearColorDepthStencil(uint32 clearMask,
+ 	}
+ }
+ 
+-sint32 _currentOutputImageWidth = 0;
+-sint32 _currentOutputImageHeight = 0;
++// 3DECKER: a size for each window (0: main, 1: pad). The two pictures may differ in shape, and the touch reads them from another thread
++std::atomic<sint32> _currentOutputImageWidth[2]{};
++std::atomic<sint32> _currentOutputImageHeight[2]{};
++
++static std::atomic_bool s_padOnOwnScreen{false};
++static std::atomic_bool s_padWindowShowsTV{false};
++
++void LatteRenderTarget_setPadOnOwnScreen(bool ownScreen)
++{
++	s_padOnOwnScreen = ownScreen;
++	if (!ownScreen)
++		s_padWindowShowsTV = false;
++}
++
++bool LatteRenderTarget_isPadOnOwnScreen()
++{
++	return s_padOnOwnScreen;
++}
++
++bool LatteRenderTarget_padWindowShowsTV()
++{
++	return s_padWindowShowsTV;
++}
+ 
+ void LatteRenderTarget_getScreenImageArea(sint32* x, sint32* y, sint32* width, sint32* height, sint32* fullWidth, sint32* fullHeight, bool padView)
+ {
+ 	int w, h;
+-	if(padView && WindowSystem::IsPadWindowOpen())
++	const bool padWindow = padView && WindowSystem::IsPadWindowOpen();
++	if(padWindow)
+ 		WindowSystem::GetPadWindowPhysSize(w, h);
+ 	else
+ 		WindowSystem::GetWindowPhysSize(w, h);
+ 
++	const size_t image = padWindow && _currentOutputImageWidth[1] > 0 ? 1 : 0;
++	const sint32 outputImageWidth = _currentOutputImageWidth[image];
++	const sint32 outputImageHeight = _currentOutputImageHeight[image];
++
+ 	sint32 scaledOutputX;
+ 	sint32 scaledOutputY;
+ 	if (GetConfig().fullscreen_scaling == kKeepAspectRatio)
+ 	{
+ 		// calculate maximum possible resolution with intact aspect ratio
+ 		scaledOutputX = w;
+-		scaledOutputY = _currentOutputImageHeight * w / std::max(_currentOutputImageWidth, 1);
++		scaledOutputY = outputImageHeight * w / std::max(outputImageWidth, 1);
+ 		if (scaledOutputY > h)
+ 		{
+-			scaledOutputX = _currentOutputImageWidth * h / std::max(_currentOutputImageHeight, 1);
++			scaledOutputX = outputImageWidth * h / std::max(outputImageHeight, 1);
+ 			scaledOutputY = h;
+ 		}
+ 	}
+@@ -873,8 +899,8 @@ void LatteRenderTarget_copyToBackbuffer(LatteTextureView* textureView, bool isPa
+ 
+ 	sint32 effectiveWidth, effectiveHeight;
+ 	textureView->baseTexture->GetEffectiveSize(effectiveWidth, effectiveHeight, 0);
+-	_currentOutputImageWidth = effectiveWidth;
+-	_currentOutputImageHeight = effectiveHeight;
++	_currentOutputImageWidth[isPadView ? 1 : 0] = effectiveWidth;
++	_currentOutputImageHeight[isPadView ? 1 : 0] = effectiveHeight;
+ 
+ 	sint32 imageX, imageY;
+ 	sint32 imageWidth, imageHeight;
+@@ -1010,7 +1036,12 @@ void LatteRenderTarget_itHLECopyColorBufferToScanBuffer(MPTR colorBufferPtr, uin
+ 
+ 	bool showDRC = swkbd::hasKeyboardInputHook() == false && (isDRCPrimary ^ altScreenRequested);
+ 
+-	if ((renderTarget & RENDER_TARGET_DRC) && g_renderer->IsPadWindowActive())
++	// 3DECKER: with a screen each, the two pictures change places; in the split view the pad window keeps the GamePad's
++	const bool padWindowActive = g_renderer->IsPadWindowActive();
++	const bool padWindowShowsTV = s_padOnOwnScreen && showDRC && padWindowActive;
++	s_padWindowShowsTV = padWindowShowsTV;
++
++	if ((renderTarget & (padWindowShowsTV ? RENDER_TARGET_TV : RENDER_TARGET_DRC)) && padWindowActive)
+ 		LatteRenderTarget_copyToBackbuffer(texView, true);
+ 	if (((renderTarget & RENDER_TARGET_TV) && !showDRC) || ((renderTarget & RENDER_TARGET_DRC) && showDRC))
+ 		LatteRenderTarget_copyToBackbuffer(texView, false);
+diff --git a/src/Cafe/HW/Latte/Renderer/RendererOuputShader.cpp b/src/Cafe/HW/Latte/Renderer/RendererOuputShader.cpp
+index a4f538a8..2669047c 100644
+--- a/src/Cafe/HW/Latte/Renderer/RendererOuputShader.cpp
++++ b/src/Cafe/HW/Latte/Renderer/RendererOuputShader.cpp
+@@ -276,8 +276,9 @@ RendererOutputShader::OutputUniformVariables RendererOutputShader::FillUniformBl
+ 	vars.nativeResolution = {(float)texture_view.baseTexture->width, (float)texture_view.baseTexture->height};
+ 	vars.outputResolution = output_res;
+ 
+-	vars.applySRGBEncoding = padView ? LatteGPUState.drcBufferUsesSRGB : LatteGPUState.tvBufferUsesSRGB;
+-	vars.targetGamma = padView ? ActiveSettings::GetDRCGamma() : ActiveSettings::GetTVGamma();
++	const bool drcImage = padView != LatteRenderTarget_padWindowShowsTV(); // 3DECKER: the two pictures changed places
++	vars.applySRGBEncoding = drcImage ? LatteGPUState.drcBufferUsesSRGB : LatteGPUState.tvBufferUsesSRGB;
++	vars.targetGamma = drcImage ? ActiveSettings::GetDRCGamma() : ActiveSettings::GetTVGamma();
+ 	vars.displayGamma = GetConfig().userDisplayGamma;
+ 
+ 	return vars;
+diff --git a/src/android/app/src/main/cpp/NativeEmulation.cpp b/src/android/app/src/main/cpp/NativeEmulation.cpp
+index 82c11176..9eea2e56 100644
+--- a/src/android/app/src/main/cpp/NativeEmulation.cpp
++++ b/src/android/app/src/main/cpp/NativeEmulation.cpp
+@@ -224,6 +224,25 @@ Java_info_cemu_cemu_nativeinterface_NativeEmulation_setReplaceTVWithPadView([[ma
+ 	WindowSystem::GetWindowInfo().set_keystate(static_cast<uint32>(WindowSystem::PlatformKeyCodes::TAB), swapped);
+ }
+ 
++// 3DECKER: the pad window is on another screen than the game's
++extern "C" [[maybe_unused]] JNIEXPORT void JNICALL
++Java_info_cemu_cemu_nativeinterface_NativeEmulation_setPadOnOwnScreen([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz, jboolean ownScreen)
++{
++	LatteRenderTarget_setPadOnOwnScreen(ownScreen);
++}
++
++// 3DECKER: {x, y, width, height} of the picture in the pad window
++extern "C" [[maybe_unused]] JNIEXPORT jintArray JNICALL
++Java_info_cemu_cemu_nativeinterface_NativeEmulation_getPadImageArea(JNIEnv* env, [[maybe_unused]] jclass clazz)
++{
++	jint area[4]{};
++	LatteRenderTarget_getScreenImageArea(&area[0], &area[1], &area[2], &area[3], nullptr, nullptr, true);
++	jintArray result = env->NewIntArray(4);
++	if (result != nullptr)
++		env->SetIntArrayRegion(result, 0, 4, area);
++	return result;
++}
++
+ extern "C" [[maybe_unused]] JNIEXPORT void JNICALL
+ Java_info_cemu_cemu_nativeinterface_NativeEmulation_initializeEmulation([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz)
+ {
+diff --git a/src/android/app/src/main/cpp/NativeInput.cpp b/src/android/app/src/main/cpp/NativeInput.cpp
+index 2558bd92..a2f83562 100644
+--- a/src/android/app/src/main/cpp/NativeInput.cpp
++++ b/src/android/app/src/main/cpp/NativeInput.cpp
+@@ -4,6 +4,7 @@
+ #include "input/ControllerFactory.h"
+ #include "input/InputManager.h"
+ #include "JNIUtils.h"
++#include "Cafe/HW/Latte/Core/Latte.h"
+ #include "input/emulated/EmulatedController.h"
+ 
+ #include <android/sensor.h>
+@@ -85,6 +86,12 @@ namespace NativeInput
+ 		auto& instance = InputManager::instance();
+ 		auto& touchInfo = isTV ? instance.m_main_mouse : instance.m_pad_mouse;
+ 		std::scoped_lock lock(touchInfo.m_mutex);
++		// 3DECKER: with the GamePad on the main screen (its own screen shows the TV) a quick tap must outlive its lift until the game reads it
++		if (!status && isTV && LatteRenderTarget_padWindowShowsTV())
++		{
++			touchInfo.left_down = false;
++			return;
++		}
+ 		touchInfo.position = {x, y};
+ 		touchInfo.left_down = touchInfo.left_down_toggle = status;
+ 	}
+diff --git a/src/android/app/src/main/java/info/cemu/cemu/nativeinterface/NativeEmulation.kt b/src/android/app/src/main/java/info/cemu/cemu/nativeinterface/NativeEmulation.kt
+index 127f9b1b..214f18b6 100644
+--- a/src/android/app/src/main/java/info/cemu/cemu/nativeinterface/NativeEmulation.kt
++++ b/src/android/app/src/main/java/info/cemu/cemu/nativeinterface/NativeEmulation.kt
+@@ -51,6 +51,14 @@ object NativeEmulation {
+     @JvmStatic
+     external fun setReplaceTVWithPadView(swapped: Boolean)
+ 
++    // 3DECKER: called by name from 3decker-NX (WiiUPad): the pad window is on another screen than the game's
++    @JvmStatic
++    external fun setPadOnOwnScreen(ownScreen: Boolean)
++
++    // 3DECKER: {x, y, width, height} of the picture in the pad window
++    @JvmStatic
++    external fun getPadImageArea(): IntArray
++
+     @JvmStatic
+     external fun supportsLoadingCustomDriver(): Boolean
+ }
+diff --git a/src/input/emulated/VPADController.cpp b/src/input/emulated/VPADController.cpp
+index 2e8c5fdb..57103513 100644
+--- a/src/input/emulated/VPADController.cpp
++++ b/src/input/emulated/VPADController.cpp
+@@ -206,7 +206,7 @@ void VPADController::update_touch(VPADStatus_t& status)
+ 
+ 		m_last_touch_position = glm::ivec2{status.tpData.x, status.tpData.y};
+ 	}
+-	else if (const auto left_mouse = instance.get_left_down_mouse_info(&pad_view))
++	else if (const auto left_mouse = instance.get_left_down_mouse_info(&pad_view); left_mouse && !(pad_view && LatteRenderTarget_padWindowShowsTV())) // 3DECKER: the TV's picture on its own screen is not a touch screen
+ 	{
+ 		glm::ivec2 image_pos, image_size;
+ 		LatteRenderTarget_getScreenImageArea(&image_pos.x, &image_pos.y, &image_size.x, &image_size.y, nullptr, nullptr, pad_view);

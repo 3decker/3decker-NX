@@ -40,8 +40,11 @@ class Wiring(unittest.TestCase):
         self.assertIn('Object n = Class.forName(INPUT).getMethod("getControllersCount")', t)   # without a GamePad the game takes no touch: the player is told
         self.assertIn('finger.cancel(); finger = null;', t)   # a window that goes leaves no finger down
         self.assertIn('FLAG_NOT_FOCUSABLE', self.text)   # the controller stays with the game
-        self.assertIn('Display d = EmuScreens.second(a);', t)
+        self.assertIn('return tv != null ? tv : EmuScreens.second(a);', t)
         self.assertIn('getBoolean("wiiu_pad_screen", false)', (JAVA.parents[1] / 'peanuts/PeanutsPrefs.java').read_text(encoding='utf-8'))   # off until players say it works
+        self.assertIn('getMethod("getPadImageArea")', t.replace('engine(', 'getMethod('))
+        self.assertIn('p.setOnDismissListener(', t)   # an unplugged screen leaves no finger down either
+        self.assertIn('return PeanutsPrefs.tvPlay(a) ? tv(', (JAVA.parents[1] / 'peanuts/Screens.java').read_text(encoding='utf-8'))   # a TV only with Play on the TV
         rules = (APP / 'proguard-rules.pro').read_text(encoding='utf-8')
         self.assertIn('-keep class androidx.lifecycle.ViewModelStore { *; }', rules)   # looked up by name
 
@@ -66,6 +69,9 @@ class Rules(unittest.TestCase):
 
     def test_gamepad_touch(self):
         self.jvm('PadTouch')
+
+    def test_gamepad_picture(self):
+        self.jvm('PadArea')
 
 
 if __name__ == '__main__':

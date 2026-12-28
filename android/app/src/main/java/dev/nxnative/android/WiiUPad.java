@@ -3,6 +3,7 @@ package dev.nxnative.android;
 import android.app.Activity;
 import android.app.Presentation;
 import android.content.Context;
+import android.hardware.display.DisplayManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -19,6 +20,8 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Map;
 
+import dev.peanuts.Screens;
+
 /**
  * 3DECKER-NX: the Wii U GamePad's picture and touch on the device's second screen (Settings › Screens › Wii U GamePad on the second screen; off by default). The idea is
  * WatermelonU's PadPresentation (SapphireRhodonite, MPL-2.0), no code of it. Cemu for Android already draws the GamePad to a surface of its own, for its Show PAD, which splits
@@ -26,12 +29,17 @@ import java.util.Map;
  * enough and the engine stays as it is.
  * <p>
  * The window never takes the focus: the controller stays with the game. It comes once the game runs (before that there is no renderer to give a surface to), goes while
- * the game is in the background, and is tried again a few times where Android refuses it (Android 17: one window a display).
+ * the game is in the background, and is tried again a few times where Android refuses it (Android 17: one window a display). A screen that is connected or taken away
+ * while the game runs is followed.
+ * <p>
+ * Cemu's Replace TV with PAD changes the two pictures' places while the window is there (our patch, NativeEmulation.setPadOnOwnScreen; an engine without it shows the GamePad on
+ * both). With a TV and Settings › TV and monitors › Play on the TV, the window goes to the TV and starts that way: the game on the TV, the GamePad under the player's finger.
  */
 final class WiiUPad {
-    private static final String TAG = "WiiUPad", MODEL = "info.cemu.cemu.emulation.EmulationViewModel", INPUT = "info.cemu.cemu.nativeinterface.NativeInput";
+    private static final String TAG = "WiiUPad", MODEL = "info.cemu.cemu.emulation.EmulationViewModel", INPUT = "info.cemu.cemu.nativeinterface.NativeInput",
+            ENGINE = "info.cemu.cemu.nativeinterface.NativeEmulation", SETTINGS = "info.cemu.cemu.nativeinterface.NativeSettings";
     private static final long EVERY_MS = 500;
-    private static final int TRIES = 20;
+    private static final int TRIES = 20, STRETCH = 1;   // NativeSettings.FullscreenScaling
 
     private final Activity a;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -41,45 +49,131 @@ final class WiiUPad {
     private boolean started;
     private final Runnable look = this::look;
 
+    private final DisplayManager.DisplayListener displays = new DisplayManager.DisplayListener() {
+        @Override public void onDisplayAdded(int id) { refused = 0; again(); }
+        @Override public void onDisplayRemoved(int id) { refused = 0; again(); }
+        @Override public void onDisplayChanged(int id) { again(); }
+    };
+
     WiiUPad(Activity a) { this.a = a; }
 
-    void start() { started = true; refused = 0; ui.removeCallbacks(look); ui.post(look); }
+    void start() {
+        if (!started) a.getSystemService(DisplayManager.class).registerDisplayListener(displays, ui);
+        started = true;
+        refused = 0;
+        again();
+    }
 
-    void stop() { started = false; ui.removeCallbacks(look); close(); }
+    void stop() {
+        if (started) a.getSystemService(DisplayManager.class).unregisterDisplayListener(displays);
+        started = false;
+        ui.removeCallbacks(look);
+        close();
+    }
+
+    private void again() { if (started) { ui.removeCallbacks(look); ui.post(look); } }
+
+    /** Where the window goes now: the TV a game may play on, else the device's second screen; null: nowhere */
+    private Display where() {
+        Display own = Compat.display(a);
+        Display tv = own != null && own.getDisplayId() == Display.DEFAULT_DISPLAY && engine("setPadOnOwnScreen", boolean.class) != null ? Screens.playTv(a) : null;
+        return tv != null ? tv : EmuScreens.second(a);
+    }
 
     private void look() {
         if (!started || a.isFinishing() || a.isDestroyed()) return;
         try {
+            Display to = where();
+            if (shown != null) {
+                Display on = shown.getDisplay(), own = Compat.display(a);
+                // Gone, now the game's own, or another one is wanted. With no wish (a TV the system fills was connected) it stays
+                if (!shown.isShowing() || !on.isValid() || own != null && own.getDisplayId() == on.getDisplayId() || to != null && to.getDisplayId() != on.getDisplayId()) close();
+            }
+            if (shown == null && to == null) return;   // one screen: nothing to do until another is connected (displays)
             if (model == null) model = model(a);
-            if (shown != null && !shown.isShowing()) shown = null;   // its display went away
-            if (model != null && shown == null && ready()) show();
+            if (model != null && shown == null && ready()) show(to);
             else if (shown != null && padVisible()) {
                 // Show PAD in Cemu's menu: its split view and this window would share one surface. The GamePad stays here, and its surface is given anew
                 padHidden();
                 close();
-                dev.peanuts.ui.Toasts.makeText(a, dev.peanuts.ui.Lang.any(a, "The GamePad is on the second screen."), android.widget.Toast.LENGTH_SHORT).show();
+                toast("The GamePad is on the second screen.", android.widget.Toast.LENGTH_SHORT);
             }
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             Log.w(TAG, "the GamePad's window: " + e + (e.getCause() == null ? "" : ", " + e.getCause()));
             close();
             return;   // this Cemu is not the one this was written for: it does as it did
         }
+        ui.removeCallbacks(look);
         if (refused < TRIES) ui.postDelayed(look, EVERY_MS);
     }
 
-    private void show() throws ReflectiveOperationException {
-        Display d = EmuScreens.second(a);
-        if (d == null) return;
+    private void show(Display d) throws ReflectiveOperationException {
+        boolean tv = !Screens.ownScreen(a, d);
         Pad p = new Pad(a, d, (SurfaceHolder.Callback) model.getClass().getMethod("getPadHolderCallback").invoke(model), touch());
+        p.setOnDismissListener(x -> { if (shown == p) { close(); again(); } });   // its display went away: Android closed it, and the finger on it never lifts
+        ownScreen(true);
         try {
             p.show();
             shown = p;
             refused = 0;
-            Log.i(TAG, "the GamePad is on display " + d.getDisplayId());
-            gamePadThere();
+            Log.i(TAG, (tv ? "the TV's picture is on display " : "the GamePad is on display ") + d.getDisplayId());
+            if (tv) {
+                onTv = true;
+                before = replaced();
+                replace(tvSwap);
+                if (!told) toast("The TV shows the game and this screen the GamePad.", android.widget.Toast.LENGTH_LONG);
+                told = true;
+            } else gamePadThere();
         } catch (WindowManager.InvalidDisplayException | WindowManager.BadTokenException e) {
             if (++refused == 1 || refused == TRIES) Log.w(TAG, "display " + d.getDisplayId() + " refused the GamePad's window: " + e);
         }
+        if (shown == null) ownScreen(false);   // Cemu's own Show PAD, in one screen, stays as it is
+    }
+
+    // ---- Which screen shows which picture ----
+
+    private boolean onTv, before, tvSwap = true;   // tvSwap: what the player last had on the TV
+
+    private static Method engine(String name, Class<?>... with) {
+        try { return Class.forName(ENGINE).getMethod(name, with); } catch (ReflectiveOperationException | LinkageError e) { return null; }   // an engine without our patch
+    }
+
+    private static void ownScreen(boolean on) {
+        Method m = engine("setPadOnOwnScreen", boolean.class);
+        if (m != null) try { m.invoke(null, on); } catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "own screen: " + e); }
+    }
+
+    private boolean replaced() throws ReflectiveOperationException {
+        Object m = value("getSideMenuState");
+        return (Boolean) m.getClass().getMethod("isTVReplacedWithPad").invoke(m);
+    }
+
+    /** This window shows the TV's picture, which is no touch screen: a finger on it must not lift the one on the GamePad, on the main screen */
+    private boolean swapped() {
+        try { return engine("setPadOnOwnScreen", boolean.class) != null && replaced(); }
+        catch (ReflectiveOperationException | RuntimeException e) { return false; }
+    }
+
+    /** Replace TV with PAD, as Cemu's menu does it: its check mark and the engine */
+    private void replace(boolean on) throws ReflectiveOperationException {
+        menu(on, padVisible());
+        Method m = engine("setReplaceTVWithPadView", boolean.class);
+        if (m != null) m.invoke(null, on);
+    }
+
+    private void toast(String words, int length) { dev.peanuts.ui.Toasts.makeText(a, dev.peanuts.ui.Lang.any(a, words), length).show(); }
+
+    /** The GamePad's picture in a window of w x h: Cemu's word, else its rule */
+    private static PadArea area(int w, int h) {
+        int[] said = null;
+        boolean stretched = false;
+        try {
+            Method m = engine("getPadImageArea");
+            if (m != null) said = (int[]) m.invoke(null);
+            Class<?> s = Class.forName(SETTINGS);
+            stretched = (Integer) s.getMethod("getFullscreenScaling").invoke(null) == STRETCH;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) { Log.w(TAG, "the picture's area: " + e); }
+        return PadArea.in(w, h, said, stretched);
     }
 
     // ---- The touch ----
@@ -98,12 +192,17 @@ final class WiiUPad {
             @Override public void liftMain() { call(up, 0, 0, true); }
             @Override public void later(Runnable r, long ms) { ui.postDelayed(r, ms); }
         });
+        PadArea[] at = {null};
         return (v, e) -> {
-            int i = e.getActionIndex(), id = e.getPointerId(i), x = Math.round(e.getX(i)), y = Math.round(e.getY(i));
-            switch (e.getActionMasked()) {
-                case MotionEvent.ACTION_DOWN: case MotionEvent.ACTION_POINTER_DOWN: t.down(id, x, y, e.getEventTime()); break;
+            int act = e.getActionMasked(), i = e.getActionIndex(), id = e.getPointerId(i);
+            if (act == MotionEvent.ACTION_DOWN) t.fresh();
+            if (at[0] == null || act == MotionEvent.ACTION_DOWN || act == MotionEvent.ACTION_POINTER_DOWN) at[0] = area(v.getWidth(), v.getHeight());
+            PadArea p = at[0];
+            int x = p.x(e.getX(i)), y = p.y(e.getY(i));
+            switch (act) {
+                case MotionEvent.ACTION_DOWN: case MotionEvent.ACTION_POINTER_DOWN: if (p.on(e.getX(i), e.getY(i)) && !swapped()) t.down(id, x, y, e.getEventTime()); break;
                 case MotionEvent.ACTION_UP: case MotionEvent.ACTION_POINTER_UP: t.up(id, x, y, e.getEventTime()); break;
-                case MotionEvent.ACTION_MOVE: for (int n = 0; n < e.getPointerCount(); n++) t.move(e.getPointerId(n), Math.round(e.getX(n)), Math.round(e.getY(n))); break;
+                case MotionEvent.ACTION_MOVE: for (int n = 0; n < e.getPointerCount(); n++) t.move(e.getPointerId(n), p.x(e.getX(n)), p.y(e.getY(n))); break;
                 case MotionEvent.ACTION_CANCEL: t.cancel(); break;
                 default: break;
             }
@@ -125,8 +224,7 @@ final class WiiUPad {
             int pads = (Integer) n.getClass().getMethod("getVpadCount").invoke(n);
             if (pads > 0) { Log.i(TAG, "touch: a controller is a GamePad"); return; }
             Log.w(TAG, "touch: no controller is a GamePad");
-            dev.peanuts.ui.Toasts.makeText(a, dev.peanuts.ui.Lang.any(a, "To touch the second screen, choose Wii U GamePad as the type of controller 1 in the input settings."),
-                    android.widget.Toast.LENGTH_LONG).show();
+            toast("To touch the second screen, choose Wii U GamePad as the type of controller 1 in the input settings.", android.widget.Toast.LENGTH_LONG);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) { Log.w(TAG, "the controllers' types: " + e); }   // the touch works or not as before
     }
 
@@ -136,7 +234,15 @@ final class WiiUPad {
         if (finger != null) { finger.cancel(); finger = null; }   // a finger on a window that goes would stay down
         Pad p = shown;
         shown = null;
-        if (p != null) try { p.dismiss(); } catch (RuntimeException e) { Log.w(TAG, "close: " + e); }
+        if (p == null) return;
+        try { p.dismiss(); } catch (RuntimeException e) { Log.w(TAG, "close: " + e); }
+        ownScreen(false);
+        if (!onTv) return;
+        onTv = false;
+        try {
+            tvSwap = replaced();
+            replace(before);   // the game's picture is on the device again
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) { Log.w(TAG, "the screens' places: " + e); }
     }
 
     // ---- Cemu's view model, by name ----
@@ -151,11 +257,13 @@ final class WiiUPad {
         return Boolean.TRUE.equals(menu.getClass().getMethod("isPadVisible").invoke(menu));
     }
 
-    private void padHidden() throws ReflectiveOperationException {
+    private void padHidden() throws ReflectiveOperationException { menu(replaced(), false); }
+
+    private void menu(boolean replaced, boolean pad) throws ReflectiveOperationException {
         Object m = value("getSideMenuState");
         Class<?> c = m.getClass();
         Object off = c.getConstructor(boolean.class, boolean.class, boolean.class, boolean.class).newInstance(c.getMethod("isMotionEnabled").invoke(m),
-                c.getMethod("isTVReplacedWithPad").invoke(m), false, c.getMethod("isInputOverlayVisible").invoke(m));
+                replaced, pad, c.getMethod("isInputOverlayVisible").invoke(m));
         model.getClass().getMethod("updateSideMenuState", c).invoke(model, off);
     }
 

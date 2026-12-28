@@ -48,6 +48,13 @@ public final class PadTouchJvmTest {
         is("up");   // once
         t.up(1, 2, 2, 3200);
         is("");
+        t.down(3, 4, 4, 4000);
+        t.fresh();
+        t.down(0, 6, 6, 5000);
+        is("main down4,4 up main down6,6");   // a lift Android never told does not hold the screen for good
+        t.up(0, 6, 6, 5500);
+        t.fresh();
+        is("up");
         System.out.println("ok");
     }
 }
