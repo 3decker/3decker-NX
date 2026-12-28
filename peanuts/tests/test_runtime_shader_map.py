@@ -33,6 +33,8 @@ public final class RuntimeShaderMapTest {
         try {
             if (args.length == 6 && args[0].equals("still-missing")) System.out.println(RuntimeShaderMap.stillMissing(Integer.parseInt(args[1]), Integer.parseInt(args[2]), Integer.parseInt(args[3]), Integer.parseInt(args[4]), Integer.parseInt(args[5])));   // PEANUTS
             else if (args.length == 2 && args[1].equals("capture-ms")) System.out.println(RuntimeShaderMap.captureMs(args[0]));
+            else if (args.length == 3 && args[2].equals("glslc-outputs")) System.out.println(RuntimeShaderMap.glslcOutputs(new FileInputStream(args[0]), args[1]) + " " + RuntimeShaderMap.compilesAtStart(new File(args[0]).getParentFile()));   // 3DECKER-NX
+            else if (args.length == 4 && args[0].equals("settled")) System.out.println(RuntimeShaderMap.settled(Integer.parseInt(args[1]), Integer.parseInt(args[2]), Long.parseLong(args[3])));   // 3DECKER-NX
             else if (args.length == 2 && args[1].equals("all-runtime")) System.out.println(RuntimeShaderMap.allRuntime(new File(args[0])));   // PEANUTS
             else if (args.length > 2 && args[2].equals("capture-keys")) System.out.println("[" + RuntimeShaderMap.captureKeys(new FileInputStream(args[0]), args[1]) + "]");
             else if (args.length > 3 && args[3].equals("runtime-files")) System.out.println(RuntimeShaderMap.missingRuntime(new File(args[0]), new File(args[2])));
@@ -100,6 +102,17 @@ public final class RuntimeShaderMapTest {
         self.assertEqual(self.still_missing(135, 0, 9, 100, 0), 0, 'shaders not made at run time after a capture that made a difference: kept, as before')
         self.assertEqual(self.still_missing(135, 135, 135, 135, 0), 0, 'or with the files of an earlier build, as before')
         self.assertEqual(self.still_missing(135, 0, 9, 135, 0), 135, 'and stopped when it made none, as before')
+
+    def test_glslc_outputs(self):   # 3DECKER-NX: a profile without tables whose game compiles its shaders at its start
+        def run(*args): return javarun.run(['java', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', *args], check=True, capture_output=True, text=True).stdout.strip()
+        archive, t = self.root / 'outputs.zip', '0100170008728000'
+        for row, n in (('glslc_outputs\t2\n', '2 true'), ('', '0 false'), ('glslc_outputs\t0\n', '0 false'), ('glslc_outputs\tmany\n', '0 false')):
+            with zipfile.ZipFile(archive, 'w') as z: z.writestr(f'dm/games/{t}/game.tsv', 'title_id\t' + t + '\n' + row)
+            (self.root / 'game.tsv').write_text('title_id\t' + t + '\n' + row, encoding='utf-8')
+            self.assertEqual(run(str(archive), t, 'glslc-outputs'), n, row)
+        self.assertEqual(run(str(archive), '0100000000000000', 'glslc-outputs'), '0 false')
+        for have, need, ms, over in ((2, 2, 0, 'true'), (0, 2, 90000, 'false'), (1, 2, 29000, 'false'), (1, 2, 30000, 'true')):
+            self.assertEqual(run('settled', str(have), str(need), str(ms)), over, (have, need, ms))
 
     def test_capture_keys(self):
         t = '0100F9F00C696000'

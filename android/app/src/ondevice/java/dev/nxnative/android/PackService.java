@@ -1721,6 +1721,7 @@ public final class PackService extends Service {
         if (engine.simulated()) return null;
         try {
             if (!ShaderLibs.mapKeys(new File(split, "shader_map.tsv")).isEmpty() || ShaderLibs.noNvnShaders(PackNative.game(j.titleId()))) return null;
+            if (dev.peanuts.build.RuntimeShaderMap.compilesAtStart(PackNative.game(j.titleId()))) return null;   // 3DECKER-NX: glslc_outputs: the same, of a profile without tables
             if (allRuntime(j)) return null;   // every shader of the profile is a run-time capture: none in the game files before Build's capture boot (RuntimeShaders)
         } catch (IOException | RuntimeException | UnsatisfiedLinkError e) {
             return null;   // the split's map does not read: splitMatchesProfile says so
