@@ -110,23 +110,31 @@ int g_swkbd_numeric_max = -1;   // ≥0 = this input is a quantity box, value = 
 int (*g_swkbd_unfilter)(void);   // registered by the host (dm_charname_unfilter in hle_charname.c; NULL in unit tests): keyboard requests from the naming panel bypass the game's ASCII typing filter
 typedef int (*swkbd_input_fn)(const char *title, const char *sub, const char *guide, const char *initial, int max_chars, char *out, int out_cap);
 // PEANUTS begin: the text check (issue 292); swkbd_put is the old tail of swkbd_show
-// Writes text into the game's String {+0 buffer, +8 capacity} per the arg's encoding, truncated to the character limit (UTF-16 units)
-static void swkbd_put(void *out, const uint8_t *arg, int32_t maxlen, const char *text) {
+// Writes text into the game's String {+0 buffer, +8 capacity} per the arg's encoding, truncated to the character limit (UTF-16 units) and to the buffer; the rest of the buffer
+// is 0. Returns the text's size in bytes with its terminating 0, 0 without a buffer (3DECKER-NX: the size the text check gets)
+static uint64_t swkbd_put(void *out, const uint8_t *arg, int32_t maxlen, const char *text) {
     uint8_t *buf; uint64_t cap; memcpy(&buf, (uint8_t *)out, 8); memcpy(&cap, (uint8_t *)out + 8, 8);
-    if (!buf || !cap) return;                                // same as the SDK: if String has no buffer, the text is not read
+    if (!buf || !cap) return 0;                              // same as the SDK: if String has no buffer, the text is not read
     memset(buf, 0, cap);
     uint16_t u16[1003]; size_t n = swkbd_u8_to_u16(text, maxlen > 0 ? (size_t)maxlen : 1002, u16, 1003);
-    if (arg[ARG_UTF8]) swkbd_u16_to_u8(u16, n, (char *)buf, cap);   // String's +8 stays the game's capacity: ReadCloseResultAndString only reads it (Pikmin 4's sdk+0x39b81c)
-    else memcpy(buf, u16, (n + 1) * 2 <= cap ? n * 2 : (cap / 2 - 1) * 2);
+    if (arg[ARG_UTF8]) return swkbd_u16_to_u8(u16, n, (char *)buf, cap) + 1;   // String's +8 stays the game's capacity: ReadCloseResultAndString only reads it (Pikmin 4's sdk+0x39b81c)
+    if (cap < 2) return 0;                                   // no room for the terminating 0
+    if ((n + 1) * 2 > cap) n = (size_t)(cap / 2 - 1);
+    memcpy(buf, u16, n * 2);
+    return (n + 1) * 2;
 }
 // The text check (SetTextCheckCallback). On hardware, when the player presses OK, the applet sends the text to the application, and the SDK's ShowKeyboard calls the game's callback
 // while the keyboard stays up (SDK 18.3.5 GetInteractiveOutStorageCallback, sdk+0x3e2740): the text in the String the game gave ShowKeyboard, its +8 set to the text's size for
 // the call; the callback writes a dialog text into the text check work buffer and returns 0 (accepted), 1 (show the dialog, the player edits again) or 2 (ask the player to
 // confirm); the applet closes only after an accepted text. STORY OF SEASONS: Grand Bazaar decides the name in its callback: the host never called it, and every name was refused
-// ("That name cannot be used", issue 292). Here the callback gets a dialog buffer of the host's
+// ("That name cannot be used", issue 292). Here the callback gets a dialog buffer of the host's.
+// 3DECKER-NX: the size is the text's with its terminating 0. The SDK hands the callback the u64 the applet put before the text, as it is, and copies only that many bytes into the
+// game's buffer without clearing it, so a text without its 0 would keep the end of a longer one refused before. Eden's applet sends (characters + 1) * 2, or bytes + 1 for UTF-8. The host
+// gave the whole buffer's 0x7D4 before: a game that takes that many characters gets the zeros after the text as characters too, which fits RAIDOU Remastered refusing every
+// name with an empty list of "characters that cannot be used" (report #3496). STORY OF SEASONS: Grand Bazaar accepted names with 0x7D4: the game to check again
 typedef uint32_t (*swkbd_tc_fn)(void *dialog, uint64_t *dialog_len, void *text);
 typedef uint32_t (*swkbd_tc_ud_fn)(void *dialog, uint64_t *dialog_len, void *text, void *user);
-static uint32_t swkbd_text_check(void *out, const uint8_t *arg, char *msg, size_t msg_cap) {
+static uint32_t swkbd_text_check(void *out, const uint8_t *arg, uint64_t size, char *msg, size_t msg_cap) {
     const swkbd_layout_t *l = &g_swkbd_layout;
     void *cb = NULL, *cb_ud = NULL, *ud = NULL;
     if (l->tc_flag < 0 || !arg[l->tc_flag]) return 0;
@@ -136,7 +144,6 @@ static uint32_t swkbd_text_check(void *out, const uint8_t *arg, char *msg, size_
     static _Alignas(8) uint8_t dialog[TC_DIALOG + 4];   // one keyboard at a time (the applet is modal)
     memset(dialog, 0, sizeof dialog); uint64_t dlen = 0;
     uint64_t cap; memcpy(&cap, (uint8_t *)out + 8, 8);
-    uint64_t size = cap < TC_DIALOG ? cap : TC_DIALOG;   // the applet sends its whole text buffer (GetRequiredStringBufferSize, 0x7D4 bytes)
     memcpy((uint8_t *)out + 8, &size, 8);
     uint32_t res = cb_ud ? ((swkbd_tc_ud_fn)cb_ud)(dialog, &dlen, out, ud) : ((swkbd_tc_fn)cb)(dialog, &dlen, out);   // guest code, on the thread that called ShowKeyboard (as on hardware)
     memcpy((uint8_t *)out + 8, &cap, 8);
@@ -189,8 +196,8 @@ Result swkbd_show(void *out, const void *arg_, swkbd_input_fn input) {
         // as well and read what its fresh allocation held (nx2android nxnative/ 41dd19d73, MIT)
         if (r <= 0) { HLE_NOTE("keyboard cancelled"); g_swkbd_numeric_max = -1; swkbd_put(out, arg, maxlen, ""); return SWKBD_RESULT_CANCELED; }
         HLE_NOTE("keyboard text given");   // 3DECKER-NX: RAIDOU (#2258, #3157) asks again after each OK; the list at the end of the log says whether the game refused the text or opened a new keyboard
-        swkbd_put(out, arg, maxlen, text);
-        uint32_t tc = swkbd_text_check(out, arg, msg, sizeof msg);
+        uint64_t size = swkbd_put(out, arg, maxlen, text);
+        uint32_t tc = swkbd_text_check(out, arg, size, msg, sizeof msg);
         if (tc == 0) break;
         if (tc == 2) { LOG("swkbd: the game's text check asks to confirm %zu bytes (\"%s\"): taken as confirmed", strlen(text), msg); break; }
         LOG("swkbd: the game's text check refused %zu bytes (result %u): \"%s\"%s", strlen(text), tc, msg, script ? "; DM_KBD cannot type another, treated as cancel" : ", asking again");
