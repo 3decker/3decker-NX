@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "1.9.4",
-   "date": "-"
+   "date": "2026-12-28"
   },
   {
    "version": "1.9.3",
@@ -4291,7 +4291,7 @@
   {
    "id": "1.9.4-segunda-pantalla-guia-lupa",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4299,16 +4299,16 @@
     "todas"
    ],
    "text": {
-    "es": "En portátiles de dos pantallas, los botones de la segunda pantalla traen dos páginas más: Guía muestra un PDF, un texto o una imagen que eliges de tu dispositivo y recuerda la página de cada juego, y Lupa muestra más grande la parte de la imagen que marques con el dedo, como un mapa. Se activa en el menú de pausa: Botones en la segunda pantalla. No está probado.",
-    "pt": "Em portáteis de duas telas, os botões da segunda tela ganham mais duas páginas: Guia mostra um PDF, um texto ou uma imagem que você escolhe do seu aparelho e lembra a página de cada jogo, e Lupa mostra maior a parte da imagem que você marcar com o dedo, como um mapa. Ative no menu de pausa: Botões na segunda tela. Não foi testado.",
-    "en": "On two-screen handhelds, the second screen's buttons have two more pages: Guide shows a PDF, a text or a picture you choose from your device and remembers the page for each game, and Magnifier shows larger the part of the picture you mark with your finger, such as a map. Turn it on in the pause menu: Buttons on the second screen. Not tested."
+    "es": "En portátiles de dos pantallas, los botones de la segunda pantalla traen dos páginas más: Guía muestra un PDF, un texto o una imagen que eliges de tu dispositivo y recuerda la página de cada juego, y Lupa muestra más grande la parte de la imagen que marques con el dedo, como un mapa. Se activa en el menú de pausa: Botones en la segunda pantalla. Lo probamos en nuestro teléfono con una segunda pantalla simulada, no en una portátil de verdad.",
+    "pt": "Em portáteis de duas telas, os botões da segunda tela ganham mais duas páginas: Guia mostra um PDF, um texto ou uma imagem que você escolhe do seu aparelho e lembra a página de cada jogo, e Lupa mostra maior a parte da imagem que você marcar com o dedo, como um mapa. Ative no menu de pausa: Botões na segunda tela. Testamos no nosso telefone com uma segunda tela simulada, não num portátil de verdade.",
+    "en": "On two-screen handhelds, the second screen's buttons have two more pages: Guide shows a PDF, a text or a picture you choose from your device and remembers the page for each game, and Magnifier shows larger the part of the picture you mark with your finger, such as a map. Turn it on in the pause menu: Buttons on the second screen. We tried it on our phone with a simulated second screen, not on a real handheld."
    },
    "area": "consolas"
   },
   {
    "id": "1.9.4-segunda-pantalla-gamecube-wii",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4316,16 +4316,16 @@
     "todas"
    ],
    "text": {
-    "es": "En portátiles de dos pantallas, los juegos de GameCube y Wii pueden mostrar en la segunda pantalla guardado rápido, carga rápida, avance rápido, menú, guía y lupa. Se activa en el menú del juego: Botones en la segunda pantalla. No está probado.",
-    "pt": "Em portáteis de duas telas, os jogos de GameCube e Wii podem mostrar na segunda tela salvamento rápido, carregamento rápido, avanço rápido, menu, guia e lupa. Ative no menu do jogo: Botões na segunda tela. Não foi testado.",
-    "en": "On two-screen handhelds, GameCube and Wii games can show quick save, quick load, fast forward, menu, guide and magnifier on the second screen. Turn it on in the in-game menu: Buttons on the second screen. Not tested."
+    "es": "En portátiles de dos pantallas, los juegos de GameCube y Wii pueden mostrar en la segunda pantalla guardado rápido, carga rápida, avance rápido, menú, guía y lupa. Se activa en el menú del juego: Botones en la segunda pantalla. Lo probamos en nuestro teléfono con una segunda pantalla simulada, no en una portátil de verdad.",
+    "pt": "Em portáteis de duas telas, os jogos de GameCube e Wii podem mostrar na segunda tela salvamento rápido, carregamento rápido, avanço rápido, menu, guia e lupa. Ative no menu do jogo: Botões na segunda tela. Testamos no nosso telefone com uma segunda tela simulada, não num portátil de verdade.",
+    "en": "On two-screen handhelds, GameCube and Wii games can show quick save, quick load, fast forward, menu, guide and magnifier on the second screen. Turn it on in the in-game menu: Buttons on the second screen. We tried it on our phone with a simulated second screen, not on a real handheld."
    },
    "area": "consolas"
   },
   {
    "id": "1.9.4-perfiles-193",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01000750246F0000",
     "0100170008728000",
@@ -4435,7 +4435,7 @@
   {
    "id": "1.9.4-perfil-zombie-army-4-dead-war",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01000BF0152FA000"
    ],
@@ -4456,7 +4456,7 @@
   {
    "id": "1.9.4-perfil-xenoblade-chronicles-2-torna-the-golden-country",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100C9F009F7A000"
    ],
@@ -4477,7 +4477,7 @@
   {
    "id": "1.9.4-perfil-valkyria-chronicles-4",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01005C600AC68000"
    ],
@@ -4495,7 +4495,7 @@
   {
    "id": "1.9.4-perfil-uncharted-waters-iv-with-power-up-kit-hd-version",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100F0E0136BE000"
    ],
@@ -4513,7 +4513,7 @@
   {
    "id": "1.9.4-perfil-the-elder-scrolls-v-skyrim",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01000A10041EA000"
    ],
@@ -4531,7 +4531,7 @@
   {
    "id": "1.9.4-perfil-teenage-mutant-ninja-turtles-shredders-revenge",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100FE701475A000"
    ],
@@ -4552,7 +4552,7 @@
   {
    "id": "1.9.4-perfil-tape-to-tape",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100D830204E0000"
    ],
@@ -4570,7 +4570,7 @@
   {
    "id": "1.9.4-perfil-super-woden-rally-edge",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010066C027434000"
    ],
@@ -4588,7 +4588,7 @@
   {
    "id": "1.9.4-perfil-splatoon-2-europe",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100F8F0000A2000"
    ],
@@ -4606,7 +4606,7 @@
   {
    "id": "1.9.4-perfil-splatoon-2",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01003BC0000A0000"
    ],
@@ -4624,7 +4624,7 @@
   {
    "id": "1.9.4-perfil-shin-sangoku-musou-7-with-moushouden-dx",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01009D600CA88000"
    ],
@@ -4642,7 +4642,7 @@
   {
    "id": "1.9.4-perfil-samurai-warriors-5",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100B28014132000"
    ],
@@ -4663,7 +4663,7 @@
   {
    "id": "1.9.4-perfil-romancing-saga-3",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100D0400D27A000"
    ],
@@ -4681,7 +4681,7 @@
   {
    "id": "1.9.4-perfil-nintendo-switch-sports",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100D2F00D5C0000"
    ],
@@ -4702,7 +4702,7 @@
   {
    "id": "1.9.4-perfil-naruto-shippuden-ultimate-ninja-storm-trilogy",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100EC800800C000"
    ],
@@ -4723,7 +4723,7 @@
   {
    "id": "1.9.4-perfil-naruto-shippuden-ultimate-ninja-storm-3-full-burst",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01006BB00800A000"
    ],
@@ -4744,7 +4744,7 @@
   {
    "id": "1.9.4-perfil-motogp-24",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010040401D564000"
    ],
@@ -4762,7 +4762,7 @@
   {
    "id": "1.9.4-perfil-motogp-20",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01001FA00FBBC000"
    ],
@@ -4780,7 +4780,7 @@
   {
    "id": "1.9.4-perfil-motogp-19",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01004B800D0E8000"
    ],
@@ -4798,7 +4798,7 @@
   {
    "id": "1.9.4-perfil-motogp-18",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100361007268000"
    ],
@@ -4816,7 +4816,7 @@
   {
    "id": "1.9.4-perfil-mario-rabbids-sparks-of-hope",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100FC60185AE000"
    ],
@@ -4834,7 +4834,7 @@
   {
    "id": "1.9.4-perfil-lunaria-virtualized-moonchild",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010020901D47E000"
    ],
@@ -4852,7 +4852,7 @@
   {
    "id": "1.9.4-perfil-lego-marvel-super-heroes-2",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01007690040A0000"
    ],
@@ -4870,7 +4870,7 @@
   {
    "id": "1.9.4-perfil-jojos-bizarre-adventure-all-star-battle-r",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010017A0128C4000"
    ],
@@ -4891,7 +4891,7 @@
   {
    "id": "1.9.4-perfil-hyperdimension-neptunia-unlimited",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01005A901EE3E000"
    ],
@@ -4909,7 +4909,7 @@
   {
    "id": "1.9.4-perfil-harvest-moon-echoes-of-teradea",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100839022642000"
    ],
@@ -4927,7 +4927,7 @@
   {
    "id": "1.9.4-perfil-grime-ii",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010003402954C000"
    ],
@@ -4945,7 +4945,7 @@
   {
    "id": "1.9.4-perfil-fifa-22-legacy-edition",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100216014472000"
    ],
@@ -4963,7 +4963,7 @@
   {
    "id": "1.9.4-perfil-dragon-ball-xenoverse-2-for-nintendo-switch",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010078D000F88000"
    ],
@@ -4984,7 +4984,7 @@
   {
    "id": "1.9.4-perfil-dr-kawashimas-brain-training-for-nintendo-switch-korea",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010062200D392000"
    ],
@@ -5002,7 +5002,7 @@
   {
    "id": "1.9.4-perfil-crysis-remastered",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100E66010ADE000"
    ],
@@ -5020,7 +5020,7 @@
   {
    "id": "1.9.4-perfil-crysis-3-remastered",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100CD3010AE2000"
    ],
@@ -5038,7 +5038,7 @@
   {
    "id": "1.9.4-perfil-crysis-2-remastered",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100582010AE0000"
    ],
@@ -5059,7 +5059,7 @@
   {
    "id": "1.9.4-perfil-cotton-fantasy",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100F67016E1E000"
    ],
@@ -5077,7 +5077,7 @@
   {
    "id": "1.9.4-perfil-biped",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010053B0117F8000"
    ],
@@ -5095,7 +5095,7 @@
   {
    "id": "1.9.4-perfil-ben-10-power-trip",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01009CD00E3AA000"
    ],
@@ -5113,7 +5113,7 @@
   {
    "id": "1.9.4-perfil-atelier-lydie-suelle-the-alchemists-and-the-mysterious-paintings-dx",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01001A5014220000"
    ],
@@ -5131,7 +5131,7 @@
   {
    "id": "1.9.4-perfil-art-of-balance",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01008EC006BE2000"
    ],
@@ -5149,7 +5149,7 @@
   {
    "id": "1.9.4-perfil-abzu",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100C1300BBC6000"
    ],
@@ -5167,7 +5167,7 @@
   {
    "id": "1.9.4-luigi-2-driver-mali",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010048701995E000"
    ],
@@ -5189,7 +5189,7 @@
   {
    "id": "1.9.4-graficos-de-otros-jugadores-194",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01000BF0152FA000",
     "01000D20140F0000",
@@ -5237,7 +5237,7 @@
   {
    "id": "1.9.4-biomutant-mali-congelaciones",
    "version": "1.9.4",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01004BA017CD6000"
    ],
@@ -5255,6 +5255,23 @@
     2955,
     2569
    ]
+  },
+  {
+   "id": "1.9.4-3ds-despertar",
+   "version": "1.9.4",
+   "date": "2026-12-28",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En portátiles de dos pantallas, un juego de 3DS ya no debería cerrarse cuando el aparato despierta. No lo hemos podido probar.",
+    "pt": "Em portáteis de duas telas, um jogo de 3DS não deve mais fechar quando o aparelho acorda. Não pudemos testar.",
+    "en": "On two-screen handhelds, a 3DS game should no longer close when the device wakes up. We could not test it."
+   },
+   "area": "consolas"
   },
   {
    "id": "1.9.3-wiiu-tocar-gamepad",

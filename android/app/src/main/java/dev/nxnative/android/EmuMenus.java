@@ -187,6 +187,8 @@ final class EmuMenus {
         private View menuButton(ViewGroup list, String text) {
             View b = a.getLayoutInflater().inflate(button, list, false);   // the activity's inflater: Dolphin's Material button, as its menu's
             if (b instanceof TextView) ((TextView) b).setText(text);
+            ViewGroup.LayoutParams lp = b.getLayoutParams();
+            if (lp != null && lp.height > 0) { b.setMinimumHeight(lp.height); lp.height = ViewGroup.LayoutParams.WRAP_CONTENT; }   // a line of two rows (Hide the buttons on the second screen) is not cut
             return b;
         }
 

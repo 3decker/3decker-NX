@@ -6443,3 +6443,21 @@ Quick load	Carregamento rápido
 Tap again to load	Toque de novo para carregar
 There is no quick save yet.	Ainda não há um salvamento rápido.
 Save states are off: turn them on in this emulator's settings.	Os estados salvos estão desativados: ative-os nas configurações deste emulador.
+Host command overflow	Comandos na memória do celular
+Keeps static command slots in host memory when they outgrow their buffer instead of jumping into a per-frame ring. Restart the game to apply.	Guarda as listas de desenho que não cabem no lugar delas na memória do celular, para não se perderem. Reinicie o jogo para aplicar.
+Skip cutscenes	Pular as cenas de vídeo
+Skip every cutscene video, intro and story, straight to its level. The story continues at each cutscene's end	Pula todos os vídeos, os de início e os da história, e vai direto para a fase. A história continua onde cada cena termina
+Force 1080p	Forçar 1080p
+Renders at 1920x1080 instead of the game's 1280x720, in Docked and Handheld. Sharper, at about 60% more GPU time. Switch default: 1280x720	Desenha em 1920x1080 em vez dos 1280x720 do jogo, no modo TV e portátil. Mais nítido, com cerca de 60% mais trabalho para o chip gráfico. No Switch: 1280x720
+Start the SDK first	Iniciar primeiro o SDK
+Runs module constructors from sdk to main so SDK globals such as std::cout are initialized before main's constructors run.	Inicia primeiro as partes do sistema e depois o jogo, que precisa delas prontas para começar.
+Faster large textures (Mali)	Texturas grandes mais rápidas (Mali)
+Redoes only the part of a large texture that changes, so new areas should not freeze the game. Only on phones with a Mali graphics chip. Untested. Turn it off if textures look wrong.	Refaz só a parte de uma textura grande que muda, para que áreas novas não congelem o jogo. Só em celulares com gráficos Mali. Não testado. Desligue se as texturas ficarem erradas.
+Local network stand-in	Rede local simulada
+Lets the game's own threads talk through the network functions inside the phone, which its missions need to finish loading. Restart the game to apply.	Deixa o jogo falar consigo mesmo pela rede dentro do celular; as missões precisam disso para terminar de carregar. Reinicie o jogo para aplicar.
+Lobby & ocean speed fix	Saguão e oceano mais rápidos
+Skips per-draw RW storage buffer write tracking and full-range virtual-pool scans in the Main Lobby (3 fps -> 30 fps). Restart the game to apply.	Remove verificações repetidas em cada desenho que travavam o saguão principal (de 3 para 30 fps, segundo o autor). Reinicie o jogo para aplicar.
+Shared textures fix	Correção de texturas compartilhadas
+Reads a texture that shares its memory with a longer one from the same image, so blank textures get their picture. Restart the game to apply.	Lê direito as texturas que dividem memória com outra, para que as que saíam vazias tenham sua imagem. Reinicie o jogo para aplicar.
+Mission start fix	Correção do início da missão
+Clears the GPU's low-resolution depth buffer in full, so the first mission does not stop the game. Turnip only. Restart the game to apply.	Limpa por completo uma memória auxiliar do chip gráfico, para que a primeira missão não pare o jogo. Só com Turnip. Reinicie o jogo para aplicar.

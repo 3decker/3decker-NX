@@ -6777,7 +6777,7 @@ static void mali_bc_alias_ordered_locked(VkCommandBuffer cb, const bc_ent *ent, 
 }
 
 // The blocks written into src decoded on the CPU into dst's uncompressed image. 3DECKER-NX: only the rectangles the game wrote (ent, as the native BC path above and
-// vk_android copy them; DM_VK_MALI_BC_RECTS=0: the whole image each time, as before 1.9.4). Biomutant's virtual texture atlas (5712x5712, 42 tiles of 136 pixels a side) was
+// vk_android copy them) with DM_VK_MALI_BC_RECTS=1, on in Biomutant only until a Mali phone has run it; without it the whole image each time, as before 1.9.4). Biomutant's virtual texture atlas (5712x5712, 42 tiles of 136 pixels a side) was
 // read back and decoded whole, about 10 s, for each batch of tiles
 static void mali_bc_alias_sync_locked(VkCommandBuffer cb, const bc_ent *ent, vka_img *dst) {
     vka_img *src = ent->im;
@@ -6786,7 +6786,7 @@ static void mali_bc_alias_sync_locked(VkCommandBuffer cb, const bc_ent *ent, vka
     if (!dst_bpb || !dst_bpp) return;
     VkBufferImageCopy creg[BC_RECTS]; uint32_t nreg = 0; uint64_t total = 0;
     vka_bc_rect px[BC_RECTS];   // each region's pixels in dst (creg: its blocks in src)
-    int part = !ent->full && ent->nrect && VKA_ENV("DM_VK_MALI_BC_RECTS", 1);
+    int part = !ent->full && ent->nrect && VKA_ENV("DM_VK_MALI_BC_RECTS", 0);
     for (uint32_t k = 0; k < (part ? ent->nrect : src->levels) && nreg < BC_RECTS; k++) {
         uint32_t lv = part ? ent->r[k].lv : k, l0 = part ? ent->r[k].l0 : 0, nl = part ? ent->r[k].nl : src->layers;
         if (lv >= src->levels || lv >= dst->levels || !nl || l0 >= src->layers || nl > src->layers - l0) continue;

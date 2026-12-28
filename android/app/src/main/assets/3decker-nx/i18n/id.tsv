@@ -6529,3 +6529,21 @@ Quick load	Muat cepat
 Tap again to load	Ketuk lagi untuk memuat
 There is no quick save yet.	Belum ada simpanan cepat.
 Save states are off: turn them on in this emulator's settings.	Save state sedang mati: nyalakan di pengaturan emulator ini.
+Host command overflow	Perintah di memori HP
+Keeps static command slots in host memory when they outgrow their buffer instead of jumping into a per-frame ring. Restart the game to apply.	Menyimpan daftar gambar yang tidak muat di memori HP agar tidak hilang. Mulai ulang game untuk menerapkan.
+Skip cutscenes	Lewati video cerita
+Skip every cutscene video, intro and story, straight to its level. The story continues at each cutscene's end	Melewati semua video, pembuka dan cerita, langsung ke levelnya. Cerita berlanjut dari akhir tiap adegan
+Force 1080p	Paksa 1080p
+Renders at 1920x1080 instead of the game's 1280x720, in Docked and Handheld. Sharper, at about 60% more GPU time. Switch default: 1280x720	Menggambar di 1920x1080, bukan 1280x720 bawaan game, di mode TV dan genggam. Lebih tajam, dengan kerja GPU sekitar 60% lebih banyak. Di Switch: 1280x720
+Start the SDK first	Mulai SDK lebih dulu
+Runs module constructors from sdk to main so SDK globals such as std::cout are initialized before main's constructors run.	Menjalankan bagian sistem lebih dulu, lalu game yang membutuhkannya agar bisa mulai.
+Faster large textures (Mali)	Tekstur besar lebih cepat (Mali)
+Redoes only the part of a large texture that changes, so new areas should not freeze the game. Only on phones with a Mali graphics chip. Untested. Turn it off if textures look wrong.	Membuat ulang hanya bagian tekstur besar yang berubah, agar area baru tidak membekukan game. Hanya di HP dengan chip grafis Mali. Belum diuji. Matikan jika tekstur terlihat salah.
+Local network stand-in	Pengganti jaringan lokal
+Lets the game's own threads talk through the network functions inside the phone, which its missions need to finish loading. Restart the game to apply.	Membiarkan game berkomunikasi dengan dirinya sendiri lewat jaringan di dalam HP; misinya membutuhkan ini agar selesai dimuat. Mulai ulang game untuk menerapkan.
+Lobby & ocean speed fix	Lobi dan laut lebih cepat
+Skips per-draw RW storage buffer write tracking and full-range virtual-pool scans in the Main Lobby (3 fps -> 30 fps). Restart the game to apply.	Menghapus pemeriksaan berulang di tiap gambar yang memperlambat lobi utama (dari 3 ke 30 fps, menurut pembuatnya). Mulai ulang game untuk menerapkan.
+Shared textures fix	Perbaikan tekstur bersama
+Reads a texture that shares its memory with a longer one from the same image, so blank textures get their picture. Restart the game to apply.	Membaca dengan benar tekstur yang berbagi memori dengan tekstur lain, agar yang kosong mendapat gambarnya. Mulai ulang game untuk menerapkan.
+Mission start fix	Perbaikan awal misi
+Clears the GPU's low-resolution depth buffer in full, so the first mission does not stop the game. Turnip only. Restart the game to apply.	Membersihkan penuh memori bantu chip grafis, agar misi pertama tidak menghentikan game. Hanya dengan Turnip. Mulai ulang game untuk menerapkan.

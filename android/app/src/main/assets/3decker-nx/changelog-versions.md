@@ -1,5 +1,30 @@
 # Changelog de 3decker-NX
 
+## 1.9.4 (2026-12-28)
+
+**Resumen:** 117 juegos más para probar, y una guía y una lupa en la segunda pantalla de las consolas portátiles que la tienen.
+
+### Juegos nuevos en la lista (ninguno probado por nosotros)
+- Entre otros: **The Elder Scrolls V: Skyrim, Splatoon 2, Nintendo Switch Sports, Mario + Rabbids Sparks of Hope, Xenoblade Chronicles 2: Torna, DRAGON BALL XENOVERSE 2, TMNT: Shredder's Revenge, FIFA 22 y Crysis** 1, 2 y 3.
+- Colecciones que antes no se podían preparar: **METAL GEAR SOLID, Assassin's Creed The Ezio Collection, Baten Kaitos, CHRONO CROSS, XCOM 2** y 16 juegos de Neo Geo, como Metal Slug y The King of Fighters.
+- Cada uno pide una versión exacta: la página del juego dice cuál. Splatoon 2 y FIFA 22 son solo sin conexión.
+- Algunos juegos se abren una vez mientras se preparan, para sacar sus gráficos. Es normal.
+
+### Consolas portátiles de dos pantallas (en prueba)
+- **Guía:** un PDF, un texto o una imagen tuya en la segunda pantalla mientras juegas. Recuerda la página de cada juego.
+- **Lupa:** marca con el dedo una parte de la imagen, como un mapa, y se ve más grande.
+- **GameCube y Wii** también tienen ya los botones de la segunda pantalla: guardar y cargar rápido, avance rápido y menú.
+- Lo probamos en nuestro teléfono con una segunda pantalla simulada, no en una consola de verdad.
+- **3DS:** un juego ya no debería cerrarse cuando la consola despierta. No lo hemos podido probar.
+
+### En prueba
+- **Biomutant en Mali:** debería dejar de congelarse varios segundos al llegar a zonas nuevas.
+- **Luigi's Mansion 2 HD en Mali:** una opción nueva, Protección contra cierres del driver, para teléfonos donde siempre se cierra en el mismo sitio.
+- **Menos pausas en 34 juegos:** la app prepara de antemano gráficos que otros jugadores ya encontraron. El primer inicio puede tardar un poco más.
+
+### Qué hacer al actualizar
+- Instala el APK encima de la versión que tienes. Tus juegos preparados y tus partidas se mantienen, y no hay que preparar nada otra vez.
+
 ## 1.9.3 (2026-12-28)
 
 **Resumen:** juegos de PSP (de prueba), la app en indonesio, 3DS con menos trabajo, retoques de imagen opcionales y 76 juegos más para probar.

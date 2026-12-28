@@ -39,3 +39,7 @@ An Unreal title: `nninitStartup` reserves a 62 GB address region and its allocat
 ## Saves
 
 - A save copied by hand onto the phone gets the wrong owner: the game then reports "user not logged in" with `errno=13`. Copy as the app (`run-as` with `cat` on stdin) and check each file with `cmp`.
+
+## Mali: large textures decoded whole (reports 2955, 2569)
+
+On a Mali phone the CPU decodes the game's block-compressed textures. Its virtual texture atlas (5712x5712, tiles of 136 pixels a side) was decoded whole, about 10 s, for each batch of new tiles: a freeze of 21 s in one frame. The option **Faster large textures (Mali)** (`DM_VK_MALI_BC_RECTS`, on by default for this game) decodes only the tiles the game wrote. **Not run on a phone.** The log line `bc alias sync (Mali decode)` says how much was decoded and how long it took.
