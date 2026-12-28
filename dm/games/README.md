@@ -869,6 +869,11 @@ One row per profile; the notes are each profile's `README.md`.
 | [Deathsmiles I・II](01009120119B4000/README.md) | `01009120119B4000` | 1.0.5 | 11.4.3 | CAVE (launcher, Deathsmiles I, Deathsmiles II), GLSLC, NintendoSDK_movie; profile from nxnative, untested here | NVN |
 | [Fate/EXTELLA](010053E002EA2000/README.md) | `010053E002EA2000` | 1.0.0 | 0.12.17 | Marvelous engine; profile from nxnative, untested here | NVN |
 | [Infernax](01007E401190C000/README.md) | `01007E401190C000` | org.nx2a.infernax | ? | engine not named by its author; profile from nx2android, untested here | NVN |
+| [METAL GEAR SOLID 2: Sons of Liberty - Master Collection Version](0100A4301AA0C000/README.md) | `0100A4301AA0C000` | 2.1.0 | ? | Collection menu and native MGS2 gameplay; profile from nxnative, untested here | NVN |
+| [NAMCO MUSEUM](010002F001220000/README.md) | `010002F001220000` | 1.0.2 | 3.5.3 | Unity IL2CPP, NintendoSDK_movie; profile from nxnative, untested here | NVN |
+| [Neon Abyss](0100BAB01113A000/README.md) | `0100BAB01113A000` | 1.0.7 | 10.4.1 | Unity 2018.4.31f1 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
+| [Neon Abyss 2](010052002641E000/README.md) | `010052002641E000` | 1.0.2 | 21.4.7 | Unity 6000.0.73f1 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
+| [コットンリブート ハイテンション！](010050001F7E4000/README.md) | `010050001F7E4000` | 1.0.6 | 19.3.9 | Custom 2D engine, GLSLC, NintendoSDK_movie; profile from nxnative, untested here | NVN |
 
 ## Keys
 

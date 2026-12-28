@@ -1026,6 +1026,11 @@ EXPECTED = {
     '01009120119B4000': ('Deathsmiles I・II', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '010053E002EA2000': ('Fate/EXTELLA', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '01007E401190C000': ('Infernax', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100A4301AA0C000': ('METAL GEAR SOLID 2: Sons of Liberty - Master Collection Version', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010002F001220000': ('NAMCO MUSEUM', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100BAB01113A000': ('Neon Abyss', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010052002641E000': ('Neon Abyss 2', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010050001F7E4000': ('コットンリブート ハイテンション！', 'target', '-', 'own', 'own', 'own', '60', '-'),
 }
 
 if __name__ == '__main__':

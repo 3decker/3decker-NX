@@ -625,6 +625,11 @@ Only run on a Mac (Switch 1):
 | Cotton Reboot! | `01005E8013CD8000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (aef47178, by BalkrishanSingh; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072) |
 | Deathsmiles I・II | `01009120119B4000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (7c03533d, by BalkrishanSingh; MIT), not tested yet in this app and never run on Android; update 1.0.5 (v327680) |
 | Fate/EXTELLA | `010053E002EA2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (7af45ea4, by widmonstertony; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0) |
+| METAL GEAR SOLID 2: Sons of Liberty - Master Collection Version | `0100A4301AA0C000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (f26d60b5, by H3li03; MIT), not tested yet in this app and never run on Android; update 2.1.0 (v720896) |
+| NAMCO MUSEUM | `010002F001220000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (a8ad9363, by ishtiaq156; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072) |
+| Neon Abyss | `0100BAB01113A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (93e331e5, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.7 (v458752) |
+| Neon Abyss 2 | `010052002641E000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (fbb96e59, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072) |
+| コットンリブート ハイテンション！ | `010050001F7E4000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (8eb27fea, by BalkrishanSingh; MIT), not tested yet in this app and never run on Android; update 1.0.6 (v393216) |
 
 <a id="games-183-s2"></a>
 Only run on a Mac (Switch 2):
@@ -637,6 +642,7 @@ Only run on a Mac (Switch 2):
 | TRUXTON EXTREME | `0400E5502720C000` | Profile from [hidayat077/Polar](https://github.com/hidayat077/Polar) (80e39dfe, by hidayat077; MIT), not tested yet in this app; base version 1.0.3 (v0) |
 | BRIGANDINE ABYSS | `040010002804A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b96681a7, by FifteenPen; MIT), not tested yet in this app and never run on Android; base version 1.0.2 (v0) |
 | Back to the Dawn | `040055202608A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (6a174487, by seedds; MIT), not tested yet in this app and never run on Android; update 2.0.0.33-RC (v524288) |
+| Super Meat Boy 3D | `040062C02722A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (cd3a7111, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.5.3 (v0) |
 
 <a id="games-182"></a>
 **Switch 1 games new in 1.8.2.** The first list comes from an open project of build kits for Android, where the author of each kit played the game in another app. The second comes from [nxnative](https://github.com/seedds/nxnative) (an iPhone and Mac project, MIT), where they ran on a Mac only: preparing those takes longer than usual, because the app first reads the whole game to find its shaders. None has run with this app yet: tell us how they go with **Report this game** in the app.

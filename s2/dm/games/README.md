@@ -246,6 +246,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [TRUXTON EXTREME](0400E5502720C000/README.md) | `0400E5502720C000` | 1.0.3 (Switch 2; from Polar, untested here) | 20 (Ounce) (Ounce) | Unity 6000.3.7f1 IL2CPP | NVN2 |
 | [BRIGANDINE ABYSS](040010002804A000/README.md) | `040010002804A000` | 1.0.2 (Switch 2; from nxnative, untested here) | 20.5.28 (Ounce) (Ounce) | Unreal Engine 5.5, Bink | NVN2 |
 | [Back to the Dawn](040055202608A000/README.md) | `040055202608A000` | 2.0.0.33-RC (Switch 2; from nxnative, untested here) | 20.5.21 (Ounce) (Ounce) | Unity 6000.0.61f1 IL2CPP, FMOD | NVN2 |
+| [Super Meat Boy 3D](040062C02722A000/README.md) | `040062C02722A000` | 1.5.3 (Switch 2; from nxnative, untested here) | 20.5.21 (Ounce) (Ounce) | Unreal Engine 5.6.1, FMOD 2.03.09, Bink 2, NintendoSDK_movie | NVN2 |
 
 ## Keys
 

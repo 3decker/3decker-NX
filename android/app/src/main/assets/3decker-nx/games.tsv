@@ -364,6 +364,7 @@ id	console	name	versions	status	why
 010038E016264000	Switch 1	MEGAMAN BATTLE NETWORK LEGACY COLLECTION Vol.1	1.0.2	untested	readme
 0100734016266000	Switch 1	MEGAMAN BATTLE NETWORK LEGACY COLLECTION Vol.2	1.0.3	untested	readme
 010012301932A000	Switch 1	Melatonin	v720896	profile	
+0100A4301AA0C000	Switch 1	METAL GEAR SOLID 2: Sons of Liberty - Master Collection Version	2.1.0	untested	readme
 0100D0B01C4F4002	Switch 1	METAL GEAR SOLID 4: Guns of the Patriots	v0 1.4.1	untested	readme
 0100D4900E82C000	Switch 1	Metro 2033 Redux	1.0.0	untested	readme
 010093801237C000	Switch 1	Metroid Dread	2.1.0	profile	
@@ -401,6 +402,7 @@ id	console	name	versions	status	why
 010019801C616000	Switch 1	My Nonogram Waifu: Forbidden Love	1.0	untested	readme
 0100B63016916000	Switch 1	My Time at Sandrock	1.4.2.0	profile	
 010040601FFDE000	Switch 1	MySims	v327680 1.0.0	untested	readme
+010002F001220000	Switch 1	NAMCO MUSEUM	1.0.2	untested	readme
 010084E010E18000	Switch 1	NAMCO MUSEUM ARCHIVES Vol 1	1.0.3	untested	readme
 0100BCE010E1A000	Switch 1	NAMCO MUSEUM ARCHIVES Vol 2	1.0.0	untested	readme
 01005A20190A6000	Switch 1	NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS	1.70 1.7.1	profile	
@@ -410,6 +412,8 @@ id	console	name	versions	status	why
 0100CBF022E18000	Switch 1	NBA 2K26	1.03 1.10	profile	
 010029B0118E8000	Switch 1	Need For Speed™ Hot Pursuit Remastered	1.0.3	profile	
 010043B013C5C000	Switch 1	NEO: The World Ends with You	1.03	profile	
+0100BAB01113A000	Switch 1	Neon Abyss	1.0.7	untested	readme
+010052002641E000	Switch 1	Neon Abyss 2	1.0.2	untested	readme
 0100B9201406A000	Switch 1	Neon White	1.0.2	untested	readme
 01008D0016AF4000	Switch 1	Neptunia x SENRAN KAGURA: Ninja Wars	1.0.0	untested	readme
 01001D301B83A000	Switch 1	Neva	1.3.4	untested	readme
@@ -798,6 +802,7 @@ id	console	name	versions	status	why
 0100BAC01E57E000	Switch 1	Ys X: Nordics	1.0.3	experimental	bring-up
 01006BE029808000	Switch 1	ZENONIA 1	1.1.1	untested	readme
 0100276009872000	Switch 1	ŌKAMI HD	1.0.0	tested	history
+010050001F7E4000	Switch 1	コットンリブート ハイテンション！	1.0.6	untested	readme
 040055202608A000	Switch 2	Back to the Dawn	v524288	experimental	bring-up
 0400DC401FCE6000	Switch 2	Bravely Default Flying Fairy HD Remaster	v131072	experimental	bring-up
 040010002804A000	Switch 2	BRIGANDINE ABYSS	1.0.2	experimental	bring-up
@@ -839,6 +844,7 @@ id	console	name	versions	status	why
 040015100B514001	Switch 2	Super Mario Bros. Wonder - Nintendo Switch 2 Edition	1.2.1	tested	history
 0400000000010000	Switch 2	Super Mario Odyssey - Nintendo Switch 2 Edition	1.4.1	experimental	bring-up
 0400965017338001	Switch 2	Super Mario Party Jamboree - Nintendo Switch 2 Edition + Jamboree TV	2.3.0	experimental	bring-up
+040062C02722A000	Switch 2	Super Meat Boy 3D	1.5.3	experimental	bring-up
 0400B6302227E000	Switch 2	The Adventures of Elliot: The Millennium Tales	v196608	experimental	bring-up
 0400A71024D16000	Switch 2	The Elder Scrolls IV: Oblivion Remastered	0.1	experimental	bring-up
 04008C6024BB4000	Switch 2	The Elder Scrolls V: Skyrim Anniversary Edition	1.7.86.0	experimental	bring-up
