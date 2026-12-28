@@ -171,6 +171,30 @@ uint32_t a32_mem_largest_joined(a32_gap *f, int n) {
     return best;
 }
 
+uint32_t a32_mem_largest_after(const a32_gap *f, int n, a32_gap page, int first, const uint32_t *sizes, int m) {
+    a32_gap g[A32_AFTER_MAX + 1];
+    if (n < 1 || n + m > A32_AFTER_MAX) return 0;
+    memcpy(g, f, (size_t)n * sizeof *g);
+    if (first) {   /* the page given back first: one range with those that touch it */
+        g[n++] = page; qsort(g, (size_t)n, sizeof *g, by_lo);
+        int k = 0;
+        for (int i = 1; i < n; i++) if (g[i].lo <= g[k].hi) { if (g[i].hi > g[k].hi) g[k].hi = g[i].hi; } else g[++k] = g[i];
+        n = k + 1;
+    }
+    for (int j = 0; j < m; j++) {   /* as a32_mem_reserve: the smallest range it fits in, the highest of equal ones */
+        int at = -1; uint32_t a = 0;
+        for (int i = 0; i < n; i++) {
+            uint64_t lo = ((uint64_t)g[i].lo + 0xFFFFu) & ~0xFFFFull; uint32_t sz = g[i].hi - g[i].lo;
+            if (lo + sizes[j] > g[i].hi) continue;
+            if (at < 0 || sz < g[at].hi - g[at].lo || (sz == g[at].hi - g[at].lo && g[i].lo > g[at].lo)) { at = i; a = (uint32_t)lo; }
+        }
+        if (at < 0) return 0;
+        g[n++] = (a32_gap){a + sizes[j], g[at].hi}; g[at].hi = a;
+    }
+    if (!first) g[n++] = page;
+    return a32_mem_largest_joined(g, n);
+}
+
 uint32_t a32_mem_reserve(uint32_t size, uint32_t align) {
     if (!size || !align || (align & (align - 1))) return 0;
     for (int tries = 0; tries < 8; tries++) {   /* another thread may map into a range between reading maps and mmap */

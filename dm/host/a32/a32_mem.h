@@ -29,6 +29,11 @@ int a32_mem_region_tail(uint32_t keep, uint32_t *lo, uint32_t *hi, const char **
 int a32_mem_give_back(uint32_t lo, uint32_t hi);   /* unmaps it; 1 on success */
 /* the largest range left when the n free ranges of f (any order; changed) are joined where they touch: what the largest free range would be with others given back too */
 uint32_t a32_mem_largest_joined(a32_gap *f, int n);
+/* 3DECKER-NX: what the largest free range would be once m blocks of sizes[] (64 KB aligned) are reserved as a32_mem_reserve does, with page (the runtime's sentinel page, not free
+   in f) given back before them (first) or after them. A block put right behind the page before it is given back cuts the range in two for good. 0: one does not fit, or
+   n + m > A32_AFTER_MAX. Changes nothing */
+enum { A32_AFTER_MAX = 260 };
+uint32_t a32_mem_largest_after(const a32_gap *f, int n, a32_gap page, int first, const uint32_t *sizes, int m);
 int a32_mem_has_sentinel(void);   /* the runtime's page of a32_mem_drop_sentinel is there */
 /* 3DECKER-NX: how many bytes of [lo, lo + size) were ever touched: pages in memory or swapped out (/proc/self/pagemap bits 63 and 62; *how 1), or without pagemap only
    the pages in memory (mincore; *how 0). For DM_A32_HEAP_LOG: how much of each of a game's heaps it used */

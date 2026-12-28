@@ -893,16 +893,30 @@ static int region_tail_early(void) {
     LOG("a32: the unused end of Android's region space given back (%#x-%#x, %u MB): the largest free range %u MB instead of %u MB", lo, hi, (hi - lo) >> 20, now >> 20, was >> 20);
     return joined;
 }
+/* 3DECKER-NX: the runtime's sentinel page is given back after the two blocks below are reserved. Where the piece behind it (325 MB) is the smallest range with room for the 16 MB,
+   they went right behind the page and cut the largest range in two for good (reports 3376, 3377: 906 MB instead of 1,230 MB). The page is given back before them only when the
+   heap region would be short (below HEAP_ENOUGH) and gets larger by it; every other phone keeps its layout. 1: given back here */
+enum { BRIDGE_SIZE = 0x10000, PROXIES_SIZE = 0x1000000 };
+static int sentinel_early(void) {
+    static const uint32_t k_blocks[] = {BRIDGE_SIZE, PROXIES_SIZE};
+    if (!a32_mem_has_sentinel()) return 0;
+    a32_gap g[256], page = {A32_ART_SENTINEL, A32_ART_SENTINEL + (uint32_t)sysconf(_SC_PAGESIZE)}; int n = a32_mem_gaps(g, 256);
+    uint32_t was = a32_mem_largest_after(g, n, page, 0, k_blocks, 2), now = a32_mem_largest_after(g, n, page, 1, k_blocks, 2);
+    if (!was || was >= HEAP_ENOUGH || now <= was || !a32_mem_drop_sentinel()) return 0;
+    LOG("a32: Android's sentinel page given back before the host's own blocks: the largest free range %u MB instead of %u MB", now >> 20, was >> 20);
+    return 1;
+}
 void a32_app_preload(const char *dir, const char **names, int n) {
     dm_set_module_dir(dir);   /* the pack: its shader library (vka_shader.c) and the rewriter's tables are read there */
     where_start();
     a32_low_init(&g_low, (uint32_t)sysconf(_SC_PAGESIZE), 4u << 20, low_reserve, low_heap_top);
     int early = region_tail_early();   /* before anything of ours is put below 4 GB: the smallest range that fits could be the one that is about to grow */
-    g_rt.bridge_lo = a32_mem_reserve(0x10000, 0x10000);
+    if (!early) early = sentinel_early();
+    g_rt.bridge_lo = a32_mem_reserve(BRIDGE_SIZE, 0x10000);
     if (!g_rt.bridge_lo) die("a32: no room below 4 GB for the bridge page");
     g_rt.bridge_hi = g_rt.bridge_lo + 0xFFF0; g_rt.stop_pc = g_rt.bridge_lo + 0xFFF0;
-    uint32_t proxies = a32_mem_reserve(0x1000000, 0x10000);   /* stand-ins for host objects above 4 GB (a32_bridge.h), never accessible */
-    if (!proxies || a32_proxy_init(proxies, 0x1000000)) die("a32: no room below 4 GB for the host objects' stand-ins");
+    uint32_t proxies = a32_mem_reserve(PROXIES_SIZE, 0x10000);   /* stand-ins for host objects above 4 GB (a32_bridge.h), never accessible */
+    if (!proxies || a32_proxy_init(proxies, PROXIES_SIZE)) die("a32: no room below 4 GB for the host objects' stand-ins");
     int joined = a32_mem_drop_sentinel() || early;   // first: the heap takes the range on both sides of it (1,249 MB of it lay before the page on an AYN Thor, 325 MB behind it)
     static a32_gap gap[256]; int ng = a32_mem_gaps(gap, 256); uint32_t los = 0; char los_why[1024] = "";
     /* Less than the heap New Super Mario Bros. U Deluxe needs (more than 1,604 MB; Luigi's Mansion 2 HD more than 1,664 MB): the unused end of ART's large object space below it.
