@@ -3648,6 +3648,40 @@
    "area": "app"
   },
   {
+   "id": "1.9.3-3ds-velocidad",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos de 3DS deberían ir más rápido: el chip gráfico dibuja lo mismo con menos trabajo. Si un juego muestra algo mal, se apaga en Ajustes de 3DS, Velocidad, Dibujo más rápido. La primera vez que abras cada juego puede tardar un poco más, y tus partidas y estados guardados siguen sirviendo.",
+    "pt": "Os jogos de 3DS devem rodar mais rápido: o chip gráfico desenha o mesmo com menos trabalho. Se um jogo mostrar algo errado, desligue em Configurações do 3DS, Velocidade, Desenho mais rápido. A primeira vez que você abrir cada jogo pode demorar um pouco mais, e seus saves e estados salvos continuam servindo.",
+    "en": "3DS games should run faster: the graphics chip draws the same with less work. If a game shows something wrong, turn it off in the 3DS settings, Speed, Faster drawing. The first time you open each game may take a little longer, and your saves and saved states still work."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "1.9.3-3ds-pagina-velocidad",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los ajustes de 3DS tienen una página nueva, Velocidad, para todos los juegos o para uno solo: preparar los efectos en segundo plano, no dibujar el ojo derecho y cuatro opciones en prueba que vienen apagadas.",
+    "pt": "As configurações do 3DS têm uma página nova, Velocidade, para todos os jogos ou para um só: preparar os efeitos em segundo plano, não desenhar o olho direito e quatro opções em teste que vêm desligadas.",
+    "en": "The 3DS settings have a new page, Speed, for every game or for a single one: preparing effects in the background, not drawing the right eye, and four options being tried that start turned off."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "1.9.2-xenoblade-x-cielo",
    "version": "1.9.2",
    "date": "2026-12-28",
