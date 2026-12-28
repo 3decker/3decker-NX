@@ -26,6 +26,10 @@ With the truck stationary in the Watchtower tutorial on the M6 Mac, the 1.0.42 d
 - [Single-stage programs paired with a cover](../../../peanuts-docs/reference/shaders.md#single-stage-programs-paired-with-a-cover)
 - [A present interval that is the game's only limit](https://github.com/seedds/nxnative/blob/main/docs/reference/frame-rate.md#a-present-interval-that-is-the-games-only-limit-in-display-mode)
 
+## 3decker-NX: the crash at the start (open)
+
+Seven reports (#2800, #3285, #3287, #3303, #3333, #3347, #3388) end in one crash at the start, right after the first GPU submission: `pc=main+0x1a85b68`, `lr=main+0x1a85b30`, a read of address 0. The same place with Turnip T31v2, R4-patched and R7 and with Qualcomm's own driver, so it is not the driver, and the heap request is granted. The last NVN call before it is `nvnCommandBufferIsRecording`, which answers 0 for a list already closed. Which pointer is null is not known, so nothing is changed for it. The crash report's line [`null from:`](../../../peanuts-docs/reference/threads.md#a-crash-on-a-null-pointer-does-not-say-which-pointer) names it from 2.0.2 on: look for it in the next report.
+
 ## Open
 
 - Later gameplay, save resumption and the base release await validation.
