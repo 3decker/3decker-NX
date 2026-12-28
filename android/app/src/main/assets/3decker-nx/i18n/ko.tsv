@@ -6081,6 +6081,8 @@ the game is changing the files it keeps in memory	게임이 메모리에 보관�
 this game makes code while it runs, and that cannot be saved yet	이 게임은 실행 중에 코드를 만드는데, 아직 저장할 수 없어요
 the sound did not stop	소리가 멈추지 않았어요
 the GPU did not finish	GPU가 끝나지 않았어요
+the graphics chip wrote memory the app could not follow, and that cannot be saved yet	그래픽 칩이 앱이 추적할 수 없는 메모리에 썼는데, 아직 저장할 수 없어요
+the graphics chip's memory could not be read	그래픽 칩의 메모리를 읽을 수 없었어요
 save states are off: turn them on in the settings and start the game again	상태 저장이 꺼져 있어요: 설정에서 켜고 게임을 다시 시작하세요
 this game runs with a code mod, and that cannot be saved yet	이 게임은 코드 MOD를 쓰는 중이라 아직 저장할 수 없어요
 this game draws with Vulkan by itself, and that cannot be saved yet	이 게임은 자체 Vulkan으로 그려 아직 저장할 수 없어요

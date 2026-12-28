@@ -47,15 +47,25 @@ final class SaveStates {
     private static boolean busy;                                          // UI thread: a state is being written or read
     private static final List<Integer> later = new ArrayList<>();         // the screen's events that came meanwhile
 
-    /** Whether this build has them (the standard and Legacy ones: CMake NX_SAVESTATES) and the player turned them on for this game */
-    static boolean available() { return BuildConfig.NX_GENERIC_HOST && !"mali".equals(BuildConfig.NX_FLAVOR); }
-    static boolean on(Context c, String titleId) { return available() && Prefs.saveStates(c, titleId) && !Pack.guestVulkan(titleId); }
+    /** Whether this app has them (the standard and Legacy ones; the Mali one only for a developer, below) and the player turned them on for this game */
+    static boolean available(Context c) { return BuildConfig.NX_GENERIC_HOST && (!"mali".equals(BuildConfig.NX_FLAVOR) || developer(c)); }
+    static boolean on(Context c, String titleId) { return available(c) && Prefs.saveStates(c, titleId) && !Pack.guestVulkan(titleId); }
+
+    /** The Mali app carries them, but nobody has tried them on a phone with its engine: they stay hidden there unless env.txt in the app's folder has the line DM_MALI_SAVESTATES=1 (off by default; no screen offers it) */
+    private static boolean developer(Context c) {
+        File dir = c.getExternalFilesDir(null), f = dir == null ? null : new File(dir, "env.txt");
+        boolean on = false;
+        try {
+            if (f != null && f.isFile()) for (String l : GameActivity.envLines(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8))) if (l.startsWith("DM_MALI_SAVESTATES=")) on = l.equals("DM_MALI_SAVESTATES=1");
+        } catch (IOException | SecurityException e) { return false; }
+        return on;
+    }
 
     // ---- What is known before the game starts ----
 
     /** Why this game cannot have them, whatever the player does (the host's words, hle_savestate.c allowed(); English), or null. pack: its prepared folder, null when it has none yet */
-    static String never(String titleId, String pack) {
-        if (!available()) return "this version of the app has no save states";
+    static String never(Context c, String titleId, String pack) {
+        if (!available(c)) return "this version of the app has no save states";
         if (Pack.guestVulkan(titleId)) return "this game draws with Vulkan by itself, and that cannot be saved yet";
         if (pack != null && !pack.isEmpty() && Pack.a32(new File(pack))) return "32-bit games cannot be saved this way yet";
         return null;
@@ -93,7 +103,7 @@ final class SaveStates {
 
     /** The line of a game's page (GameAbout): whether this game can have them, and why not */
     static String pageLine(Context c, String titleId, String pack) {
-        String no = never(titleId, pack), was = no == null ? last(c, titleId) : null;
+        String no = never(c, titleId, pack), was = no == null ? last(c, titleId) : null;
         return Lang.format(c, "Save states: {}", no != null ? sentence(c, no) : was != null ? Lang.any(c, "They did not work the last time.") + " " + sentence(c, was) : Lang.any(c, "Experimental, off until you turn them on in the game's settings."));
     }
 

@@ -344,7 +344,7 @@ public final class GameSettings {
         advanced.add(new Ui.Setting(a, "💾", "RAM saver", null).toggle(a, Prefs.ramSaver(a, id), (b, on) -> { Prefs.ramSaver(a, id, on); if (!on) MemLevelUi.ramSaverOff(a, id); again.run(); })
                 .says("Texture data in a file: needs GBs free", "Texture data in compressed RAM"));
         {   // 3DECKER-NX: SaveStates.java. A game that cannot have them says why here, not first inside the game
-            String no = SaveStates.never(id, g.packDir), was = no == null ? SaveStates.last(a, id) : null;
+            String no = SaveStates.never(a, id, g.packDir), was = no == null ? SaveStates.last(a, id) : null;
             Ui.Setting st = new Ui.Setting(a, "📌", "Save states", null).toggle(a, no == null && Prefs.saveStates(a, id), (b, on) -> { Prefs.saveStates(a, id, on); if (!on) SaveStates.askLeftOvers(a, id); });
             st.badge("Experimental").says("Save any moment from the game menu", "Off: only the game's own saves");
             if (no != null) { st.toggle.setEnabled(false); st.says(null, null).value("Not available for this game").status(SaveStates.sentence(a, no)); }

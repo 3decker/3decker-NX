@@ -256,6 +256,7 @@ void vka_tf_flush(VkCommandBuffer cb) {
     vka_barrier_stages(cb, VK_PIPELINE_STAGE_TRANSFORM_FEEDBACK_BIT_EXT, VK_ACCESS_TRANSFORM_FEEDBACK_WRITE_BIT_EXT,
                        VK_PIPELINE_STAGE_TRANSFER_BIT, VK_ACCESS_TRANSFER_READ_BIT);
     for (int i = 0; i < g_npend; i++) {
+        vka_ss_untracked(g_pend[i].dst, g_pend[i].len, "transform feedback");   // 3DECKER-NX: save states
         for (uint64_t done = 0; done < g_pend[i].len;) {
             VkBuffer b; VkDeviceSize o; uint64_t k = vka_gpu_addr_run(g_pend[i].dst + done, g_pend[i].len - done, &b, &o);   // PEANUTS: resolve virtual pool buffers
             if (!k) { VRED_ONCE("transform feedback: buffer at %#llx is not in placed guest RAM: its capture is dropped", (unsigned long long)(g_pend[i].dst + done)); break; }
@@ -289,6 +290,7 @@ void vka_tf_state(const p_tf_state *s, VkCommandBuffer cb) {
         uint32_t st[8] = {(uint32_t)g_off[0], (uint32_t)g_off[1], (uint32_t)g_off[2], (uint32_t)g_off[3], g_verts, 1, 0, 0};
         memcpy(sp.ptr, st, 32);
         VkBufferCopy c = {sp.off, o, 32}; vk.vkCmdCopyBuffer(cb, sp.buf, b, 1, &c);
+        vka_ss_untracked(s->ctl, 32, "transform feedback's counters");   // 3DECKER-NX: save states
         g_tf_bar_owed = 1;   // PEANUTS(upstream-candidate)
     }
     if (g_tf_bar_owed) { g_tf_bar_owed = 0; tf_copy_barrier(cb); }   // PEANUTS(upstream-candidate)

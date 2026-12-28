@@ -67,6 +67,8 @@ static void logq_flush(void) {
 #include <sys/statvfs.h>
 #include "vka_holes.h"   // PEANUTS: ranges given back inside a placed segment
 #include "vka_pend.h"
+#include "vka_ss_copy.h"   // 3DECKER-NX
+#include "../../host/hle_savestate.h"
 #include "vka_ivlist.h"   // 3DECKER-NX: the copy mode's list of ranges copied
 #include "../../host/plat/plat_guestmap.h"
 uint64_t nvn_sparse_gen(void);
@@ -555,17 +557,17 @@ static void mali_range_align(VkDeviceSize off, VkDeviceSize len, VkDeviceSize al
     *out_off = a;
     *out_sz = (e >= alloc_sz) ? VK_WHOLE_SIZE : (e - a);
 }
-static void mali_flush_range(VkDeviceMemory mem, VkDeviceSize off, VkDeviceSize len, VkDeviceSize alloc_sz) {
+static VkResult mali_flush_range(VkDeviceMemory mem, VkDeviceSize off, VkDeviceSize len, VkDeviceSize alloc_sz) {
     VkDeviceSize a, sz;
     mali_range_align(off, len, alloc_sz, &a, &sz);
     VkMappedMemoryRange mr = {VK_STRUCTURE_TYPE_MAPPED_MEMORY_RANGE, .memory = mem, .offset = a, .size = sz};
-    vk.vkFlushMappedMemoryRanges(V.dev, 1, &mr);
+    return vk.vkFlushMappedMemoryRanges(V.dev, 1, &mr);
 }
-static void mali_inval_range(VkDeviceMemory mem, VkDeviceSize off, VkDeviceSize len, VkDeviceSize alloc_sz) {
+static VkResult mali_inval_range(VkDeviceMemory mem, VkDeviceSize off, VkDeviceSize len, VkDeviceSize alloc_sz) {
     VkDeviceSize a, sz;
     mali_range_align(off, len, alloc_sz, &a, &sz);
     VkMappedMemoryRange mr = {VK_STRUCTURE_TYPE_MAPPED_MEMORY_RANGE, .memory = mem, .offset = a, .size = sz};
-    vk.vkInvalidateMappedMemoryRanges(V.dev, 1, &mr);
+    return vk.vkInvalidateMappedMemoryRanges(V.dev, 1, &mr);
 }
 static void mali_inval_boundary_atoms(VkDeviceMemory mem, VkDeviceSize off, VkDeviceSize len, VkDeviceSize alloc_sz) {
     VkDeviceSize atom = V.props.limits.nonCoherentAtomSize;
@@ -1474,6 +1476,8 @@ uint64_t vka_mem_sink(void) {
 }
 
 // The placed segments in address order (raw global memory's table, vka_draw.c gmem_map): at most max, the count returned
+// Save states: the placed ranges, for a save state (hle_nvn.c nvn_ss_*): pools it makes again get no new buffer, so they are placed by it. At most max into v; how many there are
+int vka_mem_placed_runs(uint64_t (*v)[2], int max) { pthread_rwlock_rdlock(&g_rw); int n = g_nsg; for (int i = 0; i < n && i < max; i++) { v[i][0] = g_sg[i].lo; v[i][1] = g_sg[i].hi; } pthread_rwlock_unlock(&g_rw); return n; }
 int vka_mem_chunks(uint64_t *lo, uint64_t *hi, uint64_t *bda, int max) {
     // PEANUTS begin: list already-placed NVN virtual-pool runs alongside direct segments and merge linearly (no mtl_pool_need here)
     int vcap = (max > 0 && nvn_sparse_has()) ? (max > 4096 ? 4096 : max) : 0;
@@ -1940,6 +1944,7 @@ void vka_mali_auth_mark_gpu(uint64_t addr, uint64_t size) {
     mali_auth_iv_t sp[16]; int afb = 0;
     int n = mali_auth_resolve_spans(addr, size, sp, 16, &afb);
     if (afb) atomic_fetch_add_explicit(&g_m5b_diag.auth_alias_fallbacks, 1, memory_order_relaxed);
+    if (afb && n) { uint64_t had = 0; for (int i = 0; i < n; i++) had += sp[i].hi - sp[i].lo; vka_ss_gap(addr + had, size - had); }   // 3DECKER-NX: only its first pieces are noted
     for (int i = 0; i < n; i++) mali_auth_insert_one(sp[i].lo, sp[i].hi);
     atomic_fetch_add_explicit(&g_m5b_diag.auth_cpu_ns, now_ns() - t0, memory_order_relaxed);
 }
@@ -2370,6 +2375,71 @@ void vka_mali_sync_from_gpu(uint64_t addr, uint64_t size) {
     mali_sync_dir(addr, size, 0);
     vka_mali_auth_clear_range(addr, size);
 }
+
+// 3DECKER-NX: save states in the copy mode (vka_ss_copy.h; vka_tex.c vka_ss_bring, vka_ss_send)
+#ifdef NX_SAVESTATES
+static _Atomic(const char *) g_ss_lost;
+const char *vka_ss_lost(void) { return atomic_load(&g_ss_lost); }
+void vka_ss_untracked(uint64_t addr, uint64_t size, const char *what) {   // stays for the run: nothing tells when such bytes are the game's again
+    if (!V.mali_staging || !size || !dm_ss_on() || atomic_load_explicit(&g_ss_lost, memory_order_relaxed)) return;
+    pthread_rwlock_rdlock(&g_rw); int i = sg_find((uintptr_t)addr), shared = i >= 0 && addr < g_sg[i].hi && !g_sg[i].mali_mapped && size <= g_sg[i].hi - addr; pthread_rwlock_unlock(&g_rw);
+    if (shared) return;   // (the GPU works on the game's memory itself there)
+    const char *none = NULL; if (atomic_compare_exchange_strong(&g_ss_lost, &none, what)) VLOG("save states: no more in this run: the GPU writes %#llx (%llu bytes) and nothing follows it: %s", (unsigned long long)addr, (unsigned long long)size, what);
+}
+void vka_ss_gap(uint64_t a, uint64_t n) {   // (the copies back stop at an unmapped part: mali_sync_dir)
+    if (!V.mali_staging || !dm_ss_on() || atomic_load_explicit(&g_ss_lost, memory_order_relaxed)) return;
+    for (uint64_t e = a + n, p; a < e; a = (a & ~0xffffull) + 0x10000) if (nvn_sparse_run(a, 1, &p)) { vka_ss_untracked(a, e - a, "a range of a virtual pool in too many pieces, or with a gap in it"); return; }
+}
+int vka_ss_find(uint64_t a, uint64_t n, uint64_t *run, uint64_t *phys) {
+    uint64_t p = a, r = n; int k = VKSS_NONE, mapped = 0;
+    pthread_rwlock_rdlock(&g_rw); int i = sg_find((uintptr_t)a), in = i >= 0 && a < g_sg[i].hi; pthread_rwlock_unlock(&g_rw);
+    if (!in) {   // a virtual pool's address, or nothing
+        uint64_t m = nvn_sparse_run(a, n, &p);
+        if (m) { mapped = 1; r = m; } else { p = a; uint64_t e = 0x10000 - (a & 0xffff); r = e < n ? e : n; }
+    }
+    pthread_rwlock_rdlock(&g_rw); i = sg_find((uintptr_t)p);
+    if (i >= 0 && p < g_sg[i].hi) {
+        uint64_t lo, hi = g_sg[i].hi; int hole = 0;
+        if (atomic_load_explicit(&g_nhole, memory_order_relaxed) && !vkh_piece(&g_hole, g_sg[i].lo, g_sg[i].hi, p, &lo, &hi)) { int h = vkh_find(&g_hole, p); hole = 1; hi = g_hole.r[h].hi < g_sg[i].hi ? g_hole.r[h].hi : g_sg[i].hi; }
+        if (hi - p < r) r = hi - p;
+        k = hole ? VKSS_NONE : g_sg[i].mali_mapped ? VKSS_COPY : VKSS_SHARED;
+    } else if (mapped) { if (i + 1 < g_nsg && g_sg[i + 1].lo - p < r) r = g_sg[i + 1].lo - p; }
+    else if (i + 1 < g_nsg && g_sg[i + 1].lo > a && g_sg[i + 1].lo - a < r) r = g_sg[i + 1].lo - a;
+    pthread_rwlock_unlock(&g_rw);
+    *run = r; *phys = p; return k;
+}
+int vka_ss_move(uint64_t a, uint64_t n, int to_gpu) {
+    enum { STEP = 4 << 20 }; int ok = 1;
+    for (uint64_t o = 0; o < n && ok; ) {
+        uint64_t at = a + o, k = n - o < STEP ? n - o : STEP; int gone = 0;
+        if (!to_gpu) {   // pages the game has not mapped are inaccessible and in no state: left out
+            if (dm_guest_unmapped((uintptr_t)at, (size_t)k)) { uint64_t e = 0x1000 - (at & 0xfff); if (e < k) k = e; gone = dm_guest_unmapped((uintptr_t)at, (size_t)k) != 0; }
+            if (!gone) dm_guest_write_prepare((void *)(uintptr_t)at, (size_t)k);   // (before the lock: another thread's swap of these pages may need it)
+        }
+        pthread_rwlock_rdlock(&g_rw); int i = sg_find((uintptr_t)at);
+        if (i < 0 || at >= g_sg[i].hi || k > g_sg[i].hi - at || !g_sg[i].mali_mapped) ok = 0;
+        else if (!gone) {
+            const seg_t *s = &g_sg[i]; VkDeviceSize off = at - s->lo; uint8_t *copy = (uint8_t *)s->mali_mapped + off;
+            if (to_gpu) { if (s->mali_cached) mali_inval_boundary_atoms(s->mem, off, k, s->mem_size); dm_guest_read_mapped(copy, (uintptr_t)at, (size_t)k); if (s->mali_cached && mali_flush_range(s->mem, off, k, s->mem_size)) ok = 0; }
+            else { if (s->mali_cached && mali_inval_range(s->mem, off, k, s->mem_size)) ok = 0; else memcpy((void *)(uintptr_t)at, copy, (size_t)k); }
+        }
+        pthread_rwlock_unlock(&g_rw); o += k;
+    }
+    return ok;
+}
+void vka_ss_auth(vkss_list *l) { pthread_mutex_lock(&g_gpu_auth_mu); for (int i = 0; i < g_gpu_auth_n; i++) vkss_add(l, g_gpu_auth[i].lo, g_gpu_auth[i].hi); pthread_mutex_unlock(&g_gpu_auth_mu); }
+void vka_ss_auth_none(void) {
+    pthread_mutex_lock(&g_gpu_auth_mu); g_gpu_auth_n = 0; g_gpu_auth_bytes = 0; atomic_store(&g_gpu_auth_cnt, 0);
+    atomic_store_explicit(&g_m5b_diag.auth_gpu_ranges, 0, memory_order_relaxed); atomic_store_explicit(&g_m5b_diag.auth_gpu_bytes, 0, memory_order_relaxed); pthread_mutex_unlock(&g_gpu_auth_mu);
+}
+void vka_ss_segs(vkss_list *l) { pthread_rwlock_rdlock(&g_rw); for (int i = 0; i < g_nsg; i++) if (g_sg[i].mali_mapped) vkss_add(l, g_sg[i].lo, g_sg[i].hi); pthread_rwlock_unlock(&g_rw); }
+void vka_ss_sent(void) {   // nothing uploaded before counts any more: neither the list of ranges nor the older table
+    vka_ss_auth_none(); pthread_mutex_lock(&g_mali_cache_mu); g_mali_ivs.n = 0; vkiv_count(&g_mali_ivs); pthread_mutex_unlock(&g_mali_cache_mu); vka_mali_sync_reset();
+}
+#else
+void vka_ss_untracked(uint64_t addr, uint64_t size, const char *what) { (void)addr; (void)size; (void)what; }
+void vka_ss_gap(uint64_t addr, uint64_t size) { (void)addr; (void)size; }
+#endif
 
 void mtl_pool_set_cpu_no_access(const void *mem, uint64_t size, int no_access) {
     if (!mem || !size) return;

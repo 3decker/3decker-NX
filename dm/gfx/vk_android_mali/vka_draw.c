@@ -2325,6 +2325,7 @@ static VkBufferView tbuf_view(const vka_shader *sh, int tid, const vka_res *r, i
         return VK_NULL_HANDLE; }
     uint64_t mx = (uint64_t)V.props.limits.maxTexelBufferElements; if (texel && bytes / texel > mx) bytes = mx * texel;
     vka_tex_gw_sync_cpu_to_gpu_src(addr, bytes, 1, M6E_SRC_TBUF);   // Mali staging: sync guest RAM into shadow buffer before GPU reads/RMWs it in place
+    if (storage && (r->flags & (DMSH_VK_BF_RW | DMSH_VK_BF_ATOMIC)) && !tbuf_gw_on()) vka_ss_untracked(addr, bytes, "a storage texel buffer (DM_VK_TBUF_GW=1 follows them)");   // 3DECKER-NX: save states
     if (storage && (r->flags & (DMSH_VK_BF_RW | DMSH_VK_BF_ATOMIC)) && tbuf_gw_on()) vka_tex_gw_tbuf(addr, bytes);   // PEANUTS: the shader may store into it: the CPU does not have those bytes until this submission is done
     uint64_t gen = vka_mem_gen();
     // PEANUTS: the table is also started again when 7/8 full (each view destroyed once this submission is done, as at a new generation). It used to fill and then return no
@@ -2417,6 +2418,7 @@ static int tbuf_ssbo_desc(const vka_shader *sh, const vka_res *r, VkDescriptorBu
         return 0; }
     vka_tex_gw_sync_cpu_to_gpu_src(addr, bytes, 1, M6E_SRC_TBUF);   // as tbuf_view does for a storage texel buffer
     if ((r->flags & (DMSH_VK_BF_RW | DMSH_VK_BF_ATOMIC)) && tbuf_gw_on()) vka_tex_gw_tbuf(addr, bytes);
+    else if (r->flags & (DMSH_VK_BF_RW | DMSH_VK_BF_ATOMIC)) vka_ss_untracked(addr, bytes, "a buffer texture's atomics (DM_VK_TBUF_GW=1 follows them)");   // save states
     *bi = (VkDescriptorBufferInfo){b, o, bytes};
     return 1;
 }

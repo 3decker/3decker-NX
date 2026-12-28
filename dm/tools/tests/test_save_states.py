@@ -60,10 +60,10 @@ class SaveStates(unittest.TestCase):
     def test_said_beforehand(self):
         ss, set_, about = ((JAVA / f).read_text(encoding='utf-8') for f in ('SaveStates.java', 'GameSettings.java', 'GameAbout.java'))
         never = ss[ss.index('static String never('):ss.index('static String last(')]
-        for s in ('!available()', 'Pack.guestVulkan(titleId)', 'Pack.a32('): self.assertIn(s, never)
+        for s in ('!available(c)', 'Pack.guestVulkan(titleId)', 'Pack.a32('): self.assertIn(s, never)
         host = read('dm/host/hle_savestate.c') + read('dm/host/hle_thread.c')
         for s in re.findall(r'return "((?:this game|32-bit)[^"]+)"', never): self.assertIn(f'"{s}"', host, "the host's words")
-        self.assertIn('SaveStates.never(id, g.packDir)', set_); self.assertIn('st.toggle.setEnabled(false)', set_)
+        self.assertIn('SaveStates.never(a, id, g.packDir)', set_); self.assertIn('st.toggle.setEnabled(false)', set_)
         self.assertIn('SaveStates.pageLine(a, id, g.packDir)', about)
         said = re.findall(r'return "([^"]+)"', never) + re.findall(r'Lang\.(?:any|format)\(c, "([^"]+)"', ss) + ['Not available for this game', 'Switch 2 games have no save states yet: save inside the game.', 'the game is changing the files it keeps in memory']
         for lang in ('es', 'pt'):
