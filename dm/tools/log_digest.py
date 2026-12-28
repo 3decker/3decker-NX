@@ -629,6 +629,7 @@ def where(tok, lib, ctx, addr=False, fault='-', sp=None):
 
 
 FILE_DAMAGED_RX = re.compile(r'^\[dm\] \[RED\] fs: the game file .+ is damaged on this phone: ')   # 3DECKER-NX: dm/host/fs_reads.h, after the crash line
+PIPE_LEFT_RX = re.compile(r'^\[dm\] \[vk\] graphics crash memory: .*, left out at the next starts')   # 3DECKER-NX: vka_pso.c build_explain, in the crash report
 def crash_fact(c, ctx):
     """errors.tsv's fact line for a crash (c: the digest's first CRASH block, or None)"""
     if not c: return f"crash sig=- fault=- access=- pc=- lr=- addr=- {ctx.get('unlisted', '')}{ctx.get('apk', '')}ready={ctx['ready']}"
@@ -636,6 +637,7 @@ def crash_fact(c, ctx):
     sp = int(f['sp'][0], 16) if 'sp' in f and re.match(r'^0x[0-9a-f]+$', f['sp'][0]) else None
     w = {k: where(f[k][0], f[k][1], ctx, k == 'addr', c['fault'], sp) if k in f else '-' for k in ('pc', 'lr', 'addr')}
     heap = f" heap32={ctx['a32heap']}" if ctx.get('a32heap') and ctx.get('a32null') else ''   # only with both lines: a 32-bit null fault on a short heap
+    if ctx.get('pipeleft'): heap += ' pipeline=left'   # the driver's compiler crashed, and the next start leaves that pipeline out
     if ctx.get('damaged'): heap += ' files=damaged'   # one of the game files read last does not match its stored hash
     return f"crash sig={c['sig'] if c['sig'] is not None else '-'} fault={c['fault']} access={c['access']} pc={w['pc']} lr={w['lr']} addr={w['addr']}{heap} {ctx.get('unlisted', '')}{ctx.get('apk', '')}ready={ctx['ready']}"
 
@@ -778,6 +780,7 @@ class Digest:
             m = MODULE_RX.match(line)
             if m: self.ctx['game'].add(m.group(1) or m.group(2)); return
             if FILE_DAMAGED_RX.match(line): self.ctx['damaged'] = True; return
+            if PIPE_LEFT_RX.match(line): self.ctx['pipeleft'] = True; return
             if 'a32: ' in line:
                 m = A32_HEAP_RX.match(line)
                 if m: self.ctx['a32heap'] = int(m.group(1)); return

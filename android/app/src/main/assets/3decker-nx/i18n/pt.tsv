@@ -3963,6 +3963,8 @@ Part of the game's files could not be read from storage.	Parte dos arquivos do j
 Check free space and the SD card, then start the game again.	Verifique o espaço livre e o cartão SD e inicie o jogo de novo.
 The fault is inside the GPU driver ({}).	A falha está dentro do driver de GPU ({}).
 The GPU driver crashed.	O driver de GPU parou de funcionar.
+The phone's GPU driver crashed while it prepared one of the game's effects.	O driver de GPU do celular falhou ao preparar um dos efeitos do jogo.
+Start the game again: it goes on without that effect. If it closes again, each start gets past one more.	Abra o jogo de novo: ele segue sem esse efeito. Se fechar outra vez, cada início passa por mais um.
 The host's own code faulted on guest memory (a host bug: memory given back, a pool or mapping race).	O próprio código do host falhou na memória do jogo (um bug do host: memória já devolvida, uma corrida em um pool ou mapeamento).
 The app closed while handling the game's memory. This is a problem in the app, not in your game files.	O app fechou ao lidar com a memória do jogo. É um problema do app, não dos seus arquivos do jogo.
 Start the game again. Share log helps fix it.	Inicie o jogo de novo. Compartilhar log ajuda a corrigir.
@@ -5724,7 +5726,7 @@ Change GPU driver	Mudar driver de GPU
 Android closed it while it was in the background, without saying why. This is often for memory. Unsaved progress is lost.	O Android fechou enquanto estava em segundo plano, sem dizer por quê. Costuma ser por memória. O progresso não salvo foi perdido.
 The game's own code stopped the run (svcBreak: the SDK's fatal abort).	O próprio código do jogo parou a execução (svcBreak: o aborto fatal do SDK).
 Driver crash guard	Proteção contra falhas do driver
-Remembers a graphics program that made the phone's graphics driver crash. The next start prepares it another way. If it crashes again, the game goes on without that object. For a game that always closes at the same place. Untested. Restart to apply.	Lembra um programa gráfico que fez o driver de vídeo do celular falhar. O próximo início o prepara de outro jeito e, se falhar de novo, o jogo segue sem esse objeto. Para um jogo que fecha sempre no mesmo ponto. Não testado. Reinicie o jogo para aplicar.
+Remembers a graphics program that made the phone's graphics driver crash, and goes on without that object from the next start. In the Mali app with the phone's own driver this is always on. Untested. Restart to apply.	Lembra um programa gráfico que fez o driver de gráficos do celular falhar e, a partir do próximo início, segue sem esse objeto. No app Mali com o driver do celular, isso fica sempre ativo. Não testado. Reinicie para aplicar.
 The folder with this build's working files was deleted during the build. Tap Retry.	A pasta com os arquivos de trabalho desta preparação foi apagada enquanto o jogo era preparado. Toque em Tentar de novo.
 The folder with this build's working files was deleted during the build. Try again from the game's Mods section: hold the cover, then open the Game tab.	A pasta com os arquivos de trabalho desta preparação foi apagada enquanto o jogo era preparado. Tente de novo pela seção Mods do jogo: segure a capa e abra a aba Jogo.
 The app could not reach the storage with the game files for 2 minutes. Check that it is connected. Tap Retry.	O app não conseguiu ler durante 2 minutos o armazenamento onde estão os arquivos do jogo. Verifique se ele está conectado. Toque em Tentar de novo.

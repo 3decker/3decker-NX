@@ -3848,6 +3848,8 @@ Part of the game's files could not be read from storage.	Sebagian file game tida
 Check free space and the SD card, then start the game again.	Cek ruang kosong dan kartu SD, lalu mulai game lagi.
 The fault is inside the GPU driver ({}).	Kesalahan ada di dalam driver GPU ({}).
 The GPU driver crashed.	Driver GPU crash.
+The phone's GPU driver crashed while it prepared one of the game's effects.	Driver GPU HP crash saat menyiapkan salah satu efek game.
+Start the game again: it goes on without that effect. If it closes again, each start gets past one more.	Buka game lagi: game lanjut tanpa efek itu. Kalau tertutup lagi, tiap start melewati satu lagi.
 The host's own code faulted on guest memory (a host bug: memory given back, a pool or mapping race).	Kode milik host salah mengakses memori guest (bug host: memori dikembalikan, race pada pool atau pemetaan).
 The app closed while handling the game's memory. This is a problem in the app, not in your game files.	Aplikasi tertutup saat mengurus memori game. Ini masalah di aplikasi, bukan di file game kamu.
 Start the game again. Share log helps fix it.	Mulai game lagi. Bagikan log membantu memperbaikinya.
@@ -5603,7 +5605,7 @@ Change GPU driver	Ganti driver GPU
 Android closed it while it was in the background, without saying why. This is often for memory. Unsaved progress is lost.	Android menutupnya saat di latar belakang, tanpa menyebut sebabnya. Ini sering karena memori. Progres yang belum disimpan hilang.
 The game's own code stopped the run (svcBreak: the SDK's fatal abort).	Kode milik game menghentikan jalannya (svcBreak: fatal abort dari SDK).
 Driver crash guard	Pelindung crash driver
-Remembers a graphics program that made the phone's graphics driver crash. The next start prepares it another way. If it crashes again, the game goes on without that object. For a game that always closes at the same place. Untested. Restart to apply.	Mengingat program grafis yang membuat driver grafis HP crash. Start berikutnya menyiapkannya dengan cara lain. Kalau crash lagi, game lanjut tanpa objek itu. Untuk game yang selalu tertutup di tempat yang sama. Belum diuji. Mulai ulang untuk menerapkan.
+Remembers a graphics program that made the phone's graphics driver crash, and goes on without that object from the next start. In the Mali app with the phone's own driver this is always on. Untested. Restart to apply.	Mengingat program grafis yang membuat driver grafis HP crash, lalu mulai start berikutnya game lanjut tanpa objek itu. Di aplikasi Mali dengan driver bawaan HP, ini selalu aktif. Belum diuji. Mulai ulang untuk menerapkan.
 The folder with this build's working files was deleted during the build. Tap Retry.	Folder berisi file kerja persiapan ini dihapus selama persiapan. Ketuk Ulangi.
 The folder with this build's working files was deleted during the build. Try again from the game's Mods section: hold the cover, then open the Game tab.	Folder berisi file kerja persiapan ini dihapus selama persiapan. Coba lagi dari bagian Mod game: tahan sampulnya, lalu buka tab Game.
 The app could not reach the storage with the game files for 2 minutes. Check that it is connected. Tap Retry.	Aplikasi tidak bisa menjangkau penyimpanan berisi file game selama 2 menit. Cek penyimpanannya tersambung. Ketuk Ulangi.

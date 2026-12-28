@@ -18,10 +18,12 @@ int main(void) {
     CHECK(vkpx_load(w, 2, 7, list) == 0, "a header alone: no crash");
     int n = vkpx_load(w, 5, 7, list);
     CHECK(n == 3, "three crashes");
-    CHECK(vkpx_action(list, n, 0xc) == VKPX_NORMAL, "never crashed");
-    CHECK(vkpx_action(list, n, 0xb) == VKPX_PLAIN, "crashed once: made without optimization");
-    CHECK(vkpx_action(list, n, 0xa) == VKPX_SKIP, "crashed twice: left out");
-    CHECK(vkpx_action(list, 0, 0xa) == VKPX_NORMAL, "no list");
+    CHECK(vkpx_action(list, n, 0xc, 1) == VKPX_NORMAL, "never crashed");
+    CHECK(vkpx_action(list, n, 0xb, 1) == VKPX_PLAIN, "crashed once: made without optimization");
+    CHECK(vkpx_action(list, n, 0xa, 1) == VKPX_SKIP, "crashed twice: left out");
+    CHECK(vkpx_action(list, n, 0xc, 0) == VKPX_NORMAL, "Arm's driver: never crashed, made as before");
+    CHECK(vkpx_action(list, n, 0xb, 0) == VKPX_SKIP, "Arm's driver: crashed once, left out");
+    CHECK(vkpx_action(list, 0, 0xa, 0) == VKPX_NORMAL && vkpx_action(list, 0, 0xa, 1) == VKPX_NORMAL, "no list");
     w[0]++; CHECK(vkpx_load(w, 5, 7, list) == -1, "a file of another kind"); w[0]--;
     CHECK(vkpx_load(w, sizeof w / sizeof *w, 7, list) == VKPX_MAX, "capped");
     uint32_t a[2] = {1, 2}, b[2] = {2, 1};
