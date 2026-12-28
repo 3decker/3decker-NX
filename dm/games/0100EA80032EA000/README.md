@@ -64,6 +64,32 @@ RomFS and 40 from `main`. Two of them are sead's primitive drawer.
   Report 618 (AYN Thor, 887 MB) is a phone whose ART region space is 1,536 MB in the middle of the range: with the option its unused end is given back first, which makes 1,702 MB
   there ([memory](../../../peanuts-docs/reference/memory.md)); read from the report's memory map, not run. Where that space lies low (1,306 MB) the game still does not fit.
   `DM_A32_HEAP_LOG=1` logs each heap and how much of it was touched; `DM_A32_HEAP_CAP=<name>:<MB>` overrides by hand.
+- Reports 3376 and 3377 (OnePlus PKG110, Android 17): 906 MB, 1,230 MB since the host's own block no longer cuts the range
+  ([memory](../../../peanuts-docs/reference/memory.md#a-32-bit-game-crashes-at-the-start-on-a-phone-with-little-free-space-below-4-gb)). The game is still expected to close there.
+
+### Design, not built: two heaps outside the region
+
+The region is one range, but `SoundHeap` (360 MB) and `CourseSelectCacheMgr` (180 MB) could lie in others, as Luigi's Mansion 2 HD's transient pool does (`lm2_second_range`).
+On the phone of 3376 that is 1,230 + 540 = 1,770 MB as it were, over the 1,760 MB `DM_A32_HEAP_FIT` aims at, with 768 MB and about 716 MB free in two other ranges (the modules, stacks and
+alias come out of the second). `SoundHeap` alone is not enough there: 1,590 MB, 1,636 MB with
+`CourseCacheMgr` at 24 MB, and the 10 minutes at 1,546 MB with both cuts amount to 1,728 MB. On the 1,546-1,578 MB phones it would be, uncut, where 360 MB are left in one range.
+
+1. After the region is made, and only while it is below 1,696 MB, reserve a block for each heap with `a32_mem_reserve`. One that does not fit, or that leaves the host less than 64 MB, is not made, and today's cut applies.
+2. In `heap_create_hook`, a create of one of the two names is answered from its block. Two ways: sead's own create from an address and a size (what makes a root heap), or the normal
+   create with the parent's `tryAlloc` (already hooked) answering that one request with the block.
+3. `heap_cap` counts the blocks as part of the region, so nothing is cut twice.
+4. The blocks are committed when used and kept until the game ends, so a heap destroyed and made again gets the same one.
+
+To read in the game's code first (main 1.0.2); each can rule a way out:
+
+- What `ExpHeap::create` (`main+0x8f5d68`) does with the block and the parent: where the heap object goes, which list of children it enters, under which lock.
+- Destroying: whether the block goes back through the parent's free, which expects a header in front of it that a block from outside does not have.
+- How the heap of a pointer is found when it is freed: if from the root heaps down by address range, a block outside the root is never found and `operator delete` fails or does nothing. A second root heap would be found, if the list has a free place.
+- Everything else that compares an address with the arena or the root heap, and what walks the children (free size, adjusting, the current heap of a thread).
+- How often each heap is made and destroyed, by which thread, and whether `CacheHeapA` and `CacheHeapB` (inside `CourseSelectCacheMgr`) and `SoundHeapSub` take their memory from it alone.
+- Whether the memory goes to the audio renderer or an NVN pool and is checked with `QueryMemory`: `a32_os.c` `query` answers "free" for a range it does not know.
+
+Then, on a phone with room: `SoundHeap` alone with `DM_A32_HEAP_MB=1546`, both with `DM_A32_HEAP_MB=1230`; several courses, the world map, going back to the title, no `could not give` line.
 
 ## Rendering
 
