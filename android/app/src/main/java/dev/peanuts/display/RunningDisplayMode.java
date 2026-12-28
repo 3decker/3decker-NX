@@ -9,7 +9,7 @@ import android.view.WindowManager;
  * The running game's display mode request: frame generation's output rate when it is on (RunningDisplayPolicy.framegenMode), 60 Hz for a held 30 fps cap
  * (RunningDisplayPolicy.mode), else on the device's own screen a mode the game's frame rate falls on evenly (even, RunningDisplayPolicy.evenMode), else on a
  * TV or monitor 60 Hz when it runs 30 or 50 Hz (tv). 3DECKER-NX: on the device's own screen a game that holds a steady 60, 30, 20 or 15 fps with frame generation off
- * gets the 60 Hz mode instead of the fastest even one (slow, DM_DISPLAY_SLOW), and the fastest even mode again once it stops holding its rate.
+ * gets the 60 Hz mode instead of the fastest even one (slow, DM_DISPLAY_SLOW, or a live page on a 60 Hz second screen: RunningDisplayPolicy.matchesPage), and the fastest even mode again once it stops holding its rate.
  */
 public final class RunningDisplayMode {
     public void update(Activity activity, String status, int frameGenerationEnabled) {
@@ -23,6 +23,11 @@ public final class RunningDisplayMode {
 
     /** measured: the game's frames a second now (Native.fps' first; NaN: no reading), for the slow rule (slow) */
     public void update(Activity activity, String status, int frameGenerationEnabled, int target, int mult, float measured) {
+        update(activity, status, frameGenerationEnabled, target, mult, measured, 0);
+    }
+
+    /** secondHz: the refresh rate of the device's second screen while a live page is drawn there (Companion.livePageHz), 0: none */
+    public void update(Activity activity, String status, int frameGenerationEnabled, int target, int mult, float measured, float secondHz) {
         Display display = dev.nxnative.android.Compat.display(activity);
         int selected = 0;
         if (display != null) {
@@ -42,7 +47,8 @@ public final class RunningDisplayMode {
                             activity.getWindow().getAttributes().preferredDisplayModeId, current.getPhysicalWidth(), current.getPhysicalHeight(), current.getRefreshRate(), modes);
                 } else {
                     int rate = RunningDisplayPolicy.contentRate(status), was = slowId;
-                    selected = slow(RunningDisplayPolicy.slowAllowed(status) ? rate : 0, measured, current, modes);
+                    page = !RunningDisplayPolicy.slowAllowed(status) && RunningDisplayPolicy.matchesPage(rate, secondHz);
+                    selected = slow(page || RunningDisplayPolicy.slowAllowed(status) ? rate : 0, measured, current, modes);
                     if (selected == 0 && was != 0)   // the game stopped holding its rate: the fastest even mode at once (a released request can leave the panel at 60 Hz)
                         selected = RunningDisplayPolicy.evenMode(rate, frameGenerationEnabled, current.getPhysicalWidth(), current.getPhysicalHeight(), 0, 0, 0, modes);
                     else if (selected == 0)
@@ -86,6 +92,7 @@ public final class RunningDisplayMode {
     public void slowOn(boolean on) { slowOn = on; }
     /** 3DECKER-NX: a line for the run's log when the slow mode is asked or given up (GameActivity: Native.note); null: none */
     public java.util.function.Consumer<String> log;
+    private boolean page;   // the slow mode is asked for the second screen's live page, not for DM_DISPLAY_SLOW
     private int slowId, slowRate, steadyN, missN, steadyNeed = STEADY;
     private static final int STEADY = 20, STEADY_MAX = 240;   // updates (500 ms each): 10 s of a steady rate before the slow mode, twice as long after each give-up, at most 2 min
     private static final int MISS = 4;                         // updates below the rate (2 s) give it up
@@ -97,6 +104,7 @@ public final class RunningDisplayMode {
      */
     private int slow(int rate, float measured, Display.Mode current, RunningDisplayPolicy.Mode[] modes) {
         int id = slowOn && current != null ? RunningDisplayPolicy.slowMode(rate, 0, current.getPhysicalWidth(), current.getPhysicalHeight(), modes) : 0;
+        if (page && id != 0 && id == slowId && rate != slowRate) { slowRate = rate; missN = 0; }   // the game's own switch between 60 and 30 keeps the page's match
         if (id == 0 || rate != slowRate) {
             if (slowId != 0 && log != null) log.accept("display: the " + slowRate + " fps rate's 60 Hz request released (rate now " + rate + " fps)");
             slowRate = rate; steadyN = 0; missN = 0; slowId = 0; steadyNeed = STEADY;
@@ -113,7 +121,7 @@ public final class RunningDisplayMode {
         steadyN = ok ? steadyN + 1 : 0;
         if (steadyN < steadyNeed) return 0;
         slowId = id; missN = 0;
-        if (log != null) log.accept("display: 60 Hz for a steady " + rate + " fps (" + measured + " fps; DM_DISPLAY_SLOW=0 keeps the fastest even mode)");
+        if (log != null) log.accept("display: 60 Hz for a steady " + rate + " fps (" + measured + " fps; " + (page ? "the second screen draws a live page at 60 Hz)" : "DM_DISPLAY_SLOW=0 keeps the fastest even mode)"));
         return slowId;
     }
 

@@ -93,6 +93,13 @@ public final class RunningDisplayPolicy {
         return fields.length > 5 && fields[5].equals("1");
     }
 
+    /**
+     * 3DECKER-NX, after Peanuts Native's open pull request #3659 by Filip722 (GPL-3.0-or-later), measured there on an AYN Thor: two screens of one device share the game
+     * screen's refresh, and while a 60 Hz second screen draws a live page (a companion, the stats), a 60 fps game on a 120 Hz screen showed frames for one and three
+     * refreshes in turn. Whether the slow rule (slowMode) is asked for that reason: a 60 or 30 fps game and a page that draws at 60 Hz (secondHz; 0: no live page)
+     */
+    public static boolean matchesPage(int rate, float secondHz) { return (rate == 60 || rate == 30) && Math.abs(secondHz - 60f) < 0.5f; }
+
     /** 3DECKER-NX: the game's measured frames a second (Native.fps' first) hold its rate: within 5 % of it. NaN (no reading): not steady */
     public static boolean steady(float measured, int rate) {
         return rate > 0 && measured >= 0.95f * rate && measured <= 1.05f * rate;

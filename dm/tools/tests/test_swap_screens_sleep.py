@@ -177,6 +177,7 @@ public class GameScreen {
     private static int mode = -1;
     public static RuntimeException open(android.app.Activity g, Display d, String id, String n, int m) { on = d.getDisplayId(); mode = m; return null; }
     public static int mode() { return mode; }
+    public static Display statsDisplay() { return null; }
     public static void away() {}
     public static void back() {}
     public static long closedAt = -1000;

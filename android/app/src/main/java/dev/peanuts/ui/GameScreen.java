@@ -89,6 +89,9 @@ public final class GameScreen extends Presentation {
         return GameStats.hidesTop(true, mode == PLAYING, s.stats.getVisibility() == android.view.View.VISIBLE, s.isShowing(), d != null && d.getState() != Display.STATE_OFF);
     }
 
+    /** The display drawing the live stats, null when none does (Companion.livePageHz): the cover and the loading page do not draw with the game */
+    public static Display statsDisplay() { return statsShowing() ? shown.getDisplay() : null; }
+
     /** The overlay over the game hides now (GameActivity.fpsTick): Overlay › With bottom stats is on (Hud.hideForStats) and the stats page is up */
     public static boolean hidesOverlay(android.content.Context c) { return dev.peanuts.overlay.Hud.hideForStats(c) && statsShowing(); }
 

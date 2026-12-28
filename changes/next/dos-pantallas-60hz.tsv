@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	rendimiento
+status	en prueba
+tier	todas
+es	En consolas de dos pantallas, un juego a 60 fps debería moverse más parejo con la página de abajo abierta: las dos pantallas van al mismo ritmo cuando el juego mantiene su velocidad. Falta que lo confirme un jugador.
+pt	Em portáteis de duas telas, um jogo a 60 fps deve se mover com mais regularidade com a página de baixo aberta: as duas telas seguem o mesmo ritmo quando o jogo mantém a velocidade. Falta a confirmação de um jogador.
+en	On two-screen handhelds, a 60 fps game should move more evenly with the lower page open: both screens keep the same pace while the game holds its speed. A player still has to confirm it.
+source	peanuts-native #3659, 2026-12-27
