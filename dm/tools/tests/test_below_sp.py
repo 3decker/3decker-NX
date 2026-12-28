@@ -38,6 +38,10 @@ class Sites(unittest.TestCase):
     def test_not_past_a_branch(self):
         self.assertEqual(self.found(self.TABLE[:3] + [0x14000002] + self.TABLE[3:] + [self.USE, ADDI(18, 18, 1), RET], [24]), {})
 
+    def test_not_at_a_function_end(self):   # mov x9,sp; str x8,[sp]; add sp,sp,#0x30; ret, with other code that reads x9 after it in a stretch without unwind entries
+        for end in (RET, 0x94000004, 0xaa0003e9):   # ret; bl; mov x9,x0
+            self.assertEqual(self.found([0x910003e9, 0xf90003e8, 0x9100c3ff, end, NOP, 0xf9400120, ADDI(18, 18, 1), RET], [24]), {})
+
     def test_a_usual_frame_is_none(self):   # stp x29,x30,[sp,#-0x20]!; mov x29,sp; ldr x0,[x29,#0x10]; ...; ldp x29,x30,[sp],#0x20
         self.assertEqual(self.found([0xa9be7bfd, 0x910003fd, 0xf9400ba0, ADDI(18, 18, 1), 0xa8c27bfd, RET], [12]), {})
 

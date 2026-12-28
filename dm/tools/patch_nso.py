@@ -2563,6 +2563,14 @@ def below_sp_sites(sites):
                 if m := j.mnemonic == 'add' and re.fullmatch(r'sp, sp, #(0x[0-9a-f]+|\d+)', j.op_str): depth += int(m.group(1), 0); last = j.address; continue
                 if (m := re.search(r'\[sp\], #(0x[0-9a-f]+|\d+)$', j.op_str)) and depth: depth += int(m.group(1), 0); last = j.address
             if not depth: continue
+            # On the straight way from there: a return, a call or a new value in xK before any read of it is a usual function end (mov x9, sp; str x8, [x9]; ...; add sp, sp, #n; ret), which
+            # Unreal's code without unwind entries has inside one stretch of 25,000 sites (Princess Peach: Showtime!). Past a branch, any read of xK in the function counts
+            kept, num_ = None, reg[1:]
+            for j in lite.disasm(bytes(IMG[last + 4:min(fb, last + 4 + 256)]), last + 4):
+                if f'[{reg}]' in j.op_str or f'[{reg},' in j.op_str: kept = True; break
+                if j.mnemonic in ('ret', 'bl', 'blr', 'br') or re.match(rf'[wx]{num_}\b', j.op_str) and not j.mnemonic.startswith(('st', 'c')): kept = False; break
+                if j.mnemonic in ('b', 'cbz', 'cbnz', 'tbz', 'tbnz') or j.mnemonic.startswith('b.'): break
+            if kept is False: continue
             if after is None: after = [(fa + 4 * i, q.op_str) for i, w in enumerate(words) if (w >> 5 & 31) != 31 for q in lite.disasm(struct.pack('<I', w), fa + 4 * i)]
             if not any(a > last and (f'[{reg}]' in o or f'[{reg},' in o) for a, o in after): continue
             for a in sl:
