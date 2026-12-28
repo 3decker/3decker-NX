@@ -2,6 +2,7 @@ package dev.nxnative.android;
 
 import android.content.Intent;
 import android.content.res.Configuration;
+import android.hardware.input.InputManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
@@ -28,7 +29,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import dev.nxnative.n64.N64Bridge;
 import dev.peanuts.ui.Lang;
@@ -73,6 +76,7 @@ public final class N64Activity extends ComponentActivity {
             return;
         }
 
+        getSystemService(InputManager.class).registerInputDeviceListener(devices, null);
         waiting();
         new Thread(() -> {   // up to 64 MB, from a document
             byte[] rom;
@@ -249,6 +253,7 @@ public final class N64Activity extends ComponentActivity {
         if (view == null) return;
         held.letGo(k -> view.sendKeyEvent(KeyEvent.ACTION_UP, k, 0));
         triggers[0] = triggers[1] = false;
+        for (N64Pad p : pads.values()) if (p != null) p.clear();
         if (!held.axesLetGo()) return;   // the on-screen stick is let go by its own touch
         view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_LEFT, 0, 0, 0);
         view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_RIGHT, 0, 0, 0);
@@ -279,6 +284,12 @@ public final class N64Activity extends ComponentActivity {
         } catch (RuntimeException e) { Log.w(TAG, "battery save: " + e); }
     }
 
+    /** The buttons may have been changed in the app meanwhile */
+    @Override protected void onResume() {
+        super.onResume();
+        buttonsChanged();
+    }
+
     @Override protected void onPause() {
         saveBattery();
         if (play != null && battery != null) play.left(battery.bytes());   // after it: the automatic state notes the save it goes with
@@ -289,6 +300,7 @@ public final class N64Activity extends ComponentActivity {
      *  serializeSRAM then read a null core (SIGSEGV on "Close game"). onPause, which always comes first, saved it while the core was alive. */
     @Override protected void onDestroy() {
         loaded = false;
+        getSystemService(InputManager.class).unregisterInputDeviceListener(devices);
         super.onDestroy();
         if (play != null) play.close();
         if (isFinishing()) android.os.Process.killProcess(android.os.Process.myPid());
@@ -319,6 +331,7 @@ public final class N64Activity extends ComponentActivity {
         items.add(padsHidden ? Lang.any(this, "Show on-screen buttons") : Lang.any(this, "Hide on-screen buttons")); acts.add(() -> showPads(padsHidden));
         items.add(Lang.any(this, "Restart game")); acts.add(() -> { if (loaded) view.reset(false); });
         items.add(Lang.any(this, "Button size and place")); acts.add(() -> { padSheet = true; if (padsHidden) showPads(true); RetroPads.sheet(this, OtherGames.N64K, () -> { RetroPads.apply(this, OtherGames.N64K, left, right); place(); }, () -> { padSheet = false; resumeAfterMenu(); }); });
+        items.add(Lang.any(this, "Controller buttons")); acts.add(() -> { padSheet = true; N64PadUi.open(this, lastPad, this::buttonsChanged, () -> { padSheet = false; resumeAfterMenu(); }); });
         items.add(Lang.any(this, "Picture")); acts.add(() -> { padSheet = true; RetroPicture.sheet(this, OtherGames.N64K, this::pictureChanged, () -> { padSheet = false; resumeAfterMenu(); }); });
         items.add(Lang.any(this, "Report this game")); acts.add(() -> startActivity(new Intent().setClassName(this, "dev.nxnative.android.EmuReportActivity").putExtra("console", OtherGames.N64K).putExtra("name", name)));
         items.add(Lang.any(this, "Close game")); acts.add(this::finish);
@@ -373,14 +386,70 @@ public final class N64Activity extends ComponentActivity {
         }
     }
 
+    // A controller with buttons of the player's own (N64PadMap) goes through its N64Pad; one with the usual buttons through the fixed keys below, as always
+
+    private final Map<Integer, N64Pad> pads = new HashMap<>();   // by device; null: the usual buttons
+    private int lastPad;   // the controller used last, whose buttons the menu offers first
+
+    private N64Pad pad(InputDevice d) {
+        if (!dev.peanuts.controllers.PadPrefs.gamepad(d)) return null;
+        lastPad = d.getId();
+        if (!pads.containsKey(lastPad)) {
+            N64PadMap m = N64PadMap.parse(dev.peanuts.controllers.PadPrefs.n64(this, d));
+            pads.put(lastPad, m.usual() ? null : new N64Pad(m, core));
+        }
+        return pads.get(lastPad);
+    }
+
+    private final N64Pad.Out core = new N64Pad.Out() {
+        @Override public void key(boolean down, int key) {
+            held.sent(down, key);
+            view.sendKeyEvent(down ? KeyEvent.ACTION_DOWN : KeyEvent.ACTION_UP, key, 0);
+        }
+        @Override public void c(float x, float y) {
+            held.axesSent();
+            view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_RIGHT, x, y, 0);
+        }
+    };
+
+    /** Other buttons from now on: what is held is let go first, by the buttons it was pressed with */
+    private void buttonsChanged() {
+        letGo();
+        pads.clear();
+    }
+
+    /** A controller that leaves with a button or a stick held never says it was let go */
+    private final InputManager.InputDeviceListener devices = new InputManager.InputDeviceListener() {
+        @Override public void onInputDeviceAdded(int id) {}
+        @Override public void onInputDeviceChanged(int id) {}
+        @Override public void onInputDeviceRemoved(int id) {
+            if (!pads.containsKey(id)) return;
+            letGo();
+            pads.remove(id);
+            dev.peanuts.controllers.ZAxes.forget(id);
+        }
+    };
+
+    /** The on-screen buttons go away at a controller's first press */
+    private void byController(KeyEvent e) {
+        if (padsHidden || e.getAction() != KeyEvent.ACTION_DOWN || (e.getSource() & InputDevice.SOURCE_GAMEPAD) != InputDevice.SOURCE_GAMEPAD) return;
+        showPads(false);
+        byController = true;
+    }
+
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
+        N64Pad own = view != null && !menuOpen ? pad(e.getDevice()) : null;
+        if (own != null && own.takes(k)) {
+            if (e.getRepeatCount() == 0) {
+                byController(e);
+                own.key(k, e.getAction() == KeyEvent.ACTION_DOWN);
+            }
+            return true;
+        }
         if (view != null && !menuOpen && gamepadKey(k)) {
             if (e.getRepeatCount() == 0) {
-                if (!padsHidden && e.getAction() == KeyEvent.ACTION_DOWN && (e.getSource() & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD) {
-                    showPads(false);
-                    byController = true;
-                }
+                byController(e);
                 held.sent(e.getAction() == KeyEvent.ACTION_DOWN, retroKey(k));
                 view.sendKeyEvent(e.getAction(), retroKey(k), 0);
             }
@@ -398,6 +467,12 @@ public final class N64Activity extends ComponentActivity {
             held.axesSent();
             view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_LEFT, e.getAxisValue(MotionEvent.AXIS_X), e.getAxisValue(MotionEvent.AXIS_Y), 0);
             boolean zt = dev.peanuts.controllers.PadView.zTriggers(e);   // a pad Android has no layout for: its triggers on Z / RZ, its right stick on RX / RY (ZAxes)
+            N64Pad own = pad(e.getDevice());
+            if (own != null) {
+                own.stick(e.getAxisValue(zt ? MotionEvent.AXIS_RX : MotionEvent.AXIS_Z), e.getAxisValue(zt ? MotionEvent.AXIS_RY : MotionEvent.AXIS_RZ));
+                own.axes(N64PadUi.trigger(e, true), N64PadUi.trigger(e, false), e.getAxisValue(MotionEvent.AXIS_HAT_X), e.getAxisValue(MotionEvent.AXIS_HAT_Y));
+                return true;
+            }
             view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_RIGHT, e.getAxisValue(zt ? MotionEvent.AXIS_RX : MotionEvent.AXIS_Z), e.getAxisValue(zt ? MotionEvent.AXIS_RY : MotionEvent.AXIS_RZ), 0);
             view.sendMotionEvent(GLRetroView.MOTION_SOURCE_DPAD, e.getAxisValue(MotionEvent.AXIS_HAT_X), e.getAxisValue(MotionEvent.AXIS_HAT_Y), 0);
             // 3DECKER-NX: an Xbox controller's triggers are axes only, and Z is the left one

@@ -6598,3 +6598,20 @@ Black flicker fix (Mali, test)	Perbaikan kedip hitam (Mali, uji coba)
 Try it if the picture flickers black on a phone with a Mali graphics chip. The game then reads what the graphics chip has just written, not an older copy. It worked for one player. Not tested by us. It may lower the frame rate. Restart the game to apply.	Coba jika gambar berkedip hitam di HP dengan chip grafis Mali. Game membaca yang baru saja ditulis chip grafis, bukan salinan lama. Berhasil untuk satu pemain; kami belum mengujinya. Bisa menurunkan fps. Mulai ulang game untuk menerapkan.
 Loading crash (test)	Tertutup saat memuat (uji coba)
 Try it if the game closes while loading. The game then gets answers about its graphics memory closer to the console's. We do not own this game and have not tested it, so it may change nothing. If it still closes, send a report. Restart the game to apply.	Coba jika game tertutup saat memuat. Game mendapat jawaban tentang memori grafisnya yang lebih mirip konsol. Kami tidak punya game ini dan belum mengujinya, jadi mungkin tidak ada yang berubah. Jika masih tertutup, kirim laporan. Mulai ulang game.
+Controller buttons	Tombol controller
+Choose a controller	Pilih controller
+Connect a controller by Bluetooth or USB, then open this again.	Sambungkan controller lewat Bluetooth atau USB, lalu buka ini lagi.
+Choose a Nintendo 64 button, then press the button you want on your controller.	Pilih tombol Nintendo 64, lalu tekan tombol yang kamu mau di controller.
+The analog stick is the left stick. The right stick always works as the C buttons.	Stick analog adalah stick kiri. Stick kanan selalu berfungsi sebagai tombol C.
+Press the button on your controller for {}. Triggers work too.	Tekan tombol di controller untuk {}. Trigger juga bisa.
+{} is now on {}.	{} sekarang ada di {}.
+{} has no button now.	{} sekarang tidak punya tombol.
+{} or the right stick	{} atau stick kanan
+D-pad up	D-pad atas
+D-pad down	D-pad bawah
+D-pad left	D-pad kiri
+D-pad right	D-pad kanan
+C up	C atas
+C down	C bawah
+C left	C kiri
+C right	C kanan

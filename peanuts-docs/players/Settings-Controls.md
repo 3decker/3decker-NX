@@ -166,6 +166,15 @@ Each connected gamepad is a player of its own. The quick menu's **Controllers > 
 
 <!-- PEANUTS: the Xbox button label swap section is gone, the setting was removed (owner 2026-11-26) -->
 
+## Nintendo 64 buttons
+- **Where:** in a Nintendo 64 game, open the menu (Back) and choose **Controller buttons**; or on Home, Consoles, **Nintendo 64**, **Buttons**. The controller must be connected.
+- **Without changes:** A is the bottom face button and B the left one, Z is the left trigger (LT, ZL or L2), L and R are the shoulder buttons, Start is Start, and the D-pad is the D-pad. The left stick is the analog stick and the right stick the C buttons.
+- **To change one:** choose the Nintendo 64 button, then press the button you want on the controller. Triggers count as buttons. **Clear** leaves it without a button. **Save** keeps the changes; **Reset to default** goes back to the usual buttons.
+- **One button, one job:** if the button already did something else, the two change places, and a message says what moved or was left without a button.
+- **C buttons:** you can give each one a button. The right stick still works for them too.
+- **Per controller:** each controller model keeps its own buttons, for every Nintendo 64 game. A change applies at once.
+- **What it does not change:** the on-screen buttons, your saves and save states, and the buttons of other consoles. The Switch's Button mapping and "In games, A is" do not apply here: the button you press is the one that is used.
+
 ## Motion sensitivity
 - **What it does:** how far the phone's gyro turns the aim. Steps: 10, 20, 30, 40, 50, 60, 75, 100, 125, 150 %. 100 % is the real turn, as on a console. From the next start on the game's page; the quick menu's slider applies at each step. <!-- PEANUTS: in-game menus -->
 - **Default:** 50 %, because a held phone is heavier and less steady than a console.

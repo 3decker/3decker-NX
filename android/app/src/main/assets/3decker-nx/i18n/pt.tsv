@@ -6513,3 +6513,20 @@ Black flicker fix (Mali, test)	Correção da tela piscando em preto (Mali, em te
 Try it if the picture flickers black on a phone with a Mali graphics chip. The game then reads what the graphics chip has just written, not an older copy. It worked for one player. Not tested by us. It may lower the frame rate. Restart the game to apply.	Tente se a imagem piscar em preto em um celular com gráficos Mali. O jogo lê o que o chip gráfico acabou de escrever, não uma cópia anterior. Funcionou para um jogador, mas nós não testamos. Pode baixar os fps. Reinicie o jogo para aplicar.
 Loading crash (test)	Fechamento ao carregar (em teste)
 Try it if the game closes while loading. The game then gets answers about its graphics memory closer to the console's. We do not own this game and have not tested it, so it may change nothing. If it still closes, send a report. Restart the game to apply.	Tente se o jogo fechar ao carregar. O jogo recebe respostas sobre a memória gráfica mais parecidas com as do console. Não temos este jogo e não testamos a opção, então ela pode não mudar nada. Se ainda fechar, envie um relato. Reinicie o jogo.
+Controller buttons	Botões do controle
+Choose a controller	Escolha um controle
+Connect a controller by Bluetooth or USB, then open this again.	Conecte um controle por Bluetooth ou USB e abra isto de novo.
+Choose a Nintendo 64 button, then press the button you want on your controller.	Escolha um botão do Nintendo 64 e depois aperte o botão que você quer no seu controle.
+The analog stick is the left stick. The right stick always works as the C buttons.	O analógico do Nintendo 64 é o analógico esquerdo. O analógico direito sempre funciona como os botões C.
+Press the button on your controller for {}. Triggers work too.	Aperte no seu controle o botão para {}. Os gatilhos também servem.
+{} is now on {}.	{} agora está em {}.
+{} has no button now.	{} ficou sem botão.
+{} or the right stick	{} ou o analógico direito
+D-pad up	Direcional para cima
+D-pad down	Direcional para baixo
+D-pad left	Direcional para a esquerda
+D-pad right	Direcional para a direita
+C up	C para cima
+C down	C para baixo
+C left	C para a esquerda
+C right	C para a direita

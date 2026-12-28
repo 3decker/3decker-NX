@@ -59,6 +59,8 @@ final class ConsolesSheet {
         Console folders() { settingsWord = "Games folders"; return this; }   // 3DECKER-NX: the app keeps this console's folders: its games are added and taken off there
         Runnable picture;   // 3DECKER-NX: this console's Picture settings (RetroPicture); null: they are in Settings
         Console picture(Runnable r) { picture = r; return this; }
+        Runnable pad;   // 3DECKER-NX: this console's controller buttons (N64PadUi); null: they cannot be changed here
+        Console pad(Runnable r) { pad = r; return this; }
         int count = UNKNOWN, ready = UNKNOWN;   // ready: Switch 1 only
         State state = State.UNKNOWN;
         boolean loading;
@@ -146,7 +148,7 @@ final class ConsolesSheet {
             if (HiddenConsoles.shows(a, OtherGames.NDS)) consoles.add(nds = new Console("Nintendo DS", R.drawable.ic_nds, 0xFFE86A8E, false,
                     () -> ConsoleIntro.open(a, ConsoleIntro.NDS, () -> Nds.open(a)), null, () -> AllGamesActivity.openFolders(a, OtherGames.NDS)).folders().picture(() -> RetroPicture.open(a, OtherGames.NDS)));   // 3DECKER-NX: the Game Boy's screen with melonDS DS; its folders are on All consoles
             if (HiddenConsoles.shows(a, OtherGames.N64K)) consoles.add(n64 = new Console("Nintendo 64", R.drawable.ic_n64, 0xFF3BA55C, false,
-                    () -> AllGamesActivity.openConsole(a, OtherGames.N64K), null, () -> AllGamesActivity.openFolders(a, OtherGames.N64K)).folders().picture(() -> RetroPicture.open(a, OtherGames.N64K)));   // 3DECKER-NX: its own screen (:n64); its folders are on All consoles
+                    () -> AllGamesActivity.openConsole(a, OtherGames.N64K), null, () -> AllGamesActivity.openFolders(a, OtherGames.N64K)).folders().picture(() -> RetroPicture.open(a, OtherGames.N64K)).pad(() -> N64PadUi.open(a, 0, null, null)));   // 3DECKER-NX: its own screen (:n64); its folders are on All consoles
             if (HiddenConsoles.shows(a, OtherGames.NES)) consoles.add(nes = new Console("NES", R.drawable.ic_nes, 0xFFE05A4E, false,
                     () -> ConsoleIntro.open(a, ConsoleIntro.NES, () -> Nes.open(a)), null, () -> AllGamesActivity.openFolders(a, OtherGames.NES)).folders().picture(() -> RetroPicture.open(a, OtherGames.NES)));   // 3DECKER-NX: the Game Boy's screen with Nestopia
             if (HiddenConsoles.shows(a, OtherGames.SNES)) consoles.add(snes = new Console("Super Nintendo", R.drawable.ic_snes, 0xFF9A8AE0, false,
@@ -546,6 +548,7 @@ final class ConsolesSheet {
             addButton("Open", true, () -> open(k));
             if (k.add != null) addButton("Add games", false, () -> { d.dismiss(); k.add.run(); });   // none where adding games is the emulator's own list (the same as Open)
             if (k.picture != null) addButton("Picture", false, () -> { d.dismiss(); k.picture.run(); });
+            if (k.pad != null) addButton("Buttons", false, () -> { d.dismiss(); k.pad.run(); });
             if (k.settings != null) addButton(k.settingsWord, false, () -> { d.dismiss(); k.settings.run(); });
             if (fromTap) k.card.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
             if (fromTap && !pinned && strip == null) scroll.post(() -> scroll.smoothScrollTo(0, panel.getBottom()));
