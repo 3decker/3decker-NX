@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Si el controlador de GPU de tu teléfono no puede dibujar juegos de Switch con esta APK, la app lo dice antes de preparar y al abrir el juego, con palabras claras y con lo que puedes hacer: la APK Mali, otro controlador, o que todavía no hay ninguno. Puedes seguir de todos modos.
+pt	Se o driver de GPU do seu celular não consegue desenhar jogos de Switch com este APK, o app avisa antes de preparar e ao abrir o jogo, em palavras claras e com o que fazer: o APK Mali, outro driver, ou que ainda não há nenhum. Você pode continuar mesmo assim.
+en	If your phone's GPU driver cannot draw Switch games with this APK, the app says so before preparing and when the game opens, in plain words and with what to do: the Mali APK, another driver, or that there is none yet. You can still go on.
+source	reports 2878, 2926, 2928, 2929, 2932, 2933, 2867, 2816; not tried on a phone yet

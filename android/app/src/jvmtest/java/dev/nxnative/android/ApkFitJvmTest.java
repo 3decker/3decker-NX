@@ -36,6 +36,48 @@ public final class ApkFitJvmTest {
         if (!ApkFit.prepareDue(-1, 20000) || ApkFit.prepareDue(20000, 20000) || !ApkFit.prepareDue(20000, 20001)) throw new AssertionError("once a day");
     }
 
+    private static java.util.Map<String, String> facts(String vendor, String api, int placed, int alias) {
+        java.util.Map<String, String> f = new java.util.HashMap<>();
+        f.put("gpu.vendor", vendor); f.put("vk.api", api); f.put("memory.fdAlias", String.valueOf(alias));
+        f.put("ext.VK_EXT_map_memory_placed", String.valueOf(placed)); f.put("feature.memoryMapPlaced", String.valueOf(placed));
+        f.put("memory.placedUsable", String.valueOf(placed));
+        return f;
+    }
+
+    private static void need(String want, String flavor, String vendor, String api, int placed, int alias) {
+        String have = ApkFit.driverNeed(flavor, facts(vendor, api, placed, alias));
+        if (!java.util.Objects.equals(have, want)) throw new AssertionError(flavor + " " + vendor + " " + api + " " + placed + alias + ": " + have);
+    }
+
+    /** ApkFit.driverNeed: a message only on a driver that a check read and that cannot draw */
+    private static void driver() {
+        String arm = "0x13b5", qcom = "0x5143", amd = "0x144d", img = "0x1010";
+        need("mali-gpu", "standard", arm, "1.1.177", 0, 0);   // reports 2878, 2926, 2928, 2929, 2932, 2933
+        need("mali-gpu", "standard", arm, "1.3.219", 0, 0);   // report 2867
+        need("mali-gpu", "legacy", img, "1.3.219", 0, 0);
+        need("no-driver", "standard", amd, "1.4.304", 0, 0);   // report 2816
+        need("no-driver", "standard", arm, "1.0.61", 0, 0);
+        need("driver", "standard", qcom, "1.1.128", 0, 0);
+        need("driver", "standard", qcom, "1.3.128", 0, 0);
+        need("driver", "legacy", qcom, "1.0.66", 1, 1);
+        need(null, "legacy", qcom, "1.1.128", 1, 0);   // Legacy starts on Vulkan 1.1
+        need(null, "legacy", qcom, "1.1.128", 0, 1);   // and draws through the tested alias
+        need(null, "mali", arm, "1.1.177", 0, 0);   // the Mali engine's copy mode
+        need(null, "mali", amd, "1.4.304", 0, 0);
+        need("no-driver", "mali", img, "1.0.61", 0, 0);
+        need(null, "standard", qcom, "1.4.335", 1, 0);   // Turnip
+        need(null, "standard", arm, "1.4.335", 1, 0);   // PanVK
+        java.util.Map<String, String> f = new java.util.HashMap<>();
+        if (ApkFit.driverNeed("standard", null) != null || ApkFit.driverNeed("standard", f) != null) throw new AssertionError("no check yet");
+        f.put("gpu.vendor", arm); f.put("driver.id", "9");   // what GLES tells before any check
+        if (ApkFit.driverNeed("standard", f) != null) throw new AssertionError("GLES facts alone");
+        f.put("vk.api", "1.3.219");
+        if (ApkFit.driverNeed("standard", f) != null) throw new AssertionError("placed maps not read");
+        f = facts(arm, "1.1.177", 0, 0);
+        if (!ApkFit.driverWhy("standard", f).contains("Vulkan {}") || !ApkFit.vulkan(f).equals("1.1") || !ApkFit.driverWhy("standard", facts(amd, "1.4.304", 0, 0)).contains("black")) throw new AssertionError("why");
+        for (String need : new String[] {"driver", "no-driver"}) if (ApkFit.otherApk(need) || !String.join(" ", ApkFit.prepareText(need)).contains(ApkFit.driverDo(need))) throw new AssertionError(need);
+    }
+
     public static void main(String[] a) {
         is(true, "legacy", "Adreno 740", 33);    // report #398
         is(true, "legacy", "Adreno (TM) 830", 37);   // report #377
@@ -61,6 +103,7 @@ public final class ApkFitJvmTest {
             if (!all.contains("\"" + apk + "\"") || all.toLowerCase(java.util.Locale.ROOT).contains("legacy".equals(apk) ? "mali" : "legacy")) throw new AssertionError(all);
         }
         prepare();
+        driver();
         java.util.Map<String, String> f = new java.util.HashMap<>();
         if (ApkFit.placedMaps(f)) throw new AssertionError("no check yet");
         f.put("ext.VK_EXT_map_memory_placed", "1");
