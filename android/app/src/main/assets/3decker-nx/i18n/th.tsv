@@ -532,6 +532,7 @@ The game's cover and the 3decker-NX logo instead of log lines, until the game sh
 The menus' soft open sound when a pop-up comes, while Sounds is on.	เสียงเปิดเบาๆ ของเมนูเมื่อมีป๊อปอัป ขณะเปิดเสียง
 The phone's clock	นาฬิกาของโทรศัพท์
 The size the game's picture is drawn at. Above 1x is sharper and heavier, below 1x is lighter. From the next start.	ขนาดที่ใช้วาดภาพของเกม สูงกว่า 1x คมขึ้นและหนักขึ้น ต่ำกว่า 1x เบาลง มีผลตั้งแต่การเริ่มครั้งถัดไป
+The size the game's picture is drawn at. Above 1x is sharper and heavier, below 1x is lighter. From the next start. A few games stay at their own size: their settings say so.	ขนาดที่ใช้วาดภาพของเกม สูงกว่า 1x คมขึ้นและหนักขึ้น ต่ำกว่า 1x เบาลง มีผลตั้งแต่การเริ่มครั้งถัดไป บางเกมคงขนาดของตัวเอง: การตั้งค่าของเกมนั้นจะบอกไว้
 Top center	กลางด้านบน
 Up to 8, each with saves of their own	ได้สูงสุด 8 คน แต่ละคนมีเซฟของตัวเอง
 Who's playing?	ใครกำลังเล่น

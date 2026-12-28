@@ -532,6 +532,7 @@ The game's cover and the 3decker-NX logo instead of log lines, until the game sh
 The menus' soft open sound when a pop-up comes, while Sounds is on.	소리가 켜져 있을 때 팝업이 뜨면 메뉴의 부드러운 열기 소리가 나요.
 The phone's clock	휴대폰 시계
 The size the game's picture is drawn at. Above 1x is sharper and heavier, below 1x is lighter. From the next start.	게임 화면이 그려지는 크기예요. 1x보다 크면 더 선명하고 무거우며, 1x보다 작으면 가벼워요. 다음 실행부터 적용.
+The size the game's picture is drawn at. Above 1x is sharper and heavier, below 1x is lighter. From the next start. A few games stay at their own size: their settings say so.	게임 화면이 그려지는 크기예요. 1x보다 크면 더 선명하고 무거우며, 1x보다 작으면 가벼워요. 다음 실행부터 적용. 몇몇 게임은 자체 크기를 유지하며, 해당 게임의 설정에 안내가 있어요.
 Top center	상단 가운데
 Up to 8, each with saves of their own	최대 8명, 각자 세이브가 따로 있어요
 Who's playing?	누가 플레이하나요?

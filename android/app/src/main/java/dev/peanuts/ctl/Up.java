@@ -199,7 +199,7 @@ final class Up {
                 return fx == null ? null : fx.isEmpty() ? "this game's Resolution sets the console mode" : fx;
             }
             case "res_scale":
-                return null;   // every game has the row
+                return ResScale.fixed(c, titleId) ? "the scale does nothing in this game yet (its Try the scale in this game brings the row)" : null;
             case "upscaler":
                 if (Prefs.dlssGame(titleId)) return "this game's Upscaler row is the DLSS stand-in's";
                 return Prefs.simpleRes(c, titleId) ? "this game's Resolution presets set the upscaler (Tester settings shows the row)" : null;

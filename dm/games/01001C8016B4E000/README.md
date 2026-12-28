@@ -164,6 +164,14 @@ mix, and every pass at 1x from then on; on two Mali phones 11 and 11, 9 of them 
 ([A resolution scale undone by one compute write](../../../peanuts-docs/reference/rendering.md#a-resolution-scale-undone-by-one-compute-write-android)). Not run on a phone yet: which of the passes stay scaled, and whether the
 copies cost more than the smaller passes save, is to be read from the `res scale:` line and the frame rate.
 
+**The rule, and what the app does (2.0.2).** On Adreno it is the shader image flag of the colour targets (`vka_resscale.inc` `rs_can_locked`, `no = 4`), and a pass is scaled whole or not at all (`vka_rp_rs`), so their depth stays as well. This is deduced from the counts below: the
+lines that name each image's rule were among those the reports leave out, so from 2.0.2 the `res scale:` line has the counts by rule. Reports #3444, #3456, #3462 and #3470 (no
+option) have `scale-ups 0`, no refusal for memory and no denied shape. In #2803 (1.8.6, Adreno, with the option, which lifts that rule only) the same game has 7 scale-ups, 6 undone by a
+shader's write; the Mali engine, which has no such rule, has 9 to 16 (#2975, #3003, #3427, #3452), all undone, 7 to 10 of them by a shader's write. The swapchain, the formats, the sizes and this
+profile refuse none of those. The rule stays: without the turns it only trades "never scaled" for "undone at once". So the app says in this game's settings and in the panel that the scale does nothing,
+offers no factor and sends none, until **Try the scale in this game** is on. Heat guard and AutoTune take no resolution step in it. No report has the option on with the turns (1.9.5 or later): one is
+needed, with its `res scale:` line, before they can be this game's default.
+
 ## 3decker-NX: two threads get the same block (being tested)
 
 Players' reports #1680 and #2173 (FIFA 23, Adreno 610 and 644: `main+0xf998`) and #1654 (FIFA 18, Xclipse 940:

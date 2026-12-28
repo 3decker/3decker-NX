@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "2.0.2",
+   "date": "-"
+  },
+  {
    "version": "2.0.1",
    "date": "2026-12-28"
   },
@@ -4348,6 +4352,30 @@
   }
  },
  "entries": [
+  {
+   "id": "2.0.2-fifa23-escala-sin-efecto",
+   "version": "2.0.2",
+   "date": "-",
+   "games": [
+    "01001C8016B4E000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La escala de resolución ya no se ofrece donde no hace nada: este juego siempre se dibuja a su propio tamaño, y ahora sus ajustes y el panel lo dicen. Si quieres intentarlo, activa «Probar la escala en este juego».",
+    "pt": "A escala de resolução não é mais oferecida onde não faz nada: este jogo sempre é desenhado no próprio tamanho, e agora os ajustes dele e o painel dizem isso. Se quiser tentar, ative «Testar a escala neste jogo».",
+    "en": "The resolution scale is no longer offered where it does nothing: this game is always drawn at its own size, and now its settings and the panel say so. To give it a go, turn on Try the scale in this game."
+   },
+   "reports": [
+    3444,
+    3456,
+    3462,
+    3470
+   ]
+  },
   {
    "id": "2.0.1-wolfenstein-2-lectura",
    "version": "2.0.1",

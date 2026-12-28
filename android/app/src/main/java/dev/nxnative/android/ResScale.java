@@ -18,6 +18,8 @@ public final class ResScale {
     private static final String[] SHORT = {"0.5x", "0.75x", "1x", "1.25x", "1.5x", "2x"};
     private static final String[] VALUE = {"0.5", "0.75", "1", "1.25", "1.5", "2"};   // DM_RES_SCALE's values
     static final String NOTE = "The size the game's picture is drawn at. Above 1x is sharper and heavier, below 1x is lighter. From the next start.";
+    /** 3DECKER-NX: the default's note: a player who sets it here never opens the game's row, which says so (#3470) */
+    static final String DEFAULT_NOTE = "The size the game's picture is drawn at. Above 1x is sharper and heavier, below 1x is lighter. From the next start. A few games stay at their own size: their settings say so.";
 
     // 3DECKER-NX begin: games whose reports show no target scaled at all ("0 images scaled": #136, #157, #409, #505): the engine for Adreno leaves targets a shader may
     // write as images at the game's size. The setting says so there instead of promising a change, and a switch of the game's own tries them too (off by default)
@@ -29,12 +31,19 @@ public final class ResScale {
             "01001C8016B4E000"));                     // EA SPORTS FIFA 23
     /** The Mali engine scales those targets always, but in these a compute shader writes them each frame and they stayed at the game's size (#2975, #3003) */
     private static final java.util.Set<String> UNSCALED_MALI = new java.util.HashSet<>(java.util.Arrays.asList("01001C8016B4E000"));   // EA SPORTS FIFA 23
+    /**
+     * Of those, the ones where every report says that no pass was scaled, on both engines (FIFA 23: #3444, #3456, #3462, #3470 with no scale-up at all on Adreno; #2975, #3003,
+     * #3427, #3452 with each one undone on Mali). A factor is not offered there and none is sent, whatever Settings says, until Try the scale in this game is on
+     */
+    private static final java.util.Set<String> FIXED = new java.util.HashSet<>(java.util.Arrays.asList("01001C8016B4E000"));   // EA SPORTS FIFA 23
     static final String UNSCALED_NOTE = "This game stays at its own size: the scale does nothing in it yet.";
     static final String TRYING_NOTE = "Being tried in this game: it can look wrong or change nothing.";
     static final String TRY_NOTE = "A test. Scales pictures this game keeps at its own size. Turn it off if something looks wrong. From the next start.";
 
     static boolean unscaled(String id, String flavor) { return id != null && ("mali".equals(flavor) ? UNSCALED_MALI : UNSCALED).contains(id.toUpperCase(java.util.Locale.ROOT)); }
     static boolean trying(Context c, String id) { return unscaled(id, BuildConfig.NX_FLAVOR) && Prefs.of(c).getBoolean(Prefs.gameKey(KEY_TRY, id), false); }
+    /** The game runs at its own size and the setting has no choices */
+    public static boolean fixed(Context c, String id) { return id != null && FIXED.contains(id.toUpperCase(java.util.Locale.ROOT)) && !trying(c, id); }
     /** What the game's row and the panel say about it: null for a game the scale works in */
     static String own(Context c, String id, String works) { return !unscaled(id, BuildConfig.NX_FLAVOR) ? works : trying(c, id) ? TRYING_NOTE : UNSCALED_NOTE; }
 
@@ -99,7 +108,7 @@ public final class ResScale {
     static boolean own(Context c, String id) { return Prefs.of(c).contains(Prefs.gameKey(KEY, id)); }
 
     /** The factor a game starts with, in quarters */
-    static int quarters(Context c, String id) { return QUARTERS[index(Prefs.of(c).getInt(Prefs.gameKey(KEY, id), unset(c, id)))]; }
+    static int quarters(Context c, String id) { return fixed(c, id) ? ONE : QUARTERS[index(Prefs.of(c).getInt(Prefs.gameKey(KEY, id), unset(c, id)))]; }
 
     /** 3DECKER-NX: the factor of a game without its own: the default, lower with Memory › Save the most unless the player picked a default */
     private static int unset(Context c, String id) { return Prefs.of(c).contains(KEY) ? global(c) : MemLevel.scale(MemLevelUi.level(c, id), global(c)); }
@@ -111,11 +120,14 @@ public final class ResScale {
 
     /** 3DECKER-NX: the factor this run of the game started with (env, in the game's own process), in quarters; 0 before a start */
     private static int runStart;
+    /** This run's game has no scale (fixed): Heat guard and AutoTune take no step of it, and do not tell the player that they did */
+    private static boolean runFixed;
 
     /** The host's line: none at 1x */
     static void env(Context c, String id, List<String> env) {
         int q = quarters(c, id);
         runStart = q;
+        runFixed = fixed(c, id);
         ThermalGuard.newRun();   // 3DECKER-NX: Heat guard starts each run with nothing held
         if (q != ONE) env.add("DM_RES_SCALE=" + VALUE[index(q)]);
         if (trying(c, id)) env.add("DM_RES_SCALE_IMAGE=1");   // 3DECKER-NX: at 1x too: the scale can be changed while the game runs
@@ -123,7 +135,7 @@ public final class ResScale {
 
     // 3DECKER-NX begin: the in-game panel's row (SidePanel.resScaleRow), the same per-game setting as Game settings' row
     /** The value the row shows: the factor, "(default)" when the game has no choice of its own */
-    static String value(Context c, String id) { return SHORT[index(quarters(c, id))] + (own(c, id) ? "" : " (default)"); }
+    static String value(Context c, String id) { return fixed(c, id) ? NAMES[index(ONE)] : SHORT[index(quarters(c, id))] + (own(c, id) ? "" : " (default)"); }
     /** The choices: Default (the Settings default's factor) first, then each factor */
     static String[] labels(Context c, String id) {
         String[] labels = new String[NAMES.length + 1];
@@ -157,8 +169,8 @@ public final class ResScale {
         } catch (java.io.IOException e) { Native.note("[RED] Resolution scale: the setting could not be sent to the game (" + e.getMessage() + "); it applies at the next start"); return false; }
     }
 
-    /** The next factor down (quarters), 0 at 0.5x */
-    static int lower(int q) { int i = index(q); return i > 0 ? QUARTERS[i - 1] : 0; }
+    /** The next factor down (quarters), 0 at 0.5x and in a run whose game has no scale */
+    static int lower(int q) { if (runFixed) return 0; int i = index(q); return i > 0 ? QUARTERS[i - 1] : 0; }
     /** The next factor up (quarters), 0 at 2x */
     static int higher(int q) { int i = index(q); return i + 1 < QUARTERS.length ? QUARTERS[i + 1] : 0; }
     /** A factor in short words ("0.75x") */
@@ -168,6 +180,7 @@ public final class ResScale {
     /** The game's row in Picture */
     static Ui.Setting row(MainActivity a, Game g, Runnable done) {
         String id = g.titleId;
+        if (fixed(a, id)) return new Ui.Setting(a, "🔍", "Resolution scale", null).value(value(a, id)).note(UNSCALED_NOTE);   // 3DECKER-NX: said, not offered
         Ui.Setting s = new Ui.Setting(a, "🔍", "Resolution scale", v -> {
             new dev.peanuts.ui.Sheet(a).setTitle("Resolution scale for " + g.name).setSingleChoiceItems(labels(a, id), checked(a, id), (x, w) -> {
                 pick(a, id, w);
@@ -187,6 +200,6 @@ public final class ResScale {
                     s[0].value(NAMES[index(global(a))]);
                     d.dismiss();
                 }).setNegativeButton("Cancel", null).show()).chevron(a);
-        return s[0].value(NAMES[index(global(a))]).note(NOTE);
+        return s[0].value(NAMES[index(global(a))]).note(DEFAULT_NOTE);
     }
 }
