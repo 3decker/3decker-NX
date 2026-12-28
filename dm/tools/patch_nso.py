@@ -521,16 +521,24 @@ def sp_delta(ins):
     assert not re.match(r'(sp|wsp),', ins.op_str), f'writes sp: {ins.address:x} {ins.op_str}'
     return 0
 
+# x18 sites whose function still reads data it keeps below sp, the bytes the scratch save would overwrite: {site: bytes in use below sp} (below_sp_sites, before the sites are written).
+# Such a site moves sp below that data around its work (sub sp / add sp leave the flags alone). After peanuts-native #2480 (kikamitrsh22, GPL)
+BELOW_SP = {}
+
 def site_plain(ins):
     S, T = pick(regs_in(ins))
     dlt = sp_delta(ins)
     save = -16 if dlt == 0 else -112          # Instructions that modify sp write below sp, so the scratch save is placed deep in the reserved area
     assert dlt == 0 or dlt >= -96, f'sp delta {dlt} at {ins.address:x}'
+    bias = BELOW_SP.get(ins.address, 0)
     start = here()
+    if bias: emit(SUBI(31, 31, bias))
     emit(STP(S, T, 31, save)); emit_tp(T); emit_slot_addr(T, S, 'K18'); emit(LDRX(S, T))
     emit(subst(ins, S))
     emit(STRX(S, T))                 # Always write back: capstone can miss reporting a write (the adds w18 instance)
-    emit(LDP(S, T, 31, save - dlt)); emit(BX(here(), ins.address + 4))
+    emit(LDP(S, T, 31, save - dlt))
+    if bias: emit(ADDI(31, 31, bias))
+    emit(BX(here(), ins.address + 4))
     return start
 
 def site_sp(ins):
@@ -558,17 +566,23 @@ def site_cond(ins):
     w = struct.unpack('<I', ins.bytes)[0]
     S, T = pick(regs_in(ins))
     tgt = ins.operands[-1].imm
+    bias = BELOW_SP.get(ins.address, 0)
     start = here()
+    if bias: emit(SUBI(31, 31, bias))
     emit(STP(S, T, 31, -16)); emit_tp(T); emit_slot_addr(T, S, 'K18'); emit(LDRX(S, T))
     m = ins.mnemonic
-    taken = here() + 4 * 3
+    taken = here() + 4 * (4 if bias else 3)
     off = (taken - here()) >> 2
     nw = ((w & 0xFF000000) | ((off & 0x7FFFF) << 5) | S) if m in ('cbz', 'cbnz') else ((w & 0xFFF80000) | ((off & 0x3FFF) << 5) | S)
     pc = here(); emit(nw)
     dd = dis(nw, pc); assert dd.mnemonic == m and dd.operands[-1].imm == taken
-    emit(LDP(S, T, 31, -16)); emit(BX(here(), ins.address + 4))
+    emit(LDP(S, T, 31, -16))
+    if bias: emit(ADDI(31, 31, bias))
+    emit(BX(here(), ins.address + 4))
     assert here() == taken
-    emit(LDP(S, T, 31, -16)); emit(BX(here(), tgt))
+    emit(LDP(S, T, 31, -16))
+    if bias: emit(ADDI(31, 31, bias))
+    emit(BX(here(), tgt))
     return start
 
 def site_pcrel(ins):
@@ -2528,6 +2542,39 @@ for wseg in windows:
     use_area(wseg[0].address); st, lo, hi = site_window(wseg); stat('window'); put_branch(lo, st)
 for parts in retries:
     use_area(parts[0][0][0].address); st = site_retry_window(parts); stat('retry_window'); put_branch(parts[0][0][0].address, st)
+def below_sp_sites(sites):
+    """{x18 site: bytes in use below sp} for functions that give their stack back and keep reading what they left under it. WWE 2K18 v327680 main+0x261724 builds a table of four
+    pointers with stp x14,x12,[sp,#-0x20]!; stp x13,x16,[sp,#0x10]; mov x13,sp; add sp,sp,#0x20, then reads it through x13 in a loop full of x18 sites: their scratch save at sp-16
+    overwrote the table's last two entries. The form: mov xK, sp, then sp raised (add sp, sp, #n; ldr/ldp [sp], #n) with no branch between, and xK used as a base address after it; every
+    x18 site after that in the function moves sp below those bytes (rounded to 16). The words are read first: a function without the two adds near each other is not decoded"""
+    out, byfn = {}, {}
+    for a in sites: byfn.setdefault(func_of(a), []).append(a)
+    lite = Cs(CS_ARCH_ARM64, CS_MODE_ARM)
+    for (fa, fb), sl in byfn.items():
+        words = struct.unpack_from(f'<{(fb - fa) // 4}I', IMG, fa)
+        heads = [i for i, w in enumerate(words) if w & 0xFFFFFFE0 == 0x910003E0 and any(x & 0xFFC003FF == 0x910003FF for x in words[i + 1:i + 12])]   # mov xK, sp; add sp, sp, #n
+        if not heads: continue
+        after = None
+        for k in heads:
+            reg, depth, last = None, 0, None
+            for j in lite.disasm(struct.pack('<12I', *(words[k:k + 12] + (0,) * 12)[:12]), fa + 4 * k):
+                if reg is None: reg = j.op_str.split(',')[0]; continue
+                if j.mnemonic in ('bl', 'blr', 'ret', 'b', 'br', 'cbz', 'cbnz', 'tbz', 'tbnz') or j.mnemonic.startswith('b.'): break
+                if m := j.mnemonic == 'add' and re.fullmatch(r'sp, sp, #(0x[0-9a-f]+|\d+)', j.op_str): depth += int(m.group(1), 0); last = j.address; continue
+                if (m := re.search(r'\[sp\], #(0x[0-9a-f]+|\d+)$', j.op_str)) and depth: depth += int(m.group(1), 0); last = j.address
+            if not depth: continue
+            if after is None: after = [(fa + 4 * i, q.op_str) for i, w in enumerate(words) if (w >> 5 & 31) != 31 for q in lite.disasm(struct.pack('<I', w), fa + 4 * i)]
+            if not any(a > last and (f'[{reg}]' in o or f'[{reg},' in o) for a, o in after): continue
+            for a in sl:
+                if a > last: out[a] = max(out.get(a, 0), (depth + 15) & ~15)
+    return out
+for a, bias in below_sp_sites([a for a, (k, _) in kinds.items() if k == 'x18']).items():
+    ins = dis(struct.unpack_from('<I', IMG, a)[0], a)
+    # A branch or an address through x18, or an instruction of sp's own, keeps the plain save (as every site had it): said, not a stopped preparation
+    if ins.mnemonic in ('br', 'blr', 'adr', 'adrp') or re.search(r'\bw?sp\b', ins.op_str) or bias > 4080: print(f'x18 site {a:x} ({ins.mnemonic} {ins.op_str}) after data kept below sp: as before')
+    else: BELOW_SP[a] = bias
+if BELOW_SP: print(f'x18 sites after data kept below sp: {len(BELOW_SP)} (sp moved below it around them)')
+
 progress('sites')
 for n_site, a in enumerate(sorted(kinds)):
     if not n_site & 0x3FFF: progress('sites', n_site, len(kinds))

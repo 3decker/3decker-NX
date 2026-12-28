@@ -416,6 +416,13 @@ To enroll a cut for any game's own module:
 - **Found on:** [Paper Mario: The Thousand-Year Door](../../dm/games/0100ECD018EBE000/README.md) `main` (its AngelScript call bridges).
 - **Check:** of the 22 games' modules on hand only this `main` has the form (6 sites), so every other rewrite is byte-identical.
 
+### Data kept below sp after the stack is given back
+
+- **Symptom:** a SIGSEGV on a wild address soon after a scene starts (WWE 2K18: the first cutscene, at the site after `main+0x26179c`), in a function whose table of pointers was right a few instructions earlier.
+- **Cause:** some functions give their stack back and keep reading what they left under it. `main+0x261724` builds a table of four pointers with `stp x14,x12,[sp,#-0x20]!; stp x13,x16,[sp,#0x10]; mov x13,sp; add sp,sp,#0x20` and reads it through `x13` in a loop of `x18` sites. Each site's scratch save (`stp` at `sp-16`) overwrote the table's last two entries.
+- **Fix:** `below_sp_sites` finds, per function, a `mov xK, sp` followed by `sp` raised with no branch between, and `xK` used as a base address after it. Every `x18` site after that in the function moves `sp` below those bytes around its work (`site_plain`, `site_cond`); the flags stay as they are. A `br`, `blr`, `adr` or `adrp` there, or an instruction of `sp`'s own, keeps the plain save and is named in the log. After peanuts-native #2480 (kikamitrsh22), whose jump table form `jump_prove.py` already reads here, as it reads those of #856 (Resident Evil Revelations 2) and #2513 (Brothers: A Tale of Two Sons): `test_below_sp`.
+- **Found on:** WWE 2K18 (`010009800203E000`) v327680 `main`, by its author: 136 sites. Not run on a phone here.
+
 ### System register reads that macOS traps
 
 - **Symptom:** SIGILL / trap on a system register read.

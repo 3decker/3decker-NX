@@ -38,10 +38,10 @@ Asked for by players and not taken (nxnative's profiles, MIT, at `4ceb4384`):
 | Game | Title ID | What it needs |
 |---|---|---|
 | Undertale 1.11 | `010080B00AD66000` | It draws with OpenGL ES only. `vka_gl.c` forwards GL calls but has no window to draw into on Android: peanuts-native PR #995 (window and presenter, about 1,070 lines, 9 files) and #1204 (seven more GL calls, 73 lines), both open. With both it played at 30 fps through the Ruins on an AYN Thor; the profile is peanuts-kits PR #105 (open). They would also serve Balatro, DOOM 3 and the other OpenGL games here |
-| WWE 2K18 1.04 | `010009800203E000` | NVN, SDK 3.4.0. peanuts-native #2482 (kikamitrsh22, open, a draft). It cannot be prepared without #2480, also open, which changes the rewriter for every game (a jump table form `main` has, and data the game keeps below its stack pointer); its 60 fps mode needs #2496 (code of a variant's own), and #2497 raises the Vulkan command buffer slots for every game |
+| WWE 2K18 1.04 | `010009800203E000` | NVN, SDK 3.4.0. peanuts-native #2482 (kikamitrsh22, open, a draft). The rewriter reads it now (#2480: the data the game keeps below its stack pointer is taken in, its jump table is read by `jump_prove.py`; the game itself was not at hand); its 60 fps mode needs #2496 (code of a variant's own), and #2497 raises the Vulkan command buffer slots for every game |
 | FATAL FRAME: Maiden of Black Water | `0100BEB015604000` | No open project has a profile, only nxnative's recorded pipelines (no build IDs, modules or memory layout). A survey of a player's own dump is needed first |
 | Tony Hawk's Pro Skater 1 + 2 1.0.3 | `0100CC00102B4000` | 28,097 Unreal shaders inside Oodle-packed cooked files, decoded by the game's own code at Prepare: not checked with this game |
-| Harvest Moon: The Winds of Anthos 1.4.3 | `0100EAB0183F4000` | A rewriter change: Prepare stops at `main+0x443b18`, a small thunk that loads its target with `ldp x18, x17, [x17, #0x138]`. It is public in peanuts-native #2011 (open, stiben7, commit `f569644c0`, 12 lines of `patch_nso.py` and a test). `patch_nso.py` is in the rewrite key of every game, so taking it asks everyone to prepare every game again, unless the old file goes to `dm/tools/rewriter_equiv` after the rewrite of the games here is shown to be the same byte for byte: it waits for a version that changes the rewriter anyway. Profiles: that request (base game) and peanuts-kits #172. Memory is tight too: 7.26 of 7.375 GiB of alias region, 134,982 shaders |
+| Harvest Moon: The Winds of Anthos 1.4.3 | `0100EAB0183F4000` | The rewriter reads it now: Prepare stopped at `main+0x443b18`, a small thunk that loads its target with `ldp x18, x17, [x17, #0x138]`. It is public in peanuts-native #2011 (open, stiben7, commit `f569644c0`, 12 lines of `patch_nso.py` and a test), taken in with the other rewriter changes; the profile can be imported. Profiles: that request (base game) and peanuts-kits #172. Memory is tight too: 7.26 of 7.375 GiB of alias region, 134,982 shaders |
 
 Taken for 1.8.0, all marked untested: Yo-kai Watch 4++, Yakuza Kiwami, FIFA 18 (base game only), Minecraft Legends, Splatoon 3,
 BOXBOY! + BOXGIRL! and NINJA GAIDEN 3: Razor's Edge; each game's
@@ -280,7 +280,7 @@ Looked at and left out, each with what it needs:
 |---|---|
 | Sonic Frontiers, Spyro Reignited Trilogy | peanuts-native #1679 (shader rounding) and #1311 (movie end of stream) |
 | Portal Knights, Disgaea 4 Complete+ | peanuts-native #3175-3177 and #3808 (audio on SDK 7) |
-| Brothers: A Tale of Two Sons | peanuts-native #2513, a rewriter change |
+| Brothers: A Tale of Two Sons | peanuts-native #2513, a rewriter change: its jump table is read by `jump_prove.py` here (`test_below_sp`), so the profile can be imported |
 | Gabby's Dollhouse, Umamusume: Pretty Derby Party Dash | a movie change for every game (#3008); a local play history key without a co-op node |
 | LEGO Marvel Super Heroes 2, ABZU, Sunseed Island | changes of `ttdat.py`, `ue_cvar.py` and `hle_movie.c` (peanuts-native #2358, #2004, #2002) |
 | Teenage Mutant Ninja Turtles: Shredder's Revenge, Valkyria Chronicles 4, GTA San Andreas | new shader readers |
@@ -329,9 +329,9 @@ New games left out, by what each needs:
 - Still as said above: a movie change for every game and a play history key (2): Gabby's Dollhouse: Ready to Party (`0100F69020BD8000`), Umamusume: Pretty Derby – Party Dash (`0100F9301B30C000`).
 - A shader reader that is not here (1): Zombie Army 4: Dead War (`01000BF0152FA000`).
 - Its author calls it work in progress, not playable (1): Nights of Azure 2: Bride of the New Moon (`0100628004BCE000`).
-- The rewriter's `jump_masked_tbnz` (peanuts-native #856), a change for every game (1): Resident Evil Revelations (`0100643002136000`).
+- Can be imported now: the forms of the rewriter's `jump_masked_tbnz` (peanuts-native #856) are read by `jump_prove.py` here (1): Resident Evil Revelations (`0100643002136000`).
 - A heap check change before the app pool check (as Pokémon FireRed above) (1): Pokémon FireRed Version (Spanish Ver.) (`0100EB702342C000`).
-- Still as said above: a rewriter change (peanuts-native #2513) (1): Brothers: A Tale of Two Sons (`01000D500D08A000`).
+- Can be imported now, as said above (peanuts-native #2513) (1): Brothers: A Tale of Two Sons (`01000D500D08A000`).
 - Still as said above: audio on SDK 7 (1): Disgaea 4 Complete+ (`0100A9800E9B4000`).
 - A cut of nxnative's `engine_patches.py` (as above) (1): Atelier Lydie & Suelle: The Alchemists and the Mysterious Paintings (`0100512005AD2000`).
 - Vulkan drawing with no tried `baseline` (as above) (1): Return to Monkey Island (`010021101831E000`).
