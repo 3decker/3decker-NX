@@ -3020,3 +3020,405 @@ Frosted and glass panels also round the buttons and move with a soft spring. Gla
 Glass	زجاج
 Gliding ring	حلقة منزلقة
 Ground	الأرضية
+Import a theme from a file	استيراد سمة من ملف
+Lighten	تفتيح
+Lighten the background	تفتيح الخلفية
+Midnight	منتصف الليل
+No app on this device can pick a file.	لا يوجد تطبيق على هذا الجهاز يمكنه اختيار ملف.
+No picture yet.	لا صورة بعد.
+One picture, its top above and the rest below	صورة واحدة، أعلاها في الأعلى وباقيها أسفل
+Panels	اللوحات
+Panels of clear glass that bend your theme's background, a gliding focus ring and soft springs.	لوحات زجاج شفاف تحني خلفية سمتك، وحلقة تركيز منزلقة، وحركة مرنة ناعمة.
+Round	دائري
+Solid	مصمت
+Standard	قياسي
+That file could not be read.	تعذرت قراءة هذا الملف.
+That file is not a theme from 3decker-NX.	هذا الملف ليس سمة من 3decker-NX.
+The background, the colours and the look of every part. Games never change.	الخلفية والألوان ومظهر كل جزء. لا تتغير الألعاب أبدًا.
+The picture is no longer here (the app's data was cleared, or a backup came back without it). Choose it again.	الصورة لم تعد هنا (مُسحت بيانات التطبيق، أو عادت نسخة احتياطية بدونها). اخترها مجددًا.
+The whole picture on each screen	الصورة كاملة على كل شاشة
+Your own background, colours and parts.	خلفيتك وألوانك وأجزاؤك الخاصة.
+Your picture. It stays on this device; the original may go.	صورتك. تبقى على هذا الجهاز؛ ويمكن حذف الأصل.
+Clear glass panels that bend the light flowing behind them.	لوحات زجاج شفاف تحني الضوء المتدفق خلفها.
+Colours that shift like a soap bubble, slowly.	ألوان تتبدل ببطء كفقاعة صابون.
+Contours	خطوط الكنتور
+Dark	داكن
+Frost	صقيع
+Frosted glass, with light shapes flowing slowly behind it.	زجاج مصنفر، تتدفق خلفه أشكال ضوئية ببطء.
+Game art	رسوم اللعبة
+Horizon	Horizon
+Iridescent	قزحي
+Lens	عدسة
+Light and calm, the same day and night.	فاتح وهادئ، كما هو ليلًا ونهارًا.
+Limited edition, winter 2026. Snow falls softly over both screens.	إصدار محدود، شتاء 2026. يتساقط الثلج برفق على الشاشتين.
+Liquid frost	صقيع سائل
+Monochrome	أحادي اللون
+Northern lights moving slowly over both screens.	أضواء شمالية تتحرك ببطء على الشاشتين.
+Only greys, from white to black. Nothing moves.	رماديات فقط، من الأبيض إلى الأسود. لا شيء يتحرك.
+Paper	ورق
+Shapes drifting across both screens. Follows Android’s dark mode.	أشكال تنساب على الشاشتين. تتبع الوضع الداكن في Android.
+Sky above, hills below. Small stars drift slowly.	سماء في الأعلى وتلال في الأسفل. نجوم صغيرة تنساب ببطء.
+The 3decker-NX colours: navy, cyan, violet and orange. Nothing moves.	ألوان 3decker-NX: الكحلي والسماوي والبنفسجي والبرتقالي. لا شيء يتحرك.
+The game you are on fills both screens, softly blurred.	اللعبة التي أنت عليها تملأ الشاشتين، بضبابية ناعمة.
+The lines of a map, standing still.	خطوط خريطة، ثابتة.
+True black, and nothing moves.	أسود حقيقي، ولا شيء يتحرك.
+Winter	شتاء
+Your own picture or colour, with your accent.	صورتك أو لونك الخاص، مع لون التمييز.
+Android asks you	Android يسألك
+Android asks you now	Android يسألك الآن
+Ask again	السؤال مجددًا
+Check again	الفحص مجددًا
+Checking for updates	جارٍ البحث عن تحديثات
+Confirm the installation there. Nothing is installed without your yes.	أكد التثبيت هناك. لا يُثبت شيء دون موافقتك.
+Delete download	حذف التنزيل
+Download again	تنزيل مجددًا
+Download now	تنزيل الآن
+Downloaded and checked	تم التنزيل والفحص
+Games, builds, saves, mods and settings stay. The app closes, and the next start is the new version.	تبقى الألعاب والتجهيزات والحفظ والتعديلات والإعدادات. يُغلق التطبيق، والتشغيل التالي هو الإصدار الجديد.
+Handing it to Android	جارٍ تسليمه إلى Android
+If the app or the network closes, the download goes on from here next time. The file is checked before Android gets it.	إذا أُغلق التطبيق أو انقطعت الشبكة، يستمر التنزيل من هنا في المرة التالية. يُفحص الملف قبل أن يحصل عليه Android.
+Open Android settings	فتح إعدادات Android
+Open release page	فتح صفحة الإصدار
+Open storage	فتح التخزين
+The app asks GitHub for a newer version.	يسأل التطبيق GitHub عن إصدار أحدث.
+The changelog comes from GitHub and is kept after that. Connect, then try again.	سجل التغييرات يأتي من GitHub ويُحتفظ به بعد ذلك. اتصل بالإنترنت، ثم حاول مجددًا.
+The download is checked once more.	يُفحص التنزيل مرة أخرى.
+The notes of this version are on its release page.	ملاحظات هذا الإصدار في صفحة إصداره.
+The update page could not be shown. The newest version is on the project's releases page.	تعذر عرض صفحة التحديث. أحدث إصدار في صفحة إصدارات المشروع.
+What is downloaded is kept, also when you close the app.	يُحتفظ بما نُزل، حتى عند إغلاق التطبيق.
+You get it because Beta updates is on in Settings, App.	يصلك لأن «تحديثات beta» مفعلة في الإعدادات، التطبيق.
+You have the newest version	لديك أحدث إصدار
+Android does not read the APK	لا يستطيع Android قراءة ملف APK
+Android needs more space to install the update. The download is kept. Free up space, then go on.	يحتاج Android إلى مساحة أكبر لتثبيت التحديث. يُحتفظ بالتنزيل. أفرغ مساحة ثم تابع.
+Location	الموقع
+Android asks once: allow 3decker-NX to install apps. The download is kept.	يسأل Android مرة واحدة: اسمح لـ 3decker-NX بتثبيت التطبيقات. يُحتفظ بالتنزيل.
+Android blocked the installation	حظر Android التثبيت
+Android could not read the file	تعذر على Android قراءة الملف
+Android did not finish in time	لم ينته Android في الوقت المحدد
+Android does not install an older version over a newer one. Your app stays as it is.	لا يثبت Android إصدارًا أقدم فوق أحدث. يبقى تطبيقك كما هو.
+Android gave no reason. The download is kept. Try again, or restart the device first.	لم يذكر Android سببًا. يُحتفظ بالتنزيل. حاول مجددًا، أو أعد تشغيل الجهاز أولًا.
+Check for updates again, or open the release page.	ابحث عن تحديثات مجددًا، أو افتح صفحة الإصدار.
+Download stopped	توقف التنزيل
+Free up space, then go on.	أفرغ مساحة، ثم تابع.
+GitHub did not answer	لم يرد GitHub
+GitHub has a problem	لدى GitHub مشكلة
+GitHub limits downloads from this network	يقيد GitHub التنزيلات من هذه الشبكة
+Installing closes the app. Save in the game and close it, then install.	التثبيت يغلق التطبيق. احفظ في اللعبة وأغلقها، ثم ثبت.
+Installing closes the app. Wait until the build is done, or pause it in Builds, then install.	التثبيت يغلق التطبيق. انتظر حتى ينتهي التجهيز، أو أوقفه مؤقتًا في «عمليات التجهيز»، ثم ثبت.
+Installing is not allowed yet	التثبيت غير مسموح بعد
+It does not fit the installed app	لا يتوافق مع التطبيق المثبت
+It is not the file the release lists, so it was deleted and not installed.	ليس الملف المذكور في الإصدار، لذا حُذف ولم يُثبت.
+It lists no checksum, so the app does not install it. Get it from the release page.	لا يذكر مجموع تحقق، لذا لا يثبته التطبيق. احصل عليه من صفحة الإصدار.
+It needs a newer Android version or another device. Your app stays as it is.	يحتاج إلى إصدار Android أحدث أو جهاز آخر. يبقى تطبيقك كما هو.
+It was not installed. Download it again.	لم يُثبت. نزله مجددًا.
+No internet	لا يوجد إنترنت
+No secure connection	لا اتصال آمن
+Not enough space	المساحة غير كافية
+Nothing of the download is lost. Connect to Wi-Fi and go on, or download now.	لا يضيع شيء من التنزيل. اتصل بـ Wi-Fi وتابع، أو نزّل الآن.
+Nothing was taken from there. The Wi-Fi may want a sign-in: open a page in the browser, then try again.	لم يُؤخذ شيء من هناك. ربما تطلب شبكة Wi-Fi تسجيل دخول: افتح صفحة في المتصفح، ثم حاول مجددًا.
+Open a page in the browser first: the Wi-Fi may want a sign-in. Check the date and time of this device too.	افتح صفحة في المتصفح أولًا: ربما تطلب شبكة Wi-Fi تسجيل دخول. تحقق أيضًا من تاريخ هذا الجهاز ووقته.
+Play Protect, another security app or the owner of this device stopped it. The download is kept.	أوقفه Play Protect أو تطبيق أمان آخر أو مالك هذا الجهاز. يُحتفظ بالتنزيل.
+Restart the device if this comes again.	أعد تشغيل الجهاز إذا تكرر هذا.
+Signed by someone else	موقّع من شخص آخر
+The answer could not be read	تعذرت قراءة الرد
+The app could not ask GitHub for a newer version. Connect, then check again.	تعذر على التطبيق سؤال GitHub عن إصدار أحدث. اتصل بالإنترنت، ثم ابحث مجددًا.
+The app downloads up to 1 GB. Get it from the release page.	ينزل التطبيق حتى 1 GB. احصل عليه من صفحة الإصدار.
+The connection is too slow or GitHub is busy. The download goes on where it stopped.	الاتصال بطيء جدًا أو GitHub مشغول. يستمر التنزيل من حيث توقف.
+The download could not be saved	تعذر حفظ التنزيل
+The download goes on where it stopped when you are online again.	يستمر التنزيل من حيث توقف عندما تتصل مجددًا.
+The download is damaged	التنزيل تالف
+The download is kept. Try again.	يُحتفظ بالتنزيل. حاول مجددًا.
+The file is another app, so it was not installed.	الملف تطبيق آخر، لذا لم يُثبت.
+This file does not have the key this app was signed with, so it was not installed. Your app, games and saves are as they were.	لا يحمل هذا الملف المفتاح الذي وُقع به هذا التطبيق، لذا لم يُثبت. تطبيقك وألعابك وبيانات حفظك كما كانت.
+This is not 3decker-NX	هذا ليس 3decker-NX
+This is not newer	هذا ليس أحدث
+This network may cost money	قد تكون هذه الشبكة مدفوعة
+This network may have answered in GitHub's place, for example a Wi-Fi sign-in. Open a page in the browser, then check again.	ربما ردت هذه الشبكة بدل GitHub، مثل صفحة تسجيل دخول Wi-Fi. افتح صفحة في المتصفح، ثم ابحث مجددًا.
+This network sent the download somewhere else	أرسلت هذه الشبكة التنزيل إلى مكان آخر
+This release cannot be checked	لا يمكن فحص هذا الإصدار
+This release is too big	هذا الإصدار كبير جدًا
+This version does not run here	هذا الإصدار لا يعمل هنا
+This version is not there any more	هذا الإصدار لم يعد موجودًا
+Try again later, or use another network.	حاول لاحقًا، أو استخدم شبكة أخرى.
+What is downloaded so far is kept.	يُحتفظ بما نُزل حتى الآن.
+What is downloaded so far is kept. Try again in a few minutes.	يُحتفظ بما نُزل حتى الآن. حاول مجددًا بعد بضع دقائق.
+You or Android closed the question. The download is kept, so you can install it any time.	أغلقت السؤال أنت أو Android. يُحتفظ بالتنزيل، فيمكنك تثبيته في أي وقت.
+Your app, games and saves are as they were. Do not uninstall the app to get around this: that can delete them. Report it on the release page.	تطبيقك وألعابك وبيانات حفظك كما كانت. لا تلغ تثبيت التطبيق للالتفاف على هذا: قد يحذفها ذلك. أبلغ عنه في صفحة الإصدار.
+This device has no app for that.	ليس في هذا الجهاز تطبيق لذلك.
+Games show this name. Others see it when you play together.	تعرض الألعاب هذا الاسم. يراه الآخرون عندما تلعبون معًا.
+Switch games show up to 10 characters. A longer name is kept, but a game may cut it.	تعرض ألعاب Switch حتى 10 أحرف. يُحتفظ بالاسم الأطول، لكن قد تقصه اللعبة.
+Edit this Mii	تعديل Mii هذا
+The console's own pictures come from your firmware. The app reads them from it at its next start, or when you choose the firmware again under Console in Settings.	صور الجهاز نفسه تأتي من برنامجك الثابت. يقرأها التطبيق منه عند تشغيله التالي، أو عند اختيارك البرنامج الثابت مجددًا من «الجهاز» في الإعدادات.
+The picture was not saved: the app could not write its files. Try again.	لم تُحفظ الصورة: تعذر على التطبيق كتابة ملفاتها. حاول مجددًا.
+Use this picture	استخدام هذه الصورة
+Games you start here play as the user you pick.	الألعاب التي تبدأها من هنا تُلعب بالمستخدم الذي تختاره.
+Picture, name and saves	الصورة والاسم والحفظ
+Switch profile	ملف Switch
+Amber	كهرماني
+Rust	صدأ
+Violet	بنفسجي
+Ask when the app opens and before games from shortcuts or frontends	السؤال عند فتح التطبيق وقبل الألعاب من الاختصارات أو الواجهات
+Asks when the app opens and before games from shortcuts	يسأل عند فتح التطبيق وقبل الألعاب من الاختصارات
+Don't ask	لا تسأل
+Name	الاسم
+No saves yet	لا يوجد حفظ بعد
+No saves yet. Each game keeps a save for every user.	لا يوجد حفظ بعد. تحتفظ كل لعبة بحفظ لكل مستخدم.
+Remove user	إزالة المستخدم
+Always	دائمًا
+Every game you start here plays as this user. Switch with the picture at the top right of Home.	كل لعبة تبدأها من هنا تُلعب بهذا المستخدم. بدّل من الصورة أعلى يمين «الرئيسية».
+Has a save	لديه حفظ
+Skips this question and the one before games from shortcuts or frontends	يتخطى هذا السؤال والسؤال قبل الألعاب من الاختصارات أو الواجهات
+Skips this question for this game	يتخطى هذا السؤال لهذه اللعبة
+# Texts made with a value in them: {} stands for the value
+To /storage{}	إلى /storage{}
+The save: /storage{}	الحفظ: /storage{}
+amiibo in {}	amiibo في {}
+Off: {} finds no amiibo. Turn it on to place yours, from its next start.	متوقف: {} لا تجد أي amiibo. فعّله لوضع amiibo الخاصة بك، من تشغيلها التالي.
+As in Settings: no buttons moved	كما في الإعدادات: لم يُنقل أي زر
+Custom ({} buttons moved)	مخصص (أزرار منقولة: {})
+Custom ({} button moved)	مخصص (زر منقول: {})
+1 connected	1 متصلة
+2 connected	2 متصلتان
+3 connected	3 متصلة
+4 connected	4 متصلة
+Mods & Cheats	التعديلات وأكواد الغش
+Rumble on, buttons as in Settings	الاهتزاز مفعل، والأزرار كما في الإعدادات
+Rumble off, buttons as in Settings	الاهتزاز متوقف، والأزرار كما في الإعدادات
+{} on	{} مفعل
+{} off	{} متوقف
+{} cap	حد {}
+Dynamic resolution {}	دقة ديناميكية {}
+or	أو
+Handheld (default)	الوضع المحمول (افتراضي)
+Docked (default)	وضع التلفاز (افتراضي)
+0.5x (default)	0.5x (افتراضي)
+0.75x (default)	0.75x (افتراضي)
+1.25x (default)	1.25x (افتراضي)
+1.5x (default)	1.5x (افتراضي)
+2x (default)	2x (افتراضي)
+English (US)	الإنجليزية (الولايات المتحدة)
+English (UK)	الإنجليزية (المملكة المتحدة)
+French (Canada)	الفرنسية (كندا)
+Spanish (Spain)	الإسبانية (إسبانيا)
+Spanish (Latin America)	الإسبانية (أمريكا اللاتينية)
+Portuguese (Brazil)	البرتغالية (البرازيل)
+Chinese (Simplified)	الصينية (المبسطة)
+Chinese (Traditional)	الصينية (التقليدية)
+1 line: {}	سطر واحد: {}
+{} lines: {}	{} سطرًا: {}
+for later	لوقت لاحق
+1x (default)	1x (افتراضي)
+A .zip or a save folder	ملف .zip أو مجلد حفظ
+Backed up first; the game starts from the beginning	يُنسخ احتياطيًا أولًا؛ وتبدأ اللعبة من البداية
+YOURS	لك
+{} circuits lit	الدوائر المضاءة: {}
+last {}	آخرها {}
+How far the phone's gyro turns the aim; from the next start	مقدار ما يدير به جيروسكوب الهاتف التصويب؛ من التشغيل التالي
+Builds start from {} to {}	تبدأ التجهيزات من {} إلى {}
+Firmware added from {}	أُضيف البرنامج الثابت من {}
+prod.keys is in the app ({} bytes)	prod.keys في التطبيق ({} بايت)
+SGSR 1 (sharp, fast, one pass)	SGSR 1 (حاد وسريع، تمريرة واحدة)
+No TV	لا تلفاز
+What is new in {}	الجديد في {}
+View: {}. Press for the next view, hold to choose	العرض: {}. اضغط للعرض التالي، واضغط مطولًا للاختيار
+Less than a minute last time	أقل من دقيقة في آخر مرة
+Switch 2, GC / Wii, Wii U, 3DS, All consoles games	ألعاب Switch 2 وGC / Wii وWii U و3DS وكل الأجهزة
+Games of every console on one page	ألعاب كل الأجهزة في صفحة واحدة
+Open on All consoles	الفتح على «كل الأجهزة»
+The app's icon opens every console's games; Back goes to Home	أيقونة التطبيق تفتح ألعاب كل الأجهزة؛ و«رجوع» يذهب إلى «الرئيسية»
+On, the app's icon opens Consoles › All consoles, the games of every console on one page, instead of Home. Back goes to Home. The page has the same switch.	مفعل: أيقونة التطبيق تفتح الأجهزة › كل الأجهزة، ألعاب كل الأجهزة في صفحة واحدة، بدل «الرئيسية». «رجوع» يذهب إلى «الرئيسية». في الصفحة المفتاح نفسه.
+Last played on {}	آخر لعب في {}
+Played on {}	لُعبت في {}
+Played {} days ago	لُعبت قبل {} يومًا
+Last played {} days ago	آخر لعب قبل {} يومًا
+The phone's own driver for its {}.	تعريف الهاتف نفسه لـ {} فيه.
+Version {}, by {}.	الإصدار {}، من {}.
+Recommended for your {}	موصى به لـ {} لديك
+No recommended settings for your {} yet.	لا توجد إعدادات موصى بها لـ {} لديك بعد.
+No recommended settings for this phone yet.	لا توجد إعدادات موصى بها لهذا الهاتف بعد.
+From tests written down for this game.	من اختبارات مسجلة لهذه اللعبة.
+Turnip works better in this game on your GPU. Install a Turnip driver to use it.	يعمل Turnip بشكل أفضل في هذه اللعبة على GPU لديك. ثبّت تعريف Turnip لاستخدامه.
+Another GPU driver works better in this game on your GPU. Install one to use it.	يعمل تعريف GPU آخر بشكل أفضل في هذه اللعبة على GPU لديك. ثبّت واحدًا لاستخدامه.
+You changed {} of these.	غيّرت {} من هذه.
+Use recommended · {}	استخدام الموصى به · {}
+Available	متوفر
+30 fps, and a smaller picture in heavy scenes: cooler, and the battery lasts longer.	30 إطارًا، وصورة أصغر في المشاهد الثقيلة: حرارة أقل، وتدوم البطارية أطول.
+The full frame rate, with a smaller picture in heavy scenes so it holds: smoother, a little softer.	معدل الإطارات الكامل، مع صورة أصغر في المشاهد الثقيلة ليثبت: أسلس وأنعم قليلًا.
+The settings recommended for this phone, or the defaults.	الإعدادات الموصى بها لهذا الهاتف، أو الافتراضية.
+Custom: you changed the frame rate cap or Dynamic resolution in the game's page › Graphics.	مخصص: غيّرت حد الإطارات أو الدقة الديناميكية في صفحة اللعبة › الرسوميات.
+Play a few minutes and this card says how the game ran, with a tip.	العب بضع دقائق وستذكر هذه البطاقة كيف عملت اللعبة، مع نصيحة.
+How did it run? Report it	كيف عملت؟ أبلغنا
+Last time: {} fps on average, {} at the slowest moments, {} drops.	آخر مرة: {} إطارًا في الثانية وسطيًا، و{} في أبطأ اللحظات، و{} انخفاضًا.
+The phone got hot.	سخن الهاتف.
+Tip: Battery keeps the phone cooler, so it does not slow down.	نصيحة: «البطارية» يبقي الهاتف أبرد، فلا يبطؤ.
+It ran smoothly.	عملت بسلاسة.
+Tip: Compare drivers below: another driver may run it smoother.	نصيحة: قارن التعريفات أدناه: قد يجعلها تعريف آخر أسلس.
+Tip: Performance turns on Dynamic resolution, which keeps the frame rate up in heavy scenes.	نصيحة: «الأداء» يفعّل الدقة الديناميكية، التي تبقي معدل الإطارات مرتفعًا في المشاهد الثقيلة.
+Tip: a 30 fps cap (Battery) gives steadier frames than an uneven 60.	نصيحة: حد 30 إطارًا (البطارية) يعطي إطارات أكثر ثباتًا من 60 غير منتظمة.
+Tip: a lower Resolution in the game's page › Graphics gives steadier frames.	نصيحة: دقة أقل في صفحة اللعبة › الرسوميات تعطي إطارات أكثر ثباتًا.
+Compare drivers	مقارنة التعريفات
+Smoother here: {}	أسلس هنا: {}
+Use Download	استخدم «تنزيل»
+Step 1 of 2: play about 3 minutes with {}.	الخطوة 1 من 2: العب نحو 3 دقائق بـ {}.
+Step 2 of 2: play about 3 minutes with {}.	الخطوة 2 من 2: العب نحو 3 دقائق بـ {}.
+Play somewhere busy, the same place both times. A notice says when the run is long enough.	العب في مكان مزدحم، المكان نفسه في المرتين. يخبرك إشعار عندما تطول التجربة بما يكفي.
+Play step 1	تشغيل الخطوة 1
+Play step 2	تشغيل الخطوة 2
+Stop comparing	إيقاف المقارنة
+Compare {} with…	قارن {} مع…
+The phone is getting hot. A 30 fps cap keeps it cooler and stops it slowing down.	الهاتف يسخن. حد 30 إطارًا يبقيه أبرد ويمنعه من التباطؤ.
+The phone is getting hot. Lower the resolution or the frame rate cap to keep it cooler.	الهاتف يسخن. اخفض الدقة أو حد الإطارات ليبقى أبرد.
+Lower to 30 fps	خفض إلى 30 إطارًا
+Frame rate cap: 30 fps	حد الإطارات: 30
+Compare drivers: this run is done. Close the game to go on.	مقارنة التعريفات: انتهت هذه التجربة. أغلق اللعبة للمتابعة.
+How did {} run?	كيف عملت {}؟
+It ran well: report it	عملت جيدًا: أبلغنا
+It had problems: report them	كانت فيها مشكلات: أبلغنا عنها
+Don't ask again	لا تسأل مجددًا
+This game needs a lot of memory, and only {} GB is free now. Close other apps first so Android does not stop the game.	تحتاج هذه اللعبة إلى ذاكرة كثيرة، ولا يتوفر الآن سوى {} GB. أغلق التطبيقات الأخرى أولًا حتى لا يوقف Android اللعبة.
+Little free memory	الذاكرة المتاحة قليلة
+Higher: sharper. Lower: smoother and cooler.	أعلى: أوضح. أقل: أسلس وأبرد.
+FSR or SGSR: sharper picture, a little more GPU work.	FSR أو SGSR: صورة أوضح، وعمل أكثر قليلًا على GPU.
+Lower: cooler, longer battery, steadier. Higher: smoother when the phone keeps up.	أقل: أبرد وبطارية أطول وأكثر ثباتًا. أعلى: أسلس عندما يستطيع الهاتف.
+On: no drops to 30. Off: lighter for a phone that cannot hold 60.	مفعل: لا نزول إلى 30. متوقف: أخف لهاتف لا يثبت على 60.
+On: steadier frame rate in heavy scenes. Costs: a softer picture in those moments.	مفعل: معدل إطارات أكثر ثباتًا في المشاهد الثقيلة. الثمن: صورة أنعم في تلك اللحظات.
+On: all the grass. Off: faster on entry-level and mid-range GPUs.	مفعل: كل العشب. متوقف: أسرع على معالجات الرسوميات الضعيفة والمتوسطة.
+On: faster. Off if something is missing from the picture.	مفعل: أسرع. أوقفه إذا غاب شيء من الصورة.
+On: fewer stutters the first time you see something. Costs: a moment of missing pieces instead.	مفعل: تقطع أقل عند رؤية شيء لأول مرة. الثمن: لحظة من أجزاء مفقودة بدلًا منه.
+Another driver can be faster or fix a wrong picture: try Compare drivers on the game's page.	قد يكون تعريف آخر أسرع أو يصلح صورة خاطئة: جرب «مقارنة التعريفات» في صفحة اللعبة.
+Handheld: lighter and cooler. Docked: sharper, up to 1080p.	الوضع المحمول: أخف وأبرد. وضع التلفاز: أوضح، حتى 1080p.
+On: smoother motion. Costs: a little input delay.	مفعل: حركة أسلس. الثمن: تأخر إدخال قليل.
+Report {} on GitHub	أبلغ عن {} على GitHub
+A problem: it crashes, draws wrong or runs slowly	مشكلة: تنهار أو تُرسم خطأ أو تعمل ببطء
+Attach its log there (Share log… on this page)	أرفق سجلها هناك («مشاركة السجل…» في هذه الصفحة)
+30 fps: cooler, and the battery lasts longer.	30 إطارًا: أبرد، وتدوم البطارية أطول.
+played	لُعبت
+last time	آخر مرة
+buttons as in Settings	الأزرار كما في الإعدادات
+own buttons	أزرار خاصة
+For testing. Every switch at Auto	للاختبار. كل مفتاح على «تلقائي»
+{} switch set. For testing	{} مفتاح مضبوط. للاختبار
+{} switches set. For testing	{} مفاتيح مضبوطة. للاختبار
+It closed or froze	انغلقت أو تجمدت
+It did not build or import	لم تُجهز أو لم تُستورد
+It draws wrong	تُرسم بشكل خاطئ
+It runs slowly or stutters	تعمل ببطء أو تتقطع
+It works well	تعمل جيدًا
+Unplayable	لا تُلعب
+Poor	سيئة
+Playable	تُلعب
+Good	جيدة
+Great	ممتازة
+What happened with {}?	ماذا حدث مع {}؟
+How did it run overall?	كيف عملت عمومًا؟
+Send a report	إرسال بلاغ
+This is what will be sent	هذا ما سيُرسل
+Open GitHub	فتح GitHub
+GitHub opens with this filled in. Sign in, add what happened if you like, and press Create. Reports are public: they help others with your phone and help improve the settings.	يفتح GitHub وفيه هذا معبأ. سجل الدخول، وأضف ما حدث إن شئت، واضغط Create. البلاغات علنية: تساعد من لديهم هاتف مثلك وتساعد في تحسين الإعدادات.
+No file names, folders or accounts are in it.	ليس فيه أسماء ملفات أو مجلدات أو حسابات.
+A report helps others with your phone, and helps recommend settings for it. You see everything before it is sent.	البلاغ يساعد من لديهم هاتف مثلك، ويساعد في التوصية بإعدادات له. ترى كل شيء قبل إرساله.
+Update {} is available	يتوفر التحديث {}
+You have {}. The new version brings fixes and improvements; its notes are on the next page.	لديك {}. الإصدار الجديد فيه إصلاحات وتحسينات؛ وملاحظاته في الصفحة التالية.
+Other app	تطبيق آخر
+The language of the app's own pages: Automatic follows the phone, Español shows them in Spanish. Games keep their Console language.	لغة صفحات التطبيق نفسه: «تلقائي» يتبع الهاتف، وEspañol يعرضها بالإسبانية. تحتفظ الألعاب بلغة الجهاز.
+Ask for a game to be added: opens the Ideas page of the app's GitHub Discussions.	اطلب إضافة لعبة: يفتح صفحة الأفكار في GitHub Discussions للتطبيق.
+For entry-level phones: games start at a lower resolution scale (0.75x, or 0.5x on the lowest-end GPUs), with RAM saver and the Heat guard on. Automatic turns it on by this phone's GPU and memory. Only the defaults change: what you pick for a game still wins.	للهواتف الضعيفة: تبدأ الألعاب بمقياس دقة أقل (0.75x، أو 0.5x على أضعف معالجات الرسوميات)، مع تفعيل «توفير RAM» وحارس الحرارة. «تلقائي» يفعّله حسب GPU وذاكرة هذا الهاتف. تتغير الافتراضيات فقط: ما تختاره للعبة هو الغالب.
+Off, on in Light mode	متوقف، ومفعل في الوضع الخفيف
+Send the developer an idea for the app: a new option, a change or a fix, with no account. Your phone's model and GPU go with it, and ideas are public on GitHub.	أرسل للمطور فكرة للتطبيق: خيارًا جديدًا أو تغييرًا أو إصلاحًا، بلا حساب. يُرسل معها طراز هاتفك وGPU، والأفكار علنية على GitHub.
+Opens the help page in the app's language: answers to common questions, and a way to ask the developer.	يفتح صفحة المساعدة بلغة التطبيق: إجابات على الأسئلة الشائعة، وطريقة لسؤال المطور.
+While it charges, Game Booster's "Pause USB PD charging" runs the phone from the charger without heating the battery.	أثناء الشحن، خيار «Pause USB PD charging» في Game Booster يشغل الهاتف من الشاحن دون تسخين البطارية.
+Battery mode is on in the phone's game panel: this game runs at 30 fps, cooler and longer on the battery.	وضع البطارية مفعل في لوحة ألعاب الهاتف: تعمل هذه اللعبة بـ 30 إطارًا، بحرارة أقل ومدة أطول على البطارية.
+Another GPU driver than last time: it prepares this game's shaders again, so the first minutes may stutter. It gets smoother as you play.	تعريف GPU غير الذي استُخدم آخر مرة: يعيد تجهيز مظللات هذه اللعبة، لذا قد تتقطع الدقائق الأولى. تصبح أسلس أثناء لعبك.
+It ran {} minutes on Turnip before it closed. If it keeps closing after a while, try the system driver: the game's page, GPU driver.	عملت {} دقيقة على Turnip قبل أن تنغلق. إذا استمرت في الانغلاق بعد فترة، فجرب تعريف النظام: صفحة اللعبة، تعريف GPU.
+Could not read it: the file may be damaged or not finished copying, or your keys may be older than the game.	تعذرت قراءتها: قد يكون الملف تالفًا أو لم يكتمل نسخه، أو أن مفاتيحك أقدم من اللعبة.
+An update or DLC: its base game is not in your folders. Add the base game and both show as one.	تحديث أو DLC: لعبته الأساسية ليست في مجلداتك. أضف اللعبة الأساسية ليظهرا كلعبة واحدة.
+A compressed archive: unpack it first, then Rescan.	أرشيف مضغوط: فك ضغطه أولًا، ثم أعد المسح.
+{} files not shown	ملفات غير ظاهرة: {}
+Files not shown	ملفات غير ظاهرة
+Still open	لا تزال مفتوحة
+What happened? (optional)	ماذا حدث؟ (اختياري)
+Send	إرسال
+Sending…	جارٍ الإرسال…
+Thank you!	شكرًا لك!
+See it	عرضه
+Could not send it	تعذر إرساله
+Too many reports today. Try again tomorrow, or send it with GitHub.	بلاغات كثيرة اليوم. حاول غدًا، أو أرسله عبر GitHub.
+Check the internet connection and try again, or send it with GitHub.	تحقق من الاتصال بالإنترنت وحاول مجددًا، أو أرسله عبر GitHub.
+Play better on your Samsung	العب بشكل أفضل على Samsung
+1. Add 3decker-NX to Game Launcher (Game Launcher › Library › ⋮ › Add apps). Then Game Booster treats it as a game and does not slow it down like an ordinary app.	1. أضف 3decker-NX إلى Game Launcher (Game Launcher › Library › ⋮ › Add apps). عندها يعامله Game Booster كلعبة ولا يبطئه مثل تطبيق عادي.
+2. In Game Booster (swipe up from the bottom while playing, Game Booster icon), set Game performance to Performance or Balanced.	2. في Game Booster (اسحب من الأسفل أثناء اللعب، ثم أيقونة Game Booster)، اضبط Game performance على Performance أو Balanced.
+3. Playing on the charger? Turn on Pause USB PD charging in Game Booster: the phone runs from the charger and the battery stays cool. It needs a 25 W or faster charger.	3. تلعب على الشاحن؟ فعّل Pause USB PD charging في Game Booster: يعمل الهاتف من الشاحن وتبقى البطارية باردة. يحتاج إلى شاحن 25 W أو أسرع.
+Open Game Launcher	فتح Game Launcher
+Samsung tips	نصائح Samsung
+Game Launcher, Game Booster and charging while you play	Game Launcher وGame Booster والشحن أثناء اللعب
+Automatic save backups	نسخ احتياطي تلقائي للحفظ
+After each session the game's save is copied to save-backups, if it changed. The last 5 stay; a sync app can copy that folder off the phone	بعد كل جلسة يُنسخ حفظ اللعبة إلى save-backups إذا تغير. تبقى آخر 5؛ ويمكن لتطبيق مزامنة نسخ ذلك المجلد خارج الهاتف
+Off: only the backups you make	متوقف: فقط النسخ التي تصنعها أنت
+Last automatic backup: {}	آخر نسخة احتياطية تلقائية: {}
+Works well for {n} players with your {gpu}	تعمل جيدًا لـ {n} لاعبين بـ {gpu} لديك
+Use these settings	استخدام هذه الإعدادات
+Share my settings	مشاركة إعداداتي
+Import settings	استيراد إعدادات
+Nothing to share yet	لا شيء لمشاركته بعد
+This game uses the recommended settings: change one first, or share them as they are by telling the other player to tap Use recommended.	تستخدم هذه اللعبة الإعدادات الموصى بها: غيّر واحدًا أولًا، أو شاركها كما هي بإخبار اللاعب الآخر أن يلمس «استخدام الموصى به».
+My 3decker-NX settings for {}:	إعداداتي في 3decker-NX لـ {}:
+Paste the code another player shared (it starts with 3DNX1.).	الصق الرمز الذي شاركه لاعب آخر (يبدأ بـ 3DNX1.).
+Not a settings code	ليس رمز إعدادات
+Copy the whole code, from 3DNX1. to its end, and try again.	انسخ الرمز كاملًا، من 3DNX1. إلى آخره، وحاول مجددًا.
+Another game's settings	إعدادات لعبة أخرى
+This code is for the game {}. Open that game's page to import it.	هذا الرمز للعبة {}. افتح صفحة تلك اللعبة لاستيراده.
+Use these settings?	استخدام هذه الإعدادات؟
+Your other changed performance settings for this game go back to the recommended ones. Controls, driver and cheats stay.	تعود إعدادات الأداء الأخرى التي غيرتها لهذه اللعبة إلى الموصى بها. تبقى أزرار التحكم والتعريف وأكواد الغش.
+Achievements (RetroAchievements)	الإنجازات (RetroAchievements)
+Off. GameCube and Wii: turn on and log in with your RetroAchievements account	متوقف. GameCube وWii: فعّله وسجل الدخول بحساب RetroAchievements
+On, not logged in	مفعل، ولم يسجل الدخول
+Logged in as {}	تم تسجيل الدخول باسم {}
+Hardcore	Hardcore
+After each session, a copy of the game's save goes to the save-backups folder if the save changed. The last 5 automatic copies stay, your own backups are never touched, and Restore saves lists them. A sync app (Syncthing, a cloud folder app) can copy that folder off the phone.	بعد كل جلسة، تذهب نسخة من حفظ اللعبة إلى مجلد save-backups إذا تغير الحفظ. تبقى آخر 5 نسخ تلقائية، ولا تُمس نسخك الاحتياطية أبدًا، و«استعادة الحفظ» تعرضها. يمكن لتطبيق مزامنة (Syncthing أو تطبيق مجلد سحابي) نسخ ذلك المجلد خارج الهاتف.
+GameCube and Wii games can earn RetroAchievements: this opens Dolphin's page to turn them on and log in with your retroachievements.org account. Dolphin keeps only your name and a token, never the password. 3DS games have none yet.	يمكن لألعاب GameCube وWii كسب RetroAchievements: يفتح هذا صفحة Dolphin لتفعيلها وتسجيل الدخول بحسابك في retroachievements.org. يحتفظ Dolphin باسمك ورمز دخول فقط، لا بكلمة المرور أبدًا. ليس لألعاب 3DS أي منها بعد.
+How Samsung's Game Launcher and Game Booster can help instead of slowing games down, and Pause USB PD charging for playing on the charger.	كيف يمكن لـ Game Launcher وGame Booster من Samsung المساعدة بدل إبطاء الألعاب، وPause USB PD charging للعب على الشاحن.
+Attach the game's log (its first and last lines, without file names, folders or keys): it shows what went wrong	أرفق سجل اللعبة (أول أسطره وآخرها، بلا أسماء ملفات أو مجلدات أو مفاتيح): يُظهر ما حدث من خطأ
+Attach the preparation log (its first and last lines, without file names, folders or keys): it shows where it stopped	أرفق سجل التجهيز (أول أسطره وآخرها، بلا أسماء ملفات أو مجلدات أو مفاتيح): يُظهر أين توقف
+It did not finish preparing? Send a report with its log	لم يكتمل التجهيز؟ أرسل بلاغًا مع سجله
+# Cheat and mod downloads (from Cherry Native 1.2.0)
+Download cheats	تنزيل أكواد الغش
+From the community databases, for your version	من قواعد بيانات المجتمع، لإصدارك
+Download mods	تنزيل تعديلات
+From GameBanana, ready to install	من GameBanana، جاهزة للتثبيت
+Downloaded cheats	أكواد غش منزّلة
+Looking for cheats for {}…	جارٍ البحث عن أكواد غش لـ {}…
+The downloaded cheats could not be read. Nothing was added.	تعذرت قراءة أكواد الغش المنزّلة. لم يُضف شيء.
+No connection	لا يوجد اتصال
+The site did not answer. Check the connection and try again.	لم يرد الموقع. تحقق من الاتصال وحاول مجددًا.
+No cheats found	لم يُعثر على أكواد غش
+The cheat databases have nothing for this game yet. You can still add a file you have.	ليس في قواعد بيانات الغش شيء لهذه اللعبة بعد. ما زال يمكنك إضافة ملف لديك.
+The cheat databases have no Switch 2 cheats yet. Cheats for the Switch 1 version do not work here: its code is different. You can still add a file made for the Switch 2 version.	ليس في قواعد بيانات الغش أكواد Switch 2 بعد. أكواد إصدار Switch 1 لا تعمل هنا: برمجته مختلفة. ما زال يمكنك إضافة ملف مصنوع لإصدار Switch 2.
+There are no cheats for your version ({}) yet. The databases have them for: {}. A cheat only works on the exact version it was made for, so none was added.	لا توجد أكواد غش لإصدارك ({}) بعد. قواعد البيانات فيها أكواد لـ: {}. لا يعمل الكود إلا على الإصدار نفسه الذي صُنع له، لذا لم يُضف شيء.
+Mods from GameBanana	تعديلات من GameBanana
+Looking for mods for {}…	جارٍ البحث عن تعديلات لـ {}…
+No mods found	لم يُعثر على تعديلات
+GameBanana has no page for {}. You can still add a zip or a folder you have.	ليس في GameBanana صفحة لـ {}. ما زال يمكنك إضافة ملف zip أو مجلد لديك.
+GameBanana has no mod for {} that this app can install (a zip with romfs, exefs or cheats folders).	ليس في GameBanana تعديل لـ {} يستطيع هذا التطبيق تثبيته (ملف zip فيه مجلدات romfs أو exefs أو cheats).
+The mods GameBanana has for {} change the game's code, which this app does not take for Switch 2 games yet.	تعديلات GameBanana لـ {} تغير برمجة اللعبة، وهذا لا يقبله التطبيق لألعاب Switch 2 بعد.
+No mod for {} with those words can be installed here.	لا يمكن هنا تثبيت أي تعديل لـ {} بهذه الكلمات.
+Nothing here can be installed. There are more mods to look through.	لا شيء هنا يمكن تثبيته. هناك تعديلات أخرى لتصفحها.
+7z or RAR, only on its page	7z أو RAR، على صفحته فقط
+Search	بحث
+Words in the mod's name	كلمات من اسم التعديل
+Show more	عرض المزيد
+Open page	فتح الصفحة
+Download	تنزيل
+This mod comes as 7z or RAR, which the app cannot open. Download it on its page, make a zip of it, and add the zip with “A file”.	هذا التعديل بصيغة 7z أو RAR، التي لا يستطيع التطبيق فتحها. نزله من صفحته، وحوّله إلى ملف zip، ثم أضفه عبر «ملف».
+By {}, on GameBanana. Download: {}.\n\nYour game is version {}. GameBanana does not say which version a mod is for: see its page if the game does not start or the mod does not show.\n\nMods are made by players. Turn one off if it gives problems.	من {}، على GameBanana. التنزيل: {}.\n\nإصدار لعبتك {}. لا يذكر GameBanana الإصدار المناسب للتعديل: راجع صفحته إذا لم تبدأ اللعبة أو لم يظهر التعديل.\n\nالتعديلات يصنعها لاعبون. أوقف أي تعديل يسبب مشكلات.
+Downloading {}…	جارٍ تنزيل {}…
+The download failed ({}). Nothing was installed.	فشل التنزيل ({}). لم يُثبت شيء.
+Needs about {} free to download and unpack.	يحتاج إلى نحو {} مساحة حرة للتنزيل وفك الضغط.
+Copying the folder…	جارٍ نسخ المجلد…
+Could not read that folder: {}	تعذرت قراءة ذلك المجلد: {}
+Switch to Handheld	التبديل إلى الوضع المحمول
+about {} s left	بقي نحو {} ث
+about {} min left	بقي نحو {} د
+and {} other build	و{} تجهيز آخر
+and {} other builds	و{} تجهيزات أخرى
+{} build without a version name	{} تجهيز بلا اسم إصدار
+{} builds without a version name	{} تجهيزات بلا اسم إصدار
