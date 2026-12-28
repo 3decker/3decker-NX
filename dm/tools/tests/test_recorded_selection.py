@@ -66,6 +66,7 @@ class RecordedSelection(unittest.TestCase):
                 d = m.parent; rows = [l for l in text.splitlines() if l.startswith('P\t')]; games += 1; total += len(rows)
                 self.assertTrue(0 < len(rows) <= rp.CAP); self.assertEqual(len(set(rows)), len(rows), 'a row twice')
                 self.assertFalse([r for r in rows if not re.fullmatch(r'P\t[0-9a-f]{16}\t([0-9a-f]{16}|-)(\t[0-9]{1,3}(\t1)?)?', r)][:3])
+                if not (d / 'shader_map.tsv').is_file(): self.assertNotIn('no NVN shaders', (d / 'game.tsv').read_text(encoding='utf-8')); continue   # its tables come from the player's dump
                 stage = stages(d); seen = d / 'shader_seen.tsv'
                 have = {k for k in stage if not seen.is_file()} or rp.keys(seen)
                 for r in rows:
@@ -85,6 +86,8 @@ class RecordedSelection(unittest.TestCase):
             self.assertEqual(rp.select(d, theirs[4:] + theirs[:1], False), ([], 1, 'another build'))
             (d / 'shader_seen.tsv').write_text(f'{V}\tvertex\n{P}\tpixel\n', encoding='utf-8')
             self.assertEqual(rp.select(d, theirs, True)[0], [(V, P, 4, 0)], 'only shaders of the selected set')
+        with tempfile.TemporaryDirectory() as t:
+            self.assertEqual(rp.select(Path(t), [(V, P, 1, 0), (W, P, 4, 0)], True, cap=1)[0], [(V, P, 1, 0)], 'a profile without tables')
         self.assertEqual([rp.row(p) for p in ((V, P, 1, 0), (V, '-', 4, 0), (V, P, 1, 1))], [f'P\t{V}\t{P}', f'P\t{V}\t-\t4', f'P\t{V}\t{P}\t1\t1'])
 
     def test_no_key_reads_the_list(self):
