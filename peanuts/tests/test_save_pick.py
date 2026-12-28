@@ -89,9 +89,9 @@ class Wiring(unittest.TestCase):
         self.assertLess(c.index('SavePick.copy(from, to);'), c.index('pickSave(a, g.titleId, to.getPath());'), 'the folder counts only once the copy is whole')
         self.assertNotIn('copyTree(', read('Folders.java'), 'no copy that a closed app leaves half made')
 
-    def test_words_in_spanish_and_portuguese(self):
+    def test_words_in_every_table(self):
         src = read('Folders.java') + read('GameActivity.java') + read('SaveUi.java')
-        rows = {l: {r.split('\t')[0] for r in (I18N / l).read_text(encoding='utf-8').splitlines() if '\t' in r} for l in ('es.tsv', 'pt.tsv')}
+        rows = {l: {r.split('\t')[0] for r in (I18N / l).read_text(encoding='utf-8').splitlines() if '\t' in r} for l in ('es.tsv', 'pt.tsv', 'id.tsv')}
         for text in WORDS:
             self.assertIn(text, src)
             for l, have in rows.items():

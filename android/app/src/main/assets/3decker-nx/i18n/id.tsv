@@ -14,7 +14,7 @@ Continue	Lanjutkan
 Retry	Ulangi
 Try again	Coba lagi
 Later	Nanti
-Not now	Jangan sekarang
+Not now	Nanti saja
 Skip	Lewati
 Change	Ubah
 Install	Pasang
@@ -23,7 +23,7 @@ Installed	Terpasang
 Update	Perbarui
 Use	Pakai
 Allow	Izinkan
-Hide	Sembunyikan
+Hide	Sembunyi
 Show	Tampilkan
 Show all	Tampilkan semua
 Dismiss	Abaikan
@@ -460,7 +460,7 @@ Keep the older one	Simpan yang lebih lama
 Keep the one played until now	Simpan yang dimainkan sampai sekarang
 Keep the one there	Simpan yang di sana
 Use the app's save	Pakai simpanan aplikasi
-Use it empty	Pakai dalam keadaan kosong
+Use it empty	Pakai kosong
 Pick the folder	Pilih folder
 Pick it again	Pilih lagi
 Fix the save folder	Perbaiki folder simpanan
@@ -591,7 +591,7 @@ Follow the recommendation for this game or the app default.	Ikuti rekomendasi un
 For testing and troubleshooting.	Untuk pengujian dan pemecahan masalah.
 Game options	Opsi game
 Game owned	Game dimiliki
-Hide notes	Sembunyikan catatan
+Hide notes	Tutup catatan
 Import again?	Impor lagi?
 Import again…	Impor lagi…
 Install the companion	Pasang companion
@@ -1767,7 +1767,7 @@ Update 3decker-NX on this device, then join.	Perbarui 3decker-NX di perangkat in
 Your name	Namamu
 Your room code. Others type it under Join a room.	Kode ruangmu. Yang lain mengetiknya di Gabung ruang.
 Not tested yet	Belum diuji
-Tested	Sudah diuji
+Tested	Teruji
 The game was not started	Game tidak dimulai
 Room codes have 5 to 12 characters.	Kode ruang berisi 5 sampai 12 karakter.
 That address is not complete. It looks like 192.168.x.y.	Alamat itu belum lengkap. Bentuknya seperti 192.168.x.y.
@@ -1943,7 +1943,7 @@ Get mods	Ambil mod
 Getting ready for game updates.	Bersiap untuk update game.
 Its files as you added them, in Atmosphère's folders	File-nya seperti saat kamu tambahkan, dalam folder Atmosphère
 Its own version only	Hanya versinya sendiri
-Moved	Dipindahkan
+Moved	Dipindah
 Not possible here	Tidak bisa di sini
 Off: its cheats are not in the game. Tap to turn it on.	Mati: cheat-nya tidak ada di game. Ketuk untuk mengaktifkan.
 Ready for game updates: 3decker-NX keeps the code around each cheat's place. After an update, each cheat runs at its new place only where the code there is the code it was made for.	Siap untuk update game: 3decker-NX menyimpan kode di sekitar posisi tiap cheat. Setelah update, tiap cheat jalan di posisi barunya hanya kalau kode di sana adalah kode yang jadi sasarannya.
@@ -1997,7 +1997,7 @@ This zip cannot be read. It may be damaged or still downloading. Nothing was add
 Left and right change the number, A types one.	Kiri dan kanan mengubah angka, A mengetiknya.
 Needs a build	Perlu disiapkan
 No cheats for this game: add them on the game's page, Mods & Cheats.	Belum ada cheat untuk game ini: tambahkan di halaman game, Mod & Cheat.
-Not read	Tidak dibaca
+Not read	Belum baca
 Restart	Mulai ulang
 Restart the game to apply	Mulai ulang game untuk menerapkan
 Restart the game?	Mulai ulang game?
@@ -3393,7 +3393,7 @@ Nothing here can be installed. There are more mods to look through.	Tidak ada di
 7z or RAR, only on its page	7z atau RAR, hanya di halamannya
 Search	Cari
 Words in the mod's name	Kata di nama mod
-Show more	Tampilkan lebih banyak
+Show more	Lainnya
 Open page	Buka halaman
 Download	Unduh
 This mod comes as 7z or RAR, which the app cannot open. Download it on its page, make a zip of it, and add the zip with “A file”.	Mod ini berbentuk 7z atau RAR, yang tidak bisa dibuka aplikasi. Unduh di halamannya, buat zip, lalu tambahkan zip-nya dengan “A file”.
@@ -3423,7 +3423,7 @@ Consoles · now on Switch 1	Konsol · sekarang di Switch 1
 Switch 1 · {}	Switch 1 · {}
 Recommended driver	Driver yang disarankan
 {} runs best here with {}. You set it to {}. Use the recommended driver for this game?	{} paling bagus jalan di sini dengan {}. Kamu mengaturnya ke {}. Pakai driver rekomendasi untuk game ini?
-Keep mine	Pertahankan punyaku
+Keep mine	Tetap punyaku
 This game has mods on. A mod made for another version of the game often makes it close: try one start without them (your mods stay installed).	Game ini punya mod aktif. Mod untuk versi game lain sering membuatnya tertutup: coba sekali mulai tanpa mod (mod tetap terpasang).
 This game is no longer on Home.	Game ini sudah tidak ada di Beranda.
 First steps	Langkah awal
@@ -6151,7 +6151,7 @@ Dash Food	Dash Food
 Updating {}. Its progress is in Switch 1, and a notification says when it is done.	Memperbarui {}. Progresnya ada di Switch 1, dan notifikasi memberi tahu saat selesai.
 Delete this game's states too?	Hapus juga state game ini?
 They take {} on this device. The game's own save is not touched.	State memakai {} di perangkat ini. Simpanan milik game tidak disentuh.
-Keep	Simpan
+Keep	Biarkan
 {} stopped. A folder it needs is not there any more. If your games are on a card or USB drive, check that it is in, add your games folder again in Settings › Library, then tap Retry.	{} berhenti. Folder yang diperlukan sudah tidak ada. Kalau game kamu ada di kartu atau flashdisk, cek terpasang, tambahkan lagi folder game di Pengaturan › Koleksi, lalu ketuk Ulangi.
 A folder it needs is not there any more. If your games are on a card or USB drive, check that it is in, add your games folder again in Settings › Library, then tap Retry.	Folder yang diperlukan sudah tidak ada. Kalau game kamu ada di kartu atau flashdisk, cek terpasang, tambahkan lagi folder game di Pengaturan › Koleksi, lalu ketuk Ulangi.
 {} stopped. One of the game's shader files could not be unpacked. Most often this copy of the game is damaged: copy or dump it again, import it again, then tap Retry.	{} berhenti. Salah satu file shader game tidak bisa diekstrak. Paling sering salinan game ini rusak: salin atau dump lagi, impor lagi, lalu ketuk Ulangi.
@@ -6405,3 +6405,89 @@ In our players' reports from Adreno 830 phones, this driver gave the best result
 If a game fails, try another one for that game: Mr. Purple T31v2, Turnip Gen8 V41 patched or the system driver.	Kalau sebuah game gagal, coba yang lain untuk game itu: Mr. Purple T31v2, Turnip Gen8 V41 patched, atau driver sistem.
 Turnip v27.0.0-R4-patched (StevenMXZ)	Turnip v27.0.0-R4-patched (StevenMXZ)
 PSP games play inside the app, with on-screen buttons and a stick or a controller. They are experimental: we have not tested them on a phone yet.\n\nIt reads games as .iso, .cso, .chd and .pbp, not inside a .zip. A PlayStation game in a .pbp goes in PlayStation's folder.\n\nNo BIOS and no file from the console is needed.\n\nGames save by themselves in the app's psp/saves folder, as on the console's memory stick; the game's menu (the ≡ button or Back) saves and loads a state.\n\nIf a game runs slowly, try Frame skip in its menu. Online and console-to-console play are not there.\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them.\n\nOn the next screen, tap Add games folder and pick the folder with your games.	Game PSP dimainkan di dalam aplikasi, dengan tombol layar dan stik atau controller. Masih eksperimental: kami belum mengujinya di HP.\n\nMembaca game sebagai .iso, .cso, .chd, dan .pbp, tidak di dalam .zip. Game PlayStation dalam .pbp masuk ke folder PlayStation.\n\nTidak perlu BIOS dan file dari konsol.\n\nGame menyimpan sendiri di folder psp/saves aplikasi, seperti di memory stick konsol; menu game (tombol ≡ atau Kembali) menyimpan dan memuat state.\n\nKalau game berjalan lambat, coba Frame skip di menunya. Main online dan antarkonsol tidak ada.\n\nGame harus dump dari game milikmu. Aplikasi tidak menyertakan game dan tidak mengunduhnya.\n\nDi layar berikutnya, ketuk Tambah folder game dan pilih folder berisi game kamu.
+# Texts the code gives in English, Spanish and Portuguese (the compatibility list, the history, I come from Peanuts)
+Open {}	Buka {}
+{} folder, {} game. Add or remove	{} folder, {} game. Tambah atau hapus
+{} folder, {} games. Add or remove	{} folder, {} game. Tambah atau hapus
+{} folders, {} game. Add or remove	{} folder, {} game. Tambah atau hapus
+{} folders, {} games. Add or remove	{} folder, {} game. Tambah atau hapus
+1 report of a problem	1 laporan masalah
+1 says it runs in another emulator	1 bilang jalan di emulator lain
+Changed in {}, not confirmed yet: tell us how it runs	Diubah di {}, belum dikonfirmasi: ceritakan bagaimana jalannya
+Experimental: it may close or draw wrongly	Eksperimental: bisa tertutup atau salah gambar
+Has a profile, not tested by us yet	Punya profil, belum kami uji
+Has a profile; players confirm it works	Punya profil; pemain mengonfirmasi jalan
+Not tested on Android yet	Belum diuji di Android
+Works (tested by us)	Jalan (sudah kami uji)
+Works for 1 player	Jalan untuk 1 pemain
+Works for {} players	Jalan untuk {} pemain
+base game	game dasar
+runs in another emulator for {}	jalan di emulator lain menurut {}
+tested in {}	diuji di {}
+{} reports of problems	{} laporan masalah
+{} say it runs in another emulator	{} bilang jalan di emulator lain
+1 game	1 game
+A: accelerate and accept\nB: brake\nX, Y or Z: item\nStick or D-pad: steer	A: gas dan terima\nB: rem\nX, Y, atau Z: item\nStik atau D-pad: setir
+Coin inserted	Koin dimasukkan
+Insert a coin	Masukkan koin
+ · no profile in 3decker-NX yet	 · belum ada profil di 3decker-NX
+ · version 	 · versi 
+Not in the list: that game has no profile in 3decker-NX yet, and no player has reported it working.	Tidak ada di daftar: game itu belum punya profil di 3decker-NX, dan belum ada pemain yang melaporkannya jalan.
+Ours: 	Punya kami: 
+Players say it works, no profile of ours	Pemain bilang jalan, belum ada profil dari kami
+See it on the web	Lihat di web
+The other consoles have no list by game: most of their games work. Each console's emulator lists what it runs.	Konsol lain tidak punya daftar per game: sebagian besar game-nya jalan. Emulator tiap konsol mencantumkan yang dijalankannya.
+This app has no Switch 2 side: the standard APK has it.	Aplikasi ini tidak punya sisi Switch 2: APK standar punya.
+no reports yet	belum ada laporan
+Show {}	Tampilkan {}
+1 change	1 perubahan
+Being tested	Sedang diuji
+Collapsed	Ditutup
+Every status	Semua status
+Expanded	Dibuka
+Fix	Perbaikan
+Fixes	Perbaikan
+Improved	Ditingkatkan
+Improved in {}	Ditingkatkan di {}
+Known issue	Masalah yang diketahui
+New in {}	Baru di {}
+Only what affects my phone ({})	Hanya yang berpengaruh ke HP saya ({})
+Phones: 	HP: 
+See all {} changes	Lihat semua {} perubahan
+See report #{}	Lihat laporan #{}
+Stability	Stabilitas
+Version 	Versi 
+entry level	kelas bawah
+high end	kelas atas
+mid range	kelas menengah
+not released yet	belum dirilis
+Show more ({})	Tampilkan lebih banyak ({})
+Share {}	Bagikan {}
+This is a Game Boy Advance game from the 3DS Virtual Console. The 3DS emulator cannot play those yet.	Ini game Game Boy Advance dari 3DS Virtual Console. Emulator 3DS belum bisa memainkannya.
+{}: color	{}: warna
+Fit {}	Pas {}
+In {}	Di {}
+Edit {}	Ubah {}
+Convert {}	Konversi {}
+Delete {}	Hapus {}
+ (now: the Turnip the app carries)	 (sekarang: Turnip bawaan aplikasi)
+For your 	Untuk 
+Goes back to how it was in: 	Kembali seperti semula di: 
+It is used from each console's next start, where it draws with Vulkan. We have not tried every driver in every console: if one looks worse, undo it here.	Dipakai mulai start berikutnya tiap konsol, di tempat konsol menggambar dengan Vulkan. Kami belum mencoba semua driver di semua konsol: kalau ada yang tampil lebih buruk, batalkan di sini.
+Left out before Android 13, where a custom driver may close them: 	Tidak disertakan sebelum Android 13, karena driver kustom bisa menutupnya: 
+No other console can take it now.	Tidak ada konsol lain yang bisa memakainya sekarang.
+They keep the driver you chose: 	Konsol ini tetap memakai driver pilihanmu: 
+Undo the shared driver	Batalkan driver bersama
+Use it there	Pakai di sana
+Use {}	Pakai {}
+Use {} also in	Pakai {} juga di
+Use {} in the other consoles too	Pakai {} di konsol lain juga
+You pick which ones. A console where you already chose a driver keeps it.	Kamu yang memilih yang mana. Konsol yang sudah kamu pilihkan driver tetap memakainya.
+reviewed in 	ditinjau di 
+Remove {}	Hapus {}
+Manage {}	Kelola {}
+Get {}	Ambil {}
+Skip {}	Lewati {}
+You have {}.	Kamu punya {}.
+On {}	Di {}
+Always {}	Selalu {}

@@ -25,6 +25,7 @@ class Page {
         String s = "Some sentence the code keeps in a field for later";
         t.setText("Label: half an English sentence");
         Lang.pick(c, "Only Portuguese missing", "Solo falta el portugués");
+        Lang.pick(c, "Given in three languages", "Dado en tres idiomas", "Dado em três línguas");
     }
 }
 '''
@@ -44,6 +45,7 @@ class Scan(unittest.TestCase):
         self.i18n.mkdir()
         (self.i18n / 'es.tsv').write_text(ES, encoding='utf-8', newline='')
         (self.i18n / 'pt.tsv').write_text(PT, encoding='utf-8', newline='')
+        (self.i18n / 'id.tsv').write_text(PT, encoding='utf-8', newline='')   # the same keys: Indonesian has its own table
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -80,6 +82,12 @@ class Scan(unittest.TestCase):
         self.assertNotIn(('pt', 'Hello {}'), f)                     # pt.tsv has the row
         self.assertIn(('pt', 'Only Portuguese missing'), f)         # Lang.pick(c, en, es): Portuguese from the table
         self.assertNotIn(('es', 'Only Portuguese missing'), f)
+
+    def test_texts_given_in_three_languages_need_only_indonesian(self):
+        f = self.found()
+        self.assertIn(('id', 'Given in three languages'), f)
+        self.assertNotIn(('es', 'Given in three languages'), f)
+        self.assertNotIn(('pt', 'Given in three languages'), f)
 
     def test_half_translated_line_is_reported(self):
         self.assertIn(('es', 'Label: half an English sentence'), self.found())
