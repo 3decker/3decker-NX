@@ -1408,13 +1408,15 @@ TTDAT = 'TT Games DAT'   # job tag of a range of a DAT archive's files (ttdat_jo
 def ttdat_jobs(files, parts=64):
     """Every file of every TT Games DAT archive (found by its index, not its name) in ranges of about equal length: LEGO CITY UNDERCOVER's five, 14.7 GB of files, 61,000 of them RFPK-
     compressed; its shaders are BNSH files in the .nnx_shaders resources, but no file name is relied on. → ([(path, rel, (TTDAT, files)), …], the DAT paths)"""
-    import ttdat
-    dats = []
+    import ttdat, ttcc4
+    dats, cc4 = [], []
     for p, r in files:
         h = HEADS.get(p)   # 3DECKER-NX: is_ttdat's own first test on the head read_heads read; the file is opened only when it may be an archive
         if h is not None and not ((at := ttdat.index_at(h[:8])) and at[1] >= 0x20): continue
         if not ttdat.is_ttdat(p): continue
-        try: dats.append((p, r, ttdat.files(p)))
+        try:
+            if ttcc4.is_cc4(p): cc4.append((p, r, [('cc4', *e) for e in ttcc4.entries(p) or ()]))   # 3DECKER-NX: LEGO Star Wars: The Skywalker Saga's index layout, its shader members alone
+            else: dats.append((p, r, ttdat.files(p)))
         except (ValueError, struct.error) as e: print(f'[RED] /{r}: the DAT index cannot be read ({e}); scanned as one file', flush=True)
     jobs, step = [], max(sum(e[3] for _, _, es in dats for e in es) / parts, 1)
     for p, r, es in dats:
@@ -1423,16 +1425,101 @@ def ttdat_jobs(files, parts=64):
             cur.append(e); size += e[3]
             if size >= step: jobs.append((p, r, (TTDAT, tuple(cur)))); cur, size = [], 0
         if cur: jobs.append((p, r, (TTDAT, tuple(cur))))
-    return jobs, {p for p, _, _ in dats}
+    step = max(sum(e[3] for _, _, es in cc4 for e in es) / parts, 1)   # 3DECKER-NX: e[3] of these is the stored length
+    for p, r, es in cc4:
+        cur, size = [], 0
+        for e in es:
+            cur.append(e); size += e[3]
+            if size >= step: jobs.append((p, r, (TTDAT, tuple(cur)))); cur, size = [], 0
+        if cur: jobs.append((p, r, (TTDAT, tuple(cur))))
+    return jobs, {p for p, _, _ in dats + cc4}
 
 def ttdat_shaders(path, rel, ents, out):
     """A range of a DAT archive's files (ttdat_jobs), each decoded (RFPK / ZIPX chunks, or stored) and scanned like a loose file; labels /<DAT>/<path in the archive>"""
-    import ttdat
+    import ttdat, ttcc4
     with open(path, 'rb') as f:
         for e in ents:
+            if e[0] == 'cc4':   # 3DECKER-NX
+                try: d = ttcc4.read(f, e[1:], oodle)
+                except ValueError as x: print(f'[RED] /{rel}/{e[1]}: {x}; not scanned', flush=True); continue
+                out.extend(ttdat_programs(d, f'/{rel}/{e[1]}')); continue
             try: d = ttdat.read(path, e, f)
             except ValueError as x: print(f'[RED] /{rel}/{e[0]}: {x}; not scanned', flush=True); continue
             scan_blob(d, f'/{rel}/{e[0]}', out)
+
+def ttdat_adjacent(d, c, start, end):
+    """3DECKER-NX: from seedds/nxnative f1cc3fd (seedds, MIT), adjacent_shader. A control section's unique adjacent code area.
+    Headerless compute neighbours can both pass the size checks. Only an EXIT
+    in an instruction slot, not a scheduling word, distinguishes them. Leave
+    ambiguous pairs out instead of hashing unrelated bytes as a shader.
+    """
+    if c < start or c + 0x760 > end: return None
+    cn, kn = struct.unpack_from('<I', d, c + 0x20)[0], struct.unpack_from('<I', d, c + 0x704)[0]
+    if cn < 0x760 or c + cn > end or kn < 8: return None
+    ctl, candidates = d[c:c + cn], []
+    def has_exit(st, code):
+        s = 0x100 if code[:4] == CS_MAGIC else 0   # as dmsh_build.py's compute header
+        c1 = struct.unpack_from('<I', ctl, 0x700)[0]
+        e = c1 if s < c1 <= len(code) else len(code)
+        # Maxwell's control word has three 21-bit schedules and a zero
+        # high bit (maxas, Control Codes). Misaligned metadata can contain
+        # EXIT bytes too, but is not a stream of valid scheduling groups.
+        return st == 'cs' and all(struct.unpack_from('<Q', code, i)[0] >> 63 == 0 for i in range(s, e - 7, 32)) and any(
+            struct.unpack_from('<Q', code, i)[0] >> 52 == 0xe30 for i in range(s, e - 7, 8) if (i - s) % 32)
+    aligned = (c + cn + 15) & ~15
+    offs = [c + cn]
+    if aligned != c + cn and not c & 3 and (not any(d[c + cn:aligned]) or d[aligned:aligned + 4] in (GFX_MAGIC, CS_MAGIC)):
+        offs.append(aligned)
+    offs.append(c - kn)
+    for k in dict.fromkeys(offs):
+        if k < start or k + kn > end: continue
+        code = d[k:k + kn]
+        if CTL_MAGIC in code: continue
+        st = glslc_stage(ctl, code)
+        if st == 'cs' and code[:4] != CS_MAGIC and (not any(code) or (c & 3 and not has_exit(st, code))): continue
+        if st and not check('adjacent shader', st, ctl, code): candidates.append((k, st, ctl, code))
+    if len(candidates) > 1:
+        headed = [v for v in candidates if v[3][:4] in (GFX_MAGIC, CS_MAGIC)]
+        if len(headed) == 1: return headed[0]
+        candidates = [v for v in candidates if has_exit(v[1], v[3])]
+    return candidates[0] if len(candidates) == 1 else None
+
+def ttdat_programs(data, label):
+    """3DECKER-NX: from seedds/nxnative f1cc3fd (seedds, MIT). TT's serialized programs: newer code is adjacent; older programs put
+    reflection data between the control section and headed code. Bound that
+    search by the next program's control section and require one exact match.
+    """
+    found = glslc_shaders(data, label, need=False)
+    outputs = sorted({int(l.split('#GLSLC@')[1].split('#')[0], 16) for l, *_ in found})   # where the outputs taken begin
+    glslc_ranges = [(h, h + glslc_layout(data, h)[0]) for h in outputs]
+    ranges = iter(glslc_ranges)
+    start, stop = next(ranges, (len(data), len(data)))
+    previous_stop = 0
+    controls = [m.start() for m in re.finditer(re.escape(CTL_MAGIC), data)]
+    for i, c in enumerate(controls):
+        while c >= stop:
+            previous_stop = max(previous_stop, stop)
+            start, stop = next(ranges, (len(data), len(data)))
+        if start <= c: continue   # already read as GLSLC, by location; another program can reuse its control bytes
+        if c + 0x760 > len(data):
+            red(f'{label}: truncated control section @{c:#x}')
+        cn, kn = struct.unpack_from('<I', data, c + 0x20)[0], struct.unpack_from('<I', data, c + 0x704)[0]
+        end = min(start, controls[i + 1] if i + 1 < len(controls) else len(data))
+        candidate = ttdat_adjacent(data, c, previous_stop, end)
+        if candidate is None and cn >= 0x760 and c + cn <= len(data) and kn >= 0x80:
+            ctl = data[c:c + cn]
+            candidates = []
+            for m in re.finditer(b'[xy]\\x56\\x34\\x12', data[c + cn:end]):
+                k = c + cn + m.start()
+                if k + kn > end: continue
+                code = data[k:k + kn]; st = glslc_stage(ctl, code)
+                if st and not check(label, st, ctl, code): candidates.append((k, st, ctl, code))
+            if len(candidates) == 1: candidate = candidates[0]
+        if candidate is None:
+            red(f'{label} control section @{c:#x}: no unique code area in its program')
+        _, st, ctl, code = candidate
+        found.append((f'{label}#RAW@{c:#x}', st, ctl, code))
+    return found
 
 # PEANUTS: Split Diablo III packages by byte range.
 D3CPK = b'D3CPK'   # job tag of a Diablo III package's byte range (d3cpk_jobs)
@@ -6436,12 +6523,13 @@ def _scan_jobs(files, want, mains, nros, ue_archived):
     fg_jobs, forges = shader_readers.ssr_forge.jobs(_SS, by_head)   # 3DECKER-NX: Ubisoft's Scimitar .forge archives (Assassin's Creed: The Rebel Collection)
     kit_j, kits = kit_jobs(files)   # 3DECKER-NX: PhyreEngine kit archives (Unravel Two): the Data.kit parts' entries by the kit! index, LZ4X compressed
     fp_jobs, fpkas = shader_readers.ssr_falcom.jobs(_SS, files)   # 3DECKER-NX: PH3's .pka archives and the .pkg packages beside them (Trails into Reverie)
+    ls_jobs, lspks = shader_readers.ssr_lspk.jobs(_SS, by_head)   # 3DECKER-NX: Larian's packages (Divinity: Original Sin 2): their BSHD members
     # PEANUTS: Schedule package ranges alongside other split jobs.
-    big += pak_jobs + tr_jobs + ue_jobs + bd_jobs + arc_jobs + pz_jobs + ck_jobs + d3_jobs + ca_jobs + cr_jobs + zp_jobs + ah_jobs + fb_jobs + pd_jobs + mv_jobs + tt_jobs + t2_jobs + bl_jobs + vc_jobs + tg_jobs + id_jobs + fg_jobs + kit_j + fp_jobs   # PEANUTS: + mv_jobs, + tt_jobs, + id_jobs
+    big += pak_jobs + tr_jobs + ue_jobs + bd_jobs + arc_jobs + pz_jobs + ck_jobs + d3_jobs + ca_jobs + cr_jobs + zp_jobs + ah_jobs + fb_jobs + pd_jobs + mv_jobs + tt_jobs + t2_jobs + bl_jobs + vc_jobs + tg_jobs + id_jobs + fg_jobs + kit_j + fp_jobs + ls_jobs   # PEANUTS: + mv_jobs, + tt_jobs, + id_jobs
     ue_skip = ue_archived_files(files, uep) if ue_archived else set()   # PEANUTS
     if ue_skip and want is None:
         print(f'split: {len(ue_skip):,} Unreal paks and containers ({sum(os.path.getsize(p) for p in ue_skip) / 2**30:.1f} GB) are not read: their shaders are in the decoded shader code archives', flush=True)
-    files = [(p, r) for p, r in files if p not in ue_skip and not linkdata_jobs(p, r) and p not in vc2ks and p not in paks and p not in trp and p not in uep and p not in bdts and p not in arcs and p not in pkzs and p not in cpks and p not in d3s and p not in cascs and p not in cras and p not in zips and p not in arhs and p not in fbs and p not in pdats and p not in mvgls and p not in tts and p not in t2s and p not in bls and p not in tgs and p not in idcls and p not in forges and p not in kits and p not in fpkas]   # PEANUTS: and mvgls, and tts, and idcls
+    files = [(p, r) for p, r in files if p not in ue_skip and not linkdata_jobs(p, r) and p not in vc2ks and p not in paks and p not in trp and p not in uep and p not in bdts and p not in arcs and p not in pkzs and p not in cpks and p not in d3s and p not in cascs and p not in cras and p not in zips and p not in arhs and p not in fbs and p not in pdats and p not in mvgls and p not in tts and p not in t2s and p not in bls and p not in tgs and p not in idcls and p not in forges and p not in lspks and p not in kits and p not in fpkas]   # PEANUTS: and mvgls, and tts, and idcls
     if want is not None: big, files = [j for j in big if j[1] in want], [f for f in files if f[1] in want]
     return big, rfrm_jobs(files, {p for p, h in HEADS.items() if h[:4] == RFRM})   # 3DECKER-NX: Retro Studios' large packs in ranges, in their place among the files (the tables' order)
 

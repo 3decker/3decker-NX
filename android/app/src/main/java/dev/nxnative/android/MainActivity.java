@@ -1091,7 +1091,7 @@ public final class MainActivity extends Activity {
                 if (problem != null && problem.prepare && !problem.playable && !problem.legacy) {   // the big button prepares (Ondevice asks first and says what it will make)
                     play.setText(problem.resume ? "Continue preparing" : problem.shadersOnly ? "Prepare shaders" : "Prepare");
                     play.setIcon(R.drawable.ic_build);
-                    play.setOnClickListener(v -> { if (!needAccess(new File(g.gameDir))) Ondevice.prepare(this, new File(g.gameDir), false); });
+                    play.setOnClickListener(v -> { if (!needAccess(new File(g.gameDir))) Ondevice.prepare(this, new File(g.gameDir), false, g.titleId); });
                     st.setOnClickListener(v -> play.performClick());   // the state chip does what the state needs
                     st.setContentDescription(play.label.getText() + ": " + st.getText());
                 }
@@ -1177,7 +1177,7 @@ public final class MainActivity extends Activity {
         Ui.add(content, Ui.section(this, "Pack"), 16);
         LinearLayout pack = Ui.add(content, Ui.listCard(this), 6);
         if (Ondevice.isDump(new File(g.gameDir)) && noProfile == null)
-            pack.addView(new Ui.Setting(this, "🔁", "Prepare again", v -> { page(false); Ondevice.prepare(this, new File(g.gameDir), true); }).value("Remakes what does not fit").chevron(this).view);
+            pack.addView(new Ui.Setting(this, "🔁", "Prepare again", v -> { page(false); Ondevice.prepare(this, new File(g.gameDir), true, g.titleId); }).value("Remakes what does not fit").chevron(this).view);
         if (Ondevice.shows(g))   // its card is the progress card: the job's own Manage (Forget, the deletes)
             pack.addView(new Ui.Setting(this, "⏳", "Preparing", v -> { page(false); Ondevice.manageJob(this); }).value("Forget the job or delete its files").chevron(this).view);
         pack.addView(new Ui.Setting(this, "📦", "Export pack…", v -> PackUi.exportPick(this, g)).value("One .zip, into a folder you pick").chevron(this).view);
@@ -1952,7 +1952,7 @@ public final class MainActivity extends Activity {
                     .setMessage((dump ? Ondevice.shadersText(new File(g.packDir), g.titleId) : "Without them the game draws nothing.")
                             + "\n\n" + lp)
                     .setNeutralButton("Pick pack folder", (d, w) -> pickPack.run()).setNegativeButton("Cancel", null);
-            if (dump) b.setPositiveButton("Prepare", (d, w) -> Ondevice.prepare(this, gd, false));
+            if (dump) b.setPositiveButton("Prepare", (d, w) -> Ondevice.prepare(this, gd, false, g.titleId));
             else b.setPositiveButton("Start anyway", (d, w) -> start(g));
             b.show();
             return;
@@ -2002,7 +2002,7 @@ public final class MainActivity extends Activity {
         AlertDialog.Builder b = Ui.explain(this, "The pack cannot start this game", why + (dump ? "\n\nPrepare again rewrites the game's code from your dump (a few minutes; shaders are kept)." : ""),
                         (detail.isEmpty() ? "" : detail + "\n") + "Pack: " + g.packDir)
                 .setNegativeButton("Cancel", null).setNeutralButton("Pick pack folder", (d, w) -> pickPack.run());
-        if (dump) b.setPositiveButton("Prepare again", (d, w) -> Ondevice.prepare(this, gd, false));
+        if (dump) b.setPositiveButton("Prepare again", (d, w) -> Ondevice.prepare(this, gd, false, g.titleId));
         b.show();
     }
 

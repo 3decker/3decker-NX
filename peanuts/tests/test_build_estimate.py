@@ -38,10 +38,10 @@ public final class EstimateCheck {
         eq(BuildEstimate.quick(0, 30000), true);
         eq(BuildEstimate.quick(2100, 30000), true);
         eq(BuildEstimate.quick(30000, 30000), false);
-        eq(BuildEstimate.text(BuildEstimate.updateSeconds(0, 8)), "about 1 to 2 min");
+        eq(BuildEstimate.text(BuildEstimate.updateSeconds(0, 8)), "under 1 min");
         eq(BuildEstimate.text(BuildEstimate.updateSeconds(2100, 8)), "under 1 min");
-        eq(BuildEstimate.text(BuildEstimate.updateSeconds(0, 8) + BuildEstimate.codeSeconds(10L << 20)), "about 1 to 2 min");   // a small game's code
-        eq(BuildEstimate.text(BuildEstimate.updateSeconds(0, 8) + BuildEstimate.codeSeconds(120L << 20)), "about 7 to 11 min");   // a big one's
+        eq(BuildEstimate.text(BuildEstimate.updateSeconds(0, 8) + BuildEstimate.codeSeconds(10L << 20)), "under 1 min");   // a small game's code
+        eq(BuildEstimate.text(BuildEstimate.updateSeconds(0, 8) + BuildEstimate.codeSeconds(120L << 20)), "about 1 to 2 min");   // a big one's
         eq(BuildEstimate.text(BuildEstimate.updateSeconds(30000, 8)), "about 3 to 6 min");
         System.out.println("ok");
     }

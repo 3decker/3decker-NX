@@ -1,0 +1,10 @@
+games	010042D00D900000
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	No se podía preparar: la app no sabía leer el tipo de archivo donde guarda sus gráficos y gastaba toda la memoria buscándolos. Ahora lee solo lo necesario. Falta probarlo con el juego.
+pt	Não dava para preparar: o app não sabia ler o tipo de arquivo onde ele guarda os gráficos e gastava toda a memória procurando. Agora lê só o necessário. Falta testar com o jogo.
+en	It could not be prepared: the app could not read the kind of file that holds its graphics and used up all the memory looking for them. It now reads only what it needs. Not tested with the game yet.
+reports	3176 3041
+source	dm/gfx/tools/ttcc4.py

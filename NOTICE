@@ -61,6 +61,11 @@ its #2062 by ingnanoIan and the shared cube map images in vka_tex.c from its #22
 The shader split's reader of PH3's .pka archives and Falcom's .pkg packages (dm/gfx/tools/ssr_falcom.py) and its test cases after nxnative
 (https://github.com/seedds/nxnative, commit f1cc3fd), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 
+The shader split's reader of TT Games' DAT archives of layout -13 (dm/gfx/tools/ttcc4.py, shader_split.py ttdat_adjacent and ttdat_programs)
+and its test cases after nxnative (https://github.com/seedds/nxnative, commit f1cc3fd), and the reader of Larian's LSPK packages
+(dm/gfx/tools/lspk.py, ssr_lspk.py) and its test cases after Polar (https://github.com/hidayat077/Polar, commit 34b4d85) and nxnative, under
+their MIT notices
+
 The same reader's version 28 archives and the GPUCODEONLY reader (dm/gfx/tools/forge.py anvil_entries and anvil_blocks, ssr_forge.py,
 ssr_gpucode.py) with their test cases after Polar (https://github.com/hidayat077/Polar), under the MIT notice preserved below
 

@@ -1,0 +1,10 @@
+games	010090C022978001 010090C022978002 010090C022978003 010090C022978004
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	En los juegos de una colección, «Preparar de nuevo» decía que la app no incluye el juego. Ahora prepara ese juego de la colección.
+pt	Nos jogos de uma coleção, “Preparar de novo” dizia que o app não inclui o jogo. Agora prepara esse jogo da coleção.
+en	For the games of a collection, “Prepare again” said the app does not include the game. It now prepares that game of the collection.
+reports	
+source	android/app/src/main/java/dev/peanuts/ui/Library.java queuePrepare

@@ -1,0 +1,10 @@
+games	010027400CDC6000
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	La app no sabía leer los archivos donde guarda casi todos sus gráficos, así que se vería en negro. Ahora los lee. Falta probarlo con el juego.
+pt	O app não sabia ler os arquivos onde ele guarda quase todos os gráficos, então apareceria tudo preto. Agora lê. Falta testar com o jogo.
+en	The app could not read the files that hold nearly all of its graphics, so the picture would be black. It now reads them. Not tested with the game yet.
+reports	
+source	dm/gfx/tools/ssr_lspk.py

@@ -1233,12 +1233,20 @@ public final class Library {
      * so it goes into the build queue as a build of that .nup or dump folder (Prepare there does what upstream's card does: what fits is kept, the rest made
      * again). Returns false when nothing builds: upstream's Prepare goes on as it was. dump: the game file the card names
      */
-    public static boolean queuePrepare(Activity a, File dump) {
-        if (dump == null || !BuildPipeline.busy()) return false;
-        String id = Upstream.titleIdOf(dump);
+    public static boolean queuePrepare(Activity a, File dump) { return queuePrepare(a, dump, null); }
+
+    /**
+     * 3DECKER-NX: member is the card's title ID: a game of a collection's .nup (Pack.nupMembers) always goes through the build queue, which makes that program. The Prepare card
+     * reads the .nup's own title ID, the collection's menu, and answered that this app does not include the game
+     */
+    public static boolean queuePrepare(Activity a, File dump, String member) {
+        if (dump == null) return false;
+        boolean busy = BuildPipeline.busy(), one = member != null && inCollection(dump, member);
+        if (!busy && !one) return false;
+        String id = one ? member : Upstream.titleIdOf(dump);
         String name = null;
-        for (Upstream.Entry e : Upstream.games(a)) if (samePath(e.gameDir, dump.getPath())) { if (id == null || id.isEmpty()) id = e.titleId; name = e.name; break; }
-        for (LibraryScanner.Title t : lastTitles) if (t.launch != null && samePath(t.launch.getPath(), dump.getPath())) { if (id == null || id.isEmpty()) id = t.titleId; if (name == null) name = t.name; break; }
+        for (Upstream.Entry e : Upstream.games(a)) if (samePath(e.gameDir, dump.getPath()) && (!one || member.equalsIgnoreCase(e.titleId))) { if (id == null || id.isEmpty()) id = e.titleId; name = e.name; break; }
+        for (LibraryScanner.Title t : lastTitles) if (t.launch != null && samePath(t.launch.getPath(), dump.getPath()) && (!one || member.equalsIgnoreCase(t.titleId))) { if (id == null || id.isEmpty()) id = t.titleId; if (name == null) name = t.name; break; }
         if (id == null || id.isEmpty()) return false;   // upstream's own check says what is wrong with the dump
         BuildRequest r = new BuildRequest(id.toUpperCase(Locale.ROOT), name != null ? name : dump.getName(), dump, null, null, null, null);
         r.plainNsp = dev.nxnative.android.DumpLayout.plainNsp(dump);
@@ -1259,9 +1267,16 @@ public final class Library {
         if (qid == 0) return true;   // refused: the listener says why (a game file that is gone, no title ID)
         BuildQueue.Item qi = BuildPipeline.queued(r.titleId);
         String p = qi == null || BuildPipeline.queueNow() == null ? "" : BuildPipeline.queueNow().placeText(qi);
-        Toasts.makeText(a, "Another game is building now, so " + r.name + " builds after it" + (p.isEmpty() ? "." : ", " + p + " in the build queue."), Toast.LENGTH_LONG).show();
+        if (busy) Toasts.makeText(a, "Another game is building now, so " + r.name + " builds after it" + (p.isEmpty() ? "." : ", " + p + " in the build queue."), Toast.LENGTH_LONG).show();
         if (l != null) l.followQueue();
         return true;
+    }
+
+    /** 3DECKER-NX: whether titleId is a game of a collection's .nup */
+    private static boolean inCollection(File dump, String titleId) {
+        try { for (String m : dev.nxnative.android.Pack.nupMembers(dump)) if (titleId.equalsIgnoreCase(m)) return true; }
+        catch (RuntimeException e) { /* the check of the game files says what is wrong with it */ }
+        return false;
     }
 
     // ---- Build all that need it ----

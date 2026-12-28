@@ -692,6 +692,7 @@ public final class Ctl {
             if (!queuedAnswer(res, id)) throw new Request.Bad("refused", "Prepare again could not be added to the build queue.");
             return;
         }
+        if (dev.peanuts.ui.Library.queuePrepare(a, dump, id)) { res.ok("Preparing started. Its progress is under \"build\"."); return; }   // 3DECKER-NX: a game of a collection's .nup
         dev.nxnative.android.Ondevice.Panel panel = Up.panel(a);
         if (panel == null) throw new Request.Bad("no_home", "Home's Prepare card is not there.");
         watch();

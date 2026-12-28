@@ -4475,6 +4475,29 @@
    }
   },
   {
+   "id": "2.0.0-lego-star-wars-lectura",
+   "version": "2.0.0",
+   "date": "-",
+   "games": [
+    "010042D00D900000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "No se podía preparar: la app no sabía leer el tipo de archivo donde guarda sus gráficos y gastaba toda la memoria buscándolos. Ahora lee solo lo necesario. Falta probarlo con el juego.",
+    "pt": "Não dava para preparar: o app não sabia ler o tipo de arquivo onde ele guarda os gráficos e gastava toda a memória procurando. Agora lê só o necessário. Falta testar com o jogo.",
+    "en": "It could not be prepared: the app could not read the kind of file that holds its graphics and used up all the memory looking for them. It now reads only what it needs. Not tested with the game yet."
+   },
+   "area": "app",
+   "reports": [
+    3176,
+    3041
+   ]
+  },
+  {
    "id": "2.0.0-efectos-memoria-declarada",
    "version": "2.0.0",
    "date": "-",
@@ -4495,6 +4518,47 @@
    "reports": [
     3136
    ]
+  },
+  {
+   "id": "2.0.0-divinity-lectura",
+   "version": "2.0.0",
+   "date": "-",
+   "games": [
+    "010027400CDC6000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app no sabía leer los archivos donde guarda casi todos sus gráficos, así que se vería en negro. Ahora los lee. Falta probarlo con el juego.",
+    "pt": "O app não sabia ler os arquivos onde ele guarda quase todos os gráficos, então apareceria tudo preto. Agora lê. Falta testar com o jogo.",
+    "en": "The app could not read the files that hold nearly all of its graphics, so the picture would be black. It now reads them. Not tested with the game yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.0.0-coleccion-preparar-otra-vez",
+   "version": "2.0.0",
+   "date": "-",
+   "games": [
+    "010090C022978001",
+    "010090C022978002",
+    "010090C022978003",
+    "010090C022978004"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En los juegos de una colección, «Preparar de nuevo» decía que la app no incluye el juego. Ahora prepara ese juego de la colección.",
+    "pt": "Nos jogos de uma coleção, “Preparar de novo” dizia que o app não inclui o jogo. Agora prepara esse jogo da coleção.",
+    "en": "For the games of a collection, “Prepare again” said the app does not include the game. It now prepares that game of the collection."
+   },
+   "area": "app"
   },
   {
    "id": "2.0.0-candados-en-orden",

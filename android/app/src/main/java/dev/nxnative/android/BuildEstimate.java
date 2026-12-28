@@ -54,8 +54,8 @@ public final class BuildEstimate {
         return new String[] {quick(n, p.shaderTotal) ? "Quick update" : "Update needed", text(updateSeconds(n, msPerShader(c)) + codeSeconds(code))};
     }
 
-    static final double CODE_S = 90, UPDATE_FIXED_S = 20;   // a code-only redo (rewrite_reuse keeps the modules that did not change); the steps around a shader redo
-    static final double CODE_S_PER_MB = 4;   // rewriting a big game's code: phones took about 13 s a MB (111 MB in 25 minutes) before the 2.0.0 rewriter, 2 to 5 times faster on a PC
+    static final double CODE_S = 40, UPDATE_FIXED_S = 20;   // a code-only redo (rewrite_reuse keeps the modules that did not change); the steps around a shader redo
+    static final double CODE_S_PER_MB = 0.5;   // rewriting a big game's code with 2.0.0: 0.25 to 0.4 s a MB on a Fold 6 (Odyssey 14 s, Donkey Kong Country Returns HD 63, Mortal Kombat 1 82, the N64 app's 898 MB 231), more on slower phones
     static final long CODE_FREE_MB = 20;     // what CODE_S already covers
 
     /** Pure: the seconds a game's code adds by its size */
