@@ -34,6 +34,9 @@ def built_rows():
         if f'{owner}.defaultRow(this)' in body:
             src = (MAIN.parent / f'{owner}.java').read_text(encoding='utf-8')
             rows += ROW.findall(between(src, 'static Ui.Setting defaultRow(', '\n    }\n'))
+    for made in ('defaultRow', 'defaultTexRow'):   # 3DECKER-NX: Picture touch-ups and Distant textures (PictureFx)
+        if f'PictureFx.{made}(this)' in body:
+            rows += ROW.findall(between((MAIN.parent / 'PictureFx.java').read_text(encoding='utf-8'), f'static Ui.Setting {made}(', '\n    }\n'))
     lib = (UI / 'LibrarySettings.java').read_text(encoding='utf-8')
     rows += ROW.findall(between(lib, 'public static void add(Activity a, LinearLayout content)', 'private static CharSequence companionsValue'))
     if 'card.addView(KitsUi.row(a))' in lib:   # Build kits: the row is built in its own file (an APK that downloads kits only)

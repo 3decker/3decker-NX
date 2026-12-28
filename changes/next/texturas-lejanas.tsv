@@ -1,0 +1,9 @@
+games	-
+area	ajustes
+kind	gráficos
+status	en prueba
+tier	todas
+es	Texturas lejanas, un ajuste nuevo y apagado por defecto: el suelo, los caminos y las paredes se ven nítidos a más distancia en los juegos de Switch 1 y Switch 2. Se aplica al volver a abrir el juego.
+pt	Texturas distantes, um ajuste novo e desligado por padrão: o chão, os caminhos e as paredes ficam nítidos a uma distância maior nos jogos de Switch 1 e Switch 2. Vale ao abrir o jogo de novo.
+en	Distant textures, a new setting that is off by default: the ground, roads and walls stay sharp further away in Switch 1 and Switch 2 games. It applies when the game is opened again.
+source	anisotropic filtering and mip bias over the game's own samplers; not run on a phone yet

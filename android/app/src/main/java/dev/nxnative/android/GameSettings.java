@@ -214,6 +214,8 @@ public final class GameSettings {
         }
         picture.add(new Ui.Setting(a, "📺", "Display", v -> display(a, g, again)).value(displayLabel(a, g)).chevron(a));   // PEANUTS: displayLabel (Fill; the opened card's, #701 review)
         picture.add(new Ui.Setting(a, "📼", "CRT filter", v -> crt(a, g, again)).value(CrtFilter.label(CrtFilter.mode(a, id))).chevron(a));   // PEANUTS: CrtFilter
+        picture.add(PictureFx.row(a, g, again));   // 3DECKER-NX
+        picture.add(PictureFx.texRow(a, g, again));   // 3DECKER-NX
         if (!aspects(prof).isEmpty())   // a profile with a native aspect mod (game.tsv variant rows labelled w:h)
             picture.add(new Ui.Setting(a, "🔳", "Aspect ratio", v -> aspect(a, g, again)).value(aspectLabel(a, id)).chevron(a));
 
