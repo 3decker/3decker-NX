@@ -28,6 +28,7 @@ The Wii U GamePad on the second screen (WiiUPad.java): the idea of WatermelonU (
 A companion's page black until its first frame (CompanionPage.java) from peanuts-native's open pull request #3915 and its window over the whole display (CompanionPresentation.java) from #3038 (gabrie), GPL-3.0-or-later
 The companion runtime's undo of a stop whose write failed (dm/peanuts/rt/shim/shim.cpp) and two page-transition fixes (mod_pages.cpp, mod_redraw.cpp): peanuts-native's open pull requests #3527 and #3529, the latter after Eden Duo a58fadaa8a and 57a1365da2, GPL-3.0-or-later
 A controller's motion sensors on a device of their own (PadSibling.java, PadMotion.java, for Switch 1 and 2 games): peanuts-native issue #1516 and the idea of the fork by Tangado-Haid, GPL-3.0
+The buttons on the second screen for one-screen consoles (RetroPanel.java): the idea of PPSSPP Duo (GPL-2.0-or-later) and retro-ds (iosue-iulianus, GPL-3.0), no code of them
 The second screen's rest for OLED panels (IdleGuard.java, GuardCover.java, their test): the idea of peanuts-native's open pull request #3339 (GeigeeTech), GPL-3.0-or-later
 Unreal shader archives no longer held twice while a game is prepared (dm/gfx/tools/shader_split.py LastShaders, ue_archive, ue_shaders; dm/tools/tests/test_split_ue_memory.py) from peanuts-native #4025 (thehobbit85, davdxpx), GPL-3.0
 The import of games whose compression table has L2 nodes (dm/peanuts/import/nx_nca.c comp_load) from peanuts-native #4026 (91627afe2), GPL-3.0
