@@ -3882,9 +3882,9 @@
     "todas"
    ],
    "text": {
-    "es": "Nuevo ajuste para consolas de dos pantallas: la imagen y el táctil del GamePad de Wii U en la segunda pantalla. Viene apagado porque el juego dibuja dos imágenes; actívalo en Ajustes › Pantallas y cuéntanos cómo te va.",
-    "pt": "Novo ajuste para portáteis de duas telas: a imagem e o toque do GamePad do Wii U na segunda tela. Vem desligado porque o jogo desenha duas imagens; ative em Configurações › Telas e conte como foi.",
-    "en": "New setting for two-screen handhelds: the Wii U GamePad's picture and touch on the second screen. It is off at first because the game draws two pictures; turn it on in Settings › Screens and tell us how it goes."
+    "es": "Nuevo ajuste para consolas de dos pantallas: la imagen y el táctil del GamePad de Wii U en la segunda pantalla. Viene apagado porque el juego dibuja dos imágenes; actívalo en Ajustes › Pantallas y cuéntanos cómo te va. En nuestro teléfono, con una segunda pantalla simulada, Mario Party 10 mostró las dos imágenes; el táctil aún no lo hemos podido comprobar.",
+    "pt": "Novo ajuste para portáteis de duas telas: a imagem e o toque do GamePad do Wii U na segunda tela. Vem desligado porque o jogo desenha duas imagens; ative em Configurações › Telas e conte como foi. No nosso celular, com uma segunda tela simulada, Mario Party 10 mostrou as duas imagens; o toque ainda não conseguimos conferir.",
+    "en": "New setting for two-screen handhelds: the Wii U GamePad's picture and touch on the second screen. It is off at first because the game draws two pictures; turn it on in Settings › Screens and tell us how it goes. On our phone, with a simulated second screen, Mario Party 10 showed both pictures; we could not check the touch yet."
    },
    "area": "consolas"
   },
