@@ -103,9 +103,14 @@ SENTENCE_CLASSES = ('MainActivity', 'GameSettings', 'SidePanel', 'Overlay', 'Tou
 QUIET = re.compile(r'(Native\.\w+\(|Logs?\.[a-z]\(|Exception\(|Error\(|\.put\w*\(|getString\(|\.equals\(|equalsIgnoreCase\(|startsWith\(|endsWith\(|contains\(|\.has\(|opt\w*\(|gameKey\(|Pattern|\.split\(|\.replace\w*\(|case |indexOf\(|matches\(|System\.|getExtra|putExtra|setAction|Uri\.|File\(|ClipData|\.note\("\[|Json|BuildConfig)')
 
 
-def inside_words(before):
-    """True when the position after `before` is inside the arguments of a Words.s / Words.n / Tx.s call (the English fallback, the key)"""
-    for m in re.finditer(r'(?:Words\.[sn]|Tx\.[sn])\(', before):
+HOOK = r'S2Hooks\.t\('   # 3DECKER-NX: the app's own translation of an English text, android/app/src/main/assets/3decker-nx/i18n (rows checked by app_texts and its test)
+OWN_T = re.compile(r'\bString t\((?:Context \w+, )?String \w+\) \{[^}]*S2Hooks\.t\(')   # a class whose t(...) is a short name of it
+
+
+def inside_words(before, own_t=False):
+    """True when the position after `before` is inside the arguments of a call that translates: Words.s / Words.n / Tx.s (the English fallback, the key), S2Hooks.t, or the
+    class's own t (own_t)"""
+    for m in re.finditer(r'(?:Words\.[sn]|Tx\.[sn])\(|' + HOOK + (r'|(?<![\w.])t\(' if own_t else ''), before):
         depth, i, q = 1, m.end(), False
         while i < len(before):
             c = before[i]
@@ -127,13 +132,14 @@ def sentences(path):
     if path.stem not in SENTENCE_CLASSES:
         return []
     src = mask_comments(open(path, encoding='utf-8').read())
+    own_t = bool(OWN_T.search(src))
     out = []
     for m in LIT_RE.finditer(src):
         lit = m.group(1)
         if len(re.findall(r'[A-Za-z]{2,}', lit)) < 3 or lit.count(' ') < 2 or re.search(r'^[A-Z_]+=|DM_|^\[|%[.,]?\d*[a-z]', lit):
             continue
         ls = src.rfind('\n', 0, m.start()) + 1
-        if QUIET.search(src[ls:m.start()][-60:]) or inside_words(src[ls:m.start()]):
+        if QUIET.search(src[ls:m.start()][-60:]) or inside_words(src[ls:m.start()], own_t):
             continue   # (Words.s("key", "English"): the English is the key's fallback, checked against strings.xml)
         out.append((src.count('\n', 0, m.start()) + 1, lit))
     return out
@@ -141,6 +147,7 @@ def sentences(path):
 
 def scan(path):
     src = mask_comments(open(path, encoding='utf-8').read())   # raw: a test that imported javatext has patched Path.read_text
+    own_t = bool(OWN_T.search(src))
     found = []
     for m in CALL_RE.finditer(src):
         start = m.end() - 1
@@ -157,7 +164,7 @@ def scan(path):
             before = body[:lm.start()]
             if before.count('{') - before.count('}') > 0:
                 continue
-            if is_text(lm.group(1)):
+            if is_text(lm.group(1)) and not inside_words(before, own_t):
                 line = src.count('\n', 0, start + lm.start()) + 1
                 found.append((line, lm.group(1)))
     for m in ARRAY_RE.finditer(src):
@@ -180,13 +187,24 @@ def scan(path):
     return sorted(set(found))
 
 
+def app_texts(path):
+    """3DECKER-NX: [(line, text)] of the literals this class gives the app's translation (S2Hooks.t, or its own t): each needs its row in the app's i18n tables"""
+    src = mask_comments(open(path, encoding='utf-8').read())
+    out = []
+    for m in re.finditer(HOOK + (r'|(?<![\w.])t\(' if OWN_T.search(src) else ''), src):
+        if src[:m.start()].endswith('String '): continue   # t's own declaration
+        args = src[m.end():balanced(src, m.end() - 1)]
+        out += [(src.count('\n', 0, m.start()) + 1, lm.group(1)) for lm in LIT_RE.finditer(args) if is_text(lm.group(1)) and not re.search(r'(equals|replace)\($|", $', args[:lm.start()])]
+    return out
+
+
 def inventory():
     res = {}
     for root in ROOTS:
         for p in sorted(root.rglob('*.java')):
             hits = scan(p)
             if hits:
-                res[str(p.relative_to(REPO / 'android/app/src'))] = hits
+                res[p.relative_to(REPO / 'android/app/src').as_posix()] = hits
     return res
 
 

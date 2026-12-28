@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from unittest import mock
+import carried
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import lint_c as lint
@@ -34,7 +35,7 @@ class Baseline(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, mock.patch.object(lint, 'BASELINE', Path(d) / 'b.tsv'):
             lint.write_baseline({HID: 2, VK: 1}, 'LLVM 23.1.4')
             self.assertEqual(dict(lint.read_baseline()), {VK: 1, HID: 2})
-            self.assertEqual(lint.baseline_llvm(lint.BASELINE.read_text()), '23.1.4')
+            self.assertEqual(lint.baseline_llvm(lint.BASELINE.read_text(encoding='utf-8')), '23.1.4')
 
     def test_same_counts_pass(self):
         self.assertEqual(lint.compare({HID: 2, VK: 1}, lint.parse_baseline(BASELINE)), ([], []))
@@ -68,8 +69,8 @@ class Tidy(unittest.TestCase):
     def run_tidy(self, findings, files=()):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
-            (d / 'compile_commands.json').write_text(json.dumps([{'file': str(REPO / 'dm/host/hle_hid.c')}, {'file': str(REPO / 'dm/gfx/vk/hle_vk.m')}]))
-            (d / 'b.tsv').write_text(BASELINE)
+            (d / 'compile_commands.json').write_text(json.dumps([{'file': str(REPO / 'dm/host/hle_hid.c')}, {'file': str(REPO / 'dm/gfx/vk/hle_vk.m')}]), encoding='utf-8', newline='')
+            (d / 'b.tsv').write_text(BASELINE, encoding='utf-8', newline='')
             version = mock.Mock(stdout='LLVM version 23.1.4\n')
             args = mock.Mock(files=list(files), update=False, rebaseline=False, against=None, report=None, jobs=2)
             with mock.patch.multiple(lint, DB_DIR=d, BASELINE=d / 'b.tsv', llvm_tool=lambda name: name, tidy_one=lambda tool, f: (f, findings.get(lint.rel(f), []))), \
@@ -151,7 +152,7 @@ class Against(unittest.TestCase):
             text = old_baseline if path.endswith('.tsv') else self.WF.format(old_llvm)
             return mock.Mock(returncode=0 if text is not None else 128, stdout=text or '', stderr='')
         with tempfile.TemporaryDirectory() as d:
-            (Path(d) / 'wf.yml').write_text(self.WF.format(new_llvm))
+            (Path(d) / 'wf.yml').write_text(self.WF.format(new_llvm), encoding='utf-8', newline='')
             with mock.patch.multiple(lint, git=git, REPO=Path(d), BASELINE=Path(d) / 'b.tsv', WORKFLOW='wf.yml'), contextlib.redirect_stdout(io.StringIO()) as out:
                 return lint.against('base', base), out.getvalue()
 
@@ -174,12 +175,13 @@ class Against(unittest.TestCase):
 
 
 class Toolchain(unittest.TestCase):
+    @carried.needs('.github/workflows/lint-c.yml')
     def test_ci_downloads_the_llvm_the_baseline_was_made_with(self):
-        wf = (REPO / '.github/workflows/lint-c.yml').read_text()
+        wf = (REPO / '.github/workflows/lint-c.yml').read_text(encoding='utf-8')
         m = re.search(r'^\s+LLVM_VERSION: (\d+\.\d+\.\d+)$', wf, re.M)
         if m is None: self.fail('lint-c.yml: no LLVM_VERSION')
         self.assertRegex(wf, r'(?m)^\s+LLVM_SHA256: [0-9a-f]{64}$')
-        self.assertEqual(lint.baseline_llvm(lint.BASELINE.read_text()), m.group(1),
+        self.assertEqual(lint.baseline_llvm(lint.BASELINE.read_text(encoding='utf-8')), m.group(1),
                          'dm/tools/lint_c_baseline.tsv was made with another LLVM than lint-c.yml downloads: run lint_c.py tidy --update with that release')
 
 

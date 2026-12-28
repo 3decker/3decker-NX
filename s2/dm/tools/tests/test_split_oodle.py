@@ -16,7 +16,10 @@ import zlib
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / 'dm/gfx/tools'))
 import android_oodle
-with patch.dict(os.environ, DM_GAME='01007BB017812000'):
+import carried
+import oscaps
+oscaps.phone_calls()
+with patch.dict(os.environ, DM_GAME=carried.ANY):
     import shader_split as split
 
 
@@ -50,6 +53,7 @@ class SplitDecoder(unittest.TestCase):
             sock.getsockopt.return_value = struct.pack('iII', os.getpid(), os.getuid(), os.getgid())
             stack.enter_context(patch.object(socket, 'socket', return_value=sock))
             stack.enter_context(patch.object(socket, 'SO_PEERCRED', 17, create=True))
+            stack.enter_context(patch.object(socket, 'AF_UNIX', 1, create=True))   # (Windows' module has none)
             stack.enter_context(patch.dict(sys.modules, _dm_pack=bridge))
             stack.enter_context(patch.dict(os.environ, DM_OODLE_SOCKET='nxoodle.test', DM_LOG='all'))
             stack.enter_context(patch.object(sys, 'platform', 'android'))
@@ -92,7 +96,7 @@ class SplitDecoder(unittest.TestCase):
         peer = Mock()
         peer.getsockopt.return_value = struct.pack('iII', 123, os.getuid() + 1, 0)
         with patch.dict(sys.modules, _dm_pack=Mock()), patch.dict(os.environ, DM_OODLE_SOCKET='nxoodle.test'), \
-             patch.object(sys, 'platform', 'android'), patch.object(sys, 'argv', ['split', 'romfs', 'main']), \
+             patch.object(sys, 'platform', 'android'), patch.object(socket, 'AF_UNIX', 1, create=True), patch.object(sys, 'argv', ['split', 'romfs', 'main']), \
              patch.object(android_oodle, 'decoder_profile', return_value=('main', '')), \
              patch.object(socket, 'socket', return_value=peer), patch.object(socket, 'SO_PEERCRED', 17, create=True), \
              patch.object(split, 'stage'), self.assertRaisesRegex(split.DecoderServiceError, r'^\[RED\].*another UID'):

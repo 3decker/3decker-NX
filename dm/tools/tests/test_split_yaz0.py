@@ -35,7 +35,8 @@ def nxyaz0():
             tmp = tempfile.mkdtemp(); atexit.register(shutil.rmtree, tmp, True)
             out = os.path.join(tmp, '_nxyaz0' + (sysconfig.get_config_var('EXT_SUFFIX') or '.so'))
             flags = ['-dynamiclib', '-undefined', 'dynamic_lookup'] if sys.platform == 'darwin' else ['-shared']
-            r = subprocess.run([cc, *flags, '-fPIC', '-O2', '-Wall', '-Wextra', '-Werror', '-I', inc, '-o', out, str(SRC)], capture_output=True, text=True)
+            libs = ['-L' + os.path.join(sys.base_prefix, 'libs'), f'-lpython{sys.version_info[0]}{sys.version_info[1]}'] if sys.platform == 'win32' else []   # a DLL names all it imports
+            r = subprocess.run([cc, *flags, '-fPIC', '-O2', '-Wall', '-Wextra', '-Werror', '-I', inc, '-o', out, str(SRC), *libs], capture_output=True, text=True)
             if r.returncode: raise AssertionError(f'_nxyaz0 does not build:\n{r.stdout}{r.stderr}')
             spec = importlib.util.spec_from_file_location('_nxyaz0', out)
             assert spec and spec.loader

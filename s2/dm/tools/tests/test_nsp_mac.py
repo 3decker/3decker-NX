@@ -33,7 +33,7 @@ class Base(unittest.TestCase):
             api, a = tool[:2], [str(c) for c in cmd]
             outs = [Path(a[a.index('--ios') - 1]), Path(a[a.index('--ios') + 1])] if '--ios' in a else [Path(a[-1])]
             for o in outs: (o / api).mkdir(parents=True, exist_ok=True); (o / api / f'{api}_shaders.metallib').write_bytes(b'lib')
-            log.write_text('macosx: 3 shaders\n' + ('iphoneos: 3 shaders\n' if '--ios' in a else ''))
+            log.write_text('macosx: 3 shaders\n' + ('iphoneos: 3 shaders\n' if '--ios' in a else ''), encoding='utf-8', newline='')
         elif tool == 'own_compilers.py':   # a full dmsh_build.py run: the libraries, their stamp, and the profile's tables naming it
             outs = [self.sh / 'cache'] + ([Path(env['IOSOUT'])] if 'IOSOUT' in env else [])
             targets = (env or {}).get('DMSH_TARGETS', 'mac').split(',')
@@ -41,10 +41,10 @@ class Base(unittest.TestCase):
                 d = o / f'b-{CHAIN}'; shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True)
                 target = 'mac' if o == self.sh / 'cache' else 'ios'
                 if target in targets: (d / 'k_b.metallib').write_bytes(b'lib')
-                if target == 'mac': (d / 'k_b.metal').write_text('MSL'); (d / 'k_b.json').write_text('{}')
-                (o / f'b-{CHAIN}' / 'inputs.tsv').write_text(f'# stamp\ngame\t0100535012974000\ninputs\t{INPUTS}\n')
-            for n in ('c1_full.tsv', 'cb_extent.tsv'): (self.tmp / n).write_text(f'# chain b-{CHAIN} inputs {INPUTS} 2026-10-23T00:00:00+00:00\n')
-            log.write_text('shaders 1: ok 1\n')
+                if target == 'mac': (d / 'k_b.metal').write_text('MSL', encoding='utf-8', newline=''); (d / 'k_b.json').write_text('{}', encoding='utf-8', newline='')
+                (o / f'b-{CHAIN}' / 'inputs.tsv').write_text(f'# stamp\ngame\t0100535012974000\ninputs\t{INPUTS}\n', encoding='utf-8', newline='')
+            for n in ('c1_full.tsv', 'cb_extent.tsv'): (self.tmp / n).write_text(f'# chain b-{CHAIN} inputs {INPUTS} 2026-10-23T00:00:00+00:00\n', encoding='utf-8', newline='')
+            log.write_text('shaders 1: ok 1\n', encoding='utf-8', newline='')
 
 
 class Layer(Base):
@@ -124,10 +124,10 @@ class Nvn(Base):
         for old in ('157e1b96c8da', 'a78f966a7b38'):
             for d in (self.sh / 'cache', self.sh / 'ios'):
                 (d / f'b-{old}').mkdir(parents=True); (d / f'b-{old}' / 'k_b.metallib').write_bytes(b'x' * 100)
-            (self.sh / 'ios' / f'b-{old}.key').write_text('K\n'); (self.sh / f'mac-b-{old}.key').write_text('K\n')
+            (self.sh / 'ios' / f'b-{old}.key').write_text('K\n', encoding='utf-8', newline=''); (self.sh / f'mac-b-{old}.key').write_text('K\n', encoding='utf-8', newline='')
 
     def left(self):
-        return sorted(str(p.relative_to(self.sh)) for p in self.sh.rglob('*') if p.parent.name in ('cache', 'ios', 'shader') and (p.name.startswith(('b-', 'mac-b-'))))
+        return sorted(p.relative_to(self.sh).as_posix() for p in self.sh.rglob('*') if p.parent.name in ('cache', 'ios', 'shader') and (p.name.startswith(('b-', 'mac-b-'))))
 
     def test_prune_stale_chains_after_success(self):   # the old chain versions go with their keys, the current one stays, the size is logged once
         self.stale()
@@ -165,7 +165,7 @@ class Nvn(Base):
     def test_prune_ignores_other_names(self):   # only b-<12 hex> folders and their keys, never the compile cache or another folder
         self.build(True)
         for n in ('cas', 'b-notahexchain', 'b-0123456789abcd', 'mine'): (self.sh / 'cache' / n).mkdir()
-        (self.sh / 'cache' / 'b-ffffffffffff').write_text('a file, not a library folder')
+        (self.sh / 'cache' / 'b-ffffffffffff').write_text('a file, not a library folder', encoding='utf-8', newline='')
         self.build(False)
         self.assertEqual(sorted(p.name for p in (self.sh / 'cache').iterdir()), sorted(['b-0123456789abcd', 'b-ffffffffffff', 'b-notahexchain', f'b-{CHAIN}', 'cas', 'mine']))
 
@@ -177,7 +177,7 @@ class Nvn(Base):
 
     def test_stale_tables(self):   # a reused build makes a table again when it does not name the Mac libraries' stamp
         self.build(True)
-        (self.tmp / 'cb_extent.tsv').write_text(f'# chain b-{CHAIN} inputs bbbbbbbbbbbb 2026-10-23T00:00:00+00:00\n')
+        (self.tmp / 'cb_extent.tsv').write_text(f'# chain b-{CHAIN} inputs bbbbbbbbbbbb 2026-10-23T00:00:00+00:00\n', encoding='utf-8', newline='')
         self.assertEqual(self.build(True), self.sh / 'cache'); self.assertEqual([Path(c[1]).name for c, _ in self.ran], ['cb_extent.py'])
 
     def test_split_pairs_invalidate_shader_reuse(self):
@@ -188,23 +188,23 @@ class Nvn(Base):
         with mock.patch.object(nsp, 'fingerprint', side_effect=fingerprint):
             self.build(True); self.assertEqual(len(self.ran), 1)
             self.build(True); self.assertEqual(self.ran, [])
-            (self.sh / 'pso_pairs.tsv').write_text('v\tf1\n')
+            (self.sh / 'pso_pairs.tsv').write_text('v\tf1\n', encoding='utf-8', newline='')
             self.build(True); self.assertEqual(len(self.ran), 1)
-            (self.sh / 'pso_pairs.tsv').write_text('v\tf2\n')
+            (self.sh / 'pso_pairs.tsv').write_text('v\tf2\n', encoding='utf-8', newline='')
             self.build(True); self.assertEqual(len(self.ran), 1)
             self.build(True); self.assertEqual(self.ran, [])
 
     def test_shader_watch_finishes_extra_pairs_last(self):
-        (self.tmp / 'shader_map.tsv').write_text('p.bin\t0\tvs\ta\tsrc\np.bin\t1\tps\tb\tsrc\np.bin\t2\tvs\tc\tsrc\n')
-        (self.tmp / 'shader_pairs.tsv').write_text('c\tb\n')
-        pso = self.tmp / 'pso_pairs.tsv'; pso.write_text('a\tb\n')
+        (self.tmp / 'shader_map.tsv').write_text('p.bin\t0\tvs\ta\tsrc\np.bin\t1\tps\tb\tsrc\np.bin\t2\tvs\tc\tsrc\n', encoding='utf-8', newline='')
+        (self.tmp / 'shader_pairs.tsv').write_text('c\tb\n', encoding='utf-8', newline='')
+        pso = self.tmp / 'pso_pairs.tsv'; pso.write_text('a\tb\n', encoding='utf-8', newline='')
         watch = nsp.ShaderWatch(self.g, self.tmp, self.tmp, pso)
         self.assertEqual(list(watch.pos), ['b', 'a', 'c'])
 
 
 class EnvFile(Base):
     def test_pairs(self):
-        p = self.tmp / 'env.txt'; p.write_text('# a comment\nDM_A=1\n  DM_B = x=y\n=nokey\nnoeq\n\nDM_C=\n')
+        p = self.tmp / 'env.txt'; p.write_text('# a comment\nDM_A=1\n  DM_B = x=y\n=nokey\nnoeq\n\nDM_C=\n', encoding='utf-8', newline='')
         self.assertEqual(nsp.env_file_pairs(p), {'DM_A': '1', 'DM_B': ' x=y', 'DM_C': ''})
 
     def test_missing(self):

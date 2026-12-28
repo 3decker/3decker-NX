@@ -81,6 +81,9 @@ commit f1cc3fd), under its MIT notice
 The shader split's reader of Tribute Games' .zxnb files (dm/gfx/tools/ssr_zxnb.py) and its test cases after nxnative
 (https://github.com/seedds/nxnative, commit f1cc3fd), under its MIT notice
 
+Geometry shaders' ViewportIndex output made private (dm/gfx/tools/vk_android_spv.py private_viewport_index) and its test after Polar
+(https://github.com/hidayat077/Polar, commit 34b4d85), under its MIT notice
+
 The shader split's look through NXCX texture archives in pieces (dm/gfx/tools/ssr_nxcx.py) and its test cases after nxnative
 (https://github.com/seedds/nxnative, commit f1cc3fd), under its MIT notice
 
@@ -251,6 +254,9 @@ The code fixes (dm/games/<id>/patches.py) of The Witcher 3 (01003D100E9C6000, co
 EltonGu), Immortals Fenyx Rising (01004A600EC0A000, 0f72835f), Kirby and the Forgotten Land and Kirby's Return to Dream Land Deluxe (01004D300C5AE000,
 01006B601380E000, 4cf671e2, with 780478500-ux and icebear9122), and their tests (dm/tools/tests/test_code_fixes_181.py), by seedds, from nxnative
 (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
+
+The code fixes (dm/games/<id>/patches.py) of Cultist Simulator (01006F40119B6000) and THE LAST REMNANT Remastered (0100AC800D022000), and their tests
+(dm/tools/tests/test_code_fixes_201.py), by seedds, from nxnative (https://github.com/seedds/nxnative, commit f1cc3fd), under the MIT notice preserved below
 
 The code fix of LEGO MARVEL Super Heroes' first save (dm/games/01006F600FFC8000/patches.py), by seedds, from nxnative
 (https://github.com/seedds/nxnative, 2bd902bfa), under the MIT notice preserved below (Copyright (c) 2026 seedds)
@@ -439,6 +445,9 @@ Font engine tables without a limit (dm/host/hle_fontll.c, hle_sdk16.c; dm/tools/
 A rendered 1x1 target copied back into its storage (vka_texfollow.h vka_tf_wb_path and vka_tex.c in both Switch 1 engines) from Peanuts Native's open pull request #3891 by Filip722, GPL-3.0-or-later
 The user handed over to XCOM 2's campaigns (dm/games/0100D0B00FB74001 and 0100D0B00FB74002, DM_POP_OPEN_USERS): the need was found by nxnative (https://github.com/seedds/nxnative) by seedds, under the MIT notice preserved below
 The inline keyboard that answers its opening (dm/host/hle_swkbd.c, DM_SWKBD_INLINE_ECHO) after nxnative (https://github.com/seedds/nxnative) by seedds, under the MIT notice preserved below
+1x colour targets with a multisampled depth target (vka_mixdepth.h and vka_draw.c msrt_upgrade in both Switch 1 engines, DM_VK_MIXED_DEPTH) after Polar (https://github.com/hidayat077/Polar), under the MIT notice preserved below
+The sound buffer's own size (dm/host/hle_audio.c h_au_BufCap, DM_AUDIO_BUF_CAP): found by nxnative (https://github.com/seedds/nxnative) by seedds, under the MIT notice preserved below
+OpenGL 1.x's fixed pipeline over OpenGL ES 3 (dm/gfx/vk_android/vka_glff.h, vka_glff.inc, DM_GL_FIXED) after nxnative's for Metal (https://github.com/seedds/nxnative) by seedds, under the MIT notice preserved below
 The friends notification queue that starts (dm/host/hle_friends.c h_fr_NqInit, DM_FRIENDS_QUEUE) after Polar (https://github.com/hidayat077/Polar) and nxnative (https://github.com/seedds/nxnative) by seedds, under the MIT notice preserved below
 The Witcher 3 Complete Edition's barrier (dm/games/0100A0800E9C4000/patches.py) from nxnative 7d04760d (https://github.com/seedds/nxnative) by seedds, under the MIT notice preserved below
 The lock of the engine's memory regions in Xenoblade Chronicles 2: Torna (dm/games/0100C9F009F7A000/patches.tsv) from nxnative 9215a6dd (https://github.com/seedds/nxnative) by seedds with Ricardo Sousa, under the MIT notice preserved below
@@ -517,6 +526,10 @@ Game profiles (dm/games/<ID>) brought on 2026-12-28 from zFitness/nx2arm (https:
 Game profiles (dm/games/<ID>) brought on 2026-12-28 from xyraport/SuryaPlay (https://github.com/xyraport/SuryaPlay), GPL-3.0-or-later: 01004B800D0E8000 (640c5f8a, xyraport), 01001FA00FBBC000 (640c5f8a, xyraport), 010040401D564000 (640c5f8a, xyraport)
 
 Game profiles (dm/games/<ID>) brought on 2026-12-28 for 2.0.1 from davdxpx/peanuts-kits open pull requests (https://github.com/davdxpx/peanuts-kits), GPL-3.0-only: 0100C8B00C4AE000 (1829c883, marcinsz89), 01004CC023582000 (60e4cf05, marcinsz89), 01004C80299B6000 (0707da26, burkier), 0100E6701DF4E000 (e017de0b, Dooode); and the build row of Grindstone 1.1.36 in dm/games/0100538012496000 (0b6196b2, marcinsz89)
+
+The readers of Shin'en's Switch 1 shader objects (dm/gfx/tools/shader_split.py shn_nx1): FAST RMX's, and its music buffers played to their end (dm/host/hle_audren_svc.c, DM_AUDREN_PCM_END), from igawa6/peanuts-native pull request 3805 (Zhang), GPL-3.0-or-later; Art of Balance's from seedds/nxnative (6acd0c59), under the MIT notice preserved below.
+
+The friends presence accepted offline (dm/host/hle_friends.c, DM_FRIENDS_PRESENCE): from igawa6/peanuts-native pull request 3794 (a96d5ac6, Gh107), GPL-3.0-or-later, and seedds/nxnative, under the MIT notice preserved below. The build row of DRAGON BALL XENOVERSE 2 1.27.00: from davdxpx/peanuts-kits pull request 125 (b11fe83b, Gh107), GPL-3.0-only.
 
 The build row of BioShock Remastered 1.0.3 in dm/games/0100AD10102B2000: from igawa6/peanuts-native pull request 3752 (07860a00, Murillo), GPL-3.0-or-later.
 

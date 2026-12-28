@@ -1,5 +1,8 @@
 # UnMetal (`01008F4014A74000`)
 
+> **3DECKER-NX, 2026-12-28:** phones have no OpenGL 1.x, and this app gave the game no function for its matrix, array and texture environment calls: no picture, or a stop at start. The option `DM_GL_FIXED` (on by default for this game only) answers them over OpenGL ES 3 with one built-in program (`vka_glff.h`, `vka_glff.inc`), after nxnative's fixed pipeline for the Mac: texture unit 0, the alpha test, quads as triangles; no lighting, fog or `GL_COMBINE`, which the notes below say the game does not use. Not run here yet.
+
+
 > **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
 
 Update 1.2.0 (v262144), SDK 14.3.0 (`nnSdk-14_3_0`). Unepic Fran's own engine (its source paths name `arcadix`): a top-down stealth action game, its pictures 2D sprites and tiles, its sound Ogg Vorbis (most of the RomFS's 12,260 files).

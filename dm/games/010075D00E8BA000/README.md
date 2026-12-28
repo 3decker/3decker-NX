@@ -33,7 +33,7 @@ Played on a phone: boot, the seven intro movies, the title screen and gameplay w
 - **Frame rate:** caps other than 60 were not measured; every cap is experimental (`fps_limit_present 1`), and game speed per cap was not checked.
 - **Memory:** `mem_reserve`, `mem_alias` and `app_pool` are survey values; the heap check has not run. `mem_used` is fixed for the heap load.
 - **Movies:** the first movie's end-of-stream packet logs one VP9 decode error; it does not stop playback, but the host still decodes that packet.
-- **Shaders:** the two geometry shaders fail `spirv-val` on the `ViewportIndex` capability (known issue); `shader_seen.tsv` was not built and late-game variants were not exercised.
+- **Shaders:** the two geometry shaders fail `spirv-val` on the `ViewportIndex` capability (known issue); `shader_seen.tsv` was not built and late-game variants were not exercised. **3decker-NX 2.0.1 (being tested, not run with the game):** `shader_viewport_private on` makes that output private, so both should be made on the next Prepare.
 - **Smoke route:** `smoke.tsv` is phone-only boot to the title screen; the presses into gameplay were not recorded with `DM_KEYS`.
 - **Default gates:** the run was made before the profile set `baseline`, so it logged `DM_VK_IMG_DEAD=0`, `DM_VK_TEX_LINGER_FRESH=0` and `DM_VK_REUP_SAME=0` (epoch 0 defaults). `baseline` stays unset until the game is checked with the epoch 3 defaults.
 - **Qualcomm's system driver** was not run.

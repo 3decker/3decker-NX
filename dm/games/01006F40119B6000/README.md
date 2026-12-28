@@ -9,6 +9,8 @@
 
 The [profile](game.tsv) registers the base game 1.0 (`v0`). It uses Unity 2019.3.15f1 IL2CPP, FMOD, Nintendo SDK 10.4.1 and NVN 53.313. The shared rewriter matched the SDK address-region rules. Neither `main` nor the movie module (`subsdk0`) needs a game-specific patch for the opening.
 
+**3decker-NX, 2.0.1 (being tested; not run with the game here):** [patches.py](patches.py) makes the frame wait for its culling jobs before the renderers of dropped cameras are freed (a random crash while drawing), after nxnative's engine rule for Unity 2019.3, which lists this build as reviewed. When the search does not find every part, a red line is written in Prepare's log and the code stays as it is.
+
 ## Memory and graphics
 
 Reservations reached 3.29 GiB of the 4.375 GiB alias region in the first 15 seconds of `nnMain`. The profile matches the game's near-zero NVN depth mode for offline pipelines.

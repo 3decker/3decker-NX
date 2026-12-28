@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+import hostcc  # the POSIX calls a Windows C library lacks
 
 VK = Path(__file__).resolve().parents[2] / 'gfx/vk_android'
 REPO = Path(__file__).resolve().parents[3]
@@ -17,7 +18,7 @@ def section(text, start, end):
 
 def hold_fixture():
     """The boot hold, the gate and the hold work's parts of vka_pso.c / vka_prediction.inc with small stubs (the hold and compute tests)"""
-    pso, inc = ((VK / n).read_text() for n in ('vka_pso.c', 'vka_prediction.inc'))
+    pso, inc = ((VK / n).read_text(encoding='utf-8') for n in ('vka_pso.c', 'vka_prediction.inc'))
     fixture = r'''
 #include "vka_psogate.h"
 #include "vka_pwbusy.h"
@@ -36,11 +37,14 @@ static int stop_ms = 300;
 #define VRED(...) ((void)0)
 static pid_t reniced;
 #define setpriority(which, who, prio) (reniced = (pid_t)(who), 0)
+#ifdef __APPLE__
 static pid_t gettid(void) { uint64_t t; pthread_threadid_np(NULL, &t); return (pid_t)(t & 0x7fffffff) + 1; }
+#endif
+static int vka_mem_trim_active(void) { return 0; }   // (95f858a7e: DM_VK_MEM_TRIM, off)
 static uint64_t now_ns(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (uint64_t)t.tv_sec * 1000000000ull + t.tv_nsec; }
 static int vka_hung(void) { return 0; }
 static pthread_mutex_t g_prep_mu = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t g_prep_cv = PTHREAD_COND_INITIALIZER;
-static _Atomic int g_prep, g_gate_t, g_pso_paused; static uint64_t g_prep_t0;
+static _Atomic int g_prep, g_gate_t, g_pso_paused; static uint64_t g_prep_t0; static _Atomic uint64_t g_prep_t1;   // (g_prep_t1: d3deabde5)
 static _Atomic unsigned g_pw_checked, g_pw_made, g_pw_had, g_pw_bad, g_pw_left, g_pw_done; static unsigned g_pw_target; static int g_pw_threads = 1;
 static void prep_clock(int on) { (void)on; }
 static void prep_arm(void) { static int armed; if (armed++) return; atomic_store(&g_prep, 1); g_prep_t0 = now_ns(); }   // (main arms it; the hold's own pthread_once call finds it armed)
@@ -97,7 +101,7 @@ class Predict(unittest.TestCase):
 
     def test_off_path_unchanged(self):
         """Off (no store entries) the draw and lookup paths are the original code: no hook in the draw path, nothing in the map's entry, the store asked only on a miss"""
-        draw, pso = (VK / 'vka_draw.c').read_text(), (VK / 'vka_pso.c').read_text()
+        draw, pso = (VK / 'vka_draw.c').read_text(encoding='utf-8'), (VK / 'vka_pso.c').read_text(encoding='utf-8')
         self.assertNotIn('vka_pso_pend', draw)
         self.assertNotIn('pred', section(pso, 'typedef struct gval {', '\n'))
         self.assertNotIn('pred', section(pso, 'static void pw_used(', '\n}'))
@@ -108,7 +112,7 @@ class Predict(unittest.TestCase):
 
     def test_store(self):
         """The store's real code (vka_prediction.inc ps_*) over a file, with a stub driver whose cache gives a pipeline only for the exact blob of its create info"""
-        pso, inc = ((VK / n).read_text() for n in ('vka_pso.c', 'vka_prediction.inc'))
+        pso, inc = ((VK / n).read_text(encoding='utf-8') for n in ('vka_pso.c', 'vka_prediction.inc'))
         fixture = r"""
 #include "vka_predict.h"
 #include "vka_memu_spv.h"
@@ -138,6 +142,7 @@ static int vka_shader_is_variant(const vka_shader *s) { (void)s; return 0; }
 static int mb = 256, soa_on = 1;
 #define VKA_ENV(key, value) (!strcmp(key, "DM_VK_PREDICT_MB") ? mb : !strcmp(key, "DM_VK_MESH_EMU_SOA") ? soa_on : (value))
 #define VLOGQ(category, ...) do { if (0) printf(__VA_ARGS__); } while (0)
+#define VLOG(...) ((void)0)
 #define VRED(...) ((void)0)
 static uint64_t now_ns(void) { return 0; }
 typedef struct { size_t n; uint8_t d[512]; } stub_cache;
@@ -148,7 +153,7 @@ static VkResult create_cache(VkDevice d, const VkPipelineCacheCreateInfo *ci, co
 }
 static void destroy_cache(VkDevice d, VkPipelineCache c, const void *a) { (void)d; (void)a; free(c); caches--; }
 static struct { VkResult (*vkCreatePipelineCache)(VkDevice, const VkPipelineCacheCreateInfo *, const void *, VkPipelineCache *); void (*vkDestroyPipelineCache)(VkDevice, VkPipelineCache, const void *); } vk = {create_cache, destroy_cache};
-static struct { VkDevice dev; struct { uint8_t pipelineCacheUUID[16]; struct { uint32_t maxDrawIndexedIndexValue; } limits; } props; } V;
+static struct { VkDevice dev; struct { uint8_t pipelineCacheUUID[16]; struct { uint32_t maxDrawIndexedIndexValue; } limits; } props; int driver_id; } V;
 static uint64_t g_pc_lib = 77;
 static uint64_t g_pc_carried_from;
 static int g_pred_fresh;
@@ -162,7 +167,8 @@ static VkPipeline graphics_from_cache(VkPipelineCache c, unsigned flags, vka_sha
     return !refuse && s->n == 32 && !memcmp(s->d, want, 32) ? (VkPipeline)0x1234 : NULL;   // (FAIL_ON: compiles nothing, so another blob gives none)
 }
 // The stub driver's compute blob identifies both the shader module and the descriptor layout.
-enum { CS_FRAME, CS_ASYNC, CS_PREP, CS_PATHS, VK_ERROR_FEATURE_NOT_PRESENT = -1 };
+enum { CS_FRAME, CS_ASYNC, CS_PREP, CS_PATHS, VK_ERROR_FEATURE_NOT_PRESENT = -1, VK_ERROR_OUT_OF_HOST_MEMORY = -2, VK_ERROR_OUT_OF_DEVICE_MEMORY = -3, VK_ERROR_DEVICE_LOST = -4, VK_ERROR_INITIALIZATION_FAILED = -5,
+       VK_DRIVER_ID_ARM_PROPRIETARY = 9, VK_PIPELINE_CREATE_DISABLE_OPTIMIZATION_BIT = 1 };   // (7fb30c367: DM_VK_CS_RETRY)
 typedef struct { VkPipeline p; int result, fb; unsigned subgroup; uint64_t driver_ns; } cs_result;
 static int sync_builds, g_pred_on = 1;
 static uint64_t g_ncs_over, g_ncs, g_nfail;
@@ -180,6 +186,11 @@ static cs_result cs_create(VkPipelineCache c, unsigned flags, vka_shader *cs, co
     else assert(flags == VK_PIPELINE_CREATE_FAIL_ON_PIPELINE_COMPILE_REQUIRED_BIT);
     return (cs_result){(!flags || !refuse) && cache->n == sizeof bytes && !memcmp(cache->d, bytes, sizeof bytes) ? (VkPipeline)1 : NULL};
 }
+static int cs_unf_skip(void) { return 0; }   // (0e6a60b96: the list of compiles that ended an earlier run, off)
+static int unf_has(uint64_t k) { (void)k; return 0; }
+static int cs_unf_cached(vka_shader *cs, const vka_layout *l, uint64_t u, uint64_t s, cs_result *o) { (void)cs; (void)l; (void)u; (void)s; (void)o; return 0; }
+static void spec_begin(uint64_t k) { (void)k; }
+static void spec_end(uint64_t k) { (void)k; }
 static vkpr_decls g_decls;
 static _Atomic int g_pred_planned; static int g_prep_floor, zero, private_modules;
 static uint8_t *g_pred_buf, *g_pw_load; static size_t *g_pred_off, g_pw_load_len; static unsigned g_pred_n;
@@ -215,8 +226,8 @@ typedef struct { struct { uint64_t hash; } cost; } pw_entry;
 static pw_entry recorded;
 static pw_entry *pw_slot(uint64_t h) { return h == recorded.cost.hash ? &recorded : NULL; }
 """
-        fixture += section((VK / 'vka_memu.h').read_text(), '#define VKA_MEMU_KEY_CS', 'vka_memu_sh *vka_memu_of')
-        fixture += section((VK / 'vka_memu.c').read_text(), 'unsigned vka_memu_orders(', 'int vka_memu_arena(')
+        fixture += section((VK / 'vka_memu.h').read_text(encoding='utf-8'), '#define VKA_MEMU_KEY_CS', 'vka_memu_sh *vka_memu_of')
+        fixture += section((VK / 'vka_memu.c').read_text(encoding='utf-8'), 'unsigned vka_memu_orders(', 'int vka_memu_arena(')
         fixture += section(inc, 'enum { PRED_MESH_MAX', "// The prediction store's index")
         fixture += r"""
 static vka_shader *vka_memu_trial_cs(vka_shader *s, int form) {
@@ -362,14 +373,14 @@ int main(int argc, char **argv) {
 """
         with tempfile.TemporaryDirectory() as td:
             exe = Path(td) / 'store'
-            subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wno-unused-function', '-Wno-unused-variable', '-Wno-unused-result', '-fsanitize=address,undefined', '-I', VK, '-x', 'c', '-', '-pthread', '-o', exe],
+            hostcc.run(['cc', '-std=gnu11', '-Wall', '-Wno-unused-function', '-Wno-unused-variable', '-Wno-unused-result', '-fsanitize=address,undefined', '-I', VK, '-x', 'c', '-', '-pthread', '-o', exe],
                            input=fixture, text=True, check=True)
             subprocess.run([exe, Path(td) / 'x.pstore'], check=True)
 
     def test_blended_load_not_gated(self):
         """A late draw's store load on the background thread (as_main) is made before the gate, so it never waits behind a compile holding the slot; one that fails is
         compiled through the gate as before"""
-        pso = (VK / 'vka_pso.c').read_text()
+        pso = (VK / 'vka_pso.c').read_text(encoding='utf-8')
         fixture = r"""
 #include <assert.h>
 #include <pthread.h>
@@ -388,6 +399,7 @@ typedef struct gval { void *p; } gval;
 #define setpriority(a, b, c) 0
 static void vka_fp_host(const char *n) { (void)n; }
 static void pause_point(void) {}
+static void vka_cores_self(void) {}   // (409d99b68: the cores DM_VK_CORES gives a background thread)
 static uint64_t now_ns(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (uint64_t)t.tv_sec * 1000000000ull + t.tv_nsec; }
 static int vkpg_take_oldest(uint64_t a, uint64_t b, int64_t c) { (void)a; (void)b; (void)c; return 1; }
 static pthread_mutex_t gate_mu = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t gate_cv = PTHREAD_COND_INITIALIZER; static int gate_busy = 1; static _Atomic int entered, built, loads;
@@ -402,6 +414,7 @@ static int store_ok = 1;
         fixture += section(pso, 'typedef struct as_job {', '\n') + '\n'
         fixture += section(pso, 'static as_job *g_as_head', '\n') + '\n'
         fixture += section(pso, 'static _Atomic uint64_t g_as_queued', '\n') + '\n'
+        fixture += section(pso, 'static _Atomic int g_as_depth;', '\n') + '\n'
         fixture += section(pso, 'static int g_as_order = -1;', '\n') + '\n'
         fixture += r"""
 static int ps_obtain(gval *g, size_t len, vka_shader *const sh[VKA_NSTAGE], const vka_layout *lay, const vka_gkey *k, uint64_t t, int bg) { (void)len; (void)sh; (void)lay; (void)k; (void)t; assert(bg); loads++; if (store_ok) g->p = (void *)1; return store_ok; }
@@ -431,12 +444,12 @@ int main(void) {
         fixture = fixture.replace('static void *as_main(void *a) {', 'static int as_cost(vka_shader *const sh[VKA_NSTAGE]);\nstatic void *as_main(void *a) {', 1)
         with tempfile.TemporaryDirectory() as td:
             exe = Path(td) / 'blend'
-            subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wno-unused-function', '-Wno-unused-variable', '-fsanitize=address,undefined', '-x', 'c', '-', '-pthread', '-o', exe],
+            hostcc.run(['cc', '-std=gnu11', '-Wall', '-Wno-unused-function', '-Wno-unused-variable', '-fsanitize=address,undefined', '-x', 'c', '-', '-pthread', '-o', exe],
                            input=fixture, text=True, check=True)
             subprocess.run([exe], check=True, timeout=30)
 
     def test_refused_module_skips_driver_compile(self):
-        pso = (VK / 'vka_pso.c').read_text()
+        pso = (VK / 'vka_pso.c').read_text(encoding='utf-8')
         make = section(pso, 'static pthread_rwlock_t g_pc_access', 'static vka_save_queue g_save_queue')
         make += section(pso, 'static VkPipeline graphics_from_cache(', '// A speculative build over the maps')
         test = r"""
@@ -480,13 +493,13 @@ int main(void) {
 """
         with tempfile.TemporaryDirectory() as td:
             exe = Path(td) / 'refusal'
-            subprocess.run(['cc', '-std=gnu11', '-Wall', '-Werror', '-x', 'c', '-', '-o', exe],
+            hostcc.run(['cc', '-std=gnu11', '-Wall', '-Werror', '-x', 'c', '-', '-o', exe],
                            input=test.replace('MAKE', make), text=True, check=True)
             subprocess.run([exe], cwd=td, check=True)
 
     def test_failed_prediction_leaves_no_trace(self):
         """A failed prediction leaves the shared maps (layouts, shader table) as if it never ran"""
-        pso, shc = ((VK / n).read_text() for n in ('vka_pso.c', 'vka_shader.c'))
+        pso, shc = ((VK / n).read_text(encoding='utf-8') for n in ('vka_pso.c', 'vka_shader.c'))
         fixture = r"""
 #include "vka_pwlist.h"
 #include <assert.h>
@@ -550,7 +563,7 @@ int main(void) {
 """
         with tempfile.TemporaryDirectory() as td:
             exe = Path(td) / 'predict'
-            subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wno-unused-function', '-Wno-unused-variable', '-fsanitize=address,undefined', '-I', VK, '-x', 'c', '-', '-pthread', '-o', exe],
+            hostcc.run(['cc', '-std=gnu11', '-Wall', '-Wno-unused-function', '-Wno-unused-variable', '-fsanitize=address,undefined', '-I', VK, '-x', 'c', '-', '-pthread', '-o', exe],
                            input=fixture, text=True, check=True)
             subprocess.run([exe], check=True)
 
@@ -664,7 +677,7 @@ int main(int argc, char **argv) {
 '''
         with tempfile.TemporaryDirectory() as td:
             exe = Path(td) / 'hold'
-            subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wno-unused-function', '-Wno-unused-variable', '-fsanitize=address,undefined', '-I', VK, '-x', 'c', '-', '-pthread', '-o', exe],
+            hostcc.run(['cc', '-std=gnu11', '-Wall', '-Wno-unused-function', '-Wno-unused-variable', '-fsanitize=address,undefined', '-I', VK, '-x', 'c', '-', '-pthread', '-o', exe],
                            input=fixture, text=True, check=True)
             for compile_ms in ('50', '900', 'forced', 'clean'):   # returns inside the bound (300 ms here), after it, or a second Skip
                 subprocess.run([exe, compile_ms], cwd=td, check=True)
@@ -673,8 +686,8 @@ int main(int argc, char **argv) {
     def test_hold_compute_record(self):
         # the library's compute pass in the boot hold (vka_pso.c hold_compute, vka_shader.c vka_compute_pass_list / vka_compute_pass_done): it runs while the import's
         # record is not complete for this driver and cache, and writes it complete only when every entry was made or skipped, none failed, nothing stopped, the cache saved
-        pso, shc = ((VK / n).read_text() for n in ('vka_pso.c', 'vka_shader.c'))
-        game = (VK.parents[2] / 'android/app/src/main/java/dev/nxnative/android/GameActivity.java').read_text()
+        pso, shc = ((VK / n).read_text(encoding='utf-8') for n in ('vka_pso.c', 'vka_shader.c'))
+        game = (VK.parents[2] / 'android/app/src/main/java/dev/nxnative/android/GameActivity.java').read_text(encoding='utf-8')
         self.assertIn('env.add("DM_VK_IMPORT_PROGRESS=" + ComputeProgress.file(this, temp, id));', game)   # the record the import service writes (GpuPrepareService)
         self.assertIn('hold_compute();   // (the library', pso)
         fixture = hold_fixture() + r"""
@@ -801,7 +814,7 @@ int main(int argc, char **argv) {
 """
         with tempfile.TemporaryDirectory() as td:
             exe = Path(td) / 'compute'
-            subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wno-unused-function', '-Wno-unused-variable', '-fsanitize=address,undefined', '-I', VK, '-x', 'c', '-', '-pthread', '-o', exe],
+            hostcc.run(['cc', '-std=gnu11', '-Wall', '-Wno-unused-function', '-Wno-unused-variable', '-fsanitize=address,undefined', '-I', VK, '-x', 'c', '-', '-pthread', '-o', exe],
                            input=fixture, text=True, check=True)
             for mode in ('list', 'all', 'filtered', 'fail', 'mergefail', 'savefail', 'stop_save', 'stop', 'floor', 'resume', 'reuse', 'lowmem', 'interrupted'):
                 subprocess.run([exe, mode, Path(td) / (mode + '.progress')], check=True)

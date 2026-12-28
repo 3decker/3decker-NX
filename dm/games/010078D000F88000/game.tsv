@@ -13,7 +13,9 @@ app_category	public.app-category.games
 
 # ---- Versions ----
 build	v2621440	1.26.01	main=d3b3f636a2bf3628ba644e9242991265	subsdk0=ebedb2645cb8a961714ebc29e9eee0a9	subsdk1=84e50460493a12f26100e5150fbff271	sdk=d9add76fc264863d85fbbd1d70076c76
-package	v2621440
+# 3DECKER-NX: 1.27.00 from davdxpx/peanuts-kits (b11fe83b, GPL-3.0-only), not run here. A player's request names its update v2686976. shader_versions leaves it out: its shader tables are made from the dump (dm/games/README.md)
+build	v2686976	1.27.00	main=0aacee913887baa0ae9996e5e504f9c5	subsdk0=ebedb2645cb8a961714ebc29e9eee0a9	subsdk1=84e50460493a12f26100e5150fbff271	sdk=d9add76fc264863d85fbbd1d70076c76
+package	v2686976
 shader_versions	v2621440
 
 # ---- Files ----
@@ -32,6 +34,12 @@ sys_resource	0x0
 # ---- Graphics ----
 # The game calls nvnDeviceSetDepthMode with near = 0.
 depth_mode	zero
+
+# 3DECKER-NX: the friends presence is accepted and sent nowhere (DM_FRIENDS_PRESENCE, hle_friends.c). Without it version 1.27.00 closes at its start (Peanuts Native #3794)
+# On by default, not run here yet, README.md
+option	DM_FRIENDS_PRESENCE	Start-up fix	The game can close or stay on its loading screen at the start without this. Untested. Restart the game to apply.	restart
+# On for every phone (README.md, first notes)
+recommend	any	option.DM_FRIENDS_PRESENCE=on
 
 # ---- Shader split ----
 shader_groups	/=romfs

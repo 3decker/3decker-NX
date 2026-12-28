@@ -6,9 +6,11 @@ import struct
 import sys
 import types
 import unittest
+import carried
 
 import capstone
 
+carried.need_profile('010093801237C000')   # its patches.py is what this file runs
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / 'dm/tools')); sys.path.insert(0, str(REPO / 'dm/games'))
 import game  # noqa: E402

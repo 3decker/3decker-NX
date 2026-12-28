@@ -10,7 +10,7 @@ REPO = Path(__file__).resolve().parents[3]
 JAVA = REPO / 'android/app/src/main/java'
 SRC = JAVA / 'dev/nxnative/android/CopyTree.java'
 TEST = REPO / 'android/app/src/jvmtest/java/dev/nxnative/android/CopyTreeJvmTest.java'
-CALLERS = ['dev/nxnative/android/Folders.java', 'dev/nxnative/android/GameActivity.java', 'dev/nxnative/android/SaveStore.java',
+CALLERS = ['dev/nxnative/android/GameActivity.java', 'dev/nxnative/android/SaveStore.java',
            'dev/nxnative/android/SavesFolder.java', 'dev/peanuts/mods/ModImporter.java']
 
 
@@ -21,6 +21,9 @@ class Callers(unittest.TestCase):
             self.assertIn('CopyTree()', s, c)
             self.assertNotIn('walkFileTree', s, c)
             self.assertNotRegex(s, r'Files\.copy\([^;]*COPY_ATTRIBUTES', c)   # FUSE /sdcard keeps no xattrs or owners
+        s = (JAVA / 'dev/nxnative/android/Folders.java').read_text(encoding='utf-8')   # copies a picked save through SavePick.copy since bfd3f0caf
+        self.assertIn('SavePick.copy(from, to);', s)
+        self.assertNotIn('walkFileTree', s); self.assertNotIn('Files.copy(', s)
 
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')

@@ -4,6 +4,9 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import sys
+sys.path.append(str(Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import hostcc  # the POSIX calls a Windows C library lacks
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -43,6 +46,9 @@ static int close_save(FILE *f) {
 static int rename_save(const char *from, const char *to) {
     assert(!opened); renames++;
     if (mode == 3 || (mode == 8 && renames == 2) || (mode == 9 && renames == 3)) { errno = EACCES; return -1; }
+#ifdef _WIN32
+    remove(to);   // Windows' rename does not replace a file
+#endif
     return rename(from, to);
 }
 // Record shapes are irrelevant to save/retry ownership; keep one valid record.
@@ -64,6 +70,7 @@ static unsigned vka_pw_layout(void) { return 1; }
 static vka_pcw_pace *t_pace;
 #define fopen open_save
 #define fwrite write_save
+#undef fsync
 #define fsync sync_save
 #define fclose close_save
 #define rename rename_save
@@ -145,7 +152,7 @@ class PipelineCacheSave(unittest.TestCase):
             path = Path(td)
             src, exe = path / 'save.c', path / 'save'
             src.write_text(HARNESS.replace('PRODUCTION', helper).replace('PREWARM', prewarm), encoding='utf-8', newline='')
-            subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror',
+            hostcc.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror',
                             '-pthread', '-fsanitize=address,undefined', '-I', str(ROOT / 'dm/gfx/vk_android'), str(src), '-o', str(exe)], check=True)
             subprocess.run([str(exe)], cwd=td, check=True)
 

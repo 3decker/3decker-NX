@@ -11,6 +11,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 WORDS = REPO / 'android/app/src/main/java/dev/nxnative/android/Words.java'   # the pure classes' text (Words), compiled with them
@@ -49,9 +50,9 @@ class GameListJvm(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='gamelist_'))
         (cls.tmp / 'stub').mkdir()
-        (cls.tmp / 'stub/BuildConfig.java').write_text(STUB)
+        (cls.tmp / 'stub/BuildConfig.java').write_text(STUB, encoding='utf-8', newline='')
         srcs = [SRC / f'{n}.java' for n in ('BuildCheck', 'DumpLayout', 'RomfsCheck', 'GameList', 'Frontend', 'Nup', 'Nsp', 'NspCrypto', 'Nacp', 'Zstd', 'Lz4b', 'Pack', 'Profile', 'ShaderLibs')]
-        r = subprocess.run(['javac', '-Xlint:all,-try', '-Werror', '-d', str(cls.tmp / 'classes'), str(WORDS), *map(str, srcs), str(TEST), str(cls.tmp / 'stub/BuildConfig.java')],
+        r = javarun.run(['javac', '-Xlint:all,-try', '-Werror', '-d', str(cls.tmp / 'classes'), str(WORDS), *map(str, srcs), str(TEST), str(cls.tmp / 'stub/BuildConfig.java')],
                            capture_output=True, text=True)
         assert r.returncode == 0, r.stdout + r.stderr
 
@@ -60,8 +61,9 @@ class GameListJvm(unittest.TestCase):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def java(self, *args):
-        return subprocess.run(['java', '-cp', str(self.tmp / 'classes'), 'dev.nxnative.android.GameListJvmTest', *map(str, args)], capture_output=True, text=True)
+        return javarun.run(['java', '-cp', str(self.tmp / 'classes'), 'dev.nxnative.android.GameListJvmTest', *map(str, args)], capture_output=True, text=True)
 
+    @unittest.skipIf(os.name == 'nt', "GameListJvmTest checks Android's '/' paths in the results")
     def test_list_and_build_check(self):
         run = self.tmp / 'run'
         run.mkdir()
@@ -100,7 +102,7 @@ class DumpLayouts(unittest.TestCase):
         def version(d, code=True, rom=True):
             if code:
                 (d / 'exefs').mkdir(parents=True); (d / 'exefs/main').write_bytes(b'NSO0' + bytes(0x200)); (d / 'exefs/main.npdm').write_bytes(bytes(npdm))
-            if rom: (d / 'romfs').mkdir(parents=True); (d / 'romfs/a.txt').write_text(d.name)
+            if rom: (d / 'romfs').mkdir(parents=True); (d / 'romfs/a.txt').write_text(d.name, encoding='utf-8', newline='')
 
         with tempfile.TemporaryDirectory() as t:
             t = Path(t)
@@ -122,8 +124,8 @@ class DumpLayouts(unittest.TestCase):
                         self.assertTrue((exe / 'main.npdm').is_file() and rom.is_dir(), (exe, rom))
                         own = 'base' if name == 'base-only' else 'update/65537' if d.suffix == '.nup' else 'updates/65537'
                         base = 'base'
-                        self.assertTrue(str(exe).endswith(f'{own}/exefs'), exe)
-                        self.assertTrue(str(rom).endswith(f'{base if name == "code-in-update" else own}/romfs'), rom)
+                        self.assertTrue(str(exe).replace(os.sep, '/').endswith(f'{own}/exefs'), exe)
+                        self.assertTrue(str(rom).replace(os.sep, '/').endswith(f'{base if name == "code-in-update" else own}/romfs'), rom)
 
 
 
@@ -131,7 +133,7 @@ class ProfileRows(unittest.TestCase):
     """The profiles' romfs_check rows, as build.gradle romfsChecksOf gives them; with NX_TEST_MKW_ROMFS set to a Mario Kart World 1.8.0 RomFS folder, its file holds
     the profile's main build ID on that line (read only; skipped otherwise)"""
     def rows(self, game):
-        return ['|'.join(c.strip() for c in l.split('\t')[1:4]) for l in (REPO / f'dm/games/{game}/game.tsv').read_text().splitlines() if l.startswith('romfs_check\t')]
+        return ['|'.join(c.strip() for c in l.split('\t')[1:4]) for l in (REPO / f'dm/games/{game}/game.tsv').read_text(encoding='utf-8').splitlines() if l.startswith('romfs_check\t')]
 
     def test_rows(self):
         self.assertEqual(self.rows('040074A01BF12000'), [CHECK])
@@ -140,8 +142,8 @@ class ProfileRows(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get('NX_TEST_MKW_ROMFS'), 'NX_TEST_MKW_ROMFS not set')
     def test_mkw_dump(self):
-        lines = (Path(os.environ['NX_TEST_MKW_ROMFS']) / 'System/RegionLangMask.txt').read_text().splitlines()
-        main = next(c.split('=')[1] for l in (REPO / 'dm/games/0400C3F00006E000/game.tsv').read_text().splitlines() if l.startswith('build\t') for c in l.split('\t') if c.startswith('main='))
+        lines = (Path(os.environ['NX_TEST_MKW_ROMFS']) / 'System/RegionLangMask.txt').read_text(encoding='utf-8').splitlines()
+        main = next(c.split('=')[1] for l in (REPO / 'dm/games/0400C3F00006E000/game.tsv').read_text(encoding='utf-8').splitlines() if l.startswith('build\t') for c in l.split('\t') if c.startswith('main='))
         self.assertEqual(lines[3].strip().lower(), main.lower())
 
 if __name__ == '__main__':

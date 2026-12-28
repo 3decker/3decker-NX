@@ -155,7 +155,8 @@ class OpenPacks(unittest.TestCase):
         if os.name == 'nt': vk_android_win.install()
         ra, ka = record(b'a\r\n\x1ab')
         rb, kb = record(b'c\x1a\r\nd')
-        ns = vk_functions('borrow', 'borrow_key', 'record_key', 'locate', 'index_packs', '_rec', 'open_packs', 'close_packs')
+        ns = vk_functions('borrow', 'borrow_key', 'record_key', 'locate', 'record_index', 'index_packs', '_rec', 'open_packs', 'close_packs')   # record_index: the script's own since 960c30be4
+        ns['re'] = __import__('re')
         ns['BUILD'], ns['BORROWED'] = str(TOOLS / 'dmsh_build.py'), ('record_index',)
         ns['NS'] = ns['borrow']({'os': os, 're': __import__('re'), 'mmap': mmap})
         with tempfile.TemporaryDirectory() as d:

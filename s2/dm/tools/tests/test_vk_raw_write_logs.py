@@ -3,6 +3,8 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from test_vka_texture_replay import tex_source
+import hostcc  # the POSIX calls a Windows C library lacks
 
 DM = Path(__file__).resolve().parents[2]
 VK = DM / 'gfx/vk_android'
@@ -10,8 +12,8 @@ VK = DM / 'gfx/vk_android'
 
 class RawWriteLogs(unittest.TestCase):
     def test_many_writers_and_changing_pool_tables(self):
-        tex = (VK / 'vka_tex.c').read_text()
-        draw = (VK / 'vka_draw.c').read_text()
+        tex = tex_source()   # (76e0f7eac: GW_COPY ... and gw_t now stand in vka_written.h)
+        draw = (VK / 'vka_draw.c').read_text(encoding='utf-8')
         fixture = r'''
 #include <assert.h>
 #include <pthread.h>
@@ -140,9 +142,9 @@ int main(void) {
         fixture = fixture.replace('MAP_LOCALS', locals_).replace('MAP_CASE', cases)
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp, 'logs.c')
-            path.write_text(fixture.replace('PRODUCTION', '\n'.join(parts)))
+            path.write_text(fixture.replace('PRODUCTION', '\n'.join(parts)), encoding='utf-8', newline='')
             exe = Path(tmp, 'logs')
-            subprocess.run(['clang', '-fsanitize=address,undefined', '-Werror', '-I', str(VK),
+            hostcc.run(['clang', '-fsanitize=address,undefined', '-Werror', '-I', str(VK),
                             '-I', str(DM / 'third_party/vulkan-headers/include'), str(path), '-pthread', '-o', str(exe)],
                            check=True)
             subprocess.run([exe], check=True)

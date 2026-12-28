@@ -49,3 +49,9 @@ shader_note	Sid Meier's Civilization VII shaders
 # ---- Graphics ----
 # the game calls nvnDeviceSetDepthMode with near = 0 in the check boot: the pipeline bases made before it runs are made for that mode
 depth_mode	zero
+
+# 3DECKER-NX: 1x colour targets drawn with a 4x depth target keep that depth (DM_VK_MIXED_DEPTH, vka_draw.c msrt_upgrade; after Polar). Without it those passes have no depth: the sky and the fog cover the map
+# On by default, not run here yet, README.md
+option	DM_VK_MIXED_DEPTH	Terrain and buildings fix	For ground, buildings or units that are missing or hidden behind the sky or fog. Untested. Restart the game to apply.	restart
+# On for every phone (README.md, 3DECKER-NX note)
+recommend	any	option.DM_VK_MIXED_DEPTH=on

@@ -33,3 +33,9 @@ sys_resource	0x0
 # ---- Shader split ----
 shader_groups	/nxLauncher.nspd/=nxlaunchernspd /2033/=2033
 shader_note	Metro 2033 Redux shaders
+
+# 3DECKER-NX: a sound buffer answers with its own size, not with what the last block held (DM_AUDIO_BUF_CAP, hle_audio.c h_au_BufCap; found by nxnative). Without it one block in four repeated old sound there
+# On by default, not run here yet, README.md
+option	DM_AUDIO_BUF_CAP	Crackling sound fix	For sound that crackles or repeats in short bits, like an echo. Untested. Restart the game to apply.	restart
+# On for every phone (README.md, 3DECKER-NX note)
+recommend	any	option.DM_AUDIO_BUF_CAP=on

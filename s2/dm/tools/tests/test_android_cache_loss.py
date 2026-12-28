@@ -4,6 +4,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+import hostcc
 
 REPO = Path(__file__).resolve().parents[3]
 VK = REPO / 'dm/gfx/vk_android'
@@ -163,7 +164,7 @@ int main(int argc, char **argv) {
 
 class CacheLoss(unittest.TestCase):
     def test_open_and_schedule(self):
-        text = (VK / 'vka_pso.c').read_text()
+        text = (VK / 'vka_pso.c').read_text(encoding='utf-8')
         opening = text[text.index('#define VKA_PC_REF_STYPE'):text.index('static void pc_open(void) {')]
         opening += text[text.index('static const char *hc_game_reason('):text.index('static void hc_destroy(')]
         scheduling = text[text.index('void vka_pso_save(int force) {'):text.index('// Import must distinguish')]
@@ -303,8 +304,8 @@ int main(int argc, char **argv) {
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             src, binary = root / 'open.c', root / 'open'
-            src.write_text(driver + opening + scheduling + cases)
-            subprocess.run([os.environ.get('CC', 'cc'), '-std=gnu11', '-Wall', '-Werror', '-I', VK,
+            src.write_text(driver + opening + scheduling + cases, encoding='utf-8', newline='')
+            hostcc.run([os.environ.get('CC', 'cc'), '-std=gnu11', '-Wall', '-Werror', '-I', VK,
                             '-I', REPO / 'dm/third_party/vulkan-headers/include', src, '-pthread',
                             '-o', binary], check=True)
             for index, case in enumerate(('warm', 'new cache', 'driver rejects cached data',
@@ -316,14 +317,15 @@ int main(int argc, char **argv) {
                     folder.mkdir()
                     subprocess.run([binary, str(index)], cwd=folder, check=True)
 
+    @hostcc.posix_only('a limit on the size of a file (RLIMIT_FSIZE, SIGXFSZ)')
     def test_publication(self):
-        text = (VK / 'vka_pso.c').read_text()
+        text = (VK / 'vka_pso.c').read_text(encoding='utf-8')
         save = text[text.index('static int save_now(void) {'):text.index('static void *saver_main(void *a) {')]
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             src, binary = root / 'driver.c', root / 'driver'
-            src.write_text(DRIVER + 'static int pd_due(void) { return 0; } static int pd_fold(void) { return 0; } static void pd_saved(void) {}\n' + save + CASES)
-            subprocess.run([os.environ.get('CC', 'cc'), '-std=gnu11', '-Wall', '-Werror', '-I', VK,
+            src.write_text(DRIVER + 'static int pd_due(void) { return 0; } static int pd_fold(void) { return 0; } static void pd_saved(void) {}\n' + save + CASES, encoding='utf-8', newline='')
+            hostcc.run([os.environ.get('CC', 'cc'), '-std=gnu11', '-Wall', '-Werror', '-I', VK,
                             src, '-o', binary], check=True)
             cases = ('healthy', 'loss before save', 'loss after query', 'loss after copy',
                      'driver loss on query', 'driver loss on copy', 'incomplete then success',

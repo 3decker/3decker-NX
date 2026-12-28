@@ -131,11 +131,32 @@ int main(int argc, char **argv) {
     return 0;
 }
 '''
+PRESENCE = r'''
+#include <stdlib.h>
+#define RES_FAIL 0x2A2u
+%s
+int main(int argc, char **argv) {
+    char self[0xe0], uid[16]; (void)argv; Result want = argc > 1 ? RES_OK : RES_FAIL;
+    assert(h_fr_UpInit(self, uid) == want && h_fr_UpDesc(self, "x") == want && h_fr_UpCommit(self) == want);
+    return 0;
+}
+'''
 FRIENDS = r'''
 #include <stdlib.h>
 #define RES_FAIL 0x2A2u
 %s
 int main(int argc, char **argv) { assert(h_fr_NqInit(NULL, NULL) == (argc > 1 ? RES_OK : RES_FAIL)); return 0; }
+'''
+AUDIO_BUF = r'''
+#include <stdlib.h>
+typedef struct { void *ptr; uint64_t cap, size; } gbuf;
+%s
+int main(int argc, char **argv) {   /* Metro 2033 Redux's block: 2,048 frames of room, the one before 2,047 long */
+    uint8_t room[40]; int x; memset(room, 0xa5, sizeof room); gbuf *b = (gbuf *)room; h_au_SetBuf(b, &x, 8192, 8188);
+    uint64_t sdk; memcpy(&sdk, room + 0x10, 8);   /* the SDK's own function loads this */
+    assert(h_au_BufPtr(b) == &x && h_au_BufSize(b) == 8188 && h_au_BufCap(b) == (argc > 1 ? 8192 : sdk) && sdk == 8188 && room[24] == 0xa5);
+    return 0;
+}
 '''
 
 
@@ -183,8 +204,25 @@ class SdkAnswers(unittest.TestCase):
             self.run_ok(exe)
             self.run_ok(exe, 'on', DM_FRIENDS_QUEUE='1')
 
+    def test_audio_buffer_size(self):
+        s = (HOST / 'hle_audio.c').read_text(encoding='utf-8')
+        part = s[s.index('HLE_FORCE("_ZN2nn5audio21SetAudioOutBufferInfoEPNS0_14AudioOutBufferEPvmm"'):s.index('HLE_FORCE("_ZN2nn5audio20AppendAudioOutBufferEPNS0_8AudioOutE')]
+        with tempfile.TemporaryDirectory() as t:
+            exe = self.build(Path(t), SMALL + AUDIO_BUF % part)
+            self.run_ok(exe)
+            self.run_ok(exe, 'on', DM_AUDIO_BUF_CAP='1')
+
+    def test_friends_presence(self):
+        s = (HOST / 'hle_friends.c').read_text(encoding='utf-8')
+        part = s[s.index('static Result fr_presence(void)'):]; part = part[:part.index('// The rest of the application')]
+        self.assertEqual(part.count('return fr_presence();'), 3)
+        with tempfile.TemporaryDirectory() as t:
+            exe = self.build(Path(t), SMALL + PRESENCE % part)
+            self.run_ok(exe)
+            self.run_ok(exe, 'on', DM_FRIENDS_PRESENCE='1')
+
     def test_only_the_games_that_ask(self):
-        want = {'DM_SWKBD_INLINE_ECHO': {'0100DC800A602000'}, 'DM_FRIENDS_QUEUE': {'0100C3601518C000'}, 'DM_EOS_STANDIN': {'0100FE701475A000'}, 'DM_POP_OPEN_USERS': {'0100D0B00FB74001', '0100D0B00FB74002'}}
+        want = {'DM_AUDIO_BUF_CAP': {'0100D4900E82C000'}, 'DM_SWKBD_INLINE_ECHO': {'0100DC800A602000'}, 'DM_FRIENDS_QUEUE': {'0100C3601518C000'}, 'DM_FRIENDS_PRESENCE': {'010078D000F88000', '0100CD701434C000'}, 'DM_EOS_STANDIN': {'0100FE701475A000'}, 'DM_POP_OPEN_USERS': {'0100D0B00FB74001', '0100D0B00FB74002'}}
         tsv = {p.parent.name: p.read_text(encoding='utf-8') for p in (HOST.parent / 'games').glob('*/game.tsv')}
         for env, games in want.items(): self.assertEqual({g for g, x in tsv.items() if f'option.{env}=on' in x}, games, env)
 

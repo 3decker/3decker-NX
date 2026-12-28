@@ -1,0 +1,8 @@
+games	01006F40119B6000
+kind	arreglo
+status	en prueba
+tier	todas
+es	Podía cerrarse al azar mientras dibujaba: el juego soltaba objetos que otra tarea todavía estaba leyendo. Ahora espera a que esa tarea termine. El arreglo busca su sitio al preparar el juego y, si no lo encuentra, no cambia nada. Pide una actualización rápida del juego preparado; los sombreadores se conservan. Todavía no se ha probado con el juego.
+pt	Podia fechar ao acaso enquanto desenhava: o jogo soltava objetos que outra tarefa ainda estava lendo. Agora espera essa tarefa terminar. A correção procura o seu lugar ao preparar o jogo e, se não o encontra, não muda nada. Pede uma atualização rápida do jogo preparado; os shaders são mantidos. Ainda não foi testado com o jogo.
+en	It could close at random while drawing: the game let go of objects another task was still reading. It now waits for that task to end. The fix looks for its place while the game is prepared and changes nothing when it does not find it. Asks for a quick update of the prepared game; the shaders are kept. Not tried with the game yet.
+source	patches.py MATCH_STUBS (nxnative f1cc3fd, MIT)

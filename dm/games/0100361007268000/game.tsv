@@ -38,4 +38,4 @@ shader_groups	ShaderArchive-Global-=global ShaderArchive-=game
 shader_note	MotoGP™18 shaders (provisional profile)
 tex_flush_upload	on
 tex_dirty_upload	on
-# 3DECKER-NX: tex_cpu_uncached left out: this app has no such switch, so textures the game writes straight into the GPU's memory may be missing
+# 3DECKER-NX: tex_cpu_uncached left out: no such switch here; storage_sampled_content (vka_tex.c) takes such textures at their first sample (README.md)

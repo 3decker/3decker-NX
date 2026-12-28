@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 SRC = REPO / 'android/app/src/main/java/dev/nxnative/android'
@@ -18,8 +19,8 @@ MANIFEST = REPO / 'android/app/src/main/AndroidManifest.xml'
 class FrontendJvm(unittest.TestCase):
     def test_frontend_paths(self):
         with tempfile.TemporaryDirectory() as d:
-            subprocess.run(['javac', '-Xlint:all', '-Werror', '-d', d, str(SRC / 'Frontend.java'), str(TEST)], check=True, capture_output=True, text=True)
-            r = subprocess.run(['java', '-cp', d, 'dev.nxnative.android.FrontendJvmTest'], capture_output=True, text=True)
+            javarun.run(['javac', '-Xlint:all', '-Werror', '-d', d, str(SRC / 'Frontend.java'), str(TEST)], check=True, capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', d, 'dev.nxnative.android.FrontendJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertTrue(r.stdout.startswith('ok '), r.stdout)
 

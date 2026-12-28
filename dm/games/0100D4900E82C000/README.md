@@ -1,5 +1,8 @@
 # Metro 2033 Redux (`0100D4900E82C000`)
 
+> **3DECKER-NX, 2026-12-28:** the game changes its sound from 44.1 to 48 kHz itself and asks each buffer for its size; this app answered with the length of the block before, a little shorter, so one block in every four played the sound of four blocks earlier (found and measured by nxnative). The option `DM_AUDIO_BUF_CAP` (on by default for this game only) answers the buffer's own size. Not run here yet.
+
+
 > **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
 
 Base game 1.0.0 (v0), SDK 8.2.0, NVN, 4A Engine (`uEngine :: Secondary` and `uEngine :: PhysX simulator` are its profiling markers in the log). Modules `main` (build `85c362cc9790f0edf23749b041953c51`) and `sdk` (`3ae34e689d7a35f13cbf42bfd672af8b`); there is no `subsdk*` module. The RomFS holds 66 files in 6.25 GB, most of it in 27 `.vfs0` archives of 4A's own format, and the whole shader library is one loose file at its root, `/shaders.nx` (16.5 MB, 854 shaders: 463 pixel, 391 vertex). The profile is the NSP script's provisional one, copied unchanged: no key was added or edited, and no rewriter patch or tool change belongs to this title. Two host fixes were found on it and are on `main` ([Found on this game](#found-on-this-game)).

@@ -11,12 +11,15 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
+import gc
 import zlib
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(REPO / d) for d in ('scripts', 'dm/gfx/tools', 'dm/tools', 'dm/games', 'dm/tools/tests')]
 from test_nup import npdm
 from test_uepak_iostore import LIB, GROUP, OTHER, chunk_id, container, library
+import oscaps
+oscaps.phone_calls()   # (the split runs on the phone)
 import split_android
 import android_oodle
 with patch.dict(os.environ, DM_GAME='0400245021D2C000'):
@@ -122,7 +125,7 @@ class PrepareShared(unittest.TestCase):
         bid = '00' * 16
         (self.profile / 'game.tsv').write_text(
             f'title_id\t{title}\nprovisional\t1\nsource_build\tmain={bid}\nbuild\tv0\t1.0.0\tmain={bid}\n'
-            'modules\tmain\ngraphics\tunknown\nshader_groups\t\nshader_note\tsynthetic\n')
+            'modules\tmain\ngraphics\tunknown\nshader_groups\t\nshader_note\tsynthetic\n', encoding='utf-8', newline='')
         stack.enter_context(patch.dict(os.environ, J='1', DM_GAME=title, DM_GAMES_FIRST='1',
                                       DM_GAMES_DIR=str(self.profile.parent), DM_SPLIT_RESUME=str(self.root / 'resume'),
                                       DM_UE_SHADERS=str(self.root / 'ue_shaders'), NX_PACK_VERSION='0', DM_SPLIT_DUMP=''))
@@ -176,7 +179,7 @@ class PrepareShared(unittest.TestCase):
         second_copy = (copies / name(second)).read_bytes()
         (copies / name(second)).unlink()
         self.assertEqual({r[4] for r in self.publish()}, {f'/ue_shaders/{name(k)}#UE0' for k in (LIB, second)})
-        self.assertIn('count\t2\n', self.marker.read_text())
+        self.assertIn('count\t2\n', self.marker.read_text(encoding='utf-8'))
         self.assertEqual(self.decode.call_count, 2)
         (copies / name(second)).write_bytes(second_copy)
         self.decode.reset_mock()
@@ -191,7 +194,7 @@ class PrepareShared(unittest.TestCase):
         self.assertEqual(len(self.publish()), 1)   # program zero does not pick up siblings
         title = '0100ACED00001001'
         profile = self.profile / 'game.tsv'
-        profile.write_text(profile.read_text().replace(self.profile.name, title))
+        profile.write_text(profile.read_text(encoding='utf-8').replace(self.profile.name, title), encoding='utf-8', newline='')
         self.profile = self.profile.rename(self.profile.with_name(title))
         self.marker = self.profile / 'split.tsv'
         self.main.with_name('main.npdm').write_bytes(npdm(int(title, 16)))
@@ -219,7 +222,7 @@ class PrepareShared(unittest.TestCase):
         from test_nup import two_bases, EDITION, VER
         archive = two_bases(self.root / 'pair', reverse=True)
         profile = self.profile / 'game.tsv'
-        profile.write_text(profile.read_text().replace(self.profile.name, f'{EDITION:016X}'))
+        profile.write_text(profile.read_text(encoding='utf-8').replace(self.profile.name, f'{EDITION:016X}'), encoding='utf-8', newline='')
         split.GAME = split_android.game.load()
         stand = self.root / 'picked/game.nup'
         stand.parent.mkdir()
@@ -227,7 +230,7 @@ class PrepareShared(unittest.TestCase):
             base = f'{stand}:update/{VER}/romfs'
             own = f'{stand}:program/1/romfs'
             main = f'{stand}:program/1/exefs/main'
-            self.assertEqual(split.program_romfs([base], [main]), {own: 'program/1'})
+            self.assertEqual({k.replace(os.sep, '/'): v for k, v in split.program_romfs([base], [main]).items()}, {own.replace(os.sep, '/'): 'program/1'})
             self.assertEqual(split.program_romfs([base, own], [main]), {})
             self.assertEqual(split.program_romfs([base], [f'{stand}:base/exefs/main']), {})
 
@@ -237,7 +240,7 @@ class PrepareShared(unittest.TestCase):
         shared(addon, 'Game_10_P.utoc', LIB, pixel(2), compressed=True)
         self.assertEqual({r[4].split('ShaderArchive')[0] for r in self.publish(addon)},
                          {'/ue_shaders/', '/aoc/addon1/ue_shaders/'})
-        self.assertIn('count\t2\n', self.marker.read_text())
+        self.assertIn('count\t2\n', self.marker.read_text(encoding='utf-8'))
         self.assertEqual(self.decode.call_count, 3)
         copies = addon.parent / 'ue_shaders'
         self.predecode(addon, copies)
@@ -280,7 +283,7 @@ class PrepareShared(unittest.TestCase):
     def test_kill_after_last_checkpoint_requires_fresh_session(self):
         shared(self.rom, 'Game.utoc', LIB, pixel(1), compressed=True)
         profile = self.profile / 'game.tsv'
-        profile.write_text(profile.read_text().replace('graphics\tunknown', 'graphics\tnvn'))
+        profile.write_text(profile.read_text(encoding='utf-8').replace('graphics\tunknown', 'graphics\tnvn'), encoding='utf-8', newline='')
         self.publish()
         # On disk at the kill point: every part persisted, session started, no final handshake.
         (self.root / 'resume/decoder.active').touch()
@@ -333,9 +336,9 @@ class PrepareShared(unittest.TestCase):
             split_android.main()
         self.assertFalse(split_android.reading)
         self.assertEqual([row[3] for row in list(split_android.records(self.profile / 'shader_map.tsv'))[1:]], ['e90e3cb8c17e5da5'])
-        self.assertIn('unreadable\t1\n', self.marker.read_text())
+        self.assertIn('unreadable\t1\n', self.marker.read_text(encoding='utf-8'))
         log = out.getvalue()
-        self.assertIn('unreadable: /PJ045-Sage.utoc#A.uexp:', log)
+        self.assertRegex(log, r'unreadable: /PJ045-Sage\.utoc#[.\\]*A\.uexp:')   # (Windows' normpath keeps the mount's leading ..\)
         self.assertIn('game called nn::diag abort (service 2)', log)
         summary = '[RED] The split left out 1 unreadable file or part.'
         self.assertEqual(log.count(summary), 1)
@@ -364,7 +367,7 @@ class PrepareShared(unittest.TestCase):
         with patch.dict(os.environ, DM_SPLIT_INCOMPLETE='1'), patch.object(split, 'GENERIC', True):
             self.assertEqual([r[3] for r in self.publish()], ['39bded2c92589b48'])
         self.assertEqual(len(services), 1)
-        self.assertIn('unreadable\t1\n', self.marker.read_text())
+        self.assertIn('unreadable\t1\n', self.marker.read_text(encoding='utf-8'))
         self.assertEqual(list((self.root / 'resume').iterdir()), [])
 
     def test_decoder_restart_limit(self):
@@ -387,7 +390,7 @@ class PrepareShared(unittest.TestCase):
         self.decoder_replies([[None], [raw]])
         with patch.dict(os.environ, DM_SPLIT_INCOMPLETE='1'):
             self.assertEqual([r[3] for r in self.publish()], ['e90e3cb8c17e5da5'])
-        self.assertIn('unreadable\t1\n', self.marker.read_text())
+        self.assertIn('unreadable\t1\n', self.marker.read_text(encoding='utf-8'))
 
     def test_sage_ray_modules_keep_archive_indices_and_required_siblings(self):
         vertex = sage(0, struct.pack('<I', 0x461) + bytes(252))
@@ -497,7 +500,7 @@ class PrepareShared(unittest.TestCase):
     def test_resume_skips_completed_groups_and_invalidates_changed_supplier(self):
         # Hold the profile input fixed across publication (an unknown profile is promoted to NVN).
         profile = self.profile / 'game.tsv'
-        profile.write_text(profile.read_text().replace('graphics\tunknown', 'graphics\tnvn'))
+        profile.write_text(profile.read_text(encoding='utf-8').replace('graphics\tunknown', 'graphics\tnvn'), encoding='utf-8', newline='')
         first, second = pixel(1), pixel(2)
         patch_toc = container(self.rom, 'Patch_10_P.utoc', [(LIB, library([(GROUP, first, first), (OTHER, second, second)]))])
         base = container(self.rom, 'Base.utoc', [(GROUP, first), (OTHER, second)], compressed=True)
@@ -570,6 +573,7 @@ class PrepareShared(unittest.TestCase):
             return f
         with patch.object(split, 'open', bounded), patch.object(uepak, 'open', bounded):
             rows = self.publish()
+        gc.collect()   # (each bounded file refers to itself: closed before the folder goes)
         self.assertEqual(len(rows), 3)
         self.assertEqual(sum(r[4] == f'/Game.ucas#BNSH@{offset:#x}#var0' for r in rows), 2)
         self.decode.assert_not_called()
@@ -627,7 +631,7 @@ class PrepareShared(unittest.TestCase):
     def test_inline_partition_invalidates_resume(self):
         data = self.global_and_inline().with_suffix('.ucas')
         profile = self.profile / 'game.tsv'
-        profile.write_text(profile.read_text().replace('graphics\tunknown', 'graphics\tnvn'))
+        profile.write_text(profile.read_text(encoding='utf-8').replace('graphics\tunknown', 'graphics\tnvn'), encoding='utf-8', newline='')
         self.assertIn('e90e3cb8c17e5da5', {r[3] for r in self.publish()})
         jobs, todo = split.scan_jobs([(str(p), p.name) for p in self.rom.iterdir()], {'Game.utoc'}, [str(self.main)])
         before = split.scan_digest([], jobs + todo, sources=[])
@@ -654,7 +658,7 @@ class PrepareShared(unittest.TestCase):
         main = module(b'OodleLZ_Decompress\0')
         self.main.write_bytes(main)
         profile = self.profile / 'game.tsv'
-        profile.write_text(profile.read_text().replace('00' * 16, main[0x40:0x50].hex()))
+        profile.write_text(profile.read_text(encoding='utf-8').replace('00' * 16, main[0x40:0x50].hex()), encoding='utf-8', newline='')
 
     def test_metadata_in_stored_pak_never_probes_decoder(self):
         self.mark_decoder()
@@ -669,7 +673,7 @@ class PrepareShared(unittest.TestCase):
         for folder in ('dlc', 'addons'):
             roots = [self.root / folder / tid / '0/romfs' for tid in ids]
             for j, root in enumerate(roots): shared(root, 'Game.utoc', LIB, pixel(j + 1))
-            rows = self.publish(split.LIST_SEP.join(map(str, roots)))
+            rows = self.publish(split.LIST_SEP.join(r.as_posix() for r in roots))
             self.assertEqual({r[4].split('/')[2] for r in rows}, set(ids))
 
     def test_distinct_mounted_plugin_libraries(self):
@@ -772,7 +776,7 @@ class PrepareShared(unittest.TestCase):
         self.assertEqual(len(self.publish()), 40)
         self.assertEqual(len(asked), 40)
         self.assertNotIn(bogus, asked)
-        self.assertNotIn('unreadable\t1\n', self.marker.read_text())
+        self.assertNotIn('unreadable\t1\n', self.marker.read_text(encoding='utf-8'))
 
     def test_lookalike_with_an_oodle_header_by_chance_never_ends_the_decoder(self):
         self.mark_decoder()
@@ -783,7 +787,7 @@ class PrepareShared(unittest.TestCase):
         self.assertEqual(len(self.publish()), 40)
         self.assertEqual(len(asked), 40)
         self.assertNotIn(bogus, asked)
-        self.assertNotIn('unreadable\t1\n', self.marker.read_text())
+        self.assertNotIn('unreadable\t1\n', self.marker.read_text(encoding='utf-8'))
         self.assertRegex(self.said.getvalue(), r'shader scan: 1 possible shader rows .*GlobalShaderCache-X.bin at 0x28, 256 -> 768 bytes, starts 0c 8c ff ff')
 
     def test_row_whose_block_cannot_fit_in_a_proven_table_is_still_an_error(self):
@@ -964,7 +968,7 @@ class PrepareShared(unittest.TestCase):
         main = module(b'OodleLZ_Decompress\0LZ5_decompress_safe\0')   # an LZ5 stream has no header to check: the row is still asked
         self.main.write_bytes(main)
         profile = self.profile / 'game.tsv'
-        profile.write_text(profile.read_text().replace('00' * 16, main[0x40:0x50].hex()))
+        profile.write_text(profile.read_text(encoding='utf-8').replace('00' * 16, main[0x40:0x50].hex()), encoding='utf-8', newline='')
         bogus = self.lookalike_after_good_blocks()
         asked = self.aborting_decoder()
         self.assertEqual(len(self.publish()), 40)
@@ -1067,7 +1071,7 @@ class PrepareShared(unittest.TestCase):
                     self.assertFalse(self.marker.exists())
                     with patch.dict(os.environ, DM_SPLIT_INCOMPLETE='1'):
                         self.assertEqual([r[3] for r in self.publish()], ['39bded2c92589b48'])
-                    self.assertIn('unreadable\t1\n', self.marker.read_text())
+                    self.assertIn('unreadable\t1\n', self.marker.read_text(encoding='utf-8'))
 
     def test_refused_export_candidate_leaves_its_payload_searchable(self):
         self.mark_decoder()
@@ -1178,7 +1182,7 @@ class PrepareShared(unittest.TestCase):
 
     def test_same_size_shared_partition_invalidates_resume(self):
         profile = self.profile / 'game.tsv'
-        profile.write_text(profile.read_text().replace('graphics\tunknown', 'graphics\tnvn'))
+        profile.write_text(profile.read_text(encoding='utf-8').replace('graphics\tunknown', 'graphics\tnvn'), encoding='utf-8', newline='')
         path = shared(self.rom, 'Game.utoc', LIB, pixel(1)).with_suffix('.ucas')
         self.assertEqual([r[3] for r in self.publish()], ['39bded2c92589b48'])
         st = path.stat()
@@ -1208,7 +1212,7 @@ class PrepareShared(unittest.TestCase):
         self.predecode(self.rom, copies)
         manifest = copies / 'sources.json'
         manifest.unlink()
-        (copies / 'stamp').write_text(f'Game.utoc\t{(self.rom / "Game.utoc").stat().st_size}\n')
+        (copies / 'stamp').write_text(f'Game.utoc\t{(self.rom / "Game.utoc").stat().st_size}\n', encoding='utf-8', newline='')
         # Only the Mac host process is simulated. Exercise the producer's real reuse decision and output.
         decoder = Mock(side_effect=lambda data, raw: zlib.decompress(data))
         with patch.object(build, 'build_mac_host'), patch.object(uepak, 'OodleHost', return_value=decoder), \
@@ -1260,7 +1264,7 @@ class PrepareShared(unittest.TestCase):
         main[0xc0:0xe0] = hashlib.sha256(main[off:off + size]).digest()
         self.main.write_bytes(main)
         profile = self.profile / 'game.tsv'
-        profile.write_text(profile.read_text().replace('00' * 16, main[0x40:0x50].hex()))
+        profile.write_text(profile.read_text(encoding='utf-8').replace('00' * 16, main[0x40:0x50].hex()), encoding='utf-8', newline='')
         def table(i):
             raw = pixel(i)
             code = packed(raw)

@@ -8,6 +8,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
+import carried
 
 ROOT = Path(__file__).resolve().parents[3]
 spec = importlib.util.spec_from_file_location('launcher_settings', ROOT / 'dm/games/settings.py')
@@ -25,6 +26,7 @@ def build(gid, api, platform=None):
         return {s['env']: s for s in settings.build(gid, tmp, Path(tmp) / 'control.nacp')['settings']}
 
 
+@carried.profile('01007EF00011E000', '010015100B514000')
 class LauncherSettingsTests(unittest.TestCase):
     def test_upscaling_is_opt_in_for_every_graphics_api(self):
         for api, gid in [('nvn', BOTW), ('vulkan', '0100535012974000'), ('gl', '010014E00DB56000')]:
@@ -84,14 +86,14 @@ class LauncherSettingsTests(unittest.TestCase):
         for default in ('1|', '|0', '1|0|1'):
             with self.subTest(default=default), tempfile.TemporaryDirectory() as tmp:
                 row = '\t'.join(('DM_X', 'toggle', '-', default, 'always', 'Game', 'X')) + '\n'
-                (Path(tmp) / 'settings.tsv').write_text(row, encoding='utf-8')
+                (Path(tmp) / 'settings.tsv').write_text(row, encoding='utf-8', newline='')
                 with patch.object(settings, 'HERE', Path(tmp)), patch.object(settings.nacp, 'languages', return_value=['en-US']), \
                         self.assertRaisesRegex(SystemExit, 'platform default'):
                     settings.build(BOTW, tmp, Path(tmp) / 'control.nacp')
 
     def test_meta_fields_and_the_schema_version(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(settings.nacp, 'languages', return_value=['en-US', 'ja']), patch.dict(os.environ, {'GFXAPI': 'nvn'}):
-            (Path(tmp) / 'main.fixups.tsv').write_text('# RENDER_SCALE\t1\n')   # the render scale row's condition
+            (Path(tmp) / 'main.fixups.tsv').write_text('# RENDER_SCALE\t1\n', encoding='utf-8', newline='')   # the render scale row's condition
             listed = settings.build(BOTW, tmp, Path(tmp) / 'control.nacp')
         rows = {s['env']: s for s in listed['settings']}
         self.assertEqual(listed['schema'], 1)
@@ -139,7 +141,7 @@ class LauncherSettingsTests(unittest.TestCase):
         for gid, base in [(BOTW, {'docked': [1600, 900], 'handheld': [1280, 720]}), (WONDER, None)]:   # Breath of the Wild's note; Wonder's profile has none
             with self.subTest(gid=gid), tempfile.TemporaryDirectory() as tmp, \
                     patch.object(settings.nacp, 'languages', return_value=['en-US']), patch.dict(os.environ, {'GFXAPI': 'nvn'}):
-                (Path(tmp) / 'main.fixups.tsv').write_text('# RENDER_SCALE\t1\n')   # the render scale row's condition
+                (Path(tmp) / 'main.fixups.tsv').write_text('# RENDER_SCALE\t1\n', encoding='utf-8', newline='')   # the render scale row's condition
                 listed = settings.build(gid, tmp, Path(tmp) / 'control.nacp')
             self.assertEqual({s['env']: s for s in listed['settings']}['DM_RENDER_SCALE'].get('base'), base)
             self.assertEqual(conforms(listed, schema, schema), [])
@@ -156,7 +158,7 @@ class LauncherSettingsTests(unittest.TestCase):
                          ('DM_X\ttoggle\t-\t0\talways\tX\n', 'columns'), ('DM_X\ttoggle\t-\t0\talways\tsecret\tX\n', 'section'),
                          ('DM_X\ttoggle\ton\t0\talways\tGame\tX\n', 'toggle values'), ('DM_X\ttoggle\t-\t2\talways\tGame\tX\n', 'defaults to 0 or 1')]:
             with self.subTest(why=why), tempfile.TemporaryDirectory() as tmp:
-                (Path(tmp) / 'settings.tsv').write_text('# header\n' + good + bad, encoding='utf-8')
+                (Path(tmp) / 'settings.tsv').write_text('# header\n' + good + bad, encoding='utf-8', newline='')
                 with patch.object(settings, 'HERE', Path(tmp)), \
                         patch.object(settings.nacp, 'languages', return_value=['en-US']), self.assertRaises(SystemExit) as e:
                     settings.build(BOTW, tmp, Path(tmp) / 'control.nacp')

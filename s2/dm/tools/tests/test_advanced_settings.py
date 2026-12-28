@@ -30,8 +30,10 @@ class AdvancedSettings(unittest.TestCase):
         javatext.install()   # the launcher's labels are Tx.s(R.string.key): read as their English
         self.addCleanup(javatext.uninstall)
         keys, ids = A.profile_keys()
-        wp = REPO / 'wiki/Settings-Advanced.md'
-        bad = A.problems(A.load(), A.read_env(), keys, ids, A.java_strings(), wp.read_text() if wp.exists() else '')
+        wp = REPO / 'wiki/Settings-Advanced.md'   # not carried (13585b3a0): without it the names of the friendly rows are not looked up
+        one = REPO.parent / 'dm/games'   # a row may name a Switch 1 game, whose profile is in the Switch 1 engine's tree beside this one
+        ids = set(ids) | ({p.parent.name for p in one.glob('*/game.tsv')} if one.is_dir() else set())
+        bad = A.problems(A.load(), A.read_env(), keys, ids, A.java_strings(), wp.read_text(encoding='utf-8') if wp.exists() else None)
         self.assertEqual(bad, [])
         self.assertEqual((A.TABLE).read_text(), A.text(A.load()), 'run dm/tools/advanced_switches.py')
 

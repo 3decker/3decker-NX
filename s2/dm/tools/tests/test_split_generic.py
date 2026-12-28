@@ -18,7 +18,8 @@ from unittest import mock
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / 'dm/tools'))
 sys.path.insert(0, str(REPO / 'dm/gfx/tools'))
-_had = os.environ.get('DM_GAME'); os.environ['DM_GAME'] = '010012101468C000'   # shader_split loads a profile at import; other tests expect no default game
+import carried
+_had = os.environ.get('DM_GAME'); os.environ['DM_GAME'] = carried.ANY   # shader_split loads a profile at import (any will do); other tests expect no default game
 import shader_split as ss
 if _had is None: del os.environ['DM_GAME']
 else: os.environ['DM_GAME'] = _had
@@ -360,7 +361,7 @@ class Split(unittest.TestCase):
         out = [tmp / n for n in ('pkg', 'map.tsv', 'facts.tsv', 'pairs.tsv', 'pso.tsv')]
         code = 'import sys, shader_split; sys.argv = sys.argv[:1] + sys.argv[1:]; shader_split.main(require_complete=True)'
         r = subprocess.run([sys.executable, '-c', code, rom, main, *out], capture_output=True, text=True, cwd=REPO / 'dm/gfx/tools',
-                           env=dict(os.environ, DM_GAME='010012101468C000', DM_SPLIT_GENERIC='1', J='1'))
+                           env=dict(os.environ, DM_GAME=carried.ANY, DM_SPLIT_GENERIC='1', J='1'))
         self.assertEqual(r.returncode, 0, r.stdout[-2000:] + r.stderr[-2000:])
         self.assertIn('[RED] 1 file(s) whose reader stopped were read by the generic program finder instead (first: /a.pak: ADIR', r.stdout)
         self.assertIn('shaders: 2 (', r.stdout)

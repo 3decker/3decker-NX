@@ -222,7 +222,7 @@ class Phone(unittest.TestCase):
         self.assertIn('grep -qaF "$HOME" $S/lib/libunoodle.so', b)
         g = (REPO / 'android/app/build.gradle').read_text(encoding='utf-8')
         self.assertIn("need += ['lib/libunoodle.so']", g)
-        self.assertIn("'libunoodle.so' }", g); self.assertIn('unoodleCheck   //', g)
+        self.assertRegex(g, r"include [^}]*'libunoodle\.so'[^}]* }"); self.assertIn('unoodleCheck   //', g)
         order = "['kraken.cpp', 'stdafx.h', 'unoodle.cpp', 'ooz-port.patch', 'ooz-guards.patch', 'ooz-multiarrays.patch', 'ooz-arm64.patch', 'ooz_neon.h', 'build.sh']"
         self.assertIn(order, g)
         sh = (REPO / 'dm/third_party/ooz/build.sh').read_text(encoding='utf-8')

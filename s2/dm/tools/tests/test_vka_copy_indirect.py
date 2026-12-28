@@ -3,6 +3,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+import hostcc  # the POSIX calls a Windows C library lacks
 
 DM = Path(__file__).resolve().parents[2]
 VK = DM / "gfx/vk_android"
@@ -11,9 +12,9 @@ VK = DM / "gfx/vk_android"
 def run_fixture(source):
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "fixture.c"
-        path.write_text(source)
+        path.write_text(source, encoding='utf-8', newline='')
         exe = path.with_suffix("")
-        subprocess.run(["cc", "-std=gnu11", "-Werror", "-fsanitize=address,undefined",
+        hostcc.run(["cc", "-std=gnu11", "-Werror", "-fsanitize=address,undefined",
                         "-I", VK, "-I", DM / "third_party/vulkan-headers/include",
                         "-I", DM / "gfx/nvn", "-I", DM / "gfx/nvn/include",
                         path, "-o", exe], check=True)
@@ -22,7 +23,7 @@ def run_fixture(source):
 
 class ReplaySwitches(unittest.TestCase):
     def test_layered_conversion_and_scratch_extents(self):
-        replay = (VK / "vka_exec.c").read_text()
+        replay = (VK / "vka_exec.c").read_text(encoding='utf-8')
         start = replay.index("static vka_fmt t2t_format(")
         end = replay.index("\n}", replay.index("static void copy_t2t(", start)) + 2
         run_fixture(r"""
@@ -33,7 +34,7 @@ class ReplaySwitches(unittest.TestCase):
 #include <vulkan/vulkan_core.h>
 #include "nvn_obj.h"
 #include "vka_t2tpath.h"
-typedef struct { VkFormat vk, view; unsigned kind, srgb, bpb, bw, bh; } vka_fmt;
+typedef struct { VkFormat vk, view; unsigned kind, srgb, bpb, bw, bh; uint8_t rb; } vka_fmt;   // (rb: 60d194fa3)
 typedef struct { VkImage img; nvn_texdesc d; vka_fmt f; unsigned aspect, depth, layers, samples, block_wrote, block_writer; uint8_t half; } vka_img;
 typedef int vka_imem;
 static vka_img images[2];

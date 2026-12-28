@@ -15,3 +15,16 @@ def _can_symlink():
 
 CAN_SYMLINK = _can_symlink()
 HAVE_FORK = hasattr(os, 'fork')
+
+
+def phone_calls():
+    """os.pread and the user's ids where the OS lacks them (Windows), for a test of code that only runs on the phone. pread puts the position back: not for two threads on
+    one descriptor"""
+    def pread(fd, n, at):
+        was = os.lseek(fd, 0, os.SEEK_CUR)
+        try:
+            os.lseek(fd, at, os.SEEK_SET)
+            return os.read(fd, n)
+        finally: os.lseek(fd, was, os.SEEK_SET)
+    for name, call in (('pread', pread), ('getuid', lambda: 0), ('getgid', lambda: 0)):
+        if not hasattr(os, name): setattr(os, name, call)

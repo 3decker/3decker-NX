@@ -51,7 +51,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('if (act != a) return;', g, 'an old screen going does not stop a newer screen\'s watch')
         self.assertIn('if (free >= 0 && free < need) {', g, 'never fills the storage the game saves to')
         ga = read(LAUNCHER / 'GameActivity.java')
-        lock, guard = ga.index('save = saveDir(files, game, saveId);'), ga.index('SaveGuard.start(this);')
+        lock, guard = ga.index('save = saveDir(files, game, saveId, id);'), ga.index('SaveGuard.start(this);')
         self.assertLess(lock, guard, 'the save is watched once its start has locked it (at attach it is not locked yet)')
 
     def test_bottom_screen_off(self):

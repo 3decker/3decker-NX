@@ -79,6 +79,7 @@ class Icon(unittest.TestCase):
     @unittest.skipUnless(cc(), 'no C compiler')
     def test_importer_writes_meta(self):
         r = self.importer
+        if r.returncode and "'zlib.h' file not found" in r.stderr or 'zlib.h: No such file' in r.stderr: self.skipTest('zlib.h: this computer has no zlib to build with')
         self.assertEqual(r.returncode, 0, r.stdout[-3000:] + r.stderr[-3000:])
         self.assertIn('PASS', r.stdout)
         # the other readers take what it wrote: the reader of the tools (every bound, the meta blocks' too) and the records as scripts/nup_meta.py reads them

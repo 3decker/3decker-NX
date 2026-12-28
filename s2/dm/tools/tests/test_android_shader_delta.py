@@ -15,6 +15,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 WORDS = REPO / 'android/app/src/main/java/dev/nxnative/android/Words.java'   # the pure classes' text (Words), compiled with them
@@ -45,7 +46,7 @@ def bind(n): return struct.pack('<BBHBBHhHBBhHHI', 1, 6, 4 * 64 + n, 0, 0, 1, n,
 
 def borrowed(*names):
     """Functions of dmsh_build.py by name (vk_android_build.py takes them the same way: borrow)"""
-    src = (REPO / 'dm/gfx/tools/dmsh_build.py').read_text()
+    src = (REPO / 'dm/gfx/tools/dmsh_build.py').read_text(encoding='utf-8')
     ns = {'os': os, 'collections': collections}
     exec(compile(ast.Module(body=[n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name in names], type_ignores=[]), 'dmsh_build.py', 'exec'), ns)
     return [ns[n] for n in names]
@@ -54,10 +55,10 @@ def borrowed(*names):
 def profile_keys(prof):
     """The keys a phone builds for a profile folder: delta.phone_keys with the profile's map, selected set and pairs"""
     load_pairs, build_keys = borrowed('load_pairs', 'build_keys')
-    mapk = {c[3] for c in (l.rstrip('\n').split('\t') for l in (prof / 'shader_map.tsv').read_text().splitlines()) if len(c) > 4 and c[0].endswith('.bin')}
+    mapk = {c[3] for c in (l.rstrip('\n').split('\t') for l in (prof / 'shader_map.tsv').read_text(encoding='utf-8').splitlines()) if len(c) > 4 and c[0].endswith('.bin')}
     seen = prof / delta.SELECTED
     g = type('G', (), {'table': lambda self, t: prof / t})()
-    return delta.phone_keys(mapk, seen.read_text() if seen.exists() else None, load_pairs(g, str(prof / 'shader_map.tsv')), build_keys)
+    return delta.phone_keys(mapk, seen.read_text(encoding='utf-8') if seen.exists() else None, load_pairs(g, str(prof / 'shader_map.tsv')), build_keys)
 
 
 def write_lib(path, version, game=GAME, abi='', shaders=(), codec=1, inputs='5dd843bed8d1'):
@@ -187,11 +188,11 @@ class Manifest(unittest.TestCase):
         found = 0
         for f in sorted(REPO.glob('dm/games/*/vk_delta.tsv')):
             found += 1
-            text = f.read_text()
+            text = f.read_text(encoding='utf-8')
             self.assertEqual(delta.manifest_problems(text), [], f)
             m = delta.parse_manifest(text)
             self.assertEqual(m['game'], f.parent.name, f)
-            hdr = (REPO / 'dm/gfx/nvn/dmsh_chain_vk.h').read_text()
+            hdr = (REPO / 'dm/gfx/nvn/dmsh_chain_vk.h').read_text(encoding='utf-8')
             # only a manifest of this tree's version must hold exactly the keys a phone builds: an older one serves no phone (it is a full build until it is published again),
             # and its profile may have gained keys since (shader_seen.tsv) that only a build of that older version could hash
             # (an excuse-only manifest, hashes none and every row "-": it names the shaders that do not build, so the phone's REQUIRE_ALL step excuses them, and gives no entry to
@@ -289,12 +290,12 @@ class KeyList(unittest.TestCase):
         """Every profile with a selected set: its phone keys are the selection with the pixel shaders its pairs name (Pokopia: 8,161)"""
         for seen in sorted((REPO / 'dm/games').glob('*/' + delta.SELECTED)):
             k = profile_keys(seen.parent)
-            self.assertTrue(k and k <= {c[3] for c in (l.split('\t') for l in (seen.parent / 'shader_map.tsv').read_text().splitlines()) if len(c) > 4 and c[0].endswith('.bin')}, seen.parent.name)
+            self.assertTrue(k and k <= {c[3] for c in (l.split('\t') for l in (seen.parent / 'shader_map.tsv').read_text(encoding='utf-8').splitlines()) if len(c) > 4 and c[0].endswith('.bin')}, seen.parent.name)
 
 
 class Abi(unittest.TestCase):
     def test_header_current(self):
-        self.assertIn(f'#define DMSH_VK_ABI "{delta.abi_digest()}"', (REPO / 'dm/gfx/nvn/dmsh_chain_vk.h').read_text(),
+        self.assertIn(f'#define DMSH_VK_ABI "{delta.abi_digest()}"', (REPO / 'dm/gfx/nvn/dmsh_chain_vk.h').read_text(encoding='utf-8'),
                       'dm/gfx/nvn/dmsh_chain_vk.h is stale: run dm/gfx/tools/vk_android_build.py --header and commit it')
 
     def test_comments_do_not_count(self):
@@ -304,18 +305,18 @@ class Abi(unittest.TestCase):
             shutil.copy(delta.ABI_VK, a); shutil.copy(delta.ABI, b)
             base = delta.abi_digest((str(a), str(b)))
             self.assertEqual(base, delta.abi_digest(), 'the digest of a copy is the digest')
-            a.write_text(a.read_text().replace('// The Vulkan shader library ABI', '/* a note */\n//   The   Vulkan shader library ABI, reflowed'))
+            a.write_text(a.read_text(encoding='utf-8').replace('// The Vulkan shader library ABI', '/* a note */\n//   The   Vulkan shader library ABI, reflowed'), encoding='utf-8', newline='')
             self.assertEqual(delta.abi_digest((str(a), str(b))), base)
-            a.write_text(re.sub(r'(#define DMSH_VK_ABI_REV )(\d+)', lambda m: m[1] + str(int(m[2]) + 1), a.read_text()))
+            a.write_text(re.sub(r'(#define DMSH_VK_ABI_REV )(\d+)', lambda m: m[1] + str(int(m[2]) + 1), a.read_text(encoding='utf-8')), encoding='utf-8', newline='')
             self.assertNotEqual(delta.abi_digest((str(a), str(b))), base, 'DMSH_VK_ABI_REV moves it')
-            shutil.copy(delta.ABI_VK, a); b.write_text(b.read_text() + '\n#define DMSH_SOMETHING_NEW 4\n')
+            shutil.copy(delta.ABI_VK, a); b.write_text(b.read_text(encoding='utf-8') + '\n#define DMSH_SOMETHING_NEW 4\n', encoding='utf-8', newline='')
             self.assertNotEqual(delta.abi_digest((str(a), str(b))), base, 'dmsh_abi.h is part of it')
         finally: shutil.rmtree(d, ignore_errors=True)
 
     def test_compat_table_is_for_this_abi(self):
         """dm/gfx/vk_android/vka_abi_compat.h: the older ABIs the replay and the launcher also play were checked against this tree's ABI (VKA_ABI_COMPAT_FOR), none of
         them is this ABI, and the file is not one the digest reads (a row moves no version)"""
-        h = (REPO / 'dm/gfx/vk_android/vka_abi_compat.h').read_text()
+        h = (REPO / 'dm/gfx/vk_android/vka_abi_compat.h').read_text(encoding='utf-8')
         define = lambda n: re.search(rf'#define\s+{n}\s+"([^"]*)"', h).group(1)
         self.assertEqual(define('VKA_ABI_COMPAT_FOR'), delta.abi_digest(),
                          'DMSH_VK_ABI moved: check vka_abi_compat.h\'s rows against the ABI headers\' diff, then raise VKA_ABI_COMPAT_FOR (docs/reference/shaders.md)')
@@ -326,7 +327,7 @@ class Abi(unittest.TestCase):
         self.assertIn('674db0a4ff79', rows, 'the ABI before a319e773 (the write log of pages): libraries of it play while their update runs')
 
     def test_build_uses_these(self):
-        src = (REPO / 'dm/gfx/tools/vk_android_build.py').read_text()
+        src = (REPO / 'dm/gfx/tools/vk_android_build.py').read_text(encoding='utf-8')
         self.assertIn("'tools/vk_android_delta.py'", src, 'vk_android_delta.py decides what a build reuses: it is one of DMSH_VK_CHAIN\'s files')
         self.assertIn('delta.HEAD.pack(', src)
 
@@ -337,13 +338,13 @@ class Launcher(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='shlibs_'))
-        subprocess.run(['javac', '-Xlint:all', '-Werror', '-d', str(cls.tmp / 'classes'), str(SRC), str(WORDS), str(TEST)], check=True, capture_output=True, text=True)
+        javarun.run(['javac', '-Xlint:all', '-Werror', '-d', str(cls.tmp / 'classes'), str(SRC), str(WORDS), str(TEST)], check=True, capture_output=True, text=True)
 
     @classmethod
     def tearDownClass(cls): shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def java(self, *a):
-        r = subprocess.run(['java', '-Dstdout.encoding=UTF-8', '-cp', str(self.tmp / 'classes'), 'dev.nxnative.android.ShaderLibsJvmTest', *map(str, a)],
+        r = javarun.run(['java', '-Dstdout.encoding=UTF-8', '-cp', str(self.tmp / 'classes'), 'dev.nxnative.android.ShaderLibsJvmTest', *map(str, a)],
                            capture_output=True, text=True, encoding='utf-8')
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout.rstrip('\n').split(' ', 1)[1]
@@ -361,6 +362,7 @@ class Launcher(unittest.TestCase):
         write_lib(p, '222222222222', abi='0123456789ab', shaders=[('00000000000000aa', [spirv(10, 1)], b'')])
         L = delta.Library(str(p))
         self.assertEqual(self.java('header', p), '\t'.join([L.chain, L.version, L.game, L.inputs, L.abi]))
+        L.m.close()   # (Windows cannot rewrite a file that is still mapped)
         write_lib(p, '222222222222', shaders=[])
         self.assertEqual(self.java('header', p).split('\t')[4], '')
         p.write_bytes(b'not a library' * 20)
@@ -377,7 +379,7 @@ class Launcher(unittest.TestCase):
         for other in (scan(game='0100000000000000'), scan(expected=cur), scan(digest=cur), scan(count=2), scan(count=0)):
             self.assertEqual(other, 'none')
         mark = path.with_name('sampled-keep.json')
-        mark.write_text('{}')
+        mark.write_text('{}', encoding='utf-8', newline='')
         self.assertEqual(scan(), 'none')
         mark.unlink()
         path.write_bytes(path.read_bytes()[:-1])
@@ -419,12 +421,12 @@ class Launcher(unittest.TestCase):
         self.assertEqual((self.java('samplefirst'), self.java('samplefirst', 'DM_SHADER_SAMPLE_FIRST=50'), self.java('samplesize', 'DM_SHADER_SAMPLE_FIRST=50'),
                           self.java('samplefirst', 'DM_SHADER_SAMPLE=25')), ('200', '50', '300', '200'))
         self.assertEqual(self.java('sampleresult', pack, cur), 'none')
-        (pack / f'shaders/.sample-{cur}.json').write_text('{"accepted": false, "old": "222222222222", "version": "%s"}\n' % cur)
+        (pack / f'shaders/.sample-{cur}.json').write_text('{"accepted": false, "old": "222222222222", "version": "%s"}\n' % cur, encoding='utf-8', newline='')
         self.assertEqual(self.java('sampleresult', pack, cur), 'declined 222222222222')
         self.assertEqual(self.java('samplecand', pack, GAME, cur, abi, inp, 'DM_SHADER_SAMPLE=300'), 'none', 'a library a sample declined is not asked about again')
         write_lib(pack / 'shaders/v-333333333333/dmsh_vk.lib', '333333333333', abi=abi, shaders=[('00000000000000aa', [spirv(20, 1)], b'')], inputs=inp)
         self.assertEqual(self.java('samplecand', pack, GAME, cur, abi, inp, 'DM_SHADER_SAMPLE=300'), 'v-333333333333', 'another older library is a new question')
-        (pack / f'shaders/.sample-{cur}.json').write_text('{"accepted": true, "old": "333333333333"}\n')
+        (pack / f'shaders/.sample-{cur}.json').write_text('{"accepted": true, "old": "333333333333"}\n', encoding='utf-8', newline='')
         self.assertEqual(self.java('sampleresult', pack, cur), 'accepted 333333333333')
         write_lib(pack / f'shaders/v-{cur}/dmsh_vk.lib', cur, abi=abi, shaders=[], inputs=inp)
         self.assertEqual(self.java('samplecand', pack, GAME, cur, abi, inp), 'none', 'this version\'s library is there')
@@ -507,7 +509,7 @@ class Launcher(unittest.TestCase):
     def test_restamp(self):
         pack = self.tmp / 'rs'; cur = '6607c8d19abc'; abi = '01b52a48538b'
         sh = [('00000000000000aa', [spirv(10, 1)], b''), ('00000000000000bb', [spirv(40, 2)], b'x' * 33)]
-        old = pack / 'shaders/v-66d1dd2cd5ff'; write_lib(old / 'dmsh_vk.lib', '66d1dd2cd5ff', shaders=sh); (old / 'inputs.tsv').write_text('game\t040074A01BF12000\ninputs\t5dd843bed8d1\n')
+        old = pack / 'shaders/v-66d1dd2cd5ff'; write_lib(old / 'dmsh_vk.lib', '66d1dd2cd5ff', shaders=sh); (old / 'inputs.tsv').write_text('game\t040074A01BF12000\ninputs\t5dd843bed8d1\n', encoding='utf-8', newline='')
         mac = self.tmp / 'mac.lib'; write_lib(mac, cur, abi=abi, shaders=sh)
         o, n = delta.sha256_file(old / 'dmsh_vk.lib'), delta.sha256_file(mac)
         self.assertEqual(self.java('restamp', pack, GAME, cur, abi, f'66d1dd2cd5ff:{o}:{"0" * 64}'), 'none', 'a copy that is not the Mac library is never taken')
@@ -517,7 +519,7 @@ class Launcher(unittest.TestCase):
         self.assertEqual(self.java('restamp', pack, GAME, cur, abi, f'111111111111:{o}:{n};66d1dd2cd5ff:{o}:{n}'), '66d1dd2cd5ff')
         new = pack / f'shaders/v-{cur}'
         self.assertEqual((new / 'dmsh_vk.lib').read_bytes(), mac.read_bytes(), 'the Mac library byte for byte')
-        self.assertEqual((new / 'inputs.tsv').read_text(), (old / 'inputs.tsv').read_text())
+        self.assertEqual((new / 'inputs.tsv').read_text(encoding='utf-8'), (old / 'inputs.tsv').read_text(encoding='utf-8'))
         self.assertTrue((old / 'dmsh_vk.lib').is_file(), 'the older library stays')
         self.assertEqual(self.java('restamp', pack, GAME, cur, abi, f'66d1dd2cd5ff:{o}:{n}'), 'none', 'once only: this version has its library')
         self.assertEqual(self.java('restamp', pack, GAME, cur, abi, ''), 'none')
@@ -527,7 +529,7 @@ class Launcher(unittest.TestCase):
         marker last, an accepted result file; no copy, the older folder is gone); another chain, or a pack with this version's library, changes nothing"""
         pack = self.tmp / 'kn'; cur = '19662e4c4a25'; abi = '4fbeb79f5ab7'; chain = 'c87c663335cf'
         sh = [('00000000000000aa', [spirv(10, 1)], b''), ('00000000000000bb', [spirv(40, 2)], b'x' * 33)]
-        old = pack / 'shaders/v-65883461079b'; write_lib(old / 'dmsh_vk.lib', '65883461079b', abi='228b73bd10f6', shaders=sh); (old / 'inputs.tsv').write_text('game\t040074A01BF12000\ninputs\t5dd843bed8d1\n')
+        old = pack / 'shaders/v-65883461079b'; write_lib(old / 'dmsh_vk.lib', '65883461079b', abi='228b73bd10f6', shaders=sh); (old / 'inputs.tsv').write_text('game\t040074A01BF12000\ninputs\t5dd843bed8d1\n', encoding='utf-8', newline='')
         body = (old / 'dmsh_vk.lib').read_bytes()[128:]
         self.assertEqual((self.java('knownis', '65883461079b', '65883461079b'), self.java('knownis', 'aaaaaaaaaaaa 65883461079b', '65883461079b'), self.java('knownis', '', '65883461079b'),
                           self.java('knownis', '65883461079b', '111111111111')), ('true', 'true', 'false', 'false'))
@@ -539,10 +541,10 @@ class Launcher(unittest.TestCase):
         L = delta.Library(str(new / 'dmsh_vk.lib'))
         self.assertEqual((L.version, L.abi, L.chain, L.game), (cur, abi, chain, GAME)); L.close()
         self.assertEqual((new / 'dmsh_vk.lib').read_bytes()[128:], body, 'every byte after the header is the older library\'s')
-        self.assertIn('5dd843bed8d1', (new / 'inputs.tsv').read_text())
-        m = json.loads((new / 'sampled-keep.json').read_text())
+        self.assertIn('5dd843bed8d1', (new / 'inputs.tsv').read_text(encoding='utf-8'))
+        m = json.loads((new / 'sampled-keep.json').read_text(encoding='utf-8'))
         self.assertEqual((m['kind'], m['old'], m['from_chain'], m['version'], m['sample'], m['date']), ('known-transition', '65883461079b', '65883461079b', cur, 0, '2026-11-16'))
-        r = json.loads((pack / f'shaders/.sample-{cur}.json').read_text()); self.assertTrue(r['accepted']); self.assertEqual(r['old'], '65883461079b')
+        r = json.loads((pack / f'shaders/.sample-{cur}.json').read_text(encoding='utf-8')); self.assertTrue(r['accepted']); self.assertEqual(r['old'], '65883461079b')
         self.assertEqual(self.java('sampleresult', pack, cur), 'accepted 65883461079b')
 
     # Job.java's apk(), apkChanged(), keptLibrarySettles() and settleKeptChain() run as written, over ShaderLibs and a minimal stand-in for org.json and BuildConfig
@@ -593,19 +595,19 @@ METHODS
         APK and no longer counts as changed, so PackService does not translate its shaders again); without the kept marker, with the result declined, with DMSH_CHAIN moved
         too, or with steps still to run, it still counts as changed. A job an earlier APK already reset for the chain ends from its complete pack (Job.keptLibraryEndsReset),
         never with no complete pack, a full build started after the keep, another DMSH_CHAIN or no kept marker"""
-        job = (REPO / 'android/app/src/ondevice/java/dev/nxnative/android/Job.java').read_text()
+        job = (REPO / 'android/app/src/ondevice/java/dev/nxnative/android/Job.java').read_text(encoding='utf-8')
         methods = job[job.index("    /** What this APK's outputs depend on"):job.index("    /** Starts the chain's steps over")]
-        service = (REPO / 'android/app/src/ondevice/java/dev/nxnative/android/PackService.java').read_text()
+        service = (REPO / 'android/app/src/ondevice/java/dev/nxnative/android/PackService.java').read_text(encoding='utf-8')
         start = service[service.index('    @Override public int onStartCommand'):service.index('    private int restartMode()')]
         self.assertLess(start.index('settleKept(j)'), start.index('boolean go ='), 'settled before go, the GPU recheck and work() look at apkChanged')
         self.assertIn('j.settleKeptChain()', service)
         cls = self.tmp / 'jobkept'
         src = cls / 'JobKeptFixture.java'; cls.mkdir(exist_ok=True)
-        src.write_text(self.JOB_FIXTURE.replace('METHODS', methods))
-        r = subprocess.run(['javac', '-Xlint:all', '-Werror', '-cp', str(self.tmp / 'classes'), '-d', str(cls), str(src)], capture_output=True, text=True)
+        src.write_text(self.JOB_FIXTURE.replace('METHODS', methods), encoding='utf-8', newline='')
+        r = javarun.run(['javac', '-Xlint:all', '-Werror', '-cp', str(self.tmp / 'classes'), '-d', str(cls), str(src)], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         def run(pack, vk='5059bb97119b', chain='c87c663335cf', nxt=-1, *reset):
-            r = subprocess.run(['java', '-cp', f'{self.tmp / "classes"}{os.pathsep}{cls}', 'dev.nxnative.android.JobKeptFixture', str(pack), vk, chain, str(nxt), *map(str, reset)],
+            r = javarun.run(['java', '-cp', f'{self.tmp / "classes"}{os.pathsep}{cls}', 'dev.nxnative.android.JobKeptFixture', str(pack), vk, chain, str(nxt), *map(str, reset)],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             return r.stdout.strip()
@@ -629,9 +631,9 @@ METHODS
         self.assertEqual(run(pack, cur, '111111111111', 2, kept_at - 60000, 1), 'false 2', 'the job is of another DMSH_CHAIN: translate')
         self.assertIn('j.keptLibraryEndsReset()', service)
         result = pack / f'shaders/.sample-{cur}.json'
-        result.write_text(result.read_text().replace('"accepted": true', '"accepted": false'))
+        result.write_text(result.read_text(encoding='utf-8').replace('"accepted": true', '"accepted": false'), encoding='utf-8', newline='')
         self.assertEqual(run(pack), 'true null true -', 'this version\'s sample declined: translate')
-        result.write_text(result.read_text().replace('"accepted": false', '"accepted": true'))
+        result.write_text(result.read_text(encoding='utf-8').replace('"accepted": false', '"accepted": true'), encoding='utf-8', newline='')
         (pack / f'shaders/v-{cur}/sampled-keep.json').unlink()
         self.assertEqual(run(pack), 'true null true -', 'no kept marker: translate')
         self.assertEqual(run(pack, cur, chain, 2, kept_at - 60000, 1), 'false 2', 'no kept marker: a reset job translates')
@@ -645,7 +647,7 @@ METHODS
             pack = self.tmp / f'knr_{case}'; mid = pack / f'shaders/.known-{cur}'
             write_lib(mid / 'dmsh_vk.lib', '65883461079b', abi='228b73bd10f6', shaders=sh)
             L = delta.Library(str(mid / 'dmsh_vk.lib')); oc = L.chain; L.close()
-            (mid / 'known-move.txt').write_text(f'65883461079b\t65883461079b\t228b73bd10f6\t{oc}\t{cur}\t{abi}\t{chain}\n')
+            (mid / 'known-move.txt').write_text(f'65883461079b\t65883461079b\t228b73bd10f6\t{oc}\t{cur}\t{abi}\t{chain}\n', encoding='utf-8', newline='')
             if case == 'back': write_lib(pack / f'shaders/v-{cur}/dmsh_vk.lib', cur, abi=abi, shaders=sh)
             self.assertEqual(self.java('knownrecover', pack, cur), 'true' if case == 'finish' else 'false')
             self.assertFalse(mid.exists(), case)
@@ -661,9 +663,9 @@ METHODS
         """A profile's shader_seen.tsv: its keys that the map has, sorted, each once (the Mac's selected build: grep the keys, comm with the map's column 4)"""
         d = self.tmp / 'sel'; d.mkdir(exist_ok=True)
         (d / 'shader_map.tsv').write_text('# kind: evidence\npackage\tindex\tstage\tdm_ctl_sha16\tsource\n'
-                                          'vs_0.bin\t0\tvs\t00000000000000bb\tx\nps_0.bin\t0\tps\t00000000000000aa\tx\ncs_0.bin\t0\tcs\t00000000000000cc\tx\n')
+                                          'vs_0.bin\t0\tvs\t00000000000000bb\tx\nps_0.bin\t0\tps\t00000000000000aa\tx\ncs_0.bin\t0\tcs\t00000000000000cc\tx\n', encoding='utf-8', newline='')
         self.assertEqual(self.java('selection', d), 'none', 'no shader_seen.tsv: the whole map')
-        (d / 'shader_seen.tsv').write_text('# a comment 00000000000000cc\nkey\tstage\n00000000000000bb\tvertex\n00000000000000aa\tpixel\n00000000000000dd\tpixel\n00000000000000bb\tvertex\n')
+        (d / 'shader_seen.tsv').write_text('# a comment 00000000000000cc\nkey\tstage\n00000000000000bb\tvertex\n00000000000000aa\tpixel\n00000000000000dd\tpixel\n00000000000000bb\tvertex\n', encoding='utf-8', newline='')
         self.assertEqual(self.java('selection', d), '00000000000000aa,00000000000000bb', 'only keys of the map, sorted, once')
 
     def test_adopt_split_tables(self):
@@ -674,21 +676,21 @@ METHODS
         rows = '# kind: evidence\npackage\tindex\tstage\tdm_ctl_sha16\tsource\nvs_0.bin\t0\tvs\t00000000000000bb\tx\n'
         prof, split = self.tmp / 'adopt_prof', self.tmp / 'adopt_split'
         prof.mkdir(exist_ok=True); split.mkdir(exist_ok=True)
-        (prof / 'shader_seen.tsv').write_text('key\tstage\n00000000000000bb\tvertex\n')
+        (prof / 'shader_seen.tsv').write_text('key\tstage\n00000000000000bb\tvertex\n', encoding='utf-8', newline='')
         self.assertEqual(self.java('selection', prof), 'none', 'no map: no selection')
         self.assertIsNone(pack_android.selected_keys(prof))
         self.assertEqual(self.java('adopt', prof, split), 'false', 'a split without a map gives nothing')
-        (split / 'shader_map.tsv').write_text(rows); (split / 'shader_facts.tsv').write_text('# facts\n')
+        (split / 'shader_map.tsv').write_text(rows, encoding='utf-8', newline=''); (split / 'shader_facts.tsv').write_text('# facts\n', encoding='utf-8', newline='')
         self.assertEqual(self.java('adopt', prof, split), 'true')
-        self.assertEqual((prof / 'shader_map.tsv').read_text(), rows)
+        self.assertEqual((prof / 'shader_map.tsv').read_text(encoding='utf-8'), rows)
         self.assertTrue((prof / 'shader_facts.tsv').is_file() and (prof / 'shader_tables_adopted').is_file())
-        (split / 'shader_map.tsv').write_text(rows + 'ps_0.bin\t0\tps\t00000000000000aa\tx\n'); (split / 'shader_facts.tsv').unlink()
+        (split / 'shader_map.tsv').write_text(rows + 'ps_0.bin\t0\tps\t00000000000000aa\tx\n', encoding='utf-8', newline=''); (split / 'shader_facts.tsv').unlink()
         self.assertEqual(self.java('adopt', prof, split), 'true', 'adopted tables follow the next split (a dump of another version)')
-        self.assertIn('00000000000000aa', (prof / 'shader_map.tsv').read_text())
+        self.assertIn('00000000000000aa', (prof / 'shader_map.tsv').read_text(encoding='utf-8'))
         self.assertFalse((prof / 'shader_facts.tsv').is_file(), 'a table the new split lacks goes')
-        own = self.tmp / 'adopt_own'; own.mkdir(exist_ok=True); (own / 'shader_map.tsv').write_text(rows)
+        own = self.tmp / 'adopt_own'; own.mkdir(exist_ok=True); (own / 'shader_map.tsv').write_text(rows, encoding='utf-8', newline='')
         self.assertEqual(self.java('adopt', own, split), 'false', 'a shipped map stays')
-        self.assertEqual((own / 'shader_map.tsv').read_text(), rows)
+        self.assertEqual((own / 'shader_map.tsv').read_text(encoding='utf-8'), rows)
 
     def test_try_anyway_adopts_the_split_tables(self):
         """Reports #316, #339, #389: the tables were taken only inside the comparison Try anyway leaves out, so a base game of a profile without tables (made from an
@@ -706,9 +708,9 @@ METHODS
         import pack_android
         d = self.tmp / 'sel_mac'; d.mkdir(exist_ok=True)
         (d / 'shader_map.tsv').write_text('# kind: evidence\npackage\tindex\tstage\tdm_ctl_sha16\tsource\n'
-                                          'vs_0.bin\t0\tvs\t00000000000000bb\tx\nps_0.bin\t0\tps\t00000000000000aa\tx\n')
+                                          'vs_0.bin\t0\tvs\t00000000000000bb\tx\nps_0.bin\t0\tps\t00000000000000aa\tx\n', encoding='utf-8', newline='')
         self.assertIsNone(pack_android.selected_keys(d), 'no shader_seen.tsv: the whole map')
-        (d / 'shader_seen.tsv').write_text('key\tstage\n00000000000000bb\tvertex\n00000000000000dd\tpixel\n')
+        (d / 'shader_seen.tsv').write_text('key\tstage\n00000000000000bb\tvertex\n00000000000000dd\tpixel\n', encoding='utf-8', newline='')
         self.assertEqual(','.join(pack_android.selected_keys(d)), self.java('selection', d))
         seen = sorted(p.parent for p in (REPO / 'dm/games').glob('*/shader_seen.tsv') if (p.parent / 'shader_map.tsv').is_file())
         self.assertTrue(seen, 'Pokopia (0400A3A01EE4C000) has a selected set')
@@ -720,7 +722,7 @@ METHODS
         """vk_android_win.py "@<file>": the keys of the file, one a line (pack_android.py passes a selected set so on Windows); other arguments as they are"""
         sys.path.insert(0, str(REPO / 'dm/gfx/tools'))
         import vk_android_win
-        f = self.tmp / 'keys.txt'; f.write_text('00000000000000aa\n\n00000000000000bb\n')
+        f = self.tmp / 'keys.txt'; f.write_text('00000000000000aa\n\n00000000000000bb\n', encoding='utf-8', newline='')
         self.assertEqual(vk_android_win.expand_args(['--target', 'vulkan', 'pkg', 'out', '@' + str(f)]),
                          ['--target', 'vulkan', 'pkg', 'out', '00000000000000aa', '00000000000000bb'])
 
@@ -730,17 +732,17 @@ METHODS
         d = self.tmp / 'opt'; d.mkdir(exist_ok=True)
         head = '# kind: evidence\npackage\tindex\tstage\tdm_ctl_sha16\tsource\n'
         rows = lambda *ks: head + ''.join(f'cs_0.bin\t{i}\tcompute\t{k}\tsrc\n' for i, k in enumerate(ks))
-        (d / 'shader_map.tsv').write_text(rows('00000000000000aa', '00000000000000bb', '00000000000000cc'))
+        (d / 'shader_map.tsv').write_text(rows('00000000000000aa', '00000000000000bb', '00000000000000cc'), encoding='utf-8', newline='')
         split = self.tmp / 'split_map.tsv'
-        split.write_text(rows('00000000000000aa', '00000000000000bb'))
+        split.write_text(rows('00000000000000aa', '00000000000000bb'), encoding='utf-8', newline='')
         self.assertEqual(self.java('absent', d, split), 'none', 'no shader_optional.tsv')
-        (d / 'shader_optional.tsv').write_text('# keys\n00000000000000cc\t1.8.0 as version 0 only\n')
+        (d / 'shader_optional.tsv').write_text('# keys\n00000000000000cc\t1.8.0 as version 0 only\n', encoding='utf-8', newline='')
         self.assertEqual(self.java('absent', d, split), '00000000000000cc')
-        split.write_text(rows('00000000000000aa'))
+        split.write_text(rows('00000000000000aa'), encoding='utf-8', newline='')
         self.assertEqual(self.java('absent', d, split), 'none', 'bb is not optional')
-        split.write_text(rows('00000000000000aa', '00000000000000bb', '00000000000000dd'))
+        split.write_text(rows('00000000000000aa', '00000000000000bb', '00000000000000dd'), encoding='utf-8', newline='')
         self.assertEqual(self.java('absent', d, split), 'none', 'a key the profile does not have')
-        split.write_text(rows('00000000000000aa', '00000000000000bb', '00000000000000cc'))
+        split.write_text(rows('00000000000000aa', '00000000000000bb', '00000000000000cc'), encoding='utf-8', newline='')
         self.assertEqual(self.java('absent', d, split), 'none', 'nothing lacking: the row comparison decides')
 
     def test_same_map(self):
@@ -749,14 +751,14 @@ METHODS
         d = self.tmp / 'same'; d.mkdir(exist_ok=True)
         body = 'package\tindex\tstage\tdm_ctl_sha16\tsource\ncs_0.bin\t0\tcompute\t00000000000000aa\tsrc\ncs_0.bin\t1\tcompute\t00000000000000bb\tsrc\n'
         want, have = d / 'profile_map.tsv', d / 'split_map.tsv'
-        want.write_text('# kind: evidence\n# column 5 records where each key first appears\n' + body)
-        have.write_text('# kind: evidence\n# column 5 records where each key first appears; no PC shader pairing supplied\n' + body)
+        want.write_text('# kind: evidence\n# column 5 records where each key first appears\n' + body, encoding='utf-8', newline='')
+        have.write_text('# kind: evidence\n# column 5 records where each key first appears; no PC shader pairing supplied\n' + body, encoding='utf-8', newline='')
         self.assertEqual(self.java('same', want, have), 'true', 'only the header prose differs')
-        have.write_text(body.replace('00000000000000bb', '00000000000000cc'))
+        have.write_text(body.replace('00000000000000bb', '00000000000000cc'), encoding='utf-8', newline='')
         self.assertEqual(self.java('same', want, have), 'false', 'another key')
-        have.write_text(body + 'cs_0.bin\t2\tcompute\t00000000000000dd\tsrc\n')
+        have.write_text(body + 'cs_0.bin\t2\tcompute\t00000000000000dd\tsrc\n', encoding='utf-8', newline='')
         self.assertEqual(self.java('same', want, have), 'false', 'an extra row')
-        have.write_text(''.join(reversed(body.splitlines(keepends=True))))
+        have.write_text(''.join(reversed(body.splitlines(keepends=True))), encoding='utf-8', newline='')
         self.assertEqual(self.java('same', want, have), 'false', 'another order')
         for p in sorted((REPO / 'dm/games').glob('*/shader_map.tsv')):
             with self.subTest(profile=p.parent.name):
@@ -768,29 +770,29 @@ METHODS
         A, B, C, D = ('00000000000000' + k for k in ('aa', 'bb', 'cc', 'dd'))
         srcs = {A: '/Common/a.ptcl#BNSH@0x1000#var0', B: 'main#BNSH@0x12#var0', C: '/v200/Common/a.ptcl#BNSH@0x7e3000#var113', D: 'main@v200#BNSH@0x12#var0'}
         rows = lambda *ks: head + ''.join(f'cs_0.bin\t{i}\tcompute\t{k}\t{srcs.get(k, "src")}\n' for i, k in enumerate(ks))
-        (d / 'shader_map.tsv').write_text(rows(A, B, C, D))
-        (d / 'game.tsv').write_text('# a profile\ntitle_id\t0100000000000000\nshader_versions\tv100 v200\n')
+        (d / 'shader_map.tsv').write_text(rows(A, B, C, D), encoding='utf-8', newline='')
+        (d / 'game.tsv').write_text('# a profile\ntitle_id\t0100000000000000\nshader_versions\tv100 v200\n', encoding='utf-8', newline='')
         split = self.tmp / 'union_split.tsv'
-        split.write_text(rows(A, B))
+        split.write_text(rows(A, B), encoding='utf-8', newline='')
         line = '2 of 4 shaders in this app\'s table belong to other versions of the game (v200): not needed for v100'
         self.assertEqual(self.java('versions', d, split, 100), f'{C},{D} | v200 | {C},{D} | {line}', 'a dump of the first version lacks the second\'s own: no failure')
         self.assertEqual(self.java('absent', d, split), 'none', 'without the dump\'s version nothing is optional')
         self.assertEqual(self.java('versions', d, split, 300), 'none |  |  | none', 'a version the tables were not made from: as before')
-        split.write_text(rows(A, C))
+        split.write_text(rows(A, C), encoding='utf-8', newline='')
         self.assertEqual(self.java('versions', d, split, 100), f'none | v200 | {C},{D} | none', 'an untagged shader missing too: not explained by the versions, as before')
         self.assertEqual(self.java('versions', d, split, 200), 'none | v100 |  | none', 'the tags do not say what a later version dropped: as before')
-        split.write_text(rows(A, B, C, D))
+        split.write_text(rows(A, B, C, D), encoding='utf-8', newline='')
         self.assertEqual(self.java('versions', d, split, 100), f'none | v200 | {C},{D} | none', 'nothing lacking: the byte comparison decides, all keys required')
-        split.write_text(rows(A, B, C))
+        split.write_text(rows(A, B, C), encoding='utf-8', newline='')
         self.assertEqual(self.java('versions', d, split, 100), f'{D} | v200 | {C},{D} | 1 of 4 shaders in this app\'s table belong to other versions of the game (v200): not needed for v100')
-        (d / 'shader_optional.tsv').write_text(B + '\tv100 only\n')   # what the tags cannot say, said by the profile (Super Mario Bros. Wonder, Mario Kart 8 Deluxe)
-        split.write_text(rows(A, C, D))
+        (d / 'shader_optional.tsv').write_text(B + '\tv100 only\n', encoding='utf-8', newline='')   # what the tags cannot say, said by the profile (Super Mario Bros. Wonder, Mario Kart 8 Deluxe)
+        split.write_text(rows(A, C, D), encoding='utf-8', newline='')
         self.assertEqual(self.java('versions', d, split, 200), f'{B} | v100 |  | none')
         (d / 'shader_optional.tsv').unlink()
-        (d / 'game.tsv').write_text('shader_versions\tv100\n')   # one version: every shader of the map is needed
-        split.write_text(rows(A, B))
+        (d / 'game.tsv').write_text('shader_versions\tv100\n', encoding='utf-8', newline='')   # one version: every shader of the map is needed
+        split.write_text(rows(A, B), encoding='utf-8', newline='')
         self.assertEqual(self.java('versions', d, split, 100), 'none |  |  | none')
-        (d / 'game.tsv').write_text('shader_versions\tv100 v2000\n')   # v200 is not v2000
+        (d / 'game.tsv').write_text('shader_versions\tv100 v2000\n', encoding='utf-8', newline='')   # v200 is not v2000
         self.assertEqual(self.java('versions', d, split, 100), 'none | v2000 |  | none')
 
     def test_selection_of_profiles(self):
@@ -798,10 +800,10 @@ METHODS
         for seen in sorted((REPO / 'dm/games').glob('*/shader_seen.tsv')):
             mp = seen.parent / 'shader_map.tsv'
             if not mp.is_file(): continue   # 3DECKER-NX: a profile shipped without its tables has no selection (test_adopt_split_tables)
-            keys = {c[3] for c in (l.rstrip('\n').split('\t') for l in mp.read_text().splitlines()) if len(c) > 3 and not c[0].startswith('#') and c[0] != 'package'}
-            want = sorted({l[:16] for l in seen.read_text().splitlines() if re.match(r'[0-9a-f]{16}', l)} & keys)
+            keys = {c[3] for c in (l.rstrip('\n').split('\t') for l in mp.read_text(encoding='utf-8').splitlines()) if len(c) > 3 and not c[0].startswith('#') and c[0] != 'package'}
+            want = sorted({l[:16] for l in seen.read_text(encoding='utf-8').splitlines() if re.match(r'[0-9a-f]{16}', l)} & keys)
             self.assertEqual(self.java('selection', seen.parent), ','.join(want), seen.parent.name)
-            self.assertEqual(delta.selection(seen.read_text(), keys), want, 'vk_android_delta.py selection, which --publish-delta checks a manifest against')
+            self.assertEqual(delta.selection(seen.read_text(encoding='utf-8'), keys), want, 'vk_android_delta.py selection, which --publish-delta checks a manifest against')
 
     def test_translate_and_minutes(self):
         self.assertEqual(self.java('translate', '66d1dd2cd5ff=2322,b430e271aa8a=5000', 'b430e271aa8a,66d1dd2cd5ff'), '2322')
@@ -834,9 +836,9 @@ class RequireAll(unittest.TestCase):
         """Mario Kart World's compute 078997bf631992c5 does not build (Ampere 0x481). A manifest of an older version excuses nothing (load_manifest: not of this version), so
         the phone's step stopped at 96 % with "1 of 11603 shaders did not build" once the chain moved (0.3.25, Forgejo #339). A game whose manifest has a "-" row needs one
         of the current chain; it may hold nothing but those rows (the entries a phone can reuse need a full Mac build)"""
-        chain = re.search(r'DMSH_VK_CHAIN "([0-9a-f]{12})"', (REPO / 'dm/gfx/nvn/dmsh_chain_vk.h').read_text()).group(1)
+        chain = re.search(r'DMSH_VK_CHAIN "([0-9a-f]{12})"', (REPO / 'dm/gfx/nvn/dmsh_chain_vk.h').read_text(encoding='utf-8')).group(1)
         for f in sorted((REPO / 'dm/games').glob('*/vk_delta.tsv')):
-            m = delta.parse_manifest(f.read_text())
+            m = delta.parse_manifest(f.read_text(encoding='utf-8'))
             if '-' in m['hashes'].values():
                 self.assertEqual(m['version'], chain, f'{f.parent.name}: has shaders that do not build, so its manifest must be of DMSH_VK_CHAIN {chain} (a build of '
                                  'this tree excuses them only then): publish it (vk_android_build.py --publish-delta), or write the "-" rows alone')
@@ -850,7 +852,7 @@ class RequireAll(unittest.TestCase):
         self.assertFalse(delta.entry_as_manifest('0123456789abcdef', 'fedcba9876543210'))
 
     def test_build_uses_them(self):
-        src = (REPO / 'dm/gfx/tools/vk_android_build.py').read_text()
+        src = (REPO / 'dm/gfx/tools/vk_android_build.py').read_text(encoding='utf-8')
         self.assertIn('delta.not_built_there(_excuse,', src, 'REQUIRE_ALL takes the manifest\'s "-" shaders out of the failures')
         self.assertIn("_excuse = MANIFEST or load_manifest()[0]", src, 'a key list\'s build takes them from the manifest too')
         self.assertIn("MANIFEST, _why = (None, 'DMSH_VK_RAW') if RAW else load_manifest()", src, 'a key list uses the manifest (no "a key list" exception)')
@@ -860,11 +862,11 @@ class RequireAll(unittest.TestCase):
         self.assertIn('delta.find_entry(_expected, k, _libs, zstd)', src)
         req = next(l for l in src.splitlines() if "os.environ.get('DMSH_VK_REQUIRE_ALL') == '1'" in l and l.startswith('if '))
         self.assertNotIn('want', req, 'REQUIRE_ALL holds for a key list (a selected set) too: Pokopia\'s card said Ready with 3,384 failed shaders')
-        self.assertIn('if not entry_as_manifest(', (REPO / 'dm/gfx/tools/vk_android_delta.py').read_text(), 'the delta check takes a "-" shader not built as the manifest has it')
+        self.assertIn('if not entry_as_manifest(', (REPO / 'dm/gfx/tools/vk_android_delta.py').read_text(encoding='utf-8'), 'the delta check takes a "-" shader not built as the manifest has it')
 
     def test_mkw_manifest(self):
         """Mario Kart World's manifest: its one shader that builds nowhere is "-", so a phone build of that version is complete without it"""
-        m = delta.parse_manifest((REPO / 'dm/games/0400C3F00006E000/vk_delta.tsv').read_text())
+        m = delta.parse_manifest((REPO / 'dm/games/0400C3F00006E000/vk_delta.tsv').read_text(encoding='utf-8'))
         self.assertEqual(sorted(k for k, h in m['hashes'].items() if h == '-'), ['078997bf631992c5'])
 
 

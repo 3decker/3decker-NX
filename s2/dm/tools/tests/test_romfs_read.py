@@ -10,6 +10,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+import carried
 import zipfile
 
 REPO = Path(__file__).resolve().parents[3]
@@ -28,7 +29,7 @@ class ReadImage(unittest.TestCase):
         self.data = b'\x03\x02\x23\x07' + b'ABC\0' * 20000
         (self.src / 'data/archive').write_bytes(self.data)
         (self.src / 'data/zero').touch()
-        (self.src / 'data/test.vert').write_text('#version 320 es\nvoid main() {}')
+        (self.src / 'data/test.vert').write_text('#version 320 es\nvoid main() {}', encoding='utf-8', newline='')
         with zipfile.ZipFile(self.src / 'data/game.zip', 'w') as z: z.writestr('member', b'archive member')
         self.image = self.root / 'RomFS.img'; romfs_image.pack(self.src, self.image)
         self.virtual = romfs.Path(self.image)
@@ -36,7 +37,7 @@ class ReadImage(unittest.TestCase):
     def test_metadata_paths_and_normal_output_paths(self):
         self.assertTrue(self.virtual.is_dir()); self.assertFalse(self.virtual.is_file())
         self.assertEqual((self.virtual / 'data/archive').read_bytes(), self.data)
-        self.assertEqual((self.virtual / 'data/test.vert').read_text(), '#version 320 es\nvoid main() {}')
+        self.assertEqual((self.virtual / 'data/test.vert').read_text(encoding='utf-8'), '#version 320 es\nvoid main() {}')
         actual = sorted((p.relative_to(self.src).as_posix(), p.is_dir(), p.stat().st_size if p.is_file() else 0) for p in self.src.rglob('*'))
         virtual = sorted((p.relative_to(self.virtual).as_posix(), p.is_dir(), p.stat().st_size if p.is_file() else 0) for p in self.virtual.rglob('*'))
         self.assertEqual(virtual, actual)
@@ -79,7 +80,7 @@ class ReadImage(unittest.TestCase):
     def test_build_scanners_discover_the_same_inputs_from_image_and_folder(self):
         import gl_shaders
         import vk_shaders
-        with patch.dict(os.environ, DM_GAME='010020D01AD24000'):
+        with patch.dict(os.environ, DM_GAME=carried.ANY):
             import shader_split
         self.assertEqual(list(gl_shaders.sources([str(self.virtual)])), list(gl_shaders.sources([str(self.src)])))
         self.assertEqual([Path(p).relative_to(self.virtual) for p in vk_shaders.spirv_files(str(self.virtual))],
@@ -89,18 +90,19 @@ class ReadImage(unittest.TestCase):
         self.assertEqual(jobs[0][2][1], ('member',))
         self.assertEqual(shader_split.scan_file(jobs[0])[1], {})
         # Image replacement must invalidate the process's cached index.
-        (self.src / 'new').write_text('new entry'); romfs_image.pack(self.src, self.image)
-        self.assertEqual((self.virtual / 'new').read_text(), 'new entry')
+        (self.src / 'new').write_text('new entry', encoding='utf-8', newline=''); romfs_image.pack(self.src, self.image)
+        self.assertEqual((self.virtual / 'new').read_text(encoding='utf-8'), 'new entry')
 
     @unittest.skipUnless(shutil.which('zstd'), 'zstd command required')
     def test_zstd_file_inside_an_image(self):
         # Mario Wonder's .zs files: the zstd command cannot open a path inside the image, so unzs feeds it the bytes.
-        with patch.dict(os.environ, DM_GAME='010020D01AD24000'):
+        with patch.dict(os.environ, DM_GAME=carried.ANY):
             import shader_split
         (self.src / 'data/table.byml.zs').write_bytes(subprocess.run(['zstd', '-c', '-q'], input=self.data, capture_output=True, check=True).stdout)
         romfs_image.pack(self.src, self.image)
         self.assertEqual(shader_split.unzs(str(self.virtual / 'data/table.byml.zs')), self.data)
 
+    @unittest.skipUnless(sys.platform == 'darwin', 'packs an iPhone app')
     def test_ipa_packer_keeps_image_as_one_file_and_reuses_it(self):
         out = self.root / 'game.ipa'
         cmd = [sys.executable, str(REPO / 'dm/ios/tools/pack_ipa.py'), str(out), f'Payload/Game.app/romfs.img={self.image}']

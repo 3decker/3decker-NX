@@ -122,7 +122,7 @@ class Workers(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix='vkworkers_'))
         (self.tmp / 'pkg').mkdir(); (self.tmp / 'res' / 'gate').mkdir(parents=True); (self.tmp / 'w').mkdir()
-        (self.tmp / 'fixture_build.py').write_text(FIXTURE)
+        (self.tmp / 'fixture_build.py').write_text(FIXTURE, encoding='utf-8', newline='')
 
     def tearDown(self):
         import shutil
@@ -158,8 +158,9 @@ class Workers(unittest.TestCase):
         return out
 
     def results(self):
-        return {p.name: p.read_text() for p in (self.tmp / 'res').iterdir() if p.is_file() and p.name not in ('gate_max',)}
+        return {p.name: p.read_text(encoding='utf-8') for p in (self.tmp / 'res').iterdir() if p.is_file() and p.name not in ('gate_max',)}
 
+    @unittest.skipUnless(hasattr(os, 'pread') and os.name != 'nt', 'POSIX workers: os.pread in the fake tool, SIGINT to a child')
     def test_results_as_one_thread_writes_them(self):
         m, pairs, ps, vs = self.package(14, 9)
         r = self.run_fixture(self.env(m, pairs, FIX_XLATE_J=2))
@@ -167,15 +168,17 @@ class Workers(unittest.TestCase):
         self.assertIn('shader workers: 3 interpreters of 1 threads, 2 translator calls at once', r.stdout)
         self.assertEqual(self.results(), self.expected(ps, vs, 14, 9))
         self.assertEqual(sum(int(l.split()[1]) for l in r.stdout.splitlines() if l.startswith('progress')), 23)   # each batch counted once
-        self.assertLessEqual(max(int(x) for x in (self.tmp / 'res' / 'gate_max').read_text().split()), 2)
+        self.assertLessEqual(max(int(x) for x in (self.tmp / 'res' / 'gate_max').read_text(encoding='utf-8').split()), 2)
 
+    @unittest.skipUnless(hasattr(os, 'pread') and os.name != 'nt', 'POSIX workers: os.pread in the fake tool, SIGINT to a child')
     def test_gate_holds_across_interpreters(self):
         m, pairs, ps, vs = self.package(24, 0)
         r = self.run_fixture(self.env(m, pairs, FIX_PROCS=4, FIX_J=8, FIX_XLATE_J=1))
         self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
         self.assertIn('4 interpreters of 2 threads', r.stdout)
-        self.assertEqual(max(int(x) for x in (self.tmp / 'res' / 'gate_max').read_text().split()), 1)
+        self.assertEqual(max(int(x) for x in (self.tmp / 'res' / 'gate_max').read_text(encoding='utf-8').split()), 1)
 
+    @unittest.skipUnless(hasattr(os, 'pread') and os.name != 'nt', 'POSIX workers: os.pread in the fake tool, SIGINT to a child')
     def test_worker_error_ends_the_build(self):
         m, pairs, ps, vs = self.package(10, 2, extra=('boom',))
         r = self.run_fixture(self.env(m, pairs))
@@ -184,6 +187,7 @@ class Workers(unittest.TestCase):
         self.assertIn('the translator failed here', r.stderr)
         self.assertNotIn('built', r.stdout)
 
+    @unittest.skipUnless(hasattr(os, 'pread') and os.name != 'nt', 'POSIX workers: os.pread in the fake tool, SIGINT to a child')
     def test_workers_that_cannot_start_leave_threads(self):
         m, pairs, ps, vs = self.package(6, 3)
         r = self.run_fixture(self.env(m, pairs, FIX_SETUP_FAIL=1))
@@ -193,6 +197,7 @@ class Workers(unittest.TestCase):
         self.assertIn('threads', r.stdout.splitlines())
         self.assertEqual(self.results(), self.expected(ps, vs, 6, 3))
 
+    @unittest.skipUnless(hasattr(os, 'pread') and os.name != 'nt', 'POSIX workers: os.pread in the fake tool, SIGINT to a child')
     def test_one_proc_is_threads(self):
         m, pairs, ps, vs = self.package(6, 3)
         r = self.run_fixture(self.env(m, pairs, FIX_PROCS=1))
@@ -200,6 +205,7 @@ class Workers(unittest.TestCase):
         self.assertNotIn('shader workers', r.stdout)
         self.assertEqual(self.results(), self.expected(ps, vs, 6, 3))
 
+    @unittest.skipUnless(hasattr(os, 'pread') and os.name != 'nt', 'POSIX workers: os.pread in the fake tool, SIGINT to a child')
     def test_stop_ends_after_the_shader_in_hand(self):
         m, pairs, ps, vs = self.package(60, 0)
         p = subprocess.Popen([sys.executable, str(self.tmp / 'fixture_build.py')], env=self.env(m, pairs, FIX_DELAY=0.2, FIX_BATCH=10), stdout=subprocess.PIPE,
@@ -219,6 +225,7 @@ class Workers(unittest.TestCase):
         exp = self.expected(ps, vs, 60, 0)
         for k in done: self.assertEqual(self.results()[k], exp[k])   # what was written is whole
 
+    @unittest.skipUnless(hasattr(os, 'pread') and os.name != 'nt', 'POSIX workers: os.pread in the fake tool, SIGINT to a child')
     def test_graph_sends_a_vertex_shader_after_its_pixel_shaders(self):
         m, pairs, ps, vs = self.package(14, 9)
         for procs in (3, 1):   # the workers, and this process's threads
@@ -232,7 +239,7 @@ class Workers(unittest.TestCase):
                 self.assertEqual(sum(int(l.split()[1]) for l in r.stdout.splitlines() if l.startswith('progress')), 23)   # each shader counted once
 
     def test_messages(self):
-        src = TOOL.read_text()
+        src = TOOL.read_text(encoding='utf-8')
         self.assertIn("def worker_message(kind, n, text=''): return json.dumps([kind, n, text])", src)
         self.assertIn('self.jobs.put(json.dumps([n, b, where, ps_in]))', src)   # [n, batch, {key: [file, record, offset, length]}, {pixel shader: inputs} or None]
 

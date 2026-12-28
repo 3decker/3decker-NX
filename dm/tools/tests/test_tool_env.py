@@ -64,6 +64,8 @@ public final class ToolEnvDriver {
     }
     static void step(String titleId, File od) throws IOException {   // as PackService.step, from its first variable on
         Object mem = null;
+        record Job(String titleId) {}
+        Job j = new Job(titleId);
 @CLEAR_STEP@
         PackEngine.setenv("DM_GAME", titleId);
         PackEngine.setenv("DMSH_VK_XLATE_J", "4");
@@ -110,10 +112,11 @@ class TwoJobs(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='tool_env_') as d:
             for name, text in STUBS.items():
                 p = Path(d, 'src', name); p.parent.mkdir(parents=True, exist_ok=True); p.write_text(text, encoding='utf-8')
-            block = between(STEP, '        File shd = new File(getExternalFilesDir(null), "nvn_shdump");', '        if (s.equals("shaders")')
+            block = between(STEP, '        File shd = dev.peanuts.build.RuntimeShaderMap.playDir(', '        if (s.equals("shaders")')
             driver = Path(d, 'src/dev/nxnative/android/ToolEnvDriver.java')
             driver.write_text(DRIVER.replace('@CLEAR_STEP@', clear(STEP)).replace('@CLEAR_UPGRADE@', clear(UPGRADE)).replace('@BLOCK@', block), encoding='utf-8')
             src = [str(p) for p in Path(d, 'src').rglob('*.java')] + [str(p) for n in ('PackEngine.java', 'ToolEnv.java', 'ToolsUnpack.java', 'PackedTable.java') for p in (APP / n, MAIN / n) if p.is_file()]
+            src.append(str(REPO / 'android/app/src/main/java/dev/peanuts/build/RuntimeShaderMap.java'))   # the saved shaders' folder of a game (ade6bc53e)
             r = subprocess.run(['javac', '-encoding', 'UTF-8', '-d', f'{d}/classes', *src], capture_output=True, text=True)
             assert r.returncode == 0, r.stderr
             r = subprocess.run(['java', '-cp', f'{d}/classes', 'dev.nxnative.android.ToolEnvDriver', d], capture_output=True, text=True)

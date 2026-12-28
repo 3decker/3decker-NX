@@ -7,8 +7,13 @@ The path lookup of hle_fs.c (from the case-name comment to host_path_ex) is comp
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
+
+TESTS = Path(__file__).resolve().parents[2] / 'dm/tools/tests'
+sys.path.append(str(TESTS))
+import hostcc  # the POSIX calls a Windows C library lacks
 
 SRC = Path(__file__).resolve().parents[2] / 'dm/host/hle_fs.c'
 
@@ -126,16 +131,22 @@ def write_excerpts():
     return names, s[o:s.index('    int fd = open(hp,', o)], s[c:s.index('\n}\n', c) + 1]
 
 
+def portable(code):
+    """The harness with the save code's POSIX set (posix_on_windows.h) in place of the headers Windows lacks"""
+    head = code[code.index('#define _GNU_SOURCE'):code.index('#include <unistd.h>')]
+    return code.replace(head, f'#ifdef _WIN32\n#include "posix_on_windows.h"\n#else\n{head}#endif\n', 1)
+
+
 @unittest.skipUnless(shutil.which('cc'), 'needs a C compiler')
 class SdOverlay(unittest.TestCase):
     def test_created_entries_are_found(self):
         with tempfile.TemporaryDirectory() as d:
             Path(d, 'excerpt.c').write_text(excerpt(), encoding='utf-8', newline='')
-            Path(d, 'h.c').write_text(HARNESS, encoding='utf-8', newline='')
+            Path(d, 'h.c').write_text(portable(HARNESS), encoding='utf-8', newline='')
             for p in ('card/engage/config', 'mod/engage/config'):
                 Path(d, p).mkdir(parents=True)
             exe = Path(d, 'h')
-            subprocess.run(['cc', '-std=gnu11', '-O1', '-w', '-o', str(exe), str(Path(d, 'h.c'))], check=True)
+            hostcc.run(['cc', '-std=gnu11', '-O1', '-w', '-I', str(TESTS), '-o', str(exe), str(Path(d, 'h.c'))], check=True)
             out = subprocess.run([str(exe)], cwd=d, capture_output=True, text=True, check=True).stdout
             self.assertEqual(out.split(), ['A', '1', 'B', '1', 'C', '1', 'D', '1'])
 
@@ -146,13 +157,13 @@ class SdOverlay(unittest.TestCase):
             Path(d, 'names.c').write_text(names, encoding='utf-8', newline='')
             Path(d, 'open.c').write_text(opening, encoding='utf-8', newline='')
             Path(d, 'create.c').write_text(creating, encoding='utf-8', newline='')
-            Path(d, 'h.c').write_text(WRITES, encoding='utf-8', newline='')
+            Path(d, 'h.c').write_text(portable(WRITES), encoding='utf-8', newline='')
             Path(d, 'card/engage/config').mkdir(parents=True)
             Path(d, 'mod/engage/config').mkdir(parents=True)
             Path(d, 'mod/engage/config/settings.txt').write_text('mods-settings', encoding='utf-8', newline='')
             Path(d, 'mod/engage/config/other.txt').write_text('mod-other', encoding='utf-8', newline='')
             exe = Path(d, 'h')
-            subprocess.run(['cc', '-std=gnu11', '-O1', '-w', '-o', str(exe), str(Path(d, 'h.c'))], check=True)
+            hostcc.run(['cc', '-std=gnu11', '-O1', '-w', '-I', str(TESTS), '-o', str(exe), str(Path(d, 'h.c'))], check=True)
             out = subprocess.run([str(exe)], cwd=d, capture_output=True, text=True, check=True).stdout
             self.assertEqual(out.split(), ['GAME-settings', '0', 'mod-other', '2', 'mod-other'])
             self.assertEqual(sorted(p.name for p in Path(d, 'card/engage/config').iterdir()), ['settings.txt'])   # no temporary copy left, no empty other.txt

@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import hostcc  # the POSIX calls a Windows C library lacks
 
 GFX = Path(__file__).resolve().parents[2] / 'gfx'
 VK = GFX / 'vk_android'
@@ -17,10 +18,10 @@ import vk_android_spv as spv
 def compile_fixture(directory, body, *sources):
     source = Path(directory) / 'fixture.c'
     exe = source.with_suffix('')
-    source.write_text(body)
-    subprocess.run(['cc', '-std=gnu11', '-Werror', '-fsanitize=address,undefined', '-I', VK,
+    source.write_text(body, encoding='utf-8', newline='')
+    hostcc.run(['cc', '-std=gnu11', '-Werror', '-fsanitize=address,undefined', '-I', VK,
                     '-I', GFX / 'nvn', '-I', GFX / 'nvn/include',
-                    source, *sources, '-o', exe], check=True)
+                    '-I', GFX.parent / 'host', source, *sources, '-o', exe], check=True)
     return exe
 
 
@@ -30,7 +31,7 @@ def bindings():
           'SAMP_BASE': abi.C2_SAMP, 'POOL_SUFFIX': '_cb0_40000000', 'VK': {'BF_SAMP_RAW': 16}}
     for file, names in [('dmsh_build.py', ('decode_ubo_tex', 'decode_tex', 'const_sampler', 'c2_array')),
                         ('vk_android_build.py', ('classify', 'sampler_half'))]:
-        tree = ast.parse((GFX / 'tools' / file).read_text())
+        tree = ast.parse((GFX / 'tools' / file).read_text(encoding='utf-8'))
         funcs = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
         exec(compile(ast.Module(funcs, []), file, 'exec'), ns)
     ns['NS'] = ns
@@ -39,8 +40,8 @@ def bindings():
 
 class RenderGates(unittest.TestCase):
     def test_query_draw_paths_and_failure_reports(self):
-        s = (VK / 'vka_exec.c').read_text()
-        c = (GFX.parent / 'host/crash.c').read_text()
+        s = (VK / 'vka_exec.c').read_text(encoding='utf-8')
+        c = (GFX.parent / 'host/crash.c').read_text(encoding='utf-8')
 
         def block(text, start, end):
             pos = text.index(start)
@@ -60,6 +61,10 @@ enum {NHREC=16};
 static struct {unsigned rc_gpu,rc_slot,rc_inv;} S={1,12,0};
 static struct {int query_draw_count;} V={1};
 static struct {unsigned buf;} G={123};
+enum { NSLOT = 8 }; static uint32_t g_slot_parts[NSLOT]; static unsigned g_slot_i;   // (578c4b493: vka_rp_part)
+#ifndef SIGUSR1
+#define SIGUSR1 SIGTERM   // (a Windows C library has no SIGUSR1)
+#endif
 static int g_cb=1,g_rcg_on,allow=1,opened,closed,scratch;
 static int vka_rp_is_open(void){return 1;}
 static void rcg_rec(int on){if(on) opened++;else closed++;}
@@ -114,7 +119,7 @@ int main(void){
         ])
 
     def test_mesh_producer_before_indirect_copy(self):
-        draw = (VK / 'vka_memu_draw.inc').read_text()
+        draw = (VK / 'vka_memu_draw.inc').read_text(encoding='utf-8')
         checks = draw[draw.index('static int memu_hoistable'):draw.index('// A game barrier the replay')]
         decide = draw[draw.index('        if (bars > 0 &&'):draw.index('        if (!MB.live)')]
         prepared = draw[draw.index('        MB.writes |='):draw.index('        E->indexed =', draw.index('        MB.writes |='))]
@@ -159,8 +164,8 @@ int main(void) {
             subprocess.run([compile_fixture(tmp, code)], check=True)
 
     def test_graphics_writer_before_mesh_across_pass_split(self):
-        src = (VK / 'vka_draw.c').read_text()
-        inc = (VK / 'vka_memu_draw.inc').read_text()
+        src = (VK / 'vka_draw.c').read_text(encoding='utf-8')
+        inc = (VK / 'vka_memu_draw.inc').read_text(encoding='utf-8')
         barrier = src[src.index('int vka_rp_game_barrier('):src.index('void vka_rp_bar_stats(')]
         mesh = inc[inc.index('// A game barrier the replay'):inc.index('// The record being replayed')]
         writer = src[src.index('    if (!R.swrite && draw_writes'):src.index('    d->b.samples = R.samples;')]
@@ -215,7 +220,7 @@ int main(void) {
 
 
     def test_empty_commits_preserve_completion_slots(self):
-        src = (VK / 'vka_exec.c').read_text()
+        src = (VK / 'vka_exec.c').read_text(encoding='utf-8')
         start = src.index('typedef struct { uint64_t fence; pop *ops;')
         fn = src[start:src.index('static uint64_t sub_commit(', start)]
         code = r"""
@@ -252,7 +257,7 @@ int main(void) {
             subprocess.run([compile_fixture(tmp, code)], check=True)
 
     def test_deferred_handles(self):
-        draw = (VK / 'vka_draw.c').read_text()
+        draw = (VK / 'vka_draw.c').read_text(encoding='utf-8')
         fn = draw[draw.index('static void deferred_handles'):draw.index('int vka_state_op')]
         code = r"""
 #include <assert.h>
@@ -293,7 +298,7 @@ int main(void) {
             subprocess.run([compile_fixture(tmp, code)], check=True)
 
     def test_inline_sampler_extent(self):
-        draw = (VK / 'vka_draw.c').read_text()
+        draw = (VK / 'vka_draw.c').read_text(encoding='utf-8')
         cases = draw[draw.index('    case OP_BIND_SAMP: case OP_BIND_IMG:'):draw.index('    case OP_STENCIL:')]
         code = r"""
 #include <assert.h>
@@ -330,7 +335,7 @@ int main(void) {
             subprocess.run([compile_fixture(tmp, code)], check=True)
 
     def test_saved_fragment_pools(self):
-        draw = (VK / 'vka_draw.c').read_text()
+        draw = (VK / 'vka_draw.c').read_text(encoding='utf-8')
         def section(start, end):
             a = draw.index(start)
             return draw[a:draw.index(end, a)]
@@ -347,6 +352,7 @@ typedef struct {
     float alpha_ref; ms_st ms; chmask_st chmask;
 } vka_dstate;
 #define DM_GAME_MESH_PREPASS_CUT {{0, 0, 0, 1}}
+#include "game_rows.h"   // (cf03a0711: DM_ROWS)
 #define VLOGQ(...) ((void)0)
 uint64_t vka_frame(void) { return 4; }
 static vka_shader *vka_shader_remap(vka_shader *s, uint64_t map) { return s; }
