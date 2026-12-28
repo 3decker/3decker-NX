@@ -1,6 +1,6 @@
 # World War Z (`010099F013898000`)
 
-> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010099F013898000) (76fe0d3b, by seedds; MIT), not shown to play in 3decker-NX yet: in 2.0.0 and 2.0.1 it closed on its first load ([Memory](#memory)), and the change for that has not been tried. The runs below are its author's, on a Mac: M6 Mac: the first rooftop of the New York episode at 60 fps.
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/010099F013898000) (76fe0d3b, by seedds; MIT), not yet tested in 3decker-NX (sin probar) as it is now: in 2.0.0 and 2.0.1 it closed on its first load ([Memory](#memory)), and the change for that has not been tried. The runs below are its author's, on a Mac: M6 Mac: the first rooftop of the New York episode at 60 fps.
 >
 > - Only the update 1.0.8 (`v458752`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
