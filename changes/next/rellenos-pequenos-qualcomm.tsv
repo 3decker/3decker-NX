@@ -1,0 +1,9 @@
+games	-
+area	drivers
+kind	gráficos
+status	en prueba
+tier	todas
+es	Con el controlador que trae el teléfono (Qualcomm, versiones antiguas), algunas zonas de memoria que el juego vaciaba conservaban datos viejos. Ahora se vacían de otra forma. Debería evitar errores gráficos sueltos.
+pt	Com o driver que vem no telefone (Qualcomm, versões antigas), algumas áreas de memória que o jogo limpava guardavam dados velhos. Agora são limpas de outra forma. Deve evitar erros gráficos isolados.
+en	With the driver that comes with the phone (Qualcomm, older versions), some memory the game cleared kept old data. It is now cleared another way. This should avoid occasional graphics errors.
+source	Swap2 721e0c3c (GPL-3.0)

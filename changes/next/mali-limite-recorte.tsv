@@ -1,0 +1,9 @@
+games	-
+area	drivers
+kind	gráficos
+status	en prueba
+tier	todas
+es	Teléfonos con gráficos Mali: los juegos ya no piden al teléfono más distancias de recorte de las que admite. Debería evitar cosas que faltan o errores al dibujar. La primera partida puede dar algún tirón más mientras se rehacen los efectos.
+pt	Celulares com gráficos Mali: os jogos não pedem mais ao telefone mais distâncias de recorte do que ele aceita. Deve evitar coisas que faltam ou erros ao desenhar. A primeira partida pode ter alguns engasgos a mais enquanto os efeitos são refeitos.
+en	Phones with Mali graphics: games no longer ask the phone for more clipping distances than it accepts. It should avoid missing things or drawing errors. The first session may stutter a little more while the effects are rebuilt.
+source	Peanuts Native 693a04ab40 (GPL-3.0)

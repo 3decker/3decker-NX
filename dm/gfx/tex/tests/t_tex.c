@@ -100,6 +100,34 @@ static unsigned bands_check(const nvn_texdesc *d, unsigned level, unsigned layer
     free(st); free(only); free(full); free(part);
     return n;
 }
+// 3D bands (nvn_deswizzle_bands3d): each band taken with nvn_deswizzle_box from a storage that holds only that band's bytes equals the same rows and slices of the whole level (the
+// Vulkan replay's sparse 3D uploads). After Peanuts Native #3937 (GPL-3.0-or-later)
+static unsigned bands3d_check(const nvn_texdesc *d, unsigned level) {
+    uint32_t brows, bslices; uint64_t bbytes, base; uint32_t rb, rows, slices, bpb; unsigned th, td;
+    if (nvn_deswizzle_bands3d(d, level, &brows, &bslices, &bbytes) || nvn_deswizzle_geom(d, level, 0, &rb, &rows, &slices, &base, &th, &td, &bpb)) return 0;
+    nvn_texlayout L; nvn_tex_layout(d, &L);
+    uint32_t ny = (rows + brows - 1) / brows, nb = ny * ((slices + bslices - 1) / bslices);
+    uint64_t loff = nvn_tex_level_offset(d, level), llen = (level + 1 < (d->levels ? d->levels : 1) ? nvn_tex_level_offset(d, level + 1) : L.layer_size) - loff;
+    CHECK((uint64_t)nb * bbytes <= llen, "N3 format %#x %ux%ux%u flags %#x level %u: %u bands of %llu bytes in a level of %llu", d->format, d->width, d->height, d->depth, d->flags, level, nb,
+          (unsigned long long)bbytes, (unsigned long long)llen);
+    size_t pitch = rb, nlin = pitch * rows * slices, nst = L.size;
+    uint8_t *st = malloc(nst), *only = malloc(nst), *full = malloc(nlin), *part = malloc(nlin);
+    for (size_t i = 0; i < nst; i++) st[i] = rnd();
+    nvn_deswizzle(d, level, 0, st, full, pitch);
+    for (uint32_t k = 0; k < nb; k++) {
+        uint64_t o = base + (uint64_t)k * bbytes, e = o + bbytes < nst ? o + bbytes : nst;
+        memset(only, 0, nst); memcpy(only + o, st + o, e - o); memset(part, 0xCD, nlin);
+        uint32_t y0 = k % ny * brows, y1 = y0 + brows < rows ? y0 + brows : rows, z0 = k / ny * bslices, z1 = z0 + bslices < slices ? z0 + bslices : slices;
+        int ok = !nvn_deswizzle_box(d, level, 0, only, part, pitch, y0, y1, z0, z1);
+        for (uint32_t z = z0; z < z1 && ok; z++)
+            ok = !memcmp(part + (size_t)(z - z0) * (y1 - y0) * pitch, full + ((size_t)z * rows + y0) * pitch, (size_t)(y1 - y0) * pitch);
+        size_t used = (size_t)(z1 - z0) * (y1 - y0) * pitch;
+        for (size_t q = used; q < nlin && q < used + 256 && ok; q++) ok = part[q] == 0xCD;   // nothing past the packed box
+        CHECK(ok, "N3 band %u (rows [%u,%u) slices [%u,%u)) of format %#x %ux%ux%u flags %#x level %u", k, y0, y1, z0, z1, d->format, d->width, d->height, d->depth, d->flags, level);
+    }
+    free(st); free(only); free(full); free(part);
+    return nb;
+}
 static void bands_shapes(void) {
     // Mario Kart World's sparse arrays: 6144x6144 RGBA8 x2 (0x26 is not in this table's formats: RGBA8 0x25), 8192x8192 ASTC 8x8 (0x8E) at its coarser levels; packed and sparse layouts
     nvn_texdesc ds[] = {{4, 0x25, 0x20, 0, 1536, 1536, 2, 4, 0, 0}, {4, 0x25, 0, 0, 1536, 1536, 2, 4, 0, 0}, {4, 0x8E, 0x20, 0, 2048, 2048, 3, 6, 0, 0}, {1, 0x7D, 0x20, 0, 1024, 1024, 1, 5, 0, 0},
@@ -109,7 +137,13 @@ static void bands_shapes(void) {
         for (unsigned l = 0; l < ds[i].levels; l++) n += bands_check(&ds[i], l, L.layers - 1); }
     nvn_texdesc d3 = {2, 0x25, 0, 0, 64, 64, 8, 2, 0, 0}; uint32_t br; uint64_t bb;
     CHECK(nvn_deswizzle_bands(&d3, 0, &br, &bb) == -1, "N a 3D texture has bands");
-    printf("  N %u bands: each read from its own bytes only\n", n);
+    // Light volumes of a sparse BC6H / BC1 3D texture, a depth that is no multiple of the slab, a padded width, plain 3D textures, and mip tails where the block shrinks
+    nvn_texdesc d3s[] = {{2, 0x50, 0x20, 0, 256, 256, 128, 5, 0, 0}, {2, 0x42, 0x20, 0, 256, 256, 128, 1, 0, 0}, {2, 0x50, 0x20, 0, 256, 256, 100, 2, 0, 0},
+                         {2, 0x42, 0x20, 0, 300, 256, 100, 1, 0, 0}, {2, 0x25, 0, 0, 100, 37, 20, 3, 0, 0}, {2, 0x25, 0x20, 0, 128, 128, 32, 3, 0, 0}};
+    unsigned n3 = 0; uint32_t bs;
+    for (unsigned i = 0; i < sizeof d3s / sizeof *d3s; i++) for (unsigned l = 0; l < d3s[i].levels; l++) { unsigned c = bands3d_check(&d3s[i], l); CHECK(c, "N3 shape %u level %u has no 3D bands", i, l); n3 += c; }
+    CHECK(nvn_deswizzle_bands3d(&ds[0], 0, &br, &bs, &bb) == -1, "N a 2D texture has 3D bands");
+    printf("  N %u bands and %u 3D bands: each read from its own bytes only\n", n, n3);
 }
 // Tiles (the Vulkan replay's sparse residency images, vk_android/vka_sparse.c): in each tiled level of a sparse texture, 64 KB tile (tx, ty) of tw x th texels (nvn_tex_sparse_tiles)
 // is stored in bytes [(ty * tiles across + tx) * 64 KB, + 64 KB) from the level and layer's start, and a band is one row of tiles (the replay binds a tile per mapped page)

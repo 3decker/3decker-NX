@@ -1,0 +1,9 @@
+games	0100453019AA8000
+area	juego
+kind	arreglo
+status	en prueba
+tier	todas
+es	De día, el cielo ya no debería verse blanco ni el suelo demasiado brillante: el juego vuelve a poder medir la luz de la escena.
+pt	De dia, o céu não deveria mais aparecer branco nem o chão claro demais: o jogo volta a poder medir a luz da cena.
+en	In daytime the sky should no longer look white nor the ground too bright: the game can measure the scene's light again.
+source	Peanuts Native #3891 (GPL-3.0)

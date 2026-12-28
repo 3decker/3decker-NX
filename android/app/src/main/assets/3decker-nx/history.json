@@ -3521,6 +3521,44 @@
  },
  "entries": [
   {
+   "id": "1.9.2-xenoblade-x-cielo",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [
+    "0100453019AA8000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "De día, el cielo ya no debería verse blanco ni el suelo demasiado brillante: el juego vuelve a poder medir la luz de la escena.",
+    "pt": "De dia, o céu não deveria mais aparecer branco nem o chão claro demais: o jogo volta a poder medir a luz da cena.",
+    "en": "In daytime the sky should no longer look white nor the ground too bright: the game can measure the scene's light again."
+   },
+   "area": "juego"
+  },
+  {
+   "id": "1.9.2-xenoblade-de-preparar",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [
+    "0100FF500E34A000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar el juego ya no debería detenerse al buscar los sombreadores: 18 archivos de personajes y objetos se leían de una forma que no les corresponde. Importa sobre todo con una versión distinta de la 1.1.2. No hace falta volver a preparar un juego que ya funciona.",
+    "pt": "Preparar o jogo não deveria mais parar ao procurar os shaders: 18 arquivos de personagens e objetos eram lidos de uma forma que não é a deles. Importa principalmente com uma versão diferente da 1.1.2. Não é preciso preparar de novo um jogo que já funciona.",
+    "en": "Preparing the game should no longer stop while looking for the shaders: 18 character and object files were read in a way that is not theirs. It matters mostly with a version other than 1.1.2. A game that already works does not need preparing again."
+   },
+   "area": "juego"
+  },
+  {
    "id": "1.9.2-version-01005a20190a6000",
    "version": "1.9.2",
    "date": "-",
@@ -3537,6 +3575,78 @@
     "pt": "Agora aceita também a atualização 1.7.1. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Nesta versão ele roda na velocidade própria do jogo; os ajustes de fps continuam só para a versão anterior. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It now takes update 1.7.1 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. On this version it runs at the game's own frame rate; the fps settings are still only for the previous version. We have not tested it on a phone: tell us how it goes with «Report this game»."
    }
+  },
+  {
+   "id": "1.9.2-tmnt-splintered-fate-mezcla",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [
+    "01005CF01E784000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La imagen rota debería verse bien: el juego pide miles de veces una opción de mezcla de colores que la app no atendía.",
+    "pt": "A imagem quebrada deveria aparecer certa: o jogo pede milhares de vezes uma opção de mistura de cores que o app não atendia.",
+    "en": "The broken picture should look right: the game asks thousands of times for a colour blending option the app did not handle."
+   },
+   "area": "juego"
+  },
+  {
+   "id": "1.9.2-texturas-3d-por-partes",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [
+    "010019A01E2F2000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Las texturas de volumen muy grandes (luces y niebla) solo preparan la parte que se usa. Debería haber menos parones al cruzar puertas y cambiar de zona.",
+    "pt": "As texturas de volume muito grandes (luzes e névoa) preparam só a parte usada. Deve haver menos travadas ao passar por portas e mudar de área.",
+    "en": "Very large volume textures (light and fog) prepare only the part in use. There should be fewer pauses when you go through doors and change area."
+   },
+   "area": "juego"
+  },
+  {
+   "id": "1.9.2-sonido-tras-dormir",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [],
+   "kind": "sonido",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El sonido debería volver después de dejar el teléfono dormido varias horas con un juego abierto. Antes podía quedarse en silencio hasta reiniciar el juego o conectar unos auriculares.",
+    "pt": "O som deveria voltar depois de deixar o telefone dormindo várias horas com um jogo aberto. Antes podia ficar em silêncio até reiniciar o jogo ou conectar fones de ouvido.",
+    "en": "Sound should come back after the phone slept for hours with a game open. Before, it could stay silent until you restarted the game or plugged in headphones."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.9.2-segundo-video-tamano",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un segundo video que el juego reproduce después de otro ya no debería salir recortado o en una esquina: toma su propio tamaño. No sabemos todavía de un juego concreto al que le pasara.",
+    "pt": "Um segundo vídeo que o jogo reproduz depois de outro não deveria mais aparecer cortado ou em um canto: usa o seu próprio tamanho. Ainda não sabemos de um jogo em que isso acontecesse.",
+    "en": "A second video the game plays after another one should no longer be cut off or sit in a corner: it takes its own size. We do not know yet of a particular game where this happened."
+   },
+   "area": "app"
   },
   {
    "id": "1.9.2-s2-boton-apretado",
@@ -3582,6 +3692,45 @@
     2144,
     2656
    ]
+  },
+  {
+   "id": "1.9.2-reloj-gmt",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [
+    "010003F003A34000",
+    "0100187003A36000",
+    "01008F6008C5E000",
+    "0100A3D008C5C000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La hora y los eventos diarios que el juego calcula en hora universal ya no deberían ir adelantados o atrasados según tu país. La primera vez, el reloj del juego puede moverse unas horas.",
+    "pt": "A hora e os eventos diários que o jogo calcula em horário universal não deveriam mais ficar adiantados ou atrasados conforme o seu país. Na primeira vez, o relógio do jogo pode mudar algumas horas.",
+    "en": "The time and the daily events the game works out in universal time should no longer run ahead or behind depending on your country. The first time, the game's clock may move by some hours."
+   },
+   "area": "juego"
+  },
+  {
+   "id": "1.9.2-rellenos-pequenos-qualcomm",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con el controlador que trae el teléfono (Qualcomm, versiones antiguas), algunas zonas de memoria que el juego vaciaba conservaban datos viejos. Ahora se vacían de otra forma. Debería evitar errores gráficos sueltos.",
+    "pt": "Com o driver que vem no telefone (Qualcomm, versões antigas), algumas áreas de memória que o jogo limpava guardavam dados velhos. Agora são limpas de outra forma. Deve evitar erros gráficos isolados.",
+    "en": "With the driver that comes with the phone (Qualcomm, older versions), some memory the game cleared kept old data. It is now cleared another way. This should avoid occasional graphics errors."
+   },
+   "area": "drivers"
   },
   {
    "id": "1.9.2-prep-32-notice",
@@ -3745,6 +3894,45 @@
    ]
   },
   {
+   "id": "1.9.2-musica-sin-temblor",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [],
+   "kind": "sonido",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La música de los juegos de Switch ya no debería temblar ni sonar desafinada cuando el juego va estable a su velocidad o un poco por debajo.",
+    "pt": "A música dos jogos de Switch não deveria mais tremer nem soar desafinada quando o jogo roda estável na sua velocidade ou um pouco abaixo.",
+    "en": "Music in Switch games should no longer waver or sound out of tune when the game runs steadily at its speed or a little below."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.9.2-memoria-devuelta-en-paralelo",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [
+    "0100A00026D70000",
+    "0100A250097F0000",
+    "0100D39012C1A000",
+    "0100E1700C31C000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Menos riesgo de cierres al azar: la memoria que el juego suelta mientras sigue corriendo vuelve a su sitio de una sola vez, sin un momento en que se lea vacía. Si va peor que antes, cuéntanoslo con un reporte.",
+    "pt": "Menos risco de fechamentos aleatórios: a memória que o jogo solta enquanto continua rodando volta ao lugar de uma só vez, sem um momento em que apareça vazia. Se ficar pior do que antes, conte para nós com um relato.",
+    "en": "Less risk of random closes: the memory the game lets go of while it keeps running returns to its place in one go, with no moment in which it reads as empty. If it runs worse than before, tell us with a report."
+   },
+   "area": "juego"
+  },
+  {
    "id": "1.9.2-mark-moment",
    "version": "1.9.2",
    "date": "-",
@@ -3777,6 +3965,76 @@
     "es": "Cabe el segundo grupo de filtros de imagen que pide el juego (antes quedaban fuera); falta saber si evita el cierre.",
     "pt": "Cabe o segundo grupo de filtros de imagem que o jogo pede (antes ficavam de fora); falta saber se evita o fechamento.",
     "en": "The second group of picture filters the game asks for now fits (it was left out before); we do not know yet if it stops the close."
+   },
+   "area": "juego"
+  },
+  {
+   "id": "1.9.2-mandos-retroid",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [],
+   "kind": "controles",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Consolas Retroid: la página de mandos debería reconocer los controles de la propia consola, en vez de tratarlos como un mando externo desconocido.",
+    "pt": "Consoles Retroid: a página de controles deveria reconhecer os controles do próprio aparelho, em vez de tratá-los como um controle externo desconhecido.",
+    "en": "Retroid handhelds: the controllers page should recognise the handheld's own controls instead of treating them as an unknown external controller."
+   },
+   "area": "controles"
+  },
+  {
+   "id": "1.9.2-mando-gatillos-camara",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con algunos mandos por cable que Android trata como genéricos, los gatillos ya no deberían mover la cámara: hacen de ZL y ZR, y la palanca derecha vuelve a mover la cámara. Si guardaste una configuración de ese mando con los botones cambiados, hazla de nuevo.",
+    "pt": "Com alguns controles com fio que o Android trata como genéricos, os gatilhos não deveriam mais mover a câmera: fazem de ZL e ZR, e o analógico direito volta a mover a câmera. Se você salvou uma configuração desse controle com os botões trocados, faça de novo.",
+    "en": "With some wired controllers that Android treats as generic, the triggers should no longer move the camera: they are ZL and ZR, and the right stick moves the camera again. If you saved a set-up of that controller with the wrong buttons, do it again."
+   },
+   "area": "controles"
+  },
+  {
+   "id": "1.9.2-mali-limite-recorte",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Teléfonos con gráficos Mali: los juegos ya no piden al teléfono más distancias de recorte de las que admite. Debería evitar cosas que faltan o errores al dibujar. La primera partida puede dar algún tirón más mientras se rehacen los efectos.",
+    "pt": "Celulares com gráficos Mali: os jogos não pedem mais ao telefone mais distâncias de recorte do que ele aceita. Deve evitar coisas que faltam ou erros ao desenhar. A primeira partida pode ter alguns engasgos a mais enquanto os efeitos são refeitos.",
+    "en": "Phones with Mali graphics: games no longer ask the phone for more clipping distances than it accepts. It should avoid missing things or drawing errors. The first session may stutter a little more while the effects are rebuilt."
+   },
+   "area": "drivers"
+  },
+  {
+   "id": "1.9.2-kirby-letras",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [
+    "01004D300C5AE000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Las partes del juego que usan muchos tipos de letra a la vez ya no deberían quedarse sin texto ni cerrarse.",
+    "pt": "As partes do jogo que usam muitos tipos de letra ao mesmo tempo não deveriam mais ficar sem texto nem fechar.",
+    "en": "Parts of the game that use many fonts at once should no longer lose their text or close."
    },
    "area": "juego"
   },

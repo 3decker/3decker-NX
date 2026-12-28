@@ -745,6 +745,10 @@ run: $(B)/t_hle_note
 run: $(B)/t_android_mali_onelane
 $(B)/t_android_mali_onelane: t_android_mali_onelane.c ../../gfx/vk_android_mali/vka_spvpatch.c ../../gfx/vk_android_mali/vka_spvpatch.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_mali_onelane.c ../../gfx/vk_android_mali/vka_spvpatch.c
+# The Mali replay's DM_VK_MALI_TRIM_CULL (vk_android_mali/vka_spvpatch.c): the per-vertex block's unused cull distance taken out
+run: $(B)/t_android_mali_trimcull
+$(B)/t_android_mali_trimcull: t_android_mali_trimcull.c ../../gfx/vk_android_mali/vka_spvpatch.c ../../gfx/vk_android_mali/vka_spvpatch.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_mali_trimcull.c ../../gfx/vk_android_mali/vka_spvpatch.c
 # 3DECKER-NX: the Mali replay's DM_VK_MALI_TBUF_ATOMIC_SSBO (vk_android_mali/vka_spvpatch.c): atomics on a storage texel buffer through a storage buffer
 run: $(B)/t_android_mali_tbufssbo
 $(B)/t_android_mali_tbufssbo: t_android_mali_tbufssbo.c ../../gfx/vk_android_mali/vka_spvpatch.c ../../gfx/vk_android_mali/vka_spvpatch.h ../../gfx/vk_android_mali/vka_psosync.h | $(B)
@@ -1321,7 +1325,7 @@ peanuts-host: peanuts-eoswire
 $(B)/t_peanuts_eoswire: t_peanuts_eoswire.c t_pn_force_none.c ../hle.c ../loader.c ../hle_ro.c ../hle_eos.c ../eos_standin.h ../eos_exports.h ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -g -Wall -Wno-format -Wno-unused-function -Wno-unused-variable $(PN_ASIF) -Istub_android -I.. $(GINC) -o $@ t_peanuts_eoswire.c t_pn_force_none.c ../hle_eos.c -lpthread -lm
 # PEANUTS: t_peanuts_time: hle_time.c's steady and user clocks on a phone that sleeps and restarts (GitHub issue #329): no user clock change from sleep or a restart, spans of
-# the real time that passed, a custom time as the one user change, the old monotonic steady clock's time points as another clock
+# the real time that passed, a custom time as the one user change, the old monotonic steady clock's time points as another clock; and the zone of a rule loaded by name (issue #2621)
 .PHONY: peanuts-time
 peanuts-time: $(B)/t_peanuts_time
 	$(B)/t_peanuts_time 2> $(B)/t_peanuts_time.log
@@ -1336,7 +1340,7 @@ $(B)/t_peanuts_syncstress_old: t_peanuts_syncstress.c ../hle_thread.c ../dm.h $(
 	$(CLANG) -O1 -g -Wall -Wno-format -Wno-unused-function -Wno-unused-variable $(PN_ASIF) -DDM_TEST_THREAD_ENTER -DDM_TEST_CV_OLD_ORDER -I.. $(GINC) -o $@ t_peanuts_syncstress.c -lpthread -lm
 # t_peanuts_fontll: hle_fontll.c's font engines used by one thread at a time, as a Horizon core keeps them, with real threads and a fake engine: the race straight into
 # the engine first (the check that the test sees it), then the take-overs (no call beside another, a higher-priority thread's sequences on its own font, who waits for
-# whom by core and priority, a native wait and an exit giving the engine back, Finalize freeing its slot)
+# whom by core and priority, a native wait and an exit giving the engine back, Finalize freeing its record, 200 engines at once, a thread waiting for a Finalize)
 .PHONY: peanuts-fontll
 peanuts-fontll: $(B)/t_peanuts_fontll
 	$(B)/t_peanuts_fontll

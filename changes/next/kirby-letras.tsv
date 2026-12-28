@@ -1,0 +1,9 @@
+games	01004D300C5AE000
+area	juego
+kind	arreglo
+status	en prueba
+tier	todas
+es	Las partes del juego que usan muchos tipos de letra a la vez ya no deberían quedarse sin texto ni cerrarse.
+pt	As partes do jogo que usam muitos tipos de letra ao mesmo tempo não deveriam mais ficar sem texto nem fechar.
+en	Parts of the game that use many fonts at once should no longer lose their text or close.
+source	Peanuts Native #3887 (GPL-3.0)

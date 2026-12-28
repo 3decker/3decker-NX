@@ -33,9 +33,20 @@ static void flushed(img_m *im, int mode, int key) {   // a flush over a texture 
 static void cpu_write_after_gpu_over(img_m *im, uint64_t gpu_over, uint64_t up) {   // the prepare: a GPU write over its storage, then the CPU's
     if (im->tf && !vka_tf_reupload_ok(gpu_over, up)) { im->track = 0; im->tf = 0; }
 }
+static void single_texel(void) {   // Xenoblade Chronicles X renders its light meter into one texel it never uploads (Peanuts Native #3891)
+    unsigned meter = NVN_TEXTURE_FLAGS_IMAGE | NVN_TEXTURE_FLAGS_COMPRESSIBLE;
+    CHECK(vka_tf_wb_path(meter, 1, 1, 1, 0, 0, 1) == VKA_WB_TEXEL, "untracked meter not copied back");
+    CHECK(vka_tf_wb_path(meter, 1, 1, 1, 0, 1, 0) == VKA_WB_NONE, "a meter copied back in a game without it");
+    CHECK(vka_tf_wb_path(meter | NVN_TEXTURE_FLAGS_SPARSE, 1, 1, 1, 0, 1, 1) == VKA_WB_NONE, "sparse meter copied as contiguous");
+    CHECK(vka_tf_wb_path(meter, 1, 2, 1, 1, 1, 1) == VKA_WB_NONE, "a second row needs block-linear addressing");
+    CHECK(vka_tf_wb_path(0, 1, 1, 1, 1, 1, 0) == VKA_WB_MIPS, "a tracked texel lost the packer it had");
+    CHECK(vka_tf_wb_path(0, 260, 260, 9, 1, 1, 1) == VKA_WB_MIPS, "terrain mips lost their write-back");
+    CHECK(vka_tf_wb_path(0, 260, 260, 9, 1, 0, 1) == VKA_WB_NONE, "packing mips without push descriptors");
+}
 static int wb(const img_m *im) { return vka_tf_wb_tracked(im->track, im->tf, im->tf_key); }
 
 int main(void) {
+    single_texel();
     // modes: unset / 0 off, 1 on with keys in force, 2 on with keys ignored; out-of-range values clamp
     CHECK(vka_tf_mode(0) == 0 && vka_tf_mode(-3) == 0 && vka_tf_mode(1) == 1 && vka_tf_mode(2) == 2 && vka_tf_mode(7) == 2, "mode clamp");
     CHECK(vka_tf_key(0, 1) && vka_tf_key(1, 1) && !vka_tf_key(2, 1) && !vka_tf_key(0, 0), "a profile key is in force in modes 0 and 1 only");

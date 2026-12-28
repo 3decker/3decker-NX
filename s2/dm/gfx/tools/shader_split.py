@@ -3494,6 +3494,23 @@ def hcps_shaders(d, base, label):
     return out
 
 
+def hcps_slct_spans(d):
+    """SLCT byte ranges that belong to an HCPS container inside d: their offsets count from the container, so slct_shaders must not read them as standalone ones.
+    3DECKER-NX: ported from igawa6/peanuts-native e6ca1e3493 (zelkibuilds, GPL-3.0): Xenoblade Chronicles: Definitive Edition's loose .wimdo files stopped Prepare"""
+    if b'HCPS' not in d: return []
+    spans = []
+    for m in re.finditer(b'HCPS', d):
+        base = m.start()
+        if base + 72 > len(d) or struct.unpack_from('<I', d, base + 4)[0] not in (1000, 1010): continue
+        table, count = struct.unpack_from('<2I', d, base + 8)
+        so, sn, ko, kn, co, cn = struct.unpack_from('<6I', d, base + 24)
+        if not count or base + table + count * 8 > len(d): continue
+        if any(base + o + n > len(d) for o, n in ((so, sn), (ko, kn), (co, cn))): continue
+        s0 = struct.unpack_from('<I', d, base + table)[0]
+        if s0 + 72 <= sn and d[base + so + s0:base + so + s0 + 4] == b'SLCT': spans.append((base + so, base + so + sn))
+    return spans
+
+
 def slct_shaders(d, base, label):
     """A standalone SLCT has its control/code offsets relative to itself.
     Monolith embeds this form in main, without an HCPS header. Present those
@@ -3876,7 +3893,10 @@ def scan_blob(d, label, out, depth=0, left=None):
         if left is None: left = [NEST * max(len(d), sum(len(p) for _, p in parts))] * 2
         for nm, p in parts: scan_blob(p, f'{label}/{nm}', out, depth + 1, left)
         return
-    for m in re.finditer(b'SLCT\x03\x10\0\0', d): out.extend(slct_shaders(d, m.start(), label))
+    if b'SLCT\x03\x10\0\0' in d:
+        spans = [] if label.startswith('main') else hcps_slct_spans(d)   # main is read as before: every table was made from it so
+        for m in re.finditer(b'SLCT\x03\x10\0\0', d):
+            if not any(a <= m.start() < b for a, b in spans): out.extend(slct_shaders(d, m.start(), label))
     stored = len(d)   # what the member takes up in its archive
     if d[:4] == b'Yaz0':
         if left is not None:   # charged by its header before it is decoded

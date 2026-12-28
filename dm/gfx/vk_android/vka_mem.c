@@ -824,18 +824,19 @@ static void seg_free_defer_cb(void *arg) {
     if (d->mem) vk.vkFreeMemory(V.dev, d->mem, NULL);
     free(d);
 }
-// 3DECKER-NX begin: atomic give-back (DM_VK_GIVEBACK_ATOMIC=1; off by default). The give-back below maps fresh read-write zero pages over the range and then copies the
+// 3DECKER-NX begin: atomic give-back (DM_VK_GIVEBACK_ATOMIC; by default on for a game whose pools are given back on a worker, off for the others). The give-back below maps fresh read-write zero pages over the range and then copies the
 // non-zero pages back into them: between the two, another guest thread reading the range sees zeros (no fault, so the swap's fault hook does not hold it), and a write it
 // makes there is overwritten by the copy. Mario Kart 8 Deluxe crashed while a course loaded (reports #84, #133) on heap pointers that read as the start of the guest block
 // plus a few KB: a zeroed or stale value of that kind, suspected from this window (segments that grow past their pool cover guest data other threads use, see cover).
 // Atomic: the bytes go to the anonymous pages elsewhere as before (t), each run of one protection gets that protection there, and the runs are moved over the range one
 // mremap each (MREMAP_FIXED): every page of the range is either still the hole or reservation the free left (a thread that touches it faults and waits in the fault hook
 // until the swap ends) or the final page with its bytes and protection. Cost: no second copy (faster); a moved mapping keeps the page offset of where it was made, so it does
-// not merge with its neighbours and each give-back leaves its own map (until the range is placed again): past GB_ATOMIC_MAPS_PCT of vm.max_map_count the copy is used
+// not merge with its neighbours and each give-back leaves its own map (until the range is placed again): past GB_ATOMIC_MAPS_PCT of vm.max_map_count the copy is used.
+// On the worker (giveback_async) the game runs on during the copy, so the window is open on every give-back: Peanuts Native ce4a1060c5 (#4034, GPL-3.0) found the same there
 enum { GB_ATOMIC_MAPS_PCT = 60 };
 static int giveback_atomic(void) {
     static int v = -1;
-    if (v < 0) { v = VKA_ENV("DM_VK_GIVEBACK_ATOMIC", 0) != 0; if (v) VLOG("DM_VK_GIVEBACK_ATOMIC=1: pool give-backs move the pages with their bytes into place (mremap), so no thread sees the range as zeros meanwhile"); }
+    if (v < 0) { v = VKA_ENV("DM_VK_GIVEBACK_ATOMIC", VKA_ENV("DM_VK_GIVEBACK_ASYNC", DM_GAME_POOL_GIVEBACK_ASYNC) != 0) != 0; if (v) VLOG("DM_VK_GIVEBACK_ATOMIC: pool give-backs move the pages with their bytes into place (mremap), so no thread sees the range as zeros meanwhile"); }
     return v;
 }
 static int maps_crowded(void) { int n = atomic_load(&g_maps_n), mx = atomic_load(&g_maps_max); return n >= 0 && mx > 0 && (long)n * 100 >= (long)mx * GB_ATOMIC_MAPS_PCT; }

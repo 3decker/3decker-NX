@@ -357,6 +357,34 @@ The replay on Metal (`dm/gfx/nvn/nvn_mtl.m`) and the Vulkan and OpenGL layers. E
 - **Fix:** a sparse texture is bound as a view starting at its first level whose pages, and those of every smaller level, are all mapped (`sparse_view` in `nvn_mtl.m`). That samples exactly as a minimum LOD would; the view follows each upload.
 - **Found on:** [Monster Hunter Rise](../../dm/games/0100B04011742000/README.md).
 
+### A per-vertex block exceeds the combined clip and cull distance limit (Mali)
+
+- **Symptom:** Vulkan validation reports `VUID-RuntimeSpirv-maxCombinedClipAndCullDistances-00710` when a graphics pipeline is made on a device whose combined limit is 8.
+- **Cause:** the translator declares 8 clip distances and 1 cull distance in `gl_PerVertex`, and Vulkan counts the declarations even when no shader touches the cull member.
+- **Fix:** `vka_spv_trim_cull` (Peanuts Native 693a04ab40) takes the unused last member and its decorations out as a library module is read, in the Mali engine only (`DM_VK_MALI_TRIM_CULL=0` keeps it). The library file does not change. A shader that can use the member keeps it. The Adreno engines are left as they were: their drivers draw with the declaration, and every pipeline would be compiled once more.
+- **Check (open):** `test_mali_trim_cull.py`; not run on a phone here.
+
+### Sparse 3D textures uploaded whole (Android)
+
+- **Symptom:** (Android) stalls of a second or more at area transitions with the GPU idle; the log's `sparse texture serial` lines show hundreds of MiB through staging for a few MiB of pages mapped behind them.
+- **Cause:** `upload_sparse_parts` (`vka_tex.c`) uploaded a sparse 2D texture by bands but gave a 3D level one band, so each upload gathered, deswizzled and staged all of it (Metroid Prime 4's 768x768x736 light volumes: 414 and 207 MiB).
+- **Fix:** a 3D level's bands are one row of blocks of one layer of blocks (`nvn_deswizzle_bands3d`, `nvn_deswizzle_box`): only those with a mapped page are gathered, unchanged ones are left alone and the rest are zero texels. The Switch 2 engine has done so since 2026-12-05; Peanuts Native #3937 does it for Switch 1 games, and both engines for those have it now. `DM_VK_SPARSE3D_BANDS=0` is the path before.
+- **Check (open):** `t_tex` compares 166 bands with the whole level's; not run on a phone here.
+
+### Small buffer fills lost on Qualcomm's driver before 512.891 (Android)
+
+- **Symptom:** (Android, Qualcomm's own driver) a buffer the game clears keeps some of its old content: a stale value now and then in what a shader reads from it, right with Turnip.
+- **Cause:** the driver. 512.800.75 (Adreno 830) writes nothing for a `vkCmdFillBuffer` of less than 64 KiB whose offset in its buffer is a multiple of 64 KiB other than 0, as measured in Swap2 721e0c3c; 512.891.14 and 512.891.17 write them all. Versions before 512.800 were not measured there: they get the workaround too.
+- **Fix:** those fills are written with `vkCmdUpdateBuffer` on that driver (`vka_dev.c` `fill_install`, both hosts; `DM_VK_FILL_UPDATE=0` leaves the driver's fill). Games whose own Vulkan runs through the guest path are not covered.
+- **Check (open):** `t_android_auto` for the versions; not run on a phone here.
+
+### `nvnTextureViewCompare` compares the view overrides
+
+- **Symptom:** the log repeats `[RED] NVN unimplemented function called: nvnTextureViewCompare`, and the game rebuilds descriptors it could treat as unchanged.
+- **Cause:** the function had a name and no implementation for Switch 1 games: the stub answers 0, "different".
+- **Fix:** the levels, layers, format, target, depth-stencil mode and channel mapping of both views are compared (Peanuts Native #3888; the Switch 2 engine has its own).
+- **Check (open):** `test_texture_view_compare.py`; not run on a phone here. The game it was found on (SuperMarket Mess!) has no profile here.
+
 ### Sampler reduction (min / max)
 
 - **Cause:** a sampler built with `SamplerBuilderSetReductionFilter` (min / max) was averaged by the host. Metal 26 has the same thing (`MTLSamplerDescriptor.reductionMode`), but ignores it with a nearest or no mip filter.

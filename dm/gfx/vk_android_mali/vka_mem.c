@@ -22,6 +22,7 @@
 #include "../nvn/nvn_mtl.h"
 #include "../nvn/nvn_dirty.h"
 #include "vka_place.h"
+#include "../vk_android/vka_gbmove.h"   // 3DECKER-NX: DM_VK_GIVEBACK_ATOMIC
 #include "vka_lowram.h"   // Cherry: the profile's low_ram_place_part_mb (part_min), kept over Peanuts 0.2.0
 #include "vka_gmem.h"
 #include "../../host/dm.h"
@@ -867,6 +868,37 @@ static void seg_free_defer_cb(void *arg) {
     if (d->mem) vk.vkFreeMemory(V.dev, d->mem, NULL);
     free(d);
 }
+// 3DECKER-NX begin: atomic give-back (DM_VK_GIVEBACK_ATOMIC; by default on for a game whose pools are given back on a worker, off for the others). The give-back below maps fresh read-write zero pages over the range and then copies the
+// non-zero pages back into them: between the two, another guest thread reading the range sees zeros (no fault, so the swap's fault hook does not hold it), and a write it
+// makes there is overwritten by the copy. Mario Kart 8 Deluxe crashed while a course loaded (reports #84, #133) on heap pointers that read as the start of the guest block
+// plus a few KB: a zeroed or stale value of that kind, suspected from this window (segments that grow past their pool cover guest data other threads use, see cover).
+// Atomic: the bytes go to the anonymous pages elsewhere as before (t), each run of one protection gets that protection there, and the runs are moved over the range one
+// mremap each (MREMAP_FIXED): every page of the range is either still the hole or reservation the free left (a thread that touches it faults and waits in the fault hook
+// until the swap ends) or the final page with its bytes and protection. Cost: no second copy (faster); a moved mapping keeps the page offset of where it was made, so it does
+// not merge with its neighbours and each give-back leaves its own map (until the range is placed again): past GB_ATOMIC_MAPS_PCT of vm.max_map_count the copy is used.
+// On the worker (giveback_async) the game runs on during the copy, so the window is open on every give-back: Peanuts Native ce4a1060c5 (#4034, GPL-3.0) found the same there
+enum { GB_ATOMIC_MAPS_PCT = 60 };
+static int giveback_atomic(void) {
+    static int v = -1;
+    if (v < 0) { v = VKA_ENV("DM_VK_GIVEBACK_ATOMIC", VKA_ENV("DM_VK_GIVEBACK_ASYNC", DM_GAME_POOL_GIVEBACK_ASYNC) != 0) != 0; if (v) VLOG("DM_VK_GIVEBACK_ATOMIC: pool give-backs move the pages with their bytes into place (mremap), so no thread sees the range as zeros meanwhile"); }
+    return v;
+}
+static int maps_crowded(void) { int n = atomic_load(&g_maps_n), mx = atomic_load(&g_maps_max); return n >= 0 && mx > 0 && (long)n * 100 >= (long)mx * GB_ATOMIC_MAPS_PCT; }
+static int gb_map_fixed(uintptr_t a, size_t n) { return sw_mmap_fixed(a, n) == MAP_FAILED; }
+static void gb_protect(uintptr_t a, size_t n, int prot) { sw_mprotect(a, n, prot); }
+// The move (vka_gbmove.h) over the range's runs. 1 = t is in place (gone), 0 = the caller copies (t as it was)
+static int gb_move_in(uint8_t *t, uintptr_t lo, size_t n, const prun *pr, int npr) {
+    vkgb_piece pc[2 * MAXRUN + 2];
+    int np = vkgb_pieces(lo, lo + n, &pr[0].lo, &pr[0].hi, &pr[0].prot, npr, sizeof *pr, pc, (int)(sizeof pc / sizeof *pc));
+    if (!np) return 0;
+    static const vkgb_ops ops = {gb_map_fixed, gb_protect};
+    int partial = 0, err = 0, r = vkgb_move_in(t, lo, n, pc, np, &ops, &partial, &err);
+    if (!r || partial) g_sw_fail = 1;
+    if (partial) VRED_ONCE("giving back pool memory %#lx+%#zx: moving piece %d of %d into place failed (errno %d): it and the rest were mapped and copied", (unsigned long)lo, n, partial, np, err);
+    else if (!r) { static _Atomic int nl; if (atomic_fetch_add(&nl, 1) < 4) VRED("giving back pool memory %#lx+%#zx: the pages could not be moved into place (errno %d): copied", (unsigned long)lo, n, err); }
+    return r;
+}
+// 3DECKER-NX end
 static void unplace(const seg_t *sp) {
     seg_t s = *sp; size_t n = s.hi - s.lo;
     // Mali shadow/staging buffer path: no guest address was remapped, so there is nothing to swap back.
@@ -913,7 +945,9 @@ static void unplace(const seg_t *sp) {
     // PEANUTS end
     swap_begin(s.lo, s.hi);
     prot_readonly(pr, npr);
-    uint8_t *t = mmap(NULL, n, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    const int atom = giveback_atomic() && !maps_crowded();   // 3DECKER-NX: DM_VK_GIVEBACK_ATOMIC (gb_move_in; an exported alias too: the move replaces its map as the fixed map did): t is made like the guest block's pages (flags, name)
+    uint8_t *t = mmap(NULL, n, PROT_READ | PROT_WRITE, atom ? PLAT_GUEST_MAP : MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (atom && t != MAP_FAILED) plat_mem_name_guest(t, n);
     if (t != MAP_FAILED)
         for (int k = 0; k < npr; k++) {
             if (pr[k].prot < 0 || !(pr[k].prot & PROT_READ)) continue;
@@ -950,9 +984,12 @@ static void unplace(const seg_t *sp) {
     // reserved after an unmap with VK_MEMORY_UNMAP_RESERVE_BIT_EXT, as the extension specifies (the application owns the range from the unmap on), has no hole: the
     // mremap replaces that reservation. DM_VK_UNPLACE_REMAP is the experiment for a driver that does not (not yet tried on the phone)
     if (!s.fd_alias && t != MAP_FAILED) sw_hole_check(s.lo, n, waited && !elsewhere, "giving back pool memory");
+    int moved = 0;   // 3DECKER-NX: gb_move_in put the protections back too
     if (t == MAP_FAILED) {
         VRED_ONCE("giving back pool memory %#lx+%#zx: no anonymous pages with its bytes: they are lost", (unsigned long)s.lo, n);
         sw_mmap_fixed(s.lo, n);
+    } else if (atom && gb_move_in(t, s.lo, n, pr, npr)) {   // 3DECKER-NX: the pages moved into place with their bytes and protections (t is gone)
+        moved = 1;
     } else {
         void *dst = sw_mmap_fixed(s.lo, n);
         if (dst == MAP_FAILED) {
@@ -978,7 +1015,7 @@ static void unplace(const seg_t *sp) {
             sw_mmap_fixed(s.lo, n);
         } else { static int nl; if (!nl++) VLOG("DM_VK_UNPLACE_REMAP: pool memory %#lx+%#zx freed after the anonymous pages moved in, and the range stayed mapped", (unsigned long)s.lo, n); }
     }
-    for (int k = 0; k < npr; k++) if (pr[k].prot >= 0 && pr[k].prot != (PROT_READ | PROT_WRITE)) sw_mprotect(pr[k].lo, pr[k].hi - pr[k].lo, pr[k].prot);
+    for (int k = 0; k < npr && !moved; k++) if (pr[k].prot >= 0 && pr[k].prot != (PROT_READ | PROT_WRITE)) sw_mprotect(pr[k].lo, pr[k].hi - pr[k].lo, pr[k].prot);   // 3DECKER-NX: !moved
     swap_end_ok(t != MAP_FAILED && exact);   // (marked as well when a call failed, e.g. the mremap and its fallback map)
     swap_end();
     // PEANUTS begin: release dirty-page hold after swap_end and log any hole-read warning outside the hold (#1444)
@@ -995,10 +1032,12 @@ static void unplace(const seg_t *sp) {
     uint64_t unp_nz = atomic_fetch_add(&g_unp_nz, nz_cnt) + nz_cnt;
     uint64_t unp_dt = mono_ns() - unp_t0;
     uint64_t unp_ns = atomic_fetch_add(&g_unp_ns, unp_dt) + unp_dt;
+    static _Atomic uint64_t g_unp_mv; uint64_t unp_mv = moved ? atomic_fetch_add(&g_unp_mv, 1) + 1 : atomic_load(&g_unp_mv);   // 3DECKER-NX: DM_VK_GIVEBACK_ATOMIC's moves
     if (unp_n <= 4 || !(unp_n & 31))
-        VLOG("placed memory: %llu give-backs: %.1f MiB non-zero of %.1f MiB (%.0f%% skipped), %.0f ms",
+        VLOG("placed memory: %llu give-backs: %.1f MiB non-zero of %.1f MiB (%.0f%% skipped), %.0f ms%s",
              (unsigned long long)unp_n, unp_nz / 256.0, unp_pg / 256.0,
-             unp_pg ? 100.0 * (double)(unp_pg - unp_nz) / (double)unp_pg : 0.0, unp_ns / 1e6);
+             unp_pg ? 100.0 * (double)(unp_pg - unp_nz) / (double)unp_pg : 0.0, unp_ns / 1e6,
+             giveback_atomic() ? (unp_mv == unp_n ? "; all moved into place (DM_VK_GIVEBACK_ATOMIC)" : "; some copied, not moved (DM_VK_GIVEBACK_ATOMIC: map count or a failed move)") : "");
     // PEANUTS end
     free(hpr);   // PEANUTS
     uint64_t left = vka_mem_placed_bytes(NULL);
