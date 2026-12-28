@@ -131,7 +131,7 @@ uint8_t *dm_module_base(const char *name, uint64_t *size) {   // a loaded module
     return NULL;
 }
 typedef struct { uint64_t ret; int kind, arg; uint64_t orig; } gate_t;
-#define GATE_BITS 15                     // 32768 slots, gate count ≤ 8192, load factor ≤ 1/4 (spin wait gates: Tears of the Kingdom's main has 843)
+#define GATE_BITS 16                     // 65536 slots, gate count ≤ 16384, load factor ≤ 1/4 (spin wait gates: Tears of the Kingdom's main has 843; 3DECKER-NX: Assassin's Creed III Remastered's modules and NROs have 12,565)
 static gate_t g_gate[1u << GATE_BITS];
 static int g_ngate;
 static inline unsigned gate_h(uint64_t a) { return (unsigned)(((a >> 2) * 0x9E3779B97F4A7C15ull) >> (64 - GATE_BITS)); }
