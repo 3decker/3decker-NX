@@ -6100,6 +6100,12 @@ def split_once():   # PEANUTS: was main(); its outputs are written by save
         name = os.path.basename(os.path.normpath(romfs))
         tag = 'aoc/' + (given or (name.removesuffix('.img') if is_image(romfs) else name))
         files += sorted(((os.path.join(dp, f), tag + '/' + posix_rel(os.path.join(dp, f), romfs)) for dp, _, fs in os.walk(romfs) for f in fs), key=lambda t: t[1])   # by the '/' path: the same order on every system
+        # an add-on's own version 1 shader code archives, decoded as the game's above (uepak.v1_archives; igawa6/peanuts-native #3498, Connor Tapp, GPL-3.0-or-later): The Outer
+        # Worlds' story add-ons each carry one (ShaderArchive-Gorgon-GLSL_SWITCH.ushaderbytecode in Gorgonpakchunk0-Switch.pak), and ue_legacy_jobs leaves archived paks out
+        found = LastShaders([])
+        for nm, b in uepak.v1_archives(romfs, mains=main_v): found += ue_shaders(b, f'/ue_shaders/{tag}/{nm}')
+        if found.uniq: results.append(('main', found.uniq, var_pairs(found), {})); ue_archived = True
+        b = None
     zdicts = {k: v for r in romfs_v + dlc_v for k, v in zs_dicts(r).items()}   # Tears of the Kingdom's zstd dictionaries (zs_dicts)
     J = int(os.environ.get('J', '8'))
     rd = os.environ.get('DM_SPLIT_RESUME')   # the phone's split (PackService): kept results from a stopped run

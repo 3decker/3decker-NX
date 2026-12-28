@@ -145,6 +145,8 @@ else:
 #     ("Frame step in whole vsyncs" below: here / emit / site / put, no state page) with ctx.base, the function's start, and ctx.others[label], the start of each of the rule's
 #     others = {label: {size, fingerprints}} or None (a red line) when it does not match exactly once. Rules are one patch's implementations (one name)
 #   CAPABILITIES = {build ID: (name,...)}: verified main-build features exposed by fixups metadata to the launcher
+#   JUMP_TABLES = {build ID: {offset of the br x18: (table offset, [targets])}} (patches.py only): the targets of a jump table no form and no proof reads, checked against the table's own
+#     bytes (registered_jump_table); it is asked last, so a table the rewriter reads by itself keeps what it read
 #   VARIANT_CUTS = {variant: {build ID: [cuts as in CUTS]}}: an optional variant of the game (a native 4:3 mod: variant '43'), added to the build's CUTS only when
 #     DM_PATCH_VARIANT names it. pack_android.py rewrites each module of a game.tsv `variant` row a second time with it into <pack>/<variant>/; the host loads
 #     those modules from there with DM_PATCH_VARIANT=<variant> (loader.c), the launcher's Game settings › Aspect ratio
@@ -165,7 +167,7 @@ patch_paths = {}
 for path in PATCH_FILES: patch_paths.setdefault(os.path.realpath(path), path)   # repeated roots and symlinks name the same file, not competing build claims
 PATCH_FILES = list(patch_paths.values())
 def load_patches():
-    tables, where = {'CUTS': {}, 'OBS': {}, 'FRAME_STEP': {}, 'MATCH_CUTS': {}, 'MATCH_STUBS': {}, 'SDK_MATCH_CUTS': {}, 'CAPABILITIES': {}, 'VARIANT_CUTS': {}, 'RULES': {}, 'RULE_COUNTS': {}}, {}
+    tables, where = {'CUTS': {}, 'OBS': {}, 'FRAME_STEP': {}, 'MATCH_CUTS': {}, 'MATCH_STUBS': {}, 'SDK_MATCH_CUTS': {}, 'CAPABILITIES': {}, 'JUMP_TABLES': {}, 'VARIANT_CUTS': {}, 'RULES': {}, 'RULE_COUNTS': {}}, {}
     for n, path in enumerate(PATCH_FILES):
         if os.path.basename(path) == 'patches.tsv':   # data rows (nso_match.py read_patch_table: validated against the profile's game.tsv beside it)
             from nso_match import read_patch_table
@@ -1007,7 +1009,7 @@ CODE_RANGES = list(zip([0] + [e for _, e in DATA_BLOCKS], [s for s, _ in DATA_BL
 # Only a module with GAP needs one; any other module's branches all reach, so its output is unchanged
 import bisect
 REACH = (1 << 27) - 4
-_holes, _hops = None, {}
+_holes, _loose, _hops = None, None, {}
 def hop_holes():
     """The padding words that may hold a hop, in address order (the text as the file has it)"""
     out, data = [], [(s, e) for s, e in DATA_BLOCKS]
@@ -1021,15 +1023,42 @@ def hop_holes():
         if any(a < s and k < b for a, b in data): continue
         out.extend(range(k, s, 4))
     return out
+def loose_holes():
+    """3DECKER-NX: more words for hops, only where hop_holes has none in reach: nops after a ret, b or br, whatever function starts after them (a main whose functions have no unwind entry each). The last nop
+    of a run is left out (a function of IL2CPP's may begin with one), and so is one that a direct branch, an adr or a pointer in the data names. After shirai91/nx2android's find_relay_slots
+    (nxnative folder, #418, Joshua Buchanan; MIT), which Another Eden Begins' main (187 MB of text) ran with"""
+    tops = ORIG_TEXT[3::4]; out = []
+    for m in re.finditer(rb'(?:\x1f\x20\x03\xd5){2,}', ORIG_TEXT):
+        s, e = m.span()
+        if s & 3 or s < 4: continue   # (a run found out of step is no run of instructions)
+        p = struct.unpack_from('<I', ORIG_TEXT, s - 4)[0]
+        if p & 0xFC000000 == 0x14000000 or p & 0xFFFFFC1F in (0xD61F0000, 0xD65F0000): out.extend(range(s, e - 4, 4))
+    cand = set(out) - {a for s, e in DATA_BLOCKS for a in range(s, e, 4)}; named = set()
+    sx = lambda v, bits: v - (1 << bits) if v >> (bits - 1) else v
+    for k in re.finditer(rb'[\x10\x14-\x17\x30\x34-\x37\x50\x54\x70\x94-\x97\xb4-\xb7]', tops):
+        at = 4 * k.start(); x = struct.unpack_from('<I', ORIG_TEXT, at)[0]
+        if x & 0x7C000000 == 0x14000000: t = at + 4 * sx(x & 0x3FFFFFF, 26)
+        elif x & 0x7E000000 == 0x36000000: t = at + 4 * sx(x >> 5 & 0x3FFF, 14)
+        elif x & 0x1F000000 == 0x10000000: t = at + sx((x >> 5 & 0x7FFFF) << 2 | x >> 29 & 3, 21)
+        else: t = at + 4 * sx(x >> 5 & 0x7FFFF, 19)
+        named.add(t)
+    n = (len(IMG) - RO_OFF) // 8
+    named.update(v for v in struct.unpack_from(f'<{n}Q', IMG, RO_OFF) if v < TEXT_END)   # pointers in place, and the relocations' own addends
+    return sorted(cand - named)
 def reach_via(frm, to):
     """to when a b at frm reaches it, else a hop that does (and that reaches to)"""
-    global _holes
+    global _holes, _loose
     if -REACH - 4 <= to - frm <= REACH: return to
     for h in _hops.get(to, ()):
         if abs(h - frm) <= REACH: return h
     if _holes is None: _holes = hop_holes()
     lo, hi = max(frm, to) - REACH, min(frm, to) + REACH
     i = bisect.bisect_left(_holes, lo)
+    if _loose is None and not (i < len(_holes) and _holes[i] <= hi):   # 3DECKER-NX: the rewrite stopped here before
+        used = {h for v in _hops.values() for h in v}
+        _loose = [h for h in loose_holes() if h not in used]
+        _holes = sorted({*_holes, *_loose}); i = bisect.bisect_left(_holes, lo)
+        print(f'{NAME}: {len(_loose)} more padding words for hops (loose_holes)', flush=True)
     assert i < len(_holes) and _holes[i] <= hi, f'no padding word for a hop from {frm:#x} to {to:#x} (between {lo:#x} and {hi:#x})'
     h = _holes.pop(i)
     assert IMG[h:h + 4] == ORIG_TEXT[h:h + 4], f'hop {h:#x} was written by something else'
@@ -1504,10 +1533,14 @@ def check_before_copy(insl, ctx, ld, idx, rb=None):   # PEANUTS(upstream-candida
         return p.mnemonic == 'add' and re.fullmatch(rf'{rb}, {rb}, #(0x[0-9a-f]+|\d+)', p.op_str)
     while b_idx >= 1 and rb and table_base(ctx[b_idx]):
         b_idx -= 1
-    if b_idx < 1 or ctx[b_idx].mnemonic != 'b.hi' or ctx[b_idx - 1].mnemonic != 'cmp': return None
-    m = re.fullmatch(r'(w\d+), #(0x[0-9a-f]+|\d+)', ctx[b_idx - 1].op_str)
+    if b_idx < 1 or ctx[b_idx].mnemonic != 'b.hi': return None
+    # 3DECKER-NX: the scheduler may put a plain store between the cmp and its b.hi (Atelier Escha & Logy DX main+0x18f114: cmp w3,#7; str w3,[x18,x11]; b.hi; ldrsw x18,[x17,x12,lsl #2]). It writes
+    # no register and no flags, so the b.hi still tests the cmp; a store that writes its base back is refused. From shirai91/nx2android's nxnative folder (#926, rospec14; MIT)
+    c = b_idx - 1
+    while c > 0 and ctx[c].mnemonic in ('str', 'strb', 'strh', 'stur', 'stp') and not ctx[c].regs_access()[1]: c -= 1
+    m = re.fullmatch(r'(w\d+), #(0x[0-9a-f]+|\d+)', ctx[c].op_str) if ctx[c].mnemonic == 'cmp' else None
     if not m: return None
-    src, kl = m.group(1), insl.index(ctx[b_idx - 1])
+    src, kl = m.group(1), insl.index(ctx[c])
     def writes(p):   # capstone lists a compare's first operand as written (cmp w18,#4 at main+0x2dd8c30); it only sets the flags
         return set() if p.mnemonic in ('cmp', 'cmn', 'tst') else {'w' + p.reg_name(r)[1:] for r in p.regs_access()[1]}
     for q in range(kl - 1, -1, -1):
@@ -1518,7 +1551,7 @@ def check_before_copy(insl, ctx, ld, idx, rb=None):   # PEANUTS(upstream-candida
         if mm and mm.group(1) in idx and mm.group(2) == src: break
         if writes(p) & (idx | {src}): return None
     else: return None
-    return ctx[b_idx - 1]
+    return ctx[c]
     # PEANUTS end
 def jump_offsets(insl, j, copy_first=False, far_base=False, forward_base=False):
     """The br x18 is preceded by the offset-table form (Engage main+0x12eec94): cmp w18,#N; b.hi; ldrsw x18,[xB,x18,lsl #2]; add x18,x18,xB.
@@ -2343,6 +2376,15 @@ class Tracked(dict):
 # PEANUTS(upstream-candidate): actual unwind extents for the scheduled resolver.
 scheduled_bounds = None
 
+def registered_jump_table(tables, address, image, ro, fa, fb):
+    """The targets of a dispatch a profile registers (JUMP_TABLES: a table of signed offsets from its own start), or None unless the table lies in the read-only segment, its entries are the
+    registered targets and all of them are instructions of the function [fa, fb). After igawa6/peanuts-native #1027 (codetz7; GPL-3.0-or-later), for MY HERO ONE'S JUSTICE 2 main+0x1c58cac"""
+    if address not in tables: return None
+    base, want = tables[address]; end = base + 4 * len(want)
+    if not want or not ro[0] <= base <= end <= min(ro[0] + ro[1], len(image)): return None
+    got = [base + v for v in struct.unpack_from(f'<{len(want)}i', image, base)]
+    return got if got == list(want) and all(fa <= t < fb and t % 4 == 0 for t in got) else None
+
 def analyse_fn(fa, fb):
     """One function's windows (addresses), retry blocks ([(addresses, fall-through)] pairs), retry block interiors, tail call br, jump tables [(br, entry)] in order, and
     whether it read the tables of other functions (a worker only)"""
@@ -2401,6 +2443,7 @@ def analyse_fn(fa, fb):
                         proved = jump_prove.prove(IMG, CODE_RANGES, insl, fa, fb, (fa, fb) == func_of(fa) and fa in starts)
                     tgt = proved[0].get(ins.address)
                     if tgt: guarded[ins.address] = (fa, fb, tgt); print(f'jump table {ins.address:x}: {len(tgt)} entries, proved over the function (jump_prove.py)')
+                if not tgt: tgt = registered_jump_table(PATCHES['JUMP_TABLES'].get(BUILD_ID, {}), ins.address, IMG, MOD.segments[1], *func_of(ins.address))   # 3DECKER-NX: read by a person, the profile's
                 assert tgt, f'jump table {ins.address:x} ({proved[1].get(ins.address, "not a dispatch")})'
                 tabjumps[ins.address] = tgt; continue
             jumps[ins.address] = (base, width)

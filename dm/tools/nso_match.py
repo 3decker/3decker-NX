@@ -788,7 +788,7 @@ def load_patch_file(path):
 
 
 _LOADS = []
-PATCH_KINDS = ('CUTS', 'OBS', 'FRAME_STEP', 'CAPABILITIES', 'VARIANT_CUTS', 'MATCH_CUTS', 'MATCH_STUBS', 'BINDING')   # what a patch file may define
+PATCH_KINDS = ('CUTS', 'OBS', 'FRAME_STEP', 'CAPABILITIES', 'VARIANT_CUTS', 'MATCH_CUTS', 'MATCH_STUBS', 'JUMP_TABLES', 'BINDING')   # what a patch file may define
 
 
 def registered_cuts(build_id):

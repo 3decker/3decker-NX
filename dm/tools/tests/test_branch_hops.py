@@ -14,7 +14,7 @@ sys.path.insert(0, str(TOOLS))
 from nso_asm import B, NOP  # noqa: E402
 
 RET, BRK = 0xD65F03C0, 0xD4200000
-NAMES = {'REACH', '_holes', '_hops', 'hop_holes', 'reach_via', 'BX'}
+NAMES = {'REACH', '_holes', '_loose', '_hops', 'hop_holes', 'reach_via', 'BX'}
 
 
 def rewriter(text, starts, data=()):
@@ -28,7 +28,7 @@ def rewriter(text, starts, data=()):
     assert self_check == {'hop_holes', 'reach_via', 'BX'} and len(body) == 5, self_check
     stats = {}
     ns = {'struct': struct, 'bisect': bisect, 'B': B, 'ORIG_TEXT': bytes(text), 'IMG': bytearray(text), 'starts': sorted(starts),
-          'DATA_BLOCKS': list(data), 'stat': lambda k: stats.__setitem__(k, stats.get(k, 0) + 1), 'stats': stats}
+          'DATA_BLOCKS': list(data), 'NAME': 'main', 'loose_holes': list, 'stat': lambda k: stats.__setitem__(k, stats.get(k, 0) + 1), 'stats': stats}
     exec(compile(ast.Module(body=body, type_ignores=[]), 'patch_nso.py', 'exec'), ns)
     return ns
 
