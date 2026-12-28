@@ -6426,3 +6426,20 @@ The drivers the app can install are not for this GPU, and no other APK is known 
 This GPU driver cannot draw Switch games	Este driver de GPU não consegue desenhar jogos de Switch
 This phone cannot draw Switch games yet	Este celular ainda não consegue desenhar jogos de Switch
 No shader was found, and {} of the {} this app knows come from files that {} has, the first {}.\nLog: {}	Nenhum shader foi encontrado, e {} dos {} que este app conhece vêm de arquivos que {} tem; o primeiro, {}.\nRegistro: {}
+# The second screen's guide and magnifier, and GameCube and Wii's buttons there
+Magnifier	Lupa
+Choose a guide	Escolher um guia
+Another guide	Outro guia
+Previous page	Página anterior
+Next page	Próxima página
+Opening…	Abrindo…
+Choose a PDF, a text file or a picture from this device. Save the game first: Android may close it while you choose.	Escolha um PDF, um arquivo de texto ou uma imagem deste aparelho. Salve o jogo antes: o Android pode fechá-lo enquanto você escolhe.
+This file could not be opened. Choose it again, or another one.	Não foi possível abrir este arquivo. Escolha-o de novo, ou escolha outro.
+This page could not be shown.	Não foi possível mostrar esta página.
+Draw a box with your finger over the part you want larger.	Desenhe com o dedo um quadro sobre a parte que você quer ver maior.
+Choose another part	Escolher outra parte
+Quick save	Salvamento rápido
+Quick load	Carregamento rápido
+Tap again to load	Toque de novo para carregar
+There is no quick save yet.	Ainda não há um salvamento rápido.
+Save states are off: turn them on in this emulator's settings.	Os estados salvos estão desativados: ative-os nas configurações deste emulador.

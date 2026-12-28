@@ -4289,6 +4289,40 @@
  },
  "entries": [
   {
+   "id": "1.9.4-segunda-pantalla-guia-lupa",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En portátiles de dos pantallas, los botones de la segunda pantalla traen dos páginas más: Guía muestra un PDF, un texto o una imagen que eliges de tu dispositivo y recuerda la página de cada juego, y Lupa muestra más grande la parte de la imagen que marques con el dedo, como un mapa. Se activa en el menú de pausa: Botones en la segunda pantalla. No está probado.",
+    "pt": "Em portáteis de duas telas, os botões da segunda tela ganham mais duas páginas: Guia mostra um PDF, um texto ou uma imagem que você escolhe do seu aparelho e lembra a página de cada jogo, e Lupa mostra maior a parte da imagem que você marcar com o dedo, como um mapa. Ative no menu de pausa: Botões na segunda tela. Não foi testado.",
+    "en": "On two-screen handhelds, the second screen's buttons have two more pages: Guide shows a PDF, a text or a picture you choose from your device and remembers the page for each game, and Magnifier shows larger the part of the picture you mark with your finger, such as a map. Turn it on in the pause menu: Buttons on the second screen. Not tested."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "1.9.4-segunda-pantalla-gamecube-wii",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En portátiles de dos pantallas, los juegos de GameCube y Wii pueden mostrar en la segunda pantalla guardado rápido, carga rápida, avance rápido, menú, guía y lupa. Se activa en el menú del juego: Botones en la segunda pantalla. No está probado.",
+    "pt": "Em portáteis de duas telas, os jogos de GameCube e Wii podem mostrar na segunda tela salvamento rápido, carregamento rápido, avanço rápido, menu, guia e lupa. Ative no menu do jogo: Botões na segunda tela. Não foi testado.",
+    "en": "On two-screen handhelds, GameCube and Wii games can show quick save, quick load, fast forward, menu, guide and magnifier on the second screen. Turn it on in the in-game menu: Buttons on the second screen. Not tested."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "1.9.4-perfiles-193",
    "version": "1.9.4",
    "date": "-",

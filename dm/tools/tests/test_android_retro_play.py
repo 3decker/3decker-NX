@@ -68,7 +68,7 @@ class Screens(unittest.TestCase):
     def test_buttons_on_the_second_screen(self):
         """RetroPanel: off until the player asks, only on the device's own second screen, never the focus, and closed with the game's screen"""
         t = read('gba/' + PKG + '/RetroPanel.java')
-        for w in ('getBoolean("panel", false)', 'Display d = EmuScreens.second(a);', 'EmuScreens.window(getWindow());', 'onStop(LifecycleOwner o) { close(); }', 'if (host.playing())', 'GuardCover.of('):
+        for w in ('getBoolean("panel", false)', 'onStop(LifecycleOwner o) { close(); }', 'boolean playing() { return host.playing(); }', 'SecondWindow.open(a, game,'):   # the window: test_android_second_window.py
             self.assertIn(w, t)
         for f in SCREENS:
             s = read(f)

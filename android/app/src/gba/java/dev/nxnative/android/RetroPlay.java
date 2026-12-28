@@ -379,6 +379,10 @@ final class RetroPlay {
         slots(save);
     }
 
+    /** For the second screen's pages (SecondWindow): the game's view, null while there is none, and its name in the settings */
+    android.view.SurfaceView picture() { return view; }
+    String key() { return console + "/" + name; }
+
     private File slot(int n) { return RetroState.slot(states, name, n); }
 
     /** The slots, each with its picture and date; to load, the automatic state too */
