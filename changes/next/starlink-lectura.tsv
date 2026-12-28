@@ -1,0 +1,10 @@
+games	01002CC003FE6000
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	No se podía preparar: la app no sabía leer la forma en que guarda sus gráficos. Ahora la lee. Falta probarlo con el juego.
+pt	Não dava para preparar: o app não sabia ler a forma como ele guarda os gráficos. Agora lê. Falta testar com o jogo.
+en	It could not be prepared: the app could not read the way it stores its graphics. It now reads it. Not tested with the game yet.
+reports	
+source	dm/gfx/tools/snowlz4.py

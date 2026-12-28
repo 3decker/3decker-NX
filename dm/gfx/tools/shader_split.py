@@ -63,6 +63,7 @@
 #   · PKH / KPKy (Shift, GOD EATER 3): BNSH in the KPKy containers of its .pk archives, see ssr_pkh.py   3DECKER-NX
 #   · shadercache.nx (Blind Squirrel, BioShock Remastered and BioShock 2 Remastered): NVN records in zlib blocks, see ssr_shadercache.py   3DECKER-NX
 #   · SHARC v11 (GIANTS Engine, Farming Simulator 26): a GLSLC output per LZMA member, see ssr_sharc.py   3DECKER-NX
+#   · BERG version 23 (Snowdrop, Starlink: Battle for Atlas): cache files in raw LZ4 blocks, see snowlz4.py   3DECKER-NX
 #   · CIVBSF libraries (Firaxis, Civilization VI and VII), see ssr_civbsf.py; HGPAK archives (Hello Games, No Man's Sky), see ssr_hgpak.py   3DECKER-NX
 # The readers of a whole file by its magic (archives and containers, most of the list above) are shader_readers.py's, one ssr_<name>.py each: a new one is a file of its own
 # Code area: 0x30 header + (graphics) 0x50 SPH + instructions; header magic 0x12345678 for graphics, 0x12345679 for compute. The control section starts with 0x98761234, +0x704 = code area length,
