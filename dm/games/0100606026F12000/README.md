@@ -6,7 +6,7 @@ Update 1.0.1 (v65536) over the base game, SDK 20.5.17. Square Enix, Unreal Engin
 
 ## Status
 
-1.0.2 runs on an AYN Thor (Android, Turnip): the brightness screen, the title, a new game (Normal), the opening, the first field (Battlefield) with its autosave and Continue from that save, at about 56 fps docked with the default 60 cap. The app closed once in the field on 3decker-NX 1.8.5; the change against it is in [The empty pixel shader](#the-empty-pixel-shader).
+1.0.2 runs on an AYN Thor (Android, Turnip): the brightness screen, the title, a new game (Normal), the opening, the first field (Battlefield) with its autosave and Continue from that save, at about 56 fps docked with the default 60 cap. One run was played on for 12 minutes past Continue: the walk north, the first two battles won, the scene between them and the start of the third. The app closed once in the field on 3decker-NX 1.8.5; the change against it is in [The empty pixel shader](#the-empty-pixel-shader).
 
 1.0.1 was brought up on the Mac: the first-boot brightness screen, the title, a new game (Normal difficulty), the opening cutscene, the first field (Battlefield) with its autosave, Continue from that save, and the first two battles, at 60 fps with no red line apart from one moment of the new game's load (see [Open](#open)). Playable on an iPhone.
 
@@ -16,13 +16,13 @@ Update 1.0.1 (v65536) over the base game, SDK 20.5.17. Square Enix, Unreal Engin
 
 | Driver | Result |
 |---|---|
-| Turnip T31v2 (Mesa 27.0.0-devel `4679de8e41`) | ran, with no crash in the starts so far |
+| Turnip T31v2 (Mesa 27.0.0-devel `4679de8e41`) | 76 starts, about two hours in all, no crash: 60 repeated starts of about 64 s that each reached the field, 12 starts of the tables below, one new game from the brightness screen, one short run, one of 13 minutes left on a battle's tutorial page and one of 13 minutes played. In the played run: 57.8, 56.9, 55.5 and 55.3 fps over a minute each at 90, 270, 450 and 630 s (median 16.9 ms, worst 118 ms), 3.3 GB of memory rising to 3.6 GB (1.9 GB of it graphics), the phone's sensor at 76° and its CPU limit down to between 20 and 40 % in the second half |
 
 Frame times in the first field, standing and walking, 55 to 60 s a cap, taken from the screen's own frame times (refresh 120 Hz):
 
 | Cap | Average | Median | p95 | Slowest 1 % | Worst |
 |---|---|---|---|---|---|
-| 60 (default) | 55.8 fps | 16.9 ms | 25.4 ms | 47.5 ms | 85 ms |
+| 60 (default) | 55.8 and 55.7 fps | 16.9 ms | 25.4 ms | 47.5 and 50.2 ms | 85 and 93 ms |
 | 30 | 29.9 fps | 33.5 ms | 33.5 ms | 33.5 ms | 34 ms |
 | 120 | 64.3 fps | 16.9 ms | 25.4 ms | 26.5 ms | 34 ms |
 | 90 | 62.4 fps | 16.9 ms | 25.4 ms | 27.1 ms | 34 ms |
@@ -30,7 +30,7 @@ Frame times in the first field, standing and walking, 55 to 60 s a cap, taken fr
 | 40 | 39.4 fps | 25.4 ms | 33.8 ms | 33.8 ms | 34 ms |
 | 20 | 19.7 fps | 50.7 ms | 59.2 ms | 59.2 ms | 59 ms |
 
-The 60 row is the first run of the set, while its last pipelines were still being made. The game keeps its speed at every cap: from the same save, the same 3 s walk ends on the same spot in all seven. The opening ran at 45 to 48 fps.
+The game keeps its speed at every cap: from the same save, the same 3 s walk ends on the same spot in all seven. The opening ran at 45 to 48 fps.
 
 ## Builds
 
@@ -96,6 +96,7 @@ The 60 row is the first run of the set, while its last pipelines were still bein
 - **Cause:** the engine keeps the shaders of a pipeline in an entry that several threads draw from, and fills it on first use. `main+0x15d43c4` stores the pixel shader (`+0x10`), the geometry shader (`+0x20`) and last the vertex shader (`+0x8`), all with plain stores, and takes a vertex shader that is there as "the entry is filled". Arm lets another core see the last store first, so a thread that uses the entry while another fills it can read a vertex shader and no pixel shader. The two are in different 64-byte cache lines in one of four entries of one kind (`0x90` bytes each) and one of eight of the other (`0x98`), which is where it showed most.
 - **Checked on the phone's cores** with a small program that does the same stores and loads in the same order (no game code; two cores of the Thor's Snapdragon 8 Gen 2, seven settings of 10 million fills each): the pixel shader was missing at the first look up to 712,027 times in 10 million, and 10 times in 10 million in the plainest setting. With the change below: 0 in 70 million.
 - **Change:** one branch in [`patches.tsv`](patches.tsv): every call looks the shaders up again, with the ordered loads (`ldar`) of a first use, and reads its own stores back.
+- **On the game:** 76 starts and about two hours with the change, no crash. At one crash in about 60 starts, 76 clean ones would still come up about once in four times with no change at all; about 180 are needed to say it with 95 % confidence.
 - **What this does not show:** the crash was seen once and never again, so no run of the game proves the cause. Another reading, the table of entries growing while a draw still points into it, fits the log less well and is not ruled out; the change does not cover it.
 - The code is the engine's, so 1.0.1 and other Unreal Engine 5 games may have the same gap. 1.0.1 has no such row: its `main` was not at hand to find the address in.
 - The rewriter's ordering of exclusive loads and stores ([threads.md](../../../peanuts-docs/reference/threads.md)) does not reach it: these are plain loads and stores.
@@ -136,6 +137,13 @@ General host changes first needed here; each applies to every game:
 
 The owner prefers the [matching FPSLocker Warehouse config](https://github.com/masagrator/FPSLocker-Warehouse/blob/v4/SaltySD/plugins/FPSLocker/patches/0100606026F12000/84E182F72EE1DA4F.yaml). Reviewed `fpslocker` rows in game.tsv now apply that config's memory writes for this exact main build on Android: r.VSync off, t.MaxFPS follows the selected cap, and the dynamic-resolution frame budget follows it where the config specifies one. The generic host's [restricted evaluator](../../../peanuts-docs/reference/frame-rate.md#reviewed-fpslocker-warehouse-memory-writes-on-android) takes precedence over its legacy UE limiter writes. No executable patch or shader rebuild is needed.
 
-**1.0.2 (2026-12-28)** has rows of its own, from the Warehouse's file for its build ([54DAC9BA1D9EF3A6.yaml](https://github.com/masagrator/FPSLocker-Warehouse/blob/v4/SaltySD/plugins/FPSLocker/patches/0100606026F12000/54DAC9BA1D9EF3A6.yaml)). Each address was checked against this `main`: it is the value the console variable of that name points to (`r.DynamicRes.FrameTimeBudget`, `r.VSync`, `t.MaxFPS`). Until then the log said `main build does not match; no memory writes applied` on 1.0.2. The caps held all the same, by the host's own limiter, but the game kept choosing its resolution for a longer frame. With the rows, at the 60 cap in the first field, docked: @@AB@@ At the 40 cap nothing changes (39.4 fps with and without).
+**1.0.2 (2026-12-28)** has rows of its own, from the Warehouse's file for its build ([54DAC9BA1D9EF3A6.yaml](https://github.com/masagrator/FPSLocker-Warehouse/blob/v4/SaltySD/plugins/FPSLocker/patches/0100606026F12000/54DAC9BA1D9EF3A6.yaml)). Each address was checked against this `main`: it is the value the console variable of that name points to (`r.DynamicRes.FrameTimeBudget`, `r.VSync`, `t.MaxFPS`). Until then the log said `main build does not match; no memory writes applied` on 1.0.2. The caps held all the same, by the host's own limiter, but the game kept choosing its resolution for a longer frame. With the rows, at the 60 cap in the first field, docked:
+
+| 60 cap | Average | GPU time a frame, median | Slowest 1 % | Frames over 45 ms in 55 s of walking |
+|---|---|---|---|---|
+| without the rows, three runs | 50.1, 49.2 and 48.9 fps | 18.1 to 18.4 ms | 34 to 36 ms | 0 |
+| with the rows, two runs | 55.8 and 55.7 fps | 15.0 to 16.1 ms | 47.5 and 50.2 ms | 20 (one run counted), up to 93 ms |
+
+The game now lowers its resolution to fit 60, and pays for it with a longer frame at some of the changes (the log shows new images made on those frames). Standing still, or in a battle's menus, the worst frame was 34 ms. At the 40 cap the rows change nothing (39.4 fps with and without), and at 120 the resolution stays low, with no frame over 45 ms.
 
 Default target is 60; experimental 90/120 choices use a high-refresh screen. A target is not a performance guarantee, and complete gameplay-speed/physics coverage above 60 is unverified. Bounded Android/Turnip validation: a 120 target produced about 78.5–84.4 fps in menus and 67.8–75.6 in the battlefield route; the 60 default produced about 59.3–59.9 in that field. Each field script ran 90 s (about 101.6 s wall), without a recorded crash. Full game-speed/physics correctness above 60 remains unverified. Other platforms retain the existing method described above.

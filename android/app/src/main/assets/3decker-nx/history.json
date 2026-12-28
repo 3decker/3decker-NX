@@ -4365,9 +4365,9 @@
     "todas"
    ],
    "text": {
-    "es": "Va más fluido a 60 fps en la versión 1.0.2: ahora el juego baja su resolución a tiempo para mantener el ritmo. En la primera zona pasa de unos 50 fps a unos 56 en un teléfono de gama alta. Antes ese ajuste solo funcionaba en la 1.0.1.",
-    "pt": "Mais fluido a 60 fps na versão 1.0.2: agora o jogo baixa a própria resolução a tempo de manter o ritmo. Na primeira área vai de uns 50 fps para uns 56 em um celular avançado. Antes esse ajuste só funcionava na 1.0.1.",
-    "en": "Smoother at 60 fps on version 1.0.2: the game now lowers its own resolution in time to keep the pace. The first area goes from about 50 fps to about 56 on a high-end phone. That adjustment used to work only on 1.0.1."
+    "es": "Más fluido a 60 fps en la versión 1.0.2: ahora el juego baja su resolución para acercarse a ese ritmo. En la primera zona pasa de unos 50 fps a unos 56 en un teléfono de gama alta. A cambio, al andar puede notarse algún tirón breve cuando la resolución cambia. Antes ese ajuste solo funcionaba en la 1.0.1.",
+    "pt": "Mais fluido a 60 fps na versão 1.0.2: agora o jogo baixa a própria resolução para chegar mais perto desse ritmo. Na primeira área vai de uns 50 fps para uns 56 em um celular avançado. Em troca, ao andar pode haver alguma travadinha breve quando a resolução muda. Antes esse ajuste só funcionava na 1.0.1.",
+    "en": "Smoother at 60 fps on version 1.0.2: the game now lowers its own resolution to get closer to that rate. The first area goes from about 50 fps to about 56 on a high-end phone. In exchange, you may notice a brief hitch while walking when the resolution changes. That adjustment used to work only on 1.0.1."
    },
    "driver": "Turnip"
   },
