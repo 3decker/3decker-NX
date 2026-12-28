@@ -3531,14 +3531,264 @@ Needs about {} free in the game folder, and {} is free there now.	게임 폴더�
 Needs about {} free on this device for the build, and {} is free now.	빌드하려면 이 기기에 약 {}의 여유 공간이 필요한데 지금 {}만 남았어요.
 Build still works, but it may run out of space part way.	'빌드'는 되지만 도중에 공간이 부족할 수 있어요.
 About {} of it only while the compressed game is unpacked.	그중 약 {}은(는) 압축된 게임을 푸는 동안에만 필요해요.
+About {} minutes	약 {}분
+About {} hours	약 {}시간
+About 1 hour {} minutes	약 1시간 {}분
+About {} hours {} minutes	약 {}시간 {}분
+About a minute, a first guess	약 1분(첫 추정)
+About {} minutes, a first guess	약 {}분(첫 추정)
+About a minute, from 1 build on this device	약 1분(이 기기의 빌드 1회 기준)
+About {} minutes, from 1 build on this device	약 {}분(이 기기의 빌드 1회 기준)
+About a minute, from {} builds on this device	약 1분(이 기기의 빌드 {}회 기준)
+About {} minutes, from {} builds on this device	약 {}분(이 기기의 빌드 {}회 기준)
+About an hour, a first guess	약 1시간(첫 추정)
+About {} hours, a first guess	약 {}시간(첫 추정)
+About an hour, from {} build on this device	약 1시간(이 기기의 빌드 {}회 기준)
+About an hour, from {} builds on this device	약 1시간(이 기기의 빌드 {}회 기준)
+About {} minutes left	약 {}분 남음
+About a minute left	약 1분 남음
+About an hour left	약 1시간 남음
+About {} hours left	약 {}시간 남음
+Step {} of {}	{} / {}단계
+The game may not start, may crash or may draw parts wrongly. Asks first. Your game files and saves stay as they are.	게임이 시작되지 않거나 충돌하거나 일부가 잘못 그려질 수 있어요. 먼저 물어봐요. 게임 파일과 세이브는 그대로예요.
+A pack made on a computer or exported from another phone, instead of building here.	여기서 빌드하는 대신, 컴퓨터에서 만들었거나 다른 휴대폰에서 내보낸 팩.
+Not Supported Yet	아직 지원 안 됨
+{} wants 1 player	{}: 플레이어 1명 필요
+{} wants {} players	{}: 플레이어 {}명 필요
+{} wants up to {} players	{}: 플레이어 최대 {}명
+{} wants {} to {} players	{}: 플레이어 {}~{}명 필요
+1 more player needed	플레이어 1명 더 필요
+{} more players needed	플레이어 {}명 더 필요
+Player {}	플레이어 {}
+Press L + R	L + R을 누르세요
+The app could not read one of the game's files, which may be damaged. Dump the game again, then tap Retry.	앱이 게임 파일 중 하나를 읽을 수 없었어요. 손상됐을 수 있어요. 게임을 다시 덤프한 뒤 '재시도'를 탭하세요.
+The app could not read {} of the game's files, which may be damaged. Dump the game again, then tap Retry.	앱이 게임 파일 {}개를 읽을 수 없었어요. 손상됐을 수 있어요. 게임을 다시 덤프한 뒤 '재시도'를 탭하세요.
 # Battery saver (BatterySaver)
+Battery saver	배터리 절약
+Cooler and longer on the battery: the GPU clock is left to the phone, Handheld where the game allows it, the Heat guard on and no frame generation unless you turn it on for a game. 30 fps games stay at 30; 60 fps games keep 60. Switch 2 games: only the GPU clock. From the next start.	덜 뜨겁고 배터리가 오래가요: GPU 클럭은 휴대폰에 맡기고, 게임이 허용하면 휴대 모드, 발열 보호 켬, 게임에서 직접 켜지 않으면 프레임 생성 없음. 30 fps 게임은 30, 60 fps 게임은 60을 유지해요. Switch 2 게임은 GPU 클럭만. 다음 실행부터 적용.
+Battery saver · {}	배터리 절약 · {}
+Default (Settings: {})	기본값(설정: {})
+On (default)	켬(기본값)
+Off (default)	끔(기본값)
+Battery saver: Handheld	배터리 절약: 휴대 모드
 # GPU clock (GpuClock)
+GPU clock	GPU 클럭
+How the app holds the GPU's clock while a game plays. Auto suits most games; Always max can help a game that stutters, but the phone gets warmer. Battery saver makes it Off. Switch 2 games follow it too. From the next start.	게임 중에 앱이 GPU 클럭을 유지하는 방식이에요. 대부분은 '자동'이 맞아요. '항상 최대'는 끊기는 게임에 도움이 될 수 있지만 휴대폰이 더 뜨거워져요. 배터리 절약은 '끔'으로 해요. Switch 2 게임도 따라요. 다음 실행부터 적용.
+Auto: as fast as each frame needs	자동: 프레임마다 필요한 만큼 빠르게
+Always max: the highest clock, more heat	항상 최대: 최고 클럭, 발열 증가
+Off: the phone decides, coolest	끔: 휴대폰이 결정, 가장 덜 뜨거움
+Always max	항상 최대
+Off (Battery saver)	끔(배터리 절약)
+Plugged in	전원 연결 시
 # Settings rows made from parts (MainActivity.refreshSettings)
+On · {} of {} items	켬 · {} / {}개 항목
+{} of {} items	{} / {}개 항목
 # The crash notice (ExitNotice) and the error catalogue (dm/tools/errors.tsv: cause, player, do; {1} as {})
+Share log sends the log of that run, which says more.	'로그 공유'는 더 많은 내용이 담긴 그 실행의 로그를 보내요.
+Code: {}. Share log sends the log of that run, which says more.	코드: {}. '로그 공유'는 더 많은 내용이 담긴 그 실행의 로그를 보내요.
+Likely cause	추정 원인
+The crash is in {}, a code module that a mod added or replaced.	MOD가 추가하거나 바꾼 코드 모듈 {}에서 충돌이 났어요.
+A mod's code ({}) crashed the game.	MOD의 코드({})가 게임을 충돌시켰어요.
+Turn the mod off in the game's page › Mods & Cheats, then start the game again.	게임 페이지 › MOD 및 치트에서 MOD를 끈 뒤 게임을 다시 시작하세요.
+The GPU driver failed the readiness check and the game was started with Try anyway; the crash follows from what the driver lacks.	GPU 드라이버가 준비 상태 점검에 실패했는데 '그래도 시도'로 게임을 시작했어요. 드라이버에 부족한 것 때문에 충돌이 났어요.
+This phone's GPU driver lacks something the game needs, and the game was started anyway.	이 휴대폰의 GPU 드라이버에 게임이 필요한 것이 없는데 게임을 그래도 시작했어요.
+Pick another GPU driver in the game's page › Graphics › GPU driver.	게임 페이지 › 그래픽 › GPU 드라이버에서 다른 GPU 드라이버를 선택하세요.
+SIGBUS on a mapped file: the storage behind it could not be read.	매핑된 파일에서 SIGBUS: 뒤에 있는 저장 장치를 읽을 수 없었어요.
+Part of the game's files could not be read from storage.	저장 공간에서 게임 파일 일부를 읽을 수 없었어요.
+Check free space and the SD card, then start the game again.	남은 공간과 SD 카드를 확인한 뒤 게임을 다시 시작하세요.
+The fault is inside the GPU driver ({}).	오류가 GPU 드라이버({}) 안에서 났어요.
+The GPU driver crashed.	GPU 드라이버가 충돌했어요.
+The phone's GPU driver crashed while it prepared one of the game's effects.	게임의 효과 중 하나를 준비하던 중 휴대폰의 GPU 드라이버가 충돌했어요.
+Start the game again: it goes on without that effect. If it closes again, each start gets past one more.	게임을 다시 시작하세요: 그 효과 없이 계속돼요. 다시 종료되면, 시작할 때마다 하나씩 더 넘어가요.
+The host's own code faulted on guest memory (a host bug: memory given back, a pool or mapping race).	호스트 자체 코드가 게스트 메모리에서 오류를 냈어요(호스트 버그: 반환된 메모리, 풀 또는 매핑 경합).
+The app closed while handling the game's memory. This is a problem in the app, not in your game files.	게임의 메모리를 처리하다가 앱이 종료됐어요. 게임 파일이 아니라 앱의 문제예요.
+Start the game again. Share log helps fix it.	게임을 다시 시작하세요. '로그 공유'가 고치는 데 도움이 돼요.
+The fault is in the host's own code (libnxhost or libnxlaunch): a host bug.	오류가 호스트 자체 코드(libnxhost 또는 libnxlaunch)에 있어요: 호스트 버그.
+The app itself closed unexpectedly. This is a problem in the app, not in your game files.	앱 자체가 예기치 않게 종료됐어요. 게임 파일이 아니라 앱의 문제예요.
+The fault address is next to the stack pointer: a thread ran out of stack.	오류 주소가 스택 포인터 옆이에요: 스레드의 스택이 부족했어요.
+One of the game's threads ran out of stack space.	게임의 스레드 중 하나가 스택 공간이 부족했어요.
+Share log, so the app can give the game more.	앱이 게임에 더 줄 수 있도록 '로그 공유'를 해주세요.
+SIGILL: an instruction this CPU does not run.	SIGILL: 이 CPU가 실행하지 않는 명령어.
+The game uses a processor instruction this phone does not have.	게임이 이 휴대폰에 없는 프로세서 명령어를 써요.
+This game cannot run on this phone yet. Share log.	이 게임은 아직 이 휴대폰에서 실행할 수 없어요. '로그 공유'.
+SIGABRT without a FATAL line: abort() in the host or a library.	FATAL 줄 없는 SIGABRT: 호스트나 라이브러리의 abort().
+The app stopped itself on an internal check.	앱이 내부 검사에서 스스로 중단했어요.
+The game jumped to an address with no code (0 or nothing mapped): a function pointer the host should have set is missing.	게임이 코드가 없는 주소(0 또는 매핑 없음)로 점프했어요: 호스트가 설정했어야 할 함수 포인터가 없어요.
+The game called a function the app does not provide.	게임이 앱이 제공하지 않는 함수를 호출했어요.
+Share log: this game needs a fix in the app.	'로그 공유': 이 게임은 앱 수정이 필요해요.
+The game's code ({}) read or wrote near address 0: something the host returned is missing or different from the console.	게임 코드({})가 주소 0 근처를 읽거나 썼어요: 호스트가 돌려준 것이 없거나 콘솔과 달라요.
+The game read data that was never set up: something the app gives it differs from the console.	게임이 설정된 적 없는 데이터를 읽었어요: 앱이 주는 것 중 콘솔과 다른 것이 있어요.
+Start the game again. If it stops at the same spot, share the log.	게임을 다시 시작하세요. 같은 곳에서 멈추면 로그를 공유하세요.
+The game's code ({}) touched guest memory that is not mapped: never given, or already taken back.	게임 코드({})가 매핑되지 않은 게스트 메모리에 접근했어요: 준 적이 없거나 이미 회수했어요.
+The game used memory the app had not given it.	게임이 앱이 주지 않은 메모리를 사용했어요.
+The game's code ({}) faulted.	게임 코드({})에서 오류가 났어요.
+The game's code crashed on something the app does not do like the console yet.	앱이 아직 콘솔처럼 하지 않는 것 때문에 게임 코드가 충돌했어요.
+The fault is in a system library ({}), not called from the host.	오류가 호스트에서 호출하지 않은 시스템 라이브러리({})에 있어요.
+The game crashed inside Android's own code.	게임이 Android 자체 코드 안에서 충돌했어요.
+A native crash the log does not place (no CRASH line, or one without addresses).	로그가 위치를 알려주지 않는 네이티브 충돌(CRASH 줄이 없거나 주소 없음).
+The game crashed.	게임이 충돌했어요.
+The Vulkan device was lost.	Vulkan 장치를 잃었어요.
+The GPU driver stopped working while drawing.	GPU 드라이버가 그리는 중에 작동을 멈췄어요.
+Pick another GPU driver in the game's page › Graphics › GPU driver, or restart the phone.	게임 페이지 › 그래픽 › GPU 드라이버에서 다른 GPU 드라이버를 선택하거나 휴대폰을 다시 시작하세요.
+The GPU did not finish its work in time (a hang, a fence or an upload not reached).	GPU가 제시간에 작업을 끝내지 못했어요(멈춤, 펜스 또는 업로드 미도달).
+The GPU stopped responding during a frame.	GPU가 프레임 중에 응답하지 않았어요.
+An uncaught Java exception in the game's process.	게임 프로세스에서 잡히지 않은 Java 예외.
+The app (not the game) crashed.	(게임이 아니라) 앱이 충돌했어요.
+The watchdog ended a run that made no progress.	진행이 없는 실행을 감시 타이머가 끝냈어요.
+The game stopped responding and was closed.	게임이 응답하지 않아 닫았어요.
+Start the game again. If it freezes at the same spot, share the log.	게임을 다시 시작하세요. 같은 곳에서 멈추면 로그를 공유하세요.
+Android's low-memory killer ended the game while it was in the background.	Android의 메모리 부족 종료 기능이 백그라운드의 게임을 끝냈어요.
+Android closed the game in the background to free memory. Unsaved progress is lost.	Android가 메모리를 확보하려고 백그라운드의 게임을 닫았어요. 저장하지 않은 진행은 사라져요.
+Close other apps before you switch away from the game.	게임에서 다른 앱으로 전환하기 전에 다른 앱을 닫으세요.
+Android's low-memory killer ended the game.	Android의 메모리 부족 종료 기능이 게임을 끝냈어요.
+Android closed the game to free memory.	Android가 메모리를 확보하려고 게임을 닫았어요.
+Close other apps before playing, or turn on RAM saver in the game's page › Advanced.	플레이 전에 다른 앱을 닫거나, 게임 페이지 › 고급에서 RAM 절약을 켜세요.
+An allocation in the game's process failed.	게임 프로세스에서 할당에 실패했어요.
+The game ran out of memory.	게임의 메모리가 부족했어요.
+The low-memory killer's lines name the game.	메모리 부족 종료 기능의 줄에 게임 이름이 있어요.
+The game's own code called nn::diag abort.	게임 자체 코드가 nn::diag abort를 호출했어요.
+The game stopped itself on one of its own checks.	게임이 자체 검사에서 스스로 멈췄어요.
+A file of the game or of its pack is missing or unreadable.	게임이나 팩의 파일이 없거나 읽을 수 없어요.
+The game's files are missing or were moved.	게임 파일이 없어졌거나 옮겨졌어요.
+Check the game's folder in the game's page › Files › Folders, or go to the game's page › Build › Prepare again.	게임 페이지 › 파일 › 폴더에서 게임 폴더를 확인하거나, 게임 페이지 › 빌드 › '다시 준비'를 선택하세요.
+The game's code lacks a symbol the host needs: the pack was made for another host.	게임 코드에 호스트가 필요한 심볼이 없어요: 다른 호스트용으로 만든 팩이에요.
+This game's prepared files do not fit this app version.	이 게임의 준비된 파일이 앱 버전과 맞지 않아요.
+Go to the game's page › Build › Prepare again.	게임 페이지 › 빌드 › '다시 준비'를 선택하세요.
+The save folder holds an unfinished swap the host refuses to touch.	세이브 폴더에 호스트가 손대지 않는 미완료 교체가 있어요.
+An earlier save was interrupted, so the save is held back.	이전 저장이 중단돼 세이브를 보류했어요.
+Go to the game's page › Saves › Restore saves.	게임 페이지 › 세이브 › '세이브 복원'을 선택하세요.
+Another library uses the thread slot the host needs.	다른 라이브러리가 호스트에 필요한 스레드 슬롯을 쓰고 있어요.
+Something else on this phone uses a part of the system the app needs.	이 휴대폰의 다른 무언가가 앱에 필요한 시스템 부분을 쓰고 있어요.
+Restart the phone and start the game again.	휴대폰을 다시 시작하고 게임을 다시 시작하세요.
+The guest memory block could not be reserved at its address.	게스트 메모리 블록을 해당 주소에 예약할 수 없었어요.
+The app could not reserve the memory the game needs.	앱이 게임에 필요한 메모리를 예약할 수 없었어요.
+Close other apps or restart the phone, then start the game again.	다른 앱을 닫거나 휴대폰을 다시 시작한 뒤 게임을 다시 시작하세요.
+The host reached a FATAL: something it does not implement yet.	호스트가 FATAL에 도달했어요: 아직 구현하지 않은 것이 있어요.
+The game asked for something the app cannot do yet.	게임이 앱이 아직 할 수 없는 것을 요청했어요.
+Check Settings › Updates for a newer version. Share log helps.	설정 › 업데이트에서 새 버전을 확인하세요. '로그 공유'가 도움이 돼요.
+Android ended the process as not responding (ANR).	Android가 응답 없음(ANR)으로 프로세스를 끝냈어요.
+Android closed the game because it stopped responding.	Android가 게임이 응답하지 않아 닫았어요.
+SIGKILL from the system without a reason; on many phones this is the low-memory killer.	이유 없는 시스템의 SIGKILL: 많은 휴대폰에서 메모리 부족 종료 기능이에요.
+Android closed the game without saying why, often to free memory.	Android가 이유를 알리지 않고 게임을 닫았어요. 메모리 확보 때문인 경우가 많아요.
+Close other apps before playing.	플레이 전에 다른 앱을 닫으세요.
+Android ended the process (resources, or a signal).	Android가 프로세스를 끝냈어요(자원 또는 시그널).
+Android closed the game.	Android가 게임을 닫았어요.
+Start the game again.	게임을 다시 시작하세요.
+The process ended without a crash line or an exit line.	프로세스가 충돌 줄이나 종료 줄 없이 끝났어요.
+The game closed without saying why.	게임이 이유 없이 종료됐어요.
+Start the game again. Share log helps.	게임을 다시 시작하세요. '로그 공유'가 도움이 돼요.
 # Switch 2 build status (Asterwake's Job.statusText and reasonText: English in its code, not in its resources)
+Paused: {}. {}.	일시중지: {}. {}.
+by you	직접 중지
+battery below 20 %: plug in the charger to go on	배터리 20 % 미만: 계속하려면 충전기를 연결하세요
+the phone reports it is too hot: it goes on when it has cooled	휴대폰이 너무 뜨겁다고 해요: 식으면 계속해요
+Android's daily limit for background work: open the app and tap Resume	Android의 하루 백그라운드 작업 한도: 앱을 열고 '이어하기'를 탭하세요
+Android did not let it start in the background: open the app and tap Resume	Android가 백그라운드 시작을 허용하지 않았어요: 앱을 열고 '이어하기'를 탭하세요
+the app was updated with other shader tools: the shaders are translated again	앱이 다른 셰이더 도구로 업데이트됐어요: 셰이더를 다시 변환해요
+Not started yet.	아직 시작 안 함.
+Interrupted at {}	{}에서 중단됨
+Copying your saves before the update	업데이트 전에 세이브 복사 중
+Backing up saves	세이브 백업 중
+Saves backed up: {}	세이브를 백업했어요: {}
+Saves not backed up: {} is more than 2 GB. Export them in Settings, Library, Saves of every game.	세이브를 백업하지 않았어요: {}이(가) 2 GB를 넘어요. 설정, 라이브러리, '모든 게임의 세이브'에서 내보내세요.
+Saves not backed up	세이브를 백업하지 않았어요
+The copy of your saves could not be written. Your saves were only read, never changed.	세이브 사본을 쓸 수 없었어요. 세이브는 읽기만 했고 바뀌지 않았어요.
+Install anyway	그래도 설치
+The newest 3 stay. Uninstalling the app deletes this folder: save a copy somewhere else first. 3DS saves stay in the folder you picked in Azahar.	최신 3개가 남아요. 앱을 삭제하면 이 폴더도 지워지니 먼저 다른 곳에 사본을 저장하세요. 3DS 세이브는 Azahar에서 선택한 폴더에 남아요.
+No backup yet. The next update makes one.	아직 백업 없음. 다음 업데이트 때 만들어요.
+Tap to save a copy	탭해서 사본 저장
+Backups before updates	업데이트 전 백업
+Your saves are copied before each in-app update	앱 내 업데이트 전마다 세이브를 복사해요
+Copy saved	사본을 저장했어요
+Copy not saved	사본을 저장하지 못했어요
+The .zip could not be written there.	거기에 .zip을 쓸 수 없었어요.
+Your saves are copied first to {}	세이브를 먼저 {}에 복사해요
 # Button mapping: quick face layouts (after BananaNative)
+Quick layouts for the A, B, X and Y buttons:	A, B, X, Y 버튼의 빠른 배치:
+Switch (B/A, Y/X)	Switch(B/A, Y/X)
+Xbox (A/B, X/Y)	Xbox(A/B, X/Y)
+Xbox A/B	Xbox A/B
 # The log rules' sentences (dm/tools/log_rules.tsv and s2/dm/tools/log_rules.tsv: cause, meaning): the crash notice's "Likely cause" line and its What it means page
+The GPU stopped responding (a frame did not finish in time), so the game had to close.	GPU가 응답하지 않아(프레임이 제시간에 끝나지 않음) 게임을 종료해야 했어요.
+The graphics processor stopped responding while drawing a frame. Try picking another GPU driver in Settings › GPU driver or the game's page › Graphics › GPU driver, or restart your phone.	그래픽 프로세서가 프레임을 그리다 응답하지 않았어요. 설정 › GPU 드라이버나 게임 페이지 › 그래픽 › GPU 드라이버에서 다른 드라이버를 선택하거나 휴대폰을 다시 시작해 보세요.
+The GPU driver lost the device, so nothing more could be drawn.	GPU 드라이버가 장치를 잃어 더 그릴 수 없었어요.
+The graphics driver crashed and lost communication with the graphics processor. Try switching to another GPU driver in Settings › GPU driver or the game's page › Graphics › GPU driver, or restart your phone.	그래픽 드라이버가 충돌해 그래픽 프로세서와 통신이 끊겼어요. 설정 › GPU 드라이버나 게임 페이지 › 그래픽 › GPU 드라이버에서 다른 드라이버로 바꾸거나 휴대폰을 다시 시작해 보세요.
+The GPU did not finish its work for seconds; the driver may be stuck.	GPU가 몇 초 동안 작업을 끝내지 못했어요. 드라이버가 멈췄을 수 있어요.
+The graphics processor did not finish its work in time, likely due to a driver stall. Try picking another GPU driver in Settings › GPU driver, or restart your phone and try again.	그래픽 프로세서가 제시간에 작업을 끝내지 못했어요. 드라이버 지연 때문일 수 있어요. 설정 › GPU 드라이버에서 다른 드라이버를 선택하거나 휴대폰을 다시 시작해 보세요.
+A texture upload did not finish in time; the GPU or its driver was stuck.	텍스처 업로드가 제시간에 끝나지 않았어요. GPU나 드라이버가 멈췄어요.
+Copying image data to the graphics processor timed out because the driver stalled. Try choosing a different GPU driver in Settings › GPU driver or the game's page › Graphics › GPU driver, or restart your phone.	드라이버가 지연돼 이미지 데이터를 그래픽 프로세서로 복사하다 시간이 초과됐어요. 설정 › GPU 드라이버나 게임 페이지 › 그래픽 › GPU 드라이버에서 다른 드라이버를 선택하거나 휴대폰을 다시 시작해 보세요.
+The game process ran out of memory (an allocation failed).	게임 프로세스의 메모리가 부족했어요(할당 실패).
+The game process ran out of available memory. Close other apps before playing, or turn on RAM saver in the game's page › Advanced (uses storage). You can also lower the resolution in the game's page › Graphics › Resolution.	게임 프로세스의 사용 가능한 메모리가 부족했어요. 플레이 전에 다른 앱을 닫거나, 게임 페이지 › 고급에서 RAM 절약(저장 공간 사용)을 켜세요. 게임 페이지 › 그래픽 › 해상도에서 해상도를 낮춰도 돼요.
+An allocation in the host failed (std::bad_alloc): the process ran out of memory.	호스트에서 할당에 실패했어요(std::bad_alloc): 프로세스의 메모리가 부족했어요.
+The app could not allocate enough memory to keep running. Close background apps to free memory, or enable RAM saver in the game's page › Advanced (uses storage) and lower Resolution.	앱이 계속 실행할 만큼 메모리를 할당할 수 없었어요. 백그라운드 앱을 닫아 메모리를 확보하거나, 게임 페이지 › 고급에서 RAM 절약(저장 공간 사용)을 켜고 '해상도'를 낮추세요.
+Android's low-memory killer ended the game: the phone ran out of memory.	Android의 메모리 부족 종료 기능이 게임을 끝냈어요: 휴대폰 메모리가 부족했어요.
+Android closed the game because your phone was critically low on free memory. Close other open apps before playing, or enable RAM saver in the game's page › Advanced (uses storage) and lower Resolution.	휴대폰의 여유 메모리가 심각하게 부족해 Android가 게임을 닫았어요. 플레이 전에 열려 있는 다른 앱을 닫거나, 게임 페이지 › 고급에서 RAM 절약(저장 공간 사용)을 켜고 '해상도'를 낮추세요.
+A line says the game or the host ran out of memory.	게임이나 호스트의 메모리가 부족했다는 줄이 있어요.
+The game or the app ran out of memory. Close background apps before playing, or enable RAM saver in the game's page › Advanced (uses storage) to reduce memory pressure.	게임이나 앱의 메모리가 부족했어요. 플레이 전에 백그라운드 앱을 닫거나, 게임 페이지 › 고급에서 RAM 절약(저장 공간 사용)을 켜 메모리 부담을 줄이세요.
+The game stopped making progress and the watchdog (DM_WATCH_STALL) ended it.	게임이 진행을 멈춰 감시 타이머(DM_WATCH_STALL)가 끝냈어요.
+The game froze and stopped making progress, so it was closed. Try starting the game again, or try another GPU driver in Settings › GPU driver if it freezes repeatedly in the same spot.	게임이 멈춰 진행되지 않아 닫았어요. 게임을 다시 시작해 보고, 같은 곳에서 반복해서 멈추면 설정 › GPU 드라이버에서 다른 드라이버를 써보세요.
+The run's time limit or watchdog (SIGALRM) ended it.	실행 시간 제한이나 감시 타이머(SIGALRM)가 끝냈어요.
+The game was closed by a watchdog timer after it stopped responding. Start the game again, or tap Share log if the problem persists.	게임이 응답하지 않아 감시 타이머가 닫았어요. 게임을 다시 시작하고, 문제가 계속되면 '로그 공유'를 탭하세요.
+The game did not finish its own exit in time and was ended at once.	게임이 제시간에 스스로 종료하지 못해 바로 끝냈어요.
+The game took too long to complete its exit and was closed immediately. No action is usually required, but if this occurs often you can tap Share log.	게임이 종료를 마치는 데 너무 오래 걸려 바로 닫았어요. 보통은 할 일이 없지만, 자주 생기면 '로그 공유'를 탭하세요.
+The game's own code stopped itself (nn::diag abort): something it needed did not behave as on the console.	게임 자체 코드가 스스로 멈췄어요(nn::diag abort): 필요한 것이 콘솔처럼 동작하지 않았어요.
+The game encountered an internal error and stopped itself. Try launching the game again, or go to the game's page › Build › Prepare again to re-prepare the pack.	게임에 내부 오류가 생겨 스스로 멈췄어요. 게임을 다시 실행해 보거나, 게임 페이지 › 빌드 › '다시 준비'로 팩을 다시 준비하세요.
+The game files are missing or unreadable: check the game folder or .nup in the launcher.	게임 파일이 없거나 읽을 수 없어요: 런처에서 게임 폴더나 .nup을 확인하세요.
+The game files could not be found or read. Check that your dump folder or .nup file still exists and has not been moved, or check the game's page › Files › Folders.	게임 파일을 찾거나 읽을 수 없었어요. 덤프 폴더나 .nup 파일이 있고 옮겨지지 않았는지 확인하거나, 게임 페이지 › 파일 › 폴더를 확인하세요.
+A file the pack should have is missing: prepare the pack again.	팩에 있어야 할 파일이 없어요: 팩을 다시 준비하세요.
+A file needed by the game pack is missing. Go to the game's page › Build › Prepare again to recreate the missing pack files.	게임 팩에 필요한 파일이 없어요. 게임 페이지 › 빌드 › '다시 준비'로 없는 팩 파일을 다시 만드세요.
+Another library on this phone uses the thread slot the host needs, so the host cannot run here.	이 휴대폰의 다른 라이브러리가 호스트에 필요한 스레드 슬롯을 쓰고 있어 여기서 호스트를 실행할 수 없어요.
+Another background app or library on your phone is conflicting with system resources the game needs. Restart your phone and launch the game again.	휴대폰의 다른 백그라운드 앱이나 라이브러리가 게임에 필요한 시스템 자원과 충돌하고 있어요. 휴대폰을 다시 시작하고 게임을 다시 실행하세요.
+The game's code lacks a symbol the host needs: the pack does not fit this host.	게임 코드에 호스트가 필요한 심볼이 없어요: 팩이 이 호스트에 맞지 않아요.
+The prepared game pack does not match this version of the app. Go to the game's page › Build › Prepare again to update the pack.	준비된 게임 팩이 앱의 이 버전과 맞지 않아요. 게임 페이지 › 빌드 › '다시 준비'로 팩을 업데이트하세요.
+The game's memory block could not be reserved at its address.	게임의 메모리 블록을 해당 주소에 예약할 수 없었어요.
+The app could not reserve the memory address space required for the game. Close other apps, restart your phone, and launch the game again.	앱이 게임에 필요한 메모리 주소 공간을 예약할 수 없었어요. 다른 앱을 닫고 휴대폰을 다시 시작한 뒤 게임을 다시 실행하세요.
+The save folder has an unfinished swap the host refuses to touch; move the marker away to use the save.	세이브 폴더에 호스트가 손대지 않는 미완료 교체가 있어요. 세이브를 쓰려면 표시 파일을 옮기세요.
+The save folder contains an interrupted save file update. Go to the game's page › Saves › Restore saves to restore a backup, or check the folder in the game's page › Files › Folders.	세이브 폴더에 중단된 세이브 파일 업데이트가 있어요. 게임 페이지 › 세이브 › '세이브 복원'으로 백업을 복원하거나, 게임 페이지 › 파일 › 폴더에서 폴더를 확인하세요.
+The game called a feature that this app does not support yet. Check Settings › Updates for a newer release, or tap Share log to report the issue.	게임이 앱이 아직 지원하지 않는 기능을 호출했어요. 설정 › 업데이트에서 새 릴리스를 확인하거나, '로그 공유'를 탭해 문제를 알려주세요.
+The game crashed while another thread held the log, so only the crash address was written.	다른 스레드가 로그를 잡고 있는 동안 게임이 충돌해 충돌 주소만 기록됐어요.
+The game crashed while busy with background tasks. Launch the game again, or tap Share log if it crashes repeatedly at the same spot.	게임이 백그라운드 작업 중에 충돌했어요. 게임을 다시 실행하고, 같은 곳에서 반복해서 충돌하면 '로그 공유'를 탭하세요.
+The game crashed reading or writing memory it should not (SIGSEGV).	게임이 접근하면 안 되는 메모리를 읽거나 써서 충돌했어요(SIGSEGV).
+The game tried to access an invalid memory location and crashed. Try starting the game again, try another GPU driver in Settings › GPU driver, or go to the game's page › Build › Prepare again.	게임이 잘못된 메모리 위치에 접근해 충돌했어요. 게임을 다시 시작하거나, 설정 › GPU 드라이버에서 다른 드라이버를 쓰거나, 게임 페이지 › 빌드 › '다시 준비'를 해보세요.
+The game crashed on a bad memory access (SIGBUS).	게임이 잘못된 메모리 접근으로 충돌했어요(SIGBUS).
+The game crashed because storage or memory could not be read properly. Make sure your phone has free space in Settings › Storage, or verify your storage if using an SD card.	저장 장치나 메모리를 제대로 읽을 수 없어 게임이 충돌했어요. 설정 › 저장공간에서 휴대폰의 남은 공간을 확인하고, SD 카드를 쓴다면 저장 장치를 점검하세요.
+The game crashed on an instruction this CPU does not run (SIGILL).	게임이 이 CPU가 실행하지 않는 명령어에서 충돌했어요(SIGILL).
+The game executed an instruction that your phone processor does not support. Go to the game's page › Build › Prepare again to make sure the code was prepared properly for your device.	게임이 휴대폰 프로세서가 지원하지 않는 명령어를 실행했어요. 게임 페이지 › 빌드 › '다시 준비'로 내 기기에 맞게 코드가 준비됐는지 확인하세요.
+The game crashed on a trap instruction (SIGTRAP).	게임이 트랩 명령어에서 충돌했어요(SIGTRAP).
+The game triggered an internal error check and stopped. Try launching the game again, or tap Share log if it continues to crash in the same place.	게임이 내부 오류 검사에 걸려 멈췄어요. 게임을 다시 실행해 보고, 같은 곳에서 계속 충돌하면 '로그 공유'를 탭하세요.
+The process aborted (SIGABRT): the lines just before the crash say who called abort.	프로세스가 중단됐어요(SIGABRT): 충돌 직전 줄에 누가 abort를 호출했는지 나와요.
+The game or the app encountered an unrecoverable error and shut down. Restart the game, or tap Share log so the cause can be checked.	게임이나 앱에 복구할 수 없는 오류가 생겨 종료됐어요. 게임을 다시 시작하거나, '로그 공유'를 탭해 원인을 확인받으세요.
+An unexpected error occurred in the launcher itself. Restart the app, check Settings › Updates for an update, or tap Share log.	런처 자체에서 예기치 않은 오류가 났어요. 앱을 다시 시작하고 설정 › 업데이트에서 업데이트를 확인하거나 '로그 공유'를 탭하세요.
+Android reports a fatal signal in the game process.	Android가 게임 프로세스의 치명적 시그널을 알려요.
+Android shut down the game process due to a critical crash. Restart your phone and launch the game again, or tap Share log if it persists.	심각한 충돌로 Android가 게임 프로세스를 종료했어요. 휴대폰을 다시 시작하고 게임을 다시 실행하거나, 계속되면 '로그 공유'를 탭하세요.
+The pack has no usable shader library for this app, so nothing is drawn: update the shaders in the app.	팩에 이 앱이 쓸 수 있는 셰이더 라이브러리가 없어 아무것도 그려지지 않아요: 앱에서 셰이더를 업데이트하세요.
+The game pack has no compatible graphics shaders for this app version. Tap Update shaders on the game card, or go to the game's page › Build › Prepare again to build them.	게임 팩에 이 앱 버전과 호환되는 그래픽 셰이더가 없어요. 게임 카드에서 '셰이더 업데이트'를 탭하거나 게임 페이지 › 빌드 › '다시 준비'로 만드세요.
+The pack's shaders are from before versioned updates and may draw wrong: update the shaders once in the app.	팩의 셰이더가 버전 관리 업데이트 이전 것이라 잘못 그려질 수 있어요: 앱에서 셰이더를 한 번 업데이트하세요.
+The game pack has older graphics shaders that may cause visual errors. Tap the Shaders need one update chip on the game card or go to the game's page › Build › Prepare again to update them.	게임 팩에 화면 오류를 일으킬 수 있는 이전 그래픽 셰이더가 있어요. 게임 카드의 '셰이더 업데이트 1회 필요' 칩을 탭하거나 게임 페이지 › 빌드 › '다시 준비'로 업데이트하세요.
+The pack's code was not finished: use Prepare again on the game.	팩의 코드가 완성되지 않았어요: 게임에 '다시 준비'를 하세요.
+Preparing the game was interrupted before code processing completed. Go to the game's page › Build › Prepare again to finish preparing the game.	코드 처리가 끝나기 전에 게임 준비가 중단됐어요. 게임 페이지 › 빌드 › '다시 준비'로 준비를 마치세요.
+A DLC folder of the dump could not be linked for the game.	덤프의 DLC 폴더를 게임에 연결할 수 없었어요.
+An add-on content folder could not be linked to the game. Check your game dump dlc folder in the game's page › Files › Folders, or go to the game's page › Build › Prepare again.	추가 콘텐츠 폴더를 게임에 연결할 수 없었어요. 게임 페이지 › 파일 › 폴더에서 게임 덤프의 dlc 폴더를 확인하거나, 게임 페이지 › 빌드 › '다시 준비'를 선택하세요.
+env.txt exists but the app cannot read it, so the run had no switches: chmod 666 it.	env.txt가 있지만 앱이 읽을 수 없어 이번 실행에는 스위치가 없었어요: chmod 666 하세요.
+The diagnostic file env.txt exists but the app does not have permission to read it. Adjust its file permissions or delete env.txt to run with normal settings.	진단 파일 env.txt가 있지만 앱에 읽기 권한이 없어요. 파일 권한을 조정하거나 env.txt를 삭제해 일반 설정으로 실행하세요.
+Some environment lines set the game's paths and were not taken.	일부 환경 변수 줄은 게임 경로를 설정하는 것이라 적용하지 않았어요.
+Custom settings attempted to override protected app paths and were ignored. Remove any path settings from env.txt or the game's page › Advanced › Extra environment.	사용자 설정이 보호된 앱 경로를 덮어쓰려 해서 무시했어요. env.txt나 게임 페이지 › 고급 › 추가 환경 변수에서 경로 설정을 지우세요.
+The phone was hot and slowed its CPU or GPU down; frame rate drops follow.	휴대폰이 뜨거워 CPU나 GPU를 느리게 해서 프레임 레이트가 떨어졌어요.
+Your phone became too warm and slowed down the processor to protect itself. Let the phone cool down before playing, or lower Frame rate cap and Resolution in the game's page › Graphics.	휴대폰이 너무 뜨거워져 보호를 위해 프로세서를 느리게 했어요. 플레이 전에 휴대폰을 식히거나, 게임 페이지 › 그래픽에서 '프레임 레이트 제한'과 '해상도'를 낮추세요.
+Prepare paused because the phone reported it was too hot.	휴대폰이 너무 뜨겁다고 해서 '준비'를 일시중지했어요.
+Game preparation paused because your phone reported high temperature. Let the phone cool down in a cool environment; preparation will resume automatically.	휴대폰 온도가 높아 게임 준비를 일시중지했어요. 서늘한 곳에서 휴대폰을 식히면 준비가 자동으로 다시 시작돼요.
+The game's own threads held a frame for 200 ms or more while the GPU was idle and nothing was loading.	GPU가 놀고 있고 불러오는 것도 없는데 게임 자체 스레드가 프레임을 200 ms 이상 붙잡았어요.
+The game's own work fell behind, not the graphics. Under a frame rate limit this is often a game catching up on late frames until the frame rate collapses; pick Game owned or a lower limit in the game's page › Graphics › Frame rate cap, and send the log.	그래픽이 아니라 게임 자체 작업이 뒤처졌어요. 프레임 레이트 제한이 있으면 게임이 늦은 프레임을 따라잡다 프레임 레이트가 무너지는 경우가 많아요. 게임 페이지 › 그래픽 › 프레임 레이트 제한에서 '게임 자체 방식'이나 더 낮은 제한을 고르고 로그를 보내세요.
+The pack's shaders are an older version; the app's shader update makes the current one.	팩의 셰이더가 이전 버전이에요. 앱의 셰이더 업데이트가 최신 것을 만들어요.
+The game is using older graphics shaders while an update is available. Tap Update shaders on the game card to update them in the background.	업데이트가 있는데 게임이 이전 그래픽 셰이더를 쓰고 있어요. 게임 카드에서 '셰이더 업데이트'를 탭해 백그라운드에서 업데이트하세요.
+The game sees no DLC; if you own some, check the dump's dlc folder.	게임에 DLC가 보이지 않아요. DLC가 있으면 덤프의 dlc 폴더를 확인하세요.
+The game did not detect any add-on content. If you own DLC for this game, make sure its files are in the dump dlc folder and go to the game's page › Build › Prepare again.	게임이 추가 콘텐츠를 감지하지 못했어요. 이 게임의 DLC가 있으면 파일이 덤프의 dlc 폴더에 있는지 확인하고 게임 페이지 › 빌드 › '다시 준비'를 선택하세요.
+The game ended by itself (a normal exit).	게임이 스스로 끝났어요(정상 종료).
+The game exited normally as requested. No action is needed.	게임이 요청대로 정상 종료됐어요. 할 일은 없어요.
 # Switch 2 texts made in English in its code (game card, shader check, Advanced, Settings choices)
+Checking shaders	셰이더 확인 중
+Waiting to check shaders	셰이더 확인 대기 중
+Shaders up to date	셰이더 최신 상태
 # Overlay rows and the game menu (Hud, InGamePanel, GameMenu)
 # About: licenses offline, legal notices, privacy (3decker-NX 1.5.5)
 # Home's Consoles sheet: cards with actions (3decker-NX 1.5.5)
