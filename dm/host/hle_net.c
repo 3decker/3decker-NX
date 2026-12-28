@@ -3,6 +3,7 @@
 #include "hle.h"
 #include "hle_note.h"   // 3DECKER-NX
 #include "hle_coop.h"
+#include "net_ipv4.h"   // 3DECKER-NX
 #include <stdatomic.h>
 #include <errno.h>
 #include <pthread.h>
@@ -271,7 +272,13 @@ SKF("_ZN2nn6socket11GetPeerNameEiP8sockaddrPj", h_sk_GetPeerName21, int s, void 
 SKF("_ZN2nn6socket8ShutdownEiNS0_14ShutdownMethodE", h_sk_Shutdown21, int s, int how) { (void)how; if (dm_coop_vfd(s)) return 0; return sk_fail(); }
 HLE_FORCE("_ZN2nn6socket4ReadEiPvm", "bsd socket service (cut)", long, h_sk_Read, int s, void *b, unsigned long n) { if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_recvfrom(dm_coop_node(), s, b, n, 0, NULL, NULL)); return sk_fail(); }
 HLE_FORCE("_ZN2nn6socket5WriteEiPKvm", "bsd socket service (cut)", long, h_sk_Write, int s, const void *b, unsigned long n) { if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_sendto(dm_coop_node(), s, b, n, 0, NULL, 0)); return sk_fail(); }
-HLE_FORCE("_ZN2nn6socket16GetHostEntByNameEPKc", "name resolution (cut): NULL", void *, h_sk_GetHostEnt21, const char *n) { (void)n; t_skerr = sk_enetdown(); return NULL; }   // PEANUTS: sk_enetdown
+// 3DECKER-NX: a host lookup. Offline every name fails; with the profile's net_ipv4_literal on, an IPv4 address in digits is answered here, with nothing sent (net_ipv4.h)
+static void *sk_gethost(const char *n) {
+    void *e = DM_GAME_NET_IPV4_LITERAL ? net_ipv4_hostent(n) : NULL;
+    if (e) { static _Atomic int once; if (!atomic_exchange(&once, 1)) LOG("socket: a host lookup of an address in digits answered offline (net_ipv4_literal)"); return e; }
+    t_skerr = sk_enetdown(); return NULL;
+}
+HLE_FORCE("_ZN2nn6socket16GetHostEntByNameEPKc", "name resolution (cut): NULL, an address in digits by the profile", void *, h_sk_GetHostEnt21, const char *n) { return sk_gethost(n); }
 HLE_FORCE("_ZN2nn6socket12SetAllocatorEPNS_14MemoryResourceE", "socket library allocator; no session is created, ignored", void, h_sk_SetAlloc, void *r) { (void)r; }
 SKF("_ZN2nn6socket4PollEPNS0_6PollFdEmi", h_sk_Poll, void *f, unsigned long n, int t) { return dm_sk_poll(f, n, t); }
 // The C library's poll (SDK 21's nnmusl, Star Fox): it needs the socket state of the initialization cut above and fails with EFAULT without it, which the game's loop takes as fatal, so it goes
@@ -287,7 +294,7 @@ HLE_FORCE("_ZN2nn6socket11GetAddrInfoEPKcS2_PKNS0_8AddrInfoEPPS3_", "name resolu
     (void)h; (void)s; (void)hint; if (res) *res = NULL; return 4;   // EAI_FAIL
 }
 HLE_FORCE("_ZN2nn6socket12FreeAddrInfoEPNS0_8AddrInfoE", "pairs with GetAddrInfo (cut)", void, h_sk_FreeAddrInfo, void *ai) { (void)ai; }
-HLE_FORCE("_ZN2nn6socket16GetHostEntByNameEPKcPKNS0_14ResolverOptionEm", "name resolution (cut): NULL", void *, h_sk_GetHostEnt, const char *n, const void *o, unsigned long c) { HLE_NOTE("name lookup"); (void)n; (void)o; (void)c; t_skerr = sk_enetdown(); return NULL; }   // PEANUTS: sk_enetdown
+HLE_FORCE("_ZN2nn6socket16GetHostEntByNameEPKcPKNS0_14ResolverOptionEm", "name resolution (cut): NULL, an address in digits by the profile", void *, h_sk_GetHostEnt, const char *n, const void *o, unsigned long c) { HLE_NOTE("name lookup"); (void)o; (void)c; return sk_gethost(n); }
 HLE_FORCE("_ZN2nn6socket12GetLastErrorEv", "socket error code kept by the host", int, h_sk_GetLastError, void) { return t_skerr; }
 // C interface
 SKF("nnsocketSocket", h_nsk_Socket, int a, int b, int c) { return h_sk_Socket(a, b, c); }
@@ -304,7 +311,7 @@ SKF("nnsocketResolverGetOption", h_nsk_ResGet, void *o, int k) { (void)o; (void)
 SKF("nnsocketResolverSetOption", h_nsk_ResSet, const void *o) { (void)o; return sk_fail(); }
 HLE_FORCE("nnsocketRecv", "bsd socket service (cut)", long, h_nsk_Recv, int s, void *b, unsigned long n, int f) { if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_recvfrom(dm_coop_node(), s, b, n, f, NULL, NULL)); return sk_fail(); }
 HLE_FORCE("nnsocketSend", "bsd socket service (cut)", long, h_nsk_Send, int s, const void *b, unsigned long n, int f) { if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_sendto(dm_coop_node(), s, b, n, f, NULL, 0)); return sk_fail(); }
-HLE_FORCE("nnsocketGetHostByNameWithOptions", "name resolution (cut): NULL", void *, h_nsk_GetHost, const char *n, const void *o, unsigned long c) { HLE_NOTE("name lookup (C)"); (void)n; (void)o; (void)c; t_skerr = sk_enetdown(); return NULL; }   // PEANUTS: sk_enetdown
+HLE_FORCE("nnsocketGetHostByNameWithOptions", "name resolution (cut): NULL, an address in digits by the profile", void *, h_nsk_GetHost, const char *n, const void *o, unsigned long c) { HLE_NOTE("name lookup (C)"); (void)o; (void)c; return sk_gethost(n); }
 HLE_FORCE("nnsocketGetLastErrno", "socket error code kept by the host", int, h_nsk_GetErrno, void) { return t_skerr; }
 HLE_FORCE("nnsocketSetLastErrno", "socket error code kept by the host", void, h_nsk_SetErrno, int e) { t_skerr = e; }
 

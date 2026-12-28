@@ -74,6 +74,7 @@ int main(void) {
     printf("qos_e1=%d\n", (int)DM_GAME_QOS_E1);
     printf("qos_e2=%d\n", (int)DM_GAME_QOS_E2);
     printf("cmd_reclaim_write=%d\n", (int)DM_GAME_CMD_RECLAIM_WRITE);
+    printf("net_ipv4_literal=%d\n", (int)DM_GAME_NET_IPV4_LITERAL);
     printf("unorm_tie_rtne=%d\n", (int)DM_GAME_UNORM_TIE_RTNE);
     printf("gpu_floor_fixed=%d\n", (int)DM_GAME_GPU_FLOOR_FIXED);
 // END GENERATED: scalar-dump

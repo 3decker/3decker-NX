@@ -78,6 +78,7 @@ int main(int argc, char **argv) {
     printf("qos_e1=%d\n", (int)p->qos_e1);
     printf("qos_e2=%d\n", (int)p->qos_e2);
     printf("cmd_reclaim_write=%d\n", (int)p->cmd_reclaim_write);
+    printf("net_ipv4_literal=%d\n", (int)p->net_ipv4_literal);
     printf("unorm_tie_rtne=%d\n", (int)p->unorm_tie_rtne);
     printf("gpu_floor_fixed=%d\n", (int)p->gpu_floor_fixed);
 // END GENERATED: scalar-dump
