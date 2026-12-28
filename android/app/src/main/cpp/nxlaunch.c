@@ -762,8 +762,9 @@ JNIEXPORT void JNICALL Java_dev_nxnative_android_Native_rumbleRoute(JNIEnv *env,
 // fastest cores to itself, and the command encoder (vk-enc: 5-8 ms of work, the rest spinning for the next call, which only heats the core it is on) and the game's own
 // threads (named "0x<id> ...") go to the cores at 75 % of the top clock or more, so none of them runs on the small cores; without such cores they share the fastest. The clusters are the cores' top clocks (cpuinfo_max_freq). Android may reset a thread to all cores,
 // and each call places the ones not where they belong. Returns the number placed by this call ----
-static long cpu_max_khz(int c) {
-    char path[96]; snprintf(path, sizeof path, "/sys/devices/system/cpu/cpu%d/cpufreq/cpuinfo_max_freq", c);
+#include "core_groups.h"   // 3DECKER-NX
+static long cpu_value(int c, const char *file) {
+    char path[96]; snprintf(path, sizeof path, "/sys/devices/system/cpu/cpu%d/%s", c, file);
     FILE *f = fopen(path, "r"); long v = 0; if (f) { if (fscanf(f, "%ld", &v) != 1) v = 0; fclose(f); }
     return v;
 }
@@ -772,21 +773,23 @@ JNIEXPORT jint JNICALL Java_dev_nxnative_android_Native_pinThreads(JNIEnv *env, 
     static cpu_set_t fast, mid; static int ready;
     if (!ready) {
         int n = (int)sysconf(_SC_NPROCESSORS_CONF); if (n > CPU_SETSIZE) n = CPU_SETSIZE;
-        long top = 0;
-        for (int c = 0; c < n; c++) { long k = cpu_max_khz(c); if (k > top) top = k; }
-        if (!top) return -1;   // no cpufreq: leave the scheduler alone
+        static long khz[CPU_SETSIZE], cap[CPU_SETSIZE]; static unsigned char kind[CPU_SETSIZE]; long top = 0; int nmid;
+        for (int c = 0; c < n; c++) { khz[c] = cpu_value(c, "cpufreq/cpuinfo_max_freq"); cap[c] = cpu_value(c, "cpu_capacity"); if (khz[c] > top) top = khz[c]; }
+        int nfast = core_groups(khz, cap, n, kind, &nmid);   // 3DECKER-NX: small cores by their capacity too
+        if (!nfast) return -1;   // no cpufreq: leave the scheduler alone
         // Fast: the cores at the top clock. Middle: the others at 75 % of it or more (a mid cluster: 2.8 of 3.19 GHz on a Snapdragon 8 Gen 2, 3.53 of 4.32 on an
         // 8 Elite), never the small cores (1.8 of 2.8 on an older big.LITTLE). Without a middle group the encoder and the game share the fast cores
         CPU_ZERO(&fast); CPU_ZERO(&mid);
-        for (int c = 0; c < n; c++) { long k = cpu_max_khz(c); if (k == top) CPU_SET(c, &fast); else if (k * 4 >= top * 3) CPU_SET(c, &mid); }
-        if (!CPU_COUNT(&mid)) mid = fast;
+        for (int c = 0; c < n; c++) { if (kind[c] == 1) CPU_SET(c, &fast); else if (kind[c] == 2) CPU_SET(c, &mid); }
+        // 3DECKER-NX: two fast cores and no middle ones (2 + 6: Helio G99): the replay thread has the fast ones, and the scheduler places the game's threads; all of them on two cores would wait for each other
+        if (!nmid) { if (nfast > 2) mid = fast; else for (int c = 0; c < n; c++) CPU_SET(c, &mid); }
         ready = 1;
         fprintf(stderr, "[nxlaunch] thread placement: the replay thread on %d core(s) at %ld MHz, the encoder and the game on %d%s\n",
-                CPU_COUNT(&fast), top / 1000, CPU_COUNT(&mid), CPU_EQUAL(&mid, &fast) ? " (the same: no middle cluster)" : "");
+                CPU_COUNT(&fast), top / 1000, CPU_COUNT(&mid), CPU_EQUAL(&mid, &fast) ? " (the same: no middle cluster)" : !nmid ? " (all: two fast cores, no middle cluster)" : "");
     }
     // PEANUTS: With two fast cores, give replay and guest main one each. Leave the other guest threads on the middle cores.
     cpu_set_t replay = fast, main_core = fast;
-    int isolate = separateMain && CPU_COUNT(&fast) == 2 && !CPU_EQUAL(&fast, &mid);
+    int isolate = separateMain && CPU_COUNT(&fast) == 2 && !CPU_EQUAL(&fast, &mid);   // (3DECKER-NX: with no middle cores too: one fast core each)
     if (isolate) {
         for (int c = 0; c < CPU_SETSIZE; ++c) {
             if (!CPU_ISSET(c, &fast)) continue;

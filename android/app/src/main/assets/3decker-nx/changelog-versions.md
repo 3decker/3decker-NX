@@ -20,6 +20,18 @@
 - **Si falla el último paso** («Terminando la configuración gráfica»), la app lo intenta otra vez y, si no puede, guarda el juego preparado en lugar de descartarlo. Le pasaba a Luigi's Mansion 2 HD en un teléfono Mali.
 - **Marvel Ultimate Alliance 3:** se crean unos efectos que el motor descartaba en algunos chips Adreno.
 
+- **GOD EATER 3, BioShock 1 y 2, Farming Simulator 26, Starlink, TMNT: Shredder's Revenge** y **Tsukihime:** la app ya sabe leer los archivos de gráficos que no reconocía. Hay que prepararlos otra vez.
+
+### Juegos que se cerraban o se quedaban parados (en prueba)
+No tenemos estos juegos. Revisamos qué cambios del motor necesitaban y faltaban en la app; si los tienes, cuéntanos cómo te va.
+- **No Man's Sky:** se cerraba antes de la primera imagen.
+- **Sid Meier's Civilization VII:** se podía cerrar en el menú principal.
+- **Xenoblade Chronicles 2: Torna** (2.0.1) y **The Witcher 3: Complete Edition:** un cierre al empezar y superficies que se ponían blancas. Piden la actualización rápida.
+- **Fit Boxing 3, Nintendo Switch Sports, El misterioso viaje de Layton, Mega Man Legacy Collection, GRID Autosport, TMNT: Shredder's Revenge** y **XCOM 2:** se añaden funciones de la consola que faltaban.
+
+### Teléfonos MediaTek y otros con dos tipos de núcleos (en prueba)
+- **«Usar núcleos rápidos»** podía mandar el juego a los núcleos lentos en chips como Helio G99, Dimensity 7300 y Exynos 1380. Ahora la app los distingue por su potencia. No tenemos esos teléfonos: si usas ese ajuste, cuéntanos si notas diferencia.
+
 ### Juegos nuevos en la lista (ninguno probado por nosotros)
 - **World War Z, The Outer Worlds, My Hero One's Justice 2, Atelier Escha & Logy DX, Atelier Resleriana, Another Eden Begins** y **Hello Kitty Party Land**.
 

@@ -4645,6 +4645,23 @@
    }
   },
   {
+   "id": "2.0.0-nucleos-rapidos-mediatek",
+   "version": "2.0.0",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "«Usar núcleos rápidos» podía mandar el juego a los núcleos lentos en chips como Helio G99, Dimensity 7300 y Exynos 1380. Ahora la app distingue los núcleos por su potencia. Sin probar en esos teléfonos.",
+    "pt": "“Usar núcleos rápidos” podia mandar o jogo para os núcleos lentos em chips como Helio G99, Dimensity 7300 e Exynos 1380. Agora o app distingue os núcleos pela potência. Não testado nesses celulares.",
+    "en": "“Use fast cores” could send the game to the slow cores on chips such as Helio G99, Dimensity 7300 and Exynos 1380. The app now tells the cores apart by their power. Not tested on those phones."
+   },
+   "area": "ajustes"
+  },
+  {
    "id": "2.0.0-nomanssky-inicio",
    "version": "2.0.0",
    "date": "-",
