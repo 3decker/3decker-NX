@@ -42,7 +42,7 @@ typedef struct { uint64_t size; int z; } vka_imem;
 typedef struct vka_img {
     uint64_t serial, bytes; uint8_t *mem; nvn_texdesc d; int L; vka_fmt f; vka_imem m; VkImage img; uint32_t w, h, layers, levels, samples, depth; void *views; struct vka_img *zold;
     int mode, from_mem, track, vtrack, wt, is_video, vpool, soft, base, gl_ahb, inited, gpu_owned, holds, refs, pool_fit, fl; void *rs;
-    VkImageUsageFlags usage; VkImageAspectFlags aspect; uint32_t cflags, nvf, vf[2]; uint8_t rsc, rs_no, rsq, rs_turn, rs_mix;
+    VkImageUsageFlags usage; VkImageAspectFlags aspect; uint32_t cflags, nvf, vf[2]; uint8_t rsc, rs_no, rsq, rs_turn : 1, rs_mix : 7;
 } vka_img;
 typedef struct { tex_t t; } treg_ent;
 typedef struct { vka_img *im; } smap_ent;

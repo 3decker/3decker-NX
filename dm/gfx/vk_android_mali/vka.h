@@ -443,7 +443,7 @@ typedef struct vka_img {
     // DM_RES_SCALE leaves it at the old one until its next use as a target makes it again, so every rectangle of the image is scaled by its own factor)
     // 3DECKER-NX: rs_turn: it was made 1x for a compute shader's write and may be scaled again (vka_tex_rs_turn)
     // rs_mix: times it went to 1x for one pass beside a target of another size (vka_tex_rs_mix)
-    uint8_t rsc, rs_no, rsq, rs_turn, rs_mix;
+    uint8_t rsc, rs_no, rsq, rs_turn : 1, rs_mix : 7;
     // PEANUTS: region writes queued for it and not yet copied (vka_tex.c mtl_tex_write_region; each holds a reference): it is not evicted meanwhile, and a pool drop
     // takes them back (rw_cancel_locked), since both give the image up whatever its reference count says
     uint32_t rw_pend;
