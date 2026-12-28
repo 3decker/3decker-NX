@@ -49,3 +49,7 @@ On the Mac, the host opens a 128 GiB alias region; Unreal reserves 62 GiB at ali
 - [Inline Switch 2 LSLG shaders and SDK 19 RTCore outer metadata](../../../docs/reference/shaders.md#inline-switch-2-lslg-shaders-and-sdk-19-rtcore-outer-metadata)
 - [Unsupported ray-tracing modules in full shader builds](../../../docs/reference/shaders.md#unsupported-ray-tracing-modules-in-full-shader-builds)
 - [Shader-code pools wired by the raw pool table](../../../docs/reference/memory.md#shader-code-pools-wired-by-the-raw-pool-table) (unified `0xe2` `SHADER_CODE | COMPRESSIBLE` pools must still be admitted into `gmem_map` on `nvnMemoryPoolGetBufferAddress`, otherwise UE 4.27's GPUScene upload compute shader `b9363f8b98d7e3ca` drops all writes to `PrimitiveSceneData` and static-mesh environment geometry disappears)
+
+## A mesh taken for a shader (3decker-NX)
+
+Report #3237 (1.9.5): Prepare stops with `archive decoder service exited ... on a 8507 → 2374912 byte stream (... SK_F302_102_Rail00.uasset, shader row at 0x4a1e68, starts 8c 0a 00 00 3a 21 00 00 39 21 ...)`. Those are a skeletal mesh's indices (0x0a8c, 0x213a, 0x2139, 0x0a8b) that begin with the two bytes Unreal's own streams begin with. A stream of 2.3 MB has a new block header after each 256 KiB of output; there is none here, and a row of an unproven table without it is no longer sent to the decoder (`oodle_no_unreal`). For one that still ends it, the ooz decoder has the last word (`second_decoder`). Not run with this game.

@@ -1,0 +1,9 @@
+games	0100E66010ADE000 0100582010AE0000 0100CD3010AE2000
+kind	arreglo
+status	en prueba
+tier	todas
+es	Al empezar partida, el segundo juego se cerraba solo cuando la app le pedía memoria de más, algo que en la consola no pasa. Ahora la app pone esa memoria. El primero y el tercero, que se quedan parados, llevan el mismo cambio, pero ahí no sabemos si es la causa. Falta que un jugador lo confirme.
+pt	Ao começar uma partida, o segundo jogo fechava sozinho quando o app pedia memória extra a ele, algo que não acontece no console. Agora o app fornece essa memória. O primeiro e o terceiro, que ficam parados, levam a mesma mudança, mas neles não sabemos se é a causa. Falta um jogador confirmar.
+en	When starting a game, the second one closed itself when the app asked it for extra memory, which does not happen on the console. The app now provides that memory. The first and third, which freeze, have the same change, but there we do not know whether it is the cause. A player still has to confirm it.
+reports	3144 3160 3168
+source	game.tsv option DM_NVN_CMD_OVERFLOW_HOST (hle_nvn.c)

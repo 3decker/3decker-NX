@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Algunos DLC se rechazaban como «archivo cortado» aunque estaban enteros: su índice cuenta un relleno final que el archivo no trae. Ahora se aceptan si todo lo demás cuadra; una copia cortada de verdad se sigue rechazando. Comprobado con archivos de prueba, no con un DLC real.
+pt	Alguns DLCs eram recusados como “arquivo cortado” mesmo inteiros: o índice conta um preenchimento final que o arquivo não traz. Agora são aceitos se todo o resto bater; uma cópia cortada de verdade continua recusada. Verificado com arquivos de teste, não com um DLC real.
+en	Some DLC files were refused as “cut off” though they were whole: their index counts padding at the end that the file does not carry. They are now accepted when everything else adds up; a copy that is really cut off is still refused. Checked with test files, not with a real DLC.
+reports	3070 3179
+source	dm/peanuts/import/nx_nca.c unpadded

@@ -26,3 +26,7 @@ The other six games in the collection, online play, the base NSP alone, and iOS 
 ## iPad community report
 
 [Discussion #4230](https://github.com/seedds/nxnative/discussions/4230) reports **60 fps** on an 11-inch M4 iPad Pro (`iPad16,3`, 8 GB, iPadOS 27.2.1) from Dec 12–18 `main` (title, menu or intro only; gameplay remains untested).
+
+## Closes at the start in 1.8.x (3decker-NX)
+
+Reports #1905, #1906 (1.8.3) and #2297 (1.8.4): the game asks for a heap of 0xc9400000 bytes; with its modules that passed the 0xcd500000 the host promised, so the request was refused and the game used the null pointer it got. The host counts the heap against what it promised since 1.9.0 (c33f998a4). No report of this game has come from 1.9.0 or later, so whether it now starts is not known.

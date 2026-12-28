@@ -2799,11 +2799,12 @@ def oodle_first_block_fits(code, raw):
     if size == 0x3FFFF: return head >> 18 == 1
     return size + 1 <= out and 5 + (3 if code[1] & 0x80 else 0) + size + 1 <= len(code)
 
-def oodle_no_unreal(code, raw):
+def oodle_no_unreal(code, raw, tail=True):
     """Whether a stream with a readable header cannot be one that Unreal wrote: LZNA or Bitknit (Unreal's compressor list has Kraken, Mermaid, Selkie and Leviathan alone, and a newer
     Oodle ends the program on the old types), or a block announced after the first 256 KiB of output that is not there. Persona 3 Reload (#1010): 6630 -> 1900544 bytes, 0c 05, and
     21930 -> 16711680, 0c 0b, both integers of a skeletal mesh; sixteen rows ended its decoder in the first 2 % of the game.
-    Or bytes left after its last block, which a stream does not have (3DECKER-NX, #3085, the same game's meshes: 255 -> 3072 bytes, 0c 0a 00 00 e6, a block of 236 bytes in 255)"""
+    Or bytes left after its last block, which a stream does not have (3DECKER-NX, #3085, the same game's meshes: 255 -> 3072 bytes, 0c 0a 00 00 e6, a block of 236 bytes in 255); tail=False leaves this
+    one out"""
     at = 0
     while raw > 0:
         part = code[at:]
@@ -2814,7 +2815,7 @@ def oodle_no_unreal(code, raw):
             size = int.from_bytes(part[2:5], 'big') & 0x3FFFF
             at += 6 if size == 0x3FFFF else 5 + (3 if part[1] & 0x80 else 0) + size + 1   # a fill: the value follows its size
         raw -= out
-    return at != len(code)
+    return tail and at != len(code)
 
 def oodle_whole_block(code, raw):
     """Whether these bytes are one Kraken-family block to their last byte (oodle_first_block_fits): what chance does not give, so a row that may well be a shader"""
@@ -2904,9 +2905,40 @@ def oodle_red(comp, n, gone):
         raise DecoderServiceError(f"[RED] archive decoder service exited or sent an incomplete reply on a {len(comp)} → {n} byte stream\n{output}")
     red(f"the game's decoder in the host failed on a {len(comp)} → {n} byte stream; ---- host output ----\n" + output)
 
+SECOND_LIMIT = 24   # streams of one split the ooz decoder may read for the game's (second_decoder)
+_second = 0
+def second_decoder(comp, n, error):
+    """3DECKER-NX: the game's decoder ended or stopped answering on this stream: the ooz decoder in the app reads this one, and the next request opens a new game decoder. Stellar Blade
+    (reports #1660, #2948): request 6336, 2589 -> 263071 bytes, timed out at the same place in two app versions, so Retry could not help. Bytes, or None when ooz refuses it too; the
+    error itself where there is no ooz, the stream is no Kraken, Mermaid, Selkie or Leviathan, or it cannot be asked. Whoever asked checks the bytes as it checks the game's"""
+    global _second
+    lib = os.environ.get('DM_OODLE_OOZ_LIB')
+    if sys.platform != 'android' or _OOZ or not _OODLE or not lib or _second >= SECOND_LIMIT or not oodle_stream(comp) or comp[1] & 0x7F not in (6, 10, 12): raise error
+    from android_oodle import Decoder
+    import tempfile
+    drop_decoder()
+    error.dropped = True   # restart_decoder (Try anyway) finds no decoder to drop
+    _second += 1
+    proc = None
+    with tempfile.TemporaryFile(mode='a+b') as log:
+        try:
+            proc = Decoder(GAME, sys.argv[2], log, stage, lib)
+            data = proc.request(comp, n)
+            proc.close(interrupted=False)
+        except (OSError, EOFError, ValueError, RuntimeError, ImportError, KeyError) as e:
+            if proc: proc.close(interrupted=True)
+            print(f"split: the app's own decoder could not read the stream either ({e})", flush=True)
+            raise error from e
+    print(f"split: the game's decoder did not read a {len(comp)} → {n} byte stream; the app's own {'read it' if data is not None else 'refuses it too'} ({str(error).partition(chr(10))[0][:200]})", flush=True)
+    return data
+
 def oodle(comp, n):
-    s, gone = oodle_ask(comp, n)
-    if s is None: oodle_red(comp, n, gone)
+    try:
+        s, gone = oodle_ask(comp, n)
+        if s is None: oodle_red(comp, n, gone)
+    except DecoderServiceError as e:
+        s = second_decoder(comp, n, e)
+        if s is None: raise
     return s
 
 def oodle_supposed(comp, n):
@@ -3288,7 +3320,8 @@ def ue_inline_shaders(d, label, out, kind='other', offset=0, *, oodle_inline=Fal
         # A second player's row (256 -> 768 bytes, 0c 8c ff ff) had a header, by chance: Leviathan with checksums. Its first block would be over 0x3ff00 bytes long, in a stream of 256.
         # That holds for the header Unreal's own streams start with (oodle_header) too: 119 -> 695040 bytes, 8c 0a 00 00 77, a block of 125 bytes in 119 (#1091). A row of a table
         # that is proven, or of a shader file, is asked as before: there a refusal is an error, not a lookalike
-        if _OODLE_ONLY and not (oodle_stream(code) and (oodle_header and required or oodle_first_block_fits(code, raw)) and (oodle_header or not probe or not oodle_no_unreal(code, raw))):
+        # 3DECKER-NX: and no second block where the first 256 KiB end: 8507 -> 2374912 bytes, 8c 0a 00 00 3a, indices of a skeletal mesh in an export of Persona 3 Reload (#3237)
+        if _OODLE_ONLY and not (oodle_stream(code) and (oodle_header and required or oodle_first_block_fits(code, raw)) and (shader_file and oodle_header or not probe or not oodle_no_unreal(code, raw, tail=not oodle_header))):
             if probe:
                 if not _lookalikes[0]: _lookalikes[1] = f'{label} at {offset + at:#x}, {n} -> {raw} bytes, starts {bytes(code[:16]).hex(" ")}'
                 _lookalikes[0] += 1
@@ -3303,10 +3336,16 @@ def ue_inline_shaders(d, label, out, kind='other', offset=0, *, oodle_inline=Fal
             e = DecoderServiceError(f'{first} ({label}, shader row at {offset + at:#x}, starts {bytes(code[:16]).hex(" ")}, {"unproven" if probe else "proven"} {kind} table){nl}{rest}')
             # A row that nothing but its lengths calls a shader costs itself, not the game (proved makes it an error again when another row proves the table).
             # One with the header Unreal's own streams start with, or that is one whole block, may be a shader: it stays an error, for a shader must not go missing unsaid
-            if not probe or oodle_header or oodle_whole_block(code, raw): raise e from None
-            end_row(e, f'{label} at {offset + at:#x}, {n} -> {raw} bytes, starts {bytes(code[:16]).hex(" ")}')
-            ended.add((at, n, raw))
-            return None
+            # 3DECKER-NX: there the ooz decoder has the last word (second_decoder): what it refuses too is no stream, and what it reads is checked as a shader below
+            if not probe or oodle_header or oodle_whole_block(code, raw):
+                data = second_decoder(code, raw, e)
+                if data is None and not probe: raise e from None
+            else:
+                end_row(e, f'{label} at {offset + at:#x}, {n} -> {raw} bytes, starts {bytes(code[:16]).hex(" ")}')
+                data = None
+            if data is None:
+                ended.add((at, n, raw))
+                return None
         if data is None and required:
             red(f'{label}: decoder refused shader at {offset + at:#x} ({n} stored bytes, {raw} expected)')
         return data
@@ -5258,8 +5297,9 @@ class UnverifiedCheckpoints(Exception): pass
 def restart_decoder(error):
     """Try anyway drops the decoder that lost this stream. The next request opens a new one."""
     global _decoder_restarts
-    if sys.platform != 'android' or os.environ.get('DM_SPLIT_INCOMPLETE') != '1' or not _OODLE or (_OOZ and _OOZ.used) or _decoder_restarts >= DECODER_RESTART_LIMIT: raise error   # the native attempt's errors go to main's fallback
-    drop_decoder()
+    dropped = getattr(error, 'dropped', False)   # second_decoder has already
+    if sys.platform != 'android' or os.environ.get('DM_SPLIT_INCOMPLETE') != '1' or not (_OODLE or dropped) or (_OOZ and _OOZ.used) or _decoder_restarts >= DECODER_RESTART_LIMIT: raise error   # the native attempt's errors go to main's fallback
+    if _OODLE: drop_decoder()
     _decoder_restarts += 1
 
 def end_row(error, row):
@@ -5288,8 +5328,8 @@ def drop_decoder_checkpoints(rd):
         if os.path.exists(path): _remove(path)
 
 def main(require_complete=False):
-    global _OOZ, _decoder_restarts
-    _decoder_restarts = 0
+    global _OOZ, _decoder_restarts, _second
+    _decoder_restarts = _second = 0
     _lookalikes[:] = 0, ''
     _row_exits[:] = 0, ''
     close_paks()   # cached file descriptors belong to one mount

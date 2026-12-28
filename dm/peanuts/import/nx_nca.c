@@ -178,6 +178,40 @@ static int read_fs0(NxContainer *c, uint64_t off, int hfs, uint64_t *data_start)
     free(tab); return 0;
 }
 
+// 3DECKER-NX (reports #3070, #3179): an NSP whose table counts its content NCA with the padding to a 16 KB block (as the padded NCAs nximport.c nca_checks takes), while the file holds
+// the NCA without it: every file after it lies that much before the place the table gives, and the last one seemed to end past the file's end (a Sonic Frontiers add-on: 13312 bytes).
+// Taken as whole only when all of it adds up, else the entries stay as the table has them and the file is refused as cut off: the file is short by exactly the padding of its NCAs, the
+// NCAs' own headers give their sizes, every NCA reads at its new place, and each meta NCA there hashes to its name. The contents' hashes are checked later, as in any file
+static int named_by_sha(int fd, uint64_t off, uint64_t size, const char *name);
+static uint64_t nca_size_at(int fd, uint64_t off) {   // the size its header gives; 0: no NCA reads there
+    uint8_t h[0x400]; NxAes a1, a2; if (pread(fd, h, sizeof h, (off_t)off) != (ssize_t)sizeof h) return 0;
+    nx_aes_init(&a1, nx_keys.header_key); nx_aes_init(&a2, nx_keys.header_key + 16);
+    nx_aes_xts_decrypt(&a1, &a2, 0, 0x200, h, h, 0x400);
+    return memcmp(h + 0x200, "NCA3", 4) && memcmp(h + 0x200, "NCA2", 4) ? 0 : u64(h + 0x208);
+}
+static void unpadded(NxContainer *c, uint64_t file) {
+    uint64_t end = 0, at = 0, gone = 0; int metas = 0;
+    for (int i = 0; i < c->n; i++) { if (c->e[i].size > UINT64_MAX - c->e[i].off) return; if (c->e[i].off + c->e[i].size > end) end = c->e[i].off + c->e[i].size; }
+    if (end <= file || end - file >= 0x4000ull * (uint64_t)c->n || !nx_keys.has_header_key) return;
+    NxEntry *f = malloc(sizeof *f * (size_t)c->n); if (!f) return;
+    memcpy(f, c->e, sizeof *f * (size_t)c->n);
+    for (int k = 0; k < c->n; k++) {   // in the order of their places in the file
+        int i = -1; for (int j = 0; j < c->n; j++) if (c->e[j].size && c->e[j].off >= at && (i < 0 || c->e[j].off < c->e[i].off)) i = j;
+        if (i < 0) break;
+        at = c->e[i].off + c->e[i].size; f[i].off -= gone;
+        size_t l = strlen(f[i].name); if (l < 4 || strcasecmp(f[i].name + l - 4, ".nca")) continue;
+        uint64_t hs = nca_size_at(c->fd, f[i].off); if (!hs) goto out;
+        if (hs < 0xC00) goto out;
+        if (l > 9 && !strcasecmp(f[i].name + l - 9, ".cnmt.nca")) { if (hs != f[i].size || f[i].off + hs > file || !named_by_sha(c->fd, f[i].off, hs, f[i].name)) goto out; metas++; }
+        else if (f[i].size > hs && f[i].size - hs < 0x4000 && !(f[i].size & 0x3fff)) { f[i].pad = f[i].size - hs; f[i].size = hs; gone += f[i].pad; }
+    }
+    for (int i = 0; i < c->n; i++) if (f[i].off > file || f[i].size > file - f[i].off) goto out;
+    if (!metas || gone != end - file) goto out;
+    memcpy(c->e, f, sizeof *f * (size_t)c->n);
+out:
+    free(f);
+}
+
 static int load_tickets(NxContainer *c) {
     for (int i = 0; i < c->n; i++) {
         const NxEntry *e = &c->e[i]; size_t l = strlen(e->name);
@@ -218,7 +252,7 @@ static int container_open(NxContainer *c, const char *path, int fd, int stream) 
     }
     uint8_t h[0x400]; if ((uint64_t)st.st_size < 0x400) { nx_err("%s: too small", path); goto fail; }
     if (nx_pread_all(c->fd, h, sizeof h, 0)) goto fail;
-    if (!memcmp(h, "PFS0", 4)) { c->kind = 0; if (read_fs0(c, 0, 0, NULL)) goto fail; }
+    if (!memcmp(h, "PFS0", 4)) { c->kind = 0; if (read_fs0(c, 0, 0, NULL)) goto fail; unpadded(c, (uint64_t)st.st_size); }
     else if (!memcmp(h + 0x100, "HEAD", 4)) {   // XCI: the root HFS0 at hfs0_offset, its partitions' entries relative to the end of the root header
         c->kind = 1; uint64_t root = u64(h + 0x130), rsize = u64(h + 0x138);
         NxContainer r; memset(&r, 0, sizeof r); r.fd = c->fd; snprintf(r.path, sizeof r.path, "%s", path);

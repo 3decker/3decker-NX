@@ -54,3 +54,8 @@ and that no other picture gained holes.
 ## Open
 
 - First boot, memory keys, frame rate cap and game speed (fighting games usually step by frame), Bink movies, both drivers.
+
+## Stops at the start or before a fight (3decker-NX)
+
+- **1.29.0, #3126 (1.9.4), #2166 and #2177 (1.8.4):** the game stops itself in its first second. #3126's text is Unreal's `I/O Error ' (Not Found)'`: a chunk that is in none of the containers it opened; another player runs the same version and DLC. It has no name in it, so the log now lists the last files the game asked for and did not get, and the containers it opened (`before the abort:`, dm/host/fs_missing.h).
+- **1.0.0, #460 (Adreno 740), #1919 and #2922 (Xclipse 540, RADV):** `RHIThread` jumps to a heap address, `lr=main+0x105903c`, `x8` = the target: a virtual call through an object that is already free (its first word is a free-list link). The same on Turnip and on RADV, so it is not the driver. A job order between Unreal's threads is the likely cause and not proven; 2.0.0 orders every exclusive access. 1.29.0 has no such report.

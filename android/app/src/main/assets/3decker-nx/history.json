@@ -4352,6 +4352,77 @@
    ]
   },
   {
+   "id": "2.0.1-requiem-limites",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [
+    "0400A58024718000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los cálculos gráficos que no terminan se cortan antes, para que el driver no cierre el juego en el menú o al cargar. No sabemos si basta. Si se cierra otra vez, el registro ya dice qué lo detuvo; eso va un poco más lento y se puede apagar en los ajustes del juego (Anotar dónde se detienen los gráficos).",
+    "pt": "Os cálculos gráficos que não terminam são cortados antes, para o driver não fechar o jogo no menu ou ao carregar. Não sabemos se basta. Se fechar de novo, o registro já diz o que o parou; isso deixa o jogo um pouco mais lento e pode ser desligado nos ajustes do jogo (Anotar onde os gráficos param).",
+    "en": "Graphics work that never ends is cut short sooner, so the driver does not close the game at the menu or while loading. We do not know whether it is enough. If it closes again, the log now says what stopped it; that is a little slower and can be turned off in the game's settings (Note where the graphics stop)."
+   },
+   "reports": [
+    3047,
+    3238,
+    3244,
+    3262,
+    3264
+   ]
+  },
+  {
+   "id": "2.0.1-registro-archivos-que-faltan",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cuando un juego se cierra solo al empezar porque le falta un archivo, el registro del reporte ya dice cuál. También dice si el teclado del juego aceptó o rechazó lo que escribiste, sin guardar el texto.",
+    "pt": "Quando um jogo fecha sozinho no início porque falta um arquivo, o registro do relato já diz qual. Também diz se o teclado do jogo aceitou ou recusou o que você escreveu, sem guardar o texto.",
+    "en": "When a game closes by itself at the start because a file is missing, the report log now says which one. It also says whether the game took or refused what you typed on its keyboard, without keeping the text."
+   },
+   "area": "app",
+   "reports": [
+    2258,
+    3126,
+    3157
+   ]
+  },
+  {
+   "id": "2.0.1-preparar-segundo-lector",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [
+    "0400341027E14000",
+    "040091C0232EE000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al preparar, si el lector de archivos del propio juego se queda parado o se cierra en una parte, la app lee esa parte con el suyo y sigue. Antes la preparación se detenía siempre en el mismo sitio, aunque tocaras Reintentar. Falta que un jugador lo confirme.",
+    "pt": "Ao preparar, se o leitor de arquivos do próprio jogo travar ou fechar em uma parte, o app lê essa parte com o seu e continua. Antes a preparação parava sempre no mesmo lugar, mesmo tocando em Tentar de novo. Falta um jogador confirmar.",
+    "en": "While preparing, if the game's own file reader hangs or closes on one part, the app reads that part with its own and goes on. Before, preparing always stopped at the same place, even after Retry. A player still has to confirm it."
+   },
+   "reports": [
+    1660,
+    2948,
+    3237
+   ]
+  },
+  {
    "id": "2.0.1-preparacion-apk-mali",
    "version": "2.0.1",
    "date": "-",
@@ -4469,6 +4540,74 @@
    "area": "idioma"
   },
   {
+   "id": "2.0.1-dlc-relleno-que-falta",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Algunos DLC se rechazaban como «archivo cortado» aunque estaban enteros: su índice cuenta un relleno final que el archivo no trae. Ahora se aceptan si todo lo demás cuadra; una copia cortada de verdad se sigue rechazando. Comprobado con archivos de prueba, no con un DLC real.",
+    "pt": "Alguns DLCs eram recusados como “arquivo cortado” mesmo inteiros: o índice conta um preenchimento final que o arquivo não traz. Agora são aceitos se todo o resto bater; uma cópia cortada de verdade continua recusada. Verificado com arquivos de teste, não com um DLC real.",
+    "en": "Some DLC files were refused as “cut off” though they were whole: their index counts padding at the end that the file does not carry. They are now accepted when everything else adds up; a copy that is really cut off is still refused. Checked with test files, not with a real DLC."
+   },
+   "area": "app",
+   "reports": [
+    3070,
+    3179
+   ]
+  },
+  {
+   "id": "2.0.1-cyberpunk-actualizacion",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [
+    "0400DDB020648000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si solo tienes el juego base, la preparación se detiene al empezar y te dice qué actualización falta (v262144). Antes trabajaba mucho rato y terminaba con un error que no se entendía.",
+    "pt": "Se você tem só o jogo base, a preparação para logo no início e diz qual atualização falta (v262144). Antes trabalhava muito tempo e terminava com um erro difícil de entender.",
+    "en": "If you only have the base game, preparing stops at the start and tells you which update is missing (v262144). Before, it worked for a long time and ended with an error that was hard to understand."
+   },
+   "reports": [
+    3217,
+    3269
+   ]
+  },
+  {
+   "id": "2.0.1-crysis-memoria-ordenes",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [
+    "0100E66010ADE000",
+    "0100582010AE0000",
+    "0100CD3010AE2000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al empezar partida, el segundo juego se cerraba solo cuando la app le pedía memoria de más, algo que en la consola no pasa. Ahora la app pone esa memoria. El primero y el tercero, que se quedan parados, llevan el mismo cambio, pero ahí no sabemos si es la causa. Falta que un jugador lo confirme.",
+    "pt": "Ao começar uma partida, o segundo jogo fechava sozinho quando o app pedia memória extra a ele, algo que não acontece no console. Agora o app fornece essa memória. O primeiro e o terceiro, que ficam parados, levam a mesma mudança, mas neles não sabemos se é a causa. Falta um jogador confirmar.",
+    "en": "When starting a game, the second one closed itself when the app asked it for extra memory, which does not happen on the console. The app now provides that memory. The first and third, which freeze, have the same change, but there we do not know whether it is the cause. A player still has to confirm it."
+   },
+   "reports": [
+    3144,
+    3160,
+    3168
+   ]
+  },
+  {
    "id": "2.0.1-buscar-ajustes-juego",
    "version": "2.0.1",
    "date": "-",
@@ -4484,6 +4623,27 @@
     "en": "Each game's page has a magnifier: type a setting's name or its first letters and it takes you there, without going tab by tab. In Settings, the search is now a bar at the top on upright phones and tablets."
    },
    "area": "ajustes"
+  },
+  {
+   "id": "2.0.1-bulletstorm-graficos",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [
+    "01003DD00D658000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La preparación ya sabe leer sus gráficos. Antes terminaba siempre diciendo que no los encontraba, aunque tus archivos estuvieran bien. No tenemos el juego: falta que un jugador lo prepare y nos cuente.",
+    "pt": "A preparação agora sabe ler os gráficos dele. Antes sempre terminava dizendo que não os encontrava, mesmo com os arquivos certos. Não temos o jogo: falta um jogador preparar e nos contar.",
+    "en": "Preparing can now read its graphics. Before, it always ended saying it found none, even when your files were fine. We do not have the game: a player still has to prepare it and tell us."
+   },
+   "reports": [
+    3270
+   ]
   },
   {
    "id": "2.0.0-xcom2-cambio-campana",

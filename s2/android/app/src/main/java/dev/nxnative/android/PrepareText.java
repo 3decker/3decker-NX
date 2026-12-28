@@ -50,6 +50,8 @@ final class PrepareText {
 
     static String capital(String s) { return s.isEmpty() ? s : s.substring(0, 1).toUpperCase(Locale.ROOT) + s.substring(1); }
 
+    static final String UPDATE_NEEDED = "is made only from the game's update";   // 3DECKER-NX: pack_android.py's words
+
     /**
      * A tool step (step: Job.STEP_TEXT's words) that ended with a non-zero exit code; lastRed: its log's last [RED] line (or null), log: the step's log file. The
      * kinds the tools report most (memory, storage, shaders that did not translate, a dump whose shaders are not the profile's) get a sentence of their own
@@ -60,6 +62,12 @@ final class PrepareText {
         String what = step + Words.s("prepare_step_stopped", " stopped.");
         if (red.startsWith(XLATE_MISMATCH))
             return new Failure(what + " " + XLATE_MISMATCH_TEXT(), detail, FIX_UPDATE);
+        // 3DECKER-NX: a dump without the update its game needs (scripts/pack_android.py require_update): the step stops at its start, and the text names the update
+        int need = red.indexOf(UPDATE_NEEDED);
+        if (need >= 0) {
+            String v = red.substring(need + UPDATE_NEEDED.length()).split(";", 2)[0].trim();
+            return new Failure(Words.s("prepare_add_the_update", "This game needs its update %1$s, and these files do not have it. Add that update to the game, then prepare it again.", v), detail, FIX_NONE);   // Retry would stop the same way
+        }
         if (red.contains("MemoryError") || red.contains("out of memory") || code == 137)
             return new Failure(what + Words.s("prepare_the_phone_ran_out_of", " The phone ran out of memory. Close other apps, then tap Retry."), detail, FIX_RETRY);
         if (red.contains("No space left") || red.contains("ENOSPC"))

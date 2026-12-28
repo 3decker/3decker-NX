@@ -39,3 +39,7 @@ The NPDM declares 80 MiB of system resource. The profile uses the Unreal 5.3 And
 ## Shaders
 
 Global shaders in the Unreal pak and material shaders inline in the IoStore export bundles under `lollipop/Content/Paks` (`pakchunk0-Switch.utoc`/`.ucas` plus `.pak`, `global.utoc`/`.ucas`), read by the split with the existing Oodle worker, as Demon Slayer 2. The split found 13,074 shaders (991 vertex, 11,536 pixel, 547 compute). The on-device targeted split of the same dump produced the same tables; the profile's `shader_files.tsv` lists the RomFS files it reads.
+
+## A crash at the title in some runs (3decker-NX)
+
+Seven reports from 1.7.0 to 1.9.5 (#388, #387, #1655, #2983, #3058, #3127, #3199; Adreno 740, 750 and 840) stop at the same place, 46 to 57 s after the start: `RenderThread 0`, `pc=main+0x1139b7c`, a read at 0x1a4 (`x4` = 0x198, a small number where a pointer should be), called from main+0x111e76c, 0x111dc78, 0x140fff0. The same phones also report the game as working (#3061, #1671: 24 minutes), so it depends on timing. The cause is not known. 2.0.0 gives every exclusive load and store its order (`acquire_exclusives` for all games), which removes one way two threads can take the same object; a report from 2.0.0 or later says whether this crash was that.

@@ -59,3 +59,7 @@ One phone (Adreno 735, 12 GB). First an `nn::diag` abort on the 62 GiB reservati
 - [Unreal's engine address region and its options](../../../docs/reference/memory.md#unreals-engine-address-region-and-its-options) (`dm/tools/ue_region.py` now follows chained `b` linker range-extension thunks in >128 MiB `.text` binaries)
 - [Unreal's FMallocBinned3 replaced by the host allocator](../../../docs/reference/memory.md#unreals-fmallocbinned3-replaced-by-the-host-allocator) (nxnative's `dm/tools/ue_malloc.py` scans up to 128 bytes from `add` to `str`, stopping at `ret` / `retaa` / `retab`; this tree's does not)
 - [Retired buffer textures and `MTLTextureTypeTextureBuffer` pool-table churn](../../../docs/reference/frame-rate.md#retired-buffer-textures-and-mtltexturetypetexturebuffer-pool-table-churn)
+
+## Preparing stops at one stream (3decker-NX)
+
+Reports #1660 (1.8.3) and #2948 (1.9.1), the same phone: Prepare stops in the split with `decoder request 6336 (2589 → 263071 bytes) timed out`, the same request both times, after 6,335 good answers. The game's own Oodle never comes back from that stream, so Retry cannot help; why is not known (no copy of the game here). Since then the ooz decoder in the app reads a stream the game's decoder does not answer or ends on, and the split goes on with a new game decoder (`shader_split.py` `second_decoder`, at most 24 streams); split.log says each. What it decodes is checked as the game's is. Not run with this game.

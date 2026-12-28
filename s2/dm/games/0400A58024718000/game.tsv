@@ -42,3 +42,6 @@ depth_mode	zero
 option	DM_VK_PREPARE_SLOTS	Prepare the graphics calmly	Makes at most two graphics programs at once at the start, so the game does not run out of Android's memory maps and close. The start takes longer. Untested. Restart the game to apply	restart	value=2
 # DM_VK_PREPARE_SLOTS=2: at most two pipelines at once while the graphics are made at the start (the usual limit is 8). See README.md, "Memory maps at the start".
 recommend	any	option.DM_VK_PREPARE_SLOTS=on
+option	DM_VK_CRUMBS	Note where the graphics stop	Writes down each step of the graphics chip, so a report can say what stopped it. A little slower. Restart the game to apply	restart	value=2
+# DM_VK_CRUMBS=2: the GPU writes a number before each dispatch and after each pass; after a lost device the log names the last one. See README.md, "the GPU hang goes on in 1.9.5".
+recommend	any	option.DM_VK_CRUMBS=on

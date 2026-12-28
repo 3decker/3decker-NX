@@ -1279,6 +1279,7 @@
     <string name="prepare_tap_retry_if_it_stops">" Toca Reintentar. Si se detiene otra vez, Detalles tiene el registro."</string>
     <string name="prepare_your_dump_s_shaders_are_2">" Los shaders de tu volcado no son los que esta app espera para esta versión del juego. Si volviste a volcar el juego, toca Reintentar."</string>
     <string name="prepare_some_shaders_could_not_be">" No se pudieron traducir algunos shaders, así que no se creó biblioteca de shaders. Probar de todos modos la crea sin ellos (esas partes pueden no verse)."</string>
+    <string name="prepare_add_the_update">Este juego necesita su actualización %1$s y estos archivos no la tienen. Añade esa actualización al juego y prepáralo otra vez.</string>
     <string name="prepare_the_storage_is_full_free">" El almacenamiento está lleno. Libera espacio y toca Reintentar."</string>
     <string name="prepare_your_game_file_is_damaged">" El archivo del juego está dañado: le falta una parte, probablemente por una copia que no terminó. Cópialo de nuevo a este dispositivo y toca Reintentar, o toca Probar de todos modos para prepararlo sin las partes dañadas (el juego puede cerrarse donde las necesite)."</string>
     <string name="prepare_some_files_of_your_game">" No se pudieron leer algunos archivos del juego. Probar de todos modos lo prepara sin sus sombreadores (esas partes pueden no verse)."</string>

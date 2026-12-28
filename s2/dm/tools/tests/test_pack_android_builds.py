@@ -273,6 +273,18 @@ class MarioKartWorldOptional(unittest.TestCase):
         self.assertLessEqual(pa.optional_keys(g), pa.map_keys(d / 'shader_map.tsv'))
 
 
+class UpdateNeeded(unittest.TestCase):   # 3DECKER-NX
+    def test_an_older_dump_stops_with_the_update(self):
+        g = Profile('main', {'v262144': {'main': A}, 'v327680': {'main': B}}); g.id = '0400000000000001'; row = '1'
+        g.get = lambda k, d='': {'update_needed': row, 'name': 'A Game'}.get(k, d)
+        with self.assertRaises(pa.Error) as e: pa.require_update(g, 0, C)
+        self.assertIn(pa.UPDATE_NEEDED + ' v262144;', str(e.exception))
+        for ver, main in ((262144, C), (393216, C), (0, A)): pa.require_update(g, ver, main)   # a later or listed build goes on
+        row = ''; pa.require_update(g, 0, C)   # the other games as before
+        java = (REPO / 'android/app/src/main/java/dev/nxnative/android/PrepareText.java').read_text(encoding='utf-8')
+        self.assertIn(f'UPDATE_NEEDED = "{pa.UPDATE_NEEDED}"', java)
+
+
 class SplitForwardsJobs(unittest.TestCase):
     """pack_android.py split_shaders forwards -J to shader_split.py as J (#482)"""
 

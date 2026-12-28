@@ -3751,6 +3751,23 @@ def ue3_shaders(d, label):
         why = check(label, st, ctl, code) if st else 'no stage in the code area header'
         if why: red(f'{label}: shader record at {c:#x} ({st}): {why}')
         out.append((f'{label}#UE3@{c:x}', st, ctl, code))
+    return out or ue3_lslg_shaders(d, label)
+
+def ue3_lslg_shaders(d, label):
+    """LSLG records (uepak.lslg) of an older Unreal Engine 3 game's caches and packages, each with its u32 length in front (Bulletstorm: Duke of Switch Edition: GlobalShaderCache-Switch.bin,
+    Startup.xxx, Engine.xxx and the level packages, once ue3_body has decoded their LZ4 blocks). Asked only of a file with none of the records ue3_shaders reads. From
+    igawa6/peanuts-native d44e17d6 (ue3_lslg_shaders, BBlueSkyy, GPL-3.0-or-later). 3DECKER-NX: a candidate that does not check out is counted and said, not an error"""
+    out, bad = [], 0
+    for m in re.finditer(b'LSLG', d):
+        a = m.start()
+        if a < 4: continue
+        n = struct.unpack_from('<I', d, a - 4)[0]
+        if n < 0x760: continue
+        rec = uepak.lslg(d[a:a + n]) if n <= len(d) - a else None
+        st = UE_TAG.get(rec[0]) if rec else None
+        if not st or st != 'cs' and sph_stage(rec[2]) != st or check(label, st, rec[1], rec[2]): bad += 1; continue
+        out.append((f'{label}#UE3@{a:x}', st, rec[1], rec[2]))
+    if bad: print(f'[RED] {label}: {bad} LSLG shader records do not check out and are left out ({len(out)} read)', flush=True)
     return out
 
 UE_LEGACY, UE_IO = 'UE legacy pak', 'UE IoStore'

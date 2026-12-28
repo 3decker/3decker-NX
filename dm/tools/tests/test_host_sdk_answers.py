@@ -169,7 +169,7 @@ class SdkAnswers(unittest.TestCase):
     def test_inline_keyboard(self):
         with tempfile.TemporaryDirectory() as t:
             d = Path(t)
-            for f in ('hle_swkbd.c', 'front.h'): shutil.copy(HOST / f, d)
+            for f in ('hle_swkbd.c', 'front.h', 'hle_note.h'): shutil.copy(HOST / f, d)
             (d / 'hle.h').write_text(KEYBOARD_HLE, encoding='utf-8')
             exe = self.build(d, KEYBOARD)
             self.run_ok(exe)

@@ -89,6 +89,7 @@ def shader_table(rows):
         inline(code) + struct.pack('<IB', len(raw), 3) for code, raw in rows)
 
 
+OODLE = split.oodle   # setUp puts another in its place
 def packed(raw): body = zlib.compress(raw); return b'\x8c\x06' + (len(body) - 1).to_bytes(3, 'big') + body   # the header of a real stream: its one block's size less 1
 def checked(body): return b'\x8c\x86' + (len(body) - 1).to_bytes(3, 'big') + bytes(3) + body   # the header of a stream with checksums: its one block's size less 1, a checksum
 
@@ -839,7 +840,8 @@ class PrepareShared(unittest.TestCase):
 
     def test_rows_no_unreal_stream_can_be_never_reach_the_decoder(self):
         self.mark_decoder()
-        rows = [(bytes.fromhex('8c0a0000770000008d0a000077000000') + bytes(103), 695040),   # #1091, The Adventures of Elliot: Unreal's own header, a block of 125 bytes in 119
+        rows = [(bytes.fromhex('8c0a00003a210000392100008b0a0000') + bytes(8491), 2374912),   # #3237, Persona 3 Reload: Unreal's own header, no second block
+                (bytes.fromhex('8c0a0000770000008d0a000077000000') + bytes(103), 695040),   # #1091, The Adventures of Elliot: Unreal's own header, a block of 125 bytes in 119
                 (bytes.fromhex('0c050000e6190000050c0000807f0000') + bytes(6614), 1900544),   # #1010, Persona 3 Reload: LZNA
                 (bytes.fromhex('0c0b0000ac5300000c0b0000') + bytes(21918), 16711680),   # the same, Bitknit
                 (bytes.fromhex('0c0a0000e61900000c0a0000e6190000') + bytes(239), 3072),   # #3085, the same game: a block of 236 bytes in 255
@@ -863,6 +865,47 @@ class PrepareShared(unittest.TestCase):
         self.assertFalse(no(b'\x8c\x8c\0\0\x0f' + bytes(19) + b'\x0c\x06\x07\xff\xff\0' + block, 0xA0000))   # with a checksum, then a fill
         self.assertFalse(no(b'\x4c\x06' + bytes(0x40000) + block, 0x40100))   # stored
         self.assertTrue(no(b'\x8c\x05' + bytes(90), 700)); self.assertTrue(no(b'\x8c\x8b' + bytes(90), 700))
+
+    def second(self, answer):
+        """The game's decoder does not answer (oodle_ask), and what the app's own then says to each stream (second_decoder)"""
+        asked = []
+        class App:
+            def __init__(self, game, main, log, stage, library=''): asked.append(library)
+            def request(self, comp, n): asked.append((comp, n)); return answer(comp, n)
+            def close(self, interrupted): asked.append(interrupted)
+        stuck = split.DecoderServiceError('[RED] archive decoder service: decoder request 7 timed out')
+        self.enterContext(patch.object(split, 'oodle_ask', side_effect=stuck))
+        self.enterContext(patch.object(split, '_OODLE', (None, None)))
+        self.enterContext(patch.object(split, '_second', 0))
+        self.enterContext(patch.object(split, 'drop_decoder', lambda: asked.append('dropped')))
+        self.enterContext(patch.object(sys, 'argv', self.argv))
+        self.enterContext(patch.object(android_oodle, 'Decoder', App))
+        self.enterContext(patch.dict(os.environ, DM_OODLE_OOZ_LIB='libunoodle.so'))
+        return asked, stuck
+
+    def test_stream_the_game_does_not_answer_is_read_by_the_app(self):   # Stellar Blade, #1660 and #2948: the same request timed out twice
+        raw = pixel(1); asked, stuck = self.second(lambda comp, n: raw)
+        with contextlib.redirect_stdout(io.StringIO()) as said: self.assertEqual(OODLE(packed(raw), len(raw)), raw)
+        self.assertEqual(asked, ['dropped', 'libunoodle.so', (packed(raw), len(raw)), False])
+        self.assertIn("the app's own read it", said.getvalue())
+        with self.assertRaises(split.DecoderServiceError): OODLE(b'\x8c\x05' + bytes(20), 90)   # LZNA: ooz has none
+        self.assertEqual(len(asked), 4)
+
+    def test_stream_neither_decoder_reads_stays_an_error(self):
+        def fault(comp, n): raise EOFError('short decoder reply')
+        for answer in (lambda comp, n: None, fault):
+            asked, stuck = self.second(answer)
+            with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(split.DecoderServiceError) as e: OODLE(packed(b'x' * 99), 99)
+            self.assertIs(e.exception, stuck)
+            with patch.object(split, '_OODLE', None), patch.object(split, '_decoder_restarts', 0), patch.dict(os.environ, DM_SPLIT_INCOMPLETE='1'):
+                split.restart_decoder(stuck)   # Try anyway goes on: its decoder is dropped already
+                self.assertEqual(split._decoder_restarts, 1)
+
+    def test_second_decoder_has_a_limit(self):
+        asked, stuck = self.second(lambda comp, n: b'x' * n)
+        with contextlib.redirect_stdout(io.StringIO()):
+            for _ in range(split.SECOND_LIMIT): OODLE(packed(b'x' * 99), 99)
+            with self.assertRaises(split.DecoderServiceError): OODLE(packed(b'x' * 99), 99)
 
     def ending_rows(self, n):
         """n files that each hold one shader table by chance, between files of real shaders."""
@@ -1077,7 +1120,7 @@ class PrepareShared(unittest.TestCase):
         with patch.object(split, 'oodle_ask', return_value=(None, False)) as ask:
             self.assertEqual([r[3] for r in self.publish()], ['e90e3cb8c17e5da5'])
             self.assertEqual([(len(code), raw) for code, raw in (c.args for c in ask.call_args_list)],
-                             [(2691, 335360), (1683, 731136), (1678, 39845888)])
+                             [])   # 3DECKER-NX: three had a possible size, and no second block after their first 256 KiB (#3237)
 
     def test_established_export_with_refused_row_blocks_publication(self):
         self.mark_decoder()

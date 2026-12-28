@@ -38,6 +38,12 @@ The [function matcher](../../../peanuts-docs/reference/rewriter.md#function-matc
 
 On an M4 Pro with the windowed Mac host and Metal HUD, the “Look around” interaction went from **30.0 fps** (450 frames) to **59.5 fps** (893 frames in 15 seconds, frames 7016–7908, six missed presents). Median frame time fell from 33.31 to 16.67 ms. The longest frame took 88 ms. Two spikes above 650 draws around the transition into the submarine were 18.2 seconds apart at 30 fps and 17.9 seconds apart at 60 fps. The right stick still cleared the prompt. No missing shaders were reported.
 
+## Command memory (3decker-NX)
+
+Report #3160 (1.9.4, Adreno 750) closed on loading the campaign with `nn::diag` abort. Its backtrace is `sdk+0x144f18` (the abort), `main+0x2f70574`, two host frames, `main+0x2e16b80`; the host frames are `cmd_cb_call` in `hle_nvn.c` (read in that version's library), so `main+0x2f70574` is inside the game's callback for more command memory. The callback slept for some time and then stopped the game.
+
+The host's command records are larger than the console's, so a list that fits there can run out here, and the host then calls that callback. With `DM_NVN_CMD_OVERFLOW_HOST` (`option` and `recommend` in `game.tsv`, on by default) the list goes on in a host segment and the callback is not called. Not run with the game. If the picture still stops, set `DM_STALL_DUMP` to `10` in the advanced settings: the log then says what each thread waits on. `nvnDeviceApplyDeferredFinalizes`, logged by all three games, is not the lead: the author's runs on a Mac log it too and play on.
+
 ## Open
 
 The host reported `nvnDeviceApplyDeferredFinalizes` at startup and [conservative rasterization](../../../peanuts-docs/reference/rendering.md#conservative-rasterization-remains-unimplemented) in the mission (`nvnCommandBufferSetConservativeRasterDilate`). Neither blocked the opening. Their effect on later rendering and resource lifetime is unknown. Later missions and iOS remain untested.

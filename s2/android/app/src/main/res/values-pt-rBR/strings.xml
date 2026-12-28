@@ -1313,6 +1313,7 @@
     <string name="prepare_tap_retry_if_it_stops">" Toque em Tentar novamente. Se parar de novo, veja o log em Detalhes."</string>
     <string name="prepare_your_dump_s_shaders_are_2">" Os shaders do dump não são os esperados pelo app para esta versão do jogo. Se você refez o dump, toque em Tentar novamente."</string>
     <string name="prepare_some_shaders_could_not_be">" Não foi possível traduzir alguns shaders, por isso a biblioteca não foi criada. Tentar mesmo assim cria a biblioteca sem eles (alguns elementos podem não aparecer)."</string>
+    <string name="prepare_add_the_update">Este jogo precisa da atualização %1$s, e estes arquivos não a têm. Adicione essa atualização ao jogo e prepare-o de novo.</string>
     <string name="prepare_the_storage_is_full_free">" O armazenamento está cheio. Libere espaço e toque em Tentar novamente."</string>
     <string name="prepare_your_game_file_is_damaged">" O arquivo do jogo está danificado. Falta uma parte, provavelmente porque a cópia não terminou. Copie-o novamente para este dispositivo e toque em Tentar novamente ou use Tentar mesmo assim para preparar sem as partes danificadas (o jogo pode fechar sozinho quando precisar delas)."</string>
     <string name="prepare_some_files_of_your_game">" Não foi possível ler alguns arquivos do jogo. Tentar mesmo assim prepara o jogo sem os shaders desses arquivos (alguns elementos podem não aparecer)."</string>

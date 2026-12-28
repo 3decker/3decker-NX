@@ -1,0 +1,9 @@
+games	01003DD00D658000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	3270
+es	La preparación ya sabe leer sus gráficos. Antes terminaba siempre diciendo que no los encontraba, aunque tus archivos estuvieran bien. No tenemos el juego: falta que un jugador lo prepare y nos cuente.
+pt	A preparação agora sabe ler os gráficos dele. Antes sempre terminava dizendo que não os encontrava, mesmo com os arquivos certos. Não temos o jogo: falta um jogador preparar e nos contar.
+en	Preparing can now read its graphics. Before, it always ended saying it found none, even when your files were fine. We do not have the game: a player still has to prepare it and tell us.
+source	shader_split.py ue3_lslg_shaders; igawa6/peanuts-native d44e17d6 (BBlueSkyy, GPL-3.0-or-later)

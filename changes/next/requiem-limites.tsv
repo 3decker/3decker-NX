@@ -1,0 +1,9 @@
+games	0400A58024718000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	3047 3238 3244 3262 3264
+es	Los cálculos gráficos que no terminan se cortan antes, para que el driver no cierre el juego en el menú o al cargar. No sabemos si basta. Si se cierra otra vez, el registro ya dice qué lo detuvo; eso va un poco más lento y se puede apagar en los ajustes del juego (Anotar dónde se detienen los gráficos).
+pt	Os cálculos gráficos que não terminam são cortados antes, para o driver não fechar o jogo no menu ou ao carregar. Não sabemos se basta. Se fechar de novo, o registro já diz o que o parou; isso deixa o jogo um pouco mais lento e pode ser desligado nos ajustes do jogo (Anotar onde os gráficos param).
+en	Graphics work that never ends is cut short sooner, so the driver does not close the game at the menu or while loading. We do not know whether it is enough. If it closes again, the log now says what stopped it; that is a little slower and can be turned off in the game's settings (Note where the graphics stop).
+source	s2 vka_shader.c guard_shift, vka_draw.c g_hd_few, game.tsv option DM_VK_CRUMBS

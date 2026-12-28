@@ -411,6 +411,16 @@ def other_version_keys(g, ver):
     return keys
 
 
+UPDATE_NEEDED = "is made only from the game's update"   # android/app PrepareText.toolStopped (UPDATE_NEEDED) reads the version before the ';' after these words
+def require_update(g, ver, main_id):
+    """3DECKER-NX: stops the pack of a dump older than every build of a profile with an update_needed row (Cyberpunk 2077, reports #3217 and #3269): the profile says that such a dump cannot
+    make a pack that draws, and it was found out only after the whole shader split. A dump of a listed main, or of a later version (Try anyway), goes on"""
+    if not g.get('update_needed', ''): return
+    builds = g.builds(); listed = sorted(int(str(v).lstrip('v')) for v in builds)
+    if not listed or int(ver) >= listed[0] or any(b.get('main') == main_id for b in builds.values()): return
+    raise Error(f'{g.get("name", g.id)} {UPDATE_NEEDED} v{listed[0]}; this dump is version {ver}: add that update to the game and prepare it again')
+
+
 def may_lack(g, ver=None):
     """The keys a dump of version ver may lack: shader_optional.tsv's, and the other listed versions' own (other_version_keys)"""
     return optional_keys(g) | other_version_keys(g, ver)
@@ -1159,6 +1169,7 @@ def main():
             if not ok: raise Error(f'{" ".join(zb)}: ZBIC-compressed (system 22.0.0+), and {sys.executable} has no decoder: {nso.ZBIC_MISSING} (android/README.md)')
         ids = {m: nso_build_id(srcs[m]) for m in mods}
         print(f'{app:016X} {g.get("name", "?")} version {ver}: {vdir}', flush=True)
+        if not generated and not a.keep_code: require_update(g, ver, ids.get('main'))   # 3DECKER-NX: before any work
         for m, known in unregistered(g, ids).items(): print(f'[RED] {m} build {ids[m]} is none of the profile\'s builds ({", ".join(known)}): build-gated cuts do not apply')
         if a.keep_code:
             stage('checking the rewritten code')

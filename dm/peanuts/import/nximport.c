@@ -199,7 +199,7 @@ static NxNca *job_nca(Job *j, const NxTitle *t, const char *id, const uint8_t sh
         if (nx_ncz_open(&z, c, e)) return NULL;
         if (nx_nca_open_store(n, c, e, nx_ncz_store(z))) { name_file(c); nx_ncz_close(z); return NULL; }
     } else {
-        if (size && e->size != size) {   // the container's entry is not the NCA the title's CNMT records (a damaged container header): nothing of it is read
+        if (size && e->size != size && e->size + e->pad != size) {   // the container's entry is not the NCA the title's CNMT records (a damaged container header): nothing of it is read
             char what[320]; title_what(t, what, sizeof what);
             nx_err("%s is damaged: %s is %llu bytes, its title's metadata says %llu", what, e->name, (unsigned long long)e->size, (unsigned long long)size);
             return NULL;

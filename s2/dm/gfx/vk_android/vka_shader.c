@@ -718,6 +718,9 @@ static void warp_shared(uint64_t key, uint32_t **w, size_t *nb) {
 // (a diagnostic: finds which one does not end). The list is a workaround: what keeps those loops from ending is open. The modules are changed as they are loaded: the library
 // and its version stay
 enum { GUARD_LOOPS = 1 << 18, GUARD_BARRIER_LOOPS = 1 << 14, GUARD_BARRIER_TOTAL = 1 << 15 };   // the back edges of a call (nxnative's budget); of one run of a loop with a barrier in it; of all runs of all such loops
+// 3DECKER-NX: Resident Evil Requiem's own are a quarter of those. Report #3047 (Adreno 825) says "loop limit met" for cc1baed32a8ed2e1 and the device is lost all the same, 2 s after the
+// submission went to the queue: a limit is for one lane, and a dispatch of many groups that each go up to it can still take longer than the driver allows. Not run with the game
+static int guard_shift(void) { return (uint64_t)DM_GAME_PROGRAM_ID == 0x0400A58024718000ull ? 2 : 0; }
 static const struct { uint64_t program, key; } g_guarded[] = {
     // PRAGMATA. Its GPU culling: work queues in a buffer whose lanes go on until a shared count of open entries is 0 (nxnative's issue 2664 has the same shaders)
     {0x0400C76024710000ull, 0x12a52b683eec95c1ull}, {0x0400C76024710000ull, 0x251426e9d44fd558ull}, {0x0400C76024710000ull, 0x8c48c7ffd257c63dull}, {0x0400C76024710000ull, 0xa39d5e8748386deaull},
@@ -759,7 +762,7 @@ static void loop_guard(uint64_t key, uint32_t **w, size_t *nb) {
         at = (int)i;
     }
     size_t on = 0; int loops, bl; char e[200] = ""; static _Atomic int k;
-    uint32_t *o = vka_spv_loop_guard(*w, *nb / 4, GUARD_LOOPS, GUARD_BARRIER_LOOPS, GUARD_BARRIER_TOTAL, (uint32_t)at, VKA_GUARD_WORD, m == 1 ? VKA_GUARD_WORD + VKA_GUARD_SITES + (uint32_t)at : 0, VKA_POOL_FB_SET, VKA_POOL_FB_BINDING, &on, &loops, &bl, e, sizeof e);
+    uint32_t *o = vka_spv_loop_guard(*w, *nb / 4, GUARD_LOOPS >> guard_shift(), GUARD_BARRIER_LOOPS >> guard_shift(), GUARD_BARRIER_TOTAL >> guard_shift(), (uint32_t)at, VKA_GUARD_WORD, m == 1 ? VKA_GUARD_WORD + VKA_GUARD_SITES + (uint32_t)at : 0, VKA_POOL_FB_SET, VKA_POOL_FB_BINDING, &on, &loops, &bl, e, sizeof e);
     if (!o) { if (e[0] && atomic_fetch_add(&k, 1) < 24) VRED("compute shader %016llx: its loops have no limit: %s", (unsigned long long)key, e); return; }
     if (atomic_fetch_add(&k, 1) < 24) VLOG("compute shader %016llx: limits on its %d loops, %d of them with barriers (DM_VK_LOOP_GUARD)", (unsigned long long)key, loops, bl);
     free(*w); *w = o; *nb = on * 4;

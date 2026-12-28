@@ -4,6 +4,7 @@
 >
 > - Only the base game 1.0.0 (`v0`) is accepted, with no update.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
+> - Report #3270 (1.9.5): Prepare ended with "No shader was found". The profile had come without its author's reader of the game's shader records (LSLG records in UE3 packages), which its Shaders section below counts on. It is in `shader_split.py` now (`ue3_lslg_shaders`), checked with made-up files only: no dump of the game was prepared with it here.
 > - `shader_coverage partial` left out: with the author's tables, a part of the game's shaders: Prepare takes the dump's own.
 
 > Current consolidation decision (2026-12-03): the owner reports Moto G100
