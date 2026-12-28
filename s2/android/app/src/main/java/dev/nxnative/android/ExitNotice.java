@@ -77,8 +77,18 @@ final class ExitNotice {
         return reason == MEMORY_LIMITER || reason == OTHER && desc != null && desc.contains("MemoryLimiter");
     }
 
+    /**
+     * 3DECKER-NX: the player swiped the app away from the recent apps, as some phones word it in the description, whatever reason they give with it: Xiaomi "SwipeUpClean"
+     * with LOW_MEMORY or OTHER (reports #3483, #163), Infinix "[Swipe-up clean] manual_swipUpClean" with OTHER (#942, #1279, #2435, #3003). Not a phone short of memory
+     */
+    static boolean swipedAway(String desc) {
+        String d = desc == null ? "" : desc.toLowerCase(Locale.ROOT);
+        return d.contains("swipeupclean") || d.contains("swipupclean") || d.contains("swipe-up clean");
+    }
+
     /** An end Android reports as for memory: its low-memory reason, its limit for each app, or a kill whose description names the low-memory killer */
     static boolean memoryKill(int reason, String desc) {
+        if (swipedAway(desc)) return false;
         if (reason == LOW_MEMORY || memoryLimiter(reason, desc)) return true;
         String d = desc == null ? "" : desc.toLowerCase(Locale.ROOT);
         return d.contains("lmk") || d.contains("low memory") || d.contains("lowmemory") || d.contains("oom");
@@ -108,6 +118,7 @@ final class ExitNotice {
             return rc == null || rc.equals("0") ? null : HOST_ERROR();
         }
         // state=running: the process ended without the app seeing it
+        if (swipedAway(desc)) return null;   // 3DECKER-NX: as USER_REQUESTED above; a crash or a GPU hang the run saw itself is still told
         if (memoryLimiter(reason, desc)) return background ? LIMIT_BG() : LIMIT();   // 3DECKER-NX
         if (memoryKill(reason, desc)) return background ? MEMORY_BG() : MEMORY();
         switch (reason) {

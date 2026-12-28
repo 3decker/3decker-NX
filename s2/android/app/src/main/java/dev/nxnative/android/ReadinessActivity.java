@@ -435,7 +435,8 @@ public final class ReadinessActivity extends Activity {
             else {
                 CharSequence when = DateUtils.getRelativeTimeSpanString(lastGame.getTimestamp(), System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS);
                 int why = lastGame.getReason();
-                boolean normal = why == ApplicationExitInfo.REASON_EXIT_SELF || why == ApplicationExitInfo.REASON_USER_REQUESTED || why == ApplicationExitInfo.REASON_USER_STOPPED;
+                boolean normal = why == ApplicationExitInfo.REASON_EXIT_SELF || why == ApplicationExitInfo.REASON_USER_REQUESTED || why == ApplicationExitInfo.REASON_USER_STOPPED
+                        || ExitNotice.swipedAway(lastGame.getDescription());   // 3DECKER-NX
                 String what = memoryKill(lastGame) ? Tx.s(R.string.ready_stopped_by_android_for_memory) : why == ApplicationExitInfo.REASON_CRASH || why == ApplicationExitInfo.REASON_CRASH_NATIVE ? "crashed"
                         : why == ApplicationExitInfo.REASON_ANR ? Tx.s(R.string.ready_stopped_responding) : normal ? Tx.s(R.string.ready_ended_normally) : "ended (" + exitName(why) + ")";
                 String desc = lastGame.getDescription();

@@ -51,6 +51,9 @@ class ExitNotice(unittest.TestCase):
         self.assertIsNone(self.cause(RUN + 'state=stopped\n', SIGNALED, 9))              # Stop (killProcess is a SIGKILL)
         self.assertIsNone(self.cause(RUN + 'state=native\nsig=11\nshown=1\n'))          # told once
         self.assertIsNone(self.cause(RUN, USER_REQUESTED))                               # swiped away
+        for r, d in ((3, 'SwipeUpClean'), (13, 'SwipeUpClean'), (13, '[Swipe-up clean] manual_swipUpClean')):   # 3DECKER-NX: swiped away, as some phones report it (reports #3483, #163, #1279)
+            for bg in (False, True): self.assertIsNone(self.cause(RUN, r, 0, desc=d, bg=bg), (r, d, bg))
+        self.assertIsNotNone(self.cause(RUN + 'state=native\nsig=11\n', 3, 0, desc='SwipeUpClean'))   # a crash the run saw is still told
         self.assertIsNone(self.cause(RUN, PACKAGE_UPDATED))                              # the in-app updater
         self.assertIsNone(self.cause(RUN + 'state=host_exit\nrc=0\n', EXIT_SELF, 0))    # the game returned by itself
         self.assertIsNone(self.cause(RUN, EXIT_SELF, 0, log='received SIGTERM: graceful exit\ngraceful exit done (0.1 s)\n'))

@@ -357,6 +357,7 @@ public final class BuildWatch {
     /** A process's end in the player's words ("it crashed"), "" when Android's record says nothing a player can use */
     static String endWords(int reason, String desc) {
         if (reason == MEMORY_LIMITER || reason == OTHER && desc != null && desc.contains("MemoryLimiter")) return "it went over the memory Android allows one app";   // 3DECKER-NX: ExitNotice.memoryLimiter
+        if (reason == LOW_MEMORY && desc != null && desc.contains("SwipeUpClean")) return "";   // 3DECKER-NX: the player's swipe, not memory (ExitNotice.swipedAway)
         return endWords(reason);
     }
 

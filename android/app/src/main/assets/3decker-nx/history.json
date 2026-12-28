@@ -4396,6 +4396,31 @@
    ]
   },
   {
+   "id": "2.0.2-cierre-recientes",
+   "version": "2.0.2",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si cierras el juego deslizándolo en las apps recientes, la app ya no dice en algunos teléfonos que se cerró por falta de memoria o sin motivo: lo cuenta como un cierre tuyo.",
+    "pt": "Se você fecha o jogo deslizando-o nos apps recentes, o app não diz mais em alguns telefones que ele fechou por falta de memória ou sem motivo: conta como um fechamento seu.",
+    "en": "If you close the game by swiping it away in the recent apps, the app no longer says on some phones that it closed for lack of memory or without a reason: it counts as you closing it."
+   },
+   "area": "app",
+   "reports": [
+    3483,
+    163,
+    942,
+    1279,
+    2435,
+    3003
+   ]
+  },
+  {
    "id": "2.0.1-wolfenstein-2-lectura",
    "version": "2.0.1",
    "date": "2026-12-28",
