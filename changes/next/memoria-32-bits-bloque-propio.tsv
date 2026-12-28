@@ -1,0 +1,9 @@
+games	0100EA80032EA000
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Más memoria de 32 bits en algunos teléfonos, como un OnePlus con Android 17: un bloque de la propia app partía en dos el espacio libre, y ahora el juego recibe unos 320 MB más. Ahí todavía puede cerrarse al abrir, porque necesita aún más. En los demás teléfonos no cambia nada. Falta probarlo en un teléfono.
+pt	Mais memória de 32 bits em alguns celulares, como um OnePlus com Android 17: um bloco do próprio app partia em dois o espaço livre, e agora o jogo recebe uns 320 MB a mais. Neles ainda pode fechar ao abrir, porque precisa de mais ainda. Nos outros celulares nada muda. Falta testar em um celular.
+en	More 32-bit memory on some phones, like a OnePlus with Android 17: a block of the app itself cut the free space in two, and now the game gets about 320 MB more. There it can still close while opening, because it needs even more. Nothing changes on other phones. Not tried on a phone yet.
+reports	3376 3377
+source	dm/host/a32/a32_host_app.c sentinel_early, a32_mem.c a32_mem_sentinel_first

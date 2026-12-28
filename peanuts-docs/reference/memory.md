@@ -872,3 +872,14 @@ The guest address space, heaps, pools, virtual address memory and the allocators
   into it) at 24 MB the demo ran 10 min over several courses at 60 fps with no failed allocation. `DM_A32_HEAP_FIT` now cuts `SoundHeap` to its floor first, then
   `CourseCacheMgr` down to 24 MB: on every reported region (1,546-1,578 MB) both end at their floors. What the loader does with a full heap was not read, so 24 MB is a
   measured floor for the demo's courses, not a proof for every course.
+- **The host's own 16 MB cut the range (2.0.2, reports 3376 and 3377; not run on a phone):** a OnePlus PKG110 on Android 17 has 907 MB free up to the sentinel page and 309 MB
+  from `0xecae0000`; the 16 MB between the page and that range are the host's stand-ins (told from the size, the alignment and the order; the log does not print their address).
+  They were reserved before the page was given back, and the 325 MB behind it were the smallest range with room, so the 1,233 MB stayed cut for good and the heap region was
+  906 MB. On the AYN Thor and in the other reports they go to a smaller range below. `sentinel_early` (`a32_mem_sentinel_first`) now gives the page back before them, only when
+  the region would be below 1,696 MB and gets larger with everything else that must fit counted in: 128 MB allowed for the modules, the stack region, the alias and 64 MB for the
+  host's own memory, whose first block (the main thread's 8 MB stack) is needed before the game sets its heap. Where the only free memory lies on both sides of the page, giving it
+  back first would leave no room for that stack, and the start would stop where it goes on today; there, and where no 344 MB would stay in one piece beside the heap (Luigi's
+  Mansion 2 HD's transient pool), the order stays as it was. A page that cannot be given back leaves the old layout, with a `[RED]` line. The reported layout, made with real
+  mappings on a Linux PC: 906 MB before, 1,230 MB now, 906 MB with the page sealed (`munmap` refused). `t_a32_join` also runs random layouts: none gets worse.
+- **It is not enough for New Super Mario Bros. U Deluxe there:** 1,230 MB are below the 1,546 MB it is known to run with. What could be tried next is in
+  [its README](../../dm/games/0100EA80032EA000/README.md#memory).

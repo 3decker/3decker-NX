@@ -893,22 +893,36 @@ static int region_tail_early(void) {
     LOG("a32: the unused end of Android's region space given back (%#x-%#x, %u MB): the largest free range %u MB instead of %u MB", lo, hi, (hi - lo) >> 20, now >> 20, was >> 20);
     return joined;
 }
+/* 3DECKER-NX: the runtime's sentinel page is given back after the two blocks below are reserved. Where the piece behind it (325 MB) is the smallest range with room for the 16 MB,
+   they went right behind the page and cut the largest range in two for good (reports 3376, 3377: 906 MB instead of 1,230 MB). The page is given back before them only when the
+   heap region would be short (below HEAP_ENOUGH) and gets larger by it, with the modules, stacks and alias counted in (a32_mem_sentinel_first); every other phone keeps its
+   layout. 342 MB stay in one range beside the heap for Luigi's Mansion 2 HD (lm2_second_range). 1: given back here. When the page cannot be given back all stays as it was */
+static int sentinel_early(void) {
+    if (!a32_mem_has_sentinel()) return 0;
+    a32_gap g[256], page = {A32_ART_SENTINEL, A32_ART_SENTINEL + (uint32_t)sysconf(_SC_PAGESIZE)}; int n = a32_mem_gaps(g, 256);
+    a32_after was, now;
+    if (!a32_mem_sentinel_first(g, n, page, HEAP_ENOUGH, 3u * LM2_TRANSIENT_FRAME + 0x200000u, &was, &now)) return 0;
+    if (!a32_mem_drop_sentinel()) { LOG("[RED] a32: Android's sentinel page could not be given back (errno %d): the largest free range stays cut there", errno); return 0; }
+    LOG("a32: Android's sentinel page given back before the host's own blocks: about %u MB for the heap region instead of %u MB", now.size >> 20, was.size >> 20);
+    return 1;
+}
 void a32_app_preload(const char *dir, const char **names, int n) {
     dm_set_module_dir(dir);   /* the pack: its shader library (vka_shader.c) and the rewriter's tables are read there */
     where_start();
     a32_low_init(&g_low, (uint32_t)sysconf(_SC_PAGESIZE), 4u << 20, low_reserve, low_heap_top);
     int early = region_tail_early();   /* before anything of ours is put below 4 GB: the smallest range that fits could be the one that is about to grow */
-    g_rt.bridge_lo = a32_mem_reserve(0x10000, 0x10000);
+    if (!early) early = sentinel_early();
+    g_rt.bridge_lo = a32_mem_reserve(A32_BRIDGE_SIZE, 0x10000);
     if (!g_rt.bridge_lo) die("a32: no room below 4 GB for the bridge page");
     g_rt.bridge_hi = g_rt.bridge_lo + 0xFFF0; g_rt.stop_pc = g_rt.bridge_lo + 0xFFF0;
-    uint32_t proxies = a32_mem_reserve(0x1000000, 0x10000);   /* stand-ins for host objects above 4 GB (a32_bridge.h), never accessible */
-    if (!proxies || a32_proxy_init(proxies, 0x1000000)) die("a32: no room below 4 GB for the host objects' stand-ins");
+    uint32_t proxies = a32_mem_reserve(A32_PROXIES_SIZE, 0x10000);   /* stand-ins for host objects above 4 GB (a32_bridge.h), never accessible */
+    if (!proxies || a32_proxy_init(proxies, A32_PROXIES_SIZE)) die("a32: no room below 4 GB for the host objects' stand-ins");
     int joined = a32_mem_drop_sentinel() || early;   // first: the heap takes the range on both sides of it (1,249 MB of it lay before the page on an AYN Thor, 325 MB behind it)
     static a32_gap gap[256]; int ng = a32_mem_gaps(gap, 256); uint32_t los = 0; char los_why[1024] = "";
     /* Less than the heap New Super Mario Bros. U Deluxe needs (more than 1,604 MB; Luigi's Mansion 2 HD more than 1,664 MB): the unused end of ART's large object space below it.
        3DECKER-NX: as much of 256 MB as it can give (32 MB at the least), and the reason in the log when it gives less or none (an AYN Thor on Android 13 had 1,576 MB and none) */
     int small = ng && gap[0].hi - gap[0].lo < 0x74000000u;
-    if (small && (los = a32_mem_take_los(0x10000000u, 0x2000000u, los_why, sizeof los_why))) ng = a32_mem_gaps(gap, 256);
+    if (small && (los = a32_mem_take_los(A32_LOS_WANT, 0x2000000u, los_why, sizeof los_why))) ng = a32_mem_gaps(gap, 256);
     char los_note[96] = "";
     if (los) snprintf(los_note, sizeof los_note, " (%u MB taken from the unused end of Android's large object space)", los >> 20);
     LOG("a32: a 32-bit game; free ranges below 4 GB of 16 MB or more%s%s:", joined ? " (Android's sentinel page at 0xebad6000 given back)" : "", los_note);
@@ -955,7 +969,7 @@ void a32_app_preload(const char *dir, const char **names, int n) {
     { a32_gap g1[256]; int n1 = a32_mem_gaps(g1, 256);
         if (n1) { uint32_t lo = (g1[0].lo + 0x1FFFFFu) & ~0x1FFFFFu, fit = g1[0].hi > lo ? (g1[0].hi - lo) & ~0x1FFFFFu : 0; if (fit && fit < heap_top) heap_top = fit; } }
     for (uint32_t heap = heap_top; heap >= 0x18000000u; heap -= 0x200000u)
-        if (!a32_os_init(&g_os, &g_rt, heap, 0x8000000u, 0x4000000u)) {
+        if (!a32_os_init(&g_os, &g_rt, heap, A32_STACK_REGION, A32_ALIAS_REGION)) {
             g_heap_region = heap;
             locks_install();
             heap_hooks_install();   /* 3DECKER-NX: after the region is known (its failed-allocation log is on only for a short one); the game has not run yet */
