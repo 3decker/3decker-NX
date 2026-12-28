@@ -46,14 +46,19 @@ public final class PackCheck {
         return build(p, game);
     }
 
-    /** The job that is rewriting the code of this pack folder or stopped while it did (its rewrite step is running in job.json), else null */
+    /**
+     * The job that is rewriting the code of this pack folder or stopped while it did (its rewrite step is running in job.json), else null.
+     * 3DECKER-NX: a paused or failed one does not count: pack_android.py swaps the new code in only once all of it is ready (swap_all), so with every module's key in place
+     * the pack is the one that played before (blocking asks for the keys first)
+     */
     static Job rewriting(Context c, File packDir, File game, String titleId) {
         File[] cands = {Job.remembered(c), Job.fileOf(DumpCheck.workOf(game, titleId))};
         for (File f : cands) {
             if (f == null || !f.isFile()) continue;
             try {
                 Job j = Job.read(f);
-                if (j.pack().getAbsolutePath().equals(packDir.getAbsolutePath()) && !"done".equals(j.state()) && "running".equals(j.stepState("rewrite"))) return j;
+                if (j.pack().getAbsolutePath().equals(packDir.getAbsolutePath()) && !"done".equals(j.state()) && !"paused".equals(j.state()) && !"failed".equals(j.state())
+                        && "running".equals(j.stepState("rewrite"))) return j;
             } catch (IOException e) {
                 // not a job of this app's format: it rewrites nothing
             }

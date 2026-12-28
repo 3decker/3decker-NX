@@ -1307,7 +1307,7 @@ public final class Library {
                 for (LibraryScanner.Title t : ts) {
                     boolean fits = BuildPipeline.upToDateKept(app, t.launch, t.titleId, t.packDir);
                     read.put(t.packDir.getPath(), fits);
-                    String[] u = fits ? null : dev.nxnative.android.BuildEstimate.update(app, t.titleId, t.packDir);
+                    String[] u = fits ? null : dev.nxnative.android.BuildEstimate.update(app, t.titleId, t.packDir, t.launch);
                     if (u != null) updates.put(t.packDir.getPath(), u);
                 }
             }

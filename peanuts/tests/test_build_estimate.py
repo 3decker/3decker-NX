@@ -20,7 +20,9 @@ STUBS = {
     'android/content/Context.java': 'package android.content; public class Context { public Context getApplicationContext() { return this; } }',
     'dev/nxnative/android/Profile.java': 'package dev.nxnative.android; final class Profile { int shaderTotal; static Profile of(String id) { return null; } }',
     'dev/nxnative/android/Pack.java': ('package dev.nxnative.android; import java.io.File; final class Pack { static String libraryProblem(File d, String id) { return null; }'
-                                       ' static int deltaShaders(File d, String id) { return -1; } static File libraryOf(File d) { return null; } }'),
+                                       ' static int deltaShaders(File d, String id) { return -1; } static File libraryOf(File d) { return null; }'
+                                       ' String[] modules = {}; static Pack read(File d) throws java.io.IOException { return new Pack(); } }'),
+    'dev/nxnative/android/PackCheck.java': ('package dev.nxnative.android; final class PackCheck { static Boolean code(android.content.Context c, Pack p, java.io.File game) { return null; } }'),
     'dev/peanuts/build/BuildLogShare.java': 'package dev.peanuts.build; public final class BuildLogShare { public static java.io.File dir(android.content.Context c) { return new java.io.File("."); } }',
 }
 
@@ -38,6 +40,8 @@ public final class EstimateCheck {
         eq(BuildEstimate.quick(30000, 30000), false);
         eq(BuildEstimate.text(BuildEstimate.updateSeconds(0, 8)), "about 1 to 2 min");
         eq(BuildEstimate.text(BuildEstimate.updateSeconds(2100, 8)), "under 1 min");
+        eq(BuildEstimate.text(BuildEstimate.updateSeconds(0, 8) + BuildEstimate.codeSeconds(10L << 20)), "about 1 to 2 min");   // a small game's code
+        eq(BuildEstimate.text(BuildEstimate.updateSeconds(0, 8) + BuildEstimate.codeSeconds(120L << 20)), "about 7 to 11 min");   // a big one's
         eq(BuildEstimate.text(BuildEstimate.updateSeconds(30000, 8)), "about 3 to 6 min");
         System.out.println("ok");
     }
@@ -48,7 +52,7 @@ public final class EstimateCheck {
 class Wiring(unittest.TestCase):
     def test_home_says_it(self):
         lib = LIBRARY.read_text(encoding='utf-8')
-        self.assertIn('BuildEstimate.update(app, t.titleId, t.packDir)', lib, 'checkPacks reads the estimate off the main thread')
+        self.assertIn('BuildEstimate.update(app, t.titleId, t.packDir, t.launch)', lib, 'checkPacks reads the estimate off the main thread')
         self.assertIn('() -> askAppUpdate(r)', lib, 'the cover asks')
         self.assertIn('resumeBuild(r.title)', lib)
 

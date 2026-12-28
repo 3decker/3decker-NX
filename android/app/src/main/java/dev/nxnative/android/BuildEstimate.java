@@ -40,16 +40,26 @@ public final class BuildEstimate {
      * most of the work is kept, "Update needed" when every shader is translated again (another shader chain with no delta manifest: the code is still kept).
      * Off the main thread: it reads the pack's shader folder. Null without a profile
      */
-    public static String[] update(Context c, String titleId, File pack) {
+    public static String[] update(Context c, String titleId, File pack, File game) {
         Profile p = titleId == null ? null : Profile.of(titleId);
         if (p == null || pack == null) return null;
         int n;
+        long code = 0;   // bytes of code to rewrite: none known when the code is this app's
+        try {
+            Pack k = Pack.read(pack);
+            if (game == null || !Boolean.TRUE.equals(PackCheck.code(c, k, game))) for (String m : k.modules) code += new File(pack, m + ".patched.bin").length();
+        } catch (java.io.IOException | RuntimeException e) { code = 0; }
         try { n = updateShaders(p.shaderTotal, Pack.libraryProblem(pack, titleId) != null, Pack.deltaShaders(pack, titleId), Pack.libraryOf(pack) != null); }
         catch (RuntimeException e) { n = p.shaderTotal; }
-        return new String[] {quick(n, p.shaderTotal) ? "Quick update" : "Update needed", text(updateSeconds(n, msPerShader(c)))};
+        return new String[] {quick(n, p.shaderTotal) ? "Quick update" : "Update needed", text(updateSeconds(n, msPerShader(c)) + codeSeconds(code))};
     }
 
     static final double CODE_S = 90, UPDATE_FIXED_S = 20;   // a code-only redo (rewrite_reuse keeps the modules that did not change); the steps around a shader redo
+    static final double CODE_S_PER_MB = 4;   // rewriting a big game's code: phones took about 13 s a MB (111 MB in 25 minutes) before the 2.0.0 rewriter, 2 to 5 times faster on a PC
+    static final long CODE_FREE_MB = 20;     // what CODE_S already covers
+
+    /** Pure: the seconds a game's code adds by its size */
+    static double codeSeconds(long bytes) { return Math.max(0, bytes / 1048576 - CODE_FREE_MB) * CODE_S_PER_MB; }
     static final int CHANGED_SHARE = 20;   // shader_reuse's "same deps": about one shader in this many is assumed changed when the shader tables moved
 
     /**

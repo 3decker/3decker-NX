@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Al actualizar un juego preparado, lo que ya funcionaba se queda como está hasta que todo el código nuevo está listo. Si la actualización se detiene a medias, el juego se puede seguir jugando, y al continuar no se repite lo que ya estaba hecho. El tiempo que se anuncia antes de actualizar cuenta ahora con el tamaño del juego.
+pt	Ao atualizar um jogo preparado, o que já funcionava fica como está até que todo o código novo esteja pronto. Se a atualização parar no meio, o jogo ainda pode ser jogado, e ao continuar o que já estava feito não se repete. O tempo anunciado antes de atualizar agora considera o tamanho do jogo.
+en	Updating a prepared game leaves what already worked as it is until all the new code is ready. If the update stops part way, the game can still be played, and going on does not repeat what was done. The time shown before an update now counts the size of the game.
+source	3decker-NX

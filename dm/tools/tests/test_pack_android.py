@@ -35,6 +35,49 @@ class Swap(unittest.TestCase):
             self.assertFalse(st.exists())
 
 
+class WholeUntilReady(unittest.TestCase):
+    """3DECKER-NX: an update of a pack keeps the old one whole until every module's new code is ready, and a stopped run goes on from what it had"""
+    def run_rewrite(self, out, fail=None):
+        ran = []
+        def worker(script, args, env, log, progress=None):
+            st, m = Path(args[1]), args[2]
+            for k in ('main', 'sdk'): self.assertTrue((out / f'{k}.android.key').is_file(), 'the old pack is whole while a module is rewritten')
+            self.assertEqual((out / 'sdk.patched.bin').read_bytes(), b'old')
+            ran.append(m)
+            if m == fail: return 1
+            st.mkdir(); (st / f'{m}.patched.bin').write_bytes(b'new'); return 0
+        class Reuse:
+            keep = restore = staticmethod(lambda *a: False)
+        class G: id = '0100000000000000'
+        with patch.multiple(pack_android, rewrite_keys=lambda src, g, pack=None: ['new key'], rewriter_src=lambda src, o, m: src, nso_text_size=lambda f: 100,
+                            pn_rewrite_worker=worker, pn_reuse=lambda: Reuse, stage=lambda t: None, log_tail=lambda f: []):
+            try: pack_android.rewrite('py', {'sdk': out / 's', 'main': out / 'm'}, out, 1, G, in_process=True)
+            except pack_android.Error: pass
+        return ran
+
+    def test_the_old_pack_stays_until_the_new_code_is_complete(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            for m in ('main', 'sdk'): (out / f'{m}.patched.bin').write_bytes(b'old'); (out / f'{m}.android.key').write_text('old key\n', encoding='utf-8')
+            self.assertEqual(self.run_rewrite(out, fail='main'), ['sdk', 'main'])   # stopped at the second module
+            for m in ('main', 'sdk'):
+                self.assertEqual((out / f'{m}.patched.bin').read_bytes(), b'old'); self.assertEqual((out / f'{m}.android.key').read_text(encoding='utf-8'), 'old key\n')
+            self.assertEqual(self.run_rewrite(out), ['main'])   # sdk is not rewritten again
+            for m in ('main', 'sdk'):
+                self.assertEqual((out / f'{m}.patched.bin').read_bytes(), b'new'); self.assertEqual((out / f'{m}.android.key').read_text(encoding='utf-8'), 'new key\n')
+            self.assertEqual([p.name for p in out.iterdir() if p.name.startswith('.rewrite')], [])
+
+    def test_a_run_stopped_between_the_swaps_is_finished_without_rewriting(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            for m in ('main', 'sdk'):
+                (out / f'{m}.patched.bin').write_bytes(b'old')
+                st = pack_android.staging(out, m); st.mkdir(); (st / f'{m}.patched.bin').write_bytes(b'new'); pack_android.stage_end(out, m, 'new key')
+            self.assertTrue(pack_android.is_staged(out, 'main', 'new key')); self.assertFalse(pack_android.is_staged(out, 'main', 'another key'))
+            pack_android.swap_all(out, {m: (None, 'new key') for m in ('sdk', 'main')})
+            self.assertEqual((out / 'main.patched.bin').read_bytes(), b'new'); self.assertEqual((out / 'main.android.key').read_text(encoding='utf-8'), 'new key\n')
+
+
 class Builds(unittest.TestCase):
     def test_every_build_row_counts(self):
         class G:   # a profile with an update's row and the base's, as dm/games/game.py builds() gives them

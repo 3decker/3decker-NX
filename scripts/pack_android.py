@@ -28,7 +28,7 @@
 # same library and one that lacks a shader stops the build. --no-shaders leaves them out.
 # --in-process (the phone's packer, android/ONDEVICE.md: an app may not start programs, and its process must not fork): the rewriter runs in this Python, one module after the other
 # (runpy, with DM_REWRITE_J=1), and the shader library is not built here (it must be current in the cache, or --no-shaders).
-# Each module is rewritten into <out>/.rewrite-<module>/ and moved into the pack when complete, its <module>.android.key last (a module without its key is
+# Each module is rewritten into <out>/.rewrite-<module>/; when all are complete they are moved into the pack, each <module>.android.key last (a module without its key is
 # unfinished: the launcher refuses it, the next run rewrites it). Libraries of other versions in the pack's shaders/ are kept.
 # --code-only rewrites the modules and stops (pack.tsv, game.tsv and the shaders untouched); --keep-code packs without rewriting (the phone's two steps).
 # Usage: pack_android.py <game folder | .nup file> [--version N] [--out DIR] [-j N] [--shader-cache DIR] [--shader-pkg DIR] [--shader-python PY] [-J N] [--no-shaders] [--code-only | --keep-code] [--in-process]   (exit 1 on error)
@@ -893,6 +893,31 @@ def swap_in(out, m, key):
     tmp = out / f'{m}.android.key.tmp'; write_lf(tmp, key + '\n'); os.replace(tmp, out / f'{m}.android.key')
 
 
+# 3DECKER-NX: a module rewritten and waiting in its staging folder has its key beside it (out/.rewrite-<m>.key), so a run stopped before the swap does not rewrite it again
+def staged_key(out, m): return out / f'.rewrite-{m}.key'
+
+
+def is_staged(out, m, key):
+    k = staged_key(out, m)
+    return staging(out, m).is_dir() and k.is_file() and k.read_text(encoding='utf-8').strip() == key
+
+
+def stage_begin(out, m):
+    staged_key(out, m).unlink(missing_ok=True); shutil.rmtree(staging(out, m), ignore_errors=True)
+
+
+def stage_end(out, m, key):
+    tmp = out / f'.rewrite-{m}.key.tmp'; write_lf(tmp, key + '\n'); os.replace(tmp, staged_key(out, m))
+
+
+def swap_all(out, todo):   # {module: (source, key)}, every one staged
+    """3DECKER-NX: the pack that worked stays whole until every module's new code is ready: only then the old keys go and the new modules come in by renames. A run stopped
+    before this leaves the old pack playable; one stopped inside it leaves a module without its key, which the launcher refuses and the next run finishes from the staging folders"""
+    for m in todo: (out / f'{m}.android.key').unlink(missing_ok=True)
+    for m, (_, key) in todo.items():
+        swap_in(out, m, key); staged_key(out, m).unlink(missing_ok=True)
+
+
 def rewriter_src(src, out, m):
     """The file patch_nso.py reads for module m: src itself, or for a module in a NUP package (`game.nup:update/<v>/exefs/main`) a copy in the pack's
     .nup-src/<module>/ under the module's own name. The rewriter then reads a plain file, so its files (REWRITER, rewrite_key) are the same for a NUP
@@ -987,7 +1012,7 @@ def rewrite_a32(srcs, out, in_process=False):
 
 def rewrite(py, srcs, out, jobs, g, in_process=False, xmod=None):
     """patch_nso.py --target android on each module into out (each its own <module>.* files); a module whose key file matches is kept. Each module is
-    rewritten into a staging folder and swapped in when it is complete (swap_in), so a run stopped part way never leaves new code with old tables.
+    rewritten into a staging folder; when all are complete they are swapped in together (swap_all), so a run stopped part way never leaves new code with old tables.
     in_process: each in this process (run_in_process) with one worker, one module after the other.
     PEANUTS: xmod = {module: layout file} (cross_module, a build with code mods): those modules are rewritten with --xmod and keyed with the file (xmod_keys)"""
     env = child_env(DM_GAME=g.id, DM_REWRITE_J=str(max(1, (os.cpu_count() or 4) // max(1, len(srcs)))))
@@ -1009,7 +1034,6 @@ def rewrite(py, srcs, out, jobs, g, in_process=False, xmod=None):
                 print(f'  {m}: unchanged, kept'); continue
         if m not in xmod and (pn_reuse().keep(m, src, out, g, key, REWRITER) or pn_reuse().restore(m, src, out, g, key, REWRITER)): continue   # PEANUTS: the key moved, the module's part of it did not; or the pack has none and the app's copy of its last rewrite is it (issue #120, dm/peanuts/reuse/rewrite_reuse.py)
         todo[m] = (src, key)
-    for m in todo: (out / f'{m}.android.key').unlink(missing_ok=True)   # every module to rewrite is unfinished from here on: no mix of old and new modules passes
     if in_process:
         if not todo:
             print('progress 1000 1000 code', flush=True)
@@ -1021,8 +1045,8 @@ def rewrite(py, srcs, out, jobs, g, in_process=False, xmod=None):
         base, total = 0, sum(size.values())
         if todo: print('progress 0 1000 code', flush=True)
         for n, (m, (src, key)) in enumerate(todo.items(), 1):
-            kf = out / f'{m}.android.key'; kf.unlink(missing_ok=True)
-            shutil.rmtree(staging(out, m), ignore_errors=True)
+            if is_staged(out, m, key): base += 1000 * size[m] // total; print(f'  {m}: rewritten by the run before, kept', flush=True); continue
+            stage_begin(out, m)
             stage(f'part {n} of {len(todo)}')  # PEANUTS: build text in the player's words (0.1.8)
             print(f'  {m}: rewriting {src} (in process)', flush=True)
             t0 = time.monotonic()
@@ -1032,9 +1056,10 @@ def rewrite(py, srcs, out, jobs, g, in_process=False, xmod=None):
             if rc:
                 tail = log_tail(out / f'rewrite_{m}.log')
                 raise Error(f'patch_nso.py exit code {rc} on {m}:\n' + '\n'.join(tail))
-            swap_in(out, m, key)
+            stage_end(out, m, key)
             base += width
             print(f'  {m}: done ({time.monotonic() - t0:.1f} s)', flush=True)
+        swap_all(out, todo)
         if todo: print('progress 1000 1000 code', flush=True)
         return
     # PEANUTS(upstream-candidate): each module's rewrite workers by its share of the code to rewrite, not the threads split evenly: main is most of a game's code
@@ -1044,10 +1069,10 @@ def rewrite(py, srcs, out, jobs, g, in_process=False, xmod=None):
     share = {m: max(1, round((os.cpu_count() or 4) * sizes[m] / max(1, sum(sizes.values())))) for m in todo}
     procs = {}
     try:
-        pending = list(todo)
+        pending = [m for m in todo if not is_staged(out, m, todo[m][1])]
         while pending or procs:
             while pending and len(procs) < jobs:
-                m = pending.pop(0); kf = out / f'{m}.android.key'; kf.unlink(missing_ok=True); shutil.rmtree(staging(out, m), ignore_errors=True)
+                m = pending.pop(0); stage_begin(out, m)
                 print(f'  {m}: rewriting {todo[m][0]}', flush=True)
                 log = open(out / f'rewrite_{m}.log', 'w')
                 procs[m] = (subprocess.Popen([py, str(REPO / 'dm/tools/patch_nso.py'), str(files[m]), str(staging(out, m)), m, '--target', 'android', *xargs(m)], env=dict(env, DM_REWRITE_J=str(share[m])), stdout=log, stderr=subprocess.STDOUT), log)   # PEANUTS: xargs
@@ -1058,9 +1083,10 @@ def rewrite(py, srcs, out, jobs, g, in_process=False, xmod=None):
                 if p.returncode:
                     tail = log_tail(out / f'rewrite_{m}.log')
                     raise Error(f'patch_nso.py exit code {p.returncode} on {m}:\n' + '\n'.join(tail))
-                swap_in(out, m, todo[m][1])
+                stage_end(out, m, todo[m][1])
                 print(f'  {m}: done', flush=True)
             if procs: time.sleep(0.2)
+        swap_all(out, todo)
     finally:
         for p, log in procs.values():
             if p.poll() is None: p.terminate(); p.wait()
