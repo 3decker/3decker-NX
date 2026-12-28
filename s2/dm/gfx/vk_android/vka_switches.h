@@ -144,7 +144,7 @@
     X(DM_VK_FSR4_POWER,           VKS_AT_USE, restart, present, "", 0, "Android FSR 4.1 Lite HTP power request, balanced for Auto or burst for benchmarks") \
     X(DM_VK_FSR4_RCAS,            2, live, present, "", 0, "Android FSR 4.1 Lite RCAS sharpness in stops (2)") \
     X(DM_VK_FSR4_SHARP,           0, live, present, "", 0, "Android FSR 4.1 Lite model sharpness (0)") \
-    X(DM_VK_MAP_RANGES,          VKS_AT_USE, restart, mem, "", 0, "1: a mapping in a virtual pool ends only what was remembered of its own addresses (PRAGMATA default); 0: all of it") \
+    X(DM_VK_MAP_RANGES,          VKS_AT_USE, restart, mem, "", 0, "1: a mapping in a virtual pool ends only what was remembered of its own addresses (RE Engine default); 0: all of it") \
     X(DM_VK_OOT_LIGHT_ATLAS_PREFETCH, 0, live, tex, "", 0, "1: prepare Hyrule Field's baked-lighting atlases when their sampled pool slots are written") \
     X(DM_VK_ENC,                 1, live, sync, "", 0, "0: the replay makes its vkCmd* calls itself instead of through the command encoder thread (vka_enc.c,...") \
     X(DM_VK_ENC_BATCH,           4096, live, sync, "", 0, "=<bytes>: the replay feeds the command encoder thread in batches of that many bytes instead of waking it for...") \
@@ -586,13 +586,13 @@
     X(DM_VK_VIN_DYN,             VKS_AT_USE, restart, shader, "", 0, "0 / 1 the vertex input set per draw (VK_EXT_vertex_input_dynamic_state) off / on wherever the device has it;...") \
     X(DM_VK_VIN_KEEP,            0, live, draw, "", 0, "1: with Turnip, the vertex input state is not set again at every pipeline change, only when it changed") \
     X(DM_VK_VIN_SKIP,            1, live, draw, "", 0, "0: the vertex input descriptions are built and the vertex buffers bound (and compared) at every draw instead...") \
-    X(DM_VK_VPOOL,               1, restart, mem, "", 0, "which operands in a virtual pool resolve through its page table, by bit (1 vertex and index, 511 all, PRAGMATA's default; 512 far)") \
+    X(DM_VK_VPOOL,               1, restart, mem, "", 0, "which operands in a virtual pool resolve through its page table, by bit (1 vertex and index, 511 all, RE Engine default; 512 far)") \
     X(DM_VK_VWIN,                1, restart, mem, "", 0, "0: no operand of a virtual pool resolves the new way (DM_VK_VPOOL=0); 2: they do, but none is shown as a sparse buffer") \
     X(DM_VK_WARP_SHARED,         VKS_AT_USE, restart, shader, "", 0, "0 / 1: overrides the profile's warp_shared_order: a subgroup memory barrier before each shared load a shared store reaches with...") \
     X(DM_VK_WB_FOLLOW,           1, live, tex, "", 0, "0: stops uploading a GPU-written linear texture's storage after the CPU writes it (the copy-back case of...") \
     X(DM_VK_WORKER,              VKS_AT_USE, restart, sync, "", 0, "0: submissions and presents are replayed inline on the game's thread instead of on the replay worker thread") \
     X(DM_VK_WORKER_FRAMES,       VKS_AT_USE, restart, sync, "", 0, "=<n>: the replay worker may be at most n presents behind the game") \
-    X(DM_VK_WRITTEN_RUNS,        VKS_AT_USE, live, mem, "", 0, "1: the memory behind a range a shader writes in a virtual pool is found in one walk and remembered (PRAGMATA default); 0: page by page") \
+    X(DM_VK_WRITTEN_RUNS,        VKS_AT_USE, live, mem, "", 0, "1: the memory behind a range a shader writes in a virtual pool is found in one walk and remembered (RE Engine default); 0: page by page") \
     X(DM_VK_XP_DISCARD,          0, live, perf, "", 0, "1: to 7 (Android, live, 0 = off) an experiment with a wrong picture: rasterizer discard for the draws of one...") \
     X(DM_VK_XP_DISCARD_W,        0, live, perf, "", 0, "=<px>: DM_VK_XP_DISCARD only in passes whose target is that many pixels wide") \
     X(DM_VK_XP_SCISSOR,          0, live, perf, "", 0, "=<px>: an experiment with a wrong picture: every draw's scissor is cut to px x px pixels, to split a pass's...") \

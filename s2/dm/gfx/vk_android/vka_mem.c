@@ -1495,14 +1495,14 @@ extern uint64_t nvn_sparse_gen(void);
 extern int nvn_sparse_changed(uint64_t since, uint64_t lo, uint64_t hi);
 extern int nvn_sparse_changes(uint64_t since, uint64_t *lo, uint64_t *hi, int max);
 uint64_t vka_frame(void);
-// DM_VK_MAP_RANGES (restart; 1 in PRAGMATA, else 0): a mapping request gives up only what was remembered of the addresses it maps. Without it any request, a streamed texture's too,
+// DM_VK_MAP_RANGES (restart; 1 in vka_re_pools games, else 0): a mapping request gives up only what was remembered of the addresses it maps. Without it any request, a streamed texture's too,
 // ends every remembered translation, window and table of addresses, and has every live sparse texture's pages looked through again
-int vka_map_ranges(void) { static _Atomic int on = -1; int v = atomic_load_explicit(&on, memory_order_relaxed); if (v < 0) atomic_store(&on, v = VKA_ENV("DM_VK_MAP_RANGES", (uint64_t)DM_GAME_PROGRAM_ID == 0x0400C76024710000ull) != 0); return v; }
+int vka_map_ranges(void) { static _Atomic int on = -1; int v = atomic_load_explicit(&on, memory_order_relaxed); if (v < 0) atomic_store(&on, v = VKA_ENV("DM_VK_MAP_RANGES", vka_re_pools(DM_GAME_PROGRAM_ID)) != 0); return v; }
 uint64_t vka_map_gen(void) { return atomic_load_explicit(&g_sg_gen, memory_order_acquire) + nvn_sparse_gen(); }   // (both only grow: the sum stands still only while both do)
 
 _Atomic int vka_vp_bits = -1;
 int vka_vp_bits_init(void) {
-    int b = VKA_ENV("DM_VK_VWIN", 1) ? VKA_ENV("DM_VK_VPOOL", (uint64_t)DM_GAME_PROGRAM_ID == 0x0400C76024710000ull ? VKA_VP_ALL & ~VKA_VP_FAR : VKA_VP_VTX) & VKA_VP_ALL : 0, was = -1;
+    int b = VKA_ENV("DM_VK_VWIN", 1) ? VKA_ENV("DM_VK_VPOOL", vka_re_pools(DM_GAME_PROGRAM_ID) ? VKA_VP_ALL & ~VKA_VP_FAR : VKA_VP_VTX) & VKA_VP_ALL : 0, was = -1;
     atomic_compare_exchange_strong(&vka_vp_bits, &was, b);   // (hle_nvn.c logs it with the first mapping of a virtual pool)
     return atomic_load(&vka_vp_bits);
 }
@@ -1655,7 +1655,7 @@ uint64_t vka_buffer_range(uint64_t addr, uint64_t len, int use, int soft, VkBuff
 // The GPU writes [addr, addr + n) of a virtual pool: the textures over the physical bytes are told.
 // A shader's list is often bound with no size, so the range is the 64 MiB a window shows, most of it not mapped. Looked up piece by piece, every page of a hole is one lookup, and none is
 // remembered: the next page's key is another, and 16,384 of them push all else out of g_vpm. PRAGMATA's title made 125,000 lookups a frame, what 7 or 8 such ranges give, most of the
-// replay thread's time. DM_VK_WRITTEN_RUNS (live; 1 in PRAGMATA, else 0): the ranges behind it are found in one walk of the page table and kept until a mapping reaches them or a segment comes or
+// replay thread's time. DM_VK_WRITTEN_RUNS (live; 1 in vka_re_pools games, else 0): the ranges behind it are found in one walk of the page table and kept until a mapping reaches them or a segment comes or
 // goes (vka_written.h); 0: piece by piece
 typedef struct { uint64_t addr, n, gen, sg, vg, frame; vkwr_list l; } wr_memo;
 static wr_memo g_wr[256];   // the replay thread's
@@ -1682,7 +1682,7 @@ static const vkwr_list *wr_ranges(uint64_t addr, uint64_t n) {   // NULL: anothe
 void vka_buffer_written(uint64_t addr, uint64_t n) {
     if (!n) return;
     SPLS(SPS_WRITTEN); SPL_ASKED(SPW_WRITTEN);
-    if (VKA_ENV("DM_VK_WRITTEN_RUNS", (uint64_t)DM_GAME_PROGRAM_ID == 0x0400C76024710000ull)) {
+    if (VKA_ENV("DM_VK_WRITTEN_RUNS", vka_re_pools(DM_GAME_PROGRAM_ID))) {
         const vkwr_list *l = wr_ranges(addr, n);
         if (l) { vka_tex_gw_ranges(l->r, l->n); SPL_ADD(SPC_WPIECE, l->n); return; }
     }

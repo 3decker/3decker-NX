@@ -28,3 +28,5 @@ On an Apple M6 Mac at a 1280×720 drawable (macOS 27.2.1, Xcode 27.2), the title
 
 - The full shader library, later gameplay, and iOS remain unverified. The Mac run exercised the 40 GiB alias layout. A device still needs to confirm it can reserve that address space.
 - The game enables [float blend clamp](../../../docs/reference/nvn-objects.md#float-blend-clamp-nvncommandbuffersetfloatblendclamp), which Metal cannot reproduce on overflow. The checked scenes showed no visible effect from it.
+
+- **3decker-NX: lists without memory (being tested).** Reports #2390, #2399, #2414 and #2439 all show `storage buffer at 0x... is not in placed guest RAM: it is not bound`. The memory handling made for [PRAGMATA](../0400C76024710000/README.md), the same engine, is on for this game too now (`vka_re_pools`). No new Prepare. Whether it ends the crashes inside the graphics driver of two of those reports is not known; not run with this game: no copy here.

@@ -1,0 +1,9 @@
+games	0400A58024718000
+area	juego
+kind	estabilidad
+status	en prueba
+tier	todas
+es	El juego se cerraba al poco tiempo porque la tarjeta gráfica dejaba de responder, y la imagen salía blanca o negra. La app no le daba parte de la memoria que usa para dibujar; ahora sí. No hay que preparar otra vez. No tenemos el juego para probarlo: cuéntanos cómo te va.
+pt	O jogo fechava em pouco tempo porque a placa de vídeo parava de responder, e a imagem saía branca ou preta. O app não dava a ele parte da memória que usa para desenhar; agora dá. Não é preciso preparar de novo. Não temos o jogo para testar: conte para nós como foi.
+en	The game closed soon because the graphics chip stopped answering, and the picture came out white or black. The app did not give it part of the memory it draws with; now it does. No need to prepare again. We do not have the game to try it: please tell us how it goes.
+source	#2597 #2693 #2684 #2697 #2521 #2128 #1992; PRAGMATA's memory handling

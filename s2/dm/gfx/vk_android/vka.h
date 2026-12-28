@@ -317,6 +317,10 @@ uint64_t vka_buffer_run(uint64_t addr, uint64_t len, VkBuffer *buf, VkDeviceSize
 // VKA_VP_FAR is no operand: a guess goes 128 MiB far instead of 64
 // use: which operand asks (VKA_VP_*, one bit): with its bit off in DM_VK_VPOOL the lookup is the one it had before virtual pools were resolved for it
 enum { VKA_VP_VTX = 1, VKA_VP_UBO = 2, VKA_VP_CS_UBO = 4, VKA_VP_SSBO = 8, VKA_VP_CS_SSBO = 16, VKA_VP_TEX = 32, VKA_VP_RAW = 64, VKA_VP_PLACE = 128, VKA_VP_CPU = 256, VKA_VP_FAR = 512, VKA_VP_ALL = 1023 };
+// 3DECKER-NX: Capcom's RE Engine builds its heap of small physical pools in 1 GiB virtual pools. What PRAGMATA needed for it (every operand resolved, memory placed when asked for) is on for the
+// games of that engine whose reports show the same line, "storage buffer at ... is not in placed guest RAM": Resident Evil Requiem (#2597 and nine more) and Devil May Cry 5 (#2390, #2399, #2414,
+// #2439). In #2597 the GPU stopped in the first dispatch whose lists were not bound. Not run on a phone with either game yet
+static inline int vka_re_pools(uint64_t program) { return program == 0x0400C76024710000ull || program == 0x0400A58024718000ull || program == 0x0400CA902660C000ull; }
 extern _Atomic int vka_vp_bits; int vka_vp_bits_init(void);   // vka_mem.c: DM_VK_VPOOL, 0 with DM_VK_VWIN=0
 static inline int vka_vp_on(int use) { int b = atomic_load_explicit(&vka_vp_bits, memory_order_relaxed); return ((b < 0 ? vka_vp_bits_init() : b) & use) != 0; }
 uint64_t vka_buffer_range(uint64_t addr, uint64_t len, int use, int soft, VkBuffer *buf, VkDeviceSize *off, uint64_t *physical, int *whole);

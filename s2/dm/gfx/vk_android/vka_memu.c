@@ -165,7 +165,7 @@ int vka_memu_vs_feeds(vka_shader *vs, vka_shader *fs) {
 // frame lost geometry before the halving; the runs went on at half without another loss
 static _Atomic int g_bcap = 128;
 int vka_memu_batch_cap(void) {
-    static _Atomic int once; if (!atomic_exchange(&once, 1) && (uint64_t)DM_GAME_PROGRAM_ID == 0x0400C76024710000ull) atomic_store(&g_bcap, 32);
+    static _Atomic int once; if (!atomic_exchange(&once, 1) && vka_re_pools(DM_GAME_PROGRAM_ID)) atomic_store(&g_bcap, 32);
     int f = VKA_ENV("DM_VK_MESH_EMU_BATCH", 0);
     if (f > 0) return f < 128 ? f : 128;
     return atomic_load_explicit(&g_bcap, memory_order_relaxed);
@@ -286,7 +286,7 @@ static int big_grow(uint32_t words) {
 static int arena_limits(uint32_t *start, uint32_t *maxw) {
     *maxw = (uint32_t)((uint64_t)VKA_ENV("DM_VK_MESH_EMU_MB", 256) << 18);
     // PRAGMATA: one submission went from under 35 MiB to 55, 85 and 88 in three frames, and a rise is only seen once it was lost: the most from the start (it gets there anyway)
-    int least = VKA_ENV("DM_VK_MESH_EMU_START_MB", 16); if (least == 16 && (uint64_t)DM_GAME_PROGRAM_ID == 0x0400C76024710000ull) least = 128;
+    int least = VKA_ENV("DM_VK_MESH_EMU_START_MB", 16); if (least == 16 && vka_re_pools(DM_GAME_PROGRAM_ID)) least = 128;
     *start = (uint32_t)((uint64_t)least << 18);
     uint32_t rng = V.props.limits.maxStorageBufferRange / 4;
     int byrng = rng && *maxw > rng;

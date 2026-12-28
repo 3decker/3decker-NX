@@ -1,0 +1,9 @@
+games	0400CA902660C000
+area	juego
+kind	estabilidad
+status	en prueba
+tier	todas
+es	A este juego le faltaba parte de la memoria que usa para dibujar, lo que podía dejar cosas sin mostrar o cerrarlo. Ahora la recibe, sin preparar otra vez. No tenemos el juego para probarlo: cuéntanos si mejora.
+pt	Faltava a este jogo parte da memória que ele usa para desenhar, o que podia deixar coisas sem aparecer ou fechá-lo. Agora ele a recebe, sem preparar de novo. Não temos o jogo para testar: conte para nós se melhora.
+en	This game lacked part of the memory it draws with, which could leave things out of the picture or close it. It gets it now, with no need to prepare again. We do not have the game to try it: please tell us whether it gets better.
+source	#2390 #2399 #2414 #2439; PRAGMATA's memory handling

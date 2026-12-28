@@ -710,7 +710,10 @@ static const struct { uint64_t program, key; } g_guarded[] = {
     // PRAGMATA. Its GPU culling: work queues in a buffer whose lanes go on until a shared count of open entries is 0 (nxnative's issue 2664 has the same shaders)
     {0x0400C76024710000ull, 0x12a52b683eec95c1ull}, {0x0400C76024710000ull, 0x251426e9d44fd558ull}, {0x0400C76024710000ull, 0x8c48c7ffd257c63dull}, {0x0400C76024710000ull, 0xa39d5e8748386deaull},
     // and its walk of a tree of boxes by skip links, which goes round for ever where a link does not point past its own node
-    {0x0400C76024710000ull, 0x33a2d21b25f43392ull}};
+    {0x0400C76024710000ull, 0x33a2d21b25f43392ull},
+    // 3DECKER-NX: Resident Evil Requiem (#2597): the GPU stopped in a dispatch of the first one, whose lists had no memory (vka_re_pools gives it to them); the others work on the same lists
+    {0x0400A58024718000ull, 0xcc1baed32a8ed2e1ull}, {0x0400A58024718000ull, 0x80d9e67517c9dc1full}, {0x0400A58024718000ull, 0x214b4079422772c2ull}, {0x0400A58024718000ull, 0x3c5dde027a045df7ull},
+    {0x0400A58024718000ull, 0x1b16be7a9ee2c490ull}, {0x0400A58024718000ull, 0x91dc70802786de8aull}, {0x0400A58024718000ull, 0xbea118b662592711ull}};
 enum { GUARDED = sizeof g_guarded / sizeof *g_guarded };
 static uint64_t g_guard_keys[VKA_GUARD_KEYS]; static _Atomic uint32_t g_guard_n; static pthread_mutex_t g_guard_mu = PTHREAD_MUTEX_INITIALIZER;   // (mode 2's shaders by bit)
 static int guard_mode(void) {

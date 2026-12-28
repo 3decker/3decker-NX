@@ -3017,6 +3017,25 @@
  },
  "entries": [
   {
+   "id": "1.9.1-requiem-listas",
+   "version": "1.9.1",
+   "date": "-",
+   "games": [
+    "0400A58024718000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El juego se cerraba al poco tiempo porque la tarjeta gráfica dejaba de responder, y la imagen salía blanca o negra. La app no le daba parte de la memoria que usa para dibujar; ahora sí. No hay que preparar otra vez. No tenemos el juego para probarlo: cuéntanos cómo te va.",
+    "pt": "O jogo fechava em pouco tempo porque a placa de vídeo parava de responder, e a imagem saía branca ou preta. O app não dava a ele parte da memória que usa para desenhar; agora dá. Não é preciso preparar de novo. Não temos o jogo para testar: conte para nós como foi.",
+    "en": "The game closed soon because the graphics chip stopped answering, and the picture came out white or black. The app did not give it part of the memory it draws with; now it does. No need to prepare again. We do not have the game to try it: please tell us how it goes."
+   },
+   "area": "juego"
+  },
+  {
    "id": "1.9.1-preparar-avisos-claros",
    "version": "1.9.1",
    "date": "-",
@@ -3032,6 +3051,25 @@
     "en": "When preparing a game, the app explains two stops better: when the folder or card with the files is missing, and when one of the game's graphics files cannot be unpacked because the copy seems damaged."
    },
    "area": "app"
+  },
+  {
+   "id": "1.9.1-dmc5-listas",
+   "version": "1.9.1",
+   "date": "-",
+   "games": [
+    "0400CA902660C000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "A este juego le faltaba parte de la memoria que usa para dibujar, lo que podía dejar cosas sin mostrar o cerrarlo. Ahora la recibe, sin preparar otra vez. No tenemos el juego para probarlo: cuéntanos si mejora.",
+    "pt": "Faltava a este jogo parte da memória que ele usa para desenhar, o que podia deixar coisas sem aparecer ou fechá-lo. Agora ele a recebe, sem preparar de novo. Não temos o jogo para testar: conte para nós se melhora.",
+    "en": "This game lacked part of the memory it draws with, which could leave things out of the picture or close it. It gets it now, with no need to prepare again. We do not have the game to try it: please tell us whether it gets better."
+   },
+   "area": "juego"
   },
   {
    "id": "1.9.0-volver-con-el-icono",
