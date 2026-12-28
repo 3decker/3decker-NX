@@ -466,6 +466,7 @@ DM_VK_FG	internal	Graphics			text			both						prefix in a skip list, not a switc
 DM_VK_FG_GRID	developer	Graphics			text			both						
 DM_VK_FG_REFRESH_CAP	developer	Graphics			text			both						
 DM_VK_FILL_UPDATE	developer	Graphics			text		On with Qualcomm's driver before 512.891, off elsewhere	both						
+DM_VK_FINISH	developer	Graphics			text			both						
 DM_VK_FOUT_COMPS	developer	Graphics			text			both						
 DM_VK_FRAME_RATE	developer	Memory			text			both						
 DM_VK_FRAME_RATE_HOLD	developer	Memory			text			both						

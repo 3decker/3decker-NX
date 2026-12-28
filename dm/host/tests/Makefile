@@ -180,6 +180,8 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_rcgpu
 # PEANUTS: sampler chosen by the view format
 	$(B)/t_android_sampfilter
+# 3DECKER-NX: the picture touch-ups
+	$(B)/t_android_finish
 # PEANUTS: bounded draw ranges
 	$(B)/t_android_draw_range
 # PEANUTS: the stages a BindProgram record replaces (a program with no vertex shader leaves the vertex stage bound)
@@ -938,6 +940,10 @@ android-rcgpu-vk: $(B)/t_android_rcgpu_vk
 run: $(B)/t_android_sampfilter
 $(B)/t_android_sampfilter: t_android_sampfilter.c $(VKA)/vka_sampfilter.h ../../gfx/nvn/nvn_obj.h ../../gfx/nvn/include/nvn.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I../../gfx/nvn/include -o $@ $<
+# 3DECKER-NX: the picture touch-ups' numbers
+run: $(B)/t_android_finish
+$(B)/t_android_finish: t_android_finish.c $(VKA)/vka_finish.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -o $@ $<
 # PEANUTS: bounded draw ranges
 run: $(B)/t_android_draw_range
 $(B)/t_android_draw_range: t_android_draw_range.c $(VKA)/vka_draw_range.h | $(B)
