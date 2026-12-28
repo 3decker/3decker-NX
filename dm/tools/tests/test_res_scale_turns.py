@@ -110,7 +110,7 @@ int main(int argc, char **argv) {
     vka_img *a = tex(1, 37, kind, NVN_TEXTURE_FLAGS_IMAGE), *d = tex(2, 126, 3, 0);
     if (!strcmp(c, "held")) a->holds = 1;
     int mix = !strcmp(c, "mix-once") ? 1 : !strcmp(c, "mix-always") ? frames : 0;   // a 256x256 colour of the game's own over the screen's depth
-    if (mix) { vka_img *q = tex(3, 37, 0, 0); q->d.width = q->d.height = 256; g_reg[3].t.d = q->d; q->w = q->h = 256; }
+    if (mix) { d->holds = 1; vka_img *q = tex(3, 37, 0, 0); q->d.width = q->d.height = 256; g_reg[3].t.d = q->d; q->w = q->h = 256; }
     for (int i = 0; i < frames; i++, g_frame++) {
         if (i >= 20 && i < 20 + mix) { CHECK(pass(3, 2) == 0 && !d->rsc && d->w == 1280 && g_map[3].im->w == 256, "the mixed pass is at 1x"); }
         for (int k = 0; k < times; k++) { int r = pass(1, 2); CHECK(r >= 0 && a->rsc == r && d->rsc == r && a->w == d->w, "one scale per pass"); scaled += r; dispatch(1); }

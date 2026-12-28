@@ -221,13 +221,13 @@ int vka_tex_rs_down(vka_img *im, VkCommandBuffer cb, int why) {
     pthread_mutex_lock(&g_tmu); int r = rs_set_locked(im, cb, 0, why, 0); pthread_mutex_unlock(&g_tmu); return r > 0;
 }
 // 3DECKER-NX: im at 1x for the pass about to open, whose other target has another size and stays at 1x: the screen's depth left bound while the game draws a texture of its own
-// (FIFA 23: 1024x1024 colour over the 1280x720 depth, once before a match). Not denied, so the screen's own passes scale it again; past RS_MIX_MAX times, past the frame's
-// room for turns or held by another thread it stays at 1x (0: the caller's vka_tex_rs_down)
+// (FIFA 23: 1024x1024 colour over the 1280x720 depth, once before a match). Not denied, so the screen's own passes scale it again; past RS_MIX_MAX times, past the frame's A holder keeps the image it has (rs_set_locked zold)
+// room for turns it stays at 1x (0: the caller's vka_tex_rs_down)
 int vka_tex_rs_mix(vka_img *im, VkCommandBuffer cb) {
     if (!im || !im->rsc || !vka_rs_turns() || im->rs_mix >= RS_MIX_MAX) return 0;
     pthread_mutex_lock(&g_tmu);
     int r = 0;
-    if (!im->holds && vkrs_turn_take(&g_rs_turns, vka_frame(), im->serial, im->bytes * 16 / ((uint64_t)im->rsq * im->rsq))) { im->rs_mix++; r = rs_set_locked(im, cb, 0, RS_MIX, 0); }
+    if (vkrs_turn_take(&g_rs_turns, vka_frame(), im->serial, im->bytes * 16 / ((uint64_t)im->rsq * im->rsq))) { im->rs_mix++; r = rs_set_locked(im, cb, 0, RS_MIX, 0); }
     pthread_mutex_unlock(&g_tmu);
     if (r > 0) rs_slots_now(im);
     return r > 0;
