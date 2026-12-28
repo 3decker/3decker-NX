@@ -1,0 +1,10 @@
+games	010048701995E000
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Si falla el último paso de preparar, «Terminando la configuración gráfica», la app lo intenta otra vez sola. Si vuelve a fallar, guarda el juego preparado en lugar de descartarlo, y anota en el registro qué pasó.
+pt	Se o último passo da preparação falhar, a configuração final dos gráficos, o app tenta de novo sozinho. Se falhar outra vez, guarda o jogo preparado em vez de descartá-lo e anota no registro o que aconteceu.
+en	If the last step of preparing fails, “Finishing graphics setup”, the app tries it once more by itself. If it fails again, it keeps the prepared game instead of refusing it, and notes in the log what happened.
+reports	3172
+source	android/app/src/main/java/dev/peanuts/build/BuildService.java stepRuntimeShaders

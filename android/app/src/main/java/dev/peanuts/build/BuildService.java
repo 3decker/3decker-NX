@@ -1238,6 +1238,20 @@ public final class BuildService extends Service {
         int before = RuntimeShaders.captured(RuntimeShaders.captureDir(work));   // captures an earlier build already made
         boolean enough = new RuntimeShaders(this).capture(r.titleId, work, dump, pack, need, (pct, detail) -> progress("prepare", percent.at(BuildPercent.CAPTURE, pct / 100.0, SystemClock.elapsedRealtime()), detail), () -> cancelled);
         if (cancelled) throw new IOException("Build cancelled.");
+        // 3DECKER-NX: a start that saved none is tried once more, and the game's last lines go into this log (Luigi's Mansion 2 HD on a Mali phone, report #3172: four Retries, each
+        // ending after 18 s, and nothing said why). The pack is kept then when it has the shaders of the game files: two missing of thousands are no reason to refuse it
+        if (!enough && RuntimeShaders.captured(RuntimeShaders.captureDir(work)) == 0) {
+            for (String l : RuntimeShaders.lastWords(this, r.titleId)) log("  game: " + l);
+            log("runtime shaders: none captured; starting the game once more");
+            enough = new RuntimeShaders(this).capture(r.titleId, work, dump, pack, need, (pct, detail) -> progress("prepare", percent.at(BuildPercent.CAPTURE, pct / 100.0, SystemClock.elapsedRealtime()), detail), () -> cancelled);
+            if (cancelled) throw new IOException("Build cancelled.");
+            if (!enough && RuntimeShaders.captured(RuntimeShaders.captureDir(work)) == 0 && RuntimeShaders.inPack(pack) > 0) {
+                for (String l : RuntimeShaders.lastWords(this, r.titleId)) log("  game: " + l);
+                notCaptured = need;
+                log("runtime shaders: " + name + " made none in two starts; the pack is kept with the shaders of the game files");
+                return pack;
+            }
+        }
         if (!enough) {
             int have = RuntimeShaders.captured(RuntimeShaders.captureDir(work));
             if (have == 0) throw new IOException(String.format(Locale.ROOT, "Finishing graphics setup stopped before it got any of the %,d shaders it needs. ", need) + Prepare.RETRY_SHARE);

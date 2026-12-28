@@ -4325,6 +4325,28 @@
  },
  "entries": [
   {
+   "id": "2.0.0-preparar-ultimo-paso",
+   "version": "2.0.0",
+   "date": "-",
+   "games": [
+    "010048701995E000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si falla el último paso de preparar, «Terminando la configuración gráfica», la app lo intenta otra vez sola. Si vuelve a fallar, guarda el juego preparado en lugar de descartarlo, y anota en el registro qué pasó.",
+    "pt": "Se o último passo da preparação falhar, a configuração final dos gráficos, o app tenta de novo sozinho. Se falhar outra vez, guarda o jogo preparado em vez de descartá-lo e anota no registro o que aconteceu.",
+    "en": "If the last step of preparing fails, “Finishing graphics setup”, the app tries it once more by itself. If it fails again, it keeps the prepared game instead of refusing it, and notes in the log what happened."
+   },
+   "area": "app",
+   "reports": [
+    3172
+   ]
+  },
+  {
    "id": "2.0.0-preparar-codigo-rapido",
    "version": "2.0.0",
    "date": "-",
@@ -4335,9 +4357,9 @@
     "todas"
    ],
    "text": {
-    "es": "Preparar un juego pasa mucho menos tiempo en Convirtiendo el código del juego, sobre todo con juegos grandes en teléfonos modestos. Medido en un PC: entre la mitad y la cuarta parte del tiempo de antes.",
-    "pt": "Preparar um jogo passa muito menos tempo em Convertendo o código do jogo, principalmente com jogos grandes em celulares modestos. Medido em um PC: entre a metade e um quarto do tempo de antes.",
-    "en": "Preparing a game spends much less time on Converting the game's code, above all for large games on modest phones. Measured on a PC: a half to a quarter of the time it took."
+    "es": "Preparar un juego pasa mucho menos tiempo en Convirtiendo el código del juego, sobre todo con juegos grandes en teléfonos modestos. Medido en un PC: entre la mitad y la cuarta parte del tiempo de antes. En nuestro teléfono, actualizar 20 de 21 juegos ya preparados tardó entre 12 y 82 segundos cada uno.",
+    "pt": "Preparar um jogo passa muito menos tempo em Convertendo o código do jogo, principalmente com jogos grandes em celulares modestos. Medido em um PC: entre a metade e um quarto do tempo de antes. No nosso celular, atualizar 20 de 21 jogos já preparados levou de 12 a 82 segundos cada um.",
+    "en": "Preparing a game spends much less time on Converting the game's code, above all for large games on modest phones. Measured on a PC: a half to a quarter of the time it took. On our phone, updating 20 of 21 prepared games took 12 to 82 seconds each."
    },
    "area": "app"
   },

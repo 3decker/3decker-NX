@@ -1,5 +1,31 @@
 # Changelog de 3decker-NX
 
+## 2.0.0 (FECHA)
+
+**Resumen:** los juegos de Switch 1 se preparan más rápido y con un código más cuidadoso, que cada juego toma con una actualización rápida.
+
+### Actualización rápida de tus juegos de Switch 1
+- Cada juego de Switch 1 que ya tenías preparado dirá **«Actualización rápida»** en su portada. **Puedes seguir jugando sin hacerla**: lo preparado sigue funcionando. Tus partidas y tus archivos no se tocan.
+- En nuestro teléfono (Galaxy Z Fold 6), 20 de 21 juegos tardaron entre 12 y 82 segundos cada uno, y la app de Nintendo 64, casi 4 minutos. En teléfonos más modestos tardará más.
+- **Si se detiene a medias, no pierdes nada:** el juego sigue como estaba, y al continuar no se repite lo que ya estaba hecho.
+- El tiempo que se anuncia antes de actualizar se ajustó con lo que medimos.
+
+### Qué cambia por dentro
+- **Convertir el código del juego es más rápido.** Medido en un PC: entre la mitad y la cuarta parte del tiempo de antes.
+- **Menos riesgo de cierres al azar (en prueba):** los juegos coordinan mejor sus hilos en los procesadores de teléfono. No podemos asegurar que quite un cierre concreto.
+
+### Juegos que no se podían preparar bien (en prueba)
+- **LEGO Star Wars: The Skywalker Saga** y **Divinity: Original Sin 2:** la app no sabía leer los archivos donde guardan sus gráficos. Ahora sí, pero no los hemos podido probar: si los tienes, cuéntanos.
+- **Kingdom Hearts y otras colecciones:** «Preparar de nuevo» ya no dice que la app no incluye el juego.
+- **Si falla el último paso** («Terminando la configuración gráfica»), la app lo intenta otra vez y, si no puede, guarda el juego preparado en lugar de descartarlo. Le pasaba a Luigi's Mansion 2 HD en un teléfono Mali.
+- **Marvel Ultimate Alliance 3:** se crean unos efectos que el motor descartaba en algunos chips Adreno.
+
+### Juegos nuevos en la lista (ninguno probado por nosotros)
+- **World War Z, The Outer Worlds, My Hero One's Justice 2, Atelier Escha & Logy DX, Atelier Resleriana, Another Eden Begins** y **Hello Kitty Party Land**.
+
+### Qué hacer al actualizar
+- Instala el APK encima de la versión que tienes. Tus juegos preparados y tus partidas se mantienen. La actualización rápida de cada juego la haces cuando quieras.
+
 ## 1.9.5 (2026-12-28)
 
 **Resumen:** elige qué consolas ver en el inicio, más portadas, y arreglos para preparar juegos que se detenían.

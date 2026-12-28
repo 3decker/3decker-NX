@@ -37,6 +37,7 @@ final class RuntimeShaders {
     private static final String TAG = Prepare.TAG;
     private static final String ENV = "DM_GLSLC_CAPTURE";
     private static final long START_MS = 30_000;
+    private static final int LAST_LINES = 40;   // 3DECKER-NX: lastWords
 
     private final Context c;
 
@@ -218,6 +219,23 @@ final class RuntimeShaders {
         List<ActivityManager.RunningAppProcessInfo> l = am == null ? null : am.getRunningAppProcesses();
         if (l != null) for (ActivityManager.RunningAppProcessInfo p : l) if (p.processName != null && p.processName.equals(c.getPackageName() + ":game")) android.os.Process.killProcess(p.pid);
         SystemClock.sleep(1500);
+    }
+
+    /** 3DECKER-NX: the last lines of the newest log of the game, its preparation start's: why it ended, for the build log. Empty without a log */
+    static List<String> lastWords(Context c, String titleId) {
+        List<String> out = new ArrayList<>();
+        File ext = c.getExternalFilesDir(null), best = null;
+        File[] l = ext == null ? null : new File(ext, "logs").listFiles((d, n) -> n.endsWith(".log") && n.toUpperCase(java.util.Locale.ROOT).startsWith(titleId.toUpperCase(java.util.Locale.ROOT) + "-"));
+        if (l != null) for (File f : l) if (best == null || f.lastModified() > best.lastModified()) best = f;
+        if (best == null || System.currentTimeMillis() - best.lastModified() > 10 * 60_000L) return out;
+        try (java.io.RandomAccessFile f = new java.io.RandomAccessFile(best, "r")) {
+            byte[] b = new byte[(int) Math.min(f.length(), 16 << 10)];
+            f.seek(f.length() - b.length);
+            f.readFully(b);
+            String[] lines = new String(b, StandardCharsets.UTF_8).split("\n");
+            for (int i = Math.max(b.length < f.length() ? 1 : 0, lines.length - LAST_LINES); i < lines.length; i++) if (!lines[i].trim().isEmpty()) out.add(lines[i].length() > 400 ? lines[i].substring(0, 400) : lines[i]);
+        } catch (IOException e) { Log.w(TAG, "capture: the game's log " + e); }
+        return out;
     }
 
     static String withLine(String text, String line) {
