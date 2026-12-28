@@ -1,0 +1,4 @@
+{
+  global: retro_[a-u]*;   # not the retro_vfs_* helpers inside it
+  local: *;
+};

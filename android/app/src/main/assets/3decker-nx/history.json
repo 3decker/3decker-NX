@@ -3631,6 +3631,23 @@
    }
   },
   {
+   "id": "1.9.3-app-psp",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos de PSP llegan a la app como prueba: agrega la carpeta de tus juegos (.iso, .cso, .chd o .pbp) en Todas las consolas y juega con botones y palanca en pantalla o con un mando, con estados guardados, resolución más alta y salto de cuadros. No hace falta BIOS.",
+    "pt": "Os jogos de PSP chegam ao app como teste: adicione a pasta dos seus jogos (.iso, .cso, .chd ou .pbp) em Todos os consoles e jogue com botões e alavanca na tela ou com um controle, com estados salvos, resolução mais alta e salto de quadros. Não precisa de BIOS.",
+    "en": "PSP games come to the app as a test: add your games' folder (.iso, .cso, .chd or .pbp) in All consoles and play with on-screen buttons and a stick or a controller, with save states, higher resolution and frame skip. No BIOS is needed."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.9.3-actualizacion-mismos-shaders",
    "version": "1.9.3",
    "date": "-",

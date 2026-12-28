@@ -70,7 +70,7 @@ typedef struct vka_img {
     int refs, track, wb_pending; uint32_t tiled_wb_levels; uint8_t wb_asked, wb_later; uint64_t wb_fence;
     uint8_t tf, tf_key; const void *pool; uint64_t pgen; int mali_bc_dec;
 } vka_img;
-static struct { VkDevice dev; VkPhysicalDeviceProperties props; int mali_staging, push_desc; } V;   // mali_staging 0: the Mali copy's own copy-back is not under test
+static struct { VkDevice dev; VkPhysicalDeviceProperties props; int mali_staging, push_desc; } V = {.push_desc = 1};   // mali_staging 0: the Mali copy's own copy-back is not under test
 #define DM_GAME_ID "0100000000000000"
 enum { GW_OPAQUE }; static _Atomic uint64_t g_gw_other; static uint64_t g_gwseq;
 #define vka_tbuf_wrote(...) ((void)0)

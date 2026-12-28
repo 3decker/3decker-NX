@@ -101,6 +101,7 @@ public final class ShortcutLaunch extends Activity {
             case ShortcutKeys.SNES: return Snes.present();
             case ShortcutKeys.SEGA: return Sega.present();
             case ShortcutKeys.PS1: return Ps1.present();
+            case ShortcutKeys.PSP: return Psp.present();
             default: return false;
         }
     }
