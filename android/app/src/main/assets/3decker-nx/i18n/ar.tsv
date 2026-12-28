@@ -6626,3 +6626,7 @@ L2 and R2, or the right stick, tilt the console, for games that ask for it and c
 From the controller, tilt only	من يد التحكم، الإمالة فقط
 This controller gives no motion. Games use this device's. To tilt with the controller, turn on Tilt with buttons in the game's settings.	يد التحكم هذه لا ترسل حركة. تستخدم الألعاب حركة هذا الجهاز. للإمالة بيد التحكم، فعّل «الإمالة بالأزرار» في إعدادات اللعبة.
 This controller gives no motion. To tilt with it, turn on Tilt with buttons in the game's settings.	يد التحكم هذه لا ترسل حركة. للإمالة بها، فعّل «الإمالة بالأزرار» في إعدادات اللعبة.
+Missing blocks fix	إصلاح المربعات المفقودة
+Keeps parts of the stage and the singers from turning black in some songs. Turnip only. Restart the game to apply.	يمنع أن تسودّ أجزاء من المسرح والمغنين في بعض الأغاني. Turnip فقط. أعد تشغيل اللعبة للتطبيق.
+GPU hang fix	إصلاح تعليق GPU
+Keeps the game from stopping with a GPU hang in some songs. Costs some speed. Turnip only. Restart the game to apply.	يمنع توقف اللعبة بسبب تعليق GPU في بعض الأغاني. يقلل السرعة قليلًا. Turnip فقط. أعد تشغيل اللعبة للتطبيق.
