@@ -854,7 +854,7 @@ public final class DriverActivity extends Activity {
 
     /** "2026-08-17T12:38:01Z" → "17 Aug 2026" */
     private static String day(android.content.Context c, String date) {   // 3DECKER-NX: the month in the app's language
-        try { return java.time.LocalDate.parse(date.substring(0, 10)).format(java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", Lang.translated(c) ? Locale.forLanguageTag(Lang.lang(c)) : Locale.ENGLISH)); }
+        try { return java.time.LocalDate.parse(date.substring(0, 10)).format(java.time.format.DateTimeFormatter.ofPattern(Lang.datePattern(Lang.lang(c), "d MMM yyyy"), Lang.translated(c) ? Locale.forLanguageTag(Lang.lang(c)) : Locale.ENGLISH)); }
         catch (RuntimeException e) { return date; }
     }
 

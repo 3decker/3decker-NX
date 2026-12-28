@@ -226,8 +226,8 @@ final class CompatList {
         return Normalizer.normalize(s == null ? "" : s, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
     }
 
-    /** 3DECKER-NX: Indonesian words for an English text, from the app's table (GameFinder sets it): this class builds alone for the JVM tests */
-    static java.util.function.UnaryOperator<String> indonesian = s -> s;
+    /** 3DECKER-NX: the words for an English text from the app's table, for Indonesian and Korean (GameFinder sets it): this class builds alone for the JVM tests */
+    static java.util.function.UnaryOperator<String> fromTable = s -> s;
 
-    static String pick(String lang, String en, String es, String pt) { return "pt".equals(lang) ? pt : "es".equals(lang) ? es : "id".equals(lang) ? indonesian.apply(en) : en; }
+    static String pick(String lang, String en, String es, String pt) { return "pt".equals(lang) ? pt : "es".equals(lang) ? es : "id".equals(lang) || "ko".equals(lang) ? fromTable.apply(en) : en; }
 }
