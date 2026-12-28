@@ -1,0 +1,98 @@
+diff --git a/Core/Config.cpp b/Core/Config.cpp
+index 39bb5fd..a4dfa40 100644
+--- a/Core/Config.cpp
++++ b/Core/Config.cpp
+@@ -2308,7 +2308,10 @@ void Config::NotifyUpdatedCpuCore() {
+ }
+ 
+ bool Config::SupportsUpgradeCheck() const {
+-#if PPSSPP_PLATFORM(WINDOWS) || PPSSPP_PLATFORM(LINUX) || PPSSPP_PLATFORM(MACOS) || PPSSPP_PLATFORM(ANDROID) || PPSSPP_PLATFORM(IOS_APP_STORE)
++#if defined(__LIBRETRO__)
++	// 3DECKER-NX: the frontend updates the core; no request of its own.
++	return false;
++#elif PPSSPP_PLATFORM(WINDOWS) || PPSSPP_PLATFORM(LINUX) || PPSSPP_PLATFORM(MACOS) || PPSSPP_PLATFORM(ANDROID) || PPSSPP_PLATFORM(IOS_APP_STORE)
+ 	return true;
+ #else
+ 	return false;
+diff --git a/libretro/CMakeLists.txt b/libretro/CMakeLists.txt
+index 6ec2070..b414e4e 100644
+--- a/libretro/CMakeLists.txt
++++ b/libretro/CMakeLists.txt
+@@ -31,7 +31,7 @@ include_directories(libretro)
+ 
+ add_library(ppsspp_libretro SHARED ${LIBRETRO_SRCS})
+ set(LIBRARY_OUTPUT_PATH "${CMAKE_BINARY_DIR}")
+-set_target_properties(ppsspp_libretro PROPERTIES PREFIX "")
++set_target_properties(ppsspp_libretro PROPERTIES PREFIX "lib")
+ if(ANDROID)
+ 	set_target_properties(ppsspp_libretro PROPERTIES SUFFIX "_android.so")
+ endif()
+diff --git a/libretro/libretro.cpp b/libretro/libretro.cpp
+index 2bc9921..ec0e104 100644
+--- a/libretro/libretro.cpp
++++ b/libretro/libretro.cpp
+@@ -131,6 +131,7 @@ namespace Libretro
+    static retro_log_printf_t log_cb;
+ 
+    bool g_pendingBoot = false;
++   static bool g_bootFailed = false;  // 3DECKER-NX: g_pendingBoot stays set with it
+    std::string g_bootErrorString;
+ 
+    // Rumble: hand PPSSPP's emulated vibration (set by the CwCheat 0xA0/0xA1
+@@ -1285,6 +1286,8 @@ void retro_init(void)
+    // Builds the pointer to setting lookup, which sceReg's registry mapping uses.
+    g_Config.Init();
+    g_Config.Load("", "");
++   // 3DECKER-NX: online play is off (ppsspp_enable_wlan), so nothing is downloaded for it either.
++   g_Config.bDontDownloadInfraJson = true;
+    g_Config.iInternalResolution = 0;
+ 
+    // Log levels must be set after g_Config.Load
+@@ -1843,11 +1846,16 @@ void retro_run(void) {
+    } frameAccessEnd;
+ 
+    if (g_pendingBoot) {
+-      BootState state = PSP_InitUpdate(&g_bootErrorString);
++      BootState state = g_bootFailed ? BootState::Failed : PSP_InitUpdate(&g_bootErrorString);
+       switch (state) {
+       case BootState::Failed:
+-         g_pendingBoot = false;
+          ERROR_LOG(Log::Boot, "%s", g_bootErrorString.c_str());
++         // 3DECKER-NX: LibretroDroid has no answer to SHUTDOWN and goes on calling retro_run: the
++         // reason goes to a file the game screen looks for, and nothing runs on the failed boot.
++         if (!g_bootFailed) {
++            g_bootFailed = true;
++            File::WriteStringToFile(false, g_bootErrorString, g_Config.memStickDirectory / "boot-error.txt");
++         }
+          environ_cb(RETRO_ENVIRONMENT_SHUTDOWN, nullptr);
+          return;
+       case BootState::Booting:
+@@ -1933,6 +1941,9 @@ bool retro_load_game_special(unsigned type, const struct retro_game_info *info,
+ 
+ size_t retro_serialize_size(void)
+ {
++   // 3DECKER-NX: the loader thread is still filling the memory: there is no state to take yet.
++   if (g_pendingBoot)
++      return 0;
+    if (!gpu) // The HW renderer isn't ready on first pass.
+       return 134217728; // 128MB ought to be enough for anybody.
+ 
+@@ -1947,7 +1958,7 @@ size_t retro_serialize_size(void)
+ }
+ 
+ bool retro_serialize(void *data, size_t size) {
+-   if (!gpu) // The HW renderer isn't ready on first pass.
++   if (!gpu || g_pendingBoot) // The HW renderer isn't ready on first pass.
+       return false;
+ 
+    // TODO: Libretro API extension to use the savestate queue
+@@ -1975,7 +1986,8 @@ bool retro_serialize(void *data, size_t size) {
+ bool retro_unserialize(const void *data, size_t size) {
+    // The HW renderer isn't ready on first pass.
+    // So we save the data until we are ready to use it.
+-   if (!gpu) {
++   // 3DECKER-NX: nor while the loader thread boots, when gpu may be set already.
++   if (!gpu || g_pendingBoot) {
+       void *buffer = malloc(size);
+       if (!buffer)
+          return false;
