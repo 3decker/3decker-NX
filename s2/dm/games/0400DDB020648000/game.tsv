@@ -14,6 +14,8 @@ app_category	public.app-category.games
 build	v262144	v262144	main=afd670b6ba27b9e68d268e601bf91acd	sdk=9991a23dba542324e4c5473e4fb07f15
 package	v262144
 shader_versions	v262144
+# 3DECKER-NX: the base game alone does not prepare (no shader is read from it: reports #3217, #3269): Prepare stops at its start and names the update
+update_needed	1
 
 # ---- Files ----
 # not loaded, main takes nothing from them the host does not supply: subsdk0 (C / libc), subsdk1 (C / libc)

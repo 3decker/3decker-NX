@@ -47,4 +47,4 @@ A Switch 2 game: update v262144, SDK 20.5.3 built for the Switch 2 (`Ounce`), NV
 - **Sustained 60 fps (`~16.7 ms`):** standing Nomad currently sits at `~28.9 ms` GPU p50 (`34.6 fps`). Active targets include G-buffer `fb_pool_depth` snapshots / pass splits (`6–7` full 1920×1080 D32S8 copies per frame), remaining compute/deferred shader hotspots, and CPU submit time.
 - **First 3D frame after loading:** streaming still hits ~21,000 dirty-page faults and ~50–60 ms of GPU work on the first scene frame.
 - **iPhone/iPad:** not tested; guest virtual alias regions reach +38.66 GB (past the 4.375 GB iPhone alias layout in `game.tsv`).
-- **Base build (`v0`):** untested; `patches.py` is gated to `v262144` (`afd670b6ba27b9e68d268e601bf91acd`).
+- **Base build (`v0`):** does not prepare: two players' dumps of the base game alone gave no shader (reports #3217 and #3269), so Prepare now stops at its start and asks for the update (`update_needed` in `game.tsv`); `patches.py` is gated to `v262144` (`afd670b6ba27b9e68d268e601bf91acd`).

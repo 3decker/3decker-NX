@@ -1,0 +1,9 @@
+games	0400DDB020648000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	3217 3269
+es	Si solo tienes el juego base, la preparación se detiene al empezar y te dice qué actualización falta (v262144). Antes trabajaba mucho rato y terminaba con un error que no se entendía.
+pt	Se você tem só o jogo base, a preparação para logo no início e diz qual atualização falta (v262144). Antes trabalhava muito tempo e terminava com um erro difícil de entender.
+en	If you only have the base game, preparing stops at the start and tells you which update is missing (v262144). Before, it worked for a long time and ended with an error that was hard to understand.
+source	s2 pack_android.py require_update, PrepareText.UPDATE_NEEDED

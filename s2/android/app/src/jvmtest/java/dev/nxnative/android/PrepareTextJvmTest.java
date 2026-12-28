@@ -65,6 +65,9 @@ public final class PrepareTextJvmTest {
 
         f = PrepareText.toolStopped("Finding the shaders", 1, "[RED] MemoryError in 0x38f972af.fdata", log, false);
         plain(f.text, "memory");
+        // 3DECKER-NX: the base game alone of a game that needs its update (pack_android.py require_update)
+        PrepareText.Failure up = PrepareText.toolStopped("Rewriting", 1, "[RED] Cyberpunk 2077 " + PrepareText.UPDATE_NEEDED + " v262144; this dump is version 0: add that update to the game and prepare it again", null, false);
+        check(up.fix.equals(PrepareText.FIX_NONE) && up.text.startsWith("This game needs its update v262144,") && up.detail.contains("version 0"), "update needed: " + up.text);
         check(f.fix.equals(PrepareText.FIX_RETRY) && f.text.contains("ran out of memory") && f.text.contains("Retry"), "memory: close apps, Retry: " + f.text);
 
         f = PrepareText.toolStopped("Translating shaders", 1, "[RED] 3 of the 8157 shaders to build are not in the package /x/pkg: it is not a split", log, false);
