@@ -51,7 +51,7 @@ public final class GamePagePort {
                 java.util.List<Recommend.State> st = Prefs.recStates(a, g.titleId);
                 if (Recommend.line(st, (s, v) -> Prefs.recCardName(a, g.titleId, s, v)) != null) f.recommended = Recommend.changedCount(st) == 0;
             } catch (RuntimeException e) { android.util.Log.e(dev.peanuts.LogTags.APP, "game page: recommended settings", e); }   // the cards below say it on the page
-            f.recCard = () -> withAbout(a, g, -1, failed[0] != null ? failed[0] : PerfCard.page(a, g, again));   // 3DECKER-NX: About this game (GameAbout) over the recommended settings
+            f.recCard = () -> withAbout(a, g, again, -1, failed[0] != null ? failed[0] : PerfCard.page(a, g, again));   // 3DECKER-NX: About this game (GameAbout) over the recommended settings
         }
         f.savesLine = UserSaves.several(a, g) ? UserSaves.saveOf(a, g, "save").replace(" of " + g.name, "") : null;
         f.meta = done -> GameMeta.loadControl(new File(g.gameDir), Edition.control(a, g), m -> done.meta(m.icon, m.version, m.publisher));
@@ -92,7 +92,7 @@ public final class GamePagePort {
         f.sheet = dev.peanuts.ui.GameSheet.forPage(a, g.titleId, g.name);
         f.historyBadge = historyBadge(a, g);   // 3DECKER-NX
         dev.peanuts.ui.GameSheet sheet = f.sheet;
-        if (f.missing == null) f.recCard = () -> withAbout(a, g, sheet.versionToBuild(), null);   // 3DECKER-NX: About this game (GameAbout) with the version a build takes
+        if (f.missing == null) f.recCard = () -> withAbout(a, g, again, sheet.versionToBuild(), null);   // 3DECKER-NX: About this game (GameAbout) with the version a build takes
         dev.peanuts.ui.GamePage.lay(a, content, f);
     }
 
@@ -100,13 +100,14 @@ public final class GamePagePort {
      * 3DECKER-NX: the game's About this game card (GameAbout), then what has been worked on in it (HistoryCard), over below, in one column; null when none
      * is there
      */
-    private static android.view.View withAbout(MainActivity a, Game g, long have, android.view.View below) {
+    private static android.view.View withAbout(MainActivity a, Game g, Runnable again, long have, android.view.View below) {
         android.view.View about = dev.peanuts.ui.PageGuard.part(a, () -> GameAbout.card(a, g, have));
         android.view.View history = dev.peanuts.ui.PageGuard.part(a, () -> Profile.of(g.titleId) != null || !HistoryStore.of(a, g.titleId).isEmpty()
                 ? HistoryCard.card(a, g.titleId, g.name, "Switch 1", report(a, g)) : null);
+        android.view.View works = dev.peanuts.ui.PageGuard.part(a, () -> WorksFor.card(a, g, again));   // first of all: what to try before anything else
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
-        for (android.view.View v : new android.view.View[] {about, history, below}) if (v != null) Ui.add(col, v, col.getChildCount() == 0 ? 0 : 10);
+        for (android.view.View v : new android.view.View[] {works, about, history, below}) if (v != null) Ui.add(col, v, col.getChildCount() == 0 ? 0 : 10);
         if (col.getChildCount() == 0) return null;
         return col.getChildCount() == 1 ? detach(col) : col;
     }

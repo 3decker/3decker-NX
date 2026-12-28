@@ -88,7 +88,7 @@ final class WorksFor {
         }, "works-for").start();
     }
 
-    /** Two or more players with this GPU, else phones alike, else the one player with this GPU; null: nobody yet, or the GPU is not known */
+    /** Two or more players with this GPU who agree on a driver, else phones alike, else whoever there is with this GPU; null: nobody yet, or the GPU is not known */
     static Pick pick(Context c, String titleId) {
         String gpu = GpuGl.name();
         if (gpu == null || titleId == null) return null;
@@ -96,7 +96,7 @@ final class WorksFor {
         if (g == null) return null;
         String mine = CompatList.gpuName(gpu), fam = WorksMatch.family(mine);
         JSONObject own = g.optJSONObject(mine), alike = fam.isEmpty() ? null : g.optJSONObject(fam);
-        boolean useOwn = own != null && (own.optInt("n") >= 2 || alike == null);
+        boolean useOwn = own != null && (alike == null || own.optInt("n") >= 2 && (own.has("driver") || !alike.has("driver")));
         JSONObject o = useOwn ? own : alike;
         if (o == null || o.optInt("n") < 1) return null;
         Pick p = new Pick();
@@ -153,6 +153,7 @@ final class WorksFor {
     private static String how(Context c, Pick p) {
         java.util.List<String> l = new java.util.ArrayList<>();
         if (!p.driver.isEmpty()) l.add(p.driver.equals(SYSTEM) ? t(c, "the phone's own driver") : p.driver);
+        else if (p.players > 1) l.add(t(c, "different drivers"));
         int more = 0;
         for (Map.Entry<String, Object> e : p.values.entrySet()) {
             String k = e.getKey();
