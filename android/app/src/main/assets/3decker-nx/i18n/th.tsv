@@ -5305,3 +5305,513 @@ Move {} up	เลื่อน {} ขึ้น
 Move {} down	เลื่อน {} ลง
 {} is number {}	{} อยู่ลำดับ {}
 Game Boy, Game Boy Color and Game Boy Advance games	เกม Game Boy, Game Boy Color และ Game Boy Advance
+Game Boy, Game Boy Color and Game Boy Advance games, by endrift and the mGBA contributors	เกม Game Boy, Game Boy Color และ Game Boy Advance โดย endrift และผู้ร่วมพัฒนา mGBA
+Runs the Game Boy emulator in the app, by Filippo Scognamiglio	รันอีมูเลเตอร์ Game Boy ในแอป โดย Filippo Scognamiglio
+The Game Boy's on-screen buttons, by Filippo Scognamiglio	ปุ่มบนหน้าจอของ Game Boy โดย Filippo Scognamiglio
+mGBA's sound resampler	ตัวแปลงอัตราเสียงของ mGBA
+mGBA's settings reader	ตัวอ่านการตั้งค่าของ mGBA
+The Game Boy's sound output	เอาต์พุตเสียงของ Game Boy
+File helpers	ตัวช่วยจัดการไฟล์
+blip_buf (in mGBA)	blip_buf (ใน mGBA)
+inih (in mGBA)	inih (ใน mGBA)
+Oboe (in LibretroDroid)	Oboe (ใน LibretroDroid)
+libretro-common (in LibretroDroid)	libretro-common (ใน LibretroDroid)
+May prevent the rare crash when a level ends or memory is cleaned up. Turn it off if the game stutters or closes more. Restart the game to apply.	อาจป้องกันการแครชที่พบยากเมื่อจบด่านหรือล้างหน่วยความจำ ปิดถ้าเกมกระตุกหรือปิดบ่อยขึ้น รีสตาร์ตเกมเพื่อให้มีผล
+# Request this game (GameRequestUi, All consoles' Not supported yet cards)
+{} has a profile in 3decker-NX now. Add it again to play it.	ตอนนี้ {} มีโปรไฟล์ใน 3decker-NX แล้ว เพิ่มอีกครั้งเพื่อเล่น
+A converted Switch 2 game	เกม Switch 2 ที่แปลงแล้ว
+{} ({}) is a Switch 2 game converted for the original Switch with a PC tool. This app does not run converted games.	{} ({}) เป็นเกม Switch 2 ที่แปลงให้ Switch รุ่นเดิมด้วยเครื่องมือ PC แอปนี้ไม่รันเกมที่แปลง
+It runs the Switch 2 game itself: add your own dump of it ({}) on the Switch 2 side.	แอปรันเกม Switch 2 ตัวจริง: เพิ่มดัมพ์ของคุณเอง ({}) ที่ฝั่ง Switch 2
+Add it now	เพิ่มตอนนี้
+{} ({}) does not have a profile in 3decker-NX yet, so it cannot be played for now.	{} ({}) ยังไม่มีโปรไฟล์ใน 3decker-NX ตอนนี้จึงยังเล่นไม่ได้
+It stays in All consoles as Not supported yet. When an update brings its profile, you can add it from there.	ยังอยู่ใน ทุกคอนโซล เป็น ยังไม่รองรับ เมื่ออัปเดตนำโปรไฟล์มา เพิ่มจากที่นั่นได้
+Request this game sends its name, title ID, version and console, the app's version, your phone's model and its GPU. Never your game files, keys or folders.	ขอเกมนี้ จะส่งชื่อ title ID เวอร์ชันและคอนโซล เวอร์ชันแอป รุ่นโทรศัพท์และ GPU ไม่ส่งไฟล์เกม คีย์ หรือโฟลเดอร์ของคุณ
+You already requested it from this phone.	คุณขอจากโทรศัพท์นี้แล้ว
+Request this game	ขอเกมนี้
+Already requested by 1 player	มีผู้เล่น 1 คนขอแล้ว
+Already requested by {} players	มีผู้เล่น {} คนขอแล้ว
+Your request was sent. {} players have asked for this game.	ส่งคำขอแล้ว มีผู้เล่น {} คนขอเกมนี้
+Your request was sent to the developer.	ส่งคำขอของคุณให้ผู้พัฒนาแล้ว
+You can also ask for it on GitHub, with a GitHub account: the form opens filled in.	ขอบน GitHub ก็ได้ด้วยบัญชี GitHub: ฟอร์มจะเปิดพร้อมกรอกไว้
+Open on GitHub	เปิดบน GitHub
+Supported now: add it	รองรับแล้ว: เพิ่มเลย
+A folder (with base/, and updates/ if any)	โฟลเดอร์ (มี base/ และ updates/ ถ้ามี)
+A .nup file, or an NSP Box .nsp file	ไฟล์ .nup หรือไฟล์ .nsp ของ NSP Box
+{} draws with its own Vulkan or OpenGL shaders, and this app version cannot build that kind of game for Android yet. Retrying will not help: a later app version will say when it can.	{} วาดด้วยเชเดอร์ Vulkan หรือ OpenGL ของตัวเอง และแอปเวอร์ชันนี้ยังบิลด์เกมแบบนั้นสำหรับ Android ไม่ได้ การลองใหม่ไม่ช่วย: แอปรุ่นภายหลังจะบอกเมื่อทำได้
+# Nintendo DS (1.7.0)
+Nintendo DS games folders	โฟลเดอร์เกม Nintendo DS
+Nintendo DS games (.nds, or one in a .zip) in these folders show here.	เกม Nintendo DS (.nds หรืออันใน .zip) ในโฟลเดอร์เหล่านี้จะแสดงที่นี่
+From GameTDB, a public cover database: only each game's code is sent. Game Boy and Nintendo DS boxes come from the libretro-thumbnails collection on GitHub: only the game file's name is sent. Off: the game's own icon, or its first letter.	จาก GameTDB ฐานข้อมูลปกสาธารณะ: ส่งเฉพาะรหัสของแต่ละเกม กล่อง Game Boy และ Nintendo DS มาจากคอลเลกชัน libretro-thumbnails บน GitHub: ส่งเฉพาะชื่อไฟล์เกม ปิด: ไอคอนของเกมเอง หรืออักษรตัวแรก
+No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy and Nintendo DS games once their folder is added below.	ยังไม่มีเกม เกม Switch จะแสดงเมื่อหน้าหลักได้ทำรายการแล้ว เกม GameCube, Wii, Wii U และ 3DS เมื่อเพิ่มโฟลเดอร์ในแต่ละคอนโซล เกม Game Boy และ Nintendo DS เมื่อเพิ่มโฟลเดอร์ด้านล่าง
+A Nintendo DS game	เกม Nintendo DS
+{} is a Nintendo DS game. Nintendo DS games are played from a folder: pick the folder that holds it, and every game in it shows here.	{} เป็นเกม Nintendo DS เกม Nintendo DS เล่นจากโฟลเดอร์: เลือกโฟลเดอร์ที่มีมัน ทุกเกมในนั้นจะแสดงที่นี่
+This file could not be read as a Nintendo DS game.	อ่านไฟล์นี้เป็นเกม Nintendo DS ไม่ได้
+The Nintendo DS emulator stopped (error {}).	อีมูเลเตอร์ Nintendo DS หยุด (ข้อผิดพลาด {})
+Screens one above the other	จอซ้อนบนล่าง
+Screens side by side	จอเคียงกัน
+Nintendo DS games	เกม Nintendo DS
+Nintendo DS games, by Jesse Talavera-Greenberg, around melonDS by the melonDS team (with the projects listed in its license file)	เกม Nintendo DS โดย Jesse Talavera-Greenberg ครอบ melonDS โดยทีม melonDS (พร้อมโปรเจกต์ที่ระบุในไฟล์ใบอนุญาต)
+Nintendo 64 games folders	โฟลเดอร์เกม Nintendo 64
+Nintendo 64 games (.z64, .n64, .v64) in these folders show here. A test version: it needs Vulkan 1.1.	เกม Nintendo 64 (.z64, .n64, .v64) ในโฟลเดอร์เหล่านี้จะแสดงที่นี่ เป็นเวอร์ชันทดสอบ: ต้องใช้ Vulkan 1.1
+This file could not be read as a Nintendo 64 game.	อ่านไฟล์นี้เป็นเกม Nintendo 64 ไม่ได้
+The Nintendo 64 emulator stopped (error {}).	อีมูเลเตอร์ Nintendo 64 หยุด (ข้อผิดพลาด {})
+Nintendo 64 needs a Turnip GPU driver on this phone: with the phone's own driver the picture stays black. Install one in Settings › GPU driver › Add a driver, then open the game again.	Nintendo 64 ต้องใช้ไดรเวอร์ GPU Turnip บนโทรศัพท์นี้: ด้วยไดรเวอร์ของโทรศัพท์ภาพจะดำอยู่ ติดตั้งใน การตั้งค่า › ไดรเวอร์ GPU › เพิ่มไดรเวอร์ แล้วเปิดเกมอีกครั้ง
+Nintendo 64 is a test version that runs on Vulkan, and it has only been tried on Adreno GPUs with Turnip. On this phone the picture may stay black.	Nintendo 64 เป็นเวอร์ชันทดสอบที่รันบน Vulkan และลองบน GPU Adreno กับ Turnip เท่านั้น บนโทรศัพท์นี้ภาพอาจดำอยู่
+# 3DECKER-NX: home-screen shortcuts for every console (ShortcutLaunch, AllGamesActivity)
+A game is running	มีเกมกำลังทำงาน
+A {} game is running. Close it first, then use the shortcut again. One game runs at a time.	เกม {} กำลังทำงาน ปิดก่อน แล้วใช้ทางลัดอีกครั้ง เล่นได้ครั้งละหนึ่งเกม
+Go back to the game	กลับไปที่เกม
+This version of the app cannot play that console's games. Install the version that has it, then add the shortcut again.	แอปเวอร์ชันนี้เล่นเกมของคอนโซลนั้นไม่ได้ ติดตั้งเวอร์ชันที่มี แล้วเพิ่มทางลัดอีกครั้ง
+The game this shortcut starts is not where it was: it was moved or deleted, or its folder was taken off the list. Find it here, hold it and tap Add to home screen to make the shortcut again.	เกมที่ทางลัดนี้เริ่มไม่อยู่ที่เดิม: ถูกย้ายหรือลบ หรือโฟลเดอร์ถูกเอาออกจากรายการ หาที่นี่ กดค้างแล้วแตะ เพิ่มลงหน้าจอหลัก เพื่อสร้างทางลัดใหม่
+A 32-bit game keeps all its memory below 4 GB, and on this phone Android already holds part of that space: the game got less than it needs and stopped.	เกม 32 บิตเก็บหน่วยความจำทั้งหมดต่ำกว่า 4 GB และบนโทรศัพท์นี้ Android ถือบางส่วนของพื้นที่นั้นไว้แล้ว: เกมได้น้อยกว่าที่ต้องใช้และหยุด
+This phone is short of 32-bit memory for this game: Android leaves less free than it needs. It is not a problem with your settings.	โทรศัพท์นี้มีหน่วยความจำ 32 บิตไม่พอสำหรับเกมนี้: Android เหลือว่างน้อยกว่าที่ต้องใช้ ไม่ใช่ปัญหาจากการตั้งค่าของคุณ
+Changing settings or the GPU driver does not help here. Share log, so the app can look for more room.	การเปลี่ยนการตั้งค่าหรือไดรเวอร์ GPU ไม่ช่วยในกรณีนี้ แชร์ log เพื่อให้แอปหาพื้นที่เพิ่มได้
+One of the last files the game read does not match the hash stored when it was imported: its bytes changed on the phone.	ไฟล์ท้ายๆ ที่เกมอ่านไม่ตรงกับแฮชที่เก็บตอนนำเข้า: ไบต์เปลี่ยนบนโทรศัพท์
+One of the game's files is damaged on this phone.	ไฟล์เกมหนึ่งเสียหายบนโทรศัพท์นี้
+Import the game again from a complete copy. If you copied the .nup file, copy it again.	นำเข้าเกมอีกครั้งจากสำเนาที่ครบ ถ้าคัดลอกไฟล์ .nup ให้คัดลอกใหม่
+From GameTDB, a public cover database: only each game's code is sent. Game Boy, Nintendo DS and Nintendo 64 boxes come from the libretro-thumbnails collection on GitHub: the app downloads its list of names and asks for the box by the game file's name; nothing else is sent. Off: the game's own icon, or its first letter.	จาก GameTDB ฐานข้อมูลปกสาธารณะ: ส่งเฉพาะรหัสของแต่ละเกม กล่อง Game Boy, Nintendo DS และ Nintendo 64 มาจากคอลเลกชัน libretro-thumbnails บน GitHub: แอปดาวน์โหลดรายชื่อและขอกล่องด้วยชื่อไฟล์เกม ไม่ส่งอย่างอื่น ปิด: ไอคอนของเกมเอง หรืออักษรตัวแรก
+The Mali APK is made for this phone	APK Mali ทำมาสำหรับโทรศัพท์นี้
+Open the release page	เปิดหน้ารุ่นเผยแพร่
+This phone's GPU is {}. The app you have is made for Snapdragon (Adreno) GPUs. The Mali version is made for Mali and PowerVR GPUs, Google Pixel phones included, and runs Switch 1 games on them.	GPU ของโทรศัพท์นี้คือ {} แอปที่คุณมีทำมาสำหรับ GPU Snapdragon (Adreno) รุ่น Mali ทำมาสำหรับ GPU Mali และ PowerVR รวมถึงโทรศัพท์ Google Pixel และรันเกม Switch 1 บนรุ่นเหล่านั้น
+It installs over this app: your games and saves stay. The download is about 350 MB. Switch 2 games need a Snapdragon phone.	ติดตั้งทับแอปนี้: เกมและเซฟยังอยู่ ดาวน์โหลดประมาณ 350 MB เกม Switch 2 ต้องใช้โทรศัพท์ Snapdragon
+Don't show again	ไม่ต้องแสดงอีก
+Get the Mali version	รับรุ่น Mali
+The Mali APK (3decker-nx-mali on the release page) is made for Mali and PowerVR GPUs and runs games without placed memory maps. Install it over this app: your games and saves stay.	APK Mali (3decker-nx-mali ในหน้ารุ่นเผยแพร่) ทำมาสำหรับ GPU Mali และ PowerVR และรันเกมโดยไม่ต้องมีการแมปหน่วยความจำแบบกำหนดตำแหน่ง ติดตั้งทับแอปนี้: เกมและเซฟยังอยู่
+Mali or PowerVR	Mali หรือ PowerVR
+Fit in 32-bit memory	ให้พอดีหน่วยความจำ 32 บิต
+On phones whose Android leaves less than 1.7 GB of 32-bit memory (AYN Thor, MANGMI Pocket Max), makes the sound memory smaller so the game can start. Does nothing on other phones. Restart the game to apply.	บนโทรศัพท์ที่ Android เหลือหน่วยความจำ 32 บิตน้อยกว่า 1.7 GB (AYN Thor, MANGMI Pocket Max) ทำให้หน่วยความจำเสียงเล็กลงเพื่อให้เกมเริ่มได้ ไม่มีผลบนโทรศัพท์อื่น รีสตาร์ตเกมเพื่อให้มีผล
+Saving before the game stops… Stop again closes it now.	กำลังบันทึกก่อนเกมหยุด… กด หยุด อีกครั้งจะปิดเลย
+On phones whose Android leaves less than 1.6 GB of 32-bit memory (AYN Thor, Retroid Pocket 6), makes the game's own memory a little smaller so it can start. Does nothing on other phones. Restart the game to apply.	บนโทรศัพท์ที่ Android เหลือหน่วยความจำ 32 บิตน้อยกว่า 1.6 GB (AYN Thor, Retroid Pocket 6) ทำให้หน่วยความจำของเกมเองเล็กลงเล็กน้อยเพื่อให้เริ่มได้ ไม่มีผลบนโทรศัพท์อื่น รีสตาร์ตเกมเพื่อให้มีผล
+The import stopped. Tap Retry. If it stops again, share the build log with a bug report.	การนำเข้าหยุด แตะ ลองใหม่ ถ้าหยุดอีก แชร์ log บิลด์พร้อมรายงานบั๊ก
+{} stopped because the app ran out of memory. Tap Retry. If it stops again, share the build log with a bug report.	{} หยุดเพราะแอปใช้หน่วยความจำหมด แตะ ลองใหม่ ถ้าหยุดอีก แชร์ log บิลด์พร้อมรายงานบั๊ก
+The build crashed {} times in a row at the same step ({}), so it will most likely crash there again. What it made so far is kept. Check for an app update in Settings, or share the build log with a bug report so it can be fixed. Resume tries once more.	บิลด์แครช {} ครั้งติดกันที่ขั้นเดียวกัน ({}) จึงน่าจะแครชที่นั่นอีก สิ่งที่สร้างไว้ยังเก็บไว้ ดูอัปเดตแอปในการตั้งค่า หรือแชร์ log บิลด์พร้อมรายงานบั๊กเพื่อให้แก้ได้ เล่นต่อ จะลองอีกครั้ง
+The build stopped because its process ended (it crashed) and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.	บิลด์หยุดเพราะโปรเซสจบ (แครช) และ Android ไม่ได้เริ่มใหม่ สิ่งที่สร้างไว้ยังเก็บไว้ แตะ เล่นต่อ บนการ์ดของเกมเพื่อทำต่อ
+The build stopped because its process ended (the phone ran out of memory) and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.	บิลด์หยุดเพราะโปรเซสจบ (โทรศัพท์หน่วยความจำหมด) และ Android ไม่ได้เริ่มใหม่ สิ่งที่สร้างไว้ยังเก็บไว้ แตะ เล่นต่อ บนการ์ดของเกมเพื่อทำต่อ
+The build stopped because its process ended (it stopped responding) and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.	บิลด์หยุดเพราะโปรเซสจบ (หยุดตอบสนอง) และ Android ไม่ได้เริ่มใหม่ สิ่งที่สร้างไว้ยังเก็บไว้ แตะ เล่นต่อ บนการ์ดของเกมเพื่อทำต่อ
+The build stopped because its process ended (it was ended) and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.	บิลด์หยุดเพราะโปรเซสจบ (ถูกจบ) และ Android ไม่ได้เริ่มใหม่ สิ่งที่สร้างไว้ยังเก็บไว้ แตะ เล่นต่อ บนการ์ดของเกมเพื่อทำต่อ
+The build stopped because its process ended and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.	บิลด์หยุดเพราะโปรเซสจบ และ Android ไม่ได้เริ่มใหม่ สิ่งที่สร้างไว้ยังเก็บไว้ แตะ เล่นต่อ บนการ์ดของเกมเพื่อทำต่อ
+{} has no ticket, so {} was not imported. Nothing was changed. The ticket holds the key that opens the game's code, and your keys do not have it either. Dump this file again from your console with its ticket, then build the game again.	{} ไม่มี ticket จึงไม่ได้นำเข้า {} ไม่มีอะไรเปลี่ยน ticket เก็บคีย์ที่เปิดโค้ดของเกม และคีย์ของคุณก็ไม่มี ดัมพ์ไฟล์นี้ใหม่จากคอนโซลพร้อม ticket แล้วบิลด์เกมใหม่
+{} has a ticket made for one console only, so {} was not imported. Nothing was changed. The app cannot read that kind of ticket. Dump this file again with a common ticket (many dump tools call this standard crypto), then build the game again.	{} มี ticket ที่ทำสำหรับคอนโซลเครื่องเดียว จึงไม่ได้นำเข้า {} ไม่มีอะไรเปลี่ยน แอปอ่าน ticket แบบนั้นไม่ได้ ดัมพ์ไฟล์นี้ใหม่ด้วย common ticket (เครื่องมือดัมพ์หลายอันเรียกว่า standard crypto) แล้วบิลด์เกมใหม่
+{} has no ticket, so {} was not imported. The ticket holds the key that opens the game's code, and your keys do not have it either. Dump this file again from your console with its ticket, then build the game again.	{} ไม่มี ticket จึงไม่ได้นำเข้า {} ticket เก็บคีย์ที่เปิดโค้ดของเกม และคีย์ของคุณก็ไม่มี ดัมพ์ไฟล์นี้ใหม่จากคอนโซลพร้อม ticket แล้วบิลด์เกมใหม่
+{} has a ticket made for one console only, so {} was not imported. The app cannot read that kind of ticket. Dump this file again with a common ticket (many dump tools call this standard crypto), then build the game again.	{} มี ticket ที่ทำสำหรับคอนโซลเครื่องเดียว จึงไม่ได้นำเข้า {} แอปอ่าน ticket แบบนั้นไม่ได้ ดัมพ์ไฟล์นี้ใหม่ด้วย common ticket (เครื่องมือดัมพ์หลายอันเรียกว่า standard crypto) แล้วบิลด์เกมใหม่
+Made for {}, this phone has {}: it can crash or look wrong. Pick one for your GPU.	ทำมาสำหรับ {} โทรศัพท์นี้มี {}: อาจแครชหรือดูผิด เลือกอันที่ตรงกับ GPU ของคุณ
+Made for {} GPUs, this phone has {}: games do not start with it.	ทำมาสำหรับ GPU {} โทรศัพท์นี้มี {}: เกมจะไม่เริ่มกับมัน
+This driver is not for your GPU	ไดรเวอร์นี้ไม่ใช่สำหรับ GPU ของคุณ
+{} is made for {} GPUs and this phone has {}. Games do not start with it. The phone's own driver is the safe choice.	{} ทำมาสำหรับ GPU {} และโทรศัพท์นี้มี {} เกมจะไม่เริ่มกับมัน ไดรเวอร์ของโทรศัพท์เองคือตัวเลือกที่ปลอดภัย
+Installed {}, but not picked: it is made for {} GPUs.	ติดตั้ง {} แล้ว แต่ไม่ได้เลือก: ทำมาสำหรับ GPU {}
+Pick it anyway	เลือกต่อไป
+When does it happen?	เกิดเมื่อไร
+Opening the game, before any picture	ตอนเปิดเกม ก่อนมีภาพ
+On the title screen or the menus	บนหน้าจอไตเติลหรือเมนู
+On a loading screen	บนหน้าจอโหลด
+While playing	ขณะเล่น
+In a cutscene or video	ในคัตซีนหรือวิดีโอ
+What do you see?	เห็นอะไร
+Black screen	จอดำ
+Flickering or flashing	กะพริบหรือวูบวาบ
+Characters or objects are missing	ตัวละครหรือสิ่งของหายไป
+Wrong colors or textures	สีหรือเท็กซ์เจอร์ผิด
+Lines, blocks or stripes	เส้น บล็อก หรือแถบ
+The picture is cut or the wrong size	ภาพถูกตัดหรือขนาดผิด
+When does it run slowly?	ช้าเมื่อไร
+All the time	ตลอดเวลา
+Only in some places	เฉพาะบางที่
+Short stutters now and then	กระตุกสั้นๆ เป็นระยะ
+After playing for a while, when the phone is hot	หลังเล่นสักพัก เมื่อโทรศัพท์ร้อน
+After changing a setting	หลังเปลี่ยนการตั้งค่า
+Recommended for this phone, but off: {}. That may be the cause. Turn it on and play again before you report it.	แนะนำสำหรับโทรศัพท์นี้ แต่ปิดอยู่: {} อาจเป็นสาเหตุ เปิดแล้วเล่นอีกครั้งก่อนรายงาน
+Turn it on	เปิด
+On from the next start	เปิดตั้งแต่การเริ่มครั้งถัดไป
+This game has cheats and mods on. Either can make it close: try one start without them (they stay installed).	เกมนี้เปิดสูตรโกงและม็อดอยู่ ทั้งสองอาจทำให้ปิด: ลองเริ่มครั้งหนึ่งโดยไม่มี (ยังติดตั้งอยู่)
+This game has cheats on. A cheat made for another version of the game, or several at once, can make it close: try one start without them (they stay installed).	เกมนี้เปิดสูตรโกงอยู่ สูตรที่ทำมาสำหรับเกมเวอร์ชันอื่น หรือหลายสูตรพร้อมกัน อาจทำให้ปิด: ลองเริ่มครั้งหนึ่งโดยไม่มี (ยังติดตั้งอยู่)
+Play without cheats	เล่นโดยไม่มีสูตรโกง
+Play without cheats or mods	เล่นโดยไม่มีสูตรโกงหรือม็อด
+Tap a folder to remove it from the list.	แตะโฟลเดอร์เพื่อลบออกจากรายการ
+Take this console's games off the list	เอาเกมของคอนโซลนี้ออกจากรายการ
+Remove every folder of this console from the list? Your game files, saves and states stay where they are. Add a folder again to bring its games back.	ลบทุกโฟลเดอร์ของคอนโซลนี้ออกจากรายการไหม ไฟล์เกม เซฟ และสเตตของคุณยังอยู่ที่เดิม เพิ่มโฟลเดอร์ใหม่เพื่อนำเกมกลับ
+Games folders	โฟลเดอร์เกม
+Button size and place	ขนาดและตำแหน่งปุ่ม
+Height {} %	ความสูง {} %
+Toward the middle {} %	ไปทางกลาง {} %
+For every game of this console.	สำหรับทุกเกมของคอนโซลนี้
+The standard APK is made for this phone	APK มาตรฐานทำมาสำหรับโทรศัพท์นี้
+You have the {} APK, but this phone ({}, Android {}) can run the standard one, which also has Switch 2 games. On the release page, get the APK without "legacy" or "mali" in its name and install it over this app: your games and saves stay. Updates keep the kind of APK you have.	คุณมี APK {} แต่โทรศัพท์นี้ ({}, Android {}) รันรุ่นมาตรฐานได้ ซึ่งมีเกม Switch 2 ด้วย ในหน้ารุ่นเผยแพร่ รับ APK ที่ชื่อไม่มี "legacy" หรือ "mali" แล้วติดตั้งทับแอปนี้: เกมและเซฟยังอยู่ อัปเดตจะคงชนิดของ APK ที่คุณมี
+Progress while the app builds a game from your game files	ความคืบหน้าขณะแอปบิลด์เกมจากไฟล์เกมของคุณ
+{}: shaders made again from the start	{}: สร้างเชเดอร์ใหม่ตั้งแต่ต้น
+{} and {} more games wait.	{} และอีก {} เกมกำลังรอ
+{} and 1 more game wait.	{} และอีก 1 เกมกำลังรอ
+{} waits.	{} กำลังรอ
+Open the app and tap Resume to go on.	เปิดแอปแล้วแตะ เล่นต่อ เพื่อทำต่อ
+Hosting {}	กำลังโฮสต์ {}
+{} of {} players.	{} จาก {} ผู้เล่น
+{} of {} players. Room code {}	{} จาก {} ผู้เล่น รหัสห้อง {}
+of a large file	ของไฟล์ใหญ่
+file	ไฟล์
+step	ขั้น
+Stopped at {}. Tap Resume to go on from there.	หยุดที่ {} แตะ เล่นต่อ เพื่อทำต่อจากตรงนั้น
+If the phone does not feel hot, tap Go on anyway.	ถ้าโทรศัพท์ไม่รู้สึกร้อน แตะ ไปต่อ
+By you.	โดยคุณ
+Paused: by you.	พักอยู่: โดยคุณ
+Paused: by you. {}	พักอยู่: โดยคุณ {}
+The battery is below 20 %. Plug in the charger to go on.	แบตเตอรี่ต่ำกว่า 20 % เสียบชาร์จเพื่อทำต่อ
+Paused: the battery is below 20 %. Plug in the charger to go on.	พักอยู่: แบตเตอรี่ต่ำกว่า 20 % เสียบชาร์จเพื่อทำต่อ
+Paused: the battery is below 20 %. Plug in the charger to go on. {}	พักอยู่: แบตเตอรี่ต่ำกว่า 20 % เสียบชาร์จเพื่อทำต่อ {}
+The phone is too hot. It goes on from where it stopped when it has cooled down.	โทรศัพท์ร้อนเกินไป จะทำต่อจากจุดที่หยุดเมื่อเย็นลง
+Paused: the phone is too hot. It goes on from where it stopped when it has cooled down.	พักอยู่: โทรศัพท์ร้อนเกินไป จะทำต่อจากจุดที่หยุดเมื่อเย็นลง
+Paused: the phone is too hot. It goes on from where it stopped when it has cooled down. {}	พักอยู่: โทรศัพท์ร้อนเกินไป จะทำต่อจากจุดที่หยุดเมื่อเย็นลง {}
+Android allows only so much background work a day. Open the app and tap Resume.	Android อนุญาตงานเบื้องหลังได้จำกัดต่อวัน เปิดแอปแล้วแตะ เล่นต่อ
+Paused: Android allows only so much background work a day. Open the app and tap Resume.	พักอยู่: Android อนุญาตงานเบื้องหลังได้จำกัดต่อวัน เปิดแอปแล้วแตะ เล่นต่อ
+Paused: Android allows only so much background work a day. Open the app and tap Resume. {}	พักอยู่: Android อนุญาตงานเบื้องหลังได้จำกัดต่อวัน เปิดแอปแล้วแตะ เล่นต่อ {}
+Android did not let it start in the background. Open the app and tap Resume.	Android ไม่ให้เริ่มในเบื้องหลัง เปิดแอปแล้วแตะ เล่นต่อ
+Paused: Android did not let it start in the background. Open the app and tap Resume.	พักอยู่: Android ไม่ให้เริ่มในเบื้องหลัง เปิดแอปแล้วแตะ เล่นต่อ
+Paused: Android did not let it start in the background. Open the app and tap Resume. {}	พักอยู่: Android ไม่ให้เริ่มในเบื้องหลัง เปิดแอปแล้วแตะ เล่นต่อ {}
+The app was updated, so the shaders are made again.	แอปถูกอัปเดต จึงสร้างเชเดอร์ใหม่
+Paused: the app was updated, so the shaders are made again.	พักอยู่: แอปถูกอัปเดต จึงสร้างเชเดอร์ใหม่
+Paused: the app was updated, so the shaders are made again. {}	พักอยู่: แอปถูกอัปเดต จึงสร้างเชเดอร์ใหม่ {}
+It made no progress, so it was stopped. Tap Resume to go on.	ไม่คืบหน้า จึงถูกหยุด แตะ เล่นต่อ เพื่อทำต่อ
+Paused: it made no progress, so it was stopped. Tap Resume to go on.	พักอยู่: ไม่คืบหน้า จึงถูกหยุด แตะ เล่นต่อ เพื่อทำต่อ
+Paused: it made no progress, so it was stopped. Tap Resume to go on. {}	พักอยู่: ไม่คืบหน้า จึงถูกหยุด แตะ เล่นต่อ เพื่อทำต่อ {}
+Its process ended and was not started again. Tap Resume to go on.	โปรเซสจบและไม่ได้เริ่มใหม่ แตะ เล่นต่อ เพื่อทำต่อ
+Paused: its process ended and was not started again. Tap Resume to go on.	พักอยู่: โปรเซสจบและไม่ได้เริ่มใหม่ แตะ เล่นต่อ เพื่อทำต่อ
+Paused: its process ended and was not started again. Tap Resume to go on. {}	พักอยู่: โปรเซสจบและไม่ได้เริ่มใหม่ แตะ เล่นต่อ เพื่อทำต่อ {}
+Stopped.	หยุดแล้ว
+Paused: stopped.	พักอยู่: หยุดแล้ว
+Paused: stopped. {}	พักอยู่: หยุดแล้ว {}
+Phone temperature: very hot, battery {} %.	อุณหภูมิโทรศัพท์: ร้อนมาก แบตเตอรี่ {} %
+Phone temperature: very hot, battery {} %, charging.	อุณหภูมิโทรศัพท์: ร้อนมาก แบตเตอรี่ {} % กำลังชาร์จ
+Phone temperature: hot, battery {} %.	อุณหภูมิโทรศัพท์: ร้อน แบตเตอรี่ {} %
+Phone temperature: hot, battery {} %, charging.	อุณหภูมิโทรศัพท์: ร้อน แบตเตอรี่ {} % กำลังชาร์จ
+Phone temperature: warm, battery {} %.	อุณหภูมิโทรศัพท์: อุ่น แบตเตอรี่ {} %
+Phone temperature: warm, battery {} %, charging.	อุณหภูมิโทรศัพท์: อุ่น แบตเตอรี่ {} % กำลังชาร์จ
+Phone temperature: normal, battery {} %.	อุณหภูมิโทรศัพท์: ปกติ แบตเตอรี่ {} %
+Phone temperature: normal, battery {} %, charging.	อุณหภูมิโทรศัพท์: ปกติ แบตเตอรี่ {} % กำลังชาร์จ
+under a minute left	เหลือไม่ถึงหนึ่งนาที
+about {} h {} min left	เหลือประมาณ {} ชม. {} นาที
+{} shaders left	เหลือเชเดอร์ {}
+{} shaders to make	ต้องสร้างเชเดอร์ {}
+{} of {} shaders	เชเดอร์ {} จาก {}
+{} kept from before	เก็บของเดิม {}
+shaders are up to date	เชเดอร์เป็นปัจจุบัน
+Making {} new shaders ({} kept from before)	กำลังสร้างเชเดอร์ใหม่ {} (เก็บของเดิม {})
+Shaders are up to date: nothing to make	เชเดอร์เป็นปัจจุบัน: ไม่มีอะไรต้องสร้าง
+The game was not started because its save could not be read: playing on would write a new one over it. Restart the phone and try again.	ไม่ได้เริ่มเกมเพราะอ่านเซฟไม่ได้: การเล่นต่อจะเขียนอันใหม่ทับ รีสตาร์ตโทรศัพท์แล้วลองใหม่
+Android closed the app while you were picking the place, so nothing was done. Try again.	Android ปิดแอปขณะคุณเลือกที่ จึงไม่ได้ทำอะไร ลองใหม่
+The save was not imported because the screen changed. Import it again.	ไม่ได้นำเข้าเซฟเพราะหน้าจอเปลี่ยน นำเข้าอีกครั้ง
+Save restored	กู้คืนเซฟแล้ว
+Save copied	คัดลอกเซฟแล้ว
+Save not copied	ไม่ได้คัดลอกเซฟ
+Before each update from inside the app, your saves (Switch, Switch 2, GameCube and Wii, Wii U, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation, PSP) are copied to one .zip in {}	ก่อนอัปเดตจากในแอปทุกครั้ง เซฟของคุณ (Switch, Switch 2, GameCube และ Wii, Wii U, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation, PSP) จะถูกคัดลอกเป็น .zip เดียวใน {}
+Tell the developer how a game ran in another emulator, with its log and up to 3 pictures. It helps add or fix the game here. The logs are cleaned of folders, file names and keys first, and reports are public on GitHub.	บอกผู้พัฒนาว่าเกมทำงานอย่างไรในอีมูเลเตอร์อื่น พร้อม log และรูปไม่เกิน 3 รูป ช่วยเพิ่มหรือแก้เกมที่นี่ log จะถูกลบโฟลเดอร์ ชื่อไฟล์ และคีย์ก่อน และรายงานเป็นสาธารณะบน GitHub
+Restore an earlier save	กู้คืนเซฟก่อนหน้า
+Go back to the save copied on {}? The save the game has now is copied to this list first, so you can come back to it.	กลับไปเซฟที่คัดลอกเมื่อ {} ไหม เซฟที่เกมมีตอนนี้จะถูกคัดลอกไว้ในรายการนี้ก่อน จึงย้อนกลับมาได้
+The save could not be restored. The one the game had is unchanged.	กู้คืนเซฟไม่ได้ อันที่เกมมีอยู่ไม่เปลี่ยน
+Close the game that is open first: Menu › Close game.	ปิดเกมที่เปิดอยู่ก่อน: เมนู › ปิดเกม
+# Smart performance (AutoTune) and the battery in the last session
+Smart performance	ประสิทธิภาพอัจฉริยะ
+Eases the load step by step before the phone gets hot	ลดภาระทีละขั้นก่อนโทรศัพท์ร้อน
+Smart performance: ease the load before the phone gets hot	ประสิทธิภาพอัจฉริยะ: ลดภาระก่อนโทรศัพท์ร้อน
+Before the phone gets hot, the load goes down one step at a time while the game plays (frame generation, the GPU clock, the resolution, then a 40 fps cap where the game allows it), and comes back once it has cooled down. Your settings are not changed. The easing works only on phones that report their temperature forecast. From the next start the screen also drops to 60 Hz while a game holds a steady 60 or 30 fps, and with GPU clock on Auto the clock follows each frame.	ก่อนโทรศัพท์ร้อน ภาระจะลดลงทีละขั้นขณะเกมเล่น (การสร้างเฟรม นาฬิกา GPU ความละเอียด แล้วเพดาน 40 fps ถ้าเกมอนุญาต) และกลับมาเมื่อเย็นลง การตั้งค่าของคุณไม่เปลี่ยน การลดใช้ได้เฉพาะโทรศัพท์ที่แจ้งคาดการณ์อุณหภูมิ ตั้งแต่การเริ่มครั้งถัดไป จอจะลดเป็น 60 Hz ขณะเกมคง 60 หรือ 30 fps ได้นิ่ง และเมื่อ นาฬิกา GPU เป็น อัตโนมัติ นาฬิกาจะตามแต่ละเฟรม
+Battery: {} W on average ({} Wh every 10 minutes), up to {} °C.	แบตเตอรี่: เฉลี่ย {} W ({} Wh ทุก 10 นาที) สูงสุด {} °C
+Fewer memory maps	การแมปหน่วยความจำน้อยลง
+Keeps the game's memory in one piece so that long sessions do not run into the system's limit of memory maps. Untested. Restart the game to apply.	เก็บหน่วยความจำของเกมเป็นก้อนเดียว เซสชันยาวจึงไม่ชนขีดจำกัดการแมปหน่วยความจำของระบบ ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
+This app supports version {} of the game. Add that version. To try this one anyway, open the game page and tap Build anyway.	แอปนี้รองรับเกมเวอร์ชัน {} เพิ่มเวอร์ชันนั้น ถ้าจะลองอันนี้ต่อ เปิดหน้าเกมแล้วแตะ บิลด์ต่อไป
+The pack runs version {} and the profile's builds are {}: the player went on past the untested version warnings.	แพ็กรันเวอร์ชัน {} และบิลด์ของโปรไฟล์คือ {}: ผู้เล่นกดผ่านคำเตือนเวอร์ชันที่ยังไม่ได้ทดสอบ
+The game was started in a version this app was not made for.	เกมเริ่มในเวอร์ชันที่แอปนี้ไม่ได้ทำมาให้
+This app supports version {} of the game. Add that version, then go to the game's page › Build › Prepare again.	แอปนี้รองรับเกมเวอร์ชัน {} เพิ่มเวอร์ชันนั้น แล้วไปที่หน้าเกม › บิลด์ › เตรียมใหม่
+Build known shaders first	สร้างเชเดอร์ที่รู้จักก่อน
+Before the first start, builds the shaders another phone already needed in this game, so new places stutter less. That start takes several minutes longer, once, and you can skip it. Best with 12 GB of memory or more. Untested	ก่อนเริ่มครั้งแรก สร้างเชเดอร์ที่โทรศัพท์อื่นต้องใช้ในเกมนี้แล้ว พื้นที่ใหม่จึงกระตุกน้อยลง การเริ่มครั้งนั้นนานขึ้นหลายนาที ครั้งเดียว และข้ามได้ ดีที่สุดเมื่อมีหน่วยความจำ 12 GB ขึ้นไป ยังไม่ได้ทดสอบ
+Free memory when Android warns	คืนหน่วยความจำเมื่อ Android เตือน
+When Android says memory is running out, the game pauses its background shader work and drops textures it has not used lately, so the system is less likely to close it. For phones with 8 to 12 GB. Untested	เมื่อ Android บอกว่าหน่วยความจำกำลังหมด เกมจะพักงานเชเดอร์เบื้องหลังและทิ้งเท็กซ์เจอร์ที่ไม่ได้ใช้ล่าสุด ระบบจึงปิดเกมน้อยลง สำหรับโทรศัพท์ 8 ถึง 12 GB ยังไม่ได้ทดสอบ
+Load terrain in one piece	โหลดภูมิประเทศเป็นก้อนเดียว
+New areas need less memory while they load. Only has an effect with RAM saver on Strong. Untested	พื้นที่ใหม่ใช้หน่วยความจำน้อยลงขณะโหลด มีผลเฉพาะเมื่อประหยัดแรมเป็นแบบแรง ยังไม่ได้ทดสอบ
+Draw straight to memory	วาดตรงไปหน่วยความจำ
+Skips the GPU's tile memory, which can be faster in this game. Turnip driver only. Untested. Restart the game to apply	ข้ามหน่วยความจำไทล์ของ GPU ซึ่งอาจเร็วขึ้นในเกมนี้ เฉพาะไดรเวอร์ Turnip ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
+Create the app's games folder	สร้างโฟลเดอร์เกมของแอป
+3decker-NX/Games, in your phone's internal storage	3decker-NX/Games ในพื้นที่เก็บข้อมูลภายในของโทรศัพท์
+Makes the folder 3decker-NX/Games in your phone's internal storage and adds it to your game folders. If it is there already, it is used as it is. Your other folders and files do not change.	สร้างโฟลเดอร์ 3decker-NX/Games ในพื้นที่เก็บข้อมูลภายในของโทรศัพท์และเพิ่มในโฟลเดอร์เกม ถ้ามีอยู่แล้วจะใช้ตามที่เป็น โฟลเดอร์และไฟล์อื่นของคุณไม่เปลี่ยน
+The app needs All files access to create its games folder. Allow it, then come back and tap the button again.	แอปต้องมีสิทธิ์เข้าถึงไฟล์ทั้งหมดเพื่อสร้างโฟลเดอร์เกม อนุญาตแล้วกลับมาแตะปุ่มอีกครั้ง
+A file is using the name of the app's games folder, 3decker-NX/Games. Rename that file, or add another folder instead.	มีไฟล์ใช้ชื่อโฟลเดอร์เกมของแอป 3decker-NX/Games เปลี่ยนชื่อไฟล์นั้น หรือเพิ่มโฟลเดอร์อื่นแทน
+The app's games folder could not be created. Check that your phone has free space, or add another folder instead.	สร้างโฟลเดอร์เกมของแอปไม่ได้ ตรวจว่าโทรศัพท์มีพื้นที่ว่าง หรือเพิ่มโฟลเดอร์อื่นแทน
+Your games folder is ready	โฟลเดอร์เกมพร้อมแล้ว
+The folder is 3decker-NX/Games, in your phone's internal storage.	โฟลเดอร์คือ 3decker-NX/Games ในพื้นที่เก็บข้อมูลภายในของโทรศัพท์
+From a PC: connect the phone with a USB cable, choose File transfer on the phone and copy your games into the folder. On the phone: move them there with a file manager app.	จาก PC: ต่อโทรศัพท์ด้วยสาย USB เลือก การถ่ายโอนไฟล์ บนโทรศัพท์ แล้วคัดลอกเกมเข้าโฟลเดอร์ บนโทรศัพท์: ย้ายไปด้วยแอปจัดการไฟล์
+Put each game in its console's folder: {}. The other consoles have their own button to add games.	ใส่แต่ละเกมในโฟลเดอร์ของคอนโซล: {} คอนโซลอื่นมีปุ่มเพิ่มเกมของตัวเอง
+When you finish, tap Rescan in Settings › Library.	เมื่อเสร็จ แตะ สแกนใหม่ ใน การตั้งค่า › คลังเกม
+No folder yet? The app can create one for you: 3decker-NX/Games, in your phone's internal storage.	ยังไม่มีโฟลเดอร์ไหม แอปสร้างให้ได้: 3decker-NX/Games ในพื้นที่เก็บข้อมูลภายในของโทรศัพท์
+{} does not fit the base game you picked, so {} was not imported. Nothing was changed. It changes parts that base game does not have. Pick the base game and the update of the same region, then build the game again.	{} ไม่เข้ากับตัวเกมหลักที่เลือก จึงไม่ได้นำเข้า {} ไม่มีอะไรเปลี่ยน มันเปลี่ยนส่วนที่ตัวเกมหลักนั้นไม่มี เลือกตัวเกมหลักและอัปเดตของภูมิภาคเดียวกัน แล้วบิลด์เกมใหม่
+{} does not fit the base game you picked, so {} was not imported. It changes parts that base game does not have. Pick the base game and the update of the same region, then build the game again.	{} ไม่เข้ากับตัวเกมหลักที่เลือก จึงไม่ได้นำเข้า {} มันเปลี่ยนส่วนที่ตัวเกมหลักนั้นไม่มี เลือกตัวเกมหลักและอัปเดตของภูมิภาคเดียวกัน แล้วบิลด์เกมใหม่
+{} is missing one of its parts, so {} was not imported. Nothing was changed. Its own list names a part that is not in it, so it was not dumped or copied completely. Dump it again from your console, then build the game again.	{} ขาดส่วนหนึ่งไป จึงไม่ได้นำเข้า {} ไม่มีอะไรเปลี่ยน รายการของมันเองระบุส่วนที่ไม่มีข้างใน จึงดัมพ์หรือคัดลอกไม่ครบ ดัมพ์ใหม่จากคอนโซล แล้วบิลด์เกมใหม่
+{} is missing one of its parts, so {} was not imported. Its own list names a part that is not in it, so it was not dumped or copied completely. Dump it again from your console, then build the game again.	{} ขาดส่วนหนึ่งไป จึงไม่ได้นำเข้า {} รายการของมันเองระบุส่วนที่ไม่มีข้างใน จึงดัมพ์หรือคัดลอกไม่ครบ ดัมพ์ใหม่จากคอนโซล แล้วบิลด์เกมใหม่
+{} uses keys newer than this app knows, so {} was not imported. Nothing was changed. Look for an app update in Settings, then build the game again.	{} ใช้คีย์ใหม่กว่าที่แอปนี้รู้จัก จึงไม่ได้นำเข้า {} ไม่มีอะไรเปลี่ยน ดูอัปเดตแอปในการตั้งค่า แล้วบิลด์เกมใหม่
+{} uses keys newer than this app knows, so {} was not imported. Look for an app update in Settings, then build the game again.	{} ใช้คีย์ใหม่กว่าที่แอปนี้รู้จัก จึงไม่ได้นำเข้า {} ดูอัปเดตแอปในการตั้งค่า แล้วบิลด์เกมใหม่
+{} could not be read to its end, so {} was not imported. Nothing was changed. This happens when a memory card or USB drive is taken out or fails. Copy the game files to the phone's storage, then build the game again.	อ่าน {} ไม่จบ จึงไม่ได้นำเข้า {} ไม่มีอะไรเปลี่ยน เกิดเมื่อการ์ดความจำหรือไดรฟ์ USB ถูกถอดหรือเสีย คัดลอกไฟล์เกมไปยังพื้นที่เก็บข้อมูลของโทรศัพท์ แล้วบิลด์เกมใหม่
+{} could not be read to its end, so {} was not imported. This happens when a memory card or USB drive is taken out or fails. Copy the game files to the phone's storage, then build the game again.	อ่าน {} ไม่จบ จึงไม่ได้นำเข้า {} เกิดเมื่อการ์ดความจำหรือไดรฟ์ USB ถูกถอดหรือเสีย คัดลอกไฟล์เกมไปยังพื้นที่เก็บข้อมูลของโทรศัพท์ แล้วบิลด์เกมใหม่
+{} holds data the app cannot read, so {} was not imported. Nothing was changed. It is damaged, or a tool changed it after it was dumped. Dump it again from your console, then build the game again. If it stops again, share the build log with a bug report: it says which part.	{} มีข้อมูลที่แอปอ่านไม่ได้ จึงไม่ได้นำเข้า {} ไม่มีอะไรเปลี่ยน ข้อมูลเสียหาย หรือมีเครื่องมือเปลี่ยนหลังดัมพ์ ดัมพ์ใหม่จากคอนโซล แล้วบิลด์เกมใหม่ ถ้าหยุดอีก แชร์ log บิลด์พร้อมรายงานบั๊ก: จะบอกว่าส่วนไหน
+{} holds data the app cannot read, so {} was not imported. It is damaged, or a tool changed it after it was dumped. Dump it again from your console, then build the game again. If it stops again, share the build log with a bug report: it says which part.	{} มีข้อมูลที่แอปอ่านไม่ได้ จึงไม่ได้นำเข้า {} ข้อมูลเสียหาย หรือมีเครื่องมือเปลี่ยนหลังดัมพ์ ดัมพ์ใหม่จากคอนโซล แล้วบิลด์เกมใหม่ ถ้าหยุดอีก แชร์ log บิลด์พร้อมรายงานบั๊ก: จะบอกว่าส่วนไหน
+This game stays at its own size: the scale does nothing in it yet.	เกมนี้คงขนาดของตัวเอง: สเกลยังไม่มีผลในเกมนี้
+Being tried in this game: it can look wrong or change nothing.	กำลังลองในเกมนี้: อาจดูผิดหรือไม่เปลี่ยนอะไร
+A test. Scales pictures this game keeps at its own size. Turn it off if something looks wrong. From the next start.	การทดสอบ ปรับขนาดภาพที่เกมนี้คงขนาดของตัวเอง ปิดถ้ามีอะไรดูผิด ตั้งแต่การเริ่มครั้งถัดไป
+Try the scale in this game	ลองสเกลในเกมนี้
+A game file	ไฟล์เกม
+The update	อัปเดต
+still reading slow files ({} min)	ยังอ่านไฟล์ช้าอยู่ ({} นาที)
+Original	ต้นฉบับ
+Stretch uses the whole screen and changes the picture's shape.	ยืด ใช้ทั้งจอและเปลี่ยนรูปทรงของภาพ
+Stretch uses the whole screen and changes the picture's shape. Fill keeps the shape and cuts off the edges.	ยืด ใช้ทั้งจอและเปลี่ยนรูปทรงของภาพ เต็มจอ คงรูปทรงและตัดขอบออก
+Filter	ฟิลเตอร์
+Normal	ปกติ
+Sharp	คมชัด
+LCD	LCD
+CRT	CRT
+Higher looks sharper and needs a faster phone. It changes the next time you open a game.	สูงกว่าดูคมขึ้นและต้องใช้โทรศัพท์ที่เร็วกว่า เปลี่ยนในครั้งถัดไปที่เปิดเกม
+Colors of black and white games	สีของเกมขาวดำ
+Gray	เทา
+Classic green	เขียวคลาสสิก
+Game Boy Pocket	Game Boy Pocket
+Game Boy Light	Game Boy Light
+Only for the first Game Boy's games. It changes the next time you open a game.	เฉพาะเกมของ Game Boy รุ่นแรก เปลี่ยนในครั้งถัดไปที่เปิดเกม
+Sharp shows clean pixels. LCD draws a handheld's grid and CRT an old TV's lines.	คมชัด แสดงพิกเซลชัด LCD วาดตารางของเครื่องพกพา และ CRT วาดเส้นของทีวีเก่า
+Ignore and play	เมินแล้วเล่น
+Ignore and use it	เมินแล้วใช้
+{} is made for {} and this phone has {}. Games can close or look wrong with it. If you ignore this warning, your reports will say so.	{} ทำมาสำหรับ {} และโทรศัพท์นี้มี {} เกมอาจปิดหรือดูผิดกับมัน ถ้าเมินคำเตือนนี้ รายงานของคุณจะบอกไว้
+Installed {}, but not picked: it is made for {}. To use it anyway, pick it in the driver list.	ติดตั้ง {} แล้ว แต่ไม่ได้เลือก: ทำมาสำหรับ {} ถ้าจะใช้ต่อไป เลือกในรายการไดรเวอร์
+# 1.7.3: Memory, and why a game closed
+More room for the game	ที่ว่างให้เกมมากขึ้น
+Save memory	ประหยัดหน่วยความจำ
+Save the most	ประหยัดมากสุด
+As the app decides for this phone.	ตามที่แอปตัดสินสำหรับโทรศัพท์นี้
+For a game that runs out of its own memory. It does not free the phone's memory. If the game gets worse, go back to Automatic.	สำหรับเกมที่ใช้หน่วยความจำของตัวเองหมด ไม่ได้คืนหน่วยความจำของโทรศัพท์ ถ้าเกมแย่ลง กลับไป อัตโนมัติ
+For a phone short of memory. The same as RAM saver: textures go to a file, which needs gigabytes free.	สำหรับโทรศัพท์ที่หน่วยความจำไม่พอ เหมือนประหยัดแรม: เท็กซ์เจอร์ไปลงไฟล์ ซึ่งต้องมีพื้นที่ว่างหลายกิกะไบต์
+RAM saver, fewer textures kept, and 0.75x scale if you did not pick one. Loads slower and can stutter more.	ประหยัดแรม เก็บเท็กซ์เจอร์น้อยลง และสเกล 0.75x ถ้าคุณไม่ได้เลือก โหลดช้าลงและอาจกระตุกมากขึ้น
+More room for a game that runs out of its own memory, or less of the phone's memory used. From the next start.	ที่ว่างเพิ่มสำหรับเกมที่ใช้หน่วยความจำของตัวเองหมด หรือใช้หน่วยความจำของโทรศัพท์น้อยลง ตั้งแต่การเริ่มครั้งถัดไป
+Default (Memory: {})	ค่าเริ่มต้น (หน่วยความจำ: {})
+Why: the GPU driver failed.	สาเหตุ: ไดรเวอร์ GPU ล้มเหลว
+Why: an error in the game's own code.	สาเหตุ: ข้อผิดพลาดในโค้ดของเกมเอง
+Why: the phone ran out of memory (RAM).	สาเหตุ: โทรศัพท์หน่วยความจำ (RAM) หมด
+Why: there is not enough 32-bit memory for this game on this phone.	สาเหตุ: หน่วยความจำ 32 บิตสำหรับเกมนี้บนโทรศัพท์นี้ไม่พอ
+Why: the memory the game has for itself is full.	สาเหตุ: หน่วยความจำที่เกมมีให้ตัวเองเต็ม
+Why: the app could not get more memory.	สาเหตุ: แอปหาหน่วยความจำเพิ่มไม่ได้
+Why: an error in this app.	สาเหตุ: ข้อผิดพลาดในแอปนี้
+Why: we don't know. The log does not say enough.	สาเหตุ: เราไม่ทราบ log บอกไม่พอ
+The game asked for more memory and there was none left in the part it has for itself.	เกมขอหน่วยความจำเพิ่มแต่ส่วนที่มีให้ตัวเองไม่เหลือแล้ว
+In Memory, pick More room for the game and start it again.	ใน หน่วยความจำ เลือก ที่ว่างให้เกมมากขึ้น แล้วเริ่มใหม่
+Share log helps fix it.	แชร์ log ช่วยให้แก้ได้
+More room for the game can help here.	ที่ว่างให้เกมมากขึ้น ช่วยได้ในกรณีนี้
+In Memory you can make this game use less of the phone's memory.	ใน หน่วยความจำ คุณทำให้เกมนี้ใช้หน่วยความจำของโทรศัพท์น้อยลงได้
+Another GPU driver can help here.	ไดรเวอร์ GPU อื่นช่วยได้ในกรณีนี้
+This game's GPU driver is made for another GPU: another one can help.	ไดรเวอร์ GPU ของเกมนี้ทำมาสำหรับ GPU อื่น: อันอื่นอาจช่วย
+Open Memory	เปิดหน่วยความจำ
+Change GPU driver	เปลี่ยนไดรเวอร์ GPU
+Android closed it while it was in the background, without saying why. This is often for memory. Unsaved progress is lost.	Android ปิดมันขณะอยู่เบื้องหลังโดยไม่บอกเหตุผล มักเพราะหน่วยความจำ ความคืบหน้าที่ยังไม่บันทึกจะหายไป
+The game's own code stopped the run (svcBreak: the SDK's fatal abort).	โค้ดของเกมเองหยุดการรัน (svcBreak: การยกเลิกร้ายแรงของ SDK)
+Driver crash guard	ตัวกันไดรเวอร์แครช
+Remembers a graphics program that made the phone's graphics driver crash, and goes on without that object from the next start. In the Mali app with the phone's own driver this is always on. Untested. Restart to apply.	จำโปรแกรมกราฟิกที่ทำให้ไดรเวอร์กราฟิกของโทรศัพท์แครช และทำต่อโดยไม่มีอ็อบเจกต์นั้นตั้งแต่การเริ่มครั้งถัดไป ในแอป Mali กับไดรเวอร์ของโทรศัพท์เอง อันนี้เปิดตลอด ยังไม่ได้ทดสอบ รีสตาร์ตเพื่อให้มีผล
+The folder with this build's working files was deleted during the build. Tap Retry.	โฟลเดอร์ไฟล์ทำงานของบิลด์นี้ถูกลบระหว่างบิลด์ แตะ ลองใหม่
+The folder with this build's working files was deleted during the build. Try again from the game's Mods section: hold the cover, then open the Game tab.	โฟลเดอร์ไฟล์ทำงานของบิลด์นี้ถูกลบระหว่างบิลด์ ลองใหม่จากส่วนม็อดของเกม: กดค้างปก แล้วเปิดแท็บ เกม
+The app could not reach the storage with the game files for 2 minutes. Check that it is connected. Tap Retry.	แอปเข้าพื้นที่เก็บข้อมูลที่มีไฟล์เกมไม่ได้เป็นเวลา 2 นาที ตรวจว่าต่ออยู่ แตะ ลองใหม่
+The app could not reach the storage with the game files for 2 minutes. Check that it is connected. Try again from the game's Mods section: hold the cover, then open the Game tab.	แอปเข้าพื้นที่เก็บข้อมูลที่มีไฟล์เกมไม่ได้เป็นเวลา 2 นาที ตรวจว่าต่ออยู่ ลองใหม่จากส่วนม็อดของเกม: กดค้างปก แล้วเปิดแท็บ เกม
+# NES and Super Nintendo (1.8.0)
+NES	NES
+Super Nintendo	Super Nintendo
+NES games folders	โฟลเดอร์เกม NES
+NES games (.nes, .unf, .unif, or one in a .zip) in these folders show here.	เกม NES (.nes, .unf, .unif หรืออันใน .zip) ในโฟลเดอร์เหล่านี้จะแสดงที่นี่
+NES games	เกม NES
+{} is a NES game. NES games are played from a folder: pick the folder that holds it, and every game in it shows here.	{} เป็นเกม NES เกม NES เล่นจากโฟลเดอร์: เลือกโฟลเดอร์ที่มีมัน ทุกเกมในนั้นจะแสดงที่นี่
+This file could not be read as a NES game.	อ่านไฟล์นี้เป็นเกม NES ไม่ได้
+The NES emulator stopped (error {}).	อีมูเลเตอร์ NES หยุด (ข้อผิดพลาด {})
+Super Nintendo games folders	โฟลเดอร์เกม Super Nintendo
+Super Nintendo games (.sfc, .smc, .swc, .fig, or one in a .zip) in these folders show here.	เกม Super Nintendo (.sfc, .smc, .swc, .fig หรืออันใน .zip) ในโฟลเดอร์เหล่านี้จะแสดงที่นี่
+Super Nintendo games	เกม Super Nintendo
+{} is a Super Nintendo game. Super Nintendo games are played from a folder: pick the folder that holds it, and every game in it shows here.	{} เป็นเกม Super Nintendo เกม Super Nintendo เล่นจากโฟลเดอร์: เลือกโฟลเดอร์ที่มีมัน ทุกเกมในนั้นจะแสดงที่นี่
+This file could not be read as a Super Nintendo game.	อ่านไฟล์นี้เป็นเกม Super Nintendo ไม่ได้
+The Super Nintendo emulator stopped (error {}).	อีมูเลเตอร์ Super Nintendo หยุด (ข้อผิดพลาด {})
+This game's cartridge has a special chip ({}) that the app cannot run yet, so the game was not started. Your file is fine.	ตลับของเกมนี้มีชิปพิเศษ ({}) ที่แอปยังรันไม่ได้ จึงไม่ได้เริ่มเกม ไฟล์ของคุณไม่เป็นไร
+From GameTDB, a public cover database: only each game's code is sent. Game Boy, Nintendo DS, Nintendo 64, NES and Super Nintendo boxes come from the libretro-thumbnails collection on GitHub: the app downloads its list of names and asks for the box by the game file's name; nothing else is sent. Off: the game's own icon, or its first letter.	จาก GameTDB ฐานข้อมูลปกสาธารณะ: ส่งเฉพาะรหัสของแต่ละเกม กล่อง Game Boy, Nintendo DS, Nintendo 64, NES และ Super Nintendo มาจากคอลเลกชัน libretro-thumbnails บน GitHub: แอปดาวน์โหลดรายชื่อและขอกล่องด้วยชื่อไฟล์เกม ไม่ส่งอย่างอื่น ปิด: ไอคอนของเกมเอง หรืออักษรตัวแรก
+From GameTDB, a public cover database: only each game's code is sent. Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega and PlayStation boxes come from the libretro-thumbnails collection on GitHub: the app downloads its list of names and asks for the box by the game file's name; nothing else is sent. Off: the game's own icon, or its first letter.	จาก GameTDB ฐานข้อมูลปกสาธารณะ: ส่งเฉพาะรหัสของแต่ละเกม กล่อง Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega และ PlayStation มาจากคอลเลกชัน libretro-thumbnails บน GitHub: แอปดาวน์โหลดรายชื่อและขอกล่องด้วยชื่อไฟล์เกม ไม่ส่งอย่างอื่น ปิด: ไอคอนของเกมเอง หรืออักษรตัวแรก
+No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy, Nintendo DS, Nintendo 64, NES and Super Nintendo games once their folder is added below.	ยังไม่มีเกม เกม Switch จะแสดงเมื่อหน้าหลักได้ทำรายการแล้ว เกม GameCube, Wii, Wii U และ 3DS เมื่อเพิ่มโฟลเดอร์ในแต่ละคอนโซล เกม Game Boy, Nintendo DS, Nintendo 64, NES และ Super Nintendo เมื่อเพิ่มโฟลเดอร์ด้านล่าง
+No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation and PSP games once their folder is added below.	ยังไม่มีเกม เกม Switch จะแสดงเมื่อหน้าหลักได้ทำรายการแล้ว เกม GameCube, Wii, Wii U และ 3DS เมื่อเพิ่มโฟลเดอร์ในแต่ละคอนโซล เกม Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation และ PSP เมื่อเพิ่มโฟลเดอร์ด้านล่าง
+NES games, by Martin Freij, R. Danbrook, Rupert Carmichael and the libretro team	เกม NES โดย Martin Freij, R. Danbrook, Rupert Carmichael และทีม libretro
+The NES picture's TV filter, by Shay Green	ฟิลเตอร์ทีวีของภาพ NES โดย Shay Green
+Super Nintendo games: Mednafen's snes_faust, by the Mednafen team	เกม Super Nintendo: snes_faust ของ Mednafen โดยทีม Mednafen
+# Sega and PlayStation (1.8.0)
+Sega	Sega
+PlayStation	PlayStation
+Sega games	เกม Sega
+PlayStation games	เกม PlayStation
+Sega games folders	โฟลเดอร์เกม Sega
+PlayStation games folders	โฟลเดอร์เกม PlayStation
+Genesis / Mega Drive (.md, .gen, .smd, .bin), Master System (.sms), Game Gear (.gg), Sega CD (.cue, .chd, .iso, .m3u) and 32X (.32x) games in these folders show here.	เกม Genesis / Mega Drive (.md, .gen, .smd, .bin), Master System (.sms), Game Gear (.gg), Sega CD (.cue, .chd, .iso, .m3u) และ 32X (.32x) ในโฟลเดอร์เหล่านี้จะแสดงที่นี่
+PlayStation games (.cue with its .bin, .chd, .pbp, .iso, .m3u) in these folders show here.	เกม PlayStation (.cue พร้อม .bin, .chd, .pbp, .iso, .m3u) ในโฟลเดอร์เหล่านี้จะแสดงที่นี่
+{} is a Sega game. Sega games are played from a folder: pick the folder that holds it, and every game in it shows here.	{} เป็นเกม Sega เกม Sega เล่นจากโฟลเดอร์: เลือกโฟลเดอร์ที่มีมัน ทุกเกมในนั้นจะแสดงที่นี่
+This file could not be read as a Sega game.	อ่านไฟล์นี้เป็นเกม Sega ไม่ได้
+This file could not be read as a PlayStation game.	อ่านไฟล์นี้เป็นเกม PlayStation ไม่ได้
+The Sega emulator stopped (error {}).	อีมูเลเตอร์ Sega หยุด (ข้อผิดพลาด {})
+The PlayStation emulator stopped (error {}).	อีมูเลเตอร์ PlayStation หยุด (ข้อผิดพลาด {})
+The game could not be copied to the app's own folder. Check that the phone has free space.	คัดลอกเกมไปยังโฟลเดอร์ของแอปไม่ได้ ตรวจว่าโทรศัพท์มีพื้นที่ว่าง
+This disc also needs the file {}, and the folder it was opened from does not show it to the app. Put the games in a folder of the phone's own storage and add that folder.	แผ่นนี้ต้องใช้ไฟล์ {} ด้วย และโฟลเดอร์ที่เปิดมาไม่แสดงให้แอปเห็น ใส่เกมในโฟลเดอร์ของพื้นที่เก็บข้อมูลของโทรศัพท์แล้วเพิ่มโฟลเดอร์นั้น
+This disc also needs the file {}, and it is not in the same folder. A .cue names its tracks: keep them together, with their own names.	แผ่นนี้ต้องใช้ไฟล์ {} ด้วย และไม่อยู่ในโฟลเดอร์เดียวกัน .cue ระบุชื่อแทร็กของมัน: เก็บไว้ด้วยกันด้วยชื่อเดิม
+Sega 32X games are experimental here and need three files from your own console (its BIOS). Missing now: {}. If you have it, pick it and the app keeps a copy.	เกม Sega 32X เป็นแบบทดลองที่นี่และต้องใช้ไฟล์สามไฟล์จากคอนโซลของคุณเอง (BIOS) ตอนนี้ขาด: {} ถ้ามี เลือกแล้วแอปจะเก็บสำเนา
+Sega CD games need a file from your own console: its BIOS, {}. If you have it, pick it and the app keeps a copy. Each region's discs need that region's file.	เกม Sega CD ต้องใช้ไฟล์จากคอนโซลของคุณเอง: BIOS {} ถ้ามี เลือกแล้วแอปจะเก็บสำเนา แผ่นของแต่ละภูมิภาคต้องใช้ไฟล์ของภูมิภาคนั้น
+Choose file	เลือกไฟล์
+This phone has no app to pick a file with.	โทรศัพท์นี้ไม่มีแอปสำหรับเลือกไฟล์
+That file is not a BIOS the app can use as {}. Nothing was changed.	ไฟล์นั้นไม่ใช่ BIOS ที่แอปใช้เป็น {} ได้ ไม่มีอะไรเปลี่ยน
+Kept. It is used the next time you open a game.	เก็บแล้ว จะใช้ในครั้งถัดไปที่เปิดเกม
+Change disc	เปลี่ยนแผ่น
+Disc {}	แผ่น {}
+Analog mode: on	โหมดอนาล็อก: เปิด
+Analog mode: the game decides	โหมดอนาล็อก: ให้เกมตัดสิน
+Use my console's BIOS	ใช้ BIOS ของคอนโซลของฉัน
+Higher looks sharper, uses the phone's graphics chip and is a test here: if a game shows wrong, go back to 1x. It changes the next time you open a game.	สูงกว่าดูคมขึ้น ใช้ชิปกราฟิกของโทรศัพท์ และเป็นแบบทดสอบที่นี่: ถ้าเกมแสดงผิด กลับไป 1x เปลี่ยนในครั้งถัดไปที่เปิดเกม
+Sega Genesis, Master System, Game Gear, Sega CD and 32X games, by Michael Pavone and the libretro team	เกม Sega Genesis, Master System, Game Gear, Sega CD และ 32X โดย Michael Pavone และทีม libretro
+PlayStation games: a fork of DuckStation as it was under the GPL, by Connor McLaughlin and the libretro team	เกม PlayStation: ฟอร์กของ DuckStation สมัยที่อยู่ภายใต้ GPL โดย Connor McLaughlin และทีม libretro
+OpenBIOS (in SwanStation)	OpenBIOS (ใน SwanStation)
+The PlayStation's start-up program, written anew by the PCSX-Redux authors	โปรแกรมเริ่มต้นของ PlayStation เขียนใหม่โดยผู้เขียน PCSX-Redux
+Libraries in BlastEm and SwanStation	ไลบรารีใน BlastEm และ SwanStation
+Use the app's folder: {}	ใช้โฟลเดอร์ของแอป: {}
+Give us your opinion	บอกความคิดเห็นของคุณ
+Stars and a comment on how the app is going for you	ดาวและความเห็นว่าแอปเป็นอย่างไรสำหรับคุณ
+How is 3decker-NX going for you?	3decker-NX เป็นอย่างไรสำหรับคุณ
+Tap the stars. It helps us know what to improve.	แตะดาว ช่วยให้เรารู้ว่าต้องปรับอะไร
+What went wrong? (optional)	อะไรผิดพลาด (ไม่บังคับ)
+What is the main problem? Pick one to send your opinion	ปัญหาหลักคืออะไร เลือกหนึ่งข้อเพื่อส่งความคิดเห็น
+My game does not open	เกมของฉันเปิดไม่ได้
+It closes by itself	มันปิดเอง
+The picture or sound is wrong	ภาพหรือเสียงผิด
+It is hard to use	ใช้ยาก
+Tell us what happened	บอกว่าเกิดอะไรขึ้น
+A random number of this installation goes too, so that only your last opinion counts. It says nothing about you.	มีหมายเลขสุ่มของการติดตั้งนี้ไปด้วย เพื่อให้นับเฉพาะความคิดเห็นล่าสุดของคุณ ไม่บอกอะไรเกี่ยวกับคุณ
+Your comment (optional)	ความเห็นของคุณ (ไม่บังคับ)
+1 star	1 ดาว
+{} stars	{} ดาว
+Opinions are public on GitHub: don't write personal data (email, phone). This goes with your comment:	ความคิดเห็นเป็นสาธารณะบน GitHub: อย่าเขียนข้อมูลส่วนตัว (อีเมล โทรศัพท์) สิ่งนี้จะไปพร้อมความเห็นของคุณ:
+Your opinion was sent. Thank you!	ส่งความคิดเห็นแล้ว ขอบคุณ
+Your opinion was sent. We read them all to decide what to improve.	ส่งความคิดเห็นแล้ว เราอ่านทุกข้อเพื่อตัดสินว่าจะปรับอะไร
+Your opinion was sent. If a game gave you trouble, open its page and tap Report this game: that report brings what we need to fix it. For anything else, ask the developer.	ส่งความคิดเห็นแล้ว ถ้าเกมมีปัญหา เปิดหน้าเกมแล้วแตะ รายงานเกมนี้: รายงานนั้นนำสิ่งที่เราต้องใช้แก้ เรื่องอื่น ถามผู้พัฒนา
+Too many opinions today. Yours stays on this phone, and the app will offer to send it tomorrow.	วันนี้มีความคิดเห็นมากเกินไป ของคุณยังอยู่บนโทรศัพท์นี้ และแอปจะเสนอให้ส่งพรุ่งนี้
+On December 25 our page was full and your opinion may not have reached us. Would you tell us again? Thank you!	เมื่อวันที่ 25 ธันวาคม หน้าของเราเต็ม และความคิดเห็นของคุณอาจไม่ถึงเรา บอกอีกครั้งได้ไหม ขอบคุณ
+Back to my opinion	กลับไปที่ความคิดเห็นของฉัน
+How the app is going for you, from 1 to 5 stars, with a comment if you like and no account. The app also asks once a week at most, unless you tap Don't ask again. Opinions are public on GitHub.	แอปเป็นอย่างไรสำหรับคุณ จาก 1 ถึง 5 ดาว พร้อมความเห็นถ้าต้องการ โดยไม่ต้องมีบัญชี แอปจะถามไม่เกินสัปดาห์ละครั้ง เว้นแต่คุณแตะ ไม่ต้องถามอีก ความคิดเห็นเป็นสาธารณะบน GitHub
+Cannot read the free space of {}.	อ่านพื้นที่ว่างของ {} ไม่ได้
+The app cannot check the free space next to the game files. Check that All files access is on for the app.	แอปตรวจพื้นที่ว่างข้างไฟล์เกมไม่ได้ ตรวจว่าเปิดสิทธิ์เข้าถึงไฟล์ทั้งหมดให้แอปแล้ว
+The app cannot write to the folder next to the game files. Check that All files access is on for the app, or move the game files to a folder the app can write to.	แอปเขียนลงโฟลเดอร์ข้างไฟล์เกมไม่ได้ ตรวจว่าเปิดสิทธิ์เข้าถึงไฟล์ทั้งหมดให้แอป หรือย้ายไฟล์เกมไปโฟลเดอร์ที่แอปเขียนได้
+The game files cannot be read.	อ่านไฟล์เกมไม่ได้
+The game files have no program {}.	ไฟล์เกมไม่มีโปรแกรม {}
+This app has no profile for program {} ({}).	แอปนี้ไม่มีโปรไฟล์สำหรับโปรแกรม {} ({})
+Android allows only so much background work a day. Open the app and tap Resume	Android อนุญาตงานเบื้องหลังได้จำกัดต่อวัน เปิดแอปแล้วแตะ เล่นต่อ
+Android did not let it start in the background. Open the app and tap Resume	Android ไม่ให้เริ่มในเบื้องหลัง เปิดแอปแล้วแตะ เล่นต่อ
+Ready to play.	พร้อมเล่น
+Cannot build this game	บิลด์เกมนี้ไม่ได้
+Converting the game's code takes a few minutes, in the background. The shaders are up to date.	การแปลงโค้ดของเกมใช้เวลาไม่กี่นาที ในเบื้องหลัง เชเดอร์เป็นปัจจุบัน
+Delete the prepared pack too…	ลบแพ็กที่เตรียมไว้ด้วย…
+Delete working files…	ลบไฟล์ทำงาน…
+Deleted. Your game files and saves are untouched.	ลบแล้ว ไฟล์เกมและเซฟของคุณไม่ถูกแตะ
+Deleted: nothing. The screen stops showing the job.\n\nKept: its files in {}, the pack, your dump and your saves. Picking the same dump again finds the job.\n\nThe split's kept progress (a copy in the app's own storage) is deleted when a job of another game starts; until then an unfinished split resumes from it.	ลบ: ไม่มี หน้าจอจะหยุดแสดงงาน\n\nเก็บ: ไฟล์ใน {} แพ็ก ดัมพ์ และเซฟของคุณ เลือกดัมพ์เดิมอีกครั้งจะพบงาน\n\nความคืบหน้าการแบ่งที่เก็บไว้ (สำเนาในพื้นที่ของแอปเอง) จะถูกลบเมื่องานของเกมอื่นเริ่ม จนกว่าจะถึงตอนนั้น การแบ่งที่ไม่เสร็จจะทำต่อจากมัน
+Deleting…	กำลังลบ…
+Forget this job…	ลืมงานนี้…
+Game files: {}\nVersion: {}\nWorking files: {}\nBuild: {}	ไฟล์เกม: {}\nเวอร์ชัน: {}\nไฟล์ทำงาน: {}\nบิลด์: {}
+Have a pack made elsewhere (on a computer, or exported from another phone)?	มีแพ็กที่สร้างที่อื่นไหม (บนคอมพิวเตอร์ หรือส่งออกจากโทรศัพท์อื่น)
+Make the shaders?	สร้างเชเดอร์ไหม
+Making the game's shaders for this phone, {}, in the background.	กำลังสร้างเชเดอร์ของเกมสำหรับโทรศัพท์นี้ {} ในเบื้องหลัง
+Manage	จัดการ
+Not deleted: {} holds or is inside your dump.	ไม่ได้ลบ: {} เก็บดัมพ์หรืออยู่ในดัมพ์ของคุณ
+Not deleted: {} holds or is inside your save folder.	ไม่ได้ลบ: {} เก็บโฟลเดอร์เซฟหรืออยู่ในนั้น
+Pause first to forget or delete.	พักก่อนจึงจะลืมหรือลบได้
+Pick another pack folder	เลือกโฟลเดอร์แพ็กอื่น
+Prepare {}?	เตรียม {} ไหม
+Preparing {}	กำลังเตรียม {}
+Resume the build?	ทำบิลด์ต่อไหม
+The app could not save this build's progress: {}	แอปบันทึกความคืบหน้าของบิลด์นี้ไม่ได้: {}
+The app could not use this build: {}\n\nBuild: {}	แอปใช้บิลด์นี้ไม่ได้: {}\n\nบิลด์: {}
+The build could not start: {}	เริ่มบิลด์ไม่ได้: {}
+The build is not finished	บิลด์ยังไม่เสร็จ
+The shaders are up to date: nothing to make.	เชเดอร์เป็นปัจจุบัน: ไม่มีอะไรต้องสร้าง
+Untested game version of {}	เกม {} เวอร์ชันที่ยังไม่ได้ทดสอบ
+Use a pack…	ใช้แพ็ก…
+Use an existing pack…	ใช้แพ็กที่มีอยู่…
+{}\n\nDump: {}\nWorking files: {}\nPack: {}\nLogs: {}	{}\n\nดัมพ์: {}\nไฟล์ทำงาน: {}\nแพ็ก: {}\nlog: {}
+{} is ready to play. {}	{} พร้อมเล่น {}
+built with Try anyway	บิลด์ด้วย ลองดูเลย
+Deleted:	ลบแล้ว:
+· the working files in {} (rewritten code, split and translated shaders, the job's progress)	· ไฟล์ทำงานใน {} (โค้ดที่เขียนใหม่ เชเดอร์ที่แบ่งและแปลง ความคืบหน้าของงาน)
+· the split's kept progress and the translated shaders kept in the app's own storage	· ความคืบหน้าการแบ่งที่เก็บไว้และเชเดอร์ที่แปลงแล้วที่เก็บในพื้นที่ของแอปเอง
+· the prepared pack and its shader library in {}	· แพ็กที่เตรียมไว้และไลบรารีเชเดอร์ใน {}
+This GPU driver cannot show the picture on this phone. Close the game and pick System driver in the game's page › Graphics › GPU driver.	ไดรเวอร์ GPU นี้แสดงภาพบนโทรศัพท์นี้ไม่ได้ ปิดเกมแล้วเลือกไดรเวอร์ระบบในหน้าเกม › กราฟิก › ไดรเวอร์ GPU
+This phone's GPU driver cannot show the picture. Close the game and pick another one in the game's page › Graphics › GPU driver.	ไดรเวอร์ GPU ของโทรศัพท์นี้แสดงภาพไม่ได้ ปิดเกมแล้วเลือกอันอื่นในหน้าเกม › กราฟิก › ไดรเวอร์ GPU
+The GPU driver refused the images for the screen, so no picture could be shown.	ไดรเวอร์ GPU ปฏิเสธภาพสำหรับจอ จึงแสดงภาพไม่ได้
+This GPU driver cannot show the picture on this phone, so the screen stays black. Pick another one in Settings › GPU driver or the game's page › Graphics › GPU driver; System driver is the one to try first.	ไดรเวอร์ GPU นี้แสดงภาพบนโทรศัพท์นี้ไม่ได้ จอจึงดำอยู่ เลือกอันอื่นใน การตั้งค่า › ไดรเวอร์ GPU หรือหน้าเกม › กราฟิก › ไดรเวอร์ GPU ลองไดรเวอร์ระบบก่อน
+The GPU driver could not show the picture on this phone.	ไดรเวอร์ GPU แสดงภาพบนโทรศัพท์นี้ไม่ได้
+The driver refused vkCreateSwapchainKHR in every format and usage tried.	ไดรเวอร์ปฏิเสธ vkCreateSwapchainKHR ในทุกรูปแบบและการใช้งานที่ลอง
+Pick System driver, or another one, in the game's page › Graphics › GPU driver.	เลือกไดรเวอร์ระบบ หรืออันอื่น ในหน้าเกม › กราฟิก › ไดรเวอร์ GPU
+Clock answer without internet	ตอบนาฬิกาโดยไม่มีอินเทอร์เน็ต
+For a game that stays on "Updating Game Data...": the game gets the phone's time when it asks for the internet clock. On by default for this game. Not tested yet. Restart the game to apply.	สำหรับเกมที่ค้างที่ "Updating Game Data...": เกมจะได้เวลาของโทรศัพท์เมื่อขอนาฬิกาอินเทอร์เน็ต เปิดเป็นค่าเริ่มต้นสำหรับเกมนี้ ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
+Would you recommend it to a friend? (optional)	จะแนะนำให้เพื่อนไหม (ไม่บังคับ)
+Maybe	อาจจะ
+Do you know someone who would like it? Pass them the link.	รู้จักใครที่น่าจะชอบไหม ส่งลิงก์ให้
+Copy link	คัดลอกลิงก์
+Show QR	แสดง QR
+Link copied	คัดลอกลิงก์แล้ว
+Share 3decker-NX	แชร์ 3decker-NX
+Pass the link to a friend, or show them a QR code	ส่งลิงก์ให้เพื่อน หรือให้ดู QR code
+The page helps your friend pick the right version. We only count how many times the link is shared and opened, not who does it.	หน้าเว็บช่วยเพื่อนเลือกรุ่นที่ถูกต้อง เรานับแค่จำนวนครั้งที่แชร์และเปิดลิงก์ ไม่ใช่ว่าใครทำ
+I'm using 3decker-NX to play my own games from several consoles on Android. It's free and open source. See which version fits your phone: {}	ฉันใช้ 3decker-NX เล่นเกมของตัวเองจากหลายคอนโซลบน Android ฟรีและโอเพนซอร์ส ดูว่ารุ่นไหนเข้ากับโทรศัพท์ของคุณ: {}
+Your friend points their phone's camera here.	เพื่อนของคุณเล็งกล้องโทรศัพท์ตรงนี้
+QR code with the app's link	QR code พร้อมลิงก์ของแอป
+Pass the app's link to a friend with any app on your phone, copy it, or show it as a QR code. The page it opens helps pick the right version. Only the number of times the link is shared and opened is counted, not who does it.	ส่งลิงก์ของแอปให้เพื่อนด้วยแอปใดก็ได้บนโทรศัพท์ คัดลอก หรือแสดงเป็น QR code หน้าที่เปิดช่วยเลือกรุ่นที่ถูกต้อง นับแค่จำนวนครั้งที่แชร์และเปิดลิงก์ ไม่ใช่ว่าใครทำ
+No	ไม่
+This part could not be shown ({}). Send us a picture of this line.	แสดงส่วนนี้ไม่ได้ ({}) ส่งรูปบรรทัดนี้ให้เรา
+The keyboard is hidden	แป้นพิมพ์ถูกซ่อน
+Android hides the on-screen keyboard because this device says a physical keyboard is connected. Turn on the on-screen keyboard in Android's settings to type here.	Android ซ่อนแป้นพิมพ์บนจอเพราะเครื่องนี้บอกว่าต่อแป้นพิมพ์จริงอยู่ เปิดแป้นพิมพ์บนจอในการตั้งค่าของ Android เพื่อพิมพ์ที่นี่
+Open Android's settings	เปิดการตั้งค่าของ Android
+Android's keyboard settings did not open	เปิดการตั้งค่าแป้นพิมพ์ของ Android ไม่ได้
+# The missing update card on the game page (1.8.0)
+Game update	อัปเดตเกม
+Update {} is missing	อัปเดต {} หายไป
+You have: version {}	คุณมี: เวอร์ชัน {}
+You have: an older update	คุณมี: อัปเดตเก่ากว่า
+You have: the base game, with no update	คุณมี: ตัวเกมหลัก ไม่มีอัปเดต
+The app needs: update {}	แอปต้องใช้: อัปเดต {}
+It is a file apart from the game. It is usually .nsp or .nsz and smaller than the game. Take it from your own console.	เป็นไฟล์แยกจากเกม มักเป็น .nsp หรือ .nsz และเล็กกว่าเกม เอามาจากคอนโซลของคุณเอง
+Choose the update file	เลือกไฟล์อัปเดต
+Look in my folders	ดูในโฟลเดอร์ของฉัน
+Looking in your game folders. The update shows here when it is found.	กำลังดูในโฟลเดอร์เกมของคุณ อัปเดตจะแสดงที่นี่เมื่อพบ
+The update the app needs is chosen now. Tap Build to try again.	เลือกอัปเดตที่แอปต้องใช้แล้ว แตะ บิลด์ เพื่อลองใหม่
+That file is the base game, not the update	ไฟล์นั้นคือตัวเกมหลัก ไม่ใช่อัปเดต
+That file is a DLC, not the update	ไฟล์นั้นคือ DLC ไม่ใช่อัปเดต
+That file is of another game	ไฟล์นั้นเป็นของเกมอื่น
+The app could not read that file	แอปอ่านไฟล์นั้นไม่ได้
+Nothing changed. Copy the file again, and check that your console keys are in the app.	ไม่มีอะไรเปลี่ยน คัดลอกไฟล์ใหม่ และตรวจว่าคีย์คอนโซลของคุณอยู่ในแอป
+Nothing changed. Look for the file of update {}.	ไม่มีอะไรเปลี่ยน หาไฟล์ของอัปเดต {}
+Nothing changed. Look for the file of the game's update.	ไม่มีอะไรเปลี่ยน หาไฟล์อัปเดตของเกม
+# Each console's folders over its games (1.8.0)
+Folders of {}	โฟลเดอร์ของ {}
+Where each console's games are. With one console chosen above, its folders are over its games.	ที่อยู่เกมของแต่ละคอนโซล เมื่อเลือกคอนโซลหนึ่งด้านบน โฟลเดอร์ของมันจะอยู่เหนือเกม
+# Help by what the player needs, and the guide for a player of Peanuts (1.8.0)
+Something does not work	มีอะไรใช้ไม่ได้
+My games	เกมของฉัน
+Learn to use the app	เรียนรู้การใช้แอป
+Talk to us	คุยกับเรา
+What to do when something does not work, answers, and ways to talk to us.	ต้องทำอย่างไรเมื่อมีอะไรใช้ไม่ได้ คำตอบ และวิธีติดต่อเรา
+A game that fails, first steps, answers and ways to talk to us	เกมที่ล้มเหลว ขั้นแรก คำตอบ และวิธีติดต่อเรา
+Problems, answers and contact	ปัญหา คำตอบ และการติดต่อ
+A game fails or runs slow	เกมล้มเหลวหรือช้า
+Pick the game and tell us what happens	เลือกเกมแล้วบอกว่าเกิดอะไรขึ้น
+Pick the game, say what happens and send it: the same report as on the game's page, with its log when there is one.	เลือกเกม บอกว่าเกิดอะไรขึ้นแล้วส่ง: รายงานเดียวกับในหน้าเกม พร้อม log ถ้ามี
+Which game?	เกมไหน
+Tap Report this game at the end of this page.	แตะ รายงานเกมนี้ ที่ท้ายหน้านี้
+I come from Peanuts	ฉันมาจาก Peanuts
+Use the games you have there without preparing them all again	ใช้เกมที่มีที่นั่นโดยไม่ต้องเตรียมใหม่ทั้งหมด
+How to bring your games, packs and saves from Peanuts Native, step by step, without preparing every game again.	วิธีนำเกม แพ็ก และเซฟจาก Peanuts Native มา ทีละขั้น โดยไม่ต้องเตรียมทุกเกมใหม่
+A save folder	โฟลเดอร์เซฟ
+A .zip (from Back up saves, or a zipped save folder)	ไฟล์ .zip (จาก สำรองเซฟ หรือโฟลเดอร์เซฟที่บีบอัด)
+Tap Send: no account is needed. Reports are public: they help others with your phone and help improve the settings.	แตะ ส่ง: ไม่ต้องมีบัญชี รายงานเป็นสาธารณะ: ช่วยคนอื่นที่ใช้โทรศัพท์แบบคุณและช่วยปรับการตั้งค่า
+The sound is wrong	เสียงผิด
+Sound	เสียง
+What do you hear?	ได้ยินอะไร
+No sound at all	ไม่มีเสียงเลย
+It cuts out or crackles	เสียงขาดๆ หรือแตก
+Some sounds or voices are missing	เสียงหรือเสียงพูดบางส่วนหายไป
+It is late or too slow	เสียงช้าหรือเร็วเกินไป
+Noise or distorted sound	เสียงรบกวนหรือเพี้ยน
+What could be better? (tap all that apply)	อะไรดีกว่านี้ได้ (แตะทุกข้อที่ใช่)
+The sound	เสียง
+The phone gets hot	โทรศัพท์ร้อน
