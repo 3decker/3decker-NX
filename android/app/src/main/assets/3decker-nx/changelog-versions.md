@@ -1,5 +1,39 @@
 # Changelog de 3decker-NX
 
+## 1.9.3 (2026-12-28)
+
+**Resumen:** juegos de PSP (de prueba), la app en indonesio, 3DS con menos trabajo, retoques de imagen opcionales y 76 juegos más para probar.
+
+### Nuevo
+- **PSP, de prueba.** Añade la carpeta de tus juegos en **Todas las consolas** (.iso, .cso, .chd o .pbp). Botones y stick en pantalla, mandos, guardar estados y una imagen más nítida (2x o 4x).
+- Probamos en nuestro teléfono dos juegos caseros gratuitos: 60 fps, uno también a 4x, y guardando estados. No hemos probado juegos comerciales: cuéntanos cuáles van.
+- **La app ya está en indonesio (Bahasa Indonesia).** Lo pediste. La traducción es nuestra, así que se agradecen las correcciones de quienes lo hablan.
+- El equipo puede contestar el comentario que envías con tus estrellas. La respuesta sale dentro de la app.
+- Si el controlador de GPU de tu teléfono no puede dibujar juegos de Switch, la app lo dice antes de que pierdas tiempo preparando uno, y qué puedes hacer.
+
+### Imagen y velocidad
+- **3DS:** el emulador dibuja lo mismo con menos trabajo. En nuestro teléfono, el título de Super Mario 3D Land usó un poco menos de procesador. Tus estados guardados siguen cargando.
+- Una página nueva de **Velocidad** en los ajustes de 3DS, para todos los juegos o para uno solo.
+- **Retoques de imagen:** nitidez, color, zonas oscuras más claras, bordes más suaves y ayuda para el daltonismo.
+- **Texturas lejanas:** el suelo y las paredes se ven nítidos más lejos.
+
+### Consolas portátiles de dos pantallas (en prueba)
+- Botones grandes en la segunda pantalla para las consolas clásicas, PSP y Nintendo 64.
+- Tocar la imagen del GamePad de Wii U debería funcionar en los menús.
+- El sensor de movimiento de un mando de PS4 o PS5 debería funcionar, y hay una opción nueva para apuntar hacia los lados.
+- No tenemos una consola de dos pantallas: por favor, cuéntanos cómo va.
+
+### En prueba
+- **76 juegos más en la lista**, ninguno probado por nosotros. Entre ellos están los primeros que dibujan con OpenGL: Undertale, Katana ZERO, LIMBO, Balatro y Naruto Storm 4.
+- **Versiones más nuevas** de siete juegos que ya estaban.
+- **Persona 3 Reload** (Switch 2): el brillo blanco. Solo este juego hay que prepararlo otra vez para tenerlo.
+- **The Legend of Heroes: Trails into Reverie** y **Switch 2 Welcome Tour:** la preparación que se detenía.
+- **Final Fantasy Tactics:** personajes que parpadean. **Tomodachi Life:** pintura de cara negra. **Zelda: Breath of the Wild en Mali:** la luz de los santuarios.
+- Un mod que choca con el parche de fps de la app ya no cierra el juego.
+
+### Qué hacer al actualizar
+- Instala el APK encima de la versión que tienes. Tus juegos preparados y tus partidas se mantienen, y no hay que preparar nada otra vez.
+
 ## 1.9.2 (2026-12-28)
 
 **Resumen:** la página de cada juego enseña los ajustes que les funcionan a otros, guardar estados en tres juegos más, y mejor uso de las consolas portátiles de dos pantallas.

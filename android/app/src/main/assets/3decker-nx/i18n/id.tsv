@@ -6511,3 +6511,4 @@ Pick another driver (for example Turnip on an Adreno GPU, or PanVK on a Mali one
 The drivers the app can install are not for this GPU, and no other APK is known to draw Switch games on it.	Driver yang bisa dipasang aplikasi bukan untuk GPU ini, dan belum diketahui ada APK lain yang bisa menggambar game Switch di GPU ini.
 This GPU driver cannot draw Switch games	Driver GPU ini tidak bisa menggambar game Switch
 This phone cannot draw Switch games yet	HP ini belum bisa menggambar game Switch
+No shader was found, and {} of the {} this app knows come from files that {} has, the first {}.\nLog: {}	Tidak ada shader yang ditemukan, dan {} dari {} yang dikenal aplikasi ini berasal dari file yang ada di {}; yang pertama {}.\nLog: {}

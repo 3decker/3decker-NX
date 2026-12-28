@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "1.9.3",
-   "date": "-"
+   "date": "2026-12-28"
   },
   {
    "version": "1.9.2",
@@ -3819,7 +3819,7 @@
   {
    "id": "1.9.3-wiiu-tocar-gamepad",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3836,7 +3836,7 @@
   {
    "id": "1.9.3-version-0100d0b01c4f4002",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100D0B01C4F4002"
    ],
@@ -3854,7 +3854,7 @@
   {
    "id": "1.9.3-version-0100a77018ea0000",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100A77018EA0000"
    ],
@@ -3872,7 +3872,7 @@
   {
    "id": "1.9.3-version-01007fb013b10000",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01007FB013B10000"
    ],
@@ -3890,7 +3890,7 @@
   {
    "id": "1.9.3-version-0100606026f12000",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100606026F12000"
    ],
@@ -3908,7 +3908,7 @@
   {
    "id": "1.9.3-version-01004bc0166cc000",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01004BC0166CC000"
    ],
@@ -3926,7 +3926,7 @@
   {
    "id": "1.9.3-version-01004200189f4000",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01004200189F4000"
    ],
@@ -3944,7 +3944,7 @@
   {
    "id": "1.9.3-version-01001c700873e000",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01001C700873E000"
    ],
@@ -3962,7 +3962,7 @@
   {
    "id": "1.9.3-tour-atributos-indexados",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "040057C02159A000"
    ],
@@ -3981,7 +3981,7 @@
   {
    "id": "1.9.3-tomodachi-caras",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010051F0207B2000"
    ],
@@ -3999,7 +3999,7 @@
   {
    "id": "1.9.3-texturas-lejanas",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -4016,7 +4016,7 @@
   {
    "id": "1.9.3-telefono-no-dibuja",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -4033,7 +4033,7 @@
   {
    "id": "1.9.3-segunda-pantalla-botones",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4050,7 +4050,7 @@
   {
    "id": "1.9.3-reverie-shaders",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01008CB0156BC000"
    ],
@@ -4069,7 +4069,7 @@
   {
    "id": "1.9.3-retoques-imagen",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -4086,7 +4086,7 @@
   {
    "id": "1.9.3-respuestas-del-equipo",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4103,7 +4103,7 @@
   {
    "id": "1.9.3-persona3-brillo-blanco",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "040091C0232EE000"
    ],
@@ -4121,7 +4121,7 @@
   {
    "id": "1.9.3-perfiles-opengl",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010080B00AD66000",
     "010029600D56A000",
@@ -4170,7 +4170,7 @@
   {
    "id": "1.9.3-perfiles-192",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010002F001220000",
     "01000A001171A000",
@@ -4256,7 +4256,7 @@
   {
    "id": "1.9.3-opengl-ventana",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010023301E41C000",
     "010070E022546000",
@@ -4280,7 +4280,7 @@
   {
    "id": "1.9.3-movimiento-lateral-thor",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4297,7 +4297,7 @@
   {
    "id": "1.9.3-mod-y-parche-fps",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -4314,7 +4314,7 @@
   {
    "id": "1.9.3-mando-giroscopio-thor",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4331,7 +4331,7 @@
   {
    "id": "1.9.3-mali-santuarios-botw",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01007EF00011E000"
    ],
@@ -4349,7 +4349,7 @@
   {
    "id": "1.9.3-mali-computes-rechazados",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -4366,7 +4366,7 @@
   {
    "id": "1.9.3-ff-tactics-personajes",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010038B015560000"
    ],
@@ -4384,7 +4384,7 @@
   {
    "id": "1.9.3-companeros-pantalla-completa",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4401,7 +4401,7 @@
   {
    "id": "1.9.3-companeros-paginas",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4418,7 +4418,7 @@
   {
    "id": "1.9.3-app-psp",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4435,7 +4435,7 @@
   {
    "id": "1.9.3-app-indonesio",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4452,7 +4452,7 @@
   {
    "id": "1.9.3-actualizacion-mismos-shaders",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4469,7 +4469,7 @@
   {
    "id": "1.9.3-3ds-velocidad",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -4486,7 +4486,7 @@
   {
    "id": "1.9.3-3ds-pagina-velocidad",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
