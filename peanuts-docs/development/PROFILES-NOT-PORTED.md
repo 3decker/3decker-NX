@@ -297,7 +297,7 @@ Versions seen and not taken: Xenoblade Chronicles 2 3.0.1 and Mario Kart World 1
 
 ## 1.9.2 (2026-12-27)
 
-The 420 title IDs and 21 newer versions found by a comparison of every branch, fork and open pull request of the other projects. Taken with `import_profile.py`, all untested here: 55 games and a newer
+The 420 title IDs and 21 newer versions found by a comparison of every branch, fork and open pull request of the other projects. Taken with `import_profile.py`, all untested here: 53 games and a newer
 version of 7 we had (Alba, Crisis Core, Dragon Quest Monsters, Factorio, Final Fantasy Resonance, GOD EATER 3 and METAL GEAR SOLID 4). The importer now also reads nx2android's `nxnative/` folder and forks.
 Games already explained above are not repeated. Spyro, Sonic, World War Z and Sniper Elite 4 were left to other work.
 
@@ -339,3 +339,5 @@ New games left out, by what each needs:
 - Its shader table names asset folders the publish check reads as private data (`Users/...`), and the table cannot be edited (1): Azur Lane: Crosswave (`010065D012FA0000`).
 - Its author's runs never worked (1): Hellboy Web of Wyrd (`010066A019BAA000`).
 - Its kit leaves `shader_map.tsv` out (1): Pummel Party (`01007BA01B9B2000`).
+- Its profile has shader facts and pairs and no `shader_map.tsv`, which Prepare needs (1): Resident Evil Revelations 2 (`010095300212A000`).
+- Its `game.tsv` names no build (1): Infernax (`01007E401190C000`).
