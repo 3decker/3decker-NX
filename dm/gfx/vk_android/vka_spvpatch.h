@@ -12,6 +12,8 @@ uint32_t *vka_spv_vin_retype(const uint32_t *w, size_t nw, uint32_t umask, uint3
 uint32_t *vka_spv_subgroup_single(const uint32_t *w, size_t nw, size_t *out_nw, int *changed, char *err, size_t errn);
 // 1 when module w (nw words) decorates BuiltIn SubgroupId or NumSubgroups: it addresses whole subgroups, which vka_spv_subgroup_single leaves as the device has them
 int vka_spv_subgroup_rows(const uint32_t *w, size_t nw);
+// 3DECKER-NX: 0 when module w has no workgroup memory variable (a compute program that declares shared memory and never reaches it)
+int vka_spv_workgroup_used(const uint32_t *w, size_t nw);
 // A geometry shader's memory writes, counted (the return; -1 with err on failure) and, with out and a count above 0, the module with each of them made only by the run of
 // the shader that first claims its primitive in the storage buffer at set 0 binding (zeroed for each draw, a word per primitive), malloc'd (*out_nw words): vka_spvpatch.c
 int vka_spv_gs_claim(const uint32_t *w, size_t nw, uint32_t binding, uint32_t **out, size_t *out_nw, char *err, size_t errn);

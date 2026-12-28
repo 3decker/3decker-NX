@@ -714,6 +714,7 @@ void vka_shader_pfb_hook(void);               // vka_dev.c, once the device's fu
 void vka_shader_i64_hook(void);               // vka_dev.c, before vka_shader_pfb_hook: on a device without shaderInt64, physical pointers made without 64-bit integers (vka_spv_i64_ptr)
 VkShaderModule vka_shader_pfb_pick(VkShaderModule m, int a2c, int alpha_func);   // a pixel module given early tests, or its twin without them for a pipeline that needs late ones
 uint32_t vka_shader_sg_pin(int stage);              // DMSH_VK_STAGE_*: the subgroup size its subgroup shaders' pipelines require (vka_shader.c sg_plan), 0 = none
+uint32_t vka_shader_cs_shared(vka_shader *s, uint32_t max);   // 3DECKER-NX: the shared memory a compute shader takes: its record's, or 0 when that is over max and its module never reaches any
 VkShaderModule vka_shader_cs_module(vka_shader *s);  // a compute shader's module: its DMSH_VK_MOD_SHUFFLE_LDS one where the device takes it (vka_shader.c shuffle_plan) and the shader does not run as one-invocation subgroups, else the base
 VkShaderModule vka_shader_spec_module(vka_shader *s, int gl);   // a task / mesh module with its specialization constants folded (GL depth = gl), VK_NULL_HANDLE = not needed
 int vka_shader_img_ok(vka_shader *s, uint64_t umask, uint64_t smask);   // 1 = vka_shader_img_module has a module for these masks (asked without holding one)

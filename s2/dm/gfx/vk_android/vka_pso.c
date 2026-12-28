@@ -3228,9 +3228,9 @@ static cs_result cs_create(VkPipelineCache cache, VkPipelineCreateFlags flags, v
     return out;
 }
 static int ps_load_cs(vka_shader *cs, const vka_layout *lay, int prewarm, cs_result *out);
-static int cs_shared_over(const vka_shader *cs) {
+static int cs_shared_over(vka_shader *cs) {
     uint32_t max = V.props.limits.maxComputeSharedMemorySize;
-    return max && cs->e->shared > max && !VKA_ENV("DM_VK_CS_SHARED_OVER", 0);
+    return max && vka_shader_cs_shared(cs, max) > max && !VKA_ENV("DM_VK_CS_SHARED_OVER", 0);
 }
 static VkPipeline cs_obtain(vka_shader *cs, const vka_layout *lay, int prewarm, int *made, uint64_t umask, uint64_t smask, int frame) {
     *made = 0; vka_pso_wait = 0;
@@ -3258,7 +3258,7 @@ static VkPipeline cs_obtain(vka_shader *cs, const vka_layout *lay, int prewarm, 
     if (async) {
         pc_open();
         uint32_t smax = V.props.limits.maxComputeSharedMemorySize;
-        if (V.cache_ctl && !(smax && cs->e->shared > smax)) {   // the cache-only try (one over the shared memory limit: cs_build says why it is not made)
+        if (V.cache_ctl && !(smax && vka_shader_cs_shared(cs, smax) > smax)) {   // the cache-only try (one over the shared memory limit: cs_build says why it is not made)
             uint64_t t0 = now_ns();
             cs_result probe = cs_create(g_pc, VK_PIPELINE_CREATE_FAIL_ON_PIPELINE_COMPILE_REQUIRED_BIT, cs, lay, umask, smask, 0);
             VkPipeline p = probe.p; uint64_t dns = now_ns() - t0;
@@ -3291,7 +3291,7 @@ static int cs_cached(vka_shader *cs, const vka_layout *lay, uint64_t umask, uint
     if (have) return 1;
     if ((umask | smask) && !vka_shader_img_ok(cs, umask, smask)) return 1;   // (a retyped module that cannot be made: nothing to make, as cs_obtain answers)
     uint32_t smax = V.props.limits.maxComputeSharedMemorySize;
-    if (smax && cs->e->shared > smax) return 0;   // (cs_build's to refuse, with its line)
+    if (smax && vka_shader_cs_shared(cs, smax) > smax) return 0;   // (cs_build's to refuse, with its line)
     pc_open();
     uint64_t t0 = now_ns();
     cs_result probe = cs_create(g_pc, VK_PIPELINE_CREATE_FAIL_ON_PIPELINE_COMPILE_REQUIRED_BIT, cs, lay, umask, smask, 0);

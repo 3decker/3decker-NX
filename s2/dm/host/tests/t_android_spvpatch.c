@@ -291,6 +291,12 @@ int main(void) {
     }
     CHECK(!vka_spv_vin_retype(SPV_TRI_VERT, n, 4, 0, &on, err, sizeof err), "a location the module does not read is refused");
     CHECK(!vka_spv_vin_retype(SPV_TRI_VERT, n, 1, 1, &on, err, sizeof err), "a location both uint and int is refused");
+    {   // vka_spv_workgroup_used (3DECKER-NX): a module variable in the Workgroup storage class (4); one it cannot read counts as using it
+        uint32_t m[] = {0x07230203, 0x00010300, 0, 8, 0, 2u << 16 | 17, 1, 4u << 16 | 59, 5, 6, 12, 4u << 16 | 59, 5, 7, 4};   // OpCapability Shader; OpVariable StorageBuffer / Workgroup
+        CHECK(vka_spv_workgroup_used(m, sizeof m / 4), "a workgroup variable found");
+        m[14] = 12; CHECK(!vka_spv_workgroup_used(m, sizeof m / 4), "storage buffers only: none");
+        m[14] = 4; m[11] = 0; CHECK(vka_spv_workgroup_used(m, sizeof m / 4), "a module that cannot be read counts as using it");
+    }
     {   // vka_spv_subgroup_rows: a module decorating BuiltIn SubgroupId (40) or NumSubgroups (38) addresses whole subgroups; SubgroupLocalInvocationId (41) alone does not
         uint32_t m[] = {0x07230203, 0x00010300, 0, 8, 0, 2u << 16 | 17, 1, 4u << 16 | 71, 5, 11, 41, 4u << 16 | 71, 6, 11, 40};   // OpCapability Shader; OpDecorate %5/%6 BuiltIn
         CHECK(vka_spv_subgroup_rows(m, sizeof m / 4), "SubgroupId found");

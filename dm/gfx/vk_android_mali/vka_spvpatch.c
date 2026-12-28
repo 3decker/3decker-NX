@@ -202,6 +202,19 @@ int vka_spv_subgroup_rows(const uint32_t *w, size_t nw) {
     }
     return 0;
 }
+// 3DECKER-NX: 1 when module w (nw words) has a workgroup memory variable, or cannot be read (it is then taken as one that has); 0 when it has none
+int vka_spv_workgroup_used(const uint32_t *w, size_t nw) {
+    enum { OpVar = 59, SCWorkgroup = 4 };
+    if (nw < 5 || w[0] != 0x07230203) return 1;
+    for (size_t i = 5; i < nw;) {
+        uint32_t op = w[i] & 0xffff, len = w[i] >> 16;
+        if (!len || i + len > nw) return 1;
+        if (op == OpVar && len >= 4 && w[i + 3] == SCWorkgroup) return 1;
+        if (op == OpFunction) return 0;   // module variables come before the functions
+        i += len;
+    }
+    return 0;
+}
 // 3DECKER-NX: zeroed not NULL (vka_spv_subgroup_single_zero, from MaliPeanutGPT issue #40, MIT): a 32-bit shuffle whose index, XOR mask or delta is not 0 names a lane that is not
 // there and reads 0, not the lane's own value; *zeroed counts them. The translator writes a Maxwell warp sum as v += shuffle(v, 16), then 8, 4, 2 and 1: with its own value
 // each time, one lane's sum is 32 times too large (The Witcher 3's exposure histogram on a Mali-G720). 0 is right for sums and ORs and wrong for minimum and AND: per shader only

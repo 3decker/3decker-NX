@@ -109,6 +109,18 @@ static int cs_variant(const vka_shader *s) {
     if (fresh) VLOG("shader %016llx: the base module (one-invocation subgroups; DM_VK_ONE_LANE_BASE)", (unsigned long long)s->key);
     return DMSH_VK_MOD_BASE;
 }
+// 3DECKER-NX: the record keeps the size the program declares. One over the device's limit that uses it had it moved to a storage buffer by the translator, so what is
+// still over may only declare it (Marvel Ultimate Alliance 3's 32832 bytes, #3136): its module has no workgroup variable and takes none. Read only for those over max
+static uint32_t *lib_words(const vka_shlib *L, const dmsh_vk_entry *e, const dmsh_vk_module *m, size_t *nb, char *err, size_t errn);
+uint32_t vka_shader_cs_shared(vka_shader *s, uint32_t max) {
+    if (!max || s->e->shared <= max) return s->e->shared;
+    char err[256]; const dmsh_vk_module *m = vka_shlib_module(s->lib, s->e, DMSH_VK_MOD_BASE);
+    size_t nb = 0; uint32_t *w = m ? lib_words(s->lib, s->e, m, &nb, err, sizeof err) : NULL;
+    int used = w ? vka_spv_workgroup_used(w, nb / 4) : 1; free(w);
+    if (used) return s->e->shared;
+    static _Atomic int n; if (atomic_fetch_add(&n, 1) < 4) VLOG("compute program %016llx declares %u bytes of shared memory and uses none: made", (unsigned long long)s->key, s->e->shared);
+    return 0;
+}
 VkShaderModule vka_shader_cs_module(vka_shader *s) {
     VkShaderModule m = cs_variant(s) == DMSH_VK_MOD_SHUFFLE_LDS ? vka_shader_module(s, DMSH_VK_MOD_SHUFFLE_LDS) : VK_NULL_HANDLE;
     return m ? m : vka_shader_module(s, DMSH_VK_MOD_BASE);   // (that module not made: logged by vka_shader_module; the base one) PEANUTS: through vka_shader_module (vka_shader_drop_modules)

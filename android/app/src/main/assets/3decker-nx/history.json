@@ -4475,6 +4475,28 @@
    }
   },
   {
+   "id": "2.0.0-efectos-memoria-declarada",
+   "version": "2.0.0",
+   "date": "-",
+   "games": [
+    "010060700AC50000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al motor le faltaban algunos efectos en chips Adreno: descartaba programas del juego que piden más memoria de la que da el chip aunque no la usen. Ahora lo comprueba antes. No es seguro que evite el cierre del reporte, y no lo hemos probado con el juego.",
+    "pt": "O motor deixava de fora alguns efeitos em chips Adreno: descartava programas do jogo que pedem mais memória do que o chip oferece mesmo sem usá-la. Agora ele verifica antes. Não é certo que evite o fechamento do relato, e não testamos com o jogo.",
+    "en": "The engine left out some effects on Adreno chips: it dropped game programs that ask for more memory than the chip gives even when they do not use it. It now checks first. It may not stop the crash in the report, and we have not tested it with the game."
+   },
+   "area": "app",
+   "reports": [
+    3136
+   ]
+  },
+  {
    "id": "2.0.0-candados-en-orden",
    "version": "2.0.0",
    "date": "-",

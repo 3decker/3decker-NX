@@ -201,6 +201,19 @@ int vka_spv_subgroup_rows(const uint32_t *w, size_t nw) {
     }
     return 0;
 }
+// 3DECKER-NX: 1 when module w (nw words) has a workgroup memory variable, or cannot be read (it is then taken as one that has); 0 when it has none
+int vka_spv_workgroup_used(const uint32_t *w, size_t nw) {
+    enum { OpVar = 59, SCWorkgroup = 4 };
+    if (nw < 5 || w[0] != 0x07230203) return 1;
+    for (size_t i = 5; i < nw;) {
+        uint32_t op = w[i] & 0xffff, len = w[i] >> 16;
+        if (!len || i + len > nw) return 1;
+        if (op == OpVar && len >= 4 && w[i + 3] == SCWorkgroup) return 1;
+        if (op == OpFunction) return 0;   // module variables come before the functions
+        i += len;
+    }
+    return 0;
+}
 uint32_t *vka_spv_subgroup_single(const uint32_t *w, size_t nw, size_t *out_nw, int *changed, char *err, size_t errn) {
 #define FAIL(...) do { snprintf(err, errn, __VA_ARGS__); goto fail; } while (0)
     enum { CapOp = 17, CapGroupNonUniform = 61, CapGroupNonUniformQuad = 68, SGSubgroupMaxSize = 37, SGSubgroupId = 40 };   // PEANUTS
