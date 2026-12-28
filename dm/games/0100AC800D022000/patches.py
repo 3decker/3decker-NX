@@ -184,14 +184,9 @@ def _locate_unreal_movie_end_marker(module):
         base_rn = (site_word >> 5) & 31
         if scratch_reg > 17 or scratch_reg == base_rn or scratch_reg == ts_out_reg:
             continue
-        md = getattr(module, 'md', None)
-        if md is None:
-            from capstone import CS_ARCH_ARM64, CS_MODE_ARM, Cs
-            md = Cs(CS_ARCH_ARM64, CS_MODE_ARM)
-            md.detail = True
         enq_bytes = struct.pack('<' + 'I' * len(eseq), *eseq)
         dead = False
-        for op in md.disasm(enq_bytes, enq_addr):
+        for op in module.md.disasm(enq_bytes, enq_addr):
             if op.mnemonic == 'bl':
                 dead = True
                 break

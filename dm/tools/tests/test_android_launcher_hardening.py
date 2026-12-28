@@ -28,10 +28,12 @@ class PinLoop(unittest.TestCase):
 
     def test_no_placement_while_stopped(self):
         tick = body(self.g, 'private void pinTick()', 'private void pinStart()')
-        self.assertLess(tick.index('if (!asked && stopped) return;'), tick.index('cpuGroup()'))
+        saver, rest = tick.split('boolean asked =')   # Saver's own loop comes first, and stops there too
+        self.assertLess(saver.index('if (stopped) return;'), saver.index('cpuGroup()'))
+        self.assertLess(rest.index('if (!asked && stopped) return;'), rest.index('cpuGroup()'))
 
     def test_the_loop_starts_again_at_on_start_and_undoes_a_placement(self):
-        self.assertIn('|| !topResumed || pinnedAway || pinnedSeparateMain) ui.postDelayed(pinRun, 2000);', body(self.g, 'private void pinStart()', '\n    }\n'))   # PEANUTS: || pinnedSeparateMain (#969)
+        self.assertIn('|| !topResumed || pinnedAway || pinnedSeparateMain || pinnedSaver) ui.postDelayed(pinRun, 2000);', body(self.g, 'private void pinStart()', '\n    }\n'))   # PEANUTS: || pinnedSeparateMain (#969); || pinnedSaver: Saver's placement
         start = body(self.g, 'protected void onStart()', '\n    }\n')
         self.assertLess(start.index('if (!started) return;'), start.index('pinStart();'))
         self.assertLess(start.index('stopped = false;'), start.index('pinStart();'))
