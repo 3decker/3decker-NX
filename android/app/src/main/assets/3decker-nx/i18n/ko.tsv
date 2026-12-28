@@ -4044,6 +4044,256 @@ Deleted: the app's copy of this driver.\n\nKept: the zip you installed it from, 
 Install {}?	{}을(를) 설치할까요?
 It is made for {}. This phone's GPU is {}, so games may not start with it. You can pick System again at any time.	{}용으로 만든 드라이버예요. 이 휴대폰의 GPU는 {}이라 게임이 시작되지 않을 수 있어요. 언제든 시스템을 다시 선택할 수 있어요.
 Not made for this phone's {}	이 휴대폰의 {}용이 아님
+Recommended for this phone.	이 휴대폰에 권장.
+System is the phone's own driver. A custom one can make a game run faster or look right, and another game worse. Your choice applies to this game on its next start.	시스템은 휴대폰 자체 드라이버예요. 커스텀 드라이버는 어떤 게임은 더 빠르거나 제대로 보이게 하고, 다른 게임은 더 나빠지게 할 수 있어요. 선택한 드라이버는 다음 실행부터 이 게임에 적용돼요.
+The releases did not load: {}. Check the connection and try again.	릴리스를 불러오지 못했어요: {}. 연결을 확인하고 다시 시도하세요.
+On Adreno {} no driver wins every game: the phone's own driver works with most, and Turnip for Adreno 8xx is still young (on the 830 it needs its sysmem mode).	Adreno {}에서는 모든 게임에서 가장 좋은 드라이버가 없어요: 대부분은 휴대폰 자체 드라이버로 작동하고, Adreno 8xx용 Turnip은 아직 초기 단계예요(830에서는 sysmem 모드가 필요해요).
+Turnip runs the most games on Adreno {}; Qualcomm's own 7xx drivers get some dynamic state wrong. This app is tested on an Adreno 750 with Turnip 27.0.0-R2.	Adreno {}에서는 Turnip이 가장 많은 게임을 실행해요. Qualcomm 자체 7xx 드라이버는 일부 동적 상태를 잘못 처리해요. 이 앱은 Adreno 750에서 Turnip 27.0.0-R2로 테스트해요.
+{}: no .zip assets in its releases	{}: 릴리스에 .zip 파일이 없어요
+GitHub's answer could not be read: {}	GitHub의 응답을 읽을 수 없었어요: {}
+Reading the releases of {}…	{}의 릴리스 읽는 중…
+{} (add-on {})	{}(추가 콘텐츠 {})
+{} (direct), a build this app supports	{}(직접), 앱이 지원하는 빌드
+a build this app supports	앱이 지원하는 빌드
+Missing source file(s) referenced by {}/{}: {}	{}/{}에서 참조하는 원본 파일이 없어요: {}
+No DLC	DLC 없음
+no game code of its own	자체 게임 코드 없음
+Rename {} so that its name ends in .nup or .nsp in lower case. The app and the game read only those names.	{}의 이름을 소문자 .nup이나 .nsp로 끝나게 바꾸세요. 앱과 게임은 그 이름만 읽어요.
+The app cannot find a game in {}. Pick the folder that holds a folder named base or updates.	앱이 {}에서 게임을 찾지 못해요. base나 updates라는 폴더가 들어 있는 폴더를 선택하세요.
+The app cannot open {}. Pick it again, or copy it to the phone's storage and pick it there.	앱이 {}을(를) 열 수 없어요. 다시 선택하거나 휴대폰 저장 공간에 복사해 거기서 선택하세요.
+The app cannot read {}. Check that All files access is on for the app.	앱이 {}을(를) 읽을 수 없어요. 앱의 '모든 파일 액세스'가 켜져 있는지 확인하세요.
+The app cannot read the folder {}. Check that All files access is on for the app.	앱이 폴더 {}을(를) 읽을 수 없어요. 앱의 '모든 파일 액세스'가 켜져 있는지 확인하세요.
+The game files hold {}.\n{}	게임 파일에 {}이(가) 있어요.\n{}
+There is no game code in {}. Make it again from the game and its update.	{}에 게임 코드가 없어요. 게임과 업데이트로 다시 만드세요.
+These game files hold {} this app has not been tested with. It is tested with {}. Dump that version, or use Try anyway, but the game may not start or may crash.	이 게임 파일에는 앱에서 테스트하지 않은 {}이(가) 있어요. 테스트한 것은 {}이에요. 그 버전을 덤프하거나 '그래도 시도'를 쓰세요. 다만 게임이 시작되지 않거나 충돌할 수 있어요.
+version {}, {}	버전 {}, {}
+version {}, {}, a build this app supports	버전 {}, {}, 앱이 지원하는 빌드
+version {}, a build this app supports	버전 {}, 앱이 지원하는 빌드
+version {}, a build this app supports, a whole game (packed from an update dump)	버전 {}, 앱이 지원하는 빌드, 온전한 게임(업데이트 덤프로 패킹)
+version {}, a whole game (packed from an update dump)	버전 {}, 온전한 게임(업데이트 덤프로 패킹)
+No app can open {}	{}을(를) 열 수 있는 앱이 없어요
+Add {}'s game file to your game folder, then import the pack from its sheet.	게임 폴더에 {}의 게임 파일을 추가한 뒤, 해당 게임 화면에서 팩을 가져오세요.
+An export or import of {}'s pack is still working.	{}의 팩 내보내기나 가져오기가 아직 진행 중이에요.
+Another copy of {} in your list plays from this pack folder. Import the pack on that game's page, on its Storage tab.	목록의 {} 다른 사본이 이 팩 폴더로 플레이해요. 그 게임 페이지의 '저장 공간' 탭에서 팩을 가져오세요.
+Choose {} under Update, then import the pack again.	'업데이트'에서 {}을(를) 선택한 뒤 팩을 다시 가져오세요.
+Import a pack made from {}, or add the file of {} to your update folder.	{}(으)로 만든 팩을 가져오거나, {}의 파일을 업데이트 폴더에 추가하세요.
+Import a pack made from {}.	{}(으)로 만든 팩을 가져오세요.
+Import it from {}'s sheet.	{}의 게임 화면에서 가져오세요.
+Import it on {}'s page, on its Storage tab.	{}의 페이지, '저장 공간' 탭에서 가져오세요.
+It fits {}'s game file and has this app's shaders: ready to play.	{}의 게임 파일에 맞고 이 앱의 셰이더가 있어요: 플레이할 수 있어요.
+It fits {}'s game file. Its shaders are of an older version: the game plays with them while the app updates them, as after an app update.	{}의 게임 파일에 맞아요. 셰이더가 이전 버전이라, 앱 업데이트 후처럼 앱이 업데이트하는 동안 그 셰이더로 플레이해요.
+That pack is for {}, not {}. {}	그 팩은 {}용이며 {}용이 아니에요. {}
+That pack is for a game this app version does not include ({}), not {}.	그 팩은 이 앱 버전에 없는 게임({})용이며 {}용이 아니에요.
+That pack was made from {} of {}, and Build uses {} here. {}	그 팩은 {}({})(으)로 만들었는데, 여기서 '빌드'는 {}을(를) 써요. {}
+The new pack of {} could not be put in place, and the pack that was there could not be put back: it is kept under the name in Details. Import the pack again, or give that folder its name back.	{}의 새 팩을 넣지 못했고 원래 팩도 되돌리지 못했어요: '세부 정보'의 이름으로 보관돼 있어요. 팩을 다시 가져오거나 그 폴더 이름을 되돌리세요.
+The pack is in {}'s pack folder. Build uses what fits of it.	팩이 {}의 팩 폴더에 있어요. '빌드'는 맞는 것만 사용해요.
+The pack needs {} free, and its folder's storage has {}.	팩에는 {}의 여유 공간이 필요한데, 폴더 저장 공간에는 {}이(가) 있어요.
+The app needs All files access to read {}. Allow it, then come back.	{}을(를) 읽으려면 앱에 '모든 파일 액세스'가 필요해요. 허용한 뒤 돌아오세요.
+{} Its card on Home has "Fix the saves folder", which puts its save back first. {}	{} 홈의 카드에 '세이브 폴더 고치기'가 있어 먼저 세이브를 되돌려요. {}
+A game's save folder is gone	게임의 세이브 폴더가 없어졌어요
+Each game's save is copied back into the app's storage and plays from there. A game with a different save in each place asks which one to keep. The saves in {} stay as they are: nothing is deleted.	각 게임의 세이브를 앱 저장 공간으로 다시 복사해 거기서 플레이해요. 두 곳의 세이브가 다른 게임은 어느 것을 남길지 물어봐요. {}의 세이브는 그대로 남아요: 아무것도 삭제하지 않아요.
+The app removes the files it wrote in {}, so frontends no longer list these games after their next rescan. Your games, builds and saves stay.	앱이 {}에 쓴 파일을 삭제해서, 다음 재검색 뒤 프런트엔드에 이 게임들이 더 이상 나오지 않아요. 게임, 빌드, 세이브는 남아요.
+The saves in {} cannot be read now, so none is copied back. Each game then plays its copy in the app's storage, which may be older, or a new empty save. Nothing is deleted: once the folder is back, set it again, and each game with two different saves is asked about.	지금은 {}의 세이브를 읽을 수 없어 아무것도 다시 복사하지 않아요. 게임은 앱 저장 공간의 사본(더 오래됐을 수 있음)이나 새 빈 세이브로 플레이해요. 아무것도 삭제하지 않아요: 폴더가 돌아오면 다시 지정하세요. 서로 다른 세이브가 있는 게임은 물어봐요.
+Build folder: {}\nShaders: v-{}	빌드 폴더: {}\n셰이더: v-{}
+Not a pack folder: {}	팩 폴더가 아니에요: {}
+Or play the app's own copy, saved {}, from before the saves folder was set or last turned off: it is copied into the saves folder, and the game plays it from there. The copy in the app stays as it is.	또는 세이브 폴더를 지정하거나 마지막으로 끄기 전의 앱 사본({} 저장)으로 플레이하세요: 세이브 폴더로 복사해 거기서 플레이해요. 앱 안의 사본은 그대로예요.
+Pick the folder for {}'s save	{}의 세이브 폴더 선택
+That pack is for {}, not {} ({}).	그 팩은 {}용이며 {}({})용이 아니에요.
+The copy failed ({}); the save folder was not changed.	복사에 실패했어요({}). 세이브 폴더는 바뀌지 않았어요.
+The folder you picked is empty. Your current save is in {}.\n\nCopy it into {}? The current folder stays as it is: nothing is deleted.	선택한 폴더가 비어 있어요. 현재 세이브는 {}에 있어요.\n\n{}에 복사할까요? 현재 폴더는 그대로 남으며 아무것도 삭제하지 않아요.
+Could not add {} to the folder. Check that it can be written to, or pick another one.	폴더에 {}을(를) 추가할 수 없었어요. 쓸 수 있는 폴더인지 확인하거나 다른 폴더를 선택하세요.
+Turn on All files access for {}, then start the game again.	{}에 '모든 파일 액세스'를 켠 뒤 게임을 다시 시작하세요.
+{} (start-up check)	{}(시작 점검)
+{} {} (start-up check)	{} {}(시작 점검)
+{} is running	{} 실행 중
+{}: checking this phone's GPU…	{}: 이 휴대폰의 GPU 확인 중…
+{}: starting. Log: {}	{}: 시작 중. 로그: {}
+Cannot start {}	{}을(를) 시작할 수 없어요
+Environment lines {}	환경 변수 줄 {}
+Not ready for this game	이 게임은 아직 준비 안 됨
+Start anyway (black screen)	그래도 시작(검은 화면)
+Stop it first (the in-game panel › Stop the game), then start {}. One game runs at a time.	먼저 중지(게임 내 패널 › 게임 종료)한 뒤 {}을(를) 시작하세요. 한 번에 한 게임만 실행돼요.
+Your save could not be backed up before the first start after an update or a pack change: {}	업데이트나 팩 변경 후 첫 시작 전에 세이브를 백업할 수 없었어요: {}
+Your save could not be copied into {} ({}). This start plays it where it is, {}.	세이브를 {}에 복사할 수 없었어요({}). 이번 시작은 원래 위치 {}에서 플레이해요.
+Your save was copied into {} ({}). The old folder {} is kept as it was.	세이브를 {}에 복사했어요({}). 이전 폴더 {}은(는) 그대로 남아요.
+Needs {} GB of memory	메모리 {} GB 필요
+Runs best with {} GB of memory or more	메모리 {} GB 이상에서 가장 잘 실행
+Add the mod in the game's Mods & Cheats, the build kit makes it run.	게임의 'MOD 및 치트'에서 MOD를 추가하면 빌드 키트가 실행되게 해요.
+Dump update {} (title ID {}) and add it, then build again.	업데이트 {}(타이틀 ID {})을(를) 덤프해 추가한 뒤 다시 빌드하세요.
+Show {} older versions	이전 버전 {}개 보기
+Title ID {} copied.	타이틀 ID {}을(를) 복사했어요.
+Up to {} fps	최대 {} fps
+Copying {}: {} of {} GiB ({} %)\n{}\n\nKeep the app open. The copy goes to the app's own storage, so it needs no All files access.	{} 복사 중: {} / {} GiB({} %)\n{}\n\n앱을 열어 두세요. 사본은 앱 자체 저장 공간에 저장되므로 '모든 파일 액세스'가 필요 없어요.
+What's new in the build kit. {}	빌드 키트의 새로운 점. {}
+What's new in the build kit. {}. {}	빌드 키트의 새로운 점. {}. {}
+No banner for this game in your frontend yet.	프런트엔드에 이 게임의 배너가 아직 없어요.
+No cover for this game in your frontend yet.	프런트엔드에 이 게임의 표지가 아직 없어요.
+{} · needs Prepare again	{} · '다시 준비' 필요
+{} Recommended puts them back.	{} '권장 설정'으로 되돌려요.
+A short pop-in, not a stutter	끊김이 아니라 잠깐 늦게 나타남
+Advanced (for testers)\nwindow and 3D scene set apart	고급(테스터용)\n창과 3D 장면 따로 설정
+Between {} and 100% of the window	창의 {}에서 100% 사이
+Default (this game's: {} fps)	기본값(이 게임: {} fps)
+Default (this game's: {})	기본값(이 게임: {})
+Hide Advanced	고급 숨기기
+Show Advanced, {} settings	고급 보기, 설정 {}개
+Turned on by {}	{}(으)로 켜짐
+Zoom to fill{}	확대해서 채우기{}
+Added by you: {}	직접 추가함: {}
+Build with update {}	업데이트 {}(으)로 빌드
+Builds the game from this plaintext NSP as it is, with no copy. Keep the file where it is. It goes on in the background and with the screens off.	이 평문 NSP에서 사본 없이 그대로 게임을 빌드해요. 파일은 그 자리에 두세요. 백그라운드에서, 화면이 꺼져도 계속돼요.
+Choose a DLC file (.nsp, .nsz, .xci or .xcz). Unsupported file: {}	DLC 파일(.nsp, .nsz, .xci, .xcz)을 선택하세요. 지원하지 않는 파일: {}
+DLC that goes in	포함할 DLC
+How long builds of this size took on this device, step by step. The shader step takes the most: a game's shaders are made for this phone. It goes on with the screens off.	이 기기에서 이 크기의 빌드가 걸린 시간을 단계별로 보여줘요. 셰이더 단계가 가장 오래 걸려요: 게임의 셰이더는 이 휴대폰용으로 만들어요. 화면이 꺼져도 계속돼요.
+It builds after {}. Remove from queue takes it out; its files do not change.	{} 다음에 빌드해요. '대기열에서 제거'로 빼며, 파일은 바뀌지 않아요.
+It builds after {}. The files chosen here go into its build.	{} 다음에 빌드해요. 여기서 선택한 파일이 빌드에 들어가요.
+It builds when the games before it are done. Remove from queue takes it out; its files do not change.	앞의 게임이 끝나면 빌드해요. '대기열에서 제거'로 빼며, 파일은 바뀌지 않아요.
+It builds when the games before it are done. The files chosen here go into its build.	앞의 게임이 끝나면 빌드해요. 여기서 선택한 파일이 빌드에 들어가요.
+Keeps its place{}, with the files chosen here	순번 유지{}, 여기서 선택한 파일 포함
+Made from your game files before	게임 파일로 이전에 만듦
+Makes again what no longer fits this app version, and updates the dual-screen companion. It keeps the game's .nup and is quick when little changed.	이 앱 버전에 더 이상 맞지 않는 것을 다시 만들고 두 화면 컴패니언을 업데이트해요. 게임의 .nup은 유지하며, 바뀐 것이 적으면 빨라요.
+Makes again what no longer fits this app version, and updates the dual-screen companion. It reads your original NSP/XCI files directly, no .nup copy, and is quick when little changed.	이 앱 버전에 더 이상 맞지 않는 것을 다시 만들고 두 화면 컴패니언을 업데이트해요. 원본 NSP/XCI 파일을 .nup 사본 없이 바로 읽으며, 바뀐 것이 적으면 빨라요.
+Makes again what no longer fits this app version, and updates the dual-screen companion. It reads your original NSP/XCI files directly, no .nup copy, and is quick when little changed. It holds other games too, which need a .nup: Rebuild makes one from your files first ({}) and removes the direct folder once the build is ready.	이 앱 버전에 더 이상 맞지 않는 것을 다시 만들고 두 화면 컴패니언을 업데이트해요. 원본 NSP/XCI 파일을 .nup 사본 없이 바로 읽으며, 바뀐 것이 적으면 빨라요. 다른 게임도 들어 있어 .nup이 필요해요: '다시 빌드'가 먼저 파일로 하나를 만들고({}), 빌드가 준비되면 직접 읽기 폴더를 삭제해요.
+Makes again what no longer fits this app version, and updates the dual-screen companion. It reads your original NSP/XCI files directly, no .nup copy, and is quick when little changed. The update or DLC chosen here needs a .nup: Rebuild makes one from your files first and removes the direct folder once the build is ready.	이 앱 버전에 더 이상 맞지 않는 것을 다시 만들고 두 화면 컴패니언을 업데이트해요. 원본 NSP/XCI 파일을 .nup 사본 없이 바로 읽으며, 바뀐 것이 적으면 빨라요. 여기서 고른 업데이트나 DLC는 .nup이 필요해요: '다시 빌드'가 먼저 파일로 하나를 만들고, 빌드가 준비되면 직접 읽기 폴더를 삭제해요.
+Makes again what no longer fits this app version, and updates the dual-screen companion. It uses your original NSP and is quick when little changed.	이 앱 버전에 더 이상 맞지 않는 것을 다시 만들고 두 화면 컴패니언을 업데이트해요. 원본 NSP를 쓰며, 바뀐 것이 적으면 빨라요.
+Makes again what no longer fits this app version, and updates the dual-screen companion. Play keeps working with the build it has until the new one is done.	이 앱 버전에 더 이상 맞지 않는 것을 다시 만들고 두 화면 컴패니언을 업데이트해요. 새 빌드가 끝날 때까지 '플레이'는 지금 빌드로 계속 작동해요.
+No DLC goes in, as you chose. Add picks a DLC file yourself.	선택한 대로 DLC를 넣지 않아요. '추가'로 DLC 파일을 직접 고르세요.
+No DLC goes in, as you chose. Choose leaves one out or adds a file.	선택한 대로 DLC를 넣지 않아요. '선택'에서 빼거나 파일을 추가하세요.
+No DLC goes in, as you chose. Left out: {}. Add picks a DLC file yourself.	선택한 대로 DLC를 넣지 않아요. 제외: {}. '추가'로 DLC 파일을 직접 고르세요.
+No DLC goes in, as you chose. Left out: {}. Choose leaves one out or adds a file.	선택한 대로 DLC를 넣지 않아요. 제외: {}. '선택'에서 빼거나 파일을 추가하세요.
+No DLC was found for this game. Add picks a DLC file yourself.	이 게임의 DLC를 찾지 못했어요. '추가'로 DLC 파일을 직접 고르세요.
+No DLC was found for this game. Choose leaves one out or adds a file.	이 게임의 DLC를 찾지 못했어요. '선택'에서 빼거나 파일을 추가하세요.
+No DLC was found for this game. Left out: {}. Add picks a DLC file yourself.	이 게임의 DLC를 찾지 못했어요. 제외: {}. '추가'로 DLC 파일을 직접 고르세요.
+No DLC was found for this game. Left out: {}. Choose leaves one out or adds a file.	이 게임의 DLC를 찾지 못했어요. 제외: {}. '선택'에서 빼거나 파일을 추가하세요.
+No DLC goes in, as you chose. {}. They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them. Import again takes the DLC found now. Add picks a DLC file yourself.	선택한 대로 DLC를 넣지 않아요. {}. 가져오지 않은 DLC에 딸린 것이에요: 기본 게임은 실행되고 DLC가 추가하는 것은 셰이더 없이 그려져요. '다시 가져오기'는 지금 찾은 DLC를 넣어요. '추가'로 DLC 파일을 직접 고르세요.
+No DLC goes in, as you chose. {}. They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them. Import again takes the DLC found now. Choose leaves one out or adds a file.	선택한 대로 DLC를 넣지 않아요. {}. 가져오지 않은 DLC에 딸린 것이에요: 기본 게임은 실행되고 DLC가 추가하는 것은 셰이더 없이 그려져요. '다시 가져오기'는 지금 찾은 DLC를 넣어요. '선택'에서 빼거나 파일을 추가하세요.
+No DLC goes in, as you chose. Left out: {}. {}. They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them. Import again takes the DLC found now. Add picks a DLC file yourself.	선택한 대로 DLC를 넣지 않아요. 제외: {}. {}. 가져오지 않은 DLC에 딸린 것이에요: 기본 게임은 실행되고 DLC가 추가하는 것은 셰이더 없이 그려져요. '다시 가져오기'는 지금 찾은 DLC를 넣어요. '추가'로 DLC 파일을 직접 고르세요.
+No DLC goes in, as you chose. Left out: {}. {}. They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them. Import again takes the DLC found now. Choose leaves one out or adds a file.	선택한 대로 DLC를 넣지 않아요. 제외: {}. {}. 가져오지 않은 DLC에 딸린 것이에요: 기본 게임은 실행되고 DLC가 추가하는 것은 셰이더 없이 그려져요. '다시 가져오기'는 지금 찾은 DLC를 넣어요. '선택'에서 빼거나 파일을 추가하세요.
+No DLC was found for this game. {}. They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them. Import again takes the DLC found now. Add picks a DLC file yourself.	이 게임의 DLC를 찾지 못했어요. {}. 가져오지 않은 DLC에 딸린 것이에요: 기본 게임은 실행되고 DLC가 추가하는 것은 셰이더 없이 그려져요. '다시 가져오기'는 지금 찾은 DLC를 넣어요. '추가'로 DLC 파일을 직접 고르세요.
+No DLC was found for this game. {}. They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them. Import again takes the DLC found now. Choose leaves one out or adds a file.	이 게임의 DLC를 찾지 못했어요. {}. 가져오지 않은 DLC에 딸린 것이에요: 기본 게임은 실행되고 DLC가 추가하는 것은 셰이더 없이 그려져요. '다시 가져오기'는 지금 찾은 DLC를 넣어요. '선택'에서 빼거나 파일을 추가하세요.
+No DLC was found for this game. Left out: {}. {}. They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them. Import again takes the DLC found now. Add picks a DLC file yourself.	이 게임의 DLC를 찾지 못했어요. 제외: {}. {}. 가져오지 않은 DLC에 딸린 것이에요: 기본 게임은 실행되고 DLC가 추가하는 것은 셰이더 없이 그려져요. '다시 가져오기'는 지금 찾은 DLC를 넣어요. '추가'로 DLC 파일을 직접 고르세요.
+No DLC was found for this game. Left out: {}. {}. They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them. Import again takes the DLC found now. Choose leaves one out or adds a file.	이 게임의 DLC를 찾지 못했어요. 제외: {}. {}. 가져오지 않은 DLC에 딸린 것이에요: 기본 게임은 실행되고 DLC가 추가하는 것은 셰이더 없이 그려져요. '다시 가져오기'는 지금 찾은 DLC를 넣어요. '선택'에서 빼거나 파일을 추가하세요.
+Not built yet. {} found.	아직 빌드 안 함. {} 찾음.
+One .nup for all of its games first, {}	먼저 모든 게임용 .nup 하나, {}
+Reads your NSP/XCI files directly (no .nup copy), then builds the game. Keep the original files where they are. It goes on in the background and with the screens off.	NSP/XCI 파일을 바로 읽어(.nup 사본 없음) 게임을 빌드해요. 원본 파일은 그 자리에 두세요. 백그라운드에서, 화면이 꺼져도 계속돼요.
+Reads your original NSP/XCI files	원본 NSP/XCI 파일 읽기
+These game files are not in your game folders, so the app cannot list them here. Add the folder they are in under Settings › Library › Folders to build the game again from this page.	이 게임 파일은 게임 폴더에 없어 여기에 나열할 수 없어요. 이 페이지에서 게임을 다시 빌드하려면 설정 › 라이브러리 › 폴더에서 해당 폴더를 추가하세요.
+Title ID	타이틀 ID
+Used as it is	그대로 사용
+Version {} installed, up to date	버전 {} 설치됨, 최신 상태
+Version {} installed, version {} {}	버전 {} 설치됨, 버전 {} {}
+This app supports version {} of the game. Add that version on the Update card first. Version {} is untested. The build goes on without that check, so the game may not start, may crash or may draw parts wrongly, and its first build is slower because it looks at every shader. Your game files and saves do not change.	이 앱은 게임 버전 {}을(를) 지원해요. 먼저 '업데이트' 카드에서 그 버전을 추가하세요. 버전 {}은(는) 테스트 전이에요. 그 확인 없이 빌드를 계속하므로 게임이 시작되지 않거나 충돌하거나 일부가 잘못 그려질 수 있고, 모든 셰이더를 살펴봐 첫 빌드가 느려요. 게임 파일과 세이브는 바뀌지 않아요.
+This app supports version {} of the game. Add that version on the Update card first. Version {} is untested. The build goes on without that check, so the game may not start, may crash or may draw parts wrongly, and its first build is slower because it looks at every shader. Your game files and saves do not change.\n\n{}	이 앱은 게임 버전 {}을(를) 지원해요. 먼저 '업데이트' 카드에서 그 버전을 추가하세요. 버전 {}은(는) 테스트 전이에요. 그 확인 없이 빌드를 계속하므로 게임이 시작되지 않거나 충돌하거나 일부가 잘못 그려질 수 있고, 모든 셰이더를 살펴봐 첫 빌드가 느려요. 게임 파일과 세이브는 바뀌지 않아요.\n\n{}
+Versions…	버전…
+What the build needs: the .nup it imports and the pack it makes, a rough estimate. A warning never stops Build: the build checks the space itself before it imports.	빌드에 필요한 것: 가져오는 .nup과 만드는 팩의 대략적인 추정이에요. 경고는 '빌드'를 막지 않아요: 빌드가 가져오기 전에 공간을 직접 확인해요.
+Where the build goes: its .nup and its pack. The default is Settings › Library's first build folder; Add folder there adds another.	빌드가 저장되는 곳: .nup과 팩. 기본은 설정 › 라이브러리의 첫 빌드 폴더이며, 거기의 '폴더 추가'로 더할 수 있어요.
+Could not add the shortcut: {}	바로가기를 추가할 수 없었어요: {}
+Native (sharpest, slowest)	네이티브(가장 선명, 가장 느림)
+Deleted: this driver's copy inside the app ({}).\n\nKept: the zip you installed it from, your games, packs and saves. The game uses the phone's own driver until you pick another.	삭제됨: 앱 안의 이 드라이버 사본({}).\n\n유지됨: 설치에 쓴 zip, 게임, 팩, 세이브. 다른 것을 선택할 때까지 게임은 휴대폰 자체 드라이버를 써요.
+GPU driver installed and picked: {}	GPU 드라이버를 설치하고 선택했어요: {}
+GPU driver not installed: {}	GPU 드라이버를 설치하지 않았어요: {}
+Installing {}…	{} 설치 중…
+Removed {}; the system driver is used	{}을(를) 삭제했어요. 시스템 드라이버를 사용해요
+Prepare them all	모두 준비
+While you play	플레이 중에
+{} of {} ▸	{} / {} ▸
+{} of {} ▾	{} / {} ▾
+Size {} %	크기 {} %
+SoC temperature (hottest CPU / GPU zone)	SoC 온도(가장 뜨거운 CPU / GPU 영역)
+Mod kit {} checked. The game's Mods & Cheats offers it for the mod.	MOD 키트 {}을(를) 확인했어요. 게임의 'MOD 및 치트'에서 해당 MOD에 제공해요.
+No release names this build kit, so the app could not check where it comes from. It holds no code and only changes the game's tables, so builds of the game use it, and their card and log say so. Settings › App › Build kits stops using it.	어떤 릴리스에도 이 빌드 키트가 없어 앱이 출처를 확인할 수 없었어요. 코드는 없고 게임의 테이블만 바꾸므로 게임 빌드가 사용하며, 카드와 로그에 표시돼요. 설정 › 앱 › 빌드 키트에서 사용을 중지할 수 있어요.
+Unsigned build kit used. Builds of {} use it.	서명 없는 빌드 키트를 사용했어요. {}의 빌드가 사용해요.
+Unsigned build kit used. Close and open the app to see {}.	서명 없는 빌드 키트를 사용했어요. 앱을 닫았다가 열면 {}이(가) 보여요.
+Allow unsigned build kits {}	서명 없는 빌드 키트 {} 허용
+{} build kits could not be downloaded. {}	빌드 키트 {}개를 다운로드할 수 없었어요. {}
+{} of {} build kits on this phone	이 휴대폰의 빌드 키트 {} / {}개
+{} of {} build kits on this phone, {}.	이 휴대폰의 빌드 키트 {} / {}개, {}.
+1 build kit could not be downloaded. {}	빌드 키트 1개를 다운로드할 수 없었어요. {}
+All {} build kits are on this phone ({}).	빌드 키트 {}개가 모두 이 휴대폰에 있어요({}).
+All {} games, {} once	게임 {}개 모두, {}씩 한 번
+Build kit	빌드 키트
+Built with {}. Version {} is ready, rebuild to use it.	{}(으)로 빌드됨. 버전 {}이 준비됐어요. 사용하려면 다시 빌드하세요.
+Check now	지금 확인
+Downloading {}	{} 다운로드 중
+GitHub could not be reached, so nothing more was downloaded. Check the connection, then try again. {}	GitHub에 연결할 수 없어 더 다운로드하지 않았어요. 연결을 확인하고 다시 시도하세요. {}
+None of these {} build kits is on this phone yet.	빌드 키트 {}개 중 이 휴대폰에 있는 것이 아직 없어요.
+Remove unsigned kits	서명 없는 키트 삭제
+Stop using kit files that are not checked	확인되지 않은 키트 파일 사용 중지
+Stopped. {} The one that was downloading was not kept.	중지했어요. {} 다운로드 중이던 것은 보관하지 않았어요.
+Stopping.	중지 중.
+The unsigned kits stay on this phone, unused. Games that built with one need a signed kit: rebuild them. A game only an unsigned kit adds is not supported from the next start of the app.	서명 없는 키트는 이 휴대폰에 남지만 쓰지 않아요. 그 키트로 빌드한 게임은 서명된 키트가 필요해요: 다시 빌드하세요. 서명 없는 키트만 추가하는 게임은 앱의 다음 실행부터 지원되지 않아요.
+There is no Wi-Fi, and Use mobile data is off, so the build kits wait for Wi-Fi. {}	Wi-Fi가 없고 '모바일 데이터 사용'이 꺼져 있어 빌드 키트가 Wi-Fi를 기다려요. {}
+This GPU driver draws broken on this phone: the picture and the app's own screens can be striped or blink. {} or another driver works.	이 GPU 드라이버는 이 휴대폰에서 깨져서 그려져요: 게임 화면과 앱 화면에 줄무늬가 생기거나 깜빡일 수 있어요. {} 또는 다른 드라이버는 작동해요.
+{} games are in the build queue.	게임 {}개가 빌드 대기열에 있어요.
+{} is in the build queue, {}.	{}이(가) 빌드 대기열에 있어요, {}.
+{} is ready to play.	{}을(를) 플레이할 준비가 됐어요.
+{} needs a signed kit	{}에 서명된 키트 필요
+{} supported games match “{}”.	지원 게임 {}개가 “{}”와(과) 일치해요.
+{} waits in the build queue.	{}이(가) 빌드 대기열에서 기다려요.
+{}, for later	{}, 나중용
+1 game is in the build queue.	게임 1개가 빌드 대기열에 있어요.
+1 supported game matches “{}”.	지원 게임 1개가 “{}”와(과) 일치해요.
+A fix for {} is ready	{}의 수정이 준비됐어요
+A fix is ready	수정이 준비됐어요
+An app update changed how {} is built. Update makes only what changed and keeps the rest of your build.{}\nYour game files and saves stay as they are.	앱 업데이트로 {}의 빌드 방식이 바뀌었어요. '업데이트'는 바뀐 것만 만들고 나머지 빌드는 유지해요.{}\n게임 파일과 세이브는 그대로예요.
+Another game is building now, so {} builds after it, {} in the build queue.	지금 다른 게임을 빌드 중이라 {}은(는) 그 뒤에 빌드해요. 빌드 대기열의 {}번째예요.
+Another game is building now, so {} builds after it.	지금 다른 게임을 빌드 중이라 {}은(는) 그 뒤에 빌드해요.
+Build {} games?	게임 {}개를 빌드할까요?
+Build 1 game?	게임 1개를 빌드할까요?
+Build kit {} changes how {} is built. {} Your game files and saves stay as they are.	빌드 키트 {}은(는) {}의 빌드 방식을 바꿔요. {} 게임 파일과 세이브는 그대로예요.
+Checking your built games: {} of {}	빌드한 게임 확인 중: {} / {}
+Every game is built and up to date with this app version.{}	모든 게임이 빌드되어 있고 이 앱 버전에 맞게 최신이에요.{}
+Import pack is working on {}. Wait for it to finish, then build.	'팩 가져오기'가 {}을(를) 처리 중이에요. 끝난 뒤 빌드하세요.
+importing the game	게임 가져오는 중
+in progress	진행 중
+installing the dual-screen companion	두 화면 컴패니언 설치 중
+It was built with an unsigned build kit, and Allow unsigned build kits is off. Rebuild it with its signed kit, or turn unsigned kits on again in Settings › App › Build kits. Nothing was deleted.	서명 없는 빌드 키트로 빌드했는데 '서명 없는 빌드 키트 허용'이 꺼져 있어요. 서명된 키트로 다시 빌드하거나, 설정 › 앱 › 빌드 키트에서 서명 없는 키트를 다시 켜세요. 아무것도 삭제하지 않았어요.
+Looking in {} folder…	폴더 {}개에서 찾는 중…
+Looking in {} folders…	폴더 {}개에서 찾는 중…
+making the game	게임 만드는 중
+No game's name has “{}”.	이름에 “{}”이(가) 있는 게임이 없어요.
+The build stopped.{}	빌드가 멈췄어요.{}
+Working.{}	작업 중.{}
+{} is already in the list	{}은(는) 이미 목록에 있어요
+Add the folders with your {}	{}이(가) 있는 폴더를 추가하세요
+{} ({}) is deleted. The game keeps playing from its built copy, with its saves. To add a later game update you will need this file again.	{}({})을(를) 삭제했어요. 게임은 빌드한 사본과 세이브로 계속 플레이돼요. 나중에 게임 업데이트를 추가하려면 이 파일이 다시 필요해요.
+Builds start from {}	{}부터 빌드 시작
+Could not delete {}	{}을(를) 삭제할 수 없었어요
+Could not place the keys in {}	{}에 키를 넣을 수 없었어요
+Deleted {}, {} freed	{}을(를) 삭제했어요. {} 확보
+developer readout on (long press to turn off)	개발자 표시 켜짐(길게 눌러 끄기)
+Developer second-screen readout: off	개발자 보조 화면 표시: 끔
+Developer second-screen readout: on	개발자 보조 화면 표시: 켬
+Folder	폴더
+not added yet	아직 추가 안 함
+Original {}	원본 {}
+Overnight sets an alarm for {}:00 so the builds start on time. Allow Alarms & reminders for the app. Without it the app waits in the background, and Android may stop that wait before the night.	'밤사이에'는 빌드가 제때 시작되도록 {}:00에 알람을 설정해요. 앱에 '알람 및 리마인더'를 허용하세요. 없으면 앱이 백그라운드에서 기다리며, Android가 밤이 되기 전에 대기를 중단할 수 있어요.
+the importer is not in this build	이 빌드에는 가져오기 도구가 없어요
+Host IPv4 address (optional :port)	호스트 IPv4 주소(선택 :포트)
+Join PC host	PC 호스트 참가
+Join PC host - same Wi-Fi	PC 호스트 참가 - 같은 Wi-Fi
+Saved for next time, including when Link Play is off. Applies at the game's next start. In the game: PC > Link Play > Local connection > Visit.	Link Play가 꺼져 있어도 다음을 위해 저장돼요. 게임의 다음 실행부터 적용돼요. 게임 안에서: PC > Link Play > Local connection > Visit.
+{}: checking its mods…	{}: MOD 확인 중…
+After the game starts, open {} and make a room. Players see it in 3decker-NX as soon as the game runs.	게임이 시작되면 {}을(를) 열고 방을 만드세요. 게임이 실행되는 즉시 3decker-NX의 다른 플레이어에게 보여요.
+After the game starts, open {} and pick {}'s session.	게임이 시작되면 {}을(를) 열고 {}의 세션을 선택하세요.
+After the game starts, open its local play.{} The room stays open while the game runs. If this screen turns off, everyone leaves the room.	게임이 시작되면 로컬 플레이를 여세요.{} 게임이 실행되는 동안 방이 열려 있어요. 이 화면이 꺼지면 모두 방에서 나가게 돼요.
+Couldn't reach the room. {}	방에 연결할 수 없었어요. {}
+Everyone in a room needs the same mods and cheats. Turn on the same ones as the host, or turn them off on both devices.	방의 모두에게 같은 MOD와 치트가 필요해요. 호스트와 같은 것을 켜거나 두 기기 모두에서 끄세요.
+Everyone in a room needs the same version of the game. Import the same update on both devices, then build again.	방의 모두에게 같은 게임 버전이 필요해요. 두 기기에 같은 업데이트를 가져온 뒤 다시 빌드하세요.
+Open {}'s Play together to join this room.	이 방에 참가하려면 {}의 '함께 플레이'를 여세요.
+Pick {}'s session. Your name in the {} is {}.	{}의 세션을 선택하세요. {}에서 내 이름은 {}이에요.
+Play this game with others on the same Wi-Fi. Start it with Play and use the game's own local play, or host or join a room here. Every device plays its own copy with its own save.	같은 Wi-Fi의 다른 사람과 이 게임을 플레이하세요. '플레이'로 시작해 게임 자체의 로컬 플레이를 쓰거나, 여기서 방을 만들거나 참가하세요. 기기마다 각자의 사본과 세이브로 플레이해요.
+Some Wi-Fi networks keep devices apart, often guest and public ones. A phone's hotspot works: one player turns it on and everyone else connects to it.	일부 Wi-Fi(게스트용·공용에 흔함)는 기기끼리 막아요. 휴대폰 핫스팟은 돼요: 한 플레이어가 켜고 다른 사람이 연결해요.
+When someone hosts {} on this Wi-Fi, their room shows up here.	이 Wi-Fi에서 누군가 {}을(를) 호스트하면 그 방이 여기에 나타나요.
+Yours is {}. Everyone in a room needs the same version of the game. Import the same update on both devices, then build again.	내 것은 {}이에요. 방의 모두에게 같은 게임 버전이 필요해요. 두 기기에 같은 업데이트를 가져온 뒤 다시 빌드하세요.
+Building now, started {}	지금 빌드 중, {}에 시작
+Ran out of space while {}	{} 중에 공간이 부족해요
+Running now, started {}	지금 실행 중, {}에 시작
+Stopped responding while {}	{} 중에 응답이 없어요
+Lossless.dll at {} could not be copied: {}	{}의 Lossless.dll을 복사할 수 없었어요: {}
+Lossless.dll from {}	{}의 Lossless.dll
+Not in this build (built with -PnxLsfg=false).	이 빌드에는 없어요(-PnxLsfg=false로 빌드).
+{} needs its own pack (its own code and shaders). Prepare it on a computer with scripts/pack_android.py --program 1 and put it in the app's packs/{}, or switch the edition back on the game's page.	{}은(는) 자체 팩(자체 코드와 셰이더)이 필요해요. 컴퓨터에서 scripts/pack_android.py --program 1로 준비해 앱의 packs/{}에 넣거나, 게임 페이지에서 에디션을 다시 바꾸세요.
 
 # Texts reworded without other apps' names (audit 2026-12-20)
 
