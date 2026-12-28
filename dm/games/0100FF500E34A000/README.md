@@ -115,6 +115,9 @@ exceeds program range"; they hold none of the profile's shaders. `shader_files.t
 is a full split's `DM_SPLIT_FILES` output (3,456 files) for 1.1.2. With it the
 targeted scan's four tables are the profile's byte for byte and none of the 18 is read
 (PC split of a 1.1.2 dump, 2026-12-12).
+The full scan (another version, or a mod) no longer reads the SLCTs an HCPS container
+owns as standalone ones (`hcps_slct_spans`), so those 18 files should not stop it; not
+run here on the game's files.
 
 ## Rendering
 
