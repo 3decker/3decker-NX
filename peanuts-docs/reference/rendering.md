@@ -371,6 +371,13 @@ The replay on Metal (`dm/gfx/nvn/nvn_mtl.m`) and the Vulkan and OpenGL layers. E
 - **Fix:** a 3D level's bands are one row of blocks of one layer of blocks (`nvn_deswizzle_bands3d`, `nvn_deswizzle_box`): only those with a mapped page are gathered, unchanged ones are left alone and the rest are zero texels. The Switch 2 engine has done so since 2026-12-05; Peanuts Native #3937 does it for Switch 1 games, and both engines for those have it now. `DM_VK_SPARSE3D_BANDS=0` is the path before.
 - **Check (open):** `t_tex` compares 166 bands with the whole level's; not run on a phone here.
 
+### Small buffer fills lost on Qualcomm's driver before 512.891 (Android)
+
+- **Symptom:** (Android, Qualcomm's own driver) a buffer the game clears keeps some of its old content: a stale value now and then in what a shader reads from it, right with Turnip.
+- **Cause:** the driver. 512.800.75 (Adreno 830) writes nothing for a `vkCmdFillBuffer` of less than 64 KiB whose offset in its buffer is a multiple of 64 KiB other than 0, as measured in Swap2 721e0c3c; 512.891.14 and 512.891.17 write them all. Versions before 512.800 were not measured there: they get the workaround too.
+- **Fix:** those fills are written with `vkCmdUpdateBuffer` on that driver (`vka_dev.c` `fill_install`, both hosts; `DM_VK_FILL_UPDATE=0` leaves the driver's fill). Games whose own Vulkan runs through the guest path are not covered.
+- **Check (open):** `t_android_auto` for the versions; not run on a phone here.
+
 ### Sampler reduction (min / max)
 
 - **Cause:** a sampler built with `SamplerBuilderSetReductionFilter` (min / max) was averaged by the host. Metal 26 has the same thing (`MTLSamplerDescriptor.reductionMode`), but ignores it with a nearest or no mip filter.

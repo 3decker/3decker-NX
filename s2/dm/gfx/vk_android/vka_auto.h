@@ -14,9 +14,13 @@
 
 enum { VKA_DRV_QCOM = 8, VKA_DRV_TURNIP = 18 };   // VK_DRIVER_ID_QUALCOMM_PROPRIETARY, VK_DRIVER_ID_MESA_TURNIP (vka_dev.c checks them against the Vulkan header)
 
+// Swap2 721e0c3c (seedds, GPL-3.0): Qualcomm's own driver before 512.891 writes nothing for a vkCmdFillBuffer below 64 KiB whose offset in its buffer is a multiple of 64 KiB
+// other than 0 (measured there on 512.800.75, an Adreno 830; 512.891.14 and .17 write them all). vka_dev.c fill_install writes those with vkCmdUpdateBuffer
+static inline int vka_qcom_fill_lost(int driver_id, unsigned driver_version) { return driver_id == VKA_DRV_QCOM && driver_version < (512u << 22 | 891u << 12); }
 typedef struct {
     int driver_id;          // VkPhysicalDeviceDriverProperties.driverID
     int qcom_old;           // Qualcomm's own driver before 512.800 (V.qcom_old)
+    int qcom_fill_lost;     // Qualcomm's own driver before 512.891 (vka_qcom_fill_lost)
     int mesh_ext;           // the device lists VK_EXT_mesh_shader
     int memu;               // NVN2 mesh draws through compute (V.memu)
     int vin_dyn_ext;        // the device has vertex input dynamic state (before DM_VK_VIN_DYN)
@@ -36,6 +40,7 @@ static inline int vka_auto_rules(const vka_auto_in *in, vka_auto_rule *o, int ma
     VKA_AUTO_ADD(q && in->mesh_ext, "DM_VK_MESH", 0, "mesh draws through compute");                          // vka_dev.c mesh_qcom
     VKA_AUTO_ADD(in->qcom_old && in->vin_dyn_ext, "DM_VK_VIN_DYN", 0, "driver version before 512.800");     // vka_dev.c
     VKA_AUTO_ADD(in->qcom_old, "DM_VK_PREWARM", 0, "driver version before 512.800");                         // vka_pso.c prewarm
+    VKA_AUTO_ADD(q && in->qcom_fill_lost, "DM_VK_FILL_UPDATE", 1, "driver version before 512.891");          // vka_dev.c fill_install
     VKA_AUTO_ADD(t, "DM_VK_PSO_SLOTS", vkpg_cap_default(1), NULL);                                           // vka_pso.c gate_cap
     VKA_AUTO_ADD(t, "DM_VK_PRESENT_GATE_WAIT", 30, NULL);                                                    // vka_present.c (ponytail: 150 there with DM_VK_RC_GPU=1, which this line does not show)
     VKA_AUTO_ADD(t, "DM_VK_ZSHARE_MAX_MB", 0, NULL);                                                         // vka_tex.c, vka_zshare.h vkz_max

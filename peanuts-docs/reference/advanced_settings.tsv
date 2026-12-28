@@ -139,6 +139,7 @@ DM_GUEST_VULKAN	internal	Graphics			text			game						Launcher verifies the embed
 DM_HITCH_DUMP	developer	Diagnostics			text			both						
 DM_HLECOUNT	developer	Diagnostics			text			both						
 DM_HLECOUNT_AT	developer	Diagnostics			text			both						
+DM_HOSTSEG_ROOMY_MB	internal	Diagnostics			text			both						test harness
 DM_IMPORTS	developer	Diagnostics			text			both						
 DM_IN_PROCESS	internal	Packing			text			both						Set by the packer for a tool it runs in process [PEANUTS]
 DM_JIT_LOG	developer	Diagnostics			text			both						
@@ -461,6 +462,7 @@ DM_VK_FD_ALIAS	developer	Graphics			text			both
 DM_VK_FG	internal	Graphics			text			both						prefix in a skip list, not a switch
 DM_VK_FG_GRID	developer	Graphics			text			both						
 DM_VK_FG_REFRESH_CAP	developer	Graphics			text			both						
+DM_VK_FILL_UPDATE	developer	Graphics			text		On with Qualcomm's driver before 512.891, off elsewhere	both						
 DM_VK_FOUT_COMPS	developer	Graphics			text			both						
 DM_VK_FRAME_RATE	developer	Memory			text			both						
 DM_VK_FRAME_RATE_HOLD	developer	Memory			text			both						
@@ -587,6 +589,7 @@ DM_VK_MALI_TBDR_OPT	developer	Graphics			text			both
 DM_VK_MALI_TBUF_ATOMIC_SSBO	developer	Graphics			text		1 for Hogwarts Legacy on a Mali-G925, 0 for others	both						
 DM_VK_MALI_TEX_OUTPUT	developer	Graphics			text			both						
 DM_VK_MALI_TEX_SHADOW_SYNC	developer	Graphics			text			both						
+DM_VK_MALI_TRIM_CULL	developer	Graphics			text			both						
 DM_VK_MALI_UI_REQ	developer	Diagnostics			text			both						
 DM_VK_MALI_UPLOAD_ATTRIB	developer	Diagnostics			text			both						
 DM_VK_MALI_UPLOAD_OPT	developer	Graphics			text			both						
@@ -743,6 +746,7 @@ DM_VK_SHUFFLE_LDS	developer	Graphics			text		1 (shuffles through workgroup memor
 DM_VK_SKIP_FS	developer	Graphics			text			both						
 DM_VK_SKIP_NDVE	developer	Diagnostics			text			both						
 DM_VK_SKIP_WARN	developer	Diagnostics			number	0..100 %|0,5,10,25		both						
+DM_VK_SPARSE3D_BANDS	developer	Graphics			text			both						
 DM_VK_SPARSE_PLAIN_ALL	developer	Graphics			text			both						
 DM_VK_SPARSE_PLAIN_TRACK	developer	Graphics			text			both						
 DM_VK_SPARSE_RES	developer	Graphics			text			both						
