@@ -21,7 +21,7 @@
 # The key page only stores "actual key number × 8" at the end of the data segment, and patch code fetches thread slots indirectly through the key page: the loader may use any key number.
 # Output: <name>.patched.bin (key page and patch area appended after the image at PATCH_OFF; when that would start beyond 112 MB the patch area sits before the base, see FAR; a text longer than a B reaches adds a second one after the image, see TWO), <name>.fixups.tsv (layout and key page index header), <name>.gates.tsv, <name>.sites.tsv, <name>.cuts.tsv, <name>.obs.tsv, <name>.changed.tsv (the text words whose instructions no longer run as the file has them)
 import struct, re, sys, os, glob, shlex, types, importlib.util, multiprocessing, signal
-from itertools import combinations
+from itertools import accumulate, combinations
 import capstone
 if capstone.cs_version()[0] != 5:   # the rewriter uses Capstone 5's names (CS_ARCH_ARM64, ARM64_OP_*), which Capstone 6 renamed: see "Capstone API version" in docs/reference/rewriter.md
     sys.exit(f'[RED] Capstone {capstone.__version__} is unsupported; the rewriter requires Capstone 5.x. Run: {shlex.join([sys.executable, "-m", "pip", "install", "capstone>=5,<6"])}')
@@ -44,7 +44,9 @@ import time
 # PEANUTS(upstream-candidate): measured again after dev 0.1.10's speed round (one worker, Super Mario Bros. Wonder's and Animal Crossing's main); before:
 # load 30, x18 250, scan 80, functions 125, sites 15, spin 490, write 10. PEANUTS(upstream-candidate): and again with the spin wait search in C (spin_native); before:
 # load 125, x18 23, scan 31, functions 207, sites 37, spin 555, write 22
-PHASES = {'load': (0, 277), 'x18': (277, 45), 'scan': (322, 62), 'functions': (384, 437), 'sites': (821, 79), 'spin': (900, 51), 'write': (951, 49)}
+# 3DECKER-NX: and again with functions that hold no window and no br x18 left out (fns_with_marks) and the sure words (nso_code.py); before: the line of 1.9.2,
+# load 277, x18 45, scan 62, functions 437, sites 79, spin 51, write 49
+PHASES = {'load': (0, 320), 'x18': (320, 65), 'scan': (385, 160), 'functions': (545, 170), 'sites': (715, 110), 'spin': (825, 110), 'write': (935, 65)}
 _progress_at = [0.0, -1]
 def progress(phase, done=0, total=1):
     start, width = PHASES[phase]
@@ -2238,12 +2240,22 @@ def half_count(insl, ld, base):
         tb = ok[0] if len(ok) == 1 else None
     e = entries(tb) if tb is not None else None
     return max(e) + 1 if fits(e) else None
+class LazyIns:
+    """3DECKER-NX: an instruction as capstone's CsInsn, its details decoded on the first use of anything but address, mnemonic and op_str. analyse_fn reads the mnemonics of a whole
+    function and the operands of a few instructions; a CsInsn of each was most of its time"""
+    __slots__ = ('address', 'mnemonic', 'op_str', '_full')
+    def __init__(self, x): self.address, _, self.mnemonic, self.op_str = x; self._full = None
+    def __getattr__(self, name):   # only for what the slots do not hold
+        if self._full is None: self._full = dis(struct.unpack_from('<I', IMG, self.address)[0], self.address)
+        return getattr(self._full, name)
 def disasm_fn(fa, fb):
     """A function's instructions. Capstone stops at the first word it cannot decode, so go on after it: Monster Hunter Rise main+0x6b34540 is a trap word (0xe7ffdefe)
     in the middle of a function, and the br x18 jump table after it (main+0x6b346d0) was never seen"""
+    if os.environ.get('DM_REWRITE_SKIP') == '0': dec, make = md.disasm, lambda x: x
+    else: dec, make = md_lite.disasm_lite, LazyIns   # 3DECKER-NX: the details only of the instructions something asks for
     out, a = [], fa
     while a < fb:
-        l = list(md.disasm(bytes(IMG[a:fb]), a))
+        l = [make(x) for x in dec(bytes(IMG[a:fb]), a)]
         out += l; a = (l[-1].address + 4 if l else a) + 4
     return out
 # Text with no unwind entry is one function to func_of. FINAL FANTASY RESONANCE 1.0.1 main (Unreal Engine 5.6.1) has 82 MB of it (main+0x6c5008 to +0x59220c0) beside the 6.65 MB before its
@@ -2253,13 +2265,15 @@ def disasm_fn(fa, fb):
 # tail calls) are checked once every piece is done: none may land inside a window or a retry block (far_into). With b up to 1 MB counted, tail calls between neighbouring functions left
 # 21,385 cut points in that 82 MB and pieces of up to 6.5 MB (about 4 GB while disassembled); with 64 KB, 185,228 points and none over PIECE
 BIG_FN, PIECE, PIECE_B = 0x40000, 0x40000, 0x10000
+PIECE_BR, PIECE_END = re.compile(rb'[\x54\x34-\x37\xb4-\xb7\x14-\x17\x94-\x97]'), re.compile(rb'[\xd6\x14-\x17]')   # top bytes: b.cond cbz cbnz tbz tbnz b bl; ret br b
 def pieces(fa, fb):
     """[(start, end)] covering [fa, fb), and the far b / bl in it as [(site, target)]"""
     from array import array
     n = (fb - fa) // 4
     w = memoryview(bytes(IMG[fa:fa + 4 * n])).cast('I')
     cross = array('i', bytes(4 * (n + 2))); far = []
-    for i in range(n):
+    tops = bytes(w)[3::4]   # 3DECKER-NX: only the branch words, found on the bytes at once; before, every word went through both loops
+    for i in (k.start() for k in re.finditer(PIECE_BR, tops)):
         x = w[i]; t = x >> 24
         if t == 0x54 and not x & 0x10 or t & 0x7E == 0x34: d = (x >> 5) & 0x7FFFF; d -= (d & 0x40000) << 1   # b.cond, cbz / cbnz
         elif t & 0x7E == 0x36: d = (x >> 5) & 0x3FFF; d -= (d & 0x2000) << 1                                  # tbz / tbnz
@@ -2269,11 +2283,8 @@ def pieces(fa, fb):
         else: continue
         lo, hi = max(min(i, i + d), -1), min(max(i, i + d), n)   # the branch crosses the cut before instruction k when lo < k <= hi
         cross[lo + 1] += 1; cross[hi + 1] -= 1
-    cand, c = [], 0
-    for k in range(n):
-        c += cross[k]
-        x = w[k - 1] if k else 0
-        if k and not c and (x & 0xFFFFFC1F in (0xD65F0000, 0xD61F0000) or x >> 26 == 0x05): cand.append(k)   # after ret / br / b, nothing crossing
+    open_ = array('i', accumulate(cross))
+    cand = [k for k in (m.end() for m in re.finditer(PIECE_END, tops)) if k < n and not open_[k] and (w[k - 1] & 0xFFFFFC1F in (0xD65F0000, 0xD61F0000) or w[k - 1] >> 26 == 0x05)]   # after ret / br / b, nothing crossing
     cuts, s = [], 0
     while s + PIECE // 4 < n:
         j = bisect.bisect_right(cand, s + PIECE // 4) - 1
@@ -2388,6 +2399,38 @@ def analyse_fn(fa, fb):
             assert x.operands[-1].imm not in rmid, f'branch into retry block {x.address:x}'
     jl, tl = list(dict.items(jumps))[own_j:], list(dict.items(tabjumps))[own_t:]   # this function's tables, in the order found (dict.items: not a read Tracked notes)
     return [[x.address for x in w] for w in ws], rets, rmid, tails, jl, tl, getattr(jumps, 'read', False) or getattr(tabjumps, 'read', False), scheduled_dispatches, guarded  # PEANUTS(upstream-candidate)
+# 3DECKER-NX: most functions with an x18 site hold neither a br x18 nor an exclusive window with x18 in it, and analyse_fn then finds nothing at all; yet each was decoded with
+# details, which was 70 % of a large Unreal main's rewrite (Princess Peach: Showtime!: 159 of 225 s). The words that can make it find something are searched on the bytes at once.
+# A function left out has no br x18 word, and no exclusive load with an x18 site (x18_words, the same decoder and test as has18) within a window's length, which is less than 16
+# instructions from the load to its store and the cbz / cbnz after it; the others are analysed as before. Where the words after a load are not all instructions (disasm_fn leaves
+# those out of its list, so the window could reach further) or a data block is near (x18_words does not read it), the function is analysed.
+# DM_REWRITE_SKIP=0: every function is (dm/tools/tests/test_rewrite_fn_skip.py compares both)
+WIN_WORDS = 17
+EXCL_LOAD_B = (bytes(int(x & 0xC0 == 0x40) for x in range(256)), bytes(int(x & 0x3F == 0x08) for x in range(256)))   # bytes 2 and 3 of w & 0x3fc00000 == 0x08400000: every exclusive load (and casp)
+def excl_store(w): return w & 0x3FC00000 == 0x08000000 and (w >> 21 & 1 == 0 or w >> 31 == 1)   # EXCL_ST: stxr, stlxr of any size, stxp, stlxp (w or x)
+def fn_marks(lo, hi):
+    """Offsets in [lo, hi) of every br x18, and of every exclusive load that can start a window with x18 in it"""
+    t = bytes(IMG[lo:hi & ~3]); n = len(t) // 4; out = []
+    f = lambda k, tab: int.from_bytes(t[k::4].translate(tab), 'little')
+    for k in re.finditer(b'\x01', (f(2, EXCL_LOAD_B[0]) & f(3, EXCL_LOAD_B[1])).to_bytes(n, 'little')):
+        o = lo + 4 * k.start(); e = min(o + 4 * WIN_WORDS, TEXT_END & ~3)
+        if any(a < e and o < b for a, b in DATA_BLOCKS) or sum(1 for _ in md_lite.disasm_lite(bytes(IMG[o:e]), 0)) != (e - o) // 4: out.append(o); continue
+        st = next((a for a in range(o + 4, min(o + 64, e), 4) if excl_store(struct.unpack_from('<I', IMG, a)[0])), None)
+        if st is None: continue   # no store in reach: no window
+        i = bisect.bisect_left(x18_sorted, o)
+        if i < len(x18_sorted) and x18_sorted[i] < st + 8: out.append(o)   # up to the cbz / cbnz after the store
+    k = t.find(b'\x40\x02\x1f\xd6')   # br x18
+    while k >= 0:
+        if not k & 3: out.append(lo + k)
+        k = t.find(b'\x40\x02\x1f\xd6', k + 1)
+    return out
+def fns_with_marks(fns):
+    """The functions of fns analyse_fn can find something in, in the same order"""
+    marks = []
+    for lo in range(0, TEXT_END, 0x400000): marks += fn_marks(lo, min(lo + 0x400000, TEXT_END))
+    marks.sort()
+    return [(fa, fb) for fa, fb in fns if bisect.bisect_left(marks, fa) < bisect.bisect_left(marks, fb)]
+if os.environ.get('DM_REWRITE_SKIP') != '0': funcs = fns_with_marks(funcs)
 progress('functions')   # PEANUTS(upstream-candidate): analyse_fn in workers, what crosses functions here (above)
 scheduled_dispatches = {}  # PEANUTS(upstream-candidate): merge worker results before global validation
 guarded_tails = {}   # jump_guarded_tail's tables: br → guard

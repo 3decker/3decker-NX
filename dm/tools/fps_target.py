@@ -79,7 +79,18 @@ def find(img, text_end, ro_off, data_off):
     word = lambda a: struct.unpack_from('<I', img, a)[0]
     global_of = globals_of(img)
     readers, stores = {}, {}
-    for i in range(0, text_end, 4):
+    # 3DECKER-NX: the loads and stores are found by their top byte on the bytes at once, the loads first; without a reader no store is looked at (every use of stores below asks
+    # for a reader's field). Before, every word of the text went through this loop (16 s of Princess Peach: Showtime!'s main under the profiler)
+    tops = bytes(img[3:text_end:4])
+    def words_of(top):
+        k = tops.find(top)
+        while k >= 0:
+            yield 4 * k
+            k = tops.find(top, k + 1)
+    def both():
+        yield from words_of(b'\xbd')
+        if readers: yield from words_of(b'\xb9')
+    for i in both():
         u = word(i)
         if (u & 0xFFC00000) == 0xBD400000:   # ldr sT, [xB, #F]
             t, b, f = u & 31, (u >> 5) & 31, ((u >> 10) & 0xFFF) * 4

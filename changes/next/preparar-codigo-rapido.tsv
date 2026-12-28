@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	rendimiento
+status	en prueba
+tier	todas
+es	Preparar un juego pasa mucho menos tiempo en Convirtiendo el código del juego, sobre todo con juegos grandes en teléfonos modestos. Medido en un PC: entre la mitad y la cuarta parte del tiempo de antes.
+pt	Preparar um jogo passa muito menos tempo em Convertendo o código do jogo, principalmente com jogos grandes em celulares modestos. Medido em um PC: entre a metade e um quarto do tempo de antes.
+en	Preparing a game spends much less time on Converting the game's code, above all for large games on modest phones. Measured on a PC: a half to a quarter of the time it took.
+source	test_rewrite_fast_paths.py; ten modules byte-identical

@@ -77,9 +77,8 @@ def find(img, text_end, ro_off, data_off):
     dtors = {value(vt), value(vt + 8)}
     # Direct calls and jumps in the text: bl (top bits 100101) and b (000101), by target
     bl, b = {}, {}
-    for m in re.finditer(rb'[\x94-\x97\x14-\x17]', img[:text_end]):
-        a = m.start() - 3
-        if a % 4: continue
+    for m in re.finditer(rb'[\x94-\x97\x14-\x17]', bytes(img[3:text_end:4])):   # 3DECKER-NX: the words' top bytes alone, not every byte of the text
+        a = 4 * m.start()
         w = word(a); t = a + (((w & 0x3FFFFFF) ^ 0x2000000) - 0x2000000) * 4
         (bl if w >> 26 == 0x25 else b).setdefault(t, []).append(a)
     # Stores of the vtable's address: add xD, xN, #lo (after an adrp xN of its page), then str xD, [xM]

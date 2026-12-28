@@ -5,7 +5,7 @@ patch_nso.py and insn_census.py import it. Also sead's frame-rate controller, fo
 A data block is a stretch of at least DATA_MIN bytes between FDE ranges in which more than a quarter of the words do not decode as instructions. Absolum's main
 (.NET NativeAOT on SDK 18) starts its text with 1.7 MB of data that no code references (no adrp, no relocation): 62% of its words do not decode, and 6,858 of the
 rest read as instructions that use x18, which a linear sweep would rewrite. Code without unwind information (zlib, libunwind's register restore) stays code: it decodes."""
-import struct
+import os, re, struct
 
 DATA_MIN = 0x1000
 
@@ -98,7 +98,7 @@ def data_blocks(img, text_end, md, map_pieces=None):   # PEANUTS(upstream-candid
         last = max(last, e)
     if last < text_end: gaps.append((last, text_end))
     out = [(8, 0x80)] if nro else []
-    gaps = [(s, e) for s, e in (((s + 3) & ~3, e & ~3) for s, e in gaps) if e - s >= DATA_MIN]
+    gaps = [(s, e) for s, e in (((s + 3) & ~3, e & ~3) for s, e in gaps) if e - s >= DATA_MIN and may_be_data(img, s, e)]
     # PEANUTS(upstream-candidate): the gaps in pieces of at most 4 MB, whose counts add up; map_pieces (patch_nso.py in_parallel) counts them in worker processes
     pieces = [(p, min(p + 0x400000, e)) for s, e in gaps for p in range(s, e, 0x400000)]
     counts = map_pieces(pieces) if map_pieces else [count_undecodable(img, p, q, md) for p, q in pieces]
@@ -113,7 +113,70 @@ def data_blocks(img, text_end, md, map_pieces=None):   # PEANUTS(upstream-candid
 # PEANUTS(upstream-candidate): the words capstone cannot decode in [s, e), counted in runs. An AArch64 word decodes on its own, so a run of disasm_lite over the
 # range stops exactly at the next undecodable word: the same count as asking word by word, with one call per undecodable word instead of one per word. Before,
 # the per-word calls were 83 % of the rewriter's load phase on Minecraft Dungeons II's main (115 MB of text, 51.7 million calls: 388 of 469 s under cProfile)
+# 3DECKER-NX: whether capstone decodes a word does not depend on its address or its neighbours, so the words that are a valid instruction whatever their open bits say (SURE: about
+# three quarters of a game's code) are left out first, on the bytes at once, and only the others are decoded. The idea is hidayat077/polar's pns_count_sure_valid (MIT), here
+# without a native library. DM_REWRITE_SURE=0: every word is decoded, as before (dm/tools/tests/test_nso_code_sure.py compares both)
+def _sure_tables():
+    """One table for each byte of a word, a bit for each class below: the word is of a class when all its four bytes have the class's bit"""
+    top = [0] * 256; b2 = [0] * 256; b1 = [0] * 256; b0 = [0] * 256
+    for t in range(256):
+        if t & 0x7C == 0x14 or t & 0x7C == 0x34 or t & 0x1F == 0x10 or t in (0x8A, 0xAA, 0xCA, 0xEA): top[t] |= 1   # b bl, cbz cbnz tbz tbnz, adr adrp, 64-bit and orr eor ands (shifted register)
+        if t == 0x54: top[t] |= 2                                   # b.cond: bit 4 clear
+        if t & 0x3B == 0x39 or t & 0x1F == 0x11: top[t] |= 4        # str ldr (unsigned offset); add sub (immediate): bit 23 clear
+        if t in (0x0A, 0x2A, 0x4A, 0x6A): top[t] |= 8               # 32-bit and orr eor ands: bit 15 clear
+        if t in (0x8B, 0xAB, 0xCB, 0xEB): top[t] |= 16              # 64-bit add sub (shifted register): bit 21 clear, no ror
+        if t in (0x0B, 0x2B, 0x4B, 0x6B): top[t] |= 32              # the same, 32-bit: bit 15 clear too
+        if t in (0x92, 0xD2, 0xF2): top[t] |= 64                    # 64-bit movn movz movk: bit 23 set
+        if t in (0x12, 0x52, 0x72): top[t] |= 128                   # the same, 32-bit: bit 22 clear too
+        shifted = t & 0x20 == 0 and t < 0xC0
+        b2[t] = 1 | 2 | 8 | (4 if t < 0x80 else 0) | (48 if shifted else 0) | (64 if t & 0x80 else 0) | (128 if t & 0xC0 == 0x80 else 0)
+        b1[t] = 0xFF if t < 0x80 else 0xFF & ~(8 | 32)
+        b0[t] = 0xFF & ~(0 if t & 0x10 == 0 else 2)
+    return bytes(b0), bytes(b1), bytes(b2), bytes(top)
+def _sure_tables_2():
+    """The same for eight more classes"""
+    top = [0] * 256; b2 = [0] * 256; b1 = [0] * 256; b0 = [0] * 256
+    for t in range(256):
+        if t in (0x29, 0xA9, 0x2D, 0x6D, 0xAD): top[t] |= 1         # stp (signed offset); an ldp of one register twice is no instruction to capstone
+        if t & 0x3F == 0x1A: top[t] |= 2                            # csel csinc csinv csneg
+        if t == 0xD6: top[t] |= 4                                   # br blr ret
+        if t == 0xD5: top[t] |= 8                                   # nop
+        if t in (0x38, 0x78, 0xB8, 0xF8): top[t] |= 16              # stur ldur of an integer register
+        if t in (0x1B, 0x9B): top[t] |= 32                          # madd msub
+        if t in (0x93, 0xB3, 0xD3): top[t] |= 64                    # 64-bit sbfm bfm ubfm (sxtw, lsl, ...)
+        b2[t] = (1 if t < 0x40 else 0) | (2 if t & 0xE0 == 0x80 else 0) | (4 if t in (0x1F, 0x3F, 0x5F) else 0) | (8 if t == 0x03 else 0) \
+            | (16 if t & 0xA0 == 0 else 0) | (32 if t & 0xE0 == 0 else 0) | (64 if t & 0xC0 == 0x40 else 0)
+        b1[t] = 1 | 32 | 64 | (2 if not t & 8 else 0) | (4 if t < 4 else 0) | (8 if t == 0x20 else 0) | (16 if not t & 0x0C else 0)
+        b0[t] = 0xFF & ~((0 if t & 31 == 0 else 4) | (0 if t == 0x1F else 8))
+    return bytes(b0), bytes(b1), bytes(b2), bytes(top)
+SURE = _sure_tables(), _sure_tables_2()
+
+
+def _unsure(t):
+    """A byte for each word of t, 0 where no class of SURE takes the word"""
+    both = 0; lanes = [t[k::4] for k in range(4)]
+    for tables in SURE:
+        m = -1
+        for k in range(4): m &= int.from_bytes(lanes[k].translate(tables[k]), 'little')
+        both |= m
+    return both.to_bytes(len(t) // 4, 'little')
+
+
+def unsure_words(img, s, e):
+    """The words of [s, e) that no class of SURE takes, one after the other"""
+    t = bytes(img[s:e])
+    return b''.join([t[4 * k.start():4 * k.end()] for k in re.finditer(b'\0+', _unsure(t))])
+
+
+def may_be_data(img, s, e):
+    """False when three quarters of the words of [s, e) are of SURE's classes: no more than a quarter can be undecodable then, whatever the others are"""
+    if os.environ.get('DM_REWRITE_SURE') == '0': return True
+    return sum(_unsure(bytes(img[p:min(p + 0x400000, e)])).count(0) for p in range(s, e, 0x400000)) * 4 > (e - s) // 4
+
+
 def count_undecodable(img, s, e, md):
+    if os.environ.get('DM_REWRITE_SURE') != '0' and (e - s) % 4 == 0:
+        img = unsure_words(img, s, e); s, e = 0, len(img)
     n, a = 0, s
     while a < e:
         end = min(e, a + 0x10000)   # 64 KB at a time: a run's copy of the bytes stays small where data words are dense
