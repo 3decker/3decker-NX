@@ -153,6 +153,8 @@ uint32_t *vka_spv_clip_synth_fs(uint32_t loc, uint32_t plane_mask, size_t *out_n
 // Rejects EarlyFragmentTests, interlocks, control barriers, Clip/CullDistance reads, and colliding Input locations.
 // Returns malloc'd SPIR-V (*out_nw words), or NULL with reason in err.
 uint32_t *vka_spv_clip_inject_fs(const uint32_t *w, size_t nw, uint32_t loc, uint32_t plane_mask, size_t *out_nw, char *err, size_t errn);
+// The translator's unused trailing CullDistance taken out of the per-vertex blocks, in place. Returns the new word count, unchanged when it may be read or written
+size_t vka_spv_trim_cull(uint32_t *w, size_t nw);
 // The library's NonUniform marks taken out (vk_android_spv.py mark_nonuniform / nonuniform_arrays), for a device without shaderSampledImageArrayNonUniformIndexing (a
 // Vulkan 1.1 Legacy device, or a driver that does not report it): every NonUniform decoration, the ShaderNonUniform and sampled / storage image array NonUniform
 // indexing capabilities, and SPV_EXT_descriptor_indexing when no other capability of it is left. In place (the module only shrinks): returns the new word count

@@ -394,11 +394,12 @@ public final class N64Activity extends ComponentActivity {
         if (view != null && !menuOpen && (e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK && e.getAction() == MotionEvent.ACTION_MOVE) {
             held.axesSent();
             view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_LEFT, e.getAxisValue(MotionEvent.AXIS_X), e.getAxisValue(MotionEvent.AXIS_Y), 0);
-            view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_RIGHT, e.getAxisValue(MotionEvent.AXIS_Z), e.getAxisValue(MotionEvent.AXIS_RZ), 0);
+            boolean zt = dev.peanuts.controllers.PadView.zTriggers(e);   // a pad Android has no layout for: its triggers on Z / RZ, its right stick on RX / RY (ZAxes)
+            view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_RIGHT, e.getAxisValue(zt ? MotionEvent.AXIS_RX : MotionEvent.AXIS_Z), e.getAxisValue(zt ? MotionEvent.AXIS_RY : MotionEvent.AXIS_RZ), 0);
             view.sendMotionEvent(GLRetroView.MOTION_SOURCE_DPAD, e.getAxisValue(MotionEvent.AXIS_HAT_X), e.getAxisValue(MotionEvent.AXIS_HAT_Y), 0);
             // 3DECKER-NX: an Xbox controller's triggers are axes only, and Z is the left one
-            trigger(0, Math.max(e.getAxisValue(MotionEvent.AXIS_LTRIGGER), e.getAxisValue(MotionEvent.AXIS_BRAKE)), KeyEvent.KEYCODE_BUTTON_L2);
-            trigger(1, Math.max(e.getAxisValue(MotionEvent.AXIS_RTRIGGER), e.getAxisValue(MotionEvent.AXIS_GAS)), KeyEvent.KEYCODE_BUTTON_R2);
+            trigger(0, zt ? dev.peanuts.controllers.ZAxes.pressed(e.getAxisValue(MotionEvent.AXIS_Z)) : Math.max(e.getAxisValue(MotionEvent.AXIS_LTRIGGER), e.getAxisValue(MotionEvent.AXIS_BRAKE)), KeyEvent.KEYCODE_BUTTON_L2);
+            trigger(1, zt ? dev.peanuts.controllers.ZAxes.pressed(e.getAxisValue(MotionEvent.AXIS_RZ)) : Math.max(e.getAxisValue(MotionEvent.AXIS_RTRIGGER), e.getAxisValue(MotionEvent.AXIS_GAS)), KeyEvent.KEYCODE_BUTTON_R2);
             return true;
         }
         return super.dispatchGenericMotionEvent(e);

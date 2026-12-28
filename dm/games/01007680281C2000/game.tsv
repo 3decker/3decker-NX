@@ -1,0 +1,36 @@
+# Touhou Koumakyou: New Classic - the Embodiment of Scarlet Devil 1.08 (v393216), Native C++, GLSLC, Nintendo SDK 22.2.0, NVN.
+# No game-specific rewriter cuts or host overrides.
+# 3DECKER-NX: profile of seedds/nxnative 6bff0afa (BalkrishanSingh, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+
+# ---- Identity ----
+title_id	01007680281C2000
+program_id	01007680281C2000
+
+# ---- App ----
+name	Touhou Koumakyou: New Classic - the Embodiment of Scarlet Devil
+ipa	TouhouKoumakyouNewClassicTheEmbodimentOfScarletD.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v393216	1.08	main=e2d6b7e5834d26969de6e4d13a2543db	subsdk0=b7cd844b92107128da2a86562b6131df	sdk=fed212d6e0963706f9f4b16ea5d65879
+package	v393216
+shader_versions	v393216
+
+# ---- Files ----
+# Every module main imports from (subsdk0 is GLSLC).
+modules	main subsdk0 sdk
+romfs_marker	data/th06CM.dat
+zip_store	.dat:.opus
+
+# ---- Memory ----
+# main sets a heap of at most the pool - 64 MB: a 3328 MB heap region
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# The NPDM declares 0 MB of system resource: IsVirtualAddressMemoryEnabled is false, as on Horizon.
+sys_resource	0x0
+
+# ---- Shader split ----
+shader_groups	/data/=data
+shader_note	Touhou Koumakyou: New Classic - the Embodiment of Scarlet Devil shaders

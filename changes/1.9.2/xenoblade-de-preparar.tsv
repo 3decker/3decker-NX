@@ -1,0 +1,9 @@
+games	0100FF500E34A000
+area	juego
+kind	arreglo
+status	en prueba
+tier	todas
+es	Preparar el juego ya no debería detenerse al buscar los sombreadores: 18 archivos de personajes y objetos se leían de una forma que no les corresponde. Importa sobre todo con una versión distinta de la 1.1.2. No hace falta volver a preparar un juego que ya funciona.
+pt	Preparar o jogo não deveria mais parar ao procurar os shaders: 18 arquivos de personagens e objetos eram lidos de uma forma que não é a deles. Importa principalmente com uma versão diferente da 1.1.2. Não é preciso preparar de novo um jogo que já funciona.
+en	Preparing the game should no longer stop while looking for the shaders: 18 character and object files were read in a way that is not theirs. It matters mostly with a version other than 1.1.2. A game that already works does not need preparing again.
+source	Peanuts Native e6ca1e3493 (GPL-3.0), #2644

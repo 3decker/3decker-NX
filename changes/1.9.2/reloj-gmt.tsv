@@ -1,0 +1,9 @@
+games	010003F003A34000 0100187003A36000 01008F6008C5E000 0100A3D008C5C000
+area	juego
+kind	arreglo
+status	en prueba
+tier	todas
+es	La hora y los eventos diarios que el juego calcula en hora universal ya no deberían ir adelantados o atrasados según tu país. La primera vez, el reloj del juego puede moverse unas horas.
+pt	A hora e os eventos diários que o jogo calcula em horário universal não deveriam mais ficar adiantados ou atrasados conforme o seu país. Na primeira vez, o relógio do jogo pode mudar algumas horas.
+en	The time and the daily events the game works out in universal time should no longer run ahead or behind depending on your country. The first time, the game's clock may move by some hours.
+source	Peanuts Native #3886 (GPL-3.0)

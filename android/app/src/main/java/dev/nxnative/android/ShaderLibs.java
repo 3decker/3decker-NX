@@ -330,6 +330,15 @@ final class ShaderLibs {
         }
     }
 
+    /**
+     * 3DECKER-NX: whether two shader_map.tsv files name the same shaders (keys), wherever in the game's files each one is: an update of a game that moves its shaders and
+     * changes none was refused as another game's. The build finds each shader by its key. Two empty maps do not match. After peanuts-native pull request #4083 (GPL-3.0)
+     */
+    static boolean sameKeys(File a, File b) throws IOException {
+        Set<String> k = mapKeys(a);
+        return !k.isEmpty() && k.equals(mapKeys(b));
+    }
+
     /** ISO 8859-1: every byte is one character, so rows are the same exactly when their bytes are */
     private static BufferedReader rows(File f) throws IOException {
         return new BufferedReader(new InputStreamReader(new FileInputStream(f), StandardCharsets.ISO_8859_1), 1 << 16);

@@ -31,9 +31,13 @@ static inline void vka_qcom_version(unsigned driver_version, char *b, size_t n) 
 }
 // PEANUTS end
 
+// Swap2 721e0c3c (seedds, GPL-3.0): Qualcomm's own driver before 512.891 writes nothing for a vkCmdFillBuffer below 64 KiB whose offset in its buffer is a multiple of 64 KiB
+// other than 0 (measured there on 512.800.75, an Adreno 830; 512.891.14 and .17 write them all). vka_dev.c fill_install writes those with vkCmdUpdateBuffer
+static inline int vka_qcom_fill_lost(int driver_id, unsigned driver_version) { return driver_id == VKA_DRV_QCOM && driver_version < (512u << 22 | 891u << 12); }
 typedef struct {
     int driver_id;          // VkPhysicalDeviceDriverProperties.driverID
     int qcom_old;           // Qualcomm's own driver before 512.800 (V.qcom_old)
+    int qcom_fill_lost;     // Qualcomm's own driver before 512.891 (vka_qcom_fill_lost)
     int rgba8ui_ubwc_bad;   // vka_rgba8ui_ubwc_bad: Turnip on an Adreno 735 or 750
     int mesh_ext;           // the device lists VK_EXT_mesh_shader
     int memu;               // NVN2 mesh draws through compute (V.memu)
@@ -53,6 +57,7 @@ static inline int vka_auto_rules(const vka_auto_in *in, vka_auto_rule *o, int ma
     VKA_AUTO_ADD(q && in->mesh_ext, "DM_VK_MESH", 0, "mesh draws through compute");                          // vka_dev.c mesh_qcom
     VKA_AUTO_ADD(in->qcom_old && in->vin_dyn_ext, "DM_VK_VIN_DYN", 0, "driver version before 512.800");     // vka_dev.c
     VKA_AUTO_ADD(in->qcom_old, "DM_VK_PREWARM", 0, "driver version before 512.800");                         // vka_pso.c prewarm
+    VKA_AUTO_ADD(q && in->qcom_fill_lost, "DM_VK_FILL_UPDATE", 1, "driver version before 512.891");          // vka_dev.c fill_install
     VKA_AUTO_ADD(in->qcom_old, "DM_VK_DYN_FILTER", 0, "driver version before 512.800");                      // vka_draw.c; PEANUTS(upstream-candidate)
     VKA_AUTO_ADD(in->qcom_old, "DM_VK_DEPTH_ONLY_BLEND", 1, "driver version before 512.800");                // vka_pso.c pstate_fill, vka_zonly.h (PEANUTS)
     VKA_AUTO_ADD(in->qcom_old, "DM_VK_DESC_LOCK", 1, "driver version before 512.800");                       // vka_dev.c desc_lock_install (PEANUTS)

@@ -465,6 +465,14 @@ Most service calls can be found before they crash, before the first boot or the 
 - **Found on:** [Super Mario Odyssey](../../dm/games/0100000000010000/README.md): it reads all 16 history entries per sensor and ignores the count, like its npad history ([History reads fill every requested entry](#history-reads-fill-every-requested-entry)).
 - **Note:** find a game's swing detector by probing the accelerometer value it reads (`DM_PROBE=main:626248@x8+10` in Odyssey 1.4.1).
 
+### The triggers of a pad Android has no key layout for move the right stick (Android)
+
+- **Symptom:** (Android) with a wired controller the log names `Generic X-Box pad` (or another pad Android has no key layout for), the triggers turn the camera, which keeps turning; the controller set-up's steps go out of step and save a map with the wrong buttons (`device N's own setup: button map … BUTTON_THUMBL=ZR …`).
+- **Cause:** Android's key layouts put a pad's right stick on `AXIS_Z` / `AXIS_RZ` and its triggers on `AXIS_LTRIGGER` / `AXIS_RTRIGGER`. A pad without one gets `Generic.kl`: its triggers stay on `AXIS_Z` / `AXIS_RZ`, its right stick on `AXIS_RX` / `AXIS_RY`, and it has no trigger axis. Android centres Z / RZ, so such a trigger rests at -1. `nxin_pad_axes` took Z / RZ as the right stick whenever the pad had them and left RX / RY out; the launcher's Controllers page and set-up did the same.
+- **Fix:** `nxin_pad_axes` (`dm/host/android/input_map.c`): for a pad with Z, RZ, RX and RY and no trigger axis, where Z / RZ rest decides (`nxin_pad.z_kind`): both at -1 are two released triggers, both near 0 a resting stick; until one is seen they are the stick, as before. As triggers they are ZL / ZR (0..1), and RX / RY are the right stick. Ported from Peanuts Native cd065c996b, for both hosts. The launcher follows the same rule (`dev.peanuts.controllers.ZAxes`: the drawing, the stick test, and the set-up, where they count as `BUTTON_L2` / `BUTTON_R2`). A pad whose right stick is on Z / RZ with RX / RY as its triggers is as before.
+- **Check (open):** `dm/host/tests/t_android_input.c` and `ControllerPageJvmTest`. Not yet run with such a pad: that Z / RZ rest at -1 on it is from Android's axis scaling, not from a reading.
+- **Found on:** a player's Razer Wolverine V3 Tournament Edition over USB on a Samsung SM-S936B (Android 17), Peanuts Native 0.2.0, in DRAGON BALL: Sparking! ZERO and other games.
+
 ### Live controller motion
 
 - **Symptom:** motion controls do nothing with a controller that has a gyroscope (Breath of the Wild: aiming with its Motion Controls option on); the six-axis sensor always lies flat.
@@ -1179,6 +1187,13 @@ Most service calls can be found before they crash, before the first boot or the 
 
 - **Fix:** hooked: `time::ToPosixTime` (host `mktime`), and `time::ToPosixTime` with an explicit rule (the host's zone, as for `ToCalendarTime`); `time::LoadTimeZoneRule` and the `ToCalendarTime` overload with a rule (the host's zone is used); `time::StandardNetworkSystemClock::IsAccuracySufficient` (offline: no). `time::GetDayOfWeek` is a pure computation and needs nothing.
 - **Found on:** [13 Sentinels: Aegis Rim](../../dm/games/01003FC01670C000/README.md) (SDK 11, `ToPosixTime`); [Monster Hunter Rise](../../dm/games/0100B04011742000/README.md) (SDK 11, the rest); [Octopath Traveler 0](../../dm/games/01005270232F2000/README.md) (`GetDayOfWeek`); [Pokémon Legends: Z-A](../../dm/games/0100F43008C44000/README.md) (19.3.11, `ToPosixTime` with an explicit rule, found in the imports before it was met).
+
+### A time zone rule loaded by the name GMT converts in UTC
+
+- **Symptom:** a clock, a date or a daily event in the game is off by the phone's distance from UTC (Pokémon: Let's Go, Pokémon Violet).
+- **Cause:** `nn::time::LoadTimeZoneRule` ignored the name it was given, so a rule for GMT converted with the phone's zone.
+- **Fix:** the host writes which zone the name means, UTC or the phone's, into the game's rule buffer, and both conversions follow it (`hle_time.c`, both hosts; Peanuts Native #3886). The name the host gave the game as the device's own stays the phone's zone, which matters in London, where that name is GMT. Another zone's name is the phone's zone, as before, with a red line.
+- **Check (open):** `test_time_zone_rule.py`; not run on a phone here. A game may see its clock move once by that distance on the first start.
 
 ### Steady clock, clock snapshots and user clocks
 

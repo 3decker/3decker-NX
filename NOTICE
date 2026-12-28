@@ -290,6 +290,16 @@ nnMain entered with argc and argv (dm/host/main.c, s2/dm/host/main.c): Peanuts N
 A texture initialized again leaves the list of followed textures (s2/dm/gfx/nvn/hle_nvn.c, vka_tex.c mtl_tex_release): Peanuts Native 25ea87c6 by thehobbit85, GPL-3.0
 A linear texture registered as an image is not taken for a GPU write (vka_wbfollow.h, vka_tex.c in the three graphics trees, DM_VK_IMG_REG_CPU, their test):
 Peanuts Native's open pull request #3635, 260d122f by pd-phuc, GPL-3.0
+A rendered block-linear texture gets its storage placed for its write-back (vka_tex.c tiled_wb_place_locked, vka_mem.c vka_pool_need_nowait, DM_VK_TILED_WB_PLACE, its test):
+Peanuts Native's open pull request #3954, 21658d2ba by thehobbit85, GPL-3.0
+An update's shader list with the same shaders at other places is the profile's (ShaderLibs.java sameKeys, PackService.java): Peanuts Native's open pull request #4083,
+daf2cab02 by Dacheng-Wang, GPL-3.0
+An explicit CPU texture write replaces drawn pictures of other shapes (vka_tex.c tex_cpuw_inval_locked, vka_texfollow.h vka_gwr_clear, DM_VK_TEX_CPUW, their tests), and declared-format
+views of the game's own images on Qualcomm's driver (vka_imgdecl.h vkid_views, DM_VK_IMG_DECL_NVN): Peanuts Native's open pull requests #4086 (7fa3f68ad) and #4084 (c92c252af) by Dacheng-Wang, GPL-3.0
+Compute handles loaded from uniform buffers (s2/dm/third_party/ryujinx: BindlessElimination.cs UniformHandleWord, ResourceManager.cs TryGetComputeUniformSlot; shader_uniform_handles): nxnative
+(seedds) and patch 0001 of banana-native-android-fixes, under the MIT notice preserved below
+A compute pipeline Arm's driver refuses is tried again without its optimizer (vka_pso.c in dm/gfx/vk_android_mali and s2/dm/gfx/vk_android, DM_VK_CS_RETRY): the idea is
+Cherry Native 1.2.1's (vka_csretry.h), GPL-3.0
 RGB_DXT1 textures with their one-bit alpha (vka_bc1alpha.h in dm/gfx/vk_android and dm/gfx/vk_android_mali, DM_VK_BC1_ALPHA, its test): Peanuts Native's open pull
 request #2798, 7b6f1e3a by aaron4567891-prog, GPL-3.0
 Non-finite texels of float textures uploaded from storage go in as 0 (vka_finite.h and vka_tex.c in dm/gfx/vk_android and dm/gfx/vk_android_mali, DM_VK_UPLOAD_FINITE,
@@ -365,6 +375,21 @@ and tests/behind_test.c): from Peanuts Native 86749e35c by thehobbit85, GPL-3.0-
 The pipeline cache written in pieces with rests while a game runs (DM_VK_PCACHE_PACE: vka_pcwrite.h, vka_pso.c and vka_guest.c in
 dm/gfx/vk_android and dm/gfx/vk_android_mali, dm/tools/tests/test_pcache_pace.py): adapted from BananaNative 6b8b20700 and
 80b04b6e2 by titooo7, under the MIT notice preserved below
+The shader split's rule for SLCTs inside an HCPS container (dm and s2/dm gfx/tools/shader_split.py hcps_slct_spans) and its test from Peanuts Native e6ca1e3493 by zelkibuilds, GPL-3.0-or-later
+The triggers of a controller Android has no key layout for (dm and s2/dm host/android/input_map.c nxin_pad_axes, android/app/src/main/java/dev/peanuts/controllers/ZAxes.java) with their tests from Peanuts Native cd065c996b (#2871) by aaron4567891-prog, GPL-3.0-or-later
+The advanced blend's normalized destination (dm and s2/dm gfx/nvn/hle_nvn.c nvnBlendStateSetAdvancedNormalizedDst) from Peanuts Native's open pull request #3935 by alleyu2, GPL-3.0-or-later
+The movie decoder used again after a Stop (dm and s2/dm host/hle_movie.c md_reset, h_movie_Configure, h_movie_SendIn) from nxnative b57cc4edc4 by seedds and thehobbit85, under the MIT notice preserved below
+The outputs' streams closed in a suspend (dm and s2/dm host/hle_audio.c aa_drop, aa_drop_all; dm/host/tests/t_audio_frozen.c) from Peanuts Native's open pull request #4072 by phttkhai01, GPL-3.0-or-later
+The pool memory moved back in one step by default where a worker gives it back (dm/gfx/vk_android*/vka_mem.c giveback_atomic): after Peanuts Native ce4a1060c5 (#4034), GPL-3.0-or-later; the move itself is 3decker-NX's
+The unused cull distance taken out of the per-vertex blocks (dm/gfx/vk_android_mali/vka_spvpatch.c vka_spv_trim_cull; dm/host/tests/t_android_mali_trimcull.c) from Peanuts Native 693a04ab40 by Filip Michalski, GPL-3.0-or-later
+Sparse 3D textures uploaded by bands for Switch 1 games (dm/gfx/tex/nvn_deswizzle.c nvn_deswizzle_bands3d, nvn_deswizzle_box; dm/gfx/vk_android*/vka_tex.c upload_sparse_parts; dm/gfx/tex/tests/t_tex.c bands3d_check) after this repository's Switch 2 engine and Peanuts Native's pull request #3937, GPL-3.0-or-later
+Small buffer fills written as updates on Qualcomm's driver before 512.891 (dm and s2/dm gfx/vk_android/vka_dev.c fill_install, vka_auto.h vka_qcom_fill_lost) from Swap2 721e0c3c by seedds, GPL-3.0
+The sound follower's slow pitch (dm/peanuts/peanuts_audiosync.c SLEW_PITCH_PER_S; dm/tools/tests/test_audio_steady_pitch.py) from Peanuts Native's open pull request #3953 by thehobbit85, GPL-3.0-or-later
+Retroid's own controls known by name (PadKind.java retroidOwn) from Peanuts Native's open pull request #3884 by gabrie, GPL-3.0-or-later
+nvnTextureViewCompare for Switch 1 games (dm/gfx/nvn/hle_nvn.c; dm/tools/tests/test_texture_view_compare.py) from Peanuts Native's open pull request #3888 by ridhanwara, GPL-3.0-or-later
+Time zone rules loaded by name (dm and s2/dm host/hle_time.c h_time_LoadRule; dm/tools/tests/test_time_zone_rule.py) from Peanuts Native's open pull request #3886 by thehobbit85, GPL-3.0-or-later
+Font engine tables without a limit (dm/host/hle_fontll.c, hle_sdk16.c; dm/tools/tests/test_font_engine_tables.py) from Peanuts Native's open pull request #3887 by thehobbit85, GPL-3.0-or-later
+A rendered 1x1 target copied back into its storage (vka_texfollow.h vka_tf_wb_path and vka_tex.c in both Switch 1 engines) from Peanuts Native's open pull request #3891 by Filip722, GPL-3.0-or-later
 Turnip, Mesa's Vulkan driver for Adreno GPUs (https://gitlab.freedesktop.org/mesa/mesa), MIT, Copyright the Mesa
 authors: 3decker-NX Legacy carries Turnip 27.0.0-R2 (StevenMXZ/Adreno-Tools-Drivers release v39, Turnip_v27.0.0-R2.zip,
 SHA-256 8d30be022582d0c03b1918c019540491d00439e14e9e5e1359fe0bb19004f781); the Switch 2 engine carries its own builds
@@ -384,6 +409,26 @@ full license text.
 
 Additional per-component and bundled third-party license notices are listed in
 the Android NOTICE.md and the third_party README.md.
+
+Game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-27 from igawa6/peanuts-native (https://github.com/igawa6/peanuts-native, its branches, forks and open pull requests), GPL-3.0-or-later: 0100F6C00641C000 (ee3ca2a6, codetz7), 0100EB60159E4000 (4e912d0e, steinpdh), 01008EE0177A8000 (bcbf440d, Valikur1), 0100DFD026430000 (eeb5acd4, HaziqLucii), 010039000B68E000 (54700ba4, codetz7), 0100317014B7C000 (750c60a7, 081944), 01009EA00B714000 (ee00fd08, arlomonroe), 010082E012A84000 (37c161f0, aryautama-cpu), 010090F00A76A000 (80ccd125, ricchan962-hash), 010054500F564000 (f4b74414, arlomonroe), 01001C500E72E000 (9ef98bbe, gabrie), 01002E2014158000 (0c512108, AlexanderOttenhoff)
+
+Game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-27 from davdxpx/peanuts-kits (https://github.com/davdxpx/peanuts-kits, its branches, forks and open pull requests), GPL-3.0-only: 01009B500007C000 (d286180c, marcinsz89)
+
+Game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-27 from seedds/nxnative (https://github.com/seedds/nxnative, its branches, forks and open pull requests), under the MIT notice preserved below: 010031B0145B4000 (fff7cea5, h4ruhi), 0100B3C014BDA000 (db0c6fec, seedds), 01008AF01AD22000 (c88bd164, idanfilmedit-art), 01007680281C2000 (6bff0afa, BalkrishanSingh), 01008D1001512000 (77f6ea95, th0mcat)
+
+Game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-27 from shirai91/nx2android (https://github.com/shirai91/nx2android, its branches, forks and open pull requests), under the MIT notice preserved below: 01006FE005B6E000 (4b7c87d2, panxiuwen), 010083802449A000 (843ec785, Alienwang1980), 01005B100C268000 (9c017094, hjcoggan), 0100EA001813A000 (ac055315, novasound6945), 01000A001171A000 (66925961, shirai91)
+
+Game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-27 from igawa6/peanuts-native (https://github.com/igawa6/peanuts-native, its branches, forks and open pull requests), GPL-3.0-or-later: 01004B301415A000 (b2fd2fd3, AlexanderOttenhoff), 01006DD00CC96000 (87012dd8, ricchan962-hash), 010059C002AC2000 (e41f8153, Filip722), 01008D0016AF4000 (40625bcf, ricchan962-hash), 01000AF015596000 (3fcdf8f0, Veierae), 01003CE018AF6000 (d97e0f87, ricchan962-hash), 01002BE016054000 (77650711, SolberLight), 01005F80166FA000 (75fc7d61, CerberusRev), 01004F4014C62000 (4223fe0e, BBlueSkyy), 010040C01D248000 (7105de7e, aaron4567891-prog), 010012A017F18000 (abf6791c, CerberusRev)
+
+Game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-27 from seedds/nxnative (https://github.com/seedds/nxnative, its branches, forks and open pull requests), under the MIT notice preserved below: 0100AC101BFA2000 (011af6f5, TAKAGIVEGETA), 0100D4D00AC62000 (749c4773, seedds), 0100FB701C48C000 (3a74d23f, seedds), 040010002804A000 (b96681a7, FifteenPen), 040055202608A000 (6a174487, seedds), 01005E8013CD8000 (aef47178, BalkrishanSingh), 01009120119B4000 (7c03533d, BalkrishanSingh), 010053E002EA2000 (7af45ea4, widmonstertony)
+
+Game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-27 from shirai91/nx2android (https://github.com/shirai91/nx2android, its branches, forks and open pull requests), under the MIT notice preserved below: 0100BB801B79C000 (843ec785, Alienwang1980), 0100842014E72000 (52165ed3, shirai91)
+
+Game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-27 from davdxpx/peanuts-kits (https://github.com/davdxpx/peanuts-kits, its branches, forks and open pull requests), GPL-3.0-only: 01005E100A4F0000 (9ff5e0dc, davdxpx)
+
+Game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-27 from hidayat077/Polar (https://github.com/hidayat077/Polar, its branches, forks and open pull requests), under the MIT notice preserved below: 0400E5502720C000 (80e39dfe, hidayat077), 01001C70249B8000 (9ffa2506, hidayat077)
+
+Game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-27 from seedds/nxnative (https://github.com/seedds/nxnative, its branches, forks and open pull requests), under the MIT notice preserved below: 0100A4301AA0C000 (f26d60b5, H3li03), 010002F001220000 (a8ad9363, ishtiaq156), 0100BAB01113A000 (93e331e5, seedds), 010052002641E000 (fbb96e59, seedds), 040062C02722A000 (cd3a7111, seedds), 010050001F7E4000 (8eb27fea, BalkrishanSingh)
 
 ===============================================================================
 Preserved upstream MIT license notice

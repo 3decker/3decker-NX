@@ -4,6 +4,11 @@ On a Samsung Galaxy Z Fold 6 (Adreno 750, Snapdragon 8 Gen 3, Android 17), with 
 
 | Game | Console | Driver | What was tested | App |
 |---|---|---|---|---|
+| Super Mario Odyssey, Super Mario Bros. Wonder, New Super Mario Bros. U Deluxe | Switch | as each game is set | Their first screens at 60 fps, no error, with test builds of 1.9.2 | 1.9.2 |
+| Paper Mario: The Thousand-Year Door, Rayman Legends: Definitive Edition, Super Mario Maker 2 | Switch | as each game is set | A save state made on the title screen, loaded, and loaded again after closing the game, with test builds of 1.9.2 | 1.9.2 |
+| Mario Kart World | Switch 2 | as the app picks | The title screen at about 48 fps with a simulated second screen, no crash, with a test build of 1.9.2 | 1.9.2 |
+| Super Mario 64 DS, SUPER MARIO 3D LAND | Nintendo DS, 3DS | as the app picks | The touch screen on a simulated second screen, picture and touch, with test builds of 1.9.2 | 1.9.2 |
+| Mario Party 10 | Wii U | Cemu | The main menu with the GamePad's picture on a simulated second screen (its touch not confirmed), with a test build of 1.9.2 | 1.9.2 |
 | Super Mario Odyssey | Switch | Turnip T31v2 | The title screen at 60 fps; a save state made, loaded, and loaded again after closing the game, in the Legacy APK, with test builds of 1.9.1 | 1.9.1 |
 | Mario Kart World | Switch 2 | as the app picks | The title screen, no crash, with a test build of 1.9.1 | 1.9.1 |
 | FIFA 23 Legacy Edition | Switch | Balemuni Apex v2 (Turnip) | Quick update in under a minute, graphics kept; menus and the first minutes of a match, 60 fps while playing, with a test build of 1.9.0 | 1.9.0 |

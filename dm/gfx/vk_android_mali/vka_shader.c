@@ -780,6 +780,8 @@ static const tas_ent *tbuf_atomic_ssbo_of(const vka_shlib *L, const dmsh_vk_entr
 static uint32_t *lib_words(const vka_shlib *L, const dmsh_vk_entry *e, const dmsh_vk_module *m, size_t *nb, char *err, size_t errn) {
     uint32_t *w = vka_shlib_spirv(L, m, nb, err, errn);
     if (w && !V.nu_sampled) *nb = vka_spv_drop_nonuniform(w, *nb / 4) * 4;   // the library's NonUniform marks on a device that cannot take them
+    // The per-vertex block declares 8 clip distances and 1 cull distance: one more than these drivers allow together (VUID 00710), though no shader uses the last
+    if (w && e && e->stage <= DMSH_VK_STAGE_GS && V.props.limits.maxCombinedClipAndCullDistances == 8 && VKA_ENV("DM_VK_MALI_TRIM_CULL", 1)) *nb = vka_spv_trim_cull(w, *nb / 4) * 4;
     const tp_ent *tp = w ? tabpool_of(L, e) : NULL;   // PEANUTS: its arrays over tables of handles read through the pool (above)
     if (tp) { size_t on = 0; int s = 0; char e2[200]; uint32_t *o = vka_spv_table_pool(w, *nb / 4, tp->t, tp->nt, DMSH_VK_SET_POOL, DMSH_VK_POOL_TEX_BINDING, vka_bindless_tex_slots() - 1, &on, &s, e2, sizeof e2);
               if (o) { free(w); w = o; *nb = on * 4; } }
@@ -1855,6 +1857,7 @@ vka_shader *vka_shader_make(const vka_shlib *L, uint64_t key) {
         // vertical strips (DM_VK_UBWC=0 gives the same strips with no such view); the declared format's views stay off there (peanuts-docs/reference/rendering.md)
         // A compute shader's formats are read there too: img_retype (vka_draw.c) tells a raw access from a formatted one by them (vka_imgdecl.h vkid_float_rule)
         s->idecl_views = (uint8_t)(VKA_ENV("DM_VK_IMG_DECL", V.driver_id != VK_DRIVER_ID_QUALCOMM_PROPRIETARY) != 0);
+        if (!s->idecl_views && V.driver_id == VK_DRIVER_ID_QUALCOMM_PROPRIETARY && VKA_ENV("DM_VK_IMG_DECL_NVN", 0)) s->idecl_views = 2;   // 3DECKER-NX: a game option (vkid_views)
         if (m && !why && (s->idecl_views || e->stage == DMSH_VK_STAGE_CS)) {
             int img = 0; for (uint32_t k = 0; k < s->e->bind_count; k++) img |= s->b[k].desc == VK_DESCRIPTOR_TYPE_STORAGE_IMAGE;
             size_t nb = 0; char e3[96]; uint32_t *w = img ? vka_shlib_spirv(L, m, &nb, e3, sizeof e3) : NULL;

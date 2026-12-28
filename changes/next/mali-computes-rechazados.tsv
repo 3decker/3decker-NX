@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	gráficos
+status	en prueba
+tier	todas
+es	En teléfonos con gráficos Mali, si el driver rechaza un efecto, la app lo intenta otra vez de una forma más simple antes de dejarlo sin dibujar. Falta comprobarlo.
+pt	Em celulares com gráficos Mali, se o driver recusa um efeito, o app tenta de novo de uma forma mais simples antes de deixar de desenhar. Falta confirmar.
+en	On phones with Mali graphics, when the driver refuses an effect, the app tries it again in a simpler way before leaving it out. Still to be checked.
+source	DM_VK_CS_RETRY (idea from Cherry 1.2.1, GPL-3)

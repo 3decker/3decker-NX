@@ -13,7 +13,7 @@
 
 <p align="center">
   <b>Switch 1 and Switch 2, GameCube, Wii, Wii U, 3DS and classic console games on Android, in one app.</b><br>
-  Switch games run natively: the game's own code runs on your phone's CPU, its graphics go to Vulkan. GameCube and Wii run on the built-in Dolphin, Wii U on the built-in Cemu, 3DS on the built-in Azahar, and Game Boy, DS, Nintendo 64, NES, Super Nintendo, Sega and PlayStation on their own built-in engines.
+  Switch games run natively: the game's own code runs on your phone's CPU, its graphics go to Vulkan. GameCube and Wii run on the built-in Dolphin, Wii U on the built-in Cemu, 3DS on the built-in Azahar, and Game Boy, DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation and PSP (a test) on their own built-in engines.
 </p>
 
 <p align="center">
@@ -30,37 +30,38 @@
 ## What's new
 
 <!-- news:begin -->
-**1.9.1** (2026-12-27): 118 more games you can prepare and try, save states in the Legacy version too, and a Home that shows more games in the same window. Also fixes being tested for playing on a TV, Resident Evil Requiem and Hollow Knight: Silksong (Switch 2).
+**1.9.2** (2026-12-28): Each game's page shows the settings that work for others with a phone like yours, and you can use them with one tap. Also save states in three more games and better use of two-screen handhelds.
 <!-- news:end -->
 
 <!-- stars:begin -->
 ## What players say
 
-**★ 4.6 out of 5**, from 517 opinions sent from the app up to 2026-12-27. **271 of the 329 people** who answered would recommend it to a friend, 42 said maybe and 16 said no. The bad ones count too, and each installation counts once from version 1.8.6 on: [read them all](https://github.com/3decker/3decker-NX-reports/issues?q=label%3Aopinion).
+**★ 4.6 out of 5**, from 534 opinions sent from the app up to 2026-12-27. **281 of the 340 people** who answered would recommend it to a friend, 43 said maybe and 16 said no. The bad ones count too, and each installation counts once from version 1.8.6 on: [read them all](https://github.com/3decker/3decker-NX-reports/issues?q=label%3Aopinion).
 
-Version 1.9.0 alone: **4.7 out of 5**, from 22 opinions.
+Version 1.9.0 alone: **4.7 out of 5**, from 25 opinions.
 
 <details>
 <summary>By stars and by phone</summary>
 
 | Stars | Opinions |
 |---|---|
-| ★★★★★ | 411 |
-| ★★★★☆ | 62 |
-| ★★★☆☆ | 22 |
-| ★★☆☆☆ | 7 |
+| ★★★★★ | 423 |
+| ★★★★☆ | 65 |
+| ★★★☆☆ | 23 |
+| ★★☆☆☆ | 8 |
 | ★☆☆☆☆ | 15 |
 
 | Graphics chip | Average | Opinions |
 |---|---|---|
-| Fast Snapdragon (Adreno 740 and up) | 4.8 | 225 |
-| Other Snapdragon (Adreno) | 4.7 | 165 |
-| Mali and PowerVR | 4.4 | 105 |
+| Fast Snapdragon (Adreno 740 and up) | 4.8 | 231 |
+| Other Snapdragon (Adreno) | 4.7 | 173 |
+| Mali and PowerVR | 4.4 | 108 |
 | Others (Samsung Xclipse) | 4.2 | 22 |
 
 | Main problem, from those who gave 1 to 3 stars | Opinions |
 |---|---|
 | Picture or sound | 3 |
+| It runs slowly | 1 |
 | Hard to use | 1 |
 | Something else | 1 |
 
@@ -75,7 +76,7 @@ Version 1.9.0 alone: **4.7 out of 5**, from 22 opinions.
 
 | | What you get here |
 |---|---|
-| **More consoles in the same app** | Switch 2, GameCube, Wii, Wii U, 3DS, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega and PlayStation, with one page that shows all your games together. |
+| **More consoles in the same app** | Switch 2, GameCube, Wii, Wii U, 3DS, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation and PSP (a test), with one page that shows all your games together. |
 | **An edition for more phones** | Besides the standard APK, **Legacy** for Android 10 to 12 and older Snapdragon GPUs, and **Mali** for Mali, Immortalis and PowerVR GPUs. |
 | **Your language** | Spanish, Portuguese (Brazil) and English. |
 | **Reports without an account** | Tell us how a game went from the app. If we need to ask something, the question reaches you there, and so does the news about your problem. |
@@ -92,7 +93,7 @@ Version 1.9.0 alone: **4.7 out of 5**, from 22 opinions.
 
 | | |
 |---|---|
-| 🎮 **Switch 1 and Switch 2 in one app** | <!-- games:switch1 -->748<!-- /games --> Switch 1 games (32-bit ones too, from 1.4.3), plus <!-- games:switch2 -->46<!-- /games --> Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). Not all of them are tested: the [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) and *Does my game work?* in the app say which ones are. |
+| 🎮 **Switch 1 and Switch 2 in one app** | <!-- games:switch1 -->755<!-- /games --> Switch 1 games (32-bit ones too, from 1.4.3), plus <!-- games:switch2 -->46<!-- /games --> Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). Not all of them are tested: the [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) and *Does my game work?* in the app say which ones are. |
 | 🕹️ **GameCube, Wii, Wii U and 3DS too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U), and from 1.3.7 [Azahar](https://github.com/azahar-emu/azahar) (Nintendo 3DS), run inside the app: one button on Home, your own game folders. From 1.7.2, **Mario Kart Arcade GP** and **GP 2** (USA) start and have a coin button. |
 | 👾 **Game Boy, Nintendo DS and Nintendo 64** | From 1.7.0, in Consoles › All consoles: Game Boy, Color and Advance (mGBA), Nintendo DS (melonDS DS, with its touch screen) and, as a first test version, Nintendo 64 (mupen64plus-next with paraLLEl-RDP: it needs Vulkan 1.1 and, on an Adreno GPU, an installed Turnip driver). On-screen buttons or a controller, a save state, and covers. From 1.7.2, their own picture settings: stretch or fill the screen, Sharp, LCD and CRT filters, the Nintendo 64's resolution and the Game Boy's colors. |
 | 🎮 **NES and Super Nintendo** | From 1.8.0, in Consoles › All consoles: NES (Nestopia) and Super Nintendo (Supafaust), with on-screen buttons or a controller, three save states, covers and picture settings. No file from the console is needed. Famicom Disk System games and the few Super Nintendo cartridges with a DSP-3, DSP-4, OBC1, S-RTC, SPC7110 or ST01x chip do not run yet. Tried on a Galaxy Z Fold 6 with free homebrew games. |
@@ -124,7 +125,7 @@ Every release has three APKs. They are the same app (`dev.threedecker.nx`); what
 
 **Android 12 or older? Take Legacy.** The standard APK can be installed on Android 12, but Switch 1 and Switch 2 games do not start there: they need Android 13. Legacy runs Switch 1 games from Android 10; Switch 2 games have no edition for Android 12 or older. Android refuses to install a version older than the one you have: if Legacy does not install over the app, check that you downloaded the latest one. The three editions install over each other and keep your games and saves.
 
-Game Boy, Nintendo DS, Nintendo 64 (test version), NES, Super Nintendo, Sega and PlayStation are in all three.
+Game Boy, Nintendo DS, Nintendo 64 (test version), NES, Super Nintendo, Sega, PlayStation and PSP (test version) are in all three.
 
 **Not sure?** Look up your phone's chip ("Snapdragon", "Dimensity", "Tensor"…) in *Settings › About phone*, or in a free app like CPU-Z (its *SoC* tab shows the GPU). Snapdragon with Android 13 or later: the standard APK.
 
@@ -148,15 +149,16 @@ Each APK updates itself only to its own kind. To switch kind, install the other 
 ### Our changes, version by version
 
 <!-- versions:begin -->
+- **1.9.2** (2026-12-28): Each game's page shows the settings that work for others with a phone like yours, and you can use them with one tap. Also save states in three more games and better use of two-screen handhelds.
 - **1.9.1** (2026-12-27): 118 more games you can prepare and try, save states in the Legacy version too, and a Home that shows more games in the same window. Also fixes being tested for playing on a TV, Resident Evil Requiem and Hollow Knight: Silksong (Switch 2).
 - **1.9.0** (2026-12-27): Save any moment of a Switch 1 game and come back to it (experimental), and the app tells you when it improves a game you already prepared. Also fixes being tested for FIFA 23, FIFA 18, DREDGE, Splatoon 3 and Pikmin 3.
 - **1.8.6** (2026-12-27): A new Home with every console: the game you played last, a carousel, and the games of each one. Also fixes being tested for Mortal Kombat 1 (update 1.29.0), Civilization VI and Final Fantasy VIII.
 - **1.8.5** (2026-12-27): 82 new Switch 1 games to try, newer versions in 25 games, and improvements being tested for Switch 2 games, above all on the AYN Thor. The Xbox left trigger is now Z in Nintendo 64.
-- **1.8.4** (2026-12-27): A tutorial with pictures, step by step, in Settings › Help and on the web. And fixes being tested: a TV on a cable with Swap screens, missing covers, and clear notices when Android blocks a folder or a driver does not load.
 
 <details>
-<summary><b>Older versions (50)</b></summary>
+<summary><b>Older versions (51)</b></summary>
 
+- **1.8.4** (2026-12-27): A tutorial with pictures, step by step, in Settings › Help and on the web. And fixes being tested: a TV on a cable with Swap screens, missing covers, and clear notices when Android blocks a folder or a driver does not load.
 - **1.8.3** (2026-12-25): 🎄 Merry Christmas! Fewer crashes when Switch 1 and Switch 2 games open. The classic consoles save your game every 30 seconds. One tap to use your driver on the other consoles. 8 new game profiles being tested, such as Dragon's Dogma and Mario Strikers, and fixes being tested for crashes and picture in more games.
 - **1.8.2** (2026-12-25): 53 new games being tested: 45 for Switch 1, such as Pikmin 1 and 2, Terraria and Persona 3 Portable, and 8 for Switch 2. The 3DS settings are saved now, and the video memory some Qualcomm drivers left in use is freed. Fixes being tested for games that close, sound that cuts out and games that did not finish preparing.
 - **1.8.1** (2026-12-25): One button clears what a game's preparation left, to start from zero. Pauses are shorter when a Switch 1 game saves, and the app says before preparing if your phone needs another APK. Fixes being tested for games that did not finish preparing, such as Immortals Fenyx Rising and No Man's Sky.
@@ -215,7 +217,7 @@ The files are on the [releases page](https://github.com/3decker/3decker-NX/relea
 
 ### Our changes, game by game
 
-**Switch 1 and Switch 2 in one app.** 3decker-NX has profiles for **<!-- games:switch1 -->748<!-- /games --> Switch 1 games** (Peanuts Native's, plus the ones below) and **<!-- games:switch2 -->46<!-- /games --> Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
+**Switch 1 and Switch 2 in one app.** 3decker-NX has profiles for **<!-- games:switch1 -->755<!-- /games --> Switch 1 games** (Peanuts Native's, plus the ones below) and **<!-- games:switch2 -->46<!-- /games --> Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
 
 <details>
 <summary><b>The Switch 2 games, with their versions</b></summary>
@@ -428,6 +430,39 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Spyro Reignited Trilogy | `010077B00E046000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (b46dfa1d, by aaron4567891-prog; GPL-3.0-only), not tested yet in this app; update 1.01 (v65536). Add both the base game and update 1.01. Use a Turnip driver: with the system one its author saw a doubled picture in motion and the game closed after 15 minutes |
 | Sonic Frontiers | `01004AD014BF0000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (b46dfa1d, by aaron4567891-prog; GPL-3.0-only), not tested yet in this app; update 1.4.1 (v458752). Use a Turnip driver, 27.0.0-R2 if you can: with T30 the open zone stopped, and with the system one the ground was missing |
 | Sniper Elite 4 | `010007B010FCC000` | Profile from [aidencantcode/SwitchUNative](https://github.com/aidencantcode/SwitchUNative) (59efe610, by aidencantcode; MIT), not tested yet in this app; update 1.3. In the first mission some textures may look pink or striped, and the plants may flicker |
+| A.O.T. 2: Final Battle | `0100F6C00641C000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (ee3ca2a6, by codetz7; GPL-3.0-or-later), not tested yet in this app; update  (917504) |
+| Aeterna Noctis | `0100EB60159E4000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (4e912d0e, by steinpdh; GPL-3.0-or-later), not tested yet in this app; update 3.2.000 (v458752) |
+| Doraemon Story of Seasons - Friends of the Great Kingdom | `01008EE0177A8000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (bcbf440d, by Valikur1; GPL-3.0-or-later), not tested yet in this app; update 1.3.0 (v458752) |
+| inKONBINI: One Store, Many Stories | `0100DFD026430000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (eeb5acd4, by HaziqLucii; GPL-3.0-or-later), not tested yet in this app; update 1.0.203.0 (v196608) |
+| MY HERO ONE'S JUSTICE | `010039000B68E000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (54700ba4, by codetz7; GPL-3.0-or-later), not tested yet in this app; update 1.0.3 (v196608) |
+| ARMS | `01009B500007C000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (d286180c, by marcinsz89; GPL-3.0-only), not tested yet in this app; update 5.5.1 (v1245184) |
+| Bomb Rush Cyberfunk | `0100317014B7C000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (750c60a7, by 081944; GPL-3.0-or-later), not tested yet in this app; update 1.0.20515 (v327680) |
+| Horizon Chase Turbo | `01009EA00B714000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (ee00fd08, by arlomonroe; GPL-3.0-or-later), not tested yet in this app; update 2.1 (v1310720) |
+| STORY OF SEASONS: Pioneers of Olive Town | `010082E012A84000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (37c161f0, by aryautama-cpu; GPL-3.0-or-later), not tested yet in this app; update 1.1.0 (v589824) |
+| Sky Force Reloaded | `01006FE005B6E000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (4b7c87d2, by panxiuwen; MIT), not tested yet in this app; update 1.1.1 (v1) |
+| #DRIVE Rally | `010083802449A000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (843ec785, by Alienwang1980; MIT), not tested yet in this app; update 1.0.1 (v1) |
+| APE OUT | `01005B100C268000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (9c017094, by hjcoggan; MIT), not tested yet in this app; update 1.0.4 (v262144) |
+| BlazBlue: Cross Tag Battle | `010090F00A76A000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (80ccd125, by ricchan962-hash; GPL-3.0-or-later), not tested yet in this app; update 2.0.2 (v589824) |
+| Bookbound Brigade | `010054500F564000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (f4b74414, by arlomonroe; GPL-3.0-or-later), not tested yet in this app; update 1.0.2 (v131072) |
+| Dragon Quest Builders 2 | `01001C500E72E000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (9ef98bbe, by gabrie; GPL-3.0-or-later), not tested yet in this app; update 1.7.3 (v262144) |
+| Dungeon Village 2 | `0100EA001813A000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (ac055315, by novasound6945; MIT), not tested yet in this app; update 1.59 (v393216) |
+| FIFA 21 Legacy Edition | `01000A001171A000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (66925961, by shirai91; MIT), not tested yet in this app; base version 1.0.7 (v0) |
+| FINAL FANTASY III (Pixel Remaster) | `01002E2014158000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (0c512108, by AlexanderOttenhoff; GPL-3.0-or-later), not tested yet in this app; update 1.2.0 (v196608) |
+| FINAL FANTASY IV (Pixel Remaster) | `01004B301415A000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (b2fd2fd3, by AlexanderOttenhoff; GPL-3.0-or-later), not tested yet in this app; update 1.2.0 (v262144) |
+| GIRLS und PANZER Dream Tank Match DX | `01006DD00CC96000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (87012dd8, by ricchan962-hash; GPL-3.0-or-later), not tested yet in this app; update 1.0.1 (v65536) |
+| Hauntii | `0100BB801B79C000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (843ec785, by Alienwang1980; MIT), not tested yet in this app; update 1.0.1 (v1) |
+| Minecraft: Story Mode - The Complete Adventure | `010059C002AC2000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (e41f8153, by Filip722; GPL-3.0-or-later), not tested yet in this app; base version 1.0.0 (v0) |
+| Neptunia x SENRAN KAGURA: Ninja Wars | `01008D0016AF4000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (40625bcf, by ricchan962-hash; GPL-3.0-or-later), not tested yet in this app; base version 1.0.0 (v0) |
+| Phoenotopia: Awakening | `01005E100A4F0000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (9ff5e0dc, by davdxpx; GPL-3.0-only), not tested yet in this app; update 1.3.3 (v524288) |
+| Pocky & Rocky Reshrined | `01000AF015596000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (3fcdf8f0, by Veierae; GPL-3.0-or-later), not tested yet in this app; update 1.0.1 (v65536) |
+| SAMURAI MAIDEN | `01003CE018AF6000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (d97e0f87, by ricchan962-hash; GPL-3.0-or-later), not tested yet in this app; update 1.60 (v589824) |
+| SD GUNDAM BATTLE ALLIANCE | `01002BE016054000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (77650711, by SolberLight; GPL-3.0-or-later), not tested yet in this app; update 1.0.1 (v65536) |
+| Senren * Banka | `01005F80166FA000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (75fc7d61, by CerberusRev; GPL-3.0-or-later), not tested yet in this app; update v327680 |
+| Stranded Deep | `01004F4014C62000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (4223fe0e, by BBlueSkyy; GPL-3.0-or-later), not tested yet in this app; update 1.03 (v196608) |
+| The Invincible | `01001C70249B8000` | Profile from [hidayat077/Polar](https://github.com/hidayat077/Polar) (9ffa2506, by hidayat077; MIT), not tested yet in this app; base version 1.0.0 (v0) |
+| The Legend of Heroes: Trails through Daybreak | `010040C01D248000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (7105de7e, by aaron4567891-prog; GPL-3.0-or-later), not tested yet in this app; update 1.0.1 (v65536) |
+| WITCH ON THE HOLY NIGHT | `010012A017F18000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (abf6791c, by CerberusRev; GPL-3.0-or-later), not tested yet in this app; update 1.0.3 (v196608) |
+| Webbed | `0100842014E72000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (52165ed3, by shirai91; MIT), not tested yet in this app; base version 1.0.0 (v0) |
 
 <a id="games-183-nx"></a>
 Only run on a Mac (Switch 1):
@@ -582,6 +617,22 @@ Only run on a Mac (Switch 1):
 | Blanc | `010039501405E000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (d5a09890, by seedds; MIT), not tested yet in this app and never run on Android; update 1.1.2 (v131072) |
 | ibb & obb | `0100E09009600000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (8aca7973, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0) |
 | FINAL FANTASY X/X-2 HD Remaster | `0100B3600AE9A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (f3a9f420, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0) |
+| Road 96 | `010031B0145B4000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (fff7cea5, by h4ruhi; MIT), not tested yet in this app and never run on Android; update 1.05 (v327680) |
+| SEGA Genesis – Nintendo Switch Online | `0100B3C014BDA000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (db0c6fec, by seedds; MIT), not tested yet in this app and never run on Android; update 3.1.1 (v851968) |
+| The Patrick Star Game | `01008AF01AD22000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (c88bd164, by idanfilmedit-art; MIT), not tested yet in this app and never run on Android; update 1.0.1 (v1) |
+| Touhou Koumakyou: New Classic - the Embodiment of Scarlet Devil | `01007680281C2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (6bff0afa, by BalkrishanSingh; MIT), not tested yet in this app and never run on Android; update 1.08 (v393216) |
+| Cars 3: Driven to Win | `01008D1001512000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (77f6ea95, by th0mcat; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0) |
+| Fit Boxing 3 | `0100AC101BFA2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (011af6f5, by TAKAGIVEGETA; MIT), not tested yet in this app and never run on Android; update 1.3.0 (v524288) |
+| SEGA AGES OUTRUN | `0100D4D00AC62000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (749c4773, by seedds; MIT), not tested yet in this app and never run on Android; update 1.1.0 (v65536) |
+| Tale of Immortal | `0100FB701C48C000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (3a74d23f, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.9 (v131072) |
+| Cotton Reboot! | `01005E8013CD8000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (aef47178, by BalkrishanSingh; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072) |
+| Deathsmiles I・II | `01009120119B4000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (7c03533d, by BalkrishanSingh; MIT), not tested yet in this app and never run on Android; update 1.0.5 (v327680) |
+| Fate/EXTELLA | `010053E002EA2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (7af45ea4, by widmonstertony; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0) |
+| METAL GEAR SOLID 2: Sons of Liberty - Master Collection Version | `0100A4301AA0C000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (f26d60b5, by H3li03; MIT), not tested yet in this app and never run on Android; update 2.1.0 (v720896) |
+| NAMCO MUSEUM | `010002F001220000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (a8ad9363, by ishtiaq156; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072) |
+| Neon Abyss | `0100BAB01113A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (93e331e5, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.7 (v458752) |
+| Neon Abyss 2 | `010052002641E000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (fbb96e59, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072) |
+| コットンリブート ハイテンション！ | `010050001F7E4000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (8eb27fea, by BalkrishanSingh; MIT), not tested yet in this app and never run on Android; update 1.0.6 (v393216) |
 | World War Z | `010099F013898000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (76fe0d3b, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.8 (v458752). Its campaign runs a server inside the game, which never uses the internet |
 
 <a id="games-183-s2"></a>
@@ -592,6 +643,10 @@ Only run on a Mac (Switch 2):
 | Sonic Racing: CrossWorlds Nintendo Switch 2 Edition | `04006E001823C001` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (44edf091, by seedds; MIT), not tested yet in this app and never run on Android; base version 2.01 (v0) |
 | Bubsy 4D | `0400F9E025342000` | Profile from [hidayat077/Polar](https://github.com/hidayat077/Polar) (adeee10c, by hidayat077; MIT), not tested yet in this app; base version 1.4.1 (v0) |
 | LOLLIPOP CHAINSAW RePOP Nintendo Switch 2 Edition | `0400DD301A686001` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (95735cbe, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.21.1 (v0) |
+| TRUXTON EXTREME | `0400E5502720C000` | Profile from [hidayat077/Polar](https://github.com/hidayat077/Polar) (80e39dfe, by hidayat077; MIT), not tested yet in this app; base version 1.0.3 (v0) |
+| BRIGANDINE ABYSS | `040010002804A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b96681a7, by FifteenPen; MIT), not tested yet in this app and never run on Android; base version 1.0.2 (v0) |
+| Back to the Dawn | `040055202608A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (6a174487, by seedds; MIT), not tested yet in this app and never run on Android; update 2.0.0.33-RC (v524288) |
+| Super Meat Boy 3D | `040062C02722A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (cd3a7111, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.5.3 (v0) |
 
 <a id="games-182"></a>
 **Switch 1 games new in 1.8.2.** The first list comes from an open project of build kits for Android, where the author of each kit played the game in another app. The second comes from [nxnative](https://github.com/seedds/nxnative) (an iPhone and Mac project, MIT), where they ran on a Mac only: preparing those takes longer than usual, because the app first reads the whole game to find its shaders. None has run with this app yet: tell us how they go with **Report this game** in the app.

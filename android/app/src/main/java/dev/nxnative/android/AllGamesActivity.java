@@ -150,7 +150,7 @@ public final class AllGamesActivity extends Activity {
             console = g.console; key = g.console + ":" + g.path; name = g.name; sw = null; s2 = null; other = g; wanted = null;
             kind = OtherGames.WIIU.equals(g.console) ? "Wii U" : OtherGames.N3DS.equals(g.console) ? "3DS" : OtherGames.GBA.equals(g.console) ? (g.sub != null ? g.sub : "Game Boy")
                     : OtherGames.NDS.equals(g.console) ? "Nintendo DS" : OtherGames.N64K.equals(g.console) ? "Nintendo 64" : OtherGames.NES.equals(g.console) ? "NES"
-                    : OtherGames.SNES.equals(g.console) ? "Super Nintendo" : OtherGames.SEGA.equals(g.console) ? "Sega" : OtherGames.PS1.equals(g.console) ? "PlayStation" : "GameCube / Wii";
+                    : OtherGames.SNES.equals(g.console) ? "Super Nintendo" : OtherGames.SEGA.equals(g.console) ? "Sega" : OtherGames.PS1.equals(g.console) ? "PlayStation" : OtherGames.PSP.equals(g.console) ? "PSP" : "GameCube / Wii";
         }
     }
 
@@ -255,7 +255,7 @@ public final class AllGamesActivity extends Activity {
         if (saved == null && getIntent().getBooleanExtra(ADD, false)) pickAny();   // Home's Consoles sheet: All consoles › Add games
         if (saved == null && OtherGames.GBA.equals(start) && OwnConsoles.none(this, Gba.FOLDERS) && !getIntent().hasExtra(ShortcutLaunch.GONE)) Gba.foldersSheet(this, PICK_GBA, this::scan);   // no folder yet: where the games are
         if (saved == null && OtherGames.NDS.equals(start) && OwnConsoles.none(this, Nds.FOLDERS) && !getIntent().hasExtra(ShortcutLaunch.GONE)) Nds.foldersSheet(this, PICK_NDS, this::scan);
-        if (saved == null && (OtherGames.NES.equals(start) || OtherGames.SNES.equals(start) || OtherGames.SEGA.equals(start) || OtherGames.PS1.equals(start)) && emptyConsole(start) && !getIntent().hasExtra(ShortcutLaunch.GONE)) emulatorSettings(start);
+        if (saved == null && (OtherGames.NES.equals(start) || OtherGames.SNES.equals(start) || OtherGames.SEGA.equals(start) || OtherGames.PS1.equals(start) || OtherGames.PSP.equals(start)) && emptyConsole(start) && !getIntent().hasExtra(ShortcutLaunch.GONE)) emulatorSettings(start);
         if (saved == null && getIntent().getBooleanExtra(OPEN_FOLDERS, false) && folders(start) && !emptyConsole(start)) emulatorSettings(start);   // 3DECKER-NX: Home's Consoles sheet, Games folders
         if (saved == null && getIntent().hasExtra(ShortcutLaunch.GONE)) shortcutGone(getIntent().getStringExtra(ShortcutLaunch.GONE), getIntent().getStringExtra(ShortcutLaunch.GONE_WHY));
     }
@@ -291,7 +291,7 @@ public final class AllGamesActivity extends Activity {
 
     // ---- 3DECKER-NX: Add game here: one button for every console; the file says which console it is for ----
 
-    private static final int PICK_ANY = 41, PICK_GBA = 42, PICK_NDS = 43, PICK_N64 = 44, PICK_NES = 45, PICK_SNES = 46, PICK_SEGA = 47, PICK_PS1 = 48;
+    private static final int PICK_ANY = 41, PICK_GBA = 42, PICK_NDS = 43, PICK_N64 = 44, PICK_NES = 45, PICK_SNES = 46, PICK_SEGA = 47, PICK_PS1 = 48, PICK_PSP = 49;
 
     private View addButton() {
         ImageView b = new ImageView(this);
@@ -339,6 +339,10 @@ public final class AllGamesActivity extends Activity {
         if (request == PICK_SEGA || request == PICK_PS1) {   // 3DECKER-NX: a Sega or PlayStation games folder
             boolean sega = request == PICK_SEGA;
             if (result == RESULT_OK && data != null && data.getData() != null) { Gba.addFolder(this, data.getData(), sega ? Sega.FOLDERS : Ps1.FOLDERS); filter = sega ? OtherGames.SEGA : OtherGames.PS1; scan(); }
+            return;
+        }
+        if (request == PICK_PSP) {   // 3DECKER-NX: a PSP games folder
+            if (result == RESULT_OK && data != null && data.getData() != null) { Gba.addFolder(this, data.getData(), Psp.FOLDERS); filter = OtherGames.PSP; scan(); }
             return;
         }
         if (request == PICK_NES || request == PICK_SNES) {   // 3DECKER-NX: a NES or Super Nintendo games folder
@@ -565,7 +569,7 @@ public final class AllGamesActivity extends Activity {
                 else {
                     GameArt.Facts f = GameArt.facts(getApplicationContext(), it.other);
                     String lower = it.other.path.toLowerCase(Locale.ROOT);
-                    if (f.title != null && (lower.endsWith(".3dsx") || lower.endsWith(".wuhb"))) it.name = f.title;   // a homebrew's own name, not its file's
+                    if (f.title != null && (lower.endsWith(".3dsx") || lower.endsWith(".wuhb") || OtherGames.PSP.equals(it.console))) it.name = f.title;   // a homebrew's own name, not its file's; a PSP game's title is in it too
                     String disc = OtherGames.GC.equals(it.console) ? GameArt.discKind(f.id) : null;
                     if (disc != null) it.kind = disc;
                     it.picture = GameArt.picture(getApplicationContext(), it.other, f, tilePx);
@@ -590,6 +594,7 @@ public final class AllGamesActivity extends Activity {
             case OtherGames.SNES: return "Super Nintendo";
             case OtherGames.SEGA: return "Sega";
             case OtherGames.PS1: return "PlayStation";
+            case OtherGames.PSP: return "PSP";
             default: return k;
         }
     }
@@ -608,6 +613,7 @@ public final class AllGamesActivity extends Activity {
             case OtherGames.SNES: return Snes.present();
             case OtherGames.SEGA: return Sega.present();
             case OtherGames.PS1: return Ps1.present();
+            case OtherGames.PSP: return Psp.present();
             default: return true;
         }
     }
@@ -633,7 +639,7 @@ public final class AllGamesActivity extends Activity {
         sortButton.setContentDescription(es() ? (recent() ? "Orden: jugados hace poco primero. Toca para A–Z" : "Orden: A–Z. Toca para recientes primero")
                 : (recent() ? "Order: played last first. Tap for A–Z" : "Order: A–Z. Tap for recent first"));
         summary.setText(items.isEmpty()
-                ? (Sega.present() || Ps1.present() ? Lang.any(this, "No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega and PlayStation games once their folder is added below.")
+                ? (Sega.present() || Ps1.present() || Psp.present() ? Lang.any(this, "No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation and PSP games once their folder is added below.")
                         : Nes.present() || Snes.present() ? Lang.any(this, "No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy, Nintendo DS, Nintendo 64, NES and Super Nintendo games once their folder is added below.")
                         : Nds.present() ? Lang.any(this, "No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy and Nintendo DS games once their folder is added below.")
                         : Gba.present() ? Lang.any(this, "No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy games once their folder is added below.")
@@ -748,13 +754,13 @@ public final class AllGamesActivity extends Activity {
 
     private LinearLayout folderBar;   // over the grid: the chosen console's folders
 
-    private static boolean ownFolders() { return Gba.present() || Nds.present() || N64.present() || Nes.present() || Snes.present() || Sega.present() || Ps1.present(); }
+    private static boolean ownFolders() { return Gba.present() || Nds.present() || N64.present() || Nes.present() || Snes.present() || Sega.present() || Ps1.present() || Psp.present(); }
 
     /** The preferences key of a console's folders (OwnConsoles, Gba.folders); null for one whose emulator keeps them */
     private static String foldersKey(String console) {
         return OtherGames.GBA.equals(console) ? Gba.FOLDERS : OtherGames.NDS.equals(console) ? Nds.FOLDERS : OtherGames.N64K.equals(console) ? N64.FOLDERS
                 : OtherGames.NES.equals(console) ? Nes.FOLDERS : OtherGames.SNES.equals(console) ? Snes.FOLDERS : OtherGames.SEGA.equals(console) ? Sega.FOLDERS
-                : OtherGames.PS1.equals(console) ? Ps1.FOLDERS : null;
+                : OtherGames.PS1.equals(console) ? Ps1.FOLDERS : OtherGames.PSP.equals(console) ? Psp.FOLDERS : null;
     }
 
     /** With one such console chosen: its folders and games in a row over the grid, a tap away (report #468); nothing under All */
@@ -786,6 +792,7 @@ public final class AllGamesActivity extends Activity {
         folderRow(box, Snes.present(), OtherGames.SNES, "Super Nintendo games folders", "Super Nintendo games (.sfc, .smc, .swc, .fig, or one in a .zip) in these folders show here.", shown);
         folderRow(box, Sega.present(), OtherGames.SEGA, "Sega games folders", "Genesis / Mega Drive (.md, .gen, .smd, .bin), Master System (.sms), Game Gear (.gg), Sega CD (.cue, .chd, .iso, .m3u) and 32X (.32x) games in these folders show here.", shown);
         folderRow(box, Ps1.present(), OtherGames.PS1, "PlayStation games folders", "PlayStation games (.cue with its .bin, .chd, .pbp, .iso, .m3u) in these folders show here.", shown);
+        folderRow(box, Psp.present(), OtherGames.PSP, "PSP games folders", "PSP games (.iso, .cso, .chd, .pbp) in these folders show here.", shown);
         android.widget.ScrollView sv = new android.widget.ScrollView(this);
         sv.addView(box);
         shown[0] = new dev.peanuts.ui.Sheet(this).setTitle(Lang.any(this, "Games folders")).setView(sv).setNegativeButton(Lang.any(this, "Close"), null).show();
@@ -801,7 +808,7 @@ public final class AllGamesActivity extends Activity {
 
     /** Whether the app itself keeps this console's folders (the others' are in their emulators' settings) */
     static boolean folders(String console) { return OtherGames.GBA.equals(console) || OtherGames.NDS.equals(console) || OtherGames.N64K.equals(console)
-            || OtherGames.NES.equals(console) || OtherGames.SNES.equals(console) || OtherGames.SEGA.equals(console) || OtherGames.PS1.equals(console); }
+            || OtherGames.NES.equals(console) || OtherGames.SNES.equals(console) || OtherGames.SEGA.equals(console) || OtherGames.PS1.equals(console) || OtherGames.PSP.equals(console); }
 
     /** count: its games */
     private void chip(String label, String key, int count) {
@@ -973,6 +980,7 @@ public final class AllGamesActivity extends Activity {
         else if (OtherGames.SNES.equals(console)) Snes.foldersSheet(this, PICK_SNES, this::scan);
         else if (OtherGames.SEGA.equals(console)) Sega.foldersSheet(this, PICK_SEGA, this::scan);
         else if (OtherGames.PS1.equals(console)) Ps1.foldersSheet(this, PICK_PS1, this::scan);
+        else if (OtherGames.PSP.equals(console)) Psp.foldersSheet(this, PICK_PSP, this::scan);
         else if (OtherGames.GC.equals(console)) { if (!Gc.openSettings(this)) Gc.open(this); }
         else if (OtherGames.N3DS.equals(console)) { if (!N3ds.openSettings(this)) N3ds.open(this); }
         else WiiU.open(this);
@@ -1013,7 +1021,8 @@ public final class AllGamesActivity extends Activity {
     /** The consoles whose folders sheet opens by itself while they have no folder (onCreate) */
     private boolean emptyConsole(String k) { return OtherGames.GBA.equals(k) && OwnConsoles.none(this, Gba.FOLDERS) || OtherGames.NDS.equals(k) && OwnConsoles.none(this, Nds.FOLDERS)
             || OtherGames.NES.equals(k) && OwnConsoles.none(this, Nes.FOLDERS) || OtherGames.SNES.equals(k) && OwnConsoles.none(this, Snes.FOLDERS)
-            || OtherGames.SEGA.equals(k) && OwnConsoles.none(this, Sega.FOLDERS) || OtherGames.PS1.equals(k) && OwnConsoles.none(this, Ps1.FOLDERS); }
+            || OtherGames.SEGA.equals(k) && OwnConsoles.none(this, Sega.FOLDERS) || OtherGames.PS1.equals(k) && OwnConsoles.none(this, Ps1.FOLDERS)
+            || OtherGames.PSP.equals(k) && OwnConsoles.none(this, Psp.FOLDERS); }
 
     private static final String MENU = "tdx_menu";
 

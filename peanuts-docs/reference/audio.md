@@ -286,6 +286,13 @@ For a replaced DSP renderer the size query keeps the service's work-buffer contr
 
 `DM_AUDIO=1 DM_AUDIO_MUTE=1` takes the real Core Audio path with the output silenced, and `DM_OE_SCRIPT="bg=1@60,bg=0@66"` runs the same sequence as the iOS lifecycle callbacks (focus, audio take-over, guest clock freeze, graphics suspend). Send `dmhost` `SIGSTOP` / `SIGCONT` between the two to imitate iOS suspending the process. The silent sink that stands in while in the background does not make up the time the process was suspended (it used to pull seconds' worth at once and log hundreds of underruns).
 
+### Silent after a long sleep: the shared endpoint froze (Android)
+
+- **Symptom:** the game runs on after hours of sleep but stays silent until it is restarted or headphones are plugged in. The log repeats `[RED] audio #0: the device has not called back for 2204 ms while playing (stream lost/error)` and `AudioUnit restarted` every few seconds for each output.
+- **Cause:** audioserver plays every shared AAudio stream of the app through one endpoint, which lives until the last stream on it is closed. After the sleep that endpoint accepts opens and starts but moves no frame. A suspend only stopped the streams, and the watchdog reopened each output on its own schedule, so with two outputs one stream was always open and every retry got the frozen endpoint back.
+- **Fix:** ported from Peanuts Native #4072, for both hosts. A suspend closes the streams of all outputs, stopped ones included, and the resume opens new ones (`aa_drop`, `hle_audio.c`). When an output is silent again after a restart, the watchdog closes every output's stream before it opens one (`aa_drop_all`). The feeder ring's measured size is kept over the suspend when the device is the same (3decker-NX).
+- **Check (open):** `dm/tools/tests/test_audio_frozen.py` plays two outputs through a stand-in endpoint that freezes: without the fix they stay silent. The pull request's author tried it on an AYN Odin 3 (Android 15) after sleeps of 3 and 13 hours; not run on a phone here.
+
 ### Several outputs at once (`audio #N`)
 
 - **Symptom:** combined numbers mislead: one fully fed output plus one fed by nobody look like "every other callback underruns, 2.0 blocks queued".
@@ -468,6 +475,13 @@ For a replaced DSP renderer the size query keeps the service's work-buffer contr
 - **Fix:** the profile key `audio_clock own` (`peanuts.c` `audio_clock_own`; `DM_AUDIO_CLOCK=own` / `frames` overrides it): `peanuts_tick` counts each presented frame by the real time since the one before, at most 1/15 s (`pn_as_frame_ns`), the path a game on an elapsed-time frame step or an Unreal main takes without a key (see the two entries above), so the sound keeps real time. Only for a game shown to step by measured time: a game that steps by frames (Fire Emblem: Three Houses steps each update by 1/60 s) runs slower than real time when frames are dropped, and the follower's frame count is the closer pace for it. Without the key every game is counted as before.
 - **Found on:** Red Dead Redemption (`01007820196A6000`, RAGE's `TIME::Update` adds the tick delta) with 60 fps rows on the AYN Thor: a lead of median 188 ms, up to 392 ms, and 28 underruns in 16 minutes counted by frames; tempo 1.000, its game clock at 0.994 of real time and no underruns in 18 minutes with its frames not counted.
 - **Check:** `t_peanuts_audiosync`: frames counted by real time keep the game's pace at 1 at any frame rate (the elapsed-time case above); the key only chooses that path in `peanuts_tick`.
+
+### A pitch that wavers at a steady frame rate
+
+- **Symptom:** music is out of tune, or a held note warbles, in a game that runs steadily at or a little under its frame rate; `PN_AUDIO_FOLLOW=0` cures it. The log's `peanuts: the sound follows the game's pace` lines show a tempo that goes between 0.990 and 0.998.
+- **Cause:** within 1 % the sound follows the game's pace with the resampler alone, so its tempo is its pitch. The pace counts whole frames over 0.5 s, so it jumps by a frame even at a steady rate, and the tempo could move 30 % a second: the pitch crossed its 1 % (17 cents) over and over.
+- **Fix:** in the automatic mode the tempo moves at most 0.2 % a second (`SLEW_PITCH_PER_S`, `peanuts_audiosync.c`), so it settles at the mean. After a real change of pace it takes up to 5 s for its 1 %, in which the sound gets up to 30 ms further ahead. Ported from Peanuts Native #3953; the Switch 2 engine smooths the pace its own way (`g_qs`).
+- **Check (open):** `test_audio_steady_pitch.py`; not run on a phone here.
 
 ### Audio pace drift under a frame cap
 

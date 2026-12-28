@@ -56,6 +56,17 @@ static inline int vka_tf_takes(int tracked, int base_tracked, int rule_first, in
 static inline int vka_tf_flush_takes(int tracked) { return !tracked; }
 static inline int vka_tf_wb_tracked(int track, int tf, int tf_key) { return (track && !tf) || tf_key; }
 
+// How a rendered level of a block-linear texture goes back into its storage (Peanuts Native #3891, Filip722, GPL-3.0-or-later). A single texel is the first byte of its GOB in either order,
+// so a plain copy stores it, and its CPU reader needs it even when the texture was never uploaded from its storage (Xenoblade Chronicles X's light meter). Every other target
+// takes the packer of tracked mips. texel: whether single texels are taken (DM_VK_TEXEL_WB)
+enum vka_tiled_wb { VKA_WB_NONE, VKA_WB_TEXEL, VKA_WB_MIPS };
+static inline enum vka_tiled_wb vka_tf_wb_path(unsigned flags, unsigned w, unsigned h, unsigned levels, int tracked, int push_desc, int texel) {
+    if (flags & (NVN_TEXTURE_FLAGS_LINEAR | NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET | NVN_TEXTURE_FLAGS_SPARSE)) return VKA_WB_NONE;
+    if (texel && w == 1 && h == 1 && levels == 1) return VKA_WB_TEXEL;
+    if (!tracked || !push_desc || (flags & (NVN_TEXTURE_FLAGS_COMPRESSIBLE | NVN_TEXTURE_FLAGS_IMAGE))) return VKA_WB_NONE;
+    return VKA_WB_MIPS;
+}
+
 // GPU-written ranges: [lo, hi) per owner (an image), sorted by lo. The epoch of an owner is asked through a callback at each query, so a write updates only the image's own
 // counter (a draw's cost), and the callback says 0 for an owner that does not count (the image asking about itself, a finalized pool's image). maxlen bounds the scan back
 // from the query's end (the longest range ever added; it does not shrink on a drop, which keeps it a bound)
@@ -68,9 +79,48 @@ static inline int vka_gwr_find(const vka_gwr *s, uint64_t lo) {   // the first e
     while (a < b) { int m = (a + b) / 2; if (s->e[m].lo < lo) a = m + 1; else b = m; }
     return a;
 }
-static inline int vka_gwr_drop(vka_gwr *s, const void *owner) {   // 1 = it was there
-    for (int i = 0; i < s->n; i++) if (s->e[i].owner == owner) { memmove(&s->e[i], &s->e[i + 1], (size_t)(s->n - 1 - i) * sizeof *s->e); s->n--; return 1; }
-    return 0;
+static inline int vka_gwr_drop(vka_gwr *s, const void *owner) {   // 1 = at least one entry removed (an owner can have remnants after vka_gwr_clear splits it)
+    int hit = 0;
+    for (int i = 0; i < s->n; ) {
+        if (s->e[i].owner == owner) { memmove(&s->e[i], &s->e[i + 1], (size_t)(s->n - 1 - i) * sizeof *s->e); s->n--; hit = 1; }
+        else i++;
+    }
+    return hit;
+}
+// 3DECKER-NX: vka_gwr_clear and the drop of every remnant from peanuts-native pull request #4086 (GPL-3.0), for vka_tex.c tex_cpuw_inval_locked.
+// Removes, trims, or splits every GPU-written span overlapping [lo, hi) while keeping s->e sorted by lo (maxlen stays an upper bound). Returns how many entries changed.
+static inline int vka_gwr_clear(vka_gwr *s, uint64_t lo, uint64_t hi) {
+    if (hi <= lo || !s->n) return 0;
+    int touched = 0;
+    for (int i = vka_gwr_find(s, hi) - 1; i >= 0 && s->e[i].lo + s->maxlen > lo; i--) {
+        if (s->e[i].hi <= lo) continue;
+        vka_gwr_ent cur = s->e[i];
+        if (lo <= cur.lo && cur.hi <= hi) {
+            memmove(&s->e[i], &s->e[i + 1], (size_t)(s->n - 1 - i) * sizeof *s->e);
+            s->n--;
+        } else if (cur.lo < lo && cur.hi <= hi) {
+            s->e[i].hi = lo;
+        } else if (lo <= cur.lo && hi < cur.hi) {
+            int k = i + 1;
+            while (k < s->n && s->e[k].lo < hi) k++;
+            if (k > i + 1) memmove(&s->e[i], &s->e[i + 1], (size_t)(k - 1 - i) * sizeof *s->e);
+            s->e[k - 1] = (vka_gwr_ent){hi, cur.hi, cur.owner};
+        } else {
+            s->e[i].hi = lo;
+            if (s->n == s->cap) {
+                int new_cap = s->cap ? 2 * s->cap : 256;
+                vka_gwr_ent *ne = (vka_gwr_ent *)realloc(s->e, (size_t)new_cap * sizeof *ne);
+                if (!ne) { touched++; continue; }
+                s->e = ne; s->cap = new_cap;
+            }
+            int p = vka_gwr_find(s, hi);
+            memmove(&s->e[p + 1], &s->e[p], (size_t)(s->n - p) * sizeof *s->e);
+            s->e[p] = (vka_gwr_ent){hi, cur.hi, cur.owner};
+            s->n++;
+        }
+        touched++;
+    }
+    return touched;
 }
 static inline int vka_gwr_add(vka_gwr *s, uint64_t lo, uint64_t hi, const void *owner) {   // 1 = added (an owner already there moves to the new range); 0 = empty range or no memory
     if (hi <= lo || !owner) return 0;

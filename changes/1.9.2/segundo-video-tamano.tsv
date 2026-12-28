@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Un segundo video que el juego reproduce después de otro ya no debería salir recortado o en una esquina: toma su propio tamaño. No sabemos todavía de un juego concreto al que le pasara.
+pt	Um segundo vídeo que o jogo reproduz depois de outro não deveria mais aparecer cortado ou em um canto: usa o seu próprio tamanho. Ainda não sabemos de um jogo em que isso acontecesse.
+en	A second video the game plays after another one should no longer be cut off or sit in a corner: it takes its own size. We do not know yet of a particular game where this happened.
+source	nxnative b57cc4edc4 (MIT)

@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	sonido
+status	en prueba
+tier	todas
+es	El sonido debería volver después de dejar el teléfono dormido varias horas con un juego abierto. Antes podía quedarse en silencio hasta reiniciar el juego o conectar unos auriculares.
+pt	O som deveria voltar depois de deixar o telefone dormindo várias horas com um jogo aberto. Antes podia ficar em silêncio até reiniciar o jogo ou conectar fones de ouvido.
+en	Sound should come back after the phone slept for hours with a game open. Before, it could stay silent until you restarted the game or plugged in headphones.
+source	Peanuts Native #4072 (GPL-3.0)

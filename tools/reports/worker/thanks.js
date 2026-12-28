@@ -6,6 +6,7 @@
 // Nothing else is taken. The same id again counts once, so the app may send it until it gets an answer.
 // What is kept: the id, the day, the version and the comment, in the one Durable Object ThanksBook (binding THANKS, SQLite, free plan). Nothing is published. To limit abuse,
 // an HMAC of the sender's address with that day is counted and deleted once the day is over; it is kept apart from the ids.
+// The team can answer a comment (reply.js): its answers are kept in the same Durable Object, and the stats name each comment by a reference, never by the id.
 
 import { readJson, scrubLog } from "./otheremu.js";
 
@@ -48,11 +49,16 @@ export async function thanks(req, env, h, now = new Date()) {
   return h.json(await r.json(), r.status);
 }
 
-export async function thanksStats(req, env, h) {
+// Whether the request carries the team's key. Compared as hashes: the time says nothing about the key
+export async function teamOk(req, env, h) {
   const key = env.THANKS_KEY || "", given = (req.headers.get("Authorization") || "").replace(/^Bearer /, "");
-  if (key.length < 32 || !env.THANKS) return h.json({ error: "not found" }, 404);
-  const [a, b] = await Promise.all([h.hmacHex(key, "thanks|" + given, 64), h.hmacHex(key, "thanks|" + key, 64)]);   // compared as hashes: the time says nothing about the key
-  if (a !== b) return h.json({ error: "not found" }, 404);
+  if (key.length < 32 || !env.THANKS) return false;
+  const [a, b] = await Promise.all([h.hmacHex(key, "thanks|" + given, 64), h.hmacHex(key, "thanks|" + key, 64)]);
+  return a === b;
+}
+
+export async function thanksStats(req, env, h) {
+  if (!(await teamOk(req, env, h))) return h.json({ error: "not found" }, 404);
   const r = await book(env).fetch("https://book/stats");
   return h.json(await r.json(), 200);
 }
@@ -111,6 +117,65 @@ export class ThanksBook {
     };
   }
 
+  // The team's answers (reply.js) and, for each thank-you's comment, a reference made at random, so that the team never sees the installation's number. Two tables of their
+  // own, made when first needed: the installations' table stays as it is
+  replyTables() {
+    this.sql.exec("CREATE TABLE IF NOT EXISTS refs (id TEXT PRIMARY KEY, ref TEXT NOT NULL UNIQUE) WITHOUT ROWID");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS replies (n INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, who TEXT NOT NULL, day TEXT NOT NULL, text TEXT NOT NULL, about TEXT NOT NULL)");
+    this.sql.exec("CREATE INDEX IF NOT EXISTS replies_who ON replies (kind, who)");
+  }
+
+  // who: the installation's number of a thank-you, or the voter mark of an opinion. The same answer sent again is kept once
+  replyAdd({ kind, to, text, about, day, since, perPlayer, max }) {
+    this.replyTables();
+    const who = kind === "thanks" ? (this.rows("SELECT id FROM refs WHERE ref = ?", to)[0] || {}).id : to, words = JSON.stringify(text);
+    if (!who) return [404, { error: "no such comment" }];
+    this.sql.exec("DELETE FROM replies WHERE day < ?", since);
+    const same = this.rows("SELECT n FROM replies WHERE kind = ? AND who = ? AND text = ?", kind, who, words)[0];
+    if (same) return [200, { ok: true, n: same.n, repeat: true }];
+    if (this.rows("SELECT COUNT(*) AS n FROM replies WHERE kind = ? AND who = ?", kind, who)[0].n >= perPlayer || this.rows("SELECT COUNT(*) AS n FROM replies")[0].n >= max) return [429, { error: "limit" }];
+    this.sql.exec("INSERT INTO replies (kind, who, day, text, about) VALUES (?, ?, ?, ?, ?)", kind, who, day, words, about);
+    return [200, { ok: true, n: this.rows("SELECT MAX(n) AS n FROM replies")[0].n, repeat: false }];
+  }
+
+  replyDelete({ n }) {
+    this.replyTables();
+    if (!this.rows("SELECT n FROM replies WHERE n = ?", n).length) return [404, { error: "no such reply" }];
+    this.sql.exec("DELETE FROM replies WHERE n = ?", n);
+    return [200, { ok: true }];
+  }
+
+  replyList({ since }) {
+    this.replyTables();
+    this.sql.exec("DELETE FROM replies WHERE day < ?", since);
+    return [200, { replies: this.rows("SELECT r.n, r.kind, CASE r.kind WHEN 'thanks' THEN COALESCE(f.ref, '') ELSE r.who END AS who, r.day, r.text, r.about FROM replies r LEFT JOIN refs f ON r.kind = 'thanks' AND f.id = r.who ORDER BY r.n")
+      .map(({ who, ...x }) => ({ ...x, to: who, text: JSON.parse(x.text) })) }];
+  }
+
+  // An app's question: the answers after the last one it has. Reads only
+  replyCheck({ voter, id, after, since }) {
+    this.replyTables();
+    const own = id ? this.rows("SELECT text FROM thanks WHERE id = ?", id)[0] : null, out = [];
+    for (const [kind, who] of [["opinion", voter], ["thanks", id]])
+      if (who) for (const r of this.rows("SELECT n, kind, day, text, about FROM replies WHERE kind = ? AND who = ? AND n > ? AND day >= ?", kind, who, after, since))
+        out.push({ ...r, text: JSON.parse(r.text), about: r.about || (kind === "thanks" && own ? own.text : "") });
+    return [200, { replies: out.sort((a, b) => a.n - b.n), ...(own && !own.text ? { quiet: true } : {}) }];
+  }
+
+  // The thank-yous' comments, each with its reference (made here the first time) and how many answers it has
+  comments() {
+    this.replyTables();
+    const list = this.rows("SELECT t.id, t.day, t.app, t.text, f.ref FROM thanks t LEFT JOIN refs f ON f.id = t.id WHERE t.text <> '' ORDER BY t.day DESC LIMIT 2000");
+    const answers = new Map(this.rows("SELECT who, COUNT(*) AS n FROM replies WHERE kind = 'thanks' GROUP BY who").map(r => [r.who, r.n]));
+    return list.map(({ id, ref, ...c }) => {
+      if (!ref) {
+        ref = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, "0")).join("");
+        this.sql.exec("INSERT INTO refs (id, ref) VALUES (?, ?)", id, ref);
+      }
+      return { ...c, ref, replies: answers.get(id) || 0 };
+    });
+  }
+
   rows(q, ...p) { return [...this.sql.exec(q, ...p)]; }
 
   add({ id, app, text, day, who }) {
@@ -139,13 +204,14 @@ export class ThanksBook {
       test: this.rows(`SELECT COUNT(*) AS n FROM thanks WHERE NOT (${real})`)[0].n,
       days: this.rows(`SELECT day, COUNT(*) AS n FROM thanks WHERE ${real} GROUP BY day ORDER BY day`),
       versions: this.rows(`SELECT app, COUNT(*) AS n FROM thanks WHERE ${real} GROUP BY app ORDER BY n DESC`),
-      comments: this.rows(`SELECT day, app, text FROM thanks WHERE text <> '' ORDER BY day DESC LIMIT 2000`),
+      comments: this.comments(),
     };
   }
 
   async fetch(req) {
     const path = new URL(req.url).pathname;
-    const [status, out] = path === "/add" ? this.add(await req.json()) : path === "/count" ? this.count(await req.json()) : path === "/tutorial" ? this.tutorial(await req.json())
+    const replies = { "/reply/add": "replyAdd", "/reply/delete": "replyDelete", "/reply/list": "replyList", "/reply/check": "replyCheck" }[path];
+    const [status, out] = replies ? this[replies](await req.json()) : path === "/add" ? this.add(await req.json()) : path === "/count" ? this.count(await req.json()) : path === "/tutorial" ? this.tutorial(await req.json())
       : path === "/tutorial/stats" ? [200, this.tutorialStats()] : path === "/language" ? this.language(await req.json()) : path === "/language/stats" ? [200, this.languageStats()] : [200, this.stats()];
     return new Response(JSON.stringify(out), { status, headers: { "Content-Type": "application/json" } });
   }

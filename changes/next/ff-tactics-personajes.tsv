@@ -1,0 +1,8 @@
+games	010038B015560000
+kind	gráficos
+status	en prueba
+tier	todas
+es	Posible arreglo de los personajes que parpadean o cambian de cuerpo al girar la cámara, y de las ventanas de menú con el driver de Qualcomm. Vienen encendidos. Falta comprobarlo en esta app.
+pt	Possível correção dos personagens que piscam ou trocam de corpo ao girar a câmera, e das janelas de menu com o driver da Qualcomm. Já vêm ligados. Falta confirmar neste app.
+en	Possible fix for characters that flicker or swap bodies when the camera turns, and for menu windows with the Qualcomm driver. Both are on by default. Still to be checked in this app.
+source	game.tsv options DM_VK_TEX_CPUW and DM_VK_IMG_DECL_NVN (Peanuts Native pull requests #4086, 7fa3f68ad, and #4084, c92c252af)

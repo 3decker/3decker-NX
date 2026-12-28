@@ -326,6 +326,7 @@ public final class MainActivity extends Activity {
         if (Snes.present()) { words.add("Super Nintendo"); descriptions.add("Super Nintendo games"); icons.add(R.drawable.ic_snes); opens.add(() -> ConsoleIntro.open(this, ConsoleIntro.SNES, () -> Snes.open(this))); }   // 3DECKER-NX: Supafaust, the same way
         if (Sega.present()) { words.add("Sega"); descriptions.add("Sega games"); icons.add(R.drawable.ic_sega); opens.add(() -> ConsoleIntro.open(this, ConsoleIntro.SEGA, () -> Sega.open(this))); }   // 3DECKER-NX: BlastEm, android/segalib
         if (Ps1.present()) { words.add("PlayStation"); descriptions.add("PlayStation games"); icons.add(R.drawable.ic_ps1); opens.add(() -> ConsoleIntro.open(this, ConsoleIntro.PS1, () -> Ps1.open(this))); }   // 3DECKER-NX: SwanStation, android/ps1lib
+        if (Psp.present()) { words.add("PSP"); descriptions.add("PSP games"); icons.add(R.drawable.ic_psp); opens.add(() -> ConsoleIntro.open(this, ConsoleIntro.PSP, () -> Psp.open(this))); }   // 3DECKER-NX: PPSSPP, android/psplib
         if (Gc.present() || WiiU.present() || N3ds.present() || Gba.present()) { words.add("All consoles"); descriptions.add("Games of every console on one page"); icons.add(R.drawable.ic_all_consoles); opens.add(() -> AllGamesActivity.open(this)); }   // 3DECKER-NX: AllGamesActivity, covers of every console; a tap starts the game
         // 3DECKER-NX: a button each only for one or two consoles on a wide screen; with Switch 2, GC / Wii, Wii U, 3DS and All consoles the Fold open
         // (about 880 dp) had no room left beside the library's tools, and FAQ and Settings went off the bar
@@ -582,6 +583,8 @@ public final class MainActivity extends Activity {
                     .value("A game you ran in another app, with its logs and pictures").chevron(this).view);
             help.addView(new Ui.Setting(this, "❓", "Ask the developer", v -> AskDevForm.open(this))   // 3DECKER-NX: AskDevForm; the answer comes back in FollowUp's popup
                     .value("A question about the app: the answer comes back here").chevron(this).view);
+            if (TeamReplies.any(this)) help.addView(new Ui.Setting(this, "💌", "Answers from the team", v -> TeamReplies.open(this))   // 3DECKER-NX: TeamReplies, once there is one
+                    .value("What the team wrote to you about your comments").chevron(this).view);
             help.addView(new Ui.Setting(this, "⭐", "Give us your opinion", v -> OpinionForm.open(this))   // 3DECKER-NX: OpinionForm, which also asks once a week at most
                     .value("Stars and a comment on how the app is going for you").chevron(this).view);
             help.addView(new Ui.Setting(this, "💡", "Suggest an improvement", v -> SuggestIdea.open(this))

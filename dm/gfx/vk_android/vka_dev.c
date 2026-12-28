@@ -176,6 +176,21 @@ static const VkAllocationCallbacks g_dev_alloc = {NULL, da_alloc, da_realloc, da
 #include "vka_need.h"   // 3DECKER-NX: VSTOP, vka_need_up
 #define VKA_AGAIN_VK
 #include "vka_again.h"
+// DM_VK_FILL_UPDATE: buffer fills below 64 KiB as inline updates on Qualcomm's own driver before 512.891, which loses some of them (vka_auto.h vka_qcom_fill_lost; Swap2 721e0c3c,
+// GPL-3.0). vkCmdUpdateBuffer has the same rules (outside a render pass, a transfer write, multiples of 4). Every fill of the replay goes through the vk table's entry, the
+// game's ClearBuffer among them. Unset: on with those drivers, off elsewhere; DM_VK_FILL_UPDATE=0 / 1 (restart) turns it off or on with any driver
+static PFN_vkCmdFillBuffer g_fill; static PFN_vkCmdUpdateBuffer g_fill_upd;
+static void VKAPI_CALL fill_by_update(VkCommandBuffer cb, VkBuffer b, VkDeviceSize o, VkDeviceSize n, uint32_t v) {
+    if (n >= 65536) { g_fill(cb, b, o, n, v); return; }   // (VK_WHOLE_SIZE too)
+    uint32_t w[1024]; VkDeviceSize m = n < sizeof w ? n : sizeof w;
+    for (size_t i = 0; i < m / 4; i++) w[i] = v;
+    for (VkDeviceSize d = 0; d < n; d += m) g_fill_upd(cb, b, o + d, n - d < m ? n - d : m, w);
+}
+static void fill_install(void) {   // before vka_enc_install: the encoder's thread makes the updates
+    int lost = vka_qcom_fill_lost(V.driver_id, V.props.driverVersion), on = VKA_ENV("DM_VK_FILL_UPDATE", lost) != 0;
+    if (on && !g_fill) { g_fill = vk.vkCmdFillBuffer; g_fill_upd = vk.vkCmdUpdateBuffer; vk.vkCmdFillBuffer = fill_by_update; }
+    if (on || lost) VLOG("buffer fills below 64 KiB: %s (%s; DM_VK_FILL_UPDATE)", on ? "written as inline updates" : "the driver's own", lost ? "Qualcomm's driver before 512.891 loses some of them" : "this driver writes them all");
+}
 static int init_once(void) {
     void *lib = vka_driver_open();   // DM_VK_DRIVER: a custom driver through libadrenotools (vka_driver.c); NULL = the system's
     if (!lib) lib = dlopen("libvulkan.so", RTLD_NOW | RTLD_LOCAL);
@@ -550,10 +565,11 @@ static int init_once(void) {
         int no = 0; for (unsigned i = 0; i < sizeof sc / sizeof *sc; i++) { VkFormatProperties fp; vk.vkGetPhysicalDeviceFormatProperties(V.pd, sc[i], &fp); no += !(fp.bufferFeatures & VK_FORMAT_FEATURE_VERTEX_BUFFER_BIT); }
         VLOG("scaled vertex formats: the driver lists %d of %u without VERTEX_BUFFER; %s (DM_VK_VIN_SCALED_CVT=%d: the other way)", no, (unsigned)(sizeof sc / sizeof *sc),
              V.vin_scaled_cvt ? "fetched as integers and converted in the vertex shader" : "used as they are", !V.vin_scaled_cvt); }   // (the value that turns it the other way)
-    auto_log(&(vka_auto_in){.driver_id = V.driver_id, .qcom_old = V.qcom_old, .rgba8ui_ubwc_bad = vka_rgba8ui_ubwc_bad(V.driver_id, V.props.deviceName), .mesh_ext = mesh_ext, .memu = V.memu, .vin_dyn_ext = vin_dyn_ext,
+    auto_log(&(vka_auto_in){.driver_id = V.driver_id, .qcom_old = V.qcom_old, .qcom_fill_lost = vka_qcom_fill_lost(V.driver_id, V.props.driverVersion), .rgba8ui_ubwc_bad = vka_rgba8ui_ubwc_bad(V.driver_id, V.props.deviceName), .mesh_ext = mesh_ext, .memu = V.memu, .vin_dyn_ext = vin_dyn_ext,
                             .prof_one_lane = DM_GAME_NSUBGROUP_ONE_LANE, .prof_prepass_cut = DM_GAME_NMESH_PREPASS_CUT,
                             .prof_push_desc_off = DM_GAME_PUSH_DESC_QCOM_OLD_OFF, .a8xx = V.props.deviceID >> 24 == 0x44 || V.props.deviceID >> 24 == 8}, pdr.driverName);   // PEANUTS: push_desc_qcom_old
     desc_lock_install(pdr.driverName);   // PEANUTS: DM_VK_DESC_LOCK, before the encoder takes the push entry
+    fill_install();   // DM_VK_FILL_UPDATE
     vka_enc_install();
     vka_gbar_install();   // on top of the encoder: sees every work command the replay records (vka_gbar.c)
     const VkPhysicalDeviceLimits *lim = &V.props.limits;

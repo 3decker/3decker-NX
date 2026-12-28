@@ -227,6 +227,11 @@ final class GameArt {
         if (OtherGames.GBA.equals(g.console) || OtherGames.NDS.equals(g.console)) return f;   // 3DECKER-NX: a Game Boy or DS game's box is found by its file's name (gbaPicture), not an ID in it
         if (OtherGames.NES.equals(g.console) || OtherGames.SNES.equals(g.console)) return f;   // 3DECKER-NX: by its file's name too
         if (OtherGames.SEGA.equals(g.console) || OtherGames.PS1.equals(g.console)) return f;
+        if (OtherGames.PSP.equals(g.console)) {   // 3DECKER-NX: its title and picture are in the game itself (PspDisc); nothing is asked for on the network
+            PspDisc d = Psp.about(c, g.path);
+            if (d != null) { f.title = d.title; f.icon = d.icon == null ? null : BitmapFactory.decodeByteArray(d.icon, 0, d.icon.length); }
+            return f;
+        }
         if (OtherGames.N64K.equals(g.console)) return f;   // 3DECKER-NX: the Nintendo 64 prototype: its box is found by its file's name too
         try {
             if (OtherGames.WIIU.equals(g.console)) wiiu(c, g, f);

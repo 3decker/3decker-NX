@@ -77,6 +77,14 @@ int main(void) {
     vka_auto_line(b, sizeof b, &r[0], VKA_DRV_QCOM, "");
     CHECK(!strcmp(b, "[auto] DM_VK_PREWARM=0 because driver_id=8 (?), driver version before 512.800"), "line with a reason, no name: %s", b);
 
+    // Which of Qualcomm's own drivers lose small buffer fills (vka_qcom_fill_lost; after Swap2 721e0c3c, GPL-3.0)
+    CHECK(vka_qcom_fill_lost(VKA_DRV_QCOM, 0x8032004bu) && vka_qcom_fill_lost(VKA_DRV_QCOM, 0x802a4000u) && vka_qcom_fill_lost(VKA_DRV_QCOM, 512u << 22 | 890u << 12), "fills as updates: 512.800.75, 512.676.0, 512.890.0");
+    CHECK(!vka_qcom_fill_lost(VKA_DRV_QCOM, 0x8037b00eu) && !vka_qcom_fill_lost(VKA_DRV_QCOM, 0x8037b011u) && !vka_qcom_fill_lost(VKA_DRV_QCOM, 842u << 22), "512.891.14, 512.891.17 and a later major keep their fill");
+    CHECK(!vka_qcom_fill_lost(VKA_DRV_TURNIP, 0x06863063u) && !vka_qcom_fill_lost(9, 0x802a4000u), "another driver keeps its fill");
+    n = vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_QCOM, .qcom_fill_lost = 1}, r, 16);
+    CHECK(val(r, n, "DM_VK_FILL_UPDATE"), "a driver that loses fills: the line says so");
+    n = vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_QCOM}, r, 16);
+    CHECK(!val(r, n, "DM_VK_FILL_UPDATE"), "a newer one: no line");
     printf("t_android_auto: %s\n", fails ? "FAILED" : "ok");
     return fails != 0;
 }

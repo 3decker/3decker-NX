@@ -1,0 +1,8 @@
+*.aar
+project/.gradle/
+project/build/
+project/*/build/
+project/*/jniLibs/
+project/local.properties
+project/.kotlin/
+project/psp/assets/

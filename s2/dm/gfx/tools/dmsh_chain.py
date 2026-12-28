@@ -25,6 +25,7 @@ FILES += ['../third_party/ryujinx/src/Ryujinx.Graphics.Shader/' + f for f in (
     'Translation/Optimizations/GlobalToStorage.cs', 'CodeGen/Spirv/SpirvGenerator.cs', 'CodeGen/Spirv/Declarations.cs', 'CodeGen/Spirv/CodeGenContext.cs')]
 INPUT_TABLES = ['shader_facts.tsv', 'shader_map.tsv', 'shader_map.tsv.conflicts.tsv', 'shader_pairs.tsv', 'pso_pairs.tsv', 'bf_want.tsv', 'geo_mesh.tsv', 'dual_want.tsv']   # in the game profile folder
 LOCK = os.path.join(HERE, 'dmsh_chain.lock'); HEADER = os.path.join(GFX, 'nvn/dmsh_chain.h')
+SAME = os.path.join(HERE, 'dmsh_chain_same.tsv')   # not one of FILES: it names their digest
 STAMP = 'inputs.tsv'   # in the library directory b-<V>/
 # the translator defaults to the in-repo build that matches the lock file (a rebuilt dll has different fingerprints)
 XLATE_DIR = os.path.dirname(os.environ.get('XLATE', os.path.join(HERE, 'dmsh_xlate_bin/dmsh_xlate')))
@@ -34,12 +35,19 @@ SPIRV_CROSS = os.environ.get('SPIRV_CROSS', os.path.join(HERE, 'spirv_cross_bin/
 def options():
     return 'debug=%s reduced=%s' % (os.environ.get('XLATE_DEBUG', '1') != '0', os.environ.get('XLATE_REDUCED', '1') == '1')
 
-def version():
+def digest():   # of the files above and the options
     h = hashlib.sha256()
     for f in FILES:
         h.update(f.encode() + b'\0' + open(os.path.join(GFX, f), 'rb').read() + b'\0')
     h.update(options().encode())
     return h.hexdigest()[:12]
+
+def version():
+    """3DECKER-NX: the digest, or the earlier version dmsh_chain_same.tsv says these tools' output is byte-identical to: a translator change behind a profile key keeps every other game's library"""
+    d = digest()
+    for line in open(SAME, encoding='utf-8'):
+        if line.strip() and not line.startswith('#') and line.split('\t')[0] == d: return line.rstrip('\n').split('\t')[1]
+    return d
 
 def code_form(source, blank=()):
     """The part of a Python source that can change what it computes, as bytes: the AST dump (comments, blank lines, formatting and line numbers are not in it) without docstrings, and with the bodies of

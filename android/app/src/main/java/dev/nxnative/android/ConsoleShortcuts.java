@@ -105,6 +105,7 @@ final class ConsoleShortcuts {
             case ShortcutKeys.SNES: res = R.drawable.ic_snes; bg = 0xFF9A8AE0; break;
             case ShortcutKeys.SEGA: res = R.drawable.ic_sega; bg = 0xFF4C8DE6; break;   // 3DECKER-NX: android/segalib, android/ps1lib
             case ShortcutKeys.PS1: res = R.drawable.ic_ps1; bg = 0xFF8C9BB5; break;
+            case ShortcutKeys.PSP: res = R.drawable.ic_psp; bg = 0xFF5FB3A8; break;   // 3DECKER-NX: android/psplib
             default: res = R.drawable.ic_switch1; bg = 0xFFFF7A6E;
         }
         int size = 432;   // 108 dp at 4x

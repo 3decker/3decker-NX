@@ -50,6 +50,9 @@ static uint64_t g_cpuw[MAX_SMAP];
 static int g_ncpuw;
 
 static void redo_forget_locked(vka_img *im);
+static int tex_cpuw_on(void) { return 0; }   // (DM_VK_TEX_CPUW: test_vka_write_replaces.py)
+static void tex_cpuw_inval_locked(const tex_t *t, vka_img *own, int whole) { (void)t; (void)own; (void)whole; }
+static int tex_cpuw_whole(const tex_t *t, unsigned level, unsigned layer0, const NVNcopyRegion *r) { (void)t; (void)level; (void)layer0; (void)r; return 0; }
 static void tf_mark_mode0(uint64_t s) { (void)s; }   // (texture follow: vka_tex.c, outside the functions under test)
 static void tf_img_mode0(vka_img *im) { if (im->par) im = im->par; im->tf = 0; }
 static void tf_img_untracked(vka_img *im) { im->tf = im->tf_key = 0; }
@@ -371,6 +374,8 @@ class WriteRegionCoalesce(unittest.TestCase):
         part1_end = source.index('// Unreal grows a texture')
         part2_start = source.index('static int reg_write_overlap(')
         part2_end = source.index('// ---------- Descriptor tables ----------')
+        cpuw = source.index('// 3DECKER-NX: after peanuts-native pull request #4086')   # (test_vka_write_replaces.py)
+        source = source[:cpuw] + ' ' * (source.index('void mtl_tex_cpu_written', cpuw) - cpuw) + source[source.index('void mtl_tex_cpu_written', cpuw):]
         functions = source[part1_start:part1_end] + '\n' + source[part2_start:part2_end]
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)

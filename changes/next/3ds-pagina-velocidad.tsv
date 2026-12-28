@@ -1,0 +1,9 @@
+games	-
+area	consolas
+kind	nuevo
+status	en prueba
+tier	todas
+es	Los ajustes de 3DS tienen una página nueva, Velocidad, para todos los juegos o para uno solo: preparar los efectos en segundo plano, no dibujar el ojo derecho y cuatro opciones en prueba que vienen apagadas.
+pt	As configurações do 3DS têm uma página nova, Velocidade, para todos os jogos ou para um só: preparar os efeitos em segundo plano, não desenhar o olho direito e quatro opções em teste que vêm desligadas.
+en	The 3DS settings have a new page, Speed, for every game or for a single one: preparing effects in the background, not drawing the right eye, and four options being tried that start turned off.
+source	open-source 3DS speed patches (TheGammaSqueeze, dArkOS, ROCKNIX), not tried on a phone yet

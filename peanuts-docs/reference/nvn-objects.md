@@ -842,6 +842,12 @@ Games read this count as a position in their own command memory and size their h
 - **Fix:** the getters read the packed state objects (`hle_nvn.c`); the multisample setters the host lacked (alpha-to-coverage dither, raster samples, coverage modulation and coverage-to-colour) are recorded in fields `ms_st` already had.
 - **Found on:** [Pokémon Legends: Z-A](../../dm/games/0100F43008C44000/README.md) (19.3.11, Game Freak's Trinity engine; one boot).
 
+### Advanced blend's normalized destination was a red stub
+
+- **Symptom:** red `NVN unimplemented function called` lines for `nvnBlendStateSetAdvancedNormalizedDst`, thousands of them in one run, with the picture heavily corrupted.
+- **Fix:** the setter stores the flag in `blend_st` (`adv_dst_free`; on is the start state) and the getter returns it. The factors `adv_blend` builds read a normalized target as it is, so they do not change. Ported from Peanuts Native #3935, for both hosts.
+- **Found on:** TMNT: Splintered Fate (`01005CF01E784000`), by that pull request's author; not run here.
+
 ### Device getters that were red stubs
 
 - **Fix:** `nvnDeviceGetWindowOriginMode` and `nvnDeviceGetDepthMode` were red stubs: the game sets neither mode and reads both. `nvnDeviceGetTexelFetchHandle` returns the texture ID with sampler 0.
@@ -947,6 +953,14 @@ Games read this count as a position in their own command memory and size their h
 - **Cause:** `nvnSyncWait()` (`dm/gfx/nvn/hle_nvn.c`) returned `NVN_SYNC_WAIT_RESULT_TIMEOUT_EXPIRED` when called on a sync object that had never been fenced (`!o->fenced`), inconsistent with `nvnQueueWaitSync()` and real NVN semantics where an unfenced/initialized sync is already signaled.
 - **Fix:** return `NVN_SYNC_WAIT_RESULT_ALREADY_SIGNALED` when `!o->fenced` in `nvnSyncWait()`. Checked in `dm/gfx/tests/t_nvn.c`. A poll (timeout 0) is answered as not signaled for a while: [next entry](#a-poll-of-a-sync-never-fenced-reads-as-done).
 - **Found on:** DOOM (2016) (1.4.1, profile pending).
+
+### A rendered light meter stays stale in guest memory
+
+- **Symptom:** (Android) the daytime sky is white, distant objects lose contrast and the ground is too bright. There is no graphics error in the log.
+- **Cause:** Xenoblade Chronicles X draws the scene's brightness into a 1x1 R32F colour target and the CPU reads its pool storage to set the exposure. The target is block-linear, untracked and marked `IMAGE | COMPRESSIBLE`, so neither the linear copy nor the tracked mip write-back took it.
+- **Fix:** such a texel is copied into its live, CPU-accessible storage with the submission (`vka_texfollow.h` vka_tf_wb_path, `vka_tex.c` in both engines; Peanuts Native #3891). `DM_VK_TEXEL_WB`: on for this game only, where Peanuts has it on for every game.
+- **Check (open):** `t_android_texfollow.c`; not run on a phone here. The log line `copied-back texture serial ... 1x1` shows the copy.
+- **Found on:** [Xenoblade Chronicles X: Definitive Edition](../../dm/games/0100453019AA8000/README.md) at Shadow Rise, by Peanuts Native's contributors.
 
 ### A poll of a sync never fenced reads as done
 

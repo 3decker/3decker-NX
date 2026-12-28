@@ -107,9 +107,10 @@ public final class FollowUp {
         if (checked || URL.isEmpty()) return;
         checked = true;
         FollowUpJob.schedule(a);
-        if (System.currentTimeMillis() - prefs(a).getLong("asked_at", 0) < EVERY_MS) return;
+        boolean soon = System.currentTimeMillis() - prefs(a).getLong("asked_at", 0) < EVERY_MS;
         checking = true;
-        if (ask(a, false) < 0) checking = false;
+        if (!soon && ask(a, false) >= 0) return;
+        if (TeamReplies.due(a)) new Thread(() -> checked(a), "reply-check").start(); else checking = false;   // no report to ask about now: the team's answers alone
     }
 
     /** The control interface's followup command (dev.peanuts.ctl.Ctl): the same check at once; the number of reports asked about, -1 when there are none */
@@ -132,6 +133,7 @@ public final class FollowUp {
 
     private static volatile boolean checking;   // the start's check still asks: the opinion window lets it come first
 
+    /** A window about a report is due, or the start's checks (this one and TeamReplies') still run */
     static boolean owed() { return owed != null || checking; }
     static boolean windowShown() { return shown; }
     static void windowIsShown() { shown = true; }
@@ -237,8 +239,10 @@ public final class FollowUp {
         return byN.size();
     }
 
-    /** The start's check ended: the opinion window need not wait for it any more */
+    /** The start's check ended (not on the screen's thread): the team's answers to the player's comments are asked for right behind it, at most once a day, and then the other
+     *  windows need not wait any more */
     private static void checked(MainActivity a) {
+        TeamReplies.check(a.getApplicationContext());
         a.runOnUiThread(() -> { checking = false; if (a.resumed) OpinionForm.again(a); });
     }
 
@@ -380,7 +384,7 @@ public final class FollowUp {
     }
 
     /** GET (body null) or POST with the app's header: {answer}, or null when there is none (code[0]: the HTTP status, 0 when none came) */
-    private static String[] fetch(String url, String body, int[] code) {
+    static String[] fetch(String url, String body, int[] code) {
         try {
             java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
             c.setConnectTimeout(10_000); c.setReadTimeout(20_000);

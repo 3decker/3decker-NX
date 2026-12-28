@@ -73,3 +73,13 @@ General host changes first needed here; each applies to every game:
 The game's font code is NintendoWare Font 20.5.3, linked into `main`. Its texture cache (`main+0x693930`, set up by `main+0x667b2c`) keeps one `ScalableFontEngine` per core: three, sead's core count set at `main+0x88dbb4`. It picks one with the game's own callback at `main+0x1d0d470`: sead's core number in a TLS slot, which a sead thread pinned to one core stores at its start (`main+0x2173274`), else `nn::os::GetCurrentCoreNumber`. Its per-engine font cache (`main+0x105ee64`) calls `SetFont` only when the engine's font is another. The job worker `AppJobThreadPool0` (priority 44, pinned to core 0) and the `Scene Prepare Thread` (made by `main+0x8a2f00` at priority 22, running at 50; created with the default core, so pinned to core 0) both lay out text on engine 0. On a Switch they never run at once: the job worker preempts the other one. On the host they did, and one thread's `SetFont` cleared the pointers the other was reading: [Two threads of one core in a font engine](../../../peanuts-docs/reference/threads.md#two-threads-of-one-core-in-a-font-engine).
 
 <!-- PEANUTS end -->
+
+## 3decker-NX: black face paint (not yet tried here)
+
+Peanuts Native's open pull request #3954 (21658d2ba, thehobbit85, GPL-3.0): what the GPU
+draws into a block-linear texture is copied back to its storage only when that storage is
+visible to the GPU. Nothing else had placed the pool of the painted face, so the copy was
+dropped and the game read zeros. `DM_VK_TILED_WB_PLACE` (**Painted faces fix**, on by
+default for this game only) places the storage at the end of the submission, without
+waiting while commands are recorded, and tries again when it could not. No preparation is
+needed again. To check: paint a face, leave the editor, and look at the face in the town.

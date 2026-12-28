@@ -1,0 +1,9 @@
+games	-
+area	controles
+kind	controles
+status	en prueba
+tier	todas
+es	Consolas Retroid: la página de mandos debería reconocer los controles de la propia consola, en vez de tratarlos como un mando externo desconocido.
+pt	Consoles Retroid: a página de controles deveria reconhecer os controles do próprio aparelho, em vez de tratá-los como um controle externo desconhecido.
+en	Retroid handhelds: the controllers page should recognise the handheld's own controls instead of treating them as an unknown external controller.
+source	Peanuts Native #3884 (GPL-3.0)

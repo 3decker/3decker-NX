@@ -61,6 +61,11 @@ public final class UpdateSavesUi {
             l.add(new UpdateSaves.Source(d.getName() + "/states/", new File(d, "states")));
             l.add(new UpdateSaves.Source(d.getName() + "/resume/", new File(d, "resume")));   // the automatic ones (RetroState.auto)
         }
+        // 3DECKER-NX: PSP: the memory stick's saves (beside them the core keeps its shaders) and the states
+        File psp = Psp.dir(c);
+        l.add(new UpdateSaves.Source("psp/saves/PSP/SAVEDATA/", new File(psp, "saves/PSP/SAVEDATA")));
+        l.add(new UpdateSaves.Source("psp/states/", new File(psp, "states")));
+        l.add(new UpdateSaves.Source("psp/resume/", new File(psp, "resume")));
         Set<String> seen = new HashSet<>();
         String saves = new File(root, "saves").getAbsolutePath() + File.separator;
         try {
@@ -128,7 +133,7 @@ public final class UpdateSavesUi {
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         File dir = folder(a);
         List<File> l = UpdateSaves.list(dir);
-        box.text(dev.peanuts.ui.Lang.any(a, "Before each update from inside the app, your saves (Switch, Switch 2, GameCube and Wii, Wii U, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation) are copied to one .zip in {}")
+        box.text(dev.peanuts.ui.Lang.any(a, "Before each update from inside the app, your saves (Switch, Switch 2, GameCube and Wii, Wii U, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation, PSP) are copied to one .zip in {}")
                 .replace("{}", dir.getPath()));
         box.note("The newest 3 stay. Uninstalling the app deletes this folder: save a copy somewhere else first. 3DS saves stay in the folder you picked in Azahar.");
         AlertDialog[] d = {null};

@@ -1,5 +1,7 @@
 # METAL GEAR SOLID 4: Guns of the Patriots
 
+> **3decker-NX, 2026-12-27:** also takes 1.4.1 (`v262144`), its build from [nx2android](https://github.com/shirai91/nx2android) (f78e3958, MIT), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from v0 stays as it is.
+
 > **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #1619](https://github.com/igawa6/peanuts-native/pull/1619) (50557080, by stiben7; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: AYN Odin 2 Portal, Turnip T30: 60 fps.
 >
 > - Only the base game v0 is accepted, with no update.

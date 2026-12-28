@@ -196,6 +196,8 @@ def header(g, runtime=False):
     if aw and aw not in ('1920x1080', 'original', '1280x720'): sys.exit(f'{g.id}: android_window must be 1920x1080, original or 1280x720: {aw}')
     pl = g.get('pad_layout', 'simple')   # the virtual gamepad's first layout (DmGamepad.m; afterwards whatever the player switched to in game is kept): simple = 2D, full = 3D (D-pad, right stick, L3 / R3),
     if pl not in ('simple', 'full', 'touch'): sys.exit(f'{g.id}: pad_layout must be simple, full or touch: {pl}')   # touch = Tap (no control: every touch goes to the game's touch screen)
+    suh = g.get('shader_uniform_handles', 'off')   # compute texture and image handles loaded from uniform buffers resolved to their word (BindlessElimination.cs UniformHandleWord): on / off
+    if suh not in ('on', 'off'): sys.exit(f'{g.id}: shader_uniform_handles must be on or off: {suh}')
     spw = g.get('shader_pool_windows', 'off')   # raw global memory read through one pool table lookup a page (vk_android_spv.py pool_windows): on / off
     if spw not in ('on', 'off'): sys.exit(f'{g.id}: shader_pool_windows must be on or off: {spw}')
     sks = g.get('shader_key_skip', '')   # control-section bytes the shader keys hash as zeros, <offset>+<length> (hle_nvn.c keys_hash, shader_split.py key_ctl; Batman: Arkham Knight: GLSLC's compile information, 0x770+0x78)

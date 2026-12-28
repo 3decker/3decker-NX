@@ -7,7 +7,9 @@ ipa	DragonQuestMonstersTheDarkPrince.ipa
 app_category	public.app-category.games
 
 build	v0	1.0.0	main=221c19c45e821e7ce155f734e979a800	subsdk0=d0f13015e5badf2243d60a2bc9b978dd	sdk=3644a6760469451cabc99f00c540acc2
-package	v0
+# 3DECKER-NX: 1.0.6 from nxnative (48ae4668, MIT), not run here. shader_versions leaves it out: its shader tables are made from the dump (dm/games/README.md)
+build	v393216	1.0.6	main=99c5deffa2a401ba93cc5da6bdd51659	subsdk0=d0f13015e5badf2243d60a2bc9b978dd	sdk=3644a6760469451cabc99f00c540acc2
+package	v393216
 shader_versions	v0
 modules	main subsdk0 sdk
 romfs_marker	Data/globalgamemanagers

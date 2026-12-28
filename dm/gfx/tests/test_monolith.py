@@ -123,6 +123,28 @@ class MonolithTests(unittest.TestCase):
         finally:
             split.bigant_shaders = real
 
+    def test_slcts_of_an_embedded_hcps_are_not_standalone(self):
+        # Peanuts #2644: a .wimdo wraps an HCPS of several SLCTs; from the second one on the offsets count from the HCPS
+        data, ctls, codes = program(['vs', 'ps'])
+        n0 = 72 + 16 + 2 * 52
+        s0 = bytearray(data[80:80 + n0]); struct.pack_into('<I', s0, 4, 0x1003)
+        s1 = bytearray(s0)
+        cu = sum((len(c) + 7) & ~7 for c in ctls) * 2; ku = sum(map(len, codes)) * 2
+        struct.pack_into('<4I', s1, 40, cu, cu, ku, ku)
+        table = struct.pack('<4I', 0, n0, n0, n0); slcts = bytes(s0 + s1)
+        ctl = data[80 + n0:80 + n0 + cu] * 2; code = data[80 + n0 + cu:] * 2
+        head = bytearray(80); head[:4] = b'HCPS'
+        struct.pack_into('<3I', head, 4, 1010, 80, 2)
+        so = 80 + len(table); co = so + len(slcts); ko = co + len(ctl)
+        struct.pack_into('<6I', head, 24, so, len(slcts), ko, len(code), co, len(ctl))
+        hcps = bytes(head) + table + slcts + ctl + code
+        self.assertEqual(len(split.hcps_shaders(hcps, 0, '/t')), 8)   # the container itself is sound
+        wimdo = b'DMXM' + bytes(60) + hcps + bytes(0x4000)
+        self.assertEqual(split.hcps_slct_spans(wimdo), [(64 + so, 64 + so + len(slcts))])
+        out = []; split.scan_blob(wimdo, '/monolib/shader/mirror_ball.wimdo', out)
+        self.assertEqual(out, [])
+        with self.assertRaises(SystemExit): split.scan_blob(wimdo, 'main', [])   # main keeps the reading its tables were made with
+
     def test_effect_glslc_output_inside_xbc(self):
         _, controls, codes = program(['vs', 'ps'])
         data = bytearray(0x70) + controls[0] + codes[0]

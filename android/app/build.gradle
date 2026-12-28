@@ -86,6 +86,9 @@ def nxSegaAar = new File(projectDir, '../segalib/sega-blastem.aar')
 def nxSega = nxGba && nxSegaAar.isFile()
 def nxPs1Aar = new File(projectDir, '../ps1lib/ps1-swanstation.aar')
 def nxPs1 = nxGba && nxPs1Aar.isFile()
+// 3DECKER-NX: PSP (PPSSPP), the same way (android/psplib/README.md): src/psp/java, else src/nopsp/java
+def nxPspAar = new File(projectDir, '../psplib/psp-ppsspp.aar')
+def nxPsp = nxGba && nxPspAar.isFile()
 def nxOldAndroid = nxLegacy || nxMali   // 3DECKER-NX: Android 10 (API 29) and up
 // 3DECKER-NX: the GPU drivers the APK carries (BundledDrivers.java installs each once, selectable; System stays the default): every *.zip of -PnxBundledDrivers=<folder>,
 // default android/app/bundled_drivers/<flavor> when it exists, goes to assets/gpu_drivers/. Only Legacy has one: Turnip 27.0.0-R2 (Mesa, MIT), StevenMXZ/Adreno-Tools-Drivers
@@ -569,6 +572,7 @@ android {
         buildConfigField 'boolean', 'NX_SNES', "$nxSnes"   // 3DECKER-NX: Super Nintendo (Supafaust on LibretroDroid) in this APK (Snes.present)
         buildConfigField 'boolean', 'NX_SEGA', "$nxSega"   // 3DECKER-NX: Sega's consoles (BlastEm on LibretroDroid) in this APK (Sega.present)
         buildConfigField 'boolean', 'NX_PS1', "$nxPs1"   // 3DECKER-NX: PlayStation (SwanStation on LibretroDroid) in this APK (Ps1.present)
+        buildConfigField 'boolean', 'NX_PSP', "$nxPsp"   // 3DECKER-NX: PSP (PPSSPP on LibretroDroid) in this APK (Psp.present)
         buildConfigField 'boolean', 'NX_TEST', "$nxTest"   // 3DECKER-NX: the test app beside the release (-PnxTest=true)
         buildConfigField 'boolean', 'NX_RELEASE', "$nxRelease"   // PEANUTS: the Peanuts Native release (adb control is off by default in it, as in a play build: Prefs.adbControl)
         // The shader library the host loads: <pack>/shaders/v-<DMSH_VK_CHAIN>/dmsh_vk.lib (vka_shader.c); the launcher checks a pack has it before starting the game
@@ -762,6 +766,7 @@ if (nxGba) {
     android.sourceSets.main.java.srcDirs += nxSnes ? 'src/snes/java' : 'src/nosnes/java'   // 3DECKER-NX: Super Nintendo (android/neslib), SnesPads
     android.sourceSets.main.java.srcDirs += nxSega ? 'src/sega/java' : 'src/nosega/java'   // 3DECKER-NX: Sega (android/segalib), SegaPads
     android.sourceSets.main.java.srcDirs += nxPs1 ? 'src/ps1/java' : 'src/nops1/java'   // 3DECKER-NX: PlayStation (android/ps1lib), Ps1Pads
+    android.sourceSets.main.java.srcDirs += nxPsp ? 'src/psp/java' : 'src/nopsp/java'   // 3DECKER-NX: PSP (android/psplib), PspPads
     tasks.matching { it.name ==~ /check\w*AarMetadata/ }.configureEach { enabled = false }
     if (nxN64) android.sourceSets.main.java.srcDirs += 'src/n64/java'
     dependencies {
@@ -772,6 +777,7 @@ if (nxGba) {
         if (nxSnes) implementation files(nxSnesAar)
         if (nxSega) implementation files(nxSegaAar)
         if (nxPs1) implementation files(nxPs1Aar)
+        if (nxPsp) implementation files(nxPspAar)
         implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.4.0'
         implementation 'androidx.activity:activity:1.9.3'
         implementation 'androidx.appcompat:appcompat:1.7.1'

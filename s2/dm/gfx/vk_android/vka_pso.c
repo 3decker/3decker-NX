@@ -3341,6 +3341,14 @@ static void cs_build(gval *g, vka_shader *cs, const vka_layout *lay, uint64_t um
         int mark = !prewarm && cs_unf_skip();   // (a play compile that ends the process puts its key on the unfinished list at the next start: unf_load)
         if (mark) spec_begin(cs->key);
         if (!predict || !ps_load_cs(cs, lay, prewarm, &built)) built = cs_create(g_pc, 0, cs, lay, umask, smask, 1);
+        // 3DECKER-NX: Arm's driver refuses some compute shaders its optimizer cannot finish and takes them without it: tried once more before their dispatches are given up.
+        // Idea from Cherry 1.2.1 (GPL-3, vka_csretry.h). Only after a refusal; lack of memory and a lost device are not one, and a retyped module has its base pipeline
+        if (built.result != VK_SUCCESS && built.result != VK_ERROR_OUT_OF_HOST_MEMORY && built.result != VK_ERROR_OUT_OF_DEVICE_MEMORY && built.result != VK_ERROR_DEVICE_LOST
+            && !(umask | smask) && VKA_ENV("DM_VK_CS_RETRY", V.driver_id == VK_DRIVER_ID_ARM_PROPRIETARY)) {
+            VkResult first = built.result;
+            built = cs_create(g_pc, VK_PIPELINE_CREATE_DISABLE_OPTIMIZATION_BIT, cs, lay, 0, 0, 1);
+            VLOG("compute pipeline %016llx: refused (%d), %s without optimization", (unsigned long long)cs->key, first, built.result ? "refused again" : "made");
+        }
         if (mark) spec_end(cs->key);
         cs_measure(prewarm ? CS_PREP : async ? CS_ASYNC : CS_FRAME, built.fb, built.result, built.driver_ns, (umask | smask) != 0);
     }

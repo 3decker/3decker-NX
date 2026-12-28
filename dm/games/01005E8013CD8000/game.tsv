@@ -1,0 +1,36 @@
+# Cotton Reboot! 1.0.2 (v131072), Nintendo SDK 10.8.2, NVN.
+# No game-specific rewriter cuts or host overrides.
+# 3DECKER-NX: profile of seedds/nxnative aef47178 (BalkrishanSingh, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+
+# ---- Identity ----
+title_id	01005E8013CD8000
+program_id	01005E8013CD8000
+
+# ---- App ----
+name	Cotton Reboot!
+ipa	CottonReboot.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v131072	1.0.2	main=8058222ef53ea3d55b74f0bb132b19b8	subsdk0=849ce886b48d74b142c42c11a0176c00	subsdk1=9fafcfc111ed558a5234bd724befef48	sdk=0617f669301f922a811886048dd7b41a
+package	v131072
+shader_versions	v131072
+
+# ---- Files ----
+# every module main imports from
+modules	main subsdk0 subsdk1 sdk
+romfs_marker	texture/x68k_demo/sr_bg01b.png
+zip_store	.bgm:.mp4:.p:.png
+
+# ---- Memory ----
+# main sets a heap of at most the pool − 64 MB − 157 MB of bss (counted as used memory): a 3072 MB heap region
+mem_reserve	0xf0000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# the NPDM declares 0 MB of system resource: IsVirtualAddressMemoryEnabled is false, as on Horizon
+sys_resource	0x0
+
+# ---- Shader split ----
+shader_groups	/glslc_capture/=runtime /texture/=texture /sound/=sound /additonal_2021_spring/=additonal2021spr /world_data/=worlddata /movie/=movie
+shader_note	Cotton Reboot! shaders
