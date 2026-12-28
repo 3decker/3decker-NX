@@ -1,10 +1,43 @@
 # FINAL FANTASY RESONANCE (`0100606026F12000`)
 
-> **3decker-NX, 2026-12-27:** also takes 1.0.2 (`v131072`), its build from [nx2android](https://github.com/shirai91/nx2android/pull/887) (fc855060, MIT), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.0.1 stays as it is.
+> **3decker-NX, 2026-12-28:** 1.0.2 (`v131072`), first taken from [nx2android](https://github.com/shirai91/nx2android/pull/887) (fc855060, MIT), has now run in this app: see [Tested on](#tested-on). On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.0.1 keeps its version and is offered a quick update, because the patch table is part of what a prepared game is checked against; no row of it touches 1.0.1.
 
 Update 1.0.1 (v65536) over the base game, SDK 20.5.17. Square Enix, Unreal Engine 5.6.1 (`SDK MW+EpicGames+UnrealEngine-5_6_1` in `main`; the desktop renderer, `SF_GLSL_SWITCH` shaders), NVN, CRIWARE sound. Modules `main`, `subsdk0` (the movie module, which `main` imports from) and `sdk`; `sdk` and `subsdk0` are the builds STEINS;GATE RE:BOOT runs ([01008BC024FDE000](../01008BC024FDE000/README.md)). Plays on the iPhone; 60 fps (30 on the Switch) by the host's write of `rhi.SyncInterval`.
 
-Status: brought up on the Mac: the first-boot brightness screen, the title, a new game (Normal difficulty), the opening cutscene, the first field (Battlefield) with its autosave, Continue from that save, and the first two battles, at 60 fps with no red line apart from one moment of the new game's load (see [Open](#open)). Playable on an iPhone.
+## Status
+
+1.0.2 runs on an AYN Thor (Android, Turnip): the brightness screen, the title, a new game (Normal), the opening, the first field (Battlefield) with its autosave and Continue from that save, at about 56 fps docked with the default 60 cap. The app closed once in the field on 3decker-NX 1.8.5; the change against it is in [The empty pixel shader](#the-empty-pixel-shader).
+
+1.0.1 was brought up on the Mac: the first-boot brightness screen, the title, a new game (Normal difficulty), the opening cutscene, the first field (Battlefield) with its autosave, Continue from that save, and the first two battles, at 60 fps with no red line apart from one moment of the new game's load (see [Open](#open)). Playable on an iPhone.
+
+## Tested on
+
+2026-12-28, AYN Thor (Snapdragon 8 Gen 2, Adreno 740, 16 GB, Android 13), 1.0.2 (`game build ID: 54DAC9BA1D9EF3A6`) with none of its three add-ons, docked, on a test build of 2.0.0 with this folder's rows, from an empty save:
+
+| Driver | Result |
+|---|---|
+| Turnip T31v2 (Mesa 27.0.0-devel `4679de8e41`) | ran, with no crash in the starts so far |
+
+Frame times in the first field, standing and walking, 55 to 60 s a cap, taken from the screen's own frame times (refresh 120 Hz):
+
+| Cap | Average | Median | p95 | Slowest 1 % | Worst |
+|---|---|---|---|---|---|
+| 60 (default) | 55.8 fps | 16.9 ms | 25.4 ms | 47.5 ms | 85 ms |
+| 30 | 29.9 fps | 33.5 ms | 33.5 ms | 33.5 ms | 34 ms |
+| 120 | 64.3 fps | 16.9 ms | 25.4 ms | 26.5 ms | 34 ms |
+| 90 | 62.4 fps | 16.9 ms | 25.4 ms | 27.1 ms | 34 ms |
+| 45 | 44.8 fps | 25.4 ms | 33.8 ms | 39.9 ms | 42 ms |
+| 40 | 39.4 fps | 25.4 ms | 33.8 ms | 33.8 ms | 34 ms |
+| 20 | 19.7 fps | 50.7 ms | 59.2 ms | 59.2 ms | 59 ms |
+
+The 60 row is the first run of the set, while its last pipelines were still being made. The game keeps its speed at every cap: from the same save, the same 3 s walk ends on the same spot in all seven. The opening ran at 45 to 48 fps.
+
+## Builds
+
+| Version | `main` | `subsdk0` | `sdk` |
+|---|---|---|---|
+| 1.0.2 (`v131072`) | `54dac9ba1d9ef3a66f2c2931bcc5463d` | `ab62fe8edd07a6a293f885d54359e559` | `0023a1b06130cd795f7bc4613772af0a` |
+| 1.0.1 (`v65536`) | `84e182f72ee1da4f477804bd05b54c15` | `ab62fe8edd07a6a293f885d54359e559` | `0023a1b06130cd795f7bc4613772af0a` |
 
 ## What it needs
 
@@ -30,7 +63,7 @@ Status: brought up on the Mac: the first-boot brightness screen, the title, a ne
 - **Current: the allocator is the host's.** `nninitStartup` (`main+0x13370`) reserves one 62 GB region for the engine (`main+0x137d0`; the rewriter's gate on the size's store gives it what the alias region has room for, [Unreal's engine address region and its options](../../../peanuts-docs/reference/memory.md#unreals-engine-address-region-and-its-options)), then constructs its FMallocBinned3 in place in the bss, as Octopath Traveler 0's ([01005270232F2000](../01005270232F2000/README.md)): the call at `main+0x137f0` → `main+0xae770` on `main+0x77c6210`, whose constructor would reserve 38 GB for its pools (`main+0xae860`). The call is cut by the rewriter's engine-wide rule (`dm/tools/ue_malloc.py`), and at the gate on it the host puts its allocator's vtable in the object (`hle_uemalloc.c`; until 2026-10-30 before any guest code ran). `FPlatformMemory::BaseAllocator` (`main+0x13c64`) returns the object and the thread-local storage allocator (`main+0x13830` / `main+0x13870`) calls its Malloc / Free slots; its pool base (`main+0x7c148a0`) and page size (`main+0x7c14800`) are read only by the allocator's own code (`main+0xae024` to `main+0xb4568`).
 - **UE 5.6's FMalloc has 32 slots** (layout `UE5_6`: Malloc 6 … Free 10, QuantizeSize 13, GetAllocationSize 14). UE 5.5 and later add `MallocZeroed` / `TryMallocZeroed` after `Free`, two TLS cache calls (`MarkTLSCachesAsUsed` / `Unused`) and two cached-memory queries. The base vtable shows it: its three pure slots are 0, and its slots 11 and 12 are one function that calls slot 6, then `memset`.
 - **Resolved: a 2 GB region (DRAGON QUEST VII Reimagined's) aborted in the first battle** (`nn::diag` abort from `main+0x11bc`, no message). The engine hands its region out with a page allocator of its own (`main+0x13ef0`): a bump pointer plus free lists per size class, so the address space it has used only grows, and past the region's end it calls `OnOutOfMemory` (`main+0x13c74`), with about 1 GB mapped. Probed where each new block comes back (`DM_PROBE=main:13fcc`: x0 the block, x21 its size, x8 the region's end) from the save in the first field through the first battle: a 1 GB block at boot from a static constructor, the high-water mark at +1.50 GB 15 s in, +1.77 GB at 56 s, +2.02 GB at 166 s, level at +2.03 GB over seven minutes (2.03 GB of address space, about 1 GB of it mapped).
-- **Current: a 4.06 GB region** (4064 MB from `game_args` until 2026-10-31). This SDK build aligns regions of 2 MB and more to 2 MB only (`VammManager::AllocateAddressRegion`, `sdk+0x145e00`), so the region starts right after the node area, in Engage's 5 GB block, as DRAGON QUEST XI S's ([01006C300E9F0000](../01006C300E9F0000/README.md)).
+- **Current: a 4.06 GB region** (4064 MB from `game_args` until 2026-10-31; seen on 1.0.2 on Android: `Unreal's engine region: 62.00 GB asked, 4.06 GB of address space`). This SDK build aligns regions of 2 MB and more to 2 MB only (`VammManager::AllocateAddressRegion`, `sdk+0x145e00`), so the region starts right after the node area, in Engage's 5 GB block, as DRAGON QUEST XI S's ([01006C300E9F0000](../01006C300E9F0000/README.md)).
 - On the Mac in the field and the first battles: about 2.3–2.6 GB resident and 1.2–1.6 GB of Metal allocations, flat over seven minutes (development.md); `game.tsv` gives, for the field and the first battle, about 1 GB of the alias region mapped, an Unreal heap of 1 GB, 2.2–2.4 GB resident and 1.2–1.5 GB of Metal allocations.
 
 ## Shaders
@@ -55,6 +88,18 @@ Status: brought up on the Mac: the first-boot brightness screen, the title, a ne
 
 - **Resolved: a `jump table <addr>` assertion on an ordinary byte table near the start of the text** (`main+0x219234`, `adr x18; ldrb w0,[x17,x16]; add x18,x18,x0,lsl #2; br x18`). `func_of` made every site before the first FDE a function of one instruction, so no form saw the `adr` in front of the `br`. The text before the first FDE is now one function, from the end of the data block before it (or the text's start), as a gap between two FDEs already was.
 - **Resolved: the rewrite never finished, the Mac swapped, the rewriter's footprint reached 100 GB.** A stretch without FDEs is one function to `func_of`, and its detailed disassembly costs about 880 bytes an instruction once built (2.6 KB while capstone builds it): 21.6 million instructions. A function longer than 256 KB is now analysed in pieces (`pieces` in `patch_nso.py`), cut only right after a `ret` / `br` / `b` where no conditional branch and no `b` within 64 KB crosses. Counting `b` up to 1 MB left only 21,385 cut points in the 82 MB (tail calls between neighbours) and pieces of up to 6.5 MB; with 64 KB there are 185,228, and no piece is over 256 KB (the two stretches: 28 and 344 pieces). The rewrite then takes 13 minutes at about 2.7 GB resident on a loaded Mac. It came out the same as with `b` counted up to 1 MB (3 and 136 pieces), so the analysis does not depend on where the cuts fall.
+
+## The empty pixel shader
+
+**Guarded on 1.0.2, not reproduced.** Once in about 60 starts (about 108 minutes of play, AYN Thor, Turnip T31v2, 3decker-NX 1.8.5) the game closed in the field, 56 s after its start: `SIGSEGV` at `0x9c` on `RHIThread`, `main+0x142a0e0`, called from `main+0x14864b4`. A draw's pixel shader parameters had been recorded with no pixel shader. It was the first draw of a command list a worker thread had recorded, and the next draw on the same pipeline had its pixel shader. The names of the engine's parts here are a reading of the code, not checked against Unreal's source.
+
+- **Cause:** the engine keeps the shaders of a pipeline in an entry that several threads draw from, and fills it on first use. `main+0x15d43c4` stores the pixel shader (`+0x10`), the geometry shader (`+0x20`) and last the vertex shader (`+0x8`), all with plain stores, and takes a vertex shader that is there as "the entry is filled". Arm lets another core see the last store first, so a thread that uses the entry while another fills it can read a vertex shader and no pixel shader. The two are in different 64-byte cache lines in one of four entries of one kind (`0x90` bytes each) and one of eight of the other (`0x98`), which is where it showed most.
+- **Checked on the phone's cores** with a small program that does the same stores and loads in the same order (no game code; two cores of the Thor's Snapdragon 8 Gen 2, seven settings of 10 million fills each): the pixel shader was missing at the first look up to 712,027 times in 10 million, and 10 times in 10 million in the plainest setting. With the change below: 0 in 70 million.
+- **Change:** one branch in [`patches.tsv`](patches.tsv): every call looks the shaders up again, with the ordered loads (`ldar`) of a first use, and reads its own stores back.
+- **What this does not show:** the crash was seen once and never again, so no run of the game proves the cause. Another reading, the table of entries growing while a draw still points into it, fits the log less well and is not ruled out; the change does not cover it.
+- The code is the engine's, so 1.0.1 and other Unreal Engine 5 games may have the same gap. 1.0.1 has no such row: its `main` was not at hand to find the address in.
+- The rewriter's ordering of exclusive loads and stores ([threads.md](../../../peanuts-docs/reference/threads.md)) does not reach it: these are plain loads and stores.
+- **Not the same fault:** on Qualcomm's own driver (build 69e13475cb, docked) the app closed once, 24 s after its start, with the game already drawing about 57 fps. Android's record names the interface's own `RenderThread`, a null read at `0x60` in `libhwui.so` (`GrDrawingManager::flush`), and no code of the game. One run; open.
 
 <!-- PEANUTS begin: picture shapes -->
 ## Picture shapes (Android)
@@ -81,7 +126,8 @@ General host changes first needed here; each applies to every game:
 
 ## Open
 
-- The engine region's gate (4.06 GB instead of the 4064 MB `game_args` gave) has not been run on this game yet: the `[mem] Unreal's engine region` line in a boot's log shows it.
+- 1.0.2 past the first battles, handheld mode, the three add-ons, Turnip builds other than T31v2, and Qualcomm's own driver, where the app closed once (see [The empty pixel shader](#the-empty-pixel-shader), last point).
+- Caps above 60 stay experimental: the field reaches about 64 fps at most on this phone, and only the walk's length was compared for speed.
 - **Known:** once in two runs, the frames that begin the new game's load bind 2D textures where a base pass shader declares 3D ones (red `texture type mismatch` lines, under a black screen). The host now binds the zero 3D texture there ([A 2D texture in a 3D slot binds the zero 3D texture](../../../peanuts-docs/reference/rendering.md#a-2d-texture-in-a-3d-slot-binds-the-zero-3d-texture)); not run on this game since.
 - 11 shaders do not build (3 geometry, 8 compute with 3D image atomics); none met so far.
 - **Resolved: the image-atomic guards of `c3a0880` (2026-10-25) broke the opening.** 842 more compute shaders did not translate (`MSL 2.3 image atomics require IGN with a discarded result`; `41b20b5f09269ad8` is dispatched in the opening), and a new game aborted the host at the opening cutscene (`FATAL [RED] image atomics: unsupported or overflowing IMG extent`, compute shader `f3c5ced35cb619d0`, image slot 2, texture ID 2142). Since `2e655b7` translates image atomics whose result is used, chain `39e4d9585b1d` builds all but the 8 listed above, and a new game from an empty save plays the opening cutscene: both shaders run their atomics directly on their buffer textures (target 10, 8 KB). Checked on the Mac on 2026-10-26.
@@ -89,5 +135,7 @@ General host changes first needed here; each applies to every game:
 ## Android FPSLocker method
 
 The owner prefers the [matching FPSLocker Warehouse config](https://github.com/masagrator/FPSLocker-Warehouse/blob/v4/SaltySD/plugins/FPSLocker/patches/0100606026F12000/84E182F72EE1DA4F.yaml). Reviewed `fpslocker` rows in game.tsv now apply that config's memory writes for this exact main build on Android: r.VSync off, t.MaxFPS follows the selected cap, and the dynamic-resolution frame budget follows it where the config specifies one. The generic host's [restricted evaluator](../../../peanuts-docs/reference/frame-rate.md#reviewed-fpslocker-warehouse-memory-writes-on-android) takes precedence over its legacy UE limiter writes. No executable patch or shader rebuild is needed.
+
+**1.0.2 (2026-12-28)** has rows of its own, from the Warehouse's file for its build ([54DAC9BA1D9EF3A6.yaml](https://github.com/masagrator/FPSLocker-Warehouse/blob/v4/SaltySD/plugins/FPSLocker/patches/0100606026F12000/54DAC9BA1D9EF3A6.yaml)). Each address was checked against this `main`: it is the value the console variable of that name points to (`r.DynamicRes.FrameTimeBudget`, `r.VSync`, `t.MaxFPS`). Until then the log said `main build does not match; no memory writes applied` on 1.0.2. The caps held all the same, by the host's own limiter, but the game kept choosing its resolution for a longer frame. With the rows, at the 60 cap in the first field, docked: @@AB@@ At the 40 cap nothing changes (39.4 fps with and without).
 
 Default target is 60; experimental 90/120 choices use a high-refresh screen. A target is not a performance guarantee, and complete gameplay-speed/physics coverage above 60 is unverified. Bounded Android/Turnip validation: a 120 target produced about 78.5–84.4 fps in menus and 67.8–75.6 in the battlefield route; the 60 default produced about 59.3–59.9 in that field. Each field script ran 90 s (about 101.6 s wall), without a recorded crash. Full game-speed/physics correctness above 60 remains unverified. Other platforms retain the existing method described above.

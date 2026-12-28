@@ -15,7 +15,7 @@ app_category	public.app-category.games
 
 # ---- Versions ----
 build	v65536	1.0.1	main=84e182f72ee1da4f477804bd05b54c15	subsdk0=ab62fe8edd07a6a293f885d54359e559	sdk=0023a1b06130cd795f7bc4613772af0a
-# 3DECKER-NX: 1.0.2 from nx2android (fc855060, MIT), not run here. shader_versions leaves it out: its shader tables are made from the dump (dm/games/README.md)
+# 3DECKER-NX: 1.0.2 from nx2android (fc855060, MIT), run here on 2026-12-28 (README.md, Tested on). shader_versions leaves it out: its shader tables are made from the dump (dm/games/README.md)
 build	v131072	1.0.2	main=54dac9ba1d9ef3a66f2c2931bcc5463d	subsdk0=ab62fe8edd07a6a293f885d54359e559	sdk=0023a1b06130cd795f7bc4613772af0a
 package	v131072
 shader_versions	v65536
@@ -71,6 +71,10 @@ fps_limit_max	120
 fpslocker	84e182f72ee1da4f477804bd05b54c15	frame_ms2_f32	0x8be8128	2	0
 fpslocker	84e182f72ee1da4f477804bd05b54c15	zero_i32	0x7c13290	2	0
 fpslocker	84e182f72ee1da4f477804bd05b54c15	target_f32	0x8c29b00	2	0
+# The same three of 1.0.2, from its own Warehouse file (54DAC9BA1D9EF3A6.yaml); each is the console variable the names point to in this main (README.md, Android FPSLocker method)
+fpslocker	54dac9ba1d9ef3a66f2c2931bcc5463d	frame_ms2_f32	0x8beb128	2	0
+fpslocker	54dac9ba1d9ef3a66f2c2931bcc5463d	zero_i32	0x7c16290	2	0
+fpslocker	54dac9ba1d9ef3a66f2c2931bcc5463d	target_f32	0x8c2cb00	2	0
 # PEANUTS begin: picture shapes, untested candidates (aspect_plan, dm/host/aspect_plan.h): Game settings > Display > Fill
 # NOT SEEN ON A DEVICE. Every place the 1.0.1 pack's main has the packed 1920x1080 sizes in code and the 16/9 float words (a scan of the code on 2026-11-21, no community patch behind them):
 # the 3D view may follow the screen, the 2D layer may not, or the game may draw wrongly or not start with Fill. Fit is unchanged. Take out the

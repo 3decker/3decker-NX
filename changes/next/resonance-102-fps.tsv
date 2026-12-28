@@ -1,0 +1,9 @@
+games	0100606026F12000
+kind	rendimiento
+status	arreglado
+tier	todas
+driver	Turnip
+es	Va más fluido a 60 fps en la versión 1.0.2: ahora el juego baja su resolución a tiempo para mantener el ritmo. En la primera zona pasa de unos 50 fps a unos 56 en un teléfono de gama alta. Antes ese ajuste solo funcionaba en la 1.0.1.
+pt	Mais fluido a 60 fps na versão 1.0.2: agora o jogo baixa a própria resolução a tempo de manter o ritmo. Na primeira área vai de uns 50 fps para uns 56 em um celular avançado. Antes esse ajuste só funcionava na 1.0.1.
+en	Smoother at 60 fps on version 1.0.2: the game now lowers its own resolution in time to keep the pace. The first area goes from about 50 fps to about 56 on a high-end phone. That adjustment used to work only on 1.0.1.
+source	FPSLocker Warehouse 54DAC9BA1D9EF3A6.yaml

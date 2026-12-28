@@ -1,0 +1,10 @@
+format	1
+# FINAL FANTASY RESONANCE (0100606026F12000): a patch of this game's own build
+# main of 1.0.2 (v131072)
+# The game could close in the field: SIGSEGV at 0x9c on its RHIThread, main+0x142a0e0, a draw's pixel shader parameters recorded with no pixel shader (README.md, The empty pixel shader).
+# Unreal looks a draw's shaders up on first use and keeps them in an entry several threads draw from: main+0x15d43c4 stores the pixel shader and then the vertex shader with plain stores, and
+# takes a vertex shader that is there as "all of them are there". Arm lets another core see the second store before the first, so a thread that starts on the same entry can read no pixel
+# shader. The branch no longer looks at the vertex shader: every call takes the way of a first use, which reads each shader from the shader map with an ordered load (ldar), stores it and
+# reads its own store back. It costs a few loads and stores a call and writes the values that are already there
+cut	54dac9ba1d9ef3a66f2c2931bcc5463d	0x15d43e8	600000b4	03000014	bound shaders of a pipeline entry: cbz x0,main+0x15d43f4 -> b main+0x15d43f4 (always look the shaders up)
+binding	what=pipeline entry: its shaders are looked up on every use	now=build	goal=game	purpose=race	why=the engine fills a shared entry with plain stores and reads it with plain loads, so a phone's cores can show the vertex shader before the pixel shader

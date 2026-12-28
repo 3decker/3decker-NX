@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "2.0.2",
+   "date": "-"
+  },
+  {
    "version": "2.0.1",
    "date": "2026-12-28"
   },
@@ -4348,6 +4352,43 @@
   }
  },
  "entries": [
+  {
+   "id": "2.0.2-resonance-102-fps",
+   "version": "2.0.2",
+   "date": "-",
+   "games": [
+    "0100606026F12000"
+   ],
+   "kind": "rendimiento",
+   "status": "arreglado",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Va más fluido a 60 fps en la versión 1.0.2: ahora el juego baja su resolución a tiempo para mantener el ritmo. En la primera zona pasa de unos 50 fps a unos 56 en un teléfono de gama alta. Antes ese ajuste solo funcionaba en la 1.0.1.",
+    "pt": "Mais fluido a 60 fps na versão 1.0.2: agora o jogo baixa a própria resolução a tempo de manter o ritmo. Na primeira área vai de uns 50 fps para uns 56 em um celular avançado. Antes esse ajuste só funcionava na 1.0.1.",
+    "en": "Smoother at 60 fps on version 1.0.2: the game now lowers its own resolution in time to keep the pace. The first area goes from about 50 fps to about 56 on a high-end phone. That adjustment used to work only on 1.0.1."
+   },
+   "driver": "Turnip"
+  },
+  {
+   "id": "2.0.2-resonance-102-cierre",
+   "version": "2.0.2",
+   "date": "-",
+   "games": [
+    "0100606026F12000"
+   ],
+   "kind": "estabilidad",
+   "status": "mejorado",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Protección contra un cierre poco frecuente de la versión 1.0.2: dos partes del juego podían cruzarse al preparar un efecto de la imagen. Lo vimos una sola vez en unos 60 inicios, así que no podemos asegurar que no vuelva: si te pasa, usa «Reportar este juego». Pide una actualización rápida, sin rehacer los gráficos.",
+    "pt": "Proteção contra um fechamento pouco frequente da versão 1.0.2: duas partes do jogo podiam se cruzar ao preparar um efeito da imagem. Vimos isso uma única vez em cerca de 60 inícios, então não podemos garantir que não volte: se acontecer, use «Reportar este jogo». Pede uma atualização rápida, sem refazer os gráficos.",
+    "en": "Protection against a rare crash of version 1.0.2: two parts of the game could cross while preparing an effect of the picture. We saw it once in about 60 starts, so we cannot promise it is gone: if it happens to you, use «Report this game». It asks for a quick update, without redoing the graphics."
+   }
+  },
   {
    "id": "2.0.1-wolfenstein-2-lectura",
    "version": "2.0.1",

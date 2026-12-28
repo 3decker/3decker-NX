@@ -85,6 +85,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | `build` → `game` | new game: InitSystem finishes before the first scene is made | race | gap | judgement | 1 | [Super Mario Odyssey](../../dm/games/0100000000010000/README.md) | two threads of one core and priority take turns on the Switch and run side by side on a phone, where they write the same unlocked resource tables |
 | `build` → `game` | offline start: nn::ssl::Context::Create answers success | runtime | gap | judgement | 1 | [Ultra Kaiju Monster Rancher](../../dm/games/01008E0019388000/README.md) | the game's network start-up gives up the whole start when it cannot make an SSL context, which only online play uses |
 | `build` → `game` | PhysX completion task release | race | gap | judgement | 1 | [The Legend of Zelda: Link's Awakening](../../dm/games/01006BB00C6F0000/README.md) | a lifetime race in the game's own completion task (its release slot serves this one vtable) |
+| `build` → `game` | pipeline entry: its shaders are looked up on every use | race | gap | judgement | 1 | [FINAL FANTASY RESONANCE](../../dm/games/0100606026F12000/README.md) | the engine fills a shared entry with plain stores and reads it with plain loads, so a phone's cores can show the vertex shader before the pixel shader |
 | `build` → `game` | present interval 2 → 1 at window creation (+0x71ed08, +0x71f100) and in the operation-mode handler (+0x6edf4) | frame rate | gap | checked: disassembled the NVN fetch loader (main+0x178060, nvn_slots_got.py: builder and setter slots with 2 use sites each), window creation at +0x71e160, the operation-mode handler at +0x6ed30 and the recreate path at +0x720ba0 in 1.0.1 (v65536); FPSLocker Warehouse marks build f04d4fe8bf580369 as needing no patch (no internal-lock or speed flag). On device 2026-12-11 (Adreno 650): runs smoothly at 60 and at a 30 cap, no graphical bugs observed | 1 | [Unravel Two](../../dm/games/0100E5D00CC0C000/README.md) | PhyreEngine's hardcoded present interval: PRendering's window creation asks for 2 through the builder and the setter (main+0x71e160) and its operation-mode handler (main+0x6ed30) repeats 2 for handheld and a cinc value for docked through the setter wrapper (main+0x720b80, sole caller +0x6edf8); the recreate path (main+0x720ba0) preserves the current interval, so these three sites are every place the ask is set. 60 fps is the profile's present_interval display + fps_limit 60 in game.tsv |
 | `build` → `game` | render intervals, the forced-interval flag and the render-wait timeout | frame rate | gap | judgement | 1 | [Fire Emblem: Three Houses](../../dm/games/010055D009F78000/README.md) | the game's own tables, flag and timeout |
 | `build` → `game` | render thread state set before its done event | race | gap | judgement | 1 | [DEAD OR ALIVE Xtreme 3 Scarlet](../../dm/games/01009CC00C97C000/README.md) | the game's own race: its render thread stores the state its frame request checks after the done event, not before |
@@ -169,6 +170,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [Dragon's Dogma: Dark Arisen](#dragons-dogma-dark-arisen) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [EA SPORTS FC 27](#ea-sports-fc-27) | 0 | 0 | 0 | 0 | 3 | `build` → `engine` |
 | [FINAL FANTASY CRYSTAL CHRONICLES Remastered Edition](#final-fantasy-crystal-chronicles-remastered-edition) | 0 | 0 | 0 | 0 | 0 | `game` |
+| [FINAL FANTASY RESONANCE](#final-fantasy-resonance) | 1 | 0 | 0 | 0 | 0 | `build` → `game` |
 | [FINAL FANTASY TACTICS - The Ivalice Chronicles](#final-fantasy-tactics---the-ivalice-chronicles) | 6 | 0 | 0 | 0 | 0 | `build` → `game` |
 | [Fire Emblem Engage](#fire-emblem-engage) | 1 | 0 | 0 | 0 | 0 | `build` → `engine` |
 | [Fire Emblem: Three Houses](#fire-emblem-three-houses) | 7 | 0 | 0 | 0 | 0 | `build` → `game` |
@@ -567,6 +569,15 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 
 - **`game`**, race, at goal, judgement: ThreadedStreamBuffer rule check: 8 loads. A check, not a fix: the rewriter rule makes the load-acquires for every Unity 2018 module; the count is this game's, so the row stays with the profile
 
+
+### FINAL FANTASY RESONANCE
+
+[FINAL FANTASY RESONANCE](../../dm/games/0100606026F12000/README.md), `0100606026F12000`, [patches.tsv](../../dm/games/0100606026F12000/patches.tsv).
+
+- **`build` → `game`**, race, gap, judgement: pipeline entry: its shaders are looked up on every use. The engine fills a shared entry with plain stores and reads it with plain loads, so a phone's cores can show the vertex shader before the pixel shader
+
+- **1.0.2 `main`** `54dac9ba…` ([patches.tsv:9](../../dm/games/0100606026F12000/patches.tsv#L9))
+  - cut `+0x15d43e8`: bound shaders of a pipeline entry: cbz x0,main+0x15d43f4 -> b main+0x15d43f4 (always look the shaders up)
 
 ### FINAL FANTASY TACTICS - The Ivalice Chronicles
 
@@ -2883,7 +2894,7 @@ Each profile row that sets a host switch for its game, and each patch of a profi
 | [The Legend of Zelda: Tears of the Kingdom](../../dm/games/0100F2C0115B6000/README.md) | 60 fps frame step and render scale | enhance | 60 fps and a render scale choice | — |
 | [Xenoblade Chronicles: Definitive Edition](../../dm/games/0100FF500E34A000/README.md) | party follow above 30 fps: arrive speed-cut cap | enhance | party members follow at 60 fps as they do at 30: the console runs it at 30 | — |
 
-### Profile code, the game's own defects: 43 compat
+### Profile code, the game's own defects: 44 compat
 
 Patches of a defect in the game's own code that the console's scheduling or load timing makes rare and another device can lose. No host, translator or rewriter work retires them; their only open work is their binding (a build's offsets to a fingerprint of the game's function). Not repairs: they are not counted toward the repair target.
 
@@ -2904,6 +2915,7 @@ Patches of a defect in the game's own code that the console's scheduling or load
 | [Romancing SaGa 2: Revenge of the Seven](../../dm/games/010045301B86C000/README.md) | texture streamer: a mip kept without adding size does not end the loop | the engine's own loop over sparse tile sizes, the same storage sizes as on the console (profile from nx2android, untested here) |
 | [Immortals Fenyx Rising](../../dm/games/01004A600EC0A000/README.md) | Anvil indirect culling count barrier | the engine's own missing barrier between the clear of its culling counts and the culling that adds to them (from nxnative; not run here) |
 | [Kirby and the Forgotten Land](../../dm/games/01004D300C5AE000/README.md) | HAL Basil BaseSystem initialization precedes Info setup | the game's own setup race: two jobs of one parallel batch, each reading something the other makes (from nxnative, run there on a Mac; not run here) |
+| [FINAL FANTASY RESONANCE](../../dm/games/0100606026F12000/README.md) | pipeline entry: its shaders are looked up on every use | the engine's own missing order: a shared entry is filled with plain stores and read with plain loads, which the console's cores hide and a phone's can show as a draw with no pixel shader |
 | [Digimon Story Time Stranger](../../dm/games/010062E01FE0C000/README.md) | animation job pool: the wait no longer tidies the job vectors it may empty under running workers (crash at main+0xb7f958 / +0xb7f980, the picture stopping) | the game's pool wait tidies its job vectors holding neither mutex while PoseWorker threads on other cores take and move jobs: the waiting main thread is pinned to core 0 (mask 0x1, with PoseWorker01), PoseWorker00 to core 2 (mask 0x4) and PoseWorker02 runs on any core (mask 0x7), so the tidy and the workers legally overlap on Horizon and no scheduling retires it. AYN Thor A/B, 2026-12-08: with the cut 3/3 boots clean; without it 3/4 stopped (the main thread in the wait at main+0xb7f16c); without it and with the core lock held for good (DM_CORE_PREEMPT=lock, DM_CORE_LOCK_SECS=0) 4/8 stopped the same way (peanuts-docs/reference/threads.md, 'Job vectors emptied by a tidy while workers take from them') |
 | [Kirby's Return to Dream Land Deluxe](../../dm/games/01006B601380E000/README.md) | HAL Basil BaseSystem initialization precedes Info setup | the game's own setup race: two jobs of one parallel batch, each reading something the other makes (from nxnative, its place only read there; not run here) |
 | [The Legend of Zelda: Link's Awakening](../../dm/games/01006BB00C6F0000/README.md) | PhysX completion task release | a lifetime race in the game's PhysX completion task: the worker's release destroys the task after the unlock that lets the main thread rebuild it; the workers (cores 1 / 2) and the main thread (mask 0x7) legally overlap on Horizon, so no scheduling retires it (peanuts-docs/reference/threads.md, 'Late PhysX task destructor after the unlock'; dm/tools/check_thread_cuts.py replays the late release to the same null load) |
