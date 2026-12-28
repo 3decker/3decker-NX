@@ -16,6 +16,7 @@
 #include "vka_pcdelta.h"
 #include "vka_pwpriority.h"
 #include "vka_psoguard.h"
+#include "vka_abortnote.h"
 #include "vka_libsahead.h"
 #include "vka_predict.h"
 #include "vka_lowram.h"
@@ -765,7 +766,8 @@ static void build_explain(void *addr) {
         fprintf(stderr, "[dm] fault vk: this thread was making a %s: shaders %016llx %016llx\n", atomic_load(&g_build[i].what),
                 (unsigned long long)atomic_load(&g_build[i].vs), (unsigned long long)atomic_load(&g_build[i].fs));
 }
-static void build_reg(void) { crash_set_wait_dump(vka_pso_wait_dump); dm_fault_explain_register(build_explain); }
+static void abort_note(void);
+static void build_reg(void) { crash_set_wait_dump(vka_pso_wait_dump); dm_fault_explain_register(build_explain); crash_set_abort_note(abort_note); }
 static int build_begin(const char *what, uint64_t vs, uint64_t fs) {
     static pthread_once_t o = PTHREAD_ONCE_INIT; pthread_once(&o, build_reg);
     for (int i = 0; i < NBUILD; i++) { pid_t z = 0; if (atomic_compare_exchange_strong(&g_build[i].tid, &z, -1)) {
@@ -1360,6 +1362,19 @@ static uint64_t mem_avail_mb(void);
 int plat_maps_count(int *max);
 static pthread_mutex_t g_gate_mu = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t g_gate_cv = PTHREAD_COND_INITIALIZER;
 static vkpg_state g_gate; static _Atomic int g_gate_slots = 1, g_gate_slots_logged, g_gate_maps = -1, g_gate_mx; static _Atomic uint64_t g_gate_spec_held, g_gate_spec_since, g_gate_spec_cached; static _Atomic uint64_t g_gate_t, g_gate_frame_wait_ns, g_gate_spec_wait_ns;
+// 3DECKER-NX: the report of an abort (crash.c crash_abort_note, in the signal handler: vka_abortnote.h has what it may do): every build running and the last counts of the maps
+int vka_maps_last(int *max, uint64_t *at);
+static void abort_out(const char *s, size_t n) { if (write(2, s, n) < 0) {} }
+static void abort_note(void) {
+    vkan_build b[NBUILD]; vkan_count maps, gate; int mx;
+    for (int i = 0; i < NBUILD; i++) {
+        pid_t id = atomic_load(&g_build[i].tid);   // (-1: a slot being filled, its shaders not known yet)
+        b[i] = (vkan_build){atomic_load(&g_build[i].what), atomic_load(&g_build[i].vs), atomic_load(&g_build[i].fs), atomic_load(&g_build[i].t0), id > 0 ? (uint32_t)id : 0};
+    }
+    maps.n = vka_maps_last(&mx, &maps.at); maps.max = mx;
+    gate = (vkan_count){atomic_load(&g_gate_maps), atomic_load(&g_gate_mx), atomic_load(&g_gate_t)};
+    vkan_note(b, NBUILD, &maps, &gate, (uint32_t)gettid(), now_ns(), abort_out);
+}
 // DM_VK_PSO_SLOTS's default: 1 on Turnip (driverID), 4 elsewhere (vka_psogate.h vkpg_cap_default)
 // RAM saver (DM_VK_RAM_SAVER) defaults to 1 while playing: each compile in the driver holds tens to hundreds of MiB while it runs
 // During the boot hold (g_prep, vka_pso_prepare_hold below) the cap is DM_VK_PREPARE_SLOTS (VKPG_CAP_MAX, 8) if that is more, on Turnip too: the game submits

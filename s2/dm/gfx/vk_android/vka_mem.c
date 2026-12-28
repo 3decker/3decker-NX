@@ -80,6 +80,8 @@ void vka_mem_waits(uint64_t *place_ns, uint64_t *place_bytes, uint64_t *place_n,
 static uint64_t g_placed_bytes, g_placed_peak, g_placed_logged;
 static vkplace g_pfail;   // placements made and failed (vka_placefail.h; under g_pl: place() runs with it held)
 static _Atomic int g_maps_n = -1, g_maps_max;   // the process's memory maps at the last count (maps_tick, below) and vm.max_map_count
+static _Atomic uint64_t g_maps_at;   // when that count was read (CLOCK_MONOTONIC ns)
+int vka_maps_last(int *max, uint64_t *at) { *max = atomic_load(&g_maps_max); *at = atomic_load(&g_maps_at); return atomic_load(&g_maps_n); }   // (vka_pso.c abort_note, in the signal handler)
 
 static int placed_on(void) { static int v = -1; if (v < 0) { const char *e = getenv("DM_VK_PLACED"); v = !(e && !strcmp(e, "0")); if (!v) VLOG("DM_VK_PLACED=0: memory pools stay anonymous memory (the GPU sees none)"); } return v; }
 static uintptr_t pg_align(void) { return V.placed_align > 4096 ? (uintptr_t)V.placed_align : 4096; }
@@ -2596,7 +2598,7 @@ static void maps_tick(int *line_due) {
     mscan m; uint64_t t0 = mono_ns();
     if (!maps_scan(&m, nseg, (uintptr_t)gb, (uintptr_t)gb + gs, hist_pct > 0 ? &g_ms_hist : NULL, hist_pct > 0 ? &g_ms_ghist : NULL) || !m.total) { if (!nred_read++) VRED("memory maps: /proc/self/maps could not be read: the maps budget is off"); return; }
     double scan_ms = (mono_ns() - t0) / 1e6;
-    atomic_store(&g_maps_n, (int)m.total); atomic_store(&g_maps_max, mx);
+    atomic_store(&g_maps_n, (int)m.total); atomic_store(&g_maps_max, mx); atomic_store(&g_maps_at, mono_ns());
     int pct = (int)(m.total * 100 / mx), step = pct / 10, act = 0;
     if (vkmb_origins_due(m.total, mx, &g_maps_said)) {   // 3DECKER-NX: in every log, once
         char by[400], now_[400]; vkmb_origins_text(&m.org, by, sizeof by);

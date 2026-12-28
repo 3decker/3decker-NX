@@ -31,6 +31,14 @@ static void crash_gpu_dump(void) {
 }
 
 
+// 3DECKER-NX: what the graphics layer adds to the report of an abort (vka_pso.c: the pipelines being made and the last count of the memory maps), once in a process
+static void (*_Atomic g_abort_note)(void);
+void crash_set_abort_note(void (*fn)(void)) { atomic_store(&g_abort_note, fn); }
+static void crash_abort_note(int sig) {
+    static atomic_flag said = ATOMIC_FLAG_INIT;
+    void (*note)(void) = sig == SIGABRT ? atomic_load(&g_abort_note) : NULL;
+    if (note && !atomic_flag_test_and_set(&said)) note();
+}
 static uint64_t watch_now_ns(void) {
     struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts);
     return (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec;
@@ -363,6 +371,7 @@ static void on_crash(int sig, siginfo_t *si, void *uc_) {
     for (int i = 0; ftrylockfile(stderr); i++) {
         if (i < 100) { usleep(10000); continue; }
         crash_line("[dm] CRASH", sig, uc, "stderr held for 1 s, no dump");
+        crash_abort_note(sig);   // (write() only, as the line above)
         _exit(128 + sig);
     }
     crash_line("[dm] crash first", sig, uc, "the full report follows");   // 3DECKER-NX: before anything that can fault again (dladdr, the stdio report), so a log always has it;
@@ -373,6 +382,7 @@ static void on_crash(int sig, siginfo_t *si, void *uc_) {
     fprintf(stderr, " sp=%#llx\n", (unsigned long long)PLAT_UC_SP(uc));
     for (int i = 0; i < 29; i++) fprintf(stderr, "x%d=%#llx%s", i, (unsigned long long)PLAT_UC_X(uc, i), i % 6 == 5 ? "\n" : " ");
     fprintf(stderr, "\n");
+    crash_abort_note(sig);   // before the parts below that read memory and look up symbols
     crash_fault_where(sig, si, fault_esr, fault_report_ns);
     if (sig == SIGILL || sig == SIGTRAP || sig == SIGABRT) crash_texts(uc);
     // What the registers point at: the first six words of each readable target (read with vm_read_overwrite, which fails instead of faulting); a word inside a module prints as a module offset, so an object's vtable names its class
