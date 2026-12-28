@@ -2851,7 +2851,8 @@ void vka_tex_soft_copy(vka_img *im, int dst_level, VkCommandBuffer cb) {
 
 // PEANUTS begin: subregion dirty tracking for BC alias sync (avoids copying an entire multi-MiB atlas like UE4's RVT physical pool when only one tile was written)
 typedef struct { uint32_t lv, l0, nl, x, y, w, h; } bc_rect;
-typedef struct { vka_img *im; uint8_t full, nrect; bc_rect r[8]; } bc_ent;
+enum { BC_RECTS = 64 };   // 3DECKER-NX: 8 before: a frame that wrote more tiles than that had the whole atlas decoded again
+typedef struct { vka_img *im; uint8_t full, nrect; bc_rect r[BC_RECTS]; } bc_ent;
 static bc_ent g_bc_sync_inline[64], *g_bc_sync = g_bc_sync_inline;
 static int g_bc_sync_cap = 64;
 static _Atomic int g_nbc_sync;   // PEANUTS: atomic: draws test it without g_tmu (vka_tex_bc_sync_any_pending)
@@ -2910,7 +2911,7 @@ static void bc_sync_queue_rect_locked(vka_img *src, const bc_rect *rc) {
             const bc_rect *e = &g_bc_sync[i].r[k];
             if (e->lv == rc->lv && e->l0 == rc->l0 && e->nl == rc->nl && e->x <= rc->x && e->y <= rc->y && e->x + e->w >= rc->x + rc->w && e->y + e->h >= rc->y + rc->h) return;
         }
-        if (g_bc_sync[i].nrect < 8) g_bc_sync[i].r[g_bc_sync[i].nrect++] = *rc;
+        if (g_bc_sync[i].nrect < BC_RECTS) g_bc_sync[i].r[g_bc_sync[i].nrect++] = *rc;
         else g_bc_sync[i].full = 1;
         return;
     }
@@ -2941,7 +2942,7 @@ static void bc_sync_queue_rect_locked(vka_img *src, const bc_rect *rc) {
 }
 static void bc_sync_queue_locked(vka_img *src) { bc_sync_queue_rect_locked(src, NULL); }
 // PEANUTS begin: the queued BC alias writes copied, all at submission start or those a read needs (PR #824)
-static void mali_bc_alias_sync_locked(VkCommandBuffer cb, vka_img *src, vka_img *dst);
+static void mali_bc_alias_sync_locked(VkCommandBuffer cb, const bc_ent *ent, vka_img *dst);
 static void mali_bc_alias_ordered_locked(VkCommandBuffer cb, const bc_ent *ent, vka_img *dst);
 static int vka_tex_demote_astc_locked(vka_img *im, VkCommandBuffer cb);
 static void bc_sync_flush_locked(VkCommandBuffer cb, const int *ids, int nids, int pool, vka_img *const *keep, int nkeep, const char *where) {
@@ -2969,12 +2970,12 @@ static void bc_sync_flush_locked(VkCommandBuffer cb, const int *ids, int nids, i
                         }
                     }
                     if (ordered) mali_bc_alias_ordered_locked(cb, &ent, dst);
-                    else mali_bc_alias_sync_locked(cb, src, dst);
+                    else mali_bc_alias_sync_locked(cb, &ent, dst);
                     continue;
                 }
-                VkImageCopy reg[16]; uint32_t nreg = 0;
+                VkImageCopy reg[BC_RECTS]; uint32_t nreg = 0;
                 if (!ent.full && ent.nrect) {   // PEANUTS: copy only the updated subrects (e.g. RVT page tiles)
-                    for (uint8_t k = 0; k < ent.nrect && nreg < 16; k++) {
+                    for (uint8_t k = 0; k < ent.nrect && nreg < BC_RECTS; k++) {
                         const bc_rect *rc = &ent.r[k];
                         if (rc->lv >= src->levels || rc->lv >= dst->levels || rc->l0 + rc->nl > src->layers || rc->l0 + rc->nl > dst->layers || !rc->nl) continue;
                         uint32_t sw = src->w >> rc->lv ? src->w >> rc->lv : 1, sh = src->h >> rc->lv ? src->h >> rc->lv : 1;
@@ -6775,21 +6776,26 @@ static void mali_bc_alias_ordered_locked(VkCommandBuffer cb, const bc_ent *ent, 
     if (all_ok) dst->gpu_owned = 1;
 }
 
-static void mali_bc_alias_sync_locked(VkCommandBuffer cb, vka_img *src, vka_img *dst) {
+// The blocks written into src decoded on the CPU into dst's uncompressed image. 3DECKER-NX: only the rectangles the game wrote (ent, as the native BC path above and
+// vk_android copy them; DM_VK_MALI_BC_RECTS=0: the whole image each time, as before 1.9.4). Biomutant's virtual texture atlas (5712x5712, 42 tiles of 136 pixels a side) was
+// read back and decoded whole, about 10 s, for each batch of tiles
+static void mali_bc_alias_sync_locked(VkCommandBuffer cb, const bc_ent *ent, vka_img *dst) {
+    vka_img *src = ent->im;
     int dst_bw = 4, dst_bh = 4, dst_bpb = nvn_fmt_bpb(dst->d.format, &dst_bw, &dst_bh);
     int dst_bpp = vka_bc_dst_bpp(dst->d.format);
     if (!dst_bpb || !dst_bpp) return;
-    VkBufferImageCopy creg[16]; uint32_t nreg = 0; uint64_t off[16] = {0}, total = 0;
-    uint32_t mw[16] = {0}, mh[16] = {0}, msw[16] = {0}, msh[16] = {0};
-    for (uint32_t l = 0; l < src->levels && nreg < 16; l++) {
-        uint32_t sw = src->w >> l ? src->w >> l : 1, sh = src->h >> l ? src->h >> l : 1;
-        uint32_t dw = dst->w >> l ? dst->w >> l : 1, dh = dst->h >> l ? dst->h >> l : 1;
-        if (sw != (dw + (uint32_t)dst_bw - 1) / (uint32_t)dst_bw || sh != (dh + (uint32_t)dst_bh - 1) / (uint32_t)dst_bh) break;
-        uint64_t lsz = (uint64_t)sw * sh * src->f.bpb * src->layers;
+    VkBufferImageCopy creg[BC_RECTS]; uint32_t nreg = 0; uint64_t total = 0;
+    vka_bc_rect px[BC_RECTS];   // each region's pixels in dst (creg: its blocks in src)
+    int part = !ent->full && ent->nrect && VKA_ENV("DM_VK_MALI_BC_RECTS", 1);
+    for (uint32_t k = 0; k < (part ? ent->nrect : src->levels) && nreg < BC_RECTS; k++) {
+        uint32_t lv = part ? ent->r[k].lv : k, l0 = part ? ent->r[k].l0 : 0, nl = part ? ent->r[k].nl : src->layers;
+        if (lv >= src->levels || lv >= dst->levels || !nl || l0 >= src->layers || nl > src->layers - l0) continue;
+        uint32_t sw = vka_bc_alias_mip_dim(src->w, lv), sh = vka_bc_alias_mip_dim(src->h, lv);
+        vka_bc_rect blk = part ? (vka_bc_rect){ent->r[k].x, ent->r[k].y, ent->r[k].w, ent->r[k].h} : (vka_bc_rect){0, 0, sw, sh};
+        if (!vka_bc_alias_clip(sw, sh, vka_bc_alias_mip_dim(dst->w, lv), vka_bc_alias_mip_dim(dst->h, lv), (uint32_t)dst_bw, (uint32_t)dst_bh, &blk, &px[nreg])) { if (part) continue; break; }
         total = (total + 15) & ~15ull;
-        off[nreg] = total; mw[nreg] = dw; mh[nreg] = dh; msw[nreg] = sw; msh[nreg] = sh;
-        creg[nreg++] = (VkBufferImageCopy){total, 0, 0, {src->aspect, l, 0, src->layers}, {0, 0, 0}, {sw, sh, 1}};
-        total += lsz;
+        creg[nreg++] = (VkBufferImageCopy){total, 0, 0, {src->aspect, lv, l0, nl}, {(int32_t)blk.x, (int32_t)blk.y, 0}, {blk.w, blk.h, 1}};
+        total += (uint64_t)blk.w * blk.h * src->f.bpb * nl;
     }
     if (!nreg || !total) return;
     vcap_hbuf hb = {0};
@@ -6807,27 +6813,26 @@ static void mali_bc_alias_sync_locked(VkCommandBuffer cb, vka_img *src, vka_img 
     uint64_t bc_rb_ns = now_ns() - bc_rb_t0;
     uint64_t bc_cpu_t0 = now_ns(), bc_in_total = 0, bc_out_total = 0;
     int dst_snorm = (dst->f.kind == 1);
-    for (uint32_t l = 0; l < nreg; l++) {
-        size_t slice_src_sz = (size_t)msw[l] * msh[l] * src->f.bpb;
-        size_t row_dst_sz = (size_t)mw[l] * (size_t)dst_bpp;
+    for (uint32_t k = 0; k < nreg; k++) {
+        const uint32_t bw = creg[k].imageExtent.width, bh = creg[k].imageExtent.height, lv = creg[k].imageSubresource.mipLevel;
+        const size_t src_row = (size_t)bw * src->f.bpb, slice_src_sz = src_row * bh, row_dst_sz = (size_t)px[k].w * (size_t)dst_bpp;
         uint32_t band_blk_rows = (uint32_t)((16u * 1024u * 1024u) / (row_dst_sz * (size_t)dst_bh));
         if (!band_blk_rows) band_blk_rows = 1u;
-        if (band_blk_rows > msh[l]) band_blk_rows = msh[l];
-        for (uint32_t ly = 0; ly < dst->layers; ly++) {
-            const uint8_t *src_base = hb.p + off[l] + (size_t)ly * slice_src_sz;
-            for (uint32_t by0 = 0; by0 < msh[l]; by0 += band_blk_rows) {
-                uint32_t b_rows = (by0 + band_blk_rows <= msh[l]) ? band_blk_rows : (msh[l] - by0);
+        if (band_blk_rows > bh) band_blk_rows = bh;
+        for (uint32_t z = 0; z < creg[k].imageSubresource.layerCount; z++) {
+            const uint8_t *src_base = hb.p + creg[k].bufferOffset + (size_t)z * slice_src_sz;
+            for (uint32_t by0 = 0; by0 < bh; by0 += band_blk_rows) {
+                uint32_t b_rows = (by0 + band_blk_rows <= bh) ? band_blk_rows : (bh - by0);
                 uint32_t py0 = by0 * (uint32_t)dst_bh;
                 uint32_t ph = b_rows * (uint32_t)dst_bh;
-                if (py0 + ph > mh[l]) ph = mh[l] - py0;
-                size_t band_src_sz = (size_t)msw[l] * b_rows * src->f.bpb;
-                size_t band_dst_sz = (size_t)mw[l] * ph * (size_t)dst_bpp;
+                if (py0 + ph > px[k].h) ph = px[k].h - py0;
+                size_t band_dst_sz = row_dst_sz * ph;
                 vka_span s;
                 if (!vka_scratch(band_dst_sz, 16, &s)) break;
-                vka_bc_decode_alias(bc1a_fmt(dst->d.format, bc1a_on()), src_base + (size_t)by0 * msw[l] * src->f.bpb, s.ptr, mw[l], ph, dst_snorm);
-                bc_in_total += band_src_sz;
+                vka_bc_decode_alias(bc1a_fmt(dst->d.format, bc1a_on()), src_base + (size_t)by0 * src_row, s.ptr, px[k].w, ph, dst_snorm);
+                bc_in_total += src_row * b_rows;
                 bc_out_total += band_dst_sz;
-                VkBufferImageCopy bic = {s.off, 0, 0, {dst->aspect, l, ly, 1}, {0, (int32_t)py0, 0}, {mw[l], ph, 1}};
+                VkBufferImageCopy bic = {s.off, 0, 0, {dst->aspect, lv, creg[k].imageSubresource.baseArrayLayer + z, 1}, {(int32_t)px[k].x, (int32_t)(px[k].y + py0), 0}, {px[k].w, ph, 1}};
                 vk.vkCmdCopyBufferToImage(cb, s.buf, dst->img, VK_IMAGE_LAYOUT_GENERAL, 1, &bic);
             }
         }
@@ -6836,11 +6841,11 @@ static void mali_bc_alias_sync_locked(VkCommandBuffer cb, vka_img *src, vka_img 
     vka_bc_prof_note(VKA_BC_SITE_ALIAS, dst->serial, dst->d.format, dst->w, dst->h, bc_in_total, bc_out_total, bc_cpu_ns, bc_rb_ns);
     vcap_hbuf_free(&hb);
     dst->gpu_owned = 1;
-    static _Atomic int n_mbc;
-    if (atomic_fetch_add(&n_mbc, 1) < 8)
-        VLOG("bc alias sync (Mali decode): src serial=%llu (%ux%u fmt=%d) -> dst serial=%llu (%ux%u nvn=%#x) %u mips mem=%p",
+    static _Atomic int n_mbc, n_slow;   // the first ones, and the first slow ones (100 ms or more)
+    if (atomic_fetch_add(&n_mbc, 1) < 8 || (bc_cpu_ns + bc_rb_ns >= 100000000ull && atomic_fetch_add(&n_slow, 1) < 24))
+        VLOG("bc alias sync (Mali decode): src serial=%llu (%ux%u fmt=%d) -> dst serial=%llu (%ux%u nvn=%#x) %u %s, %.1f MB decoded in %.1f ms (waited for the GPU %.1f) mem=%p",
              (unsigned long long)src->serial, src->w, src->h, src->f.vk,
-             (unsigned long long)dst->serial, dst->w, dst->h, dst->d.format, nreg, (const void *)src->mem);
+             (unsigned long long)dst->serial, dst->w, dst->h, dst->d.format, nreg, part ? "written rectangles" : "whole mips", bc_out_total / 1e6, bc_cpu_ns / 1e6, bc_rb_ns / 1e6, (const void *)src->mem);
 }
 
 typedef struct { uint64_t serial, bytes; uint32_t w, h, fmt, tgt, gw_n, dirty_n; } m5c_tex_stat_t;
