@@ -3782,6 +3782,159 @@
    "area": "app"
   },
   {
+   "id": "1.9.2-dos-pantallas-wiiu",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nuevo ajuste para consolas de dos pantallas: la imagen y el táctil del GamePad de Wii U en la segunda pantalla. Viene apagado porque el juego dibuja dos imágenes; actívalo en Ajustes › Pantallas y cuéntanos cómo te va.",
+    "pt": "Novo ajuste para portáteis de duas telas: a imagem e o toque do GamePad do Wii U na segunda tela. Vem desligado porque o jogo desenha duas imagens; ative em Configurações › Telas e conte como foi.",
+    "en": "New setting for two-screen handhelds: the Wii U GamePad's picture and touch on the second screen. It is off at first because the game draws two pictures; turn it on in Settings › Screens and tell us how it goes."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "1.9.2-dos-pantallas-switch2",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La página de la segunda pantalla de los juegos de Switch 2 debería salir en más consolas de dos pantallas, no solo en la AYN Thor: velocidad, carátula, tus apps y las páginas de cada juego. Falta que lo confirme un jugador.",
+    "pt": "A página da segunda tela dos jogos de Switch 2 deve aparecer em mais portáteis de duas telas, não só no AYN Thor: velocidade, capa, seus apps e as páginas de cada jogo. Falta a confirmação de um jogador.",
+    "en": "The second screen's page of Switch 2 games should come up on more two-screen handhelds, not only the AYN Thor: speed, cover, your apps and each game's pages. A player still has to confirm it."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.9.2-dos-pantallas-inicio-abajo",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En una consola de dos pantallas, un juego abierto desde la pantalla de abajo (con un lanzador o un acceso directo) debería abrirse en la de arriba. Con Intercambiar pantallas todo sigue como lo elegiste.",
+    "pt": "Em um portátil de duas telas, um jogo aberto pela tela de baixo (por um launcher ou atalho) deve abrir na de cima. Com Trocar telas, tudo continua como você escolheu.",
+    "en": "On a two-screen handheld, a game opened from the lower screen (by a launcher or a shortcut) should open on the upper one. With Swap screens it stays as you chose."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.9.2-dos-pantallas-ds",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En consolas de dos pantallas, cada pantalla de un juego de Nintendo DS puede ir en la suya: la superior arriba y la táctil abajo. Elígelo en el menú de pausa: Pantalla inferior en la segunda pantalla.",
+    "pt": "Em portáteis de duas telas, cada tela de um jogo de Nintendo DS pode ficar na sua: a superior em cima e a de toque embaixo. Escolha no menu de pausa: Tela inferior na segunda tela.",
+    "en": "On two-screen handhelds, each screen of a Nintendo DS game can have its own: the top one above and the touch one below. Choose it in the pause menu: Lower screen on the second screen."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "1.9.2-dos-pantallas-descanso",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La segunda pantalla descansa: se pone negra tras 5 minutos sin nada nuevo y sin tocarla, y se atenúa si la página se mueve pero nadie la toca en 15. Un toque la devuelve. Cuida las pantallas OLED y se puede apagar en Ajustes › Pantallas.",
+    "pt": "A segunda tela descansa: fica preta após 5 minutos sem nada novo e sem toque, e escurece se a página se move mas ninguém a toca em 15. Um toque a traz de volta. Protege as telas OLED e pode ser desligado em Configurações › Telas.",
+    "en": "The second screen rests: black after 5 minutes with nothing new and no touch, dimmer if the page moves but nobody touches it for 15. A tap brings it back. It protects OLED screens and can be turned off in Settings › Screens."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.9.2-dos-pantallas-android17",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La segunda pantalla de un juego de Switch 1 debería salir también en consolas con Android 17, y volver después de salir al inicio. Falta que lo confirme un jugador.",
+    "pt": "A segunda tela de um jogo de Switch 1 deve aparecer também em portáteis com Android 17 e voltar depois de sair para a tela inicial. Falta a confirmação de um jogador.",
+    "en": "A Switch 1 game's second screen should also come up on handhelds with Android 17, and return after a trip to the home screen. A player still has to confirm it."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.9.2-dos-pantallas-ahora",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En consolas de dos pantallas, el menú del juego tiene Intercambiar pantallas ahora: el juego pasa a la otra pantalla sin cerrarlo. Sirve si lo abriste con Intercambiar pantallas activado; si no, el menú te dice qué hacer.",
+    "pt": "Em portáteis de duas telas, o menu do jogo tem Trocar telas agora: o jogo vai para a outra tela sem fechar. Funciona se você o abriu com Trocar telas ligado; se não, o menu diz o que fazer.",
+    "en": "On two-screen handhelds, the game menu has Swap screens now: the game moves to the other screen without closing. It works if you opened it with Swap screens on; if not, the menu tells you what to do."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.9.2-dos-pantallas-60hz",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En consolas de dos pantallas, un juego a 60 fps debería moverse más parejo con la página de abajo abierta: las dos pantallas van al mismo ritmo cuando el juego mantiene su velocidad. Falta que lo confirme un jugador.",
+    "pt": "Em portáteis de duas telas, um jogo a 60 fps deve se mover com mais regularidade com a página de baixo aberta: as duas telas seguem o mesmo ritmo quando o jogo mantém a velocidade. Falta a confirmação de um jogador.",
+    "en": "On two-screen handhelds, a 60 fps game should move more evenly with the lower page open: both screens keep the same pace while the game holds its speed. A player still has to confirm it."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.9.2-dos-pantallas-3ds",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En una consola de dos pantallas, los juegos de 3DS deberían mostrar la pantalla superior entera arriba y la táctil abajo. Si ya elegiste una distribución, no se cambia.",
+    "pt": "Em um portátil de duas telas, os jogos de 3DS devem mostrar a tela superior inteira em cima e a de toque embaixo. Se você já escolheu um layout, ele não muda.",
+    "en": "On a two-screen handheld, 3DS games should show the whole top screen above and the touch screen below. A layout you already chose is not changed."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "1.9.2-adreno-650-driver",
    "version": "1.9.2",
    "date": "-",

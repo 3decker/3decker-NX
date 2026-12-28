@@ -252,6 +252,15 @@ public final class PeanutsPrefs {
     /** Settings > Library > Bottom screen, on by default */
     public static boolean bottomScreen(Context c) { return of(c).getBoolean("bottom_screen", true); }
     public static void bottomScreen(Context c, boolean on) { of(c).edit().putBoolean("bottom_screen", on).apply(); }
+    /** 3DECKER-NX: Settings › Screens › Wii U GamePad on the second screen (dev.nxnative.android.WiiUPad). Off by default: a second picture costs speed. From the next game start */
+    public static boolean wiiuPad(Context c) { return of(c).getBoolean("wiiu_pad_screen", false); }
+    public static void wiiuPad(Context c, boolean on) { of(c).edit().putBoolean("wiiu_pad_screen", on).apply(); }
+
+    /** 3DECKER-NX: Settings › Screens › Rest the second screen (GuardCover, IdleGuard), on by default: a companion or the game's cover on the device's second screen
+     *  goes black after 5 minutes without a change or a touch, and a page that moves with the game dims after 15 minutes without a touch */
+    public static boolean screenRest(Context c) { return of(c).getBoolean("screen_rest", true); }
+    public static void screenRest(Context c, boolean on) { of(c).edit().putBoolean("screen_rest", on).apply(); }
+
     /** Settings > Library > Games without a companion: Peanuts' page (live stats or the cover) stays on the second display, on by default. A tap on another
      *  app's screen there (the AYN Thor's launcher) made that app the top one and moved the game's process from Android's top-app group to foreground, where the
      *  Thor's scheduler kept its threads on the small cores (94-97 % of their running time, measured 2026-11-24); a tap on Peanuts' page keeps the game the top

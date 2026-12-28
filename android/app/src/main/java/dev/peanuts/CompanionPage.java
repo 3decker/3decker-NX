@@ -62,6 +62,10 @@ final class CompanionPage {
         this.gameName = gameName == null ? "" : gameName;
     }
 
+    private GuardCover rest;   // 3DECKER-NX: black or dimmed after a while without a touch; null: the page has no second screen of its own, or Settings say no
+    /** The page has display d for itself (CompanionPresentation, CompanionScreen); before {@link #create} */
+    CompanionPage alone(android.view.Display d) { rest = GuardCover.of(context, d); return this; }
+
     private Context getContext() { return context; }
     private Window getWindow() { return window; }
 
@@ -106,6 +110,7 @@ final class CompanionPage {
         values.setGravity(Gravity.START);
         textRoot.addView(values);
         root.addView(textRoot, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        if (rest != null) root.addView(rest, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         return root;
     }
 
@@ -179,7 +184,7 @@ final class CompanionPage {
             }
             boolean fresh;
             try { fresh = Bridge.frame(pixels, w, h); } catch (UnsatisfiedLinkError e) { fresh = false; }
-            if (fresh) { pixels.rewind(); bitmap.copyPixelsFromBuffer(pixels); if (image != null) image.invalidate(); else surface.paint(); }
+            if (fresh) { if (rest != null) rest.changed(); pixels.rewind(); bitmap.copyPixelsFromBuffer(pixels); if (image != null) image.invalidate(); else surface.paint(); }
             crt();
             if (page.getVisibility() != View.VISIBLE) { page.setVisibility(View.VISIBLE); textRoot.setVisibility(View.GONE); }
             pollHaptic();

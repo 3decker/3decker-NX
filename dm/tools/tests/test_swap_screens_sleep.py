@@ -10,10 +10,11 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 JAVA = REPO / 'android/app/src/main/java/dev/peanuts'
-REAL = ['Companion.java', 'ScreenPlace.java', 'Screens.java', 'ScreenRole.java', 'LogTags.java']
+REAL = ['Companion.java', 'IdleGuard.java', 'ScreenPlace.java', 'ScreenTurn.java', 'Screens.java', 'ScreenRole.java', 'LogTags.java']
 
 STAND_INS = {
     'dev/nxnative/android/Compat.java': 'package dev.nxnative.android; public class Compat { public static android.view.Display display(android.app.Activity a) { return a.getDisplay(); } }',
+    'dev/nxnative/android/BuildConfig.java': 'package dev.nxnative.android; public class BuildConfig { public static final boolean NX_TEST = false; }',
     'dev/nxnative/android/ExitRequest.java': 'package dev.nxnative.android; public class ExitRequest { public static boolean busy() { return false; } }',
     'android/content/Context.java': '''package android.content;
 public class Context {
@@ -91,7 +92,7 @@ public class DisplayManager {
     public void unregisterDisplayListener(DisplayListener l) { listeners.remove(l); }
 }''',
     'android/os/Build.java': '''package android.os;
-public class Build { public static final String HARDWARE = "qcom", FINGERPRINT = "x"; public static class VERSION { public static final int SDK_INT = 33; } }''',
+public class Build { public static final String HARDWARE = "qcom", FINGERPRINT = "x"; public static class VERSION { public static int SDK_INT = 33; } }''',
     'android/os/Bundle.java': 'package android.os; public class Bundle { public int display; }',
     'android/os/Looper.java': 'package android.os; public class Looper { public static Looper getMainLooper() { return null; } }',
     'android/os/SystemClock.java': '''package android.os;
@@ -176,9 +177,11 @@ public class GameScreen {
     private static int mode = -1;
     public static RuntimeException open(android.app.Activity g, Display d, String id, String n, int m) { on = d.getDisplayId(); mode = m; return null; }
     public static int mode() { return mode; }
+    public static Display statsDisplay() { return null; }
     public static void away() {}
     public static void back() {}
-    public static void close() { on = mode = -1; }
+    public static long closedAt = -1000;
+    public static void close() { if (on != -1) closedAt = android.os.SystemClock.uptimeMillis(); on = mode = -1; }
     public static void closeSoon() { close(); }
 }''',
     'dev/peanuts/CompanionBeside.java': '''package dev.peanuts;
@@ -190,7 +193,15 @@ public class CompanionPresentation {
     public static CompanionPresentation up;
     private final android.view.Display d;
     CompanionPresentation(android.content.Context c, android.view.Display d, String n) { this.d = d; }
-    void show() { up = this; }
+    public static boolean oneWindow, never;   // Android 17: one Presentation a display (the app's page still there, or gone a moment ago); a display that takes none
+    public static int refusals;
+    void show() {
+        if (never || oneWindow && (dev.peanuts.ui.GameScreen.on == d.getDisplayId() || android.os.SystemClock.uptimeMillis() - dev.peanuts.ui.GameScreen.closedAt < 150)) {
+            refusals++;
+            throw new android.view.WindowManager.InvalidDisplayException();
+        }
+        up = this;
+    }
     void hide() { if (up == this) up = null; }
     void dismiss() { hide(); }
     void refused() {}
@@ -379,12 +390,56 @@ public class Phone {
                 swapped(4, "after Recents");
                 check(moves == 1, "one move");
                 break;
+            case "now":   // the in-game menu's Swap screens now, there and back
+                play(true, 0, 4);
+                if (again) break;   // Companion starts anew on the other screen then
+                check(Companion.canSwap(game), "it can");
+                Companion.swapNow(game); Handler.run(4000);
+                plain(4, "the game is on the built-in screen");
+                check(moves == 1, "one move");
+                sleep(); wake(); Handler.run(4000);
+                plain(4, "it stays there");
+                Companion.swapNow(game); Handler.run(4000);
+                swapped(4, "and back");
+                check(moves == 2, "two moves");
+                refuses = true; Companion.swapNow(game); Handler.run(4000);
+                swapped(4, "Android refused the move");
+                break;
+            case "nowhere":   // one screen, or a game that shares Home's task
+                play(false, 0, 4);
+                check(!Companion.canSwap(game), "a game in Home's task");
+                break;
+            case "onewindow":   // Android 17 (Peanuts #3405): the page is on the second screen and Android takes no second window there
+                android.os.Build.VERSION.SDK_INT = 37;
+                CompanionPresentation.oneWindow = true;
+                play(false, 0, 4);
+                plain(4, "the page gave way");
+                check(!companion || CompanionPresentation.refusals > 0 && CompanionPresentation.refusals < 5, "it asked again until the page was gone");
+                sleep();
+                check(CompanionPresentation.up == null && GameScreen.on == -1, "both windows closed with the game away");
+                wake(); Handler.run(4000);
+                plain(4, "made again after the wake");
+                break;
+            case "nowindow":   // a display that takes no window at all: given up, and the page is back
+                android.os.Build.VERSION.SDK_INT = 37;
+                CompanionPresentation.never = true;
+                play(false, 0, 4);
+                check(GameScreen.on == 4 && CompanionPresentation.up == null, "the page is back after the companion was refused for good");
+                break;
             default: throw new AssertionError(a[0]);
         }
         System.out.println("ok");
     }
 }''',
 }
+
+
+class TestAppOnly(unittest.TestCase):
+    def test_a_simulated_lower_screen_is_the_test_apps(self):
+        s = (JAVA / 'Screens.java').read_text(encoding='utf-8')
+        body = s[s.index('private static boolean testLower()'):]
+        self.assertTrue(body.split('\n')[1].strip().startswith('if (!dev.nxnative.android.BuildConfig.NX_TEST) return false;'))
+        self.assertEqual(s.count('debug.tdx.lowerscreen'), 2)   # its comment and its one read
 
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
@@ -433,6 +488,18 @@ class SleepAndWake(unittest.TestCase):
 
     def test_recents_with_both_screens_there(self):
         self.phone('recents')
+
+    def test_one_window_a_display(self):
+        self.phone('onewindow')
+
+    def test_swap_now(self):
+        self.phone('now')
+
+    def test_no_swap_in_homes_task(self):
+        self.phone('nowhere')
+
+    def test_a_display_that_takes_no_window(self):
+        self.phone('nowindow')
 
     def test_a_screen_that_was_not_there_at_the_start(self):
         self.phone('late')

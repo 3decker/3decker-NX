@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	La segunda pantalla descansa: se pone negra tras 5 minutos sin nada nuevo y sin tocarla, y se atenúa si la página se mueve pero nadie la toca en 15. Un toque la devuelve. Cuida las pantallas OLED y se puede apagar en Ajustes › Pantallas.
+pt	A segunda tela descansa: fica preta após 5 minutos sem nada novo e sem toque, e escurece se a página se move mas ninguém a toca em 15. Um toque a traz de volta. Protege as telas OLED e pode ser desligado em Configurações › Telas.
+en	The second screen rests: black after 5 minutes with nothing new and no touch, dimmer if the page moves but nobody touches it for 15. A tap brings it back. It protects OLED screens and can be turned off in Settings › Screens.
+source	idea of peanuts-native #3339, 2026-12-27

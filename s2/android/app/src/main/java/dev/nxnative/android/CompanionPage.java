@@ -63,6 +63,7 @@ final class CompanionPage extends ImageView implements Runnable {
                 bitmap.copyPixelsFromBuffer(pixels);
                 setImageBitmap(bitmap);
                 refresh = false;
+                owner.drew();
             }
         } else if (bitmap != null) {
             setImageDrawable(null); bitmap = null; pixels = null;

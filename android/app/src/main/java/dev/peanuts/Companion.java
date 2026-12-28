@@ -2,11 +2,13 @@ package dev.peanuts;
 
 import android.app.Activity;
 import android.hardware.display.DisplayManager;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.Display;
+import android.view.WindowManager;
 
 import dev.peanuts.settings.CompanionSection;
 import dev.peanuts.ui.GameScreen;
@@ -46,6 +48,10 @@ public final class Companion {
     private static final long LOADING_MAX_MS = 60000;
     /** After a display went away, the time Android takes to move its tasks to the built-in display */
     private static final long DISPLAY_SETTLE_MS = 700;
+    /** Waiting for the second display while another window of the app still has it (ScreenTurn; Android 17, Peanuts #3405) */
+    private static final ScreenTurn turn = new ScreenTurn();
+    private static final Runnable showAgain = () -> { Activity g = decidingGame; if (g != null && listenerDm != null && allowed && !stopped) show(g, decidingGameName, listenerDm); };
+    private static final Runnable pageAgain = () -> { Activity g = decidingGame; if (g != null && !stopped && !away) { openPage(g); if (GameScreen.mode() >= 0) tellPage(g, "none"); } };
 
     private Companion() {}
 
@@ -109,9 +115,17 @@ public final class Companion {
         if (hidden || wanted < 0 || listenerDm == null) return;
         Display d = secondDisplay(game, listenerDm);
         // The built-in display only accepts an activity, which opens when the companion is ready.
-        if (d != null && d.getDisplayId() != Display.DEFAULT_DISPLAY && !gameGoesTo(d))
-            GameScreen.open(game, d, titleId(game), decidingGameName, wanted);
+        if (d == null || d.getDisplayId() == Display.DEFAULT_DISPLAY || gameGoesTo(d)) return;
+        RuntimeException no = GameScreen.open(game, d, titleId(game), decidingGameName, wanted);
+        if (no == null) { turn.done(); return; }
+        if (turn.first()) Log.w(TAG, "game screen not shown on display " + d.getDisplayId() + ": " + no);
+        // Android 17 takes one Presentation a display, and Home's bottom screen can still have it as the game comes to the front. Only the game's own page
+        // waits for it: the start page would then be in the companion's way
+        if (wanted == GameScreen.PLAYING && turn.again(taken(no, d))) { ui.removeCallbacks(pageAgain); ui.postDelayed(pageAgain, ScreenTurn.GAP_MS); }
     }
+
+    /** Android refused a window on d though the display is there: another one has it (ScreenTurn) */
+    private static boolean taken(RuntimeException e, Display d) { return e instanceof WindowManager.InvalidDisplayException && d.isValid(); }
 
     /** What is really on the second display now; nothing: {@code otherwise} */
     private static void tellPage(Activity game, String otherwise) {
@@ -130,6 +144,12 @@ public final class Companion {
         CompanionBeside.update();   // not beside a game in the background
         tell(decidingGame, "away");
         if (screenUp) { screenUp = false; CompanionScreen.close(); Log.i(TAG, "the game left the foreground: the companion's screen is closed until it is back"); }
+        turn.done();
+        if (ScreenTurn.windowsGo(Build.VERSION.SDK_INT)) {   // Android takes the windows off by itself, and showing one again brings nothing back: they are made again (back)
+            GameScreen.close();
+            if (shown != null) { closeWindows(); Log.i(TAG, "the game left the foreground: the companion is closed until it is back"); }
+            return;
+        }
         GameScreen.away();
         if (shown != null) {
             // Hidden, not dismissed: a window made again came back black until the companion drew something new (its page is only sent when it changes)
@@ -231,6 +251,49 @@ public final class Companion {
                     android.app.ActivityOptions.makeBasic().setLaunchDisplayId(id).toBundle());
             return true;
         } catch (RuntimeException e) { Log.w(TAG, "the game could not go back to display " + id + ": " + e); return false; }
+    }
+
+    /**
+     * 3DECKER-NX: whether the in-game menu can swap the screens now ({@link #swapNow}): the game is on one of the device's two screens and in a task of its own. A game that
+     * shares Home's task cannot be moved (ScreenPlace): Swap screens in Settings is for its next start
+     */
+    public static boolean canSwap(Activity game) { return swapTo(game) != null; }
+
+    private static Display swapTo(Activity game) {
+        DisplayManager dm = listenerDm;
+        if (dm == null || game != decidingGame || stopped || away || game.isFinishing() || !game.isTaskRoot()) return null;
+        int g = displayOf(game);
+        Display other = g == Display.DEFAULT_DISPLAY ? Screens.deviceScreen(game, dm, g) : Screens.ownScreen(game, dm.getDisplay(g)) ? dm.getDisplay(Display.DEFAULT_DISPLAY) : null;
+        return other != null && other.isValid() ? other : null;
+    }
+
+    /** The in-game menu's Swap screens now: the game goes to the device's other screen and its companion or page to this one, until the game is closed */
+    public static void swapNow(Activity game) {
+        Display to = swapTo(game);
+        if (to == null) return;
+        int id = to.getDisplayId();
+        closeWindows();
+        GameScreen.close();   // its screen is the game's now
+        tell(game, "none", id);
+        if (!moveHome(game, id)) { place(game); openPage(game); return; }
+        Log.i(TAG, "Swap screens now: the game goes to display " + id);
+        home = id;
+        swapScreen = id == Display.DEFAULT_DISPLAY ? Display.INVALID_DISPLAY : id;
+        movedHomeAt = SystemClock.uptimeMillis();
+        GameReturn.startedOn(game, id);   // the app's icon brings it back there
+        ui.postDelayed(() -> {
+            if (decidingGame != game) return;
+            place(game);
+            if (!allowed && !away && !stopped) { openPage(game); tellPage(game, "none"); }
+        }, DISPLAY_SETTLE_MS);
+        ui.postDelayed(() -> {
+            if (decidingGame != game) return;
+            place(game);
+            int g = displayOf(game);
+            if (g == id) return;   // else Android ignored the move: everything as it was
+            swapScreen = g == Display.DEFAULT_DISPLAY ? Display.INVALID_DISPLAY : g;
+            GameReturn.startedOn(game, g);
+        }, MOVE_HOME_MS + 100);
     }
 
     /**
@@ -459,6 +522,15 @@ public final class Companion {
     private static boolean canToggle(Activity game) { return game == decidingGame && !stopped && !away && listenerDm != null && secondDisplay(game, listenerDm) != null; }
     private static boolean screenIsUp() { return shown != null && shown.isShowing() || GameScreen.mode() >= 0 || screenUp && screenPage; }
 
+    /** 3DECKER-NX (RunningDisplayPolicy.matchesPage): the refresh rate of the device's own second screen while it draws the running game's companion or live stats; 0:
+     *  nothing there draws as the game runs (no second screen, hidden, the cover, a TV) */
+    public static float livePageHz(Activity game) {
+        if (game != decidingGame || stopped || away || hidden) return 0;
+        Display d = shown != null && shown.isShowing() ? shown.getDisplay() : GameScreen.statsDisplay();
+        if (d == null || !d.isValid() || d.getState() == Display.STATE_OFF || !Screens.ownScreen(game, d)) return 0;
+        return d.getMode().getRefreshRate();
+    }
+
     /** Whether the second display shows the companion or Peanuts' page now (what {@link #toggleScreen} would hide); null when toggleScreen could do nothing. The adb control's game command */
     public static Boolean screenShown(Activity game) { return canToggle(game) ? !hidden && screenIsUp() : null; }
 
@@ -473,6 +545,7 @@ public final class Companion {
         allowed = false;
         away = false;
         hidden = false;
+        turn.done();
         screenUp = false;
         screenPage = false;
         tvRun = game.getIntent().getBooleanExtra(Screens.TV, false);
@@ -599,12 +672,24 @@ public final class Companion {
             shown = new CompanionPresentation(game, d, gameName);
             shown.show();
             Log.i(TAG, "companion on display " + d.getDisplayId() + " \"" + d.getName() + "\"");
+            turn.done();
             wanted = -1;
             GameScreen.closeSoon();
             tell(game, "shown");
-        } catch (RuntimeException e) {   // the display refuses app windows, or went away between the query and show()
-            Log.w(TAG, "companion not shown on display " + d.getDisplayId() + ": " + e);
+        } catch (RuntimeException e) {   // another window has the display, it refuses app windows, or it went away between the query and show()
+            if (shown != null) shown.refused();
             shown = null;
+            boolean first = turn.first();
+            if (turn.again(taken(e, d))) {
+                // Android 17 takes one Presentation a display: the app's page gives way first there, and Home's bottom screen may still be going
+                if (first) Log.i(TAG, "display " + d.getDisplayId() + " takes no second window: the page there gives way to the companion");
+                wanted = -1;
+                GameScreen.close();
+                ui.removeCallbacks(showAgain);
+                ui.postDelayed(showAgain, ScreenTurn.GAP_MS);   // Android takes a closed window off the display a moment later
+                return;
+            }
+            Log.w(TAG, "companion not shown on display " + d.getDisplayId() + ": " + e);
             settle(game);
         }
     }

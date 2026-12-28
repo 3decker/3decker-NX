@@ -626,7 +626,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         dev.peanuts.online.OnlineBeat.tick(this, titleId(), started && resumedNow && !stopped && !paused && prewarmCover == null);   // PEANUTS: an online start's beat to Nextendo, once a minute while it runs
         // PEANUTS: Stable 30 uses a window-local 60 Hz mode; requested FG and the running cap are authoritative.
         if (started && resumedNow && !stopped && !paused)   // 3DECKER-NX: with the game's measured rate, for the 60 Hz rule of a steady 60 / 30 fps (DM_DISPLAY_SLOW)
-            runningDisplayMode.update(this, Native.fpsCapStatus(), Native.frameGenEnabled(), Lsfg.target(this), Lsfg.multiplier(this), Native.fps(displayFps) ? displayFps[0] : Float.NaN);
+            runningDisplayMode.update(this, Native.fpsCapStatus(), Native.frameGenEnabled(), Lsfg.target(this), Lsfg.multiplier(this), Native.fps(displayFps) ? displayFps[0] : Float.NaN,
+                    dev.peanuts.Companion.livePageHz(this));
         else runningDisplayMode.clear(this);
         if (stopped || paused) { ui.postDelayed(this::fpsTick, 2000); return; }   // nothing to show: no readings (thermal, battery, the host's counters) while suspended
         if (started && resumedNow) presentationDeadlineUpdate();   // PEANUTS: reuse the active 500 ms tick, after the mode request

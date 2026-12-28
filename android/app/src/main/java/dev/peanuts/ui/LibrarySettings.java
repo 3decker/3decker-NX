@@ -184,6 +184,17 @@ public final class LibrarySettings {
                     .toggle(a, PeanutsPrefs.companionBrightness(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.companionBrightness(a, on); });
             bright.view.setOnClickListener(v -> bright.toggle.toggle());
             card.addView(bright.view);
+            // 3DECKER-NX: Rest the second screen (GuardCover): on by default. From the next game start
+            PUi.Setting rest = new PUi.Setting(a, "", "Rest the second screen", null).value("Black after 5 minutes with nothing new on it, dimmer after 15 without a touch. A tap brings it back. Protects OLED screens.")
+                    .toggle(a, PeanutsPrefs.screenRest(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.screenRest(a, on); });
+            rest.view.setOnClickListener(v -> rest.toggle.toggle());
+            card.addView(rest.view);
+            if (dev.nxnative.android.BuildConfig.NX_WIIU) {   // 3DECKER-NX: WiiUPad. From the next game start
+                PUi.Setting pad = new PUi.Setting(a, "", "Wii U GamePad on the second screen", null).value("The GamePad's picture and touch go to the second screen. Being tested: it can make games slower.")
+                        .toggle(a, PeanutsPrefs.wiiuPad(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.wiiuPad(a, on); });
+                pad.view.setOnClickListener(v -> pad.toggle.toggle());
+                card.addView(pad.view);
+            }
         }
         // Companion on a TV (#1087): while a game plays on this device, a connected TV or monitor shows its companion (dev.peanuts.Companion.companionDisplay).
         // No emoji: its tile is Peanuts' "tv-companion" icon, "tv" while it is off (SettingsSections)

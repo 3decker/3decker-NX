@@ -34,6 +34,16 @@ class Keys(unittest.TestCase):
     def test_place_jvm(self):
         self.jvm('ScreenPlace')
 
+    def test_turn_jvm(self):
+        self.jvm('ScreenTurn')   # a second display that takes one window at a time (Android 17)
+
+    def test_rest_jvm(self):
+        self.jvm('IdleGuard')   # 3DECKER-NX: the second screen rests after a while without a touch
+
+    def test_the_switch_2_side_has_the_same_rule(self):
+        body = lambda p: p.read_text(encoding='utf-8').split('final class IdleGuard')[1]
+        self.assertEqual(body(PEANUTS / 'IdleGuard.java'), body(REPO / 's2/android/app/src/main/java/dev/nxnative/android/IdleGuard.java'))
+
     def test_constants_match_android(self):
         # KeyEvent.KEYCODE_BACK / ACTION_UP / FLAG_CANCELED, InputDevice.SOURCE_DPAD / SOURCE_GAMEPAD / SOURCE_JOYSTICK, Display.INVALID_DISPLAY / DEFAULT_DISPLAY
         src = (PEANUTS / 'ScreenKeys.java').read_text(encoding='utf-8')
@@ -72,7 +82,7 @@ class Windows(unittest.TestCase):
                 if not re.search(r'(add|clear)Flags\(.*FLAG_NOT_FOCUSABLE', line) or 'FLAG_NOT_TOUCHABLE' in line: continue   # (a toast is above it anyway)
                 self.assertIn('FLAG_ALT_FOCUSABLE_IM', line, f.name)
                 found += 1
-        self.assertEqual(found, 8, 'the six windows on a second screen; the page over the game and FieldKeyboard, which take both off')
+        self.assertEqual(found, 9, 'the seven windows (EmuScreens.window: Wii U and DS) on a second screen; the page over the game and FieldKeyboard, which take both off')
 
     def test_back_never_finishes_it(self):
         self.assertIn('case ScreenKeys.BACK: Companion.gameBack(); return true;', self.screen)

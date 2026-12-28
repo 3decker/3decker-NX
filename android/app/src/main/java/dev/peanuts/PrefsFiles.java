@@ -88,5 +88,6 @@ public final class PrefsFiles {
     public static final String S2_PLAY_TIME = "s2_play_time";
     /** Azahar's own settings (OtherGames reads them) */
     public static final String AZAHAR = "azahar_preferences";
+    public static final String N3DS_SCREENS = "tdx_3ds_screens";   // 3DECKER-NX: who chose the 3DS layout on two screens (EmuScreens; the :n3ds process)
     public static final String GC_PADS = "gc_pads";   // 3DECKER-NX: what GcPads wrote for a connected controller
 }

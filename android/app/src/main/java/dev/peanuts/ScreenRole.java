@@ -54,6 +54,16 @@ final class ScreenRole {
     }
 
     /**
+     * 3DECKER-NX: a game started from a page on the device's lower screen (a frontend there, a shortcut of its home) belongs on the main one: Android starts it where
+     * the page is. Not with Swap screens (the other screen is asked for), nor from a screen that clips on above, nor from a TV
+     * @param launcher the display the start comes from; second the device's own second screen, -1: none; clipOn that screen is a clip-on one
+     */
+    static boolean toMain(int launcher, int second, boolean clipOn, boolean swap) { return !swap && !clipOn && second > 0 && launcher == second; }
+
+    /** 3DECKER-NX, the test app with its switch on (Screens.testLower): a simulated display counts as a built-in screen, so the second screen can be tried on any phone */
+    static int tested(int type, boolean lower) { return lower && type == OVERLAY ? INTERNAL : type; }
+
+    /**
      * A second built-in display that copies the default one: the same name and the same size, in either orientation. The AYN Odin 2's firmware lists such a
      * display (display 4, "Built-in Screen", a presentation display at the default one's 1080 x 1920) with nothing attached, and nobody can see it: the
      * companion and the bottom-screen page went there (#774, #1049). It is left alone (NONE). A real second screen differs in size (the Thor's Screen-2)

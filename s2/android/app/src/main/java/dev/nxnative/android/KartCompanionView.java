@@ -122,7 +122,7 @@ final class KartCompanionView extends View {
             boolean ok = Native.fps(rate); frames = !ok ? -1 : Math.round(rate[3] == 1 ? rate[1] : rate[0]);
             invalidate();
         }
-        if (on || was != map.mode) invalidate();
+        if (on || was != map.mode) { invalidate(); if (getContext() instanceof ThorLowerScreen) ((ThorLowerScreen) getContext()).drew(); }   // the race's map: the page is in use (GuardCover)
     }
     /** What the race's HUD says now. A part that is gone for a moment (an animation, a pause) keeps its last value while the race's map is on screen */
     void hud(String s, long now) {

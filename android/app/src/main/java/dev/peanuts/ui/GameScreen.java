@@ -7,7 +7,6 @@ import android.graphics.BitmapFactory;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Log;
 import android.view.Display;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -37,12 +36,13 @@ public final class GameScreen extends Presentation {
     private StatsView stats;
     private android.view.View grip;   // the in-game menu's grip on the Now playing page (the stats page has its own)
     private FrameLayout root;
+    private dev.peanuts.GuardCover rest;   // 3DECKER-NX: over the game's cover, which never changes (the stats page has guards of its own); null: Settings say no
 
     private GameScreen(Activity game, Display d) { super(game, d, R.style.Theme_Banana); }
 
-    /** Opens it on d, or switches it to mode */
-    public static void open(Activity game, Display d, String titleId, String gameName, int m) {
-        if (d == null || game.isFinishing() || game.isDestroyed()) return;
+    /** Opens it on d, or switches it to mode → why Android gave it no window there, null when it has one (or the game is going) */
+    public static RuntimeException open(Activity game, Display d, String titleId, String gameName, int m) {
+        if (d == null || game.isFinishing() || game.isDestroyed()) return null;
         name = gameName == null ? "" : gameName;
         if (!iconOf.equals(titleId)) { iconOf = titleId; icon = null; }   // another game in this process
         if (shown != null && shown.getDisplay() != null && shown.getDisplay().getDisplayId() != d.getDisplayId()) close();
@@ -50,11 +50,12 @@ public final class GameScreen extends Presentation {
         if (shown == null) {
             Motion.refresh(game);
             try { shown = new GameScreen(game, d); shown.show(); }
-            catch (RuntimeException e) { Log.w("peanuts", "game screen not shown on display " + d.getDisplayId() + ": " + e); shown = null; return; }
+            catch (RuntimeException e) { shown = null; return e; }
             BackgroundFlow.field(dev.nxnative.android.Compat.display(game), d);
             if (icon == null) loadIcon(game, titleId);
         }
         shown.apply();
+        return null;
     }
 
     public static int mode() { return shown != null ? mode : -1; }
@@ -88,6 +89,9 @@ public final class GameScreen extends Presentation {
         Display d = s.getDisplay();
         return GameStats.hidesTop(true, mode == PLAYING, s.stats.getVisibility() == android.view.View.VISIBLE, s.isShowing(), d != null && d.getState() != Display.STATE_OFF);
     }
+
+    /** The display drawing the live stats, null when none does (Companion.livePageHz): the cover and the loading page do not draw with the game */
+    public static Display statsDisplay() { return statsShowing() ? shown.getDisplay() : null; }
 
     /** The overlay over the game hides now (GameActivity.fpsTick): Overlay › With bottom stats is on (Hud.hideForStats) and the stats page is up */
     public static boolean hidesOverlay(android.content.Context c) { return dev.peanuts.overlay.Hud.hideForStats(c) && statsShowing(); }
@@ -130,6 +134,8 @@ public final class GameScreen extends Presentation {
             grip = dev.peanuts.ingame.BottomMenu.grip(getContext());
             root.addView(grip);
         }
+        rest = dev.peanuts.GuardCover.of(getContext(), getDisplay());
+        if (rest != null) root.addView(rest, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
     }
 
@@ -157,6 +163,7 @@ public final class GameScreen extends Presentation {
         if (grip != null) grip.setVisibility(!loading && !live && !off ? android.view.View.VISIBLE : android.view.View.GONE);
         start.quiet(!loading);
         start.setAnimating(loading);
+        if (rest != null) rest.on(!loading && !live && !off);
         bg.setRunning(loading);
     }
 }

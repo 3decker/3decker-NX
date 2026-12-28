@@ -27,6 +27,7 @@ public final class NxApp extends Application {
         dev.peanuts.ui.SystemBars.install(this);
         AllGamesPlay.install(this);   // 3DECKER-NX: the emulators' screens count a game's play time for the All consoles page
         EmuMenus.install(this);   // 3DECKER-NX: Report this game in the GameCube/Wii and 3DS emulators' pause menus (their processes only)
+        EmuScreens.install(this);   // 3DECKER-NX: the device's second screen in the 3DS and Wii U emulators (their processes only)
         dev.peanuts.ui.Lang.install(this);   // 3DECKER-NX: the app's pages in Spanish when picked (Settings › App › App language)   // landscape: the launcher's pages without Android's status and navigation bars, as a game
         if (getPackageName().equals(Application.getProcessName())) dev.peanuts.ui.Seasonal.install(this);   // 3DECKER-NX: the phone's icon follows the season, changed while the app is in the background
         if (getPackageName().equals(Application.getProcessName()) && S2.present()) dev.peanuts.PeanutsPrefs.mirrorTapPlays(this);   // 3DECKER-NX: Tap a game to play it, the Switch 2 side's copy too

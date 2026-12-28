@@ -53,6 +53,11 @@ public final class Screens {
             GameReturn.startedOn(launcher, d.getDisplayId());
             return;
         }
+        if (fromBelow(launcher) && startOn(launcher, intent, Display.DEFAULT_DISPLAY)) {   // 3DECKER-NX
+            Log.i(Companion.TAG, "started from the lower screen: the game goes to the main one");
+            GameReturn.startedOn(launcher, Display.DEFAULT_DISPLAY);
+            return;
+        }
         GameReturn.startedOn(launcher, Display.INVALID_DISPLAY);
         boolean lift = dev.peanuts.ui.LaunchLift.go(launcher, intent);   // Home's cover lifts into the start screen while the game starts
         try { launcher.startActivity(intent); }
@@ -84,6 +89,17 @@ public final class Screens {
     static Display otherScreen(Context c) {
         DisplayManager dm = (DisplayManager) c.getSystemService(Context.DISPLAY_SERVICE);
         return dm == null ? null : deviceScreen(c, dm, Display.DEFAULT_DISPLAY);
+    }
+
+    /** 3DECKER-NX: whether the activity is on the device's lower screen, so the game it starts goes to the main one (ScreenRole.toMain) */
+    public static boolean fromBelow(Activity a) {
+        Display d = second(a);
+        return d != null && ScreenRole.toMain(displayOf(a), d.getDisplayId(), clipOn(a), PeanutsPrefs.swapScreens(a));
+    }
+
+    /** 3DECKER-NX: the device's own second screen, null when there is none: for the Switch 2 side (S2.look) and the retro consoles */
+    public static Display second(Context c) {
+        try { return otherScreen(c); } catch (RuntimeException e) { return null; }
     }
 
     // ---- Which display is which ----
@@ -134,10 +150,31 @@ public final class Screens {
     static int role(Context c, Display d) {
         if (d == null) return ScreenRole.NONE;
         if (d.getDisplayId() == Display.DEFAULT_DISPLAY) return ScreenRole.DEVICE;
-        int type = type(d);
+        int type = ScreenRole.tested(type(d), testLower());
         if (copyOfDefault(c, d, type)) return ScreenRole.NONE;
         return ScreenRole.of(type, (d.getFlags() & Display.FLAG_PRIVATE) != 0, productInfo(d) != null, inches(d),
                 PeanutsPrefs.swapScreens(c), type == ScreenRole.VIRTUAL || type == ScreenRole.UNKNOWN ? emulatorScreen(d) : false);
+    }
+
+    /**
+     * 3DECKER-NX, the test app only (BuildConfig.NX_TEST is a constant false in a release, so nothing of this is left there): with the system property
+     * debug.tdx.lowerscreen at 1, a simulated display (Developer options, overlay_display_devices) stands in for the AYN Thor's lower screen
+     */
+    private static boolean testLower() {
+        if (!dev.nxnative.android.BuildConfig.NX_TEST) return false;
+        try { return "1".equals(Class.forName("android.os.SystemProperties").getMethod("get", String.class, String.class).invoke(null, "debug.tdx.lowerscreen", "")); }
+        catch (ReflectiveOperationException | RuntimeException | LinkageError e) { return false; }
+    }
+
+    /** How long the second screen waits before it rests (IdleGuard): {still page, moving page} in ms. The test app takes seconds from debug.tdx.rest ("10": 10 s and 30 s) */
+    public static long[] restTimes() {
+        if (dev.nxnative.android.BuildConfig.NX_TEST) {
+            try {
+                long s = Long.parseLong(String.valueOf(Class.forName("android.os.SystemProperties").getMethod("get", String.class, String.class).invoke(null, "debug.tdx.rest", "")));
+                if (s > 0) return new long[] {s * 1000, s * 3000};
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {}   // not set: a player's times
+        }
+        return new long[] {IdleGuard.STILL_MS, IdleGuard.LIVE_MS};
     }
 
     private static Method getType;

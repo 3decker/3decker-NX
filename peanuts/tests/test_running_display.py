@@ -295,6 +295,26 @@ public class DisplayTest {
         RunningDisplayMode sn=new RunningDisplayMode(); Activity nan=new Activity(); nan.display=new android.view.Display(s120,new android.view.Display.Mode[]{s120,s60});
         for(int i=0;i<60;i++){sn.update(nan,"0 0 60 0 0 1",0,0,2,Float.NaN); expect(nan.window.attrs.preferredDisplayModeId,0);}   // no reading: never
         // the host's sixth status field (DM_DISPLAY_SLOW, live): 0 keeps the fastest even mode, and turning it off gives the fastest even mode back at once
+        // 3DECKER-NX, after Peanuts #3659: a live page on a 60 Hz second screen asks the same mode without DM_DISPLAY_SLOW, once the game is steady
+        if(!RunningDisplayPolicy.matchesPage(60,60f)||!RunningDisplayPolicy.matchesPage(30,59.94f)||RunningDisplayPolicy.matchesPage(60,0)||RunningDisplayPolicy.matchesPage(60,120f)
+            ||RunningDisplayPolicy.matchesPage(45,60f)||RunningDisplayPolicy.matchesPage(120,60f)||RunningDisplayPolicy.matchesPage(0,60f)) throw new AssertionError("matchesPage");
+        Activity two=new Activity(); two.display=new android.view.Display(new android.view.Display.Mode(1,1920,1080,120),new android.view.Display.Mode[]{
+            new android.view.Display.Mode(1,1920,1080,120),new android.view.Display.Mode(3,1920,1080,60)});
+        RunningDisplayMode tm=new RunningDisplayMode();
+        for(int i=0;i<40;i++)tm.update(two,"0 0 60 0 0 0",0,0,2,60f,0);
+        expect(two.window.attrs.preferredDisplayModeId,0);      // no page there: as before
+        for(int i=0;i<19;i++)tm.update(two,"0 0 60 0 0 0",0,0,2,60f,60f);
+        expect(two.window.attrs.preferredDisplayModeId,0);
+        tm.update(two,"0 0 60 0 0 0",0,0,2,60f,60f); expect(two.window.attrs.preferredDisplayModeId,3);
+        for(int i=0;i<8;i++)tm.update(two,"0 0 30 0 0 0",0,0,2,30f,60f);
+        expect(two.window.attrs.preferredDisplayModeId,3);      // the game's own 30 keeps it
+        for(int i=0;i<8;i++)tm.update(two,"0 0 60 0 0 0",0,0,2,60f,60f);
+        expect(two.window.attrs.preferredDisplayModeId,3);
+        for(int i=0;i<4;i++)tm.update(two,"0 0 60 0 0 0",0,0,2,48f,60f);
+        expect(two.window.attrs.preferredDisplayModeId,1);      // frames missed: the faster panel shows a late one sooner
+        for(int i=0;i<40;i++)tm.update(two,"0 0 60 0 0 0",0,0,2,60f,60f);
+        expect(two.window.attrs.preferredDisplayModeId,3);
+        tm.update(two,"0 0 60 0 0 0",0,0,2,60f,0); expect(two.window.attrs.preferredDisplayModeId,1);   // the page went: the fastest even mode at once
         if(RunningDisplayPolicy.slowAllowed(null)||RunningDisplayPolicy.slowAllowed("0 0 60 0 0")||!RunningDisplayPolicy.slowAllowed("0 0 60 0 0 1")||RunningDisplayPolicy.slowAllowed("0 0 60 0 0 0"))
             throw new AssertionError("slowAllowed");
         RunningDisplayMode sv=new RunningDisplayMode(); Activity live=new Activity(); live.display=new android.view.Display(s120,new android.view.Display.Mode[]{s120,s60});
