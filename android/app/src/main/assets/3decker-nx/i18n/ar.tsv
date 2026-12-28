@@ -1,0 +1,1022 @@
+# 3DECKER-NX: the app's texts in Modern Standard Arabic (dev.peanuts.ui.Lang). One line each: the English text exactly as the app shows it, a TAB, the Arabic text.
+# A line break inside a text is written \n. A text not listed here stays in English. Lines starting with # are notes.
+# Masculine singular imperative, Latin digits. Terms: the glossary is in tools/i18n/glossary_ar.md.
+# Common
+OK	حسنًا
+Cancel	إلغاء
+Close	إغلاق
+Back	رجوع
+Save	حفظ
+Done	تم
+Delete	حذف
+Remove	إزالة
+Replace	استبدال
+Continue	متابعة
+Retry	إعادة المحاولة
+Try again	حاول مجددًا
+Later	لاحقًا
+Not now	ليس الآن
+Skip	تخطي
+Change	تغيير
+Install	تثبيت
+Install…	تثبيت…
+Installed	مثبت
+Update	تحديث
+Use	استخدام
+Allow	سماح
+Hide	إخفاء
+Show	إظهار
+Show all	عرض الكل
+Dismiss	تجاهل
+Details	التفاصيل
+More	المزيد
+More details	تفاصيل أكثر
+Share	مشاركة
+Share log	مشاركة السجل
+Share log…	مشاركة السجل…
+Copy report	نسخ التقرير
+Details copied	تم نسخ التفاصيل
+Help	مساعدة
+Reset	إعادة ضبط
+Reset to defaults	استعادة الافتراضي
+Clear	مسح
+Find	بحث
+Get	جلب
+Get it	احصل عليه
+New	جديد
+Added	تمت الإضافة
+Add another	إضافة آخر
+Pick another	اختيار آخر
+Make default	جعله افتراضيًا
+Forget	نسيان
+Auto	تلقائي
+Experimental	تجريبي
+Pause	إيقاف مؤقت
+Resume	استئناف
+Stop	إيقاف
+Play	العب
+Play now	العب الآن
+Play anyway	العب على أي حال
+Start anyway	ابدأ على أي حال
+Try anyway	جرّب على أي حال
+Go on anyway	تابع على أي حال
+Use it anyway	استخدمه على أي حال
+Keep both	الاحتفاظ بالاثنين
+Not checked	لم يُفحص
+Checking…	جارٍ الفحص…
+Checking.	جارٍ الفحص.
+Just now	الآن
+Open settings	فتح الإعدادات
+Don't show this again	لا تعرض هذا مجددًا
+Start a game first	ابدأ لعبة أولًا
+# Home
+Settings	الإعدادات
+Home view	عرض الرئيسية
+Sort	ترتيب
+Name A–Z	الاسم أ–ي
+Recently added	المضافة حديثًا
+Ready	جاهزة
+Not prepared yet	لم تُجهز بعد
+Building	قيد التجهيز
+Queued	في الانتظار
+A game's name	اسم لعبة
+Consoles	الأجهزة
+Switch 2 games	ألعاب Switch 2
+GameCube and Wii games	ألعاب GameCube وWii
+Wii U games	ألعاب Wii U
+Nintendo 3DS games	ألعاب Nintendo 3DS
+Add your game	أضف لعبتك
+Add game: your dump is…	إضافة لعبة: ملفات نسختك هي…
+Pick your dump folder, the one with base/ (and updates/), or your game's .nup or .nsp file.	اختر مجلد النسخة الذي يحتوي على base/ (وupdates/)، أو ملف لعبتك .nup أو .nsp.
+The app needs All files access to read your game dump. Allow it, then come back.	يحتاج التطبيق إلى إذن الوصول إلى جميع الملفات لقراءة نسخة لعبتك. اسمح به ثم ارجع.
+The app needs All files access to read the games in these folders	يحتاج التطبيق إلى إذن الوصول إلى جميع الملفات لقراءة الألعاب في هذه المجلدات
+Allow file access	السماح بالوصول للملفات
+Games in this app:	الألعاب في هذا التطبيق:
+Request a game	اطلب لعبة
+Ask for a game to be added (opens GitHub Discussions)	اطلب إضافة لعبة (يفتح GitHub Discussions)
+Report this game	أبلغ عن هذه اللعبة
+What works, or a problem, on GitHub	ما يعمل، أو مشكلة، على GitHub
+Keep Ready, Not prepared yet and Not supported yet apart	فصل الجاهزة وغير المجهزة وغير المدعومة بعد
+# Settings: sections
+Library	المكتبة
+Console	الجهاز
+Graphics	الرسوميات
+Controls	التحكم
+Screens	الشاشات
+Users	المستخدمون
+App	التطبيق
+Developer	المطور
+About	حول
+Where the app finds your games, the space they take and the time you played.	أماكن ألعابك التي يبحث فيها التطبيق، والمساحة التي تشغلها، ووقت لعبك.
+What games find on a console of their own: its keys, its firmware, its language and its clock.	ما تجده الألعاب على جهاز خاص بها: مفاتيحه وبرنامجه الثابت ولغته وساعته.
+What each screen shows, where the companion goes, and when the screen stays on.	ما تعرضه كل شاشة، ومكان الشاشة المرافقة، ومتى تبقى الشاشة مضاءة.
+Who plays, and the Miis and amiibo games can use.	من يلعب، وشخصيات Mii وamiibo التي يمكن للألعاب استخدامها.
+How the app looks and feels, its pop-ups, its in-game panel, and its updates.	مظهر التطبيق وإحساسه، ونوافذه المنبثقة، ولوحته داخل اللعبة، وتحديثاته.
+The app, the games in it and the people who made it.	التطبيق، والألعاب التي فيه، ومن صنعوه.
+For testing and for adb. Leave these as they are unless you were asked to change one. To hide notices while you play, use App › Extras › Smooth Experience.	للاختبار وadb. اتركها كما هي إلا إذا طُلب منك تغيير أحدها. لإخفاء الإشعارات أثناء اللعب، استخدم التطبيق › إضافات › تجربة سلسة.
+Choose a screen to go to its settings.	اختر شاشة للانتقال إلى إعداداتها.
+# Settings: groups
+Game folder	مجلد الألعاب
+Update and DLC folder	مجلد التحديثات والمحتوى الإضافي
+Build folder	مجلد التجهيز
+Frontend folder	مجلد الواجهة
+Frontend pictures	صور الواجهة
+Space	المساحة
+Play time	وقت اللعب
+Played	مدة اللعب
+Keys and firmware	المفاتيح والبرنامج الثابت
+Keys	المفاتيح
+Firmware	البرنامج الثابت
+Language	اللغة
+Clock	الساعة
+Driver	التعريف
+Picture	الصورة
+Speed	السرعة
+Touch	اللمس
+In game	داخل اللعبة
+Second screen	الشاشة الثانية
+Companion	الشاشة المرافقة
+TV	التلفاز
+TV and monitors	التلفاز والشاشات
+Display	العرض
+Look	المظهر
+Feel	الإحساس
+Pop-ups	النوافذ المنبثقة
+In-game panel	لوحة اللعبة
+Updates	التحديثات
+Extras	إضافات
+Testing	الاختبار
+Checks	الفحوصات
+PC	الكمبيوتر
+# Settings: rows
+App language	لغة التطبيق
+Automatic (the phone's language)	تلقائي (لغة الهاتف)
+Check for updates	البحث عن تحديثات
+Checking for updates…	جارٍ البحث عن تحديثات…
+Questions and answers	أسئلة وأجوبة
+Building, playing, updating and what to try when something fails (opens the browser)	التجهيز واللعب والتحديث وما تجربه عند حدوث خلل (يفتح المتصفح)
+Overlay	طبقة المعلومات
+Show the overlay over the game	إظهار طبقة المعلومات فوق اللعبة
+Controllers	أيدي التحكم
+On-screen controller	أزرار اللمس
+Layout, when it shows, size, opacity and vibration	التخطيط ومتى تظهر والحجم والشفافية والاهتزاز
+Screen rotation	تدوير الشاشة
+Controller: in-game panel	يد التحكم: لوحة اللعبة
+Open the in-game panel with a controller	فتح لوحة اللعبة بيد التحكم
+Resolution	الدقة
+Frame rate cap	حد الإطارات
+Processor cores	أنوية المعالج
+Saver	التوفير
+The fastest cores rest: can use less battery	تستريح أسرع الأنوية: قد يقل استهلاك البطارية
+Upscaler	رافع الدقة
+FSR sharpness	حدة FSR
+CRT filter	فلتر CRT
+CRT filter on the bottom screen	فلتر CRT على الشاشة السفلية
+The same look on a game's companion screen	المظهر نفسه على الشاشة المرافقة للعبة
+Dynamic resolution	دقة ديناميكية
+Frame generation	توليد الإطارات
+A game's own settings (tap its tile) override these.	إعدادات اللعبة الخاصة (المس بطاقتها) تتجاوز هذه.
+Performance and picture	الأداء والصورة
+System	النظام
+GPU driver	تعريف GPU
+Time of day	وقت اليوم
+Console language	لغة الجهاز
+Advanced	متقدم
+Resolution scale	مقياس الدقة
+Console mode	وضع الجهاز
+Theme	السمة
+Haptics	الاهتزاز اللمسي
+Motion	الحركة
+Sounds	الأصوات
+Living circuits	دوائر حية
+Pop-up time	مدة النافذة المنبثقة
+Pop-up size	حجم النافذة المنبثقة
+Pop-up sound	صوت النافذة المنبثقة
+Pop-ups at once	عدد النوافذ معًا
+Place in games	المكان في الألعاب
+Mods tab	تبويب التعديلات
+App update	تحديث التطبيق
+Changelog	سجل التغييرات
+Beta updates	تحديثات beta
+Build kits	حزم التجهيز
+Mod kits	حزم التعديلات
+Smooth Experience	تجربة سلسة
+Start screen	شاشة البداية
+Preparing graphics notice	إشعار تجهيز الرسوميات
+Graphics driver notice	إشعار تعريف الرسوميات
+Quick menu button	زر القائمة السريعة
+Bottom screen	الشاشة السفلية
+Games without a companion	ألعاب بلا شاشة مرافقة
+Swap screens	تبديل الشاشتين
+Companion beside the game	الشاشة المرافقة بجانب اللعبة
+Companion on a TV	الشاشة المرافقة على التلفاز
+Dual-screen companions	شاشات مرافقة للشاشتين
+Keep the screen on while preparing	إبقاء الشاشة مضاءة أثناء التجهيز
+Match main screen brightness	مطابقة سطوع الشاشة الرئيسية
+Miis	شخصيات Mii
+amiibo	amiibo
+amiibo pictures	صور amiibo
+Load NSP / XCI directly	تحميل NSP / XCI مباشرة
+Free up space	إفراغ مساحة
+Storage	التخزين
+Add folder	إضافة مجلد
+Add folder…	إضافة مجلد…
+Rescan	إعادة المسح
+Developer view	عرض المطور
+Ignore PCs	تجاهل أجهزة الكمبيوتر
+Play with other apps' sound	التشغيل مع أصوات التطبيقات الأخرى
+Only while charging	أثناء الشحن فقط
+Overnight	طوال الليل
+Tester settings	إعدادات المختبِر
+Graphics self-test	فحص ذاتي للرسوميات
+Readiness check	فحص الجاهزية
+Can this phone run your games?	هل يستطيع هاتفك تشغيل ألعابك؟
+Back up saves	نسخ الحفظ احتياطيًا
+Restore saves	استعادة الحفظ
+Import save	استيراد حفظ
+Saves folder	مجلد الحفظ
+Folders	المجلدات
+Game, pack and save folders	مجلدات الألعاب والحزم والحفظ
+Choose keys	اختيار المفاتيح
+Add keys…	إضافة مفاتيح…
+Choose firmware…	اختيار البرنامج الثابت…
+Firmware needed	البرنامج الثابت مطلوب
+Make your own Miis for games	اصنع شخصيات Mii خاصة بك للألعاب
+Cheats and mods in the quick menu	أكواد الغش والتعديلات في القائمة السريعة
+Allow build kit downloads	السماح بتنزيل حزم التجهيز
+Use mobile data	استخدام بيانات الهاتف
+Also offer a new version on its first day, before it is a full release	اعرض الإصدار الجديد أيضًا في يومه الأول، قبل أن يصبح إصدارًا كاملًا
+Delete original dumps of games already built	حذف النسخ الأصلية للألعاب المجهزة
+The companion's screen follows the main screen's brightness	سطوع الشاشة المرافقة يتبع سطوع الشاشة الرئيسية
+ADB control (debug)	التحكم عبر ADB (تصحيح)
+Lets adb commands add games, start Prepare and install GPU drivers. Off: only you, in the app	يسمح لأوامر adb بإضافة الألعاب وبدء التجهيز وتثبيت تعريفات GPU. عند الإيقاف: أنت فقط، من داخل التطبيق
+A new build starts only while the phone charges	لا يبدأ تجهيز جديد إلا والهاتف يُشحن
+Remove leftovers and old files; never saves	إزالة البقايا والملفات القديمة؛ ولا يشمل ذلك الحفظ أبدًا
+# Game page
+Game settings	إعدادات اللعبة
+Turnip render mode	وضع الرسم في Turnip
+How the Turnip driver draws this game. Change it only if the picture looks wrong; from the next start	طريقة رسم تعريف Turnip لهذه اللعبة. غيّره فقط إذا بدت الصورة خاطئة؛ يطبق من التشغيل التالي
+Driver default	افتراضي التعريف
+Draw straight to memory (sysmem): fixes some black or garbled pictures, slower	الرسم مباشرة إلى الذاكرة (sysmem): يصلح بعض الصور السوداء أو المشوهة، لكنه أبطأ
+Always use the GPU's tile memory (gmem): faster in some games, may draw wrong	استخدام ذاكرة المربعات في GPU دائمًا (gmem): أسرع في بعض الألعاب، وقد يرسم بشكل خاطئ
+Skip the sorting pass (nobin): fixes some flicker, slower in busy scenes	تخطي مرحلة الفرز (nobin): يصلح بعض الوميض، وأبطأ في المشاهد المزدحمة
+No image compression (noubwc): fixes blocky or striped textures, uses more memory	بدون ضغط للصور (noubwc): يصلح الخامات المربعة أو المخططة، ويستهلك ذاكرة أكثر
+No early depth test (nolrz): fixes missing or flickering objects, slower	بدون اختبار العمق المبكر (nolrz): يصلح الأجسام المفقودة أو الوامضة، لكنه أبطأ
+Try another mode only when this game draws wrong or flickers with Turnip. The last one, Measure and pick, is for games that run slowly. It applies from the next start and only to this game. An advanced line you wrote yourself (TU_DEBUG in env.txt) still wins.	جرّب وضعًا آخر فقط عندما ترسم هذه اللعبة بشكل خاطئ أو تومض مع Turnip. الأخير، القياس والاختيار، مخصص للألعاب البطيئة. يطبق من التشغيل التالي ولهذه اللعبة فقط. يبقى أي سطر متقدم كتبته بنفسك (TU_DEBUG في env.txt) هو الغالب.
+Turnip render mode · {}	وضع الرسم في Turnip · {}
+For this game only. Default follows Settings.	لهذه اللعبة فقط. «الافتراضي» يتبع الإعدادات.
+Game language	لغة اللعبة
+Aspect ratio	نسبة العرض إلى الارتفاع
+Background pipelines	مسارات الرسم في الخلفية
+Button mapping	تعيين الأزرار
+Classic render passes	تمريرات الرسم الكلاسيكية
+Extra environment	متغيرات إضافية
+Full game speed	سرعة اللعبة الكاملة
+Full vegetation	نباتات كاملة
+GPU timing	توقيت GPU
+Hidden layers off	إيقاف الطبقات المخفية
+Hold 60 fps	تثبيت 60 إطارًا
+Instanced draws	الرسم المتعدد (instanced)
+Motion clarity	وضوح الحركة
+Motion sensitivity	حساسية الحركة
+Pause on return	إيقاف مؤقت عند العودة
+RAM saver	توفير RAM
+Rumble	الاهتزاز
+Shader cache	ذاكرة المظللات
+Switch 2 Edition	Switch 2 Edition
+Use recommended	استخدام الموصى به
+Window	النافذة
+3D scene	المشهد ثلاثي الأبعاد
+Advanced switches	مفاتيح متقدمة
+Link Play	Link Play
+The game will follow global settings. Extra environment lines are kept.	ستتبع اللعبة الإعدادات العامة. تبقى أسطر المتغيرات الإضافية.
+The settings you changed for this game that have a recommendation for this phone take it again. Your other settings stay.	الإعدادات التي غيرتها لهذه اللعبة ولها توصية لهذا الهاتف تأخذها من جديد. وتبقى إعداداتك الأخرى.
+Prepare	تجهيز
+Prepare again	إعادة التجهيز
+Preparing	جارٍ التجهيز
+Reading the game files…	جارٍ قراءة ملفات اللعبة…
+Reading the list of files…	جارٍ قراءة قائمة الملفات…
+Shaders missing	المظللات مفقودة
+Update shaders	تحديث المظللات
+Play without mods	العب بدون تعديلات
+The build with mods is not ready	التجهيز مع التعديلات ليس جاهزًا
+Add to home screen	إضافة إلى الشاشة الرئيسية
+A shortcut that starts this game	اختصار يشغل هذه اللعبة
+A shortcut that opens this game	اختصار يفتح هذه اللعبة
+Export pack…	تصدير حزمة…
+Import pack…	استيراد حزمة…
+Pack exported	تم تصدير الحزمة
+Pack	حزمة
+Game files	ملفات اللعبة
+Game resolution	دقة اللعبة
+Delete save data	حذف بيانات الحفظ
+Delete the copy	حذف النسخة
+Copy into the app	نسخ إلى التطبيق
+Remove from list	إزالة من القائمة
+Remove only	إزالة فقط
+The newest log	أحدث سجل
+This game's newest run or build	آخر تشغيل أو تجهيز لهذه اللعبة
+No log of this game yet.	لا يوجد سجل لهذه اللعبة بعد.
+No save yet	لا يوجد حفظ بعد
+How it runs	كيف تعمل
+Known issues	مشكلات معروفة
+Supported	مدعومة
+What you need	ما تحتاج إليه
+Not in your library	ليست في مكتبتك
+Reports on GitHub	البلاغات على GitHub
+Pictures	الصور
+Cover	الغلاف
+Banner	اللافتة
+Build	تجهيز
+Rebuild	إعادة التجهيز
+Build all	تجهيز الكل
+Build all…	تجهيز الكل…
+Builds	عمليات التجهيز
+Open Builds	فتح عمليات التجهيز
+Open the game page	فتح صفحة اللعبة
+Game page	صفحة اللعبة
+Import again	استيراد مجددًا
+Not enough free space	المساحة الحرة غير كافية
+Checking space…	جارٍ فحص المساحة…
+Stop all	إيقاف الكل
+Share build log	مشاركة سجل التجهيز
+Remove from queue	إزالة من الانتظار
+Each step, the queue and what stopped.	كل خطوة، وقائمة الانتظار، وما توقف.
+Every game is built and up to date with this app version.	كل الألعاب مجهزة ومحدثة مع إصدار التطبيق هذا.
+They stay on this device. Nothing is uploaded.	تبقى على هذا الجهاز. لا يُرفع أي شيء.
+# GPU driver page
+Add a driver	إضافة تعريف
+From a file	من ملف
+On this phone	على هذا الهاتف
+Show older releases	إظهار الإصدارات الأقدم
+Change driver	تغيير التعريف
+Choose driver	اختر التعريف
+Download a driver (GitHub releases)	تنزيل تعريف (إصدارات GitHub)
+Install a driver zip (with meta.json)	تثبيت ملف zip لتعريف (مع meta.json)
+GPU driver (takes effect at the next game start)	تعريف GPU (يطبق عند تشغيل اللعبة التالي)
+Turnip recommended	يُنصح بـ Turnip
+This source has no driver zips in its releases.	لا توجد ملفات zip للتعريفات في إصدارات هذا المصدر.
+The GPU driver may not work here	قد لا يعمل تعريف GPU هنا
+Use System	استخدام النظام
+# In-game panel
+Menu	القائمة
+Back to the game	العودة إلى اللعبة
+Pause the game	إيقاف اللعبة مؤقتًا
+Stop the game	إيقاف اللعبة
+Stop the game?	إيقاف اللعبة؟
+The game ends; unsaved progress is lost. The log stays for Share log.	تنتهي اللعبة ويضيع التقدم غير المحفوظ. يبقى السجل متاحًا من «مشاركة السجل».
+Keep running	متابعة التشغيل
+Paused\n\nTap to continue  (A or Start on a gamepad)	متوقفة مؤقتًا\n\nالمس للمتابعة  (A أو Start في يد التحكم)
+Menu: swipe in from the right edge, or press Back	القائمة: اسحب من الحافة اليمنى أو اضغط رجوع
+Pause when the game comes back from the background	إيقاف مؤقت عند عودة اللعبة من الخلفية
+Full game speed at low frame rates	سرعة اللعبة الكاملة عند انخفاض معدل الإطارات
+Hold 60 fps: never drop to 30, no frame holds	تثبيت 60 إطارًا: لا نزول إلى 30، ولا تعليق للإطارات
+Rumble (the game's vibration)	الاهتزاز (اهتزاز اللعبة)
+Show the log over the game	إظهار السجل فوق اللعبة
+Player 1	اللاعب 1
+Battery	البطارية
+Last 30 s	آخر 30 ث
+Cannot start the game	تعذر تشغيل اللعبة
+# Exit notice
+The game stopped unexpectedly	توقفت اللعبة بشكل غير متوقع
+What it means	ماذا يعني هذا
+The app ran into an error and had to close the game.	حدث خطأ في التطبيق فاضطر إلى إغلاق اللعبة.
+The game ran into an error and crashed.	حدث خطأ في اللعبة فانهارت.
+The game reached something the app cannot handle yet, so it was stopped.	وصلت اللعبة إلى شيء لا يستطيع التطبيق التعامل معه بعد، فأُوقفت.
+The GPU driver stopped responding, so the game had to close.	توقف تعريف GPU عن الاستجابة، فاضطرت اللعبة إلى الإغلاق.
+Android closed it: the phone ran out of memory. Closing other apps before playing can help.	أغلقها Android: نفدت ذاكرة الهاتف. قد يساعد إغلاق التطبيقات الأخرى قبل اللعب.
+Android closed it while it was in the background: the phone ran out of memory. Unsaved progress is lost.	أغلقها Android وهي في الخلفية: نفدت ذاكرة الهاتف. يضيع التقدم غير المحفوظ.
+Android closed it without saying why. This is often for memory: closing other apps before playing can help.	أغلقها Android دون ذكر السبب. يكون ذلك غالبًا بسبب الذاكرة: قد يساعد إغلاق التطبيقات الأخرى قبل اللعب.
+Android closed it because it stopped responding.	أغلقها Android لأنها توقفت عن الاستجابة.
+The game ended with an error.	انتهت اللعبة بخطأ.
+It closed without saying why.	أُغلقت دون ذكر السبب.
+Share log sends what happened, so it can be looked into.	«مشاركة السجل» ترسل ما حدث حتى يمكن فحصه.
+# Readiness check
+This phone	هذا الهاتف
+Phone	الهاتف
+Memory	الذاكرة
+All files access	الوصول إلى جميع الملفات
+Free storage	المساحة الحرة
+Last game exit	آخر خروج من لعبة
+Memory kills	إنهاء بسبب الذاكرة
+Diagnostic switches	مفاتيح التشخيص
+GPU	GPU
+GPU and driver	GPU والتعريف
+GPU features	ميزات GPU
+GPU driver picked	تعريف GPU المختار
+Run again	تشغيل مجددًا
+Ready, with limits	جاهز، مع قيود
+Not ready	غير جاهز
+Every game's needs are met.	متطلبات كل الألعاب متوفرة.
+Every game's needs are met; see the warnings below.	متطلبات كل الألعاب متوفرة؛ راجع التحذيرات أدناه.
+No game has run yet.	لم تعمل أي لعبة بعد.
+None in env.txt.	لا شيء في env.txt.
+None in the last 7 days.	لا شيء في آخر 7 أيام.
+No restriction.	لا قيود.
+Granted.	ممنوح.
+Open the app's settings	فتح إعدادات التطبيق
+Pick a GPU driver	اختر تعريف GPU
+Readiness report	تقرير الجاهزية
+Readiness report copied	تم نسخ تقرير الجاهزية
+Share the readiness report	مشاركة تقرير الجاهزية
+Settings changed from the defaults	إعدادات غير افتراضية
+System driver	تعريف النظام
+# Controllers and touch
+Set up	إعداد
+Set up again	إعادة الإعداد
+Press a button	اضغط زرًا
+The controller went away	انفصلت يد التحكم
+Connect it again to go on where you were.	صلها مجددًا لتتابع من حيث توقفت.
+Edit layout	تعديل التخطيط
+Layout to edit	التخطيط المراد تعديله
+All games	كل الألعاب
+This game	هذه اللعبة
+Add a button	إضافة زر
+Buttons	الأزرار
+Color	اللون
+Colors for all games	ألوان لكل الألعاب
+Save these colors	حفظ هذه الألوان
+Save as…	حفظ باسم…
+Reset the layout?	إعادة ضبط التخطيط؟
+Position (this screen)	الموضع (هذه الشاشة)
+Grid size	حجم الشبكة
+Hide after no touch	إخفاء بعد عدم اللمس
+Fewer controls during movies	أزرار أقل أثناء المقاطع
+Only A, B, + and − while a game movie plays; touch beside them for all	A وB و+ و− فقط أثناء عرض مقطع اللعبة؛ المس بجانبها لإظهار الكل
+Editor background	خلفية المحرر
+Games with their own layout	ألعاب لها تخطيط خاص
+Tap the preview to edit and try the controls full screen.	المس المعاينة لتعديل أزرار التحكم وتجربتها بملء الشاشة.
+Vibrate on each step	اهتزاز مع كل خطوة
+Menu sounds	أصوات القوائم
+# Users and saves
+Select a user	اختر مستخدمًا
+Add user	إضافة مستخدم
+Copy to another user	نسخ إلى مستخدم آخر
+Whose save	حفظ من
+Copying the save	جارٍ نسخ الحفظ
+Copying the saves	جارٍ نسخ بيانات الحفظ
+Copy the save?	نسخ الحفظ؟
+Copy and use	نسخ واستخدام
+Keep the newer one	الاحتفاظ بالأحدث
+Keep the older one	الاحتفاظ بالأقدم
+Keep the one played until now	الاحتفاظ بما لُعب حتى الآن
+Keep the one there	الاحتفاظ بالموجود هناك
+Use the app's save	استخدام حفظ التطبيق
+Use it empty	استخدامه فارغًا
+Pick the folder	اختر المجلد
+Pick it again	اختره مجددًا
+Fix the save folder	إصلاح مجلد الحفظ
+Fix the saves folder	إصلاح مجلد بيانات الحفظ
+Not backed up	بلا نسخة احتياطية
+Backing up	جارٍ النسخ الاحتياطي
+# Updates and about
+What's new	ما الجديد
+This release has no notes.	لا توجد ملاحظات لهذا الإصدار.
+Allow installs	السماح بالتثبيت
+Open the download page	فتح صفحة التنزيل
+No browser	لا يوجد متصفح
+Thanks to everyone who tested a game on their device and wrote what they saw.	شكرًا لكل من جرب لعبة على جهازه وكتب ما رآه.
+You can leave this page. The download goes on while the app is open.	يمكنك مغادرة هذه الصفحة. يستمر التنزيل ما دام التطبيق مفتوحًا.
+The notes could not be shown. They are on the release page.	تعذر عرض الملاحظات. تجدها في صفحة الإصدار.
+Save to a folder	حفظ في مجلد
+No app on this phone can share a file. Save it to a folder instead.	لا يوجد تطبيق على هذا الهاتف يمكنه مشاركة ملف. احفظه في مجلد بدلًا من ذلك.
+Delete all	حذف الكل
+Your keys, firmware, GPU drivers and settings.	مفاتيحك وبرنامجك الثابت وتعريفات GPU والإعدادات.
+# Console intro (first open)
+Got it	فهمت
+Open	فتح
+Add games folder	إضافة مجلد ألعاب
+All consoles	كل الأجهزة
+FAQ	أسئلة شائعة
+Settings (X)	الإعدادات (X)
+# Settings: row descriptions (seen on the pages)
+Add a user	إضافة مستخدم
+Advanced and testing	متقدم واختبار
+Asks when there are two or more users	يسأل عند وجود مستخدمَين أو أكثر
+Bottom screen, Games without a companion, Swap screens and Match main screen brightness are for a second screen built into the device. This phone has none.	«الشاشة السفلية» و«ألعاب بلا شاشة مرافقة» و«تبديل الشاشتين» و«مطابقة سطوع الشاشة الرئيسية» مخصصة لشاشة ثانية مدمجة في الجهاز. هذا الهاتف بلا شاشة ثانية.
+Change picture	تغيير الصورة
+Companion, TV and rotation	الشاشة المرافقة والتلفاز والتدوير
+Firmware and keys should be the same version.	يجب أن يكون البرنامج الثابت والمفاتيح من الإصدار نفسه.
+For every game. A game's own settings come first.	لكل الألعاب. إعدادات اللعبة الخاصة لها الأولوية.
+Game	اللعبة
+Games find your amiibo on 3decker-NX's stand, from their next start. Off: they find none, as before.	تجد الألعاب amiibo على حامل 3decker-NX من تشغيلها التالي. عند الإيقاف: لا تجد شيئًا، كما كان.
+Games, updates and DLC, builds, saves, frontend pictures, or frontend. As many as you like.	ألعاب، تحديثات ومحتوى إضافي، تجهيزات، حفظ، صور الواجهة، أو واجهة. بقدر ما تريد.
+Home, or hold − and + (half a second). By touch: swipe in from the left edge, or the right edge for the quick menu, or Back	الرئيسية، أو اضغط مطولًا على − و+ (نصف ثانية). باللمس: اسحب من الحافة اليسرى، أو اليمنى للقائمة السريعة، أو رجوع
+Landscape: the game window stays horizontal on a phone	أفقي: تبقى نافذة اللعبة أفقية على الهاتف
+Needs no game	لا يحتاج إلى لعبة
+No Miis yet, shared by every user	لا توجد شخصيات Mii بعد، وهي مشتركة بين كل المستخدمين
+No PC has connected yet	لم يتصل أي كمبيوتر بعد
+No controller connected. Buttons, set-up, sticks and rumble for each one	لا توجد يد تحكم متصلة. الأزرار والإعداد وعصي التحكم والاهتزاز لكل واحدة
+No notice when the graphics driver left out parts of the picture.	بلا إشعار عندما يترك تعريف الرسوميات أجزاء من الصورة.
+No notice while the game makes graphics in the background. On a first run parts of the picture may be missing for a moment.	بلا إشعار أثناء تجهيز اللعبة للرسوميات في الخلفية. في أول تشغيل قد تغيب أجزاء من الصورة لحظة.
+Not set: hold Home (on the AYN Thor: Back) for the quick menu	غير معيّن: اضغط مطولًا على الرئيسية (في AYN Thor: رجوع) للقائمة السريعة
+Off	متوقف
+Off, nothing is downloaded	متوقف، لا يُنزل شيء
+Off. Tap for soft sounds on each step, choice and Play, here and in the in-game menus.	متوقف. المس لأصوات خفيفة مع كل خطوة واختيار و«العب»، هنا وفي قوائم اللعبة.
+Off: imports into a .nup copy	متوقف: يستورد إلى نسخة .nup
+Off: starting a game pauses music or a video.	متوقف: تشغيل لعبة يوقف الموسيقى أو الفيديو مؤقتًا.
+Off: the 3decker theme's grid stays still. Tap for pulses along it.	متوقف: تبقى شبكة سمة 3decker ثابتة. المس لنبضات تسري عليها.
+Off: the companion stays on this device.	متوقف: تبقى الشاشة المرافقة على هذا الجهاز.
+On. A calm start and no notices over the game. Pick each part below.	مفعل. بداية هادئة بلا إشعارات فوق اللعبة. اختر كل جزء أدناه.
+On: with a controller connected, the game shares this screen with its companion. Arrange screens in the in-game menu moves them.	مفعل: عند توصيل يد تحكم، تتشارك اللعبة هذه الشاشة مع شاشتها المرافقة. «ترتيب الشاشات» في قائمة اللعبة يحركها.
+Pages made for one game that show beside it or from the in-game menu while you play, like its map or items. Install, update or remove them.	صفحات صُنعت للعبة معينة وتظهر بجانبها أو من قائمة اللعبة أثناء اللعب، مثل خريطتها أو أغراضها. ثبتها أو حدثها أو أزلها.
+Player	اللاعب
+Reads the folders again	يقرأ المجلدات مجددًا
+Rename	إعادة التسمية
+Short messages over the game and in the app, like when the second screen hides or comes back.	رسائل قصيرة فوق اللعبة وفي التطبيق، مثل اختفاء الشاشة الثانية أو عودتها.
+Show saves	إظهار الحفظ
+System: a TV or monitor shows what Android sends it. Tap to start games on the TV instead.	النظام: يعرض التلفاز أو الشاشة ما يرسله Android. المس لبدء الألعاب على التلفاز بدلًا من ذلك.
+System: follows Android's animation setting. Tap for reduced motion (fades and progress only).	النظام: يتبع إعداد الحركة في Android. المس لتقليل الحركة (تلاشٍ وتقدم فقط).
+System: follows Android's touch feedback setting. Tap to turn the app's own haptics off.	النظام: يتبع إعداد الاستجابة اللمسية في Android. المس لإيقاف اهتزاز التطبيق.
+The game's cover and the 3decker-NX logo instead of log lines, until the game shows.	غلاف اللعبة وشعار 3decker-NX بدل أسطر السجل، حتى تظهر اللعبة.
+The menus' soft open sound when a pop-up comes, while Sounds is on.	صوت الفتح الخفيف للقوائم عند ظهور نافذة منبثقة، عندما تكون «الأصوات» مفعلة.
+The phone's clock	ساعة الهاتف
+The size the game's picture is drawn at. Above 1x is sharper and heavier, below 1x is lighter. From the next start.	حجم رسم صورة اللعبة. أعلى من 1x أوضح وأثقل، وأقل من 1x أخف. من التشغيل التالي.
+The size the game's picture is drawn at. Above 1x is sharper and heavier, below 1x is lighter. From the next start. A few games stay at their own size: their settings say so.	حجم رسم صورة اللعبة. أعلى من 1x أوضح وأثقل، وأقل من 1x أخف. من التشغيل التالي. بعض الألعاب تبقى بحجمها: إعداداتها تذكر ذلك.
+Top center	أعلى الوسط
+Up to 8, each with saves of their own	حتى 8، لكل منهم بيانات حفظ خاصة
+Who's playing?	من يلعب؟
+With a controller connected, the game shares the screen with its companion. Without one, the game has the whole screen and Companion in the in-game menu opens the companion over it.	عند توصيل يد تحكم، تتشارك اللعبة الشاشة مع شاشتها المرافقة. بدونها تأخذ اللعبة الشاشة كاملة، ويفتح «الشاشة المرافقة» في قائمة اللعبة الشاشة المرافقة فوقها.
+Grid	شبكة
+1x (the game's own)	1x (حجم اللعبة الأصلي)
+Each game's own (most: Docked)	الخاص بكل لعبة (غالبًا: وضع التلفاز)
+# Labels before a value ("Label: value")
+Games	الألعاب
+Playing	يلعب
+Frame rate	معدل الإطارات
+None connected	لا شيء متصل
+Home	الرئيسية
+On	مفعل
+Phone's language	لغة الهاتف
+{} switch on	{} مفتاح مفعل
+{} switches on	{} مفاتيح مفعلة
+# Home and the GPU driver page (seen on the pages)
+Less than a minute played	لُعب أقل من دقيقة
+View	عرض
+Pick a zip file	اختر ملف zip
+A driver zip with its meta.json, from anywhere on the phone.	ملف zip لتعريف مع meta.json، من أي مكان على الهاتف.
+By Qualcomm.	من Qualcomm.
+Android 13 or newer	Android 13 أو أحدث
+System is the phone's own driver. A custom one can make a game run faster or look right, and another game worse. Your choice applies to games using the app default.	«النظام» هو تعريف الهاتف نفسه. قد يجعل التعريف المخصص لعبة أسرع أو أصح شكلًا، ولعبة أخرى أسوأ. يطبق اختيارك على الألعاب التي تستخدم افتراضي التطبيق.
+# Game page and game settings
+Add a file…	إضافة ملف…
+Add keys	إضافة مفاتيح
+Add to queue	إضافة إلى الانتظار
+Adds frames between the game's own	يضيف إطارات بين إطارات اللعبة
+All grass and foliage	كل العشب وأوراق الشجر
+All versions	كل الإصدارات
+An NSP or XCI: the build imports it into one .nup file first.	ملف NSP أو XCI: يستورده التجهيز إلى ملف .nup واحد أولًا.
+Android places the threads	Android يوزع مسارات التنفيذ
+As in Settings	كما في الإعدادات
+Back from the background: paused until a tap	العودة من الخلفية: متوقفة حتى تلمس
+Back from the background: runs at once	العودة من الخلفية: تعمل فورًا
+Back up, restore and import	نسخ احتياطي واستعادة واستيراد
+Build anyway	جهز على أي حال
+Build anyway?	التجهيز على أي حال؟
+Build destination	وجهة التجهيز
+Build log and title ID	سجل التجهيز ومعرّف اللعبة
+Build uses the versions found next to this file.	يستخدم التجهيز الإصدارات الموجودة بجانب هذا الملف.
+Build with it	التجهيز به
+Building now: Builds shows how far it is.	يجري التجهيز الآن: صفحة «عمليات التجهيز» تعرض مدى تقدمه.
+Busy threads off the small cores	إبعاد المسارات المشغولة عن الأنوية الصغيرة
+Choose another	اختر آخر
+Choose firmware	اختر البرنامج الثابت
+Compiled again every run	تُترجم مجددًا في كل تشغيل
+Compiled shaders kept: later runs stutter less	تُحفظ المظللات المترجمة: تقطع أقل في المرات التالية
+Default location	الموقع الافتراضي
+Draws every layer	يرسم كل الطبقات
+Drops to 30 when 60 does not hold	ينزل إلى 30 عندما لا يثبت 60
+Dual-screen companion	شاشة مرافقة للشاشتين
+Dump folder	مجلد النسخة
+Fill the screen	ملء الشاشة
+Firmware is needed before building.	يلزم البرنامج الثابت قبل التجهيز.
+Follow the recommendation for this game or the app default.	اتبع التوصية لهذه اللعبة أو افتراضي التطبيق.
+For testing and troubleshooting.	للاختبار وحل المشكلات.
+Game options	خيارات اللعبة
+Game owned	تحددها اللعبة
+Hide notes	إخفاء الملاحظات
+Import again?	استيراد مجددًا؟
+Import again…	استيراد مجددًا…
+Install the companion	تثبيت الشاشة المرافقة
+It builds when the games before it are done.	تُجهز بعد انتهاء الألعاب التي قبلها.
+It goes on in the background and with the screens off.	يستمر في الخلفية ومع إطفاء الشاشات.
+It is installed.	إنه مثبت.
+Keys and firmware are needed before building.	تلزم المفاتيح والبرنامج الثابت قبل التجهيز.
+Keys are needed before building.	تلزم المفاتيح قبل التجهيز.
+Left out by you	استبعدته أنت
+Less grass and foliage, less GPU work	عشب وأوراق أقل، وعمل أقل على GPU
+Low disk space	مساحة القرص قليلة
+Made when first drawn: may stutter	تُصنع عند رسمها أول مرة: قد يحدث تقطع
+More ways	طرق أخرى
+Needed once, before the first build	يلزم مرة واحدة، قبل أول تجهيز
+Never drops to 30; less even under 60	لا ينزل إلى 30 أبدًا؛ أقل انتظامًا تحت 60
+Next to this file	بجانب هذا الملف
+No base game found	لم يُعثر على اللعبة الأساسية
+No base game found. Only an update or DLC is in the folder.	لم يُعثر على اللعبة الأساسية. في المجلد تحديث أو DLC فقط.
+No dual-screen companion is available for this game yet.	لا تتوفر بعد شاشة مرافقة للشاشتين لهذه اللعبة.
+No longer where it was found	لم يعد حيث وُجد
+No rumble	بلا اهتزاز
+No update was found for this game. The base builds on its own.	لم يُعثر على تحديث لهذه اللعبة. تُجهز اللعبة الأساسية وحدها.
+None for this game yet	لا شيء لهذه اللعبة بعد
+None found	لم يُعثر على شيء
+Normal speed when the frame rate drops	سرعة طبيعية عند انخفاض معدل الإطارات
+Not built yet	لم تُجهز بعد
+Not installed	غير مثبت
+Pack, folders and shortcut	الحزمة والمجلدات والاختصار
+Paused: the phone is too hot	متوقف مؤقتًا: الهاتف ساخن جدًا
+Pick a file…	اختر ملفًا…
+Pick a DLC (.nsp, .nsz, .xci or .xcz)	اختر DLC (.nsp أو .nsz أو .xci أو .xcz)
+Pick the update (.nsp, .nsz, .xci or .xcz)	اختر التحديث (.nsp أو .nsz أو .xci أو .xcz)
+Picked by you	اخترته أنت
+Play keeps working with the build it has until the new one is done.	يظل «العب» يعمل بالتجهيز الحالي حتى يكتمل الجديد.
+Play starts the Switch 2 Edition (its own pack). Same save as the Switch game.	«العب» يشغل Switch 2 Edition (بحزمتها الخاصة). الحفظ نفسه المستخدم في لعبة Switch.
+Play starts the Switch game. Turn on for the Switch 2 Edition; the save is shared.	«العب» يشغل لعبة Switch. فعّله لـ Switch 2 Edition؛ الحفظ مشترك.
+Put the missing original NSP/XCI file back before playing or rebuilding.	أعد ملف NSP/XCI الأصلي المفقود إلى مكانه قبل اللعب أو إعادة التجهيز.
+Rebuild, import again	إعادة التجهيز مع استيراد مجددًا
+Recommended for this phone	موصى به لهذا الهاتف
+Remove driver	إزالة التعريف
+Remove from the queue?	إزالة من الانتظار؟
+Rumble off	الاهتزاز متوقف
+Rumble on	الاهتزاز مفعل
+Screen shape	شكل الشاشة
+Search every switch; each starts at Auto	ابحث في كل المفاتيح؛ كل منها يبدأ على «تلقائي»
+Set the game folder first in Settings › Library	حدد مجلد الألعاب أولًا في الإعدادات › المكتبة
+Shader update	تحديث المظللات
+Shader update available	يتوفر تحديث للمظللات
+Shader update available. Optional	يتوفر تحديث للمظللات. اختياري
+Share log, title ID and folders	مشاركة السجل ومعرّف اللعبة والمجلدات
+Slows down with the frame rate	يبطئ مع انخفاض معدل الإطارات
+Starts the game with what is set on this page.	يشغل اللعبة بما هو محدد في هذه الصفحة.
+Status on Android	الحالة على Android
+Stop the build?	إيقاف التجهيز؟
+Supported, slower first build	مدعومة، مع تجهيز أول أبطأ
+Texture data in a file: needs GBs free	بيانات الخامات في ملف: تحتاج إلى مساحة بالغيغابايت
+Texture data in compressed RAM	بيانات الخامات في RAM مضغوطة
+The companion did not install	لم تُثبت الشاشة المرافقة
+The controller, or the phone without one	يد التحكم، أو الهاتف بدونها
+The game's own frames only	إطارات اللعبة نفسها فقط
+The last build stopped	توقف آخر تجهيز
+The last build was stopped	أُوقف آخر تجهيز
+The newest build of this game, for a bug report	أحدث تجهيز لهذه اللعبة، لتقرير خطأ
+The newest update found in your folders.	أحدث تحديث موجود في مجلداتك.
+The phone's own driver.	تعريف الهاتف نفسه.
+The update you picked.	التحديث الذي اخترته.
+Then the firmware, then Build	ثم البرنامج الثابت، ثم التجهيز
+These apply at the next start.	تُطبق هذه عند التشغيل التالي.
+This game is still being brought up on Android: it may stop or draw wrongly on any phone, this one included.	ما زال العمل جاريًا على تشغيل هذه اللعبة على Android: قد تتوقف أو تُرسم بشكل خاطئ على أي هاتف، بما فيه هذا.
+This removes the driver for every game in the app. Games that picked it will use System.	يزيل هذا التعريف لكل الألعاب في التطبيق. الألعاب التي اختارته ستستخدم «النظام».
+Turn on	تفعيل
+Updating makes this game's shaders again on the phone, which can take a long time for a big game: keep the phone charging.	التحديث يعيد صنع مظللات هذه اللعبة على الهاتف، وقد يستغرق ذلك وقتًا طويلًا للعبة كبيرة: أبقِ الهاتف على الشحن.
+Your choice applies to games using the app default.	يطبق اختيارك على الألعاب التي تستخدم افتراضي التطبيق.
+Your choice applies to this game on its next start.	يطبق اختيارك على هذه اللعبة عند تشغيلها التالي.
+Your own values stay: change any setting below.	تبقى قيمك: غيّر أي إعداد أدناه.
+Zoom to fill	تكبير للملء
+The game's .nup was made without its update, and a .nup is used as it is. With the game's NSP or XCI in your folders, open the game page and tap Import again under More ways: the .nup is made again with the update in it.	صُنع ملف .nup للعبة بدون تحديثها، وملف .nup يُستخدم كما هو. مع وجود NSP أو XCI للعبة في مجلداتك، افتح صفحة اللعبة والمس «استيراد مجددًا» تحت «طرق أخرى»: يُصنع ملف .nup من جديد وفيه التحديث.
+Slow motion fix	إصلاح الحركة البطيئة
+Crowd fix	إصلاح الجمهور
+Keeps the spectators from vanishing or flickering during a match. Untested. Turn it off if something else is drawn wrong.	يمنع اختفاء المتفرجين أو وميضهم أثناء المباراة. لم يُختبر. أوقفه إذا ظهر شيء آخر بشكل خاطئ.
+Turns texture follow off for this game, so it keeps 60 fps instead of slowing down after a few minutes or from the second match. Restart the game to apply.	يوقف تتبع الخامات لهذه اللعبة، فتحافظ على 60 إطارًا بدل أن تبطؤ بعد بضع دقائق أو من المباراة الثانية. أعد تشغيل اللعبة للتطبيق.
+Steady videos	مقاطع فيديو ثابتة
+Shows each frame of a video once the game has finished drawing it, for videos that shake or tear. Untested. Turn it off if videos run slowly.	يعرض كل إطار من الفيديو بعد أن تنتهي اللعبة من رسمه، للمقاطع التي ترتج أو تتمزق. لم يُختبر. أوقفه إذا عملت المقاطع ببطء.
+Split buffer fix	إصلاح المخازن المجزأة
+Copies buffer textures whose memory lies in several pieces one piece at a time, so meshes and characters that read them are not left without data. Untested. Restart the game to apply.	ينسخ خامات المخازن التي تتوزع ذاكرتها على عدة أجزاء جزءًا جزءًا، حتى لا تبقى المجسمات والشخصيات التي تقرؤها بلا بيانات. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
+Missing letters fix	إصلاح الحروف المفقودة
+For menus with missing letters: keeps the letters the game draws into its text image. On by default for this game. Still to be checked in this app. Restart the game to apply.	للقوائم ذات الحروف المفقودة: يُبقي الحروف التي ترسمها اللعبة في صورة نصها. مفعل افتراضيًا لهذه اللعبة. لم يُتحقق منه بعد في هذا التطبيق. أعد تشغيل اللعبة للتطبيق.
+Meter bar fix	إصلاح شريط العدادات
+For a black or flashing background behind the bars at the bottom: reads the transparent parts of some compressed textures as transparent. On by default for this game. Still to be checked in this app. Restart the game to apply.	لخلفية سوداء أو وامضة خلف الأشرطة في الأسفل: يقرأ الأجزاء الشفافة في بعض الخامات المضغوطة على أنها شفافة. مفعل افتراضيًا لهذه اللعبة. لم يُتحقق منه بعد في هذا التطبيق. أعد تشغيل اللعبة للتطبيق.
+Black blotches fix	إصلاح البقع السوداء
+For black blotches on shiny surfaces and in the sky: clears invalid values from the reflection textures. On by default for this game. Still to be checked in this app. Restart the game to apply.	للبقع السوداء على الأسطح اللامعة وفي السماء: يمسح القيم غير الصالحة من خامات الانعكاس. مفعل افتراضيًا لهذه اللعبة. لم يُتحقق منه بعد في هذا التطبيق. أعد تشغيل اللعبة للتطبيق.
+Missing objects fix	إصلاح الأجسام المفقودة
+For objects that are not drawn: also draws those whose geometry lists lie in several pieces of memory. Needs a driver with sparse memory, and does nothing without it. On by default for this game. Untested. Restart the game to apply.	للأجسام التي لا تُرسم: يرسم أيضًا التي تتوزع قوائم أشكالها على عدة أجزاء من الذاكرة. يحتاج إلى تعريف يدعم الذاكرة المتفرقة (sparse)، ولا يفعل شيئًا بدونه. مفعل افتراضيًا لهذه اللعبة. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
+Screen image fix	إصلاح صورة الشاشة
+For a flickering picture: keeps what the game draws into its screen images from a compute shader. On by default for this game. One player confirmed it on Adreno 732. Restart the game to apply.	للصورة الوامضة: يحتفظ بما ترسمه اللعبة في صور شاشتها من مظلل حوسبة. مفعل افتراضيًا لهذه اللعبة. أكد لاعب واحد نجاحه على Adreno 732. أعد تشغيل اللعبة للتطبيق.
+Main menu crash fix	إصلاح انهيار القائمة الرئيسية
+The game can close in the main menu without this. Untested. Restart the game to apply.	قد تنغلق اللعبة في القائمة الرئيسية بدونه. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
+Name entry fix	إصلاح إدخال الاسم
+The game can stay at the driver's name without this. Untested. Restart the game to apply.	قد تتوقف اللعبة عند اسم السائق بدونه. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
+Start without online	البدء بدون اتصال
+The game can close while starting when its online part is not in the files. Untested. Restart the game to apply.	قد تنغلق اللعبة أثناء البدء عندما لا يكون جزء الاتصال بالإنترنت في الملفات. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
+Change of campaign	تغيير الحملة
+Lets the game switch between XCOM 2 and War of the Chosen from its own menu. Untested. Restart the game to apply.	يتيح للعبة التبديل بين XCOM 2 وWar of the Chosen من قائمتها. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
+Start and picture fix	إصلاح البدء والصورة
+The game stops before its first picture without this. Untested. Restart the game to apply.	تتوقف اللعبة قبل أول صورة لها بدونه. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
+Compressed texture fix	إصلاح الخامات المضغوطة
+Also copies the texture blocks the game compresses on the GPU into textures with more detail levels than the blocks, for murky or noisy textures. Untested. Restart the game to apply.	ينسخ أيضًا كتل الخامات التي تضغطها اللعبة على GPU إلى خامات فيها مستويات تفاصيل أكثر من الكتل، للخامات المعتمة أو المشوشة. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
+Black texture fix	إصلاح الخامات السوداء
+Lets a texture the game enlarges keep the finer detail it streams in afterwards, for walls and objects that stay pitch black. Untested. Restart the game to apply.	يتيح للخامة التي تكبرها اللعبة الاحتفاظ بالتفاصيل الأدق التي تحملها لاحقًا، للجدران والأجسام التي تبقى سوداء تمامًا. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
+Replay on game thread	إعادة التنفيذ على مسار اللعبة
+Replays the graphics on the game's own thread instead of a separate one, against hangs where the screen freezes and the game stops. Slower. Untested. Restart the game to apply.	يعيد تنفيذ الرسوميات على مسار اللعبة نفسه بدل مسار منفصل، لمنع تعليق تتجمد فيه الشاشة وتتوقف اللعبة. أبطأ. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
+Cutscene speed fix	إصلاح سرعة المشاهد السينمائية
+Stops the sound from holding the game's frames, so cutscenes do not drop to about 20 fps. Untested. Restart the game to apply.	يمنع الصوت من حبس إطارات اللعبة، فلا تنخفض المشاهد السينمائية إلى نحو 20 إطارًا. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
+Sound effects fix	إصلاح المؤثرات الصوتية
+Keeps sound effects and voices from being cut off after a short audio stall, as Peach's letter at the start. Untested. Restart the game to apply.	يمنع قطع المؤثرات الصوتية والأصوات بعد توقف قصير للصوت، كرسالة Peach في البداية. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
+Audio thread priority	أولوية مسار الصوت
+Gives the game's sound threads priority over its other threads, against crackles and music dropouts. Untested. Restart the game to apply.	يعطي مسارات صوت اللعبة أولوية على مساراتها الأخرى، ضد الطقطقة وانقطاع الموسيقى. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
+Adreno 830 picture fix	إصلاح صورة Adreno 830
+Fixes missing water, missing text and black floors on Adreno 830 with the Turnip driver, by drawing straight to memory instead of the GPU's tile memory. Turnip only, and a little slower. Untested. Restart the game to apply.	يصلح المياه المفقودة والنص المفقود والأرضيات السوداء على Adreno 830 مع تعريف Turnip، بالرسم مباشرة إلى الذاكرة بدل ذاكرة المربعات في GPU. لـ Turnip فقط، وأبطأ قليلًا. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
+# Every page (translated in bulk from the app's texts)
+Empty or Auto writes nothing.	«فارغ» أو «تلقائي» لا يكتب شيئًا.
+Every row you set under Advanced goes back to Auto, for every game.	كل سطر حددته في «متقدم» يعود إلى «تلقائي»، لكل الألعاب.
+Every switch starts at Auto: nothing is written and the app decides. A change applies at the next start; a line in env.txt or Extra environment wins.	كل مفتاح يبدأ على «تلقائي»: لا يُكتب شيء ويقرر التطبيق. يطبق التغيير عند التشغيل التالي؛ وأي سطر في env.txt أو المتغيرات الإضافية هو الغالب.
+Not a value this row takes	ليست قيمة يقبلها هذا السطر
+Nothing matches	لا توجد نتائج
+Nothing to set here	لا شيء لضبطه هنا
+Reset all	إعادة ضبط الكل
+Search a name, a symptom or DM_...	ابحث عن اسم أو عَرَض أو DM_...
+Search finds more switches.	البحث يجد مفاتيح أكثر.
+Diagnostics	التشخيص
+Input	الإدخال
+Packing	التجميع
+Game data of another version	بيانات لعبة من إصدار آخر
+Game file cannot be read	تعذرت قراءة ملف اللعبة
+Pack is for another build	الحزمة لتجهيز آخر
+Pack is for another update	الحزمة لتحديث آخر
+It holds no cheat ([Name] followed by code lines).	لا يحتوي على أي كود غش ([Name] تتبعه أسطر الكود).
+It is not a text file.	ليس ملفًا نصيًا.
+Not a cheats export: no cheat file and no toggles.json.	ليس تصديرًا لأكواد الغش: لا ملف غش ولا toggles.json.
+This game's build ID is not known yet: Prepare the game first.	معرّف تجهيز هذه اللعبة غير معروف بعد: جهز اللعبة أولًا.
+Atmosphère-format cheats for this game's build: a .txt, a .zip or a folder	أكواد غش بصيغة Atmosphère لتجهيز هذه اللعبة: ملف .txt أو .zip أو مجلد
+Import cheat folder…	استيراد مجلد أكواد الغش…
+It could not be changed. Its files are as they were.	تعذر تغييره. ملفاته كما كانت.
+It could not be kept in the app's storage. Free some space and import it again.	تعذر الاحتفاظ به في تخزين التطبيق. أفرغ بعض المساحة واستورده مجددًا.
+It is a mod (it has romfs or exefs folders). Install it with Install mod… in the Mods section below.	هذا تعديل (فيه مجلدا romfs أو exefs). ثبته بخيار «تثبيت تعديل…» في قسم التعديلات أدناه.
+Its cheats leave the in-game panel from the next start, and its files are deleted from this device. The game and its saves are not changed.	تخرج أكواده من لوحة اللعبة من التشغيل التالي، وتُحذف ملفاته من هذا الجهاز. لا تتغير اللعبة ولا الحفظ.
+None imported yet	لم يُستورد شيء بعد
+None of its cheats are for this game's build: they start to work when the game is that version.	لا يناسب أي من أكواده تجهيز هذه اللعبة: تبدأ بالعمل عندما تكون اللعبة بذلك الإصدار.
+The game's own	الخاص باللعبة
+There is no cheat file in it ([Name] followed by code lines).	لا يوجد ملف غش فيه ([Name] تتبعه أسطر الكود).
+Its cheats leave the in-game panel from the next start. The game's own file stays.	تخرج أكواده من لوحة اللعبة من التشغيل التالي. يبقى ملف اللعبة الخاص.
+The game's own and N imported	الخاص باللعبة وN مستوردة
+GameCube and Wii	GameCube وWii
+Games must be dumps of games you own. The app neither comes with games nor downloads them.	يجب أن تكون الألعاب نسخًا من ألعاب تملكها. التطبيق لا يأتي بألعاب ولا ينزلها.
+It reads decrypted .3ds, .cci and .cxi games and .3dsx homebrew. A .cia is installed from its menu (Install CIA).	يقرأ ألعاب .3ds و.cci و.cxi مفكوكة التشفير وبرامج .3dsx المنزلية. ملف .cia يُثبت من قائمتها (Install CIA).
+It reads decrypted game folders (with code, content and meta inside), .wua and .wuhb files. Encrypted .wud and .wux need your own console's keys.txt in Cemu's folder.	يقرأ مجلدات الألعاب مفكوكة التشفير (بداخلها code وcontent وmeta) وملفات .wua و.wuhb. أما .wud و.wux المشفرة فتحتاج إلى keys.txt من جهازك في مجلد Cemu.
+It reads games as .iso, .rvz, .gcz, .wbfs, .ciso and .wia, and channels as .wad.	يقرأ الألعاب بصيغ .iso و.rvz و.gcz و.wbfs و.ciso و.wia، والقنوات بصيغة .wad.
+On the next screen, tap Add games folder and pick the folder with your games.	في الشاشة التالية، المس «إضافة مجلد ألعاب» واختر المجلد الذي فيه ألعابك.
+On the next screen, tap the + button at the top and pick the folder with your games.	في الشاشة التالية، المس زر + في الأعلى واختر المجلد الذي فيه ألعابك.
+Also on the bottom screen (the companion)	وعلى الشاشة السفلية أيضًا (الشاشة المرافقة)
+Curved CRT (as CRT, with a curved screen)	CRT منحنٍ (مثل CRT بشاشة منحنية)
+Dot matrix (a handheld LCD's dots)	مصفوفة نقطية (نقاط شاشة LCD لجهاز محمول)
+Scanlines	خطوط المسح
+Console mode: Docked from the Players window	وضع الجهاز: وضع التلفاز من نافذة اللاعبين
+Console mode: this host cannot change it while the game runs; it applies at the next start	وضع الجهاز: لا يستطيع هذا المضيف تغييره أثناء عمل اللعبة؛ يطبق عند التشغيل التالي
+Copying the saves you chose	جارٍ نسخ بيانات الحفظ التي اخترتها
+Saves folder not changed	لم يتغير مجلد الحفظ
+Saves folder set	تم تعيين مجلد الحفظ
+Saves folder turned off	تم إيقاف مجلد الحفظ
+The game was not started, so it does not start on an older save or a new empty one.	لم تُشغل اللعبة، حتى لا تبدأ على حفظ أقدم أو حفظ جديد فارغ.
+The saves folder was not changed.	لم يتغير مجلد الحفظ.
+The times come from the save's files, and a folder that another app or a sync app writes can keep old times, so check them.	الأوقات مأخوذة من ملفات الحفظ، والمجلد الذي يكتب فيه تطبيق آخر أو تطبيق مزامنة قد يُبقي أوقاتًا قديمة، فتحقق منها.
+Two different saves	حفظان مختلفان
+Clearest	الأوضح
+Steadiest	الأكثر ثباتًا
+Steady	ثابت
+GitHub rate limit, try again later	حد طلبات GitHub، حاول لاحقًا
+Mesa PanVK, universal (Mali v6 to v14): its -adrenotools zip	Mesa PanVK، عام (Mali من v6 إلى v14): ملفه المنتهي بـ -adrenotools zip
+No network (GitHub did not answer in time)	لا شبكة (لم يرد GitHub في الوقت المحدد)
+No network (cannot reach GitHub)	لا شبكة (تعذر الوصول إلى GitHub)
+PanVK G615 (Mali-G615, Dimensity 7300): its -adrenotools zip	PanVK G615 (Mali-G615، Dimensity 7300): ملفه المنتهي بـ -adrenotools zip
+StevenMXZ Turnip and Qualcomm	StevenMXZ Turnip وQualcomm
+Keep this driver	الاحتفاظ بهذا التعريف
+The System driver is now the default	أصبح تعريف النظام هو الافتراضي
+The graphics self-test closed	انغلق الفحص الذاتي للرسوميات
+The readiness check closed	انغلق فحص الجاهزية
+This game now starts with the System driver	تبدأ هذه اللعبة الآن بتعريف النظام
+Base game	اللعبة الأساسية
+Cannot be read	تعذرت القراءة
+One of the game's original NSP/XCI files is missing. Put it back where it was, or build the game again.	أحد ملفات NSP/XCI الأصلية للعبة مفقود. أعده إلى مكانه، أو جهز اللعبة من جديد.
+Part of the game's code is missing from these game files. Dump the game again.	جزء من برمجة اللعبة مفقود من ملفاتها هذه. استخرج نسخة اللعبة من جديد.
+The app cannot read part of these game files. Dump the game again.	لا يستطيع التطبيق قراءة جزء من ملفات اللعبة هذه. استخرج نسخة اللعبة من جديد.
+The app cannot tell which game these game files hold. Dump the game again.	لا يستطيع التطبيق معرفة أي لعبة في هذه الملفات. استخرج نسخة اللعبة من جديد.
+The game data is missing from these game files. Dump the game again.	بيانات اللعبة مفقودة من ملفاتها هذه. استخرج نسخة اللعبة من جديد.
+These game files are damaged: copy them again from where they came from.	ملفات اللعبة هذه تالفة: انسخها مجددًا من مصدرها.
+These game files mix parts of two different games. Keep only one game's files together, then try again.	ملفات اللعبة هذه تخلط أجزاءً من لعبتين مختلفتين. أبقِ ملفات لعبة واحدة معًا، ثم حاول مجددًا.
+This folder holds one version's files. Pick the folder above it, the one that holds a folder named base.	يحتوي هذا المجلد على ملفات إصدار واحد. اختر المجلد الأعلى منه، الذي يحتوي على مجلد اسمه base.
+The last game played	آخر لعبة لُعبت
+Android closed it because one of the app's permissions changed.	أغلقها Android لأن أحد أذونات التطبيق تغير.
+Android closed it for using too much of the phone's resources.	أغلقها Android لاستهلاكها موارد الهاتف أكثر من اللازم.
+Build folder set	تم تعيين مجلد التجهيز
+Folders of which game?	مجلدات أي لعبة؟
+Game (.nup file)	اللعبة (ملف .nup)
+Game's save folder gone	مجلد حفظ اللعبة لم يعد موجودًا
+It has this app version's shaders. The game is ready to play.	فيه مظللات إصدار التطبيق هذا. اللعبة جاهزة للعب.
+No games yet: + Add game first. Each game has its own folders (tap its tile, then Storage › Folders…).	لا توجد ألعاب بعد: أضف لعبة بـ «+» أولًا. لكل لعبة مجلداتها (المس بطاقتها، ثم التخزين › المجلدات…).
+Or start a new save there: the game starts with no save.	أو ابدأ حفظًا جديدًا هناك: تبدأ اللعبة بلا حفظ.
+Pack and shader folder (pack.tsv, shaders/)	مجلد الحزمة والمظللات (pack.tsv، shaders/)
+Save folder	مجلد الحفظ
+Save folder gone	مجلد الحفظ لم يعد موجودًا
+Settings › Library › Saves folder › Pick another, and pick the same folder, copies it.)	الإعدادات › المكتبة › مجلد الحفظ › «اختيار آخر»، واختر المجلد نفسه، فينسخه.)
+Start a new save	بدء حفظ جديد
+These are kept when the app is updated. Picking a folder never moves, copies or deletes anything without asking.	تبقى هذه عند تحديث التطبيق. اختيار مجلد لا ينقل ولا ينسخ ولا يحذف أي شيء دون أن يسألك.
+Use the app's copy	استخدام نسخة التطبيق
+Back up saves on the game's Saves tab, or wait for the build with mods.	انسخ الحفظ احتياطيًا من تبويب الحفظ للعبة، أو انتظر التجهيز مع التعديلات.
+File-backed pools	مجمعات ذاكرة مدعومة بملف
+Live control	تحكم مباشر
+Open the in-game panel	فتح لوحة اللعبة
+Pick System (the phone's own driver)	اختر «النظام» (تعريف الهاتف نفسه)
+Pick a custom driver that has placed memory maps	اختر تعريفًا مخصصًا فيه خرائط ذاكرة موضوعة (placed)
+Preparing graphics	تجهيز الرسوميات
+Second screen back. Four-finger tap to hide it.	عادت الشاشة الثانية. المس بأربعة أصابع لإخفائها.
+Second screen hidden. Four-finger tap to show it.	الشاشة الثانية مخفية. المس بأربعة أصابع لإظهارها.
+The custom drivers the app can install are for Adreno GPUs only, so this phone cannot draw the game yet.	التعريفات المخصصة التي يثبتها التطبيق مخصصة لـ GPU من نوع Adreno فقط، لذا لا يستطيع هذا الهاتف رسم اللعبة بعد.
+The game was stopped while it was in the background (Android ended its process).	أُوقفت اللعبة وهي في الخلفية (أنهى Android عمليتها).
+Picture saved	تم حفظ الصورة
+The picture was not saved. Try again.	لم تُحفظ الصورة. حاول مجددًا.
+Your keys did not load, so the game's NSP or XCI files cannot be read. Pick your keys in Settings › Console › Keys, then try again.	لم تُحمّل مفاتيحك، لذا لا يمكن قراءة ملفات NSP أو XCI للعبة. اختر مفاتيحك من الإعدادات › الجهاز › المفاتيح، ثم حاول مجددًا.
+Dutch	الهولندية
+French	الفرنسية
+German	الألمانية
+Italian	الإيطالية
+Japanese	اليابانية
+Korean	الكورية
+Polish	البولندية
+Portuguese	البرتغالية
+Russian	الروسية
+Thai	التايلاندية
+Advanced: window and 3D scene apart	متقدم: النافذة والمشهد ثلاثي الأبعاد منفصلان
+Custom setup (window and 3D scene set apart)	إعداد مخصص (النافذة والمشهد ثلاثي الأبعاد منفصلان)
+Advanced (for testing)\nwindow and 3D scene set apart	متقدم (للاختبار)\nالنافذة والمشهد ثلاثي الأبعاد منفصلان
+Dynamic rendering	Dynamic rendering
+Faster	أسرع
+Fill the screen (the game draws for this screen's shape; from the next start)	ملء الشاشة (ترسم اللعبة بشكل هذه الشاشة؛ من التشغيل التالي)
+Game default (its own dynamic resolution)	افتراضي اللعبة (دقتها الديناميكية)
+Less CPU a pass on Qualcomm's driver	عمل أقل على المعالج في كل تمريرة على تعريف Qualcomm
+Made from your game files when the game is prepared; applies at the next start. A DM_ROMFS_OVERLAY line in env.txt wins.	يُصنع من ملفات لعبتك عند تجهيزها؛ يطبق عند التشغيل التالي. أي سطر DM_ROMFS_OVERLAY في env.txt هو الغالب.
+Needs Prepare again: makes this 3D scene size from your game files (Storage › Prepare again)	يحتاج إلى إعادة التجهيز: يصنع هذا الحجم للمشهد ثلاثي الأبعاد من ملفات لعبتك (التخزين › إعادة التجهيز)
+Needs Prepare again: patches the game's code (Storage › Prepare again)	يحتاج إلى إعادة التجهيز: يعدل برمجة اللعبة (التخزين › إعادة التجهيز)
+One draw per mesh	أمر رسم لكل مجسم
+Per segment	لكل مقطع
+Per submission	لكل إرسال
+Repeated meshes drawn as one	المجسمات المكررة تُرسم كواحد
+Screen shape (the picture fills the window; applies at the next start)	شكل الشاشة (تملأ الصورة النافذة؛ يطبق عند التشغيل التالي)
+Sharper	أوضح
+Sizes are the most the game draws; under load its dynamic resolution lowers them. Applies at the next start. A DM_GAME_ARGS_ADD line in env.txt wins.	الأحجام هي أقصى ما ترسمه اللعبة؛ ومع الضغط تخفضها دقتها الديناميكية. تطبق عند التشغيل التالي. أي سطر DM_GAME_ARGS_ADD في env.txt هو الغالب.
+Skips layers drawn over later	يتخطى الطبقات التي يُرسم فوقها لاحقًا
+Slower	أبطأ
+Softer	أنعم
+The in-game panel changes the frame rate cap, Hold 60 fps, Full game speed and frame generation while the game runs.	تغير لوحة اللعبة حد الإطارات و«تثبيت 60 إطارًا» و«سرعة اللعبة الكاملة» وتوليد الإطارات أثناء عمل اللعبة.
+The in-game panel changes the upscaler and the window while the game runs; the rest applies at the next start.	تغير لوحة اللعبة رافع الدقة والنافذة أثناء عمل اللعبة؛ والباقي يطبق عند التشغيل التالي.
+How the game measures the GPU's work. Per segment, the usual, lets the game lower its resolution when the GPU is busy	كيف تقيس اللعبة عمل GPU. «لكل مقطع»، وهو المعتاد، يتيح للعبة خفض دقتها عندما ينشغل GPU
+Nearest neighbor (fastest, blocky)	أقرب جار (الأسرع، مربعات)
+Soft	ناعم
+Pick a zip…	اختر zip…
+Remove picked…	إزالة المختار…
+System (the phone's own driver)	النظام (تعريف الهاتف نفسه)
+Arrange screens	ترتيب الشاشات
+Back up the save	نسخ الحفظ احتياطيًا
+Home or Back opens one menu at the right with Game first; held, on the tab shown last.	يفتح «الرئيسية» أو «رجوع» قائمة واحدة على اليمين تبدأ بـ «اللعبة»؛ وبالضغط المطول، على آخر تبويب عُرض.
+Home or Back opens one menu on the bottom screen, and the game stays in full view on top.	يفتح «الرئيسية» أو «رجوع» قائمة واحدة على الشاشة السفلية، وتبقى اللعبة ظاهرة بالكامل في الأعلى.
+Home or Back opens the game menu at the left, held the quick menu at the right.	يفتح «الرئيسية» أو «رجوع» قائمة اللعبة على اليسار، وبالضغط المطول القائمة السريعة على اليمين.
+Not in a local room	لست في غرفة محلية
+Open the game menu	فتح قائمة اللعبة
+Pause when the game comes back	إيقاف مؤقت عند عودة اللعبة
+Quick menu	القائمة السريعة
+The backup did not finish. The save was only read, never changed.	لم تكتمل النسخة الاحتياطية. قُرئ الحفظ فقط ولم يتغير.
+The game kept saving while it was copied. Try again in a moment.	ظلت اللعبة تحفظ أثناء نسخه. حاول مجددًا بعد لحظة.
+The game runs on behind this panel	تستمر اللعبة خلف هذه اللوحة
+This game has no save yet.	لا يوجد حفظ لهذه اللعبة بعد.
+Could not save Link Play settings.	تعذر حفظ إعدادات Link Play.
+Enter the host's 16-letter/digit room code.	أدخل رمز غرفة المضيف المكون من 16 حرفًا ورقمًا.
+Host room code: XXXX-XXXX-XXXX-XXXX	رمز غرفة المضيف: XXXX-XXXX-XXXX-XXXX
+Join PC host - needs setup	الانضمام إلى مضيف على الكمبيوتر - يحتاج إلى إعداد
+Join a world hosted in Recompia on a PC. Enter the host's IPv4 address and, for Internet / Tailscale, its room code.	انضم إلى عالم مستضاف في Recompia على كمبيوتر. أدخل عنوان IPv4 للمضيف، ورمز غرفته في حالة Internet / Tailscale.
+Use the same Internet setting as the PC host. A room code is required when this is on.	استخدم إعداد الإنترنت نفسه الذي يستخدمه مضيف الكمبيوتر. يلزم رمز غرفة عند تفعيل هذا.
+Enter a host address, not an unspecified, broadcast or multicast address.	أدخل عنوان المضيف، لا عنوانًا غير محدد أو للبث أو للبث المتعدد.
+Enter an IPv4 address, optionally followed by :port (1-65535).	أدخل عنوان IPv4، ويمكن أن يتبعه :port (من 1 إلى 65535).
+Turn on Internet / Tailscale and enter the host's room code for this address.	فعّل Internet / Tailscale وأدخل رمز غرفة المضيف لهذا العنوان.
+Abort	إلغاء العملية
+Frame generation (LSFG)	توليد الإطارات (LSFG)
+Frame generation (Lossless Scaling, your own Lossless.dll)	توليد الإطارات (Lossless Scaling، ملف Lossless.dll الخاص بك)
+Frames per game frame	إطارات لكل إطار من اللعبة
+Lossless.dll not found (looked in Documents/Emulation/bios, Switch2, Download and the app's files)	لم يُعثر على Lossless.dll (بُحث في Documents/Emulation/bios وSwitch2 وDownload وملفات التطبيق)
+Lossless.dll: picked by hand	Lossless.dll: اختير يدويًا
+Lossless.dll: the copy picked earlier	Lossless.dll: النسخة التي اخترتها سابقًا
+Lower it automatically when the GPU is busy (from the next start)	خفضه تلقائيًا عندما ينشغل GPU (من التشغيل التالي)
+Motion estimation resolution (lower is faster)	دقة تقدير الحركة (الأقل أسرع)
+On or off is kept for this game. The other choices count for every game.	يُحفظ التفعيل أو الإيقاف لهذه اللعبة. بقية الخيارات تسري على كل الألعاب.
+Pause during movies, so cutscenes keep in step with their sound (from the next start)	إيقاف مؤقت أثناء المقاطع، لتبقى المشاهد متزامنة مع صوتها (من التشغيل التالي)
+Target frame rate	معدل الإطارات المستهدف
+Add game	إضافة لعبة
+Allow All files access	السماح بالوصول إلى جميع الملفات
+Automatic: the game follows the phone's rotation, portrait too	تلقائي: تتبع اللعبة تدوير الهاتف، حتى الوضع العمودي
+Build not finished	التجهيز لم يكتمل
+Build unfinished	تجهيز غير مكتمل
+Cannot use this NSP	تعذر استخدام ملف NSP هذا
+Cannot use this file	تعذر استخدام هذا الملف
+Continue preparing	متابعة التجهيز
+Delete the copy?	حذف النسخة؟
+From a backup; the current save is backed up first	من نسخة احتياطية؛ يُنسخ الحفظ الحالي احتياطيًا أولًا
+Game file gone	ملف اللعبة لم يعد موجودًا
+Games added	تمت إضافة الألعاب
+Hidden: a game with Resolution choices shows just those	مخفي: اللعبة التي لها خيارات دقة تعرضها وحدها
+Install unknown apps	تثبيت تطبيقات غير معروفة
+Landscape (fixed): the game window keeps one landscape side and never flips	أفقي (ثابت): تبقى نافذة اللعبة على جانب أفقي واحد ولا تنقلب
+Lossless.dll installed	تم تثبيت Lossless.dll
+No build	لا يوجد تجهيز
+No game added	لم تُضف أي لعبة
+No log yet.	لا يوجد سجل بعد.
+No pack for the Switch 2 Edition yet	لا توجد حزمة لـ Switch 2 Edition بعد
+No pack for this game	لا توجد حزمة لهذه اللعبة
+Not in this build	ليست في هذا التجهيز
+Only the list entry goes. Your dump, its pack and your saves	يُزال العنصر من القائمة فقط. نسختك وحزمتها وبيانات حفظك
+Pick a pack folder	اختر مجلد حزمة
+Pick pack folder	اختيار مجلد الحزمة
+Pick the pack folder (android-pack, with pack.tsv)	اختر مجلد الحزمة (android-pack، وفيه pack.tsv)
+Pick your dump folder (with base/, and updates/ if any)	اختر مجلد نسختك (فيه base/، وupdates/ إن وجد)
+Pick your game's .nup or .nsp file	اختر ملف لعبتك .nup أو .nsp
+Play without mods?	اللعب بدون تعديلات؟
+Lossless.dll is your own file; it is never part of the app. License: Settings › About.	Lossless.dll هو ملفك الخاص؛ وليس جزءًا من التطبيق أبدًا. الترخيص: الإعدادات › حول.
+Prepare shaders	تجهيز المظللات
+Ready · game code update paused	جاهزة · تحديث برمجة اللعبة متوقف مؤقتًا
+Ready · game code update waits	جاهزة · تحديث برمجة اللعبة في الانتظار
+Ready · shader update starting	جاهزة · يبدأ تحديث المظللات
+Ready · shader update waits for the other game's preparing	جاهزة · تحديث المظللات ينتظر تجهيز اللعبة الأخرى
+Ready · shaders need one update	جاهزة · المظللات تحتاج إلى تحديث واحد
+Ready · updating game code	جاهزة · جارٍ تحديث برمجة اللعبة
+Ready · updating shaders	جاهزة · جارٍ تحديث المظللات
+Reverse landscape (fixed): the game window keeps the other landscape side and never flips	أفقي معكوس (ثابت): تبقى نافذة اللعبة على الجانب الأفقي الآخر ولا تنقلب
+Shaders need one update	المظللات تحتاج إلى تحديث واحد
+Shaders needed	المظللات مطلوبة
+Shaders up to date: nothing to translate.	المظللات محدثة: لا شيء لترجمته.
+Showing the rows made for testing: Advanced resolution, Upscaler and Dynamic resolution	تظهر الأسطر المخصصة للاختبار: الدقة المتقدمة ورافع الدقة والدقة الديناميكية
+The pack cannot start this game	لا تستطيع الحزمة تشغيل هذه اللعبة
+The pack has no shaders for this app version.	ليس في الحزمة مظللات لإصدار التطبيق هذا.
+The pack is for another update of this game. Prepare again rewrites the game's code (a few minutes; shaders are kept).	الحزمة لتحديث آخر لهذه اللعبة. إعادة التجهيز تعيد كتابة برمجة اللعبة (بضع دقائق؛ تبقى المظللات).
+This app version needs new shaders. Prepare shaders translates them from your dump (the game's code is kept).	يحتاج إصدار التطبيق هذا إلى مظللات جديدة. «تجهيز المظللات» يترجمها من نسختك (تبقى برمجة اللعبة).
+This game has no build that fits, and these game files cannot be built from here. Pick a build on the game page under Folders.	ليس لهذه اللعبة تجهيز مناسب، ولا يمكن تجهيز ملفاتها هذه من هنا. اختر تجهيزًا من صفحة اللعبة تحت «المجلدات».
+This game has no pack that can be used yet.	ليس لهذه اللعبة حزمة صالحة للاستخدام بعد.
+This game has no pack that can be used. the game page › Folders picks one.	ليس لهذه اللعبة حزمة صالحة للاستخدام. صفحة اللعبة › المجلدات تختار واحدة.
+Translating %,d new shaders (the other %,d are reused; code is kept).	جارٍ ترجمة %,d من المظللات الجديدة (ويُعاد استخدام الـ %,d الأخرى؛ تبقى البرمجة).
+Turn ADB control on?	تفعيل التحكم عبر ADB؟
+Untested: it may not start or may crash. Play asks first.	لم يُختبر: قد لا تعمل أو قد تنهار. «العب» يسألك أولًا.
+While Home shows a game being prepared	أثناء عرض «الرئيسية» للعبة يجري تجهيزها
+Without them the game draws nothing.	بدونها لا ترسم اللعبة شيئًا.
+You're about to play with the system GPU driver. We recommend Turnip for better game compatibility and stability.	أنت على وشك اللعب بتعريف GPU الخاص بالنظام. ننصح بـ Turnip لتوافق وثبات أفضل في الألعاب.
+Spanish	الإسبانية
+Make the NSP with NSP Box, or use a .nup or a dump folder.	اصنع ملف NSP باستخدام NSP Box، أو استخدم ملف .nup أو مجلد نسخة.
+RomFS directory name out of bounds	اسم مجلد RomFS خارج الحدود
+RomFS file out of bounds	ملف RomFS خارج الحدود
+RomFS nested too deep	تداخل مجلدات RomFS عميق جدًا
+RomFS tables out of bounds	جداول RomFS خارج الحدود
+This NSP holds only DLC, no game. Add the game's own NSP (or .nup); the DLC is found beside it when they are in the same folder.	يحتوي ملف NSP هذا على DLC فقط، بلا لعبة. أضف ملف NSP (أو .nup) للعبة نفسها؛ يُعثر على DLC بجانبه إذا كانا في المجلد نفسه.
+This NSP is an update patch, not a complete game. NSP Box's game NSPs are complete (the update is already in them): use one of those.	ملف NSP هذا رقعة تحديث، لا لعبة كاملة. ملفات NSP للألعاب من NSP Box كاملة (التحديث فيها): استخدم أحدها.
+This NSP is incomplete or damaged (the file ends too early or its tables are wrong). Copy or download it again, and check the file's size.	ملف NSP هذا ناقص أو تالف (ينتهي مبكرًا أو جداوله خاطئة). انسخه أو نزله مجددًا، وتحقق من حجمه.
+This file is not an NSP (it has no NSP header), although its name ends in .nsp. It may be another kind of file, or a download that did not finish.	هذا الملف ليس NSP (لا يحمل ترويسة NSP)، رغم أن اسمه ينتهي بـ .nsp. قد يكون نوعًا آخر من الملفات، أو تنزيلًا لم يكتمل.
+This is not an NSP Box package: it has no content metadata. Only the plain NSPs that NSP Box writes are read.	هذه ليست حزمة من NSP Box: ليس فيها بيانات وصف المحتوى. تُقرأ فقط ملفات NSP العادية التي يكتبها NSP Box.
+Games of every console	ألعاب كل الأجهزة
+Looking for games…	جارٍ البحث عن ألعاب…
+It has no shaders for this app version yet. Build makes them.	ليس فيها مظللات لإصدار التطبيق هذا بعد. التجهيز يصنعها.
+Its shaders are from an earlier app version. The game plays with them until they are updated.	مظللاتها من إصدار أقدم للتطبيق. تعمل اللعبة بها حتى تُحدّث.
+Its shaders were made from another version of the app's list for this game. Build makes them again.	صُنعت مظللاتها من إصدار آخر من قائمة التطبيق لهذه اللعبة. التجهيز يصنعها من جديد.
+The guest Vulkan shader bank is outside the rewritten main.	بنك مظللات Vulkan للضيف خارج الملف الرئيسي المعاد كتابته.
+The rewritten main's guest Vulkan shader bank differs from the registered build.	بنك مظللات Vulkan للضيف في الملف الرئيسي المعاد كتابته يختلف عن التجهيز المسجل.
+This pack is not for the registered guest Vulkan build.	هذه الحزمة ليست لتجهيز Vulkan المسجل للضيف.
+This pack is not for the registered guest Vulkan shader build.	هذه الحزمة ليست لتجهيز مظللات Vulkan المسجل للضيف.
+Its shaders are of an older version: the game plays with them while the app updates them, as after an app update.	مظللاتها من إصدار أقدم: تعمل اللعبة بها بينما يحدثها التطبيق، كما بعد تحديث التطبيق.
+Pick the folder for the pack's .zip	اختر المجلد لملف .zip الخاص بالحزمة
+Custom (as the default)	مخصص (كالافتراضي)
+For every game without its own mapping, from its next start.	لكل لعبة ليس لها تعيين خاص، من تشغيلها التالي.
+Reset to default	استعادة الافتراضي
+Hold − and + only (half a second)	اضغط مطولًا على − و+ فقط (نصف ثانية)
+Home button only	زر الرئيسية فقط
+Home, or hold − and + (half a second)	الرئيسية، أو اضغط مطولًا على − و+ (نصف ثانية)
+That SD card or USB drive is not readable yet. Wait a moment, then pick the folder again.	لا يمكن قراءة بطاقة SD أو قرص USB هذا بعد. انتظر لحظة، ثم اختر المجلد مجددًا.
+That folder is not on the phone's storage (a cloud provider, say). Pick one on the phone or its SD card.	هذا المجلد ليس في تخزين الهاتف (في خدمة سحابية مثلًا). اختر مجلدًا على الهاتف أو بطاقة SD.
+The file picker gave no name for that file. Pick it from the phone's storage.	لم يعطِ منتقي الملفات اسمًا لهذا الملف. اختره من تخزين الهاتف.
+Experimental for this game. Changing the frame rate may change game speed or cause bugs.	تجريبي لهذه اللعبة. قد يغير تعديل معدل الإطارات سرعة اللعبة أو يسبب أخطاء.
+Fit (keep aspect)	ملاءمة (مع حفظ النسبة)
+Held at 30 fps while the phone is hot; the chosen rate comes back 30 s after it has cooled.	مثبت على 30 إطارًا ما دام الهاتف ساخنًا؛ يعود المعدل المختار بعد 30 ث من أن يبرد.
+Off: the game drops to 30 fps when it cannot keep 60, as on the console. On: the game always runs its 60 fps mode and the app does not hold frames, so it never drops to 30; the frame rate is less even and the game runs a little slower while under 60. Only with the 60 fps cap	متوقف: تنزل اللعبة إلى 30 إطارًا عندما لا تستطيع الحفاظ على 60، كما على الجهاز. مفعل: تعمل اللعبة دائمًا بوضع 60 إطارًا ولا يعلق التطبيق الإطارات، فلا تنزل إلى 30 أبدًا؛ يكون معدل الإطارات أقل انتظامًا وتعمل اللعبة أبطأ قليلًا تحت 60. مع حد 60 إطارًا فقط
+Original (the game's own size)	الأصلي (حجم اللعبة)
+Reverse landscape (fixed)	أفقي معكوس (ثابت)
+Stretch to screen	تمديد ليملأ الشاشة
+Zoom to fill (nothing stretched; the in-game panel's Picture › Zoom sets how far: 100 % no bars, the edges cut)	تكبير للملء (لا تمديد؛ «الصورة › التكبير» في لوحة اللعبة يحدد المقدار: 100 % بلا أشرطة، مع قص الحواف)
+Check Settings › Updates for a newer version, or share the build log with a bug report.	ابحث عن إصدار أحدث في الإعدادات › التحديثات، أو شارك سجل التجهيز مع تقرير خطأ.
+If Android reported low memory, close other apps before retrying. If it stops again, share the build log with a bug report.	إذا أبلغ Android عن نقص في الذاكرة، فأغلق التطبيقات الأخرى قبل إعادة المحاولة. إذا توقف مجددًا، فشارك سجل التجهيز مع تقرير خطأ.
+It has not been tested this way. Your game files and saves are not changed.	لم تُختبر بهذه الطريقة. لا تتغير ملفات لعبتك ولا بيانات الحفظ.
+Keeping the shaders made before	الاحتفاظ بالمظللات المصنوعة سابقًا
+Killed	أُنهيت
+Not built yet. Tap Prepare to build it from your game files.	لم تُجهز بعد. المس «تجهيز» لتجهيزها من ملفات لعبتك.
+Retry. If it stops again, share the build log with a bug report.	أعد المحاولة. إذا توقف مجددًا، فشارك سجل التجهيز مع تقرير خطأ.
+The build was not finished. Tap Continue preparing to go on from where it stopped.	لم يكتمل التجهيز. المس «متابعة التجهيز» للمتابعة من حيث توقف.
+The game's build cannot be read. Tap Prepare to build it again.	تعذرت قراءة تجهيز اللعبة. المس «تجهيز» لتجهيزها من جديد.
+The game's build was left unfinished. Tap Prepare to finish it. It takes a few minutes, and the shaders are kept.	تُرك تجهيز اللعبة دون إكمال. المس «تجهيز» لإكماله. يستغرق بضع دقائق، وتبقى المظللات.
+Fill: not available for this game yet	ملء: غير متوفر لهذه اللعبة بعد
+Fill: not available for this version of the game yet	ملء: غير متوفر لهذا الإصدار من اللعبة بعد
+Nintendo Switch 2 Edition upgrade, then add the new game files.	ترقية Nintendo Switch 2 Edition، ثم أضف ملفات اللعبة الجديدة.
+Cannot switch game	تعذر تبديل اللعبة
+Not supported yet	غير مدعومة بعد
+The game is no longer on Home.	لم تعد اللعبة في «الرئيسية».
+{} (game {})	{} (لعبة {})
+This game of {} is not supported by this app yet, so it cannot be played for now. The collection's other games can still be played.	لعبة {} هذه غير مدعومة في هذا التطبيق بعد، لذا لا يمكن لعبها الآن. ما زال بإمكانك لعب ألعاب المجموعة الأخرى.
+Your game files of {} do not include {}. Add the full game with its update, then prepare it again.	ملفات لعبتك من {} لا تتضمن {}. أضف اللعبة الكاملة مع تحديثها، ثم جهزها مجددًا.
+{} is not ready yet in this collection. On Home, hold {}'s cover, then Build › Prepare again: the app prepares the collection's games one after another.	{} ليست جاهزة بعد في هذه المجموعة. في «الرئيسية»، اضغط مطولًا على غلاف {}، ثم تجهيز › إعادة التجهيز: يجهز التطبيق ألعاب المجموعة واحدة تلو الأخرى.
+{} has code mods on and their build is not ready. Open the game's page to prepare it or turn the mods off.	{} فيها تعديلات برمجية مفعلة وتجهيزها غير جاهز. افتح صفحة اللعبة لتجهيزها أو أوقف التعديلات.
+Android 13 or newer: games need it (the app itself runs on Android 12)	Android 13 أو أحدث: تحتاج إليه الألعاب (التطبيق نفسه يعمل على Android 12)
+Vulkan 1.3 GPU driver: the graphics replay is written for Vulkan 1.3	تعريف GPU يدعم Vulkan 1.3: إعادة تنفيذ الرسوميات مكتوبة لـ Vulkan 1.3
+Vulkan 1.3 loader: the graphics replay is written for Vulkan 1.3	محمل Vulkan 1.3: إعادة تنفيذ الرسوميات مكتوبة لـ Vulkan 1.3
+Battery use is Restricted: Android may stop the app in the background.	استخدام البطارية «مقيد»: قد يوقف Android التطبيق في الخلفية.
+Its own GPU driver	تعريف GPU الخاص بها
+The app is in Android's restricted standby group: it may be stopped in the background.	التطبيق ضمن مجموعة الاستعداد المقيدة في Android: قد يوقَف في الخلفية.
+Loading picture…	جارٍ تحميل الصورة…
+Picture from the release notes	صورة من ملاحظات الإصدار
