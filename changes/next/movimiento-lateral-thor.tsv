@@ -1,0 +1,9 @@
+games	-
+area	controles
+kind	nuevo
+status	en prueba
+tier	todas
+es	Nuevo en Ajustes, Avanzado: Reconstruir el movimiento lateral, apagado al inicio. Es para portátiles como la AYN Thor si al apuntar moviendo la consola la mira sube y baja pero casi no va hacia los lados. Hay que sostenerla inclinada hacia arriba.
+pt	Novo em Configurações, Avançado: Reconstruir o movimento lateral, desligado no início. É para portáteis como o AYN Thor quando, ao mirar movendo o console, a mira sobe e desce mas quase não vai para os lados. É preciso segurá-lo inclinado para cima.
+en	New in Settings, Advanced: Rebuild sideways motion, off at first. It is for handhelds such as the AYN Thor when aiming by moving the console goes up and down but hardly to the side. Hold it tilted up.
+source	Peanuts Native #1287 (GPL-3.0-or-later); its author tried it on a Thor, we have not tried it

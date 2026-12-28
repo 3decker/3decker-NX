@@ -38,5 +38,23 @@ class PadOrderJvm(unittest.TestCase):
             self.assertEqual(r.stdout.strip(), 'ok')
 
 
+class PadSibling(unittest.TestCase):
+    """A controller's motion sensors on a device of their own beside it (AYN handhelds): PadSibling.java, the same file for Switch 1 and Switch 2 games"""
+    def test_wiring(self):
+        two = [REPO / a / 'app/src/main/java/dev/nxnative/android' for a in ('android', 's2/android')]
+        self.assertEqual(*((d / 'PadSibling.java').read_text(encoding='utf-8') for d in two))
+        for d in two:
+            self.assertIn('padMotion.added(id)', (d / 'GameActivity.java').read_text(encoding='utf-8'))
+            self.assertIn('PadSibling.of(pad.getName(), names)', (d / 'PadMotion.java').read_text(encoding='utf-8'))
+
+    @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
+    def test_jvm(self):
+        with tempfile.TemporaryDirectory() as d:
+            c = javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d, str(SRC.with_name('PadSibling.java')), str(TEST.with_name('PadSiblingJvmTest.java'))], capture_output=True, text=True)
+            self.assertEqual(c.returncode, 0, c.stderr)
+            r = javarun.run(['java', '-cp', d, 'dev.nxnative.android.PadSiblingJvmTest'], capture_output=True, text=True)
+            self.assertEqual(r.stdout.strip(), 'ok', r.stderr)
+
+
 if __name__ == '__main__':
     unittest.main()

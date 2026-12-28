@@ -256,6 +256,11 @@ public final class PeanutsPrefs {
     public static boolean wiiuPad(Context c) { return of(c).getBoolean("wiiu_pad_screen", false); }
     public static void wiiuPad(Context c, boolean on) { of(c).edit().putBoolean("wiiu_pad_screen", on).apply(); }
 
+    /** 3DECKER-NX: Settings › Screens › Smoother second screen (PagePace): a companion's page is looked at 60 times a second, not 30. Off by default: more work for the
+     *  phone, and only companions made for 60 look different. From the next game start */
+    public static boolean pageSmooth(Context c) { return of(c).getBoolean("page_smooth", false); }
+    public static void pageSmooth(Context c, boolean on) { of(c).edit().putBoolean("page_smooth", on).apply(); }
+
     /** 3DECKER-NX: Settings › Screens › Rest the second screen (GuardCover, IdleGuard), on by default: a companion or the game's cover on the device's second screen
      *  goes black after 5 minutes without a change or a touch, and a page that moves with the game dims after 15 minutes without a touch */
     public static boolean screenRest(Context c) { return of(c).getBoolean("screen_rest", true); }

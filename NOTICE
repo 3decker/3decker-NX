@@ -25,6 +25,11 @@ A 60 Hz match for a game whose second screen draws a live page (RunningDisplayPo
 The lower screen of Switch 2 games on handhelds other than the AYN Thor (s2 ThorLowerScreen.java, S2Hooks.java, their test) after asterwake #76 (ranger-blue), GPL-3.0
 The Nintendo DS's lower screen on the second display (NdsSecond.java, NdsTwo.java): the idea of melonDS Android (Rafael Caetano), GPL-3.0, no code of it
 The Wii U GamePad on the second screen (WiiUPad.java): the idea of WatermelonU (SapphireRhodonite), MPL-2.0, no code of it
+A companion's page black until its first frame (CompanionPage.java) from peanuts-native's open pull request #3915 and its window over the whole display (CompanionPresentation.java) from #3038 (gabrie), GPL-3.0-or-later
+The companion runtime's undo of a stop whose write failed (dm/peanuts/rt/shim/shim.cpp) and two page-transition fixes (mod_pages.cpp, mod_redraw.cpp): peanuts-native's open pull requests #3527 and #3529, the latter after Eden Duo a58fadaa8a and 57a1365da2, GPL-3.0-or-later
+A controller's motion sensors on a device of their own (PadSibling.java, PadMotion.java, for Switch 1 and 2 games): peanuts-native issue #1516 and the idea of the fork by Tangado-Haid, GPL-3.0
+The buttons on the second screen for one-screen consoles (RetroPanel.java): the idea of PPSSPP Duo (GPL-2.0-or-later) and retro-ds (iosue-iulianus, GPL-3.0), no code of them
+Rebuild sideways motion (DM_MOTION_YAW_FILL: input_map.c, input_android.c, their test, for Switch 1 and 2 games) from peanuts-native's open pull request #1287, GPL-3.0-or-later
 The second screen's rest for OLED panels (IdleGuard.java, GuardCover.java, their test): the idea of peanuts-native's open pull request #3339 (GeigeeTech), GPL-3.0-or-later
 Unreal shader archives no longer held twice while a game is prepared (dm/gfx/tools/shader_split.py LastShaders, ue_archive, ue_shaders; dm/tools/tests/test_split_ue_memory.py) from peanuts-native #4025 (thehobbit85, davdxpx), GPL-3.0
 OpenGL games (dm/gfx/vk_android/vka_glwin.inc, vka_glsl_fix.h, vka_gl150.h, vka_glattr.h) after peanuts-native's open pull requests #995 (frankzzz), #1204, #3147, #3148 (Filip722) and #3154

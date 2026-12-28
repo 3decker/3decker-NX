@@ -34,6 +34,9 @@ class Keys(unittest.TestCase):
     def test_place_jvm(self):
         self.jvm('ScreenPlace')
 
+    def test_page_pace_jvm(self):
+        self.jvm('PagePace')
+
     def test_turn_jvm(self):
         self.jvm('ScreenTurn')   # a second display that takes one window at a time (Android 17)
 

@@ -746,6 +746,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             env.addAll(options);
         }
         Lsfg.env(this, env, npu.mlfg ? null : npu.motion ? motionDll : Lsfg.find(this));   // frame generation: the user's Lossless.dll and the settings
+        PictureFx.env(this, id, env);   // 3DECKER-NX: Picture touch-ups and Distant textures: no line when off
         GameUpscaler.env(this, id, env);   // the Upscaler (Game settings, the in-game panel): the game's own upscaler and the present's scaling
         if (Prefs.drsGame(id)) { int[] drs = Prefs.DRS[Prefs.drs(this, id)]; env.add("DM_DRS=" + drs[0] + "," + drs[1]); }   // dynamic resolution range (Prefs.DRS)
         if (Prefs.fpsLocker(this, id)) env.add("DM_FPSLOCKER=1");
@@ -2155,6 +2156,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         InputDevice d = InputDevice.getDevice(id);
         if (order != null && gamepadLike(d)) order.connected(pad(d));
         deviceAxes.remove(id);
+        if (padMotion != null) padMotion.added(id);   // 3DECKER-NX: a controller's sensors on a device of their own
     }
     @Override public void onInputDeviceRemoved(int id) {
         if (duo != null) duo.gone(id);

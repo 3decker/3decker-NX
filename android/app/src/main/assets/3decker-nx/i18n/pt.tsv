@@ -6371,3 +6371,47 @@ Libraries in PPSSPP	Bibliotecas do PPSSPP
 PSP games play inside the app, with on-screen buttons and a stick or a controller. They are experimental: we have not tested them on a phone yet.\n\nIt reads games as .iso, .cso, .chd and .pbp, not inside a .zip. A PlayStation game in a .pbp goes in PlayStation's folder.\n\nNo BIOS and no file from the console is needed.\n\nGames save by themselves in the app's psp/saves folder, as on the console's memory stick; the game's menu (the ≡ button or Back) saves and loads a state.\n\nIf a game runs slowly, try Frame skip in its menu. Online and console-to-console play are not there.\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them.\n\nOn the next screen, tap Add games folder and pick the folder with your games.	Os jogos de PSP rodam no app, com botões e alavanca na tela ou com um controle. São experimentais: ainda não os testamos em um celular.\n\nLê jogos em .iso, .cso, .chd e .pbp, sem compactar em .zip. Um jogo de PlayStation em .pbp vai na pasta de PlayStation.\n\nNão precisa de BIOS nem de nenhum arquivo do console.\n\nOs jogos salvam sozinhos na pasta psp/saves do app, como no cartão de memória do console; o menu do jogo (o botão ≡ ou Voltar) salva e carrega um estado.\n\nSe um jogo ficar lento, tente Pular quadros no menu dele. O jogo online e entre consoles não está disponível.\n\nOs jogos têm que ser cópias (dumps) de jogos que você tem. O app não traz nem baixa jogos.\n\nNa próxima tela, toque em Adicionar pasta de jogos e escolha a pasta onde estão os seus jogos.
 libkirk (in PPSSPP)	libkirk (no PPSSPP)
 The PSP's cipher chip, written anew. xBRZ and aemu_postoffice, also in PPSSPP, are under the GPL too	O chip de cifragem do PSP, escrito do zero. xBRZ e aemu_postoffice, também no PPSSPP, também estão sob a GPL
+Picture touch-ups	Retoques de imagem
+Picture touch-ups · {}	Retoques de imagem · {}
+Touch-ups for this game	Retoques deste jogo
+Distant textures	Texturas distantes
+Sharpness, colors, dark areas, color blindness, smoother edges and color bands. Off by default; each one on uses a little of the graphics chip.	Nitidez, cores, áreas escuras, daltonismo, bordas mais suaves e faixas de cor. Desligado por padrão; cada um que você ligar usa um pouco do chip gráfico.
+Keeps the ground and walls sharp further away. Uses a little more of the graphics chip, more noticeable on weak phones. From the next start.	Mantém o chão e as paredes nítidos ao longe. Usa um pouco mais do chip gráfico, e se nota mais nos celulares simples. A partir da próxima vez que iniciar.
+This game draws with its own engine: this does nothing in it.	Este jogo desenha com o próprio motor: isto não faz nada nele.
+Low	Baixo
+Medium	Médio
+High	Alto
+As they are	Como são
+Vivid	Vivas
+Very vivid	Muito vivas
+Darker	Mais escuras
+Brighter	Mais claras
+Much brighter	Muito mais claras
+Red (protan)	Vermelho (protan)
+Green (deutan)	Verde (deutan)
+Blue (tritan)	Azul (tritan)
+Sharper (4x)	Mais nítidas (4x)
+Much sharper (8x)	Muito mais nítidas (8x)
+The sharpest (16x)	As mais nítidas (16x)
+The sharpest and crisper (may shimmer)	As mais nítidas e marcadas (podem piscar)
+Makes a soft picture crisper, with any upscaler.	Deixa mais nítida uma imagem borrada, com qualquer upscaler.
+Dark areas	Áreas escuras
+Help for color blindness	Ajuda para daltonismo
+Changes the colors you cannot tell apart into ones you can. Try the three and keep the one that works for you.	Troca as cores que você não distingue por outras que distingue. Teste as três e fique com a que servir para você.
+Smooth jagged edges	Suavizar bordas serrilhadas
+Smooth color bands	Suavizar faixas de cor
+Smooth jagged edges softens stair steps, and small letters a little. Smooth color bands hides the stripes in skies and fog.	Suavizar bordas tira os degraus e amacia um pouco as letras pequenas. Suavizar faixas esconde as listras em céus e neblina.
+All off costs nothing. If a game loses speed, turn off the smoothing first. Screenshots keep the game's own picture.	Tudo desligado não custa nada. Se um jogo perder velocidade, desligue primeiro as suavizações. As capturas guardam a imagem do jogo sem retoques.
+Changes the finished picture: sharpness, colors, dark areas, help for color blindness, smoother edges and color bands. A game can have its own, and the quick menu changes it live.	Muda a imagem já pronta: nitidez, cores, áreas escuras, ajuda para daltonismo, bordas mais suaves e faixas de cor. Um jogo pode ter os seus e o menu rápido muda na hora.
+Keeps the ground and walls sharp further away, where games blur them to save work. On a weak phone it can cost some speed.	Mantém nítidos o chão e as paredes ao longe, onde os jogos os borram para poupar trabalho. Em um celular simples pode custar um pouco de velocidade.
+As the game has them	Como vêm no jogo
+To touch the second screen, choose Wii U GamePad as the type of controller 1 in the input settings.	Para tocar a segunda tela, escolha Wii U GamePad como tipo do controle 1 nas configurações de controles.
+Smoother second screen	Segunda tela mais fluida
+Companions move at up to 60 frames a second instead of 30. Being tested: it uses more battery and can slow the game.	Os companheiros se movem a até 60 quadros por segundo em vez de 30. Em teste: gasta mais bateria e pode deixar o jogo mais lento.
+A companion's page moves at up to 60 frames a second instead of 30. Only companions made for 60 look different; the others stay the same. It gives the phone more work, so a heavy game can run slower. From the next game start.	A página de um companheiro se move a até 60 quadros por segundo em vez de 30. Só os companheiros feitos para 60 ficam diferentes; os outros continuam iguais. Dá mais trabalho ao celular, então um jogo pesado pode ficar mais lento. A partir do próximo início do jogo.
+Buttons on the second screen	Botões na segunda tela
+Hide the buttons on the second screen	Ocultar os botões da segunda tela
+Rebuild sideways motion	Reconstruir o movimento lateral
+Try this if motion aim hardly moves to the side though up and down works (a gyroscope without that axis, as an AYN Thor's).	Tente se, ao mirar com movimento, quase não se move para os lados, mas para cima e para baixo sim (um giroscópio sem esse eixo, como o de um AYN Thor).
+A roll of the handheld then moves the aim too. Hold it tilted up, not flat.	Então inclinar o portátil de lado também move a mira. Segure-o inclinado para cima, não deitado.
+Off: the gyroscope reports every turn	Desligado: o giroscópio informa todos os giros

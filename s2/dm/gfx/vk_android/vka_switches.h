@@ -71,6 +71,7 @@
     X(DM_VK_AFF_ALL,             0, live, perf, "", 0, "=<mask>: sets the CPU affinity of every thread of the process to that CPU bit mask when the value changes...") \
     X(DM_VK_AFF_REPLAY,          0, live, perf, "", 0, "=<mask>: sets the replay worker thread's CPU affinity to that CPU bit mask when the value changes") \
     X(DM_VK_AHEAD_GROUP,         1, live, tex, "", 0, "1: hint up to eight pending samples under pressure (1 MiB outstanding), 2: measure the same group without early hints") \
+    X(DM_VK_ANISO,                 0, restart, tex, "", 0, "=<2..16>: the least anisotropic filtering of the samplers that filter linearly across mip levels (vka_sampboost.h)") \
     X(DM_VK_ATLAS_OBSERVE,       0, restart, tex, "", 0, "1: observe reuse of pool-named CPU images at area loads for up to 120 seconds (no cache changes)") \
     X(DM_VK_BANDS,               1, live, tex, "", 0, "0: a tracked block-linear 2D texture whose storage the CPU wrote is re-uploaded whole instead of only the...") \
     X(DM_VK_BAR_KEEP,            1, live, sync, "", 0, "1: a game barrier inside an open draw pass is taken inside the pass when no draw of the pass wrote memory...") \
@@ -159,6 +160,7 @@
     X(DM_VK_FG,                  VKS_AT_USE, env, host, "", 0, "(read outside vk_android) not read as a switch: a prefix in the Vulkan replayer's list of the live run's settings it does not take from...") \
     X(DM_VK_FG_OWNFMT,           1, live, present, "", 0, "0: makes frame generation blit a window texture that shares its image with another format in the image's...") \
     X(DM_VK_FG_REFRESH_CAP,      1, live, present, "", 0, "frame generation makes no more images per game frame than the panel's refreshes in the game's period (display...") \
+    X(DM_VK_FINISH,                VKS_AT_USE, live, present, "", 0, "the picture touch-ups: sharpening,vibrance,gamma,colour blindness,smooth bands,smooth edges (vka_present_finish.inc)") \
     X(DM_VK_FIRST_EDGES_AFTER_UPLOAD, 0, restart, tex, "", 0, "1: hash edges after the first tracked compressed texture upload") \
     X(DM_VK_FOUT_COMPS,          1, live, shader, "", 0, "0: pixel shaders' colour outputs write every component of their targets, as before, instead of only the...") \
     X(DM_VK_FOUT_RETYPE,         1, live, draw, "", 0, "=0: a pixel shader's float output into a UINT / SINT attachment is not retyped (vka_spv_fout_retype); that...") \
@@ -287,6 +289,7 @@
     X(DM_VK_LAYER_DROP,          VKS_AT_USE, restart, shader, "", 0, "=<n>: a test of the shader layer: the prepared library is taken to lack the shaders whose key mod 1000 is...") \
     X(DM_VK_LC_GLOBAL,           1, restart, pso, "", 0, "the recording thread's address lookup cache lives in a global the first recording thread owns, not in TLS (a...") \
     X(DM_VK_LEVEL_SHARE,         1, live, tex, "", 0, "0: gives a texture over mip levels of another texture's storage an image of its own instead of those levels...") \
+    X(DM_VK_LOD_BIAS,              0, restart, tex, "", 0, "=<-2..0>: added to the mip bias of the samplers DM_VK_ANISO covers") \
     X(DM_VK_LOG,                 VKS_AT_USE, env, host, "", 0, "(read outside vk_android) =1: logs Vulkan object creation in the Vulkan-on-Metal layer") \
     X(DM_VK_LOOP_GUARD,          1, restart, shader, "", 0, "1: the compute shaders named for a game leave their loops after a number of turns; 0: none; 2: every compute shader") \
     X(DM_VK_LOW_RAM,             -1, restart, mem, "", 0, "0 / 1: the profile's low-RAM keys (low_ram_place_part_mb, low_ram_img_cache_max_mb, low_ram_app_pool_mb,...") \

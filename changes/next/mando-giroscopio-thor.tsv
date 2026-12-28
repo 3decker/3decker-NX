@@ -1,0 +1,9 @@
+games	-
+area	controles
+kind	arreglo
+status	en prueba
+tier	todas
+es	En portátiles AYN como la Thor, el giroscopio de un control de PS4 o PS5 conectado debería funcionar en los juegos de Switch: el sistema lo escondía y se usaba el de la portátil.
+pt	Em portáteis AYN como o Thor, o giroscópio de um controle de PS4 ou PS5 conectado deve funcionar nos jogos de Switch: o sistema o escondia e era usado o do portátil.
+en	On AYN handhelds such as the Thor, the gyroscope of a connected PS4 or PS5 controller should work in Switch games: the system hid it, and the handheld's own was used.
+source	Peanuts Native issue #1516 and the fork by Tangado-Haid (GPL-3.0); not tried on a phone yet

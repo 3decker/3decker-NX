@@ -180,6 +180,9 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_rcgpu
 # PEANUTS: sampler chosen by the view format
 	$(B)/t_android_sampfilter
+# 3DECKER-NX: the picture touch-ups and finer textures
+	$(B)/t_android_finish
+	$(B)/t_android_sampboost
 # PEANUTS: bounded draw ranges
 	$(B)/t_android_draw_range
 # PEANUTS: the stages a BindProgram record replaces (a program with no vertex shader leaves the vertex stage bound)
@@ -937,6 +940,12 @@ android-rcgpu-vk: $(B)/t_android_rcgpu_vk
 # PEANUTS: a direct sampler must fit the sampled image view's filter features
 run: $(B)/t_android_sampfilter
 $(B)/t_android_sampfilter: t_android_sampfilter.c $(VKA)/vka_sampfilter.h ../../gfx/nvn/nvn_obj.h ../../gfx/nvn/include/nvn.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I../../gfx/nvn/include -o $@ $<
+# 3DECKER-NX: the picture touch-ups' numbers and the samplers finer textures change
+run: $(B)/t_android_finish $(B)/t_android_sampboost
+$(B)/t_android_finish: t_android_finish.c $(VKA)/vka_finish.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -o $@ $<
+$(B)/t_android_sampboost: t_android_sampboost.c $(VKA)/vka_sampboost.h ../../gfx/nvn/nvn_obj.h ../../gfx/nvn/include/nvn.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I../../gfx/nvn/include -o $@ $<
 # PEANUTS: bounded draw ranges
 run: $(B)/t_android_draw_range

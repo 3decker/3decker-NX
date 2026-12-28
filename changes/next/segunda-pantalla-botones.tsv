@@ -1,0 +1,9 @@
+games	-
+area	consolas
+kind	nuevo
+status	en prueba
+tier	todas
+es	En portátiles de dos pantallas, los juegos de Game Boy, NES, Super Nintendo, Sega, PlayStation, PSP y Nintendo 64 pueden mostrar botones grandes en la segunda pantalla: guardar estado, cargar estado, avance rápido y menú, con la hora y la batería. Se activa en el menú de pausa: Botones en la segunda pantalla.
+pt	Em portáteis de duas telas, os jogos de Game Boy, NES, Super Nintendo, Sega, PlayStation, PSP e Nintendo 64 podem mostrar botões grandes na segunda tela: salvar estado, carregar estado, avanço rápido e menu, com a hora e a bateria. Ative no menu de pausa: Botões na segunda tela.
+en	On two-screen handhelds, Game Boy, NES, Super Nintendo, Sega, PlayStation, PSP and Nintendo 64 games can show big buttons on the second screen: save state, load state, fast forward and menu, with the time and the battery. Turn it on in the pause menu: Buttons on the second screen.
+source	the idea of PPSSPP Duo and retro-ds (GPL); not tried on a phone yet
