@@ -94,7 +94,7 @@ public final class GlassSwitch {
                 Rect b = getBounds(), tb = t == null ? null : t.getBounds();
                 if (tb != null && b.width() > tb.width() && !tb.isEmpty()) return Math.max(0f, Math.min(1f, (tb.left - b.left) / (float) (b.width() - tb.width())));
             }
-            return v instanceof CompoundButton && ((CompoundButton) v).isChecked() ? 1f : 0f;
+            return v instanceof CompoundButton && ((CompoundButton) v).isChecked() != Rtl.on(v) ? 1f : 0f;
         }
 
         @Override public void draw(Canvas c) {
@@ -119,7 +119,8 @@ public final class GlassSwitch {
             float cx = b.exactCenterX(), cy = b.exactCenterY();
             float tw = Math.min(b.width(), TRACK_W * d), th = TRACK_H * d;
             r.set(cx - tw / 2, cy - th / 2, cx + tw / 2, cy + th / 2);
-            float on = Math.max(0f, Math.min(1f, pos));
+            float on = Math.max(0f, Math.min(1f, pos));   // pos is the thumb's place from the left; a page from the right has On there
+            if (Rtl.on(v)) on = 1f - on;
             int text = ctx.getColor(R.color.bn_text), leaf = ctx.getColor(R.color.bn_leaf);
             int off = (text & 0x00FFFFFF) | (0x38 << 24);
             fill.setShader(null);

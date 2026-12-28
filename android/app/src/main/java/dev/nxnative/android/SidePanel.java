@@ -81,7 +81,7 @@ final class SidePanel extends FrameLayout {
         box.setPadding(p, p, p, p);
         scroll = new ScrollView(a);
         scroll.addView(box);
-        LinearLayout sh = new LinearLayout(a);   // the tab bar fixed at the top, the tab's rows scrolling under it
+        LinearLayout sh = dev.peanuts.ui.Rtl.panel(new LinearLayout(a));   // the tab bar fixed at the top, the tab's rows scrolling under it
         sh.setOrientation(LinearLayout.VERTICAL);
         sh.setBackgroundColor(0xF0202124);
         tabs = new LinearLayout(a);
@@ -192,7 +192,7 @@ final class SidePanel extends FrameLayout {
         if (dir == PadPanel.LEFT || dir == PadPanel.RIGHT) {
             int code = dir == PadPanel.LEFT ? KeyEvent.KEYCODE_DPAD_LEFT : KeyEvent.KEYCODE_DPAD_RIGHT;
             if (f instanceof SeekBar) { f.onKeyDown(code, new KeyEvent(KeyEvent.ACTION_DOWN, code)); return; }   // its own step, as the user's change (keyProgressIncrement)
-            if (f instanceof RadioButton && f.getParent() instanceof RadioGroup && stepRadio((RadioGroup) f.getParent(), f, dir == PadPanel.RIGHT ? 1 : -1)) return;
+            if (f instanceof RadioButton && f.getParent() instanceof RadioGroup && stepRadio((RadioGroup) f.getParent(), f, (dir == PadPanel.RIGHT ? 1 : -1) * dev.peanuts.ui.Rtl.sign(f))) return;
         }
         int fd = dir == PadPanel.UP ? View.FOCUS_UP : dir == PadPanel.DOWN ? View.FOCUS_DOWN : dir == PadPanel.LEFT ? View.FOCUS_LEFT : View.FOCUS_RIGHT;
         View n = f.focusSearch(fd);

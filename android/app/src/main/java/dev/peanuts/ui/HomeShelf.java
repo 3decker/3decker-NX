@@ -143,7 +143,7 @@ final class HomeShelf extends ViewGroup implements FocusGlide.Part {
     }
 
     @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
-        int left = carousel ? (getWidth() - big) / 2 : 0;
+        int left = carousel ? (getWidth() - big) / 2 : Rtl.on(this) ? getWidth() - big : 0;
         for (View v : covers) v.layout(left, 0, left + big, big);
         place();
     }
@@ -153,6 +153,7 @@ final class HomeShelf extends ViewGroup implements FocusGlide.Part {
         int w = getWidth();
         if (w == 0 || big == 0) return;
         getLocationInWindow(at);
+        boolean rtl = Rtl.on(this);   // 3DECKER-NX: from the right, the first game at the right and the next ones to its left
         float screenLeft = -at[0], screenRight = screenLeft + getRootView().getWidth();
         for (int i = 0; i < covers.size(); i++) {
             View v = covers.get(i);
@@ -160,12 +161,12 @@ final class HomeShelf extends ViewGroup implements FocusGlide.Part {
             float x0;
             if (carousel) {
                 v.setPivotX(big / 2f); v.setPivotY(big / 2f);
-                v.setTranslationX(HomeViews.carouselX(d, big, small, gap));
+                v.setTranslationX(Rtl.sign(this) * HomeViews.carouselX(d, big, small, gap));
                 x0 = (w - big) / 2f + v.getTranslationX() + (big - s) / 2f;
             } else {
-                v.setPivotX(0); v.setPivotY(big);
-                v.setTranslationX(HomeViews.rowX(d, big, small, gap));
-                x0 = v.getTranslationX();
+                v.setPivotX(rtl ? big : 0); v.setPivotY(big);
+                v.setTranslationX(Rtl.sign(this) * HomeViews.rowX(d, big, small, gap));
+                x0 = rtl ? w - s + v.getTranslationX() : v.getTranslationX();
             }
             v.setScaleX(k); v.setScaleY(k);
             if (!carousel) v.setAlpha(d < 0 ? Math.max(0f, 1f + d) : 1f);   // Row: the ones before the chosen one fade as they leave at the left
@@ -219,7 +220,7 @@ final class HomeShelf extends ViewGroup implements FocusGlide.Part {
     // ---- Keys ----
 
     @Override public boolean onKeyDown(int code, KeyEvent e) {
-        switch (code) {
+        switch (Rtl.key(this, code)) {
             case KeyEvent.KEYCODE_DPAD_LEFT:
                 if (sel > 0) { Motion.held(e.getRepeatCount() > 0); choose(sel - 1, true, true); }
                 return true;   // the strip has ends: no wrap, and the focus stays
@@ -281,7 +282,7 @@ final class HomeShelf extends ViewGroup implements FocusGlide.Part {
                 }
                 if (!dragging && Math.abs(dy) > slop) { pressed = false; removeCallbacks(longPress); }
                 if (dragging) {
-                    float p = downPos - dx / step(), last = covers.size() - 1;
+                    float p = downPos - Rtl.sign(this) * dx / step(), last = covers.size() - 1;
                     if (p < 0) p = p / 3f;   // past an end the strip gives a little, then less
                     else if (p > last) p = last + (p - last) / 3f;
                     pos = p;
@@ -296,7 +297,7 @@ final class HomeShelf extends ViewGroup implements FocusGlide.Part {
                 if (dragging) {
                     tracker.computeCurrentVelocity(1000);
                     float vx = tracker.getXVelocity();
-                    float v = Math.abs(vx) < minFling ? 0 : -vx / step();
+                    float v = Math.abs(vx) < minFling ? 0 : -Rtl.sign(this) * vx / step();
                     finishDrag(HomeViews.settle(pos, v, covers.size()));
                     return true;
                 }

@@ -113,7 +113,7 @@ final class WebApplet {
         FrameLayout root = a.rootView(); if (root == null) return;
         ViewGroup old = (ViewGroup) w.getParent(); if (old != null) old.removeView(w);
         int at = a.panelView() != null ? root.indexOfChild(a.panelView()) : -1;   // under the in-game panel, over the on-screen controls
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(1, 1, Gravity.TOP | Gravity.START);   // fit: the picture's place and size
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(1, 1, Gravity.TOP | Gravity.LEFT);   // fit: the picture's place and size
         if (at >= 0) root.addView(w, at, lp); else root.addView(w, lp);
         fit(a, w);
         root.post(() -> { Page p = page; if (p != null && p.view == w && screen == a) fit(a, w); });   // once the screen has its size
@@ -128,7 +128,7 @@ final class WebApplet {
         if (f == null) return;
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) w.getLayoutParams();
         if (lp.leftMargin == f[0] && lp.topMargin == f[1] && lp.width == f[2] && lp.height == f[3]) return;
-        lp.leftMargin = f[0]; lp.topMargin = f[1]; lp.width = f[2]; lp.height = f[3]; lp.gravity = Gravity.TOP | Gravity.START;
+        lp.leftMargin = f[0]; lp.topMargin = f[1]; lp.width = f[2]; lp.height = f[3]; lp.gravity = Gravity.TOP | Gravity.LEFT;
         w.setLayoutParams(lp);
         Native.note("web page: on the picture at " + f[0] + "," + f[1] + " " + f[2] + "x" + f[3] + " (screen " + root.getWidth() + "x" + root.getHeight() + ")");
     }

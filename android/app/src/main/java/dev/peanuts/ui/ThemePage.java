@@ -119,7 +119,7 @@ public final class ThemePage extends Activity {
             pic.addView(preview, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             if (inUse) {
                 FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(PUi.dp(c, 22), PUi.dp(c, 22), Gravity.TOP | Gravity.END);
-                lp.setMargins(0, PUi.dp(c, 8), PUi.dp(c, 8), 0);
+                Rtl.margins(lp, 0, PUi.dp(c, 8), PUi.dp(c, 8), 0);
                 pic.addView(readyMark(c), lp);
             }
             card.addView(pic, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.65f));
@@ -129,13 +129,13 @@ public final class ThemePage extends Activity {
         if (across) words.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout row = PUi.row(c);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(PUi.dp(c, 12), PUi.dp(c, across ? 0 : 9), PUi.dp(c, across ? 10 : 12), PUi.dp(c, across ? 4 : 10));
+        row.setPaddingRelative(PUi.dp(c, 12), PUi.dp(c, across ? 0 : 9), PUi.dp(c, across ? 10 : 12), PUi.dp(c, across ? 4 : 10));
         TextView name = PUi.text(c, Themes.name(k), 15, R.color.bn_text, 700);
         row.addView(name, PUi.weight());
         if (inUse && !across) row.addView(readyMark(c), new LinearLayout.LayoutParams(PUi.dp(c, 20), PUi.dp(c, 20)));
         words.addView(row);
         TextView line = PUi.text(c, Themes.line(k), 12.5f, R.color.bn_text_2, 400);
-        line.setPadding(PUi.dp(c, 12), 0, PUi.dp(c, across ? 10 : 12), PUi.dp(c, across ? 0 : 12));
+        line.setPaddingRelative(PUi.dp(c, 12), 0, PUi.dp(c, across ? 10 : 12), PUi.dp(c, across ? 0 : 12));
         words.addView(line);
         card.addView(words, across ? new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.35f)
                 : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -373,7 +373,7 @@ public final class ThemePage extends Activity {
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
             lp.width = size;
             lp.height = size;
-            lp.setMargins(0, 0, gap, gap);
+            Rtl.margins(lp, 0, 0, gap, gap);
             g.addView(s, lp);
         }
         return g;

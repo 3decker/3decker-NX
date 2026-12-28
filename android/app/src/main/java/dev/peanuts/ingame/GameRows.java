@@ -54,7 +54,7 @@ public final class GameRows extends LinearLayout {
         head.addView(cover, new LayoutParams(cs, cs));
         LinearLayout col = new LinearLayout(c);
         col.setOrientation(VERTICAL);
-        col.setPadding(Look.dp(c, 12), 0, 0, 0);
+        col.setPaddingRelative(Look.dp(c, 12), 0, 0, 0);
         name = text(c, MenuSpec.TITLE_SP, Look.TEXT, true);
         name.setMaxLines(2);
         name.setEllipsize(TextUtils.TruncateAt.END);
@@ -72,7 +72,7 @@ public final class GameRows extends LinearLayout {
         line.addView(version);
         time = text(c, 13, Look.QUIET, false);
         LayoutParams tl = new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        tl.leftMargin = Look.dp(c, 8);
+        tl.setMarginStart(Look.dp(c, 8));
         line.addView(time, tl);
         col.addView(line);
         head.addView(col, new LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
@@ -135,7 +135,7 @@ public final class GameRows extends LinearLayout {
         t.setText(it.title());
         t.setSingleLine(true);
         t.setEllipsize(TextUtils.TruncateAt.END);
-        t.setPadding(Look.dp(c, MenuSpec.ICON_GAP_DP), 0, Look.dp(c, 8), 0);
+        t.setPaddingRelative(Look.dp(c, MenuSpec.ICON_GAP_DP), 0, Look.dp(c, 8), 0);
         r.addView(t, new LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         TextView value = text(c, 13, Look.QUIET, false);
         value.setSingleLine(true);
@@ -147,7 +147,7 @@ public final class GameRows extends LinearLayout {
             if (cd != null) { cd = cd.mutate(); cd.setTint(Look.QUIET); ch.setImageDrawable(cd); }
             int chs = Look.dp(c, 18);
             LayoutParams cl = new LayoutParams(chs, chs);
-            cl.leftMargin = Look.dp(c, 4);
+            cl.setMarginStart(Look.dp(c, 4));
             r.addView(ch, cl);
         }
         r.setFocusable(true);
@@ -176,7 +176,7 @@ public final class GameRows extends LinearLayout {
         TextView now = button(c, MenuSpec.STOP_CONFIRM, v -> stop.run());
         now.setTextColor(Look.BAD);
         LayoutParams sl = new LayoutParams(0, rowPx, 1);
-        sl.leftMargin = Look.dp(c, 8);
+        sl.setMarginStart(Look.dp(c, 8));
         b.addView(keep, new LayoutParams(0, rowPx, 1));
         b.addView(now, sl);
         ask.addView(b);

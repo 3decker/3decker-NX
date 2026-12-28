@@ -92,7 +92,13 @@ final class ConsolesSheet {
         Strip(Context c) { super(c); }
         @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
             super.onLayout(changed, l, t, r, b);
-            if (first >= 0) { scrollTo(first * step, 0); first = -1; }
+            if (first >= 0) { scrollTo(x(first), 0); first = -1; }
+        }
+        /** Where a card stands in the middle. 3DECKER-NX: in a page from the right the cards go to the left; the scroll itself always counts from the left */
+        int x(int card) { return place(card) * step; }
+        private int place(int card) {
+            View row = getChildAt(0);
+            return row != null && dev.peanuts.ui.Rtl.on(row) ? ((ViewGroup) row).getChildCount() - 1 - card : card;
         }
         @Override public void fling(int velocity) { flung = true; stop(Math.signum(velocity) * Math.min(3f, Math.max(0.5f, Math.abs(velocity) / getResources().getDisplayMetrics().density / 1200f))); }   // a hard push goes on over two or three cards
         @android.annotation.SuppressLint("ClickableViewAccessibility")
@@ -102,7 +108,7 @@ final class ConsolesSheet {
             if (!flung && (e.getActionMasked() == android.view.MotionEvent.ACTION_UP || e.getActionMasked() == android.view.MotionEvent.ACTION_CANCEL)) stop(0);
             return r;
         }
-        private void stop(float more) { if (stopped != null) stopped.accept(Math.round((float) getScrollX() / step + more)); }
+        private void stop(float more) { if (stopped != null) stopped.accept(place(Math.round((float) getScrollX() / step + more))); }
         @Override protected int computeScrollDeltaToGetChildRectOnScreen(android.graphics.Rect r) { return 0; }
     }
 
@@ -244,6 +250,7 @@ final class ConsolesSheet {
             } else body.addView(panel(c), gap(c, 14));
 
             d.setContentView(root);
+            dev.peanuts.ui.Rtl.window(d.getWindow());
             d.setCanceledOnTouchOutside(true);
             d.setOnKeyListener((di, k, e) -> {
                 if (k != KeyEvent.KEYCODE_BUTTON_B) return false;
@@ -357,12 +364,13 @@ final class ConsolesSheet {
             strip = new Strip(c);
             strip.step = wide + gap;
             strip.first = selected;
-            strip.stopped = i -> { int k = Math.max(0, Math.min(consoles.size() - 1, i)); if (k != selected) select(k, true); else strip.smoothScrollTo(k * strip.step, 0); };
-            strip.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+            strip.stopped = i -> { int k = Math.max(0, Math.min(consoles.size() - 1, i)); if (k != selected) select(k, true); else strip.smoothScrollTo(strip.x(k), 0); };
+            strip.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);   // the scroll; the row in it follows the language
             strip.setHorizontalScrollBarEnabled(false);
             strip.setOverScrollMode(View.OVER_SCROLL_NEVER);
             strip.setFocusable(false);
             LinearLayout row = new LinearLayout(c);
+            row.setLayoutDirection(dev.peanuts.ui.Rtl.direction(c));
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setPadding((view - wide) / 2, 0, (view - wide) / 2, 0);
             boolean low = conf.screenHeightDp < PINNED_MIN_DP;
@@ -404,8 +412,8 @@ final class ConsolesSheet {
             card.addView(k.statusRow, gap(c, 6));
             card.setOnClickListener(v -> { if (index == selected) open(k); else select(index, true); });
             card.setOnFocusChangeListener((v, has) -> { if (has && index != selected) select(index, false); });
-            card.setOnKeyListener((v, key, e) -> {
-                int to = index + (key == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : key == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 0);
+            card.setOnKeyListener((v, code, e) -> {
+                int key = dev.peanuts.ui.Rtl.key(v, code), to = index + (key == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : key == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 0);
                 if (to == index) return false;
                 if (e.getAction() == KeyEvent.ACTION_DOWN && to >= 0 && to < consoles.size()) consoles.get(to).card.requestFocus();
                 return true;   // at an end the focus stays on the card
@@ -540,7 +548,7 @@ final class ConsolesSheet {
                 o.card.setSelected(on);
                 if (strip != null) { o.card.setAlpha(on ? 1f : 0.6f); o.card.setScaleX(on ? 1f : 0.92f); o.card.setScaleY(on ? 1f : 0.92f); }
             }
-            if (strip != null && strip.first < 0) strip.smoothScrollTo(index * strip.step, 0);   // not before its first layout (Strip.first)
+            if (strip != null && strip.first < 0) strip.smoothScrollTo(strip.x(index), 0);   // not before its first layout (Strip.first)
             panelTitle.setText(k.name);
             buttons.removeAllViews();
             addButton("Open", true, () -> open(k));

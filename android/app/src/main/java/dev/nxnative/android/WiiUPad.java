@@ -299,6 +299,7 @@ final class WiiUPad {
             v.setOnTouchListener(touch);
             v.getHolder().addCallback(surface);
             setContentView(v, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+            dev.peanuts.ui.Rtl.window(getWindow(), false);
         }
     }
 }

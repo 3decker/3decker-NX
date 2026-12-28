@@ -165,7 +165,7 @@ public final class GameCatalogPage extends Activity {
             side.addView(button, bp);
             root.addView(side, new LinearLayout.LayoutParams(PUi.dp(this, GamePage.PANEL_DP), ViewGroup.LayoutParams.MATCH_PARENT));
             LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1);
-            rp.leftMargin = PUi.dp(this, GamePage.GAP_DP);
+            rp.setMarginStart(PUi.dp(this, GamePage.GAP_DP));
             root.addView(scroll, rp);
         } else {
             LinearLayout bar = PUi.row(this);
@@ -176,7 +176,7 @@ public final class GameCatalogPage extends Activity {
             head.addView(cover(96), new LinearLayout.LayoutParams(PUi.dp(this, 96), PUi.dp(this, 96)));
             LinearLayout col = new LinearLayout(this);
             col.setOrientation(LinearLayout.VERTICAL);
-            col.setPadding(PUi.dp(this, 14), 0, 0, 0);
+            col.setPaddingRelative(PUi.dp(this, 14), 0, 0, 0);
             col.addView(name(20));
             PUi.add(col, chips(), 6);
             View st = state();

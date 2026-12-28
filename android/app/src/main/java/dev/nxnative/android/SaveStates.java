@@ -24,7 +24,6 @@ import java.io.RandomAccessFile;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 import dev.peanuts.ui.Lang;
@@ -235,7 +234,7 @@ final class SaveStates {
             return r;
         }
 
-        String when(long ms) { return Lang.date(a, ms) + ", " + android.text.format.DateFormat.getTimeFormat(a).format(new Date(ms)); }
+        String when(long ms) { return Lang.date(a, ms) + ", " + Lang.time(a, ms); }
 
         /** The sheet while the host works: it cannot be closed, and says how far it is */
         AlertDialog working(String title) {

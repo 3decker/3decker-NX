@@ -116,7 +116,7 @@ public final class GamePictures {
         r.setMinimumHeight(PUi.dp(c, 52));
         r.setFocusable(true);
         LinearLayout col = (LinearLayout) r.getChildAt(1);
-        col.setPadding(PUi.dp(c, 12), 0, PUi.dp(c, 8), 0);
+        col.setPaddingRelative(PUi.dp(c, 12), 0, PUi.dp(c, 8), 0);
         ((android.widget.TextView) col.getChildAt(0)).setTextSize(15);
         Icons.tile((android.widget.TextView) tile, icon);
     }

@@ -1042,7 +1042,7 @@ public final class GameSheet {
         } else {
             c.setGravity(Gravity.CENTER_VERTICAL);
             c.addView(tile, new LinearLayout.LayoutParams(PUi.dp(a, 36), PUi.dp(a, 36)));
-            col.setPadding(PUi.dp(a, 12), 0, PUi.dp(a, 8), 0);
+            col.setPaddingRelative(PUi.dp(a, 12), 0, PUi.dp(a, 8), 0);
             col.addView(h);
             if (value != null && value.length() > 0) {
                 TextView v = PUi.text(a, value, 13, lineColor != 0 ? lineColor : R.color.bn_text_2, 400);

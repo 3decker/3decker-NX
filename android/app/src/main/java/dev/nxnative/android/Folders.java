@@ -374,7 +374,7 @@ public final class Folders {
         r.addView(Ui.button(a, b1, Ui.Kind.PRIMARY, l1));
         if (b2 != null) {
             LinearLayout.LayoutParams lp = Ui.wrap();
-            lp.leftMargin = Ui.dp(a, 10);
+            lp.setMarginStart(Ui.dp(a, 10));
             r.addView(Ui.button(a, b2, Ui.Kind.QUIET, l2), lp);
         }
         Ui.add(c, r, 10);

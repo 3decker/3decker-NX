@@ -20,7 +20,6 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import java.util.Date;
 
 import dev.peanuts.GuardCover;
 import dev.peanuts.ui.Lang;
@@ -98,6 +97,7 @@ final class SecondWindow extends Presentation {
         rest = GuardCover.of(c, getDisplay());   // the page never changes but for the clock: black after a while, a tap brings it back
         if (rest != null) root.addView(rest, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
+        dev.peanuts.ui.Rtl.window(getWindow(), false);
         page(game.page);
     }
 
@@ -168,7 +168,7 @@ final class SecondWindow extends Presentation {
         if (status == null) return;
         BatteryManager m = a.getSystemService(BatteryManager.class);
         int left = m == null ? -1 : m.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
-        String s = android.text.format.DateFormat.getTimeFormat(a).format(new Date()) + (left > 0 && left <= 100 ? "   ·   " + left + " %" : "");
+        String s = dev.peanuts.ui.Lang.time(a, System.currentTimeMillis()) + (left > 0 && left <= 100 ? "   ·   " + left + " %" : "");
         if (!s.contentEquals(status.getText())) status.setText(s);
     }
 

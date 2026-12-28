@@ -142,7 +142,7 @@ final class PopupPills {
         r.setOrientation(LinearLayout.HORIZONTAL);
         r.setGravity(Gravity.CENTER_VERTICAL);
         r.setMinimumHeight(dp(48));
-        r.setPadding(dp(12), dp(6), dp(18), dp(6));
+        r.setPaddingRelative(dp(12), dp(6), dp(18), dp(6));
         r.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         LinearLayout words = new LinearLayout(a);
         words.setOrientation(LinearLayout.VERTICAL);
@@ -160,7 +160,7 @@ final class PopupPills {
         words.addView(line);
         r.addView(new FrameLayout(a), new LinearLayout.LayoutParams(dp(24), dp(24)));   // the mark's place, filled by fill()
         LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        wl.leftMargin = dp(10);
+        wl.setMarginStart(dp(10));
         r.addView(words, wl);
         fill(r, it);
         return r;

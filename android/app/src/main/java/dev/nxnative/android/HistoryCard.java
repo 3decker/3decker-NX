@@ -341,7 +341,7 @@ final class HistoryCard {
             LinearLayout ask = Ui.card(a);
             ask.setOrientation(LinearLayout.HORIZONTAL);
             ask.setGravity(Gravity.CENTER_VERTICAL);
-            ask.setPadding(Ui.dp(a, 16), Ui.dp(a, 12), Ui.dp(a, 12), Ui.dp(a, 12));
+            ask.setPaddingRelative(Ui.dp(a, 16), Ui.dp(a, 12), Ui.dp(a, 12), Ui.dp(a, 12));
             ask.addView(iconView(a, "warning", 0xFFF2B54A, 24));
             TextView q = Ui.text(a, t(a, "Is something still happening in this game?"), 14, R.color.bn_text_2, 400);
             LinearLayout.LayoutParams ql = Ui.weight();
@@ -484,7 +484,7 @@ final class HistoryCard {
         TextView b = Ui.text(c, s, 13, R.color.bn_accent, 700);
         b.setGravity(Gravity.CENTER_VERTICAL);
         b.setMinHeight(Ui.dp(c, 48));
-        b.setPadding(0, 0, Ui.dp(c, 8), 0);
+        b.setPaddingRelative(0, 0, Ui.dp(c, 8), 0);
         b.setClickable(true);
         b.setFocusable(true);
         b.setBackground(dev.peanuts.ui.ThemeParts.pressable(c, dev.peanuts.ui.ThemeParts.Part.ROW, Color.TRANSPARENT, Ui.dp(c, 8), 0, 0));
@@ -519,7 +519,7 @@ final class HistoryCard {
         String words = onlyNew ? Lang.pick(a, "New in " + v, "Nuevo en " + v, "Novo na " + v) : Lang.pick(a, "Improved in " + v, "Mejorado en " + v, "Melhorado na " + v);
         LinearLayout pill = Ui.row(a);
         pill.setBackground(Ui.round(CYAN, Ui.dp(a, 999), 0, 0));
-        pill.setPadding(Ui.dp(a, 8), Ui.dp(a, 4), Ui.dp(a, 10), Ui.dp(a, 4));
+        pill.setPaddingRelative(Ui.dp(a, 8), Ui.dp(a, 4), Ui.dp(a, 10), Ui.dp(a, 4));
         ImageView i = iconView(a, "history", ON_CYAN, 14);
         pill.addView(i);
         TextView t = Ui.text(a, now.size() > 1 ? words + " \u00B7 " + now.size() : words, 12, R.color.bn_text, 700);
@@ -579,7 +579,7 @@ final class HistoryCard {
         TextView sticky = sectionHeader(a, "");
         sticky.setVisibility(View.GONE);
         sticky.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);   // the list's own header says it
-        sticky.setPadding(gutter + Ui.dp(a, 4), Ui.dp(a, 8), gutter, Ui.dp(a, 6));
+        sticky.setPaddingRelative(gutter + Ui.dp(a, 4), Ui.dp(a, 8), gutter, Ui.dp(a, 6));
         Capped stickyBox = new Capped(a, 720);
         stickyBox.addView(sticky, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         frame.addView(stickyBox, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));
@@ -682,6 +682,7 @@ final class HistoryCard {
         scroll.setOnScrollChangeListener((v, x, y, ox, oy) -> stick(scroll, list, headers, sticky));
 
         d.setContentView(frame);
+        dev.peanuts.ui.Rtl.window(w);
         dev.peanuts.ui.FieldKeyboard.attach(w, frame);
         if (w != null) {
             w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
@@ -729,7 +730,7 @@ final class HistoryCard {
         return fold(text(c, e) + " " + kindLabel(c, e.kind) + " " + statusLabel(c, e.status) + " " + e.version + " " + e.reports).contains(q);
     }
 
-    static String fold(String s) { return Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT); }
+    static String fold(String s) { return dev.peanuts.ui.ArabicText.fold(Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT)); }
 
     /** The kind tabs (design C): All, Fixes, Speed, Graphics, Crashes, and Sound and Controls when the game has some; equal widths when five fit */
     private static View tabs(Activity a, List<HistoryStore.Entry> all, List<HistoryStore.Entry> pool, State st, Runnable redraw) {
@@ -879,7 +880,7 @@ final class HistoryCard {
         card.setBackground(Ui.round(Ui.col(a, R.color.bn_card), Ui.dp(a, 16), Ui.col(a, R.color.bn_card_stroke), Ui.dp(a, 1)));
         LinearLayout head = Ui.row(a);
         head.setMinimumHeight(Ui.dp(a, 56));
-        head.setPadding(Ui.dp(a, 14), Ui.dp(a, 12), Ui.dp(a, 10), Ui.dp(a, 12));
+        head.setPaddingRelative(Ui.dp(a, 14), Ui.dp(a, 12), Ui.dp(a, 10), Ui.dp(a, 12));
         head.setBackground(dev.peanuts.ui.ThemeParts.pressable(a, dev.peanuts.ui.ThemeParts.Part.ROW, Color.TRANSPARENT, Ui.dp(a, 16), 0, 0));
         FrameLayout dot = new FrameLayout(a);
         GradientDrawable circle = new GradientDrawable();
@@ -916,11 +917,11 @@ final class HistoryCard {
         head.addView(chev, new LinearLayout.LayoutParams(Ui.dp(a, 24), Ui.dp(a, 24)));
         card.addView(head);
         LinearLayout more = details(a, e, tb[1], report, true);
-        more.setPadding(Ui.dp(a, 52), 0, Ui.dp(a, 14), Ui.dp(a, 14));
+        more.setPaddingRelative(Ui.dp(a, 52), 0, Ui.dp(a, 14), Ui.dp(a, 14));
         card.addView(more);
         boolean[] open = {st.opened.contains(e.id)};
         more.setVisibility(open[0] ? View.VISIBLE : View.GONE);
-        chev.setRotation(open[0] ? -90 : 90);
+        dev.peanuts.ui.Rtl.turn(chev, open[0] ? -90 : 90);
         expandable(head, open, kindLabel(a, e.kind) + ", " + statusLabel(a, e.status) + ", " + Lang.pick(a, "version ", "versión ", "versão ") + e.version + ". " + tb[0], null);
         head.setClickable(true);
         head.setFocusable(true);
@@ -929,7 +930,7 @@ final class HistoryCard {
             open[0] = !open[0];
             if (open[0]) st.opened.add(e.id); else st.opened.remove(e.id);
             more.setVisibility(open[0] ? View.VISIBLE : View.GONE);
-            chev.animate().rotation(open[0] ? -90 : 90).setDuration(180).start();
+            chev.animate().rotation((open[0] ? -90 : 90) * dev.peanuts.ui.Rtl.sign(a)).setDuration(180).start();
             v.sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
         });
         return card;

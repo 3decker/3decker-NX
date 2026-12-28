@@ -137,6 +137,7 @@ public final class GameScreen extends Presentation {
         rest = dev.peanuts.GuardCover.of(getContext(), getDisplay());
         if (rest != null) root.addView(rest, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
+        Rtl.window(getWindow(), false);
     }
 
     @Override protected void onStop() { pause(); super.onStop(); }

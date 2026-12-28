@@ -370,7 +370,7 @@ public final class ModsSection {
             chip.setSingleLine(true);
             if (when.equals("Not prepared yet")) { chip.setBackground(dev.peanuts.ui.PUi.round(dev.peanuts.ui.PUi.col(a, dev.nxnative.android.R.color.bn_banana), SectionUi.dp(999), 0, 0)); chip.setTextColor(dev.peanuts.ui.PUi.col(a, dev.nxnative.android.R.color.bn_on_banana)); }
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            cp.rightMargin = SectionUi.dp(6);
+            cp.setMarginEnd(SectionUi.dp(6));
             LinearLayout r = (LinearLayout) row;
             r.addView(chip, Math.max(0, r.getChildCount() - 1), cp);
         }
@@ -385,7 +385,7 @@ public final class ModsSection {
             bin.setAlpha(enabled ? 1f : 0.4f);
             bin.setOnClickListener(dev.peanuts.ui.Feel.row(v -> confirmDelete(m)));   // it opens the question: a tick, as a row that opens something
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(SectionUi.dp(44), SectionUi.dp(44));
-            p.leftMargin = SectionUi.dp(4);
+            p.setMarginStart(SectionUi.dp(4));
             ((LinearLayout) row).addView(bin, p);
             dev.peanuts.ui.Icons.tile(bin, "trash");   // the Peanuts icon in place of the emoji, where the build has the icons
         }
@@ -464,7 +464,7 @@ public final class ModsSection {
                 int from = i, to = i + by, step = by;
                 View b = PUi.iconButton(a, dev.nxnative.android.R.drawable.ic_chevron, (by < 0 ? "Move up " : "Move down ") + m.name, PUi.Kind.QUIET,
                         dev.peanuts.ui.Feel.button(v -> { Collections.swap(mods, from, to); orderRows(card, mods, to, step); }));
-                b.setRotation(90 * by);   // the chevron points right
+                dev.peanuts.ui.Rtl.turn(b, 90 * by);   // the chevron points along the line
                 boolean can = to >= 0 && to < mods.size();
                 b.setEnabled(can);
                 b.setAlpha(can ? 1f : 0.4f);

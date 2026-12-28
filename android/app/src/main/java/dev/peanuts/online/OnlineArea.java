@@ -120,7 +120,7 @@ public final class OnlineArea {
         top.setGravity(Gravity.CENTER_VERTICAL);
         top.addView(PUi.chip(a, Nextendo.tested(titleId) ? NextendoText.TESTED : NextendoText.NOT_TESTED), PUi.wrap());
         TextView intro = PUi.small(a, NextendoText.intro(name));
-        intro.setPadding(PUi.dp(a, 10), 0, 0, 0);
+        intro.setPaddingRelative(PUi.dp(a, 10), 0, 0, 0);
         top.addView(intro, PUi.weight());
         PUi.add(body, top, 4);
         PUi.add(body, PUi.section(a, NextendoText.SECTION), 18);   // Peanuts Online's section for Nextendo (SPEC 3.4); online rooms add theirs

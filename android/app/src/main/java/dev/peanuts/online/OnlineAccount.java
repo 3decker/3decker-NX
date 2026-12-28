@@ -55,7 +55,7 @@ public final class OnlineAccount {
         top.addView(tile, new LinearLayout.LayoutParams(PUi.dp(a, 36), PUi.dp(a, 36)));
         LinearLayout words = new LinearLayout(a);
         words.setOrientation(LinearLayout.VERTICAL);
-        words.setPadding(PUi.dp(a, 12), 0, PUi.dp(a, 4), 0);
+        words.setPaddingRelative(PUi.dp(a, 12), 0, PUi.dp(a, 4), 0);
         words.addView(PUi.text(a, NextendoText.ROW, 15, R.color.bn_text, 600));
         State s = state(a, u.uid);
         TextView line = PUi.small(a, s.line);
@@ -73,7 +73,7 @@ public final class OnlineAccount {
             Button cancel = PUi.button(a, NextendoText.CANCEL, PUi.Kind.TONAL, Feel.button(v -> Nextendo.cancelSignIn()));
             cancel.setContentDescription(NextendoText.CANCEL_SPOKEN);
             LinearLayout.LayoutParams lp = PUi.weight();
-            lp.leftMargin = PUi.dp(a, 12);
+            lp.setMarginStart(PUi.dp(a, 12));
             waiting.addView(cancel, lp);
             action = waiting;
             card.setContentDescription(NextendoText.rowSpoken(s.line, null));
@@ -109,7 +109,7 @@ public final class OnlineAccount {
         LinearLayout r = PUi.row(a);
         r.setGravity(Gravity.CENTER_VERTICAL);
         r.setMinimumHeight(PUi.dp(a, 60));
-        r.setPadding(PUi.dp(a, 14), PUi.dp(a, 6), PUi.dp(a, 8), PUi.dp(a, 6));
+        r.setPaddingRelative(PUi.dp(a, 14), PUi.dp(a, 6), PUi.dp(a, 8), PUi.dp(a, 6));
         r.setBackground(dev.peanuts.ui.ThemeParts.pressable(a, dev.peanuts.ui.ThemeParts.Part.BUTTON, PUi.col(a, R.color.bn_tint), PUi.dp(a, 14), 0, 0));   // as the box's tonal buttons
         ImageView icon = new ImageView(a);
         icon.setImageDrawable(dev.peanuts.ui.Icons.get(a, "peanuts_online", dev.peanuts.ui.Icons.Ink.NORMAL));
@@ -117,7 +117,7 @@ public final class OnlineAccount {
         r.addView(icon, new LinearLayout.LayoutParams(PUi.dp(a, 24), PUi.dp(a, 24)));
         LinearLayout words = new LinearLayout(a);
         words.setOrientation(LinearLayout.VERTICAL);
-        words.setPadding(PUi.dp(a, 12), 0, PUi.dp(a, 8), 0);
+        words.setPaddingRelative(PUi.dp(a, 12), 0, PUi.dp(a, 8), 0);
         words.addView(PUi.text(a, NextendoText.PEANUTS_ONLINE, 15, R.color.bn_text, 600));
         words.addView(PUi.small(a, NextendoText.NOT_CONNECTED.equals(s.line) ? NextendoText.NOT_CONNECTED_SHORT : s.line));   // Connect beside it says the rest
         if (s.second != null) PUi.add(words, PUi.text(a, s.second, 13, R.color.bn_danger, 400), 2);
@@ -130,7 +130,7 @@ public final class OnlineAccount {
             Button cancel = PUi.button(a, NextendoText.CANCEL, PUi.Kind.SOFT, Feel.button(v -> Nextendo.cancelSignIn()));
             cancel.setContentDescription(NextendoText.CANCEL_SPOKEN);
             LinearLayout.LayoutParams lp = PUi.wrap();
-            lp.leftMargin = PUi.dp(a, 8);
+            lp.setMarginStart(PUi.dp(a, 8));
             r.addView(cancel, lp);
             r.setContentDescription(NextendoText.rowSpoken(s.line, null));
         } else if (s.connected) {

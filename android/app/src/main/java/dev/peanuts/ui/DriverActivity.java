@@ -604,7 +604,7 @@ public final class DriverActivity extends Activity {
      *  notes open under it */
     private View release(Release r, String phone, Map<String, String> from) {
         LinearLayout card = PUi.card(this);
-        card.setPadding(PUi.dp(this, 18), PUi.dp(this, 12), PUi.dp(this, 12), PUi.dp(this, 12));
+        card.setPaddingRelative(PUi.dp(this, 18), PUi.dp(this, 12), PUi.dp(this, 12), PUi.dp(this, 12));
         String when = (r.prerelease ? Lang.any(this, "Pre-release") + ", " : "") + day(this, r.date);
         TextView notes = null;
         Button toggle = null;
@@ -836,7 +836,7 @@ public final class DriverActivity extends Activity {
         }
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(PUi.dp(this, 6), 0, PUi.dp(this, 8), 0);
+        col.setPaddingRelative(PUi.dp(this, 6), 0, PUi.dp(this, 8), 0);
         col.addView(PUi.text(this, title, 16, R.color.bn_text, 600));
         if (line != null && line.length() > 0) col.addView(PUi.small(this, line));
         r.addView(col, PUi.weight());
@@ -855,7 +855,7 @@ public final class DriverActivity extends Activity {
 
     /** "2026-08-17T12:38:01Z" → "17 Aug 2026" */
     private static String day(android.content.Context c, String date) {   // 3DECKER-NX: the month in the app's language
-        try { return java.time.LocalDate.parse(date.substring(0, 10)).format(java.time.format.DateTimeFormatter.ofPattern(Lang.datePattern(Lang.lang(c), "d MMM yyyy"), Lang.translated(c) ? Locale.forLanguageTag(Lang.lang(c)) : Locale.ENGLISH)); }
+        try { return java.time.LocalDate.parse(date.substring(0, 10)).format(java.time.format.DateTimeFormatter.ofPattern(Lang.datePattern(Lang.lang(c), "d MMM yyyy"), "ar".equals(Lang.lang(c)) ? Lang.locale(c) : Lang.translated(c) ? Locale.forLanguageTag(Lang.lang(c)) : Locale.ENGLISH)); }
         catch (RuntimeException e) { return date; }
     }
 

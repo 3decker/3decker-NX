@@ -255,7 +255,7 @@ public final class GamePage {
         head.addView(cover, new LinearLayout.LayoutParams(PUi.dp(a, 112), PUi.dp(a, 112)));
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(PUi.dp(a, 14), 0, 0, 0);
+        col.setPaddingRelative(PUi.dp(a, 14), 0, 0, 0);
         TextView name = PUi.text(a, f.name, 20, R.color.bn_text, 800);
         name.setMaxLines(3);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -436,9 +436,10 @@ public final class GamePage {
             int w = a.getResources().getDisplayMetrics().widthPixels;
             int gutter = PUi.dp(a, a.getResources().getConfiguration().screenWidthDp < 360 ? 16 : 20);
             int edge = Math.max(gutter, (w - i.left - i.right - PUi.dp(a, 1040)) / 2);
-            v.setPadding(edge + i.left + PUi.dp(a, PANEL_DP + GAP_DP), i.top + PUi.dp(a, 8), edge + i.right, i.bottom + PUi.dp(a, 24));
+            int start = edge + Rtl.start(v, i);
+            v.setPaddingRelative(start + PUi.dp(a, PANEL_DP + GAP_DP), i.top + PUi.dp(a, 8), edge + Rtl.end(v, i), i.bottom + PUi.dp(a, 24));
             side.setPadding(0, i.top + PUi.dp(a, 8), 0, i.bottom + PUi.dp(a, 16));
-            if (sp.leftMargin != edge + i.left) { sp.leftMargin = edge + i.left; side.setLayoutParams(sp); }
+            if (sp.getMarginStart() != start) { sp.setMarginStart(start); side.setLayoutParams(sp); }
             if (scrim != null && scrim.getLayoutParams() != null && scrim.getLayoutParams().height != i.top) { scrim.getLayoutParams().height = i.top; scrim.requestLayout(); }
             return in;
         });
@@ -478,7 +479,7 @@ public final class GamePage {
         });
         bar.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {   // the page's end scrolls out from under it
             int h = b - t;
-            if (content.getPaddingBottom() < h) content.setPadding(content.getPaddingLeft(), content.getPaddingTop(), content.getPaddingRight(), h + PUi.dp(a, 12));
+            if (content.getPaddingBottom() < h) content.setPaddingRelative(content.getPaddingStart(), content.getPaddingTop(), content.getPaddingEnd(), h + PUi.dp(a, 12));
         });
         frame.requestApplyInsets();
     }
@@ -548,10 +549,11 @@ public final class GamePage {
 
         @Override public View focusSearch(View focused, int dir) {
             View next = super.focusSearch(focused, dir);
+            int way = Rtl.focus(this, dir);
             if (focused == null || !isIn(focused, this)) return next;
-            if (dir == FOCUS_RIGHT && focused == back && find != null) return find;   // Back and the search, side by side
-            if (dir == FOCUS_LEFT && focused == find) return back;
-            if (dir == FOCUS_RIGHT) { View t = paneTarget(); if (t != null) return t; }
+            if (way == FOCUS_RIGHT && focused == back && find != null) return find;   // Back and the search, side by side
+            if (way == FOCUS_LEFT && focused == find) return back;
+            if (way == FOCUS_RIGHT) { View t = paneTarget(); if (t != null) return t; }
             if ((dir == FOCUS_UP || dir == FOCUS_DOWN) && next != null && !isIn(next, this)) return focused;
             return next;
         }
@@ -565,9 +567,10 @@ public final class GamePage {
 
         @Override public View focusSearch(View focused, int dir) {
             View next = super.focusSearch(focused, dir);
+            int way = Rtl.focus(this, dir);
             if (focused == null || !isIn(focused, this)) return next;
             if (next != null && isIn(next, this)) return next;
-            if (dir == FOCUS_LEFT) {
+            if (way == FOCUS_LEFT) {
                 if (play != null && play.isShown()) return play;
                 return next;
             }
@@ -647,12 +650,12 @@ public final class GamePage {
         LinearLayout t = PUi.row(a);
         t.setGravity(Gravity.CENTER_VERTICAL);
         t.setMinimumHeight(PUi.dp(a, 52));
-        t.setPadding(PUi.dp(a, 8), PUi.dp(a, 6), PUi.dp(a, 10), PUi.dp(a, 6));
+        t.setPaddingRelative(PUi.dp(a, 8), PUi.dp(a, 6), PUi.dp(a, 10), PUi.dp(a, 6));
         t.setBackground(ThemeParts.pressable(a, ThemeParts.Part.CARD, PUi.col(a, R.color.bn_card), PUi.dp(a, 14), PUi.col(a, R.color.bn_card_stroke), PUi.dp(a, 1)));
         t.addView(rowTile(a, "update"), new LinearLayout.LayoutParams(PUi.dp(a, 36), PUi.dp(a, 36)));
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(PUi.dp(a, 10), 0, 0, 0);
+        col.setPaddingRelative(PUi.dp(a, 10), 0, 0, 0);
         TextView name = PUi.text(a, "Shader update", 14, R.color.bn_text, 600);
         name.setSingleLine(true);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -687,12 +690,12 @@ public final class GamePage {
         LinearLayout t = PUi.row(a);
         t.setGravity(Gravity.CENTER_VERTICAL);
         t.setMinimumHeight(PUi.dp(a, 52));
-        t.setPadding(PUi.dp(a, 8), PUi.dp(a, 6), PUi.dp(a, 10), PUi.dp(a, 6));
+        t.setPaddingRelative(PUi.dp(a, 8), PUi.dp(a, 6), PUi.dp(a, 10), PUi.dp(a, 6));
         t.setBackground(PUi.ripple(a, PUi.round(PUi.col(a, R.color.bn_card), PUi.dp(a, 14), PUi.col(a, R.color.bn_card_stroke), PUi.dp(a, 1))));
         t.addView(rowTile(a, "history"), new LinearLayout.LayoutParams(PUi.dp(a, 36), PUi.dp(a, 36)));
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(PUi.dp(a, 10), 0, 0, 0);
+        col.setPaddingRelative(PUi.dp(a, 10), 0, 0, 0);
         TextView name = PUi.text(a, "What's new", 14, R.color.bn_text, 600);
         name.setSingleLine(true);
         col.addView(name);
@@ -794,7 +797,7 @@ public final class GamePage {
         t.addView(ic, new LinearLayout.LayoutParams(PUi.dp(a, 36), PUi.dp(a, 36)));
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(upright ? 0 : PUi.dp(a, 12), upright ? PUi.dp(a, 8) : 0, PUi.dp(a, 4), 0);
+        col.setPaddingRelative(upright ? 0 : PUi.dp(a, 12), upright ? PUi.dp(a, 8) : 0, PUi.dp(a, 4), 0);
         TextView name = PUi.text(a, ar.label, 15, R.color.bn_text, 600);
         name.setSingleLine(true);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -886,7 +889,7 @@ public final class GamePage {
         if (!wide) h.addView(PUi.back(a, v -> backKey(a)));   // a phone: the area is a page of its own, Back to the tiles
         LinearLayout t = new LinearLayout(a);
         t.setOrientation(LinearLayout.VERTICAL);
-        t.setPadding(wide ? 0 : PUi.dp(a, 14), 0, PUi.dp(a, 8), 0);
+        t.setPaddingRelative(wide ? 0 : PUi.dp(a, 14), 0, PUi.dp(a, 8), 0);
         TextView title = PUi.text(a, ar.label, wide ? 20 : 22, R.color.bn_text, 800);
         title.setAccessibilityHeading(true);
         t.addView(title);

@@ -214,7 +214,7 @@ public final class LibraryFolders {
                 for (FolderKind k : open) {
                     View b = PUi.button(a, k.label, PUi.Kind.TONAL, Haptics.on(Haptics.Word.TICK, v -> { d[0].dismiss(); pick(a, k, true); }));
                     LinearLayout.LayoutParams lp = narrow ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT) : PUi.wrap();
-                    if (row.getChildCount() > 0) { if (narrow) lp.topMargin = PUi.dp(a, 8); else lp.leftMargin = PUi.dp(a, 8); }
+                    if (row.getChildCount() > 0) { if (narrow) lp.topMargin = PUi.dp(a, 8); else lp.setMarginStart(PUi.dp(a, 8)); }
                     row.addView(b, lp);
                     if (focus == null || k == lastKind) focus = b;
                 }

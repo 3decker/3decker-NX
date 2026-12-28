@@ -14,6 +14,7 @@ import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.List;
+import dev.peanuts.ui.Rtl;
 
 /**
  * Settings > Advanced and a game's Advanced page: a full page (MainActivity.openAdvanced puts it in place of the page it was opened from; Back returns). Every row is the
@@ -207,7 +208,8 @@ final class AdvancedPage {
             for (int i = 0; i < getChildCount(); i++) {
                 View c = getChildAt(i);
                 if (x > 0 && x + c.getMeasuredWidth() > maxW) { x = 0; y += rowH + gap; rowH = 0; }
-                c.layout(x, y, x + c.getMeasuredWidth(), y + c.getMeasuredHeight());
+                int left = Rtl.left(this, x, c.getMeasuredWidth());
+                c.layout(left, y, left + c.getMeasuredWidth(), y + c.getMeasuredHeight());
                 x += c.getMeasuredWidth() + gap;
                 rowH = Math.max(rowH, c.getMeasuredHeight());
             }

@@ -68,7 +68,8 @@ final class TileGrid extends ViewGroup {
         for (int i = 0; i < getChildCount(); i++) {
             View v = getChildAt(i);
             if (v.getVisibility() == GONE) continue;
-            v.layout(left[i], top[i], left[i] + v.getMeasuredWidth(), top[i] + v.getMeasuredHeight());
+            int x = dev.peanuts.ui.Rtl.left(this, left[i], v.getMeasuredWidth());
+            v.layout(x, top[i], x + v.getMeasuredWidth(), top[i] + v.getMeasuredHeight());
         }
     }
 

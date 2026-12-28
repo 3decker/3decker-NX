@@ -285,6 +285,7 @@ public final class Popups {
         final int gravity, max, dir;   // dir: 1 when the pop-ups stack down from the top edge, -1 up from the bottom
         final Edge edge;
         final boolean across;   // the line runs across the card (top, bottom), not along a side
+        final boolean rtl;   // the app in Arabic: the symbol at the card's right, the text from the right; the pop-ups' place on the screen stays
         final boolean tv;   // on a TV: inside the picture's 5 % safe edge
         Mark mark;   // the weak connection mark: in the pop-ups' place, in the corner while pop-ups show
         final TextPaint paint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
@@ -306,7 +307,8 @@ public final class Popups {
             one = Math.round(L * 1.92f);   // the card with one line, without its line
             two = Math.round(L * 3.84f);   // with two
             line = Math.max(1, Math.round(L * 0.12f));
-            lead = edge == Edge.LEFT ? L * 0.384f : L * 0.3f;   // from the card's start to the symbol's square
+            rtl = Rtl.on(a);
+            lead = edge == (rtl ? Edge.RIGHT : Edge.LEFT) ? L * 0.384f : L * 0.3f;   // from the card's start to the symbol's square
             gap = Math.max(1, Math.round(a.getResources().getDisplayMetrics().density * 2));
             side = L * 0.56f;
             margin = side;   // from the screen's top or bottom edge to the first pop-up: as near as from the sides
@@ -331,10 +333,10 @@ public final class Popups {
             return w.indexOf('\n') >= 0 || paint.measureText(w) > room(false);
         }
 
-        /** Where the text starts in a card, and the room after it to the card's end (the line's too, on the right) */
+        /** Where the text starts in a card, and the room after it to the card's end (the line's too, when it is on that side) */
         float start(boolean twoLines) { return lead + L * (twoLines ? 3.886f : 2.066f); }
 
-        float end(boolean twoLines) { return L * (twoLines ? 1.17f : 1.07f) + (edge == Edge.RIGHT ? line : 0); }
+        float end(boolean twoLines) { return L * (twoLines ? 1.17f : 1.07f) + (edge == (rtl ? Edge.LEFT : Edge.RIGHT) ? line : 0); }
 
         /** The next move: a pop-up comes in or goes; when nothing moves, a wake-up for the next one whose time is up */
         void pump() {
@@ -553,15 +555,20 @@ public final class Popups {
                 all = wrapped;
             } else {
                 float room = s.room(true);
-                CharSequence first = TextUtils.ellipsize(item.text, s.paint, room, TextUtils.TruncateAt.END);
-                CharSequence second = TextUtils.ellipsize(item.line, s.paint, room / LINE, TextUtils.TruncateAt.END);   // measured at the full size
+                CharSequence first = TextUtils.ellipsize(s.rtl ? ArabicText.isolate(item.text) : item.text, s.paint, room, TextUtils.TruncateAt.END);
+                CharSequence second = TextUtils.ellipsize(s.rtl ? ArabicText.isolate(item.line) : item.line, s.paint, room / LINE, TextUtils.TruncateAt.END);   // measured at the full size
                 SpannableString x = new SpannableString(first + "\n" + second);
                 x.setSpan(new RelativeSizeSpan(LINE), first.length() + 1, x.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 x.setSpan(QUIET, first.length() + 1, x.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 all = x;
             }
             int room = (int) Math.max(1, s.room(twoLines));
-            return StaticLayout.Builder.obtain(all, 0, all.length(), s.paint, room)
+            android.text.TextDirectionHeuristic way = android.text.TextDirectionHeuristics.FIRSTSTRONG_LTR;   // Builder's own
+            if (s.rtl) {   // every line from the right: one of only Latin words (a game's name) keeps its own order
+                way = android.text.TextDirectionHeuristics.RTL;
+                if (!(all instanceof Spanned)) all = ArabicText.lines(all.toString());
+            }
+            return StaticLayout.Builder.obtain(all, 0, all.length(), s.paint, room).setTextDirection(way)
                     .setMaxLines(2).setEllipsize(TextUtils.TruncateAt.END).setIncludePad(false).build();
         }
 
@@ -609,7 +616,7 @@ public final class Popups {
             frame(c, s, w, h, tint, fill);
             // the info symbol (a ring with a stem and a dot, 64 units square) in a square as tall as the card's text part
             c.save();
-            c.translate(s.lead, top);
+            c.translate(s.rtl ? w - s.lead - base : s.lead, top);
             c.scale(base / 64f, base / 64f);
             if (item.held()) {   // held: three quarters of the ring, turning once in 1.6 s while Android's animations are on
                 ring.setColor(tint);
@@ -625,14 +632,14 @@ public final class Popups {
             // the text, clipped to the card: the old one slides down and out as the new one comes down into its place
             c.save();
             c.clipRect(s.edge == Edge.LEFT ? ln : 0, top, w - (s.edge == Edge.RIGHT ? ln : 0), top + base);
-            if (old != null) drawText(c, old, top, base, swap * base / 2f, 1 - swap);
-            drawText(c, text, top, base, (swap - 1) * base / 2f, swap);
+            if (old != null) drawText(c, w, old, top, base, swap * base / 2f, 1 - swap);
+            drawText(c, w, text, top, base, (swap - 1) * base / 2f, swap);
             c.restore();
         }
 
-        private void drawText(Canvas c, StaticLayout l, float top, float base, float dy, float alpha) {
+        private void drawText(Canvas c, int w, StaticLayout l, float top, float base, float dy, float alpha) {
             c.save();
-            c.translate(s.start(twoLines(l)), top + (base - l.getHeight()) / 2f + dy);
+            c.translate(s.rtl ? w - s.start(twoLines(l)) - l.getWidth() : s.start(twoLines(l)), top + (base - l.getHeight()) / 2f + dy);
             s.paint.setAlpha(Math.round(255 * alpha));
             l.draw(c);
             s.paint.setAlpha(255);

@@ -86,7 +86,7 @@ final class ScreensCard {
         in.addView(picture, pl);
         LinearLayout words = new LinearLayout(a);
         words.setOrientation(LinearLayout.VERTICAL);
-        if (wide) words.setPadding(PUi.dp(a, 20), 0, 0, 0);
+        if (wide) words.setPaddingRelative(PUi.dp(a, 20), 0, 0, 0);
         TextView name = PUi.text(a, name(kind), 18, R.color.bn_text, 700);
         name.setAccessibilityHeading(true);
         words.addView(name);

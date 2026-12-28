@@ -46,7 +46,7 @@ public final class Bottom implements DisplayManager.DisplayListener {
         boolean beside = a.getResources().getConfiguration().screenWidthDp >= 600;
         inline.setOnApplyWindowInsetsListener((v, ins) -> {
             android.graphics.Insets s = dev.nxnative.android.Compat.barsCutout(ins);
-            v.setPadding(beside ? 0 : s.left, beside ? s.top : 0, s.right, s.bottom);
+            v.setPaddingRelative(beside ? 0 : dev.peanuts.ui.Rtl.start(v, s), beside ? s.top : 0, dev.peanuts.ui.Rtl.end(v, s), s.bottom);
             return ins;
         });
     }
@@ -143,6 +143,7 @@ public final class Bottom implements DisplayManager.DisplayListener {
             stage = new FrameLayout(c);
             root.addView(stage, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             setContentView(root);
+            dev.peanuts.ui.Rtl.window(getWindow());
         }
 
         @Override protected void onStart() { super.onStart(); if (bg != null) bg.setRunning(true); }

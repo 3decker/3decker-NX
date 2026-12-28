@@ -143,7 +143,7 @@ final class FriendsPage {
                 r.addView(ic, new LinearLayout.LayoutParams(PUi.dp(c, 24), PUi.dp(c, 24)));
                 TextView t = PUi.text(c, words[i], 16, R.color.bn_text, 500);
                 LinearLayout.LayoutParams tl = PUi.weight();
-                tl.leftMargin = PUi.dp(c, 16);
+                tl.setMarginStart(PUi.dp(c, 16));
                 r.addView(t, tl);
                 return r;
             }
@@ -185,7 +185,7 @@ final class FriendsPage {
                 String n = x.shown();
                 r.addView(PUi.button(a, NextendoText.ACCEPT, PUi.Kind.PRIMARY, Feel.button(v -> onConfirm(a, body, NextendoText.acceptTitle(n), null, NextendoText.ACCEPT, false, acct -> NextendoFriends.act(acct, uid, NextendoFriends.ACCEPT, x.pid, new Confirmed(NextendoFriends.ACCEPT, x.pid, null)), again))), PUi.wrap());
                 LinearLayout.LayoutParams dl = PUi.wrap();
-                dl.leftMargin = PUi.dp(a, 8);
+                dl.setMarginStart(PUi.dp(a, 8));
                 r.addView(PUi.button(a, NextendoText.DECLINE, PUi.Kind.TONAL, Feel.button(v -> onConfirm(a, body, NextendoText.declineTitle(n), null, NextendoText.DECLINE, true, acct -> NextendoFriends.act(acct, uid, NextendoFriends.DECLINE, x.pid, new Confirmed(NextendoFriends.DECLINE, x.pid, null)), again))), dl);
                 card.addView(r, PUi.fill());
             }
@@ -364,7 +364,7 @@ final class FriendsPage {
             star.setImageDrawable(dev.peanuts.ui.Icons.get(c, "star", dev.peanuts.ui.Icons.Ink.NORMAL));
             star.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(PUi.dp(c, 18), PUi.dp(c, 18));
-            sl.rightMargin = PUi.dp(c, 6);
+            sl.setMarginEnd(PUi.dp(c, 6));
             top.addView(star, sl);
             top.addView(name, PUi.weight());
             words.addView(top);
@@ -376,8 +376,8 @@ final class FriendsPage {
             words.addView(l);
         }
         LinearLayout.LayoutParams wl = PUi.weight();
-        wl.leftMargin = PUi.dp(c, 12);
-        wl.rightMargin = PUi.dp(c, 8);
+        wl.setMarginStart(PUi.dp(c, 12));
+        wl.setMarginEnd(PUi.dp(c, 8));
         r.addView(words, wl);
         String said = x.favorite ? n + ", " + NextendoText.FAVORITE : n;
         r.setContentDescription(line == null ? said : said + ". " + line);

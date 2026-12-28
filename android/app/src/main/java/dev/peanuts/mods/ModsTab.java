@@ -293,7 +293,7 @@ public final class ModsTab {
         r.setOrientation(LinearLayout.HORIZONTAL);
         r.setGravity(Gravity.CENTER_VERTICAL);
         int ph = Math.round(10 * dp), pv = Math.round(6 * dp);
-        r.setPadding(ph, pv, Math.round(6 * dp), pv);
+        r.setPaddingRelative(ph, pv, Math.round(6 * dp), pv);
         r.setMinimumHeight(Math.round(46 * dp));
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(ROW);
@@ -320,7 +320,7 @@ public final class ModsTab {
         line.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         b.chip = chip(c, "");
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        cl.leftMargin = Math.round(6 * dp);
+        cl.setMarginStart(Math.round(6 * dp));
         line.addView(b.chip, cl);
         col.addView(line);
         b.desc = new TextView(c);
@@ -338,7 +338,7 @@ public final class ModsTab {
         b.sw.setThumbTintList(new ColorStateList(new int[][] {{android.R.attr.state_checked}, {}}, new int[] {YELLOW, 0xFFBDC1C6}));
         b.sw.setTrackTintList(new ColorStateList(new int[][] {{android.R.attr.state_checked}, {}}, new int[] {0xAAFFD54F, 0xFF5F6368}));
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        sl.leftMargin = Math.round(8 * dp);
+        sl.setMarginStart(Math.round(8 * dp));
         r.addView(b.sw, sl);
         if (!b.cheat.switchable() || b.key == null) { b.state = "unsupported"; b.reason = "unsupported:" + b.cheat.why; }
         b.sw.setOnCheckedChangeListener((v, x) -> { if (!s.updating) switched(s, b, x); });
@@ -476,8 +476,9 @@ public final class ModsTab {
         }
 
         @Override public View focusSearch(int direction) {
-            if (direction == View.FOCUS_LEFT && left != null && isEnabled()) { left.run(); return this; }
-            if (direction == View.FOCUS_RIGHT && right != null && isEnabled()) { right.run(); return this; }
+            int way = dev.peanuts.ui.Rtl.focus(this, direction);   // − is where the line starts, + where it ends
+            if (way == View.FOCUS_LEFT && left != null && isEnabled()) { left.run(); return this; }
+            if (way == View.FOCUS_RIGHT && right != null && isEnabled()) { right.run(); return this; }
             return super.focusSearch(direction);
         }
     }
@@ -738,7 +739,7 @@ public final class ModsTab {
         LinearLayout r = new LinearLayout(c);
         r.setOrientation(LinearLayout.HORIZONTAL);
         r.setGravity(Gravity.CENTER_VERTICAL);
-        r.setPadding(Math.round(10 * dp), Math.round(6 * dp), Math.round(6 * dp), Math.round(6 * dp));
+        r.setPaddingRelative(Math.round(10 * dp), Math.round(6 * dp), Math.round(6 * dp), Math.round(6 * dp));
         r.setMinimumHeight(Math.round(46 * dp));
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(ROW);
@@ -765,7 +766,7 @@ public final class ModsTab {
         sw.setThumbTintList(new ColorStateList(new int[][] {{android.R.attr.state_checked}, {}}, new int[] {YELLOW, 0xFFBDC1C6}));
         sw.setTrackTintList(new ColorStateList(new int[][] {{android.R.attr.state_checked}, {}}, new int[] {0xAAFFD54F, 0xFF5F6368}));
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        sl.leftMargin = Math.round(8 * dp);
+        sl.setMarginStart(Math.round(8 * dp));
         r.addView(sw, sl);
         String id = s.titleId;
         boolean[] reverting = {false};   // the switch set back after a failed write: not a flip of the user's to write again (that failed too: a loop)
@@ -793,7 +794,7 @@ public final class ModsTab {
         LinearLayout bar = new LinearLayout(c);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setPadding(Math.round(10 * dp), Math.round(8 * dp), Math.round(8 * dp), Math.round(8 * dp));
+        bar.setPaddingRelative(Math.round(10 * dp), Math.round(8 * dp), Math.round(8 * dp), Math.round(8 * dp));
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(YELLOW);
         bg.setCornerRadius(12 * dp);
@@ -897,7 +898,7 @@ public final class ModsTab {
             t.setText(x[1]);
             t.setTextSize(11);
             t.setTextColor(QUIET);
-            t.setPadding(Math.round(4 * dp), 0, Math.round(10 * dp), 0);
+            t.setPaddingRelative(Math.round(4 * dp), 0, Math.round(10 * dp), 0);
             l.addView(t);
         }
         return l;

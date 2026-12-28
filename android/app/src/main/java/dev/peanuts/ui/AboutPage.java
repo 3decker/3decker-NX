@@ -94,7 +94,7 @@ final class AboutPage {
         top.addView(Themes.badge(a, 68));
         LinearLayout names = new LinearLayout(a);
         names.setOrientation(LinearLayout.VERTICAL);
-        names.setPadding(PUi.dp(a, 14), 0, 0, 0);
+        names.setPaddingRelative(PUi.dp(a, 14), 0, 0, 0);
         names.addView(PUi.text(a, "3decker-NX", 24, R.color.bn_text, 800));   // 3DECKER-NX
         String id = dev.nxnative.android.BuildConfig.NX_PEANUTS_ID;
         if (!id.isEmpty()) PUi.add(names, PUi.text(a, id, 15, R.color.bn_text_2, 600), 2);
@@ -216,7 +216,7 @@ final class AboutPage {
     /** The search field: the magnifier, the words, and an x that empties it. Typing searches as it goes; Done or Enter hides the keyboard */
     private static View searchField(Activity a, LinearLayout results, boolean wide) {
         LinearLayout f = PUi.row(a);
-        f.setPadding(PUi.dp(a, 14), 0, PUi.dp(a, 4), 0);
+        f.setPaddingRelative(PUi.dp(a, 14), 0, PUi.dp(a, 4), 0);
         f.setBackground(PUi.round(PUi.col(a, R.color.bn_tint), PUi.dp(a, 999), 0, 0));
         ImageView glass = new ImageView(a);
         glass.setImageDrawable(PUi.icon(a, R.drawable.ic_search, R.color.bn_accent));
@@ -232,7 +232,7 @@ final class AboutPage {
         e.setTextColor(PUi.col(a, R.color.bn_text));
         e.setHintTextColor(PUi.col(a, R.color.bn_text_2));
         e.setImeOptions(EditorInfo.IME_ACTION_SEARCH | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
-        e.setPadding(PUi.dp(a, 10), 0, PUi.dp(a, 6), 0);
+        e.setPaddingRelative(PUi.dp(a, 10), 0, PUi.dp(a, 6), 0);
         e.setContentDescription("Search the games");
         f.addView(e, new LinearLayout.LayoutParams(0, PUi.dp(a, 48), 1));
         ImageView x = new ImageView(a);
@@ -386,7 +386,7 @@ final class AboutPage {
         card.addView(tile);
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(PUi.dp(a, 10), 0, 0, 0);
+        col.setPaddingRelative(PUi.dp(a, 10), 0, 0, 0);
         TextView name = PUi.text(a, g.name, 14, R.color.bn_text, 600);
         name.setSingleLine(true);
         name.setEllipsize(TextUtils.TruncateAt.END);
@@ -570,7 +570,7 @@ final class AboutPage {
     /** A contributor: the round initial and the name, on the tint; opens their GitHub page */
     static View person(Activity a, String name) {
         LinearLayout v = PUi.row(a);
-        v.setPadding(PUi.dp(a, 4), PUi.dp(a, 4), PUi.dp(a, 12), PUi.dp(a, 4));
+        v.setPaddingRelative(PUi.dp(a, 4), PUi.dp(a, 4), PUi.dp(a, 12), PUi.dp(a, 4));
         v.setBackground(PUi.ripple(a, PUi.round(PUi.col(a, R.color.bn_tint), PUi.dp(a, 999), 0, 0)));
         TextView i = initial(a, name, 28, 999);
         i.setBackground(PUi.round(PUi.col(a, R.color.bn_card), PUi.dp(a, 999), 0, 0));
@@ -617,7 +617,7 @@ final class AboutPage {
     private static LinearLayout section(Activity a, String label) {
         LinearLayout card = PUi.listCard(a);
         TextView l = PUi.section(a, label);
-        l.setPadding(PUi.dp(a, 10), PUi.dp(a, 6), 0, PUi.dp(a, 4));
+        l.setPaddingRelative(PUi.dp(a, 10), PUi.dp(a, 6), 0, PUi.dp(a, 4));
         card.addView(l);
         return card;
     }
@@ -644,7 +644,7 @@ final class AboutPage {
         if (lead != null) r.addView(lead);
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(PUi.dp(a, lead != null ? 12 : 4), 0, PUi.dp(a, 8), 0);
+        col.setPaddingRelative(PUi.dp(a, lead != null ? 12 : 4), 0, PUi.dp(a, 8), 0);
         col.addView(PUi.text(a, title, 15, R.color.bn_text, 600));
         if (line != null && !line.isEmpty()) col.addView(PUi.small(a, line));
         r.addView(col, PUi.weight());
@@ -701,7 +701,8 @@ final class AboutPage {
                 View c = getChildAt(i);
                 if (c.getVisibility() == GONE) continue;
                 if (x > 0 && x + c.getMeasuredWidth() > maxW) { x = 0; y += rowH + gap; rowH = 0; }
-                c.layout(x, y, x + c.getMeasuredWidth(), y + c.getMeasuredHeight());
+                int left = Rtl.left(this, x, c.getMeasuredWidth());
+                c.layout(left, y, left + c.getMeasuredWidth(), y + c.getMeasuredHeight());
                 x += c.getMeasuredWidth() + gap;
                 rowH = Math.max(rowH, c.getMeasuredHeight());
             }

@@ -278,7 +278,7 @@ public final class MiiActivity extends Activity {
         card.addView(face(c, m, 132, 16, false));
         LinearLayout text = new LinearLayout(c);
         text.setOrientation(LinearLayout.VERTICAL);
-        text.setPadding(PUi.dp(c, 14), 0, 0, 0);
+        text.setPaddingRelative(PUi.dp(c, 14), 0, 0, 0);
         TextView n = PUi.text(c, m.name, 26, R.color.bn_text, 800);
         n.setSingleLine(true);
         n.setEllipsize(android.text.TextUtils.TruncateAt.END);

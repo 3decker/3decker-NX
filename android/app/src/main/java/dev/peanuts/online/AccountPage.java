@@ -151,7 +151,7 @@ final class AccountPage {
             row.setBaselineAligned(false);
             row.addView(passport, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.37f));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.63f);
-            lp.leftMargin = PUi.dp(a, 18);
+            lp.setMarginStart(PUi.dp(a, 18));
             row.addView(list, lp);
             PUi.add(p.main, row, 4);
         } else {
@@ -179,7 +179,8 @@ final class AccountPage {
         int over = PUi.dp(c, 9);
         View pic = UserFace.box(c, u.name, UserPictures.of(c.getFilesDir(), u.uid, index), sizeDp, Math.max(14, sizeDp / 6), false);
         FrameLayout.LayoutParams pl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START);
-        pl.rightMargin = pl.bottomMargin = over;
+        pl.setMarginEnd(over);
+        pl.bottomMargin = over;
         f.addView(pic, pl);
         TextView globe = PUi.text(c, "", 15, R.color.bn_on_banana, 400);
         globe.setGravity(Gravity.CENTER);
@@ -202,7 +203,7 @@ final class AccountPage {
         t.setTextSize(13);
         int col = PUi.col(c, colorRes);
         t.setBackground(ThemeParts.surface(c, ThemeParts.Part.PILL, (col & 0x00FFFFFF) | 0x24000000, PUi.dp(c, 10), 0, 0));
-        t.setPadding(PUi.dp(c, 10), PUi.dp(c, 5), PUi.dp(c, 12), PUi.dp(c, 5));
+        t.setPaddingRelative(PUi.dp(c, 10), PUi.dp(c, 5), PUi.dp(c, 12), PUi.dp(c, 5));
         return t;
     }
 
@@ -212,7 +213,7 @@ final class AccountPage {
         pill.setOrientation(LinearLayout.HORIZONTAL);
         pill.setGravity(Gravity.CENTER_VERTICAL);
         pill.setBackground(ThemeParts.surface(c, ThemeParts.Part.PILL, PUi.col(c, R.color.bn_tint), PUi.dp(c, 10), 0, 0));
-        pill.setPadding(PUi.dp(c, 6), PUi.dp(c, 4), PUi.dp(c, 12), PUi.dp(c, 4));
+        pill.setPaddingRelative(PUi.dp(c, 6), PUi.dp(c, 4), PUi.dp(c, 12), PUi.dp(c, 4));
         String cc = Nextendo.country(c, uid);
         if (cc != null) {
             TextView code = PUi.text(c, cc, 11, R.color.bn_on_banana, 800);
@@ -224,7 +225,7 @@ final class AccountPage {
         TextView n = PUi.text(c, flagName(c, uid), 13, R.color.bn_text, 600);
         n.setSingleLine(true);
         LinearLayout.LayoutParams lp = PUi.wrap();
-        lp.leftMargin = PUi.dp(c, cc != null ? 7 : 6);
+        lp.setMarginStart(PUi.dp(c, cc != null ? 7 : 6));
         pill.addView(n, lp);
         pill.setContentDescription(NextendoText.FLAG_PICK + ": " + flagName(c, uid));
     }
@@ -253,7 +254,7 @@ final class AccountPage {
     private static View heading(Context c, String icon, String title, boolean later) {
         LinearLayout h = PUi.row(c);
         h.setGravity(Gravity.CENTER_VERTICAL);
-        h.setPadding(PUi.dp(c, 4), 0, 0, 0);
+        h.setPaddingRelative(PUi.dp(c, 4), 0, 0, 0);
         ImageView i = new ImageView(c);
         i.setImageDrawable(Icons.get(c, icon, Icons.Ink.NORMAL));
         i.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -261,7 +262,7 @@ final class AccountPage {
         TextView t = PUi.text(c, title, 16, later ? R.color.bn_text_2 : R.color.bn_text, 700);
         t.setAccessibilityHeading(true);
         LinearLayout.LayoutParams lp = PUi.wrap();
-        lp.leftMargin = PUi.dp(c, 9);
+        lp.setMarginStart(PUi.dp(c, 9));
         h.addView(t, lp);
         if (later) h.setAlpha(0.75f);
         return h;
@@ -273,7 +274,7 @@ final class AccountPage {
         LinearLayout r = PUi.row(c);
         r.setGravity(Gravity.CENTER_VERTICAL);
         r.setMinimumHeight(PUi.dp(c, 38));
-        r.setPadding(PUi.dp(c, 14), PUi.dp(c, 2), PUi.dp(c, 12), PUi.dp(c, 2));
+        r.setPaddingRelative(PUi.dp(c, 14), PUi.dp(c, 2), PUi.dp(c, 12), PUi.dp(c, 2));
         TextView l = PUi.text(c, label, 15, R.color.bn_text, 600);
         r.addView(l, PUi.weight());
         TextView v = PUi.text(c, value == null ? "" : value, 15, R.color.bn_text_2, 400);
@@ -281,7 +282,7 @@ final class AccountPage {
         v.setEllipsize(android.text.TextUtils.TruncateAt.END);
         v.setTag("value");
         LinearLayout.LayoutParams vl = PUi.wrap();
-        vl.leftMargin = PUi.dp(c, 12);
+        vl.setMarginStart(PUi.dp(c, 12));
         r.addView(v, vl);
         r.setContentDescription(label + ". " + (value == null ? "" : value));
         card.addView(r, PUi.fill());
@@ -295,7 +296,7 @@ final class AccountPage {
         chevron.setImageDrawable(PUi.icon(c, R.drawable.ic_chevron, R.color.bn_text_2));
         chevron.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(PUi.dp(c, 18), PUi.dp(c, 18));
-        cl.leftMargin = PUi.dp(c, 8);
+        cl.setMarginStart(PUi.dp(c, 8));
         ((LinearLayout) row).addView(chevron, cl);
         row.setBackground(ThemeParts.pressable(c, ThemeParts.Part.ROW, Color.TRANSPARENT, PUi.dp(c, 14), 0, 0));
         row.setFocusable(true);
@@ -309,7 +310,7 @@ final class AccountPage {
         LinearLayout r = PUi.row(c);
         r.setGravity(Gravity.CENTER_VERTICAL);
         r.setMinimumHeight(PUi.dp(c, 38));
-        r.setPadding(PUi.dp(c, 14), PUi.dp(c, 2), PUi.dp(c, 8), PUi.dp(c, 2));
+        r.setPaddingRelative(PUi.dp(c, 14), PUi.dp(c, 2), PUi.dp(c, 8), PUi.dp(c, 2));
         r.addView(PUi.text(c, label, 15, R.color.bn_text, 600), PUi.weight());
         Switch s = new Switch(c);
         s.setChecked(on);
@@ -421,7 +422,7 @@ final class AccountPage {
             }
             buttons.addView(change, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
-            lp.leftMargin = PUi.dp(c, 10);
+            lp.setMarginStart(PUi.dp(c, 10));
             buttons.addView(phone, lp);
             PUi.add(card, buttons, 14);
             PUi.add(root, card, 16);

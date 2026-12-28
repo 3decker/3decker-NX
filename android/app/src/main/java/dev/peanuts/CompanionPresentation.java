@@ -20,6 +20,7 @@ final class CompanionPresentation extends Presentation {
         getWindow().setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT);
         dev.nxnative.android.Compat.edgeToEdge(getWindow());
         setContentView(page.create());
+        dev.peanuts.ui.Rtl.window(getWindow(), false);
     }
 
     @Override protected void onStart() { super.onStart(); page.start(); }

@@ -440,7 +440,7 @@ public final class ControllersActivity extends Activity implements InputManager.
         else PUi.add(body, card, 12);
 
         LinearLayout right = body;
-        if (land) { right = new LinearLayout(this); right.setOrientation(LinearLayout.VERTICAL); right.setPadding(PUi.dp(this, 14), 0, 0, 0); body.addView(right, PUi.weight()); }
+        if (land) { right = new LinearLayout(this); right.setOrientation(LinearLayout.VERTICAL); right.setPaddingRelative(PUi.dp(this, 14), 0, 0, 0); body.addView(right, PUi.weight()); }
         if (d == null) {
             TextView none = PUi.text(this, "No controller", 17, R.color.bn_text, 700);
             none.setGravity(Gravity.CENTER);
@@ -515,7 +515,7 @@ public final class ControllersActivity extends Activity implements InputManager.
             bar.setSize(PUi.dp(this, 14), PUi.dp(this, 3));
             t.setCompoundDrawablesWithIntrinsicBounds(null, null, null, bar);
             t.setCompoundDrawablePadding(PUi.dp(this, 2));
-            t.setPadding(t.getPaddingLeft(), PUi.dp(this, 4), t.getPaddingRight(), PUi.dp(this, 4));
+            t.setPaddingRelative(t.getPaddingStart(), PUi.dp(this, 4), t.getPaddingEnd(), PUi.dp(this, 4));
         }
         return seg;
     }
@@ -523,7 +523,7 @@ public final class ControllersActivity extends Activity implements InputManager.
     /** A button's place in a row of buttons: 8 dp from the one before it */
     private LinearLayout.LayoutParams spaced(LinearLayout row) {
         LinearLayout.LayoutParams lp = PUi.wrap();
-        if (row.getChildCount() > 0) lp.leftMargin = PUi.dp(this, 8);
+        if (row.getChildCount() > 0) lp.setMarginStart(PUi.dp(this, 8));
         return lp;
     }
 
@@ -805,7 +805,7 @@ public final class ControllersActivity extends Activity implements InputManager.
             else PUi.add(body, pic, 8);
         }
         LinearLayout col = body;
-        if (land && !dual) { col = new LinearLayout(this); col.setOrientation(LinearLayout.VERTICAL); col.setPadding(PUi.dp(this, 14), 0, 0, 0); body.addView(col, PUi.weight()); }
+        if (land && !dual) { col = new LinearLayout(this); col.setOrientation(LinearLayout.VERTICAL); col.setPaddingRelative(PUi.dp(this, 14), 0, 0, 0); body.addView(col, PUi.weight()); }
         LinearLayout lay = PUi.add(col, PUi.inner(this, R.color.bn_tint), land && !dual ? 0 : 8);
         lay.addView(PUi.text(this, "Layout", 14, R.color.bn_text, 700));
         lay.addView(PUi.small(this, layoutLine(s)));
@@ -956,7 +956,7 @@ public final class ControllersActivity extends Activity implements InputManager.
             }
             if (land) {
                 LinearLayout.LayoutParams lp = PUi.weight();
-                if (i == 1) lp.leftMargin = PUi.dp(this, 12);
+                if (i == 1) lp.setMarginStart(PUi.dp(this, 12));
                 row.addView(card, lp);
             } else PUi.add(content, card, 12);
         }
@@ -1150,7 +1150,7 @@ public final class ControllersActivity extends Activity implements InputManager.
             mark.setBackground(PUi.round(g == now ? PUi.col(c, R.color.bn_banana) : PUi.col(c, R.color.bn_tint), PUi.dp(c, 11), 0, 0));
             r.addView(mark, new LinearLayout.LayoutParams(PUi.dp(c, 22), PUi.dp(c, 22)));
             TextView t = PUi.text(c, wizard.groupName(g), 14, g == now ? R.color.bn_text : R.color.bn_text_2, g == now ? 700 : 400);
-            t.setPadding(PUi.dp(c, 10), 0, 0, 0);
+            t.setPaddingRelative(PUi.dp(c, 10), 0, 0, 0);
             r.addView(t, PUi.weight());
             r.addView(PUi.small(c, g == 1 ? "Press A" : g == now ? done + " of " + n : String.valueOf(n)));
             stepList.addView(r);

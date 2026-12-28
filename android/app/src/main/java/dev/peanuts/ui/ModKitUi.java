@@ -110,7 +110,7 @@ public final class ModKitUi {
         chip.setBackground(PUi.round(PUi.col(a, R.color.bn_banana), PUi.dp(a, 999), 0, 0));
         chip.setTextColor(PUi.col(a, R.color.bn_on_banana));
         LinearLayout.LayoutParams p = PUi.wrap();
-        p.rightMargin = PUi.dp(a, 6);
+        p.setMarginEnd(PUi.dp(a, 6));
         if (row instanceof LinearLayout) ((LinearLayout) row).addView(chip, Math.max(0, ((LinearLayout) row).getChildCount() - 1), p);
         return row;
     }

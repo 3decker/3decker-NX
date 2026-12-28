@@ -15,7 +15,7 @@ public final class SettingsSearch {
 
     /** 3DECKER-NX: lower case and without accents, so "nucleos" finds "núcleos" and "vibracao" finds "vibração" */
     static String plain(String s) {
-        return s == null ? "" : java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT);
+        return s == null ? "" : ArabicText.fold(java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT));
     }
 
     /** The query's words, lower case; none for a blank query */

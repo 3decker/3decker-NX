@@ -38,6 +38,7 @@
         android:extractNativeLibs="false"
         android:allowNativeHeapPointerTagging="false"
         android:largeHeap="true"
+        android:supportsRtl="true"
         android:appCategory="game"
         android:hasFragileUserData="true"
         android:requestLegacyExternalStorage="true"

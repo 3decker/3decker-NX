@@ -1702,7 +1702,7 @@ public final class Library {
             track(hideB, "hidden", null);
             LinearLayout.LayoutParams hlp = PUi.wrap();
             hlp.gravity = Gravity.CENTER_VERTICAL;
-            if (chipRow.getChildCount() > 0) hlp.leftMargin = PUi.dp(a, 8);
+            if (chipRow.getChildCount() > 0) hlp.setMarginStart(PUi.dp(a, 8));
             chipRow.addView(hideB, hlp);
         }
         java.util.List<String[]> notShown = LibraryScanner.notShown;
@@ -1718,7 +1718,7 @@ public final class Library {
             track(nsB, "notshown", null);
             LinearLayout.LayoutParams nlp = PUi.wrap();
             nlp.gravity = Gravity.CENTER_VERTICAL;
-            if (chipRow.getChildCount() > 0) nlp.leftMargin = PUi.dp(a, 8);
+            if (chipRow.getChildCount() > 0) nlp.setMarginStart(PUi.dp(a, 8));
             chipRow.addView(nsB, nlp);
         }
         if (chipRow.getChildCount() == 0) { HomeDock dk = HomeDock.of(frame()); if (dk != null) dk.pinTabs(null, null); }
@@ -1739,21 +1739,21 @@ public final class Library {
             chips.setClipToPadding(false);
             chips.addView(chipRow, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             LinearLayout.LayoutParams clp = PUi.fill();
-            clp.leftMargin = -PUi.dp(a, 4);   // the first tab's words line up with the covers
+            clp.setMarginStart(-PUi.dp(a, 4));   // the first tab's words line up with the covers
             if (goOn == null) PUi.add(box, accessNeeded ? underAccess(chips, PUi.dp(a, 4)) : chips, 0, clp);
             else {   // a wide screen: Continue at the end of the tabs' line, where it takes no room from the games
                 LinearLayout line = PUi.row(a);
                 line.setGravity(Gravity.CENTER_VERTICAL);
                 line.addView(chips, PUi.weight());
                 LinearLayout.LayoutParams gl = PUi.wrap();
-                gl.leftMargin = PUi.dp(a, 12);
+                gl.setMarginStart(PUi.dp(a, 12));
                 line.addView(goOn, gl);
                 PUi.add(box, accessNeeded ? underAccess(line, PUi.dp(a, 4)) : line, 0, clp);
             }
             HomeDock dk = HomeDock.of(frame());
             if (dk != null && dk.getVisibility() == View.VISIBLE) dk.pinTabs(chips, pinnedTabs(all, building, ready, toBuild, noProfile, chipsOn));   // a phone upright: the tabs stay at the top
             View on = keyed.get("chip:" + filter);
-            if (on != null) chips.post(() -> { if (on.getRight() > chips.getWidth() + chips.getScrollX() || on.getLeft() < chips.getScrollX()) chips.smoothScrollTo(Math.max(0, on.getLeft() - PUi.dp(a, 16)), 0); });   // large type: the chosen tab stays in sight
+            if (on != null) chips.post(() -> { if (on.getRight() > chips.getWidth() + chips.getScrollX() || on.getLeft() < chips.getScrollX()) chips.smoothScrollTo(Rtl.scrollTo(chips, on, PUi.dp(a, 16)), 0); });   // large type: the chosen tab stays in sight
         }
         TextView note = null;   // the scan's line, or the empty library's: it fades in when the last rebuild did not have it
         if (scanning) {
@@ -1784,7 +1784,7 @@ public final class Library {
                 track(ob, "open_builds", null);
                 open.addView(ob, PUi.wrap());
                 TextView ol = PUi.small(a, "Each step, the queue and what stopped.");
-                ol.setPadding(PUi.dp(a, 12), 0, 0, 0);
+                ol.setPaddingRelative(PUi.dp(a, 12), 0, 0, 0);
                 open.addView(ol, PUi.weight());
                 PUi.add(box, open, 12);
             }
@@ -1939,7 +1939,7 @@ public final class Library {
                 render();
             });
             LinearLayout.LayoutParams lp = PUi.wrap();
-            if (row.getChildCount() > 0) lp.leftMargin = PUi.dp(a, 14);
+            if (row.getChildCount() > 0) lp.setMarginStart(PUi.dp(a, 14));
             row.addView(t, lp);
         }
         HorizontalScrollView hs = new HorizontalScrollView(a);
@@ -1966,7 +1966,7 @@ public final class Library {
         LinearLayout p = PUi.row(a);
         p.setGravity(Gravity.CENTER_VERTICAL);
         int pad = PUi.dp(a, 6);
-        p.setPadding(pad, pad, PUi.dp(a, 14), pad);
+        p.setPaddingRelative(pad, pad, PUi.dp(a, 14), pad);
         TextView tile = PUi.tile(a, r.name(), 30);
         Bitmap bm = IconCache.get(r.id());
         if (bm != null) PUi.tileIcon(tile, bm);
@@ -1981,7 +1981,7 @@ public final class Library {
         n.setMaxWidth(PUi.dp(a, Math.max(220, widthDp() * 2 / 5)));   // a game's whole name where the tabs leave room (220 dp cut the Thor's short)
         words.addView(n);
         LinearLayout.LayoutParams wl = PUi.wrap();
-        wl.leftMargin = PUi.dp(a, 10);
+        wl.setMarginStart(PUi.dp(a, 10));
         p.addView(words, wl);
         p.setBackground(ThemeParts.pressable(a, ThemeParts.Part.PILL, PUi.col(a, R.color.bn_tint), PUi.dp(a, 21), 0, 0));   // the theme's pill, as Home's bar
         focusRing(p, PUi.col(a, R.color.bn_tint));
@@ -1999,7 +1999,7 @@ public final class Library {
     private View accessRow() {
         LinearLayout c = PUi.row(a);
         c.setGravity(Gravity.CENTER_VERTICAL);
-        c.setPadding(PUi.dp(a, 14), PUi.dp(a, 4), PUi.dp(a, 6), PUi.dp(a, 4));
+        c.setPaddingRelative(PUi.dp(a, 14), PUi.dp(a, 4), PUi.dp(a, 6), PUi.dp(a, 4));
         c.setBackground(PUi.ripple(a, PUi.round(PUi.col(a, R.color.bn_warn_tint), PUi.dp(a, 20), 0, 0)));
         c.setFocusable(true);
         c.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> LibrarySettings.openAccessSettings(a)));
@@ -2041,7 +2041,7 @@ public final class Library {
         FrameLayout f = new FrameLayout(a);
         f.addView(line, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         FrameLayout.LayoutParams rl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-        rl.leftMargin = inset;
+        rl.setMarginStart(inset);
         f.addView(accessRow(), rl);
         return f;
     }
@@ -2068,8 +2068,8 @@ public final class Library {
         dev.peanuts.launch.PlayLedger.Entry e = play(r.id());
         if (e != null) words.addView(PUi.text(a, HomeViews.playLine(e.ms, e.lastRun)[0] + " " + Lang.any(a, "played"), 13, R.color.bn_text_2, 500));
         LinearLayout.LayoutParams wl = PUi.weight();
-        wl.leftMargin = PUi.dp(a, 12);
-        wl.rightMargin = PUi.dp(a, 8);
+        wl.setMarginStart(PUi.dp(a, 12));
+        wl.setMarginEnd(PUi.dp(a, 8));
         c.addView(words, wl);
         Button go = PUi.button(a, open ? "Back to the game" : "Play", PUi.Kind.PRIMARY, v -> { Haptics.play(v, Haptics.Word.HEAVY); Motion.press(tile); if (!open || !dev.peanuts.GameReturn.resume(a)) play(r); });
         go.setCompoundDrawablesRelativeWithIntrinsicBounds(PUi.icon(a, R.drawable.ic_play, R.color.bn_on_banana), null, null, null);
@@ -2127,7 +2127,7 @@ public final class Library {
         focusRing(tab, Color.TRANSPARENT);
         track(tab, "chip:" + which, null);
         LinearLayout.LayoutParams lp = PUi.wrap();
-        if (row.getChildCount() > 0) lp.leftMargin = PUi.dp(a, 14);
+        if (row.getChildCount() > 0) lp.setMarginStart(PUi.dp(a, 14));
         row.addView(tab, lp);
     }
 
@@ -2358,7 +2358,7 @@ public final class Library {
         paneBox = new LinearLayout(a);
         paneBox.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(PUi.dp(a, paneWidthDp()), ViewGroup.LayoutParams.WRAP_CONTENT);
-        pl.leftMargin = PUi.dp(a, 16);
+        pl.setMarginStart(PUi.dp(a, 16));
         pl.topMargin = PUi.dp(a, 10);
         row.addView(paneBox, pl);
         PUi.add(box, row, 0);
@@ -2416,7 +2416,7 @@ public final class Library {
             Button more = PUi.button(a, q, PUi.Kind.QUIET, v -> { Haptics.play(v, Haptics.Word.CLICK); second.run(); });
             more.setFocusable(false);
             LinearLayout.LayoutParams ml = PUi.weight();
-            if (keys.getChildCount() > 0) ml.leftMargin = PUi.dp(a, 10);
+            if (keys.getChildCount() > 0) ml.setMarginStart(PUi.dp(a, 10));
             keys.addView(more, ml);
         }
         PUi.add(paneBox, keys, 16);
@@ -2833,7 +2833,7 @@ public final class Library {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setMinimumHeight(PUi.dp(a, phone ? 70 : 64));
-        row.setPadding(PUi.dp(a, 9), PUi.dp(a, 8), PUi.dp(a, 16), PUi.dp(a, 8));
+        row.setPaddingRelative(PUi.dp(a, 9), PUi.dp(a, 8), PUi.dp(a, 16), PUi.dp(a, 8));
         row.setBackground(PUi.ripple(a, PUi.round(PUi.col(a, R.color.bn_card), PUi.dp(a, 18), PUi.col(a, R.color.bn_card_stroke), Math.max(1, PUi.dp(a, 1)))));
         focusRing(row, PUi.col(a, R.color.bn_card));
         row.setClickable(true);
@@ -2846,7 +2846,7 @@ public final class Library {
 
         LinearLayout words = new LinearLayout(a);
         words.setOrientation(LinearLayout.VERTICAL);
-        words.setPadding(PUi.dp(a, 14), 0, PUi.dp(a, 10), 0);
+        words.setPaddingRelative(PUi.dp(a, 14), 0, PUi.dp(a, 10), 0);
         TextView n = PUi.text(a, k.name, 16, !k.building && r.status() == NO_PROFILE ? R.color.bn_text_2 : R.color.bn_text, 600);
         n.setSingleLine(true);
         n.setEllipsize(TextUtils.TruncateAt.END);
@@ -2856,7 +2856,7 @@ public final class Library {
         if (!k.building && r.status() == READY && k.found == null) {
             ImageView ok = round(16, R.color.bn_leaf, 0, "check", R.color.bn_on_leaf);
             LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(PUi.dp(a, 16), PUi.dp(a, 16));
-            olp.rightMargin = PUi.dp(a, 6);
+            olp.setMarginEnd(PUi.dp(a, 6));
             ok.setLayoutParams(olp);
             ok.setElevation(0);
             line.addView(ok);
@@ -2880,7 +2880,7 @@ public final class Library {
             ImageView c = new ImageView(a);
             c.setImageDrawable(clock);
             LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(PUi.dp(a, 16), PUi.dp(a, 16));
-            clp.rightMargin = PUi.dp(a, 6);
+            clp.setMarginEnd(PUi.dp(a, 6));
             time.addView(c, clp);
         }
         TextView t = PUi.text(a, HomeViews.playShort(ms), 14, ms > 0 ? R.color.bn_text : R.color.bn_text_2, ms > 0 ? 600 : 400);
@@ -2976,7 +2976,7 @@ public final class Library {
             f.setClipChildren(false);
             f.addView(sh, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(PUi.dp(a, 48), PUi.dp(a, big - small - 10)));
-            lp.leftMargin = PUi.dp(a, big + 18);
+            lp.setMarginStart(PUi.dp(a, big + 18));
             f.addView(facts, lp);
             PUi.add(stage, f, 0);
             factsKeys = PUi.row(a);
@@ -3045,7 +3045,7 @@ public final class Library {
                 sh.resize(big, small);
                 if (beside && facts.getLayoutParams() instanceof FrameLayout.LayoutParams) {
                     FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) facts.getLayoutParams();
-                    lp.leftMargin = big + PUi.dp(a, 18);
+                    lp.setMarginStart(big + PUi.dp(a, 18));
                     lp.height = Math.max(PUi.dp(a, 48), big - small - PUi.dp(a, 10));
                     facts.setLayoutParams(lp);
                 }
@@ -3098,7 +3098,7 @@ public final class Library {
         TextView t = PUi.text(a, word, 15, R.color.bn_text, 600);
         t.setSingleLine(true);
         LinearLayout.LayoutParams tl = PUi.wrap();
-        tl.leftMargin = PUi.dp(a, 8);
+        tl.setMarginStart(PUi.dp(a, 8));
         h.addView(t, tl);
         h.setOnClickListener(v -> { Haptics.play(v, heavy ? Haptics.Word.HEAVY : Haptics.Word.CLICK); r.run(); });
         h.setFocusable(false);   // the strip has the controller: these are its keys
@@ -3148,7 +3148,7 @@ public final class Library {
         if (!k.building && st == READY && k.found == null) {
             ImageView ok = round(20, R.color.bn_leaf, 0, "check", R.color.bn_on_leaf);
             LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(PUi.dp(a, 20), PUi.dp(a, 20));
-            olp.rightMargin = PUi.dp(a, 8);
+            olp.setMarginEnd(PUi.dp(a, 8));
             ok.setElevation(0);
             line.addView(ok, olp);
         }
@@ -3163,7 +3163,7 @@ public final class Library {
             TextView when = PUi.text(a, HomeViews.played(last, System.currentTimeMillis()), 15, R.color.bn_text_2, 400);
             when.setSingleLine(true);
             LinearLayout.LayoutParams wl = PUi.wrap();
-            wl.leftMargin = PUi.dp(a, 12);
+            wl.setMarginStart(PUi.dp(a, 12));
             line.addView(when, wl);
         }
         line.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -3183,7 +3183,7 @@ public final class Library {
                 pt.setSingleLine(true);
                 pt.setEllipsize(TextUtils.TruncateAt.END);
                 LinearLayout.LayoutParams plp = PUi.wrap();
-                plp.leftMargin = PUi.dp(a, 16);
+                plp.setMarginStart(PUi.dp(a, 16));
                 line.addView(pt, plp);
             }
         }
@@ -3198,7 +3198,7 @@ public final class Library {
             if (q != null) qb = PUi.button(a, q, PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> second.run()));
             LinearLayout.LayoutParams blp = PUi.fill();
             blp.topMargin = PUi.dp(a, 16);
-            if (dev.nxnative.android.HomeFront.railDp(a) > 0) { blp.rightMargin = PUi.dp(a, 76); if (carousel) blp.leftMargin = blp.rightMargin; }   // 3DECKER-NX: Home's + stands at this corner; the Carousel's stay in the middle
+            if (dev.nxnative.android.HomeFront.railDp(a) > 0) { int plus = PUi.dp(a, 76); blp.setMarginEnd(plus); if (carousel) blp.setMarginStart(plus); }   // 3DECKER-NX: Home's + stands at this corner; the Carousel's stay in the middle
             if (pb != null && qb != null) {
                 qb.setMinimumHeight(PUi.dp(a, 56));
                 ((Button) qb).setMinHeight(PUi.dp(a, 56));
@@ -3220,7 +3220,7 @@ public final class Library {
         if (p != null) row.addView(keyButton(pad ? playFirst ? "Y" : "A" : null, p, primary, k.plays, true, icon), PUi.wrap());
         if (q != null) {
             LinearLayout.LayoutParams ql = PUi.wrap();
-            if (p != null) ql.leftMargin = PUi.dp(a, 12);
+            if (p != null) ql.setMarginStart(PUi.dp(a, 12));
             row.addView(keyButton(pad ? playFirst ? "A" : "Y" : null, q, second, false, false, 0), ql);
         }
     }
@@ -3913,7 +3913,7 @@ public final class Library {
         top.addView(tile);
         LinearLayout info = new LinearLayout(a);
         info.setOrientation(LinearLayout.VERTICAL);
-        info.setPadding(PUi.dp(a, 14), 0, PUi.dp(a, 4), 0);
+        info.setPaddingRelative(PUi.dp(a, 14), 0, PUi.dp(a, 4), 0);
         TextView n = PUi.text(a, name, 17, R.color.bn_text, 700);
         n.setMaxLines(2);
         n.setEllipsize(TextUtils.TruncateAt.END);
@@ -4021,7 +4021,7 @@ public final class Library {
             BuildQueue.Item qi = q == null ? null : q.get(b.id);
             if (qi != null && qi.stopped()) {
                 LinearLayout.LayoutParams dl = PUi.wrap();
-                dl.leftMargin = PUi.dp(a, 8);
+                dl.setMarginStart(PUi.dp(a, 8));
                 quiet.addView(PUi.button(a, "Dismiss", PUi.Kind.QUIET, v -> {
                     Haptics.play(v, Haptics.Word.TICK);
                     if (build != null && build.id == b.id) build = null;

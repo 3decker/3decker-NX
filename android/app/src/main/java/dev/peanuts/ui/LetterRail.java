@@ -56,7 +56,7 @@ final class LetterRail extends View {
         int rowH = PUi.dp(c, 20), h = Math.min(letters.size() * rowH, Math.max(rowH * 3, frame.getHeight() - topPx - bottomPx));
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(PUi.dp(c, 28), h > 0 ? h : letters.size() * rowH, Gravity.END | Gravity.TOP);
         lp.topMargin = topPx + Math.max(0, (frame.getHeight() - topPx - bottomPx - lp.height) / 2);
-        lp.rightMargin = PUi.dp(c, 2);
+        lp.setMarginEnd(PUi.dp(c, 2));
         r.setBackground(PUi.round((PUi.col(c, R.color.bn_card) & 0x00FFFFFF) | 0xB0000000, PUi.dp(c, 14), 0, 0));
         r.setElevation(PUi.dp(c, 3));
         frame.addView(r, lp);

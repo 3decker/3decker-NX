@@ -98,7 +98,7 @@ final class HomeTour {
         TextView skip = Ui.text(a, es ? "Saltar" : "Skip", 15, R.color.bn_text_2, 600);
         skip.setPadding(Ui.dp(a, 12), Ui.dp(a, 10), Ui.dp(a, 12), Ui.dp(a, 10));
         TextView next = Ui.text(a, "", 15, R.color.bn_accent, 800);
-        next.setPadding(Ui.dp(a, 16), Ui.dp(a, 10), Ui.dp(a, 8), Ui.dp(a, 10));
+        next.setPaddingRelative(Ui.dp(a, 16), Ui.dp(a, 10), Ui.dp(a, 8), Ui.dp(a, 10));
         row.addView(skip); row.addView(next);
         LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         rl.topMargin = Ui.dp(a, 8);

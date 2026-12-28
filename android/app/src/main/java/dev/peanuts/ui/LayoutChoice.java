@@ -102,6 +102,7 @@ public final class LayoutChoice {
         bp.topMargin = Math.round(8 * dp);
         box.addView(later, bp);
         d.setContentView(box);
+        Rtl.window(d.getWindow());
         if (d.getWindow() != null) {
             d.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
             int sw = a.getResources().getDisplayMetrics().widthPixels;

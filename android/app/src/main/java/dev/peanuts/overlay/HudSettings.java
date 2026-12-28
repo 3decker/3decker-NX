@@ -193,7 +193,7 @@ public final class HudSettings {
         row.setClickable(true);
         row.setFocusable(true);
         int pv = Math.round(10 * dp), ph = Math.round(24 * dp);
-        row.setPadding(ph, pv, 0, pv);   // indented as the item switches under it
+        row.setPaddingRelative(ph, pv, 0, pv);   // indented as the item switches under it
         TextView name = new TextView(c), val = new TextView(c);
         for (TextView t : new TextView[] {name, val}) { t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, textPx); t.setSingleLine(true); }
         name.setTextColor(textColor);
