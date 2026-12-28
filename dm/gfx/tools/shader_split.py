@@ -61,6 +61,7 @@
 #   - Scimitar .forge archives (Ubisoft, versions 25, 27, 28 and 31; Assassin's Creed: The Rebel Collection's BNSH in LZO1X blocks, Immortals Fenyx Rising's
 #     GPUCODEONLY blobs in Oodle blocks), see forge.py and ssr_forge.py; GPUCODEONLY files (its ShaderDataNVN.bin), see ssr_gpucode.py   3DECKER-NX
 #   · PKH / KPKy (Shift, GOD EATER 3): BNSH in the KPKy containers of its .pk archives, see ssr_pkh.py   3DECKER-NX
+#   · shadercache.nx (Blind Squirrel, BioShock Remastered and BioShock 2 Remastered): NVN records in zlib blocks, see ssr_shadercache.py   3DECKER-NX
 #   · CIVBSF libraries (Firaxis, Civilization VI and VII), see ssr_civbsf.py; HGPAK archives (Hello Games, No Man's Sky), see ssr_hgpak.py   3DECKER-NX
 # The readers of a whole file by its magic (archives and containers, most of the list above) are shader_readers.py's, one ssr_<name>.py each: a new one is a file of its own
 # Code area: 0x30 header + (graphics) 0x50 SPH + instructions; header magic 0x12345678 for graphics, 0x12345679 for compute. The control section starts with 0x98761234, +0x704 = code area length,

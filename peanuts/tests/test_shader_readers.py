@@ -42,6 +42,7 @@ def samples(r):
     if r.name == 'telltale': path, rel = '/sample/English_shaders_mem.ttarch2', 'English_shaders_mem.ttarch2'
     job = None if r.job is None else (path, rel, (('sample',) if r.job == sr.ANY_JOB else (r.job, 0, 0)))
     if r.name == 'databin': path, rel = '/sample/databin', 'databin'   # claimed by its name too
+    if r.name == 'shadercache': path, rel = '/sample/shadercache.nx', 'shadercache.nx'   # claimed by its name too
     if r.name == 'parc': path, rel = '/sample/file.par', 'file.par'   # claimed by its name too
     out = []
     if r.name == 'noire': path, rel = '/sample/out.wad.nx', 'out.wad.nx'   # claimed by its name too
@@ -135,7 +136,7 @@ class Registry(unittest.TestCase):
             with self.subTest(r.name):
                 if r.name in SAME: self.assertLessEqual({getattr(ss, n) for n in SAME[r.name]}, {b for _, b in r.magics})
                 if r.name in TAGS: self.assertEqual(r.job, getattr(ss, TAGS[r.name]))
-        self.assertEqual(set(SAME) | set(TAGS) | {'asura', 'bsa', 'arh', 'linkdata', 'bdt', 'bl', 'tiger', 'p3a', 'heaps', 'snowdrop', 'vbf', 'ycd', 'hvp', 'eabig', 'bnd2_v2', 'nmpl', 'rpf6', 'pkd', 'vc2k', 'rfx', 'telltale', 'idcl', 'ipk', 'casc', 'tgp0', 'octane', 'renderdragon', 'forge', 'gpucode', 'civbsf', 'hgpak', 'noire', 'parc', 'databin', 'pak2', 'keen', 'falcom', 'lspk', 'pkh'}, {r.name for r in sr.READERS},
+        self.assertEqual(set(SAME) | set(TAGS) | {'asura', 'bsa', 'arh', 'linkdata', 'bdt', 'bl', 'tiger', 'p3a', 'heaps', 'snowdrop', 'vbf', 'ycd', 'hvp', 'eabig', 'bnd2_v2', 'nmpl', 'rpf6', 'pkd', 'vc2k', 'rfx', 'telltale', 'idcl', 'ipk', 'casc', 'tgp0', 'octane', 'renderdragon', 'forge', 'gpucode', 'civbsf', 'hgpak', 'noire', 'parc', 'databin', 'pak2', 'keen', 'falcom', 'lspk', 'pkh', 'shadercache'}, {r.name for r in sr.READERS},
                          'a new reader: add its claim\'s shader_split constant to SAME / TAGS, or its name to the readers without one')
 
     def test_names_asked_of_shader_split_exist(self):

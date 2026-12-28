@@ -4644,6 +4644,26 @@
    "area": "app"
   },
   {
+   "id": "2.0.0-bioshock-lectura",
+   "version": "2.0.0",
+   "date": "-",
+   "games": [
+    "0100AD10102B2000",
+    "01002620102C6000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app no sabía leer el archivo donde guarda casi todos sus gráficos, así que no se podía preparar bien. Ahora lo lee por partes, sin llenar la memoria. Falta probarlo con el juego.",
+    "pt": "O app não sabia ler o arquivo onde ele guarda quase todos os gráficos, então não dava para preparar direito. Agora lê por partes, sem encher a memória. Falta testar com o jogo.",
+    "en": "The app could not read the file that holds nearly all of its graphics, so it could not be prepared properly. It now reads it in parts, without filling the memory. Not tested with the game yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.0.0-actualizar-sin-perder",
    "version": "2.0.0",
    "date": "-",

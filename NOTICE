@@ -69,6 +69,9 @@ their MIT notices
 The shader split's reader of Shift's .pkh / .pk archives (dm/gfx/tools/ssr_pkh.py) and its test cases after Polar
 (https://github.com/hidayat077/Polar, commit 34b4d85) and nxnative (https://github.com/seedds/nxnative, commit f1cc3fd), under their MIT notices
 
+The shader split's reader of Blind Squirrel's shadercache.nx (dm/gfx/tools/ssr_shadercache.py) and its test cases after nxnative
+(https://github.com/seedds/nxnative, commit f1cc3fd), under its MIT notice
+
 The same reader's version 28 archives and the GPUCODEONLY reader (dm/gfx/tools/forge.py anvil_entries and anvil_blocks, ssr_forge.py,
 ssr_gpucode.py) with their test cases after Polar (https://github.com/hidayat077/Polar), under the MIT notice preserved below
 
