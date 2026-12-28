@@ -6599,3 +6599,30 @@ Black flicker fix (Mali, test)	إصلاح الوميض الأسود (Mali، اخ
 Try it if the picture flickers black on a phone with a Mali graphics chip. The game then reads what the graphics chip has just written, not an older copy. It worked for one player. Not tested by us. It may lower the frame rate. Restart the game to apply.	جربه إذا ومضت الصورة بالأسود على هاتف فيه GPU من Mali. تقرأ اللعبة حينها ما كتبته GPU للتو، لا نسخة أقدم. نجح مع لاعب واحد. لم نختبره. قد يخفض معدل الإطارات. أعد تشغيل اللعبة للتطبيق.
 Loading crash (test)	انهيار عند التحميل (اختبار)
 Try it if the game closes while loading. The game then gets answers about its graphics memory closer to the console's. We do not own this game and have not tested it, so it may change nothing. If it still closes, send a report. Restart the game to apply.	جربه إذا انغلقت اللعبة أثناء التحميل. تحصل اللعبة حينها على أجوبة عن ذاكرة رسومياتها أقرب إلى الجهاز الأصلي. لا نملك هذه اللعبة ولم نختبرها، فقد لا يغير شيئًا. إذا ظلت تنغلق، فأرسل بلاغًا. أعد تشغيل اللعبة للتطبيق.
+Controller buttons	أزرار يد التحكم
+Choose a controller	اختر يد تحكم
+Connect a controller by Bluetooth or USB, then open this again.	وصل يد تحكم عبر Bluetooth أو USB، ثم افتح هذا مجددًا.
+Choose a Nintendo 64 button, then press the button you want on your controller.	اختر زرًا من Nintendo 64، ثم اضغط الزر الذي تريده على يد التحكم.
+The analog stick is the left stick. The right stick always works as the C buttons.	العصا التناظرية هي العصا اليسرى. والعصا اليمنى تعمل دائمًا كأزرار C.
+Press the button on your controller for {}. Triggers work too.	اضغط على يد التحكم الزر المخصص لـ {}. أزرار الزناد تعمل أيضًا.
+{} is now on {}.	{} الآن على {}.
+{} has no button now.	{} بلا زر الآن.
+{} or the right stick	{} أو العصا اليمنى
+D-pad up	أزرار الاتجاهات: أعلى
+D-pad down	أزرار الاتجاهات: أسفل
+D-pad left	أزرار الاتجاهات: يسار
+D-pad right	أزرار الاتجاهات: يمين
+C up	C أعلى
+C down	C أسفل
+C left	C يسار
+C right	C يمين
+Tilt with buttons	الإمالة بالأزرار
+L2 and R2	L2 وR2
+The controller's own motion, or this device's	حركة يد التحكم نفسها، أو حركة هذا الجهاز
+L2 tilts left, R2 tilts right	L2 يميل يسارًا، وR2 يمينًا
+Push it left or right	ادفعها يسارًا أو يمينًا
+For games that ask you to tilt the console. While it is on, the game does not get those buttons.	للألعاب التي تطلب منك إمالة الجهاز. أثناء تفعيلها، لا تستلم اللعبة تلك الأزرار.
+L2 and R2, or the right stick, tilt the console, for games that ask for it and controllers without motion. The game does not get the ones you choose.	L2 وR2، أو العصا اليمنى، تميل الجهاز، للألعاب التي تطلب ذلك وأيدي التحكم التي لا ترصد الحركة. لا تستلم اللعبة ما تختاره منها.
+From the controller, tilt only	من يد التحكم، الإمالة فقط
+This controller gives no motion. Games use this device's. To tilt with the controller, turn on Tilt with buttons in the game's settings.	يد التحكم هذه لا ترسل حركة. تستخدم الألعاب حركة هذا الجهاز. للإمالة بيد التحكم، فعّل «الإمالة بالأزرار» في إعدادات اللعبة.
+This controller gives no motion. To tilt with it, turn on Tilt with buttons in the game's settings.	يد التحكم هذه لا ترسل حركة. للإمالة بها، فعّل «الإمالة بالأزرار» في إعدادات اللعبة.
