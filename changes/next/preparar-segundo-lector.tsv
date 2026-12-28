@@ -1,0 +1,9 @@
+games	0400341027E14000 040091C0232EE000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	1660 2948 3237
+es	Al preparar, si el lector de archivos del propio juego se queda parado o se cierra en una parte, la app lee esa parte con el suyo y sigue. Antes la preparación se detenía siempre en el mismo sitio, aunque tocaras Reintentar. Falta que un jugador lo confirme.
+pt	Ao preparar, se o leitor de arquivos do próprio jogo travar ou fechar em uma parte, o app lê essa parte com o seu e continua. Antes a preparação parava sempre no mesmo lugar, mesmo tocando em Tentar de novo. Falta um jogador confirmar.
+en	While preparing, if the game's own file reader hangs or closes on one part, the app reads that part with its own and goes on. Before, preparing always stopped at the same place, even after Retry. A player still has to confirm it.
+source	s2 shader_split.py second_decoder, oodle_no_unreal
