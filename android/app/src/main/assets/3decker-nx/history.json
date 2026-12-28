@@ -4519,6 +4519,24 @@
    ]
   },
   {
+   "id": "2.0.0-megaman-legacy-reloj",
+   "version": "2.0.0",
+   "date": "-",
+   "games": [
+    "01002D4007AE0000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Uno de los relojes del sistema que consulta el juego siempre marcaba cero. Ahora avanza como en la consola. Falta que un jugador lo confirme.",
+    "pt": "Um dos relógios do sistema que o jogo consulta marcava sempre zero. Agora ele avança como no console. Falta um jogador confirmar.",
+    "en": "One of the system clocks the game reads always said zero. It now runs as on the console. A player still has to confirm it."
+   }
+  },
+  {
    "id": "2.0.0-lego-star-wars-lectura",
    "version": "2.0.0",
    "date": "-",

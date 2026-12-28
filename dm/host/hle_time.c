@@ -93,6 +93,9 @@ HLE_FORCE("_ZN2nn4time19StandardSteadyClock19GetCurrentTimePointEPNS0_20SteadyCl
     host_now(NULL, NULL, out); return RES_OK;   // PEANUTS: the RTC's part of the one reading (issue #329)
 }
 HLE_FORCE("_ZN2nn4time38GetStandardSteadyClockCurrentTimePointEPNS0_20SteadyClockTimePointE", "steady clock (the free function form, SDK 20) → host real-time clock", Result, h_time_SteadyNowFn, uint8_t *out) { return h_time_SteadyNow(out); }   // PEANUTS: issue #329
+// 3DECKER-NX: the std::chrono form, whose own body returns 0 for good while the SDK's initialized flag is unset, as it is with Initialize taken over: a clock that stands still. The seconds of
+// the same time point. For Mega Man Legacy Collection, SDK 3.7 (seedds/nxnative, MIT)
+HLE_FORCE("_ZN2nn4time19StandardSteadyClock3nowEv", "steady clock now() → the seconds of the host's steady time point", int64_t, h_time_SteadyClockNow, void) { uint8_t tp[24]; int64_t s; h_time_SteadyNow(tp); memcpy(&s, tp, 8); return s; }
 HLE_FORCE("_ZN2nn4time23StandardUserSystemClock14GetCurrentTimeEPNS0_9PosixTimeE", "user clock → host time()", Result, h_time_GetCurrentTime, int64_t *out) {
     *out = user_now(); return RES_OK;   // PEANUTS: DM_FIXED_TIME is applied in host_now (issue #329)
 }
