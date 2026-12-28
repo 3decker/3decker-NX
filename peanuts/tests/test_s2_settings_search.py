@@ -77,7 +77,7 @@ class Jvm(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='s2search_') as t:
             t = Path(t)
             (t / 'Find.java').write_text(FIND, encoding='utf-8')
-            javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(t)] + [str(APP / 'peanuts/ui' / f) for f in ('SettingsSections.java', 'DeviceScreens.java', 'SettingsHelp.java', 'SettingsSearch.java')] + [str(t / 'Find.java')], check=True)
+            javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(t)] + [str(APP / 'peanuts/ui' / f) for f in ('SettingsSections.java', 'DeviceScreens.java', 'SettingsHelp.java', 'SettingsSearch.java', 'ArabicText.java')] + [str(t / 'Find.java')], check=True)
             for folder, asked in (('values-es', {'common_resolution': 'RESOLUCION', 'common_rumble': 'vibracion', 'common_screen_rotation': 'rotacion'}),
                                   ('values-pt-rBR', {'common_resolution': 'resolucao', 'common_rumble': 'VIBRACAO'}), ('values-in', {'common_resolution': 'resolusi'})):
                 own = strings(folder)

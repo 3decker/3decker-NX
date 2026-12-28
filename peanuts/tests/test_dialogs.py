@@ -62,7 +62,7 @@ class Spacing(unittest.TestCase):
         self.assertIn('public <V extends View> V under(V v) { return add(v, LABEL); }', s)
         self.assertIn('return add(t, NOTE);', s, 'a helper text under what it explains')
         self.assertIn('return add(v, list ? 0 : GROUP);', s, 'rows of a list follow each other without a gap')
-        self.assertIn('lp.leftMargin = -v.getPaddingLeft();', s, "a row's inner room reaches into the panel's side room")
+        self.assertIn('lp.setMarginStart(-v.getPaddingStart());', s, "a row's inner room reaches into the panel's side room")
 
     def test_message_in_the_column(self):
         s = read(UI / 'Sheet.java')
@@ -73,7 +73,7 @@ class Spacing(unittest.TestCase):
 
     def test_slider(self):
         s = read(UI / 'Sheet.java')
-        self.assertIn('lp.leftMargin = -bar.getPaddingLeft();', s, "the track's ends on the text's edges")
+        self.assertIn('lp.setMarginStart(-bar.getPaddingStart());', s, "the track's ends on the text's edges")
         self.assertIn('value.setTextColor(attr(c, android.R.attr.colorAccent));', s, 'the step in the accent at the end of the line')
         self.assertIn('Compat.stateDescription(bar, names[index]);', s, 'TalkBack says the step')   # 3DECKER-NX: Compat (Android 11+)
         self.assertIn('setClipChildren(false);', s, "the thumb is not cut at the track's ends")

@@ -91,7 +91,7 @@ class Wiring(unittest.TestCase):
 
     def test_words_in_every_table(self):
         src = read('Folders.java') + read('GameActivity.java') + read('SaveUi.java')
-        rows = {l: {r.split('\t')[0] for r in (I18N / l).read_text(encoding='utf-8').splitlines() if '\t' in r} for l in ('es.tsv', 'pt.tsv', 'id.tsv', 'ko.tsv', 'th.tsv', 'fr.tsv')}
+        rows = {l: {r.split('\t')[0] for r in (I18N / l).read_text(encoding='utf-8').splitlines() if '\t' in r} for l in ('es.tsv', 'pt.tsv', 'id.tsv', 'ko.tsv', 'th.tsv', 'fr.tsv', 'ar.tsv')}
         for text in WORDS:
             self.assertIn(text, src)
             for l, have in rows.items():

@@ -113,7 +113,7 @@ class OnTheJvm(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = pathlib.Path(tempfile.mkdtemp(prefix='compatlist_'))
-        javarun.run(['javac', '-d', str(cls.tmp), str(J / 'CompatList.java'), str(TEST)], check=True)
+        javarun.run(['javac', '-d', str(cls.tmp), str(J / 'CompatList.java'), str(J.parents[1] / 'peanuts/ui/ArabicText.java'), str(TEST)], check=True)
         r = javarun.run(['java', '-cp', str(cls.tmp), 'dev.nxnative.android.CompatListJvmTest'], capture_output=True, encoding='utf-8')
         assert r.returncode == 0, r.stderr
         cls.out = dict(l.split('\t', 1) for l in r.stdout.splitlines())

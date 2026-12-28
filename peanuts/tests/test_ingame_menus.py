@@ -168,7 +168,7 @@ class Feel(unittest.TestCase):
         self.assertIn('ring(dp, ACCENT, true)', pp, 'the chosen one: a yellow ring with its dot')
         self.assertIn('if (b.getBackground() instanceof android.graphics.drawable.RippleDrawable) b.setBackground(null);', pp, "a list choice: no grey circle of the theme's")
         rail = (INGAME / 'Rail.java').read_text(encoding='utf-8')
-        self.assertIn('if (direction == View.FOCUS_RIGHT) { View r = firstRow(); if (r != null) return r; }', rail, 'right from the rail: into the rows')
+        self.assertIn('if (dev.peanuts.ui.Rtl.focus(this, direction) == View.FOCUS_RIGHT) { View r = firstRow(); if (r != null) return r; }', rail, 'right from the rail: into the rows')
         self.assertIn('LinearLayout.HORIZONTAL) return v;', pp, 'a list one under the other keeps its step to the next row')
         panel = (LAUNCHER / 'InGamePanel.java').read_text(encoding='utf-8')
         self.assertIn('PanelPolish.chosen(old, now)', panel, 'the quick menu asks it at each step of the focus')

@@ -203,7 +203,7 @@ class Wiring(unittest.TestCase):
         grow = 'new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 1)'
         self.assertIn(f'PUi.add(card, e, 1, {grow});', side)
         self.assertIn(f'PUi.add(col, card, 6, {grow});', side)
-        self.assertIn('edge + i.right, i.bottom + PUi.dp(a, 24));', side, "the page's bottom gutter")
+        self.assertIn('edge + Rtl.end(v, i), i.bottom + PUi.dp(a, 24));', side, "the page's bottom gutter")
         self.assertIn('side.setPadding(0, i.top + PUi.dp(a, 8), 0, i.bottom + PUi.dp(a, 24));', side, 'the sidebar keeps the same')
 
     def test_tablet_back_from_advanced_keeps_the_section(self):
