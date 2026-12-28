@@ -96,6 +96,7 @@ run: $(B)/t_oodle_stream $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_t
 	$(B)/t_symbols
 	$(B)/t_android_av
 	$(B)/t_android_input
+	$(B)/t_stack_text
 	$(B)/t_android_shlib
 	$(B)/t_android_imgmem
 	$(B)/t_android_hwm
@@ -572,6 +573,9 @@ coverage:
 run: $(B)/t_android_putback $(B)/t_android_av $(B)/t_android_input $(B)/t_android_shlib $(B)/t_android_spvpatch $(B)/t_android_imgmem $(B)/t_android_hwm $(B)/t_android_zshare $(B)/t_android_texlimit $(B)/t_android_tstick $(B)/t_android_lowram $(B)/t_android_livemap $(B)/t_android_smap $(B)/t_android_mapbudget $(B)/t_android_rsslog $(B)/t_android_hostmem $(B)/t_android_devalloc $(B)/t_android_psogate $(B)/t_android_hangparts $(B)/t_android_wbfollow $(B)/t_android_pckeep $(B)/t_android_pwlist $(B)/t_android_fmtlist $(B)/t_android_place $(B)/t_android_vwin $(B)/t_android_mapring $(B)/t_android_cores $(B)/t_android_written $(B)/t_android_ovl $(B)/t_android_pace $(B)/t_lse_unaligned $(B)/t_exit_over $(B)/t_android_skipwarn $(B)/t_android_gmem $(B)/t_android_vdef $(B)/t_android_fpenv $(B)/t_android_soft $(B)/t_android_qsched $(B)/t_android_poolslot $(B)/t_android_prepass $(B)/t_android_tlsig $(B)/t_android_texown $(B)/t_android_gbar $(B)/t_android_memu $(B)/t_android_memu_occ $(B)/t_queue_exit $(B)/t_android_auto $(B)/t_log_groups $(B)/t_android_layerreq $(B)/t_android_driverpath $(B)/t_android_placefail $(B)/t_android_rplist $(B)/t_android_quad_ind
 $(B)/t_android_av: t_android_av.c ../android/av_android.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. $(WEAK_HOST) -o $@ t_android_av.c
+$(B)/t_stack_text: t_stack_text.c ../stack_text.h | $(B)   # 3DECKER-NX
+	$(CLANG) -O1 -g -Wall -Werror -o $@ t_stack_text.c
+run: $(B)/t_stack_text
 $(B)/t_android_input: t_android_input.c ../android/input_map.c ../android/input_map.h ../../gfx/vk_android/vka_present_fit.h ../motion_fusion.h ../dm_input.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_input.c
 # The Android Vulkan replay's shader library reader and binding walker (dm/gfx/vk_android/vka_shlib.c, vka_bind.c) with the vendored zstd decoder, the older ABIs it plays (vka_abi_compat.h) and the write log's formats (vka_gml.h); DM_VK_SHLIB=<dmsh_vk.lib> adds the real library
