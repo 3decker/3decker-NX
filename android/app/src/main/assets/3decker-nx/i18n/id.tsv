@@ -591,7 +591,7 @@ Firmware is needed before building.	Firmware diperlukan sebelum persiapan.
 Follow the recommendation for this game or the app default.	Ikuti rekomendasi untuk game ini atau default aplikasi.
 For testing and troubleshooting.	Untuk pengujian dan pemecahan masalah.
 Game options	Opsi game
-Game owned	Game dimiliki
+Game owned	Ditentukan game
 Hide notes	Tutup catatan
 Import again?	Impor lagi?
 Import again…	Impor lagi…
@@ -4027,7 +4027,7 @@ Your phone became too warm and slowed down the processor to protect itself. Let 
 Prepare paused because the phone reported it was too hot.	Siapkan dijeda karena HP melaporkan terlalu panas.
 Game preparation paused because your phone reported high temperature. Let the phone cool down in a cool environment; preparation will resume automatically.	Persiapan game dijeda karena HP melaporkan suhu tinggi. Biarkan HP dingin di tempat sejuk; persiapan lanjut otomatis.
 The game's own threads held a frame for 200 ms or more while the GPU was idle and nothing was loading.	Thread milik game menahan satu frame 200 ms atau lebih saat GPU menganggur dan tidak ada yang dimuat.
-The game's own work fell behind, not the graphics. Under a frame rate limit this is often a game catching up on late frames until the frame rate collapses; pick Game owned or a lower limit in the game's page › Graphics › Frame rate cap, and send the log.	Kerja game sendiri yang tertinggal, bukan grafisnya. Di bawah batas laju frame, ini sering karena game mengejar frame terlambat sampai laju frame ambruk; pilih Game dimiliki atau batas lebih rendah di halaman game › Grafis › Batas laju frame, lalu kirim log.
+The game's own work fell behind, not the graphics. Under a frame rate limit this is often a game catching up on late frames until the frame rate collapses; pick Game owned or a lower limit in the game's page › Graphics › Frame rate cap, and send the log.	Kerja game sendiri yang tertinggal, bukan grafisnya. Di bawah batas laju frame, ini sering karena game mengejar frame terlambat sampai laju frame ambruk; pilih Ditentukan game atau batas lebih rendah di halaman game › Grafis › Batas laju frame, lalu kirim log.
 The pack's shaders are an older version; the app's shader update makes the current one.	Shader paket versi lama; update shader aplikasi membuat yang sekarang.
 The game is using older graphics shaders while an update is available. Tap Update shaders on the game card to update them in the background.	Game memakai shader grafis lama padahal ada update. Ketuk Perbarui shader di kartu game untuk memperbaruinya di latar belakang.
 The game sees no DLC; if you own some, check the dump's dlc folder.	Game tidak melihat DLC; kalau kamu punya, cek folder dlc dump.
@@ -4858,7 +4858,7 @@ Fill makes the game draw for this screen's shape, so nothing is stretched and th
 Panel	Panel
 Restart the game to apply {}.	Mulai ulang game untuk menerapkan {}.
 Size {} % (full)	Ukuran {} % (penuh)
-Switching to or from Game owned applies on the next start.	Beralih ke atau dari Game dimiliki berlaku mulai start berikutnya.
+Switching to or from Game owned applies on the next start.	Beralih ke atau dari Ditentukan game berlaku mulai start berikutnya.
 This game moves in whole frames: {} fps runs at {} fps, at full game speed.	Game ini bergerak dalam frame utuh: {} fps berjalan di {} fps, dengan kecepatan game penuh.
 Zoom {} %	Zoom {} %
 Zoom {} % (fills the screen, edges cut)	Zoom {} % (memenuhi layar, tepi terpotong)
