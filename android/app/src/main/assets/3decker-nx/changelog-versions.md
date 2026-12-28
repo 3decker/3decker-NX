@@ -1,5 +1,34 @@
 # Changelog de 3decker-NX
 
+## 2.0.2 (2026-12-28)
+
+**Resumen:** la app en francés, mejores consejos sobre qué driver usar, y cambios para juegos con problemas, en prueba.
+
+**Francés:** la app ya está en francés. Agradecemos correcciones.
+
+### Qué driver de GPU usar
+- **Adreno 840 y 825:** la app recomienda ahora Turnip R4-patched, que en los reportes de jugadores dio mejor resultado que el del teléfono. Del 825 todavía hay pocos reportes.
+- **Samsung Xclipse, con Android 14 o más nuevo:** se puede descargar RADV desde la app, para probar. No tenemos un teléfono Xclipse.
+- Nada cambia solo: tu driver sigue siendo el mismo hasta que elijas otro.
+
+### Juegos con problemas (en prueba: cuéntanos)
+- **World War Z:** ya no debería cerrarse en su primera carga.
+- **RAIDOU Remastered:** debería aceptar el nombre que escribes.
+- **Civilization VI:** una causa de cierre menos.
+- **Juegos de 32 bits, como New Super Mario Bros. U Deluxe:** más memoria en algunos teléfonos. Puede que en algunos aún no alcance.
+- **Luigi's Mansion 2 HD sin sonido:** una opción nueva para probar, «More free memory (test)». Viene apagada.
+- **FIFA 23:** la escala de resolución no hace nada en este juego, y ahora la app lo dice.
+
+### En la app
+- **Switch 2, al preparar:** una preparación que dejó otra copia de la app ya no detiene la tuya (en prueba).
+- **Pedir un juego:** una actualización o un DLC se reconoce como parte de su juego.
+- **Cerrar un juego desde las apps recientes** ya no sale como «sin memoria» en algunos Xiaomi e Infinix.
+- **Reportes:** el registro que envías dice más sobre la memoria del juego. No lleva datos personales nuevos.
+
+**Aún sin arreglar:** el cierre de SnowRunner al arrancar, y Ocarina of Time de Switch 2, que agota los mapas de memoria.
+
+**Probado en un Galaxy Z Fold 6:** diez juegos de Switch 1, un minuto cada uno a su velocidad normal, entre ellos Super Mario Odyssey, Breath of the Wild, FIFA 23 y Mario Kart 8 Deluxe; Mario Kart World abre a 44-51 fps y Super Mario 64 DS a 60. La opción de Luigi's Mansion 2 HD evitó que al juego le faltara memoria en una prueba que imita un teléfono con poca; no hemos podido reproducir la falta de sonido. Legacy y Mali no se probaron.
+
 ## 2.0.1 (2026-12-28)
 
 **Resumen:** un buscador de ajustes en cada juego, la app en coreano y tailandés, y cambios para juegos con problemas, en prueba.

@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "2.0.2",
-   "date": "-"
+   "date": "2026-12-28"
   },
   {
    "version": "2.0.1",
@@ -4355,7 +4355,7 @@
   {
    "id": "2.0.2-world-war-z-cierre-carga",
    "version": "2.0.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010099F013898000"
    ],
@@ -4379,7 +4379,7 @@
   {
    "id": "2.0.2-switch2-preparacion-otra-app",
    "version": "2.0.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4401,7 +4401,7 @@
   {
    "id": "2.0.2-snowrunner-registro-puntero",
    "version": "2.0.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100FBD013AB6000"
    ],
@@ -4428,7 +4428,7 @@
   {
    "id": "2.0.2-raidou-teclado-nombre",
    "version": "2.0.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01002D601ADBA000"
    ],
@@ -4451,7 +4451,7 @@
   {
    "id": "2.0.2-pedir-juego-actualizacion",
    "version": "2.0.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4472,7 +4472,7 @@
   {
    "id": "2.0.2-oot-mapas-memoria-registro",
    "version": "2.0.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0400486024DEC000"
    ],
@@ -4494,7 +4494,7 @@
   {
    "id": "2.0.2-memoria-32-bits-bloque-propio",
    "version": "2.0.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100EA80032EA000"
    ],
@@ -4516,7 +4516,7 @@
   {
    "id": "2.0.2-luigi2-sonido-memoria",
    "version": "2.0.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010048701995E000"
    ],
@@ -4539,7 +4539,7 @@
   {
    "id": "2.0.2-fifa23-escala-sin-efecto",
    "version": "2.0.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01001C8016B4E000"
    ],
@@ -4563,7 +4563,7 @@
   {
    "id": "2.0.2-driver-825-840-y-xclipse",
    "version": "2.0.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4580,7 +4580,7 @@
   {
    "id": "2.0.2-cierre-recientes",
    "version": "2.0.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4605,7 +4605,7 @@
   {
    "id": "2.0.2-buffer-sin-memoria",
    "version": "2.0.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -4625,7 +4625,7 @@
   {
    "id": "2.0.2-app-frances",
    "version": "2.0.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",

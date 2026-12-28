@@ -30,37 +30,37 @@
 ## What's new
 
 <!-- news:begin -->
-**2.0.1** (2026-12-28): A magnifier on each game's page finds any setting. The app is now in Korean and Thai, and you can choose how it uses the processor cores. It brings changes, being tested, for games with problems.
+**2.0.2** (2026-12-28): The app is now in French. It gives better advice on which GPU driver to use on Adreno 840, Adreno 825 and Samsung Xclipse phones. It brings changes, being tested, for World War Z, RAIDOU Remastered, Civilization VI and 32-bit games.
 <!-- news:end -->
 
 <!-- stars:begin -->
 ## What players say
 
-**★ 4.6 out of 5**, from 660 opinions sent from the app up to 2026-12-28. **350 of the 427 people** who answered would recommend it to a friend, 58 said maybe and 19 said no. The bad ones count too, and each installation counts once from version 1.8.6 on: [read them all](https://github.com/3decker/3decker-NX-reports/issues?q=label%3Aopinion).
+**★ 4.6 out of 5**, from 702 opinions sent from the app up to 2026-12-28. **375 of the 457 people** who answered would recommend it to a friend, 62 said maybe and 20 said no. The bad ones count too, and each installation counts once from version 1.8.6 on: [read them all](https://github.com/3decker/3decker-NX-reports/issues?q=label%3Aopinion).
 
-Version 1.9.5 alone: **4.6 out of 5**, from 50 opinions.
+Version 2.0.1 alone: **4.6 out of 5**, from 31 opinions.
 
 <details>
 <summary>By stars and by phone</summary>
 
 | Stars | Opinions |
 |---|---|
-| ★★★★★ | 520 |
-| ★★★★☆ | 86 |
-| ★★★☆☆ | 25 |
+| ★★★★★ | 547 |
+| ★★★★☆ | 99 |
+| ★★★☆☆ | 27 |
 | ★★☆☆☆ | 10 |
 | ★☆☆☆☆ | 19 |
 
 | Graphics chip | Average | Opinions |
 |---|---|---|
-| Fast Snapdragon (Adreno 740 and up) | 4.8 | 275 |
-| Other Snapdragon (Adreno) | 4.7 | 209 |
-| Mali and PowerVR | 4.4 | 149 |
-| Others (Samsung Xclipse) | 4.1 | 27 |
+| Fast Snapdragon (Adreno 740 and up) | 4.8 | 293 |
+| Other Snapdragon (Adreno) | 4.7 | 220 |
+| Mali and PowerVR | 4.4 | 161 |
+| Others (Samsung Xclipse) | 4.1 | 28 |
 
 | Main problem, from those who gave 1 to 3 stars | Opinions |
 |---|---|
-| It runs slowly | 4 |
+| It runs slowly | 6 |
 | A game does not open | 3 |
 | Picture or sound | 3 |
 | It closes by itself | 2 |
@@ -102,7 +102,7 @@ Version 1.9.5 alone: **4.6 out of 5**, from 50 opinions.
 | 💿 **Sega and PlayStation** | From 1.8.0, in Consoles › All consoles: Sega Genesis (Mega Drive), Master System, Game Gear and, as an experiment, Sega CD and 32X (BlastEm), and PlayStation (SwanStation) with its sticks, memory cards and games of several discs. On-screen buttons or a controller, three save states, covers and picture settings. Cartridges and PlayStation need no file from the console; Sega CD and 32X need your own console's BIOS. Genesis and PlayStation were tried on a Galaxy Z Fold 6 with free homebrew games; Sega CD and 32X have not been tested. |
 | 🎮 **PSP, as a test** | From 1.9.3, in Consoles › All consoles: PSP (PPSSPP), with on-screen buttons and a stick or a controller, save states, and a picture of 2x or 4x the resolution. We have only run two free homemade games on it. |
 | 🗂️ **Every game on one page** | From 1.3.8, Consoles › All consoles shows the games of every console in one grid, each with its cover, its console and its play time, with search, favorites and recent-first order. It can be the page the app opens on. |
-| 🇪🇸 **In Spanish, Portuguese, Indonesian, Korean and Thai** | From 1.3.8, Settings › App › App language: Automatic, English, Español, (from 1.5.3) Português (Brasil), (from 1.9.3) Bahasa Indonesia or (from 2.0.1) 한국어 and ไทย. From 1.5.5 more than 900 more texts are translated, and from 1.5.6 Spanish says *Preparar* everywhere. |
+| 🇪🇸 **In Spanish, Portuguese, Indonesian, Korean, Thai and French** | From 1.3.8, Settings › App › App language: Automatic, English, Español, (from 1.5.3) Português (Brasil), (from 1.9.3) Bahasa Indonesia, (from 2.0.1) 한국어 and ไทย or (from 2.0.2) Français. From 1.5.5 more than 900 more texts are translated, and from 1.5.6 Spanish says *Preparar* everywhere. |
 | ⚡ **Each game tuned for your phone** | From 1.3.9, every game's page has a *Recommended for your GPU* card (driver and settings), and from 1.4.0 a *Performance* card: Battery / Balanced / Performance in one tap, how your last session ran, and a side-by-side test of two drivers. Heat and memory warnings come before the phone slows down. |
 | 📣 **Send a report in three taps** | From 1.4.0, say how a game ran (crashed, looks wrong, slow, works well) with stars; from 1.4.1 it can be sent with no GitHub account, and from 1.4.4 it can carry the game's log (cleaned: no file names, folders or keys). Every report lists what it sends before it goes, and a weekly summary in [3decker-NX-reports](https://github.com/3decker/3decker-NX-reports) feeds the recommended settings. From 1.5.8, GameCube, Wii, Wii U and 3DS games can be reported too, from their page in All consoles or from the emulator's pause menu, and a preparation that stopped can be reported with its log. |
 | ✅ **A compatibility list from real phones** | The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) gathers every *It works well* report players send from the app (phone, chip, Android, driver, settings and frame rate), and the games the 3decker-NX team tested itself, with the version. |
@@ -152,15 +152,16 @@ Each APK updates itself only to its own kind. To switch kind, install the other 
 ### Our changes, version by version
 
 <!-- versions:begin -->
+- **2.0.2** (2026-12-28): The app is now in French. It gives better advice on which GPU driver to use on Adreno 840, Adreno 825 and Samsung Xclipse phones. It brings changes, being tested, for World War Z, RAIDOU Remastered, Civilization VI and 32-bit games.
 - **2.0.1** (2026-12-28): A magnifier on each game's page finds any setting. The app is now in Korean and Thai, and you can choose how it uses the processor cores. It brings changes, being tested, for games with problems.
 - **2.0.0** (2026-12-28): Switch 1 games are prepared faster and with more careful code. The ones you already prepared keep working and offer a quick update: on our phone, 20 of 21 took 12 to 82 seconds each.
 - **1.9.5** (2026-12-28): Choose which consoles Home shows, covers for Switch 2 games, and fixes for games whose preparation stopped, such as Persona 3 Reload and Kunitsu-Gami (not run by us). The resolution scale now holds in FIFA 23.
 - **1.9.4** (2026-12-28): 117 more games you can prepare and try, among them Skyrim, Splatoon 2, Nintendo Switch Sports and Metal Slug, none of them run by us. On two-screen handhelds, a guide and a magnifier on the second screen.
-- **1.9.3** (2026-12-28): PSP games (as a test), the app in Indonesian, optional picture touch-ups, and 76 more games you can prepare and try, among them the first that use OpenGL. Also changes being tested for 3DS and two-screen handhelds.
 
 <details>
-<summary><b>Older versions (56)</b></summary>
+<summary><b>Older versions (57)</b></summary>
 
+- **1.9.3** (2026-12-28): PSP games (as a test), the app in Indonesian, optional picture touch-ups, and 76 more games you can prepare and try, among them the first that use OpenGL. Also changes being tested for 3DS and two-screen handhelds.
 - **1.9.2** (2026-12-28): Each game's page shows the settings that work for others with a phone like yours, and you can use them with one tap. Also save states in three more games and better use of two-screen handhelds.
 - **1.9.1** (2026-12-27): 118 more games you can prepare and try, save states in the Legacy version too, and a Home that shows more games in the same window. Also fixes being tested for playing on a TV, Resident Evil Requiem and Hollow Knight: Silksong (Switch 2).
 - **1.9.0** (2026-12-27): Save any moment of a Switch 1 game and come back to it (experimental), and the app tells you when it improves a game you already prepared. Also fixes being tested for FIFA 23, FIFA 18, DREDGE, Splatoon 3 and Pikmin 3.
