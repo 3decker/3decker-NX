@@ -1,0 +1,10 @@
+games	0100D440269E8000
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	No se podía preparar: la app no sabía leer el archivo donde guarda sus gráficos. Ahora lo lee. Falta probarlo con el juego.
+pt	Não dava para preparar: o app não sabia ler o arquivo onde ele guarda os gráficos. Agora lê. Falta testar com o jogo.
+en	It could not be prepared: the app could not read the file that holds its graphics. It now reads it. Not tested with the game yet.
+reports	
+source	dm/gfx/tools/ssr_sharc.py
