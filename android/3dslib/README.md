@@ -70,3 +70,9 @@ crash in the Switch engine (GitHub #1). Not seen here yet; until then the app do
 Not in the patch: the app adds the item (`dev.nxnative.android.EmuMenus`, in the `:n3ds` process) to the `in_game_menu` NavigationView, before
 Close game (`menu_exit`, taken out and added again after it), with its own click listener. After a new Azahar version, check that `in_game_menu`,
 `menu_exit`, `text_game_title` (the menu's header) and `ic_chat` still exist.
+
+## On a handheld with two screens
+
+Azahar shows the touch screen on the second display by itself. The app (`dev.nxnative.android.EmuScreens`, in the `:n3ds` process) tells it which display and, while the
+player has chosen no layout, sets the main screen's to the top screen alone (`N3dsLayout`). After a new Azahar version, check `EmulationActivity.secondaryDisplayManager`
+(`preferredDisplayId`, `currentDisplayId`, `updateDisplay`), `CitraSettings`, `SettingsFile.saveSetting`, `IntSetting.SCREEN_LAYOUT` and `SECONDARY_DISPLAY_LAYOUT`.
