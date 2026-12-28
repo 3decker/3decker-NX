@@ -440,6 +440,17 @@ class Launcher(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout.rstrip('\n').split(' ', 1)[1]
 
+    def test_same_keys(self):
+        """An update of a game with the same shaders at other places of its files is the profile's split (peanuts-native #4083); a key more, less or changed is not"""
+        a, b = self.tmp / 'keys_a.tsv', self.tmp / 'keys_b.tsv'
+        head = '# words\npackage\tindex\tstage\tdm_ctl_sha16\tsource\n'
+        x, y = 'cs_0.bin\t0\tcompute\t00000000000000aa\tmain#GLSLC@0x1000\n', 'ps_0.bin\t0\tpixel\t00000000000000bb\tmain#GLSLC@0x2000\n'
+        y2, z = y.replace('0x2000', '0x2140'), 'cs_0.bin\t1\tcompute\t00000000000000cc\tmain#GLSLC@0x3000\n'
+        for one, two, want in ((x + y, x + y2, 'true'), (x + y, y2 + x, 'true'), (x + y, x + y2 + x, 'true'), (x + y, x, 'false'), (x + y, x + y + z, 'false'), (x + y, x + z, 'false'), ('', '', 'false')):
+            a.write_text(head + one, encoding='utf-8', newline=''); b.write_text(head + two, encoding='utf-8', newline='')
+            self.assertEqual(self.java('samekeys', a, b), want, (one, two))
+            self.assertEqual(self.java('samekeys', b, a), want, (two, one))
+
     def test_same_rows(self):
         """The split's shader map against the profile's: comment lines and empty lines aside, the same rows in the same order, whatever the maps' size (report #423:
         a 104 MB map, both copies in memory, ended the packer at the start of the shaders step)"""
