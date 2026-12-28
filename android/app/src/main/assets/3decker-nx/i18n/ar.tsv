@@ -2020,3 +2020,503 @@ Build the game first. The conversion needs the game's own files.	جهز اللع
 This mod is converted already.	هذا التعديل محوَّل بالفعل.
 This mod was added before its conversion could be updated. Add it once more.	أضيف هذا التعديل قبل أن يصبح تحديث تحويله ممكنًا. أضفه مرة أخرى.
 This version is for another release of the mod.	هذا الإصدار لنسخة أخرى من التعديل.
+This version would leave nothing of the mod.	هذا الإصدار لن يُبقي شيئًا من التعديل.
+Nextendo asked to wait	طلبت Nextendo الانتظار
+Account	الحساب
+Account closed on Nextendo	الحساب مغلق على Nextendo
+Account suspended on Nextendo	الحساب معلق على Nextendo
+Add a friend	إضافة صديق
+Another sign-in is still open. Finish it in the browser first.	ما زالت هناك عملية تسجيل دخول مفتوحة. أنهها في المتصفح أولًا.
+Block	حظر
+Blocked	محظور
+Cancel the sign-in	إلغاء تسجيل الدخول
+Change flag	تغيير العلم
+Checking Nextendo's game list	جارٍ فحص قائمة ألعاب Nextendo
+Checking the game's version	جارٍ فحص إصدار اللعبة
+Confirm your e-mail on Nextendo	أكد بريدك الإلكتروني على Nextendo
+Connect	اتصال
+Connect an online account	ربط حساب عبر الإنترنت
+Connected	متصل
+Connected to Nextendo Network.	متصل بشبكة Nextendo.
+Decline	رفض
+Disconnect	قطع الاتصال
+Favorite	مفضل
+Friend code	رمز الصديق
+Friend requests	طلبات الصداقة
+Friends	الأصدقاء
+Friends and activity	الأصدقاء والنشاط
+Friends playing now	أصدقاء يلعبون الآن
+Games that play online	ألعاب تُلعب عبر الإنترنت
+Hasn't answered yet	لم يرد بعد
+Held back by Nextendo	أوقفتك Nextendo
+In a match, the other players' consoles and phones connect to yours directly and see your name and internet address.	في المباراة، تتصل أجهزة اللاعبين الآخرين وهواتفهم بجهازك مباشرة وترى اسمك وعنوانك على الإنترنت.
+Local play with friends needs no account. You can connect later under Users.	اللعب المحلي مع الأصدقاء لا يحتاج إلى حساب. يمكنك الربط لاحقًا من «المستخدمون».
+Make a favorite	جعله مفضلًا
+Needs another version	تحتاج إلى إصدار آخر
+Nextendo asked 3decker-NX to wait a moment. Try again in a minute. Nothing changed.	طلبت Nextendo من 3decker-NX الانتظار لحظة. حاول مجددًا بعد دقيقة. لم يتغير شيء.
+Nextendo asked 3decker-NX to wait a moment. Try again shortly.	طلبت Nextendo من 3decker-NX الانتظار لحظة. حاول مجددًا بعد قليل.
+Nextendo didn't answer. Check the connection and try again.	لم ترد Nextendo. تحقق من الاتصال وحاول مجددًا.
+Nextendo didn't answer. Check the internet connection, then try again in the game.	لم ترد Nextendo. تحقق من الاتصال بالإنترنت، ثم حاول مجددًا في اللعبة.
+Nextendo didn't send the list.	لم ترسل Nextendo القائمة.
+Nextendo didn't take that change.	لم تقبل Nextendo هذا التغيير.
+Nextendo doesn't know this account anymore. Sign in again.	لم تعد Nextendo تعرف هذا الحساب. سجل الدخول مجددًا.
+Nextendo doesn't offer online play for this game right now.	لا توفر Nextendo اللعب عبر الإنترنت لهذه اللعبة حاليًا.
+Nextendo gets your Nextendo account, the game and its version, and your internet address.	تحصل Nextendo على حساب Nextendo الخاص بك، واللعبة وإصدارها، وعنوانك على الإنترنت.
+Nextendo has no games in this account's play history yet.	لا توجد لدى Nextendo ألعاب في سجل لعب هذا الحساب بعد.
+Nextendo holds this account back from online play right now. nextendo.network says why.	توقف Nextendo هذا الحساب عن اللعب عبر الإنترنت حاليًا. السبب مذكور في nextendo.network.
+Nextendo isn't reachable	تعذر الوصول إلى Nextendo
+Nextendo isn't reachable right now. Playing offline works.	تعذر الوصول إلى Nextendo حاليًا. اللعب دون اتصال يعمل.
+Nextendo knows no player with this friend code.	لا تعرف Nextendo أي لاعب بهذا الرمز.
+Nextendo name	اسم Nextendo
+Nextendo needs a confirmed e-mail address before online play.	تحتاج Nextendo إلى بريد إلكتروني مؤكد قبل اللعب عبر الإنترنت.
+Nextendo needs a confirmed e-mail address. Confirm it on nextendo.network.	تحتاج Nextendo إلى بريد إلكتروني مؤكد. أكده على nextendo.network.
+Nextendo needs a linked Discord account before online play.	تحتاج Nextendo إلى حساب Discord مربوط قبل اللعب عبر الإنترنت.
+Nextendo needs a linked Discord account. Link it on nextendo.network.	تحتاج Nextendo إلى حساب Discord مربوط. اربطه على nextendo.network.
+Nextendo needs your Discord linked	تحتاج Nextendo إلى ربط Discord الخاص بك
+Nextendo plays another version of this game.	تشغل Nextendo إصدارًا آخر من هذه اللعبة.
+Nextendo sent more than 300. These are the first 300.	أرسلت Nextendo أكثر من 300. هذه أول 300.
+Nextendo suspended this account. nextendo.network says more.	علقت Nextendo هذا الحساب. التفاصيل في nextendo.network.
+Nextendo turned this version of 3decker-NX away for now.	رفضت Nextendo هذا الإصدار من 3decker-NX حاليًا.
+Nextendo's own rules and privacy policy apply there. Only games tested for online play go online, and only without mods and cheats.	تسري هناك قواعد Nextendo وسياسة خصوصيتها. تتصل فقط الألعاب المختبرة للعب عبر الإنترنت، وبلا تعديلات ولا أكواد غش.
+Nextendo, not connected	Nextendo، غير متصل
+Nextendo, not connected. For games' own online modes.	Nextendo، غير متصل. لأوضاع اللعب عبر الإنترنت الخاصة بالألعاب.
+No answer	لا رد
+No flag beside your name	لا علم بجانب اسمك
+No friends on Nextendo yet. Add one with their friend code.	لا أصدقاء على Nextendo بعد. أضف صديقًا برمزه.
+No internet connection	لا يوجد اتصال بالإنترنت
+No longer a favorite	لم يعد مفضلًا
+None in the library	لا شيء في المكتبة
+None of your friends plays this game right now.	لا أحد من أصدقائك يلعب هذه اللعبة الآن.
+None yet	لا شيء بعد
+Not connected yet	غير متصل بعد
+Not in this version of 3decker-NX	ليست في هذا الإصدار من 3decker-NX
+Not on Nextendo right now	ليست على Nextendo حاليًا
+Off while mods or cheats are on	متوقف أثناء تفعيل التعديلات أو أكواد الغش
+Offline	غير متصل
+Online	متصل
+Online account	حساب عبر الإنترنت
+Online on another device	متصل على جهاز آخر
+Online play	اللعب عبر الإنترنت
+Online play connects a game to Nextendo Network (nextendo.network), an independent community service. It is not part of 3decker-NX or Nintendo.	اللعب عبر الإنترنت يصل اللعبة بشبكة Nextendo (nextendo.network)، وهي خدمة مجتمعية مستقلة. ليست جزءًا من 3decker-NX ولا من Nintendo.
+Online play is off for this game.	اللعب عبر الإنترنت متوقف لهذه اللعبة.
+Online play is off for this start	اللعب عبر الإنترنت متوقف في هذا التشغيل
+Online play needs an internet connection. Playing offline works.	اللعب عبر الإنترنت يحتاج إلى اتصال. اللعب دون اتصال يعمل.
+Online play needs the game without mods and cheats.	اللعب عبر الإنترنت يحتاج إلى اللعبة بلا تعديلات ولا أكواد غش.
+Online play with Nextendo	اللعب عبر الإنترنت مع Nextendo
+Online with Nextendo	متصل مع Nextendo
+Online works now. Restart the game to go online: progress since the last save is lost.	اللعب عبر الإنترنت يعمل الآن. أعد تشغيل اللعبة للاتصال: يضيع التقدم منذ آخر حفظ.
+Open nextendo.network	فتح nextendo.network
+Opens the account's page	يفتح صفحة الحساب
+Other players see your profile's flag on nextendo.network. Not now keeps the one it shows.	يرى اللاعبون الآخرون علم ملفك على nextendo.network. «ليس الآن» يُبقي العلم المعروض.
+Pick Online in the game's menu to connect.	اختر «متصل» في قائمة اللعبة للاتصال.
+Play history	سجل اللعب
+Playing now	يلعب الآن
+Playing online	يلعب عبر الإنترنت
+Playing online on Nextendo Network.	يلعب عبر الإنترنت على شبكة Nextendo.
+Playing with your Nextendo account	تلعب بحساب Nextendo الخاص بك
+Plays online	تُلعب عبر الإنترنت
+Ready for online play	جاهزة للعب عبر الإنترنت
+Ready to play online	جاهز للعب عبر الإنترنت
+Remove friend	إزالة الصديق
+Renewing the online pass	جارٍ تجديد تصريح الإنترنت
+Restart online	إعادة التشغيل متصلًا
+Send request	إرسال الطلب
+Show friends what I play	إظهار ما ألعبه للأصدقاء
+Show on Nextendo	عرض على Nextendo
+Shown once on this device	يظهر مرة واحدة على هذا الجهاز
+Sign in again	تسجيل الدخول مجددًا
+Sign in under Settings, Users, then come back and restart the game.	سجل الدخول من الإعدادات، المستخدمون، ثم ارجع وأعد تشغيل اللعبة.
+Signed in, but Nextendo gave no online pass yet. Try again in a moment.	تم تسجيل الدخول، لكن Nextendo لم تعط تصريح الإنترنت بعد. حاول مجددًا بعد لحظة.
+That's your own friend code.	هذا رمز الصديق الخاص بك.
+The browser didn't answer within 5 minutes. Nothing changed.	لم يرد المتصفح خلال 5 دقائق. لم يتغير شيء.
+The game's own online menu plays on Nextendo, with players worldwide. Off: this game stays offline.	قائمة اللعب عبر الإنترنت في اللعبة تعمل على Nextendo مع لاعبين من العالم كله. متوقف: تبقى هذه اللعبة دون اتصال.
+The phone's own	الخاص بالهاتف
+The sign-in didn't finish in the browser. Nothing changed.	لم يكتمل تسجيل الدخول في المتصفح. لم يتغير شيء.
+The sign-in didn't finish. Nothing changed. Check the internet connection and try again.	لم يكتمل تسجيل الدخول. لم يتغير شيء. تحقق من الاتصال بالإنترنت وحاول مجددًا.
+The sign-in to Nextendo ran out. Sign in again to see this.	انتهت صلاحية تسجيل الدخول إلى Nextendo. سجل الدخول مجددًا لرؤية هذا.
+The sign-in to Nextendo ran out. Sign in again under Users.	انتهت صلاحية تسجيل الدخول إلى Nextendo. سجل الدخول مجددًا من «المستخدمون».
+This Nextendo account blocked 3decker-NX. Allow it again under the account's apps on nextendo.network.	حظر حساب Nextendo هذا تطبيق 3decker-NX. اسمح به مجددًا من تطبيقات الحساب على nextendo.network.
+This Nextendo account is closed. Connect another one.	حساب Nextendo هذا مغلق. اربط حسابًا آخر.
+This Nextendo account plays online on another device right now. Here it works a few minutes after that game ends.	يلعب حساب Nextendo هذا عبر الإنترنت على جهاز آخر الآن. يعمل هنا بعد بضع دقائق من انتهاء تلك اللعبة.
+This needs one more sign-in	يلزم تسجيل دخول آخر
+This sign-in is from before 3decker-NX showed friends and play history. Sign in once more and allow them on Nextendo's page.	تسجيل الدخول هذا من قبل أن يعرض 3decker-NX الأصدقاء وسجل اللعب. سجل الدخول مرة أخرى واسمح بهما في صفحة Nextendo.
+This version of 3decker-NX can't sign in to Nextendo.	لا يستطيع هذا الإصدار من 3decker-NX تسجيل الدخول إلى Nextendo.
+Turned away by Nextendo	رفضتك Nextendo
+Unblock	إلغاء الحظر
+Under an hour	أقل من ساعة
+Use the phone's own	استخدام الخاص بالهاتف
+Waiting for an answer	في انتظار الرد
+Wants to be friends	يريد صداقتك
+You sign in on nextendo.network. 3decker-NX never asks for your password.	تسجل الدخول على nextendo.network. لا يطلب 3decker-NX كلمة مرورك أبدًا.
+Your flag in games	علمك في الألعاب
+Your flag in games: none yet	علمك في الألعاب: لا شيء بعد
+Your friend's code is on their account page in 3decker-NX, or on nextendo.network.	رمز صديقك في صفحة حسابه في 3decker-NX، أو على nextendo.network.
+Your friends on Nextendo see which game you play only after you turn on Show friends what I play, on your Online account in Settings › Users.	لا يرى أصدقاؤك على Nextendo اللعبة التي تلعبها إلا بعد تفعيل «إظهار ما ألعبه للأصدقاء» في حسابك عبر الإنترنت من الإعدادات › المستخدمون.
+Yours is the same.	الخاص بك هو نفسه.
+Frame	الإطار
+Power	الطاقة
+Battery temperature and level	حرارة البطارية ومستواها
+Bottom	الأسفل
+Build tag	وسم التجهيز
+Centre	الوسط
+Classic	كلاسيكي
+Custom	مخصص
+Frame rate and frame time	معدل الإطارات وزمن الإطار
+Frame time graph and 1% low	رسم زمن الإطار وأدنى 1%
+Items	العناصر
+Memory: the game's and the phone's	الذاكرة: ذاكرة اللعبة والهاتف
+Minimal	بسيط
+Pill	كبسولة
+Position	الموضع
+Power draw (W)	استهلاك الطاقة (W)
+Preset	النمط الجاهز
+Table	جدول
+Throttle dot (green / yellow / red)	نقطة الخنق (أخضر / أصفر / أحمر)
+Top	الأعلى
+With bottom stats	مع إحصاءات أسفل
+Build makes the game's .nup from your files and uses this pack	«تجهيز» يصنع .nup للعبة من ملفاتك ويستخدم هذه الحزمة
+Build uses this pack	«تجهيز» يستخدم هذه الحزمة
+Delete its working files first (the folder is under Details), then import the pack.	احذف ملفات عملها أولًا (المجلد تحت «التفاصيل»)، ثم استورد الحزمة.
+Import the pack again, or give that folder its name back.	استورد الحزمة مجددًا، أو أعد للمجلد اسمه.
+The pack could not be read	تعذرت قراءة الحزمة
+The pack could not be imported: the app ran into an error (see Details)	تعذر استيراد الحزمة: حدث خطأ في التطبيق (راجع «التفاصيل»)
+Built before companions could read the game	جُهزت قبل أن تستطيع الشاشات المرافقة قراءة اللعبة
+Direct actions are off	الإجراءات المباشرة متوقفة
+Parts of this companion may stay empty because the game's build is missing a file they need. Rebuild the game to fix that.	قد تبقى أجزاء من هذه الشاشة المرافقة فارغة لأن تجهيز اللعبة ينقصه ملف تحتاج إليه. أعد تجهيز اللعبة لإصلاح ذلك.
+This companion can act in the game directly, but the game's build is missing a file it needs for that, so it presses buttons instead. Rebuild the game to turn direct actions on.	تستطيع هذه الشاشة المرافقة التصرف في اللعبة مباشرة، لكن تجهيز اللعبة ينقصه ملف تحتاج إليه لذلك، فتضغط الأزرار بدلًا من ذلك. أعد تجهيز اللعبة لتفعيل الإجراءات المباشرة.
+Build the game first. Its companion is installed next to the build.	جهز اللعبة أولًا. تُثبت شاشتها المرافقة بجانب التجهيز.
+Catalog not loaded. Check the connection.	لم تُحمّل القائمة. تحقق من الاتصال.
+Checking the catalog…	جارٍ فحص القائمة…
+Removing the companion…	جارٍ إزالة الشاشة المرافقة…
+The dual-screen companion is deleted from this device. The catalog can install it again.	تُحذف الشاشة المرافقة للشاشتين من هذا الجهاز. يمكن للقائمة تثبيتها مجددًا.
+Versions	الإصدارات
+Add again	أضفه مجددًا
+Added where the game cannot read it. Delete it and add the mod's download again	أضيف حيث لا تستطيع اللعبة قراءته. احذفه وأضف تنزيل التعديل مجددًا
+Another game is being built with mods. Wait for it to finish.	تُجهز لعبة أخرى مع التعديلات. انتظر حتى تنتهي.
+Another mod is being installed. Add this one when it is done.	يجري تثبيت تعديل آخر. أضف هذا عند انتهائه.
+Build with mods	التجهيز مع التعديلات
+Built	مجهزة
+Cannot build with mods	لا يمكن التجهيز مع التعديلات
+Cannot build with these mods	لا يمكن التجهيز مع هذه التعديلات
+Change order	تغيير الترتيب
+Close the game first	أغلق اللعبة أولًا
+Code mods need a build of their own: until it is made, Play waits for it. The normal build is kept as it is.	تعديلات البرمجة تحتاج إلى تجهيز خاص بها: حتى يُصنع، ينتظره «العب». يبقى التجهيز العادي كما هو.
+Code: needs a build with mods	برمجة: تحتاج إلى تجهيز مع التعديلات
+Convert	تحويل
+Counting its files…	جارٍ عد ملفاته…
+Delete failed	فشل الحذف
+Delete this mod	حذف هذا التعديل
+Delete this mod?	حذف هذا التعديل؟
+Empty	فارغ
+Files	الملفات
+Install mod…	تثبيت تعديل…
+Its files stay on this device. Its own code goes, it cannot run here.	تبقى ملفاته على هذا الجهاز. تُحذف برمجته الخاصة، فهي لا تعمل هنا.
+Not changed	لم يتغير
+Nothing to build	لا شيء لتجهيزه
+Order of the mods	ترتيب التعديلات
+Ready. Play starts the game with its code mods.	جاهز. «العب» يشغل اللعبة بتعديلاتها البرمجية.
+Rebuild with mods	إعادة التجهيز مع التعديلات
+The code mods that are on have no module (main, subsdk…) and no patch (.ips, .ips32 or .pchtxt) in them. Turn them off, or install them again.	تعديلات البرمجة المفعلة ليس فيها وحدة (main أو subsdk…) ولا رقعة (.ips أو .ips32 أو .pchtxt). أوقفها، أو ثبتها مجددًا.
+The files of this version could not be made.	تعذر صنع ملفات هذا الإصدار.
+The new order applies from the game's next start.	يطبق الترتيب الجديد من تشغيل اللعبة التالي.
+Until that is done, the mod stays as it is.	حتى يتم ذلك، يبقى التعديل كما هو.
+Wait a moment	انتظر لحظة
+Wait for the build	انتظر التجهيز
+When two mods that are on have the same file, the one higher in the list wins.	عندما يكون لتعديلين مفعلين الملف نفسه، يفوز الأعلى في القائمة.
+Applies at the next start (this run takes no live changes: DM_CTL is off).	يطبق عند التشغيل التالي (هذا التشغيل لا يقبل تغييرات مباشرة: DM_CTL متوقف).
+Applies at the next start.	يطبق عند التشغيل التالي.
+Mode: performance (the only shader set this frame generation uses)	الوضع: الأداء (مجموعة المظللات الوحيدة التي يستخدمها توليد الإطارات هذا)
+Not in this version of the app.	ليست في هذا الإصدار من التطبيق.
+Now: adding frames.	الآن: يضيف إطارات.
+Now: could not start. Share log has the details.	الآن: تعذر البدء. التفاصيل في «مشاركة السجل».
+Now: needs your Lossless.dll. Pick it in Settings › Graphics › Frame generation.	الآن: يحتاج إلى Lossless.dll الخاص بك. اختره من الإعدادات › الرسوميات › توليد الإطارات.
+Now: not in this version of the app.	الآن: ليس في هذا الإصدار من التطبيق.
+Now: this phone's GPU cannot run it.	الآن: لا يستطيع GPU هذا الهاتف تشغيله.
+Now: waiting for a steady frame rate.	الآن: في انتظار معدل إطارات ثابت.
+Now: your Lossless.dll could not be read. Pick it again in Settings.	الآن: تعذرت قراءة Lossless.dll الخاص بك. اختره مجددًا من الإعدادات.
+This build has no frame rate cap.	هذا التجهيز ليس فيه حد للإطارات.
+This version of the app has no frame rate cap.	هذا الإصدار من التطبيق ليس فيه حد للإطارات.
+Off. Turn it on for a start and play without logs and notices.	متوقف. فعّله لتشغيل اللعبة بلا سجلات ولا إشعارات.
+On, but nothing below is picked.	مفعل، لكن لم يُختر شيء أدناه.
+This ARMSX2 touch profile has no buttons of a controller.	ملف اللمس هذا من ARMSX2 لا يحتوي على أزرار يد تحكم.
+This file is not an ARMSX2 touch profile.	هذا الملف ليس ملف لمس من ARMSX2.
+App theme	سمة التطبيق
+Default	الافتراضي
+Four colors	أربعة ألوان
+Light	فاتح
+Red and blue	أحمر وأزرق
+My layout	تخطيطي
+This file is not an on-screen controller layout.	هذا الملف ليس تخطيط أزرار لمس.
+This layout was made by a newer version of 3decker-NX. Update the app to use it.	صُنع هذا التخطيط بإصدار أحدث من 3decker-NX. حدّث التطبيق لاستخدامه.
+This RetroArch overlay has no buttons of a controller.	طبقة RetroArch هذه لا تحتوي على أزرار يد تحكم.
+This RetroArch overlay places its buttons in pixels of its picture. Only overlays with normalized positions can be read.	تضع طبقة RetroArch هذه أزرارها بوحدات بكسل من صورتها. تُقرأ فقط الطبقات ذات المواضع النسبية.
+This file is neither a 3decker-NX controller (.pnc) nor a RetroArch overlay.	هذا الملف ليس يد تحكم 3decker-NX (.pnc) ولا طبقة RetroArch.
+The preview is not ready yet. Try again.	المعاينة ليست جاهزة بعد. حاول مجددًا.
+These files hold more than one layout. Pick one layout, and its skin when it has one.	تحتوي هذه الملفات على أكثر من تخطيط. اختر تخطيطًا واحدًا، وشكله إن كان له شكل.
+This ARMSX2 backup has no touch profile.	نسخة ARMSX2 الاحتياطية هذه ليس فيها ملف لمس.
+This zip cannot be read.	تعذرت قراءة ملف zip هذا.
+It was made for a newer version of 3decker-NX.	صُنع لإصدار أحدث من 3decker-NX.
+Its skin.json is not a skin's description.	ملف skin.json فيه ليس وصفًا لشكل.
+This file is not a skin: a skin is a .zip with pictures of the controls.	هذا الملف ليس شكلًا: الشكل ملف .zip فيه صور الأزرار.
+Cemu (SSimco's Android port)	Cemu (نسخة Android من SSimco)
+Every amiibo's name, use and picture	اسم كل amiibo واستخدامه وصورته
+From Eden and lsfg-vk	من Eden وlsfg-vk
+Its notice	إشعاره
+Loads a custom GPU driver	يحمّل تعريف GPU مخصصًا
+Read	يقرأ
+Shader translation, the default Miis	ترجمة المظللات، وشخصيات Mii الافتراضية
+Some fixes, adapted	بعض الإصلاحات، معدلة
+The Miis' colours and face layout	ألوان Mii وتخطيط الوجه
+The companions' runtime	بيئة تشغيل الشاشات المرافقة
+The font games fall back to	الخط الذي تعود إليه الألعاب
+Unpacks the Mii parts' textures	يفك ضغط خامات أجزاء Mii
+Unpacks the shader library	يفك ضغط مكتبة المظللات
+All	الكل
+Built on	مبني على
+Circuits lit	الدوائر المضاءة
+Clear the search	مسح البحث
+Close matches	نتائج قريبة
+Contributors	المساهمون
+Credits	الشكر والتقدير
+Everyone on GitHub	الجميع على GitHub
+Found by its title ID	عُثر عليها بمعرّفها
+In this app	في هذا التطبيق
+In your library	في مكتبتك
+Letter	الحرف
+Licenses	التراخيص
+Made by	من صنع
+Mod kit	حزمة تعديلات
+Name, short name or title ID	الاسم أو الاسم القصير أو معرّف اللعبة
+No game matches “	لا توجد لعبة تطابق “
+No game this app includes has that title ID. The list holds every game it builds.	لا توجد لعبة في هذا التطبيق بهذا المعرّف. القائمة تضم كل لعبة يجهزها.
+Not in your library.	ليست في مكتبتك.
+Overview	نظرة عامة
+Search the games	البحث في الألعاب
+The list of games is not in this build.	قائمة الألعاب ليست في هذا الإصدار.
+This file is the base game.	هذا الملف هو اللعبة الأساسية.
+This file is the base game. This app builds it.	هذا الملف هو اللعبة الأساسية. يجهزها هذا التطبيق.
+This title ID is a DLC of it	معرّف اللعبة هذا DLC لها
+This title ID is its update	معرّف اللعبة هذا تحديثها
+With a dual-screen companion	مع شاشة مرافقة للشاشتين
+Last played today	لُعبت آخر مرة اليوم
+Last played yesterday	لُعبت آخر مرة أمس
+Next	التالي
+Now	الآن
+Screens off	إطفاء الشاشات
+Starting the game	تشغيل اللعبة
+An older build	تجهيز أقدم
+Game stopped	توقفت اللعبة
+No build log of ... yet	لا يوجد سجل تجهيز لـ ... بعد
+Share the build log	مشاركة سجل التجهيز
+The app's folder on shared storage is not there.	مجلد التطبيق على التخزين المشترك غير موجود.
+The build log is no longer there. A build log is kept for a day. Open Share log again.	لم يعد سجل التجهيز موجودًا. يُحتفظ به يومًا واحدًا. افتح «مشاركة السجل» مجددًا.
+The log could not be shared from here. Settings › Help › Share log sends it.	تعذرت مشاركة السجل من هنا. الإعدادات › مساعدة › «مشاركة السجل» ترسله.
+This phone has no file picker to save with.	ليس في هذا الهاتف منتقي ملفات للحفظ.
+Importing the game	استيراد اللعبة
+Installing the companion	تثبيت الشاشة المرافقة
+Its shaders need DLC that was not imported.	تحتاج مظللاتها إلى DLC لم يُستورد.
+Not enough space. What it made so far is kept.	المساحة غير كافية. يُحتفظ بما صُنع حتى الآن.
+Paused	متوقف مؤقتًا
+Stopped by you	أوقفته أنت
+Stopped by you. What it made so far is kept.	أوقفته أنت. يُحتفظ بما صُنع حتى الآن.
+Stopped: a game file is damaged	توقف: ملف لعبة تالف
+Stopped: a game file is gone	توقف: ملف لعبة لم يعد موجودًا
+Stopped: it made no progress	توقف: لم يحرز أي تقدم
+Stopped: it needs another game version	توقف: يحتاج إلى إصدار آخر من اللعبة
+Stopped: its shaders need the DLC	توقف: مظللاتها تحتاج إلى DLC
+Stopped: not enough space	توقف: المساحة غير كافية
+Stopped: the game files cannot be used	توقف: لا يمكن استخدام ملفات اللعبة
+Stopped: untested game version	توقف: إصدار لعبة لم يُختبر
+The build stopped.	توقف التجهيز.
+Add a DLC folder	إضافة مجلد DLC
+Before each game the queue waits while the phone is hot, the battery is low or a game runs. It goes on with the screens off.	قبل كل لعبة ينتظر الانتظار ما دام الهاتف ساخنًا أو البطارية ضعيفة أو هناك لعبة تعمل. ويستمر مع إطفاء الشاشات.
+Build next	تجهيزها تاليًا
+History	السجل السابق
+Import again with DLC	استيراد مجددًا مع DLC
+It builds first.	تُجهز أولًا.
+Made in Mods & Cheats, apart from the game's own build	صُنع في «التعديلات وأكواد الغش»، منفصلًا عن تجهيز اللعبة نفسه
+Move down	تحريك لأسفل
+Move up	تحريك لأعلى
+No builds yet	لا توجد تجهيزات بعد
+Nothing builds now	لا يوجد تجهيز الآن
+Nothing builds now. History shows the builds that ended.	لا يوجد تجهيز الآن. «السجل السابق» يعرض التجهيزات التي انتهت.
+Open Settings › Library › Storage to free some space.	افتح الإعدادات › المكتبة › التخزين لإفراغ بعض المساحة.
+Screens off while a build runs	إطفاء الشاشات أثناء التجهيز
+Settings: the build folder, Only while charging, Overnight	الإعدادات: مجلد التجهيز، أثناء الشحن فقط، طوال الليل
+Stop the build queue?	إيقاف انتظار التجهيز؟
+Stopped	متوقف
+The build stops now. Resume goes on where it stopped.	يتوقف التجهيز الآن. «استئناف» يتابع من حيث توقف.
+The builds that end on this device show here: how long each one took, and why one stopped and what helps.	تظهر هنا التجهيزات التي تنتهي على هذا الجهاز: كم استغرق كل منها، ولماذا توقف وما يساعد.
+Today	اليوم
+Try anyway?	تجربة على أي حال؟
+Up next	التالية
+Waiting	في الانتظار
+Waiting for the charger	في انتظار الشاحن
+Waiting for the night	في انتظار الليل
+Waiting: a game is running	في الانتظار: هناك لعبة تعمل
+Waiting: the battery is low	في الانتظار: البطارية ضعيفة
+Waiting: the phone is hot	في الانتظار: الهاتف ساخن
+Waiting: the phone is hot. It goes on from where it stopped when it has cooled down. If it does not feel hot, tap Go on anyway.	في الانتظار: الهاتف ساخن. يتابع من حيث توقف بعد أن يبرد. إذا لم تشعر بسخونته، فالمس «تابع على أي حال».
+Waits	تنتظر
+Yesterday	أمس
+Your game files and saves do not change.	لا تتغير ملفات لعبتك ولا بيانات الحفظ.
+Counting what this app holds.	جارٍ حساب ما يحتفظ به التطبيق.
+Delete the app's data?	حذف بيانات التطبيق؟
+This deletes what only this app holds, and it cannot be undone.	يحذف هذا ما يحتفظ به هذا التطبيق وحده، ولا يمكن التراجع عنه.
+Your game files and the folders you picked stay. A setup that does not go on after an update needs the next update of the app, not this.	تبقى ملفات لعبتك والمجلدات التي اخترتها. الإعداد الذي لا يستمر بعد تحديث يحتاج إلى التحديث التالي للتطبيق، لا إلى هذا.
+Checked before it installs	يُفحص قبل تثبيته
+No companion	لا توجد شاشة مرافقة
+No dual-screen companion for this game yet.	لا توجد بعد شاشة مرافقة للشاشتين لهذه اللعبة.
+None published, so it cannot be installed	لم يُنشر أي منها، فلا يمكن تثبيتها
+Not verified, an older version of this app installed it	لم يُتحقق منها، ثبتها إصدار أقدم من هذا التطبيق
+Released	صدرت
+Remove companion	إزالة الشاشة المرافقة
+Roll back	الرجوع لإصدار سابق
+Switch to	التبديل إلى
+Verified	تم التحقق منها
+Add your firmware first (Settings › Console), then build.	أضف برنامجك الثابت أولًا (الإعدادات › الجهاز)، ثم جهز.
+Add your firmware first (Settings › Console), then import.	أضف برنامجك الثابت أولًا (الإعدادات › الجهاز)، ثم استورد.
+Add your keys first (Settings › Console), then build.	أضف مفاتيحك أولًا (الإعدادات › الجهاز)، ثم جهز.
+Add your keys first (Settings › Console), then import.	أضف مفاتيحك أولًا (الإعدادات › الجهاز)، ثم استورد.
+Home was not drawn yet.	لم تُرسم «الرئيسية» بعد.
+Set the game folder first (Settings › Library).	حدد مجلد الألعاب أولًا (الإعدادات › المكتبة).
+Brick	طوبي
+Bronze	برونزي
+Custom's picture is no longer here. Choose it again in Settings › App › Look › Theme.	صورة السمة المخصصة لم تعد هنا. اخترها مجددًا من الإعدادات › التطبيق › المظهر › السمة.
+Graphite	غرافيت
+Mist	ضبابي
+Pine	صنوبري
+Plum	برقوقي
+Rose	وردي
+Sage	مريمية
+Sand	رملي
+Slate	أردوازي
+Teal	أزرق مخضر
+Companion in the in-game menu opens the companion over it.	«الشاشة المرافقة» في قائمة اللعبة تفتح الشاشة المرافقة فوقها.
+Foldable	قابل للطي
+Handheld	الوضع المحمول
+No TV or monitor connected	لا يوجد تلفاز أو شاشة متصلة
+The game has the whole screen. Companion in the in-game menu opens its companion over it.	تأخذ اللعبة الشاشة كاملة. «الشاشة المرافقة» في قائمة اللعبة تفتح شاشتها المرافقة فوقها.
+Two screens	شاشتان
+Check each release's supported GPUs.	تحقق من معالجات GPU المدعومة في كل إصدار.
+GitHub did not answer in time	لم يرد GitHub في الوقت المحدد
+GitHub's limit for this hour is reached	بلغت حد GitHub لهذه الساعة
+In the app's driver folder.	في مجلد تعريفات التطبيق.
+Install again	تثبيت مجددًا
+Installed from this file	ثُبت من هذا الملف
+Installing	جارٍ التثبيت
+Mesa PanVK builds for supported Mali and Immortalis GPUs with Arm's kbase kernel driver.	إصدارات Mesa PanVK لمعالجات Mali وImmortalis المدعومة بتعريف نواة kbase من Arm.
+Notes	ملاحظات
+PanVK builds for Mali-G57, G77, G610 and G710; from v1.1.4 games also draw right on the Immortalis-G925 (older builds leave stray marks there). From v1.1.5 with placed memory maps on G57 and G77.	إصدارات PanVK لـ Mali-G57 وG77 وG610 وG710؛ ومن v1.1.4 تُرسم الألعاب أيضًا بشكل صحيح على Immortalis-G925 (الإصدارات الأقدم تترك علامات شاردة). ومن v1.1.5 بخرائط ذاكرة موضوعة (placed) على G57 وG77.
+Qualcomm's drivers from GameHub, for Adreno 8xx (Snapdragon 8 Elite).	تعريفات Qualcomm من GameHub، لـ Adreno 8xx (Snapdragon 8 Elite).
+Turnip builds and Qualcomm's own drivers, most of them for Adreno 8xx.	إصدارات Turnip وتعريفات Qualcomm نفسها، معظمها لـ Adreno 8xx.
+Turnip builds for Adreno, including an edition tuned for Snapdragon 8 Gen 2.	إصدارات Turnip لـ Adreno، منها إصدار مضبوط لـ Snapdragon 8 Gen 2.
+Turnip builds, and Qualcomm's own drivers taken from other devices.	إصدارات Turnip، وتعريفات Qualcomm نفسها مأخوذة من أجهزة أخرى.
+Turnip built from Mesa every two weeks, with builds for some phones' quirks.	Turnip مبني من Mesa كل أسبوعين، مع إصدارات لمشكلات بعض الهواتف.
+Turnip test builds aimed at Adreno 8xx. Its author calls them unstable.	إصدارات اختبارية من Turnip موجهة لـ Adreno 8xx. يصفها صاحبها بأنها غير مستقرة.
+Turnip, the open Mesa driver, in one build for Adreno 6xx, 7xx and 8xx.	Turnip، تعريف Mesa المفتوح، في إصدار واحد لـ Adreno 6xx و7xx و8xx.
+Turnip tuned for Switch 1 games: one zip for Adreno 6xx and 7xx, one for Adreno 8xx. Keeps the GPU clock floor working without root.	Turnip مضبوط لألعاب Switch 1: ملف zip لـ Adreno 6xx و7xx، وآخر لـ Adreno 8xx. يُبقي الحد الأدنى لتردد GPU يعمل دون root.
+Turnip for Adreno 6xx only that keeps images compressed (UBWC): about 10 to 15% faster on those GPUs.	Turnip لـ Adreno 6xx فقط يُبقي الصور مضغوطة (UBWC): أسرع بنحو 10 إلى 15% على تلك المعالجات.
+Turnip by Alliance-Sky (Adreno 6xx–8xx)	Turnip من Alliance-Sky (Adreno 6xx–8xx)
+seph1709 Turnip for Adreno 6xx	Turnip من seph1709 لـ Adreno 6xx
+Cheat files	ملفات أكواد الغش
+Cheats and mods you added from this device. A cheat works at once in the game, a mod from its next start.	أكواد الغش والتعديلات التي أضفتها من هذا الجهاز. يعمل كود الغش في اللعبة فورًا، والتعديل من تشغيلها التالي.
+Docked	وضع التلفاز
+Everything about playing this game over the internet: online play with Nextendo, who plays, and why it may be off.	كل ما يخص لعب هذه اللعبة عبر الإنترنت: اللعب مع Nextendo، ومن يلعب، ولماذا قد يكون متوقفًا.
+For testing and troubleshooting. Each switch starts at Auto.	للاختبار وحل المشكلات. كل مفتاح يبدأ على «تلقائي».
+How the game is drawn and how fast it runs. What is not set here follows Settings.	كيف تُرسم اللعبة وما سرعة عملها. ما لا يُضبط هنا يتبع الإعدادات.
+Install from file	تثبيت من ملف
+Makes the game from your files: the base, its update and DLC, where it goes and how long it takes.	يصنع اللعبة من ملفاتك: الأساسية وتحديثها وDLC، ومكانها، وكم يستغرق.
+On this device	على هذا الجهاز
+Rumble, buttons and motion for this game. What is not set here follows Settings.	الاهتزاز والأزرار والحركة لهذه اللعبة. ما لا يُضبط هنا يتبع الإعدادات.
+Sharpness	الحدة
+Temporal sharpness	الحدة الزمنية
+The game's files, its pack, its folders and its shortcut.	ملفات اللعبة وحزمتها ومجلداتها واختصارها.
+The game's own switches and its language. Most apply from the next start.	مفاتيح اللعبة الخاصة ولغتها. يطبق معظمها من التشغيل التالي.
+The game's saves: back one up, bring one back, or give it to another user.	حفظ اللعبة: انسخ واحدًا احتياطيًا، أو أرجعه، أو أعطه لمستخدم آخر.
+The second screen's page made for this game, and what that screen shows while it runs.	صفحة الشاشة الثانية المصنوعة لهذه اللعبة، وما تعرضه تلك الشاشة أثناء عملها.
+Your amiibo and every one this game uses: what each does here, the game's data on it, and Import.	amiibo الخاصة بك وكل ما تستخدمه هذه اللعبة: ما يفعله كل منها هنا، وبيانات اللعبة عليه، والاستيراد.
+Your play time, the newest log for a bug report, and the game's details.	وقت لعبك، وأحدث سجل لتقرير خطأ، وتفاصيل اللعبة.
+Add game files	إضافة ملفات اللعبة
+Brought by	جلبه
+Cheats come with it	تأتي معها أكواد غش
+Dump the base game and one of its updates. Their title IDs differ in the last three digits only: 000 is the game, 800 its update.	استخرج نسخة اللعبة الأساسية وأحد تحديثاتها. يختلف معرّفاهما في آخر ثلاثة أرقام فقط: 000 للعبة و800 لتحديثها.
+Dump the base game. This app builds it without an update.	استخرج نسخة اللعبة الأساسية. يجهزها هذا التطبيق بدون تحديث.
+Frame rate cap, in the game's Graphics.	حد الإطارات، في «الرسوميات» للعبة.
+In the game's Game options.	في «خيارات اللعبة».
+It may stop or draw wrongly on any device.	قد تتوقف أو تُرسم بشكل خاطئ على أي جهاز.
+None listed	لا شيء مذكور
+Not tested on this game yet.	لم تُختبر على هذه اللعبة بعد.
+On the second screen while you play, from Settings, Screens.	على الشاشة الثانية أثناء اللعب، من الإعدادات، الشاشات.
+Open game page	فتح صفحة اللعبة
+Optional. DLC you own goes with the game into the build.	اختياري. يدخل DLC الذي تملكه مع اللعبة في التجهيز.
+Plays together with a PC that hosts the game.	يلعب مع كمبيوتر يستضيف اللعبة.
+Reports from players are on GitHub.	بلاغات اللاعبين على GitHub.
+Reports on GitHub, opens the browser	البلاغات على GitHub، يفتح المتصفح
+Show the older version	إظهار الإصدار الأقدم
+Still being brought up on Android	ما زال العمل جاريًا على تشغيلها على Android
+Tested between two devices on the same Wi-Fi.	اختُبرت بين جهازين على شبكة Wi-Fi نفسها.
+The Readiness check in Settings, Help says what this device has.	«فحص الجاهزية» في الإعدادات، مساعدة يذكر ما في هذا الجهاز.
+The base game	اللعبة الأساسية
+The base game and an update	اللعبة الأساسية وتحديث
+The picture takes the shape of your screen.	تأخذ الصورة شكل شاشتك.
+Turn them on in the game's Mods & Cheats.	فعّلها من «التعديلات وأكواد الغش» للعبة.
+Wrong version	إصدار خاطئ
+Your files	ملفاتك
+Your files have an update this app does not build	في ملفاتك تحديث لا يجهزه هذا التطبيق
+All grass and foliage, or less of it for less work on the GPU.	كل العشب وأوراق الشجر، أو أقل منها لعمل أقل على GPU.
+Backs the save up, then deletes it, so the game starts from the beginning.	ينسخ الحفظ احتياطيًا ثم يحذفه، لتبدأ اللعبة من البداية.
+Brings back a backup. The save you have now is backed up first.	يُرجع نسخة احتياطية. يُنسخ حفظك الحالي احتياطيًا أولًا.
+Copies the save into a backup you can bring back. The game and its save stay as they are.	ينسخ الحفظ إلى نسخة احتياطية يمكنك إرجاعها. تبقى اللعبة وحفظها كما هما.
+Docked draws as on a TV, up to 1080p. Handheld draws as on the Switch's own screen, which is lighter, and turns on its touch screen.	وضع التلفاز يرسم كما على التلفاز، حتى 1080p. الوضع المحمول يرسم كما على شاشة Switch نفسها، وهو أخف، ويشغل شاشة اللمس.
+Draws frames between the game's own, for smoother motion with a little more input delay. Needs your Lossless.dll. Default follows Settings.	يرسم إطارات بين إطارات اللعبة، لحركة أسلس مع تأخر إدخال أكثر قليلًا. يحتاج إلى Lossless.dll الخاص بك. «الافتراضي» يتبع الإعدادات.
+Draws repeated meshes as one: less work for the GPU. For testing.	يرسم المجسمات المكررة كواحد: عمل أقل على GPU. للاختبار.
+Draws the game's picture at a multiple of the size it asks for. Above 1x is sharper and heavier, below 1x is lighter. From the next start.	يرسم صورة اللعبة بمضاعف للحجم الذي تطلبه. أعلى من 1x أوضح وأثقل، وأقل من 1x أخف. من التشغيل التالي.
+Every switch the app's host has for this game, by area, with a search. Each starts at Auto.	كل مفتاح يوفره مضيف التطبيق لهذه اللعبة، حسب المجال، مع بحث. كل منها يبدأ على «تلقائي».
+Fit keeps the game's shape with bars at its sides, Stretch fills the screen, and Fill lets a game that can draw for this screen's shape fill it.	«ملاءمة» تحافظ على شكل اللعبة مع أشرطة على الجانبين، و«تمديد» يملأ الشاشة، و«ملء» يتيح للعبة التي تستطيع الرسم بشكل هذه الشاشة أن تملأها.
+Gives this save to another user of this device. Their save is backed up first.	يعطي هذا الحفظ لمستخدم آخر على هذا الجهاز. يُنسخ حفظه احتياطيًا أولًا.
+How far the phone's gyro turns the aim. From the next start.	مقدار ما يدير به جيروسكوب الهاتف التصويب. من التشغيل التالي.
+How much of the frames before the upscaler keeps. Steady hides shimmer, Clear shows less ghosting.	مقدار ما يحتفظ به رافع الدقة من الإطارات السابقة. «ثابت» يخفي الوميض، و«الأوضح» يقلل الأشباح.
+How strongly FSR sharpens the picture. Higher is crisper and can show hard edges.	مقدار حدة FSR للصورة. الأعلى أوضح وقد يُظهر حوافًا قاسية.
+How strongly the upscaler sharpens the picture. Higher is crisper and can show hard edges.	مقدار حدة رافع الدقة للصورة. الأعلى أوضح وقد يُظهر حوافًا قاسية.
+How the game's picture is scaled up to the screen. FSR and SGSR also sharpen it. It changes at once in a running game.	كيف تُكبر صورة اللعبة لتناسب الشاشة. FSR وSGSR يزيدان حدتها أيضًا. يتغير فورًا في لعبة تعمل.
+Installs a companion for this game from a .dsmod.zip on this device.	يثبت شاشة مرافقة لهذه اللعبة من ملف .dsmod.zip على هذا الجهاز.
+Keeps texture data in a file instead of compressed memory. Needs gigabytes free.	يحفظ بيانات الخامات في ملف بدل الذاكرة المضغوطة. يحتاج إلى مساحة بالغيغابايت.
+Keeps the game at 60 when a frame is late, instead of dropping to 30.	يُبقي اللعبة على 60 عندما يتأخر إطار، بدل النزول إلى 30.
+Keeps the game at its normal speed when the frame rate drops. Off, it slows down with the frame rate, as on the console.	يُبقي اللعبة بسرعتها الطبيعية عند انخفاض معدل الإطارات. عند الإيقاف تبطؤ معه، كما على الجهاز.
+Where the busiest threads run. Auto: Android decides. Saver: the fastest cores rest. Performance (was Use fast cores): off the small cores, and a little warmer.	أين تعمل أكثر المسارات انشغالًا. تلقائي: يقرر Android. التوفير: تستريح أسرع الأنوية. الأداء (كان «استخدام الأنوية السريعة»): بعيدًا عن الأنوية الصغيرة، وأسخن قليلًا.
+Where the game's busiest threads run. Auto: Android decides. Saver: the fastest cores rest, which can use less battery. Performance (the old Use fast cores): off the small cores, and a little warmer. On a chip with only two kinds of core, Saver does as Auto.	أين تعمل أكثر مسارات اللعبة انشغالًا. تلقائي: يقرر Android. التوفير: تستريح أسرع الأنوية، ما قد يقلل استهلاك البطارية. الأداء (كان «استخدام الأنوية السريعة»): بعيدًا عن الأنوية الصغيرة، وأسخن قليلًا. في شريحة بنوعين من الأنوية فقط، يعمل «التوفير» مثل «تلقائي».
+Lets the game draw smaller while a scene is heavy, so its frame rate holds.	يتيح للعبة الرسم بحجم أصغر عندما يكون المشهد ثقيلًا، ليثبت معدل إطاراتها.
+Lets this game find your amiibo on 3decker-NX's own stand. Off, it finds none, as before. Default follows Settings › Users › amiibo. From the next start.	يتيح لهذه اللعبة العثور على amiibo على حامل 3decker-NX نفسه. عند الإيقاف لا تجد شيئًا، كما كان. «الافتراضي» يتبع الإعدادات › المستخدمون › amiibo. من التشغيل التالي.
+Lets this game rumble the controller, or the phone when no controller is connected.	يتيح لهذه اللعبة هز يد التحكم، أو الهاتف عندما لا توجد يد تحكم متصلة.
+Lines for the game's environment, for testers.	أسطر لبيئة اللعبة، للمختبرين.
+Makes the game's pack again from its dump, for what no longer fits.	يصنع حزمة اللعبة من جديد من نسختها، لما لم يعد يناسب.
+Makes the game's pipelines in the background: a short pop-in instead of a stutter.	يصنع مسارات رسم اللعبة في الخلفية: ظهور متأخر قصير بدل التقطع.
+Opens a report on GitHub with this phone, its driver and this game's settings filled in: tell what works, or a problem.	يفتح بلاغًا على GitHub مملوءًا بمعلومات هذا الهاتف وتعريفه وإعدادات هذه اللعبة: قل ما يعمل، أو المشكلة.
+Render passes as before dynamic rendering: less work on the CPU with Qualcomm's driver. For testing.	تمريرات الرسم كما قبل dynamic rendering: عمل أقل على المعالج مع تعريف Qualcomm. للاختبار.
+Saves the game's pack as one .zip, in a folder you pick.	يحفظ حزمة اللعبة كملف .zip واحد، في مجلد تختاره.
+Sends the logs of this game's build in one .zip, for a bug report.	يرسل سجلات تجهيز هذه اللعبة في ملف .zip واحد، لتقرير خطأ.
+Sends the newest log of a run of this game, for a bug report.	يرسل أحدث سجل لتشغيل هذه اللعبة، لتقرير خطأ.
+Sends the newest log of a run or a build of this game, for a bug report.	يرسل أحدث سجل لتشغيل هذه اللعبة أو تجهيزها، لتقرير خطأ.
+Skips layers the picture covers anyway. Faster; turn it off if something is missing from the picture.	يتخطى الطبقات التي تغطيها الصورة على أي حال. أسرع؛ أوقفه إذا غاب شيء من الصورة.
+Takes a pack from a .zip or a folder. It is checked before it replaces anything.	يأخذ حزمة من ملف .zip أو مجلد. تُفحص قبل أن تستبدل أي شيء.
+Takes a save from a .zip or a folder. The save you have now is backed up first.	يأخذ حفظًا من ملف .zip أو مجلد. يُنسخ حفظك الحالي احتياطيًا أولًا.
+The Vulkan driver this game runs on. A driver picked here is for this game only; Default follows Settings.	تعريف Vulkan الذي تعمل به هذه اللعبة. التعريف المختار هنا لهذه اللعبة فقط؛ «الافتراضي» يتبع الإعدادات.
+The highest frame rate this game runs at. A lower cap saves battery and keeps the device cooler. It changes at once in a running game.	أعلى معدل إطارات تعمل به هذه اللعبة. الحد الأدنى يوفر البطارية ويُبقي الجهاز أبرد. يتغير فورًا في لعبة تعمل.
+The language the game starts in. Default follows the phone's language where the game has it.	اللغة التي تبدأ بها اللعبة. «الافتراضي» يتبع لغة الهاتف حيث تدعمها اللعبة.
+The preparation of this game that runs now: forget it, or delete its files.	تجهيز هذه اللعبة الجاري الآن: انسه، أو احذف ملفاته.
+The second screen's page made for this game: install it, update it or remove it.	صفحة الشاشة الثانية المصنوعة لهذه اللعبة: ثبتها أو حدثها أو أزلها.
+The size of the game's 3D scene inside its window. Menus and text stay sharp. From the next start.	حجم المشهد ثلاثي الأبعاد داخل نافذة اللعبة. تبقى القوائم والنص واضحة. من التشغيل التالي.
+The size of the game's window, set apart from its 3D scene. For testers.	حجم نافذة اللعبة، منفصلًا عن مشهدها ثلاثي الأبعاد. للمختبرين.
+The size the game draws at. Higher is sharper and needs more of the GPU. From the next start.	الحجم الذي ترسم به اللعبة. الأعلى أوضح ويحتاج إلى GPU أكثر. من التشغيل التالي.
+The time you played this game in this app, counted only while it runs.	الوقت الذي لعبت فيه هذه اللعبة في هذا التطبيق، ولا يُحسب إلا أثناء عملها.
+The touch buttons for this game: its own Show, Size, sticks and layout. What is not set here follows Settings.	أزرار اللمس لهذه اللعبة: خيار الإظهار والحجم والعصي والتخطيط الخاص بها. ما لا يُضبط هنا يتبع الإعدادات.
+What the game's GPU timestamps measure. Per segment lets its dynamic resolution see the real GPU time.	ما تقيسه طوابع وقت GPU في اللعبة. «لكل مقطع» يتيح لدقتها الديناميكية رؤية وقت GPU الحقيقي.
+When you come back to the game from another app, it waits paused until a tap.	عندما تعود إلى اللعبة من تطبيق آخر، تنتظر متوقفة حتى تلمس.
+Where the game's files, its pack and its saves are.	أماكن ملفات اللعبة وحزمتها وبيانات حفظها.
+Whether the companion shows on the second screen while the game runs.	هل تظهر الشاشة المرافقة على الشاشة الثانية أثناء عمل اللعبة.
+Which button of your controller presses which Switch button, for this game. Default follows Settings.	أي زر في يد تحكمك يضغط أي زر في Switch، لهذه اللعبة. «الافتراضي» يتبع الإعدادات.
+Which game Play starts: the Switch game or its Switch 2 Edition. Both use one save.	أي لعبة يشغلها «العب»: لعبة Switch أو Switch 2 Edition منها. كلاهما يستخدم حفظًا واحدًا.
+Built with an unsigned build kit: needs a signed kit	جُهزت بحزمة تجهيز غير موقعة: تحتاج إلى حزمة موقعة
+Import pack, home screen shortcut	استيراد حزمة، واختصار الشاشة الرئيسية
+Recommended	موصى به
