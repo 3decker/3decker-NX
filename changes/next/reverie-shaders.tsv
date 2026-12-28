@@ -1,0 +1,9 @@
+games	01008CB0156BC000
+area	juego
+kind	estabilidad
+status	en prueba
+tier	todas
+es	La app ya sabe leer el archivo donde este juego guarda sus shaders. Antes la preparación gastaba mucha memoria y terminaba diciendo que no había ninguno.
+pt	O app já sabe ler o arquivo onde este jogo guarda seus shaders. Antes a preparação gastava muita memória e terminava dizendo que não havia nenhum.
+en	The app can now read the archive where this game keeps its shaders. Before, preparing it used a lot of memory and ended saying there were none.
+source	reports 2883, 2925; reader after seedds/nxnative (MIT); tried on made-up files only, not with the game

@@ -274,6 +274,12 @@ public final class PrepareText {   // PEANUTS: Home and Prepare use the same fai
         return new Failure("The app found no shaders in the game files of " + name + ", so the game could not draw and was not built. Dump the game again, then tap "
                 + "Retry. If it stops again, share the build log with a bug report.", detail, FIX_RETRY);
     }
+
+    /** 3DECKER-NX: no shader found although the dump has the files that hold them: the copy is not the cause, so nobody is told to dump it again */
+    static Failure noShadersReadHere(String name, String detail) {
+        return new Failure("The app could not read the shaders of " + name + ". Your copy is not the problem. "
+                + "Close other apps, then tap Retry. If it stops again, share the build log with a bug report.", detail, FIX_RETRY);
+    }
     // PEANUTS end
 
     /** 3DECKER-NX: a game with no NVN shaders, no shader tables and no guest Vulkan path (ShaderLibs.noShaderTables, #304): the phone cannot draw it, nothing to retry */

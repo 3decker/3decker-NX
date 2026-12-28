@@ -158,6 +158,9 @@ public final class PrepareTextJvmTest {
         plain(f.text, "no shader read");
         check(f.text.startsWith("The app found no shaders in the game files of Some Game") && f.fix.equals(PrepareText.FIX_RETRY) && f.cause.isEmpty() && !f.text.contains("Try anyway"),
                 "no shader read: no pack, and no Try anyway: " + f.text);
+        f = PrepareText.noShadersReadHere("Some Game", "detail");
+        plain(f.text, "no shader read of files that are there");
+        check(f.text.contains("Your copy is not the problem") && !f.text.contains("Dump") && f.fix.equals(PrepareText.FIX_RETRY) && f.cause.isEmpty(), "the files are there: " + f.text);
         // PEANUTS end
 
         // The trigger: a job of a game this APK does not include gets one sentence and no Retry
