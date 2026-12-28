@@ -1,6 +1,7 @@
 // System service interfaces used by games on newer SDKs (16.x): oe / time / pl (shared font) / vi vsync / diag.
 // On the real device all of these go through Horizon system services (IPC); the host gives values directly or makes them "unavailable".
 #include "hle.h"
+#include "stack_text.h"   // 3DECKER-NX
 #include <fcntl.h>
 #include <pthread.h>
 #include <stdatomic.h>
@@ -501,6 +502,7 @@ HLE_FORCE("_ZN2nn4diag6detail7PutImplERKNS0_11LogMetaDataEPKcm", "game log → h
 static void diag_abort(uint32_t res, void *lr) {
     module_t *m = module_of(lr);
     LOG("game called nn::diag abort: Result %#x, call site %s+%#llx", res, m ? m->name : "?", m ? (unsigned long long)((uint8_t *)lr - m->base) : (unsigned long long)(uintptr_t)lr);
+    char t[401]; if (stack_text_find((uint64_t)__builtin_frame_address(0), plat_mem_read, t, sizeof t)) LOG("the game's fatal error: %s", t);   // 3DECKER-NX: Unreal passes the abort empty strings
     dm_backtrace((uint64_t)__builtin_frame_address(1));
     die("game aborted");
 }

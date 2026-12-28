@@ -1,0 +1,10 @@
+games	-
+area	controles
+kind	controles
+status	en prueba
+tier	todas
+reports	2457
+es	En los juegos de Switch 2, un botón en pantalla ya no debería quedarse apretado si la app no se enteró de que levantaste el dedo: se suelta al volver a tocar. Si te seguía pasando, cuéntanos.
+pt	Nos jogos de Switch 2, um botão na tela não deve mais ficar pressionado se o app não percebeu que você levantou o dedo: ele solta no próximo toque. Se continuar acontecendo, conte para nós.
+en	In Switch 2 games, an on-screen button should no longer stay pressed when the app missed that you lifted your finger: it lets go at your next touch. If it still happens, please tell us.
+source	#2457; TouchControls.java toggleId, input_map.c touch_down

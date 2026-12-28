@@ -16,10 +16,12 @@ depth_mode	gl
 modules	main subsdk1 subsdk2 sdk
 romfs_marker	assets/sprites/megazord.sprite
 zip_store	.ogg:.pie:.png:.sprite:.waves:.webm
-mem_reserve	0x100000000
+# 3DECKER-NX: 768 MB more than the console's pool, so the heap (pool - mem_used) is 3.88 GB instead of 3.13. Two large sheet files loaded in ticks of one frame then fit together:
+# 1.0.7 and 1.0.6 closed at the start for it (reports #1689 #1692 #2144 #2656; the cut in patches.tsv does not match them). README.md "Start crash". The heap region (reserve - 0x30000000) holds it
+mem_reserve	0x130000000
 mem_alias	0x10000000
 mem_stack	0x10000000
-app_pool	0xCD500000
+app_pool	0xFD500000
 # PEANUTS: The Thor log accounts for 82 MiB of loaded modules.
 mem_used	0x5200000
 sys_resource	0x0
