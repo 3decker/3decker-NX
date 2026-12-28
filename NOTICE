@@ -84,6 +84,9 @@ The shader split's reader of Tribute Games' .zxnb files (dm/gfx/tools/ssr_zxnb.p
 Geometry shaders' ViewportIndex output made private (dm/gfx/tools/vk_android_spv.py private_viewport_index) and its test after Polar
 (https://github.com/hidayat077/Polar, commit 34b4d85), under its MIT notice
 
+The shader split's look through NXCX texture archives in pieces (dm/gfx/tools/ssr_nxcx.py) and its test cases after nxnative
+(https://github.com/seedds/nxnative, commit f1cc3fd), under its MIT notice
+
 The same reader's version 28 archives and the GPUCODEONLY reader (dm/gfx/tools/forge.py anvil_entries and anvil_blocks, ssr_forge.py,
 ssr_gpucode.py) with their test cases after Polar (https://github.com/hidayat077/Polar), under the MIT notice preserved below
 

@@ -4325,6 +4325,25 @@
  },
  "entries": [
   {
+   "id": "2.0.0-tsukihime-lectura",
+   "version": "2.0.0",
+   "date": "-",
+   "games": [
+    "010057A01E4D4000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar podía quedarse parado casi al final y llenar la memoria, porque la app leía enteros unos archivos de imágenes muy grandes. Ahora los mira por partes. Falta probarlo con el juego.",
+    "pt": "A preparação podia parar quase no fim e encher a memória, porque o app lia inteiros alguns arquivos de imagens muito grandes. Agora olha por partes. Falta testar com o jogo.",
+    "en": "Preparing could stop near the end and fill the memory, because the app read some very large picture files whole. It now looks at them in parts. Not tested with the game yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.0.0-tortugas-ninja-shredder-lectura",
    "version": "2.0.0",
    "date": "-",
