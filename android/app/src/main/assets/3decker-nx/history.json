@@ -3690,6 +3690,25 @@
    "area": "app"
   },
   {
+   "id": "1.9.2-mario-tennis-filtros",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [
+    "0400D4201C6EA000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cabe el segundo grupo de filtros de imagen que pide el juego (antes quedaban fuera); falta saber si evita el cierre.",
+    "pt": "Cabe o segundo grupo de filtros de imagem que o jogo pede (antes ficavam de fora); falta saber se evita o fechamento.",
+    "en": "The second group of picture filters the game asks for now fits (it was left out before); we do not know yet if it stops the close."
+   },
+   "area": "juego"
+  },
+  {
    "id": "1.9.2-game-spacing",
    "version": "1.9.2",
    "date": "-",
