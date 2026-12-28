@@ -264,7 +264,8 @@ final class TouchControls extends View {
 
     private float[] shiftValues(boolean landscape) {
         float[] v = new float[4];
-        for (int k = 0; k < 4; k++) v[k] = prefs().getFloat(ControllerSettings.shiftKey(ControllerSettings.SHIFTS[k], landscape), 0);
+        SharedPreferences p = prefs();
+        for (int k = 0; k < 4; k++) v[k] = p.getFloat(own(p, ControllerSettings.shiftKey(ControllerSettings.SHIFTS[k], landscape)), 0);
         return v;
     }
 

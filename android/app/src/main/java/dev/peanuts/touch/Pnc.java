@@ -148,7 +148,7 @@ public final class Pnc {
                 catch (IllegalArgumentException x) { /* not a layout: none */ }
                 continue;
             }
-            int at = k.indexOf('@');
+            int at = k.lastIndexOf('@');   // the last one: a game's spacing is "spacing_x@landscape@<title ID>"
             String key = at > 0 ? k.substring(0, at) : null, game = at > 0 ? k.substring(at + 1) : null;
             if (key != null && GameLayouts.key(game) != null && Arrays.asList(ControllerSettings.PER_GAME).contains(key) && (v = typed(SETTINGS.get(key), e.getValue())) != null)
                 b.gameSettings.computeIfAbsent(game, x -> new TreeMap<>()).put(key, v);

@@ -65,6 +65,9 @@ public final class ControllerSettingsJvmTest {
                 "owned: the game's settings, not its layout, not another game's: " + ControllerSettings.owned(keys, "0100152000022000"));
         check(ControllerSettings.owned(keys, null).isEmpty(), "no game: nothing of its own");
         check(ControllerSettings.owned(java.util.Set.of("invert_y@0100152000022000", "invert_x"), "0100152000022000").equals(List.of("invert_y@0100152000022000")), "a game's own inverted stick");
+        String spacing = "spacing_x@landscape@0100152000022000";   // a game's own spacing: owned with its other settings, and a .pnc carries it
+        check(ControllerSettings.owned(java.util.Set.of(spacing, "spacing_x@landscape"), "0100152000022000").equals(List.of(spacing)), "a game's own spacing");
+        check(ControllerSettings.own(java.util.Set.of("spacing_x@landscape"), "spacing_x@landscape", "0100152000022000").equals("spacing_x@landscape"), "no own spacing: the general one");
         check(ControllerSettings.invert(false, false) == 0 && ControllerSettings.invert(true, false) == 1 && ControllerSettings.invert(false, true) == 2 && ControllerSettings.invert(true, true) == 3, "the host's bits");
         check(!ControllerSettings.INVERT && Character.valueOf('b').equals(Pnc.SETTINGS.get("invert_y")) && Character.valueOf('b').equals(Pnc.SETTINGS.get("invert_x")), "off by default, and in a .pnc");
         System.out.println("ok");
