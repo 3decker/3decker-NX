@@ -316,6 +316,15 @@ public final class RuntimeShaderMap {
         return source.startsWith("/" + v + "/") || at >= 0 && (end >= source.length() || !Character.isDigit(source.charAt(end)));
     }
 
+    /** 3DECKER-NX: how many shaders the library has (its header's entry count), 0 when it does not read */
+    static int libraryCount(File library) {
+        try (RandomAccessFile f = new RandomAccessFile(library, "r")) {
+            if (f.length() < 128 || Integer.reverseBytes(f.readInt()) != 0x4B56534D) return 0;
+            f.seek(72);
+            return Math.max(0, Integer.reverseBytes(f.readInt()));
+        } catch (IOException e) { return 0; }
+    }
+
     private static int missingKeys(Set<Long> keys, String titleId, File library) throws IOException {
         if (keys.isEmpty()) return 0;
         // dmsh_abi_vk.h: 128-byte header; entry_count/off at 72/76; 64-byte entries, key at 0 and module count at 17.

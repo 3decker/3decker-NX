@@ -1268,6 +1268,11 @@ public final class BuildService extends Service {
         new RuntimeShaders(this).capture(r.titleId, work, dump, pack, need, true, (pct, detail) -> progress("prepare", percent.at(BuildPercent.CAPTURE, pct / 100.0, SystemClock.elapsedRealtime()), detail), () -> cancelled);
         if (cancelled) throw new IOException("Build cancelled.");
         int have = RuntimeShaders.captured(RuntimeShaders.captureDir(work));
+        if (have == 0 && RuntimeShaders.inPack(pack) > 0) {   // the game files gave the others: the game can draw most things
+            notCaptured = need;
+            log("runtime shaders: " + name + " made none in its start; the pack is kept with the shaders of the game files");
+            return pack;
+        }
         if (have == 0) throw new IOException(String.format(Locale.ROOT, "Finishing graphics setup stopped before it got any of the %,d shaders it needs. ", need) + Prepare.RETRY_SHARE);
         log("runtime shaders: " + have + " captured (the profile's author counted " + need + "); running the job again with them");
         RuntimeShaders.rerun(work, jobFile);

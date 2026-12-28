@@ -889,6 +889,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         // DM_VK_TU_LATE_PREAMBLE=1 (a game option) is IR3_SHADER_DEBUG=noearlypreamble, for the same reason. A line of the player's own wins too. 3DECKER-NX: both
         // on make one line with both flags (it was two lines, and only the last counted)
         envFlags(env, "IR3_SHADER_DEBUG", "DM_VK_IR3_NOPREAMBLE=1", "nopreamble", "DM_VK_TU_LATE_PREAMBLE=1", "noearlypreamble");
+        // 3DECKER-NX: DM_VK_BEZEL_SSBO_FAST=1 (Endless Ocean Luminous's option, which can only say 1) is these two at 0: its lobby binds storage buffers of a whole pool
+        // each draw, and following their writes took it to 3 fps. From Veierae's Peanuts Native fork, 5f658428d, GPL-3.0-or-later
+        if (env.contains("DM_VK_BEZEL_SSBO_FAST=1")) { env.add("DM_VK_SB_GW=0"); env.add("DM_VK_SB_UNBOUNDED=0"); }
         // PEANUTS: DM_VK_BAR_SPLIT=1 (a game option; an option can only say 1) is DM_VK_BAR_KEEP=0: the replay ends the draw pass at every game barrier. A DM_VK_BAR_KEEP
         // line of env.txt or the game's settings comes later and wins
         if (env.contains("DM_VK_BAR_SPLIT=1")) env.add("DM_VK_BAR_KEEP=0");

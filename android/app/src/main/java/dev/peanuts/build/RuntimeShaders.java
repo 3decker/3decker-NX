@@ -82,6 +82,9 @@ final class RuntimeShaders {
         return RuntimeShaderMap.missing(Kits.tables(c, titleId), titleId, library);
     }
 
+    /** 3DECKER-NX: the shaders in the pack's library */
+    static int inPack(File pack) { return RuntimeShaderMap.libraryCount(new File(pack, "shaders/v-" + dev.nxnative.android.BuildConfig.NX_DMSH_VK_CHAIN + "/dmsh_vk.lib")); }
+
     /** The buttons the title's capture boot presses (RuntimeShaderMap.captureKeys), "" for none or an APK without the profile */
     static String captureKeys(Context c, String titleId) {
         try { return RuntimeShaderMap.captureKeys(Kits.tables(c, titleId), titleId); }

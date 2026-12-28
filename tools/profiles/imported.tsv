@@ -1,6 +1,6 @@
 # Profiles brought from other open projects by import_profile.py (its help says what each column is for). ran: who made it, where it ran, in the author's words; en, es, pt: a line for players;
 # reports: request numbers; tested: where it ran with this app, empty while nobody has run it.
-id	switch	source	authors	sdk	engine	date	reports	ran	en	es	pt	tested
+id	switch	source	authors	sdk	engine	date	reports	ran	en	es	pt	tested	name	set
 0100307018934000	1	kits	marcinsz89	14.3.0	Unity 2020.3.36f1 IL2CPP, FMOD	2026-12-24		AYN Thor (Snapdragon 8 Gen 2), Turnip T31 and Qualcomm's driver: about 15 minutes, 30 fps				
 0100DCD01525A000	1	kits	ydorb-design, Gh107	14.3.0	Atlus in-house (CRI middleware)	2026-12-24		AYN Thor (Snapdragon 8 Gen 2): 12 minutes with Turnip and 10 with Qualcomm's driver, 60 fps				
 01003B0012DC2000	1	kits	ydorb-design	10.4.1	Unity 2019.4.10f1 IL2CPP, FMOD	2026-12-24		AYN Thor (Snapdragon 8 Gen 2), Turnip 27.0.0-R2: 12 minutes from a new game, 30 fps				
