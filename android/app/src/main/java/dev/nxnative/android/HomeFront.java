@@ -105,6 +105,18 @@ public final class HomeFront {
         if (f != null && f.a == a) f.frame.post(() -> { if (current == f) { f.lastPlayed(); f.count(AllGamesActivity.SWITCH); f.count(ALL); if (ALL.equals(f.chosen)) f.games(); } });
     }
 
+    /** A Switch 1 game's cover came (Library: made a moment after the list on a first start, or chosen again): on its tile in All, on All consoles and in Continue. Main thread */
+    public static void coverLanded(String titleId, Bitmap b) {
+        AllGamesActivity.coverLanded(titleId, b);
+        String key = "s:" + titleId;
+        if (PICTURES.get(key) != null) PICTURES.put(key, b);   // the one All read before
+        HomeFront f = current;
+        if (f == null) return;
+        ImageView[] v = f.covers.remove(key);
+        if (v != null) { PICTURES.put(key, b); v[0].setImageBitmap(b); v[1].setImageBitmap(b); }
+        if (f.heroKey.equals(key + "falsefalse") || f.heroKey.equals(key + "truefalse")) f.lastPlayed();   // drawn with the letter
+    }
+
     private static List<String> consoles(Context c) {
         List<String> out = new ArrayList<>();
         for (String k : AllGamesActivity.consoleOrder(c)) if (AllGamesActivity.has(k)) out.add(k);
@@ -638,6 +650,11 @@ public final class HomeFront {
             if (focus) cards.get(chosen).requestFocus();
         } else for (String k : order) count(k);
         if (!same && !AllGamesActivity.SWITCH.equals(chosen)) games();
+        else if (!covers.isEmpty()) {   // back on Home with the same games: the covers that were not there yet (a Switch 2 game's comes with its own page) are looked for again
+            List<Entry> wait = of(chosen);
+            wait.removeIf(e -> !covers.containsKey(e.key));
+            pictures(wait);
+        }
         lastPlayed();
     }
 

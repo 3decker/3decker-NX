@@ -114,7 +114,10 @@ public final class AllGamesActivity extends Activity {
         return clean + "-" + Integer.toHexString(id.hashCode()) + ".jpg";
     }
 
-    /** A Switch 2 game's picture: the cover the player gave it there, else the icon Asterwake kept, else the Switch 1 game's (a Switch 2 Edition's base) */
+    /**
+     * A Switch 2 game's picture: the cover the player gave it there, else the icon Asterwake kept, else the one in the game itself (its .nup or folder: Asterwake shows
+     * that one on its own page and keeps no copy, so here it was the letter), else the Switch 1 game's (a Switch 2 Edition's base). Reads files: off the main thread
+     */
     static Bitmap s2Picture(android.content.Context c, S2Game g, int px) {
         java.io.File s2 = new java.io.File(c.getFilesDir(), "s2");
         for (java.io.File f : new java.io.File[] {new java.io.File(new java.io.File(s2, "covers"), s2CoverName(g.titleId, g.pack)), new java.io.File(new java.io.File(s2, "net-icons"), g.titleId + ".jpg")}) {
@@ -122,7 +125,8 @@ public final class AllGamesActivity extends Activity {
             Bitmap b = GameArt.sampled(f, null, px);   // 3DECKER-NX: decoded at the tile's size (was halved only past 400 KB)
             if (b != null) return b;
         }
-        Bitmap own = SwitchGamesPort.cover(g.titleId);
+        Bitmap own = g.game.isEmpty() ? null : GameMeta.iconNow(new java.io.File(g.game));
+        if (own == null) own = SwitchGamesPort.cover(g.titleId);
         if (own == null && g.titleId.matches("04[0-9A-F]{11}001")) own = SwitchGamesPort.cover("01" + g.titleId.substring(2, 13) + "000");   // an Edition: program 1 of the Switch game
         if (own == null) own = GameArt.switchIcon(c, g.titleId, px);   // its icon is inside the game (read with the keys): one an earlier version kept
         return own;
@@ -172,6 +176,7 @@ public final class AllGamesActivity extends Activity {
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         tilePx = Ui.dp(this, 225);
+        open = new java.lang.ref.WeakReference<>(this);
         FrameLayout frame = new FrameLayout(this);
         frame.setBackgroundColor(Ui.col(this, R.color.bn_bg));
         setContentView(frame);
@@ -548,7 +553,10 @@ public final class AllGamesActivity extends Activity {
                 items.addAll(found);
                 sortItems();
                 render();
+                boolean letters = false;   // a Switch or Switch 2 game still without its cover: it may have come since
+                for (Item it : items) if ((it.sw != null || it.s2 != null) && it.picture == null) letters = true;
                 if (!scanned || found.size() != before.size()) load();
+                else if (letters) load(true);
                 String held = scanned ? null : getIntent().getStringExtra(MENU);   // Home's front: a long press there
                 if (held != null) for (Item it : items) if (it.key.equals(held)) { menu(it); break; }
                 scanned = true;
@@ -558,8 +566,12 @@ public final class AllGamesActivity extends Activity {
     }
 
     /** The pictures, one game after another on one thread (GameTDB is asked for each at most once a week) */
-    private void load() {
+    private void load() { load(false); }
+
+    /** missing: only the Switch and Switch 2 games that still show their letter */
+    private void load(boolean missing) {
         List<Item> todo = new ArrayList<>(items);
+        if (missing) todo.removeIf(it -> it.picture != null || it.sw == null && it.s2 == null);
         new Thread(() -> {
             for (Item it : todo) {
                 if (gone) return;
@@ -615,6 +627,19 @@ public final class AllGamesActivity extends Activity {
             case OtherGames.PS1: return Ps1.present();
             case OtherGames.PSP: return Psp.present();
             default: return true;
+        }
+    }
+
+    private static java.lang.ref.WeakReference<AllGamesActivity> open = new java.lang.ref.WeakReference<>(null);
+
+    /** 3DECKER-NX: a Switch 1 game's cover came after this page read them (HomeFront.coverLanded). Main thread */
+    static void coverLanded(String titleId, Bitmap b) {
+        AllGamesActivity a = open.get();
+        if (a == null || a.gone) return;
+        for (Item it : a.items) if (it.sw != null && it.sw.titleId.equalsIgnoreCase(titleId)) {
+            it.picture = b;
+            Tile t = a.tiles.get(it.key);
+            if (t != null) t.show(it);
         }
     }
 

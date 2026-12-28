@@ -4310,6 +4310,23 @@
    "area": "app"
   },
   {
+   "id": "1.9.5-portadas-que-faltaban",
+   "version": "1.9.5",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Aparecen más portadas en Inicio y en Todas las consolas: las de los juegos de Switch 2, que mostraban solo la primera letra, y las de Switch 1 cuya imagen sí se veía en la página del juego.",
+    "pt": "Aparecem mais capas no Início e em Todos os consoles: as dos jogos de Switch 2, que mostravam só a primeira letra, e as de Switch 1 cuja imagem já aparecia na página do jogo.",
+    "en": "More covers show on Home and All consoles: those of Switch 2 games, which showed only their first letter, and those of Switch 1 games whose picture did show on the game's page."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.9.4-segunda-pantalla-guia-lupa",
    "version": "1.9.4",
    "date": "2026-12-28",
