@@ -5883,6 +5883,25 @@
    "area": "juego"
   },
   {
+   "id": "1.9.1-bomberman2-amigos",
+   "version": "1.9.1",
+   "date": "-",
+   "games": [
+    "0100B87017D94000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya no debería cerrarse solo cuando pide la lista de amigos de la consola: recibe la respuesta de que no hay lista. Falta que lo confirme un jugador.",
+    "pt": "Não deve mais fechar sozinho quando pede a lista de amigos do console: recebe a resposta de que não há lista. Falta a confirmação de um jogador.",
+    "en": "It should no longer close by itself when it asks for the console's friend list: it is told there is none. A player still has to confirm it."
+   },
+   "area": "juego"
+  },
+  {
    "id": "1.9.1-aviso-archivo-danado",
    "version": "1.9.1",
    "date": "-",
