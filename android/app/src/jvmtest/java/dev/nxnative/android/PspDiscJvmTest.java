@@ -156,6 +156,12 @@ public final class PspDiscJvmTest {
         broken(cso(iso, 0));
         broken(pbp(sfo, ICON));
         system(new File(a[0]));
+        String[][] names = {   // an EBOOT.PBP goes by its folder, from a file's path or a document's URI; any other file by its own name
+            {"EBOOT.PBP", "/sdcard/PSP/GAME/Tux Racer/EBOOT.PBP", "Tux Racer.pbp"}, {"eboot.pbp", "/PSP/GAME/A+B/eboot.pbp", "A+B.pbp"},
+            {"EBOOT.PBP", "content://x/tree/primary%3APSP/document/primary%3APSP%2FGAME%2FTux%20Racer%2FEBOOT.PBP", "Tux Racer.pbp"},
+            {"EBOOT.PBP", "content://x/tree/primary%3ATux/document/primary%3ATux%2FEBOOT.PBP", "Tux.pbp"},
+            {"EBOOT.PBP", "content://x/document/msf%3A12", "EBOOT.PBP"}, {"EBOOT.PBP", "/EBOOT.PBP", "EBOOT.PBP"}, {"Game.pbp", "/PSP/Game.pbp", "Game.pbp"}, {"a.iso", "/PSP/a.iso", "a.iso"}};
+        for (String[] n : names) if (!n[2].equals(PspDisc.fileName(n[0], n[1]))) throw new AssertionError(n[1] + " -> " + PspDisc.fileName(n[0], n[1]));
         System.out.println("ok");
     }
 }

@@ -22,6 +22,18 @@ final class PspDisc {
     /** A PlayStation game packed for the PSP: that console's emulator plays it, not this one */
     boolean ps1() { return "ME".equals(category); }
 
+    /** The name a game's file goes by: EBOOT.PBP says nothing, so the name of its folder with .pbp (path: a file's, or a document's URI with its slashes as %2F) */
+    static String fileName(String name, String path) {
+        if (!"EBOOT.PBP".equalsIgnoreCase(name) || path == null) return name;
+        String p;
+        try { p = path.startsWith("content://") ? java.net.URLDecoder.decode(path.substring(path.lastIndexOf('/') + 1).replace("+", "%2B"), "UTF-8") : path; }
+        catch (java.io.UnsupportedEncodingException | IllegalArgumentException e) { return name; }
+        int end = p.lastIndexOf('/');
+        if (end < 0) return name;
+        String dir = p.substring(Math.max(p.lastIndexOf('/', end - 1), p.lastIndexOf(':', end - 1)) + 1, end);
+        return dir.trim().isEmpty() ? name : dir + ".pbp";
+    }
+
     /** Null when the file is not one of the three formats or holds no PSP game */
     static PspDisc of(Reader r) throws IOException {
         byte[] h = r.read(0, 0x28);
