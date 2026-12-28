@@ -4798,17 +4798,517 @@ Opens what has been worked on in this game	이 게임에서 작업한 내용을 
 Search the changes (water, crash, fps…)	변경 검색(물, 충돌, fps…)
 Nothing of this kind for your phone yet.	이 휴대폰용으로 이런 종류는 아직 없어요.
 Nothing of this kind yet.	이런 종류는 아직 없어요.
+Answer sent	답변을 보냈어요
+The developer has a question about your report #{}	개발자가 내 신고 #{}에 대해 질문했어요
+A newer Qualcomm driver ({} or later) works better in this game on your GPU: your phone's own driver closes it. Install one to use it.	이 GPU에서는 더 새로운 Qualcomm 드라이버({} 이상)가 이 게임에서 더 잘 작동해요: 휴대폰 자체 드라이버는 게임을 닫아요. 설치해서 사용하세요.
+Qualcomm {} or later, not installed	Qualcomm {} 이상, 설치 안 됨
+CPU limit	CPU 제한
+CPU use	CPU 사용량
+top	최고
+Emulator settings	에뮬레이터 설정
+Not played yet	아직 플레이 안 함
+Remove from favorites	즐겨찾기에서 제거
+★ Add to favorites	★ 즐겨찾기에 추가
+Off: a tap opens the game's page, with Play on it. Hold a tile for the other.	끔: 탭하면 '플레이'가 있는 게임 페이지가 열려요. 타일을 길게 누르면 다른 동작이에요.
+Tap a game to play it	게임을 탭하면 플레이
+last played	마지막 플레이
+Off (the default): tapping a game's tile, on Home, the Switch 2 list or All consoles, opens the game's page, where Play is; hold the tile to play it at once. On: a tap plays it, as before, and holding opens the page. Continue always plays.	끔(기본): 홈, Switch 2 목록, 모든 콘솔에서 게임 타일을 탭하면 '플레이'가 있는 게임 페이지가 열리고, 타일을 길게 누르면 바로 플레이해요. 켬: 이전처럼 탭하면 플레이하고 길게 누르면 페이지가 열려요. '이어하기'는 항상 플레이해요.
+Building {}	{} 빌드 중
+{} is ready to play	{} 플레이 준비 완료
+Building {} stopped	{} 빌드가 멈췄어요
+{} is ready to play with mods	{}을(를) MOD와 함께 플레이할 준비가 됐어요
+Open {} and tap Play.	{}을(를) 열고 '플레이'를 탭하세요.
+Paused: {}	일시중지: {}
+Checking {}'s shaders	{}의 셰이더 확인 중
+Starting…	시작 중…
+Step {} of {}, {} %	{} / {} 단계, {} %
+Its build fits these game files: nothing needs building.	빌드가 이 게임 파일에 맞아요: 빌드할 것이 없어요.
 # Update page, in-game panel and texts made from parts (2026-12-21)
+You have {}, a beta.	현재 {}(베타)이에요.
+You have {}, a beta. Beta updates is off, so the next update is a full release.	현재 {}(베타)이에요. '베타 업데이트'가 꺼져 있어 다음 업데이트는 정식 릴리스예요.
+You have {}. {} from {}. Games, builds, saves, mods and settings stay.	현재 {}이에요. {}({}에서). 게임, 빌드, 세이브, MOD, 설정은 유지돼요.
+You have {}, a beta. {} from {}. Games, builds, saves, mods and settings stay.	현재 {}(베타)이에요. {}({}에서). 게임, 빌드, 세이브, MOD, 설정은 유지돼요.
+1 stutter	끊김 1회
+{} stutters	끊김 {}회
+On. The last backup did not finish: {}	켬. 마지막 백업이 끝나지 않았어요: {}
+On. 1 backup this session, the last one {}.	켬. 이번 세션 백업 1회, 마지막은 {}.
+On. {} backups this session, the last one {}.	켬. 이번 세션 백업 {}회, 마지막은 {}.
+just now	방금
+{} min ago	{}분 전
+To last another {}, the app holds {}.	{} 더 버티도록 앱이 {}을(를) 유지해요.
+One .nup for all of its games, about {}. 	모든 게임용 .nup 하나, 약 {}. 
+{}: {} fps · {} min · {} ⚠	{}: {} fps · {}분 · {} ⚠
+Switch {}	Switch {}
+Bat	배터리
+The Mali APK's Switch 1 engine, through Cherry Native	Mali APK의 Switch 1 엔진, Cherry Native를 통해
+Imported:\n{}\n\n	가져옴:\n{}\n\n
 # 1.5.8: names, the graphics self-test, companion versions
+Nintendo DS	Nintendo DS
+3DNX1.…	3DNX1.…
+PanVK faux123 (rg556)	PanVK faux123 (rg556)
+Internet / Tailscale	인터넷 / Tailscale
+{}, GitHub	{}, GitHub
+Installed and verified.	설치하고 확인함.
+Installed, not verified.	설치함, 확인 안 됨.
+No checksum, so it cannot be installed.	체크섬이 없어 설치할 수 없어요.
+On this device.	이 기기에 있음.
+FAIL: cannot open the log {}	FAIL: 로그 {}을(를) 열 수 없음
+FAIL: this host has no nxhost_vk_selftest	FAIL: 이 호스트에는 nxhost_vk_selftest가 없음
+Graphics self-test running ({} frames, about {} s)	그래픽 자체 테스트 실행 중({} 프레임, 약 {}초)
+PASS (return code {})	PASS(반환 코드 {})
+FAIL (return code {})	FAIL(반환 코드 {})
+Back to return; Share log sends this run's log.	뒤로 버튼으로 돌아가요. '로그 공유'는 이번 실행의 로그를 보내요.
+Phone temperature (its case, else the battery)	휴대폰 온도(케이스, 없으면 배터리)
+Frame generation (experimental)	프레임 생성(실험적)
+Frame generation is off for this game: this phone's GPU or driver lacks what it needs. Share log names what.	이 게임은 프레임 생성이 꺼져 있어요: 이 휴대폰의 GPU나 드라이버에 필요한 것이 없어요. '로그 공유'에 이름이 나와요.
+This app version does not include this game, {}. Install an app version that includes it.	이 앱 버전에는 이 게임 {}이(가) 없어요. 포함된 앱 버전을 설치하세요.
+This app version does not include this game, {}: {}.	이 앱 버전에는 이 게임 {}이(가) 없어요: {}.
+This is a Nintendo Switch 2 game ({}). Switch 2 games run only in the standard APK, on a Snapdragon phone with Android 13 or later: this app version (Legacy or Mali) has no Switch 2 side.	Nintendo Switch 2 게임이에요({}). Switch 2 게임은 Android 13 이상의 Snapdragon 휴대폰에서 표준 APK로만 실행돼요: 이 앱 버전(Legacy 또는 Mali)에는 Switch 2 쪽이 없어요.
+{} is a Nintendo Switch 2 game. Switch 2 games run only in the standard APK, on a Snapdragon phone with Android 13 or later: this app version (Legacy or Mali) has no Switch 2 side.	{}은(는) Nintendo Switch 2 게임이에요. Switch 2 게임은 Android 13 이상의 Snapdragon 휴대폰에서 표준 APK로만 실행돼요: 이 앱 버전(Legacy 또는 Mali)에는 Switch 2 쪽이 없어요.
+This Switch 2 game ({}) runs on the Switch 2 side of this app: tap Switch 2 at the top of Home and add its game files there.	이 Switch 2 게임({})은 이 앱의 Switch 2 쪽에서 실행돼요: 홈 위쪽의 Switch 2를 탭하고 게임 파일을 추가하세요.
+{} runs on the Switch 2 side of this app: tap Switch 2 at the top of Home and add its game files there.	{}은(는) 이 앱의 Switch 2 쪽에서 실행돼요: 홈 위쪽의 Switch 2를 탭하고 게임 파일을 추가하세요.
+These game files hold only the Switch game. This app version runs {}, which they do not hold. Dump the game again with its Nintendo Switch 2 Edition upgrade, then add the new game files.	이 게임 파일에는 Switch 게임만 있어요. 이 앱 버전은 {}을(를) 실행하는데 파일에 없어요. Nintendo Switch 2 Edition 업그레이드와 함께 게임을 다시 덤프한 뒤 새 게임 파일을 추가하세요.
 # Frame generation: the engine named (3DECKER-NX, upstream #3591)
+The built-in engine (ZeroFG) needs no file.	내장 엔진(ZeroFG)은 파일이 필요 없어요.
+Put it in Documents/Emulation/bios or Switch2, or pick it.	Documents/Emulation/bios 또는 Switch2에 넣거나 직접 선택하세요.
+no FG	FG 없음
+Safer memory give-back	더 안전한 메모리 반환
+May prevent the rare crash while a course loads. Turn it off if the game stutters or closes more. Restart the game to apply.	코스를 불러올 때 드물게 생기는 충돌을 막을 수 있어요. 게임이 더 끊기거나 닫히면 끄세요. 게임을 다시 시작하면 적용돼요.
+GameCube / Wii	GameCube / Wii
+For all games.	모든 게임에.
+Above 1x is sharper and heavier, below 1x is lighter. Applies at the next start. Kept for this game.	1x보다 크면 더 선명하고 무거우며, 작으면 더 가벼워요. 다음 실행부터 적용돼요. 이 게임에 유지돼요.
+Set in the emulator	에뮬레이터에서 설정
+Now: off	현재: 끔
+FSR 1 (sharp, fast; too bright on Qualcomm's driver in some games)	FSR 1(선명하고 빠름. 일부 게임에서 Qualcomm 드라이버는 너무 밝음)
+THIS SESSION	이번 세션
+AVERAGE	평균
+BATTERY	배터리
+PEAK	최고
+POWER	전력
+SOC	SOC
+1% low {}	1% low {}
+{} W average	평균 {} W
+{} left	{} 남음
+peak {}	최고 {}
+This session: 1 stutter	이번 세션: 끊김 1회
+This session: {} stutters	이번 세션: 끊김 {}회
+Not available for this game yet.	이 게임에는 아직 없어요.
+On: the shaders this game uses are made before its next start, so it stutters less.	켬: 이 게임이 쓰는 셰이더를 다음 실행 전에 만들어 끊김이 줄어요.
+{} shaders learned	셰이더 {}개 학습
+{} are ready for the next start.	{}개가 다음 실행에 준비됐어요.
+{}: waiting for the save backup to finish…	{}: 세이브 백업이 끝나길 기다리는 중…
 # One GPU driver store for every console (DriverActivity, ConsoleDrivers)
+Other consoles	다른 콘솔
+Set in {}	{}에서 설정
+Default (the Turnip build the app carries)	기본값(앱에 담긴 Turnip 빌드)
+Leave the driver to {}'s own settings.	드라이버를 {} 자체 설정에 맡겨요.
+On Adreno phones, the Turnip build the app carries; on others, the phone's own driver.	Adreno 휴대폰은 앱에 담긴 Turnip 빌드, 다른 휴대폰은 자체 드라이버.
+The drivers here are the same for every console: install one once and pick it for each. Your choice applies the next time {} starts. A driver picked in {}'s own settings stays until you pick here again.	여기의 드라이버는 모든 콘솔에 같아요: 한 번 설치해 콘솔마다 선택하세요. 선택은 {}을(를) 다음에 시작할 때 적용돼요. {} 자체 설정에서 고른 드라이버는 여기서 다시 선택할 때까지 유지돼요.
+The drivers here are the same for every console: install one once and pick it for each. Your choice applies to Switch 2 games without a driver of their own, on their next start.	여기의 드라이버는 모든 콘솔에 같아요: 한 번 설치해 콘솔마다 선택하세요. 선택은 자체 드라이버가 없는 Switch 2 게임의 다음 실행에 적용돼요.
+Bundled for Switch 2: the app installs it for Switch 2 games.	Switch 2용 내장: 앱이 Switch 2 게임용으로 설치해요.
+GPU driver: {}	GPU 드라이버: {}
+The save {} is in use: a backup or restore of it is working. Try again when it is done.	세이브 {}이(가) 사용 중이에요: 백업이나 복원이 진행 중이에요. 끝난 뒤 다시 시도하세요.
+Interface fix	화면 요소 수정
+Draws the corners of cards, buttons and dialogs right. Turnip only. Restart the game to apply.	카드, 버튼, 대화상자의 모서리를 바르게 그려요. Turnip 전용. 게임을 다시 시작하면 적용돼요.
+The update file you picked is for another game ({}), not {}. Pick this game's update on its page, or build without an update, then tap Retry.	선택한 업데이트 파일은 {}이(가) 아니라 다른 게임({})용이에요. 게임 페이지에서 이 게임의 업데이트를 선택하거나 업데이트 없이 빌드한 뒤 '재시도'를 탭하세요.
+Lighter CPU waits	가벼운 CPU 대기
+Uses a little less CPU and battery while the game waits between frames. Turn it off if the game stutters. Restart the game to apply.	게임이 프레임 사이를 기다리는 동안 CPU와 배터리를 조금 덜 써요. 게임이 끊기면 끄세요. 게임을 다시 시작하면 적용돼요.
 # 3DECKER-NX 1.6.1: this game / all games, Getting started, plainer words
+Changes here are kept for this game only. Sections marked All games change every game.	여기의 변경은 이 게임에만 유지돼요. '모든 게임' 표시가 있는 섹션은 모든 게임을 바꿔요.
+For this game only. What you don't change here follows Settings, which counts for all games.	이 게임에만. 여기서 바꾸지 않은 것은 모든 게임에 적용되는 설정을 따라요.
+A game starts and plays without technical details: the 3decker-NX logo and the game's cover instead of log lines, and no notices about graphics work over the game. The parts show under it while it is on. The logs keep every detail. Testers who want more detail use Developer › Developer view.	게임이 기술 정보 없이 시작하고 플레이돼요: 로그 줄 대신 3decker-NX 로고와 게임 표지, 게임 위에 그래픽 작업 알림 없음. 켜져 있는 동안 진행 부분은 그 아래에 보여요. 로그에는 모든 세부 정보가 남아요. 더 자세히 보려는 테스터는 개발자 › 개발자 보기를 쓰세요.
+Where one game's files, pack and saves are	한 게임의 파일, 팩, 세이브가 있는 곳
+Getting started	시작하기
+Four steps to your first game. You can open this again in Settings › Help › Getting started.	첫 게임까지 네 단계예요. 설정 › 도움말 › 시작하기에서 다시 열 수 있어요.
+1. Keys and firmware (Switch games only)	1. 키와 펌웨어(Switch 게임만)
+Switch and Switch 2 games need your console's keys (prod.keys) and its firmware: Settings › Console. Games of the other consoles don't need them.	Switch와 Switch 2 게임에는 내 본체의 키(prod.keys)와 펌웨어가 필요해요: 설정 › 콘솔. 다른 콘솔 게임은 필요 없어요.
+2. Add your games folder	2. 게임 폴더 추가
+Pick the folder where your game files are, with Add games on Home or Settings › Library › Add folder. The app finds the games in it by itself.	홈의 '게임 추가'나 설정 › 라이브러리 › '폴더 추가'로 게임 파일이 있는 폴더를 선택하세요. 앱이 그 안의 게임을 스스로 찾아요.
+3. Prepare each Switch game once	3. Switch 게임은 한 번씩 준비
+Before its first start, a Switch game is prepared for your phone. It takes a few minutes and goes on with the screen off and when you leave the app; charge the phone if you can. After that it opens fast.	Switch 게임은 처음 시작하기 전에 휴대폰에 맞게 준비해요. 몇 분 걸리며 화면이 꺼지거나 앱을 나가도 계속돼요. 가능하면 휴대폰을 충전하세요. 그 뒤에는 빨리 열려요.
+4. Play	4. 플레이
+Tap a game, then Play. While you play, tap the left edge of the screen near the top for the game menu, and the right edge for quick settings.	게임을 탭한 뒤 '플레이'. 플레이 중에 화면 왼쪽 가장자리 위쪽을 탭하면 게임 메뉴, 오른쪽 가장자리를 탭하면 빠른 설정이에요.
+Something not working? Settings › Help › Readiness check says whether your phone is ready, and Share log sends what happened.	뭔가 안 되나요? 설정 › 도움말 › '준비 상태 점검'이 휴대폰이 준비됐는지 알려주고, '로그 공유'가 일어난 일을 보내요.
+Open Settings	설정 열기
+What to do first: keys, your games folder, Prepare, Play	먼저 할 일: 키, 게임 폴더, 준비, 플레이
+Shows again the four first steps: keys and firmware (only for Switch games), your games folder, preparing each Switch game once, and playing. Each step says Done once it is. It also has Show the Home tour, the bubbles that say what each part of Home does.	첫 네 단계를 다시 보여줘요: 키와 펌웨어(Switch 게임만), 게임 폴더, Switch 게임마다 한 번 준비, 플레이. 끝난 단계에는 '완료'가 표시돼요. 홈의 각 부분이 무엇을 하는지 알려주는 말풍선인 '홈 둘러보기 보기'도 있어요.
+Straight to memory (sysmem)	메모리에 바로(sysmem)
+Tile memory (gmem)	타일 메모리(gmem)
+No sorting pass (nobin)	정렬 패스 없음(nobin)
+No compression (noubwc)	압축 없음(noubwc)
+No early depth test (nolrz)	이른 깊이 테스트 없음(nolrz)
+Per segment: the game sees how long the GPU really takes, so it can lower its resolution when the GPU is busy. Per submission: one time for the whole batch, the older way. For testing: a DM_NVN_GPU_TS line in env.txt wins.	세그먼트별: 게임이 GPU가 실제로 걸리는 시간을 보므로, GPU가 바쁠 때 해상도를 낮출 수 있어요. 제출별: 묶음 전체에 시간 하나, 예전 방식. 테스트용: env.txt의 DM_NVN_GPU_TS 줄이 우선해요.
+Report from another emulator	다른 에뮬레이터의 신고
+A game you ran in another app, with its logs and pictures	다른 앱에서 실행한 게임, 로그와 그림 포함
+Tell how a game ran in another emulator, with its logs and pictures. It helps bring the game to 3decker-NX. It goes straight to the developer, with no account.	다른 에뮬레이터에서 게임이 어떻게 실행됐는지 로그와 그림과 함께 알려주세요. 그 게임을 3decker-NX로 가져오는 데 도움이 돼요. 계정 없이 개발자에게 바로 가요.
+Which emulator?	어느 에뮬레이터?
+Its name	이름
+Other	기타
+Other console	다른 콘솔
+Game name	게임 이름
+Game version (optional)	게임 버전(선택 사항)
+How did it go?	어땠나요?
+Works	작동함
+Crashes	충돌함
+Graphics problem	그래픽 문제
+Slow	느림
+Won't start	시작 안 됨
+GPU driver used there (optional, for example Turnip V39)	거기서 쓴 GPU 드라이버(선택 사항, 예: Turnip V39)
+Attach files	파일 첨부
+Logs (.txt, .log or a Word file) and up to 3 pictures. Logs are read on this phone and sent without folders, file names or keys; pictures are made smaller and sent without their location data.	로그(.txt, .log 또는 Word 파일)와 그림 최대 3장. 로그는 이 휴대폰에서 읽고 폴더, 파일 이름, 키 없이 보내요. 그림은 줄여서 위치 정보 없이 보내요.
+Your phone's model, GPU and Android version go with it. Reports are public on GitHub.	휴대폰 모델, GPU, Android 버전도 함께 가요. 신고는 GitHub에 공개돼요.
+Review	검토
+No app can pick files on this phone	이 휴대폰에는 파일을 고를 수 있는 앱이 없어요
+Reading the files…	파일 읽는 중…
+Some files were not added	일부 파일은 추가하지 않았어요
+Only text logs, Word files and pictures can be added: at most 5 logs and 3 pictures.	텍스트 로그, Word 파일, 그림만 추가할 수 있어요: 로그 최대 5개, 그림 최대 3장.
+tap to remove	탭해서 제거
+Pick the emulator first	먼저 에뮬레이터를 선택하세요
+Write the game's name first	먼저 게임 이름을 쓰세요
+Pick how it went first	먼저 어땠는지 선택하세요
+Cleaning the logs…	로그 정리 중…
+Reports are public: they help others with your phone and help improve the settings.	신고는 공개돼요: 같은 휴대폰을 쓰는 사람에게 도움이 되고 설정 개선에도 도움이 돼요.
+Logs: {} KB of text, without folders, file names or keys	로그: 텍스트 {} KB, 폴더·파일 이름·키 없음
+See the logs	로그 보기
+The logs as they will be sent	보낼 로그 그대로
+Edit	수정
+Report #{} was sent to the developer.	신고 #{}을(를) 개발자에게 보냈어요.
+Too many reports today. Try again tomorrow.	오늘은 신고가 너무 많아요. 내일 다시 시도하세요.
+The reports server cannot take these reports yet. Try again in a few days.	신고 서버가 아직 이 신고를 받지 못해요. 며칠 뒤 다시 시도하세요.
+Ask the developer	개발자에게 질문
+A question about the app: the answer comes back here	앱에 대한 질문: 답변이 여기로 와요
+Ask the developer anything about the app. It goes straight to them, with no account, and the answer comes back here, in the app.	앱에 대해 무엇이든 개발자에게 물어보세요. 계정 없이 바로 가며, 답변은 앱 안 여기로 와요.
+What is it about?	무엇에 관한 건가요?
+Preparing games	게임 준비
+Your question	질문
+Attach the newest log (without file names, folders or keys)	최신 로그 첨부(파일 이름, 폴더, 키 없이)
+Your phone's model, GPU and Android version go with it. Questions are public on GitHub: don't write personal data (email, phone).	휴대폰 모델, GPU, Android 버전도 함께 가요. 질문은 GitHub에 공개돼요: 개인 정보(이메일, 전화번호)는 쓰지 마세요.
+Pick a topic first	먼저 주제를 선택하세요
+Write your question first	먼저 질문을 쓰세요
+The question is too long (at most 2000 characters)	질문이 너무 길어요(최대 2000자)
+Questions are public on GitHub, so others with the same doubt find the answer too.	질문은 GitHub에 공개되므로, 같은 의문이 있는 사람도 답을 찾아요.
+The developer's answer shows here when you open the app.	개발자의 답변은 앱을 열면 여기에 나와요.
+Your question #{} was sent to the developer. The answer shows here when you open the app.	질문 #{}을(를) 개발자에게 보냈어요. 앱을 열면 답변이 여기에 나와요.
+The developer answered your question #{}:	개발자가 질문 #{}에 답했어요:
+The developer answered your question #{}	개발자가 질문 #{}에 답했어요
+Your reply (optional)	내 답글(선택 사항)
+Your reply is added to your public question on GitHub. Don't write personal data (email, phone).	답글은 GitHub의 공개 질문에 추가돼요. 개인 정보(이메일, 전화번호)는 쓰지 마세요.
+Answer from the developer	개발자의 답변
+Thank you! Your reply was added to your question #{}.	고마워요! 답글을 질문 #{}에 추가했어요.
+Could not send it. The answer shows again at the next start.	보낼 수 없었어요. 다음에 시작하면 답변이 다시 나와요.
+Send the developer a question about the app, with no account: pick its topic and, if you want, attach the newest log. When the developer answers, the answer shows in a pop-up when you open the app, and you can reply there. Your phone's model and GPU go with it, and questions are public on GitHub.	계정 없이 개발자에게 앱에 대해 질문해요: 주제를 고르고 원하면 최신 로그를 첨부하세요. 개발자가 답하면 앱을 열 때 팝업으로 답변이 나오며 거기서 답글을 쓸 수 있어요. 휴대폰 모델과 GPU도 함께 가고, 질문은 GitHub에 공개돼요.
+which takes a few minutes	몇 분 걸려요
+part {} of {}	{} / {} 부분
+still working (no news for {} min)	아직 작업 중({}분 동안 소식 없음)
+still working (no news for {} h {} min)	아직 작업 중({}시간 {}분 동안 소식 없음)
 # Game Boy, Game Boy Color and Game Boy Advance; All consoles: swipe between consoles, Console order (1.7.0)
+Game Boy games folders	Game Boy 게임 폴더
+Remove this folder from the list? Its games stay where they are.	이 폴더를 목록에서 제거할까요? 게임은 그 자리에 남아요.
+This file could not be read as a Game Boy game.	이 파일은 Game Boy 게임으로 읽을 수 없었어요.
+The Game Boy emulator stopped (error {}).	Game Boy 에뮬레이터가 멈췄어요(오류 {}).
+Select	Select
+Start	Start
+Save state	상태 저장
+Load state	상태 불러오기
+Load state (none yet)	상태 불러오기(아직 없음)
+Normal speed	보통 속도
+Fast forward	빨리 감기
+Show on-screen buttons	화면 버튼 표시
+Hide on-screen buttons	화면 버튼 숨기기
+Restart game	게임 다시 시작
+Close game	게임 닫기
+State saved	상태를 저장했어요
+The state could not be saved	상태를 저장할 수 없었어요
+State loaded	상태를 불러왔어요
+The state could not be loaded	상태를 불러올 수 없었어요
 # Save states with a picture, the automatic one and the speed of fast forward (RetroPlay)
+Slot {}	슬롯 {}
+Automatic, from when you left the game	자동, 게임을 나갈 때 저장
+The state a slot had is replaced.	슬롯에 있던 상태는 바뀌어요.
+This state is damaged and cannot be read.	이 상태는 손상되어 읽을 수 없어요.
+Of another game whose file has the same name.	파일 이름이 같은 다른 게임의 것이에요.
+Made by another version of the emulator.	다른 버전의 에뮬레이터가 만들었어요.
+This slot has a state of another game whose file has the same name. Replace it?	이 슬롯에는 파일 이름이 같은 다른 게임의 상태가 있어요. 바꿀까요?
+This state is of another game whose file has the same name. It may not load, or the game may fail afterwards.	이 상태는 파일 이름이 같은 다른 게임의 것이에요. 불러오지 못하거나 그 뒤 게임이 실패할 수 있어요.
+Another version of the emulator made this state. It may not load, or the game may fail afterwards.	다른 버전의 에뮬레이터가 만든 상태예요. 불러오지 못하거나 그 뒤 게임이 실패할 수 있어요.
+Load anyway	그래도 불러오기
+There is not enough free space to save the state.	상태를 저장할 여유 공간이 부족해요.
+Do you want to go on from where you left it ({})?	두고 간 곳({})에서 이어할까요?
+The game's save has changed since then, and going on from there may bring back the older one. The save it has now stays in Restore an earlier save, on the game's page.	그 뒤에 게임의 세이브가 바뀌었어요. 거기서 이어하면 이전 것이 돌아올 수 있어요. 지금 세이브는 게임 페이지의 '이전 세이브 복원'에 남아요.
+Continue where you left off	두고 간 곳에서 이어하기
+Start normally	보통으로 시작
+Fast forward ({}x)	빨리 감기({}x)
+Fast forward speed	빨리 감기 속도
+The sound may crackle at 3x and 4x. With Bluetooth or HDMI sound it goes up to 2x.	3x와 4x에서는 소리가 지직거릴 수 있어요. Bluetooth나 HDMI 소리에서는 2x까지예요.
+This sound output does not go faster: fast forward is at {}x now.	이 소리 출력은 더 빨라지지 않아요: 지금 빨리 감기는 {}x예요.
+This phone cannot run this game any faster: fast forward is at {}x now.	이 휴대폰은 이 게임을 더 빨리 실행할 수 없어요: 지금 빨리 감기는 {}x예요.
+Console order	콘솔 순서
+The order of the consoles here. Swipe sideways on this page to go from one console to the next.	여기의 콘솔 순서예요. 이 페이지에서 옆으로 스와이프하면 다음 콘솔로 넘어가요.
+Game Boy, Game Boy Color and Game Boy Advance games (.gb, .gbc, .gba, or one in a .zip) in these folders show here.	이 폴더의 Game Boy, Game Boy Color, Game Boy Advance 게임(.gb, .gbc, .gba 또는 .zip 안의 하나)이 여기에 나와요.
+From GameTDB, a public cover database: only each game's code is sent. Game Boy boxes come from the libretro-thumbnails collection on GitHub: only the game file's name is sent. Off: the game's own icon, or its first letter.	공개 표지 데이터베이스 GameTDB에서: 게임 코드만 보내요. Game Boy 상자는 GitHub의 libretro-thumbnails 모음에서: 게임 파일 이름만 보내요. 끔: 게임 자체 아이콘 또는 첫 글자.
+No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy games once their folder is added below.	아직 게임이 없어요. Switch 게임은 홈에 나열된 뒤 보이고, GameCube, Wii, Wii U, 3DS 게임은 각 콘솔에 폴더를 추가한 뒤, Game Boy 게임은 아래에 폴더를 추가한 뒤 보여요.
+A Game Boy game	Game Boy 게임
+{} is a Game Boy game. Game Boy games are played from a folder: pick the folder that holds it, and every game in it shows here.	{}은(는) Game Boy 게임이에요. Game Boy 게임은 폴더에서 플레이해요: 게임이 든 폴더를 선택하면 안의 모든 게임이 여기에 나와요.
+Next console	다음 콘솔
+Previous console	이전 콘솔
+Move {} up	{} 위로 이동
+Move {} down	{} 아래로 이동
+{} is number {}	{}은(는) {}번
+Game Boy, Game Boy Color and Game Boy Advance games	Game Boy, Game Boy Color, Game Boy Advance 게임
+Game Boy, Game Boy Color and Game Boy Advance games, by endrift and the mGBA contributors	Game Boy, Game Boy Color, Game Boy Advance 게임, endrift와 mGBA 기여자
+Runs the Game Boy emulator in the app, by Filippo Scognamiglio	앱에서 Game Boy 에뮬레이터를 실행, Filippo Scognamiglio
+The Game Boy's on-screen buttons, by Filippo Scognamiglio	Game Boy 화면 버튼, Filippo Scognamiglio
+mGBA's sound resampler	mGBA의 소리 리샘플러
+mGBA's settings reader	mGBA의 설정 읽기 도구
+The Game Boy's sound output	Game Boy의 소리 출력
+File helpers	파일 보조 도구
+blip_buf (in mGBA)	blip_buf(mGBA 내)
+inih (in mGBA)	inih(mGBA 내)
+Oboe (in LibretroDroid)	Oboe(LibretroDroid 내)
+libretro-common (in LibretroDroid)	libretro-common(LibretroDroid 내)
+May prevent the rare crash when a level ends or memory is cleaned up. Turn it off if the game stutters or closes more. Restart the game to apply.	레벨이 끝나거나 메모리를 정리할 때 드물게 생기는 충돌을 막을 수 있어요. 게임이 더 끊기거나 닫히면 끄세요. 게임을 다시 시작하면 적용돼요.
 # Request this game (GameRequestUi, All consoles' Not supported yet cards)
+{} has a profile in 3decker-NX now. Add it again to play it.	이제 3decker-NX에 {}의 프로필이 있어요. 다시 추가하면 플레이할 수 있어요.
+A converted Switch 2 game	변환한 Switch 2 게임
+{} ({}) is a Switch 2 game converted for the original Switch with a PC tool. This app does not run converted games.	{}({})은(는) PC 도구로 원래 Switch용으로 변환한 Switch 2 게임이에요. 이 앱은 변환한 게임을 실행하지 않아요.
+It runs the Switch 2 game itself: add your own dump of it ({}) on the Switch 2 side.	Switch 2 게임 자체를 실행해요: Switch 2 쪽에 내 덤프({})를 추가하세요.
+Add it now	지금 추가
+{} ({}) does not have a profile in 3decker-NX yet, so it cannot be played for now.	{}({})은(는) 아직 3decker-NX에 프로필이 없어 지금은 플레이할 수 없어요.
+It stays in All consoles as Not supported yet. When an update brings its profile, you can add it from there.	'모든 콘솔'에 '아직 미지원'으로 남아요. 업데이트로 프로필이 오면 거기서 추가할 수 있어요.
+Request this game sends its name, title ID, version and console, the app's version, your phone's model and its GPU. Never your game files, keys or folders.	'이 게임 요청'은 이름, 타이틀 ID, 버전, 콘솔, 앱 버전, 휴대폰 모델과 GPU를 보내요. 게임 파일, 키, 폴더는 절대 보내지 않아요.
+You already requested it from this phone.	이 휴대폰에서 이미 요청했어요.
+Request this game	이 게임 요청
+Already requested by 1 player	이미 1명이 요청
+Already requested by {} players	이미 {}명이 요청
+Your request was sent. {} players have asked for this game.	요청을 보냈어요. 지금까지 {}명이 이 게임을 요청했어요.
+Your request was sent to the developer.	요청을 개발자에게 보냈어요.
+You can also ask for it on GitHub, with a GitHub account: the form opens filled in.	GitHub 계정이 있으면 GitHub에서도 요청할 수 있어요: 내용이 채워진 양식이 열려요.
+Open on GitHub	GitHub에서 열기
+Supported now: add it	이제 지원해요: 추가
+A folder (with base/, and updates/ if any)	폴더(base/ 포함, 있으면 updates/)
+A .nup file, or an NSP Box .nsp file	.nup 파일 또는 NSP Box .nsp 파일
+{} draws with its own Vulkan or OpenGL shaders, and this app version cannot build that kind of game for Android yet. Retrying will not help: a later app version will say when it can.	{}은(는) 자체 Vulkan이나 OpenGL 셰이더로 그리는데, 이 앱 버전은 아직 그런 게임을 Android용으로 빌드할 수 없어요. 재시도해도 소용없어요: 이후 앱 버전이 가능해지면 알려줄 거예요.
 # Nintendo DS (1.7.0)
+Nintendo DS games folders	Nintendo DS 게임 폴더
+Nintendo DS games (.nds, or one in a .zip) in these folders show here.	이 폴더의 Nintendo DS 게임(.nds 또는 .zip 안의 하나)이 여기에 나와요.
+From GameTDB, a public cover database: only each game's code is sent. Game Boy and Nintendo DS boxes come from the libretro-thumbnails collection on GitHub: only the game file's name is sent. Off: the game's own icon, or its first letter.	공개 표지 데이터베이스 GameTDB에서: 게임 코드만 보내요. Game Boy와 Nintendo DS 상자는 GitHub의 libretro-thumbnails 모음에서: 게임 파일 이름만 보내요. 끔: 게임 자체 아이콘 또는 첫 글자.
+No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy and Nintendo DS games once their folder is added below.	아직 게임이 없어요. Switch 게임은 홈에 나열된 뒤 보이고, GameCube, Wii, Wii U, 3DS 게임은 각 콘솔에 폴더를 추가한 뒤, Game Boy와 Nintendo DS 게임은 아래에 폴더를 추가한 뒤 보여요.
+A Nintendo DS game	Nintendo DS 게임
+{} is a Nintendo DS game. Nintendo DS games are played from a folder: pick the folder that holds it, and every game in it shows here.	{}은(는) Nintendo DS 게임이에요. Nintendo DS 게임은 폴더에서 플레이해요: 게임이 든 폴더를 선택하면 안의 모든 게임이 여기에 나와요.
+This file could not be read as a Nintendo DS game.	이 파일은 Nintendo DS 게임으로 읽을 수 없었어요.
+The Nintendo DS emulator stopped (error {}).	Nintendo DS 에뮬레이터가 멈췄어요(오류 {}).
+Screens one above the other	화면 위아래로
+Screens side by side	화면 나란히
+Nintendo DS games	Nintendo DS 게임
+Nintendo DS games, by Jesse Talavera-Greenberg, around melonDS by the melonDS team (with the projects listed in its license file)	Nintendo DS 게임, Jesse Talavera-Greenberg, melonDS 팀의 melonDS 기반(라이선스 파일에 나온 프로젝트 포함)
+Nintendo 64 games folders	Nintendo 64 게임 폴더
+Nintendo 64 games (.z64, .n64, .v64) in these folders show here. A test version: it needs Vulkan 1.1.	이 폴더의 Nintendo 64 게임(.z64, .n64, .v64)이 여기에 나와요. 테스트 버전: Vulkan 1.1이 필요해요.
+This file could not be read as a Nintendo 64 game.	이 파일은 Nintendo 64 게임으로 읽을 수 없었어요.
+The Nintendo 64 emulator stopped (error {}).	Nintendo 64 에뮬레이터가 멈췄어요(오류 {}).
+Nintendo 64 needs a Turnip GPU driver on this phone: with the phone's own driver the picture stays black. Install one in Settings › GPU driver › Add a driver, then open the game again.	이 휴대폰에서 Nintendo 64는 Turnip GPU 드라이버가 필요해요: 휴대폰 자체 드라이버로는 화면이 검게 남아요. 설정 › GPU 드라이버 › '드라이버 추가'에서 설치한 뒤 게임을 다시 여세요.
+Nintendo 64 is a test version that runs on Vulkan, and it has only been tried on Adreno GPUs with Turnip. On this phone the picture may stay black.	Nintendo 64는 Vulkan에서 실행되는 테스트 버전이며, Turnip을 쓴 Adreno GPU에서만 시도했어요. 이 휴대폰에서는 화면이 검게 남을 수 있어요.
 # 3DECKER-NX: home-screen shortcuts for every console (ShortcutLaunch, AllGamesActivity)
+A game is running	게임이 실행 중이에요
+A {} game is running. Close it first, then use the shortcut again. One game runs at a time.	{} 게임이 실행 중이에요. 먼저 닫은 뒤 바로가기를 다시 쓰세요. 한 번에 한 게임만 실행돼요.
+Go back to the game	게임으로 돌아가기
+This version of the app cannot play that console's games. Install the version that has it, then add the shortcut again.	이 앱 버전은 그 콘솔의 게임을 실행할 수 없어요. 실행할 수 있는 버전을 설치한 뒤 바로가기를 다시 추가하세요.
+The game this shortcut starts is not where it was: it was moved or deleted, or its folder was taken off the list. Find it here, hold it and tap Add to home screen to make the shortcut again.	이 바로가기가 여는 게임이 원래 위치에 없어요: 옮기거나 삭제했거나 폴더를 목록에서 뺐어요. 여기서 찾아 길게 누른 뒤 '홈 화면에 추가'를 탭해 바로가기를 다시 만드세요.
+A 32-bit game keeps all its memory below 4 GB, and on this phone Android already holds part of that space: the game got less than it needs and stopped.	32비트 게임은 모든 메모리를 4 GB 아래에 두는데, 이 휴대폰에서는 Android가 그 공간의 일부를 이미 써요: 게임이 필요한 것보다 적게 받아 멈췄어요.
+This phone is short of 32-bit memory for this game: Android leaves less free than it needs. It is not a problem with your settings.	이 휴대폰은 이 게임에 필요한 32비트 메모리가 부족해요: Android가 남기는 여유가 필요한 것보다 적어요. 설정 문제가 아니에요.
+Changing settings or the GPU driver does not help here. Share log, so the app can look for more room.	설정이나 GPU 드라이버를 바꿔도 도움이 안 돼요. 앱이 공간을 더 찾을 수 있게 '로그 공유'를 하세요.
+One of the last files the game read does not match the hash stored when it was imported: its bytes changed on the phone.	게임이 마지막으로 읽은 파일 중 하나가 가져올 때 저장한 해시와 맞지 않아요: 휴대폰에서 바이트가 바뀌었어요.
+One of the game's files is damaged on this phone.	이 휴대폰에서 게임 파일 하나가 손상됐어요.
+Import the game again from a complete copy. If you copied the .nup file, copy it again.	완전한 사본에서 게임을 다시 가져오세요. .nup 파일을 복사했다면 다시 복사하세요.
+From GameTDB, a public cover database: only each game's code is sent. Game Boy, Nintendo DS and Nintendo 64 boxes come from the libretro-thumbnails collection on GitHub: the app downloads its list of names and asks for the box by the game file's name; nothing else is sent. Off: the game's own icon, or its first letter.	공개 표지 데이터베이스 GameTDB에서: 게임 코드만 보내요. Game Boy, Nintendo DS, Nintendo 64 상자는 GitHub의 libretro-thumbnails 모음에서: 앱이 이름 목록을 다운로드하고 게임 파일 이름으로 상자를 요청해요. 그 외에는 아무것도 보내지 않아요. 끔: 게임 자체 아이콘 또는 첫 글자.
+The Mali APK is made for this phone	이 휴대폰에는 Mali APK가 맞아요
+Open the release page	릴리스 페이지 열기
+This phone's GPU is {}. The app you have is made for Snapdragon (Adreno) GPUs. The Mali version is made for Mali and PowerVR GPUs, Google Pixel phones included, and runs Switch 1 games on them.	이 휴대폰의 GPU는 {}이에요. 지금 앱은 Snapdragon(Adreno) GPU용이에요. Mali 버전은 Google Pixel 휴대폰을 포함한 Mali와 PowerVR GPU용이며, 그런 기기에서 Switch 1 게임을 실행해요.
+It installs over this app: your games and saves stay. The download is about 350 MB. Switch 2 games need a Snapdragon phone.	이 앱 위에 설치돼요: 게임과 세이브는 유지돼요. 다운로드는 약 350 MB예요. Switch 2 게임은 Snapdragon 휴대폰이 필요해요.
+Don't show again	다시 보지 않기
+Get the Mali version	Mali 버전 받기
+The Mali APK (3decker-nx-mali on the release page) is made for Mali and PowerVR GPUs and runs games without placed memory maps. Install it over this app: your games and saves stay.	Mali APK(릴리스 페이지의 3decker-nx-mali)는 Mali와 PowerVR GPU용이에요. placed 메모리 맵 없이 게임을 실행해요. 이 앱 위에 설치하세요: 게임과 세이브는 유지돼요.
+Mali or PowerVR	Mali 또는 PowerVR
+Fit in 32-bit memory	32비트 메모리에 맞추기
+On phones whose Android leaves less than 1.7 GB of 32-bit memory (AYN Thor, MANGMI Pocket Max), makes the sound memory smaller so the game can start. Does nothing on other phones. Restart the game to apply.	Android가 32비트 메모리를 1.7 GB 미만만 남기는 휴대폰(AYN Thor, MANGMI Pocket Max)에서, 게임이 시작할 수 있게 소리 메모리를 줄여요. 다른 휴대폰에는 영향이 없어요. 게임을 다시 시작하면 적용돼요.
+Saving before the game stops… Stop again closes it now.	게임이 멈추기 전에 저장 중… 다시 '중지'하면 바로 닫아요.
+On phones whose Android leaves less than 1.6 GB of 32-bit memory (AYN Thor, Retroid Pocket 6), makes the game's own memory a little smaller so it can start. Does nothing on other phones. Restart the game to apply.	Android가 32비트 메모리를 1.6 GB 미만만 남기는 휴대폰(AYN Thor, Retroid Pocket 6)에서, 게임이 시작할 수 있게 게임 자체 메모리를 조금 줄여요. 다른 휴대폰에는 영향이 없어요. 게임을 다시 시작하면 적용돼요.
+The import stopped. Tap Retry. If it stops again, share the build log with a bug report.	가져오기가 멈췄어요. '재시도'를 탭하세요. 또 멈추면 버그 신고에 빌드 로그를 첨부하세요.
+{} stopped because the app ran out of memory. Tap Retry. If it stops again, share the build log with a bug report.	앱의 메모리가 부족해 {}이(가) 멈췄어요. '재시도'를 탭하세요. 또 멈추면 버그 신고에 빌드 로그를 첨부하세요.
+The build crashed {} times in a row at the same step ({}), so it will most likely crash there again. What it made so far is kept. Check for an app update in Settings, or share the build log with a bug report so it can be fixed. Resume tries once more.	빌드가 {}번 연속 같은 단계({})에서 충돌해 다시 거기서 충돌할 가능성이 커요. 지금까지 만든 것은 유지돼요. 설정에서 앱 업데이트를 확인하거나, 고칠 수 있게 버그 신고에 빌드 로그를 첨부하세요. '이어하기'는 한 번 더 시도해요.
+The build stopped because its process ended (it crashed) and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.	프로세스가 끝나(충돌) 빌드가 멈췄고 Android가 다시 시작하지 않았어요. 지금까지 만든 것은 유지돼요. 게임 카드의 '이어하기'를 탭해 계속하세요.
+The build stopped because its process ended (the phone ran out of memory) and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.	프로세스가 끝나(휴대폰 메모리 부족) 빌드가 멈췄고 Android가 다시 시작하지 않았어요. 지금까지 만든 것은 유지돼요. 게임 카드의 '이어하기'를 탭해 계속하세요.
+The build stopped because its process ended (it stopped responding) and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.	프로세스가 끝나(응답 없음) 빌드가 멈췄고 Android가 다시 시작하지 않았어요. 지금까지 만든 것은 유지돼요. 게임 카드의 '이어하기'를 탭해 계속하세요.
+The build stopped because its process ended (it was ended) and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.	프로세스가 끝나(강제 종료) 빌드가 멈췄고 Android가 다시 시작하지 않았어요. 지금까지 만든 것은 유지돼요. 게임 카드의 '이어하기'를 탭해 계속하세요.
+The build stopped because its process ended and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.	프로세스가 끝나 빌드가 멈췄고 Android가 다시 시작하지 않았어요. 지금까지 만든 것은 유지돼요. 게임 카드의 '이어하기'를 탭해 계속하세요.
+{} has no ticket, so {} was not imported. Nothing was changed. The ticket holds the key that opens the game's code, and your keys do not have it either. Dump this file again from your console with its ticket, then build the game again.	{}에 티켓이 없어 {}을(를) 가져오지 않았어요. 아무것도 바뀌지 않았어요. 티켓에는 게임 코드를 여는 키가 있는데 내 키에도 없어요. 내 본체에서 티켓과 함께 이 파일을 다시 덤프한 뒤 게임을 다시 빌드하세요.
+{} has a ticket made for one console only, so {} was not imported. Nothing was changed. The app cannot read that kind of ticket. Dump this file again with a common ticket (many dump tools call this standard crypto), then build the game again.	{}에 한 본체 전용 티켓이 있어 {}을(를) 가져오지 않았어요. 아무것도 바뀌지 않았어요. 앱은 그런 티켓을 읽지 못해요. 공용 티켓(많은 덤프 도구에서 standard crypto라고 부름)으로 이 파일을 다시 덤프한 뒤 게임을 다시 빌드하세요.
+{} has no ticket, so {} was not imported. The ticket holds the key that opens the game's code, and your keys do not have it either. Dump this file again from your console with its ticket, then build the game again.	{}에 티켓이 없어 {}을(를) 가져오지 않았어요. 티켓에는 게임 코드를 여는 키가 있는데 내 키에도 없어요. 내 본체에서 티켓과 함께 이 파일을 다시 덤프한 뒤 게임을 다시 빌드하세요.
+{} has a ticket made for one console only, so {} was not imported. The app cannot read that kind of ticket. Dump this file again with a common ticket (many dump tools call this standard crypto), then build the game again.	{}에 한 본체 전용 티켓이 있어 {}을(를) 가져오지 않았어요. 앱은 그런 티켓을 읽지 못해요. 공용 티켓(많은 덤프 도구에서 standard crypto라고 부름)으로 이 파일을 다시 덤프한 뒤 게임을 다시 빌드하세요.
+Made for {}, this phone has {}: it can crash or look wrong. Pick one for your GPU.	{}용인데 이 휴대폰은 {}예요: 충돌하거나 이상하게 보일 수 있어요. 내 GPU에 맞는 것을 고르세요.
+Made for {} GPUs, this phone has {}: games do not start with it.	{} GPU용인데 이 휴대폰은 {}예요: 이걸로는 게임이 시작되지 않아요.
+This driver is not for your GPU	내 GPU용 드라이버가 아니에요
+{} is made for {} GPUs and this phone has {}. Games do not start with it. The phone's own driver is the safe choice.	{}은(는) {} GPU용이고 이 휴대폰은 {}예요. 게임이 시작되지 않아요. 휴대폰 자체 드라이버가 안전한 선택이에요.
+Installed {}, but not picked: it is made for {} GPUs.	{}을(를) 설치했지만 선택하지 않았어요: {} GPU용이에요.
+Pick it anyway	그래도 선택
+When does it happen?	언제 생기나요?
+Opening the game, before any picture	게임을 열 때, 화면이 나오기 전
+On the title screen or the menus	타이틀 화면이나 메뉴에서
+On a loading screen	로딩 화면에서
+While playing	플레이 중
+In a cutscene or video	컷신이나 영상에서
+What do you see?	무엇이 보이나요?
+Black screen	검은 화면
+Flickering or flashing	깜빡임이나 번쩍임
+Characters or objects are missing	캐릭터나 물체가 없음
+Wrong colors or textures	잘못된 색상이나 텍스처
+Lines, blocks or stripes	선, 블록, 줄무늬
+The picture is cut or the wrong size	화면이 잘리거나 크기가 잘못됨
+When does it run slowly?	언제 느려지나요?
+All the time	항상
+Only in some places	일부 장소에서만
+Short stutters now and then	가끔 잠깐 끊김
+After playing for a while, when the phone is hot	한참 플레이한 뒤, 휴대폰이 뜨거울 때
+After changing a setting	설정을 바꾼 뒤
+Recommended for this phone, but off: {}. That may be the cause. Turn it on and play again before you report it.	이 휴대폰에 권장하지만 꺼져 있어요: {}. 그게 원인일 수 있어요. 신고하기 전에 켜고 다시 플레이해 보세요.
+Turn it on	켜기
+On from the next start	다음 실행부터 켜짐
+This game has cheats and mods on. Either can make it close: try one start without them (they stay installed).	이 게임에 치트와 MOD가 켜져 있어요. 둘 다 게임을 닫히게 할 수 있어요: 한 번은 빼고 시작해 보세요(설치된 채로 남아요).
+This game has cheats on. A cheat made for another version of the game, or several at once, can make it close: try one start without them (they stay installed).	이 게임에 치트가 켜져 있어요. 다른 게임 버전용 치트나 여러 개를 한꺼번에 쓰면 닫힐 수 있어요: 한 번은 빼고 시작해 보세요(설치된 채로 남아요).
+Play without cheats	치트 없이 플레이
+Play without cheats or mods	치트나 MOD 없이 플레이
+Tap a folder to remove it from the list.	폴더를 탭하면 목록에서 제거해요.
+Take this console's games off the list	이 콘솔의 게임을 목록에서 빼기
+Remove every folder of this console from the list? Your game files, saves and states stay where they are. Add a folder again to bring its games back.	이 콘솔의 모든 폴더를 목록에서 제거할까요? 게임 파일, 세이브, 상태는 그 자리에 남아요. 폴더를 다시 추가하면 게임이 돌아와요.
+Games folders	게임 폴더
+Button size and place	버튼 크기와 위치
+Height {} %	높이 {} %
+Toward the middle {} %	가운데 쪽으로 {} %
+For every game of this console.	이 콘솔의 모든 게임에.
+The standard APK is made for this phone	이 휴대폰에는 표준 APK가 맞아요
+You have the {} APK, but this phone ({}, Android {}) can run the standard one, which also has Switch 2 games. On the release page, get the APK without "legacy" or "mali" in its name and install it over this app: your games and saves stay. Updates keep the kind of APK you have.	{} APK를 쓰고 있지만 이 휴대폰({}, Android {})은 Switch 2 게임도 있는 표준 버전을 실행할 수 있어요. 릴리스 페이지에서 이름에 "legacy"나 "mali"가 없는 APK를 받아 이 앱 위에 설치하세요: 게임과 세이브는 유지돼요. 업데이트는 지금 가진 APK 종류를 유지해요.
+Progress while the app builds a game from your game files	앱이 게임 파일로 게임을 빌드하는 동안의 진행 상황
+{}: shaders made again from the start	{}: 셰이더를 처음부터 다시 만듦
+{} and {} more games wait.	{} 외 게임 {}개가 대기 중.
+{} and 1 more game wait.	{} 외 게임 1개가 대기 중.
+{} waits.	{}이(가) 대기 중.
+Open the app and tap Resume to go on.	앱을 열고 '이어하기'를 탭해 계속하세요.
+Hosting {}	{} 호스트 중
+{} of {} players.	{} / {}명.
+{} of {} players. Room code {}	{} / {}명. 방 코드 {}
+of a large file	큰 파일 중
+file	파일
+step	단계
+Stopped at {}. Tap Resume to go on from there.	{}에서 멈췄어요. '이어하기'를 탭해 거기서 계속하세요.
+If the phone does not feel hot, tap Go on anyway.	휴대폰이 뜨겁지 않다면 '그래도 계속'을 탭하세요.
+By you.	직접.
+Paused: by you.	일시중지: 직접.
+Paused: by you. {}	일시중지: 직접. {}
+The battery is below 20 %. Plug in the charger to go on.	배터리가 20 % 미만이에요. 충전기를 연결해 계속하세요.
+Paused: the battery is below 20 %. Plug in the charger to go on.	일시중지: 배터리가 20 % 미만이에요. 충전기를 연결해 계속하세요.
+Paused: the battery is below 20 %. Plug in the charger to go on. {}	일시중지: 배터리가 20 % 미만이에요. 충전기를 연결해 계속하세요. {}
+The phone is too hot. It goes on from where it stopped when it has cooled down.	휴대폰이 너무 뜨거워요. 식으면 멈춘 곳에서 계속해요.
+Paused: the phone is too hot. It goes on from where it stopped when it has cooled down.	일시중지: 휴대폰이 너무 뜨거워요. 식으면 멈춘 곳에서 계속해요.
+Paused: the phone is too hot. It goes on from where it stopped when it has cooled down. {}	일시중지: 휴대폰이 너무 뜨거워요. 식으면 멈춘 곳에서 계속해요. {}
+Android allows only so much background work a day. Open the app and tap Resume.	Android는 하루에 백그라운드 작업을 제한해요. 앱을 열고 '이어하기'를 탭하세요.
+Paused: Android allows only so much background work a day. Open the app and tap Resume.	일시중지: Android는 하루에 백그라운드 작업을 제한해요. 앱을 열고 '이어하기'를 탭하세요.
+Paused: Android allows only so much background work a day. Open the app and tap Resume. {}	일시중지: Android는 하루에 백그라운드 작업을 제한해요. 앱을 열고 '이어하기'를 탭하세요. {}
+Android did not let it start in the background. Open the app and tap Resume.	Android가 백그라운드에서 시작하지 못하게 했어요. 앱을 열고 '이어하기'를 탭하세요.
+Paused: Android did not let it start in the background. Open the app and tap Resume.	일시중지: Android가 백그라운드에서 시작하지 못하게 했어요. 앱을 열고 '이어하기'를 탭하세요.
+Paused: Android did not let it start in the background. Open the app and tap Resume. {}	일시중지: Android가 백그라운드에서 시작하지 못하게 했어요. 앱을 열고 '이어하기'를 탭하세요. {}
+The app was updated, so the shaders are made again.	앱이 업데이트돼 셰이더를 다시 만들어요.
+Paused: the app was updated, so the shaders are made again.	일시중지: 앱이 업데이트돼 셰이더를 다시 만들어요.
+Paused: the app was updated, so the shaders are made again. {}	일시중지: 앱이 업데이트돼 셰이더를 다시 만들어요. {}
+It made no progress, so it was stopped. Tap Resume to go on.	진행이 없어 멈췄어요. '이어하기'를 탭해 계속하세요.
+Paused: it made no progress, so it was stopped. Tap Resume to go on.	일시중지: 진행이 없어 멈췄어요. '이어하기'를 탭해 계속하세요.
+Paused: it made no progress, so it was stopped. Tap Resume to go on. {}	일시중지: 진행이 없어 멈췄어요. '이어하기'를 탭해 계속하세요. {}
+Its process ended and was not started again. Tap Resume to go on.	프로세스가 끝났고 다시 시작되지 않았어요. '이어하기'를 탭해 계속하세요.
+Paused: its process ended and was not started again. Tap Resume to go on.	일시중지: 프로세스가 끝났고 다시 시작되지 않았어요. '이어하기'를 탭해 계속하세요.
+Paused: its process ended and was not started again. Tap Resume to go on. {}	일시중지: 프로세스가 끝났고 다시 시작되지 않았어요. '이어하기'를 탭해 계속하세요. {}
+Stopped.	멈춤.
+Paused: stopped.	일시중지: 멈춤.
+Paused: stopped. {}	일시중지: 멈춤. {}
+Phone temperature: very hot, battery {} %.	휴대폰 온도: 매우 뜨거움, 배터리 {} %.
+Phone temperature: very hot, battery {} %, charging.	휴대폰 온도: 매우 뜨거움, 배터리 {} %, 충전 중.
+Phone temperature: hot, battery {} %.	휴대폰 온도: 뜨거움, 배터리 {} %.
+Phone temperature: hot, battery {} %, charging.	휴대폰 온도: 뜨거움, 배터리 {} %, 충전 중.
+Phone temperature: warm, battery {} %.	휴대폰 온도: 따뜻함, 배터리 {} %.
+Phone temperature: warm, battery {} %, charging.	휴대폰 온도: 따뜻함, 배터리 {} %, 충전 중.
+Phone temperature: normal, battery {} %.	휴대폰 온도: 정상, 배터리 {} %.
+Phone temperature: normal, battery {} %, charging.	휴대폰 온도: 정상, 배터리 {} %, 충전 중.
+under a minute left	1분 미만 남음
+about {} h {} min left	약 {}시간 {}분 남음
+{} shaders left	셰이더 {}개 남음
+{} shaders to make	만들 셰이더 {}개
+{} of {} shaders	셰이더 {} / {}
+{} kept from before	이전 것 {}개 유지
+shaders are up to date	셰이더가 최신이에요
+Making {} new shaders ({} kept from before)	새 셰이더 {}개 만드는 중(이전 것 {}개 유지)
+Shaders are up to date: nothing to make	셰이더가 최신이에요: 만들 것이 없어요
+The game was not started because its save could not be read: playing on would write a new one over it. Restart the phone and try again.	세이브를 읽을 수 없어 게임을 시작하지 않았어요: 계속하면 그 위에 새 세이브를 써요. 휴대폰을 다시 시작하고 다시 시도하세요.
+Android closed the app while you were picking the place, so nothing was done. Try again.	위치를 고르는 동안 Android가 앱을 닫아 아무것도 하지 않았어요. 다시 시도하세요.
+The save was not imported because the screen changed. Import it again.	화면이 바뀌어 세이브를 가져오지 않았어요. 다시 가져오세요.
+Save restored	세이브를 복원했어요
+Save copied	세이브를 복사했어요
+Save not copied	세이브를 복사하지 않았어요
+Before each update from inside the app, your saves (Switch, Switch 2, GameCube and Wii, Wii U, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation, PSP) are copied to one .zip in {}	앱 안에서 업데이트하기 전에 세이브(Switch, Switch 2, GameCube와 Wii, Wii U, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation, PSP)를 {}의 .zip 하나에 복사해요
+Tell the developer how a game ran in another emulator, with its log and up to 3 pictures. It helps add or fix the game here. The logs are cleaned of folders, file names and keys first, and reports are public on GitHub.	다른 에뮬레이터에서 게임이 어떻게 실행됐는지 로그와 그림 최대 3장과 함께 개발자에게 알려주세요. 여기서 게임을 추가하거나 고치는 데 도움이 돼요. 로그는 먼저 폴더, 파일 이름, 키를 지우며, 신고는 GitHub에 공개돼요.
+Restore an earlier save	이전 세이브 복원
+Go back to the save copied on {}? The save the game has now is copied to this list first, so you can come back to it.	{}에 복사한 세이브로 돌아갈까요? 지금 세이브는 먼저 이 목록에 복사해 다시 돌아올 수 있어요.
+The save could not be restored. The one the game had is unchanged.	세이브를 복원할 수 없었어요. 게임의 세이브는 그대로예요.
+Close the game that is open first: Menu › Close game.	먼저 열린 게임을 닫으세요: 메뉴 › 게임 닫기.
 # Smart performance (AutoTune) and the battery in the last session
+Smart performance	스마트 성능
+Eases the load step by step before the phone gets hot	휴대폰이 뜨거워지기 전에 부하를 단계적으로 줄여요
+Smart performance: ease the load before the phone gets hot	스마트 성능: 휴대폰이 뜨거워지기 전에 부하를 줄여요
+Before the phone gets hot, the load goes down one step at a time while the game plays (frame generation, the GPU clock, the resolution, then a 40 fps cap where the game allows it), and comes back once it has cooled down. Your settings are not changed. The easing works only on phones that report their temperature forecast. From the next start the screen also drops to 60 Hz while a game holds a steady 60 or 30 fps, and with GPU clock on Auto the clock follows each frame.	휴대폰이 뜨거워지기 전에 플레이 중 부하를 한 단계씩 낮추고(프레임 생성, GPU 클럭, 해상도, 게임이 허용하면 40 fps 제한), 식으면 되돌려요. 설정은 바뀌지 않아요. 온도 예측을 알려주는 휴대폰에서만 작동해요. 다음 실행부터는 게임이 안정적인 60이나 30 fps를 유지하면 화면도 60 Hz로 낮추며, GPU 클럭이 '자동'이면 클럭이 프레임마다 따라가요.
+Battery: {} W on average ({} Wh every 10 minutes), up to {} °C.	배터리: 평균 {} W(10분마다 {} Wh), 최고 {} °C.
+Fewer memory maps	메모리 맵 줄이기
+Keeps the game's memory in one piece so that long sessions do not run into the system's limit of memory maps. Untested. Restart the game to apply.	긴 플레이가 시스템의 메모리 맵 한도에 걸리지 않게 게임 메모리를 한 덩어리로 유지해요. 테스트 전. 게임을 다시 시작하면 적용돼요.
+This app supports version {} of the game. Add that version. To try this one anyway, open the game page and tap Build anyway.	이 앱은 게임 버전 {}을(를) 지원해요. 그 버전을 추가하세요. 이 버전을 그래도 시도하려면 게임 페이지에서 '그래도 빌드'를 탭하세요.
+The pack runs version {} and the profile's builds are {}: the player went on past the untested version warnings.	팩은 버전 {}을(를) 실행하고 프로필의 빌드는 {}이에요: 테스트 안 한 버전 경고를 넘어 진행했어요.
+The game was started in a version this app was not made for.	이 앱이 만들어지지 않은 버전으로 게임을 시작했어요.
+This app supports version {} of the game. Add that version, then go to the game's page › Build › Prepare again.	이 앱은 게임 버전 {}을(를) 지원해요. 그 버전을 추가한 뒤 게임 페이지 › 빌드 › '다시 준비'로 가세요.
+Build known shaders first	알려진 셰이더 먼저 빌드
+Before the first start, builds the shaders another phone already needed in this game, so new places stutter less. That start takes several minutes longer, once, and you can skip it. Best with 12 GB of memory or more. Untested	첫 시작 전에 다른 휴대폰이 이 게임에서 이미 필요로 한 셰이더를 빌드해 새 장소의 끊김을 줄여요. 그 시작은 한 번 몇 분 더 걸리며 건너뛸 수 있어요. 메모리 12 GB 이상에서 가장 좋아요. 테스트 전
+Free memory when Android warns	Android 경고 시 메모리 비우기
+When Android says memory is running out, the game pauses its background shader work and drops textures it has not used lately, so the system is less likely to close it. For phones with 8 to 12 GB. Untested	Android가 메모리가 부족하다고 하면 게임이 백그라운드 셰이더 작업을 멈추고 최근에 안 쓴 텍스처를 버려, 시스템이 게임을 닫을 가능성을 줄여요. 8~12 GB 휴대폰용. 테스트 전
+Load terrain in one piece	지형을 한 덩어리로 불러오기
+New areas need less memory while they load. Only has an effect with RAM saver on Strong. Untested	새 구역을 불러올 때 메모리가 덜 필요해요. 'RAM 절약'이 '강함'일 때만 효과가 있어요. 테스트 전
+Draw straight to memory	메모리에 바로 그리기
+Skips the GPU's tile memory, which can be faster in this game. Turnip driver only. Untested. Restart the game to apply	GPU의 타일 메모리를 건너뛰어 이 게임에서 더 빠를 수 있어요. Turnip 드라이버 전용. 테스트 전. 게임을 다시 시작하면 적용돼요
+Create the app's games folder	앱의 게임 폴더 만들기
+3decker-NX/Games, in your phone's internal storage	휴대폰 내부 저장 공간의 3decker-NX/Games
+Makes the folder 3decker-NX/Games in your phone's internal storage and adds it to your game folders. If it is there already, it is used as it is. Your other folders and files do not change.	휴대폰 내부 저장 공간에 3decker-NX/Games 폴더를 만들어 게임 폴더에 추가해요. 이미 있으면 그대로 써요. 다른 폴더와 파일은 바뀌지 않아요.
+The app needs All files access to create its games folder. Allow it, then come back and tap the button again.	게임 폴더를 만들려면 앱에 '모든 파일 액세스'가 필요해요. 허용한 뒤 돌아와 버튼을 다시 탭하세요.
+A file is using the name of the app's games folder, 3decker-NX/Games. Rename that file, or add another folder instead.	파일이 앱의 게임 폴더 3decker-NX/Games 이름을 쓰고 있어요. 그 파일의 이름을 바꾸거나 다른 폴더를 추가하세요.
+The app's games folder could not be created. Check that your phone has free space, or add another folder instead.	앱의 게임 폴더를 만들 수 없었어요. 휴대폰에 여유 공간이 있는지 확인하거나 다른 폴더를 추가하세요.
+Your games folder is ready	게임 폴더가 준비됐어요
+The folder is 3decker-NX/Games, in your phone's internal storage.	폴더는 휴대폰 내부 저장 공간의 3decker-NX/Games예요.
+From a PC: connect the phone with a USB cable, choose File transfer on the phone and copy your games into the folder. On the phone: move them there with a file manager app.	PC에서: 휴대폰을 USB 케이블로 연결하고 휴대폰에서 '파일 전송'을 선택한 뒤 게임을 폴더에 복사하세요. 휴대폰에서: 파일 관리자 앱으로 거기에 옮기세요.
+Put each game in its console's folder: {}. The other consoles have their own button to add games.	각 게임을 콘솔 폴더에 넣으세요: {}. 다른 콘솔은 게임을 추가하는 자체 버튼이 있어요.
+When you finish, tap Rescan in Settings › Library.	끝나면 설정 › 라이브러리에서 '다시 검색'을 탭하세요.
+No folder yet? The app can create one for you: 3decker-NX/Games, in your phone's internal storage.	아직 폴더가 없나요? 앱이 만들 수 있어요: 휴대폰 내부 저장 공간의 3decker-NX/Games.
+{} does not fit the base game you picked, so {} was not imported. Nothing was changed. It changes parts that base game does not have. Pick the base game and the update of the same region, then build the game again.	{}이(가) 고른 기본 게임에 맞지 않아 {}을(를) 가져오지 않았어요. 아무것도 바뀌지 않았어요. 그 기본 게임에 없는 부분을 바꿔요. 같은 지역의 기본 게임과 업데이트를 고른 뒤 게임을 다시 빌드하세요.
+{} does not fit the base game you picked, so {} was not imported. It changes parts that base game does not have. Pick the base game and the update of the same region, then build the game again.	{}이(가) 고른 기본 게임에 맞지 않아 {}을(를) 가져오지 않았어요. 그 기본 게임에 없는 부분을 바꿔요. 같은 지역의 기본 게임과 업데이트를 고른 뒤 게임을 다시 빌드하세요.
+{} is missing one of its parts, so {} was not imported. Nothing was changed. Its own list names a part that is not in it, so it was not dumped or copied completely. Dump it again from your console, then build the game again.	{}의 일부가 빠져 {}을(를) 가져오지 않았어요. 아무것도 바뀌지 않았어요. 파일 자체 목록에 있는 부분이 안에 없어, 완전히 덤프되거나 복사되지 않았어요. 내 본체에서 다시 덤프한 뒤 게임을 다시 빌드하세요.
+{} is missing one of its parts, so {} was not imported. Its own list names a part that is not in it, so it was not dumped or copied completely. Dump it again from your console, then build the game again.	{}의 일부가 빠져 {}을(를) 가져오지 않았어요. 파일 자체 목록에 있는 부분이 안에 없어, 완전히 덤프되거나 복사되지 않았어요. 내 본체에서 다시 덤프한 뒤 게임을 다시 빌드하세요.
+{} uses keys newer than this app knows, so {} was not imported. Nothing was changed. Look for an app update in Settings, then build the game again.	{}은(는) 앱이 아는 것보다 새 키를 써서 {}을(를) 가져오지 않았어요. 아무것도 바뀌지 않았어요. 설정에서 앱 업데이트를 찾은 뒤 게임을 다시 빌드하세요.
+{} uses keys newer than this app knows, so {} was not imported. Look for an app update in Settings, then build the game again.	{}은(는) 앱이 아는 것보다 새 키를 써서 {}을(를) 가져오지 않았어요. 설정에서 앱 업데이트를 찾은 뒤 게임을 다시 빌드하세요.
+{} could not be read to its end, so {} was not imported. Nothing was changed. This happens when a memory card or USB drive is taken out or fails. Copy the game files to the phone's storage, then build the game again.	{}을(를) 끝까지 읽을 수 없어 {}을(를) 가져오지 않았어요. 아무것도 바뀌지 않았어요. 메모리 카드나 USB 드라이브가 빠지거나 고장 나면 생겨요. 게임 파일을 휴대폰 저장 공간에 복사한 뒤 게임을 다시 빌드하세요.
+{} could not be read to its end, so {} was not imported. This happens when a memory card or USB drive is taken out or fails. Copy the game files to the phone's storage, then build the game again.	{}을(를) 끝까지 읽을 수 없어 {}을(를) 가져오지 않았어요. 메모리 카드나 USB 드라이브가 빠지거나 고장 나면 생겨요. 게임 파일을 휴대폰 저장 공간에 복사한 뒤 게임을 다시 빌드하세요.
+{} holds data the app cannot read, so {} was not imported. Nothing was changed. It is damaged, or a tool changed it after it was dumped. Dump it again from your console, then build the game again. If it stops again, share the build log with a bug report: it says which part.	{}에 앱이 읽지 못하는 데이터가 있어 {}을(를) 가져오지 않았어요. 아무것도 바뀌지 않았어요. 손상됐거나 덤프 뒤 도구가 바꿨어요. 내 본체에서 다시 덤프한 뒤 게임을 다시 빌드하세요. 또 멈추면 버그 신고에 빌드 로그를 첨부하세요: 어느 부분인지 나와요.
+{} holds data the app cannot read, so {} was not imported. It is damaged, or a tool changed it after it was dumped. Dump it again from your console, then build the game again. If it stops again, share the build log with a bug report: it says which part.	{}에 앱이 읽지 못하는 데이터가 있어 {}을(를) 가져오지 않았어요. 손상됐거나 덤프 뒤 도구가 바꿨어요. 내 본체에서 다시 덤프한 뒤 게임을 다시 빌드하세요. 또 멈추면 버그 신고에 빌드 로그를 첨부하세요: 어느 부분인지 나와요.
+This game stays at its own size: the scale does nothing in it yet.	이 게임은 자체 크기를 유지해요: 배율은 아직 아무 효과가 없어요.
+Being tried in this game: it can look wrong or change nothing.	이 게임에서 시험 중: 이상하게 보이거나 아무것도 바뀌지 않을 수 있어요.
+A test. Scales pictures this game keeps at its own size. Turn it off if something looks wrong. From the next start.	테스트. 이 게임이 자체 크기로 유지하는 화면을 확대해요. 이상하면 끄세요. 다음 실행부터.
+Try the scale in this game	이 게임에서 배율 시험
+A game file	게임 파일
+The update	업데이트
+still reading slow files ({} min)	아직 느린 파일 읽는 중({}분)
+Original	원본
+Stretch uses the whole screen and changes the picture's shape.	'늘이기'는 화면 전체를 쓰며 화면 모양이 바뀌어요.
+Stretch uses the whole screen and changes the picture's shape. Fill keeps the shape and cuts off the edges.	'늘이기'는 화면 전체를 쓰며 화면 모양이 바뀌어요. '채우기'는 모양을 유지하고 가장자리를 잘라요.
+Filter	필터
 # 1.7.3: Memory, and why a game closed
 # NES and Super Nintendo (1.8.0)
 # Sega and PlayStation (1.8.0)
