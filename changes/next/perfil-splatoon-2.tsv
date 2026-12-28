@@ -1,0 +1,8 @@
+games	01003BC0000A0000
+kind	nuevo
+status	en prueba
+tier	todas
+es	Ya se puede preparar desde la app, con la actualización 5.5.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Es la edición americana, solo sin conexión.
+pt	Já pode ser preparado pelo app, com a atualização 5.5.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». É a edição americana, somente sem conexão.
+en	It can now be prepared in the app, with update 5.5.2. We have not tested it on a phone yet: tell us how it goes with «Report this game». The American release, offline only.
+source	seedds/nxnative 6d5672de (MIT)

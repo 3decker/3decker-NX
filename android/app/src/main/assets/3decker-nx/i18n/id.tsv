@@ -6512,3 +6512,20 @@ The drivers the app can install are not for this GPU, and no other APK is known 
 This GPU driver cannot draw Switch games	Driver GPU ini tidak bisa menggambar game Switch
 This phone cannot draw Switch games yet	HP ini belum bisa menggambar game Switch
 No shader was found, and {} of the {} this app knows come from files that {} has, the first {}.\nLog: {}	Tidak ada shader yang ditemukan, dan {} dari {} yang dikenal aplikasi ini berasal dari file yang ada di {}; yang pertama {}.\nLog: {}
+# The second screen's guide and magnifier, and GameCube and Wii's buttons there
+Magnifier	Kaca pembesar
+Choose a guide	Pilih panduan
+Another guide	Panduan lain
+Previous page	Halaman sebelumnya
+Next page	Halaman berikutnya
+Opening…	Membuka…
+Choose a PDF, a text file or a picture from this device. Save the game first: Android may close it while you choose.	Pilih PDF, file teks, atau gambar dari perangkat ini. Simpan game dulu: Android bisa menutupnya saat kamu memilih.
+This file could not be opened. Choose it again, or another one.	File ini tidak bisa dibuka. Pilih lagi, atau pilih file lain.
+This page could not be shown.	Halaman ini tidak bisa ditampilkan.
+Draw a box with your finger over the part you want larger.	Gambar kotak dengan jari di bagian yang ingin diperbesar.
+Choose another part	Pilih bagian lain
+Quick save	Simpan cepat
+Quick load	Muat cepat
+Tap again to load	Ketuk lagi untuk memuat
+There is no quick save yet.	Belum ada simpanan cepat.
+Save states are off: turn them on in this emulator's settings.	Save state sedang mati: nyalakan di pengaturan emulator ini.

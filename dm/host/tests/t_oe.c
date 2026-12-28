@@ -104,6 +104,7 @@ static void exit_request_checks(void) {
     h_oe_LeaveExit(); h_oe_LeaveExit();   // unbalanced Leave at depth 0 must stay clamped at 0
     h_oe_EnterExit();
     h_oe_GetMsgEv();
+    CHECK(h_oe_NotifySysEvent() == h_oe_GetMsgEv(), "nn::notification::GetNotificationSystemEvent gives the same event as oe::GetNotificationMessageEvent");
     CHECK(pn_oe_request_exit(exit_done_cb) == 1 && ev_sig,
           "exit request inside section after unbalanced leave: returns 1 and signals notification event");
     CHECK(pn_oe_request_exit(exit_alt_cb) == 1,

@@ -513,6 +513,14 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Mario + Rabbids® Sparks of Hope | `0100FC60185AE000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (7716fd93, by yukio; GPL-3.0-or-later), not tested yet in this app; update 1.6.2 (v393216). This is the Asian release, with its own ID |
 | ABZU | `0100C1300BBC6000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (d84758a1, by Steven, Veierae; GPL-3.0-or-later), not tested yet in this app; base version v0 |
 | MotoGP™18 | `0100361007268000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (931ac665, by hadymoch78-web; MIT), not tested yet in this app; base version 1.0.0 (v0). The bike's front windscreen and some pictures on the bikes may be missing |
+| Splatoon 2 (Europe) | `0100F8F0000A2000` | Profile from [RobiiAragon/NX-Port-Studio](https://github.com/RobiiAragon/NX-Port-Studio) (91565ac2, by RobiiAragon; MIT), not tested yet in this app and never run on Android; update 5.5.2 (v3342336). The European release, offline only |
+| Harvest Moon: Echoes of Teradea | `0100839022642000` | Profile from [triasbrata/nxnative-android](https://github.com/triasbrata/nxnative-android) (4cd47825, by triasbrata; MIT), not tested yet in this app; update 1.2.0 (v131072) |
+| Dr Kawashima's Brain Training for Nintendo Switch (Korea) | `010062200D392000` | Profile from [zFitness/nx2arm](https://github.com/zFitness/nx2arm) (767da3b1, by zFitness; GPL-3.0-or-later), not tested yet in this app; base version 1.0.0 (v0). It is the Korean release: its text is in Korean and Chinese |
+| MotoGP 19 | `01004B800D0E8000` | Profile from [xyraport/SuryaPlay](https://github.com/xyraport/SuryaPlay) (640c5f8a, by xyraport; GPL-3.0-or-later), not tested yet in this app; base version 1.0.0 (v0) |
+| MotoGP 20 | `01001FA00FBBC000` | Profile from [xyraport/SuryaPlay](https://github.com/xyraport/SuryaPlay) (640c5f8a, by xyraport; GPL-3.0-or-later), not tested yet in this app; base version 1.0.0 (v0) |
+| MotoGP 24 | `010040401D564000` | Profile from [xyraport/SuryaPlay](https://github.com/xyraport/SuryaPlay) (640c5f8a, by xyraport; GPL-3.0-or-later), not tested yet in this app; update 1.0.5 (v327680) |
+| FIFA 22 Legacy Edition | `0100216014472000` | Profile from [Jeb0978/fifa22-nxnative](https://github.com/Jeb0978/fifa22-nxnative) (81c1b91e, by Jeb0978; MIT), not tested yet in this app and never run on Android; update 1.0.5 (v327680). Offline only. Its author had one crash with no known cause |
+| Shin Sangoku Musou 7 with Moushouden DX | `01009D600CA88000` | Profile from [ZerrionGao/nxnative](https://github.com/ZerrionGao/nxnative) (8e4800ee, by ZerrionGao; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0). It is the Asian release: its text is in Japanese and Chinese |
 
 <a id="games-183-nx"></a>
 Only run on a Mac (Switch 1):
@@ -763,6 +771,9 @@ Only run on a Mac (Switch 1):
 | Romancing SaGa 3 | `0100D0400D27A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (62a7d10a, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072) |
 | Uncharted Waters IV with Power-Up Kit HD Version | `0100F0E0136BE000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (db0c6fec, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072). It has no English text: Japanese, Korean and Chinese |
 | Valkyria Chronicles 4 | `01005C600AC68000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b4c6942d, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0) |
+| Biped | `010053B0117F8000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (6d5672de, by seedds; MIT), not tested yet in this app and never run on Android; update 1.1.0 (v131072) |
+| Hyperdimension Neptunia Unlimited | `01005A901EE3E000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (6d5672de, by seedds; MIT), not tested yet in this app and never run on Android; update 1.03 (v196608). It is the Japanese release and has only Japanese text |
+| Splatoon 2 | `01003BC0000A0000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (6d5672de, by seedds; MIT), not tested yet in this app and never run on Android; update 5.5.2 (v3342336). The American release, offline only |
 
 <a id="games-183-s2"></a>
 Only run on a Mac (Switch 2):

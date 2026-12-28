@@ -24,6 +24,7 @@ import java.util.WeakHashMap;
  * <li>Azahar: its in-game menu is a NavigationView (in_game_menu, menu_in_game.xml); an item goes before Close game, with its own click listener (a menu item's
  * listener runs before the NavigationView's, which never sees it).</li>
  * </ul>
+ * On a device with a second screen Dolphin's menu also turns the buttons there on and off (GcPanel).
  * An arcade (Triforce) game in Dolphin, Mario Kart Arcade GP or F-Zero AX, also gets a coin button at the top of its picture and Insert a coin in its menu, for a
  * controller (Dolphin's ThreeDeckerCoin, in its patch).
  * Wii U's menu is Compose and cannot be reached from outside: Cemu's patch adds its entry (android/wiiulib). Each starts EmuReportActivity with the console and
@@ -205,6 +206,13 @@ final class EmuMenus {
                     c.postDelayed(() -> ((TextView) c).setText(Coin.label(a)), 1200);
                 });
                 list.addView(c, 0);
+            }
+            GcPanel second = GcPanel.of(a);
+            String words = second == null ? null : second.menuWords();
+            if (words != null) {
+                View p = menuButton(list, words);
+                p.setOnClickListener(x -> { second.toggle(); if (p instanceof TextView && second.menuWords() != null) ((TextView) p).setText(second.menuWords()); });
+                list.addView(p);
             }
             View b = menuButton(list, label(a));
             b.setTag(TAG);

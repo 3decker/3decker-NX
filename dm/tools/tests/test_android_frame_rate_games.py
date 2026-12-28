@@ -1160,6 +1160,17 @@ EXPECTED = {
     '01005C600AC68000': ('Valkyria Chronicles 4', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100C1300BBC6000': ('ABZU', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100361007268000': ('MotoGP™18', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010053B0117F8000': ('Biped', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01005A901EE3E000': ('Hyperdimension Neptunia Unlimited', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01003BC0000A0000': ('Splatoon 2', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100F8F0000A2000': ('Splatoon 2 (Europe)', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100839022642000': ('Harvest Moon: Echoes of Teradea', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010062200D392000': ("Dr Kawashima's Brain Training for Nintendo Switch (Korea)", 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01004B800D0E8000': ('MotoGP 19', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01001FA00FBBC000': ('MotoGP 20', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010040401D564000': ('MotoGP 24', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100216014472000': ('FIFA 22 Legacy Edition', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01009D600CA88000': ('Shin Sangoku Musou 7 with Moushouden DX', 'target', '-', 'own', 'own', 'own', '60', '-'),
 }
 
 if __name__ == '__main__':

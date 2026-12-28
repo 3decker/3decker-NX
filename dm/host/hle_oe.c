@@ -288,6 +288,9 @@ int dm_program_return(int index) {
     h_oe_ExecProgram(index, NULL, 0);
     return 0;
 }
+// 3DECKER-NX: SDK 3's entry point, which hands the am capture applet a work buffer through a proxy the host never makes, so it read a null pointer before the first frame
+// (Splatoon 2 5.5.2, main+0x3a3e28). From seedds/nxnative (MIT): the host has no system recorder and leaves the game's buffer alone
+HLE_FORCE("_ZN2nn2oe23EnableGamePlayRecordingEPvm", "start system video recording with a work buffer; the host has no system recording", void, h_oe_EnableGameplayRec, void *work, size_t size) { (void)work; (void)size; }
 HLE_FORCE("_ZN2nn2oe16DisableRecordingEv", "video recording switch; the host has no system recording", void, h_oe_DisableRec, void) {}
 // Silence the game's sound in system video captures (through am; FINAL FANTASY RESONANCE imports both): the host records nothing
 HLE_FORCE("_ZN2nn2oe13MuteRecordingEv", "mute the sound of system video recording; the host has no system recording", void, h_oe_MuteRec, void) {}
@@ -536,6 +539,9 @@ HLE_FORCE("_ZN2nn2oe27GetNotificationMessageEventEv", "notification event: the h
     if (!atomic_load(&g_mq_ev_on)) { hle_bind_system_event(g_mq_ev, 1); atomic_store(&g_mq_ev_on, 1); mq_ev_sync(); }   // bound on the game's thread (it runs SDK code)
     return g_mq_ev;
 }
+// 3DECKER-NX: the same event by the SDK's other name for it, which asks the application's proxy the host never makes and read a null pointer at the start of the game
+// (Dr Kawashima's Brain Training, Korean release: SDK 9.4.0, nnMain+0x148). From zFitness/nx2arm (GPL-3.0-or-later)
+HLE_FORCE("_ZN2nn12notification26GetNotificationSystemEventEv", "notification event, asked for through the application's proxy: the host queue's event (as oe::GetNotificationMessageEvent)", void *, h_oe_NotifySysEvent, void) { return h_oe_GetMsgEv(); }
 // bool arguments: Switch callers do not extend them, declared as unsigned and only the low 8 bits are looked at
 HLE_FORCE("_ZN2nn2oe28SetResumeNotificationEnabledEb", "resume notification switch; the host expresses resume as focus notification 15", void, h_oe_SetResumeNtf, unsigned on) { (void)on; }
 HLE_FORCE("_ZN2nn2oe42SetOperationModeChangedNotificationEnabledEb", "operation mode change notification switch", void, h_oe_SetOpModeNtf, unsigned on) { g_ntf_opmode = on & 0xff; }

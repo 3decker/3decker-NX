@@ -17,6 +17,9 @@ Sources:
              nxnative#<n> is its open pull request <n>, as for kits#<n>.
   nx2android shirai91/nx2android, its nxnative/ folder alone (MIT; the rest of that repository has no licence, nothing of it is taken).
   <source>@<user>  a fork's own branch: <rev> is that commit, which the source repository also serves (one fork network), so the links go there.
+  nx2arm     zFitness/nx2arm, its nxnative/ folder: an Android app, as nx2android. GPL-3.0-or-later.
+  nxstudio, nxandroid, nxfifa, nxdw8, suryaplay   forks of nxnative with a repository of their own (RobiiAragon/NX-Port-Studio, triasbrata/nxnative-android, Jeb0978/fifa22-nxnative and
+             ZerrionGao/nxnative, MIT; xyraport/SuryaPlay, GPL-3.0-or-later), each for the games only it has.
   polar, switchu   hidayat077/Polar (its branch experimental/fixes) and aidencantcode/SwitchUNative, dm/games/<id>/, for a game only they have a profile of: the same files, with their tables. MIT.
 
 A profile is refused, with nothing written, when its game.tsv has a key no code here reads, its shader_map.tsv names a kind of source no reader here writes
@@ -44,8 +47,13 @@ SIDES = {'1': ('Switch 1', 'dm'), '2': ('Switch 2', 's2/dm')}
 SOURCES = {'kits': ('davdxpx/peanuts-kits', 'GPL-3.0-only', 'kits', 'dev'), 'nxnative': ('seedds/nxnative', 'MIT', 'dm/games', 'main'),
            'nx2android': ('shirai91/nx2android', 'MIT', 'nxnative/dm/games', 'main'),
            'peanuts': ('igawa6/peanuts-native', 'GPL-3.0-or-later', 'games', 'dev'), 'peanuts-dm': ('igawa6/peanuts-native', 'GPL-3.0-or-later', 'dm/games', 'dev'),
-           'polar': ('hidayat077/Polar', 'MIT', 'dm/games', 'experimental/fixes'), 'switchu': ('aidencantcode/SwitchUNative', 'MIT', 'dm/games', 'main')}
-OWN = {'kits': 'Peanuts Native', 'peanuts': 'Peanuts Native', 'peanuts-dm': 'Peanuts Native', 'polar': 'Polar', 'switchu': 'SwitchUNative'}   # where its authors run a source's profiles on Android
+           'polar': ('hidayat077/Polar', 'MIT', 'dm/games', 'experimental/fixes'), 'switchu': ('aidencantcode/SwitchUNative', 'MIT', 'dm/games', 'main'),
+           'nx2arm': ('zFitness/nx2arm', 'GPL-3.0-or-later', 'nxnative/dm/games', 'main'), 'nxstudio': ('RobiiAragon/NX-Port-Studio', 'MIT', 'dm/games', 'main'),
+           'nxandroid': ('triasbrata/nxnative-android', 'MIT', 'dm/games', 'main'), 'suryaplay': ('xyraport/SuryaPlay', 'GPL-3.0-or-later', 'dm/games', 'main'),
+           'nxfifa': ('Jeb0978/fifa22-nxnative', 'MIT', 'fifa-build-profile', 'main'), 'nxdw8': ('ZerrionGao/nxnative', 'MIT', 'Games/dw8/profile', 'main')}
+APPS = ('nx2android', 'nx2arm')   # Android apps of their own, with an android.tsv a game
+MAC = {'nxnative': 'a Mac', 'nxstudio': 'a Mac', 'nxdw8': 'a Mac', 'nxfifa': 'an iPhone'}   # where the runs are of a source that has none on Android
+OWN = {'nxandroid': 'nxnative-android', 'suryaplay': 'SuryaPlay', 'kits': 'Peanuts Native', 'peanuts': 'Peanuts Native', 'peanuts-dm': 'Peanuts Native', 'polar': 'Polar', 'switchu': 'SwitchUNative'}   # where its authors run a source's profiles on Android
 TABLES = {'shader_map.tsv', 'shader_map.tsv.conflicts.tsv', 'shader_facts.tsv', 'shader_facts_manual.tsv', 'shader_pairs.tsv', 'shader_pairs_optional.tsv', 'pso_pairs.tsv',
           'pso_pairs_optional.tsv', 'pso_manifest.tsv', 'shader_files.tsv', 'shader_optional.tsv', 'bf_want.tsv', 'dual_want.tsv', 'geo_mesh.tsv', 'smoke.tsv', 'patches.tsv'}
 LEFT = {'kit.toml', 'NOTES.tsv', 'tests.toml', 'runtime.toml', 'shader_seen.tsv', 'readiness.tsv', 'gl_capture.tsv'}   # the kit's own packaging; nxnative's shader_seen.tsv and gl_capture.tsv are a Mac library's selections
@@ -93,6 +101,9 @@ def opengl(r): return 'OpenGL' in r['engine'] and 'NVN' not in r['engine']   # t
 
 
 def kind(r): return r['source'].partition('#')[0].partition('@')[0]
+
+
+def bare(r): return kind(r) in ('nxnative', 'nxandroid') or any(k == 'shader_map.tsv' for _, k, _ in changes(r['id'], 'left'))   # no shader tables come along
 
 
 def forked(r): return r['source'].partition('@')[2]   # the fork's owner, or ''
@@ -167,12 +178,12 @@ def android(text):
 
 def game_tsv(r, text, commit, said=()):
     """The profile as this app takes it. The author's lines stay; what is left out or changed is said in a comment"""
-    text = text.replace('packer/', 'dm/gfx/tools/')
+    text = re.sub(r', survey (?:[A-Z]:\\\S+|PATH_REMOVED)', '', text.replace('packer/', 'dm/gfx/tools/')).replace('\u00e2\u201e\u00a2', '\u2122')   # the author's own folder, and a trade mark sign read in the wrong encoding
     repo, licence = origin(r)[:2]
     lines, unity = text.rstrip('\n').split('\n'), 'Unity' in r['engine']
     head = [f"# 3DECKER-NX: profile of {repo} {commit} ({r['authors']}, {licence}). Not run in this app yet."]
-    if kind(r) == 'nxnative' and not opengl(r): head[0] += " No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables)."
-    alias = (unity or 'Next Level Games' in r['engine']) and kind(r) == 'nxnative' and int(value(text, 'sys_resource') or '0', 16) and value(text, 'mem_alias') == '0x118000000' and value(text, 'mem_reserve') == '0x140000000'
+    if bare(r) and not opengl(r): head[0] += " No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables)."
+    alias = (unity or 'Next Level Games' in r['engine']) and kind(r) in ('nxnative', 'nxandroid') and int(value(text, 'sys_resource') or '0', 16) and value(text, 'mem_alias') == '0x118000000' and value(text, 'mem_reserve') == '0x140000000'
     out = []
     wide = {l.split('\t')[2] for l in lines if l.startswith('aspect_plan\t')} - ASPECT   # the rows work together: all or none
     if wide: out.append(left('aspect_plan', "its wide picture is code of another loader: the game keeps the Switch's shape"))
@@ -226,17 +237,17 @@ def note(r, text, commit):
     v, shown = package(text)
     link = f"[{repo}'s open pull request #{pull}](https://github.com/{repo}/pull/{pull})" if pull else f"[{repo}](https://github.com/{repo}/tree/{branch}/{root}/{r['id']})"
     if forked(r): link = f"[{forked(r)}'s fork of {repo}](https://github.com/{repo}/tree/{commit}/{root}/{r['id']})"
-    if kind(r) == 'nx2android':   # an Android app: nothing is known of where a profile of it ran but what its page says
+    if kind(r) in APPS:   # an Android app: nothing is known of where a profile of it ran but what its page says
         out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. The runs below are its author's: {r['ran']}."]
     elif kind(r) in OWN:
         out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. The runs below are its author's, on {OWN[kind(r)]}: {r['ran']}."]
     else:
-        out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. **It has never run on Android, in any app:** the runs below are its author's, on a Mac: {r['ran']}."]
+        out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. **It has never run on Android, in any app:** the runs below are its author's, on {MAC[kind(r)]}: {r['ran']}."]
     out.append('>')
     out.append(f"> - Only {'the base game' if v == 'v0' else 'the update'} {shown}{'' if shown == v else f' (`{v}`)'} is accepted{', with no update' if v == 'v0' and r['switch'] == '1' else ''}.")
     if 'OpenGL' in r['engine']: out.append("> - It draws with OpenGL ES: the phone's own OpenGL driver runs it whatever Vulkan driver is chosen, and it has no save states yet.")
-    if not opengl(r) and (kind(r) == 'nxnative' or not (folder(r) / 'shader_map.tsv').is_file() and 'left out: with the author' in text): out.append("> - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.")
-    if '# 3DECKER-NX: fps_target left out' in text: out.append("> - `fps_target` is left out: nxnative's rule for it is not in this app, so the game keeps its own frame rate.")
+    if not opengl(r) and (bare(r) or not (folder(r) / 'shader_map.tsv').is_file() and 'left out: with the author' in text): out.append("> - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.")
+    if '# 3DECKER-NX: fps_target left out: nxnative' in text: out.append("> - `fps_target` is left out: nxnative's rule for it is not in this app, so the game keeps its own frame rate.")
     if '# 3DECKER-NX: 1 GiB more' in text: out.append('> - The alias region is 5.375 GiB here instead of 4.375 (`game.tsv` says why). It is address space, not memory.')
     out += [f'> - {m[1][0].upper() + m[1][1:]}.' for m in re.finditer(r'^# 3DECKER-NX: (`[^`]+` left out: .*)$', text, re.M)]
     if value(text, 'glslc_outputs') and not r['en']: out.append(f"> - The game makes shaders when it starts ({value(text, 'glslc_outputs')} programs by the author's count): Prepare starts it once to save them, then finishes.")
@@ -303,12 +314,13 @@ def files(clone, rev, r):
         elif base in ('game.tsv', 'README.md') or base in TABLES: new[base] = lf(data).decode('utf-8')
         elif base == 'patches.py' and (folder(r) / 'patches.py').is_file(): print(f"{r['id']}: patches.py: the one here, already read, stays")
         elif base == 'patches.py' and (folder(r) / 'patches.tsv').is_file(): print(f"{r['id']}: patches.py left out, patches.tsv here stands for it")
-        elif base == 'android.tsv' and kind(r) == 'nx2android':   # that app's launcher card
+        elif base == 'android.tsv' and kind(r) in APPS:   # that app's launcher card
             more, bad = android(lf(data).decode('utf-8')); said += more; unknown += bad
         elif FILES_LEFT.get(base): said.append(left(base, FILES_LEFT[base]))
         elif base in FILES_LEFT: pass
         elif base in EMPTY_LEFT and empty(lf(data).decode('utf-8')): pass
         elif base not in LEFT: unknown.append(name)
+    if bare(r) and not opengl(r): new = {n: t for n, t in new.items() if n in ('game.tsv', 'README.md', 'pso_manifest.tsv', 'smoke.tsv', 'patches.tsv') or kind(r) == 'nxnative'}   # pairs and facts without their map
     if unknown: raise SystemExit(f"{r['id']}: files this tool does not know: {' '.join(unknown)}")
     if 'README.md' not in new: new['README.md'] = f"# {value(new['game.tsv'], 'name')} (`{r['id']}`)\n\nThe profile came with no notes of its own.\n"
     if value(new['game.tsv'], 'guest_vulkan'):   # the game brings its own SPIR-V: the kit's shader tables are headers alone, and Prepare splits nothing
@@ -387,7 +399,7 @@ def lists(which):
         else:
             edit('s2/android/app/gradle.properties', lambda t: add_games(t, i))
             edit('s2/dm/games/README.md', lambda t: table_row(t, i, f"| [{name}]({i}/README.md) | `{i}` | {shown} (Switch 2; from {repo.split('/')[1]}, untested here) | {r['sdk']} (Ounce) | {r['engine']} | NVN2 |", '| Game | Title ID'))
-        never = ' and never run on Android' if kind(r) == 'nxnative' else ''
+        never = ' and never run on Android' if kind(r) in MAC else ''
         status = f"Profile from [{repo}](https://github.com/{repo}) ({commit}, by {r['authors']}; {licence}), not tested yet in this app{never}; {'base version' if base else 'update'} {what}"
         if r['en']: status += '. ' + r['en'].rstrip('.')
         anchor = ('<a id="games-183-nx"></a>' if kind(r) == 'nxnative' else '<a id="games-183"></a>') if r['switch'] == '1' else '<a id="games-183-s2"></a>'

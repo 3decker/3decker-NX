@@ -230,7 +230,7 @@ The code fix of LEGO MARVEL Super Heroes' first save (dm/games/01006F600FFC8000/
 (https://github.com/seedds/nxnative, 2bd902bfa), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 
 The recorded programs (P rows) of the Switch 1 profiles' pso_manifest.tsv, 249,650 in 287 games, made by dm/tools/recorded_programs.py from the pipeline lists of
-nxnative (https://github.com/seedds/nxnative, a8980282), under the MIT notice preserved below (Copyright (c) 2026 seedds)
+nxnative (https://github.com/seedds/nxnative, a8980282), under the MIT notice preserved below (Copyright (c) 2026 seedds); on 2026-12-28 17,261 more in 34 games from its faa01801
 
 Super Mario Maker 2's profile (dm/games/01009B90006DC000) and the command segment rule in dm/gfx/nvn/nvn_hostseg.h from
 NX Pocket (https://github.com/zkkzkk/nx-pocket) by zkkzkk, a fork of nxnative (https://github.com/seedds/nxnative), under
@@ -261,6 +261,8 @@ Wii U: Cemu's Android port 0.5 (https://github.com/SSimco/Cemu), MPL-2.0, by SSi
 built as a library with the changes in android/wiiulib/cemu-0.5-3decker.patch
 Nintendo 3DS: Azahar 2127.1.1 (https://github.com/azahar-emu/azahar), GPL-3.0, by the Azahar and Citra projects,
 built as a library with the changes in android/3dslib/azahar-2127.1.1-3decker.patch
+and azahar-2127.1.1-wake.patch: five commits of https://github.com/Oslosziz/azahar (branch stable-wakefix, GPL-3.0) by Oslosziz,
+after Azahar's own by NovaChild
 Switch 2: the Switch 2 engine (s2/, built into the APK as the android/s2lib module) is Asterwake
 (https://github.com/Link-248/asterwake), GPL-3.0, by Link-248 and the Asterwake contributors, with its own
 notices in s2/android/NOTICE.md and its licence texts in s2/LICENSE and s2/LICENSE-MIT
@@ -465,6 +467,22 @@ Game profiles (dm/games/<ID>) brought on 2026-12-28 from igawa6/peanuts-native (
 Game profiles (dm/games/<ID>) brought on 2026-12-28 from davdxpx/peanuts-kits (https://github.com/davdxpx/peanuts-kits, its branches, forks and open pull requests), GPL-3.0-only: 01000BF0152FA000 (9ff5e0dc, 𝕏0L0™)
 
 Game profiles (dm/games/<ID>) brought on 2026-12-28 from shirai91/nx2android (https://github.com/shirai91/nx2android, its branches, forks and open pull requests), under the MIT notice preserved below: 0100361007268000 (931ac665, hadymoch78-web)
+
+Game profiles (dm/games/<ID>) brought on 2026-12-28 from seedds/nxnative (https://github.com/seedds/nxnative), under the MIT notice preserved below: 010053B0117F8000 (6d5672de, seedds), 01005A901EE3E000 (6d5672de, seedds), 01003BC0000A0000 (6d5672de, seedds)
+
+Game profiles (dm/games/<ID>) brought on 2026-12-28 from RobiiAragon/NX-Port-Studio (https://github.com/RobiiAragon/NX-Port-Studio), under the MIT notice preserved below: 0100F8F0000A2000 (91565ac2, RobiiAragon)
+
+Game profiles (dm/games/<ID>) brought on 2026-12-28 from triasbrata/nxnative-android (https://github.com/triasbrata/nxnative-android), under the MIT notice preserved below: 0100839022642000 (4cd47825, triasbrata)
+
+Game profiles (dm/games/<ID>) brought on 2026-12-28 from Jeb0978/fifa22-nxnative (https://github.com/Jeb0978/fifa22-nxnative), under the MIT notice preserved below: 0100216014472000 (81c1b91e, Jeb0978)
+
+Game profiles (dm/games/<ID>) brought on 2026-12-28 from ZerrionGao/nxnative (https://github.com/ZerrionGao/nxnative), under the MIT notice preserved below: 01009D600CA88000 (8e4800ee, ZerrionGao)
+
+Game profiles (dm/games/<ID>) brought on 2026-12-28 from zFitness/nx2arm (https://github.com/zFitness/nx2arm), GPL-3.0-or-later: 010062200D392000 (767da3b1, zFitness)
+
+Game profiles (dm/games/<ID>) brought on 2026-12-28 from xyraport/SuryaPlay (https://github.com/xyraport/SuryaPlay), GPL-3.0-or-later: 01004B800D0E8000 (640c5f8a, xyraport), 01001FA00FBBC000 (640c5f8a, xyraport), 010040401D564000 (640c5f8a, xyraport)
+
+The host's answers to nn::oe::EnableGamePlayRecording and the reading of big-endian SARC archives and agl's .sharcfb files (dm/host/hle_oe.c, dm/gfx/tools/shader_split.py): from seedds/nxnative, under the MIT notice preserved below. Its answer to nn::notification::GetNotificationSystemEvent: from zFitness/nx2arm, GPL-3.0-or-later.
 
 The option that runs the modules' constructors from sdk to main (dm/host/loader.c, DM_INIT_ORDER_REVERSE) and its test: from igawa6/peanuts-native pull request 2851 (CerberusRev), GPL-3.0-or-later.
 

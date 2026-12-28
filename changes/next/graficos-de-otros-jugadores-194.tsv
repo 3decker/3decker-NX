@@ -1,0 +1,8 @@
+games	01000BF0152FA000 01000D20140F0000 010012A017F18000 01001AB0140F2000 01001C70249B8000 010025C0145D4000 0100273018D70000 01002AF014F4C000 0100307018934000 010030B01DC52000 0100316025376000 01003EF007ABA000 010040C01D248000 010045B018EC2000 010059C002AC2000 010067B017588000 01006BD018B54000 01007690040A0000 0100781020710000 01008D0016AF4000 01008EE0177A8000 010096F00FF22000 01009FB0172F4000 0100B41013C82000 0100B6400CA56000 0100BE7013E06000 0100BF70140EE000 0100E12013C1A000 0100E1700C31C000 0100EC800800C000 0100EE40143B6000
+kind	rendimiento
+status	en prueba
+tier	gama alta
+es	«Preparar gráficos» hace antes de empezar gráficos que otros jugadores ya encontraron, para que haya menos pausas al llegar por primera vez a un lugar. El primer inicio puede tardar un poco más, solo una vez. No hace falta preparar el juego otra vez. Falta probarlo en un teléfono.
+pt	«Preparar gráficos» faz antes de começar gráficos que outros jogadores já encontraram, para haver menos pausas ao chegar pela primeira vez a um lugar. O primeiro início pode demorar um pouco mais, só uma vez. Não é preciso preparar o jogo de novo. Falta testar em um celular.
+en	Preparing the graphics before the game starts now includes some that other players already came across, for fewer pauses the first time you reach a place. The first start may take a little longer, once. The game does not need to be prepared again. Not tested on a phone.
+source	nxnative faa01801 (MIT): P rows of pso_manifest.tsv, dm/tools/recorded_programs.py

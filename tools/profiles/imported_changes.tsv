@@ -52,3 +52,23 @@ id	what	row	why
 0100C1300BBC6000	left	present_interval	nothing is taken for 60 fps, which its author did not reach: the game keeps the console's frame rate
 0100361007268000	left	patches.py	it holds a wide-screen try its author had not finished
 0100361007268000	left	tex_cpu_uncached	this app has no such switch, so textures the game writes straight into the GPU's memory may be missing
+01004B800D0E8000	left	icon.jpg	the game's own picture is not ours to pass on
+010040401D564000	left	game.tsv.bak-v0	the author's older copy of game.tsv
+01001FA00FBBC000	left	patches.py	it stretches the picture for one phone's screen, which its author found by trial
+01001FA00FBBC000	left	present_interval	the game keeps its own rate
+01001FA00FBBC000	left	fps_target	the game keeps its own rate
+0100216014472000	left	pso_mtl4	a setting of the iPhone's graphics layer
+0100216014472000	left	tex_dyn_slots	this app picks textures at run time in every game
+0100216014472000	left	cmd_host_overflow	this app has its own switch for it, below
+0100216014472000	added	option | DM_NVN_CMD_OVERFLOW_HOST | Host command overflow | Keeps static command slots in host memory when they outgrow their buffer instead of jumping into a per-frame ring. Restart the game to apply. | restart	the game's command memory is too small for a host's records, and the game then stops itself (README.md)
+0100216014472000	added	recommend | any | option.DM_NVN_CMD_OVERFLOW_HOST=on	on, as its author has it (README.md)
+01004B800D0E8000	left	tex_dispatch_refresh	a speed switch of its own graphics layer
+01001FA00FBBC000	left	tex_dispatch_refresh	a speed switch of its own graphics layer
+01001FA00FBBC000	left	ue_screen_percentage	left at the game's own value there too
+01001FA00FBBC000	left	ue_shadow_quality	left at the game's own value there too
+01001FA00FBBC000	left	ue_aa_quality	left at the game's own value there too
+01001FA00FBBC000	left	ue_ao_levels	left at the game's own value there too
+01004B800D0E8000	left	tex_flush_upload	off there: this app follows the textures of every game by a rule of its own
+01004B800D0E8000	left	tex_dirty_upload	off there: this app follows the textures of every game by a rule of its own
+01001FA00FBBC000	left	tex_flush_upload	off there: this app follows the textures of every game by a rule of its own
+01001FA00FBBC000	left	tex_dirty_upload	off there: this app follows the textures of every game by a rule of its own

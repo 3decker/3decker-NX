@@ -9,6 +9,7 @@ in 40 bytes instead of 880 and more. The rows stay in nxnative's order (first us
   - a profile with a selected set (shader_seen.tsv) has them in the set: no other is in its library, and no game is prepared again for these rows;
   - our own R rows and the pairs the step already walks do not name it. A list over LARGE pairs may end before its last program (vka_psoguard.h), and there the recorded
     programs go first (vkpg_recorded_first), so those keep the ones the pairs name too.
+A profile without tables (Prepare takes the dump's) gets the list of the same build alone: nothing here says which shaders match.
 A game recorded with another build is left out when less than half of its programs match. --cap: programs a game at most; the rest are compiled when drawn, as before.
 No shader or rewrite key reads pso_manifest.tsv (dmsh_chain.py INPUT_TABLES, pack_android.py rewrite_key; test_recorded_selection.py)."""
 import argparse
@@ -78,6 +79,7 @@ def pairs(d):
 
 def select(d, theirs, same_build, cap=CAP):
     """(the programs to write, how many match, why none)"""
+    if not (d / 'shader_map.tsv').is_file(): return [p for p in theirs if p not in recorded(own_text(d / 'pso_manifest.tsv'))][:cap], 0, 'no tables: the same build'
     stage = {c[3]: c[2] for c in table(d / 'shader_map.tsv') if len(c) > 3}
     if (d / 'shader_seen.tsv').is_file():
         seen = keys(d / 'shader_seen.tsv'); stage = {k: s for k, s in stage.items() if k in seen}
@@ -111,11 +113,12 @@ def main():
     o = a.parse_args(); c = Clone(o.clone, o.rev); games = total = 0
     print('title\trecorded\tmatch\twritten\tnote')
     for d in sorted(GAMES.iterdir()):
-        if o.games and d.name not in o.games or not d.name.startswith('01') or not (d / 'shader_map.tsv').is_file(): continue
+        if o.games and d.name not in o.games or not d.name.startswith('01') or not (d / 'game.tsv').is_file(): continue
         raw = c.read(f'dm/games/{d.name}/pso_manifest.tsv.gz')
         theirs = recorded(gzip.decompress(raw).decode('utf-8')) if raw else []
         if not theirs: continue
         same = builds((d / 'game.tsv').read_text(encoding='utf-8')) & builds((c.read(f'dm/games/{d.name}/game.tsv') or b'').decode('utf-8'))
+        if not (d / 'shader_map.tsv').is_file() and (not same or b'\nguest_vulkan\t' in (d / 'game.tsv').read_bytes() or 'no NVN shaders' in (d / 'game.tsv').read_text(encoding='utf-8')): continue
         new, ok, why = select(d, theirs, bool(same), o.cap)
         print(d.name, len(theirs), ok, len(new), why or ('cut' if len(new) == o.cap else ''), sep='\t')
         games += bool(new); total += len(new)
