@@ -19,7 +19,7 @@ final class Wishes {
 
     private static final String SEEN = "wishes_seen_year";
     /** The number (made at the tap); the body still to be sent, gone once it was */
-    private static final String ID = "thanks_id", OWED = "thanks_owed";
+    private static final String ID = TeamReplies.THANKS_ID, OWED = "thanks_owed";
     private static final String URL = Feedback.SEND_URL.isEmpty() ? "" : Feedback.SEND_URL.replaceAll("/report$", "/thanks");
     private static final long WAIT_MS = 1500;   // after a window about a report (FollowUp.again), which comes first
     private static final int NOT_DUE = -1;      // Season.NONE: due, with the welcome
@@ -94,6 +94,7 @@ final class Wishes {
                 @Override public void afterTextChanged(android.text.Editable e) { typed = e.toString(); }
             });
             box.group(text);
+            box.note(t(a, TeamReplies.MAY_ANSWER));
             box.note(t(a, "Your thank-you adds one to our count of installations. Only a random number, the app's version and your comment are sent. It is anonymous, and only the team reads it."));
             sh.setView(box);
             sh.setCancelable(false);
@@ -120,6 +121,7 @@ final class Wishes {
         StringBuilder id = new StringBuilder();
         for (byte b : r) id.append(String.format(java.util.Locale.ROOT, "%02x", b & 255));
         Prefs.of(a).edit().putString(ID, id.toString()).putString(OWED, Opinion.thanksBody(id.toString(), BuildConfig.VERSION_NAME, BuildConfig.NX_TEST, typed)).apply();
+        TeamReplies.said(a, TeamReplies.THANKS_SAID, typed);
         typed = "";
         tried = false;
     }

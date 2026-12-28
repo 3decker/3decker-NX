@@ -582,6 +582,8 @@ public final class MainActivity extends Activity {
                     .value("A game you ran in another app, with its logs and pictures").chevron(this).view);
             help.addView(new Ui.Setting(this, "❓", "Ask the developer", v -> AskDevForm.open(this))   // 3DECKER-NX: AskDevForm; the answer comes back in FollowUp's popup
                     .value("A question about the app: the answer comes back here").chevron(this).view);
+            if (TeamReplies.any(this)) help.addView(new Ui.Setting(this, "💌", "Answers from the team", v -> TeamReplies.open(this))   // 3DECKER-NX: TeamReplies, once there is one
+                    .value("What the team wrote to you about your comments").chevron(this).view);
             help.addView(new Ui.Setting(this, "⭐", "Give us your opinion", v -> OpinionForm.open(this))   // 3DECKER-NX: OpinionForm, which also asks once a week at most
                     .value("Stars and a comment on how the app is going for you").chevron(this).view);
             help.addView(new Ui.Setting(this, "💡", "Suggest an improvement", v -> SuggestIdea.open(this))

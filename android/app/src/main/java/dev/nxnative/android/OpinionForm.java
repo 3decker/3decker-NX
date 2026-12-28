@@ -19,7 +19,7 @@ final class OpinionForm {
     private OpinionForm() {}
 
     static final String URL = Feedback.SEND_URL.isEmpty() ? "" : Feedback.SEND_URL.replaceAll("/report$", "/opinion");
-    private static final String OFF = "opinion_off", AT = "opinion_at", KEPT = "opinion_kept", ID = "opinion_id";
+    private static final String OFF = "opinion_off", AT = "opinion_at", KEPT = "opinion_kept", ID = TeamReplies.OPINION_ID;
     private static final long WAIT_MS = 1500;
 
     /** The form that shows, and what it holds; failed: "Could not send it" shows in its place, with that code */
@@ -58,6 +58,7 @@ final class OpinionForm {
     /** Home may be free now (its window got the focus, Settings, a game's page or the tour closed): the wait starts again if the window is still owed */
     static void again(MainActivity a) {
         FollowUp.again(a);   // a window about a report that waits for Home too
+        TeamReplies.again(a);   // the team's answer to a comment of the player
         Wishes.again(a);   // the team's thank-you and the season's good wishes, once
         TutorialTip.again(a);   // that there is a tutorial, once
         LanguageAsk.again(a);   // which language should come next, once
@@ -123,7 +124,7 @@ final class OpinionForm {
         new java.security.SecureRandom().nextBytes(r);
         StringBuilder b = new StringBuilder();
         for (byte x : r) b.append(String.format(java.util.Locale.ROOT, "%02x", x & 255));
-        Prefs.of(c).edit().putString(ID, b.toString()).apply();
+        Prefs.of(c).edit().putString(ID, b.toString()).putString(TeamReplies.OPINION_SAID, "").apply();   // no comment sent with it yet
         return b.toString();
     }
 
@@ -249,6 +250,7 @@ final class OpinionForm {
         box.group(dev.peanuts.ui.Sheet.heading(a, t(a, "Would you recommend it to a friend? (optional)")));
         box.under(friend);
         box.group(text);
+        box.note(t(a, TeamReplies.MAY_ANSWER));
         box.note(t(a, "Opinions are public on GitHub: don't write personal data (email, phone). This goes with your comment:"));
         box.under(lines);
         box.note(t(a, "A random number of this installation goes too, so that only your last opinion counts. It says nothing about you."));
@@ -304,7 +306,7 @@ final class OpinionForm {
     }
 
     private static void done(MainActivity from, Form f, int got) {
-        if (got == 200) Prefs.of(from).edit().remove(KEPT).apply(); else keep(from, f);
+        if (got == 200) { Prefs.of(from).edit().remove(KEPT).apply(); TeamReplies.said(from, TeamReplies.OPINION_SAID, f.text); } else keep(from, f);
         MainActivity now = home.get(), a = (from.isFinishing() || from.isDestroyed()) && now != null && now.resumed ? now : from;   // a fold while it was sent: on the new screen
         if (a.isFinishing() || a.isDestroyed()) {   // the screen was made anew meanwhile: said in a line, on whichever shows
             if (got != 200 && form == null) { f.a = from; f.failed = got; form = f; }   // what was typed, back when Home shows (resume)
