@@ -1,0 +1,10 @@
+games	04000470212CE000
+area	juego
+kind	arreglo
+status	en prueba
+tier	todas
+es	Ya no debería cerrarse al abrir: la app le dice al juego cuánta memoria ocupa de verdad. En prueba, no tenemos el juego.
+pt	Não deve mais fechar ao abrir: o app informa ao jogo quanta memória ele ocupa de verdade. Em teste, não temos o jogo.
+en	It should no longer close at start: the app tells the game how much memory it really takes. Being tested, we do not have the game.
+reports	3282
+source	s2/dm/games/04000470212CE000/game.tsv

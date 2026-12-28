@@ -26,6 +26,9 @@ mem_reserve	0x378000000
 mem_alias	0x118000000
 mem_stack	0x10000000
 app_pool	0x240000000
+# nninitStartup asks for pool - used memory; this app's rewritten modules take 197 MB (0xc558000), more than the default 64 MB, so the heap was refused and the start ended at sdk+0x119ec0
+# (3decker-NX report #3282). Not run with it yet
+mem_used	0xc600000
 sys_resource	0x1400000
 
 # ---- Shader split ----

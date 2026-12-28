@@ -1,0 +1,10 @@
+games	01009040091E0000
+area	juego
+kind	arreglo
+status	en prueba
+tier	todas
+es	La app ya entiende los archivos donde este juego guarda sus gráficos, así que debería poder prepararse. En prueba, no tenemos el juego.
+pt	O app já entende os arquivos onde este jogo guarda os gráficos, então ele deve poder ser preparado. Em teste, não temos o jogo.
+en	The app now understands the files where this game keeps its graphics, so it should be possible to prepare it. Being tested, we do not have the game.
+reports	3227 3245
+source	dm/gfx/tools/ssr_idcl.py

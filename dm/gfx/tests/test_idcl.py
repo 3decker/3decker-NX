@@ -91,6 +91,25 @@ class TestIdcl(unittest.TestCase):
             self.assertEqual(jobs, [])
             self.assertEqual(claimed, {str(lvl)})
 
+    def test_id_tech_6_header(self):
+        """Wolfenstein II's archives: the counts at 0x28, the tables at 0x48, the directory at 0x78, dependency ids before the type and name pairs, which may start at an odd index"""
+        raw, comp = b'VS' * 40, b'\x8c\x06compressed'
+        names = [b'image', b'texture', b'renderProgResource', b'applymorphs']
+        offs, blob = [], b''
+        for x in names: offs.append(len(blob)); blob += x + b'\0'
+        strs = struct.pack('<5Q', 4, *offs) + blob
+        a_str = 0x78 + 2 * idcl.IDCL_ENT_LEN; a_deps = a_str + len(strs); refs = struct.pack('<5Q', 0, 1, 0, 2, 3); data = a_deps + 4 + len(refs)
+        hdr = bytearray(0x78); hdr[:4] = b'IDCL'; struct.pack_into('<I', hdr, 4, 12)
+        struct.pack_into('<4I', hdr, 0x28, 2, 0, 1, 5); struct.pack_into('<6Q', hdr, 0x48, a_str, a_deps, 0x78, a_deps, a_deps, data)
+        tbl = bytearray(2 * idcl.IDCL_ENT_LEN)
+        struct.pack_into('<Q', tbl, 0x20, 0); struct.pack_into('<3Q', tbl, 0x38, data, 1, 1)
+        struct.pack_into('<Q', tbl, 0x90 + 0x20, 3); struct.pack_into('<3Q', tbl, 0x90 + 0x38, data + 1, len(comp), len(raw))
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / 'gameresources.resources'
+            p.write_bytes(bytes(hdr) + bytes(tbl) + strs + bytes(4) + refs + b'T' + comp)
+            self.assertEqual(idcl.render_progs(ss, str(p)), [('applymorphs', data + 1, len(comp), len(raw))])
+            with open(p, 'rb') as f: self.assertEqual(idcl.read(f, data + 1, len(comp), len(raw), lambda c, n: raw if c == comp else b''), raw)
+
     def test_wrong_version_ignored(self):
         with tempfile.TemporaryDirectory() as td:
             p = Path(td) / 'old.resources'

@@ -4329,6 +4329,51 @@
  },
  "entries": [
   {
+   "id": "2.0.1-wolfenstein-2-lectura",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [
+    "01009040091E0000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app ya entiende los archivos donde este juego guarda sus gráficos, así que debería poder prepararse. En prueba, no tenemos el juego.",
+    "pt": "O app já entende os arquivos onde este jogo guarda os gráficos, então ele deve poder ser preparado. Em teste, não temos o jogo.",
+    "en": "The app now understands the files where this game keeps its graphics, so it should be possible to prepare it. Being tested, we do not have the game."
+   },
+   "area": "juego",
+   "reports": [
+    3227,
+    3245
+   ]
+  },
+  {
+   "id": "2.0.1-kunitsu-gami-memoria",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [
+    "04000470212CE000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya no debería cerrarse al abrir: la app le dice al juego cuánta memoria ocupa de verdad. En prueba, no tenemos el juego.",
+    "pt": "Não deve mais fechar ao abrir: o app informa ao jogo quanta memória ele ocupa de verdade. Em teste, não temos o jogo.",
+    "en": "It should no longer close at start: the app tells the game how much memory it really takes. Being tested, we do not have the game."
+   },
+   "area": "juego",
+   "reports": [
+    3282
+   ]
+  },
+  {
    "id": "2.0.1-buscar-ajustes-juego",
    "version": "2.0.1",
    "date": "-",

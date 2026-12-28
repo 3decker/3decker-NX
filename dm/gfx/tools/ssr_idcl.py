@@ -4,12 +4,14 @@
 # Header (0x7c bytes, LE): 'IDCL', u32 version (12), ..., +0x20 {u32 nfiles, u32 ndep, u32 ndepidx, u32 nstridx},
 # +0x40 a_str, +0x50 a_files (0x7c), +0x58 a_deps, +0x60 a_depidx, +0x68 a_data.
 # File table: nfiles x 0x90 bytes; +0x20 u64 si -> type = strs[idx[si]], name = strs[idx[si + 1]]; +0x38 {u64 doff, u64 csz, u64 usz}.
+# id Tech 6 (Wolfenstein II) has the same tables with every header field from the counts on 8 bytes later and its directory at 0x78 (IDCL_HDR6; layout from seedds/nxnative idcl.py, MIT).
 # When csz != usz, the entry is Oodle Kraken compressed. Only 'renderProgResource' entries hold NVN GLSLC outputs.
 import struct
 
 IDCL = b'IDCL'
 IDCL_HDR_LEN = 0x7c
 IDCL_ENT_LEN = 0x90
+IDCL_HDR6 = 0x78
 MAGICS = ()     # an IDCL archive is jobs' only (scan_jobs leaves it out of the plain files), never a file job
 JOB = 'IDCL'    # job tag of a range of an IDCL archive's renderProgResource entries (jobs)
 
@@ -19,11 +21,12 @@ def render_progs(ss, path):
     with ss.open(path, 'rb') as f:
         hdr = f.read(IDCL_HDR_LEN)
         if len(hdr) < IDCL_HDR_LEN or hdr[:4] != IDCL or struct.unpack_from('<I', hdr, 4)[0] != 12: return None
-        nfiles, _, ndepidx, nstridx = struct.unpack_from('<4I', hdr, 0x20)
-        a_str = struct.unpack_from('<Q', hdr, 0x40)[0]
-        a_files = struct.unpack_from('<Q', hdr, 0x50)[0]
-        a_deps = struct.unpack_from('<Q', hdr, 0x58)[0]
-        a_depidx = struct.unpack_from('<Q', hdr, 0x60)[0]
+        k = 8 if struct.unpack_from('<Q', hdr, 0x50)[0] != IDCL_HDR_LEN and struct.unpack_from('<Q', hdr, 0x58)[0] == IDCL_HDR6 else 0   # id Tech 6's header
+        nfiles, _, ndepidx, nstridx = struct.unpack_from('<4I', hdr, 0x20 + k)
+        a_str = struct.unpack_from('<Q', hdr, 0x40 + k)[0]
+        a_files = struct.unpack_from('<Q', hdr, 0x50 + k)[0]
+        a_deps = struct.unpack_from('<Q', hdr, 0x58 + k)[0]
+        a_depidx = struct.unpack_from('<Q', hdr, 0x60 + k)[0]
         f.seek(0, 2); fsize = f.tell()
         if a_str >= fsize or a_deps > fsize or a_files + nfiles * IDCL_ENT_LEN > fsize:
             raise ValueError('IDCL header table extends past end of archive')
