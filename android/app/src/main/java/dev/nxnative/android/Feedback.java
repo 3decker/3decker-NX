@@ -44,9 +44,10 @@ final class Feedback {
     static final int LOG_BEFORE = 40, LOG_RED = 24;
     /** 3DECKER-NX: said once, as the game starts its sound or its shaders: after the head and long before the tail, so they fell in the lines not sent (the burst of the
      *  sound's stream in none of six reports of one phone, #969 to #1075). The first LOG_ONCE of them go between the head and the tail */
-    static final int LOG_ONCE = 16;
+    static final int LOG_ONCE = 28;
     static final int LOG_QTRACE = 60;   // of the end's lines, how many may be a GPU hang's submission list (reports #1126, #1130: some 450 of them pushed out all the rest)
-    private static final Pattern ONCE = Pattern.compile("\\baudio #\\d+ (?:AAudio stream: |OpenAudioOut )|\\baudio #\\d+: the stream asks |\\bcompute lane: |\\bcompute crash memory: |\\bGPU (?:page fault|faults?) \\(Mali\\): |\\bbackground pipeline compiles: ");
+    private static final Pattern ONCE = Pattern.compile("\\baudio #\\d+ (?:AAudio stream: |OpenAudioOut )|\\baudio #\\d+: the stream asks |\\bcompute lane: |\\bcompute crash memory: |\\bGPU (?:page fault|faults?) \\(Mali\\): |\\bbackground pipeline compiles: |"
+        + "\\bStandardAllocator 0x\\w+ refused |\\ba32: (?:Luigi's Mansion 2 HD's|GPU memory pool |heap 0x)");   // a 32-bit game short of memory (reports 2132, 2649)
     /** Log lines never sent: the player's own ids and the key and save locations */
     private static final Pattern LOG_DROP = Pattern.compile("(?i)\\b(?:DM_UID|DM_NX_KEYS|DM_SAVE|DM_ROMFS|DM_AOC_DIR|NX_SIGN|token|password)\\b");
 

@@ -16,3 +16,6 @@ static inline uint32_t a32_fit_block(uint32_t want, uint32_t floor, uint32_t ste
     if (p) *size = floor;
     return p;
 }
+/* Whether a large pool is put in a free range outside the game's heap: always on a region under `least`, where the game cannot start without; from there up to `want`, where it
+   starts and runs short later, only when it is asked for (DM_A32_POOL_OUT) */
+static inline int a32_pool_outside(uint32_t region, uint32_t least, uint32_t want, int asked) { return region < least || (asked && region < want); }
