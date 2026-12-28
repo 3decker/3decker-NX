@@ -394,3 +394,10 @@ A decoder hands out as many outputs as it has slots, and while every slot is tak
 - Unity's `Hidden/VideoDecode` samples luma as `.w` of an `R8` texture with the swizzle `(0, 0, 0, R)` (Unity's Alpha8) and chroma from an `RG8` texture at half size; both are CPU-written block-linear textures ([nvn-objects.md](nvn-objects.md)).
 - **Check:** to check the movie path apart from the decoder, fill the frames with a gradient in `hle_movie.c`; it should appear on screen.
 - **Found on:** [Fire Emblem Engage](../../dm/games/0100A6301214E000/README.md).
+
+### A decoder used again after `Stop` kept the first movie's size
+
+- **Symptom:** the second movie played on one `movie::Decoder` has the first one's size: a larger movie shows only its top left part, a smaller one sits in the top left corner of a black picture. `[RED] movie: VP9 picture 1280×720 does not match the output 640×360 (first case), cropping / padding with black` is logged for VP8 and VP9; H.264 logs nothing.
+- **Cause:** a stream's size is fixed from its first packet on (`fmt_sent` in `hle_movie.c`), and only `Reset` lifted that. An input the client still held at `Stop` and sent afterwards was also decoded.
+- **Fix:** ported from nxnative `b57cc4edc4` (MIT), for both hosts. `Stop` and `Reset` both end the stream (`md_reset`); what the next `Configure` does not name comes from the new stream's headers. A stopped decoder takes an input back without decoding it. A loop by `Flush` and `Start`, a `Start` after `Stop` with no `Configure` between, and a `Configure` while a movie runs keep the size as before.
+- **Check:** `dm/tools/tests/test_movie_second_size.py`; it fails on the code before. No game is known to do this.
