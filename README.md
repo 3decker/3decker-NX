@@ -425,6 +425,26 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (Asian release) | `0100D010190A8000` | Another edition of a game already here (same build ID as `0100D2D0190A4000`), not tested yet in this app; update 1.70 and 1.7.1 |
 | Danganronpa V3: Killing Harmony Anniversary Edition | `010083A016192000` | Another edition of a game already here (same build ID as `01001AB0140F2000`), not tested yet in this app; update 1.0.2 |
 | Tales of Berseria Remastered (Japanese release) | `0100E0D01F224000` | Another edition of a game already here (same build ID as `0100C2801F22C000`), not tested yet in this app; update 1.0.5 |
+| A.O.T. 2: Final Battle | `0100F6C00641C000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (ee3ca2a6, by codetz7; GPL-3.0-or-later), not tested yet in this app; update  (917504) |
+| Aeterna Noctis | `0100EB60159E4000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (4e912d0e, by steinpdh; GPL-3.0-or-later), not tested yet in this app; update 3.2.000 (v458752) |
+| Doraemon Story of Seasons - Friends of the Great Kingdom | `01008EE0177A8000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (bcbf440d, by Valikur1; GPL-3.0-or-later), not tested yet in this app; update 1.3.0 (v458752) |
+| inKONBINI: One Store, Many Stories | `0100DFD026430000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (eeb5acd4, by HaziqLucii; GPL-3.0-or-later), not tested yet in this app; update 1.0.203.0 (v196608) |
+| MY HERO ONE'S JUSTICE | `010039000B68E000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (54700ba4, by codetz7; GPL-3.0-or-later), not tested yet in this app; update 1.0.3 (v196608) |
+| Resident Evil Revelations 2 | `010095300212A000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (c533dad0, by freguesy; GPL-3.0-or-later), not tested yet in this app; update 1.0.2 (v131072) |
+| ARMS | `01009B500007C000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (d286180c, by marcinsz89; GPL-3.0-only), not tested yet in this app; update 5.5.1 (v1245184) |
+| Bomb Rush Cyberfunk | `0100317014B7C000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (750c60a7, by 081944; GPL-3.0-or-later), not tested yet in this app; update 1.0.20515 (v327680) |
+| Horizon Chase Turbo | `01009EA00B714000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (ee00fd08, by arlomonroe; GPL-3.0-or-later), not tested yet in this app; update 2.1 (v1310720) |
+| STORY OF SEASONS: Pioneers of Olive Town | `010082E012A84000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (37c161f0, by aryautama-cpu; GPL-3.0-or-later), not tested yet in this app; update 1.1.0 (v589824) |
+| Sky Force Reloaded | `01006FE005B6E000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (4b7c87d2, by panxiuwen; MIT), not tested yet in this app; update 1.1.1 (v1) |
+| #DRIVE Rally | `010083802449A000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (843ec785, by Alienwang1980; MIT), not tested yet in this app; update 1.0.1 (v1) |
+| APE OUT | `01005B100C268000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (9c017094, by hjcoggan; MIT), not tested yet in this app; update 1.0.4 (v262144) |
+| Azur Lane: Crosswave | `010065D012FA0000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (2ced06b3, by ricchan962-hash; GPL-3.0-or-later), not tested yet in this app; update 1.0.0 (v65536) |
+| BlazBlue: Cross Tag Battle | `010090F00A76A000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (80ccd125, by ricchan962-hash; GPL-3.0-or-later), not tested yet in this app; update 2.0.2 (v589824) |
+| Bookbound Brigade | `010054500F564000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (f4b74414, by arlomonroe; GPL-3.0-or-later), not tested yet in this app; update 1.0.2 (v131072) |
+| Dragon Quest Builders 2 | `01001C500E72E000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (9ef98bbe, by gabrie; GPL-3.0-or-later), not tested yet in this app; update 1.7.3 (v262144) |
+| Dungeon Village 2 | `0100EA001813A000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (ac055315, by novasound6945; MIT), not tested yet in this app; update 1.59 (v393216) |
+| FIFA 21 Legacy Edition | `01000A001171A000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (66925961, by shirai91; MIT), not tested yet in this app; base version 1.0.7 (v0) |
+| FINAL FANTASY III (Pixel Remaster) | `01002E2014158000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (0c512108, by AlexanderOttenhoff; GPL-3.0-or-later), not tested yet in this app; update 1.2.0 (v196608) |
 
 <a id="games-183-nx"></a>
 Only run on a Mac (Switch 1):
@@ -579,6 +599,11 @@ Only run on a Mac (Switch 1):
 | Blanc | `010039501405E000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (d5a09890, by seedds; MIT), not tested yet in this app and never run on Android; update 1.1.2 (v131072) |
 | ibb & obb | `0100E09009600000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (8aca7973, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0) |
 | FINAL FANTASY X/X-2 HD Remaster | `0100B3600AE9A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (f3a9f420, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0) |
+| Road 96 | `010031B0145B4000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (fff7cea5, by h4ruhi; MIT), not tested yet in this app and never run on Android; update 1.05 (v327680) |
+| SEGA Genesis – Nintendo Switch Online | `0100B3C014BDA000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (db0c6fec, by seedds; MIT), not tested yet in this app and never run on Android; update 3.1.1 (v851968) |
+| The Patrick Star Game | `01008AF01AD22000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (c88bd164, by idanfilmedit-art; MIT), not tested yet in this app and never run on Android; update 1.0.1 (v1) |
+| Touhou Koumakyou: New Classic - the Embodiment of Scarlet Devil | `01007680281C2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (6bff0afa, by BalkrishanSingh; MIT), not tested yet in this app and never run on Android; update 1.08 (v393216) |
+| Cars 3: Driven to Win | `01008D1001512000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (77f6ea95, by th0mcat; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0) |
 
 <a id="games-183-s2"></a>
 Only run on a Mac (Switch 2):

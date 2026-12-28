@@ -362,6 +362,14 @@ full license text.
 Additional per-component and bundled third-party license notices are listed in
 the Android NOTICE.md and the third_party README.md.
 
+Game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-27 from igawa6/peanuts-native (https://github.com/igawa6/peanuts-native, its branches, forks and open pull requests), GPL-3.0-or-later: 0100F6C00641C000 (ee3ca2a6, codetz7), 0100EB60159E4000 (4e912d0e, steinpdh), 01008EE0177A8000 (bcbf440d, Valikur1), 0100DFD026430000 (eeb5acd4, HaziqLucii), 010039000B68E000 (54700ba4, codetz7), 010095300212A000 (c533dad0, freguesy), 0100317014B7C000 (750c60a7, 081944), 01009EA00B714000 (ee00fd08, arlomonroe), 010082E012A84000 (37c161f0, aryautama-cpu), 010065D012FA0000 (2ced06b3, ricchan962-hash), 010090F00A76A000 (80ccd125, ricchan962-hash), 010054500F564000 (f4b74414, arlomonroe), 01001C500E72E000 (9ef98bbe, gabrie), 01002E2014158000 (0c512108, AlexanderOttenhoff)
+
+Game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-27 from davdxpx/peanuts-kits (https://github.com/davdxpx/peanuts-kits, its branches, forks and open pull requests), GPL-3.0-only: 01009B500007C000 (d286180c, marcinsz89)
+
+Game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-27 from seedds/nxnative (https://github.com/seedds/nxnative, its branches, forks and open pull requests), under the MIT notice preserved below: 010031B0145B4000 (fff7cea5, h4ruhi), 0100B3C014BDA000 (db0c6fec, seedds), 01008AF01AD22000 (c88bd164, idanfilmedit-art), 01007680281C2000 (6bff0afa, BalkrishanSingh), 01008D1001512000 (77f6ea95, th0mcat)
+
+Game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-27 from shirai91/nx2android (https://github.com/shirai91/nx2android, its branches, forks and open pull requests), under the MIT notice preserved below: 01006FE005B6E000 (4b7c87d2, panxiuwen), 010083802449A000 (843ec785, Alienwang1980), 01005B100C268000 (9c017094, hjcoggan), 0100EA001813A000 (ac055315, novasound6945), 01000A001171A000 (66925961, shirai91)
+
 ===============================================================================
 Preserved upstream MIT license notice
 ===============================================================================

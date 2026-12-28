@@ -1,0 +1,37 @@
+# Game profile of ARMS (Switch, update 5.5.1 = v1245184 over the base game).
+# Nintendo EPD's sead / agl / gsys engine with NintendoWare (G3d, Ui2d, Vfx, Atk, Font) and Pia / NEX networking, SDK 4.4.3, NVN.
+# Modules: main, subsdk0 (NintendoSDK_movie), sdk.
+# 3DECKER-NX: profile of davdxpx/peanuts-kits d286180c (marcinsz89, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	01009B500007C000
+program_id	01009B500007C000
+
+# ---- App ----
+name	ARMS
+ipa	ARMS.ipa
+app_category	public.app-category.fighting-games
+
+# ---- Versions ----
+build	v1245184	5.5.1	main=bba3811191de71d9b55e53f918ae5dc1	subsdk0=0d5795ada6ba28c0d79add01bcdb8d81	sdk=409e992b816fad3416b032ca17057829
+package	v1245184
+shader_versions	v1245184
+
+# ---- Files ----
+modules	main subsdk0 sdk
+romfs_marker	Movie/Ending.mp4
+zip_store	.bfstm:.mp4:.szs
+
+# ---- Memory ----
+# No system resource (META +0x14 = 0): main sets a heap up to pool - 64 MB in the 4 GB layout; 39-bit address space.
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x0
+address_space	39
+
+# ---- Shader split ----
+depth_mode	gl
+shader_groups	/Shader/=shader /Effect/=effect /System/=system /Layout/=layout
+shader_note	ARMS shaders

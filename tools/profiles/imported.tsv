@@ -262,3 +262,28 @@ id	switch	source	authors	sdk	engine	date	reports	ran	en	es	pt	tested
 010096F00FF22000	1	peanuts#3480	Sirojepa	9.3.0	Unreal Engine 3, NVN	2026-12-27		Retroid Pocket 5, Turnip: the opening at 30 fps	Use a Turnip driver: with the system one its author saw a black screen.	Usa un driver Turnip: con el del sistema la pantalla se quedaba en negro.	Use um driver Turnip: com o do sistema a tela ficava preta.	
 0100E12013C1A000	1	peanuts#1842	Alliance-Sky	13.3.0	the bl engine, NVN	2026-12-27	2350	Turnip and Qualcomm drivers: 60 fps				
 0100D0B01C4F4002	1	peanuts-dm#1619	stiben7	18	Konami engine on NVN	2026-12-27	2714	AYN Odin 2 Portal, Turnip T30: 60 fps	This is the game itself, program 2 of the Master Collection Vol. 2, not its launcher.	Es el juego en sí (programa 2 de la Master Collection Vol. 2), no su menú de inicio.	É o jogo em si (programa 2 da Master Collection Vol. 2), não o menu inicial.	
+0100F6C00641C000	1	peanuts-dm@codetz7	codetz7	?	engine not named by its author	2026-12-27	852	what this page says below				
+0100EB60159E4000	1	peanuts-dm#1017	steinpdh	15.3.2	Unity 2022.2.5f1 IL2CPP, FMOD	2026-12-27	1139	what this page says below				
+01008EE0177A8000	1	peanuts-dm@Valikur1	Valikur1	?	engine not named by its author	2026-12-27	382	what this page says below				
+0100DFD026430000	1	peanuts-dm#347	HaziqLucii	20	Unity 6000.0.65f1	2026-12-27	1428	what this page says below				
+010039000B68E000	1	peanuts-dm#1010	codetz7	4.5.0	Unreal Engine 4	2026-12-27	1461	what this page says below				
+010095300212A000	1	peanuts-dm#857	freguesy	1.6.0	Capcom MT Framework	2026-12-27	1275	what this page says below				
+01009B500007C000	1	kits#369	marcinsz89	4.4.3	engine not named by its author	2026-12-27	1694	what this page says below				
+0100317014B7C000	1	peanuts-dm@081944	081944	15.3.2	Unity 2021.3.20f1 IL2CPP, FMOD	2026-12-27	1650	what this page says below				
+01009EA00B714000	1	peanuts-dm#1300	arlomonroe	10.4.1	Unity 2018.4.27f1 IL2CPP, FMOD	2026-12-27	1203	what this page says below				
+010031B0145B4000	1	nxnative#707	h4ruhi	11.4.3	Unity IL2CPP (2020.3.12f1), FMOD	2026-12-27	2302	what this page says below				
+010082E012A84000	1	peanuts#3597	aryautama-cpu	?	engine not named by its author	2026-12-27	2079	what this page says below				
+01006FE005B6E000	1	nx2android#385	panxiuwen	4.5.0	Unity 2017	2026-12-27	1206	what this page says below				
+0100B3C014BDA000	1	nxnative	seedds	18.3.0	Genesis emulator (Lua UI)	2026-12-27	1948	what this page says below				
+01008AF01AD22000	1	nxnative#2069	idanfilmedit-art	16.2.4	Unity 2022.3 IL2CPP, FMOD	2026-12-27	1593	what this page says below				
+01007680281C2000	1	nxnative@BalkrishanSingh	BalkrishanSingh	22.2.0	Native C++, GLSLC	2026-12-27	2060	what this page says below				
+010083802449A000	1	nx2android@Alienwang1980	Alienwang1980	?	engine not named by its author	2026-12-27		what this page says below				
+01005B100C268000	1	nx2android#279	hjcoggan	?	engine not named by its author	2026-12-27		what this page says below				
+010065D012FA0000	1	peanuts@ricchan962-hash	ricchan962-hash	?	engine not named by its author	2026-12-27		what this page says below				
+010090F00A76A000	1	peanuts@ricchan962-hash	ricchan962-hash	?	engine not named by its author	2026-12-27		what this page says below				
+010054500F564000	1	peanuts-dm#1299	arlomonroe	8.2.1	Unity 2018.4.3f1 IL2CPP, FMOD	2026-12-27		what this page says below				
+01008D1001512000	1	nxnative#4094	th0mcat	0 (`nnSdk-0_12_17`)	engine not named by its author	2026-12-27		what this page says below				
+01001C500E72E000	1	peanuts@gabrie	gabrie	5	engine not named by its author	2026-12-27		what this page says below				
+0100EA001813A000	1	nx2android@novasound6945	novasound6945	?	engine not named by its author	2026-12-27		what this page says below				
+01000A001171A000	1	nx2android	shirai91	9.6.0	engine not named by its author	2026-12-27		what this page says below				
+01002E2014158000	1	peanuts@AlexanderOttenhoff	AlexanderOttenhoff	19.2.2	Unity 2022.3.30f1	2026-12-27		what this page says below				

@@ -42,6 +42,7 @@ OWN = {'kits': 'Peanuts Native', 'peanuts': 'Peanuts Native', 'peanuts-dm': 'Pea
 TABLES = {'shader_map.tsv', 'shader_map.tsv.conflicts.tsv', 'shader_facts.tsv', 'shader_facts_manual.tsv', 'shader_pairs.tsv', 'shader_pairs_optional.tsv', 'pso_pairs.tsv',
           'pso_pairs_optional.tsv', 'pso_manifest.tsv', 'shader_files.tsv', 'shader_optional.tsv', 'bf_want.tsv', 'dual_want.tsv', 'geo_mesh.tsv', 'smoke.tsv', 'patches.tsv'}
 LEFT = {'kit.toml', 'NOTES.tsv', 'tests.toml', 'runtime.toml', 'shader_seen.tsv', 'readiness.tsv'}   # the kit's own packaging; nxnative's shader_seen.tsv is a Mac library's selection
+NEEDS = re.compile(r'^(env|data_bundles|romfs_packs|pacing)\t|^status\twip', re.M)   # android.tsv rows this app would have to act on
 UNTESTED = 'not yet tested in 3decker-NX (sin probar)'
 
 
@@ -198,8 +199,10 @@ def files(clone, rev, r):
         if base.endswith('.gz'): base, data = base[:-3], gzip.decompress(data)
         if base in ('game.tsv', 'README.md') or base in TABLES: new[base] = lf(data).decode('utf-8')
         elif base == 'patches.py' and (folder(r) / 'patches.tsv').is_file(): print(f"{r['id']}: patches.py left out, patches.tsv here stands for it")
+        elif base == 'android.tsv' and kind(r) == 'nx2android' and not NEEDS.search(lf(data).decode('utf-8')): pass   # that app's launcher card; one that sets switches is refused
         elif base not in LEFT: unknown.append(name)
     if unknown: raise SystemExit(f"{r['id']}: files this tool does not know: {' '.join(unknown)}")
+    if 'README.md' not in new: new['README.md'] = f"# {value(new['game.tsv'], 'name')} (`{r['id']}`)\n\nThe profile came with no notes of its own.\n"
     if value(new['game.tsv'], 'guest_vulkan'):   # the game brings its own SPIR-V: the kit's shader tables are headers alone, and Prepare splits nothing
         for n in [n for n in new if n.startswith(('shader_', 'pso_')) and empty(new[n])]: del new[n]
     tsv = new['game.tsv'] = game_tsv(r, new['game.tsv'], commit)

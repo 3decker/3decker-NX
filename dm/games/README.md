@@ -823,6 +823,31 @@ One row per profile; the notes are each profile's `README.md`.
 | [NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (Asian release)](0100D010190A8000/README.md) | `0100D010190A8000` | 1.70, 1.7.1 | 14.3.0 | CyberConnect2 NUCC, Scaleform GFx on OpenGL; copy of `0100D2D0190A4000`'s profile, untested here | NVN |
 | [Danganronpa V3: Killing Harmony Anniversary Edition](010083A016192000/README.md) | `010083A016192000` | 1.0.2 | 10.4.1 | Unity 2020.1.17f1 IL2CPP; copy of `01001AB0140F2000`'s profile, untested here | NVN |
 | [Tales of Berseria Remastered (Japanese release)](0100E0D01F224000/README.md) | `0100E0D01F224000` | 1.0.5 | 19.3.11 | Unity 2022.3.62f1 IL2CPP; copy of `0100C2801F22C000`'s profile, untested here | NVN |
+| [A.O.T. 2: Final Battle](0100F6C00641C000/README.md) | `0100F6C00641C000` |  | ? | engine not named by its author; profile from peanuts-native, untested here | NVN |
+| [Aeterna Noctis](0100EB60159E4000/README.md) | `0100EB60159E4000` | 3.2.000 | 15.3.2 | Unity 2022.2.5f1 IL2CPP, FMOD; profile from peanuts-native, untested here | NVN |
+| [Doraemon Story of Seasons - Friends of the Great Kingdom](01008EE0177A8000/README.md) | `01008EE0177A8000` | 1.3.0 | ? | engine not named by its author; profile from peanuts-native, untested here | NVN |
+| [inKONBINI: One Store, Many Stories](0100DFD026430000/README.md) | `0100DFD026430000` | 1.0.203.0 | 20 | Unity 6000.0.65f1; profile from peanuts-native, untested here | NVN |
+| [MY HERO ONE'S JUSTICE](010039000B68E000/README.md) | `010039000B68E000` | 1.0.3 | 4.5.0 | Unreal Engine 4; profile from peanuts-native, untested here | NVN |
+| [Resident Evil Revelations 2](010095300212A000/README.md) | `010095300212A000` | 1.0.2 | 1.6.0 | Capcom MT Framework; profile from peanuts-native, untested here | NVN |
+| [ARMS](01009B500007C000/README.md) | `01009B500007C000` | 5.5.1 | 4.4.3 | engine not named by its author; profile from peanuts-kits, untested here | NVN |
+| [Bomb Rush Cyberfunk](0100317014B7C000/README.md) | `0100317014B7C000` | 1.0.20515 | 15.3.2 | Unity 2021.3.20f1 IL2CPP, FMOD; profile from peanuts-native, untested here | NVN |
+| [Horizon Chase Turbo](01009EA00B714000/README.md) | `01009EA00B714000` | 2.1 | 10.4.1 | Unity 2018.4.27f1 IL2CPP, FMOD; profile from peanuts-native, untested here | NVN |
+| [Road 96](010031B0145B4000/README.md) | `010031B0145B4000` | 1.05 | 11.4.3 | Unity IL2CPP (2020.3.12f1), FMOD; profile from nxnative, untested here | NVN |
+| [STORY OF SEASONS: Pioneers of Olive Town](010082E012A84000/README.md) | `010082E012A84000` | 1.1.0 | ? | engine not named by its author; profile from peanuts-native, untested here | NVN |
+| [Sky Force Reloaded](01006FE005B6E000/README.md) | `01006FE005B6E000` | 1.1.1 | 4.5.0 | Unity 2017; profile from nx2android, untested here | NVN |
+| [SEGA Genesis – Nintendo Switch Online](0100B3C014BDA000/README.md) | `0100B3C014BDA000` | 3.1.1 | 18.3.0 | Genesis emulator (Lua UI); profile from nxnative, untested here | NVN |
+| [The Patrick Star Game](01008AF01AD22000/README.md) | `01008AF01AD22000` | 1.0.1 | 16.2.4 | Unity 2022.3 IL2CPP, FMOD; profile from nxnative, untested here | NVN |
+| [Touhou Koumakyou: New Classic - the Embodiment of Scarlet Devil](01007680281C2000/README.md) | `01007680281C2000` | 1.08 | 22.2.0 | Native C++, GLSLC; profile from nxnative, untested here | NVN |
+| [#DRIVE Rally](010083802449A000/README.md) | `010083802449A000` | 1.0.1 | ? | engine not named by its author; profile from nx2android, untested here | NVN |
+| [APE OUT](01005B100C268000/README.md) | `01005B100C268000` | 1.0.4 | ? | engine not named by its author; profile from nx2android, untested here | NVN |
+| [Azur Lane: Crosswave](010065D012FA0000/README.md) | `010065D012FA0000` | 1.0.0 | ? | engine not named by its author; profile from peanuts-native, untested here | NVN |
+| [BlazBlue: Cross Tag Battle](010090F00A76A000/README.md) | `010090F00A76A000` | 2.0.2 | ? | engine not named by its author; profile from peanuts-native, untested here | NVN |
+| [Bookbound Brigade](010054500F564000/README.md) | `010054500F564000` | 1.0.2 | 8.2.1 | Unity 2018.4.3f1 IL2CPP, FMOD; profile from peanuts-native, untested here | NVN |
+| [Cars 3: Driven to Win](01008D1001512000/README.md) | `01008D1001512000` | 1.0.0 | 0 (`nnSdk-0_12_17`) | engine not named by its author; profile from nxnative, untested here | NVN |
+| [Dragon Quest Builders 2](01001C500E72E000/README.md) | `01001C500E72E000` | 1.7.3 | 5 | engine not named by its author; profile from peanuts-native, untested here | NVN |
+| [Dungeon Village 2](0100EA001813A000/README.md) | `0100EA001813A000` | 1.59 | ? | engine not named by its author; profile from nx2android, untested here | NVN |
+| [FIFA 21 Legacy Edition](01000A001171A000/README.md) | `01000A001171A000` | 1.0.7 | 9.6.0 | engine not named by its author; profile from nx2android, untested here | NVN |
+| [FINAL FANTASY III (Pixel Remaster)](01002E2014158000/README.md) | `01002E2014158000` | 1.2.0 | 19.2.2 | Unity 2022.3.30f1; profile from peanuts-native, untested here | NVN |
 
 ## Keys
 
