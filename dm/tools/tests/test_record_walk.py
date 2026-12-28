@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import hostcc  # the POSIX calls a Windows C library lacks
 
 REPO = Path(__file__).resolve().parents[3]
 HARNESS = r"""
@@ -24,6 +25,7 @@ typedef struct { uint64_t fence; int fenced; } sync_t;
 typedef struct { uint64_t val; uint32_t mode, value; } p_wait_event;
 typedef struct { const uint8_t *p; uint64_t fence; } qs_wsnap;
 typedef struct { int nwait, nws, w0done, w0kind; uint64_t w0fence, w0word; uint32_t w0mode, w0value; qs_wsnap *ws; } job_t;
+%(submitted)s
 %(walk)s
 static uint8_t *put(uint8_t *p, uint32_t op, uint32_t size, const void *v) { op_hdr h = {op, size}; memcpy(p, &h, 8); if (size > 8) memcpy(p + 8, &v, 8); return p + size; }
 int main(void) {
@@ -47,13 +49,15 @@ class RecordWalk(unittest.TestCase):
     def test_other_data_in_a_nested_list_ends_it(self):
         obj = (REPO / 'dm/gfx/nvn/nvn_obj.h').read_text(encoding='utf-8')
         ops = re.search(r'enum \{\s*OP_END,.*?OP_COUNT_\s*\};', obj, re.S).group(0)
+        rec = (REPO / 'dm/gfx/nvn/nvn_syncrec.h').read_text(encoding='utf-8')   # what a submitted sync gets since 259249c61
+        a = rec.index('static inline void nvn_sync_submitted('); submitted = rec[a:rec.index('\n}\n', a) + 3]
         for v in ('vk_android', 'vk_android_mali'):
             with self.subTest(v), tempfile.TemporaryDirectory() as t:
                 s = (REPO / 'dm/gfx' / v / 'vka_worker.c').read_text(encoding='utf-8')
                 a = s.index('static void fence_syncs('); walk = s[a:s.index('\n}\n', a) + 3]
                 src, exe = Path(t, 'w.c'), str(Path(t, 'w'))
-                src.write_text(HARNESS % {'ops': ops, 'walk': walk}, encoding='utf-8', newline='')
-                b = subprocess.run(['cc', '-std=gnu11', '-w', '-I', str(REPO / 'dm/gfx' / v), '-o', exe, str(src)], capture_output=True, text=True); self.assertEqual(b.returncode, 0, b.stderr)
+                src.write_text(HARNESS % {'ops': ops, 'submitted': submitted, 'walk': walk}, encoding='utf-8', newline='')
+                b = hostcc.run(['cc', '-std=gnu11', '-w', '-I', str(REPO / 'dm/gfx' / v), '-o', exe, str(src)], capture_output=True, text=True); self.assertEqual(b.returncode, 0, b.stderr)
                 r = subprocess.run([exe], capture_output=True, text=True); self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_every_walk_checks_the_header_before_it_uses_it(self):

@@ -122,7 +122,7 @@ Checks (paste the result lines)
 - `python3 peanuts/scripts/pr_ready.py`: nothing to fix ([The profile rules](#the-profile-rules)).
 - `python3 dm/tools/docs_patches.py`, and commit its output.
 - For a profile with `shader_files.tsv`: the full and targeted split times, and that their tables match.
-- `python3 -m unittest discover -s dm/tools/tests`: give the failure count at your head and at its merge-base. A pull request adds none.
+- `python3 tools/tests/run_all.py`: no file fails; paste its last lines.
 - On a JDK newer than 17, run the Python tests with `JDK_JAVAC_OPTIONS='--release 17'`. The tests that run the app's Java on the JVM compile it with `-Xlint:all -Werror`, and the app is built for Java 17: JDK 20 and later call `URL(String)` deprecated, so without the option five tests of `peanuts/tests` fail on that warning (`test_amiibo`, `test_app_update`, `test_nextendo_account`, `test_nextendo_session`, `test_nextendo_social`).
 - `check-profiles.sh <title ID>`, `gen_runtime_profile.py check-all`. A new scalar profile key also needs `gen_runtime_profile.py c-regions --write` (the key in `game.py`, one `SCALAR` and one `LAYOUT` row in the generator first; see "Adding a key" under Keys in `dm/games/README.md`), then `sh peanuts/scripts/check-runtime-profile.sh`.
 
@@ -350,6 +350,10 @@ by what the change touches: [Before you open a pull request](peanuts-docs/agents
    `MAP_FIXED_NOREPLACE`.
 2. **Python tests**: `DM_GAME=<id> python3 -m unittest discover -s dm/tools/tests`. They include the launcher's JVM
    tests (`test_android_*.py`) and the docs check (`test_docs.py`).
+   `python3 tools/tests/run_all.py` runs every Python test of the repository, the main set and then the Switch 2 module's
+   (`s2/dm/tools/tests`), each from its own folder and with its own `DM_GAME`; it counts the files and tests that passed, failed
+   and were skipped (`--reasons`: why) and ends with 1 when a file failed. `--set main|s2`, `--jobs N` and part of a file's name
+   narrow it. A test that cannot run on a computer, or that needs a file this tree does not carry, skips with its reason.
 3. **Device runs** with a test app ([peanuts-docs/development/android/TESTING.md](peanuts-docs/development/android/TESTING.md)): about 20 s of play past the level
    load, on the system driver **and** on a Turnip driver
    ([Custom GPU drivers](android/README.md#custom-gpu-drivers)). Name the games, their versions, the device and

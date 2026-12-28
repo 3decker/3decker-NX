@@ -4,6 +4,9 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import sys
+sys.path.append(str(Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import hostcc  # the POSIX calls a Windows C library lacks
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -47,6 +50,7 @@ static int VKA_ENV(const char *name, int def) {
     return 1;
 }
 static void vka_fp_host(const char *n) { (void)n; }
+static void vka_perf_bg_thread(void) {}
 static void pause_point(void) {}
 static void pc_open(void) {}
 static int vka_depth_zero(void) { return 1; }
@@ -206,7 +210,7 @@ class PsoPfPacingTests(unittest.TestCase):
             path = Path(td)
             src, exe = path / 'test.c', path / 'test'
             src.write_text(c_src, encoding='utf-8', newline='')
-            subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror',
+            hostcc.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror',
                             '-Wno-parentheses', '-Wno-unused-function', '-pthread', '-fsanitize=address,undefined',
                             str(src), '-o', str(exe)], check=True)
             subprocess.run([str(exe)], cwd=td, check=True)

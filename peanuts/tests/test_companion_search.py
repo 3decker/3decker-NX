@@ -5,6 +5,9 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys
+sys.path.append(str(Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import hostcc  # the POSIX calls a Windows C library lacks
 
 ROOT = Path(__file__).resolve().parents[2]
 TITLE = '0100000011D90000'
@@ -42,7 +45,7 @@ int main(int argc, char **argv) {
 }
 ''', encoding='utf-8', newline='')
         cls.exe = cls.root / 'search'
-        subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', str(harness), '-o', str(cls.exe)], check=True)
+        hostcc.run(['cc', '-std=c11', '-Wall', '-Wextra', str(harness), '-o', str(cls.exe)], check=True)
 
     @classmethod
     def tearDownClass(cls):
@@ -61,7 +64,7 @@ int main(int argc, char **argv) {
 
     def search(self, pack, expected, romfs=None):
         pack.mkdir(parents=True, exist_ok=True)
-        r = subprocess.run([str(self.exe), str(pack), romfs or self.game], capture_output=True, text=True)
+        r = subprocess.run([str(self.exe), pack.as_posix(), Path(romfs or self.game).as_posix()], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0 if expected else 1, r.stderr)
         if expected:
             self.assertEqual(Path(r.stdout.strip()).resolve(), expected.resolve())

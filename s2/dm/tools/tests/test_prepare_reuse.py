@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+import types
 import zipfile
 
 REPO = Path(__file__).resolve().parents[3]
@@ -23,6 +24,13 @@ class Prepare(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
+        if os.name == 'nt':   # the tool runs on the phone: it syncs the folder itself and writes its index in text mode with '\n'
+            def lf(path, proofs, pairs, hashes, real=shaders.save_index):
+                real(path, proofs, pairs, hashes); path.write_bytes(path.read_bytes().replace(b'\r\n', b'\n'))
+            fake = types.SimpleNamespace(**vars(os))
+            fake.open = lambda p, *a: os.open(self.root / 'proofs.json', os.O_RDWR) if Path(p).is_dir() else os.open(p, *a)
+            for name, value in (('os', fake), ('save_index', lf)):
+                cm = patch.object(shaders, name, value); cm.start(); self.addCleanup(cm.stop)
 
     def test_decode_bounds_and_multiple_frames(self):
         scan = prepare_split.PrepareScan(None, 1, None)
@@ -89,7 +97,7 @@ class Prepare(unittest.TestCase):
         files = {k: self.result(k) for k in keys}
         proofs = {k: k for k in keys}
         old = dict(keys=proofs, inputs='old', results={k: shaders.file_hash(p) for k, p in files.items()})
-        (self.root / 'proofs.json').write_text(json.dumps(old))
+        (self.root / 'proofs.json').write_text(json.dumps(old), encoding='utf-8', newline='')
         files['pixel'].write_bytes(files['pixel'].read_bytes()[:-1] + b'x')
         files['interrupted'].write_bytes(files['interrupted'].read_bytes()[:6])
         proofs['changed'] = 'new record'
@@ -123,7 +131,7 @@ class Prepare(unittest.TestCase):
             path.write_bytes(raw[:8] + struct.pack('<I', len(h)) + h + raw[-3:])
             files[key] = path
         old = dict(keys=dict.fromkeys(keys, 'before'), inputs='old', results={k: shaders.file_hash(p) for k, p in files.items()})
-        (self.root / 'proofs.json').write_text(json.dumps(old))
+        (self.root / 'proofs.json').write_text(json.dumps(old), encoding='utf-8', newline='')
         files['damaged'].write_bytes(files['damaged'].read_bytes()[:-1] + b'x')
         def migrate(v):
             return {**old['keys'], 'changed': 'different'} if v == 'ffef6249a256' else {}
@@ -150,12 +158,12 @@ class Prepare(unittest.TestCase):
         out.mkdir()
         (out / 'main.patched.bin').write_bytes(b'code')
         marker = out / 'main.android.key'
-        marker.write_text('old variant=43\n')
+        marker.write_text('old variant=43\n', encoding='utf-8', newline='')
         with patch.object(pack_android, 'variants', return_value=[('43', ['main'])]), \
              patch.object(pack_android, 'shared_patches_only', return_value='0'), \
              patch.object(pack_android, 'rewrite_keys', return_value=['new', 'old']):
             pack_android.rewrite_variants(None, {'main': None}, self.root, None, reuse='1')
-        self.assertEqual(marker.read_text(), 'new variant=43\n')
+        self.assertEqual(marker.read_text(encoding='utf-8'), 'new variant=43\n')
 
 
 if __name__ == '__main__':

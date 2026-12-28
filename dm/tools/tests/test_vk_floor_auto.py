@@ -4,6 +4,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import hostcc  # the POSIX calls a Windows C library lacks
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -246,8 +247,8 @@ int main(int argc, char **argv) {
         with tempfile.TemporaryDirectory() as td:
             src, exe = Path(td) / 'floor_auto.c', Path(td) / 'floor_auto'
             src.write_text(harness, encoding='utf-8', newline='')
-            built = subprocess.run(
-                ['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-Wno-address', str(src), '-o', str(exe)],
+            built = hostcc.run(
+                ['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-Wno-address', '-Wno-unknown-warning-option', '-Wno-unused-but-set-global', str(src), '-o', str(exe)],
                 capture_output=True, text=True,
             )
             self.assertEqual(built.returncode, 0, built.stderr)

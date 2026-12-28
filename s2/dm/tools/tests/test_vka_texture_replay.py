@@ -3,12 +3,23 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import hostcc  # the POSIX calls a Windows C library lacks
 
 
 DM = Path(__file__).resolve().parents[2]
 
 
-TEX = (DM / "gfx/vk_android/vka_tex.c").read_text()
+def tex_source():
+    """vka_tex.c, with the kinds of GPU writes and gw_t where they stood before 76e0f7eac moved them into vka_written.h"""
+    vk = DM / "gfx/vk_android"
+    written = (vk / "vka_written.h").read_text(encoding='utf-8')
+    kinds = written[written.index("enum { GW_COPY,"):written.index("// The same ranges, stored to by a shader once more")]
+    tex = (vk / "vka_tex.c").read_text(encoding='utf-8')
+    at = tex.index("static gw_t *g_gw;")
+    return tex[:at] + kinds + tex[at:]
+
+
+TEX = tex_source()
 
 def section(first, end):
     start = TEX.index(first)
@@ -22,9 +33,9 @@ def run_fixture(code, *sources, args=((),)):
 #define grid_overlap(...) ((void)0)
 #define grid_register(...) ((void)0)
 #define grid_reject(...) 0
-""" + code)
+""" + code, encoding='utf-8', newline='')
         exe = source.with_suffix("")
-        subprocess.run(["cc", "-std=gnu11", "-Werror", "-fsanitize=address,undefined",
+        hostcc.run(["cc", "-std=gnu11", "-Werror", "-fsanitize=address,undefined",
                         "-I", DM / "gfx/vk_android", "-I", DM / "gfx/nvn", "-I", DM / "gfx/nvn/include",
                         "-I", DM / "third_party/vulkan-headers/include",
                         source, *sources, "-o", exe], check=True)
@@ -51,6 +62,7 @@ static int placed;
 #define vka_addr_run(a,n,b,o) (placed ? (n) : 0)
 #define vka_rp_fence() recording
 #define vka_tbuf_wrote(a,n) ((void)0)
+#define SPL_CNT(what) ((void)0)   // (76e0f7eac: the replay split's counts)
 #define grid_copy(src,dst,n,backed) assert(0)  // Diagnostics are off in this fixture.
 #define vka_addr(...) 0
 #define dm_guest_unmapped(...) 0
@@ -123,7 +135,7 @@ int main(void) {
         run_fixture(code)
 
     def test_compute_handles_precede_aliased_output_writes(self):
-        draw = (DM / "gfx/vk_android/vka_draw.c").read_text()
+        draw = (DM / "gfx/vk_android/vka_draw.c").read_text(encoding='utf-8')
         bind = draw[draw.index("static int bind_sets("):draw.index("static int ahead_images(")]
         # Writable storage can alias the dispatch's input table. Binding that
         # output records an opaque write which would mask the initial handles.
@@ -312,7 +324,7 @@ int main(void) {
 """)
 
     def test_mip_writeback_checks_actual_segment_bits_and_retains_readers(self):
-        source = (DM / "gfx/vk_android/vka_mip_back.inc").read_text()
+        source = (DM / "gfx/vk_android/vka_mip_back.inc").read_text(encoding='utf-8')
         code = r"""
 #include <assert.h>
 #include <pthread.h>
@@ -499,7 +511,7 @@ int main(void) {
 """)
 
     def test_grid_copies_opt_in(self):
-        mem = (DM / "gfx/vk_android/vka_mem.c").read_text()
+        mem = (DM / "gfx/vk_android/vka_mem.c").read_text(encoding='utf-8')
         code = r"""
 #include <assert.h>
 #include <errno.h>
@@ -546,7 +558,7 @@ int main(void) {
 """)
 
     def test_mip_copy_after_shared_block_fault(self):
-        source = (DM / "gfx/vk_android/vka_mip_back.inc").read_text()
+        source = (DM / "gfx/vk_android/vka_mip_back.inc").read_text(encoding='utf-8')
         code = r"""
 #include <assert.h>
 #include "vka_texlimit.h"
@@ -713,7 +725,7 @@ int main(void) {
     def test_failed_static_block_releases_only_acquired_resources(self):
         # The write bitmap shares static blocks with shader constants. A failed
         # growth must leave the old block usable and release the partial one.
-        shader = (DM / "gfx/vk_android/vka_shader.c").read_text()
+        shader = (DM / "gfx/vk_android/vka_shader.c").read_text(encoding='utf-8')
         block = shader[shader.index("// ---------- Static memory:"):
                        shader.index("// ---------- Physical pointers")]
         run_fixture(r"""
@@ -957,7 +969,7 @@ int main(void) {
 """)
 
     def test_dirty_published_chain_taken_over_before_paint(self):
-        draw = (DM / "gfx/vk_android/vka_draw.c").read_text()
+        draw = (DM / "gfx/vk_android/vka_draw.c").read_text(encoding='utf-8')
         code = r"""
 #include <assert.h>
 #include <stdatomic.h>
@@ -1148,7 +1160,7 @@ int main(int argc,char **argv) {
 """, args=(("0",), ("1",)))
 
     def test_mip_copy_requires_matching_storage_and_no_newer_writes(self):
-        source = (DM / "gfx/vk_android/vka_mip_back.inc").read_text()
+        source = (DM / "gfx/vk_android/vka_mip_back.inc").read_text(encoding='utf-8')
         code = r"""
 #include <assert.h>
 #include <stdint.h>
@@ -1202,7 +1214,7 @@ int main(void) {
         run_fixture(code)
 
     def test_mip_snapshot_only_supplies_the_current_copy(self):
-        source = (DM / "gfx/vk_android/vka_mip_back.inc").read_text()
+        source = (DM / "gfx/vk_android/vka_mip_back.inc").read_text(encoding='utf-8')
         code = r"""
 #include <assert.h>
 #include <stdint.h>
@@ -1404,7 +1416,7 @@ int main(void) {
 
     def test_load_block_fit(self):
         vk = DM / "gfx/vk_android"
-        mem = (vk / "vka_imgmem.c").read_text()
+        mem = (vk / "vka_imgmem.c").read_text(encoding='utf-8')
         def part(first, end):
             start = mem.index(first)
             return mem[start:mem.index(end, start)]
@@ -1424,8 +1436,8 @@ static struct { VkDevice dev; VkPhysicalDeviceProperties props; } V;
 static void release(VkDevice dev, VkDeviceMemory dm, void *a) {}
 static struct { typeof(&release) vkFreeMemory; } vk = {release};
 """
-        code += next(line for line in (vk / "vka.h").read_text().splitlines() if "} vka_imem;" in line) + "\n"
-        code += next(line for line in (vk / "vka.h").read_text().splitlines() if "VKA_PACK_IDLE" in line) + "\n"
+        code += next(line for line in (vk / "vka.h").read_text(encoding='utf-8').splitlines() if "} vka_imem;" in line) + "\n"
+        code += next(line for line in (vk / "vka.h").read_text(encoding='utf-8').splitlines() if "VKA_PACK_IDLE" in line) + "\n"
         code += part("#define UNIT", "// Allocations made")
         code += part("static int take(", "// Recheck the driver")
         code += part("static void block_release(", "// For the stats line:")
@@ -1713,8 +1725,12 @@ int main(void) {
 #include <stdlib.h>
 #include <string.h>
 #include <vulkan/vulkan_core.h>
+#include <stdatomic.h>
 #include "nvn_obj.h"
+#include "vka_sampboost.h"
 static int switch_value, created;
+#define VKA_ENVF(name, def) (def)   // (4bc4821f4: DM_VK_ANISO and DM_VK_LOD_BIAS, off)
+#define VLOG(...) ((void)0)
 #define VKA_ENV(name, def) switch_value
 #define VRED_ONCE(...) ((void)0)
 static struct { VkDevice dev; VkPhysicalDeviceProperties props; int minmax; } V;
@@ -1780,7 +1796,7 @@ int main(int argc, char **argv) {
         run_fixture(code, args=((), ("expanded",)))
 
     def test_separate_sampler_formats(self):
-        draw = (DM / "gfx/vk_android/vka_draw.c").read_text()
+        draw = (DM / "gfx/vk_android/vka_draw.c").read_text(encoding='utf-8')
         start = draw.index("VkSampler vka_samp_view_rec(")
         stage = draw[start:draw.index("// Specialize the loop", start)]
         stage = stage[:stage.index("        case VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER:")] + stage[stage.index("        case VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER:"):]
@@ -1890,7 +1906,7 @@ int main(void) {
         run_fixture(code)
 
     def test_texture_copy_staging_allocation(self):
-        hle = (DM / "gfx/nvn/hle_nvn.c").read_text()
+        hle = (DM / "gfx/nvn/hle_nvn.c").read_text(encoding='utf-8')
         start = hle.index("int nvn_tex_mirror_t2t(")
         end = hle.index("\n}", start) + 2
         code = r"""
@@ -1915,7 +1931,7 @@ int main(void) {
         run_fixture(code, DM / "gfx/nvn/nvn_tex.c")
 
     def test_buffer_image_numeric_class(self):
-        tbuf = (DM / "gfx/vk_android/vka_tbuf.c").read_text()
+        tbuf = (DM / "gfx/vk_android/vka_tbuf.c").read_text(encoding='utf-8')
 
         def part(first, end):
             start = tbuf.index(first)
@@ -1926,19 +1942,24 @@ int main(void) {
 #include <pthread.h>
 #include <stdatomic.h>
 #include <vulkan/vulkan_core.h>
+#include <stdlib.h>
 #include "dmsh_abi_vk.h"
-#define NIMG 2
+#include "vka_tbuf_index.h"
 #define vka_frame() 9u
 #define tbuf_mode() 1
 #define vka_tex_id_is_buffer(id) ((id) == 7)
 #define vka_ub_overlaps(a,n) 0
 static pthread_mutex_t g_mu = PTHREAD_MUTEX_INITIALIZER;
 typedef struct { struct { VkFormat view; } f; int format; unsigned elems; uint64_t addr, bytes; } tb_t;
+typedef struct { int none; } vka_imem;   // (62234ab0d: an image's memory comes from the shared blocks, and the images are found through a hash)
+#define VKA_ENV(name, def) (def)
 static tb_t tex = {{VK_FORMAT_R32_UINT}, 13, 16, 0x1000, 64};
 static int tb_of(int id, tb_t *t) { *t = tex; return id == 7; }
+static void nothing(void *c, int i) { (void)c; (void)i; }
+static void nowhere(void *c, int to, int from) { (void)c; (void)to; (void)from; }
 """
         code += part("typedef struct { uint64_t addr, bytes, last, copied_frame;", "static void destroy_img")
-        code += part("static int shape(", "static timg *img_make")
+        code += part("static int shape(", "static void img_retire(")
         code += part("int vka_tbuf_pending(", "void vka_tbuf_refresh(")
         code += part("VkImageView vka_tbuf_image_view_format(", "VkImageView vka_tbuf_image_view(")
         code += r"""
@@ -1947,6 +1968,8 @@ int main(void) {
     assert(vka_tbuf_pending(7, 1));
     g_i[0] = (timg){.addr=tex.addr, .bytes=tex.bytes, .elems=tex.elems, .format=tex.format,
                     .is2d=1, .copied_frame=vka_frame(), .v=(VkImageView)(uintptr_t)3};
+    tbi_key key = key_of(&tex, 1);
+    assert(!tbi_room(&g_x, vka_frame(), 2, nothing, nowhere, NULL) && !tbi_add(&g_x, &key, tex.bytes, vka_frame()));
     g_ni = 1;
     for (unsigned i = 0; i < sizeof dims / sizeof *dims; i++) {
         VkFormat fmt;
@@ -1992,7 +2015,7 @@ static int g_nsreg, g_nsres;
         code += section("static void dirty(int **list, int *n, int *cap, uint8_t **flag, int nslots, int id) {",
                         "void mtl_set_tex_pool_n")
         code += section("static int capture_id(", "int vka_cap_cpuw")
-        hle = (DM / "gfx/nvn/hle_nvn.c").read_text()
+        hle = (DM / "gfx/nvn/hle_nvn.c").read_text(encoding='utf-8')
         start = hle.index("static p_bind_handles *bind_handles(")
         code += r"""
 #define __ANDROID__ 1

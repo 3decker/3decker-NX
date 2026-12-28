@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 JAVA = REPO / 'android/app/src'
@@ -15,7 +16,8 @@ TEST = JAVA / 'jvmtest/java/dev/nxnative/android/AdbControlJvmTest.java'
 # The handlers MainActivity.fromIntent calls (and start(), which reads no_pause from the launcher's intent)
 HANDLERS = [JAVA / 'main/java/dev/nxnative/android/MainActivity.java', JAVA / 'main/java/dev/nxnative/android/GpuDriver.java',
             JAVA / 'main/java/dev/nxnative/android/PackUi.java', JAVA / 'ondevice/java/dev/nxnative/android/Ondevice.java']
-NOT_CONTROL = {'frontend_game'}   # FrontendLaunch's hand-over: what the exported .Launch alias already does for any app
+NOT_CONTROL = {'frontend_game',   # FrontendLaunch's hand-over: what the exported .Launch alias already does for any app
+               'tdx_game_page', 'tdx_game_page_dir'}   # All consoles' tap opens a game's page, as a tap on Home does (a1ce0bbbb): it starts and changes nothing
 EXTRA = re.compile(r'(?:get\w*Extra|hasExtra)\("([a-z_]+)"')
 
 
@@ -42,13 +44,13 @@ class Gate(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='adbcontrol_'))
-        subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(cls.tmp / 'classes'), str(SRC), str(TEST)], check=True, capture_output=True, text=True)
+        javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(cls.tmp / 'classes'), str(SRC), str(TEST)], check=True, capture_output=True, text=True)
 
     @classmethod
     def tearDownClass(cls): shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def java(self, *a):
-        r = subprocess.run(['java', '-cp', str(self.tmp / 'classes'), 'dev.nxnative.android.AdbControlJvmTest', *a], capture_output=True, text=True)
+        r = javarun.run(['java', '-cp', str(self.tmp / 'classes'), 'dev.nxnative.android.AdbControlJvmTest', *a], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout.rstrip('\n').split(' ', 1)[1] if ' ' in r.stdout.strip() else ''
 

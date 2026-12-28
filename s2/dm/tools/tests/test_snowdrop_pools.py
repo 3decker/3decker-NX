@@ -4,6 +4,7 @@ import struct
 import sys
 import tempfile
 import unittest
+import carried
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -114,18 +115,23 @@ class ProfileTest(unittest.TestCase):
     def test_key_and_defaults(self):
         with tempfile.TemporaryDirectory() as t:
             p = Path(t) / 'p'; p.mkdir()
-            (p / 'game.tsv').write_text('title_id\t0100000000000000\n')
+            (p / 'game.tsv').write_text('title_id\t0100000000000000\n', encoding='utf-8', newline='')
             self.assertEqual(sp.profile_sizes({'DM_GAME': str(p)})[0], sp.DEFAULT)
-            (p / 'game.tsv').write_text('snowdrop_pools\t1024\t256\t768\n')
+            (p / 'game.tsv').write_text('snowdrop_pools\t1024\t256\t768\n', encoding='utf-8', newline='')
             self.assertEqual(sp.profile_sizes({'DM_GAME': str(p)}), ((1024, 256, 768), 'profile'))
             for bad in ('2048\t512', '2048\t512\t2048', '0\t512\t512', 'a\tb\tc'):
-                (p / 'game.tsv').write_text(f'snowdrop_pools\t{bad}\n')
+                (p / 'game.tsv').write_text(f'snowdrop_pools\t{bad}\n', encoding='utf-8', newline='')
                 with self.assertRaises(SystemExit): sp.profile_sizes({'DM_GAME': str(p)})
         self.assertEqual(sp.profile_sizes({})[0], sp.DEFAULT)
 
+    @carried.profile('0100317013770000')
     def test_the_two_games_profiles(self):
         games = Path(__file__).resolve().parents[2] / 'games'
         self.assertEqual(sp.profile_sizes({'DM_GAME': str(games / '0100317013770000')})[0], (2048, 512, 1280))
+
+    @carried.profile('010067300059A000')
+    def test_the_other_game(self):
+        games = Path(__file__).resolve().parents[2] / 'games'
         self.assertEqual(sp.profile_sizes({'DM_GAME': str(games / '010067300059A000')})[0], (2048, 512, 512))
 
 

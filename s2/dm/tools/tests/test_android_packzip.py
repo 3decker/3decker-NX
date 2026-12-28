@@ -2,11 +2,13 @@
 and android/app/src/jvmtest's PackZipJvmTest: an export and import round trip (a stored zip, read back; the imported pack equal to the exported one file by file),
 zip slip refused with nothing written, a pack of a title without a profile (or of another game than the sheet's) refused, unfinished code refused, a pack with no library taken (a code-only Prepare),
 and the swap that keeps the current pack until the new one has its name. Skipped without a JDK."""
+import os
 import shutil
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 WORDS = REPO / 'android/app/src/main/java/dev/nxnative/android/Words.java'   # the pure classes' text (Words), compiled with them
@@ -24,17 +26,18 @@ public final class BuildConfig {
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
 class PackZipJvm(unittest.TestCase):
+    @unittest.skipIf(os.name == 'nt', "SaveStore.inside compares paths with Android's '/' separator")
     def test_export_import(self):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
             (d / 'stub').mkdir()
-            (d / 'stub/BuildConfig.java').write_text(STUB)
+            (d / 'stub/BuildConfig.java').write_text(STUB, encoding='utf-8', newline='')
             srcs = [SRC / f'{n}.java' for n in ('PackZip', 'SteadyFile', 'Pack', 'DumpLayout', 'BuildCheck', 'RomfsCheck', 'Nup', 'Nsp', 'NspCrypto', 'Nacp', 'Zstd', 'Lz4b', 'Profile', 'ShaderLibs', 'SaveStore', 'Streams')]
-            r = subprocess.run(['javac', '-Xlint:all,-try', '-Werror', '-d', str(d / 'classes'), str(WORDS), *map(str, srcs), str(TEST), str(d / 'stub/BuildConfig.java')],
+            r = javarun.run(['javac', '-Xlint:all,-try', '-Werror', '-d', str(d / 'classes'), str(WORDS), *map(str, srcs), str(TEST), str(d / 'stub/BuildConfig.java')],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             (d / 'run').mkdir()
-            r = subprocess.run(['java', '-cp', str(d / 'classes'), 'dev.nxnative.android.PackZipJvmTest', str(d / 'run')], capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', str(d / 'classes'), 'dev.nxnative.android.PackZipJvmTest', str(d / 'run')], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertTrue(r.stdout.startswith('ok '), r.stdout)
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import os
 import json
 import subprocess
 import sys
@@ -83,8 +84,8 @@ class BenchAndroid(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             tsv, log = root / "frames.tsv", root / "game.log"
-            tsv.write_text(TIMING)
-            log.write_text(LOG)
+            tsv.write_text(TIMING, encoding='utf-8', newline='')
+            log.write_text(LOG, encoding='utf-8', newline='')
             result = report(tsv, log, None, None, 0.05, 0.25, "scene_mark")
             self.assertEqual(result["window"]["end_s"], 5.3)
             self.assertEqual(result["metrics"], {
@@ -100,11 +101,11 @@ class BenchAndroid(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             tsv, log = root / "frames.tsv", root / "game.log"
-            log.write_text(LOG)
+            log.write_text(LOG, encoding='utf-8', newline='')
             for rows in (None, TIMING.split("6\t@t_s")[0], TIMING.replace("4\t@frame_ms\t66.7\n", ""),
                          TIMING.replace("4\t@t_s\t5.147\n", "")):
                 if rows is not None:
-                    tsv.write_text(rows)
+                    tsv.write_text(rows, encoding='utf-8', newline='')
                 result = report(tsv if rows else None, log, None, None, 0, 0.3, "first_timed_frame")
                 self.assertIsNone(result["metrics"])
                 self.assertEqual(result["longframe_samples"], {
@@ -112,6 +113,7 @@ class BenchAndroid(unittest.TestCase):
                     "logged_frames_over_33_3_ms": 2, "logged_frames_over_66_7_ms": 1,
                 })
 
+    @unittest.skipIf(os.name == 'nt', 'runs a script with a #! line as a program (its stand-in adb)')
     def test_temporary_environment_restores_original_after_failure(self):
         class LocalShell:
             def remote(self, command, *, data=None):

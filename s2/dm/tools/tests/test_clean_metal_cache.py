@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # scripts/clean_metal_cache.py: which of Metal's build folders go, on a fake cache folder (no real Metal state is touched)
+import sys
 import importlib.util, os, tempfile, unittest
 from pathlib import Path
 from unittest import mock
@@ -21,6 +22,7 @@ def folder(root, name, changed, inner=None):   # a gpuarchiver-* folder, last ch
 
 
 class CleanTest(unittest.TestCase):
+    @unittest.skipUnless(sys.platform == 'darwin', "counts the blocks files take (st_blocks) in the Mac's Metal cache")
     def test_idle_and_older_than_every_host(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
@@ -36,6 +38,7 @@ class CleanTest(unittest.TestCase):
             self.assertFalse(old.exists())
             for p in (recent, deep, host, other, link): self.assertTrue(p.exists(), p)
 
+    @unittest.skipUnless(sys.platform == 'darwin', "counts the blocks files take (st_blocks) in the Mac's Metal cache")
     def test_dry_run_and_no_hosts(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td); d = folder(root, 'gpuarchiver-aaaaaa', NOW - 2 * 3600)

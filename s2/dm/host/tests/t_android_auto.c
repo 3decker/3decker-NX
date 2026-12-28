@@ -64,8 +64,12 @@ int main(void) {
     n = vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_QCOM, .qcom_old = 1, .memu = 1}, r, 16);
     CHECK(!val(r, n, "DM_VK_VIN_DYN"), "old Qualcomm without the extension: nothing to turn off");
 
-    // Another driver (Mali, 9): nothing; the cap on the output is kept
-    CHECK(vka_auto_rules(&(vka_auto_in){.driver_id = 9, .mesh_ext = 1, .vin_dyn_ext = 1, .prof_one_lane = 1, .prof_prepass_cut = 1, .prof_oq_split = 1}, r, 16) == 0, "other driver: no rule");
+    // Arm's own driver (Mali): a refused compute pipeline once more, and none of the others' rules
+    n = vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_ARM, .mesh_ext = 1, .vin_dyn_ext = 1, .prof_one_lane = 1, .prof_prepass_cut = 1, .prof_oq_split = 1}, r, 16);
+    CHECK(n == 1 && (v = val(r, n, "DM_VK_CS_RETRY")) && !strcmp(v, "1"), "Arm: compute pipelines tried again (%d rules)", n);
+
+    // Another driver (Samsung's, 21): nothing; the cap on the output is kept
+    CHECK(vka_auto_rules(&(vka_auto_in){.driver_id = 21, .mesh_ext = 1, .vin_dyn_ext = 1, .prof_one_lane = 1, .prof_prepass_cut = 1, .prof_oq_split = 1}, r, 16) == 0, "other driver: no rule");
     CHECK(vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_TURNIP}, r, 2) == 2, "at most max rules");
 
     // The line

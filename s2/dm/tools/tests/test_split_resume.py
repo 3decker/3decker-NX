@@ -15,7 +15,8 @@ from unittest import mock
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / 'dm/gfx/tools'))
-_had = os.environ.get('DM_GAME'); os.environ['DM_GAME'] = '01007BB017812000'   # shader_split loads a profile at import; other tests expect no default game
+import carried
+_had = os.environ.get('DM_GAME'); os.environ['DM_GAME'] = carried.ANY   # shader_split loads a profile at import (any will do); other tests expect no default game
 import shader_split as ss
 if _had is None: del os.environ['DM_GAME']
 else: os.environ['DM_GAME'] = _had
@@ -96,16 +97,16 @@ class Resume(unittest.TestCase):
         names = {os.path.basename(p) for p in ss.digest_sources()}
         for want in ('shader_split.py', 'romfs.py', 'unityfs.py', 'uepak.py', 'cpk.py', 'frostbite.py', 'smash_arc.py', 'profile_guess.py', 'game.py', 'nso.py', 'game.tsv'):
             self.assertIn(want, names)
-        mod = self.tmp / 'romfs.py'; mod.write_text('A = 1\n')
+        mod = self.tmp / 'romfs.py'; mod.write_text('A = 1\n', encoding='utf-8', newline='')
         a = ss.scan_digest(['x'], [], [str(mod)])
-        mod.write_text('A = 2\n')
+        mod.write_text('A = 2\n', encoding='utf-8', newline='')
         b = ss.scan_digest(['x'], [], [str(mod)])
         self.assertNotEqual(a, b)
         self.run_pooled(self.cache(a))
         self.assertEqual(self.run_pooled(self.cache(b))[2], 100)   # every file scanned again
 
     def test_a_foreign_class_is_refused(self):   # a planted file (shared storage) must not run code: it is dropped, nothing is called
-        os.makedirs(self.d); Path(self.d, 'digest').write_text('D')
+        os.makedirs(self.d); Path(self.d, 'digest').write_text('D', encoding='utf-8', newline='')
         class Boom:
             def __reduce__(self): return (os.system, ('echo planted > ' + str(self.tmp / 'ran'),))
         Boom.tmp = self.tmp
@@ -117,7 +118,7 @@ class Resume(unittest.TestCase):
         self.assertEqual(sorted(os.listdir(self.d)), ['digest'])
         reds = [l for l in said.getvalue().splitlines() if l.startswith('[RED] ')]   # a refused class is named, never silent
         self.assertEqual(len(reds), 2, said.getvalue())
-        self.assertTrue(any('posix.system' in l or 'os.system' in l for l in reds), reds); self.assertTrue(any('collections.Counter' in l for l in reds), reds)
+        self.assertTrue(any(f'{os.system.__module__}.system' in l or 'os.system' in l for l in reds), reds); self.assertTrue(any('collections.Counter' in l for l in reds), reds)
         with self.assertRaises(pickle.UnpicklingError): ss.ResultUnpickler(io.BytesIO(pickle.dumps(os.system))).load()
 
     def test_a_result_type_the_allow_list_lacks_turns_the_cache_off(self):   # checked on the first write: named, nothing kept, the split goes on
@@ -170,7 +171,7 @@ class Resume(unittest.TestCase):
         self.assertEqual((t.type, t.name, t.kids[0].name, t.kids[0].size), ('Shader', 'Base', 'x', 4))
 
     def test_a_folder_in_the_cache_is_removed(self):
-        os.makedirs(Path(self.d, 'sub/deeper')); Path(self.d, 'digest').write_text('D'); os.makedirs(Path(self.d, 'other'))
+        os.makedirs(Path(self.d, 'sub/deeper')); Path(self.d, 'digest').write_text('D', encoding='utf-8', newline=''); os.makedirs(Path(self.d, 'other'))
         self.cache('D'); self.assertEqual(sorted(os.listdir(self.d)), ['digest'])
         os.makedirs(Path(self.d, 'sub/deeper'))
         self.cache('E'); self.assertEqual(sorted(os.listdir(self.d)), ['digest'])
@@ -186,7 +187,7 @@ class Resume(unittest.TestCase):
         self.assertIsNone(c.d)
 
     def test_process_pool(self):   # J > 1: results come from worker processes; kept batches are not submitted again
-        self.enterContext(mock.patch.dict(os.environ, DM_GAME='01007BB017812000'))   # the workers import shader_split, which loads the profile
+        self.enterContext(mock.patch.dict(os.environ, DM_GAME=carried.ANY))   # the workers import shader_split, which loads the profile
         rom = self.tmp / 'rom'; rom.mkdir()
         jobs = [(str(rom / f'f{i}.bin'), f'f{i}.bin') for i in range(40)]
         for p, _ in jobs: Path(p).write_bytes(b'no shaders')
@@ -205,7 +206,7 @@ class Resume(unittest.TestCase):
         rom = self.tmp / 'RomFS'; (rom / 'sub').mkdir(parents=True)
         for i in range(40): (rom / f'sub/f{i}.bin').write_bytes(b'no shaders %d' % i)
         main = self.tmp / 'main'; main.write_bytes(b'NSO0' + bytes(0xfc))   # an NSO header of three empty segments
-        env = dict(os.environ, DM_GAME='01007BB017812000', J='1', DM_SPLIT_RESUME=self.d)
+        env = dict(os.environ, DM_GAME=carried.ANY, J='1', DM_SPLIT_RESUME=self.d)
         def split(tag):
             out = [self.tmp / tag / n for n in ('pkg', 'map.tsv', 'facts.tsv', 'pairs.tsv', 'pso.tsv')]; (self.tmp / tag).mkdir()
             r = subprocess.run([sys.executable, REPO / 'dm/gfx/tools/shader_split.py', rom, main, *out], capture_output=True, text=True, env=env)

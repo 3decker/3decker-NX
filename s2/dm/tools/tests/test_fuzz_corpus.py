@@ -1,6 +1,7 @@
 """The fuzz harnesses' regression corpus (dm/tools/fuzz/corpus/<parser>/, synthetic inputs only): every input a harness found a finding with is replayed on each tool-test run,
 so a fixed parser stays fixed. Inputs of findings still open (dm/tools/fuzz/known.tsv) are expected failures: once the parser is fixed the test reports an unexpected success,
 and the row comes out of known.tsv. The harnesses' seeds must parse cleanly, so the seeds and the parsers stay in step. No game files needed."""
+import signal
 import importlib
 from pathlib import Path
 import sys
@@ -23,6 +24,7 @@ def replay(test, h, data):
     except fuzzlib.Finding as f: test.fail(f'{h}: {f.signature}\n{f.text}')
 
 
+@unittest.skipUnless(hasattr(signal, 'SIGALRM'), "the replay's per-input timeout is SIGALRM (none on Windows)")
 class Corpus(unittest.TestCase):
     def test_seeds_parse_cleanly(self):
         for h in HARNESSES:
@@ -30,7 +32,7 @@ class Corpus(unittest.TestCase):
                 with self.subTest(harness=h, seed=name): replay(self, h, data)
 
     def test_known_rows_name_corpus_inputs(self):
-        rows = [line.split('\t') for line in fuzzlib.KNOWN.read_text().splitlines() if line.strip() and not line.startswith('#')]
+        rows = [line.split('\t') for line in fuzzlib.KNOWN.read_text(encoding='utf-8').splitlines() if line.strip() and not line.startswith('#')]
         for row in rows:
             with self.subTest(row=row[:3]):
                 self.assertEqual(len(row), 5, 'harness, signature pattern, corpus files, issue, what')

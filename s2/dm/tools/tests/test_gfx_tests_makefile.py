@@ -11,7 +11,7 @@ TESTS = REPO / 'dm/gfx/tests'
 
 
 def makefile():
-    return (TESTS / 'Makefile').read_text()
+    return (TESTS / 'Makefile').read_text(encoding='utf-8')
 
 
 def rules():   # the test binaries the Makefile has build rules for
@@ -32,8 +32,9 @@ def sources():
 
 
 def ignored(paths):   # the paths .gitignore ignores, tracked or not
-    r = subprocess.run(['git', 'check-ignore', '--no-index', '--stdin'], cwd=REPO, input='\n'.join(paths) + '\n', capture_output=True, text=True)
-    return set(r.stdout.split())
+    # bytes in: a text-mode pipe on Windows writes '\r\n', and git then reads 't_x\r', which no pattern ignores
+    r = subprocess.run(['git', 'check-ignore', '--no-index', '--stdin'], cwd=REPO, input=('\n'.join(paths) + '\n').encode('utf-8'), capture_output=True)
+    return set(r.stdout.decode('utf-8').split())
 
 
 class RunList(unittest.TestCase):

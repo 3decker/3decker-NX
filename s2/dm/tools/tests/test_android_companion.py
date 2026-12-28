@@ -4,6 +4,7 @@ dm/third_party/eden-duo-mods/packages.tsv. javac compiles CompanionFile.java wit
 org.json (Android's own is not on the desktop). Skipped without a JDK."""
 import shutil, subprocess, tempfile, unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 APP = REPO / 'android/app/src'
@@ -79,10 +80,10 @@ class CompanionJvm(unittest.TestCase):
                 p = t / 'stub' / rel; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(text)
             sources = [APP / 'main/java/dev/nxnative/android/CompanionFile.java', APP / 'jvmtest/java/dev/nxnative/android/CompanionFileJvmTest.java',
                        APP / 'jvmtest/java/dev/nxnative/android/CompanionBundleJvmTest.java', *(t / 'stub').rglob('*.java')]
-            r = subprocess.run(['javac', '-encoding', 'UTF-8', '-d', str(t / 'classes'), *map(str, sources)], capture_output=True, text=True)
+            r = javarun.run(['javac', '-encoding', 'UTF-8', '-d', str(t / 'classes'), *map(str, sources)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             for main, said in (('CompanionFileJvmTest', 'companion import: OK'), ('CompanionBundleJvmTest', 'ok')):
-                r = subprocess.run(['java', '-ea', '-cp', str(t / 'classes'), 'dev.nxnative.android.' + main], capture_output=True, text=True, encoding='utf-8')
+                r = javarun.run(['java', '-ea', '-cp', str(t / 'classes'), 'dev.nxnative.android.' + main], capture_output=True, text=True, encoding='utf-8')
                 self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
                 self.assertEqual(r.stdout.strip(), said)
 
@@ -95,7 +96,8 @@ class PinnedPackages(unittest.TestCase):
         for title, tag, name, size, sha in rows:
             self.assertRegex(title, r'^[0-9A-F]{16}$'); self.assertRegex(sha, r'^[0-9a-f]{64}$'); self.assertTrue(size.isdigit())
             self.assertTrue(name.startswith(title + '-') and name.endswith('.dsmod.zip'), name)
-            self.assertTrue((REPO / 'dm/games' / title / 'game.tsv').is_file(), f'{title}: no game profile')
+            # a pinned package may be a Switch 1 game's: its profile is in the Switch 1 engine's tree beside this one (13585b3a0)
+            self.assertTrue(any((d / 'dm/games' / title / 'game.tsv').is_file() for d in (REPO, REPO.parent)), f'{title}: no game profile')
 
 
 if __name__ == '__main__':

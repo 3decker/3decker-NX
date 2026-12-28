@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import hostcc  # the POSIX calls a Windows C library lacks
 
 REPO = Path(__file__).resolve().parents[3]
 EXEC = REPO / 'dm/gfx/vk_android/vka_exec.c'
@@ -23,7 +24,8 @@ def build_and_run(test: unittest.TestCase, code: str) -> None:
     with tempfile.TemporaryDirectory() as tmp:
         src, exe = Path(tmp) / 't.c', Path(tmp) / 't'
         src.write_text(code, encoding='utf-8', newline='')
-        build = subprocess.run([cc, *CFLAGS, str(src), '-o', str(exe)], capture_output=True, text=True)
+        build = hostcc.run([cc, *CFLAGS, *(['-fno-sanitize=function'] if hostcc.is_clang(cc) else []),   # the stand-ins' own types are not the NDK's
+                            str(src), '-o', str(exe)], capture_output=True, text=True)
         test.assertEqual(build.returncode, 0, build.stderr)
         run = subprocess.run([str(exe)], capture_output=True, text=True)
         test.assertEqual(run.returncode, 0, run.stdout + run.stderr)
@@ -159,7 +161,7 @@ class PerfSessionJoin(unittest.TestCase):
     def test_concurrent_threads_all_join(self) -> None:
         source = PERF.read_text(encoding='utf-8')
         start = source.index('typedef struct APerformanceHintManager')
-        end = source.index('// Once per frame', start)
+        end = source.index('// 3DECKER-NX: DM_VK_ADPF_BG', start)   # the frame's session only; the background one (f747c107c) follows it
         build_and_run(self, PERF_PRELUDE + source[start:end] + PERF_MAIN)
 
 

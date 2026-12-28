@@ -9,6 +9,7 @@ import tempfile
 import unittest
 import sys as _sys
 from pathlib import Path as _Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 _sys.path.insert(0, str(_Path(__file__).resolve().parent))   # the tests folder, for javatext (unittest by file name does not add it)
 import javatext  # noqa: E402
 from pathlib import Path
@@ -84,7 +85,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('Recommend.ramSaver(ramSaverLevel(c, titleId), ownRamSaver(c, titleId), ramSaverDefault(c, titleId))', prefs)
         self.assertIn('paceLabel(titleId,', prefs.split('static String recName(')[1].split('static boolean drsGame(')[0])
         driver = (SRC / 'GpuDriver.java').read_text(encoding='utf-8')
-        self.assertIn('ThorProfile.mainDefault()', driver.split('static void dialog(')[1])
+        self.assertIn('ThorProfile.mainDefault(a)', driver.split('static void dialog(')[1])
         self.assertNotIn('891.14', driver + (SRC / 'DriverFetch.java').read_text(encoding='utf-8'))
 
     def test_settings_and_start(self):
@@ -162,10 +163,10 @@ class RecommendJvm(unittest.TestCase):
             (d / 'stub').mkdir()
             (d / 'stub/BuildConfig.java').write_text(STUB)
             srcs = [SRC / f'{n}.java' for n in ('Recommend', 'Readiness', 'Profile')]
-            r = subprocess.run(['javac', '-Xlint:all,-try', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes'), str(WORDS), *map(str, srcs), str(TEST), str(d / 'stub/BuildConfig.java')],
+            r = javarun.run(['javac', '-Xlint:all,-try', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes'), str(WORDS), *map(str, srcs), str(TEST), str(d / 'stub/BuildConfig.java')],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            r = subprocess.run(['java', '-cp', str(d / 'classes'), 'dev.nxnative.android.RecommendJvmTest', str(FACTS), recommend.column(game.load(FE)), recommend.column(game.load(OOT))], capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', str(d / 'classes'), 'dev.nxnative.android.RecommendJvmTest', str(FACTS), recommend.column(game.load(FE)), recommend.column(game.load(OOT))], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 

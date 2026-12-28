@@ -95,7 +95,7 @@ def write(lang, data):
     lines.append('</resources>')
     d = RES / f'values-{lang}'
     d.mkdir(exist_ok=True)
-    (d / 'strings.xml').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    (d / 'strings.xml').write_text('\n'.join(lines) + '\n', encoding='utf-8', newline='\n')
 
 
 def main(argv):

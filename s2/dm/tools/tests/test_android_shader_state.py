@@ -10,6 +10,7 @@ import tempfile
 import unittest
 import sys as _sys
 from pathlib import Path as _Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 _sys.path.insert(0, str(_Path(__file__).resolve().parent))   # the tests folder, for javatext (unittest by file name does not add it)
 import javatext  # noqa: E402
 from pathlib import Path
@@ -107,13 +108,13 @@ class Jvm(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp())
-        subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(cls.tmp / 'classes'), str(WORDS), *map(str, SRC), str(TEST)], check=True, capture_output=True, text=True)
+        javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(cls.tmp / 'classes'), str(WORDS), *map(str, SRC), str(TEST)], check=True, capture_output=True, text=True)
 
     @classmethod
     def tearDownClass(cls): shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def java(self, *a):
-        return subprocess.run(['java', '-cp', str(self.tmp / 'classes'), 'dev.nxnative.android.ShaderStateJvmTest', *map(str, a)], check=True, capture_output=True, text=True).stdout.strip()
+        return javarun.run(['java', '-cp', str(self.tmp / 'classes'), 'dev.nxnative.android.ShaderStateJvmTest', *map(str, a)], check=True, capture_output=True, text=True).stdout.strip()
 
     def test_layer_off(self):
         self.assertEqual(self.java('off', GAME, 1, '-', 1), 'off NONE')
@@ -195,7 +196,7 @@ class Jvm(unittest.TestCase):
         pack.mkdir(parents=True)
         self.assertEqual(self.java('writable', pack, temp), 'writable true')
         self.assertFalse((pack / 'shaders').exists(), 'the check makes nothing')
-        if os.geteuid() != 0:
+        if os.name == 'posix' and os.geteuid() != 0:   # (root writes anywhere; Windows has no folder modes)
             pack.chmod(0o555)
             try:
                 self.assertEqual(self.java('writable', pack, temp), 'writable true', 'the temporary folder takes it')
@@ -211,7 +212,7 @@ class Jvm(unittest.TestCase):
                 (pack.parent / 'temp').chmod(0o755)
             finally:
                 pack.chmod(0o755)
-        (pack / 'shaders').write_text('a file, not a folder')
+        (pack / 'shaders').write_text('a file, not a folder', encoding='utf-8', newline='')
         self.assertEqual(self.java('writable', pack, temp), 'writable true', 'the temporary folder still takes it')
 
     def test_sample_declined(self):
@@ -220,13 +221,13 @@ class Jvm(unittest.TestCase):
         old.parent.mkdir(parents=True); old.write_bytes(b'x')
         self.assertEqual(self.java('declined', pack, old, cur), 'declined false', 'no sample ran')
         res = pack / f'shaders/.sample-{cur}.json'
-        res.write_text('{"accepted": false, "mismatches": 42, "old": "19662e4c4a25", "version": "5059bb97119b"}')
+        res.write_text('{"accepted": false, "mismatches": 42, "old": "19662e4c4a25", "version": "5059bb97119b"}', encoding='utf-8', newline='')
         self.assertEqual(self.java('declined', pack, old, cur), 'declined true')
         self.assertEqual(self.java('declined', pack, '-', cur), 'declined false', 'no older library plays')
         self.assertEqual(self.java('declined', pack, old, 'aaaaaaaaaaaa'), 'declined false', 'a result of another version')
-        res.write_text('{"accepted": false, "old": "65883461079b"}')
+        res.write_text('{"accepted": false, "old": "65883461079b"}', encoding='utf-8', newline='')
         self.assertEqual(self.java('declined', pack, old, cur), 'declined false', 'the sample declined another library')
-        res.write_text('{"accepted": true, "old": "19662e4c4a25"}')
+        res.write_text('{"accepted": true, "old": "19662e4c4a25"}', encoding='utf-8', newline='')
         self.assertEqual(self.java('declined', pack, old, cur), 'declined false', 'accepted')
 
     def test_import_problem(self):

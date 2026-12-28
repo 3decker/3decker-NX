@@ -10,7 +10,7 @@ REPO = Path(__file__).resolve().parents[3]
 
 class SourceProgress(unittest.TestCase):
     def test_checked_usable_memory_and_completion(self):
-        source = (REPO / 'dm/gfx/vk_android/vka_pso.c').read_text()
+        source = (REPO / 'dm/gfx/vk_android/vka_pso.c').read_text(encoding='utf-8')
         worker = source[source.index('static _Atomic int g_source_progress'):source.index('static void pw_source_start(void)')]
         harness = r'''#include <assert.h>
 #include <stdatomic.h>
@@ -23,6 +23,7 @@ class SourceProgress(unittest.TestCase):
 #define pc_open() ((void)0)
 #define setpriority(...) ((void)0)
 #define pause_point() ((void)0)
+#define vka_cores_self() ((void)0)   // (409d99b68: the cores DM_VK_CORES gives a background thread)
 #define VKA_ENV(name, def) (strcmp(name, "DM_VK_PREWARM_MAX") ? (def) : limit)
 #define VLOG(...) snprintf(message, sizeof message, __VA_ARGS__)
 #define VLOGQ(g, ...) VLOG(__VA_ARGS__)
@@ -60,7 +61,7 @@ int main(void) {
 '''
         with tempfile.TemporaryDirectory() as d:
             src, binary = Path(d) / 'worker.c', Path(d) / 'worker'
-            src.write_text(harness)
+            src.write_text(harness, encoding='utf-8', newline='')
             subprocess.run([os.environ.get('CC', 'cc'), '-std=c11', str(src), '-o', str(binary)], check=True)
             subprocess.run([str(binary)], check=True)
 

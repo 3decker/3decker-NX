@@ -15,7 +15,8 @@ import lz4.block
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / 'dm/gfx/tools')); sys.path.insert(0, str(Path(__file__).resolve().parent))
-_had = os.environ.get('DM_GAME'); os.environ['DM_GAME'] = '01007BB017812000'   # shader_split loads a profile at import; other tests expect no default game
+import carried
+_had = os.environ.get('DM_GAME'); os.environ['DM_GAME'] = carried.ANY   # shader_split loads a profile at import (any will do); other tests expect no default game
 import shader_split as ss
 import unityfs
 if _had is None: del os.environ['DM_GAME']

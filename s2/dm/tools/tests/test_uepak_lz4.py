@@ -134,7 +134,7 @@ class Lz4Archive(unittest.TestCase):
         self.assertEqual((self.work / 'archives' / NAME).read_bytes(), expected)
         self.assertEqual(uepak.finish(str(self.work), str(self.out)), [NAME])
         self.assertEqual((self.out / NAME).read_bytes(), expected)
-        self.assertEqual(json.loads((self.out / 'sources.json').read_text()),
+        self.assertEqual(json.loads((self.out / 'sources.json').read_text(encoding='utf-8')),
                          {NAME: dict(source=entry['source'], groups=[], decoded=hashlib.sha256(expected).hexdigest())})
 
     def test_other_codec_after_lz4_retains_original_and_job_order(self):
@@ -195,6 +195,7 @@ class Lz4Archive(unittest.TestCase):
                         read.assert_not_called()
                 p.f.close()
 
+    @unittest.skipUnless(os.name == 'posix', 'publishes with the atomic exchange of two folders (renameat2 on the phone)')
     def test_failed_batch_preserves_complete_generation(self):
         def data(value):
             return library([(0, 1, 1, 3)], bytes([value]))
@@ -205,9 +206,9 @@ class Lz4Archive(unittest.TestCase):
         [entry], _ = self.job(data(2))
         second = 'Second.ushaderbytecode'
         job = self.work / 'job.json'
-        meta = json.loads(job.read_text())
+        meta = json.loads(job.read_text(encoding='utf-8'))
         meta['archives'].append(dict(entry, name=second))
-        job.write_text(json.dumps(meta))
+        job.write_text(json.dumps(meta), encoding='utf-8', newline='')
         later = self.work / 'archives' / second
         later.write_bytes(data(3)[:-1])
         with self.assertRaises(ValueError):
@@ -217,7 +218,7 @@ class Lz4Archive(unittest.TestCase):
         self.assertEqual(sorted(os.listdir(self.out)), sorted([NAME, 'sources.json']))
         later.write_bytes(data(3))
         uepak.finish(str(self.work), str(self.out))
-        stamps = json.loads((self.out / 'sources.json').read_text())
+        stamps = json.loads((self.out / 'sources.json').read_text(encoding='utf-8'))
         for name, payload in ((NAME, data(2)), (second, data(3))):
             self.assertEqual((self.out / name).read_bytes(), payload)
             self.assertEqual(stamps[name]['decoded'], hashlib.sha256(payload).hexdigest())
@@ -297,6 +298,7 @@ uepak.finish(*sys.argv[1:])
         self.assertEqual(list(target.parent.iterdir()), [target])
         self.assertEqual(target.read_bytes(), previous)
 
+    @unittest.skipUnless(os.name == 'posix', 'publishes with the atomic exchange of two folders (renameat2 on the phone)')
     def test_peak_memory_does_not_grow_with_payload(self):
         raw = b'LSLG' + random.Random(1).randbytes(16384) * 4
         block = lz4.block.compress(raw, store_size=False)

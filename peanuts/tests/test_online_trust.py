@@ -8,6 +8,9 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys
+sys.path.append(str(Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import hostcc  # the POSIX calls a Windows C library lacks
 
 ROOT = Path(__file__).resolve().parents[2]
 NET = ROOT / 'dm/peanuts/net'
@@ -23,14 +26,14 @@ class Trust(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             def build(src):
                 obj = Path(d) / (src.parent.name + '_' + src.stem + '.o')
-                r = subprocess.run([CC, *flags, '-c', str(src), '-o', str(obj)], capture_output=True, text=True)
+                r = hostcc.run([CC, *flags, '-c', str(src), '-o', str(obj)], capture_output=True, text=True)
                 return obj, src, r
             with concurrent.futures.ThreadPoolExecutor(os.cpu_count() or 4) as pool:
                 done = list(pool.map(build, srcs))
             for obj, src, r in done:
                 self.assertEqual(r.returncode, 0, f'{src}: {r.stderr}')
             exe = Path(d) / 'pn_trust_test'
-            r = subprocess.run([CC, *[str(o) for o, _, _ in done], '-o', str(exe), '-lpthread'], capture_output=True, text=True)
+            r = hostcc.run([CC, *[str(o) for o, _, _ in done], '-o', str(exe), '-lpthread', *(['-lws2_32', '-lbcrypt'] if hostcc.WINDOWS else [])], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             r = subprocess.run([str(exe), str(NET / 'tests')], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)

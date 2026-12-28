@@ -6,6 +6,9 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import sys
+sys.path.append(str(Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import hostcc  # the POSIX calls a Windows C library lacks
 
 ROOT = Path(__file__).resolve().parents[2]
 ACCOUNT = ROOT / 'dm/peanuts/net/pn_account.c'
@@ -53,7 +56,7 @@ class TokenOk(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='token-ok-') as td:
             src, exe = Path(td) / 'token_ok.c', Path(td) / 'token_ok'
             src.write_text(harness, encoding='utf-8', newline='')
-            subprocess.run(['cc', '-std=c11', '-Wall', '-Werror', '-o', str(exe), str(src)], check=True)
+            hostcc.run(['cc', '-std=c11', '-Wall', '-Werror', '-Wno-unneeded-internal-declaration', '-o', str(exe), str(src)], check=True)
             out = subprocess.run([str(exe)], capture_output=True, text=True, check=True).stdout.split()
         self.assertEqual(out, [str(want) for _, want in cases] + ['0'])
 

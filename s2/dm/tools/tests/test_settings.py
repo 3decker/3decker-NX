@@ -2,16 +2,18 @@
 from pathlib import Path
 import sys,tempfile,unittest
 from unittest.mock import patch
+import carried
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'games'))
 import settings
 
+@carried.profile('010056B015FE8000')
 class ResolutionSetting(unittest.TestCase):
     def test_verified_rewrite_required(self):
         with tempfile.TemporaryDirectory() as tmp,patch.object(settings.nacp,'languages',return_value=['en-US']):
             p=Path(tmp)/'main.fixups.tsv'
             for header,supported in [('# BUILD_ID\t3c10ec35c5ef4c3686b4053afb0e58e7\n',False),
                                      ('# DYNAMIC_RESOLUTION\t1\n',True),('',False)]:
-                p.write_text(header)
+                p.write_text(header, encoding='utf-8', newline='')
                 rows=settings.build('010056B015FE8000',tmp,'unused')['settings']
                 dr=[s for s in rows if s['env']=='DM_DYNAMIC_RESOLUTION']
                 self.assertEqual(bool(dr),supported)

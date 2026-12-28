@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 WORDS = REPO / 'android/app/src/main/java/dev/nxnative/android/Words.java'   # the pure classes' text (Words), compiled with them
@@ -21,7 +22,7 @@ JAVA_DIR = REPO / 'android/app/src/main/java/dev/nxnative/android'
 SRC = [JAVA_DIR / 'LogDigest.java', JAVA_DIR / 'ExitNotice.java', REPO / 'android/app/src/jvmtest/java/dev/nxnative/android/LogDigestJvmTest.java']
 RULES, NOISE = REPO / 'dm/tools/log_rules.tsv', REPO / 'dm/tools/log_noise.tsv'
 GRADLE = REPO / 'android/app/build.gradle'
-DOCS = 'https://github.com/Link-248/asterwake/blob/main/'
+DOCS = 'https://github.com/3decker/3decker-NX#readme'   # every rule links the app's own page: the rules' doc paths are another project's (0a5cd6f2d)
 
 NONE, SIGNALED, LOW_MEMORY, CRASH_NATIVE = -1, 2, 3, 5
 RUN = f'v=1\ntitle={TID}\nname=Test Game\npid=1234\nstart=1700000000000\nstate=running\nlog={TID}-20261109-101010.log\n'
@@ -45,14 +46,14 @@ class LauncherDigest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='logdigest_'))
-        subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(cls.tmp / 'classes'), str(WORDS), *map(str, SRC)], check=True, capture_output=True, text=True)
+        javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(cls.tmp / 'classes'), str(WORDS), *map(str, SRC)], check=True, capture_output=True, text=True)
         cls.n = 0
 
     @classmethod
     def tearDownClass(cls): shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def java(self, *a):
-        r = subprocess.run(['java', '-Dstdout.encoding=UTF-8', '-cp', str(self.tmp / 'classes'), 'dev.nxnative.android.LogDigestJvmTest', *map(str, a)],
+        r = javarun.run(['java', '-Dstdout.encoding=UTF-8', '-cp', str(self.tmp / 'classes'), 'dev.nxnative.android.LogDigestJvmTest', *map(str, a)],
                            capture_output=True, text=True, encoding='utf-8')
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout
@@ -61,14 +62,14 @@ class LauncherDigest(unittest.TestCase):
         if text is None: return '-'
         type(self).n += 1
         p = self.tmp / (name or f'f{self.n}')
-        p.write_text(text, encoding='utf-8')
+        p.write_text(text, encoding='utf-8', newline='')
         return p
 
     def both(self, lines, record=None, reason=NONE, status=0, desc=None, bg=False, tail=1 << 21):
         """(the tool's sections, the launcher's sections, the launcher's verdict line fields) for one log"""
         d = self.tmp / f'run{self.n}'; d.mkdir(); type(self).n += 1
         log = d / f'{TID}-20261109-101010.log'
-        log.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+        log.write_text('\n'.join(lines) + '\n', encoding='utf-8', newline='')
         rec = L.parse_record(record or '')
         rec.update({'android_reason': str(reason), 'android_status': str(status), 'android_description': desc or '', 'android_importance': '400' if bg else '100'})
         dg = L.Digest(L.load_rules(), L.load_symptoms())
@@ -87,7 +88,7 @@ class LauncherDigest(unittest.TestCase):
     def test_crash(self):
         py, v = self.same(start() + frames(2) + CRASH, RUN + 'state=native\nsig=11\n', CRASH_NATIVE, 11)
         self.assertEqual(v[:2], ['crashed', 'crash-segv'])
-        self.assertEqual(v[2], DOCS + 'docs/agents/05-debugging.md#reading-a-crash-report')
+        self.assertEqual(v[2], DOCS)
         self.assertEqual(v[3], 'The game crashed reading or writing memory it should not (SIGSEGV).')   # the notice's line under its own sentence
         self.assertIn('  first game frame: main+0x8109d8', py['-- crash'])
 
@@ -101,7 +102,7 @@ class LauncherDigest(unittest.TestCase):
                                                 '[dm] [RED] vk: GPU hang: queue; fence 9 not reached in 6.0 s: nothing more is submitted',
                                                 '[dm] received GPU hang: graceful exit'], RUN, 1, 0)
         self.assertEqual(v[:2], ['driver_lost', 'gpu-hang'])
-        self.assertTrue(v[2].startswith(DOCS + 'docs/reference/rendering.md#'))
+        self.assertEqual(v[2], DOCS)
 
     def test_memory_and_android_kills(self):
         _, v = self.same(start() + frames(1) + ['[dm] [RED] mmap: out of memory'], RUN, LOW_MEMORY, 0, bg=True)
@@ -204,21 +205,21 @@ class LauncherDigest(unittest.TestCase):
 
 class Packaging(unittest.TestCase):
     def test_tables_come_from_dm_tools(self):
-        g = GRADLE.read_text()
+        g = GRADLE.read_text(encoding='utf-8')
         self.assertIn("tasks.register('nxDigestAssets', Sync)", g)
         self.assertIn("from(new File(repo, 'dm/tools')) { include 'log_rules.tsv', 'log_noise.tsv' }", g)
         self.assertIn("into layout.buildDirectory.dir('generated/nxdigest/assets/digest')", g)
         self.assertIn("dependsOn nxDigest", g)
-        src = (JAVA_DIR / 'LogDigest.java').read_text()
+        src = (JAVA_DIR / 'LogDigest.java').read_text(encoding='utf-8')
         self.assertIn('RULES_ASSET = "digest/log_rules.tsv", NOISE_ASSET = "digest/log_noise.tsv"', src)
         copies = [p for p in (REPO / 'android').rglob('log_*.tsv') if 'build' not in p.relative_to(REPO / 'android').parts]
         self.assertEqual(copies, [], 'a hand copy of a digest table in android/')
 
     def test_docs_base_is_the_updaters_repository(self):
-        u = (JAVA_DIR / 'UpdateCheck.java').read_text()
+        u = (JAVA_DIR / 'UpdateCheck.java').read_text(encoding='utf-8')
         self.assertIn('GITHUB_HOST = "github.com"', u)
-        self.assertIn('REPO = "Link-248/asterwake"', u)
-        self.assertIn(f'DOCS_BASE = "{DOCS}"', (JAVA_DIR / 'LogDigest.java').read_text())
+        self.assertIn('REPO = "3decker/3decker-NX"', u)
+        self.assertIn(f'DOCS_BASE = "{DOCS}"', (JAVA_DIR / 'LogDigest.java').read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':

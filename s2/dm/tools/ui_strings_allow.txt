@@ -292,3 +292,97 @@ ondevice/java/dev/nxnative/android/Ondevice.java	; the sampled check decides)
 main/java/dev/nxnative/android/SelftestActivity.java	DM_VK_DRIVER=
 # A log line (Native.note), not shown in the interface
 main/java/dev/nxnative/android/GameActivity.java	 by the player
+
+# 3DECKER-NX: names of the Mario Kart World lower screen's tables ("<number in the picture's name><item>", "<name in the game's files>=<racer>"): KartCompanionView translates them as it shows them
+main/java/dev/nxnative/android/KartCompanionView.java	0Banana
+main/java/dev/nxnative/android/KartCompanionView.java	10Golden Mushroom
+main/java/dev/nxnative/android/KartCompanionView.java	1Green Shell
+main/java/dev/nxnative/android/KartCompanionView.java	2Red Shell
+main/java/dev/nxnative/android/KartCompanionView.java	3Mushroom
+main/java/dev/nxnative/android/KartCompanionView.java	4Super Star
+main/java/dev/nxnative/android/KartCompanionView.java	5Lightning
+main/java/dev/nxnative/android/KartCompanionView.java	6Triple Bananas
+main/java/dev/nxnative/android/KartCompanionView.java	7Triple Green Shells
+main/java/dev/nxnative/android/KartCompanionView.java	8Triple Red Shells
+main/java/dev/nxnative/android/KartCompanionView.java	9Triple Mushrooms
+main/java/dev/nxnative/android/KartCompanionView.java	13Spiny Shell
+main/java/dev/nxnative/android/KartCompanionView.java	14Bullet Bill
+main/java/dev/nxnative/android/KartCompanionView.java	16Coin Shell
+main/java/dev/nxnative/android/KartCompanionView.java	22Feather
+main/java/dev/nxnative/android/KartCompanionView.java	25Fire Flower
+main/java/dev/nxnative/android/KartCompanionView.java	26Coin
+main/java/dev/nxnative/android/KartCompanionView.java	27Super Horn
+main/java/dev/nxnative/android/KartCompanionView.java	28Boo
+main/java/dev/nxnative/android/KartCompanionView.java	31Boomerang
+main/java/dev/nxnative/android/KartCompanionView.java	32Ice Flower
+main/java/dev/nxnative/android/KartCompanionView.java	34Mega Mushroom
+main/java/dev/nxnative/android/KartCompanionView.java	38Kamek
+main/java/dev/nxnative/android/KartCompanionView.java	39? Block
+main/java/dev/nxnative/android/KartCompanionView.java	40Hammer
+main/java/dev/nxnative/android/KartCompanionView.java	41Blooper
+main/java/dev/nxnative/android/KartCompanionView.java	100Two Bananas
+main/java/dev/nxnative/android/KartCompanionView.java	101Two Green Shells
+main/java/dev/nxnative/android/KartCompanionView.java	102Two Red Shells
+main/java/dev/nxnative/android/KartCompanionView.java	103Two Mushrooms
+main/java/dev/nxnative/android/KartCompanionView.java	BabyDaisy
+main/java/dev/nxnative/android/KartCompanionView.java	BabyLuigi
+main/java/dev/nxnative/android/KartCompanionView.java	BabyMario
+main/java/dev/nxnative/android/KartCompanionView.java	BabyPeach
+main/java/dev/nxnative/android/KartCompanionView.java	BabyRosetta=Baby Rosalina
+main/java/dev/nxnative/android/KartCompanionView.java	Basabasa=Swoop
+main/java/dev/nxnative/android/KartCompanionView.java	Bull=Chargin' Chuck
+main/java/dev/nxnative/android/KartCompanionView.java	Catherine=Birdo
+main/java/dev/nxnative/android/KartCompanionView.java	Choropoo=Monty Mole
+main/java/dev/nxnative/android/KartCompanionView.java	Cow
+main/java/dev/nxnative/android/KartCompanionView.java	Crab=Sidestepper
+main/java/dev/nxnative/android/KartCompanionView.java	DK=Donkey Kong
+main/java/dev/nxnative/android/KartCompanionView.java	Daisy
+main/java/dev/nxnative/android/KartCompanionView.java	FishBone=Fish Bone
+main/java/dev/nxnative/android/KartCompanionView.java	Gabon=Spike
+main/java/dev/nxnative/android/KartCompanionView.java	Hacchin=Para-Biddybud
+main/java/dev/nxnative/android/KartCompanionView.java	HammerBros=Hammer Bro
+main/java/dev/nxnative/android/KartCompanionView.java	Hanachan=Wiggler
+main/java/dev/nxnative/android/KartCompanionView.java	Heyho=Shy Guy
+main/java/dev/nxnative/android/KartCompanionView.java	Jugem=Lakitu
+main/java/dev/nxnative/android/KartCompanionView.java	Karon=Dry Bones
+main/java/dev/nxnative/android/KartCompanionView.java	KingTeresa=King Boo
+main/java/dev/nxnative/android/KartCompanionView.java	Kinopico=Toadette
+main/java/dev/nxnative/android/KartCompanionView.java	Kinopio=Toad
+main/java/dev/nxnative/android/KartCompanionView.java	Koopa=Bowser
+main/java/dev/nxnative/android/KartCompanionView.java	KoopaJr=Bowser Jr.
+main/java/dev/nxnative/android/KartCompanionView.java	Kuribo=Goomba
+main/java/dev/nxnative/android/KartCompanionView.java	Luigi
+main/java/dev/nxnative/android/KartCompanionView.java	Mario
+main/java/dev/nxnative/android/KartCompanionView.java	Monte=Pianta
+main/java/dev/nxnative/android/KartCompanionView.java	Nokonoko=Koopa Troopa
+main/java/dev/nxnative/android/KartCompanionView.java	PackunFlower=Piranha Plant
+main/java/dev/nxnative/android/KartCompanionView.java	Pauline
+main/java/dev/nxnative/android/KartCompanionView.java	Peach
+main/java/dev/nxnative/android/KartCompanionView.java	Penguin
+main/java/dev/nxnative/android/KartCompanionView.java	Poihana=Cataquack
+main/java/dev/nxnative/android/KartCompanionView.java	Poo=Rocky Wrench
+main/java/dev/nxnative/android/KartCompanionView.java	Pukupuku=Cheep Cheep
+main/java/dev/nxnative/android/KartCompanionView.java	Rosetta=Rosalina
+main/java/dev/nxnative/android/KartCompanionView.java	Sambo=Pokey
+main/java/dev/nxnative/android/KartCompanionView.java	Snowman
+main/java/dev/nxnative/android/KartCompanionView.java	Teren=Peepa
+main/java/dev/nxnative/android/KartCompanionView.java	Totten=Coin Coffer
+main/java/dev/nxnative/android/KartCompanionView.java	Tuccondor=Conkdor
+main/java/dev/nxnative/android/KartCompanionView.java	Waluigi
+main/java/dev/nxnative/android/KartCompanionView.java	Wario
+main/java/dev/nxnative/android/KartCompanionView.java	Yoshi
+# 3DECKER-NX: the steps of the picture touch-ups and of Distant textures: PictureFx gives each one to S2Hooks.t as it shows it
+main/java/dev/nxnative/android/PictureFx.java	High
+main/java/dev/nxnative/android/PictureFx.java	Low
+main/java/dev/nxnative/android/PictureFx.java	Medium
+main/java/dev/nxnative/android/PictureFx.java	Off
+main/java/dev/nxnative/android/PictureFx.java	As the game has them
+main/java/dev/nxnative/android/PictureFx.java	Much sharper (8x)
+main/java/dev/nxnative/android/PictureFx.java	Sharper (4x)
+main/java/dev/nxnative/android/PictureFx.java	The sharpest (16x)
+main/java/dev/nxnative/android/PictureFx.java	The sharpest and crisper (may shimmer)
+# 3DECKER-NX: log and report lines, never on a screen
+main/java/dev/nxnative/android/ExitWatch.java	, in the background
+main/java/dev/nxnative/android/GameActivity.java	frame generation: off
+main/java/dev/nxnative/android/MainActivity.java	 before its import
+main/java/dev/nxnative/android/MainActivity.java	an unknown title

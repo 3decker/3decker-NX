@@ -17,7 +17,8 @@ DROPPED = {'01003DC0144B6000': 7, '01003F00163CE000': 43, '0100D2D009028000': 74
 
 # routes halved with the tool after the 19 (a contributor's phone recording from before the fix, halved when the game landed): not in the fixture, which holds the 19 only
 # 3DECKER-NX: Village in the Shade (0100254027E50000) left the list: its halved route was replaced by a new, longer one (upstream PR #3344, imported in 7d0048dd0) with no mark
-HALVED_LATER = {'010043B013C5C000', '01003B7023A12000', '01005E9023A14000', '01004B10157F2000', '01001E9023920000', '0100E8B028B54000', '0100BD400DC52000'}
+HALVED_LATER = {'010043B013C5C000', '01003B7023A12000', '01005E9023A14000', '01004B10157F2000', '01001E9023920000', '0100E8B028B54000', '0100BD400DC52000',
+                '01006C100EC08000', '0100783020A1A000'}   # these two came halved with their profiles (1f6368e0c, ef48b2837)
 
 
 def route(keys, key='keys'):
