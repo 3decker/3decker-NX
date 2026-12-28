@@ -16,7 +16,7 @@ app_category	public.app-category.action-games
 pad_layout	full
 # PEANUTS: storage-buffer stores order buffer textures. The GPU particles' data is written by compute through storage buffers and read as buffer textures;
 # without this the draws read it five frames late and torches and lights flicker (README.md, Effects; DM_VK_TBUF_GW_SB, docs/reference/rendering.md). On by recommendation
-# 3DECKER-NX: `DM_VK_TBUF_GW_SB` left out: a graphics switch of its own pull request that is not here, so torches and lights may flicker
+# 3DECKER-NX: `DM_VK_TBUF_GW_SB` left out: DM_VK_SB_GW does the same here for every game (README.md)
 # PEANUTS: Fresh particle data on every phone: measured on the Odin 3 (README.md, Effects: the torches stop flickering, 59 fps in battle with it)
 # PEANUTS: Turnip on Qualcomm's own driver (README.md, Effects). On the Odin 3's 0x80320048 the compiler took 5-17 s a graphics pipeline (menu draws missing
 # meanwhile) and 16-52 s a GLSLC compute pipeline, failed three of them (-13), and its allocations filled vm.max_map_count until std::bad_alloc in a special attack
