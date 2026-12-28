@@ -8,7 +8,7 @@ import android.widget.LinearLayout;
  * 3DECKER-NX: Home's First steps card: the four things a new player usually lacks, each with a check and the button that sets it. Done once setup is
  * done (SetupPage), until all four are done or the player hides it (Hide: for good):
  * your console's keys (PeanutsPrefs.hasKeys), All files access (Compat.allFiles), a game folder (FolderKinds.GAMES), the driver this phone's GPU is
- * advised (DriverAdvice: the system driver, or a Turnip build when one is installed and selected)
+ * advised (DriverAdvice: the system driver, or a Turnip build when one is installed and selected), or any driver the player picked: a choice is not asked about again
  */
 public final class FirstSteps {
     private FirstSteps() {}
@@ -31,8 +31,8 @@ public final class FirstSteps {
         if (Prefs.of(a).getBoolean(HIDDEN, false) || !dev.peanuts.PeanutsPrefs.setupDone(a)) return null;
         boolean keys = dev.peanuts.PeanutsPrefs.hasKeys(a), access = Compat.allFiles(), folder = !dev.peanuts.folders.FolderKinds.GAMES.list(a).isEmpty();
         dev.peanuts.ui.DriverAdvice.Advice adv = advice();
-        boolean system = GpuDriver.selected(a) == null;
-        boolean driver = driverAdvised(a);
+        GpuDriver.Info own = GpuDriver.selected(a);
+        boolean driver = GpuDriver.chosen(a) || driverAdvised(a);
         if (keys && access && folder && driver) return null;
         LinearLayout card = Ui.card(a);
         LinearLayout head = new LinearLayout(a);
@@ -52,7 +52,7 @@ public final class FirstSteps {
         card.addView(row(a, folder, "A game folder", folder ? "Added" : "The folder that holds your games: the app finds them in it",
                 v -> dev.peanuts.ui.LibraryFolders.openAddSheet(a)));
         String advice = adv == null ? "" : dev.peanuts.ui.Lang.spanish(a) ? adv.es : adv.en;
-        card.addView(row(a, driver, "Graphics driver", driver ? (system ? "System" : "Turnip") + (advice.isEmpty() ? "" : " · " + advice)
+        card.addView(row(a, driver, "Graphics driver", driver ? (own == null ? "System" : own.label())
                         : "Recommended for this phone: " + advice,
                 v -> dev.peanuts.ui.DriverActivity.open(a)));
         return card;

@@ -4,19 +4,21 @@ import java.util.Locale;
 
 /**
  * 3DECKER-NX: which maker's GPU an installed driver can run on, against this phone's. A Turnip or Qualcomm build is for Adreno only and a PanVK or Arm build for
- * Mali only: picked on the other one, no game starts (report #352: a Turnip on a Mali phone, the readiness check failed and "Try anyway" crashed). Says nothing
+ * Mali only, a RADV build for Samsung Xclipse only: picked on the other one, no game starts (report #352: a Turnip on a Mali phone, the readiness check failed and "Try anyway" crashed). Says nothing
  * when the driver's names or the phone's GPU are not clear. DriverMatch is the finer check on downloads (Adreno 6xx, 7xx, 8xx). No Android classes (JVM test).
  */
 final class DriverGpu {
     private DriverGpu() {}
 
-    static final String ADRENO = "Adreno", MALI = "Mali", OTHER = "other";
+    static final String ADRENO = "Adreno", MALI = "Mali", XCLIPSE = "Samsung Xclipse", OTHER = "other";
 
     /** The GPU maker a driver is for, by its library first (what is loaded), then its name, then vendor and description; null when none says it */
     static String madeFor(String name, String description, String vendor, String library) {
         String lib = low(library);
+        if (lib.contains("radeon") || lib.contains("radv")) return XCLIPSE;   // Mesa's RADV (radv-xclipse: vulkan.radeon.so)
         if (lib.contains("freedreno") || lib.contains("adreno") || lib.startsWith("vulkan.ad")) return ADRENO;
         if (lib.contains("panfrost") || lib.contains("panvk") || lib.contains("mali")) return MALI;
+        if (low(name).contains("xclipse")) return XCLIPSE;
         String n = said(low(name));
         return n != null ? n : said(low(vendor) + " " + low(description));
     }
@@ -33,7 +35,7 @@ final class DriverGpu {
         String g = low(gpu);
         if (g.contains("adreno")) return ADRENO;
         if (g.contains("mali") || g.contains("immortalis")) return MALI;
-        return g.contains("xclipse") || g.contains("powervr") ? OTHER : null;
+        return g.contains("xclipse") ? XCLIPSE : g.contains("powervr") ? OTHER : null;
     }
 
     /** The maker the driver is for when that is not this phone's; null = it fits, or nobody knows */

@@ -74,6 +74,8 @@ public final class GpuDriver {
         return null;
     }
 
+    /** 3DECKER-NX: whether the player has picked a driver for all games, the phone's own included (stored as ""); false: nothing was ever picked and the phone's own is used */
+    public static boolean chosen(Context c) { return Prefs.of(c).contains("gpu_driver"); }
     public static void select(Context c, Info i) { Prefs.of(c).edit().putString("gpu_driver", i == null ? "" : i.dir.getName()).commit(); }   // commit: the game runs in its own process (:game), which reads the file at start
 
     /** A game's own pick (its Game settings), stored per title ID: absent = the default above, SYSTEM = the phone's own driver, else a driver's folder name

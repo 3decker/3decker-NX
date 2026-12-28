@@ -7,7 +7,8 @@ import java.util.regex.Pattern;
 /**
  * 3DECKER-NX: Settings › GPU driver's "Recommended for this phone": one driver for the phone's GPU, its reason, how sure we are, and a second choice. From the
  * driver research of 2026-12 (Eden's own driver fetcher picks by Adreno model; community tests; this app's runs on an Adreno 750): Turnip on Adreno 6xx and 7xx,
- * StevenMXZ's R4-patched on the Adreno 830, the phone's own driver first on the other Adreno 8xx with Turnip second, the phone's own driver on Mali, Immortalis, Xclipse and PowerVR. On Mali, Immortalis and PowerVR
+ * StevenMXZ's R4-patched on the Adreno 825, 830 and 840, the phone's own driver first on the other Adreno 8xx with Turnip second, the phone's own driver on Mali, Immortalis, Xclipse (RADV
+ * offered to test) and PowerVR. On Mali, Immortalis and PowerVR
  * (Google Pixel: Tensor's Mali in the Pixel 6 to 9, Imagination's PowerVR in the Pixel 10 and 11) the APKs other than Mali also say the Mali APK is the one for the phone. A game's own pick and the
  * per-game recommendations (Recommend) still win: this is the app default. No Android classes: the JVM test runs it.
  */
@@ -33,7 +34,8 @@ public final class DriverAdvice {
         }
     }
 
-    static final String PURPLE = "MrPurple666/purple-turnip", STEVEN = "StevenMXZ/Adreno-Tools-Drivers", KIMCHI = "K11MCH1/AdrenoToolsDrivers";
+    static final String PURPLE = "MrPurple666/purple-turnip", STEVEN = "StevenMXZ/Adreno-Tools-Drivers", KIMCHI = "K11MCH1/AdrenoToolsDrivers",
+            RADV = "JimVulkan/radv-xclipse";
 
     private static final Pattern ADRENO = Pattern.compile("(?i)adreno\\D{0,8}?a?(\\d{2,3})\\b");
     /** Imagination's GPUs: "PowerVR D-Series DXT-48-1536" (Google Pixel 10), "PowerVR Rogue GE8320"; Vulkan vendor ID 0x1010 */
@@ -75,14 +77,19 @@ public final class DriverAdvice {
                     "En los reportes de jugadores con Adreno 830, este driver dio los mejores resultados. Ningún driver gana en todos los juegos: si con el tuyo van bien, déjalo.",
                     "If a game fails, try another one for that game: Mr. Purple T31v2, Turnip Gen8 V41 patched or the system driver.",
                     "Si un juego falla, prueba otro para ese juego: Mr. Purple T31v2, Turnip Gen8 V41 patched o el driver del sistema.", MEDIUM, STEVEN);
+            // the reports on Switch 1 games up to 2026-12-28. 840: R4-patched works in 21 of 27 (14 phones), the phone's own in 9 of 20 (8 phones); in the 4 games both were tried on, 4 of 4
+            // against 3 of 10. 825: 17 of 19 against 3 of 8, but 13 of the 17 come from one phone and only 2 games were tried on both (1 of 2 against 1 of 3): hence low
+            if (n == 840 || n == 825) return new Advice(false, "Turnip v27.0.0-R4-patched (StevenMXZ)", "Turnip v27.0.0-R4-patched (StevenMXZ)",
+                    "In our players' reports from Adreno " + n + " phones, this driver did better than the phone's own. There are still few reports: if your driver runs your games well, keep it.",
+                    "En los reportes de jugadores con Adreno " + n + ", este driver dio mejor resultado que el del teléfono. Todavía hay pocos reportes: si con el tuyo tus juegos van bien, déjalo.",
+                    "If a game fails, try another one for that game: Mr. Purple T31v2, Turnip Gen8 V41 patched or the system driver.",
+                    "Si un juego falla, prueba otro para ese juego: Mr. Purple T31v2, Turnip Gen8 V41 patched o el driver del sistema.", n == 840 ? MEDIUM : LOW, STEVEN);
             if (n >= 800) return new Advice(true, "System driver", "Driver del sistema",
                     "On Adreno " + n + " no driver wins every game: the phone's own driver works with most, and Turnip for Adreno 8xx is still young.",
                     "En Adreno " + n + " ningún driver gana en todos los juegos: el del teléfono funciona con la mayoría, y Turnip para Adreno 8xx todavía es nuevo.",
-                    n == 825 ? "Worth trying if a game fails: Turnip v27.0.0-R4-patched or Turnip Gen8 V41 patched, both by StevenMXZ. This app has not tested them yet."
-                            : "Second choice, per game: Turnip Gen8 (StevenMXZ) or Mr. Purple T31.",
-                    n == 825 ? "Vale la pena probar si un juego falla: Turnip v27.0.0-R4-patched o Turnip Gen8 V41 patched, los dos de StevenMXZ. Esta app todavía no los ha probado."
-                            : "Segunda opción, por juego: Turnip Gen8 (StevenMXZ) o Mr. Purple T31.",
-                    n == 825 || n == 810 || n == 829 ? LOW : MEDIUM, STEVEN);
+                    "Second choice, per game: Turnip Gen8 (StevenMXZ) or Mr. Purple T31.",
+                    "Segunda opción, por juego: Turnip Gen8 (StevenMXZ) o Mr. Purple T31.",
+                    n == 810 || n == 829 ? LOW : MEDIUM, STEVEN);
             if (sdk < 30 && !legacy) return systemOnly("Adreno " + n);   // Mr. Purple's builds need Android 11
             if (n >= 700) {
                 // Mesa lists the 735 (R2's commit too), not the 732. This app's reports on a 735: KIMCHI v26.0.0 R8 works in 3 of 4 (the other one slow); Mr. Purple T30 and T31 none of 4
@@ -147,10 +154,14 @@ public final class DriverAdvice {
                     panvk ? "Si un juego no inicia o se ve mal: un driver PanVK (los de faux123, en las descargas). Hay reportes de jugadores con juegos que funcionan así en Mali-G68, G710, G720 y G925; otros juegos siguen fallando. Si va peor, vuelve al driver del sistema."
                             : "Ningún jugador nos ha dicho todavía que un driver personalizado ayude a esta GPU. Puedes probar un driver PanVK y volver al driver del sistema si va peor.", MEDIUM, null);
         }
+        // the reports up to 2026-12-28: RADV works in 36 of 59 (17 phones), the phone's own in 2 of 15 (11 phones). Its zip asks for Android 14 (minApi 34), and nobody here has run it: offered to test, never the default
         if (g.contains("xclipse")) return new Advice(true, "System driver", "Driver del sistema",
-                "Samsung Xclipse has only experimental community drivers (radv-xclipse); the phone's own driver is the safe choice.",
-                "Samsung Xclipse solo tiene drivers experimentales de la comunidad (radv-xclipse); el del teléfono es la opción segura.",
-                "This app has no APK made for Xclipse yet.", "Esta app todavía no tiene una APK hecha para Xclipse.", LOW, null);
+                "Samsung Xclipse: start with the phone's own driver. In our players' reports more games worked with RADV, a community driver, but it can also freeze the game, and this app has not tested it.",
+                "Samsung Xclipse: empieza con el driver del propio teléfono. En los reportes de jugadores, más juegos funcionaron con RADV, un driver de la comunidad, pero también puede congelar el juego, y esta app no lo ha probado.",
+                sdk >= 34 ? "To test, if a game fails: RADV for Samsung Xclipse, by JimVulkan. If it goes worse, go back to the system driver."
+                        : "RADV for Samsung Xclipse needs Android 14 or newer.",
+                sdk >= 34 ? "Para probar, si un juego falla: RADV para Samsung Xclipse, de JimVulkan. Si va peor, vuelve al driver del sistema."
+                        : "RADV para Samsung Xclipse necesita Android 14 o más nuevo.", LOW, sdk >= 34 ? RADV : null);
         return systemOnly(gpu.trim());
     }
 

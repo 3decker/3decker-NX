@@ -3764,7 +3764,6 @@ Not built	Não preparado
 Turnip (KIMCHI, latest)	Turnip (KIMCHI, mais recente)
 A Snapdragon G-series handheld GPU: Turnip builds made for it run more games than its own driver.	GPU de portátil Snapdragon série G: as versões do Turnip feitas para ela rodam mais jogos que o driver próprio dela.
 If games misbehave: the system driver.	Se os jogos derem problema: o driver do sistema.
-Worth trying if a game fails: Turnip v27.0.0-R4-patched or Turnip Gen8 V41 patched, both by StevenMXZ. This app has not tested them yet.	Vale a pena testar se um jogo falhar: Turnip v27.0.0-R4-patched ou Turnip Gen8 V41 patched, os dois do StevenMXZ. Este app ainda não os testou.
 Current Turnip versions support the Adreno 735, but some builds work much better than others. In the few reports we have, KIMCHI v26.0.0 R8 gave the best results.	As versões atuais do Turnip são compatíveis com a Adreno 735, mas umas funcionam muito melhor que outras. Nos poucos relatos que temos, KIMCHI v26.0.0 R8 deu os melhores resultados.
 Second choice, per game: Turnip Gen8 (StevenMXZ) or Mr. Purple T31.	Segunda opção, por jogo: Turnip Gen8 (StevenMXZ) ou Mr. Purple T31.
 Turnip GMEM build	Versão GMEM do Turnip
@@ -3782,8 +3781,6 @@ The Legacy APK brings Turnip 27.0 and lighter memory settings.	O APK Legacy traz
 Mali and Immortalis GPUs: start with the phone's own driver, and keep the phone's system updates current. Switch 2 games need an Adreno GPU.	GPUs Mali e Immortalis: comece com o driver do próprio celular e mantenha as atualizações do sistema em dia. Jogos de Switch 2 precisam de uma GPU Adreno.
 If a game does not start or looks wrong: a PanVK driver (faux123's, in the downloads). Players sent reports of games that work with one on Mali-G68, G710, G720 and G925; other games still fail. If it goes worse, go back to the system driver.	Se um jogo não iniciar ou ficar com a imagem errada: um driver PanVK (os do faux123, nos downloads). Há relatos de jogadores com jogos que funcionam assim em Mali-G68, G710, G720 e G925; outros jogos ainda falham. Se piorar, volte ao driver do sistema.
 No player has told us yet that a custom driver helps this GPU. You can try a PanVK driver, and go back to the system driver if it goes worse.	Nenhum jogador nos disse ainda que um driver personalizado ajude esta GPU. Você pode testar um driver PanVK e voltar ao driver do sistema se piorar.
-Samsung Xclipse has only experimental community drivers (radv-xclipse); the phone's own driver is the safe choice.	A Samsung Xclipse só tem drivers experimentais da comunidade (radv-xclipse); o driver do próprio celular é a opção segura.
-This app has no APK made for Xclipse yet.	Este app ainda não tem um APK feito para Xclipse.
 High confidence	Confiança alta
 Medium confidence	Confiança média
 Low confidence	Confiança baixa
@@ -6503,3 +6500,9 @@ The game can close or stay on its loading screen at the start without this. Unte
 Music fix	Correção de música
 For music that plays only in part, with gaps. Untested. Restart the game to apply.	Para a música que toca só em parte, com cortes. Não testado. Reinicie o jogo para aplicar.
 1 game	1 jogo
+In our players' reports from Adreno {} phones, this driver did better than the phone's own. There are still few reports: if your driver runs your games well, keep it.	Nos relatos de jogadores com Adreno {}, este driver deu resultado melhor que o do próprio celular. Ainda há poucos relatos: se os seus jogos vão bem com o seu, mantenha-o.
+Samsung Xclipse: start with the phone's own driver. In our players' reports more games worked with RADV, a community driver, but it can also freeze the game, and this app has not tested it.	Samsung Xclipse: comece com o driver do próprio celular. Nos relatos de jogadores, mais jogos funcionaram com o RADV, um driver da comunidade, mas ele também pode travar o jogo, e este app não o testou.
+To test, if a game fails: RADV for Samsung Xclipse, by JimVulkan. If it goes worse, go back to the system driver.	Para testar, se um jogo falhar: RADV para Samsung Xclipse, do JimVulkan. Se ficar pior, volte ao driver do sistema.
+RADV for Samsung Xclipse needs Android 14 or newer.	O RADV para Samsung Xclipse precisa do Android 14 ou mais novo.
+RADV, the open Mesa driver for AMD GPUs, for Samsung Xclipse with Android 14 or newer. To test: this app has not tried it.	RADV, o driver livre do Mesa para GPUs AMD, para Samsung Xclipse com Android 14 ou mais novo. Para testar: este app não o testou.
+RADV for Samsung Xclipse (to test)	RADV para Samsung Xclipse (para testar)
