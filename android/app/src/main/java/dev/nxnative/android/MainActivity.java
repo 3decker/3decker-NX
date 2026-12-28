@@ -542,6 +542,9 @@ public final class MainActivity extends Activity {
         sys.addView(appLang.view);
         sys.addView(new Ui.Setting(this, "🎮", "All consoles on Home", null).toggle(this, HomeFront.on(this), (b, on) -> HomeFront.on(this, on))
                 .value("Home shows every console and the game you played last. Off: only your Switch 1 games, as before").view);
+        Ui.Setting shown = new Ui.Setting(this, "🎮", "Consoles to show", null).chevron(this);
+        shown.view.setOnClickListener(v -> HiddenConsoles.sheet(this, () -> shown.value(HiddenConsoles.words(this))));
+        sys.addView(shown.value(HiddenConsoles.words(this)).view);
         // 3DECKER-NX: the app's icon opens Consoles › All consoles (AllGamesActivity) over Home
         sys.addView(new Ui.Setting(this, "🏠", "Open on All consoles", null).toggle(this, AllGamesActivity.openHere(this), (b, on) -> AllGamesActivity.openHere(this, on))
                 .value("The app's icon opens every console's games; Back goes to Home").view);

@@ -6547,3 +6547,11 @@ Shared textures fix	Perbaikan tekstur bersama
 Reads a texture that shares its memory with a longer one from the same image, so blank textures get their picture. Restart the game to apply.	Membaca dengan benar tekstur yang berbagi memori dengan tekstur lain, agar yang kosong mendapat gambarnya. Mulai ulang game untuk menerapkan.
 Mission start fix	Perbaikan awal misi
 Clears the GPU's low-resolution depth buffer in full, so the first mission does not stop the game. Turnip only. Restart the game to apply.	Membersihkan penuh memori bantu chip grafis, agar misi pertama tidak menghentikan game. Hanya dengan Turnip. Mulai ulang game untuk menerapkan.
+Consoles to show	Konsol yang tampil
+All of them	Semua
+1 hidden	1 disembunyikan
+{} hidden	{} disembunyikan
+One console has to stay on.	Satu konsol harus tetap aktif.
+Turn off the consoles you do not use: they leave Home and All consoles. Nothing is deleted. If you add a game to a hidden console, it shows again.	Matikan konsol yang tidak kamu pakai: konsol itu hilang dari Beranda dan Semua konsol. Tidak ada yang dihapus. Kalau kamu menambah game ke konsol tersembunyi, konsol itu tampil lagi.
+No games on the consoles you show. Turn others on in Consoles to show, below.	Tidak ada game di konsol yang tampil. Aktifkan yang lain di Konsol yang tampil, di bawah.
+A switch for each console. One you turn off leaves Home and All consoles; its games, saves and settings stay. If you add a game to it, it shows again.	Satu sakelar untuk tiap konsol. Konsol yang dimatikan hilang dari Beranda dan Semua konsol; game, save, dan setelannya tetap ada. Kalau kamu menambah game ke sana, konsol itu tampil lagi.

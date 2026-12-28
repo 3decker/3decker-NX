@@ -89,7 +89,7 @@ public final class HomeFront {
     static void on(Context c, boolean yes) { Prefs.of(c).edit().putBoolean(ON, yes).apply(); }
 
     /** Whether Home has it: turned on, and this APK has a console beside Switch 1 */
-    public static boolean shows(Context c) { return on(c) && consoles(c).size() > 1; }
+    public static boolean shows(Context c) { return on(c) && HiddenConsoles.present(c).size() > 1; }
     static boolean wide(Context c) { return c.getResources().getConfiguration().screenWidthDp >= 600; }
     /** What the consoles' column takes of the screen's width, in dp */
     public static int railDp(Context c) { return shows(c) && wide(c) ? RAIL_DP : 0; }
@@ -102,7 +102,7 @@ public final class HomeFront {
     /** Home's library was drawn (its scan came in, a game was played): its number of games and the last game may be others */
     public static void libraryDrawn(android.app.Activity a) {
         HomeFront f = current;
-        if (f != null && f.a == a) f.frame.post(() -> { if (current == f) { f.lastPlayed(); f.count(AllGamesActivity.SWITCH); f.count(ALL); if (ALL.equals(f.chosen)) f.games(); } });
+        if (f != null && f.a == a) f.frame.post(() -> { if (current == f) { f.switchRead(); f.lastPlayed(); f.count(AllGamesActivity.SWITCH); f.count(ALL); if (ALL.equals(f.chosen)) f.games(); } });
     }
 
     /** A Switch 1 game's cover came (Library: made a moment after the list on a first start, or chosen again): on its tile in All, on All consoles and in Continue. Main thread */
@@ -117,11 +117,22 @@ public final class HomeFront {
         if (f.heroKey.equals(key + "falsefalse") || f.heroKey.equals(key + "truefalse")) f.lastPlayed();   // drawn with the letter
     }
 
+    /** The consoles on Home: those of this APK the player shows (HiddenConsoles) */
     private static List<String> consoles(Context c) {
-        List<String> out = new ArrayList<>();
-        for (String k : AllGamesActivity.consoleOrder(c)) if (AllGamesActivity.has(k)) out.add(k);
+        List<String> out = HiddenConsoles.present(c);
+        out.removeAll(HiddenConsoles.of(c));
         return out;
     }
+
+    /** Home's library was read: a game added to a hidden Switch 1 brings it back */
+    private void switchRead() {
+        if (!HiddenConsoles.hidden(a, AllGamesActivity.SWITCH)) return;
+        HiddenConsoles.read(a, null, null, null);
+        if (!HiddenConsoles.hidden(a, AllGamesActivity.SWITCH)) fresh(true);
+    }
+
+    /** The console Home opens on when the one kept is not there: Switch 1, else the first with games */
+    private String first() { return order.contains(AllGamesActivity.SWITCH) ? AllGamesActivity.SWITCH : order.get(0); }
 
     // ---- Built with Home ----
 
@@ -136,7 +147,7 @@ public final class HomeFront {
         content.addView(hero, at++, fill(0));
         order = sorted();
         chosen = Prefs.of(a).getString(LAST, AllGamesActivity.SWITCH);
-        if (!order.contains(chosen)) chosen = AllGamesActivity.SWITCH;
+        if (!order.contains(chosen)) chosen = first();
         title = Ui.text(a, "", 22, R.color.bn_text, 800);   // before the consoles: a card says its number there too
         about = Ui.text(a, "", 14, R.color.bn_text_2, 600);
         content.setClipChildren(false);   // the carousel goes from edge to edge, past the page's margins
@@ -453,8 +464,9 @@ public final class HomeFront {
 
     private List<Entry> of(String k) {
         List<Entry> out = new ArrayList<>();
-        if (games != null) for (Entry e : games) if (ALL.equals(k) || e.console.equals(k)) out.add(e);
-        if (ALL.equals(k)) {
+        List<String> on = consoles(a);
+        if (games != null) for (Entry e : games) if (ALL.equals(k) ? on.contains(e.console) : e.console.equals(k)) out.add(e);
+        if (ALL.equals(k) && on.contains(AllGamesActivity.SWITCH)) {
             Map<String, dev.peanuts.launch.PlayLedger.Entry> played = dev.peanuts.launch.PlayTime.all(a);
             for (SwitchGamesPort.Entry e : SwitchGamesPort.list()) {
                 dev.peanuts.launch.PlayLedger.Entry p = played.get(e.titleId.toUpperCase(Locale.ROOT));
@@ -603,9 +615,12 @@ public final class HomeFront {
             List<Entry> found = new ArrayList<>();
             Set<String> not = new HashSet<>();
             try {
-                for (AllGamesActivity.S2Game g : AllGamesActivity.s2Games(c)) found.add(new Entry(g));
+                List<AllGamesActivity.S2Game> s2 = AllGamesActivity.s2Games(c);
+                for (AllGamesActivity.S2Game g : s2) found.add(new Entry(g));
                 Map<String, AllGamesPlay.Entry> played = AllGamesPlay.all(c);
-                for (OtherGames.Game g : OtherGames.scan(c, not)) {
+                List<OtherGames.Game> others = OtherGames.scan(c, not);
+                HiddenConsoles.read(c, s2, others, not);
+                for (OtherGames.Game g : others) {
                     Entry e = new Entry(g);
                     AllGamesPlay.Entry p = played.get(e.key);
                     if (p != null) e.last = p.last;
@@ -636,20 +651,23 @@ public final class HomeFront {
 
     private void keep() {
         StringBuilder s = new StringBuilder();
-        for (String k : consoles(a)) if (!AllGamesActivity.SWITCH.equals(k)) s.append(s.length() > 0 ? "," : "").append(k).append('=').append(number(k));
+        for (String k : HiddenConsoles.present(a)) if (!AllGamesActivity.SWITCH.equals(k)) s.append(s.length() > 0 ? "," : "").append(k).append('=').append(number(k));
         Prefs.of(a).edit().putString(COUNTS, s.toString()).apply();
     }
 
     private void fresh(boolean same) {
         List<String> now = sorted();
+        boolean others = !new HashSet<>(now).equals(new HashSet<>(order)), left = !now.contains(chosen);   // a console was hidden or shows again
         if (!now.equals(order)) {
             boolean focus = cards.get(chosen) != null && cards.get(chosen).hasFocus();
             order = now;
+            if (left) { chosen = first(); more = 0; Prefs.of(a).edit().putString(LAST, chosen).apply(); }
             if (rail) fillRail();
             else { fillStrip(Ui.dp(a, 128), Ui.dp(a, 10)); if (strip.first < 0) strip.scrollTo(order.indexOf(chosen) * strip.step, 0); else strip.first = order.indexOf(chosen); }
             if (focus) cards.get(chosen).requestFocus();
         } else for (String k : order) count(k);
-        if (!same && !AllGamesActivity.SWITCH.equals(chosen)) games();
+        if (left) show(false);   // draws its games too
+        else if ((!same || others && ALL.equals(chosen)) && !AllGamesActivity.SWITCH.equals(chosen)) games();
         else if (!covers.isEmpty()) {   // back on Home with the same games: the covers that were not there yet (a Switch 2 game's comes with its own page) are looked for again
             List<Entry> wait = of(chosen);
             wait.removeIf(e -> !covers.containsKey(e.key));
@@ -662,9 +680,10 @@ public final class HomeFront {
 
     private void lastPlayed() {
         Entry best = null;
-        if (games != null) for (Entry e : games) if (e.last > 0 && (best == null || e.last > best.last) && (e.s2 == null || e.s2.canPlay(a))) best = e;
-        String[] s1 = Library.continueGame(a);
+        List<String> on = consoles(a);
+        if (games != null) for (Entry e : games) if (e.last > 0 && on.contains(e.console) && (best == null || e.last > best.last) && (e.s2 == null || e.s2.canPlay(a))) best = e;
         String open = dev.peanuts.GameReturn.running(a);
+        String[] own = Library.continueGame(a), s1 = own != null && !on.contains(AllGamesActivity.SWITCH) && !own[0].equalsIgnoreCase(open) ? null : own;   // a hidden Switch 1: only a game that is still open
         boolean mine = false;
         if (s1 != null) {
             long at = 0;

@@ -133,31 +133,31 @@ final class ConsolesSheet {
             d = new Dialog(a);
             switch1 = new Console("Switch 1", R.drawable.ic_switch1, CORAL, true, () -> {}, a::addGame, settings);
             consoles.add(switch1);
-            if (S2.present()) consoles.add(switch2 = new Console("Switch 2", R.drawable.ic_switch2, 0xFF7AB4FF, false,
+            if (HiddenConsoles.shows(a, AllGamesActivity.SWITCH2)) consoles.add(switch2 = new Console("Switch 2", R.drawable.ic_switch2, 0xFF7AB4FF, false,
                     () -> ConsoleIntro.open(a, ConsoleIntro.SWITCH2, () -> S2.open(a)), null, null));
-            if (Gc.present()) consoles.add(gc = new Console("GameCube / Wii", R.drawable.ic_gamecube, PURPLE, false,
+            if (HiddenConsoles.shows(a, OtherGames.GC)) consoles.add(gc = new Console("GameCube / Wii", R.drawable.ic_gamecube, PURPLE, false,
                     () -> ConsoleIntro.open(a, ConsoleIntro.GC, () -> Gc.open(a)), null, () -> Gc.openSettings(a)));
-            if (WiiU.present()) consoles.add(wiiu = new Console("Wii U", R.drawable.ic_wiiu, CYAN, false,
+            if (HiddenConsoles.shows(a, OtherGames.WIIU)) consoles.add(wiiu = new Console("Wii U", R.drawable.ic_wiiu, CYAN, false,
                     () -> ConsoleIntro.open(a, ConsoleIntro.WIIU, () -> WiiU.open(a)), null, null));
-            if (N3ds.present()) consoles.add(n3ds = new Console("3DS", R.drawable.ic_3ds, AMBER, false,
+            if (HiddenConsoles.shows(a, OtherGames.N3DS)) consoles.add(n3ds = new Console("3DS", R.drawable.ic_3ds, AMBER, false,
                     () -> ConsoleIntro.open(a, ConsoleIntro.N3DS, () -> N3ds.open(a)), null, () -> N3ds.openSettings(a)));
-            if (Gba.present()) consoles.add(gba = new Console("Game Boy", R.drawable.ic_gameboy, 0xFF9BBC0F, false,
+            if (HiddenConsoles.shows(a, OtherGames.GBA)) consoles.add(gba = new Console("Game Boy", R.drawable.ic_gameboy, 0xFF9BBC0F, false,
                     () -> ConsoleIntro.open(a, ConsoleIntro.GBA, () -> Gba.open(a)), null, () -> AllGamesActivity.openFolders(a, OtherGames.GBA)).folders().picture(() -> RetroPicture.open(a, OtherGames.GBA)));   // 3DECKER-NX: the app's own screen; its folders are on All consoles
-            if (Nds.present()) consoles.add(nds = new Console("Nintendo DS", R.drawable.ic_nds, 0xFFE86A8E, false,
+            if (HiddenConsoles.shows(a, OtherGames.NDS)) consoles.add(nds = new Console("Nintendo DS", R.drawable.ic_nds, 0xFFE86A8E, false,
                     () -> ConsoleIntro.open(a, ConsoleIntro.NDS, () -> Nds.open(a)), null, () -> AllGamesActivity.openFolders(a, OtherGames.NDS)).folders().picture(() -> RetroPicture.open(a, OtherGames.NDS)));   // 3DECKER-NX: the Game Boy's screen with melonDS DS; its folders are on All consoles
-            if (N64.present()) consoles.add(n64 = new Console("Nintendo 64", R.drawable.ic_n64, 0xFF3BA55C, false,
+            if (HiddenConsoles.shows(a, OtherGames.N64K)) consoles.add(n64 = new Console("Nintendo 64", R.drawable.ic_n64, 0xFF3BA55C, false,
                     () -> AllGamesActivity.openConsole(a, OtherGames.N64K), null, () -> AllGamesActivity.openFolders(a, OtherGames.N64K)).folders().picture(() -> RetroPicture.open(a, OtherGames.N64K)));   // 3DECKER-NX: its own screen (:n64); its folders are on All consoles
-            if (Nes.present()) consoles.add(nes = new Console("NES", R.drawable.ic_nes, 0xFFE05A4E, false,
+            if (HiddenConsoles.shows(a, OtherGames.NES)) consoles.add(nes = new Console("NES", R.drawable.ic_nes, 0xFFE05A4E, false,
                     () -> ConsoleIntro.open(a, ConsoleIntro.NES, () -> Nes.open(a)), null, () -> AllGamesActivity.openFolders(a, OtherGames.NES)).folders().picture(() -> RetroPicture.open(a, OtherGames.NES)));   // 3DECKER-NX: the Game Boy's screen with Nestopia
-            if (Snes.present()) consoles.add(snes = new Console("Super Nintendo", R.drawable.ic_snes, 0xFF9A8AE0, false,
+            if (HiddenConsoles.shows(a, OtherGames.SNES)) consoles.add(snes = new Console("Super Nintendo", R.drawable.ic_snes, 0xFF9A8AE0, false,
                     () -> ConsoleIntro.open(a, ConsoleIntro.SNES, () -> Snes.open(a)), null, () -> AllGamesActivity.openFolders(a, OtherGames.SNES)).folders().picture(() -> RetroPicture.open(a, OtherGames.SNES)));   // 3DECKER-NX: the same with Supafaust
-            if (Sega.present()) consoles.add(sega = new Console("Sega", R.drawable.ic_sega, 0xFF4C8DE6, false,
+            if (HiddenConsoles.shows(a, OtherGames.SEGA)) consoles.add(sega = new Console("Sega", R.drawable.ic_sega, 0xFF4C8DE6, false,
                     () -> ConsoleIntro.open(a, ConsoleIntro.SEGA, () -> Sega.open(a)), null, () -> AllGamesActivity.openFolders(a, OtherGames.SEGA)).folders().picture(() -> RetroPicture.open(a, OtherGames.SEGA)));   // 3DECKER-NX: the same screen with BlastEm
-            if (Ps1.present()) consoles.add(ps1 = new Console("PlayStation", R.drawable.ic_ps1, 0xFF8C9BB5, false,
+            if (HiddenConsoles.shows(a, OtherGames.PS1)) consoles.add(ps1 = new Console("PlayStation", R.drawable.ic_ps1, 0xFF8C9BB5, false,
                     () -> ConsoleIntro.open(a, ConsoleIntro.PS1, () -> Ps1.open(a)), null, () -> AllGamesActivity.openFolders(a, OtherGames.PS1)).folders().picture(() -> RetroPicture.open(a, OtherGames.PS1)));   // 3DECKER-NX: and with SwanStation
-            if (Psp.present()) consoles.add(psp = new Console("PSP", R.drawable.ic_psp, 0xFF5FB3A8, false,
+            if (HiddenConsoles.shows(a, OtherGames.PSP)) consoles.add(psp = new Console("PSP", R.drawable.ic_psp, 0xFF5FB3A8, false,
                     () -> ConsoleIntro.open(a, ConsoleIntro.PSP, () -> Psp.open(a)), null, () -> AllGamesActivity.openFolders(a, OtherGames.PSP)).folders().picture(() -> RetroPicture.open(a, OtherGames.PSP)));   // 3DECKER-NX: and with PPSSPP
-            if (gc != null || wiiu != null || n3ds != null || gba != null || nds != null || n64 != null || nes != null || snes != null || sega != null || ps1 != null || psp != null)
+            if (HiddenConsoles.present(a).size() > (S2.present() ? 2 : 1))   // a console beside Switch 1 and 2; also with those hidden: Consoles to show is on its page
                 consoles.add(all = new Console("All consoles", R.drawable.ic_all_consoles, GREEN, false, () -> AllGamesActivity.open(a), () -> AllGamesActivity.openAdd(a), null));
             selected = consoles.size() > 1 ? 1 : 0;   // the first console that is not this one
             for (Console c : consoles) c.loading = c != switch1;
@@ -597,9 +597,10 @@ final class ConsolesSheet {
                         best = new Last("Switch 2", g.name, g.used, () -> a.startActivity(g.start(a)));
                     }
                 }
-                if (gc != null || wiiu != null || n3ds != null || gba != null || nds != null || n64 != null || nes != null || snes != null || sega != null || ps1 != null || psp != null) {
+                if (all != null) {
                     java.util.Set<String> unread = new java.util.HashSet<>();   // a folder that could not be read now: "no games" would be wrong
                     List<OtherGames.Game> games = OtherGames.scan(app, unread);
+                    HiddenConsoles.read(app, AllGamesActivity.s2Games(app), games, unread);
                     int g0 = 0, w0 = 0, t0 = 0, b0 = 0, d0 = 0, s0 = 0, e0 = 0, f0 = 0, h0 = 0, i0 = 0, j0 = 0;
                     for (OtherGames.Game g : games) {
                         if (OtherGames.GC.equals(g.console)) g0++; else if (OtherGames.WIIU.equals(g.console)) w0++; else if (OtherGames.GBA.equals(g.console)) b0++; else if (OtherGames.NDS.equals(g.console)) d0++; else if (OtherGames.N64K.equals(g.console)) s0++; else if (OtherGames.N3DS.equals(g.console)) t0++;
@@ -626,7 +627,7 @@ final class ConsolesSheet {
                     Last runningBest = null;
                     for (OtherGames.Game g : games) {
                         AllGamesPlay.Entry p = played.get(g.console + ":" + g.path);
-                        if (p == null || p.last <= 0) continue;
+                        if (p == null || p.last <= 0 || HiddenConsoles.hidden(app, g.console)) continue;
                         String word = OtherGames.GC.equals(g.console) ? "GameCube and Wii" : OtherGames.WIIU.equals(g.console) ? "Wii U" : OtherGames.GBA.equals(g.console) ? "Game Boy"
                                 : OtherGames.NDS.equals(g.console) ? "Nintendo DS" : OtherGames.N64K.equals(g.console) ? "Nintendo 64" : OtherGames.NES.equals(g.console) ? "NES" : OtherGames.SNES.equals(g.console) ? "Super Nintendo"
                                 : OtherGames.SEGA.equals(g.console) ? "Sega" : OtherGames.PS1.equals(g.console) ? "PlayStation" : OtherGames.PSP.equals(g.console) ? "PSP" : "3DS";

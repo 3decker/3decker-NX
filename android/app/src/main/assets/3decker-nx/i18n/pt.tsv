@@ -6461,3 +6461,11 @@ Shared textures fix	Correção de texturas compartilhadas
 Reads a texture that shares its memory with a longer one from the same image, so blank textures get their picture. Restart the game to apply.	Lê direito as texturas que dividem memória com outra, para que as que saíam vazias tenham sua imagem. Reinicie o jogo para aplicar.
 Mission start fix	Correção do início da missão
 Clears the GPU's low-resolution depth buffer in full, so the first mission does not stop the game. Turnip only. Restart the game to apply.	Limpa por completo uma memória auxiliar do chip gráfico, para que a primeira missão não pare o jogo. Só com Turnip. Reinicie o jogo para aplicar.
+Consoles to show	Consoles que aparecem
+All of them	Todos
+1 hidden	1 oculto
+{} hidden	{} ocultos
+One console has to stay on.	Um console precisa ficar ligado.
+Turn off the consoles you do not use: they leave Home and All consoles. Nothing is deleted. If you add a game to a hidden console, it shows again.	Desligue os consoles que você não usa: eles saem do Início e de Todos os consoles. Nada é apagado. Se você adicionar um jogo a um console oculto, ele volta a aparecer.
+No games on the consoles you show. Turn others on in Consoles to show, below.	Não há jogos nos consoles que aparecem. Ligue outros em Consoles que aparecem, abaixo.
+A switch for each console. One you turn off leaves Home and All consoles; its games, saves and settings stay. If you add a game to it, it shows again.	Um interruptor para cada console. O que você desliga sai do Início e de Todos os consoles; seus jogos, saves e ajustes ficam. Se você adicionar um jogo a ele, ele volta a aparecer.

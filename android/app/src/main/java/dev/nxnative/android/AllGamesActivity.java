@@ -250,6 +250,9 @@ public final class AllGamesActivity extends Activity {
         Ui.Setting order = new Ui.Setting(this, "↕️", Lang.any(this, "Console order"), v -> orderSheet())
                 .note(Lang.any(this, "The order of the consoles here. Swipe sideways on this page to go from one console to the next."));
         card.addView(order.chevron(this).view);
+        Ui.Setting show = new Ui.Setting(this, "🎮", Lang.any(this, "Consoles to show"), null);
+        show.view.setOnClickListener(v -> HiddenConsoles.sheet(this, () -> { if (gone) return; show.value(HiddenConsoles.words(this)); if (HiddenConsoles.hidden(this, filter)) filter = null; scan(); }));
+        card.addView(show.value(HiddenConsoles.words(this)).chevron(this).view);
         if (ownFolders()) {   // 3DECKER-NX: one row for every console that keeps its folders here (was a row each); one console's own row is above its games (render)
             card.addView(new Ui.Setting(this, "📁", Lang.any(this, "Games folders"), v -> allFolders())
                     .note(Lang.any(this, "Where each console's games are. With one console chosen above, its folders are over its games.")).chevron(this).view);
@@ -518,7 +521,8 @@ public final class AllGamesActivity extends Activity {
                 found.add(it);
             }
             @SuppressWarnings("deprecation") android.content.SharedPreferences s2time = c.getSharedPreferences("s2_play_time", MODE_MULTI_PROCESS);
-            for (S2Game g : s2Games(c)) {
+            List<S2Game> s2 = s2Games(c);
+            for (S2Game g : s2) {
                 Item it = new Item(g);
                 it.ms = Math.max(s2time.getLong(g.rawId, 0), s2time.getLong(g.titleId, 0));
                 it.last = g.used;
@@ -535,14 +539,19 @@ public final class AllGamesActivity extends Activity {
                 found.add(it);
             }
             Map<String, AllGamesPlay.Entry> other = AllGamesPlay.all(c);
-            for (OtherGames.Game g : OtherGames.scan(c)) {
+            Set<String> unread = new HashSet<>();
+            List<OtherGames.Game> others = OtherGames.scan(c, unread);
+            HiddenConsoles.read(c, s2, others, unread);
+            for (OtherGames.Game g : others) {
                 Item it = new Item(g);
                 AllGamesPlay.Entry p = other.get(it.key);
                 if (p != null) { it.ms = p.ms; it.last = p.last; }
                 found.add(it);
             }
+            Set<String> hidden = reporting() ? new HashSet<>() : HiddenConsoles.of(c);   // Consoles to show; every game can still be reported
             runOnUiThread(() -> {
                 if (gone) return;
+                found.removeIf(it -> hidden.contains(it.console) && !it.console.equals(filter));   // a page opened on a hidden console (a shortcut, its folders) shows it
                 Map<String, Item> before = new HashMap<>();
                 for (Item it : items) before.put(it.key, it);
                 for (Item it : found) {   // scanned again: the pictures and names already found stay
@@ -664,7 +673,8 @@ public final class AllGamesActivity extends Activity {
         sortButton.setContentDescription(es() ? (recent() ? "Orden: jugados hace poco primero. Toca para A–Z" : "Orden: A–Z. Toca para recientes primero")
                 : (recent() ? "Order: played last first. Tap for A–Z" : "Order: A–Z. Tap for recent first"));
         summary.setText(items.isEmpty()
-                ? (Sega.present() || Ps1.present() || Psp.present() ? Lang.any(this, "No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation and PSP games once their folder is added below.")
+                ? !HiddenConsoles.of(this).isEmpty() ? Lang.any(this, "No games on the consoles you show. Turn others on in Consoles to show, below.")
+                : (Sega.present() || Ps1.present() || Psp.present() ? Lang.any(this, "No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation and PSP games once their folder is added below.")
                         : Nes.present() || Snes.present() ? Lang.any(this, "No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy, Nintendo DS, Nintendo 64, NES and Super Nintendo games once their folder is added below.")
                         : Nds.present() ? Lang.any(this, "No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy and Nintendo DS games once their folder is added below.")
                         : Gba.present() ? Lang.any(this, "No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy games once their folder is added below.")
