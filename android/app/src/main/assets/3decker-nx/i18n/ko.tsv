@@ -4544,10 +4544,260 @@ Import again makes the .nup from your game files, and not all of them were found
 This makes the .nup of {} again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.\n\nDeleted: the .nup that is there now ({}, {}). It is replaced only when the new one is complete: if the import fails or is stopped, the game stays as it is.\n\nKept: your saves, mods and settings, and the built game until the new build replaces it.\n\n{}Found: {}. These files must stay in their folders until the import is done.	{}의 .nup을 지금 찾은 DLC로 게임 파일에서 다시 만든 뒤 게임을 다시 빌드해요. 백그라운드에서 약 25분 걸려요.\n\n삭제: 지금 있는 .nup({}, {}). 새 것이 완성된 뒤에만 교체해요: 가져오기가 실패하거나 멈추면 게임은 그대로예요.\n\n유지: 세이브, MOD, 설정, 그리고 새 빌드가 대신할 때까지의 빌드한 게임.\n\n{}찾음: {}. 가져오기가 끝날 때까지 이 파일들은 폴더에 있어야 해요.
 {} · {} · from {}	{} · {} · {} 제공
 Version {} is available	버전 {} 사용 가능
+You have {}. Install over it: saves, packs and settings are kept.	현재 {}이에요. 위에 덮어 설치하세요: 세이브, 팩, 설정은 유지돼요.
+Snapdragon 888, 870 or 865 (Adreno 660 or 650)	Snapdragon 888, 870 또는 865(Adreno 660 또는 650)
+The game data in these game files is not {}. {}	이 게임 파일의 게임 데이터가 {}이(가) 아니에요. {}
+{}, {}, can join	{}, {}, 참가 가능
+Imported:\n{}\n\nLeft as it was:\n{}	가져옴:\n{}\n\n그대로 둠:\n{}
+Left as it was:\n{}	그대로 둠:\n{}
+Left out:\n{}\n\n{}	제외:\n{}\n\n{}
+The folder {} in the saves folder {} is gone, and {} played its save from there. Was it moved, deleted, or removed by a sync app? Put it back.	폴더 {}(세이브 폴더 {} 안)이 없어졌고, {}은(는) 거기의 세이브로 플레이하고 있었어요. 옮겨졌거나, 삭제됐거나, 동기화 앱이 지웠나요? 다시 넣으세요.
+The saves folder {} cannot be reached: an SD card that is out, or a folder renamed or moved? Put it back where it was. If it is gone for good, Settings › Library › Saves folder › Turn off asks what to do.	세이브 폴더 {}에 접근할 수 없어요: SD 카드가 빠졌거나 폴더 이름이 바뀌거나 옮겨졌나요? 있던 곳에 다시 넣으세요. 완전히 사라졌다면 설정 › 라이브러리 › 세이브 폴더 › '끄기'에서 어떻게 할지 물어봐요.
+The saves folder {} needs All files access, which the app does not have now. Allow it again in Settings › Library › Allow file access.	세이브 폴더 {}에는 '모든 파일 액세스'가 필요한데 지금 앱에 없어요. 설정 › 라이브러리 › 파일 액세스 허용에서 다시 허용하세요.
+{} backups of {}. Import which?	백업 {}개({}). 어느 것을 가져올까요?
+{} files, {}, checked file by file. The app never deletes a backup.	파일 {}개, {}, 파일별로 확인함. 앱은 백업을 절대 삭제하지 않아요.
+{} files, {}, in the zip you picked, checked file by file. Import save… brings it back. A copy stays in the app (Restore saves lists it).	파일 {}개, {}, 선택한 zip에, 파일별로 확인함. '세이브 가져오기…'가 되돌려 놓아요. 사본은 앱에 남아요('세이브 복원'에 표시).
+{} files, {}, with the device save, checked file by file. The app never deletes a backup.	파일 {}개, {}, 기기 세이브 포함, 파일별로 확인함. 앱은 백업을 절대 삭제하지 않아요.
+{} files, {}, with the device save, in the zip you picked, checked file by file. Import save… brings it back. A copy stays in the app (Restore saves lists it).	파일 {}개, {}, 기기 세이브 포함, 선택한 zip에, 파일별로 확인함. '세이브 가져오기…'가 되돌려 놓아요. 사본은 앱에 남아요('세이브 복원'에 표시).
+{} is replaced with {}. It is backed up first (checked), so Restore saves… can undo this. No backup is deleted.{}\n\nSave: {}\nBackup of it: {}	{}을(를) {}(으)로 교체해요. 먼저 백업(확인 포함)하므로 '세이브 복원…'으로 되돌릴 수 있어요. 백업은 삭제하지 않아요.{}\n\n세이브: {}\n그 백업: {}
+{} starts from the beginning{}. The old save ({} files, {}) is in Restore saves.	{}이(가) 처음부터 시작해요{}. 이전 세이브(파일 {}개, {})는 '세이브 복원'에 있어요.
+{} users have a save of {}. Import which?	사용자 {}명에게 {}의 세이브가 있어요. 어느 것을 가져올까요?
+{}\nZip: {}	{}\nZip: {}
+Backing up, then deleting {}…	백업한 뒤 {} 삭제 중…
+Import {} from	{} 가져올 곳:
+No backups of {} here yet	아직 {}의 백업이 여기에 없어요
+Restore {} from	{} 복원할 백업:
+Restore {}?	{}을(를) 복원할까요?
+Restored {} files ({})	파일 {}개를 복원했어요({})
+Restored {} files ({}); the old save is in {}	파일 {}개를 복원했어요({}). 이전 세이브는 {}에 있어요
+Restored {} files ({}, with the device save)	파일 {}개를 복원했어요({}, 기기 세이브 포함)
+Restored {} files ({}, with the device save); the old save is in {}	파일 {}개를 복원했어요({}, 기기 세이브 포함). 이전 세이브는 {}에 있어요
+Something went wrong. What is left of the save is as it was; if a backup was made it is in Restore saves.	문제가 생겼어요. 남은 세이브는 그대로예요. 백업을 만들었다면 '세이브 복원'에 있어요.
+That folder could not be read as a save. Nothing was changed.	그 폴더를 세이브로 읽을 수 없었어요. 아무것도 바뀌지 않았어요.
+That is not the save of {}. Nothing was changed.	{}의 세이브가 아니에요. 아무것도 바뀌지 않았어요.
+That zip could not be read as a save. Nothing was changed.	그 zip을 세이브로 읽을 수 없었어요. 아무것도 바뀌지 않았어요.
+The game starts from the beginning{} the next time. The save is backed up first (checked), so Restore saves can bring it back. No backup is deleted.{} The game's device save, which every user shares, stays as it is.\n\nSave: {}\nBackup of it: {}	다음에 게임이 처음부터 시작해요{}. 세이브는 먼저 백업(확인 포함)하므로 '세이브 복원'으로 되돌릴 수 있어요. 백업은 삭제하지 않아요.{} 모든 사용자가 함께 쓰는 게임의 기기 세이브는 그대로예요.\n\n세이브: {}\n그 백업: {}
+The game starts from the beginning{} the next time. The save is backed up first (checked), so Restore saves can bring it back. No backup is deleted.{} The game's device save, which every user shares, stays as it is.{}\n\nSave: {}\nBackup of it: {}	다음에 게임이 처음부터 시작해요{}. 세이브는 먼저 백업(확인 포함)하므로 '세이브 복원'으로 되돌릴 수 있어요. 백업은 삭제하지 않아요.{} 모든 사용자가 함께 쓰는 게임의 기기 세이브는 그대로예요.{}\n\n세이브: {}\n그 백업: {}
+The game starts from the beginning{} the next time. The save is backed up first (checked), so Restore saves can bring it back. No backup is deleted.{}\n\nSave: {}\nBackup of it: {}	다음에 게임이 처음부터 시작해요{}. 세이브는 먼저 백업(확인 포함)하므로 '세이브 복원'으로 되돌릴 수 있어요. 백업은 삭제하지 않아요.{}\n\n세이브: {}\n그 백업: {}
+The save is as it was, but for a swap that finishes at the next backup, restore or game start.	세이브는 그대로예요. 다만 다음 백업, 복원, 게임 시작 때 교체가 마무리돼요.
+The save is as it was.	세이브는 그대로예요.
+The save is backed up first (checked), so Restore saves can bring it back. No backup is deleted.{} The game's device save, which every user shares, stays as it is.\n\nSave: {}\nBackup of it: {}	세이브는 먼저 백업(확인 포함)하므로 '세이브 복원'으로 되돌릴 수 있어요. 백업은 삭제하지 않아요.{} 모든 사용자가 함께 쓰는 게임의 기기 세이브는 그대로예요.\n\n세이브: {}\n그 백업: {}
+The save is backed up first (checked), so Restore saves can bring it back. No backup is deleted.{} The game's device save, which every user shares, stays as it is.{}\n\nSave: {}\nBackup of it: {}	세이브는 먼저 백업(확인 포함)하므로 '세이브 복원'으로 되돌릴 수 있어요. 백업은 삭제하지 않아요.{} 모든 사용자가 함께 쓰는 게임의 기기 세이브는 그대로예요.{}\n\n세이브: {}\n그 백업: {}
+The save is backed up first (checked), so Restore saves can bring it back. No backup is deleted.{}\n\nSave: {}\nBackup of it: {}	세이브는 먼저 백업(확인 포함)하므로 '세이브 복원'으로 되돌릴 수 있어요. 백업은 삭제하지 않아요.{}\n\n세이브: {}\n그 백업: {}
+Zip: {}\nIn the app: {}	Zip: {}\n앱 안: {}
+The picture size the game draws at, as on a Switch. Handheld also turns on the game's touch screen. From the next start; while the game runs, its in-game panel changes it at once.	Switch처럼 게임이 그리는 화면 크기예요. 휴대 모드는 게임의 터치스크린도 켜요. 다음 실행부터 적용되며, 게임 실행 중에는 게임 내 패널에서 바로 바꿔요.
+{}. Goes to {}.	{}. 대상: {}.
+TV connected	TV 연결됨
+On a device with one screen, while a controller is connected, the game and its companion share the screen: the game at the left or on top, the companion beside it. Arrange screens in the in-game menu moves and resizes them. Without a controller the touch controls need the whole screen, so the game keeps it.	화면이 하나인 기기에서 컨트롤러를 연결하면 게임과 컴패니언이 화면을 나눠 써요: 게임은 왼쪽이나 위, 컴패니언은 그 옆. 게임 내 메뉴의 '화면 배치'로 옮기고 크기를 바꿔요. 컨트롤러가 없으면 터치 컨트롤에 화면 전체가 필요해 게임이 그대로 써요.
+One folder for every game's save, each in a folder named after its title ID, so a sync app such as Syncthing or a save editor can reach them, and they stay when the app is uninstalled. Setting it copies your saves there, and a game with a different save in each place asks which one to keep; nothing is deleted. A game with its own save folder keeps that one. Open it to pick another or turn it off.	모든 게임의 세이브를 담는 폴더 하나예요. 게임마다 타이틀 ID 이름의 폴더에 있어 Syncthing 같은 동기화 앱이나 세이브 편집기가 접근할 수 있고, 앱을 삭제해도 남아요. 지정하면 세이브를 거기에 복사하고, 두 곳의 세이브가 다른 게임은 어느 것을 남길지 물어요. 아무것도 삭제하지 않아요. 자체 세이브 폴더가 있는 게임은 그 폴더를 유지해요. 열어서 다른 곳을 고르거나 끄세요.
+{} circuit lit	회로 {}개 점등
+{}, 3decker-NX. {}	{}, 3decker-NX. {}
+All {} in Advanced	'고급'의 {}개 전체
+In {}. Anything here can be changed later in Settings.	{}에 있어요. 여기의 모든 것은 나중에 설정에서 바꿀 수 있어요.
+Its NCA files, unpacked	압축을 푼 NCA 파일
+prod.keys added	prod.keys를 추가했어요
+Press {}, the left shoulder button	왼쪽 어깨 버튼 {}을(를) 누르세요
+Press {}, the left trigger	왼쪽 트리거 {}을(를) 누르세요
+Press {}, the right shoulder button	오른쪽 어깨 버튼 {}을(를) 누르세요
+Press {}, the right trigger	오른쪽 트리거 {}을(를) 누르세요
+Finishing graphics setup\n\nThis step finishes automatically.	그래픽 설정 마무리 중\n\n이 단계는 자동으로 끝나요.
+This game's shaders were made before versioned shader updates, so this app version cannot update them in part. You can keep playing on them, but updating the shaders once more with Prepare shaders is suggested: after that, shader fixes arrive as small incremental updates.	이 게임의 셰이더는 버전 관리 셰이더 업데이트 전에 만들어져 이 앱 버전은 일부만 업데이트할 수 없어요. 계속 플레이해도 되지만 '셰이더 준비'로 한 번 더 업데이트하는 것을 권장해요: 그 뒤에는 셰이더 수정이 작은 증분 업데이트로 와요.
+{} tab, {} of {}	{} 탭, {} / {}
+{} tab, {} of {}, selected	{} 탭, {} / {}, 선택됨
+Applies now: the game resizes its picture within a few frames. Kept for this game (the same setting as in the game's page › Graphics › Resolution). The larger sizes run the game as on a docked console.	바로 적용돼요: 게임이 몇 프레임 안에 화면 크기를 바꿔요. 이 게임에 유지돼요(게임 페이지 › 그래픽 › 해상도와 같은 설정). 큰 크기는 독 모드 본체처럼 게임을 실행해요.
+Fill makes the game draw for this screen's shape, so nothing is stretched and there are no bars: from the next start. Untested on this game: it may look wrong or not start; pick Fit to go back.	'채우기'는 게임이 이 화면 모양에 맞춰 그리게 해서 늘어남도 여백도 없어요: 다음 실행부터. 이 게임은 테스트 전이에요: 화면이 이상하거나 시작되지 않을 수 있어요. 되돌리려면 '맞춤'을 선택하세요.
+Panel	패널
+Restart the game to apply {}.	{}을(를) 적용하려면 게임을 다시 시작하세요.
+Size {} % (full)	크기 {} %(전체)
+Switching to or from Game owned applies on the next start.	'게임 자체 방식'으로 바꾸거나 해제하면 다음 실행부터 적용돼요.
+This game moves in whole frames: {} fps runs at {} fps, at full game speed.	이 게임은 정수 프레임 단위로 움직여요: {} fps는 {} fps로, 정상 게임 속도로 실행돼요.
+Zoom {} %	확대 {} %
+Zoom {} % (fills the screen, edges cut)	확대 {} %(화면을 채우며 가장자리가 잘려요)
+Zoom {} % (off: Fit)	확대 {} %(끔: 맞춤)
+Part of the picture is not drawn on this GPU driver ({} % of draws skipped). Another driver may draw it: Settings › GPU driver, or the game's page › Graphics. Driver now: {}.	이 GPU 드라이버에서 화면 일부가 그려지지 않아요(드로우의 {} % 건너뜀). 다른 드라이버는 그릴 수 있어요: 설정 › GPU 드라이버 또는 게임 페이지 › 그래픽. 현재 드라이버: {}.
+This GPU has no mesh shading, so some models are missing from the picture ({} % of draws skipped). Another GPU driver may not change this.	이 GPU에는 메시 셰이딩이 없어 일부 모델이 화면에서 빠져요(드로우의 {} % 건너뜀). 다른 GPU 드라이버로 바꿔도 달라지지 않을 수 있어요.
+Download for my games, {}	내 게임용 다운로드, {}
+Your {} built games play as before, also without internet.	빌드한 게임 {}개는 인터넷 없이도 이전처럼 플레이돼요.
+Your built game plays as before, also without internet.	빌드한 게임은 인터넷 없이도 이전처럼 플레이돼요.
+On. {} of {} parts below picked.	켬. 아래 {} / {}개 선택됨.
+{}: starting	{}: 시작 중
+▲{}° peak	▲{}° 최고
+CPU cap {}%	CPU 상한 {}%
+Docked ▾	독 모드 ▾
+Handheld ▾	휴대 모드 ▾
+Live ▾	실시간 ▾
+Temp ▲{}°	온도 ▲{}°
+Default ({})	기본값({})
+A game's data	게임의 데이터
+Found {} that can go; {} ticked. Saves are never listed or removed.	삭제 가능한 {} 발견, {} 선택됨. 세이브는 목록에 없으며 삭제하지 않아요.
+Remove {} data…	{} 데이터 삭제…
+Removing…	삭제 중…
+{}, chosen	{}, 선택됨
+A tap uses the theme at once; Custom opens its own page. Classic is the app's own look.	탭하면 테마를 바로 적용해요. 사용자 지정은 자체 페이지를 열어요. 클래식은 앱 원래 모습이에요.
+Over both screens	두 화면 위에
+Not a valid date and time: {}	올바른 날짜와 시간이 아니에요: {}
+3decker-NX note	3decker-NX 안내
+Not a color	색이 아니에요
+Nothing was changed. Write a color as # and six digits or letters A to F, for example #F08C14.	아무것도 바뀌지 않았어요. 색은 #과 숫자나 A~F 글자 6개로 쓰세요. 예: #F08C14.
+The design goes. The colors in use stay.	디자인은 사라지고, 사용 중인 색은 남아요.
+{}: look	{}: 모양
+Opacity {} %	불투명도 {} %
+Press the controls to try them. Tap Try again to move them.	컨트롤을 눌러 시험해 보세요. 옮기려면 '시험'을 다시 탭하세요.
+This game uses its layout {} instead.	이 게임은 대신 {} 배치를 사용해요.
+{}: its own settings	{}: 자체 설정
+After {} s. Tap the screen to bring it back	{}초 후. 화면을 탭하면 다시 나와요
+It could not be kept on this device ({}).	이 기기에 보관할 수 없었어요({}).
+Reset {}'s layout?	{}의 배치를 초기화할까요?
+Use the {} profile?	{} 프로필을 사용할까요?
+Use the skin {}?	스킨 {}을(를) 사용할까요?
+Use these skins?	이 스킨들을 사용할까요?
+{} imported and in use	{}을(를) 가져와 사용 중
+{}: its own	{}: 자체
+A skin changes how the controls look. Where they are, their size and what they press stay.	스킨은 컨트롤의 모양을 바꿔요. 위치, 크기, 누르는 버튼은 그대로예요.
+Skin	스킨
+The skin {} {} on this device becomes {} {}.	이 기기의 스킨 {} {}이(가) {} {}(으)로 바뀌어요.
+The skin {} {} on this device becomes {}.	이 기기의 스킨 {} {}이(가) {}(으)로 바뀌어요.
+The skin {} on this device becomes {} {}.	이 기기의 스킨 {}이(가) {} {}(으)로 바뀌어요.
+The skin {} on this device becomes {}.	이 기기의 스킨 {}이(가) {}(으)로 바뀌어요.
+Without a skin	스킨 없이
+{}%, {} of {}	{}%, {} / {}
+A pre-release: it becomes a full release after about a day without problems, and until then it may still have a fault. You get it because Beta updates is on in Settings, App.	프리릴리스: 문제가 없으면 약 하루 뒤 정식 릴리스가 되며, 그때까지는 결함이 있을 수 있어요. 설정의 '앱'에서 '베타 업데이트'가 켜져 있어 받아요.
+Android asks once. Then the app closes, and the next start is {}.	Android가 한 번 물어요. 그다음 앱이 닫히고, 다음에 시작하면 {}이에요.
+Beta	베타
+Download and install {}	{} 다운로드하고 설치
+No network ({} did not answer in time)	네트워크 없음({}이(가) 제때 응답하지 않았어요)
+No network (cannot reach {})	네트워크 없음({}에 연결할 수 없어요)
+Only the release app checks for updates. A test app checks when update.txt in its files folder names repo= or url=.	릴리스 앱만 업데이트를 확인해요. 테스트 앱은 파일 폴더의 update.txt에 repo=나 url=이 있을 때 확인해요.
+The installer answered status {}.	설치 프로그램이 상태 {}(으)로 응답했어요.
+This build's version ({}) is not a release version: nothing to compare.	이 빌드의 버전({})은 릴리스 버전이 아니라 비교할 것이 없어요.
+To install the update, allow 3decker-NX to install apps ("Install unknown apps"), then come back.	업데이트를 설치하려면 3decker-NX의 앱 설치('출처를 알 수 없는 앱 설치')를 허용한 뒤 돌아오세요.
+You're up to date (v{})	최신 버전이에요(v{})
+{}, picked	{}, 선택됨
+{}\nFrom: {}\nTo: {}	{}\n원본: {}\n대상: {}
+{}'s save is as it was, but for a copy that finishes at the next backup, restore or game start. {}'s save was only read.	{}의 세이브는 그대로예요. 다만 다음 백업, 복원, 게임 시작 때 복사가 마무리돼요. {}의 세이브는 읽기만 했어요.
+{}'s save is as it was, but for a copy that finishes at the next backup, restore or game start. The save copied was only read.	{}의 세이브는 그대로예요. 다만 다음 백업, 복원, 게임 시작 때 복사가 마무리돼요. 복사한 세이브는 읽기만 했어요.
+{}'s save is as it was. {}'s save was only read.	{}의 세이브는 그대로예요. {}의 세이브는 읽기만 했어요.
+{}'s save is as it was. The save copied was only read.	{}의 세이브는 그대로예요. 복사한 세이브는 읽기만 했어요.
+Copied to {}: {} files ({})	{}에 복사함: 파일 {}개({})
+Copied to {}: {} files ({}); their old save is in Restore saves	{}에 복사함: 파일 {}개({}). 그 사용자의 이전 세이브는 '세이브 복원'에 있어요
+Copy	복사
+Copy {} to	{} 복사할 대상:
+Copy to {}?	{}에게 복사할까요?
+Copying {}'s save to {}…	{}의 세이브를 {}에게 복사 중…
+Gives {}'s save to another user; theirs is backed up first	{}의 세이브를 다른 사용자에게 줘요. 그 사용자의 세이브를 먼저 백업해요
+{} is not in the library	{}은(는) 라이브러리에 없어요
+{}, open	{}, 열림
+{}'s saves	{}의 세이브
+A user needs a name	사용자에게 이름이 필요해요
+Don't ask, {} plays	묻지 않고 {}이(가) 플레이
+Games no longer offer this user. Their saves stay on the phone: each game's Saves tab shows them as a removed user's, to back up, copy to another user or delete.	게임에 이 사용자가 더 이상 나오지 않아요. 세이브는 휴대폰에 남아요: 각 게임의 '세이브' 탭에 삭제된 사용자의 것으로 표시돼 백업, 다른 사용자에게 복사, 삭제할 수 있어요.
+Switch to {}	{}(으)로 전환
+There are already {} users	이미 사용자가 {}명 있어요
+Up to {}, each with saves of their own	최대 {}명, 각자 세이브가 따로 있어요
+Games no longer offer this user. Its saves stay on the phone (each game's save folder with _user_{}… at the end), and come back if the user is added again with the same ID, which a new user never has.	게임에 이 사용자가 더 이상 나오지 않아요. 세이브는 휴대폰에 남고(각 게임 세이브 폴더 끝에 _user_{}…), 같은 ID로 사용자를 다시 추가하면 돌아와요. 새 사용자는 그 ID를 갖지 않아요.
+{} has a save	{}에게 세이브가 있어요
+A new save for {}	{}의 새 세이브
+Always {} for this game	이 게임은 항상 {}
+Continue as {}	{}(으)로 계속
+Play as {}	{}(으)로 플레이
+This game keeps a save for each user.	이 게임은 사용자마다 세이브를 보관해요.
+Menu: swipe in from the right edge, or press Back{}	메뉴: 오른쪽 가장자리에서 안쪽으로 스와이프하거나 뒤로 버튼{}
+Not copied: {}. Nothing of the copy is kept.	복사하지 않음: {}. 복사본은 아무것도 남기지 않아요.
+Optional: the game plays as it does now. This version of {} prepares the game's graphics (its shaders) in an improved way. Updating prepares this game's graphics again on the phone, which can take a long time for a big game: keep the phone charging.	선택 사항: 게임은 지금처럼 플레이돼요. {}의 이 버전은 게임의 그래픽(셰이더)을 개선된 방식으로 준비해요. 업데이트하면 이 게임의 그래픽을 휴대폰에서 다시 준비하며, 큰 게임은 오래 걸릴 수 있으니 휴대폰을 충전 상태로 두세요.
+GPU driver: system	GPU 드라이버: 시스템
+Automatic: {} on this phone	자동: 이 휴대폰은 {}
+Ready · update	준비됨 · 업데이트
+On · {}x · Lossless.dll missing	켬 · {}x · Lossless.dll 없음
+Dynamic rendering: every render pass is recorded with it	동적 렌더링: 모든 렌더 패스를 이것으로 기록해요
+Button mapping: {}, applies at the next start	버튼 매핑: {}, 다음 실행부터 적용
+Color: as the others	색: 다른 것과 동일
+This game: this screen goes back to the layout for all games.\n\nAll games: the layout for all games goes back to the default on this screen, and the picture to its default place. Games with their own layout keep it.	이 게임: 이 화면이 모든 게임의 배치로 돌아가요.\n\n모든 게임: 모든 게임의 배치가 이 화면에서 기본값으로, 그림은 기본 위치로 돌아가요. 자체 배치가 있는 게임은 유지해요.
+Installed: version {}	설치됨: 버전 {}
+Available: version {}	사용 가능: 버전 {}
+Off: the companion does not load	끔: 컴패니언을 불러오지 않아요
+On: Companion in the in-game menu opens it	켬: 게임 내 메뉴의 '컴패니언'으로 열어요
+On: the companion shows on the second screen	켬: 컴패니언이 보조 화면에 표시돼요
+Waiting: starts when the {} that is running finishes.	대기 중: 실행 중인 {}이(가) 끝나면 시작해요.
+Now: paused. At {} Hz the screen has no room for extra frames.	현재: 일시중지. {} Hz에서는 화면에 추가 프레임 자리가 없어요.
+Now: not running yet.	현재: 아직 실행 안 됨.
+Reading the update you picked: its version decides what the build makes, so Build waits for it.	선택한 업데이트 읽는 중: 그 버전이 빌드 내용을 정하므로 '빌드'가 기다려요.
+Off: only kits a release names. {}	끔: 릴리스에 있는 키트만. {}
+Go on anyway: build {} without pausing for heat	그래도 계속: 발열로 일시중지하지 않고 {} 빌드
+Done: {} in your library. Tap to read the folders again.	완료: 라이브러리에 {}. 탭하면 폴더를 다시 읽어요.
+Preparing graphics: {} left. Parts of the picture may be missing until they are ready (first run only).	그래픽 준비 중: {} 남음. 준비될 때까지 화면 일부가 빠질 수 있어요(첫 실행만).
+Experimental  	실험적 
+Developer  	개발자 
+{} has a different save in each place.	{}의 세이브가 두 곳에서 달라요.
+Played until now, in {}: saved {}	지금까지 플레이한 것, {}: {} 저장
+Played until now, in {}: saved {} (newer)	지금까지 플레이한 것, {}: {} 저장(더 새로움)
+In {}: saved {}	{}: {} 저장
+In {}: saved {} (newer)	{}: {} 저장(더 새로움)
+Each game's save goes into {}, in a folder named after its title ID, once you have chosen which save plays for the games below.	아래 게임에 사용할 세이브를 고르면, 각 게임의 세이브가 {}의 타이틀 ID 이름 폴더에 저장돼요.
+Each game's save goes into {}, once you have chosen which save plays for the games below.	아래 게임에 사용할 세이브를 고르면, 각 게임의 세이브가 {}에 저장돼요.
+Each game's save is now in {}, in a folder named after its title ID.	각 게임의 세이브가 이제 {}의 타이틀 ID 이름 폴더에 있어요.
+Each game's save is now in {}.	각 게임의 세이브가 이제 {}에 있어요.
+{} leaves the queue. What is built so far is kept, and Build adds a game again.	{}이(가) 대기열에서 빠져요. 지금까지 빌드한 것은 유지되며, '빌드'로 게임을 다시 추가해요.
+{} waiting games leave the queue. What is built so far is kept, and Build adds a game again.	대기 중인 게임 {}개가 대기열에서 빠져요. 지금까지 빌드한 것은 유지되며, '빌드'로 게임을 다시 추가해요.
+The build of {} stops, and {} leaves the queue. What is built so far is kept, and Build adds a game again.	{}의 빌드를 멈추고 {}이(가) 대기열에서 빠져요. 지금까지 빌드한 것은 유지되며, '빌드'로 게임을 다시 추가해요.
+The build of {} stops, and {} waiting games leave the queue. What is built so far is kept, and Build adds a game again.	{}의 빌드를 멈추고 대기 중인 게임 {}개가 대기열에서 빠져요. 지금까지 빌드한 것은 유지되며, '빌드'로 게임을 다시 추가해요.
+Installed and verified. {}.	설치하고 확인함. {}.
+Installed, not verified. {}.	설치함, 확인 안 됨. {}.
+No checksum, so it cannot be installed. {}.	체크섬이 없어 설치할 수 없어요. {}.
+On this device. {}.	이 기기에 있음. {}.
+The layout for all games on this screen becomes the overlay's {} controls; the ones it does not have are hidden. The colors, other screens and games with their own layout stay.	이 화면의 모든 게임 배치가 오버레이의 컨트롤 {}개로 바뀌고, 없는 것은 숨겨져요. 색상, 다른 화면, 자체 배치가 있는 게임은 그대로예요.
+The layout for all games on this screen becomes the profile's {} controls; the ones it does not have are hidden. The colors, other screens and games with their own layout stay.	이 화면의 모든 게임 배치가 프로필의 컨트롤 {}개로 바뀌고, 없는 것은 숨겨져요. 색상, 다른 화면, 자체 배치가 있는 게임은 그대로예요.
+No pack found: {}. Add it on its own to pick its pack folder.	팩을 찾지 못함: {}. 따로 추가해 팩 폴더를 선택하세요.
+Another dump of the same game was on the list already, so both cards are kept: {}. the game page › Remove game takes one away (with nothing ticked, nothing is deleted).	같은 게임의 다른 덤프가 이미 목록에 있어 두 카드를 모두 유지해요: {}. 게임 페이지 › '게임 삭제'로 하나를 빼세요(아무것도 선택하지 않으면 삭제되지 않아요).
+Not added: {}	추가하지 않음: {}
+{} has code mods on, and their build with mods was made for another version of the app or the game. It has to be made again.	{}에 코드 MOD가 켜져 있고, 그 MOD 빌드는 다른 앱이나 게임 버전용이에요. 다시 만들어야 해요.
+{} has code mods on, and their build with mods is not ready yet.	{}에 코드 MOD가 켜져 있고, MOD 빌드가 아직 준비되지 않았어요.
+It is being made now: {} %, ready in {}.	지금 만드는 중: {} %, {} 후 준비.
+It is being made now: {} %.	지금 만드는 중: {} %.
+It starts by itself when the build that is running now finishes.	지금 실행 중인 빌드가 끝나면 저절로 시작해요.
+The last try failed: {}	마지막 시도가 실패했어요: {}
+The last try failed: {}.	마지막 시도가 실패했어요: {}.
+The game's Mods & Cheats area can start it again.	게임의 'MOD 및 치트'에서 다시 시작할 수 있어요.
+Tap Rebuild with mods in the game's Mods & Cheats area to make it again.	게임의 'MOD 및 치트'에서 'MOD를 넣어 다시 빌드'를 탭해 다시 만드세요.
+The game's Mods & Cheats area makes it.	게임의 'MOD 및 치트'에서 만들어요.
+about a minute	약 1분
+about {} min	약 {}분
+Above 60 fps is experimental.	60 fps 초과는 실험적이에요.
+This app version does not include this game. The kit adds it, listed from the next start of the app.	이 앱 버전에는 이 게임이 없어요. 키트가 추가하며, 앱의 다음 실행부터 목록에 나와요.
+Builds of this game use this kit instead of the signed one, and may change how it plays.	이 게임의 빌드는 서명된 것 대신 이 키트를 쓰며, 플레이가 달라질 수 있어요.
+Charging.	충전 중.
+Now {} W, about {} left.	현재 {} W, 약 {} 남음.
+Now {} W.	현재 {} W.
+About {} left.	약 {} 남음.
+The time to play for is over; the cap stays at {}.	플레이하려던 시간이 끝났어요. 제한은 {}에 유지돼요.
+Frame rate cap: {}.	프레임 레이트 제한: {}.
+the game's own rate	게임 자체 프레임 레이트
 
 # Texts reworded without other apps' names (audit 2026-12-20)
+The folder holds the prepared game (Export pack…), not a save. Nothing was changed.\n\nTo use the pack: the game's Pack › Import pack…\nTo bring a save from another Switch 1 app: there, the game's Saves › Back up saves, then here Import save › A save folder, and pick save-backups › {} in your games folder.	이 폴더에는 세이브가 아니라 준비된 게임(팩 내보내기…)이 있어요. 아무것도 바뀌지 않았어요.\n\n팩을 쓰려면: 게임의 팩 › 팩 가져오기…\n다른 Switch 1 앱의 세이브를 가져오려면: 거기서 게임의 세이브 › 세이브 백업, 그다음 여기서 세이브 가져오기 › 세이브 폴더를 선택하고 게임 폴더의 save-backups › {}를 고르세요.
+The zip holds the prepared game (Export pack…), not a save. Nothing was changed.\n\nTo use the pack: the game's Pack › Import pack…\nTo bring a save from another Switch 1 app: there, the game's Saves › Back up saves, then here Import save › A save folder, and pick save-backups › {} in your games folder.	이 zip에는 세이브가 아니라 준비된 게임(팩 내보내기…)이 있어요. 아무것도 바뀌지 않았어요.\n\n팩을 쓰려면: 게임의 팩 › 팩 가져오기…\n다른 Switch 1 앱의 세이브를 가져오려면: 거기서 게임의 세이브 › 세이브 백업, 그다음 여기서 세이브 가져오기 › 세이브 폴더를 선택하고 게임 폴더의 save-backups › {}를 고르세요.
+This game's graphics were prepared with app version {}. It still plays, but it misses the graphics fixes since then. Rebuild it to get them.	이 게임의 그래픽은 앱 버전 {}(으)로 준비했어요. 플레이는 되지만 그 뒤의 그래픽 수정이 빠져 있어요. 다시 빌드하면 적용돼요.
+{} holds no Miis. Pick the Mii database of another Switch 1 emulator: MiiDatabase.dat, in nand/system/save/8000000000000030 (some emulators show their files in the picker under their own name). A zip of the emulator's exported user data or a .charinfo file works too.	{}에는 Mii가 없어요. 다른 Switch 1 에뮬레이터의 Mii 데이터베이스(nand/system/save/8000000000000030 안의 MiiDatabase.dat)를 선택하세요(일부 에뮬레이터는 선택기에 자체 이름으로 파일을 보여줘요). 에뮬레이터에서 내보낸 사용자 데이터 zip이나 .charinfo 파일도 돼요.
+There is no cheat file in the {}. Cheats are text files in Atmosphère or emulator cheat folders; a mod is a zip or a folder with romfs or exefs folders.	{}에 치트 파일이 없어요. 치트는 Atmosphère나 에뮬레이터 치트 폴더의 텍스트 파일이에요. MOD는 romfs나 exefs 폴더가 있는 zip이나 폴더예요.
+With Atmosphère or emulator folders, or a mod's	Atmosphère나 에뮬레이터 폴더, 또는 MOD 폴더
+This {} was converted by an earlier version of the app, or copied without its record, so its mod kit cannot update it. Add the download from the mod's own site once more, its zip or the folder it unpacks to, not a converted copy. The new one takes its place, with the same switch and place in the order.	이 {}은(는) 앱의 이전 버전이 변환했거나 기록 없이 복사돼 MOD 키트가 업데이트할 수 없어요. 변환한 사본이 아니라 MOD 자체 사이트의 다운로드(zip이나 푼 폴더)를 한 번 더 추가하세요. 새 것이 같은 스위치와 순서로 대신해요.
+An unsigned build kit is a kit file no official kits release names, from someone else or made by you. The project has not checked it. It can make that game build or play wrongly. It cannot bring code or code patches, but it can change where the app's own hooks sit in that game's code, for that game only. Each kit file asks before it is used, and games that use one say Unsigned kit on their card, their page and in their logs.	서명 없는 빌드 키트는 공식 키트 릴리스에 없는, 다른 사람이나 직접 만든 키트 파일이에요. 프로젝트에서 확인하지 않았어요. 그 게임의 빌드나 플레이를 잘못되게 할 수 있어요. 코드나 코드 패치는 넣을 수 없지만, 그 게임에 한해 게임 코드 안의 앱 훅 위치를 바꿀 수 있어요. 키트 파일마다 사용 전에 물어보고, 쓰는 게임은 카드, 페이지, 로그에 '서명 없는 키트'라고 표시돼요.
+Download {} on another device, copy it to this one, then pick it here. It is in the kits release on GitHub: Open that page.	다른 기기에서 {}을(를) 다운로드해 이 기기에 복사한 뒤 여기서 선택하세요. GitHub의 키트 릴리스에 있어요: '그 페이지 열기'.
+{} comes from its makers' site, {}. Download it there, then open the download with Add mod, or share it with 3decker-NX.	{}은(는) 제작자의 사이트 {}에서 가져와요. 거기서 다운로드한 뒤 'MOD 추가'로 열거나 3decker-NX에 공유하세요.
+The app is smaller now: it no longer carries the shader lists of all games. A new build needs the game's build kit, a small file from the kits release on GitHub.	앱이 더 작아졌어요: 모든 게임의 셰이더 목록을 더 이상 담지 않아요. 새 빌드에는 게임의 빌드 키트(GitHub 키트 릴리스의 작은 파일)가 필요해요.
 
 # 3DECKER-NX: each game's history (HistoryCard: the game page's card, its full list, ¿Funciona mi juego?). Short labels with a number or a kind are in the code (Lang.pick)
+What has been worked on in this game	이 게임에서 작업한 내용
+What has been worked on	작업한 내용
+See the change	변경 보기
+Is something still happening in this game?	이 게임에서 아직 문제가 있나요?
+Report it	알려주기
+Still happening? Report it	아직 그런가요? 알려주기
+You have to build the game again.	게임을 다시 빌드해야 해요.
+No changes for this game yet. Did you find a problem? Report it	아직 이 게임의 변경이 없어요. 문제를 찾았나요? 알려주기
+Opens what has been worked on in this game	이 게임에서 작업한 내용을 열어요
+Search the changes (water, crash, fps…)	변경 검색(물, 충돌, fps…)
+Nothing of this kind for your phone yet.	이 휴대폰용으로 이런 종류는 아직 없어요.
+Nothing of this kind yet.	이런 종류는 아직 없어요.
 # Update page, in-game panel and texts made from parts (2026-12-21)
 # 1.5.8: names, the graphics self-test, companion versions
 # Frame generation: the engine named (3DECKER-NX, upstream #3591)
