@@ -124,6 +124,13 @@ Guest threads, their synchronization and how the host schedules them. Each entry
 - **Open:** other per-core data that a game keeps without a lock can race the same way, for example caches or queues indexed by `GetCurrentCoreNumber`. Only the font engine is covered here.
 <!-- PEANUTS end -->
 
+### More font engines than the host kept places for
+
+- **Symptom:** `[RED] more than 16 font engines with a small work buffer: this one keeps the game's`; missing text or a crash in the font engine in a game that makes many engines.
+- **Cause:** the host's two tables of font engines had 64 places (one thread at a time) and 16 (work memory). Later engines ran without either, and a place in the second table was never given back, so an engine made again at an old address answered with the old engine's buffer.
+- **Fix:** both tables grow with the game (`hle_fontll.c`, `hle_sdk16.c`; Peanuts Native #3887). A finalized engine's 512 KB go to the next one that needs them.
+- **Check (open):** `test_font_engine_tables.py` (200 engines); not run on a phone here. Found on Kirby and the Forgotten Land. The Switch 2 engine already grows its work memory table.
+
 ### Simultaneous crashes of several threads
 
 - **Symptom:** several threads crash at once and the dumps interleave, then the process hangs instead of exiting.
