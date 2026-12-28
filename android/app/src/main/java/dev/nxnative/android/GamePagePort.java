@@ -71,6 +71,11 @@ public final class GamePagePort {
             harvesting = false;
             tab(was);
         }
+        f.tab = saves -> {   // 3DECKER-NX: for the page's search, whose rows come from every area
+            LinearLayout c = column(a);
+            a.gameTab(c, g, saves);
+            return c;
+        };
         dev.peanuts.ui.GamePage.lay(a, content, f);
         return true;
     }

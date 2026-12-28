@@ -4936,6 +4936,23 @@
    "area": "ajustes"
   },
   {
+   "id": "2.0.0-buscar-ajustes-juego",
+   "version": "2.0.0",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La página de cada juego tiene una lupa: escribe el nombre de un ajuste o sus primeras letras y te lleva a él, sin buscar pestaña por pestaña. En Ajustes, la búsqueda ahora es una barra arriba de todo en teléfonos en vertical y tabletas.",
+    "pt": "A página de cada jogo tem uma lupa: escreva o nome de uma configuração ou as primeiras letras e ela leva você até lá, sem procurar aba por aba. Em Configurações, a busca agora é uma barra no topo em celulares na vertical e tablets.",
+    "en": "Each game's page has a magnifier: type a setting's name or its first letters and it takes you there, without going tab by tab. In Settings, the search is now a bar at the top on upright phones and tablets."
+   },
+   "area": "ajustes"
+  },
+  {
    "id": "2.0.0-bioshock-lectura",
    "version": "2.0.0",
    "date": "-",

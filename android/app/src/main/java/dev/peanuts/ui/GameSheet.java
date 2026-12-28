@@ -1255,6 +1255,23 @@ public final class GameSheet {
                 v -> BuildCleanPort.ask(a, titleId), "trash").setEnabled(!building);
     }
 
+    /** 3DECKER-NX: what the page's search finds in this area, as {title, group, what it does}: the rows whereAndHow and quiet draw now and that can be used */
+    List<String[]> searchable() {
+        List<String[]> out = new ArrayList<>();
+        if (title == null || unknown()) return out;
+        String where = "Where and how", more = "More ways";
+        Library lib = Library.now();
+        boolean building = lib != null && lib.building(titleId);
+        if (!building) out.add(new String[] {"Destination", where, "Where the build goes: its .nup and its pack. The default is Settings › Library's first build folder; Add folder there adds another."});
+        out.add(new String[] {"Space", where, null});
+        out.add(new String[] {"Time", where, "How long builds of this size took on this device, step by step. The shader step takes the most: a game's shaders are made for this phone. It goes on with the screens off."});
+        if (building) return out;
+        if (title.base != null && title.base.canReimport()) out.add(new String[] {"Import again…", more, null});
+        if (PackImportUi.offered(title) && probing == null) out.add(new String[] {"Import pack…", more, "A pack made on a computer or exported from another phone, instead of building here."});
+        if (title.base != null && BuildCleanPort.offered(a, title)) out.add(new String[] {"Clear this build…", more, null});
+        return out;
+    }
+
     /** A quiet button with its reason under it, as one focusable row */
     private View quietWay(String label, String why, View.OnClickListener l, String icon) {
         LinearLayout r = new LinearLayout(a);

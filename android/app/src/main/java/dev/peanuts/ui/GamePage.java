@@ -65,6 +65,8 @@ public final class GamePage {
         public java.util.function.Supplier<View> recCard;   // 3DECKER-NX: the "Recommended for your GPU" card over the tiles (RecCard), null for none
         public java.util.function.Supplier<View> historyBadge;   // 3DECKER-NX: "Improved in 1.5.5" under the name (HistoryCard.badge; null, or a null view, for none)
         public LinearLayout performance, saves, storage;   // upstream's page with every section, its Saves and Storage tabs (when their area shows)
+        /** 3DECKER-NX: upstream's Saves (true) or Storage (false) tab built off the page, for the search; null for a game without a build */
+        public java.util.function.Function<Boolean, LinearLayout> tab;
         public java.util.function.Consumer<Meta> meta;
         /** The game's build (its Build area and, for a game without a build, the page's yellow button); scanned: a game without a build, not in upstream's
          *  list: its page has Build, Files and Help only */
@@ -79,6 +81,7 @@ public final class GamePage {
     private static String areaFor;     // the title its area is kept for
     private static String pending;     // the area the page opens at (Settings › Users: Saves)
     private static String cameFrom;    // Back from this area: its tile takes the focus
+    private static String wantArea, wantTitle;   // the search's result: the row to show once its area is laid
     private static boolean entering;   // another area (or the tiles) shows: it enters, and the focus starts at its top
     private static Activity owner;
     private static Facts facts;
@@ -218,6 +221,9 @@ public final class GamePage {
             View t = tileOf(p, shown.isEmpty() ? "" : shown.get(0));
             if (t != null) t.requestFocus();
         });
+        String want = area != null && area.equals(wantArea) ? wantTitle : null;
+        wantArea = wantTitle = null;
+        if (want != null) p.post(() -> { if (pane == p) reveal(want); });   // after the area's own first focus
         explainRows(got);
         p.post(() -> { if (pane == p && p.isAttachedToWindow() && (a.getCurrentFocus() == null || !isIn(a.getCurrentFocus(), p) && !isIn(a.getCurrentFocus(), panelView))) explainNothing(); });   // the focus on the page explains itself (watchFocus)
         dev.peanuts.ctl.Ctl.screen();
@@ -240,6 +246,8 @@ public final class GamePage {
         LinearLayout bar = PUi.row(a);
         bar.setMinimumHeight(PUi.dp(a, 48));
         bar.addView(PUi.back(a, v -> backKey(a)));
+        bar.addView(new android.widget.Space(a), new LinearLayout.LayoutParams(0, 1, 1));
+        bar.addView(searchButton(a));
         p.addView(bar);
         LinearLayout head = PUi.row(a);
         head.setGravity(Gravity.CENTER_VERTICAL);
@@ -358,7 +366,14 @@ public final class GamePage {
         side.setOrientation(LinearLayout.VERTICAL);
         panelView = side;
         ImageView back = PUi.back(a, v -> backKey(a));
-        side.addView(back, new LinearLayout.LayoutParams(PUi.dp(a, 40), PUi.dp(a, 40)));
+        LinearLayout top = PUi.row(a);
+        top.addView(back, new LinearLayout.LayoutParams(PUi.dp(a, 40), PUi.dp(a, 40)));
+        top.addView(new android.widget.Space(a), new LinearLayout.LayoutParams(0, 1, 1));
+        ImageView find = searchButton(a);
+        top.addView(find, new LinearLayout.LayoutParams(PUi.dp(a, 40), PUi.dp(a, 40)));
+        side.addView(top, PUi.fill());
+        side.back = back;
+        side.find = find;
         ImageView cover = coverView(a);
         side.cover = cover;
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(PUi.dp(a, 140), PUi.dp(a, 140));
@@ -512,7 +527,7 @@ public final class GamePage {
      * page (where the focus was last, else its first item); up and down stay in the panel. Y plays
      */
     private static final class Panel extends LinearLayout {
-        ImageView cover;
+        ImageView cover, back, find;
         Panel(Context c) { super(c); }
 
         @Override protected void onMeasure(int w, int h) {
@@ -534,6 +549,8 @@ public final class GamePage {
         @Override public View focusSearch(View focused, int dir) {
             View next = super.focusSearch(focused, dir);
             if (focused == null || !isIn(focused, this)) return next;
+            if (dir == FOCUS_RIGHT && focused == back && find != null) return find;   // Back and the search, side by side
+            if (dir == FOCUS_LEFT && focused == find) return back;
             if (dir == FOCUS_RIGHT) { View t = paneTarget(); if (t != null) return t; }
             if ((dir == FOCUS_UP || dir == FOCUS_DOWN) && next != null && !isIn(next, this)) return focused;
             return next;
@@ -880,6 +897,7 @@ public final class GamePage {
             t.addView(game);
         }
         h.addView(t, PUi.weight());
+        if (!wide) h.addView(searchButton(a));   // wide: beside Back, in the game's panel
         p.addView(h);
         LinearLayout body = new LinearLayout(a);
         body.setOrientation(LinearLayout.VERTICAL);
@@ -972,6 +990,144 @@ public final class GamePage {
         return out;
     }
 
+    // ---- 3DECKER-NX: one search over every setting of the game ----
+
+    private static ImageView searchButton(Activity a) {
+        return SettingsPage.iconButton(a, "search", R.drawable.ic_search, "Search this game's settings", v -> openSearch(a));
+    }
+
+    /** One thing the search finds: a row (or a button) of an area, or the area itself (title: its label, row false) */
+    private static final class Found {
+        final String title, area, text, where, icon;
+        final boolean row;
+        Found(String title, String area, String text, String where, String icon, boolean row) {
+            this.title = title; this.area = area; this.text = text; this.where = where; this.icon = icon; this.row = row;
+        }
+    }
+
+    /** The search (SearchSheet, as Settings'): this page's areas and rows, this game's Advanced switches, then the way to Settings' search with the same words */
+    private static void openSearch(Activity a) {
+        Facts f = facts;
+        if (f == null) return;
+        List<Found> all = new ArrayList<>();   // read once, at the first letter
+        String label = "Search this game's settings";
+        SearchSheet.open(a, label, label, null, (out, query) -> {
+            if (SettingsSearch.words(query).length == 0) { out.note("A setting's name or just its first letters, a word of what it does, or its value."); return; }
+            if (all.isEmpty()) all.addAll(index(a));
+            List<String> titles = new ArrayList<>(), texts = new ArrayList<>();
+            for (Found x : all) { titles.add(Lang.any(a, x.title)); texts.add(x.text); }
+            List<SearchSheet.Hit> hits = new ArrayList<>();
+            for (int i : SettingsSearch.find(titles, texts, query)) {
+                Found x = all.get(i);
+                hits.add(new SearchSheet.Hit(x.title, x.where, x.icon, () -> jump(x.area, x.row ? x.title : null)));
+            }
+            out.group("This game", hits);
+            List<SearchSheet.Hit> adv = shown.contains(GameAreas.ADVANCED) ? AdvancedPort.hits(a, query, f.titleId, f.name) : new ArrayList<>();
+            out.group("Advanced", adv);
+            if (hits.isEmpty() && adv.isEmpty()) out.note("Nothing matches. Try another word, or a word of what the setting does.");
+            out.group("Settings of the whole app", java.util.Collections.singletonList(new SearchSheet.Hit(Lang.format(a, "Search Settings for: {}", query.trim()), null, "search", () -> {
+                dev.nxnative.android.GamePagePort.showSettings(a, null);
+                a.getWindow().getDecorView().post(() -> SettingsPage.openSearch(a, query));
+            })));
+        });
+    }
+
+    /** Everything the search finds on this page, in its order: each area, then its rows that show and can be used */
+    private static List<Found> index(Activity a) {
+        List<Found> out = new ArrayList<>();
+        Got g = got;
+        if (g == null) return out;
+        Facts f = g.f;   // the page as it is now: it may have been drawn again under the sheet (a fold, a rotation)
+        try { g.whole(); } catch (RuntimeException e) { android.util.Log.w("peanuts", "game search: Saves or Files not read: " + e); }   // the other areas are still found
+        java.util.function.UnaryOperator<String> lang = w -> Lang.any(a, w);
+        for (String key : shown) {
+            GameAreas.Area ar = GameAreas.area(key);
+            CharSequence line = g.line(key);
+            out.add(new Found(ar.label, key, GameRowSearch.text(ar.label, null, null, ar.line, line == null ? null : String.valueOf(parts(a, line)), lang), null, ar.icon, false));
+            Map<String, List<View>> gs = g.rows.get(key);
+            LinearLayout own = new LinearLayout(a);   // rows the page draws itself, made off it
+            if (key.equals(GameAreas.OPTIONS)) GamePictures.rows(a, own, f.titleId, f.again);
+            if (f.scanned && f.sheet != null && key.equals(GameAreas.FILES)) f.sheet.filesArea(own);
+            if (f.scanned && f.sheet != null && key.equals(GameAreas.HELP)) f.sheet.helpArea(own);
+            walk(out, own, ar, new String[1], lang);
+            if (key.equals(GameAreas.BUILD) && f.sheet != null) for (String[] r : f.sheet.searchable()) out.add(found(ar, r[0], r[1], r[2], null, null, lang));
+            if (key.equals(GameAreas.SAVES)) for (View v : g.saves) walk(out, v, ar, new String[1], lang);
+            if (key.equals(GameAreas.COMPANION) && g.companion != null) walk(out, g.companion, ar, new String[1], lang);
+            if (gs != null) for (String group : GameAreas.groups(key)) if (gs.containsKey(group)) for (View r : inOrder(g, gs.get(group))) row(out, r, ar, group, lang);
+            if (key.equals(GameAreas.ADVANCED) && g.reset != null) out.add(found(ar, "Reset to defaults", null, null, null, "history", lang));
+            if (key.equals(GameAreas.FILES) && g.remove != null) out.add(found(ar, "Remove game", null, null, null, "trash", lang));
+        }
+        return out;
+    }
+
+    private static Found found(GameAreas.Area ar, String title, String group, String help, String shown, String icon, java.util.function.UnaryOperator<String> lang) {
+        return new Found(title, ar.key, GameRowSearch.text(title, ar.label, group, help != null ? help : GameRowSearch.help(title), shown, lang),
+                GameRowSearch.where(title, ar.label, group, lang), icon != null ? icon : ar.icon, true);
+    }
+
+    /** The rows under v that show, each with the heading over it (group[0]) */
+    private static void walk(List<Found> out, View v, GameAreas.Area ar, String[] group, java.util.function.UnaryOperator<String> lang) {
+        if (v.getVisibility() != View.VISIBLE) return;
+        if (SettingsPage.title(v) != null) { row(out, v, ar, group[0], lang); return; }
+        if (v instanceof TextView && v.isAccessibilityHeading()) group[0] = SettingsSections.key(v, ((TextView) v).getText());
+        if (v instanceof ViewGroup) for (View k : children((ViewGroup) v)) walk(out, k, ar, group, lang);
+    }
+
+    private static void row(List<Found> out, View r, GameAreas.Area ar, String group, java.util.function.UnaryOperator<String> lang) {
+        String title = SettingsPage.title(r);
+        android.widget.Switch sw = toggle(r);
+        if (title == null || title.isEmpty() || !GameRowSearch.offered(r.getVisibility() == View.VISIBLE, sw == null ? null : sw.isChecked(), sw == null || sw.isEnabled())) return;
+        TextView v = value(r);
+        String icon = GameAreas.icon(GameAreas.place(title, null, tileText(r)), title, v == null ? null : v.getText(), sw == null ? null : sw.isChecked());
+        StringBuilder words = new StringBuilder();
+        words(((LinearLayout) r).getChildAt(1), words, lang);
+        out.add(found(ar, title, group, null, words.toString(), icon, lang));
+    }
+
+    /** The words a row shows (its title, value, notes and tags), as they are and in the app's language */
+    private static void words(View v, StringBuilder out, java.util.function.UnaryOperator<String> lang) {
+        if (v.getVisibility() != View.VISIBLE) return;
+        if (v instanceof TextView) { String t = text(v); out.append(t).append(' ').append(lang.apply(t)).append(' '); }
+        else if (v instanceof ViewGroup) for (View k : children((ViewGroup) v)) words(k, out, lang);
+    }
+
+    /** A result: its area opens (when another one shows) and its row is shown; title null: the area alone */
+    private static void jump(String key, String title) {
+        if (pane == null || !pane.isAttachedToWindow() || !shown.contains(key)) return;
+        if (key.equals(area)) { if (title != null) reveal(title); return; }
+        wantArea = key;
+        wantTitle = title;
+        open(key);
+    }
+
+    private static void reveal(String title) {
+        LinearLayout p = pane;
+        if (p == null || !p.isAttachedToWindow() || p.getParent() == null || !(p.getParent().getParent() instanceof ScrollView)) return;
+        View r = rowOf(p, title);
+        if (r == null) r = pressed(p, title, Lang.any(p.getContext(), title));
+        if (r == null) return;
+        SearchSheet.show((ScrollView) p.getParent().getParent(), r);
+        explain(r);
+    }
+
+    private static View rowOf(View v, String title) {
+        if (v.getVisibility() != View.VISIBLE) return null;
+        if (title.equals(SettingsPage.title(v))) return v;
+        if (v instanceof ViewGroup) for (View k : children((ViewGroup) v)) { View r = rowOf(k, title); if (r != null) return r; }
+        return null;
+    }
+
+    /** What has these words and is pressed, but is no settings row: a button, or a line of Build's More ways */
+    private static View pressed(View v, String title, String said) {
+        if (v.getVisibility() != View.VISIBLE) return null;
+        if (v instanceof TextView && (title.equals(text(v)) || said.equals(text(v)))) {
+            for (View x = v; x != null && x != pane; x = x.getParent() instanceof View ? (View) x.getParent() : null) if (x.isClickable()) return x;
+            return null;
+        }
+        if (v instanceof ViewGroup) for (View k : children((ViewGroup) v)) { View r = pressed(k, title, said); if (r != null) return r; }
+        return null;
+    }
+
     private static <V extends View> V detach(V v) {
         if (v.getParent() instanceof ViewGroup) ((ViewGroup) v.getParent()).removeView(v);
         return v;
@@ -999,6 +1155,16 @@ public final class GamePage {
             if (f.saves != null) for (int i = 0; i < f.saves.getChildCount(); i++) saves.add(f.saves.getChildAt(i));
             if (f.saves != null) for (View v : saves) icons(v, GameAreas.SAVES);
             if (f.storage != null) storage(f.storage);
+        }
+
+        /** 3DECKER-NX: with the rows of Saves, Files and Help too, whose tabs the page builds only when one of their areas shows */
+        void whole() {
+            if (f.tab == null) return;
+            if (f.saves == null) {
+                f.saves = f.tab.apply(true);
+                for (View v : children(f.saves)) { saves.add(v); icons(v, GameAreas.SAVES); }
+            }
+            if (f.storage == null) { f.storage = f.tab.apply(false); storage(f.storage); }
         }
 
         boolean has(String key) {
