@@ -53,6 +53,11 @@ public final class Screens {
             GameReturn.startedOn(launcher, d.getDisplayId());
             return;
         }
+        if (fromBelow(launcher) && startOn(launcher, intent, Display.DEFAULT_DISPLAY)) {   // 3DECKER-NX
+            Log.i(Companion.TAG, "started from the lower screen: the game goes to the main one");
+            GameReturn.startedOn(launcher, Display.DEFAULT_DISPLAY);
+            return;
+        }
         GameReturn.startedOn(launcher, Display.INVALID_DISPLAY);
         boolean lift = dev.peanuts.ui.LaunchLift.go(launcher, intent);   // Home's cover lifts into the start screen while the game starts
         try { launcher.startActivity(intent); }
@@ -84,6 +89,12 @@ public final class Screens {
     static Display otherScreen(Context c) {
         DisplayManager dm = (DisplayManager) c.getSystemService(Context.DISPLAY_SERVICE);
         return dm == null ? null : deviceScreen(c, dm, Display.DEFAULT_DISPLAY);
+    }
+
+    /** 3DECKER-NX: whether the activity is on the device's lower screen, so the game it starts goes to the main one (ScreenRole.toMain) */
+    public static boolean fromBelow(Activity a) {
+        Display d = second(a);
+        return d != null && ScreenRole.toMain(displayOf(a), d.getDisplayId(), clipOn(a), PeanutsPrefs.swapScreens(a));
     }
 
     /** 3DECKER-NX: the device's own second screen, null when there is none: for the Switch 2 side (S2.look) and the retro consoles */

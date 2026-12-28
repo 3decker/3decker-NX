@@ -42,6 +42,13 @@ public final class ScreenRoleJvmTest {
         check(ScreenRole.of(ScreenRole.UNKNOWN, false, true, 55, true, false), T, "Swap screens on, the type not read: a 55 inch TV");
         check(ScreenRole.of(ScreenRole.WIFI, false, false, 6, false, false), T, "Smart View or Miracast (the report in #358)");
         check(ScreenRole.of(ScreenRole.OVERLAY, false, false, 6, false, false), T, "a simulated display (Developer options)");
+        // where a game started from the lower screen goes
+        if (!ScreenRole.toMain(4, 4, false, false)) throw new AssertionError("from a frontend on the lower screen: the main one");
+        if (ScreenRole.toMain(0, 4, false, false)) throw new AssertionError("from the main screen: as before");
+        if (ScreenRole.toMain(0, -1, false, false) || ScreenRole.toMain(5, -1, false, false)) throw new AssertionError("a phone, and a TV: as before");
+        if (ScreenRole.toMain(5, 4, false, false)) throw new AssertionError("from a TV with two screens in the hand: as before");
+        if (ScreenRole.toMain(4, 4, false, true)) throw new AssertionError("Swap screens: the player asked for the other screen");
+        if (ScreenRole.toMain(4, 4, true, false)) throw new AssertionError("a screen that clips on above is a place to play");
         check(ScreenRole.of(ScreenRole.tested(ScreenRole.OVERLAY, false), false, false, 6, false, false), T, "the same in the test app without its switch");
         check(ScreenRole.of(ScreenRole.tested(ScreenRole.OVERLAY, true), false, false, 6, false, false), D, "the test app's switch: it stands in for Screen-2");
         check(ScreenRole.of(ScreenRole.tested(ScreenRole.EXTERNAL, true), false, true, 55, false, false), T, "the switch leaves a real TV a TV");

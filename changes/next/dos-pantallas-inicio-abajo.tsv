@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	En una consola de dos pantallas, un juego abierto desde la pantalla de abajo (con un lanzador o un acceso directo) debería abrirse en la de arriba. Con Intercambiar pantallas todo sigue como lo elegiste.
+pt	Em um portátil de duas telas, um jogo aberto pela tela de baixo (por um launcher ou atalho) deve abrir na de cima. Com Trocar telas, tudo continua como você escolheu.
+en	On a two-screen handheld, a game opened from the lower screen (by a launcher or a shortcut) should open on the upper one. With Swap screens it stays as you chose.
+source	2026-12-27

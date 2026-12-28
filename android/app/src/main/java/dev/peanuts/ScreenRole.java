@@ -53,6 +53,13 @@ final class ScreenRole {
         }
     }
 
+    /**
+     * 3DECKER-NX: a game started from a page on the device's lower screen (a frontend there, a shortcut of its home) belongs on the main one: Android starts it where
+     * the page is. Not with Swap screens (the other screen is asked for), nor from a screen that clips on above, nor from a TV
+     * @param launcher the display the start comes from; second the device's own second screen, -1: none; clipOn that screen is a clip-on one
+     */
+    static boolean toMain(int launcher, int second, boolean clipOn, boolean swap) { return !swap && !clipOn && second > 0 && launcher == second; }
+
     /** 3DECKER-NX, the test app with its switch on (Screens.testLower): a simulated display counts as a built-in screen, so the second screen can be tried on any phone */
     static int tested(int type, boolean lower) { return lower && type == OVERLAY ? INTERNAL : type; }
 

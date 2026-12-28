@@ -85,7 +85,7 @@ class Screens(unittest.TestCase):
     def test_a_game_from_the_list_waits_too(self):
         """A game tapped just after another was closed: every start goes through RetroEnding, which hands it to GbaRelaunch while the old process ends"""
         start, end = read('main/' + PKG + '/OtherGames.java'), read('main/' + PKG + '/RetroEnding.java')
-        self.assertIn('a.startActivity(RetroEnding.through(a, i));', start)
+        self.assertIn('i = RetroEnding.through(a, i);', start)
         self.assertEqual(start.count('startActivity('), 1)
         self.assertIn('"dev.nxnative.android.GbaRelaunch"', end)
         key = re.search(r'String SCREEN = "(\w+)"', read('gba/' + PKG + '/GbaRelaunch.java'))[1]
