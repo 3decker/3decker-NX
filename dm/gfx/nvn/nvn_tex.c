@@ -228,6 +228,16 @@ int nvn_tex_level_of(const nvn_texdesc *p, const nvn_texdesc *c, uint64_t off, u
     }
     *k = kk; return 1;
 }
+int nvn_tex_prefix_of(const nvn_texdesc *p, const nvn_texdesc *c) {   // 3DECKER-NX
+    unsigned pn = p->levels ? p->levels : 1, cn = c->levels ? c->levels : 1;
+    if (!level_run(p) || !level_run(c) || p->format != c->format || p->width != c->width || p->height != c->height || cn >= pn) return 0;
+    for (unsigned j = 0; j < cn; j++) {
+        unsigned ph, pd, ch, cd;
+        nvn_tex_level_tiles(p, j, &ph, &pd); nvn_tex_level_tiles(c, j, &ch, &cd);
+        if (nvn_tex_level_offset(p, j) != nvn_tex_level_offset(c, j) || ph != ch || pd != cd || nvn_tex_level_gobs(p, j) != nvn_tex_level_gobs(c, j)) return 0;
+    }
+    return 1;
+}
 uint64_t nvn_tex_parent_off(const nvn_texdesc *c, unsigned k) {
     if (!k || k > 15 || !level_run(c) || (uint64_t)c->width << k > 65536 || (uint64_t)c->height << k > 65536) return 0;
     nvn_texdesc g = *c; g.width = c->width << k; g.height = c->height << k; g.levels = (c->levels ? c->levels : 1) + k;

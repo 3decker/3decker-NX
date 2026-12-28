@@ -35,8 +35,12 @@ HLE_FORCE("_ZN2nn2ro16LookupNextSymbolEPmPKc", "look up the next definition of a
     return 0;
 }
 
+void *dm_forced_symbol(const char *name);   // loader.c
 HLE_FORCE("_ZN2nn2ro12LookupSymbolEPmPKc", "look up a definition by name in the loaded modules", Result, h_ro_LookupSymbol, uintptr_t *out, const char *name) {
     void *p = name ? guest_sym(name) : NULL;
+    // 3DECKER-NX: an error window looked up by name is the host's too, as when it is imported: the SDK's own needs an applet service and crashes (Downwell shows one at its start).
+    // From nxnative (seedds, MIT), which does so for every name taken over; here only nn::err, so other games' lookups stay as they are
+    if (p && !strncmp(name, "_ZN2nn3err", 10)) { void *h = dm_forced_symbol(name); if (h) p = h; }
     if (!p && g_eos_loads > 0 && eos_defined(name)) p = nro_import_stub(name);   // the stand-in "defines" the SDK's EOS_* functions: its stubs (hle_eos.c)
     static int n; if (n++ < 40) LOG("ro::LookupSymbol %s → %p", name ? name : "(null)", p);
     if (!p) { static int red; if (!red++) LOG("[RED] ro::LookupSymbol cannot find %s (first case)", name ? name : "(null)"); return RO_FAIL; }

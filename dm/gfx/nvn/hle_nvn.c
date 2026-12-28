@@ -1385,6 +1385,7 @@ static void sync_poll_forget(const void *s);   // (nvnSyncWait's polls on syncs 
 NVN(nvnQueueFenceSync, void, NVNqueue *q, NVNsync *s, NVNsyncCondition c, int f) {
     if (sync_low("nvnQueueFenceSync", s, 0, (uint64_t)__builtin_return_address(0))) return;   // PEANUTS(upstream-candidate): a NULL sync is not written
     (void)q; (void)c; (void)f; ((sync_t *)s)->fenced = 1; ((sync_t *)s)->fence = mtl_last_fence(); sync_poll_forget(s);
+    ((sync_t *)s)->magic = MAGIC('S', 'Y', 'N', 'C');   // 3DECKER-NX: a finalized sync fenced again is one again: STORM 4 does so and then asks its GL fence (nxnative's rendering notes)
 }
 // A GPU-side wait on a sync: the host has a single Metal queue that executes submissions in order, so commands before the fence are always done first and nothing needs waiting. A sync not fenced yet (fenced later by another thread) is not waited for here; logged once
 // The Android replay (vka_worker.c) orders the queue's later work after the fence's submission; a sync not fenced yet passes at once, as a snapshot of nothing to wait for (the
