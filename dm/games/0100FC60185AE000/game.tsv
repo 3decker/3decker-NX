@@ -1,0 +1,47 @@
+# Mario + Rabbids Sparks of Hope, 港版/亚版 (0100FC60185AE000), update 1.6.2 (v393216), Snowdrop on NVN, SDK 13.3.5.
+# 与美版 0100317013770000 是同一份代码（构造函数在 main+0x1642b8、296 字节，各 patch 点的偏移与
+# 原字节逐条一致），只有 main 的 build ID 不同：区域版重新打包。sdk 模块的 build ID 与美版完全相同。
+# 因此 patches.py 的偏移原样沿用，只把 build ID 换成港版的。
+# 2026-12-07 实测：cnmt = 0100fc60185ae800，正文 NCA db84201b…，升级档 NCA 144a975d…。
+# 3DECKER-NX: profile of igawa6/peanuts-native 7716fd93 (yukio, GPL-3.0-or-later). Not run in this app yet.
+
+# ---- Identity ----
+title_id	0100FC60185AE000
+program_id	0100FC60185AE000
+
+# ---- App ----
+name	Mario + Rabbids® Sparks of Hope
+ipa	MarioRabbidsSparksOfHope.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+# 港版升级档 1.6.2 的 main build（实测自 NSO header 偏移 0x40）；sdk 与美版同一 build。
+build	v393216	1.6.2	main=2545826ca04fc82c8cc6cc426281edf3	sdk=43211771ed39e7fcef03d88e27091831
+package	v393216
+shader_versions	v393216
+
+# ---- Files ----
+# every module main imports from
+modules	main sdk
+romfs_marker	moria/sdf/nx/data/sdf_A_0000.sdfdata
+zip_store	.sdfdata:.sdftoc
+
+# ---- Memory ----
+# 5 GB guest layout: Snowdrop commits pages within a 3 GB address region (patches.py), beside the SDK's 62 MB node area (sdk_patches.py) and a 10 MB C-library heap.
+mem_reserve	0x140000000
+mem_alias	0x118000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# the NPDM declares 16 MB of system resource
+sys_resource	0x1000000
+
+# ---- Shader split ----
+shader_groups	/moria/=moria
+shader_note	Mario + Rabbids® Sparks of Hope 港版 shaders
+
+# ---- Input ----
+# Movement and camera use both sticks.
+pad_layout	full
+
+# 3DECKER-NX: the 39-bit address space the game asks for, as the other release of this game has it
+address_space	39

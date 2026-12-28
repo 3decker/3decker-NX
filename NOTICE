@@ -430,6 +430,16 @@ Game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-27 from hidayat
 
 Game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-27 from seedds/nxnative (https://github.com/seedds/nxnative, its branches, forks and open pull requests), under the MIT notice preserved below: 0100A4301AA0C000 (f26d60b5, H3li03), 010002F001220000 (a8ad9363, ishtiaq156), 0100BAB01113A000 (93e331e5, seedds), 010052002641E000 (fbb96e59, seedds), 040062C02722A000 (cd3a7111, seedds), 010050001F7E4000 (8eb27fea, BalkrishanSingh)
 
+Game profiles (dm/games/<ID>) brought on 2026-12-28 from seedds/nxnative (https://github.com/seedds/nxnative, its branches, forks and open pull requests), under the MIT notice preserved below: 010078D000F88000 (db0c6fec, seedds), 010017A0128C4000 (3b1e6820, seedds), 0100D2F00D5C0000 (db0c6fec, seedds), 0100E66010ADE000 (20f78df9, seedds), 0100582010AE0000 (2ff26768, seedds), 0100CD3010AE2000 (4d686d5f, seedds), 01006BB00800A000 (db0c6fec, seedds), 0100FE701475A000 (db0c6fec, seedds), 0100C9F009F7A000 (18c301ca, seedds), 01000A10041EA000 (db0c6fec, seedds), 01001A5014220000 (77d83058, seedds), 0100F67016E1E000 (83acc3a6, BalkrishanSingh), 010003402954C000 (db0c6fec, seedds), 010066C027434000 (63757906, Alex Bolocan), 01008EC006BE2000 (6acd0c59, seedds), 0100D0400D27A000 (62a7d10a, seedds), 0100F0E0136BE000 (db0c6fec, seedds), 01005C600AC68000 (b4c6942d, seedds)
+
+Game profiles (dm/games/<ID>) brought on 2026-12-28 from igawa6/peanuts-native (https://github.com/igawa6/peanuts-native, its branches, forks and open pull requests), GPL-3.0-or-later: 0100B28014132000 (33e999a3, v39192503-ux), 0100EC800800C000 (e1b0e0cc, ddagent), 010020901D47E000 (32fd86d0, CerberusRev), 01009CD00E3AA000 (1f830016, Steven), 01007690040A0000 (10fddcb8, kikamitrsh22), 0100D830204E0000 (2a5bed97, tronzop), 0100FC60185AE000 (7716fd93, yukio), 0100C1300BBC6000 (d84758a1, Steven, Veierae)
+
+Game profiles (dm/games/<ID>) brought on 2026-12-28 from davdxpx/peanuts-kits (https://github.com/davdxpx/peanuts-kits, its branches, forks and open pull requests), GPL-3.0-only: 01000BF0152FA000 (9ff5e0dc, 𝕏0L0™)
+
+Game profiles (dm/games/<ID>) brought on 2026-12-28 from shirai91/nx2android (https://github.com/shirai91/nx2android, its branches, forks and open pull requests), under the MIT notice preserved below: 0100361007268000 (931ac665, hadymoch78-web)
+
+The option that runs the modules' constructors from sdk to main (dm/host/loader.c, DM_INIT_ORDER_REVERSE) and its test: from igawa6/peanuts-native pull request 2851 (CerberusRev), GPL-3.0-or-later.
+
 ===============================================================================
 Preserved upstream MIT license notice
 ===============================================================================

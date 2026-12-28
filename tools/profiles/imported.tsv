@@ -318,3 +318,31 @@ id	switch	source	authors	sdk	engine	date	reports	ran	en	es	pt	tested
 010052002641E000	1	nxnative	seedds	21.4.7	Unity 6000.0.73f1 IL2CPP, FMOD, NintendoSDK_movie	2026-12-27		what this page says below				
 040062C02722A000	2	nxnative	seedds	20.5.21 (Ounce)	Unreal Engine 5.6.1, FMOD 2.03.09, Bink 2, NintendoSDK_movie	2026-12-27		what this page says below				
 010050001F7E4000	1	nxnative@BalkrishanSingh	BalkrishanSingh	19.3.9	Custom 2D engine, GLSLC, NintendoSDK_movie	2026-12-27		what this page says below				
+010078D000F88000	1	nxnative	seedds	10.4.1	Dimps' engine, Havok, CRIWARE	2026-12-28	1266	what this page says below	Online play is not available.	El juego en línea no está disponible.	O jogo online não está disponível.	
+0100B28014132000	1	peanuts-dm@v39192503-ux	v39192503-ux	10.6.0	Koei Tecmo's KTGL	2026-12-28	1526	nothing is known: the profile came with no notes				
+01000BF0152FA000	1	kits	𝕏0L0™	13.3.0	Rebellion's Asura engine	2026-12-28	643	Galaxy S24 Ultra (Adreno 750): street combat with Turnip 27.0.0-R4 at 30 fps, and about 10 minutes with Qualcomm's driver	A Turnip driver ran it faster than the system one.	Con un driver Turnip iba más rápido que con el del sistema.	Com um driver Turnip ficou mais rápido que com o do sistema.	
+010017A0128C4000	1	nxnative	seedds	13.3.2	CyberConnect2's engine, CRIWARE	2026-12-28	1668	what this page says below				
+0100D2F00D5C0000	1	nxnative	seedds	13.3.4	Nintendo EPD's engine (sead, agl, gsys), Havok	2026-12-28	1944	what this page says below	It needs motion controls: the phone must have a gyroscope or the controller its own.	Necesita control por movimiento: el teléfono debe tener giroscopio o el mando el suyo.	Precisa de controle por movimento: o celular deve ter giroscópio ou o controle o seu.	
+0100E66010ADE000	1	nxnative	seedds	10.8.0	CryEngine (Saber Interactive port)	2026-12-28		what this page says below				
+0100582010AE0000	1	nxnative	seedds	10.8.0	CryEngine (Saber Interactive port)	2026-12-28	1322	what this page says below				
+0100CD3010AE2000	1	nxnative	seedds	10.8.0	CryEngine (Saber Interactive port)	2026-12-28		what this page says below				
+01006BB00800A000	1	nxnative	seedds	4.4.0	CyberConnect2's engine, CRIWARE	2026-12-28	1165	what this page says below				
+0100EC800800C000	1	peanuts#3575	ddagent	4.4.0	CyberConnect2's NUCC engine, CRIWARE	2026-12-28	2312	an Android device with Turnip 27.0.0-R2 and with Qualcomm's driver: 30 minutes each of Storm 3, 30 fps, and short fights of Storm 1				
+0100FE701475A000	1	nxnative	seedds	13.3.2	Tribute Games' ParisEngine (MonoGame), NintendoSDK_movie	2026-12-28	2625	what this page says below	This is another release of the game, with its own ID. Online play is not available.	Es otra edición del juego, con su propio ID. El juego en línea no está disponible.	É outra edição do jogo, com seu próprio ID. O jogo online não está disponível.	
+0100C9F009F7A000	1	nxnative	seedds	3.5.0	Monolith Soft's engine	2026-12-28	1921	what this page says below				
+01000A10041EA000	1	nxnative	seedds	14.3.0	Creation Engine, Havok, Bink 2	2026-12-28		what this page says below				
+01001A5014220000	1	nxnative	seedds	10.6.0	Gust's engine on Koei Tecmo's KTGL	2026-12-28		what this page says below				
+0100F67016E1E000	1	nxnative@BalkrishanSingh	BalkrishanSingh	13.3.2	Success's own engine, GLSLC	2026-12-28		what this page says below				
+010020901D47E000	1	peanuts-dm#2851	CerberusRev	16.2.4	Prototype's own engine	2026-12-28		AYN Odin2 Portal (Snapdragon 8 Gen 2), Turnip 27.0.0-R2: 11 minutes of menus, opening and dialogue, 59 fps				
+010003402954C000	1	nxnative	seedds	21.4.4	Unity 6000.3.13f1 IL2CPP, FMOD	2026-12-28		what this page says below				
+010066C027434000	1	nxnative#2161	Alex Bolocan	21.4.7	Unity 6000.3.17f1 IL2CPP, FMOD, NintendoSDK_movie	2026-12-28		the first stage by hand, on an iPhone too	The video that plays after a while on the title screen may look like noise.	El vídeo que sale al rato en la pantalla de título puede verse como ruido.	O vídeo que aparece depois de um tempo na tela de título pode parecer ruído.	
+01008EC006BE2000	1	nxnative@Zer0one	seedds	5.4.0	Shin'en's own engine	2026-12-28		what this page says below				
+01009CD00E3AA000	1	peanuts-dm#2005	Steven	9.3.1	Unity 2019.2.15f1 IL2CPP	2026-12-28		AYN Odin 2 Portal (Snapdragon 8 Gen 2), Turnip T30 and T31: 60 fps				
+01007690040A0000	1	peanuts-dm#2358	kikamitrsh22	4.4.0	TT Games' own engine (Nu2)	2026-12-28		AYN Odin3 (Snapdragon 8 Elite), Turnip Gen8 V39: 18 minutes in three runs, up to the start of the first level, 30 fps and 60 with the frame limit				
+0100D830204E0000	1	peanuts-dm#2287	tronzop	21.4.4	Unity 6000.0.68f1 IL2CPP, FMOD	2026-12-28		Retroid Pocket 6 (Snapdragon 8 Gen 2), TurnipZ 0.5.0: the tutorial and full offline matches				
+0100FC60185AE000	1	peanuts@St-Yukio	yukio	13.3.5	Snowdrop	2026-12-28		nothing is said of Android: the profile is the one of the other release, compared byte by byte	This is the Asian release, with its own ID.	Es la edición asiática, con su propio ID.	É a edição asiática, com seu próprio ID.	
+0100D0400D27A000	1	nxnative	seedds	7.3.0	Unity 2017.4.20f2 IL2CPP, FMOD, NintendoSDK_movie	2026-12-28		what this page says below				
+0100F0E0136BE000	1	nxnative	seedds	10.4.1	Koei Tecmo's KTGL	2026-12-28		what this page says below	It has no English text: Japanese, Korean and Chinese.	No tiene textos en español ni en inglés: japonés, coreano y chino.	Não tem textos em português nem em inglês: japonês, coreano e chinês.	
+01005C600AC68000	1	nxnative	seedds	4.5.0	Sega's Fenrir engine, CRIWARE, NintendoSDK_movie	2026-12-28		what this page says below				
+0100C1300BBC6000	1	peanuts@Veierae	Steven, Veierae	5.3.0	Unreal Engine 4	2026-12-28		AYN Odin 2 Portal (Snapdragon 8 Gen 2), Turnip T30: it plays, slower than it should at the 60 fps its author asked for; at the console's own rate nobody has said				
+0100361007268000	1	nx2android#571	hadymoch78-web	4.5.0	Unreal Engine 4.19	2026-12-28		Redmi Turbo 3 (Snapdragon 8s Gen 3), base game: races at 30 fps; the bike's front windscreen is not drawn	The bike's front windscreen and some pictures on the bikes may be missing.	Pueden faltar el parabrisas delantero de la moto y algunos dibujos de las motos.	Podem faltar o para-brisa dianteiro da moto e alguns desenhos das motos.	
