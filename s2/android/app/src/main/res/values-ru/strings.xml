@@ -892,6 +892,9 @@
     <string name="game_less_grass_and_foliage_less">Меньше травы и листвы, ниже нагрузка на GPU</string>
     <string name="game_needs_prepare_again_patches_the">Требуется «Подготовить заново» для изменения кода игры (Хранилище › Подготовить заново)</string>
     <string name="common_search_every_switch_each_starts">Поиск по всем параметрам. Изначально для каждого выбрано «Авто»</string>
+    <string name="settings_search">Поиск настроек</string>
+    <string name="settings_search_hint">Название настройки или его часть</string>
+    <string name="settings_search_none">Ничего не найдено. Попробуйте другое слово.</string>
     <string name="game_needs_prepare_again_makes_this">Требуется «Подготовить заново» для создания 3D-сцены этого размера из файлов игры (Хранилище › Подготовить заново)</string>
     <string name="settings_your_sound">Ваш звук</string>
     <string name="home_release_app_only">" · только в официальной версии"</string>

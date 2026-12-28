@@ -848,6 +848,9 @@
     <string name="game_less_grass_and_foliage_less">Daha az çimen ve yaprak, daha az GPU işi</string>
     <string name="game_needs_prepare_again_patches_the">Yeniden hazırlama gerekir: oyunun kodunu yamalar (Depolama › Yeniden hazırla)</string>
     <string name="common_search_every_switch_each_starts">Tüm anahtarlarda ara; her biri Otomatik ile başlar</string>
+    <string name="settings_search">Ayarlarda ara</string>
+    <string name="settings_search_hint">Bir ayarın adı veya bir kısmı</string>
+    <string name="settings_search_none">Eşleşme yok. Başka bir sözcük dene.</string>
     <string name="game_needs_prepare_again_makes_this">Yeniden hazırlama gerekir: bu 3B sahne boyutunu oyun dosyalarınızdan oluşturur (Depolama › Yeniden hazırla)</string>
     <string name="settings_your_sound">Sesiniz</string>
     <string name="home_release_app_only">" · yalnızca sürüm uygulaması"</string>

@@ -848,6 +848,9 @@
     <string name="game_less_grass_and_foliage_less">Weniger Gras und Laub, weniger GPU-Last</string>
     <string name="game_needs_prepare_again_patches_the">Muss erneut vorbereitet werden: patcht den Code des Spiels (Speicher › Erneut vorbereiten)</string>
     <string name="common_search_every_switch_each_starts">Alle Schalter durchsuchen; jeder startet bei Auto</string>
+    <string name="settings_search">Einstellungen durchsuchen</string>
+    <string name="settings_search_hint">Name einer Einstellung oder ein Teil davon</string>
+    <string name="settings_search_none">Nichts gefunden. Versuche ein anderes Wort.</string>
     <string name="game_needs_prepare_again_makes_this">Muss erneut vorbereitet werden: erstellt diese 3D-Szenengröße aus deinen Spieldateien (Speicher › Erneut vorbereiten)</string>
     <string name="settings_your_sound">Dein Sound</string>
     <string name="home_release_app_only">" · nur Release-App"</string>

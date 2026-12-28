@@ -853,6 +853,9 @@
     <string name="game_less_grass_and_foliage_less">Meno erba e fogliame, meno lavoro per la GPU</string>
     <string name="game_needs_prepare_again_patches_the">Richiede di nuovo Prepara: modifica il codice del gioco (Archiviazione › Prepara di nuovo)</string>
     <string name="common_search_every_switch_each_starts">Cerca in tutti gli interruttori; ognuno parte da Auto</string>
+    <string name="settings_search">Cerca impostazioni</string>
+    <string name="settings_search_hint">Il nome di un\'impostazione, o una parte</string>
+    <string name="settings_search_none">Nessun risultato. Prova un\'altra parola.</string>
     <string name="game_needs_prepare_again_makes_this">Richiede di nuovo Prepara: crea questa dimensione della scena 3D dai file del tuo gioco (Archiviazione › Prepara di nuovo)</string>
     <string name="settings_your_sound">Il tuo suono</string>
     <string name="home_release_app_only">" · solo app di rilascio"</string>

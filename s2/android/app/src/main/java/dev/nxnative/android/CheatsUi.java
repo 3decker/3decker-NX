@@ -47,14 +47,14 @@ final class CheatsUi {
     /** The rows, into Game settings' Game options */
     static void rows(MainActivity a, Game g, java.util.function.Consumer<Ui.Setting> add, Runnable again) {
         String id = g.titleId;
-        Ui.Setting sw = new Ui.Setting(a, "🧪", a.getString(R.string.cheats_title), null).toggle(a, Prefs.cheats(a, id), (b, on) -> Prefs.cheats(a, id, on));
+        Ui.Setting sw = new Ui.Setting(a, "🧪", Tx.s(R.string.cheats_title), null).toggle(a, Prefs.cheats(a, id), (b, on) -> Prefs.cheats(a, id, on));
         sw.badge(Tx.s(R.string.game_experimental)).says(a.getString(R.string.cheats_on), a.getString(R.string.cheats_off));
         add.accept(sw);
         int n = Cheats.importedFiles(folder(a, id)).size();
         boolean own = Prefs.cheatsGame(id);   // the profile ships a cheat file (game.tsv cheats); any game takes imported ones
         String value = own ? (n == 0 ? Tx.s(R.string.game_the_game_s_own) : Tx.n(R.plurals.game_own_and_imported, n, n))
                 : n == 0 ? Tx.s(R.string.game_mods_none) : Tx.s(R.string.cheats_imported_count, n);
-        add.accept(new Ui.Setting(a, "📄", a.getString(R.string.cheats_files_title), v -> sheet(a, g, again))
+        add.accept(new Ui.Setting(a, "📄", Tx.s(R.string.cheats_files_title), v -> sheet(a, g, again))
                 .value(value).note(a.getString(own ? R.string.cheats_files_note : R.string.cheats_files_note_import)).chevron(a).sub());
     }
 

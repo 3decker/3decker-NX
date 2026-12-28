@@ -56,6 +56,10 @@ public final class S2Hooks {
      *  load a driver the player picked (Boolean), what to go on with (Runnable)}. Null in Asterwake's own build: straight on */
     public static volatile BiConsumer<android.app.Activity, Object[]> prepare;
 
+    /** The settings search (SettingsFind): the app's matching (dev.peanuts.ui.SettingsSearch, one for both consoles) over rows of {title, every text a row is found
+     *  by}, and the words typed: the rows that match, best first, as indexes. Null in Asterwake's own build: no search button */
+    public static volatile BiFunction<List<String[]>, String, List<Integer>> search;
+
     /** go through {@link #prepare}, at once when the app gave none. titleId: the game, null when it is not known yet */
     static void prepare(android.app.Activity a, String titleId, Runnable go) {
         BiConsumer<android.app.Activity, Object[]> p = prepare;
@@ -67,6 +71,6 @@ public final class S2Hooks {
     static String t(Context c, String s) {
         BiFunction<Context, String, String> f = text;
         if (f == null || s == null || s.isEmpty()) return s;
-        try { String r = f.apply(c, s); return r != null ? r : s; } catch (RuntimeException e) { return s; }
+        try { String r = f.apply(c, s); return r == null || r.equals(s) ? s : Tx.keep(r, s); } catch (RuntimeException e) { return s; }
     }
 }

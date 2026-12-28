@@ -11,9 +11,9 @@ final class RenderLabels {
     final String[] upscale, gfx;
 
     RenderLabels(Context c) {
-        resTitle = c.getString(R.string.render_res_title);
-        upscaleTitle = c.getString(R.string.render_upscale_title);
-        gfxTitle = c.getString(R.string.render_gfx_title);
+        resTitle = Tx.s(R.string.render_res_title);
+        upscaleTitle = Tx.s(R.string.render_upscale_title);
+        gfxTitle = Tx.s(R.string.render_gfx_title);
         height = c.getString(R.string.render_res_height);
         original = c.getString(R.string.render_res_original);
         heavy = c.getString(R.string.render_heavy);

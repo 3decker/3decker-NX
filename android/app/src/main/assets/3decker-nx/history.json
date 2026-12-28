@@ -5010,6 +5010,23 @@
    ]
   },
   {
+   "id": "2.0.1-buscar-ajustes-switch2",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Switch 2 también tiene la búsqueda de ajustes, en la página de cada juego y en sus Ajustes: escribe parte de una palabra, con o sin tildes, en tu idioma o en inglés, y toca un resultado para ir a ese ajuste. Con mando, B la cierra.",
+    "pt": "O Switch 2 também tem a busca de configurações, na página de cada jogo e nas Configurações dele: escreva parte de uma palavra, com ou sem acentos, no seu idioma ou em inglês, e toque em um resultado para ir até essa configuração. Com controle, B fecha a busca.",
+    "en": "Switch 2 has the settings search too, on each game's page and in its Settings: type part of a word, in your language or in English, with or without accents, and tap a result to go to that setting. With a controller, B closes it."
+   },
+   "area": "ajustes"
+  },
+  {
    "id": "2.0.1-buscar-ajustes-juego",
    "version": "2.0.1",
    "date": "-",

@@ -843,6 +843,9 @@
     <string name="game_less_grass_and_foliage_less">減少草木，減輕 GPU 負擔</string>
     <string name="game_needs_prepare_again_patches_the">需要重新準備：會修改遊戲程式碼（儲存 › 重新準備）</string>
     <string name="common_search_every_switch_each_starts">搜尋所有開關；每個開關預設為自動</string>
+    <string name="settings_search">搜尋設定</string>
+    <string name="settings_search_hint">設定的名稱或其中一部分</string>
+    <string name="settings_search_none">沒有符合的項目。請換一個詞試試。</string>
     <string name="game_needs_prepare_again_makes_this">需要重新準備：根據你的遊戲檔案生成此 3D 場景大小（儲存 › 重新準備）</string>
     <string name="settings_your_sound">你的聲音</string>
     <string name="home_release_app_only">" · 僅限正式版應用程式"</string>

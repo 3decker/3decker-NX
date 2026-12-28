@@ -32,12 +32,18 @@ final class AdvancedPage {
     /** Opens the page over the current one (titleId null: Settings' page for every game; else that game's, name for its title) */
     static void show(MainActivity a, String titleId, String name, Runnable done) { a.openAdvanced(titleId, name); }
 
-    /** The page's content (MainActivity.build): header with Back, search, the two switches, the list */
-    static void build(MainActivity a, LinearLayout content, String titleId, String name, Runnable back) {
+    /** The switches recommended for this game on this phone: they pass the page's gates (AdvancedTable.visible) */
+    static Set<String> recommended(Context c, String titleId) {
+        Set<String> out = new HashSet<>();
+        for (String key : Prefs.recommended(c, titleId).keySet())
+            if (key.startsWith(Recommend.OPTION)) out.add(key.substring(Recommend.OPTION.length()));
+        return out;
+    }
+
+    /** The page's content (MainActivity.build): header with Back, search (typed: the words already in it, null for none), the two switches, the list */
+    static void build(MainActivity a, LinearLayout content, String titleId, String name, String typed, Runnable back) {
         List<AdvancedTable.Row> rows = AdvancedSettings.table(a, titleId);
-        Set<String> recommended = new HashSet<>();
-        for (String key : Prefs.recommended(a, titleId).keySet())
-            if (key.startsWith(Recommend.OPTION)) recommended.add(key.substring(Recommend.OPTION.length()));
+        Set<String> recommended = recommended(a, titleId);
         LinearLayout list = new LinearLayout(a);
         list.setOrientation(LinearLayout.VERTICAL);
         Runnable[] fill = new Runnable[1];
@@ -51,6 +57,7 @@ final class AdvancedPage {
         q.setTextSize(15);
         q.setSingleLine(true);
         q.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        if (typed != null) q.setText(typed);
         Ui.add(content, q, 8);
         LinearLayout sw = new LinearLayout(a);
         sw.setOrientation(LinearLayout.HORIZONTAL);

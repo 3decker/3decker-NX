@@ -858,6 +858,9 @@
     <string name="game_less_grass_and_foliage_less">Менше трави й листя, менше навантаження на GPU</string>
     <string name="game_needs_prepare_again_patches_the">Потрібне «Підготувати знову»: патчить код гри (Сховище › Підготувати знову)</string>
     <string name="common_search_every_switch_each_starts">Пошук усіх перемикачів; кожен починається з «Авто»</string>
+    <string name="settings_search">Пошук налаштувань</string>
+    <string name="settings_search_hint">Назва налаштування або її частина</string>
+    <string name="settings_search_none">Нічого не знайдено. Спробуйте інше слово.</string>
     <string name="game_needs_prepare_again_makes_this">Потрібне «Підготувати знову»: створює цей розмір 3D-сцени з файлів вашої гри (Сховище › Підготувати знову)</string>
     <string name="settings_your_sound">Ваш звук</string>
     <string name="home_release_app_only">" · лише для релізної версії додатка"</string>
