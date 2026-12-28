@@ -63,4 +63,5 @@ recommend	any	option.DM_VK_BC1_ALPHA=on
 # 3DECKER-NX: report #2570 (1.29.0, handheld mode, two local players): the controllers kept disconnecting, in console mode they stayed. Player 1 on Handheld and player 2 on No2 with nobody on No1 is what no console shows (hle_hid.c connected_id, first made for Super Mario Party Jamboree). Alone nothing changes
 option	DM_PAD_TABLETOP	Two controllers in Handheld mode	With a second controller connected in Handheld mode, player 1 plays as in tabletop mode, each player with a controller of their own. Untested. Restart the game to apply.	restart
 # report #2570: not yet confirmed by a player
+# its author's choice, not measured by us: README.md
 recommend	any	option.DM_PAD_TABLETOP=on

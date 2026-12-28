@@ -50,8 +50,10 @@ shader_note	FINAL FANTASY TACTICS - The Ivalice Chronicles shaders
 # 3DECKER-NX: sprite slots of one shape are written by the CPU over memory that held drawn pictures of another; the old pictures won for a moment. From peanuts-native pull
 # request #4086, measured by its author on an Adreno 740 with Turnip, not run in this app. vka_tex.c tex_cpuw_inval_locked, README.md
 option	DM_VK_TEX_CPUW	Sprite flicker fix	For characters that flicker or swap bodies for a moment when the camera turns. On by default for this game. Still to be checked in this app. Restart the game to apply.	restart
+# its author's choice, not measured by us: README.md
 recommend	any	option.DM_VK_TEX_CPUW=on
 # 3DECKER-NX: the windows are blended by shaders that read them in the format they declare, which is off with Qualcomm's own driver. From peanuts-native pull request #4084,
 # not run in this app. vka_imgdecl.h vkid_views, README.md
 option	DM_VK_IMG_DECL_NVN	Menu windows fix (Qualcomm driver)	For menu and dialog windows with wrong colors on the phone's own driver. Does nothing with other drivers. On by default for this game. Still to be checked in this app. Restart the game to apply.	restart
+# its author's choice, not measured by us: README.md
 recommend	any	option.DM_VK_IMG_DECL_NVN=on
