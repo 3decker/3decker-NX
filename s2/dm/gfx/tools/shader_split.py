@@ -2779,7 +2779,8 @@ def oodle_first_block_fits(code, raw):
 def oodle_no_unreal(code, raw):
     """Whether a stream with a readable header cannot be one that Unreal wrote: LZNA or Bitknit (Unreal's compressor list has Kraken, Mermaid, Selkie and Leviathan alone, and a newer
     Oodle ends the program on the old types), or a block announced after the first 256 KiB of output that is not there. Persona 3 Reload (#1010): 6630 -> 1900544 bytes, 0c 05, and
-    21930 -> 16711680, 0c 0b, both integers of a skeletal mesh; sixteen rows ended its decoder in the first 2 % of the game"""
+    21930 -> 16711680, 0c 0b, both integers of a skeletal mesh; sixteen rows ended its decoder in the first 2 % of the game.
+    Or bytes left after its last block, which a stream does not have (3DECKER-NX, #3085, the same game's meshes: 255 -> 3072 bytes, 0c 0a 00 00 e6, a block of 236 bytes in 255)"""
     at = 0
     while raw > 0:
         part = code[at:]
@@ -2790,7 +2791,7 @@ def oodle_no_unreal(code, raw):
             size = int.from_bytes(part[2:5], 'big') & 0x3FFFF
             at += 6 if size == 0x3FFFF else 5 + (3 if part[1] & 0x80 else 0) + size + 1   # a fill: the value follows its size
         raw -= out
-    return False
+    return at != len(code)
 
 def oodle_whole_block(code, raw):
     """Whether these bytes are one Kraken-family block to their last byte (oodle_first_block_fits): what chance does not give, so a row that may well be a shader"""
