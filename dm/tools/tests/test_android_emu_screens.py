@@ -26,6 +26,13 @@ class Wiring(unittest.TestCase):
         self.assertIn('getSharedPreferences("tdx_3ds_screens", 0)', self.text)
         self.assertNotIn('Prefs.of(', self.text)
 
+    def test_3ds_asks_again_while_android_refuses(self):
+        t = self.text[self.text.index('class N3dsTouch'):]
+        self.assertIn('"onDisplayChanged"', t)   # takes the display off Azahar's list of refused ones, then opens its window
+        self.assertIn('if (!opens) return;', t)   # one screen: nothing is asked
+        for line in ('quiet + "; " + main', 'window is on display', "refused the touch screen's window", '3DS second screen: '):
+            self.assertIn(line, t)   # one line in the log each way
+
     def test_the_gamepads_window(self):
         t = (JAVA / 'WiiUPad.java').read_text(encoding='utf-8')
         self.assertIn('EmuScreens.window(getWindow());', t)
@@ -39,15 +46,18 @@ class Wiring(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
 class Rules(unittest.TestCase):
-    def jvm(self, name):
+    def jvm(self, name, *with_):
         with tempfile.TemporaryDirectory() as d:
-            c = javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d, str(JAVA / f'{name}.java'), str(TESTS / f'{name}JvmTest.java')], capture_output=True, text=True)
+            c = javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d, str(JAVA / f'{name}.java'), *(str(JAVA / f'{w}.java') for w in with_), str(TESTS / f'{name}JvmTest.java')], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)
             r = javarun.run(['java', '-cp', d, f'dev.nxnative.android.{name}JvmTest'], capture_output=True, text=True)
             self.assertEqual(r.stdout.strip(), 'ok', r.stderr)
 
     def test_3ds_layout(self):
         self.jvm('N3dsLayout')
+
+    def test_3ds_second_screen(self):
+        self.jvm('N3dsSecond', 'N3dsLayout')
 
     def test_ds_pictures(self):
         self.jvm('NdsTwo')

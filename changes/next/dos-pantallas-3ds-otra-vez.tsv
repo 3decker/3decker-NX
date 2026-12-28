@@ -1,0 +1,9 @@
+games	-
+area	consolas
+kind	arreglo
+status	en prueba
+tier	todas
+es	Con Android 17 y dos pantallas, la pantalla táctil de los juegos de 3DS debería aparecer en la segunda pantalla: Android rechazaba su ventana mientras el menú del que sale el juego seguía ahí, y ahora se vuelve a pedir.
+pt	Com Android 17 e duas telas, a tela de toque dos jogos de 3DS deve aparecer na segunda tela: o Android recusava a janela enquanto o menu de onde o jogo sai ainda estava lá, e agora ela é pedida de novo.
+en	With Android 17 and two screens, the touch screen of 3DS games should show on the second one: Android refused its window while the menu the game starts from was still there, and now it is asked for again.
+source	tried on 2026-12-27 with a simulated second display

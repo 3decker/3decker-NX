@@ -75,4 +75,6 @@ Close game (`menu_exit`, taken out and added again after it), with its own click
 
 Azahar shows the touch screen on the second display by itself. The app (`dev.nxnative.android.EmuScreens`, in the `:n3ds` process) tells it which display and, while the
 player has chosen no layout, sets the main screen's to the top screen alone (`N3dsLayout`). After a new Azahar version, check `EmulationActivity.secondaryDisplayManager`
-(`preferredDisplayId`, `currentDisplayId`, `updateDisplay`), `CitraSettings`, `SettingsFile.saveSetting`, `IntSetting.SCREEN_LAYOUT` and `SECONDARY_DISPLAY_LAYOUT`.
+(`preferredDisplayId`, `onDisplayChanged`, `pres`), `CitraSettings`, `SettingsFile.saveSetting`, `IntSetting.SCREEN_LAYOUT` and `SECONDARY_DISPLAY_LAYOUT`.
+Azahar opens its window in `onCreate`, while the page before the game may still have one there; Android 17 refuses the second one and Azahar keeps the display on its refused list
+(`rejectedDisplays`), so `EmuScreens` asks again through `SecondaryDisplay.onDisplayChanged` and looks at its private `pres` (check both after a new version).
