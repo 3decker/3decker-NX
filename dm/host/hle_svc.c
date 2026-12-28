@@ -540,6 +540,24 @@ static void region_free(uint64_t *r, int param) {
     for (int i = 0; i < g_nrgn; i++) if (g_rgn[i].off == off) { g_rgn[i] = g_rgn[--g_nrgn]; break; }
     pthread_mutex_unlock(&g_rgn_lock);
 }
+// 3DECKER-NX: MapPhysicalMemory / UnmapPhysicalMemory (num) refused a range: which rule it broke and, for a map, how full the alias region is. A game that does not look at
+// AllocateAddressRegion's result maps whatever its variable held (World War Z, main+0xca53bc: an address of its own heap, not page aligned), and the refused request, the cause,
+// is otherwise logged only at the thread's next one (region_ask), which never comes when the refused map aborts the game
+static void phys_refused(int num, uint64_t a, uint64_t size) {
+    LOG("SVC %#x refused: %#llx+%#llx %s (alias region %#llx+%#llx)", num, (unsigned long long)a, (unsigned long long)size,
+        !size ? "is empty" : (a | size) & 0xfff ? "is not whole 4 KiB pages" : "is outside the alias region",
+        (unsigned long long)(uintptr_t)g_alias, (unsigned long long)g_alias_cap);
+    static _Atomic int n; if (num != 0x2C || atomic_fetch_add(&n, 1) >= 8) return;
+    uint64_t live = 0, end = 0;
+    pthread_mutex_lock(&g_rgn_lock);
+    int k = g_nrgn;
+    for (int i = 0; i < k; i++) { live += g_rgn[i].size; if (g_rgn[i].off + g_rgn[i].size > end) end = g_rgn[i].off + g_rgn[i].size; }
+    pthread_mutex_unlock(&g_rgn_lock);
+    char t[200] = "";
+    if (t_rgn_pending) snprintf(t, sizeof t, "; this thread's last region request was refused (inferred): %.2f GB asked, returning to %s, via sdk+%#llx",
+                                t_rgn_size / 1073741824.0, t_rgn_who, (unsigned long long)t_rgn_via);
+    LOG("[mem] address regions at that map: %d live, %.2f GB, the last ends at +%.2f GB of %.2f GB%s", k, live / 1073741824.0, end / 1073741824.0, g_alias_cap / 1073741824.0, t);
+}
 // ---- StandardAllocator's address space ----
 // With virtual address memory, StandardAllocator::Initialize(nullptr, size) takes a region of size from the alias region and lays its heap out over all of it (CentralHeap), and
 // games pass sizes made for the Switch's 64 GB alias region: Pokémon Legends: Z-A 12 GB, Pokémon Scarlet 12 GB, Paper Mario: The Thousand-Year Door 62 GB, Absolum 40 GB. Where the
@@ -960,7 +978,7 @@ uint64_t svc_dispatch(int num, uint64_t *regs, uint64_t orig_addr) {
     case 0x2C: case 0x2D: {  // MapPhysicalMemory / UnmapPhysicalMemory(addr, size): only allowed inside the alias region (used by the SDK's VammManager)
         uintptr_t a = regs[0]; size_t size = regs[1];
         if (!size || ((a | size) & 0xfff) || !memory_contains((uintptr_t)g_alias, g_alias_cap, a, size)) {
-            LOG("SVC %#x outside the alias region %p+%#zx", num, (void *)a, size); regs[0] = 0xD401; return 0;
+            phys_refused(num, a, size); regs[0] = 0xD401; return 0;
         }
         pthread_mutex_lock(&g_map_lock);
         // The SDK extends committed windows across borrowed stack sources
