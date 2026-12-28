@@ -29,3 +29,4 @@ present_interval	display
 fps_target	60
 
 shader_note	Assassin’s Creed Revelations shaders
+shader_groups	/=romfs

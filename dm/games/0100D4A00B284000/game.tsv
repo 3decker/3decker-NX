@@ -22,3 +22,4 @@ app_pool	0xCD500000
 recommend	any	pso_async=off
 # Owner reports additional performance improvement on Moto G100 with declared SSBO ranges (README.md).
 # 3DECKER-NX: `sb_unbounded off` left out: speed alone, on its own graphics layer
+shader_groups	/=romfs

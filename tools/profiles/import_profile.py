@@ -288,6 +288,8 @@ def files(clone, rev, r):
     if value(new['game.tsv'], 'guest_vulkan'):   # the game brings its own SPIR-V: the kit's shader tables are headers alone, and Prepare splits nothing
         for n in [n for n in new if n.startswith(('shader_', 'pso_')) and empty(new[n])]: del new[n]
     tsv = new['game.tsv'] = game_tsv(r, new['game.tsv'], commit, said)
+    if 'shader_map.tsv' not in new or partial:
+        if value(tsv, 'shader_groups') is None: tsv = new['game.tsv'] = tsv + 'shader_groups\t/=romfs\n'   # what a profile without tables has at least (peanuts/tests/test_kits_tools.py)
     words = sources.code_words(side) | {k for s, k in sources.NO_USE if s == side}
     keys = {l.split('\t')[0] for l in tsv.splitlines() if l and l[0] not in '# \t'}
     if keys - words: raise SystemExit(f"{r['id']}: no code here reads {' '.join(sorted(keys - words))}")
