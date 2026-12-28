@@ -1268,6 +1268,7 @@
     <string name="prepare_tap_retry_if_it_stops">" Yeniden dene'ye dokunun. Yine durursa Ayrıntılar'da günlük var."</string>
     <string name="prepare_your_dump_s_shaders_are_2">" Dökümünüzün gölgelendiricileri, bu uygulamanın bu oyun sürümü için beklediği değil. Oyunu yeniden dökümlediyseniz Yeniden dene'ye dokunun."</string>
     <string name="prepare_some_shaders_could_not_be">" Bazı gölgelendiriciler çevrilemedi, bu yüzden gölgelendirici kitaplığı yapılmadı. Yine de dene, onlarsız yapar (bu kısımlar görünmeyebilir)."</string>
+    <string name="prepare_add_the_update">Bu oyun %1$s güncellemesine ihtiyaç duyuyor ve bu dosyalarda o güncelleme yok. Güncellemeyi oyuna ekleyin, sonra oyunu yeniden hazırlayın.</string>
     <string name="prepare_the_storage_is_full_free">" Depolama dolu. Biraz yer açın, sonra Yeniden dene'ye dokunun."</string>
     <string name="prepare_your_game_file_is_damaged">" Oyun dosyası hasarlı: bir kısmı eksik, büyük olasılıkla kopyalama tamamlanmadı. Bu cihaza yeniden kopyalayıp Yeniden dene'ye dokunun ya da hasarlı kısımlar olmadan hazırlamak için Yine de dene'ye dokunun (oyun bu kısımlara ihtiyaç duyduğu yerde çökebilir)."</string>
     <string name="prepare_some_files_of_your_game">" Oyunun bazı dosyaları okunamadı. Yine de dene, onların gölgelendiricileri olmadan hazırlar (o kısımlar görünmeyebilir)."</string>

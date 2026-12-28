@@ -1276,6 +1276,7 @@
     <string name="prepare_tap_retry_if_it_stops">" Touchez Réessayer. S'il s'arrête encore, Détails contient le journal."</string>
     <string name="prepare_your_dump_s_shaders_are_2">" Les shaders de votre dump ne sont pas ceux que cette app attend pour cette version du jeu. Si vous avez refait le dump du jeu, touchez Réessayer."</string>
     <string name="prepare_some_shaders_could_not_be">" Certains shaders n'ont pas pu être traduits, aucune bibliothèque de shaders n'a donc été créée. Essayer quand même la crée sans eux (ces parties peuvent ne pas s'afficher)."</string>
+    <string name="prepare_add_the_update">Ce jeu a besoin de sa mise à jour %1$s, et ces fichiers ne la contiennent pas. Ajoutez cette mise à jour au jeu, puis préparez-le à nouveau.</string>
     <string name="prepare_the_storage_is_full_free">" Le stockage est plein. Libérez de l'espace, puis touchez Réessayer."</string>
     <string name="prepare_your_game_file_is_damaged">" Le fichier du jeu est endommagé : une partie manque, sans doute à cause d'une copie inachevée. Copiez-le à nouveau sur cet appareil et touchez Réessayer, ou touchez Essayer quand même pour préparer sans les parties endommagées (le jeu peut planter là où il en a besoin)."</string>
     <string name="prepare_some_files_of_your_game">" Certains fichiers du jeu n'ont pas pu être lus. Essayer quand même prépare sans leurs shaders (ces parties peuvent ne pas s'afficher)."</string>

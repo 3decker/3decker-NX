@@ -1294,6 +1294,7 @@
     <string name="prepare_tap_retry_if_it_stops">" Chạm Thử lại. Nếu vẫn dừng, xem nhật ký trong Chi tiết."</string>
     <string name="prepare_your_dump_s_shaders_are_2">" Shader trong bản trích xuất không khớp với shader dự kiến cho phiên bản trò chơi này. Nếu đã trích xuất lại trò chơi, hãy chạm Thử lại."</string>
     <string name="prepare_some_shaders_could_not_be">" Không chuyển đổi được một số shader nên chưa tạo thư viện shader. Chọn Vẫn thử để tạo thư viện mà bỏ qua các shader đó (các phần tương ứng có thể không hiển thị)."</string>
+    <string name="prepare_add_the_update">Trò chơi này cần bản cập nhật %1$s, nhưng các tệp này không có. Hãy thêm bản cập nhật đó vào trò chơi, rồi chuẩn bị lại.</string>
     <string name="prepare_the_storage_is_full_free">" Bộ nhớ đã đầy. Hãy giải phóng dung lượng rồi chạm Thử lại."</string>
     <string name="prepare_your_game_file_is_damaged">" Tệp trò chơi bị hỏng và thiếu một phần, rất có thể do sao chép chưa xong. Hãy sao chép lại vào thiết bị này rồi chạm Thử lại, hoặc chọn Vẫn thử để chuẩn bị mà bỏ qua phần bị hỏng (trò chơi có thể gặp sự cố khi cần phần đó)."</string>
     <string name="prepare_some_files_of_your_game">" Không đọc được một số tệp trò chơi. Chọn Vẫn thử để chuẩn bị mà bỏ qua shader của các tệp đó (các phần tương ứng có thể không hiển thị)."</string>

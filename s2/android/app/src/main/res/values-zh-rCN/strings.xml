@@ -1260,6 +1260,7 @@
     <string name="prepare_tap_retry_if_it_stops">" 点按“重试”。如果再次停止，“详情”中有日志。"</string>
     <string name="prepare_your_dump_s_shaders_are_2">" 你的转储中的着色器与此应用对该游戏版本所期望的不一致。如果你已重新转储游戏，请点按“重试”。"</string>
     <string name="prepare_some_shaders_could_not_be">" 部分着色器无法转换，因此没有生成着色器库。“仍然尝试”会在没有它们的情况下生成（这些部分可能不显示）。"</string>
+    <string name="prepare_add_the_update">此游戏需要更新 %1$s，但这些文件中没有。请将该更新添加到游戏，然后重新准备。</string>
     <string name="prepare_the_storage_is_full_free">" 存储空间已满。请释放一些空间，然后点按“重试”。"</string>
     <string name="prepare_your_game_file_is_damaged">" 游戏文件已损坏：有一部分缺失，很可能是复制没有完成。请重新复制到此设备并点按“重试”，或点按“仍然尝试”在没有损坏部分的情况下准备（游戏在需要这些部分的地方可能会崩溃）。"</string>
     <string name="prepare_some_files_of_your_game">" 游戏的部分文件无法读取。“仍然尝试”会在没有其着色器的情况下准备（这些部分可能无法显示）。"</string>

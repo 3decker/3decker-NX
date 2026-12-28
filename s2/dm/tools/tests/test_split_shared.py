@@ -1,5 +1,6 @@
 """Prepare publication and resume using synthetic mounted shader libraries."""
 import contextlib
+import gc
 import io
 import os
 import shutil
@@ -112,6 +113,7 @@ class PrepareShared(unittest.TestCase):
     def setUp(self):
         stack = self.enterContext(contextlib.ExitStack())
         self.root = Path(stack.enter_context(tempfile.TemporaryDirectory()))
+        stack.callback(gc.collect)   # an error's traceback can still hold a file open, which Windows does not delete
         self.rom = self.root / 'romfs'
         self.rom.mkdir()
         exe = self.root / 'exefs'

@@ -1260,6 +1260,7 @@
     <string name="prepare_tap_retry_if_it_stops">" 다시 시도를 탭하세요. 또 멈추면 세부 정보에서 로그를 확인하세요."</string>
     <string name="prepare_your_dump_s_shaders_are_2">" 덤프의 셰이더가 이 게임 버전에 대해 앱이 예상하는 것과 달라요. 게임을 다시 덤프했다면 다시 시도를 탭하세요."</string>
     <string name="prepare_some_shaders_could_not_be">" 일부 셰이더를 변환하지 못해서 셰이더 라이브러리를 만들지 않았어요. 그래도 시도를 누르면 그 셰이더 없이 만들어요(해당 부분이 표시되지 않을 수 있어요)."</string>
+    <string name="prepare_add_the_update">이 게임에는 업데이트 %1$s이(가) 필요한데, 이 파일에는 들어 있지 않아요. 그 업데이트를 게임에 추가한 다음 다시 준비하세요.</string>
     <string name="prepare_the_storage_is_full_free">" 저장 공간이 가득 찼어요. 공간을 확보한 뒤 다시 시도를 탭하세요."</string>
     <string name="prepare_your_game_file_is_damaged">" 게임 파일이 손상됐어요. 복사가 끝나지 않아 일부가 빠진 것 같아요. 이 기기에 다시 복사한 뒤 다시 시도를 탭하거나, 그래도 시도를 탭해 손상된 부분 없이 준비하세요(게임이 그 부분이 필요한 곳에서 멈출 수 있어요)."</string>
     <string name="prepare_some_files_of_your_game">" 게임 파일 일부를 읽을 수 없었어요. 그래도 시도하면 그 셰이더 없이 준비해요(그 부분이 보이지 않을 수 있어요)."</string>

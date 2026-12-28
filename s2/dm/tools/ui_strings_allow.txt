@@ -386,3 +386,12 @@ main/java/dev/nxnative/android/ExitWatch.java	, in the background
 main/java/dev/nxnative/android/GameActivity.java	frame generation: off
 main/java/dev/nxnative/android/MainActivity.java	 before its import
 main/java/dev/nxnative/android/MainActivity.java	an unknown title
+# 3DECKER-NX: Processor cores (Cores): its choices and their notes, each given to S2Hooks.t as it is shown
+main/java/dev/nxnative/android/Cores.java	Auto
+main/java/dev/nxnative/android/Cores.java	Saver
+main/java/dev/nxnative/android/Cores.java	Performance
+main/java/dev/nxnative/android/Cores.java	Android places the threads
+main/java/dev/nxnative/android/Cores.java	The fastest cores rest: can use less battery
+main/java/dev/nxnative/android/Cores.java	Busy threads off the small cores
+# 3DECKER-NX: what the packer writes when a game needs its update (PrepareText looks for it in the log and shows prepare_add_the_update)
+main/java/dev/nxnative/android/PrepareText.java	is made only from the game's update

@@ -97,8 +97,15 @@ DRIVER = '''
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#endif
 
 int main(int argc, char **argv) {
+#ifdef _WIN32   // text mode there would end the module at a 0x1a byte
+    _setmode(_fileno(stdin), _O_BINARY); _setmode(_fileno(stdout), _O_BINARY);
+#endif
     uint8_t ctl[0x760];
     uint32_t words[1024];
     uint8_t key[8] = {1, 3, 5, 7, 2, 4, 6, 8};

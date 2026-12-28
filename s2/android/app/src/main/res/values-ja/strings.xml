@@ -1295,6 +1295,7 @@
     <string name="prepare_tap_retry_if_it_stops">" 「再試行」をタップしてください。再び停止した場合は「詳細」でログを確認できます。"</string>
     <string name="prepare_your_dump_s_shaders_are_2">" ダンプのシェーダーがこのゲームのバージョンで想定されるものと異なります。再ダンプした場合は「再試行」をタップしてください。"</string>
     <string name="prepare_some_shaders_could_not_be">" 一部のシェーダーを変換できなかったため、ライブラリを作成しませんでした。「このまま試す」でそれらを除いて作成できます（該当部分は表示されない場合があります）。"</string>
+    <string name="prepare_add_the_update">このゲームにはアップデート %1$s が必要ですが、これらのファイルには含まれていません。そのアップデートをゲームに追加してから、もう一度準備してください。</string>
     <string name="prepare_the_storage_is_full_free">" ストレージがいっぱいです。空き容量を確保して「再試行」をタップしてください。"</string>
     <string name="prepare_your_game_file_is_damaged">" ゲームファイルが破損しています。コピーが完了せず、一部が欠けた可能性があります。この端末にコピーし直して「再試行」をタップするか、「このまま試す」で破損部分を除いて準備してください（その部分が必要な場面でクラッシュする場合があります）。"</string>
     <string name="prepare_some_files_of_your_game">" 一部のゲームファイルを読み込めませんでした。「このまま試す」でそのシェーダーを除いて準備できます（該当部分は表示されない場合があります）。"</string>
