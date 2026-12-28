@@ -150,6 +150,8 @@ preserved below (Copyright (c) 2026 seedds)
 The profiles (dm/games) of THEATRHYTHM FINAL BAR LINE (010081B01777C000), MARVEL vs. CAPCOM Fighting Collection: Arcade Classics (010069301E220000) and Cadence of Hyrule (01000B900D8B0000),
 from nxnative (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 
+The build ID of NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS 1.7.1 in dm/games/01005A20190A6000 is the row brought for 0100D2D0190A4000 from seedds/nxnative (MIT).
+
 The build IDs of newer versions of 20 games (the build rows marked 3DECKER-NX, 2026-12-27, in dm/games/<ID>/game.tsv): 0100005027A18000, 0100092021C80000, 0100122023706000, 01009AD023F90000, 010025901432A000, 01002EF01A316000, 01003F00163CE000, 0100E870163CA000, 010049901D704000, 010059D020C26000, 010066101A55A000, 010075101EF84000, 0100AD80208A8000, 0100B36008F90000, 0100BDE00862A000, 0100D2D0190A4000, 0100DC301186A000, 0100DCD01F306000, 0100E5E01C098000, 0100F4300BF2C000
 from nxnative (https://github.com/seedds/nxnative) b69bc8a6, under the MIT notice preserved below (Copyright (c) 2026 seedds); those of 010021A0197BA000, 010038B015560000 (with
 its patches.tsv cuts for 1.5.1), 01003D200BAA2000, 010089701567A000 and 0100D5B026844000 from nx2android's nxnative/ folder (https://github.com/shirai91/nx2android) edb8b502, under the same notice
