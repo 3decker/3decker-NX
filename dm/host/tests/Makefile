@@ -377,6 +377,10 @@ run: $(B)/t_a32_fit   # 3DECKER-NX: a smaller block for a 32-bit game's refused 
 	$(B)/t_a32_fit
 $(B)/t_a32_fit: t_a32_fit.c ../a32/a32_fit.h | $(B)
 	$(CLANG) -O1 -Wall -Wextra -Werror -o $@ t_a32_fit.c
+run: $(B)/t_crash_insn   # 3DECKER-NX: the address register of the instruction a crash stands on
+	$(B)/t_crash_insn
+$(B)/t_crash_insn: t_crash_insn.c ../crash_insn.h | $(B)
+	$(CLANG) -O1 -Wall -Wextra -Werror -o $@ t_crash_insn.c
 run: $(B)/t_fs_missing   # 3DECKER-NX: the files a game asked for and did not get
 	$(B)/t_fs_missing
 $(B)/t_fs_missing: t_fs_missing.c ../fs_missing.h | $(B)

@@ -8,6 +8,7 @@
 #include <stdatomic.h>
 #include <time.h>
 #include "same_dump.h"   // 3DECKER-NX
+#include "crash_insn.h"   // 3DECKER-NX
 
 static _Atomic uint64_t g_watch_last_ns;
 static _Atomic uint64_t g_watch_count;
@@ -243,14 +244,19 @@ int dm_host_has_pac(void) { static int v = -1; if (v < 0) v = (getauxval(AT_HWCA
 // What the faulting address was, for SIGSEGV / SIGBUS: the kernel's code (unmapped or no permission), whether the access was a write, and the mappings of
 // /proc/self/maps around it. A write into a page that a fault hook should have released (the dirty tracker's write protection, a pool swap's read-only window) and
 // one into a range something unmapped look the same in pc and the registers; this tells them apart (a crash in Kirby's LZ4 decoder into a memory pool, 2026-11-13)
-static void crash_fault_where(int sig, const siginfo_t *si, int is_write) {
+static void crash_fault_where(int sig, const siginfo_t *si, ucontext_t *uc, int is_write) {
     if (sig != SIGSEGV && sig != SIGBUS) return;
     const char *code = "?";
     if (sig == SIGSEGV) code = si->si_code == SEGV_MAPERR ? "SEGV_MAPERR: nothing mapped there" : si->si_code == SEGV_ACCERR ? "SEGV_ACCERR: mapped, no permission" : "other";
     else code = si->si_code == BUS_ADRALN ? "BUS_ADRALN" : si->si_code == BUS_ADRERR ? "BUS_ADRERR" : si->si_code == BUS_OBJERR ? "BUS_OBJERR" : "other";
     fprintf(stderr, "[dm] fault: code %d (%s), %s, %d fault hooks did not claim it\n", si->si_code, code, is_write ? "write" : "read", g_nfault_hook);
-#if defined(__linux__)
     uint64_t a = (uint64_t)(uintptr_t)si->si_addr;
+    uint32_t in; if (sig == SIGBUS && !a && !plat_mem_read(PLAT_UC_PC(uc), &in, sizeof in)) {   // 3DECKER-NX: the kernel gives no address with a synchronous external abort: the instruction's own (crash_insn.h)
+        int b = crash_ldst_base(in); if (b >= 0) a = b == 31 ? PLAT_UC_SP(uc) : PLAT_UC_X(uc, b);
+        fprintf(stderr, "[dm] fault: no address from the system: esr %#llx, instruction %08x%s, its address register holds %#llx\n", (unsigned long long)PLAT_UC_ESR(uc), in,
+                b < 0 ? " (no load or store)" : crash_ldst_excl(in) ? " (exclusive or atomic)" : "", (unsigned long long)a);
+    }
+#if defined(__linux__)
     FILE *f = fopen("/proc/self/maps", "re"); if (!f) return;
     char prev[384] = "", ln[384]; int after = -1;   // the line before the address, the one holding it (or the gap), the one after
     while (fgets(ln, sizeof ln, f)) {
@@ -265,7 +271,7 @@ static void crash_fault_where(int sig, const siginfo_t *si, int is_write) {
     }
     fclose(f);
 #endif
-    for (int i = 0; i < g_nfault_explain; i++) g_fault_explain[i](si->si_addr);
+    for (int i = 0; i < g_nfault_explain; i++) g_fault_explain[i]((void *)(uintptr_t)a);
 }
 // PEANUTS: #976, the default when hle_sdk16.c is not linked (host tests); hle_sdk16.c's definition prints the game log's pending repeat count
 __attribute__((weak)) void diag_flush_repeats(int try_only) { (void)try_only; }
@@ -366,7 +372,7 @@ static void on_crash(int sig, siginfo_t *si, void *uc_) {
 #ifdef NX_VK_MALI   // 3DECKER-NX
     if (g_vk_dump) g_vk_dump();
 #endif /* NX_VK_MALI */
-    crash_fault_where(sig, si, (sig == SIGSEGV || sig == SIGBUS) ? (int)((PLAT_UC_ESR(uc) >> 6) & 1) : 0);
+    crash_fault_where(sig, si, uc, (sig == SIGSEGV || sig == SIGBUS) ? (int)((PLAT_UC_ESR(uc) >> 6) & 1) : 0);
     // PEANUTS: which guest thread crashed and the game code it came from (a pc in the host or a driver names none), and the main module's build ID, which the game's
     // offsets belong to. One line, read by the log digest (dm/tools/log_digest.py, LogDigest) for the error's technical line
     {   char tb[200]; const char *mb = dm_main_build();
