@@ -1328,6 +1328,11 @@ def empty_split(g, rd, tmp):
             f'(dm/games/{g.id}/game.tsv) (the split is in {tmp})')
 
 
+def compiles_at_start(g):   # 3DECKER-NX: the game's own compiler makes its shaders at its start (game.tsv glslc_outputs), which Build saves on the phone (BuildService.stepFirstCapture)
+    try: return bool(g.values('glslc_outputs'))
+    except AttributeError: return False   # a profile object without rows
+
+
 def require_shaders(g):
     """Stops a pack of a profile whose shader_map.tsv has no rows and that does not say the game has no NVN shaders, before a shader package or a library left by
     an earlier run (both empty, and current by every check) is packed"""
@@ -1378,6 +1383,8 @@ def split_shaders(a, g, vdir, pkg, parts=None, aoc=(), nros=None):   # parts: th
     r = subprocess.run([py, str(SPLIT), str(rd), str(ed / 'main'), str(tmp / 'pkg'),
                         *[str(tmp / f) for f in ('shader_map.tsv', 'shader_facts.tsv', 'shader_pairs.tsv', 'pso_pairs.tsv')], *([AOC_SEP.join(f'{i}={p}' for i, p in aoc)] if aoc else [])], env=env)
     if r.returncode: raise Error(f'shader_split.py exit code {r.returncode}')
+    if not map_keys(tmp / 'shader_map.tsv') and compiles_at_start(g):   # 3DECKER-NX: a PC cannot run the game to save them
+        raise Error(f'{g.get("name", g.id)} makes its shaders on the console when it starts, and only the phone can save them: prepare this game in the app, not on a PC')
     if not map_keys(tmp / 'shader_map.tsv') and not no_nvn_shaders(g): raise Error(empty_split(g, rd, tmp))   # PEANUTS: no shader read is a failure, not an empty library
     ver = getattr(a, 'pack_ver', None)   # PEANUTS: the dump's version (main), for the shaders only another listed version has (may_lack)
     if ooz: ooz_split_checked(ooz, g, tmp, ver)   # PEANUTS: the ooz decoder's output is taken only when the split's keys are the profile's
@@ -1414,7 +1421,8 @@ def shader_work(a, work):
 def pack_shaders(a, g, work, out, vdir, parts=None, aoc=()):
     """shaders/v-<V>/ in the pack: an up-to-date library from the cache (built there first when it is missing or stale, from the shader package, split from the dump
     first when there is none and --shader-pkg names none). → the library path in the pack, or None"""
-    require_shaders(g)   # PEANUTS: an empty map without the profile's word for it is no library to pack
+    if not (a.in_process and compiles_at_start(g)):   # 3DECKER-NX: on the phone, the first pack, before that start, may have none
+        require_shaders(g)   # PEANUTS: an empty map without the profile's word for it is no library to pack
     v = vk_chain(); name = VK_PREFIX + v
     cache = (a.shader_cache or work / 'android-shaders' / 'lib').resolve(); lib = cache / name
     dst = out / 'shaders' / name

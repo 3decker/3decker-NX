@@ -25,13 +25,27 @@ A 60 Hz match for a game whose second screen draws a live page (RunningDisplayPo
 The lower screen of Switch 2 games on handhelds other than the AYN Thor (s2 ThorLowerScreen.java, S2Hooks.java, their test) after asterwake #76 (ranger-blue), GPL-3.0
 The Nintendo DS's lower screen on the second display (NdsSecond.java, NdsTwo.java): the idea of melonDS Android (Rafael Caetano), GPL-3.0, no code of it
 The Wii U GamePad on the second screen (WiiUPad.java): the idea of WatermelonU (SapphireRhodonite), MPL-2.0, no code of it
+A companion's page black until its first frame (CompanionPage.java) from peanuts-native's open pull request #3915 and its window over the whole display (CompanionPresentation.java) from #3038 (gabrie), GPL-3.0-or-later
+The companion runtime's undo of a stop whose write failed (dm/peanuts/rt/shim/shim.cpp) and two page-transition fixes (mod_pages.cpp, mod_redraw.cpp): peanuts-native's open pull requests #3527 and #3529, the latter after Eden Duo a58fadaa8a and 57a1365da2, GPL-3.0-or-later
+A controller's motion sensors on a device of their own (PadSibling.java, PadMotion.java, for Switch 1 and 2 games): peanuts-native issue #1516 and the idea of the fork by Tangado-Haid, GPL-3.0
+The buttons on the second screen for one-screen consoles (RetroPanel.java): the idea of PPSSPP Duo (GPL-2.0-or-later) and retro-ds (iosue-iulianus, GPL-3.0), no code of them
+Rebuild sideways motion (DM_MOTION_YAW_FILL: input_map.c, input_android.c, their test, for Switch 1 and 2 games) from peanuts-native's open pull request #1287, GPL-3.0-or-later
 The second screen's rest for OLED panels (IdleGuard.java, GuardCover.java, their test): the idea of peanuts-native's open pull request #3339 (GeigeeTech), GPL-3.0-or-later
 Unreal shader archives no longer held twice while a game is prepared (dm/gfx/tools/shader_split.py LastShaders, ue_archive, ue_shaders; dm/tools/tests/test_split_ue_memory.py) from peanuts-native #4025 (thehobbit85, davdxpx), GPL-3.0
+OpenGL games (dm/gfx/vk_android/vka_glwin.inc, vka_glsl_fix.h, vka_gl150.h, vka_glattr.h) after peanuts-native's open pull requests #995 (frankzzz), #1204, #3147, #3148 (Filip722) and #3154
+(stiben7), GPL-3.0-or-later; the BC and font formats (vka_glbc.h) and other details after nx2android (its nxnative/ folder, shirai91) and nxnative (seedds), under the MIT notice preserved below
 The import of games whose compression table has L2 nodes (dm/peanuts/import/nx_nca.c comp_load) from peanuts-native #4026 (91627afe2), GPL-3.0
 Sleeping on repeated waits with a timeout of 0 (dm/host/hle_thread.c and s2/dm/host/hle_thread.c, DM_ZERO_WAIT_SLEEP) after
 nxnative f9e0469b1 by lasscat, under the MIT notice preserved below
 Assassin's Creed: The Rebel Collection's (dm/games/010044700DEB0000 and 010044700DEB0001) from peanuts-kits too, by GJR787878,
 GPL-3.0-only; their lists of recorded pipelines (pso_manifest.tsv) from nxnative, under the MIT notice preserved below
+
+OpenGL games' profiles, without their lists of Mac shaders: Undertale's (dm/games/010080B00AD66000) from peanuts-kits' open pull request #105 and dm/games/010040A01407E000 from its #91, both by Filip722, GPL-3.0-only;
+dm/games/0100B3202490A000 from fooskow's fork of peanuts-native, GPL-3.0-or-later; those of
+dm/games/01008B101B87A000 and 0100FDB00AA80000 from nx2android's nxnative/ folder; those of dm/games/010029600D56A000, 01009C8009026000, 0100DEC01622A000, 010093D00C726000, 01003B200B372000,
+0100D1801A0F4000, 0100B05026436000, 010013401ABDC000, 0100D1C01B5B6000, 0100FB700D224000, 01008EF00C900000, 01003F800CF5C000 and 01008F1008DA6000 from nxnative,
+and 0100584014660000 and 01000EF0185BE000 from BalkrishanSingh's fork of it; both under the MIT notice
+preserved below
 
 Demon Slayer's (dm/games/0100309016E7A000) by Allanaire Tapion and art of rally's (dm/games/0100A88012504000) by kaiyoti,
 from their Peanuts Native branches, under the MIT notice preserved below
@@ -43,6 +57,9 @@ The shader split's reader of Ubisoft's .forge archives (dm/gfx/tools/forge.py, s
 (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds), its jobs after Peanuts Native's
 pull request #2036 (https://github.com/igawa6/peanuts-native/pull/2036) by ddagent, GPL-3.0-or-later; vka_tbuf_align.h and its test from
 its #2062 by ingnanoIan and the shared cube map images in vka_tex.c from its #2266 by thedonmoose, GPL-3.0-or-later
+
+The shader split's reader of PH3's .pka archives and Falcom's .pkg packages (dm/gfx/tools/ssr_falcom.py) and its test cases after nxnative
+(https://github.com/seedds/nxnative, commit f1cc3fd), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 
 The same reader's version 28 archives and the GPUCODEONLY reader (dm/gfx/tools/forge.py anvil_entries and anvil_blocks, ssr_forge.py,
 ssr_gpucode.py) with their test cases after Polar (https://github.com/hidayat077/Polar), under the MIT notice preserved below
@@ -145,6 +162,9 @@ from Polar (https://github.com/hidayat077/Polar), under the MIT license (Copyrig
 
 The 1 game profiles (dm/games/<ID>) brought on 2026-12-27: 01005EB0269DE000 (8a14c49c, aidencantcode) from SwitchUNative (https://github.com/aidencantcode/SwitchUNative), under the MIT license
 (Copyright (c) 2026 seedds)
+
+The Elder Scrolls V: Skyrim's and Crysis Remastered's shader archives and Dragon Ball Xenoverse 2's EMZ wrapper, Valkyria Chronicles 4's gzip records and COTTON Fantasy's zlib outputs (dm/gfx/tools/ssr_bsa.py, cry_cpck.py, ssr_zlib_main.py, emz_decode and nsgz_shaders in
+shader_split.py), from nxnative (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 
 The 82 game profiles brought on 2026-12-27 (dm/games/<ID>: game.tsv, README.md and pso_manifest.tsv), from seedds/nxnative b69bc8a6, MIT:
 0100001019F6E000, 010029300E5C4000, 01004FF021942000, 010054E01D878000, 0100696014F4A000, 010073C01AF34000, 0100F300169B6000, 0100FA501AF90000,
@@ -429,6 +449,27 @@ Game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-27 from davdxpx
 Game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-27 from hidayat077/Polar (https://github.com/hidayat077/Polar, its branches, forks and open pull requests), under the MIT notice preserved below: 0400E5502720C000 (80e39dfe, hidayat077), 01001C70249B8000 (9ffa2506, hidayat077)
 
 Game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-27 from seedds/nxnative (https://github.com/seedds/nxnative, its branches, forks and open pull requests), under the MIT notice preserved below: 0100A4301AA0C000 (f26d60b5, H3li03), 010002F001220000 (a8ad9363, ishtiaq156), 0100BAB01113A000 (93e331e5, seedds), 010052002641E000 (fbb96e59, seedds), 040062C02722A000 (cd3a7111, seedds), 010050001F7E4000 (8eb27fea, BalkrishanSingh)
+
+Game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-28 from seedds/nxnative (https://github.com/seedds/nxnative, its branches, forks and open pull requests), under the MIT notice preserved below: 01000750246F0000 (10bb5560, cloverfield11), 0100DC800A602000 (d7a32c04, seedds), 0100170008728000 (314d692b, seedds), 010086300486E000 (314d692b, seedds), 0100AC20128AC000 (f1d0d4a7, seedds), 0100AC20128AC001 (f1d0d4a7, seedds), 0100AC20128AC002 (f1d0d4a7, seedds), 0100C07018CA6000 (db0c6fec, seedds), 0100C07018CA6001 (a0775e1c, seedds), 0100C07018CA6002 (a0775e1c, seedds), 0100670014482000 (da369ef9, seedds), 0100670014482001 (4a1d3756, seedds), 0100670014482002 (da369ef9, seedds), 0100670014482003 (da369ef9, seedds), 01006C70146A2000 (10982ca0, seedds), 01006C70146A2001 (10982ca0, seedds), 01006C70146A2002 (10982ca0, seedds), 01009120119B4001 (7c03533d, BalkrishanSingh), 01009120119B4002 (7c03533d, BalkrishanSingh), 0100D0B00FB74000 (db0c6fec, seedds), 0100D0B00FB74001 (db0c6fec, seedds), 0100D0B00FB74002 (db0c6fec, seedds), 0100DBD024EF6002 (c224b61b, seedds), 0100DBD024EF6005 (8bc5b057, seedds), 0100A1C00359C000 (5eefbfb0, seedds), 0400C460219B2000 (b341f22b, seedds), 010037C022390000 (6ccfbe92, seedds), 0100EBE002B3E000 (314d692b, seedds), 0100BA8001DC6000 (314d692b, seedds), 01009CE00AFAE000 (314d692b, seedds), 01004C000AFDC000 (314d692b, seedds), 0100EB2001DCC000 (314d692b, seedds), 01009DC001DB6000 (314d692b, seedds), 01006F0004FB4000 (314d692b, seedds), 0100B42001DB4000 (314d692b, seedds), 010048200AFC2000 (314d692b, seedds), 0100CFD00AFDE000 (314d692b, seedds), 0100EF100AFE6000 (314d692b, seedds), 0100583001DCA000 (314d692b, seedds), 0100B97002B44000 (314d692b, seedds), 01008FD004DB6000 (314d692b, seedds), 0100EE601A408000 (bc740a8d, seedds), 010099801870E000 (6a9292e2, seedds), 0100B7D0022EE000 (dcac54fa, seedds), 0100FAA020246000 (db0c6fec, seedds)
+
+Game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-28 from igawa6/peanuts-native (https://github.com/igawa6/peanuts-native, its branches, forks and open pull requests), GPL-3.0-or-later: 0100D4A00B284000 (b42cb5c2, BBlueSkyy), 0100DC701A388000 (17d7e559, BBlueSkyy), 0100FDE0228C6000 (6ecf45ab, igawa6), 010047E01EA24000 (1ea461fb, Ravi9733), 0100F15003E64000 (54d248ae, halasik3), 01003DD00D658000 (d44e17d6, BBlueSkyy), 0100DBA0193F6000 (d44e17d6, BBlueSkyy), 01006C600E46E000 (feee3689, BBlueSkyy), 0100366013DA8000 (5542be78, BBlueSkyy), 0100956016464000 (296146df, BBlueSkyy), 01005E902232A000 (cc1c832d, aaron4567891-prog), 0100EAE003A5A000 (83e4b771, huangzhuo920331), 010093C01F256000 (944b9cc5, Toakhorizone), 010067B017588000 (5f658428, Veierae), 01001950137D8000 (bd97244b, kaiyoti)
+
+Game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-28 from davdxpx/peanuts-kits (https://github.com/davdxpx/peanuts-kits, its branches, forks and open pull requests), GPL-3.0-only: 01001E30126A0000 (9ff5e0dc, davdxpx), 0100F4001E3A0000 (9ff5e0dc, davdxpx), 0100DA201EBF8000 (b46dfa1d, davdxpx)
+
+Game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-28 from shirai91/nx2android (https://github.com/shirai91/nx2android, its branches, forks and open pull requests), under the MIT notice preserved below: 0100CA400E300000 (7669ebfb, novasound6945), 01006C900CC60000 (47a4a16d, novasound6945), 0100BBD00D9D6000 (7fb1be53, novasound6945), 01003B90136DA000 (8fa91f50, rospec14), 0100E0600BBC8002 (9b024f7d, ElHereward), 01008D501A326000 (746da93c, Ecparterhacs), 0100D8400F816000 (2be96690, novasound6945), 0100D7F00FAAA000 (afdcba37, qzj112223), 0100C1301A9C2000 (51cf5dd3, NamelessSaint8), 0100B8E026374000 (57810c8e, novasound6945), 0100A3E010E56000 (27efc89c, novasound6945), 0100926016012000 (bcc92a05, ElHereward), 01001BE027AC2000 (57810c8e, novasound6945)
+
+Game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-28 from hidayat077/Polar (https://github.com/hidayat077/Polar, its branches, forks and open pull requests), under the MIT notice preserved below: 01006BD018B54000 (3316fc14, hidayat077)
+
+Game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-28 from davdxpx/peanuts-kits (https://github.com/davdxpx/peanuts-kits, its branches, forks and open pull requests), GPL-3.0-only: 0100A9800E9B4000 (b46dfa1d, davdxpx)
+Game profiles (dm/games/<ID>) brought on 2026-12-28 from seedds/nxnative (https://github.com/seedds/nxnative, its branches, forks and open pull requests), under the MIT notice preserved below: 010078D000F88000 (db0c6fec, seedds), 010017A0128C4000 (3b1e6820, seedds), 0100D2F00D5C0000 (db0c6fec, seedds), 0100E66010ADE000 (20f78df9, seedds), 0100582010AE0000 (2ff26768, seedds), 0100CD3010AE2000 (4d686d5f, seedds), 01006BB00800A000 (db0c6fec, seedds), 0100FE701475A000 (db0c6fec, seedds), 0100C9F009F7A000 (18c301ca, seedds), 01000A10041EA000 (db0c6fec, seedds), 01001A5014220000 (77d83058, seedds), 0100F67016E1E000 (83acc3a6, BalkrishanSingh), 010003402954C000 (db0c6fec, seedds), 010066C027434000 (63757906, Alex Bolocan), 01008EC006BE2000 (6acd0c59, seedds), 0100D0400D27A000 (62a7d10a, seedds), 0100F0E0136BE000 (db0c6fec, seedds), 01005C600AC68000 (b4c6942d, seedds)
+
+Game profiles (dm/games/<ID>) brought on 2026-12-28 from igawa6/peanuts-native (https://github.com/igawa6/peanuts-native, its branches, forks and open pull requests), GPL-3.0-or-later: 0100B28014132000 (33e999a3, v39192503-ux), 0100EC800800C000 (e1b0e0cc, ddagent), 010020901D47E000 (32fd86d0, CerberusRev), 01009CD00E3AA000 (1f830016, Steven), 01007690040A0000 (10fddcb8, kikamitrsh22), 0100D830204E0000 (2a5bed97, tronzop), 0100FC60185AE000 (7716fd93, yukio), 0100C1300BBC6000 (d84758a1, Steven, Veierae)
+
+Game profiles (dm/games/<ID>) brought on 2026-12-28 from davdxpx/peanuts-kits (https://github.com/davdxpx/peanuts-kits, its branches, forks and open pull requests), GPL-3.0-only: 01000BF0152FA000 (9ff5e0dc, 𝕏0L0™)
+
+Game profiles (dm/games/<ID>) brought on 2026-12-28 from shirai91/nx2android (https://github.com/shirai91/nx2android, its branches, forks and open pull requests), under the MIT notice preserved below: 0100361007268000 (931ac665, hadymoch78-web)
+
+The option that runs the modules' constructors from sdk to main (dm/host/loader.c, DM_INIT_ORDER_REVERSE) and its test: from igawa6/peanuts-native pull request 2851 (CerberusRev), GPL-3.0-or-later.
 
 ===============================================================================
 Preserved upstream MIT license notice

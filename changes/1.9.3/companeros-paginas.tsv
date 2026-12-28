@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	En la segunda pantalla, al cambiar de página en un compañero, la página que se va ya no debería volver por un momento a como estaba al entrar, ni verse en blanco si cambia el tamaño. Un cambio que el compañero hace en el juego se aplica completo o no se aplica.
+pt	Na segunda tela, ao trocar de página em um companheiro, a página que sai não deve mais voltar por um momento a como estava ao entrar, nem aparecer em branco se o tamanho mudar. Uma mudança que o companheiro faz no jogo é aplicada por completo ou não é aplicada.
+en	On the second screen, when you change pages in a companion, the page you leave should no longer snap back for a moment to how it looked when you opened it, or go blank if the size changes. A change a companion makes in the game is applied whole or not at all.
+source	Eden Duo a58fadaa8a and 57a1365da2, Peanuts Native #3529 and #3527 (GPL-3.0-or-later); compiled only

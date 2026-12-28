@@ -48,6 +48,7 @@ public final class N64Activity extends ComponentActivity {
     private String path, name;
     private File dir;
     private RetroPlay play;      // save states, the automatic one, fast forward
+    private RetroPanel panel;    // 3DECKER-NX: buttons on a handheld's second screen
     private RetroSave battery;   // the battery save on disk
     private volatile boolean loaded;
     private boolean menuOpen, padsHidden, byController;
@@ -64,6 +65,7 @@ public final class N64Activity extends ComponentActivity {
         String saveName = N64.saveName(file != null ? file : new File(Uri.parse(path).getPath() == null ? path : Uri.parse(path).getPath()).getName());
         dir = N64.dir(this);
         play = new RetroPlay(this, host, OtherGames.N64K, name, dir, saveName);
+        panel = new RetroPanel(this, play, host, this::menu);
         try { battery = RetroSave.open(new File(new File(dir, "saves"), saveName + ".srm")); }
         catch (IOException | RuntimeException e) {   // never start a game over a save that is there but cannot be read
             Log.w(TAG, "battery save not read: " + e);
@@ -194,7 +196,7 @@ public final class N64Activity extends ComponentActivity {
         immersive();
 
         N64Bridge.watch(this, view, new N64Bridge.ViewListener() {
-            @Override public void onFirstFrame() { loaded = true; play.started(view, battery.bytes()); play.autosave(battery); }
+            @Override public void onFirstFrame() { loaded = true; play.started(view, battery.bytes()); play.autosave(battery); panel.started(); }
             @Override public void onError(int code) {
                 Log.w(TAG, "LibretroDroid error " + code);
                 play.stopped();
@@ -313,6 +315,7 @@ public final class N64Activity extends ComponentActivity {
         List<Runnable> acts = new ArrayList<>();
         items.add(Lang.any(this, "Resume")); acts.add(null);
         if (loaded) play.menu(items, acts);   // save state, load state, fast forward and its speed
+        if (loaded) panel.menu(items, acts);   // 3DECKER-NX: buttons on the second screen
         items.add(padsHidden ? Lang.any(this, "Show on-screen buttons") : Lang.any(this, "Hide on-screen buttons")); acts.add(() -> showPads(padsHidden));
         items.add(Lang.any(this, "Restart game")); acts.add(() -> { if (loaded) view.reset(false); });
         items.add(Lang.any(this, "Button size and place")); acts.add(() -> { padSheet = true; if (padsHidden) showPads(true); RetroPads.sheet(this, OtherGames.N64K, () -> { RetroPads.apply(this, OtherGames.N64K, left, right); place(); }, () -> { padSheet = false; resumeAfterMenu(); }); });

@@ -1,0 +1,5 @@
+# What this game needs of an Android phone, for the launcher's readiness check (the format in dm/games/README.md "Readiness rows").
+# A status row also marks the game as supported on Android: gradle.properties' nxGames builds every such profile into the APK (dm/tools/tests/test_android_games.py).
+
+# In bring-up on Android: imported from nxnative's Mac profile, no shader tables: Prepare makes them from the dump; not yet run on 3decker-NX (the note)
+status	bring-up

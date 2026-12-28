@@ -255,6 +255,7 @@ static void *force_lookup(const char *name) {
     return NULL;
 }
 // Generic host: the list serves several games, so entries a game does not reference are only noted; with DM_FORCE_STRICT=1 it still fails loudly (for checking a mistyped list)
+void *dm_forced_symbol(const char *name) { return force_lookup(name); }   // 3DECKER-NX: hle_ro.c LookupSymbol
 static void force_check(void) {
     unsigned unused = 0; int strict = getenv("DM_FORCE_STRICT") != NULL;
     for (unsigned i = 0; i < g_nforce; i++)
@@ -959,11 +960,29 @@ static void aspect_apply_plan(module_t *m) {
     for (unsigned i=0;i<p.n;i++) if (p.row[i].off<m->text_end) plat_icache_invalidate(m->base+p.row[i].off,4);
     LOG("%s: aspect plan: %d words for the %.4f picture (restart to change)",m->name,n,shape);
 }
+// 3DECKER-NX (report 2865): code another change got to first (a game mod prepared with the game) is not the code the plan was reviewed for. Nothing of the plan was
+// written, so the game can run as it ships: its own frame rate, the start the launcher makes for Game owned (GameActivity.settingsEnv). → words restored
+static int g_fps_plan_skipped;
+int dm_fpslocker_plan_skipped(void) { return g_fps_plan_skipped; }
+static int fpslocker_skip_plan(module_t *m,struct fpw_plan *p,uint64_t original) {
+    uint32_t have=0;const struct fpw_insn *r=fpw_plan_differs(p,m->base,original,&have);
+    LOG("[RED] %s: the frame rate patch is left out: the code at %#llx is %08x, not %08x (a mod changed it?); the game starts at its own frame rate",m->name,
+        (unsigned long long)(r?r->off:0),have,r?r->expected:0);
+    g_fps_plan_skipped=1;
+    if (m->fpslocker_active) {
+        static const char *const own[][2]={{"DM_FPSLOCKER",""},{"DM_FPSLOCKER_OWNED","1"},{"DM_FPSLOCKER_INTERVAL","0"},{"DM_FPS_TARGET","0"},{"DM_FPS_LIMIT","0"},
+            {"DM_PRESENT_INTERVAL","game"},{"DM_PRESENT_HZ","60"},{"DM_VSYNC_HZ","60"},{"DM_FPS_DECOUPLE","0"},{"DM_MAIN_HANDOFF_NOTIFY","0"}};
+        for (unsigned i=0;i<sizeof own/sizeof *own;i++) setenv(own[i][0],own[i][1],1);
+    }
+    m->fpslocker_active=m->fpslocker_clock=0;
+    return fpw_plan_apply(p,m->base,original,0,0,1);   // the older frame-rate cuts of the pack back to the game's code, when those words are the known ones
+}
 static void fpslocker_apply_plan(module_t *m) {
     aspect_apply_plan(m);   // PEANUTS: aspect rows, at the same pre-seal point
     struct fpw_plan *p=m->fpslocker_plan;if (!p) return;
     uint64_t original=m->fpslocker_code_off?m->fpslocker_code_off:m->size;
     int n=fpw_plan_apply(p,m->base,original,m->fpslocker_code_off,m->fpslocker_data_off,!m->fpslocker_active);
+    if (n==-2) { n=fpslocker_skip_plan(m,p,original);if (n<0) n=0; }
     if (n<0) die("FPSLocker plan for %s failed expected-byte/bounds/branch check (%d); no code writes applied",m->build_id,n);
     for (unsigned i=0;i<p->n;i++) {
         struct fpw_insn *row=&p->row[i];
@@ -1181,8 +1200,13 @@ void load_modules(const char *dir, const char **names, int n) {
 __attribute__((weak)) void svc_hook_views_check(void) {}
 // Plays the role of rtld's InitModules (rtld+0x830): call each module's DT_INIT in forward order of the load list.
 // The timing is decided by nn::init::Start: after nninitStartup and _init_libc2, before nnMain (the 4th argument callback of Start).
+// 3DECKER-NX: DM_INIT_ORDER_REVERSE=1 (off by default, a profile's option) goes from sdk to main, for a main whose constructors use the SDK's std::cout before the SDK made it
+// (LUNARiA). From igawa6/peanuts-native pull request 2851 (CerberusRev, GPL-3.0-or-later)
 void run_module_inits(void) {
-    for (int i = 0; i < g_nmod; i++) {
+    const char *rev = getenv("DM_INIT_ORDER_REVERSE"); int back = rev && *rev == '1';
+    if (back) LOG("module constructors run from sdk to main (DM_INIT_ORDER_REVERSE=1)");
+    for (int k = 0; k < g_nmod; k++) {
+        int i = back ? g_nmod - 1 - k : k;
         module_t *m = &g_mod[i];
         // PEANUTS begin: DM_MOD_INIT_ARRAY=1 (a test switch, off by default): a module without DT_INIT that has an init_array (a mod's own module built with
         // devkitA64, such as Luminescent Platinum's subsdk1: 5 entries, static constructors) gets its entries called here in order. rtld calls DT_INIT only,

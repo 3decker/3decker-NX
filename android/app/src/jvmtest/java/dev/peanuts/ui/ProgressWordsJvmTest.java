@@ -6,7 +6,7 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 
-/** 3DECKER-NX: ProgressWords with the app's own tables (args: es.tsv, pt.tsv), run by dm/tools/tests/test_android_usability.py: no English word may be left */
+/** 3DECKER-NX: ProgressWords with the app's own tables (args: es.tsv, pt.tsv, id.tsv), run by dm/tools/tests/test_android_usability.py: no English word may be left */
 public final class ProgressWordsJvmTest {
     private static final String[] STEPS = {"Checking the game files", "Converting the game's code", "Finding the shaders", "Making shaders for this phone", "Finishing up"};
     private static final String[] TAILS = {": 1,203 of 1,890 files", ": 12,345 of 22,852", ": 7", ": 1,203 of 1,890 files, 45 % of a large file", ": 178,174 of 178,359 files, still reading slow files (7 min)", ": 45 % of a large file", ", 40 %",
@@ -28,10 +28,12 @@ public final class ProgressWordsJvmTest {
                 for (String v : n) if (e != null) e = e.replaceFirst("\\{\\}", v);
                 return e;
             };
+            boolean indonesian = file.endsWith("id.tsv");   // "file" is the Indonesian word too, and "of" is "dari" there
+            String english = "(?s).*\\b(of|step|" + (indonesian ? "files" : "files?") + "|large|still|reading|slow|working|news|for|the|left|about|under)\\b.*";
             for (String s : STEPS) for (String t : TAILS) {
                 String e = ProgressWords.text(s + t, known);
                 if (e == null) throw new AssertionError("not translated: " + s + t);
-                if (e.matches("(?s).*\\b(of|step|files?|large|still|reading|slow|working|news|for|the|left|about|under)\\b.*") || !e.startsWith(m.get(s))) throw new AssertionError("English left: " + e);
+                if (e.matches(english) || !e.startsWith(m.get(s))) throw new AssertionError("English left: " + e);
                 for (String num : t.replace(",", "").split("[^0-9]+")) if (!e.replace(",", "").contains(num)) throw new AssertionError("a number lost: " + e);
             }
             for (String s : new String[] {"37 %, 21,548 shaders left, about 35 min left, 70 kept from before", "37 %, 21,548 shaders to make", "37 %, 1,000 of 21,548 shaders", "37 %, shaders are up to date"}) {
@@ -40,7 +42,7 @@ public final class ProgressWordsJvmTest {
             }
             // not such a line, or a step the table does not know: left to the other rules
             for (String s : new String[] {"Mario waits.", "Some new step: 3 of 4", "Finding the shaders", "40 %"}) if (ProgressWords.text(s, known) != null) throw new AssertionError(s);
-            if (!ProgressWords.text("making shaders for this phone: 3 of 4", known).matches("[a-z].*3 de 4")) throw new AssertionError("lower case");
+            if (!ProgressWords.text("making shaders for this phone: 3 of 4", known).matches(indonesian ? "[a-z].*3 dari 4" : "[a-z].*3 de 4")) throw new AssertionError("lower case");
         }
         System.out.println("ok");
     }

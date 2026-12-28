@@ -4,6 +4,11 @@ On a Samsung Galaxy Z Fold 6 (Adreno 750, Snapdragon 8 Gen 3, Android 17), with 
 
 | Game | Console | Driver | What was tested | App |
 |---|---|---|---|---|
+| Super Mario Odyssey, Super Mario Bros. Wonder, New Super Mario Bros. U Deluxe, Breath of the Wild, Donkey Kong Country Returns HD, Captain Toad, Mario Kart 8 Deluxe | Switch | as each game is set | Their first screens at 60 fps, no error; Odyssey also with every picture touch-up on, with test builds of 1.9.3 | 1.9.3 |
+| Mario Kart World | Switch 2 | as the app picks | The title screen at 36 to 40 fps, no crash, with test builds of 1.9.3 | 1.9.3 |
+| Two free homemade games (Extreme Tux Racer, PSPixel Dungeon) | PSP | PPSSPP | 60 fps, one of them in a race and at 4x; a save state in each, one loaded again after closing the app, with test builds of 1.9.3 | 1.9.3 |
+| Super Mario 64 DS | Nintendo DS | melonDS | The title screens at 60 fps, a state continued, with test builds of 1.9.3 | 1.9.3 |
+| SUPER MARIO 3D LAND | 3DS | Azahar | The title screen; a state saved with 1.9.2 loaded, with test builds of 1.9.3 | 1.9.3 |
 | Super Mario Odyssey, Super Mario Bros. Wonder, New Super Mario Bros. U Deluxe | Switch | as each game is set | Their first screens at 60 fps, no error, with test builds of 1.9.2 | 1.9.2 |
 | Paper Mario: The Thousand-Year Door, Rayman Legends: Definitive Edition, Super Mario Maker 2 | Switch | as each game is set | A save state made on the title screen, loaded, and loaded again after closing the game, with test builds of 1.9.2 | 1.9.2 |
 | Mario Kart World | Switch 2 | as the app picks | The title screen at about 48 fps with a simulated second screen, no crash, with a test build of 1.9.2 | 1.9.2 |

@@ -101,6 +101,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../
 from profile_guess import glsl_sources
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import uepak
 import saber_sdc   # 3DECKER-NX: Saber Interactive's .sdc shader caches in .pak ZIP archives (zip_jobs, zip_shaders)
+import cry_cpck   # 3DECKER-NX: CryEngine's shader cache files in .pak ZIP archives (scan_blob)
 import shader_readers   # the archive and container readers scan_file_in tries by magic (ssr_<name>.py beside this file)
 GAME = _game.load()   # the current game profile (DM_GAME, required): source group rules and the table header note
 # shader_groups is optional: without it every source is in the group "other" (group()). A profile of a game that draws through the Vulkan or OpenGL layer has none
@@ -1757,7 +1758,7 @@ def viper_zip_member(z, info):
 def zip_local_name(z, info):
     """Return the alternate local name only when separators are the sole discrepancy."""
     name = info.orig_filename
-    if info.flag_bits or info.compress_type not in (0, 8) or not name.isascii():
+    if info.flag_bits & ~0x806 or info.compress_type not in (0, 8) or not name.isascii():
         return None
     z.fp.seek(info.header_offset)
     header = z.fp.read(30)
@@ -1779,6 +1780,7 @@ def zip_member(z, name):
     """A zip member's data: zipfile's, or viper_zip_member's for a member the directory calls stored at another size than its file size (Star Fox)"""
     info = z.getinfo(name)
     if info.compress_type == 0 and info.compress_size != info.file_size: return viper_zip_member(z, info)
+    if info.compress_type == 8 and info.compress_size == info.file_size == 0: return b''   # 3DECKER-NX: CryEngine's empty placeholders, called Deflate with no stream (Crysis Remastered)
     # PEANUTS begin: retry with the verified local name; zipfile still checks overlap and CRC.
     import zipfile
     try:
@@ -3183,6 +3185,9 @@ def raw_shaders(d, label, known=(), claimed=()):   # 3DECKER-NX: claimed (shader
         if not chosen and not found: found = flush_code(d, label, c, nctl, n, ctl)   # PEANUTS(upstream-candidate): neither neighbour passes (flush_code)
         if not chosen and len(found) != 1: found = []   # both neighbours pass the checks, so which one the control section owns stays unknown
         for st, code, k in found: out.append((f'{label}#RAW@{c:#x}', st, ctl, code)); taken += [(c, c + nctl), (k, k + n)]; why = None
+        # 3DECKER-NX: only for a profile that ships no shader_map.tsv: a shader more would no longer be the list the other profiles were made with
+        if why and c not in code_of and not os.path.isfile(GAME.table('shader_map.tsv')) and (copied := referenced_shader_copy(d, ctl, built.get(c, ()))):
+            out.append((f'{label}#RAW@{c:#x}', *copied)); taken.append((c, c + nctl)); why = None
         if why: print(f'[RED] {label} control section @{c:#x}: {why}; left out', flush=True)
     for c in raws:
         nctl, n = struct.unpack_from('<I', d, c + 0x20)[0], struct.unpack_from('<I', d, c + 0x704)[0]
@@ -3198,6 +3203,53 @@ def raw_shaders(d, label, known=(), claimed=()):   # 3DECKER-NX: claimed (shader
         st, code, k = found[0]
         out.append((f'{label}#RAW@{c:#x}', st, ctl, code)); taken += [(c, c + nctl), (k, k + n)]
     return nx + out   # PEANUTS(upstream-candidate): nx
+
+def referenced_shader_copy(d, ctl, uses):
+    """3DECKER-NX: from seedds/nxnative e37235323 (seedds, MIT), for Chrono Cross (0100AC20128AC001's one pixel shader, main+0x35e160). Source-bearing NVN control sections can be stored separately from the code copied into the program pool.
+    Look near a reference to the control for ADRP/ADD of a headed shader of the assembly's stage.
+    The build must pass that address as x1 and the exact code length as w2 to a direct call in the same straight-line sequence.
+    Leave multiple possible sources unresolved.
+    """
+    if len(ctl) < 0x760: return None
+    source = struct.unpack_from('<I', ctl, 0x14)[0]
+    stage = {b'!!NVvp5.0': 'vs', b'!!NVfp5.0': 'ps'}.get(ctl[source:source + 9])
+    if not stage: return None
+    size = struct.unpack_from('<I', ctl, 0x704)[0]
+    if not 0 < size <= 0xffff: return None
+
+    def branches(ins):
+        return (ins & 0x7c000000 == 0x14000000                       # B / BL
+                or ins & 0xfe000000 == 0xd6000000                   # BR / BLR / RET and authenticated forms
+                or ins & 0xff000010 == 0x54000000                   # B.cond
+                or ins & 0x7e000000 in (0x34000000, 0x36000000))    # CBZ / CBNZ / TBZ / TBNZ
+
+    candidates = set()
+    for use in uses:
+        for pc in range(max(0, use - 0x34), min(len(d) - 8, use + 0x34), 4):
+            page, add = struct.unpack_from('<II', d, pc)
+            # ADRP x1 followed by ADD x1, x1, #offset (the copy source).
+            if page & 0x9f00001f != 0x90000001 or add & 0xffc003ff != 0x91000021: continue
+            delta = (page >> 5 & 0x7ffff) << 2 | page >> 29 & 3
+            if delta & 0x100000: delta -= 0x200000
+            addr = (pc & ~0xfff) + (delta << 12) + (add >> 10 & 0xfff)
+            if addr < 0 or d[addr:addr + 4] != GFX_MAGIC: continue
+            code = d[addr:addr + size]
+            if sph_stage(code) != stage or check('referenced shader', stage, ctl, code): continue
+            length = False
+            for at in range(pc + 8, min(len(d) - 3, pc + 0x20), 4):
+                ins = struct.unpack_from('<I', d, at)[0]
+                if ins >> 26 == 0x25:  # BL with source and length still in the argument registers
+                    lo, hi = sorted((use, at))
+                    if length and not any(branches(word) for word, in struct.iter_unpack('<I', d[lo + 4:hi])): candidates.add(addr)
+                    break
+                if ins == (0x52800002 | size << 5): length = True   # MOV w2, #size
+                elif ins & 0xffe0ffe0 == 0xaa0003e0 and (ins & 31) not in (1, 2): continue   # MOV Xd, Xn leaves the source and length intact
+                elif ins & 0xffc003e0 == 0xf90003e0: continue   # STR Xt, [sp, #offset]
+                elif ins & 31 > 2 and ins & 0xff000000 in (0x91000000, 0x8b000000): continue   # unrelated ADD
+                else: break
+    if len(candidates) != 1: return None
+    k, = candidates
+    return stage, ctl, d[k:k + size]
 
 def flush_code(d, label, c, nctl, n, ctl):
     """PEANUTS(upstream-candidate): the code area that starts exactly at the control section's end (c + its length, no 16-byte alignment), for raw_shaders when neither of its
@@ -4452,12 +4504,48 @@ def lcd1_inflate(path):   # 3DECKER-NX: from nx2android (edb8b5021, MIT, Copyrig
     except zlib.error: return None
     return out if len(out) == n and z.eof else None
 
+EMZ = b'#EMZ'
+def emz_decode(d, label, limit):
+    """3DECKER-NX: the raw Deflate stream of an EMZ wrapper (Dragon Ball Xenoverse 2, inside its CPK archives): u32 decoded size at +8, u32 stream offset at +0xc; at most limit
+    bytes. From seedds/nxnative (MIT)"""
+    size, start = field(d, '<II', 8, f'{label} EMZ header')
+    if not 16 <= start < len(d): red(f'{label}: invalid EMZ stream offset {start:#x}')
+    if size > limit: red(f'{label}: the EMZ stream expands beyond the archive byte budget')
+    z = zlib.decompressobj(-15)
+    try: b = z.decompress(d[start:], size + 1)
+    except zlib.error as e: red(f'{label}: invalid EMZ Deflate stream ({e})')
+    if len(b) != size or not z.eof: red(f'{label}: the EMZ stream does not end at its declared size ({size} bytes)')
+    return b
+
+NSGZ = b'NSGZ    '
+def nsgz_shaders(d, label, limit):
+    """3DECKER-NX: Sega's Fenrir engine (Valkyria Chronicles 4): its HSPK packages and main hold NSGZ records: the 8-byte magic, a u64 length, then a gzip stream of that length with
+    one BNSH file. In an HSPK package every magic is a record; elsewhere one with no gzip stream after it is only text. At most limit bytes decoded. From seedds/nxnative (MIT)"""
+    strict, out, pos = d[:4] == b'HSPK', [], 0
+    while (pos := d.find(NSGZ, pos)) >= 0:
+        where = f'{label}#NSGZ@{pos:#x}'
+        n = struct.unpack_from('<Q', d, pos + 8)[0] if pos + 16 <= len(d) else len(d)
+        start = pos + 16
+        if n > len(d) - start or d[start:start + 3] != b'\x1f\x8b\x08':
+            if strict: red(f'{where}: not a gzip record inside the package')
+            pos += len(NSGZ); continue
+        z = zlib.decompressobj(31)
+        try: b = z.decompress(d[start:start + n], limit + 1)
+        except zlib.error as e: red(f'{where}: invalid gzip stream ({e})')
+        limit -= len(b)
+        if limit < 0: red(f'{where}: the records expand beyond the byte budget')
+        if not z.eof or z.unused_data: red(f'{where}: the gzip stream does not match its record length')
+        if b[:8] != b'BNSH\0\0\0\0' or field(b, '<I', 0x1c, where)[0] != len(b): red(f'{where}: the record is not one BNSH file')
+        out += bnsh_shaders(b, 0, where); pos = start + n
+    return out
+
 def scan_blob(d, label, out, depth=0, left=None):
     if depth > NEST: red(f'{label}: archives nested more than {NEST} deep')
     had = len(out)   # the shaders found before this blob: bigant_shaders reads it only when no reader below found one in it (the standalone SLCT scan included)
     if d[:8] == b'NNDXDHSC': out.append(nndx_shader(d, label)); return   # PEANUTS(upstream-candidate): a Level-5 single-stage object
     if d[:4] == HBH1: out.append(hbh1_shader(d, label)); return   # 3DECKER-NX: a Level-5 single-stage object, loose or inside a decoded CPK entry
     if d[:4] == b'SHN!': out.extend(shn_shaders(d, label)); return
+    if d[:4] == cry_cpck.CPCK: out.extend(cry_cpck.cpck_shaders(_SS, d, label)); return   # 3DECKER-NX
     if d[:8] == SUMO_MUX:
         members = list(sumo_members(d, label))
         if left is None: left = [NEST * sum(len(member) for _, member in members)] * 2   # as with Yaz0, count decoded bytes, not compressed bytes
@@ -4483,6 +4571,9 @@ def scan_blob(d, label, out, depth=0, left=None):
         d = yaz0(d, label)
     elif NESTED_ZSTD and left is not None and d[:4] == ZSTD_MAGIC:   # 3DECKER-NX: a zstd member (a zstd file itself comes here decoded)
         d = nested_zstd(d, label, left[1]); left[1] -= len(d)
+    elif d[:4] == EMZ:   # 3DECKER-NX
+        d = emz_decode(d, label, left[1] if left is not None else max(16 << 20, 256 * stored))
+        if left is not None: left[1] -= len(d)
     if left is None: left = [NEST * len(d)] * 2   # the file itself: what its archives' members may add up to, and what their Yaz0 may expand to
     else:
         left[0] -= stored
@@ -4520,6 +4611,7 @@ def scan_blob(d, label, out, depth=0, left=None):
         if m.start() + 0x20 > len(d): continue   # too near the end for a BNSH header
         size = struct.unpack_from('<I', d, m.start() + 0x1c)[0]
         if m.start() + size <= len(d) and d[m.start() + 0x60:m.start() + 0x64] == b'grsc': out.extend(bnsh_shaders(d, m.start(), label))
+    if NSGZ in d: out.extend(nsgz_shaders(d, label, max(16 << 20, 256 * len(d))))   # 3DECKER-NX
     if MGFX in d: out.extend(mgfx_shaders(d, label))
     if NEEDLE in d: out.extend(needle_shaders(d, label))
     if SUMO_NX in d or NVNSH in d: out.extend(sumo_shaders(d, label))
@@ -4549,7 +4641,7 @@ def pixel_input_cover(shaders):
     return cover
 
 # PEANUTS: Diablo III records contain one stage each; Big Ant's blob pairs its vertex and pixel shaders only per draw (AO Tennis 2: 178 vertex, 1,815 pixel, no pair table).
-SINGLE_STAGE = ('#GLSLC@', '#VIPER', '#UE', '#MTSPK@', '#MGFX@', '#NLG', '#PGSO', '#NNDX', '#RAW@', '#TFXO@', '#NEEDLE@', '#SNOWDROP@', '#PHYRE@', '#SUMO@', '#NVNSH@', '#D3@', '#BIGANT@', '#SHAD@', '#SDC@') + shader_readers.SINGLE_STAGE   # sources whose every shader is a program of one stage: GLSLC outputs, Unreal's shader records, MT Framework's shader package (BNSH variations, Unity programs, MSHD and SDF pair theirs);
+SINGLE_STAGE = ('#GLSLC@', '#VIPER', '#UE', '#MTSPK@', '#MGFX@', '#NLG', '#PGSO', '#NNDX', '#RAW@', '#TFXO@', '#NEEDLE@', '#SNOWDROP@', '#PHYRE@', '#SUMO@', '#NVNSH@', '#D3@', '#BIGANT@', '#SHAD@', '#SDC@', cry_cpck.TAG) + shader_readers.SINGLE_STAGE   # sources whose every shader is a program of one stage: GLSLC outputs, Unreal's shader records, MT Framework's shader package (BNSH variations, Unity programs, MSHD and SDF pair theirs);
 # Unreal Engine 3's shader caches (ue3_shaders, '#UE3@'); MonoGame's effects, whose passes may name no vertex shader and keep the one bound (Celeste: 10 of its 13 effects draw through SpriteBatch's vertex shader, which is in main); Next Level Games'
 # archives (Luigi's Mansion 3 makes 5,317 programs of one stage each at boot); PlatinumGames' shader objects (Bayonetta 3: one stage each, pg_shader); control sections loose in main
 # (Advance Wars 1+2: Re-Boot Camp's Bink shaders, raw_shaders), which no file pairs; YEBIS's effect file (tfxo_shaders); and Sumo's Ninty_NX descriptors and NVNsh records, one stage
@@ -5143,6 +5235,9 @@ def scan_whole(path, rel, head, found, trees):   # scan_file_in for a file no ar
         found += shn_shaders(d, '/' + rel)
         return rel, uniq_keys(found), var_pairs(found), trees
     if kind == 'monolith':
+        scan_blob(d, '/' + rel, found)
+        return rel, uniq_keys(found), var_pairs(found), trees
+    if d[:4] in (EMZ, cry_cpck.CPCK, b'HSPK'):   # 3DECKER-NX: loose ones; the test below sees no shader in packed bytes
         scan_blob(d, '/' + rel, found)
         return rel, uniq_keys(found), var_pairs(found), trees
     if kind == 'phyre':
@@ -6329,12 +6424,13 @@ def _scan_jobs(files, want, mains, nros, ue_archived):
     id_jobs, idcls = shader_readers.ssr_idcl.jobs(_SS, by_head)   # PEANUTS: DOOM Eternal's id Tech 7 IDCL v12 .resources archives
     fg_jobs, forges = shader_readers.ssr_forge.jobs(_SS, by_head)   # 3DECKER-NX: Ubisoft's Scimitar .forge archives (Assassin's Creed: The Rebel Collection)
     kit_j, kits = kit_jobs(files)   # 3DECKER-NX: PhyreEngine kit archives (Unravel Two): the Data.kit parts' entries by the kit! index, LZ4X compressed
+    fp_jobs, fpkas = shader_readers.ssr_falcom.jobs(_SS, files)   # 3DECKER-NX: PH3's .pka archives and the .pkg packages beside them (Trails into Reverie)
     # PEANUTS: Schedule package ranges alongside other split jobs.
-    big += pak_jobs + tr_jobs + ue_jobs + bd_jobs + arc_jobs + pz_jobs + ck_jobs + d3_jobs + ca_jobs + cr_jobs + zp_jobs + ah_jobs + fb_jobs + pd_jobs + mv_jobs + tt_jobs + t2_jobs + bl_jobs + vc_jobs + tg_jobs + id_jobs + fg_jobs + kit_j   # PEANUTS: + mv_jobs, + tt_jobs, + id_jobs
+    big += pak_jobs + tr_jobs + ue_jobs + bd_jobs + arc_jobs + pz_jobs + ck_jobs + d3_jobs + ca_jobs + cr_jobs + zp_jobs + ah_jobs + fb_jobs + pd_jobs + mv_jobs + tt_jobs + t2_jobs + bl_jobs + vc_jobs + tg_jobs + id_jobs + fg_jobs + kit_j + fp_jobs   # PEANUTS: + mv_jobs, + tt_jobs, + id_jobs
     ue_skip = ue_archived_files(files, uep) if ue_archived else set()   # PEANUTS
     if ue_skip and want is None:
         print(f'split: {len(ue_skip):,} Unreal paks and containers ({sum(os.path.getsize(p) for p in ue_skip) / 2**30:.1f} GB) are not read: their shaders are in the decoded shader code archives', flush=True)
-    files = [(p, r) for p, r in files if p not in ue_skip and not linkdata_jobs(p, r) and p not in vc2ks and p not in paks and p not in trp and p not in uep and p not in bdts and p not in arcs and p not in pkzs and p not in cpks and p not in d3s and p not in cascs and p not in cras and p not in zips and p not in arhs and p not in fbs and p not in pdats and p not in mvgls and p not in tts and p not in t2s and p not in bls and p not in tgs and p not in idcls and p not in forges and p not in kits]   # PEANUTS: and mvgls, and tts, and idcls
+    files = [(p, r) for p, r in files if p not in ue_skip and not linkdata_jobs(p, r) and p not in vc2ks and p not in paks and p not in trp and p not in uep and p not in bdts and p not in arcs and p not in pkzs and p not in cpks and p not in d3s and p not in cascs and p not in cras and p not in zips and p not in arhs and p not in fbs and p not in pdats and p not in mvgls and p not in tts and p not in t2s and p not in bls and p not in tgs and p not in idcls and p not in forges and p not in kits and p not in fpkas]   # PEANUTS: and mvgls, and tts, and idcls
     if want is not None: big, files = [j for j in big if j[1] in want], [f for f in files if f[1] in want]
     return big, rfrm_jobs(files, {p for p, h in HEADS.items() if h[:4] == RFRM})   # 3DECKER-NX: Retro Studios' large packs in ranges, in their place among the files (the tables' order)
 

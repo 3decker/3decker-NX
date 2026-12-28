@@ -26,6 +26,10 @@ int main(void) {
     // Not a level: the wrong place, another format, size or shape, more levels than are left, level 0 (the same storage: same_shape's), linear or layered textures
     CHECK(!nvn_tex_level_of(&map, &lv1, 0xC400000 + 0x1000, &k), "a texture starting inside level 1 is taken for it");
     CHECK(!nvn_tex_level_of(&map, &lv1, 0, &k), "a texture at the map's own start is taken for a level");
+    nvn_texdesc pre = map; pre.levels = map.levels - 1;
+    CHECK(nvn_tex_level_of(&map, &pre, 0, &k) && k == 0, "a shorter chain over the same storage is not found (k %u)", k);
+    CHECK(!nvn_tex_level_of(&map, &map, 0, &k), "an equal chain is taken for a shorter one");
+    CHECK(!nvn_tex_level_of(&pre, &map, 0, &k), "a longer chain is taken for a shorter one");
     nvn_texdesc other = tex(0x25, 3584, 3584, 1);
     CHECK(!nvn_tex_level_of(&map, &other, 0xC400000, &k), "a texture of another format is taken for the level");
     nvn_texdesc wide = tex(0x33, 3584, 1792, 1);
@@ -37,6 +41,12 @@ int main(void) {
     nvn_texdesc arr = map; arr.target = 4; arr.depth = 2;
     nvn_texdesc arr1 = lv1; arr1.target = 4; arr1.depth = 2;
     CHECK(!nvn_tex_level_of(&arr, &arr1, nvn_tex_level_offset(&arr, 1), &k), "a layered texture is taken for a level (its layers are not one run of storage)");
+    // 3DECKER-NX: a shorter chain at the same start (NARUTO STORM 4: BGR565 512x512, two levels and one)
+    nvn_texdesc two = tex(0x3c, 512, 512, 2), one = tex(0x3c, 512, 512, 1), half = tex(0x3c, 256, 256, 1), of = tex(0x25, 512, 512, 1);
+    CHECK(nvn_tex_prefix_of(&two, &one), "one level of a two-level texture is not found at its start");
+    CHECK(!nvn_tex_prefix_of(&one, &two) && !nvn_tex_prefix_of(&two, &two), "a longer or equal chain is taken for a shorter one");
+    CHECK(!nvn_tex_prefix_of(&two, &half) && !nvn_tex_prefix_of(&two, &of), "another size or format is taken for the same storage");
+    CHECK(!nvn_tex_prefix_of(&arr, &arr1), "a layered texture is taken for a shorter chain");
     printf("%s: %s\n", __FILE__, fails ? "FAILED" : "ok");
     return fails != 0;
 }

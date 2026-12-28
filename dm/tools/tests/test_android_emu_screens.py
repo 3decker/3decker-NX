@@ -37,6 +37,8 @@ class Wiring(unittest.TestCase):
         t = (JAVA / 'WiiUPad.java').read_text(encoding='utf-8')
         self.assertIn('EmuScreens.window(getWindow());', t)
         self.assertIn('EmuScreens.window(getWindow());', (JAVA / 'NdsSecond.java').read_text(encoding='utf-8'))
+        self.assertIn('Object n = Class.forName(INPUT).getMethod("getControllersCount")', t)   # without a GamePad the game takes no touch: the player is told
+        self.assertIn('finger.cancel(); finger = null;', t)   # a window that goes leaves no finger down
         self.assertIn('FLAG_NOT_FOCUSABLE', self.text)   # the controller stays with the game
         self.assertIn('Display d = EmuScreens.second(a);', t)
         self.assertIn('getBoolean("wiiu_pad_screen", false)', (JAVA.parents[1] / 'peanuts/PeanutsPrefs.java').read_text(encoding='utf-8'))   # off until players say it works
@@ -61,6 +63,9 @@ class Rules(unittest.TestCase):
 
     def test_ds_pictures(self):
         self.jvm('NdsTwo')
+
+    def test_gamepad_touch(self):
+        self.jvm('PadTouch')
 
 
 if __name__ == '__main__':

@@ -1,0 +1,8 @@
+games	010023301E41C000 010070E022546000 01002D4007AE0000 0100842014E72000 01004200189F4000 010029D00E740000 010026300BA4A000
+kind	gráficos
+status	en prueba
+tier	todas
+es	Los juegos que dibujan con OpenGL ya tienen dónde mostrar la imagen. Entre los que ya estaban en la lista: Fate/stay night, Fate/hollow ataraxia, Mega Man Legacy Collection, Webbed, Factorio, DOOM 3 y Slay the Spire. Usan el OpenGL del propio teléfono, sea cual sea el driver elegido, y todavía no tienen estados guardados. Falta probarlos en un teléfono.
+pt	Os jogos que desenham com OpenGL agora têm onde mostrar a imagem. Entre os que já estavam na lista: Fate/stay night, Fate/hollow ataraxia, Mega Man Legacy Collection, Webbed, Factorio, DOOM 3 e Slay the Spire. Eles usam o OpenGL do próprio celular, seja qual for o driver escolhido, e ainda não têm estados salvos. Falta testá-los em um celular.
+en	Games that draw with OpenGL now have a place to show their picture. Among those already on the list: Fate/stay night, Fate/hollow ataraxia, Mega Man Legacy Collection, Webbed, Factorio, DOOM 3 and Slay the Spire. They use the phone's own OpenGL, whatever driver is chosen, and have no save states yet. They still have to be tried on a phone.
+source	peanuts-native #995, #1204, #3147, #3148, #3154 (GPL-3.0-or-later); nxnative and nx2android nxnative folder (MIT)

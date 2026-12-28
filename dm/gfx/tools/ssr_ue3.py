@@ -1,6 +1,6 @@
 # An Unreal Engine 3 global shader cache (BMSG) or package (ue3_body, ue3_shaders: Batman: Arkham Knight; wide_body, wide_shaders: Mortal Kombat 11).
 # A reader of shader_split.py: shader_readers.py has the contract and the order
-import re, struct
+import os, re, struct
 
 MAGICS = ((0, b'BMSG'), (0, bytes.fromhex('c1832a9e')))
 JOB = None
@@ -12,7 +12,8 @@ def takes(ss, path, rel, head, args):
 
 def scan(ss, path, rel, head, args, found, trees):
     with ss.open(path, 'rb') as f: d = f.read()
-    if d[:4] == ss.UE3_TAG and (w := wide_body(ss, d, '/' + rel)) is not None: found += wide_shaders(ss, w, '/' + rel)
+    if d[:4] == ss.UE3_TAG and os.path.basename(path).startswith('UniShaderBuffer-') and path.endswith('.upk'): found += ue3_shared_cache(ss, ss.ue3_body(d, '/' + rel), path, rel)   # XCOM 2 Collection
+    elif d[:4] == ss.UE3_TAG and (w := wide_body(ss, d, '/' + rel)) is not None: found += wide_shaders(ss, w, '/' + rel)
     else: found += ss.ue3_shaders(ss.ue3_body(d, '/' + rel) if d[:4] == ss.UE3_TAG else d, '/' + rel)
     return rel, ss.uniq_keys(found), ss.var_pairs(found), trees
 
@@ -76,4 +77,55 @@ def wide_shaders(ss, d, label):
         why = ss.check(label, st, ctl, code) if st else 'no stage in the code area header'
         if why: ss.red(f'{label}: shader record at {c:#x} ({st}): {why}')
         out.append((f'{label}#UE3@{c:x}', st, ctl, code)); end = a + nk
+    return out
+
+
+# 3DECKER-NX: XCOM 2 Collection's shared NVN buffers (UniShaderBuffer-*.upk) and the caches beside them that point into them, from seedds/nxnative e37235323's shader_split.py (seedds, MIT)
+def ue3_shared_buffers(ss, d, label):
+    """UE3's UniShaderBuffer export (XCOM 2, main+0xcdf770): after the UObject fields and one word come three byte arrays, each length-prefixed, holding control, code and reflection."""
+    export, = ss.field(d, '<I', 8, label)
+    if export < 12 or b'\x10\0\0\0UniShaderBuffer\0' not in d[:export]: ss.red(f'{label}: no UniShaderBuffer export')
+    at, arrays = export + 0x30, []
+    data = memoryview(d)
+    for name in ('control', 'code', 'reflection'):
+        size, = ss.field(data, '<I', at, f'{label}: {name} array size')
+        at += 4
+        arrays.append(ss.span(data, at, size, f'{label}: {name} array'))
+        at += size
+    if at != len(d): ss.red(f'{label}: UniShaderBuffer arrays do not fill the export')
+    return arrays[0], arrays[1]
+
+
+def ue3_shared_shaders(ss, d, label, controls, codes):
+    """UNIS v1 cache records refer to the shared NVN buffers by offset (main+0xcca610). The reflection bytes and their offset are local to the record."""
+    out, seen = [], set()
+    for m in re.finditer(b'UNIS\x01\0\0\0', d):
+        off = m.start()
+        if off < 4 or off + 0x20 > len(d): continue
+        size, _, _, nk, k, nc, c, nr, r = struct.unpack_from('<9I', d, off - 4)
+        if size != 0x20 + r + nr or off + size > len(d) or k & 0xff or c & 7 or nk < 0x34 or nc < 0x760: continue
+        ref = (k, nk, c, nc)
+        if ref in seen: continue
+        seen.add(ref)
+        where = f'{label}#UE3@{off:x}'
+        ctl, code = bytes(ss.span(controls, c, nc, where)), bytes(ss.span(codes, k, nk, where))
+        st = ss.glslc_stage(ctl, code)
+        why = ss.check(where, st, ctl, code) if st else 'no shader stage in the referenced sections'
+        if why: ss.red(f'{where}: {why}')
+        out.append((where, st, ctl, code))
+    return out
+
+
+def ue3_shared_cache(ss, d, path, rel):
+    controls, codes = ue3_shared_buffers(ss, d, '/' + rel)
+    platform = os.path.basename(path).removeprefix('UniShaderBuffer-').removesuffix('.upk')
+    out = []
+    for name in (f'GlobalShaderCache-{platform}.bin', f'RefShaderCache-{platform}.upk'):
+        cache = os.path.join(os.path.dirname(path), name)
+        if not ss.os.path.isfile(cache): continue
+        label = '/' + os.path.join(os.path.dirname(rel), name).replace(os.sep, '/')
+        with ss.open(cache, 'rb') as f: data = f.read()
+        body = ss.ue3_body(data, label) if ss.ue3_package(data) else data
+        out.extend(ue3_shared_shaders(ss, body, label, controls, codes))
+    if not out: ss.red(f'/{rel}: no UNIS references in the sibling shader caches')
     return out

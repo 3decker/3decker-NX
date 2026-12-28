@@ -65,6 +65,7 @@ public final class GbaActivity extends ComponentActivity {
     private RadialGamePad left, right;
     private String path, name, saveName;
     private RetroPlay play;      // 3DECKER-NX: save states, the automatic one, fast forward
+    private RetroPanel panel;    // 3DECKER-NX: buttons on a handheld's second screen
     private RetroSave battery;   // the battery save on disk
     private volatile boolean loaded;   // the first frame was drawn: the core has the game, its save can be read and written
     private boolean menuOpen, padsHidden, byController;
@@ -95,7 +96,7 @@ public final class GbaActivity extends ComponentActivity {
         if (name == null) name = file != null ? file : OtherGames.consoleWord(padKey());
         String fileName = file != null ? file : new File(Uri.parse(path).getPath() == null ? path : Uri.parse(path).getPath()).getName();
         entry = fileName;
-        saveName = Gba.saveName(fileName);
+        saveName = Gba.saveName(psp ? PspDisc.fileName(fileName, path) : fileName);   // the disc itself opens by its real name (startDisc)
         String card = ps1 ? DiscFiles.saveName(fileName) : saveName;   // the discs of one game share their saves, not their states
         if (sega) {
             String kind = fileName.toLowerCase(java.util.Locale.ROOT).endsWith(".zip") ? Sega.kind(this, path, fileName) : DiscFiles.segaKind(fileName);
@@ -104,6 +105,7 @@ public final class GbaActivity extends ComponentActivity {
         }
         File dir = dir();
         play = new RetroPlay(this, host, padKey(), name, dir, saveName);
+        panel = new RetroPanel(this, play, host, this::menu);
         try { battery = RetroSave.open(new File(new File(dir, "saves"), card + ".srm")); }
         catch (IOException | RuntimeException e) {   // never start a game over a save that is there but cannot be read
             Log.w(TAG, "battery save not read: " + e);
@@ -495,7 +497,7 @@ public final class GbaActivity extends ComponentActivity {
                 if (ps1) view.setControllerType(0, DUALSHOCK);
                 play.started(view, battery.bytes());
                 play.autosave(battery);
-                if (nds) ndsTwo();
+                if (nds) ndsTwo(); else panel.started();
                 if (psp) pspLook.run();
             }
             @Override public void onError(int code) {
@@ -923,6 +925,7 @@ public final class GbaActivity extends ComponentActivity {
         List<Runnable> acts = new ArrayList<>();
         items.add(Lang.any(this, "Resume")); acts.add(null);
         if (loaded) play.menu(items, acts);   // save state, load state, fast forward and its speed
+        if (loaded && !nds) panel.menu(items, acts);   // 3DECKER-NX: buttons on the second screen, which the DS uses for its own
         if (nds) {   // 3DECKER-NX: the DS's two screens
             items.add(Lang.any(this, "Swap screens")); acts.add(() -> ndsScreens(!swap, side));
             if (second != null || EmuScreens.second(this) != null) {

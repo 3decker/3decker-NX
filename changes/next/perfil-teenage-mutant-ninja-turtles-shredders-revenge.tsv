@@ -1,0 +1,9 @@
+games	0100FE701475A000
+kind	nuevo
+status	en prueba
+tier	todas
+reports	2625
+es	Ya se puede preparar desde la app, con la actualización 1.0.9. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Es otra edición del juego, con su propio ID. El juego en línea no está disponible.
+pt	Já pode ser preparado pelo app, com a atualização 1.0.9. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». É outra edição do jogo, com seu próprio ID. O jogo online não está disponível.
+en	It can now be prepared in the app, with update 1.0.9. We have not tested it on a phone yet: tell us how it goes with «Report this game». This is another release of the game, with its own ID. Online play is not available.
+source	seedds/nxnative db0c6fec (MIT)

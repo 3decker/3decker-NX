@@ -1,0 +1,9 @@
+games	01000BF0152FA000
+kind	nuevo
+status	en prueba
+tier	todas
+reports	643
+es	Ya se puede preparar desde la app, con la actualización 1.1.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Con un driver Turnip iba más rápido que con el del sistema.
+pt	Já pode ser preparado pelo app, com a atualização 1.1.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Com um driver Turnip ficou mais rápido que com o do sistema.
+en	It can now be prepared in the app, with update 1.1.0. We have not tested it on a phone yet: tell us how it goes with «Report this game». A Turnip driver ran it faster than the system one.
+source	davdxpx/peanuts-kits 9ff5e0dc (GPL-3.0-only)

@@ -354,13 +354,29 @@ final class RetroPlay {
 
     /** The pause menu's lines of this class */
     void menu(List<String> items, List<Runnable> acts) {
-        boolean any = RetroState.info(auto()) != null;
-        for (int n = 1; n <= RetroState.SLOTS; n++) any |= slot(n).isFile();
-        boolean has = any;
+        boolean has = any();
         items.add(Lang.any(a, "Save state")); acts.add(() -> slots(true));
         items.add(Lang.any(a, has ? "Load state" : "Load state (none yet)")); acts.add(() -> { if (has) slots(false); });
-        items.add(fast ? Lang.any(a, "Normal speed") : Lang.format(a, "Fast forward ({}x)", Math.min(speed(), phoneMax))); acts.add(() -> fast(!fast));
+        items.add(fastWords()); acts.add(this::fastToggle);
         items.add(Lang.any(a, "Fast forward speed")); acts.add(this::speeds);
+    }
+
+    private boolean any() {
+        boolean any = RetroState.info(auto()) != null;
+        for (int n = 1; n <= RetroState.SLOTS; n++) any |= slot(n).isFile();
+        return any;
+    }
+
+    String fastWords() { return fast ? Lang.any(a, "Normal speed") : Lang.format(a, "Fast forward ({}x)", Math.min(speed(), phoneMax)); }
+
+    void fastToggle() { fast(!fast); }
+
+    /** The slots straight from the second screen's buttons (RetroPanel), over the running game: it stands still under them */
+    void openSlots(boolean save) {
+        if (view == null) return;
+        if (!save && !any()) { toast(Lang.any(a, "Load state (none yet)")); return; }
+        menuOpens();   // a save the game has finished is written first
+        slots(save);
     }
 
     private File slot(int n) { return RetroState.slot(states, name, n); }

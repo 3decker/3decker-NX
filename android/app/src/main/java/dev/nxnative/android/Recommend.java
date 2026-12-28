@@ -38,6 +38,8 @@ final class Recommend {
     /** The facts a match may read: exact keys, and prefixes. The names (gpu.name, driver.name, driver.info, driver.custom) are not among them */
     static final List<String> FACT_KEYS = Collections.unmodifiableList(Arrays.asList("gpu.vendor", "gpu.device", "driver.id", "driver.version", "vk.api"));
     static final List<String> FACT_PREFIXES = Collections.unmodifiableList(Arrays.asList("feature.", "ext.", "limit."));
+    /** 3DECKER-NX: kept too, for ApkFit.driverNeed (no recommendation row may name them): whether the check's own trial of the game's memory worked on that driver */
+    private static final List<String> DRAW_FACTS = Collections.unmodifiableList(Arrays.asList("memory.placedUsable", "memory.fdAlias"));
 
     static boolean factAllowed(String k) {
         if (FACT_KEYS.contains(k)) return true;
@@ -169,7 +171,7 @@ final class Recommend {
         Map<String, String> f = Readiness.facts(vulkan);
         if (!known(f)) return "";
         StringBuilder s = new StringBuilder();
-        for (Map.Entry<String, String> e : f.entrySet()) if (factAllowed(e.getKey())) s.append(e.getKey()).append('=').append(e.getValue()).append('\n');
+        for (Map.Entry<String, String> e : f.entrySet()) if (factAllowed(e.getKey()) || DRAW_FACTS.contains(e.getKey())) s.append(e.getKey()).append('=').append(e.getValue()).append('\n');
         return s.toString();
     }
 

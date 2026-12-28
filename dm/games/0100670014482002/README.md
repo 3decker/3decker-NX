@@ -1,0 +1,16 @@
+# Assassin’s Creed Revelations (`0100670014482002`)
+
+> **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100670014482002) (da369ef9, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: what this page says below.
+>
+> - Only the update 1.3 (`v196608`) is accepted.
+> - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
+> - `program_of 0100670014482000` left out: how the Mac packs a collection in one app: here each program has its own profile and pack.
+> - It needs the game data the store delivers as an add-on (Revelations).
+
+Program 2 of [Assassin’s Creed The Ezio Collection](../0100670014482000/README.md), update 1.3. Its own RomFS has a placeholder. Add-on `0100670014483002` supplies the `ACR/` assets. The shader split found 32,591 distinct keys with the supplied packages, including 39 DLC forge archives.
+
+The combined Mac development host mounted the add-on at index 2 and entered Story Mode. It uses NVN depth near = 0. All 378 shaders in the opening test library compiled. The test reported no shader misses or pipeline failures.
+
+## Frame rate
+
+On Apple M6, the opening cinematic presented at 29.8 fps at the original two-tick interval and 60.0 fps with the profile’s 60 fps default. Each sample lasted 10 seconds. These numbers count displayed frames during video playback. Gameplay beyond the cinematic awaits validation. [Collection frame-rate settings](../0100670014482000/README.md#frame-rate)

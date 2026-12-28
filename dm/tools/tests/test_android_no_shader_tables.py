@@ -111,7 +111,7 @@ class Pc(unittest.TestCase):
         found = sorted(t.strip() for t in games if t.strip() and (REPO / 'dm/games' / t.strip() / 'game.tsv').is_file()
                        and not (REPO / 'dm/games' / t.strip() / 'shader_map.tsv').is_file() and not guest(REPO / 'dm/games' / t.strip())
                        and pa.no_nvn_shaders(pa.game.load(t.strip())))   # the others take the dump's tables (test_android_adopt_split_tables.py)
-        self.assertEqual(found, ['010023301E41C000', '0100D71004694000', '0100D800117F4000'])   # Fate/stay night REMASTERED (GL), Minecraft, Re:ZERO
+        self.assertEqual(found, ['0100D71004694000', '0100D800117F4000'])   # Minecraft, Re:ZERO. (Fate/stay night REMASTERED draws with OpenGL, which has a window since 2026-12-28)
 
 
 if __name__ == '__main__':

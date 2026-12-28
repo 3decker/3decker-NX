@@ -1721,10 +1721,12 @@ public final class PackService extends Service {
         if (engine.simulated()) return null;
         try {
             if (!ShaderLibs.mapKeys(new File(split, "shader_map.tsv")).isEmpty() || ShaderLibs.noNvnShaders(PackNative.game(j.titleId()))) return null;
+            if (dev.peanuts.build.RuntimeShaderMap.compilesAtStart(PackNative.game(j.titleId()))) return null;   // 3DECKER-NX: glslc_outputs: the same, of a profile without tables
             if (allRuntime(j)) return null;   // every shader of the profile is a run-time capture: none in the game files before Build's capture boot (RuntimeShaders)
         } catch (IOException | RuntimeException | UnsatisfiedLinkError e) {
             return null;   // the split's map does not read: splitMatchesProfile says so
         }
+        Lack lack = lack(j, new File(split, "shader_map.tsv"));   // 3DECKER-NX: asked before the split's tables go
         try {
             Outputs.delete(split);
         } catch (IOException e) {
@@ -1734,6 +1736,12 @@ public final class PackService extends Service {
         j.stepState("split", "pending");
         String unread = splitUnread(j);   // PEANUTS: no shader because the files could not be read (the rewrite beside failed, a decoder, memory): say that, not "dump again"
         if (unread != null) return unread;
+        // 3DECKER-NX: the files the profile's shaders come from are in this dump, and none was found in them: the app's reader stopped short, not a bad copy (reports 2883, 2925)
+        if (lack != null && lack.missing > lack.absent) {
+            failure = PrepareText.noShadersReadHere(j.name(), "No shader was found, and " + (lack.missing - lack.absent) + " of the " + lack.total + " this app knows come from files that "
+                    + j.dump() + " has, the first " + (lack.file.isEmpty() ? lack.key : lack.file) + ".\nLog: " + new File(new File(j.dir(), "logs"), "split.log"));
+            return "the split read no shader of " + j.name() + " although its files are in the dump: this app did not read them, the dump is not the cause";
+        }
         failure = PrepareText.noShadersRead(j.name(), "No shader was found in " + j.dump() + ": the build would have an empty shader library. A game that draws "
                 + "through the Vulkan or OpenGL layer says \"no NVN shaders\" in its profile's shader_note (dm/games/" + j.titleId() + "/game.tsv).\nLog: "
                 + new File(new File(j.dir(), "logs"), "split.log"));

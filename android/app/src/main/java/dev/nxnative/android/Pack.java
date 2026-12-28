@@ -120,7 +120,8 @@ public final class Pack {
     /**
      * A program pack's DM_ROMFS_PROGRAM_&lt;i&gt; values for a dump folder: each romfs_program row's folder (relative to the dump, as pack_android.py writes it) when
      * it is there; for a .nup (PEANUTS: NUP.md, Programs), each row's package of this .nup when it has it with a RomFS (&lt;the .nup&gt;:&lt;selector&gt;/romfs);
-     * empty for another pack
+     * empty for another pack. 3DECKER-NX: and the other programs' newest packages of a .nup, which pack.tsv does not name: Blue Reflection Quartet's games mount
+     * program 2's RomFS. Read only by a game that asks for that index, which went without it
      */
     Map<Integer, String> romfsProgramPaths(File game) {
         Map<Integer, String> out = new LinkedHashMap<>();
@@ -133,6 +134,10 @@ public final class Pack {
                     try { r = Nup.parse(e.getValue()); } catch (IllegalArgumentException x) { continue; }
                     Nup.Pkg p = r == null || r.selector == null ? null : n.find(r.selector);
                     if (p != null && p.romfsDir != Nup.NONE) out.put(e.getKey(), Nup.spec(game, r.selector, "romfs"));
+                }
+                for (int k = 1; k < 16; k++) {   // not 0: without its row the host answers index 0 with this program's own, as before
+                    Nup.Pkg p = out.containsKey(k) ? null : n.newestOf(k);
+                    if (p != null && p.romfsDir != Nup.NONE) out.put(k, Nup.spec(game, p.selector(), "romfs"));
                 }
             } catch (IOException x) {
                 // unreadable: the host goes without them, as for a missing folder

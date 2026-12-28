@@ -33,7 +33,7 @@ class Usability(unittest.TestCase):
         self.run_jvm('GcPadMapJvmTest', 'GcPadMap')
 
     def test_which_apk(self):
-        self.run_jvm('ApkFitJvmTest', 'ApkFit')
+        self.run_jvm('ApkFitJvmTest', 'ApkFit', 'Readiness')
 
     def test_retro_buttons_look(self):
         self.run_jvm('RetroPadLookJvmTest', 'RetroPadLook')
@@ -48,7 +48,7 @@ class Usability(unittest.TestCase):
             files = [ui / 'ProgressWords.java', REPO / 'android/app/src/jvmtest/java/dev/peanuts/ui/ProgressWordsJvmTest.java']
             r = javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d, *map(str, files)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            r = javarun.run(['java', '-cp', d, 'dev.peanuts.ui.ProgressWordsJvmTest', str(i18n / 'es.tsv'), str(i18n / 'pt.tsv')], capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', d, 'dev.peanuts.ui.ProgressWordsJvmTest', str(i18n / 'es.tsv'), str(i18n / 'pt.tsv'), str(i18n / 'id.tsv')], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 

@@ -561,7 +561,7 @@ FWDV(glViewport, (GLint x, GLint y, GLsizei w, GLsizei h), (x, y, w, h))
 // glDrawRangeElements, glDispatchCompute) and inside glProgramBinary. The entry keeps the caller's two stack slots at its own sp for dm_bigstack_enter (a 9th and 10th integer
 // argument), sets FPCR 0 unless DM_VK_GUEST_FPCR=1 (vka_gl_fwd_fp), calls the function through the big host stack and puts the caller's FPCR back; x0 / d0-d3 come back untouched.
 // A function with more than two stack-passed arguments cannot come this way (fwd_wide below)
-#define NFWD 512
+#define NFWD 2048   // 3DECKER-NX: 512 before; a desktop loader asks every name it knows (peanuts-native #3154: 2,956)
 void *vka_gl_fwd[NFWD] __attribute__((visibility("hidden")));
 int vka_gl_fwd_fp __attribute__((visibility("hidden")));   // 1: the stubs set the host's FPCR around the call (set before the first stub is handed out)
 extern const char vka_gl_fwd_stubs[];   // 8 bytes a stub: mov x9, #k; b vka_gl_fwd_entry
@@ -576,7 +576,7 @@ __asm__(".text\n.p2align 2\n" PLAT_ASM_SYM(vka_gl_fwd_entry) ":\n"
         "    mrs x9, fpcr\n    cmp x9, x19\n    b.eq 2f\n    msr fpcr, x19\n"
         "2:  ldr x19, [sp, #16]\n    ldp x29, x30, [sp, #32]\n    add sp, sp, #48\n    ret\n"
         ".p2align 3\n.globl " PLAT_ASM_SYM(vka_gl_fwd_stubs) "\n" PLAT_ASM_HIDDEN " " PLAT_ASM_SYM(vka_gl_fwd_stubs) "\n" PLAT_ASM_SYM(vka_gl_fwd_stubs) ":\n"
-        ".set vka_gl_fwd_k, 0\n.rept 512\n    mov x9, #vka_gl_fwd_k\n    b " PLAT_ASM_SYM(vka_gl_fwd_entry) "\n.set vka_gl_fwd_k, vka_gl_fwd_k + 1\n.endr\n");
+        ".set vka_gl_fwd_k, 0\n.rept 2048\n    mov x9, #vka_gl_fwd_k\n    b " PLAT_ASM_SYM(vka_gl_fwd_entry) "\n.set vka_gl_fwd_k, vka_gl_fwd_k + 1\n.endr\n");
 // The OpenGL ES 3.2 functions and extensions with more than two stack-passed arguments, which the stub cannot carry (vka_glattr.h): the wrapped ones are served above, and reach
 // this only when the system lacks them; the others get a null pointer   // PEANUTS: the table moved to vka_glattr.h, its wrapped names served by WIDE
 static int fwd_wide(const char *name) { return vkg_wide_is_refused(name); }
@@ -595,7 +595,9 @@ static void *fwd_of(const char *name) {   // caller holds g_mu
 }
 
 // eglGetProcAddress: the GL names above from the host's import table, then the system's functions as they are; a name the system lacks gets a null pointer
+static void *glw_find(const char *name);   // 3DECKER-NX: vka_glwin.inc
 HOOK(eglGetProcAddress, void *, const char *name) {
+    void *own = glw_find(name); if (own) return own;   // 3DECKER-NX: a game that draws its whole frame with OpenGL
     static const hle_ent *sec; static unsigned long sz; static int asked, wrapped, plain, missing;
     if (!sec) sec = (const hle_ent *)plat_table("swhle", &sz);
     void *fn = NULL; int gl = name && name[0] == 'g' && name[1] == 'l';
@@ -609,3 +611,4 @@ HOOK(eglGetProcAddress, void *, const char *name) {
     pthread_mutex_unlock(&g_mu);
     return fn;
 }
+#include "../vk_android/vka_glwin.inc"   // 3DECKER-NX: games that draw their whole frame with OpenGL

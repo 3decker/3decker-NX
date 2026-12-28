@@ -3,10 +3,11 @@ package dev.nxnative.android;
 import android.widget.EditText;
 
 /**
- * 3DECKER-NX: "Which language should come next?", once for each installation (asked by the owner, 2026-12-25): the app speaks Spanish, English and Portuguese. It comes in a
+ * 3DECKER-NX: "Which language should come next?", once for each installation (asked by the owner, 2026-12-25): the app speaks Spanish, English, Portuguese and Indonesian. It comes in a
  * start of its own, after the team's thank-you and the tutorial's window were seen, and waits until Home is free, as they do. Only Send sends, and the window says what: the
  * language, a random number made for this only and the app's version (POST /language, tools/reports/worker/language.js); it is not published. When it cannot be sent, a later
- * start tries again with the same number.
+ * start tries again with the same number. Indonesian is in the app now: it is no longer offered, and someone who was asked before and may have answered it (the choice was
+ * not kept) is told once, on a phone that shows signs of Indonesian.
  */
 final class LanguageAsk {
     private LanguageAsk() {}
@@ -31,7 +32,7 @@ final class LanguageAsk {
         {"other", "Another language"},
     };
     private static final int TEXT_MAX = 40;
-    private static final String SEEN = "language_asked", OWED = "language_owed";
+    private static final String SEEN = "language_asked", OWED = "language_owed", TOLD_ID = "indonesian_told";
     private static final String URL = Feedback.SEND_URL.isEmpty() ? "" : Feedback.SEND_URL.replaceAll("/report$", "/language");
     private static final long WAIT_MS = 2500;   // after the thank-you's and the tutorial's waits
     private static final android.os.Handler MAIN = new android.os.Handler(android.os.Looper.getMainLooper());
@@ -50,7 +51,9 @@ final class LanguageAsk {
         waiting = null;
         if (BuildConfig.NX_TEST && new java.io.File(a.getExternalFilesDir(null), "language-again").delete()) Prefs.of(a).edit().remove(SEEN).commit();   // the test app only: the window once more
         send(a);
-        if (!due(a) || FollowUp.windowShown()) return;
+        if (FollowUp.windowShown()) return;
+        if (tellIndonesian(a)) return;
+        if (!due(a)) return;
         MAIN.postDelayed(waiting = () -> {
             waiting = null;
             if (!due(a) || FollowUp.windowShown() || FollowUp.owed() || OpinionForm.showing() || OpinionForm.busy(a) != null) return;   // again() comes back
@@ -58,17 +61,45 @@ final class LanguageAsk {
         }, WAIT_MS);
     }
 
+    /** Indonesian is among the phone's languages, or its SIM or network is Indonesian (read on the phone, never sent) */
+    private static boolean indonesianPhone(MainActivity a) {
+        android.os.LocaleList l = android.content.res.Resources.getSystem().getConfiguration().getLocales();
+        for (int i = 0; i < l.size(); i++) { String g = l.get(i).getLanguage(); if (g.equals("in") || g.equals("id")) return true; }
+        android.telephony.TelephonyManager t = a.getSystemService(android.telephony.TelephonyManager.class);
+        return t != null && ("id".equalsIgnoreCase(t.getSimCountryIso()) || "id".equalsIgnoreCase(t.getNetworkCountryIso()));
+    }
+
+    /** Once, in Indonesian whatever language shows: it can be picked now. Only for those the question was already put to, and not where Indonesian shows already */
+    private static boolean tellIndonesian(MainActivity a) {
+        if (!Prefs.of(a).getBoolean(SEEN, false) || Prefs.of(a).getBoolean(TOLD_ID, false) || "id".equals(dev.peanuts.ui.Lang.lang(a)) || !indonesianPhone(a)) return false;
+        MAIN.postDelayed(waiting = () -> {
+            waiting = null;
+            if (Prefs.of(a).getBoolean(TOLD_ID, false) || FollowUp.windowShown() || FollowUp.owed() || OpinionForm.showing() || OpinionForm.busy(a) != null) return;
+            FollowUp.windowIsShown();
+            new dev.peanuts.ui.Sheet(a)
+                    .setTitle("Sekarang ada Bahasa Indonesia!")
+                    .setMessage("3decker-NX sekarang tersedia dalam Bahasa Indonesia, terjemahan kami sendiri. Koreksi sangat diterima. Bahasa bisa diganti kapan saja di Pengaturan, Bahasa aplikasi.")
+                    .setNegativeButton("Nanti saja", null)
+                    .setPositiveButton("Pakai Bahasa Indonesia", (d, w) -> { dev.peanuts.ui.Lang.code(a, "id"); a.recreate(); })
+                    .setOnDismissListener(d -> { if (!a.isChangingConfigurations()) Prefs.of(a).edit().putBoolean(TOLD_ID, true).apply(); else FollowUp.windowGone(); })
+                    .show();
+        }, WAIT_MS);
+        return true;
+    }
+
     private static void show(MainActivity a) {
         FollowUp.windowIsShown();
-        String[] names = new String[LANGS.length];
-        for (int i = 0; i < names.length; i++) names[i] = LANGS[i][0].equals("fine") || LANGS[i][0].equals("other") ? t(a, LANGS[i][1]) : LANGS[i][1];
+        java.util.List<String[]> offered = new java.util.ArrayList<>();
+        for (String[] l : LANGS) if (!l[0].equals("id")) offered.add(l);   // the app has Indonesian now; the row stays in LANGS, which the server's list mirrors
+        String[] names = new String[offered.size()];
+        for (int i = 0; i < names.length; i++) { String[] l = offered.get(i); names[i] = l[0].equals("fine") || l[0].equals("other") ? t(a, l[1]) : l[1]; }
         int[] pick = {0};
         new dev.peanuts.ui.Sheet(a)
                 .setTitle(t(a, "Which language should come next?"))
                 .setMessage(t(a, "Choose the language you would like the app to have. Only your choice, a random number and the app's version are sent. It is anonymous, and only the team reads it."))
                 .setSingleChoiceItems(names, 0, (d, w) -> pick[0] = w)
                 .setNegativeButton("Not now", null)
-                .setPositiveButton("Send", (d, w) -> { if (LANGS[pick[0]][0].equals("other")) other(a); else answer(a, LANGS[pick[0]][0], ""); })
+                .setPositiveButton("Send", (d, w) -> { if (offered.get(pick[0])[0].equals("other")) other(a); else answer(a, offered.get(pick[0])[0], ""); })
                 .setOnDismissListener(d -> { if (!a.isChangingConfigurations()) Prefs.of(a).edit().putBoolean(SEEN, true).apply(); else FollowUp.windowGone(); })   // a fold makes the screen anew: shown again there
                 .show();
     }

@@ -46,10 +46,33 @@ class Import(unittest.TestCase):
         self.assertIn('guest_vulkan\tab12', g)   # pack_android.guest_vulkan_main takes one value
         self.assertTrue(t.empty('# rows\n\n')); self.assertFalse(t.empty('# rows\nx\t1\n'))
 
+    def test_a_game_that_draws_with_opengl(self):
+        r = dict(ROW, engine='GameMaker, OpenGL ES'); note = 'A game has no NVN shaders'
+        g = t.game_tsv(r, GAME + 'graphics\tgl\nshader_note\tA game shaders\n', 'abcdef12').splitlines()
+        self.assertEqual([l for l in g if l.startswith('shader_note')], [f'shader_note\t{note} (its GLSL shaders go through the GL layer)'])
+        self.assertFalse([l for l in g if l.startswith('graphics')]); self.assertNotIn('No shader tables', '\n'.join(g))
+        self.assertIn('OpenGL driver runs it', t.note(r, GAME, 'abcdef12')); self.assertNotIn('no shader tables', t.note(r, GAME, 'abcdef12'))
+        self.assertFalse(t.opengl(dict(ROW, engine='own, NVN and OpenGL ES'))); self.assertFalse(t.opengl(ROW))   # it has NVN shaders too
+
     def test_a_table_gets_a_row_once(self):
         s = 'x\n| Game | Title ID |\n|---|---|\n| [A](a) | `1` |\n\n| other |\n'
         out = t.table_row(s, '2', '| [B](b) | `2` |', '| Game | Title ID')
         self.assertEqual(out, s.replace('`1` |\n', '`1` |\n| [B](b) | `2` |\n')); self.assertEqual(t.table_row(out, '2', 'no', '| Game | Title ID'), out)
+
+    def test_what_this_app_does_without_is_left_out_and_said(self):
+        text = GAME + ('program_of\t0100000000000000\nshader_scan\tfull\nglslc_capture_route\t75\t18:L+R~0.35*9/3\tRacer\npso_protect_outputs\ton\ngame_env\tDM_VK_CLASSIC_RP=1 LANG=en\n'
+                       'option\tDM_VK_TU_NOLRZFC\tA\tB\nrecommend\tany\toption.DM_VK_TU_NOLRZFC=on\noption\tDM_VK_TBUF_GW_SB\tA\tB\nrecommend\tany\toption.DM_VK_TBUF_GW_SB=on\n')
+        g = t.game_tsv(dict(ROW, source='kits', name='Another name', set='glslc_outputs=2'), text, 'abcdef12').splitlines()
+        rows = [l for l in g if not l.startswith('#')]
+        self.assertFalse([l for l in rows if l.split('\t')[0] in ('program_of', 'shader_scan', 'glslc_capture_route', 'pso_protect_outputs') or 'TBUF_GW_SB' in l or 'NOLRZFC' in l])
+        for l in ('name\tAnother name', 'capture_keys\t18:L+R~0.35*9/3', 'recommend\tany\tpso_async=off', 'game_env\tLANG=en', 'recommend\tany\toption.DM_VK_TU_NO_LRZ_FC=on', 'glslc_outputs\t2'): self.assertIn(l, rows)
+        said = t.note(ROW, '\n'.join(g) + '\n', 'abcdef12')
+        self.assertIn('`program_of 0100000000000000` left out', said); self.assertIn('takes the dump\'s own', said)
+        with self.assertRaises(SystemExit): t.game_tsv(ROW, GAME + 'game_env\tDM_SOMETHING=1\n', 'abcdef12')
+
+    def test_a_launcher_card_of_nx2android(self):
+        said, unknown = t.android('name\tx\nenv\tDM_FPS_CHOICE=1\nenv\tDM_NEW_THING=1\npacing\tfixed30\n')
+        self.assertEqual(len(said), 2); self.assertEqual(unknown, ['DM_NEW_THING=1'])   # a switch nobody looked at is refused
 
     def test_every_imported_game_is_on_its_lists(self): self.assertEqual(t.problems(), [])
 

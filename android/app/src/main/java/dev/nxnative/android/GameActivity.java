@@ -447,9 +447,11 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     /** The picked driver's name when it never loaded (Readiness.pickedNotLoaded), else null */
     private volatile String driverNotLoaded;
     static final String DRIVER_NOT_LOADED = "The driver you picked ({}) did not load on this phone, so the phone's own is used. Pick another one in Settings › GPU driver.";
+    static final String FPS_PLAN_SKIPPED = "A mod in this game changes the same code as the app's frame rate patch, so the game runs at its own frame rate. To choose the frame rate, prepare the game again without that mod.";
     private void gameModeTick() {
         if (gameModeDone || controlsHost == null || SessionStats.playedMs() < 5_000) return;
         gameModeDone = true;
+        if (Native.fpsPlanSkipped()) notice(FPS_PLAN_SKIPPED, null, null);
         if (driverNotLoaded != null) notice(dev.peanuts.ui.Lang.format(this, DRIVER_NOT_LOADED, driverNotLoaded), null, null);
         else if (SessionStats.driverChanged()) notice("Another GPU driver than last time: it prepares this game's shaders again, so the first minutes may stutter. It gets smoother as you play.", null, null);
         if (android.os.Build.VERSION.SDK_INT < 31) return;
@@ -889,6 +891,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         // DM_VK_TU_LATE_PREAMBLE=1 (a game option) is IR3_SHADER_DEBUG=noearlypreamble, for the same reason. A line of the player's own wins too. 3DECKER-NX: both
         // on make one line with both flags (it was two lines, and only the last counted)
         envFlags(env, "IR3_SHADER_DEBUG", "DM_VK_IR3_NOPREAMBLE=1", "nopreamble", "DM_VK_TU_LATE_PREAMBLE=1", "noearlypreamble");
+        // 3DECKER-NX: DM_VK_BEZEL_SSBO_FAST=1 (Endless Ocean Luminous's option, which can only say 1) is these two at 0: its lobby binds storage buffers of a whole pool
+        // each draw, and following their writes took it to 3 fps. From Veierae's Peanuts Native fork, 5f658428d, GPL-3.0-or-later
+        if (env.contains("DM_VK_BEZEL_SSBO_FAST=1")) { env.add("DM_VK_SB_GW=0"); env.add("DM_VK_SB_UNBOUNDED=0"); }
         // PEANUTS: DM_VK_BAR_SPLIT=1 (a game option; an option can only say 1) is DM_VK_BAR_KEEP=0: the replay ends the draw pass at every game barrier. A DM_VK_BAR_KEEP
         // line of env.txt or the game's settings comes later and wins
         if (env.contains("DM_VK_BAR_SPLIT=1")) env.add("DM_VK_BAR_KEEP=0");
@@ -1113,6 +1118,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             // 3DECKER-NX: Android 12 (API 31/32) with the standard APK: the app runs there, Switch games need the Legacy APK (or Mali's), whatever else is missing
             String apk = Readiness.failed(fails, "android.sdk") ? ApkFit.forOldAndroid(BuildConfig.NX_FLAVOR, Build.VERSION.SDK_INT, Readiness.maliApkFits(f)) : null;
             if (apk != null) { apkDialog(apk, details(fails, warns, gpu), report); return; }
+            // 3DECKER-NX: the phone's own driver cannot draw with this APK, whatever is tried: what to do in plain words, the missing items under Details (reports 2878, 2867, 2816)
+            String need = Readiness.failed(fails, "vk.api") || Readiness.failed(fails, "ext.VK_EXT_map_memory_placed") || Readiness.failed(fails, "feature.memoryMapPlaced")
+                    ? ApkFit.driverNeed(BuildConfig.NX_FLAVOR, f) : null;
+            if (need != null && GpuDriver.selected(this, id) == null) { driverDialog(need, f, details(fails, warns, gpu), report); return; }
             StringBuilder m = new StringBuilder("Missing: ");
             for (Readiness.Check c : fails) m.append(c.title).append(", ");
             m.setLength(m.length() - 2);
@@ -1209,14 +1218,33 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                 .setPositiveButton(dev.peanuts.ui.Lang.any(this, "Open the release page"), null)
                 .setNegativeButton("Try anyway", (x, w) -> { triedAnyway = true; start(); })
                 .setNeutralButton("Back", (x, w) -> end()).create();
-        d.setOnShowListener(x -> d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            String page = UpdateCheck.latestPage();
-            try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(page))); }
-            catch (android.content.ActivityNotFoundException e) { dev.peanuts.ui.Toasts.makeText(this, "No app can open " + page, Toast.LENGTH_LONG).show(); return; }
-            d.dismiss();
-            end();
-        }));
+        d.setOnShowListener(x -> d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> releasePage(d)));
         d.show();
+    }
+
+    /** 3DECKER-NX: the start-up notice when the phone's own GPU driver cannot draw a Switch game with this APK (ApkFit.driverNeed): why, what to do, and Try anyway second */
+    private void driverDialog(String need, Map<String, String> f, String details, String report) {
+        dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(this);
+        box.text(dev.peanuts.ui.Lang.format(this, ApkFit.driverWhy(BuildConfig.NX_FLAVOR, f), ApkFit.vulkan(f)));
+        box.text(dev.peanuts.ui.Lang.any(this, ApkFit.driverDo(need)));
+        box.group(Ui.button(this, "Details", Ui.Kind.QUIET, v -> readinessDetails(details, report)));
+        boolean apk = ApkFit.otherApk(need);
+        AlertDialog.Builder b = new dev.peanuts.ui.Sheet(this).setTitle(dev.peanuts.ui.Lang.any(this, ApkFit.prepareTitle(need))).setCancelable(false).setView(box)
+                .setPositiveButton(apk ? dev.peanuts.ui.Lang.any(this, "Open the release page") : "Back", apk ? null : (x, w) -> end())
+                .setNegativeButton("Try anyway", (x, w) -> { triedAnyway = true; start(); });
+        if (apk) b.setNeutralButton("Back", (x, w) -> end());
+        AlertDialog d = b.create();
+        if (apk) d.setOnShowListener(x -> d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> releasePage(d)));
+        d.show();
+    }
+
+    /** The release page opens and this start ends; without a browser the notice stays */
+    private void releasePage(AlertDialog d) {
+        String page = UpdateCheck.latestPage();
+        try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(page))); }
+        catch (android.content.ActivityNotFoundException e) { dev.peanuts.ui.Toasts.makeText(this, "No app can open " + page, Toast.LENGTH_LONG).show(); return; }
+        d.dismiss();
+        end();
     }
     private void noteOwnRate() {
         try {
@@ -2481,6 +2509,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         InputDevice d = InputDevice.getDevice(id);
         if (order != null && gamepadLike(d)) order.connected(pad(d));
         deviceAxes.remove(id);
+        if (padMotion != null) padMotion.added(id);   // 3DECKER-NX: a controller's sensors on a device of their own
     }
     @Override public void onInputDeviceRemoved(int id) {
         Native.deviceRemoved(id); deviceAxes.remove(id);

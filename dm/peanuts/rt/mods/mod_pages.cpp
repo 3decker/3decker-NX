@@ -316,8 +316,8 @@ bool ModRuntime::DrivePageTransition(const StateSnapshot& snapshot, u64 sig, u32
         //    CPU frame (or the previous target, when a transition is interrupted); otherwise
         //    (GPU path, HUD-only canvas) it is drawn once on the CPU.
         const bool reuse =
-            page_anim.active || (canvas_page == req.from && !canvas_hud &&
-                                 canvas.Width() == target_w && canvas.Height() == target_h);
+            (page_anim.active || (canvas_page == req.from && !canvas_hud)) &&
+            canvas.Width() == target_w && canvas.Height() == target_h; // PNRT: Eden Duo a58fadaa8a (runtime 27): a canvas resized in the same tick is blank
         if (!reuse) {
             RenderPageTo(pages[req.from], snapshot, nullptr, nullptr, nullptr, nullptr);
         }

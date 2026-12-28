@@ -214,8 +214,9 @@ static uint64_t level_end(const nvn_texdesc *d, unsigned lv) {   // where level 
     nvn_texlayout L; nvn_tex_layout(d, &L); return L.layer_size;
 }
 int nvn_tex_level_of(const nvn_texdesc *p, const nvn_texdesc *c, uint64_t off, unsigned *k) {
-    if (!off || !level_run(p) || !level_run(c) || p->format != c->format) return 0;
-    unsigned pn = p->levels ? p->levels : 1, cn = c->levels ? c->levels : 1, kk = 1;
+    if (!level_run(p) || !level_run(c) || p->format != c->format) return 0;
+    unsigned pn = p->levels ? p->levels : 1, cn = c->levels ? c->levels : 1, kk = off ? 1 : 0;
+    if (!off && cn >= pn) return 0;   // 3DECKER-NX: k = 0 is a shorter chain over the same storage (peanuts-native #3575, GPL-3.0); equal chains are the same shape, not this
     while (kk < pn && nvn_tex_level_offset(p, kk) < off) kk++;
     if (kk >= pn || nvn_tex_level_offset(p, kk) != off || kk + cn > pn) return 0;
     for (unsigned j = 0; j < cn; j++) {
@@ -227,6 +228,16 @@ int nvn_tex_level_of(const nvn_texdesc *p, const nvn_texdesc *c, uint64_t off, u
         if (ph != ch || pd != cd || nvn_tex_level_gobs(p, pl) != nvn_tex_level_gobs(c, j)) return 0;
     }
     *k = kk; return 1;
+}
+int nvn_tex_prefix_of(const nvn_texdesc *p, const nvn_texdesc *c) {   // 3DECKER-NX
+    unsigned pn = p->levels ? p->levels : 1, cn = c->levels ? c->levels : 1;
+    if (!level_run(p) || !level_run(c) || p->format != c->format || p->width != c->width || p->height != c->height || cn >= pn) return 0;
+    for (unsigned j = 0; j < cn; j++) {
+        unsigned ph, pd, ch, cd;
+        nvn_tex_level_tiles(p, j, &ph, &pd); nvn_tex_level_tiles(c, j, &ch, &cd);
+        if (nvn_tex_level_offset(p, j) != nvn_tex_level_offset(c, j) || ph != ch || pd != cd || nvn_tex_level_gobs(p, j) != nvn_tex_level_gobs(c, j)) return 0;
+    }
+    return 1;
 }
 uint64_t nvn_tex_parent_off(const nvn_texdesc *c, unsigned k) {
     if (!k || k > 15 || !level_run(c) || (uint64_t)c->width << k > 65536 || (uint64_t)c->height << k > 65536) return 0;

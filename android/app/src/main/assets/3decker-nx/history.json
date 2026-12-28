@@ -1,8 +1,12 @@
 {
  "versions": [
   {
-   "version": "1.9.3",
+   "version": "1.9.4",
    "date": "-"
+  },
+  {
+   "version": "1.9.3",
+   "date": "2026-12-28"
   },
   {
    "version": "1.9.2",
@@ -310,6 +314,10 @@
    "console": "Switch 1",
    "name": "NAMCO MUSEUM"
   },
+  "010003402954C000": {
+   "console": "Switch 1",
+   "name": "GRIME II"
+  },
   "010003F003A34000": {
    "console": "Switch 1",
    "name": "Pokémon: Let's Go, Pikachu!"
@@ -325,6 +333,10 @@
   "010006E0230AC000": {
    "console": "Switch 1",
    "name": "Tales of Eternia Remastered"
+  },
+  "01000750246F0000": {
+   "console": "Switch 1",
+   "name": "Shrek 2 Remastered"
   },
   "010007B010FCC000": {
    "console": "Switch 1",
@@ -366,6 +378,10 @@
    "console": "Switch 1",
    "name": "MIO: Memories in Orbit"
   },
+  "01000A10041EA000": {
+   "console": "Switch 1",
+   "name": "The Elder Scrolls V: Skyrim"
+  },
   "01000AA018F24000": {
    "console": "Switch 1",
    "name": "SANABI"
@@ -385,6 +401,10 @@
   "01000BA01D500000": {
    "console": "Switch 1",
    "name": "Touhou Mystia's Izakaya"
+  },
+  "01000BF0152FA000": {
+   "console": "Switch 1",
+   "name": "Zombie Army 4: Dead War"
   },
   "01000C0029156000": {
    "console": "Switch 1",
@@ -409,6 +429,10 @@
   "01000EE010B40000": {
    "console": "Switch 1",
    "name": "Piczle Cross Adventure"
+  },
+  "01000EF0185BE000": {
+   "console": "Switch 1",
+   "name": "Sophstar"
   },
   "01000F1021FB0000": {
    "console": "Switch 1",
@@ -462,6 +486,10 @@
    "console": "Switch 1",
    "name": "OCTOPATH TRAVELER 0 (Asian version)"
   },
+  "010013401ABDC000": {
+   "console": "Switch 1",
+   "name": "The Cosmic Wheel Sisterhood"
+  },
   "010013C00E930000": {
    "console": "Switch 1",
    "name": "Hollow Knight: Silksong"
@@ -514,6 +542,14 @@
    "console": "Switch 1",
    "name": "Bridge Constructor Portal"
   },
+  "0100170008728000": {
+   "console": "Switch 1",
+   "name": "ACA NEOGEO THE KING OF FIGHTERS '97"
+  },
+  "010017A0128C4000": {
+   "console": "Switch 1",
+   "name": "JoJo's Bizarre Adventure: All-Star Battle R"
+  },
   "010018100CD46000": {
    "console": "Switch 1",
    "name": "Resident Evil 5"
@@ -546,6 +582,10 @@
    "console": "Switch 1",
    "name": "Mario Strikers: Battle League"
   },
+  "01001950137D8000": {
+   "console": "Switch 1",
+   "name": "The Hong Kong Massacre"
+  },
   "010019801C616000": {
    "console": "Switch 1",
    "name": "My Nonogram Waifu: Forbidden Love"
@@ -566,6 +606,10 @@
    "console": "Switch 1",
    "name": "Piczle Puzzle & Watch Collection"
   },
+  "01001A5014220000": {
+   "console": "Switch 1",
+   "name": "Atelier Lydie & Suelle: The Alchemists and the Mysterious Paintings DX"
+  },
   "01001AB0140F2000": {
    "console": "Switch 1",
    "name": "Danganronpa V3: Killing Harmony Anniversary Edition (Asian release)"
@@ -585,6 +629,10 @@
   "01001BE01908C000": {
    "console": "Switch 1",
    "name": "HOT WHEELS UNLEASHED 2 - Turbocharged"
+  },
+  "01001BE027AC2000": {
+   "console": "Switch 1",
+   "name": "Flight Simulator 2026"
   },
   "01001C500E72E000": {
    "console": "Switch 1",
@@ -618,6 +666,10 @@
    "console": "Switch 1",
    "name": "Capcom Arcade Stadium"
   },
+  "01001E30126A0000": {
+   "console": "Switch 1",
+   "name": "MELTY BLOOD: TYPE LUMINA"
+  },
   "01001E9023920000": {
    "console": "Switch 1",
    "name": "Trails in the Sky 1st Chapter (Asia)"
@@ -633,6 +685,10 @@
   "0100204021538000": {
    "console": "Switch 1",
    "name": "King of Tokyo"
+  },
+  "010020901D47E000": {
+   "console": "Switch 1",
+   "name": "LUNARiA -Virtualized Moonchild-"
   },
   "010020D01AD24000": {
    "console": "Switch 1",
@@ -737,6 +793,10 @@
   "010029600CD44000": {
    "console": "Switch 1",
    "name": "Piczle Colors"
+  },
+  "010029600D56A000": {
+   "console": "Switch 1",
+   "name": "Katana ZERO"
   },
   "010029A0250DE000": {
    "console": "Switch 1",
@@ -934,9 +994,17 @@
    "console": "Switch 1",
    "name": "DRAGON BALL: Sparking! ZERO"
   },
+  "0100361007268000": {
+   "console": "Switch 1",
+   "name": "MotoGP™18"
+  },
   "01003620068EA000": {
    "console": "Switch 1",
    "name": "Hand of Fate 2"
+  },
+  "0100366013DA8000": {
+   "console": "Switch 1",
+   "name": "Gas Guzzlers Extreme"
   },
   "0100367012A7E000": {
    "console": "Switch 1",
@@ -957,6 +1025,10 @@
   "0100371013B3E000": {
    "console": "Switch 1",
    "name": "Shadowrun Returns"
+  },
+  "010037C022390000": {
+   "console": "Switch 1",
+   "name": "Hitman: Absolution"
   },
   "010038600B27E000": {
    "console": "Switch 1",
@@ -1014,6 +1086,10 @@
    "console": "Switch 1",
    "name": "Shin Megami Tensei III Nocturne HD Remaster"
   },
+  "01003B200B372000": {
+   "console": "Switch 1",
+   "name": "Hyper Light Drifter - Special Edition"
+  },
   "01003B4015BE4000": {
    "console": "Switch 1",
    "name": "The Sokoban"
@@ -1021,6 +1097,10 @@
   "01003B7023A12000": {
    "console": "Switch 1",
    "name": "Atelier Ryza: Ever Darkness & the Secret Hideout DX (Asia)"
+  },
+  "01003B90136DA000": {
+   "console": "Switch 1",
+   "name": "Shadowverse: Champion's Battle"
   },
   "01003CE018AF6000": {
    "console": "Switch 1",
@@ -1046,6 +1126,10 @@
    "console": "Switch 1",
    "name": "Outer Wilds"
   },
+  "01003DD00D658000": {
+   "console": "Switch 1",
+   "name": "Bulletstorm: Duke of Switch Edition"
+  },
   "01003DE00C95E000": {
    "console": "Switch 1",
    "name": "Mary Skelter 2"
@@ -1070,6 +1154,10 @@
    "console": "Switch 1",
    "name": "Piczle Cross: Story of Seasons"
   },
+  "01003F800CF5C000": {
+   "console": "Switch 1",
+   "name": "NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO"
+  },
   "01003FC01670C000": {
    "console": "Switch 1",
    "name": "13 Sentinels: Aegis Rim"
@@ -1089,6 +1177,10 @@
   "010040801A4C8000": {
    "console": "Switch 1",
    "name": "Blasphemous 2"
+  },
+  "010040A01407E000": {
+   "console": "Switch 1",
+   "name": "The Smurfs Mission Vileaf"
   },
   "010040C01D248000": {
    "console": "Switch 1",
@@ -1182,6 +1274,14 @@
    "console": "Switch 1",
    "name": "AO Tennis 2"
   },
+  "010047E01EA24000": {
+   "console": "Switch 1",
+   "name": "Star Overdrive"
+  },
+  "010048200AFC2000": {
+   "console": "Switch 1",
+   "name": "ACA NEOGEO THE KING OF FIGHTERS 2001"
+  },
   "010048701995E000": {
    "console": "Switch 1",
    "name": "Luigi's Mansion 2 HD"
@@ -1257,6 +1357,10 @@
   "01004BD017080000": {
    "console": "Switch 1",
    "name": "Suikoden I&II HD Remaster"
+  },
+  "01004C000AFDC000": {
+   "console": "Switch 1",
+   "name": "ACA NEOGEO METAL SLUG 5"
   },
   "01004C602018A000": {
    "console": "Switch 1",
@@ -1398,6 +1502,18 @@
    "console": "Switch 1",
    "name": "Into The Breach"
   },
+  "0100582010AE0000": {
+   "console": "Switch 1",
+   "name": "Crysis 2 Remastered"
+  },
+  "0100583001DCA000": {
+   "console": "Switch 1",
+   "name": "ACA NEOGEO THE KING OF FIGHTERS '99"
+  },
+  "0100584014660000": {
+   "console": "Switch 1",
+   "name": "Mecha Ritz: Steel Rondo"
+  },
   "0100599012F08000": {
    "console": "Switch 1",
    "name": "Steven Universe: Unleash the Light"
@@ -1422,6 +1538,10 @@
    "console": "Switch 1",
    "name": "LEGO® Voyagers"
   },
+  "01005C600AC68000": {
+   "console": "Switch 1",
+   "name": "Valkyria Chronicles 4"
+  },
   "01005CA01580E000": {
    "console": "Switch 1",
    "name": "Persona 5 Royal"
@@ -1441,6 +1561,10 @@
   "01005E8013CD8000": {
    "console": "Switch 1",
    "name": "Cotton Reboot!"
+  },
+  "01005E902232A000": {
+   "console": "Switch 1",
+   "name": "Mortal Kombat: Legacy Kollection"
   },
   "01005E9023A14000": {
    "console": "Switch 1",
@@ -1566,9 +1690,33 @@
    "console": "Switch 1",
    "name": "The Room 2"
   },
+  "010066C027434000": {
+   "console": "Switch 1",
+   "name": "Super Woden Rally Edge"
+  },
+  "0100670014482000": {
+   "console": "Switch 1",
+   "name": "Assassin’s Creed® The Ezio Collection"
+  },
+  "0100670014482001": {
+   "console": "Switch 1",
+   "name": "Assassin’s Creed Brotherhood"
+  },
+  "0100670014482002": {
+   "console": "Switch 1",
+   "name": "Assassin’s Creed Revelations"
+  },
+  "0100670014482003": {
+   "console": "Switch 1",
+   "name": "Assassin’s Creed Revelations — The Lost Archive"
+  },
   "010067300059A000": {
    "console": "Switch 1",
    "name": "Mario + Rabbids Kingdom Battle"
+  },
+  "010067B017588000": {
+   "console": "Switch 1",
+   "name": "Endless Ocean Luminous"
   },
   "010067E01198A000": {
    "console": "Switch 1",
@@ -1638,6 +1786,10 @@
    "console": "Switch 1",
    "name": "FINAL FANTASY II (Pixel Remaster)"
   },
+  "01006BB00800A000": {
+   "console": "Switch 1",
+   "name": "NARUTO SHIPPUDEN™: Ultimate Ninja® STORM 3 Full Burst"
+  },
   "01006BB00C6F0000": {
    "console": "Switch 1",
    "name": "The Legend of Zelda: Link's Awakening"
@@ -1645,6 +1797,10 @@
   "01006BD001E06000": {
    "console": "Switch 1",
    "name": "Minecraft: Nintendo Switch Edition"
+  },
+  "01006BD018B54000": {
+   "console": "Switch 1",
+   "name": "The Plucky Squire"
   },
   "01006BE029808000": {
    "console": "Switch 1",
@@ -1670,9 +1826,29 @@
    "console": "Switch 1",
    "name": "Magical Girl Witch Trials"
   },
+  "01006C600E46E000": {
+   "console": "Switch 1",
+   "name": "Samurai Jack: Battle Through Time"
+  },
+  "01006C70146A2000": {
+   "console": "Switch 1",
+   "name": "Child of Light Ultimate Edition + Valiant Hearts: The Great War"
+  },
+  "01006C70146A2001": {
+   "console": "Switch 1",
+   "name": "Child of Light Ultimate Edition"
+  },
+  "01006C70146A2002": {
+   "console": "Switch 1",
+   "name": "Valiant Hearts: The Great War"
+  },
   "01006C7021024000": {
    "console": "Switch 1",
    "name": "MotoGP 25"
+  },
+  "01006C900CC60000": {
+   "console": "Switch 1",
+   "name": "SUPER ROBOT WARS T"
   },
   "01006D0017F7A000": {
    "console": "Switch 1",
@@ -1697,6 +1873,10 @@
   "01006E1004404000": {
    "console": "Switch 1",
    "name": "Ben 10"
+  },
+  "01006F0004FB4000": {
+   "console": "Switch 1",
+   "name": "ACA NEOGEO THE KING OF FIGHTERS '96"
   },
   "01006F40119B6000": {
    "console": "Switch 1",
@@ -1818,6 +1998,10 @@
    "console": "Switch 1",
    "name": "Touhou Koumakyou: New Classic - the Embodiment of Scarlet Devil"
   },
+  "01007690040A0000": {
+   "console": "Switch 1",
+   "name": "LEGO MARVEL Super Heroes 2"
+  },
   "010076F0049A2000": {
    "console": "Switch 1",
    "name": "Bayonetta"
@@ -1853,6 +2037,10 @@
   "010078C021280000": {
    "console": "Switch 1",
    "name": "Monument Valley 2"
+  },
+  "010078D000F88000": {
+   "console": "Switch 1",
+   "name": "DRAGON BALL XENOVERSE 2 FOR NINTENDO SWITCH"
   },
   "010079200D330000": {
    "console": "Switch 1",
@@ -1950,6 +2138,10 @@
    "console": "Switch 1",
    "name": "Persona 5 Strikers"
   },
+  "010080B00AD66000": {
+   "console": "Switch 1",
+   "name": "Undertale"
+  },
   "010081A00EE62000": {
    "console": "Switch 1",
    "name": "Boomerang Fu"
@@ -2010,6 +2202,10 @@
    "console": "Switch 1",
    "name": "LEGO CITY UNDERCOVER"
   },
+  "010086300486E000": {
+   "console": "Switch 1",
+   "name": "ACA NEOGEO METAL SLUG 2"
+  },
   "010086A022444000": {
    "console": "Switch 1",
    "name": "BALL x PIT"
@@ -2061,6 +2257,10 @@
   "01008B1019442000": {
    "console": "Switch 1",
    "name": "Piczle Lines 2: Into The Puzzleverse"
+  },
+  "01008B101B87A000": {
+   "console": "Switch 1",
+   "name": "FM24 Touch"
   },
   "01008B701BEE8000": {
    "console": "Switch 1",
@@ -2122,6 +2322,10 @@
    "console": "Switch 1",
    "name": "Outlast: Bundle of Terror"
   },
+  "01008D501A326000": {
+   "console": "Switch 1",
+   "name": "Disgaea 7: Vows of the Virtueless"
+  },
   "01008D7016438000": {
    "console": "Switch 1",
    "name": "13 Sentinels: Aegis Rim (Asia)"
@@ -2158,9 +2362,21 @@
    "console": "Switch 1",
    "name": "Istanbul: Digital Edition"
   },
+  "01008EC006BE2000": {
+   "console": "Switch 1",
+   "name": "Art of Balance"
+  },
   "01008EE0177A8000": {
    "console": "Switch 1",
    "name": "Doraemon Story of Seasons - Friends of the Great Kingdom"
+  },
+  "01008EF00C900000": {
+   "console": "Switch 1",
+   "name": "The Journey Down Trilogy"
+  },
+  "01008F1008DA6000": {
+   "console": "Switch 1",
+   "name": "Darkest Dungeon"
   },
   "01008F2005154000": {
    "console": "Switch 1",
@@ -2177,6 +2393,10 @@
   "01008F701C074000": {
    "console": "Switch 1",
    "name": "Sonic Superstars"
+  },
+  "01008FD004DB6000": {
+   "console": "Switch 1",
+   "name": "ACA NEOGEO METAL SLUG X"
   },
   "01008FE00E2F6000": {
    "console": "Switch 1",
@@ -2214,6 +2434,14 @@
    "console": "Switch 1",
    "name": "Deathsmiles I・II"
   },
+  "01009120119B4001": {
+   "console": "Switch 1",
+   "name": "Deathsmiles I"
+  },
+  "01009120119B4002": {
+   "console": "Switch 1",
+   "name": "Deathsmiles II"
+  },
   "010091801BF70000": {
    "console": "Switch 1",
    "name": "Roots of Pacha"
@@ -2221,6 +2449,10 @@
   "010091B022A8A000": {
    "console": "Switch 1",
    "name": "PAW Patrol Dino World"
+  },
+  "0100926016012000": {
+   "console": "Switch 1",
+   "name": "PowerWash Simulator"
   },
   "010092A0172E4000": {
    "console": "Switch 1",
@@ -2238,9 +2470,17 @@
    "console": "Switch 1",
    "name": "Metroid Dread"
   },
+  "010093C01F256000": {
+   "console": "Switch 1",
+   "name": "MOBILE SUIT GUNDAM SEED BATTLE DESTINY REMASTERED"
+  },
   "010093C0215B4000": {
    "console": "Switch 1",
    "name": "The Hundred Line -Last Defense Academy-"
+  },
+  "010093D00C726000": {
+   "console": "Switch 1",
+   "name": "Downwell"
   },
   "01009440095FE000": {
    "console": "Switch 1",
@@ -2257,6 +2497,10 @@
   "010095300B6A4000": {
    "console": "Switch 1",
    "name": "South Park: The Stick of Truth"
+  },
+  "0100956016464000": {
+   "console": "Switch 1",
+   "name": "Kao the Kangaroo"
   },
   "010095E018944000": {
    "console": "Switch 1",
@@ -2290,6 +2534,10 @@
    "console": "Switch 1",
    "name": "Borderlands 3 Ultimate Edition"
   },
+  "010099801870E000": {
+   "console": "Switch 1",
+   "name": "Atari 50: The Anniversary Celebration"
+  },
   "010099A00BC1E000": {
    "console": "Switch 1",
    "name": "Resident Evil 4"
@@ -2297,6 +2545,10 @@
   "010099C022B96000": {
    "console": "Switch 1",
    "name": "Super Mario Galaxy"
+  },
+  "010099F013898000": {
+   "console": "Switch 1",
+   "name": "World War Z"
   },
   "01009A9012022000": {
    "console": "Switch 1",
@@ -2338,9 +2590,21 @@
    "console": "Switch 1",
    "name": "Captain Toad: Treasure Tracker"
   },
+  "01009C8009026000": {
+   "console": "Switch 1",
+   "name": "LIMBO"
+  },
   "01009CC00C97C000": {
    "console": "Switch 1",
    "name": "DEAD OR ALIVE Xtreme 3 Scarlet"
+  },
+  "01009CD00E3AA000": {
+   "console": "Switch 1",
+   "name": "Ben 10: Power Trip"
+  },
+  "01009CE00AFAE000": {
+   "console": "Switch 1",
+   "name": "ACA NEOGEO METAL SLUG 4"
   },
   "01009D60076F6000": {
    "console": "Switch 1",
@@ -2349,6 +2613,10 @@
   "01009D901BC56000": {
    "console": "Switch 1",
    "name": "Donkey Kong Country Returns HD"
+  },
+  "01009DC001DB6000": {
+   "console": "Switch 1",
+   "name": "ACA NEOGEO THE KING OF FIGHTERS '95"
   },
   "01009E701356A000": {
    "console": "Switch 1",
@@ -2406,6 +2674,10 @@
    "console": "Switch 1",
    "name": "SONIC PICO PARK"
   },
+  "0100A1C00359C000": {
+   "console": "Switch 1",
+   "name": "TowerFall"
+  },
   "0100A21017C42000": {
    "console": "Switch 1",
    "name": "Another Crab's Treasure"
@@ -2433,6 +2705,10 @@
   "0100A3D008C5C000": {
    "console": "Switch 1",
    "name": "Pokémon Scarlet"
+  },
+  "0100A3E010E56000": {
+   "console": "Switch 1",
+   "name": "A-Train: All Aboard! Tourism"
   },
   "0100A3E015E2C000": {
    "console": "Switch 1",
@@ -2494,6 +2770,10 @@
    "console": "Switch 1",
    "name": "Emio – The Smiling Man: Famicom Detective Club"
   },
+  "0100A9800E9B4000": {
+   "console": "Switch 1",
+   "name": "Disgaea 4 Complete+"
+  },
   "0100A9B0187CA000": {
    "console": "Switch 1",
    "name": "ANONYMOUS;CODE"
@@ -2546,6 +2826,18 @@
    "console": "Switch 1",
    "name": "Fit Boxing 3"
   },
+  "0100AC20128AC000": {
+   "console": "Switch 1",
+   "name": "CHRONO CROSS: THE RADICAL DREAMERS EDITION"
+  },
+  "0100AC20128AC001": {
+   "console": "Switch 1",
+   "name": "CHRONO CROSS"
+  },
+  "0100AC20128AC002": {
+   "console": "Switch 1",
+   "name": "RADICAL DREAMERS"
+  },
   "0100AC300919A000": {
    "console": "Switch 1",
    "name": "Firewatch"
@@ -2594,6 +2886,10 @@
    "console": "Switch 1",
    "name": "Good Job!"
   },
+  "0100B05026436000": {
+   "console": "Switch 1",
+   "name": "TetherGeist"
+  },
   "0100B0C0086B0000": {
    "console": "Switch 1",
    "name": "Mega Man 11"
@@ -2614,9 +2910,17 @@
    "console": "Switch 1",
    "name": "Is This Seat Taken?"
   },
+  "0100B28014132000": {
+   "console": "Switch 1",
+   "name": "Samurai Warriors 5"
+  },
   "0100B31015AF8000": {
    "console": "Switch 1",
    "name": "Death's Door"
+  },
+  "0100B3202490A000": {
+   "console": "Switch 1",
+   "name": "Windswept"
   },
   "0100B36008F90000": {
    "console": "Switch 1",
@@ -2641,6 +2945,10 @@
   "0100B4101459A000": {
    "console": "Switch 1",
    "name": "Hatsune Miku Logic Paint S"
+  },
+  "0100B42001DB4000": {
+   "console": "Switch 1",
+   "name": "ACA NEOGEO THE KING OF FIGHTERS '98"
   },
   "0100B51020B68000": {
    "console": "Switch 1",
@@ -2670,6 +2978,10 @@
    "console": "Switch 1",
    "name": "Pikmin 4"
   },
+  "0100B7D0022EE000": {
+   "console": "Switch 1",
+   "name": "Cave Story+"
+  },
   "0100B87017D94000": {
    "console": "Switch 1",
    "name": "SUPER BOMBERMAN R 2"
@@ -2682,9 +2994,17 @@
    "console": "Switch 1",
    "name": "NieR:Automata The End of YoRHa Edition"
   },
+  "0100B8E026374000": {
+   "console": "Switch 1",
+   "name": "DEMONS' NIGHT FEVER"
+  },
   "0100B9201406A000": {
    "console": "Switch 1",
    "name": "Neon White"
+  },
+  "0100B97002B44000": {
+   "console": "Switch 1",
+   "name": "ACA NEOGEO THE KING OF FIGHTERS 2000"
   },
   "0100B98019068000": {
    "console": "Switch 1",
@@ -2706,6 +3026,10 @@
    "console": "Switch 1",
    "name": "Quake"
   },
+  "0100BA8001DC6000": {
+   "console": "Switch 1",
+   "name": "ACA NEOGEO METAL SLUG 3"
+  },
   "0100BAB00E8C0000": {
    "console": "Switch 1",
    "name": "LANGRISSERⅠ&Ⅱ"
@@ -2725,6 +3049,10 @@
   "0100BB801B79C000": {
    "console": "Switch 1",
    "name": "Hauntii"
+  },
+  "0100BBD00D9D6000": {
+   "console": "Switch 1",
+   "name": "The Pyraplex"
   },
   "0100BC0018138000": {
    "console": "Switch 1",
@@ -2794,9 +3122,29 @@
    "console": "Switch 1",
    "name": "River City: Rival Showdown"
   },
+  "0100C07018CA6000": {
+   "console": "Switch 1",
+   "name": "Baten Kaitos I & II HD Remaster"
+  },
+  "0100C07018CA6001": {
+   "console": "Switch 1",
+   "name": "Baten Kaitos I"
+  },
+  "0100C07018CA6002": {
+   "console": "Switch 1",
+   "name": "Baten Kaitos II"
+  },
   "0100C1101EE5A000": {
    "console": "Switch 1",
    "name": "High On Life"
+  },
+  "0100C1300BBC6000": {
+   "console": "Switch 1",
+   "name": "ABZU"
+  },
+  "0100C1301A9C2000": {
+   "console": "Switch 1",
+   "name": "METAL GEAR SOLID - Master Collection Version"
   },
   "0100C1500B82E000": {
    "console": "Switch 1",
@@ -2898,6 +3246,14 @@
    "console": "Switch 1",
    "name": "Mario Golf: Super Rush"
   },
+  "0100C9F009F7A000": {
+   "console": "Switch 1",
+   "name": "Xenoblade Chronicles 2: Torna - The Golden Country"
+  },
+  "0100CA400E300000": {
+   "console": "Switch 1",
+   "name": "SUPER ROBOT WARS V"
+  },
   "0100CA9002322000": {
    "console": "Switch 1",
    "name": "SteamWorld Dig 2"
@@ -2930,6 +3286,10 @@
    "console": "Switch 1",
    "name": "ENDER LILIES: Quietus of the Knights"
   },
+  "0100CD3010AE2000": {
+   "console": "Switch 1",
+   "name": "Crysis 3 Remastered"
+  },
   "0100CD4012DCA000": {
    "console": "Switch 1",
    "name": "ROMANCE OF THE THREE KINGDOMS XIV: Diplomacy and Strategy Expansion Pack Bundle (Asian version)"
@@ -2958,9 +3318,29 @@
    "console": "Switch 1",
    "name": "Live A Live"
   },
+  "0100CFD00AFDE000": {
+   "console": "Switch 1",
+   "name": "ACA NEOGEO THE KING OF FIGHTERS 2002"
+  },
   "0100D010190A8000": {
    "console": "Switch 1",
    "name": "NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (Asian release)"
+  },
+  "0100D0400D27A000": {
+   "console": "Switch 1",
+   "name": "Romancing SaGa 3"
+  },
+  "0100D0B00FB74000": {
+   "console": "Switch 1",
+   "name": "XCOM 2 Collection"
+  },
+  "0100D0B00FB74001": {
+   "console": "Switch 1",
+   "name": "XCOM 2 Collection: XCOM 2"
+  },
+  "0100D0B00FB74002": {
+   "console": "Switch 1",
+   "name": "XCOM 2 Collection: War of the Chosen"
   },
   "0100D0B01C4F4002": {
    "console": "Switch 1",
@@ -2974,9 +3354,17 @@
    "console": "Switch 1",
    "name": "Hotline Miami 2: Wrong Number"
   },
+  "0100D1801A0F4000": {
+   "console": "Switch 1",
+   "name": "Risk of Rain Returns"
+  },
   "0100D1B006744000": {
    "console": "Switch 1",
    "name": "Crash Bandicoot N. Sane Trilogy"
+  },
+  "0100D1C01B5B6000": {
+   "console": "Switch 1",
+   "name": "The Case of the Golden Idol"
   },
   "0100D250083B4000": {
    "console": "Switch 1",
@@ -2998,6 +3386,10 @@
    "console": "Switch 1",
    "name": "NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS"
   },
+  "0100D2F00D5C0000": {
+   "console": "Switch 1",
+   "name": "Nintendo Switch Sports"
+  },
   "0100D39012C1A000": {
    "console": "Switch 1",
    "name": "Disney Dreamlight Valley"
@@ -3013,6 +3405,10 @@
   "0100D4900E82C000": {
    "console": "Switch 1",
    "name": "Metro 2033 Redux"
+  },
+  "0100D4A00B284000": {
+   "console": "Switch 1",
+   "name": "ARK: Survival Evolved - Ultimate Survivor Edition"
   },
   "0100D4A012FF2000": {
    "console": "Switch 1",
@@ -3062,6 +3458,10 @@
    "console": "Switch 1",
    "name": "DRAGON QUEST I & II HD-2D Remake"
   },
+  "0100D7F00FAAA000": {
+   "console": "Switch 1",
+   "name": "The Great Ace Attorney Chronicles (CN)"
+  },
   "0100D800117F4000": {
    "console": "Switch 1",
    "name": "Re:ZERO -Starting Life in Another World- The Prophecy of the Throne"
@@ -3069,6 +3469,14 @@
   "0100D810170D0000": {
    "console": "Switch 1",
    "name": "Nine Sols"
+  },
+  "0100D830204E0000": {
+   "console": "Switch 1",
+   "name": "Tape to Tape"
+  },
+  "0100D8400F816000": {
+   "console": "Switch 1",
+   "name": "Disgaea 4 Complete+ (KR)"
   },
   "0100D8701421C000": {
    "console": "Switch 1",
@@ -3098,6 +3506,10 @@
    "console": "Switch 1",
    "name": "Rhythm Heaven Groove"
   },
+  "0100DA201EBF8000": {
+   "console": "Switch 1",
+   "name": "Disney Epic Mickey: Rebrushed"
+  },
   "0100DA801624E000": {
    "console": "Switch 1",
    "name": "TUNIC"
@@ -3106,9 +3518,21 @@
    "console": "Switch 1",
    "name": "STORY OF SEASONS: Grand Bazaar"
   },
+  "0100DBA0193F6000": {
+   "console": "Switch 1",
+   "name": "Milk inside a bag of milk and Milk outside a bag of milk"
+  },
   "0100DBC012C9E000": {
    "console": "Switch 1",
    "name": "Beyond Blue"
+  },
+  "0100DBD024EF6002": {
+   "console": "Switch 1",
+   "name": "BLUE REFLECTION Quartet: Second Light"
+  },
+  "0100DBD024EF6005": {
+   "console": "Switch 1",
+   "name": "BLUE REFLECTION Quartet: BLUE REFLECTION"
   },
   "0100DBF01000A000": {
    "console": "Switch 1",
@@ -3133,6 +3557,14 @@
   "0100DC60167B4000": {
    "console": "Switch 1",
    "name": "Capcom Arcade 2nd Stadium"
+  },
+  "0100DC701A388000": {
+   "console": "Switch 1",
+   "name": "THE KING OF FIGHTERS XIII GLOBAL MATCH"
+  },
+  "0100DC800A602000": {
+   "console": "Switch 1",
+   "name": "GRID Autosport"
   },
   "0100DCA0064A6000": {
    "console": "Switch 1",
@@ -3166,6 +3598,10 @@
    "console": "Switch 1",
    "name": "Outlast 2"
   },
+  "0100DEC01622A000": {
+   "console": "Switch 1",
+   "name": "Chicory: A Colorful Tale"
+  },
   "0100DFD026430000": {
    "console": "Switch 1",
    "name": "inKONBINI: One Store, Many Stories"
@@ -3177,6 +3613,10 @@
   "0100E05011350000": {
    "console": "Switch 1",
    "name": "Wingspan"
+  },
+  "0100E0600BBC8002": {
+   "console": "Switch 1",
+   "name": "GRANDIA II HD Remaster"
   },
   "0100E09009600000": {
    "console": "Switch 1",
@@ -3246,6 +3686,10 @@
    "console": "Switch 1",
    "name": "Stardew Valley"
   },
+  "0100E66010ADE000": {
+   "console": "Switch 1",
+   "name": "Crysis Remastered"
+  },
   "0100E67012924000": {
    "console": "Switch 1",
    "name": "The Witcher 3: Wild Hunt"
@@ -3282,6 +3726,10 @@
    "console": "Switch 1",
    "name": "New Super Mario Bros. U Deluxe"
   },
+  "0100EAE003A5A000": {
+   "console": "Switch 1",
+   "name": "Fire Emblem Warriors"
+  },
   "0100EAE010560000": {
    "console": "Switch 1",
    "name": "Captain Tsubasa: Rise of New Champions"
@@ -3290,9 +3738,17 @@
    "console": "Switch 1",
    "name": "FINAL FANTASY XII THE ZODIAC AGE"
   },
+  "0100EB2001DCC000": {
+   "console": "Switch 1",
+   "name": "ACA NEOGEO THE KING OF FIGHTERS '94"
+  },
   "0100EB60159E4000": {
    "console": "Switch 1",
    "name": "Aeterna Noctis"
+  },
+  "0100EBE002B3E000": {
+   "console": "Switch 1",
+   "name": "ACA NEOGEO METAL SLUG"
   },
   "0100EBF00E702000": {
    "console": "Switch 1",
@@ -3301,6 +3757,10 @@
   "0100EC70226F0000": {
    "console": "Switch 1",
    "name": "Monument Valley 3"
+  },
+  "0100EC800800C000": {
+   "console": "Switch 1",
+   "name": "NARUTO SHIPPUDEN: Ultimate Ninja STORM TRILOGY"
   },
   "0100EC9010258000": {
    "console": "Switch 1",
@@ -3334,9 +3794,17 @@
    "console": "Switch 1",
    "name": "Fire Emblem Warriors: Three Hopes"
   },
+  "0100EE601A408000": {
+   "console": "Switch 1",
+   "name": "Arcade Archives TETRIS THE ABSOLUTE THE GRAND MASTER 2 PLUS"
+  },
   "0100EE800C93E000": {
    "console": "Switch 1",
    "name": "BLAZBLUE CENTRALFICTION Special Edition"
+  },
+  "0100EF100AFE6000": {
+   "console": "Switch 1",
+   "name": "ACA NEOGEO THE KING OF FIGHTERS 2003"
   },
   "0100EF802631A000": {
    "console": "Switch 1",
@@ -3353,6 +3821,14 @@
   "0100F0C011A68000": {
    "console": "Switch 1",
    "name": "Tales from the Borderlands"
+  },
+  "0100F0E0136BE000": {
+   "console": "Switch 1",
+   "name": "Uncharted Waters IV with Power-Up Kit HD Version"
+  },
+  "0100F15003E64000": {
+   "console": "Switch 1",
+   "name": "Fire Emblem Warriors"
   },
   "0100F19006E04000": {
    "console": "Switch 1",
@@ -3386,6 +3862,10 @@
    "console": "Switch 1",
    "name": "Rogue Robots"
   },
+  "0100F4001E3A0000": {
+   "console": "Switch 1",
+   "name": "Ys Memoire: The Oath in Felghana"
+  },
   "0100F43008C44000": {
    "console": "Switch 1",
    "name": "Pokémon Legends: Z-A"
@@ -3405,6 +3885,10 @@
   "0100F5D01DA3A000": {
    "console": "Switch 1",
    "name": "Brain Memory Training Academy"
+  },
+  "0100F67016E1E000": {
+   "console": "Switch 1",
+   "name": "COTTON Fantasy"
   },
   "0100F6701FED4000": {
    "console": "Switch 1",
@@ -3454,6 +3938,14 @@
    "console": "Switch 1",
    "name": "Castlevania Dominus Collection"
   },
+  "0100FAA020246000": {
+   "console": "Switch 1",
+   "name": "Tetris® Forever"
+  },
+  "0100FB700D224000": {
+   "console": "Switch 1",
+   "name": "Layton's Mystery Journey: Katrielle and the Millionaires' Conspiracy – Deluxe Edition"
+  },
   "0100FB701C48C000": {
    "console": "Switch 1",
    "name": "Tale of Immortal"
@@ -3461,6 +3953,10 @@
   "0100FBD013AB6000": {
    "console": "Switch 1",
    "name": "SnowRunner"
+  },
+  "0100FC60185AE000": {
+   "console": "Switch 1",
+   "name": "Mario + Rabbids® Sparks of Hope"
   },
   "0100FCF002A58000": {
    "console": "Switch 1",
@@ -3481,6 +3977,18 @@
   "0100FD8022DAA000": {
    "console": "Switch 1",
    "name": "Super Mario Galaxy 2"
+  },
+  "0100FDB00AA80000": {
+   "console": "Switch 1",
+   "name": "Layton's Mystery Journey: Katrielle and the Millionaires' Conspiracy DX+"
+  },
+  "0100FDE0228C6000": {
+   "console": "Switch 1",
+   "name": "Taxi Chaos 2"
+  },
+  "0100FE701475A000": {
+   "console": "Switch 1",
+   "name": "Teenage Mutant Ninja Turtles: Shredder's Revenge"
   },
   "0100FF500E34A000": {
    "console": "Switch 1",
@@ -3690,6 +4198,10 @@
    "console": "Switch 2",
    "name": "Mario Kart World"
   },
+  "0400C460219B2000": {
+   "console": "Switch 2",
+   "name": "EA SPORTS FC 26"
+  },
   "0400C76024710000": {
    "console": "Switch 2",
    "name": "PRAGMATA"
@@ -3737,9 +4249,743 @@
  },
  "entries": [
   {
+   "id": "1.9.4-preparar-codigo-rapido",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar un juego pasa mucho menos tiempo en Convirtiendo el código del juego, sobre todo con juegos grandes en teléfonos modestos. Medido en un PC: entre la mitad y la cuarta parte del tiempo de antes.",
+    "pt": "Preparar um jogo passa muito menos tempo em Convertendo o código do jogo, principalmente com jogos grandes em celulares modestos. Medido em um PC: entre a metade e um quarto do tempo de antes.",
+    "en": "Preparing a game spends much less time on Converting the game's code, above all for large games on modest phones. Measured on a PC: a half to a quarter of the time it took."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.9.4-perfiles-193",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "01000750246F0000",
+    "0100170008728000",
+    "01001950137D8000",
+    "01001BE027AC2000",
+    "01001E30126A0000",
+    "0100366013DA8000",
+    "010037C022390000",
+    "01003B90136DA000",
+    "01003DD00D658000",
+    "010047E01EA24000",
+    "010048200AFC2000",
+    "01004C000AFDC000",
+    "0100583001DCA000",
+    "01005E902232A000",
+    "0100670014482000",
+    "0100670014482001",
+    "0100670014482002",
+    "0100670014482003",
+    "010067B017588000",
+    "01006BD018B54000",
+    "01006C600E46E000",
+    "01006C70146A2000",
+    "01006C70146A2001",
+    "01006C70146A2002",
+    "01006C900CC60000",
+    "01006F0004FB4000",
+    "010086300486E000",
+    "01008D501A326000",
+    "01008FD004DB6000",
+    "01009120119B4001",
+    "01009120119B4002",
+    "0100926016012000",
+    "010093C01F256000",
+    "0100956016464000",
+    "010099801870E000",
+    "01009CE00AFAE000",
+    "01009DC001DB6000",
+    "0100A1C00359C000",
+    "0100A3E010E56000",
+    "0100A9800E9B4000",
+    "0100AC20128AC000",
+    "0100AC20128AC001",
+    "0100AC20128AC002",
+    "0100B42001DB4000",
+    "0100B7D0022EE000",
+    "0100B8E026374000",
+    "0100B97002B44000",
+    "0100BA8001DC6000",
+    "0100BBD00D9D6000",
+    "0100C07018CA6000",
+    "0100C07018CA6001",
+    "0100C07018CA6002",
+    "0100C1301A9C2000",
+    "0100CA400E300000",
+    "0100CFD00AFDE000",
+    "0100D0B00FB74000",
+    "0100D0B00FB74001",
+    "0100D0B00FB74002",
+    "0100D4A00B284000",
+    "0100D7F00FAAA000",
+    "0100D8400F816000",
+    "0100DA201EBF8000",
+    "0100DBA0193F6000",
+    "0100DBD024EF6002",
+    "0100DBD024EF6005",
+    "0100DC701A388000",
+    "0100DC800A602000",
+    "0100E0600BBC8002",
+    "0100EAE003A5A000",
+    "0100EB2001DCC000",
+    "0100EBE002B3E000",
+    "0100EE601A408000",
+    "0100EF100AFE6000",
+    "0100F15003E64000",
+    "0100F4001E3A0000",
+    "0100FAA020246000",
+    "0100FDE0228C6000",
+    "0400C460219B2000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Más juegos nuevos para probar, entre ellos GRID Autosport, Disgaea 4 Complete+, Shrek 2 Remastered, SUPER ROBOT WARS V, SUPER ROBOT WARS T, THE KING OF FIGHTERS XIII GLOBAL MATCH, ARK: Survival Evolved, Taxi Chaos 2, MELTY BLOOD: TYPE LUMINA, Star Overdrive, Fire Emblem Warriors, CHRONO CROSS: THE RADICAL DREAMERS EDITION, Baten Kaitos I & II, Assassin’s Creed: The Ezio Collection, XCOM 2 Collection, Child of Light, Valiant Hearts, Deathsmiles, METAL GEAR SOLID, EA SPORTS FC 26, Atari 50, Cave Story+, Tetris Forever, METAL SLUG (ACA NEOGEO), THE KING OF FIGHTERS (ACA NEOGEO), The Plucky Squire, Disney Epic Mickey: Rebrushed, PowerWash Simulator, Hitman: Absolution. Algunos crean gráficos al arrancar: «Preparar» los abre una vez por su cuenta para terminar. Todavía no los hemos probado en un teléfono: cuéntanos cómo van con «Reportar este juego».",
+    "pt": "Mais jogos novos para testar, entre eles GRID Autosport, Disgaea 4 Complete+, Shrek 2 Remastered, SUPER ROBOT WARS V, SUPER ROBOT WARS T, THE KING OF FIGHTERS XIII GLOBAL MATCH, ARK: Survival Evolved, Taxi Chaos 2, MELTY BLOOD: TYPE LUMINA, Star Overdrive, Fire Emblem Warriors, CHRONO CROSS: THE RADICAL DREAMERS EDITION, Baten Kaitos I & II, Assassin’s Creed: The Ezio Collection, XCOM 2 Collection, Child of Light, Valiant Hearts, Deathsmiles, METAL GEAR SOLID, EA SPORTS FC 26, Atari 50, Cave Story+, Tetris Forever, METAL SLUG (ACA NEOGEO), THE KING OF FIGHTERS (ACA NEOGEO), The Plucky Squire, Disney Epic Mickey: Rebrushed, PowerWash Simulator, Hitman: Absolution. Alguns criam gráficos ao iniciar: «Preparar» os abre uma vez sozinho para terminar. Ainda não os testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "More new games to try, among them GRID Autosport, Disgaea 4 Complete+, Shrek 2 Remastered, SUPER ROBOT WARS V, SUPER ROBOT WARS T, THE KING OF FIGHTERS XIII GLOBAL MATCH, ARK: Survival Evolved, Taxi Chaos 2, MELTY BLOOD: TYPE LUMINA, Star Overdrive, Fire Emblem Warriors, CHRONO CROSS: THE RADICAL DREAMERS EDITION, Baten Kaitos I & II, Assassin’s Creed: The Ezio Collection, XCOM 2 Collection, Child of Light, Valiant Hearts, Deathsmiles, METAL GEAR SOLID, EA SPORTS FC 26, Atari 50, Cave Story+, Tetris Forever, METAL SLUG (ACA NEOGEO), THE KING OF FIGHTERS (ACA NEOGEO), The Plucky Squire, Disney Epic Mickey: Rebrushed, PowerWash Simulator, Hitman: Absolution. Some make graphics when they start: Prepare opens them once by itself to finish. We have not tested them on a phone yet: tell us how they go with «Report this game»."
+   },
+   "reports": [
+    379,
+    1156,
+    1235,
+    1500,
+    1586,
+    1802,
+    1824,
+    2140,
+    2182,
+    2218,
+    2279,
+    2445,
+    2482
+   ]
+  },
+  {
+   "id": "1.9.4-perfil-zombie-army-4-dead-war",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "01000BF0152FA000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.1.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Con un driver Turnip iba más rápido que con el del sistema.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.1.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Com um driver Turnip ficou mais rápido que com o do sistema.",
+    "en": "It can now be prepared in the app, with update 1.1.0. We have not tested it on a phone yet: tell us how it goes with «Report this game». A Turnip driver ran it faster than the system one."
+   },
+   "reports": [
+    643
+   ]
+  },
+  {
+   "id": "1.9.4-perfil-xenoblade-chronicles-2-torna-the-golden-country",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "0100C9F009F7A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 2.0.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 2.0.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 2.0.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    1921
+   ]
+  },
+  {
+   "id": "1.9.4-perfil-world-war-z",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "010099F013898000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.8. Todavía no lo hemos probado en un teléfono: cuéntanos con «Reportar este juego» si la campaña sin conexión pasa de «Starting game» y si los personajes se ven sin parpadear.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.8. Ainda não o testamos em um celular: conte em «Reportar este jogo» se a campanha offline passa de «Starting game» e se os personagens aparecem sem piscar.",
+    "en": "It can now be prepared in the app, with update 1.0.8. We have not tested it on a phone yet: tell us with «Report this game» whether the offline campaign gets past «Starting game» and whether characters show without flickering."
+   },
+   "area": "juego",
+   "reports": [
+    1238
+   ]
+  },
+  {
+   "id": "1.9.4-perfil-valkyria-chronicles-4",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "01005C600AC68000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.9.4-perfil-uncharted-waters-iv-with-power-up-kit-hd-version",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "0100F0E0136BE000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». No tiene textos en español ni en inglés: japonés, coreano y chino.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Não tem textos em português nem em inglês: japonês, coreano e chinês.",
+    "en": "It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game». It has no English text: Japanese, Korean and Chinese."
+   }
+  },
+  {
+   "id": "1.9.4-perfil-the-elder-scrolls-v-skyrim",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "01000A10041EA000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.1.404.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.1.404.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.1.404.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.9.4-perfil-teenage-mutant-ninja-turtles-shredders-revenge",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "0100FE701475A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.9. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Es otra edición del juego, con su propio ID. El juego en línea no está disponible.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.9. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». É outra edição do jogo, com seu próprio ID. O jogo online não está disponível.",
+    "en": "It can now be prepared in the app, with update 1.0.9. We have not tested it on a phone yet: tell us how it goes with «Report this game». This is another release of the game, with its own ID. Online play is not available."
+   },
+   "reports": [
+    2625
+   ]
+  },
+  {
+   "id": "1.9.4-perfil-tape-to-tape",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "0100D830204E0000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.9.4-perfil-super-woden-rally-edge",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "010066C027434000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». El vídeo que sale al rato en la pantalla de título puede verse como ruido.",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». O vídeo que aparece depois de um tempo na tela de título pode parecer ruído.",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game». The video that plays after a while on the title screen may look like noise."
+   }
+  },
+  {
+   "id": "1.9.4-perfil-samurai-warriors-5",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "0100B28014132000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización v196608. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização v196608. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update v196608. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    1526
+   ]
+  },
+  {
+   "id": "1.9.4-perfil-romancing-saga-3",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "0100D0400D27A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.9.4-perfil-nintendo-switch-sports",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "0100D2F00D5C0000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.5.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Necesita control por movimiento: el teléfono debe tener giroscopio o el mando el suyo.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.5.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Precisa de controle por movimento: o celular deve ter giroscópio ou o controle o seu.",
+    "en": "It can now be prepared in the app, with update 1.5.0. We have not tested it on a phone yet: tell us how it goes with «Report this game». It needs motion controls: the phone must have a gyroscope or the controller its own."
+   },
+   "reports": [
+    1944
+   ]
+  },
+  {
+   "id": "1.9.4-perfil-naruto-shippuden-ultimate-ninja-storm-trilogy",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "0100EC800800C000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    2312
+   ]
+  },
+  {
+   "id": "1.9.4-perfil-naruto-shippuden-ultimate-ninja-storm-3-full-burst",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "01006BB00800A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    1165
+   ]
+  },
+  {
+   "id": "1.9.4-perfil-motogp-18",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "0100361007268000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Pueden faltar el parabrisas delantero de la moto y algunos dibujos de las motos.",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Podem faltar o para-brisa dianteiro da moto e alguns desenhos das motos.",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game». The bike's front windscreen and some pictures on the bikes may be missing."
+   }
+  },
+  {
+   "id": "1.9.4-perfil-mario-rabbids-sparks-of-hope",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "0100FC60185AE000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.6.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Es la edición asiática, con su propio ID.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.6.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». É a edição asiática, com seu próprio ID.",
+    "en": "It can now be prepared in the app, with update 1.6.2. We have not tested it on a phone yet: tell us how it goes with «Report this game». This is the Asian release, with its own ID."
+   }
+  },
+  {
+   "id": "1.9.4-perfil-lunaria-virtualized-moonchild",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "010020901D47E000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.9.4-perfil-lego-marvel-super-heroes-2",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "01007690040A0000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.7. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.7. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.7. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.9.4-perfil-jojos-bizarre-adventure-all-star-battle-r",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "010017A0128C4000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 2.3.3. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 2.3.3. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 2.3.3. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    1668
+   ]
+  },
+  {
+   "id": "1.9.4-perfil-grime-ii",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "010003402954C000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.3.19000, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.3.19000, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.3.19000, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.9.4-perfil-dragon-ball-xenoverse-2-for-nintendo-switch",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "010078D000F88000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.26.01. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». El juego en línea no está disponible.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.26.01. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». O jogo online não está disponível.",
+    "en": "It can now be prepared in the app, with update 1.26.01. We have not tested it on a phone yet: tell us how it goes with «Report this game». Online play is not available."
+   },
+   "reports": [
+    1266
+   ]
+  },
+  {
+   "id": "1.9.4-perfil-crysis-remastered",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "0100E66010ADE000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.8.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.8.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.8.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.9.4-perfil-crysis-3-remastered",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "0100CD3010AE2000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.3.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.3.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.3.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.9.4-perfil-crysis-2-remastered",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "0100582010AE0000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.3.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.3.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.3.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    1322
+   ]
+  },
+  {
+   "id": "1.9.4-perfil-cotton-fantasy",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "0100F67016E1E000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.00, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.00, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.00, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.9.4-perfil-ben-10-power-trip",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "01009CD00E3AA000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base v0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base v0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version v0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.9.4-perfil-atelier-lydie-suelle-the-alchemists-and-the-mysterious-paintings-dx",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "01001A5014220000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.3. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.3. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.3. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.9.4-perfil-art-of-balance",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "01008EC006BE2000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.9.4-perfil-abzu",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "0100C1300BBC6000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base v0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base v0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version v0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.9.4-candados-en-orden",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos de Switch 1 coordinan mejor sus hilos en los procesadores de teléfono: dos hilos ya no deberían tomar el mismo trabajo o la misma memoria a la vez, algo que puede causar cierres al azar. Cada juego preparado pide una actualización rápida.",
+    "pt": "Os jogos de Switch 1 coordenam melhor suas threads nos processadores de celular: duas threads já não deveriam pegar a mesma tarefa ou a mesma memória ao mesmo tempo, algo que pode causar fechamentos aleatórios. Cada jogo preparado pede uma atualização rápida.",
+    "en": "Switch 1 games keep their threads in better order on phone processors: two threads should no longer take the same job or the same memory at once, which can cause random crashes. Each prepared game asks for a quick update."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.9.4-actualizar-sin-perder",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al actualizar un juego preparado, lo que ya funcionaba se queda como está hasta que todo el código nuevo está listo. Si la actualización se detiene a medias, el juego se puede seguir jugando, y al continuar no se repite lo que ya estaba hecho. El tiempo que se anuncia antes de actualizar cuenta ahora con el tamaño del juego.",
+    "pt": "Ao atualizar um jogo preparado, o que já funcionava fica como está até que todo o código novo esteja pronto. Se a atualização parar no meio, o jogo ainda pode ser jogado, e ao continuar o que já estava feito não se repete. O tempo anunciado antes de atualizar agora considera o tamanho do jogo.",
+    "en": "Updating a prepared game leaves what already worked as it is until all the new code is ready. If the update stops part way, the game can still be played, and going on does not repeat what was done. The time shown before an update now counts the size of the game."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.9.3-wiiu-tocar-gamepad",
+   "version": "1.9.3",
+   "date": "2026-12-28",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En una portátil de dos pantallas, tocar la imagen del GamePad de Wii U debería funcionar en los menús: un toque corto ya no se pierde y un dedo que se quedó marcado se suelta. Si ningún control está puesto como Wii U GamePad, la app te lo dice.",
+    "pt": "Em um portátil de duas telas, tocar a imagem do GamePad do Wii U deve funcionar nos menus: um toque curto não se perde mais e um dedo que ficou marcado é solto. Se nenhum controle estiver definido como Wii U GamePad, o app avisa.",
+    "en": "On a two-screen handheld, touching the Wii U GamePad's picture should work in menus: a short tap is no longer lost, and a finger that stayed down is lifted. If no controller is set as the Wii U GamePad, the app tells you."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "1.9.3-version-0100d0b01c4f4002",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100D0B01C4F4002"
    ],
@@ -3757,7 +5003,7 @@
   {
    "id": "1.9.3-version-0100a77018ea0000",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100A77018EA0000"
    ],
@@ -3775,7 +5021,7 @@
   {
    "id": "1.9.3-version-01007fb013b10000",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01007FB013B10000"
    ],
@@ -3793,7 +5039,7 @@
   {
    "id": "1.9.3-version-0100606026f12000",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100606026F12000"
    ],
@@ -3811,7 +5057,7 @@
   {
    "id": "1.9.3-version-01004bc0166cc000",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01004BC0166CC000"
    ],
@@ -3829,7 +5075,7 @@
   {
    "id": "1.9.3-version-01004200189f4000",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01004200189F4000"
    ],
@@ -3847,7 +5093,7 @@
   {
    "id": "1.9.3-version-01001c700873e000",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01001C700873E000"
    ],
@@ -3863,9 +5109,28 @@
    }
   },
   {
+   "id": "1.9.3-tour-atributos-indexados",
+   "version": "1.9.3",
+   "date": "2026-12-28",
+   "games": [
+    "040057C02159A000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos de Switch 2 con un tipo de efecto que hasta ahora detenía la preparación (visto en un solo juego, por un efecto de 6.766) deberían terminar de prepararse.",
+    "pt": "Jogos de Switch 2 com um tipo de efeito que até agora parava a preparação (visto em um só jogo, por um efeito de 6.766) devem terminar de preparar.",
+    "en": "Switch 2 games with a kind of effect that used to stop the preparation (seen in one game, over one effect of 6,766) should finish preparing."
+   },
+   "area": "juego"
+  },
+  {
    "id": "1.9.3-tomodachi-caras",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010051F0207B2000"
    ],
@@ -3883,7 +5148,7 @@
   {
    "id": "1.9.3-texturas-lejanas",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -3898,9 +5163,62 @@
    "area": "ajustes"
   },
   {
+   "id": "1.9.3-telefono-no-dibuja",
+   "version": "1.9.3",
+   "date": "2026-12-28",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si el controlador de GPU de tu teléfono no puede dibujar juegos de Switch con esta APK, la app lo dice antes de preparar y al abrir el juego, con palabras claras y con lo que puedes hacer: la APK Mali, otro controlador, o que todavía no hay ninguno. Puedes seguir de todos modos.",
+    "pt": "Se o driver de GPU do seu celular não consegue desenhar jogos de Switch com este APK, o app avisa antes de preparar e ao abrir o jogo, em palavras claras e com o que fazer: o APK Mali, outro driver, ou que ainda não há nenhum. Você pode continuar mesmo assim.",
+    "en": "If your phone's GPU driver cannot draw Switch games with this APK, the app says so before preparing and when the game opens, in plain words and with what to do: the Mali APK, another driver, or that there is none yet. You can still go on."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.9.3-segunda-pantalla-botones",
+   "version": "1.9.3",
+   "date": "2026-12-28",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En portátiles de dos pantallas, los juegos de Game Boy, NES, Super Nintendo, Sega, PlayStation, PSP y Nintendo 64 pueden mostrar botones grandes en la segunda pantalla: guardar estado, cargar estado, avance rápido y menú, con la hora y la batería. Se activa en el menú de pausa: Botones en la segunda pantalla.",
+    "pt": "Em portáteis de duas telas, os jogos de Game Boy, NES, Super Nintendo, Sega, PlayStation, PSP e Nintendo 64 podem mostrar botões grandes na segunda tela: salvar estado, carregar estado, avanço rápido e menu, com a hora e a bateria. Ative no menu de pausa: Botões na segunda tela.",
+    "en": "On two-screen handhelds, Game Boy, NES, Super Nintendo, Sega, PlayStation, PSP and Nintendo 64 games can show big buttons on the second screen: save state, load state, fast forward and menu, with the time and the battery. Turn it on in the pause menu: Buttons on the second screen."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "1.9.3-reverie-shaders",
+   "version": "1.9.3",
+   "date": "2026-12-28",
+   "games": [
+    "01008CB0156BC000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app ya sabe leer el archivo donde este juego guarda sus shaders. Antes la preparación gastaba mucha memoria y terminaba diciendo que no había ninguno.",
+    "pt": "O app já sabe ler o arquivo onde este jogo guarda seus shaders. Antes a preparação gastava muita memória e terminava dizendo que não havia nenhum.",
+    "en": "The app can now read the archive where this game keeps its shaders. Before, preparing it used a lot of memory and ended saying there were none."
+   },
+   "area": "juego"
+  },
+  {
    "id": "1.9.3-retoques-imagen",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -3917,7 +5235,7 @@
   {
    "id": "1.9.3-respuestas-del-equipo",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -3934,7 +5252,7 @@
   {
    "id": "1.9.3-persona3-brillo-blanco",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "040091C0232EE000"
    ],
@@ -3950,9 +5268,58 @@
    }
   },
   {
+   "id": "1.9.3-perfiles-opengl",
+   "version": "1.9.3",
+   "date": "2026-12-28",
+   "games": [
+    "010080B00AD66000",
+    "010029600D56A000",
+    "01009C8009026000",
+    "0100DEC01622A000",
+    "010093D00C726000",
+    "01003B200B372000",
+    "0100D1801A0F4000",
+    "0100B05026436000",
+    "010013401ABDC000",
+    "0100D1C01B5B6000",
+    "0100FB700D224000",
+    "0100FDB00AA80000",
+    "01008B101B87A000",
+    "01008EF00C900000",
+    "01003F800CF5C000",
+    "01008F1008DA6000",
+    "010014E00DB56000",
+    "0100217023F6C000",
+    "0100CD801CE5E000",
+    "010040A01407E000",
+    "0100B3202490A000",
+    "0100584014660000",
+    "01000EF0185BE000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Juegos nuevos para probar, los primeros que dibujan con OpenGL: Undertale, Katana ZERO, LIMBO, Balatro, NARUTO SHIPPUDEN: Ultimate Ninja STORM 4, Digimon Story Cyber Sleuth, Layton's Mystery Journey (Deluxe Edition, DX+), Hyper Light Drifter, Risk of Rain Returns, Darkest Dungeon, FM24 Touch, Well Dweller, Chicory, Downwell, TetherGeist, The Cosmic Wheel Sisterhood, The Case of the Golden Idol, The Smurfs: Mission Vileaf, Windswept, Sophstar, Mecha Ritz, The Journey Down Trilogy. Todavía no los hemos probado en un teléfono: cuéntanos cómo van con «Reportar este juego».",
+    "pt": "Jogos novos para testar, os primeiros que desenham com OpenGL: Undertale, Katana ZERO, LIMBO, Balatro, NARUTO SHIPPUDEN: Ultimate Ninja STORM 4, Digimon Story Cyber Sleuth, Layton's Mystery Journey (Deluxe Edition, DX+), Hyper Light Drifter, Risk of Rain Returns, Darkest Dungeon, FM24 Touch, Well Dweller, Chicory, Downwell, TetherGeist, The Cosmic Wheel Sisterhood, The Case of the Golden Idol, The Smurfs: Mission Vileaf, Windswept, Sophstar, Mecha Ritz, The Journey Down Trilogy. Ainda não os testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "New games to try, the first that draw with OpenGL: Undertale, Katana ZERO, LIMBO, Balatro, NARUTO SHIPPUDEN: Ultimate Ninja STORM 4, Digimon Story Cyber Sleuth, Layton's Mystery Journey (Deluxe Edition, DX+), Hyper Light Drifter, Risk of Rain Returns, Darkest Dungeon, FM24 Touch, Well Dweller, Chicory, Downwell, TetherGeist, The Cosmic Wheel Sisterhood, The Case of the Golden Idol, The Smurfs: Mission Vileaf, Windswept, Sophstar, Mecha Ritz, The Journey Down Trilogy. We have not tested them on a phone yet: tell us how they go with «Report this game»."
+   },
+   "reports": [
+    633,
+    1163,
+    1188,
+    1360,
+    1457,
+    1463,
+    2623
+   ]
+  },
+  {
    "id": "1.9.3-perfiles-192",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010002F001220000",
     "01000A001171A000",
@@ -4036,9 +5403,84 @@
    ]
   },
   {
+   "id": "1.9.3-opengl-ventana",
+   "version": "1.9.3",
+   "date": "2026-12-28",
+   "games": [
+    "010023301E41C000",
+    "010070E022546000",
+    "01002D4007AE0000",
+    "0100842014E72000",
+    "01004200189F4000",
+    "010029D00E740000",
+    "010026300BA4A000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos que dibujan con OpenGL ya tienen dónde mostrar la imagen. Entre los que ya estaban en la lista: Fate/stay night, Fate/hollow ataraxia, Mega Man Legacy Collection, Webbed, Factorio, DOOM 3 y Slay the Spire. Usan el OpenGL del propio teléfono, sea cual sea el driver elegido, y todavía no tienen estados guardados. Falta probarlos en un teléfono.",
+    "pt": "Os jogos que desenham com OpenGL agora têm onde mostrar a imagem. Entre os que já estavam na lista: Fate/stay night, Fate/hollow ataraxia, Mega Man Legacy Collection, Webbed, Factorio, DOOM 3 e Slay the Spire. Eles usam o OpenGL do próprio celular, seja qual for o driver escolhido, e ainda não têm estados salvos. Falta testá-los em um celular.",
+    "en": "Games that draw with OpenGL now have a place to show their picture. Among those already on the list: Fate/stay night, Fate/hollow ataraxia, Mega Man Legacy Collection, Webbed, Factorio, DOOM 3 and Slay the Spire. They use the phone's own OpenGL, whatever driver is chosen, and have no save states yet. They still have to be tried on a phone."
+   }
+  },
+  {
+   "id": "1.9.3-movimiento-lateral-thor",
+   "version": "1.9.3",
+   "date": "2026-12-28",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nuevo en Ajustes, Avanzado: Reconstruir el movimiento lateral, apagado al inicio. Es para portátiles como la AYN Thor si al apuntar moviendo la consola la mira sube y baja pero casi no va hacia los lados. Hay que sostenerla inclinada hacia arriba.",
+    "pt": "Novo em Configurações, Avançado: Reconstruir o movimento lateral, desligado no início. É para portáteis como o AYN Thor quando, ao mirar movendo o console, a mira sobe e desce mas quase não vai para os lados. É preciso segurá-lo inclinado para cima.",
+    "en": "New in Settings, Advanced: Rebuild sideways motion, off at first. It is for handhelds such as the AYN Thor when aiming by moving the console goes up and down but hardly to the side. Hold it tilted up."
+   },
+   "area": "controles"
+  },
+  {
+   "id": "1.9.3-mod-y-parche-fps",
+   "version": "1.9.3",
+   "date": "2026-12-28",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si un mod cambia el mismo código que el parche de fps de la app, el juego ya no se cierra al abrir: arranca a sus propios fps y la app te lo dice.",
+    "pt": "Se um mod muda o mesmo código que o patch de fps do app, o jogo não fecha mais ao abrir: ele inicia nos próprios fps e o app avisa.",
+    "en": "When a mod changes the same code as the app's frame rate patch, the game no longer closes as it opens: it starts at its own frame rate and the app tells you."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.9.3-mando-giroscopio-thor",
+   "version": "1.9.3",
+   "date": "2026-12-28",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En portátiles AYN como la Thor, el giroscopio de un control de PS4 o PS5 conectado debería funcionar en los juegos de Switch: el sistema lo escondía y se usaba el de la portátil.",
+    "pt": "Em portáteis AYN como o Thor, o giroscópio de um controle de PS4 ou PS5 conectado deve funcionar nos jogos de Switch: o sistema o escondia e era usado o do portátil.",
+    "en": "On AYN handhelds such as the Thor, the gyroscope of a connected PS4 or PS5 controller should work in Switch games: the system hid it, and the handheld's own was used."
+   },
+   "area": "controles"
+  },
+  {
    "id": "1.9.3-mali-santuarios-botw",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01007EF00011E000"
    ],
@@ -4056,7 +5498,7 @@
   {
    "id": "1.9.3-mali-computes-rechazados",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -4073,7 +5515,7 @@
   {
    "id": "1.9.3-ff-tactics-personajes",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010038B015560000"
    ],
@@ -4089,9 +5531,43 @@
    }
   },
   {
+   "id": "1.9.3-companeros-pantalla-completa",
+   "version": "1.9.3",
+   "date": "2026-12-28",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En la segunda pantalla, un compañero debería llenar toda la pantalla en más portátiles, moverse a 30 cuadros por segundo parejos y arrancar en negro, sin el texto técnico que aparecía un momento. Nuevo en Ajustes, Pantallas: Segunda pantalla más fluida, hasta 60 cuadros por segundo, apagado al inicio.",
+    "pt": "Na segunda tela, um companheiro deve preencher a tela toda em mais portáteis, se mover a 30 quadros por segundo estáveis e começar em preto, sem o texto técnico que aparecia por um momento. Novo em Configurações, Telas: Segunda tela mais fluida, até 60 quadros por segundo, desligado no início.",
+    "en": "On the second screen, a companion should fill the whole screen on more handhelds, move at a steady 30 frames a second, and start black, without the technical text that showed for a moment. New in Settings, Screens: Smoother second screen, up to 60 frames a second, off at first."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.9.3-companeros-paginas",
+   "version": "1.9.3",
+   "date": "2026-12-28",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En la segunda pantalla, al cambiar de página en un compañero, la página que se va ya no debería volver por un momento a como estaba al entrar, ni verse en blanco si cambia el tamaño. Un cambio que el compañero hace en el juego se aplica completo o no se aplica.",
+    "pt": "Na segunda tela, ao trocar de página em um companheiro, a página que sai não deve mais voltar por um momento a como estava ao entrar, nem aparecer em branco se o tamanho mudar. Uma mudança que o companheiro faz no jogo é aplicada por completo ou não é aplicada.",
+    "en": "On the second screen, when you change pages in a companion, the page you leave should no longer snap back for a moment to how it looked when you opened it, or go blank if the size changes. A change a companion makes in the game is applied whole or not at all."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.9.3-app-psp",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4106,9 +5582,26 @@
    "area": "app"
   },
   {
+   "id": "1.9.3-app-indonesio",
+   "version": "1.9.3",
+   "date": "2026-12-28",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app ahora está en indonesio (Bahasa Indonesia), traducida por nosotros. Automático la muestra en teléfonos en ese idioma, y se puede elegir en Ajustes, Idioma de la app. Las correcciones son bienvenidas.",
+    "pt": "O app agora está em indonésio (Bahasa Indonesia), traduzido por nós. O modo Automático mostra em celulares nesse idioma, e dá para escolher em Configurações, Idioma do app. Correções são bem-vindas.",
+    "en": "The app is now in Indonesian (Bahasa Indonesia), translated by us. Automatic shows it on phones set to that language, and it can be picked in Settings, App language. Corrections are welcome."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.9.3-actualizacion-mismos-shaders",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4125,7 +5618,7 @@
   {
    "id": "1.9.3-3ds-velocidad",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -4142,7 +5635,7 @@
   {
    "id": "1.9.3-3ds-pagina-velocidad",
    "version": "1.9.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",

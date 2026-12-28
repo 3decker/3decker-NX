@@ -1,0 +1,59 @@
+# 3DECKER-NX: `aspect_plan` left out: its wide picture is code of another loader: the game keeps the Switch's shape
+# GANUPI: Game profile of MOBILE SUIT GUNDAM SEED BATTLE DESTINY REMASTERED (Switch, base v0, display version 1.0.0)
+# Format: see dm/games/README.md
+# Unreal Engine 4 (project life), SDK 17.5.1, NVN, CRIWARE; one version 11 pak, its index and settings encrypted (dm/gfx/tools/uepak.py)
+# 3DECKER-NX: profile of igawa6/peanuts-native 944b9cc5 (Toakhorizone, GPL-3.0-or-later). Not run in this app yet.
+
+# ---- Identity ----
+title_id	010093C01F256000
+program_id	010093C01F256000
+
+# ---- App ----
+name	MOBILE SUIT GUNDAM SEED BATTLE DESTINY REMASTERED
+ipa	GundamSeedBattleDestinyRemastered.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v0	1.0.0	main=fa6d257d308cd9771ed23714a863eee5	subsdk0=f9dcd2fe370d6b4dad715e507901ffd2	sdk=282204d780682f470007d79e22acaa0d
+package	v0
+shader_versions	v0
+
+# ---- Files ----
+# every module main imports from
+modules	main subsdk0 sdk
+romfs_marker	life/Content/Paks/life-Switch.pak
+zip_store	.awb:.pak:.ttf
+
+# ---- Memory ----
+# guess: as Stray's, the same engine and SDK 17 (../010075101EF84000/game.tsv): the rewriter cuts Unreal's allocator and gives its address region what the alias region has room for
+mem_reserve	0x140000000
+mem_alias	0x118000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# the NPDM declares 80 MB of system resource and a 39-bit address space
+sys_resource	0x5000000
+address_space	39
+
+# ---- Graphics ----
+# Observed at boot: "depth mode near=0 (as D3D / Metal)"
+depth_mode	zero
+
+# ---- Shader split ----
+# the decoded shader code archives: the engine's global shaders and the game's material shaders
+shader_groups	ShaderArchive-Global-=global ShaderArchive-=game
+shader_note	MOBILE SUIT GUNDAM SEED BATTLE DESTINY REMASTERED shaders
+
+# ---- Turnip ----
+# GANUPI: the first mission's shadow map (8192x2048 D16, made, cleared and drawn in one frame) loses the device on Turnip (Adreno 840) while the low-resolution
+# depth buffer has its fast clear; always on in this app (Profile.ALWAYS_ON), Turnip only (README.md, Shadow maps on Turnip)
+option	DM_VK_TU_NO_LRZ_FC	Mission start fix	Clears the GPU's low-resolution depth buffer in full, so the first mission does not stop the game. Turnip only. Restart the game to apply.	restart
+# 3DECKER-NX: the author's reason is in README.md
+recommend	driver.id=18	option.DM_VK_TU_NO_LRZ_FC=on
+
+# ---- Picture shape ----
+# GANUPI begin: picture shapes (aspect_plan, dm/host/aspect_plan.h): Game settings > Display > Fill
+# This main has no 16/9 float to change, and its pictures keep their size (r.SetRes left alone: with it changed, strips of the old picture stayed at the edge).
+# 1) FMinimalViewInfo::CalculateProjectionMatrixGivenView: a camera that asks for 16:9 (bConstrainAspectRatio) no longer letterboxes the view: tbnz w8,#0 -> nop
+# 2) There, the axis whose field of view is kept: always the width, so a taller screen sees more above and below. The view's shape is its size's times the screen's shape
+#    over 16:9 (in the zeros after the text); between 16:9 and 2.625:1 the height of 16:9 is kept instead, and more is seen at the sides
+# GANUPI end

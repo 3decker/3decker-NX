@@ -12,9 +12,9 @@ ipa	AOT2FinalBattle.ipa
 app_category	public.app-category.games
 
 # ---- Versions ----
-build	917504		main=50eea3f69a38287afd46baf75ba1a6ba	subsdk0=798c30e126697f2222cf843f78f5c140	subsdk1=8e7d6d12b5980b540e55f0feda56d246	sdk=ae34e75d02925f4417b24499ad80c394
-package	917504
-shader_versions	917504
+build	v917504	v917504	main=50eea3f69a38287afd46baf75ba1a6ba	subsdk0=798c30e126697f2222cf843f78f5c140	subsdk1=8e7d6d12b5980b540e55f0feda56d246	sdk=ae34e75d02925f4417b24499ad80c394
+package	v917504
+shader_versions	v917504
 
 # ---- Files ----
 # every module main imports from

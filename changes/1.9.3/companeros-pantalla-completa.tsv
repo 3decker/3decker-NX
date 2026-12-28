@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	En la segunda pantalla, un compañero debería llenar toda la pantalla en más portátiles, moverse a 30 cuadros por segundo parejos y arrancar en negro, sin el texto técnico que aparecía un momento. Nuevo en Ajustes, Pantallas: Segunda pantalla más fluida, hasta 60 cuadros por segundo, apagado al inicio.
+pt	Na segunda tela, um companheiro deve preencher a tela toda em mais portáteis, se mover a 30 quadros por segundo estáveis e começar em preto, sem o texto técnico que aparecia por um momento. Novo em Configurações, Telas: Segunda tela mais fluida, até 60 quadros por segundo, desligado no início.
+en	On the second screen, a companion should fill the whole screen on more handhelds, move at a steady 30 frames a second, and start black, without the technical text that showed for a moment. New in Settings, Screens: Smoother second screen, up to 60 frames a second, off at first.
+source	Peanuts Native #3915, #3038 and issue #4052 (GPL-3.0-or-later); not tried on a phone yet

@@ -5324,6 +5324,7 @@ Open on GitHub	Abrir en GitHub
 Supported now: add it	Ya tiene soporte: agrégalo
 A folder (with base/, and updates/ if any)	Una carpeta (con base/, y updates/ si hay)
 A .nup file, or an NSP Box .nsp file	Un archivo .nup, o un .nsp de NSP Box
+The app could not read the shaders of {}, but your copy is not the problem. Close other apps, then tap Retry. If it stops again, share the build log with a bug report.	La app no pudo leer los shaders de {}, pero tu copia no es el problema. Cierra otras apps y toca Reintentar. Si se detiene de nuevo, comparte el registro de preparación con un reporte.
 {} draws with its own Vulkan or OpenGL shaders, and this app version cannot build that kind of game for Android yet. Retrying will not help: a later app version will say when it can.	{} dibuja con sus propios shaders de Vulkan u OpenGL, y esta versión de la app todavía no puede preparar ese tipo de juego para Android. Reintentar no va a ayudar: una versión futura de la app dirá cuándo se pueda.
 # Nintendo DS (1.7.0)
 Nintendo DS games folders	Carpetas de juegos de Nintendo DS
@@ -5971,6 +5972,7 @@ Your thank-you adds one to our count of installations. Only a random number, the
 {} stopped. Android closed it. Close other apps, then tap Retry.	{}: Android detuvo el paso. Cierra otras apps y toca Reintentar.
 {} stopped. A game file is damaged: {}. Copy or dump the game again, then import it again.	{}: el paso se detuvo. Un archivo del juego está dañado: {}. Copia o vuelca el juego otra vez e impórtalo de nuevo.
 {} stopped: a file could not be read or written ({}). Tap Retry. If it stops again, share the build log with a bug report.	{}: el paso se detuvo porque no se pudo leer o escribir un archivo ({}). Toca Reintentar. Si se detiene otra vez, comparte el registro de preparación con un reporte de error.
+A mod in this game changes the same code as the app's frame rate patch, so the game runs at its own frame rate. To choose the frame rate, prepare the game again without that mod.	Un mod de este juego cambia el mismo código que el parche de fps de la app, así que el juego corre a sus propios fps. Para elegir los fps, prepara el juego otra vez sin ese mod.
 The driver you picked ({}) did not load on this phone, so the phone's own is used. Pick another one in Settings › GPU driver.	El driver que elegiste ({}) no se pudo cargar en este teléfono, así que se usa el del teléfono. Elige otro en Ajustes › Driver de GPU.
 Tutorial with pictures	Tutorial con imágenes
 Step by step: add games, play, change the GPU driver (opens the browser)	Paso a paso: agregar juegos, jugar, cambiar el driver de GPU (abre el navegador)
@@ -6277,3 +6279,22 @@ All off costs nothing. If a game loses speed, turn off the smoothing first. Scre
 Changes the finished picture: sharpness, colors, dark areas, help for color blindness, smoother edges and color bands. A game can have its own, and the quick menu changes it live.	Cambia la imagen ya terminada: nitidez, colores, zonas oscuras, ayuda para el daltonismo, bordes más suaves y franjas de color. Un juego puede tener los suyos y el menú rápido los cambia al momento.
 Keeps the ground and walls sharp further away, where games blur them to save work. On a weak phone it can cost some speed.	Mantiene nítidos el suelo y las paredes a lo lejos, donde los juegos los emborronan para ahorrar trabajo. En un teléfono sencillo puede costar algo de velocidad.
 As the game has them	Como vienen en el juego
+To touch the second screen, choose Wii U GamePad as the type of controller 1 in the input settings.	Para tocar la segunda pantalla, elige Wii U GamePad como tipo del control 1 en los ajustes de controles.
+Smoother second screen	Segunda pantalla más fluida
+Companions move at up to 60 frames a second instead of 30. Being tested: it uses more battery and can slow the game.	Los compañeros se mueven hasta a 60 cuadros por segundo en vez de 30. En prueba: gasta más batería y puede hacer más lento el juego.
+A companion's page moves at up to 60 frames a second instead of 30. Only companions made for 60 look different; the others stay the same. It gives the phone more work, so a heavy game can run slower. From the next game start.	La página de un compañero se mueve hasta a 60 cuadros por segundo en vez de 30. Solo se ven distintos los compañeros hechos para 60; los demás siguen igual. Le da más trabajo al teléfono, así que un juego pesado puede ir más lento. Desde el próximo inicio del juego.
+Buttons on the second screen	Botones en la segunda pantalla
+Hide the buttons on the second screen	Ocultar los botones de la segunda pantalla
+Rebuild sideways motion	Reconstruir el movimiento lateral
+Try this if motion aim hardly moves to the side though up and down works (a gyroscope without that axis, as an AYN Thor's).	Pruébalo si al apuntar con movimiento casi no se mueve hacia los lados pero arriba y abajo sí (un giroscopio sin ese eje, como el de una AYN Thor).
+A roll of the handheld then moves the aim too. Hold it tilted up, not flat.	Entonces inclinar la portátil de lado también mueve la mira. Sostenla inclinada hacia arriba, no plana.
+Off: the gyroscope reports every turn	Apagado: el giroscopio avisa de todos los giros
+The GPU driver in use lacks a memory feature that this APK draws with (placed memory maps): the screen would stay black.	Al controlador de GPU en uso le falta una función de memoria con la que dibuja esta APK (placed memory maps): la pantalla se quedaría en negro.
+This APK needs Vulkan 1.3, and the GPU driver in use has Vulkan {}: the game would close at the start.	Esta APK necesita Vulkan 1.3 y el controlador de GPU en uso tiene Vulkan {}: el juego se cerraría al empezar.
+This APK needs Vulkan 1.1, and the GPU driver in use has Vulkan {}: the game would close at the start.	Esta APK necesita Vulkan 1.1 y el controlador de GPU en uso tiene Vulkan {}: el juego se cerraría al empezar.
+The Mali APK is the one made for this phone's GPU. It installs over this app: your games and saves stay.	La APK Mali es la que está hecha para la GPU de este teléfono. Se instala encima de esta app: tus juegos y partidas se quedan.
+Pick another driver (for example Turnip on an Adreno GPU, or PanVK on a Mali one) in Settings › GPU driver, or in the game's page › Graphics.	Elige otro controlador (por ejemplo Turnip en una GPU Adreno, o PanVK en una Mali) en Ajustes › Controlador de GPU, o en la página del juego › Gráficos.
+The drivers the app can install are not for this GPU, and no other APK is known to draw Switch games on it.	Los controladores que la app puede instalar no son para esta GPU, y no se conoce otra APK que dibuje juegos de Switch en ella.
+This GPU driver cannot draw Switch games	Este controlador de GPU no puede dibujar juegos de Switch
+This phone cannot draw Switch games yet	Este teléfono todavía no puede dibujar juegos de Switch
+No shader was found, and {} of the {} this app knows come from files that {} has, the first {}.\nLog: {}	No se encontró ningún shader, y {} de los {} que esta app conoce vienen de archivos que {} tiene; el primero, {}.\nRegistro: {}

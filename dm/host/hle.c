@@ -59,10 +59,15 @@ static const hle_ent *hle_find(const char *name) {
     return NULL;
 }
 
+#ifdef __ANDROID__
+__attribute__((weak)) void *vka_gl_import(const char *name);   // 3DECKER-NX: vka_gl.c; absent in the unit tests
+#endif
 uint64_t resolve_import(module_t *m, const char *name) {
 #ifdef __ANDROID__  // PEANUTS: the verified profile selects a separate guest Vulkan dispatch table.
     void *vk = vka_guest_import(name);
     if (vk) return (uint64_t)vk;
+    void *gl = vka_gl_import ? vka_gl_import(name) : NULL;   // 3DECKER-NX: only for a game that draws its whole frame with OpenGL (vka_glwin.inc)
+    if (gl) return (uint64_t)gl;
 #endif
     const hle_ent *e = hle_find(name);
     if (e) {
@@ -101,6 +106,7 @@ uint64_t resolve_import(module_t *m, const char *name) {
 int hle_implements(const char *name) {
 #ifdef __ANDROID__  // PEANUTS: weak imports use the same dispatch as strong ones.
     if (vka_guest_import(name)) return 1;
+    if (vka_gl_import && vka_gl_import(name)) return 1;   // 3DECKER-NX
 #endif
     return hle_find(name) != NULL;
 }

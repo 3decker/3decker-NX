@@ -1,0 +1,29 @@
+# Baten Kaitos II, program 2 of Baten Kaitos I & II HD Remaster 1.0.3.
+# 3DECKER-NX: profile of seedds/nxnative a0775e1c (seedds, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+title_id	0100C07018CA6002
+program_id	0100C07018CA6002
+name	Baten Kaitos II
+ipa	BatenKaitosII.ipa
+app_category	public.app-category.games
+# 3DECKER-NX: `program_of 0100C07018CA6000` left out: how the Mac packs a collection in one app: here each program has its own profile and pack
+
+build	v196608	1.0.3	main=446dd0dc908e197cefea6b3548fc9fd6	subsdk0=ff0149d0b5e882b87c2f06a981302b13	sdk=3053b22935e32ddf15ef81997603e5c2
+package	v196608
+shader_versions	v196608
+
+modules	main subsdk0 sdk
+romfs_marker	Data/StreamingAssets/Switch/Batenkaitos2/Sounds/BT2_02_DIALOG.awb
+zip_store	.acb:.awb:.bundle:.dat:.json:.mp4
+
+# 3DECKER-NX: 1 GiB more than nxnative's: this app's SDK rules leave regions of 1 GB and more aligned to 1 GB, which cost Neon White its last one
+mem_reserve	0x180000000
+mem_alias	0x158000000
+mem_stack	0x10000000
+# Switch hardware pool with a 1 GB StandardAllocator cap (docs/reference/memory.md, The heap check's 1 GB pool picked a game's low graphics)
+app_pool	0xCD500000
+stdalloc_cap	0x40000000
+sys_resource	0x1000000
+
+depth_mode	zero
+shader_groups	/Data/=data
+shader_note	Baten Kaitos Ⅰ&Ⅱ HD Remaster shaders

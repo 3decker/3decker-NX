@@ -30,13 +30,13 @@
 ## What's new
 
 <!-- news:begin -->
-**1.9.2** (2026-12-28): Each game's page shows the settings that work for others with a phone like yours, and you can use them with one tap. Also save states in three more games and better use of two-screen handhelds.
+**1.9.3** (2026-12-28): PSP games (as a test), the app in Indonesian, optional picture touch-ups, and 76 more games you can prepare and try, among them the first that use OpenGL. Also changes being tested for 3DS and two-screen handhelds.
 <!-- news:end -->
 
 <!-- stars:begin -->
 ## What players say
 
-**★ 4.6 out of 5**, from 534 opinions sent from the app up to 2026-12-27. **281 of the 340 people** who answered would recommend it to a friend, 43 said maybe and 16 said no. The bad ones count too, and each installation counts once from version 1.8.6 on: [read them all](https://github.com/3decker/3decker-NX-reports/issues?q=label%3Aopinion).
+**★ 4.6 out of 5**, from 550 opinions sent from the app up to 2026-12-28. **289 of the 348 people** who answered would recommend it to a friend, 43 said maybe and 16 said no. The bad ones count too, and each installation counts once from version 1.8.6 on: [read them all](https://github.com/3decker/3decker-NX-reports/issues?q=label%3Aopinion).
 
 Version 1.9.0 alone: **4.7 out of 5**, from 25 opinions.
 
@@ -45,23 +45,23 @@ Version 1.9.0 alone: **4.7 out of 5**, from 25 opinions.
 
 | Stars | Opinions |
 |---|---|
-| ★★★★★ | 423 |
-| ★★★★☆ | 65 |
-| ★★★☆☆ | 23 |
+| ★★★★★ | 437 |
+| ★★★★☆ | 66 |
+| ★★★☆☆ | 24 |
 | ★★☆☆☆ | 8 |
 | ★☆☆☆☆ | 15 |
 
 | Graphics chip | Average | Opinions |
 |---|---|---|
-| Fast Snapdragon (Adreno 740 and up) | 4.8 | 231 |
-| Other Snapdragon (Adreno) | 4.7 | 173 |
-| Mali and PowerVR | 4.4 | 108 |
+| Fast Snapdragon (Adreno 740 and up) | 4.8 | 242 |
+| Other Snapdragon (Adreno) | 4.7 | 175 |
+| Mali and PowerVR | 4.4 | 111 |
 | Others (Samsung Xclipse) | 4.2 | 22 |
 
 | Main problem, from those who gave 1 to 3 stars | Opinions |
 |---|---|
 | Picture or sound | 3 |
-| It runs slowly | 1 |
+| It runs slowly | 2 |
 | Hard to use | 1 |
 | Something else | 1 |
 
@@ -93,13 +93,14 @@ Version 1.9.0 alone: **4.7 out of 5**, from 25 opinions.
 
 | | |
 |---|---|
-| 🎮 **Switch 1 and Switch 2 in one app** | <!-- games:switch1 -->755<!-- /games --> Switch 1 games (32-bit ones too, from 1.4.3), plus <!-- games:switch2 -->46<!-- /games --> Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). Not all of them are tested: the [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) and *Does my game work?* in the app say which ones are. |
+| 🎮 **Switch 1 and Switch 2 in one app** | <!-- games:switch1 -->827<!-- /games --> Switch 1 games (32-bit ones too, from 1.4.3), plus <!-- games:switch2 -->50<!-- /games --> Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). Not all of them are tested: the [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) and *Does my game work?* in the app say which ones are. |
 | 🕹️ **GameCube, Wii, Wii U and 3DS too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U), and from 1.3.7 [Azahar](https://github.com/azahar-emu/azahar) (Nintendo 3DS), run inside the app: one button on Home, your own game folders. From 1.7.2, **Mario Kart Arcade GP** and **GP 2** (USA) start and have a coin button. |
 | 👾 **Game Boy, Nintendo DS and Nintendo 64** | From 1.7.0, in Consoles › All consoles: Game Boy, Color and Advance (mGBA), Nintendo DS (melonDS DS, with its touch screen) and, as a first test version, Nintendo 64 (mupen64plus-next with paraLLEl-RDP: it needs Vulkan 1.1 and, on an Adreno GPU, an installed Turnip driver). On-screen buttons or a controller, a save state, and covers. From 1.7.2, their own picture settings: stretch or fill the screen, Sharp, LCD and CRT filters, the Nintendo 64's resolution and the Game Boy's colors. |
 | 🎮 **NES and Super Nintendo** | From 1.8.0, in Consoles › All consoles: NES (Nestopia) and Super Nintendo (Supafaust), with on-screen buttons or a controller, three save states, covers and picture settings. No file from the console is needed. Famicom Disk System games and the few Super Nintendo cartridges with a DSP-3, DSP-4, OBC1, S-RTC, SPC7110 or ST01x chip do not run yet. Tried on a Galaxy Z Fold 6 with free homebrew games. |
 | 💿 **Sega and PlayStation** | From 1.8.0, in Consoles › All consoles: Sega Genesis (Mega Drive), Master System, Game Gear and, as an experiment, Sega CD and 32X (BlastEm), and PlayStation (SwanStation) with its sticks, memory cards and games of several discs. On-screen buttons or a controller, three save states, covers and picture settings. Cartridges and PlayStation need no file from the console; Sega CD and 32X need your own console's BIOS. Genesis and PlayStation were tried on a Galaxy Z Fold 6 with free homebrew games; Sega CD and 32X have not been tested. |
+| 🎮 **PSP, as a test** | From 1.9.3, in Consoles › All consoles: PSP (PPSSPP), with on-screen buttons and a stick or a controller, save states, and a picture of 2x or 4x the resolution. We have only run two free homemade games on it. |
 | 🗂️ **Every game on one page** | From 1.3.8, Consoles › All consoles shows the games of every console in one grid, each with its cover, its console and its play time, with search, favorites and recent-first order. It can be the page the app opens on. |
-| 🇪🇸 **In Spanish and Portuguese** | From 1.3.8, Settings › App › App language: Automatic, English, Español or (from 1.5.3) Português (Brasil). From 1.5.5 more than 900 more texts are translated, and from 1.5.6 Spanish says *Preparar* everywhere. |
+| 🇪🇸 **In Spanish, Portuguese and Indonesian** | From 1.3.8, Settings › App › App language: Automatic, English, Español, (from 1.5.3) Português (Brasil) or (from 1.9.3) Bahasa Indonesia. From 1.5.5 more than 900 more texts are translated, and from 1.5.6 Spanish says *Preparar* everywhere. |
 | ⚡ **Each game tuned for your phone** | From 1.3.9, every game's page has a *Recommended for your GPU* card (driver and settings), and from 1.4.0 a *Performance* card: Battery / Balanced / Performance in one tap, how your last session ran, and a side-by-side test of two drivers. Heat and memory warnings come before the phone slows down. |
 | 📣 **Send a report in three taps** | From 1.4.0, say how a game ran (crashed, looks wrong, slow, works well) with stars; from 1.4.1 it can be sent with no GitHub account, and from 1.4.4 it can carry the game's log (cleaned: no file names, folders or keys). Every report lists what it sends before it goes, and a weekly summary in [3decker-NX-reports](https://github.com/3decker/3decker-NX-reports) feeds the recommended settings. From 1.5.8, GameCube, Wii, Wii U and 3DS games can be reported too, from their page in All consoles or from the emulator's pause menu, and a preparation that stopped can be reported with its log. |
 | ✅ **A compatibility list from real phones** | The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) gathers every *It works well* report players send from the app (phone, chip, Android, driver, settings and frame rate), and the games the 3decker-NX team tested itself, with the version. |
@@ -149,15 +150,16 @@ Each APK updates itself only to its own kind. To switch kind, install the other 
 ### Our changes, version by version
 
 <!-- versions:begin -->
+- **1.9.3** (2026-12-28): PSP games (as a test), the app in Indonesian, optional picture touch-ups, and 76 more games you can prepare and try, among them the first that use OpenGL. Also changes being tested for 3DS and two-screen handhelds.
 - **1.9.2** (2026-12-28): Each game's page shows the settings that work for others with a phone like yours, and you can use them with one tap. Also save states in three more games and better use of two-screen handhelds.
 - **1.9.1** (2026-12-27): 118 more games you can prepare and try, save states in the Legacy version too, and a Home that shows more games in the same window. Also fixes being tested for playing on a TV, Resident Evil Requiem and Hollow Knight: Silksong (Switch 2).
 - **1.9.0** (2026-12-27): Save any moment of a Switch 1 game and come back to it (experimental), and the app tells you when it improves a game you already prepared. Also fixes being tested for FIFA 23, FIFA 18, DREDGE, Splatoon 3 and Pikmin 3.
 - **1.8.6** (2026-12-27): A new Home with every console: the game you played last, a carousel, and the games of each one. Also fixes being tested for Mortal Kombat 1 (update 1.29.0), Civilization VI and Final Fantasy VIII.
-- **1.8.5** (2026-12-27): 82 new Switch 1 games to try, newer versions in 25 games, and improvements being tested for Switch 2 games, above all on the AYN Thor. The Xbox left trigger is now Z in Nintendo 64.
 
 <details>
-<summary><b>Older versions (51)</b></summary>
+<summary><b>Older versions (52)</b></summary>
 
+- **1.8.5** (2026-12-27): 82 new Switch 1 games to try, newer versions in 25 games, and improvements being tested for Switch 2 games, above all on the AYN Thor. The Xbox left trigger is now Z in Nintendo 64.
 - **1.8.4** (2026-12-27): A tutorial with pictures, step by step, in Settings › Help and on the web. And fixes being tested: a TV on a cable with Swap screens, missing covers, and clear notices when Android blocks a folder or a driver does not load.
 - **1.8.3** (2026-12-25): 🎄 Merry Christmas! Fewer crashes when Switch 1 and Switch 2 games open. The classic consoles save your game every 30 seconds. One tap to use your driver on the other consoles. 8 new game profiles being tested, such as Dragon's Dogma and Mario Strikers, and fixes being tested for crashes and picture in more games.
 - **1.8.2** (2026-12-25): 53 new games being tested: 45 for Switch 1, such as Pikmin 1 and 2, Terraria and Persona 3 Portable, and 8 for Switch 2. The 3DS settings are saved now, and the video memory some Qualcomm drivers left in use is freed. Fixes being tested for games that close, sound that cuts out and games that did not finish preparing.
@@ -217,7 +219,7 @@ The files are on the [releases page](https://github.com/3decker/3decker-NX/relea
 
 ### Our changes, game by game
 
-**Switch 1 and Switch 2 in one app.** 3decker-NX has profiles for **<!-- games:switch1 -->755<!-- /games --> Switch 1 games** (Peanuts Native's, plus the ones below) and **<!-- games:switch2 -->46<!-- /games --> Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
+**Switch 1 and Switch 2 in one app.** 3decker-NX has profiles for **<!-- games:switch1 -->827<!-- /games --> Switch 1 games** (Peanuts Native's, plus the ones below) and **<!-- games:switch2 -->50<!-- /games --> Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
 
 <details>
 <summary><b>The Switch 2 games, with their versions</b></summary>
@@ -463,6 +465,54 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | The Legend of Heroes: Trails through Daybreak | `010040C01D248000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (7105de7e, by aaron4567891-prog; GPL-3.0-or-later), not tested yet in this app; update 1.0.1 (v65536) |
 | WITCH ON THE HOLY NIGHT | `010012A017F18000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (abf6791c, by CerberusRev; GPL-3.0-or-later), not tested yet in this app; update 1.0.3 (v196608) |
 | Webbed | `0100842014E72000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (52165ed3, by shirai91; MIT), not tested yet in this app; base version 1.0.0 (v0) |
+| Undertale | `010080B00AD66000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (ca06c6d6, by Filip722; GPL-3.0-only), not tested yet in this app; update 1.11 (v131072) |
+| Layton's Mystery Journey: Katrielle and the Millionaires' Conspiracy DX+ | `0100FDB00AA80000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (f650e948, by shirai91; MIT), not tested yet in this app; update 1.1.0 (v65536). The Japanese release |
+| FM24 Touch | `01008B101B87A000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (584411cc, by shirai91; MIT), not tested yet in this app; update 1.0.1 (v65536) |
+| The Smurfs Mission Vileaf | `010040A01407E000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (98260393, by Filip722; GPL-3.0-only), not tested yet in this app; update 1.0.19.1 (v262144) |
+| Windswept | `0100B3202490A000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (01c9fb9f, by fooskow; GPL-3.0-or-later), not tested yet in this app; update 1.0.2 (v131072) |
+| ARK: Survival Evolved - Ultimate Survivor Edition | `0100D4A00B284000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (b42cb5c2, by BBlueSkyy; GPL-3.0-or-later), not tested yet in this app; update 2.0.15 (v1114112). Preparing takes long and the game asks for much memory |
+| THE KING OF FIGHTERS XIII GLOBAL MATCH | `0100DC701A388000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (17d7e559, by BBlueSkyy; GPL-3.0-or-later), not tested yet in this app; base version 1.0.3 (v0) |
+| Taxi Chaos 2 | `0100FDE0228C6000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (6ecf45ab, by igawa6; GPL-3.0-or-later), not tested yet in this app; update 1.0.5 (v327680) |
+| Star Overdrive | `010047E01EA24000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (1ea461fb, by Ravi9733; GPL-3.0-or-later), not tested yet in this app; base version base (v0) |
+| MELTY BLOOD: TYPE LUMINA | `01001E30126A0000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (9ff5e0dc, by davdxpx; GPL-3.0-only), not tested yet in this app; update 1.4.6 (v1966080) |
+| Fire Emblem Warriors | `0100F15003E64000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (54d248ae, by halasik3; GPL-3.0-or-later), not tested yet in this app; update 1.5.0 (v327680). Torches and lights may flicker |
+| SUPER ROBOT WARS V | `0100CA400E300000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (7669ebfb, by novasound6945; MIT), not tested yet in this app; update 1.0.2 (v131072) |
+| SUPER ROBOT WARS T | `01006C900CC60000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (47a4a16d, by novasound6945; MIT), not tested yet in this app; update 1.0.5 (v1) |
+| The Pyraplex | `0100BBD00D9D6000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (7fb1be53, by novasound6945; MIT), not tested yet in this app; update 2.22 (v262144) |
+| Bulletstorm: Duke of Switch Edition | `01003DD00D658000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (d44e17d6, by BBlueSkyy; GPL-3.0-or-later), not tested yet in this app; base version 1.0.0 (v0) |
+| Milk inside a bag of milk and Milk outside a bag of milk | `0100DBA0193F6000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (d44e17d6, by BBlueSkyy; GPL-3.0-or-later), not tested yet in this app; update 1.1 (v65536) |
+| Samurai Jack: Battle Through Time | `01006C600E46E000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (feee3689, by BBlueSkyy; GPL-3.0-or-later), not tested yet in this app; update 1.0.3 (v196608) |
+| Gas Guzzlers Extreme | `0100366013DA8000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (5542be78, by BBlueSkyy; GPL-3.0-or-later), not tested yet in this app; update 1.8.0.210919 (v65536) |
+| Kao the Kangaroo | `0100956016464000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (296146df, by BBlueSkyy; GPL-3.0-or-later), not tested yet in this app; update 1.5 (v327680) |
+| Mortal Kombat: Legacy Kollection | `01005E902232A000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (cc1c832d, by aaron4567891-prog; GPL-3.0-or-later), not tested yet in this app; update 1.0.2 (v131072). It makes shaders when it starts: Prepare opens it once by itself to finish |
+| Ys Memoire: The Oath in Felghana | `0100F4001E3A0000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (9ff5e0dc, by davdxpx; GPL-3.0-only), not tested yet in this app; update 1.0.1 (v65536) |
+| Disney Epic Mickey: Rebrushed | `0100DA201EBF8000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (b46dfa1d, by davdxpx; GPL-3.0-only), not tested yet in this app; update 1.0.4 (v262144) |
+| Fire Emblem Warriors | `0100EAE003A5A000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (83e4b771, by huangzhuo920331; GPL-3.0-or-later), not tested yet in this app; update 5.0.0 (v327680) |
+| Shadowverse: Champion's Battle | `01003B90136DA000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (8fa91f50, by rospec14; MIT), not tested yet in this app; base version 1.3.0 (v0). The camera may shake while walking |
+| GRANDIA II HD Remaster | `0100E0600BBC8002` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (9b024f7d, by ElHereward; MIT), not tested yet in this app; update 1.01.19 (v1). Only GRANDIA II of the collection is here, on its own card, in the language the game picks |
+| Disgaea 7: Vows of the Virtueless | `01008D501A326000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (746da93c, by Ecparterhacs; MIT), not tested yet in this app; update 1.3.1 (v262144) |
+| Disgaea 4 Complete+ (KR) | `0100D8400F816000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (2be96690, by novasound6945; MIT), not tested yet in this app; update 1.1.0 (v1). This is the Korean release |
+| The Great Ace Attorney Chronicles (CN) | `0100D7F00FAAA000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (afdcba37, by qzj112223; MIT), not tested yet in this app; base version 1.0.0(CN1.3) (v0). This is the Chinese release; the worldwide one has its own card |
+| METAL GEAR SOLID - Master Collection Version | `0100C1301A9C2000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (51cf5dd3, by NamelessSaint8; MIT), not tested yet in this app; update 3.0.0 (v458752) |
+| DEMONS' NIGHT FEVER | `0100B8E026374000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (57810c8e, by novasound6945; MIT), not tested yet in this app; base version 1.0.0 (v0) |
+| A-Train: All Aboard! Tourism | `0100A3E010E56000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (27efc89c, by novasound6945; MIT), not tested yet in this app; update 1.0.1 (v65536) |
+| PowerWash Simulator | `0100926016012000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (bcc92a05, by ElHereward; MIT), not tested yet in this app; update 1.11.0 (v1245184) |
+| Flight Simulator 2026 | `01001BE027AC2000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (57810c8e, by novasound6945; MIT), not tested yet in this app; update 1.0.1 (v65536) |
+| MOBILE SUIT GUNDAM SEED BATTLE DESTINY REMASTERED | `010093C01F256000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (944b9cc5, by Toakhorizone; GPL-3.0-or-later), not tested yet in this app; base version 1.0.0 (v0) |
+| Endless Ocean Luminous | `010067B017588000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (5f658428, by Veierae; GPL-3.0-or-later), not tested yet in this app; base version 1.0.0 (v0) |
+| The Hong Kong Massacre | `01001950137D8000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (bd97244b, by kaiyoti; GPL-3.0-or-later), not tested yet in this app; update 1.0.1 (v65536) |
+| The Plucky Squire | `01006BD018B54000` | Profile from [hidayat077/Polar](https://github.com/hidayat077/Polar) (3316fc14, by hidayat077; MIT), not tested yet in this app; base version 1.0.8 (v0) |
+| Disgaea 4 Complete+ | `0100A9800E9B4000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (b46dfa1d, by davdxpx; GPL-3.0-only), not tested yet in this app; update 1.1.0 (v131072) |
+| Samurai Warriors 5 | `0100B28014132000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (33e999a3, by v39192503-ux; GPL-3.0-or-later), not tested yet in this app; update v196608 |
+| Zombie Army 4: Dead War | `01000BF0152FA000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (9ff5e0dc, by 𝕏0L0™; GPL-3.0-only), not tested yet in this app; update 1.1.0 (v65536). A Turnip driver ran it faster than the system one |
+| NARUTO SHIPPUDEN: Ultimate Ninja STORM TRILOGY | `0100EC800800C000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (e1b0e0cc, by ddagent; GPL-3.0-or-later), not tested yet in this app; base version 1.0.0 (v0) |
+| LUNARiA -Virtualized Moonchild- | `010020901D47E000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (32fd86d0, by CerberusRev; GPL-3.0-or-later), not tested yet in this app; base version 1.0.0 (v0) |
+| Ben 10: Power Trip | `01009CD00E3AA000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (1f830016, by Steven; GPL-3.0-or-later), not tested yet in this app; base version v0 |
+| LEGO MARVEL Super Heroes 2 | `01007690040A0000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (10fddcb8, by kikamitrsh22; GPL-3.0-or-later), not tested yet in this app; update 1.0.7 (v458752) |
+| Tape to Tape | `0100D830204E0000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (2a5bed97, by tronzop; GPL-3.0-or-later), not tested yet in this app; base version 1.0.0 (v0) |
+| Mario + Rabbids® Sparks of Hope | `0100FC60185AE000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (7716fd93, by yukio; GPL-3.0-or-later), not tested yet in this app; update 1.6.2 (v393216). This is the Asian release, with its own ID |
+| ABZU | `0100C1300BBC6000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (d84758a1, by Steven, Veierae; GPL-3.0-or-later), not tested yet in this app; base version v0 |
+| MotoGP™18 | `0100361007268000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (931ac665, by hadymoch78-web; MIT), not tested yet in this app; base version 1.0.0 (v0). The bike's front windscreen and some pictures on the bikes may be missing |
 
 <a id="games-183-nx"></a>
 Only run on a Mac (Switch 1):
@@ -634,6 +684,86 @@ Only run on a Mac (Switch 1):
 | Neon Abyss 2 | `010052002641E000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (fbb96e59, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072) |
 | コットンリブート ハイテンション！ | `010050001F7E4000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (8eb27fea, by BalkrishanSingh; MIT), not tested yet in this app and never run on Android; update 1.0.6 (v393216) |
 | World War Z | `010099F013898000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (76fe0d3b, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.8 (v458752). Its campaign runs a server inside the game, which never uses the internet |
+| Katana ZERO | `010029600D56A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.5 (v262144) |
+| LIMBO | `01009C8009026000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.3 (v196608) |
+| Chicory: A Colorful Tale | `0100DEC01622A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.4 (v262144) |
+| Downwell | `010093D00C726000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072) |
+| Hyper Light Drifter - Special Edition | `01003B200B372000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.3.1 (v262144) |
+| Risk of Rain Returns | `0100D1801A0F4000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.5 (v196608) |
+| TetherGeist | `0100B05026436000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.8 (v262144) |
+| The Cosmic Wheel Sisterhood | `010013401ABDC000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.1.1 (v262144) |
+| The Case of the Golden Idol | `0100D1C01B5B6000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.4 (v262144) |
+| Layton's Mystery Journey: Katrielle and the Millionaires' Conspiracy – Deluxe Edition | `0100FB700D224000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.1 (v65536) |
+| The Journey Down Trilogy | `01008EF00C900000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0) |
+| NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO | `01003F800CF5C000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.1.0 (v65536) |
+| Darkest Dungeon | `01008F1008DA6000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.3.0 (v393216). Its drawing is made for a computer's OpenGL and is converted while it plays: parts of the picture may be missing |
+| Digimon Story Cyber Sleuth: Complete Edition | `010014E00DB56000` | Profile of the Peanuts Native tree, not tested yet in this app; update 1.0.3 |
+| Well Dweller | `0100217023F6C000` | Profile of the Peanuts Native tree, not tested yet in this app; base version 1.0.0 |
+| Balatro | `0100CD801CE5E000` | Profile of the Peanuts Native tree, not tested yet in this app; update 1.1.3 |
+| Mecha Ritz: Steel Rondo | `0100584014660000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (d1ceab06, by BalkrishanSingh; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0) |
+| Sophstar | `01000EF0185BE000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e1ac7407, by BalkrishanSingh; MIT), not tested yet in this app and never run on Android; update 1.0.1 (v65536) |
+| Shrek 2 Remastered | `01000750246F0000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (10bb5560, by cloverfield11; MIT), not tested yet in this app and never run on Android; base version 1.0.2 (v0). Colours may look washed out in 3D scenes |
+| GRID Autosport | `0100DC800A602000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (d7a32c04, by seedds; MIT), not tested yet in this app and never run on Android; update 1.10.1_70328 (v655360). It makes shaders when it starts: Prepare opens it once by itself to finish |
+| ACA NEOGEO THE KING OF FIGHTERS '97 | `0100170008728000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (314d692b, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0). It makes shaders when it starts: Prepare opens it once by itself to finish |
+| ACA NEOGEO METAL SLUG 2 | `010086300486E000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (314d692b, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0). It makes shaders when it starts: Prepare opens it once by itself to finish |
+| CHRONO CROSS: THE RADICAL DREAMERS EDITION | `0100AC20128AC000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (f1d0d4a7, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.3 (v262144). It is a collection: Prepare also prepares the games it starts |
+| CHRONO CROSS | `0100AC20128AC001` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (f1d0d4a7, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.3 (v262144). It is part of a collection: start it from the collection's first screen, or from its own card |
+| RADICAL DREAMERS | `0100AC20128AC002` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (f1d0d4a7, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.3 (v262144). It is part of a collection: start it from the collection's first screen, or from its own card |
+| Baten Kaitos I & II HD Remaster | `0100C07018CA6000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (db0c6fec, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.3 (v196608). It is a collection: Prepare also prepares the games it starts |
+| Baten Kaitos I | `0100C07018CA6001` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (a0775e1c, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.3 (v196608). It is part of a collection: start it from the collection's first screen, or from its own card |
+| Baten Kaitos II | `0100C07018CA6002` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (a0775e1c, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.3 (v196608). It is part of a collection: start it from the collection's first screen, or from its own card |
+| Assassin’s Creed® The Ezio Collection | `0100670014482000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (da369ef9, by seedds; MIT), not tested yet in this app and never run on Android; update 1.3 (v196608). It is a collection: Prepare also prepares the games it starts |
+| Assassin’s Creed Brotherhood | `0100670014482001` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (4a1d3756, by seedds; MIT), not tested yet in this app and never run on Android; update 1.3 (v196608). It needs the game data the store delivers as an add-on (Brotherhood) |
+| Assassin’s Creed Revelations | `0100670014482002` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (da369ef9, by seedds; MIT), not tested yet in this app and never run on Android; update 1.3 (v196608). It needs the game data the store delivers as an add-on (Revelations) |
+| Assassin’s Creed Revelations — The Lost Archive | `0100670014482003` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (da369ef9, by seedds; MIT), not tested yet in this app and never run on Android; update 1.3 (v196608). It needs the game data the store delivers as an add-on (Revelations) |
+| Child of Light Ultimate Edition + Valiant Hearts: The Great War | `01006C70146A2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (10982ca0, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0 (v0). It is a collection: Prepare also prepares the games it starts |
+| Child of Light Ultimate Edition | `01006C70146A2001` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (10982ca0, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0 (v0). It is part of a collection: start it from the collection's first screen, or from its own card |
+| Valiant Hearts: The Great War | `01006C70146A2002` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (10982ca0, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0 (v0). It is part of a collection: start it from the collection's first screen, or from its own card |
+| Deathsmiles I | `01009120119B4001` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (7c03533d, by BalkrishanSingh; MIT), not tested yet in this app and never run on Android; update 1.0.5 (v327680). It is part of a collection: start it from the collection's first screen, or from its own card |
+| Deathsmiles II | `01009120119B4002` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (7c03533d, by BalkrishanSingh; MIT), not tested yet in this app and never run on Android; update 1.0.5 (v327680). It is part of a collection: start it from the collection's first screen, or from its own card |
+| XCOM 2 Collection | `0100D0B00FB74000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (db0c6fec, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.3 (v131072). It is a collection: Prepare also prepares the games it starts |
+| XCOM 2 Collection: XCOM 2 | `0100D0B00FB74001` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (db0c6fec, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.3 (v131072). It is part of a collection: start it from the collection's first screen, or from its own card |
+| XCOM 2 Collection: War of the Chosen | `0100D0B00FB74002` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (db0c6fec, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.1 (v131072). It is part of a collection: start it from the collection's first screen, or from its own card |
+| BLUE REFLECTION Quartet: Second Light | `0100DBD024EF6002` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (c224b61b, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0). Only this game and the first one of the collection are here, each on its own card; the start menu, Ray and Sun are not |
+| BLUE REFLECTION Quartet: BLUE REFLECTION | `0100DBD024EF6005` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (8bc5b057, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0). Only this game and Second Light of the collection are here, each on its own card; the start menu, Ray and Sun are not |
+| TowerFall | `0100A1C00359C000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (5eefbfb0, by seedds; MIT), not tested yet in this app and never run on Android; update 1.4.1.6 (v262144) |
+| Hitman: Absolution | `010037C022390000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (6ccfbe92, by seedds; MIT), not tested yet in this app and never run on Android; update 1.4_107768 (v131072). It makes shaders when it starts: Prepare opens it once by itself to finish |
+| ACA NEOGEO METAL SLUG | `0100EBE002B3E000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (314d692b, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072). It makes shaders when it starts: Prepare opens it once by itself to finish |
+| ACA NEOGEO METAL SLUG 3 | `0100BA8001DC6000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (314d692b, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072). It makes shaders when it starts: Prepare opens it once by itself to finish |
+| ACA NEOGEO METAL SLUG 4 | `01009CE00AFAE000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (314d692b, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.1 (v65536). It makes shaders when it starts: Prepare opens it once by itself to finish |
+| ACA NEOGEO METAL SLUG 5 | `01004C000AFDC000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (314d692b, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0). It makes shaders when it starts: Prepare opens it once by itself to finish |
+| ACA NEOGEO THE KING OF FIGHTERS '94 | `0100EB2001DCC000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (314d692b, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.1 (v65536). It makes shaders when it starts: Prepare opens it once by itself to finish |
+| ACA NEOGEO THE KING OF FIGHTERS '95 | `01009DC001DB6000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (314d692b, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.1 (v65536). It makes shaders when it starts: Prepare opens it once by itself to finish |
+| ACA NEOGEO THE KING OF FIGHTERS '96 | `01006F0004FB4000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (314d692b, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0). It makes shaders when it starts: Prepare opens it once by itself to finish |
+| ACA NEOGEO THE KING OF FIGHTERS '98 | `0100B42001DB4000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (314d692b, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072). It makes shaders when it starts: Prepare opens it once by itself to finish |
+| ACA NEOGEO THE KING OF FIGHTERS 2001 | `010048200AFC2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (314d692b, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0). It makes shaders when it starts: Prepare opens it once by itself to finish |
+| ACA NEOGEO THE KING OF FIGHTERS 2002 | `0100CFD00AFDE000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (314d692b, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0). It makes shaders when it starts: Prepare opens it once by itself to finish |
+| ACA NEOGEO THE KING OF FIGHTERS 2003 | `0100EF100AFE6000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (314d692b, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0). It makes shaders when it starts: Prepare opens it once by itself to finish |
+| ACA NEOGEO THE KING OF FIGHTERS '99 | `0100583001DCA000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (314d692b, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0). It makes shaders when it starts: Prepare opens it once by itself to finish |
+| ACA NEOGEO THE KING OF FIGHTERS 2000 | `0100B97002B44000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (314d692b, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0). It makes shaders when it starts: Prepare opens it once by itself to finish |
+| ACA NEOGEO METAL SLUG X | `01008FD004DB6000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (314d692b, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0). It makes shaders when it starts: Prepare opens it once by itself to finish |
+| Arcade Archives TETRIS THE ABSOLUTE THE GRAND MASTER 2 PLUS | `0100EE601A408000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (bc740a8d, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.1 (v65536). It makes shaders when it starts: Prepare opens it once by itself to finish |
+| Atari 50: The Anniversary Celebration | `010099801870E000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (6a9292e2, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.11 (v720896). It makes shaders when it starts: Prepare opens it once by itself to finish |
+| Cave Story+ | `0100B7D0022EE000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (dcac54fa, by seedds; MIT), not tested yet in this app and never run on Android; update 1.3 (v196608). It makes shaders when it starts: Prepare opens it once by itself to finish |
+| Tetris® Forever | `0100FAA020246000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (db0c6fec, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.7 (v458752). It makes shaders when it starts: Prepare opens it once by itself to finish |
+| DRAGON BALL XENOVERSE 2 FOR NINTENDO SWITCH | `010078D000F88000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (db0c6fec, by seedds; MIT), not tested yet in this app and never run on Android; update 1.26.01 (v2621440). Online play is not available |
+| JoJo's Bizarre Adventure: All-Star Battle R | `010017A0128C4000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (3b1e6820, by seedds; MIT), not tested yet in this app and never run on Android; update 2.3.3 (v1048576) |
+| Nintendo Switch Sports | `0100D2F00D5C0000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (db0c6fec, by seedds; MIT), not tested yet in this app and never run on Android; update 1.5.0 (v589824). It needs motion controls: the phone must have a gyroscope or the controller its own |
+| Crysis Remastered | `0100E66010ADE000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (20f78df9, by seedds; MIT), not tested yet in this app and never run on Android; update 1.8.0 (v524288) |
+| Crysis 2 Remastered | `0100582010AE0000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (2ff26768, by seedds; MIT), not tested yet in this app and never run on Android; update 1.3.0 (v196608) |
+| Crysis 3 Remastered | `0100CD3010AE2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (4d686d5f, by seedds; MIT), not tested yet in this app and never run on Android; update 1.3.0 (v262144) |
+| NARUTO SHIPPUDEN™: Ultimate Ninja® STORM 3 Full Burst | `01006BB00800A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (db0c6fec, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.1 (v65536) |
+| Teenage Mutant Ninja Turtles: Shredder's Revenge | `0100FE701475A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (db0c6fec, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.9 (v589824). This is another release of the game, with its own ID. Online play is not available |
+| Xenoblade Chronicles 2: Torna - The Golden Country | `0100C9F009F7A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (18c301ca, by seedds; MIT), not tested yet in this app and never run on Android; update 2.0.1 (v262144) |
+| The Elder Scrolls V: Skyrim | `01000A10041EA000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (db0c6fec, by seedds; MIT), not tested yet in this app and never run on Android; update 1.1.404.0 (v393216) |
+| Atelier Lydie & Suelle: The Alchemists and the Mysterious Paintings DX | `01001A5014220000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (77d83058, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.3 (v196608) |
+| COTTON Fantasy | `0100F67016E1E000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (83acc3a6, by BalkrishanSingh; MIT), not tested yet in this app and never run on Android; base version 1.00 (v0) |
+| GRIME II | `010003402954C000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (db0c6fec, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.3.19000 (v0) |
+| Super Woden Rally Edge | `010066C027434000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (63757906, by Alex Bolocan; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0). The video that plays after a while on the title screen may look like noise |
+| Art of Balance | `01008EC006BE2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (6acd0c59, by seedds; MIT), not tested yet in this app and never run on Android; update 1.1 (v65536) |
+| Romancing SaGa 3 | `0100D0400D27A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (62a7d10a, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072) |
+| Uncharted Waters IV with Power-Up Kit HD Version | `0100F0E0136BE000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (db0c6fec, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072). It has no English text: Japanese, Korean and Chinese |
+| Valkyria Chronicles 4 | `01005C600AC68000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b4c6942d, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0) |
 
 <a id="games-183-s2"></a>
 Only run on a Mac (Switch 2):
@@ -647,6 +777,7 @@ Only run on a Mac (Switch 2):
 | BRIGANDINE ABYSS | `040010002804A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b96681a7, by FifteenPen; MIT), not tested yet in this app and never run on Android; base version 1.0.2 (v0) |
 | Back to the Dawn | `040055202608A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (6a174487, by seedds; MIT), not tested yet in this app and never run on Android; update 2.0.0.33-RC (v524288) |
 | Super Meat Boy 3D | `040062C02722A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (cd3a7111, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.5.3 (v0) |
+| EA SPORTS FC 26 | `0400C460219B2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b341f22b, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.8b.4f9d (v0) |
 
 <a id="games-182"></a>
 **Switch 1 games new in 1.8.2.** The first list comes from an open project of build kits for Android, where the author of each kit played the game in another app. The second comes from [nxnative](https://github.com/seedds/nxnative) (an iPhone and Mac project, MIT), where they ran on a Mac only: preparing those takes longer than usual, because the app first reads the whole game to find its shaders. None has run with this app yet: tell us how they go with **Report this game** in the app.

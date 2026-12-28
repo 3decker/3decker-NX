@@ -3402,23 +3402,32 @@ static void vka_tex_prune_locked(void) {
 // texture over level 1 of its 7168x7168 shadow map and samples the map: made an image of its own, the far shadows never reached the map (a tree's shadow half drawn).
 // The parent is looked for where its level k would put it (nvn_tex_parent_off, k 1-4), among the live images of that storage address. Only a parent made first, of one layer and
 // one sample, not sparse, soft, zero-shared, video or a child itself; it is not evicted while it has children and neither is remade (img_storage_upgrade). Caller holds g_tmu
+// 3DECKER-NX: k 0, a shorter texture at the very start of a longer one's storage, in a pool the CPU does not reach (NARUTO STORM 4 uploads each colour map into a two-level texture
+// and samples a one-level one over it, which had an image of its own with nothing in it: black characters; nxnative's rendering notes). Only for a game that shares textures with
+// OpenGL (V.gl_ahb), as no other game is known to need it
+// 3DECKER-NX: DM_VK_MIP_PREFIX=1 (off by default) also looks at k = 0: a texture whose levels are the first ones of a live image with more. NARUTO SHIPPUDEN: Ultimate Ninja STORM
+// copies into a BC1 texture of N levels and samples another of N-1 levels over the same storage, which drew black as an image of its own. From seedds/nxnative's tex_mip_prefix (MIT)
+// and peanuts-native #3575 (GPL-3.0). Its views stop at its own levels (vka_img_nlv)
 static vka_img *level_child(const tex_t *t, const vka_fmt *f) {
     if (!t->mem || t->d.target != NVN_TEXTURE_TARGET_2D) return NULL;
     uint32_t cn = t->d.levels ? t->d.levels : 1;
-    for (unsigned k = 1; k <= 4; k++) {
-        uint64_t off = nvn_tex_parent_off(&t->d, k);
-        if (!off || off > (uintptr_t)t->mem) continue;
+    static int env = -1; if (env < 0) env = VKA_ENV("DM_VK_MIP_PREFIX", 0) != 0;
+    int gl = V.gl_ahb && f->kind < 3 && (pool_flags(t->pool) & NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS), prefix = env || gl;
+    for (unsigned k = prefix ? 0 : 1; k <= 4; k++) {
+        uint64_t off = k ? nvn_tex_parent_off(&t->d, k) : 0;
+        if ((k && !off) || off > (uintptr_t)t->mem) continue;
         const uint8_t *pm = t->mem - off; int lk; unsigned kk = 0;
         for (vka_img *p = live_first(pm, &lk); p; p = live_next(p, pm, &lk)) {
             if (p->par || p->base || p->rs || p->soft || p->m.z || p->is_video || p->pdead || img_pool_dead(p) || p->f.vk != f->vk || p->layers != 1 || p->samples != 1 ||
-                k + cn > p->levels || !nvn_tex_level_of(&p->d, &t->d, off, &kk) || kk != k) continue;
+                k + cn > p->levels || (k ? !nvn_tex_level_of(&p->d, &t->d, off, &kk) || kk != k : p->mem != pm || p->vpool || p->vtrack || p->vbind || f->kind >= 3 ||
+                    !((gl && p->pool == t->pool && nvn_tex_prefix_of(&p->d, &t->d)) || (env && nvn_tex_level_of(&p->d, &t->d, 0, &kk) && !kk)))) continue;
             vka_img *c = calloc(1, sizeof *c);
             if (!c) return NULL;
             c->serial = t->serial; c->mem = t->mem; c->d = t->d; c->L = t->L;
             c->img = p->img; c->f = p->f; c->usage = p->usage; c->aspect = p->aspect; c->cflags = p->cflags; c->nvf = p->nvf; memcpy(c->vf, p->vf, sizeof c->vf); c->fl = p->fl;
             c->w = p->w; c->h = p->h; c->depth = p->depth; c->layers = p->layers; c->levels = p->levels; c->samples = p->samples;
             c->refs = 1; c->inited = 1; c->gpu_owned = p->gpu_owned; c->mode = p->mode; c->pool = p->pool; c->pgen = p->pgen; c->pfin = p->pfin;
-            c->par = p; c->lvk = k; p->refs++; p->nkids++;
+            c->par = p; c->lvk = k; if (!k && p->linger) linger_take(p); else p->refs++; p->nkids++; if (!k) c->levels = cn;
             static _Atomic int n; if (atomic_fetch_add(&n, 1) < 16)
                 VLOG("texture serial %llu %ux%u format %#x (%u levels) over level %u of serial %llu's storage (%ux%u, %u levels): that level of its image, not an image of its own",
                      (unsigned long long)t->serial, t->d.width, t->d.height, t->d.format, cn, k, (unsigned long long)p->serial, p->w, p->h, p->levels);
@@ -4013,7 +4022,7 @@ static int linger_keep(vka_img *im, const tex_t *t) {   // the texture object's 
     static int on = -1; if (on < 0) on = VKA_ENV("DM_VK_TEX_LINGER", 1);
     static int fresh = -1; if (fresh < 0) fresh = VKA_ENV("DM_VK_TEX_LINGER_FRESH", 1);   // PEANUTS: an image the replay has not drawn yet, used this frame (vka_linger.h, issue #1499)
     uint64_t vka_frame(void);
-    if (!im || !vkln_keep(on, t->mem != NULL, im->gpu_owned, im->refs, im->linger != 0, fresh, im->mode == ST_ZERO, vka_frame(), im->last_frame)) return 0;
+    if (!im || (im->par && !im->lvk) || !vkln_keep(on, t->mem != NULL, im->gpu_owned, im->refs, im->linger != 0, fresh, im->mode == ST_ZERO, vka_frame(), im->last_frame)) return 0;
     linger_prune_locked();
     int most = vkln_max(VKA_ENV("DM_VK_TEX_LINGER_MAX", -1), VKA_ENV("DM_VK_DEPTH_FOLLOW", 0) > 0);
     while (g_nlinger >= most) { int o = 0; for (int i = 1; i < g_nlinger; i++) if (g_linger[i]->linger < g_linger[o]->linger) o = i; linger_drop_at(o); }
@@ -5223,7 +5232,7 @@ static VkImageView view_of(const treg_ent *e, vka_img *im, int vt_want, int stor
     } else if (!vka_fmt_of(vf_nvn, &f)) {
         f = im->f;
     }
-    uint32_t tl = im->base + im->levels - im->lvk, l0 = v && v->set_levels ? v->base_level : 0, nl = v && v->set_levels && v->nlevels ? v->nlevels : tl > l0 ? tl - l0 : 1;
+    uint32_t tl = im->base + vka_img_nlv(im), l0 = v && v->set_levels ? v->base_level : 0, nl = v && v->set_levels && v->nlevels ? v->nlevels : tl > l0 ? tl - l0 : 1;
     if (im->vtrack && !storage && l0 < im->vmin) { uint32_t cut = im->vmin - l0; nl = nl > cut ? nl - cut : 1; l0 = im->vmin; }   // a sparse texture: from its wholly mapped levels
     vksoft_view(im->base, &l0, &nl);   // texture levels → the image's (a sparse texture's left-out levels, a soft texture's level 0)
     l0 += im->lvk;   // (a level child: from its parent's level lvk)

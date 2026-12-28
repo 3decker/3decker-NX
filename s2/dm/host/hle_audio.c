@@ -642,7 +642,9 @@ static Result au_open_at(void *g, void *ev, const char *name, const uint8_t *par
     int ch = *(const uint16_t *)(param + 4); int rate = *(const int32_t *)param;
     if (!ch) ch = 2;
     if (ch > AO_MAXCH) { LOG("[RED] AudioOut channel count %d: not supported (%d at most), the open fails", ch, AO_MAXCH); return RES_FAIL; }
-    if (rate && rate != RATE) die("AudioOut sample rate %d not supported (48 kHz only)", rate);
+    // The console's service takes 0 or 48000 and answers ResultInvalidSampleRate to any other; the game then opens the default (The Case of the Golden Idol asks 44.1 kHz first).
+    // Known from nxnative (seedds, MIT)
+    if (rate && rate != RATE) { LOG("[RED] AudioOut sample rate %d: only 48 kHz, the open fails as on the console", rate); return 0x699; }
     aout *a = calloc(1, sizeof *a);
     pthread_mutex_init(&a->m, NULL); a->event = ev; a->ch = ch;
     a->host_out = !lr && name && !strcmp(name, "AudioRenderer");   // aa_open's feeder ring default

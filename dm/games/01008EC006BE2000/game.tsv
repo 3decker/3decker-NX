@@ -1,0 +1,35 @@
+# Art of Balance 1.1, Switch, SDK 5.4.0. Tested on Mac.
+# 3DECKER-NX: profile of seedds/nxnative 6acd0c59 (seedds, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+
+# ---- Identity ----
+title_id	01008EC006BE2000
+program_id	01008EC006BE2000
+
+# ---- App ----
+name	Art of Balance
+ipa	ArtOfBalance.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v65536	1.1	main=0beb6c6b81b62a0819a13c3c134fa907	subsdk0=26ffb122262ca25e4c016c0af2f92a29	sdk=26ffb122262ca25e4c016c0af2f92a29
+package	v65536
+shader_versions	v65536
+
+# ---- Files ----
+# every module main imports from
+modules	main subsdk0 sdk
+romfs_marker	sets/textures/challenge_cloth.norm.tex
+zip_store	.otf:.vma
+
+# ---- Memory ----
+# main sets a heap of at most the pool − 64 MB: a 3328 MB heap region
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# the NPDM declares 0 MB of system resource: IsVirtualAddressMemoryEnabled is false, as on Horizon (Big Brain Academy: Brain vs. Brain sets a heap only then)
+sys_resource	0x0
+
+# ---- Shader split ----
+shader_groups	/levels/=levels /objects/=objects /sets/=sets /menu/=menu /audio/=audio /particles/=particles /shaders/=shaders /fonts/=fonts /debug/=debug /localize/=localize /prefabs/=prefabs /scripts/=scripts
+shader_note	Art of Balance shaders

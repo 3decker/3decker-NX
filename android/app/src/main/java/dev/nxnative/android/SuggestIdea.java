@@ -15,15 +15,15 @@ final class SuggestIdea {
 
     private static String t(Context c, String en) { return dev.peanuts.ui.Lang.any(c, en); }
 
-    /** The help chat page, in the app's language (es, pt or en) */
+    /** The help chat page, in the app's language (es, pt or en; English for Indonesian, which it lacks) */
     static String helpUrl(Context c) {
-        String l = dev.peanuts.ui.Lang.lang(c);
+        String l = dev.peanuts.ui.Lang.web(c);
         return HELP_URL + "?lang=" + (l.isEmpty() ? "en" : l);
     }
 
     /** The compatibility table the Worker builds from the reports (worker/compat.js), in the app's language */
     static String compatUrl(Context c) {
-        String l = dev.peanuts.ui.Lang.lang(c);
+        String l = dev.peanuts.ui.Lang.web(c);
         return HELP_URL.replaceAll("/help$", "/compat") + "?lang=" + (l.isEmpty() ? "en" : l);
     }
 
@@ -61,7 +61,7 @@ final class SuggestIdea {
 
     private static void send(MainActivity a, String idea, String contact) {
         android.widget.Toast.makeText(a, t(a, "Sending…"), android.widget.Toast.LENGTH_SHORT).show();
-        String lang = dev.peanuts.ui.Lang.lang(a);
+        String lang = dev.peanuts.ui.Lang.web(a);
         String json;
         try {
             json = new org.json.JSONObject().put("kind", "idea").put("lang", lang.isEmpty() ? "en" : lang)
