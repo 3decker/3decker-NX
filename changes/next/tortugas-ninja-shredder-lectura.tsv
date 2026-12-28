@@ -1,0 +1,10 @@
+games	0100FE701475A000
+area	app
+kind	gráficos
+status	en prueba
+tier	todas
+es	La app dejaba fuera algunos efectos de la imagen porque no sabía abrir los archivos donde están. Ahora los lee: hay que preparar el juego de nuevo. Falta probarlo con el juego.
+pt	O app deixava de fora alguns efeitos da imagem porque não sabia abrir os arquivos onde estão. Agora lê: é preciso preparar o jogo de novo. Falta testar com o jogo.
+en	The app left out some picture effects because it could not open the files that hold them. It now reads them: the game has to be prepared again. Not tested with the game yet.
+reports	
+source	dm/gfx/tools/ssr_zxnb.py

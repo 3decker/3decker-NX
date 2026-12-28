@@ -10,6 +10,7 @@ The full shader split and Mac shader build were repeated on macOS 27.2.1 with Xc
 
 - The 4 GB layout in [`game.tsv`](game.tsv) leaves room for the 3328 MB heap that `main` reserves. The NPDM declares zero system resource memory.
 - `shared/shader_switch.sharc` holds 2,209 shader outputs (843 vertex, 1,181 pixel and 185 compute). Of the vertex shaders, 804 have VertexA/B parts. The current merger handles both `c1` layouts in those records.
+- 3decker-NX reads that archive since 2.0.0 (`dm/gfx/tools/ssr_sharc.py`); before, this app found none of the profile's shaders and could not prepare the game. Not run with the game yet.
 
 ## Found on this game
 

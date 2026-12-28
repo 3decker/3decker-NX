@@ -66,6 +66,24 @@ and its test cases after nxnative (https://github.com/seedds/nxnative, commit f1
 (dm/gfx/tools/lspk.py, ssr_lspk.py) and its test cases after Polar (https://github.com/hidayat077/Polar, commit 34b4d85) and nxnative, under
 their MIT notices
 
+The shader split's reader of Shift's .pkh / .pk archives (dm/gfx/tools/ssr_pkh.py) and its test cases after Polar
+(https://github.com/hidayat077/Polar, commit 34b4d85) and nxnative (https://github.com/seedds/nxnative, commit f1cc3fd), under their MIT notices
+
+The shader split's reader of Blind Squirrel's shadercache.nx (dm/gfx/tools/ssr_shadercache.py) and its test cases after nxnative
+(https://github.com/seedds/nxnative, commit f1cc3fd), under its MIT notice
+
+The shader split's reader of GIANTS Engine's SHARC archives (dm/gfx/tools/ssr_sharc.py) and its test cases after nxnative
+(https://github.com/seedds/nxnative, commit f1cc3fd), under its MIT notice
+
+The shader split's reader of Snowdrop's SDF version 23 slices (dm/gfx/tools/snowlz4.py) after nxnative (https://github.com/seedds/nxnative,
+commit f1cc3fd), under its MIT notice
+
+The shader split's reader of Tribute Games' .zxnb files (dm/gfx/tools/ssr_zxnb.py) and its test cases after nxnative
+(https://github.com/seedds/nxnative, commit f1cc3fd), under its MIT notice
+
+The shader split's look through NXCX texture archives in pieces (dm/gfx/tools/ssr_nxcx.py) and its test cases after nxnative
+(https://github.com/seedds/nxnative, commit f1cc3fd), under its MIT notice
+
 The same reader's version 28 archives and the GPUCODEONLY reader (dm/gfx/tools/forge.py anvil_entries and anvil_blocks, ssr_forge.py,
 ssr_gpucode.py) with their test cases after Polar (https://github.com/hidayat077/Polar), under the MIT notice preserved below
 

@@ -4,6 +4,7 @@
 >
 > - Only the update 1.0.2 (`v65536`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
+> - Its shader cache (`shadercache.nx`) is read since 3decker-NX 2.0.0 (`dm/gfx/tools/ssr_shadercache.py`); before, Prepare found almost no shaders. Not run with the game yet.
 
 Update v65536 = 1.0.2, SDK 9, NVN. Blind Squirrel's port of Irrational's Unreal Engine 3 game: `main` (16 MB) and `sdk` (5.3 MB), `rtld` replaced by the host,
 Scaleform menus (`.gsc`), Bink movies (`.bik`), its maps as `.bsm` packages, two 1 GB `bulkcontent` archives, and its shaders in one container of its own

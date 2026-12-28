@@ -4,6 +4,7 @@
 >
 > - Only the update 1.0.2 (`v65536`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
+> - Its shader cache (`shadercache.nx`) is read since 3decker-NX 2.0.0 (`dm/gfx/tools/ssr_shadercache.py`); before, Prepare found almost no shaders. Not run with the game yet.
 
 Update v65536 = 1.0.2, SDK 9, NVN. Blind Squirrel's port of 2K Marin's BioShock 2, on the same technology as
 [BioShock Remastered](https://github.com/seedds/nxnative/blob/main/dm/games/0100AD10102B2000/README.md): `main` (14.9 MB) and `sdk` (5.3 MB), `rtld` replaced by the host,

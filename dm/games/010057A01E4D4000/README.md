@@ -12,6 +12,7 @@ Update 1.0.2 (v131072), Nintendo SDK 17.5.4, NVN. The Mac host and packaged app 
 ## Found on this game
 
 - **Resolved:** [A large NXCX texture archive stalls the shader split](https://github.com/seedds/nxnative/blob/main/docs/reference/shaders.md#a-large-nxcx-texture-archive-stalls-the-shader-split).
+- 3decker-NX looks through those archives in 16 MB pieces since 2.0.0 (`dm/gfx/tools/ssr_nxcx.py`); before, it read each one whole. Not run with the game yet.
 
 ## Mac validation
 

@@ -60,6 +60,11 @@
 #       its .tiger sets index (TAFS version 3, DRM version 22), see ssr_tiger.py
 #   - Scimitar .forge archives (Ubisoft, versions 25, 27, 28 and 31; Assassin's Creed: The Rebel Collection's BNSH in LZO1X blocks, Immortals Fenyx Rising's
 #     GPUCODEONLY blobs in Oodle blocks), see forge.py and ssr_forge.py; GPUCODEONLY files (its ShaderDataNVN.bin), see ssr_gpucode.py   3DECKER-NX
+#   · PKH / KPKy (Shift, GOD EATER 3): BNSH in the KPKy containers of its .pk archives, see ssr_pkh.py   3DECKER-NX
+#   · shadercache.nx (Blind Squirrel, BioShock Remastered and BioShock 2 Remastered): NVN records in zlib blocks, see ssr_shadercache.py   3DECKER-NX
+#   · SHARC v11 (GIANTS Engine, Farming Simulator 26): a GLSLC output per LZMA member, see ssr_sharc.py   3DECKER-NX
+#   · BERG version 23 (Snowdrop, Starlink: Battle for Atlas): cache files in raw LZ4 blocks, see snowlz4.py   3DECKER-NX
+#   · .zxnb (Tribute Games, TMNT: Shredder's Revenge): MGFX effects in raw DEFLATE XNB files, see ssr_zxnb.py   3DECKER-NX
 #   · CIVBSF libraries (Firaxis, Civilization VI and VII), see ssr_civbsf.py; HGPAK archives (Hello Games, No Man's Sky), see ssr_hgpak.py   3DECKER-NX
 # The readers of a whole file by its magic (archives and containers, most of the list above) are shader_readers.py's, one ssr_<name>.py each: a new one is a file of its own
 # Code area: 0x30 header + (graphics) 0x50 SPH + instructions; header magic 0x12345678 for graphics, 0x12345679 for compute. The control section starts with 0x98761234, +0x704 = code area length,
@@ -6524,12 +6529,13 @@ def _scan_jobs(files, want, mains, nros, ue_archived):
     kit_j, kits = kit_jobs(files)   # 3DECKER-NX: PhyreEngine kit archives (Unravel Two): the Data.kit parts' entries by the kit! index, LZ4X compressed
     fp_jobs, fpkas = shader_readers.ssr_falcom.jobs(_SS, files)   # 3DECKER-NX: PH3's .pka archives and the .pkg packages beside them (Trails into Reverie)
     ls_jobs, lspks = shader_readers.ssr_lspk.jobs(_SS, by_head)   # 3DECKER-NX: Larian's packages (Divinity: Original Sin 2): their BSHD members
+    pk_jobs, pks = shader_readers.ssr_pkh.jobs(_SS, files)   # 3DECKER-NX: Shift's .pk archives by their .pkh indexes (GOD EATER 3), which a targeted scan does not name
     # PEANUTS: Schedule package ranges alongside other split jobs.
-    big += pak_jobs + tr_jobs + ue_jobs + bd_jobs + arc_jobs + pz_jobs + ck_jobs + d3_jobs + ca_jobs + cr_jobs + zp_jobs + ah_jobs + fb_jobs + pd_jobs + mv_jobs + tt_jobs + t2_jobs + bl_jobs + vc_jobs + tg_jobs + id_jobs + fg_jobs + kit_j + fp_jobs + ls_jobs   # PEANUTS: + mv_jobs, + tt_jobs, + id_jobs
+    big += pak_jobs + tr_jobs + ue_jobs + bd_jobs + arc_jobs + pz_jobs + ck_jobs + d3_jobs + ca_jobs + cr_jobs + zp_jobs + ah_jobs + fb_jobs + pd_jobs + mv_jobs + tt_jobs + t2_jobs + bl_jobs + vc_jobs + tg_jobs + id_jobs + fg_jobs + kit_j + fp_jobs + ls_jobs + pk_jobs   # PEANUTS: + mv_jobs, + tt_jobs, + id_jobs
     ue_skip = ue_archived_files(files, uep) if ue_archived else set()   # PEANUTS
     if ue_skip and want is None:
         print(f'split: {len(ue_skip):,} Unreal paks and containers ({sum(os.path.getsize(p) for p in ue_skip) / 2**30:.1f} GB) are not read: their shaders are in the decoded shader code archives', flush=True)
-    files = [(p, r) for p, r in files if p not in ue_skip and not linkdata_jobs(p, r) and p not in vc2ks and p not in paks and p not in trp and p not in uep and p not in bdts and p not in arcs and p not in pkzs and p not in cpks and p not in d3s and p not in cascs and p not in cras and p not in zips and p not in arhs and p not in fbs and p not in pdats and p not in mvgls and p not in tts and p not in t2s and p not in bls and p not in tgs and p not in idcls and p not in forges and p not in lspks and p not in kits and p not in fpkas]   # PEANUTS: and mvgls, and tts, and idcls
+    files = [(p, r) for p, r in files if p not in ue_skip and not linkdata_jobs(p, r) and p not in vc2ks and p not in paks and p not in trp and p not in uep and p not in bdts and p not in arcs and p not in pkzs and p not in cpks and p not in d3s and p not in cascs and p not in cras and p not in zips and p not in arhs and p not in fbs and p not in pdats and p not in mvgls and p not in tts and p not in t2s and p not in bls and p not in tgs and p not in idcls and p not in forges and p not in lspks and p not in pks and p not in kits and p not in fpkas]   # PEANUTS: and mvgls, and tts, and idcls
     if want is not None: big, files = [j for j in big if j[1] in want], [f for f in files if f[1] in want]
     return big, rfrm_jobs(files, {p for p, h in HEADS.items() if h[:4] == RFRM})   # 3DECKER-NX: Retro Studios' large packs in ranges, in their place among the files (the tables' order)
 

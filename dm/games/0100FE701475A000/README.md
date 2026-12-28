@@ -24,6 +24,8 @@ The unsigned 828 MiB iPhone IPA built successfully and passed ZIP integrity veri
 
 88 NVN shaders (35 pixel, 53 vertex), all compiled with the shared translation chain for Mac and iPhone. Six MGFX v10 effects in `main` yield 64 shaders. Thirteen raw-DEFLATE `.zxnb` effects in `Content/Shaders` yield the other 24. The Mac pipeline prebuild uses the 53 generated shader pairs. [MGFX effects in MonoGame XNB files](../../../peanuts-docs/reference/shaders.md#mgfx-effects-in-monogame-xnb-files)
 
+3decker-NX reads the `.zxnb` effects since 2.0.0 (`dm/gfx/tools/ssr_zxnb.py`); before, a pack made in this app lacked those 24. Not run with the game yet.
+
 ## Mac route
 
 Build the base NSP plus update with the NSP script's `--platform mac` and run its printed command. Set `DM_METAL_HUD=1` for the Metal HUD. From a fresh save, press A through the title, Story, New Game and difficulty, then hold Plus to skip How to Play. Press A through the character and palette selections and again when Leonardo shows OK. Hold Plus to skip the Story cutscene. Episode 1 starts at Channel 6 Studios.

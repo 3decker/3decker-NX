@@ -4362,6 +4362,44 @@
    }
   },
   {
+   "id": "2.0.0-tsukihime-lectura",
+   "version": "2.0.0",
+   "date": "-",
+   "games": [
+    "010057A01E4D4000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Preparar podía quedarse parado casi al final y llenar la memoria, porque la app leía enteros unos archivos de imágenes muy grandes. Ahora los mira por partes. Falta probarlo con el juego.",
+    "pt": "A preparação podia parar quase no fim e encher a memória, porque o app lia inteiros alguns arquivos de imagens muito grandes. Agora olha por partes. Falta testar com o jogo.",
+    "en": "Preparing could stop near the end and fill the memory, because the app read some very large picture files whole. It now looks at them in parts. Not tested with the game yet."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.0.0-tortugas-ninja-shredder-lectura",
+   "version": "2.0.0",
+   "date": "-",
+   "games": [
+    "0100FE701475A000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app dejaba fuera algunos efectos de la imagen porque no sabía abrir los archivos donde están. Ahora los lee: hay que preparar el juego de nuevo. Falta probarlo con el juego.",
+    "pt": "O app deixava de fora alguns efeitos da imagem porque não sabia abrir os arquivos onde estão. Agora lê: é preciso preparar o jogo de novo. Falta testar com o jogo.",
+    "en": "The app left out some picture effects because it could not open the files that hold them. It now reads them: the game has to be prepared again. Not tested with the game yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.0.0-torna-memoria-al-cargar",
    "version": "2.0.0",
    "date": "-",
@@ -4414,6 +4452,25 @@
     "pt": "Podia fechar ao preparar os sensores de movimento: pedia dados do sensor e sua calibração, e o app não os tinha. Agora ele os fornece e guarda a calibração enquanto o jogo está aberto. Falta um jogador confirmar.",
     "en": "It could close while preparing the motion sensors: it asked for the sensor's details and its calibration, and the app did not have them. It now gives them and keeps the calibration while the game is open. A player still has to confirm it."
    }
+  },
+  {
+   "id": "2.0.0-starlink-lectura",
+   "version": "2.0.0",
+   "date": "-",
+   "games": [
+    "01002CC003FE6000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "No se podía preparar: la app no sabía leer la forma en que guarda sus gráficos. Ahora la lee. Falta probarlo con el juego.",
+    "pt": "Não dava para preparar: o app não sabia ler a forma como ele guarda os gráficos. Agora lê. Falta testar com o jogo.",
+    "en": "It could not be prepared: the app could not read the way it stores its graphics. It now reads it. Not tested with the game yet."
+   },
+   "area": "app"
   },
   {
    "id": "2.0.0-preparar-ultimo-paso",
@@ -4688,6 +4745,28 @@
    }
   },
   {
+   "id": "2.0.0-god-eater-3-lectura",
+   "version": "2.0.0",
+   "date": "-",
+   "games": [
+    "01001C700873E000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app no sabía leer el tipo de archivo donde guarda parte de sus gráficos, y las escenas 3D se veían vacías. Ahora los lee: hay que preparar el juego de nuevo. Falta probarlo con el juego.",
+    "pt": "O app não sabia ler o tipo de arquivo onde ele guarda parte dos gráficos, e as cenas 3D apareciam vazias. Agora lê: é preciso preparar o jogo de novo. Falta testar com o jogo.",
+    "en": "The app could not read the kind of file that holds part of its graphics, and the 3D scenes came out empty. It now reads them: the game has to be prepared again. Not tested with the game yet."
+   },
+   "area": "app",
+   "reports": [
+    1681
+   ]
+  },
+  {
    "id": "2.0.0-fitboxing-inicio-ajustes",
    "version": "2.0.0",
    "date": "-",
@@ -4704,6 +4783,25 @@
     "pt": "Podia fechar ao iniciar, ao pedir um aviso do sistema, e ao abrir os ajustes, onde olha os lembretes do console. Agora o app responde às duas coisas (sem lembretes). Falta um jogador confirmar.",
     "en": "It could close while starting, when it asks for a system notice, and when opening its settings, where it looks at the console's reminders. The app now answers both (no reminders). A player still has to confirm it."
    }
+  },
+  {
+   "id": "2.0.0-farming-simulator-26-lectura",
+   "version": "2.0.0",
+   "date": "-",
+   "games": [
+    "0100D440269E8000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "No se podía preparar: la app no sabía leer el archivo donde guarda sus gráficos. Ahora lo lee. Falta probarlo con el juego.",
+    "pt": "Não dava para preparar: o app não sabia ler o arquivo onde ele guarda os gráficos. Agora lê. Falta testar com o jogo.",
+    "en": "It could not be prepared: the app could not read the file that holds its graphics. It now reads it. Not tested with the game yet."
+   },
+   "area": "app"
   },
   {
    "id": "2.0.0-efectos-memoria-declarada",
@@ -4800,6 +4898,26 @@
     "es": "Los juegos de Switch 1 coordinan mejor sus hilos en los procesadores de teléfono: dos hilos ya no deberían tomar el mismo trabajo o la misma memoria a la vez, algo que puede causar cierres al azar. Cada juego preparado pide una actualización rápida.",
     "pt": "Os jogos de Switch 1 coordenam melhor suas threads nos processadores de celular: duas threads já não deveriam pegar a mesma tarefa ou a mesma memória ao mesmo tempo, algo que pode causar fechamentos aleatórios. Cada jogo preparado pede uma atualização rápida.",
     "en": "Switch 1 games keep their threads in better order on phone processors: two threads should no longer take the same job or the same memory at once, which can cause random crashes. Each prepared game asks for a quick update."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.0.0-bioshock-lectura",
+   "version": "2.0.0",
+   "date": "-",
+   "games": [
+    "0100AD10102B2000",
+    "01002620102C6000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app no sabía leer el archivo donde guarda casi todos sus gráficos, así que no se podía preparar bien. Ahora lo lee por partes, sin llenar la memoria. Falta probarlo con el juego.",
+    "pt": "O app não sabia ler o arquivo onde ele guarda quase todos os gráficos, então não dava para preparar direito. Agora lê por partes, sem encher a memória. Falta testar com o jogo.",
+    "en": "The app could not read the file that holds nearly all of its graphics, so it could not be prepared properly. It now reads it in parts, without filling the memory. Not tested with the game yet."
    },
    "area": "app"
   },

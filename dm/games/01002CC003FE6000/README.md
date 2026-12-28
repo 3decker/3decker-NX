@@ -19,6 +19,8 @@ The game reports NVN 53.310, sets depth near to zero and uses an upper-left orig
 
 The original split found zero shaders. The raw LZ4 reader matches an independent decode of all 18,540 binary index entries in the BERG v23 slices under `onward/sdf/nx`. One 71,305-byte compute cache file takes two LZ4 blocks. The full split found 19,382 unique shaders (16,064 vertex, 2,952 pixel and 366 compute).
 
+3decker-NX has that reader since 2.0.0 (`dm/gfx/tools/snowlz4.py`, called by `ssr_snowdrop.py`); before, this app found no shaders and could not prepare the game. Not run with the game yet.
+
 ## Frame rate
 
 On 1.0.6, Snowdrop's present function reads the frame limit at `main+0x168cbe8`. The default limit (`FLT_MAX`) makes it request NVN present interval 2 and skip its frame limiter's sleep loop. The profile uses the host's [display pacing](https://github.com/seedds/nxnative/blob/main/docs/reference/frame-rate.md#a-present-interval-that-is-the-games-only-limit-in-display-mode) with a 60 fps target. The pacing setting is per title and uses no build-specific addresses. Set `DM_FPS_TARGET=30` to cap it at 30 fps.
