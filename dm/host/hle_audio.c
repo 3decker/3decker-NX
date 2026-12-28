@@ -780,7 +780,7 @@ HLE_FORCE("_ZN2nn5audio22GetAudioInSampleFormatEPKNS0_7AudioInE", "recording sam
 
 // ---------- SDK 21's OutputStream (Xenoblade Chronicles 2's Switch 2 Edition, SDK 21.4.4) ----------
 enum { OS_NONE = 0, OS_STOPPED = 1, OS_STARTED = 2, OS_FLOAT = 5, OS_PCM16 = 2 };
-typedef struct { uint8_t key[64]; pthread_mutex_t m; int ch, fmt, cap, queued, nblk, state; const void *g; } ostream;   // key: the AudioOut's object (au_info writes its first 16 bytes)
+typedef struct { uint8_t key[64]; pthread_mutex_t m; int ch, fmt, cap, queued, nblk, state; const void *g; int32_t sf[3]; } ostream;   // key: the AudioOut's object (au_info writes its first 16 bytes)
 typedef struct { gbuf b; int frames; int16_t pcm[]; } oblock;
 static ostream *os_of(const void *g) { ostream *o = objmap_get(g); if (!o) die("OutputStream %p was not opened by the host", g); return o; }
 static void os_reclaim(ostream *o) {   // under o->m: the blocks the output played
@@ -804,7 +804,7 @@ static Result os_open(void *g, void *ev, const int32_t *fmt, int frames, void *l
     if (ch <= 0 || ch > AO_MAXCH) { LOG("[RED] OutputStream channel count %d: not supported (1 to %d), the open fails", ch, AO_MAXCH); return RES_FAIL; }
     if (frames <= 0) return RES_FAIL;
     ostream *o = calloc(1, sizeof *o); if (!o) die("OutputStream calloc");
-    pthread_mutex_init(&o->m, NULL); o->ch = ch; o->fmt = f; o->cap = frames; o->state = OS_STOPPED;
+    pthread_mutex_init(&o->m, NULL); o->ch = ch; o->fmt = f; o->cap = frames; o->state = OS_STOPPED; o->sf[0] = f; o->sf[1] = ch; o->sf[2] = RATE;
     uint8_t param[8] = {0}; *(int32_t *)param = RATE; *(uint16_t *)(param + 4) = (uint16_t)ch;
     Result r = au_open_at(o->key, ev, "OutputStream", param, lr);
     if (r) { free(o); return r; }
@@ -825,6 +825,24 @@ HLE_FORCE("_ZN2nn5audio16OpenOutputStreamEPNS0_16OutputStreamTypeEPNS_2os11Syste
 HLE_FORCE("_ZN2nn5audio16OpenOutputStreamEPNS0_16OutputStreamTypeEPvmRKNS0_15AudioDeviceNameERKNS0_12StreamFormatEiNS_4util10BitFlagSetILi32ENS0_16OutputStreamFlagEEE",
           "connect to auddmg:u (no event: the game polls); an AudioOut of the host's", Result, h_os_OpenNoEv, void *g, void *buf, size_t size, const char *dev, const int32_t *fmt, int frames, uint32_t flags) {
     (void)buf; (void)size; (void)dev; (void)flags;
+    return os_open(g, NULL, fmt, frames, __builtin_return_address(0));
+}
+// 3DECKER-NX: the rest of a virtual output device's functions, which a game asks before it opens its stream (Hollow Knight: Silksong's Switch 2 build, report 1408: unhooked, the SDK
+// connected to auddmg:u itself and aborted with 0xa99). After nxnative (MIT, by seedds and contributors); the formats are the ones os_open takes
+HLE_FORCE("_ZN2nn5audio24ListVirtualOutputDevicesEPNS0_15AudioDeviceNameEi", "connect to auddmg:u; the host has one output", int, h_os_List, char *names, int n) {
+    if (!names || n <= 0) return 0;
+    memset(names, 0, 0x100); memcpy(names, "AudioVirtualOutput", sizeof "AudioVirtualOutput");
+    return 1;
+}
+HLE_FORCE("_ZN2nn5audio42IsVirtualOutputDeviceStreamFormatSupportedERKNS0_15AudioDeviceNameERKNS0_12StreamFormatE",
+          "connect to auddmg:u; the formats of the host's output", Result, h_os_FmtSupported, const char *dev, const int32_t *fmt) {
+    if (!dev || !fmt || memcmp(dev, "AudioVirtualOutput", sizeof("AudioVirtualOutput") - 1)) return RES_FAIL;
+    return (fmt[0] == OS_FLOAT || fmt[0] == OS_PCM16) && (fmt[1] == 1 || fmt[1] == 2 || fmt[1] == 6) && (!fmt[2] || fmt[2] == RATE) ? RES_OK : RES_FAIL;
+}
+HLE_FORCE("_ZN2nn5audio21GetOutputStreamFormatEPKNS0_16OutputStreamTypeE", "format of the open stream", const int32_t *, h_os_Format, const void *g) { return os_of(g)->sf; }
+HLE_FORCE("_ZN2nn5audio16OpenOutputStreamEPNS0_16OutputStreamTypeEPvmRKNS0_15AudioDeviceNameERKNS0_12StreamFormatEi",
+          "connect to auddmg:u (no event, no flags); an AudioOut of the host's", Result, h_os_OpenPoll, void *g, void *buf, size_t size, const char *dev, const int32_t *fmt, int frames) {
+    (void)buf; (void)size; (void)dev;
     return os_open(g, NULL, fmt, frames, __builtin_return_address(0));
 }
 // 3DECKER-NX: a stream started with room for more says so at once, not when a block ends: a game that starts it empty and waits for its event before the first write never wrote

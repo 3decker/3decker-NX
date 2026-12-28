@@ -1,0 +1,9 @@
+games	040013C00E930000
+area	juego
+kind	arreglo
+status	en prueba
+tier	todas
+es	La versión de Switch 2 pide al arrancar unas funciones de sonido que el motor no tenía, y por eso se cerraba. Ya están; falta que alguien con el juego lo confirme.
+pt	A versão de Switch 2 pede ao iniciar umas funções de som que o motor não tinha, e por isso fechava. Já estão; falta alguém com o jogo confirmar.
+en	The Switch 2 version asks at the start for sound functions the engine did not have, and it closed because of that. They are there now; somebody with the game still has to confirm it.
+source	report #1408; nxnative (MIT)
