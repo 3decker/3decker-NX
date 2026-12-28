@@ -1,0 +1,8 @@
+games	040091C0232EE000
+kind	gráficos
+status	en prueba
+tier	todas
+es	Posible arreglo del brillo blanco que tapa la imagen. Para tenerlo hay que volver a preparar este juego. Falta comprobarlo en esta app.
+pt	Possível correção do brilho branco que cobre a imagem. Para ter isso é preciso preparar este jogo de novo. Falta confirmar neste app.
+en	Possible fix for the white glow that covers the picture. This game has to be prepared again to get it. Still to be checked in this app.
+source	game.tsv shader_uniform_handles (nxnative and banana-native-android-fixes patch 0001, MIT)

@@ -272,6 +272,8 @@ def nxFpsPlans = (new File(repo, 'dm/games').listFiles() ?: []).findAll { it.isD
 }.join('\\n')
 def nxProfiles = nxGames.collect { g -> [g, nameOf(g).replaceAll(/[\t\n\\"]/, ' '), shaderTotalOf(g), shaderInputsOf(g), buildsOf(g), reqsOf(g), statusOf(g), deltaOf(g), stampOf(g), resolutionOf(g), romfsChecksOf(g), gpuTsOf(g), windowOf(g), decoupleOf(g), drsOf(g), fpsLimitOf(g), dlssOf(g), presentOnlyOf(g), stepsOf(g), tsvRows(g, 'mesh_vegetation_cut').isEmpty() ? '' : '1', optionsOf(g), sceneOf(g), presetsOf(g), skipLayersOf(g), recommendOf(g), variantsOf(g), presetFromOf(g), linkPlayOf(g), aspectsOf(g), timeOfDayOf(g), cheatsOf(g), handheldOf(g), fpsProfileCapsOf(g), texSoftOf(g), ramSaverOf(g)].join('\\t') }.join('\\n')
 def lockOf = { String key -> def f = new File(repo, 'dm/gfx/tools/dmsh_chain.lock'); f.isFile() ? (f.readLines().find { it.startsWith(key + '\t') }?.split('\t')?.getAt(1) ?: 'unknown') : 'unknown' }
+// 3DECKER-NX: the older translator source this one's output is byte-identical to (dmsh_chain_same.tsv), so a job made with it is not translated again (Job.apkChanged)
+def xlateSame = { String v -> def f = new File(repo, 'dm/gfx/tools/dmsh_chain_same.tsv'); (f.isFile() ? f.readLines().find { it.startsWith(v + '\t') }?.split('\t')?.getAt(1) : null) ?: v }
 
 apply from: 'npu.gradle'
 
@@ -321,7 +323,7 @@ android {
         // The DM_ switches some part of this build reads (docs/env_switches.tsv, which dm/tools/env_switches.py keeps current), space-separated: a user line naming
         // another DM_ variable gets a [RED] line in the game's log (Readiness.unknownSwitches; GitHub #40 had DM_VK_PS0_ASYNC, a zero for the O)
         buildConfigField 'String', 'NX_ENV_SWITCHES', "\"${new File(repo, 'docs/env_switches.tsv').readLines().drop(1).collect { it.split('\t')[0].trim() }.findAll { it ==~ /DM_[A-Z0-9_]+/ }.join(' ')}\""
-        buildConfigField 'String', 'NX_XLATE_SOURCE', "\"${lockOf('xlate_source')}\""
+        buildConfigField 'String', 'NX_XLATE_SOURCE', "\"${xlateSame(lockOf('xlate_source'))}\""
         // The rewriter's files in pack_android.py's rewrite key (its REWRITER tuple): the launcher computes the key a pack's code must have (PackCheck)
         buildConfigField 'String', 'NX_REWRITER', "\"$nxRewriter\""
         externalNativeBuild {

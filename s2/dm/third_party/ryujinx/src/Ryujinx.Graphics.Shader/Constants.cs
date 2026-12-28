@@ -18,6 +18,11 @@ namespace Ryujinx.Graphics.Shader
         public const int NxUniformSlots = 14;
         public const int NxUniformSizesBank = 25;
 
+        // nxnative: compute's c[0] uniform descriptors (dm/gfx/nvn/dmsh_abi.h DMSH_C0_CS_UBO, DMSH_C0_ROW, DMSH_C0_CS_UBO_SLOTS)
+        public const int NxComputeUniformBase = 0x210;
+        public const int NxComputeUniformStride = 16;
+        public const int NxComputeUniformSlots = 16;
+
         // nxnative: buffer texture offsets (TranslationFlags.MetalBufferImageBias). Metal creates a buffer texture only at an aligned offset of its buffer, and an Apple GPU
         // addresses a view below that alignment from the aligned boundary below its offset, so each buffer texture's view starts at that boundary and each access adds
         // the elements in between, a u32 the host puts in the table of bank 26 (dm/gfx/nvn/dmsh_abi.h DMSH_TBIAS_BANK, kind DMSH_KIND_TBIAS), in uint4s: one entry for

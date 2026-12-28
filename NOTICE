@@ -293,6 +293,10 @@ An update's shader list with the same shaders at other places is the profile's (
 daf2cab02 by Dacheng-Wang, GPL-3.0
 An explicit CPU texture write replaces drawn pictures of other shapes (vka_tex.c tex_cpuw_inval_locked, vka_texfollow.h vka_gwr_clear, DM_VK_TEX_CPUW, their tests), and declared-format
 views of the game's own images on Qualcomm's driver (vka_imgdecl.h vkid_views, DM_VK_IMG_DECL_NVN): Peanuts Native's open pull requests #4086 (7fa3f68ad) and #4084 (c92c252af) by Dacheng-Wang, GPL-3.0
+Compute handles loaded from uniform buffers (s2/dm/third_party/ryujinx: BindlessElimination.cs UniformHandleWord, ResourceManager.cs TryGetComputeUniformSlot; shader_uniform_handles): nxnative
+(seedds) and patch 0001 of banana-native-android-fixes, under the MIT notice preserved below
+A compute pipeline Arm's driver refuses is tried again without its optimizer (vka_pso.c in dm/gfx/vk_android_mali and s2/dm/gfx/vk_android, DM_VK_CS_RETRY): the idea is
+Cherry Native 1.2.1's (vka_csretry.h), GPL-3.0
 RGB_DXT1 textures with their one-bit alpha (vka_bc1alpha.h in dm/gfx/vk_android and dm/gfx/vk_android_mali, DM_VK_BC1_ALPHA, its test): Peanuts Native's open pull
 request #2798, 7b6f1e3a by aaron4567891-prog, GPL-3.0
 Non-finite texels of float textures uploaded from storage go in as 0 (vka_finite.h and vka_tex.c in dm/gfx/vk_android and dm/gfx/vk_android_mali, DM_VK_UPLOAD_FINITE,
