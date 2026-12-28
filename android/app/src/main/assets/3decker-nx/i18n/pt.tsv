@@ -691,6 +691,8 @@ Main menu crash fix	Correção do menu
 The game can close in the main menu without this. Untested. Restart the game to apply.	Sem isto o jogo pode fechar no menu principal. Não testado. Reinicie o jogo para aplicar.
 Name entry fix	Correção ao dar nome
 The game can stay at the driver's name without this. Untested. Restart the game to apply.	Sem isto o jogo pode ficar parado no nome do piloto. Não testado. Reinicie o jogo para aplicar.
+Start without online	Início sem conexão
+The game can close while starting when its online part is not in the files. Untested. Restart the game to apply.	O jogo pode fechar ao iniciar quando a parte online dele não está nos arquivos. Não testado. Reinicie o jogo para aplicar.
 Start and picture fix	Correção de início e imagem
 The game stops before its first picture without this. Untested. Restart the game to apply.	Sem isto o jogo fecha antes da primeira imagem. Não testado. Reinicie o jogo para aplicar.
 Compressed texture fix	Correção de texturas comprimidas

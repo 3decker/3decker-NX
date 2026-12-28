@@ -31,6 +31,12 @@ app_pool	0xCD500000
 # The NPDM declares no system resource or virtual address memory.
 sys_resource	0x0
 
+# 3DECKER-NX: the offline answers for Epic Online Services also when the pack lacks its module (DM_EOS_STANDIN, hle_eos.c). Without them EOS_Initialize says it worked and the game reads a null platform
+# On by default, not run here yet, README.md
+option	DM_EOS_STANDIN	Start without online	The game can close while starting when its online part is not in the files. Untested. Restart the game to apply.	restart
+# On for every phone (README.md, first notes)
+recommend	any	option.DM_EOS_STANDIN=on
+
 # ---- Shader split ----
 shader_groups	/Content/=content
 shader_note	Teenage Mutant Ninja Turtles: Shredder's Revenge shaders

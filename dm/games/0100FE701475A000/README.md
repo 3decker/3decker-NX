@@ -6,6 +6,8 @@
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 > - This is another release of the game, with its own ID. Online play is not available.
 
+> **3DECKER-NX, 2026-12-28:** the crash of "EOS initialization" below is covered: this app already answers `EOS_*` calls offline when the pack holds the EOS module, and the option `DM_EOS_STANDIN` (on by default for this game only) does so also when it does not. Its answer differs from the author's: `EOS_Initialize` succeeds, offline, with a platform the game can use. Not run on a phone here yet.
+
 Update 1.0.9 (v589824, title screen 1.0.0.342 - 8), SDK 13.3.2. Tribute Games' ParisEngine uses MonoGame on NVN, AudioRenderer for sound and NintendoSDK_movie for the opening MP4. The Mac route reaches local Story, Leonardo's character selection and Episode 1, Jaw-Breaking News! The game writes `GameSave.sav` as the new Story starts and loads it on a subsequent boot.
 
 Standing still in Episode 1 on Apple M6 with macOS 27.2.1 and Xcode 27.2, frame time was 16.67 ms at p50 and 16.67–16.69 ms at p95. Memory settled near 3.0 GiB resident with 1.35 GiB of Metal allocations. AudioRenderer opened a real stereo output. The log recorded underruns during startup and none in the last 30 seconds.

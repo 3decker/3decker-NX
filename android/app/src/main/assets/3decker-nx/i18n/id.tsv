@@ -691,6 +691,8 @@ Main menu crash fix	Perbaikan menu utama
 The game can close in the main menu without this. Untested. Restart the game to apply.	Tanpa ini game bisa tertutup di menu utama. Belum diuji. Mulai ulang game untuk menerapkannya.
 Name entry fix	Perbaikan isi nama
 The game can stay at the driver's name without this. Untested. Restart the game to apply.	Tanpa ini game bisa berhenti di nama pembalap. Belum diuji. Mulai ulang game untuk menerapkannya.
+Start without online	Mulai tanpa online
+The game can close while starting when its online part is not in the files. Untested. Restart the game to apply.	Game bisa tertutup saat mulai bila bagian online-nya tidak ada di berkas. Belum diuji. Mulai ulang game untuk menerapkannya.
 Start and picture fix	Perbaikan awal dan gambar
 The game stops before its first picture without this. Untested. Restart the game to apply.	Tanpa ini game berhenti sebelum gambar pertamanya. Belum diuji. Mulai ulang game untuk menerapkannya.
 Compressed texture fix	Perbaikan tekstur terkompresi

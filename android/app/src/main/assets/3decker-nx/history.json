@@ -4361,6 +4361,24 @@
    }
   },
   {
+   "id": "2.0.0-tmnt-inicio-sin-conexion",
+   "version": "2.0.0",
+   "date": "-",
+   "games": [
+    "0100FE701475A000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Podía cerrarse al arrancar si su parte en línea no estaba en los archivos del juego. Ahora la app responde por ella, como una consola sin conexión. Falta que un jugador lo confirme.",
+    "pt": "Podia fechar ao iniciar se a parte online dele não estivesse nos arquivos do jogo. Agora o app responde por ela, como um console sem conexão. Falta um jogador confirmar.",
+    "en": "It could close while starting if its online part was not in the game's files. The app now answers for it, as a console without a connection. A player still has to confirm it."
+   }
+  },
+  {
    "id": "2.0.0-switch-sports-sensores",
    "version": "2.0.0",
    "date": "-",
