@@ -2531,6 +2531,13 @@ On the Retroid Pocket Flip 2, PurpleVK T30 (`git-62ac221a33`) reports a 33.11 ns
 - **Fix:** map `0x3E` / `0x6A` / `0x6B` / `0x6C` to `VK_FORMAT_A2B10G10R10_{UINT,SINT,USCALED,SSCALED}_PACK32` in `vin_format()`, with full `want` / `*retype` / `*changed` handling.
 - **Found on:** MLB The Show 26 (`0100AA7024094000`, 1.0.17, SDK 19.3.11; AYN Thor with Turnip T30; profile follows in a separate PR).
 
+### Visibility bits read before they are written (Saber's engine)
+
+- **Symptom:** characters, or the whole scenery, go for one frame (World War Z on nxnative's Mac host).
+- **Cause:** the engine clears a visibility bitset with one compute dispatch, sets bits with atomic ORs in the next two and reads it to compact the visible list, with no NVN barrier between them; the replay orders dispatches only by the game's own barriers.
+- **Fix:** World War Z's `patches.py` (a `MATCH_STUBS` rule with a search, after nxnative c6c1bad5cf, MIT): the clear's call and the indirect test's call make the original call and then the game's own `nvnCommandBufferBarrier(ORDER_PRIMITIVES | INVALIDATE_SHADER)`. `test_world_war_z.py` places it in made-up code; not run on a phone.
+- **Found on:** [World War Z](../../dm/games/010099F013898000/README.md) 1.0.8.
+
 ### Command-buffer handle binds over 32 handles
 
 - **Symptom:** `[RED] bind handle count 119` or `[RED] bind handle count 121` flooded across frames, with the game's texture/image binds dropped.

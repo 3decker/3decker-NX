@@ -90,6 +90,8 @@ static coop_node *dm_coop_node(void) { return NULL; } static int coop_vnet_is(co
 static int sk_idle(int ms) { return 0; }
 static pthread_mutex_t g_efd_mu = PTHREAD_MUTEX_INITIALIZER; static _Atomic int ready_now;
 static int efd_slot(int fd) { return 0; } static int efd_ready(int k, int ev) { return ready_now; }
+#define dm_lsk_on() 0   // no sockets of the game to itself here (net_local.h)
+#define dm_lsk_poll(p, n, ms) 0
 static int efd_wait(int64_t left) {   // as hle_net.c's: at most 100 ms; whether something changed
     int64_t ms = left < 0 || left > 100 ? 100 : left; int was = ready_now;
     pthread_mutex_unlock(&g_efd_mu); for (int64_t i = 0; i < ms && ready_now == was; i += 10) usleep(10000); pthread_mutex_lock(&g_efd_mu); return ready_now != was;

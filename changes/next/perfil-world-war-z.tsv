@@ -1,0 +1,10 @@
+games	010099F013898000
+area	juego
+kind	nuevo
+status	en prueba
+tier	todas
+reports	1238
+es	Ya se puede preparar desde la app, con la actualización 1.0.8. Todavía no lo hemos probado en un teléfono: cuéntanos con «Reportar este juego» si la campaña sin conexión pasa de «Starting game» y si los personajes se ven sin parpadear.
+pt	Já pode ser preparado pelo app, com a atualização 1.0.8. Ainda não o testamos em um celular: conte em «Reportar este jogo» se a campanha offline passa de «Starting game» e se os personagens aparecem sem piscar.
+en	It can now be prepared in the app, with update 1.0.8. We have not tested it on a phone yet: tell us with «Report this game» whether the offline campaign gets past «Starting game» and whether characters show without flickering.
+source	seedds/nxnative 76fe0d3b, c6c1bad5cf, c29bd1516c (MIT)

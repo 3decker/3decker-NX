@@ -130,6 +130,9 @@ author, GPL-3.0-or-later
 The profile of Sniper Elite 4 (dm/games/010007B010FCC000) and its two switches, DM_NVN_CMD_OVERFLOW_HOST (dm/gfx/nvn/hle_nvn.c) and DM_VK_COPY_STRIDE_RESET (vka_exec.c in dm/gfx/vk_android and
 vk_android_mali), from SwitchUNative 59efe610 (https://github.com/aidencantcode/SwitchUNative) by aidencantcode, MIT; the second found by ridhanwara
 
+The profile of World War Z (dm/games/010099F013898000) from nxnative 76fe0d3b (https://github.com/seedds/nxnative), its visibility barriers (patches.py; c6c1bad5cf), the sockets of a game to
+itself (dm/host/net_local.c; c29bd1516c) and the ordering of exclusive loads and stores (dm/tools/patch_nso.py exclusive_order_sites; e3ad8255b), under the MIT notice preserved below (Copyright (c) 2026 seedds)
+
 The 21 game profiles of Peanuts Native's open pull requests (dm/games/<ID>) brought on 2026-12-27: 0100EE40143B6000 (7b9d9dcf, huangzhuo920331), 0100854015868000 (f058c702, TristanAdams03),
 01006B7014156000 (ee53053d, SeverusQT), 0100AA50140CA000 (3558ff1c, giftederic), 01001AB0140F2000 (4f2e52d6, giftederic), 01000D20140F0000 (06181fd8, giftederic), 0100BF70140EE000 (0f13a721,
 giftederic), 0100F3B010F56000 (af2c320c, kaiyoti), 0100687019644000 (926ee0cf, kaiyoti), 010040D00BCF4000 (bb1ce041, kaiyoti), 01006E1004404000 (a804d9d5, stiben7), 0100ED9024EB8000 (f451f015,

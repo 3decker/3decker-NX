@@ -1454,7 +1454,15 @@ The collector also reads `.nrolz` containers, which Super Mario Sunshine 1.1.4 u
 - **Symptom:** World War Z's offline campaign stays on "Starting game" (on nxnative's Mac host, before its fix); its embedded server parses `ipv4://0.0.0.0:48800-48999` with a host lookup before it opens its UDP socket.
 - **Cause:** offline, every host lookup failed with ENETDOWN, also of a name that is an address in digits, which needs no network.
 - **Fix:** the profile key `net_ipv4_literal on` (`hle_net.c` `sk_gethost`, `net_ipv4.h`, both hosts): such a name is answered with its own address, by `GetHostEntByName` (both forms) and `nnsocketGetHostByNameWithOptions`. A host name still fails and nothing is sent; every other game as before. After nxnative 1bb632da9 (MIT). `test_net_ipv4` checks the parser and the entry; not run on a phone.
-- **Open:** the lookup is only the first step. This host makes no socket offline (`Socket` returns -1 without `DM_COOP`), where nxnative serves UDP and TCP between the game's own threads, so that server still cannot bind. `nn::socket::GetHostByName` has no hook here.
+- **Open:** the server then opens a socket (the next entry). `nn::socket::GetHostByName` has no hook here.
+
+### Sockets between a game's own threads while offline
+
+- **Symptom:** World War Z's offline campaign stays on "Starting game": the server inside the game cannot make its socket, so the client never joins it.
+- **Cause:** offline, `Socket` returned -1 (ENETDOWN) for every game without local wireless over IP. On a console the bsd service makes sockets with no network, and 127.0.0.1 works.
+- **Fix:** the profile key `net_local_sockets on` sends the `nn::socket` calls to `dm/host/net_local.c`: TCP and UDP on 127.x.x.x and 0.0.0.0, event descriptors, `Poll` and `Select`, all inside the process (descriptors 576..639). It opens no host socket and includes no header of one; another address fails with ENETDOWN, and `nifm` still answers that there is no network. With `DM_COOP` the co-op sockets are used instead. After nxnative c29bd1516c (MIT), without its network modes; other games as before.
+- **Check:** `dm/tools/tests/test_net_local.py` runs a server and a client of 3 MB each way, UDP, `Poll`, `Select`, a blocked `Accept` whose socket is closed, and the refusal of other addresses, on a computer. Not run on a phone. **Open:** `Ioctl`, `RecvMsg` and `SendMsg` still fail, and the C library's `read`, `write` and `close` (SDK 21) do not know these descriptors.
+- **Found on:** [World War Z](../../dm/games/010099F013898000/README.md) 1.0.8.
 
 ### An asynchronous play report opens prepo:u
 

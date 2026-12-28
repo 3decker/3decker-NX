@@ -190,6 +190,8 @@ def header(g):
     if crw not in ('grant', 'write'): sys.exit(f'{g.id}: cmd_reclaim must be grant or write: {crw}')
     nil_k = g.get('net_ipv4_literal', 'off')   # 3DECKER-NX: a numeric IPv4 address resolves in the host lookups although the network is off (net_ipv4.h)
     if nil_k not in ('on', 'off'): sys.exit(f'{g.id}: net_ipv4_literal must be on or off: {nil_k}')
+    nls_k = g.get('net_local_sockets', 'off')   # 3DECKER-NX: sockets of the game to itself although the network is off (net_local.h)
+    if nls_k not in ('on', 'off'): sys.exit(f'{g.id}: net_local_sockets must be on or off: {nls_k}')
     utr_k = g.get('unorm_tie_rtne', 'off')   # 3DECKER-NX: a halfway constant a pixel shader writes to its outputs, rounded to even as the Switch writes 8-bit UNORM (vka_unorm_tie.h)
     if utr_k not in ('on', 'off'): sys.exit(f'{g.id}: unorm_tie_rtne must be on or off: {utr_k}')
     qm = g.get('qos_map', 'off')   # 3DECKER-NX (from Polar): Switch priority -> host QoS / Android nice mapping (hle_thread.c qos_map_init): on / off; DM_QOS_MAP overrides
@@ -455,6 +457,7 @@ def header(g):
          f'#define DM_GAME_CORE_PREEMPT {3 if cp == "lock_always" else 2 if cp == "lock" else int(cp == "on")}',   # PEANUTS: lock = DM_CORE_PREEMPT=lock (hle_thread.c)
          f'#define DM_GAME_CMD_RECLAIM_WRITE {int(crw == "write")}',   # 3DECKER-NX: cmd_reclaim (hle_nvn.c hostseg_overwrite)
          f'#define DM_GAME_NET_IPV4_LITERAL {int(nil_k == "on")}',   # 3DECKER-NX: net_ipv4_literal (hle_net.c sk_gethost)
+         f'#define DM_GAME_NET_LOCAL_SOCKETS {int(nls_k == "on")}',   # 3DECKER-NX: net_local_sockets (net_local.c)
          f'#define DM_GAME_UNORM_TIE_RTNE {int(utr_k == "on")}',   # 3DECKER-NX: unorm_tie_rtne (vka_shader.c unorm_tie)
          f'#define DM_GAME_QOS_MAP {int(qm == "on")}',   # 3DECKER-NX: qos_map / qos_edges (hle_thread.c qos_map_init)
          f'#define DM_GAME_QOS_E1 {qe1}',
