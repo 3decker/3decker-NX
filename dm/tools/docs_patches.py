@@ -137,7 +137,7 @@ HOST_BINDING = [
      'checked': 'main 9f221e1afa65ba54 (1.1.0), where the row was found',
      'why': "the game's own frame governor, rewritten since Link's Awakening (no least and most bytes): the game manager is a static object the frame task's code names, which a function fingerprint could find",
      'blocked': 'one build on hand'}),
-    ('fps_lock', 'MT Framework render frame-rate target', '', {'what': "MT Framework's frame-rate target behind a fixed global of main (Resident Evil Revelations 1.0.2)", 'now': 'build', 'goal': 'engine', 'purpose': 'frame rate',
+    ('fps_lock', 'MT Framework render frame-rate target', '', {'what': "MT Framework's frame-rate target behind a fixed global of main (Resident Evil Revelations 1.0.1)", 'now': 'build', 'goal': 'engine', 'purpose': 'frame rate',
      'checked': 'by its author, GJR787878 of peanuts-kits: main 99e56e5136a1316b keeps the pacing target at +0x4c and the time base at +0x48; not run here',
      'why': "the engine's frame object behind a global of main, at offsets of this build",
      'blocked': 'one build on hand; the FrameWork update could be found by function fingerprint in every MT Framework game'}),
