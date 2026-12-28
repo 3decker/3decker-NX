@@ -1,0 +1,9 @@
+games	0100FBD013AB6000
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Todavía se cierra al empezar, pero el registro del reporte ya dice de dónde sale el fallo. El próximo reporte puede decirnos qué dato le falta al juego en ese punto. No guarda nada tuyo.
+pt	Ainda fecha ao começar, mas o registro do relato já diz de onde vem a falha. O próximo relato pode nos dizer qual dado falta ao jogo nesse ponto. Não guarda nada seu.
+en	It still closes at the start, but the report log now says where the failure comes from. The next report may tell us which piece of data the game is missing there. It keeps nothing of yours.
+reports	2800 3285 3287 3303 3333 3347 3388
+source	null_from.h, crash.c

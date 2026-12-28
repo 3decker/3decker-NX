@@ -9,6 +9,7 @@
 #include <time.h>
 #include "same_dump.h"   // 3DECKER-NX
 #include "crash_insn.h"   // 3DECKER-NX
+#include "null_from.h"   // 3DECKER-NX
 
 static _Atomic uint64_t g_watch_last_ns;
 static _Atomic uint64_t g_watch_count;
@@ -235,6 +236,24 @@ static void crash_codes(ucontext_t *uc) {
         fp = w[0];
     }
 }
+// 3DECKER-NX: which pointer was null and where the game had read it from (null_from.h): one line, for a fault below 64 KB in the game's own code or a call of a null address
+static void null_from_name(uint64_t a, char *b, size_t n) {
+    module_t *m = module_of((void *)a);
+    if (m) snprintf(b, n, "%s+%#llx", m->name, (unsigned long long)(a - (uint64_t)m->base)); else snprintf(b, n, "%#llx", (unsigned long long)a);
+}
+static void crash_null_from(int sig, const siginfo_t *si, ucontext_t *uc) {
+    uint64_t pc = PLAT_UC_PC(uc), x[31]; int call = pc < 0x10000;
+    if ((sig != SIGSEGV && sig != SIGBUS) || (uint64_t)(uintptr_t)si->si_addr >= 0x10000) return;
+    if (call) pc = PLAT_UC_LR(uc) - 4;
+    module_t *m = module_of((void *)pc); if (!m || (pc & 3) || pc < (uint64_t)m->base) return;
+    static uint32_t w[2 * NF_SIDE + 1]; static null_from f;   // static: the alternate stack is small, and one thread alone gets here (crash_gate)
+    uint64_t lo = pc - (uint64_t)m->base < NF_SIDE * 4 ? (uint64_t)m->base : pc - NF_SIDE * 4; int n = (int)((pc - lo) / 4) + 1 + NF_SIDE;
+    if (plat_mem_read(lo, w, (size_t)n * 4)) { n -= NF_SIDE; if (plat_mem_read(lo, w, (size_t)n * 4)) return; }   // the end of the code: only what comes before
+    for (int i = 0; i < 29; i++) x[i] = PLAT_UC_X(uc, i);
+    x[29] = PLAT_UC_FP(uc); x[30] = PLAT_UC_LR(uc);
+    f = (null_from){.w = w, .n = n, .at = lo, .x = x, .sp = PLAT_UC_SP(uc), .rd = plat_mem_read, .name = null_from_name};
+    char t[640]; if (null_from_text(&f, pc, call, t, sizeof t)) fprintf(stderr, "[dm] null from: %s\n", t);
+}
 static struct sigaction crash_prev[NSIG];   // the handlers before ours (crash_install), for the tombstone
 // Whether this CPU has pointer authentication (FEAT_PAuth). The emulation below and loader.c's return rewrite are only for CPUs without it: where it exists,
 // PACIBSP really signs the return address, so a plain RET would jump to a signed address, and a SIGILL at RETAB is a real authentication failure (FPAC)
@@ -373,6 +392,7 @@ static void on_crash(int sig, siginfo_t *si, void *uc_) {
     if (g_vk_dump) g_vk_dump();
 #endif /* NX_VK_MALI */
     crash_fault_where(sig, si, uc, (sig == SIGSEGV || sig == SIGBUS) ? (int)((PLAT_UC_ESR(uc) >> 6) & 1) : 0);
+    crash_null_from(sig, si, uc);   // 3DECKER-NX
     // PEANUTS: which guest thread crashed and the game code it came from (a pc in the host or a driver names none), and the main module's build ID, which the game's
     // offsets belong to. One line, read by the log digest (dm/tools/log_digest.py, LogDigest) for the error's technical line
     {   char tb[200]; const char *mb = dm_main_build();

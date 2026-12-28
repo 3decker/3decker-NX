@@ -144,6 +144,12 @@ Guest threads, their synchronization and how the host schedules them. Each entry
 - **Fix:** `crash.c` prints `[dm] crash thread: thread 0x51 'MainThread', last svc 0x1d from main+0x31c10, last svcs 0x18 0x1c 0x1d; main build 0123…`. That is the crashing guest thread (the same handle as its `[dm] thread` line), the return address of its last SVC (the game code that last called the host), its last eight SVCs (oldest first, `hle_thread.c`'s `svc_thread_crashed`) and the build ID that the `main+…` offsets belong to. A thread that is not a guest thread prints `not a guest thread`. The log digest puts it into the error's technical line as `guest call main+0x31c10 (svc 0x1d, thread 'MainThread')`.
 - **Found on:** host crashes on guest memory (#1334).
 
+### A crash on a null pointer does not say which pointer
+
+- **Symptom:** every report of a game ends at the same instruction, `addr=0` or a small address, `x8=0` or the like. The registers name neither the variable that held the null nor the call that answered it.
+- **Fix:** `crash.c` prints one line, `[dm] null from: main+0x1018 uses [x21+0] with x21=0; x21 was read at main+0x1000 from [x20+64] = 0x5040, which holds 0 now; …` or `x0 is the answer of the call at main+0x1000 to sdk+0x…` (`null_from.h`): from the faulting instruction it walks back over the code to what last wrote the pointer's register, up to three pointers deep. `is not 0 now` means that another thread set it after the read. It is static reading: at a place several jumps lead to it follows the straight one and says that another path is possible. It prints offsets and register numbers, neither instructions nor the memory's contents, and only for a fault below 64 KB in the game's own code (32-bit games' translated code gives no line).
+- **Found on:** SnowRunner (#3285, #3287, #3303, #3333, #3347, #3388, #2800).
+
 ### The game's process ends and the player sees nothing (Android)
 
 - **Symptom:** on Android the game "crashes instantly with no error": its screen goes away and the launcher shows as if nothing happened. The game's log has no line about the end (a Java exception in `dev.nxnative.android:game` is only in logcat's crash buffer), or ends in `CRASH sig=`, `FATAL`, `GPU hang` lines nobody sees; Android's own kills (out of memory, not responding) leave nothing at all.

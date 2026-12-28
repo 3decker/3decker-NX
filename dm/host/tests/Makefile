@@ -385,6 +385,15 @@ run: $(B)/t_fs_missing   # 3DECKER-NX: the files a game asked for and did not ge
 	$(B)/t_fs_missing
 $(B)/t_fs_missing: t_fs_missing.c ../fs_missing.h | $(B)
 	$(CLANG) -O1 -Wall -Wextra -Werror -o $@ t_fs_missing.c -lpthread
+run: $(B)/t_null_from   # 3DECKER-NX: where the null behind a crash came from
+	$(B)/t_null_from
+$(B)/t_null_from: t_null_from.c ../null_from.h | $(B)
+	$(CLANG) -O1 -Wall -Wextra -Werror -o $@ t_null_from.c
+run: $(B)/t_nvn_bufpool   # 3DECKER-NX: a buffer without a memory pool has no address and no mapping
+	$(B)/t_nvn_bufpool
+$(B)/t_nvn_bufpool: t_nvn_bufpool.c ../../gfx/nvn/hle_nvn.c | $(B)
+	sed -n '/^static int buf_no_pool(/,/^NVN(nvnBufferMap,/p' ../../gfx/nvn/hle_nvn.c > $(B)/bufpool_body.h
+	$(CLANG) -O1 -Wall -Werror -I$(B) -o $@ t_nvn_bufpool.c
 run: $(B)/t_same_dump   # 3DECKER-NX: DM_SAME_DUMP's decision
 	$(B)/t_same_dump
 $(B)/t_same_dump: t_same_dump.c ../same_dump.h | $(B)

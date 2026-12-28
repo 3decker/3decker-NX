@@ -4399,6 +4399,33 @@
    ]
   },
   {
+   "id": "2.0.2-snowrunner-registro-puntero",
+   "version": "2.0.2",
+   "date": "-",
+   "games": [
+    "0100FBD013AB6000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Todavía se cierra al empezar, pero el registro del reporte ya dice de dónde sale el fallo. El próximo reporte puede decirnos qué dato le falta al juego en ese punto. No guarda nada tuyo.",
+    "pt": "Ainda fecha ao começar, mas o registro do relato já diz de onde vem a falha. O próximo relato pode nos dizer qual dado falta ao jogo nesse ponto. Não guarda nada seu.",
+    "en": "It still closes at the start, but the report log now says where the failure comes from. The next report may tell us which piece of data the game is missing there. It keeps nothing of yours."
+   },
+   "reports": [
+    2800,
+    3285,
+    3287,
+    3303,
+    3333,
+    3347,
+    3388
+   ]
+  },
+  {
    "id": "2.0.2-raidou-teclado-nombre",
    "version": "2.0.2",
    "date": "-",
@@ -4510,6 +4537,26 @@
     1279,
     2435,
     3003
+   ]
+  },
+  {
+   "id": "2.0.2-buffer-sin-memoria",
+   "version": "2.0.2",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un juego que se queda sin memoria para sus gráficos ya no se cierra solo por pedir la dirección de esa memoria. El registro dice cuándo pasa. Falta que un jugador lo confirme.",
+    "pt": "Um jogo que fica sem memória para seus gráficos não fecha mais sozinho por pedir o endereço dessa memória. O registro diz quando isso acontece. Falta um jogador confirmar.",
+    "en": "A game left without memory for its graphics no longer closes just for asking where that memory is. The log says when it happens. A player still has to confirm it."
+   },
+   "area": "app",
+   "reports": [
+    1764
    ]
   },
   {
