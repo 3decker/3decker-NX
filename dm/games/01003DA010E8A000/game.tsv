@@ -1,0 +1,30 @@
+# Miitopia. Nintendo sead and agl, NVN, SDK 10.8.2.
+# 3DECKER-NX: profile of davdxpx/peanuts-kits 130c8e49 (hasanqazi, GPL-3.0-only). Not run in this app yet.
+title_id	01003DA010E8A000
+program_id	01003DA010E8A000
+name	Miitopia
+ipa	Miitopia.ipa
+app_category	public.app-category.games
+
+# Use the standard controller on the top display and allow docked mode.
+op_mode	handheld
+pad_layout	full
+screen_mode	free
+
+build	v196608	1.0.3	main=3378b75a3dd2ada9f31bc38ae8d8428e	sdk=0617f669301f922a811886048dd7b41a
+build	v0	1.0.0	main=38a937bb6d6c8f3d4c4dd2c6aaf61041	sdk=0617f669301f922a811886048dd7b41a
+package	v196608
+shader_versions	v196608 v0
+
+modules	main sdk
+romfs_marker	cmn/sound/mimic.bfsar
+zip_store	.bfsar:.bfsha:.bfstm:.elk:.sarc:.szs
+
+# Both builds use a 39-bit address space without system resource memory.
+mem_reserve	0x100000000
+mem_alias	0x10000000
+sys_resource	0x0
+address_space	39
+
+shader_groups	/cmn/=cmn /eu/=eu /us/=us /cn/=cn /jp/=jp /kr/=kr /tw/=tw /=romfs
+shader_note	Miitopia shaders

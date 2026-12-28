@@ -1,0 +1,47 @@
+# Game profile of Biped (Switch, update 2.0.0 = v262144). Plays on the Mac at 60 fps.
+# Format: see dm/games/README.md
+# Unity 2022.3.20f1 (IL2CPP) with Wwise and FMOD, SDK 17.5.4; subsdk0 is NintendoSDK_movie.
+# The shaders are Unity shader objects in the player's serialized files and bundles under Data/ plus 11 GLSLC outputs in main: 62,597 total (31,277 vertex, 31,281 pixel, 38 compute, 1 geometry).
+# Started from the NSP script's provisional profile; fps_target and present_interval added for 60 fps gameplay (README.md).
+# 3DECKER-NX: profile of seedds/nxnative 8f49e61d (seedds, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+
+# ---- Identity ----
+title_id	010067E01198A000
+program_id	010067E01198A000
+
+# ---- App ----
+name	Biped
+ipa	Biped.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v262144	2.0.0	main=aa0666074eb85215dadbae41a38c5404	subsdk0=d0c48eef6dc2f1e7ac8b8dd5b5b03a60	sdk=1ea0b9fe6cd6867b18e374a5d53d7950
+package	v262144
+shader_versions	v262144
+
+# ---- Files ----
+# load order as on Horizon: main, subsdk*, sdk (subsdk0 = NintendoSDK_movie)
+modules	main subsdk0 sdk
+romfs_marker	Data/resources.assets
+zip_store	.assets:.bnk:.dat:.png:.resource:.ress:.vrc:.webm:.wem
+
+# ---- Memory ----
+# The NPDM declares 16 MB of system resource (virtual address memory) and main sets a heap: a 5 GB block with a 4.375 GB alias region.
+# In its first 15 s in nnMain the game's regions reach alias +4.24 GB of 4.38 GB (what it takes later in play and on iPhone is not measured yet).
+sys_resource	0x1000000
+# 3DECKER-NX: 1 GiB more than nxnative's: this app's SDK rules leave regions of 1 GB and more aligned to 1 GB, which cost Neon White its last one
+mem_reserve	0x180000000
+mem_alias	0x158000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+
+# ---- Shader split (shader_split.py; Unity shader objects) ----
+shader_groups	/Data/=data
+shader_note	Biped shaders
+
+# ---- Graphics ----
+# the game calls nvnDeviceSetDepthMode with near = 0 (the NSP script's heap check boot): the pipeline bases made before it runs are made for that mode
+depth_mode	zero
+
+# 3DECKER-NX: fps_target left out: nxnative's rule for Unity's frame limit (unity_fps.py) is not in this app
+present_interval	display

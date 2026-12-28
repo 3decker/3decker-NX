@@ -1,0 +1,37 @@
+# Touhou Danmaku Kagura Phantasia Lost 1.18.1 (v2490368), Unity 6000.0.68f1 IL2CPP, Nintendo SDK 21.4.0, NVN 55.15.
+# 3DECKER-NX: profile of seedds/nxnative b69bc8a6 (seedds, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+
+# ---- Identity ----
+title_id	010082301EC24000
+program_id	010082301EC24000
+
+# ---- App ----
+name	Touhou Danmaku Kagura Phantasia Lost
+ipa	TouhouDanmakuKaguraPhantasiaLost.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v2490368	1.18.1	main=789f6cf7c6d07c4a7c384677ea166d4b	subsdk0=d1770b1cd0a7973d003e8db801800d79	sdk=cff2680fe74cb7d8d13b525730d1a7fd
+package	v2490368
+shader_versions	v2490368
+
+# ---- Files ----
+# subsdk0 provides NintendoSDK_movie.
+modules	main subsdk0 sdk
+romfs_marker	Data/StreamingAssets/prefab/heqetworld/texture/chip.xab
+zip_store	.awb:.bundle:.db:.ress:.usme:.xab
+
+# ---- Memory ----
+# The NPDM declares 16 MiB of system resource. Unity maps memory in the alias region.
+# 3DECKER-NX: 1 GiB more than nxnative's: this app's SDK rules leave regions of 1 GB and more aligned to 1 GB, which cost Neon White its last one
+mem_reserve	0x180000000
+mem_alias	0x158000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x1000000
+
+# ---- Graphics ----
+# Match the game's NVN near depth when prebuilding pipelines.
+depth_mode	zero
+shader_groups	/Data/=data
+shader_note	Touhou Danmaku Kagura Phantasia Lost shaders

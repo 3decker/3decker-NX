@@ -1,0 +1,29 @@
+# Eternal Palace Sakura 1.0.1, Unity 6000.0.75f1 IL2CPP, Nintendo SDK 21.4.7, NVN.
+# 3DECKER-NX: profile of seedds/nxnative b69bc8a6 (seedds, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+title_id	0100BC402704C000
+program_id	0100BC402704C000
+name	Eternal Palace Sakura
+ipa	EternalPalaceSakura.ipa
+app_category	public.app-category.games
+
+build	v65536	1.0.1	main=da9e18b82606d9b776591bea98747085	subsdk0=92a5f1a1e8d50e4d05b2212f564bf226	sdk=ab3835b2a37b1916e296f27e82dd4e36
+package	v65536
+shader_versions	v65536
+
+# subsdk0 is NintendoSDK_movie.
+modules	main subsdk0 sdk
+romfs_marker	Data/StreamingAssets/sakura-build-info.json
+zip_store	.assets:.bundle:.dat:.ress
+
+# The NPDM declares 16 MiB of system resources. Unity reserves SDK address regions.
+# 3DECKER-NX: 1 GiB more than nxnative's: this app's SDK rules leave regions of 1 GB and more aligned to 1 GB, which cost Neon White its last one
+mem_reserve	0x180000000
+mem_alias	0x158000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x1000000
+
+shader_groups	/Data/=data
+shader_note	Eternal Palace Sakura shaders
+# Match the game's nvnDeviceSetDepthMode call during pipeline prebuild.
+depth_mode	zero

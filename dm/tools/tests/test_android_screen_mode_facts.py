@@ -30,7 +30,8 @@ OLD_NEED_FONTS = {'01008CF01BAAC000', '01006B601380E000'}
 
 # Games whose profiles gained these keys after the move (the old lists plus these are what the profiles hold now)
 ADDED_FREE = {'0100D9F01D474000',   # Rhythm Heaven Groove: docked is the player's choice (#1558)
-              '01009B90006DC000'}   # Super Mario Maker 2: its course editor's touch controls need handheld
+              '01009B90006DC000',   # Super Mario Maker 2: its course editor's touch controls need handheld
+              '01003DA010E8A000', '010040601FFDE000'}   # Miitopia and MySims, as their kits have them (screen_mode free)
 ADDED_NOTES = {'0100D9F01D474000': 'Docked: the game may ask for a TV latency check first (press A on every fourth beat).',
                '01009B90006DC000': "Docked is 1080p; the course editor's touch controls need handheld."}
 OLD_FREE = OLD_FREE | ADDED_FREE

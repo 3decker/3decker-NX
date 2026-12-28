@@ -1,0 +1,8 @@
+games	01009040091E0000
+kind	nuevo
+status	en prueba
+tier	todas
+es	Ya se puede preparar desde la app, con la actualización 1.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Déjalo en 30 fps: más rápido, el juego va acelerado.
+pt	Já pode ser preparado pelo app, com a atualização 1.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Deixe em 30 fps: mais rápido, o jogo fica acelerado.
+en	It can now be prepared in the app, with update 1.2. We have not tested it on a phone yet: tell us how it goes with «Report this game». Keep it at 30 fps: faster, the game runs too fast.
+source	davdxpx/peanuts-kits 255f1045 (GPL-3.0-only)

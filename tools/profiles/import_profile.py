@@ -14,6 +14,8 @@ Sources:
   peanuts#<n>  igawa6/peanuts-native's open pull request <n>, games/<id>/ (peanuts-dm#<n>: dm/games/<id>/, a request older than its layout of 2026-12-17): the same files, the tables
              beside game.tsv. GPL-3.0-or-later.
   nxnative   seedds/nxnative, dm/games/<id>/: game.tsv, README.md, pso_manifest.tsv(.gz). No shader tables: Prepare takes the dump's (ShaderLibs.adoptSplitTables). MIT.
+             nxnative#<n> is its open pull request <n>, as for kits#<n>.
+  polar, switchu   hidayat077/Polar (its branch experimental/fixes) and aidencantcode/SwitchUNative, dm/games/<id>/, for a game only they have a profile of: the same files, with their tables. MIT.
 
 A profile is refused, with nothing written, when its game.tsv has a key no code here reads, its shader_map.tsv names a kind of source no reader here writes
 (peanuts/tests/test_profile_sources.py has both checks), or its folder has a file this tool does not know (a patches.py, a reader): those need a person. A patches.tsv (rows the packer checks against the
@@ -31,7 +33,9 @@ LIST = Path(__file__).with_name('imported.tsv')
 sys.path[:0] = [str(REPO / 'peanuts/tests'), str(REPO / 'dm/tools')]
 SIDES = {'1': ('Switch 1', 'dm'), '2': ('Switch 2', 's2/dm')}
 SOURCES = {'kits': ('davdxpx/peanuts-kits', 'GPL-3.0-only', 'kits', 'dev'), 'nxnative': ('seedds/nxnative', 'MIT', 'dm/games', 'main'),
-           'peanuts': ('igawa6/peanuts-native', 'GPL-3.0-or-later', 'games', 'dev'), 'peanuts-dm': ('igawa6/peanuts-native', 'GPL-3.0-or-later', 'dm/games', 'dev')}
+           'peanuts': ('igawa6/peanuts-native', 'GPL-3.0-or-later', 'games', 'dev'), 'peanuts-dm': ('igawa6/peanuts-native', 'GPL-3.0-or-later', 'dm/games', 'dev'),
+           'polar': ('hidayat077/Polar', 'MIT', 'dm/games', 'experimental/fixes'), 'switchu': ('aidencantcode/SwitchUNative', 'MIT', 'dm/games', 'main')}
+OWN = {'kits': 'Peanuts Native', 'peanuts': 'Peanuts Native', 'peanuts-dm': 'Peanuts Native', 'polar': 'Polar', 'switchu': 'SwitchUNative'}   # where its authors run a source's profiles on Android
 TABLES = {'shader_map.tsv', 'shader_map.tsv.conflicts.tsv', 'shader_facts.tsv', 'shader_facts_manual.tsv', 'shader_pairs.tsv', 'shader_pairs_optional.tsv', 'pso_pairs.tsv',
           'pso_pairs_optional.tsv', 'pso_manifest.tsv', 'shader_files.tsv', 'shader_optional.tsv', 'bf_want.tsv', 'dual_want.tsv', 'geo_mesh.tsv', 'smoke.tsv', 'patches.tsv'}
 LEFT = {'kit.toml', 'NOTES.tsv', 'tests.toml', 'runtime.toml', 'shader_seen.tsv', 'readiness.tsv'}   # the kit's own packaging; nxnative's shader_seen.tsv is a Mac library's selection
@@ -42,6 +46,9 @@ def origin(r):   # (repository, licence, folder of the profiles, branch or commi
     name, _, pull = r['source'].partition('#')
     repo, licence, root, branch = SOURCES[name]
     return repo, licence, root, branch, pull
+
+
+def kind(r): return r['source'].partition('#')[0]
 
 
 def empty(text): return not [l for l in text.splitlines() if l and l[0] != '#' and not l.startswith('package\tindex\t')]   # a table with its header alone
@@ -94,15 +101,15 @@ def game_tsv(r, text, commit):
     repo, licence = origin(r)[:2]
     lines, unity = text.rstrip('\n').split('\n'), 'Unity' in r['engine']
     head = [f"# 3DECKER-NX: profile of {repo} {commit} ({r['authors']}, {licence}). Not run in this app yet."]
-    if r['source'] == 'nxnative': head[0] += " No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables)."
-    alias = (unity or 'Next Level Games' in r['engine']) and r['source'] == 'nxnative' and int(value(text, 'sys_resource') or '0', 16) and value(text, 'mem_alias') == '0x118000000' and value(text, 'mem_reserve') == '0x140000000'
+    if kind(r) == 'nxnative': head[0] += " No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables)."
+    alias = (unity or 'Next Level Games' in r['engine']) and kind(r) == 'nxnative' and int(value(text, 'sys_resource') or '0', 16) and value(text, 'mem_alias') == '0x118000000' and value(text, 'mem_reserve') == '0x140000000'
     out = []
     for l in lines:
         c = l.split('\t')
         if c[0] == 'guest_vulkan': l = '\t'.join(c[:2])   # the kit names the engine after the main build; pack_android.py takes the build alone
         if c[0] == 'zip_store': l = '\t'.join([c[0], ':'.join(x for x in c[1].split(':') if x != '.metallib')])   # the Mac's shader library
         rule = "Unity's frame limit (unity_fps.py)" if unity else "the Katana Engine's own frame rate setting" if 'Katana' in r['engine'] else None   # what fps_target would need
-        if c[0] == 'fps_target' and rule and r['source'] == 'nxnative':
+        if c[0] == 'fps_target' and rule and kind(r) == 'nxnative':
             while out and out[-1].startswith('#') and re.search(r'fps|frame[ -]rate|limit|interval|targetFrameRate|vSync', out[-1], re.I): out.pop()
             l = f"# 3DECKER-NX: fps_target left out: nxnative's rule for {rule} is not in this app"
         if alias and c[0] == 'mem_reserve': out.append("# 3DECKER-NX: 1 GiB more than nxnative's: this app's SDK rules leave regions of 1 GB and more aligned to 1 GB, which cost Neon White its last one"); l = 'mem_reserve\t0x180000000'
@@ -117,13 +124,13 @@ def note(r, text, commit):
     repo, licence, root, branch, pull = origin(r)
     v, shown = package(text)
     link = f"[{repo}'s open pull request #{pull}](https://github.com/{repo}/pull/{pull})" if pull else f"[{repo}](https://github.com/{repo}/tree/{branch}/{root}/{r['id']})"
-    if r['source'].startswith(('kits', 'peanuts')):
-        out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. The runs below are its author's, on Peanuts Native: {r['ran']}."]
+    if kind(r) in OWN:
+        out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. The runs below are its author's, on {OWN[kind(r)]}: {r['ran']}."]
     else:
         out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. **It has never run on Android, in any app:** the runs below are its author's, on a Mac: {r['ran']}."]
     out.append('>')
     out.append(f"> - Only {'the base game' if v == 'v0' else 'the update'} {shown}{'' if shown == v else f' (`{v}`)'} is accepted{', with no update' if v == 'v0' and r['switch'] == '1' else ''}.")
-    if r['source'] == 'nxnative': out.append("> - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.")
+    if kind(r) == 'nxnative': out.append("> - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.")
     if '# 3DECKER-NX: fps_target left out' in text: out.append("> - `fps_target` is left out: nxnative's rule for it is not in this app, so the game keeps its own frame rate.")
     if '# 3DECKER-NX: 1 GiB more' in text: out.append('> - The alias region is 5.375 GiB here instead of 4.375 (`game.tsv` says why). It is address space, not memory.')
     if r['en']: out.append(f"> - {r['en']}")
@@ -173,8 +180,8 @@ def files(clone, rev, r):
     root = f"{origin(r)[2]}/{r['id']}"
     have = blobs(clone, rev, root)
     if not have: raise SystemExit(f"{r['id']}: not in {rev}")
-    if r['source'].startswith('peanuts'): paths = [root]
-    else: paths = [f'{root}/profile', f'{root}/shaders'] if r['source'].startswith('kits') else [f'{root}/game.tsv']
+    if kind(r) in ('peanuts', 'peanuts-dm', 'polar', 'switchu'): paths = [root]
+    else: paths = [f'{root}/profile', f'{root}/shaders'] if kind(r) == 'kits' else [f'{root}/game.tsv']
     commit = git(clone, 'log', '-1', '--format=%h', '--abbrev=8', rev, '--', *paths).decode().strip()
     new, unknown = {}, []
     for name, data in have.items():
@@ -193,16 +200,17 @@ def files(clone, rev, r):
     made, given = sources.label_kinds(REPO / tree / 'gfx/tools')
     kinds = {m[1].decode() for m in sources.KIND.finditer(new.get('shader_map.tsv', '').encode())}
     if kinds - made - given: raise SystemExit(f"{r['id']}: no reader here writes {' '.join(sorted(kinds - made - given))}")
-    if r['source'] == 'nxnative' and 'pso_manifest.tsv' in new:
+    if 'pso_manifest.tsv' in new:
         if r['switch'] == '2': del new['pso_manifest.tsv']   # the Mac's list: nothing of the Switch 2 side reads it
-        else: new['pso_manifest.tsv'] = manifest(new['pso_manifest.tsv'])
+        elif re.search(r'^R\t', new['pso_manifest.tsv'], re.M): new['pso_manifest.tsv'] = manifest(new['pso_manifest.tsv'])
     for n in new:
         if n not in ('README.md', 'game.tsv'): new[n] = new[n].replace('packer/', 'dm/gfx/tools/', 4)
     new['README.md'] = readme(r, new['README.md'], tsv, commit)
     if r['switch'] == '2':
         new['readiness.tsv'] = ('# What this game needs of an Android phone, for the launcher\'s readiness check (the format in dm/games/README.md "Readiness rows").\n'
                                 '# A status row also marks the game as supported on Android: gradle.properties\' nxGames builds every such profile into the APK (dm/tools/tests/test_android_games.py).\n\n'
-                                "# In bring-up on Android: imported from nxnative's Mac profile, no shader tables: Prepare makes them from the dump; not yet run on 3decker-NX (the note)\nstatus\tbring-up\n")
+                                + (f"# In bring-up on Android: imported from {origin(r)[0].split('/')[1]}'s profile" if kind(r) in OWN else "# In bring-up on Android: imported from nxnative's Mac profile, no shader tables: Prepare makes them from the dump")
+                                + '; not yet run on 3decker-NX (the note)\nstatus\tbring-up\n')
     d = folder(r); d.mkdir(parents=True, exist_ok=True)
     for n, t in new.items(): (d / n).write_bytes(t.encode('utf-8'))
     print(f"{r['id']} {value(tsv, 'name')} {' '.join(package(tsv))} {commit}: {len(new)} files, {sum(len(t) for t in new.values())} characters")
@@ -251,11 +259,11 @@ def lists(which):
             edit('dm/games/README.md', lambda t: table_row(t, i, f"| [{name}]({i}/README.md) | `{i}` | {shown} | {r['sdk']} | {r['engine']}; profile from {repo.split('/')[1]}, untested here | NVN |", '| Game | Title ID'))
         else:
             edit('s2/android/app/gradle.properties', lambda t: add_games(t, i))
-            edit('s2/dm/games/README.md', lambda t: table_row(t, i, f"| [{name}]({i}/README.md) | `{i}` | {shown} (Switch 2; from nxnative, untested here) | {r['sdk']} (Ounce) | {r['engine']} | NVN2 |", '| Game | Title ID'))
-        never = ' and never run on Android' if r['source'] == 'nxnative' else ''
+            edit('s2/dm/games/README.md', lambda t: table_row(t, i, f"| [{name}]({i}/README.md) | `{i}` | {shown} (Switch 2; from {repo.split('/')[1]}, untested here) | {r['sdk']} (Ounce) | {r['engine']} | NVN2 |", '| Game | Title ID'))
+        never = ' and never run on Android' if kind(r) == 'nxnative' else ''
         status = f"Profile from [{repo}](https://github.com/{repo}) ({commit}, by {r['authors']}; {licence}), not tested yet in this app{never}; {'base version' if base else 'update'} {what}"
         if r['en']: status += '. ' + r['en'].rstrip('.')
-        anchor = ('<a id="games-183-nx"></a>' if r['source'] == 'nxnative' else '<a id="games-183"></a>') if r['switch'] == '1' else '<a id="games-183-s2"></a>'
+        anchor = ('<a id="games-183-nx"></a>' if kind(r) == 'nxnative' else '<a id="games-183"></a>') if r['switch'] == '1' else '<a id="games-183-s2"></a>'
         edit('README.md', lambda t: table_row(t, i, f'| {name} | `{i}` | {status} |', anchor, '|'))
         with_ = {'es': f'con la versión base {shown}, sin actualizaciones' if base else f'con la actualización {shown}',
                  'pt': f'com a versão base {shown}, sem atualizações' if base else f'com a atualização {shown}',

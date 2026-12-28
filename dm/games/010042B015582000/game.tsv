@@ -1,0 +1,27 @@
+# Spelunker HD Deluxe 1.0.0, Unity 2019.4.21f1, Nintendo SDK 10.4.1, NVN.
+# 3DECKER-NX: profile of seedds/nxnative b69bc8a6 (seedds, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+title_id	010042B015582000
+program_id	010042B015582000
+name	Spelunker HD Deluxe
+ipa	SpelunkerHdDeluxe.ipa
+app_category	public.app-category.games
+
+build	v0	1.0.0	main=fc4c841546cdd44abb582089305646e7	subsdk0=84e50460493a12f26100e5150fbff271	sdk=d9add76fc264863d85fbbd1d70076c76
+package	v0
+shader_versions	v0
+
+modules	main subsdk0 sdk
+romfs_marker	Data/StreamingAssets/AssetBundle/game.ab
+zip_store	.ab:.dat:.mp4:.png:.unity3d
+
+# Startup reached alias +3.27 GiB within the 4.375 GiB region.
+# 3DECKER-NX: 1 GiB more than nxnative's: this app's SDK rules leave regions of 1 GB and more aligned to 1 GB, which cost Neon White its last one
+mem_reserve	0x180000000
+mem_alias	0x158000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x1000000
+
+shader_groups	/Data/=data
+shader_note	Spelunker HD Deluxe shaders
+depth_mode	zero

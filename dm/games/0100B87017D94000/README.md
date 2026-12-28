@@ -1,5 +1,7 @@
 # SUPER BOMBERMAN R 2 (`0100B87017D94000`)
 
+> **3decker-NX, 2026-12-27:** also takes 1.3.2 (`v393216`), its build from [peanuts-kits](https://github.com/davdxpx/peanuts-kits) (e253b8af, GPL-3.0-only), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.3.1 stays as it is.
+
 > **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100B87017D94000) (db0c6fec, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the first planet of the story.
 >
 > - Only the update 1.3.1 (`v327680`) is accepted.

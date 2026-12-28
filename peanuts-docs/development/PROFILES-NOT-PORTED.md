@@ -267,3 +267,31 @@ Other forks: SwitchUNative (MIT) has Sniper Elite 4, The Elder Scrolls V: Skyrim
 (MIT) Street Fighter 30th Anniversary Collection, Skyrim, Assassin's Creed The Ezio Collection and Frostpunk; nx2android (its `nxnative/` folder, MIT) FIFA 21, Project DIVA Mega Mix, Yu-Gi-Oh! Legacy
 of the Duelist, Ultimate Custom Night, FNAF Sister Location, LEGO Harry Potter Collection, Webbed, Football Manager 2024 Touch, Freddy Fazbear's Pizzeria Simulator, The Great Ace Attorney
 Chronicles and Layton's Mystery Journey.
+
+## Later on 2026-12-27 (branch of 1.9.1)
+
+Every project was fetched again (nxnative `783a8ad`, Peanuts Native, peanuts-kits, Cherry 1.2.1, Polar, SwitchUNative and their open pull requests). Profiles were added with `import_profile.py`, all untested here
+(`tools/profiles/imported.tsv`, rows dated 2026-12-27 after the first batch): from nxnative, peanuts-kits, open pull requests of Peanuts Native, Polar and SwitchUNative. Taken only when every `game.tsv` key,
+shader label and SDK build is one this app already has and the profile's notes name no fix this app lacks. Five games already here take one more version too.
+
+Looked at and left out, each with what it needs:
+
+| Game | What it needs |
+|---|---|
+| Sonic Frontiers, Spyro Reignited Trilogy | peanuts-native #1679 (shader rounding) and #1311 (movie end of stream) |
+| Portal Knights, Disgaea 4 Complete+ | peanuts-native #3175-3177 and #3808 (audio on SDK 7) |
+| Brothers: A Tale of Two Sons | peanuts-native #2513, a rewriter change |
+| Gabby's Dollhouse, Umamusume: Pretty Derby Party Dash | a movie change for every game (#3008); a local play history key without a co-op node |
+| LEGO Marvel Super Heroes 2, ABZU, Sunseed Island | changes of `ttdat.py`, `ue_cvar.py` and `hle_movie.c` (peanuts-native #2358, #2004, #2002) |
+| Teenage Mutant Ninja Turtles: Shredder's Revenge, Valkyria Chronicles 4, GTA San Andreas | new shader readers |
+| Harvest Moon: The Winds of Anthos, MLB The Show 26 | the changes their authors' builds carry (rewriter; audio and graphics) |
+| Sniper Elite 4, The Plucky Squire | `DM_` switches no code here reads |
+| METAL GEAR SOLID 4 (collection), Peace Walker | the `programs` key: one profile for two programs |
+| Pummel Party | its kit leaves `shader_map.tsv` out (over the kit's size limit) |
+| Eastward, The Smurfs: Mission Vileaf | an OpenGL window |
+| Super Mario Party, Atelier Lydie & Suelle (both) | host features and a cut of nxnative's `engine_patches.py`, as before |
+| ACA NEOGEO, Cave Story+, Atari 50, Tetris Forever | shaders compiled at run time with no captured rows |
+| Hellboy Web of Wyrd | its author's runs never worked (a damaged dump) |
+
+Versions seen and not taken: Xenoblade Chronicles 2 3.0.1 and Mario Kart World 1.9.0 (the profile has patches and rows keyed by build), Xenoblade Chronicles: DE 2.0.0, Isaac 1.7.17 and Pokopia 3.0.0 (as above).
+

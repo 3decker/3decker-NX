@@ -1,5 +1,7 @@
 # Castlevania: Belmont's Curse (`0100BA4026E94000`)
 
+> **3decker-NX, 2026-12-27:** also takes 1.1.4 (`v131072`), its build from [peanuts-kits](https://github.com/davdxpx/peanuts-kits) (fb47a106, GPL-3.0-only), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.1.0 stays as it is.
+
 Update 1.1.0 (v65536) over the base game, SDK 19.3.16. Unity 2022.3.62f2 IL2CPP with FMOD (one AudioOut) on NVN. Modules `main`, `subsdk0` (the SDK's movie library, for the opening movie) and `sdk`. Plays on the Mac: the first-run screens, the title, a new game, the opening movie, the dock dialogue, then Paris Streets and the sewer behind it: walking, jumping, attacks, an enemy killed, damage, healing, a death and respawn, and a save loaded after a restart. No game-specific rewriter cut and no host change of its own. iPhone and iPad validation remains open.
 
 ## What it needs

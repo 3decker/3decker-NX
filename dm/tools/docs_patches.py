@@ -168,6 +168,10 @@ SHADER_BINDING = [
 # Profile switches: (key, the start of its value ('' = any), entry). A key is per-game data, so `game`; its goal is `host` where it is the semantics every game should get
 DEFAULT_SOON = 'a default for every game after `regress.py check` on the games'
 SWITCH_BINDING = [
+    ('game_args', '--region ww --lang en', {'what': "the collection launcher's arguments: region and language", 'now': 'game', 'goal': 'game', 'purpose': 'runtime',
+        'why': "the game's own launcher passes them; without them it takes the Japanese data"}),
+    ('game_args', '-nothreadtimeout', {'what': "the engine's argument turns its game-thread watchdog off", 'now': 'game', 'goal': 'host', 'purpose': 'runtime',
+        'why': 'the first scenes outlast the watchdog while the graphics are built'}),
     ('game_args', '-SwitchVirtualAddressSpaceSize=2048', {'what': "the game's own argument caps Unreal's address region at 2 GB", 'now': 'game', 'goal': 'host', 'purpose': 'memory',
      'why': "as the profiles from nx2android (MIT) have it; the rewriter's engine-wide gate (dm/tools/ue_region.py) made it unneeded in our other Unreal games, and the two that keep it have not been run here yet"}),
     ('game_args', '-SwitchVirtualAddressSpaceSize=3584', {'what': "the game's own argument caps Unreal's address region at 3.5 GB", 'now': 'game', 'goal': 'host', 'purpose': 'memory',
@@ -296,6 +300,16 @@ OPTION_SETTINGS = {'pso_async': 'DM_VK_PSO_ASYNC'}   # `recommend` settings that
 OPTION_CLASSES, PATCH_CLASSES = ('choice', 'repair'), ('enhance', 'compat', 'repair')
 _PSO_ASYNC = "Background pipelines trade first-run stalls for draws skipped while their pipelines are made (vka_draw.c g_skip_warm); this game keeps what such draws would have made, so with them on its first run draws wrong until the pipeline cache is warm"
 OPTION_LEDGER = [   # (title ID, row, entry)
+    ('010019C00E9CC000', 'pso_async=off', {'class': 'choice', 'what': 'Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame',
+     'why': _PSO_ASYNC + ': daylit walls left black with white edges; the player may still turn them on'}),
+    ('01001BE01908C000', 'pso_async=off', {'class': 'choice', 'what': 'Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame',
+     'why': _PSO_ASYNC + ': black sections on tracks and cars; the player may still turn them on'}),
+    ('010032B015D66000', 'pso_async=off', {'class': 'choice', 'what': 'Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame',
+     'why': _PSO_ASYNC + ': a cold start may skip draws the game keeps (from TRIANGLE STRATEGY, not seen in this game); the player may still turn them on'}),
+    ('0100A00026D70000', 'pso_async=off', {'class': 'choice', 'what': 'Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame',
+     'why': _PSO_ASYNC + ': white models on Character Select; the player may still turn them on'}),
+    ('0100B41013C82000', 'pso_async=off', {'class': 'choice', 'what': 'Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame',
+     'why': _PSO_ASYNC + ': black car icons; the player may still turn them on'}),
     ('0100965017338000', 'DM_PAD_TABLETOP', {'class': 'repair', 'what': "DM_PAD_TABLETOP=1 for this game (hle_hid.c connected_id): in handheld mode with a second player connected, player 1 is on No1 and the Handheld npad is empty, as in a console's tabletop mode",
      'why': "3DECKER-NX, recommend any: with two controllers in handheld mode a match never began and the game did not open the controller applet (issue 26); player 1 on Handheld, player 2 on No2 and nobody on No1 is an arrangement no console shows; not proven to be the cause, untested",
      'retire': "the tabletop arrangement is the rule for every game with two controllers in handheld mode, once phone runs show it"}),
@@ -566,6 +580,9 @@ PATCH_LEDGER = [   # (title ID, the BINDING entry's 'what', entry {'class', 'why
     ('0100CE4010AAC000', 'ThreadedStreamBuffer rule check: 8 loads', {'class': 'enhance', 'why': _TSB_CHECK + ' (8 in main 1.0.3, as in 1.0.0)'}),
     ('0100D7000C2C6000', 'ThreadedStreamBuffer rule check: 94 loads', {'class': 'enhance', 'why': _TSB_CHECK + ' (94 in main 1.2)'}),
     ('0100ECD018EBE000', 'frame step floor 2 → 1 vsync, and its frame step', {'class': 'enhance', 'why': '60 fps: the console runs it at 30'}),
+    ('010029A0250DE000', 'URP decal passes and DepthNormals prepass only with a live decal', {'class': 'enhance', 'why': 'saves GPU and CPU work in rooms without a decal; the game runs without it'}),
+    ('010029A0250DE000', 'uLipSync low-pass filter four samples at a time', {'class': 'enhance', 'why': 'saves CPU work in the lip sync filter; the game runs without it'}),
+    ('0100D0B01C4F4002', "the engine's frame limit getter returning 60 on the Switch path", {'class': 'enhance', 'why': "60 fps: the Switch path of the game's frame limit returns 30"}),
     ('0100F2C0115B6000', '60 fps frame step and render scale', {'class': 'enhance', 'why': '60 fps and a render scale choice'}),
     ('0100FF500E34A000', 'party follow above 30 fps: arrive speed-cut cap', {'class': 'enhance', 'why': 'party members follow at 60 fps as they do at 30: the console runs it at 30'}),
 ]

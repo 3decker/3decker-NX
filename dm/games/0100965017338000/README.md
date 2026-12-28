@@ -1,5 +1,7 @@
 # Super Mario Party Jamboree (`0100965017338000`)
 
+> **3decker-NX, 2026-12-27:** also takes 2.4.0 (`v524288`), its build from [peanuts-kits](https://github.com/davdxpx/peanuts-kits) (b5d185a4, GPL-3.0-only), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 2.3.0 stays as it is.
+
 > **3decker-NX, two controllers (issue 26, sin probar):** on 1.7.4 a match with two Bluetooth controllers went back and forth on its transition and never began; alone it began. That run was in **Handheld** mode (`DM_OPMODE=0`), and its log has no `controller applet` line: the game never opened the controller screen. The host then had player 1 on the Handheld npad and player 2 on No2, with nobody on No1, an arrangement no console shows. `DM_PAD_TABLETOP`, recommended for this game, puts player 1 on No1 while a second player is connected in handheld mode, as a console in tabletop mode. That this is the cause is not proven; docked, the players are on No1 and No2 anyway, so Console mode › Docked is the first thing to try.
 
 > **3decker-NX:** its author and others report runs on Android in another app (below); our own team has not run it here yet.

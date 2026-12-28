@@ -1,0 +1,52 @@
+# The Witcher 3: Wild Hunt — Complete Edition (Hong Kong / Asia, 010019C00E9CC000), update 4.04d (v327680). REDengine 3 in Saber Interactive's Switch port, SDK 15.3.0; see README.md
+# PEANUTS: the identity, build row and shader tables from this edition's own files; the memory, frame-rate and depth keys from Peanuts' EU profile
+# (01003D100E9C6000: same engine, same sdk build, a main of its own)
+# 3DECKER-NX: profile of davdxpx/peanuts-kits fbe499cd (xzpeter, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	010019C00E9CC000
+program_id	010019C00E9CC000
+
+# ---- App ----
+name	The Witcher 3: Wild Hunt — Complete Edition
+ipa	TheWitcher3WildHuntCompleteEditionHK.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v327680	4.04d	main=c0ad3cc6d786657878f193df387f3dd8	sdk=d5a1029a57d8cd4fdf4eacad87b0cfd0
+package	v327680
+shader_versions	v327680
+
+# ---- Files ----
+# every module main imports from
+modules	main sdk
+romfs_marker	content/patch0/texture.cache
+zip_store	.bundle:.cache:.dds:.png:.redscripts:.snd:.store:.usm:.w3speech
+
+# ---- Memory ----
+# A DT_INIT_ARRAY constructor reserves a 48 GiB address region and later allocations use fixed offsets up to alias +48.97 GiB (nxnative, RU edition), so the alias region holds 50 GiB.
+# It is a virtual-address reservation; only touched pages are committed (2.6-2.9 GB in use on the Mac and iPad)
+mem_reserve	0xCA8000000
+mem_alias	0xC80000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# the NPDM declares 4 MB of system resource
+sys_resource	0x400000
+
+# ---- Frame rate ----
+# PEANUTS: display pacing (method A), as the EU profile (01003D100E9C6000): the game's logic runs on real time. FPSLocker's Warehouse has this exact build
+# (C0AD3CC6D7866578.yaml) with the same three addresses as the EU build 4BC4A8A814FD46A4: LimitFPS and the dynamic resolution frame-time targets, no frame step
+present_interval	display
+fps_limit	60
+fps_limit_max	120
+
+# ---- Recommended settings ----
+# PEANUTS: Background pipelines off (AYN Thor, Turnip T31v2, 2026-12-25): on a first run with them on, draws skipped while their pipelines were made left the
+# Kaer Morhen bedroom's daylit walls black with white edges for the whole session; right on every later run (a loaded save, a new game). README.md, Status
+recommend	any	pso_async=off
+
+# ---- Shader split ----
+shader_groups	/bin/=bin /dlc/=dlc /content/=content
+shader_note	The Witcher 3: Wild Hunt — Complete Edition shaders (REDengine 3 shader caches in content and the DLCs, main, loose .bin files)
+# the game selects near-zero NVN depth (nvnDeviceSetDepthMode, nxnative's log: "depth mode near=0"); offline pipeline bases use main0_z
+depth_mode	zero
