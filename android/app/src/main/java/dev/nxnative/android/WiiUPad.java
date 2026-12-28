@@ -8,6 +8,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import android.view.Display;
+import android.view.MotionEvent;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 import android.view.View;
@@ -28,7 +29,7 @@ import java.util.Map;
  * the game is in the background, and is tried again a few times where Android refuses it (Android 17: one window a display).
  */
 final class WiiUPad {
-    private static final String TAG = "WiiUPad", MODEL = "info.cemu.cemu.emulation.EmulationViewModel";
+    private static final String TAG = "WiiUPad", MODEL = "info.cemu.cemu.emulation.EmulationViewModel", INPUT = "info.cemu.cemu.nativeinterface.NativeInput";
     private static final long EVERY_MS = 500;
     private static final int TRIES = 20;
 
@@ -69,19 +70,70 @@ final class WiiUPad {
     private void show() throws ReflectiveOperationException {
         Display d = EmuScreens.second(a);
         if (d == null) return;
-        Pad p = new Pad(a, d, (SurfaceHolder.Callback) model.getClass().getMethod("getPadHolderCallback").invoke(model),
-                (View.OnTouchListener) Class.forName("info.cemu.cemu.emulation.CanvasOnTouchListener").getConstructor(boolean.class).newInstance(false));
+        Pad p = new Pad(a, d, (SurfaceHolder.Callback) model.getClass().getMethod("getPadHolderCallback").invoke(model), touch());
         try {
             p.show();
             shown = p;
             refused = 0;
             Log.i(TAG, "the GamePad is on display " + d.getDisplayId());
+            gamePadThere();
         } catch (WindowManager.InvalidDisplayException | WindowManager.BadTokenException e) {
             if (++refused == 1 || refused == TRIES) Log.w(TAG, "display " + d.getDisplayId() + " refused the GamePad's window: " + e);
         }
     }
 
+    // ---- The touch ----
+
+    private PadTouch finger;
+
+    /** Cemu's touch calls for the GamePad's picture (their last argument: false), with PadTouch's rules between the screen and them */
+    private View.OnTouchListener touch() throws ReflectiveOperationException {
+        Class<?> c = Class.forName(INPUT);
+        Method down = c.getMethod("onTouchDown", int.class, int.class, boolean.class), move = c.getMethod("onTouchMove", int.class, int.class, boolean.class),
+                up = c.getMethod("onTouchUp", int.class, int.class, boolean.class);
+        PadTouch t = finger = new PadTouch(new PadTouch.Out() {
+            @Override public void down(int x, int y) { call(down, x, y, false); }
+            @Override public void move(int x, int y) { call(move, x, y, false); }
+            @Override public void up(int x, int y) { call(up, x, y, false); }
+            @Override public void liftMain() { call(up, 0, 0, true); }
+            @Override public void later(Runnable r, long ms) { ui.postDelayed(r, ms); }
+        });
+        return (v, e) -> {
+            int i = e.getActionIndex(), id = e.getPointerId(i), x = Math.round(e.getX(i)), y = Math.round(e.getY(i));
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN: case MotionEvent.ACTION_POINTER_DOWN: t.down(id, x, y, e.getEventTime()); break;
+                case MotionEvent.ACTION_UP: case MotionEvent.ACTION_POINTER_UP: t.up(id, x, y, e.getEventTime()); break;
+                case MotionEvent.ACTION_MOVE: for (int n = 0; n < e.getPointerCount(); n++) t.move(e.getPointerId(n), Math.round(e.getX(n)), Math.round(e.getY(n))); break;
+                case MotionEvent.ACTION_CANCEL: t.cancel(); break;
+                default: break;
+            }
+            return true;
+        };
+    }
+
+    private static void call(Method m, int x, int y, boolean main) {
+        try { m.invoke(null, x, y, main); }
+        catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, m.getName() + ": " + e); }
+    }
+
+    /** Cemu gives a touch only to a controller set as the Wii U GamePad: with another type the picture is there and touching it does nothing, so the player is told */
+    private void gamePadThere() {
+        if (told) return;
+        told = true;
+        try {
+            Object n = Class.forName(INPUT).getMethod("getControllersCount").invoke(null);
+            int pads = (Integer) n.getClass().getMethod("getVpadCount").invoke(n);
+            if (pads > 0) { Log.i(TAG, "touch: a controller is a GamePad"); return; }
+            Log.w(TAG, "touch: no controller is a GamePad");
+            dev.peanuts.ui.Toasts.makeText(a, dev.peanuts.ui.Lang.any(a, "To touch the second screen, choose Wii U GamePad as the type of controller 1 in the input settings."),
+                    android.widget.Toast.LENGTH_LONG).show();
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) { Log.w(TAG, "the controllers' types: " + e); }   // the touch works or not as before
+    }
+
+    private boolean told;
+
     private void close() {
+        if (finger != null) { finger.cancel(); finger = null; }   // a finger on a window that goes would stay down
         Pad p = shown;
         shown = null;
         if (p != null) try { p.dismiss(); } catch (RuntimeException e) { Log.w(TAG, "close: " + e); }

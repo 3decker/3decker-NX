@@ -35,7 +35,7 @@ include line changed. Upstream sync: see "How to take the next Eden runtime".
 ## The lift today (R8, 2026-11-16)
 
 Counted by `test/check_pnrt_marks.py <v1.4.0 tree> --list` (97 files compared, 84 identical,
-13 edited, 57 hunks, every hunk marked):
+13 edited, 57 hunks, every hunk marked; 2026-12-28: 3 hunks more, in `mod_redraw.cpp` and `mod_pages.cpp`):
 
 | What | Files | Identical to v1.4.0 | Edited (PNRT hunks only) |
 |---|---|---|---|
@@ -107,8 +107,9 @@ One line per hunk. "Hunk" is a hunk of `diff -U0` against the v1.4.0 file.
 | `mods/mod_module_services.cpp` | 3 | (1, 2) `ResolveTitleSaveDirectory` returns the save folder the host hands over (`System::SaveRoot`); the save-data service path stays under `#else`. (3) installing a module's map areas clears the map composite memo with the other geometry caches |
 | `mods/mod_romfs_sources.cpp` | 2 | (1, 2) `base:` is the host's RomFS without the mods' folders, `aoc:` is `PnShim::AocRoot` (the lowest index of `DM_AOC_DIR`, `shim/shim_services.cpp`); Eden Duo's bodies stay under `#else` |
 | `mods/mod_module_host.cpp` | 3 | (1) five headers for the log hunks. (2) integers a module publishes whose name ends in `_failures`, `_hidden`, `_supported`, `_request` or `_version` go to the log when they change (`DM_RT_VALUES=1`: all of them): nothing else shows them on this host. (3) the same for texts ending in `.diag`. `LockMapStateUnlessRaster` is Eden Duo's again (see "The tick rate and the map lock") |
+| `mods/mod_pages.cpp` | 1 | Eden Duo a58fadaa8a (runtime 27), taken early: a page transition reuses the canvas as its "from" frame only when it has the target size |
 | `mods/mod_texture_readback.cpp` | 1 | a `static_assert` that `EDEN_DSMOD_TEXTURE_DECODE_BLOCKS` (added to `dsmod_module_extensions.h`, one flag with its comment) is the shim header's `ReadbackDecodeBlocks` |
-| `mods/mod_redraw.cpp` | 2 | (1, 2) a publish that `LockMapStateUnlessRaster` refused for a busy map is counted for the snapshot log line, at `PublishUi`'s two lock sites. The fade step and the publish gate are Eden Duo's |
+| `mods/mod_redraw.cpp` | 3 | (3) Eden Duo 57a1365da2 (runtime 27), taken early: a dispatched redraw clears `canvas_page`, so a page being left is drawn anew. (1, 2) a publish that `LockMapStateUnlessRaster` refused for a busy map is counted for the snapshot log line, at `PublishUi`'s two lock sites. The fade step and the publish gate are Eden Duo's |
 | `mods/mod_runtime.cpp` | 4 | (1, 2, 3) the manifest's `gpu_composite` flag does not turn the composite path on (this host has no compositor; the page would show no map) and the log says which path runs. (4) the snapshot log line gains the module's gates and the map counters (`ui_frames`, `map_base_rasters`, `base_ms`, `map_composites`, `incremental`, `composite_ms`, `publish_skipped`, `fade_steps`, `pulse_memo_hits`) |
 | `mods/mod_runtime.h` | 4 | (1) `friend struct PnRtAccess` for the C API. (2, 3) `MaskUnvisited` takes an optional pixel rectangle. (4) the per-area memo of the last map composite (`MapCompositeMemo`) and the map counters |
 | `mods/map_overview.h` | 3 | (1) `<array>`. (2, 3) `CompositeMapOverview` takes an optional pixel rectangle and limits its pass to it |

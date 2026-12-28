@@ -189,6 +189,11 @@ public final class LibrarySettings {
                     .toggle(a, PeanutsPrefs.screenRest(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.screenRest(a, on); });
             rest.view.setOnClickListener(v -> rest.toggle.toggle());
             card.addView(rest.view);
+            // 3DECKER-NX: Smoother second screen (PagePace): off by default. From the next game start
+            PUi.Setting smooth = new PUi.Setting(a, "", "Smoother second screen", null).value("Companions move at up to 60 frames a second instead of 30. Being tested: it uses more battery and can slow the game.")
+                    .toggle(a, PeanutsPrefs.pageSmooth(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.pageSmooth(a, on); });
+            smooth.view.setOnClickListener(v -> smooth.toggle.toggle());
+            card.addView(smooth.view);
             if (dev.nxnative.android.BuildConfig.NX_WIIU) {   // 3DECKER-NX: WiiUPad. From the next game start
                 PUi.Setting pad = new PUi.Setting(a, "", "Wii U GamePad on the second screen", null).value("The GamePad's picture and touch go to the second screen. Being tested: it can make games slower.")
                         .toggle(a, PeanutsPrefs.wiiuPad(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.wiiuPad(a, on); });

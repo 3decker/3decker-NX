@@ -72,5 +72,6 @@ After a new Cemu version, extract the `tr("…")` and `trNoop("…")` texts agai
 ## The GamePad on a handheld's second screen
 
 The app shows it (`dev.nxnative.android.WiiUPad`, in the `:wiiu_emu` process; off by default): a window on the other display with a surface that gets Cemu's own
-`EmulationViewModel.padHolderCallback` and `CanvasOnTouchListener(isTV = false)`, the ones its **Show PAD** uses. After a new Cemu version, check those, `isEmulationInitialized`,
+`EmulationViewModel.padHolderCallback`, the one its **Show PAD** uses, and touches given to `NativeInput.onTouchDown/Move/Up(x, y, isTV = false)` by the app's own rules
+(`PadTouch`: Cemu's `CanvasOnTouchListener` loses quick taps and cancelled ones). Cemu passes a touch on only when a controller's type is Wii U GamePad (`getControllersCount`). After a new Cemu version, check those, `isEmulationInitialized`,
 `emulationError`, `sideMenuState`/`updateSideMenuState` and `SideMenuState`'s four fields.

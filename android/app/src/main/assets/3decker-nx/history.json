@@ -3737,6 +3737,23 @@
  },
  "entries": [
   {
+   "id": "1.9.3-wiiu-tocar-gamepad",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En una portátil de dos pantallas, tocar la imagen del GamePad de Wii U debería funcionar en los menús: un toque corto ya no se pierde y un dedo que se quedó marcado se suelta. Si ningún control está puesto como Wii U GamePad, la app te lo dice.",
+    "pt": "Em um portátil de duas telas, tocar a imagem do GamePad do Wii U deve funcionar nos menus: um toque curto não se perde mais e um dedo que ficou marcado é solto. Se nenhum controle estiver definido como Wii U GamePad, o app avisa.",
+    "en": "On a two-screen handheld, touching the Wii U GamePad's picture should work in menus: a short tap is no longer lost, and a finger that stayed down is lifted. If no controller is set as the Wii U GamePad, the app tells you."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "1.9.3-version-0100d0b01c4f4002",
    "version": "1.9.3",
    "date": "-",
@@ -3898,6 +3915,23 @@
    "area": "ajustes"
   },
   {
+   "id": "1.9.3-segunda-pantalla-botones",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En portátiles de dos pantallas, los juegos de Game Boy, NES, Super Nintendo, Sega, PlayStation, PSP y Nintendo 64 pueden mostrar botones grandes en la segunda pantalla: guardar estado, cargar estado, avance rápido y menú, con la hora y la batería. Se activa en el menú de pausa: Botones en la segunda pantalla.",
+    "pt": "Em portáteis de duas telas, os jogos de Game Boy, NES, Super Nintendo, Sega, PlayStation, PSP e Nintendo 64 podem mostrar botões grandes na segunda tela: salvar estado, carregar estado, avanço rápido e menu, com a hora e a bateria. Ative no menu de pausa: Botões na segunda tela.",
+    "en": "On two-screen handhelds, Game Boy, NES, Super Nintendo, Sega, PlayStation, PSP and Nintendo 64 games can show big buttons on the second screen: save state, load state, fast forward and menu, with the time and the battery. Turn it on in the pause menu: Buttons on the second screen."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "1.9.3-retoques-imagen",
    "version": "1.9.3",
    "date": "-",
@@ -4036,6 +4070,40 @@
    ]
   },
   {
+   "id": "1.9.3-movimiento-lateral-thor",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nuevo en Ajustes, Avanzado: Reconstruir el movimiento lateral, apagado al inicio. Es para portátiles como la AYN Thor si al apuntar moviendo la consola la mira sube y baja pero casi no va hacia los lados. Hay que sostenerla inclinada hacia arriba.",
+    "pt": "Novo em Configurações, Avançado: Reconstruir o movimento lateral, desligado no início. É para portáteis como o AYN Thor quando, ao mirar movendo o console, a mira sobe e desce mas quase não vai para os lados. É preciso segurá-lo inclinado para cima.",
+    "en": "New in Settings, Advanced: Rebuild sideways motion, off at first. It is for handhelds such as the AYN Thor when aiming by moving the console goes up and down but hardly to the side. Hold it tilted up."
+   },
+   "area": "controles"
+  },
+  {
+   "id": "1.9.3-mando-giroscopio-thor",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En portátiles AYN como la Thor, el giroscopio de un control de PS4 o PS5 conectado debería funcionar en los juegos de Switch: el sistema lo escondía y se usaba el de la portátil.",
+    "pt": "Em portáteis AYN como o Thor, o giroscópio de um controle de PS4 ou PS5 conectado deve funcionar nos jogos de Switch: o sistema o escondia e era usado o do portátil.",
+    "en": "On AYN handhelds such as the Thor, the gyroscope of a connected PS4 or PS5 controller should work in Switch games: the system hid it, and the handheld's own was used."
+   },
+   "area": "controles"
+  },
+  {
    "id": "1.9.3-mali-santuarios-botw",
    "version": "1.9.3",
    "date": "-",
@@ -4087,6 +4155,40 @@
     "pt": "Possível correção dos personagens que piscam ou trocam de corpo ao girar a câmera, e das janelas de menu com o driver da Qualcomm. Já vêm ligados. Falta confirmar neste app.",
     "en": "Possible fix for characters that flicker or swap bodies when the camera turns, and for menu windows with the Qualcomm driver. Both are on by default. Still to be checked in this app."
    }
+  },
+  {
+   "id": "1.9.3-companeros-pantalla-completa",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En la segunda pantalla, un compañero debería llenar toda la pantalla en más portátiles, moverse a 30 cuadros por segundo parejos y arrancar en negro, sin el texto técnico que aparecía un momento. Nuevo en Ajustes, Pantallas: Segunda pantalla más fluida, hasta 60 cuadros por segundo, apagado al inicio.",
+    "pt": "Na segunda tela, um companheiro deve preencher a tela toda em mais portáteis, se mover a 30 quadros por segundo estáveis e começar em preto, sem o texto técnico que aparecia por um momento. Novo em Configurações, Telas: Segunda tela mais fluida, até 60 quadros por segundo, desligado no início.",
+    "en": "On the second screen, a companion should fill the whole screen on more handhelds, move at a steady 30 frames a second, and start black, without the technical text that showed for a moment. New in Settings, Screens: Smoother second screen, up to 60 frames a second, off at first."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.9.3-companeros-paginas",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En la segunda pantalla, al cambiar de página en un compañero, la página que se va ya no debería volver por un momento a como estaba al entrar, ni verse en blanco si cambia el tamaño. Un cambio que el compañero hace en el juego se aplica completo o no se aplica.",
+    "pt": "Na segunda tela, ao trocar de página em um companheiro, a página que sai não deve mais voltar por um momento a como estava ao entrar, nem aparecer em branco se o tamanho mudar. Uma mudança que o companheiro faz no jogo é aplicada por completo ou não é aplicada.",
+    "en": "On the second screen, when you change pages in a companion, the page you leave should no longer snap back for a moment to how it looked when you opened it, or go blank if the size changes. A change a companion makes in the game is applied whole or not at all."
+   },
+   "area": "app"
   },
   {
    "id": "1.9.3-app-psp",

@@ -33,7 +33,7 @@ import java.util.Map;
  * fit the display, and sends touches back in page pixels. Without one, the host's snapshot (frames, build, chains, scan) is shown as text: the development view.
  */
 final class CompanionPage {
-    private static final int POLL_MS = 33;        // frames: the page follows the game's rate
+    private static final int POLL_MS = 33;        // frames: the page follows the game's rate (the beat itself: PagePace)
     private static final int TEXT_POLL_MS = 250;  // the text view
     private final String gameName;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -46,6 +46,7 @@ final class CompanionPage {
     private ByteBuffer pixels;
     private int pw, ph;   // the page's size
     private int pollTick;
+    private PagePace pace = new PagePace(false);
 
     private final Context context;
     private final Window window;
@@ -119,6 +120,7 @@ final class CompanionPage {
     private boolean started;
 
     void start() {
+        pace = new PagePace(PeanutsPrefs.pageSmooth(getContext()));
         if (!started) { started = true; if (showing++ == 0) { try { Bridge.present(true); } catch (UnsatisfiedLinkError ignored) { } } }
         poll();
     }
@@ -188,9 +190,13 @@ final class CompanionPage {
             crt();
             if (page.getVisibility() != View.VISIBLE) { page.setVisibility(View.VISIBLE); textRoot.setVisibility(View.GONE); }
             pollHaptic();
-            ui.postDelayed(this::poll, POLL_MS);
+            ui.postAtTime(this::poll, pace.next(android.os.SystemClock.uptimeMillis()));
             return;
         }
+        // The companion is loaded and only its first frame is on the way: black, not the developer's readout, which flashed at every start (peanuts-native #3915, GPL-3.0)
+        boolean readout = Bridge.rtStateSafe() != Bridge.RT_LOADED || PeanutsPrefs.developerReadout(getContext());
+        if ((textRoot.getVisibility() == View.VISIBLE) != readout) textRoot.setVisibility(readout ? View.VISIBLE : View.GONE);
+        if (!readout) { ui.postAtTime(this::poll, pace.next(android.os.SystemClock.uptimeMillis())); return; }
         if (++pollTick % (TEXT_POLL_MS / POLL_MS) == 0 || values.length() == 0) {
             Map<String, String> v = Bridge.values();
             StringBuilder sb = new StringBuilder();
@@ -198,7 +204,7 @@ final class CompanionPage {
             for (Map.Entry<String, String> e : v.entrySet()) sb.append(String.format("%-12s %s\n", e.getKey(), e.getValue()));
             values.setText(sb.toString());
         }
-        ui.postDelayed(this::poll, POLL_MS);
+        ui.postAtTime(this::poll, pace.next(android.os.SystemClock.uptimeMillis()));
     }
 
     /** The runtime's panel is the page view: told once the native library is there (the game process loads it after this window is made) and again on a new size */

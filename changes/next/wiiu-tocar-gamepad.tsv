@@ -1,0 +1,9 @@
+games	-
+area	consolas
+kind	arreglo
+status	en prueba
+tier	todas
+es	En una portátil de dos pantallas, tocar la imagen del GamePad de Wii U debería funcionar en los menús: un toque corto ya no se pierde y un dedo que se quedó marcado se suelta. Si ningún control está puesto como Wii U GamePad, la app te lo dice.
+pt	Em um portátil de duas telas, tocar a imagem do GamePad do Wii U deve funcionar nos menus: um toque curto não se perde mais e um dedo que ficou marcado é solto. Se nenhum controle estiver definido como Wii U GamePad, o app avisa.
+en	On a two-screen handheld, touching the Wii U GamePad's picture should work in menus: a short tap is no longer lost, and a finger that stayed down is lifted. If no controller is set as the Wii U GamePad, the app tells you.
+source	read in the Wii U engine's source; not tried on a phone yet

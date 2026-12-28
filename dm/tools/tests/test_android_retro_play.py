@@ -65,6 +65,17 @@ class Screens(unittest.TestCase):
             for w in ('serializeState', 'setFrameSpeed'):   # nothing of its own beside it
                 self.assertNotIn(w, s, f)
 
+    def test_buttons_on_the_second_screen(self):
+        """RetroPanel: off until the player asks, only on the device's own second screen, never the focus, and closed with the game's screen"""
+        t = read('gba/' + PKG + '/RetroPanel.java')
+        for w in ('getBoolean("panel", false)', 'Display d = EmuScreens.second(a);', 'EmuScreens.window(getWindow());', 'onStop(LifecycleOwner o) { close(); }', 'if (host.playing())', 'GuardCover.of('):
+            self.assertIn(w, t)
+        for f in SCREENS:
+            s = read(f)
+            for w in ('new RetroPanel(this, play, host, this::menu)', 'panel.started();', 'panel.menu(items, acts);'):
+                self.assertIn(w, s, f)
+        self.assertIn('if (nds) ndsTwo(); else panel.started();', read(SCREENS[0]), "the DS's lower picture has that screen")
+
     def test_the_battery_save_first(self):
         """The automatic state notes the battery save on disk, so it is written after it; and the process ends only once it is written"""
         for f in SCREENS:
