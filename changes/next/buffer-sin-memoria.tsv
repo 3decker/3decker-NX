@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Un juego que se queda sin memoria para sus gráficos ya no se cierra solo por pedir la dirección de esa memoria. El registro dice cuándo pasa. Falta que un jugador lo confirme.
+pt	Um jogo que fica sem memória para seus gráficos não fecha mais sozinho por pedir o endereço dessa memória. O registro diz quando isso acontece. Falta um jogador confirmar.
+en	A game left without memory for its graphics no longer closes just for asking where that memory is. The log says when it happens. A player still has to confirm it.
+reports	1764
+source	hle_nvn.c buf_no_pool
