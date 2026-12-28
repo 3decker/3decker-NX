@@ -87,6 +87,13 @@ To enroll a cut for any game's own module:
 - **Found on:** [DRAGON QUEST XI S: Echoes of an Elusive Age – Definitive Edition](../../dm/games/01006C300E9F0000/README.md) `main+0x2dd8cd0`; [Mario + Rabbids Kingdom Battle](../../dm/games/010067300059A000/README.md) `subsdk0+0x7340b8`, whose copy is 71 instructions before the load, across two switches preserving both registers (beyond the former 64-instruction limit).
 - **Note:** before fixing one site, a census of all of them saves a run per site: a copy of `patch_nso.py` whose assert prints and continues found this one alone among the 25,508 `x18` sites. That `main` has no unwind entries for its first 70 MB, so the rewriter disassembles them as one function and takes 6 minutes (see [Long functions analysed in pieces](#long-functions-analysed-in-pieces)).
 
+### A tail call thunk that loads its target with ldp
+
+- **Symptom:** the rewriter stops with `AssertionError: jump table 443b18` (the address of a `br x18` in a small thunk, which it takes for a jump table it cannot resolve).
+- **Cause:** a Unity IL2CPP interface dispatch thunk loads the method pointer and its argument together (`ldp x18, x17, [x17, #0x138]`), moves stack arguments and jumps, and the unwind bounds include `udf #0` padding after the `br`. The terminal tail call rule took an `ldr` only, and wanted the `br` last.
+- **Fix:** `tail_call_at_end` in `dm/tools/patch_nso.py` also takes an `ldp` with x18 first, only where there is no frame to restore (the base is not the stack pointer, the second register is no frame register, nothing before the `br` writes sp, x29 or x30), and allows `udf` padding after the `br` for that form.
+- **Found on:** Harvest Moon: The Winds of Anthos (`0100EAB0183F4000`).
+
 ### The same bounds check on every path into the load
 
 - **Symptom:** `AssertionError: jump table <addr>` at a `ldrsw x18,[xB,xI,lsl #2]; add x18,x18,xB; br x18` reached by more than one bounds check: two `b.ls` after `cmp w18,#4` and the fall-through of a third `cmp w18,#4; b.hi`, with the index copied before them all. <!-- PEANUTS -->
