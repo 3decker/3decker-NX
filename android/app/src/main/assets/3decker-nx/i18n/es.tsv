@@ -6333,3 +6333,5 @@ Shared textures fix	Arreglo de texturas compartidas
 Reads a texture that shares its memory with a longer one from the same image, so blank textures get their picture. Restart the game to apply.	Lee bien las texturas que comparten memoria con otra, para que las que salían vacías tengan su imagen. Reinicia el juego para aplicarlo.
 Mission start fix	Arreglo del inicio de misión
 Clears the GPU's low-resolution depth buffer in full, so the first mission does not stop the game. Turnip only. Restart the game to apply.	Limpia del todo una memoria auxiliar del chip gráfico, para que la primera misión no detenga el juego. Solo con Turnip. Reinicia el juego para aplicarlo.
+Prepare the graphics calmly	Preparar los gráficos con calma
+Makes at most two graphics programs at once at the start, so the game does not run out of Android's memory maps and close. The start takes longer. Untested. Restart the game to apply	Prepara como mucho dos gráficos a la vez al iniciar, para que el juego no llegue a un límite de memoria de Android y se cierre. El inicio tarda más. Sin probar. Reinicia el juego para aplicarlo

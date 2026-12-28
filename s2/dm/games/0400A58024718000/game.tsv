@@ -37,3 +37,8 @@ shader_note	0400A58024718000 shaders
 
 # ---- Graphics ----
 depth_mode	zero
+
+# ---- 3decker-NX ----
+option	DM_VK_PREPARE_SLOTS	Prepare the graphics calmly	Makes at most two graphics programs at once at the start, so the game does not run out of Android's memory maps and close. The start takes longer. Untested. Restart the game to apply	restart	value=2
+# DM_VK_PREPARE_SLOTS=2: at most two pipelines at once while the graphics are made at the start (the usual limit is 8). See the README, "Memory maps at the start".
+recommend	any	option.DM_VK_PREPARE_SLOTS=on
