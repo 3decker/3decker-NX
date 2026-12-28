@@ -3422,3 +3422,517 @@ and {} other build	و{} تجهيز آخر
 and {} other builds	و{} تجهيزات أخرى
 {} build without a version name	{} تجهيز بلا اسم إصدار
 {} builds without a version name	{} تجهيزات بلا اسم إصدار
+This is a Switch 1 game. Add it under Consoles › Switch 1: that side runs Switch 1 games, 32-bit ones too.	هذه لعبة Switch 1. أضفها من الأجهزة › Switch 1: ذلك القسم يشغل ألعاب Switch 1، وألعاب 32 بت أيضًا.
+A Switch 2 game	لعبة Switch 2
+{} is a Nintendo Switch 2 game ({}). Switch 2 games run on the Switch 2 side of this app: add it there.	{} لعبة Nintendo Switch 2 ({}). تعمل ألعاب Switch 2 في قسم Switch 2 من هذا التطبيق: أضفها هناك.
+Add on Switch 2	إضافة في Switch 2
+No profile yet	لا ملف تعريف بعد
+Add it from a game folder	أضفها من مجلد ألعاب
+{} is read from a game folder, with your console's prod.keys: add the folder that holds it in Settings › Library › Add folder.	تُقرأ {} من مجلد ألعاب، مع prod.keys جهازك: أضف المجلد الذي يحتوي عليها من الإعدادات › المكتبة › إضافة مجلد.
+{} is read from a game folder, with your console's prod.keys: the app finds the game in it and prepares it. Add {} as a game folder?	تُقرأ {} من مجلد ألعاب، مع prod.keys جهازك: يعثر التطبيق على اللعبة فيه ويجهزها. أتضيف {} كمجلد ألعاب؟
+Pick your Switch 1 game's .nup or .nsp file	اختر ملف .nup أو .nsp للعبة Switch 1
+Consoles · now on Switch 1	الأجهزة · الآن على Switch 1
+Switch 1 · {}	Switch 1 · {}
+Recommended driver	التعريف الموصى به
+{} runs best here with {}. You set it to {}. Use the recommended driver for this game?	تعمل {} هنا بأفضل شكل مع {}. ضبطته على {}. أتستخدم التعريف الموصى به لهذه اللعبة؟
+Keep mine	إبقاء اختياري
+This game has mods on. A mod made for another version of the game often makes it close: try one start without them (your mods stay installed).	لهذه اللعبة تعديلات مفعلة. التعديل المصنوع لإصدار آخر من اللعبة كثيرًا ما يغلقها: جرب تشغيلًا واحدًا بدونها (تبقى تعديلاتك مثبتة).
+This game is no longer on Home.	لم تعد هذه اللعبة في «الرئيسية».
+First steps	الخطوات الأولى
+What a game needs before it starts. Tap a step to do it.	ما تحتاج إليه اللعبة قبل أن تبدأ. المس خطوة لتنفيذها.
+Your console's keys	مفاتيح جهازك
+prod.keys from your own Switch: needed to read NSP and XCI files	prod.keys من جهاز Switch الخاص بك: مطلوب لقراءة ملفات NSP وXCI
+So the app can read your game files where they are	حتى يقرأ التطبيق ملفات لعبتك حيث هي
+A game folder	مجلد ألعاب
+The folder that holds your games: the app finds them in it	المجلد الذي فيه ألعابك: يعثر التطبيق عليها فيه
+Graphics driver	تعريف الرسوميات
+Recommended for this phone: {}	الموصى به لهذا الهاتف: {}
+System · {}	النظام · {}
+Turnip · {}	Turnip · {}
+Does my game work?	هل تعمل لعبتي؟
+Every compatible game and what players report	كل لعبة متوافقة وما يقوله اللاعبون
+Every game with a profile, Switch 1 and Switch 2, with the versions it is made for, how well we tested it and what players report. Search by name or title ID before you get a game. See it on the web opens the game compatibility table, with the GPUs each game works on.	كل لعبة لها ملف تعريف، على Switch 1 وSwitch 2، مع الإصدارات المصنوعة لها، ومدى اختبارنا لها، وما يقوله اللاعبون. ابحث بالاسم أو معرّف اللعبة قبل الحصول على لعبة. «عرضها على الويب» يفتح جدول توافق الألعاب، مع معالجات GPU التي تعمل عليها كل لعبة.
+See compatible games	عرض الألعاب المتوافقة
+Five steps, about a minute. Everything can be changed later in Settings.	خمس خطوات، نحو دقيقة. يمكنك تغيير كل شيء لاحقًا من الإعدادات.
+Your own Switch games, built for this device. Five short steps: file access, your keys, your firmware, your games and the graphics driver.	ألعاب Switch التي تملكها، مجهزة لهذا الجهاز. خمس خطوات قصيرة: الوصول للملفات ومفاتيحك وبرنامجك الثابت وألعابك وتعريف الرسوميات.
+Pick the graphics driver	اختر تعريف الرسوميات
+The driver draws the games. The right one for your phone's chip makes more games start and run smoother.	التعريف هو ما يرسم الألعاب. التعريف المناسب لشريحة هاتفك يجعل ألعابًا أكثر تبدأ وتعمل بسلاسة أكبر.
+The app has no advice for this phone's chip yet: the phone's own driver is used. You can change it later in Settings.	ليس لدى التطبيق نصيحة لشريحة هذا الهاتف بعد: يُستخدم تعريف الهاتف نفسه. يمكنك تغييره لاحقًا من الإعدادات.
+In use: {}	المستخدم الآن: {}
+Advised for this phone: {}	المنصوح به لهذا الهاتف: {}
+The next page installs it: tap its Use or Download button, then come back here.	الصفحة التالية تثبته: المس زر «استخدام» أو «تنزيل» له، ثم ارجع إلى هنا.
+Use the system driver	استخدام تعريف النظام
+Get the driver	جلب التعريف
+Driver later: Settings, GPU driver	التعريف لاحقًا: الإعدادات، تعريف GPU
+Switch 1 games show on Home. Every other console, from NES to Switch 2, is under Consoles.	ألعاب Switch 1 تظهر في «الرئيسية». كل الأجهزة الأخرى، من NES إلى Switch 2، تحت «الأجهزة».
+A game that says Not prepared yet is prepared once for your phone: it takes a few minutes, then it opens fast.	اللعبة المكتوب عليها «لم تُجهز بعد» تُجهز مرة لهاتفك: يستغرق ذلك بضع دقائق، ثم تفتح بسرعة.
+Something fails? Settings, Help: share the log, or check that your game works.	شيء لا يعمل؟ الإعدادات، مساعدة: شارك السجل، أو تحقق من أن لعبتك تعمل.
+Step 5	الخطوة 5
+Phones with an Adreno chip run most games best with a Turnip driver; other chips with their own. A game can still have its own driver.	الهواتف ذات شريحة Adreno تشغل أغلب الألعاب بأفضل شكل مع تعريف Turnip؛ والشرائح الأخرى بتعريفاتها. يمكن للعبة أن يكون لها تعريفها مع ذلك.
+The advised one	المنصوح به
+Not the advised one yet	ليس المنصوح به بعد
+Games that start and run well	ألعاب تبدأ وتعمل جيدًا
+Advised one	المنصوح به
+Show the Home tour	إظهار جولة الرئيسية
+What each part of Home does	ما يفعله كل جزء من «الرئيسية»
+Files each console reads	الملفات التي يقرؤها كل جهاز
+Every console, from NES to Switch 2	كل الأجهزة، من NES إلى Switch 2
+Check my game files	فحص ملفات لعبتي
+Finds files damaged while copying	يعثر على الملفات التي تلفت أثناء النسخ
+Shows again the bubbles that say what each part of Home does: your games, Build all, Consoles, Settings and the game's menu.	يعرض مجددًا الفقاعات التي تقول ما يفعله كل جزء من «الرئيسية»: ألعابك، و«تجهيز الكل»، و«الأجهزة»، و«الإعدادات»، وقائمة اللعبة.
+Which files each console takes, from NES to Switch 2, and how a 3DS .cia is installed before it shows in the list.	أي ملفات يقبلها كل جهاز، من NES إلى Switch 2، وكيف يُثبت ملف 3DS بصيغة .cia قبل أن يظهر في القائمة.
+Reads a piece of each game file in your folders and lists the ones damaged while copying (a text-mode copy, a wrong header), with what to do.	يقرأ جزءًا من كل ملف لعبة في مجلداتك ويسرد التي تلفت أثناء النسخ (نسخ بوضع النص، أو ترويسة خاطئة)، مع ما تفعله.
+under 1 min	أقل من دقيقة
+about {} to {} min	نحو {} إلى {} دقيقة
+about {} h	نحو {} ساعة
+Quick update	تحديث سريع
+Update needed	يلزم تحديث
+An app update changed how {} is built. Update makes only what changed and keeps the rest of your build.	غيّر تحديث للتطبيق طريقة تجهيز {}. «تحديث» يصنع ما تغير فقط ويحتفظ بباقي تجهيزك.
+Here it takes under 1 min.	يستغرق هنا أقل من دقيقة.
+Here it takes about {} to {} min.	يستغرق هنا نحو {} إلى {} دقيقة.
+Here it takes about {} h.	يستغرق هنا نحو {} ساعة.
+Your game files and saves stay as they are.	تبقى ملفات لعبتك وبيانات حفظك كما هي.
+Make player 1	جعله اللاعب 1
+This controller is player 1 now.	يد التحكم هذه هي اللاعب 1 الآن.
+Random game	لعبة عشوائية
+No game is ready to play yet.	لا توجد لعبة جاهزة للعب بعد.
+Saves of every game	حفظ كل الألعاب
+Where they are, export all, import from another emulator	أماكنها، وتصدير الكل، والاستيراد من محاكٍ آخر
+Where every game's save is, one .zip of all of them in a place you pick, and saves from another Switch 1 emulator: pick that emulator's save folder and the app finds the saves of your games. Each current save is backed up first.	مكان حفظ كل لعبة، وملف .zip واحد لها كلها في مكان تختاره، والحفظ من محاكي Switch 1 آخر: اختر مجلد حفظ ذلك المحاكي ويعثر التطبيق على حفظ ألعابك. يُنسخ كل حفظ حالي احتياطيًا أولًا.
+No games yet. Each game you add keeps its save in a folder of its own, named after its title ID.	لا توجد ألعاب بعد. كل لعبة تضيفها تحتفظ بحفظها في مجلد خاص، باسم معرّفها.
+Each game's save is a folder named after its title ID, in:\n{}	حفظ كل لعبة مجلد باسم معرّفها، في:\n{}
+Each game's save is a folder named after its title ID. Where each one is:\n{}	حفظ كل لعبة مجلد باسم معرّفها. مكان كل واحد:\n{}
+A game's own Saves tab backs up, restores or imports that game's save. Settings › Library › Saves folder moves every save to a folder you pick.	تبويب «الحفظ» في اللعبة ينسخ حفظها احتياطيًا أو يستعيده أو يستورده. الإعدادات › المكتبة › مجلد الحفظ ينقل كل الحفظ إلى مجلد تختاره.
+Export all saves	تصدير كل الحفظ
+One .zip with every game's save, in a place you pick	ملف .zip واحد بحفظ كل لعبة، في مكان تختاره
+Import from another emulator	استيراد من محاكٍ آخر
+Another Switch 1 emulator: pick its save folder (nand › user › save), and the app finds your games' saves	محاكي Switch 1 آخر: اختر مجلد حفظه (nand › user › save)، ويعثر التطبيق على حفظ ألعابك
+No games yet, so no saves to export.	لا توجد ألعاب بعد، فلا حفظ لتصديره.
+Pick where the .zip of every save goes	اختر مكان ملف .zip لكل الحفظ
+Exporting every save	جارٍ تصدير كل الحفظ
+Saves not exported	لم يُصدّر الحفظ
+The .zip could not be written. The saves were only read, never changed.	تعذرت كتابة ملف .zip. قُرئ الحفظ فقط ولم يتغير.
+No game has a save yet, so the .zip is empty.	ليس لأي لعبة حفظ بعد، فملف .zip فارغ.
+{} game's save, {} files, {}. The .zip uses the usual Switch 1 emulator save folders, so a game's Import save, Import from another emulator, or another emulator can read it back.	حفظ لعبة واحدة ({})، عدد الملفات: {}، الحجم: {}. يستخدم ملف .zip مجلدات الحفظ المعتادة لمحاكيات Switch 1، فيمكن لـ «استيراد حفظ» في اللعبة أو «استيراد من محاكٍ آخر» أو محاكٍ آخر قراءته.
+{} games' saves, {} files, {}. The .zip uses the usual Switch 1 emulator save folders, so a game's Import save, Import from another emulator, or another emulator can read it back.	عدد الألعاب المحفوظة: {}، عدد الملفات: {}، الحجم: {}. يستخدم ملف .zip مجلدات الحفظ المعتادة لمحاكيات Switch 1، فيمكن لـ «استيراد حفظ» في اللعبة أو «استيراد من محاكٍ آخر» أو محاكٍ آخر قراءته.
+Saves exported	تم تصدير الحفظ
+No games yet. Add your games first: the app looks for the saves of the games in your library.	لا توجد ألعاب بعد. أضف ألعابك أولًا: يبحث التطبيق عن حفظ ألعاب مكتبتك.
+Pick the emulator's save folder: in most Switch 1 emulators it is nand › user › save. Its nand folder, or one user's folder in it, works too. The app finds the saves of the games in your library and asks before it changes any. Each current save is backed up first.\n\nAndroid lets no app open another app's own data folder. If the picker cannot reach the emulator's folder, use the emulator's own Open user folder or export, or copy its save folder somewhere the picker reaches.\n\nSome emulators keep saves by number, not by game: import such a save from the game's own Saves tab › Import save.	اختر مجلد حفظ المحاكي: في أغلب محاكيات Switch 1 هو nand › user › save. يصلح أيضًا مجلد nand الخاص به، أو مجلد مستخدم واحد فيه. يعثر التطبيق على حفظ ألعاب مكتبتك ويسأل قبل تغيير أي منها. يُنسخ كل حفظ حالي احتياطيًا أولًا.\n\nلا يسمح Android لأي تطبيق بفتح مجلد بيانات تطبيق آخر. إذا لم يصل المنتقي إلى مجلد المحاكي، فاستخدم «Open user folder» أو التصدير في المحاكي، أو انسخ مجلد حفظه إلى مكان يصل إليه المنتقي.\n\nبعض المحاكيات تحتفظ بالحفظ بالأرقام لا بالألعاب: استورد مثل هذا الحفظ من تبويب «الحفظ» في اللعبة › «استيراد حفظ».
+Looking for your games' saves in the picked folder	جارٍ البحث عن حفظ ألعابك في المجلد المختار
+Nothing imported	لم يُستورد شيء
+That folder could not be read. Nothing was changed.	تعذرت قراءة ذلك المجلد. لم يتغير شيء.
+No saves of your games there	لا حفظ لألعابك هناك
+The picked folder holds no save of a game in your library. Nothing was changed. Pick the emulator's nand › user › save folder, or its nand folder.	ليس في المجلد المختار حفظ لأي لعبة في مكتبتك. لم يتغير شيء. اختر مجلد nand › user › save للمحاكي، أو مجلد nand.
+{} other games in the folder are not in your library.	ألعاب أخرى في المجلد ليست في مكتبتك: {}.
+{} users have one there: the newest is taken	لدى {} من المستخدمين حفظ هناك: يُؤخذ الأحدث
+Saves found: tick the ones to import	عُثر على حفظ: حدد ما تريد استيراده
+Import 1 save?	استيراد حفظ واحد؟
+Import {} saves?	استيراد الحفظ ({})؟
+Each game's current save is replaced with the one found. It is backed up first (checked), so the game's Restore saves can undo this. No backup is deleted. A game that is running is left out.\n\n{}	يُستبدل الحفظ الحالي لكل لعبة بالذي عُثر عليه. يُنسخ احتياطيًا أولًا (مع فحصه)، فيمكن لـ «استعادة الحفظ» في اللعبة التراجع عن هذا. لا تُحذف أي نسخة احتياطية. تُترك اللعبة التي تعمل.\n\n{}
+Importing the saves	جارٍ استيراد الحفظ
+No save imported	لم يُستورد أي حفظ
+1 save imported	تم استيراد حفظ واحد
+{} saves imported	تم استيراد الحفظ: {}
+Each game's old save is in its Restore saves.	الحفظ القديم لكل لعبة في «استعادة الحفظ» الخاصة بها.
+Each game's old save is in its Restore saves. 1 game was left as it was: see Details.	الحفظ القديم لكل لعبة في «استعادة الحفظ» الخاصة بها. تُركت لعبة واحدة كما كانت: راجع «التفاصيل».
+Each game's old save is in its Restore saves. {} games were left as they were: see Details.	الحفظ القديم لكل لعبة في «استعادة الحفظ» الخاصة بها. ألعاب تُركت كما كانت: {}. راجع «التفاصيل».
+1 game was left as it was: see Details.	تُركت لعبة واحدة كما كانت: راجع «التفاصيل».
+{} games were left as they were: see Details.	ألعاب تُركت كما كانت: {}. راجع «التفاصيل».
+Nothing was changed.	لم يتغير شيء.
+That file is a {} archive, and only .zip files are supported. Unpack it with a file manager app, then add the folder (Install mod › Folder), or make a .zip of it.	هذا الملف أرشيف {}، وتُدعم ملفات .zip فقط. فك ضغطه بتطبيق مدير ملفات، ثم أضف المجلد (تثبيت تعديل › مجلد)، أو اجعله ملف .zip.
+Could not extract the zip: That file is a {} archive, and only .zip files are supported. Unpack it with a file manager app, then add the folder (Install mod › Folder), or make a .zip of it.	تعذر استخراج ملف zip: هذا الملف أرشيف {}، وتُدعم ملفات .zip فقط. فك ضغطه بتطبيق مدير ملفات، ثم أضف المجلد (تثبيت تعديل › مجلد)، أو اجعله ملف .zip.
+About this game	حول هذه اللعبة
+Made for: {}	صُنع لـ: {}
+Your game: {}	لعبتك: {}
+Not the version this profile is made for: the game may not start or may crash. Add the update it is made for.	ليست الإصدار الذي صُنع له ملف التعريف هذا: قد لا تبدأ اللعبة أو قد تنهار. أضف التحديث الذي صُنع له.
+Tested on Android: {}	اختُبرت على Android: {}
+Yes	نعم
+Not yet	ليس بعد
+Still being brought up, it may stop or draw wrongly	ما زال العمل جاريًا عليها، قد تتوقف أو تُرسم بشكل خاطئ
+Recommended driver: {}	التعريف الموصى به: {}
+Turnip, not installed	Turnip، غير مثبت
+Another driver, not installed	تعريف آخر، غير مثبت
+Starts with: {}	تبدأ بـ: {}
+Known open points	نقاط مفتوحة معروفة
+From the profile's notes, in English.	من ملاحظات ملف التعريف، بالإنجليزية.
+the base game	اللعبة الأساسية
+update {}	التحديث {}
+This game's profile is made for {}.	ملف تعريف هذه اللعبة مصنوع لـ {}.
+Your game is {}, so it may not start or may crash. Add the update the profile is made for, then build.	لعبتك {}، لذا قد لا تبدأ أو قد تنهار. أضف التحديث الذي صُنع له ملف التعريف، ثم جهز.
+This game has not been tested on Android yet. It may not start, may crash or may draw wrongly.	لم تُختبر هذه اللعبة على Android بعد. قد لا تبدأ أو قد تنهار أو تُرسم بشكل خاطئ.
+Before you build	قبل أن تجهز
+Quick settings	إعدادات سريعة
+Performance overlay	طبقة الأداء
+Driver for this game	تعريف هذه اللعبة
+Applies when the game starts again. Default follows the recommendation for this phone, else Settings.	يطبق عند تشغيل اللعبة مجددًا. «الافتراضي» يتبع التوصية لهذا الهاتف، وإلا فالإعدادات.
+No games found in {}. Put NSP, NSZ, XCI, XCZ, .nup files or dump folders there, then Rescan (Settings › Library).	لم يُعثر على ألعاب في {}. ضع ملفات NSP أو NSZ أو XCI أو XCZ أو .nup أو مجلدات نسخ هناك، ثم أعد المسح (الإعدادات › المكتبة).
+No games found in your {} game folders. Put NSP, NSZ, XCI, XCZ, .nup files or dump folders in one of them, then Rescan (Settings › Library).	لم يُعثر على ألعاب في مجلدات ألعابك ({}). ضع ملفات NSP أو NSZ أو XCI أو XCZ أو .nup أو مجلدات نسخ في أحدها، ثم أعد المسح (الإعدادات › المكتبة).
+Scale for this game	المقياس لهذه اللعبة
+Above 1x is sharper and heavier, below 1x is lighter. Applies when the game starts again.	أعلى من 1x أوضح وأثقل، وأقل من 1x أخف. يطبق عند تشغيل اللعبة مجددًا.
+Above 1x is sharper and heavier, below 1x is lighter. Applies now. Kept for this game.	أعلى من 1x أوضح وأثقل، وأقل من 1x أخف. يطبق الآن. يُحفظ لهذه اللعبة.
+Restart now	إعادة التشغيل الآن
+Restart the game	إعادة تشغيل اللعبة
+The game stops and starts again with the settings as they are now. Unsaved progress is lost.	تتوقف اللعبة وتبدأ من جديد بالإعدادات كما هي الآن. يضيع التقدم غير المحفوظ.
+Screen scaling	تحجيم الشاشة
+How the picture is scaled up to the screen. Applies from the next frame, kept for this game (the same setting as in the game's page › Graphics › Upscaler).	كيف تُكبر الصورة لتناسب الشاشة. يطبق من الإطار التالي، ويُحفظ لهذه اللعبة (الإعداد نفسه في صفحة اللعبة › الرسوميات › رافع الدقة).
+Resolution scale for {}	مقياس الدقة لـ {}
+Run at a steady 30 fps?	تشغيل بـ 30 إطارًا ثابتة؟
+Use 30 fps	استخدام 30 إطارًا
+{} averaged {} fps with many drops. A 30 fps cap gives steadier frames and keeps the phone cooler. You can change it later in the game's page › Graphics.	كان متوسط {} هو {} إطارًا في الثانية مع انخفاضات كثيرة. حد 30 إطارًا يعطي إطارات أكثر ثباتًا ويبقي الهاتف أبرد. يمكنك تغييره لاحقًا من صفحة اللعبة › الرسوميات.
+Seasonal decoration	زينة المواسم
+Seasonal icon	أيقونة الموسم
+Preview season	معاينة الموسم
+Always on	دائمًا
+Christmas	عيد الميلاد
+New Year	رأس السنة
+Automatic: snow and lights at Christmas, fireworks and a countdown at New Year. Still in battery saver	تلقائي: ثلج وأضواء في عيد الميلاد، وألعاب نارية وعد تنازلي في رأس السنة. ساكنة في وضع توفير البطارية
+Always on: it moves in battery saver too	دائمًا: تتحرك في وضع توفير البطارية أيضًا
+Off: the app looks as on any other day	متوقف: يبدو التطبيق كأي يوم آخر
+Auto: the season of the phone's date	تلقائي: موسم تاريخ الهاتف
+Christmas, on any day	عيد الميلاد، في أي يوم
+New Year, on any day	رأس السنة، في أي يوم
+The phone's icon wears a Santa hat at Christmas and a party hat at New Year. It changes when you leave the app. Some launchers take it off the home screen when it changes.	ترتدي أيقونة الهاتف قبعة سانتا في عيد الميلاد وقبعة حفلة في رأس السنة. تتغير عند مغادرتك التطبيق. بعض المشغّلات تزيلها من الشاشة الرئيسية عند تغيرها.
+Snow and lights on Home from December 1 to January 6, fireworks and a countdown to the new year from December 31 to January 2, and the logo dressed for the season. Never during a game. Automatic stays still in battery saver, Always on moves then too.	ثلج وأضواء في «الرئيسية» من 1 ديسمبر إلى 6 يناير، وألعاب نارية وعد تنازلي للسنة الجديدة من 31 ديسمبر إلى 2 يناير، وشعار بزي الموسم. أبدًا أثناء اللعبة. «تلقائي» يبقى ساكنًا في توفير البطارية، و«دائمًا» يتحرك حينها أيضًا.
+The phone's icon for the app wears a Santa hat at Christmas and a party hat at New Year. It changes when you leave the app, never during a game. Some launchers take the icon off the home screen when it changes: add it again from the app list, or turn this off.	ترتدي أيقونة التطبيق على الهاتف قبعة سانتا في عيد الميلاد وقبعة حفلة في رأس السنة. تتغير عند مغادرتك التطبيق، لا أثناء اللعبة أبدًا. بعض المشغّلات تزيل الأيقونة من الشاشة الرئيسية عند تغيرها: أضفها مجددًا من قائمة التطبيقات، أو أوقف هذا.
+Shows Christmas's or New Year's decoration on any day, to try it. Auto follows the phone's date.	يعرض زينة عيد الميلاد أو رأس السنة في أي يوم، لتجربتها. «تلقائي» يتبع تاريخ الهاتف.
+hours	ساعات
+minutes	دقائق
+seconds	ثوانٍ
+Until {}	حتى {}
+At midnight it turns to Happy {}.	عند منتصف الليل تتحول إلى «{} سعيد».
+Happy {}	{} سعيد
+Thanks for playing with 3decker-NX this year.	شكرًا للعبك مع 3decker-NX هذا العام.
+# Controls: a button that stays pressed, turbo and macros (upstream #3543)
+Mode	الوضع
+Pressed while you hold it (default)	مضغوط ما دمت تضغط عليه (افتراضي)
+Stays pressed until you tap it again	يبقى مضغوطًا حتى تلمسه مجددًا
+Turbo: presses again and again	توربو: يضغط مرة تلو الأخرى
+Turbo: once a second while you hold it	توربو: مرة كل ثانية ما دمت تضغط عليه
+Turbo: once a second until you tap it again	توربو: مرة كل ثانية حتى تلمسه مجددًا
+Turbo: once in {} seconds while you hold it	توربو: مرة كل {} ثانية ما دمت تضغط عليه
+Turbo: once in {} seconds until you tap it again	توربو: مرة كل {} ثانية حتى تلمسه مجددًا
+Turbo: {} times a second while you hold it	توربو: {} مرة في الثانية ما دمت تضغط عليه
+Turbo: {} times a second until you tap it again	توربو: {} مرة في الثانية حتى تلمسه مجددًا
+Turbo: {} times in {} seconds while you hold it	توربو: {} مرة خلال {} ثانية ما دمت تضغط عليه
+Turbo: {} times in {} seconds until you tap it again	توربو: {} مرة خلال {} ثانية حتى تلمسه مجددًا
+Macro: one tap presses several buttons in turn	ماكرو: لمسة واحدة تضغط عدة أزرار بالتتابع
+Macro: 1 step played by one tap	ماكرو: خطوة واحدة تُنفذ بلمسة
+Macro: {} steps played by one tap	ماكرو: خطوات تُنفذ بلمسة: {}
+{}: how it presses	{}: كيف يضغط
+Tap to start, tap again to stop (no need to hold)	المس للبدء، والمس مجددًا للإيقاف (لا حاجة للضغط المطول)
+Turbo: press	توربو: اضغط
+times in	مرة خلال
+second(s)	ثانية
+Macro: tap a step to change it	ماكرو: المس خطوة لتغييرها
+Add a step	إضافة خطوة
+Step {} presses	تضغط الخطوة {}
+Step {}: {}	الخطوة {}: {}
+{}.  {}:  hold {} ms	{}.  {}:  اضغط {} ms
+{}.  {}:  hold {} ms, then the next at once	{}.  {}:  اضغط {} ms، ثم التالية فورًا
+{}.  {}:  hold {} ms, then wait {} ms	{}.  {}:  اضغط {} ms، ثم انتظر {} ms
+Hold the button for	مدة ضغط الزر
+Wait before the next step	الانتظار قبل الخطوة التالية
+1000 ms is 1 second. If the game misses a press, make the hold or the wait longer.	1000 ms تساوي ثانية واحدة. إذا فاتت اللعبة ضغطة، فأطل مدة الضغط أو الانتظار.
+No room for this: a screen takes at most {} buttons, sticks and D-pads, and each button that a turbo or macro presses counts too	لا مكان لهذا: تتسع الشاشة لـ {} من الأزرار والعصي وأزرار الاتجاهات على الأكثر، ويُحسب أيضًا كل زر يضغطه توربو أو ماكرو
+# Controls: invert the right stick (upstream #3541)
+Invert up / down	عكس أعلى / أسفل
+Invert left / right	عكس يسار / يمين
+Invert right stick up / down	عكس العصا اليمنى أعلى / أسفل
+Invert right stick left / right	عكس العصا اليمنى يسار / يمين
+Up looks down in games	الأعلى ينظر للأسفل في الألعاب
+Left looks right in games	اليسار ينظر لليمين في الألعاب
+# amiibo: Place next in cycle (upstream #3355)
+Place next in cycle	وضع التالي في الدورة
+Suggest shows a small card over the game after it has looked for a moment. The game keeps looking until you place one or it stops. Next in cycle goes through every amiibo for this game in turn, a different one each time it looks, without opening a menu.	«اقترح» يعرض بطاقة صغيرة فوق اللعبة بعد أن تبحث لحظة. تواصل اللعبة البحث حتى تضع واحدًا أو تتوقف. «التالي في الدورة» يمر على كل amiibo لهذه اللعبة بالدور، واحد مختلف في كل بحث، دون فتح قائمة.
+# Game settings: Invert motion (gyro and accelerometer axes)
+Invert motion	عكس الحركة
+Turns gyro or accelerometer axes over, for the phone and controllers; from the next start	يقلب محاور الجيروسكوب أو مقياس التسارع، للهاتف وأيدي التحكم؛ من التشغيل التالي
+Gyro X: tilt forward / back	Gyro X: إمالة للأمام / للخلف
+Gyro Y: turn left / right (screen upright)	Gyro Y: دوران يسارًا / يمينًا (الشاشة قائمة)
+Gyro Z: twist, as a steering wheel	Gyro Z: التواء، مثل عجلة القيادة
+Accelerometer X	مقياس التسارع X
+Accelerometer Y	مقياس التسارع Y
+Accelerometer Z	مقياس التسارع Z
+1 axis	محور واحد
+2 axes	محوران
+3 axes	3 محاور
+4 axes	4 محاور
+5 axes	5 محاور
+6 axes	6 محاور
+# Remove game (from upstream PR #3412)
+Remove game	إزالة اللعبة
+Remove {}?	إزالة {}؟
+Your saves and the game's settings stay ({}).	يبقى حفظك وإعدادات اللعبة ({}).
+Your saves and the game's settings stay.	يبقى حفظك وإعدادات اللعبة.
+Game files · {}	ملفات اللعبة · {}
+App data · {}	بيانات التطبيق · {}
+App data	بيانات التطبيق
+Temporary files	الملفات المؤقتة
+DLC links	روابط DLC
+Pack ({})	الحزمة ({})
+Pack with mods ({})	الحزمة مع التعديلات ({})
+Copy in the app ({})	النسخة في التطبيق ({})
+Log, {}	السجل، {}
+Log ({})	السجل ({})
+Only the list entry goes. Its files stay, and while they're in one of your folders the next scan adds it back.	يُزال العنصر من القائمة فقط. تبقى ملفاته، وما دامت في أحد مجلداتك يضيفها المسح التالي مجددًا.
+Deletes {}. This can't be undone: the game needs a new build to play again.	يحذف {}. لا يمكن التراجع عن هذا: تحتاج اللعبة إلى تجهيز جديد لتُلعب مجددًا.
+Deletes {}. This can't be undone. The game's file stays, so the next scan adds the game back as Not prepared yet.	يحذف {}. لا يمكن التراجع عن هذا. يبقى ملف اللعبة، فيضيف المسح التالي اللعبة مجددًا بحالة «لم تُجهز بعد».
+Deletes {}. This can't be undone. The game's file stays, so the next scan adds the game back.	يحذف {}. لا يمكن التراجع عن هذا. يبقى ملف اللعبة، فيضيف المسح التالي اللعبة مجددًا.
+Remove and delete {}	إزالة وحذف {}
+Deleting {}…	جارٍ حذف {}…
+{} deleted. {} freed.	تم حذف {}. تم إفراغ {}.
+Not everything was deleted	لم يُحذف كل شيء
+{} is in the build queue: remove it from the queue first.	{} في انتظار التجهيز: أزلها من الانتظار أولًا.
+Your saves live inside the app: uninstalling the app deletes them. Back up saves keeps a copy outside the app.	يعيش حفظك داخل التطبيق: إلغاء تثبيت التطبيق يحذفه. «نسخ الحفظ احتياطيًا» يحتفظ بنسخة خارج التطبيق.
+Don't show for this game again	لا تعرض هذا لهذه اللعبة مجددًا
+This app has a profile for {}, made for title ID {} ({}). Your game files are title ID {}: if they are the same game, they are another region's or edition's release, which that profile does not run. Only {} can be played for now.	لهذا التطبيق ملف تعريف لـ {}، مصنوع لمعرّف اللعبة {} ({}). ملفات لعبتك معرّفها {}: إذا كانت اللعبة نفسها، فهي إصدار منطقة أو طبعة أخرى لا يشغلها ملف التعريف هذا. يمكن لعب {} فقط حاليًا.
+This app has a profile for {}, made for title ID {}. Your game files are title ID {}: if they are the same game, they are another region's or edition's release, which that profile does not run. Only {} can be played for now.	لهذا التطبيق ملف تعريف لـ {}، مصنوع لمعرّف اللعبة {}. ملفات لعبتك معرّفها {}: إذا كانت اللعبة نفسها، فهي إصدار منطقة أو طبعة أخرى لا يشغلها ملف التعريف هذا. يمكن لعب {} فقط حاليًا.
+# Heat guard
+Heat guard	حارس الحرارة
+Lowers the resolution scale while the phone is hot	يخفض مقياس الدقة ما دام الهاتف ساخنًا
+Lower the load when the phone gets hot	خفف الحمل عندما يسخن الهاتف
+When the phone gets hot, the resolution scale goes down a step at a time while the game plays (never below 0.5x), and back up once it has cooled down. Your saved setting is not changed.	عندما يسخن الهاتف، ينزل مقياس الدقة خطوة تلو خطوة أثناء اللعب (لا أقل من 0.5x أبدًا)، ويعود للأعلى بعد أن يبرد. لا يتغير إعدادك المحفوظ.
+The phone is hot: resolution scale lowered to {} for now. It goes back up when the phone cools down.	الهاتف ساخن: خُفض مقياس الدقة إلى {} مؤقتًا. يعود عندما يبرد الهاتف.
+# Report saved without a browser
+Save to Downloads	حفظ في التنزيلات
+Saved in Downloads: {}	حُفظ في التنزيلات: {}
+The report could not be saved in Downloads: {}	تعذر حفظ التقرير في التنزيلات: {}
+# Frame generation's engines (built-in ZeroFG or Lossless Scaling)
+Engine	المحرك
+Built-in	المدمج
+Automatic uses Lossless Scaling when your Lossless.dll is found, else the built-in engine (ZeroFG), which needs no file.	«تلقائي» يستخدم Lossless Scaling عند العثور على Lossless.dll الخاص بك، وإلا المحرك المدمج (ZeroFG) الذي لا يحتاج إلى ملف.
+Motion detail (motion estimation; lower is faster; Lossless Scaling only)	تفاصيل الحركة (تقدير الحركة؛ الأقل أسرع؛ لـ Lossless Scaling فقط)
+The built-in engine is ZeroFG by ZeroFGLabs (Apache-2.0 or GPL-2.0-or-later).	المحرك المدمج هو ZeroFG من ZeroFGLabs (Apache-2.0 أو GPL-2.0-or-later).
+Draws frames between the game's own: smoother motion, a little more input delay. Built in, or your Lossless.dll. Default follows Settings.	يرسم إطارات بين إطارات اللعبة: حركة أسلس وتأخر إدخال أكثر قليلًا. مدمج، أو Lossless.dll الخاص بك. «الافتراضي» يتبع الإعدادات.
+Draws frames between the game's own, for smoother motion with a little more input delay. Uses your Lossless.dll if you have one, else the built-in engine.	يرسم إطارات بين إطارات اللعبة، لحركة أسلس مع تأخر إدخال أكثر قليلًا. يستخدم Lossless.dll إن كان لديك، وإلا المحرك المدمج.
+Now: adding frames (built-in).	الآن: يضيف إطارات (المدمج).
+Now: the built-in frame generation cannot run on this phone. Share log has the details.	الآن: لا يمكن لتوليد الإطارات المدمج العمل على هذا الهاتف. التفاصيل في «مشاركة السجل».
+# Light mode (LightMode)
+Light mode for entry-level phones	الوضع الخفيف للهواتف الضعيفة
+For entry-level phones: games start at a lower resolution scale, with RAM saver and the Heat guard on. Only the defaults change: what you pick for a game still wins.	للهواتف الضعيفة: تبدأ الألعاب بمقياس دقة أقل، مع تفعيل «توفير RAM» وحارس الحرارة. تتغير الافتراضيات فقط: ما تختاره للعبة هو الغالب.
+Automatic (by this phone)	تلقائي (حسب هذا الهاتف)
+Automatic: off for this phone	تلقائي: متوقف لهذا الهاتف
+Automatic: 0.5x on this phone	تلقائي: 0.5x على هذا الهاتف
+Automatic: 0.75x on this phone	تلقائي: 0.75x على هذا الهاتف
+On: 0.5x	مفعل: 0.5x
+On: 0.75x	مفعل: 0.75x
+Suggest an improvement	اقتراح تحسين
+A new option, a change or a fix: sent to the developer	خيار جديد أو تغيير أو إصلاح: يُرسل للمطور
+Help chat	دردشة المساعدة
+Answers to common questions, and a way to ask the developer	إجابات على الأسئلة الشائعة، وطريقة لسؤال المطور
+Ask for a new option, a change, a fix or anything you would like in the app. It goes straight to the developer, with no account.	اطلب خيارًا جديدًا أو تغييرًا أو إصلاحًا أو أي شيء تريده في التطبيق. يصل مباشرة إلى المطور، بلا حساب.
+Your idea	فكرتك
+Your Facebook, email or @ (optional, for an answer)	Facebook أو بريدك أو @ (اختياري، للرد)
+Your phone's model and GPU go with it. Ideas are public on GitHub, so leave out anything private.	يُرسل معها طراز هاتفك وGPU. الأفكار علنية على GitHub، فلا تضع أي شيء خاص.
+Write your idea first	اكتب فكرتك أولًا
+Your idea #{} was sent to the developer.	أُرسلت فكرتك رقم {} إلى المطور.
+Too many messages today. Try again tomorrow.	رسائل كثيرة اليوم. حاول غدًا.
+Check the internet connection and try again.	تحقق من الاتصال بالإنترنت وحاول مجددًا.
+Game compatibility	توافق الألعاب
+We need more information	نحتاج إلى مزيد من المعلومات
+The developer has a question about your report #{}:	لدى المطور سؤال عن بلاغك رقم {}:
+Your answer (optional)	إجابتك (اختيارية)
+Attach the game's newest log (without file names, folders or keys): play until the problem happens again first, then answer	أرفق أحدث سجل للعبة (بلا أسماء ملفات أو مجلدات أو مفاتيح): العب أولًا حتى تتكرر المشكلة، ثم أجب
+Your answer is added to the public report on GitHub.	تُضاف إجابتك إلى البلاغ العلني على GitHub.
+Write an answer or attach the log.	اكتب إجابة أو أرفق السجل.
+Thank you! Your answer was added to report #{}.	شكرًا لك! أُضيفت إجابتك إلى البلاغ رقم {}.
+Could not send it. It will be asked again at the next start.	تعذر إرسالها. سيُطلب منك مجددًا عند التشغيل التالي.
+The saves of the other consoles too:	حفظ الأجهزة الأخرى أيضًا:
+Back them up first: they are not in Backup saves.	انسخها احتياطيًا أولًا: ليست ضمن «نسخ الحفظ احتياطيًا».
+Works in another emulator?	تعمل في محاكٍ آخر؟
+Does it work in another emulator?	هل تعمل في محاكٍ آخر؟
+Yes, in another emulator	نعم، في محاكٍ آخر
+Its version (for example 1.2.0)	إصداره (مثل 1.2.0)
+fps there (optional)	عدد الإطارات هناك (اختياري)
+No, it does not work in another emulator either	لا، لا تعمل في محاكٍ آخر أيضًا
+I did not try	لم أجرب
+Your saves, {}.	حفظك، {}.
+Their backups, {}.	نسخها الاحتياطية، {}.
+The builds in the app's storage, {}. Every game builds again.	التجهيزات في تخزين التطبيق، {}. تُجهز كل لعبة من جديد.
+The saves in the app's storage, {}. Your saves folder {} stays: set it again in Settings › Library afterwards, and your games play their saves from it again.	الحفظ في تخزين التطبيق، {}. يبقى مجلد حفظك {}: حدده مجددًا من الإعدادات › المكتبة بعد ذلك، وستلعب ألعابك بحفظها منه.
+none	لا شيء
+Installed and picked {}. It applies from the next game start.	تم تثبيت واختيار {}. يطبق من تشغيل اللعبة التالي.
+Installed and picked {} for this game. It applies from the next game start.	تم تثبيت واختيار {} لهذه اللعبة. يطبق من تشغيل اللعبة التالي.
+Installed and picked {}	تم تثبيت واختيار {}
+This phone's GPU is {}. Look for drivers made for Adreno {}.	GPU هذا الهاتف هو {}. ابحث عن تعريفات مصنوعة لـ Adreno {}.
+This phone's GPU is {}. Check each release's supported GPUs.	GPU هذا الهاتف هو {}. تحقق من معالجات GPU المدعومة في كل إصدار.
+{}, {} files.	{}، {} ملف.
+of	من
+new	جديد
+companion installed	الشاشة المرافقة مثبتة
+tab	تبويب
+selected	محدد
+Pre-release	إصدار تجريبي
+files	ملف
+for	لـ
+and	و
+Not prepared yet about {} to {} min	لم تُجهز بعد، نحو {} إلى {} دقيقة
+Not prepared yet under 1 min	لم تُجهز بعد، أقل من دقيقة
+Not prepared yet about {} h	لم تُجهز بعد، نحو {} ساعة
+Update {}	التحديث {}
+Version {} is available, {}	الإصدار {} متوفر، {}
+About, {}	حول، {}
+NSP or XCI, imported first	NSP أو XCI، يُستورد أولًا
+NSP or XCI, read directly	NSP أو XCI، يُقرأ مباشرة
+{}, imported first	{}، يُستورد أولًا
+The newest found	أحدث ما عُثر عليه
+Needs about {}. {} are free there.	يحتاج إلى نحو {}. المتاح هناك {}.
+Needs about {}, a rough estimate.	يحتاج إلى نحو {}، تقدير تقريبي.
+Needs about {} free in the game folder, and {} is free there now.	يحتاج إلى نحو {} مساحة حرة في مجلد الألعاب، والمتاح هناك الآن {}.
+Needs about {} free on this device for the build, and {} is free now.	يحتاج التجهيز إلى نحو {} مساحة حرة على هذا الجهاز، والمتاح الآن {}.
+Build still works, but it may run out of space part way.	ما زال «تجهيز» يعمل، لكن قد تنفد المساحة في منتصفه.
+About {} of it only while the compressed game is unpacked.	نحو {} منها فقط أثناء فك ضغط اللعبة المضغوطة.
+About {} minutes	نحو {} دقيقة
+About {} hours	نحو {} ساعة
+About 1 hour {} minutes	نحو ساعة و{} دقيقة
+About {} hours {} minutes	نحو {} ساعة و{} دقيقة
+About a minute, a first guess	نحو دقيقة، تخمين أولي
+About {} minutes, a first guess	نحو {} دقيقة، تخمين أولي
+About a minute, from 1 build on this device	نحو دقيقة، من تجهيز واحد على هذا الجهاز
+About {} minutes, from 1 build on this device	نحو {} دقيقة، من تجهيز واحد على هذا الجهاز
+About a minute, from {} builds on this device	نحو دقيقة، من {} تجهيزات على هذا الجهاز
+About {} minutes, from {} builds on this device	نحو {} دقيقة، من {} تجهيزات على هذا الجهاز
+About an hour, a first guess	نحو ساعة، تخمين أولي
+About {} hours, a first guess	نحو {} ساعة، تخمين أولي
+About an hour, from {} build on this device	نحو ساعة، من {} تجهيز على هذا الجهاز
+About an hour, from {} builds on this device	نحو ساعة، من {} تجهيزات على هذا الجهاز
+About {} minutes left	بقي نحو {} دقيقة
+About a minute left	بقي نحو دقيقة
+About an hour left	بقي نحو ساعة
+About {} hours left	بقي نحو {} ساعة
+Step {} of {}	الخطوة {} من {}
+The game may not start, may crash or may draw parts wrongly. Asks first. Your game files and saves stay as they are.	قد لا تبدأ اللعبة أو قد تنهار أو تُرسم أجزاء منها بشكل خاطئ. يسأل أولًا. تبقى ملفات لعبتك وبيانات حفظك كما هي.
+A pack made on a computer or exported from another phone, instead of building here.	حزمة صُنعت على كمبيوتر أو صُدّرت من هاتف آخر، بدل التجهيز هنا.
+Not Supported Yet	غير مدعومة بعد
+{} wants 1 player	تريد {} لاعبًا واحدًا
+{} wants {} players	عدد اللاعبين الذي تريده {}: {}
+{} wants up to {} players	أقصى عدد للاعبين في {}: {}
+{} wants {} to {} players	عدد اللاعبين في {}: من {} إلى {}
+1 more player needed	يلزم لاعب واحد آخر
+{} more players needed	لاعبون آخرون مطلوبون: {}
+Player {}	اللاعب {}
+Press L + R	اضغط L + R
+The app could not read one of the game's files, which may be damaged. Dump the game again, then tap Retry.	تعذر على التطبيق قراءة أحد ملفات اللعبة، وقد يكون تالفًا. استخرج نسخة اللعبة من جديد، ثم المس «إعادة المحاولة».
+The app could not read {} of the game's files, which may be damaged. Dump the game again, then tap Retry.	تعذر على التطبيق قراءة {} من ملفات اللعبة، وقد تكون تالفة. استخرج نسخة اللعبة من جديد، ثم المس «إعادة المحاولة».
+# Battery saver (BatterySaver)
+Battery saver	توفير البطارية
+Cooler and longer on the battery: the GPU clock is left to the phone, Handheld where the game allows it, the Heat guard on and no frame generation unless you turn it on for a game. 30 fps games stay at 30; 60 fps games keep 60. Switch 2 games: only the GPU clock. From the next start.	حرارة أقل ومدة أطول على البطارية: يُترك تردد GPU للهاتف، والوضع المحمول حيث تسمح اللعبة، وحارس الحرارة مفعل، ولا توليد إطارات إلا إذا فعّلته للعبة. ألعاب 30 إطارًا تبقى على 30؛ وألعاب 60 تحتفظ بـ 60. ألعاب Switch 2: تردد GPU فقط. من التشغيل التالي.
+Battery saver · {}	توفير البطارية · {}
+Default (Settings: {})	افتراضي (الإعدادات: {})
+On (default)	مفعل (افتراضي)
+Off (default)	متوقف (افتراضي)
+Battery saver: Handheld	توفير البطارية: الوضع المحمول
+# GPU clock (GpuClock)
+GPU clock	تردد GPU
+How the app holds the GPU's clock while a game plays. Auto suits most games; Always max can help a game that stutters, but the phone gets warmer. Battery saver makes it Off. Switch 2 games follow it too. From the next start.	كيف يثبت التطبيق تردد GPU أثناء اللعب. «تلقائي» يناسب أغلب الألعاب؛ «الأقصى دائمًا» قد يساعد لعبة تتقطع، لكن الهاتف يسخن أكثر. «توفير البطارية» يجعله «متوقف». تتبعه ألعاب Switch 2 أيضًا. من التشغيل التالي.
+Auto: as fast as each frame needs	تلقائي: بالسرعة التي يحتاجها كل إطار
+Always max: the highest clock, more heat	الأقصى دائمًا: أعلى تردد، وحرارة أكثر
+Off: the phone decides, coolest	متوقف: الهاتف يقرر، الأبرد
+Always max	الأقصى دائمًا
+Off (Battery saver)	متوقف (توفير البطارية)
+Plugged in	موصول بالشاحن
+# Settings rows made from parts (MainActivity.refreshSettings)
+On · {} of {} items	مفعل · {} من {} عنصر
+{} of {} items	{} من {} عنصر
+# The crash notice (ExitNotice) and the error catalogue (dm/tools/errors.tsv: cause, player, do; {1} as {})
+Share log sends the log of that run, which says more.	«مشاركة السجل» ترسل سجل ذلك التشغيل، وفيه تفاصيل أكثر.
+Code: {}. Share log sends the log of that run, which says more.	الرمز: {}. «مشاركة السجل» ترسل سجل ذلك التشغيل، وفيه تفاصيل أكثر.
+Likely cause	السبب المرجح
+The crash is in {}, a code module that a mod added or replaced.	الانهيار في {}، وحدة برمجية أضافها تعديل أو استبدلها.
+A mod's code ({}) crashed the game.	انهارت اللعبة بسبب برمجة تعديل ({}).
+Turn the mod off in the game's page › Mods & Cheats, then start the game again.	أوقف التعديل من صفحة اللعبة › التعديلات وأكواد الغش، ثم شغل اللعبة مجددًا.
+The GPU driver failed the readiness check and the game was started with Try anyway; the crash follows from what the driver lacks.	لم يجتز تعريف GPU فحص الجاهزية، وشُغلت اللعبة بـ «جرّب على أي حال»؛ والانهيار ناتج عما ينقص التعريف.
+This phone's GPU driver lacks something the game needs, and the game was started anyway.	ينقص تعريف GPU في هذا الهاتف شيء تحتاج إليه اللعبة، وشُغلت اللعبة على أي حال.
+Pick another GPU driver in the game's page › Graphics › GPU driver.	اختر تعريف GPU آخر من صفحة اللعبة › الرسوميات › تعريف GPU.
+SIGBUS on a mapped file: the storage behind it could not be read.	SIGBUS في ملف معين في الذاكرة: تعذرت قراءة التخزين خلفه.
+Part of the game's files could not be read from storage.	تعذرت قراءة جزء من ملفات اللعبة من التخزين.
+Check free space and the SD card, then start the game again.	تحقق من المساحة الحرة وبطاقة SD، ثم شغل اللعبة مجددًا.
+The fault is inside the GPU driver ({}).	الخطأ داخل تعريف GPU ({}).
+The GPU driver crashed.	انهار تعريف GPU.
+The phone's GPU driver crashed while it prepared one of the game's effects.	انهار تعريف GPU في الهاتف أثناء تجهيزه أحد تأثيرات اللعبة.
+Start the game again: it goes on without that effect. If it closes again, each start gets past one more.	شغل اللعبة مجددًا: تستمر بدون ذلك التأثير. إذا انغلقت مجددًا، يتجاوز كل تشغيل واحدًا آخر.
+The host's own code faulted on guest memory (a host bug: memory given back, a pool or mapping race).	تعطلت برمجة المضيف نفسها في ذاكرة الضيف (خلل في المضيف: ذاكرة أُعيدت، أو تسابق في مجمع أو تعيين).
+The app closed while handling the game's memory. This is a problem in the app, not in your game files.	انغلق التطبيق أثناء التعامل مع ذاكرة اللعبة. هذه مشكلة في التطبيق، لا في ملفات لعبتك.
+Start the game again. Share log helps fix it.	شغل اللعبة مجددًا. «مشاركة السجل» تساعد في إصلاحه.
+The fault is in the host's own code (libnxhost or libnxlaunch): a host bug.	الخطأ في برمجة المضيف نفسها (libnxhost أو libnxlaunch): خلل في المضيف.
+The app itself closed unexpectedly. This is a problem in the app, not in your game files.	انغلق التطبيق نفسه بشكل غير متوقع. هذه مشكلة في التطبيق، لا في ملفات لعبتك.
+The fault address is next to the stack pointer: a thread ran out of stack.	عنوان الخطأ بجانب مؤشر المكدس: نفد مكدس أحد المسارات.
+One of the game's threads ran out of stack space.	نفدت مساحة المكدس لأحد مسارات اللعبة.
+Share log, so the app can give the game more.	شارك السجل، ليتمكن التطبيق من إعطاء اللعبة أكثر.
+SIGILL: an instruction this CPU does not run.	SIGILL: تعليمة لا ينفذها هذا المعالج.
+The game uses a processor instruction this phone does not have.	تستخدم اللعبة تعليمة معالج ليست في هذا الهاتف.
+This game cannot run on this phone yet. Share log.	لا يمكن لهذه اللعبة العمل على هذا الهاتف بعد. شارك السجل.
+SIGABRT without a FATAL line: abort() in the host or a library.	SIGABRT بلا سطر FATAL: abort() في المضيف أو مكتبة.
+The app stopped itself on an internal check.	أوقف التطبيق نفسه بسبب فحص داخلي.
+The game jumped to an address with no code (0 or nothing mapped): a function pointer the host should have set is missing.	قفزت اللعبة إلى عنوان بلا برمجة (0 أو لا شيء معين): مؤشر دالة كان على المضيف ضبطه مفقود.
+The game called a function the app does not provide.	استدعت اللعبة دالة لا يوفرها التطبيق.
+Share log: this game needs a fix in the app.	شارك السجل: تحتاج هذه اللعبة إلى إصلاح في التطبيق.
+The game's code ({}) read or wrote near address 0: something the host returned is missing or different from the console.	قرأت برمجة اللعبة ({}) أو كتبت قرب العنوان 0: شيء أعاده المضيف مفقود أو مختلف عن الجهاز.
+The game read data that was never set up: something the app gives it differs from the console.	قرأت اللعبة بيانات لم تُعد قط: شيء يعطيه التطبيق لها يختلف عن الجهاز.
+Start the game again. If it stops at the same spot, share the log.	شغل اللعبة مجددًا. إذا توقفت في المكان نفسه، فشارك السجل.
+The game's code ({}) touched guest memory that is not mapped: never given, or already taken back.	لمست برمجة اللعبة ({}) ذاكرة ضيف غير معينة: لم تُعط قط، أو استُرجعت بالفعل.
+The game used memory the app had not given it.	استخدمت اللعبة ذاكرة لم يعطها التطبيق لها.
+The game's code ({}) faulted.	تعطلت برمجة اللعبة ({}).
+The game's code crashed on something the app does not do like the console yet.	انهارت برمجة اللعبة بسبب شيء لا يفعله التطبيق مثل الجهاز بعد.
+The fault is in a system library ({}), not called from the host.	الخطأ في مكتبة نظام ({})، لم تُستدع من المضيف.
+The game crashed inside Android's own code.	انهارت اللعبة داخل برمجة Android نفسها.
+A native crash the log does not place (no CRASH line, or one without addresses).	انهيار أصلي لا يحدد السجل موضعه (لا سطر CRASH، أو سطر بلا عناوين).
+The game crashed.	انهارت اللعبة.
+The Vulkan device was lost.	فُقد جهاز Vulkan.
+The GPU driver stopped working while drawing.	توقف تعريف GPU عن العمل أثناء الرسم.
+Pick another GPU driver in the game's page › Graphics › GPU driver, or restart the phone.	اختر تعريف GPU آخر من صفحة اللعبة › الرسوميات › تعريف GPU، أو أعد تشغيل الهاتف.
+The GPU did not finish its work in time (a hang, a fence or an upload not reached).	لم ينه GPU عمله في الوقت المحدد (تعليق، أو سياج أو رفع لم يُبلغ).
+The GPU stopped responding during a frame.	توقف GPU عن الاستجابة أثناء إطار.
+An uncaught Java exception in the game's process.	استثناء Java غير معالج في عملية اللعبة.
+The app (not the game) crashed.	انهار التطبيق (لا اللعبة).
+The watchdog ended a run that made no progress.	أنهى المراقب تشغيلًا لم يحرز تقدمًا.
+The game stopped responding and was closed.	توقفت اللعبة عن الاستجابة وأُغلقت.
+Start the game again. If it freezes at the same spot, share the log.	شغل اللعبة مجددًا. إذا تجمدت في المكان نفسه، فشارك السجل.
+Android's low-memory killer ended the game while it was in the background.	أنهى Android اللعبة وهي في الخلفية لقلة الذاكرة.
+Android closed the game in the background to free memory. Unsaved progress is lost.	أغلق Android اللعبة في الخلفية لتحرير الذاكرة. يضيع التقدم غير المحفوظ.
+Close other apps before you switch away from the game.	أغلق التطبيقات الأخرى قبل الانتقال من اللعبة.
+Android's low-memory killer ended the game.	أنهى Android اللعبة لقلة الذاكرة.
+Android closed the game to free memory.	أغلق Android اللعبة لتحرير الذاكرة.
+Close other apps before playing, or turn on RAM saver in the game's page › Advanced.	أغلق التطبيقات الأخرى قبل اللعب، أو فعّل «توفير RAM» من صفحة اللعبة › متقدم.
+An allocation in the game's process failed.	فشل حجز ذاكرة في عملية اللعبة.
+The game ran out of memory.	نفدت ذاكرة اللعبة.
+The low-memory killer's lines name the game.	أسطر قاتل الذاكرة القليلة تسمي اللعبة.
+The game's own code called nn::diag abort.	استدعت برمجة اللعبة نفسها nn::diag abort.
+The game stopped itself on one of its own checks.	أوقفت اللعبة نفسها بسبب أحد فحوصاتها.
+A file of the game or of its pack is missing or unreadable.	ملف من اللعبة أو من حزمتها مفقود أو غير قابل للقراءة.
+The game's files are missing or were moved.	ملفات اللعبة مفقودة أو نُقلت.
+Check the game's folder in the game's page › Files › Folders, or go to the game's page › Build › Prepare again.	تحقق من مجلد اللعبة في صفحة اللعبة › الملفات › المجلدات، أو اذهب إلى صفحة اللعبة › التجهيز › إعادة التجهيز.
+The game's code lacks a symbol the host needs: the pack was made for another host.	ينقص برمجة اللعبة رمز يحتاج إليه المضيف: صُنعت الحزمة لمضيف آخر.
+This game's prepared files do not fit this app version.	ملفات هذه اللعبة المجهزة لا تناسب إصدار التطبيق هذا.
+Go to the game's page › Build › Prepare again.	اذهب إلى صفحة اللعبة › التجهيز › إعادة التجهيز.
+The save folder holds an unfinished swap the host refuses to touch.	في مجلد الحفظ عملية تبديل غير مكتملة يرفض المضيف لمسها.
+An earlier save was interrupted, so the save is held back.	قوطع حفظ سابق، لذا يُحتجز الحفظ.
+Go to the game's page › Saves › Restore saves.	اذهب إلى صفحة اللعبة › الحفظ › استعادة الحفظ.
+Another library uses the thread slot the host needs.	تستخدم مكتبة أخرى خانة المسارات التي يحتاج إليها المضيف.
+Something else on this phone uses a part of the system the app needs.	شيء آخر على هذا الهاتف يستخدم جزءًا من النظام يحتاج إليه التطبيق.
+Restart the phone and start the game again.	أعد تشغيل الهاتف وشغل اللعبة مجددًا.
+The guest memory block could not be reserved at its address.	تعذر حجز كتلة ذاكرة الضيف في عنوانها.
+The app could not reserve the memory the game needs.	تعذر على التطبيق حجز الذاكرة التي تحتاج إليها اللعبة.
+Close other apps or restart the phone, then start the game again.	أغلق التطبيقات الأخرى أو أعد تشغيل الهاتف، ثم شغل اللعبة مجددًا.
+The host reached a FATAL: something it does not implement yet.	وصل المضيف إلى FATAL: شيء لم ينفذه بعد.
+The game asked for something the app cannot do yet.	طلبت اللعبة شيئًا لا يستطيع التطبيق فعله بعد.
+Check Settings › Updates for a newer version. Share log helps.	ابحث عن إصدار أحدث في الإعدادات › التحديثات. «مشاركة السجل» تساعد.
+Android ended the process as not responding (ANR).	أنهى Android العملية لأنها لا تستجيب (ANR).
+Android closed the game because it stopped responding.	أغلق Android اللعبة لأنها توقفت عن الاستجابة.
+SIGKILL from the system without a reason; on many phones this is the low-memory killer.	SIGKILL من النظام بلا سبب؛ في كثير من الهواتف يكون ذلك لقلة الذاكرة.
+Android closed the game without saying why, often to free memory.	أغلق Android اللعبة دون ذكر السبب، وغالبًا لتحرير الذاكرة.
+Close other apps before playing.	أغلق التطبيقات الأخرى قبل اللعب.
+Android ended the process (resources, or a signal).	أنهى Android العملية (الموارد، أو إشارة).
+Android closed the game.	أغلق Android اللعبة.
+Start the game again.	شغل اللعبة مجددًا.
+The process ended without a crash line or an exit line.	انتهت العملية بلا سطر انهيار أو سطر خروج.
+The game closed without saying why.	انغلقت اللعبة دون ذكر السبب.
+Start the game again. Share log helps.	شغل اللعبة مجددًا. «مشاركة السجل» تساعد.
+# Switch 2 build status (Asterwake's Job.statusText and reasonText: English in its code, not in its resources)
+Paused: {}. {}.	متوقف مؤقتًا: {}. {}.
+by you	أوقفته أنت
+battery below 20 %: plug in the charger to go on	البطارية أقل من 20 %: وصل الشاحن للمتابعة
+the phone reports it is too hot: it goes on when it has cooled	يذكر الهاتف أنه ساخن جدًا: يتابع عندما يبرد
+Android's daily limit for background work: open the app and tap Resume	حد Android اليومي للعمل في الخلفية: افتح التطبيق والمس «استئناف»
+Android did not let it start in the background: open the app and tap Resume	لم يسمح Android ببدئه في الخلفية: افتح التطبيق والمس «استئناف»
+the app was updated with other shader tools: the shaders are translated again	حُدّث التطبيق بأدوات مظللات أخرى: تُترجم المظللات مجددًا
