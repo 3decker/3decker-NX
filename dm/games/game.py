@@ -188,6 +188,8 @@ def header(g):
     if cp not in ('on', 'off', 'lock', 'lock_always'): sys.exit(f'{g.id}: core_preempt must be on, off, lock or lock_always: {cp}')   # 3DECKER-NX: lock_always, the lock for the whole session (Super Mario Galaxy's Wii threads)
     crw = g.get('cmd_reclaim', 'grant')   # 3DECKER-NX: when a host-lent command memory segment goes back (nvn_hostseg.h): grant (the game gives out memory over its list) / write (a record is written over it)
     if crw not in ('grant', 'write'): sys.exit(f'{g.id}: cmd_reclaim must be grant or write: {crw}')
+    utr_k = g.get('unorm_tie_rtne', 'off')   # 3DECKER-NX: a halfway constant a pixel shader writes to its outputs, rounded to even as the Switch writes 8-bit UNORM (vka_unorm_tie.h)
+    if utr_k not in ('on', 'off'): sys.exit(f'{g.id}: unorm_tie_rtne must be on or off: {utr_k}')
     qm = g.get('qos_map', 'off')   # 3DECKER-NX (from Polar): Switch priority -> host QoS / Android nice mapping (hle_thread.c qos_map_init): on / off; DM_QOS_MAP overrides
     if qm not in ('on', 'off'): sys.exit(f'{g.id}: qos_map must be on or off: {qm}')
     qe = g.get('qos_edges', '44,59')   # qos_map priority edges e1,e2 (<= e1 interactive, <= e2 user-initiated, > e2 utility); DM_QOS_EDGES overrides
@@ -450,6 +452,7 @@ def header(g):
          f'#define DM_GAME_PRESENT_DISPLAY {int(pi == "display")}',
          f'#define DM_GAME_CORE_PREEMPT {3 if cp == "lock_always" else 2 if cp == "lock" else int(cp == "on")}',   # PEANUTS: lock = DM_CORE_PREEMPT=lock (hle_thread.c)
          f'#define DM_GAME_CMD_RECLAIM_WRITE {int(crw == "write")}',   # 3DECKER-NX: cmd_reclaim (hle_nvn.c hostseg_overwrite)
+         f'#define DM_GAME_UNORM_TIE_RTNE {int(utr_k == "on")}',   # 3DECKER-NX: unorm_tie_rtne (vka_shader.c unorm_tie)
          f'#define DM_GAME_QOS_MAP {int(qm == "on")}',   # 3DECKER-NX: qos_map / qos_edges (hle_thread.c qos_map_init)
          f'#define DM_GAME_QOS_E1 {qe1}',
          f'#define DM_GAME_QOS_E2 {qe2}',

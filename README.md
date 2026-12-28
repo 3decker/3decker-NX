@@ -426,6 +426,7 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Danganronpa V3: Killing Harmony Anniversary Edition | `010083A016192000` | Another edition of a game already here (same build ID as `01001AB0140F2000`), not tested yet in this app; update 1.0.2 |
 | Tales of Berseria Remastered (Japanese release) | `0100E0D01F224000` | Another edition of a game already here (same build ID as `0100C2801F22C000`), not tested yet in this app; update 1.0.5 |
 | Spyro Reignited Trilogy | `010077B00E046000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (b46dfa1d, by aaron4567891-prog; GPL-3.0-only), not tested yet in this app; update 1.01 (v65536). Add both the base game and update 1.01. Use a Turnip driver: with the system one its author saw a doubled picture in motion and the game closed after 15 minutes |
+| Sonic Frontiers | `01004AD014BF0000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (b46dfa1d, by aaron4567891-prog; GPL-3.0-only), not tested yet in this app; update 1.4.1 (v458752). Use a Turnip driver, 27.0.0-R2 if you can: with T30 the open zone stopped, and with the system one the ground was missing |
 
 <a id="games-183-nx"></a>
 Only run on a Mac (Switch 1):
