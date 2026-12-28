@@ -980,6 +980,7 @@ EXPECTED = {
     '0100D010190A8000': ('NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (Asian release)', 'limit', '-', 'own,60,45,40,30,20', 'own,60,45,40,30,20', 'own,60,45,40,30,20', '-', '-'),
     '010083A016192000': ('Danganronpa V3: Killing Harmony Anniversary Edition', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100E0D01F224000': ('Tales of Berseria Remastered (Japanese release)', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010077B00E046000': ('Spyro Reignited Trilogy', 'limit', '-', 'own,60,30', 'own,60,30', 'own,60,30', '-', '-'),
 }
 
 if __name__ == '__main__':

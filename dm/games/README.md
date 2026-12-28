@@ -823,6 +823,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (Asian release)](0100D010190A8000/README.md) | `0100D010190A8000` | 1.70, 1.7.1 | 14.3.0 | CyberConnect2 NUCC, Scaleform GFx on OpenGL; copy of `0100D2D0190A4000`'s profile, untested here | NVN |
 | [Danganronpa V3: Killing Harmony Anniversary Edition](010083A016192000/README.md) | `010083A016192000` | 1.0.2 | 10.4.1 | Unity 2020.1.17f1 IL2CPP; copy of `01001AB0140F2000`'s profile, untested here | NVN |
 | [Tales of Berseria Remastered (Japanese release)](0100E0D01F224000/README.md) | `0100E0D01F224000` | 1.0.5 | 19.3.11 | Unity 2022.3.62f1 IL2CPP; copy of `0100C2801F22C000`'s profile, untested here | NVN |
+| [Spyro Reignited Trilogy](010077B00E046000/README.md) | `010077B00E046000` | 1.01 | 6.4.0 | Unreal Engine 4.20, Wwise, NVN; profile from peanuts-kits, untested here | NVN |
 
 ## Keys
 
