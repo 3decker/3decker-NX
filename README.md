@@ -30,33 +30,38 @@
 ## What's new
 
 <!-- news:begin -->
-**1.8.6** (2026-12-27): A new Home with every console: the game you played last, a carousel, and the games of each one. Also fixes being tested for Mortal Kombat 1 (update 1.29.0), Civilization VI and Final Fantasy VIII.
+**1.9.0** (2026-12-27): Save any moment of a Switch 1 game and come back to it (experimental), and the app tells you when it improves a game you already prepared. Also fixes being tested for FIFA 23, FIFA 18, DREDGE, Splatoon 3 and Pikmin 3.
 <!-- news:end -->
 
 <!-- stars:begin -->
 ## What players say
 
-**★ 4.6 out of 5**, from 441 opinions sent from the app up to 2026-12-27. **231 of the 281 people** who answered would recommend it to a friend, 35 said maybe and 15 said no. The bad ones count too, and each installation counts once from version 1.8.6 on: [read them all](https://github.com/3decker/3decker-NX-reports/issues?q=label%3Aopinion).
+**★ 4.6 out of 5**, from 489 opinions sent from the app up to 2026-12-27. **259 of the 312 people** who answered would recommend it to a friend, 37 said maybe and 16 said no. The bad ones count too, and each installation counts once from version 1.8.6 on: [read them all](https://github.com/3decker/3decker-NX-reports/issues?q=label%3Aopinion).
 
-Version 1.8.5 alone: **4.9 out of 5**, from 28 opinions.
+Version 1.8.6 alone: **4.8 out of 5**, from 40 opinions.
 
 <details>
 <summary>By stars and by phone</summary>
 
 | Stars | Opinions |
 |---|---|
-| ★★★★★ | 349 |
-| ★★★★☆ | 54 |
+| ★★★★★ | 390 |
+| ★★★★☆ | 58 |
 | ★★★☆☆ | 20 |
-| ★★☆☆☆ | 5 |
-| ★☆☆☆☆ | 13 |
+| ★★☆☆☆ | 6 |
+| ★☆☆☆☆ | 15 |
 
 | Graphics chip | Average | Opinions |
 |---|---|---|
-| Fast Snapdragon (Adreno 740 and up) | 4.7 | 195 |
-| Other Snapdragon (Adreno) | 4.7 | 141 |
-| Mali and PowerVR | 4.4 | 90 |
-| Others (Samsung Xclipse) | 4.5 | 15 |
+| Fast Snapdragon (Adreno 740 and up) | 4.8 | 213 |
+| Other Snapdragon (Adreno) | 4.7 | 158 |
+| Mali and PowerVR | 4.4 | 99 |
+| Others (Samsung Xclipse) | 4.2 | 19 |
+
+| Main problem, from those who gave 1 to 3 stars | Opinions |
+|---|---|
+| Picture or sound | 1 |
+| Hard to use | 1 |
 
 </details>
 <!-- stars:end -->
@@ -142,15 +147,16 @@ Each APK updates itself only to its own kind. To switch kind, install the other 
 ### Our changes, version by version
 
 <!-- versions:begin -->
+- **1.9.0** (2026-12-27): Save any moment of a Switch 1 game and come back to it (experimental), and the app tells you when it improves a game you already prepared. Also fixes being tested for FIFA 23, FIFA 18, DREDGE, Splatoon 3 and Pikmin 3.
 - **1.8.6** (2026-12-27): A new Home with every console: the game you played last, a carousel, and the games of each one. Also fixes being tested for Mortal Kombat 1 (update 1.29.0), Civilization VI and Final Fantasy VIII.
 - **1.8.5** (2026-12-27): 82 new Switch 1 games to try, newer versions in 25 games, and improvements being tested for Switch 2 games, above all on the AYN Thor. The Xbox left trigger is now Z in Nintendo 64.
 - **1.8.4** (2026-12-27): A tutorial with pictures, step by step, in Settings › Help and on the web. And fixes being tested: a TV on a cable with Swap screens, missing covers, and clear notices when Android blocks a folder or a driver does not load.
 - **1.8.3** (2026-12-25): 🎄 Merry Christmas! Fewer crashes when Switch 1 and Switch 2 games open. The classic consoles save your game every 30 seconds. One tap to use your driver on the other consoles. 8 new game profiles being tested, such as Dragon's Dogma and Mario Strikers, and fixes being tested for crashes and picture in more games.
-- **1.8.2** (2026-12-25): 53 new games being tested: 45 for Switch 1, such as Pikmin 1 and 2, Terraria and Persona 3 Portable, and 8 for Switch 2. The 3DS settings are saved now, and the video memory some Qualcomm drivers left in use is freed. Fixes being tested for games that close, sound that cuts out and games that did not finish preparing.
 
 <details>
-<summary><b>Older versions (48)</b></summary>
+<summary><b>Older versions (49)</b></summary>
 
+- **1.8.2** (2026-12-25): 53 new games being tested: 45 for Switch 1, such as Pikmin 1 and 2, Terraria and Persona 3 Portable, and 8 for Switch 2. The 3DS settings are saved now, and the video memory some Qualcomm drivers left in use is freed. Fixes being tested for games that close, sound that cuts out and games that did not finish preparing.
 - **1.8.1** (2026-12-25): One button clears what a game's preparation left, to start from zero. Pauses are shorter when a Switch 1 game saves, and the app says before preparing if your phone needs another APK. Fixes being tested for games that did not finish preparing, such as Immortals Fenyx Rising and No Man's Sky.
 - **1.8.0** (2026-12-24): NES, Super Nintendo, Sega and PlayStation arrive, with three save states. Ten new Switch 1 profiles the community asked for, still to be tested. Pikmin 3 Deluxe no longer stays black before its title, and the help is organized by problem.
 - **1.7.4** (2026-12-24): Fixes from reports, being tested: Metroid Prime 4 closing, black videos in Streets of Rage 4, preparations that stopped. Four new Switch 1 profiles to try.

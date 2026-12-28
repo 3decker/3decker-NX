@@ -1,5 +1,27 @@
 # Changelog de 3decker-NX
 
+## 1.9.0 (2026-12-27)
+
+**Resumen:** guarda y recupera cualquier momento de un juego de Switch 1 (experimental), avisos de mejora en tus juegos preparados y varios arreglos en prueba.
+
+### Nuevo
+- **Guardar estados (experimental):** enciéndelo en la página del juego y úsalo desde el menú del juego. Hay cuatro lugares por juego y sirven también después de cerrar la app. Algunos juegos todavía no pueden, y la app dice por qué. Sigue guardando también dentro del juego. No está en las APK Mali y Legacy.
+- **Aviso de actualización rápida:** cuando la app mejora un juego que ya tenías preparado, Jugar te avisa desde cualquier sitio.
+- **AYN Thor, Mario Kart World (en prueba):** la pantalla inferior muestra el circuito, tu puesto, la vuelta, las monedas y los objetos.
+
+### Mejoras (en prueba)
+- **FIFA 23 y FIFA 18:** menos cierres repentinos.
+- **DREDGE** ya debería prepararse hasta el final.
+- **Splatoon 3** ya no debería cerrarse a los pocos minutos.
+- **Pikmin 3:** el cierre al empezar un vídeo.
+- **Zelda: Breath of the Wild 1.6.0:** menos pausas cortas en algunos teléfonos.
+- **Salir de un juego** ya no debería parecer un fallo, y el icono de la app te devuelve al juego que dejaste abierto.
+- **Archivos .nsz** que se paraban al instante ya deberían importarse.
+
+### Qué hacer al actualizar
+- Instala el APK encima de la versión que tienes. Tus juegos preparados y tus partidas se mantienen.
+- **Breath of the Wild 1.6.0, FIFA 23 y FIFA 18** piden una actualización rápida, sin rehacer los gráficos.
+
 ## 1.8.6 (2026-12-27)
 
 **Resumen:** una pantalla de inicio nueva con todas las consolas, y arreglos en prueba para Mortal Kombat 1, Civilization VI y Final Fantasy VIII.

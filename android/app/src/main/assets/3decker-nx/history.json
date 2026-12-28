@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "1.9.0",
-   "date": "-"
+   "date": "2026-12-27"
   },
   {
    "version": "1.8.6",
@@ -3015,7 +3015,7 @@
   {
    "id": "1.9.0-volver-con-el-icono",
    "version": "1.9.0",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -3032,7 +3032,7 @@
   {
    "id": "1.9.0-splatoon3-memoria",
    "version": "1.9.0",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100C2500FC20000"
    ],
@@ -3051,7 +3051,7 @@
   {
    "id": "1.9.0-salir-sensores",
    "version": "1.9.0",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -3068,7 +3068,7 @@
   {
    "id": "1.9.0-s2-mario-kart-mapa-carrera",
    "version": "1.9.0",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0400C3F00006E000"
    ],
@@ -3087,7 +3087,7 @@
   {
    "id": "1.9.0-preparar-sombreadores-memoria",
    "version": "1.9.0",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "*switch1"
    ],
@@ -3106,7 +3106,7 @@
   {
    "id": "1.9.0-pikmin3-video-memoria",
    "version": "1.9.0",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100F4C009322000"
    ],
@@ -3125,7 +3125,7 @@
   {
    "id": "1.9.0-mk1-dos-mandos",
    "version": "1.9.0",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01006560184E6000"
    ],
@@ -3144,7 +3144,7 @@
   {
    "id": "1.9.0-memoria-prometida",
    "version": "1.9.0",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100696014F4A000",
     "01001C700873E000",
@@ -3169,7 +3169,7 @@
   {
    "id": "1.9.0-importar-nsz-temporal",
    "version": "1.9.0",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -3186,7 +3186,7 @@
   {
    "id": "1.9.0-imagen-que-falta-al-jugar",
    "version": "1.9.0",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010060700AC50000",
     "010075D00E8BA000",
@@ -3207,7 +3207,7 @@
   {
    "id": "1.9.0-fifa-memoria",
    "version": "1.9.0",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01001C8016B4E000",
     "0100F7B002340000"
@@ -3227,7 +3227,7 @@
   {
    "id": "1.9.0-estados-guardados",
    "version": "1.9.0",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "*switch1"
    ],
@@ -3246,7 +3246,7 @@
   {
    "id": "1.9.0-dredge-preparar",
    "version": "1.9.0",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01008CD0172D6000"
    ],
@@ -3265,7 +3265,7 @@
   {
    "id": "1.9.0-dragons-dogma-preparar",
    "version": "1.9.0",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010032C00AC58000"
    ],
@@ -3284,7 +3284,7 @@
   {
    "id": "1.9.0-botw-pausas-160",
    "version": "1.9.0",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01007EF00011E000"
    ],
@@ -3303,7 +3303,7 @@
   {
    "id": "1.9.0-aviso-actualizar-juego",
    "version": "1.9.0",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",

@@ -4,6 +4,9 @@ On a Samsung Galaxy Z Fold 6 (Adreno 750, Snapdragon 8 Gen 3, Android 17), with 
 
 | Game | Console | Driver | What was tested | App |
 |---|---|---|---|---|
+| FIFA 23 Legacy Edition | Switch | Balemuni Apex v2 (Turnip) | Quick update in under a minute, graphics kept; menus and the first minutes of a match, 60 fps while playing, with a test build of 1.9.0 | 1.9.0 |
+| Princess Peach Showtime!, Super Mario Odyssey, Super Mario Bros. Wonder, Captain Toad: Treasure Tracker, Donkey Kong Country Returns HD, Mario Kart 8 Deluxe | Switch | as each game is set | A save state loaded after closing the game: the right picture, at full speed, with test builds of 1.9.0 | 1.9.0 |
+| Mario Kart World | Switch 2 | as the app picks | One race at 21 to 26 fps, no crash, with a test build of 1.9.0 | 1.9.0 |
 | The 21 Switch games on our phone | Switch | as each game is set | Opened one by one with a test build of 1.8.6: none closed, picture and speed as before | 1.8.6 |
 | Super Mario Maker 2, Mortal Kombat 1 (1.0.0) | Switch | as each game is set | A good picture at 60 fps (Mortal Kombat 1: 47 to 60) | 1.8.6 |
 | Super Mario Odyssey, Mario Kart World, Super Mario 64 DS | Switch, Switch 2, Nintendo DS | as the app picks | Open from the new Home | 1.8.6 |

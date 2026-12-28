@@ -3,16 +3,16 @@ id	console	name	works	problems	fails	stars	fps	last	gpus	devices	elsewhere_yes	e
 0100623017A58000	Switch 1	Alan Wake Remastered	1	0	0	5.0	30	1.8.4	Adreno 740	Xiaomi 23113RKC6G	0	0	0	0
 01006F8002326000	Switch 1	Animal Crossing: New Horizons	1	2	0	5.0	60	1.8.1	Adreno 830	ayn Odin3	0	0	0	0
 010044700DEB0001	Switch 1	Assassin's Creed: The Rebel Collection - Assassin's Creed Rogue	1	0	0	4.0	-	1.8.4	Adreno 825	Xiaomi 25053PC47G	0	0	0	0
-010044700DEB0000	Switch 1	Assassin’s Creed® The Rebel Collection	7	3	5	3.7	26	1.8.4	Adreno 618, Mali-G720 MC7, Mali-G615 MC2, Mali-G57, Adreno 640, Adreno 740	OPPO CPH2159, Xiaomi 2412DPC0AG, vivo I2505	0	0	0	0
+010044700DEB0000	Switch 1	Assassin’s Creed® The Rebel Collection	10	4	5	4.1	29	1.8.6	Adreno 740, Adreno 618, Adreno 735, Adreno 825, Mali-G720 MC7, Mali-G615 MC2, Mali-G57, Adreno 640	OPPO CPH2159, Xiaomi 24069PC21G, Xiaomi 25053PC47I	0	0	0	0
 0100F8D01A06E000	Switch 1	ASTLIBRA Revision	1	0	0	5.0	59	1.8.3	Adreno 740	AYN AYN Thor	0	0	0	0
 010038600B27E000	Switch 1	Bastion	1	0	0	5.0	60	1.8.0	Adreno 740	AYN AYN Thor	0	0	0	0
 0100E870163CA000	Switch 1	Batman: Arkham Asylum	1	0	0	4.0	22	1.8.3	Mali-G720 MC8	Xiaomi 2511FPC34G	0	0	0	0
-0100ACD0163D0000	Switch 1	Batman: Arkham Knight	2	0	2	5.0	30	1.8.4	Adreno 825, Adreno 735	Xiaomi 25053PC47G, Xiaomi 24069PC21I	0	0	0	0
+0100ACD0163D0000	Switch 1	Batman: Arkham Knight	2	0	3	5.0	30	1.8.4	Adreno 825, Adreno 735	Xiaomi 25053PC47G, Xiaomi 24069PC21I	0	0	0	0
 010076F0049A2000	Switch 1	Bayonetta	7	0	2	4.6	54	1.8.4	Adreno 650, Adreno 740, Adreno 730, Adreno 812, Adreno 825	Xiaomi 22021211RG, samsung SM-S918B, samsung SM-S908U1	0	0	0	0
 01007960049A0000	Switch 1	Bayonetta 2	1	0	0	5.0	42	1.5.1	Adreno 640	Xiaomi 21051182G	0	0	0	0
 01004A4010FEA000	Switch 1	Bayonetta 3	1	0	2	4.0	30	1.8.3	Mali-G720 MC8	Xiaomi 2511FPC34G	0	0	0	0
 0100CF5010FEC000	Switch 1	Bayonetta Origins: Cereza and the Lost Demon	2	1	0	4.5	29	1.7.0	Adreno 740	AYN AYN Thor	0	0	0	0
-01004BA017CD6000	Switch 1	Biomutant	8	2	2	3.8	44	1.8.4	Adreno 730, Adreno 720, Adreno 829, Adreno 650, Adreno 740, Adreno 830, Adreno 825	HONOR ALP-AN00, OPPO CPH2757, OnePlus CPH2769	0	0	0	0
+01004BA017CD6000	Switch 1	Biomutant	9	2	3	3.8	44	1.8.4	Adreno 840, Adreno 730, Adreno 720, Adreno 829, Adreno 650, Adreno 740, Adreno 830, Adreno 825	samsung SM-S948B, HONOR ALP-AN00, OPPO CPH2757	0	0	0	0
 0100D560102C8000	Switch 1	BioShock Infinite: The Complete Edition	2	0	0	5.0	40	1.8.5	Adreno 650, Adreno 740	motorola moto g(100), AYN AYN Thor	0	0	0	0
 0100698009C6E000	Switch 1	Blasphemous	2	0	0	4.5	58	1.7.1	Adreno 740	AYN AYN Thor, samsung SM-G781B	0	0	0	0
 0100BF500207C000	Switch 1	Bloodstained: Ritual of the Night	3	0	1	4.7	39	1.8.1	Adreno 740	vivo I2212, Moorechip Retroid Pocket 6	0	0	0	0
@@ -24,11 +24,12 @@ id	console	name	works	problems	fails	stars	fps	last	gpus	devices	elsewhere_yes	e
 01009720213B0000	Switch 1	CAPTAIN TSUBASA 2: WORLD FIGHTERS	2	4	3	2.0	36	1.8.2	Mali-G57 MC2, Adreno 825	TECNO TECNO LH8n, Xiaomi 25097RP43G	0	0	0	0
 0100BA4026E94000	Switch 1	Castlevania: Belmont's Curse	4	2	0	4.2	51	1.8.3	Adreno 830, Adreno 740	AYN AYN Thor, samsung SM-S938N, LENOVO TB322FC	0	0	0	0
 01002B30028F6000	Switch 1	Celeste	1	1	0	5.0	59	1.7.1	Adreno 740	AYN AYN Thor	0	0	0	0
+0100C510166F0000	Switch 1	Chained Echoes	1	0	0	4.0	58	1.8.4	Mali-G57 MC2	INFINIX Infinix X6881	0	0	0	0
 0100CF401A98E000	Switch 1	Contra: Operation Galuga	2	0	0	3.0	45	1.8.3	Adreno 840, Adreno 740	samsung SM-F971B, AYN AYN Thor	0	0	0	0
 010073401175E000	Switch 1	Crash Bandicoot 4: It's About Time	3	2	1	3.3	31	1.8.2	Mali-G615 MC6, Adreno 830	INFINIX Infinix X6873, samsung SM-S938B	0	0	0	0
 0100D1B006744000	Switch 1	Crash Bandicoot N. Sane Trilogy	5	0	0	4.6	37	1.8.3	Adreno 812, Adreno 750, Adreno 730, Adreno 830, Adreno 710	Xiaomi 2609FRA74G, asus ASUS_AI2401_D, Xiaomi 22081212UG	0	0	0	0
-0100F9F00C696000	Switch 1	Crash Team Racing Nitro-Fueled	14	3	6	4.6	46	1.8.4	Adreno 850, Adreno 730, Adreno 640, Mali-G615 MC6, Mali-G615 MC2, Adreno 650, Mali-G610 MC6, Adreno 830, Adreno 22	nubia NX819J, Xiaomi 22081212UG, Xiaomi 21051182G	0	0	0	0
-01004BC0166CC000	Switch 1	CRISIS CORE –FINAL FANTASY VII– REUNION	2	0	0	5.0	59	1.8.3	Adreno 830, Adreno 840	LENOVO TB322FC, Xiaomi 25102PCBEG	0	0	0	0
+0100F9F00C696000	Switch 1	Crash Team Racing Nitro-Fueled	15	3	6	4.7	46	1.8.6	Adreno 850, Adreno 650, Adreno 730, Adreno 640, Mali-G615 MC6, Mali-G615 MC2, Mali-G610 MC6, Adreno 830, Adreno 22	nubia NX819J, Xiaomi 22081212UG, Xiaomi 21051182G	0	0	0	0
+01004BC0166CC000	Switch 1	CRISIS CORE –FINAL FANTASY VII– REUNION	3	0	0	4.7	51	1.8.5	Adreno 730, Adreno 830, Adreno 840	samsung SM-S908U1, LENOVO TB322FC, Xiaomi 25102PCBEG	0	0	0	0
 01002E7016C46000	Switch 1	Cult of the Lamb	2	0	0	4.0	55	1.8.5	Adreno 740, Adreno 650	samsung SM-S918B, samsung SM-G781B	0	0	0	0
 0100A5C00D162000	Switch 1	Cuphead	6	0	1	4.0	59	1.8.3	Adreno 740, Adreno 830	samsung SM-S918B, AYN AYN Thor, AYN Odin2 Portal	0	0	0	0
 0100B6400CA56000	Switch 1	DAEMON X MACHINA	1	0	0	5.0	59	1.8.3	Adreno 830	ayn Odin3	0	0	0	0
@@ -36,30 +37,30 @@ id	console	name	works	problems	fails	stars	fps	last	gpus	devices	elsewhere_yes	e
 010097F018538000	Switch 1	DAVE THE DIVER	2	0	1	5.0	58	1.7.4	Adreno 830, Adreno 740	Xiaomi 2510DPC44G, AYN AYN Thor	0	0	0	0
 0100646009FBE000	Switch 1	Dead Cells	1	0	0	5.0	60	1.7.2	Adreno 830	LENOVO TB322FC	0	0	0	0
 0100309016E7A000	Switch 1	Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles	14	8	25	4.1	34	1.8.3	Adreno 740, Mali-G615 MC6, Adreno 825, Mali-G1-Ultra MC12, Adreno 840, Mali-G615 MC2, Mali-G715, Adreno 642L	INFINIX Infinix X6873, Xiaomi 25053PC47G, Xiaomi 2602EPTC0G	0	0	0	0
-0100AD80208A8000	Switch 1	Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2	22	3	8	4.5	28	1.8.4	Mali-G615 MC6, Adreno 735, Mali-G1-Ultra MC12, Adreno 810, Adreno 830, Adreno 750, Adreno 722, Adreno 650, Adreno 840, Adreno 710	Xiaomi 24069PC21I, INFINIX Infinix X6873, vivo I2407	0	0	0	0
-01007B600D5BC000	Switch 1	Devil May Cry 3 Special Edition	5	0	3	4.2	56	1.8.3	Adreno 740, Adreno 840, Mali-G615 MC6, Adreno 644	AYN AYN Thor, LENOVO TB323FU, Xiaomi 2311DRK48G	0	0	0	0
+0100AD80208A8000	Switch 1	Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2	22	4	8	4.5	28	1.8.4	Mali-G615 MC6, Adreno 735, Mali-G1-Ultra MC12, Adreno 810, Adreno 830, Adreno 750, Adreno 722, Adreno 650, Adreno 840, Adreno 710	Xiaomi 24069PC21I, INFINIX Infinix X6873, vivo I2407	0	0	0	0
+01007B600D5BC000	Switch 1	Devil May Cry 3 Special Edition	6	0	3	4.3	57	1.8.6	Adreno 740, Adreno 732, Adreno 840, Mali-G615 MC6, Adreno 644	AYN AYN Thor, OnePlus CPH2661, LENOVO TB323FU	0	0	0	0
 0100726014352000	Switch 1	Diablo II: Resurrected	1	3	2	3.0	33	1.7.1	-	samsung SM-G781B	0	0	0	0
 01001B300B9BE000	Switch 1	Diablo III: Eternal Collection	4	0	1	4.8	53	1.8.3	Adreno 825, Adreno 830, Adreno 840	Xiaomi 25053PC47G, LENOVO TB322FC, LENOVO TB323FU	0	0	0	0
 010062E01FE0C000	Switch 1	Digimon Story Time Stranger	3	3	3	4.0	21	1.8.3	Mali-G57 MC2, Mali-G720 MC8, Adreno 650	Xiaomi 2510DRA23E, Xiaomi 2511FPC34G, motorola moto g(100)	0	0	0	0
-0100D39012C1A000	Switch 1	Disney Dreamlight Valley	1	0	1	3.0	31	1.8.4	Adreno 730	motorola motorola edge 30 pro	0	0	0	0
+0100D39012C1A000	Switch 1	Disney Dreamlight Valley	2	1	1	3.5	29	1.8.6	Adreno 730	motorola motorola edge 30 pro	0	0	0	0
 01008BA02525A000	Switch 1	Dispatch	1	0	0	5.0	53	1.7.0	Adreno 740	AYN AYN Thor	0	0	0	0
-040074A01BF12000	Switch 2	Donkey Kong Bananza	1	1	1	3.0	-	1.8.4	-	samsung SM-F946B	0	0	0	0
+040074A01BF12000	Switch 2	Donkey Kong Bananza	1	1	3	3.0	-	1.8.4	-	samsung SM-F946B	0	0	0	0
 01009D901BC56000	Switch 1	Donkey Kong Country Returns HD	2	0	1	4.5	59	1.8.4	Adreno 710, Adreno 650	Xiaomi 2312DRA50G, MANGMI AIR Y Pro	0	0	0	0
 0100C1F0051B6000	Switch 1	Donkey Kong Country: Tropical Freeze	1	2	0	5.0	59	1.6.0	Adreno 740	AYN AYN Thor	0	0	0	0
 0100A250097F0000	Switch 1	DRAGON BALL FighterZ	5	2	1	5.0	58	1.8.3	Adreno 840, Adreno 740, Adreno 825, Adreno 829, Adreno 660	OnePlus CPH2747, samsung SM-S918B, Xiaomi 25053PC47G	0	0	0	0
-010051C0134F8000	Switch 1	DRAGON BALL Z: KAKAROT + A NEW POWER AWAKENS SET	2	4	0	4.0	19	1.8.0	Mali-G720 MC8, Mali-G68	Xiaomi 2511FPC34G, samsung SM-A356E	0	0	0	0
-010035F022078000	Switch 1	DRAGON BALL: Sparking! ZERO	29	14	15	4.3	39	1.8.4	Adreno 740, Adreno 750, Mali-G68, Adreno 650, Adreno 825, Adreno 830, Adreno 619, Adreno 850, Mali-G720 MC7, Mali-G1-Ultra MC12, Mali-G610 MC6, Adreno 840	samsung SM-A356E, HONOR DNP-NX9, Xiaomi 25053PC47G	1	0	0	0
+010051C0134F8000	Switch 1	DRAGON BALL Z: KAKAROT + A NEW POWER AWAKENS SET	3	4	0	4.3	23	1.8.1	Mali-G720 MC7, Mali-G720 MC8, Mali-G68	Xiaomi 2412DPC0AG, Xiaomi 2511FPC34G, samsung SM-A356E	0	0	0	0
+010035F022078000	Switch 1	DRAGON BALL: Sparking! ZERO	30	15	17	4.2	38	1.8.5	Adreno 740, Adreno 750, Mali-G68, Adreno 650, Adreno 825, Adreno 830, Adreno 619, Adreno 850, Adreno 618, Mali-G720 MC7, Mali-G1-Ultra MC12, Mali-G610 MC6	samsung SM-A356E, HONOR DNP-NX9, Xiaomi 25053PC47G	1	0	0	0
 0100D7C01F254000	Switch 1	DRAGON QUEST I & II HD-2D Remake	1	1	0	4.0	58	1.7.0	Adreno 740	AYN AYN Thor	0	0	0	0
 01000F1021FB0000	Switch 1	DRAGON QUEST MONSTERS: The Withered World	7	0	2	5.0	50	1.8.3	Adreno 740, Adreno 830	AYN AYN Thor, nubia NX789J	0	0	0	0
 01006C300E9F0000	Switch 1	DRAGON QUEST XI S: Echoes of an Elusive Age – Definitive Edition	5	0	0	4.8	61	1.8.4	Adreno 830, Adreno 840, Adreno 740, Adreno 750	samsung SM-S938N, ayn Odin3, OnePlus OPD2514	0	0	0	0
 01000B202041A000	Switch 1	Dreadout	2	1	4	4.5	30	1.8.3	Adreno 825, Adreno 732	vivo I2405, Xiaomi 25099RP08G	0	0	0	0
-0100C49025D3E000	Switch 1	EA SPORTS FC 27	20	15	9	3.9	43	1.8.5	Adreno 830, Adreno 730, Adreno 725, Adreno 740, Adreno 750, Mali-G720 MC7, Adreno 642L, Xclipse 940, Adreno 732, Mali-G925-Immortalis MC11, Adreno 840, Adreno 850	realme RMX5011, Xiaomi 23049PCD8G, AYN AYN Thor	0	0	0	0
+0100C49025D3E000	Switch 1	EA SPORTS FC 27	21	16	10	3.9	43	1.8.6	Adreno 830, Adreno 730, Adreno 725, Adreno 740, Adreno 750, Mali-G720 MC7, Adreno 642L, Xclipse 940, Adreno 732, Mali-G925-Immortalis MC11, Adreno 840, Adreno 850	realme RMX5011, Xiaomi 23049PCD8G, AYN AYN Thor	0	0	0	0
 0100CCF012E9A000	Switch 1	ENDER LILIES: Quietus of the Knights	2	0	0	3.5	38	1.8.3	Mali-G68 MC4, Adreno 650	INFINIX Infinix X6815D, samsung SM-N981U1	0	0	0	0
 0100755017EE0000	Switch 1	FANTASY LIFE i: The Girl Who Steals Time	1	2	1	3.0	46	1.7.2	Adreno 740	AYN AYN Thor	0	0	0	0
 040041E0212AE000	Switch 2	Fast Fusion	1	3	3	3.0	-	1.7.3	-	Xiaomi 2412DPC0AG	1	0	0	1
 01008D900B984000	Switch 1	FEZ	1	0	0	5.0	-	1.7.4	-	AYN AYN Thor	0	0	0	0
 0100F7B002340000	Switch 1	FIFA 18	3	5	3	3.7	50	1.8.4	Adreno 710, Adreno 650, Adreno 735	Xiaomi 2312DRA50G, MANGMI Pocket Max, vivo I2221	0	0	0	0
-01001C8016B4E000	Switch 1	FIFA 23 Legacy Edition	20	18	29	4.0	48	1.8.4	Adreno 750, Adreno 710, Adreno 650, Adreno 644, Adreno 720, Adreno 618, Mali-G57 MC2, Xclipse 530, Adreno 619, Adreno 730, Mali-G720 MC7, Adreno 825	LENOVO TB710FU, motorola motorola edge 50, samsung SM-F956U	0	0	0	0
+01001C8016B4E000	Switch 1	FIFA 23 Legacy Edition	22	20	36	4.0	48	1.8.6	Adreno 750, Adreno 710, Adreno 650, Adreno 644, Adreno 642L, Adreno 640, Adreno 720, Adreno 618, Mali-G57 MC2, Xclipse 530, Adreno 619, Adreno 730	LENOVO TB710FU, motorola motorola edge 50, samsung SM-F956U	0	0	0	0
 0100606026F12000	Switch 1	FINAL FANTASY RESONANCE	10	3	5	4.4	49	1.8.3	Adreno 740, Adreno 735, Adreno 830, Adreno 640	AYN AYN Thor, Xiaomi 24069PC21G, samsung SM-S936B	0	0	0	0
 010038B015560000	Switch 1	FINAL FANTASY TACTICS - The Ivalice Chronicles	3	0	0	5.0	59	1.8.4	Xclipse 530, Adreno 740, Adreno 830	samsung SM-A556E, AYN AYN Thor, LENOVO TB322FC	0	0	0	0
 0100AA201415C000	Switch 1	FINAL FANTASY V	2	0	0	5.0	60	1.8.3	Adreno 740	AYN AYN Thor	0	0	0	0
@@ -80,11 +81,11 @@ id	console	name	works	problems	fails	stars	fps	last	gpus	devices	elsewhere_yes	e
 0100B36008F90000	Switch 1	INAZUMA ELEVEN: Victory Road	5	7	1	4.0	47	1.8.4	Adreno 829, Adreno 720, Mali-G615 MC6	vivo I2508, HONOR ELI-NX9, INFINIX Infinix X6873	0	1	0	0
 0100D2D009028000	Switch 1	INSIDE	1	0	0	4.0	30	1.8.4	Adreno 710	Xiaomi 2312DRA50G	0	0	0	0
 010092A0172E4000	Switch 1	It Takes Two	9	4	10	4.3	40	1.8.3	Adreno 740, Adreno 830, Mali-G57 MC2, Adreno 610, Adreno 825, Adreno 840	vivo V2338A, samsung SM-S918B, LENOVO TB322FC	0	0	0	0
-0100183010F12000	Switch 1	JUMP FORCE - Deluxe Edition	11	14	7	3.5	27	1.8.4	Adreno 750, Xclipse 940, Adreno 732, Mali-G57 MC2, Adreno 740, Adreno 810, Adreno 710, Mali-G615 MC6, Adreno 735, Adreno 825	HONOR BVL-N49, samsung SM-S721B, realme RMX3850	0	0	0	0
+0100183010F12000	Switch 1	JUMP FORCE - Deluxe Edition	11	14	8	3.5	27	1.8.4	Adreno 750, Xclipse 940, Adreno 732, Mali-G57 MC2, Adreno 740, Adreno 810, Adreno 710, Mali-G615 MC6, Adreno 735, Adreno 825	HONOR BVL-N49, samsung SM-S721B, realme RMX3850	0	0	0	0
 010090C022978004	Switch 1	Kingdom Hearts Birth by Sleep Final Mix	1	0	0	4.0	56	1.8.0	Adreno 740	AYN AYN Thor	0	0	0	0
 010090C022978001	Switch 1	Kingdom Hearts Final Mix	2	0	0	5.0	43	1.7.4	Adreno 740, Adreno 750	AYN AYN Thor, samsung SM-F956U	0	0	0	0
 010090C022978003	Switch 1	Kingdom Hearts II Final Mix	1	0	0	5.0	59	1.7.0	Adreno 750	samsung SM-F956U	0	0	0	0
-01004D300C5AE000	Switch 1	Kirby and the Forgotten Land	15	0	7	4.3	42	1.8.4	Adreno 740, Adreno 710, Mali-G925-Immortalis MC12, Adreno 840, Adreno 810, Xclipse 940, Adreno 720, Adreno 825, Mali-G720 MC7, Adreno 850	AYN AYN Thor, HONOR ALI-NX3, OPPO CPH2659	0	0	0	0
+01004D300C5AE000	Switch 1	Kirby and the Forgotten Land	16	0	7	4.3	41	1.8.4	Adreno 710, Adreno 740, Mali-G925-Immortalis MC12, Adreno 840, Adreno 810, Xclipse 940, Adreno 720, Adreno 825, Mali-G720 MC7, Adreno 850	HONOR ALI-NX3, AYN AYN Thor, OPPO CPH2659	0	0	0	0
 01006B601380E000	Switch 1	Kirby's Return to Dream Land Deluxe	2	0	0	5.0	21	1.6.0	Mali-G68	samsung SM-A356E	0	0	0	0
 0100830004FB6000	Switch 1	L.A. Noire	1	0	4	4.0	30	1.8.0	Adreno 740	AYN AYN Thor	0	0	0	0
 0100B12017F0A000	Switch 1	LEGO Bricktales	1	0	0	5.0	56	1.6.0	Adreno 740	AYN AYN Thor	0	0	0	0
@@ -94,43 +95,43 @@ id	console	name	works	problems	fails	stars	fps	last	gpus	devices	elsewhere_yes	e
 010066101A55A000	Switch 1	Little Nightmares III	2	1	4	2.5	38	1.8.3	Adreno 619, Adreno 730	motorola moto g45 5G, Xiaomi 23013PC75G	0	0	0	0
 0100CF801776C000	Switch 1	Live A Live	3	0	0	5.0	59	1.8.1	Adreno 740	AYN AYN Thor	0	0	0	0
 0100DD301A686000	Switch 1	LOLLIPOP CHAINSAW RePOP	1	0	2	4.0	30	1.8.3	-	Moorechip Retroid Pocket Nova	0	0	0	0
-010048701995E000	Switch 1	Luigi's Mansion 2 HD	10	1	19	4.5	55	1.8.4	Adreno 740, Adreno 750, Mali-G57 MC2, Adreno 830	AYN Odin2 Portal, Moorechip Retroid Pocket 6, AYANEO Pocket FIT	0	0	0	0
+010048701995E000	Switch 1	Luigi's Mansion 2 HD	10	2	19	4.5	55	1.8.4	Adreno 740, Adreno 750, Mali-G57 MC2, Adreno 830	AYN Odin2 Portal, Moorechip Retroid Pocket 6, AYANEO Pocket FIT	0	0	0	0
 0100DCA0064A6000	Switch 1	Luigi's Mansion 3	3	3	5	5.0	30	1.8.3	Adreno 740, Adreno 830	AYN AYN Thor, ayn Odin3	0	0	0	0
 01006D0017F7A000	Switch 1	Mario & Luigi: Brothership	3	1	0	4.3	42	1.8.3	Adreno 825, Adreno 740, Adreno 810	OnePlus CPH2795, AYN AYN Thor, Xiaomi 2510EPC8BG	0	0	0	0
 010067300059A000	Switch 1	Mario + Rabbids Kingdom Battle	3	2	1	4.7	40	1.8.2	Adreno 735	Xiaomi 24069PC21G	0	0	0	0
 0100317013770000	Switch 1	Mario + Rabbids® Sparks of Hope	1	1	1	5.0	24	1.8.4	Mali-G615 MC6	Xiaomi 2311DRK48G	0	0	0	0
-0100152000022000	Switch 1	Mario Kart 8 Deluxe	43	11	13	4.6	57	1.8.5	Adreno 740, Adreno 750, Adreno 730, Adreno 830, Adreno 660, Adreno 825, Mali-G720 MC7, Adreno 840, Adreno 735, Adreno 650, Mali-G720 MC8, Adreno 618	AYN AYN Thor, Xiaomi 2412DPC0AG, samsung SM-S938B	0	0	0	0
-0400C3F00006E000	Switch 2	Mario Kart World	1	3	4	5.0	-	1.8.4	-	samsung SM-F946B	0	0	0	2
-01006FE013472000	Switch 1	Mario Party Superstars	4	0	1	4.0	52	1.8.3	Adreno 750, Adreno 830, Adreno 740, Adreno 650	samsung SM-S928B, Xiaomi 24129PN74G, AYN AYN Thor	0	0	0	0
-010019401051C000	Switch 1	Mario Strikers: Battle League	17	3	1	4.6	46	1.8.4	Adreno 750, Adreno 735, Adreno 730, Adreno 825, Adreno 830, Adreno 840, Adreno 732, Adreno 710	Xiaomi 24069PC21G, Xiaomi 25053PC47G, samsung SM-S928B	0	0	0	0
+0100152000022000	Switch 1	Mario Kart 8 Deluxe	43	12	14	4.6	57	1.8.5	Adreno 740, Adreno 750, Adreno 730, Adreno 830, Adreno 660, Adreno 825, Mali-G720 MC7, Adreno 840, Adreno 735, Adreno 650, Mali-G720 MC8, Adreno 618	AYN AYN Thor, Xiaomi 2412DPC0AG, samsung SM-S938B	1	0	0	0
+0400C3F00006E000	Switch 2	Mario Kart World	1	3	5	5.0	-	1.8.4	-	samsung SM-F946B	0	0	0	2
+01006FE013472000	Switch 1	Mario Party Superstars	4	1	2	4.0	52	1.8.3	Adreno 750, Adreno 830, Adreno 740, Adreno 650	samsung SM-S928B, Xiaomi 24129PN74G, AYN AYN Thor	0	0	0	0
+010019401051C000	Switch 1	Mario Strikers: Battle League	20	3	1	4.6	46	1.8.6	Adreno 730, Adreno 830, Adreno 750, Adreno 735, Adreno 825, Adreno 840, Adreno 732, Adreno 710	Xiaomi 24069PC21G, samsung SCG13, Xiaomi 25053PC47G	0	0	0	0
 0100BDE00862A000	Switch 1	Mario Tennis Aces	4	0	0	5.0	58	1.8.4	Adreno 740, Adreno 750	samsung SM-S928U, nubia NX729J, AYN AYN Thor	0	0	0	0
 0100B99019412000	Switch 1	Mario vs. Donkey Kong	1	3	0	5.0	60	1.8.3	Adreno 840	Xiaomi M098FE	0	0	0	0
-010059D020C26000	Switch 1	MARVEL Cosmic Invasion	2	0	0	5.0	60	1.8.5	Adreno 740	AYN AYN Thor	0	0	0	0
+010059D020C26000	Switch 1	MARVEL Cosmic Invasion	3	0	0	5.0	60	1.8.6	Adreno 740, Adreno 750	AYN AYN Thor, samsung SM-S928U	0	0	0	0
 010060700AC50000	Switch 1	Marvel Ultimate Alliance 3: The Black Order	4	6	6	2.0	51	1.8.5	Adreno 650, Adreno 740, Adreno 825, Adreno 829	Xiaomi 22021211RG, samsung SM-S911U, Xiaomi 25053PC47G	0	0	0	0
 0100B0C0086B0000	Switch 1	Mega Man 11	3	0	1	5.0	60	1.7.3	Adreno 830, Adreno 740	samsung SM-S938B, AYN AYN Thor	0	0	0	0
 0100D4900E82C000	Switch 1	Metro 2033 Redux	2	2	1	3.5	30	1.7.4	Xclipse 550, Adreno 650	samsung SM-A576B, samsung SM-G781B	0	0	0	0
 010093801237C000	Switch 1	Metroid Dread	1	0	0	5.0	34	1.8.3	Mali-G57 MC2	Xiaomi 25100RA69G	0	0	0	0
-010019A01E2F2000	Switch 1	Metroid Prime 4: Beyond	7	2	6	4.7	59	1.8.4	Adreno 740, Adreno 750, Adreno 830, Adreno 650, Xclipse 960	AYN AYN Thor, nubia NT01, LENOVO TB322FC	0	0	0	0
+010019A01E2F2000	Switch 1	Metroid Prime 4: Beyond	8	2	6	4.8	59	1.8.5	Adreno 830, Adreno 740, Adreno 750, Adreno 650, Xclipse 960	AYN AYN Thor, ayn Odin3 Portal, nubia NT01	0	0	0	0
 010012101468C000	Switch 1	Metroid Prime Remastered	2	1	0	4.5	55	1.8.3	Adreno 810	HONOR MTN-NX3, Xiaomi 2510EPC8BG	0	0	0	0
 0100DCD01F306000	Switch 1	Mina the Hollower	1	0	0	5.0	60	1.7.0	Mali-G1-Ultra MC12	OPPO CPH2791	0	0	0	0
-01006C100EC08000	Switch 1	Minecraft Dungeons	2	0	0	5.0	56	1.8.3	Adreno 830, Adreno 740	Xiaomi 24129PN74G, AYN AYN Thor	0	0	0	0
-0100A7C01B792000	Switch 1	Minecraft Dungeons II	4	2	1	4.5	59	1.8.3	Adreno 830, Adreno 740	samsung SM-S938U, AYN AYN Thor	0	0	0	0
+01006C100EC08000	Switch 1	Minecraft Dungeons	5	0	0	5.0	46	1.8.6	Adreno 830, Mali-G720 MC8, Adreno 740	Xiaomi 24129PN74G, Xiaomi 2511FPC34G, AYN AYN Thor	0	0	0	0
+0100A7C01B792000	Switch 1	Minecraft Dungeons II	4	3	1	4.5	59	1.8.3	Adreno 830, Adreno 740	samsung SM-S938U, AYN AYN Thor	0	0	0	0
 0100B04011742000	Switch 1	Monster Hunter Rise	2	0	5	3.5	41	1.8.4	Adreno 825	Xiaomi 25053RT47C, Xiaomi 25097RP43G	0	0	0	0
-0100E21011446000	Switch 1	Monster Hunter Stories 2: Wings of Ruin	1	0	1	5.0	29	1.8.3	Mali-G720 MC8	Xiaomi 2511FPC34G	0	0	0	0
-01006560184E6000	Switch 1	Mortal Kombat 1	9	24	10	3.0	44	1.8.4	Adreno 830, Adreno 825, Adreno 740	samsung SM-S938B, vivo I2405, AYN AYN Thor	0	0	0	0
-0100F2200C984000	Switch 1	Mortal Kombat 11	39	38	23	4.2	39	1.8.5	Adreno 830, Adreno 730, Adreno 735, Mali-G615 MC6, Adreno 750, Adreno 740, Adreno 650, Xclipse 540, Mali-G720-Immortalis MC12, Mali-G615 MC2, Adreno 825, Adreno 642L	samsung SM-S938B, INFINIX Infinix X6873, Xiaomi 24069PC21I	0	0	0	0
-01006C7021024000	Switch 1	MotoGP 25	4	4	3	2.8	28	1.8.1	Adreno 640, Mali-G720 MC7, Adreno 619, Adreno 840	Xiaomi M2102J20SG, Xiaomi 2412DPC0AG, vivo I2216	0	0	0	0
+0100E21011446000	Switch 1	Monster Hunter Stories 2: Wings of Ruin	3	0	1	5.0	29	1.8.6	Mali-G720 MC8	Xiaomi 2511FPC34G	0	0	0	0
+01006560184E6000	Switch 1	Mortal Kombat 1	12	31	11	3.1	45	1.8.6	Adreno 830, Adreno 825, Adreno 740, Mali-G610 MC6	samsung SM-S938B, vivo I2405, AYN AYN Thor	0	0	0	0
+0100F2200C984000	Switch 1	Mortal Kombat 11	44	40	28	4.2	38	1.8.6	Adreno 830, Adreno 730, Adreno 735, Mali-G615 MC6, Adreno 750, Xclipse 540, Adreno 740, Adreno 650, Mali-G68, Mali-G720-Immortalis MC12, Mali-G615 MC2, Adreno 825	samsung SM-S938B, INFINIX Infinix X6873, Xiaomi 24069PC21I	0	0	0	0
+01006C7021024000	Switch 1	MotoGP 25	4	4	4	2.8	28	1.8.1	Adreno 640, Mali-G720 MC7, Adreno 619, Adreno 840	Xiaomi M2102J20SG, Xiaomi 2412DPC0AG, vivo I2216	0	0	0	0
 0100CBF022E18000	Switch 1	NBA 2K26	2	0	1	5.0	57	1.8.3	Adreno 830	LENOVO TB322FC, ayn Odin3	0	0	0	0
 010029B0118E8000	Switch 1	Need For Speed™ Hot Pursuit Remastered	6	0	0	5.0	54	1.8.4	Adreno 830, Adreno 732, Adreno 829, Adreno 740	Xiaomi 25099RP08G, LENOVO TB322FC, motorola XT2611-1	0	0	0	0
 010043B013C5C000	Switch 1	NEO: The World Ends with You	1	0	0	4.0	56	1.8.2	Adreno 740	Moorechip Retroid Pocket 6	0	0	0	0
-0100EA80032EA000	Switch 1	New Super Mario Bros. U Deluxe	71	7	16	4.6	58	1.8.4	Adreno 740, Adreno 830, Adreno 825, Adreno 840, Adreno 750, Adreno 812, Mali-G925-Immortalis MC11, Adreno 730, Adreno 810, Mali-G715, Adreno 618, Adreno 613	AYN AYN Thor, samsung SM-S918B, ayn Odin3	0	0	0	0
+0100EA80032EA000	Switch 1	New Super Mario Bros. U Deluxe	73	7	16	4.6	58	1.8.6	Adreno 740, Adreno 830, Adreno 825, Adreno 840, Adreno 750, Adreno 812, Adreno 710, Mali-G925-Immortalis MC11, Adreno 730, Adreno 810, Mali-G715, Adreno 618	AYN AYN Thor, samsung SM-S918B, ayn Odin3	0	0	0	0
 010056B015FE8000	Switch 1	NieR:Automata The End of YoRHa Edition	1	1	0	5.0	60	1.8.0	Adreno 830	LENOVO TB322FC	0	0	0	0
 0100B8E016F76000	Switch 1	NieR:Automata The End of YoRHa Edition	3	2	0	4.3	36	1.8.0	Adreno 650, Adreno 830	samsung SM-N986N, LENOVO TB322FC	0	0	0	0
 0100D810170D0000	Switch 1	Nine Sols	6	0	1	4.7	59	1.8.4	Adreno 740, Adreno 750, Mali-G720-Immortalis MC12, Adreno 830	AYN AYN Thor, AYANEO Pocket FIT, Xiaomi 2407FPN8EG	0	0	0	0
 01002AF014F4C000	Switch 1	NINJA GAIDEN 3: Razor's Edge	5	0	0	5.0	55	1.8.3	Adreno 650, Adreno 840, Adreno 740	motorola moto g(100), nubia NX809J, Moorechip Retroid Pocket 6	0	0	0	0
 0100781020710000	Switch 1	NINJA GAIDEN: Ragebound	1	0	0	5.0	60	1.8.2	Adreno 640	Xiaomi 21051182G	0	0	0	0
 0100C9A00ECE6000	Switch 1	Nintendo 64 – Nintendo Switch Online	2	0	0	5.0	90	1.5.3	Adreno 750	samsung SM-F956U	0	0	0	0
-01007C600EB42000	Switch 1	No More Heroes 3	2	0	0	4.0	37	1.7.1	Adreno 740	Moorechip Retroid Pocket 6	0	0	0	0
+01007C600EB42000	Switch 1	No More Heroes 3	3	0	0	4.3	65	1.8.5	Adreno 740, Adreno 830	Moorechip Retroid Pocket 6, LENOVO TB322FC	0	0	0	0
 010057D006492000	Switch 1	OCTOPATH TRAVELER	1	0	0	4.0	29	1.8.4	Mali-G615 MC6	Xiaomi 2311DRK48G	0	0	0	0
 01005270232F2000	Switch 1	OCTOPATH TRAVELER 0	1	0	0	5.0	30	1.8.4	Adreno 750	LENOVO TB321FU	0	0	0	0
 0100A3501946E000	Switch 1	OCTOPATH TRAVELER II	5	1	0	4.2	50	1.8.3	Adreno 725, Adreno 830, Mali-G720 MC7, Adreno 750	Xiaomi 23049PCD8G, samsung SM-S938N, Xiaomi 2412DPC0AG	0	0	0	0
@@ -141,10 +142,10 @@ id	console	name	works	problems	fails	stars	fps	last	gpus	devices	elsewhere_yes	e
 01006FD0080B2000	Switch 1	Overcooked! 2	1	0	0	5.0	35	1.7.4	Adreno 619	motorola motorola one 5G ace	0	0	0	0
 01009B900401E000	Switch 1	Overcooked! Special Edition	1	0	0	5.0	60	1.8.2	Adreno 740	samsung SM-S918B	0	0	0	0
 0100A3900C3E2000	Switch 1	Paper Mario: The Origami King	1	0	0	3.0	19	1.7.3	Mali-G710 MC10	OnePlus CPH2493	0	0	0	0
-0100ECD018EBE000	Switch 1	Paper Mario: The Thousand-Year Door	1	1	0	5.0	30	1.5.5	Adreno 750	samsung SM-F956U1	0	0	0	0
+0100ECD018EBE000	Switch 1	Paper Mario: The Thousand-Year Door	1	1	1	5.0	30	1.5.5	Adreno 750	samsung SM-F956U1	0	0	0	0
 0100273018D70000	Switch 1	PAW Patrol World	1	0	0	5.0	23	1.8.3	Adreno 650	Xiaomi 23043RP34G	0	0	0	0
 010062B01525C000	Switch 1	Persona 4 Golden	3	0	0	5.0	60	1.8.3	Adreno 830, Adreno 735	samsung SM-S938N, Xiaomi 24069PC21G	0	0	0	0
-01005CA01580E000	Switch 1	Persona 5 Royal	6	0	0	4.5	47	1.8.4	Adreno 740, Mali-G720 MC8, Adreno 829	Xiaomi 2511FPC34G, AYN AYN Thor, vivo I2508	0	0	0	0
+01005CA01580E000	Switch 1	Persona 5 Royal	7	0	0	4.6	45	1.8.6	Mali-G720 MC8, Adreno 740, Adreno 829	Xiaomi 2511FPC34G, AYN AYN Thor, vivo I2508	0	0	0	0
 01004B10157F2000	Switch 1	Persona 5 Royal (Asia)	2	0	0	5.0	45	1.8.0	Adreno 830	samsung SM-S931N, samsung SM-S938N	0	0	0	0
 0100F4C009322000	Switch 1	Pikmin 3 Deluxe	5	0	9	5.0	30	1.8.3	Adreno 735, Adreno 750, Adreno 740	HONOR ELP-NX9, LENOVO TB321FU, AYN AYN Thor	0	0	0	0
 0100B7C00933A000	Switch 1	Pikmin 4	4	0	0	4.2	30	1.8.3	Adreno 732, Adreno 740	realme RMX3853, AYN AYN Thor	0	0	0	0
@@ -153,25 +154,25 @@ id	console	name	works	problems	fails	stars	fps	last	gpus	devices	elsewhere_yes	e
 01008C50239BE000	Switch 1	Plants vs. Zombies: Replanted for Nintendo Switch™	3	0	0	4.7	60	1.8.3	Mali-G615 MC2, Xclipse 550, Adreno 740	samsung SM-X230, samsung SM-A576B, AYN AYN Thor	0	0	0	0
 0100000011D90000	Switch 1	Pokémon Brilliant Diamond	2	0	0	4.5	60	1.8.3	Adreno 740	AYN AYN Thor	0	0	0	0
 01001F5010DFA000	Switch 1	Pokémon Legends: Arceus	5	5	3	4.2	40	1.8.4	Adreno 825, Adreno 829, Mali-G925-Immortalis MC12, Mali-G720 MC8, Adreno 750	Xiaomi 25097RP43G, motorola XT2611-1, vivo V2413	0	0	0	0
-0100F43008C44000	Switch 1	Pokémon Legends: Z-A	9	2	7	4.8	30	1.8.4	Adreno 740, Adreno 830, Adreno 720, Adreno 710, Adreno 825	AYN AYN Thor, motorola motorola edge 50 pro, samsung SM-S938U1	0	0	0	0
+0100F43008C44000	Switch 1	Pokémon Legends: Z-A	10	2	7	4.8	30	1.8.5	Adreno 740, Adreno 830, Adreno 840, Adreno 720, Adreno 710, Adreno 825	AYN AYN Thor, Xiaomi 2607APCA5G, motorola motorola edge 50 pro	0	0	0	0
 01003D200BAA2000	Switch 1	Pokémon Mystery Dungeon: Rescue Team DX	1	0	0	5.0	30	1.8.3	Mali-G615 MC6	INFINIX Infinix X6873	0	0	0	0
 0100A3D008C5C000	Switch 1	Pokémon Scarlet	3	2	1	4.0	41	1.8.1	Adreno 825, Adreno 730	Xiaomi 25097RP43G, samsung SM-S901N	0	0	0	0
-01008DB008C2C000	Switch 1	Pokémon Shield	3	1	1	3.7	40	1.8.3	Xclipse 940, Mali-G57 MC2, Adreno 825	samsung SM-S721B, Xiaomi 25100RA69G, Xiaomi 25097RP43G	0	0	0	0
+01008DB008C2C000	Switch 1	Pokémon Shield	3	1	2	3.7	40	1.8.3	Xclipse 940, Mali-G57 MC2, Adreno 825	samsung SM-S721B, Xiaomi 25100RA69G, Xiaomi 25097RP43G	0	0	0	0
 0100ABF008968000	Switch 1	Pokémon Sword	3	2	1	4.0	48	1.8.3	Adreno 740, Adreno 725	AYN AYN Thor, Xiaomi 23049PCD8G	0	0	0	0
 01008F6008C5E000	Switch 1	Pokémon Violet	6	0	0	4.3	41	1.8.4	Adreno 825, Xclipse 550, Adreno 829	Xiaomi 25097RP43G, samsung SM-A576B, motorola XT2611-1	0	0	0	0
-0100187003A36000	Switch 1	Pokémon: Let's Go, Eevee!	2	0	0	5.0	30	1.8.4	Adreno 830, Adreno 750	samsung SM-S938B, HONOR DNP-NX9	0	0	0	0
-010003F003A34000	Switch 1	Pokémon: Let's Go, Pikachu!	4	1	2	4.2	32	1.8.4	Mali-G57 MC2, Adreno 830, Xclipse 940, Mali-G68	INFINIX Infinix X6885, samsung SM-S938B, samsung SM-S731B	0	0	0	0
+0100187003A36000	Switch 1	Pokémon: Let's Go, Eevee!	3	0	0	5.0	30	1.8.4	Adreno 830, Adreno 750	samsung SM-S938B, HONOR DNP-NX9	0	0	0	0
+010003F003A34000	Switch 1	Pokémon: Let's Go, Pikachu!	4	1	3	4.2	32	1.8.4	Mali-G57 MC2, Adreno 830, Xclipse 940, Mali-G68	INFINIX Infinix X6885, samsung SM-S938B, samsung SM-S731B	0	0	0	0
 0100210019428000	Switch 1	Prince of Persia: The Lost Crown	2	0	0	4.5	58	1.8.3	Adreno 740	AYN AYN Thor	0	0	0	0
 01007A3009184000	Switch 1	Princess Peach Showtime!	15	2	4	4.5	55	1.8.3	Adreno 740, Adreno 650, Adreno 830	AYN AYN Thor, AYN AYN Thor Lite, ayn Odin3 Portal	1	0	0	0
 01007E301AA90000	Switch 1	Professor Layton and the New World of Steam	1	0	0	3.0	30	1.6.0	Adreno 740	AYN AYN Thor	0	0	0	0
 01005FF002E2A000	Switch 1	Rayman Legends: Definitive Edition	9	0	3	4.7	60	1.8.3	Adreno 740, Adreno 830, Adreno 650, Adreno 630, Adreno 810	AYN AYN Thor, Moorechip Retroid Pocket Flip2, samsung SM-S938U1	0	0	0	0
-01007820196A6000	Switch 1	Red Dead Redemption	5	0	2	4.2	30	1.8.5	Adreno 750, Adreno 642L, Adreno 650, Adreno 840, Adreno 825	AYANEO Pocket FIT, vivo I2213, motorola moto g(100)	0	0	0	0
+01007820196A6000	Switch 1	Red Dead Redemption	6	0	2	4.2	30	1.8.6	Adreno 650, Adreno 750, Adreno 642L, Adreno 840, Adreno 825	motorola moto g(100), AYANEO Pocket FIT, vivo I2213	0	0	0	0
 010099A00BC1E000	Switch 1	Resident Evil 4	1	0	0	4.0	60	1.8.3	Adreno 740	samsung SM-S916U	0	0	0	0
 010018100CD46000	Switch 1	Resident Evil 5	2	0	4	4.0	60	1.8.3	Adreno 840	Xiaomi 25113PN0EG	0	0	0	0
 01002A000CD48000	Switch 1	Resident Evil 6	2	1	0	5.0	39	1.8.3	Adreno 825, Adreno 740	Xiaomi 25053PC47G, samsung SM-S918B	0	0	0	0
 01007DA0134C0000	Switch 1	Rogue Legacy 2	1	1	0	5.0	60	1.8.3	Adreno 740	AYN AYN Thor	0	0	0	0
 010045301B86C000	Switch 1	Romancing SaGa 2: Revenge of the Seven	2	0	0	3.5	58	1.8.4	Adreno 740, Adreno 750	AYN AYN Thor, vivo V2425A	0	0	0	0
-01003AF0200B0000	Switch 1	Rune Factory: Guardians of Azuma	3	0	3	4.0	52	1.8.5	Adreno 750, Adreno 740, Adreno 840	Xiaomi 24117RK2CG, AYN AYN Thor, LENOVO TB323FU	0	0	0	0
+01003AF0200B0000	Switch 1	Rune Factory: Guardians of Azuma	4	0	3	4.2	54	1.8.6	Adreno 750, Adreno 740, Adreno 840	Xiaomi 24117RK2CG, AYN AYN Thor, LENOVO TB323FU	0	0	0	0
 0100D250083B4000	Switch 1	Salt and Sanctuary	1	0	0	5.0	60	1.8.4	Adreno 740	AYN AYN Thor	0	0	0	0
 01008C0016544000	Switch 1	Sea of Stars	2	0	0	4.5	60	1.8.4	Adreno 740, Adreno 825	AYN AYN Thor, Xiaomi 25097RP43G	0	0	0	0
 010069C01AB82000	Switch 1	SHIN MEGAMI TENSEI V: Vengeance	2	0	1	4.5	44	1.6.0	Adreno 740	AYN AYN Thor	0	0	0	0
@@ -182,7 +183,7 @@ id	console	name	works	problems	fails	stars	fps	last	gpus	devices	elsewhere_yes	e
 01006E001823C000	Switch 1	Sonic Racing CrossWorlds	16	2	2	4.3	43	1.8.4	Adreno 740, Adreno 830, Adreno 810	ayn Odin3, AYN AYN Thor, samsung SM-S918B	0	0	0	0
 01008F701C074000	Switch 1	Sonic Superstars	1	0	0	5.0	59	1.8.3	Adreno 810	HONOR MTN-NX3	0	0	0	0
 010095300B6A4000	Switch 1	South Park: The Stick of Truth	2	0	0	4.5	59	1.8.2	Adreno 740, Adreno 735	AYN AYN Thor, Xiaomi 24069PC21G	0	0	0	0
-0100C2500FC20000	Switch 1	Splatoon 3	1	2	2	5.0	-	1.8.3	-	AYN AYN Thor	0	0	0	0
+0100C2500FC20000	Switch 1	Splatoon 3	1	3	3	5.0	-	1.8.3	-	AYN AYN Thor	0	0	0	0
 010089B01AB44000	Switch 1	SPY×ANYA Operation Memories	1	0	0	5.0	30	1.8.0	Adreno 735	Xiaomi 24069PC21G	0	0	0	0
 010065301A2E0000	Switch 1	STAR OCEAN THE SECOND STORY R	1	0	0	5.0	29	1.8.2	Adreno 825	vivo I2405	0	0	0	0
 0100E65002BB8000	Switch 1	Stardew Valley	1	0	0	4.0	60	1.7.3	Adreno 740	AYN AYN Thor	0	0	0	0
@@ -192,29 +193,29 @@ id	console	name	works	problems	fails	stars	fps	last	gpus	devices	elsewhere_yes	e
 0100800015926000	Switch 1	Suika Game	1	0	0	5.0	60	1.8.0	Adreno 830	LENOVO TB322FC	0	0	0	0
 01004BD017080000	Switch 1	Suikoden I&II HD Remaster Gate Rune and Dunan Unification Wars	2	1	0	5.0	30	1.8.4	Adreno 825, Adreno 750	vivo I2405, asus ASUS_AI2401_D	0	0	0	0
 010049900F546002	Switch 1	Super Mario 3D All-Stars: Super Mario Sunshine	1	0	0	5.0	30	1.6.0	Adreno 740	AYN AYN Thor	0	0	0	0
-010028600EBDA000	Switch 1	Super Mario 3D World + Bowser's Fury	23	1	1	4.5	52	1.8.4	Adreno 740, Adreno 810, Mali-G68, Adreno 640, Mali-G710, Adreno 840, Adreno 620, Adreno 619, Mali-G615 MC6, Adreno 710, Adreno 830	AYN AYN Thor, Xiaomi 25099RP13G, Moorechip Retroid Pocket 6	0	0	0	0
-010015100B514000	Switch 1	Super Mario Bros. Wonder	31	5	6	4.6	49	1.8.4	Adreno 740, Adreno 825, Adreno 750, Adreno 610, Adreno 650, Adreno 660, Adreno 642L, Adreno 735, Adreno 620, Mali-G1-Ultra MC12, Adreno 710, Mali-G925-Immortalis MC12	AYN AYN Thor, OnePlus CPH2795, OPPO CPH2363	0	0	0	0
-010099C022B96000	Switch 1	Super Mario Galaxy	37	12	9	4.6	59	1.8.5	Adreno 740, Adreno 830, Adreno 750, Adreno 810, Adreno 840, Adreno 722, Adreno 735, Mali-G57 MC2, Adreno 644, Adreno 650, Adreno 660	AYN AYN Thor, Moorechip Retroid Pocket 6, samsung SM-S938B	0	0	0	0
-0100FD8022DAA000	Switch 1	Super Mario Galaxy 2	16	0	3	4.6	59	1.8.3	Adreno 740, Adreno 830, Adreno 644, Adreno 810, Mali-G720-Immortalis MC12, Adreno 750	AYN AYN Thor, samsung SM-S918U, motorola motorola edge 50	0	0	0	0
+010028600EBDA000	Switch 1	Super Mario 3D World + Bowser's Fury	24	1	1	4.5	53	1.8.6	Adreno 740, Adreno 810, Adreno 830, Mali-G68, Adreno 640, Mali-G710, Adreno 840, Adreno 620, Adreno 619, Mali-G615 MC6, Adreno 710	AYN AYN Thor, ayn Odin3, Xiaomi 25099RP13G	0	0	0	0
+010015100B514000	Switch 1	Super Mario Bros. Wonder	33	6	6	4.6	50	1.8.5	Adreno 740, Adreno 825, Adreno 650, Adreno 750, Adreno 610, Adreno 660, Adreno 642L, Adreno 735, Adreno 620, Mali-G1-Ultra MC12, Adreno 710, Mali-G925-Immortalis MC12	AYN AYN Thor, AYN AYN Thor Lite, OnePlus CPH2795	0	0	0	0
+010099C022B96000	Switch 1	Super Mario Galaxy	40	12	10	4.6	59	1.8.6	Adreno 740, Adreno 830, Adreno 750, Adreno 650, Adreno 810, Mali-G720 MC8, Adreno 840, Adreno 722, Adreno 735, Mali-G57 MC2, Adreno 644, Adreno 660	AYN AYN Thor, Moorechip Retroid Pocket 6, samsung SM-S938B	0	0	0	0
+0100FD8022DAA000	Switch 1	Super Mario Galaxy 2	18	0	3	4.6	59	1.8.6	Adreno 740, Adreno 830, Adreno 650, Adreno 644, Adreno 810, Mali-G720-Immortalis MC12, Adreno 750	AYN AYN Thor, samsung SM-S918U, Moorechip Retroid Pocket 5	0	0	0	0
 01009B90006DC000	Switch 1	Super Mario Maker 2	4	0	0	5.0	60	1.8.4	Adreno 825, Mali-G925-Immortalis MC12, Adreno 830, Adreno 750	Xiaomi 25097RP43G, Xiaomi 2506BPN68G, ayn Odin3	0	0	0	0
-0100000000010000	Switch 1	Super Mario Odyssey	22	4	6	4.5	57	1.8.4	Adreno 740, Adreno 830, Adreno 840, Adreno 825, Adreno 730, Adreno 720, Adreno 660, Adreno 735, Adreno 710, Adreno 750, Adreno 619, Adreno 650	AYN AYN Thor, samsung SM-F971B, Xiaomi 22081212UG	0	0	0	0
+0100000000010000	Switch 1	Super Mario Odyssey	24	6	7	4.5	56	1.8.6	Adreno 740, Adreno 830, Adreno 750, Adreno 840, Adreno 825, Adreno 810, Adreno 730, Adreno 720, Adreno 660, Adreno 735, Adreno 710, Adreno 619	AYN AYN Thor, samsung SM-S928U, vivo I2407	0	0	0	0
 0100965017338000	Switch 1	Super Mario Party Jamboree	6	1	2	4.5	58	1.8.3	Adreno 735, Adreno 740, Adreno 750, Adreno 730, Adreno 830	Xiaomi 24091RPADG, AYN AYN Thor, samsung SM-S928U1	0	0	0	0
 0100BC0018138000	Switch 1	Super Mario RPG	4	0	2	4.2	59	1.8.5	Adreno 830, Adreno 710	motorola motorola edge 50 fusion, ayn Odin3, samsung SM-S938B	0	0	0	0
 01008D300C50C000	Switch 1	Super Nintendo Entertainment System – Nintendo Classics	5	0	3	5.0	60	1.8.3	Mali-G710 MC10, Adreno 840	OnePlus CPH2493, OnePlus CPH2745	0	0	0	0
 0100ECB0129BE000	Switch 1	SUPER ROBOT WARS 30 (Korean version)	1	0	0	5.0	60	1.8.3	Adreno 830	samsung SM-S938N	0	0	0	0
-01006A800016E000	Switch 1	Super Smash Bros. Ultimate	13	3	3	4.8	54	1.8.5	Adreno 740, Adreno 830, Mali-G925-Immortalis MC12, Adreno 610, Adreno 640, Adreno 619	AYN AYN Thor, nubia NX789J, OPPO CPH2659	0	0	0	0
+01006A800016E000	Switch 1	Super Smash Bros. Ultimate	14	3	3	4.9	54	1.8.6	Adreno 740, Adreno 830, Adreno 750, Mali-G925-Immortalis MC12, Adreno 610, Adreno 640, Adreno 619	AYN AYN Thor, nubia NX789J, samsung SM-S926U1	0	0	0	0
 010092B0091D0000	Switch 1	Team Sonic Racing	1	0	1	4.0	33	1.8.3	Adreno 644	samsung SM-M556B	0	0	0	0
 0100B51020B68000	Switch 1	Terminator 2D: NO FATE	1	1	0	5.0	60	1.7.4	Adreno 640	Xiaomi 21051182G	0	0	0	0
 0100E46006708000	Switch 1	Terraria	1	0	0	4.0	59	1.8.4	Adreno 710	Xiaomi 2312DRA50G	0	0	0	0
 010021C000B6A000	Switch 1	The Binding of Isaac: Afterbirth+	1	0	0	5.0	60	1.8.3	Adreno 740	AYN AYN Thor	0	0	0	0
 01009BC00C38A000	Switch 1	The Binding of Isaac: Rebirth	1	0	0	5.0	59	1.8.3	Adreno 740	AYN AYN Thor	0	0	0	0
-01007EF00011E000	Switch 1	The Legend of Zelda: Breath of the Wild	37	11	24	4.3	38	1.8.4	Adreno 740, Adreno 735, Adreno 830, Adreno 840, Adreno 750, Adreno 825, Adreno 22, Mali-G925-Immortalis MC11, Mali-G615 MC6, Xclipse 940, Mali-G57 MC2, Adreno 660	AYN AYN Thor, Xiaomi 24069PC21G, samsung SM-S918B	0	1	0	0
-01008CF01BAAC000	Switch 1	The Legend of Zelda: Echoes of Wisdom	3	0	3	4.0	52	1.7.4	Adreno 740, Adreno 640	AYN AYN Thor, Xiaomi 21051182G	0	0	0	0
+01007EF00011E000	Switch 1	The Legend of Zelda: Breath of the Wild	38	11	25	4.3	38	1.8.6	Adreno 740, Adreno 735, Adreno 750, Adreno 830, Adreno 840, Adreno 825, Adreno 22, Mali-G925-Immortalis MC11, Mali-G615 MC6, Xclipse 940, Mali-G57 MC2, Adreno 660	AYN AYN Thor, Xiaomi 24069PC21G, samsung SM-S918B	0	1	0	0
+01008CF01BAAC000	Switch 1	The Legend of Zelda: Echoes of Wisdom	4	0	3	4.0	45	1.7.4	Adreno 740, Mali-G615 MC6, Adreno 640	AYN AYN Thor, Anbernic RG557, Xiaomi 21051182G	0	0	0	0
 01006BB00C6F0000	Switch 1	The Legend of Zelda: Link's Awakening	3	0	1	4.3	23	1.8.3	Mali-G615 MC6, Adreno 640	Anbernic RG557, Xiaomi Redmi K20 Pro Premium Edition	0	0	0	0
 0400486024DEC000	Switch 2	The Legend of Zelda: Ocarina of Time	2	2	7	5.0	-	1.7.0	Adreno 660	Xiaomi M2102K1AC	1	0	0	0
 01002DA013484000	Switch 1	The Legend of Zelda: Skyward Sword HD	3	1	5	5.0	59	1.8.3	Adreno 740, Adreno 630	AYN AYN Thor, LGE LM-G910	0	0	0	0
-0100F2C0115B6000	Switch 1	The Legend of Zelda: Tears of the Kingdom	10	3	4	4.3	38	1.8.3	Adreno 735, Adreno 725, Adreno 830, Adreno 825, Adreno 740, Adreno 660, Adreno 750	Xiaomi 24069PC21G, Xiaomi 23049PCD8G, Xiaomi 24122RKC7G	0	0	0	0
-01008D9022462000	Switch 1	The Rogue Prince of Persia	1	0	0	4.0	30	1.8.4	Adreno 740	AYN AYN Thor	0	0	0	0
+0100F2C0115B6000	Switch 1	The Legend of Zelda: Tears of the Kingdom	10	4	4	4.3	38	1.8.3	Adreno 735, Adreno 725, Adreno 830, Adreno 825, Adreno 740, Adreno 660, Adreno 750	Xiaomi 24069PC21G, Xiaomi 23049PCD8G, Xiaomi 24122RKC7G	0	0	0	0
+01008D9022462000	Switch 1	The Rogue Prince of Persia	2	0	0	4.5	30	1.8.6	Adreno 740	AYN AYN Thor	0	0	0	0
 01003D100E9C6000	Switch 1	The Witcher 3: Wild Hunt — Complete Edition	8	0	1	4.6	42	1.8.4	Adreno 830, Adreno 840, Adreno 619, Adreno 750, Xclipse 550	LENOVO TB322FC, HONOR RMO-NX1, samsung SM-S948B	0	0	0	0
 010051F0207B2000	Switch 1	Tomodachi Life: Living the Dream	7	1	0	5.0	33	1.8.4	Adreno 740, Adreno 750	AYN AYN Thor, HONOR DNP-NX9	0	0	0	0
 01001DC025BC4000	Switch 1	Toy Story 3 Complete Edition	1	0	0	4.0	30	1.8.0	Adreno 740	AYN AYN Thor	0	0	0	0
@@ -224,6 +225,7 @@ id	console	name	works	problems	fails	stars	fps	last	gpus	devices	elsewhere_yes	e
 0100E5D00CC0C000	Switch 1	Unravel Two	4	1	0	5.0	52	1.8.1	Adreno 722, Adreno 650, Adreno 740, Adreno 750	realme RMX5101, motorola moto g(100), AYN Odin2 Portal	0	0	0	0
 0100F9D023176000	Switch 1	Viewfinder	2	0	0	5.0	47	1.8.2	Adreno 630	Xiaomi POCOPHONE F1	0	0	0	0
 0100CAA026246000	Switch 1	Warhammer Survivors	1	0	1	5.0	59	1.7.4	Adreno 740	AYN AYN Thor	0	0	0	0
+010074F013262000	Switch 1	Xenoblade Chronicles 3	1	0	0	5.0	33	1.8.6	Adreno 740	AYN AYN Thor	0	0	0	0
 0100453019AA8000	Switch 1	Xenoblade Chronicles X: Definitive Edition	2	0	0	4.5	42	1.8.3	Adreno 830, Adreno 740	ayn Odin3, AYN AYN Thor	0	0	0	0
 0100FF500E34A000	Switch 1	Xenoblade Chronicles: Definitive Edition	1	0	0	4.0	30	1.8.3	Adreno 740	AYN AYN Thor	0	0	0	0
 010086C00AF7C000	Switch 1	Yo-kai Watch 4++	2	0	0	5.0	29	1.8.4	Adreno 740	AYN AYN Thor	0	0	0	0
@@ -235,7 +237,7 @@ id	console	name	works	problems	fails	stars	fps	last	gpus	devices	elsewhere_yes	e
 01007300020FA000	Switch 1	ASTRAL CHAIN	0	0	1	-	-	1.8.3	-	-	0	0	0	0
 0100544020572000	Switch 1	Atelier Yumia: The Alchemist of Memories & the Envisioned Land	0	0	1	-	-	1.8.3	-	-	0	0	0	0
 010040801A4C8000	Switch 1	Blasphemous 2	0	0	1	-	-	1.8.3	-	-	0	0	0	0
-010064800F66A000	Switch 1	Borderlands: Game of the Year Edition	0	0	3	-	-	1.8.3	-	-	0	0	0	0
+010064800F66A000	Switch 1	Borderlands: Game of the Year Edition	0	0	4	-	-	1.8.6	-	-	0	0	0	0
 0100EAE010560000	Switch 1	Captain Tsubasa: Rise of New Champions	0	1	0	-	-	1.8.1	-	-	0	0	0	0
 -	PlayStation	Castlevania Symphony of the Night Ultimate 1.6	0	1	0	-	-	1.8.3	-	-	0	0	0	0
 040023502410A000	Switch 2	Cronos: The New Dawn	0	0	1	-	-	1.7.2	-	-	0	0	0	0
@@ -245,8 +247,10 @@ id	console	name	works	problems	fails	stars	fps	last	gpus	devices	elsewhere_yes	e
 01003E601E324000	Switch 1	DRAGON QUEST III HD-2D Remake	0	1	0	-	-	1.7.4	-	-	0	0	0	0
 0100A9D01C446000	Switch 1	DRAGON QUEST VII Reimagined	0	1	0	-	-	1.6.0	-	-	0	0	0	0
 010032C00AC58000	Switch 1	Dragon's Dogma: Dark Arisen	0	0	4	-	-	1.8.4	-	-	0	0	0	0
+01008CD0172D6000	Switch 1	DREDGE	0	0	2	-	-	1.8.6	-	-	0	0	0	0
 01008C8012920000	Switch 1	Dying Light Platinum Edition	0	2	2	-	-	1.8.3	-	-	0	0	0	0
 0400617024E42000	Switch 2	DYNASTY WARRIORS: ORIGINS	0	0	3	-	-	1.8.4	-	-	0	0	0	0
+01004FF021942000	Switch 1	EA SPORTS FC 26	0	3	0	-	-	1.8.6	-	-	0	0	0	0
 0400F5802371E000	Switch 2	ELDEN RING Tarnished Edition	0	0	1	-	-	1.8.0	-	-	0	0	0	0
 01009D60076F6000	Switch 1	Enter the Gungeon	0	0	2	-	-	1.8.3	-	-	0	0	0	0
 01004200189F4000	Switch 1	Factorio	0	0	1	-	-	1.8.3	-	-	0	0	0	0
@@ -257,7 +261,8 @@ id	console	name	works	problems	fails	stars	fps	last	gpus	devices	elsewhere_yes	e
 01001C700873E000	Switch 1	GOD EATER 3	0	0	7	-	-	1.8.4	-	-	1	0	0	0
 010044500CF8E000	Switch 1	Hellblade: Senua's Sacrifice	0	1	0	-	-	1.8.3	-	-	0	0	0	0
 040013C00E930000	Switch 2	Hollow Knight: Silksong	0	0	2	-	-	1.8.1	-	-	0	0	0	0
-01004A600EC0A000	Switch 1	Immortals Fenyx Rising	0	5	2	-	-	1.8.3	-	-	0	0	0	0
+01004A600EC0A000	Switch 1	Immortals Fenyx Rising	0	7	2	-	-	1.8.6	-	-	0	0	0	0
+0100A9801180E000	Switch 1	KAMENRIDER memory of heroez Premium Sound Edition	0	0	1	-	-	1.8.6	-	-	0	0	0	0
 040077201BE50000	Switch 2	Kirby Air Riders	0	0	1	-	-	1.8.3	-	-	0	0	0	0
 04000470212CE000	Switch 2	Kunitsu-Gami: Path of the Goddess	0	0	2	-	-	1.8.4	-	-	0	0	0	0
 01006F600FFC8000	Switch 1	LEGO MARVEL Super Heroes	0	0	3	-	-	1.8.0	-	-	0	0	0	0
@@ -267,13 +272,15 @@ id	console	name	works	problems	fails	stars	fps	last	gpus	devices	elsewhere_yes	e
 010069301E220000	Switch 1	MARVEL vs. CAPCOM Fighting Collection: Arcade Classics	0	0	3	-	-	1.8.4	-	-	0	0	0	0
 01002D4007AE0000	Switch 1	Mega Man Legacy Collection	0	0	2	-	-	1.6.0	-	-	1	0	0	0
 010038E016264000	Switch 1	MEGAMAN BATTLE NETWORK LEGACY COLLECTION Vol.1	0	0	2	-	-	1.8.3	-	-	1	0	0	0
-0100CAC01C2E4000	Switch 1	Mighty Morphin Power Rangers: Rita's Rewind	0	0	3	-	-	1.8.3	-	-	0	0	0	0
+0100CAC01C2E4000	Switch 1	Mighty Morphin Power Rangers: Rita's Rewind	0	0	4	-	-	1.8.6	-	-	0	0	0	0
 0100D71004694000	Switch 1	Minecraft	0	0	2	-	-	1.6.2	-	-	0	0	0	0
+01000A001E978000	Switch 1	MIO: Memories in Orbit	0	0	1	-	-	1.8.6	-	-	0	1	0	0
 0100C4C00E73E000	Switch 1	Moving Out	0	1	0	-	-	1.8.4	-	-	0	0	0	0
 0100B63016916000	Switch 1	My Time at Sandrock	0	1	0	-	-	1.8.2	-	-	0	0	0	0
 01005A20190A6000	Switch 1	NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS	0	1	3	-	-	1.8.3	-	-	0	0	0	0
 0100D2D0190A4000	Switch 1	NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS	0	1	0	-	-	1.8.3	-	-	0	0	0	0
 0100696014F4A000	Switch 1	NINJA GAIDEN Σ2	0	0	1	-	-	1.8.5	-	-	0	0	0	0
+0100853015E86000	Switch 1	No Man's Sky	0	0	1	-	-	1.8.6	-	-	0	0	0	0
 01008D4007A1E000	Switch 1	Outlast: Bundle of Terror	0	0	3	-	-	1.8.3	-	-	0	0	0	0
 0100F28011892000	Switch 1	Overcooked! All You Can Eat	0	0	1	-	-	1.7.0	-	-	0	0	0	0
 040091C0232EE000	Switch 2	Persona 3 Reload	0	0	2	-	-	1.8.3	-	-	0	0	0	0
@@ -283,10 +290,10 @@ id	console	name	works	problems	fails	stars	fps	last	gpus	devices	elsewhere_yes	e
 0400C76024710000	Switch 2	PRAGMATA	0	0	2	-	-	1.8.3	-	-	0	0	0	0
 01002D601ADBA000	Switch 1	RAIDOU Remastered: The Mystery of the Soulless Army	0	1	1	-	-	1.8.4	-	-	0	0	0	0
 0400569027BF4000	Switch 2	Resident Evil 4 Gold Edition	0	0	1	-	-	1.7.4	-	-	0	1	0	0
-0400A58024718000	Switch 2	Resident Evil Requiem	0	1	12	-	-	1.8.4	-	-	0	0	0	0
+0400A58024718000	Switch 2	Resident Evil Requiem	0	2	15	-	-	1.8.6	-	-	0	0	0	0
 01002F7013224000	Switch 1	Rune Factory 5	0	0	1	-	-	1.8.3	-	-	0	0	0	0
 010044500C182000	Switch 1	Sid Meier's Civilization VI	0	0	1	-	-	1.8.3	-	-	0	0	0	0
-0100C3601518C000	Switch 1	Sid Meier's Civilization VII	0	0	1	-	-	1.8.4	-	-	0	0	0	0
+0100C3601518C000	Switch 1	Sid Meier's Civilization VII	0	0	4	-	-	1.8.6	-	-	0	0	0	0
 -	Wii U	Skylanders SuperChargers	0	0	2	-	-	1.7.0	-	-	0	0	0	0
 04006E001823C001	Switch 2	Sonic Racing: CrossWorlds Nintendo Switch 2 Edition	0	0	1	-	-	1.8.3	-	-	0	0	0	0
 01008F2005154000	Switch 1	South Park: The Fractured but Whole	0	2	0	-	-	1.8.1	-	-	0	0	0	0
@@ -306,6 +313,7 @@ id	console	name	works	problems	fails	stars	fps	last	gpus	devices	elsewhere_yes	e
 0400B6302227E000	Switch 2	The Adventures of Elliot: The Millennium Tales	0	1	14	-	-	1.8.4	-	-	0	0	0	0
 01008CB0156BC000	Switch 1	The Legend of Heroes: Trails into Reverie	0	0	1	-	-	1.8.4	-	-	0	0	0	0
 0100DC300AC78000	Switch 1	The Messenger	0	0	1	-	-	1.8.5	-	-	0	0	0	0
+010029300E5C4000	Switch 1	The Stanley Parable: Ultra Deluxe	0	1	0	-	-	1.8.6	-	-	0	0	0	0
 0100E67012924000	Switch 1	The Witcher 3: Wild Hunt	0	2	1	-	-	1.8.5	-	-	0	0	0	0
 040012F028BC2000	Switch 2	The Witcher 3: Wild Hunt — Nintendo Switch 2 Edition	0	1	2	-	-	1.8.3	-	-	0	0	0	0
 0100092021C80000	Switch 1	Tomb Raider: Definitive Edition	0	0	5	-	-	1.8.3	-	-	0	0	0	0
