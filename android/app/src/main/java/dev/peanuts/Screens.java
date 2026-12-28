@@ -156,7 +156,7 @@ public final class Screens {
     }
 
     /** How long the second screen waits before it rests (IdleGuard): {still page, moving page} in ms. The test app takes seconds from debug.tdx.rest ("10": 10 s and 30 s) */
-    static long[] restTimes() {
+    public static long[] restTimes() {
         if (dev.nxnative.android.BuildConfig.NX_TEST) {
             try {
                 long s = Long.parseLong(String.valueOf(Class.forName("android.os.SystemProperties").getMethod("get", String.class, String.class).invoke(null, "debug.tdx.rest", "")));

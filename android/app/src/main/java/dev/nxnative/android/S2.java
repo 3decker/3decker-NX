@@ -75,6 +75,10 @@ final class S2 {
             Class.forName(HOOKS).getField("secondScreen").set(null, second);
             Class.forName(HOOKS).getField("secondBelow").set(null, below);
         } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no second screen hook: " + e); }
+        try {   // Settings › Screens › Rest the second screen, for its lower-screen page; a module made before it has no such field
+            java.util.function.Function<android.content.Context, long[]> rest = c -> dev.peanuts.PeanutsPrefs.screenRest(c) ? dev.peanuts.Screens.restTimes() : null;
+            Class.forName(HOOKS).getField("secondRest").set(null, rest);
+        } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no second screen rest hook: " + e); }
         try {   // Before a Prepare there: this phone cannot run Switch 2 games (ApkGate); a module made before it has no such field
             java.util.function.BiConsumer<Activity, Object[]> prepare = (act, x) -> ApkGate.ask(act, (Boolean) x[0], true, (Runnable) x[1]);
             Class.forName(HOOKS).getField("prepare").set(null, prepare);

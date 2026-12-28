@@ -48,6 +48,10 @@ public final class S2Hooks {
     /** Whether that screen is built in below the first one (the Pocket DS), so a game started there belongs on the first; false for one that clips on */
     public static volatile java.util.function.Predicate<Context> secondBelow;
 
+    /** How long the lower screen's page waits before it rests (GuardCover): {a page that stays the same, one that moves with the game} in ms, null when the app's
+     *  setting is off. Null in Asterwake's own build: it never rests */
+    public static volatile Function<Context, long[]> secondRest;
+
     /** Before the player starts a Prepare: the app's message when this phone cannot run Switch 2 games (its ApkGate), then the Runnable; from {whether the game would
      *  load a driver the player picked (Boolean), what to go on with (Runnable)}. Null in Asterwake's own build: straight on */
     public static volatile BiConsumer<android.app.Activity, Object[]> prepare;

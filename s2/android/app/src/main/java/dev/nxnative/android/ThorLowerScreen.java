@@ -59,6 +59,10 @@ public final class ThorLowerScreen extends Activity {
     private long pausedAt;
     private long nextSample;
     private LowerStats stats;
+    private GuardCover rest;   // 3DECKER-NX: over every page: black or dimmed after a while without a touch; null: never
+
+    /** The page drew something of the game (GuardCover): one that moves is not black, only dimmed later */
+    void drew() { if (rest != null) rest.changed(); }
 
     /** 3DECKER-NX: the lower screen's settings are for this device: the Thor, or another one with a second screen now */
     static boolean here(Activity a) { return supported() || presentationDisplay(a) != null; }
@@ -172,6 +176,8 @@ public final class ThorLowerScreen extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN
                 | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         int mode = Prefs.LOWER_OFF;
+        rest = GuardCover.of(this);   // in the window's own frame: it stays above whatever setContentView brings
+        if (rest != null) ((ViewGroup) getWindow().getDecorView()).addView(rest, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         boolean mine = onPageScreen(this);
         if (mine) {
             String id = game.getIntent().getStringExtra("title_id");
@@ -198,6 +204,7 @@ public final class ThorLowerScreen extends Activity {
 
     /** Mario Kart World's race map in place of the page; its button brings the page (kept for the next start), and the page's button the map */
     private void showKart() {
+        if (rest != null) rest.on(true);
         kart = new KartCompanionView(this, game.titleId(), this::leaveKart);
         setContentView(kart);
     }
@@ -239,6 +246,7 @@ public final class ThorLowerScreen extends Activity {
     }
 
     private void showMode(int mode) {
+        if (rest != null) rest.on(mode != Prefs.LOWER_OFF);   // black already
         if (mode == Prefs.LOWER_OFF) {
             View black = new View(this);
             black.setBackgroundColor(android.graphics.Color.BLACK);
@@ -365,6 +373,7 @@ public final class ThorLowerScreen extends Activity {
                 && (pausedAt == 0 || rate[6] < SystemClock.uptimeMillis() - pausedAt)) {
             pausedAt = 0;
             stats.frames(SystemClock.elapsedRealtime(), rate, owner.readinessDriverName());
+            drew();
             hadFrames = true;
             if (stats.needsDevice()) requestDeviceReadings();
         } else if (hadFrames) {
