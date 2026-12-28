@@ -26,6 +26,7 @@ Profile made from a survey of the user's own `.nup`, read in place (no unpacking
 - RomFS: 43 files, 15.17 GB; `romfs_marker resource/common/boot_config.ini`.
 - `resource/target/nx/pack/mount/retail/archive*.pk` / `.pkh` / `.pfs` (CRI packs, `archive_patch10` overlay), CRI USM `.usm` videos under `resource/target/nx/video`, `config.ini` / `boot_config.ini`.
 - NVN shaders are embedded in `main` as BNSH: `dm/gfx/tools/shader_split.py` read the `.nup` in place (no extraction) and found **4,735 shaders** (194 vertex, 4,537 pixel, 4 compute; 164 variation pairs; 4 compute answers in `shader_facts.tsv`), `shader_map.tsv` packages `vs_main.bin` / `ps_main.bin` / `cs_main.bin`, no PC shader pairing. `shader_groups` left empty (all sources are `main`).
+- `shader_map.tsv` also has 812 shaders of the KPKy containers in `archive00.pk` and `archive_patch10.pk`. 3decker-NX reads them since 2.0.0 (`dm/gfx/tools/ssr_pkh.py`); until then a pack made in this app lacked them and the 3D scenes were not drawn. Not run with the game yet.
 - `pso_pairs.tsv` empty; `pso_manifest.tsv`, Android shader library and PSO prewarm not built yet.
 
 ## Found on this game

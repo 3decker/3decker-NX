@@ -4542,6 +4542,28 @@
    ]
   },
   {
+   "id": "2.0.0-god-eater-3-lectura",
+   "version": "2.0.0",
+   "date": "-",
+   "games": [
+    "01001C700873E000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app no sabía leer el tipo de archivo donde guarda parte de sus gráficos, y las escenas 3D se veían vacías. Ahora los lee: hay que preparar el juego de nuevo. Falta probarlo con el juego.",
+    "pt": "O app não sabia ler o tipo de arquivo onde ele guarda parte dos gráficos, e as cenas 3D apareciam vazias. Agora lê: é preciso preparar o jogo de novo. Falta testar com o jogo.",
+    "en": "The app could not read the kind of file that holds part of its graphics, and the 3D scenes came out empty. It now reads them: the game has to be prepared again. Not tested with the game yet."
+   },
+   "area": "app",
+   "reports": [
+    1681
+   ]
+  },
+  {
    "id": "2.0.0-efectos-memoria-declarada",
    "version": "2.0.0",
    "date": "-",
