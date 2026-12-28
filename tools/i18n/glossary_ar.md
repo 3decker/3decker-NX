@@ -34,3 +34,6 @@ Wording that says a thing is untested or being tested stays exactly as cautious.
 | engine / cache / texture / battery | المحرك / الذاكرة المؤقتة / الخامات / البطارية |
 | player / team / app | اللاعب / الفريق / التطبيق |
 | test, untested / beta | اختبار، لم يُختبر / تجريبي (beta) |
+| companion (second-screen page) / build kit / title ID | الشاشة المرافقة / حزمة التجهيز / معرّف اللعبة |
+| Rescan / Tap Retry / All files access | إعادة المسح / المس «إعادة المحاولة» / الوصول إلى جميع الملفات |
+| console and racing item names | device names stay in Latin; item names are translated (موزة، صدفة خضراء), names like Bob-omb stay |
