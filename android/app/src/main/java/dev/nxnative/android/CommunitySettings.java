@@ -85,7 +85,7 @@ final class CommunitySettings {
     static void addTo(MainActivity a, LinearLayout card, Game g, String gpu, Runnable again) {
         String id = g.titleId;
         Pick p = pick(a, id, gpu == null ? null : gpu.replace("Qualcomm ", "").replace("(TM) ", ""));   // the reports' gpu line (FeedbackFlow.facts)
-        if (p != null) {
+        if (p != null && WorksFor.pick(a, id) == null) {   // 3DECKER-NX: WorksFor's own card says it better
             Ui.add(card, Ui.text(a, dev.peanuts.ui.Lang.any(a, "Works well for {n} players with your {gpu}").replace("{n}", String.valueOf(p.reports)).replace("{gpu}", gpu)
                     + String.format(java.util.Locale.ROOT, " · ★%.1f", p.stars), 14, R.color.bn_text, 700), 12);
             Ui.add(card, Ui.button(a, "Use these settings", Ui.Kind.TONAL, v -> confirm(a, g, SettingsCode.decode(p.code), again)), 8);

@@ -243,6 +243,7 @@ final class FeedbackFlow {
         android.widget.TextView lines = Ui.small(a, report.get());
         newerVersion(a, k, box);
         fixesOff(a, id, k, box);
+        WorksFor.hint(a, id, name, k, box);   // 3DECKER-NX: how it runs for others with this phone, before a report
         for (ReportHints.Question q : ReportHints.questions(k)) {   // 3DECKER-NX: each can be answered or changed here too
             String had = answers.get(q.key);
             android.widget.Button b = Ui.button(a, t(a, had == null ? q.words : had), Ui.Kind.TONAL, null);

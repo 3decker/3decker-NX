@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	La página de cada juego muestra qué driver y ajustes usan otros jugadores con un teléfono como el tuyo, y un botón para jugar como ellos (y otro para volver atrás). También sale antes de enviar un reporte.
+pt	A página de cada jogo mostra qual driver e ajustes outros jogadores com um celular como o seu usam, e um botão para jogar como eles (e outro para voltar). Também aparece antes de enviar um relato.
+en	Each game page shows which driver and settings other players with a phone like yours use, with a button to play like them (and one to go back). It also shows before you send a report.
+source	"It works well" reports 2026-12-20 to 27

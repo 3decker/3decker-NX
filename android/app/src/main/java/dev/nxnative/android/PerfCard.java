@@ -30,10 +30,12 @@ final class PerfCard {
     static View page(MainActivity a, Game g, Runnable again) {
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
+        View works = dev.peanuts.ui.PageGuard.part(a, () -> WorksFor.card(a, g, again));   // 3DECKER-NX
+        if (works != null) col.addView(works);
         View rec = dev.peanuts.ui.PageGuard.part(a, () -> RecCard.build(a, g, again));
-        if (rec != null) col.addView(rec);
+        if (rec != null) Ui.add(col, rec, works != null ? 10 : 0);
         View perf = dev.peanuts.ui.PageGuard.part(a, () -> build(a, g, again));
-        if (perf != null) Ui.add(col, perf, rec != null ? 10 : 0);
+        if (perf != null) Ui.add(col, perf, works != null || rec != null ? 10 : 0);
         return col.getChildCount() == 0 ? null : col;
     }
 

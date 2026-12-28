@@ -6286,3 +6286,29 @@ Choose the language you would like the app to have. Only your choice, a random n
 The app is already in my language	O app já está no meu idioma
 Another language	Outro idioma
 Name of the language	Nome do idioma
+# It works for others (WorksFor)
+It works for others	Funciona para outros
+One player with your {gpu} says it runs well	Um jogador com a sua {gpu} diz que roda bem
+{n} players with your {gpu} say it runs well	{n} jogadores com a sua {gpu} dizem que roda bem
+{n} players with a phone like yours ({gpu}) say it runs well	{n} jogadores com um celular parecido com o seu ({gpu}) dizem que roda bem
+about {} fps	cerca de {} fps
+They play with:	Eles jogam com:
+the phone's own driver	o driver do próprio celular
+Handheld mode	Modo portátil
+TV mode	Modo TV
+resolution {}	resolução {}
+limit of {} fps	limite de {} fps
+1 more setting	mais 1 ajuste
+{} more settings	mais {} ajustes
+the recommended settings	os ajustes recomendados
+Another player had a problem with it.	Outro jogador teve um problema com ele.
+{} others had problems with it.	Outros {} tiveram problemas com ele.
+You already play like this	Você já joga assim
+Play like them	Jogar como eles
+Sets it for this game only. You can go back with one tap.	Vale só para este jogo. Você pode voltar com um toque.
+You do not have that driver yet. A driver is what draws the game: get it, come back here and tap Play like them.	Você ainda não tem esse driver. O driver é o que desenha o jogo: baixe, volte aqui e toque em Jogar como eles.
+Use only their settings	Usar só os ajustes deles
+Go back to how it was	Voltar a como estava
+Nobody with a phone like yours has said yet how this game runs. If it runs well for you, report it: that helps the next player.	Ninguém com um celular como o seu disse ainda como este jogo roda. Se rodar bem para você, envie um relato: isso ajuda o próximo jogador.
+You play it another way. Try it like them first; if it still fails, your report helps us more.	Você joga de outro jeito. Tente primeiro como eles; se ainda falhar, o seu relato nos ajuda mais.
+Ready: open the game again	Pronto: abra o jogo de novo
