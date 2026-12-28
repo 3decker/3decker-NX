@@ -277,7 +277,7 @@ public final class PrepareText {   // PEANUTS: Home and Prepare use the same fai
 
     /** 3DECKER-NX: no shader found although the dump has the files that hold them: the copy is not the cause, so nobody is told to dump it again */
     static Failure noShadersReadHere(String name, String detail) {
-        return new Failure("The app could not read the shaders of " + name + ". Your copy is not the problem. "
+        return new Failure("The app could not read the shaders of " + name + ", but your copy is not the problem. "
                 + "Close other apps, then tap Retry. If it stops again, share the build log with a bug report.", detail, FIX_RETRY);
     }
     // PEANUTS end

@@ -5439,7 +5439,7 @@ Open on GitHub	Abrir no GitHub
 Supported now: add it	Já tem suporte: adicione
 A folder (with base/, and updates/ if any)	Uma pasta (com base/, e updates/ se houver)
 A .nup file, or an NSP Box .nsp file	Um arquivo .nup, ou um .nsp do NSP Box
-The app could not read the shaders of {}. Your copy is not the problem. Close other apps, then tap Retry. If it stops again, share the build log with a bug report.	O app não conseguiu ler os shaders de {}. Sua cópia não é o problema. Feche outros apps e toque em Tentar de novo. Se parar de novo, compartilhe o registro da preparação com um relato.
+The app could not read the shaders of {}, but your copy is not the problem. Close other apps, then tap Retry. If it stops again, share the build log with a bug report.	O app não conseguiu ler os shaders de {}, mas sua cópia não é o problema. Feche outros apps e toque em Tentar de novo. Se parar de novo, compartilhe o registro da preparação com um relato.
 {} draws with its own Vulkan or OpenGL shaders, and this app version cannot build that kind of game for Android yet. Retrying will not help: a later app version will say when it can.	{} desenha com os próprios shaders de Vulkan ou OpenGL, e esta versão do app ainda não consegue preparar esse tipo de jogo para Android. Tentar de novo não vai ajudar: uma versão futura do app vai avisar quando for possível.
 # Nintendo DS (1.7.0)
 Nintendo DS games folders	Pastas de jogos de Nintendo DS
@@ -6099,6 +6099,7 @@ Your thank-you adds one to our count of installations. Only a random number, the
 {} stopped. Android closed it. Close other apps, then tap Retry.	{}: o Android parou a etapa. Feche outros apps e toque em Tentar de novo.
 {} stopped. A game file is damaged: {}. Copy or dump the game again, then import it again.	{}: a etapa parou. Um arquivo do jogo está danificado: {}. Copie ou extraia o jogo de novo e importe outra vez.
 {} stopped: a file could not be read or written ({}). Tap Retry. If it stops again, share the build log with a bug report.	{}: a etapa parou porque não foi possível ler ou gravar um arquivo ({}). Toque em Tentar de novo. Se parar outra vez, compartilhe o registro de preparação com um relatório de erro.
+A mod in this game changes the same code as the app's frame rate patch, so the game runs at its own frame rate. To choose the frame rate, prepare the game again without that mod.	Um mod deste jogo muda o mesmo código que o patch de fps do app, então o jogo roda nos próprios fps. Para escolher os fps, prepare o jogo de novo sem esse mod.
 The driver you picked ({}) did not load on this phone, so the phone's own is used. Pick another one in Settings › GPU driver.	O driver que você escolheu ({}) não pôde ser carregado neste celular, então é usado o do celular. Escolha outro em Ajustes › Driver de GPU.
 Tutorial with pictures	Tutorial com imagens
 Step by step: add games, play, change the GPU driver (opens the browser)	Passo a passo: adicionar jogos, jogar, trocar o driver de GPU (abre o navegador)

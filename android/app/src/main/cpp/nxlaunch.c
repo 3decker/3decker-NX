@@ -76,6 +76,7 @@ void peanuts_ovl_block(int slot, void *px, int w, int h, int stride);   // PEANU
 #pragma weak nxhost_picture_place
 #pragma weak nxhost_fps_cap_set
 #pragma weak nxhost_fps_cap_status
+#pragma weak nxhost_fps_plan_skipped
 #pragma weak nxhost_input_device_player
 #pragma weak nxhost_input_device_first
 #pragma weak nxhost_input_device_setup
@@ -669,6 +670,7 @@ JNIEXPORT void JNICALL Java_dev_nxnative_android_Native_presentationDeadlineSet(
 
 // The frame rate cap (nxhost_fps_cap_set / _status): "<cap> <rates> <game fps> <limit held>" (input_android.h), "-1 0 0" when this host has no cap
 JNIEXPORT void JNICALL Java_dev_nxnative_android_Native_fpsCapSet(JNIEnv *env, jclass cls, jint fps) { (void)env; (void)cls; if (nxhost_fps_cap_set) nxhost_fps_cap_set(fps); }
+JNIEXPORT jboolean JNICALL Java_dev_nxnative_android_Native_fpsPlanSkipped(JNIEnv *env, jclass cls) { (void)env; (void)cls; return nxhost_fps_plan_skipped && nxhost_fps_plan_skipped(); }
 JNIEXPORT jstring JNICALL Java_dev_nxnative_android_Native_fpsCapStatus(JNIEnv *env, jclass cls) {
     (void)cls; char buf[64] = "-1 0 0";
     if (nxhost_fps_cap_status) nxhost_fps_cap_status(buf, sizeof buf);

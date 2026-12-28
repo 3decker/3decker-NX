@@ -447,9 +447,11 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     /** The picked driver's name when it never loaded (Readiness.pickedNotLoaded), else null */
     private volatile String driverNotLoaded;
     static final String DRIVER_NOT_LOADED = "The driver you picked ({}) did not load on this phone, so the phone's own is used. Pick another one in Settings › GPU driver.";
+    static final String FPS_PLAN_SKIPPED = "A mod in this game changes the same code as the app's frame rate patch, so the game runs at its own frame rate. To choose the frame rate, prepare the game again without that mod.";
     private void gameModeTick() {
         if (gameModeDone || controlsHost == null || SessionStats.playedMs() < 5_000) return;
         gameModeDone = true;
+        if (Native.fpsPlanSkipped()) notice(FPS_PLAN_SKIPPED, null, null);
         if (driverNotLoaded != null) notice(dev.peanuts.ui.Lang.format(this, DRIVER_NOT_LOADED, driverNotLoaded), null, null);
         else if (SessionStats.driverChanged()) notice("Another GPU driver than last time: it prepares this game's shaders again, so the first minutes may stutter. It gets smoother as you play.", null, null);
         if (android.os.Build.VERSION.SDK_INT < 31) return;

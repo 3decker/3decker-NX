@@ -815,6 +815,8 @@ void nxhost_codecs_log(void) {
 void dm_fps_target_set(int t, const char *src); int dm_fps_target(void); int dm_fps_lock_rates(void); int nvn_game_fps(void); int nxhost_fps_limit_get(void);
 int dm_thermal_capped(void);   // PEANUTS: hle_nvn.c
 void nxhost_fps_cap_set(int fps) { dm_fps_target_set(fps, "the launcher's in-game panel"); }
+int dm_fpslocker_plan_skipped(void);   // loader.c
+int nxhost_fps_plan_skipped(void) { return dm_fpslocker_plan_skipped(); }
 int nxhost_fps_cap_status(char *buf, int n) {
     int loaded = dm_main_build()[0] != 0, rates = loaded ? dm_fps_lock_rates() : 0;   // the limiters are looked for once, so only after main is loaded
     int cap = loaded ? dm_fps_target() : 0;   // PEANUTS: the cap is read (and kept) only once main is loaded: a status asked before the host starts (the launcher's UI) took the target before DM_FPS_TARGET and the profile were there and kept 0
