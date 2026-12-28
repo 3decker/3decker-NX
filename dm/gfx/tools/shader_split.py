@@ -4467,6 +4467,28 @@ def emz_decode(d, label, limit):
     if len(b) != size or not z.eof: red(f'{label}: the EMZ stream does not end at its declared size ({size} bytes)')
     return b
 
+NSGZ = b'NSGZ    '
+def nsgz_shaders(d, label, limit):
+    """3DECKER-NX: Sega's Fenrir engine (Valkyria Chronicles 4): its HSPK packages and main hold NSGZ records: the 8-byte magic, a u64 length, then a gzip stream of that length with
+    one BNSH file. In an HSPK package every magic is a record; elsewhere one with no gzip stream after it is only text. At most limit bytes decoded. From seedds/nxnative (MIT)"""
+    strict, out, pos = d[:4] == b'HSPK', [], 0
+    while (pos := d.find(NSGZ, pos)) >= 0:
+        where = f'{label}#NSGZ@{pos:#x}'
+        n = struct.unpack_from('<Q', d, pos + 8)[0] if pos + 16 <= len(d) else len(d)
+        start = pos + 16
+        if n > len(d) - start or d[start:start + 3] != b'\x1f\x8b\x08':
+            if strict: red(f'{where}: not a gzip record inside the package')
+            pos += len(NSGZ); continue
+        z = zlib.decompressobj(31)
+        try: b = z.decompress(d[start:start + n], limit + 1)
+        except zlib.error as e: red(f'{where}: invalid gzip stream ({e})')
+        limit -= len(b)
+        if limit < 0: red(f'{where}: the records expand beyond the byte budget')
+        if not z.eof or z.unused_data: red(f'{where}: the gzip stream does not match its record length')
+        if b[:8] != b'BNSH\0\0\0\0' or field(b, '<I', 0x1c, where)[0] != len(b): red(f'{where}: the record is not one BNSH file')
+        out += bnsh_shaders(b, 0, where); pos = start + n
+    return out
+
 def scan_blob(d, label, out, depth=0, left=None):
     if depth > NEST: red(f'{label}: archives nested more than {NEST} deep')
     had = len(out)   # the shaders found before this blob: bigant_shaders reads it only when no reader below found one in it (the standalone SLCT scan included)
@@ -4539,6 +4561,7 @@ def scan_blob(d, label, out, depth=0, left=None):
         if m.start() + 0x20 > len(d): continue   # too near the end for a BNSH header
         size = struct.unpack_from('<I', d, m.start() + 0x1c)[0]
         if m.start() + size <= len(d) and d[m.start() + 0x60:m.start() + 0x64] == b'grsc': out.extend(bnsh_shaders(d, m.start(), label))
+    if NSGZ in d: out.extend(nsgz_shaders(d, label, max(16 << 20, 256 * len(d))))   # 3DECKER-NX
     if MGFX in d: out.extend(mgfx_shaders(d, label))
     if NEEDLE in d: out.extend(needle_shaders(d, label))
     if SUMO_NX in d or NVNSH in d: out.extend(sumo_shaders(d, label))
@@ -5164,7 +5187,7 @@ def scan_whole(path, rel, head, found, trees):   # scan_file_in for a file no ar
     if kind == 'monolith':
         scan_blob(d, '/' + rel, found)
         return rel, uniq_keys(found), var_pairs(found), trees
-    if d[:4] in (EMZ, cry_cpck.CPCK):   # 3DECKER-NX: loose ones; the test below sees no shader in packed bytes
+    if d[:4] in (EMZ, cry_cpck.CPCK, b'HSPK'):   # 3DECKER-NX: loose ones; the test below sees no shader in packed bytes
         scan_blob(d, '/' + rel, found)
         return rel, uniq_keys(found), var_pairs(found), trees
     if kind == 'phyre':

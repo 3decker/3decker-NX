@@ -1,12 +1,12 @@
 # 3DECKER-NX: the shader readers for CryEngine's caches, Bethesda's BSA, Rebellion's Asura archives and the EMZ wrapper, on synthetic data (no game data)
-import io, struct, sys, tempfile, unittest, zipfile, zlib
+import gzip, io, struct, sys, tempfile, unittest, zipfile, zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'fuzz'))
 import fuzz_shader_split as fixture
 
 ss = fixture.ss
-import cry_cpck, ssr_asura, ssr_bsa   # beside shader_split.py, on the path since fuzz_shader_split's import
+import cry_cpck, ssr_asura, ssr_bsa, ssr_zlib_main   # beside shader_split.py, on the path since fuzz_shader_split's import
 VS, PS = fixture.VS, fixture.PS
 KEYS = {ss.skey(*VS): ('vs', *VS), ss.skey(*PS): ('ps', *PS)}
 
@@ -112,6 +112,21 @@ class Wrapped(unittest.TestCase):
         self.assertEqual(got(scan(wrapped, 'a.emz')[1]), {ss.skey(*x[2:]): x[1:] for x in want})
         for bad in (wrapped[:-5], struct.pack('<4sIII', b'#EMZ', 0, len(raw) - 1, 16) + body):
             with self.assertRaises(SystemExit): ss.scan_blob(bad, '/a', [])
+
+    def test_fenrir_gzip_records(self):
+        raw = fixture.bnsh(); struct.pack_into('<I', raw := bytearray(raw), 0x1c, len(raw)); g = gzip.compress(raw)
+        want = []; ss.scan_blob(bytes(raw), '/a', want)
+        for head in (b'HSPK' + bytes(12), b'other'):
+            have = []; ss.scan_blob(head + ss.NSGZ + struct.pack('<Q', len(g)) + g + b'tail', '/a', have)
+            self.assertTrue(want); self.assertEqual([x[1:] for x in have], [x[1:] for x in want])
+        self.assertEqual(ss.nsgz_shaders(b'text NSGZ     and more text', 'main', 1 << 20), [])
+        for bad in (b'HSPK' + ss.NSGZ + struct.pack('<Q', 9) + b'x' * 9, b'HSPK' + ss.NSGZ + struct.pack('<Q', len(g) - 1) + g):
+            with self.assertRaises(SystemExit): ss.scan_blob(bad, '/a', [])
+
+    def test_zlib_outputs_in_main_only_for_its_game(self):
+        main = b'x\x9c junk' + zlib.compress(fixture.glslc([VS, PS])) + b'z' * 9 + zlib.compress(b'#version 450')
+        self.assertEqual([x[1:] for x in ssr_zlib_main.streams(ss, main, 'main')], [('vs', *VS), ('ps', *PS)])
+        self.assertEqual(ssr_zlib_main.scan_main(ss, main, 'main'), [])
 
 
 if __name__ == '__main__': unittest.main()
