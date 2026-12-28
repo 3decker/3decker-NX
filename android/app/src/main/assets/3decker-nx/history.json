@@ -410,6 +410,10 @@
    "console": "Switch 1",
    "name": "Piczle Cross Adventure"
   },
+  "01000EF0185BE000": {
+   "console": "Switch 1",
+   "name": "Sophstar"
+  },
   "01000F1021FB0000": {
    "console": "Switch 1",
    "name": "DRAGON QUEST MONSTERS: The Withered World"
@@ -461,6 +465,10 @@
   "01001300232F4000": {
    "console": "Switch 1",
    "name": "OCTOPATH TRAVELER 0 (Asian version)"
+  },
+  "010013401ABDC000": {
+   "console": "Switch 1",
+   "name": "The Cosmic Wheel Sisterhood"
   },
   "010013C00E930000": {
    "console": "Switch 1",
@@ -738,6 +746,10 @@
    "console": "Switch 1",
    "name": "Piczle Colors"
   },
+  "010029600D56A000": {
+   "console": "Switch 1",
+   "name": "Katana ZERO"
+  },
   "010029A0250DE000": {
    "console": "Switch 1",
    "name": "Dark Auction"
@@ -1014,6 +1026,10 @@
    "console": "Switch 1",
    "name": "Shin Megami Tensei III Nocturne HD Remaster"
   },
+  "01003B200B372000": {
+   "console": "Switch 1",
+   "name": "Hyper Light Drifter - Special Edition"
+  },
   "01003B4015BE4000": {
    "console": "Switch 1",
    "name": "The Sokoban"
@@ -1070,6 +1086,10 @@
    "console": "Switch 1",
    "name": "Piczle Cross: Story of Seasons"
   },
+  "01003F800CF5C000": {
+   "console": "Switch 1",
+   "name": "NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO"
+  },
   "01003FC01670C000": {
    "console": "Switch 1",
    "name": "13 Sentinels: Aegis Rim"
@@ -1089,6 +1109,10 @@
   "010040801A4C8000": {
    "console": "Switch 1",
    "name": "Blasphemous 2"
+  },
+  "010040A01407E000": {
+   "console": "Switch 1",
+   "name": "The Smurfs Mission Vileaf"
   },
   "010040C01D248000": {
    "console": "Switch 1",
@@ -1397,6 +1421,10 @@
   "010057D00B612000": {
    "console": "Switch 1",
    "name": "Into The Breach"
+  },
+  "0100584014660000": {
+   "console": "Switch 1",
+   "name": "Mecha Ritz: Steel Rondo"
   },
   "0100599012F08000": {
    "console": "Switch 1",
@@ -1950,6 +1978,10 @@
    "console": "Switch 1",
    "name": "Persona 5 Strikers"
   },
+  "010080B00AD66000": {
+   "console": "Switch 1",
+   "name": "Undertale"
+  },
   "010081A00EE62000": {
    "console": "Switch 1",
    "name": "Boomerang Fu"
@@ -2062,6 +2094,10 @@
    "console": "Switch 1",
    "name": "Piczle Lines 2: Into The Puzzleverse"
   },
+  "01008B101B87A000": {
+   "console": "Switch 1",
+   "name": "FM24 Touch"
+  },
   "01008B701BEE8000": {
    "console": "Switch 1",
    "name": "Stacklands"
@@ -2162,6 +2198,14 @@
    "console": "Switch 1",
    "name": "Doraemon Story of Seasons - Friends of the Great Kingdom"
   },
+  "01008EF00C900000": {
+   "console": "Switch 1",
+   "name": "The Journey Down Trilogy"
+  },
+  "01008F1008DA6000": {
+   "console": "Switch 1",
+   "name": "Darkest Dungeon"
+  },
   "01008F2005154000": {
    "console": "Switch 1",
    "name": "South Park: The Fractured but Whole"
@@ -2241,6 +2285,10 @@
   "010093C0215B4000": {
    "console": "Switch 1",
    "name": "The Hundred Line -Last Defense Academy-"
+  },
+  "010093D00C726000": {
+   "console": "Switch 1",
+   "name": "Downwell"
   },
   "01009440095FE000": {
    "console": "Switch 1",
@@ -2337,6 +2385,10 @@
   "01009BF0072D4000": {
    "console": "Switch 1",
    "name": "Captain Toad: Treasure Tracker"
+  },
+  "01009C8009026000": {
+   "console": "Switch 1",
+   "name": "LIMBO"
   },
   "01009CC00C97C000": {
    "console": "Switch 1",
@@ -2594,6 +2646,10 @@
    "console": "Switch 1",
    "name": "Good Job!"
   },
+  "0100B05026436000": {
+   "console": "Switch 1",
+   "name": "TetherGeist"
+  },
   "0100B0C0086B0000": {
    "console": "Switch 1",
    "name": "Mega Man 11"
@@ -2617,6 +2673,10 @@
   "0100B31015AF8000": {
    "console": "Switch 1",
    "name": "Death's Door"
+  },
+  "0100B3202490A000": {
+   "console": "Switch 1",
+   "name": "Windswept"
   },
   "0100B36008F90000": {
    "console": "Switch 1",
@@ -2974,9 +3034,17 @@
    "console": "Switch 1",
    "name": "Hotline Miami 2: Wrong Number"
   },
+  "0100D1801A0F4000": {
+   "console": "Switch 1",
+   "name": "Risk of Rain Returns"
+  },
   "0100D1B006744000": {
    "console": "Switch 1",
    "name": "Crash Bandicoot N. Sane Trilogy"
+  },
+  "0100D1C01B5B6000": {
+   "console": "Switch 1",
+   "name": "The Case of the Golden Idol"
   },
   "0100D250083B4000": {
    "console": "Switch 1",
@@ -3165,6 +3233,10 @@
   "0100DE70085E8000": {
    "console": "Switch 1",
    "name": "Outlast 2"
+  },
+  "0100DEC01622A000": {
+   "console": "Switch 1",
+   "name": "Chicory: A Colorful Tale"
   },
   "0100DFD026430000": {
    "console": "Switch 1",
@@ -3454,6 +3526,10 @@
    "console": "Switch 1",
    "name": "Castlevania Dominus Collection"
   },
+  "0100FB700D224000": {
+   "console": "Switch 1",
+   "name": "Layton's Mystery Journey: Katrielle and the Millionaires' Conspiracy – Deluxe Edition"
+  },
   "0100FB701C48C000": {
    "console": "Switch 1",
    "name": "Tale of Immortal"
@@ -3481,6 +3557,10 @@
   "0100FD8022DAA000": {
    "console": "Switch 1",
    "name": "Super Mario Galaxy 2"
+  },
+  "0100FDB00AA80000": {
+   "console": "Switch 1",
+   "name": "Layton's Mystery Journey: Katrielle and the Millionaires' Conspiracy DX+"
   },
   "0100FF500E34A000": {
    "console": "Switch 1",
@@ -3984,6 +4064,55 @@
    }
   },
   {
+   "id": "1.9.3-perfiles-opengl",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [
+    "010080B00AD66000",
+    "010029600D56A000",
+    "01009C8009026000",
+    "0100DEC01622A000",
+    "010093D00C726000",
+    "01003B200B372000",
+    "0100D1801A0F4000",
+    "0100B05026436000",
+    "010013401ABDC000",
+    "0100D1C01B5B6000",
+    "0100FB700D224000",
+    "0100FDB00AA80000",
+    "01008B101B87A000",
+    "01008EF00C900000",
+    "01003F800CF5C000",
+    "01008F1008DA6000",
+    "010014E00DB56000",
+    "0100217023F6C000",
+    "0100CD801CE5E000",
+    "010040A01407E000",
+    "0100B3202490A000",
+    "0100584014660000",
+    "01000EF0185BE000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Juegos nuevos para probar, los primeros que dibujan con OpenGL: Undertale, Katana ZERO, LIMBO, Balatro, NARUTO SHIPPUDEN: Ultimate Ninja STORM 4, Digimon Story Cyber Sleuth, Layton's Mystery Journey (Deluxe Edition, DX+), Hyper Light Drifter, Risk of Rain Returns, Darkest Dungeon, FM24 Touch, Well Dweller, Chicory, Downwell, TetherGeist, The Cosmic Wheel Sisterhood, The Case of the Golden Idol, The Smurfs: Mission Vileaf, Windswept, Sophstar, Mecha Ritz, The Journey Down Trilogy. Todavía no los hemos probado en un teléfono: cuéntanos cómo van con «Reportar este juego».",
+    "pt": "Jogos novos para testar, os primeiros que desenham com OpenGL: Undertale, Katana ZERO, LIMBO, Balatro, NARUTO SHIPPUDEN: Ultimate Ninja STORM 4, Digimon Story Cyber Sleuth, Layton's Mystery Journey (Deluxe Edition, DX+), Hyper Light Drifter, Risk of Rain Returns, Darkest Dungeon, FM24 Touch, Well Dweller, Chicory, Downwell, TetherGeist, The Cosmic Wheel Sisterhood, The Case of the Golden Idol, The Smurfs: Mission Vileaf, Windswept, Sophstar, Mecha Ritz, The Journey Down Trilogy. Ainda não os testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "New games to try, the first that draw with OpenGL: Undertale, Katana ZERO, LIMBO, Balatro, NARUTO SHIPPUDEN: Ultimate Ninja STORM 4, Digimon Story Cyber Sleuth, Layton's Mystery Journey (Deluxe Edition, DX+), Hyper Light Drifter, Risk of Rain Returns, Darkest Dungeon, FM24 Touch, Well Dweller, Chicory, Downwell, TetherGeist, The Cosmic Wheel Sisterhood, The Case of the Golden Idol, The Smurfs: Mission Vileaf, Windswept, Sophstar, Mecha Ritz, The Journey Down Trilogy. We have not tested them on a phone yet: tell us how they go with «Report this game»."
+   },
+   "reports": [
+    633,
+    1163,
+    1188,
+    1360,
+    1457,
+    1463,
+    2623
+   ]
+  },
+  {
    "id": "1.9.3-perfiles-192",
    "version": "1.9.3",
    "date": "-",
@@ -4068,6 +4197,30 @@
     2079,
     2302
    ]
+  },
+  {
+   "id": "1.9.3-opengl-ventana",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [
+    "010023301E41C000",
+    "010070E022546000",
+    "01002D4007AE0000",
+    "0100842014E72000",
+    "01004200189F4000",
+    "010029D00E740000",
+    "010026300BA4A000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos que dibujan con OpenGL ya tienen dónde mostrar la imagen. Entre los que ya estaban en la lista: Fate/stay night, Fate/hollow ataraxia, Mega Man Legacy Collection, Webbed, Factorio, DOOM 3 y Slay the Spire. Usan el OpenGL del propio teléfono, sea cual sea el driver elegido, y todavía no tienen estados guardados. Falta probarlos en un teléfono.",
+    "pt": "Os jogos que desenham com OpenGL agora têm onde mostrar a imagem. Entre os que já estavam na lista: Fate/stay night, Fate/hollow ataraxia, Mega Man Legacy Collection, Webbed, Factorio, DOOM 3 e Slay the Spire. Eles usam o OpenGL do próprio celular, seja qual for o driver escolhido, e ainda não têm estados salvos. Falta testá-los em um celular.",
+    "en": "Games that draw with OpenGL now have a place to show their picture. Among those already on the list: Fate/stay night, Fate/hollow ataraxia, Mega Man Legacy Collection, Webbed, Factorio, DOOM 3 and Slay the Spire. They use the phone's own OpenGL, whatever driver is chosen, and have no save states yet. They still have to be tried on a phone."
+   }
   },
   {
    "id": "1.9.3-movimiento-lateral-thor",
@@ -4204,6 +4357,23 @@
     "es": "Los juegos de PSP llegan a la app como prueba: agrega la carpeta de tus juegos (.iso, .cso, .chd o .pbp) en Todas las consolas y juega con botones y palanca en pantalla o con un mando, con estados guardados, resolución más alta y salto de cuadros. No hace falta BIOS.",
     "pt": "Os jogos de PSP chegam ao app como teste: adicione a pasta dos seus jogos (.iso, .cso, .chd ou .pbp) em Todos os consoles e jogue com botões e alavanca na tela ou com um controle, com estados salvos, resolução mais alta e salto de quadros. Não precisa de BIOS.",
     "en": "PSP games come to the app as a test: add your games' folder (.iso, .cso, .chd or .pbp) in All consoles and play with on-screen buttons and a stick or a controller, with save states, higher resolution and frame skip. No BIOS is needed."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.9.3-app-indonesio",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app ahora está en indonesio (Bahasa Indonesia), traducida por nosotros. Automático la muestra en teléfonos en ese idioma, y se puede elegir en Ajustes, Idioma de la app. Las correcciones son bienvenidas.",
+    "pt": "O app agora está em indonésio (Bahasa Indonesia), traduzido por nós. O modo Automático mostra em celulares nesse idioma, e dá para escolher em Configurações, Idioma do app. Correções são bem-vindas.",
+    "en": "The app is now in Indonesian (Bahasa Indonesia), translated by us. Automatic shows it on phones set to that language, and it can be picked in Settings, App language. Corrections are welcome."
    },
    "area": "app"
   },

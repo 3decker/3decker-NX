@@ -6491,3 +6491,13 @@ Skip {}	Lewati {}
 You have {}.	Kamu punya {}.
 On {}	Di {}
 Always {}	Selalu {}
+To touch the second screen, choose Wii U GamePad as the type of controller 1 in the input settings.	Untuk menyentuh layar kedua, pilih Wii U GamePad sebagai jenis controller 1 di pengaturan input.
+Smoother second screen	Layar kedua lebih mulus
+Companions move at up to 60 frames a second instead of 30. Being tested: it uses more battery and can slow the game.	Companion bergerak hingga 60 frame per detik, bukan 30. Sedang diuji: lebih boros baterai dan bisa memperlambat game.
+A companion's page moves at up to 60 frames a second instead of 30. Only companions made for 60 look different; the others stay the same. It gives the phone more work, so a heavy game can run slower. From the next game start.	Halaman companion bergerak hingga 60 frame per detik, bukan 30. Hanya companion yang dibuat untuk 60 yang terlihat berbeda; yang lain tetap sama. HP bekerja lebih berat, jadi game berat bisa lebih lambat. Berlaku mulai game dibuka lagi.
+Buttons on the second screen	Tombol di layar kedua
+Hide the buttons on the second screen	Sembunyikan tombol di layar kedua
+Rebuild sideways motion	Bangun ulang gerakan menyamping
+Try this if motion aim hardly moves to the side though up and down works (a gyroscope without that axis, as an AYN Thor's).	Coba ini kalau bidikan dengan gerakan hampir tidak bergeser ke samping padahal naik turunnya berfungsi (giroskop tanpa sumbu itu, seperti di AYN Thor).
+A roll of the handheld then moves the aim too. Hold it tilted up, not flat.	Memiringkan handheld ke samping lalu juga menggeser bidikan. Pegang agak tegak, jangan datar.
+Off: the gyroscope reports every turn	Mati: giroskop melaporkan semua putaran
