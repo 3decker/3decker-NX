@@ -181,7 +181,7 @@ typedef struct { mavc *a; size_t len; int picture; size_t vcl, nvcl; } au_ctx;  
 static void au_add(void *ctx, const uint8_t *nal, size_t n) {   // the access unit in Annex B, without parameter sets (they are in the decoder's csd)
     au_ctx *c = ctx; mavc *a = c->a; int t = nal[0] & 31;
     if (t == 7 || t == 8) { keep_ps(a, nal, n); return; }
-    if (t == 9) return;
+    if (t == 9 || t == 10 || t == 11) return;   // 3DECKER-NX: a delimiter, and the ends of a sequence and of a stream, which hold no picture (after nxnative, MIT: RichMan 11's movie ends with a packet of one alone)
     if (t >= 1 && t <= 5 && !c->picture) { c->picture = 1; c->vcl = c->len + 4; c->nvcl = n; }
     if (c->len + 4 + n > a->aucap) { a->aucap = (c->len + 4 + n) * 2; a->au = realloc(a->au, a->aucap); if (!a->au) die("movie: AVC buffer allocation failed"); }
     uint8_t *o = a->au + c->len; o[0] = o[1] = o[2] = 0; o[3] = 1; memcpy(o + 4, nal, n); c->len += 4 + n;
