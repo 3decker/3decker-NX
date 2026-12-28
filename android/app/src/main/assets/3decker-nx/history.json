@@ -4597,6 +4597,24 @@
    }
   },
   {
+   "id": "2.0.0-fitboxing-inicio-ajustes",
+   "version": "2.0.0",
+   "date": "-",
+   "games": [
+    "0100AC101BFA2000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Podía cerrarse al arrancar, al pedir un aviso del sistema, y al abrir sus ajustes, donde mira los recordatorios de la consola. Ahora la app responde a las dos cosas (sin recordatorios). Falta que un jugador lo confirme.",
+    "pt": "Podia fechar ao iniciar, ao pedir um aviso do sistema, e ao abrir os ajustes, onde olha os lembretes do console. Agora o app responde às duas coisas (sem lembretes). Falta um jogador confirmar.",
+    "en": "It could close while starting, when it asks for a system notice, and when opening its settings, where it looks at the console's reminders. The app now answers both (no reminders). A player still has to confirm it."
+   }
+  },
+  {
    "id": "2.0.0-efectos-memoria-declarada",
    "version": "2.0.0",
    "date": "-",

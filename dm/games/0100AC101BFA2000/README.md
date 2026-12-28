@@ -5,6 +5,8 @@
 > - Only the update 1.3.0 (`v524288`) is accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 
+> **3DECKER-NX, 2026-12-28:** the two engine answers this page counts on, the `notif:a` service (`dm/host/hle_sf.c`) and the boot screen's message 95 after `EnableStartupLogoDisappearedMessage` (`dm/host/hle_oe.c`), are in this app now, for every game. Not run on a phone here yet.
+
 Update 1.3.0 (v524288) over base game `[本体v1.0.0][0100AC101BFA2000]`. SDK 17.5.6. Unity 2023.2.15f1 IL2CPP on NVN, CRIWARE + FMOD audio. Modules `main`, `subsdk0` (`NintendoSDK_movie`) and `sdk`. Dual Joy-Con motion controls (hands boxing) supported on macOS natively via dedicated Joy-Con HID driver (`joycon_mac.h`).
 
 ## What it needs

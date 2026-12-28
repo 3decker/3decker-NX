@@ -153,6 +153,8 @@ int main(void) {
     CHECK(h_oe_InactivityMode() == 2 && h_oe_InactivityExtQ(), "unsafe inactivity extension is mode 2");
     h_oe_InactivityExtSafe(0x100);
     CHECK(h_oe_InactivityMode() == 0 && !h_oe_InactivityExtQ(), "clearing the extension restores mode 0");
+    h_oe_FinishLogo(); CHECK(empty(), "finishing the boot screen queues nothing");
+    h_oe_EnableStartupLogoMessage(); CHECK(pop_is(95) && empty(), "EnableStartupLogoDisappearedMessage: the boot screen is already gone, message 95 is queued");
     h_oe_CrashReportOff(); CHECK(g_crash_report == 0, "DisableCrashReport returns without an am proxy (FIFA 23 Legacy Edition crashed on a null one)");
     h_oe_CrashReportOn(); CHECK(g_crash_report == 1, "EnableCrashReport returns without an am proxy");
     h_oe_SetPerfCfgBoth(0x20004); h_oe_SetPerfCfgBoth(0x20004); CHECK(g_perfcfg_both == 0x20004, "SetPerformanceConfiguration(int) returns without an apm session (Warhammer Survivors crashed on a null one)");

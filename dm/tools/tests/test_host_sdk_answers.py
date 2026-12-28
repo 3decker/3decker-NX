@@ -1,0 +1,140 @@
+"""SDK calls that games brought from other profiles make and the host did not answer: the boot screen's message and the reminder alarms' service (Fit Boxing 3), the rest of the six-axis
+calls (Nintendo Switch Sports), the steady clock's now() (Mega Man Legacy Collection) and the adjustable clocks (Layton's Mystery Journey). The host's own C, on this computer,
+over a small stand-in for hle.h (the host itself is for arm64 Android)."""
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import test_time_zone_rule as tz  # noqa: E402  its stand-in for hle.h, with Windows' clocks
+
+HOST = Path(__file__).resolve().parents[2] / 'host'
+CC = next((c for c in ('clang', 'cc', 'gcc') if shutil.which(c)), None)
+
+CLOCKS = r'''
+#undef NDEBUG
+#include <assert.h>
+#include "hle_time.c"
+int main(int argc, char **argv) {
+    int net = argc > 1; int64_t t = -7, u; uint8_t tp[24], c[0x20], a[0x20];
+    memset(c, 0xa5, 0x20); memset(a, 0xa5, 0x20);
+    assert(h_time_SteadyNow(tp) == RES_OK && h_time_SteadyClockNow() == *(int64_t *)tp && h_time_SteadyClockNow() > 0);
+    u = h_time_now(); assert(u == 1700000000);
+    h_time_AdjUserAdjust(); h_time_AdjNetAdjust();
+    assert(h_time_adj_now() == u && h_time_AdjGetCurrentTime(&t) == RES_OK && t == u);
+    assert(h_time_GetContext(c) == RES_OK && h_time_AdjContext(a) == RES_OK && !memcmp(a, c, 0x20));
+    memset(a, 0xa5, 0x20); t = -7;
+    if (net) {
+        assert(h_time_NetNow(&t) == RES_OK && t == u && h_time_AdjNetNow(&t) == RES_OK && h_time_net_now() == u && h_time_adj_net_now() == u);
+        assert(h_time_NetContext(a) == RES_OK && !memcmp(a, c, 0x20) && h_time_AdjNetContext(a) == RES_OK);
+    } else {   /* every game without the option: unavailable, with nothing written */
+        assert(h_time_NetNow(&t) == RES_FAIL && h_time_AdjNetNow(&t) == RES_FAIL && t == -7 && !h_time_net_now() && !h_time_adj_net_now());
+        assert(h_time_NetContext(a) == 0x74 && h_time_AdjNetContext(a) == 0x74 && a[0] == 0xa5 && a[0x1f] == 0xa5);
+    }
+    return 0;
+}
+'''
+
+SMALL = r'''
+#undef NDEBUG
+#include <assert.h>
+#include <pthread.h>
+#include <stdatomic.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+typedef uint32_t Result;
+#define RES_OK 0u
+#define LOG(...) ((void)0)
+#define HLE_FORCE(mangled, why, ret, cname, ...) static ret cname(__VA_ARGS__)
+#define HLE_FORCE_BIG HLE_FORCE
+typedef struct { float gyro[3]; } motion_state;
+static int live;
+static int player_of(uint32_t id) { return (int)id; }
+static int motion_live(int p, motion_state *ms) { (void)p; (void)ms; return live; }
+'''
+SIX = r'''
+int main(void) {
+    uint32_t p1 = 0, right = 1u << 16, full = 2u << 16, handheld = 0x20u << 8, bad_id = 9u << 8, bad_dev = 3u << 16;
+    uint8_t info[0xd0], cal[0x748], want[0x744]; float f;
+    memset(info, 0xa5, sizeof info); assert(h_hid_SixIcInfo(info, &p1) == RES_OK);
+    memcpy(&f, info, 4); assert(f == 2000); memcpy(&f, info + 0x64, 4); assert(f == 8); assert(info[0xc8] == 0xa5);
+    assert(h_hid_SixIcInfo(info, &bad_id) == 0x58aca && h_hid_SixIcInfo(info, &bad_dev) == 0xd6ca && h_hid_SixIcInfo(info, &handheld) == RES_OK);
+    assert(!h_hid_SixNewly(&p1)); h_hid_SixNewlyReset(&p1);
+    memset(cal, 0xa5, sizeof cal); assert(h_hid_SixCalLoad(cal, &p1) == RES_OK && !cal[0] && !cal[0x743] && cal[0x744] == 0xa5);
+    live = 1; assert(h_hid_SixCalLoad(cal, &p1) == (202u | 108u << 9));
+    for (int i = 0; i < 0x744; i++) want[i] = (uint8_t)(i * 7 + 1);
+    assert(h_hid_SixCalStore(&full, want) == RES_OK && h_hid_SixCalLoad(cal, &p1) == RES_OK && !memcmp(cal, want, 0x744));   /* one sensor, two names */
+    assert(h_hid_SixCalLoad(cal, &right) == (202u | 108u << 9) && h_hid_SixCalStore(&bad_id, want) == 0x58aca);
+    return 0;
+}
+'''
+LOGO = r'''
+static uint32_t got[4]; static int n;
+static void mq_push(uint32_t m) { got[n++] = m; }
+%s
+int main(void) { h_oe_FinishLogo(); assert(!n); h_oe_EnableStartupLogoMessage(); assert(n == 1 && got[0] == 95); return 0; }
+'''
+
+
+@unittest.skipUnless(CC, 'no C compiler')
+class SdkAnswers(unittest.TestCase):
+    def build(self, d, src):
+        (d / 't.c').write_text(src, encoding='utf-8')
+        r = subprocess.run([CC, '-std=gnu11', '-D_GNU_SOURCE', '-O1', '-w', '-pthread', '-o', str(d / 't.exe'), str(d / 't.c')], capture_output=True, text=True, encoding='utf-8')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return str(d / 't.exe')
+
+    def run_ok(self, *a, **env):
+        base = {k: v for k, v in os.environ.items() if not k.startswith('DM_')}
+        r = subprocess.run(a, env={**base, **env}, capture_output=True, text=True, encoding='utf-8', timeout=60)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_clocks(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            for f in ('hle_time.c', 'hle_note.h'): shutil.copy(HOST / f, d)
+            (d / 'hle.h').write_text(tz.HLE_H, encoding='utf-8')
+            exe = self.build(d, CLOCKS)
+            self.run_ok(exe, DM_FIXED_TIME='1700000000', TZ='UTC')
+            self.run_ok(exe, 'net', DM_FIXED_TIME='1700000000', TZ='UTC', DM_NET_CLOCK='1')
+
+    def test_six_axis(self):
+        s = (HOST / 'hle_hid.c').read_text(encoding='utf-8')
+        part = s[s.index('#define RES_SIX_BAD_NPAD'):s.index('HLE_FORCE("_ZN2nn3hid25GetGyroscopeZeroDriftModeE')]
+        with tempfile.TemporaryDirectory() as t: self.run_ok(self.build(Path(t), SMALL + part + SIX))
+
+    def test_startup_logo_message(self):
+        s = (HOST / 'hle_oe.c').read_text(encoding='utf-8')
+        rows = [line for line in s.splitlines() if line.startswith(('enum { MSG_EXIT', 'HLE_FORCE("_ZN2nn2oe17FinishStartupLogoEv"', 'HLE_FORCE("_ZN2nn2oe35EnableStartupLogo'))]
+        self.assertEqual(len(rows), 3)
+        with tempfile.TemporaryDirectory() as t: self.run_ok(self.build(Path(t), SMALL + LOGO % '\n'.join(rows)))
+
+    def test_services(self):   # dm/host/tests/t_sf.c as it is: the alarms' service among the others
+        h = (HOST / 'hle.h').read_text(encoding='utf-8')
+        types = h[h.index('// PEANUTS begin: a host service that reads its request'):]
+        types = types[:types.index('hle_new_event(')]; types = types[:types.rindex('\n') + 1]
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t); (d / 'tests').mkdir()
+            for f in ('hle_sf.c', 'hle_irs.c'): shutil.copy(HOST / f, d)
+            shutil.copy(HOST / 'tests/t_sf.c', d / 'tests')
+            (d / 'hle_savestate.h').write_text('#define DM_SS_KEEP(v)\n', encoding='utf-8')
+            (d / 'hle.h').write_text('#pragma once\n' + tz.HLE_H.replace('static uint64_t guest_ns', 'static __attribute__((unused)) uint64_t guest_ns').replace('static void die(const char *w)', 'static void die(const char *w, ...)')
+                                     + 'typedef struct { const void *bytes; size_t size; } hle_shmem; uint32_t hle_new_shmem(const hle_shmem *m);\n' + types + 'uint32_t hle_new_event(uint32_t *write_end);\n', encoding='utf-8')
+            (d / 't.c').write_text('#include "tests/t_sf.c"\n', encoding='utf-8')
+            r = subprocess.run([CC, '-std=gnu11', '-D_GNU_SOURCE', '-O1', '-w', '-pthread', '-o', str(d / 't.exe'), str(d / 't.c')], capture_output=True, text=True, encoding='utf-8')
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.run_ok(str(d / 't.exe'))
+
+    def test_each_call_is_taken_over_once(self):
+        src = ''.join(p.read_text(encoding='utf-8') for p in sorted(HOST.glob('*.c')))
+        names = re.findall(r'^HLE_FORCE(?:_BIG)?\("(_ZN2nn(?:4time|3hid|2oe)[^"]+)"', src, re.M)
+        self.assertEqual(sorted({n for n in names if names.count(n) > 1}), [])
+
+
+if __name__ == '__main__': unittest.main()

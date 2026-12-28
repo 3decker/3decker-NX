@@ -24,6 +24,20 @@ static Result request(uint32_t h, uint32_t *m, unsigned cmd) {
     m[4] = 0x49434653; m[5] = 0; m[6] = cmd; m[7] = 0;
     return h_sf_Send(h, m, 0x100);
 }
+// The same on a domain session as the SDK's notif:a client sends it: the process ID in a special header when pid, one B descriptor (the buffer buf) when buf, the domain header for
+// object 1 at the first 16-byte boundary after them, then "SFCI"
+static Result domain_request(uint32_t h, uint32_t *m, unsigned cmd, int pid, void *buf, uint32_t size) {
+    memset(m, 0xcc, 0x100);
+    m[0] = 4 | (buf ? 1u << 24 : 0); m[1] = 16 | (pid ? 1u << 31 : 0);
+    uint32_t *p = m + 2;
+    if (pid) { *p++ = 1; *p++ = 0; *p++ = 0; }
+    if (buf) { uint64_t a = (uint64_t)(uintptr_t)buf; *p++ = size; *p++ = (uint32_t)a; *p++ = (uint32_t)(a >> 32 & 0xf) << 28 | (uint32_t)(a >> 36 & 7) << 2; }
+    size_t cm = ((size_t)((uint8_t *)p - (uint8_t *)m) + 15) & ~(size_t)15;
+    uint32_t *d = (uint32_t *)((uint8_t *)m + cm);
+    d[0] = 1 | 16u << 16; d[1] = 1; d[2] = d[3] = 0;   // domain header: send a message to object 1, 16 bytes of data
+    d[4] = 0x49434653; d[5] = 0; d[6] = cmd; d[7] = 0;
+    return h_sf_Send(h, m, 0x100);
+}
 int main(void) {
     uint32_t m[0x40], h = 0;
     CHECK(h_sf_Connect(&h, "olsc:u") == RES_OK && h, "olsc:u is served");
@@ -61,6 +75,17 @@ int main(void) {
         h_sf_Close(mn);
     }
 
+    // notif:a as nn::notification::ListAlarmSettings reaches it: connect, a domain, Initialize with the process ID, then List into the caller's array, which stays untouched
+    uint32_t notif = 0, obj = 0; uint8_t alarms[8 * 0x40], before[sizeof alarms];
+    memset(alarms, 0xa5, sizeof alarms); memcpy(before, alarms, sizeof alarms);
+    CHECK(h_sf_Connect(&notif, "notif:a") == RES_OK && notif, "notif:a is served");
+    CHECK(h_sf_ToDomain(&obj, notif) == RES_OK && obj == 1, "notif:a converts to a domain");
+    CHECK(domain_request(notif, m, 1000, 1, NULL, 0) == RES_OK && m[8] == 0x4f434653 && m[10] == RES_OK, "notif:a Initialize with the process ID: success");
+    CHECK(domain_request(notif, m, 520, 0, alarms, sizeof alarms) == RES_OK && m[8] == 0x4f434653 && m[10] == RES_OK, "notif:a ListAlarmSettings: success");
+    CHECK(m[12] == 0, "no alarms listed");
+    CHECK(!memcmp(alarms, before, sizeof alarms), "the caller's alarm array is not written");
+    CHECK(domain_request(notif, m, 500, 0, alarms, 0x40) == RES_OK && m[10] == RES_OK && m[12] == 0, "notif:a RegisterAlarmSetting: success, ID 0");
+    h_sf_Close(notif);
     // irs (L.A. Noire 1.2 links its own nn::irsensor client): the handheld camera's handle, and the status memory's handle copied to the client
     uint32_t irs = 0;
     CHECK(h_sf_Connect(&irs, "irs") == RES_OK && irs, "irs is served");

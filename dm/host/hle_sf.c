@@ -19,7 +19,10 @@ typedef Result (*sf_answer)(unsigned cmd, uint32_t *copy);
 static struct { char name[16]; int used, domain; uint64_t seen; sf_answer answer; sf_serve serve; unsigned next_obj; } g_sf[SF_MAX];   // PEANUTS: seen is a 64-bit set of the objects / commands logged; serve, next_obj: services that read their requests (hle.h sf_req)
 DM_SS_KEEP(g_sf)   // 3DECKER-NX: save states: the game keeps the sessions' numbers; the answering functions lie where they did (hle_savestate.c host_id)
 static pthread_mutex_t g_sf_mu = PTHREAD_MUTEX_INITIALIZER;
-static const char *const sf_served[] = {"olsc:u", "caps:su", "caps:u", "caps:a", "caps:c", "caps:sc", "caps:ss", "bt", "btm:u", "mnpp:app"};   // PEANUTS(upstream-candidate): offline Bluetooth
+// 3DECKER-NX: notif:a, the reminder alarms (nn::notification; Fit Boxing 3 lists them when its Settings open): the SDK's client sends 1000 Initialize (with the process ID), 500 Register,
+// 510 Update, 520 List, 530 LoadApplicationParameter and 540 Delete, and aborts when the service is refused or a command fails. Success with zeroed output: no alarms, and none is kept.
+// After hidayat077/Polar (MIT), its PR 1974
+static const char *const sf_served[] = {"olsc:u", "caps:su", "caps:u", "caps:a", "caps:c", "caps:sc", "caps:ss", "notif:a", "bt", "btm:u", "mnpp:app"};   // PEANUTS(upstream-candidate): offline Bluetooth
 // mnpp:app (13.0.0+, mission events): Initialize (command 0) takes a PID and a reserved u64, SubmitEvent (1) a Uid and an input buffer; neither has output. SNES – Nintendo Switch Online 6.0.0
 // links its own client in main and aborts with sm's 0xe15 (main+0x37084) when it is refused, as a game is started. Offline stand-in: events are acknowledged and dropped (upstream nxnative did the same)
 // PEANUTS: services that read their requests and answer with data (hle.h sf_req), each only when its condition holds (the audio renderer service: an SDK with no renderer of its own)
