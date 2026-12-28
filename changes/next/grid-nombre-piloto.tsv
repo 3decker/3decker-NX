@@ -1,0 +1,8 @@
+games	0100DC800A602000
+kind	arreglo
+status	en prueba
+tier	todas
+es	Podía quedarse parado al pedir el nombre del piloto: el teclado se cerraba antes de que el juego lo viera abierto. Ahora se abre y responde como en la consola. Falta que un jugador lo confirme.
+pt	Podia ficar parado ao pedir o nome do piloto: o teclado fechava antes que o jogo o visse aberto. Agora ele abre e responde como no console. Falta um jogador confirmar.
+en	It could get stuck when asking for the driver's name: the keyboard closed before the game saw it open. It now opens and answers as on the console. A player still has to confirm it.
+source	dm/host/hle_swkbd.c DM_SWKBD_INLINE_ECHO

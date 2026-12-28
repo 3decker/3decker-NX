@@ -7,6 +7,8 @@
 > - `feral_defaults.tsv` left out: the author's first graphics settings: the game writes its own.
 > - It makes shaders when it starts: Prepare opens it once by itself to finish.
 
+> **3DECKER-NX, 2026-12-28:** the first two notes of "Found on this game" were missing here: the on-screen keyboard closed before the game had seen it, and its opening was not answered, so the game could stay at the driver's first name. The option `DM_SWKBD_INLINE_ECHO` (on by default for this game only, `dm/host/hle_swkbd.c`) does both, and the input box starts from the name that is there. Not run on a phone here yet.
+
 Switch update 1.10.1_70328 (`v655360`) uses Codemasters' EGO engine, Wwise and NVN 55.15 from Nintendo SDK 15.3.2. Feral Interactive developed the Switch version. The [profile](game.tsv) loads `main`, NintendoSDK_movie (`subsdk0`), GLSLC (`subsdk1`) and `sdk` through the standard rewriter. [Feral's Switch release page](https://www.feralinteractive.com/en/games/gridautosport/switch/)
 
 ## Profile

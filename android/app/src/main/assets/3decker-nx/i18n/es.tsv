@@ -689,6 +689,8 @@ Screen image fix	Arreglo de la imagen de pantalla
 For a flickering picture: keeps what the game draws into its screen images from a compute shader. On by default for this game. One player confirmed it on Adreno 732. Restart the game to apply.	Para una imagen que parpadea: conserva lo que el juego dibuja en sus imágenes de pantalla con un shader de cómputo. Encendido de inicio en este juego. Un jugador lo confirmó en Adreno 732. Reinicia el juego para aplicarlo.
 Main menu crash fix	Arreglo menú principal
 The game can close in the main menu without this. Untested. Restart the game to apply.	Sin esto el juego puede cerrarse en el menú principal. Sin probar. Reinicia el juego para aplicarlo.
+Name entry fix	Arreglo al poner nombre
+The game can stay at the driver's name without this. Untested. Restart the game to apply.	Sin esto el juego puede quedarse en el nombre del piloto. Sin probar. Reinicia el juego para aplicarlo.
 Start and picture fix	Arreglo de inicio e imagen
 The game stops before its first picture without this. Untested. Restart the game to apply.	Sin esto el juego se cierra antes de su primera imagen. Sin probar. Reinicia el juego para aplicarlo.
 Compressed texture fix	Arreglo de texturas comprimidas
