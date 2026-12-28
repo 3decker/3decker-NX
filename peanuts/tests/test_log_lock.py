@@ -14,6 +14,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+sys.path.append(str(Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import hostcc  # the POSIX calls a Windows C library lacks
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = [ROOT / 'dm/host/dm.h', ROOT / 'dm/host/hle_mod.c']
@@ -76,13 +78,14 @@ def log_define(path):
     return re.sub(r'\s+//.*$', '', lines[0])
 
 
+@hostcc.posix_only('alarm() and SIGALRM, which end a run that hangs')
 @unittest.skipUnless(shutil.which('cc'), 'a C compiler required')
 class LogLock(unittest.TestCase):
     def run_harness(self, define):
         with tempfile.TemporaryDirectory() as d:
             src, exe = Path(d) / 'h.c', Path(d) / 'h'
             src.write_text(HARNESS.replace('@LOG@', define), encoding='utf-8', newline='')
-            build = subprocess.run(['cc', '-O1', '-Wall', '-Werror', '-pthread', '-o', str(exe), str(src)], capture_output=True, text=True)
+            build = hostcc.run(['cc', '-O1', '-Wall', '-Werror', '-pthread', '-o', str(exe), str(src)], capture_output=True, text=True)
             self.assertEqual(build.returncode, 0, build.stderr)
             return subprocess.run([str(exe)], capture_output=True, text=True, timeout=60)
 

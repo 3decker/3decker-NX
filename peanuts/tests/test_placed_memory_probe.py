@@ -4,6 +4,9 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import sys
+sys.path.append(str(Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import hostcc  # the POSIX calls a Windows C library lacks
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -60,6 +63,7 @@ int main(void){
 }
 '''
 
+@hostcc.posix_only('memfd_create and MAP_FIXED')
 class PlacedMemoryProbeTest(unittest.TestCase):
     @unittest.skipUnless(shutil.which('cc'), 'C compiler required')
     def test_advertised_but_broken_maps(self):
@@ -68,7 +72,7 @@ class PlacedMemoryProbeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='peanuts-placed-') as td:
             p = Path(td)
             (p / 'test.c').write_text(HARNESS.replace('USAGE', usage), encoding='utf-8', newline='')
-            subprocess.run(['cc', '-std=gnu11', '-g', '-fsanitize=address,undefined', '-I'+str(ROOT),
+            hostcc.run(['cc', '-std=gnu11', '-g', '-fsanitize=address,undefined', '-I'+str(ROOT),
                             '-I'+str(ROOT / 'dm/third_party/vulkan-headers/include'), str(p / 'test.c'), '-o', str(p / 'test')], check=True)
             subprocess.run([str(p / 'test')], check=True)
 

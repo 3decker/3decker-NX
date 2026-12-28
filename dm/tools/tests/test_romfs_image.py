@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
+import hostcc  # the POSIX calls a Windows C library lacks
 
 REPO = Path(__file__).resolve().parents[3]
 spec = importlib.util.spec_from_file_location('romfs_image', REPO / 'dm/tools/romfs_image.py')
@@ -31,7 +32,7 @@ class Images(unittest.TestCase):
                           '    if (!m) return 1;\n'
                           '    romfs_image_close(m);\n    return 0;\n}\n', encoding='utf-8', newline='')
         cls.validator = root / 'validate'
-        subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-I', str(REPO / 'dm/host'),
+        hostcc.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-I', str(REPO / 'dm/host'),
                         str(source), '-o', str(cls.validator)], check=True)
 
     def setUp(self):
@@ -66,10 +67,10 @@ class Images(unittest.TestCase):
         identity = image.file_identity(self.dst)
         image.pack(self.src, self.dst, reuse=True)
         self.assertEqual(image.file_identity(self.dst), identity)
-        # Same length and a restored mtime: ctime still invalidates the cached image.
+        # Same length and a restored mtime: ctime still invalidates the cached image (Windows has no such time: st_ctime is the file's creation)
         times = (self.src / 'a').stat()
         (self.src / 'a').write_bytes(b'new')
-        os.utime(self.src / 'a', ns=(times.st_atime_ns, times.st_mtime_ns))
+        os.utime(self.src / 'a', ns=(times.st_atime_ns, times.st_mtime_ns + (10**9 if os.name == 'nt' else 0)))
         image.pack(self.src, self.dst, reuse=True)
         self.assertEqual(self.content('a'), b'new')
         (self.src / 'added').write_bytes(b'added')

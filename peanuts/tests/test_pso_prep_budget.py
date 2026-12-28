@@ -146,7 +146,7 @@ def harness(engine):
     types = between(s, 'typedef struct { uint8_t md[6][8];', 'static _Atomic uint64_t g_pf_set')
     hashes = between(s, 'static uint64_t prec_hash(', 'static void *pl_slurp(')
     step = (between(s, '#define PP_MAXT 8', '// The guard (vka_psoguard.h)') + 'PG_STUBS\n#define PP_HELD (UINT32_MAX - 1)\n' +
-            between(s, "// 3DECKER-NX: the memory maps, looked at every 2 s", '// The programs the game sets (nvnProgramSetShaders)'))
+            between(s, "// 3DECKER-NX: the memory maps, looked at by whichever comes first", '// The programs the game sets (nvnProgramSetShaders)'))
     return (HARNESS.replace('TYPES', types).replace('HASHES', hashes).replace('\nOPEN\n', '\n' + between(s, 'static void pcl_open(void) {', "// The shader parts' cache, its stamp") + '\n')
             .replace('\nWRITE\n', '\n' + between(s, 'static int pc_write_parts(', '// The cache and the prewarm list') + '\n').replace('\nSAVE\n', '\n' + between(s, 'static void pcl_save(int force) {', '// PEANUTS: before the game (vka_pso_prepare_launch)') + '\n').replace('\nSTEP\n', '\n' + step + '\n'))
 

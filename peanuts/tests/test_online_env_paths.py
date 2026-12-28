@@ -6,6 +6,9 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import sys
+sys.path.append(str(Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import hostcc  # the POSIX calls a Windows C library lacks
 
 ROOT = Path(__file__).resolve().parents[2]
 NXLAUNCH = ROOT / 'android/app/src/main/cpp/nxlaunch.c'
@@ -48,6 +51,7 @@ class DropOnlineEnv(unittest.TestCase):
         t = NXLAUNCH.read_text(encoding='utf-8')
         a = t.index('extern char **environ;')
         block = t[a:t.index('\n}\n', t.index('static void drop_online_env(void) {')) + 3]
+        if hostcc.WINDOWS: block = block.replace('extern char **environ;', '')   # a macro of stdlib.h there
         harness = '#define _GNU_SOURCE\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n' + block + r'''
 int main(void) {
     setenv("PN_ONLINE", "1", 1); setenv("PN_ONLINE_UNVERIFIED", "1", 1); setenv("PN_NEXTENDO_SERVER", "192.0.2.1", 1);
@@ -61,7 +65,7 @@ int main(void) {
         with tempfile.TemporaryDirectory(prefix='drop-online-env-') as td:
             src, exe = Path(td) / 'drop.c', Path(td) / 'drop'
             src.write_text(harness, encoding='utf-8', newline='')
-            subprocess.run(['cc', '-std=c11', '-Wall', '-Werror', '-o', str(exe), str(src)], check=True)
+            hostcc.run(['cc', '-std=c11', '-Wall', '-Werror', '-o', str(exe), str(src)], check=True)
             r = subprocess.run([str(exe)], capture_output=True, text=True, check=True)
         self.assertEqual(r.stdout.split(), ['PN_ONLINE=-', 'PN_ONLINE_UNVERIFIED=-', 'PN_NEXTENDO_SERVER=-', 'PN_NEXTENDO_TOKEN=-',
                                             'PN_NET_TRACE=1', 'DM_VK_DRIVER=system', 'XPN_ONLINE=1'])

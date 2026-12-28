@@ -11,6 +11,7 @@ import tempfile
 import unittest
 from pathlib import Path
 import javarun  # UTF-8 javac/java and a timeout on every OS
+import hostcc  # the POSIX calls a Windows C library lacks
 
 REPO = Path(__file__).resolve().parents[3]
 SRC = REPO / 'android/app/src/main/java/dev/nxnative/android'
@@ -22,7 +23,12 @@ public final class BuildConfig {
 }
 '''
 # PEANUTS(upstream-candidate): glibc exposes nftw and FTW_DEPTH/FTW_PHYS with XSI declarations enabled.
-HARNESS = '''#define _XOPEN_SOURCE 700
+HARNESS = '''#ifdef _WIN32
+#include "posix_on_windows.h"
+static int win_remove(const char *p) { return remove(p) && _rmdir(p) ? -1 : 0; }   // an empty folder too
+#define remove win_remove
+#else
+#define _XOPEN_SOURCE 700
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -33,6 +39,7 @@ HARNESS = '''#define _XOPEN_SOURCE 700
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#endif
 #define LOG(...) (printf(__VA_ARGS__), printf("\\n"))
 static void swap_dir_meta(const char *a, const char *b) { (void)a; (void)b; }
 static void note_report(const char *a, const char *b) { (void)a; (void)b; }
@@ -63,7 +70,7 @@ def tree(d):
     out = {}
     for p in sorted(Path(d).rglob('*')):
         if p.name.endswith('.lock'): continue
-        out[str(p.relative_to(d))] = None if p.is_dir() else p.read_bytes().replace(str(d).encode(), b'ROOT')
+        out[p.relative_to(d).as_posix()] = None if p.is_dir() else p.read_bytes().replace(str(d).encode(), b'ROOT')
     return out
 
 
@@ -83,7 +90,7 @@ def scenarios(root):
 
     def pend2_partial(r):
         s = base(r); a = copy(s, '.new', {'slot0.bin': 'newer', 'c.bin': 'c'}); (s / 'stale.bin').unlink()
-        Path(str(s) + '.pend2').write_text(str(a), encoding='utf-8', newline=''); (a / 'c.bin').rename(s / 'c.bin'); return s
+        Path(str(s) + '.pend2').write_text(str(a), encoding='utf-8', newline=''); (a / 'c.bin').replace(s / 'c.bin'); return s
 
     def empty_pend2(r):
         s = base(r); a = copy(s, '.new', {'only.bin': 'only'}); Path(str(s) + '.pend1').write_text(str(a), encoding='utf-8', newline=''); Path(str(s) + '.pend2').write_text('', encoding='utf-8', newline=''); return s
@@ -119,11 +126,11 @@ def scenarios(root):
 
     def delta_pend2_partial(r):
         s, a = delta(r); (s / 'stale.bin').unlink(); shutil.rmtree(s / 'old')
-        Path(str(s) + '.pend2').write_text(str(a), encoding='utf-8', newline=''); (a / 'slot0.bin').rename(s / 'slot0.bin'); return s
+        Path(str(s) + '.pend2').write_text(str(a), encoding='utf-8', newline=''); (a / 'slot0.bin').replace(s / 'slot0.bin'); return s
 
     def delta_done(r):
-        s, a = delta(r); (s / 'stale.bin').unlink(); shutil.rmtree(s / 'old'); (a / 'slot0.bin').rename(s / 'slot0.bin')
-        (s / 'sub').mkdir(); (a / 'sub/y.bin').rename(s / 'sub/y.bin'); (a / 'empty').rename(s / 'empty'); Path(str(s) + '.pend1').write_text(str(a), encoding='utf-8', newline=''); return s
+        s, a = delta(r); (s / 'stale.bin').unlink(); shutil.rmtree(s / 'old'); (a / 'slot0.bin').replace(s / 'slot0.bin')
+        (s / 'sub').mkdir(); (a / 'sub/y.bin').replace(s / 'sub/y.bin'); (a / 'empty').replace(s / 'empty'); Path(str(s) + '.pend1').write_text(str(a), encoding='utf-8', newline=''); return s
     # PEANUTS end
 
     return {'pend1': pend1, 'pend2_partial': pend2_partial, 'empty_pend2': empty_pend2, 'pend1_gone': pend1_gone, 'foreign': foreign, 'foreign_dir': foreign_dir,
@@ -187,7 +194,7 @@ class LauncherJvm(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
             (d / 'recover.c').write_text(HARNESS % swap_code(), encoding='utf-8', newline='')
-            subprocess.run(['cc', '-std=gnu11', '-w', '-o', str(d / 'recover'), str(d / 'recover.c')], check=True, capture_output=True, text=True)
+            hostcc.run(['cc', '-std=gnu11', '-w', '-I', str(Path(__file__).parent), '-o', str(d / 'recover'), str(d / 'recover.c')], check=True, capture_output=True, text=True)
             refused = {'pend1_gone', 'foreign', 'foreign_dir'}
             for name, make in scenarios(d).items():
                 with self.subTest(name):
@@ -217,7 +224,7 @@ class HostSwap(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
             (d / 'recover.c').write_text(HARNESS % swap_code(), encoding='utf-8', newline='')
-            subprocess.run(['cc', '-std=gnu11', '-w', '-o', str(d / 'swap'), str(d / 'recover.c')], check=True, capture_output=True, text=True)
+            hostcc.run(['cc', '-std=gnu11', '-w', '-I', str(Path(__file__).parent), '-o', str(d / 'swap'), str(d / 'recover.c')], check=True, capture_output=True, text=True)
             s = d / 'saves/040074A01BF12000'; (s / 'old').mkdir(parents=True)
             (s / 'slot0.bin').write_text('old', encoding='utf-8', newline=''); (s / 'stale.bin').write_text('stale', encoding='utf-8', newline=''); (s / 'old/x.bin').write_text('x', encoding='utf-8', newline='')
             a = Path(str(s) + '.new'); (a / 'sub').mkdir(parents=True); (a / 'slot0.bin').write_text('new', encoding='utf-8', newline=''); (a / 'sub/y.bin').write_text('y', encoding='utf-8', newline='')
@@ -232,9 +239,10 @@ class HostSwap(unittest.TestCase):
     # PEANUTS begin
     def build(self, d):
         (d / 'recover.c').write_text(HARNESS % swap_code(), encoding='utf-8', newline='')
-        subprocess.run(['cc', '-std=gnu11', '-w', '-o', str(d / 'swap'), str(d / 'recover.c')], check=True, capture_output=True, text=True)
+        hostcc.run(['cc', '-std=gnu11', '-w', '-I', str(Path(__file__).parent), '-o', str(d / 'swap'), str(d / 'recover.c')], check=True, capture_output=True, text=True)
         return d / 'swap'
 
+    @hostcc.posix_only('a read-only folder')
     def test_failure_after_the_marker_keeps_the_copy(self):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d); x = self.build(d)
@@ -253,6 +261,7 @@ class HostSwap(unittest.TestCase):
             self.assertEqual(tree(s), {'ro': None, 'slot0.bin': b'new'})
             self.assertFalse(Path(str(s) + '.pend1').exists() or Path(str(s) + '.pend2').exists() or a.exists())
 
+    @hostcc.posix_only('folder permissions')
     def test_folder_mode_follows_the_new_version(self):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d); x = self.build(d)
@@ -275,7 +284,7 @@ class HostSwap(unittest.TestCase):
             (d / 't.c').write_text('#include <errno.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <unistd.h>\n#include <string.h>\n'
                 'static int stuck; void plat_swap_recover(const char *dir) { char m[1300]; if (stuck) return; snprintf(m, sizeof m, "%s.pend1", dir); unlink(m); snprintf(m, sizeof m, "%s.pend2", dir); unlink(m); }\n'
                 + fn + 'int main(int c, char **v) { stuck = atoi(v[2]); return save_journal_pending(v[1]); }\n', encoding='utf-8', newline='')
-            subprocess.run(['cc', '-std=gnu11', '-w', '-o', str(d / 't'), str(d / 't.c')], check=True, capture_output=True, text=True)
+            hostcc.run(['cc', '-std=gnu11', '-w', '-o', str(d / 't'), str(d / 't.c')], check=True, capture_output=True, text=True)
             for k in (1, 2):
                 (d / f'save.pend{k}').write_text('x', encoding='utf-8', newline='')
                 self.assertEqual(subprocess.run([str(d / 't'), str(d / 'save'), '1']).returncode, 1, f'.pend{k} left after the recovery: refuse')
@@ -289,7 +298,7 @@ class HostSwap(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
             (d / 'recover.c').write_text(HARNESS % swap_code(), encoding='utf-8', newline='')
-            subprocess.run(['cc', '-std=gnu11', '-w', '-o', str(d / 'swap'), str(d / 'recover.c')], check=True, capture_output=True, text=True)
+            hostcc.run(['cc', '-std=gnu11', '-w', '-I', str(Path(__file__).parent), '-o', str(d / 'swap'), str(d / 'recover.c')], check=True, capture_output=True, text=True)
             s = scenarios(d)['delta_pend1'](d / 'x')
             a = Path(str(s) + '.new'); Path(str(s) + '.pend1').unlink()
             ino, keep = s.stat().st_ino, (s / 'keep.bin').stat().st_ino
@@ -369,12 +378,13 @@ def getx(p):
     return r.stdout.strip() if r.returncode == 0 else None
 
 
+@hostcc.posix_only("extended attributes (the folders' guest names)")
 @unittest.skipUnless(shutil.which('cc'), 'no C compiler')
 class HostDelta(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(); self.d = Path(self.tmp.name)
         (self.d / 'delta.c').write_text(DELTA_HARNESS % delta_code(), encoding='utf-8', newline='')
-        r = subprocess.run(['cc', '-std=gnu11', '-w', '-o', str(self.d / 'delta'), str(self.d / 'delta.c')], capture_output=True, text=True)
+        r = hostcc.run(['cc', '-std=gnu11', '-w', '-o', str(self.d / 'delta'), str(self.d / 'delta.c')], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         try: setx(self.d, 'probe')
         except (OSError, subprocess.CalledProcessError): self.skipTest('no user xattrs here')
@@ -417,7 +427,7 @@ static int fault_lstat(const char *p, struct stat *st) {
 #define readdir fault_read
 """
         (self.d / 'fault.c').write_text(DELTA_HARNESS % (fault + delta_code()), encoding='utf-8', newline='')
-        subprocess.run(['cc', '-std=gnu11', '-o', str(self.d / 'fault'), str(self.d / 'fault.c')], check=True)
+        hostcc.run(['cc', '-std=gnu11', '-o', str(self.d / 'fault'), str(self.d / 'fault.c')], check=True)
         s, w = self.save_and_work()
         (w / 'slot0.bin').write_text('new', encoding='utf-8', newline='')
         staged = Path(str(s) + '.new')
@@ -517,7 +527,7 @@ static int fault_lstat(const char *p, struct stat *st) {
         code, probe = delta_code(), 'static int fs_case_insensitive(const char *dir) {'
         self.assertIn(probe, code)
         (self.d / 'ci.c').write_text(DELTA_HARNESS % code.replace(probe, probe + ' (void)dir; return 1;', 1), encoding='utf-8', newline='')
-        r = subprocess.run(['cc', '-std=gnu11', '-w', '-o', str(self.d / 'ci'), str(self.d / 'ci.c')], capture_output=True, text=True)
+        r = hostcc.run(['cc', '-std=gnu11', '-w', '-o', str(self.d / 'ci'), str(self.d / 'ci.c')], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         s, w = self.save_and_work()
         (s / 'same.bin').write_text('AAAA', encoding='utf-8', newline=''); (w / 'same.bin').write_text('AAAA', encoding='utf-8', newline='')
@@ -549,7 +559,7 @@ static int rec_rename(const char *a, const char *b) { struct stat st; const char
     def recorded_full_copy(self):
         code, probe = delta_code(), 'static int fs_case_insensitive(const char *dir) {'
         (self.d / 'rec.c').write_text(DELTA_HARNESS % (self.RECORDER + code.replace(probe, probe + ' (void)dir; return 1;', 1)), encoding='utf-8', newline='')
-        r = subprocess.run(['cc', '-std=gnu11', '-w', '-o', str(self.d / 'rec'), str(self.d / 'rec.c')], capture_output=True, text=True)
+        r = hostcc.run(['cc', '-std=gnu11', '-w', '-o', str(self.d / 'rec'), str(self.d / 'rec.c')], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         s, w = self.save_and_work()
         (w / 'slot0.bin').write_text('new', encoding='utf-8', newline='')
@@ -625,7 +635,7 @@ static int rec_rename(const char *a, const char *b) { struct stat st; const char
             (d / 'cs.c').write_text(head + fn + main, encoding='utf-8', newline='')
             (d / 'ci.c').write_text(head + '#include <dirent.h>\n#include <errno.h>\n#include <strings.h>\n' + fold + fn + main, encoding='utf-8', newline='')
             (d / 'io.c').write_text(head + '#define lstat(p, s) (errno = EIO, -1)\n' + fn + main, encoding='utf-8', newline='')
-            for n in ('cs', 'ci', 'io'): subprocess.run(['cc', '-std=gnu11', '-w', '-o', str(d / n), str(d / (n + '.c'))], check=True, capture_output=True, text=True)
+            for n in ('cs', 'ci', 'io'): hostcc.run(['cc', '-std=gnu11', '-w', '-o', str(d / n), str(d / (n + '.c'))], check=True, capture_output=True, text=True)
             (d / 'dir').mkdir()
             self.assertEqual(subprocess.run([str(d / 'cs'), str(d / 'dir')]).returncode, 0, 'a case-sensitive volume keeps the delta copy')
             self.assertEqual(subprocess.run([str(d / 'ci'), str(d / 'dir')]).returncode, 1, 'a case-folding volume is found')
@@ -652,7 +662,7 @@ static int rec_rename(const char *a, const char *b) { struct stat st; const char
     def folding(self):
         code, probe = delta_code(), 'static int fs_case_insensitive(const char *dir) {'
         (self.d / 'fold.c').write_text(DELTA_HARNESS % (self.FOLD + code.replace(probe, probe + ' (void)dir; return 1;', 1)), encoding='utf-8', newline='')
-        r = subprocess.run(['cc', '-std=gnu11', '-w', '-o', str(self.d / 'fold'), str(self.d / 'fold.c')], capture_output=True, text=True)
+        r = hostcc.run(['cc', '-std=gnu11', '-w', '-o', str(self.d / 'fold'), str(self.d / 'fold.c')], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         return lambda *a: subprocess.run([str(self.d / 'fold'), *map(str, a)], capture_output=True, text=True)
 

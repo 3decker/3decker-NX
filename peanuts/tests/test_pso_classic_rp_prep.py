@@ -4,6 +4,9 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import sys
+sys.path.append(str(Path(__file__).resolve().parents[2] / 'dm/tools/tests'))
+import hostcc  # the POSIX calls a Windows C library lacks
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -97,6 +100,7 @@ static void usleep(unsigned usec) { (void)usec; }
 
 PREC_HASH
 PL_ADD
+static int pp_maps_full(void) { return 0; }   // (the memory maps: 4a7b8cee0; test_pso_prep_budget.py runs the real one)
 PP_PREPARE
 LN_MISS_NOTE
 
@@ -268,7 +272,7 @@ class ClassicRpPrepTests(unittest.TestCase):
             path = Path(td)
             src, exe = path / 'test.c', path / 'test'
             src.write_text(c_src, encoding='utf-8', newline='')
-            subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror',
+            hostcc.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror',
                             '-Wno-parentheses', '-Wno-unused-function', '-I' + str(ROOT / 'dm/gfx/vk_android'),
                             '-pthread', '-fsanitize=address,undefined', str(src), '-o', str(exe)], check=True)
             subprocess.run([str(exe)], cwd=td, check=True)

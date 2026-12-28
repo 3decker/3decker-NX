@@ -14,6 +14,7 @@ The rows of **Settings** that are about the app itself, your saves and getting h
 - **App language**: the language of the app's own text. The page opens again in the language you pick.
 - **All consoles on Home**: Home shows every console and the game you played last (on by default). Off: only your Switch 1 games.
 - **Open on All consoles**: the app's icon opens the All consoles page instead of Home.
+- **Consoles to show** (on the All consoles page): turn off the consoles you do not use; they leave Home and All consoles. Nothing is deleted, and a game added to a hidden console shows it again.
 - **Automatic save backups**: after each session the game's save is copied to the `save-backups` folder, if it changed. The last 5 stay; a sync app can copy that folder off the phone. Off: only the backups you make.
 - **Saves of every game**: where the saves are, and three rows:
   - **Export all saves**: one `.zip` with every game's save, in a place you pick.
@@ -39,6 +40,7 @@ The rows of **Settings** that are about the app itself, your saves and getting h
 ### Learn to use the app
 
 - **Getting started**: the four first steps. **Show the Home tour** is there too: what each part of Home does, shown again.
+- **Tutorial with pictures**: the app step by step, with pictures, on the project's site.
 - **I come from Peanuts**: how to bring your games, packs and saves from Peanuts Native.
 - **Questions and answers**: common questions about the app.
 - **Samsung tips**: on a Samsung phone, how Game Launcher, Game Booster and charging while you play affect games.
@@ -46,6 +48,7 @@ The rows of **Settings** that are about the app itself, your saves and getting h
 ### Talk to us
 
 - **Ask the developer**: a question about the app. The answer comes back in the app.
+- **Answers from the team**: what the team wrote to you about your comments. The row shows once there is an answer.
 - **Help chat**: answers to common questions, and a way to ask the developer.
 - **Suggest an improvement**: a new option, a change or a fix, sent to the developer.
 - **Give us your opinion**: 1 to 5 stars and a comment on how the app is going for you. The app also asks once a week at most.
@@ -57,4 +60,5 @@ The rows of **Settings** that are about the app itself, your saves and getting h
 - **Report this game**: what works, or a problem, as a report on GitHub, with your phone, driver and settings filled in.
 - **Invert motion** (Controls): turns gyro or accelerometer axes over, for the phone and controllers; from the next start.
 - **Turnip render mode** (Performance, only with a Turnip driver): how Turnip draws this game, from the next start. Driver default, or one of: `sysmem` (draws straight to memory: fixes some black or garbled pictures; slower), `gmem` (always draws in the GPU's tile memory: faster in some games; may draw wrong), `nobin` (no binning pass: fixes some flicker; slower in busy scenes), `noubwc` (no image compression: fixes blocky or striped textures; uses more bandwidth), `nolrz` (no early depth test: fixes missing or flickering objects; slower).
+- **Save states** (Advanced, experimental): adds **Save states** to the game menu, to save any moment of the game and come back to it. Off: only the game's own saves. For a game that cannot have them, the row says why.
 - **Shader cache** (Advanced): keeps the compiled shaders, so later runs stutter less. Off: they are compiled again every run.
