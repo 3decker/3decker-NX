@@ -1,0 +1,40 @@
+# Game profile of Pocky & Rocky Reshrined (Switch, update 1.0.1 = v65536).
+# Format: see dm/games/README.md; bring-up and measurements in README.md beside this file
+# Unity 2020.3.17f1 (IL2CPP) with FMOD, SDK 12.3.9; subsdk0 is NintendoSDK_movie.
+# 3DECKER-NX: profile of igawa6/peanuts-native 3fcdf8f0 (Veierae, GPL-3.0-or-later). Not run in this app yet.
+
+# ---- Identity ----
+title_id	01000AF015596000
+program_id	01000AF015596000
+
+# ---- App ----
+name	Pocky & Rocky Reshrined
+ipa	PockyAndRockyReshrined.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v65536	1.0.1	main=318a1ac4220823c0bd979635becb550b	subsdk0=be1ee79a9968a35a6b63fc8f1036a6d4	sdk=e8cdceb1e77a8465fe20f21928e8d296
+package	v65536
+shader_versions	v65536
+
+# ---- Files ----
+modules	main subsdk0 sdk
+romfs_marker	Data/sharedassets1.resource
+zip_store	.assets:.bundle:.dat:.png:.psd:.resource:.ress
+
+# ---- Memory ----
+# NPDM declares 16 MB of system resource (IsVirtualAddressMemoryEnabled); 1 GB app_pool leaves virtual regions for Unity
+sys_resource	0x1000000
+mem_reserve	0x140000000
+mem_alias	0x118000000
+mem_stack	0x10000000
+app_pool	0x40000000
+address_space	39
+
+# ---- Graphics ----
+depth_mode	zero
+baseline	2
+
+# ---- Shader split ----
+shader_groups	/Data/=data
+shader_note	Pocky & Rocky Reshrined shaders

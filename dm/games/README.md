@@ -848,6 +848,28 @@ One row per profile; the notes are each profile's `README.md`.
 | [Dungeon Village 2](0100EA001813A000/README.md) | `0100EA001813A000` | 1.59 | ? | engine not named by its author; profile from nx2android, untested here | NVN |
 | [FIFA 21 Legacy Edition](01000A001171A000/README.md) | `01000A001171A000` | 1.0.7 | 9.6.0 | engine not named by its author; profile from nx2android, untested here | NVN |
 | [FINAL FANTASY III (Pixel Remaster)](01002E2014158000/README.md) | `01002E2014158000` | 1.2.0 | 19.2.2 | Unity 2022.3.30f1; profile from peanuts-native, untested here | NVN |
+| [FINAL FANTASY IV (Pixel Remaster)](01004B301415A000/README.md) | `01004B301415A000` | 1.2.0 | 19.2.2 | Unity 2022.3.30f1; profile from peanuts-native, untested here | NVN |
+| [Fit Boxing 3](0100AC101BFA2000/README.md) | `0100AC101BFA2000` | 1.3.0 | 17.5.6 | Unity 2023.2.15f1 IL2CPP; profile from nxnative, untested here | NVN |
+| [GIRLS und PANZER Dream Tank Match DX](01006DD00CC96000/README.md) | `01006DD00CC96000` | 1.0.1 | ? | Unity 2017.4.9f1; profile from peanuts-native, untested here | NVN |
+| [Hauntii](0100BB801B79C000/README.md) | `0100BB801B79C000` | 1.0.1 | ? | engine not named by its author; profile from nx2android, untested here | NVN |
+| [Minecraft: Story Mode - The Complete Adventure](010059C002AC2000/README.md) | `010059C002AC2000` | 1.0.0 | 0.12.17 | engine not named by its author; profile from peanuts-native, untested here | NVN |
+| [Neptunia x SENRAN KAGURA: Ninja Wars](01008D0016AF4000/README.md) | `01008D0016AF4000` | 1.0.0 | ? | engine not named by its author; profile from peanuts-native, untested here | NVN |
+| [Phoenotopia: Awakening](01005E100A4F0000/README.md) | `01005E100A4F0000` | 1.3.3 | 3.8.0 | Unity 5.6.5p2 IL2CPP; profile from peanuts-kits, untested here | NVN |
+| [Pocky & Rocky Reshrined](01000AF015596000/README.md) | `01000AF015596000` | 1.0.1 | 11.4.0 | Unity; profile from peanuts-native, untested here | NVN |
+| [SAMURAI MAIDEN](01003CE018AF6000/README.md) | `01003CE018AF6000` | 1.60 | 14.3.0 | Unity 2020.3.36f1; profile from peanuts-native, untested here | NVN |
+| [SD GUNDAM BATTLE ALLIANCE](01002BE016054000/README.md) | `01002BE016054000` | 1.0.1 | 13.3.5 | Unreal Engine 4, CRIWARE; profile from peanuts-native, untested here | NVN |
+| [SEGA AGES OUTRUN](0100D4D00AC62000/README.md) | `0100D4D00AC62000` | 1.1.0 | 5.5.0 | M2's engine (`m2engage`), NEX; profile from nxnative, untested here | NVN |
+| [Senren * Banka](01005F80166FA000/README.md) | `01005F80166FA000` | v327680 | 13.3.5 | Unity 2020.3.30f1 IL2CPP; profile from peanuts-native, untested here | NVN |
+| [Stranded Deep](01004F4014C62000/README.md) | `01004F4014C62000` | 1.03 | 11.4.3 | Unity 2019.4.28f1 IL2CPP; profile from peanuts-native, untested here | NVN |
+| [Tale of Immortal](0100FB701C48C000/README.md) | `0100FB701C48C000` | 1.0.9 | ? | engine not named by its author; profile from nxnative, untested here | NVN |
+| [The Invincible](01001C70249B8000/README.md) | `01001C70249B8000` | 1.0.0 | 22.2.4 | Unreal Engine 4.27.2, PhysX 3.4, FMOD; profile from Polar, untested here | NVN |
+| [The Legend of Heroes: Trails through Daybreak](010040C01D248000/README.md) | `010040C01D248000` | 1.0.1 | 15.3.2 | Nihon Falcom; profile from peanuts-native, untested here | NVN |
+| [WITCH ON THE HOLY NIGHT](010012A017F18000/README.md) | `010012A017F18000` | 1.0.3 | 14.3.0 | TYPE-MOON's engine; profile from peanuts-native, untested here | NVN |
+| [Webbed](0100842014E72000/README.md) | `0100842014E72000` | 1.0.0 | 12.3.3 | GameMaker; profile from nx2android, untested here | NVN |
+| [Cotton Reboot!](01005E8013CD8000/README.md) | `01005E8013CD8000` | 1.0.2 | 10.8.2 | custom 2D engine, GLSLC, NintendoSDK_movie; profile from nxnative, untested here | NVN |
+| [Deathsmiles I・II](01009120119B4000/README.md) | `01009120119B4000` | 1.0.5 | 11.4.3 | CAVE (launcher, Deathsmiles I, Deathsmiles II), GLSLC, NintendoSDK_movie; profile from nxnative, untested here | NVN |
+| [Fate/EXTELLA](010053E002EA2000/README.md) | `010053E002EA2000` | 1.0.0 | 0.12.17 | Marvelous engine; profile from nxnative, untested here | NVN |
+| [Infernax](01007E401190C000/README.md) | `01007E401190C000` | org.nx2a.infernax | ? | engine not named by its author; profile from nx2android, untested here | NVN |
 
 ## Keys
 

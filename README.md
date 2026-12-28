@@ -445,6 +445,22 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Dungeon Village 2 | `0100EA001813A000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (ac055315, by novasound6945; MIT), not tested yet in this app; update 1.59 (v393216) |
 | FIFA 21 Legacy Edition | `01000A001171A000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (66925961, by shirai91; MIT), not tested yet in this app; base version 1.0.7 (v0) |
 | FINAL FANTASY III (Pixel Remaster) | `01002E2014158000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (0c512108, by AlexanderOttenhoff; GPL-3.0-or-later), not tested yet in this app; update 1.2.0 (v196608) |
+| FINAL FANTASY IV (Pixel Remaster) | `01004B301415A000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (b2fd2fd3, by AlexanderOttenhoff; GPL-3.0-or-later), not tested yet in this app; update 1.2.0 (v262144) |
+| GIRLS und PANZER Dream Tank Match DX | `01006DD00CC96000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (87012dd8, by ricchan962-hash; GPL-3.0-or-later), not tested yet in this app; update 1.0.1 (v65536) |
+| Hauntii | `0100BB801B79C000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (843ec785, by Alienwang1980; MIT), not tested yet in this app; update 1.0.1 (v1) |
+| Minecraft: Story Mode - The Complete Adventure | `010059C002AC2000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (e41f8153, by Filip722; GPL-3.0-or-later), not tested yet in this app; base version 1.0.0 (v0) |
+| Neptunia x SENRAN KAGURA: Ninja Wars | `01008D0016AF4000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (40625bcf, by ricchan962-hash; GPL-3.0-or-later), not tested yet in this app; base version 1.0.0 (v0) |
+| Phoenotopia: Awakening | `01005E100A4F0000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (9ff5e0dc, by davdxpx; GPL-3.0-only), not tested yet in this app; update 1.3.3 (v524288) |
+| Pocky & Rocky Reshrined | `01000AF015596000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (3fcdf8f0, by Veierae; GPL-3.0-or-later), not tested yet in this app; update 1.0.1 (v65536) |
+| SAMURAI MAIDEN | `01003CE018AF6000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (d97e0f87, by ricchan962-hash; GPL-3.0-or-later), not tested yet in this app; update 1.60 (v589824) |
+| SD GUNDAM BATTLE ALLIANCE | `01002BE016054000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (77650711, by SolberLight; GPL-3.0-or-later), not tested yet in this app; update 1.0.1 (v65536) |
+| Senren * Banka | `01005F80166FA000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (75fc7d61, by CerberusRev; GPL-3.0-or-later), not tested yet in this app; update v327680 |
+| Stranded Deep | `01004F4014C62000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (4223fe0e, by BBlueSkyy; GPL-3.0-or-later), not tested yet in this app; update 1.03 (v196608) |
+| The Invincible | `01001C70249B8000` | Profile from [hidayat077/Polar](https://github.com/hidayat077/Polar) (9ffa2506, by hidayat077; MIT), not tested yet in this app; base version 1.0.0 (v0) |
+| The Legend of Heroes: Trails through Daybreak | `010040C01D248000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (7105de7e, by aaron4567891-prog; GPL-3.0-or-later), not tested yet in this app; update 1.0.1 (v65536) |
+| WITCH ON THE HOLY NIGHT | `010012A017F18000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (abf6791c, by CerberusRev; GPL-3.0-or-later), not tested yet in this app; update 1.0.3 (v196608) |
+| Webbed | `0100842014E72000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (52165ed3, by shirai91; MIT), not tested yet in this app; base version 1.0.0 (v0) |
+| Infernax | `01007E401190C000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (78e8162a, by rafaellimadonascimento2010-creator; MIT), not tested yet in this app; update org.nx2a.infernax |
 
 <a id="games-183-nx"></a>
 Only run on a Mac (Switch 1):
@@ -604,6 +620,12 @@ Only run on a Mac (Switch 1):
 | The Patrick Star Game | `01008AF01AD22000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (c88bd164, by idanfilmedit-art; MIT), not tested yet in this app and never run on Android; update 1.0.1 (v1) |
 | Touhou Koumakyou: New Classic - the Embodiment of Scarlet Devil | `01007680281C2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (6bff0afa, by BalkrishanSingh; MIT), not tested yet in this app and never run on Android; update 1.08 (v393216) |
 | Cars 3: Driven to Win | `01008D1001512000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (77f6ea95, by th0mcat; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0) |
+| Fit Boxing 3 | `0100AC101BFA2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (011af6f5, by TAKAGIVEGETA; MIT), not tested yet in this app and never run on Android; update 1.3.0 (v524288) |
+| SEGA AGES OUTRUN | `0100D4D00AC62000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (749c4773, by seedds; MIT), not tested yet in this app and never run on Android; update 1.1.0 (v65536) |
+| Tale of Immortal | `0100FB701C48C000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (3a74d23f, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.9 (v131072) |
+| Cotton Reboot! | `01005E8013CD8000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (aef47178, by BalkrishanSingh; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072) |
+| Deathsmiles I・II | `01009120119B4000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (7c03533d, by BalkrishanSingh; MIT), not tested yet in this app and never run on Android; update 1.0.5 (v327680) |
+| Fate/EXTELLA | `010053E002EA2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (7af45ea4, by widmonstertony; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0) |
 
 <a id="games-183-s2"></a>
 Only run on a Mac (Switch 2):
@@ -613,6 +635,9 @@ Only run on a Mac (Switch 2):
 | Sonic Racing: CrossWorlds Nintendo Switch 2 Edition | `04006E001823C001` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (44edf091, by seedds; MIT), not tested yet in this app and never run on Android; base version 2.01 (v0) |
 | Bubsy 4D | `0400F9E025342000` | Profile from [hidayat077/Polar](https://github.com/hidayat077/Polar) (adeee10c, by hidayat077; MIT), not tested yet in this app; base version 1.4.1 (v0) |
 | LOLLIPOP CHAINSAW RePOP Nintendo Switch 2 Edition | `0400DD301A686001` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (95735cbe, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.21.1 (v0) |
+| TRUXTON EXTREME | `0400E5502720C000` | Profile from [hidayat077/Polar](https://github.com/hidayat077/Polar) (80e39dfe, by hidayat077; MIT), not tested yet in this app; base version 1.0.3 (v0) |
+| BRIGANDINE ABYSS | `040010002804A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b96681a7, by FifteenPen; MIT), not tested yet in this app and never run on Android; base version 1.0.2 (v0) |
+| Back to the Dawn | `040055202608A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (6a174487, by seedds; MIT), not tested yet in this app and never run on Android; update 2.0.0.33-RC (v524288) |
 
 <a id="games-182"></a>
 **Switch 1 games new in 1.8.2.** The first list comes from an open project of build kits for Android, where the author of each kit played the game in another app. The second comes from [nxnative](https://github.com/seedds/nxnative) (an iPhone and Mac project, MIT), where they ran on a Mac only: preparing those takes longer than usual, because the app first reads the whole game to find its shaders. None has run with this app yet: tell us how they go with **Report this game** in the app.
