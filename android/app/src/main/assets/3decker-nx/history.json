@@ -4919,6 +4919,23 @@
    "area": "app"
   },
   {
+   "id": "2.0.0-buscar-ajustes-tildes",
+   "version": "2.0.0",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "arreglado",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La búsqueda de Ajustes (la lupa) encuentra las palabras aunque las escribas sin tildes: «nucleos» lleva a «Usar núcleos rápidos».",
+    "pt": "A busca em Ajustes (a lupa) encontra as palavras mesmo sem acentos: “nucleos” leva a “Usar núcleos rápidos”.",
+    "en": "The search in Settings (the magnifier) finds words typed without their accents, in languages that have them."
+   },
+   "area": "ajustes"
+  },
+  {
    "id": "2.0.0-bioshock-lectura",
    "version": "2.0.0",
    "date": "-",

@@ -1,0 +1,10 @@
+games	-
+area	ajustes
+kind	arreglo
+status	arreglado
+tier	todas
+es	La búsqueda de Ajustes (la lupa) encuentra las palabras aunque las escribas sin tildes: «nucleos» lleva a «Usar núcleos rápidos».
+pt	A busca em Ajustes (a lupa) encontra as palavras mesmo sem acentos: “nucleos” leva a “Usar núcleos rápidos”.
+en	The search in Settings (the magnifier) finds words typed without their accents, in languages that have them.
+reports	
+source	android/app/src/main/java/dev/peanuts/ui/SettingsSearch.java

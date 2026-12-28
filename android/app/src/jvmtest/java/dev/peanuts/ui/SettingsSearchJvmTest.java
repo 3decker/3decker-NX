@@ -68,6 +68,11 @@ public final class SettingsSearchJvmTest {
                 "Help chat", "Achievements (RetroAchievements)", "Samsung tips", "Tutorial with pictures"})
             eq(t, find(t).get(0));
 
+        // 3DECKER-NX: with or without accents, from the first letters
+        List<String> es = java.util.Arrays.asList("Usar n\u00facleos r\u00e1pidos", "Vibra\u00e7\u00e3o");
+        for (String q : new String[] {"nucleos", "N\u00daCLEOS", "usar nuc", "rapidos"}) eq("[0]", SettingsSearch.find(es, es, q));
+        eq("[1]", SettingsSearch.find(es, es, "vibracao"));
+
         System.out.println("ok " + n);
     }
 }

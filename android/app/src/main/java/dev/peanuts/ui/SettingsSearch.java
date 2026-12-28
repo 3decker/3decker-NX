@@ -13,15 +13,20 @@ import java.util.Locale;
 public final class SettingsSearch {
     private SettingsSearch() {}
 
+    /** 3DECKER-NX: lower case and without accents, so "nucleos" finds "núcleos" and "vibracao" finds "vibração" */
+    static String plain(String s) {
+        return s == null ? "" : java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT);
+    }
+
     /** The query's words, lower case; none for a blank query */
     public static String[] words(String query) {
-        String q = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+        String q = plain(query).trim();
         return q.isEmpty() ? new String[0] : q.split("\\s+");
     }
 
     /** Whether every word is in the text (Advanced's rule) */
     public static boolean matches(String text, String[] words) {
-        String hay = text == null ? "" : text.toLowerCase(Locale.ROOT);
+        String hay = plain(text);
         for (String w : words) if (!hay.contains(w)) return false;
         return true;
     }
@@ -42,7 +47,7 @@ public final class SettingsSearch {
         String q = String.join(" ", w);
         for (int i = 0; i < titles.size(); i++) {
             if (!matches(texts.get(i), w)) continue;
-            String t = titles.get(i).toLowerCase(Locale.ROOT);
+            String t = plain(titles.get(i));
             if (t.startsWith(q)) start.add(i);
             else if (matches(t, w)) title.add(i);
             else rest.add(i);
