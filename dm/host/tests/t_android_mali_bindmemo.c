@@ -16,6 +16,18 @@ int main(void) {
         CK(!memcmp(a, b, sizeof a) && moved == !!memcmp(old, b, sizeof b)); kept += !moved;
     }
     CK(kept > 1000);
+    // vertex attributes and streams (DM_VK_MALI_VIN_STAMP_GUARD): the plain clear and copy's array and count, and "changed" exactly when they are others
+    uint32_t p[16] = {0}, q[16] = {0}, o[16], r[16]; int np = 0, nq = 0; long same = 0;
+    for (int i = 0; i < 200000; i++) {
+        int f = rnd(4) ? 0 : (int)rnd(17), n = (int)rnd(17u - (uint32_t)f), clear = !(i / 1000 & 1), on = nq;
+        for (int k = 0; k < n; k++) r[k] = rnd(8) ? q[f + k] : rnd(3);
+        memcpy(o, q, sizeof q);
+        if (clear) { memset(p, 0, sizeof p); np = 0; }
+        memcpy(p + f, r, 4 * (size_t)n); if (f + n > np) np = f + n;
+        int moved = vkbm_put_run(q, 4, 16, &nq, r, f, n, clear);
+        CK(!memcmp(p, q, sizeof p) && np == nq && moved == (memcmp(o, q, sizeof q) || on != nq)); same += !moved;
+    }
+    CK(same > 1000);
     uint8_t s0[VKBM_SLOTS] = {0}, s1[VKBM_SLOTS] = {0}; int n0 = 0, n1 = 0;
     for (uint64_t i = 0; i < 256; i++) {   // 256 uniform buffers of one size, 256 bytes apart
         uint32_t x = vkbm_slot(0x4080000000ull + i * 256, 256, 0, 0), y = vkbm_slot(0x4080000000ull + i * 256, 256, 0, 1);

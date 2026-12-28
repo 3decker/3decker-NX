@@ -1,0 +1,11 @@
+games	-
+area	app
+kind	rendimiento
+status	en prueba
+tier	todas
+driver	Mali
+es	La APK Mali reparte entre varios núcleos la conversión de texturas grandes que la GPU no entiende, para acortar tirones al cargar. La imagen es la misma. Sin probar en un teléfono Mali.
+pt	O APK Mali divide entre vários núcleos a conversão de texturas grandes que a GPU não entende, para encurtar engasgos ao carregar. A imagem é a mesma. Não testado em um telefone Mali.
+en	The Mali APK shares the conversion of big textures the GPU cannot read among several cores, to shorten stutters while loading. The picture is the same. Not tested on a Mali phone.
+reports	
+source	MaliPeanutGPT-G720 (MIT); DM_VK_MALI_BC_BANDS; also DM_VK_MALI_VIN_STAMP_GUARD, off; tested on a PC only

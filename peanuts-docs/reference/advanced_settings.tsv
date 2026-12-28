@@ -570,6 +570,7 @@ DM_VK_MALI_ARCH_OPT	developer	Graphics			text			both
 DM_VK_MALI_BAR_OPT	developer	Graphics			text			both						
 DM_VK_MALI_BATCH_READBACK	developer	Graphics			text			both						
 DM_VK_MALI_BC_ALIAS	developer	Graphics			text			both						
+DM_VK_MALI_BC_BANDS	developer	Graphics			text		1	both						
 DM_VK_MALI_BC_DECODE	developer	Graphics			text			both						
 DM_VK_MALI_BC_MIN_PX	developer	Graphics			text			both						
 DM_VK_MALI_BC_RECTS	developer	Graphics			text			both						
@@ -609,6 +610,7 @@ DM_VK_MALI_TRIM_CULL	developer	Graphics			text			both
 DM_VK_MALI_UI_REQ	developer	Diagnostics			text			both						
 DM_VK_MALI_UPLOAD_ATTRIB	developer	Diagnostics			text			both						
 DM_VK_MALI_UPLOAD_OPT	developer	Graphics			text			both						
+DM_VK_MALI_VIN_STAMP_GUARD	developer	Graphics			text		0	both						
 DM_VK_MAPS	developer	Graphics			text			both						
 DM_VK_MAPS_BUDGET	developer	Graphics			text			both						
 DM_VK_MAPS_HIST	developer	Diagnostics			text			both						

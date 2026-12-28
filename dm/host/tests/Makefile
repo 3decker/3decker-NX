@@ -101,6 +101,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_mali_ivlist
 	$(B)/t_android_mali_edges
 	$(B)/t_android_mali_bindmemo
+	$(B)/t_android_mali_bcbands   # 3DECKER-NX: DM_VK_MALI_BC_BANDS
 	$(B)/t_android_mali_ahbplan
 	$(B)/t_android_mali_astcmode
 	$(B)/t_android_vprange
@@ -769,6 +770,14 @@ run: $(B)/t_android_mali_edges
 $(B)/t_android_mali_edges: t_android_mali_edges.c ../../gfx/vk_android_mali/vka_edges.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_android_mali_edges.c
 # 3DECKER-NX: what a draw binds: the stamp guard and the slot form (vk_android_mali/vka_bindmemo.h)
+run: $(B)/t_android_mali_bcbands
+$(B)/t_android_mali_bcbands: t_android_mali_bcbands.c ../../gfx/vk_android_mali/vka_upparts.h ../../gfx/vk_android_mali/vka_bc_dec.cpp ../../gfx/tex/nvn_deswizzle.c ../../gfx/nvn/nvn_tex.c | $(B)
+	$(CLANG)++ -O2 -std=c++17 -I../../peanuts/third_party/bc_decoder -c -o $(B)/bcb_dec.o ../../gfx/vk_android_mali/vka_bc_dec.cpp
+	$(CLANG)++ -O2 -std=c++17 -I../../peanuts/third_party/bc_decoder -c -o $(B)/bcb_bcn.o ../../peanuts/third_party/bc_decoder/bc_decoder.cpp
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -I.. -c -o $(B)/bcb_t.o t_android_mali_bcbands.c
+	$(CLANG) -O1 -I.. -c -o $(B)/bcb_dsw.o ../../gfx/tex/nvn_deswizzle.c
+	$(CLANG) -O1 -I.. -c -o $(B)/bcb_tex.o ../../gfx/nvn/nvn_tex.c
+	$(CLANG)++ -o $@ $(B)/bcb_t.o $(B)/bcb_dec.o $(B)/bcb_bcn.o $(B)/bcb_dsw.o $(B)/bcb_tex.o -lpthread
 run: $(B)/t_android_mali_bindmemo
 $(B)/t_android_mali_bindmemo: t_android_mali_bindmemo.c ../../gfx/vk_android_mali/vka_bindmemo.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_android_mali_bindmemo.c
