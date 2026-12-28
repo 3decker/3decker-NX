@@ -4329,6 +4329,23 @@
  },
  "entries": [
   {
+   "id": "2.0.1-textos-switch2-idiomas",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En las pantallas de Switch 2 había unos cincuenta textos (guardados, avisos de juegos de Switch 1, importar) que salían en inglés con el teléfono en indonesio, alemán, francés, italiano, japonés, coreano, ruso, chino y otros seis idiomas. Ya están traducidos. Son traducciones automáticas: si algo suena raro, avísanos.",
+    "pt": "Nas telas do Switch 2 havia cerca de cinquenta textos (salvamentos, avisos de jogos de Switch 1, importar) que apareciam em inglês com o telefone em indonésio, alemão, francês, italiano, japonês, coreano, russo, chinês e outros seis idiomas. Agora estão traduzidos. São traduções automáticas: se algo soar estranho, avise a gente.",
+    "en": "On the Switch 2 screens, about fifty texts (saves, notices about Switch 1 games, importing) showed in English on phones set to Indonesian, German, French, Italian, Japanese, Korean, Russian, Chinese and six other languages. They are translated now. These are machine translations: if one reads oddly, tell us."
+   },
+   "area": "idioma"
+  },
+  {
    "id": "2.0.1-buscar-ajustes-juego",
    "version": "2.0.1",
    "date": "-",
