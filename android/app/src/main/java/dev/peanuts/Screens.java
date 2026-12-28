@@ -134,6 +134,9 @@ public final class Screens {
     /** Whether a TV or monitor is connected besides the activity's own display (Settings › Screens' picture of the device) */
     public static boolean tvConnected(Activity a) { return tv(a, displayOf(a)) != null; }
 
+    /** 3DECKER-NX: the TV or monitor a game of the activity may use: one is connected and Settings › TV and monitors says Play on the TV; null otherwise (WiiUPad) */
+    public static Display playTv(Activity a) { return PeanutsPrefs.tvPlay(a) ? tv(a, displayOf(a)) : null; }
+
     /** Whether the device's second screen is a clip-on one, above the built-in screen (#131): Android lists it as a display on a cable, the Thor's as built in */
     public static boolean clipOn(Context c) {
         Display d = otherScreen(c);

@@ -44,7 +44,7 @@ final class EmuScreens {
                 t.created();
             }
             @Override public void onActivityCreated(Activity a, Bundle b) {
-                if (CEMU.equals(a.getClass().getName()) && dev.peanuts.PeanutsPrefs.wiiuPad(a) && second(a) != null) pads.put(a, new WiiUPad(a));
+                if (CEMU.equals(a.getClass().getName()) && dev.peanuts.PeanutsPrefs.wiiuPad(a)) pads.put(a, new WiiUPad(a));
             }
             @Override public void onActivityStarted(Activity a) { WiiUPad p = pads.get(a); if (p != null) p.start(); N3dsTouch t = touches.get(a); if (t != null) t.start(); }
             @Override public void onActivityResumed(Activity a) {}

@@ -194,12 +194,13 @@ public final class LibrarySettings {
                     .toggle(a, PeanutsPrefs.pageSmooth(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.pageSmooth(a, on); });
             smooth.view.setOnClickListener(v -> smooth.toggle.toggle());
             card.addView(smooth.view);
-            if (dev.nxnative.android.BuildConfig.NX_WIIU) {   // 3DECKER-NX: WiiUPad. From the next game start
-                PUi.Setting pad = new PUi.Setting(a, "", "Wii U GamePad on the second screen", null).value("The GamePad's picture and touch go to the second screen. Being tested: it can make games slower.")
-                        .toggle(a, PeanutsPrefs.wiiuPad(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.wiiuPad(a, on); });
-                pad.view.setOnClickListener(v -> pad.toggle.toggle());
-                card.addView(pad.view);
-            }
+        }
+        // 3DECKER-NX: WiiUPad. With one screen only while a TV plays the games (TV and monitors › Play on the TV). From the next game start
+        if (dev.nxnative.android.BuildConfig.NX_WIIU && (dev.peanuts.Companion.hasSecondDisplay(a) || PeanutsPrefs.tvPlay(a))) {
+            PUi.Setting pad = new PUi.Setting(a, "", "Wii U GamePad on the second screen", null).value("The GamePad's picture and touch go to the second screen. Being tested: it can make games slower.")
+                    .toggle(a, PeanutsPrefs.wiiuPad(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.wiiuPad(a, on); });
+            pad.view.setOnClickListener(v -> pad.toggle.toggle());
+            card.addView(pad.view);
         }
         // Companion on a TV (#1087): while a game plays on this device, a connected TV or monitor shows its companion (dev.peanuts.Companion.companionDisplay).
         // No emoji: its tile is Peanuts' "tv-companion" icon, "tv" while it is off (SettingsSections)

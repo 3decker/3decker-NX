@@ -4352,6 +4352,23 @@
    ]
   },
   {
+   "id": "2.0.1-wiiu-gamepad-pantallas",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "GamePad de Wii U en la segunda pantalla: tocar las barras negras ya no toca el borde de la imagen, la pantalla se puede conectar o quitar con el juego abierto y «Reemplazar TV por PAD» intercambia las dos pantallas. Con «Jugar en la TV», la TV muestra el juego y el dispositivo el GamePad. Sin probar en un dispositivo; sigue apagado de fábrica.",
+    "pt": "GamePad do Wii U na segunda tela: tocar nas barras pretas não toca mais na borda da imagem, a tela pode ser conectada ou retirada com o jogo aberto e “Substituir TV pelo PAD” troca as duas telas. Com “Jogar na TV”, a TV mostra o jogo e o aparelho o GamePad. Não testado em um aparelho; continua desligado de fábrica.",
+    "en": "Wii U GamePad on the second screen: touching the black bars no longer touches the edge of the picture, the screen can be connected or removed while the game runs, and “Replace TV with PAD” swaps the two screens. With “Play on the TV”, the TV shows the game and the device the GamePad. Not tried on a device yet; still off at first."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "2.0.1-requiem-limites",
    "version": "2.0.1",
    "date": "-",
