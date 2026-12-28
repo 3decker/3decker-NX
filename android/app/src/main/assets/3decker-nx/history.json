@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "1.9.3",
+   "date": "-"
+  },
+  {
    "version": "1.9.2",
    "date": "2026-12-28"
   },
@@ -3520,6 +3524,129 @@
   }
  },
  "entries": [
+  {
+   "id": "1.9.3-tomodachi-caras",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [
+    "010051F0207B2000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Posible arreglo de la pintura de cara que sale negra. Viene encendido («Arreglo de caras pintadas»). Falta comprobarlo en esta app.",
+    "pt": "Possível correção da pintura de rosto que fica preta. Já vem ligado («Correção de rostos pintados»). Falta confirmar neste app.",
+    "en": "Possible fix for face paint that comes out black. It is on by default («Painted faces fix»). Still to be checked in this app."
+   }
+  },
+  {
+   "id": "1.9.3-respuestas-del-equipo",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El equipo puede responder al comentario que envías con tus estrellas o con tu «¡Gracias!». La respuesta sale una vez en Inicio y se queda en Ajustes › Ayuda › Respuestas del equipo. Solo la ves tú, sin cuenta.",
+    "pt": "A equipe pode responder ao comentário que você envia com suas estrelas ou com seu «Obrigado!». A resposta aparece uma vez no Início e fica em Configurações › Ajuda › Respostas da equipe. Só você vê, sem conta.",
+    "en": "The team can answer the comment you send with your stars or with your \"Thank you!\". The answer shows once on Home and stays in Settings › Help › Answers from the team. Only you see it, with no account."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.9.3-persona3-brillo-blanco",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [
+    "040091C0232EE000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Posible arreglo del brillo blanco que tapa la imagen. Para tenerlo hay que volver a preparar este juego. Falta comprobarlo en esta app.",
+    "pt": "Possível correção do brilho branco que cobre a imagem. Para ter isso é preciso preparar este jogo de novo. Falta confirmar neste app.",
+    "en": "Possible fix for the white glow that covers the picture. This game has to be prepared again to get it. Still to be checked in this app."
+   }
+  },
+  {
+   "id": "1.9.3-mali-santuarios-botw",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [
+    "01007EF00011E000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Posible arreglo de la luz dentro de los santuarios en teléfonos con gráficos Mali. Viene encendido. Falta comprobarlo en esta app.",
+    "pt": "Possível correção da luz dentro dos santuários em celulares com gráficos Mali. Já vem ligada. Falta confirmar neste app.",
+    "en": "Possible fix for the light inside shrines on phones with Mali graphics. It is on by default. Still to be checked in this app."
+   }
+  },
+  {
+   "id": "1.9.3-mali-computes-rechazados",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En teléfonos con gráficos Mali, si el driver rechaza un efecto, la app lo intenta otra vez de una forma más simple antes de dejarlo sin dibujar. Falta comprobarlo.",
+    "pt": "Em celulares com gráficos Mali, se o driver recusa um efeito, o app tenta de novo de uma forma mais simples antes de deixar de desenhar. Falta confirmar.",
+    "en": "On phones with Mali graphics, when the driver refuses an effect, the app tries it again in a simpler way before leaving it out. Still to be checked."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.9.3-ff-tactics-personajes",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [
+    "010038B015560000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Posible arreglo de los personajes que parpadean o cambian de cuerpo al girar la cámara, y de las ventanas de menú con el driver de Qualcomm. Vienen encendidos. Falta comprobarlo en esta app.",
+    "pt": "Possível correção dos personagens que piscam ou trocam de corpo ao girar a câmera, e das janelas de menu com o driver da Qualcomm. Já vêm ligados. Falta confirmar neste app.",
+    "en": "Possible fix for characters that flicker or swap bodies when the camera turns, and for menu windows with the Qualcomm driver. Both are on by default. Still to be checked in this app."
+   }
+  },
+  {
+   "id": "1.9.3-actualizacion-mismos-shaders",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si una actualización de un juego solo cambia de sitio sus shaders, prepararlo ya no debería detenerse diciendo que el juego es distinto.",
+    "pt": "Se uma atualização de um jogo só muda os shaders de lugar, a preparação não deve mais parar dizendo que o jogo é diferente.",
+    "en": "When a game update only moves its shaders, preparing it should no longer stop saying the game is different."
+   },
+   "area": "app"
+  },
   {
    "id": "1.9.2-xenoblade-x-cielo",
    "version": "1.9.2",

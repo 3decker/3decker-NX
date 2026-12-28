@@ -487,6 +487,69 @@ namespace Ryujinx.Graphics.Shader.Translation.Optimizations
             return true;
         }
 
+        // 3DECKER-NX: from nxnative (seedds; MIT), its aligned form from banana-native-android-fixes patch 0001 (MIT); only with the game's shader_uniform_handles.
+        // nxnative: a fixed word loaded through compute's c0 uniform-address table is the same handle word as c[3 + slot][offset]. Resolve only its binding provenance here;
+        // ordinary storage reads and dynamically indexed words keep their existing paths, and the original load is not rewritten for any other use.
+        // On Android the storage binding starts at the uniform buffer's address rounded down to the device's alignment (GlobalToStorage, storageUnaligned), so the word's
+        // offset reaches the load as ((table word + K) - (table word & -alignment)) >> 2, which no constant fold reduces: K is still the word's place in the uniform buffer, a sum
+        // of immediates and of the shader's own c[1] literals. Persona 3 Reload (Nintendo Switch 2): the buffer images of 29 compute shaders take their handles this way, and
+        // their image atomics failed with "Metal image atomics require a statically resolved image handle" on Android only (the dispatches of the two the opening uses were skipped).
+        private static bool TryAlignedUniformOffset(Operand hostOffset, int slot, IGpuAccessor gpuAccessor, out uint byteOffset)
+        {
+            byteOffset = 0;
+            if (hostOffset.AsgOp is not Operation { Inst: Instruction.Subtract, SourcesCount: 2 } sub ||
+                sub.GetSource(1).AsgOp is not Operation { Inst: Instruction.BitwiseAnd, SourcesCount: 2 } mask) return false;
+
+            Operand tableWord = mask.GetSource(0), alignment = mask.GetSource(1);
+            if (tableWord.Type != OperandType.ConstantBuffer || tableWord.GetCbufSlot() != 0 ||
+                tableWord.GetCbufOffset() * 4 != Constants.NxComputeUniformBase + slot * Constants.NxComputeUniformStride ||
+                alignment.Type != OperandType.Constant || alignment.Value >= 0 || (-alignment.Value & (-alignment.Value - 1)) != 0) return false;
+
+            int tableWords = 0;
+            uint sum = 0;
+            Stack<(Operand, int)> pending = new();
+            pending.Push((sub.GetSource(0), 0));
+            while (pending.Count != 0)
+            {
+                (Operand term, int depth) = pending.Pop();
+                if (depth > 8) return false;
+                if (term.Type == OperandType.Constant) sum += (uint)term.Value;
+                else if (term.Type == OperandType.ConstantBuffer && term.GetCbufSlot() == 0 && term.GetCbufOffset() == tableWord.GetCbufOffset()) tableWords++;
+                else if (term.Type == OperandType.ConstantBuffer && term.GetCbufSlot() == 1 &&
+                         term.GetCbufOffset() * 4 + 4 <= gpuAccessor.QueryConstantBuffer1Size()) sum += gpuAccessor.ConstantBuffer1Read(term.GetCbufOffset() * 4);
+                else if (term.AsgOp is Operation { Inst: Instruction.Add, SourcesCount: 2 } add) { pending.Push((add.GetSource(0), depth + 1)); pending.Push((add.GetSource(1), depth + 1)); }
+                else if (term.AsgOp is Operation { Inst: Instruction.Copy, SourcesCount: 1 } copy) pending.Push((copy.GetSource(0), depth + 1));
+                else return false;
+            }
+
+            byteOffset = sum;
+            return tableWords == 1 && (sum & 3) == 0;
+        }
+
+        private static Operand UniformHandleWord(Operand source, ResourceManager resourceManager, IGpuAccessor gpuAccessor)
+        {
+            if (!gpuAccessor.QueryUniformHandleWords() || source.AsgOp is not Operation { Inst: Instruction.Load, StorageKind: StorageKind.StorageBuffer, SourcesCount: 3 } load ||
+                load.GetSource(0).Type != OperandType.Constant || load.GetSource(1).Type != OperandType.Constant || load.GetSource(1).Value != 0 ||
+                !resourceManager.TryGetComputeUniformSlot(load.GetSource(0).Value, out int slot) || slot >= Constants.NxUniformSlots) return source;
+
+            Operand offset = load.GetSource(2);
+            // GlobalToStorage emits a byte offset >> 2 before the next constant-folding sweep.
+            if (offset.AsgOp is Operation { Inst: Instruction.ShiftRightU32 } shift &&
+                shift.GetSource(0).Type == OperandType.Constant && shift.GetSource(1).Type == OperandType.Constant && shift.GetSource(1).Value == 2)
+            {
+                offset = OperandHelper.Const((int)((uint)shift.GetSource(0).Value >> 2));
+            }
+            else if (offset.AsgOp is Operation { Inst: Instruction.ShiftRightU32 } alignedShift &&
+                alignedShift.GetSource(1).Type == OperandType.Constant && alignedShift.GetSource(1).Value == 2 &&
+                TryAlignedUniformOffset(alignedShift.GetSource(0), slot, gpuAccessor, out uint byteOffset))
+            {
+                offset = OperandHelper.Const((int)(byteOffset >> 2));
+            }
+
+            return offset.Type == OperandType.Constant && (uint)offset.Value < Constants.ConstantBufferSize / 4
+                ? OperandHelper.Cbuf(Constants.NxFirstUniformSlot + slot, offset.Value) : source;
+        }
+
         private static bool TryConvertBindless(BasicBlock block, ResourceManager resourceManager, IGpuAccessor gpuAccessor, TextureOperation texOp)
         {
             if (texOp.Inst == Instruction.TextureSample || texOp.Inst.IsTextureQuery())
@@ -500,7 +563,7 @@ namespace Ryujinx.Graphics.Shader.Translation.Optimizations
                     bindlessHandle = shuffleOp.GetSource(0);
                 }
 
-                bindlessHandle = Utils.FindLastOperation(bindlessHandle, block);
+                bindlessHandle = UniformHandleWord(Utils.FindLastOperation(bindlessHandle, block), resourceManager, gpuAccessor);
 
                 // Some instructions do not encode an accurate sampler type:
                 // - Most instructions uses the same type for 1D and Buffer.
@@ -536,8 +599,8 @@ namespace Ryujinx.Graphics.Shader.Translation.Optimizations
                     return false;
                 }
 
-                Operand src0 = Utils.FindLastOperation(handleCombineOp.GetSource(0), block);
-                Operand src1 = Utils.FindLastOperation(handleCombineOp.GetSource(1), block);
+                Operand src0 = UniformHandleWord(Utils.FindLastOperation(handleCombineOp.GetSource(0), block), resourceManager, gpuAccessor);
+                Operand src1 = UniformHandleWord(Utils.FindLastOperation(handleCombineOp.GetSource(1), block), resourceManager, gpuAccessor);
 
                 // For cases where we have a constant, ensure that the constant is always
                 // the second operand.
@@ -576,14 +639,14 @@ namespace Ryujinx.Graphics.Shader.Translation.Optimizations
                         src0AsgOp.Inst == Instruction.BitwiseAnd &&
                         src1AsgOp.Inst == Instruction.BitwiseAnd)
                     {
-                        src0 = GetSourceForMaskedHandle(src0AsgOp, 0xFFFFF);
-                        src1 = GetSourceForMaskedHandle(src1AsgOp, 0xFFF00000);
+                        src0 = GetSourceForMaskedHandle(src0AsgOp, 0xFFFFF, resourceManager, gpuAccessor);
+                        src1 = GetSourceForMaskedHandle(src1AsgOp, 0xFFF00000, resourceManager, gpuAccessor);
 
                         // The OR operation is commutative, so we can also try to swap the operands to get a match.
                         if (src0 == null || src1 == null)
                         {
-                            src0 = GetSourceForMaskedHandle(src1AsgOp, 0xFFFFF);
-                            src1 = GetSourceForMaskedHandle(src0AsgOp, 0xFFF00000);
+                            src0 = GetSourceForMaskedHandle(src1AsgOp, 0xFFFFF, resourceManager, gpuAccessor);
+                            src1 = GetSourceForMaskedHandle(src0AsgOp, 0xFFF00000, resourceManager, gpuAccessor);
                         }
 
                         if (src0 == null || src1 == null)
@@ -617,6 +680,9 @@ namespace Ryujinx.Graphics.Shader.Translation.Optimizations
                 {
                     handleType = TextureHandleType.SeparateConstantSamplerHandle;
                 }
+
+                src0 = UniformHandleWord(src0, resourceManager, gpuAccessor);
+                src1 = UniformHandleWord(src1, resourceManager, gpuAccessor);
 
                 if (src0.Type != OperandType.ConstantBuffer)
                 {
@@ -652,7 +718,7 @@ namespace Ryujinx.Graphics.Shader.Translation.Optimizations
             }
             else if (texOp.Inst.IsImage())
             {
-                Operand src0 = Utils.FindLastOperation(texOp.GetSource(0), block);
+                Operand src0 = UniformHandleWord(Utils.FindLastOperation(texOp.GetSource(0), block), resourceManager, gpuAccessor);
 
                 if (src0.Type == OperandType.ConstantBuffer)
                 {
@@ -780,12 +846,12 @@ namespace Ryujinx.Graphics.Shader.Translation.Optimizations
             return x.Type == y.Type && x.Value == y.Value && x.Type == OperandType.Constant;
         }
 
-        private static Operand GetSourceForMaskedHandle(Operation asgOp, uint mask)
+        private static Operand GetSourceForMaskedHandle(Operation asgOp, uint mask, ResourceManager resourceManager, IGpuAccessor gpuAccessor)
         {
             // Assume it was already checked that the operation is bitwise AND.
 
-            Operand src0 = asgOp.GetSource(0);
-            Operand src1 = asgOp.GetSource(1);
+            Operand src0 = UniformHandleWord(asgOp.GetSource(0), resourceManager, gpuAccessor);
+            Operand src1 = UniformHandleWord(asgOp.GetSource(1), resourceManager, gpuAccessor);
 
             if (src0.Type == OperandType.ConstantBuffer && src1.Type == OperandType.ConstantBuffer)
             {

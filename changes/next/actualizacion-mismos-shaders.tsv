@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Si una actualización de un juego solo cambia de sitio sus shaders, prepararlo ya no debería detenerse diciendo que el juego es distinto.
+pt	Se uma atualização de um jogo só muda os shaders de lugar, a preparação não deve mais parar dizendo que o jogo é diferente.
+en	When a game update only moves its shaders, preparing it should no longer stop saying the game is different.
+source	Peanuts Native pull request #4083, daf2cab02

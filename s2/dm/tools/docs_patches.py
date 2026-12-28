@@ -204,6 +204,8 @@ SWITCH_BINDING = [
      'why': "the engine shares one control section among shaders; leaving GLSLC's compile information out of every game's keys would change every shader key"}),
     ('shader_pool_windows', '', {'what': "one pool table lookup for every page a shader's raw global memory loads read from", 'now': 'game', 'goal': 'host', 'purpose': 'shaders',
      'why': 'it changes the shaders, so a game that turns it on has to be prepared again; not measured on a phone yet'}),
+    ('shader_uniform_handles', '', {'what': 'texture and image handles a compute shader loads from a uniform buffer, resolved to their word', 'now': 'game', 'goal': 'host', 'purpose': 'shaders',
+     'why': 'it changes the shaders, so a game that turns it on has to be prepared again; not run on a phone here yet'}),
     ('ue_texture_pool', '', {'what': "Unreal's texture streaming pool", 'now': 'game', 'goal': 'game', 'purpose': 'memory', 'why': "the game's own budget, raised to its Windows value"}),
     ('snowdrop_pools', '', {'what': "Snowdrop's three page pools' address ranges", 'now': 'game', 'goal': 'game', 'purpose': 'address space',
      'why': "the rewriter finds the allocator in any build (snowdrop_pools.py); the sizes are measured against each game's regions, and the cause, an iPhone's address space, is a platform limit"}),

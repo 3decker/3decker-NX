@@ -82,3 +82,21 @@ General host changes first needed here; each applies to every game:
 - No source gives an iPhone measurement (frame rate, footprint); development.md says only "playable on an iPhone".
 
 On the release list from 0.2.0 (`peanuts/release-titles.txt`, so in the default APK). <!-- PEANUTS: on the 0.2.0 release list -->
+
+## 3decker-NX: flickering sprites and menu windows (not yet tried here)
+
+Two open pull requests of Peanuts Native by Dacheng-Wang (GPL-3.0), each a switch that is
+on by default for this game only; no preparation is needed again.
+
+- `DM_VK_TEX_CPUW` (**Sprite flicker fix**), #4086 (7fa3f68ad), measured there on an
+  Adreno 740 with Turnip: the game writes 64x64 sprite slots with `WriteTexels` over
+  memory that held drawn pictures of 64x128 or 128x64. The app already replaced a drawn
+  picture of the same shape; with the switch those of another shape or start give way too.
+  Here a write of a part never takes a picture from the GPU, and pictures with levels,
+  parents or video keep their content.
+- `DM_VK_IMG_DECL_NVN` (**Menu windows fix**), #4084 (c92c252af): with Qualcomm's own
+  driver, images are viewed in the format a shader declares when the game made the texture
+  as an image. Other drivers do this for every image already.
+
+To check: a battle with several units, turning the camera, with the first switch on and
+off; and with Qualcomm's driver the dialog boxes, menus and button guides with the second.

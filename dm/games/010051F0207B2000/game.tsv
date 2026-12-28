@@ -42,3 +42,9 @@ shader_note	Tomodachi Life: Living the Dream shaders (provisional profile)
 aspect_plan	b39fef373fb12154385d012aab3bc99e	width_movz	m0x8df6b0	08f080d2
 aspect_plan	b39fef373fb12154385d012aab3bc99e	ratio_f32	m0x298a594	398ee33f
 # PEANUTS end
+
+# ---- Graphics ----
+# 3DECKER-NX: the face paint is drawn into a texture whose storage nothing else had made visible to the GPU, so the drawing was never written back and the game read black.
+# From peanuts-native pull request #3954, not run in this app. vka_tex.c tiled_wb_place_locked, README.md
+option	DM_VK_TILED_WB_PLACE	Painted faces fix	For face paint that comes out black: gives the picture the game painted a place to be read from. On by default for this game. Still to be checked in this app. Restart the game to apply.	restart
+recommend	any	option.DM_VK_TILED_WB_PLACE=on

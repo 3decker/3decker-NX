@@ -1142,7 +1142,7 @@ static uint64_t tf_gpu_over(const uint8_t *mem, uint64_t n, vka_img *self) {   /
 }
 static void tf_gpu_wrote_locked(vka_img *im) {   // caller holds g_tmu: a GPU write into im (draw, copy, clear, shader store)
     im->tf_gpu = ++g_tf_epoch;
-    if (!im->tf_in && im->mem && im->L.size && nvn_tex_follow()) im->tf_in = (uint8_t)vka_gwr_add(&g_tfgw, (uint64_t)(uintptr_t)im->mem, (uint64_t)(uintptr_t)im->mem + im->L.size, im);
+    if (im->tf_in != 1 && im->mem && im->L.size && nvn_tex_follow()) im->tf_in = (uint8_t)vka_gwr_add(&g_tfgw, (uint64_t)(uintptr_t)im->mem, (uint64_t)(uintptr_t)im->mem + im->L.size, im);
 }
 // A followed image (vka_img.tf) whose storage the CPU wrote again: uploaded unless a GPU-written image over its storage was written after its last upload (vka_tf_reupload_ok).
 // Declined, it stops following with no upload: the GPU's content there is newer than anything the storage can say (1 = declined). Caller holds g_tmu
@@ -4371,12 +4371,35 @@ void vka_img_written_rect_at(vka_img *im, int color_level, uint32_t lv, uint32_t
     img_written_core(im, color_level, 1, &rc, file, line);
 }
 void vka_img_color_written_nobc_at(vka_img *im, int color_level, const char *file, int line) { img_written_core(im, color_level, 2, NULL, file, line); }   // PEANUTS
+// DM_VK_TILED_WB_PLACE (peanuts-native #3954 by thehobbit85, GPL-3.0): the storage of the block-linear textures queued here becomes placed memory, where it is not yet. A pool is
+// placed when the GPU is given an address in it, and a pass into a block-linear texture gives none: it draws into the host's image. In a pool with nothing else for the GPU the
+// storage was never placed, and the CPU read what it held before the pass (Tomodachi Life makes a pool for each texture: its face paint was saved as a black square).
+// Only a tracked image that was drawn into asks, once, so the pools of other render targets stay as they are and a refused storage is not tried at each submission. Caller holds
+// g_tmu, let go around the ask (placing may take it); an image dropped meanwhile has left g_wb (wb_cancel_locked)
+static void tiled_wb_place_locked(void) {
+    if (!VKA_ENV("DM_VK_TILED_WB_PLACE", 0)) return;
+    for (int i = 0; i < g_nwb; i++) {
+        vka_img *im = g_wb[i];
+        if (!im || !im->tiled_wb_levels) continue;
+        im->wb_later = 0;
+        if (im->wb_asked || !tiled_wb_kind(im) || !tiled_wb_pipeline() || im->L.size > V.props.limits.maxStorageBufferRange
+            || vka_addr((uintptr_t)im->mem, im->L.size, NULL, NULL, NULL)) continue;
+        const uint8_t *mem = im->mem; uint64_t size = im->L.size;
+        im->wb_asked = 1;
+        pthread_mutex_unlock(&g_tmu);
+        int done = vka_pool_need_nowait(mem, size, "the storage of a rendered block-linear texture");
+        pthread_mutex_lock(&g_tmu);
+        if (!done && g_wb[i] == im) { im->wb_asked = 0; im->wb_later = 1; }
+    }
+}
 void vka_tex_writeback(VkCommandBuffer cb) {
     pthread_mutex_lock(&g_tmu);
-    int any = 0;
+    int any = 0, later = 0;
+    tiled_wb_place_locked();
     for (int i = 0; i < g_nwb; i++) {
         vka_img *im = g_wb[i];
         if (!im) continue;   // PEANUTS: cancelled (wb_cancel_locked); block-linear mips are packed by tiled_wb_record
+        if (im->tiled_wb_levels && im->wb_later) { g_wb[later++] = im; continue; }   // its storage cannot be placed now: written back with the next submission
         im->wb_pending = 0;
         if (im->tiled_wb_levels) {
             if (tiled_wb_record(cb, im, im->tiled_wb_levels)) any = 0;   // its compute pass wrote guest storage: a later linear copy-back takes its own barrier
@@ -4418,7 +4441,7 @@ void vka_tex_writeback(VkCommandBuffer cb) {
         static _Atomic int n; if (atomic_fetch_add(&n, 1) < 4) VLOG("copied-back texture serial %llu %ux%u format %#x: the GPU's content copied back into its storage", (unsigned long long)im->serial, im->w, h, im->d.format);
         unref_locked(im);
     }
-    g_nwb = 0;
+    g_nwb = later;
     pthread_mutex_unlock(&g_tmu);
 }
 int mtl_tex_gpu_owned(uint64_t serial) {   // hle_nvn.c nvn_ft_poll: the GPU has written the image (render target, copy or clear destination)
@@ -4474,12 +4497,56 @@ static void redo_forget_locked(vka_img *im) {   // PEANUTS(upstream-candidate): 
     im->cpu_dirty = 0;
 }
 static void rw_fallback_whole_locked(vka_img *im);   // PEANUTS(upstream-candidate)
+// 3DECKER-NX: after peanuts-native pull request #4086 (GPL-3.0); DM_VK_TEX_CPUW, off unless the game's profile asks for it (FINAL FANTASY TACTICS). An explicit CPU write
+// (WriteTexels, packaged data) over [t->mem, + size) also takes the place of GPU pictures of another shape or start there, which vka_img_replaced leaves alone: sprite slots of
+// 64x64 in memory that held 64x128 and 128x64 ones kept showing the old unit. Lingering images over the range go, the GPU-written ranges are cut to what is left of them, a
+// picture wholly covered by a whole write becomes the storage's, and the CPU-filled images beside it are uploaded again. An image of the kinds vka_img_replaced skips keeps its
+// content. Caller holds g_tmu
+static int tex_cpuw_on(void) { return VKA_ENV("DM_VK_TEX_CPUW", 0) != 0; }
+static int tex_cpuw_whole(const tex_t *t, unsigned level, unsigned layer0, const NVNcopyRegion *r) {   // region r is every texel of t, of one level and layer
+    const nvn_texdesc *d = &t->d;
+    return !level && !layer0 && !r->xoffset && !r->yoffset && !r->zoffset && r->depth <= 1 && d->depth <= 1 && d->levels <= 1 && d->samples <= 1 &&
+           (uint32_t)r->width == d->width && (uint32_t)r->height == d->height;
+}
+static void tex_cpuw_inval_locked(const tex_t *t, vka_img *own, int whole) {
+    if (!t->mem || !t->L.size || pool_sparse(t->pool)) return;
+    uint64_t lo = (uint64_t)(uintptr_t)t->mem, hi = lo + t->L.size;
+    for (int i = 0; i < g_nlinger; ) {
+        vka_img *o = g_linger[i]; uint64_t a = (uint64_t)(uintptr_t)o->mem;
+        if (a && !o->vpool && a < hi && lo < a + o->L.size) linger_drop_at(i); else i++;
+    }
+    int cut = vka_gwr_clear(&g_tfgw, lo, hi);
+    vka_img *top = own && own->par ? own->par : own;
+    if (!whole && !cut && top && !top->gpu_owned && top->wt) {   // a texture written in parts, again: only the images that start where it does
+        int k; for (vka_img *o = live_first(t->mem, &k), *n; o; o = n) {
+            n = live_next(o, t->mem, &k);
+            if (o != top && !o->gpu_owned && !o->vpool && !img_pool_dead(o)) { tf_img_mode0(o); rw_fallback_whole_locked(o); }
+        }
+        return;
+    }
+    for (int i = g_nlive - 1; i >= 0; i--) {
+        vka_img *o = g_live[i]; uint64_t a = (uint64_t)(uintptr_t)o->mem, e = a + o->L.size;
+        if (!a || e <= lo || a >= hi) continue;
+        int covered = lo <= a && e <= hi;
+        if (o->tf_in) o->tf_in = covered ? 0 : 2;   // (2: only what is left of its range is in the set, and its next GPU write puts the whole one back)
+        if (o->vpool || img_pool_dead(o)) continue;
+        if (!o->gpu_owned) { if (o != top) { tf_img_mode0(o); rw_fallback_whole_locked(o); } continue; }
+        if (!whole || !covered || o == top || o->par || o->nkids || o->base || o->rs || o->is_video || o->gl_ahb || o->wb_pending || o->f.kind >= 3) continue;
+        o->gpu_owned = 0; o->track = 0; o->mode = ST_FILL; o->from_mem = 1; o->wt = 1; o->tf = o->tf_key = 0;   // as vka_img_replaced
+        rw_fallback_whole_locked(o);
+    }
+}
 void mtl_tex_cpu_written(const tex_t *t) {
     pthread_mutex_lock(&g_tmu);
     smap_ent *e = map_get(t->serial);
     if (!e || !e->im) { cpuw_take(t->serial, 1); tf_mark_mode0(t->serial); }   // (no image yet, or none for want of memory: vka_tex_nomem_retry_locked)
     else { tf_img_mode0(e->im); rw_fallback_whole_locked(e->im); }   // PEANUTS(upstream-candidate)
     pthread_mutex_unlock(&g_tmu);
+}
+// WriteTexels wrote t, or its packaged data was copied in (mark: as mtl_tex_cpu_written; whole: every byte of its storage)
+void mtl_tex_explicit_write(const tex_t *t, int mark, int whole) {
+    if (tex_cpuw_on()) { pthread_mutex_lock(&g_tmu); smap_ent *e = map_get(t->serial); tex_cpuw_inval_locked(t, e ? e->im : NULL, whole); pthread_mutex_unlock(&g_tmu); }
+    if (mark) mtl_tex_cpu_written(t);
 }
 void vka_tex_redo_img(vka_img *im) {
     if (!im) return;
@@ -4684,6 +4751,7 @@ void mtl_tex_write_region(const tex_t *t, unsigned level, unsigned layer0, const
     smap_ent *e = map_get(t->serial);
     vka_img *im = e ? e->im : NULL;
     for (vka_img *o; (o = vka_img_replaced(t, im, level, layer0, r)); ) rw_fallback_whole_locked(o);   // (each is found once: it is no longer GPU content)
+    if (tex_cpuw_on()) tex_cpuw_inval_locked(t, im, tex_cpuw_whole(t, level, layer0, r));   // 3DECKER-NX: (above)
     if (!im) {
         cpuw_take(t->serial, 1); tf_mark_mode0(t->serial);
         pthread_mutex_unlock(&g_tmu);
@@ -6098,6 +6166,13 @@ int vka_tex_id_buffer(int id, uint64_t *addr, uint32_t *elems, int *format) {
             *addr = (uint64_t)(uintptr_t)e->t.mem; *elems = e->t.d.width; *format = e->has_v && e->v.set_format ? e->v.format : e->t.d.format; r = 1;
         }
     }
+    pthread_mutex_unlock(&g_tmu);
+    return r;
+}
+int vka_tex_id_nvn_image(int id) {   // 3DECKER-NX: DM_VK_IMG_DECL_NVN (vka_shader.c)
+    pthread_mutex_lock(&g_tmu);
+    const treg_ent *te = treg_lookup(id);
+    int r = id > 0 && te->t.serial && (te->t.d.flags & NVN_TEXTURE_FLAGS_IMAGE) != 0;
     pthread_mutex_unlock(&g_tmu);
     return r;
 }

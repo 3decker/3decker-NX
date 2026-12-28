@@ -38,3 +38,6 @@ fps_target	60
 # ---- Shader split ----
 shader_groups	GlobalShaderCache=global #Engine/=engine #xrd777/=game
 shader_note	Persona 3 Reload Switch 2 shaders
+# 29 of its compute shaders load the handle of a buffer image from a uniform buffer through its address; without this their image atomics fail and the dispatches are skipped (white glow).
+# From nxnative and banana-native-android-fixes patch 0001 (MIT); changes this game's shaders: it must be prepared again
+shader_uniform_handles	on

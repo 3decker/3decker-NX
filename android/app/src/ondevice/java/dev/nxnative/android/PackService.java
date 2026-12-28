@@ -1641,6 +1641,7 @@ public final class PackService extends Service {
         try {
             File want = new File(PackNative.game(j.titleId()), "shader_map.tsv");
             if (ShaderLibs.sameRows(want, have)) return null;   // PEANUTS: without the comment lines (shader_split.py tables_data, upstream's since Banana Native v0.3.22; table_rows before: the header prose changed with the tool's wording on 2026-10-28, and 86 profiles carry the older prose)
+            if (ShaderLibs.sameKeys(want, have)) return null;   // 3DECKER-NX: the same shaders at other places of the files (an update that changed none)
             if (ShaderLibs.absentOptional(want.getParentFile(), have, j.version()) != null) return null;   // a registered build that lacks only the profile's optional shaders (the shaders step leaves them out); PEANUTS: j.version(): or only what another listed version of the game has, checked before any message below
             if (dev.peanuts.build.RuntimeShaderMap.missingRuntime(want, have, tablesOf(j)) != null) return null;   // PEANUTS: boot-generated shaders are completed by Build, not missing DLC
         } catch (IOException | RuntimeException | UnsatisfiedLinkError e) {

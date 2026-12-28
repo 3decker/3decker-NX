@@ -76,6 +76,12 @@ int main(void) {
     CHECK(vkid_float_rule(107, 109, 16, 1) == VKID_F_NONE, "R32G32B32A32 of RGBA32F with views: the R32G32B32A32_UINT view");
     CHECK(vkid_float_rule(98, 83, 4, 1) == VKID_F_NONE, "raw R32 of RG16F with views: the R32_UINT view");
 
+    // DM_VK_IMG_DECL_NVN (3DECKER-NX, after pull request #4084): mode 2 views only what the game made as an image
+    CHECK(!vkid_views(0, 0) && !vkid_views(0, 1), "mode 0: no declared-format view");
+    CHECK(vkid_views(1, 0) && vkid_views(1, 1), "mode 1: every image");
+    CHECK(!vkid_views(2, 0) && vkid_views(2, 1), "mode 2: only the game's own images");
+    CHECK(vkid_float_rule(101, 97, 8, vkid_views(2, 0)) == VKID_F_H4 && vkid_float_rule(101, 97, 8, vkid_views(2, 1)) == VKID_F_NONE, "mode 2, RGBA16F read raw: halves packed, or the declared view");
+
     printf("t_android_imgdecl: %s\n", fails ? "FAILED" : "ok");
     return fails != 0;
 }

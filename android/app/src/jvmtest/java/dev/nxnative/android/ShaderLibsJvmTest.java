@@ -87,6 +87,14 @@ public final class ShaderLibsJvmTest {
                 }
                 break;
             }
+            case "samekeys": {   // 3DECKER-NX: two tables a row at a time (an update that moved its shaders)
+                try {
+                    System.out.println("samekeys " + ShaderLibs.sameKeys(new File(a[1]), new File(a[2])));
+                } catch (java.io.IOException e) {
+                    throw new RuntimeException(e);
+                }
+                break;
+            }
             case "absent": {
                 List<String> k;
                 try {

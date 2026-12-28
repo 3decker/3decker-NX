@@ -1,0 +1,5 @@
+# 3DECKER-NX: translator changes whose output is byte-identical to an earlier version's (dmsh_chain.py version, android/app/build.gradle xlateSame), so games prepared with it stay prepared.
+# A row is added only after a comparison of shaders made with both; a change that alters any shader of a game that did not ask for it gets no row
+# digest (dmsh_chain.digest, or the lock's xlate_source)	the earlier one	evidence
+3df5e17bffe2	639a4ec90bab	compute handles from uniform buffers (BindlessElimination.cs UniformHandleWord), only for a profile with shader_uniform_handles on: that row is one of the inputs, so only such a game is prepared again; compared on SAMPLES, not on a full build: with the row off, 760 PRAGMATA keys and the shaders built with them (1,306) 2026-12-27 on Windows, validation on, every result file byte-identical, and dmsh_vk.lib but for the version in its header
+967cf03ba0a593d6	7316b83422981976	the same change: Program.cs reads the job's uniform_handles

@@ -1000,7 +1000,8 @@ static int place_ref(uintptr_t lo, uintptr_t hi, VkDeviceSize *grow, seglist *l)
 // Make [lo, hi) GPU-visible: segments over what no segment covers yet, references on the ones that do, all listed in l. 0 = some part is not placed. Caller holds g_pl
 // (so the table changes under no one else here: it is read without g_rw, and written under it), except while pend_wait waits: then the step starts again at a.
 // A segment l lists already (a pool placed by parts holds its earlier parts there) takes no second reference
-static int cover(uintptr_t lo, uintptr_t hi, seglist *l) {
+// wait 0 (vka_pool_need_nowait): -1 where pend_wait would wait, with what was placed before that listed in l (peanuts-native #3954, GPL-3.0)
+static int cover(uintptr_t lo, uintptr_t hi, seglist *l, int wait) {
     int ok = 1;
     for (uintptr_t a = lo; a < hi;) {
         int k = sg_find(a);
@@ -1020,10 +1021,12 @@ static int cover(uintptr_t lo, uintptr_t hi, seglist *l) {
         }
         uintptr_t e = k + 1 < g_nsg && g_sg[k + 1].lo < hi ? g_sg[k + 1].lo : hi;   // the gap up to the next segment
         VkDeviceSize grow = 0;
+        if (!wait && vkpd_busy(&g_pend, a, e)) return -1;
         if (pend_wait(a, e)) continue;
         if (place_ref(a, e, &grow, l)) { a = e; continue; }
         if (grow) {   // the driver wants more than the gap: take the bytes after it too, when nothing placed is there
             uintptr_t g = a + ((grow + pg_align() - 1) & ~(VkDeviceSize)(pg_align() - 1));
+            if (!wait && vkpd_busy(&g_pend, a, g)) return -1;
             if (k + 1 >= g_nsg || g_sg[k + 1].lo >= g) {
                 if (pend_wait(a, g)) continue;
                 if (place_ref(a, g, NULL, l)) {
@@ -1559,13 +1562,13 @@ static uint64_t part_gran(void) {
 static int can_place(uint64_t size) { return size && vka_ok() && placed_on() && (V.placed || V.fd_alias); }
 // Place [mem, mem+size) (page aligned out): its segments into *l (which may list some already: they take no second reference). Caller holds g_pl. *lg: the placed total
 // crossed a 256 MiB step since the last line (*tot). *mine: the bytes this call placed
-static int place_pool(uintptr_t mem, uint64_t size, seglist *l, int *lg, uint64_t *tot, uint64_t *mine_out) {
+static int place_pool(uintptr_t mem, uint64_t size, seglist *l, int *lg, uint64_t *tot, uint64_t *mine_out, int wait) {   // (cover's answer)
     uintptr_t al = pg_align(), lo = mem & ~(al - 1), hi = (mem + size + al - 1) & ~(al - 1);
     t_refused = 0;
     // The placement's own time and bytes: from here (not the wait for another placement), less the time cover waited for give-backs (pend_wait, which lets other
     // placements run: their bytes are theirs)
     uint64_t b0 = t_place_bytes, tw = mono_ns(); t_pend_ns = 0;
-    int placed = cover(lo, hi, l); *tot = g_placed_bytes;
+    int placed = cover(lo, hi, l, wait); *tot = g_placed_bytes;
     uint64_t mine = t_place_bytes - b0, waitns = t_pend_ns;
     if (*tot >= g_placed_logged + (256ull << 20) || *tot + (256ull << 20) <= g_placed_logged) { g_placed_logged = *tot; *lg = 1; }
     if (mine) { atomic_fetch_add(&g_place_bytes, mine); atomic_fetch_add(&g_place_n, 1); }
@@ -1774,21 +1777,25 @@ static void join_placed(const pool_ent *p, uintptr_t a, uintptr_t e, const char 
 // themselves, hle_nvn.c), so its ask places the parts and queues no join: Kirby and the Forgotten Land's 1.4 GiB shader-code pool grew one segment to 352 MiB by
 // joins for textures, each join longer than the last (17 to 84 ms of a frame), until one more was past DM_VK_PLACE_JOIN_MB and refused ([RED] … which are not joined).
 // A command that names an address in the range still asks with join (mtl_pool_need), and joins its own range then
-static void pool_need(const void *addr, uint64_t len, const char *why, int join);
-void mtl_pool_need(const void *addr, uint64_t len, const char *why) { pool_need(addr, len, why, 1); }
-void mtl_pool_place(const void *addr, uint64_t len, const char *why) { pool_need(addr, len, why, 0); }
-static void pool_need(const void *addr, uint64_t len, const char *why, int join) {
+static int pool_need(const void *addr, uint64_t len, const char *why, int join, int wait);
+void mtl_pool_need(const void *addr, uint64_t len, const char *why) { pool_need(addr, len, why, 1, 1); }
+void mtl_pool_place(const void *addr, uint64_t len, const char *why) { pool_need(addr, len, why, 0, 1); }
+// mtl_pool_need for the replay thread while it records a submission (peanuts-native #3954 by thehobbit85, GPL-3.0): 0 = not now, the pool is as it was. A give-back over
+// the range waits for the last fence reserved, which can be the one of the submission being recorded: waiting for it here would hold that fence back until the hang time.
+// 1 = nothing to ask again for: the range is placed, is to be joined at the next submission, or could not be placed
+int vka_pool_need_nowait(const void *addr, uint64_t len, const char *why) { return pool_need(addr, len, why, 1, 0); }
+static int pool_need(const void *addr, uint64_t len, const char *why, int join, int wait) {
 // PEANUTS(upstream-candidate) end
-    if (!atomic_load_explicit(&g_nlazy, memory_order_relaxed)) return;
+    if (!atomic_load_explicit(&g_nlazy, memory_order_relaxed)) return 1;
     uintptr_t a = (uintptr_t)addr, e = a + (len ? len : 1);
     if (e < a) e = UINTPTR_MAX;
-    if (vka_addr(a, e - a, NULL, NULL, NULL)) return;   // placed already (the common case: one lookup, cached per thread)
+    if (vka_addr(a, e - a, NULL, NULL, NULL)) return 1;   // placed already (the common case: one lookup, cached per thread)
     negent *ng = &t_neg[(uint64_t)(a >> 12) * 0x9E3779B97F4A7C15ull >> 54];   // (54: the top 10 bits, NNEG slots)
     uint64_t *ngu = &t_neg_until[ng - t_neg];
     int again = *ngu && a >= ng->a && e <= ng->e;
     if (again && mono_ns() >= *ngu) ng->gen = 0;   // (no generation: the record ran out)
     uint64_t gen = atomic_load_explicit(&g_lzgen, memory_order_acquire);
-    if (vkp_neg_hit(ng->gen, ng->a, ng->e, ng->join, gen, a, e, join)) return;   // PEANUTS(upstream-candidate): a record left by mtl_pool_place does not answer a joining ask
+    if (vkp_neg_hit(ng->gen, ng->a, ng->e, ng->join, gen, a, e, join)) return 1;   // PEANUTS(upstream-candidate): a record left by mtl_pool_place does not answer a joining ask
     uint64_t done[NDONE]; int ndone = 0;   // pools placed by parts this call has placed its part of (each is still not wholly placed: the scan skips it)
     ng->gen = *ngu = 0;   // the old record goes: the scan writes the new one, with a time in *ngu when the driver refused memory
     for (;;) {
@@ -1802,9 +1809,10 @@ static void pool_need(const void *addr, uint64_t len, const char *why, int join)
             else if (ref_held(&g_pool[i], a, e, again)) *ngu = g_ref_until;
             else { k = i; break; }
         }
+        if (k < 0 && busy && !wait) { pthread_mutex_unlock(&g_pmu); return 0; }
         if (k < 0 && busy) { pthread_cond_wait(&g_lzcv, &g_pmu); pthread_mutex_unlock(&g_pmu); continue; }
-        if (k < 0) { *ng = (negent){gen, a, e, join}; pthread_mutex_unlock(&g_pmu); if (cp.id && join) join_placed(&cp, a, e, why); return; }   // PEANUTS(upstream-candidate): join   // (gen read before the scan: a pool added since bumped it)
-        if (ndone == NDONE) { pthread_mutex_unlock(&g_pmu); static _Atomic int nr; if (!atomic_fetch_add(&nr, 1)) VRED("the GPU is given %#lx+%#lx across more than %d memory pools placed by parts: the rest is not placed", (unsigned long)a, (unsigned long)(e - a), NDONE); return; }
+        if (k < 0) { *ng = (negent){gen, a, e, join}; pthread_mutex_unlock(&g_pmu); if (cp.id && join) join_placed(&cp, a, e, why); return 1; }   // PEANUTS(upstream-candidate): join   // (gen read before the scan: a pool added since bumped it)
+        if (ndone == NDONE) { pthread_mutex_unlock(&g_pmu); static _Atomic int nr; if (!atomic_fetch_add(&nr, 1)) VRED("the GPU is given %#lx+%#lx across more than %d memory pools placed by parts: the rest is not placed", (unsigned long)a, (unsigned long)(e - a), NDONE); return 1; }
         pool_ent pe = g_pool[k]; g_pool[k].lazy = 2;
         pthread_mutex_unlock(&g_pmu);
         uint64_t plo = pe.mem, phi = pe.mem + pe.size;
@@ -1812,7 +1820,8 @@ static void pool_need(const void *addr, uint64_t len, const char *why, int join)
         seglist l = pe.segs; int lg = 0, span = 0, joinq = 0; uint64_t tot = 0, t0 = mono_ns(), mine = 0;   // (l: the parts it holds already)
         uintptr_t sa = a > pe.mem ? a : pe.mem, se = e < pe.mem + pe.size ? e : pe.mem + pe.size;   // the ask in the pool
         pthread_mutex_lock(&g_pl);
-        int placed = place_pool(plo, phi - plo, &l, &lg, &tot, &mine);
+        int placed = place_pool(plo, phi - plo, &l, &lg, &tot, &mine, wait), later = placed < 0;   // later: a give-back runs over the range (wait 0)
+        if (later) placed = 0;
         if (placed && !whole && join) span = !vka_addr(sa, se - sa, NULL, NULL, NULL);   // PEANUTS(upstream-candidate): join (no ask to join, nothing to report)
         pthread_mutex_unlock(&g_pl);
         pthread_mutex_lock(&g_pmu);   // (mtl_pool_del waits while the pool is being placed: it is still in the table)
@@ -1822,7 +1831,7 @@ static void pool_need(const void *addr, uint64_t len, const char *why, int join)
         else if (placed && mine >= g_ref_bytes) g_ref_until = g_ref_wait = g_ref_bytes = 0;   // (memory is there again)
         for (int i = 0; i < g_npool; i++) if (g_pool[i].id == pe.id) {
             pool_ent *p = &g_pool[i]; p->segs = l;
-            if (whole && (placed || !pe.part)) { g_lazy_bytes -= pe.size - (pe.pbytes < pe.size ? pe.pbytes : pe.size); p->lazy = 0; atomic_fetch_sub(&g_nlazy, 1); }
+            if (whole && !later && (placed || !pe.part)) { g_lazy_bytes -= pe.size - (pe.pbytes < pe.size ? pe.pbytes : pe.size); p->lazy = 0; atomic_fetch_sub(&g_nlazy, 1); }
             else {   // a part, or a whole placement of a pool placed by parts that failed: it stays not wholly placed, what was placed counted
                 uint64_t m = mine < pe.size - p->pbytes ? mine : pe.size - p->pbytes; p->pbytes += m; g_lazy_bytes -= m; p->lazy = 1;
                 if (placed && !whole) parts_mark(p, plo, phi);
@@ -1837,6 +1846,7 @@ static void pool_need(const void *addr, uint64_t len, const char *why, int join)
         pthread_cond_broadcast(&g_lzcv);
         static int nlog; int first = nlog++ < 8 || (whole && (pe.pbytes || pe.refused));
         pthread_mutex_unlock(&g_pmu);
+        if (later) return 0;
         if (!placed) { static _Atomic int nred; if (atomic_fetch_add(&nred, 1) < 8) VRED("memory pool %#lx+%#llx is not in placed memory: the GPU does not see it", (unsigned long)pe.mem, (unsigned long long)pe.size); }
         else if (whole && pe.pbytes) VLOG("memory pool %#lx+%#llx placed whole after %u parts (%.0f MiB) when the GPU was given %#lx+%#lx (%s; %.1f ms): ranges across the parts' ends lie in two segments",
                                          (unsigned long)pe.mem, (unsigned long long)pe.size, nparts, pe.pbytes / 1048576.0, (unsigned long)a, (unsigned long)(e - a), why, (mono_ns() - t0) / 1e6);

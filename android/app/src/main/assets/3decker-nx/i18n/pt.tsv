@@ -6344,3 +6344,11 @@ You can read it again in Settings › Help › Answers from the team.	Você pode
 Answers from the team	Respostas da equipe
 What the team wrote to you about your comments	O que a equipe escreveu para você sobre seus comentários
 What the 3decker-NX team wrote to you about a comment you sent with your stars or with your thank-you. Only you see it. The row shows once there is an answer.	O que a equipe do 3decker-NX escreveu para você sobre um comentário que você enviou com suas estrelas ou com seu «Obrigado!». Só você vê. A linha aparece quando há uma resposta.
+Painted faces fix	Correção de rostos pintados
+For face paint that comes out black: gives the picture the game painted a place to be read from. On by default for this game. Still to be checked in this app. Restart the game to apply.	Para a pintura de rosto que fica preta: dá à imagem que o jogo pintou um lugar de onde ser lida. Ligado por padrão neste jogo. Falta confirmar neste app. Reinicie o jogo para aplicar.
+Sprite flicker fix	Correção de personagens que piscam
+For characters that flicker or swap bodies for a moment when the camera turns. On by default for this game. Still to be checked in this app. Restart the game to apply.	Para personagens que piscam ou trocam de corpo por um instante ao girar a câmera. Ligado por padrão neste jogo. Falta confirmar neste app. Reinicie o jogo para aplicar.
+Menu windows fix (Qualcomm driver)	Correção de janelas de menu (driver da Qualcomm)
+For menu and dialog windows with wrong colors on the phone's own driver. Does nothing with other drivers. On by default for this game. Still to be checked in this app. Restart the game to apply.	Para janelas de menu e de diálogo com cores erradas no driver próprio do celular. Com outros drivers não faz nada. Ligado por padrão neste jogo. Falta confirmar neste app. Reinicie o jogo para aplicar.
+Light inside shrines (Mali)	Luz dentro dos santuários (Mali)
+Keeps the drawing when the game uses one image twice at the same time. Only on phones with a Mali graphics chip.	Mantém o desenho quando o jogo usa a mesma imagem duas vezes ao mesmo tempo. Só em celulares com gráficos Mali.
