@@ -1,4 +1,4 @@
-<p align="center"><img alt="3decker-NX: Switch 1 and 2, GameCube, Wii, Wii U and 3DS games on Android, in one app" src="branding/3decker-nx-social-preview.png" width="820"></p>
+<p align="center"><img alt="3decker-NX: Switch 1 and 2, GameCube, Wii, Wii U, 3DS, DS, Game Boy, N64, NES, SNES, Sega, PlayStation 1 and PSP games on Android, in one app" src="branding/3decker-nx-social-preview.png" width="820"></p>
 
 <h1 align="center">3decker-NX</h1>
 
