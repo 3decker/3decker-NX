@@ -495,10 +495,12 @@ HLE_FORCE("_ZN2nn4diag6detail7PutImplERKNS0_11LogMetaDataEPKcm", "game log → h
     (void)meta; while (n && (s[n - 1] == '\n' || s[n - 1] == '\0')) n--; if (n) LOGQ(hle, "[game] %.*s", (int)n, s);
 }
 // Abort: report the call site (module + offset) and the guest backtrace, then exit
+__attribute__((weak)) void fs_missing_say(void) {}   // hle_fs.c
 static void diag_abort(uint32_t res, void *lr) {
     module_t *m = module_of(lr);
     LOG("game called nn::diag abort: Result %#x, call site %s+%#llx", res, m ? m->name : "?", m ? (unsigned long long)((uint8_t *)lr - m->base) : (unsigned long long)(uintptr_t)lr);
     char t[401]; if (stack_text_find((uint64_t)__builtin_frame_address(0), plat_mem_read, t, sizeof t)) LOG("the game's fatal error: %s", t);   // 3DECKER-NX: Unreal passes the abort empty strings
+    fs_missing_say();   // 3DECKER-NX: Unreal names no file in its own "Not Found"
     dm_backtrace((uint64_t)__builtin_frame_address(1));
     die("game aborted");
 }

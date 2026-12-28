@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	2258 3126 3157
+es	Cuando un juego se cierra solo al empezar porque le falta un archivo, el registro del reporte ya dice cuál. También dice si el teclado del juego aceptó o rechazó lo que escribiste, sin guardar el texto.
+pt	Quando um jogo fecha sozinho no início porque falta um arquivo, o registro do relato já diz qual. Também diz se o teclado do jogo aceitou ou recusou o que você escreveu, sem guardar o texto.
+en	When a game closes by itself at the start because a file is missing, the report log now says which one. It also says whether the game took or refused what you typed on its keyboard, without keeping the text.
+source	fs_missing.h, hle_swkbd.c HLE_NOTE

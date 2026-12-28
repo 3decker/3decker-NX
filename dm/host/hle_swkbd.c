@@ -13,6 +13,7 @@
 #include <stddef.h>
 #include <unistd.h>
 #include "front.h"
+#include "hle_note.h"   // 3DECKER-NX
 
 enum { ARG_HEADER = 0x24, ARG_SUB = 0xa6, ARG_GUIDE = 0x1a8, ARG_MAXLEN = 0x3ac, ARG_MINLEN = 0x3b0, ARG_UTF8 = 0x3bd,
        ARG_INIT_OFF = 0x3c0, ARG_INIT_LEN = 0x3c4, ARG_WORKBUF = 0x4d0, ARG_WORKBUF_SDK3_5 = 0x400,
@@ -186,12 +187,14 @@ Result swkbd_show(void *out, const void *arg_, swkbd_input_fn input) {
             r > 0 ? "OK" : r == 0 ? "cancel" : "no window, treated as cancel", r > 0 ? strlen(text) : (size_t)0);
         // 3DECKER-NX: a cancelled keyboard gives an empty text: the SDK copies the applet's text area whatever the close result. Dokyusei: Bangin' Summer uses the text after a cancel
         // as well and read what its fresh allocation held (nx2android nxnative/ 41dd19d73, MIT)
-        if (r <= 0) { g_swkbd_numeric_max = -1; swkbd_put(out, arg, maxlen, ""); return SWKBD_RESULT_CANCELED; }
+        if (r <= 0) { HLE_NOTE("keyboard cancelled"); g_swkbd_numeric_max = -1; swkbd_put(out, arg, maxlen, ""); return SWKBD_RESULT_CANCELED; }
+        HLE_NOTE("keyboard text given");   // 3DECKER-NX: RAIDOU (#2258, #3157) asks again after each OK; the list at the end of the log says whether the game refused the text or opened a new keyboard
         swkbd_put(out, arg, maxlen, text);
         uint32_t tc = swkbd_text_check(out, arg, msg, sizeof msg);
         if (tc == 0) break;
         if (tc == 2) { LOG("swkbd: the game's text check asks to confirm %zu bytes (\"%s\"): taken as confirmed", strlen(text), msg); break; }
         LOG("swkbd: the game's text check refused %zu bytes (result %u): \"%s\"%s", strlen(text), tc, msg, script ? "; DM_KBD cannot type another, treated as cancel" : ", asking again");
+        HLE_NOTE("keyboard text refused by the game's check");
         if (script) { g_swkbd_numeric_max = -1; return SWKBD_RESULT_CANCELED; }
         snprintf(init, sizeof init, "%s", text);   // as on hardware: the keyboard stays up with the text, the game's message over it
         shown_sub = msg[0] ? msg : sub;

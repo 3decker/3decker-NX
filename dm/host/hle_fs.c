@@ -20,6 +20,7 @@
 #include "fs_reads.h"   // 3DECKER-NX
 #include "../peanuts/peanuts_nsp.h"   // PEANUTS: DM_ROMFS=nsp:<dump>[|<dump>]: the RomFS read straight from the player's dumps (an image whose file entries have IMG_ENT_NSP)
 #include "save_sync.h"
+#include "fs_missing.h"   // 3DECKER-NX
 #include "plat/plat_api29.h"   // 3DECKER-NX Legacy (API 29), from Cherry Native
 
 // Every take-over in this file runs on the big host stack (hle_bigstack.c): path buffers are sized by PATH_MAX and one file open takes 6-7 KB of stack, while a game's save thread can have as little as 8 KB (Super Mario 3D World + Bowser's Fury)
@@ -1443,24 +1444,29 @@ static int64_t img_serve(romfs_img *img, int64_t k, const char *path) {
 static int labels_open(const char *path, int mode);
 // PEANUTS begin: use detached image slot (si, gen) and img_get_handle_ref without g_path_lock
 static void img_ref_cleanup(int *si) { if (*si >= 0) img_put_ref(*si); }
+// 3DECKER-NX: what the game asked for and did not get, for the lines before its own abort (fs_missing.h)
+static fs_missing g_fsmiss = FS_MISSING_INIT;
+void fs_missing_say(void) { static char t[2048]; if (fs_missing_text(&g_fsmiss, t, sizeof t)) LOG("before the abort: %s", t); }
+static Result fs_missed(const char *path, Result r) { if (r == RES_PATH_NOT_FOUND) fs_missing_note(&g_fsmiss, path); return r; }
 HLE_FORCE("_ZN2nn2fs8OpenFileEPNS0_10FileHandleEPKci", "fsp-srv → open(2)", Result, h_fs_OpenFile, uint64_t *out, const char *path, int mode) { dm_thread_service_request();
     int mi, si = -1; uint16_t gen = 0; int64_t k; uint64_t fst0 = now_ns();
     { int lf = labels_open(path, mode); if (lf >= 0) { lf = fd_high(lf); g_fmode[lf] = (uint8_t)mode; *out = FH_OUT(lf); fh_note(*out, path, mode); return RES_OK; } }   // Save states: fd_high, fh_note
     if (img_path_ref(path, &mi, &k, &si, &gen)) {
-        if (k < 0) return err_res("open", path);
+        if (k < 0) return fs_missed(path, err_res("open", path));
         romfs_img *m = g_imgs[si].img;
-        if (!m->e[k].type) { img_put_ref(si); return RES_PATH_NOT_FOUND; }
+        if (!m->e[k].type) { fs_missing_note(&g_fsmiss, path); img_put_ref(si); return RES_PATH_NOT_FOUND; }
         if (mode & (MODE_WRITE | MODE_APPEND)) { LOG("fs write to a read-only mount: %s", path); img_put_ref(si); return RES_FAIL; }
         img_ent *ent = &m->e[k];   // a damaged file is named once, at its first open
         if ((ent->flags & IMG_ENT_DAMAGED) && !(__atomic_fetch_or(&ent->flags, IMG_ENT_REPORTED, __ATOMIC_RELAXED) & IMG_ENT_REPORTED))
             LOG("[RED] fs %s is marked damaged in its image (it failed a hash check when the image was made); its bytes may be wrong", path);
-        if ((k = img_serve(m, k, path)) < 0) { img_put_ref(si); return RES_PATH_NOT_FOUND; }
+        if ((k = img_serve(m, k, path)) < 0) { fs_missing_note(&g_fsmiss, path); img_put_ref(si); return RES_PATH_NOT_FOUND; }
         ent = &m->e[k];
         if (ent->flags & IMG_ENT_ZSTD) {   // a compressed file of a NUP package: decompressed now, held until CloseFile
             char why[200] = "";
             if (!nup_z_get(m, ent->a, why, sizeof why)) { LOG("[RED] fs %s: cannot decompress it from %s: %s", path, ((nup_aux *)m->aux)->what, why); img_put_ref(si); return RES_FAIL; }
         }
         *out = FH_OUT(IMG_HANDLE(si, gen, k)); fh_note(*out, path, mode);   // Save states: fh_note
+        fs_container_note(&g_fsmiss, path);
         fslog_img_open(si, k, path);   // DM_FSLOG names image files (fslog_img_open above)
         if (g_flag.fs) LOG("fs open [%.2fs] %s mode=%d → image entry %lld", (now_ns() - g_t0_ns) / 1e9, path, mode, (long long)k);
         return RES_OK;
@@ -1469,10 +1475,10 @@ HLE_FORCE("_ZN2nn2fs8OpenFileEPNS0_10FileHandleEPKci", "fsp-srv → open(2)", Re
     if (is_save_path(path)) dm_thread_save_request();   // PEANUTS: save mounts only, after RomFS/image fast path (#299)
     int w = mode & (MODE_WRITE | MODE_APPEND);
     PATH_LOCK(); char hp[1024]; hp[0] = 0; int ro = 0;
-    if (!host_path_ex(path, hp, sizeof hp, &ro, w ? 2 : 0) && !(w && !ro && errno == ENOENT && sd_copy_up(path, hp, sizeof hp))) { if (w) save_change_failed(hp); return err_res("path", path); }
+    if (!host_path_ex(path, hp, sizeof hp, &ro, w ? 2 : 0) && !(w && !ro && errno == ENOENT && sd_copy_up(path, hp, sizeof hp))) { if (w) save_change_failed(hp); return fs_missed(path, err_res("path", path)); }
     if (w) RW();
     int fd = open(hp, (mode & (MODE_WRITE | MODE_APPEND)) ? ((mode & MODE_READ) ? O_RDWR : O_WRONLY) : O_RDONLY);
-    if (fd < 0) { if (w) save_change_failed(hp); return err_res("open", hp); }
+    if (fd < 0) { if (w) save_change_failed(hp); return fs_missed(path, err_res("open", hp)); }
     struct stat st; fstat(fd, &st);
     if (S_ISDIR(st.st_mode)) { close(fd); return RES_PATH_NOT_FOUND; }
     fd = fd_high(fd);   // Save states

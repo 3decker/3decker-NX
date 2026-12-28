@@ -35,3 +35,7 @@ Measured on an Apple M6 (16 GB, macOS 27.3, Xcode 27.3, chain `db333cfca3b9`, `D
 In the Kuzunoha Training Hall, the Metal residency set held 729 MB across 352 allocations (process footprint 2,402–2,404 MiB).
 
 Later gameplay (including combat and Tokyo exploration), `stdalloc_cap` headroom under extended play, and iPhone/iPad operation remain untested. The final Mac `.app` and iOS `.ipa` builds were skipped.
+
+## The keyboard comes back at the name (3decker-NX)
+
+Reports #2258 and #3157 (AYN Thor): at the name, OK closes Android's keyboard and it opens again each time; Cancel leaves it, without a name. The cause is not known: both logs are of runs of about six seconds that end at the title, so the missing `swkbd:` line says nothing about which keyboard the game uses. Two things look the same to the player: the game's own check refuses the text (the box comes back with its message), or the game opens a new keyboard after an accepted one. A log of the run in which it happens tells them apart: the `swkbd:` lines, and `keyboard text given` / `keyboard text refused by the game's check` in the `[asked]` line at the end.
