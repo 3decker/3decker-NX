@@ -3493,6 +3493,51 @@
  },
  "entries": [
   {
+   "id": "1.9.2-s2-boton-apretado",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [],
+   "kind": "controles",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En los juegos de Switch 2, un botón en pantalla ya no debería quedarse apretado si la app no se enteró de que levantaste el dedo: se suelta al volver a tocar. Si te seguía pasando, cuéntanos.",
+    "pt": "Nos jogos de Switch 2, um botão na tela não deve mais ficar pressionado se o app não percebeu que você levantou o dedo: ele solta no próximo toque. Se continuar acontecendo, conte para nós.",
+    "en": "In Switch 2 games, an on-screen button should no longer stay pressed when the app missed that you lifted your finger: it lets go at your next touch. If it still happens, please tell us."
+   },
+   "area": "controles",
+   "reports": [
+    2457
+   ]
+  },
+  {
+   "id": "1.9.2-rita-memoria-107",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [
+    "0100CAC01C2E4000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya no debería cerrarse al arrancar con las versiones 1.0.6 y 1.0.7: el juego recibe más memoria para cargar sus dibujos grandes. No hay que preparar otra vez. No tenemos esas versiones para probarlo: cuéntanos cómo te va.",
+    "pt": "Não deve mais fechar ao iniciar com as versões 1.0.6 e 1.0.7: o jogo recebe mais memória para carregar seus desenhos grandes. Não é preciso preparar de novo. Não temos essas versões para testar: conte para nós como foi.",
+    "en": "It should no longer close at the start with versions 1.0.6 and 1.0.7: the game gets more memory to load its large drawings. No need to prepare again. We do not have those versions to try it: please tell us how it goes."
+   },
+   "area": "juego",
+   "reports": [
+    1689,
+    1692,
+    2144,
+    2656
+   ]
+  },
+  {
    "id": "1.9.2-prep-32-notice",
    "version": "1.9.2",
    "date": "-",
