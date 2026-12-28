@@ -6359,3 +6359,5 @@ Search this game's settings	Buscar en los ajustes del juego
 A setting's name or just its first letters, a word of what it does, or its value.	El nombre de un ajuste o solo sus primeras letras, una palabra de lo que hace o su valor.
 Settings of the whole app	Ajustes de toda la app
 Search Settings for: {}	Buscar en Ajustes: {}
+Note where the graphics stop	Anotar dónde se detienen los gráficos
+Writes down each step of the graphics chip, so a report can say what stopped it. A little slower. Restart the game to apply	Anota cada paso del chip gráfico, para que un reporte pueda decir qué lo detuvo. Va un poco más lento. Reinicia el juego para aplicarlo

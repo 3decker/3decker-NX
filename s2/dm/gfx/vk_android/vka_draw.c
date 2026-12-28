@@ -1513,13 +1513,15 @@ static void ssbo_miss(uint64_t key, int st, const vka_res *r) {
 // (vka_exec_hang_report). The first unfinished submission is not enough: a graphics submission that waits for compute work is cut there, and its first part goes to the queue ahead
 // of that work without a timeline value of its own, so the timeline stops at the compute submission when it is the graphics part that never ends (PRAGMATA's hangs all had such a
 // part right before). DM_VK_CRUMBS=2 says which of them the GPU stopped in
-enum { HD_N = 4096, HD_MISS = 6, HD_BUF = 24 };
+// 3DECKER-NX: on without the switch in Resident Evil Requiem (reports #3047, #3238, #3244, #3264: the device is lost and nothing names the dispatch), with few lines, so a player's report
+// (about 50 KB) still holds the rest: the dispatches that got no memory for a buffer and those with limited loops (vka_guard_on), HD_FEW of them
+enum { HD_N = 4096, HD_MISS = 6, HD_BUF = 24, HD_FEW = 40 };
 typedef struct { uint64_t fence, key, ind; uint32_t draws, part; int x, y, z; uint8_t nmiss, nbuf, raw; struct { uint64_t addr, size; uint16_t binding; uint8_t what, why, rw; } m[HD_MISS];
                  struct { uint64_t addr, size, range; uint16_t binding; uint8_t rw; } b[HD_BUF]; } hd_rec;
-static hd_rec *g_hd, g_hdc; static uint32_t g_hd_n; static int g_hd_lv = -1;
+static hd_rec *g_hd, g_hdc; static uint32_t g_hd_n; static int g_hd_lv = -1, g_hd_few;
 uint32_t vka_rp_part(void);
 static int hd_on(void) {
-    if (g_hd_lv < 0) { int lv = VKA_ENV("DM_VK_HANG_DISP", 0); if (lv > 0 && !(g_hd = calloc(HD_N, sizeof *g_hd))) lv = 0; g_hd_lv = lv > 0 ? lv : 0;
+    if (g_hd_lv < 0) { g_hd_few = (uint64_t)DM_GAME_PROGRAM_ID == 0x0400A58024718000ull && !getenv("DM_VK_HANG_DISP"); int lv = VKA_ENV("DM_VK_HANG_DISP", g_hd_few); if (lv > 0 && !(g_hd = calloc(HD_N, sizeof *g_hd))) lv = 0; g_hd_lv = lv > 0 ? lv : 0;
                        if (g_hd_lv) VLOG("DM_VK_HANG_DISP=%d: the last %d dispatches and groups of draws are kept for a GPU hang's report", g_hd_lv, HD_N); }
     return g_hd_lv;
 }
@@ -1570,7 +1572,8 @@ void vka_hang_disp_dump(uint64_t f) {   // f: the first unfinished submission
     VRED("GPU hang: what was recorded from submission %llu on, oldest first; a part of a later submission above it went to the queue before it and may be what does not end (DM_VK_HANG_DISP)", (unsigned long long)f);
     for (uint32_t i = at; i != end; i++) {
         const hd_rec *d = &g_hd[i % HD_N]; if (d->fence < f) continue;
-        if (++n > LINES) continue;
+        if (g_hd_few && (d->draws || (!d->nmiss && !vka_guard_on(d->key)))) continue;
+        if (++n > (g_hd_few ? HD_FEW : LINES)) continue;
         shown++;
         if (d->draws) { VRED("GPU hang: submission %llu part %u: %u draws, the last with %016llx", (unsigned long long)d->fence, d->part, d->draws, (unsigned long long)d->key); continue; }
         char b[1600]; int o = 0; b[0] = 0;
