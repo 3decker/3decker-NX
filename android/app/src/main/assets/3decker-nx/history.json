@@ -4497,6 +4497,28 @@
    }
   },
   {
+   "id": "2.0.0-nomanssky-inicio",
+   "version": "2.0.0",
+   "date": "-",
+   "games": [
+    "0100853015E86000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Se cerraba antes de mostrar su primera imagen. Se añaden tres cambios del motor que el juego necesita. Falta que un jugador lo confirme.",
+    "pt": "Fechava antes de mostrar a primeira imagem. Foram adicionadas três mudanças do motor de que o jogo precisa. Falta um jogador confirmar.",
+    "en": "It closed before showing its first picture. Three engine changes the game needs were added. A player still has to confirm it."
+   },
+   "area": "motor",
+   "reports": [
+    3175
+   ]
+  },
+  {
    "id": "2.0.0-lego-star-wars-lectura",
    "version": "2.0.0",
    "date": "-",

@@ -687,6 +687,8 @@ Missing objects fix	Arreglo de objetos que faltan
 For objects that are not drawn: also draws those whose geometry lists lie in several pieces of memory. Needs a driver with sparse memory, and does nothing without it. On by default for this game. Untested. Restart the game to apply.	Para objetos que no se dibujan: dibuja también los que tienen sus listas de geometría en varios trozos de memoria. Necesita un driver con memoria dispersa, y sin ella no hace nada. Encendido de inicio en este juego. Sin probar. Reinicia el juego para aplicarlo.
 Screen image fix	Arreglo de la imagen de pantalla
 For a flickering picture: keeps what the game draws into its screen images from a compute shader. On by default for this game. One player confirmed it on Adreno 732. Restart the game to apply.	Para una imagen que parpadea: conserva lo que el juego dibuja en sus imágenes de pantalla con un shader de cómputo. Encendido de inicio en este juego. Un jugador lo confirmó en Adreno 732. Reinicia el juego para aplicarlo.
+Start and picture fix	Arreglo de inicio e imagen
+The game stops before its first picture without this. Untested. Restart the game to apply.	Sin esto el juego se cierra antes de su primera imagen. Sin probar. Reinicia el juego para aplicarlo.
 Compressed texture fix	Arreglo de texturas comprimidas
 Also copies the texture blocks the game compresses on the GPU into textures with more detail levels than the blocks, for murky or noisy textures. Untested. Restart the game to apply.	Copia también los bloques de textura que el juego comprime en la GPU a texturas con más niveles de detalle que los bloques, para texturas turbias o con ruido. Sin probar. Reinicia el juego para aplicarlo.
 Black texture fix	Arreglo de texturas negras

@@ -1,0 +1,10 @@
+games	0100853015E86000
+area	motor
+kind	arreglo
+status	en prueba
+tier	todas
+es	Se cerraba antes de mostrar su primera imagen. Se añaden tres cambios del motor que el juego necesita. Falta que un jugador lo confirme.
+pt	Fechava antes de mostrar a primeira imagem. Foram adicionadas três mudanças do motor de que o jogo precisa. Falta um jogador confirmar.
+en	It closed before showing its first picture. Three engine changes the game needs were added. A player still has to confirm it.
+reports	3175
+source	dm/gfx/nvn/hle_nvn.c nvn_nms_fix

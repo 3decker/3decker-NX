@@ -42,6 +42,12 @@ mem_used	0x6000000
 # Off by default, a player option: untested in this replay, README.md
 option	DM_VK_BC_ALIAS_LEVELS	Compressed texture fix	Also copies the texture blocks the game compresses on the GPU into textures with more detail levels than the blocks, for murky or noisy textures. Untested. Restart the game to apply.	restart
 
+# 3DECKER-NX: storage classes, shaders with early_fragment_tests turned on in memory and a stencil in DEPTH24 (DM_NVN_NMS, hle_nvn.c nvn_nms_fix; after Polar).
+# Without them the game stopped before its first picture on a phone (report #3175). On by default, not run here yet, README.md
+option	DM_NVN_NMS	Start and picture fix	The game stops before its first picture without this. Untested. Restart the game to apply.	restart
+# On for every phone: the game does not start without it at its source (README.md, "Found on this game")
+recommend	any	option.DM_NVN_NMS=on
+
 # ---- Shader split (shader_split.py) ----
 # The whole RomFS is NMSARC*.pak; the compiled shaders are expected in NMSARC.Shaders.pak.
 shader_groups	/NMSARC.Shaders.pak=shaders .pak=pak

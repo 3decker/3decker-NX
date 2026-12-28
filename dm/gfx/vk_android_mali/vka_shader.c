@@ -2052,6 +2052,7 @@ int vka_prog_shaders(const prog_t *p, vka_progsh *out) {
         }
         uint64_t key = vka_shlib_key(md);
         const vka_shlib *L; const dmsh_vk_entry *en = lib_find(key, &L);   // PEANUTS: or a mod's library (lib_find)
+        uint8_t amd[8]; if (!en && nvn_key_no_earlyz(md, amd) && (en = lib_find(vka_shlib_key(amd), &L))) key = vka_shlib_key(amd);   // 3DECKER-NX: No Man's Sky turns early_fragment_tests on in memory
         if (!en) {
             out->bad |= VKA_BAD_MISSING;
             static _Atomic int n;

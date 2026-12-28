@@ -102,7 +102,8 @@ static fmt_ent fmt_ent_of(int f) {
     case 0x2E: case 0x76: return C(R32G32B32A32_SFLOAT); case 0x2F: case 0x77: case 0x67: return U(R32G32B32A32_UINT); case 0x30: case 0x78: case 0x68: return S(R32G32B32A32_SINT);
     case 0x31: return (fmt_ent){VK_FORMAT_S8_UINT, 4, 0};
     case 0x32: return (fmt_ent){VK_FORMAT_D16_UNORM, 3, 0};
-    case 0x33: return (fmt_ent){VK_FORMAT_X8_D24_UNORM_PACK32, 3, 0};
+    // 3DECKER-NX: with a stencil for No Man's Sky (nvn_nms_fix; after Polar): it swaps this buffer with a 0x35 one every frame and tests stencil in both; without one, every other frame was one flat cyan
+    case 0x33: return nvn_nms_fix() ? (fmt_ent){VK_FORMAT_D24_UNORM_S8_UINT, 5, 0} : (fmt_ent){VK_FORMAT_X8_D24_UNORM_PACK32, 3, 0};
     case 0x34: return (fmt_ent){VK_FORMAT_D32_SFLOAT, 3, 0};
     case 0x35: return (fmt_ent){VK_FORMAT_D24_UNORM_S8_UINT, 5, 0};
     case 0x36: return (fmt_ent){VK_FORMAT_D32_SFLOAT_S8_UINT, 5, 0};

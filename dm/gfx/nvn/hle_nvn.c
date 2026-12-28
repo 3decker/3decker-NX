@@ -1267,6 +1267,24 @@ static int host_copy_safe(void *dst, const void *src, size_t n) { memcpy(dst, sr
 #endif
 // mapped 1 (SetShaders): the section is valid during the call, copied as before; mapped 0 (the first draw): through host_copy_safe
 static int host_copy(int mapped, void *dst, const void *src, size_t n) { if (mapped) { memcpy(dst, src, n); return 1; } return host_copy_safe(dst, src, n); }
+// 3DECKER-NX begin (after Polar, hidayat077/Polar, MIT: nvnTextureGetStorageClass, prog_key_alt, NVN_FORMAT_DEPTH24): DM_NVN_NMS=1, No Man's Sky's option. The game takes a storage class of 0 for
+// "no sparse memory", maps its virtual pool instead (NULL) and writes to NULL + 0x200 (report #3175); and it turns early_fragment_tests (control +0x718) on in memory for shaders whose
+// files have it off, so their keys are in no split. Only this game's option: other games were run with class 0
+int nvn_nms_fix(void) { static _Atomic int on = -1; int v = atomic_load_explicit(&on, memory_order_relaxed); if (v < 0) { const char *e = getenv("DM_NVN_NMS"); atomic_store(&on, v = e && *e == '1'); } return v; }
+#define EZ_N 8192   // open addressing; the game has about 6,700 pixel shaders, 62 of them met with the flag turned on
+static struct { uint8_t key[8], alt[8]; uint8_t used; } g_ez[EZ_N]; static int g_ez_n; static pthread_mutex_t g_ez_mu = PTHREAD_MUTEX_INITIALIZER;
+static unsigned ez_slot(const uint8_t key[8]) { uint32_t h; memcpy(&h, key, 4); h %= EZ_N; while (g_ez[h].used && memcmp(g_ez[h].key, key, 8)) h = (h + 1) % EZ_N; return h; }
+static void ez_put(const uint8_t key[8], const uint8_t alt[8]) {
+    pthread_mutex_lock(&g_ez_mu); unsigned i = ez_slot(key);
+    if (!g_ez[i].used && g_ez_n < EZ_N * 3 / 4) { memcpy(g_ez[i].key, key, 8); memcpy(g_ez[i].alt, alt, 8); g_ez[i].used = 1; g_ez_n++; }
+    pthread_mutex_unlock(&g_ez_mu);
+}
+int nvn_key_no_earlyz(const uint8_t key[8], uint8_t alt[8]) {
+    if (!nvn_nms_fix()) return 0;
+    pthread_mutex_lock(&g_ez_mu); unsigned i = ez_slot(key); int ok = g_ez[i].used; if (ok) memcpy(alt, g_ez[i].alt, 8); pthread_mutex_unlock(&g_ez_mu);
+    return ok;
+}
+// 3DECKER-NX end
 static int keys_hash(const NVNshaderData *sd, int mapped, uint8_t out[8]) {
     uint32_t ncode = 0, nctl; void *mb; uint64_t mo;
     if (!sd->control) return 0;
@@ -1292,6 +1310,11 @@ static int keys_hash(const NVNshaderData *sd, int mapped, uint8_t out[8]) {
     }
     if (code) plat_sha256_update(&hc, (const void *)(uintptr_t)sd->data, ncode);
     plat_sha256_final(md, &hc); memcpy(out, md, 8);
+    if (nvn_nms_fix() && !nvn2_ctl(ctl) && nctl > 0x718 && ctl[0x718]) {   // 3DECKER-NX: the key of the same shader with the flag off (above)
+        ctl[0x718] = 0; plat_sha256_init(&hc); plat_sha256_update(&hc, ctl, nctl);
+        if (code) plat_sha256_update(&hc, (const void *)(uintptr_t)sd->data, ncode);
+        plat_sha256_final(md, &hc); ez_put(out, md);
+    }
     return 1;
 }
 // PEANUTS: the Android replay notes what a shader's control section says it captures by transform feedback (vka_tf.c), where the shader's key is made: the section
@@ -3511,13 +3534,15 @@ NVN(nvnTextureBuilderGetSwizzle, void, const NVNtextureBuilder *b, NVNtextureSwi
 // on the depth buffer's storage, built in stencil mode (DRAGON QUEST VII Reimagined's character occlusion mask, edbfc7a088be545e, tests stencil bits 0x1 and 0x84 of two of them; read as depth, the
 // bits followed the depth values and the hero was drawn as a dithered silhouette inside a dithered square)
 NVN(nvnTextureBuilderSetDepthStencilMode, void, NVNtextureBuilder *b, NVNtextureDepthStencilMode m) { TB(b)->stencil = m == NVN_TEXTURE_DEPTH_STENCIL_MODE_STENCIL; }
-NVN(nvnTextureBuilderGetStorageClass, NVNstorageClass, const NVNtextureBuilder *b) { (void)b; return 0; }
+// 3DECKER-NX: 0x100 for linear memory, 0x1fe for block-linear (after Polar), with No Man's Sky's option only (nvn_nms_fix); 0 for the others, as before
+static NVNstorageClass tex_storage_class(int flags) { return !nvn_nms_fix() ? 0 : flags & (NVN_TEXTURE_FLAGS_LINEAR | NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET) ? 0x100 : 0x1fe; }
+NVN(nvnTextureBuilderGetStorageClass, NVNstorageClass, const NVNtextureBuilder *b) { return tex_storage_class((int)TB(b)->d.flags); }
 // Used by Bowser's Fury: the texture's channel swizzle (set by TextureBuilderSetSwizzle at build time, identity R G B A when unset) and storage class (the host has none, 0 as for the builder)
 NVN(nvnTextureGetSwizzle, void, const NVNtexture *t, NVNtextureSwizzle *r, NVNtextureSwizzle *g, NVNtextureSwizzle *b, NVNtextureSwizzle *a) {
     unsigned w = tex_swz(CTX(t));
     if (r) *r = (NVNtextureSwizzle)(w & 7); if (g) *g = (NVNtextureSwizzle)(w >> 3 & 7); if (b) *b = (NVNtextureSwizzle)(w >> 6 & 7); if (a) *a = (NVNtextureSwizzle)(w >> 9 & 7);
 }
-NVN(nvnTextureGetStorageClass, NVNstorageClass, const NVNtexture *t) { (void)t; return 0; }
+NVN(nvnTextureGetStorageClass, NVNstorageClass, const NVNtexture *t) { return tex_storage_class((int)CTX(t)->d.flags); }   // 3DECKER-NX
 NVN(nvnTextureBuilderGetZCullStorageSize, size_t, const NVNtextureBuilder *b) { return zcull_size(&TB(b)->d); }   // as for the texture (zcull_size)
 // Packaged texture data in CPU memory (not written into the pool by the game): NVN copies it into the texture storage at TextureInitialize (the CPU cannot write a compressible pool; the driver copies). 13 Sentinels creates all its textures this way
 NVN(nvnTextureBuilderSetPackagedTextureData, void, NVNtextureBuilder *b, const void *data) { TB(b)->pkg_data = data; }
@@ -3653,6 +3678,8 @@ NVN(nvnDeviceGetTimestampInNanoseconds, uint64_t, const NVNdevice *d, const NVNc
 // Current GPU time (ns): the same clock as the counter timestamps -- the guest clock (guest_ns, nvn_mtl.m gpu_ticks)
 NVN(nvnDeviceGetCurrentTimestampInNanoseconds, uint64_t, const NVNdevice *d) { (void)d; return guest_ns(); }
 NVN(nvnDeviceRegisterFastClearColor, NVNboolean, NVNdevice *d, const float *c, NVNformat f) { (void)d; (void)c; (void)f; return 1; }
+NVN(nvnDeviceRegisterFastClearColori, NVNboolean, NVNdevice *d, const int *c, NVNformat f) { (void)d; (void)c; (void)f; return 1; }   // 3DECKER-NX: the integer ones (after Polar; No Man's Sky)
+NVN(nvnDeviceRegisterFastClearColorui, NVNboolean, NVNdevice *d, const uint32_t *c, NVNformat f) { (void)d; (void)c; (void)f; return 1; }
 // Same as the color one: a fast clear value is only a hint to the Tegra hardware (Tears of the Kingdom registers its depth clear at startup)
 NVN(nvnDeviceRegisterFastClearDepth, NVNboolean, NVNdevice *d, float v) { (void)d; (void)v; return 1; }
 // The size of the driver's cache for shaders it compiles from intermediate code (The Great Ace Attorney Chronicles sets 10 at startup); the host compiles nothing at run time
