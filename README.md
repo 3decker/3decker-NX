@@ -13,7 +13,7 @@
 
 <p align="center">
   <b>Switch 1 and Switch 2, GameCube, Wii, Wii U, 3DS and classic console games on Android, in one app.</b><br>
-  Switch games run natively: the game's own code runs on your phone's CPU, its graphics go to Vulkan. GameCube and Wii run on the built-in Dolphin, Wii U on the built-in Cemu, 3DS on the built-in Azahar, and Game Boy, DS, Nintendo 64, NES, Super Nintendo, Sega and PlayStation on their own built-in engines.
+  Switch games run natively: the game's own code runs on your phone's CPU, its graphics go to Vulkan. GameCube and Wii run on the built-in Dolphin, Wii U on the built-in Cemu, 3DS on the built-in Azahar, and Game Boy, DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation and PSP (a test) on their own built-in engines.
 </p>
 
 <p align="center">
@@ -75,7 +75,7 @@ Version 1.9.0 alone: **4.7 out of 5**, from 22 opinions.
 
 | | What you get here |
 |---|---|
-| **More consoles in the same app** | Switch 2, GameCube, Wii, Wii U, 3DS, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega and PlayStation, with one page that shows all your games together. |
+| **More consoles in the same app** | Switch 2, GameCube, Wii, Wii U, 3DS, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation and PSP (a test), with one page that shows all your games together. |
 | **An edition for more phones** | Besides the standard APK, **Legacy** for Android 10 to 12 and older Snapdragon GPUs, and **Mali** for Mali, Immortalis and PowerVR GPUs. |
 | **Your language** | Spanish, Portuguese (Brazil) and English. |
 | **Reports without an account** | Tell us how a game went from the app. If we need to ask something, the question reaches you there, and so does the news about your problem. |
@@ -124,7 +124,7 @@ Every release has three APKs. They are the same app (`dev.threedecker.nx`); what
 
 **Android 12 or older? Take Legacy.** The standard APK can be installed on Android 12, but Switch 1 and Switch 2 games do not start there: they need Android 13. Legacy runs Switch 1 games from Android 10; Switch 2 games have no edition for Android 12 or older. Android refuses to install a version older than the one you have: if Legacy does not install over the app, check that you downloaded the latest one. The three editions install over each other and keep your games and saves.
 
-Game Boy, Nintendo DS, Nintendo 64 (test version), NES, Super Nintendo, Sega and PlayStation are in all three.
+Game Boy, Nintendo DS, Nintendo 64 (test version), NES, Super Nintendo, Sega, PlayStation and PSP (test version) are in all three.
 
 **Not sure?** Look up your phone's chip ("Snapdragon", "Dimensity", "Tensor"…) in *Settings › About phone*, or in a free app like CPU-Z (its *SoC* tab shows the GPU). Snapdragon with Android 13 or later: the standard APK.
 

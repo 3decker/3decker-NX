@@ -30,7 +30,7 @@ import dev.peanuts.ui.Lang;
 final class OtherGames {
     private OtherGames() {}
 
-    static final String GC = "gc", WIIU = "wiiu", N3DS = "3ds", GBA = "gba", NDS = "nds", N64K = "n64", NES = "nes", SNES = "snes", SEGA = "sega", PS1 = "ps1";   // 3DECKER-NX: gba is the Game Boy family (GB, GBC, GBA: Game.sub); nds the Nintendo DS; n64 the Nintendo 64 prototype (N64, android/n64lib); sega the Sega family (Sega, Game.sub: DiscFiles' words)
+    static final String GC = "gc", WIIU = "wiiu", N3DS = "3ds", GBA = "gba", NDS = "nds", N64K = "n64", NES = "nes", SNES = "snes", SEGA = "sega", PS1 = "ps1", PSP = "psp";   // 3DECKER-NX: gba is the Game Boy family (GB, GBC, GBA: Game.sub); nds the Nintendo DS; n64 the Nintendo 64 prototype (N64, android/n64lib); sega the Sega family (Sega, Game.sub: DiscFiles' words)
 
     static final class Game {
         final String console, name, path;
@@ -122,8 +122,9 @@ final class OtherGames {
         List<Game> sorted = new ArrayList<>();
         if (Sega.present()) for (String f : Sega.folders(c)) walk(c, f, SEGA, Sega.EXT, out, unread);   // 3DECKER-NX: android/segalib and android/ps1lib
         if (Ps1.present()) for (String f : Ps1.folders(c)) walk(c, f, PS1, Ps1.EXT, out, unread);
+        if (Psp.present()) for (String f : Psp.folders(c)) walk(c, f, PSP, Psp.EXT, out, unread);   // 3DECKER-NX: android/psplib
         dropListed(c, out);
-        for (String k : new String[] {GC, WIIU, N3DS, GBA, NDS, N64K, NES, SNES, SEGA, PS1}) {
+        for (String k : new String[] {GC, WIIU, N3DS, GBA, NDS, N64K, NES, SNES, SEGA, PS1, PSP}) {
             List<Game> one = new ArrayList<>();
             for (Game g : out) if (g.console.equals(k)) one.add(g);
             Collections.sort(one, (a, b) -> a.name.compareToIgnoreCase(b.name));
@@ -258,6 +259,13 @@ final class OtherGames {
         } else if (PS1.equals(console)) {
             g.sub = "PS1";
             g.file = name;
+        } else if (PSP.equals(console)) {
+            if (".pbp".equals(e)) {   // a PlayStation game packed for the PSP is that console's
+                PspDisc d = Psp.about(c, path);
+                if (d != null && d.ps1()) return;
+            }
+            g.sub = "PSP";
+            g.file = name;
         }
         if (N64K.equals(console)) { g.sub = "N64"; g.file = name; }   // its box: libretro-thumbnails by the file's name, as a Game Boy game's
         out.add(g);
@@ -267,10 +275,10 @@ final class OtherGames {
     static String core(String k) { return GC.equals(k) ? "Dolphin 2609b" : WIIU.equals(k) ? "Cemu 0.5" : GBA.equals(k) ? "mGBA 0.10.5 (LibretroDroid 0.14.0)"
             : NDS.equals(k) ? "melonDS DS 1.4.0 (LibretroDroid 0.14.0)" : N64K.equals(k) ? "mupen64plus-next 8623e490a8 paraLLEl-RDP (LibretroDroid 0.14.0 + Vulkan)"
             : NES.equals(k) ? "Nestopia 2.0.0 d071ee07c3 (LibretroDroid 0.14.0)" : SNES.equals(k) ? "Supafaust 1.29.0 642d1d1b66 (LibretroDroid 0.14.0)"
-            : SEGA.equals(k) ? "BlastEm b910633a25 (LibretroDroid 0.14.0)" : PS1.equals(k) ? "SwanStation c79458aa0b (LibretroDroid 0.14.0)" : "Azahar 2127.1.1"; }
+            : SEGA.equals(k) ? "BlastEm b910633a25 (LibretroDroid 0.14.0)" : PS1.equals(k) ? "SwanStation c79458aa0b (LibretroDroid 0.14.0)" : PSP.equals(k) ? "PPSSPP 2.0.2 facf1f401c (LibretroDroid 0.14.0)" : "Azahar 2127.1.1"; }
 
     static String consoleWord(String k) { return GC.equals(k) ? "GameCube / Wii" : WIIU.equals(k) ? "Wii U" : GBA.equals(k) ? "Game Boy / Color / Advance" : NDS.equals(k) ? "Nintendo DS"
-            : N64K.equals(k) ? "Nintendo 64" : NES.equals(k) ? "NES" : SNES.equals(k) ? "Super Nintendo" : SEGA.equals(k) ? "Sega" : PS1.equals(k) ? "PlayStation" : "Nintendo 3DS"; }
+            : N64K.equals(k) ? "Nintendo 64" : NES.equals(k) ? "NES" : SNES.equals(k) ? "Super Nintendo" : SEGA.equals(k) ? "Sega" : PS1.equals(k) ? "PlayStation" : PSP.equals(k) ? "PSP" : "Nintendo 3DS"; }
 
     /** Azahar's Game made from the JSON its list keeps (kotlinx: Json.Default.decodeFromString(Game.serializer(), json)); by reflection, so the app
      *  builds without the 3DS library too; null when it cannot be made */
@@ -325,6 +333,9 @@ final class OtherGames {
                     break;
                 case PS1:
                     i = Ps1.intent(a, g.path, g.name, g.file);
+                    break;
+                case PSP:   // 3DECKER-NX: and android/psplib's
+                    i = Psp.intent(a, g.path, g.name, g.file);
                     break;
                 case N64K:   // 3DECKER-NX: the Nintendo 64 prototype's own screen (N64Activity, its process :n64)
                     i = N64.intent(a, g.path, g.name, g.file);

@@ -5487,7 +5487,7 @@ The save was not imported because the screen changed. Import it again.	La partid
 Save restored	Partida restaurada
 Save copied	Partida copiada
 Save not copied	Partida no copiada
-Before each update from inside the app, your saves (Switch, Switch 2, GameCube and Wii, Wii U, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation) are copied to one .zip in {}	Antes de cada actualización desde la app, tus partidas (Switch, Switch 2, GameCube y Wii, Wii U, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega y PlayStation) se copian a un .zip en {}
+Before each update from inside the app, your saves (Switch, Switch 2, GameCube and Wii, Wii U, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation, PSP) are copied to one .zip in {}	Antes de cada actualización desde la app, tus partidas (Switch, Switch 2, GameCube y Wii, Wii U, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation y PSP) se copian a un .zip en {}
 Tell the developer how a game ran in another emulator, with its log and up to 3 pictures. It helps add or fix the game here. The logs are cleaned of folders, file names and keys first, and reports are public on GitHub.	Cuéntale al desarrollador cómo te fue con un juego en otro emulador, con su registro y hasta 3 capturas. Sirve para agregar o arreglar el juego aquí. Antes se quitan de los registros las carpetas, los nombres de archivo y las claves, y los reportes son públicos en GitHub.
 Restore an earlier save	Volver a una partida anterior
 Go back to the save copied on {}? The save the game has now is copied to this list first, so you can come back to it.	¿Volver a la partida copiada el {}? La partida que el juego tiene ahora se copia antes a esta lista, para que puedas volver a ella.
@@ -5616,7 +5616,7 @@ This game's cartridge has a special chip ({}) that the app cannot run yet, so th
 From GameTDB, a public cover database: only each game's code is sent. Game Boy, Nintendo DS, Nintendo 64, NES and Super Nintendo boxes come from the libretro-thumbnails collection on GitHub: the app downloads its list of names and asks for the box by the game file's name; nothing else is sent. Off: the game's own icon, or its first letter.	De GameTDB, una base de datos pública de portadas: solo se envía el código de cada juego. Las cajas de Game Boy, Nintendo DS, Nintendo 64, NES y Super Nintendo vienen de la colección libretro-thumbnails en GitHub: la app descarga su lista de nombres y pide la caja por el nombre del archivo del juego; no se envía nada más. Apagado: el icono del propio juego o su primera letra.
 From GameTDB, a public cover database: only each game's code is sent. Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega and PlayStation boxes come from the libretro-thumbnails collection on GitHub: the app downloads its list of names and asks for the box by the game file's name; nothing else is sent. Off: the game's own icon, or its first letter.	De GameTDB, una base de datos pública de portadas: solo se envía el código de cada juego. Las cajas de Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega y PlayStation vienen de la colección libretro-thumbnails en GitHub: la app descarga su lista de nombres y pide la caja por el nombre del archivo del juego; no se envía nada más. Apagado: el icono del propio juego o su primera letra.
 No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy, Nintendo DS, Nintendo 64, NES and Super Nintendo games once their folder is added below.	Todavía no hay juegos. Los de Switch aparecen después de abrir Home; los de GameCube, Wii, Wii U y 3DS, después de agregar su carpeta en cada consola; los de Game Boy, Nintendo DS, Nintendo 64, NES y Super Nintendo, después de agregar su carpeta aquí abajo.
-No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega and PlayStation games once their folder is added below.	Todavía no hay juegos. Los de Switch aparecen después de abrir Home; los de GameCube, Wii, Wii U y 3DS, después de agregar su carpeta en cada consola; los de Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega y PlayStation, después de agregar su carpeta aquí abajo.
+No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation and PSP games once their folder is added below.	Todavía no hay juegos. Los de Switch aparecen después de abrir Home; los de GameCube, Wii, Wii U y 3DS, después de agregar su carpeta en cada consola; los de Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation y PSP, después de agregar su carpeta aquí abajo.
 NES games, by Martin Freij, R. Danbrook, Rupert Carmichael and the libretro team	Juegos de NES, de Martin Freij, R. Danbrook, Rupert Carmichael y el equipo de libretro
 The NES picture's TV filter, by Shay Green	El filtro de TV de la imagen de NES, de Shay Green
 Super Nintendo games: Mednafen's snes_faust, by the Mednafen team	Juegos de Super Nintendo: snes_faust de Mednafen, del equipo de Mednafen
@@ -6209,3 +6209,19 @@ Both screens on this screen	Las dos pantallas en esta
 The second screen could not be used.	No se pudo usar la segunda pantalla.
 Swap screens now	Intercambiar pantallas ahora
 This game cannot change screens while it runs. Turn on Swap screens in Settings and start it again.	Este juego no puede cambiar de pantalla mientras corre. Activa Intercambiar pantallas en Ajustes y ábrelo de nuevo.
+# PSP (2.0.0)
+PSP	PSP
+PSP games	Juegos de PSP
+PSP games folders	Carpetas de juegos de PSP
+PSP games (.iso, .cso, .chd, .pbp) in these folders show here.	Los juegos de PSP (.iso, .cso, .chd, .pbp) de estas carpetas aparecen aquí.
+This file could not be read as a PSP game.	Este archivo no se pudo leer como un juego de PSP.
+The PSP emulator stopped (error {}).	El emulador de PSP se detuvo (error {}).
+The files the PSP emulator needs could not be written. Check that the phone has free space.	No se pudieron escribir los archivos que necesita el emulador de PSP. Revisa que el teléfono tenga espacio libre.
+This is a PlayStation game packed for the PSP. Put it in a PlayStation games folder and open it from there.	Este es un juego de PlayStation empaquetado para PSP. Ponlo en una carpeta de juegos de PlayStation y ábrelo desde ahí.
+Frame skip	Saltar cuadros
+How many pictures are left out after each one shown. It helps a slow phone; the game looks less smooth. Only for this game.	Cuántos cuadros se omiten después de cada uno que se muestra. Ayuda a un teléfono lento; el juego se ve menos fluido. Solo para este juego.
+PSP games, by Henrik Rydgård and the PPSSPP contributors	Juegos de PSP, de Henrik Rydgård y los colaboradores de PPSSPP
+FFmpeg (in PPSSPP)	FFmpeg (en PPSSPP)
+The PSP's films and music: version 3.0.2 as PPSSPP carries it, only LGPL parts	Los videos y la música de PSP: la versión 3.0.2 que trae PPSSPP, solo partes LGPL
+The letters of PSP games: our own drawings of these fonts, by the Noto Project Authors and Adobe	Las letras de los juegos de PSP: dibujos nuestros de estas fuentes, de The Noto Project Authors y Adobe
+Libraries in PPSSPP	Bibliotecas de PPSSPP

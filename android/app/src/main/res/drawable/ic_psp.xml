@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3DECKER-NX: Home's PSP button (drawn for this app: a wide handheld with round ends, its screen, cross, four round buttons and stick cut out), tinted in code; its word sits beside it -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FF000000" android:fillType="evenOdd"
+        android:pathData="M6,6.500h12a5.500,5.500 0 0 1,0 11h-12a5.500,5.500 0 0 1,0 -11zM7.300,8.200v7.600h9.400v-7.600zM3.300,9.200v1.100h-1.100v1.200h1.100v1.100h1.200v-1.100h1.100v-1.200h-1.100v-1.100zM4,13.700a0.900,0.900 0 1,0 0.001,0zM20,9a0.650,0.650 0 1,0 0.001,0zM20,11.700a0.650,0.650 0 1,0 0.001,0zM18.650,10.350a0.650,0.650 0 1,0 0.001,0zM21.350,10.350a0.650,0.650 0 1,0 0.001,0z" />
+</vector>

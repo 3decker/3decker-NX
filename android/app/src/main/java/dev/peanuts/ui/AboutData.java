@@ -89,6 +89,10 @@ public final class AboutData {   // 3DECKER: public for REQUEST_GAME (MainActivi
             {"SwanStation", "PlayStation games: a fork of DuckStation as it was under the GPL, by Connor McLaughlin and the libretro team", "GPL-3.0", A + "swanstation-GPL-3.0.txt"},   // 3DECKER-NX
             {"OpenBIOS (in SwanStation)", "The PlayStation's start-up program, written anew by the PCSX-Redux authors", "MIT", A + "openbios-MIT.txt"},   // 3DECKER-NX
             {"Libraries in BlastEm and SwanStation", "libchdr, dr_flac, zlib, LZMA SDK, Zstandard, xxHash, miniz, vixl, glad, stb, libretro-common, Vulkan headers", "BSD / MIT / zlib / Apache-2.0", A + "sega-ps1-libraries.txt"},   // 3DECKER-NX
+            {"PPSSPP", "PSP games, by Henrik Rydgård and the PPSSPP contributors", "GPL-2.0-or-later", A + "ppsspp-GPL-2.0.txt"},   // 3DECKER-NX
+            {"FFmpeg (in PPSSPP)", "The PSP's films and music: version 3.0.2 as PPSSPP carries it, only LGPL parts", "LGPL-2.1-or-later", A + "ffmpeg-LGPL-2.1.txt"},   // 3DECKER-NX
+            {"Noto Sans, Noto Serif", "The letters of PSP games: our own drawings of these fonts, by the Noto Project Authors and Adobe", "OFL-1.1", A + "noto-OFL-1.1.txt"},   // 3DECKER-NX
+            {"Libraries in PPSSPP", "libkirk, xBRZ, aemu_postoffice, armips, libchdr, Zstandard, zlib, libpng, libzip, glslang, SPIRV-Cross and others", "GPL-3.0 / MIT / BSD / Apache-2.0 / zlib", A + "psp-libraries.txt"},   // 3DECKER-NX
             {"Turnip (Mesa)", "The bundled GPU drivers", "MIT", A + "mesa-turnip-MIT.txt"},   // 3DECKER-NX
             {"FidelityFX FSR 1", "The FSR upscaler", "MIT", T + "dm/third_party/fidelityfx-fsr1/LICENSE.txt"},
             {"libadrenotools", "Loads a custom GPU driver", "BSD-2", T + "dm/third_party/libadrenotools/LICENSE"},

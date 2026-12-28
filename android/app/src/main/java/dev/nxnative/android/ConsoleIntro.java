@@ -12,7 +12,7 @@ import dev.peanuts.ui.Lang;
 final class ConsoleIntro {
     private ConsoleIntro() {}
 
-    static final String GC = "gc", WIIU = "wiiu", N3DS = "3ds", SWITCH = "switch", SWITCH2 = "switch2", GBA = "gba", NDS = "nds", NES = "nes", SNES = "snes", SEGA = "sega", PS1 = "ps1";
+    static final String GC = "gc", WIIU = "wiiu", N3DS = "3ds", SWITCH = "switch", SWITCH2 = "switch2", GBA = "gba", NDS = "nds", NES = "nes", SNES = "snes", SEGA = "sega", PS1 = "ps1", PSP = "psp";
 
     static String title(String key, boolean es) {
         switch (key) {
@@ -26,6 +26,7 @@ final class ConsoleIntro {
             case SNES: return "Super Nintendo";
             case SEGA: return "Sega";
             case PS1: return "PlayStation";
+            case PSP: return "PSP";
             default: return "Nintendo 3DS";
         }
     }
@@ -127,6 +128,24 @@ final class ConsoleIntro {
                 + "\n\nOn the next screen, tap Add games folder and pick the folder with your games.";
     }
 
+    /** 3DECKER-NX: PSP: that it is a test, which files, its memory stick, and that nothing of the console is needed */
+    static String pspText(boolean es) {
+        return es ? "Los juegos de PSP se juegan en la app, con botones y palanca en pantalla o con un mando. Son experimentales: todavía no los hemos probado en un teléfono."
+                + "\n\nLee juegos en .iso, .cso, .chd y .pbp, sin comprimir en .zip. Un juego de PlayStation en .pbp va en la carpeta de PlayStation."
+                + "\n\nNo hace falta BIOS ni ningún archivo de la consola."
+                + "\n\nLos juegos guardan solos en la carpeta psp/saves de la app, como en la tarjeta de la consola; el menú del juego (el botón ≡ o Atrás) guarda y carga un estado."
+                + "\n\nSi un juego va lento, prueba Saltar cuadros en su menú. El juego en línea y entre consolas no está."
+                + "\n\nLos juegos tienen que ser copias (dumps) de juegos que tú tienes. La app no trae ni descarga juegos."
+                + "\n\nEn la siguiente pantalla toca Agregar carpeta de juegos y elige la carpeta donde tienes tus juegos."
+                : "PSP games play inside the app, with on-screen buttons and a stick or a controller. They are experimental: we have not tested them on a phone yet."
+                + "\n\nIt reads games as .iso, .cso, .chd and .pbp, not inside a .zip. A PlayStation game in a .pbp goes in PlayStation's folder."
+                + "\n\nNo BIOS and no file from the console is needed."
+                + "\n\nGames save by themselves in the app's psp/saves folder, as on the console's memory stick; the game's menu (the ≡ button or Back) saves and loads a state."
+                + "\n\nIf a game runs slowly, try Frame skip in its menu. Online and console-to-console play are not there."
+                + "\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them."
+                + "\n\nOn the next screen, tap Add games folder and pick the folder with your games.";
+    }
+
     /** The page's words (pure, for the JVM test) */
     static String text(String key, boolean es) {
         if (SWITCH.equals(key) || SWITCH2.equals(key)) return switchText(SWITCH2.equals(key), es);
@@ -134,6 +153,7 @@ final class ConsoleIntro {
         if (NDS.equals(key)) return ndsText(es);
         if (SEGA.equals(key)) return segaText(es);
         if (PS1.equals(key)) return ps1Text(es);
+        if (PSP.equals(key)) return pspText(es);
         if (NES.equals(key) || SNES.equals(key)) return nesText(SNES.equals(key), es);
         String files, add, extra = "";
         switch (key) {
@@ -174,6 +194,7 @@ final class ConsoleIntro {
         if (Snes.present()) keys.add(SNES);
         if (Sega.present()) keys.add(SEGA);
         if (Ps1.present()) keys.add(PS1);
+        if (Psp.present()) keys.add(PSP);
         String[] names = new String[keys.size()];
         for (int i = 0; i < names.length; i++) names[i] = SWITCH.equals(keys.get(i)) ? "Switch 1" : title(keys.get(i), es);
         new dev.peanuts.ui.Sheet(a).setTitle(es ? "Archivos de cada consola" : "Files each console reads")
