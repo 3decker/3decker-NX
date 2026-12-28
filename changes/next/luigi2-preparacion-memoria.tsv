@@ -1,0 +1,10 @@
+games	010048701995E000
+area	juego
+kind	arreglo
+status	en prueba
+tier	todas
+es	La preparación ya no debería cerrarse al final en consolas y teléfonos con poca memoria de 32 bits, como la AYN Thor: ese paso le deja más memoria al juego. Al jugar no cambia nada. En prueba.
+pt	A preparação não deve mais fechar no final em consoles e celulares com pouca memória de 32 bits, como o AYN Thor: essa etapa deixa mais memória para o jogo. Ao jogar, nada muda. Em teste.
+en	Preparing should no longer close at the end on handhelds and phones short of 32-bit memory, such as the AYN Thor: that step leaves the game more memory. Playing does not change. Being tested.
+reports	3588 267 327
+source	a32_host_app.c fixed_pools_install; a32_fit.h; not run on a phone

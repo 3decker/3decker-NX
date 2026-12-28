@@ -29,5 +29,13 @@ int main(void) {
         if (got != k[i].out) g_fail++;
         printf("%s %s: %u MB -> %s\n", got == k[i].out ? "ok" : "FAIL", k[i].what, k[i].mb, got ? "outside" : "in the heap");
     }
+    static const struct { const char *option, *capture; int asked; const char *what; } a[] = {
+        {NULL, NULL, 0, "play, the option off"}, {"1", NULL, 1, "play, the option on"}, {"0", NULL, 0, "play, 0"}, {"", "", 0, "both empty"},
+        {NULL, "/x", 2, "a preparation's start by itself"}, {"1", "/x", 1, "a preparation's start with the option on"}, {"0", "/x", 0, "a preparation's start told not to"}};
+    for (unsigned i = 0; i < sizeof a / sizeof *a; i++) {
+        int got = a32_pool_asked(a[i].option, a[i].capture);
+        if (got != a[i].asked) g_fail++;
+        printf("%s %s: %d\n", got == a[i].asked ? "ok" : "FAIL", a[i].what, got);
+    }
     return g_fail != 0;
 }

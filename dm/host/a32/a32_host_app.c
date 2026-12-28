@@ -584,6 +584,8 @@ enum { LM2_POOL = 0x6c5558, LM2_POOL_GOT = 0x6c558c, LM2_LIST = 0x6c3a94, LM2_TR
        LM2_TRANSIENT_FRAME = 0x7200000, LM2_TEXTURE = 0x1C200000, LM2_CLIP_RET = 0x69cfb0, LM2_CLIP_INIT = 0x69cfc8, LM2_CLIP_FAIL = 0x69d060, LM2_MALLOC = 0x6be4bc,
        LM2_FREE = 0x6be4d0, LM2_CLIP = 96 << 20, LM2_CLIP_FLOOR = 16 << 20, LM2_CLIP_STEP = 8 << 20, LM2_CLIP_SPARE = 8 << 20, P3_INIT = 0x10bb4fc, P3_ROOT = 0x60900000, P3_BLOCK = 0x3400000 };
 static const uint32_t LM2_LEAST = 1546u << 20;   /* the smallest region the game was seen to run on with the smaller textures; every report above it stays as it was */
+static const uint32_t LM2_CAPTURE_WANT = 1668u << 20;   /* a preparation's start asks for the pool outside by itself under this: on 1,576 MB, with the smaller textures, 4.9 MB of heap
+   were free when the clip player asked for its 96 (report 3588), so from about 92 MB more on it gets them */
 static const uint32_t k_lm2_frame_floor = 114u << 20, k_lm2_texture_floor = 386u << 20;   /* the least each may have. Galaxy Z Fold6, 2026-12-23: 14 min of a mission used at most
    112.6 MB of a frame (so nothing is cut there) and 384 MB of textures from the title on, never more; with 386 the game ran on a region of 1,546 and of 1,566 MB (reports 422, 446, 462) */
 static a32_module *g_fix_main; static int g_fix_lm2, g_fix_p3;
@@ -718,8 +720,11 @@ static int fixed_pools_install(void) {
     if (!g_heap_log && !(g_heap_fit && short_region)) return 1;
     if (g_heap_fit && short_region) {   /* transient first (its floor: nothing), then the textures by what is left */
         uint32_t kg = (LM2_POOL_GOT - m->code_lo) / 4;   /* below LM2_LEAST the smaller textures alone are not enough */
-        const char *po = getenv("DM_A32_POOL_OUT");   /* a test: the same on every short region (#2132: 1,550 MB, 0.4 MB of heap free, six requests refused, no sound) */
-        if (a32_pool_outside(g_heap_region, LM2_LEAST, HEAP_WANT, po && atoi(po) == 1) && kg < m->table_n && m->table[kg] && *(const volatile uint32_t *)(uintptr_t)(m->base + LM2_POOL_GOT) == 0xE3500000u) g_lm2_at = lm2_second_range();
+        /* DM_A32_POOL_OUT, a test: the same on every short region (#2132: 1,550 MB, 0.4 MB of heap free, six requests refused, no sound). The preparation's start does it without
+           the option: it has to open a clip, and with the pool in the heap the clip player gets no memory (reports 267, 327, 3588) */
+        int asked = a32_pool_asked(getenv("DM_A32_POOL_OUT"), getenv("DM_GLSLC_CAPTURE"));
+        if (a32_pool_outside(g_heap_region, LM2_LEAST, asked == 2 ? LM2_CAPTURE_WANT : HEAP_WANT, asked) && kg < m->table_n && m->table[kg] && *(const volatile uint32_t *)(uintptr_t)(m->base + LM2_POOL_GOT) == 0xE3500000u) g_lm2_at = lm2_second_range();
+        if (asked == 2) LOG("a32: a preparation's start: the transient memory %s", g_lm2_at ? "goes outside the game's heap" : "stays in the game's heap (room enough, or no other free range for it)");
         uint32_t region = g_heap_region + (g_lm2_at ? 3u * LM2_TRANSIENT_FRAME : 0);
         uint32_t lack = region < HEAP_WANT ? (HEAP_WANT - region + 0xFFFFFu) & ~0xFFFFFu : 0, cut = (lack + 2) / 3;
         cut = (cut + 0xFFFFFu) & ~0xFFFFFu;

@@ -90,6 +90,13 @@ cannot be skipped, so this start takes about five minutes; the game finds its ow
   free range (`lm2_second_range`; the unused end of ART's region space is given back when none has room), so the heap needs that much less: 1,306 + 342 = 1,648 MB for the game. The log
   says `GPU memory pool of 342 MB (transient) at …, outside the game's heap`. The pool's code gets the block where its malloc returned; its release would hand the game's allocator
   an address that is not its own, and is only expected when the game ends. **Not run on a phone**; `DM_A32_HEAP_MB=1306` on another phone starts it the same way.
+- Report 3588 (AYN Thor, 2.0.1, 1,576 MB region): with 386 MB of textures 4.9 MB were free at the clip, so not even the smallest block (16 MB) fit and the capture start ended as in 267 and 327.
+  Since the next version **Prepare's capture start puts the transient pool outside the heap by itself** on a region under 1,668 MB (`a32_fit.h` `a32_pool_asked`; it is told apart by `DM_GLSLC_CAPTURE`,
+  which no play session has): 342 MB more for the heap, less the 64 MB the textures get back, so about 280 MB free where the clip player asks for 96. It needs a second free range of 342 MB: of
+  the 29 different layouts with a region of 1,546-1,667 MB in the reports' logs (AYN Thor, Retroid Pocket 6, Odin2 Portal, Pocket Max, a Xiaomi), 28 show one of 452 MB or more; 3588's own list is cut. With
+  none, it goes on as before. Play is not changed: there it is still the option
+  "More free memory (test)", which also reaches the capture start (its environment is the game's own, less the save, the users, the sound and the buttons). The log says `a preparation's start: the transient
+  memory goes outside the game's heap`. **Not run on a phone.** `DM_A32_POOL_OUT=0` in the Extra environment keeps it as before.
 - To measure more: `DM_A32_HEAP_LOG=1` logs both peaks; `DM_A32_POOL_CAP=<MB of a transient frame>,<MB of textures>` tries sizes.
 
 ## Sound missing on a short heap region (reports 2132, 2649, 714; open)
