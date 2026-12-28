@@ -20,6 +20,7 @@ HLE = '''#pragma once
 #include <time.h>
 #define NX_COOP_VENDOR 0
 #define DM_GAME_NET_IPV4_LITERAL 0
+#define DM_GAME_NET_LOCAL_SOCKETS 0
 typedef uint32_t Result;
 #define RES_OK 0u
 #define RES_FAIL 0x2A2u
@@ -39,7 +40,7 @@ class LocalUdp(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d); (d / 'tests').mkdir(); (d / 'hle.h').write_text(HLE)
             (d / 'hle_note.h').write_text('#pragma once\n#define HLE_NOTE(what) ((void)0)\n')
-            for f in ('hle_net.c', 'hle_coop.h', 'net_ipv4.h', 'net_localudp.h', 'tests/t_net_localudp.c'): shutil.copyfile(HOST / f, d / f)
+            for f in ('hle_net.c', 'hle_coop.h', 'net_ipv4.h', 'net_localudp.h', 'net_local.h', 'tests/t_net_localudp.c'): shutil.copyfile(HOST / f, d / f)
             subprocess.run([CC, '-std=gnu11', '-O1', '-Wno-everything' if 'clang' in CC else '-w', '-I', str(REPO / 'dm/peanuts/coop'), str(d / 'tests/t_net_localudp.c'), '-lpthread',
                             '-o', str(d / 't.exe')], check=True)
             for args in ([], ['off']):

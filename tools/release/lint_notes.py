@@ -36,7 +36,7 @@ I = re.IGNORECASE
 FAILS = [
     ('otra app', re.compile(
         r'\b(Peanuts(?:\s+Native)?|MaliPeanutGPT|Cherry(?:\s+Native)?|Banana\s?Native|Banana|Asterwake|Polar|nxnative|seedds|'
-        r'Eden|yuzu|Suyu|Torzu|Citron|Sudachi|Ryujinx|Lichii|Swap2|Anka|AzaharPlus|Citra|Skyline|Strato|Uzuy|Kenji-?NX)\b', I),
+        r'(?<!Another )Eden|yuzu|Suyu|Torzu|Citron|Sudachi|Ryujinx|Lichii|Swap2|Anka|AzaharPlus|Citra|Skyline|Strato|Uzuy|Kenji-?NX)\b', I),
      'no other app or project names in the notes: say the console, or "otro emulador"; credits go in About / NOTICE / README'),
     ('switch interno', re.compile(r'\b(?:DM|NX|AW)_[A-Z0-9_]+\b'),
      'internal switch names are for the dev log, not players'),
