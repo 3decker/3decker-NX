@@ -7221,6 +7221,11 @@ void vka_astc_prof_alloc(uint64_t astc_bytes, uint32_t w, uint32_t h, uint32_t l
     atomic_fetch_add_explicit(&g_m9c_prof.uncomp_bytes, uncomp, memory_order_relaxed);
 }
 
+uint64_t vka_astc_prof_made(uint64_t *astc_bytes, uint64_t *unpacked_bytes) {   // (vka_dev.c vka_mem_grew)
+    *astc_bytes = atomic_load_explicit(&g_m9c_prof.alloc_bytes, memory_order_relaxed); *unpacked_bytes = atomic_load_explicit(&g_m9c_prof.uncomp_bytes, memory_order_relaxed);
+    return atomic_load_explicit(&g_m9c_prof.eligible, memory_order_relaxed);
+}
+
 static void m9c_peak_interm(uint64_t bytes) {
     uint64_t cur = atomic_load_explicit(&g_m9c_prof.interm_peak, memory_order_relaxed);
     while (bytes > cur &&

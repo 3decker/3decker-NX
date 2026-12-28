@@ -189,7 +189,11 @@ static void *h_peek(uint32_t h, int type) {      // Lookup only, no report
 }
 static void *h_get(uint32_t h, int type) {       // Reports if not found (a wrong handle is a real error)
     void *o = h_peek(h, type);
-    if (!o) LOG("invalid handle %#x (wanted type %d)", h, type);
+    if (!o) {   // 3DECKER-NX: with the call and the game code it came from: a movie of Resident Evil 5 ended on handle 0 and nothing said which wait it was (#1613, #1670)
+        thr_t *me = pthread_getspecific(g_keythr); module_t *m = me ? module_of((void *)me->last_lr) : NULL;
+        if (me) LOG("invalid handle %#x (wanted type %d): svc %#x from %s+%#llx, thread %#x", h, type, me->last_svc, m ? m->name : "?", (unsigned long long)(me->last_lr - (m ? (uint64_t)m->base : 0)), me->handle);
+        else LOG("invalid handle %#x (wanted type %d)", h, type);
+    }
     return o;
 }
 static thr_t *cur(void) {

@@ -109,6 +109,28 @@ int main(void) {
 }
 ''')
 
+    def test_a_bad_handle_names_its_call(self):
+        """Resident Evil 5 (#1613, #1670): "invalid handle 0" alone did not say which call of the game asked for it"""
+        s = (REPO / 'dm/host/hle_thread.c').read_text(encoding='utf-8')
+        get = between(s, 'static void *h_get(uint32_t h, int type) {', '\n}\n') + '\n}\n'
+        self.built('''typedef struct { uint32_t handle; int last_svc; uint64_t last_lr; } thr_t; typedef struct { const char *name; void *base; } module_t;
+static pthread_key_t g_keythr; static char ln[256]; static module_t sdk = {"sdk", (void *)0x100000};
+static module_t *module_of(const void *p) { return (uintptr_t)p >= 0x100000 ? &sdk : NULL; }
+static void *h_peek(uint32_t h, int type) { return h == 0x1001 ? &sdk : NULL; }
+#undef LOG
+#define LOG(...) ((void)snprintf(ln, sizeof ln, __VA_ARGS__))
+''' + get + '''
+int main(void) {
+    pthread_key_create(&g_keythr, NULL); static thr_t t = {0x1005, 0x18, 0x1761e0 + 0x100000};
+    CHECK(!h_get(0, 1) && !strcmp(ln, "invalid handle 0 (wanted type 1)"), "a thread of the host's own: as before");
+    pthread_setspecific(g_keythr, &t);
+    CHECK(!h_get(0, 1) && !strcmp(ln, "invalid handle 0 (wanted type 1): svc 0x18 from sdk+0x1761e0, thread 0x1005"), ln);
+    t.last_lr = 0x1234; CHECK(!h_get(0, 1) && !strcmp(ln, "invalid handle 0 (wanted type 1): svc 0x18 from ?+0x1234, thread 0x1005"), ln);
+    ln[0] = 0; CHECK(h_get(0x1001, 1) == &sdk && !ln[0], "a good handle prints nothing");
+    return fails;
+}
+''')
+
     def test_a_thread_closed_before_its_start_ends(self):
         for host in ('dm', 's2/dm'):
             with self.subTest(host):
