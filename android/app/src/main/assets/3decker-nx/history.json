@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "2.0.2",
+   "date": "-"
+  },
+  {
    "version": "2.0.1",
    "date": "2026-12-28"
   },
@@ -4348,6 +4352,28 @@
   }
  },
  "entries": [
+  {
+   "id": "2.0.2-switch2-preparacion-otra-app",
+   "version": "2.0.2",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Switch 2: si otra app dejó una preparación a medias junto al juego, esta app ya no intenta seguirla, porque se detenía siempre en Reescribiendo el código del juego. Ahora empieza la suya desde cero. Si ya te pasó, toca Reintentar y acepta preparar el juego. No se borra ningún archivo tuyo.",
+    "pt": "Switch 2: se outro app deixou uma preparação pela metade junto ao jogo, este app não tenta mais continuá-la, porque parava sempre em Reescrevendo o código do jogo. Agora começa a sua do zero. Se já aconteceu com você, toque em Tentar novamente e aceite preparar o jogo. Nenhum arquivo seu é apagado.",
+    "en": "Switch 2: if another app left an unfinished preparation beside the game, this app no longer tries to go on with it, because it always stopped at Rewriting the game's code. Now it starts its own from scratch. If this happened to you, tap Retry and accept preparing the game. None of your files are deleted."
+   },
+   "area": "app",
+   "reports": [
+    1127,
+    3255,
+    3403
+   ]
+  },
   {
    "id": "2.0.1-wolfenstein-2-lectura",
    "version": "2.0.1",
