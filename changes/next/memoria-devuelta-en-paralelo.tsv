@@ -1,0 +1,9 @@
+games	0100A00026D70000 0100A250097F0000 0100D39012C1A000 0100E1700C31C000
+area	juego
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Menos riesgo de cierres al azar: la memoria que el juego suelta mientras sigue corriendo vuelve a su sitio de una sola vez, sin un momento en que se lea vacía. Si va peor que antes, cuéntanoslo con un reporte.
+pt	Menos risco de fechamentos aleatórios: a memória que o jogo solta enquanto continua rodando volta ao lugar de uma só vez, sem um momento em que apareça vazia. Se ficar pior do que antes, conte para nós com um relato.
+en	Less risk of random closes: the memory the game lets go of while it keeps running returns to its place in one go, with no moment in which it reads as empty. If it runs worse than before, tell us with a report.
+source	vka_gbmove.h (ours), Peanuts Native ce4a1060c5 #4034 (GPL-3.0)
