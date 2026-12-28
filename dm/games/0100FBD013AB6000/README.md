@@ -28,7 +28,26 @@ With the truck stationary in the Watchtower tutorial on the M6 Mac, the 1.0.42 d
 
 ## 3decker-NX: the crash at the start (open)
 
-Seven reports (#2800, #3285, #3287, #3303, #3333, #3347, #3388) end in one crash at the start, right after the first GPU submission: `pc=main+0x1a85b68`, `lr=main+0x1a85b30`, a read of address 0. The same place with Turnip T31v2, R4-patched and R7 and with Qualcomm's own driver, so it is not the driver, and the heap request is granted. The last NVN call before it is `nvnCommandBufferIsRecording`, which answers 0 for a list already closed. Which pointer is null is not known, so nothing is changed for it. The crash report's line [`null from:`](../../../peanuts-docs/reference/threads.md#a-crash-on-a-null-pointer-does-not-say-which-pointer) names it from 2.0.2 on: look for it in the next report.
+Eight reports (#2800, #3285, #3287, #3303, #3333, #3347, #3388, #3541) end in one crash at the start, right after the first GPU submission: `pc=main+0x1a85b68`, `lr=main+0x1a85b30`, a read of address 0. The same place on two phones whose registers we have and with Turnip T31v2, R4-patched and R7 and Qualcomm's own driver, so it is not the driver, and the heap request is granted. The logs show no service answered with an error before it, the language, the update and the save (new) are the same in all, and the number of DLC (30 or 43) changes nothing. The missing files are the `logs/` ones of the game's own log handlers.
+
+What the registers show (seven reports, always the same):
+
+- The null is in the game's own command buffer object, `x19`: a class of `main` (`main+0x294b628`), the sizes 0x10000 and 0x4000, the words 8 and 1, three empty words from +0x20 (the pointer read is the first of them), the device object ("NX64GPU") and, at +0x40, the NVN command buffer.
+- That NVN command buffer has 64 KB of command memory, does not record, and its write position is 8 bytes after its last list's first record. The host's shortest list is its 8-byte END, so **its last list is empty**. The last NVN call is `nvnCommandBufferIsRecording`, answered 0, which is right.
+
+Where our host and nxnative (b69bc8a6), on which the game ran on a Mac, answer differently for such a buffer:
+
+| | here | nxnative |
+|---|---|---|
+| `GetCommandMemoryUsed` after an empty list | 8 | 0 |
+| the game's callback asked for control memory | never | at `EndRecording`, when there is none |
+| `GetControlMemoryUsed` | 0 | 8 a list |
+
+**Not shown:** which of these, if any, leaves the pointer empty. We have no game files to read the code. The word 8 in the object may be that 8 or an alignment.
+
+- The game option **Loading crash (test)** (`DM_NVN_CTL_MEM`, off) answers as nxnative in all three. Not run on a phone.
+- The crash report now has `[dm] nvn last calls:` and `[dm] nvn last buffer` ([what they say](../../../peanuts-docs/reference/threads.md#a-crash-on-a-null-pointer-does-not-say-which-pointer)). Look there for `GetCommandMemoryUsed … = 0x8` after `EndRecording (empty)`, and for whether the game ever calls `AddControlMemory`: `control memory 0` in the second line means that it waits to be asked.
+- To check: the game with the option off and on, and a report of both.
 
 ## Open
 

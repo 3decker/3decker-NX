@@ -42,6 +42,11 @@ class CommandMemory(unittest.TestCase):
         self.assertEqual(c.count('nvn_cmd_last_say(null_from_name);'), 1); self.assertEqual(s.count('\nvoid nvn_cmd_last_say('), 1)
         for k in ('INIT', 'CALLBACK', 'ADD_CMD', 'ADD_CTL', 'BEGIN', 'END', 'IS_REC', 'CMD_USED', 'CMD_FREE', 'CMD_SIZE', 'CTL_USED', 'CTL_FREE', 'CTL_SIZE'): self.assertRegex(s, rf'CMD_LAST\([^;]*CL_{k}\b', k)
 
+    def test_control_memory_is_off(self):
+        s = (NVN / 'hle_nvn.c').read_text(encoding='utf-8'); self.assertIn('getenv("DM_NVN_CTL_MEM"); g_ctl_mem = e && atoi(e) > 0;', s)
+        g = (REPO / 'dm/games/0100FBD013AB6000/game.tsv').read_text(encoding='utf-8')
+        self.assertIn('\noption\tDM_NVN_CTL_MEM\t', g); self.assertNotRegex(g, r'(?m)^recommend\t.*DM_NVN_CTL_MEM')   # a test the player turns on
+
     def test_copy_strides_start_with_the_command_buffer(self):
         for t in ('vk_android', 'vk_android_mali'):
             s = (REPO / 'dm/gfx' / t / 'vka_exec.c').read_text(encoding='utf-8')
