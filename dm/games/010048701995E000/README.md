@@ -92,6 +92,10 @@ cannot be skipped, so this start takes about five minutes; the game finds its ow
   an address that is not its own, and is only expected when the game ends. **Not run on a phone**; `DM_A32_HEAP_MB=1306` on another phone starts it the same way.
 - To measure more: `DM_A32_HEAP_LOG=1` logs both peaks; `DM_A32_POOL_CAP=<MB of a transient frame>,<MB of textures>` tries sizes.
 
+## Mali: the driver's compiler crashes (reports 2108, 2944)
+
+On a Mali-G615 (Arm r44p1, app 1.8.4) and a Mali-G925 (Arm r49p1, app 1.9.1) the game closes with a null read inside the driver's shader compiler while it makes the whole pipeline of `0221f3e7868dd089` / `a4f28fb0099a1621` (material_new.dict). What the driver trips on is not known. The option **Driver crash guard** (`DM_VK_PSO_CRASH_MEMO`, off) makes that pipeline without optimization at the next start and leaves it out after a second crash, so an object may be missing. Both versions are older than 1.9.2, which takes the unused cull distance out of the vertex shaders on Mali: whether that changes the crash is not known. Not run on a phone.
+
 ## Found on this game
 
 - [A capture start that ended before the game compiled its shaders](../../../peanuts-docs/reference/packing.md#a-capture-start-that-ended-before-the-game-compiled-its-shaders-android)

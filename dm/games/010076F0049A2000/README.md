@@ -59,9 +59,9 @@ On the release list from 0.1.10 (`peanuts/release-titles.txt`, so in the default
 - TurnipZ: 230 pipeline keys, 15403 frames recorded.
 - Separate runtime logs and pipeline keys are attached in the PR evidence archive.
 
-### Mali: the driver's compiler crashes (report 551)
+### Mali: the driver's compiler crashes (reports 551, 2774)
 
-On a Mali-G615 (Arm r44p1, app 1.7.1) the game closes before its first picture: a null read inside the driver's shader compiler while it makes the whole pipeline of `32629b34df8bb950` / `227d1acfeccfa9e1` (`modelshaderefs00_bxxxx` in shader.dat). What the driver trips on is not known. The option **Driver crash guard** (`DM_VK_PSO_CRASH_MEMO`, off) makes that pipeline without optimization at the next start and leaves it out after a second crash, so some models may be missing. Not run on a phone.
+On a Mali-G615 (Arm r44p1, app 1.7.1) the game closes before its first picture: a null read inside the driver's shader compiler while it makes the whole pipeline of `32629b34df8bb950` / `227d1acfeccfa9e1` (`modelshaderefs00_bxxxx` in shader.dat). A Mali-G68 (Arm r38p1, app 1.9.0) crashes on the same pair (report 2774). What the driver trips on is not known. The option **Driver crash guard** (`DM_VK_PSO_CRASH_MEMO`, off) makes that pipeline without optimization at the next start and leaves it out after a second crash, so some models may be missing. Not run on a phone.
 
 ### Tested on
 
