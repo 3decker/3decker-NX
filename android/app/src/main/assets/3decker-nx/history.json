@@ -4470,6 +4470,28 @@
    ]
   },
   {
+   "id": "2.0.2-oot-mapas-memoria-registro",
+   "version": "2.0.2",
+   "date": "-",
+   "games": [
+    "0400486024DEC000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Todavía puede cerrarse la primera vez, mientras prepara los gráficos con el driver del sistema. No está arreglado: ahora el reporte dice qué llenó la memoria, para poder corregirlo. Si te pasa, ábrelo otra vez: debería seguir desde lo que ya preparó.",
+    "pt": "Ainda pode fechar na primeira vez, enquanto prepara os gráficos com o driver do sistema. Não está corrigido: agora o relatório diz o que encheu a memória, para podermos corrigir. Se acontecer, abra de novo: deve continuar do que já preparou.",
+    "en": "It can still close the first time, while it prepares the graphics with the system driver. This is not fixed: the report now says what filled the memory, so that it can be. If it happens, open it again: it should go on from what it had prepared."
+   },
+   "driver": "Qualcomm",
+   "reports": [
+    3457
+   ]
+  },
+  {
    "id": "2.0.2-memoria-32-bits-bloque-propio",
    "version": "2.0.2",
    "date": "-",
@@ -4512,6 +4534,30 @@
     714,
     2132,
     2649
+   ]
+  },
+  {
+   "id": "2.0.2-fifa23-escala-sin-efecto",
+   "version": "2.0.2",
+   "date": "-",
+   "games": [
+    "01001C8016B4E000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La escala de resolución ya no se ofrece donde no hace nada: este juego siempre se dibuja a su propio tamaño, y ahora sus ajustes y el panel lo dicen. Si quieres intentarlo, activa «Probar la escala en este juego».",
+    "pt": "A escala de resolução não é mais oferecida onde não faz nada: este jogo sempre é desenhado no próprio tamanho, e agora os ajustes dele e o painel dizem isso. Se quiser tentar, ative «Testar a escala neste jogo».",
+    "en": "The resolution scale is no longer offered where it does nothing: this game is always drawn at its own size, and now its settings and the panel say so. To give it a go, turn on Try the scale in this game."
+   },
+   "reports": [
+    3444,
+    3456,
+    3462,
+    3470
    ]
   },
   {

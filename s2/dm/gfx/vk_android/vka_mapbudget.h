@@ -8,6 +8,7 @@
 #define VKA_MAPBUDGET_H
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 
 enum { VKMB_FIRST_PCT = 40,     // from this share of vm.max_map_count on, the tracker works in blocks of the base size (whatever DM_DIRTY_BLOCK_AT says) ...
@@ -135,6 +136,53 @@ static inline void vkmb_hist_add(vkmb_hist *h, const char *ln, size_t len) {
         e->n++; e->bytes += sz; return;
     }
     h->dropped++;
+}
+// ---------- Whose the maps outside the guest block are, once, before the limit (3DECKER-NX) ----------
+// The histogram's lines are printed only with the log's mem group on, so a player's report had the count alone (#3457, Ocarina of Time on Qualcomm's driver: 65,056 outside the
+// guest block, then std::bad_alloc). These few sums go in one line of every log, the first time the count passes VKMB_FIRST_PCT
+enum { VKMB_O_HEAP = 0,   // the C heap's own maps, its guards too ([anon:scudo:...]; jemalloc's [anon:libc_malloc]): what the driver's shader compiler allocates is there
+       VKMB_O_GPU,        // the GPU kernel driver's and dma-buf's
+       VKMB_O_THREAD,     // threads: stacks and what is named after one
+       VKMB_O_GUARD,      // other reserved memory with no access
+       VKMB_O_FILE,       // files: libraries, packs
+       VKMB_O_ANON,       // anonymous with no name
+       VKMB_O_OTHER, VKMB_ON };
+static const char *const vkmb_origin_name[VKMB_ON] = {"heap (scudo)", "GPU driver", "threads", "reserved, no access", "files", "anonymous, no name", "other"};
+typedef struct { long n[VKMB_ON]; uint64_t bytes[VKMB_ON]; } vkmb_origins;
+static inline int vkmb_in(const char *s, size_t n, const char *w) { size_t k = strlen(w); for (size_t i = 0; i + k <= n; i++) if (!memcmp(s + i, w, k)) return 1; return 0; }
+static inline int vkmb_origin(const char *perms, const char *nm, size_t nl) {
+    if (vkmb_in(nm, nl, "scudo") || vkmb_in(nm, nl, "libc_malloc")) return VKMB_O_HEAP;
+    if (vkmb_in(nm, nl, "kgsl") || vkmb_in(nm, nl, "dmabuf")) return VKMB_O_GPU;
+    if (nl && nm[0] == '/') return VKMB_O_FILE;
+    if (vkmb_in(nm, nl, "stack") || vkmb_in(nm, nl, "thread")) return VKMB_O_THREAD;
+    if (!memcmp(perms, "---", 3)) return VKMB_O_GUARD;
+    return nl ? VKMB_O_OTHER : VKMB_O_ANON;
+}
+static inline void vkmb_origins_add(vkmb_origins *o, const char *ln, size_t len) {
+    uint64_t lo, hi; char pm[5]; const char *nm; size_t nl;
+    if (!vkmb_fields(ln, len, &lo, &hi, pm, &nm, &nl) || hi < lo) return;
+    int k = vkmb_origin(pm, nm, nl); o->n[k]++; o->bytes[k] += hi - lo;
+}
+// The origins with a map as text, the most maps first; what does not fit in b is left out
+static inline void vkmb_origins_text(const vkmb_origins *o, char *b, size_t cap) {
+    size_t at = 0; unsigned done = 0; if (!cap) return;
+    b[0] = 0;
+    for (int r = 0; r < VKMB_ON; r++) {
+        int best = -1; for (int i = 0; i < VKMB_ON; i++) if (!(done >> i & 1) && o->n[i] > 0 && (best < 0 || o->n[i] > o->n[best])) best = i;
+        if (best < 0) return;
+        done |= 1u << best;
+        int w = snprintf(b + at, cap - at, "%s%s %ld (%.0f MiB)", at ? ", " : "", vkmb_origin_name[best], o->n[best], (double)o->bytes[best] / 1048576.0);
+        if (w < 0 || (size_t)w >= cap - at) { b[at] = 0; return; }
+        at += (size_t)w;
+    }
+}
+// Whether the line is due: once, at VKMB_FIRST_PCT of the limit or over
+static inline int vkmb_origins_due(long count, long max, int *said) { if (*said || max <= 0 || count * 100 < (long)VKMB_FIRST_PCT * max) return 0; *said = 1; return 1; }
+// Seconds to the next count. One compile adds some 900 maps a second (vka_pwbusy.h) and several run at once, so between two looks 5 s apart the count can go from under the
+// line's share to the limit: while it climbs VKMB_FAST or more a second and the line is not said, a look every second. A count that stays high, or after the line: the usual period
+enum { VKMB_FAST = 400 };
+static inline int vkmb_next_look(long count, long before, int secs, int said, int period) {
+    return !said && before >= 0 && count >= 0 && secs > 0 && count - before >= (long)VKMB_FAST * secs ? 1 : period;
 }
 // The indexes of the (at most k) largest groups by maps, largest first; how many there are
 static inline int vkmb_hist_top(const vkmb_hist *h, int *idx, int k) {

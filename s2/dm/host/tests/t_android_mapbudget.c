@@ -92,6 +92,35 @@ int main(void) {
         for (int i = 0; i < VKMB_HCAP + 10; i++) { snprintf(ln, sizeof ln, "1000-2000 rw-p 00000000 00:00 0   /data/f%c%c%c", 'a' + i % 26, 'a' + i / 26 % 26, 'a' + i / 676); vkmb_hist_add(&h, ln, strlen(ln)); }
         CHECK(h.dropped == 10 && h.lines == VKMB_HCAP + 10, "a full table counts the rest as dropped (%ld)", h.dropped);
     }
+    // Whose the maps are (the line said once in every log): a compile's heap blocks and their guards count together, and the text has the largest first
+    {
+        static vkmb_origins o; char ln[200], t[400];
+        for (int i = 0; i < 900; i++) { uint64_t a = 0x7000000000ull + (uint64_t)i * 0x20000;
+            snprintf(ln, sizeof ln, "%llx-%llx rw-p 00000000 00:00 0   [anon:scudo:secondary]", (unsigned long long)a + 0x1000, (unsigned long long)a + 0x11000); vkmb_origins_add(&o, ln, strlen(ln));
+            snprintf(ln, sizeof ln, "%llx-%llx ---p 00000000 00:00 0   [anon:scudo:secondary]", (unsigned long long)a, (unsigned long long)a + 0x1000); vkmb_origins_add(&o, ln, strlen(ln)); }
+        struct { const char *ln; int k; } S[] = {
+            {"1000-2000 rw-s 00000000 00:0e 1066   /dev/kgsl-3d0", VKMB_O_GPU}, {"1000-2000 rw-s 00000000 00:0f 23   anon_inode:dmabuf", VKMB_O_GPU},
+            {"1000-2000 r-xp 00000000 fe:2f 2563   /system/lib64/libpthread_stack.so", VKMB_O_FILE}, {"1000-2000 rw-p 00000000 00:00 0   [anon:stack_and_tls:12]", VKMB_O_THREAD},
+            {"1000-2000 ---p 00000000 00:00 0 ", VKMB_O_GUARD}, {"1000-2000 rw-p 00000000 00:00 0 ", VKMB_O_ANON}, {"1000-2000 rw-p 00000000 00:00 0   [anon:.bss]", VKMB_O_OTHER},
+        };
+        long want[VKMB_ON] = {1800};
+        for (unsigned i = 0; i < sizeof S / sizeof *S; i++) { vkmb_origins_add(&o, S[i].ln, strlen(S[i].ln)); want[S[i].k]++; }
+        vkmb_origins_add(&o, "garbage", 7);
+        for (int i = 0; i < VKMB_ON; i++) CHECK(o.n[i] == want[i], "%s: %ld, not %ld", vkmb_origin_name[i], o.n[i], want[i]);
+        vkmb_origins_text(&o, t, sizeof t);
+        CHECK(!strncmp(t, "heap (scudo) 1800 (60 MiB), GPU driver 2 (0 MiB), ", 50), "%s", t);
+        vkmb_origins_text(&o, t, 30); CHECK(!strcmp(t, "heap (scudo) 1800 (60 MiB)"), "cut between origins: %s", t);
+        // Once, from 40 %; and a count that climbs as a compile's does is looked at every second until then
+        int said = 0;
+        CHECK(!vkmb_origins_due(mx * 39 / 100, mx, &said) && vkmb_origins_due(30000, mx, &said) && !vkmb_origins_due(60000, mx, &said), "once");
+        said = 0; CHECK(!vkmb_origins_due(60000, 0, &said), "the limit not known");
+        CHECK(vkmb_next_look(20000, 8000, 5, 0, 5) == 1 && vkmb_next_look(21000, 20000, 1, 0, 5) == 1, "climbing: every second");
+        CHECK(vkmb_next_look(20000, 19000, 5, 0, 5) == 5 && vkmb_next_look(20000, 8000, 5, 1, 5) == 5 && vkmb_next_look(8000, -1, 5, 0, 5) == 5 && vkmb_next_look(8000, 20000, 5, 0, 5) == 5, "steady, said, the first look, falling");
+        // The climb of the report: from under the share to past the limit between two looks 5 s apart. With looks a second apart the line is said before the limit
+        long c = 8000, before = -1; int at = 0, s = 5; said = 0;
+        for (int sec = 0; c < mx && sec < 100; sec += s) { before = c; c += sec < 5 ? 2500 : 3400 * s; if (vkmb_origins_due(c, mx, &said)) at = (int)(c * 100 / mx); s = vkmb_next_look(c, before, s, said, 5); }
+        CHECK(at >= 40 && at < 75, "said at %d %%", at);
+    }
     printf("t_android_mapbudget: %s\n", fails ? "FAILED" : "all passed");
     return fails != 0;
 }

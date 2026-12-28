@@ -2476,7 +2476,7 @@ uint64_t vka_mem_placed_bytes(uint64_t *peak) { pthread_rwlock_rdlock(&g_rw); ui
 //   and DM_VK_MAPS_COMPACT_N segments (8) a round. DM_VK_MAPS_COMPACT=0 turns it off; DM_VK_MAPS=0 the whole thread.
 // Open: between the unmap and the placed map (microseconds) a system call that reads or writes the range (not through the host's pre-write hook) fails with EFAULT
 // instead of waiting, as during a give-back (unplace)
-typedef struct { long total, guest, placed, out_kgsl, adj_same, adj_touch; } mscan;   // adj_*: neighbours inside the guest block that touch (end = start) / that touch and have the same permissions and name (the kernel would have merged them but for their flags or offsets)
+typedef struct { long total, guest, placed, out_kgsl, adj_same, adj_touch; vkmb_origins org; } mscan;   // adj_*: neighbours inside the guest block that touch (end = start) / that touch and have the same permissions and name (the kernel would have merged them but for their flags or offsets)
 static uint64_t *g_ms_lo, *g_ms_hi; static int *g_ms_pc, *g_ms_fa, g_ms_cap;   // the segments as the scan saw them, their pieces, exported alias or not (the maps thread's own)
 static vkmb_hist g_ms_ghist;   // the maps inside the guest block by (name, permissions, size), with g_ms_hist (the maps thread's own)
 static vkmb_hist g_ms_hist;   // the maps outside the guest block by (name, permissions, size), when DM_VK_MAPS_HIST is on (the maps thread's own)
@@ -2505,7 +2505,7 @@ static int maps_scan(mscan *o, int nseg, uintptr_t glo, uintptr_t ghi, vkmb_hist
                             pv_hi = hi; memcpy(pv_perms, pm, 5); memcpy(pv_name, key, VKMB_NAME);
                         }
                     } }
-                else { o->out_kgsl += kg; if (hist) vkmb_hist_add(hist, b + s, i - s); }
+                else { o->out_kgsl += kg; vkmb_origins_add(&o->org, b + s, i - s); if (hist) vkmb_hist_add(hist, b + s, i - s); }
             }
             s = i + 1;
         }
@@ -2574,6 +2574,7 @@ static void maps_hist_log(const mscan *m, int pct, int step, int hist_pct, uint6
     void vka_pso_builds_log(void); vka_pso_builds_log();   // the compiles running now (the driver's compiler is the suspect for the scudo secondary maps)
     armed = 0; last_step = step; last_ns = now;
 }
+static int g_maps_said;   // the line by origin is in the log (the maps thread's own)
 static void maps_tick(int *line_due) {
     static uint64_t last_compact_ns, last_line_ns; static int last_step = -1, nred_read, nred_cover;
     int mx = 0; plat_maps_count(&mx);   // (vm.max_map_count, read once)
@@ -2597,6 +2598,12 @@ static void maps_tick(int *line_due) {
     double scan_ms = (mono_ns() - t0) / 1e6;
     atomic_store(&g_maps_n, (int)m.total); atomic_store(&g_maps_max, mx);
     int pct = (int)(m.total * 100 / mx), step = pct / 10, act = 0;
+    if (vkmb_origins_due(m.total, mx, &g_maps_said)) {   // 3DECKER-NX: in every log, once
+        char by[400], now_[400]; vkmb_origins_text(&m.org, by, sizeof by);
+        void vka_pso_builds_text(char *b, size_t n); vka_pso_builds_text(now_, sizeof now_);
+        VLOG("memory maps by origin: %ld of %d (%d %%): in the guest block %ld placed and %ld more; outside it %ld: %s; compiles running: %s", m.total, mx, pct, m.placed, m.guest - m.placed,
+             m.total - m.guest, by, now_);
+    }
     size_t want = vkmb_block(m.total, mx, 64 << 10), had = nvn_dirty_block_bytes();
     if (want > had) { nvn_dirty_block_at_least(want); act = 1; }
     long shed = vkmb_shed(m.total, mx, VKA_ENV("DM_VK_MAPS_BUDGET", VKMB_BUDGET_PCT), VKMB_TARGET_PCT);
@@ -2636,11 +2643,14 @@ static void maps_tick(int *line_due) {
 }
 static void *maps_main(void *arg) {
     (void)arg; pthread_setname_np(pthread_self(), "vk-maps");
-    int line_due = 1;
+    int line_due = 1, next = 0;
     for (;;) {
         int s = VKA_ENV("DM_VK_MAPS_PERIOD_S", 5); if (s < 1) s = 1;
+        if (next > 0 && next < s) s = next;
+        long before = atomic_load(&g_maps_n);
         sleep((unsigned)s);
         maps_tick(&line_due);
+        next = vkmb_next_look(atomic_load(&g_maps_n), before, s, g_maps_said, 0);
     }
     return NULL;
 }

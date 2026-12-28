@@ -82,6 +82,13 @@ void vka_rs_live(void) {
 static const char *const g_rs_no_why[] = {"", "not GPU content alone (CPU-tracked, from memory, video, pool, soft or a view of another)", "not a plain 2D single-level image (or compressed / depth kind)",
     "linear, storage, sparse or video flags", "a power-of-two square", "too large at this scale", "a colour format without blits", "a shape denied earlier", "storage use"};
 static _Atomic uint32_t g_rs_no_n[9];
+// 3DECKER-NX: the same counts in the `res scale:` line of the statistics, which a report's end always has; the lines of rs_no_note come once, far before it (FIFA 23, #3470:
+// "0 images scaled" and nothing about why). Images asked about and refused, by rule, since the start. Caller holds g_tmu
+static const char *const g_rs_no_short[9] = {"", "content", "shape", "flags", "square", "size", "format", "denied", "shader image"};
+static void rs_no_line(char *b, size_t n) {
+    size_t k = 0; b[0] = 0;
+    for (int i = 1; i < 9 && k < n; i++) { unsigned c = atomic_load(&g_rs_no_n[i]); if (c) k += (size_t)snprintf(b + k, n - k, "%s%s %u", k ? ", " : "; images kept at 1x by rule: ", g_rs_no_short[i], c); }
+}
 static void rs_no_note(const vka_img *im, int why) {
     if (why < 1 || why > 8) return;
     uint32_t n = atomic_fetch_add(&g_rs_no_n[why], 1);
@@ -256,12 +263,12 @@ void vka_rs_stats(char *b, size_t n, double frames) {
     int ni = 0; uint64_t by = 0, by1 = 0;
     pthread_mutex_lock(&g_tmu);
     for (int i = 0; i < g_nlive; i++) if (g_live[i]->rsc) { ni++; by += g_live[i]->bytes; by1 += g_live[i]->bytes * 16 / ((uint64_t)g_live[i]->rsq * g_live[i]->rsq); }
-    uint32_t nd = g_rs_deny.n;
+    uint32_t nd = g_rs_deny.n; char rule[200]; rs_no_line(rule, sizeof rule);
     pthread_mutex_unlock(&g_tmu);
     uint64_t downs = 0; for (int i = 0; i < RS_WHY_N; i++) downs += s->down[i];
-    size_t k = (size_t)snprintf(b, n, "res scale: x%.2f, %d images scaled %.1f MiB (%.1f MiB at 1x); passes per frame %.1f scaled / %.1f at 1x / %.1f forced to 1x by a mix; scale-ups %llu (refused: memory %llu, busy %llu); scale-downs %llu [",
+    size_t k = (size_t)snprintf(b, n, "res scale: x%.2f, %d images scaled %.1f MiB (%.1f MiB at 1x); passes per frame %.1f scaled / %.1f at 1x / %.1f forced to 1x by a mix; scale-ups %llu (refused: memory %llu, busy %llu%s); scale-downs %llu [",
                                 vka_rs_q / 4.0, ni, by / 1048576.0, by1 / 1048576.0, (s->pass_s - p.pass_s) / frames, (s->pass_1 - p.pass_1) / frames, (s->pass_forced - p.pass_forced) / frames,
-                                (unsigned long long)s->up, (unsigned long long)s->up_no_mem, (unsigned long long)s->busy, (unsigned long long)downs);
+                                (unsigned long long)s->up, (unsigned long long)s->up_no_mem, (unsigned long long)s->busy, rule, (unsigned long long)downs);
     for (int i = 0; i < RS_WHY_N && k < n; i++) k += (size_t)snprintf(b + k, n - k, "%s%s %llu", i ? ", " : "", g_rs_short[i], (unsigned long long)s->down[i]);
     if (k < n) snprintf(b + k, n - k, "]; work left out %llu; shapes kept at 1x %u; converting copies per frame %.1f; draws and dispatches that fetch by pixel, per frame: all scaled %.1f / none %.1f / mixed %.1f; "
                         "shaders made %u: %u with the fetch helper, %u with a fetch or size query and no helper; turns for a compute shader's write per frame %.1f (%llu refused)",

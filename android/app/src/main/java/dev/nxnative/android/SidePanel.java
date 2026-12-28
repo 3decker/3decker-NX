@@ -573,6 +573,8 @@ final class SidePanel extends FrameLayout {
     private void resScaleRow() {
         String id = game();
         head("Resolution scale");
+        if (ResScale.fixed(act, id)) note(ResScale.UNSCALED_NOTE);   // a game with no scale: said, not offered
+        else {
         Button r = row(ID_RES_SCALE, "Scale for this game", ResScale.value(act, id));
         r.setOnClickListener(v -> padDialog(new dev.peanuts.ui.Sheet(act).setTitle("Resolution scale").setSingleChoiceItems(ResScale.labels(act, id), ResScale.checked(act, id), (d, w) -> {
             ResScale.pick(act, id, w);
@@ -582,6 +584,7 @@ final class SidePanel extends FrameLayout {
         }).setNegativeButton("Cancel", null).show()));
         note(ResScale.own(act, id, act instanceof GameActivity && ((GameActivity) act).live() ? "Above 1x is sharper and heavier, below 1x is lighter. Applies now. Kept for this game."
                 : "Above 1x is sharper and heavier, below 1x is lighter. Applies at the next start. Kept for this game."));   // push goes through DM_CTL: without it, the next start
+        }
         head("Heat guard \u00b7 All games");   // 3DECKER-NX: Heat guard (ThermalGuard) is one setting for every game, unlike the rows around it: its own heading says so
         android.widget.CheckBox heat = new android.widget.CheckBox(act);   // live at its next reading
         heat.setText("Lower the load when the phone gets hot");

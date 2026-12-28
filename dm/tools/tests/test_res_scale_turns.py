@@ -116,6 +116,7 @@ int main(int argc, char **argv) {
         for (int k = 0; k < times; k++) { int r = pass(1, 2); CHECK(r >= 0 && a->rsc == r && d->rsc == r && a->w == d->w, "one scale per pass"); scaled += r; dispatch(1); }
         CHECK(!g_nheld, "a lock kept"); reap();
     }
+    if (!strcmp(c, "rule")) { char q[1600]; vka_rs_stats(q, sizeof q, frames); puts(q); }
     if (!strcmp(c, "live")) { setenv_("DM_RES_SCALE", "0.75"); vka_rs_live(); CHECK(pass(1, 2) == 1 && a->w == 960 && d->w == 960, "a live change is followed"); setenv_("DM_RES_SCALE", "1"); vka_rs_live(); CHECK(pass(1, 2) == 0 && a->w == 1280 && d->w == 1280, "and 1x"); }
     char b[1600]; vka_rs_stats(b, sizeof b, frames);
     printf("scaled %d of %d; denied %u; turns %llu; refused %llu; slots %d; depth %u; made %d; line %d\n", scaled, frames * times, g_rs_deny.n, (unsigned long long)vka_rs_st.turn, (unsigned long long)vka_rs_st.turn_full, g_slots,
@@ -166,6 +167,12 @@ class Engine:
         self.assertIn('turns 0; refused 0; slots 0;', out)
         self.assertIn('depth 1280;', out)
 
+    def test_the_statistics_say_which_rule_keeps_a_target_at_1x(self):
+        """FIFA 23, #3470: "0 images scaled", and the lines with the reason among those a report leaves out"""
+        out = self.run_case('rule', turns=False)
+        self.assertEqual('images kept at 1x by rule: shader image 1); scale-downs' in out, self.NAME == 'vk_android', out)   # (Mali's engine tries such a target and undoes it at the shader's write)
+        self.assertNotIn('kept at 1x by rule', self.run_case('rule'))
+
     def test_what_cannot_turn_settles_at_1x(self):
         for case in ('integer', 'held', 'often'):
             out = self.run_case(case)
@@ -199,6 +206,17 @@ class App(unittest.TestCase):
         for tid in ('01001C8016B4E000', '0100DCA0064A6000', '010003F003A34000', '0100187003A36000', '010060700AC50000'): self.assertIn(tid, adreno)
         self.assertIn('01001C8016B4E000', mali)
         self.assertNotIn('0100DCA0064A6000', mali)
+
+    def test_fifa_23_is_not_offered_a_scale_that_does_nothing(self):
+        d = ROOT / 'android/app/src/main/java/dev'
+        s, panel, up = ((d / f).read_text(encoding='utf-8') for f in ('nxnative/android/ResScale.java', 'nxnative/android/SidePanel.java', 'peanuts/ctl/Up.java'))
+        self.assertEqual(re.findall(r'[0-9A-F]{16}', re.search(r' FIXED = new .*?asList\((.*?)\)\);', s, re.S).group(1)), ['01001C8016B4E000'])   # the others keep their choices
+        self.assertIn('&& !trying(c, id); }', s)                                     # Try the scale in this game brings them back
+        self.assertIn('static int quarters(Context c, String id) { return fixed(c, id) ? ONE : ', s)   # so no DM_RES_SCALE line, whatever Settings says
+        self.assertIn('if (fixed(a, id)) return new Ui.Setting(', s)
+        self.assertIn('static int lower(int q) { if (runFixed) return 0;', s)        # Heat guard and AutoTune
+        self.assertIn('if (ResScale.fixed(act, id)) note(ResScale.UNSCALED_NOTE);', panel)
+        self.assertIn('ResScale.fixed(c, titleId)', up)
 
 
 if __name__ == '__main__': unittest.main()
