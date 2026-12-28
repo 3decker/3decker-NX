@@ -1,0 +1,9 @@
+games	040057C02159A000
+area	juego
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Los juegos de Switch 2 con un tipo de efecto que hasta ahora detenía la preparación (visto en un solo juego, por un efecto de 6.766) deberían terminar de prepararse.
+pt	Jogos de Switch 2 com um tipo de efeito que até agora parava a preparação (visto em um só jogo, por um efeito de 6.766) devem terminar de preparar.
+en	Switch 2 games with a kind of effect that used to stop the preparation (seen in one game, over one effect of 6,766) should finish preparing.
+source	report 2884; not built or tried yet

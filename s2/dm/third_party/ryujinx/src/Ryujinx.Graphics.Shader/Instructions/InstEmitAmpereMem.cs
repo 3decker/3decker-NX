@@ -310,7 +310,8 @@ namespace Ryujinx.Graphics.Shader.Instructions
 
             if (!x.Bit(77) && x.Ra != RegisterConsts.RegisterZeroIndex)
             {
-                throw AFail(context, "ALD with an offset register and an address");
+                AAldIndexed(context, x);
+                return;
             }
 
             EmitAld(context, x.Rd, x.Ra, x.Rb, x.Bits(40, 50), x.Bits(74, 76), x.Bit(76), x.Bit(79), x.Bit(77));
@@ -323,10 +324,76 @@ namespace Ryujinx.Graphics.Shader.Instructions
 
             if (!x.Bit(77) && x.Ra != RegisterConsts.RegisterZeroIndex)
             {
-                throw AFail(context, "AST with an offset register and an address");
+                AAstIndexed(context, x);
+                return;
             }
 
             EmitAst(context, x.Ra, x.Rb, x.Bits(40, 50), x.Bits(74, 76), x.Bit(76), x.Bit(77));
+        }
+
+        // nxnative: a[Ra + addr] without bit 77: word i is at Ra + addr + 4 i, the address AL2P would build for a physical access. The decoder has made the user attributes
+        // one array for a shader with an offset register, so they are what the register can reach; an address that starts outside them (the position, clip distances, a
+        // patch's own words) still fails by name. Unlike the physical form (one word), each component has its own address
+        private static (Operand Vec, Operand Elem) AAttributeAt(EmitterContext context, AmpereOp x, string name, int index)
+        {
+            int addr = x.Bits(40, 50);
+
+            if (x.Bit(76) || addr is < AttributeConsts.UserAttributeBase or >= AttributeConsts.UserAttributeEnd)
+            {
+                throw AFail(context, $"{name} with an offset register and the address 0x{addr:x}{(x.Bit(76) ? " of a patch" : "")}");
+            }
+
+            Operand offset = context.IAdd(AGpr(x.Ra), Const(addr - AttributeConsts.UserAttributeBase + index * 4));
+
+            return (context.ShiftRightU32(offset, Const(4)), context.BitwiseAnd(context.ShiftRightU32(offset, Const(2)), Const(3)));
+        }
+
+        private static void AAldIndexed(EmitterContext context, AmpereOp x)
+        {
+            ShaderStage stage = context.TranslatorContext.Definitions.Stage;
+            bool isOutput = x.Bit(79);
+
+            // A vertex shader's inputs have types of their own (integers too), which one array of floats would read wrong
+            if (stage == ShaderStage.Vertex && !isOutput)
+            {
+                throw AFail(context, "ALD of a vertex input with an offset register and an address");
+            }
+
+            Operand vertex = AttributeMap.HasPrimitiveVertex(stage, isOutput) ? context.Copy(AGpr(x.Rb))
+                : AttributeMap.HasInvocationId(stage, isOutput) ? context.Load(StorageKind.Input, IoVariable.InvocationId)
+                : null;
+            int count = Math.Min(x.Bits(74, 76) + 1, RegisterConsts.RegisterZeroIndex - x.Rd);
+            Operand[] values = new Operand[Math.Max(count, 0)];
+
+            // Every word is read before the first register is written: Rd may be Ra
+            for (int index = 0; index < values.Length; index++)
+            {
+                (Operand vec, Operand elem) = AAttributeAt(context, x, "ALD", index);
+                values[index] = context.Copy(context.Load(isOutput ? StorageKind.Output : StorageKind.Input, IoVariable.UserDefined, vertex, vec, elem));
+            }
+
+            for (int index = 0; index < values.Length; index++)
+            {
+                context.Copy(Register(x.Rd + index, RegisterType.Gpr), values[index]);
+            }
+        }
+
+        private static void AAstIndexed(EmitterContext context, AmpereOp x)
+        {
+            Operand invocationId = AttributeMap.HasInvocationId(context.TranslatorContext.Definitions.Stage, isOutput: true)
+                ? context.Load(StorageKind.Input, IoVariable.InvocationId)
+                : null;
+
+            for (int index = 0; index <= x.Bits(74, 76); index++)
+            {
+                if (x.Rb + index > RegisterConsts.RegisterZeroIndex)
+                {
+                    break;
+                }
+
+                (Operand vec, Operand elem) = AAttributeAt(context, x, "AST", index);
+                context.Store(StorageKind.Output, IoVariable.UserDefined, invocationId, vec, elem, AGpr(x.Rb + index));
+            }
         }
 
         // ---- global memory ----
