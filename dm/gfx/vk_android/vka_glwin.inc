@@ -1,5 +1,7 @@
-// 3DECKER-NX: games that draw their whole frame with OpenGL (no nvnBootstrapLoader import: GameMaker, LÖVE, MonoGame and other engines). Included at the end of vka_gl.c, by both
-// replays (vk_android, vk_android_mali). Nothing here is reached by a game that imports NVN: glw_find and vka_gl_import answer only when gl_game() is true.
+// 3DECKER-NX: games that draw their whole frame with OpenGL (they import eglCreateWindowSurface, or no nvnBootstrapLoader: GameMaker, LÖVE, MonoGame and other engines; a few,
+// Shantae, show a movie with NVN first, and both windows go to the same presenter). Included at the end of vka_gl.c, by both
+// replays (vk_android, vk_android_mali). Nothing here is reached by another NVN game, those with an
+// OpenGL UI and no window of its own included (NARUTO X BORUTO CONNECTIONS): glw_find and vka_gl_import answer only when gl_game() is true.
 //
 // The phone's own OpenGL ES driver draws (a Vulkan driver the player chose, Turnip, has no OpenGL), and our own Vulkan presenter shows the frames, as those of an NVN game:
 //   · the game's window surface is a pbuffer of its configuration; the framebuffer 0 it draws into is that pbuffer
@@ -11,6 +13,7 @@
 // (Filip722) and #3154 (stiben7), all GPL-3.0-or-later; the desktop conversions below are #3154's.
 #include "../vk_android/vka_glsl_fix.h"
 #include "../vk_android/vka_gl150.h"
+#include "../vk_android/vka_glbc.h"
 #include <stdlib.h>
 #include <unistd.h>
 void dm_vi_layer_size(int *w, int *h);   // dm/gfx/hle_vi.c
@@ -21,7 +24,7 @@ uint64_t nvn_glwin_show(int slot, int interval);
 
 static int gl_game(void) {   // decided once main's symbols are known: the loader binds imports after every module is mapped
     static _Atomic int is = -1; int v = atomic_load_explicit(&is, memory_order_relaxed);
-    if (v < 0) { v = !dm_game_imports("nvnBootstrapLoader"); atomic_store_explicit(&is, v, memory_order_relaxed); }
+    if (v < 0) { v = dm_game_imports("eglCreateWindowSurface") || !dm_game_imports("nvnBootstrapLoader"); atomic_store_explicit(&is, v, memory_order_relaxed); }
     return v;
 }
 
@@ -254,12 +257,14 @@ GLW(glShaderSource, void, GLuint sh, GLsizei n, const GLchar *const *src, const 
             GLint type = 0; __typeof__(&glGetShaderiv) gsi = (__typeof__(&glGetShaderiv))sym("glGetShaderiv"); if (gsi) gsi(sh, GL_SHADER_TYPE, &type);
             char *es = vkgs_desktop(joined, at, type == GL_FRAGMENT_SHADER);
             if (es) { free(joined); joined = es; at = strlen(es); }
+            char *odd = vkgs_es3_odd(joined, at, type == GL_FRAGMENT_SHADER);
+            if (odd) { free(joined); joined = odd; at = strlen(odd); }
             out = vkgs_fix(joined, at, &changes);
-            if (!out && es) { out = joined; joined = NULL; }
+            if (!out && (es || odd)) { out = joined; joined = NULL; }
         }
     }
     if (out) {
-        static _Atomic int told; if (!atomic_exchange(&told, 1)) GLOG("the game's shaders are written for desktop OpenGL: changed for OpenGL ES (the first is shader %u)", sh);
+        static _Atomic int told; if (!atomic_exchange(&told, 1)) GLOG("shaders with what only the console's compiler takes: changed for OpenGL ES (the first is shader %u)", sh);
         const GLchar *one = out; r_(sh, 1, &one, NULL);
     } else r_(sh, n, src, len);
     FP_OUT;
@@ -267,10 +272,24 @@ GLW(glShaderSource, void, GLuint sh, GLsizei n, const GLchar *const *src, const 
 }
 GLW(glCompileShader, void, GLuint sh) {   // a shader the driver refuses is what a black or partial picture comes from: the first six are in the log
     h_glCompileShader(sh);
-    static _Atomic int told; if (atomic_load(&told) >= 6) return;
+    static _Atomic int told;
     REAL(glGetShaderiv); __typeof__(&glGetShaderInfoLog) il = (__typeof__(&glGetShaderInfoLog))sym("glGetShaderInfoLog");
     FP_IN; GLint ok = 1; if (r_) r_(sh, GL_COMPILE_STATUS, &ok);
-    if (!ok && il) { char m[600] = ""; il(sh, sizeof m, NULL, m); atomic_fetch_add(&told, 1); LOG("[RED] [gl] shader %u does not compile in the system's OpenGL ES: %s", sh, m); }
+    if (!ok) {   // once more with a mix() that takes a bool (vkgs_mix_bool); the game's own source is put back when that is not it either
+        __typeof__(&glGetShaderSource) gs = (__typeof__(&glGetShaderSource))sym("glGetShaderSource"); __typeof__(&glShaderSource) ss = (__typeof__(&glShaderSource))sym("glShaderSource");
+        __typeof__(&glCompileShader) cs = (__typeof__(&glCompileShader))sym("glCompileShader");
+        GLint n = 0; r_(sh, GL_SHADER_SOURCE_LENGTH, &n); char *was = gs && ss && cs && n > 1 ? malloc((size_t)n) : NULL;
+        if (was) {
+            gs(sh, n, NULL, was); char *now = vkgs_mix_bool(was, strlen(was));
+            if (now) {
+                const GLchar *one = now; ss(sh, 1, &one, NULL); cs(sh); r_(sh, GL_COMPILE_STATUS, &ok);
+                if (!ok) { one = was; ss(sh, 1, &one, NULL); cs(sh); }
+                free(now);
+            }
+            free(was);
+        }
+    }
+    if (!ok && il && atomic_load(&told) < 6) { char m[600] = ""; il(sh, sizeof m, NULL, m); atomic_fetch_add(&told, 1); LOG("[RED] [gl] shader %u does not compile in the system's OpenGL ES: %s", sh, m); }
     FP_OUT;
 }
 // Colour-index images through a palette: GL's compatibility pixel transfer (glColorTable, GL_INDEX_SHIFT / GL_INDEX_OFFSET), which the game's texture loader sets for its
@@ -364,7 +383,7 @@ GLW(glTexImage2D, void, GLenum t, GLint l, GLint ifmt, GLsizei w, GLsizei h, GLi
     REAL(glTexImage2D); if (!r_) return;
     if (f != VKG_COLOR_INDEX) {
         FP_IN;
-        GLint es_ifmt = es_internal_format(ifmt, ty);
+        GLint es_ifmt = es_internal_format(ifmt ? ifmt : (GLint)f, ty);   // (0: FM24 Touch asks it so, and the console's driver takes the data's format: nx2android's note)
         void *conv = NULL;
         if (f == GL_BGRA_EXT && ty == GL_UNSIGNED_BYTE && ifmt != GL_BGRA_EXT) { conv = bgra_to_rgba(p, w, h); f = GL_RGBA; }   // (a BGRA_EXT texture is OpenGL ES's own: as it is)
         if (conv) unpack_tight(1);
@@ -407,12 +426,81 @@ GLW(glTexSubImage2D, void, GLenum t, GLint l, GLint x, GLint y, GLsizei w, GLsiz
         if (lp) lp(t, l, GL_TEXTURE_INTERNAL_FORMAT, &in);
         if (in != GL_BGRA_EXT && in != 0x93A1 /* GL_BGRA8_EXT */ && (conv = bgra_to_rgba(p, w, h))) f = GL_RGBA;
     }
+    if (f == 0x1906 /* GL_ALPHA */ || f == 0x1909 /* GL_LUMINANCE */ || f == 0x190A /* GL_LUMINANCE_ALPHA */) {   // into storage glTexStorage2D made R8 or RG8 (below)
+        __typeof__(&glGetTexLevelParameteriv) lp = (__typeof__(&glGetTexLevelParameteriv))sym("glGetTexLevelParameteriv"); GLint in = 0;
+        if (lp) lp(t, l, GL_TEXTURE_INTERNAL_FORMAT, &in);
+        if (in == GL_R8) f = GL_RED; else if (in == GL_RG8) f = GL_RG;
+    }
     if (conv) unpack_tight(1);
     r_(t, l, x, y, w, h, f, ty, conv ? conv : p);
     if (conv) unpack_tight(0);
     upload_check(0, f, ty, w, h);
     FP_OUT; free(conv);
 }
+// Storage in a format OpenGL ES has no sized form of: ALPHA, LUMINANCE and LUMINANCE_ALPHA (Layton's Mystery Journey DX+'s font, nx2android's note) are R8 / RG8 read through a
+// swizzle; a BC format the driver lacks is the plain one its blocks are decoded into
+static int bc_wanted(GLenum fmt, vkgb_fmt *o) {   // fmt is BC and the driver does not list it
+    if (!vkgb_of(fmt, o)) return 0;
+    static GLint list[256]; static int n = -1; REAL(glGetIntegerv); if (!r_) return 0;
+    if (n < 0) { GLint k = 0; r_(GL_NUM_COMPRESSED_TEXTURE_FORMATS, &k); if (k > 0 && k <= 256) r_(GL_COMPRESSED_TEXTURE_FORMATS, list); else k = 0; n = k; }
+    for (int i = 0; i < n; i++) if ((GLenum)list[i] == fmt) return 0;
+    static _Atomic int told; if (!atomic_exchange(&told, 1)) GLOG("BC textures (the first: %#x) are decoded by the CPU: this OpenGL ES driver has no such format", fmt);
+    return 1;
+}
+GLW(glTexStorage2D, void, GLenum t, GLsizei l, GLenum f, GLsizei w, GLsizei h) {
+    REAL(glTexStorage2D); if (!r_) return;
+    __typeof__(&glTexParameteri) tp = (__typeof__(&glTexParameteri))sym("glTexParameteri");
+    FP_IN; vkgb_fmt b; GLenum as = f; int la = f == 0x190A, lum = f == 0x1909, al = f == 0x1906;
+    if (bc_wanted(f, &b)) as = b.ifmt; else if (lum || al) as = GL_R8; else if (la) as = GL_RG8;
+    r_(t, l, as, w, h);
+    if (tp && (la || lum || al)) {
+        GLint c = al ? GL_ZERO : GL_RED;
+        tp(t, GL_TEXTURE_SWIZZLE_R, c); tp(t, GL_TEXTURE_SWIZZLE_G, c); tp(t, GL_TEXTURE_SWIZZLE_B, c); tp(t, GL_TEXTURE_SWIZZLE_A, al ? GL_RED : la ? GL_GREEN : GL_ONE);
+    }
+    FP_OUT;
+}
+// The texels of a BC image (malloc'd), from the game's memory or its bound pixel unpack buffer; NULL when it gave none or too few
+static uint8_t *bc_texels(const vkgb_fmt *b, const void *p, GLsizei size, GLsizei w, GLsizei h) {
+    if (w <= 0 || h <= 0 || size < 0 || (size_t)size < vkgb_size(b, (uint32_t)w, (uint32_t)h)) return NULL;
+    REAL(glGetIntegerv); GLint pbo = 0; if (r_) r_(GL_PIXEL_UNPACK_BUFFER_BINDING, &pbo);
+    __typeof__(&glMapBufferRange) map = (__typeof__(&glMapBufferRange))sym("glMapBufferRange"); __typeof__(&glUnmapBuffer) unmap = (__typeof__(&glUnmapBuffer))sym("glUnmapBuffer");
+    if (pbo) p = map && unmap ? map(GL_PIXEL_UNPACK_BUFFER, (GLintptr)p, size, GL_MAP_READ_BIT) : NULL;
+    uint8_t *d = p ? malloc((size_t)w * h * b->bpp) : NULL;
+    if (d) vkgb_decode(b, p, (uint32_t)w, (uint32_t)h, d);
+    if (pbo && p) unmap(GL_PIXEL_UNPACK_BUFFER);
+    return d;
+}
+static void bc_unpack(int on) {   // decoded texels are tight and in our memory: the game's unpack state is set aside
+    static const GLenum k[] = {GL_UNPACK_ALIGNMENT, GL_UNPACK_ROW_LENGTH, GL_UNPACK_SKIP_ROWS, GL_UNPACK_SKIP_PIXELS}; static _Thread_local GLint was[4], pbo;
+    __typeof__(&glGetIntegerv) geti = (__typeof__(&glGetIntegerv))sym("glGetIntegerv"); __typeof__(&glPixelStorei) store = (__typeof__(&glPixelStorei))sym("glPixelStorei");
+    __typeof__(&glBindBuffer) bind = (__typeof__(&glBindBuffer))sym("glBindBuffer"); if (!geti || !store || !bind) return;
+    if (on) { geti(GL_PIXEL_UNPACK_BUFFER_BINDING, &pbo); if (pbo) bind(GL_PIXEL_UNPACK_BUFFER, 0); }
+    for (int i = 0; i < 4; i++) { if (on) geti(k[i], &was[i]); store(k[i], on ? i == 0 : was[i]); }
+    if (!on && pbo) bind(GL_PIXEL_UNPACK_BUFFER, (GLuint)pbo);
+}
+GLW(glCompressedTexImage2D, void, GLenum t, GLint l, GLenum f, GLsizei w, GLsizei h, GLint bd, GLsizei size, const void *p) {
+    vkgb_fmt b; FP_IN; int dec = bc_wanted(f, &b);
+    if (dec) {
+        REAL(glTexImage2D); uint8_t *d = bc_texels(&b, p, size, w, h);
+        bc_unpack(1); if (r_) r_(t, l, (GLint)b.ifmt, w, h, bd, b.fmt, b.type, d); bc_unpack(0);
+        free(d);
+    }
+    FP_OUT;
+    if (!dec) h_glCompressedTexImage2D(t, l, f, w, h, bd, size, p);
+}
+GLW(glCompressedTexSubImage2D, void, GLenum t, GLint l, GLint x, GLint y, GLsizei w, GLsizei h, GLenum f, GLsizei size, const void *p) {
+    vkgb_fmt b; FP_IN;
+    if (bc_wanted(f, &b)) {
+        REAL(glTexSubImage2D); uint8_t *d = bc_texels(&b, p, size, w, h);
+        if (d && r_) { bc_unpack(1); r_(t, l, x, y, w, h, b.fmt, b.type, d); bc_unpack(0); }
+        free(d);
+    } else { REAL(glCompressedTexSubImage2D); if (r_) r_(t, l, x, y, w, h, f, size, p); }
+    FP_OUT;
+}
+// Desktop calls OpenGL ES has no form of, which a game may call without a check: a fill mode other than FILL is not drawn as asked; markers of a debugger do nothing (nx2android)
+GLW(glPolygonMode, void, GLenum face, GLenum mode) { (void)face; if (mode != 0x1B02 /* GL_FILL */) GRED("glPolygonMode %#x: OpenGL ES fills only", mode); }
+GLW(glFrameTerminatorGREMEDY, void, void) {}
+GLW(glStringMarkerGREMEDY, void, GLsizei n, const void *s) { (void)n; (void)s; }
 GLW(glDepthRange, void, double n, double f) { REAL(glDepthRangef); if (!r_) return; FP_IN; r_((GLfloat)n, (GLfloat)f); FP_OUT; }
 GLW(glDrawBuffer, void, GLenum m) { REAL(glDrawBuffers); if (!r_) return; if (m == 0x0405 /* GL_BACK_LEFT */ || m == 0x0402) m = GL_BACK; FP_IN; r_(1, &m); FP_OUT; }
 GLW(glMapBuffer, void *, GLenum t, GLenum access) {
@@ -426,11 +514,14 @@ GLW(glMapBuffer, void *, GLenum t, GLenum access) {
 static const glw_ent g_glw[] = {
     E(eglChooseConfig), E(eglBindAPI), E(eglCreateContext), E(eglDestroyContext), E(eglCreateWindowSurface), E(eglDestroySurface), E(eglQuerySurface), E(eglSurfaceAttrib), E(eglSwapInterval), E(eglSwapBuffers),
     E(glGetString), E(glShaderSource), E(glCompileShader), E(glTexImage2D), E(glTexSubImage2D), E(glPixelTransferi), E(glColorTable), E(glTexEnvi), E(glClearDepth), E(glDepthRange),
-    E(glEnableVertexArrayAttrib), E(glDrawBuffer), E(glMapBuffer),
+    E(glEnableVertexArrayAttrib), E(glDrawBuffer), E(glMapBuffer), E(glTexStorage2D), E(glCompressedTexImage2D), E(glCompressedTexSubImage2D), E(glPolygonMode), E(glFrameTerminatorGREMEDY),
+    E(glStringMarkerGREMEDY),
 };
 #undef E
-// What a GL game gets for a name: this file's, the shared table's (vka_gl.c, hle.h swhle), the system's own as it is, or its core form for an ARB / EXT / OES name the system lacks
+// What a GL game gets for a name: this file's, the shared table's (vka_gl.c, hle.h swhle), the system's own as it is, or its core form for an ARB / EXT / OES / ANGLE name the system lacks.
+// LIMBO imports the functions as _glClear (its engine's own table): the underscore goes
 static void *glw_find(const char *name) {
+    if (name && name[0] == '_' && name[1] == 'g' && name[2] == 'l' && name[3] >= 'A' && name[3] <= 'Z') name++;
     if (!name || (strncmp(name, "gl", 2) && strncmp(name, "egl", 3)) || !gl_game()) return NULL;
     char core[64]; size_t n = strlen(name); if (n >= sizeof core) return NULL;
     for (int k = 0; k < 2; k++) {
@@ -439,8 +530,9 @@ static void *glw_find(const char *name) {
         for (unsigned long i = 0; sec && i < sz / sizeof *sec; i++) if (!strcmp(sec[i].name, name)) { if (vkg_wide_is_wrapped(name) && !sym(name)) break; return sec[i].fn; }
         pthread_mutex_lock(&g_mu); FP_IN; void *f = fwd_of(name); FP_OUT; pthread_mutex_unlock(&g_mu);
         if (f) return f;
-        if (k || n < 6 || (strcmp(name + n - 3, "ARB") && strcmp(name + n - 3, "EXT") && strcmp(name + n - 3, "OES"))) return NULL;
-        memcpy(core, name, n - 3); core[n - 3] = 0; name = core;
+        size_t cut = n < 8 || k ? 0 : !strcmp(name + n - 5, "ANGLE") ? 5 : !strcmp(name + n - 3, "ARB") || !strcmp(name + n - 3, "EXT") || !strcmp(name + n - 3, "OES") ? 3 : 0;
+        if (!cut) return NULL;
+        memcpy(core, name, n - cut); core[n - cut] = 0; name = core;
     }
     return NULL;
 }

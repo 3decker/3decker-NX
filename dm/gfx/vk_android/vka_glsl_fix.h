@@ -133,8 +133,8 @@ static inline char *vkgs_fix(const char *s, size_t n, int *changes) {
     return out;
 }
 
-// 3DECKER-NX begin: a desktop GLSL source (a #version line without "es": 1.30 to 4.60) for OpenGL ES 3.2's compiler, which refuses the version line itself: the line becomes
-// ES 3.20's with the extensions and default precisions desktop GLSL has no need to name; in 1.30 to 1.50 the names of GLSL 1.20 still allowed there (attribute, varying,
+// 3DECKER-NX begin: a desktop GLSL source (a #version line without "es": 1.10 to 4.60) for OpenGL ES 3.2's compiler, which refuses the version line itself: the line becomes
+// ES 3.20's with the extensions and default precisions desktop GLSL has no need to name; up to 1.50 the names of GLSL 1.20 (attribute, varying,
 // gl_FragColor, texture2D) become the newer ones. frag: the shader is a fragment shader. Returns a new string (malloc'd), or NULL when the source is no such one.
 // What it does not translate (geometry of the language itself, such as an int where ES wants a float without the driver's implicit conversions) still fails in the driver
 static inline char *vkgs_desktop(const char *s, size_t n, int frag) {
@@ -148,7 +148,7 @@ static inline char *vkgs_desktop(const char *s, size_t n, int frag) {
     const char *q = vkgs_skip_blank(l + 8, e);
     while (q < e && *q >= '0' && *q <= '9') v = v * 10 + (*q++ - '0');
     q = vkgs_skip_blank(q, e);
-    if (v < 130 || v > 460 || vkgs_is(q, e, "es")) return NULL;
+    if (v < 110 || v > 460 ||  vkgs_is(q, e, "es")) return NULL;
     const char *rest = memchr(q, '\n', (size_t)(e - q)); rest = rest ? rest + 1 : e;
     static const char head[] = "#version 320 es\n#extension GL_EXT_shader_implicit_conversions : enable\n";
     // the default precisions come after the source's own #extension lines: ES wants those before anything that is no preprocessor line
@@ -174,6 +174,80 @@ static inline char *vkgs_desktop(const char *s, size_t n, int frag) {
     char *o = out; memcpy(o, head, a); o += a; memcpy(o, rest, b); o += b; if (b && o[-1] != '\n') *o++ = '\n';
     memcpy(o, prec, c); o += c; memcpy(o, extra, d); o += d; memcpy(o, body, f); o += f; *o = 0;
     return out;
+}
+
+// Three things in a GLSL ES 3.x source that the console's compiler took and a phone's does not. All were found by nxnative (seedds, MIT) in its notes on the games named:
+//   · gl_FragColor in ES 3 code (LIMBO): an output of our own stands for it
+//   · a swizzle of a number, 0.0.xxx (LIMBO): vec3(0.0)
+//   · a default precision for sampler2DRect, which ES has not (the launcher of The Journey Down): the statement goes
+// A new string (malloc'd), or NULL when the source has none
+static inline char *vkgs_es3_odd(const char *s, size_t n, int frag) {
+    if (!vkgs_es3(s, n)) return NULL;
+    const char *e = s + n, *body = s; int color = 0, odd = 0;
+    for (const char *c = s; c < e;) {   // body: after the last #version / #extension line
+        const char *w = vkgs_skip_blank(c, e), *nl = memchr(c, '\n', (size_t)(e - c)); const char *le = nl ? nl + 1 : e;
+        if (vkgs_is(w, e, "#version") || vkgs_is(w, e, "#extension")) body = le;
+        c = le;
+    }
+    for (const char *c = s; c < e; c++) {
+        if (c > s && vkgs_word(c[-1])) continue;
+        color |= frag && vkgs_is(c, e, "gl_FragColor"); odd |= vkgs_is(c, e, "precision") || (*c >= '0' && *c <= '9');
+    }
+    if (!color && !odd) return NULL;
+    static const char out_[] = "out highp vec4 vkgs_FragColor;\n#define gl_FragColor vkgs_FragColor\n";
+    char *o = malloc(n * 3 + sizeof out_ + 1), *w = o; if (!o) return NULL;   // 0.0.xx (6) becomes vec2(0.0) (9): never three times as long
+    int hits = 0;
+    for (const char *c = s; c < e;) {
+        if (c == body && color) { memcpy(w, out_, sizeof out_ - 1); w += sizeof out_ - 1; hits++; }
+        int start = c == s || (!vkgs_word(c[-1]) && c[-1] != '.');
+        if (start && c >= body && vkgs_is(c, e, "precision")) {
+            const char *q = vkgs_skip_blank(c + 9, e); while (q < e && vkgs_word(*q)) q++;
+            q = vkgs_skip_blank(q, e);
+            if (vkgs_is(q, e, "sampler2DRect") || vkgs_is(q, e, "sampler2DRectShadow")) { const char *z = memchr(q, ';', (size_t)(e - q)); if (z) { c = z + 1; hits++; continue; } }
+        }
+        if (start && *c >= '0' && *c <= '9') {
+            const char *q = c; while (q < e && *q >= '0' && *q <= '9') q++;
+            if (q < e && *q == '.') {
+                q++; while (q < e && *q >= '0' && *q <= '9') q++;
+                const char *z = q; int k = 0;
+                if (z < e && *z == '.') { z++; while (z < e && (*z == 'x' || *z == 'r')) { z++; k++; } }
+                if (k >= 2 && k <= 4 && (z == e || !vkgs_word(*z))) {
+                    memcpy(w, "vec", 3); w += 3; *w++ = (char)('0' + k); *w++ = '('; memcpy(w, c, (size_t)(q - c)); w += q - c; *w++ = ')'; c = z; hits++; continue;
+                }
+            }
+            memcpy(w, c, (size_t)(q - c)); w += q - c; c = q; continue;
+        }
+        *w++ = *c++;
+    }
+    *w = 0;
+    if (!hits) { free(o); return NULL; }
+    return o;
+}
+// mix() of two vectors by one bool, which the console's compiler took and ES has only for a bool a component (Layton's Mystery Journey, nxnative's notes): the same source with
+// overloads that take it. Tried only for a shader that did not compile. NULL: no mix, or not GLSL ES 3.x
+static inline char *vkgs_mix_bool(const char *s, size_t n) {
+    if (!vkgs_es3(s, n)) return NULL;
+    const char *e = s + n, *body = s; int has = 0, func = 0;
+    for (const char *c = s; c < e; c++) if (c == s || !vkgs_word(c[-1])) has |= vkgs_is(c, e, "mix");
+    if (!has) return NULL;
+    for (const char *c = s; c < e;) {   // after the head: #lines and default precisions, up to the first other line
+        const char *w = vkgs_skip_blank(c, e), *nl = memchr(c, '\n', (size_t)(e - c)); const char *le = nl ? nl + 1 : e;
+        if (vkgs_is(w, e, "#version") || vkgs_is(w, e, "#extension")) { body = le; func = 0; }
+        else if (!func && vkgs_is(w, e, "precision")) body = le;
+        else if (w < le && *w != '\n' && *w != '\r' && *w != '#') func = 1;
+        c = le;
+    }
+    #define VKGS_M(t) "highp " t " vkgs_mix(highp " t " a, highp " t " b, bool c) { return c ? b : a; }\n"
+    #define VKGS_F(t, k) "highp " t " vkgs_mix(highp " t " a, highp " t " b, highp " k " c) { return mix(a, b, c); }\n"
+    #define VKGS_B(t, k) "highp " t " vkgs_mix(highp " t " a, highp " t " b, " k " c) { return mix(a, b, c); }\n"
+    static const char add[] = VKGS_M("float") VKGS_M("vec2") VKGS_M("vec3") VKGS_M("vec4") VKGS_F("float", "float") VKGS_F("vec2", "float") VKGS_F("vec3", "float") VKGS_F("vec4", "float")
+        VKGS_F("vec2", "vec2") VKGS_F("vec3", "vec3") VKGS_F("vec4", "vec4") VKGS_B("vec2", "bvec2") VKGS_B("vec3", "bvec3") VKGS_B("vec4", "bvec4") "#define mix vkgs_mix\n";
+    #undef VKGS_M
+    #undef VKGS_F
+    #undef VKGS_B
+    size_t a = (size_t)(body - s), b = sizeof add - 1; char *o = malloc(n + b + 1); if (!o) return NULL;
+    memcpy(o, s, a); memcpy(o + a, add, b); memcpy(o + a + b, body, n - a); o[n + b] = 0;
+    return o;
 }
 // 3DECKER-NX end
 #endif
