@@ -43,6 +43,9 @@ int dm_ss_ueheap_ranges(ss_range *r, int max); void dm_ss_ueheap_loaded(void); i
 struct ss_nvn *nvn_ss_save(void); void nvn_ss_free(struct ss_nvn *); int nvn_ss_before(const struct ss_nvn *, char *, size_t); void nvn_ss_after(const struct ss_nvn *); void nvn_ss_io(ss_ar *, struct ss_nvn **); int nvn_ss_bound(const struct ss_nvn *); void nvn_ss_foreign(struct ss_nvn *, int); int nvn_ss_ranges(ss_range *, int);
 struct ss_vka *vka_ss_save(void); void vka_ss_free(struct ss_vka *); void vka_ss_load(const struct ss_vka *); int vka_ss_idle(uint64_t ns); int vka_ss_fit(const struct ss_vka *, char *, size_t); double vka_ss_scale(const struct ss_vka *); void dm_gfx_ctl_env(const char *key, const char *val); void vka_ss_io(ss_ar *, struct ss_vka **);
 #endif
+#ifdef NX_VK_MALI   // 3DECKER-NX: where the GPU works on a copy of the game's memory (gfx/vk_android_mali vka_ss_copy.h): what it wrote brought back, the game's memory sent again. Both do nothing in the other mode
+int vka_ss_bring(char *msg, size_t n, int strict); int vka_ss_send(void);
+#endif
 // ---------- Lent blocks: BIGS slots of 16 MB, then SMALLS of 64 KB ----------
 #define LEND_AT 0x3fc0000000ull
 #define LEND_BIG (16ull << 20)
@@ -281,6 +284,9 @@ int dm_state_save(const char *path, char *msg, size_t n) {
     head(&s->h); s->fd = open(tmp, O_RDWR | O_CREAT | O_TRUNC | O_CLOEXEC, 0644); if (s->fd < 0) { snprintf(msg, n, "the file cannot be written (%s)", strerror(errno)); goto out; }
     if (!hold(4000000000ull, msg, n)) goto out;
     held = 1; t1 = now_ns(); s->h.clock = guest_ns(); s->h.wall = (uint64_t)time(NULL);
+#ifdef NX_VK_MALI
+    if (!vka_ss_bring(msg, n, 1)) goto out;   // (before the memory is read: a state without what the GPU wrote would be no state)
+#endif
     s->r = malloc(MAXR * sizeof *s->r); s->h.nr = s->r ? regions(s->r, MAXR) : -1; memcpy(s->lend, g_lend_n, sizeof s->lend); for (int i = 0; i < s->h.nr; i++) { s->h.nb += (s->r[i].n + BLK - 1) / BLK; s->h.raw += s->r[i].n; }
     { struct statvfs v; uint64_t need = s->h.raw / 2 + (256ull << 20);   // (what is written is usually well below half; running out later is caught too: the file is a temporary one)
       if (!fstatvfs(s->fd, &v) && (uint64_t)v.f_bavail * v.f_frsize < need) { snprintf(msg, n, "there is not enough storage: about %llu MB must be free", (unsigned long long)(need >> 20)); goto out; } }
@@ -351,6 +357,9 @@ int dm_state_load(const char *path, char *msg, size_t n) {
     dm_ss_hosts_begin(); { int want = dm_audren_retire() + dm_ss_movie_retire(); left = 1; for (int i = 0; i < 400 && dm_ss_hosts_left() < want; i++) { struct timespec ts = {0, 5000000}; nanosleep(&ts, 0); } if (dm_ss_hosts_left() < want) { snprintf(msg, n, "the sound did not stop"); goto out; } }
     if (!hold(4000000000ull, msg, n)) goto out;
     held = 1; uint64_t t1 = now_ns(); nvn_ss_foreign(s->nvn, foreign);
+#ifdef NX_VK_MALI
+    if (!vka_ss_bring(msg, n, 0)) goto out;   // (nothing of the moment is brought back later, over the state's memory)
+#endif
     if (!bounds_fit(s, msg, n) || !dm_ss_threads_fit(s->th, foreign, msg, n) || !dm_ss_map_fit(s->map, msg, n) || !dm_ss_fs_fit(s->fs, msg, n) || !vka_ss_fit(s->vka, msg, n) || !nvn_ss_before(s->nvn, msg, n)) goto out;
     // From here on it is the state's, whole, or nothing sensible could go on
     uint8_t page[0x40]; if (dm_fps_state) memcpy(page, dm_fps_state, sizeof page);   // the player's frame rate and scale settings stay as they are now (loader.c)
@@ -359,7 +368,11 @@ int dm_state_load(const char *path, char *msg, size_t n) {
     dm_ss_ueheap_loaded();
     for (int i = 0; i < s->nom; i++) objmap_put(s->om[i * 2], s->om[i * 2 + 1]);
     if (foreign) dm_guest_clock_floor(h->clock);
-    nvn_ss_after(s->nvn); atomic_store(&g_prog, 92); vka_ss_load(s->vka); atomic_store(&g_prog, 98); dm_ss_fs_load(s->fs, foreign); dm_ss_audren_load(s->ar); dm_ss_rens_load(s->rn); dm_ss_movie_back(s->mthr); dm_ss_threads_load(s->th, foreign); g_taken = s->th; s->th = NULL;
+    nvn_ss_after(s->nvn); atomic_store(&g_prog, 92);
+#ifdef NX_VK_MALI
+    if (!vka_ss_send()) die("save state: the memory could not be given to the graphics chip");   // (the pools are the state's; before the images, some of which are read from it)
+#endif
+    vka_ss_load(s->vka); atomic_store(&g_prog, 98); dm_ss_fs_load(s->fs, foreign); dm_ss_audren_load(s->ar); dm_ss_rens_load(s->rn); dm_ss_movie_back(s->mthr); dm_ss_threads_load(s->th, foreign); g_taken = s->th; s->th = NULL;
     if (dm_fps_state) memcpy(dm_fps_state, page, sizeof page);
     kv_copy(s->kv, 1); for (int i = 0; i < g_nafter; i++) g_after[i](foreign);
     uint64_t t2 = now_ns(); let_go(); held = 0; left = 0; ok = 1;
@@ -377,7 +390,7 @@ void dm_state_ctl(int load, const char *path) {
     if (path && *path) snprintf(p, sizeof p, "%s", path); else snprintf(p, sizeof p, "%s.state", c ? c : "/tmp/dm");
     (load ? dm_state_load : dm_state_save)(p, m, sizeof m);
 }
-#else   // NX_SAVESTATES: the Mali flavor has none
+#else   // a build without them (NX_SAVESTATES)
 #include <stdio.h>
 #include "hle_savestate.h"
 int dm_state_save(const char *path, char *msg, size_t n) { (void)path; snprintf(msg, n, "this version of the app has no save states"); return 0; }

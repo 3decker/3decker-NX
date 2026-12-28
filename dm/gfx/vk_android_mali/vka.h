@@ -331,6 +331,8 @@ void vka_mali_auth_mark_gpu(uint64_t addr, uint64_t size);
 void vka_mali_auth_clear_range(uint64_t addr, uint64_t size);
 void vka_mali_auth_reconcile(uint64_t addr, uint64_t size);
 int vka_mem_is_cpu_no_access(uint64_t addr, uint64_t size);
+void vka_ss_gap(uint64_t addr, uint64_t size);   // 3DECKER-NX: the same for a write over a virtual pool that was followed only up to addr, if memory is mapped in the rest
+void vka_ss_untracked(uint64_t addr, uint64_t size, const char *what);   // 3DECKER-NX: save states in the copy mode: the GPU writes [addr, addr+size) in a way nothing here follows, so a state would lack it (vka_ss_copy.h)
 void vka_tex_set_readback_opt_override(int mode);
 void vka_mali_set_upload_opt_override(int mode);
 int vka_mali_upload_opt_on(void);

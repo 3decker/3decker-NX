@@ -180,13 +180,11 @@ target_compile_options(vpx PRIVATE -O2 -w)
 add_library(zstddec STATIC ${TP}/zstd/zstddeclib.c)
 target_compile_options(zstddec PRIVATE -O2 -w -fvisibility=hidden)
 
-# LZ4 (dm/third_party/lz4, BSD-2-Clause): save states (dm/host/hle_savestate.c). 3DECKER-NX: the standard and Legacy flavors have them, both on gfx/vk_android; Mali's replay does not (NX_SAVESTATES)
-set(NX_SAVESTATES OFF)
-if(NOT NX_VK_MALI)
-  set(NX_SAVESTATES ON)
-  add_library(lz4 STATIC ${TP}/lz4/lz4.c)
-  target_compile_options(lz4 PRIVATE -O3 -w -fvisibility=hidden)
-endif()
+# LZ4 (dm/third_party/lz4, BSD-2-Clause): save states (dm/host/hle_savestate.c). 3DECKER-NX: every flavor compiles them in; the Mali app keeps them behind a developer switch
+# (SaveStates.java available), as nobody has tried them on a phone with that engine
+set(NX_SAVESTATES ON)
+add_library(lz4 STATIC ${TP}/lz4/lz4.c)
+target_compile_options(lz4 PRIVATE -O3 -w -fvisibility=hidden)
 
 # dav1d (AV1 movies, dm/third_party/dav1d): C sources and per-bit-depth wrappers
 file(GLOB DAV1D_C CONFIGURE_DEPENDS ${TP}/dav1d/src/*.c ${TP}/dav1d/config/tmpl/*.c)
