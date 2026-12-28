@@ -19,19 +19,20 @@ import ssr_ipk  # 3DECKER-NX: the reader is a module of its own here (ported fro
 PROGRAM = fz.glslc([fz.VS, fz.PS])
 
 
-def ipk(entries, version=7):
+def ipk(entries, version=7, count=False, names_last=False):
     """A version 7 (0x38-byte header, directory then name) or version 5 (0x30-byte header, name then directory) IPK: magic, version, platform, base offset, file count, then per entry
-    u32 offset count, size, compressed size (0: stored), u64 time, u64 offset from the base, two u32+string fields, u32 CRC, u32 flags; the data from the base. entries: (directory, name, data, compress)"""
-    table, data = b'', b''
+    u32 offset count, size, compressed size (0: stored), u64 time, u64 offset from the base, two u32+string fields, u32 CRC, u32 flags; the data from the base. entries: (directory, name, data, compress).
+    3DECKER-NX: count: the file count again before the first entry, platform 12 (Child of Light); names_last: version 5 with the directory first"""
+    table, data = struct.pack('>I', len(entries)) if count else b'', b''
     for d, n, body, comp in entries:
         packed = zlib.compress(body) if comp else body
         table += struct.pack('>IIIQQ', 1, len(body), len(packed) if comp else 0, 0, len(data))
-        s1, s2 = (n, d) if version == 5 else (d, n)
+        s1, s2 = (n, d) if version == 5 and not names_last else (d, n)
         table += struct.pack('>I', len(s1)) + s1.encode() + struct.pack('>I', len(s2)) + s2.encode() + struct.pack('>II', 0, 0)
         data += packed
     hdr_len = 0x30 if version == 5 else 0x38
     base = hdr_len + len(table)
-    head = ssr_ipk.UBIART_IPK + struct.pack('>IIII', version, 0x10, base, len(entries))
+    head = ssr_ipk.UBIART_IPK + struct.pack('>IIII', version, 12 if count else 0x10, base, len(entries))
     return head + bytes(hdr_len - len(head)) + table + data
 
 
@@ -54,6 +55,13 @@ class Ipk(unittest.TestCase):
                         self.assertEqual(log, ''); self.assertEqual(rel, 'bundle_nn.ipk')
                         self.assertEqual(sorted(v[1] for v in keys.values()), ['ps', 'vs'])
                         self.assertEqual({v[0] for v in keys.values()}, {'/bundle_nn.ipk/' + FXB + 'renderpct.fx.fxb#GLSLC@0x0#var'}); self.assertEqual(len(pairs), 1)
+
+    def test_count_before_the_table_and_directory_first(self):   # 3DECKER-NX: Child of Light, Valiant Hearts
+        for made in (dict(version=7, count=True), dict(version=5, names_last=True)):
+            with self.subTest(**made):
+                (_, keys, pairs, _), log = self.scan(ipk([(FXB, 'renderpct.fx.fxb', PROGRAM, True), ('world/', 'a.ckd', b'x', False)], **made))
+                self.assertEqual(log, ''); self.assertEqual(len(pairs), 1)
+                self.assertEqual({v[0] for v in keys.values()}, {'/bundle_nn.ipk/' + FXB + 'renderpct.fx.fxb#GLSLC@0x0#var'})
 
     def test_other_entries_are_left_out(self):
         for version in (7, 5):
