@@ -1,0 +1,8 @@
+games	0100D4900E82C000
+kind	arreglo
+status	en prueba
+tier	todas
+es	El sonido podía chasquear o sonar con eco: uno de cada cuatro trocitos repetía lo que ya había sonado. Ahora cada trocito lleva su sonido. Falta que un jugador lo confirme.
+pt	O som podia estalar ou soar com eco: um de cada quatro pedacinhos repetia o que já tinha tocado. Agora cada pedacinho leva o seu som. Falta um jogador confirmar.
+en	Sound could crackle or echo: one short piece in every four repeated what had already played. Each piece now carries its own sound. A player still has to confirm it.
+source	dm/host/hle_audio.c h_au_BufCap

@@ -741,6 +741,13 @@ HLE_FORCE("_ZN2nn5audio21SetAudioOutBufferInfoEPNS0_14AudioOutBufferEPvmm", "buf
     b->ptr = p; b->cap = cap; b->size = size;
 }
 HLE_FORCE("_ZN2nn5audio28GetAudioOutBufferDataPointerEPKNS0_14AudioOutBufferE", "buffer data pointer", void *, h_au_BufPtr, const gbuf *b) { return b->ptr; }
+// 3DECKER-NX: the SDK's own object has 40 bytes, {next, data, buffer size, data size, offset}: its GetAudioOutBufferBufferSize loads +0x10, where the 24 bytes above keep the data size. A game with
+// a resampler of its own (Metro 2033 Redux) then finds no room for the last samples, writes nothing and appends the block with its old sound, one of every four. DM_AUDIO_BUF_CAP=1 (its option) answers
+// the buffer's size; without it the answer is what that load gave. Found by seedds/nxnative (MIT), which moved the host to the 40-byte object for every game
+HLE_FORCE("_ZN2nn5audio27GetAudioOutBufferBufferSizeEPKNS0_14AudioOutBufferE", "buffer size: what the SDK read there (the data size); DM_AUDIO_BUF_CAP=1: the size it was given", uint64_t, h_au_BufCap, const gbuf *b) {
+    static int on = -1; if (on < 0) { const char *e = getenv("DM_AUDIO_BUF_CAP"); on = e && atoi(e) == 1; }
+    return on ? b->cap : b->size;
+}
 HLE_FORCE("_ZN2nn5audio25GetAudioOutBufferDataSizeEPKNS0_14AudioOutBufferE", "buffer data size", uint64_t, h_au_BufSize, const gbuf *b) { return b->size; }
 HLE_FORCE("_ZN2nn5audio20AppendAudioOutBufferEPNS0_8AudioOutEPNS0_14AudioOutBufferE", "append a buffer to play", unsigned, h_au_Append, void *g, gbuf *b) {
     aout *a = ao(g);

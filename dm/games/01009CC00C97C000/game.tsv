@@ -42,3 +42,5 @@ sys_resource	0x0
 # phone with DM_GLSLC_CAPTURE=<version dir>/glslc_capture (hle_glslc.c); all 7 outputs are byte for byte among Three Houses' 9
 shader_groups	/00/=00 /05/=05 /02/=02 /04/=04 /01/=01 /03/=03 /06/=06 /glslc_capture/=runtime
 shader_note	DEAD OR ALIVE Xtreme 3 Scarlet shaders
+# 3DECKER-NX: the 6 geometry shaders write ViewportIndex, which the translator leaves without its capability: spirv-val refused them (README.md)
+shader_viewport_private	on

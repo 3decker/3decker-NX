@@ -6364,3 +6364,9 @@ Settings of the whole app	Ajustes de toda la app
 Search Settings for: {}	Buscar en Ajustes: {}
 Note where the graphics stop	Anotar dónde se detienen los gráficos
 Writes down each step of the graphics chip, so a report can say what stopped it. A little slower. Restart the game to apply	Anota cada paso del chip gráfico, para que un reporte pueda decir qué lo detuvo. Va un poco más lento. Reinicia el juego para aplicarlo
+Terrain and buildings fix	Arreglo de terreno y edificios
+For ground, buildings or units that are missing or hidden behind the sky or fog. Untested. Restart the game to apply.	Para suelo, edificios o unidades que faltan o quedan tapados por el cielo o la niebla. Sin probar. Reinicia el juego para aplicarlo.
+Crackling sound fix	Arreglo de sonido con chasquidos
+For sound that crackles or repeats in short bits, like an echo. Untested. Restart the game to apply.	Para el sonido que chasquea o se repite a trocitos, como un eco. Sin probar. Reinicia el juego para aplicarlo.
+Old OpenGL drawing	Dibujo con OpenGL antiguo
+Draws this game, which uses the oldest kind of OpenGL. Without it there is no picture. Untested. Restart the game to apply.	Dibuja este juego, que usa el OpenGL más antiguo. Sin esto no hay imagen. Sin probar. Reinicia el juego para aplicarlo.

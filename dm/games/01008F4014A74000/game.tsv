@@ -32,3 +32,9 @@ sys_resource	0x0
 # ---- Shaders ----
 shader_groups	/=romfs
 shader_note	UnMetal has no NVN shaders: OpenGL 1.x fixed function, drawn by the GL layer's fixed pipeline (dm/gfx/msl/gl_ff.metal), no NVN tables
+
+# 3DECKER-NX: OpenGL 1.x's fixed pipeline (matrices, client arrays, glTexEnv) over the phone's OpenGL ES 3 (DM_GL_FIXED, vka_glff.inc; after nxnative's for the Mac). Without it these calls have no function and nothing is drawn
+# On by default, not run here yet, README.md
+option	DM_GL_FIXED	Old OpenGL drawing	Draws this game, which uses the oldest kind of OpenGL. Without it there is no picture. Untested. Restart the game to apply.	restart
+# On for every phone (README.md, 3DECKER-NX note)
+recommend	any	option.DM_GL_FIXED=on

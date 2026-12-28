@@ -4361,6 +4361,7 @@ static void img_written_core(vka_img *im, int color_level, int bc_mode, const bc
     }
     if (im->is_video) return;
     pthread_mutex_lock(&g_tmu);
+    im->wgen++;   // 3DECKER-NX: (vka_mixdepth.h)
     // A zero-shared image must have memory of its own before any write (vka_tex_own at the write's site): this one did not, so every image sharing its memory sees the write
     if (im->m.z) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 8) VRED("zero-shared image serial %llu %ux%u format %#x written at %s:%d without memory of its own (a write path without vka_tex_own): the images that share its memory see the write",
                                                                             (unsigned long long)im->serial, im->w, im->h, im->d.format, file, line); }

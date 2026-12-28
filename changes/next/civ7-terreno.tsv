@@ -1,0 +1,8 @@
+games	0100C3601518C000
+kind	arreglo
+status	en prueba
+tier	todas
+es	El suelo, los edificios y las unidades podían quedar tapados por el cielo o la niebla: el mapa se dibujaba sin saber qué estaba delante. Ahora se tiene en cuenta. Falta que un jugador lo confirme.
+pt	O chão, os prédios e as unidades podiam ficar atrás do céu ou da névoa: o mapa era desenhado sem saber o que estava na frente. Agora isso é levado em conta. Falta um jogador confirmar.
+en	Ground, buildings and units could end up hidden behind the sky or fog: the map was drawn without knowing what was in front. That is now taken into account. A player still has to confirm it.
+source	dm/gfx/vk_android/vka_draw.c msrt_upgrade

@@ -21,6 +21,8 @@ sys_resource	0x0
 
 shader_groups	/data/=data /resources/=resources
 shader_note	Alien: Isolation shaders
+# 3DECKER-NX: the two geometry shaders write ViewportIndex, which the translator leaves without its capability: spirv-val refused them (README.md)
+shader_viewport_private	on
 
 # Rewritten main+subsdk0+subsdk1+sdk = 0x6400000 (100 MiB); SetHeapSize(pool - used) needs mem_used at least that size (Cuphead rule: +4 MiB).
 mem_used	0x6800000

@@ -4425,6 +4425,24 @@
    }
   },
   {
+   "id": "2.0.1-unmetal-opengl",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [
+    "01008F4014A74000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "No se veía nada o se paraba al empezar: usa una forma de dibujar muy antigua que los teléfonos ya no tienen. La app ahora la hace por su cuenta. Falta que un jugador lo confirme.",
+    "pt": "Não aparecia nada ou parava no início: ele usa uma forma de desenhar muito antiga que os celulares não têm mais. Agora o app faz isso por conta própria. Falta um jogador confirmar.",
+    "en": "Nothing was drawn or it stopped at the start: it uses a very old way of drawing that phones no longer have. The app now does it itself. A player still has to confirm it."
+   }
+  },
+  {
    "id": "2.0.1-requiem-limites",
    "version": "2.0.1",
    "date": "-",
@@ -4609,6 +4627,27 @@
    }
   },
   {
+   "id": "2.0.1-outlast-2-geometria",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [
+    "0100DE70085E8000",
+    "010075D00E8BA000",
+    "01009CC00C97C000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al preparar se descartaban gráficos de un tipo (los que generan formas, como partículas): casi todos en Outlast 2, unos pocos en los otros dos. Ahora se convierten: hay que preparar el juego de nuevo. Falta probarlo con el juego.",
+    "pt": "Ao preparar eram descartados gráficos de um tipo (os que geram formas, como partículas): quase todos em Outlast 2, alguns nos outros dois. Agora são convertidos: é preciso preparar o jogo de novo. Falta testar com o jogo.",
+    "en": "Graphics of one kind (the ones that generate shapes, such as particles) were dropped while preparing: nearly all in Outlast 2, a few in the other two. They are now converted: the game has to be prepared again. Not tested with the game yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.0.1-nucleos-tres-opciones",
    "version": "2.0.1",
    "date": "-",
@@ -4624,6 +4663,24 @@
     "en": "“Use fast cores” is now “Processor cores”, with three choices: Auto, Saver and Performance. What you had is kept. Saver rests the fastest cores and can use less battery. For the whole app or for each game."
    },
    "area": "ajustes"
+  },
+  {
+   "id": "2.0.1-metro-2033-sonido",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [
+    "0100D4900E82C000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El sonido podía chasquear o sonar con eco: uno de cada cuatro trocitos repetía lo que ya había sonado. Ahora cada trocito lleva su sonido. Falta que un jugador lo confirme.",
+    "pt": "O som podia estalar ou soar com eco: um de cada quatro pedacinhos repetia o que já tinha tocado. Agora cada pedacinho leva o seu som. Falta um jogador confirmar.",
+    "en": "Sound could crackle or echo: one short piece in every four repeated what had already played. Each piece now carries its own sound. A player still has to confirm it."
+   }
   },
   {
    "id": "2.0.1-mali-texturas-varios-nucleos",
@@ -4668,6 +4725,24 @@
     3211,
     3240
    ]
+  },
+  {
+   "id": "2.0.1-last-remnant-videos",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [
+    "0100AC800D022000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Un video que viene después de otro que se repite podía quedarse parado: el juego tomaba la marca de fin como una imagen más. El arreglo busca su sitio al preparar el juego y, si no lo encuentra, no cambia nada. Pide una actualización rápida del juego preparado; los sombreadores se conservan. Todavía no se ha probado con el juego.",
+    "pt": "Um vídeo que vem depois de outro que se repete podia ficar parado: o jogo tomava a marca de fim como mais uma imagem. A correção procura o seu lugar ao preparar o jogo e, se não o encontra, não muda nada. Pede uma atualização rápida do jogo preparado; os shaders são mantidos. Ainda não foi testado com o jogo.",
+    "en": "A movie that follows a repeating one could stay stuck: the game took the end mark for one more picture. The fix looks for its place while the game is prepared and changes nothing when it does not find it. Asks for a quick update of the prepared game; the shaders are kept. Not tried with the game yet."
+   }
   },
   {
    "id": "2.0.1-kunitsu-gami-memoria",
@@ -4985,6 +5060,24 @@
    ]
   },
   {
+   "id": "2.0.1-cultist-cierres",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [
+    "01006F40119B6000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Podía cerrarse al azar mientras dibujaba: el juego soltaba objetos que otra tarea todavía estaba leyendo. Ahora espera a que esa tarea termine. El arreglo busca su sitio al preparar el juego y, si no lo encuentra, no cambia nada. Pide una actualización rápida del juego preparado; los sombreadores se conservan. Todavía no se ha probado con el juego.",
+    "pt": "Podia fechar ao acaso enquanto desenhava: o jogo soltava objetos que outra tarefa ainda estava lendo. Agora espera essa tarefa terminar. A correção procura o seu lugar ao preparar o jogo e, se não o encontra, não muda nada. Pede uma atualização rápida do jogo preparado; os shaders são mantidos. Ainda não foi testado com o jogo.",
+    "en": "It could close at random while drawing: the game let go of objects another task was still reading. It now waits for that task to end. The fix looks for its place while the game is prepared and changes nothing when it does not find it. Asks for a quick update of the prepared game; the shaders are kept. Not tried with the game yet."
+   }
+  },
+  {
    "id": "2.0.1-crysis-memoria-ordenes",
    "version": "2.0.1",
    "date": "-",
@@ -5008,6 +5101,24 @@
     3160,
     3168
    ]
+  },
+  {
+   "id": "2.0.1-civ7-terreno",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [
+    "0100C3601518C000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El suelo, los edificios y las unidades podían quedar tapados por el cielo o la niebla: el mapa se dibujaba sin saber qué estaba delante. Ahora se tiene en cuenta. Falta que un jugador lo confirme.",
+    "pt": "O chão, os prédios e as unidades podiam ficar atrás do céu ou da névoa: o mapa era desenhado sem saber o que estava na frente. Agora isso é levado em conta. Falta um jogador confirmar.",
+    "en": "Ground, buildings and units could end up hidden behind the sky or fog: the map was drawn without knowing what was in front. That is now taken into account. A player still has to confirm it."
+   }
   },
   {
    "id": "2.0.1-buscar-ajustes-switch2",

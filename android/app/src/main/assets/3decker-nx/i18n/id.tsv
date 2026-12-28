@@ -6578,3 +6578,9 @@ Settings of the whole app	Pengaturan seluruh aplikasi
 Search Settings for: {}	Cari di Pengaturan: {}
 Note where the graphics stop	Catat di mana grafis berhenti
 Writes down each step of the graphics chip, so a report can say what stopped it. A little slower. Restart the game to apply	Mencatat setiap langkah chip grafis, agar laporan bisa menunjukkan apa yang menghentikannya. Sedikit lebih lambat. Mulai ulang game untuk menerapkan
+Terrain and buildings fix	Perbaikan medan dan bangunan
+For ground, buildings or units that are missing or hidden behind the sky or fog. Untested. Restart the game to apply.	Untuk tanah, bangunan, atau unit yang hilang atau tertutup langit atau kabut. Belum diuji. Mulai ulang game untuk menerapkannya.
+Crackling sound fix	Perbaikan suara gemeretak
+For sound that crackles or repeats in short bits, like an echo. Untested. Restart the game to apply.	Untuk suara yang gemeretak atau berulang sepotong-sepotong, seperti gema. Belum diuji. Mulai ulang game untuk menerapkannya.
+Old OpenGL drawing	Gambar dengan OpenGL lama
+Draws this game, which uses the oldest kind of OpenGL. Without it there is no picture. Untested. Restart the game to apply.	Menggambar game ini, yang memakai OpenGL paling lama. Tanpa ini tidak ada gambar. Belum diuji. Mulai ulang game untuk menerapkannya.

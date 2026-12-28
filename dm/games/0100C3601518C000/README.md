@@ -1,5 +1,8 @@
 # Sid Meier's Civilization VII (`0100C3601518C000`)
 
+> **3DECKER-NX, 2026-12-28:** the map is drawn into 1x colour targets with a 4x multisampled depth target, which core Vulkan does not take, and this app drew those passes without depth: ground, buildings and units behind the sky or the fog. The option `DM_VK_MIXED_DEPTH` (on by default for this game only) draws the colour at 4x too and resolves it at the pass's end, after Polar's `msrt_upgrade`; also when a pass is opened again half way. Polar had not confirmed the picture on a phone either. Not run here yet.
+
+
 > **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
 
 > **3decker-NX, shaders:** The profile came without the reader of its CIVBSF library, so up to 1.8.0 Prepare found no shader. `ssr_civbsf.py` (after Polar's) reads it since; checked on synthetic libraries only, not on the game.
