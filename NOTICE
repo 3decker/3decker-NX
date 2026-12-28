@@ -439,6 +439,7 @@ The user handed over to XCOM 2's campaigns (dm/games/0100D0B00FB74001 and 0100D0
 The inline keyboard that answers its opening (dm/host/hle_swkbd.c, DM_SWKBD_INLINE_ECHO) after nxnative (https://github.com/seedds/nxnative) by seedds, under the MIT notice preserved below
 1x colour targets with a multisampled depth target (vka_mixdepth.h and vka_draw.c msrt_upgrade in both Switch 1 engines, DM_VK_MIXED_DEPTH) after Polar (https://github.com/hidayat077/Polar), under the MIT notice preserved below
 The sound buffer's own size (dm/host/hle_audio.c h_au_BufCap, DM_AUDIO_BUF_CAP): found by nxnative (https://github.com/seedds/nxnative) by seedds, under the MIT notice preserved below
+OpenGL 1.x's fixed pipeline over OpenGL ES 3 (dm/gfx/vk_android/vka_glff.h, vka_glff.inc, DM_GL_FIXED) after nxnative's for Metal (https://github.com/seedds/nxnative) by seedds, under the MIT notice preserved below
 The friends notification queue that starts (dm/host/hle_friends.c h_fr_NqInit, DM_FRIENDS_QUEUE) after Polar (https://github.com/hidayat077/Polar) and nxnative (https://github.com/seedds/nxnative) by seedds, under the MIT notice preserved below
 The Witcher 3 Complete Edition's barrier (dm/games/0100A0800E9C4000/patches.py) from nxnative 7d04760d (https://github.com/seedds/nxnative) by seedds, under the MIT notice preserved below
 The lock of the engine's memory regions in Xenoblade Chronicles 2: Torna (dm/games/0100C9F009F7A000/patches.tsv) from nxnative 9215a6dd (https://github.com/seedds/nxnative) by seedds with Ricardo Sousa, under the MIT notice preserved below

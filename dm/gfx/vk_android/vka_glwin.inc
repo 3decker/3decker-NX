@@ -14,6 +14,7 @@
 #include "../vk_android/vka_glsl_fix.h"
 #include "../vk_android/vka_gl150.h"
 #include "../vk_android/vka_glbc.h"
+#include "../vk_android/vka_glff.h"
 #include <stdlib.h>
 #include <unistd.h>
 void dm_vi_layer_size(int *w, int *h);   // dm/gfx/hle_vi.c
@@ -524,6 +525,7 @@ static const glw_ent g_glw[] = {
     E(glStringMarkerGREMEDY),
 };
 #undef E
+#include "../vk_android/vka_glff.inc"   // OpenGL 1.x's calls (DM_GL_FIXED)
 // What a GL game gets for a name: this file's, the shared table's (vka_gl.c, hle.h swhle), the system's own as it is, or its core form for an ARB / EXT / OES / ANGLE name the system lacks.
 // LIMBO imports the functions as _glClear (its engine's own table): the underscore goes
 static void *glw_find(const char *name) {
@@ -531,6 +533,7 @@ static void *glw_find(const char *name) {
     if (!name || (strncmp(name, "gl", 2) && strncmp(name, "egl", 3)) || !gl_game()) return NULL;
     char core[64]; size_t n = strlen(name); if (n >= sizeof core) return NULL;
     for (int k = 0; k < 2; k++) {
+        for (size_t i = 0; ff_on() && i < sizeof g_glff / sizeof *g_glff; i++) if (!strcmp(g_glff[i].name, name)) return (void *)(uintptr_t)g_glff[i].fn;
         for (size_t i = 0; i < sizeof g_glw / sizeof *g_glw; i++) if (!strcmp(g_glw[i].name, name)) return (void *)(uintptr_t)g_glw[i].fn;
         unsigned long sz = 0; const hle_ent *sec = (const hle_ent *)plat_table("swhle", &sz);
         for (unsigned long i = 0; sec && i < sz / sizeof *sec; i++) if (!strcmp(sec[i].name, name)) { if (vkg_wide_is_wrapped(name) && !sym(name)) break; return sec[i].fn; }

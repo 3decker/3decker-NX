@@ -4329,6 +4329,24 @@
  },
  "entries": [
   {
+   "id": "2.0.1-unmetal-opengl",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [
+    "01008F4014A74000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "No se veía nada o se paraba al empezar: usa una forma de dibujar muy antigua que los teléfonos ya no tienen. La app ahora la hace por su cuenta. Falta que un jugador lo confirme.",
+    "pt": "Não aparecia nada ou parava no início: ele usa uma forma de desenhar muito antiga que os celulares não têm mais. Agora o app faz isso por conta própria. Falta um jogador confirmar.",
+    "en": "Nothing was drawn or it stopped at the start: it uses a very old way of drawing that phones no longer have. The app now does it itself. A player still has to confirm it."
+   }
+  },
+  {
    "id": "2.0.1-metro-2033-sonido",
    "version": "2.0.1",
    "date": "-",
