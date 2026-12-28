@@ -26,6 +26,12 @@ static void dm_fault_hook_register(int (*f)(void *, int, void *)) { (void)f; }
 static int dm_ue_malloc_ue4_20(void) { return 0; }
 static void dm_guest_write_prepare(void *p, size_t n) { (void)p; (void)n; }
 static uint64_t g_f; uint64_t dm_nvn_frame_count(void) { return g_f; }
+#ifndef S2   // save states off (hle_savestate.h): segments are malloc's
+typedef struct { uintptr_t lo; size_t n; } ss_range;
+enum { PROT_READ = 1, PROT_WRITE = 2 };
+static int dm_ss_on(void) { return 0; }
+static void *plat_map_at(uint64_t at, size_t n, int prot) { (void)at; (void)n; (void)prot; return NULL; }
+#endif
 #include "cmdmem_body.h"
 
 static int fails;
@@ -61,8 +67,32 @@ static void t_end(void) {
     add(&o, 4096, 512); CHECK(CB(&o)->used == 0, "memory elsewhere");
     h_nvnCommandBufferBeginRecording(&o); h_nvnCommandBufferEndRecording(&o); add(&o, 4096, 512); CHECK(CB(&o)->used == 0 && CB(&o)->cur == g_pool.mem + 4096, "memory over an empty list");
 }
+#ifndef S2
+// Sniper Elite 4: a list recorded once in a 1 KB slot, submitted every frame; its callback hands out memory of a ring that is recorded over later. With DM_NVN_CMD_OVERFLOW_HOST the
+// list stays whole, and its segments go back when the slot is given out again
+static int g_ring; static void ring_cb(NVNcommandBuffer *c, NVNcommandBufferMemoryEvent e, size_t need, void *d) { (void)e; (void)need; (void)d; g_ring++; add(c, 65536, 4096); }
+static void t_overflow(void) {
+    int nf; uint64_t lent = 0;
+    for (int on = 0; on < 2; on++) {
+        g_cmd_ovh = on; g_ring = 0; NVNcommandBuffer o; const uint8_t *a = NULL;
+        for (int again = 0; again < 20; again++) {   // the slot recorded anew
+            memset(&o, 0, sizeof o); CB(&o)->cb = ring_cb; add(&o, 0, 1024); h_nvnCommandBufferBeginRecording(&o); for (int i = 0; i < 40; i++) rec(&o, OP_DRAW);
+            a = (const uint8_t *)(uintptr_t)h_nvnCommandBufferEndRecording(&o); if (!again) lent = g_hostseg_bytes;
+        }
+        CHECK(walk(a, &nf) == 40, "switch %d: the list has %d draws, want 40", on, walk(a, &nf)); CHECK((g_ring == 0) == on, "switch %d: the callback ran %d times", on, g_ring);
+        CHECK(g_hostseg_bytes == lent, "switch %d: segments of a slot recorded anew are not given back", on);
+        NVNcommandBuffer f; memset(&f, 0, sizeof f); add(&f, 65536, 4096); h_nvnCommandBufferBeginRecording(&f); rec(&f, OP_FENCE_SYNC); h_nvnCommandBufferEndRecording(&f);   // the ring's next frame
+        int n = walk(a, &nf); CHECK((n == 40 && !nf) == on, "switch %d: after the ring went round the list has %d draws, %d fences", on, n, nf);
+    }
+    g_cmd_ovh = 0;
+}
+#endif
 int main(void) {
-    int nf; g_pool.mem = (uint8_t *)g_mem; g_pool.size = sizeof g_mem; t_end(); memset(g_mem, 0xff, sizeof g_mem);
+    int nf; g_pool.mem = (uint8_t *)g_mem; g_pool.size = sizeof g_mem; t_end();
+#ifndef S2
+    t_overflow();
+#endif
+    memset(g_mem, 0xff, sizeof g_mem);
     // the callback records on its own buffer
     CB(&g_c)->cb = game_cb; CB(&g_c2)->cb = game_cb;
     for (g_f = 1; g_f < 2000; g_f++) {

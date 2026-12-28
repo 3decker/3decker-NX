@@ -15,6 +15,7 @@
 #include "game_profile.h"
 #include "vka_spvpatch.h"
 #include "vka_dynsrc.h"
+#include "vka_unorm_tie.h"
 #include "plat/plat.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -513,8 +514,15 @@ static void quad_shfl(uint64_t key, int stage, uint32_t **w, size_t *nb) {
     free(*w); *w = o; *nb = on * 4;
 }
 // PEANUTS end
-// The library's words for a module, made ready for this device: subgroups of one lane where the stage has none (single_lane), a geometry shader's empty runs filled (gs_fill)
-static void prep_words(const dmsh_vk_entry *e, uint64_t key, uint32_t **w, size_t *nb) {
+// 3DECKER-NX: a pixel module's halfway output constants rounded as the Switch does (vka_unorm_tie.h), for a profile with unorm_tie_rtne on (Sonic Frontiers). DM_VK_UNORM_TIE (restart): 0 / 1
+static void unorm_tie(uint32_t *w, size_t nw, uint32_t raw_locs) {
+    if (!VKA_ENV("DM_VK_UNORM_TIE", (int)DM_GAME_UNORM_TIE_RTNE)) return;
+    int c = vka_unorm_tie(w, nw, raw_locs);
+    if (c) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 4) VLOG("8-bit UNORM halfway constants: %d of a pixel shader's output constants rounded to even, as the Switch writes them (DM_VK_UNORM_TIE=0: as they are)", c); }
+}
+// The library's words for a module, made ready for this device: subgroups of one lane where the stage has none (single_lane), a geometry shader's empty runs filled (gs_fill).
+// raw_locs: the pixel outputs the caller retypes next for integer targets (vka_spv_fout_retype), whose bits stay
+static void prep_words_raw(const dmsh_vk_entry *e, uint64_t key, uint32_t **w, size_t *nb, uint32_t raw_locs) {
     if (e->stage == DMSH_VK_STAGE_FS) {   // PEANUTS(upstream-candidate): apply depth precision to existing packs and every derived pixel module.
         size_t count = 0;
         uint32_t *precise = vka_spv_precise_depth(*w, *nb / sizeof **w, &count);
@@ -524,7 +532,9 @@ static void prep_words(const dmsh_vk_entry *e, uint64_t key, uint32_t **w, size_
     if (e->flags & DMSH_VK_F_SUBGROUP) quad_shfl(key, e->stage, w, nb);   // PEANUTS: quad shuffles keep their helper lanes
     gs_fill(key, e->stage, w, nb);
     vka_tf_prep(key, w, nb);   // PEANUTS: a transform feedback capture variant's words get their capture (vka_tf.c; a key of no variant, every library key among them: untouched)
+    if (e->stage == DMSH_VK_STAGE_FS) unorm_tie(*w, *nb / 4, raw_locs);   // every pixel module, the derived ones too
 }
+static void prep_words(const dmsh_vk_entry *e, uint64_t key, uint32_t **w, size_t *nb) { prep_words_raw(e, key, w, nb, 0); }
 // PEANUTS begin: tables of texture handles read through the texture pool (vka_spv_table_pool has the why: the translator's 32-element arrays over Hogwarts Legacy's
 // 512-entry reflection capture table). An entry's records of kind TEX_UBO with a count (a combined image sampler array whose element k is the handle at byte off + 8 k of
 // uniform slot reg, all elements with one sampler: skind SAMP, SAMP_TEX or SAMP_ID) are planned once: every module of the entry is rewritten on trial, and when all take it
@@ -1311,7 +1321,7 @@ VkShaderModule vka_shader_fout_module(vka_shader *s, uint32_t umask, uint32_t sm
     VkShaderModule mod = VK_NULL_HANDLE; char err[256] = ""; int own = 0;
     const dmsh_vk_module *m = vka_shlib_module(s->lib, s->e, DMSH_VK_MOD_BASE);
     size_t nb = 0; uint32_t *w = m ? lib_words(s->lib, s->e, m, &nb, err, sizeof err) : NULL;
-    if (w) prep_words(s->e, s->key, &w, &nb);
+    if (w) prep_words_raw(s->e, s->key, &w, &nb, umask | smask);
     size_t on = 0; uint32_t *o = w ? vka_spv_fout_retype(w, nb / 4, umask, smask, &on, err, sizeof err) : NULL;
     if (o && narrow) {
         size_t nn = 0; uint32_t *no = vka_spv_fout_narrow(o, on, narrow, &nn, err, sizeof err);
@@ -1415,7 +1425,7 @@ VkShaderModule vka_shader_tex_module(vka_shader *s, const vka_texmod_key *key) {
     const dmsh_vk_module *m = vka_shlib_module(s->lib, s->e, k.variant);
     size_t nb = 0; uint32_t *w = m ? lib_words(s->lib, s->e, m, &nb, err, sizeof err) : NULL;
     if (!m) snprintf(err, sizeof err, "no module of variant %d", k.variant);
-    if (w) prep_words(s->e, s->key, &w, &nb);
+    if (w) prep_words_raw(s->e, s->key, &w, &nb, k.fout_u | k.fout_s);
     size_t on = 0; uint32_t *o;
     if (w && (k.vin_u | k.vin_s)) { o = vka_spv_vin_retype(w, nb / 4, k.vin_u, k.vin_s, &on, err, sizeof err); free(w); w = o; nb = on * 4; }
     if (w && (k.fout_u | k.fout_s)) { o = vka_spv_fout_retype(w, nb / 4, k.fout_u, k.fout_s, &on, err, sizeof err); free(w); w = o; nb = on * 4; }
@@ -1616,7 +1626,7 @@ VkShaderModule vka_shader_clip_module(vka_shader *s, const vka_clipmod_key *key,
     if (w && k.variant == VKA_MOD_TERRAIN_NORMAL && !terrain_normal_centroid(&w, &nb)) {
         free(w); w = NULL; snprintf(lerr, sizeof lerr, "terrain_normal_centroid_failed");
     }
-    if (w) prep_words(s->e, s->key, &w, &nb);
+    if (w) prep_words_raw(s->e, s->key, &w, &nb, k.is_fs ? k.fout_u | k.fout_s : 0);
     size_t on = 0; uint32_t *o = NULL;
     if (w && !k.is_fs && (k.vin_u | k.vin_s)) {
         o = vka_spv_vin_retype(w, nb / 4, k.vin_u, k.vin_s, &on, lerr, sizeof lerr);

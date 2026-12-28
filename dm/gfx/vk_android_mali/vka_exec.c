@@ -2808,15 +2808,20 @@ void vka_rp_gate(uint64_t g, VkEvent ev) {
         if (!vka_enc_call(gate_ev_wait, &ga, sizeof ga)) gate_ev_wait(&ga);
     }
 }
+// 3DECKER-NX: DM_VK_COPY_STRIDE_RESET=1 (restart; a profile option: Sniper Elite 4), after SwitchUNative (aidencantcode, MIT; found by ridhanwara): the copy row / image strides are command
+// buffer state in NVN and start at 0, tightly packed. S kept the last buffer's, so a copy that names none read its rows at a stale pitch (a 1024x1024 ASTC copy at 480 bytes: magenta).
+// A resume after a park goes on with the same buffer and keeps them (vka_rp_resume)
+static void copy_stride_start(void) { if (VKA_ENV("DM_VK_COPY_STRIDE_RESET", 0) > 0) S.copy_stride = S.copy_img_stride = 0; }
 void vka_rp_exec(const uint8_t *handle, uint64_t fence) {
     if (fence) g_cur_fence = fence;
     if (handle && vka_cmd_bad(handle)) { VRED_ONCE("replay: command handle %p names no record: not replayed", (const void *)handle); return; }   // inline replay (vka_cmdhandle.h)
-    if (handle) { g_pk = NULL; g_nxret = 0; exec(handle, 0); }
+    if (handle) { copy_stride_start(); g_pk = NULL; g_nxret = 0; exec(handle, 0); }
 }
 // The worker's replay of one handle of a submission: 1 when it stopped at a wait that does not hold yet (out: where it goes on)
 int vka_rp_exec_pk(const uint8_t *handle, uint64_t fence, qs_cont *out) {
     if (fence) g_cur_fence = fence;
     if (!handle) return 0;
+    copy_stride_start();
     g_pk = out; g_nxret = 0; int r = exec(handle, 0); g_pk = NULL; g_nxret = 0;
     return r;
 }

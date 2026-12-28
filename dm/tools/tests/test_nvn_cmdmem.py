@@ -1,0 +1,40 @@
+"""Command memory (dm/gfx/nvn/hle_nvn.c, nvn_cmdmem.h): dm/host/tests/t_nvn_cmdmem.c with the host's own code cut out as its Makefile does, on any PC with a C compiler.
+Among its cases, DM_NVN_CMD_OVERFLOW_HOST (Sniper Elite 4). And the replay's side of that game: DM_VK_COPY_STRIDE_RESET in both replays."""
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[3]
+NVN = REPO / 'dm/gfx/nvn'
+CC = next((c for c in ('clang', 'cc', 'gcc') if shutil.which(c)), None)
+
+
+def body():   # dm/host/tests/Makefile's sed
+    s = (NVN / 'hle_nvn.c').read_text(encoding='utf-8').replace('\r', '')
+    s = s[s.index('\nstatic uint8_t *align8(') + 1:]; end = s.index('\nNVN(nvnCommandBufferIsRecording') + 1
+    s = s[:s.index('\n', end) + 1]
+    a = s.index('\nstatic int cmd_cb_fault(') + 1
+    return s[:a] + s[s.index('\n}\n', a) + 3:]
+
+
+class CommandMemory(unittest.TestCase):
+    @unittest.skipUnless(CC, 'no C compiler')
+    def test_c(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / 'cmdmem_body.h').write_text(body(), encoding='utf-8', newline='\n'); exe = str(Path(d) / 't.exe')
+            subprocess.run([CC, '-std=gnu11', '-O1', '-Wall', '-Werror', '-Wno-unused-function', '-Wno-unused-variable', '-Wno-unused-but-set-variable', '-I', d, '-I', str(NVN), '-I', str(NVN / 'include'),
+                            '-o', exe, str(REPO / 'dm/host/tests/t_nvn_cmdmem.c'), '-lpthread'], check=True)
+            r = subprocess.run([exe], capture_output=True, text=True)
+            self.assertEqual((r.returncode, r.stdout.strip()), (0, 't_nvn_cmdmem: ok'), r.stdout + r.stderr)
+
+    def test_copy_strides_start_with_the_command_buffer(self):
+        for t in ('vk_android', 'vk_android_mali'):
+            s = (REPO / 'dm/gfx' / t / 'vka_exec.c').read_text(encoding='utf-8')
+            self.assertIn('if (VKA_ENV("DM_VK_COPY_STRIDE_RESET", 0) > 0) S.copy_stride = S.copy_img_stride = 0;', s, t)   # off unless asked
+            for f, n in (('void vka_rp_exec(', 1), ('int vka_rp_exec_pk(', 1), ('int vka_rp_resume(', 0)):   # a resume goes on with the same buffer
+                b = s[s.index('\n' + f):]; self.assertEqual(b[:b.index('\n}\n')].count('copy_stride_start();'), n, f'{t} {f}')
+
+
+if __name__ == '__main__': unittest.main()

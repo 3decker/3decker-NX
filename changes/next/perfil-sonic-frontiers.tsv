@@ -1,0 +1,8 @@
+games	01004AD014BF0000
+kind	nuevo
+status	en prueba
+tier	todas
+es	Ya se puede preparar desde la app, con la actualización 1.4.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Usa un driver Turnip, el 27.0.0-R2 si puedes: con el T30 la zona abierta se detenía y con el del sistema faltaba el suelo.
+pt	Já pode ser preparado pelo app, com a atualização 1.4.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Use um driver Turnip, o 27.0.0-R2 se puder: com o T30 a zona aberta parava e com o do sistema faltava o chão.
+en	It can now be prepared in the app, with update 1.4.1. We have not tested it on a phone yet: tell us how it goes with «Report this game». Use a Turnip driver, 27.0.0-R2 if you can: with T30 the open zone stopped, and with the system one the ground was missing.
+source	davdxpx/peanuts-kits b46dfa1d (GPL-3.0-only)

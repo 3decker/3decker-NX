@@ -139,6 +139,7 @@ DM_GUEST_VULKAN	internal	Graphics			text			game						Launcher verifies the embed
 DM_HITCH_DUMP	developer	Diagnostics			text			both						
 DM_HLECOUNT	developer	Diagnostics			text			both						
 DM_HLECOUNT_AT	developer	Diagnostics			text			both						
+DM_HOSTSEG_ROOMY_MB	developer	Memory			text			both						
 DM_IMPORTS	developer	Diagnostics			text			both						
 DM_IN_PROCESS	internal	Packing			text			both						Set by the packer for a tool it runs in process [PEANUTS]
 DM_JIT_LOG	developer	Diagnostics			text			both						
@@ -206,6 +207,7 @@ DM_NVN_API	developer	Graphics			text			both
 DM_NVN_CAPTURE	internal	Diagnostics			text			both						Mac or iOS only
 DM_NVN_CBLOG	developer	Diagnostics			text			both						
 DM_NVN_CMDSTAT	developer	Diagnostics			text			both						
+DM_NVN_CMD_OVERFLOW_HOST	developer	Graphics			text			both						
 DM_NVN_FRAMES	developer	Diagnostics			text			both						
 DM_NVN_GPU_TS	advanced	Performance	GPU timing		toggle			game		Game settings > GPU timing				
 DM_NVN_LOG	developer	Diagnostics			text			both						
@@ -411,6 +413,7 @@ DM_VK_COALESCE_PCT	developer	Graphics			text			both
 DM_VK_COMPILER_BG_CORES	developer	Graphics			text			both						
 DM_VK_COMPILE_TRACE	developer	Diagnostics			text			both						
 DM_VK_CONV_FB	developer	Graphics			text			both						
+DM_VK_COPY_STRIDE_RESET	developer	Graphics			text			both						
 DM_VK_CRT	developer	Graphics			text			both						
 DM_VK_CRT_LINES	developer	Graphics			text			both						
 DM_VK_CS_ASYNC	developer	Graphics			text			both						
@@ -810,6 +813,7 @@ DM_VK_UB_DEFER_OUTSIDE	developer	Graphics			text			both
 DM_VK_UB_INC	developer	Graphics			text			both						
 DM_VK_UB_PEEK	developer	Diagnostics			text			both						
 DM_VK_UB_STATS	developer	Diagnostics			text			both						
+DM_VK_UNORM_TIE	developer	Graphics			text			both						
 DM_VK_UNPLACE_REMAP	developer	Diagnostics			text			both						
 DM_VK_UPGRADE_INPUTS	developer	Diagnostics			text			both						
 DM_VK_UPGRADE_VALIDATE	developer	Graphics			text			both						

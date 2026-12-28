@@ -425,6 +425,9 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (Asian release) | `0100D010190A8000` | Another edition of a game already here (same build ID as `0100D2D0190A4000`), not tested yet in this app; update 1.70 and 1.7.1 |
 | Danganronpa V3: Killing Harmony Anniversary Edition | `010083A016192000` | Another edition of a game already here (same build ID as `01001AB0140F2000`), not tested yet in this app; update 1.0.2 |
 | Tales of Berseria Remastered (Japanese release) | `0100E0D01F224000` | Another edition of a game already here (same build ID as `0100C2801F22C000`), not tested yet in this app; update 1.0.5 |
+| Spyro Reignited Trilogy | `010077B00E046000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (b46dfa1d, by aaron4567891-prog; GPL-3.0-only), not tested yet in this app; update 1.01 (v65536). Add both the base game and update 1.01. Use a Turnip driver: with the system one its author saw a doubled picture in motion and the game closed after 15 minutes |
+| Sonic Frontiers | `01004AD014BF0000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (b46dfa1d, by aaron4567891-prog; GPL-3.0-only), not tested yet in this app; update 1.4.1 (v458752). Use a Turnip driver, 27.0.0-R2 if you can: with T30 the open zone stopped, and with the system one the ground was missing |
+| Sniper Elite 4 | `010007B010FCC000` | Profile from [aidencantcode/SwitchUNative](https://github.com/aidencantcode/SwitchUNative) (59efe610, by aidencantcode; MIT), not tested yet in this app; update 1.3. In the first mission some textures may look pink or striped, and the plants may flicker |
 
 <a id="games-183-nx"></a>
 Only run on a Mac (Switch 1):
@@ -579,6 +582,7 @@ Only run on a Mac (Switch 1):
 | Blanc | `010039501405E000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (d5a09890, by seedds; MIT), not tested yet in this app and never run on Android; update 1.1.2 (v131072) |
 | ibb & obb | `0100E09009600000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (8aca7973, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0) |
 | FINAL FANTASY X/X-2 HD Remaster | `0100B3600AE9A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (f3a9f420, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0) |
+| World War Z | `010099F013898000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (76fe0d3b, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.8 (v458752). The menus are what we expect to work for now: the campaign may stay on «Starting game», and characters may flicker |
 
 <a id="games-183-s2"></a>
 Only run on a Mac (Switch 2):

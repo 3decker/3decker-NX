@@ -119,6 +119,18 @@ marcinsz89), 0100D90020486000 (ca340e4a, alleyu2), 0100E1700C31C000 (a26d6ec5, m
 hasanqazi), 010032B015D66000 (0c4e1e7d, UrDone4), 01009510001CA000 (a1efee1b, anlondon), 0100E2E0152E4000 (404c83ba, Gh107), 0100F19006E04000 (5ebd7c7d, Filip722) from davdxpx/peanuts-kits
 (https://github.com/davdxpx/peanuts-kits, its dev branch and open pull requests), by the authors named, GPL-3.0-only
 
+The profile of Spyro Reignited Trilogy (dm/games/010077B00E046000, b46dfa1d, by aaron4567891-prog, its frame rate rows by Filip722) from davdxpx/peanuts-kits
+(https://github.com/davdxpx/peanuts-kits), GPL-3.0-only
+
+The profile of Sonic Frontiers (dm/games/01004AD014BF0000, by aaron4567891-prog) from davdxpx/peanuts-kits (https://github.com/davdxpx/peanuts-kits), GPL-3.0-only, and the
+rounding of halfway 8-bit UNORM constants it needs (vka_unorm_tie.h in dm/gfx/vk_android and vk_android_mali) from igawa6/peanuts-native's open pull request #1679, by the same
+author, GPL-3.0-or-later
+
+The profile of World War Z (dm/games/010099F013898000) from nxnative 76fe0d3b (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
+
+The profile of Sniper Elite 4 (dm/games/010007B010FCC000) and its two switches, DM_NVN_CMD_OVERFLOW_HOST (dm/gfx/nvn/hle_nvn.c) and DM_VK_COPY_STRIDE_RESET (vka_exec.c in dm/gfx/vk_android and
+vk_android_mali), from SwitchUNative 59efe610 (https://github.com/aidencantcode/SwitchUNative) by aidencantcode, MIT; the second found by ridhanwara
+
 The 21 game profiles of Peanuts Native's open pull requests (dm/games/<ID>) brought on 2026-12-27: 0100EE40143B6000 (7b9d9dcf, huangzhuo920331), 0100854015868000 (f058c702, TristanAdams03),
 01006B7014156000 (ee53053d, SeverusQT), 0100AA50140CA000 (3558ff1c, giftederic), 01001AB0140F2000 (4f2e52d6, giftederic), 01000D20140F0000 (06181fd8, giftederic), 0100BF70140EE000 (0f13a721,
 giftederic), 0100F3B010F56000 (af2c320c, kaiyoti), 0100687019644000 (926ee0cf, kaiyoti), 010040D00BCF4000 (bb1ce041, kaiyoti), 01006E1004404000 (a804d9d5, stiben7), 0100ED9024EB8000 (f451f015,
@@ -265,6 +277,9 @@ pull request #43 (https://github.com/mamcjr/Swap2-Native), MIT, under the MIT no
 Save states (dm/host/hle_savestate.c, hle_savestate.h, hle_ueheap.c and its test, android nxplace.c and the parts marked "Save states" in dm/host, dm/gfx/nvn and
 dm/gfx/vk_android) from SwitchUNative 59efe610 and later (https://github.com/aidencantcode/SwitchUNative) by aidencantcode, MIT, under the MIT notice preserved below
 LZ4 (dm/third_party/lz4), Copyright (c) Yann Collet, BSD 2-Clause: dm/third_party/lz4/LICENSE
+A host lookup of an IPv4 address in digits offline (net_ipv4.h in dm/host and s2/dm/host) after nxnative 1bb632da9 (https://github.com/seedds/nxnative), under the MIT notice preserved
+below (Copyright (c) 2026 seedds)
+
 The audio renderer's DeviceSink told by its shape when its ID is another command's (hle_audren.c, t_audren_layout.c, both hosts): Peanuts eb11aeed by
 mintysheep (https://github.com/igawa6/peanuts-native), GPL-3.0-or-later
 Turnip told by its own Vulkan driver ID (Readiness.java, Recommend.java, their tests): Peanuts Native 9dd5f285 by davdxpx, GPL-3.0

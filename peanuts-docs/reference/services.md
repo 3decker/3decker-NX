@@ -1449,6 +1449,13 @@ The collector also reads `.nrolz` containers, which Super Mario Sunshine 1.1.4 u
 - **Fix:** implement eventfd counters (descriptors 512..575) directly in `dm/host/hle_net.c`: tracking counts, nonblocking modes and semaphore semantics with `pthread_cond_timedwait` for poll/select.
 - **Found on:** [The Legend of Zelda: Ocarina of Time](../../dm/games/0400486024DEC000/README.md).
 
+### An IPv4 address in digits looked up offline
+
+- **Symptom:** World War Z's offline campaign stays on "Starting game" (on nxnative's Mac host, before its fix); its embedded server parses `ipv4://0.0.0.0:48800-48999` with a host lookup before it opens its UDP socket.
+- **Cause:** offline, every host lookup failed with ENETDOWN, also of a name that is an address in digits, which needs no network.
+- **Fix:** the profile key `net_ipv4_literal on` (`hle_net.c` `sk_gethost`, `net_ipv4.h`, both hosts): such a name is answered with its own address, by `GetHostEntByName` (both forms) and `nnsocketGetHostByNameWithOptions`. A host name still fails and nothing is sent; every other game as before. After nxnative 1bb632da9 (MIT). `test_net_ipv4` checks the parser and the entry; not run on a phone.
+- **Open:** the lookup is only the first step. This host makes no socket offline (`Socket` returns -1 without `DM_COOP`), where nxnative serves UDP and TCP between the game's own threads, so that server still cannot bind. `nn::socket::GetHostByName` has no hook here.
+
 ### An asynchronous play report opens prepo:u
 
 - **Symptom:** crash or abort at the first gameplay transition when sending an asynchronous play report (`nn::prepo::PlayReport::Send`).

@@ -252,6 +252,10 @@ SWITCH_BINDING = [
      'why': "only the games that draw with them need them; read for every game, Super Mario Odyssey's table gained two shaders and its Prepare was refused", 'checked': 'PC split 2026-12-19: Odyssey 27984 shaders, its table exactly; New Super Mario Bros. U Deluxe 4799, its table exactly'}),
     ('shader_nested_zstd', '', {'what': 'zstd members inside SARC archives (a pack of .zs files) read into the shader table', 'now': 'game', 'goal': 'game', 'purpose': 'shaders',   # 3DECKER-NX
      'why': "only a game with packs of zstd files needs them; read for every game they could add shaders its table does not have, and its Prepare would be refused", 'checked': 'not yet on a dump: 3,920 of the 10,561 keys of Super Mario Maker 2 are only in such members by the source tables; made-up archives in test_split_nesting'}),
+    ('unorm_tie_rtne', '', {'what': 'pixel shader output constants of exactly (n + 0.5) / 255 rounded to even, as the Switch writes 8-bit UNORM', 'now': 'game', 'goal': 'host', 'purpose': 'rendering',   # 3DECKER-NX, from Peanuts Native #1679
+     'why': "Adreno rounds a halfway 8-bit UNORM conversion up where the Switch rounds it to even (Sonic Frontiers' G-buffer flags byte): for every game once checked on their shaders", 'checked': 'its author, Sonic Frontiers on an AYN Thor with Turnip; not run here; test_unorm_tie'}),
+    ('net_ipv4_literal', '', {'what': 'a host lookup of an IPv4 address in digits answers offline (net_ipv4.h)', 'now': 'game', 'goal': 'host', 'purpose': 'runtime',   # 3DECKER-NX, after nxnative 1bb632da9 (MIT)
+     'why': "World War Z's embedded server parses its listen address with a host lookup; on a console no network is needed for it, so it could be every game's once a phone run has shown it", 'checked': 'not yet on a phone; test_net_ipv4'}),
     ('cmd_reclaim', '', {'what': 'when a command memory segment the host lent goes back: at a write over its list (write), not at the grant (nvn_hostseg.h)', 'now': 'game', 'goal': 'host', 'purpose': 'race',   # 3DECKER-NX
      'why': "Super Mario Maker 2 grants 512 bytes for lists packed closer than that, over neighbours it still calls; the write rule is the exact one and could be every game's once a phone run has shown it", 'checked': 'not yet on a phone; t_nvn_hostseg'}),
     ('ue_texture_pool', '', {'what': "Unreal's texture streaming pool", 'now': 'game', 'goal': 'game', 'purpose': 'memory', 'why': "the game's own budget, raised to its Windows value"}),
@@ -300,6 +304,14 @@ OPTION_SETTINGS = {'pso_async': 'DM_VK_PSO_ASYNC'}   # `recommend` settings that
 OPTION_CLASSES, PATCH_CLASSES = ('choice', 'repair'), ('enhance', 'compat', 'repair')
 _PSO_ASYNC = "Background pipelines trade first-run stalls for draws skipped while their pipelines are made (vka_draw.c g_skip_warm); this game keeps what such draws would have made, so with them on its first run draws wrong until the pipeline cache is warm"
 OPTION_LEDGER = [   # (title ID, row, entry)
+    ('010007B010FCC000', 'pso_async=off', {'class': 'choice', 'what': 'Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame',
+     'why': _PSO_ASYNC + ": the front end's lighting stayed black and blown out for good after a cold start (SwitchUNative's run); the player may still turn them on"}),
+    ('010007B010FCC000', 'DM_NVN_CMD_OVERFLOW_HOST', {'class': 'repair', 'what': "a command list that outgrows its memory goes on in a host segment instead of the memory the game's callback hands out (hle_nvn.c cmd_alloc_keep), recommended on every driver",
+     'why': "the G-buffer pass setup is recorded once at load into a 1 KB slot sized for the console's commands and submitted every frame; the host's records are larger, and the callback's per-frame ring is recorded over a few frames later",
+     'retire': "NVN host: records no larger than the console's commands, or a game's callback never asked for a list the console would have fitted, for every game"}),
+    ('010007B010FCC000', 'DM_VK_COPY_STRIDE_RESET', {'class': 'repair', 'what': "the copy row and image strides start at 0 in each command buffer (vka_exec.c copy_stride_start), recommended on every driver",
+     'why': "a copy that names no row stride read its rows at the last command buffer's stride: magenta textures",
+     'retire': "replay: the strides reset at each command buffer for every game, as in NVN, once other games have run with it"}),
     ('010019C00E9CC000', 'pso_async=off', {'class': 'choice', 'what': 'Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame',
      'why': _PSO_ASYNC + ': daylit walls left black with white edges; the player may still turn them on'}),
     ('01001BE01908C000', 'pso_async=off', {'class': 'choice', 'what': 'Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame',
