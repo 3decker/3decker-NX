@@ -5,7 +5,7 @@
 #
 # A reader module holds:
 #   MAGICS   ((offset, bytes), ...): the magics it claims. An offset >= 0 is in the file's first 16 bytes (scan_file_in's head), and any one of them takes the
-#            file; a negative offset is from the end of the file, which the reader checks itself (its takes and scan). () for a reader of archive jobs only
+#            file; a negative offset is from the end of the file, which the reader checks itself (its takes and scan). () for a reader of archive jobs only, or of files its takes knows by name
 #   JOB      None: a file job or an archive job alike; '*': an archive job only (the job's third item, made by the reader's *_jobs in shader_split.py
 #            scan_jobs); any other value: an archive job whose third item starts with that tag
 #   takes    (optional) takes(ss, path, rel, head, args) → bool, in place of the MAGICS test when the claim is more than a magic in the head (a second
@@ -47,13 +47,14 @@ import ssr_lspk   # 3DECKER-NX: Larian's LSPK packages (Divinity: Original Sin 2
 import ssr_pkh   # 3DECKER-NX: Shift / Marvelous' .pk archives (GOD EATER 3); before linkdata, as its jobs are an archive's ranges
 import ssr_shadercache   # 3DECKER-NX: BioShock and BioShock 2 Remastered (Blind Squirrel)
 import ssr_sharc   # 3DECKER-NX: GIANTS Engine (Farming Simulator 26)
+import ssr_zxnb   # 3DECKER-NX: TMNT: Shredder's Revenge (Tribute Games); claimed by its name, so after the readers with a magic
 import ssr_zlib_main   # 3DECKER-NX: COTTON Fantasy
 import ssr_casc   # 3DECKER-NX: Blizzard's CASC storage (Diablo II: Resurrected); first, as its jobs' first bytes are whatever file the archive starts with
 
 ANY_JOB = '*'
 ORDER = (ssr_casc, ssr_rfx, ssr_vfs3, ssr_arh, ssr_nlg, ssr_idrk, ssr_trinity, ssr_pdat, ssr_zip, ssr_ue_legacy, ssr_ue_io, ssr_frostbite, ssr_pkz, ssr_cra, ssr_d3cpk,
          ssr_ttdat, ssr_idcl, ssr_cpk, ssr_mvgl, ssr_kpka, ssr_smash_arc, ssr_drp, ssr_bdt, ssr_bl, ssr_tiger, ssr_vc2k, ssr_forge, ssr_gpucode, ssr_falcom, ssr_lspk, ssr_pkh, ssr_rfrm, ssr_linkdata, ssr_bnd2_v2, ssr_bnd2, ssr_p3a, ssr_iga, ssr_rpf6, ssr_pkd, ssr_pak2, ssr_heaps, ssr_kt, ssr_ue3, ssr_telltale,
-         ssr_snowdrop, ssr_mtarc, ssr_bea, ssr_gfpak, ssr_vbf, ssr_ycd, ssr_hvp, ssr_eabig, ssr_databin, ssr_fzlc, ssr_rdhs, ssr_nmpl, ssr_ipk, ssr_tgp0, ssr_octane, ssr_renderdragon, ssr_noire, ssr_hbh1, ssr_civbsf, ssr_hgpak, ssr_parc, ssr_keen, ssr_bsa, ssr_asura, ssr_shadercache, ssr_sharc)
+         ssr_snowdrop, ssr_mtarc, ssr_bea, ssr_gfpak, ssr_vbf, ssr_ycd, ssr_hvp, ssr_eabig, ssr_databin, ssr_fzlc, ssr_rdhs, ssr_nmpl, ssr_ipk, ssr_tgp0, ssr_octane, ssr_renderdragon, ssr_noire, ssr_hbh1, ssr_civbsf, ssr_hgpak, ssr_parc, ssr_keen, ssr_bsa, ssr_asura, ssr_shadercache, ssr_sharc, ssr_zxnb)
 MAIN = (ssr_vc2k_main, ssr_parc_main, ssr_keen_main, ssr_zlib_main)
 SINGLE_STAGE = tuple(t for m in MAIN + ORDER for t in getattr(m, 'SINGLE_STAGE', ()))
 KINDS = tuple((m.KIND, m.TAG) for m in MAIN if getattr(m, 'KIND', None))

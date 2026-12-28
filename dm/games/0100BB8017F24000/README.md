@@ -86,7 +86,8 @@ string was not read: `1.0.0` is the cartridge's version and is what the games ta
 1. The run that shows the picture: with the 17-row table the two programs the black run named are in the library; a device run past the
    first scene (player control) is needed, with its log.
 2. 30, 90 and 120: not measured. Each needs the timed speed check above before it stops being experimental.
-3. The `.zxnb`/`.zpbn` container: reversing it would derive the 12 rows from the RomFS and drop the `DM_NVN_SHDUMP` dependency.
+3. The `.zxnb`/`.zpbn` container: reversing it would derive the 12 rows from the RomFS and drop the `DM_NVN_SHDUMP` dependency. The
+   `.zxnb` half is read since 3decker-NX 2.0.0 (`dm/gfx/tools/ssr_zxnb.py`, raw DEFLATE around an XNB); it has not been run on this cartridge's files.
 4. `mem_reserve` and `mem_alias`: still the survey's guesses; a heap check or a long run at the heavy spot should replace them.
 5. SDK 13.3.2 NVN object sizes against [`peanuts-docs/reference/nvn-objects.md`](../../../peanuts-docs/reference/nvn-objects.md).
 6. Movies: `subsdk0` is the movie module and `Content/Videos` holds two; decoding and audio were not checked.
