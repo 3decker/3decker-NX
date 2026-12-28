@@ -249,6 +249,15 @@ int main(void) {
       char want[300]; snprintf(want, sizeof want, "dlcbad.nsp: the DLC %016llx is damaged: ", (unsigned long long)(TID + 0x1000 + 1));
       const char *din[] = { g.base, g.upd, p }; const char *e[] = { want, NULL }; refused("a byte of the add-on's RomFS", din, 3, TID, e); }
 
+    // 3DECKER-NX (report #3070): an add-on padded at its end to a 16 KB block imports; with a changed byte, or any other size, it is refused
+    { FxAddon t; fx_nca_pad = 1; fx_addon(&k, dir, "paddlc", TID, 3, 0, 3, &t); fx_nca_pad = 0;
+      const char *in[] = { g.base, g.upd, t.path }; good("an add-on padded to a 16 KB block", in, 3, TID);
+      Loc l; locate(t.path, &l); uint64_t hs; memcpy(&hs, l.n.hdr + 0x208, 8); CHECK(l.e->size > hs, "  it is longer than its header says (%llu, %llu)", (unsigned long long)l.e->size, (unsigned long long)hs);
+      flip(t.path, at_sec(&l, 0, FX_HASH + 0x60)); unlocate(&l);
+      const char *e[] = { "is damaged: ", "do not match their checksum", NULL }; refused("  the same with a byte changed", in, 3, TID, e);
+      fx_nca_pad = 2; fx_addon(&k, dir, "oddlc", TID, 4, 0, 3, &t); fx_nca_pad = 0;
+      const char *o[] = { "is damaged: ", "its header says", NULL }; refused("an add-on longer by another size", in, 3, TID, o); }
+
     // 3DECKER-NX (reports #470, #526, #527): what stops an import that is no damaged byte names the file it is in, for the app's card: a title key with no ticket
     // in the file (and none in title.keys), an NCA its title lists that the file lacks, and one whose header does not read
     { FxAddon t; fx_addon(&k, dir, "tikdlc", TID, 2, FX_TIK_COMMON, 3, &t); const char *in[] = { g.base, g.upd, p };

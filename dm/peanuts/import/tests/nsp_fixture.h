@@ -315,6 +315,7 @@ static void fx_patch(const FxBuf *virt, const FxSeg *seg, int nseg, FxSec *S) {
 
 // ---- a title in a container: its content NCA (program or data), the meta NCA with its CNMT, a ticket when the content has a title key
 enum { FX_TIK_COMMON = 1, FX_TIK_PERSONAL = 2 };
+static int fx_nca_pad;   // 3DECKER-NX: 1: the content NCA is padded with zeros to a 16 KB block (#3070), 2: with 0x100 bytes more than that
 static int fx_upd_program1;   // set: an update's CNMT lists its Program record once more, under program index 1, which its base has none of (#2632)
 // PEANUTS: set (fx_nhtml > 0): a base's or an update's title also gets an HtmlDocument NCA (content type 3, manual; type 4 in the CNMT) whose RomFS holds these
 // files (the offline web pages, html-document/<name>.htdocs/...), encrypted with its key area. fx_html_bad: its CNMT record names an NCA the file does not hold
@@ -331,6 +332,7 @@ static void fx_title_ctl(const FxKeys *k, const char *path, uint64_t tid, uint64
     if (ticket) { content->rights = 1; for (int j = 0; j < 8; j++) content->rid[7 - j] = (uint8_t)(tid >> (8 * j)); memset(content->rid + 8, 0, 8); }
     fx_fill(content->key, 16);
     fx_nca(k, content, &cb);
+    if (fx_nca_pad) { if (!(cb.n % 0x4000)) abort(); fx_align(&cb, 0x4000); if (fx_nca_pad == 2) fx_put(&cb, NULL, 0x100); }
     { uint8_t sha[32]; nx_sha256(cb.p, cb.n, sha); memcpy(content->id, sha, 16); memcpy(rec, sha, 32); }   // as a console's: the NCA is named by its SHA-256, which the CNMT records
     if (ctl) {   // the control NCA: one RomFS section (a hash level of 0x200 random bytes, then the image), encrypted with its key area
         FxFile cf[3]; int ncf = 0; FxBuf img = {0}; memset(cf, 0, sizeof cf); memset(&cn, 0, sizeof cn);

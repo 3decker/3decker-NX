@@ -168,7 +168,9 @@ static void title_what(const NxTitle *t, char *out, size_t n) {
 static int nca_checks(NxNca *n, const NxTitle *t, const NxEntry *e) {
     char what[320]; title_what(t, what, sizeof what);
     uint64_t hs; memcpy(&hs, n->hdr + 0x208, 8);
-    if (hs != e->size) { nx_err("%s is damaged: %s is %llu bytes, its header says %llu", what, e->name, (unsigned long long)e->size, (unsigned long long)hs); return -1; }
+    // 3DECKER-NX (report #3070): an NCA padded at its end to a 16 KB block has all its data (its size is the CNMT's, its sections' hashes are checked below)
+    int padded = e->size > hs && e->size - hs < 0x4000 && !(e->size & 0x3fff);
+    if (hs != e->size && !padded) { nx_err("%s is damaged: %s is %llu bytes, its header says %llu", what, e->name, (unsigned long long)e->size, (unsigned long long)hs); return -1; }
     int ex = nx_nca_find_section(n, NX_FS_PFS0), ro = nx_nca_find_section(n, NX_FS_ROMFS);
     if (ex >= 0 && nx_sec_verify(n, ex, what)) return -1;
     if (ro >= 0 && n->sec[ro].crypt_type != 4 && nx_sec_verify(n, ro, what)) return -1;

@@ -1811,6 +1811,7 @@
     <string name="npu_manual">Already enabled manually…</string>
     <string name="tdx_switch1_title">A Switch 1 game</string>
     <string name="tdx_switch1_body">%1$s is a Nintendo Switch 1 game (%2$s). Switch 1 games run on the Switch 1 side of this app, with their own profiles and 32-bit support: add it there.</string>
+    <string name="tdx_switch1_folder">Switch 1 games, not added here: %1$s. Add them on the Switch 1 side of this app.</string>
     <string name="tdx_switch1_go">Add on Switch 1</string>
     <string name="tdx_add_here">Add here anyway</string>
     <string name="tdx_untested_title">Not a tested game</string>

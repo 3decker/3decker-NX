@@ -4377,6 +4377,27 @@
    ]
   },
   {
+   "id": "1.9.5-dlc-con-relleno",
+   "version": "1.9.5",
+   "date": "-",
+   "games": [
+    "01004AD014BF0000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los DLC con unos bytes de relleno al final, como algunos de Sonic Frontiers, ya no se rechazan como dañados. Su contenido se comprueba igual que antes.",
+    "pt": "As DLCs com alguns bytes de preenchimento no fim, como algumas de Sonic Frontiers, não são mais recusadas como danificadas. O conteúdo é verificado como antes.",
+    "en": "DLC with a few padding bytes at the end, like some of Sonic Frontiers', is no longer refused as damaged. Its content is checked as before."
+   },
+   "reports": [
+    3070
+   ]
+  },
+  {
    "id": "1.9.5-deslizar-mover-camara-switch-2",
    "version": "1.9.5",
    "date": "-",
@@ -4411,6 +4432,33 @@
    "area": "consolas"
   },
   {
+   "id": "1.9.5-carpeta-switch-1-en-switch-2",
+   "version": "1.9.5",
+   "date": "-",
+   "games": [
+    "010097100EDD6000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al añadir una carpeta en Switch 2, los juegos de Switch 1 ya no entran ahí por error, donde no se podían preparar bien: la app dice cuáles son y dónde añadirlos. Pasó con Little Nightmares II.",
+    "pt": "Ao adicionar uma pasta no Switch 2, os jogos de Switch 1 não entram mais ali por engano, onde não era possível prepará-los direito: o app diz quais são e onde adicioná-los. Aconteceu com Little Nightmares II.",
+    "en": "When a folder is added on Switch 2, Switch 1 games no longer land there by mistake, where they could not be prepared properly: the app names them and says where to add them. It happened with Little Nightmares II."
+   },
+   "reports": [
+    3074,
+    2998,
+    2797,
+    2802,
+    2806,
+    2807,
+    2869
+   ]
+  },
+  {
    "id": "1.9.5-aviso-archivo-preparado-danado",
    "version": "1.9.5",
    "date": "-",
@@ -4433,6 +4481,27 @@
     1296,
     1297,
     3048
+   ]
+  },
+  {
+   "id": "1.9.5-argumentos-que-se-pueden-cambiar",
+   "version": "1.9.5",
+   "date": "-",
+   "games": [
+    "0100853015E86000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya no debería cerrarse al arrancar por cambiar un texto que la app le entrega. Todavía no lo hemos probado con el juego.",
+    "pt": "Não deve mais fechar ao iniciar por mudar um texto que o app entrega a ele. Ainda não testamos com o jogo.",
+    "en": "It should no longer close at start for changing a piece of text the app gives it. We have not tried it with the game yet."
+   },
+   "reports": [
+    2711
    ]
   },
   {
