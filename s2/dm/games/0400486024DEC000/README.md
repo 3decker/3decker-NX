@@ -361,9 +361,21 @@ For a run past the opening, copy the committed save folder to the new run's `DM_
   - **Already there in 1.9.5, and unchanged since:** speculative compiles wait from half of the limit on, and a compile the process died in is left out at the next start (`.busy`, `.unfinished`), so a second
     start gets further.
   - **The gap:** the gate counts the maps there are, not the ones the compiles already let in will still make. It lets one more in for each 10,000 free, and a long one takes up to 28,000 or more.
-  - **Design, not done:** reserve for each running compile what it may still take (28,000, or what its shader took before, kept beside its time in `.heavy`) and admit the next one only when
-    count + reservations stay under the budget; a shader that alone passes the limit is left to `.unfinished`. `DM_VK_PREPARE_SLOTS=2`, which Resident Evil Requiem has, is no proof of a fix here: at most two
-    compiles were running at this stop. It makes the first start longer, so it needs the origins of a real run first.
+  - **Design, rejected (2026-12-28):** reserve for each running compile what it may still take and admit the next one only when count + reservations stay under the budget (49,147).
+    A speculative compile starts only under 32,765 maps, so some 32,000 were added after the last one was let in, with at most two still running at the stop
+    (so `DM_VK_PREPARE_SLOTS=2`, which Resident Evil Requiem has, proves no fix here); the log does not say by which compile.
+    Simulated with the gate's own rules (`vka_psogate.h`; maps growing evenly, given back at each compile's end, no memory limit: a model, not a phone):
+    - 28,000 for each compile means one at a time in every game, at any count (the second would need count + 56,000 under the budget): 200 short compiles far from the limit took 66 s
+      for 13, and this report's 74 compiles 280 s for 82 on eight workers. What a shader took before is not known on a first start, which this was.
+    - 5,000 or 10,000 for each keeps the pace, and two compiles of 30,000 maps from a count of 7,000 still pass the limit.
+    - No reservation stops one compile that takes 60,000 by itself. Holding the others once one has run for a second does not help two that start together.
+  - **What would settle the cause:** two first starts on Qualcomm's driver, each with this game's driver cache and its `.heavy`, `.busy` and `.unfinished` files moved away: one as it is, one with
+    `DM_VK_PSO_SLOTS=1` and `DM_VK_PREPARE_SLOTS=1` (both: the second only raises the first). If only the first stops, compiles at once are the cause and a limit for this game is
+    justified, at the price of a longer first start. If both stop, one compile is enough to do it.
+  - **One runaway compile:** of the options looked at, only a compile in another process covers it, since the limit is each process's own. The import's compute pass
+    (`nxhost_vk_prepare_compute`, `GpuPrepareService`) is such a process: one compile at a time on this driver, and a shader that ends it is left out by the next one. It had saved nothing for this
+    driver here (no pipeline cache yet), the log does not say why, and Play does not wait for it. Not tried for this case on a phone.
+  - **New in the log of an abort:** `abort vk:`, once, after the `CRASH` line: every pipeline being made, with its shaders and seconds, and the last counts of the maps. This report did not say which.
   - **New in the log:** `memory maps by origin:`, once, from 40 % of the limit, with the compiles running then. While the count climbs 400 a second or more it is read every second, not every 5.
 - [Memory-map compaction stops the host on an exported-alias pool](../../../docs/reference/memory.md#memory-map-compaction-stops-the-host-on-an-exported-alias-pool-android): a player's v0.3.1 log on Qualcomm's driver, `FATAL compacting pool memory … failed (0)` after a long session. Resolved (2026-11-11): compaction leaves exported-alias segments out.
 - [A framework's own mode drops to 30 fps at the first long frame](../../../docs/reference/frame-rate.md#a-frameworks-own-mode-drops-to-30-fps-at-the-first-long-frame-android): players saw the frame step lock to 30, or to 20 at a 60 cap. Hold 60 fps (2026-11-11) turns the step's hold off: frames shown as soon as they are ready, full speed down to 30 fps (phone check open).
