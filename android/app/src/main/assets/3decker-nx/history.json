@@ -4329,6 +4329,23 @@
  },
  "entries": [
   {
+   "id": "2.0.1-buscar-ajustes-juego",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La página de cada juego tiene una lupa: escribe el nombre de un ajuste o sus primeras letras y te lleva a él, sin buscar pestaña por pestaña. En Ajustes, la búsqueda ahora es una barra arriba de todo en teléfonos en vertical y tabletas.",
+    "pt": "A página de cada jogo tem uma lupa: escreva o nome de uma configuração ou as primeiras letras e ela leva você até lá, sem procurar aba por aba. Em Configurações, a busca agora é uma barra no topo em celulares na vertical e tablets.",
+    "en": "Each game's page has a magnifier: type a setting's name or its first letters and it takes you there, without going tab by tab. In Settings, the search is now a bar at the top on upright phones and tablets."
+   },
+   "area": "ajustes"
+  },
+  {
    "id": "2.0.0-xcom2-cambio-campana",
    "version": "2.0.0",
    "date": "2026-12-28",
@@ -4936,23 +4953,6 @@
     "es": "La búsqueda de Ajustes (la lupa) encuentra las palabras aunque las escribas sin tildes: «nucleos» lleva a «Usar núcleos rápidos».",
     "pt": "A busca em Ajustes (a lupa) encontra as palavras mesmo sem acentos: “nucleos” leva a “Usar núcleos rápidos”.",
     "en": "The search in Settings (the magnifier) finds words typed without their accents, in languages that have them."
-   },
-   "area": "ajustes"
-  },
-  {
-   "id": "2.0.0-buscar-ajustes-juego",
-   "version": "2.0.0",
-   "date": "2026-12-28",
-   "games": [],
-   "kind": "nuevo",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "La página de cada juego tiene una lupa: escribe el nombre de un ajuste o sus primeras letras y te lleva a él, sin buscar pestaña por pestaña. En Ajustes, la búsqueda ahora es una barra arriba de todo en teléfonos en vertical y tabletas.",
-    "pt": "A página de cada jogo tem uma lupa: escreva o nome de uma configuração ou as primeiras letras e ela leva você até lá, sem procurar aba por aba. Em Configurações, a busca agora é uma barra no topo em celulares na vertical e tablets.",
-    "en": "Each game's page has a magnifier: type a setting's name or its first letters and it takes you there, without going tab by tab. In Settings, the search is now a bar at the top on upright phones and tablets."
    },
    "area": "ajustes"
   },
