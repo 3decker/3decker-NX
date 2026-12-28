@@ -3960,6 +3960,25 @@
    }
   },
   {
+   "id": "1.9.3-tour-atributos-indexados",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [
+    "040057C02159A000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los juegos de Switch 2 con un tipo de efecto que hasta ahora detenía la preparación (visto en un solo juego, por un efecto de 6.766) deberían terminar de prepararse.",
+    "pt": "Jogos de Switch 2 com um tipo de efeito que até agora parava a preparação (visto em um só jogo, por um efeito de 6.766) devem terminar de preparar.",
+    "en": "Switch 2 games with a kind of effect that used to stop the preparation (seen in one game, over one effect of 6,766) should finish preparing."
+   },
+   "area": "juego"
+  },
+  {
    "id": "1.9.3-tomodachi-caras",
    "version": "1.9.3",
    "date": "-",
@@ -3995,6 +4014,23 @@
    "area": "ajustes"
   },
   {
+   "id": "1.9.3-telefono-no-dibuja",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si el controlador de GPU de tu teléfono no puede dibujar juegos de Switch con esta APK, la app lo dice antes de preparar y al abrir el juego, con palabras claras y con lo que puedes hacer: la APK Mali, otro controlador, o que todavía no hay ninguno. Puedes seguir de todos modos.",
+    "pt": "Se o driver de GPU do seu celular não consegue desenhar jogos de Switch com este APK, o app avisa antes de preparar e ao abrir o jogo, em palavras claras e com o que fazer: o APK Mali, outro driver, ou que ainda não há nenhum. Você pode continuar mesmo assim.",
+    "en": "If your phone's GPU driver cannot draw Switch games with this APK, the app says so before preparing and when the game opens, in plain words and with what to do: the Mali APK, another driver, or that there is none yet. You can still go on."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.9.3-segunda-pantalla-botones",
    "version": "1.9.3",
    "date": "-",
@@ -4010,6 +4046,25 @@
     "en": "On two-screen handhelds, Game Boy, NES, Super Nintendo, Sega, PlayStation, PSP and Nintendo 64 games can show big buttons on the second screen: save state, load state, fast forward and menu, with the time and the battery. Turn it on in the pause menu: Buttons on the second screen."
    },
    "area": "consolas"
+  },
+  {
+   "id": "1.9.3-reverie-shaders",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [
+    "01008CB0156BC000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app ya sabe leer el archivo donde este juego guarda sus shaders. Antes la preparación gastaba mucha memoria y terminaba diciendo que no había ninguno.",
+    "pt": "O app já sabe ler o arquivo onde este jogo guarda seus shaders. Antes a preparação gastava muita memória e terminava dizendo que não havia nenhum.",
+    "en": "The app can now read the archive where this game keeps its shaders. Before, preparing it used a lot of memory and ended saying there were none."
+   },
+   "area": "juego"
   },
   {
    "id": "1.9.3-retoques-imagen",
@@ -4238,6 +4293,23 @@
     "en": "New in Settings, Advanced: Rebuild sideways motion, off at first. It is for handhelds such as the AYN Thor when aiming by moving the console goes up and down but hardly to the side. Hold it tilted up."
    },
    "area": "controles"
+  },
+  {
+   "id": "1.9.3-mod-y-parche-fps",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si un mod cambia el mismo código que el parche de fps de la app, el juego ya no se cierra al abrir: arranca a sus propios fps y la app te lo dice.",
+    "pt": "Se um mod muda o mesmo código que o patch de fps do app, o jogo não fecha mais ao abrir: ele inicia nos próprios fps e o app avisa.",
+    "en": "When a mod changes the same code as the app's frame rate patch, the game no longer closes as it opens: it starts at its own frame rate and the app tells you."
+   },
+   "area": "app"
   },
   {
    "id": "1.9.3-mando-giroscopio-thor",

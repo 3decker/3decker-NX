@@ -58,6 +58,9 @@ The shader split's reader of Ubisoft's .forge archives (dm/gfx/tools/forge.py, s
 pull request #2036 (https://github.com/igawa6/peanuts-native/pull/2036) by ddagent, GPL-3.0-or-later; vka_tbuf_align.h and its test from
 its #2062 by ingnanoIan and the shared cube map images in vka_tex.c from its #2266 by thedonmoose, GPL-3.0-or-later
 
+The shader split's reader of PH3's .pka archives and Falcom's .pkg packages (dm/gfx/tools/ssr_falcom.py) and its test cases after nxnative
+(https://github.com/seedds/nxnative, commit f1cc3fd), under the MIT notice preserved below (Copyright (c) 2026 seedds)
+
 The same reader's version 28 archives and the GPUCODEONLY reader (dm/gfx/tools/forge.py anvil_entries and anvil_blocks, ssr_forge.py,
 ssr_gpucode.py) with their test cases after Polar (https://github.com/hidayat077/Polar), under the MIT notice preserved below
 

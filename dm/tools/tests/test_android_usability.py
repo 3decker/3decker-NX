@@ -33,7 +33,7 @@ class Usability(unittest.TestCase):
         self.run_jvm('GcPadMapJvmTest', 'GcPadMap')
 
     def test_which_apk(self):
-        self.run_jvm('ApkFitJvmTest', 'ApkFit')
+        self.run_jvm('ApkFitJvmTest', 'ApkFit', 'Readiness')
 
     def test_retro_buttons_look(self):
         self.run_jvm('RetroPadLookJvmTest', 'RetroPadLook')

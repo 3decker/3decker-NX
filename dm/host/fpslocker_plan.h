@@ -174,4 +174,16 @@ static inline int fpw_plan_apply(const struct fpw_plan *plan, uint8_t *image,
     memcpy(image + offsets[i], &words[i], 4);
   return (int)n;
 }
+// 3DECKER-NX: the first row whose word in the image is not the one it expects (fpw_plan_apply's -2), NULL when there is none
+static inline const struct fpw_insn *fpw_plan_differs(const struct fpw_plan *plan, const uint8_t *image, uint64_t original_size, uint32_t *have) {
+  for (unsigned i = 0; i < plan->n; i++) {
+    const struct fpw_insn *r = &plan->row[i];
+    if (!strchr("mr", r->where) || r->off > original_size || original_size - r->off < 4)
+      continue;
+    memcpy(have, image + r->off, 4);
+    if (*have != r->expected && !(r->where == 'r' && *have == r->word))
+      return r;
+  }
+  return NULL;
+}
 #endif

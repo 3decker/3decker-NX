@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Si un mod cambia el mismo código que el parche de fps de la app, el juego ya no se cierra al abrir: arranca a sus propios fps y la app te lo dice.
+pt	Se um mod muda o mesmo código que o patch de fps do app, o jogo não fecha mais ao abrir: ele inicia nos próprios fps e o app avisa.
+en	When a mod changes the same code as the app's frame rate patch, the game no longer closes as it opens: it starts at its own frame rate and the app tells you.
+source	report 2865; tests on the PC only, not tried on a phone yet
