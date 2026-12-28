@@ -1,5 +1,37 @@
 # Changelog de 3decker-NX
 
+## 1.9.2 (2026-12-28)
+
+**Resumen:** la página de cada juego enseña los ajustes que les funcionan a otros, guardar estados en tres juegos más, y mejor uso de las consolas portátiles de dos pantallas.
+
+### Nuevo
+- **Lo que les funciona a otros:** el driver y los ajustes de los jugadores con un teléfono como el tuyo, con **Jugar como ellos** para ponerlos con un toque y volver atrás con otro.
+- **Paper Mario: La puerta milenaria**, **Rayman Legends** y **Super Mario Maker 2** ya pueden guardar y cargar. Probado en nuestro teléfono desde la pantalla de título, también después de cerrar el juego.
+- La página de cada juego dice antes de empezar si no puede usar estados, y por qué.
+- Siguen siendo experimentales: guarda también dentro del juego.
+- **Marcar este momento**, en el menú del juego: pone una marca en el registro justo cuando algo falla, para que tu reporte ayude más.
+- Cada juego puede tener su propia separación de los botones en pantalla.
+
+### Consolas portátiles de dos pantallas (en prueba)
+- **Nintendo DS:** el juego arriba y la pantalla táctil abajo. Se activa en el menú de pausa: **Pantalla inferior en la segunda pantalla**.
+- **3DS:** la pantalla de arriba en una y la táctil en la otra, sin tocar nada.
+- **Wii U:** la imagen del GamePad en la segunda pantalla. Se activa en **Ajustes › Pantallas**.
+- **Juegos de Switch 2:** la página de la segunda pantalla debería salir en más portátiles.
+- La segunda pantalla ahora descansa: se pone negra tras 5 minutos sin nada nuevo, para protegerla. Un toque la despierta, y puedes quitarlo en **Ajustes › Pantallas**.
+- Lo probamos con una segunda pantalla simulada en nuestro teléfono, no en una portátil de dos pantallas de verdad. Cuéntanos cómo te va.
+
+### Arreglos en prueba
+- **Cualquier juego:** el sonido que no volvía tras un reposo largo, los gatillos que movían la cámara en algunos mandos y la música que sonaba desafinada.
+- **Teléfonos Mali:** cosas que faltan en la imagen de algunos juegos.
+- **Rita's Rewind** (1.0.6 y 1.0.7): el cierre al arrancar.
+- **TMNT: Splintered Fate** y **Xenoblade Chronicles X:** la imagen incorrecta.
+- **Xenoblade Chronicles: Definitive Edition:** la preparación que se paraba.
+- **Pokémon Let's Go, Escarlata y Púrpura:** los eventos diarios a una hora equivocada. El reloj del juego puede moverse unas horas, una sola vez.
+- **Nuevos para preparar:** Sonic Frontiers, Sniper Elite 4, Spyro Reignited Trilogy, y otras ediciones de Naruto x Boruto, Danganronpa V3 y Tales of Berseria. No los hemos ejecutado.
+
+### Qué hacer al actualizar
+- Instala el APK encima de la versión que tienes. Tus juegos preparados y tus partidas se mantienen, y no hay que preparar nada otra vez.
+
 ## 1.9.1 (2026-12-27)
 
 **Resumen:** 118 juegos más para probar, guardar estados también en Legacy, un Inicio que muestra más juegos en la misma ventana y un arreglo en prueba para quien juega en una TV.

@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "1.9.2",
-   "date": "-"
+   "date": "2026-12-28"
   },
   {
    "version": "1.9.1",
@@ -3523,7 +3523,7 @@
   {
    "id": "1.9.2-xenoblade-x-cielo",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100453019AA8000"
    ],
@@ -3542,7 +3542,7 @@
   {
    "id": "1.9.2-xenoblade-de-preparar",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100FF500E34A000"
    ],
@@ -3561,7 +3561,7 @@
   {
    "id": "1.9.2-version-01005a20190a6000",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01005A20190A6000"
    ],
@@ -3579,7 +3579,7 @@
   {
    "id": "1.9.2-tmnt-splintered-fate-mezcla",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01005CF01E784000"
    ],
@@ -3598,7 +3598,7 @@
   {
    "id": "1.9.2-texturas-3d-por-partes",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010019A01E2F2000"
    ],
@@ -3617,7 +3617,7 @@
   {
    "id": "1.9.2-sonido-tras-dormir",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "sonido",
    "status": "en prueba",
@@ -3634,7 +3634,7 @@
   {
    "id": "1.9.2-segundo-video-tamano",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3651,7 +3651,7 @@
   {
    "id": "1.9.2-s2-boton-apretado",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "controles",
    "status": "en prueba",
@@ -3671,7 +3671,7 @@
   {
    "id": "1.9.2-rita-memoria-107",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100CAC01C2E4000"
    ],
@@ -3696,7 +3696,7 @@
   {
    "id": "1.9.2-reloj-gmt",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010003F003A34000",
     "0100187003A36000",
@@ -3718,7 +3718,7 @@
   {
    "id": "1.9.2-rellenos-pequenos-qualcomm",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -3735,7 +3735,7 @@
   {
    "id": "1.9.2-prep-32-notice",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3752,7 +3752,7 @@
   {
    "id": "1.9.2-perfil-tales-of-berseria-remastered-0100e0d01f224000",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100E0D01F224000"
    ],
@@ -3773,7 +3773,7 @@
   {
    "id": "1.9.2-perfil-spyro-reignited-trilogy",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010077B00E046000"
    ],
@@ -3794,7 +3794,7 @@
   {
    "id": "1.9.2-perfil-sonic-frontiers",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01004AD014BF0000"
    ],
@@ -3812,7 +3812,7 @@
   {
    "id": "1.9.2-perfil-sniper-elite-4",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010007B010FCC000"
    ],
@@ -3833,7 +3833,7 @@
   {
    "id": "1.9.2-perfil-naruto-x-boruto-ultimate-ninja-storm-connections-asian-release-0100d010190a8000",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100D010190A8000"
    ],
@@ -3854,7 +3854,7 @@
   {
    "id": "1.9.2-perfil-naruto-x-boruto-ultimate-ninja-storm-connections-0100fa10190a0000",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100FA10190A0000"
    ],
@@ -3875,7 +3875,7 @@
   {
    "id": "1.9.2-perfil-danganronpa-v3-killing-harmony-anniversary-edition-010083a016192000",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010083A016192000"
    ],
@@ -3896,7 +3896,7 @@
   {
    "id": "1.9.2-musica-sin-temblor",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "sonido",
    "status": "en prueba",
@@ -3913,7 +3913,7 @@
   {
    "id": "1.9.2-memoria-devuelta-en-paralelo",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100A00026D70000",
     "0100A250097F0000",
@@ -3935,7 +3935,7 @@
   {
    "id": "1.9.2-mark-moment",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -3952,7 +3952,7 @@
   {
    "id": "1.9.2-mario-tennis-filtros",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0400D4201C6EA000"
    ],
@@ -3971,7 +3971,7 @@
   {
    "id": "1.9.2-mandos-retroid",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "controles",
    "status": "en prueba",
@@ -3988,7 +3988,7 @@
   {
    "id": "1.9.2-mando-gatillos-camara",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4005,7 +4005,7 @@
   {
    "id": "1.9.2-mali-limite-recorte",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "gráficos",
    "status": "en prueba",
@@ -4022,7 +4022,7 @@
   {
    "id": "1.9.2-kirby-letras",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01004D300C5AE000"
    ],
@@ -4041,7 +4041,7 @@
   {
    "id": "1.9.2-game-spacing",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4058,7 +4058,7 @@
   {
    "id": "1.9.2-funciona-a-otros",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4075,7 +4075,7 @@
   {
    "id": "1.9.2-estados-ttyd-rayman-maker",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100ECD018EBE000",
     "01005FF002E2A000",
@@ -4096,7 +4096,7 @@
   {
    "id": "1.9.2-estados-mas-juegos",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100FF500E34A000"
    ],
@@ -4115,7 +4115,7 @@
   {
    "id": "1.9.2-estados-aviso-antes",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4132,7 +4132,7 @@
   {
    "id": "1.9.2-dos-pantallas-wiiu",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4149,7 +4149,7 @@
   {
    "id": "1.9.2-dos-pantallas-switch2",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4166,7 +4166,7 @@
   {
    "id": "1.9.2-dos-pantallas-inicio-abajo",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4183,24 +4183,24 @@
   {
    "id": "1.9.2-dos-pantallas-ds",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "nuevo",
-   "status": "en prueba",
+   "status": "arreglado",
    "tier": [
     "todas"
    ],
    "text": {
-    "es": "En consolas de dos pantallas, cada pantalla de un juego de Nintendo DS puede ir en la suya: la superior arriba y la táctil abajo. Elígelo en el menú de pausa: Pantalla inferior en la segunda pantalla.",
-    "pt": "Em portáteis de duas telas, cada tela de um jogo de Nintendo DS pode ficar na sua: a superior em cima e a de toque embaixo. Escolha no menu de pausa: Tela inferior na segunda tela.",
-    "en": "On two-screen handhelds, each screen of a Nintendo DS game can have its own: the top one above and the touch one below. Choose it in the pause menu: Lower screen on the second screen."
+    "es": "En consolas de dos pantallas, cada pantalla de un juego de Nintendo DS puede ir en la suya: la superior arriba y la táctil abajo. Elígelo en el menú de pausa: Pantalla inferior en la segunda pantalla. Probado en nuestro teléfono con una segunda pantalla simulada.",
+    "pt": "Em portáteis de duas telas, cada tela de um jogo de Nintendo DS pode ficar na sua: a superior em cima e a de toque embaixo. Escolha no menu de pausa: Tela inferior na segunda tela. Testado no nosso celular com uma segunda tela simulada.",
+    "en": "On two-screen handhelds, each screen of a Nintendo DS game can have its own: the top one above and the touch one below. Choose it in the pause menu: Lower screen on the second screen. Tested on our phone with a simulated second screen."
    },
    "area": "consolas"
   },
   {
    "id": "1.9.2-dos-pantallas-descanso",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4217,7 +4217,7 @@
   {
    "id": "1.9.2-dos-pantallas-android17",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4234,7 +4234,7 @@
   {
    "id": "1.9.2-dos-pantallas-ahora",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4251,7 +4251,7 @@
   {
    "id": "1.9.2-dos-pantallas-60hz",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -4266,26 +4266,43 @@
    "area": "app"
   },
   {
-   "id": "1.9.2-dos-pantallas-3ds",
+   "id": "1.9.2-dos-pantallas-3ds-otra-vez",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
-   "kind": "nuevo",
+   "kind": "arreglo",
    "status": "en prueba",
    "tier": [
     "todas"
    ],
    "text": {
-    "es": "En una consola de dos pantallas, los juegos de 3DS deberían mostrar la pantalla superior entera arriba y la táctil abajo. Si ya elegiste una distribución, no se cambia.",
-    "pt": "Em um portátil de duas telas, os jogos de 3DS devem mostrar a tela superior inteira em cima e a de toque embaixo. Se você já escolheu um layout, ele não muda.",
-    "en": "On a two-screen handheld, 3DS games should show the whole top screen above and the touch screen below. A layout you already chose is not changed."
+    "es": "Con Android 17 y dos pantallas, la pantalla táctil de los juegos de 3DS debería aparecer en la segunda pantalla: Android rechazaba su ventana mientras el menú del que sale el juego seguía ahí, y ahora se vuelve a pedir.",
+    "pt": "Com Android 17 e duas telas, a tela de toque dos jogos de 3DS deve aparecer na segunda tela: o Android recusava a janela enquanto o menu de onde o jogo sai ainda estava lá, e agora ela é pedida de novo.",
+    "en": "With Android 17 and two screens, the touch screen of 3DS games should show on the second one: Android refused its window while the menu the game starts from was still there, and now it is asked for again."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "1.9.2-dos-pantallas-3ds",
+   "version": "1.9.2",
+   "date": "2026-12-28",
+   "games": [],
+   "kind": "nuevo",
+   "status": "arreglado",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En una portátil de dos pantallas, los juegos de 3DS muestran la pantalla superior en una y la táctil en la otra. Probado en nuestro teléfono con una segunda pantalla simulada. Si ya elegiste una distribución, no se cambia.",
+    "pt": "Em um portátil de duas telas, os jogos de 3DS mostram a tela superior em uma e a de toque na outra. Testado no nosso celular com uma segunda tela simulada. Se você já escolheu uma distribuição, ela não muda.",
+    "en": "On a two-screen handheld, 3DS games show the top screen on one and the touch screen on the other. Tested on our phone with a simulated second screen. A layout you already chose is not changed."
    },
    "area": "consolas"
   },
   {
    "id": "1.9.2-adreno-650-driver",
    "version": "1.9.2",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "nuevo",
    "status": "mejorado",

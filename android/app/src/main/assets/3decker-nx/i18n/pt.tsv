@@ -3764,6 +3764,7 @@ Turnip (27.0, such as Mr. Purple T31 or StevenMXZ 27.0.0)	Turnip (27.0, como Mr.
 If one game draws wrong: the system driver for that game.	Se um jogo aparecer errado: o driver do sistema para esse jogo.
 Turnip 27.0.0-R2 (included)	Turnip 27.0.0-R2 (incluído)
 The own drivers of Adreno 640 to 660 phones lack features games need (placed memory maps); Turnip has them.	Os drivers próprios dos celulares com Adreno 640 a 660 não têm recursos de que os jogos precisam (mapas de memória fixos); o Turnip tem.
+The own drivers of Adreno 640 to 660 phones lack features games need (placed memory maps); Turnip has them. In our players' reports from Adreno 650 phones, this one gave the best results; newer ones failed more.	Os drivers próprios dos celulares com Adreno 640 a 660 não têm recursos de que os jogos precisam (mapas de memória fixos); o Turnip tem. Nos relatos de quem joga em celulares com Adreno 650, este deu os melhores resultados; os mais novos falharam mais.
 Older Android or a phone that cannot start games: the Legacy APK, which brings Turnip.	Android antigo ou um celular que não inicia jogos: o APK Legacy, que traz o Turnip.
 Turnip 27.0 (such as Mr. Purple T31)	Turnip 27.0 (como Mr. Purple T31)
 Also: Mr. Purple T31.	Também: Mr. Purple T31.
