@@ -889,6 +889,11 @@ int vka_rp_rs(const p_set_rt *rt, int has_rt) {
     if (!all && !any) { g_rs_forced = 1; return 0; }
     if (PC.n) pc_flush();                      // clears waiting for these targets measured their rectangles at the scale the targets had
     if (all) for (int i = 0; i < n; i++) if (!im[i]->rsc) { int r = vka_tex_rs_up(im[i], g_cb); if (r < 0) return -1; if (!r) { all = 0; break; } }
+    if (!all) {   // 3DECKER-NX: which target keeps the pass at 1x: the down lines name only the ones that follow it
+        static int said; if (said < 12) for (int i = 0; i < n && said < 12; i++) if (!im[i]->rsc && im[i]->rs_no) { said++;
+            VLOG("res scale: pass of %d targets kept at 1x by texture serial %llu %ux%u NVN format %#x flags %#x (%s, %u levels, %u layers, %u samples; frame %llu)", n, (unsigned long long)im[i]->serial,
+                 im[i]->d.width, im[i]->d.height, im[i]->d.format, im[i]->d.flags, im[i]->f.kind >= 3 ? "depth" : "colour", (unsigned)im[i]->levels, (unsigned)im[i]->layers, (unsigned)im[i]->samples, (unsigned long long)vka_frame()); }
+    }
     if (!all) { g_rs_forced = 1; for (int i = 0; i < n; i++) if (im[i]->rsc && !vka_tex_rs_down(im[i], g_cb, RS_WHY_PASS_MIX)) return -1; }
     return all;
 }
