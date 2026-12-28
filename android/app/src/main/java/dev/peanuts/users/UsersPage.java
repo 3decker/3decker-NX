@@ -126,13 +126,13 @@ public final class UsersPage {
             if (i % cols == 0) { row = new LinearLayout(a); row.setOrientation(LinearLayout.HORIZONTAL); PUi.add(col, row, i == 0 ? 12 : 8); }
             View cell = i < users.size() ? card(users.get(i), i) : addCard();
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
-            lp.leftMargin = i % cols == 0 ? 0 : PUi.dp(a, 8);
+            lp.setMarginStart(i % cols == 0 ? 0 : PUi.dp(a, 8));
             row.addView(cell, lp);
             if (i < users.size() && users.get(i).uid.equals(focused)) focus = cell;
         }
         for (int i = n; i % cols != 0; i++) {   // keep the last row's cards their width
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, 0, 1);
-            lp.leftMargin = PUi.dp(a, 8);
+            lp.setMarginStart(PUi.dp(a, 8));
             row.addView(new View(a), lp);
         }
         boxHolder = PUi.add(col, PUi.card(a), 12);
@@ -237,7 +237,7 @@ public final class UsersPage {
     /** A user's row: their picture, name and saves; a tap opens it (the open one: its box below) */
     private View row(UsersPort.User u, int index, boolean open) {
         LinearLayout r = PUi.row(a);
-        r.setPadding(PUi.dp(a, 10), PUi.dp(a, 8), PUi.dp(a, 12), PUi.dp(a, 8));
+        r.setPaddingRelative(PUi.dp(a, 10), PUi.dp(a, 8), PUi.dp(a, 12), PUi.dp(a, 8));
         r.setMinimumHeight(PUi.dp(a, 64));
         r.setBackground(PUi.ripple(a, PUi.round(0, PUi.dp(a, 14), 0, 0)));
         r.setFocusable(true);
@@ -246,7 +246,7 @@ public final class UsersPage {
         r.addView(UserFace.box(a, u.name, UserPictures.of(a.getFilesDir(), u.uid, index), open ? 56 : 46, 13, false));
         LinearLayout text = new LinearLayout(a);
         text.setOrientation(LinearLayout.VERTICAL);
-        text.setPadding(PUi.dp(a, 14), 0, PUi.dp(a, 8), 0);
+        text.setPaddingRelative(PUi.dp(a, 14), 0, PUi.dp(a, 8), 0);
         TextView name = PUi.text(a, u.name, open ? 18 : 16, R.color.bn_text, 600);
         name.setSingleLine(true);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -255,7 +255,7 @@ public final class UsersPage {
         r.addView(text, PUi.weight());
         ImageView chevron = new ImageView(a);
         chevron.setImageDrawable(PUi.icon(a, R.drawable.ic_chevron, R.color.bn_text_2));
-        chevron.setRotation(open ? -90 : 90);
+        dev.peanuts.ui.Rtl.turn(chevron, open ? -90 : 90);
         chevron.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         r.addView(chevron, new LinearLayout.LayoutParams(PUi.dp(a, 20), PUi.dp(a, 20)));
         r.setOnClickListener(Feel.row(v -> {
@@ -306,7 +306,7 @@ public final class UsersPage {
         for (View v : vs) {
             if (v == null) continue;
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
-            if (r.getChildCount() > 0) lp.leftMargin = PUi.dp(a, 8);
+            if (r.getChildCount() > 0) lp.setMarginStart(PUi.dp(a, 8));
             r.addView(v, lp);
         }
         if (r.getChildCount() > 0) PUi.add(b, r, b.getChildCount() == 0 ? 0 : 8);
@@ -356,7 +356,7 @@ public final class UsersPage {
             PUi.add(right, sv, 8, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         }
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1);
-        rlp.leftMargin = PUi.dp(c, 18);
+        rlp.setMarginStart(PUi.dp(c, 18));
         root.addView(right, rlp);
         return root;
     }

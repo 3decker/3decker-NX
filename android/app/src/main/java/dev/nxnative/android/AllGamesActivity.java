@@ -62,8 +62,8 @@ public final class AllGamesActivity extends Activity {
     static boolean openHere(android.content.Context c) { return prefs(c).getBoolean(OPEN_HERE, false); }
     static void openHere(android.content.Context c, boolean on) { prefs(c).edit().putBoolean(OPEN_HERE, on).apply(); }
 
-    /** A name for the search: lower case, without accents */
-    static String fold(String s) { return Normalizer.normalize(s == null ? "" : s, Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT); }
+    /** A name for the search: lower case, without accents, Arabic letters in one form */
+    static String fold(String s) { return dev.peanuts.ui.ArabicText.fold(Normalizer.normalize(s == null ? "" : s, Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT)); }
 
     /** A Switch 2 game as Asterwake's Home keeps it (its prefs "s2_games", "list": title_id, name, game, pack) */
     static final class S2Game {
@@ -214,7 +214,7 @@ public final class AllGamesActivity extends Activity {
         sortButton.setBackground(Ui.round(Ui.col(this, R.color.bn_tint), Ui.dp(this, 999), 0, 0));
         sortButton.setOnClickListener(v -> { prefs(this).edit().putString(SORT, recent() ? AZ : RECENT).apply(); sortItems(); render(); });
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        sl.leftMargin = Ui.dp(this, 10);
+        sl.setMarginStart(Ui.dp(this, 10));
         bar.addView(sortButton, sl);
         HorizontalScrollView hs = new HorizontalScrollView(this);
         hs.setHorizontalScrollBarEnabled(false);
@@ -720,12 +720,12 @@ public final class AllGamesActivity extends Activity {
             Tile t = new Tile(it);
             tiles.put(it.key, t);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
-            if (i > from) lp.leftMargin = gap;
+            if (i > from) lp.setMarginStart(gap);
             row.addView(t.view, lp);
         }
         for (int k = to - from; k < cols; k++) {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, 1, 1);
-            lp.leftMargin = gap;
+            lp.setMarginStart(gap);
             row.addView(new View(this), lp);
         }
     }
@@ -854,7 +854,7 @@ public final class AllGamesActivity extends Activity {
         c.setOnClickListener(v -> { filter = key; render(); });
         if (folders(key)) c.setOnLongClickListener(v -> { emulatorSettings(key); return true; });
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        if (chips.getChildCount() > 0) lp.leftMargin = Ui.dp(this, 8);
+        if (chips.getChildCount() > 0) lp.setMarginStart(Ui.dp(this, 8));
         chips.addView(c, lp);
     }
 
@@ -889,7 +889,7 @@ public final class AllGamesActivity extends Activity {
             badge.setPadding(Ui.dp(AllGamesActivity.this, 8), Ui.dp(AllGamesActivity.this, 3), Ui.dp(AllGamesActivity.this, 8), Ui.dp(AllGamesActivity.this, 3));
             badge.setBackground(Ui.round((Ui.col(AllGamesActivity.this, R.color.bn_bg) & 0x00FFFFFF) | 0xDD000000, Ui.dp(AllGamesActivity.this, 999), 0, 0));
             FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START);
-            bl.setMargins(Ui.dp(AllGamesActivity.this, 8), Ui.dp(AllGamesActivity.this, 8), 0, 0);
+            dev.peanuts.ui.Rtl.margins(bl, Ui.dp(AllGamesActivity.this, 8), Ui.dp(AllGamesActivity.this, 8), 0, 0);
             box.addView(badge, bl);
             badge.setTag("badge");
             if (favorites.contains(it.key)) {
@@ -897,7 +897,7 @@ public final class AllGamesActivity extends Activity {
                 star.setPadding(Ui.dp(AllGamesActivity.this, 8), Ui.dp(AllGamesActivity.this, 1), Ui.dp(AllGamesActivity.this, 8), Ui.dp(AllGamesActivity.this, 1));
                 star.setBackground(Ui.round((Ui.col(AllGamesActivity.this, R.color.bn_bg) & 0x00FFFFFF) | 0xDD000000, Ui.dp(AllGamesActivity.this, 999), 0, 0));
                 FrameLayout.LayoutParams fl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
-                fl.setMargins(0, Ui.dp(AllGamesActivity.this, 8), Ui.dp(AllGamesActivity.this, 8), 0);
+                dev.peanuts.ui.Rtl.margins(fl, 0, Ui.dp(AllGamesActivity.this, 8), Ui.dp(AllGamesActivity.this, 8), 0);
                 box.addView(star, fl);
             }
             view.addView(box, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -1095,7 +1095,7 @@ public final class AllGamesActivity extends Activity {
         int j = ConsoleSwipe.next(st, filter, dir);
         if (j < 0) return false;
         filter = st.get(j);
-        int w = Math.max(1, grid.getWidth());
+        int w = Math.max(1, grid.getWidth()) * dev.peanuts.ui.Rtl.sign(this);   // from the right the next console comes in at the left
         if (still()) {
             grid.setTranslationX(0);
             grid.setAlpha(1);
@@ -1118,7 +1118,7 @@ public final class AllGamesActivity extends Activity {
         int i = stops().indexOf(key);
         if (i >= 0 && i < chips.getChildCount()) {
             View c = chips.getChildAt(i);
-            chipsScroll.post(() -> chipsScroll.smoothScrollTo(Math.max(0, c.getLeft() - Ui.dp(this, 24)), 0));
+            chipsScroll.post(() -> chipsScroll.smoothScrollTo(dev.peanuts.ui.Rtl.scrollTo(chipsScroll, c, Ui.dp(this, 24)), 0));
         }
     }
 
@@ -1189,7 +1189,7 @@ public final class AllGamesActivity extends Activity {
                 if (swiping) {
                     swiping = false;
                     float dx = e.getRawX() - downX;
-                    boolean moved = e.getActionMasked() == MotionEvent.ACTION_UP && Math.abs(dx) > Ui.dp(this, 72) && step(dx < 0 ? 1 : -1);
+                    boolean moved = e.getActionMasked() == MotionEvent.ACTION_UP && Math.abs(dx) > Ui.dp(this, 72) && step((dx < 0 ? 1 : -1) * dev.peanuts.ui.Rtl.sign(this));
                     if (!moved) grid.animate().translationX(0).alpha(1f).setDuration(still() ? 0 : 150).start();
                     return true;
                 }

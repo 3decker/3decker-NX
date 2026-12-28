@@ -54,7 +54,8 @@ public final class TileGrid extends ViewGroup {
             if (centred) x += (cols - (end - i)) * (tile + gap) / 2;
             for (int k = i; k < end; k++) {
                 View v = getChildAt(k);
-                v.layout(x, y, x + v.getMeasuredWidth(), y + v.getMeasuredHeight());
+                int left = dev.peanuts.ui.Rtl.left(this, x, v.getMeasuredWidth());
+                v.layout(left, y, left + v.getMeasuredWidth(), y + v.getMeasuredHeight());
                 x += v.getMeasuredWidth() + gap;
                 row = Math.max(row, v.getMeasuredHeight());
             }

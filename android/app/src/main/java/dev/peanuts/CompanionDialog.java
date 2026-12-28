@@ -25,6 +25,7 @@ final class CompanionDialog extends Dialog {
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         setContentView(page.create());
+        dev.peanuts.ui.Rtl.window(getWindow(), false);
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);   // CompanionPage sets both for the second screen, where the game keeps the focus (ALT_FOCUSABLE_IM alone would keep the keyboard off this window)
         getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;   // as the game's window
         dev.nxnative.android.Compat.edgeToEdge(getWindow());

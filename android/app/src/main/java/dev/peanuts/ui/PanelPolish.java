@@ -138,8 +138,7 @@ public final class PanelPolish {
         if (room) {
             p.setClipToPadding(false);
             LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) g.getLayoutParams();
-            lp.leftMargin -= in;
-            lp.rightMargin -= in;
+            Rtl.widen(lp, in);
             lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
             g.setLayoutParams(lp);
         }
@@ -151,7 +150,7 @@ public final class PanelPolish {
             b.setButtonDrawable(radioMark(dp, room ? in : 0));   // not the theme's animated mark: inside a wrapper its check animation stops before the dot
             b.setMinHeight(Math.round(40 * dp));   // the row's height, which the theme's taller mark gave it
             if (room) {
-                b.setPadding(b.getPaddingLeft(), b.getPaddingTop(), b.getPaddingRight() + in, b.getPaddingBottom());
+                b.setPaddingRelative(b.getPaddingStart(), b.getPaddingTop(), b.getPaddingEnd() + in, b.getPaddingBottom());
                 ViewGroup.LayoutParams blp = b.getLayoutParams();
                 if (blp != null) { blp.width = ViewGroup.LayoutParams.MATCH_PARENT; b.setLayoutParams(blp); }
             }
@@ -213,10 +212,9 @@ public final class PanelPolish {
         INSET.add(v);
         p.setClipToPadding(false);
         LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) v.getLayoutParams();
-        lp.leftMargin -= in;
-        lp.rightMargin -= in;
+        Rtl.widen(lp, in);
         v.setLayoutParams(lp);
-        v.setPadding(v.getPaddingLeft() + in, v.getPaddingTop(), v.getPaddingRight() + in, v.getPaddingBottom());
+        v.setPaddingRelative(v.getPaddingStart() + in, v.getPaddingTop(), v.getPaddingEnd() + in, v.getPaddingBottom());
     }
 
     private static android.graphics.drawable.Drawable toggle(float dp, boolean on) {

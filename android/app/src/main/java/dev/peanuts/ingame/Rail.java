@@ -61,7 +61,7 @@ public final class Rail {
         box = new FrameLayout(c) {
             // Right from the rail goes into the rows beside it (the first one in sight), not to the header's Back (the nearer one by the default search)
             @Override public View focusSearch(View focused, int direction) {
-                if (direction == View.FOCUS_RIGHT) { View r = firstRow(); if (r != null) return r; }
+                if (dev.peanuts.ui.Rtl.focus(this, direction) == View.FOCUS_RIGHT) { View r = firstRow(); if (r != null) return r; }
                 return super.focusSearch(focused, direction);
             }
         };
@@ -98,7 +98,7 @@ public final class Rail {
             // Left from the rows comes back to the selected tab on the rail (on the bottom screen's Game: to Game), not to the header's Back above them
             // (the nearer one by the default search)
             @Override public View focusSearch(View focused, int direction) {
-                if (direction == View.FOCUS_LEFT && focused != null && !inside(focused, head)) {
+                if (dev.peanuts.ui.Rtl.focus(this, direction) == View.FOCUS_LEFT && focused != null && !inside(focused, head)) {
                     if (onGame && gameItem != null) return gameItem;
                     if (selected >= 0 && selected < items.size()) return items.get(selected);
                 }
@@ -128,7 +128,7 @@ public final class Rail {
         title.setTextColor(Look.TEXT);
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         title.setSingleLine(true);
-        title.setPadding(Look.dp(c, 12), 0, 0, 0);
+        title.setPaddingRelative(Look.dp(c, 12), 0, 0, 0);
         head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         col.addView(head);
         col.addView(rows, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
@@ -210,7 +210,7 @@ public final class Rail {
         LinearLayout a = new LinearLayout(c);
         a.setOrientation(LinearLayout.HORIZONTAL);
         a.setGravity(Gravity.CENTER_VERTICAL);
-        a.setPadding(Look.dp(c, 5), Look.dp(c, 4), Look.dp(c, 14), Look.dp(c, 4));
+        a.setPaddingRelative(Look.dp(c, 5), Look.dp(c, 4), Look.dp(c, 14), Look.dp(c, 4));
         a.setBackground(Look.round(Look.ROW, Look.dp(c, 999)));
         TextView k = new TextView(c);
         k.setText(key);
@@ -230,7 +230,7 @@ public final class Rail {
         t.setTextColor(Look.TEXT);
         t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         t.setSingleLine(true);
-        t.setPadding(Look.dp(c, 8), 0, 0, 0);
+        t.setPaddingRelative(Look.dp(c, 8), 0, 0, 0);
         a.addView(t);
         a.setFocusable(false);
         a.setClickable(true);

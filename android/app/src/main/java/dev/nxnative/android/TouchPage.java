@@ -362,7 +362,7 @@ public final class TouchPage extends Activity {
         });
         box.addView(s.view);
         int p = PUi.dp(this, 8);
-        sb.setPadding(sb.getPaddingLeft() + p, sb.getPaddingTop(), sb.getPaddingRight() + p, sb.getPaddingBottom() + p);
+        sb.setPaddingRelative(sb.getPaddingStart() + p, sb.getPaddingTop(), sb.getPaddingEnd() + p, sb.getPaddingBottom() + p);
         box.addView(sb);
         return box;
     }

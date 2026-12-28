@@ -22,7 +22,7 @@ UP = APP / 'main/java/dev/nxnative/android'
 class Jvm(unittest.TestCase):
     def test_jvm(self):
         with tempfile.TemporaryDirectory(prefix='settingssearch_') as t:
-            javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t] + [str(UI / f) for f in ('SettingsSections.java', 'DeviceScreens.java', 'SettingsHelp.java', 'SettingsSearch.java')]
+            javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t] + [str(UI / f) for f in ('SettingsSections.java', 'DeviceScreens.java', 'SettingsHelp.java', 'SettingsSearch.java', 'ArabicText.java')]
                            + [str(APP / 'jvmtest/java/dev/peanuts/ui/SettingsSearchJvmTest.java')], check=True)
             r = javarun.run(['java', '-cp', t, 'dev.peanuts.ui.SettingsSearchJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -30,7 +30,7 @@ class Jvm(unittest.TestCase):
 
     def test_game_rows_jvm(self):
         with tempfile.TemporaryDirectory(prefix='gamerowsearch_') as t:
-            javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t] + [str(UI / f) for f in ('SettingsSections.java', 'DeviceScreens.java', 'SettingsHelp.java', 'SettingsSearch.java',
+            javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t] + [str(UI / f) for f in ('SettingsSections.java', 'DeviceScreens.java', 'SettingsHelp.java', 'SettingsSearch.java', 'ArabicText.java',
                             'GameAreas.java', 'GameHelp.java', 'GameRowSearch.java')] + [str(APP / 'jvmtest/java/dev/peanuts/ui/GameRowSearchJvmTest.java')], check=True)
             r = javarun.run(['java', '-cp', t, 'dev.peanuts.ui.GameRowSearchJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)

@@ -28,7 +28,7 @@ final class SeasonCard {
         TextView title = Ui.title(a, "");
         head.addView(title, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
         TextView hide = Ui.text(a, "Hide", 14, R.color.bn_accent, 600);
-        hide.setPadding(Ui.dp(a, 12), Ui.dp(a, 8), Ui.dp(a, 4), Ui.dp(a, 8));
+        hide.setPaddingRelative(Ui.dp(a, 12), Ui.dp(a, 8), Ui.dp(a, 4), Ui.dp(a, 8));
         hide.setOnClickListener(v -> { dev.peanuts.PeanutsPrefs.seasonCountdownHidden(a, year); again.run(); });
         head.addView(hide);
         card.addView(head);
@@ -46,7 +46,7 @@ final class SeasonCard {
             box.addView(digits[i]);
             box.addView(Ui.small(a, units[i]));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
-            if (i > 0) lp.leftMargin = Ui.dp(a, 10);
+            if (i > 0) lp.setMarginStart(Ui.dp(a, 10));
             clock.addView(box, lp);
         }
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);

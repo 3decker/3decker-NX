@@ -63,6 +63,7 @@ public final class CompanionScreen extends Activity {
         dev.nxnative.android.Compat.edgeToEdge(p);
         edgeToEdge(p);
         panel.setCancelable(false);
+        dev.peanuts.ui.Rtl.window(p, false);
         content(getIntent());
         w.getDecorView().post(this::showPanel);   // a sub-window needs this window's token: posted, it runs once the window is attached
     }

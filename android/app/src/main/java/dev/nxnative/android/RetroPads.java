@@ -39,7 +39,7 @@ final class RetroPads {
         Configuration c = a.getResources().getConfiguration();
         float d = a.getResources().getDisplayMetrics().density;
         int w = c.screenWidthDp, h = c.screenHeightDp, px = (int) (l.side(w, h) * d);
-        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px, px, Gravity.BOTTOM | (left ? Gravity.START : Gravity.END));
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px, px, Gravity.BOTTOM | (left ? Gravity.LEFT : Gravity.RIGHT));
         p.bottomMargin = (int) (l.bottom(w, h) * d);
         if (left) p.setMarginStart((int) (l.edge(w, h) * d)); else p.setMarginEnd((int) (l.edge(w, h) * d));
         return p;

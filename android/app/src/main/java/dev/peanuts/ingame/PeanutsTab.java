@@ -180,7 +180,7 @@ public final class PeanutsTab extends LinearLayout {
         nuts.setOrientation(HORIZONTAL);
         nuts.setGravity(Gravity.CENTER_VERTICAL);
         nuts.setBackground(Look.round(PEANUT_BG, Look.dp(a, 999)));
-        nuts.setPadding(Look.dp(a, 2), Look.dp(a, 2), Look.dp(a, 12), Look.dp(a, 2));
+        nuts.setPaddingRelative(Look.dp(a, 2), Look.dp(a, 2), Look.dp(a, 12), Look.dp(a, 2));
         nuts.addView(new dev.peanuts.ui.CrackedPeanut(a), new LinearLayout.LayoutParams(Look.dp(a, 34), Look.dp(a, 34)));
         TextView count = text(a, 14, CREAM, true);
         nuts.addView(count);
@@ -263,7 +263,7 @@ public final class PeanutsTab extends LinearLayout {
         });
         LinearLayout.LayoutParams el = new LinearLayout.LayoutParams(0, Look.dp(a, 38), 1);
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(0, Look.dp(a, 38), 1);
-        sl.leftMargin = Look.dp(a, 8);
+        sl.setMarginStart(Look.dp(a, 8));
         buttons.addView(export, el);
         buttons.addView(share, sl);
         card.addView(buttons);
@@ -366,7 +366,7 @@ public final class PeanutsTab extends LinearLayout {
         b.setBackground(d);
         b.setPadding(Look.dp(c, 7), Look.dp(c, 1), Look.dp(c, 7), Look.dp(c, 1));
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        bl.leftMargin = Look.dp(c, 8);
+        bl.setMarginStart(Look.dp(c, 8));
         bl.bottomMargin = Look.dp(c, 3);
         row.addView(b, bl);
         return row;

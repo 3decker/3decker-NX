@@ -246,7 +246,7 @@ public final class MiiEditor extends Activity {
         };
         panel.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams lp = mode == WIDE ? new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1) : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1);
-        if (mode == WIDE) lp.leftMargin = dp(14); else if (mode == UPRIGHT) lp.topMargin = dp(8);
+        if (mode == WIDE) lp.setMarginStart(dp(14)); else if (mode == UPRIGHT) lp.topMargin = dp(8);
         body.addView(panel, lp);
         tabRow = tabs();
         panel.addView(tabRow);
@@ -319,7 +319,7 @@ public final class MiiEditor extends Activity {
 
     private LinearLayout.LayoutParams square(int gapDp) {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(44), dp(44));
-        lp.leftMargin = dp(gapDp);
+        lp.setMarginStart(dp(gapDp));
         return lp;
     }
 

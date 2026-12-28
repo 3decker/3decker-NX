@@ -318,7 +318,7 @@ public final class BuildsPage {
         top.addView(cover(a, n.titleId, n.name, 60));
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(PUi.dp(a, 14), 0, 0, 0);
+        col.setPaddingRelative(PUi.dp(a, 14), 0, 0, 0);
         TextView name = PUi.text(a, n.mods ? n.name + " with mods" : n.name, 17, R.color.bn_text, 800);
         name.setMaxLines(2);
         col.addView(name);
@@ -502,7 +502,7 @@ public final class BuildsPage {
         long total = (n == null || n.left < 0 ? 0 : n.left) + Math.max(0, wait);
         List<Long> each = new ArrayList<>();
         for (BuildQueue.Item i : waiting) { long t = estimate(a, i).total; each.add(t); total += t; }
-        if (wait >= 0) head.addView(PUi.small(a, "All done at about " + android.text.format.DateFormat.getTimeFormat(a).format(new java.util.Date(System.currentTimeMillis() + total))), PUi.wrap());
+        if (wait >= 0) head.addView(PUi.small(a, "All done at about " + Lang.time(a, System.currentTimeMillis() + total)), PUi.wrap());
         card.addView(head);
         for (int k = 0; k < waiting.size(); k++) {
             BuildQueue.Item i = waiting.get(k);
@@ -514,7 +514,7 @@ public final class BuildsPage {
             r.addView(cover(a, i.titleId(), i.name(), 44));
             LinearLayout col = new LinearLayout(a);
             col.setOrientation(LinearLayout.VERTICAL);
-            col.setPadding(PUi.dp(a, 12), 0, PUi.dp(a, 8), 0);
+            col.setPaddingRelative(PUi.dp(a, 12), 0, PUi.dp(a, 8), 0);
             TextView name = PUi.text(a, i.name(), 15, R.color.bn_text, 600);
             name.setSingleLine(true);
             name.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -669,12 +669,12 @@ public final class BuildsPage {
         LinearLayout row = PUi.row(a);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setMinimumHeight(PUi.dp(a, 60));
-        row.setPadding(PUi.dp(a, 10), PUi.dp(a, 8), PUi.dp(a, 12), PUi.dp(a, 8));
+        row.setPaddingRelative(PUi.dp(a, 10), PUi.dp(a, 8), PUi.dp(a, 12), PUi.dp(a, 8));
         row.setBackground(PUi.ripple(a, PUi.round(open ? PUi.col(a, R.color.bn_tint) : Color.TRANSPARENT, PUi.dp(a, 14), 0, 0)));
         row.addView(cover(a, r.titleId, r.name(), 42));
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(PUi.dp(a, 12), 0, PUi.dp(a, 8), 0);
+        col.setPaddingRelative(PUi.dp(a, 12), 0, PUi.dp(a, 8), 0);
         TextView name = PUi.text(a, r.mods ? r.name() + " with mods" : r.name(), 15, R.color.bn_text, 600);
         name.setSingleLine(true);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -693,7 +693,7 @@ public final class BuildsPage {
         } else status.addView(PUi.text(a, line, 13, r.cancelled() ? R.color.bn_text_2 : R.color.bn_danger, 600));
         col.addView(status);
         row.addView(col, PUi.weight());
-        row.addView(PUi.small(a, android.text.format.DateFormat.getTimeFormat(a).format(new java.util.Date(r.ended))), PUi.wrap());
+        row.addView(PUi.small(a, Lang.time(a, r.ended)), PUi.wrap());
         row.setFocusable(true);
         row.setClickable(true);
         row.setContentDescription(r.name() + ", " + line);

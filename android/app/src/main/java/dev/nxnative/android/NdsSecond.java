@@ -145,6 +145,7 @@ final class NdsSecond {
             });
             v.setOnTouchListener((x, e) -> touch(e, x.getWidth(), x.getHeight()));
             setContentView(v);
+            dev.peanuts.ui.Rtl.window(getWindow(), false);
         }
     }
 }

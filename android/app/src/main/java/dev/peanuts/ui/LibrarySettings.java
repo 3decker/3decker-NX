@@ -267,7 +267,7 @@ public final class LibrarySettings {
         smoothBox.setOrientation(LinearLayout.VERTICAL);
         smoothBox.setBackground(PUi.round(PUi.col(a, dev.nxnative.android.R.color.bn_tint), PUi.dp(a, 14), 0, 0));
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        bp.leftMargin = PUi.dp(a, 52); bp.rightMargin = PUi.dp(a, 6); bp.bottomMargin = PUi.dp(a, 6);   // under the switch's title, not its tile
+        bp.setMarginStart(PUi.dp(a, 52)); bp.setMarginEnd(PUi.dp(a, 6)); bp.bottomMargin = PUi.dp(a, 6);   // under the switch's title, not its tile
         card.addView(smoothBox, bp);
         smoothPart(a, smoothBox, new PUi.Setting(a, "", "Start screen", null), dev.peanuts.smooth.SmoothItems.START_LOG);
         smoothPart(a, smoothBox, new PUi.Setting(a, "", "Preparing graphics notice", null), dev.peanuts.smooth.SmoothItems.WARM);
@@ -312,7 +312,7 @@ public final class LibrarySettings {
         r.view.setOnClickListener(v -> r.toggle.toggle());
         r.view.getChildAt(0).setVisibility(android.view.View.GONE);   // the tile: the switch above has the icon
         r.view.setMinimumHeight(PUi.dp(a, 52));
-        r.view.setPadding(PUi.dp(a, 4), PUi.dp(a, 6), PUi.dp(a, 12), PUi.dp(a, 6));
+        r.view.setPaddingRelative(PUi.dp(a, 4), PUi.dp(a, 6), PUi.dp(a, 12), PUi.dp(a, 6));
         ((android.widget.TextView) ((LinearLayout) r.view.getChildAt(1)).getChildAt(0)).setTextSize(15);
         box.addView(r.view);
     }

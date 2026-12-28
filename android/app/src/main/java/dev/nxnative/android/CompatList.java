@@ -221,13 +221,13 @@ final class CompatList {
         return m.find() ? new int[] {Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2))} : null;
     }
 
-    /** The search's form of a text: no accents, lower case */
+    /** The search's form of a text: no accents, lower case, Arabic letters in one form */
     static String fold(String s) {
-        return Normalizer.normalize(s == null ? "" : s, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
+        return dev.peanuts.ui.ArabicText.fold(Normalizer.normalize(s == null ? "" : s, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT));
     }
 
-    /** 3DECKER-NX: the words for an English text from the app's table, for Indonesian, Korean, Thai and French (GameFinder sets it): this class builds alone for the JVM tests */
+    /** 3DECKER-NX: the words for an English text from the app's table, for Indonesian, Korean, Thai, French and Arabic (GameFinder sets it): this class builds alone for the JVM tests */
     static java.util.function.UnaryOperator<String> fromTable = s -> s;
 
-    static String pick(String lang, String en, String es, String pt) { return "pt".equals(lang) ? pt : "es".equals(lang) ? es : "id".equals(lang) || "ko".equals(lang) || "th".equals(lang) || "fr".equals(lang) ? fromTable.apply(en) : en; }
+    static String pick(String lang, String en, String es, String pt) { return "pt".equals(lang) ? pt : "es".equals(lang) ? es : "id".equals(lang) || "ko".equals(lang) || "th".equals(lang) || "fr".equals(lang) || "ar".equals(lang) ? fromTable.apply(en) : en; }
 }

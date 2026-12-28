@@ -83,7 +83,7 @@ final class Overlay {
             b.setEnabled(master.isChecked());
             b.setOnCheckedChangeListener((v, on) -> Prefs.overlayItem(c, it[0], on));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp.leftMargin = indent;
+            lp.setMarginStart(indent);
             box.addView(b, lp);
             items.add(b);
         }

@@ -61,7 +61,7 @@ final class PcBar {
         }
         LinearLayout words = new LinearLayout(c);
         words.setOrientation(LinearLayout.VERTICAL);
-        words.setPadding(d != null ? PUi.dp(c, 12) : 0, 0, 0, 0);
+        words.setPaddingRelative(d != null ? PUi.dp(c, 12) : 0, 0, 0, 0);
         TextView text = PUi.body(c, "");
         text.setTag("text");
         words.addView(text);
@@ -148,7 +148,7 @@ final class PcBar {
 
     private static LinearLayout.LayoutParams offerParams(Context c, boolean gap) {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(PUi.dp(c, 168), ViewGroup.LayoutParams.WRAP_CONTENT);
-        if (gap) lp.leftMargin = PUi.dp(c, PUi.GAP);
+        if (gap) lp.setMarginStart(PUi.dp(c, PUi.GAP));
         return lp;
     }
 

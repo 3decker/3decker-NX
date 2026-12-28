@@ -1774,7 +1774,7 @@ public final class MainActivity extends Activity {
     private <V extends View> V indent(V v, int dp) {
         LinearLayout.LayoutParams lp = v.getLayoutParams() instanceof LinearLayout.LayoutParams ? (LinearLayout.LayoutParams) v.getLayoutParams()
                 : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.leftMargin = Ui.dp(this, dp);
+        lp.setMarginStart(Ui.dp(this, dp));
         v.setLayoutParams(lp);
         return v;
     }

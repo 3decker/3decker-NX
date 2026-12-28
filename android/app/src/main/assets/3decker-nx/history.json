@@ -4706,6 +4706,23 @@
    ]
   },
   {
+   "id": "2.0.3-app-arabe-204",
+   "version": "2.0.3",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app ahora está en árabe (العربية), traducida por nosotros, con las páginas de derecha a izquierda. Se ve sola en teléfonos en ese idioma y también se puede elegir en Ajustes, Idioma de la app. Los juegos y sus controles en pantalla siguen en su sitio. El historial de cambios y las páginas web siguen en inglés. Las correcciones son bienvenidas.",
+    "pt": "O app agora está em árabe (العربية), traduzido por nós, com as páginas da direita para a esquerda. Aparece sozinho em telefones nesse idioma e também pode ser escolhido em Ajustes, Idioma do app. Os jogos e os controles na tela continuam no lugar. O histórico de mudanças e as páginas web continuam em inglês. Correções são bem-vindas.",
+    "en": "The app is now in Arabic (العربية), translated by us, with its pages laid out from right to left. Automatic shows it on phones set to that language, and it can be picked in Settings, App language. The games and their on-screen controls stay where they are. The change history and the web pages stay in English. Corrections are welcome."
+   },
+   "area": "idioma"
+  },
+  {
    "id": "2.0.2-world-war-z-cierre-carga",
    "version": "2.0.2",
    "date": "2026-12-28",

@@ -97,7 +97,7 @@ public final class GameMenu extends FrameLayout {
         scrim.setContentDescription("Back to the game");
         addView(scrim, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
 
-        sheet = new LinearLayout(c);
+        sheet = dev.peanuts.ui.Rtl.panel(new LinearLayout(c));
         sheet.setOrientation(LinearLayout.VERTICAL);
         sheet.setBackgroundColor(Look.SHEET);
         sheet.setElevation(Look.dp(c, 16));
@@ -121,7 +121,7 @@ public final class GameMenu extends FrameLayout {
         head.addView(cover, new LinearLayout.LayoutParams(cs, cs));
         LinearLayout col = new LinearLayout(c);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(Look.dp(c, 12), 0, 0, 0);
+        col.setPaddingRelative(Look.dp(c, 12), 0, 0, 0);
         name = label(c, MenuSpec.TITLE_SP, Look.TEXT, Typeface.BOLD);
         name.setMaxLines(2);
         name.setEllipsize(TextUtils.TruncateAt.END);
@@ -140,7 +140,7 @@ public final class GameMenu extends FrameLayout {
         time = label(c, 13, Look.QUIET, Typeface.NORMAL);
         time.setSingleLine(true);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        tl.leftMargin = Look.dp(c, 8);
+        tl.setMarginStart(Look.dp(c, 8));
         line.addView(time, tl);
         col.addView(line);
         head.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
@@ -263,7 +263,7 @@ public final class GameMenu extends FrameLayout {
         t.setText(it.title);
         t.setSingleLine(true);
         t.setEllipsize(TextUtils.TruncateAt.END);
-        t.setPadding(Look.dp(c, MenuSpec.ICON_GAP_DP), 0, Look.dp(c, 8), 0);
+        t.setPaddingRelative(Look.dp(c, MenuSpec.ICON_GAP_DP), 0, Look.dp(c, 8), 0);
         r.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         TextView value = label(c, 13, Look.QUIET, Typeface.NORMAL);
         value.setSingleLine(true);
@@ -275,7 +275,7 @@ public final class GameMenu extends FrameLayout {
             if (cd != null) { cd = cd.mutate(); cd.setTint(Look.QUIET); ch.setImageDrawable(cd); }
             int chs = Look.dp(c, 18);
             LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(chs, chs);
-            cl.leftMargin = Look.dp(c, 4);
+            cl.setMarginStart(Look.dp(c, 4));
             r.addView(ch, cl);
         }
         r.setClickable(true);
@@ -314,7 +314,7 @@ public final class GameMenu extends FrameLayout {
         stopNow.setTextColor(Look.BAD);
         LinearLayout.LayoutParams kl = new LinearLayout.LayoutParams(0, rowPx, 1);
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(0, rowPx, 1);
-        sl.leftMargin = Look.dp(c, 8);
+        sl.setMarginStart(Look.dp(c, 8));
         b.addView(keep, kl);
         b.addView(stopNow, sl);
         ask.addView(b);

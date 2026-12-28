@@ -439,7 +439,7 @@ final class RetroPlay {
 
     private static Bitmap bitmap(RetroState.Info i) { return i.picture.length == 0 ? null : BitmapFactory.decodeByteArray(i.picture, 0, i.picture.length); }
 
-    private String when(long ms) { return Lang.date(a, ms) + ", " + android.text.format.DateFormat.getTimeFormat(a).format(new java.util.Date(ms)); }
+    private String when(long ms) { return Lang.date(a, ms) + ", " + Lang.time(a, ms); }
 
     private void save(int n, RetroState.Info there) {
         if (there != null && !there.broken && RetroState.otherGame(there, game)) {

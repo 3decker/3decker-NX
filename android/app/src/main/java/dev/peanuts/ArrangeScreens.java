@@ -58,11 +58,12 @@ public final class ArrangeScreens extends Dialog {
         root.addView(new Board(c), new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         LinearLayout bar = new LinearLayout(c);
         bar.setGravity(Gravity.CENTER_VERTICAL);
+        dev.peanuts.ui.Rtl.panel(bar);
         int pad = Look.dp(c, 10);
         bar.setPadding(pad, pad, pad, pad);
         bar.setBackground(Look.round(Look.SHEET, Look.dp(c, 20)));
         TextView hint = label(c, "Drag a box to move it, its corner to resize it", Look.QUIET, 0);
-        hint.setPadding(Look.dp(c, 8), 0, Look.dp(c, 14), 0);
+        hint.setPaddingRelative(Look.dp(c, 8), 0, Look.dp(c, 14), 0);
         bar.addView(hint);
         bar.addView(button(c, "Swap", false, v -> { l = BesideLayout.swap(l); log("swapped"); root.getChildAt(0).invalidate(); }));
         bar.addView(button(c, "Reset", false, v -> { l = BesideLayout.auto(w, h); log("reset"); root.getChildAt(0).invalidate(); }));
@@ -71,6 +72,7 @@ public final class ArrangeScreens extends Dialog {
         bp.bottomMargin = Look.dp(c, 16);
         root.addView(bar, bp);
         setContentView(root);
+        dev.peanuts.ui.Rtl.window(getWindow(), false);   // the two screens where they are
         log("open");
         dev.nxnative.android.Compat.hideBars(getWindow());   // after setContentView: the window has no decor view before
     }
@@ -108,7 +110,7 @@ public final class ArrangeScreens extends Dialog {
         t.setPadding(Look.dp(c, 18), Look.dp(c, 10), Look.dp(c, 18), Look.dp(c, 10));
         t.setOnClickListener(l);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        p.leftMargin = Look.dp(c, 8);
+        p.setMarginStart(Look.dp(c, 8));
         t.setLayoutParams(p);
         return t;
     }

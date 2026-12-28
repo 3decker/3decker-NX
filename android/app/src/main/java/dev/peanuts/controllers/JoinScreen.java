@@ -102,7 +102,7 @@ public final class JoinScreen extends FrameLayout {
         cont = pill(c, "A", "Continue", true, v -> actions.ok());
         cont.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);   // TalkBack hears when enough have joined
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        cp.leftMargin = Look.dp(c, 10);
+        cp.setMarginStart(Look.dp(c, 10));
         foot.addView(cont, cp);
         sheet.addView(foot);
     }
@@ -202,7 +202,7 @@ public final class JoinScreen extends FrameLayout {
             View l = new View(c);
             l.setBackground(Look.round(joined && on[k] ? Look.YELLOW : LIGHT_OFF, Look.dp(c, 2)));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Look.dp(c, 9), Look.dp(c, 4));
-            lp.leftMargin = Look.dp(c, 3);
+            lp.setMarginStart(Look.dp(c, 3));
             top.addView(l, lp);
         }
         card.addView(top, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -318,7 +318,7 @@ public final class JoinScreen extends FrameLayout {
         TextView b = text(c, label, 13, primary ? Look.ON_YELLOW : Look.TEXT, primary);
         b.setGravity(Gravity.CENTER_VERTICAL);
         b.setMinHeight(Look.dp(c, 40));
-        b.setPadding(Look.dp(c, glyph == null ? 16 : 8), 0, Look.dp(c, 16), 0);
+        b.setPaddingRelative(Look.dp(c, glyph == null ? 16 : 8), 0, Look.dp(c, 16), 0);
         b.setBackground(Look.round(primary ? Look.YELLOW : Look.CHIP, Look.dp(c, 999)));
         if (glyph != null) {
             b.setCompoundDrawablesRelative(glyph(c, glyph, primary), null, null, null);

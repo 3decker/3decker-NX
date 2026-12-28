@@ -3,10 +3,10 @@ package dev.nxnative.android;
 import android.widget.EditText;
 
 /**
- * 3DECKER-NX: "Which language should come next?", once for each installation (asked by the owner, 2026-12-25): the app speaks Spanish, English, Portuguese, Indonesian, Korean, Thai and French. It comes in a
+ * 3DECKER-NX: "Which language should come next?", once for each installation (asked by the owner, 2026-12-25): the app speaks Spanish, English, Portuguese, Indonesian, Korean, Thai, French and Arabic. It comes in a
  * start of its own, after the team's thank-you and the tutorial's window were seen, and waits until Home is free, as they do. Only Send sends, and the window says what: the
  * language, a random number made for this only and the app's version (POST /language, tools/reports/worker/language.js); it is not published. When it cannot be sent, a later
- * start tries again with the same number. Indonesian, Korean, Thai and French are in the app now: they are no longer offered, and someone who was asked before and may have answered one of
+ * start tries again with the same number. Indonesian, Korean, Thai, French and Arabic are in the app now: they are no longer offered, and someone who was asked before and may have answered one of
  * them (the choice was not kept) is told once, on a phone that shows signs of that language.
  */
 final class LanguageAsk {
@@ -32,7 +32,7 @@ final class LanguageAsk {
         {"other", "Another language"},
     };
     private static final int TEXT_MAX = 40;
-    private static final String SEEN = "language_asked", OWED = "language_owed", TOLD_ID = "indonesian_told", TOLD_KO = "korean_told", TOLD_TH = "thai_told", TOLD_FR = "french_told";
+    private static final String SEEN = "language_asked", OWED = "language_owed", TOLD_ID = "indonesian_told", TOLD_KO = "korean_told", TOLD_TH = "thai_told", TOLD_FR = "french_told", TOLD_AR = "arabic_told";
     private static final String URL = Feedback.SEND_URL.isEmpty() ? "" : Feedback.SEND_URL.replaceAll("/report$", "/language");
     private static final long WAIT_MS = 2500;   // after the thank-you's and the tutorial's waits
     private static final android.os.Handler MAIN = new android.os.Handler(android.os.Looper.getMainLooper());
@@ -52,7 +52,7 @@ final class LanguageAsk {
         if (BuildConfig.NX_TEST && new java.io.File(a.getExternalFilesDir(null), "language-again").delete()) Prefs.of(a).edit().remove(SEEN).commit();   // the test app only: the window once more
         send(a);
         if (FollowUp.windowShown()) return;
-        if (tellIndonesian(a) || tellKorean(a) || tellThai(a) || tellFrench(a)) return;
+        if (tellIndonesian(a) || tellKorean(a) || tellThai(a) || tellFrench(a) || tellArabic(a)) return;
         if (!due(a)) return;
         MAIN.postDelayed(waiting = () -> {
             waiting = null;
@@ -93,6 +93,15 @@ final class LanguageAsk {
                 "Plus tard", "Passer en français");
     }
 
+    /** The countries of the Arab League, by their SIM or network: a phone there is often in English or French */
+    private static final String[] ARABIC = {"ae", "bh", "dj", "dz", "eg", "iq", "jo", "km", "kw", "lb", "ly", "ma", "mr", "om", "ps", "qa", "sa", "sd", "so", "sy", "tn", "ye"};
+
+    private static boolean tellArabic(MainActivity a) {
+        return tell(a, "ar", TOLD_AR, () -> { for (String c : ARABIC) if (phoneOf(a, c, "ar")) return true; return false; }, "التطبيق متاح الآن بالعربية!",
+                "أصبح 3decker-NX متاحًا بالعربية بترجمة من فريقنا، ونرحب بتصحيحاتك. يمكنك تغيير اللغة في أي وقت من الإعدادات، لغة التطبيق.",
+                "لاحقًا", "استخدام العربية");
+    }
+
     /** Once, in the new language whatever language shows: it can be picked now. Only for those the question was already put to, and not where it shows already */
     private static boolean tell(MainActivity a, String code, String told, java.util.function.BooleanSupplier phone, String title, String message, String later, String use) {
         if (!Prefs.of(a).getBoolean(SEEN, false) || Prefs.of(a).getBoolean(told, false) || code.equals(dev.peanuts.ui.Lang.lang(a)) || !phone.getAsBoolean()) return false;
@@ -114,7 +123,7 @@ final class LanguageAsk {
     private static void show(MainActivity a) {
         FollowUp.windowIsShown();
         java.util.List<String[]> offered = new java.util.ArrayList<>();
-        for (String[] l : LANGS) if (!l[0].equals("id") && !l[0].equals("ko") && !l[0].equals("th") && !l[0].equals("fr")) offered.add(l);   // the app has these now; their rows stay in LANGS, which the server's list mirrors
+        for (String[] l : LANGS) if (!l[0].equals("id") && !l[0].equals("ko") && !l[0].equals("th") && !l[0].equals("fr") && !l[0].equals("ar")) offered.add(l);   // the app has these now; their rows stay in LANGS, which the server's list mirrors
         String[] names = new String[offered.size()];
         for (int i = 0; i < names.length; i++) { String[] l = offered.get(i); names[i] = l[0].equals("fine") || l[0].equals("other") ? t(a, l[1]) : l[1]; }
         int[] pick = {0};

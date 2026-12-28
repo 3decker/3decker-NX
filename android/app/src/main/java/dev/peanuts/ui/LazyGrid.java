@@ -114,7 +114,7 @@ final class LazyGrid implements ViewTreeObserver.OnPreDrawListener {
     /** A grid row's cell k: an equal share of the row, colGap dp after the one before */
     static LinearLayout.LayoutParams params(Context c, int k, int colGap) {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1);
-        if (k > 0) lp.leftMargin = PUi.dp(c, colGap);
+        if (k > 0) lp.setMarginStart(PUi.dp(c, colGap));
         return lp;
     }
 

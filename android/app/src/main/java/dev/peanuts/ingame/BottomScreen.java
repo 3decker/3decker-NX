@@ -47,6 +47,7 @@ public final class BottomScreen extends Presentation {
         if (content.getParent() instanceof ViewGroup) ((ViewGroup) content.getParent()).removeView(content);
         root.addView(content, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
+        dev.peanuts.ui.Rtl.window(getWindow());   // the menu alone is on it
     }
 
     /** The menu leaves the window (before it goes): the panel is reused the next time */

@@ -26,7 +26,7 @@ public final class ThaiDatesJvmTest {
             if (!"th".equals(Locale.getDefault().getLanguage()) || !l.getCountry().equals(Locale.getDefault().getCountry()))
                 throw new AssertionError(l + ": the default's language or country changed: " + Locale.getDefault());
         }
-        for (Locale l : new Locale[] {Locale.US, new Locale("ko", "KR"), Locale.forLanguageTag("ar-EG-u-nu-arab")}) {
+        for (Locale l : new Locale[] {Locale.US, new Locale("ko", "KR"), Locale.forLanguageTag("fa-IR-u-nu-arabext")}) {
             Locale.setDefault(l);
             Lang.plainDefault();
             if (Lang.plain(l) != l || !Locale.getDefault().equals(l)) throw new AssertionError("another language's locale changed: " + l);

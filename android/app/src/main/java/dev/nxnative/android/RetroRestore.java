@@ -81,6 +81,6 @@ final class RetroRestore {
     /** A copy's date and time in the app's language */
     private static String when(Context c, File backup) {
         long ms = RetroSave.time(backup);
-        return ms <= 0 ? backup.getName() : Lang.date(c, ms) + ", " + android.text.format.DateFormat.getTimeFormat(c).format(new java.util.Date(ms));
+        return ms <= 0 ? backup.getName() : Lang.date(c, ms) + ", " + Lang.time(c, ms);
     }
 }

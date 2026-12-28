@@ -40,7 +40,7 @@ public final class FirstSteps {
         head.setGravity(android.view.Gravity.CENTER_VERTICAL);
         head.addView(Ui.title(a, "First steps"), new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
         android.widget.TextView hide = Ui.text(a, "Hide", 14, R.color.bn_accent, 600);
-        hide.setPadding(Ui.dp(a, 12), Ui.dp(a, 8), Ui.dp(a, 4), Ui.dp(a, 8));
+        hide.setPaddingRelative(Ui.dp(a, 12), Ui.dp(a, 8), Ui.dp(a, 4), Ui.dp(a, 8));
         hide.setOnClickListener(v -> { Prefs.of(a).edit().putBoolean(HIDDEN, true).apply(); again.run(); });
         head.addView(hide);
         card.addView(head);

@@ -71,7 +71,7 @@ public final class PrepareCover extends FrameLayout {
             img.setClipToOutline(true);
             img.setElevation(PUi.dp(a, 6));
             LayoutParams ip = new LayoutParams(side, side);
-            ip.rightMargin = out; ip.bottomMargin = out * 2 / 3;
+            ip.setMarginEnd(out); ip.bottomMargin = out * 2 / 3;
             art.addView(img, ip);
         }
         peanut = new Peanut(a);
@@ -125,10 +125,10 @@ public final class PrepareCover extends FrameLayout {
         actions.addView(play[0], PUi.wrap());
         View shut = Library.headerAction(a, R.drawable.ic_close, "Close", "Close: leave the game. Shaders prepared up to the last two minutes are kept", null, v -> { if (closed) return; closed = true; close.run(); });
         LinearLayout.LayoutParams sp = PUi.wrap();
-        sp.leftMargin = PUi.dp(a, 14);
+        sp.setMarginStart(PUi.dp(a, 14));
         actions.addView(shut, sp);
         LayoutParams ap = new LayoutParams(-2, -2, Gravity.TOP | Gravity.END);
-        ap.topMargin = PUi.dp(a, 16); ap.rightMargin = PUi.dp(a, 20);
+        ap.topMargin = PUi.dp(a, 16); ap.setMarginEnd(PUi.dp(a, 20));
         addView(actions, ap);
     }
 

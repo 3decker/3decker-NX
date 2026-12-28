@@ -76,7 +76,7 @@ final class HomeDock extends FrameLayout {
         field = new LinearLayout(c);
         field.setOrientation(LinearLayout.HORIZONTAL);
         field.setGravity(Gravity.CENTER_VERTICAL);
-        field.setPadding(PUi.dp(c, 18), PUi.dp(c, 4), PUi.dp(c, 6), PUi.dp(c, 4));
+        field.setPaddingRelative(PUi.dp(c, 18), PUi.dp(c, 4), PUi.dp(c, 6), PUi.dp(c, 4));
         field.setBackground(ThemeParts.surface(c, ThemeParts.Part.FIELD, PUi.col(c, R.color.bn_card), PUi.dp(c, 28), PUi.col(c, R.color.bn_banana), PUi.dp(c, 2)));
         field.setElevation(PUi.dp(c, 6));
         ImageView glass = new ImageView(c);
@@ -91,7 +91,7 @@ final class HomeDock extends FrameLayout {
         edit.setTextColor(PUi.col(c, R.color.bn_text));
         edit.setHintTextColor(PUi.col(c, R.color.bn_text_2));
         edit.setImeOptions(EditorInfo.IME_ACTION_SEARCH | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
-        edit.setPadding(PUi.dp(c, 12), 0, PUi.dp(c, 8), 0);
+        edit.setPaddingRelative(PUi.dp(c, 12), 0, PUi.dp(c, 8), 0);
         LinearLayout.LayoutParams ep = new LinearLayout.LayoutParams(0, PUi.dp(c, 52), 1);
         field.addView(edit, ep);
         ImageView x = new ImageView(c);   // the x: empties the field, and closes it when it is empty
@@ -200,8 +200,8 @@ final class HomeDock extends FrameLayout {
         Context c = getContext();
         pinned = new FrameLayout(c);
         pinned.setBackgroundColor((PUi.col(c, R.color.bn_bg) & 0x00FFFFFF) | 0xF2000000);
-        int side = watched != null ? watched.getPaddingLeft() : PUi.dp(c, 20);
-        pinned.setPadding(side - PUi.dp(c, 4), 0, side, PUi.dp(c, 2));
+        int side = watched != null ? watched.getPaddingStart() : PUi.dp(c, 20);
+        pinned.setPaddingRelative(side - PUi.dp(c, 4), 0, side, PUi.dp(c, 2));
         pinned.setElevation(PUi.dp(c, 3));
         pinned.addView(copy, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP);
@@ -363,13 +363,13 @@ final class HomeDock extends FrameLayout {
             s.setSingleLine(true);
             s.setEllipsize(TextUtils.TruncateAt.END);
             LinearLayout.LayoutParams sl = narrow ? new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1) : PUi.wrap();
-            if (!narrow) sl.leftMargin = PUi.dp(c, 12);
+            if (!narrow) sl.setMarginStart(PUi.dp(c, 12));
             rest.addView(s, sl);
         }
         if (keys != null) {
             TextView k = PUi.text(c, keys, 14, R.color.bn_accent, 700);
             k.setSingleLine(true);
-            LinearLayout.LayoutParams kl = PUi.wrap(); kl.leftMargin = PUi.dp(c, 16);
+            LinearLayout.LayoutParams kl = PUi.wrap(); kl.setMarginStart(PUi.dp(c, 16));
             rest.addView(k, kl);
         }
     }

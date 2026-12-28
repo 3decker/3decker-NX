@@ -178,7 +178,7 @@ final class AmiiboCard extends FrameLayout {
         p.setGravity(Gravity.CENTER_VERTICAL);
         p.setBackground(Look.round(yellow ? Look.YELLOW : Look.ROW, Look.dp(a, 19)));
         p.setMinimumHeight(Look.dp(a, 38));
-        p.setPadding(Look.dp(a, keys ? 6 : 16), 0, Look.dp(a, 16), 0);
+        p.setPaddingRelative(Look.dp(a, keys ? 6 : 16), 0, Look.dp(a, 16), 0);
         if (keys) {
             TextView k = text(key, 13, yellow ? Look.YELLOW : Look.TEXT, true);
             k.setGravity(Gravity.CENTER);

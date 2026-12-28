@@ -42,14 +42,14 @@ public final class SectionUi {
     static LinearLayout buttons(Context c) {
         LinearLayout buttons = new LinearLayout(c);
         buttons.setOrientation(LinearLayout.HORIZONTAL);
-        buttons.setPadding(dp(10), 0, dp(12), dp(8));
+        buttons.setPaddingRelative(dp(10), 0, dp(12), dp(8));
         return buttons;
     }
 
     static void add(LinearLayout row, View b, boolean enabled) {
         b.setEnabled(enabled);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
-        p.rightMargin = dp(8);
+        p.setMarginEnd(dp(8));
         row.addView(b, p);
     }
 
@@ -63,7 +63,7 @@ public final class SectionUi {
             t.setLetterSpacing(0.08f);
             t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
             t.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.SANS_SERIF, 700, false));
-            t.setPadding(dp(4), 0, 0, 0);
+            t.setPaddingRelative(dp(4), 0, 0, 0);
             return t;
         }
     }
@@ -86,7 +86,7 @@ public final class SectionUi {
             LinearLayout row = new LinearLayout(c);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(dp(10), dp(8), dp(12), dp(8));
+            row.setPaddingRelative(dp(10), dp(8), dp(12), dp(8));
             row.setMinimumHeight(dp(60));
             row.setOnClickListener(l);
             TextView tile = new TextView(c);
@@ -96,7 +96,7 @@ public final class SectionUi {
             row.addView(tile, new LinearLayout.LayoutParams(dp(40), dp(40)));
             LinearLayout col = new LinearLayout(c);
             col.setOrientation(LinearLayout.VERTICAL);
-            col.setPadding(dp(14), 0, dp(8), 0);
+            col.setPaddingRelative(dp(14), 0, dp(8), 0);
             TextView t = new TextView(c);
             t.setText(title);
             t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);

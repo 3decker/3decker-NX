@@ -70,7 +70,7 @@ public final class PictureActivity extends Activity {
                 : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         barHolder.setOnApplyWindowInsetsListener((v, ins) -> {   // the page draws edge to edge: the bar keeps clear of the system bars, as Bottom's half did
             android.graphics.Insets bars = dev.nxnative.android.Compat.barsCutout(ins);
-            v.setPadding(wide ? 0 : bars.left, wide ? bars.top : 0, bars.right, bars.bottom);
+            v.setPaddingRelative(wide ? 0 : dev.peanuts.ui.Rtl.start(v, bars), wide ? bars.top : 0, dev.peanuts.ui.Rtl.end(v, bars), bars.bottom);
             return ins;
         });
         FrameLayout inline = new FrameLayout(this);   // Bottom's place on one screen, kept empty: the bar is on the page
@@ -221,7 +221,7 @@ public final class PictureActivity extends Activity {
             s.setClickable(true);
             s.setOnClickListener(Feel.row(v -> { pick = pick.withBackground(kk); recolor(); markBar(); bottom.refresh(); }));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, PUi.dp(this, 36), 1);
-            if (k > 0) lp.leftMargin = PUi.dp(this, 6);
+            if (k > 0) lp.setMarginStart(PUi.dp(this, 6));
             row.addView(s, lp);
             swatches.add(s);
         }
@@ -236,14 +236,14 @@ public final class PictureActivity extends Activity {
             buttons.setOrientation(LinearLayout.HORIZONTAL);
             buttons.addView(edit, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
             LinearLayout.LayoutParams ulp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.4f);
-            ulp.leftMargin = PUi.dp(this, 8);
+            ulp.setMarginStart(PUi.dp(this, 8));
             buttons.addView(use, ulp);
             PUi.add(card, buttons, 12);
         }
         markBar();
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, wide ? ViewGroup.LayoutParams.MATCH_PARENT : ViewGroup.LayoutParams.WRAP_CONTENT);
         int m = PUi.dp(this, 12);
-        if (wide) lp.setMargins(0, m, m, m); else lp.setMargins(m, 0, m, m);
+        if (wide) dev.peanuts.ui.Rtl.margins(lp, 0, m, m, m); else lp.setMargins(m, 0, m, m);
         card.setLayoutParams(lp);
         return card;
     }

@@ -323,6 +323,7 @@ public final class PlayersTab extends LinearLayout {
                 .setPositiveButton(LocalText.JOIN_BUTTON, (x, w) -> typed(in.getText().toString()))
                 .setNegativeButton("Cancel", null)
                 .create();
+        dev.peanuts.ui.Rtl.window(d.getWindow());
         in.setOnEditorActionListener((v, action, e) -> {
             if (action != EditorInfo.IME_ACTION_GO) return false;
             d.dismiss();
@@ -428,7 +429,7 @@ public final class PlayersTab extends LinearLayout {
         TextView hint = text(c, LocalText.CODE_FOR, 12, Look.TAN, false);
         hint.setGravity(Gravity.END);
         LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
-        hl.leftMargin = Look.dp(c, 12);
+        hl.setMarginStart(Look.dp(c, 12));
         card.addView(hint, hl);
         StringBuilder spelled = new StringBuilder("Room code");
         for (char ch : code.toCharArray()) spelled.append(' ').append(ch);   // read out one character at a time
@@ -491,7 +492,7 @@ public final class PlayersTab extends LinearLayout {
         LinearLayout r = new LinearLayout(c);
         r.setOrientation(HORIZONTAL);
         r.setGravity(Gravity.CENTER_VERTICAL);
-        r.setPadding(Look.dp(c, 10), Look.dp(c, 6), Look.dp(c, 8), Look.dp(c, 6));
+        r.setPaddingRelative(Look.dp(c, 10), Look.dp(c, 6), Look.dp(c, 8), Look.dp(c, 6));
         r.setMinimumHeight(Look.dp(c, 50));
         r.setBackground(Look.round(Look.ROW, Look.dp(c, 12)));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -507,7 +508,7 @@ public final class PlayersTab extends LinearLayout {
         }
         LinearLayout col = new LinearLayout(c);
         col.setOrientation(VERTICAL);
-        col.setPadding(Look.dp(c, initial != null ? 12 : 4), 0, Look.dp(c, 8), 0);
+        col.setPaddingRelative(Look.dp(c, initial != null ? 12 : 4), 0, Look.dp(c, 8), 0);
         TextView n = text(c, title, 15, quiet ? Look.QUIET : Look.TEXT, true);
         n.setSingleLine(true);
         n.setEllipsize(TextUtils.TruncateAt.END);
@@ -547,7 +548,7 @@ public final class PlayersTab extends LinearLayout {
         LinearLayout b = new LinearLayout(c) {
             // Left from Remove goes to Cancel beside it: Rail sends Left from the rows back to the tab on the rail
             @Override public View focusSearch(View focused, int direction) {
-                return direction == FOCUS_LEFT && focused == getChildAt(1) ? getChildAt(0) : super.focusSearch(focused, direction);
+                return dev.peanuts.ui.Rtl.focus(this, direction) == FOCUS_LEFT && focused == getChildAt(1) ? getChildAt(0) : super.focusSearch(focused, direction);
             }
         };
         b.setOrientation(HORIZONTAL);
@@ -556,7 +557,7 @@ public final class PlayersTab extends LinearLayout {
         cancel.setTag("cancel");
         remove.setTag("remove");
         LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(0, Look.dp(c, 40), 1);
-        rl.leftMargin = Look.dp(c, 8);
+        rl.setMarginStart(Look.dp(c, 8));
         b.addView(cancel, new LinearLayout.LayoutParams(0, Look.dp(c, 40), 1));
         b.addView(remove, rl);
         q.addView(b);

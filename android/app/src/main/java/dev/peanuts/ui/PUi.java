@@ -178,7 +178,7 @@ public final class PUi {
         SettingsSections.stamp(t, s);   // 3DECKER-NX: the heading's key (SettingsPage)
         t.setAllCaps(true);
         t.setLetterSpacing(0.08f);
-        t.setPadding(dp(c, 4), 0, 0, 0);
+        t.setPaddingRelative(dp(c, 4), 0, 0, 0);
         t.setAccessibilityHeading(true);
         return t;
     }
@@ -261,7 +261,7 @@ public final class PUi {
     public static TextView warnChip(Activity a, CharSequence s, CharSequence title, CharSequence message) {
         TextView t = text(a, "!  " + s, 12, R.color.bn_text, 600);
         t.setBackground(ThemeParts.pressable(a, ThemeParts.Part.PILL, col(a, R.color.bn_warn_tint), dp(a, 999), 0, 0));
-        t.setPadding(dp(a, 10), dp(a, 5), dp(a, 12), dp(a, 5));
+        t.setPaddingRelative(dp(a, 10), dp(a, 5), dp(a, 12), dp(a, 5));
         t.setSingleLine(true);
         t.setEllipsize(TextUtils.TruncateAt.END);
         t.setContentDescription(s + ": tap for details");
@@ -409,12 +409,12 @@ public final class PUi {
         t.setAccessibilityHeading(true);
         int pad = dp(c, leading != null ? 14 : 4);
         if (subtitle == null) {
-            t.setPadding(pad, 0, dp(c, 8), 0);
+            t.setPaddingRelative(pad, 0, dp(c, 8), 0);
             h.addView(t, weight());
         } else {
             LinearLayout col = new LinearLayout(c);
             col.setOrientation(LinearLayout.VERTICAL);
-            col.setPadding(pad, 0, dp(c, 8), 0);
+            col.setPaddingRelative(pad, 0, dp(c, 8), 0);
             col.addView(t);
             TextView s = text(c, subtitle, 11, R.color.bn_accent, 600);
             s.setSingleLine(true);
@@ -506,7 +506,7 @@ public final class PUi {
             label.setSingleLine(true);
             label.setIncludeFontPadding(false);
             LinearLayout.LayoutParams lp = wrap();
-            lp.leftMargin = dp(c, 10);
+            lp.setMarginStart(dp(c, 10));
             addView(label, lp);
             setIcon(drawable);
             setContentDescription(s);
@@ -549,7 +549,7 @@ public final class PUi {
         r.addView(a, weight());
         if (b != null) {
             LinearLayout.LayoutParams lp = weight();
-            lp.leftMargin = dp(c, 10);
+            lp.setMarginStart(dp(c, 10));
             r.addView(b, lp);
         }
         return r;
@@ -587,7 +587,7 @@ public final class PUi {
 
         public Setting(Context c, String emoji, String title, View.OnClickListener l) {
             view = row(c);
-            view.setPadding(dp(c, 10), dp(c, 8), dp(c, 12), dp(c, 8));
+            view.setPaddingRelative(dp(c, 10), dp(c, 8), dp(c, 12), dp(c, 8));
             view.setMinimumHeight(dp(c, 60));
             view.setBackground(ThemeParts.pressable(c, ThemeParts.Part.ROW, Color.TRANSPARENT, dp(c, 14), 0, 0));
             view.setOnClickListener(l);
@@ -599,7 +599,7 @@ public final class PUi {
             view.addView(tile, new LinearLayout.LayoutParams(dp(c, 40), dp(c, 40)));
             LinearLayout col = new LinearLayout(c);
             col.setOrientation(LinearLayout.VERTICAL);
-            col.setPadding(dp(c, 14), 0, dp(c, 8), 0);
+            col.setPaddingRelative(dp(c, 14), 0, dp(c, 8), 0);
             TextView t = text(c, title, 16, R.color.bn_text, 600);
             SettingsSections.stamp(t, title);   // 3DECKER-NX: Settings places the row by these words, not the translated text
             t.setSingleLine(true);

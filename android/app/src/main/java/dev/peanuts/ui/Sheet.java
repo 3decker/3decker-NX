@@ -265,8 +265,8 @@ public class Sheet extends AlertDialog.Builder {
         public <V extends View> V row(V v) {
             boolean list = lastRow != null && getChildCount() > 0 && getChildAt(getChildCount() - 1) == lastRow;
             LinearLayout.LayoutParams lp = params(v);
-            lp.leftMargin = -v.getPaddingLeft();
-            lp.rightMargin = -v.getPaddingRight();
+            lp.setMarginStart(-v.getPaddingStart());
+            lp.setMarginEnd(-v.getPaddingEnd());
             lastRow = v;
             return add(v, list ? 0 : GROUP);
         }
@@ -335,8 +335,8 @@ public class Sheet extends AlertDialog.Builder {
             });
             // the track's ends on the text's edges: the thumb's room, which the bar keeps as padding, goes outside them
             LinearLayout.LayoutParams lp = PUi.fill();
-            lp.leftMargin = -bar.getPaddingLeft();
-            lp.rightMargin = -bar.getPaddingRight();
+            lp.setMarginStart(-bar.getPaddingStart());
+            lp.setMarginEnd(-bar.getPaddingEnd());
             lp.topMargin = label == null ? 0 : dp(c, LABEL);
             addView(bar, lp);
             if (left != null || right != null) {

@@ -185,7 +185,7 @@ public final class StartCover extends FrameLayout implements Choreographer.Frame
             img.setClipToOutline(true);
             img.setElevation(PUi.dp(act, ELEVATION_DP));
             LayoutParams ip = new LayoutParams(side, side);
-            ip.rightMargin = out; ip.bottomMargin = out * 2 / 3;
+            ip.setMarginEnd(out); ip.bottomMargin = out * 2 / 3;
             art.addView(img, ip);
         } else img = null;
         peanut = new Shell(act);

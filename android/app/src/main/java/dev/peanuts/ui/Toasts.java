@@ -77,6 +77,7 @@ public final class Toasts {
         t.setPadding(PUi.dp(a, 20), PUi.dp(a, 13), PUi.dp(a, 20), PUi.dp(a, 13));
         t.setMaxWidth(PUi.dp(a, 520));
         d.setContentView(t);
+        Rtl.window(w);
         boolean blur = blurs(a);
         float r = ThemeParts.radius(a, ThemeParts.Part.CARD, PUi.dp(a, 22));
         // the window's own background: its outline's corners are the blur's (DecorView reads them), so the blurred screen ends at the note's edge

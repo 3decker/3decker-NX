@@ -110,7 +110,7 @@ public final class Ui {
         dev.peanuts.ui.SettingsSections.stamp(t, s);   // 3DECKER-NX: the heading's key (SettingsPage)
         t.setAllCaps(true);
         t.setLetterSpacing(0.08f);
-        t.setPadding(dp(c, 4), 0, 0, 0);
+        t.setPaddingRelative(dp(c, 4), 0, 0, 0);
         t.setAccessibilityHeading(true);
         return t;
     }
@@ -193,7 +193,7 @@ public final class Ui {
     static TextView warnChip(Activity a, CharSequence s, CharSequence title, CharSequence message) {
         TextView t = text(a, "!  " + s, 12, R.color.bn_text, 600);
         t.setBackground(ThemeParts.pressable(a, ThemeParts.Part.PILL, col(a, R.color.bn_warn_tint), dp(a, 999), 0, 0));
-        t.setPadding(dp(a, 10), dp(a, 5), dp(a, 12), dp(a, 5));
+        t.setPaddingRelative(dp(a, 10), dp(a, 5), dp(a, 12), dp(a, 5));
         t.setSingleLine(true);
         t.setEllipsize(TextUtils.TruncateAt.END);
         t.setContentDescription(s + ": tap for details");
@@ -344,12 +344,12 @@ public final class Ui {
         t.setAccessibilityHeading(true);
         int pad = dp(c, leading != null ? 14 : 4);
         if (subtitle == null) {
-            t.setPadding(pad, 0, dp(c, 8), 0);
+            t.setPaddingRelative(pad, 0, dp(c, 8), 0);
             h.addView(t, weight());
         } else {
             LinearLayout col = new LinearLayout(c);
             col.setOrientation(LinearLayout.VERTICAL);
-            col.setPadding(pad, 0, dp(c, 8), 0);
+            col.setPaddingRelative(pad, 0, dp(c, 8), 0);
             col.addView(t);
             TextView s = text(c, subtitle, 11, R.color.bn_accent, 600);
             s.setMaxLines(3);   // the build tag and its commit wrap rather than end in an ellipsis
@@ -383,7 +383,7 @@ public final class Ui {
     static TextView pill(TextView t) {
         Context c = t.getContext();
         t.setBackground(ThemeParts.surface(c, ThemeParts.Part.PILL, col(c, R.color.bn_tint), dp(c, 999), col(c, R.color.bn_card_stroke), dp(c, 1)));
-        t.setPadding(dp(c, 10), dp(c, 4), dp(c, 12), dp(c, 4));
+        t.setPaddingRelative(dp(c, 10), dp(c, 4), dp(c, 12), dp(c, 4));
         return t;
     }
 
@@ -471,7 +471,7 @@ public final class Ui {
             label.setSingleLine(true);
             label.setIncludeFontPadding(false);
             LinearLayout.LayoutParams lp = wrap();
-            lp.leftMargin = dp(c, 10);
+            lp.setMarginStart(dp(c, 10));
             addView(label, lp);
             setIcon(drawable);
             setContentDescription(s);
@@ -514,7 +514,7 @@ public final class Ui {
         r.addView(a, weight());
         if (b != null) {
             LinearLayout.LayoutParams lp = weight();
-            lp.leftMargin = dp(c, 10);
+            lp.setMarginStart(dp(c, 10));
             r.addView(b, lp);
         }
         return r;
@@ -570,7 +570,7 @@ public final class Ui {
             view.addView(tile, new LinearLayout.LayoutParams(dp(c, 36), dp(c, 36)));
             LinearLayout col = new LinearLayout(c);
             col.setOrientation(LinearLayout.VERTICAL);
-            col.setPadding(dp(c, 12), 0, dp(c, 8), 0);
+            col.setPaddingRelative(dp(c, 12), 0, dp(c, 8), 0);
             this.title = text(c, title, 15, R.color.bn_text, 600);
             dev.peanuts.ui.SettingsSections.stamp(this.title, title);   // 3DECKER-NX: Settings places the row by these words, not the translated text
             this.title.setMaxLines(3);   // one line at the normal font scale (titles are kept short); a large font scale wraps it rather than cut it
@@ -766,7 +766,7 @@ public final class Ui {
         t.setEllipsize(TextUtils.TruncateAt.END);
         t.setGravity(Gravity.CENTER_VERTICAL);
         t.setMinHeight(dp(c, 46));
-        t.setPadding(dp(c, 14), 0, dp(c, 12), 0);
+        t.setPaddingRelative(dp(c, 14), 0, dp(c, 12), 0);
         t.setBackground(ThemeParts.pressable(c, ThemeParts.Part.ROW, selected ? col(c, R.color.bn_tint) : Color.TRANSPARENT, dp(c, 12), 0, 0));
         t.setClickable(true);
         t.setFocusable(true);
@@ -782,7 +782,7 @@ public final class Ui {
         t.setSingleLine(true);
         t.setEllipsize(TextUtils.TruncateAt.END);
         t.setBackground(ThemeParts.surface(c, ThemeParts.Part.PILL, col(c, R.color.bn_tint), dp(c, 999), col(c, R.color.bn_card_stroke), dp(c, 1)));
-        t.setPadding(dp(c, 10), dp(c, 5), dp(c, 12), dp(c, 5));
+        t.setPaddingRelative(dp(c, 10), dp(c, 5), dp(c, 12), dp(c, 5));
         statusChip(t, s);
         return t;
     }

@@ -84,7 +84,7 @@ public final class ModCatalogUi {
                 pair.setBaselineAligned(false);
             }
             LinearLayout.LayoutParams lp = PUi.weight();
-            if (i % 2 == 1) lp.leftMargin = PUi.dp(a, 12);
+            if (i % 2 == 1) lp.setMarginStart(PUi.dp(a, 12));
             pair.addView(c, lp);
         }
     }
@@ -98,7 +98,7 @@ public final class ModCatalogUi {
         LinearLayout top = PUi.add(card, PUi.row(a), 0);
         top.addView(PUi.tile(a, e.name, 56));
         LinearLayout col = column(a);
-        col.setPadding(PUi.dp(a, 14), 0, PUi.dp(a, 10), 0);
+        col.setPaddingRelative(PUi.dp(a, 14), 0, PUi.dp(a, 10), 0);
         col.addView(PUi.text(a, e.name, 16, R.color.bn_text, 700));
         PUi.add(col, PUi.small(a, byLine(e)), 2);
         PUi.add(col, chips(a, g, e), 8, PUi.wrap());
@@ -114,7 +114,7 @@ public final class ModCatalogUi {
         LinearLayout top = PUi.add(card, PUi.row(a), 0);
         top.addView(PUi.tile(a, e.name, 72));
         LinearLayout col = column(a);
-        col.setPadding(PUi.dp(a, 16), 0, 0, 0);
+        col.setPaddingRelative(PUi.dp(a, 16), 0, 0, 0);
         TextView t = PUi.text(a, e.name, 22, R.color.bn_text, 800);
         col.addView(t);
         PUi.add(col, PUi.small(a, byLine(e)), 2);
@@ -166,7 +166,7 @@ public final class ModCatalogUi {
         }
         if (installed(g.modsDir, e)) {
             LinearLayout.LayoutParams lp = PUi.wrap();
-            lp.leftMargin = PUi.dp(a, 6);
+            lp.setMarginStart(PUi.dp(a, 6));
             r.addView(PUi.chip(a, "Installed"), lp);
         }
         return r;

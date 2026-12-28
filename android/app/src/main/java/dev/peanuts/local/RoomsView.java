@@ -157,7 +157,7 @@ public final class RoomsView {
             looking.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             more.addView(looking, new LinearLayout.LayoutParams(PUi.dp(a, 18), PUi.dp(a, 18)));
             lookingText = PUi.small(a, LocalText.LOOKING);
-            lookingText.setPadding(PUi.dp(a, 10), 0, 0, 0);
+            lookingText.setPaddingRelative(PUi.dp(a, 10), 0, 0, 0);
             lookingText.setVisibility(View.GONE);   // "more" only once a room shows
             more.addView(lookingText, PUi.wrap());
             more.setContentDescription(LocalText.LOOKING);
@@ -261,7 +261,7 @@ public final class RoomsView {
             r.addView(tile);
             LinearLayout col = new LinearLayout(a);
             col.setOrientation(LinearLayout.VERTICAL);
-            col.setPadding(PUi.dp(a, 12), 0, PUi.dp(a, 8), 0);
+            col.setPaddingRelative(PUi.dp(a, 12), 0, PUi.dp(a, 8), 0);
             TextView t = PUi.text(a, title, 15.5f, R.color.bn_text, 700);
             t.setSingleLine(true);
             t.setEllipsize(TextUtils.TruncateAt.END);

@@ -250,7 +250,7 @@ public final class WhoPlaysActivity extends Activity {
         card.addView(cover);
         LinearLayout text = new LinearLayout(c);
         text.setOrientation(LinearLayout.VERTICAL);
-        text.setPadding(PUi.dp(c, 12), 0, 0, 0);
+        text.setPaddingRelative(PUi.dp(c, 12), 0, 0, 0);
         TextView n = PUi.text(c, name != null ? name : "", 20, R.color.bn_text, 800);
         n.setMaxLines(2);
         text.addView(n);
@@ -279,7 +279,7 @@ public final class WhoPlaysActivity extends Activity {
         card.addView(UserFace.box(c, u.name, UserPictures.of(getFilesDir(), u.uid, users.indexOf(u)), 96, 16, false));
         LinearLayout text = new LinearLayout(c);
         text.setOrientation(LinearLayout.VERTICAL);
-        text.setPadding(PUi.dp(c, 14), 0, 0, 0);
+        text.setPaddingRelative(PUi.dp(c, 14), 0, 0, 0);
         TextView n = PUi.text(c, u.name, 24, R.color.bn_text, 800);
         n.setSingleLine(true);
         n.setEllipsize(android.text.TextUtils.TruncateAt.END);

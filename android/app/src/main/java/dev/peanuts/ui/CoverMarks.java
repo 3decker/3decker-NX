@@ -105,7 +105,7 @@ final class CoverMarks {
         int h = PUi.dp(c, markDp);
         int pale = BuildPill.blend(PUi.col(c, R.color.bn_banana), 0xFFFFFFFF, 0.7f);
         v.setBackground(PUi.round(pale, h / 2f, PUi.col(c, R.color.bn_banana_deep), Math.max(1, PUi.dp(c, 1))));
-        v.setPadding(Math.round(h * 0.22f), 0, Math.round(h * (place > 0 ? 0.34f : 0.22f)), 0);
+        v.setPaddingRelative(Math.round(h * 0.22f), 0, Math.round(h * (place > 0 ? 0.34f : 0.22f)), 0);
         v.setMinimumWidth(h);
         v.setElevation(PUi.dp(c, 1.5f));
         v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -117,7 +117,7 @@ final class CoverMarks {
             TextView t = PUi.text(c, "#" + place, markDp * 0.5f, R.color.bn_on_banana, 800);
             t.setIncludeFontPadding(false);
             LinearLayout.LayoutParams lp = PUi.wrap();
-            lp.leftMargin = Math.round(h * 0.08f);
+            lp.setMarginStart(Math.round(h * 0.08f));
             v.addView(t, lp);
         }
         v.setLayoutParams(new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, h));
@@ -139,7 +139,7 @@ final class CoverMarks {
     // ---- The building pill ----
 
     /**
-     * The mark of a build that runs: the round yellow mark grown to the left into a pill (its right edge stays where the mark was), the heavy hammer at the
+     * The mark of a build that runs: the round yellow mark grown to the left (to the right in a page from the right, where the marks are at the left) into a pill (its right edge stays where the mark was), the heavy hammer at the
      * left (Hammer), the percent at the right, a deeper yellow filling it from the left. Upstream's own Prepare, which says no percent, shows the hammer alone.
      * On a letter tile (edged) an edge in the letter's colour keeps the pill apart from the tile's own yellow.
      * grow() plays the growth when the build starts while the cover shows (220 ms), finish() the way back to the green check when it ends well (180 ms).
@@ -230,17 +230,18 @@ final class CoverMarks {
 
         @Override protected void onDraw(Canvas c) {
             int w = getWidth();
+            boolean rtl = Rtl.on(this);
             r.set(0, 0, w, h);
             clip.reset();
             clip.addRoundRect(r, h / 2f, h / 2f, Path.Direction.CW);
             int save = c.save();
             c.clipPath(clip);
             c.drawColor(blend(banana, leaf, done));
-            if (percent > 0 && done == 0) { fill.setColor(deep); c.drawRect(0, 0, w * percent / 100f, h, fill); }
+            if (percent > 0 && done == 0) { fill.setColor(deep); float to = w * percent / 100f; c.drawRect(rtl ? w - to : 0, 0, rtl ? w : to, h, fill); }
             float hs = h * 0.67f, padL = h * 0.17f;
             int a = Math.round(255 * grow);
             if (a > 0) {
-                int top = Math.round((h - hs) / 2f), left = Math.round(padL);
+                int top = Math.round((h - hs) / 2f), left = Math.round(rtl ? w - padL - hs : padL);
                 hammer.setBounds(left, top, left + Math.round(hs), top + Math.round(hs));
                 hammer.setAlpha(a);
                 hammer.draw(c);
@@ -248,12 +249,12 @@ final class CoverMarks {
                     text.setAlpha(a);
                     Paint.FontMetrics fm = text.getFontMetrics();
                     String s = percent + " %";
-                    c.drawText(s, w - h * 0.34f - text.measureText(s), h / 2f - (fm.ascent + fm.descent) / 2f, text);
+                    c.drawText(s, rtl ? h * 0.34f : w - h * 0.34f - text.measureText(s), h / 2f - (fm.ascent + fm.descent) / 2f, text);
                 }
             }
             Drawable mark = done > 0.5f ? check : tool;
             if (mark != null && grow < 1f) {
-                int s = Math.round(h * 0.6f), x = w - h + (h - s) / 2, y = (h - s) / 2;
+                int s = Math.round(h * 0.6f), x = (rtl ? 0 : w - h) + (h - s) / 2, y = (h - s) / 2;
                 mark.setBounds(x, y, x + s, y + s);
                 mark.setAlpha(Math.round(255 * (1f - grow)));
                 mark.draw(c);

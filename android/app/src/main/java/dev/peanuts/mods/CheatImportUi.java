@@ -445,7 +445,7 @@ public final class CheatImportUi {
             Icons.tile(tile, line[0]);
             LinearLayout col = new LinearLayout(a);
             col.setOrientation(LinearLayout.VERTICAL);
-            col.setPadding(PUi.dp(a, 12), PUi.dp(a, 1), 0, 0);
+            col.setPaddingRelative(PUi.dp(a, 12), PUi.dp(a, 1), 0, 0);
             col.addView(PUi.text(a, line[1], 15, R.color.bn_text, 600));
             TextView sub = PUi.small(a, line[2]);
             sub.setLineSpacing(0, 1.1f);

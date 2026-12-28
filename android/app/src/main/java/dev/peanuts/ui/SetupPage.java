@@ -301,7 +301,7 @@ final class SetupPage {
         if (old != null) { old.animate().cancel(); root.removeView(old); }
         if (dir != 0 && Motion.on() && ValueAnimator.areAnimatorsEnabled()) {
             fresh.setAlpha(0f);
-            if (wide) fresh.setTranslationX(PUi.dp(a, 18) * dir); else fresh.setTranslationY(PUi.dp(a, 12));
+            if (wide) fresh.setTranslationX(PUi.dp(a, 18) * dir * Rtl.sign(a)); else fresh.setTranslationY(PUi.dp(a, 12));
             fresh.animate().alpha(1f).translationX(0f).translationY(0f).setStartDelay(wide ? 0 : 60).setDuration(220).setInterpolator(new DecelerateInterpolator()).start();
         }
     }
@@ -797,7 +797,7 @@ final class SetupPage {
         LinearLayout c = PUi.row(a);
         c.setGravity(Gravity.CENTER_VERTICAL);
         c.setMinimumHeight(PUi.dp(a, kind == Chip.DONE ? 44 : 40));
-        c.setPadding(PUi.dp(a, 12), PUi.dp(a, 6), PUi.dp(a, 16), PUi.dp(a, 6));
+        c.setPaddingRelative(PUi.dp(a, 12), PUi.dp(a, 6), PUi.dp(a, 16), PUi.dp(a, 6));
         int fill, ink;
         switch (kind) {
             case ADD: fill = PUi.col(a, R.color.bn_tint); ink = PUi.col(a, R.color.bn_accent); break;
@@ -859,7 +859,7 @@ final class SetupPage {
         LinearLayout c = PUi.row(a);
         c.setGravity(Gravity.CENTER_VERTICAL);
         c.setMinimumHeight(PUi.dp(a, 36));
-        c.setPadding(PUi.dp(a, 6), 0, PUi.dp(a, 10), 0);
+        c.setPaddingRelative(PUi.dp(a, 6), 0, PUi.dp(a, 10), 0);
         c.setBackground(PUi.ripple(a, PUi.round(Color.TRANSPARENT, PUi.dp(a, 12), 0, 0)));
         ImageView ic = new ImageView(a);
         Drawable d = Icons.get(a, icon, Icons.Ink.NORMAL);
@@ -967,7 +967,8 @@ final class SetupPage {
                 View v = getChildAt(i);
                 if (v.getVisibility() == GONE) continue;
                 if (x > 0 && x + v.getMeasuredWidth() > max) { x = 0; y += line + gap; line = 0; }
-                v.layout(x, y, x + v.getMeasuredWidth(), y + v.getMeasuredHeight());
+                int left = Rtl.left(this, x, v.getMeasuredWidth());
+                v.layout(left, y, left + v.getMeasuredWidth(), y + v.getMeasuredHeight());
                 x += v.getMeasuredWidth() + gap;
                 line = Math.max(line, v.getMeasuredHeight());
             }

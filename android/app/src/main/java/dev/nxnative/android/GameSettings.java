@@ -390,14 +390,14 @@ public final class GameSettings {
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         t.setAccessibilityHeading(true);
         if (wide) {
-            t.setPadding(Ui.dp(a, 14), 0, Ui.dp(a, 8), 0);
+            t.setPaddingRelative(Ui.dp(a, 14), 0, Ui.dp(a, 8), 0);
             h.addView(t, Ui.weight());
         } else h.addView(Ui.spacer(a));
         if (play) {
             android.widget.Button b = Ui.button(a, "Play", Ui.Kind.PRIMARY, dev.peanuts.ui.Feel.launch(v -> a.launch(g)));   // PEANUTS: Play is the heavy word, and Home fades out over the game
             b.setCompoundDrawablesRelativeWithIntrinsicBounds(Ui.icon(a, R.drawable.ic_play, R.color.bn_on_banana), null, null, null);
             b.setCompoundDrawablePadding(Ui.dp(a, 4));
-            b.setPadding(Ui.dp(a, 14), 0, Ui.dp(a, 18), 0);
+            b.setPaddingRelative(Ui.dp(a, 14), 0, Ui.dp(a, 18), 0);
             h.addView(b, Ui.wrap());
         }
         out.addView(h);
@@ -407,7 +407,7 @@ public final class GameSettings {
         }
         // the dump's version and publisher ("1.2.1 · Nintendo": a .nup's meta block, a folder's control data), under the name once read
         TextView meta = Ui.small(a, "");
-        meta.setPadding(Ui.dp(a, wide ? 62 : 4), 0, Ui.dp(a, 4), 0);
+        meta.setPaddingRelative(Ui.dp(a, wide ? 62 : 4), 0, Ui.dp(a, 4), 0);
         meta.setVisibility(View.GONE);
         Ui.add(out, meta, 2);
         GameMeta.loadControl(new File(g.gameDir), Edition.control(a, g), m -> { String l = m.line(); if (l != null) { meta.setText(l); meta.setVisibility(View.VISIBLE); } });
@@ -429,7 +429,7 @@ public final class GameSettings {
             head.setBackground(Ui.ripple(a, Ui.round(android.graphics.Color.TRANSPARENT, Ui.dp(a, 12), 0, 0)));
             head.addView(Ui.section(a, s.label), Ui.weight());
             TextView act = Ui.text(a, "", 13, R.color.bn_accent, 700);
-            act.setPadding(Ui.dp(a, 8), 0, Ui.dp(a, 4), 0);
+            act.setPaddingRelative(Ui.dp(a, 8), 0, Ui.dp(a, 4), 0);
             head.addView(act);
             ImageView ch = new ImageView(a);
             ch.setImageDrawable(Ui.icon(a, R.drawable.ic_chevron, R.color.bn_accent));
@@ -444,7 +444,7 @@ public final class GameSettings {
                 s.rows.setVisibility(advancedOpen ? View.VISIBLE : View.GONE);
                 sum.setText(advancedOpen ? s.info : s.info + " " + String.join(", ", s.titles) + ".");
                 act.setText(advancedOpen ? "Hide" : dev.peanuts.ui.Lang.pick(a, "Show " + s.titles.size(), "Mostrar " + s.titles.size(), "Mostrar " + s.titles.size()));
-                ch.setRotation(advancedOpen ? -90 : 90);
+                dev.peanuts.ui.Rtl.turn(ch, advancedOpen ? -90 : 90);
                 head.setContentDescription(advancedOpen ? "Hide Advanced" : "Show Advanced, " + s.titles.size() + " settings");
             };
             head.setOnClickListener(v -> { advancedOpen = !advancedOpen; show.run(); });

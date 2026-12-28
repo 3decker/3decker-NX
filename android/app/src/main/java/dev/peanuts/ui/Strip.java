@@ -36,7 +36,8 @@ public final class Strip {
         p.setIndeterminate(indeterminate);
         Drawable fill = ThemeParts.surface(c, ThemeParts.Part.PROGRESS, PUi.col(c, R.color.bn_banana_deep), PUi.dp(c, 3), 0, 0);   // a theme's parts: a lit bead of glass
         boolean winter = Themes.WINTER.equals(Themes.current(c));   // Winter's bar is a candy cane
-        LayerDrawable ld = new LayerDrawable(new Drawable[] {ThemeParts.surface(c, ThemeParts.Part.PILL, track, PUi.dp(c, 3), 0, 0), winter ? Winter.cane(c) : new ClipDrawable(fill, Gravity.START, ClipDrawable.HORIZONTAL)});
+        // the fill from the left in every language: in a page from the right, ProgressBar draws the whole bar mirrored itself
+        LayerDrawable ld = new LayerDrawable(new Drawable[] {ThemeParts.surface(c, ThemeParts.Part.PILL, track, PUi.dp(c, 3), 0, 0), winter ? Winter.cane(c) : new ClipDrawable(fill, Gravity.LEFT, ClipDrawable.HORIZONTAL)});
         ld.setId(0, android.R.id.background);
         ld.setId(1, android.R.id.progress);
         p.setProgressDrawable(ld);

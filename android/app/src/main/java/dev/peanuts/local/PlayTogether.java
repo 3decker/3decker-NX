@@ -92,7 +92,7 @@ public final class PlayTogether {
         cover(a, cover, titleId);
         head.addView(cover);
         LinearLayout words = LocalPage.column(a);
-        words.setPadding(PUi.dp(a, 14), 0, 0, 0);
+        words.setPaddingRelative(PUi.dp(a, 14), 0, 0, 0);
         TextView title = PUi.text(a, LocalText.PLAY_TOGETHER, 19, R.color.bn_text, 700);
         title.setAccessibilityHeading(true);
         words.addView(title);
@@ -208,7 +208,7 @@ public final class PlayTogether {
         r.setGravity(Gravity.TOP);
         r.addView(LocalPage.disc(c, null, 20), new LinearLayout.LayoutParams(PUi.dp(c, 20), PUi.dp(c, 20)));
         TextView t = PUi.small(c, s);
-        t.setPadding(PUi.dp(c, 8), 0, 0, 0);
+        t.setPaddingRelative(PUi.dp(c, 8), 0, 0, 0);
         r.addView(t, PUi.weight());
         return r;
     }
@@ -494,7 +494,7 @@ public final class PlayTogether {
         i.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         r.addView(i, new LinearLayout.LayoutParams(PUi.dp(a, 44), PUi.dp(a, 44)));
         LinearLayout col = LocalPage.column(a);
-        col.setPadding(PUi.dp(a, 14), 0, PUi.dp(a, 8), 0);
+        col.setPaddingRelative(PUi.dp(a, 14), 0, PUi.dp(a, 8), 0);
         TextView t = PUi.text(a, title, 16, R.color.bn_text, 700);
         t.setSingleLine(true);
         t.setEllipsize(TextUtils.TruncateAt.END);

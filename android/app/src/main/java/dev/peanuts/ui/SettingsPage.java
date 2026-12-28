@@ -232,7 +232,7 @@ public final class SettingsPage {
         h.addView(PUi.back(a, v -> back(a)));
         TextView title = PUi.title(a, "Settings");
         title.setAccessibilityHeading(true);
-        title.setPadding(PUi.dp(a, 14), 0, PUi.dp(a, 8), 0);
+        title.setPaddingRelative(PUi.dp(a, 14), 0, PUi.dp(a, 8), 0);
         h.addView(title, PUi.weight());
         col.addView(h);
         PUi.add(col, searchField(a), 8);
@@ -269,7 +269,7 @@ public final class SettingsPage {
         ic.setImageDrawable(d != null ? d : PUi.icon(a, R.drawable.ic_search, R.color.bn_text));
         f.addView(ic, new LinearLayout.LayoutParams(PUi.dp(a, 22), PUi.dp(a, 22)));
         TextView t = PUi.text(a, "Search every setting", 15, R.color.bn_text_2, 400);
-        t.setPadding(PUi.dp(a, 12), 0, 0, 0);
+        t.setPaddingRelative(PUi.dp(a, 12), 0, 0, 0);
         f.addView(t, PUi.weight());
         f.setClickable(true);
         f.setFocusable(true);
@@ -341,12 +341,12 @@ public final class SettingsPage {
         SettingsSections.Section s = SettingsSections.section("about");
         LinearLayout c = PUi.row(a);
         c.setTag(new Entry(s.key));
-        c.setPadding(PUi.dp(a, 16), PUi.dp(a, 16), PUi.dp(a, 14), PUi.dp(a, 16));
+        c.setPaddingRelative(PUi.dp(a, 16), PUi.dp(a, 16), PUi.dp(a, 14), PUi.dp(a, 16));
         c.setBackground(ThemeParts.pressable(a, ThemeParts.Part.CARD, PUi.col(a, R.color.bn_tint), PUi.dp(a, 22), PUi.col(a, R.color.bn_card_stroke), PUi.dp(a, 1)));
         c.addView(Themes.badge(a, 56));
         LinearLayout t = new LinearLayout(a);
         t.setOrientation(LinearLayout.VERTICAL);
-        t.setPadding(PUi.dp(a, 14), 0, PUi.dp(a, 8), 0);
+        t.setPaddingRelative(PUi.dp(a, 14), 0, PUi.dp(a, 8), 0);
         t.addView(PUi.text(a, "3decker-NX", 20, R.color.bn_text, 800));
         TextView line = PUi.text(a, "", 13, R.color.bn_text_2, 400);
         PUi.add(t, line, 2);
@@ -592,7 +592,7 @@ public final class SettingsPage {
         r.setMinimumHeight(PUi.dp(c, 52));
         r.setBackground(ThemeParts.pressable(c, ThemeParts.Part.ROW, Color.TRANSPARENT, PUi.dp(c, 12), 0, 0));
         LinearLayout col = (LinearLayout) r.getChildAt(1);
-        col.setPadding(PUi.dp(c, 12), 0, PUi.dp(c, 8), 0);
+        col.setPaddingRelative(PUi.dp(c, 12), 0, PUi.dp(c, 8), 0);
         ((TextView) col.getChildAt(0)).setTextSize(15);
         if (col.getChildCount() > 1 && col.getChildAt(1) instanceof TextView) ((TextView) col.getChildAt(1)).setMaxLines(8);   // its value whole, as upstream's (PUi cuts at two lines)
     }
@@ -691,7 +691,7 @@ public final class SettingsPage {
         if (!wide) h.addView(PUi.back(a, v -> { if (direct && !tablet) back(a); else toHub(); }));
         LinearLayout t = new LinearLayout(a);
         t.setOrientation(LinearLayout.VERTICAL);
-        t.setPadding(PUi.dp(a, wide ? 4 : 14), 0, PUi.dp(a, 8), 0);
+        t.setPaddingRelative(PUi.dp(a, wide ? 4 : 14), 0, PUi.dp(a, 8), 0);
         TextView title = wide ? PUi.heading(a, s.label) : PUi.text(a, s.label, 22, R.color.bn_text, 800);
         title.setAccessibilityHeading(true);
         t.addView(title);
@@ -703,7 +703,7 @@ public final class SettingsPage {
 
     private static TextView line(Activity a, String s, float sp) {
         TextView t = PUi.text(a, s, sp, R.color.bn_text_2, 400);
-        t.setPadding(PUi.dp(a, 2), PUi.dp(a, 1), 0, 0);
+        t.setPaddingRelative(PUi.dp(a, 2), PUi.dp(a, 1), 0, 0);
         return t;
     }
 
@@ -843,7 +843,7 @@ public final class SettingsPage {
         h.addView(PUi.back(a, v -> back(a)));
         TextView title = PUi.title(a, "Settings");
         title.setAccessibilityHeading(true);
-        title.setPadding(PUi.dp(a, 12), 0, 0, 0);
+        title.setPaddingRelative(PUi.dp(a, 12), 0, 0, 0);
         h.addView(title, PUi.weight());
         col.addView(h);
         LinearLayout card = PUi.listCard(a);
@@ -863,9 +863,10 @@ public final class SettingsPage {
             int w = a.getResources().getDisplayMetrics().widthPixels;
             int gutter = PUi.dp(a, a.getResources().getConfiguration().screenWidthDp < 360 ? 16 : 20);
             int edge = Math.max(gutter, (w - i.left - i.right - PUi.dp(a, PAGE_DP)) / 2);
-            v.setPadding(edge + i.left + PUi.dp(a, SIDEBAR_DP + 18), i.top + PUi.dp(a, 8), edge + i.right, i.bottom + PUi.dp(a, 24));
+            int start = edge + Rtl.start(v, i);
+            v.setPaddingRelative(start + PUi.dp(a, SIDEBAR_DP + 18), i.top + PUi.dp(a, 8), edge + Rtl.end(v, i), i.bottom + PUi.dp(a, 24));
             side.setPadding(0, i.top + PUi.dp(a, 8), 0, i.bottom + PUi.dp(a, 24));
-            if (sp.leftMargin != edge + i.left) { sp.leftMargin = edge + i.left; side.setLayoutParams(sp); }
+            if (sp.getMarginStart() != start) { sp.setMarginStart(start); side.setLayoutParams(sp); }
             if (scrim != null && scrim.getLayoutParams() != null && scrim.getLayoutParams().height != i.top) { scrim.getLayoutParams().height = i.top; scrim.requestLayout(); }
             return in;
         });
@@ -886,13 +887,14 @@ public final class SettingsPage {
 
         @Override public View focusSearch(View focused, int dir) {
             View next = super.focusSearch(focused, dir);
+            int way = Rtl.focus(this, dir);
             if (!wide || focused == null || !isIn(focused, this)) return next;
             if (dir == FOCUS_DOWN && inTabs(focused)) {
                 View d = byDefault(this);
                 if (d != null && d != focused) return d;
             }
             if (next != null && isIn(next, this)) return next;
-            if (dir == FOCUS_LEFT) {
+            if (way == FOCUS_LEFT) {
                 View e = selectedEntry();
                 return e != null ? e : next;
             }
@@ -910,8 +912,9 @@ public final class SettingsPage {
 
         @Override public View focusSearch(View focused, int dir) {
             View next = super.focusSearch(focused, dir);
+            int way = Rtl.focus(this, dir);
             if (focused == null || !isIn(focused, this)) return next;
-            if (dir == FOCUS_RIGHT && focused.getTag() instanceof Entry) {
+            if (way == FOCUS_RIGHT && focused.getTag() instanceof Entry) {
                 View t = pageTarget();
                 if (t != null) return t;
             }

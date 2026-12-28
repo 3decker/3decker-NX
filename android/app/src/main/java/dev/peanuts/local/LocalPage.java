@@ -84,7 +84,7 @@ public final class LocalPage {
             PUi.add(card, keys, 14);
             ScrollView right = scroll(a, card);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1);
-            lp.leftMargin = PUi.dp(a, 18);
+            lp.setMarginStart(PUi.dp(a, 18));
             panes.addView(right, lp);
             root.addView(panes, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         } else {
@@ -103,6 +103,7 @@ public final class LocalPage {
             return dev.nxnative.android.Compat.consumed(in);
         });
         d.setContentView(root);
+        dev.peanuts.ui.Rtl.window(d.getWindow());
         Window w = d.getWindow();
         if (w != null) {
             dev.nxnative.android.Compat.edgeToEdge(w);   // edge to edge on every Android: the insets are the page's own (as PUi.page)
@@ -273,7 +274,7 @@ public final class LocalPage {
     static LinearLayout value(Context c, CharSequence name, CharSequence value, View trailing) {
         LinearLayout r = PUi.row(c);
         r.setMinimumHeight(PUi.dp(c, 52));
-        r.setPadding(PUi.dp(c, 16), 0, PUi.dp(c, trailing == null ? 16 : 6), 0);
+        r.setPaddingRelative(PUi.dp(c, 16), 0, PUi.dp(c, trailing == null ? 16 : 6), 0);
         r.setBackground(PUi.round(PUi.col(c, R.color.bn_tint), PUi.dp(c, 18), 0, 0));
         r.addView(PUi.text(c, name, 15, R.color.bn_text, 600), PUi.weight());
         TextView v = PUi.text(c, value, 14, R.color.bn_text_2, 400);
@@ -282,7 +283,7 @@ public final class LocalPage {
         r.addView(v, PUi.wrap());
         if (trailing != null) {
             LinearLayout.LayoutParams lp = PUi.wrap();
-            lp.leftMargin = PUi.dp(c, 6);
+            lp.setMarginStart(PUi.dp(c, 6));
             r.addView(trailing, lp);
         }
         return r;
@@ -294,7 +295,7 @@ public final class LocalPage {
         r.setMinimumHeight(PUi.dp(c, 30));
         r.addView(disc(c, null, 26), new LinearLayout.LayoutParams(PUi.dp(c, 26), PUi.dp(c, 26)));
         TextView t = PUi.text(c, what, 14.5f, R.color.bn_text, 400);
-        t.setPadding(PUi.dp(c, 12), 0, PUi.dp(c, 8), 0);
+        t.setPaddingRelative(PUi.dp(c, 12), 0, PUi.dp(c, 8), 0);
         r.addView(t, PUi.weight());
         if (value != null) r.addView(PUi.text(c, value, 13, R.color.bn_text_2, 400), PUi.wrap());
         return r;
@@ -309,7 +310,7 @@ public final class LocalPage {
                 : PUi.round(PUi.col(c, R.color.bn_tint), PUi.dp(c, 18), 0, 0));
         r.addView(disc(c, String.valueOf(n), card ? 32 : 26), new LinearLayout.LayoutParams(PUi.dp(c, card ? 32 : 26), PUi.dp(c, card ? 32 : 26)));
         LinearLayout col = column(c);
-        col.setPadding(PUi.dp(c, 14), 0, 0, 0);
+        col.setPaddingRelative(PUi.dp(c, 14), 0, 0, 0);
         if (title != null) col.addView(PUi.text(c, title, 15.5f, R.color.bn_text, 700));
         TextView t = PUi.text(c, text, 13.5f, title != null ? R.color.bn_text_2 : R.color.bn_text, 400);
         if (title != null) t.setPadding(0, PUi.dp(c, 4), 0, 0);
@@ -329,7 +330,7 @@ public final class LocalPage {
         i.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         r.addView(i, new LinearLayout.LayoutParams(PUi.dp(c, 22), PUi.dp(c, 22)));
         TextView t = PUi.text(c, text, 13.5f, R.color.bn_text_2, 400);
-        t.setPadding(PUi.dp(c, 12), 0, 0, 0);
+        t.setPaddingRelative(PUi.dp(c, 12), 0, 0, 0);
         r.addView(t, PUi.weight());
         if (click != null) {
             r.setFocusable(true);

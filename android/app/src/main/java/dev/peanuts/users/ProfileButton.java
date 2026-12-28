@@ -57,7 +57,7 @@ public final class ProfileButton {
     private static void menu(Activity a, HomeBar.Item anchor, Runnable openSettings) {
         List<UsersPort.User> users = UsersPort.list(a);
         if (users.size() < 2) return;
-        LinearLayout card = PUi.card(a);
+        LinearLayout card = dev.peanuts.ui.Rtl.panel(PUi.card(a));
         card.setOrientation(LinearLayout.VERTICAL);
         int p = PUi.dp(a, 8);
         card.setPadding(p, p, p, p);
@@ -79,7 +79,8 @@ public final class ProfileButton {
         lp.setMargins(PUi.dp(a, 8), PUi.dp(a, 6), PUi.dp(a, 8), PUi.dp(a, 8));
         card.addView(change, lp);
         card.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED);
-        pop.showAsDropDown(anchor, anchor.getWidth() - width, PUi.dp(a, 6));
+        boolean fromRight = dev.peanuts.ui.Rtl.on(anchor);   // the button is at the other end of the bar there: the left edges meet, not the right ones
+        pop.showAsDropDown(anchor, fromRight ? 0 : anchor.getWidth() - width, PUi.dp(a, 6), android.view.Gravity.TOP | android.view.Gravity.LEFT);
         profile.requestFocus();
     }
 
@@ -132,7 +133,7 @@ public final class ProfileButton {
                 if (!on) switchTo(a, u, anchor, openSettings);
             }));
             LinearLayout.LayoutParams lp = PUi.wrap();
-            if (i > 0) lp.leftMargin = PUi.dp(a, 12);
+            if (i > 0) lp.setMarginStart(PUi.dp(a, 12));
             row.addView(c, lp);
             if (on) focus = c;
         }
@@ -140,6 +141,7 @@ public final class ProfileButton {
         hp.topMargin = PUi.dp(a, 16);
         card.addView(hs, hp);
         d.setContentView(card);
+        dev.peanuts.ui.Rtl.window(d.getWindow());
         if (d.getWindow() != null) {
             d.getWindow().setBackgroundDrawable(new ColorDrawable(0));
             d.getWindow().setLayout(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -192,7 +194,7 @@ public final class ProfileButton {
         }
         LinearLayout text = new LinearLayout(a);
         text.setOrientation(LinearLayout.VERTICAL);
-        text.setPadding(PUi.dp(a, 12), 0, 0, 0);
+        text.setPaddingRelative(PUi.dp(a, 12), 0, 0, 0);
         TextView t = PUi.text(a, title, pictureDp > 44 ? 18 : 15, R.color.bn_text, pictureDp > 44 ? 800 : 600);
         t.setSingleLine(true);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);

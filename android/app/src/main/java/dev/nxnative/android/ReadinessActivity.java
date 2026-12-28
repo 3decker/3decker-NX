@@ -77,7 +77,7 @@ public final class ReadinessActivity extends Activity {
         vr.addView(mark, new LinearLayout.LayoutParams(Ui.dp(this, 52), Ui.dp(this, 52)));
         LinearLayout vc = new LinearLayout(this);
         vc.setOrientation(LinearLayout.VERTICAL);
-        vc.setPadding(Ui.dp(this, 14), 0, 0, 0);
+        vc.setPaddingRelative(Ui.dp(this, 14), 0, 0, 0);
         verdict = Ui.heading(this, "Checking…");
         vc.addView(verdict);
         summary = Ui.small(this, "");
@@ -235,7 +235,7 @@ public final class ReadinessActivity extends Activity {
         boolean bad = x.status == Readiness.Status.FAIL || x.status == Readiness.Status.WARNING, open0 = bad || openInfo && x.status == Readiness.Status.INFO;
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(Ui.dp(this, 10), Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12));
+        box.setPaddingRelative(Ui.dp(this, 10), Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12));
         box.setBackground(Ui.ripple(this, Ui.round(bad ? Ui.col(this, x.status == Readiness.Status.FAIL ? R.color.bn_danger_tint : R.color.bn_warn_tint) : android.graphics.Color.TRANSPARENT,
                 Ui.dp(this, 16), 0, 0)));
         LinearLayout top = Ui.row(this);
@@ -244,17 +244,17 @@ public final class ReadinessActivity extends Activity {
         st.setGravity(android.view.Gravity.CENTER);
         top.addView(st, new LinearLayout.LayoutParams(Ui.dp(this, 24), ViewGroup.LayoutParams.WRAP_CONTENT));
         TextView t = Ui.text(this, x.title, 15, R.color.bn_text, 600);
-        t.setPadding(Ui.dp(this, 8), 0, 0, 0);
+        t.setPaddingRelative(Ui.dp(this, 8), 0, 0, 0);
         top.addView(t, Ui.weight());
         android.widget.ImageView chev = new android.widget.ImageView(this);   // turned down when closed, up when open
         chev.setImageDrawable(Ui.icon(this, R.drawable.ic_chevron, R.color.bn_text_2));
-        chev.setRotation(open0 ? -90 : 90);
+        dev.peanuts.ui.Rtl.turn(chev, open0 ? -90 : 90);
         chev.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         top.addView(chev, new LinearLayout.LayoutParams(Ui.dp(this, 20), Ui.dp(this, 20)));
         box.addView(top);
         LinearLayout more = new LinearLayout(this);
         more.setOrientation(LinearLayout.VERTICAL);
-        more.setPadding(Ui.dp(this, 32), 0, 0, 0);
+        more.setPaddingRelative(Ui.dp(this, 32), 0, 0, 0);
         TextView msg = Ui.small(this, x.message);
         msg.setTextIsSelectable(false);
         more.addView(msg);
@@ -265,7 +265,7 @@ public final class ReadinessActivity extends Activity {
         box.setOnClickListener(v -> {
             boolean open = more.getVisibility() != View.VISIBLE;
             more.setVisibility(open ? View.VISIBLE : View.GONE);
-            chev.setRotation(open ? -90 : 90);
+            dev.peanuts.ui.Rtl.turn(chev, open ? -90 : 90);
         });
         return box;
     }

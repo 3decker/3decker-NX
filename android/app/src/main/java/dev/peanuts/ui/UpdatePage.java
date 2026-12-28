@@ -212,7 +212,7 @@ public final class UpdatePage extends Activity {
             side.addView(s, sp);
             root.addView(side, new LinearLayout.LayoutParams(PUi.dp(this, 260), ViewGroup.LayoutParams.MATCH_PARENT));
             LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1);
-            rp.leftMargin = PUi.dp(this, 20);
+            rp.setMarginStart(PUi.dp(this, 20));
             root.addView(notesScroll, rp);
             headBeta = beta();   // over the notes: the buttons at the left stay in reach
             PUi.add(column, headBeta, 0);
@@ -459,7 +459,7 @@ public final class UpdatePage extends Activity {
             if (b == null) continue;
             if (n == 2) { PUi.add(state, row, 12); row = PUi.row(this); n = 0; }
             LinearLayout.LayoutParams lp = PUi.weight();
-            if (n > 0) lp.leftMargin = PUi.dp(this, 10);
+            if (n > 0) lp.setMarginStart(PUi.dp(this, 10));
             row.addView(b, lp);
             n++;
         }

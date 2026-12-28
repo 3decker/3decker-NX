@@ -131,6 +131,7 @@ public final class BottomPanel extends Presentation {
         scrim.setVisibility(dimmed ? View.VISIBLE : View.GONE);
         root.addView(scrim, fill());
         setContentView(root);
+        Rtl.window(getWindow());
         build();
     }
 
@@ -305,7 +306,7 @@ public final class BottomPanel extends Presentation {
         cardTile = PUi.tile(c, "?", coverDp);
         top.addView(cardTile);
         LinearLayout info = column(c);
-        info.setPadding(PUi.dp(c, 16), 0, 0, 0);
+        info.setPaddingRelative(PUi.dp(c, 16), 0, 0, 0);
         cardName = PUi.text(c, "", wide ? 26 : 22, R.color.bn_text, 800);
         cardName.setMaxLines(wide ? 3 : 2);
         cardName.setEllipsize(TextUtils.TruncateAt.END);
@@ -318,7 +319,7 @@ public final class BottomPanel extends Presentation {
         cardLine1Row.addView(cardBadge);
         cardLine1 = PUi.small(c, "");
         LinearLayout.LayoutParams l1 = PUi.wrap();
-        l1.leftMargin = PUi.dp(c, 8);
+        l1.setMarginStart(PUi.dp(c, 8));
         cardLine1Row.addView(cardLine1, l1);
         PUi.add(info, cardLine1Row, 8);
         cardLine2 = PUi.small(c, "");
@@ -365,7 +366,7 @@ public final class BottomPanel extends Presentation {
         box.addView(exIcon, new FrameLayout.LayoutParams(PUi.dp(c, 28), PUi.dp(c, 28), Gravity.CENTER));
         top.addView(box, new LinearLayout.LayoutParams(PUi.dp(c, 48), PUi.dp(c, 48)));
         LinearLayout info = column(c);
-        info.setPadding(PUi.dp(c, 12), 0, 0, 0);
+        info.setPaddingRelative(PUi.dp(c, 12), 0, 0, 0);
         exTitle = PUi.text(c, "", 18, R.color.bn_text, 700);
         exTitle.setMaxLines(2);
         exTitle.setEllipsize(TextUtils.TruncateAt.END);
@@ -463,6 +464,7 @@ public final class BottomPanel extends Presentation {
         crFill = new View(c);
         crFill.setBackground(ThemeParts.surface(c, ThemeParts.Part.PROGRESS, PUi.col(c, R.color.bn_banana), PUi.dp(c, 999), 0, 0));
         crFill.setPivotX(0f);
+        track.setScaleX(Rtl.sign(c));   // it fills from where the line starts
         track.addView(crFill, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         track.setClipToOutline(true);
         track.setOutlineProvider(new android.view.ViewOutlineProvider() {
@@ -489,7 +491,7 @@ public final class BottomPanel extends Presentation {
             boolean reached = m <= n;
             TextView t = PUi.text(c, AboutPage.number(m), 12, R.color.bn_text_2, 600);
             t.setGravity(Gravity.CENTER_VERTICAL);
-            t.setPadding(PUi.dp(c, reached ? 8 : 10), PUi.dp(c, 5), PUi.dp(c, 10), PUi.dp(c, 5));
+            t.setPaddingRelative(PUi.dp(c, reached ? 8 : 10), PUi.dp(c, 5), PUi.dp(c, 10), PUi.dp(c, 5));
             android.graphics.drawable.GradientDrawable bg = PUi.round(reached ? PUi.col(c, R.color.bn_tint) : android.graphics.Color.TRANSPARENT, PUi.dp(c, 999), 0, 0);
             if (!reached) bg.setStroke(PUi.dp(c, 1), PUi.col(c, R.color.bn_card_stroke), PUi.dp(c, 4), PUi.dp(c, 3));
             t.setBackground(bg);
@@ -530,7 +532,7 @@ public final class BottomPanel extends Presentation {
         buildTile = PUi.tile(c, "?", 52);
         top.addView(buildTile);
         LinearLayout info = column(c);
-        info.setPadding(PUi.dp(c, 14), 0, 0, 0);
+        info.setPaddingRelative(PUi.dp(c, 14), 0, 0, 0);
         buildName = PUi.text(c, "", 17, R.color.bn_text, 700);
         buildName.setMaxLines(2);
         buildName.setEllipsize(TextUtils.TruncateAt.END);
@@ -635,7 +637,7 @@ public final class BottomPanel extends Presentation {
             else { dy = 0; dx = k.pos > from.pos ? 1 : -1; }
         }
         float d = PUi.dp(getContext(), 18);
-        float ox = dx * d, oy = dy * d;
+        float ox = dx * d * Rtl.sign(cardBox), oy = dy * d;
         cardBox.animate().cancel();
         cardBox.animate().alpha(0f).translationX(-ox).translationY(-oy).setDuration(Motion.SNAP).setInterpolator(Motion.IN).withLayer().withEndAction(() -> {
             BottomScreen.Card n = slidingTo;
@@ -658,7 +660,9 @@ public final class BottomPanel extends Presentation {
         boolean ready = k.kind == BottomScreen.Card.K_READY, toBuild = k.kind == BottomScreen.Card.K_BUILD;
         boolean hasComp = ready && k.companion != null;
         cardBadge.setVisibility(hasComp ? View.VISIBLE : View.GONE);
-        ((LinearLayout.LayoutParams) cardLine1.getLayoutParams()).leftMargin = hasComp ? PUi.dp(c, 8) : 0;
+        LinearLayout.LayoutParams lp1 = (LinearLayout.LayoutParams) cardLine1.getLayoutParams();
+        lp1.setMarginStart(hasComp ? PUi.dp(c, 8) : 0);
+        cardLine1.setLayoutParams(lp1);   // a start margin counts once it is set again
         String l1 = ready ? (hasComp ? "Companion " + k.companion : "") : toBuild ? k.found : "This app version does not include this game.";
         long last = Math.max(k.played, k.play == null ? 0 : k.play.last);
         boolean stats = ready && last > 0;   // the tiles say when it was last played; before any play, nothing
@@ -912,7 +916,7 @@ public final class BottomPanel extends Presentation {
             cardMark.addView(ok, new LinearLayout.LayoutParams(PUi.dp(c, 22), PUi.dp(c, 22)));
             cardState.setText(k.state);
             LinearLayout.LayoutParams lp = PUi.wrap();
-            lp.leftMargin = PUi.dp(c, 8);
+            lp.setMarginStart(PUi.dp(c, 8));
             cardMark.addView(cardState, lp);
         } else if (k.queued) {   // waits in the build queue (issue #348): the cover's quiet pill
             TextView pill = PUi.text(c, k.state, 12, R.color.bn_text_2, 700);
@@ -966,7 +970,7 @@ public final class BottomPanel extends Presentation {
             l.setGravity(Gravity.CENTER);
             PUi.add(t, l, 2);
             LinearLayout.LayoutParams lp = PUi.weight();
-            if (i > 0) lp.leftMargin = PUi.dp(c, 8);
+            if (i > 0) lp.setMarginStart(PUi.dp(c, 8));
             row.addView(t, lp);
         }
         return row;

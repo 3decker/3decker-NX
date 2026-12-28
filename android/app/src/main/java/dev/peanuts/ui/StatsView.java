@@ -396,7 +396,7 @@ public final class StatsView extends FrameLayout {
             r.setGravity(Gravity.FILL_VERTICAL);
             for (int i = 0; i < row.size(); i++) {
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1);
-                if (i > 0) lp.leftMargin = gap;
+                if (i > 0) lp.setMarginStart(gap);
                 r.addView(tiles.get(row.get(i)), lp);
             }
             if (row.size() < (simple ? 2 : 3)) r.setWeightSum(simple ? 2 : 3);   // a short last row keeps the tiles' width
@@ -427,11 +427,11 @@ public final class StatsView extends FrameLayout {
             pills.addView(infoLine, gapLeft(c, 10));
             PUi.add(info, pills, 4);
             LinearLayout.LayoutParams il = PUi.weight();
-            il.leftMargin = PUi.dp(c, 12);
+            il.setMarginStart(PUi.dp(c, 12));
             gameCard.addView(info, il);
             gameCard.addView(pauseBtn, new LinearLayout.LayoutParams(PUi.dp(c, 36), PUi.dp(c, 36)));
             LinearLayout.LayoutParams gearL = new LinearLayout.LayoutParams(PUi.dp(c, 36), PUi.dp(c, 36));
-            gearL.leftMargin = PUi.dp(c, 4);
+            gearL.setMarginStart(PUi.dp(c, 4));
             gameCard.addView(gear, gearL);
             View withGear = gameCard;
             // the tiles: 2 x 2 cards beside the frame rate's (each tile's own background made a card's)
@@ -448,11 +448,11 @@ public final class StatsView extends FrameLayout {
                     tileCol.addView(row, rl);
                 }
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1);
-                if (i % 2 > 0) lp.leftMargin = gapB;
+                if (i % 2 > 0) lp.setMarginStart(gapB);
                 row.addView(t, lp);
             }
             LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 62);
-            gl.leftMargin = gapB;
+            gl.setMarginStart(gapB);
             top.addView(tileCol, gl);
             bento.addView(withGear, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 0.5f));   // the game's card on top, a third of the page
             LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
@@ -463,7 +463,7 @@ public final class StatsView extends FrameLayout {
             LinearLayout top = PUi.row(c);
             top.addView(tile);
             LinearLayout info = column(c);
-            info.setPadding(PUi.dp(c, stacked ? 16 : 12), 0, PUi.dp(c, 6), 0);
+            info.setPaddingRelative(PUi.dp(c, stacked ? 16 : 12), 0, PUi.dp(c, 6), 0);
             info.addView(name);
             PUi.add(info, pills, stacked ? 8 : 5);
             top.addView(info, PUi.weight());
@@ -471,7 +471,7 @@ public final class StatsView extends FrameLayout {
             gl.gravity = Gravity.TOP;
             LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(PUi.dp(c, 36), PUi.dp(c, 36));
             pl.gravity = Gravity.TOP;
-            pl.rightMargin = PUi.dp(c, 4);
+            pl.setMarginEnd(PUi.dp(c, 4));
             top.addView(pauseBtn, pl);
             top.addView(gear, gl);
             card.addView(top);
@@ -497,7 +497,7 @@ public final class StatsView extends FrameLayout {
                     if (v != null) paceLine.addView(v, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
                 if (paceLine.getChildCount() > 0) PUi.add(right, paceLine, gbox != null ? 6 : 0);
                 LinearLayout.LayoutParams rp = PUi.weight();
-                rp.leftMargin = PUi.dp(c, 16);
+                rp.setMarginStart(PUi.dp(c, 16));
                 rp.height = ViewGroup.LayoutParams.MATCH_PARENT;
                 mid.addView(right, rp);
                 LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
@@ -1155,7 +1155,7 @@ public final class StatsView extends FrameLayout {
         TextView t = PUi.text(c, title, 22, R.color.bn_text, 400);
         t.setTextColor(text);
         LinearLayout.LayoutParams tl = PUi.weight();
-        tl.leftMargin = PUi.dp(c, 14);
+        tl.setMarginStart(PUi.dp(c, 14));
         head.addView(t, tl);
         return head;
     }
@@ -1180,7 +1180,7 @@ public final class StatsView extends FrameLayout {
             b.setTextColor(text2);
             PUi.add(cell, b, 2);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
-            if (i % 2 > 0) lp.leftMargin = PUi.dp(c, 16);
+            if (i % 2 > 0) lp.setMarginStart(PUi.dp(c, 16));
             row.addView(cell, lp);
         }
         sv.addView(col);
@@ -1221,8 +1221,13 @@ public final class StatsView extends FrameLayout {
         else { row = PUi.row(c); row.setTag("pair"); row.setWeightSum(2); col.addView(row, PUi.fill()); }   // weight sum 2: a last one alone keeps its half
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
         // the weights share what the margins leave: a first one holds the whole 24 dp gap (alone, it lines up with the pairs), a second takes it over
-        if (row.getChildCount() > 0) { ((LinearLayout.LayoutParams) row.getChildAt(0).getLayoutParams()).rightMargin = 0; lp.leftMargin = PUi.dp(c, 24); }
-        else lp.rightMargin = PUi.dp(c, 24);
+        if (row.getChildCount() > 0) {
+            LinearLayout.LayoutParams first = (LinearLayout.LayoutParams) row.getChildAt(0).getLayoutParams();
+            first.setMarginEnd(0);
+            row.getChildAt(0).setLayoutParams(first);
+            lp.setMarginStart(PUi.dp(c, 24));
+        }
+        else lp.setMarginEnd(PUi.dp(c, 24));
         row.addView(t, lp);
     }
 
@@ -1376,7 +1381,7 @@ public final class StatsView extends FrameLayout {
 
     private static LinearLayout.LayoutParams gapLeft(Context c, int dp) {
         LinearLayout.LayoutParams lp = PUi.wrap();
-        lp.leftMargin = PUi.dp(c, dp);
+        lp.setMarginStart(PUi.dp(c, dp));
         return lp;
     }
 
@@ -1503,6 +1508,7 @@ public final class StatsView extends FrameLayout {
 
         @Override protected void onDraw(Canvas c) {
             float w = getWidth(), h = getHeight();
+            if (Rtl.on(this)) c.scale(-1f, 1f, w / 2, h / 2);   // it fills from where the line starts
             r.set(0, 0, w, h);
             c.drawRoundRect(r, h / 2, h / 2, back);
             if (behind > share) { r.set(0, 0, w * behind, h); c.drawRoundRect(r, h / 2, h / 2, under); }

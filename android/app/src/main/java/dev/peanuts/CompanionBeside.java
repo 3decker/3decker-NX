@@ -113,7 +113,7 @@ public final class CompanionBeside {
     }
 
     private static void place(View v, int[] l, int at) {
-        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(l[at + 2], l[at + 3], Gravity.TOP | Gravity.START);
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(l[at + 2], l[at + 3], Gravity.TOP | Gravity.LEFT);
         p.leftMargin = l[at];
         p.topMargin = l[at + 1];
         v.setLayoutParams(p);

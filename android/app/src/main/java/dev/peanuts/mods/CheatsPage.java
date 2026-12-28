@@ -333,14 +333,14 @@ public final class CheatsPage {
         });
         android.widget.Button add = PUi.button(a, "Add", PUi.Kind.PRIMARY, Feel.button(v -> CheatImportUi.add(a, g.titleId)));
         android.graphics.drawable.Drawable plus = Icons.get(a, "add", Icons.Ink.ON_BANANA);
-        if (plus != null) { plus.setBounds(0, 0, PUi.dp(a, 20), PUi.dp(a, 20)); add.setCompoundDrawables(plus, null, null, null); add.setCompoundDrawablePadding(PUi.dp(a, 6)); add.setPadding(PUi.dp(a, 12), 0, PUi.dp(a, 16), 0); }
+        if (plus != null) { plus.setBounds(0, 0, PUi.dp(a, 20), PUi.dp(a, 20)); add.setCompoundDrawablesRelative(plus, null, null, null); add.setCompoundDrawablePadding(PUi.dp(a, 6)); add.setPaddingRelative(PUi.dp(a, 12), 0, PUi.dp(a, 16), 0); }
 
         LinearLayout head = PUi.row(a);
         head.setMinimumHeight(PUi.dp(a, 56));
         head.addView(PUi.back(a, v -> close()));
         LinearLayout titles = new LinearLayout(a);
         titles.setOrientation(LinearLayout.VERTICAL);
-        titles.setPadding(PUi.dp(a, 14), 0, PUi.dp(a, 8), 0);
+        titles.setPaddingRelative(PUi.dp(a, 14), 0, PUi.dp(a, 8), 0);
         TextView t = PUi.text(a, "Mods & Cheats", 22, R.color.bn_text, 800);
         t.setAccessibilityHeading(true);
         titles.addView(t);
@@ -360,7 +360,7 @@ public final class CheatsPage {
         } else if (wide) {
             head.addView(seg, new LinearLayout.LayoutParams(PUi.dp(a, 240), ViewGroup.LayoutParams.WRAP_CONTENT));
             LinearLayout.LayoutParams al = PUi.wrap();
-            al.leftMargin = PUi.dp(a, 10);
+            al.setMarginStart(PUi.dp(a, 10));
             head.addView(add, al);
             top.addView(head);
         } else {
@@ -368,7 +368,7 @@ public final class CheatsPage {
             LinearLayout bar = PUi.row(a);
             bar.addView(seg, PUi.weight());
             LinearLayout.LayoutParams al = PUi.wrap();
-            al.leftMargin = PUi.dp(a, 10);
+            al.setMarginStart(PUi.dp(a, 10));
             bar.addView(add, al);
             PUi.add(top, bar, 8);
         }
@@ -407,7 +407,7 @@ public final class CheatsPage {
         if (own) head.addView(PUi.back(a, v -> onBack(a)));
         LinearLayout titles = new LinearLayout(a);
         titles.setOrientation(LinearLayout.VERTICAL);
-        titles.setPadding(own ? PUi.dp(a, 14) : 0, 0, PUi.dp(a, 8), 0);
+        titles.setPaddingRelative(own ? PUi.dp(a, 14) : 0, 0, PUi.dp(a, 8), 0);
         TextView t = PUi.text(a, entry == null ? "Get mods" : entry, own ? 22 : 18, R.color.bn_text, 800);
         t.setAccessibilityHeading(true);
         titles.addView(t);
@@ -588,7 +588,7 @@ public final class CheatsPage {
             android.widget.ProgressBar bar = PUi.progress(a);
             bar.setIndeterminate(true);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.setMargins(PUi.dp(a, 58), 0, PUi.dp(a, 12), PUi.dp(a, 6));
+            dev.peanuts.ui.Rtl.margins(lp, PUi.dp(a, 58), 0, PUi.dp(a, 12), PUi.dp(a, 6));
             card.addView(bar, lp);
             card.addView(cardLine(a, "Made for " + m.versionOf(b.movedFrom) + ". Looking up each cheat's place in " + m.versionWords() + "."));
             return true;
@@ -632,7 +632,7 @@ public final class CheatsPage {
         String key = m.merged.key(b.id, c.key);
         boolean can = c.switchable() && key != null;
         LinearLayout row = PUi.row(a);
-        row.setPadding(PUi.dp(a, 12), PUi.dp(a, 7), PUi.dp(a, 10), PUi.dp(a, 7));
+        row.setPaddingRelative(PUi.dp(a, 12), PUi.dp(a, 7), PUi.dp(a, 10), PUi.dp(a, 7));
         row.setMinimumHeight(PUi.dp(a, 52));
         row.setBackground(PUi.ripple(a, PUi.round(android.graphics.Color.TRANSPARENT, PUi.dp(a, 12), 0, 0)));
         row.setFocusable(true);
@@ -686,8 +686,8 @@ public final class CheatsPage {
     /** A cheat's chips: its kind ("Not possible here" for one of check data that does not run here), its hold buttons, and "Moved" at a new place */
     private static void chips(Context a, LinearLayout chips, CheatSources.Block b, CheatFile.Cheat c) {
         chips.addView(chip(a, MncfWords.OWN_ONLY.equals(c.reason) ? "Its own version only" : c.reason != null ? "Not possible here" : c.kind.label, false));
-        if (c.holdLabel() != null) { LinearLayout.LayoutParams lp = PUi.wrap(); lp.leftMargin = PUi.dp(a, 6); chips.addView(chip(a, c.holdLabel(), true), lp); }
-        if (b != null && b.movedFrom != null && c.reason == null) { LinearLayout.LayoutParams lp = PUi.wrap(); lp.leftMargin = PUi.dp(a, 6); chips.addView(chip(a, "Moved", false), lp); }
+        if (c.holdLabel() != null) { LinearLayout.LayoutParams lp = PUi.wrap(); lp.setMarginStart(PUi.dp(a, 6)); chips.addView(chip(a, c.holdLabel(), true), lp); }
+        if (b != null && b.movedFrom != null && c.reason == null) { LinearLayout.LayoutParams lp = PUi.wrap(); lp.setMarginStart(PUi.dp(a, 6)); chips.addView(chip(a, "Moved", false), lp); }
     }
 
     /**
@@ -814,7 +814,7 @@ public final class CheatsPage {
         r.setMinimumHeight(PUi.dp(c, 52));
         r.setFocusable(true);
         LinearLayout col = (LinearLayout) r.getChildAt(1);
-        col.setPadding(PUi.dp(c, 12), 0, PUi.dp(c, 8), 0);
+        col.setPaddingRelative(PUi.dp(c, 12), 0, PUi.dp(c, 8), 0);
         ((TextView) col.getChildAt(0)).setTextSize(15);
         if (col.getChildCount() > 1) ((TextView) col.getChildAt(1)).setMaxLines(4);
         Icons.tile((TextView) tile, icon);   // after the size: its inset follows the tile's width
@@ -833,14 +833,14 @@ public final class CheatsPage {
 
     private static LinearLayout.LayoutParams chipLp(Context c) {
         LinearLayout.LayoutParams lp = PUi.wrap();
-        lp.leftMargin = PUi.dp(c, 6);
-        lp.rightMargin = PUi.dp(c, 4);
+        lp.setMarginStart(PUi.dp(c, 6));
+        lp.setMarginEnd(PUi.dp(c, 4));
         return lp;
     }
 
     private static TextView cardLine(Context c, CharSequence s) {
         TextView t = PUi.small(c, s);
-        t.setPadding(PUi.dp(c, 58), 0, PUi.dp(c, 12), PUi.dp(c, 8));
+        t.setPaddingRelative(PUi.dp(c, 58), 0, PUi.dp(c, 12), PUi.dp(c, 8));
         return t;
     }
 
@@ -918,14 +918,14 @@ public final class CheatsPage {
 
     private static View key(Context c, String k, String what) {
         LinearLayout l = PUi.row(c);
-        l.setPadding(0, 0, PUi.dp(c, 18), 0);
+        l.setPaddingRelative(0, 0, PUi.dp(c, 18), 0);
         TextView g = PUi.text(c, k, 12, R.color.bn_text, 700);
         g.setGravity(Gravity.CENTER);
         g.setIncludeFontPadding(false);
         g.setBackground(PUi.round(PUi.col(c, R.color.bn_tint), PUi.dp(c, 999), 0, 0));
         l.addView(g, new LinearLayout.LayoutParams(PUi.dp(c, 22), PUi.dp(c, 22)));
         TextView t = PUi.text(c, what, 14, R.color.bn_text_2, 400);
-        t.setPadding(PUi.dp(c, 6), 0, 0, 0);
+        t.setPaddingRelative(PUi.dp(c, 6), 0, 0, 0);
         l.addView(t);
         return l;
     }

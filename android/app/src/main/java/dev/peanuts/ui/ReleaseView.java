@@ -108,7 +108,7 @@ final class ReleaseView {
             for (int k = 0; k < cols; k++) {
                 CharSequence s = k < r.length ? r[k] : "";
                 TextView t = PUi.text(a, s, 14, head && i == 0 ? R.color.bn_text_2 : R.color.bn_text, head && i == 0 ? 700 : 400);
-                t.setPadding(0, gap, gap, gap);
+                t.setPaddingRelative(0, gap, gap, gap);
                 t.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 t.setOnTouchListener((v, e) -> GitHubTextStyle.tapLink((TextView) v, e));
                 line.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, share[k]));
@@ -157,12 +157,12 @@ final class ReleaseView {
     private static void folded(Activity a, LinearLayout into, GitHubText.Block b, Updates.Source pictures) {
         LinearLayout row = PUi.row(a);
         row.setMinimumHeight(PUi.dp(a, 48));
-        row.setPadding(PUi.dp(a, 14), PUi.dp(a, 8), PUi.dp(a, 12), PUi.dp(a, 8));
+        row.setPaddingRelative(PUi.dp(a, 14), PUi.dp(a, 8), PUi.dp(a, 12), PUi.dp(a, 8));
         row.setBackground(PUi.ripple(a, PUi.round(PUi.col(a, R.color.bn_tint), PUi.dp(a, 14), 0, 0)));
         row.addView(PUi.text(a, b.text, 16, R.color.bn_text, 600), PUi.weight());
         ImageView arrow = new ImageView(a);
         arrow.setImageDrawable(PUi.icon(a, R.drawable.ic_chevron, R.color.bn_accent));
-        arrow.setRotation(90);
+        Rtl.turn(arrow, 90);
         arrow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         row.addView(arrow, new LinearLayout.LayoutParams(PUi.dp(a, 22), PUi.dp(a, 22)));
         LinearLayout inside = new LinearLayout(a);
@@ -176,7 +176,7 @@ final class ReleaseView {
             boolean open = inside.getVisibility() != View.VISIBLE;
             if (open && inside.getChildCount() == 0) fill(a, inside, b.inside, pictures);
             inside.setVisibility(open ? View.VISIBLE : View.GONE);
-            arrow.setRotation(open ? -90 : 90);
+            Rtl.turn(arrow, open ? -90 : 90);
             dev.nxnative.android.Compat.stateDescription(row, open ? "Open" : "Closed");
         }));
         LinearLayout.LayoutParams lp = PUi.fill();

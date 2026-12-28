@@ -221,13 +221,14 @@ public final class HomeFront {
         strip = new ConsolesSheet.Strip(a);
         strip.step = wide + gap;
         strip.first = order.indexOf(chosen);
-        strip.stopped = i -> { int k = Math.max(0, Math.min(order.size() - 1, i)); if (order.get(k).equals(chosen)) strip.smoothScrollTo(k * strip.step, 0); else choose(order.get(k), true); };
+        strip.stopped = i -> { int k = Math.max(0, Math.min(order.size() - 1, i)); if (order.get(k).equals(chosen)) strip.smoothScrollTo(strip.x(k), 0); else choose(order.get(k), true); };
         strip.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         strip.setHorizontalScrollBarEnabled(false);
         strip.setOverScrollMode(View.OVER_SCROLL_NEVER);
         strip.setFocusable(false);
         strip.setClipToPadding(false);
         column = new LinearLayout(a);
+        column.setLayoutDirection(dev.peanuts.ui.Rtl.direction(a));   // the scroll stays from the left (Strip.x), the cards follow the language
         column.setPadding((view - wide) / 2, Ui.dp(a, 6), (view - wide) / 2, Ui.dp(a, 6));
         fillStrip(wide, gap);
         strip.addView(column);
@@ -238,8 +239,8 @@ public final class HomeFront {
     private LinearLayout.LayoutParams wideRow() {
         LinearLayout.LayoutParams lp = fill(10);
         int side = Ui.dp(a, a.getResources().getConfiguration().screenWidthDp < 360 ? 16 : 20);
-        lp.leftMargin = -side;
-        lp.rightMargin = -side;
+        lp.setMarginStart(-side);
+        lp.setMarginEnd(-side);
         return lp;
     }
 
@@ -267,12 +268,13 @@ public final class HomeFront {
         s.setPadding(p, p, p, p);
         s.setOnApplyWindowInsetsListener((v, in) -> {
             android.graphics.Insets i = Compat.barsCutout(in);
-            v.setPadding(p + i.left, p + i.top, p, p + i.bottom);
+            int cut = dev.peanuts.ui.Rtl.start(v, i);
+            v.setPaddingRelative(p + cut, p + i.top, p, p + i.bottom);
             ViewGroup.LayoutParams lp = v.getLayoutParams();
-            if (lp.width != Ui.dp(a, RAIL_DP) + i.left) {
-                lp.width = Ui.dp(a, RAIL_DP) + i.left;
+            if (lp.width != Ui.dp(a, RAIL_DP) + cut) {
+                lp.width = Ui.dp(a, RAIL_DP) + cut;
                 v.setLayoutParams(lp);
-                beside(i.left);
+                beside(cut);
             }
             return in;
         });
@@ -285,7 +287,7 @@ public final class HomeFront {
     private void beside(int cutout) {
         View page = frame.getChildAt(1);
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) page.getLayoutParams();
-        lp.leftMargin = Ui.dp(a, RAIL_DP);
+        lp.setMarginStart(Ui.dp(a, RAIL_DP));
         page.setLayoutParams(lp);
     }
 
@@ -326,7 +328,8 @@ public final class HomeFront {
         c.setClickable(true);
         c.setOnClickListener(v -> { if (!k.equals(chosen)) choose(k, true); else if (!AllGamesActivity.SWITCH.equals(k)) open(k); });
         int before = tall ? KeyEvent.KEYCODE_DPAD_LEFT : KeyEvent.KEYCODE_DPAD_UP, after = tall ? KeyEvent.KEYCODE_DPAD_RIGHT : KeyEvent.KEYCODE_DPAD_DOWN;
-        c.setOnKeyListener((v, key, e) -> {
+        c.setOnKeyListener((v, code, e) -> {
+            int key = tall ? dev.peanuts.ui.Rtl.key(v, code) : code;
             if (key != before && key != after) return false;
             int to = order.indexOf(k) + (key == after ? 1 : -1);
             boolean there = to >= 0 && to < order.size();
@@ -369,7 +372,7 @@ public final class HomeFront {
 
     /** L (-1) and R (+1) on Home */
     boolean step(int by) {
-        int to = order.indexOf(chosen) + by;
+        int to = order.indexOf(chosen) + (rail ? by : by * dev.peanuts.ui.Rtl.sign(a));   // R is the card at the right
         if (to < 0 || to >= order.size()) return true;
         View c = cards.get(chosen);
         boolean held = c != null && c.hasFocus() || !AllGamesActivity.SWITCH.equals(chosen) && grid.hasFocus() || AllGamesActivity.SWITCH.equals(chosen) && switchGames.hasFocus();
@@ -394,7 +397,7 @@ public final class HomeFront {
     private void show(boolean glide) {
         boolean own = AllGamesActivity.SWITCH.equals(chosen);
         View c = cards.get(chosen);
-        if (strip != null && strip.first < 0) { int x = order.indexOf(chosen) * strip.step; if (glide && moves()) strip.smoothScrollTo(x, 0); else strip.scrollTo(x, 0); }
+        if (strip != null && strip.first < 0) { int x = strip.x(order.indexOf(chosen)); if (glide && moves()) strip.smoothScrollTo(x, 0); else strip.scrollTo(x, 0); }
         if (rail && c != null) c.post(() -> c.requestRectangleOnScreen(new android.graphics.Rect(0, -Ui.dp(a, 60), c.getWidth(), c.getHeight() + Ui.dp(a, 60)), !glide));   // with the console before and after in sight
         title.setText(label(chosen));
         count(chosen);
@@ -547,7 +550,7 @@ public final class HomeFront {
             badge.setPadding(Ui.dp(a, 7), Ui.dp(a, 2), Ui.dp(a, 7), Ui.dp(a, 2));
             badge.setBackground(Ui.round((Ui.col(a, R.color.bn_bg) & 0x00FFFFFF) | 0xDD000000, Ui.dp(a, 999), 0, 0));
             FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START);
-            bl.setMargins(Ui.dp(a, 6), Ui.dp(a, 6), 0, 0);
+            dev.peanuts.ui.Rtl.margins(bl, Ui.dp(a, 6), Ui.dp(a, 6), 0, 0);
             box.addView(badge, bl);
         }
         v.addView(box, fill(0));
@@ -663,7 +666,7 @@ public final class HomeFront {
             order = now;
             if (left) { chosen = first(); more = 0; Prefs.of(a).edit().putString(LAST, chosen).apply(); }
             if (rail) fillRail();
-            else { fillStrip(Ui.dp(a, 128), Ui.dp(a, 10)); if (strip.first < 0) strip.scrollTo(order.indexOf(chosen) * strip.step, 0); else strip.first = order.indexOf(chosen); }
+            else { fillStrip(Ui.dp(a, 128), Ui.dp(a, 10)); if (strip.first < 0) strip.scrollTo(strip.x(order.indexOf(chosen)), 0); else strip.first = order.indexOf(chosen); }
             if (focus) cards.get(chosen).requestFocus();
         } else for (String k : order) count(k);
         if (left) show(false);   // draws its games too
