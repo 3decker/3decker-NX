@@ -1,0 +1,7 @@
+format	1
+# 3DECKER-NX: Xenoblade Chronicles 2: Torna (0100C9F009F7A000) 2.0.1 (v262144), main 55987ab2fd92b7ed0f8d838973b7eb45. The engine race of Definitive Edition's patches.tsv: Monolith's
+# Region::create wrapper makes its memory regions without their lock, then queues several loads into one region at once. On the Switch the four loader threads share one core at one
+# priority; here they run side by side and break the region's free lists. The place in this main is the one nxnative's search gives (engine_patches.py, MIT, seedds with Ricardo Sousa,
+# commit 9215a6dd); the word there is checked before it is written. Its 60 fps code is not taken.
+cut	55987ab2fd92b7ed0f8d838973b7eb45	0x6e8eec	63000012	23008052	Region::create: isThreadSafe always 1 (and w3,w3,#1 becomes mov w3,#1)
+binding	what=Monolith memory regions keep their lock	now=build	goal=engine	purpose=race	why=regions are made without a lock and filled by four loader threads, which share one core on the Switch and run side by side here	checked=the place in 2.0.1's main by nxnative's search; not run in this app

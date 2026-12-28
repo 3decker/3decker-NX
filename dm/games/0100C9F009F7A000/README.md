@@ -8,6 +8,8 @@
 > - `patches.py` left out: its 60 fps code is not taken; the game keeps the console's frame rate.
 > - `fps_target` left out: nothing is taken from the profile's 60 fps code, and without it the row has no use.
 
+> **3DECKER-NX, 2026-12-28:** one fix of `patches.py` is in now, as [`patches.tsv`](patches.tsv): the engine's memory regions get their lock (`main+0x6e8eec` of 2.0.1 only), as in [Definitive Edition](../0100FF500E34A000/README.md). Without it the game can close at random about two seconds after starting. Not run on a phone here yet.
+
 The standalone Switch release was tested at update 2.0.1 (`v262144`). It uses Monolith's engine and NVN. Its Nintendo SDK 3.5.0 `sdk` and `subsdk0` movie modules are byte-for-byte identical to the ones in Xenoblade Chronicles 2 2.1.0. [Xenoblade Chronicles 2 notes](../0100E95004038000/README.md)
 
 ## What it needs
