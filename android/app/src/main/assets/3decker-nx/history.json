@@ -4401,6 +4401,28 @@
    ]
   },
   {
+   "id": "2.0.3-sakuna-sonido-cierre",
+   "version": "2.0.3",
+   "date": "-",
+   "games": [
+    "0100B1400E8FE000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El juego ya no debería cerrarse en una pantalla de carga al empezar un sonido. En prueba.",
+    "pt": "O jogo não deve mais fechar em uma tela de carregamento quando um som começa. Em teste.",
+    "en": "The game should no longer close on a loading screen when a sound starts. Being tested."
+   },
+   "area": "juego",
+   "reports": [
+    3617
+   ]
+  },
+  {
    "id": "2.0.3-minecraft-dungeons-2-parpadeo-mali",
    "version": "2.0.3",
    "date": "-",

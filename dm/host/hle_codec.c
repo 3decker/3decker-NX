@@ -19,7 +19,36 @@ HLE_FORCE("_ZN2nn5codec19HardwareOpusDecoderC1Ei", "hwopus service; replaced by 
 // game's HardwareOpusDecoderType does not matter; the game's work buffer is sized by GetOpusDecoderWorkBufferSize and handed to the software decoder as is.
 #define SOFT_OPUS_STATE 0x200   // bytes for the software OpusDecoderType (larger than the SDK's)
 static void *opus_fn(const char *name) { void *f = guest_sym(name); if (!f) die("sdk lacks %s", name); return f; }
-static void *opus_soft(const void *hw) { void *s = objmap_get(hw); if (!s) die("Opus decoder %p was not initialized by the host", hw); return s; }
+// 3DECKER-NX begin: a decoder initialized through the C++ class and then handed to the C functions (Sakuna: Of Rice and Ruin, report #3617). The constructor hook makes the object the
+// sdk's software OpusDecoder, whose OpusDecoderType sits at +0x08 behind the vtable pointer, so its Initialize leaves an initialized software decoder in the game's own memory and nothing
+// in objmap; the game then calls DecodeOpusInterleavedWithHardware(this + 0x08). The s2 host has the same case (Just Dance 2022) and knows it by the vtable pointer at hw - 8. A game's own
+// class over HardwareOpusDecoder has another vtable there, so the OpusDecoderType itself also counts, as the report's crash shows it at the decoder: the work buffer at +0 and +8, its
+// size at +0x10 (0xbfb4), 48000 at +0x18, 2 at +0x1c. Asked only where the host stopped the game before; reads go through the kernel (plat_mem_read), so none faults
+#define OPUS_VTBL "_ZTVN2nn5codec11OpusDecoderE"
+#define OPUS_MS_VTBL "_ZTVN2nn5codec22OpusMultiStreamDecoderE"
+static _Atomic int g_opus_in_place;   // a decoder was used in place: only then does Finalize look for one (every other game's Finalize is as it was)
+static int opus_class_member(const void *hw, const char *vtbl_sym) {
+    if ((uintptr_t)hw < 0x1000) return 0;
+    uint64_t got = 0; const char *vtbl = guest_sym(vtbl_sym);
+    return vtbl && !plat_mem_read((uint64_t)(uintptr_t)hw - 8, &got, sizeof got) && got == (uint64_t)(uintptr_t)vtbl + 0x10;
+}
+static int opus_type_ready(const void *hw) {   // an OpusDecoderType the sdk's InitializeOpusDecoder filled
+    struct { uint64_t work0, work8, size; int32_t rate, ch; } t; uint8_t b;
+    if ((uintptr_t)hw < 0x1000 || plat_mem_read((uint64_t)(uintptr_t)hw, &t, sizeof t) || t.work0 < 0x1000 || t.work0 != t.work8 || (t.ch != 1 && t.ch != 2)) return 0;
+    if (t.rate != 48000 && t.rate != 24000 && t.rate != 16000 && t.rate != 12000 && t.rate != 8000) return 0;
+    size_t (*need)(int, int) = opus_fn("_ZN2nn5codec28GetOpusDecoderWorkBufferSizeEii");
+    return t.size >= need(t.rate, t.ch) && !plat_mem_read(t.work0, &b, 1) && !plat_mem_read(t.work0 + t.size - 1, &b, 1);
+}
+static int opus_in_place(const void *hw, int ms) { return opus_class_member(hw, ms ? OPUS_MS_VTBL : OPUS_VTBL) || (!ms && opus_type_ready(hw)); }
+static void *opus_soft_for(const void *hw, int ms) {
+    void *s = objmap_get(hw); if (s) return s;
+    if (!opus_in_place(hw, ms)) die("Opus decoder %p was not initialized by the host", hw);
+    if (!atomic_exchange(&g_opus_in_place, 1)) LOG("codec: Opus decoder %p was initialized through its C++ class: its software decoder is used in place", hw);
+    return (void *)hw;
+}
+static void *opus_soft(const void *hw) { return opus_soft_for(hw, 0); }
+static void *opus_soft_ms(const void *hw) { return opus_soft_for(hw, 1); }
+// 3DECKER-NX end
 // PEANUTS begin: the game's own libopus instead of the sdk's. The sdk's libopus (fixed point, functions named nncodecLibopus_*) keeps its tables under libopus's plain
 // names (eMeans, tf_select_table, silk_*) with default visibility, and the loader binds a name to the first module that defines it: in Hogwarts Legacy that is main's own
 // libopus 1.1-beta (floating point), so the sdk's decoder read main's float eMeans as bytes and decoded every Opus stream 15-20 dB low with three of four CELT bands nearly
@@ -75,6 +104,7 @@ HLE_FORCE("_ZN2nn5codec27FinalizeHardwareOpusDecoderEPNS0_23HardwareOpusDecoderT
     if (popus_of(hw)) { popus *p = objmap_del(hw); dm_lend_cfree(p->st); dm_lend_cfree(p); return; }   // PEANUTS
     void (*f)(void *) = opus_fn("_ZN2nn5codec19FinalizeOpusDecoderEPNS0_15OpusDecoderTypeE");
     void *s = objmap_del(hw); if (s) { f(s); dm_lend_cfree(s); }
+    else if (atomic_load(&g_opus_in_place) && opus_in_place(hw, 0)) f(hw);   // 3DECKER-NX: the game's own object, not freed
 }
 HLE_FORCE_BIG("_ZN2nn5codec32GetHardwareOpusDecoderSampleRateEPKNS0_23HardwareOpusDecoderTypeE", "hwopus service; software OpusDecoder", int, h_codec_HwOpusRate, const void *hw) {   // PEANUTS(upstream-candidate): on the big host stack (logging; The Witcher 3 calls it from a thread with a 4 KB stack)
     { popus *p = popus_of(hw); if (p) return p->rate; if (popus_on()) return 0; }   // PEANUTS: 0 for a decoder whose initialization failed
@@ -145,26 +175,27 @@ HLE_FORCE("_ZN2nn5codec40InitializeHardwareOpusMultiStreamDecoderEPNS0_34Hardwar
 HLE_FORCE("_ZN2nn5codec38FinalizeHardwareOpusMultiStreamDecoderEPNS0_34HardwareOpusMultiStreamDecoderTypeE", "hwopus service; software OpusMultiStreamDecoder", void, h_codec_HwOpusMsFini, void *hw) {
     void (*f)(void *) = opus_fn("_ZN2nn5codec30FinalizeOpusMultiStreamDecoderEPNS0_26OpusMultiStreamDecoderTypeE");
     void *s = objmap_del(hw); if (s) { f(s); dm_lend_cfree(s); }
+    else if (atomic_load(&g_opus_in_place) && opus_in_place(hw, 1)) f(hw);   // 3DECKER-NX: the game's own object, not freed
 }
 HLE_FORCE("_ZN2nn5codec43GetHardwareOpusMultiStreamDecoderSampleRateEPKNS0_34HardwareOpusMultiStreamDecoderTypeE", "hwopus service; software OpusMultiStreamDecoder", int, h_codec_HwOpusMsRate, const void *hw) {
-    int (*f)(const void *) = opus_fn("_ZN2nn5codec35GetOpusMultiStreamDecoderSampleRateEPKNS0_26OpusMultiStreamDecoderTypeE"); return f(opus_soft(hw));
+    int (*f)(const void *) = opus_fn("_ZN2nn5codec35GetOpusMultiStreamDecoderSampleRateEPKNS0_26OpusMultiStreamDecoderTypeE"); return f(opus_soft_ms(hw));
 }
 HLE_FORCE("_ZN2nn5codec45GetHardwareOpusMultiStreamDecoderChannelCountEPKNS0_34HardwareOpusMultiStreamDecoderTypeE", "hwopus service; software OpusMultiStreamDecoder", int, h_codec_HwOpusMsCh, const void *hw) {
-    int (*f)(const void *) = opus_fn("_ZN2nn5codec37GetOpusMultiStreamDecoderChannelCountEPKNS0_26OpusMultiStreamDecoderTypeE"); return f(opus_soft(hw));
+    int (*f)(const void *) = opus_fn("_ZN2nn5codec37GetOpusMultiStreamDecoderChannelCountEPKNS0_26OpusMultiStreamDecoderTypeE"); return f(opus_soft_ms(hw));
 }
 HLE_FORCE("_ZN2nn5codec49GetHardwareOpusMultiStreamDecoderTotalStreamCountEPKNS0_34HardwareOpusMultiStreamDecoderTypeE", "hwopus service; software OpusMultiStreamDecoder", int, h_codec_HwOpusMsTotal, const void *hw) {
-    int (*f)(const void *) = opus_fn("_ZN2nn5codec41GetOpusMultiStreamDecoderTotalStreamCountEPKNS0_26OpusMultiStreamDecoderTypeE"); return f(opus_soft(hw));
+    int (*f)(const void *) = opus_fn("_ZN2nn5codec41GetOpusMultiStreamDecoderTotalStreamCountEPKNS0_26OpusMultiStreamDecoderTypeE"); return f(opus_soft_ms(hw));
 }
 HLE_FORCE("_ZN2nn5codec50GetHardwareOpusMultiStreamDecoderStereoStreamCountEPKNS0_34HardwareOpusMultiStreamDecoderTypeE", "hwopus service; software OpusMultiStreamDecoder", int, h_codec_HwOpusMsStereo, const void *hw) {
-    int (*f)(const void *) = opus_fn("_ZN2nn5codec42GetOpusMultiStreamDecoderStereoStreamCountEPKNS0_26OpusMultiStreamDecoderTypeE"); return f(opus_soft(hw));
+    int (*f)(const void *) = opus_fn("_ZN2nn5codec42GetOpusMultiStreamDecoderStereoStreamCountEPKNS0_26OpusMultiStreamDecoderTypeE"); return f(opus_soft_ms(hw));
 }
 HLE_FORCE("_ZN2nn5codec35ResetHardwareOpusMultiStreamDecoderEPNS0_34HardwareOpusMultiStreamDecoderTypeE", "hwopus service; software OpusMultiStreamDecoder", void, h_codec_HwOpusMsReset, void *hw) {
-    void (*f)(void *) = opus_fn("_ZN2nn5codec27ResetOpusMultiStreamDecoderEPNS0_26OpusMultiStreamDecoderTypeE"); f(opus_soft(hw));
+    void (*f)(void *) = opus_fn("_ZN2nn5codec27ResetOpusMultiStreamDecoderEPNS0_26OpusMultiStreamDecoderTypeE"); f(opus_soft_ms(hw));
 }
 HLE_FORCE("_ZN2nn5codec44DecodeOpusMultiStreamInterleavedWithHardwareEPNS0_34HardwareOpusMultiStreamDecoderTypeEPmPiPsmPKvm", "hwopus service; software OpusMultiStreamDecoder", int, h_codec_HwOpusMsDecode,
           void *hw, size_t *consumed, int *samples, int16_t *out, size_t out_size, const void *in, size_t in_size) {
     int (*f)(void *, size_t *, int *, int16_t *, size_t, const void *, size_t) = opus_fn("_ZN2nn5codec32DecodeOpusMultiStreamInterleavedEPNS0_26OpusMultiStreamDecoderTypeEPmPiPsmPKvm");
-    return f(opus_soft(hw), consumed, samples, out, out_size, in, in_size);
+    return f(opus_soft_ms(hw), consumed, samples, out, out_size, in, in_size);
 }
 // The hardware's decode time of the last frame (nn::TimeSpan); the software decoder runs inline on the caller's thread, so none is reported
 HLE_FORCE("_ZN2nn5codec47GetHardwareOpusMultiStreamDecoderProcessingTimeEPKNS0_34HardwareOpusMultiStreamDecoderTypeE", "hwopus service; no hardware decode time", int64_t, h_codec_HwOpusMsTime, const void *hw) {

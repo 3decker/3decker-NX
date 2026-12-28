@@ -35,6 +35,10 @@
 - The first launch can stutter while the Vulkan pipeline cache fills (the log says "ignored incompatible or corrupt pipeline cache" after a reinstall).
 - The purple fog over the water at the bottom of the cave screen is the game's art, the same on both drivers.
 
+## Sound
+
+- 2.0.1 stopped on a loading screen (Adreno 650, report #3617): `FATAL Opus decoder … was not initialized by the host`. The game initializes the decoder through its class and decodes with the C function; the host now takes that decoder where it is: [the reference](../../../peanuts-docs/reference/audio.md#a-decoder-initialized-through-its-class-then-used-by-the-c-functions). Not run on a phone.
+
 ## Open
 
 - A first run in 3decker-NX: start, menus, play, a save, and the frame rate.

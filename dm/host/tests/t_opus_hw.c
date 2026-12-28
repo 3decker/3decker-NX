@@ -3,11 +3,13 @@
 // Checked: ResetHardwareOpusDecoder and FinalizeHardwareOpusDecoder of the older interface reach the software decoder's own state, not its work buffer (0.3.12 reset the work
 // buffer as a decoder: Ocarina of Time's sound streams decoded to silence), and a manager's decoder (SDK 21) still enqueues, decodes, dequeues, resets and finalizes.
 // PEANUTS: and a plain libopus decodes only when a game module, not the sdk, exports it; a decoder it refuses leaves nothing behind and its calls answer without a state.
+// 3DECKER-NX: and a decoder the C++ class initialized in the game's object (Sakuna, report #3617) is used in place by the C functions, by its vtable or by its filled OpusDecoderType.
 // On Linux, built with the flags of the Makefile's peanuts tests (PN_ASIF).
 #include "../hle_codec.c"
 #include <assert.h>
 #include <sys/wait.h>   // PEANUTS
 #include <unistd.h>     // PEANUTS
+#include <sys/mman.h>   // 3DECKER-NX
 
 static int checks, fails;
 #define CHECK(c, msg) do { checks++; if (!(c)) { fails++; fprintf(stderr, "FAIL: %s\n", msg); } } while (0)
@@ -84,6 +86,7 @@ static void plain_case(const char *mod) {
     CHECK(WIFEXITED(st) && !WEXITSTATUS(st), mod[0] == 's' ? "plain opus_* in the sdk: the cases above pass" : "plain opus_* in main: the cases above pass");
 }
 // PEANUTS end
+static void *soft_vtbl[4], *soft_ms_vtbl[4];   // 3DECKER-NX: the software classes' vtable symbols; an object's vtable pointer is the symbol + 0x10
 void *guest_sym(const char *name) {
     static const struct { const char *n; void *f; } t[] = {
         {"_ZN2nn5codec28GetOpusDecoderWorkBufferSizeEii", s_wsize},
@@ -93,6 +96,7 @@ void *guest_sym(const char *name) {
         {"_ZN2nn5codec24GetOpusDecoderSampleRateEPKNS0_15OpusDecoderTypeE", s_rate},
         {"_ZN2nn5codec26GetOpusDecoderChannelCountEPKNS0_15OpusDecoderTypeE", s_ch},
         {"_ZN2nn5codec21DecodeOpusInterleavedEPNS0_15OpusDecoderTypeEPmPiPsmPKvm", s_decode},
+        {OPUS_VTBL, soft_vtbl}, {OPUS_MS_VTBL, soft_ms_vtbl},   // 3DECKER-NX
     };
     for (unsigned i = 0; i < sizeof t / sizeof *t; i++) if (!strcmp(t[i].n, name)) return t[i].f;
     return plain_sym(name);   // PEANUTS
@@ -137,6 +141,35 @@ int main(void) {
     h_codec_HwOpusFini(gd);
     CHECK(finis == f0 + 1 && !opus_mdec_find(gd, 0), "manager: Finalize finalizes its decoder and forgets it");
     h_codec_HwOpusMgrFini(gm);
+
+    // 3DECKER-NX begin: a decoder initialized through the C++ class, then the C functions on its OpusDecoderType at +0x08 (Sakuna: Of Rice and Ruin, report #3617)
+    static struct { void *vptr; uint8_t dec[0x28]; } cls; static uint8_t cls_work[0x200], blank[0x40];
+    cls.vptr = (uint8_t *)soft_vtbl + 0x10; s_init(cls.dec, 48000, 2, cls_work, sizeof cls_work);
+    f0 = finis; h_codec_HwOpusFini(cls.dec);
+    CHECK(finis == f0, "class decoder: before any was used in place, Finalize of an unknown decoder does nothing, as before");
+    samples = 0;
+    CHECK(h_codec_HwOpusDecode(cls.dec, &used, &samples, pcm, sizeof pcm, pkt, sizeof pkt) == 0 && samples == 960 && pcm[0] == 1000 && !objmap_get(cls.dec), "class decoder: decoded in place, nothing in objmap");
+    CHECK(h_codec_HwOpusRate(cls.dec) == 48000 && h_codec_HwOpusCh(cls.dec) == 2, "class decoder: rate and channels from the game's object");
+    h_codec_HwOpusReset(cls.dec); CHECK(last_reset == cls.dec, "class decoder: reset in place");
+    cls.vptr = &cls;   // a game's own class over it: another vtable, the same OpusDecoderType
+    CHECK(!opus_class_member(cls.dec, OPUS_VTBL) && opus_in_place(cls.dec, 0), "a class of the game's own: known by its filled OpusDecoderType");
+    CHECK(!opus_in_place(cls.dec, 1), "which does not make it a multi-stream decoder");
+    f0 = finis; h_codec_HwOpusFini(cls.dec); CHECK(finis == f0 + 1 && last_fini == cls.dec, "class decoder: finalized in place");
+    cls.vptr = (uint8_t *)soft_ms_vtbl + 0x10;
+    CHECK(opus_in_place(cls.dec, 1), "multi-stream class: known by its vtable");
+    cls.vptr = NULL;
+    soft_state *cs = (soft_state *)cls.dec; soft_state good = *cs;
+    cs->size = 0x1ff; CHECK(!opus_in_place(cls.dec, 0), "a work buffer too small for the rate and channels: not a decoder"); *cs = good;
+    cs->rate = 44100; CHECK(!opus_in_place(cls.dec, 0), "a rate Opus does not have: not a decoder"); *cs = good;
+    cs->work8 = NULL; CHECK(!opus_in_place(cls.dec, 0), "two different work buffers: not a decoder"); *cs = good;
+    CHECK(!opus_in_place(blank + 8, 0) && !opus_in_place(NULL, 0) && !opus_in_place((void *)0x100, 0), "blank, null and low addresses: not decoders");
+    size_t ps = (size_t)sysconf(_SC_PAGESIZE); uint8_t *pg = mmap(NULL, 2 * ps, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
+    assert(pg != MAP_FAILED && !mprotect(pg, ps, PROT_NONE));
+    CHECK(!opus_in_place(pg + ps, 0) && !opus_in_place(pg, 0), "an unreadable object, or one at the start of a mapping: checked without a fault");
+    munmap(pg, 2 * ps);
+    pid_t pid = fork(); if (!pid) { h_codec_HwOpusRate(blank + 8); _exit(0); }
+    int wst = 0; waitpid(pid, &wst, 0); CHECK(!WIFEXITED(wst) || WEXITSTATUS(wst), "a decoder nobody initialized still stops the game with its line");
+    // 3DECKER-NX end
 
     printf("opus_hw: %d checks, %d failed\n", checks, fails);
     return fails != 0;
