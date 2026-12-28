@@ -86,7 +86,7 @@ def tsv_rows(path):
 OWNED_BEFORE = {
     '01001B300B9BE000', '01002C9022770000', '01004D300C5AE000', '01006000040C2000', '010065301A2E0000', '010069401ADB8000', '01006AE02236C000',
     '01006F600FFC8000', '01006F8002326000', '01007A2027548000', '010085500130A000', '010097F018538000', '0100DAE01E4C8000', '0100F7E00C70E000',
-    '01007690040A0000',   # LEGO MARVEL Super Heroes 2 (nxnative): its author's own 120 cap; untested here
+    '01007690040A0000',   # LEGO MARVEL Super Heroes 2 (peanuts-native #2358): its author ran it 7 minutes at 60 with normal speed; untested here
     '010077B00E046000',   # Spyro Reignited Trilogy (peanuts-kits): 30 and 60 fps are its author's two steps, and the app starts it at 60
     '01008FE00E2F6000',   # PEANUTS: One Piece Pirate Warriors 4 (#714): 30 and 60 fps both at normal game speed on the contributor's runs
     '010021C000B6A000',   # PEANUTS: The Binding of Isaac: Afterbirth+ (#1188): 20, 30 and 60 fps at normal game speed with Repentance on an AYN Thor; starts at 60
