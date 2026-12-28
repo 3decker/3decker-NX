@@ -30,13 +30,13 @@
 ## What's new
 
 <!-- news:begin -->
-**1.9.4** (2026-12-28): 117 more games you can prepare and try, among them Skyrim, Splatoon 2, Nintendo Switch Sports and Metal Slug, none of them run by us. On two-screen handhelds, a guide and a magnifier on the second screen.
+**1.9.5** (2026-12-28): Choose which consoles Home shows, covers for Switch 2 games, and fixes for games whose preparation stopped, such as Persona 3 Reload and Kunitsu-Gami (not run by us). The resolution scale now holds in FIFA 23.
 <!-- news:end -->
 
 <!-- stars:begin -->
 ## What players say
 
-**★ 4.6 out of 5**, from 562 opinions sent from the app up to 2026-12-28. **297 of the 358 people** who answered would recommend it to a friend, 44 said maybe and 17 said no. The bad ones count too, and each installation counts once from version 1.8.6 on: [read them all](https://github.com/3decker/3decker-NX-reports/issues?q=label%3Aopinion).
+**★ 4.6 out of 5**, from 588 opinions sent from the app up to 2026-12-28. **309 of the 377 people** who answered would recommend it to a friend, 50 said maybe and 18 said no. The bad ones count too, and each installation counts once from version 1.8.6 on: [read them all](https://github.com/3decker/3decker-NX-reports/issues?q=label%3Aopinion).
 
 Version 1.9.0 alone: **4.7 out of 5**, from 25 opinions.
 
@@ -45,23 +45,25 @@ Version 1.9.0 alone: **4.7 out of 5**, from 25 opinions.
 
 | Stars | Opinions |
 |---|---|
-| ★★★★★ | 443 |
-| ★★★★☆ | 72 |
+| ★★★★★ | 463 |
+| ★★★★☆ | 76 |
 | ★★★☆☆ | 24 |
-| ★★☆☆☆ | 8 |
-| ★☆☆☆☆ | 15 |
+| ★★☆☆☆ | 9 |
+| ★☆☆☆☆ | 16 |
 
 | Graphics chip | Average | Opinions |
 |---|---|---|
-| Fast Snapdragon (Adreno 740 and up) | 4.7 | 246 |
-| Other Snapdragon (Adreno) | 4.7 | 180 |
-| Mali and PowerVR | 4.4 | 114 |
+| Fast Snapdragon (Adreno 740 and up) | 4.8 | 256 |
+| Other Snapdragon (Adreno) | 4.7 | 188 |
+| Mali and PowerVR | 4.4 | 122 |
 | Others (Samsung Xclipse) | 4.2 | 22 |
 
 | Main problem, from those who gave 1 to 3 stars | Opinions |
 |---|---|
 | Picture or sound | 3 |
 | It runs slowly | 2 |
+| A game does not open | 1 |
+| It closes by itself | 1 |
 | Hard to use | 1 |
 | Something else | 1 |
 
@@ -150,15 +152,16 @@ Each APK updates itself only to its own kind. To switch kind, install the other 
 ### Our changes, version by version
 
 <!-- versions:begin -->
+- **1.9.5** (2026-12-28): Choose which consoles Home shows, covers for Switch 2 games, and fixes for games whose preparation stopped, such as Persona 3 Reload and Kunitsu-Gami (not run by us). The resolution scale now holds in FIFA 23.
 - **1.9.4** (2026-12-28): 117 more games you can prepare and try, among them Skyrim, Splatoon 2, Nintendo Switch Sports and Metal Slug, none of them run by us. On two-screen handhelds, a guide and a magnifier on the second screen.
 - **1.9.3** (2026-12-28): PSP games (as a test), the app in Indonesian, optional picture touch-ups, and 76 more games you can prepare and try, among them the first that use OpenGL. Also changes being tested for 3DS and two-screen handhelds.
 - **1.9.2** (2026-12-28): Each game's page shows the settings that work for others with a phone like yours, and you can use them with one tap. Also save states in three more games and better use of two-screen handhelds.
 - **1.9.1** (2026-12-27): 118 more games you can prepare and try, save states in the Legacy version too, and a Home that shows more games in the same window. Also fixes being tested for playing on a TV, Resident Evil Requiem and Hollow Knight: Silksong (Switch 2).
-- **1.9.0** (2026-12-27): Save any moment of a Switch 1 game and come back to it (experimental), and the app tells you when it improves a game you already prepared. Also fixes being tested for FIFA 23, FIFA 18, DREDGE, Splatoon 3 and Pikmin 3.
 
 <details>
-<summary><b>Older versions (53)</b></summary>
+<summary><b>Older versions (54)</b></summary>
 
+- **1.9.0** (2026-12-27): Save any moment of a Switch 1 game and come back to it (experimental), and the app tells you when it improves a game you already prepared. Also fixes being tested for FIFA 23, FIFA 18, DREDGE, Splatoon 3 and Pikmin 3.
 - **1.8.6** (2026-12-27): A new Home with every console: the game you played last, a carousel, and the games of each one. Also fixes being tested for Mortal Kombat 1 (update 1.29.0), Civilization VI and Final Fantasy VIII.
 - **1.8.5** (2026-12-27): 82 new Switch 1 games to try, newer versions in 25 games, and improvements being tested for Switch 2 games, above all on the AYN Thor. The Xbox left trigger is now Z in Nintendo 64.
 - **1.8.4** (2026-12-27): A tutorial with pictures, step by step, in Settings › Help and on the web. And fixes being tested: a TV on a cable with Swap screens, missing covers, and clear notices when Android blocks a folder or a driver does not load.

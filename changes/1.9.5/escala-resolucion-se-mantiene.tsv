@@ -1,0 +1,9 @@
+games	01001C8016B4E000 0100DCA0064A6000 010003F003A34000 0100187003A36000 010060700AC50000
+kind	gráficos
+status	en prueba
+tier	todas
+reports	2975 2977 2990 3003 3020
+es	«Probar la escala en este juego» mantiene la escala de resolución en más partes de la imagen: antes dejaba de aplicarse en cuanto el juego retocaba su imagen. Es una prueba: puede verse mal, ir más lento o no cambiar nada. También aparece ahora en Marvel Ultimate Alliance 3 y, en teléfonos con gráficos Mali, en FIFA 23. En FIFA 23 lo vimos funcionar en un Adreno 750, en los menús y en el campo de entrenamiento; en los demás falta probarlo.
+pt	«Testar a escala neste jogo» mantém a escala de resolução em mais partes da imagem: antes ela deixava de valer assim que o jogo retocava a própria imagem. É um teste: pode ficar com erros na imagem, mais lento ou não mudar nada. Agora aparece também em Marvel Ultimate Alliance 3 e, em celulares com gráficos Mali, em FIFA 23. No FIFA 23 vimos funcionar em um Adreno 750, nos menus e no campo de treino; nos outros falta testar.
+en	Try the scale in this game keeps the resolution scale in more of the picture: before, it stopped applying as soon as the game retouched its image. It is a test: it can look wrong, run slower or change nothing. It now also appears in Marvel Ultimate Alliance 3 and, on phones with Mali graphics, in FIFA 23. In FIFA 23 we saw it work on an Adreno 750, in the menus and on the training pitch; the other games are still to be tried.
+source	vka_tex_rs_turn, ResScale.UNSCALED, UNSCALED_MALI

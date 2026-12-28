@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "1.9.5",
-   "date": "-"
+   "date": "2026-12-28"
   },
   {
    "version": "1.9.4",
@@ -4295,7 +4295,7 @@
   {
    "id": "1.9.5-requiem-inicio-memoria",
    "version": "1.9.5",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0400A58024718000"
    ],
@@ -4316,7 +4316,7 @@
   {
    "id": "1.9.5-preparar-telefono-caliente",
    "version": "1.9.5",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4333,7 +4333,7 @@
   {
    "id": "1.9.5-preparar-persona-3-modelos",
    "version": "1.9.5",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "040091C0232EE000"
    ],
@@ -4357,7 +4357,7 @@
   {
    "id": "1.9.5-preparar-kunitsu-gami",
    "version": "1.9.5",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "04000470212CE000"
    ],
@@ -4380,7 +4380,7 @@
   {
    "id": "1.9.5-portadas-que-faltaban",
    "version": "1.9.5",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -4397,7 +4397,7 @@
   {
    "id": "1.9.5-escala-resolucion-se-mantiene",
    "version": "1.9.5",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01001C8016B4E000",
     "0100DCA0064A6000",
@@ -4411,9 +4411,9 @@
     "todas"
    ],
    "text": {
-    "es": "«Probar la escala en este juego» mantiene la escala de resolución en más partes de la imagen: antes dejaba de aplicarse en cuanto el juego retocaba su imagen. Es una prueba: puede verse mal, ir más lento o no cambiar nada. También aparece ahora en Marvel Ultimate Alliance 3 y, en teléfonos con gráficos Mali, en FIFA 23. En FIFA 23 lo vimos funcionar en un Adreno 750, en los menús y en el campo; en los demás falta probarlo.",
-    "pt": "«Testar a escala neste jogo» mantém a escala de resolução em mais partes da imagem: antes ela deixava de valer assim que o jogo retocava a própria imagem. É um teste: pode ficar com erros na imagem, mais lento ou não mudar nada. Agora aparece também em Marvel Ultimate Alliance 3 e, em celulares com gráficos Mali, em FIFA 23. No FIFA 23 vimos funcionar em um Adreno 750, nos menus e no campo; nos outros falta testar.",
-    "en": "Try the scale in this game keeps the resolution scale in more of the picture: before, it stopped applying as soon as the game retouched its image. It is a test: it can look wrong, run slower or change nothing. It now also appears in Marvel Ultimate Alliance 3 and, on phones with Mali graphics, in FIFA 23. In FIFA 23 we saw it work on an Adreno 750, in the menus and on the pitch; the other games are still to be tried."
+    "es": "«Probar la escala en este juego» mantiene la escala de resolución en más partes de la imagen: antes dejaba de aplicarse en cuanto el juego retocaba su imagen. Es una prueba: puede verse mal, ir más lento o no cambiar nada. También aparece ahora en Marvel Ultimate Alliance 3 y, en teléfonos con gráficos Mali, en FIFA 23. En FIFA 23 lo vimos funcionar en un Adreno 750, en los menús y en el campo de entrenamiento; en los demás falta probarlo.",
+    "pt": "«Testar a escala neste jogo» mantém a escala de resolução em mais partes da imagem: antes ela deixava de valer assim que o jogo retocava a própria imagem. É um teste: pode ficar com erros na imagem, mais lento ou não mudar nada. Agora aparece também em Marvel Ultimate Alliance 3 e, em celulares com gráficos Mali, em FIFA 23. No FIFA 23 vimos funcionar em um Adreno 750, nos menus e no campo de treino; nos outros falta testar.",
+    "en": "Try the scale in this game keeps the resolution scale in more of the picture: before, it stopped applying as soon as the game retouched its image. It is a test: it can look wrong, run slower or change nothing. It now also appears in Marvel Ultimate Alliance 3 and, on phones with Mali graphics, in FIFA 23. In FIFA 23 we saw it work on an Adreno 750, in the menus and on the training pitch; the other games are still to be tried."
    },
    "reports": [
     2975,
@@ -4426,7 +4426,7 @@
   {
    "id": "1.9.5-dlc-con-relleno",
    "version": "1.9.5",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01004AD014BF0000"
    ],
@@ -4447,7 +4447,7 @@
   {
    "id": "1.9.5-deslizar-mover-camara-switch-2",
    "version": "1.9.5",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4464,7 +4464,7 @@
   {
    "id": "1.9.5-consolas-que-se-ven",
    "version": "1.9.5",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -4481,7 +4481,7 @@
   {
    "id": "1.9.5-aviso-juego-switch-1-en-switch-2",
    "version": "1.9.5",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010097100EDD6000"
    ],
@@ -4508,7 +4508,7 @@
   {
    "id": "1.9.5-aviso-archivo-preparado-danado",
    "version": "1.9.5",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -4533,7 +4533,7 @@
   {
    "id": "1.9.5-argumentos-que-se-pueden-cambiar",
    "version": "1.9.5",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100853015E86000"
    ],

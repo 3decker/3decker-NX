@@ -24,6 +24,8 @@ public final class PrefsFiles {
     public static final String FOLLOWUP = "followup";
     /** GameRequestUi: the games asked for with Request this game, so a game is asked for once */
     public static final String GAME_REQUESTS = "tdx_game_requests";
+    /** GcPanel (the GameCube and Wii process): the second screen's buttons */
+    public static final String GC_SECOND = "tdx_gc_second";
     /** PackCheck: the pack check's stored verdicts */
     public static final String PACKCHECK = "packcheck";
     /** PickedNup: the picked .nup documents */

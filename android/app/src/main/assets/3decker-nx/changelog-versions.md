@@ -10,7 +10,7 @@
 - **Mover la cámara con el dedo en Switch 2 (en prueba):** se enciende en los ajustes de cada juego, en Controles. Viene apagado. Todavía no pudimos comprobarlo dentro de una partida.
 
 ### Escala de resolución (en prueba)
-- **«Probar la escala en este juego»** aguanta en más partes de la imagen. En **FIFA 23**, con la escala a la mitad, el campo fue a 60 fps en nuestro teléfono y la gráfica trabajó menos.
+- **«Probar la escala en este juego»** aguanta en más partes de la imagen. En **FIFA 23**, con la escala a la mitad, el campo de entrenamiento fue a 60 fps en nuestro teléfono y la gráfica trabajó menos.
 - También aparece en Marvel Ultimate Alliance 3 y, en Mali, en FIFA 23. Ahí no lo hemos probado.
 
 ### Preparar juegos
