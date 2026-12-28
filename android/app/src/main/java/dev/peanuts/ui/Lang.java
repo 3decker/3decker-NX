@@ -32,25 +32,27 @@ import java.util.Map;
  * Indonesian works as Portuguese does, from assets/3decker-nx/i18n/id.tsv. Its code here is "id"; Android may still report the old "in", which is read as "id".
  * Korean works the same way, from assets/3decker-nx/i18n/ko.tsv.
  * Thai works the same way, from assets/3decker-nx/i18n/th.tsv; its dates keep the Gregorian year and Arabic digits (plain).
+ * French works the same way, from assets/3decker-nx/i18n/fr.tsv.
  */
 public final class Lang {
     private Lang() {}
 
     public static final String KEY = "app_language";
-    public static final String[] CODES = {"", "en", "es", "pt", "id", "ko", "th"};
-    public static final String[] NAMES = {"Automatic (the phone's language)", "English", "Español", "Português (Brasil)", "Bahasa Indonesia", "한국어", "ไทย"};
+    public static final String[] CODES = {"", "en", "es", "pt", "id", "ko", "th", "fr"};
+    public static final String[] NAMES = {"Automatic (the phone's language)", "English", "Español", "Português (Brasil)", "Bahasa Indonesia", "한국어", "ไทย", "Français"};
     static final String ASSET = "3decker-nx/i18n/es.tsv";
     static final String ASSET_PT = "3decker-nx/i18n/pt.tsv";
     static final String ASSET_ID = "3decker-nx/i18n/id.tsv";
     static final String ASSET_KO = "3decker-nx/i18n/ko.tsv";
     static final String ASSET_TH = "3decker-nx/i18n/th.tsv";
+    static final String ASSET_FR = "3decker-nx/i18n/fr.tsv";
     /** The middle dot between spaces, to split a line by, not to show (the launcher's own screens join with PUi.joined) */
     private static final String DOT_SEP = " " + (char) 0xB7 + " ";
     private static final String STATUS_DOT = (char) 0x25CF + "  ";   // PUi.status
 
-    private static volatile Map<String, String> es, pt, id, ko, th;
+    private static volatile Map<String, String> es, pt, id, ko, th, fr;
     private static volatile Boolean on;
-    /** The language shown: "es", "pt", "id", "ko", "th" or "" (English) */
+    /** The language shown: "es", "pt", "id", "ko", "th", "fr" or "" (English) */
     private static volatile String shown;
 
     /**
@@ -116,29 +118,30 @@ public final class Lang {
     }
 
     /** Spanish shows: picked, or Automatic on a phone set to Spanish */
-    /** The language the pages show: "es", "pt", "id", "ko", "th", or "" for English (picked, or Automatic by the phone's language) */
+    /** The language the pages show: "es", "pt", "id", "ko", "th", "fr", or "" for English (picked, or Automatic by the phone's language) */
     public static String lang(Context c) {
         String l = shown;
         if (l == null) {
             String v = code(c);
             if (v.isEmpty()) v = Locale.getDefault().getLanguage();
             v = modern(v);
-            l = v.equals("es") || v.equals("pt") || v.equals("id") || v.equals("ko") || v.equals("th") ? v : "";
+            l = v.equals("es") || v.equals("pt") || v.equals("id") || v.equals("ko") || v.equals("th") || v.equals("fr") ? v : "";
             shown = l;
         }
         return l;
     }
 
-    /** 3DECKER-NX: the language as the reports server and the web pages know it: they have es, pt and en, so Indonesian, Korean and Thai go as "en" ("" stays: English) */
-    public static String web(Context c) { String l = lang(c); return l.equals("id") || l.equals("ko") || l.equals("th") ? "en" : l; }
+    /** 3DECKER-NX: the language as the reports server and the web pages know it: they have es, pt and en, so Indonesian, Korean, Thai and French go as "en" ("" stays: English) */
+    public static String web(Context c) { String l = lang(c); return l.equals("id") || l.equals("ko") || l.equals("th") || l.equals("fr") ? "en" : l; }
 
-    /** A language other than English shows (Spanish, Portuguese, Indonesian, Korean or Thai) */
+    /** A language other than English shows (Spanish, Portuguese, Indonesian, Korean, Thai or French) */
     public static boolean translated(Context c) { return !lang(c).isEmpty(); }
 
     private static Locale locale(Context c) {
         String l = lang(c);
         return l.equals("es") ? new Locale("es") : l.equals("pt") ? new Locale("pt", "BR") : l.equals("id") ? new Locale("id", "ID")
-                : l.equals("ko") ? new Locale("ko", "KR") : l.equals("th") ? new Locale("th") : plain(Locale.getDefault());
+                : l.equals("ko") ? new Locale("ko", "KR") : l.equals("th") ? new Locale("th")
+                : l.equals("fr") ? new Locale("fr", "FR") : plain(Locale.getDefault());
     }
 
     /** 3DECKER-NX: a Thai locale as the app writes dates with it: no country and no numeral or calendar extensions, so the year stays Gregorian (th_TH is the
@@ -195,11 +198,12 @@ public final class Lang {
 
     public static String pick(Context c, String en, String esText) { return spanish(c) ? esText : any(c, en); }   // 3DECKER-NX: any (the table's {} rows too: a text made from parts), not t
 
-    /** 3DECKER-NX: a text the code makes from parts, written in each language (Portuguese and Spanish as given, Indonesian, Korean and Thai from their tables, English otherwise) */
+    /** 3DECKER-NX: a text the code makes from parts, written in each language (Portuguese and Spanish as given, Indonesian, Korean, Thai and French from their tables, English otherwise) */
     public static String pick(Context c, String en, String esText, String ptText) {
         String l = lang(c);
         if (l.equals("id")) return en.matches("\\d+ games") ? en.substring(0, en.length() - 1) : any(c, en);   // Indonesian has one form for one and many
         if (l.equals("ko") || l.equals("th")) return en.matches("\\d+ games") ? any(c, "1 game").replace("1", en.substring(0, en.indexOf(' '))) : any(c, en);
+        if (l.equals("fr")) return en.matches("\\d+ games") ? en.substring(0, en.indexOf(' ')) + any(c, " games") : any(c, en);   // French has its own plural
         return l.equals("pt") ? ptText : spanish(c) ? esText : en;
     }
 
@@ -241,14 +245,14 @@ public final class Lang {
 
     static Map<String, String> table(Context c) {
         String l = lang(c);
-        boolean p = l.equals("pt"), i = l.equals("id"), k = l.equals("ko"), h = l.equals("th");
-        Map<String, String> m = h ? th : k ? ko : i ? id : p ? pt : es;
+        boolean p = l.equals("pt"), i = l.equals("id"), k = l.equals("ko"), h = l.equals("th"), f = l.equals("fr");
+        Map<String, String> m = f ? fr : h ? th : k ? ko : i ? id : p ? pt : es;
         if (m != null) return m;
         synchronized (Lang.class) {
-            m = h ? th : k ? ko : i ? id : p ? pt : es;
+            m = f ? fr : h ? th : k ? ko : i ? id : p ? pt : es;
             if (m != null) return m;
-            m = parse(c, h ? ASSET_TH : k ? ASSET_KO : i ? ASSET_ID : p ? ASSET_PT : ASSET);
-            if (h) th = m; else if (k) ko = m; else if (i) id = m; else if (p) pt = m; else es = m;
+            m = parse(c, f ? ASSET_FR : h ? ASSET_TH : k ? ASSET_KO : i ? ASSET_ID : p ? ASSET_PT : ASSET);
+            if (f) fr = m; else if (h) th = m; else if (k) ko = m; else if (i) id = m; else if (p) pt = m; else es = m;
             return m;
         }
     }
