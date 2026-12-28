@@ -383,6 +383,7 @@ DM_VK_AFF_ALL	developer	Diagnostics			text			both
 DM_VK_AFF_REPLAY	developer	Diagnostics			text			both						
 DM_VK_AHB_ALIAS	developer	Memory			text		0	both						
 DM_VK_ALIAS_LEARN	developer	Graphics			text			both						
+DM_VK_ANISO	developer	Graphics			text			both						
 DM_VK_ASTC_TEST	developer	Diagnostics			text			both						
 DM_VK_ASTC_UNORM8	developer	Graphics			text		0	both						
 DM_VK_B2T_GRID	developer	Graphics			text			both						Large texture storage dispatch comparison
@@ -551,6 +552,7 @@ DM_VK_INSTANCE	advanced	Performance	Instanced draws		toggle			game		Game setting
 DM_VK_IR3_NOPREAMBLE	developer	Graphics			text			both						
 DM_VK_KGSL_PRIO	developer	Graphics			text		1 on Turnip with an Adreno 8xx, else 0 (the kernel's choice)	both						
 DM_VK_LC_GLOBAL	developer	Graphics			text			both						
+DM_VK_LOD_BIAS	developer	Graphics			text			both						
 DM_VK_LOG_FROM	developer	Diagnostics			text			both						
 DM_VK_LOG_LINES	developer	Diagnostics			text			both						
 DM_VK_LOW_RAM	developer	Memory			text			both						

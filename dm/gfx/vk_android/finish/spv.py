@@ -9,7 +9,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
 DIRS = [REPO / d for d in ('dm/gfx/vk_android', 'dm/gfx/vk_android_mali', 's2/dm/gfx/vk_android')]
-SAME = ('finish/finish.frag', 'vka_finish.h', 'vka_present_finish.inc')
+SAME = ('finish/finish.frag', 'vka_finish.h', 'vka_present_finish.inc', 'vka_sampboost.h')
 HEAD = '''// 3DECKER-NX: SPIR-V of the present's picture touch-ups (vka_present_finish.inc, DM_VK_FINISH), drawn with the FSR passes' covering triangle (vka_fsr_vert).
 // Made from finish/finish.frag by dm/gfx/vk_android/finish/spv.py with the NDK's glslc:
 //   glslc -O --target-env=vulkan1.1 -mfmt=num finish.frag -o -
