@@ -1,0 +1,9 @@
+games	010078D000F88000
+kind	nuevo
+status	en prueba
+tier	todas
+reports	1266
+es	Ya se puede preparar desde la app, con la actualización 1.26.01. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». El juego en línea no está disponible.
+pt	Já pode ser preparado pelo app, com a atualização 1.26.01. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». O jogo online não está disponível.
+en	It can now be prepared in the app, with update 1.26.01. We have not tested it on a phone yet: tell us how it goes with «Report this game». Online play is not available.
+source	seedds/nxnative db0c6fec (MIT)

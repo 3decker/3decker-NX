@@ -1,0 +1,54 @@
+# PEANUTS: Samurai Warriors 5 (Koei Tecmo / Omega Force), update v196608 over the base game. Koei Tecmo's KTGL engine on NVN, SDK 10.6.0.
+# Modules main + subsdk1 (NintendoSDK_movie: the WebM movies) + sdk; subsdk0 is Nintendo's GLSLC runtime compiler, which main does not call (not loaded).
+# Started from the NSP script's provisional profile (dm/games/profile_guess.py); keys not measured on this game yet are marked "guess". See README.md.
+# RomFS: Koei Tecmo RDB archives (asset/release/*.rdb index + *.rdb.bin* data, asset/release/data/*.file), IDRK entries with zlib in chunks, as in Age of Calamity.
+# The shaders are GLSLC outputs: 117 in main and the rest in KTGL's G2S containers inside the RDB data files (shader_split.py idrk_shaders).
+# 3DECKER-NX: profile of igawa6/peanuts-native 33e999a3 (v39192503-ux, GPL-3.0-or-later). Not run in this app yet.
+
+# ---- Identity ----
+title_id	0100B28014132000
+program_id	0100B28014132000
+
+# ---- App ----
+name	Samurai Warriors 5
+ipa	SamuraiWarriors5.ipa
+app_category	public.app-category.action-games
+# camera on the right stick
+pad_layout	full
+
+# ---- Versions ----
+build	v196608	?	main=810cba3d7db83ec0c83c04a950f8190a	subsdk1=c68642470498a189e65f3f745db5b502	sdk=bbc88b74cd99a89dda01ee7be4691612
+package	v196608
+shader_versions	v196608
+
+# ---- Files ----
+# not loaded, main takes nothing from them the host does not supply: subsdk0 (GLSLC)
+modules	main subsdk1 sdk
+romfs_marker	asset/release/FieldEditor4.rdb.bin
+zip_store	.bin:.bin1:.bin2:.bin4:.file:.rdb:.webm
+
+# ---- Memory ----
+# guess (survey): main sets a heap of at most the pool − 64 MB: a 3328 MB heap region. The three loaded modules take about 57 MB, under the 64 MB the host reports as used
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# the NPDM declares 0 MB of system resource: IsVirtualAddressMemoryEnabled is false, as on Horizon
+sys_resource	0x0
+
+# ---- Textures ----
+# guess (Age of Calamity, same engine and movie library): the movie frames are CPU-written into a CPU-visible pool and published with nvnMemoryPoolFlushMappedRange
+tex_flush_upload	on
+
+# ---- Presentation ----
+# The KIDS frame task waits out 1 / fps per update and steps the game clock by a frame-rate object's step: menus 60, battles 30 (an object with fps 30, step 1/30 s). The frame
+# step stubs (patches.py FRAME_STEP) run the updates at the cap and scale the object's step to it, so battles run at 60 at the same game speed; 0 = the Switch original
+# 3DECKER-NX: fps_target left out: nothing is taken from the profile's 60 fps code, and without it the row has no use
+# the updates step by the cap whatever the hold (as Age of Calamity): frames are shown as soon as they are ready
+# 3DECKER-NX: fps_hold left out: nothing is taken from the profile's 60 fps code, and without it the row has no use
+# 3DECKER-NX: fps_limit left out: nothing is taken from the profile's 60 fps code, and without it the row has no use
+# 3DECKER-NX: fps_modes left out: nothing is taken from the profile's 60 fps code, and without it the row has no use
+
+# ---- Shader split ----
+shader_groups	/movie/=movie /asset/=asset
+shader_note	Samurai Warriors 5 shaders

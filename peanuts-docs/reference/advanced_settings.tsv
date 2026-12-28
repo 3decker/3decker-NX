@@ -141,6 +141,7 @@ DM_HLECOUNT	developer	Diagnostics			text			both
 DM_HLECOUNT_AT	developer	Diagnostics			text			both						
 DM_HOSTSEG_ROOMY_MB	developer	Memory			text			both						
 DM_IMPORTS	developer	Diagnostics			text			both						
+DM_INIT_ORDER_REVERSE	developer	Game			text			both						
 DM_IN_PROCESS	internal	Packing			text			both						Set by the packer for a tool it runs in process [PEANUTS]
 DM_JIT_LOG	developer	Diagnostics			text			both						
 DM_KBD	developer	Game			text			both						
@@ -195,6 +196,7 @@ DM_MOVIE_SKIP	developer	Diagnostics			text			both
 DM_MOVIE_TRACE	developer	Diagnostics			text			both						
 DM_MSL_DIR	internal	Diagnostics			text			both						Mac or iOS only
 DM_NET_CLOCK	developer	Game			text			both						
+DM_NET_LOCAL_UDP	developer	Graphics			text			both						
 DM_NICK	developer	Diagnostics			text			both						
 DM_NRO	developer	Game			text			both						
 DM_NRO_COLLECT_J	developer	Game			text			both						
@@ -619,6 +621,7 @@ DM_VK_MESH_PREPASS_DEPTH	developer	Graphics			text			both
 DM_VK_MESH_PREPASS_SIDE	developer	Graphics			text			both						
 DM_VK_MESH_PREPASS_SKIP	friendly	Graphics	Mesh prepass workaround	the picture shows spikes or flicker on models (it is a workaround for Qualcomm's driver)	toggle	Off=0;On=1	On with Qualcomm's driver when its mesh shaders are on, else off	both						
 DM_VK_MESH_SCAN_ALWAYS	developer	Performance			text			both						
+DM_VK_MIP_PREFIX	developer	Graphics			text			both						
 DM_VK_MOD_RELEASE	developer	Graphics			text			both						
 DM_VK_NANSCAN	developer	Diagnostics			text			both						
 DM_VK_NANSCAN_DRAWS	developer	Diagnostics			text			both						

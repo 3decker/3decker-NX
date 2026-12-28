@@ -1200,8 +1200,13 @@ void load_modules(const char *dir, const char **names, int n) {
 __attribute__((weak)) void svc_hook_views_check(void) {}
 // Plays the role of rtld's InitModules (rtld+0x830): call each module's DT_INIT in forward order of the load list.
 // The timing is decided by nn::init::Start: after nninitStartup and _init_libc2, before nnMain (the 4th argument callback of Start).
+// 3DECKER-NX: DM_INIT_ORDER_REVERSE=1 (off by default, a profile's option) goes from sdk to main, for a main whose constructors use the SDK's std::cout before the SDK made it
+// (LUNARiA). From igawa6/peanuts-native pull request 2851 (CerberusRev, GPL-3.0-or-later)
 void run_module_inits(void) {
-    for (int i = 0; i < g_nmod; i++) {
+    const char *rev = getenv("DM_INIT_ORDER_REVERSE"); int back = rev && *rev == '1';
+    if (back) LOG("module constructors run from sdk to main (DM_INIT_ORDER_REVERSE=1)");
+    for (int k = 0; k < g_nmod; k++) {
+        int i = back ? g_nmod - 1 - k : k;
         module_t *m = &g_mod[i];
         // PEANUTS begin: DM_MOD_INIT_ARRAY=1 (a test switch, off by default): a module without DT_INIT that has an init_array (a mod's own module built with
         // devkitA64, such as Luminescent Platinum's subsdk1: 5 entries, static constructors) gets its entries called here in order. rtld calls DT_INIT only,

@@ -1,0 +1,6 @@
+format	1
+# Nintendo Switch Sports (0100D2F00D5C0000): the letter cache asks for a picture 32,768 high. From nxnative's patches.py (seedds, MIT), as rows; its 60 fps code is not taken.
+# Many phone GPUs stop at 16,384: the picture is refused and no text is drawn. The height is read once and every letter's place follows it, so the shorter one keeps all of them.
+match	main	letter cache height 16384	3484	94612caa255a1eff902052ffd887661f4df12917cdf02d8c0bc354af866169fc
+match_cut	0x2e8	c80640b9	08008852	letter cache height: ldr w8, [x22, #4] -> mov w8, #0x4000
+binding	what=letter cache height 16384	now=game	goal=host	purpose=rendering	why=the game asks for a 1024x32768 texture, over the size limit of many GPUs	checked=nxnative: one caller and one read in v0 and 1.5.0; not run in this app

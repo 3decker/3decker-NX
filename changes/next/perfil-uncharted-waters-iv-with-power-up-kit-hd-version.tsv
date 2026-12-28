@@ -1,0 +1,8 @@
+games	0100F0E0136BE000
+kind	nuevo
+status	en prueba
+tier	todas
+es	Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». No tiene textos en español ni en inglés: japonés, coreano y chino.
+pt	Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Não tem textos em português nem em inglês: japonês, coreano e chinês.
+en	It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game». It has no English text: Japanese, Korean and Chinese.
+source	seedds/nxnative db0c6fec (MIT)

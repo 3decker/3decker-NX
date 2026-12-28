@@ -23,7 +23,11 @@ A profile is refused, with nothing written, when its game.tsv has a key no code 
 (peanuts/tests/test_profile_sources.py has both checks), or its folder has a file this tool does not know (a patches.py, a reader): those need a person. A patches.tsv (rows the packer checks against the
 build and its bytes) comes along: read it first. What another project's profile says that this app can do without is in KEYS_LEFT, FILES_LEFT and ANDROID_LEFT below, each with why:
 it is left out, and game.tsv and README.md say so. Tables their author calls a sample of the game's shaders (PARTIAL) are left out too: Prepare then takes the dump's own.
-imported.tsv's last columns: name (where two programs of a collection share one) and set (rows its author's notes give and game.tsv does not: glslc_outputs=2). A patches.py is code: write its cuts as the profile's patches.tsv here first, by hand, and the tool then leaves the patches.py out."""
+imported.tsv's last columns: name (where two programs of a collection share one) and set (rows its author's notes give and game.tsv does not: glslc_outputs=2). A patches.py is code: write its cuts as the profile's patches.tsv here first, by hand, and the tool then leaves the patches.py out.
+Code that rows cannot say stays a patches.py: put the read copy here first, and it is kept.
+
+imported_changes.tsv has what a person decided after reading a profile, one row each: `left <key or file name>` is not brought, `added <row>` goes at the end of game.tsv
+(` | ` stands for a tab). The reason goes in game.tsv beside it and in the README's note."""
 import csv
 import gzip
 import os
@@ -34,6 +38,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 LIST = Path(__file__).with_name('imported.tsv')
+CHANGES = Path(__file__).with_name('imported_changes.tsv')
 sys.path[:0] = [str(REPO / 'peanuts/tests'), str(REPO / 'dm/tools')]
 SIDES = {'1': ('Switch 1', 'dm'), '2': ('Switch 2', 's2/dm')}
 SOURCES = {'kits': ('davdxpx/peanuts-kits', 'GPL-3.0-only', 'kits', 'dev'), 'nxnative': ('seedds/nxnative', 'MIT', 'dm/games', 'main'),
@@ -101,6 +106,12 @@ def rows():
         return {r['id']: r for r in csv.DictReader((l for l in f if not l.startswith('#')), delimiter='\t', quoting=csv.QUOTE_NONE)}
 
 
+def changes(i, what=None):   # [(what, key, file or row, why)] of one game
+    with open(CHANGES, encoding='utf-8', newline='') as f:
+        got = [(c['what'], c['row'].replace(' | ', '\t'), c['why']) for c in csv.DictReader((l for l in f if not l.startswith('#')), delimiter='\t', quoting=csv.QUOTE_NONE) if c['id'] == i]
+    return [c for c in got if what in (None, c[0])]
+
+
 def folder(r): return REPO / SIDES[r['switch']][1] / 'games' / r['id']
 
 
@@ -165,9 +176,12 @@ def game_tsv(r, text, commit, said=()):
     out = []
     wide = {l.split('\t')[2] for l in lines if l.startswith('aspect_plan\t')} - ASPECT   # the rows work together: all or none
     if wide: out.append(left('aspect_plan', "its wide picture is code of another loader: the game keeps the Switch's shape"))
+    cut = {row: why for _, row, why in changes(r['id'], 'left')}
     for l in lines:
         for a, b in RENAMED.items(): l = re.sub(rf'\b{a}\b', b, l)
         c = l.split('\t')
+        if c[0] in ('build', 'package', 'shader_versions'): c = [x.strip() for x in c]; l = '\t'.join(c)
+        if c[0] in cut: l = f"# 3DECKER-NX: {c[0]} left out: {cut[c[0]]}"; c = ['']
         if c[0] == 'aspect_plan' and wide: continue
         if c[0] == 'option' and c[1] in OPTIONS_LEFT: l = left(c[1], OPTIONS_LEFT[c[1]])
         if c[0] == 'recommend' and any(f'option.{o}=' in l for o in OPTIONS_LEFT): continue
@@ -198,6 +212,7 @@ def game_tsv(r, text, commit, said=()):
             if not re.search(r'README\.md|peanuts-docs/reference', ' '.join(block)): out.append("# 3DECKER-NX: the author's reason is in README.md")
         out.append(l)
     if opengl(r): out += ['', "# 3DECKER-NX: this row lets a pack have no NVN shaders (pack_android.py no_nvn_shaders)", f"shader_note\t{value(text, 'name')} has no NVN shaders (its GLSL shaders go through the GL layer)"]
+    for _, row, why in changes(r['id'], 'added'): out += ['', f'# 3DECKER-NX: {why}', row]
     at = next((i for i, l in enumerate(out) if not l.startswith('#')), 0)
     if r.get('set'):   # in place of the profile's own row of that key
         new = [x.split('=', 1) for x in r['set'].split(';')]
@@ -225,6 +240,7 @@ def note(r, text, commit):
     if '# 3DECKER-NX: 1 GiB more' in text: out.append('> - The alias region is 5.375 GiB here instead of 4.375 (`game.tsv` says why). It is address space, not memory.')
     out += [f'> - {m[1][0].upper() + m[1][1:]}.' for m in re.finditer(r'^# 3DECKER-NX: (`[^`]+` left out: .*)$', text, re.M)]
     if value(text, 'glslc_outputs') and not r['en']: out.append(f"> - The game makes shaders when it starts ({value(text, 'glslc_outputs')} programs by the author's count): Prepare starts it once to save them, then finishes.")
+    for what, row, why in changes(r['id']): out.append(f"> - `{row.split(chr(9))[0]}` left out: {why}." if what == 'left' else f"> - Added here (`{' '.join(row.split(chr(9))[:2])}`): {why}.")
     if r['en']: out.append(f"> - {r['en']}")
     return '\n'.join(out)
 
@@ -275,7 +291,7 @@ def files(clone, rev, r):
     if kind(r) in ('peanuts', 'peanuts-dm', 'polar', 'switchu'): paths = [root]
     else: paths = [f'{root}/profile', f'{root}/shaders'] if kind(r) == 'kits' else [f'{root}/game.tsv']
     commit = git(clone, 'log', '-1', '--format=%h', '--abbrev=8', rev, '--', *paths).decode().strip()
-    new, unknown, said = {}, [], []
+    new, unknown, said, cut = {}, [], [], {row for _, row, _ in changes(r['id'], 'left')}
     text = next(lf(d).decode('utf-8') for n, d in have.items() if n.rsplit('/', 1)[-1] == 'game.tsv')
     partial = any(tuple(l.split('\t')[:2]) in PARTIAL for l in text.splitlines())
     for name, data in have.items():
@@ -283,7 +299,9 @@ def files(clone, rev, r):
         if name.startswith('versions/') and partial: continue   # a sample's tables, by version
         if name.startswith('cheats/'): continue
         if base.endswith('.gz'): base, data = base[:-3], gzip.decompress(data)
-        if base in ('game.tsv', 'README.md') or base in TABLES: new[base] = lf(data).decode('utf-8')
+        if base in cut: print(f"{r['id']}: {base} left out")
+        elif base in ('game.tsv', 'README.md') or base in TABLES: new[base] = lf(data).decode('utf-8')
+        elif base == 'patches.py' and (folder(r) / 'patches.py').is_file(): print(f"{r['id']}: patches.py: the one here, already read, stays")
         elif base == 'patches.py' and (folder(r) / 'patches.tsv').is_file(): print(f"{r['id']}: patches.py left out, patches.tsv here stands for it")
         elif base == 'android.tsv' and kind(r) == 'nx2android':   # that app's launcher card
             more, bad = android(lf(data).decode('utf-8')); said += more; unknown += bad

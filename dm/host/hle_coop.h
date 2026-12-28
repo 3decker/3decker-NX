@@ -58,6 +58,18 @@ typedef struct { int32_t fd; int16_t events, revents; } coop_pollfd;
 void dm_sk_seterr(int e);                     // hle_net.c: the calling thread's socket error code and the game's C errno (Linux numbers, as Horizon's)   PEANUTS(upstream-candidate)
 int dm_sk_geterr(void);
 void dm_nifm_local_mode(int on);              // hle_net.c: nn::nifm::SetLocalNetworkMode, for IsNetworkAvailable with a co-op node   PEANUTS
+// 3DECKER-NX: datagram sockets inside the process (net_localudp.h, DM_NET_LOCAL_UDP): 1 with the result in *r, 0 when s is not one
+int dm_ludp_bind(int64_t *r, int s, const void *sa, uint32_t len);
+int dm_ludp_connect(int64_t *r, int s, const void *sa, uint32_t len);
+int dm_ludp_getsockname(int64_t *r, int s, void *sa, uint32_t *len);
+int dm_ludp_getpeername(int64_t *r, int s, void *sa, uint32_t *len);
+int dm_ludp_setsockopt(int64_t *r, int s, int l, int o, const void *v, uint32_t n);
+int dm_ludp_getsockopt(int64_t *r, int s, int l, int o, void *v, uint32_t *n);
+int dm_ludp_fcntl(int64_t *r, int s, int cmd, int v);
+int dm_ludp_ioctl(int64_t *r, int s, uint32_t req, void *d);
+int dm_ludp_sendto(int64_t *r, int s, const void *b, uint64_t n, int f, const void *sa, uint32_t len);
+int dm_ludp_recvfrom(int64_t *r, int s, void *b, uint64_t n, int f, void *sa, uint32_t *len);
+#define LUDP(call, ...) do { int64_t lr_; if (dm_ludp_##call(&lr_, __VA_ARGS__)) return (int)lr_; } while (0)
 #if NX_COOP_VENDOR
 coop_node *dm_coop_node(void);                 // NULL when DM_COOP is unset, empty, "off" or "0"
 coop_node *dm_coop_node_made(void);            // the node if it was made already, else NULL; never makes it (readers from the app's side)   PEANUTS

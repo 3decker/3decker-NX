@@ -1,0 +1,54 @@
+# What a person left out of an imported profile, or added to it, after reading it (import_profile.py: `left` a key or a file, `added` a row of game.tsv, ` | ` for a tab)
+id	what	row	why
+010078D000F88000	left	patches.py	its 60 fps code is not taken; the game keeps the console's frame rate
+0100B28014132000	left	patches.py	its 60 fps code is not taken; the game keeps the console's frame rate
+0100B28014132000	left	fps_target	nothing is taken from the profile's 60 fps code, and without it the row has no use
+0100B28014132000	left	fps_hold	nothing is taken from the profile's 60 fps code, and without it the row has no use
+0100B28014132000	left	fps_limit	nothing is taken from the profile's 60 fps code, and without it the row has no use
+0100B28014132000	left	fps_modes	nothing is taken from the profile's 60 fps code, and without it the row has no use
+010017A0128C4000	left	patches.py	its 60 fps code is not taken; the game keeps the console's frame rate
+0100D2F00D5C0000	left	fps_target	nothing is taken from the profile's 60 fps code, and without it the row has no use
+01006BB00800A000	left	patches.py	its 60 fps code is not taken; the game keeps the console's frame rate
+01006BB00800A000	added	option | DM_VK_MIP_PREFIX | Shared textures fix | Reads a texture that shares its memory with a longer one from the same image, so blank textures get their picture. Restart the game to apply. | restart	a texture that begins at the first level of a longer one was drawn blank in this game
+01006BB00800A000	added	recommend | any | option.DM_VK_MIP_PREFIX=on	the option above, on by default for this game
+0100EC800800C000	added	option | DM_VK_MIP_PREFIX | Shared textures fix | Reads a texture that shares its memory with a longer one from the same image, so blank textures get their picture. Restart the game to apply. | restart	a texture that begins at the first level of a longer one was drawn blank in this game
+0100EC800800C000	added	recommend | any | option.DM_VK_MIP_PREFIX=on	the option above, on by default for this game
+0100C9F009F7A000	left	patches.py	its 60 fps code is not taken; the game keeps the console's frame rate
+0100C9F009F7A000	left	fps_target	nothing is taken from the profile's 60 fps code, and without it the row has no use
+01000A10041EA000	left	fps_target	nothing is taken from the profile's 60 fps code, and without it the row has no use
+01001A5014220000	left	fps_target	the author's 60 fps was not checked here; the game keeps the console's frame rate
+01009CD00E3AA000	left	patches.tsv	it raises the picture size in docked mode with a gate this app does not have; the game keeps its own size
+0100D830204E0000	left	android_pad_map	this app has its own button setting
+0100D0400D27A000	left	patches.py	its 60 fps code is not taken; the game keeps the console's frame rate
+0100F0E0136BE000	left	patches.py	its 60 fps code is not taken; the game keeps the console's frame rate
+01005C600AC68000	left	patches.py	its 60 fps code is not taken; the game keeps the console's frame rate
+01005C600AC68000	left	fps_target	nothing is taken from the profile's 60 fps code, and without it the row has no use
+0100E66010ADE000	left	patches.py	its 60 fps code is not taken; the game keeps the console's frame rate
+0100E66010ADE000	left	ini_defaults.tsv	it holds the settings of that 60 fps code alone
+0100E66010ADE000	left	mem_39bit	that row is a Mac host's; the row at the end says the same to this one
+0100E66010ADE000	added	address_space | 39	the 39-bit address space the game asks for
+0100E66010ADE000	added	option | DM_NET_LOCAL_UDP | Local network stand-in | Lets the game's own threads talk through the network functions inside the phone, which its missions need to finish loading. Restart the game to apply. | restart	the engine wakes its own network thread through local sockets, and its missions do not finish loading without them
+0100E66010ADE000	added	recommend | any | option.DM_NET_LOCAL_UDP=on	the option above, on by default for this game
+0100582010AE0000	left	patches.py	its 60 fps code is not taken; the game keeps the console's frame rate
+0100582010AE0000	left	ini_defaults.tsv	it holds the settings of that 60 fps code alone
+0100582010AE0000	left	mem_39bit	that row is a Mac host's; the row at the end says the same to this one
+0100582010AE0000	added	address_space | 39	the 39-bit address space the game asks for
+0100582010AE0000	added	option | DM_NET_LOCAL_UDP | Local network stand-in | Lets the game's own threads talk through the network functions inside the phone, which its missions need to finish loading. Restart the game to apply. | restart	the engine wakes its own network thread through local sockets, and its missions do not finish loading without them
+0100582010AE0000	added	recommend | any | option.DM_NET_LOCAL_UDP=on	the option above, on by default for this game
+0100CD3010AE2000	left	patches.py	its 60 fps code is not taken; the game keeps the console's frame rate
+0100CD3010AE2000	left	ini_defaults.tsv	it holds the settings of that 60 fps code alone
+0100CD3010AE2000	left	mem_39bit	that row is a Mac host's; the row at the end says the same to this one
+0100CD3010AE2000	added	address_space | 39	the 39-bit address space the game asks for
+0100CD3010AE2000	added	option | DM_NET_LOCAL_UDP | Local network stand-in | Lets the game's own threads talk through the network functions inside the phone, which its missions need to finish loading. Restart the game to apply. | restart	the engine wakes its own network thread through local sockets, and its missions do not finish loading without them
+0100CD3010AE2000	added	recommend | any | option.DM_NET_LOCAL_UDP=on	the option above, on by default for this game
+0100FC60185AE000	left	patches.py	its cuts make the engine reserve less address space for a phone that gives little; with the row at the end this app gives it the console's own
+0100FC60185AE000	added	address_space | 39	the 39-bit address space the game asks for, as the other release of this game has it
+0100FC60185AE000	left	shader_facts.tsv	it says nothing without the shader map, which the profile came without: Prepare makes both from the game's files
+0100FC60185AE000	left	shader_map.tsv.conflicts.tsv	it says nothing without the shader map, which the profile came without: Prepare makes both from the game's files
+0100FC60185AE000	left	pso_pairs.tsv	it says nothing without the shader map, which the profile came without: Prepare makes both from the game's files
+0100FC60185AE000	left	bf_want.tsv	it says nothing without the shader map, which the profile came without: Prepare makes both from the game's files
+0100C1300BBC6000	left	fps_target	nothing is taken for 60 fps, which its author did not reach: the game keeps the console's frame rate
+0100C1300BBC6000	left	fps_limit	nothing is taken for 60 fps, which its author did not reach: the game keeps the console's frame rate
+0100C1300BBC6000	left	present_interval	nothing is taken for 60 fps, which its author did not reach: the game keeps the console's frame rate
+0100361007268000	left	patches.py	it holds a wide-screen try its author had not finished
+0100361007268000	left	tex_cpu_uncached	this app has no such switch, so textures the game writes straight into the GPU's memory may be missing

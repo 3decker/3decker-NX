@@ -972,6 +972,34 @@ One row per profile; the notes are each profile's `README.md`.
 | [Cave Story+](0100B7D0022EE000/README.md) | `0100B7D0022EE000` | 1.3 | 11.4.3 | Native C++, GLSLC, NintendoSDK_movie; profile from nxnative, untested here | NVN |
 | [Tetris® Forever](0100FAA020246000/README.md) | `0100FAA020246000` | 1.0.7 | 21.4.2 | Digital Eclipse's Bakesale Engine, NintendoSDK_movie; profile from nxnative, untested here | NVN |
 | [Disgaea 4 Complete+](0100A9800E9B4000/README.md) | `0100A9800E9B4000` | 1.1.0 | 7.4.0 | Nippon Ichi's engine; profile from peanuts-kits, untested here | NVN |
+| [DRAGON BALL XENOVERSE 2 FOR NINTENDO SWITCH](010078D000F88000/README.md) | `010078D000F88000` | 1.26.01 | 10.4.1 | Dimps' engine, Havok, CRIWARE; profile from nxnative, untested here | NVN |
+| [Samurai Warriors 5](0100B28014132000/README.md) | `0100B28014132000` | v196608 | 10.6.0 | Koei Tecmo's KTGL; profile from peanuts-native, untested here | NVN |
+| [Zombie Army 4: Dead War](01000BF0152FA000/README.md) | `01000BF0152FA000` | 1.1.0 | 13.3.0 | Rebellion's Asura engine; profile from peanuts-kits, untested here | NVN |
+| [JoJo's Bizarre Adventure: All-Star Battle R](010017A0128C4000/README.md) | `010017A0128C4000` | 2.3.3 | 13.3.2 | CyberConnect2's engine, CRIWARE; profile from nxnative, untested here | NVN |
+| [Nintendo Switch Sports](0100D2F00D5C0000/README.md) | `0100D2F00D5C0000` | 1.5.0 | 13.3.4 | Nintendo EPD's engine (sead, agl, gsys), Havok; profile from nxnative, untested here | NVN |
+| [Crysis Remastered](0100E66010ADE000/README.md) | `0100E66010ADE000` | 1.8.0 | 10.8.0 | CryEngine (Saber Interactive port); profile from nxnative, untested here | NVN |
+| [Crysis 2 Remastered](0100582010AE0000/README.md) | `0100582010AE0000` | 1.3.0 | 10.8.0 | CryEngine (Saber Interactive port); profile from nxnative, untested here | NVN |
+| [Crysis 3 Remastered](0100CD3010AE2000/README.md) | `0100CD3010AE2000` | 1.3.0 | 10.8.0 | CryEngine (Saber Interactive port); profile from nxnative, untested here | NVN |
+| [NARUTO SHIPPUDEN™: Ultimate Ninja® STORM 3 Full Burst](01006BB00800A000/README.md) | `01006BB00800A000` | 1.0.1 | 4.4.0 | CyberConnect2's engine, CRIWARE; profile from nxnative, untested here | NVN |
+| [NARUTO SHIPPUDEN: Ultimate Ninja STORM TRILOGY](0100EC800800C000/README.md) | `0100EC800800C000` | 1.0.0 | 4.4.0 | CyberConnect2's NUCC engine, CRIWARE; profile from peanuts-native, untested here | NVN |
+| [Teenage Mutant Ninja Turtles: Shredder's Revenge](0100FE701475A000/README.md) | `0100FE701475A000` | 1.0.9 | 13.3.2 | Tribute Games' ParisEngine (MonoGame), NintendoSDK_movie; profile from nxnative, untested here | NVN |
+| [Xenoblade Chronicles 2: Torna - The Golden Country](0100C9F009F7A000/README.md) | `0100C9F009F7A000` | 2.0.1 | 3.5.0 | Monolith Soft's engine; profile from nxnative, untested here | NVN |
+| [The Elder Scrolls V: Skyrim](01000A10041EA000/README.md) | `01000A10041EA000` | 1.1.404.0 | 14.3.0 | Creation Engine, Havok, Bink 2; profile from nxnative, untested here | NVN |
+| [Atelier Lydie & Suelle: The Alchemists and the Mysterious Paintings DX](01001A5014220000/README.md) | `01001A5014220000` | 1.0.3 | 10.6.0 | Gust's engine on Koei Tecmo's KTGL; profile from nxnative, untested here | NVN |
+| [COTTON Fantasy](0100F67016E1E000/README.md) | `0100F67016E1E000` | 1.00 | 13.3.2 | Success's own engine, GLSLC; profile from nxnative, untested here | NVN |
+| [LUNARiA -Virtualized Moonchild-](010020901D47E000/README.md) | `010020901D47E000` | 1.0.0 | 16.2.4 | Prototype's own engine; profile from peanuts-native, untested here | NVN |
+| [GRIME II](010003402954C000/README.md) | `010003402954C000` | 1.3.19000 | 21.4.4 | Unity 6000.3.13f1 IL2CPP, FMOD; profile from nxnative, untested here | NVN |
+| [Super Woden Rally Edge](010066C027434000/README.md) | `010066C027434000` | 1.0.0 | 21.4.7 | Unity 6000.3.17f1 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
+| [Art of Balance](01008EC006BE2000/README.md) | `01008EC006BE2000` | 1.1 | 5.4.0 | Shin'en's own engine; profile from nxnative, untested here | NVN |
+| [Ben 10: Power Trip](01009CD00E3AA000/README.md) | `01009CD00E3AA000` | v0 | 9.3.1 | Unity 2019.2.15f1 IL2CPP; profile from peanuts-native, untested here | NVN |
+| [LEGO MARVEL Super Heroes 2](01007690040A0000/README.md) | `01007690040A0000` | 1.0.7 | 4.4.0 | TT Games' own engine (Nu2); profile from peanuts-native, untested here | NVN |
+| [Tape to Tape](0100D830204E0000/README.md) | `0100D830204E0000` | 1.0.0 | 21.4.4 | Unity 6000.0.68f1 IL2CPP, FMOD; profile from peanuts-native, untested here | NVN |
+| [Mario + Rabbids® Sparks of Hope](0100FC60185AE000/README.md) | `0100FC60185AE000` | 1.6.2 | 13.3.5 | Snowdrop; profile from peanuts-native, untested here | NVN |
+| [Romancing SaGa 3](0100D0400D27A000/README.md) | `0100D0400D27A000` | 1.0.2 | 7.3.0 | Unity 2017.4.20f2 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
+| [Uncharted Waters IV with Power-Up Kit HD Version](0100F0E0136BE000/README.md) | `0100F0E0136BE000` | 1.0.2 | 10.4.1 | Koei Tecmo's KTGL; profile from nxnative, untested here | NVN |
+| [Valkyria Chronicles 4](01005C600AC68000/README.md) | `01005C600AC68000` | 1.0.0 | 4.5.0 | Sega's Fenrir engine, CRIWARE, NintendoSDK_movie; profile from nxnative, untested here | NVN |
+| [ABZU](0100C1300BBC6000/README.md) | `0100C1300BBC6000` | v0 | 5.3.0 | Unreal Engine 4; profile from peanuts-native, untested here | NVN |
+| [MotoGP™18](0100361007268000/README.md) | `0100361007268000` | 1.0.0 | 4.5.0 | Unreal Engine 4.19; profile from nx2android, untested here | NVN |
 
 ## Keys
 
