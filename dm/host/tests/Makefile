@@ -177,6 +177,8 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_rbswap
 # PEANUTS: depth feedback loop keep-pass without fb_loop
 	$(B)/t_android_dloop
+# the pixel shaders drawn coarser and their rates (DM_VK_COARSE_PS)
+	$(B)/t_android_coarse
 # PEANUTS: occlusion queries out of tile memory (DM_VK_OQ_SYSMEM)
 	$(B)/t_android_oqsys
 # PEANUTS: render conditions the GPU decides (DM_VK_RC_GPU)
@@ -963,6 +965,10 @@ $(B)/t_android_rbswap: t_android_rbswap.c $(VKA)/vka_rbswap.h | $(B)
 # PEANUTS: depth feedback loop keep-pass without fb_loop, and depth feedback splits (vka_dloop.h; vka_draw.c draw_body)
 run: $(B)/t_android_dloop
 $(B)/t_android_dloop: t_android_dloop.c $(VKA)/vka_dloop.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ $<
+# The pixel shaders drawn coarser and their rates (vka_coarse.h; vka_dev.c reads the list, vka_draw.c sets the rate)
+run: $(B)/t_android_coarse
+$(B)/t_android_coarse: t_android_coarse.c $(VKA)/vka_coarse.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ $<
 # PEANUTS: occlusion queries out of tile memory on Turnip (vka_oqsys.h; vka_draw.c draw_body, DM_VK_OQ_SYSMEM)
 run: $(B)/t_android_oqsys

@@ -29,7 +29,7 @@
     X(vkCmdSetViewport) X(vkCmdSetScissor) X(vkCmdSetCullMode) X(vkCmdSetFrontFace) X(vkCmdSetPrimitiveTopology) \
     X(vkCmdSetDepthTestEnable) X(vkCmdSetDepthWriteEnable) X(vkCmdSetDepthCompareOp) X(vkCmdSetDepthBoundsTestEnable) X(vkCmdSetStencilTestEnable) X(vkCmdSetStencilOp) \
     X(vkCmdSetStencilCompareMask) X(vkCmdSetStencilWriteMask) X(vkCmdSetStencilReference) X(vkCmdSetDepthBias) X(vkCmdSetDepthBiasEnable) \
-    X(vkCmdSetRasterizerDiscardEnable) X(vkCmdSetPrimitiveRestartEnable) X(vkCmdSetBlendConstants) X(vkCmdSetLineWidth) \
+    X(vkCmdSetRasterizerDiscardEnable) X(vkCmdSetPrimitiveRestartEnable) X(vkCmdSetBlendConstants) X(vkCmdSetLineWidth) X(vkCmdSetFragmentShadingRateKHR) \
     X(vkCmdPushDescriptorSetKHR) X(vkCmdSetVertexInputEXT) X(vkCmdPushConstants) X(vkCmdDrawMeshTasksEXT) X(vkCmdDrawMeshTasksIndirectEXT) \
     X(vkCmdDrawIndirectCount) X(vkCmdDrawIndexedIndirectCount) X(vkCmdBeginQuery) X(vkCmdEndQuery) \
     X(vkCmdSetAttachmentFeedbackLoopEnableEXT) /* PEANUTS: feedback loops (vka_draw.c), recorded in order with the draws */
@@ -322,6 +322,9 @@ static void VKAPI_CALL e_vkCmdSetBlendConstants(VkCommandBuffer cb, const float 
     DIRECT(vkCmdSetBlendConstants, cb, c); BEGIN(r_val, E_vkCmdSetBlendConstants, 0); memcpy(r->f, c, 16); END();
 }
 static void VKAPI_CALL e_vkCmdSetLineWidth(VkCommandBuffer cb, float w) { DIRECT(vkCmdSetLineWidth, cb, w); BEGIN(r_val, E_vkCmdSetLineWidth, 0); r->f[0] = w; END(); }
+static void VKAPI_CALL e_vkCmdSetFragmentShadingRateKHR(VkCommandBuffer cb, const VkExtent2D *s, const VkFragmentShadingRateCombinerOpKHR ops[2]) {
+    DIRECT(vkCmdSetFragmentShadingRateKHR, cb, s, ops); BEGIN(r_val, E_vkCmdSetFragmentShadingRateKHR, 0); r->v[0] = s->width; r->v[1] = s->height; r->v[2] = ops[0]; r->v[3] = ops[1]; END();
+}
 static size_t info_size(const VkWriteDescriptorSet *w) {
     if (w->pImageInfo && (w->descriptorType == VK_DESCRIPTOR_TYPE_SAMPLER || w->descriptorType == VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER || w->descriptorType == VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE ||
                           w->descriptorType == VK_DESCRIPTOR_TYPE_STORAGE_IMAGE || w->descriptorType == VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT)) return w->descriptorCount * sizeof(VkDescriptorImageInfo);
