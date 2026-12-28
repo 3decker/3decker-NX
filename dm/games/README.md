@@ -553,6 +553,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Library Of Ruina](0100E7A019246000/README.md) | `0100E7A019246000` | 1.03 | 15.3.2 | Unity 2021.3.19f1 IL2CPP; profile from nx2android, untested here | NVN |
 | [STAR OCEAN First Departure R](0100EBF00E702000/README.md) | `0100EBF00E702000` | 1.0.0 | 8.2.1 | engine not recorded; profile from nx2android, untested here | NVN |
 | [SUPER ROBOT WARS 30 (Korean version)](0100ECB0129BE000/README.md) | `0100ECB0129BE000` | 1.2.3 | 11.4.3 | engine not recorded; profile from nx2android, untested here | NVN |
+| [SUPER ROBOT WARS 30](010022201229A000/README.md) | `010022201229A000` | 1.2.3 | 11.4.3 | engine not recorded; copy of `0100ECB0129BE000`'s profile, untested here | NVN |
 | [BLAZBLUE CENTRALFICTION Special Edition](0100EE800C93E000/README.md) | `0100EE800C93E000` | 1.0.1 | 5.5.0 | engine not recorded; profile from nx2android, untested here | NVN |
 | [PICROSS X : PICBITS VS UZBOROSS](0100F08018840000/README.md) | `0100F08018840000` | 1.1.0 | 13 | Unity; profile from nx2android, untested here | NVN |
 | [Mortal Kombat 11](0100F2200C984000/README.md) | `0100F2200C984000` | 1.0.26 | 9.3.1 | Unreal Engine 3 (NetherRealm); profile from nx2android, untested here | NVN |
@@ -725,7 +726,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Yo-kai Gakuen Y: Waiwai Gakuen Seikatsu](010051D010FC2000/README.md) | `010051D010FC2000` | 4.0.0 | 10.4.1 | Level-5's engine, CRIWARE; profile from nxnative, untested here | NVN |
 | [Islanders](0100522014E10000/README.md) | `0100522014E10000` | 1.0.1 | 10.4.1 | Unity 2019.4.21f1 IL2CPP, FMOD; profile from nxnative, untested here | NVN |
 | [ISLANDERS: New Shores](0100522020894000/README.md) | `0100522020894000` | 1.0.7 | 18.3.7 | Unity 2022.3.51f1 IL2CPP, FMOD; profile from nxnative, untested here | NVN |
-| [Grindstone](0100538012496000/README.md) | `0100538012496000` | 1.1.35 | 14.3.0 | Unity 2021.3.8f1 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
+| [Grindstone](0100538012496000/README.md) | `0100538012496000` | 1.1.35, 1.1.36 | 14.3.0 | Unity 2021.3.8f1 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
 | [Richman 4 Fun](010068B0185E8000/README.md) | `010068B0185E8000` | 1.8 | 14.3.0 | Unity 2021.3.11f1 IL2CPP, FMOD; profile from nxnative, untested here | NVN |
 | [RIVE: Ultimate Edition](010069C00401A000/README.md) | `010069C00401A000` | 1.22 | 8.2.0 | —; profile from nxnative, untested here | NVN |
 | [ZENONIA 1](01006BE029808000/README.md) | `01006BE029808000` | 1.1.1 | 22.2.5 | Unity 6000.3.21f1 IL2CPP, FMOD; profile from nxnative, untested here | NVN |
@@ -742,7 +743,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [BUSTAFELLOWS](0100A9101418C000/README.md) | `0100A9101418C000` | 1.0.3 | 10.4.1 | Unity 2019.4.15f1 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
 | [ANONYMOUS;CODE](0100A9B0187CA000/README.md) | `0100A9B0187CA000` | 1.2.0 | 13.3.2 | M2's ADV engine, NintendoSDK_movie; profile from nxnative, untested here | NVN |
 | [Risk of Rain](0100AAA00ACBE000/README.md) | `0100AAA00ACBE000` | 1.0.3 | 4.5.0 | —; profile from nxnative, untested here | NVN |
-| [BioShock Remastered](0100AD10102B2000/README.md) | `0100AD10102B2000` | 1.0.2 | 9.3.1 | Unreal Engine 3 (Blind Squirrel), Scaleform, Bink; profile from nxnative, untested here | NVN |
+| [BioShock Remastered](0100AD10102B2000/README.md) | `0100AD10102B2000` | 1.0.2, 1.0.3 | 9.3.1 | Unreal Engine 3 (Blind Squirrel), Scaleform, Bink; profile from nxnative, untested here | NVN |
 | [Eternal Palace Sakura](0100BC402704C000/README.md) | `0100BC402704C000` | 1.0.1 | 21.4.7 | Unity 6000.0.75f1 IL2CPP, Wwise; profile from nxnative, untested here | NVN |
 | [Ni no Kuni II: Revenant Kingdom](0100BE7013E06000/README.md) | `0100BE7013E06000` | 1.10 | 11.4.3 | Level-5's own, CRIWARE; profile from peanuts-kits, untested here | NVN |
 | [Game Boy – Nintendo Classics](0100C62011050000/README.md) | `0100C62011050000` | 3.1.0 | 20.5.3 | Nintendo's own Game Boy / Game Boy Color emulator (Lua UI, NintendoSDK_movie); profile from nxnative, untested here | NVN |
@@ -1018,6 +1019,10 @@ One row per profile; the notes are each profile's `README.md`.
 | [MotoGP 24](010040401D564000/README.md) | `010040401D564000` | 1.0.5 | 16.2.6 | Unreal Engine 4; profile from SuryaPlay, untested here | NVN |
 | [FIFA 22 Legacy Edition](0100216014472000/README.md) | `0100216014472000` | 1.0.5 | 11.4.3 | EA's FIFA engine; profile from fifa22-nxnative, untested here | NVN |
 | [Shin Sangoku Musou 7 with Moushouden DX](01009D600CA88000/README.md) | `01009D600CA88000` | 1.0.0 | 5.6.0 | Koei Tecmo's KTGL; profile from nxnative, untested here | NVN |
+| [SpeedRunners](0100C8B00C4AE000/README.md) | `0100C8B00C4AE000` | 1.0.0 | 7.3.2 | Unity 2018.3.10f1 IL2CPP, FMOD, NintendoSDK_movie; profile from peanuts-kits, untested here | NVN |
+| [SpeedRunners 2: King of Speed](01004CC023582000/README.md) | `01004CC023582000` | 1.2.0 | 21.4.7 | Unity 6000.0.67f1 IL2CPP, FMOD, NintendoSDK_movie; profile from peanuts-kits, untested here | NVN |
+| [Look Outside](01004C80299B6000/README.md) | `01004C80299B6000` | 1.0.0 | 22.2.0 | MP2 Games' RPG Maker MZ runtime (QuickJS); profile from peanuts-kits, untested here | NVN |
+| [Ravenswatch](0100E6701DF4E000/README.md) | `0100E6701DF4E000` | 1.20.0 | 21.4.2 | its studio's own engine, FMOD; profile from peanuts-kits, untested here | NVN |
 
 ## Keys
 

@@ -1,8 +1,10 @@
 # BioShock Remastered (`0100AD10102B2000`)
 
+> **3decker-NX, 2026-12-28:** also takes 1.0.3 (`v131072`), its build from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native/pull/3752) (07860a00, GPL-3.0-or-later), not run in this app. On the phone its shader tables are made from the player's own game ([`shader_versions`](../README.md)). A game prepared from 1.0.2 stays as it is.
+
 > **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100AD10102B2000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: a new save, the menus, the plane cabin and the ocean after the crash.
 >
-> - Only the update 1.0.2 (`v65536`) is accepted.
+> - The updates 1.0.2 (`v65536`) and 1.0.3 (`v131072`) are accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 > - Its shader cache (`shadercache.nx`) is read since 3decker-NX 2.0.0 (`dm/gfx/tools/ssr_shadercache.py`); before, Prepare found almost no shaders. Not run with the game yet.
 

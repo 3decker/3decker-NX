@@ -1,0 +1,34 @@
+# Experimental game profile of Look Outside (Switch, base v0 = 1.0.0), MP2 Games RPG Maker MZ engine (QuickJS + NVN), SDK 22.2.0.
+# Shaders: 22 GLSLC shaders in Assets.dat.
+# 3DECKER-NX: profile of davdxpx/peanuts-kits 0707da26 (burkier, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	01004C80299B6000
+program_id	01004C80299B6000
+
+# ---- App ----
+name	Look Outside
+ipa	LookOutside.ipa
+app_category	public.app-category.role-playing-games
+
+# ---- Versions ----
+build	v0	1.0.0	main=e0a7301b434397dbd3ee9342d2562b84	sdk=fed212d6e0963706f9f4b16ea5d65879
+package	v0
+shader_versions	v0
+
+# ---- Files ----
+modules	main sdk
+romfs_marker	Assets.dat
+zip_store	.ogg:.png:.dat
+
+# ---- Memory ----
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+mem_used	0x6400000
+app_pool	0xCD500000
+sys_resource	0x0
+address_space	39
+
+# ---- Shader split ----
+shader_note	Look Outside shaders

@@ -1,0 +1,33 @@
+# kind: evidence  Look Outside shaders (GLSLC in RomFS + main) → control section + code area keys (dm/gfx/tools/shader_split.py)
+# column 5 records where each key first appears; no PC shader pairing supplied
+package	index	stage	dm_ctl_sha16	source
+ps_other.bin	0	pixel	0f3e076156e9904b	/Assets.dat#GLSLC@0x91804#var
+vs_other.bin	0	vertex	9be0dba60dfe1ccc	/Assets.dat#GLSLC@0x91804#var
+vs_other.bin	1	vertex	424a7396da6113bf	/Assets.dat#GLSLC@0x933c8#var
+ps_other.bin	1	pixel	61feeaa0ab87fdca	/Assets.dat#GLSLC@0x933c8#var
+ps_other.bin	2	pixel	4ac2e91a5837c410	/Assets.dat#GLSLC@0x944a4#var
+ps_other.bin	3	pixel	ba546a9d4e9bbd70	/Assets.dat#GLSLC@0x96b88#var
+ps_other.bin	4	pixel	1f7d17f03d59fa45	/Assets.dat#GLSLC@0x98a84#var
+vs_other.bin	2	vertex	7208aba3719d2e72	/Assets.dat#GLSLC@0x98a84#var
+vs_other.bin	3	vertex	0f741258605b287d	/Assets.dat#GLSLC@0x9afd8#var
+ps_other.bin	5	pixel	15502af357726eef	/Assets.dat#GLSLC@0x9afd8#var
+ps_other.bin	6	pixel	b8e853dcd511e253	/Assets.dat#GLSLC@0x9ce24#var
+vs_other.bin	4	vertex	cf2cddd69b9bd952	/Assets.dat#GLSLC@0x9ce24#var
+ps_other.bin	7	pixel	2d923c8599f75ea7	/Assets.dat#GLSLC@0x9f5a0#var
+vs_other.bin	5	vertex	e09172e8b1092711	/Assets.dat#GLSLC@0x9f5a0#var
+ps_other.bin	8	pixel	bfaed552dfc7aa50	/Assets.dat#GLSLC@0xa1244#var
+vs_other.bin	6	vertex	c8c3399f6ae05fb2	/Assets.dat#GLSLC@0xa1244#var
+ps_other.bin	9	pixel	c0022fe7dd7a2dad	/Assets.dat#GLSLC@0xa3cd0#var
+vs_other.bin	7	vertex	cd284da2c7f9f9c6	/Assets.dat#GLSLC@0xa3cd0#var
+ps_other.bin	10	pixel	59f3076b7135fb55	/Assets.dat#GLSLC@0xa5f74#var
+ps_other.bin	11	pixel	9013b2401dc23ea9	/Assets.dat#GLSLC@0xa8858#var
+ps_other.bin	12	pixel	2a47b8c72d2db9af	/Assets.dat#GLSLC@0xaaa54#var
+ps_other.bin	13	pixel	f671cff71f2a12f5	/Assets.dat#GLSLC@0xacce0#var
+ps_other.bin	14	pixel	084d2553b3c86d17	/Assets.dat#GLSLC@0xae394#var
+ps_other.bin	15	pixel	d6b042f2af372d14	/Assets.dat#GLSLC@0xb06f8#var
+ps_other.bin	16	pixel	620ce2784649b997	/Assets.dat#GLSLC@0xb1e74#var
+ps_other.bin	17	pixel	67303f9d6742e63c	/Assets.dat#GLSLC@0xb3a38#var
+ps_other.bin	18	pixel	595e827a81dfe075	/Assets.dat#GLSLC@0xb4b14#var
+ps_other.bin	19	pixel	b7e1a5f261673640	/Assets.dat#GLSLC@0xb6c88#var
+ps_other.bin	20	pixel	6d5d7f0bb9fe3988	/Assets.dat#GLSLC@0xb8214#var
+ps_other.bin	21	pixel	98137d7e632faf02	/Assets.dat#GLSLC@0xbbd40#var

@@ -1,0 +1,43 @@
+# Game profile of Ravenswatch (Switch, update 1.20.0 = v1310720)
+# Format: see peanuts-docs/reference/game-profile.md
+# The studio's own engine, SDK 21.4.2, NVN, FMOD; subsdk0 is the movie module, nro/ holds the Epic Online Services SDK.
+# 3DECKER-NX: profile of davdxpx/peanuts-kits e017de0b (Dooode, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	0100E6701DF4E000
+program_id	0100E6701DF4E000
+
+# ---- App ----
+name	Ravenswatch
+ipa	Ravenswatch.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v1310720	1.20.0	main=eb9abecbd6a348b5cc73bd60f512ad3d	subsdk0=070207ee2e345e1d67a6dcb30aacd4d9	sdk=a54aeb48bc09ad696a3eca7e7da37105
+package	v1310720
+shader_versions	v1310720
+baseline	3
+
+# ---- Files ----
+# every module main imports from
+modules	main subsdk0 sdk
+romfs_marker	DarkTalesResources/_Cooking/Wwtdr/Drdbq_MU.agzm
+zip_store	.agzm:.nro:.ot:.ry
+
+# ---- Memory ----
+# guess: at its start main asks once for a heap of the application pool less the used memory, and stops when it does not get it. The rewritten modules take 70 MB, more than
+# the default 64 MB: with 74 MB the heap (3210 MB) and the modules fit the pool. Computed
+mem_used	0x4A00000
+# guess: a 3328 MB heap region, which holds that heap
+mem_reserve	0x100000000
+# guess: the usual 256 MB
+mem_alias	0x10000000
+# the NPDM declares no system resource
+sys_resource	0x0
+# the NPDM declares a 39-bit address space: the Switch's 64 GB alias region, reserved without commit
+address_space	39
+
+# ---- Shader split ----
+# one GLSLC shader in each .zkz file; the game's file names are encoded
+shader_groups	/DarkTalesResources/=game
+shader_note	Ravenswatch shaders (update 1.20.0)

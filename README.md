@@ -434,6 +434,7 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (Asian release) | `0100D010190A8000` | Another edition of a game already here (same build ID as `0100D2D0190A4000`), not tested yet in this app; update 1.70 and 1.7.1 |
 | Danganronpa V3: Killing Harmony Anniversary Edition | `010083A016192000` | Another edition of a game already here (same build ID as `01001AB0140F2000`), not tested yet in this app; update 1.0.2 |
 | Tales of Berseria Remastered (Japanese release) | `0100E0D01F224000` | Another edition of a game already here (same build ID as `0100C2801F22C000`), not tested yet in this app; update 1.0.5 |
+| SUPER ROBOT WARS 30 | `010022201229A000` | Another edition of a game already here (same build ID as `0100ECB0129BE000`), not tested yet in this app; update 1.2.3 |
 | Spyro Reignited Trilogy | `010077B00E046000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (b46dfa1d, by aaron4567891-prog; GPL-3.0-only), not tested yet in this app; update 1.01 (v65536). Add both the base game and update 1.01. Use a Turnip driver: with the system one its author saw a doubled picture in motion and the game closed after 15 minutes |
 | Sonic Frontiers | `01004AD014BF0000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (b46dfa1d, by aaron4567891-prog; GPL-3.0-only), not tested yet in this app; update 1.4.1 (v458752). Use a Turnip driver, 27.0.0-R2 if you can: with T30 the open zone stopped, and with the system one the ground was missing |
 | Sniper Elite 4 | `010007B010FCC000` | Profile from [aidencantcode/SwitchUNative](https://github.com/aidencantcode/SwitchUNative) (59efe610, by aidencantcode; MIT), not tested yet in this app; update 1.3. In the first mission some textures may look pink or striped, and the plants may flicker |
@@ -530,6 +531,10 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | MotoGP 24 | `010040401D564000` | Profile from [xyraport/SuryaPlay](https://github.com/xyraport/SuryaPlay) (640c5f8a, by xyraport; GPL-3.0-or-later), not tested yet in this app; update 1.0.5 (v327680) |
 | FIFA 22 Legacy Edition | `0100216014472000` | Profile from [Jeb0978/fifa22-nxnative](https://github.com/Jeb0978/fifa22-nxnative) (81c1b91e, by Jeb0978; MIT), not tested yet in this app and never run on Android; update 1.0.5 (v327680). Offline only. Its author had one crash with no known cause |
 | Shin Sangoku Musou 7 with Moushouden DX | `01009D600CA88000` | Profile from [ZerrionGao/nxnative](https://github.com/ZerrionGao/nxnative) (8e4800ee, by ZerrionGao; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0). It is the Asian release: its text is in Japanese and Chinese |
+| SpeedRunners | `0100C8B00C4AE000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (1829c883, by marcinsz89; GPL-3.0-only), not tested yet in this app; base version 1.0.0 (v0) |
+| SpeedRunners 2: King of Speed | `01004CC023582000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (60e4cf05, by marcinsz89; GPL-3.0-only), not tested yet in this app; update 1.2.0 (v131072) |
+| Look Outside | `01004C80299B6000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (0707da26, by burkier; GPL-3.0-only), not tested yet in this app; base version 1.0.0 (v0) |
+| Ravenswatch | `0100E6701DF4E000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (e017de0b, by Dooode; GPL-3.0-only), not tested yet in this app; update 1.20.0 (v1310720). Offline only |
 
 <a id="games-183-nx"></a>
 Only run on a Mac (Switch 1):
@@ -644,7 +649,7 @@ Only run on a Mac (Switch 1):
 | Yo-kai Gakuen Y: Waiwai Gakuen Seikatsu | `010051D010FC2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 4.0.0 (v655360) |
 | Islanders | `0100522014E10000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.1 (v65536) |
 | ISLANDERS: New Shores | `0100522020894000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.7 (v458752) |
-| Grindstone | `0100538012496000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.1.35 (v1638400) |
+| Grindstone | `0100538012496000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.1.35 (v1638400) and 1.1.36 (v1703936) |
 | Richman 4 Fun | `010068B0185E8000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.8 (v786432) |
 | RIVE: Ultimate Edition | `010069C00401A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.22 (v131072) |
 | ZENONIA 1 | `01006BE029808000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.1.1 (v131072) |
@@ -658,7 +663,7 @@ Only run on a Mac (Switch 1):
 | BUSTAFELLOWS | `0100A9101418C000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.3 (v196608) |
 | ANONYMOUS;CODE | `0100A9B0187CA000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.2.0 (v131072) |
 | Risk of Rain | `0100AAA00ACBE000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.3 (v196608) |
-| BioShock Remastered | `0100AD10102B2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v65536) |
+| BioShock Remastered | `0100AD10102B2000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v65536) and 1.0.3 (v131072) |
 | Eternal Palace Sakura | `0100BC402704C000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.1 (v65536) |
 | Game Boy – Nintendo Classics | `0100C62011050000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 3.1.0 (v1376256) |
 | Love Is All Around 2 | `0100D2C024D06000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.16.0.223 (v131072) |

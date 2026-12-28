@@ -14,7 +14,9 @@ app_category	public.app-category.puzzle-games
 
 # ---- Versions ----
 build	v1638400	1.1.35	main=98af8ffc78db349dfc84aaa377726766	subsdk0=c781dd63daf0ddcdb9975da50a198f93	sdk=2aef2cffb104ee7c9e212fd2f4c731e9
-package	v1638400
+# 3DECKER-NX: 1.1.36 from davdxpx/peanuts-kits (0b6196b2, GPL-3.0-only), not run here. shader_versions leaves it out: its shader tables are made from the dump (dm/games/README.md)
+build	v1703936	1.1.36	main=55256d2f9eec453eba2b1671b4da5808	subsdk0=c781dd63daf0ddcdb9975da50a198f93	sdk=2aef2cffb104ee7c9e212fd2f4c731e9
+package	v1703936
 shader_versions	v1638400
 
 # ---- Files ----

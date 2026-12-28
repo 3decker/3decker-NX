@@ -18,7 +18,9 @@ app_category	public.app-category.games
 
 # ---- Versions ----
 build	v65536	1.0.2	main=d89ffaa2062e373d914d04bb73ca6c6f	sdk=ad3fdfbd62a5f4b082d385ffe420d440
-package	v65536
+# 3DECKER-NX: 1.0.3 from igawa6/peanuts-native (07860a00, GPL-3.0-or-later), not run here. shader_versions leaves it out: its shader tables are made from the dump (dm/games/README.md)
+build	v131072	1.0.3	main=0201a62eae00999730fd53af2bf2533d	sdk=148394139d9d26ca8afd5c9ba5d30601
+package	v131072
 shader_versions	v65536
 
 # ---- Files ----

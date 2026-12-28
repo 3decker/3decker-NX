@@ -616,6 +616,7 @@ EXPECTED = {
     '0100E7A019246000': ('Library Of Ruina', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100EBF00E702000': ('STAR OCEAN First Departure R', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100ECB0129BE000': ('SUPER ROBOT WARS 30 (Korean version)', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010022201229A000': ('SUPER ROBOT WARS 30', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100EE800C93E000': ('BLAZBLUE CENTRALFICTION Special Edition', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100F08018840000': ('PICROSS X : PICBITS VS UZBOROSS', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100F2200C984000': ('Mortal Kombat 11', 'target', '-', 'own', 'own', 'own', '60', '-'),
@@ -1178,6 +1179,10 @@ EXPECTED = {
     '010040401D564000': ('MotoGP 24', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100216014472000': ('FIFA 22 Legacy Edition', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '01009D600CA88000': ('Shin Sangoku Musou 7 with Moushouden DX', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100C8B00C4AE000': ('SpeedRunners', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01004CC023582000': ('SpeedRunners 2: King of Speed', 'limit', '-', 'own,60,45,40,30,20', 'own,60,45,40,30,20', 'own,60,45,40,30,20', '-', '-'),
+    '01004C80299B6000': ('Look Outside', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100E6701DF4E000': ('Ravenswatch', 'target', '-', 'own', 'own', 'own', '60', '-'),
 }
 
 if __name__ == '__main__':

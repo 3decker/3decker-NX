@@ -1,5 +1,5 @@
 # Prewarm seed list; empty until recorded from a gameplay route.
-# Recorded programs (P rows) from nxnative a8980282 (MIT), dm/tools/recorded_programs.py
+# Recorded programs (P rows) from nxnative 2ea1b25b (MIT), dm/tools/recorded_programs.py
 P	bc3391f853704645	0267a5dff8804f54
 P	bc3391f853704645	f88ea160fb5402f9
 P	80b3fa672ac7f520	e70414e3f726a3b0
@@ -681,3 +681,5 @@ P	8e5a05d31bf269ef	8a13bf17c766edca
 P	09a657dab54045b2	8bc2199f904207d4
 P	1291ca7b73ad49f9	1c63fb0e448cb7de
 P	219ae50c3e1adc39	1c63fb0e448cb7de
+P	de5df0e7b915b501	932556c4c98759a3
+P	7b971da5f3dfee11	e6f09987d55a67ae

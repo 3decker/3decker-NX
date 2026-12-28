@@ -1,6 +1,6 @@
 # Prewarm seed list (shipped in the app, next to shader_map.tsv). Rows: S<TAB>shader key<TAB>stage / R<TAB>render pipeline key (pso_skey hex) / C<TAB>compute shader key.
 # Provisional profile: empty until recorded on the Mac (DM_PSO_MANIFEST=off DM_PSO_RECORD).
-# Recorded programs (P rows) from nxnative a8980282 (MIT), dm/tools/recorded_programs.py
+# Recorded programs (P rows) from nxnative 2ea1b25b (MIT), dm/tools/recorded_programs.py
 P	0323b640ea6cd454	9d1fab793c51f040
 P	0323b640ea6cd454	7fd473860f8f36fd
 P	4e60bc8a7b555753	261fec843a43fd9b
@@ -1538,3 +1538,12 @@ P	e713fb232b839961	364af61790c37f4c
 P	9ef5fb68662b2251	-
 P	30b31c337d439675	078b46fa4efddaec
 P	a118b429c3b661dc	0cd9e8322fb1e59a
+P	846a891734763e66	-
+P	3d341c69314f80f1	5ae78a598add54c8
+P	61176ee34d414314	06cc60fa52dbfe10
+P	72710cfe4d55a0a2	881cdf6605523f42
+P	01bcdfb5fcf28512	2de2b271f94e6704
+P	e96ed7ca99896f52	743bbcc279d9423c
+P	598ec8a544257952	31b114672a240f79
+P	8d640e2445858a3b	-
+P	c60f9ecaca69d869	-

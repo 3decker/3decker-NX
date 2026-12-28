@@ -1,0 +1,27 @@
+# 3DECKER-NX: profile of davdxpx/peanuts-kits 60e4cf05 (marcinsz89, GPL-3.0-only). Not run in this app yet.
+title_id	01004CC023582000
+program_id	01004CC023582000
+name	SpeedRunners 2: King of Speed
+ipa	SpeedRunners2.ipa
+app_category	public.app-category.games
+build	v131072	1.2.0	main=cfa0027032208b81334e840061b44254	subsdk0=92a5f1a1e8d50e4d05b2212f564bf226	sdk=ab3835b2a37b1916e296f27e82dd4e36
+package	v131072
+shader_versions	v131072
+modules	main subsdk0 sdk
+romfs_marker	Data/globalgamemanagers
+zip_store	.assets:.bin:.bundle:.dat:.ress
+# Thor Max footprint min/median/peak 2149/2599/2644 MiB, GPU memory 442/907/979 MiB.
+# Alias mappings reached +5.02 GB and app pool usage reached 2.25 GB of 3.21 GB. See README.md.
+sys_resource	0x1000000
+mem_used	0x4000000
+mem_reserve	0x140000000
+mem_alias	0x118000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+address_space	39
+shader_groups	/Data/=data
+shader_note	SpeedRunners 2: King of Speed shaders (1.2.0)
+# Game sets nvnDeviceSetDepthMode near=0 at startup ([nvn] depth mode near=0)
+depth_mode	zero
+present_interval	display
+fps_limit	60

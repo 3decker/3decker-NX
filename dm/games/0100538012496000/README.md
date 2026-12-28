@@ -1,8 +1,10 @@
 # Grindstone (`0100538012496000`)
 
+> **3decker-NX, 2026-12-28:** also takes 1.1.36 (`v1703936`), its build from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/pull/439) (0b6196b2, GPL-3.0-only), not run in this app. On the phone its shader tables are made from the player's own game ([`shader_versions`](../README.md)). A game prepared from 1.1.35 stays as it is.
+
 > **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/0100538012496000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: two runs with no errors.
 >
-> - Only the update 1.1.35 (`v1638400`) is accepted.
+> - The updates 1.1.35 (`v1638400`) and 1.1.36 (`v1703936`) are accepted.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 > - The alias region is 5.375 GiB here instead of 4.375 (`game.tsv` says why). It is address space, not memory.
 
