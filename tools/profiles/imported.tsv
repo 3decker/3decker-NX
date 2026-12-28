@@ -144,3 +144,121 @@ id	switch	source	authors	sdk	engine	date	reports	ran	en	es	pt	tested
 01005CF01E784000	1	nxnative	seedds	17.5.0	Super Evil Megacorp's engine, FMOD	2026-12-27	1231	the tutorial as Leonardo, 60 fps				
 0100E1400BA96000	1	nxnative	seedds	5.6.0	Vigil / Kaiko (Keen, Havok, FMOD, Scaleform)	2026-12-27	1189	the opening in the burning city				
 0100FBD013AB6000	1	nxnative	seedds	10.4.1	Saber Interactive's engine, Havok	2026-12-27	1490	the opening scene in Michigan				
+010002800B818000	1	nxnative	seedds	4.5.0	FuturLab's Flayed engine	2026-12-27		Level 01				
+01000500296CA000	1	nxnative	seedds	19.3.16	Unity 2022.3.62f3 IL2CPP, FMOD	2026-12-27		the opening				
+01000BA01D500000	1	nxnative	seedds	16.2.4	Unity 2021.3.28f1 IL2CPP, FMOD	2026-12-27		the opening				
+01000C0029156000	1	nxnative	seedds	21.4.0	Unity 6000.3.10f1 IL2CPP, FMOD	2026-12-27		the opening				
+010012B020FDA000	1	nxnative	seedds	14.3.1	Unity 2021.3.16f1 IL2CPP, FMOD	2026-12-27		a match opening with no errors				
+010012F017576000	1	nxnative	seedds	20.5.3	Nintendo's own Game Boy Advance emulator (Lua UI, NintendoSDK_movie)	2026-12-27		the emulator's menu and a game				
+010016101100A000	1	nxnative	seedds	9.3.1	Unity 2017.4.33f1 IL2CPP, FMOD	2026-12-27		the opening				
+0100204021538000	1	nxnative	seedds	20.5.19	Unity 6000.0.60f1 IL2CPP, FMOD	2026-12-27		the opening				
+010025801CEA8000	1	nxnative	seedds	21.4.4	Unity 6000.0.68f1 IL2CPP, FMOD	2026-12-27		the opening				
+01002620102C6000	1	nxnative	seedds	9.3.1	Unreal Engine 3 (Blind Squirrel), Scaleform, Bink	2026-12-27		the legal pages of a new save and the game past them, 30 fps				
+01002AA026586000	1	nxnative	seedds	19.3.14	Unity 2022.3.62f2 IL2CPP, FMOD	2026-12-27		the opening				
+010031101D400000	1	nxnative	seedds	19.3.13	Unity 2022.3.61f1 IL2CPP, FMOD	2026-12-27		the opening				
+010033500E0DC000	1	nxnative	seedds	12.3.6	Unity 2020.3.14f1 IL2CPP, FMOD	2026-12-27		the opening				
+01003620068EA000	1	nxnative	seedds	4.5.0	Unity 2017.4.0f1 IL2CPP, FMOD	2026-12-27		the opening				
+010036D01937E000	1	nxnative	seedds	14.3.0	Unity 2020.3.36f1 IL2CPP, FMOD	2026-12-27		the opening				
+01003A8019D74000	1	nxnative	seedds	20.5.17	Unreal Engine 5.6.1	2026-12-27		the opening				
+01003B4015BE4000	1	nxnative	seedds	11.4.3	Unity 2019.4.28f1 IL2CPP, FMOD	2026-12-27		the opening				
+010042B015582000	1	nxnative	seedds	10.4.1	Unity 2019.4.21f1 (IL2CPP), FMOD	2026-12-27		the opening				
+010049C0075F0000	1	nxnative	seedds	8.2.1	Unity 2017.4.27f1 IL2CPP, FMOD	2026-12-27		the opening				
+010051D010FC2000	1	nxnative	seedds	10.4.1	Level-5's engine, CRIWARE	2026-12-27		the opening				
+0100522014E10000	1	nxnative	seedds	10.4.1	Unity 2019.4.21f1 IL2CPP, FMOD	2026-12-27		the first seconds of play				
+0100522020894000	1	nxnative	seedds	18.3.7	Unity 2022.3.51f1 IL2CPP, FMOD	2026-12-27		the opening				
+0100538012496000	1	nxnative	seedds	14.3.0	Unity 2021.3.8f1 IL2CPP, FMOD, NintendoSDK_movie	2026-12-27		two runs with no errors				
+010068B0185E8000	1	nxnative	seedds	14.3.0	Unity 2021.3.11f1 IL2CPP, FMOD	2026-12-27		the opening				
+010069C00401A000	1	nxnative	seedds	8.2.0	—	2026-12-27		smooth play with no crashes				
+01006BE029808000	1	nxnative	seedds	22.2.5	Unity 6000.3.21f1 IL2CPP, FMOD	2026-12-27		a long run and a save reload				
+01006F40119B6000	1	nxnative	seedds	10.4.1	Unity 2019.3.15f1 IL2CPP, FMOD	2026-12-27		the opening				
+0100748009A28000	1	nxnative	seedds	3.5.3	Unity 5.6.4p2 IL2CPP, FMOD	2026-12-27		the opening				
+010079500E0DA000	1	nxnative	seedds	9.3.1	Unity 2018.4.11f1 IL2CPP, FMOD	2026-12-27		the opening				
+01007CB025C58000	1	nxnative	seedds	21.4.7	Unity 6000.4.7f1 IL2CPP, FMOD	2026-12-27		the opening				
+010081A00EE62000	1	kits	machouchefarid1996-ctrl	18.3.5	Unity 2022.3.54f1 IL2CPP, FMOD	2026-12-27	1506	Realme GT 6 (Snapdragon 8 Gen 3), Turnip: boots and plays into gameplay				
+010082301EC24000	1	nxnative	seedds	21.4.0	Unity 6000.0.68f1 IL2CPP, CRIWARE, FMOD	2026-12-27		the opening				
+01008E700CAAC000	1	nxnative	seedds	20.5.19	Unity 6000.0.58f2 IL2CPP, FMOD	2026-12-27		the opening up to name entry				
+01009040091E0000	1	kits	GJR787878	4.4.0	id Tech 6 (GLSLC)	2026-12-27		a phone with Turnip: the 3D scenes at 30 fps	Keep it at 30 fps: faster, the game runs too fast.	Déjalo en 30 fps: más rápido, el juego va acelerado.	Deixe em 30 fps: mais rápido, o jogo fica acelerado.	
+0100A3E015E2C000	1	nxnative	seedds	17.5.8	Unity 2021.3.34f1 IL2CPP, FMOD	2026-12-27		the opening				
+0100A77018EA0000	1	kits	tapionallanaire	13.3.5	Square Enix's Dragon Quest Monsters engine	2026-12-27		AYN Thor, Turnip and Qualcomm's driver: about 11 minutes each at 30 fps				
+0100A9101418C000	1	nxnative	seedds	10.4.1	Unity 2019.4.15f1 IL2CPP, FMOD, NintendoSDK_movie	2026-12-27		two runs through the opening				
+0100A9B0187CA000	1	nxnative	seedds	13.3.2	M2's ADV engine, NintendoSDK_movie	2026-12-27		two runs through the opening				
+0100AAA00ACBE000	1	nxnative	seedds	4.5.0	—	2026-12-27		a new save up to a run as Commando				
+0100AD10102B2000	1	nxnative	seedds	9.3.1	Unreal Engine 3 (Blind Squirrel), Scaleform, Bink	2026-12-27	2462	a new save, the menus, the plane cabin and the ocean after the crash				
+0100BC402704C000	1	nxnative	seedds	21.4.7	Unity 6000.0.75f1 IL2CPP, Wwise	2026-12-27		the opening				
+0100BE7013E06000	1	kits	murizada1	11.4.3	Level-5's own, CRIWARE	2026-12-27		Retroid Pocket G2, Turnip: the introduction, the castle, the first fights, 60 fps				
+0100C62011050000	1	nxnative	seedds	20.5.3	Nintendo's own Game Boy / Game Boy Color emulator (Lua UI, NintendoSDK_movie)	2026-12-27		the emulator's menu and games				
+0100D2C024D06000	1	nxnative	seedds	19.3.14	Unity 2022.3.62f1 IL2CPP, FMOD	2026-12-27		the opening				
+0100E910103B4000	1	nxnative	seedds	8.2.1	Unity 2018.4.2f1 IL2CPP, Wwise	2026-12-27		the difficulty menu and a new campaign				
+0100EA300DE6E000	1	nxnative	seedds	7.3.2	Unity 2018.3.9f1 IL2CPP, FMOD	2026-12-27		the menus and tests				
+0100EF802631A000	1	nxnative	seedds	20.5.29	Unity 6000.0.62f1 IL2CPP, FMOD	2026-12-27		the opening				
+0100F57028F40000	1	nxnative	seedds	21.4.0	Unity 6000.0.74f1 IL2CPP, FMOD	2026-12-27	2463	the opening				
+0100F6F0207CC000	1	nxnative	seedds	18.3.5	Unity 6000.0.25f1 IL2CPP, FMOD, NintendoSDK_movie	2026-12-27		the opening dialogue				
+0100FD101186C000	1	nxnative	seedds	13.3.0	Unreal Engine 4.26, Wwise, CRIWARE	2026-12-27		the opening				
+01001BE01908C000	1	kits	nicodmus0024-rgb	15.3.0	Unreal Engine 4.27.2, PhysX 3.4.0, Wwise	2026-12-27	2706	Android, Turnip and Qualcomm's driver: 60 and 30 fps caps, no crashes				
+010026800E304000	1	kits	Gh107	6.4.2	Bandai Namco engine, CRIWARE	2026-12-27	2446	Retroid Pocket 6 (Snapdragon 8 Gen 2), Turnip				
+010029A0250DE000	1	kits	patheticaesthetic94	19.3.16	Unity 2022.3.62f2 IL2CPP (URP 14), FMOD	2026-12-27		AYN Thor: loads a save and plays at 60 fps in the entrance hall				
+01002C000B552000	1	kits	pablosarm	8.2.0	Bandai Namco engine	2026-12-27	1695	boots to the menus and into songs on Turnip				
+0100316025376000	1	kits	rossmessing	21.4.7	Godot 4.3.1 (Blobfish, .hvp archives)	2026-12-27		Adreno 740, Turnip T30: starts and plays at 30 fps	Use a Turnip driver: with Qualcomm's own its author saw sprites missing.	Usa un driver Turnip: con el de Qualcomm faltaban dibujos.	Use um driver Turnip: com o da Qualcomm faltavam desenhos.	
+0100367012A7E000	1	kits	marcinsz89	19.3.11	Unity 6000.0.49f1 IL2CPP, FMOD	2026-12-27		AYN Thor Max, Turnip				
+0100394011C30000	1	kits	mnrv-pantheon	10.6	Ubisoft Onyx	2026-12-27		Galaxy S20 FE (Adreno 650), Turnip	It has only been played with a Turnip driver.	Solo se ha jugado con un driver Turnip.	Só foi jogado com um driver Turnip.	
+010068201A48C000	1	kits	Unknown15u	17.5.8	Unity 2022.3.28f1 IL2CPP, FMOD	2026-12-27		POCO X7 Pro (Mali-G720, PanVK): opens and runs				
+0100783020A1A000	1	kits	vfvx001	19.3.14	Unity	2026-12-27	2557	32 minutes of play at 55-60 fps on Turnip T30				
+01008E200C5C2000	1	kits	pd-phuc	14.3.1	Unity 2019.4.41f1 (IL2CPP)	2026-12-27		Galaxy S20 FE (Adreno 650), Turnip T30				
+0100A00026D70000	1	kits	marcinsz89	21.4.2	Unreal Engine 5.8.1	2026-12-27	2624	AYN Thor Max, Turnip: past the opening scene				
+0100A23026CF6000	1	kits	rossmessing	21.4.3	Unity 6000.3.8f1 IL2CPP, FMOD	2026-12-27		Adreno 740, Qualcomm's driver: title to game over at 30 fps				
+0100A650179CA000	1	kits	rossmessing	16.2.6	Unity 2021.3.33f1 IL2CPP, FMOD	2026-12-27		Adreno 740, Turnip T30: 16 minutes at 60 fps				
+0100A9501759E000	1	kits	ydorb-design	16.2.6	MAGES engine, Spine	2026-12-27	394	AYN Thor Max, Turnip T31v2				
+0100ABA02501A000	1	kits	rossmessing	20.5.19	Unity 6000.2.6f2 IL2CPP, FMOD	2026-12-27		Adreno 740: a steady 60 fps				
+0100B4001F81C000	1	kits	rossmessing	18.3.2	Unity 2022.3.40f1 IL2CPP, FMOD	2026-12-27		Adreno 740: nothing drawn wrong, 60 fps in quiet scenes				
+0100B41013C82000	1	kits	marcinsz89	10.4.1	Unity 2019.4.18f1 IL2CPP	2026-12-27		AYN Thor Max, PurpleVK: about 11 minutes at 60 fps				
+0100D90020486000	1	kits	alleyu2	18.3.2	Unity 2022.3.32f1	2026-12-27		Odin 2 Portal (Adreno 740), both drivers: 58 fps				
+0100E1700C31C000	1	kits	marcinsz89	5.5.0	Unity	2026-12-27		AYN Thor Max (Snapdragon 8 Gen 2)				
+01001040220E8000	1	polar	hidayat077	17.5.6	Unreal Engine 4.27.2	2026-12-27		Android with Turnip: smooth at 30 fps				
+0100E390124D8000	1	polar	hidayat077	11.4.3	Falcom's engine	2026-12-27		not run on any device yet	Its author has not run it on any device yet.	Su autor todavía no lo ha ejecutado en ningún aparato.	O autor ainda não o executou em nenhum aparelho.	
+0400F9E025342000	2	polar	hidayat077	20	Unity 6000.0.62f1 IL2CPP	2026-12-27		Snapdragon 870, Turnip: shaders prepared and the game boots				
+01005EB0269DE000	1	switchu	aidencantcode	19.3.16	native engine (NVN)	2026-12-27	2299	no run is described in its profile				
+01004240237F6000	1	nxnative#4531	seedds	20.5.15	Unity 6000.1.14f1 IL2CPP, Wwise, FMOD	2026-12-27		a Mac run with 60 fps gameplay				
+010067E01198A000	1	nxnative#4530	seedds	17.5.4	Unity 2022.3.20f1 IL2CPP, Wwise, FMOD	2026-12-27		a Mac run with 60 fps gameplay				
+0100AC300919A000	1	nxnative#4495	seedds	4.5.0	Unity 2017.4.4f1 IL2CPP, Wwise	2026-12-27		never run: written from a survey of a player's game files	Its author has never run it, on any device.	Su autor nunca lo ha ejecutado en ningún aparato.	O autor nunca o executou em nenhum aparelho.	
+01003DE00C95E000	1	nxnative#4325	seedds	6.5.0	CRIWARE	2026-12-27		the opening				
+010008E01E32A000	1	nxnative#4231	seedds	18.3.2	X-Ray, NintendoSDK_movie	2026-12-27		the opening, on a Mac and an iPad				
+0400DD301A686001	2	nxnative#4160	seedds	20.5.17	Unreal Engine 5, NVN2's DLSS	2026-12-27		a Mac run of 12 minutes at 60 fps				
+0100D9702286C000	1	nxnative#4120	seedds	18.3.5	Unity 6000.0.23f1 IL2CPP	2026-12-27		the opening				
+0100BCA0135A0000	1	nxnative#4064	seedds	13.3.2	Unity 2020.3.26f1 IL2CPP, CRIWARE	2026-12-27		the opening				
+0100DCA00DA7E000	1	nxnative#3968	seedds	6.5.0	Retro game collection	2026-12-27		the menus and a game				
+0100BCE010E1A000	1	nxnative#3966	seedds	9.3.1	NES/Famicom emulation	2026-12-27		the menus and a game				
+010084E010E18000	1	nxnative#3965	seedds	9.3.1	NES/Famicom emulation	2026-12-27		the menus and a game				
+01000CE002072000	1	nxnative#3845	seedds	1.3.1	Traveller's Tales' engine	2026-12-27		the opening				
+0100A760232D2000	1	nxnative#3685	seedds	21.4.7	Unity IL2CPP, FMOD	2026-12-27		the opening				
+01009440095FE000	1	nxnative#3683	seedds	4.5.0	Unity 2017.4.1f1 IL2CPP, FMOD	2026-12-27		about five minutes of play				
+010039501405E000	1	nxnative#3677	seedds	13.3.5	Unity 2021.3.0f1 IL2CPP, FMOD	2026-12-27		the opening				
+0100E09009600000	1	nxnative#3676	seedds	9.3.0	FMOD (audio)	2026-12-27		the opening				
+0100B3600AE9A000	1	nxnative#3470	seedds	5.4.0	PhyreEngine (Virtuos)	2026-12-27		FFX and X-2 openings				
+0100EE40143B6000	1	peanuts#4041	huangzhuo920331	12.3.9	Koei Tecmo's KTGL (2022)	2026-12-27		AYN Thor (Snapdragon 8 Gen 2), Turnip				
+0100854015868000	1	peanuts#3129	TristanAdams03	11.4.3	Aspyr's port of BioWare's Odyssey engine	2026-12-27		an Android run with Turnip up to 488 seconds of play				
+01006B7014156000	1	peanuts#2905	SeverusQT	14.3.0	Unity 2020.3.37f1	2026-12-27		AYN Thor: starts and plays, one session				
+0100AA50140CA000	1	peanuts-dm#2841	giftederic	10.4.1	Unity	2026-12-27		Retroid Pocket 6, Turnip: a new save up to the start of the game				
+01001AB0140F2000	1	peanuts-dm#2840	giftederic	10.4.1	Unity 2020.1.17f1 IL2CPP	2026-12-27		Retroid Pocket 6, Turnip: a new game at 60 fps				
+01000D20140F0000	1	peanuts-dm#2839	giftederic	10.4.1	Unity 2020.1.17f1 IL2CPP	2026-12-27		Retroid Pocket 6, Turnip: a new game at 60 fps				
+0100BF70140EE000	1	peanuts-dm#2838	giftederic	10.4.1	Unity 2020.1.17f1 IL2CPP, FMOD	2026-12-27		Retroid Pocket 6, Turnip: a new game and the opening movie, 60 fps				
+0100F3B010F56000	1	peanuts#2446	kaiyoti	9.4.1	Unity 2018.4.20f1 IL2CPP, FMOD	2026-12-27		a Turnip driver: title, campaign and tutorial	Use a Turnip driver: its author saw Qualcomm's own crash.	Usa un driver Turnip: con el de Qualcomm se cerraba.	Use um driver Turnip: com o da Qualcomm o jogo fechava.	
+0100687019644000	1	peanuts#2445	kaiyoti	14.3.0	Unity 2021.2.16f1 IL2CPP, FMOD	2026-12-27		Lenovo Legion tablet (Adreno 750): menus and play at 60 fps				
+010040D00BCF4000	1	peanuts#2444	kaiyoti	5.5.0	Unity 2018.1.9f1 IL2CPP, FMOD	2026-12-27		Lenovo Legion tablet (Adreno 750): the first level at 60 fps				
+01006E1004404000	1	peanuts-dm#2250	stiben7	1.6.0	native engine (NVN)	2026-12-27		AYN Odin 2 Portal, Turnip T30				
+0100ED9024EB8000	1	peanuts-dm#2001	stiben7	20.5.29	Unity	2026-12-27		AYN Odin 2 Portal, Turnip T30: 60 fps				
+0100DBC012C9E000	1	peanuts-dm#2000	stiben7	12.3.7	Unreal Engine 4	2026-12-27		AYN Odin 2 Portal, Turnip T30: 60 fps				
+01006DC020DB8000	1	peanuts-dm#1999	stiben7	18.3.2	Unity	2026-12-27		AYN Odin 2 Portal, Turnip T30: 60 fps				
+0100E2600DBAA000	1	peanuts-dm#1998	stiben7	10.4.1	Unity 2019.4.12f1 IL2CPP, Wwise, FMOD	2026-12-27		runs on the author's phone				
+010070D009FEC000	1	peanuts-dm#1632	stiben7	4.4.0	TT Games' Nu2	2026-12-27		AYN Odin 2 Portal, Turnip T30				
+010025C0145D4000	1	peanuts-dm#1613	stiben7	12	Unreal Engine 4	2026-12-27		AYN Odin 2 Portal, Turnip T30: boots and plays				
+010019C00E9CC000	1	kits#411	xzpeter	15.3.0	REDengine 3	2026-12-27		AYN Thor, Turnip T31v2				
+01003DA010E8A000	1	kits#409	hasanqazi	10.8.2	Nintendo sead and agl	2026-12-27		Pixel 8				
+010040601FFDE000	1	kits#407	hasanqazi	17.5.6	native engine (NVN), Havok, Wwise	2026-12-27		Pixel 8: builds and validates the shaders				
+010032B015D66000	1	kits#347	UrDone4	12.3.2	Unreal Engine 4	2026-12-27		AYN Odin 3, Turnip: 18 minutes from a new game				
+01009510001CA000	1	kits#155	anlondon	1.3.1	Shin'en cengine	2026-12-27		Redmi K80 (Snapdragon 8 Gen 3), Turnip				
+0100E2E0152E4000	1	kits#106	Gh107	13.3.0	Unreal Engine 4.26	2026-12-27		one phone with Turnip: 27 minutes, close to 60 fps				
+0100F19006E04000	1	kits#93	Filip722	4.4.0	TT Games' Nu2	2026-12-27		AYN Thor, Turnip 27.0.0-R2				
+01001DD020796000	1	peanuts-dm#1728	Zhuk86	17.5.8	Unreal Engine 4, Telltale	2026-12-27		AYN pad with Turnip: Episodes 1 to 3, 60 fps	Keep the resolution scale at 1x.	Deja la escala de resolución en 1x.	Deixe a escala de resolução em 1x.	
+010096F00FF22000	1	peanuts#3480	Sirojepa	9.3.0	Unreal Engine 3, NVN	2026-12-27		Retroid Pocket 5, Turnip: the opening at 30 fps	Use a Turnip driver: with the system one its author saw a black screen.	Usa un driver Turnip: con el del sistema la pantalla se quedaba en negro.	Use um driver Turnip: com o do sistema a tela ficava preta.	
+0100E12013C1A000	1	peanuts#1842	Alliance-Sky	13.3.0	the bl engine, NVN	2026-12-27	2350	Turnip and Qualcomm drivers: 60 fps				
+0100D0B01C4F4002	1	peanuts-dm#1619	stiben7	18	Konami engine on NVN	2026-12-27	2714	AYN Odin 2 Portal, Turnip T30: 60 fps	This is the game itself, program 2 of the Master Collection Vol. 2, not its launcher.	Es el juego en sí (programa 2 de la Master Collection Vol. 2), no su menú de inicio.	É o jogo em si (programa 2 da Master Collection Vol. 2), não o menu inicial.	

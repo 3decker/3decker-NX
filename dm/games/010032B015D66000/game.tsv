@@ -1,0 +1,52 @@
+# The DioField Chronicle: Square Enix / Lancarse, Unreal Engine 4.27 (one pak, DFC-Switch.pak, its index AES-encrypted, with LZ4-compressed shader code archives, MallocBinned3), SDK 12.3.2,
+# NVN, CRIWARE sound, movies through the SDK's movie module; update v131072.
+# Started from the NSP script's provisional profile and TRIANGLE STRATEGY's (0100CC80140F8000: the same sdk and movie module builds, engine and publisher)
+# Format: see peanuts-docs/reference/game-profile.md
+# 3DECKER-NX: profile of davdxpx/peanuts-kits 0c4e1e7d (UrDone4, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	010032B015D66000
+program_id	010032B015D66000
+
+# ---- App ----
+name	The DioField Chronicle
+ipa	TheDioFieldChronicle.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v131072	1.2.0	main=742c48981dbc4f2ce6cb33debb7699b8	subsdk0=dade22cfe6f24efe62d76409522c850b	sdk=5bcf525f24eb28658a8d67ac27800d9b
+package	v131072
+shader_versions	v131072
+
+# ---- Files ----
+# load order as on Horizon: main, subsdk*, sdk (subsdk0 = NintendoSDK_movie)
+modules	main subsdk0 sdk
+romfs_marker	DFC/Content/Paks/DFC-Switch.pak
+zip_store	.pak:.ttf
+
+# ---- Graphics ----
+# The game asks for 30 fps (rhi.SyncInterval 2); 60 held at ~59.7 fps on an AYN Odin 3 with Turnip. The caps are whole vsyncs of rhi.SyncInterval, as TRIANGLE STRATEGY's
+fps_target	60
+fps_modes	20,30,60
+# PEANUTS: as TRIANGLE STRATEGY: a cold start with async pipelines may skip draws the game keeps
+# The setting its author recommends (README.md)
+recommend	any	pso_async=off
+
+# ---- Memory ----
+# Unreal Engine 4.27 on TRIANGLE STRATEGY's sdk: the rewriter's engine-wide rules cut the FMallocBinned3 constructor call (Unreal's heap runs on a host malloc zone) and give the engine region what the
+# alias region has room for, 2.81 GB. TRIANGLE STRATEGY's 3.75 GB block; footprint up to 2.7 GB in 18 minutes of play
+mem_reserve	0xF0000000
+mem_alias	0xC8000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# the NPDM declares 80 MB of system resource
+sys_resource	0x5000000
+
+# ---- Input ----
+# a D-pad and a right stick: the battle camera
+pad_layout	full
+
+# ---- Shader split ----
+# The shader code archives of DFC-Switch.pak (ShaderArchive-*.ushaderbytecode), each shader LZ4-compressed: the engine's global shaders and the game's material shaders
+shader_groups	ShaderArchive-Global-=global ShaderArchive-=game
+shader_note	The DioField Chronicle shaders

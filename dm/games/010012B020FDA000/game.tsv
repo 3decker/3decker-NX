@@ -1,0 +1,43 @@
+# The Game of Life for Nintendo Switch 1.1.1 (cartridge v0), Unity 2021.3.16f1 IL2CPP, SDK 14.3.1, NVN 55.15.
+# Format: see dm/games/README.md
+# 3DECKER-NX: profile of seedds/nxnative b69bc8a6 (seedds, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+
+# ---- Identity ----
+title_id	010012B020FDA000
+program_id	010012B020FDA000
+
+# ---- App ----
+name	the Game Of Life for Nintendo Switch
+ipa	TheGameOfLifeForNintendoSwitch.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v0	1.1.1	main=f484ca8a2396e7a281d0f6252c7ef932	subsdk0=75c83c09e25f9a4e60bd960815722e86	sdk=2587a39ac2547a780ec0e4b77e22afab
+package	v0
+shader_versions	v0
+
+# ---- Files ----
+# subsdk0 is NintendoSDK_movie, imported by main.
+modules	main subsdk0 sdk
+romfs_marker	Data/StreamingAssets/AssetBundles/Switch/sound/bgm
+zip_store	.assets:.dat:.ress
+
+# ---- Memory ----
+# The NPDM declares 16 MiB of system resource. Unity reserves its own address regions in the alias space.
+# 3DECKER-NX: 1 GiB more than nxnative's: this app's SDK rules leave regions of 1 GB and more aligned to 1 GB, which cost Neon White its last one
+mem_reserve	0x180000000
+mem_alias	0x158000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x1000000
+# The opening board needs alias space for Unity's pools after the SDK allocator reserves its region.
+stdalloc_cap	0x80000000
+
+# ---- Graphics ----
+# The game sets NVN near = 0. Build the offline pipeline bases for that depth mode.
+depth_mode	zero
+# 3DECKER-NX: fps_target left out: nxnative's rule for Unity's frame limit (unity_fps.py) is not in this app
+
+# ---- Shader split ----
+shader_groups	/Data/=data
+shader_note	the Game Of Life for Nintendo Switch shaders

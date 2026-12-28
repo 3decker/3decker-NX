@@ -92,6 +92,40 @@ Teenage Mutant Ninja Turtles: Splintered Fate's, Darksiders Warmastered Edition'
 dm/tools/tests/test_split_pak2.py, test_split_keen_pak.py and test_split_saber.py), from nxnative (https://github.com/seedds/nxnative) b69bc8a6, under the MIT notice preserved below
 (Copyright (c) 2026 seedds)
 
+The 63 game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-27: 010002800B818000 (b69bc8a6), 01000500296CA000 (b69bc8a6), 01000BA01D500000 (b69bc8a6), 01000C0029156000 (b69bc8a6),
+010012B020FDA000 (b69bc8a6), 010012F017576000 (b69bc8a6), 010016101100A000 (b69bc8a6), 0100204021538000 (b69bc8a6), 010025801CEA8000 (b69bc8a6), 01002620102C6000 (b69bc8a6), 01002AA026586000
+(b69bc8a6), 010031101D400000 (b69bc8a6), 010033500E0DC000 (b69bc8a6), 01003620068EA000 (b69bc8a6), 010036D01937E000 (b69bc8a6), 01003A8019D74000 (b69bc8a6), 01003B4015BE4000 (b69bc8a6),
+010042B015582000 (b69bc8a6), 010049C0075F0000 (b69bc8a6), 010051D010FC2000 (b69bc8a6), 0100522014E10000 (b69bc8a6), 0100522020894000 (b69bc8a6), 0100538012496000 (b69bc8a6), 010068B0185E8000
+(b69bc8a6), 010069C00401A000 (b69bc8a6), 01006BE029808000 (b69bc8a6), 01006F40119B6000 (b69bc8a6), 0100748009A28000 (b69bc8a6), 010079500E0DA000 (b69bc8a6), 01007CB025C58000 (b69bc8a6),
+010082301EC24000 (b69bc8a6), 01008E700CAAC000 (b69bc8a6), 0100A3E015E2C000 (b69bc8a6), 0100A9101418C000 (b69bc8a6), 0100A9B0187CA000 (b69bc8a6), 0100AAA00ACBE000 (b69bc8a6), 0100AD10102B2000
+(b69bc8a6), 0100BC402704C000 (b69bc8a6), 0100C62011050000 (b69bc8a6), 0100D2C024D06000 (b69bc8a6), 0100E910103B4000 (b69bc8a6), 0100EA300DE6E000 (b69bc8a6), 0100EF802631A000 (b69bc8a6),
+0100F57028F40000 (b69bc8a6), 0100F6F0207CC000 (b69bc8a6), 0100FD101186C000 (b69bc8a6), 01004240237F6000 (00fc5574), 010067E01198A000 (8f49e61d), 0100AC300919A000 (d4e98039), 01003DE00C95E000
+(952afc10), 010008E01E32A000 (b0a6ff38), 0400DD301A686001 (95735cbe), 0100D9702286C000 (2a625cd3), 0100BCA0135A0000 (07cdc99a), 0100DCA00DA7E000 (2185b1ed), 0100BCE010E1A000 (629282d5),
+010084E010E18000 (9b51344f), 01000CE002072000 (7d793351), 0100A760232D2000 (a721f4c7), 01009440095FE000 (61900cb6), 010039501405E000 (d5a09890), 0100E09009600000 (8aca7973), 0100B3600AE9A000
+(f3a9f420) from nxnative (https://github.com/seedds/nxnative, its main branch and open pull requests), under the MIT notice preserved below (Copyright (c) 2026 seedds)
+
+The 30 game profiles of the community kits (dm/games/<ID>) brought on 2026-12-27: 010081A00EE62000 (b3221476, machouchefarid1996-ctrl), 01009040091E0000 (255f1045, GJR787878), 0100A77018EA0000
+(3e8e21c6, tapionallanaire), 0100BE7013E06000 (dcc55ffb, murizada1), 01001BE01908C000 (df4a9b4c, nicodmus0024-rgb), 010026800E304000 (d8837c34, Gh107), 010029A0250DE000 (bf64099a,
+patheticaesthetic94), 01002C000B552000 (d1956836, pablosarm), 0100316025376000 (7560bc57, rossmessing), 0100367012A7E000 (1cd10b52, marcinsz89), 0100394011C30000 (fae5f085, mnrv-pantheon),
+010068201A48C000 (cfa29881, Unknown15u), 0100783020A1A000 (364641f2, vfvx001), 01008E200C5C2000 (1a1e8046, pd-phuc), 0100A00026D70000 (669c70f3, marcinsz89), 0100A23026CF6000 (ecc89f6c, rossmessing),
+0100A650179CA000 (2e177ed7, rossmessing), 0100A9501759E000 (452bc8eb, ydorb-design), 0100ABA02501A000 (9a3f402a, rossmessing), 0100B4001F81C000 (e82a28ec, rossmessing), 0100B41013C82000 (a5bcdf30,
+marcinsz89), 0100D90020486000 (ca340e4a, alleyu2), 0100E1700C31C000 (a26d6ec5, marcinsz89), 010019C00E9CC000 (fbe499cd, xzpeter), 01003DA010E8A000 (130c8e49, hasanqazi), 010040601FFDE000 (f46f7dfc,
+hasanqazi), 010032B015D66000 (0c4e1e7d, UrDone4), 01009510001CA000 (a1efee1b, anlondon), 0100E2E0152E4000 (404c83ba, Gh107), 0100F19006E04000 (5ebd7c7d, Filip722) from davdxpx/peanuts-kits
+(https://github.com/davdxpx/peanuts-kits, its dev branch and open pull requests), by the authors named, GPL-3.0-only
+
+The 21 game profiles of Peanuts Native's open pull requests (dm/games/<ID>) brought on 2026-12-27: 0100EE40143B6000 (7b9d9dcf, huangzhuo920331), 0100854015868000 (f058c702, TristanAdams03),
+01006B7014156000 (ee53053d, SeverusQT), 0100AA50140CA000 (3558ff1c, giftederic), 01001AB0140F2000 (4f2e52d6, giftederic), 01000D20140F0000 (06181fd8, giftederic), 0100BF70140EE000 (0f13a721,
+giftederic), 0100F3B010F56000 (af2c320c, kaiyoti), 0100687019644000 (926ee0cf, kaiyoti), 010040D00BCF4000 (bb1ce041, kaiyoti), 01006E1004404000 (a804d9d5, stiben7), 0100ED9024EB8000 (f451f015,
+stiben7), 0100DBC012C9E000 (1c70ef3a, stiben7), 01006DC020DB8000 (9dc7f675, stiben7), 0100E2600DBAA000 (e12f4401, stiben7), 010070D009FEC000 (0bc16adc, stiben7), 010025C0145D4000 (d8b11bae, stiben7),
+01001DD020796000 (69fbd5d8, Zhuk86), 010096F00FF22000 (d078e75b, Sirojepa), 0100E12013C1A000 (d7431931, Alliance-Sky), 0100D0B01C4F4002 (50557080, stiben7) from igawa6/peanuts-native
+(https://github.com/igawa6/peanuts-native), by the authors named, GPL-3.0-or-later
+
+The 3 game profiles (dm/games and s2/dm/games/<ID>) brought on 2026-12-27: 01001040220E8000 (39ffc19d, hidayat077), 0100E390124D8000 (e40b7169, hidayat077), 0400F9E025342000 (adeee10c, hidayat077)
+from Polar (https://github.com/hidayat077/Polar), under the MIT license (Copyright (c) 2026 seedds, Swap2-Native contributors, EddizEge)
+
+The 1 game profiles (dm/games/<ID>) brought on 2026-12-27: 01005EB0269DE000 (8a14c49c, aidencantcode) from SwitchUNative (https://github.com/aidencantcode/SwitchUNative), under the MIT license
+(Copyright (c) 2026 seedds)
+
 The 82 game profiles brought on 2026-12-27 (dm/games/<ID>: game.tsv, README.md and pso_manifest.tsv), from seedds/nxnative b69bc8a6, MIT:
 0100001019F6E000, 010029300E5C4000, 01004FF021942000, 010054E01D878000, 0100696014F4A000, 010073C01AF34000, 0100F300169B6000, 0100FA501AF90000,
 0100009013566000, 0100016028148000, 010048B026AE8000, 0100665017A3A000, 010001701248C000, 010008501186E000, 01000A001E978000, 01000AA018F24000,
@@ -119,6 +153,10 @@ from nxnative (https://github.com/seedds/nxnative), under the MIT notice preserv
 The build IDs of newer versions of 20 games (the build rows marked 3DECKER-NX, 2026-12-27, in dm/games/<ID>/game.tsv): 0100005027A18000, 0100092021C80000, 0100122023706000, 01009AD023F90000, 010025901432A000, 01002EF01A316000, 01003F00163CE000, 0100E870163CA000, 010049901D704000, 010059D020C26000, 010066101A55A000, 010075101EF84000, 0100AD80208A8000, 0100B36008F90000, 0100BDE00862A000, 0100D2D0190A4000, 0100DC301186A000, 0100DCD01F306000, 0100E5E01C098000, 0100F4300BF2C000
 from nxnative (https://github.com/seedds/nxnative) b69bc8a6, under the MIT notice preserved below (Copyright (c) 2026 seedds); those of 010021A0197BA000, 010038B015560000 (with
 its patches.tsv cuts for 1.5.1), 01003D200BAA2000, 010089701567A000 and 0100D5B026844000 from nx2android's nxnative/ folder (https://github.com/shirai91/nx2android) edb8b502, under the same notice
+
+The build IDs of newer versions of 5 games (the build rows marked 3DECKER-NX, 2026-12-27): 0100965017338000, 010013C00E930000, 0100B87017D94000 and 0100BA4026E94000 from
+davdxpx/peanuts-kits (https://github.com/davdxpx/peanuts-kits), GPL-3.0-only; 010092A0172E4000 from nxnative (https://github.com/seedds/nxnative) b69bc8a6, under the MIT notice
+preserved below
 
 BOXBOY! + BOXGIRL!'s profile (dm/games/010018300D006000) from nxnative's open pull request #3611 (https://github.com/seedds/nxnative/pull/3611) by
 Ishtiaq Ul Haq Syed, under the MIT notice preserved below (Copyright (c) 2026 seedds)

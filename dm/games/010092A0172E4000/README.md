@@ -1,5 +1,7 @@
 # It Takes Two (`010092A0172E4000`)
 
+> **3decker-NX, 2026-12-27:** also takes 1.0.5 (`v327680`), its build from [nxnative](https://github.com/seedds/nxnative) (b69bc8a6, MIT), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.0.3 stays as it is.
+
 > **Cherry Native:** profile imported from Banana Native (`03effde7`) on 2026-12-19, not yet run in Cherry. It has never been run on Android: the status below comes from the Mac port.
 
 Update 1.0.3 (v196608) over the base game, SDK 13.3.5. Hazelight Studios, Unreal Engine 4 with AngelScript gameplay scripts (5,655 `.as` files under `Nuts/Script`), NVN, Wwise. Modules `main`, `subsdk0` (the SDK's movie module) and `sdk`. The two DLC packages (Friends Pass, Full Game) are licences with no content. Two-player only: local split-screen co-op.

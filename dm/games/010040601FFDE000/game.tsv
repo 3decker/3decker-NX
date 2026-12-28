@@ -1,0 +1,31 @@
+# MySims for Nintendo Switch, SDK 17.5.6. NVN, Havok and Wwise.
+# 3DECKER-NX: profile of davdxpx/peanuts-kits f46f7dfc (hasanqazi, GPL-3.0-only). Not run in this app yet.
+title_id	010040601FFDE000
+program_id	010040601FFDE000
+name	MySims
+ipa	MySims.ipa
+app_category	public.app-category.games
+
+# Use the right stick for the pointer. Allow an explicit docked override.
+pad_layout	full
+op_mode	handheld
+screen_mode	free
+
+build	v327680	1.4.643285f	main=e79889705f7268fa3b01966322a8090b	subsdk0=3350547bc80d6581e9606c722f8ef3cd	subsdk1=540b08ec046f39a50014ed6cd9117eb9	sdk=38873c89d24e5d11020e8d0aafe51cab
+build	v0	1.0.0	main=6d8c7bed6db30367c2299bfe915b733c	subsdk0=3350547bc80d6581e9606c722f8ef3cd	subsdk1=540b08ec046f39a50014ed6cd9117eb9	sdk=38873c89d24e5d11020e8d0aafe51cab
+package	v327680
+shader_versions	v327680 v0
+
+# subsdk0 supplies GLSLC and subsdk1 supplies movie playback.
+modules	main subsdk0 subsdk1 sdk
+romfs_marker	GameData_NX/Boot.dat
+zip_store	.bnk:.wem:.big:.webm:.vp6:.package
+
+# Both NPDMs specify a 39-bit address space and no system resource.
+mem_reserve	0x100000000
+mem_alias	0x10000000
+sys_resource	0x0
+address_space	39
+
+shader_groups	/GameData_NX/Shaders/=game /=romfs
+shader_note	MySims shaders

@@ -1,0 +1,40 @@
+# Cubic Cosmos 1.3 (Switch, v196608), Unity 2022.3.62f3 IL2CPP, Nintendo SDK 19.3.16, NVN.
+# 3DECKER-NX: profile of seedds/nxnative b69bc8a6 (seedds, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+
+# ---- Identity ----
+title_id	01000500296CA000
+program_id	01000500296CA000
+
+# ---- App ----
+name	Cubic Cosmos
+ipa	CubicCosmos.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v196608	1.3	main=b1f9cc11d714e350c4a0ac4f20db5ee1	subsdk0=8205ead9e1f93d8b2337feaddefac330	sdk=8af286d7bfb124125a15e96a39cb1ab7
+package	v196608
+shader_versions	v196608
+
+# ---- Files ----
+# subsdk0 is NintendoSDK_movie.
+modules	main subsdk0 sdk
+romfs_marker	Data/resources.assets.resS
+zip_store	.assets:.bundle:.dat:.mp4:.png:.ress
+
+# ---- Memory ----
+# The NPDM declares 16 MiB of system resources. Unity allocates through SDK address regions.
+# 3DECKER-NX: 1 GiB more than nxnative's: this app's SDK rules leave regions of 1 GB and more aligned to 1 GB, which cost Neon White its last one
+mem_reserve	0x180000000
+mem_alias	0x158000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x1000000
+# Leave address space for Unity's later regions when starting a run in the compact layout.
+stdalloc_cap	0xA0000000
+
+# ---- Shader split ----
+shader_groups	/Data/=data
+shader_note	CubicCosmos shaders
+
+# The game sets NVN near = 0. Build offline pipeline bases for that mode.
+depth_mode	zero

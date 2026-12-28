@@ -1,0 +1,42 @@
+# Game profile of FAST RMX (Switch, base v0 = 1.0)
+# Format: see games/README.md
+# Shin'en Multimedia's engine (cengine), SDK 1.3.1, NVN, precompiled Maxwell shaders.
+# The shaders are SHDR (53 48 44 52 13 A0 33 01) objects inside Shin'en SHN! containers (.shdr and .w3d files), decoded by shn_shaders() in dm/gfx/tools/shader_split.py.
+# Status: playable on Android (Redmi K80, Turnip-v26.1.0-R4, 10m+); memory values are conservative defaults (observed peak 1008 MiB).
+# 3DECKER-NX: profile of davdxpx/peanuts-kits a1efee1b (anlondon, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	01009510001CA000
+program_id	01009510001CA000
+
+# ---- App ----
+name	FAST RMX
+ipa	FastRmx.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v0	1.0	main=c0f68fccbda04bb533c11808e1c53607	subsdk0=fb6cf575030b172de196a929241cac7f	subsdk1=ddbe650b7be4dfb68e68b33b7823d43c	subsdk2=9f841a6521ca02a184ce694c3e242519	subsdk3=3612d66d30dbd18d6cce211138c88eec	subsdk4=8a052b6dfd9b1515a85882ad8699869d	sdk=9f841a6521ca02a184ce694c3e242519
+package	v0
+shader_versions	v0
+
+# ---- Files ----
+# every module main imports from
+modules	main subsdk0 subsdk1 subsdk2 subsdk3 subsdk4 sdk
+romfs_marker	objects/skyvista_sky.tex
+zip_store	
+
+# ---- Memory ----
+# guess: main sets a heap of at most the pool - 64 MB: a 3328 MB heap region
+mem_reserve	0x100000000
+# guess
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# the NPDM declares 0 MB of system resource: IsVirtualAddressMemoryEnabled is false, as on Horizon
+sys_resource	0x0
+# the NPDM declares a 39-bit address space: the Switch's 64 GB alias region, reserved without commit
+address_space	39
+
+# ---- Shader split ----
+shader_groups	/sets/=sets /objects/=objects /audio/=audio /scatter/=scatter /particles/=particles /scripts/=scripts /menu/=menu /tracks/=tracks /shaders/=shaders /vibration/=vibration /fonts/=fonts /debug/=debug /prefabs/=prefabs /save/=save /localize/=localize
+shader_note	FAST RMX shaders

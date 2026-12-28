@@ -1,0 +1,9 @@
+games	0100D0B01C4F4002
+kind	nuevo
+status	en prueba
+tier	todas
+reports	2714
+es	Ya se puede preparar desde la app, con la versión base v0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Es el juego en sí (programa 2 de la Master Collection Vol. 2), no su menú de inicio.
+pt	Já pode ser preparado pelo app, com a versão base v0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». É o jogo em si (programa 2 da Master Collection Vol. 2), não o menu inicial.
+en	It can now be prepared in the app, with the base version v0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game». This is the game itself, program 2 of the Master Collection Vol. 2, not its launcher.
+source	igawa6/peanuts-native 50557080 (GPL-3.0-or-later)
