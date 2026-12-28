@@ -29,6 +29,13 @@ public final class MemLevelJvmTest {
         eq(MemLevel.level(99, false), MemLevel.AUTO, "a value from elsewhere");
         eq(MemLevel.offered(id).length, 4, "four levels");
         eq(MemLevel.offered(needs).length, 3, "no room level");
+        String ds = "0100309016E7A000"; List<String> astc = List.of("DM_VK_MALI_TEX_OUTPUT=1");
+        eq(MemLevel.maliTextures(ds, 7439L << 20), astc, "Demon Slayer's textures on an 8 GB Mali phone (#3438)");
+        eq(MemLevel.maliTextures(ds.toLowerCase(java.util.Locale.ROOT), 5L << 30), astc, "6 GB, the ID in small letters");
+        eq(MemLevel.maliTextures(ds, 11L << 30), List.of(), "12 GB: as before");
+        eq(MemLevel.maliTextures(ds, 0), List.of(), "memory not known: as before");
+        eq(MemLevel.maliTextures(id, gb8), List.of(), "another game: as before");
+        eq(MemLevel.maliTextures(null, gb8), List.of(), "no title");
         for (String s : MemLevel.NEEDS_ALIGN) System.out.println("needs " + s);
         System.out.println("ok");
     }
