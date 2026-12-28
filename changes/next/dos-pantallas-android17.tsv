@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	La segunda pantalla de un juego de Switch 1 debería salir también en consolas con Android 17, y volver después de salir al inicio. Falta que lo confirme un jugador.
+pt	A segunda tela de um jogo de Switch 1 deve aparecer também em portáteis com Android 17 e voltar depois de sair para a tela inicial. Falta a confirmação de um jogador.
+en	A Switch 1 game's second screen should also come up on handhelds with Android 17, and return after a trip to the home screen. A player still has to confirm it.
+source	peanuts-native #3684 (issue #3405), 2026-12-27
