@@ -56,6 +56,7 @@ _Static_assert(sizeof(plearn_hdr) == 16, "plearn_hdr is 16 bytes");
 
 static lrec g_last_pushed;
 static void pf_push(const lrec *r, int set) { (void)set; g_last_pushed = *r; g_pushed_count++; }
+static int prog_big(const lrec *lr) { (void)lr; return 0; }   // no very large shader here (vka_psoguard.h)
 static int vka_shaders_by_keys(const uint8_t md[6][8], unsigned n, vka_shader *sh[VKA_NSTAGE]) {
     (void)md; (void)n;
     static vka_shader dummy;
