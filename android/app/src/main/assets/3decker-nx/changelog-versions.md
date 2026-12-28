@@ -1,6 +1,6 @@
 # Changelog de 3decker-NX
 
-## 2.0.0 (FECHA)
+## 2.0.0 (2026-12-28)
 
 **Resumen:** los juegos de Switch 1 se preparan más rápido y con un código más cuidadoso, que cada juego toma con una actualización rápida.
 

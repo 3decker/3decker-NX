@@ -4,6 +4,12 @@ On a Samsung Galaxy Z Fold 6 (Adreno 750, Snapdragon 8 Gen 3, Android 17), with 
 
 | Game | Console | Driver | What was tested | App |
 |---|---|---|---|---|
+| Super Mario Odyssey | Switch | as the game is set | 20 minutes at 60 fps, no error, updated to the new preparation, with a test build of 2.0.0 | 2.0.0 |
+| New Super Mario Bros. U Deluxe, Super Mario Bros. Wonder | Switch | as each game is set | 5 and 6 minutes at 60 fps, with a test build of 2.0.0 | 2.0.0 |
+| Kingdom Hearts Re:Chain of Memories, Kingdom Hearts II Final Mix, Princess Peach: Showtime!, Rayman Legends, Paper Mario: The Thousand-Year Door, Mortal Kombat 1, Rita's Rewind, Mario & Luigi: Brothership, Luigi's Mansion 2 HD, Super Mario Galaxy | Switch | as each game is set | Prepared again; their first screens at 60 fps, with test builds of 2.0.0 | 2.0.0 |
+| MARVEL Cosmic Invasion | Switch | as the game is set | Its opening at 60 fps, with a test build of 2.0.0 | 2.0.0 |
+| Mario Kart World | Switch 2 | as the app picks | The title screen at 36 to 42 fps, no crash, with a test build of 2.0.0 | 2.0.0 |
+| Super Mario 64 DS | Nintendo DS | melonDS | The title screen at 60 fps, a state continued, with a test build of 2.0.0 | 2.0.0 |
 | Super Mario Odyssey, Super Mario Bros. Wonder, New Super Mario Bros. U Deluxe, Mario Kart 8 Deluxe, Donkey Kong Country Returns HD, Pikmin 3 Deluxe | Switch | as each game is set | Their first screens at 60 fps (Pikmin 3 Deluxe at its own 30), no error, with a test build of 1.9.5 | 1.9.5 |
 | FIFA 23 | Switch | as the game is set | The menus and the training pitch at 60 fps, with the resolution scale at half and Try the scale in this game on, with a test build of 1.9.5 | 1.9.5 |
 | Mario Kart World | Switch 2 | as the app picks | The title screen at 32 to 48 fps, no crash, with test builds of 1.9.5 | 1.9.5 |

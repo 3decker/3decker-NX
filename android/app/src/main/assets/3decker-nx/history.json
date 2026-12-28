@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "2.0.0",
-   "date": "-"
+   "date": "2026-12-28"
   },
   {
    "version": "1.9.5",
@@ -4327,7 +4327,7 @@
   {
    "id": "2.0.0-xcom2-cambio-campana",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100D0B00FB74001",
     "0100D0B00FB74002"
@@ -4346,7 +4346,7 @@
   {
    "id": "2.0.0-witcher-3-completa-exposicion",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100A0800E9C4000"
    ],
@@ -4364,7 +4364,7 @@
   {
    "id": "2.0.0-tsukihime-lectura",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010057A01E4D4000"
    ],
@@ -4383,7 +4383,7 @@
   {
    "id": "2.0.0-tortugas-ninja-shredder-lectura",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100FE701475A000"
    ],
@@ -4402,7 +4402,7 @@
   {
    "id": "2.0.0-torna-memoria-al-cargar",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100C9F009F7A000"
    ],
@@ -4420,7 +4420,7 @@
   {
    "id": "2.0.0-tmnt-inicio-sin-conexion",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100FE701475A000"
    ],
@@ -4438,7 +4438,7 @@
   {
    "id": "2.0.0-switch-sports-sensores",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100D2F00D5C0000"
    ],
@@ -4456,7 +4456,7 @@
   {
    "id": "2.0.0-starlink-lectura",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01002CC003FE6000"
    ],
@@ -4475,7 +4475,7 @@
   {
    "id": "2.0.0-preparar-ultimo-paso",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010048701995E000"
    ],
@@ -4497,7 +4497,7 @@
   {
    "id": "2.0.0-preparar-codigo-rapido",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -4514,7 +4514,7 @@
   {
    "id": "2.0.0-perfil-world-war-z",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010099F013898000"
    ],
@@ -4536,7 +4536,7 @@
   {
    "id": "2.0.0-perfil-the-outer-worlds",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100626011656000"
    ],
@@ -4554,7 +4554,7 @@
   {
    "id": "2.0.0-perfil-my-hero-ones-justice-2",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01007E700DBF6000"
    ],
@@ -4575,7 +4575,7 @@
   {
    "id": "2.0.0-perfil-hello-kitty-party-land",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01001340271EC000"
    ],
@@ -4593,7 +4593,7 @@
   {
    "id": "2.0.0-perfil-atelier-resleriana-the-red-alchemist-the-white-guardian",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01000F9020CD4000"
    ],
@@ -4611,7 +4611,7 @@
   {
    "id": "2.0.0-perfil-atelier-escha-logy-alchemists-of-the-dusk-sky-dx",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100E5600EE8E000"
    ],
@@ -4629,7 +4629,7 @@
   {
    "id": "2.0.0-perfil-another-eden-begins",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100F3E024DFC000"
    ],
@@ -4647,7 +4647,7 @@
   {
    "id": "2.0.0-nucleos-rapidos-mediatek",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "rendimiento",
    "status": "en prueba",
@@ -4664,7 +4664,7 @@
   {
    "id": "2.0.0-nomanssky-inicio",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100853015E86000"
    ],
@@ -4686,7 +4686,7 @@
   {
    "id": "2.0.0-megaman-legacy-reloj",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01002D4007AE0000"
    ],
@@ -4704,7 +4704,7 @@
   {
    "id": "2.0.0-lego-star-wars-lectura",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010042D00D900000"
    ],
@@ -4727,7 +4727,7 @@
   {
    "id": "2.0.0-layton-reloj",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100FDB00AA80000",
     "0100FB700D224000"
@@ -4746,7 +4746,7 @@
   {
    "id": "2.0.0-grid-nombre-piloto",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100DC800A602000"
    ],
@@ -4764,7 +4764,7 @@
   {
    "id": "2.0.0-god-eater-3-lectura",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "01001C700873E000"
    ],
@@ -4786,7 +4786,7 @@
   {
    "id": "2.0.0-fitboxing-inicio-ajustes",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100AC101BFA2000"
    ],
@@ -4804,7 +4804,7 @@
   {
    "id": "2.0.0-farming-simulator-26-lectura",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100D440269E8000"
    ],
@@ -4823,7 +4823,7 @@
   {
    "id": "2.0.0-efectos-memoria-declarada",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010060700AC50000"
    ],
@@ -4845,7 +4845,7 @@
   {
    "id": "2.0.0-divinity-lectura",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010027400CDC6000"
    ],
@@ -4864,7 +4864,7 @@
   {
    "id": "2.0.0-coleccion-preparar-otra-vez",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010090C022978001",
     "010090C022978002",
@@ -4886,7 +4886,7 @@
   {
    "id": "2.0.0-civ7-menu-principal",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100C3601518C000"
    ],
@@ -4904,7 +4904,7 @@
   {
    "id": "2.0.0-candados-en-orden",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
@@ -4921,7 +4921,7 @@
   {
    "id": "2.0.0-buscar-ajustes-tildes",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "arreglo",
    "status": "arreglado",
@@ -4938,7 +4938,7 @@
   {
    "id": "2.0.0-bioshock-lectura",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100AD10102B2000",
     "01002620102C6000"
@@ -4958,7 +4958,7 @@
   {
    "id": "2.0.0-actualizar-sin-perder",
    "version": "2.0.0",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [],
    "kind": "estabilidad",
    "status": "en prueba",
