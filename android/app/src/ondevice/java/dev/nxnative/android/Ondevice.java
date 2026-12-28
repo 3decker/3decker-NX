@@ -219,14 +219,14 @@ public final class Ondevice {
             title = Ui.small(a, "");
             LinearLayout tc = new LinearLayout(a);   // in a column of its own, as the game cards: a bare TextView with weight kept its first (one-line) height
             tc.setOrientation(LinearLayout.VERTICAL);
-            tc.setPadding(dp(14), 0, dp(4), 0);
+            tc.setPaddingRelative(dp(14), 0, dp(4), 0);
             tc.addView(head);
             tc.addView(title);
             top.addView(tc, Ui.weight());
             // ⋯: a listed game's own Manage (Game settings, saves, packs ... and Preparing, which leads here: manageJob); a game not listed yet: the job's
             more = Ui.more(a, "Manage", v -> { Game g = job != null ? listedGame(job) : null; if (g != null) a.manageGame(g); else manage(); });
             LinearLayout.LayoutParams mp = (LinearLayout.LayoutParams) more.getLayoutParams();
-            mp.leftMargin = dp(8);
+            mp.setMarginStart(dp(8));
             top.addView(more, mp);
             card.addView(top);
             status = Ui.body(a, "");
