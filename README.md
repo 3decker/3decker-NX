@@ -581,6 +581,7 @@ Only run on a Mac (Switch 1):
 | Blanc | `010039501405E000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (d5a09890, by seedds; MIT), not tested yet in this app and never run on Android; update 1.1.2 (v131072) |
 | ibb & obb | `0100E09009600000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (8aca7973, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0) |
 | FINAL FANTASY X/X-2 HD Remaster | `0100B3600AE9A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (f3a9f420, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0) |
+| World War Z | `010099F013898000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (76fe0d3b, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.8 (v458752). The menus are what we expect to work for now: the campaign may stay on «Starting game», and characters may flicker |
 
 <a id="games-183-s2"></a>
 Only run on a Mac (Switch 2):

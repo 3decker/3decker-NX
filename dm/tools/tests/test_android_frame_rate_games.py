@@ -982,6 +982,7 @@ EXPECTED = {
     '0100E0D01F224000': ('Tales of Berseria Remastered (Japanese release)', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '010077B00E046000': ('Spyro Reignited Trilogy', 'limit', '-', 'own,60,30', 'own,60,30', 'own,60,30', '-', '-'),
     '01004AD014BF0000': ('Sonic Frontiers', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '010099F013898000': ('World War Z', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
 }
 
 if __name__ == '__main__':
