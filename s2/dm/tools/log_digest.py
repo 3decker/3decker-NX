@@ -58,6 +58,7 @@ NOTICE = {
 R_EXIT_SELF, R_SIGNALED, R_LOW_MEMORY, R_CRASH, R_CRASH_NATIVE, R_ANR, R_RESOURCES = 1, 2, 3, 4, 5, 6, 9
 R_OTHER, R_MEMORY_LIMITER = 13, 17   # 3DECKER-NX: Android 17's limit for each app (ExitNotice.memoryLimiter)
 R_USER = (10, 11, 15, 16)   # USER_REQUESTED, USER_STOPPED, PACKAGE_STATE_CHANGE, PACKAGE_UPDATED
+SWIPED = ('swipeupclean', 'swipupclean', 'swipe-up clean')   # 3DECKER-NX: swiped away from the recent apps, in android_description (ExitNotice.swipedAway; reports #3483, #1279)
 
 
 # ---------------------------------------------------------------- tables
@@ -825,6 +826,7 @@ class Digest:
         elif hang and hang['id'] == 'watchdog': v = ('hang', 'hang (watchdog)', hang['cause'], hang)
         elif st == 'host_exit':
             v = ('normal_exit', 'ran and exited normally', None, None) if rec.get('rc', '0') == '0' else ('host_error', 'host error', NOTICE['HOST_ERROR'], fatal)
+        elif any(w in desc for w in SWIPED): v = ('stopped', 'stopped by the player', None, None)
         elif reason == R_MEMORY_LIMITER or reason == R_OTHER and 'memorylimiter' in desc: v = ('out_of_memory', 'out of memory', NOTICE['LIMIT_BG'] if bg else NOTICE['LIMIT'], oom)
         elif lmk: v = ('out_of_memory', 'out of memory', NOTICE['MEMORY_BG'] if bg else NOTICE['MEMORY'], oom)
         elif reason == R_ANR: v = ('anr', 'not responding', NOTICE['ANR_TEXT'], None)

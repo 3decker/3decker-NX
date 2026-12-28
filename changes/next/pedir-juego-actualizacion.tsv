@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Pedir un juego con el archivo de su actualización o de un DLC ya no lo pide como si fuera otro juego: la app usa el title ID del juego. Si la app ya tiene ese juego, te dice que falta el juego base en vez de decir que no tiene soporte.
+pt	Pedir um jogo com o arquivo da atualização ou de um DLC não o pede mais como se fosse outro jogo: o app usa o title ID do jogo. Se o app já tem esse jogo, ele diz que falta o jogo base em vez de dizer que não tem suporte.
+en	Requesting a game with the file of its update or of a DLC no longer asks for it as if it were another game: the app uses the game's title ID. If the app already has that game, it tells you the base game is missing instead of saying it is not supported.
+reports	3424 2553
+source	GameRequest.baseId, GameRequestUi.sheet, Nup.programId

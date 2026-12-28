@@ -111,6 +111,10 @@ class LauncherDigest(unittest.TestCase):
             for bg in (False, True):
                 _, v = self.same(start() + frames(1), RUN, r, 0, d_, bg=bg)
                 self.assertEqual(v[0], 'out_of_memory')
+        for r, d_ in ((3, 'SwipeUpClean'), (13, 'SwipeUpClean'), (13, '[Swipe-up clean] manual_swipUpClean')):   # 3DECKER-NX: swiped away (report #3483)
+            for bg in (False, True):
+                _, v = self.same(start() + frames(1), RUN, r, 0, d_, bg=bg)
+                self.assertEqual(v[0], 'stopped', (r, d_, bg))
         _, v = self.same(start() + frames(1), RUN, SIGNALED, 9, 'killed by lmkd')
         self.assertEqual(v, ['out_of_memory', '-', '-', '-'])          # no line says why: no likely cause, no link
         _, v = self.same(start() + frames(1), RUN, SIGNALED, 9)

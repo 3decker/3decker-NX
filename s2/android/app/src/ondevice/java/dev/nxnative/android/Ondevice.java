@@ -1257,8 +1257,8 @@ final class Ondevice {
                 try {
                     String id = program > 0 ? Edition.program1(dump) : Pack.titleIdOf(dump);   // a .nup, a folder's base, or an update-only dump's newest update
                     File jf = id == null ? null : Job.fileOf(DumpCheck.workOf(dump, id));
-                    if (jf != null && jf.isFile()) {
-                        f.existing = jf;
+                    f.existing = ownJob(jf);
+                    if (f.existing != null) {
                         try { any |= Job.read(jf).tryAnyway(); } catch (IOException e) { /* another format: a new job replaces it */ }
                     }
                 } catch (IOException e) {
@@ -1266,8 +1266,7 @@ final class Ondevice {
                 }
                 f.r = DumpCheck.check(dump, f.existing == null, any, program);
                 if (f.r.ok() && f.r.buildKey != null) {
-                    File jobFile = Job.fileOf(f.r.work);
-                    f.existing = jobFile.isFile() ? jobFile : null;
+                    f.existing = ownJob(Job.fileOf(f.r.work));
                 }
                 if (f.r.ok() && (packOverride == null || card)) {
                     f.packDir = card ? packOverride : Folders.packFor(a, f.r.dump, f.r.titleId);
@@ -1285,6 +1284,19 @@ final class Ondevice {
                 }
                 h.post(() -> checked(f, start, packOverride, again, card));
             }, "nxpack-check").start();
+        }
+
+        /** 3DECKER-NX: a job.json beside the dump, null when there is none or when its pack is in another app's folder (OtherApp): that job cannot go on here, a new one takes its place */
+        private File ownJob(File jobFile) {
+            if (jobFile == null || !jobFile.isFile()) return null;
+            try {
+                Job old = Job.read(jobFile);
+                if (!OtherApp.foreign(old.pack().getPath(), a.getPackageName())) return jobFile;
+                android.util.Log.i("nxpack", "the job beside the dump is " + OtherApp.owner(old.pack().getPath()) + "'s (pack " + old.pack() + "): this app cannot write its pack, so it starts its own");
+                return null;
+            } catch (IOException e) {
+                return jobFile;   // another format: a new job replaces it
+            }
         }
 
         void checked(Found f, boolean start, File packOverride, boolean again, boolean card) {
@@ -1521,6 +1533,12 @@ final class Ondevice {
         void startService(Job j) { startService(j, false); }
 
         void startService(Job j, boolean automatic) {
+            // 3DECKER-NX: Retry or Resume of a job whose pack is in another app's folder (OtherApp; one an earlier version took over): every try would stop at the same
+            // place, so the dump is checked again and a job of this app's own is offered (reports #3255, #3403). Nothing is deleted
+            if (OtherApp.foreign(j.pack().getPath(), a.getPackageName())) {
+                if (!automatic) picked(j.dump(), false, null, false, false, false, j.program());
+                return;
+            }
             silentGpu = null;
             if (userAsked) { userAsked = false;
                 if (!sheetShowing() && job != null && job.file.equals(j.file)) h.post(() -> sheet(a));

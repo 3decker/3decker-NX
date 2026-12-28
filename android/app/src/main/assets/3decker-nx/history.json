@@ -4377,6 +4377,49 @@
    ]
   },
   {
+   "id": "2.0.2-switch2-preparacion-otra-app",
+   "version": "2.0.2",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Switch 2: si otra app dejó una preparación a medias junto al juego, esta app ya no intenta seguirla, porque se detenía siempre en Reescribiendo el código del juego. Ahora empieza la suya desde cero. Si ya te pasó, toca Reintentar y acepta preparar el juego. No se borra ningún archivo tuyo.",
+    "pt": "Switch 2: se outro app deixou uma preparação pela metade junto ao jogo, este app não tenta mais continuá-la, porque parava sempre em Reescrevendo o código do jogo. Agora começa a sua do zero. Se já aconteceu com você, toque em Tentar novamente e aceite preparar o jogo. Nenhum arquivo seu é apagado.",
+    "en": "Switch 2: if another app left an unfinished preparation beside the game, this app no longer tries to go on with it, because it always stopped at Rewriting the game's code. Now it starts its own from scratch. If this happened to you, tap Retry and accept preparing the game. None of your files are deleted."
+   },
+   "area": "app",
+   "reports": [
+    1127,
+    3255,
+    3403
+   ]
+  },
+  {
+   "id": "2.0.2-pedir-juego-actualizacion",
+   "version": "2.0.2",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Pedir un juego con el archivo de su actualización o de un DLC ya no lo pide como si fuera otro juego: la app usa el title ID del juego. Si la app ya tiene ese juego, te dice que falta el juego base en vez de decir que no tiene soporte.",
+    "pt": "Pedir um jogo com o arquivo da atualização ou de um DLC não o pede mais como se fosse outro jogo: o app usa o title ID do jogo. Se o app já tem esse jogo, ele diz que falta o jogo base em vez de dizer que não tem suporte.",
+    "en": "Requesting a game with the file of its update or of a DLC no longer asks for it as if it were another game: the app uses the game's title ID. If the app already has that game, it tells you the base game is missing instead of saying it is not supported."
+   },
+   "area": "app",
+   "reports": [
+    3424,
+    2553
+   ]
+  },
+  {
    "id": "2.0.2-memoria-32-bits-bloque-propio",
    "version": "2.0.2",
    "date": "-",
@@ -4396,6 +4439,31 @@
    "reports": [
     3376,
     3377
+   ]
+  },
+  {
+   "id": "2.0.2-cierre-recientes",
+   "version": "2.0.2",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si cierras el juego deslizándolo en las apps recientes, la app ya no dice en algunos teléfonos que se cerró por falta de memoria o sin motivo: lo cuenta como un cierre tuyo.",
+    "pt": "Se você fecha o jogo deslizando-o nos apps recentes, o app não diz mais em alguns telefones que ele fechou por falta de memória ou sem motivo: conta como um fechamento seu.",
+    "en": "If you close the game by swiping it away in the recent apps, the app no longer says on some phones that it closed for lack of memory or without a reason: it counts as you closing it."
+   },
+   "area": "app",
+   "reports": [
+    3483,
+    163,
+    942,
+    1279,
+    2435,
+    3003
    ]
   },
   {

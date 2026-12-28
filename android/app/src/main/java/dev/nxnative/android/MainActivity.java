@@ -2248,8 +2248,9 @@ public final class MainActivity extends Activity {
     }
 
     /** 3DECKER-NX: what the console check says for id (consoleCheck); false when it says nothing (a Switch 1 game this app runs, or no ID) */
-    private boolean wrongConsole(String id, File f, Uri u, String name) {
-        if (id == null) return false;
+    private boolean wrongConsole(String probed, File f, Uri u, String name) {
+        if (probed == null) return false;
+        String id = GameRequest.baseId(probed);   // an update's or add-on's ID (a file of several packages may name one of them first) as its game's
         if (id.startsWith("04") && Profile.of(id) == null) {
             if (!S2.present()) return false;
             new dev.peanuts.ui.Sheet(this).setTitle("A Switch 2 game")

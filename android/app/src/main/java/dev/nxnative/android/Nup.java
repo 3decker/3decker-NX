@@ -449,7 +449,7 @@ public final class Nup {
         if (p == null) throw new IOException(file.getName() + " has neither a base package nor an update");
         Node npdm = lookup(p, "exefs/main.npdm");
         if (npdm != null && !npdm.dir) return Pack.programId(read(npdm, -1), file.getName() + ":" + p.selector() + "/exefs/main.npdm");
-        return String.format(Locale.ROOT, "%016X", p.titleId);
+        return String.format(Locale.ROOT, "%016X", p.kind == UPDATE ? p.titleId & ~0x800L : p.titleId);   // 3DECKER-NX: an update's record has its own ID (0x800 set)
     }
 
     // ---- Blank stretches (3DECKER-NX: from Alpine 2.0.840, GPL-3.0-or-later) ----

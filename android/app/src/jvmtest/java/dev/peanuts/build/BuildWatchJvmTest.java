@@ -510,6 +510,8 @@ public final class BuildWatchJvmTest {
         same("", BuildWatch.endWords(0), "no record");
         same("", BuildWatch.endWords(13), "other");
         same("it went over the memory Android allows one app", BuildWatch.endWords(13, "MemoryLimiter:AnonSwap"), "Android 17's limit");
+        same("", BuildWatch.endWords(BuildWatch.LOW_MEMORY, "SwipeUpClean"), "swiped away from the recent apps");
+        same("the phone ran out of memory", BuildWatch.endWords(BuildWatch.LOW_MEMORY, "lmk"), "low memory with a description");
         same("it went over the memory Android allows one app", BuildWatch.endWords(17, null), "Android 17's limit, QPR2");
         same("it was ended", BuildWatch.endWords(BuildWatch.SIGNALED, null), "any other end");
     }

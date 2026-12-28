@@ -56,6 +56,10 @@ class OnTheJvm(unittest.TestCase):
         self.assertEqual(self.out['parse'], '2 v196608 /other.nsp true A B C')
         self.assertEqual(self.out['without'], '1')
 
+    def test_base_id(self):   # report #3424: an update's file asked for 0100ED400EEC2800, a game the app has as 0100ED400EEC2000; #2553 the same with an add-on's ID
+        self.assertEqual(self.out['base'], '0100ED400EEC2000 0100152000022000 0100ABCD00010001 0100ABCD00010000 0400ABCD00010000 NOT AN ID null')
+        self.assertEqual(self.out['update'], '0100ED400EEC2000 true false true')
+
     def test_converted(self):   # a Switch 2 game a PC tool converted for the original Switch: its own Switch 2 ID, one this app has, and never a real game's
         self.assertEqual(self.out['converted'], '040074A01BF12000 0400C3F00006E000 null null')
         rows = re.findall(r'\{"(01[0-9A-F]{14})", "(04[0-9A-F]{14})"\}', (J / 'GameRequest.java').read_text(encoding='utf-8'))
@@ -75,7 +79,7 @@ class Source(unittest.TestCase):
     def test_add_game_keeps_a_card(self):
         main = (J / 'MainActivity.java').read_text(encoding='utf-8')
         self.assertIn('GameRequestUi.added(this, new GameRequest.Entry(id, GameRequest.SWITCH1, name, dev.peanuts.ui.GameSearch.fileVersion(name),', main)
-        self.assertIn('if (!e.file.isEmpty() && GameRequest.converted(e.titleId) == null) keep(a, e);', self.ui)
+        self.assertIn('if (!e.file.isEmpty() && GameRequest.converted(e.titleId) == null && !(e.part && supported(e))) keep(a, e);', self.ui)
         s2 = (J / 'S2.java').read_text(encoding='utf-8')
         self.assertIn('GameRequestUi.added(a, new GameRequest.Entry(id, GameRequest.SWITCH2, name, version, file, System.currentTimeMillis(), false), null);', s2)
         s2main = (S2 / 'MainActivity.java').read_text(encoding='utf-8')
@@ -97,6 +101,18 @@ class Source(unittest.TestCase):
         self.assertIn('if (n <= 0) return;', self.ui, 'the count only when the Worker answers')
         self.assertIn('if (GameRequest.URL.isEmpty()) { github(a, e); return; }', self.ui)
         self.assertIn('.setPositiveButton(t(a, "Open on GitHub"), (d, w) -> github(a, e))', self.ui, 'a failed send offers the GitHub form')
+
+    def test_an_update_of_a_game_the_app_has(self):   # nothing to request: the sheet says that the base game is missing, before the request's own text
+        main = (J / 'MainActivity.java').read_text(encoding='utf-8')
+        wrong = main[main.index('private boolean wrongConsole('):]
+        self.assertLess(wrong.index('String id = GameRequest.baseId(probed);'), wrong.index('Profile.of(id)'))
+        i = self.ui.index('        if (e.part && supported(e)) {')
+        self.assertLess(i, self.ui.index('does not have a profile in 3decker-NX yet'))
+        said = self.ui[i:self.ui.index('return;', i)]
+        for t in ('No base game found', 'An update or DLC: its base game is not in your folders. Add the base game and both show as one.'):
+            self.assertIn('t(a, "' + t + '")', said)
+            for f in sorted(I18N.glob('*.tsv')):
+                self.assertIn('\n' + t + '\t', f.read_text(encoding='utf-8'), f.name)
 
     def test_converted_sheet(self):   # nothing to request, no card kept: the sheet says which game the app runs
         i, j = self.ui.index('GameRequest.converted(e.titleId);\n'), self.ui.index('sh.setPositiveButton(t(a, "Request this game")')
