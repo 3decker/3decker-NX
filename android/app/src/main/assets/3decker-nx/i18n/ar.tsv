@@ -5201,3 +5201,410 @@ Works	تعمل
 Crashes	تنهار
 Graphics problem	مشكلة في الرسوميات
 Slow	بطيئة
+Won't start	لا تبدأ
+GPU driver used there (optional, for example Turnip V39)	تعريف GPU المستخدم هناك (اختياري، مثل Turnip V39)
+Attach files	إرفاق ملفات
+Logs (.txt, .log or a Word file) and up to 3 pictures. Logs are read on this phone and sent without folders, file names or keys; pictures are made smaller and sent without their location data.	سجلات (.txt أو .log أو ملف Word) وحتى 3 صور. تُقرأ السجلات على هذا الهاتف وتُرسل بلا مجلدات ولا أسماء ملفات ولا مفاتيح؛ وتُصغر الصور وتُرسل بلا بيانات موقعها.
+Your phone's model, GPU and Android version go with it. Reports are public on GitHub.	يُرسل معه طراز هاتفك وGPU وإصدار Android. البلاغات علنية على GitHub.
+Review	مراجعة
+No app can pick files on this phone	لا تطبيق يستطيع اختيار ملفات على هذا الهاتف
+Reading the files…	جارٍ قراءة الملفات…
+Some files were not added	لم تُضف بعض الملفات
+Only text logs, Word files and pictures can be added: at most 5 logs and 3 pictures.	يمكن فقط إضافة سجلات نصية وملفات Word وصور: 5 سجلات و3 صور على الأكثر.
+tap to remove	المس للإزالة
+Pick the emulator first	اختر المحاكي أولًا
+Write the game's name first	اكتب اسم اللعبة أولًا
+Pick how it went first	اختر كيف سارت أولًا
+Cleaning the logs…	جارٍ تنظيف السجلات…
+Reports are public: they help others with your phone and help improve the settings.	البلاغات علنية: تساعد من لديهم هاتف مثلك وتساعد في تحسين الإعدادات.
+Logs: {} KB of text, without folders, file names or keys	السجلات: {} KB من النص، بلا مجلدات ولا أسماء ملفات ولا مفاتيح
+See the logs	عرض السجلات
+The logs as they will be sent	السجلات كما ستُرسل
+Edit	تعديل
+Report #{} was sent to the developer.	أُرسل البلاغ رقم {} إلى المطور.
+Too many reports today. Try again tomorrow.	بلاغات كثيرة اليوم. حاول غدًا.
+The reports server cannot take these reports yet. Try again in a few days.	لا يستطيع خادم البلاغات استقبال هذه البلاغات بعد. حاول بعد بضعة أيام.
+Ask the developer	اسأل المطور
+A question about the app: the answer comes back here	سؤال عن التطبيق: يعود الجواب إلى هنا
+Ask the developer anything about the app. It goes straight to them, with no account, and the answer comes back here, in the app.	اسأل المطور أي شيء عن التطبيق. يصل إليه مباشرة، بلا حساب، ويعود الجواب إلى هنا في التطبيق.
+What is it about?	عن ماذا؟
+Preparing games	تجهيز الألعاب
+Your question	سؤالك
+Attach the newest log (without file names, folders or keys)	أرفق أحدث سجل (بلا أسماء ملفات أو مجلدات أو مفاتيح)
+Your phone's model, GPU and Android version go with it. Questions are public on GitHub: don't write personal data (email, phone).	يُرسل معه طراز هاتفك وGPU وإصدار Android. الأسئلة علنية على GitHub: لا تكتب بيانات شخصية (بريدًا أو هاتفًا).
+Pick a topic first	اختر موضوعًا أولًا
+Write your question first	اكتب سؤالك أولًا
+The question is too long (at most 2000 characters)	السؤال طويل جدًا (2000 حرف على الأكثر)
+Questions are public on GitHub, so others with the same doubt find the answer too.	الأسئلة علنية على GitHub، فيجد الجواب أيضًا من لديه الشك نفسه.
+The developer's answer shows here when you open the app.	يظهر جواب المطور هنا عند فتحك التطبيق.
+Your question #{} was sent to the developer. The answer shows here when you open the app.	أُرسل سؤالك رقم {} إلى المطور. يظهر الجواب هنا عند فتحك التطبيق.
+The developer answered your question #{}:	أجاب المطور عن سؤالك رقم {}:
+The developer answered your question #{}	أجاب المطور عن سؤالك رقم {}
+Your reply (optional)	ردك (اختياري)
+Your reply is added to your public question on GitHub. Don't write personal data (email, phone).	يُضاف ردك إلى سؤالك العلني على GitHub. لا تكتب بيانات شخصية (بريدًا أو هاتفًا).
+Answer from the developer	جواب المطور
+Thank you! Your reply was added to your question #{}.	شكرًا لك! أُضيف ردك إلى سؤالك رقم {}.
+Could not send it. The answer shows again at the next start.	تعذر إرساله. يظهر الجواب مجددًا عند التشغيل التالي.
+Send the developer a question about the app, with no account: pick its topic and, if you want, attach the newest log. When the developer answers, the answer shows in a pop-up when you open the app, and you can reply there. Your phone's model and GPU go with it, and questions are public on GitHub.	أرسل للمطور سؤالًا عن التطبيق، بلا حساب: اختر موضوعه، وأرفق أحدث سجل إن شئت. عندما يجيب المطور يظهر الجواب في نافذة منبثقة عند فتحك التطبيق، ويمكنك الرد هناك. يُرسل معه طراز هاتفك وGPU، والأسئلة علنية على GitHub.
+which takes a few minutes	ويستغرق بضع دقائق
+part {} of {}	الجزء {} من {}
+still working (no news for {} min)	ما زال يعمل (لا أخبار منذ {} دقيقة)
+still working (no news for {} h {} min)	ما زال يعمل (لا أخبار منذ {} ساعة و{} دقيقة)
+# Game Boy, Game Boy Color and Game Boy Advance; All consoles: swipe between consoles, Console order (1.7.0)
+Game Boy games folders	مجلدات ألعاب Game Boy
+Remove this folder from the list? Its games stay where they are.	إزالة هذا المجلد من القائمة؟ تبقى ألعابه حيث هي.
+This file could not be read as a Game Boy game.	تعذرت قراءة هذا الملف كلعبة Game Boy.
+The Game Boy emulator stopped (error {}).	توقف محاكي Game Boy (الخطأ {}).
+Select	Select
+Start	Start
+Save state	حفظ الحالة
+Load state	تحميل الحالة
+Load state (none yet)	تحميل الحالة (لا شيء بعد)
+Normal speed	السرعة العادية
+Fast forward	تسريع
+Show on-screen buttons	إظهار أزرار الشاشة
+Hide on-screen buttons	إخفاء أزرار الشاشة
+Restart game	إعادة تشغيل اللعبة
+Close game	إغلاق اللعبة
+State saved	تم حفظ الحالة
+The state could not be saved	تعذر حفظ الحالة
+State loaded	تم تحميل الحالة
+The state could not be loaded	تعذر تحميل الحالة
+# Save states with a picture, the automatic one and the speed of fast forward (RetroPlay)
+Slot {}	الخانة {}
+Automatic, from when you left the game	تلقائية، من وقت مغادرتك اللعبة
+The state a slot had is replaced.	تُستبدل الحالة التي في الخانة.
+This state is damaged and cannot be read.	هذه الحالة تالفة ولا يمكن قراءتها.
+Of another game whose file has the same name.	من لعبة أخرى لملفها الاسم نفسه.
+Made by another version of the emulator.	صنعها إصدار آخر من المحاكي.
+This slot has a state of another game whose file has the same name. Replace it?	في هذه الخانة حالة للعبة أخرى لملفها الاسم نفسه. استبدالها؟
+This state is of another game whose file has the same name. It may not load, or the game may fail afterwards.	هذه الحالة للعبة أخرى لملفها الاسم نفسه. قد لا تُحمّل، أو قد تفشل اللعبة بعدها.
+Another version of the emulator made this state. It may not load, or the game may fail afterwards.	صنع هذه الحالة إصدار آخر من المحاكي. قد لا تُحمّل، أو قد تفشل اللعبة بعدها.
+Load anyway	تحميل على أي حال
+There is not enough free space to save the state.	المساحة الحرة غير كافية لحفظ الحالة.
+Do you want to go on from where you left it ({})?	هل تريد المتابعة من حيث تركتها ({})؟
+The game's save has changed since then, and going on from there may bring back the older one. The save it has now stays in Restore an earlier save, on the game's page.	تغير حفظ اللعبة منذ ذلك، والمتابعة من هناك قد تعيد الأقدم. يبقى الحفظ الحالي في «استعادة حفظ سابق» في صفحة اللعبة.
+Continue where you left off	المتابعة من حيث توقفت
+Start normally	البدء بشكل عادي
+Fast forward ({}x)	تسريع ({}x)
+Fast forward speed	سرعة التسريع
+The sound may crackle at 3x and 4x. With Bluetooth or HDMI sound it goes up to 2x.	قد يطقطق الصوت عند 3x و4x. مع صوت Bluetooth أو HDMI تصل حتى 2x.
+This sound output does not go faster: fast forward is at {}x now.	مخرج الصوت هذا لا يسرع أكثر: التسريع الآن {}x.
+This phone cannot run this game any faster: fast forward is at {}x now.	لا يستطيع هذا الهاتف تشغيل هذه اللعبة أسرع: التسريع الآن {}x.
+Console order	ترتيب الأجهزة
+The order of the consoles here. Swipe sideways on this page to go from one console to the next.	ترتيب الأجهزة هنا. اسحب جانبيًا في هذه الصفحة للانتقال من جهاز إلى التالي.
+Game Boy, Game Boy Color and Game Boy Advance games (.gb, .gbc, .gba, or one in a .zip) in these folders show here.	ألعاب Game Boy وGame Boy Color وGame Boy Advance (.gb أو .gbc أو .gba، أو واحدة في .zip) في هذه المجلدات تظهر هنا.
+From GameTDB, a public cover database: only each game's code is sent. Game Boy boxes come from the libretro-thumbnails collection on GitHub: only the game file's name is sent. Off: the game's own icon, or its first letter.	من GameTDB، قاعدة أغلفة عامة: يُرسل رمز كل لعبة فقط. أغلفة Game Boy من مجموعة libretro-thumbnails على GitHub: يُرسل اسم ملف اللعبة فقط. متوقف: أيقونة اللعبة نفسها أو حرفها الأول.
+No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy games once their folder is added below.	لا توجد ألعاب بعد. تظهر ألعاب Switch بعد أن تعرضها «الرئيسية»؛ وألعاب GameCube وWii وWii U و3DS بعد إضافة مجلدها في كل جهاز؛ وألعاب Game Boy بعد إضافة مجلدها أدناه.
+A Game Boy game	لعبة Game Boy
+{} is a Game Boy game. Game Boy games are played from a folder: pick the folder that holds it, and every game in it shows here.	{} لعبة Game Boy. تُلعب ألعاب Game Boy من مجلد: اختر المجلد الذي يحتويها، وستظهر كل لعبة فيه هنا.
+Next console	الجهاز التالي
+Previous console	الجهاز السابق
+Move {} up	تحريك {} لأعلى
+Move {} down	تحريك {} لأسفل
+{} is number {}	{} رقم {}
+Game Boy, Game Boy Color and Game Boy Advance games	ألعاب Game Boy وGame Boy Color وGame Boy Advance
+Game Boy, Game Boy Color and Game Boy Advance games, by endrift and the mGBA contributors	ألعاب Game Boy وGame Boy Color وGame Boy Advance، من endrift ومساهمي mGBA
+Runs the Game Boy emulator in the app, by Filippo Scognamiglio	يشغل محاكي Game Boy في التطبيق، من Filippo Scognamiglio
+The Game Boy's on-screen buttons, by Filippo Scognamiglio	أزرار شاشة Game Boy، من Filippo Scognamiglio
+mGBA's sound resampler	معيد أخذ عينات الصوت في mGBA
+mGBA's settings reader	قارئ إعدادات mGBA
+The Game Boy's sound output	مخرج صوت Game Boy
+File helpers	أدوات الملفات
+blip_buf (in mGBA)	blip_buf (في mGBA)
+inih (in mGBA)	inih (في mGBA)
+Oboe (in LibretroDroid)	Oboe (في LibretroDroid)
+libretro-common (in LibretroDroid)	libretro-common (في LibretroDroid)
+May prevent the rare crash when a level ends or memory is cleaned up. Turn it off if the game stutters or closes more. Restart the game to apply.	قد يمنع الانهيار النادر عند انتهاء مرحلة أو تنظيف الذاكرة. أوقفه إذا تقطعت اللعبة أو انغلقت أكثر. أعد تشغيل اللعبة للتطبيق.
+# Request this game (GameRequestUi, All consoles' Not supported yet cards)
+{} has a profile in 3decker-NX now. Add it again to play it.	صار لـ {} ملف تعريف في 3decker-NX الآن. أضفها مجددًا للعبها.
+A converted Switch 2 game	لعبة Switch 2 محوَّلة
+{} ({}) is a Switch 2 game converted for the original Switch with a PC tool. This app does not run converted games.	{} ({}) لعبة Switch 2 حُوّلت لـ Switch الأصلي بأداة على الكمبيوتر. لا يشغل هذا التطبيق الألعاب المحوَّلة.
+It runs the Switch 2 game itself: add your own dump of it ({}) on the Switch 2 side.	يشغل لعبة Switch 2 نفسها: أضف نسختك الخاصة منها ({}) في قسم Switch 2.
+Add it now	أضفها الآن
+{} ({}) does not have a profile in 3decker-NX yet, so it cannot be played for now.	ليس لـ {} ({}) ملف تعريف في 3decker-NX بعد، لذا لا يمكن لعبها حاليًا.
+It stays in All consoles as Not supported yet. When an update brings its profile, you can add it from there.	تبقى في «كل الأجهزة» على أنها «غير مدعومة بعد». عندما يأتي تحديث بملف تعريفها، يمكنك إضافتها من هناك.
+Request this game sends its name, title ID, version and console, the app's version, your phone's model and its GPU. Never your game files, keys or folders.	«طلب هذه اللعبة» يرسل اسمها ومعرّفها وإصدارها وجهازها، وإصدار التطبيق، وطراز هاتفك وGPU. لا ملفات لعبتك ولا مفاتيح ولا مجلدات أبدًا.
+You already requested it from this phone.	سبق أن طلبتها من هذا الهاتف.
+Request this game	طلب هذه اللعبة
+Already requested by 1 player	طلبها لاعب واحد بالفعل
+Already requested by {} players	طلبها {} لاعبين بالفعل
+Your request was sent. {} players have asked for this game.	أُرسل طلبك. عدد اللاعبين الذين طلبوا هذه اللعبة: {}.
+Your request was sent to the developer.	أُرسل طلبك إلى المطور.
+You can also ask for it on GitHub, with a GitHub account: the form opens filled in.	يمكنك أيضًا طلبها على GitHub بحساب GitHub: يفتح النموذج معبأً.
+Open on GitHub	فتح على GitHub
+Supported now: add it	مدعومة الآن: أضفها
+A folder (with base/, and updates/ if any)	مجلد (فيه base/، وupdates/ إن وجد)
+A .nup file, or an NSP Box .nsp file	ملف .nup، أو ملف .nsp من NSP Box
+{} draws with its own Vulkan or OpenGL shaders, and this app version cannot build that kind of game for Android yet. Retrying will not help: a later app version will say when it can.	ترسم {} بمظللات Vulkan أو OpenGL الخاصة بها، ولا يستطيع إصدار التطبيق هذا تجهيز هذا النوع من الألعاب لـ Android بعد. لن تفيد إعادة المحاولة: سيخبرك إصدار لاحق عندما يستطيع.
+# Nintendo DS (1.7.0)
+Nintendo DS games folders	مجلدات ألعاب Nintendo DS
+Nintendo DS games (.nds, or one in a .zip) in these folders show here.	ألعاب Nintendo DS (.nds، أو واحدة في .zip) في هذه المجلدات تظهر هنا.
+From GameTDB, a public cover database: only each game's code is sent. Game Boy and Nintendo DS boxes come from the libretro-thumbnails collection on GitHub: only the game file's name is sent. Off: the game's own icon, or its first letter.	من GameTDB، قاعدة أغلفة عامة: يُرسل رمز كل لعبة فقط. أغلفة Game Boy وNintendo DS من مجموعة libretro-thumbnails على GitHub: يُرسل اسم ملف اللعبة فقط. متوقف: أيقونة اللعبة نفسها أو حرفها الأول.
+No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy and Nintendo DS games once their folder is added below.	لا توجد ألعاب بعد. تظهر ألعاب Switch بعد أن تعرضها «الرئيسية»؛ وألعاب GameCube وWii وWii U و3DS بعد إضافة مجلدها في كل جهاز؛ وألعاب Game Boy وNintendo DS بعد إضافة مجلدها أدناه.
+A Nintendo DS game	لعبة Nintendo DS
+{} is a Nintendo DS game. Nintendo DS games are played from a folder: pick the folder that holds it, and every game in it shows here.	{} لعبة Nintendo DS. تُلعب ألعاب Nintendo DS من مجلد: اختر المجلد الذي يحتويها، وستظهر كل لعبة فيه هنا.
+This file could not be read as a Nintendo DS game.	تعذرت قراءة هذا الملف كلعبة Nintendo DS.
+The Nintendo DS emulator stopped (error {}).	توقف محاكي Nintendo DS (الخطأ {}).
+Screens one above the other	الشاشتان واحدة فوق الأخرى
+Screens side by side	الشاشتان جنبًا إلى جنب
+Nintendo DS games	ألعاب Nintendo DS
+Nintendo DS games, by Jesse Talavera-Greenberg, around melonDS by the melonDS team (with the projects listed in its license file)	ألعاب Nintendo DS، من Jesse Talavera-Greenberg، حول melonDS من فريق melonDS (مع المشاريع المذكورة في ملف ترخيصه)
+Nintendo 64 games folders	مجلدات ألعاب Nintendo 64
+Nintendo 64 games (.z64, .n64, .v64) in these folders show here. A test version: it needs Vulkan 1.1.	ألعاب Nintendo 64 (.z64 و.n64 و.v64) في هذه المجلدات تظهر هنا. إصدار اختباري: يحتاج إلى Vulkan 1.1.
+This file could not be read as a Nintendo 64 game.	تعذرت قراءة هذا الملف كلعبة Nintendo 64.
+The Nintendo 64 emulator stopped (error {}).	توقف محاكي Nintendo 64 (الخطأ {}).
+Nintendo 64 needs a Turnip GPU driver on this phone: with the phone's own driver the picture stays black. Install one in Settings › GPU driver › Add a driver, then open the game again.	يحتاج Nintendo 64 إلى تعريف GPU من Turnip على هذا الهاتف: مع تعريف الهاتف نفسه تبقى الصورة سوداء. ثبّت واحدًا من الإعدادات › تعريف GPU › إضافة تعريف، ثم افتح اللعبة مجددًا.
+Nintendo 64 is a test version that runs on Vulkan, and it has only been tried on Adreno GPUs with Turnip. On this phone the picture may stay black.	Nintendo 64 إصدار اختباري يعمل على Vulkan، ولم يُجرب إلا على معالجات Adreno مع Turnip. على هذا الهاتف قد تبقى الصورة سوداء.
+# 3DECKER-NX: home-screen shortcuts for every console (ShortcutLaunch, AllGamesActivity)
+A game is running	هناك لعبة تعمل
+A {} game is running. Close it first, then use the shortcut again. One game runs at a time.	هناك لعبة {} تعمل. أغلقها أولًا، ثم استخدم الاختصار مجددًا. تعمل لعبة واحدة في كل مرة.
+Go back to the game	العودة إلى اللعبة
+This version of the app cannot play that console's games. Install the version that has it, then add the shortcut again.	لا يستطيع هذا الإصدار من التطبيق تشغيل ألعاب ذلك الجهاز. ثبّت الإصدار الذي فيه ذلك، ثم أضف الاختصار مجددًا.
+The game this shortcut starts is not where it was: it was moved or deleted, or its folder was taken off the list. Find it here, hold it and tap Add to home screen to make the shortcut again.	اللعبة التي يشغلها هذا الاختصار ليست حيث كانت: نُقلت أو حُذفت، أو أُزيل مجلدها من القائمة. ابحث عنها هنا، واضغط عليها مطولًا، ثم المس «إضافة إلى الشاشة الرئيسية» لصنع الاختصار مجددًا.
+A 32-bit game keeps all its memory below 4 GB, and on this phone Android already holds part of that space: the game got less than it needs and stopped.	تحتفظ لعبة 32 بت بكل ذاكرتها تحت 4 GB، وعلى هذا الهاتف يشغل Android بالفعل جزءًا من تلك المساحة: حصلت اللعبة على أقل مما تحتاج فتوقفت.
+This phone is short of 32-bit memory for this game: Android leaves less free than it needs. It is not a problem with your settings.	تنقص هذا الهاتف ذاكرة 32 بت لهذه اللعبة: يترك Android حرًا أقل مما تحتاج. ليست المشكلة في إعداداتك.
+Changing settings or the GPU driver does not help here. Share log, so the app can look for more room.	تغيير الإعدادات أو تعريف GPU لا يفيد هنا. شارك السجل، ليبحث التطبيق عن مساحة أكبر.
+One of the last files the game read does not match the hash stored when it was imported: its bytes changed on the phone.	أحد آخر الملفات التي قرأتها اللعبة لا يطابق التجزئة المحفوظة عند استيرادها: تغيرت بياناته على الهاتف.
+One of the game's files is damaged on this phone.	أحد ملفات اللعبة تالف على هذا الهاتف.
+Import the game again from a complete copy. If you copied the .nup file, copy it again.	استورد اللعبة مجددًا من نسخة كاملة. إذا نسخت ملف .nup، فانسخه مجددًا.
+From GameTDB, a public cover database: only each game's code is sent. Game Boy, Nintendo DS and Nintendo 64 boxes come from the libretro-thumbnails collection on GitHub: the app downloads its list of names and asks for the box by the game file's name; nothing else is sent. Off: the game's own icon, or its first letter.	من GameTDB، قاعدة أغلفة عامة: يُرسل رمز كل لعبة فقط. أغلفة Game Boy وNintendo DS وNintendo 64 من مجموعة libretro-thumbnails على GitHub: ينزل التطبيق قائمة أسمائها ويطلب الغلاف باسم ملف اللعبة؛ ولا يُرسل شيء آخر. متوقف: أيقونة اللعبة نفسها أو حرفها الأول.
+The Mali APK is made for this phone	ملف Mali APK مصنوع لهذا الهاتف
+Open the release page	فتح صفحة الإصدار
+This phone's GPU is {}. The app you have is made for Snapdragon (Adreno) GPUs. The Mali version is made for Mali and PowerVR GPUs, Google Pixel phones included, and runs Switch 1 games on them.	GPU هذا الهاتف هو {}. التطبيق الذي لديك مصنوع لمعالجات Snapdragon (Adreno). إصدار Mali مصنوع لمعالجات Mali وPowerVR، ومنها هواتف Google Pixel، ويشغل ألعاب Switch 1 عليها.
+It installs over this app: your games and saves stay. The download is about 350 MB. Switch 2 games need a Snapdragon phone.	يُثبت فوق هذا التطبيق: تبقى ألعابك وبيانات حفظك. التنزيل نحو 350 MB. تحتاج ألعاب Switch 2 إلى هاتف Snapdragon.
+Don't show again	لا تعرض مجددًا
+Get the Mali version	الحصول على إصدار Mali
+The Mali APK (3decker-nx-mali on the release page) is made for Mali and PowerVR GPUs and runs games without placed memory maps. Install it over this app: your games and saves stay.	ملف Mali APK (3decker-nx-mali في صفحة الإصدار) مصنوع لمعالجات Mali وPowerVR ويشغل الألعاب بلا خرائط ذاكرة موضوعة. ثبته فوق هذا التطبيق: تبقى ألعابك وبيانات حفظك.
+Mali or PowerVR	Mali أو PowerVR
+Fit in 32-bit memory	ملاءمة ذاكرة 32 بت
+On phones whose Android leaves less than 1.7 GB of 32-bit memory (AYN Thor, MANGMI Pocket Max), makes the sound memory smaller so the game can start. Does nothing on other phones. Restart the game to apply.	على الهواتف التي يترك Android فيها أقل من 1.7 GB من ذاكرة 32 بت (AYN Thor وMANGMI Pocket Max)، يصغر ذاكرة الصوت لتبدأ اللعبة. لا يفعل شيئًا على الهواتف الأخرى. أعد تشغيل اللعبة للتطبيق.
+Saving before the game stops… Stop again closes it now.	جارٍ الحفظ قبل توقف اللعبة… «إيقاف» مجددًا يغلقها الآن.
+On phones whose Android leaves less than 1.6 GB of 32-bit memory (AYN Thor, Retroid Pocket 6), makes the game's own memory a little smaller so it can start. Does nothing on other phones. Restart the game to apply.	على الهواتف التي يترك Android فيها أقل من 1.6 GB من ذاكرة 32 بت (AYN Thor وRetroid Pocket 6)، يصغر ذاكرة اللعبة نفسها قليلًا لتبدأ. لا يفعل شيئًا على الهواتف الأخرى. أعد تشغيل اللعبة للتطبيق.
+The import stopped. Tap Retry. If it stops again, share the build log with a bug report.	توقف الاستيراد. المس «إعادة المحاولة». إذا توقف مجددًا، فشارك سجل التجهيز مع تقرير خطأ.
+{} stopped because the app ran out of memory. Tap Retry. If it stops again, share the build log with a bug report.	توقفت {} لأن ذاكرة التطبيق نفدت. المس «إعادة المحاولة». إذا توقف مجددًا، فشارك سجل التجهيز مع تقرير خطأ.
+The build crashed {} times in a row at the same step ({}), so it will most likely crash there again. What it made so far is kept. Check for an app update in Settings, or share the build log with a bug report so it can be fixed. Resume tries once more.	انهار التجهيز {} مرات متتالية في الخطوة نفسها ({})، فالأرجح أنه سينهار هناك مجددًا. يُحتفظ بما صُنع حتى الآن. ابحث عن تحديث للتطبيق في الإعدادات، أو شارك سجل التجهيز مع تقرير خطأ ليُصلح. «استئناف» يحاول مرة أخرى.
+The build stopped because its process ended (it crashed) and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.	توقف التجهيز لأن عمليته انتهت (انهارت) ولم يبدأها Android مجددًا. يُحتفظ بما صُنع حتى الآن. المس «استئناف» على بطاقة اللعبة للمتابعة.
+The build stopped because its process ended (the phone ran out of memory) and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.	توقف التجهيز لأن عمليته انتهت (نفدت ذاكرة الهاتف) ولم يبدأها Android مجددًا. يُحتفظ بما صُنع حتى الآن. المس «استئناف» على بطاقة اللعبة للمتابعة.
+The build stopped because its process ended (it stopped responding) and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.	توقف التجهيز لأن عمليته انتهت (توقفت عن الاستجابة) ولم يبدأها Android مجددًا. يُحتفظ بما صُنع حتى الآن. المس «استئناف» على بطاقة اللعبة للمتابعة.
+The build stopped because its process ended (it was ended) and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.	توقف التجهيز لأن عمليته انتهت (أُنهيت) ولم يبدأها Android مجددًا. يُحتفظ بما صُنع حتى الآن. المس «استئناف» على بطاقة اللعبة للمتابعة.
+The build stopped because its process ended and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.	توقف التجهيز لأن عمليته انتهت ولم يبدأها Android مجددًا. يُحتفظ بما صُنع حتى الآن. المس «استئناف» على بطاقة اللعبة للمتابعة.
+{} has no ticket, so {} was not imported. Nothing was changed. The ticket holds the key that opens the game's code, and your keys do not have it either. Dump this file again from your console with its ticket, then build the game again.	ليس لـ {} تذكرة، لذا لم تُستورد {}. لم يتغير شيء. تحمل التذكرة المفتاح الذي يفتح برمجة اللعبة، ومفاتيحك لا تحتوي عليه أيضًا. استخرج هذا الملف مجددًا من جهازك مع تذكرته، ثم جهز اللعبة مجددًا.
+{} has a ticket made for one console only, so {} was not imported. Nothing was changed. The app cannot read that kind of ticket. Dump this file again with a common ticket (many dump tools call this standard crypto), then build the game again.	لـ {} تذكرة مصنوعة لجهاز واحد فقط، لذا لم تُستورد {}. لم يتغير شيء. لا يستطيع التطبيق قراءة هذا النوع من التذاكر. استخرج هذا الملف مجددًا بتذكرة عامة (تسميها أدوات كثيرة standard crypto)، ثم جهز اللعبة مجددًا.
+{} has no ticket, so {} was not imported. The ticket holds the key that opens the game's code, and your keys do not have it either. Dump this file again from your console with its ticket, then build the game again.	ليس لـ {} تذكرة، لذا لم تُستورد {}. تحمل التذكرة المفتاح الذي يفتح برمجة اللعبة، ومفاتيحك لا تحتوي عليه أيضًا. استخرج هذا الملف مجددًا من جهازك مع تذكرته، ثم جهز اللعبة مجددًا.
+{} has a ticket made for one console only, so {} was not imported. The app cannot read that kind of ticket. Dump this file again with a common ticket (many dump tools call this standard crypto), then build the game again.	لـ {} تذكرة مصنوعة لجهاز واحد فقط، لذا لم تُستورد {}. لا يستطيع التطبيق قراءة هذا النوع من التذاكر. استخرج هذا الملف مجددًا بتذكرة عامة (تسميها أدوات كثيرة standard crypto)، ثم جهز اللعبة مجددًا.
+Made for {}, this phone has {}: it can crash or look wrong. Pick one for your GPU.	صُنع لـ {}، وهذا الهاتف فيه {}: قد ينهار أو تبدو الصورة خاطئة. اختر تعريفًا لـ GPU لديك.
+Made for {} GPUs, this phone has {}: games do not start with it.	صُنع لمعالجات {}، وهذا الهاتف فيه {}: لا تبدأ الألعاب معه.
+This driver is not for your GPU	هذا التعريف ليس لـ GPU لديك
+{} is made for {} GPUs and this phone has {}. Games do not start with it. The phone's own driver is the safe choice.	{} مصنوع لمعالجات {} وهذا الهاتف فيه {}. لا تبدأ الألعاب معه. تعريف الهاتف نفسه هو الخيار الآمن.
+Installed {}, but not picked: it is made for {} GPUs.	تم تثبيت {} لكن لم يُختر: مصنوع لمعالجات {}.
+Pick it anyway	اختياره على أي حال
+When does it happen?	متى يحدث؟
+Opening the game, before any picture	عند فتح اللعبة، قبل أي صورة
+On the title screen or the menus	في شاشة العنوان أو القوائم
+On a loading screen	في شاشة تحميل
+While playing	أثناء اللعب
+In a cutscene or video	في مشهد سينمائي أو فيديو
+What do you see?	ماذا ترى؟
+Black screen	شاشة سوداء
+Flickering or flashing	وميض
+Characters or objects are missing	شخصيات أو أجسام مفقودة
+Wrong colors or textures	ألوان أو خامات خاطئة
+Lines, blocks or stripes	خطوط أو مربعات أو أشرطة
+The picture is cut or the wrong size	الصورة مقصوصة أو بحجم خاطئ
+When does it run slowly?	متى تعمل ببطء؟
+All the time	طوال الوقت
+Only in some places	في بعض الأماكن فقط
+Short stutters now and then	تقطعات قصيرة من حين لآخر
+After playing for a while, when the phone is hot	بعد اللعب مدة، عندما يسخن الهاتف
+After changing a setting	بعد تغيير إعداد
+Recommended for this phone, but off: {}. That may be the cause. Turn it on and play again before you report it.	موصى به لهذا الهاتف، لكنه متوقف: {}. قد يكون هذا السبب. فعّله والعب مجددًا قبل الإبلاغ.
+Turn it on	تفعيله
+On from the next start	مفعل من التشغيل التالي
+This game has cheats and mods on. Either can make it close: try one start without them (they stay installed).	لهذه اللعبة أكواد غش وتعديلات مفعلة. قد تغلقها أي منهما: جرب تشغيلًا واحدًا بدونها (تبقى مثبتة).
+This game has cheats on. A cheat made for another version of the game, or several at once, can make it close: try one start without them (they stay installed).	لهذه اللعبة أكواد غش مفعلة. كود غش مصنوع لإصدار آخر من اللعبة، أو عدة أكواد معًا، قد يغلقها: جرب تشغيلًا واحدًا بدونها (تبقى مثبتة).
+Play without cheats	العب بدون أكواد الغش
+Play without cheats or mods	العب بدون أكواد الغش أو التعديلات
+Tap a folder to remove it from the list.	المس مجلدًا لإزالته من القائمة.
+Take this console's games off the list	إزالة ألعاب هذا الجهاز من القائمة
+Remove every folder of this console from the list? Your game files, saves and states stay where they are. Add a folder again to bring its games back.	إزالة كل مجلد لهذا الجهاز من القائمة؟ تبقى ملفات ألعابك وبيانات حفظك وحالاتك حيث هي. أضف مجلدًا مجددًا لإرجاع ألعابه.
+Games folders	مجلدات الألعاب
+Button size and place	حجم الأزرار ومكانها
+Height {} %	الارتفاع {} %
+Toward the middle {} %	نحو الوسط {} %
+For every game of this console.	لكل ألعاب هذا الجهاز.
+The standard APK is made for this phone	ملف APK القياسي مصنوع لهذا الهاتف
+You have the {} APK, but this phone ({}, Android {}) can run the standard one, which also has Switch 2 games. On the release page, get the APK without "legacy" or "mali" in its name and install it over this app: your games and saves stay. Updates keep the kind of APK you have.	لديك APK {}، لكن هذا الهاتف ({}، Android {}) يستطيع تشغيل القياسي، الذي فيه أيضًا ألعاب Switch 2. من صفحة الإصدار، احصل على APK بلا "legacy" أو "mali" في اسمه وثبته فوق هذا التطبيق: تبقى ألعابك وبيانات حفظك. تحتفظ التحديثات بنوع APK الذي لديك.
+Progress while the app builds a game from your game files	التقدم أثناء تجهيز التطبيق لعبة من ملفاتها
+{}: shaders made again from the start	{}: تُصنع المظللات من جديد من البداية
+{} and {} more games wait.	{} و{} ألعاب أخرى تنتظر.
+{} and 1 more game wait.	{} ولعبة أخرى تنتظران.
+{} waits.	{} تنتظر.
+Open the app and tap Resume to go on.	افتح التطبيق والمس «استئناف» للمتابعة.
+Hosting {}	تستضيف {}
+{} of {} players.	{} من {} لاعبين.
+{} of {} players. Room code {}	{} من {} لاعبين. رمز الغرفة {}
+of a large file	من ملف كبير
+file	ملف
+step	خطوة
+Stopped at {}. Tap Resume to go on from there.	توقف عند {}. المس «استئناف» للمتابعة من هناك.
+If the phone does not feel hot, tap Go on anyway.	إذا لم تشعر بسخونة الهاتف، فالمس «تابع على أي حال».
+By you.	أنت.
+Paused: by you.	متوقف مؤقتًا: أوقفته أنت.
+Paused: by you. {}	متوقف مؤقتًا: أوقفته أنت. {}
+The battery is below 20 %. Plug in the charger to go on.	البطارية أقل من 20 %. وصل الشاحن للمتابعة.
+Paused: the battery is below 20 %. Plug in the charger to go on.	متوقف مؤقتًا: البطارية أقل من 20 %. وصل الشاحن للمتابعة.
+Paused: the battery is below 20 %. Plug in the charger to go on. {}	متوقف مؤقتًا: البطارية أقل من 20 %. وصل الشاحن للمتابعة. {}
+The phone is too hot. It goes on from where it stopped when it has cooled down.	الهاتف ساخن جدًا. يتابع من حيث توقف بعد أن يبرد.
+Paused: the phone is too hot. It goes on from where it stopped when it has cooled down.	متوقف مؤقتًا: الهاتف ساخن جدًا. يتابع من حيث توقف بعد أن يبرد.
+Paused: the phone is too hot. It goes on from where it stopped when it has cooled down. {}	متوقف مؤقتًا: الهاتف ساخن جدًا. يتابع من حيث توقف بعد أن يبرد. {}
+Android allows only so much background work a day. Open the app and tap Resume.	يسمح Android بقدر محدود من العمل في الخلفية يوميًا. افتح التطبيق والمس «استئناف».
+Paused: Android allows only so much background work a day. Open the app and tap Resume.	متوقف مؤقتًا: يسمح Android بقدر محدود من العمل في الخلفية يوميًا. افتح التطبيق والمس «استئناف».
+Paused: Android allows only so much background work a day. Open the app and tap Resume. {}	متوقف مؤقتًا: يسمح Android بقدر محدود من العمل في الخلفية يوميًا. افتح التطبيق والمس «استئناف». {}
+Android did not let it start in the background. Open the app and tap Resume.	لم يسمح Android ببدئه في الخلفية. افتح التطبيق والمس «استئناف».
+Paused: Android did not let it start in the background. Open the app and tap Resume.	متوقف مؤقتًا: لم يسمح Android ببدئه في الخلفية. افتح التطبيق والمس «استئناف».
+Paused: Android did not let it start in the background. Open the app and tap Resume. {}	متوقف مؤقتًا: لم يسمح Android ببدئه في الخلفية. افتح التطبيق والمس «استئناف». {}
+The app was updated, so the shaders are made again.	حُدّث التطبيق، لذا تُصنع المظللات مجددًا.
+Paused: the app was updated, so the shaders are made again.	متوقف مؤقتًا: حُدّث التطبيق، لذا تُصنع المظللات مجددًا.
+Paused: the app was updated, so the shaders are made again. {}	متوقف مؤقتًا: حُدّث التطبيق، لذا تُصنع المظللات مجددًا. {}
+It made no progress, so it was stopped. Tap Resume to go on.	لم يحرز أي تقدم، فأُوقف. المس «استئناف» للمتابعة.
+Paused: it made no progress, so it was stopped. Tap Resume to go on.	متوقف مؤقتًا: لم يحرز أي تقدم، فأُوقف. المس «استئناف» للمتابعة.
+Paused: it made no progress, so it was stopped. Tap Resume to go on. {}	متوقف مؤقتًا: لم يحرز أي تقدم، فأُوقف. المس «استئناف» للمتابعة. {}
+Its process ended and was not started again. Tap Resume to go on.	انتهت عمليته ولم تبدأ مجددًا. المس «استئناف» للمتابعة.
+Paused: its process ended and was not started again. Tap Resume to go on.	متوقف مؤقتًا: انتهت عمليته ولم تبدأ مجددًا. المس «استئناف» للمتابعة.
+Paused: its process ended and was not started again. Tap Resume to go on. {}	متوقف مؤقتًا: انتهت عمليته ولم تبدأ مجددًا. المس «استئناف» للمتابعة. {}
+Stopped.	متوقف.
+Paused: stopped.	متوقف مؤقتًا: متوقف.
+Paused: stopped. {}	متوقف مؤقتًا: متوقف. {}
+Phone temperature: very hot, battery {} %.	حرارة الهاتف: ساخن جدًا، البطارية {} %.
+Phone temperature: very hot, battery {} %, charging.	حرارة الهاتف: ساخن جدًا، البطارية {} %، تُشحن.
+Phone temperature: hot, battery {} %.	حرارة الهاتف: ساخن، البطارية {} %.
+Phone temperature: hot, battery {} %, charging.	حرارة الهاتف: ساخن، البطارية {} %، تُشحن.
+Phone temperature: warm, battery {} %.	حرارة الهاتف: دافئ، البطارية {} %.
+Phone temperature: warm, battery {} %, charging.	حرارة الهاتف: دافئ، البطارية {} %، تُشحن.
+Phone temperature: normal, battery {} %.	حرارة الهاتف: عادية، البطارية {} %.
+Phone temperature: normal, battery {} %, charging.	حرارة الهاتف: عادية، البطارية {} %، تُشحن.
+under a minute left	بقي أقل من دقيقة
+about {} h {} min left	بقي نحو {} ساعة و{} دقيقة
+{} shaders left	بقي {} مظلل
+{} shaders to make	{} مظلل لصنعها
+{} of {} shaders	{} من {} مظلل
+{} kept from before	{} محتفظ بها من قبل
+shaders are up to date	المظللات محدثة
+Making {} new shaders ({} kept from before)	جارٍ صنع {} مظلل جديد ({} محتفظ بها من قبل)
+Shaders are up to date: nothing to make	المظللات محدثة: لا شيء لصنعه
+The game was not started because its save could not be read: playing on would write a new one over it. Restart the phone and try again.	لم تُشغل اللعبة لأنه تعذرت قراءة حفظها: اللعب سيكتب حفظًا جديدًا فوقه. أعد تشغيل الهاتف وحاول مجددًا.
+Android closed the app while you were picking the place, so nothing was done. Try again.	أغلق Android التطبيق أثناء اختيارك المكان، فلم يُفعل شيء. حاول مجددًا.
+The save was not imported because the screen changed. Import it again.	لم يُستورد الحفظ لأن الشاشة تغيرت. استورده مجددًا.
+Save restored	تمت استعادة الحفظ
+Save copied	تم نسخ الحفظ
+Save not copied	لم يُنسخ الحفظ
+Before each update from inside the app, your saves (Switch, Switch 2, GameCube and Wii, Wii U, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation, PSP) are copied to one .zip in {}	قبل كل تحديث من داخل التطبيق، يُنسخ حفظك (Switch وSwitch 2 وGameCube وWii وWii U وGame Boy وNintendo DS وNintendo 64 وNES وSuper Nintendo وSega وPlayStation وPSP) إلى ملف .zip واحد في {}
+Tell the developer how a game ran in another emulator, with its log and up to 3 pictures. It helps add or fix the game here. The logs are cleaned of folders, file names and keys first, and reports are public on GitHub.	أخبر المطور كيف عملت لعبة في محاكٍ آخر، مع سجلها وحتى 3 صور. يساعد ذلك في إضافة اللعبة أو إصلاحها هنا. تُنظف السجلات من المجلدات وأسماء الملفات والمفاتيح أولًا، والبلاغات علنية على GitHub.
+Restore an earlier save	استعادة حفظ سابق
+Go back to the save copied on {}? The save the game has now is copied to this list first, so you can come back to it.	الرجوع إلى الحفظ المنسوخ في {}؟ يُنسخ الحفظ الحالي للعبة إلى هذه القائمة أولًا، لتتمكن من العودة إليه.
+The save could not be restored. The one the game had is unchanged.	تعذرت استعادة الحفظ. الذي كان للعبة لم يتغير.
+Close the game that is open first: Menu › Close game.	أغلق اللعبة المفتوحة أولًا: القائمة › إغلاق اللعبة.
+# Smart performance (AutoTune) and the battery in the last session
+Smart performance	الأداء الذكي
+Eases the load step by step before the phone gets hot	يخفف الحمل خطوة خطوة قبل أن يسخن الهاتف
+Smart performance: ease the load before the phone gets hot	الأداء الذكي: يخفف الحمل قبل أن يسخن الهاتف
+Before the phone gets hot, the load goes down one step at a time while the game plays (frame generation, the GPU clock, the resolution, then a 40 fps cap where the game allows it), and comes back once it has cooled down. Your settings are not changed. The easing works only on phones that report their temperature forecast. From the next start the screen also drops to 60 Hz while a game holds a steady 60 or 30 fps, and with GPU clock on Auto the clock follows each frame.	قبل أن يسخن الهاتف، ينزل الحمل خطوة خطوة أثناء اللعب (توليد الإطارات، ثم تردد GPU، ثم الدقة، ثم حد 40 إطارًا حيث تسمح اللعبة)، ويعود بعد أن يبرد. لا تتغير إعداداتك. يعمل التخفيف فقط على الهواتف التي تبلغ توقع حرارتها. من التشغيل التالي تنخفض الشاشة أيضًا إلى 60 Hz ما دامت اللعبة تثبت على 60 أو 30 إطارًا، ومع «تردد GPU» على «تلقائي» يتبع التردد كل إطار.
+Battery: {} W on average ({} Wh every 10 minutes), up to {} °C.	البطارية: متوسط {} W ({} Wh كل 10 دقائق)، حتى {} °C.
+Fewer memory maps	خرائط ذاكرة أقل
+Keeps the game's memory in one piece so that long sessions do not run into the system's limit of memory maps. Untested. Restart the game to apply.	يبقي ذاكرة اللعبة قطعة واحدة حتى لا تصطدم الجلسات الطويلة بحد النظام لخرائط الذاكرة. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
+This app supports version {} of the game. Add that version. To try this one anyway, open the game page and tap Build anyway.	يدعم هذا التطبيق الإصدار {} من اللعبة. أضف ذلك الإصدار. لتجربة هذا على أي حال، افتح صفحة اللعبة والمس «جهز على أي حال».
+The pack runs version {} and the profile's builds are {}: the player went on past the untested version warnings.	تعمل الحزمة بالإصدار {} وتجهيزات ملف التعريف {}: تجاوز اللاعب تحذيرات الإصدار غير المختبر.
+The game was started in a version this app was not made for.	شُغلت اللعبة بإصدار لم يُصنع هذا التطبيق له.
+This app supports version {} of the game. Add that version, then go to the game's page › Build › Prepare again.	يدعم هذا التطبيق الإصدار {} من اللعبة. أضف ذلك الإصدار، ثم اذهب إلى صفحة اللعبة › التجهيز › إعادة التجهيز.
+Build known shaders first	تجهيز المظللات المعروفة أولًا
+Before the first start, builds the shaders another phone already needed in this game, so new places stutter less. That start takes several minutes longer, once, and you can skip it. Best with 12 GB of memory or more. Untested	قبل التشغيل الأول، يجهز المظللات التي احتاجها هاتف آخر بالفعل في هذه اللعبة، فتتقطع الأماكن الجديدة أقل. يستغرق ذلك التشغيل دقائق أكثر، مرة، ويمكنك تخطيه. الأفضل مع 12 GB من الذاكرة أو أكثر. لم يُختبر
+Free memory when Android warns	تحرير الذاكرة عند تحذير Android
+When Android says memory is running out, the game pauses its background shader work and drops textures it has not used lately, so the system is less likely to close it. For phones with 8 to 12 GB. Untested	عندما يقول Android إن الذاكرة تنفد، توقف اللعبة عمل المظللات في الخلفية وتحذف خامات لم تستخدمها مؤخرًا، فيقل احتمال أن يغلقها النظام. لهواتف من 8 إلى 12 GB. لم يُختبر
+Load terrain in one piece	تحميل التضاريس قطعة واحدة
+New areas need less memory while they load. Only has an effect with RAM saver on Strong. Untested	تحتاج المناطق الجديدة إلى ذاكرة أقل أثناء تحميلها. له تأثير فقط مع «توفير RAM» على «قوي». لم يُختبر
+Draw straight to memory	الرسم مباشرة إلى الذاكرة
+Skips the GPU's tile memory, which can be faster in this game. Turnip driver only. Untested. Restart the game to apply	يتخطى ذاكرة المربعات في GPU، وقد يكون أسرع في هذه اللعبة. تعريف Turnip فقط. لم يُختبر. أعد تشغيل اللعبة للتطبيق
+Create the app's games folder	إنشاء مجلد ألعاب التطبيق
+3decker-NX/Games, in your phone's internal storage	3decker-NX/Games، في التخزين الداخلي لهاتفك
+Makes the folder 3decker-NX/Games in your phone's internal storage and adds it to your game folders. If it is there already, it is used as it is. Your other folders and files do not change.	ينشئ المجلد 3decker-NX/Games في التخزين الداخلي لهاتفك ويضيفه إلى مجلدات ألعابك. إذا كان موجودًا، يُستخدم كما هو. لا تتغير مجلداتك وملفاتك الأخرى.
+The app needs All files access to create its games folder. Allow it, then come back and tap the button again.	يحتاج التطبيق إلى إذن الوصول إلى جميع الملفات لإنشاء مجلد ألعابه. اسمح به، ثم ارجع والمس الزر مجددًا.
+A file is using the name of the app's games folder, 3decker-NX/Games. Rename that file, or add another folder instead.	يستخدم ملف اسم مجلد ألعاب التطبيق 3decker-NX/Games. أعد تسمية ذلك الملف، أو أضف مجلدًا آخر بدلًا منه.
+The app's games folder could not be created. Check that your phone has free space, or add another folder instead.	تعذر إنشاء مجلد ألعاب التطبيق. تأكد من وجود مساحة حرة في هاتفك، أو أضف مجلدًا آخر بدلًا منه.
+Your games folder is ready	مجلد ألعابك جاهز
+The folder is 3decker-NX/Games, in your phone's internal storage.	المجلد هو 3decker-NX/Games، في التخزين الداخلي لهاتفك.
+From a PC: connect the phone with a USB cable, choose File transfer on the phone and copy your games into the folder. On the phone: move them there with a file manager app.	من كمبيوتر: وصل الهاتف بكبل USB، واختر «نقل الملفات» على الهاتف وانسخ ألعابك إلى المجلد. على الهاتف: انقلها إليه بتطبيق مدير ملفات.
+Put each game in its console's folder: {}. The other consoles have their own button to add games.	ضع كل لعبة في مجلد جهازها: {}. للأجهزة الأخرى زرها الخاص لإضافة الألعاب.
+When you finish, tap Rescan in Settings › Library.	عند الانتهاء، المس «إعادة المسح» في الإعدادات › المكتبة.
+No folder yet? The app can create one for you: 3decker-NX/Games, in your phone's internal storage.	لا مجلد بعد؟ يمكن للتطبيق إنشاء واحد لك: 3decker-NX/Games، في التخزين الداخلي لهاتفك.
+{} does not fit the base game you picked, so {} was not imported. Nothing was changed. It changes parts that base game does not have. Pick the base game and the update of the same region, then build the game again.	{} لا يتوافق مع اللعبة الأساسية التي اخترتها، لذا لم تُستورد {}. لم يتغير شيء. يغير أجزاء ليست في تلك اللعبة الأساسية. اختر اللعبة الأساسية والتحديث من المنطقة نفسها، ثم جهز اللعبة مجددًا.
+{} does not fit the base game you picked, so {} was not imported. It changes parts that base game does not have. Pick the base game and the update of the same region, then build the game again.	{} لا يتوافق مع اللعبة الأساسية التي اخترتها، لذا لم تُستورد {}. يغير أجزاء ليست في تلك اللعبة الأساسية. اختر اللعبة الأساسية والتحديث من المنطقة نفسها، ثم جهز اللعبة مجددًا.
+{} is missing one of its parts, so {} was not imported. Nothing was changed. Its own list names a part that is not in it, so it was not dumped or copied completely. Dump it again from your console, then build the game again.	{} ينقصه أحد أجزائه، لذا لم تُستورد {}. لم يتغير شيء. تذكر قائمته جزءًا ليس فيه، فلم يُستخرج أو يُنسخ كاملًا. استخرجه مجددًا من جهازك، ثم جهز اللعبة مجددًا.
+{} is missing one of its parts, so {} was not imported. Its own list names a part that is not in it, so it was not dumped or copied completely. Dump it again from your console, then build the game again.	{} ينقصه أحد أجزائه، لذا لم تُستورد {}. تذكر قائمته جزءًا ليس فيه، فلم يُستخرج أو يُنسخ كاملًا. استخرجه مجددًا من جهازك، ثم جهز اللعبة مجددًا.
+{} uses keys newer than this app knows, so {} was not imported. Nothing was changed. Look for an app update in Settings, then build the game again.	{} يستخدم مفاتيح أحدث مما يعرفه هذا التطبيق، لذا لم تُستورد {}. لم يتغير شيء. ابحث عن تحديث للتطبيق في الإعدادات، ثم جهز اللعبة مجددًا.
+{} uses keys newer than this app knows, so {} was not imported. Look for an app update in Settings, then build the game again.	{} يستخدم مفاتيح أحدث مما يعرفه هذا التطبيق، لذا لم تُستورد {}. ابحث عن تحديث للتطبيق في الإعدادات، ثم جهز اللعبة مجددًا.
+{} could not be read to its end, so {} was not imported. Nothing was changed. This happens when a memory card or USB drive is taken out or fails. Copy the game files to the phone's storage, then build the game again.	تعذرت قراءة {} حتى آخره، لذا لم تُستورد {}. لم يتغير شيء. يحدث هذا عند إخراج بطاقة ذاكرة أو قرص USB أو تعطلهما. انسخ ملفات اللعبة إلى تخزين الهاتف، ثم جهز اللعبة مجددًا.
+{} could not be read to its end, so {} was not imported. This happens when a memory card or USB drive is taken out or fails. Copy the game files to the phone's storage, then build the game again.	تعذرت قراءة {} حتى آخره، لذا لم تُستورد {}. يحدث هذا عند إخراج بطاقة ذاكرة أو قرص USB أو تعطلهما. انسخ ملفات اللعبة إلى تخزين الهاتف، ثم جهز اللعبة مجددًا.
+{} holds data the app cannot read, so {} was not imported. Nothing was changed. It is damaged, or a tool changed it after it was dumped. Dump it again from your console, then build the game again. If it stops again, share the build log with a bug report: it says which part.	{} فيه بيانات لا يستطيع التطبيق قراءتها، لذا لم تُستورد {}. لم يتغير شيء. إما أنه تالف، أو غيرته أداة بعد استخراجه. استخرجه مجددًا من جهازك، ثم جهز اللعبة مجددًا. إذا توقف مجددًا، فشارك سجل التجهيز مع تقرير خطأ: فيه أي جزء.
+{} holds data the app cannot read, so {} was not imported. It is damaged, or a tool changed it after it was dumped. Dump it again from your console, then build the game again. If it stops again, share the build log with a bug report: it says which part.	{} فيه بيانات لا يستطيع التطبيق قراءتها، لذا لم تُستورد {}. إما أنه تالف، أو غيرته أداة بعد استخراجه. استخرجه مجددًا من جهازك، ثم جهز اللعبة مجددًا. إذا توقف مجددًا، فشارك سجل التجهيز مع تقرير خطأ: فيه أي جزء.
+This game stays at its own size: the scale does nothing in it yet.	تبقى هذه اللعبة بحجمها: المقياس لا يفعل فيها شيئًا بعد.
+Being tried in this game: it can look wrong or change nothing.	يجري تجربته في هذه اللعبة: قد يبدو خاطئًا أو لا يغير شيئًا.
+A test. Scales pictures this game keeps at its own size. Turn it off if something looks wrong. From the next start.	اختبار. يكبر الصور التي تبقيها هذه اللعبة بحجمها. أوقفه إذا بدا شيء خاطئًا. من التشغيل التالي.
+Try the scale in this game	تجربة المقياس في هذه اللعبة
+A game file	ملف لعبة
+The update	التحديث
+still reading slow files ({} min)	ما زال يقرأ ملفات بطيئة ({} دقيقة)
+Original	الأصلي
+Stretch uses the whole screen and changes the picture's shape.	«تمديد» يستخدم الشاشة كاملة ويغير شكل الصورة.
+Stretch uses the whole screen and changes the picture's shape. Fill keeps the shape and cuts off the edges.	«تمديد» يستخدم الشاشة كاملة ويغير شكل الصورة. «ملء» يحافظ على الشكل ويقص الحواف.
+Filter	الفلتر
+Normal	عادي
+Sharp	حاد
+LCD	LCD
+CRT	CRT
+Higher looks sharper and needs a faster phone. It changes the next time you open a game.	الأعلى يبدو أوضح ويحتاج إلى هاتف أسرع. يتغير عند فتحك لعبة في المرة القادمة.
+Colors of black and white games	ألوان ألعاب الأبيض والأسود
+Gray	رمادي
+Classic green	أخضر كلاسيكي
+Game Boy Pocket	Game Boy Pocket
+Game Boy Light	Game Boy Light
+Only for the first Game Boy's games. It changes the next time you open a game.	لألعاب Game Boy الأول فقط. يتغير عند فتحك لعبة في المرة القادمة.
+Sharp shows clean pixels. LCD draws a handheld's grid and CRT an old TV's lines.	«حاد» يعرض بكسلات نظيفة. LCD يرسم شبكة جهاز محمول، وCRT خطوط تلفاز قديم.
+Ignore and play	تجاهل والعب
+Ignore and use it	تجاهل واستخدمه
+{} is made for {} and this phone has {}. Games can close or look wrong with it. If you ignore this warning, your reports will say so.	{} مصنوع لـ {} وهذا الهاتف فيه {}. قد تنغلق الألعاب أو تبدو خاطئة معه. إذا تجاهلت هذا التحذير، فستذكره بلاغاتك.
+Installed {}, but not picked: it is made for {}. To use it anyway, pick it in the driver list.	تم تثبيت {} لكن لم يُختر: مصنوع لـ {}. لاستخدامه على أي حال، اختره من قائمة التعريفات.
+# 1.7.3: Memory, and why a game closed
+More room for the game	مساحة أكبر للعبة
+Save memory	توفير الذاكرة
+Save the most	توفير أقصى ما يمكن
+As the app decides for this phone.	كما يقرر التطبيق لهذا الهاتف.
+For a game that runs out of its own memory. It does not free the phone's memory. If the game gets worse, go back to Automatic.	للعبة تنفد ذاكرتها الخاصة. لا يحرر ذاكرة الهاتف. إذا ساءت اللعبة، فارجع إلى «تلقائي».
+For a phone short of memory. The same as RAM saver: textures go to a file, which needs gigabytes free.	لهاتف قليل الذاكرة. مثل «توفير RAM»: تذهب الخامات إلى ملف، ويحتاج ذلك إلى مساحة بالغيغابايت.
+RAM saver, fewer textures kept, and 0.75x scale if you did not pick one. Loads slower and can stutter more.	«توفير RAM»، وخامات محفوظة أقل، ومقياس 0.75x إذا لم تختر واحدًا. تحميل أبطأ وقد تتقطع أكثر.
+More room for a game that runs out of its own memory, or less of the phone's memory used. From the next start.	مساحة أكبر للعبة تنفد ذاكرتها الخاصة، أو استخدام أقل لذاكرة الهاتف. من التشغيل التالي.
+Default (Memory: {})	افتراضي (الذاكرة: {})
+Why: the GPU driver failed.	السبب: تعطل تعريف GPU.
+Why: an error in the game's own code.	السبب: خطأ في برمجة اللعبة نفسها.
+Why: the phone ran out of memory (RAM).	السبب: نفدت ذاكرة الهاتف (RAM).
+Why: there is not enough 32-bit memory for this game on this phone.	السبب: ذاكرة 32 بت لا تكفي لهذه اللعبة على هذا الهاتف.
+Why: the memory the game has for itself is full.	السبب: امتلأت الذاكرة التي للعبة لنفسها.
+Why: the app could not get more memory.	السبب: تعذر على التطبيق الحصول على ذاكرة أكثر.
+Why: an error in this app.	السبب: خطأ في هذا التطبيق.
+Why: we don't know. The log does not say enough.	السبب: لا نعرف. السجل لا يقول ما يكفي.
+The game asked for more memory and there was none left in the part it has for itself.	طلبت اللعبة ذاكرة أكثر ولم يبق شيء في الجزء الذي لها لنفسها.
+In Memory, pick More room for the game and start it again.	في «الذاكرة»، اختر «مساحة أكبر للعبة» وشغلها مجددًا.
+Share log helps fix it.	«مشاركة السجل» تساعد في إصلاحه.
+More room for the game can help here.	«مساحة أكبر للعبة» قد تفيد هنا.
+In Memory you can make this game use less of the phone's memory.	في «الذاكرة» يمكنك جعل هذه اللعبة تستخدم ذاكرة أقل من الهاتف.
+Another GPU driver can help here.	تعريف GPU آخر قد يفيد هنا.
+This game's GPU driver is made for another GPU: another one can help.	تعريف GPU لهذه اللعبة مصنوع لـ GPU آخر: قد يفيد غيره.
+Open Memory	فتح «الذاكرة»
+Change GPU driver	تغيير تعريف GPU
+Android closed it while it was in the background, without saying why. This is often for memory. Unsaved progress is lost.	أغلقها Android وهي في الخلفية، دون ذكر السبب. يكون ذلك غالبًا بسبب الذاكرة. يضيع التقدم غير المحفوظ.
+The game's own code stopped the run (svcBreak: the SDK's fatal abort).	أوقفت برمجة اللعبة نفسها التشغيل (svcBreak: الإنهاء القاتل في SDK).
+Driver crash guard	حماية من انهيار التعريف
+Remembers a graphics program that made the phone's graphics driver crash, and goes on without that object from the next start. In the Mali app with the phone's own driver this is always on. Untested. Restart to apply.	يتذكر برنامج رسوميات سبب انهيار تعريف رسوميات الهاتف، ويتابع بدون ذلك الكائن من التشغيل التالي. في تطبيق Mali مع تعريف الهاتف نفسه يكون مفعلًا دائمًا. لم يُختبر. أعد التشغيل للتطبيق.
+The folder with this build's working files was deleted during the build. Tap Retry.	حُذف مجلد ملفات عمل هذا التجهيز أثناء التجهيز. المس «إعادة المحاولة».
+The folder with this build's working files was deleted during the build. Try again from the game's Mods section: hold the cover, then open the Game tab.	حُذف مجلد ملفات عمل هذا التجهيز أثناء التجهيز. حاول مجددًا من قسم التعديلات للعبة: اضغط مطولًا على الغلاف، ثم افتح تبويب اللعبة.
+The app could not reach the storage with the game files for 2 minutes. Check that it is connected. Tap Retry.	تعذر على التطبيق الوصول إلى التخزين الذي فيه ملفات اللعبة لمدة دقيقتين. تأكد من أنه موصول. المس «إعادة المحاولة».
