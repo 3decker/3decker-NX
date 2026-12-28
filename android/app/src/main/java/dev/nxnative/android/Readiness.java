@@ -312,6 +312,9 @@ final class Readiness {
         return n.contains("mali") || n.contains("immortalis") || n.contains("powervr");
     }
 
+    /** 3DECKER-NX: the readiness screen's APK line: this GPU's own APK is Mali's and another one is installed. Never on Adreno, on Xclipse or with the GPU unknown */
+    static boolean wrongApk(String flavor, Map<String, String> f) { return !"mali".equals(flavor) && maliApkFits(f); }
+
     /**
      * The system driver in a few words for a page's state chip (Game settings), from the facts the launcher keeps (driver.id, driver.version): Qualcomm's own driver with
      * the version it shows in its build string (driverVersion 512.842.44 reads 842.44), Mesa Turnip with its Mesa version; null for another driver (the caller says "System driver")

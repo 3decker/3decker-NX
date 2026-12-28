@@ -47,6 +47,10 @@ public final class ReadinessJvmTest {
         check(Readiness.maliApkFits(Map.of("gpu.vendor", "0x13b5")) && Readiness.maliApkFits(Map.of("gpu.vendor", "0x1010")) && !Readiness.maliApkFits(Map.of("gpu.vendor", "0x5143"))
                 && !Readiness.customDriversFit(Map.of("gpu.vendor", "0x1010")) && Readiness.maliApkFits(Map.of("gpu.name", "PowerVR D-Series DXT-48-1536"))
                 && Readiness.maliApkFits(Map.of("gpu.vendor", "?", "gpu.name", "Mali-G715")) && !Readiness.maliApkFits(Map.of()) && !Readiness.maliApkFits(null), "maliApkFits");
+        // The readiness screen's APK line: another APK on those GPUs only, never on Adreno, Xclipse or an unknown GPU
+        for (String fl : new String[]{"standard", "legacy", "mali"}) check(Readiness.wrongApk(fl, Map.of("gpu.vendor", "0x13b5")) == !fl.equals("mali")
+                && !Readiness.wrongApk(fl, Map.of("gpu.vendor", "0x5143", "gpu.name", "Adreno (TM) 750")) && !Readiness.wrongApk(fl, Map.of("gpu.vendor", "0x144d", "gpu.name", "Samsung Xclipse 940"))
+                && !Readiness.wrongApk(fl, Map.of()) && !Readiness.wrongApk(fl, null), "wrongApk " + fl);
 
         // Rows: malformed ones skipped, title and why split at ": "
         List<Readiness.Req> rows = Readiness.parseReqs("required|ram_gib|14|Memory: needs a lot;bogus|x|1|y;degraded|sparse.format.bc6h|1|Sparse BC6H;required||1|no fact");

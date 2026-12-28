@@ -156,6 +156,8 @@ public final class ReadinessActivity extends Activity {
         gpu.add(new Readiness.Check("GPU and driver", stale ? Readiness.Status.WARNING : f.containsKey("gpu.name") ? Readiness.Status.INFO : f.containsKey("error") ? Readiness.Status.FAIL : Readiness.Status.WARNING, Readiness.gpu(f)
                 + (stale ? ". The GPU driver was changed while this screen was open: leave it and open it again to check the new one." : ""), "driver"));
         gpu.add(new Readiness.Check("GPU driver picked", Readiness.Status.INFO, (d == null ? "System" : d.label()) + " (Settings › GPU driver).", "driver"));
+        // 3DECKER-NX: another APK on a Mali or PowerVR GPU: which one is made for it (Home's notice, MaliApkTip, says it and installs it)
+        if (Readiness.wrongApk(BuildConfig.NX_FLAVOR, f)) gpu.add(new Readiness.Check("APK", Readiness.Status.WARNING, GameActivity.MALI_APK_NOTE, null));
         r.sections.add(new Section("This phone", phone));
         r.sections.add(new Section("GPU", gpu));
         StringBuilder rep = new StringBuilder(header(c, null)).append('\n');
