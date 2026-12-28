@@ -1323,7 +1323,7 @@ Only while charging is on. The next build starts when the phone charges.	Hanya s
 The battery is low. The next build starts when the phone charges.	Baterai lemah. Persiapan berikutnya mulai saat HP diisi daya.
 The game is not ready.	Game belum siap.
 The game is ready to play.	Game siap dimainkan.
-The phone is hot. The next build starts when it has cooled down.	HP panas. Persiapan berikutnya mulai setelah dingin.
+The phone's own sensor says it is hot, so the build has not started. Leave the phone to rest a few minutes, off the charger: it starts by itself.	Sensor HP bilang HP panas, jadi persiapan belum mulai. Diamkan HP beberapa menit, jangan sambil dicas: nanti mulai sendiri.
 Add your keys first in Settings › Console, then build.	Tambah key dulu di Pengaturan › Konsol, lalu siapkan.
 Android has no record of why	Android tidak punya catatan sebabnya
 Build cancelled.	Persiapan dibatalkan.

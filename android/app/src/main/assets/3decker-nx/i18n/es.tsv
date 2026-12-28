@@ -1323,7 +1323,7 @@ Only while charging is on. The next build starts when the phone charges.	Solo mi
 The battery is low. The next build starts when the phone charges.	La batería está baja. La siguiente preparación empieza cuando el teléfono cargue.
 The game is not ready.	El juego no está listo.
 The game is ready to play.	El juego está listo para jugar.
-The phone is hot. The next build starts when it has cooled down.	El teléfono está caliente. La siguiente preparación empieza cuando se haya enfriado.
+The phone's own sensor says it is hot, so the build has not started. Leave the phone to rest a few minutes, off the charger: it starts by itself.	El sensor del teléfono dice que está caliente, por eso la preparación no ha empezado. Déjalo descansar unos minutos, sin cargador: empieza sola.
 Add your keys first in Settings › Console, then build.	Primero agrega tus claves en Ajustes › Consola, y luego prepara.
 Android has no record of why	Android no tiene registro del motivo
 Build cancelled.	Preparación cancelada.

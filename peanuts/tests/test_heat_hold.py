@@ -170,6 +170,18 @@ class Wiring(unittest.TestCase):
         self.assertIn('"dev.nxnative.android.pack.GO_ON"', up)
         self.assertIn('static final String ACTION_GO_ON = "dev.nxnative.android.pack.GO_ON"', svc)
 
+    def test_wait_before_the_build(self):
+        """3DECKER-NX: the queue waits for heat before the packer has a job: Go on anyway must reach the queue (the packer drops it), wherever it shows"""
+        main = REPO / 'android/app/src/main/java/dev/peanuts'
+        pipe = (main / 'build/BuildPipeline.java').read_text(encoding='utf-8')
+        self.assertIn('BuildQueue.WAIT_HEAT.equals(waitReason) ? BuildService.goOn(ctx) : Upstream.packGoOn(ctx)', pipe)
+        svc = (main / 'build/BuildService.java').read_text(encoding='utf-8')
+        self.assertIn('.setAction(ACTION_GO_ON)', svc[svc.index('static Intent goOn(Context c)'):][:140])
+        for page in ('BuildsPage', 'GameSheet'):
+            t = (main / f'ui/{page}.java').read_text(encoding='utf-8')
+            at = t.index('if (BuildPipeline.waitCanGoOn(a)) {')
+            self.assertIn('BuildPipeline.goOnAnyway(a)', t[at:at + 600], page)
+
 
 if __name__ == '__main__':
     unittest.main()

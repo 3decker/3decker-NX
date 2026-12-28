@@ -164,7 +164,7 @@ public final class BuildsPage {
         if (a == null) return "";
         StringBuilder s = new StringBuilder(tab);
         s.append('|').append(BuildPipeline.running()).append('|').append(ModBuildPipeline.running()).append('|').append(BuildPipeline.stage());
-        s.append('|').append(BuildPipeline.held()).append('|').append(BuildPipeline.waitReason()).append('|').append(BuildPipeline.goOnOffered(currentTitle()));
+        s.append('|').append(BuildPipeline.held()).append('|').append(BuildPipeline.waitReason()).append(BuildPipeline.waitCanGoOn(a)).append('|').append(BuildPipeline.goOnOffered(currentTitle()));
         for (BuildQueue.Item i : BuildPipeline.queue(a).items()) s.append('|').append(i.id).append(i.state);
         BuildHistory h = BuildPipeline.history(a);
         s.append('|').append(h == null ? 0 : h.list().size()).append('|').append(expanded);
@@ -471,7 +471,8 @@ public final class BuildsPage {
         PUi.add(card, PUi.small(a, BuildQueue.waitText(w)), 4);
         PUi.add(card, PUi.small(a, next.name() + " builds next."), 4);
         View first;
-        if (BuildQueue.WAIT_HEAT.equals(w)) {
+        if (BuildPipeline.waitCanGoOn(a)) {
+            PUi.add(card, PUi.small(a, "If the phone does not feel hot, tap Go on anyway."), 4);
             Button go = PUi.button(a, "Go on anyway", PUi.Kind.TONAL, v -> { Haptics.play(v, Haptics.Word.HEAVY); BuildPipeline.goOnAnyway(a); });
             PUi.add(card, go, 12, PUi.wrap());
             keyed.add(go);
