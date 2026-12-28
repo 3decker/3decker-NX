@@ -3522,3 +3522,520 @@ Nothing imported	ไม่ได้นำเข้าอะไร
 That folder could not be read. Nothing was changed.	อ่านโฟลเดอร์นั้นไม่ได้ ไม่มีอะไรเปลี่ยน
 No saves of your games there	ไม่มีเซฟของเกมคุณที่นั่น
 The picked folder holds no save of a game in your library. Nothing was changed. Pick the emulator's nand › user › save folder, or its nand folder.	โฟลเดอร์ที่เลือกไม่มีเซฟของเกมในคลังของคุณ ไม่มีอะไรเปลี่ยน เลือกโฟลเดอร์ nand › user › save ของอีมูเลเตอร์ หรือโฟลเดอร์ nand
+{} other games in the folder are not in your library.	เกมอื่นในโฟลเดอร์อีก {} เกมไม่อยู่ในคลังของคุณ
+{} users have one there: the newest is taken	มีผู้ใช้ {} คนที่มีเซฟที่นั่น: เอาอันใหม่สุด
+Saves found: tick the ones to import	พบเซฟ: ทำเครื่องหมายอันที่จะนำเข้า
+Import 1 save?	นำเข้า 1 เซฟไหม
+Import {} saves?	นำเข้า {} เซฟไหม
+Each game's current save is replaced with the one found. It is backed up first (checked), so the game's Restore saves can undo this. No backup is deleted. A game that is running is left out.\n\n{}	เซฟปัจจุบันของแต่ละเกมจะถูกแทนด้วยอันที่พบ โดยสำรองก่อน (ตรวจแล้ว) จึงย้อนได้ด้วย กู้คืนเซฟ ของเกม ไม่มีข้อมูลสำรองถูกลบ เกมที่กำลังทำงานจะถูกเว้นไว้\n\n{}
+Importing the saves	กำลังนำเข้าเซฟ
+No save imported	ไม่ได้นำเข้าเซฟ
+1 save imported	นำเข้าเซฟแล้ว 1 อัน
+{} saves imported	นำเข้าเซฟแล้ว {} อัน
+Each game's old save is in its Restore saves.	เซฟเก่าของแต่ละเกมอยู่ใน กู้คืนเซฟ ของมัน
+Each game's old save is in its Restore saves. 1 game was left as it was: see Details.	เซฟเก่าของแต่ละเกมอยู่ใน กู้คืนเซฟ ของมัน มี 1 เกมที่ปล่อยไว้ตามเดิม: ดู รายละเอียด
+Each game's old save is in its Restore saves. {} games were left as they were: see Details.	เซฟเก่าของแต่ละเกมอยู่ใน กู้คืนเซฟ ของมัน มี {} เกมที่ปล่อยไว้ตามเดิม: ดู รายละเอียด
+1 game was left as it was: see Details.	มี 1 เกมที่ปล่อยไว้ตามเดิม: ดู รายละเอียด
+{} games were left as they were: see Details.	มี {} เกมที่ปล่อยไว้ตามเดิม: ดู รายละเอียด
+Nothing was changed.	ไม่มีอะไรเปลี่ยน
+That file is a {} archive, and only .zip files are supported. Unpack it with a file manager app, then add the folder (Install mod › Folder), or make a .zip of it.	ไฟล์นั้นเป็นไฟล์บีบอัดแบบ {} และรองรับเฉพาะ .zip แตกด้วยแอปจัดการไฟล์ แล้วเพิ่มโฟลเดอร์ (ติดตั้งม็อด › โฟลเดอร์) หรือทำเป็น .zip
+Could not extract the zip: That file is a {} archive, and only .zip files are supported. Unpack it with a file manager app, then add the folder (Install mod › Folder), or make a .zip of it.	แตก zip ไม่ได้: ไฟล์นั้นเป็นไฟล์บีบอัดแบบ {} และรองรับเฉพาะ .zip แตกด้วยแอปจัดการไฟล์ แล้วเพิ่มโฟลเดอร์ (ติดตั้งม็อด › โฟลเดอร์) หรือทำเป็น .zip
+About this game	เกี่ยวกับเกมนี้
+Made for: {}	ทำมาสำหรับ: {}
+Your game: {}	เกมของคุณ: {}
+Not the version this profile is made for: the game may not start or may crash. Add the update it is made for.	ไม่ใช่เวอร์ชันที่โปรไฟล์นี้ทำมาให้: เกมอาจเริ่มไม่ได้หรือแครช เพิ่มอัปเดตที่โปรไฟล์ทำมาให้
+Tested on Android: {}	ทดสอบบน Android: {}
+Yes	ใช่
+Not yet	ยังไม่
+Still being brought up, it may stop or draw wrongly	ยังอยู่ระหว่างทำให้เล่นได้ อาจหยุดหรือวาดผิด
+Recommended driver: {}	ไดรเวอร์ที่แนะนำ: {}
+Turnip, not installed	Turnip ยังไม่ได้ติดตั้ง
+Another driver, not installed	ไดรเวอร์อื่น ยังไม่ได้ติดตั้ง
+Starts with: {}	เริ่มด้วย: {}
+Known open points	ประเด็นที่ทราบว่ายังค้าง
+From the profile's notes, in English.	จากบันทึกของโปรไฟล์ เป็นภาษาอังกฤษ
+the base game	ตัวเกมหลัก
+update {}	อัปเดต {}
+This game's profile is made for {}.	โปรไฟล์ของเกมนี้ทำมาสำหรับ {}
+Your game is {}, so it may not start or may crash. Add the update the profile is made for, then build.	เกมของคุณคือ {} จึงอาจเริ่มไม่ได้หรือแครช เพิ่มอัปเดตที่โปรไฟล์ทำมาให้ แล้วบิลด์
+This game has not been tested on Android yet. It may not start, may crash or may draw wrongly.	เกมนี้ยังไม่ได้ทดสอบบน Android อาจเริ่มไม่ได้ แครช หรือวาดผิด
+Before you build	ก่อนคุณบิลด์
+Quick settings	การตั้งค่าด่วน
+Performance overlay	โอเวอร์เลย์ประสิทธิภาพ
+Driver for this game	ไดรเวอร์สำหรับเกมนี้
+Applies when the game starts again. Default follows the recommendation for this phone, else Settings.	มีผลเมื่อเกมเริ่มใหม่ ค่าเริ่มต้นจะตามคำแนะนำสำหรับโทรศัพท์นี้ ไม่เช่นนั้นตามการตั้งค่า
+No games found in {}. Put NSP, NSZ, XCI, XCZ, .nup files or dump folders there, then Rescan (Settings › Library).	ไม่พบเกมใน {} ใส่ไฟล์ NSP, NSZ, XCI, XCZ, .nup หรือโฟลเดอร์ดัมพ์ไว้ที่นั่น แล้ว สแกนใหม่ (การตั้งค่า › คลังเกม)
+No games found in your {} game folders. Put NSP, NSZ, XCI, XCZ, .nup files or dump folders in one of them, then Rescan (Settings › Library).	ไม่พบเกมในโฟลเดอร์เกม {} โฟลเดอร์ของคุณ ใส่ไฟล์ NSP, NSZ, XCI, XCZ, .nup หรือโฟลเดอร์ดัมพ์ในโฟลเดอร์ใดโฟลเดอร์หนึ่ง แล้ว สแกนใหม่ (การตั้งค่า › คลังเกม)
+Scale for this game	สเกลสำหรับเกมนี้
+Above 1x is sharper and heavier, below 1x is lighter. Applies when the game starts again.	สูงกว่า 1x คมขึ้นและหนักขึ้น ต่ำกว่า 1x เบาลง มีผลเมื่อเกมเริ่มใหม่
+Above 1x is sharper and heavier, below 1x is lighter. Applies now. Kept for this game.	สูงกว่า 1x คมขึ้นและหนักขึ้น ต่ำกว่า 1x เบาลง มีผลทันที เก็บไว้สำหรับเกมนี้
+Restart now	รีสตาร์ตตอนนี้
+Restart the game	รีสตาร์ตเกม
+The game stops and starts again with the settings as they are now. Unsaved progress is lost.	เกมจะหยุดและเริ่มใหม่พร้อมการตั้งค่าตามตอนนี้ ความคืบหน้าที่ยังไม่บันทึกจะหายไป
+Screen scaling	การปรับขนาดภาพ
+How the picture is scaled up to the screen. Applies from the next frame, kept for this game (the same setting as in the game's page › Graphics › Upscaler).	วิธีขยายภาพให้เต็มจอ มีผลตั้งแต่เฟรมถัดไป เก็บไว้สำหรับเกมนี้ (การตั้งค่าเดียวกับในหน้าเกม › กราฟิก › ตัวอัปสเกล)
+Resolution scale for {}	สเกลความละเอียดสำหรับ {}
+Run at a steady 30 fps?	เล่นที่ 30 fps คงที่ไหม
+Use 30 fps	ใช้ 30 fps
+{} averaged {} fps with many drops. A 30 fps cap gives steadier frames and keeps the phone cooler. You can change it later in the game's page › Graphics.	{} เฉลี่ย {} fps โดยมีเฟรมตกมาก เพดาน 30 fps ให้เฟรมนิ่งกว่าและโทรศัพท์เย็นกว่า เปลี่ยนภายหลังได้ในหน้าเกม › กราฟิก
+Seasonal decoration	ของประดับตามเทศกาล
+Seasonal icon	ไอคอนตามเทศกาล
+Preview season	ดูตัวอย่างเทศกาล
+Always on	เปิดตลอด
+Christmas	คริสต์มาส
+New Year	ปีใหม่
+Automatic: snow and lights at Christmas, fireworks and a countdown at New Year. Still in battery saver	อัตโนมัติ: หิมะและไฟช่วงคริสต์มาส พลุและนับถอยหลังช่วงปีใหม่ นิ่งในโหมดประหยัดแบตเตอรี่
+Always on: it moves in battery saver too	เปิดตลอด: เคลื่อนไหวแม้ในโหมดประหยัดแบตเตอรี่
+Off: the app looks as on any other day	ปิด: แอปหน้าตาเหมือนวันอื่นๆ
+Auto: the season of the phone's date	อัตโนมัติ: เทศกาลตามวันที่ของโทรศัพท์
+Christmas, on any day	คริสต์มาส ในวันใดก็ได้
+New Year, on any day	ปีใหม่ ในวันใดก็ได้
+The phone's icon wears a Santa hat at Christmas and a party hat at New Year. It changes when you leave the app. Some launchers take it off the home screen when it changes.	ไอคอนบนโทรศัพท์ใส่หมวกซานตาช่วงคริสต์มาสและหมวกปาร์ตี้ช่วงปีใหม่ เปลี่ยนเมื่อคุณออกจากแอป ตัวเรียกใช้บางตัวจะเอาออกจากหน้าจอหลักเมื่อไอคอนเปลี่ยน
+Snow and lights on Home from December 1 to January 6, fireworks and a countdown to the new year from December 31 to January 2, and the logo dressed for the season. Never during a game. Automatic stays still in battery saver, Always on moves then too.	หิมะและไฟบนหน้าหลักตั้งแต่ 1 ธันวาคมถึง 6 มกราคม พลุและนับถอยหลังสู่ปีใหม่ตั้งแต่ 31 ธันวาคมถึง 2 มกราคม และโลโก้แต่งตามเทศกาล ไม่มีระหว่างเล่นเกม อัตโนมัติ จะนิ่งในโหมดประหยัดแบตเตอรี่ เปิดตลอด จะเคลื่อนไหวแม้ตอนนั้น
+The phone's icon for the app wears a Santa hat at Christmas and a party hat at New Year. It changes when you leave the app, never during a game. Some launchers take the icon off the home screen when it changes: add it again from the app list, or turn this off.	ไอคอนแอปบนโทรศัพท์ใส่หมวกซานตาช่วงคริสต์มาสและหมวกปาร์ตี้ช่วงปีใหม่ เปลี่ยนเมื่อคุณออกจากแอป ไม่ระหว่างเล่นเกม ตัวเรียกใช้บางตัวจะเอาไอคอนออกจากหน้าจอหลักเมื่อเปลี่ยน: เพิ่มใหม่จากรายการแอป หรือปิดอันนี้
+Shows Christmas's or New Year's decoration on any day, to try it. Auto follows the phone's date.	แสดงของประดับคริสต์มาสหรือปีใหม่ในวันใดก็ได้เพื่อลอง อัตโนมัติ ตามวันที่ของโทรศัพท์
+hours	ชั่วโมง
+minutes	นาที
+seconds	วินาที
+Until {}	จนถึง {}
+At midnight it turns to Happy {}.	ตอนเที่ยงคืนจะเปลี่ยนเป็น สุขสันต์{}
+Happy {}	สุขสันต์{}
+Thanks for playing with 3decker-NX this year.	ขอบคุณที่เล่นกับ 3decker-NX ในปีนี้
+# Controls: a button that stays pressed, turbo and macros (upstream #3543)
+Mode	โหมด
+Pressed while you hold it (default)	กดอยู่ขณะกดค้าง (ค่าเริ่มต้น)
+Stays pressed until you tap it again	กดค้างไว้จนกว่าจะแตะอีกครั้ง
+Turbo: presses again and again	เทอร์โบ: กดซ้ำๆ
+Turbo: once a second while you hold it	เทอร์โบ: วินาทีละครั้งขณะกดค้าง
+Turbo: once a second until you tap it again	เทอร์โบ: วินาทีละครั้งจนกว่าจะแตะอีกครั้ง
+Turbo: once in {} seconds while you hold it	เทอร์โบ: ครั้งหนึ่งใน {} วินาทีขณะกดค้าง
+Turbo: once in {} seconds until you tap it again	เทอร์โบ: ครั้งหนึ่งใน {} วินาทีจนกว่าจะแตะอีกครั้ง
+Turbo: {} times a second while you hold it	เทอร์โบ: {} ครั้งต่อวินาทีขณะกดค้าง
+Turbo: {} times a second until you tap it again	เทอร์โบ: {} ครั้งต่อวินาทีจนกว่าจะแตะอีกครั้ง
+Turbo: {} times in {} seconds while you hold it	เทอร์โบ: {} ครั้งใน {} วินาทีขณะกดค้าง
+Turbo: {} times in {} seconds until you tap it again	เทอร์โบ: {} ครั้งใน {} วินาทีจนกว่าจะแตะอีกครั้ง
+Macro: one tap presses several buttons in turn	มาโคร: แตะครั้งเดียวกดหลายปุ่มตามลำดับ
+Macro: 1 step played by one tap	มาโคร: 1 ขั้นตอนเล่นด้วยการแตะครั้งเดียว
+Macro: {} steps played by one tap	มาโคร: {} ขั้นตอนเล่นด้วยการแตะครั้งเดียว
+{}: how it presses	{}: วิธีกด
+Tap to start, tap again to stop (no need to hold)	แตะเพื่อเริ่ม แตะอีกครั้งเพื่อหยุด (ไม่ต้องกดค้าง)
+Turbo: press	เทอร์โบ: กด
+times in	ครั้งใน
+second(s)	วินาที
+Macro: tap a step to change it	มาโคร: แตะขั้นตอนเพื่อเปลี่ยน
+Add a step	เพิ่มขั้นตอน
+Step {} presses	ขั้นตอน {} กด
+Step {}: {}	ขั้นตอน {}: {}
+{}.  {}:  hold {} ms	{}.  {}:  กดค้าง {} ms
+{}.  {}:  hold {} ms, then the next at once	{}.  {}:  กดค้าง {} ms แล้วอันถัดไปทันที
+{}.  {}:  hold {} ms, then wait {} ms	{}.  {}:  กดค้าง {} ms แล้วรอ {} ms
+Hold the button for	กดปุ่มค้างไว้
+Wait before the next step	รอก่อนขั้นตอนถัดไป
+1000 ms is 1 second. If the game misses a press, make the hold or the wait longer.	1000 ms คือ 1 วินาที ถ้าเกมพลาดการกด ให้กดค้างหรือรอให้นานขึ้น
+No room for this: a screen takes at most {} buttons, sticks and D-pads, and each button that a turbo or macro presses counts too	ไม่มีที่ว่าง: หนึ่งจอมีปุ่ม แกน และ D-pad ได้สูงสุด {} ปุ่ม และปุ่มที่เทอร์โบหรือมาโครกดก็นับด้วย
+# Controls: invert the right stick (upstream #3541)
+Invert up / down	กลับด้านขึ้น / ลง
+Invert left / right	กลับด้านซ้าย / ขวา
+Invert right stick up / down	กลับด้านแกนขวาขึ้น / ลง
+Invert right stick left / right	กลับด้านแกนขวาซ้าย / ขวา
+Up looks down in games	ดันขึ้นแล้วมองลงในเกม
+Left looks right in games	ดันซ้ายแล้วมองขวาในเกม
+# amiibo: Place next in cycle (upstream #3355)
+Place next in cycle	วางอันถัดไปตามรอบ
+Suggest shows a small card over the game after it has looked for a moment. The game keeps looking until you place one or it stops. Next in cycle goes through every amiibo for this game in turn, a different one each time it looks, without opening a menu.	แนะนำ จะแสดงการ์ดเล็กทับเกมหลังจากหาอยู่สักครู่ เกมจะหาต่อจนกว่าคุณจะวางหรือมันหยุด อันถัดไปตามรอบ จะวน amiibo ทุกตัวของเกมนี้ทีละตัว เปลี่ยนทุกครั้งที่หา โดยไม่เปิดเมนู
+# Game settings: Invert motion (gyro and accelerometer axes)
+Invert motion	กลับด้านการเคลื่อนไหว
+Turns gyro or accelerometer axes over, for the phone and controllers; from the next start	กลับด้านแกนไจโรหรือตัววัดความเร่ง สำหรับโทรศัพท์และคอนโทรลเลอร์ ตั้งแต่การเริ่มครั้งถัดไป
+Gyro X: tilt forward / back	ไจโร X: เอียงไปข้างหน้า / ข้างหลัง
+Gyro Y: turn left / right (screen upright)	ไจโร Y: หันซ้าย / ขวา (จอตั้งตรง)
+Gyro Z: twist, as a steering wheel	ไจโร Z: บิดแบบพวงมาลัย
+Accelerometer X	ตัววัดความเร่ง X
+Accelerometer Y	ตัววัดความเร่ง Y
+Accelerometer Z	ตัววัดความเร่ง Z
+1 axis	1 แกน
+2 axes	2 แกน
+3 axes	3 แกน
+4 axes	4 แกน
+5 axes	5 แกน
+6 axes	6 แกน
+# Remove game (from upstream PR #3412)
+Remove game	ลบเกม
+Remove {}?	ลบ {} ไหม
+Your saves and the game's settings stay ({}).	เซฟของคุณและการตั้งค่าเกมยังอยู่ ({})
+Your saves and the game's settings stay.	เซฟของคุณและการตั้งค่าเกมยังอยู่
+Game files · {}	ไฟล์เกม · {}
+App data · {}	ข้อมูลแอป · {}
+App data	ข้อมูลแอป
+Temporary files	ไฟล์ชั่วคราว
+DLC links	ลิงก์ DLC
+Pack ({})	แพ็ก ({})
+Pack with mods ({})	แพ็กพร้อมม็อด ({})
+Copy in the app ({})	สำเนาในแอป ({})
+Log, {}	log, {}
+Log ({})	log ({})
+Only the list entry goes. Its files stay, and while they're in one of your folders the next scan adds it back.	ลบแค่รายการ ไฟล์ยังอยู่ และขณะอยู่ในโฟลเดอร์ของคุณ การสแกนครั้งถัดไปจะเพิ่มกลับ
+Deletes {}. This can't be undone: the game needs a new build to play again.	จะลบ {} ย้อนกลับไม่ได้: เกมต้องบิลด์ใหม่จึงจะเล่นได้อีก
+Deletes {}. This can't be undone. The game's file stays, so the next scan adds the game back as Not prepared yet.	จะลบ {} ย้อนกลับไม่ได้ ไฟล์ของเกมยังอยู่ การสแกนครั้งถัดไปจึงเพิ่มเกมกลับเป็น ยังไม่ได้เตรียม
+Deletes {}. This can't be undone. The game's file stays, so the next scan adds the game back.	จะลบ {} ย้อนกลับไม่ได้ ไฟล์ของเกมยังอยู่ การสแกนครั้งถัดไปจึงเพิ่มเกมกลับ
+Remove and delete {}	นำออกและลบ {}
+Deleting {}…	กำลังลบ {}…
+{} deleted. {} freed.	ลบ {} แล้ว ได้พื้นที่ {}
+Not everything was deleted	ลบไม่ได้ทั้งหมด
+{} is in the build queue: remove it from the queue first.	{} อยู่ในคิวบิลด์: นำออกจากคิวก่อน
+Your saves live inside the app: uninstalling the app deletes them. Back up saves keeps a copy outside the app.	เซฟของคุณอยู่ในแอป: การถอนแอปจะลบ สำรองเซฟ เก็บสำเนาไว้นอกแอป
+Don't show for this game again	ไม่ต้องแสดงอีกสำหรับเกมนี้
+This app has a profile for {}, made for title ID {} ({}). Your game files are title ID {}: if they are the same game, they are another region's or edition's release, which that profile does not run. Only {} can be played for now.	แอปนี้มีโปรไฟล์สำหรับ {} ทำมาสำหรับ title ID {} ({}) ไฟล์เกมของคุณคือ title ID {}: ถ้าเป็นเกมเดียวกัน จะเป็นรุ่นของภูมิภาคหรือฉบับอื่น ซึ่งโปรไฟล์นั้นไม่รัน ตอนนี้เล่นได้แค่ {}
+This app has a profile for {}, made for title ID {}. Your game files are title ID {}: if they are the same game, they are another region's or edition's release, which that profile does not run. Only {} can be played for now.	แอปนี้มีโปรไฟล์สำหรับ {} ทำมาสำหรับ title ID {} ไฟล์เกมของคุณคือ title ID {}: ถ้าเป็นเกมเดียวกัน จะเป็นรุ่นของภูมิภาคหรือฉบับอื่น ซึ่งโปรไฟล์นั้นไม่รัน ตอนนี้เล่นได้แค่ {}
+# Heat guard
+Heat guard	การป้องกันความร้อน
+Lowers the resolution scale while the phone is hot	ลดสเกลความละเอียดขณะโทรศัพท์ร้อน
+Lower the load when the phone gets hot	ลดภาระเมื่อโทรศัพท์ร้อน
+When the phone gets hot, the resolution scale goes down a step at a time while the game plays (never below 0.5x), and back up once it has cooled down. Your saved setting is not changed.	เมื่อโทรศัพท์ร้อน สเกลความละเอียดจะลดลงทีละขั้นขณะเกมเล่น (ไม่ต่ำกว่า 0.5x) และกลับขึ้นเมื่อเย็นลง การตั้งค่าที่บันทึกไว้ไม่เปลี่ยน
+The phone is hot: resolution scale lowered to {} for now. It goes back up when the phone cools down.	โทรศัพท์ร้อน: ลดสเกลความละเอียดเป็น {} ชั่วคราว จะกลับขึ้นเมื่อโทรศัพท์เย็นลง
+# Report saved without a browser
+Save to Downloads	บันทึกไปที่ Downloads
+Saved in Downloads: {}	บันทึกใน Downloads แล้ว: {}
+The report could not be saved in Downloads: {}	บันทึกรายงานใน Downloads ไม่ได้: {}
+# Frame generation's engines (built-in ZeroFG or Lossless Scaling)
+Engine	เอนจิน
+Built-in	ในตัว
+Automatic uses Lossless Scaling when your Lossless.dll is found, else the built-in engine (ZeroFG), which needs no file.	อัตโนมัติ ใช้ Lossless Scaling เมื่อพบ Lossless.dll ของคุณ ไม่เช่นนั้นใช้เอนจินในตัว (ZeroFG) ซึ่งไม่ต้องใช้ไฟล์
+Motion detail (motion estimation; lower is faster; Lossless Scaling only)	รายละเอียดการเคลื่อนไหว (การประมาณการเคลื่อนไหว ต่ำกว่าเร็วกว่า ใช้กับ Lossless Scaling เท่านั้น)
+The built-in engine is ZeroFG by ZeroFGLabs (Apache-2.0 or GPL-2.0-or-later).	เอนจินในตัวคือ ZeroFG โดย ZeroFGLabs (Apache-2.0 หรือ GPL-2.0-or-later)
+Draws frames between the game's own: smoother motion, a little more input delay. Built in, or your Lossless.dll. Default follows Settings.	วาดเฟรมแทรกระหว่างเฟรมของเกมเอง: การเคลื่อนไหวลื่นขึ้น อินพุตหน่วงเพิ่มเล็กน้อย ใช้ในตัว หรือ Lossless.dll ของคุณ ค่าเริ่มต้นจะตามการตั้งค่า
+Draws frames between the game's own, for smoother motion with a little more input delay. Uses your Lossless.dll if you have one, else the built-in engine.	วาดเฟรมแทรกระหว่างเฟรมของเกมเอง ให้การเคลื่อนไหวลื่นขึ้นโดยอินพุตหน่วงเพิ่มเล็กน้อย ใช้ Lossless.dll ของคุณถ้ามี ไม่เช่นนั้นใช้เอนจินในตัว
+Now: adding frames (built-in).	ตอนนี้: กำลังเพิ่มเฟรม (ในตัว)
+Now: the built-in frame generation cannot run on this phone. Share log has the details.	ตอนนี้: การสร้างเฟรมในตัวรันบนโทรศัพท์นี้ไม่ได้ แชร์ log มีรายละเอียด
+# Light mode (LightMode)
+Light mode for entry-level phones	โหมดเบาสำหรับโทรศัพท์ระดับเริ่มต้น
+For entry-level phones: games start at a lower resolution scale, with RAM saver and the Heat guard on. Only the defaults change: what you pick for a game still wins.	สำหรับโทรศัพท์ระดับเริ่มต้น: เกมเริ่มที่สเกลความละเอียดต่ำกว่า พร้อมเปิดประหยัดแรมและการป้องกันความร้อน เปลี่ยนเฉพาะค่าเริ่มต้น: สิ่งที่คุณเลือกให้เกมยังมีผลเหนือกว่า
+Automatic (by this phone)	อัตโนมัติ (ตามโทรศัพท์นี้)
+Automatic: off for this phone	อัตโนมัติ: ปิดสำหรับโทรศัพท์นี้
+Automatic: 0.5x on this phone	อัตโนมัติ: 0.5x บนโทรศัพท์นี้
+Automatic: 0.75x on this phone	อัตโนมัติ: 0.75x บนโทรศัพท์นี้
+On: 0.5x	เปิด: 0.5x
+On: 0.75x	เปิด: 0.75x
+Suggest an improvement	เสนอการปรับปรุง
+A new option, a change or a fix: sent to the developer	ตัวเลือกใหม่ การเปลี่ยนแปลง หรือการแก้: ส่งให้ผู้พัฒนา
+Help chat	แชตช่วยเหลือ
+Answers to common questions, and a way to ask the developer	คำตอบของคำถามที่พบบ่อย และวิธีถามผู้พัฒนา
+Ask for a new option, a change, a fix or anything you would like in the app. It goes straight to the developer, with no account.	ขอตัวเลือกใหม่ การเปลี่ยนแปลง การแก้ หรืออะไรที่อยากให้มีในแอป ส่งตรงถึงผู้พัฒนา โดยไม่ต้องมีบัญชี
+Your idea	ไอเดียของคุณ
+Your Facebook, email or @ (optional, for an answer)	Facebook อีเมล หรือ @ ของคุณ (ไม่บังคับ สำหรับการตอบกลับ)
+Your phone's model and GPU go with it. Ideas are public on GitHub, so leave out anything private.	รุ่นโทรศัพท์และ GPU ของคุณจะไปด้วย ไอเดียเป็นสาธารณะบน GitHub จึงอย่าใส่เรื่องส่วนตัว
+Write your idea first	เขียนไอเดียของคุณก่อน
+Your idea #{} was sent to the developer.	ส่งไอเดีย #{} ของคุณให้ผู้พัฒนาแล้ว
+Too many messages today. Try again tomorrow.	วันนี้มีข้อความมากเกินไป ลองใหม่พรุ่งนี้
+Check the internet connection and try again.	ตรวจการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่
+Game compatibility	ความเข้ากันได้ของเกม
+We need more information	เราต้องการข้อมูลเพิ่ม
+The developer has a question about your report #{}:	ผู้พัฒนามีคำถามเกี่ยวกับรายงาน #{} ของคุณ:
+Your answer (optional)	คำตอบของคุณ (ไม่บังคับ)
+Attach the game's newest log (without file names, folders or keys): play until the problem happens again first, then answer	แนบ log ล่าสุดของเกม (ไม่มีชื่อไฟล์ โฟลเดอร์ หรือคีย์): เล่นให้ปัญหาเกิดอีกครั้งก่อน แล้วจึงตอบ
+Your answer is added to the public report on GitHub.	คำตอบของคุณจะถูกเพิ่มในรายงานสาธารณะบน GitHub
+Write an answer or attach the log.	เขียนคำตอบหรือแนบ log
+Thank you! Your answer was added to report #{}.	ขอบคุณ เพิ่มคำตอบของคุณในรายงาน #{} แล้ว
+Could not send it. It will be asked again at the next start.	ส่งไม่ได้ จะถามอีกในการเริ่มครั้งถัดไป
+The saves of the other consoles too:	เซฟของคอนโซลอื่นด้วย:
+Back them up first: they are not in Backup saves.	สำรองก่อน: ไม่รวมอยู่ใน สำรองเซฟ
+Works in another emulator?	ใช้ได้ในอีมูเลเตอร์อื่นไหม
+Does it work in another emulator?	ใช้ได้ในอีมูเลเตอร์อื่นไหม
+Yes, in another emulator	ใช่ ในอีมูเลเตอร์อื่น
+Its version (for example 1.2.0)	เวอร์ชันของมัน (เช่น 1.2.0)
+fps there (optional)	fps ที่นั่น (ไม่บังคับ)
+No, it does not work in another emulator either	ไม่ ใช้ในอีมูเลเตอร์อื่นก็ไม่ได้
+I did not try	ไม่ได้ลอง
+Your saves, {}.	เซฟของคุณ {}
+Their backups, {}.	ข้อมูลสำรองของมัน {}
+The builds in the app's storage, {}. Every game builds again.	บิลด์ในพื้นที่ของแอป {} ทุกเกมจะต้องบิลด์ใหม่
+The saves in the app's storage, {}. Your saves folder {} stays: set it again in Settings › Library afterwards, and your games play their saves from it again.	เซฟในพื้นที่ของแอป {} โฟลเดอร์เซฟของคุณ {} ยังอยู่: ตั้งใหม่ใน การตั้งค่า › คลังเกม ภายหลัง แล้วเกมจะเล่นเซฟจากโฟลเดอร์นั้นอีกครั้ง
+none	ไม่มี
+Installed and picked {}. It applies from the next game start.	ติดตั้งและเลือก {} แล้ว มีผลตั้งแต่เริ่มเกมครั้งถัดไป
+Installed and picked {} for this game. It applies from the next game start.	ติดตั้งและเลือก {} สำหรับเกมนี้แล้ว มีผลตั้งแต่เริ่มเกมครั้งถัดไป
+Installed and picked {}	ติดตั้งและเลือก {} แล้ว
+This phone's GPU is {}. Look for drivers made for Adreno {}.	GPU ของโทรศัพท์นี้คือ {} หาไดรเวอร์ที่ทำมาสำหรับ Adreno {}
+This phone's GPU is {}. Check each release's supported GPUs.	GPU ของโทรศัพท์นี้คือ {} ตรวจ GPU ที่แต่ละรุ่นรองรับ
+{}, {} files.	{}, {} ไฟล์
+of	จาก
+new	ใหม่
+companion installed	ติดตั้งจอคู่หูแล้ว
+tab	แท็บ
+selected	เลือกอยู่
+Pre-release	รุ่นก่อนเผยแพร่
+files	ไฟล์
+for	สำหรับ
+and	และ
+Not prepared yet about {} to {} min	ยังไม่ได้เตรียม ประมาณ {} ถึง {} นาที
+Not prepared yet under 1 min	ยังไม่ได้เตรียม ไม่ถึง 1 นาที
+Not prepared yet about {} h	ยังไม่ได้เตรียม ประมาณ {} ชั่วโมง
+Update {}	อัปเดต {}
+Version {} is available, {}	มีเวอร์ชัน {} {}
+About, {}	เกี่ยวกับ, {}
+NSP or XCI, imported first	NSP หรือ XCI นำเข้าก่อน
+NSP or XCI, read directly	NSP หรือ XCI อ่านโดยตรง
+{}, imported first	{} นำเข้าก่อน
+The newest found	อันใหม่สุดที่พบ
+Needs about {}. {} are free there.	ต้องใช้ประมาณ {} ที่นั่นว่าง {}
+Needs about {}, a rough estimate.	ต้องใช้ประมาณ {} โดยประมาณคร่าวๆ
+Needs about {} free in the game folder, and {} is free there now.	ต้องมีพื้นที่ว่างประมาณ {} ในโฟลเดอร์เกม และตอนนี้ว่าง {}
+Needs about {} free on this device for the build, and {} is free now.	ต้องมีพื้นที่ว่างประมาณ {} บนเครื่องนี้สำหรับบิลด์ และตอนนี้ว่าง {}
+Build still works, but it may run out of space part way.	บิลด์ยังทำได้ แต่พื้นที่อาจหมดกลางคัน
+About {} of it only while the compressed game is unpacked.	ในนั้นประมาณ {} ใช้เฉพาะขณะแตกเกมที่บีบอัด
+About {} minutes	ประมาณ {} นาที
+About {} hours	ประมาณ {} ชั่วโมง
+About 1 hour {} minutes	ประมาณ 1 ชั่วโมง {} นาที
+About {} hours {} minutes	ประมาณ {} ชั่วโมง {} นาที
+About a minute, a first guess	ประมาณหนึ่งนาที เป็นการเดาครั้งแรก
+About {} minutes, a first guess	ประมาณ {} นาที เป็นการเดาครั้งแรก
+About a minute, from 1 build on this device	ประมาณหนึ่งนาที จาก 1 บิลด์บนเครื่องนี้
+About {} minutes, from 1 build on this device	ประมาณ {} นาที จาก 1 บิลด์บนเครื่องนี้
+About a minute, from {} builds on this device	ประมาณหนึ่งนาที จาก {} บิลด์บนเครื่องนี้
+About {} minutes, from {} builds on this device	ประมาณ {} นาที จาก {} บิลด์บนเครื่องนี้
+About an hour, a first guess	ประมาณหนึ่งชั่วโมง เป็นการเดาครั้งแรก
+About {} hours, a first guess	ประมาณ {} ชั่วโมง เป็นการเดาครั้งแรก
+About an hour, from {} build on this device	ประมาณหนึ่งชั่วโมง จาก {} บิลด์บนเครื่องนี้
+About an hour, from {} builds on this device	ประมาณหนึ่งชั่วโมง จาก {} บิลด์บนเครื่องนี้
+About {} minutes left	เหลือประมาณ {} นาที
+About a minute left	เหลือประมาณหนึ่งนาที
+About an hour left	เหลือประมาณหนึ่งชั่วโมง
+About {} hours left	เหลือประมาณ {} ชั่วโมง
+Step {} of {}	ขั้นที่ {} จาก {}
+The game may not start, may crash or may draw parts wrongly. Asks first. Your game files and saves stay as they are.	เกมอาจเริ่มไม่ได้ แครช หรือวาดบางส่วนผิด จะถามก่อน ไฟล์เกมและเซฟของคุณยังเหมือนเดิม
+A pack made on a computer or exported from another phone, instead of building here.	แพ็กที่สร้างบนคอมพิวเตอร์หรือส่งออกจากโทรศัพท์อื่น แทนการบิลด์ที่นี่
+Not Supported Yet	ยังไม่รองรับ
+{} wants 1 player	{} ต้องการผู้เล่น 1 คน
+{} wants {} players	{} ต้องการผู้เล่น {} คน
+{} wants up to {} players	{} ต้องการผู้เล่นไม่เกิน {} คน
+{} wants {} to {} players	{} ต้องการผู้เล่น {} ถึง {} คน
+1 more player needed	ต้องการผู้เล่นอีก 1 คน
+{} more players needed	ต้องการผู้เล่นอีก {} คน
+Player {}	ผู้เล่น {}
+Press L + R	กด L + R
+The app could not read one of the game's files, which may be damaged. Dump the game again, then tap Retry.	แอปอ่านไฟล์เกมหนึ่งไฟล์ไม่ได้ อาจเสียหาย ดัมพ์เกมใหม่ แล้วแตะ ลองใหม่
+The app could not read {} of the game's files, which may be damaged. Dump the game again, then tap Retry.	แอปอ่านไฟล์เกม {} ไฟล์ไม่ได้ อาจเสียหาย ดัมพ์เกมใหม่ แล้วแตะ ลองใหม่
+# Battery saver (BatterySaver)
+Battery saver	ประหยัดแบตเตอรี่
+Cooler and longer on the battery: the GPU clock is left to the phone, Handheld where the game allows it, the Heat guard on and no frame generation unless you turn it on for a game. 30 fps games stay at 30; 60 fps games keep 60. Switch 2 games: only the GPU clock. From the next start.	เย็นกว่าและแบตเตอรี่อยู่นานกว่า: นาฬิกา GPU ให้โทรศัพท์จัดการ ใช้โหมดพกพาเมื่อเกมอนุญาต เปิดการป้องกันความร้อน และไม่สร้างเฟรมเว้นแต่คุณเปิดให้เกม เกม 30 fps คงที่ 30 เกม 60 fps คง 60 เกม Switch 2: เฉพาะนาฬิกา GPU ตั้งแต่การเริ่มครั้งถัดไป
+Battery saver · {}	ประหยัดแบตเตอรี่ · {}
+Default (Settings: {})	ค่าเริ่มต้น (การตั้งค่า: {})
+On (default)	เปิด (ค่าเริ่มต้น)
+Off (default)	ปิด (ค่าเริ่มต้น)
+Battery saver: Handheld	ประหยัดแบตเตอรี่: โหมดพกพา
+# GPU clock (GpuClock)
+GPU clock	นาฬิกา GPU
+How the app holds the GPU's clock while a game plays. Auto suits most games; Always max can help a game that stutters, but the phone gets warmer. Battery saver makes it Off. Switch 2 games follow it too. From the next start.	วิธีที่แอปคงความเร็วนาฬิกา GPU ขณะเล่น อัตโนมัติ เหมาะกับเกมส่วนใหญ่ สูงสุดตลอด ช่วยเกมที่กระตุกได้ แต่โทรศัพท์อุ่นขึ้น ประหยัดแบตเตอรี่ จะตั้งเป็น ปิด เกม Switch 2 ก็ใช้ตาม ตั้งแต่การเริ่มครั้งถัดไป
+Auto: as fast as each frame needs	อัตโนมัติ: เร็วเท่าที่แต่ละเฟรมต้องการ
+Always max: the highest clock, more heat	สูงสุดตลอด: นาฬิกาสูงสุด ร้อนขึ้น
+Off: the phone decides, coolest	ปิด: โทรศัพท์ตัดสิน เย็นที่สุด
+Always max	สูงสุดตลอด
+Off (Battery saver)	ปิด (ประหยัดแบตเตอรี่)
+Plugged in	เสียบปลั๊กอยู่
+# Settings rows made from parts (MainActivity.refreshSettings)
+On · {} of {} items	เปิด · {} จาก {} รายการ
+{} of {} items	{} จาก {} รายการ
+# The crash notice (ExitNotice) and the error catalogue (dm/tools/errors.tsv: cause, player, do; {1} as {})
+Share log sends the log of that run, which says more.	แชร์ log ส่ง log ของการรันนั้น ซึ่งบอกได้มากกว่า
+Code: {}. Share log sends the log of that run, which says more.	โค้ด: {} แชร์ log ส่ง log ของการรันนั้น ซึ่งบอกได้มากกว่า
+Likely cause	สาเหตุที่น่าจะเป็น
+The crash is in {}, a code module that a mod added or replaced.	แครชอยู่ใน {} โมดูลโค้ดที่ม็อดเพิ่มหรือแทนที่
+A mod's code ({}) crashed the game.	โค้ดของม็อด ({}) ทำให้เกมแครช
+Turn the mod off in the game's page › Mods & Cheats, then start the game again.	ปิดม็อดในหน้าเกม › ม็อดและสูตรโกง แล้วเริ่มเกมใหม่
+The GPU driver failed the readiness check and the game was started with Try anyway; the crash follows from what the driver lacks.	ไดรเวอร์ GPU ไม่ผ่านการตรวจความพร้อมและเกมเริ่มด้วย ลองดูเลย แครชเกิดจากสิ่งที่ไดรเวอร์ขาด
+This phone's GPU driver lacks something the game needs, and the game was started anyway.	ไดรเวอร์ GPU ของโทรศัพท์นี้ขาดสิ่งที่เกมต้องใช้ แต่เกมถูกเริ่มต่อไป
+Pick another GPU driver in the game's page › Graphics › GPU driver.	เลือกไดรเวอร์ GPU อื่นในหน้าเกม › กราฟิก › ไดรเวอร์ GPU
+SIGBUS on a mapped file: the storage behind it could not be read.	SIGBUS บนไฟล์ที่แมปไว้: อ่านพื้นที่เก็บข้อมูลข้างหลังไม่ได้
+Part of the game's files could not be read from storage.	อ่านไฟล์เกมบางส่วนจากพื้นที่เก็บข้อมูลไม่ได้
+Check free space and the SD card, then start the game again.	ตรวจพื้นที่ว่างและ SD card แล้วเริ่มเกมใหม่
+The fault is inside the GPU driver ({}).	ความผิดพลาดอยู่ในไดรเวอร์ GPU ({})
+The GPU driver crashed.	ไดรเวอร์ GPU แครช
+The phone's GPU driver crashed while it prepared one of the game's effects.	ไดรเวอร์ GPU ของโทรศัพท์แครชขณะเตรียมเอฟเฟกต์หนึ่งของเกม
+Start the game again: it goes on without that effect. If it closes again, each start gets past one more.	เริ่มเกมใหม่: จะเล่นต่อโดยไม่มีเอฟเฟกต์นั้น ถ้าปิดอีก การเริ่มแต่ละครั้งจะผ่านไปได้อีกหนึ่ง
+The host's own code faulted on guest memory (a host bug: memory given back, a pool or mapping race).	โค้ดของโฮสต์เองผิดพลาดบนหน่วยความจำเกสต์ (บั๊กของโฮสต์: คืนหน่วยความจำแล้ว หรือแข่งกันเรื่องพูลหรือการแมป)
+The app closed while handling the game's memory. This is a problem in the app, not in your game files.	แอปปิดขณะจัดการหน่วยความจำของเกม เป็นปัญหาในแอป ไม่ใช่ไฟล์เกมของคุณ
+Start the game again. Share log helps fix it.	เริ่มเกมใหม่ แชร์ log ช่วยให้แก้ได้
+The fault is in the host's own code (libnxhost or libnxlaunch): a host bug.	ความผิดพลาดอยู่ในโค้ดของโฮสต์เอง (libnxhost หรือ libnxlaunch): บั๊กของโฮสต์
+The app itself closed unexpectedly. This is a problem in the app, not in your game files.	ตัวแอปปิดตัวโดยไม่คาดคิด เป็นปัญหาในแอป ไม่ใช่ไฟล์เกมของคุณ
+The fault address is next to the stack pointer: a thread ran out of stack.	ที่อยู่ที่ผิดพลาดอยู่ติดตัวชี้สแต็ก: เธรดใช้สแต็กหมด
+One of the game's threads ran out of stack space.	เธรดหนึ่งของเกมใช้พื้นที่สแต็กหมด
+Share log, so the app can give the game more.	แชร์ log เพื่อให้แอปให้พื้นที่เกมเพิ่มได้
+SIGILL: an instruction this CPU does not run.	SIGILL: คำสั่งที่ CPU นี้ไม่รัน
+The game uses a processor instruction this phone does not have.	เกมใช้คำสั่งของโปรเซสเซอร์ที่โทรศัพท์นี้ไม่มี
+This game cannot run on this phone yet. Share log.	เกมนี้ยังรันบนโทรศัพท์นี้ไม่ได้ แชร์ log
+SIGABRT without a FATAL line: abort() in the host or a library.	SIGABRT โดยไม่มีบรรทัด FATAL: abort() ในโฮสต์หรือไลบรารี
+The app stopped itself on an internal check.	แอปหยุดตัวเองจากการตรวจภายใน
+The game jumped to an address with no code (0 or nothing mapped): a function pointer the host should have set is missing.	เกมกระโดดไปยังที่อยู่ที่ไม่มีโค้ด (0 หรือไม่ได้แมป): ฟังก์ชันพอยน์เตอร์ที่โฮสต์ควรตั้งหายไป
+The game called a function the app does not provide.	เกมเรียกฟังก์ชันที่แอปไม่มีให้
+Share log: this game needs a fix in the app.	แชร์ log: เกมนี้ต้องแก้ในแอป
+The game's code ({}) read or wrote near address 0: something the host returned is missing or different from the console.	โค้ดของเกม ({}) อ่านหรือเขียนใกล้ที่อยู่ 0: บางอย่างที่โฮสต์คืนมาขาดหายหรือต่างจากคอนโซล
+The game read data that was never set up: something the app gives it differs from the console.	เกมอ่านข้อมูลที่ไม่เคยตั้งค่า: บางอย่างที่แอปให้ต่างจากคอนโซล
+Start the game again. If it stops at the same spot, share the log.	เริ่มเกมใหม่ ถ้าหยุดจุดเดิม แชร์ log
+The game's code ({}) touched guest memory that is not mapped: never given, or already taken back.	โค้ดของเกม ({}) แตะหน่วยความจำเกสต์ที่ไม่ได้แมป: ไม่เคยให้ หรือเอาคืนแล้ว
+The game used memory the app had not given it.	เกมใช้หน่วยความจำที่แอปไม่ได้ให้
+The game's code ({}) faulted.	โค้ดของเกม ({}) ผิดพลาด
+The game's code crashed on something the app does not do like the console yet.	โค้ดของเกมแครชจากสิ่งที่แอปยังทำไม่เหมือนคอนโซล
+The fault is in a system library ({}), not called from the host.	ความผิดพลาดอยู่ในไลบรารีของระบบ ({}) ไม่ได้เรียกจากโฮสต์
+The game crashed inside Android's own code.	เกมแครชในโค้ดของ Android เอง
+A native crash the log does not place (no CRASH line, or one without addresses).	แครชระดับ native ที่ log ระบุที่ไม่ได้ (ไม่มีบรรทัด CRASH หรือไม่มีที่อยู่)
+The game crashed.	เกมแครช
+The Vulkan device was lost.	อุปกรณ์ Vulkan หายไป
+The GPU driver stopped working while drawing.	ไดรเวอร์ GPU หยุดทำงานขณะวาด
+Pick another GPU driver in the game's page › Graphics › GPU driver, or restart the phone.	เลือกไดรเวอร์ GPU อื่นในหน้าเกม › กราฟิก › ไดรเวอร์ GPU หรือรีสตาร์ตโทรศัพท์
+The GPU did not finish its work in time (a hang, a fence or an upload not reached).	GPU ทำงานไม่เสร็จในเวลา (ค้าง, fence หรือการอัปโหลดไปไม่ถึง)
+The GPU stopped responding during a frame.	GPU หยุดตอบสนองระหว่างเฟรม
+An uncaught Java exception in the game's process.	ข้อยกเว้น Java ที่ไม่ถูกจับในโปรเซสของเกม
+The app (not the game) crashed.	แอป (ไม่ใช่เกม) แครช
+The watchdog ended a run that made no progress.	watchdog จบการรันที่ไม่คืบหน้า
+The game stopped responding and was closed.	เกมหยุดตอบสนองและถูกปิด
+Start the game again. If it freezes at the same spot, share the log.	เริ่มเกมใหม่ ถ้าค้างจุดเดิม แชร์ log
+Android's low-memory killer ended the game while it was in the background.	ตัวปิดเมื่อหน่วยความจำต่ำของ Android จบเกมขณะอยู่เบื้องหลัง
+Android closed the game in the background to free memory. Unsaved progress is lost.	Android ปิดเกมในเบื้องหลังเพื่อคืนหน่วยความจำ ความคืบหน้าที่ยังไม่บันทึกจะหายไป
+Close other apps before you switch away from the game.	ปิดแอปอื่นก่อนสลับออกจากเกม
+Android's low-memory killer ended the game.	ตัวปิดเมื่อหน่วยความจำต่ำของ Android จบเกม
+Android closed the game to free memory.	Android ปิดเกมเพื่อคืนหน่วยความจำ
+Close other apps before playing, or turn on RAM saver in the game's page › Advanced.	ปิดแอปอื่นก่อนเล่น หรือเปิดประหยัดแรมในหน้าเกม › ขั้นสูง
+An allocation in the game's process failed.	การจองหน่วยความจำในโปรเซสของเกมล้มเหลว
+The game ran out of memory.	เกมใช้หน่วยความจำหมด
+The low-memory killer's lines name the game.	บรรทัดของตัวปิดเมื่อหน่วยความจำต่ำระบุชื่อเกม
+The game's own code called nn::diag abort.	โค้ดของเกมเองเรียก nn::diag abort
+The game stopped itself on one of its own checks.	เกมหยุดตัวเองจากการตรวจของมันเอง
+A file of the game or of its pack is missing or unreadable.	ไฟล์ของเกมหรือของแพ็กขาดหายหรืออ่านไม่ได้
+The game's files are missing or were moved.	ไฟล์ของเกมหายไปหรือถูกย้าย
+Check the game's folder in the game's page › Files › Folders, or go to the game's page › Build › Prepare again.	ตรวจโฟลเดอร์ของเกมในหน้าเกม › ไฟล์ › โฟลเดอร์ หรือไปหน้าเกม › บิลด์ › เตรียมใหม่
+The game's code lacks a symbol the host needs: the pack was made for another host.	โค้ดของเกมขาดสัญลักษณ์ที่โฮสต์ต้องใช้: แพ็กสร้างมาสำหรับโฮสต์อื่น
+This game's prepared files do not fit this app version.	ไฟล์ที่เตรียมไว้ของเกมนี้ไม่เข้ากับแอปเวอร์ชันนี้
+Go to the game's page › Build › Prepare again.	ไปที่หน้าเกม › บิลด์ › เตรียมใหม่
+The save folder holds an unfinished swap the host refuses to touch.	โฟลเดอร์เซฟมีการสลับที่ค้างอยู่ซึ่งโฮสต์ไม่ยอมแตะ
+An earlier save was interrupted, so the save is held back.	การบันทึกก่อนหน้าถูกขัดจังหวะ เซฟจึงถูกกันไว้
+Go to the game's page › Saves › Restore saves.	ไปที่หน้าเกม › เซฟ › กู้คืนเซฟ
+Another library uses the thread slot the host needs.	ไลบรารีอื่นใช้ช่องเธรดที่โฮสต์ต้องใช้
+Something else on this phone uses a part of the system the app needs.	บางอย่างอื่นบนโทรศัพท์นี้ใช้ส่วนของระบบที่แอปต้องใช้
+Restart the phone and start the game again.	รีสตาร์ตโทรศัพท์แล้วเริ่มเกมใหม่
+The guest memory block could not be reserved at its address.	จองบล็อกหน่วยความจำเกสต์ที่ที่อยู่ของมันไม่ได้
+The app could not reserve the memory the game needs.	แอปจองหน่วยความจำที่เกมต้องใช้ไม่ได้
+Close other apps or restart the phone, then start the game again.	ปิดแอปอื่นหรือรีสตาร์ตโทรศัพท์ แล้วเริ่มเกมใหม่
+The host reached a FATAL: something it does not implement yet.	โฮสต์เจอ FATAL: สิ่งที่ยังไม่ได้ทำ
+The game asked for something the app cannot do yet.	เกมขอสิ่งที่แอปยังทำไม่ได้
+Check Settings › Updates for a newer version. Share log helps.	ดู การตั้งค่า › การอัปเดต หาเวอร์ชันใหม่กว่า แชร์ log ช่วยได้
+Android ended the process as not responding (ANR).	Android จบโปรเซสเพราะไม่ตอบสนอง (ANR)
+Android closed the game because it stopped responding.	Android ปิดเกมเพราะหยุดตอบสนอง
+SIGKILL from the system without a reason; on many phones this is the low-memory killer.	SIGKILL จากระบบโดยไม่บอกเหตุผล บนโทรศัพท์หลายรุ่นคือตัวปิดเมื่อหน่วยความจำต่ำ
+Android closed the game without saying why, often to free memory.	Android ปิดเกมโดยไม่บอกเหตุผล มักเพื่อคืนหน่วยความจำ
+Close other apps before playing.	ปิดแอปอื่นก่อนเล่น
+Android ended the process (resources, or a signal).	Android จบโปรเซส (ทรัพยากร หรือสัญญาณ)
+Android closed the game.	Android ปิดเกม
+Start the game again.	เริ่มเกมใหม่
+The process ended without a crash line or an exit line.	โปรเซสจบโดยไม่มีบรรทัดแครชหรือบรรทัดออก
+The game closed without saying why.	เกมปิดตัวโดยไม่บอกเหตุผล
+Start the game again. Share log helps.	เริ่มเกมใหม่ แชร์ log ช่วยได้
+# Switch 2 build status (Asterwake's Job.statusText and reasonText: English in its code, not in its resources)
+Paused: {}. {}.	พักอยู่: {} {}
+by you	โดยคุณ
+battery below 20 %: plug in the charger to go on	แบตเตอรี่ต่ำกว่า 20 %: เสียบชาร์จเพื่อทำต่อ
+the phone reports it is too hot: it goes on when it has cooled	โทรศัพท์แจ้งว่าร้อนเกินไป: จะทำต่อเมื่อเย็นลง
+Android's daily limit for background work: open the app and tap Resume	ขีดจำกัดรายวันของ Android สำหรับงานเบื้องหลัง: เปิดแอปแล้วแตะ เล่นต่อ
+Android did not let it start in the background: open the app and tap Resume	Android ไม่ให้เริ่มในเบื้องหลัง: เปิดแอปแล้วแตะ เล่นต่อ
+the app was updated with other shader tools: the shaders are translated again	แอปถูกอัปเดตด้วยเครื่องมือเชเดอร์อื่น: จะแปลงเชเดอร์ใหม่
+Not started yet.	ยังไม่เริ่ม
+Interrupted at {}	ถูกขัดจังหวะที่ {}
+Copying your saves before the update	กำลังคัดลอกเซฟของคุณก่อนอัปเดต
+Backing up saves	กำลังสำรองเซฟ
+Saves backed up: {}	สำรองเซฟแล้ว: {}
+Saves not backed up: {} is more than 2 GB. Export them in Settings, Library, Saves of every game.	ไม่ได้สำรองเซฟ: {} เกิน 2 GB ส่งออกใน การตั้งค่า, คลังเกม, เซฟของทุกเกม
+Saves not backed up	ไม่ได้สำรองเซฟ
+The copy of your saves could not be written. Your saves were only read, never changed.	เขียนสำเนาเซฟของคุณไม่ได้ เซฟถูกอ่านอย่างเดียว ไม่ได้ถูกเปลี่ยน
+Install anyway	ติดตั้งต่อไป
+The newest 3 stay. Uninstalling the app deletes this folder: save a copy somewhere else first. 3DS saves stay in the folder you picked in Azahar.	เก็บ 3 อันล่าสุด การถอนแอปจะลบโฟลเดอร์นี้: บันทึกสำเนาไว้ที่อื่นก่อน เซฟ 3DS ยังอยู่ในโฟลเดอร์ที่คุณเลือกใน Azahar
+No backup yet. The next update makes one.	ยังไม่มีข้อมูลสำรอง การอัปเดตครั้งถัดไปจะสร้างให้
+Tap to save a copy	แตะเพื่อบันทึกสำเนา
+Backups before updates	ข้อมูลสำรองก่อนอัปเดต
+Your saves are copied before each in-app update	เซฟของคุณจะถูกคัดลอกก่อนอัปเดตในแอปทุกครั้ง
+Copy saved	บันทึกสำเนาแล้ว
+Copy not saved	ไม่ได้บันทึกสำเนา
+The .zip could not be written there.	เขียน .zip ลงที่นั่นไม่ได้
+Your saves are copied first to {}	เซฟของคุณจะถูกคัดลอกไปที่ {} ก่อน
+# Button mapping: quick face layouts (after BananaNative)
+Quick layouts for the A, B, X and Y buttons:	การจัดวางด่วนสำหรับปุ่ม A, B, X และ Y:
+Switch (B/A, Y/X)	Switch (B/A, Y/X)
+Xbox (A/B, X/Y)	Xbox (A/B, X/Y)
+Xbox A/B	Xbox A/B
+# The log rules' sentences (dm/tools/log_rules.tsv and s2/dm/tools/log_rules.tsv: cause, meaning): the crash notice's "Likely cause" line and its What it means page
+The GPU stopped responding (a frame did not finish in time), so the game had to close.	GPU หยุดตอบสนอง (เฟรมไม่เสร็จในเวลา) จึงต้องปิดเกม
+The graphics processor stopped responding while drawing a frame. Try picking another GPU driver in Settings › GPU driver or the game's page › Graphics › GPU driver, or restart your phone.	ชิปกราฟิกหยุดตอบสนองขณะวาดเฟรม ลองเลือกไดรเวอร์ GPU อื่นใน การตั้งค่า › ไดรเวอร์ GPU หรือหน้าเกม › กราฟิก › ไดรเวอร์ GPU หรือรีสตาร์ตโทรศัพท์
+The GPU driver lost the device, so nothing more could be drawn.	ไดรเวอร์ GPU ทำอุปกรณ์หาย จึงวาดต่อไม่ได้
+The graphics driver crashed and lost communication with the graphics processor. Try switching to another GPU driver in Settings › GPU driver or the game's page › Graphics › GPU driver, or restart your phone.	ไดรเวอร์กราฟิกแครชและขาดการสื่อสารกับชิปกราฟิก ลองสลับไดรเวอร์ GPU อื่นใน การตั้งค่า › ไดรเวอร์ GPU หรือหน้าเกม › กราฟิก › ไดรเวอร์ GPU หรือรีสตาร์ตโทรศัพท์
+The GPU did not finish its work for seconds; the driver may be stuck.	GPU ทำงานไม่เสร็จเป็นวินาที ไดรเวอร์อาจค้าง
+The graphics processor did not finish its work in time, likely due to a driver stall. Try picking another GPU driver in Settings › GPU driver, or restart your phone and try again.	ชิปกราฟิกทำงานไม่เสร็จในเวลา น่าจะเพราะไดรเวอร์ค้าง ลองเลือกไดรเวอร์ GPU อื่นใน การตั้งค่า › ไดรเวอร์ GPU หรือรีสตาร์ตโทรศัพท์แล้วลองใหม่
+A texture upload did not finish in time; the GPU or its driver was stuck.	การอัปโหลดเท็กซ์เจอร์ไม่เสร็จในเวลา GPU หรือไดรเวอร์ค้าง
+Copying image data to the graphics processor timed out because the driver stalled. Try choosing a different GPU driver in Settings › GPU driver or the game's page › Graphics › GPU driver, or restart your phone.	การคัดลอกข้อมูลภาพไปยังชิปกราฟิกหมดเวลาเพราะไดรเวอร์ค้าง ลองเลือกไดรเวอร์ GPU อื่นใน การตั้งค่า › ไดรเวอร์ GPU หรือหน้าเกม › กราฟิก › ไดรเวอร์ GPU หรือรีสตาร์ตโทรศัพท์
+The game process ran out of memory (an allocation failed).	โปรเซสของเกมใช้หน่วยความจำหมด (การจองล้มเหลว)
+The game process ran out of available memory. Close other apps before playing, or turn on RAM saver in the game's page › Advanced (uses storage). You can also lower the resolution in the game's page › Graphics › Resolution.	โปรเซสของเกมใช้หน่วยความจำที่มีหมด ปิดแอปอื่นก่อนเล่น หรือเปิดประหยัดแรมในหน้าเกม › ขั้นสูง (ใช้พื้นที่เก็บข้อมูล) คุณยังลดความละเอียดได้ในหน้าเกม › กราฟิก › ความละเอียด
+An allocation in the host failed (std::bad_alloc): the process ran out of memory.	การจองในโฮสต์ล้มเหลว (std::bad_alloc): โปรเซสใช้หน่วยความจำหมด
+The app could not allocate enough memory to keep running. Close background apps to free memory, or enable RAM saver in the game's page › Advanced (uses storage) and lower Resolution.	แอปจองหน่วยความจำพอจะทำงานต่อไม่ได้ ปิดแอปเบื้องหลังเพื่อคืนหน่วยความจำ หรือเปิดประหยัดแรมในหน้าเกม › ขั้นสูง (ใช้พื้นที่เก็บข้อมูล) และลดความละเอียด
+Android's low-memory killer ended the game: the phone ran out of memory.	ตัวปิดเมื่อหน่วยความจำต่ำของ Android จบเกม: โทรศัพท์ใช้หน่วยความจำหมด
+Android closed the game because your phone was critically low on free memory. Close other open apps before playing, or enable RAM saver in the game's page › Advanced (uses storage) and lower Resolution.	Android ปิดเกมเพราะโทรศัพท์มีหน่วยความจำว่างต่ำวิกฤต ปิดแอปอื่นก่อนเล่น หรือเปิดประหยัดแรมในหน้าเกม › ขั้นสูง (ใช้พื้นที่เก็บข้อมูล) และลดความละเอียด
+A line says the game or the host ran out of memory.	มีบรรทัดบอกว่าเกมหรือโฮสต์ใช้หน่วยความจำหมด
+The game or the app ran out of memory. Close background apps before playing, or enable RAM saver in the game's page › Advanced (uses storage) to reduce memory pressure.	เกมหรือแอปใช้หน่วยความจำหมด ปิดแอปเบื้องหลังก่อนเล่น หรือเปิดประหยัดแรมในหน้าเกม › ขั้นสูง (ใช้พื้นที่เก็บข้อมูล) เพื่อลดภาระหน่วยความจำ
+The game stopped making progress and the watchdog (DM_WATCH_STALL) ended it.	เกมหยุดคืบหน้าและ watchdog (DM_WATCH_STALL) จบมัน
+The game froze and stopped making progress, so it was closed. Try starting the game again, or try another GPU driver in Settings › GPU driver if it freezes repeatedly in the same spot.	เกมค้างและไม่คืบหน้า จึงถูกปิด ลองเริ่มเกมใหม่ หรือลองไดรเวอร์ GPU อื่นใน การตั้งค่า › ไดรเวอร์ GPU ถ้าค้างจุดเดิมซ้ำๆ
+The run's time limit or watchdog (SIGALRM) ended it.	ขีดจำกัดเวลาการรันหรือ watchdog (SIGALRM) จบมัน
+The game was closed by a watchdog timer after it stopped responding. Start the game again, or tap Share log if the problem persists.	เกมถูกตัวจับเวลา watchdog ปิดหลังหยุดตอบสนอง เริ่มเกมใหม่ หรือแตะ แชร์ log ถ้ายังมีปัญหา
+The game did not finish its own exit in time and was ended at once.	เกมปิดตัวเองไม่เสร็จในเวลาและถูกจบทันที
+The game took too long to complete its exit and was closed immediately. No action is usually required, but if this occurs often you can tap Share log.	เกมใช้เวลาออกนานเกินไปและถูกปิดทันที ปกติไม่ต้องทำอะไร แต่ถ้าเกิดบ่อย แตะ แชร์ log ได้
+The game's own code stopped itself (nn::diag abort): something it needed did not behave as on the console.	โค้ดของเกมเองหยุดตัวเอง (nn::diag abort): บางอย่างที่ต้องใช้ไม่ทำงานเหมือนบนคอนโซล
+The game encountered an internal error and stopped itself. Try launching the game again, or go to the game's page › Build › Prepare again to re-prepare the pack.	เกมเจอข้อผิดพลาดภายในและหยุดตัวเอง ลองเปิดเกมอีกครั้ง หรือไปหน้าเกม › บิลด์ › เตรียมใหม่ เพื่อเตรียมแพ็กใหม่
+The game files are missing or unreadable: check the game folder or .nup in the launcher.	ไฟล์เกมขาดหายหรืออ่านไม่ได้: ตรวจโฟลเดอร์เกมหรือ .nup ในตัวเรียกใช้
+The game files could not be found or read. Check that your dump folder or .nup file still exists and has not been moved, or check the game's page › Files › Folders.	หาหรืออ่านไฟล์เกมไม่ได้ ตรวจว่าโฟลเดอร์ดัมพ์หรือไฟล์ .nup ยังอยู่และไม่ได้ถูกย้าย หรือตรวจหน้าเกม › ไฟล์ › โฟลเดอร์
+A file the pack should have is missing: prepare the pack again.	ไฟล์ที่แพ็กควรมีขาดหาย: เตรียมแพ็กใหม่
+A file needed by the game pack is missing. Go to the game's page › Build › Prepare again to recreate the missing pack files.	ไฟล์ที่แพ็กเกมต้องใช้ขาดหาย ไปที่หน้าเกม › บิลด์ › เตรียมใหม่ เพื่อสร้างไฟล์แพ็กที่หายใหม่
+Another library on this phone uses the thread slot the host needs, so the host cannot run here.	ไลบรารีอื่นบนโทรศัพท์นี้ใช้ช่องเธรดที่โฮสต์ต้องใช้ โฮสต์จึงรันที่นี่ไม่ได้
+Another background app or library on your phone is conflicting with system resources the game needs. Restart your phone and launch the game again.	แอปหรือไลบรารีเบื้องหลังอื่นบนโทรศัพท์ชนกับทรัพยากรระบบที่เกมต้องใช้ รีสตาร์ตโทรศัพท์แล้วเปิดเกมอีกครั้ง
+The game's code lacks a symbol the host needs: the pack does not fit this host.	โค้ดของเกมขาดสัญลักษณ์ที่โฮสต์ต้องใช้: แพ็กไม่เข้ากับโฮสต์นี้
+The prepared game pack does not match this version of the app. Go to the game's page › Build › Prepare again to update the pack.	แพ็กเกมที่เตรียมไว้ไม่ตรงกับแอปเวอร์ชันนี้ ไปที่หน้าเกม › บิลด์ › เตรียมใหม่ เพื่ออัปเดตแพ็ก
+The game's memory block could not be reserved at its address.	จองบล็อกหน่วยความจำของเกมที่ที่อยู่ของมันไม่ได้
+The app could not reserve the memory address space required for the game. Close other apps, restart your phone, and launch the game again.	แอปจองพื้นที่ที่อยู่หน่วยความจำที่เกมต้องใช้ไม่ได้ ปิดแอปอื่น รีสตาร์ตโทรศัพท์ แล้วเปิดเกมอีกครั้ง
+The save folder has an unfinished swap the host refuses to touch; move the marker away to use the save.	โฟลเดอร์เซฟมีการสลับค้างซึ่งโฮสต์ไม่ยอมแตะ ย้ายไฟล์ทำเครื่องหมายออกเพื่อใช้เซฟ
+The save folder contains an interrupted save file update. Go to the game's page › Saves › Restore saves to restore a backup, or check the folder in the game's page › Files › Folders.	โฟลเดอร์เซฟมีการอัปเดตไฟล์เซฟที่ถูกขัดจังหวะ ไปที่หน้าเกม › เซฟ › กู้คืนเซฟ เพื่อกู้ข้อมูลสำรอง หรือตรวจโฟลเดอร์ในหน้าเกม › ไฟล์ › โฟลเดอร์
+The game called a feature that this app does not support yet. Check Settings › Updates for a newer release, or tap Share log to report the issue.	เกมเรียกความสามารถที่แอปยังไม่รองรับ ดู การตั้งค่า › การอัปเดต หารุ่นใหม่กว่า หรือแตะ แชร์ log เพื่อรายงานปัญหา
+The game crashed while another thread held the log, so only the crash address was written.	เกมแครชขณะเธรดอื่นถือ log อยู่ จึงเขียนได้แค่ที่อยู่ที่แครช
+The game crashed while busy with background tasks. Launch the game again, or tap Share log if it crashes repeatedly at the same spot.	เกมแครชขณะยุ่งกับงานเบื้องหลัง เปิดเกมอีกครั้ง หรือแตะ แชร์ log ถ้าแครชซ้ำที่จุดเดิม
+The game crashed reading or writing memory it should not (SIGSEGV).	เกมแครชจากการอ่านหรือเขียนหน่วยความจำที่ไม่ควร (SIGSEGV)
+The game tried to access an invalid memory location and crashed. Try starting the game again, try another GPU driver in Settings › GPU driver, or go to the game's page › Build › Prepare again.	เกมพยายามเข้าถึงตำแหน่งหน่วยความจำที่ไม่ถูกต้องและแครช ลองเริ่มเกมใหม่ ลองไดรเวอร์ GPU อื่นใน การตั้งค่า › ไดรเวอร์ GPU หรือไปหน้าเกม › บิลด์ › เตรียมใหม่
+The game crashed on a bad memory access (SIGBUS).	เกมแครชจากการเข้าถึงหน่วยความจำที่ผิด (SIGBUS)
+The game crashed because storage or memory could not be read properly. Make sure your phone has free space in Settings › Storage, or verify your storage if using an SD card.	เกมแครชเพราะอ่านพื้นที่เก็บข้อมูลหรือหน่วยความจำไม่ถูกต้อง ตรวจว่าโทรศัพท์มีพื้นที่ว่างใน การตั้งค่า › พื้นที่เก็บข้อมูล หรือตรวจพื้นที่เก็บข้อมูลถ้าใช้ SD card
+The game crashed on an instruction this CPU does not run (SIGILL).	เกมแครชจากคำสั่งที่ CPU นี้ไม่รัน (SIGILL)
+The game executed an instruction that your phone processor does not support. Go to the game's page › Build › Prepare again to make sure the code was prepared properly for your device.	เกมรันคำสั่งที่โปรเซสเซอร์โทรศัพท์ของคุณไม่รองรับ ไปที่หน้าเกม › บิลด์ › เตรียมใหม่ เพื่อให้แน่ใจว่าโค้ดเตรียมมาถูกต้องสำหรับเครื่องของคุณ
+The game crashed on a trap instruction (SIGTRAP).	เกมแครชจากคำสั่ง trap (SIGTRAP)
+The game triggered an internal error check and stopped. Try launching the game again, or tap Share log if it continues to crash in the same place.	เกมเจอการตรวจข้อผิดพลาดภายในและหยุด ลองเปิดเกมอีกครั้ง หรือแตะ แชร์ log ถ้ายังแครชที่เดิม
+The process aborted (SIGABRT): the lines just before the crash say who called abort.	โปรเซสยกเลิกตัวเอง (SIGABRT): บรรทัดก่อนแครชบอกว่าใครเรียก abort
+The game or the app encountered an unrecoverable error and shut down. Restart the game, or tap Share log so the cause can be checked.	เกมหรือแอปเจอข้อผิดพลาดที่แก้ไม่ได้และปิดตัว รีสตาร์ตเกม หรือแตะ แชร์ log เพื่อให้ตรวจสาเหตุ
+An unexpected error occurred in the launcher itself. Restart the app, check Settings › Updates for an update, or tap Share log.	เกิดข้อผิดพลาดที่ไม่คาดคิดในตัวเรียกใช้ รีสตาร์ตแอป ดู การตั้งค่า › การอัปเดต หาอัปเดต หรือแตะ แชร์ log
+Android reports a fatal signal in the game process.	Android รายงานสัญญาณร้ายแรงในโปรเซสของเกม
+Android shut down the game process due to a critical crash. Restart your phone and launch the game again, or tap Share log if it persists.	Android ปิดโปรเซสของเกมเพราะแครชร้ายแรง รีสตาร์ตโทรศัพท์แล้วเปิดเกมอีกครั้ง หรือแตะ แชร์ log ถ้ายังเกิด
+The pack has no usable shader library for this app, so nothing is drawn: update the shaders in the app.	แพ็กไม่มีไลบรารีเชเดอร์ที่ใช้ได้กับแอปนี้ จึงไม่วาดอะไร: อัปเดตเชเดอร์ในแอป
+The game pack has no compatible graphics shaders for this app version. Tap Update shaders on the game card, or go to the game's page › Build › Prepare again to build them.	แพ็กเกมไม่มีเชเดอร์กราฟิกที่เข้ากับแอปเวอร์ชันนี้ แตะ อัปเดตเชเดอร์ บนการ์ดเกม หรือไปหน้าเกม › บิลด์ › เตรียมใหม่ เพื่อสร้าง
+The pack's shaders are from before versioned updates and may draw wrong: update the shaders once in the app.	เชเดอร์ของแพ็กมาจากก่อนการอัปเดตแบบมีเวอร์ชันและอาจวาดผิด: อัปเดตเชเดอร์ครั้งหนึ่งในแอป
+The game pack has older graphics shaders that may cause visual errors. Tap the Shaders need one update chip on the game card or go to the game's page › Build › Prepare again to update them.	แพ็กเกมมีเชเดอร์กราฟิกเก่าที่อาจทำให้ภาพผิด แตะชิป เชเดอร์ต้องอัปเดตหนึ่งครั้ง บนการ์ดเกม หรือไปหน้าเกม › บิลด์ › เตรียมใหม่ เพื่ออัปเดต
+The pack's code was not finished: use Prepare again on the game.	โค้ดของแพ็กยังไม่เสร็จ: ใช้ เตรียมใหม่ กับเกม
+Preparing the game was interrupted before code processing completed. Go to the game's page › Build › Prepare again to finish preparing the game.	การเตรียมเกมถูกขัดจังหวะก่อนประมวลผลโค้ดเสร็จ ไปที่หน้าเกม › บิลด์ › เตรียมใหม่ เพื่อเตรียมให้เสร็จ
+A DLC folder of the dump could not be linked for the game.	ลิงก์โฟลเดอร์ DLC ของดัมพ์ให้เกมไม่ได้
+An add-on content folder could not be linked to the game. Check your game dump dlc folder in the game's page › Files › Folders, or go to the game's page › Build › Prepare again.	ลิงก์โฟลเดอร์เนื้อหาเสริมกับเกมไม่ได้ ตรวจโฟลเดอร์ dlc ของดัมพ์เกมในหน้าเกม › ไฟล์ › โฟลเดอร์ หรือไปหน้าเกม › บิลด์ › เตรียมใหม่
+env.txt exists but the app cannot read it, so the run had no switches: chmod 666 it.	มี env.txt แต่แอปอ่านไม่ได้ การรันจึงไม่มีสวิตช์: chmod 666 ให้มัน
+The diagnostic file env.txt exists but the app does not have permission to read it. Adjust its file permissions or delete env.txt to run with normal settings.	มีไฟล์วินิจฉัย env.txt แต่แอปไม่มีสิทธิ์อ่าน ปรับสิทธิ์ไฟล์หรือลบ env.txt เพื่อรันด้วยการตั้งค่าปกติ
+Some environment lines set the game's paths and were not taken.	บรรทัดสภาพแวดล้อมบางบรรทัดตั้งเส้นทางของเกมและไม่ถูกใช้
+Custom settings attempted to override protected app paths and were ignored. Remove any path settings from env.txt or the game's page › Advanced › Extra environment.	การตั้งค่าเองพยายามแก้เส้นทางของแอปที่ป้องกันไว้และถูกเมิน ลบการตั้งค่าเส้นทางออกจาก env.txt หรือหน้าเกม › ขั้นสูง › ตัวแปรสภาพแวดล้อมเพิ่มเติม
+The phone was hot and slowed its CPU or GPU down; frame rate drops follow.	โทรศัพท์ร้อนและลดความเร็ว CPU หรือ GPU เฟรมเรตจึงตก
+Your phone became too warm and slowed down the processor to protect itself. Let the phone cool down before playing, or lower Frame rate cap and Resolution in the game's page › Graphics.	โทรศัพท์ของคุณอุ่นเกินไปและลดความเร็วโปรเซสเซอร์เพื่อป้องกันตัว ให้โทรศัพท์เย็นลงก่อนเล่น หรือลดเพดานเฟรมเรตและความละเอียดในหน้าเกม › กราฟิก
+Prepare paused because the phone reported it was too hot.	การเตรียมพักเพราะโทรศัพท์แจ้งว่าร้อนเกินไป
+Game preparation paused because your phone reported high temperature. Let the phone cool down in a cool environment; preparation will resume automatically.	การเตรียมเกมพักเพราะโทรศัพท์แจ้งอุณหภูมิสูง ให้โทรศัพท์เย็นลงในที่เย็น การเตรียมจะทำต่อเองอัตโนมัติ
+The game's own threads held a frame for 200 ms or more while the GPU was idle and nothing was loading.	เธรดของเกมเองค้างเฟรมไว้ 200 ms ขึ้นไปขณะ GPU ว่างและไม่มีอะไรโหลด
+The game's own work fell behind, not the graphics. Under a frame rate limit this is often a game catching up on late frames until the frame rate collapses; pick Game owned or a lower limit in the game's page › Graphics › Frame rate cap, and send the log.	งานของเกมเองตามไม่ทัน ไม่ใช่กราฟิก ภายใต้ขีดจำกัดเฟรมเรต มักเป็นเกมที่ไล่ตามเฟรมที่ช้าจนเฟรมเรตพัง เลือก เป็นเจ้าของเกม หรือขีดจำกัดต่ำกว่าในหน้าเกม › กราฟิก › เพดานเฟรมเรต แล้วส่ง log
+The pack's shaders are an older version; the app's shader update makes the current one.	เชเดอร์ของแพ็กเป็นเวอร์ชันเก่ากว่า การอัปเดตเชเดอร์ของแอปจะสร้างเวอร์ชันปัจจุบัน
+The game is using older graphics shaders while an update is available. Tap Update shaders on the game card to update them in the background.	เกมใช้เชเดอร์กราฟิกเก่าขณะมีอัปเดต แตะ อัปเดตเชเดอร์ บนการ์ดเกมเพื่ออัปเดตในเบื้องหลัง
+The game sees no DLC; if you own some, check the dump's dlc folder.	เกมไม่เห็น DLC ถ้าคุณมี ตรวจโฟลเดอร์ dlc ของดัมพ์
+The game did not detect any add-on content. If you own DLC for this game, make sure its files are in the dump dlc folder and go to the game's page › Build › Prepare again.	เกมไม่ตรวจพบเนื้อหาเสริม ถ้าคุณมี DLC ของเกมนี้ ตรวจว่าไฟล์อยู่ในโฟลเดอร์ dlc ของดัมพ์แล้วไปหน้าเกม › บิลด์ › เตรียมใหม่
+The game ended by itself (a normal exit).	เกมจบเอง (ออกปกติ)
+The game exited normally as requested. No action is needed.	เกมออกตามที่ขอตามปกติ ไม่ต้องทำอะไร
+# Switch 2 texts made in English in its code (game card, shader check, Advanced, Settings choices)
+Checking shaders	กำลังตรวจเชเดอร์
+Waiting to check shaders	กำลังรอตรวจเชเดอร์
+Shaders up to date	เชเดอร์เป็นปัจจุบัน
