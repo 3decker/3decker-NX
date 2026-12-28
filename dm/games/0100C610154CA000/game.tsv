@@ -1,0 +1,43 @@
+# Shadowrun: Hong Kong - Extended Edition 1.3.0, Unity 2020.3.25f1 IL2CPP, Nintendo SDK 13.3.2.
+# Format: see dm/games/README.md
+# 3DECKER-NX: profile of seedds/nxnative d144e89d (seedds, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+
+# ---- Identity ----
+title_id	0100C610154CA000
+program_id	0100C610154CA000
+
+# ---- App ----
+name	Shadowrun: Hong Kong - Extended Edition
+ipa	ShadowrunHongKongExtendedEdition.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v196608	1.3.0	main=0165b41b30590e779acbffa0164c58db	subsdk0=a8cb97803f7f442a3b6cce1c7cd4ee4a	sdk=357efc198e728cb5d55265aff304f03c
+package	v196608
+shader_versions	v196608
+
+# ---- Files ----
+# subsdk0 supplies NintendoSDK_movie.
+modules	main subsdk0 sdk
+romfs_marker	Data/resources.assets
+zip_store	.assetbundle:.assets:.bundle:.dat:.json:.ress
+
+# ---- Memory ----
+# main.npdm declares 16 MB of system resource. The title allocates address regions in nnMain.
+# 3DECKER-NX: 1 GiB more than nxnative's: this app's SDK rules leave regions of 1 GB and more aligned to 1 GB, which cost Neon White its last one
+mem_reserve	0x180000000
+mem_alias	0x158000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x1000000
+# Keep room for Unity's own regions in the 4.375 GiB alias region, as measured by the heap and region checks.
+stdalloc_cap	0x40000000
+
+# ---- Shader split ----
+shader_groups	/Data/=data
+shader_note	Shadowrun: Hong Kong - Extended Edition shaders
+
+# ---- Graphics ----
+# The game sets near=0 at boot. Use the same depth mode for prebuilt pipelines.
+depth_mode	zero
+# 3DECKER-NX: fps_target left out: nxnative's rule for Unity's frame limit (unity_fps.py) is not in this app

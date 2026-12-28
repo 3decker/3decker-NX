@@ -1,0 +1,36 @@
+# Game profile of Harvest Moon - The Winds of Anthos (Switch).
+# The opening route used an experimental rewriter for the terminal IL2CPP dispatch.
+# 3DECKER-NX: profile of davdxpx/peanuts-kits a3b333b6 (Filip722, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	0100EAB0183F4000
+program_id	0100EAB0183F4000
+
+# ---- App ----
+name	Harvest Moon - The Winds of Anthos
+ipa	0100eab0183f4000.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v458752	1.4.3	main=a753e6cfc9a3a3d9b4fe564fb52e1fb2	subsdk0=c781dd63daf0ddcdb9975da50a198f93	sdk=2aef2cffb104ee7c9e212fd2f4c731e9
+package	v458752
+shader_versions	v458752
+
+# ---- Files ----
+# every module main imports from
+modules	main subsdk0 sdk
+romfs_marker	Data/StreamingAssets/AssetBundle/Switch/movie
+zip_store	.assets:.dat:.png:.ress
+
+# ---- Memory ----
+# the NPDM declares 16 MB of system resource (virtual address memory) and main sets a heap: a 5 GB block with a large alias region; the heap check sizes the heap region from the heap the game asks for
+mem_reserve	0x200000000
+mem_alias	0x1d8000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# the NPDM declares 16 MB of system resource
+sys_resource	0x1000000
+
+# ---- Shader split ----
+shader_groups	/Data/=data
+shader_note	Harvest Moon - The Winds of Anthos shaders

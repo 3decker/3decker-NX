@@ -1,0 +1,61 @@
+# STAR WARS: Battlefront Classic Collection (Aspyr; the two games on Pandemic's Zero engine, SDK 16.2.0), update v262144 = 1.0.4.
+# Both games were played with this profile on an AYN Thor, in a build of the app that had it inside (README.md). "measured" below means read from the dump.
+# "guess" is not measured, but the game runs with it.
+# Measured: it renders with Vulkan, not NVN. main is small: the games are the RomFS modules nro/Battlefront1.nro and nro/Battlefront2.nro, with
+# nro/SDL.nro, which main loads with nn::ro. main and the two games import the same 114 vk* functions each and nothing of NVN. On the Switch subsdk1 (the
+# Vulkan loader) supplies them; on Android the host has an answer for each of the 114. The pack step finds the three modules by itself; no row names them.
+# The shaders are plain SPIR-V: 2,464 in data1/_lvl_switch/core.lvl and 1,469 in data2/_lvl_switch/core.lvl
+# 3DECKER-NX: profile of davdxpx/peanuts-kits 3147c02f (Dooode, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	010040701B948000
+program_id	010040701B948000
+
+# ---- App ----
+name	STAR WARS™: Battlefront Classic Collection
+ipa	010040701b948000.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+# measured: the build IDs of the update's main and sdk, the two modules the host loads
+build	v262144	1.0.4	main=b4aa53d6b0d7b359e361485466f36454	sdk=3053b22935e32ddf15ef81997603e5c2
+package	v262144
+shader_versions	v262144
+
+# ---- Graphics ----
+# On Android the game's Vulkan calls go to the phone's own loader and driver (engine/gfx/vk_android/vka_guest.c), and its SPIR-V is the driver's
+# input as it is, as for Hades. guest_vulkan <main build>: the launcher and pack_android.py allow that path for this build only. measured: the build ID
+guest_vulkan	b4aa53d6b0d7b359e361485466f36454
+# the newest default gates of app 0.2.3. They are settings of the NVN replay, which this game does not use, so the number changes nothing in play
+baseline	3
+
+# ---- Frame rate ----
+# Why this one row is here: without a frame limit the host does not hold a guest Vulkan game at all. Its present goes to the phone's screen as it is, so
+# the game would run at the screen's rate, 120 on the AYN Thor, where the Switch's screen never shows more than 60. The limit only makes a present
+# wait. It never makes the game faster, and it does nothing while the game holds a lower rate itself.
+# On the AYN Thor Battlefront I holds 60 with it, Battlefront II stays at or below it. Whether the game's speed follows the frame rate was not measured. So there is no fps_limit_max
+# (no 90 or 120 in the settings), no present_interval and no engine row
+fps_limit	60
+
+# ---- Files ----
+# measured: main takes nothing from subsdk0 (OpenGL) or subsdk1 (Vulkan) that the host does not supply, so they are not loaded
+modules	main sdk
+# measured: this file is in the update's RomFS
+romfs_marker	data1/_lvl_common/side/all.lvl
+# the big files that hold packed data already: the archive stores them as they are
+zip_store	.bnk:.lvl:.mvs:.nro
+
+# ---- Memory ----
+# measured: the NPDM declares 0 MB of system resource, and main imports nn::os::SetMemoryHeapSize: the game sets a heap
+sys_resource	0x0
+# measured: the NPDM declares a 39-bit address space, the Switch's 64 GB alias region, which is reserved without commit
+address_space	39
+# guess: main asks for a heap of at most the application pool less 64 MB, so the 4 GB layout with a 3,328 MB heap region should hold it
+mem_reserve	0x100000000
+# guess: the usual 256 MB
+mem_alias	0x10000000
+# mem_stack (0x10000000) and app_pool (0xCD500000) are left out: the defaults, which are guesses for this game too
+
+# ---- Shader split ----
+shader_note	STAR WARS: Battlefront Classic Collection has no NVN shaders (its SPIR-V shaders go through the Vulkan layer)
+shader_groups	/=romfs

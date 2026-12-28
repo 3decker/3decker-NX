@@ -1,0 +1,35 @@
+# The Wolf Among Us Remastered 1.0.1 on Switch. Telltale Tool, Nintendo SDK 22.2.5, NVN.
+# 3DECKER-NX: profile of seedds/nxnative 05bdd9ef (seedds, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+
+title_id	0100E000276F6000
+program_id	0100E000276F6000
+name	The Wolf Among Us Remastered
+ipa	TheWolfAmongUsRemastered.ipa
+app_category	public.app-category.games
+
+build	v65536	1.0.1	main=dae3a216f17bbbd0c8a8f4610745ad03	subsdk0=bd9af3397f38608dba3f01510fd206e8	sdk=b33804825108340e4cad9d080a636a3f
+package	v65536
+shader_versions	v65536
+
+modules	main subsdk0 sdk
+romfs_marker	Fables_nx_ReBase_ar_txmesh.ttarch2
+zip_store	.mp4:.ttarch2
+
+# The NPDM declares no system resource.
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x0
+
+# The game selects near = 0 during NVN device setup.
+depth_mode	zero
+
+shader_groups	/Media/=media
+shader_note	The Wolf Among Us Remastered shaders
+
+# 3DECKER-NX: the release without the update, from davdxpx/peanuts-kits#472 (alexispiron and Shimirus), who played it on a phone
+build	v0	1.0.0	main=db4bdcde753000a91639f5c2fc36cf75	subsdk0=bd9af3397f38608dba3f01510fd206e8	sdk=b33804825108340e4cad9d080a636a3f
+
+# 3DECKER-NX: the modules take 70 MiB, more than the default 64: the game stopped at its start on a phone (the same kit)
+mem_used	0x4a00000

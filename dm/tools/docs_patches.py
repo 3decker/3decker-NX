@@ -137,6 +137,10 @@ HOST_BINDING = [
      'checked': 'main 9f221e1afa65ba54 (1.1.0), where the row was found',
      'why': "the game's own frame governor, rewritten since Link's Awakening (no least and most bytes): the game manager is a static object the frame task's code names, which a function fingerprint could find",
      'blocked': 'one build on hand'}),
+    ('fps_lock', 'MT Framework render frame-rate target', '', {'what': "MT Framework's frame-rate target behind a fixed global of main (Resident Evil Revelations 1.0.2)", 'now': 'build', 'goal': 'engine', 'purpose': 'frame rate',
+     'checked': 'by its author, GJR787878 of peanuts-kits: main 99e56e5136a1316b keeps the pacing target at +0x4c and the time base at +0x48; not run here',
+     'why': "the engine's frame object behind a global of main, at offsets of this build",
+     'blocked': 'one build on hand; the FrameWork update could be found by function fingerprint in every MT Framework game'}),
     ('fps_lock', 'Persona 5 Royal', '', {'what': "Persona 5 Royal's present interval at the end of a fixed pointer chain", 'now': 'build', 'goal': 'game', 'purpose': 'frame rate',
      'checked': 'main d4b150b29a931cd3 (1.0.2): the chain is that of a community cheat for this build, its first pointer lies in bss; the code that makes the chain was not found',
      'why': "the game's own display object behind a global of main, at offsets of this build",
@@ -258,6 +262,10 @@ SWITCH_BINDING = [
      'why': "Adreno rounds a halfway 8-bit UNORM conversion up where the Switch rounds it to even (Sonic Frontiers' G-buffer flags byte): for every game once checked on their shaders", 'checked': 'its author, Sonic Frontiers on an AYN Thor with Turnip; not run here; test_unorm_tie'}),
     ('net_local_sockets', '', {'what': 'sockets of the game to itself while the network is off (net_local.c)', 'now': 'game', 'goal': 'host', 'purpose': 'runtime',   # 3DECKER-NX, after nxnative c29bd1516c (MIT)
      'why': "World War Z's campaign joins a server inside the game; a console makes such sockets with no network, so it could be every game's once a phone run has shown it", 'checked': 'not yet on a phone; test_net_local'}),
+    ('audio_follow', 'off', {'what': "the audio follower leaves the game's sound at its own speed (peanuts_audiosync.c)", 'now': 'game', 'goal': 'host', 'purpose': 'runtime',   # PEANUTS
+     'why': "whether a game keeps its own time at any frame rate is in its code, not its frames: a host that measured the game's own clock could tell"}),
+    ('movie_video_outputs', '', {'what': "the output slots of a video decoder (hle_movie.c)", 'now': 'game', 'goal': 'host', 'purpose': 'runtime',   # PEANUTS
+     'why': 'the console gives a player as many slots as the stream needs; the host gives every game 16, which other players depend on'}),
     ('ldn_device_disabled', '', {'what': "nn::ldn::Initialize with no local wireless answers a console's device-disabled result, not the generic failure (hle_offline.c)", 'now': 'game', 'goal': 'host', 'purpose': 'runtime',   # 3DECKER-NX
      'why': "Luigi's Mansion 2 HD aborts with the generic failure; the result is a console's own and could be every game's once a phone run has shown it", 'checked': 'not yet on a phone; test_ldn_off'}),
     ('net_ipv4_literal', '', {'what': 'a host lookup of an IPv4 address in digits answers offline (net_ipv4.h)', 'now': 'game', 'goal': 'host', 'purpose': 'runtime',   # 3DECKER-NX, after nxnative 1bb632da9 (MIT)
@@ -369,6 +377,12 @@ OPTION_LEDGER = [   # (title ID, row, entry)
     ('010093C01F256000', 'DM_VK_TU_NO_LRZ_FC', {'class': 'repair', 'what': "TU_DEBUG=nolrzfc, recommended with Turnip: the driver clears its low-resolution depth without the fast clear",
      'why': "the first mission stopped the game on Turnip (its author's run)",
      'retire': 'Turnip: its fast clear of the low-resolution depth right for this game'}),
+    ('01001CC00FA1A000', 'DM_VK_TU_NO_LRZ_FC', {'class': 'repair', 'what': "TU_DEBUG=nolrzfc, recommended with Turnip on the Adreno 650: the driver clears its low-resolution depth without the fast clear",
+     'why': "the song Ageage Again lost blocks of its scene until it was black (its author's run, igawa6/peanuts-native #3343)",
+     'retire': 'Turnip: its fast clear of the low-resolution depth right for this game on that GPU'}),
+    ('01001CC00FA1A000', 'DM_VK_TU_FLUSHALL', {'class': 'repair', 'what': "TU_DEBUG=flushall for Turnip: its caches flushed after every draw (GameActivity.settingsEnv; vka_dev.c logs it)",
+     'why': "recommended with Turnip on the Adreno 650 only: its author's phone ended 13 of 210 songs in a GPU hang without it and none of 115 with it (igawa6/peanuts-native #3343); not run here",
+     'retire': "the recommend row goes once a driver build plays as many songs on that GPU without a hang"}),
     ('0100956016464000', 'pso_async=off', {'class': 'choice', 'what': 'Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame',
      'why': _PSO_ASYNC + ': the menu background stayed wrong after a cold start (its author\'s run); the player may still turn them on'}),
     ('0100A00026D70000', 'pso_async=off', {'class': 'choice', 'what': 'Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame',

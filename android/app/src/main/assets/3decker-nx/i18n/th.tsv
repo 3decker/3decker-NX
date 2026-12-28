@@ -6564,6 +6564,10 @@ Shared textures fix	แก้เท็กซ์เจอร์ที่แชร
 Reads a texture that shares its memory with a longer one from the same image, so blank textures get their picture. Restart the game to apply.	อ่านเท็กซ์เจอร์ที่ใช้หน่วยความจำร่วมกับอันที่ยาวกว่าจากภาพเดียวกัน เท็กซ์เจอร์ว่างจึงได้ภาพ รีสตาร์ตเกมเพื่อให้มีผล
 Mission start fix	แก้การเริ่มภารกิจ
 Clears the GPU's low-resolution depth buffer in full, so the first mission does not stop the game. Turnip only. Restart the game to apply.	ล้างบัฟเฟอร์ความลึกความละเอียดต่ำของ GPU ทั้งหมด ภารกิจแรกจึงไม่หยุดเกม Turnip เท่านั้น รีสตาร์ตเกมเพื่อให้มีผล
+Missing blocks fix	แก้บล็อกที่หายไป
+Keeps parts of the stage and the singers from turning black in some songs. Turnip only. Restart the game to apply.	ป้องกันไม่ให้บางส่วนของเวทีและนักร้องกลายเป็นสีดำในบางเพลง Turnip เท่านั้น รีสตาร์ตเกมเพื่อให้มีผล
+GPU hang fix	แก้ GPU ค้าง
+Keeps the game from stopping with a GPU hang in some songs. Costs some speed. Turnip only. Restart the game to apply.	ป้องกันไม่ให้เกมหยุดเพราะ GPU ค้างในบางเพลง ทำให้ช้าลงเล็กน้อย Turnip เท่านั้น รีสตาร์ตเกมเพื่อให้มีผล
 Prepare the graphics calmly	เตรียมกราฟิกอย่างใจเย็น
 Makes at most two graphics programs at once at the start, so the game does not run out of Android's memory maps and close. The start takes longer. Untested. Restart the game to apply	สร้างโปรแกรมกราฟิกครั้งละไม่เกินสองอันตอนเริ่ม เกมจึงไม่ใช้การแมปหน่วยความจำของ Android หมดแล้วปิด การเริ่มใช้เวลานานขึ้น ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
 One of the game's prepared files is incomplete or damaged.	ไฟล์ที่เตรียมไว้ไฟล์หนึ่งของเกมไม่ครบหรือเสียหาย

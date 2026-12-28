@@ -6564,6 +6564,10 @@ Shared textures fix	Correctif des textures partagées
 Reads a texture that shares its memory with a longer one from the same image, so blank textures get their picture. Restart the game to apply.	Lit une texture qui partage sa mémoire avec une plus longue de la même image, pour que les textures vides retrouvent leur image. Redémarrez le jeu pour l'appliquer.
 Mission start fix	Correctif du démarrage de mission
 Clears the GPU's low-resolution depth buffer in full, so the first mission does not stop the game. Turnip only. Restart the game to apply.	Efface entièrement le tampon de profondeur basse résolution du GPU, pour que la première mission n'arrête pas le jeu. Turnip uniquement. Redémarrez le jeu pour l'appliquer.
+Missing blocks fix	Correctif des blocs manquants
+Keeps parts of the stage and the singers from turning black in some songs. Turnip only. Restart the game to apply.	Empêche des parties de la scène et les chanteurs de devenir noirs dans certaines chansons. Turnip uniquement. Redémarrez le jeu pour l'appliquer.
+GPU hang fix	Correctif du blocage du GPU
+Keeps the game from stopping with a GPU hang in some songs. Costs some speed. Turnip only. Restart the game to apply.	Empêche le jeu de s'arrêter à cause d'un blocage du GPU dans certaines chansons. Coûte un peu de vitesse. Turnip uniquement. Redémarrez le jeu pour l'appliquer.
 Prepare the graphics calmly	Préparer les graphismes calmement
 Makes at most two graphics programs at once at the start, so the game does not run out of Android's memory maps and close. The start takes longer. Untested. Restart the game to apply	Crée au plus deux programmes graphiques à la fois au démarrage, pour que le jeu n'épuise pas les mappages mémoire d'Android et ne se ferme pas. Le démarrage prend plus de temps. Non testé. Redémarrez le jeu pour l'appliquer
 One of the game's prepared files is incomplete or damaged.	L'un des fichiers préparés du jeu est incomplet ou endommagé.

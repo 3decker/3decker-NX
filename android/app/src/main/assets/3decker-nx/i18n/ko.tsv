@@ -6564,6 +6564,10 @@ Shared textures fix	공유 텍스처 수정
 Reads a texture that shares its memory with a longer one from the same image, so blank textures get their picture. Restart the game to apply.	같은 이미지의 더 긴 텍스처와 메모리를 공유하는 텍스처를 읽어, 빈 텍스처에 그림이 나오게 해요. 게임을 다시 시작하면 적용돼요.
 Mission start fix	미션 시작 수정
 Clears the GPU's low-resolution depth buffer in full, so the first mission does not stop the game. Turnip only. Restart the game to apply.	GPU의 저해상도 깊이 버퍼를 전부 지워 첫 미션이 게임을 멈추지 않게 해요. Turnip 전용. 게임을 다시 시작하면 적용돼요.
+Missing blocks fix	빠진 블록 수정
+Keeps parts of the stage and the singers from turning black in some songs. Turnip only. Restart the game to apply.	일부 곡에서 무대 일부와 가수가 검게 변하지 않게 해요. Turnip 전용. 게임을 다시 시작하면 적용돼요.
+GPU hang fix	GPU 멈춤 수정
+Keeps the game from stopping with a GPU hang in some songs. Costs some speed. Turnip only. Restart the game to apply.	일부 곡에서 GPU가 멈춰 게임이 종료되지 않게 해요. 속도가 조금 느려져요. Turnip 전용. 게임을 다시 시작하면 적용돼요.
 Prepare the graphics calmly	그래픽 천천히 준비
 Makes at most two graphics programs at once at the start, so the game does not run out of Android's memory maps and close. The start takes longer. Untested. Restart the game to apply	시작할 때 그래픽 프로그램을 한 번에 최대 두 개만 만들어, 게임이 Android 메모리 맵이 부족해 닫히지 않게 해요. 시작이 더 오래 걸려요. 테스트 전. 게임을 다시 시작하면 적용돼요
 One of the game's prepared files is incomplete or damaged.	게임의 준비한 파일 하나가 불완전하거나 손상됐어요.

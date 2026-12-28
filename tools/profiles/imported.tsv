@@ -466,3 +466,53 @@ id	switch	source	authors	sdk	engine	date	reports	ran	en	es	pt	tested	name	set
 01004CC023582000	1	kits#445	marcinsz89	21.4.7	Unity 6000.0.67f1 IL2CPP, FMOD, NintendoSDK_movie	2026-12-28		AYN Thor Max (Snapdragon 8 Gen 2), Turnip: 8 and a half minutes, 60 fps						
 01004C80299B6000	1	kits#450	burkier	22.2.0	MP2 Games' RPG Maker MZ runtime (QuickJS)	2026-12-28		Galaxy Tab S9 (Snapdragon 8 Gen 2), Turnip: 8 and a half minutes, 60 fps, before the first fight						
 0100E6701DF4E000	1	kits#422	Dooode	21.4.2	its studio's own engine, FMOD	2026-12-28		AYN Thor Max (Snapdragon 8 Gen 2), Turnip: 31 minutes, 30 fps	Offline only.	Solo sin conexión.	Somente sem conexão.			
+0100990011866000	1	nxnative	seedds	9.4.1	Unity 2018.4.22f1 IL2CPP, FMOD, NintendoSDK_movie	2026-12-28		the opening movie, its first lines, and the save opened again, 60 fps; on an iPhone too						
+01009F701688E000	1	nxnative	seedds	18.3.2	Unity 2021.3.42f1 IL2CPP	2026-12-28		the title and the opening scene by the car						
+010079400BEE0000	1	nxnative	seedds	4.4.1	Unity 2017.2.1p3	2026-12-28		the tutorial, 60 fps						
+0100EDB01D368000	1	nxnative	seedds	16.2.6	Unity 2021.3.33f1 IL2CPP	2026-12-28		its first steps in the prologue, 60 fps						
+01008310154C4000	1	nxnative	seedds	13.3.2	Unity 2020.3.25f1 IL2CPP	2026-12-28		the choice of character and the opening dialogue, 60 fps						
+0100C610154CA000	1	nxnative	seedds	13.3.2	Unity 2020.3.25f1 IL2CPP	2026-12-28		the opening film and the dialogue at the dock, 60 fps, and the save opened again						
+0100918018510000	1	nxnative	seedds	17.5.8	Unity 2022.3.22f1 IL2CPP	2026-12-28		the desktop of the first day, 60 fps						
+010076D00E4BA000	1	nxnative	seedds	16.2.6	Unity 2021.3.33f1 IL2CPP, Wwise	2026-12-28		a run alone, up to its defeat screen, 60 fps						
+0100C0E00F0AC000	1	nxnative	seedds	6.4.2	Unity 2018.2.21f1 IL2CPP	2026-12-28		the first mission of Double Dragon, 60 fps; not the other 17 games						
+0100E2F014F46000	1	nxnative	seedds	10.9.0	Koei Tecmo KTGL	2026-12-28	1592	the first chapter's mountain path, 60 fps						
+0100DC601B96E000	1	nxnative	seedds	22.2.10	Unity 6000.3.24f1 IL2CPP	2026-12-28		the first room, 60 fps						
+0100812014172000	1	nxnative	seedds	10.4.1	Unity 2020.1.17f1 IL2CPP	2026-12-28		five minutes, up to the prologue, 60 fps						
+010083A014174000	1	nxnative	seedds	10.4.1	Unity 2020.1.17f1 IL2CPP	2026-12-28		up to the prologue, 60 fps						
+010063F014176000	1	nxnative	seedds	10.4.1	Unity 2020.1.17f1 IL2CPP	2026-12-28		three minutes, up to the prologue, 60 fps						
+0100DF3014170000	1	nxnative	seedds	10.4.1	Unity 2020.1.17f1 IL2CPP	2026-12-28		two and a half minutes, up to the opening dialogue, 60 fps; not the board game						
+010065A014024000	1	nxnative	seedds	10.4.1	Unreal Engine 4.26	2026-12-28	2007	the first alley, 60 fps						
+0100C3C012718000	1	nxnative	seedds	10.4.1	Unreal Engine 4.26	2026-12-28	2490	Callahan Bridge, 60 fps						
+0100CC00102B4000	1	nxnative	seedds	11.4.0	Unreal Engine 4.24, Oodle	2026-12-28	436	a lesson of the tutorial and the Warehouse, 60 fps						
+01000AD01F94A000	1	nxnative	seedds	18.3.2	Unreal Engine 4.27.2, Wwise, Bink 2, Oodle	2026-12-28	2518	the tutorial and the Foundry, 60 fps						
+010029F01BA3E000	1	nxnative	seedds	17.5.3	Unreal Engine 4.25	2026-12-28	3142	the prologue, up to the first room, 60 fps						
+010055700CEA8000	1	nxnative	seedds	9.4.1	Tom Create	2026-12-28		menus, battles and the first scenario; on an iPhone too, 60 fps						
+0100B620139D8000	1	nxnative	seedds	18.3.2	Unity 2022.3.43f1 IL2CPP	2026-12-28		turns on the Classic World board, 60 fps						
+010011600C946000	1	nxnative	seedds	5.3.0	Unreal Engine 4.20, NintendoSDK_movie	2026-12-28		the first road, 60 fps; no combat	If one of the opening films stays black, hold Plus to skip it.	Si una de las películas del comienzo se queda en negro, mantén pulsado Más para saltarla.	Se um dos filmes da abertura ficar preto, segure Mais para pulá-lo.			
+01006B0016AD6000	1	nxnative	seedds	13.3.2	Unity 2020.3.26f1 IL2CPP, CRIWARE	2026-12-28		the button tutorial and one whole song						
+0100E98006F22000	1	nxnative	seedds	7.4.0	Unity 2018.4.0f1 IL2CPP, FMOD	2026-12-28		the first island, 60 fps						
+0100052004384000	1	nxnative	seedds	4.4.0	MonoGame	2026-12-28		seven and a half minutes in Eribu, 60 fps; on an iPhone too						
+0100CBB027BA4000	1	nxnative	seedds	21.4.1	Abare Engine (bgfx), FMOD	2026-12-28	1405	a whole offline round, 60 fps						
+010036B0034E4000	1	nxnative	seedds	9.4.0	NintendoWare Bezel Engine	2026-12-28	2477	the intro and the Party Plaza, 60 fps; no board and no minigame						glslc_outputs=3
+01007F600B134000	1	nxnative	seedds	5.4.0	Ubisoft Anvil, Wwise, Bink	2026-12-28	2295	the opening cave, 60 fps, and the introduction of Liberation						glslc_outputs=2
+01003A30012C0000	1	nxnative	seedds	1.3.1	Traveller's Tales' engine	2026-12-28	2996	the docks of Auburn, 60 fps, and the save opened again						
+0100643002136000	1	kits	GJR787878	1.6.0	Capcom MT Framework	2026-12-28	1276	OPPO Pad 4 Pro (Snapdragon 8 Elite), Turnip: indoor and outdoor play, 60 fps						
+0100EAB0183F4000	1	kits#172	Filip722	?	Unity 2022.1 IL2CPP	2026-12-28	384	AYN Thor (Snapdragon 8 Gen 2), Turnip 27.0.0-R2: ten minutes of farming, 60 fps; with Qualcomm's driver, up to the tutorial						
+01000D500D08A000	1	kits#98	Filip722	?	Unreal Engine 3	2026-12-28		AYN Thor (Snapdragon 8 Gen 2), Turnip 27.0.0-R2: 30 minutes, up to the village and its terraces, 60 fps						
+010054400D2E6000	1	kits#464	marcinsz89	5.5.0	M2's own engine, NintendoSDK_movie	2026-12-28		AYN Thor Max (Snapdragon 8 Gen 2), Turnip: 10 and a half minutes, menus and races, 60 fps						
+0100E000276F6000	1	nxnative	seedds	22.2.5	Telltale Tool, FMOD	2026-12-28		the opening of Episode 1, 60 fps; version 1.0.0 also ran for 26 minutes on an AYN Thor Max (Snapdragon 8 Gen 2) with Turnip, in Peanuts Native						
+010040701B948000	1	kits#460	Dooode	16.2.0	Zero engine, Vulkan	2026-12-28		AYN Thor Max (Snapdragon 8 Gen 2), Turnip 27.0.0-R2: 8 minutes of the first game at 60 fps and 20 of the second, between 41 and 60 fps						
+01001CC00FA1A000	1	peanuts#3343	mnrv-pantheon	8.3.2	SEGA, CRIWARE	2026-12-28	2192	Galaxy S20 FE (Snapdragon 865), Turnip: about 210 songs, near 60 fps; Motorola Signature (Adreno 829)						
+01006CB010840000	1	nxnative	seedds	10.4.1	Unreal Engine 4.24	2026-12-28	1265	the opening cinematic, 60 fps						
+01006A300BA2C000	1	nxnative	seedds	9.3.1	shin::ADV	2026-12-28	2893	the opening, reading Episode 1 and saving, 60 fps						
+0100B2301F4A8000	1	nxnative	seedds	18.3.2	Unreal Engine 5, Wwise	2026-12-28	3792	the opening of Chapter 1, up to the bowling alley door, 60 fps						
+0100751018DBA000	1	nxnative	seedds	14.3.0	Type-Moon, NintendoSDK_movie	2026-12-28		the first lines of the prologue, 60 fps						
+0100011005D92000	1	nxnative	seedds	8.2.1	Telltale Tool, FMOD	2026-12-28		the opening of Episode 1 and City Hall, 60 fps; on an iPad too (title or intro)						
+0100E6300AA3A000	1	nxnative	seedds	8.2.1	Telltale Tool, FMOD	2026-12-28		the opening of Episode 1, up to the casino, 60 fps; on an iPad too (title or intro)						
+010060F00AA70000	1	nxnative	seedds	4.5.0	Telltale Tool, FMOD	2026-12-28	2188	the opening recap and its first choice, 59 fps; no 3D scene						
+01007FC00206E000	1	nxnative	seedds	1.3.1	Traveller's Tales	2026-12-28	1913	the dojo tutorial, 60 fps						
+01009F20086A0000	1	nxnative	seedds	3.5.0	Treasure's own	2026-12-28		the first chapter, 60 fps						
+01006E5019C5A000	1	nxnative	seedds	14.3.0	Unity 2021.3.8f1 IL2CPP, FMOD, NintendoSDK_movie	2026-12-28		the title and the opening Storyteller scene, 60 fps						
+0100FA801DB0A000	1	nxnative	seedds	19.3.13	Unity 6000.0.46f1 IL2CPP, FMOD, NintendoSDK_movie	2026-12-28		the title and the opening dialogue, 60 fps						
+0100C1E01666E000	1	nxnative	seedds	10.4.1	Unity 2019.4.3f1 IL2CPP, FMOD, NintendoSDK_movie	2026-12-28		a board against the computer, 60 fps						
+0100ACB0187C0000	1	nxnative	seedds	14.3.0	Unity 2020.3.35f1 IL2CPP, FMOD, NintendoSDK_movie	2026-12-28		a board against the computer, 60 fps						
