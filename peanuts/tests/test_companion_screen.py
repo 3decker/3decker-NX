@@ -37,6 +37,9 @@ class Keys(unittest.TestCase):
     def test_turn_jvm(self):
         self.jvm('ScreenTurn')   # a second display that takes one window at a time (Android 17)
 
+    def test_rest_jvm(self):
+        self.jvm('IdleGuard')   # 3DECKER-NX: the second screen rests after a while without a touch
+
     def test_constants_match_android(self):
         # KeyEvent.KEYCODE_BACK / ACTION_UP / FLAG_CANCELED, InputDevice.SOURCE_DPAD / SOURCE_GAMEPAD / SOURCE_JOYSTICK, Display.INVALID_DISPLAY / DEFAULT_DISPLAY
         src = (PEANUTS / 'ScreenKeys.java').read_text(encoding='utf-8')

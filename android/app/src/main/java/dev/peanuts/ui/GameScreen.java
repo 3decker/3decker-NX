@@ -36,6 +36,7 @@ public final class GameScreen extends Presentation {
     private StatsView stats;
     private android.view.View grip;   // the in-game menu's grip on the Now playing page (the stats page has its own)
     private FrameLayout root;
+    private dev.peanuts.GuardCover rest;   // 3DECKER-NX: over the game's cover, which never changes (the stats page has guards of its own); null: Settings say no
 
     private GameScreen(Activity game, Display d) { super(game, d, R.style.Theme_Banana); }
 
@@ -133,6 +134,8 @@ public final class GameScreen extends Presentation {
             grip = dev.peanuts.ingame.BottomMenu.grip(getContext());
             root.addView(grip);
         }
+        rest = dev.peanuts.GuardCover.of(getContext(), getDisplay());
+        if (rest != null) root.addView(rest, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
     }
 
@@ -160,6 +163,7 @@ public final class GameScreen extends Presentation {
         if (grip != null) grip.setVisibility(!loading && !live && !off ? android.view.View.VISIBLE : android.view.View.GONE);
         start.quiet(!loading);
         start.setAnimating(loading);
+        if (rest != null) rest.on(!loading && !live && !off);
         bg.setRunning(loading);
     }
 }

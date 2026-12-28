@@ -22,6 +22,7 @@ The scratch pool that keeps the blocks a heavy frame needs (vka_sblk.h, vka_dev.
 Swap screens after the second screen went away in sleep (Companion.java screenBack, dm/tools/tests/test_swap_screens_sleep.py) from peanuts-native #3961 (thehobbit85), GPL-3.0
 The companion on a display that takes one window at a time (ScreenTurn.java, Companion.java, GameScreen.java, their tests) from peanuts-native #3684 (thehobbit85; merged there in #3718), GPL-3.0-or-later
 A 60 Hz match for a game whose second screen draws a live page (RunningDisplayPolicy.java matchesPage, RunningDisplayMode.java, Companion.java livePageHz, their test) after peanuts-native's open pull request #3659 (Filip722), GPL-3.0-or-later
+The second screen's rest for OLED panels (IdleGuard.java, GuardCover.java, their test): the idea of peanuts-native's open pull request #3339 (GeigeeTech), GPL-3.0-or-later
 Unreal shader archives no longer held twice while a game is prepared (dm/gfx/tools/shader_split.py LastShaders, ue_archive, ue_shaders; dm/tools/tests/test_split_ue_memory.py) from peanuts-native #4025 (thehobbit85, davdxpx), GPL-3.0
 The import of games whose compression table has L2 nodes (dm/peanuts/import/nx_nca.c comp_load) from peanuts-native #4026 (91627afe2), GPL-3.0
 Sleeping on repeated waits with a timeout of 0 (dm/host/hle_thread.c and s2/dm/host/hle_thread.c, DM_ZERO_WAIT_SLEEP) after

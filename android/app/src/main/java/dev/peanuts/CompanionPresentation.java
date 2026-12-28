@@ -11,7 +11,7 @@ final class CompanionPresentation extends Presentation {
 
     CompanionPresentation(Context outer, Display display, String gameName) {
         super(outer, display);
-        page = new CompanionPage(getContext(), getWindow(), gameName);
+        page = new CompanionPage(getContext(), getWindow(), gameName).alone(display);
     }
 
     @Override protected void onCreate(Bundle saved) {

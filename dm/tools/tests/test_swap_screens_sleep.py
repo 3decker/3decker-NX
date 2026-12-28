@@ -10,7 +10,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 JAVA = REPO / 'android/app/src/main/java/dev/peanuts'
-REAL = ['Companion.java', 'ScreenPlace.java', 'ScreenTurn.java', 'Screens.java', 'ScreenRole.java', 'LogTags.java']
+REAL = ['Companion.java', 'IdleGuard.java', 'ScreenPlace.java', 'ScreenTurn.java', 'Screens.java', 'ScreenRole.java', 'LogTags.java']
 
 STAND_INS = {
     'dev/nxnative/android/Compat.java': 'package dev.nxnative.android; public class Compat { public static android.view.Display display(android.app.Activity a) { return a.getDisplay(); } }',
