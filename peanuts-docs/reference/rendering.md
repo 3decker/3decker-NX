@@ -357,6 +357,13 @@ The replay on Metal (`dm/gfx/nvn/nvn_mtl.m`) and the Vulkan and OpenGL layers. E
 - **Fix:** a sparse texture is bound as a view starting at its first level whose pages, and those of every smaller level, are all mapped (`sparse_view` in `nvn_mtl.m`). That samples exactly as a minimum LOD would; the view follows each upload.
 - **Found on:** [Monster Hunter Rise](../../dm/games/0100B04011742000/README.md).
 
+### A per-vertex block exceeds the combined clip and cull distance limit (Mali)
+
+- **Symptom:** Vulkan validation reports `VUID-RuntimeSpirv-maxCombinedClipAndCullDistances-00710` when a graphics pipeline is made on a device whose combined limit is 8.
+- **Cause:** the translator declares 8 clip distances and 1 cull distance in `gl_PerVertex`, and Vulkan counts the declarations even when no shader touches the cull member.
+- **Fix:** `vka_spv_trim_cull` (Peanuts Native 693a04ab40) takes the unused last member and its decorations out as a library module is read, in the Mali engine only (`DM_VK_MALI_TRIM_CULL=0` keeps it). The library file does not change. A shader that can use the member keeps it. The Adreno engines are left as they were: their drivers draw with the declaration, and every pipeline would be compiled once more.
+- **Check (open):** `test_mali_trim_cull.py`; not run on a phone here.
+
 ### Sampler reduction (min / max)
 
 - **Cause:** a sampler built with `SamplerBuilderSetReductionFilter` (min / max) was averaged by the host. Metal 26 has the same thing (`MTLSamplerDescriptor.reductionMode`), but ignores it with a nearest or no mip filter.

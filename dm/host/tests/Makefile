@@ -745,6 +745,10 @@ run: $(B)/t_hle_note
 run: $(B)/t_android_mali_onelane
 $(B)/t_android_mali_onelane: t_android_mali_onelane.c ../../gfx/vk_android_mali/vka_spvpatch.c ../../gfx/vk_android_mali/vka_spvpatch.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_mali_onelane.c ../../gfx/vk_android_mali/vka_spvpatch.c
+# The Mali replay's DM_VK_MALI_TRIM_CULL (vk_android_mali/vka_spvpatch.c): the per-vertex block's unused cull distance taken out
+run: $(B)/t_android_mali_trimcull
+$(B)/t_android_mali_trimcull: t_android_mali_trimcull.c ../../gfx/vk_android_mali/vka_spvpatch.c ../../gfx/vk_android_mali/vka_spvpatch.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_mali_trimcull.c ../../gfx/vk_android_mali/vka_spvpatch.c
 # 3DECKER-NX: the Mali replay's DM_VK_MALI_TBUF_ATOMIC_SSBO (vk_android_mali/vka_spvpatch.c): atomics on a storage texel buffer through a storage buffer
 run: $(B)/t_android_mali_tbufssbo
 $(B)/t_android_mali_tbufssbo: t_android_mali_tbufssbo.c ../../gfx/vk_android_mali/vka_spvpatch.c ../../gfx/vk_android_mali/vka_spvpatch.h ../../gfx/vk_android_mali/vka_psosync.h | $(B)
