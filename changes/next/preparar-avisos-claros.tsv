@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Al preparar un juego, la app explica mejor dos paradas: cuando falta la carpeta o la tarjeta donde están los archivos, y cuando un archivo de gráficos del juego no se puede descomprimir porque la copia parece dañada.
+pt	Ao preparar um jogo, o app explica melhor duas paradas: quando falta a pasta ou o cartão onde estão os arquivos, e quando um arquivo de gráficos do jogo não pode ser descompactado porque a cópia parece danificada.
+en	When preparing a game, the app explains two stops better: when the folder or card with the files is missing, and when one of the game's graphics files cannot be unpacked because the copy seems damaged.
+source	reports #2632 and #2724, 2026-12-27

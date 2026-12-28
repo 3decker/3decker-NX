@@ -210,6 +210,12 @@ public final class PrepareTextJvmTest {
         f = PrepareText.toolStopped(step, 1, "[RED] PermissionError: [Errno 13] Permission denied: '/storage/0000-0000/work/exefs/main' (__init__.py:1011)", log);   // 3DECKER-NX: #1127
         plain(f.text, "a folder Android refuses");
         check(f.id.equals(PrepareText.ID_READ) && f.fix.equals(PrepareText.FIX_RETRY) && f.text.equals(step + " stopped. " + PrepareText.NO_ACCESS), "no access: " + f.text);
+        f = PrepareText.toolStopped(step, 1, "[RED] FileNotFoundError: [Errno 2] No such file or directory: '/storage/0000-0000/games' (__init__.py:1011)", log);   // 3DECKER-NX: #2724
+        plain(f.text, "a folder that is gone");
+        check(f.id.equals(PrepareText.ID_READ) && f.fix.equals(PrepareText.FIX_RETRY) && f.text.equals(step + " stopped. " + PrepareText.FOLDER_GONE), "a folder gone: " + f.text);
+        f = PrepareText.toolStopped(step, 1, "[RED] ValueError: the game's Oodle in the Mac host failed on a 90123 → 302117 byte stream; ---- host output ---- (uepak.py:142)", log);   // 3DECKER-NX: #2632
+        plain(f.text, "a shader stream that does not unpack");
+        check(f.id.equals(PrepareText.ID_DAMAGED) && f.fix.equals(PrepareText.FIX_RETRY) && f.text.equals(step + " stopped. " + PrepareText.NOT_UNPACKED), "not unpacked: " + f.text);
         f = PrepareText.toolStopped(step, 1, "[RED] lz4.frame.LZ4FrameError: frame corrupt (nxlz4.py:12)", log);
         check(f.id.equals(PrepareText.ID_EXCEPTION) && f.fix.equals(PrepareText.FIX_RETRY), "another exception: as before, Retry: " + f.text);
         f = PrepareText.toolStopped(step, 9, null, log);

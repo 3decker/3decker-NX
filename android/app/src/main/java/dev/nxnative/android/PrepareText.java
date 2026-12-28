@@ -69,6 +69,14 @@ public final class PrepareText {   // PEANUTS: Home and Prepare use the same fai
     static final String NO_ACCESS = "Android does not let the app use one of its files or folders. If your games are on a card or USB drive, check that it is in, "
             + "add your games folder again in Settings › Library, then tap Retry.";
 
+    /** 3DECKER-NX: a folder the tools need is gone, most often with the card it was on (report #2724) */
+    static final String FOLDER_GONE = "A folder it needs is not there any more. If your games are on a card or USB drive, check that it is in, "
+            + "add your games folder again in Settings › Library, then tap Retry.";
+    /** 3DECKER-NX: the game's own decoder refused one stream of its shaders, which other copies of the same version decode (report #2632) */
+    static final String NOT_UNPACKED = "One of the game's shader files could not be unpacked. Most often this copy of the game is damaged: copy or dump it again, "
+            + "import it again, then tap Retry.";
+    static final String DECODER_FAILED = "Oodle in the Mac host failed on a ";   // uepak.py OodleHost
+
     /** What a failure the app cannot name asks of the player: the card keeps the tool's own words for Details and the build log */
     static final String RETRY_SHARE = "Tap Retry. If it stops again, share the build log with a bug report.";
 
@@ -159,6 +167,10 @@ public final class PrepareText {   // PEANUTS: Home and Prepare use the same fai
         // 3DECKER-NX: Android refuses a file of the work folder: a card or USB drive that was taken out, or a folder whose permission is gone (report #1127)
         if (red.startsWith("PermissionError") || red.contains("[Errno 13]"))
             return coded(ID_READ, step, code, red, new Failure(what + " " + NO_ACCESS, detail, FIX_RETRY));
+        if (red.startsWith("FileNotFoundError") && red.contains("[Errno 2]") && red.contains("(__init__.py:"))   // 3DECKER-NX: pathlib made or opened it (#2724)
+            return coded(ID_READ, step, code, red, new Failure(what + " " + FOLDER_GONE, detail, FIX_RETRY));
+        if (red.contains(DECODER_FAILED))   // 3DECKER-NX: #2632
+            return coded(ID_DAMAGED, step, code, red, new Failure(what + " " + NOT_UNPACKED, detail, FIX_RETRY));
         Matcher io = READ_EXCEPTION.matcher(red);
         if (io.find())
             return coded(ID_READ, step, code, red, new Failure(step + " stopped: a file could not be read or written (" + io.group(1) + "). " + RETRY_SHARE, detail, FIX_RETRY));
