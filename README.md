@@ -430,7 +430,6 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Doraemon Story of Seasons - Friends of the Great Kingdom | `01008EE0177A8000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (bcbf440d, by Valikur1; GPL-3.0-or-later), not tested yet in this app; update 1.3.0 (v458752) |
 | inKONBINI: One Store, Many Stories | `0100DFD026430000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (eeb5acd4, by HaziqLucii; GPL-3.0-or-later), not tested yet in this app; update 1.0.203.0 (v196608) |
 | MY HERO ONE'S JUSTICE | `010039000B68E000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (54700ba4, by codetz7; GPL-3.0-or-later), not tested yet in this app; update 1.0.3 (v196608) |
-| Resident Evil Revelations 2 | `010095300212A000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (c533dad0, by freguesy; GPL-3.0-or-later), not tested yet in this app; update 1.0.2 (v131072) |
 | ARMS | `01009B500007C000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (d286180c, by marcinsz89; GPL-3.0-only), not tested yet in this app; update 5.5.1 (v1245184) |
 | Bomb Rush Cyberfunk | `0100317014B7C000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (750c60a7, by 081944; GPL-3.0-or-later), not tested yet in this app; update 1.0.20515 (v327680) |
 | Horizon Chase Turbo | `01009EA00B714000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (ee00fd08, by arlomonroe; GPL-3.0-or-later), not tested yet in this app; update 2.1 (v1310720) |
@@ -459,7 +458,6 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | The Legend of Heroes: Trails through Daybreak | `010040C01D248000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (7105de7e, by aaron4567891-prog; GPL-3.0-or-later), not tested yet in this app; update 1.0.1 (v65536) |
 | WITCH ON THE HOLY NIGHT | `010012A017F18000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (abf6791c, by CerberusRev; GPL-3.0-or-later), not tested yet in this app; update 1.0.3 (v196608) |
 | Webbed | `0100842014E72000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (52165ed3, by shirai91; MIT), not tested yet in this app; base version 1.0.0 (v0) |
-| Infernax | `01007E401190C000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (78e8162a, by rafaellimadonascimento2010-creator; MIT), not tested yet in this app; update org.nx2a.infernax |
 
 <a id="games-183-nx"></a>
 Only run on a Mac (Switch 1):

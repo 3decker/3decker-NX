@@ -828,7 +828,6 @@ One row per profile; the notes are each profile's `README.md`.
 | [Doraemon Story of Seasons - Friends of the Great Kingdom](01008EE0177A8000/README.md) | `01008EE0177A8000` | 1.3.0 | ? | engine not named by its author; profile from peanuts-native, untested here | NVN |
 | [inKONBINI: One Store, Many Stories](0100DFD026430000/README.md) | `0100DFD026430000` | 1.0.203.0 | 20 | Unity 6000.0.65f1; profile from peanuts-native, untested here | NVN |
 | [MY HERO ONE'S JUSTICE](010039000B68E000/README.md) | `010039000B68E000` | 1.0.3 | 4.5.0 | Unreal Engine 4; profile from peanuts-native, untested here | NVN |
-| [Resident Evil Revelations 2](010095300212A000/README.md) | `010095300212A000` | 1.0.2 | 1.6.0 | Capcom MT Framework; profile from peanuts-native, untested here | NVN |
 | [ARMS](01009B500007C000/README.md) | `01009B500007C000` | 5.5.1 | 4.4.3 | engine not named by its author; profile from peanuts-kits, untested here | NVN |
 | [Bomb Rush Cyberfunk](0100317014B7C000/README.md) | `0100317014B7C000` | 1.0.20515 | 15.3.2 | Unity 2021.3.20f1 IL2CPP, FMOD; profile from peanuts-native, untested here | NVN |
 | [Horizon Chase Turbo](01009EA00B714000/README.md) | `01009EA00B714000` | 2.1 | 10.4.1 | Unity 2018.4.27f1 IL2CPP, FMOD; profile from peanuts-native, untested here | NVN |
@@ -868,7 +867,6 @@ One row per profile; the notes are each profile's `README.md`.
 | [Cotton Reboot!](01005E8013CD8000/README.md) | `01005E8013CD8000` | 1.0.2 | 10.8.2 | custom 2D engine, GLSLC, NintendoSDK_movie; profile from nxnative, untested here | NVN |
 | [Deathsmiles I・II](01009120119B4000/README.md) | `01009120119B4000` | 1.0.5 | 11.4.3 | CAVE (launcher, Deathsmiles I, Deathsmiles II), GLSLC, NintendoSDK_movie; profile from nxnative, untested here | NVN |
 | [Fate/EXTELLA](010053E002EA2000/README.md) | `010053E002EA2000` | 1.0.0 | 0.12.17 | Marvelous engine; profile from nxnative, untested here | NVN |
-| [Infernax](01007E401190C000/README.md) | `01007E401190C000` | org.nx2a.infernax | ? | engine not named by its author; profile from nx2android, untested here | NVN |
 | [METAL GEAR SOLID 2: Sons of Liberty - Master Collection Version](0100A4301AA0C000/README.md) | `0100A4301AA0C000` | 2.1.0 | ? | Collection menu and native MGS2 gameplay; profile from nxnative, untested here | NVN |
 | [NAMCO MUSEUM](010002F001220000/README.md) | `010002F001220000` | 1.0.2 | 3.5.3 | Unity IL2CPP, NintendoSDK_movie; profile from nxnative, untested here | NVN |
 | [Neon Abyss](0100BAB01113A000/README.md) | `0100BAB01113A000` | 1.0.7 | 10.4.1 | Unity 2018.4.31f1 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
