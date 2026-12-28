@@ -878,6 +878,9 @@
     <string name="game_less_grass_and_foliage_less">草や葉を減らしてGPU負荷を軽減します</string>
     <string name="game_needs_prepare_again_patches_the">再準備が必要です：ゲームのコードにパッチを適用します（ストレージ › 再準備）</string>
     <string name="common_search_every_switch_each_starts">すべてのスイッチを検索できます。初期値はすべて自動です</string>
+    <string name="settings_search">設定を検索</string>
+    <string name="settings_search_hint">設定の名前またはその一部</string>
+    <string name="settings_search_none">一致するものがありません。別の言葉をお試しください。</string>
     <string name="game_needs_prepare_again_makes_this">再準備が必要です：ゲームファイルからこのサイズの3Dシーンを作成します（ストレージ › 再準備）</string>
     <string name="settings_your_sound">自分の音声</string>
     <string name="home_release_app_only">" · リリース版アプリのみ"</string>

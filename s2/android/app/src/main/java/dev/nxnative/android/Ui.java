@@ -684,6 +684,7 @@ final class Ui {
                     return super.performClick();
                 }
             };
+            view.setTag(this);   // 3DECKER-NX: the settings search reads a page's rows from its views (SettingsFind)
             view.setGravity(Gravity.CENTER_VERTICAL);
             view.setPadding(dp(c, 8), dp(c, 4), dp(c, 8), dp(c, 4));
             view.setMinimumHeight(dp(c, 44));

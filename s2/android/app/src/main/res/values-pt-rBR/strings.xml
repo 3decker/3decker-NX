@@ -893,6 +893,9 @@
     <string name="game_less_grass_and_foliage_less">Menos grama e folhagem, menos carga na GPU</string>
     <string name="game_needs_prepare_again_patches_the">Requer Preparar novamente para modificar o código do jogo (Armazenamento › Preparar novamente)</string>
     <string name="common_search_every_switch_each_starts">Pesquisar todas as opções. Cada uma começa em Automático</string>
+    <string name="settings_search">Buscar configurações</string>
+    <string name="settings_search_hint">O nome de uma configuração, ou parte dele</string>
+    <string name="settings_search_none">Nada encontrado. Tente outra palavra.</string>
     <string name="game_needs_prepare_again_makes_this">Requer Preparar novamente para gerar a cena 3D neste tamanho a partir dos arquivos do jogo (Armazenamento › Preparar novamente)</string>
     <string name="settings_your_sound">Seu som</string>
     <string name="home_release_app_only">" · apenas no app de produção"</string>

@@ -47,3 +47,6 @@ Then build 3decker-NX as always: `settings.gradle` includes the module when `src
 - Its Switch 1 profiles (`dm/games/01*`), its docs (but the two tables its build reads) and its images are left out.
 - Profiles shipped without shader tables (nxnative's newer ones, as Cherry Native carries them): Prepare's full split makes the tables and the app's
   unpacked copy of the profile takes them as its own (`ShaderLibs.adoptSplitTables`, called from `PackService.splitMatchesProfile`; after Cherry Native 349/350).
+- **Settings search** (2.0.1): `SettingsFind` finds a row of a game's page or of Settings by its views (every `Ui.Setting` tags its own). What matches is
+  the app's `dev.peanuts.ui.SettingsSearch`, given through `S2Hooks.search` (`S2.look`), so the module has no copy of it; without the hook there is no search
+  button. `Tx` remembers which resource a text came from, so a row is found by its English name too: a row's title is asked for with `Tx.s`, not `getString`.

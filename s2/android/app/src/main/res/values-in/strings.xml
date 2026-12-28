@@ -877,6 +877,9 @@
     <string name="game_less_grass_and_foliage_less">Lebih sedikit rumput dan dedaunan, beban GPU lebih ringan</string>
     <string name="game_needs_prepare_again_patches_the">Perlu Siapkan ulang untuk memodifikasi kode game (Penyimpanan › Siapkan ulang)</string>
     <string name="common_search_every_switch_each_starts">Cari semua opsi. Setiap opsi awalnya disetel ke Otomatis</string>
+    <string name="settings_search">Cari setelan</string>
+    <string name="settings_search_hint">Nama setelan, atau sebagian namanya</string>
+    <string name="settings_search_none">Tidak ada yang cocok. Coba kata lain.</string>
     <string name="game_needs_prepare_again_makes_this">Perlu Siapkan ulang untuk membuat adegan 3D berukuran ini dari file game (Penyimpanan › Siapkan ulang)</string>
     <string name="settings_your_sound">Suara Anda</string>
     <string name="home_release_app_only">" · khusus aplikasi rilis"</string>

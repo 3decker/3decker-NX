@@ -868,6 +868,9 @@
     <string name="game_less_grass_and_foliage_less">عشب وأوراق أقل، وعمل أقل للـ GPU</string>
     <string name="game_needs_prepare_again_patches_the">يحتاج إلى إعادة التجهيز: يعدّل رمز اللعبة (التخزين › إعادة التجهيز)</string>
     <string name="common_search_every_switch_each_starts">ابحث في كل المفاتيح؛ يبدأ كل منها على تلقائي</string>
+    <string name="settings_search">البحث في الإعدادات</string>
+    <string name="settings_search_hint">اسم الإعداد أو جزء منه</string>
+    <string name="settings_search_none">لا توجد نتائج. جرّب كلمة أخرى.</string>
     <string name="game_needs_prepare_again_makes_this">يحتاج إلى إعادة التجهيز: يضبط حجم هذا المشهد ثلاثي الأبعاد من ملفات لعبتك (التخزين › إعادة التجهيز)</string>
     <string name="settings_your_sound">صوتك</string>
     <string name="home_release_app_only">" · تطبيق الإصدار فقط"</string>

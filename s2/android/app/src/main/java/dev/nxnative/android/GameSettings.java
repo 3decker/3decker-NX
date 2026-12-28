@@ -44,6 +44,42 @@ final class GameSettings {
     private static boolean custom;   // the player picked Custom while nothing was changed yet (else the choice follows the changed count)
     private static String customFor;
 
+    /** 3DECKER-NX: the page's tabs are being built off the page for the search (rows): their parts that read files or watch a job in the background stay out */
+    static boolean searching;
+
+    /** 3DECKER-NX: what the search finds on this game's page: every row of every tab, built as the page builds them and read from their views (SettingsFind) */
+    static List<SettingsFind.Found> rows(MainActivity a, Game g) {
+        List<SettingsFind.Found> out = new ArrayList<>();
+        String was = tab, missing = Profile.missing(g.titleId, g.name);
+        String[] keys = tabs(missing), labels = tabLabels(missing);
+        searching = true;
+        try {
+            for (int k = 0; k < keys.length; k++) {
+                tab = keys[k];
+                LinearLayout page = new LinearLayout(a);
+                page.setOrientation(LinearLayout.VERTICAL);
+                body(a, page, g, missing, NxPlayback.source(a, g), NxPlayback.canConvert(a, g), () -> {});
+                SettingsFind.rows(a, List.of(page), keys[k], labels[k], out);
+            }
+        } finally {
+            tab = was;
+            searching = false;
+        }
+        return out;
+    }
+
+    /** The page's next build shows the tab of a row the search found, Advanced open when the row is under it */
+    static void place(SettingsFind.Found f) {
+        tab = f.place;
+        if (f.folded) advancedOpen = true;
+    }
+
+    private static String[] tabs(String missing) { return missing == null ? new String[] {PERFORMANCE, GAME, SAVES, STORAGE} : new String[] {SAVES, STORAGE}; }
+
+    private static String[] tabLabels(String missing) {
+        return missing == null ? new String[] {Tx.s(R.string.game_performance), Tx.s(R.string.game_game), Tx.s(R.string.game_saves), Tx.s(R.string.game_storage)} : new String[] {Tx.s(R.string.game_saves), Tx.s(R.string.game_storage)};
+    }
+
     /** Opens a game's page (a tap on its tile) at its first tab */
     static void open(MainActivity a, Game g) {
         tab = Profile.missing(g.titleId, g.name) == null ? PERFORMANCE : SAVES;   // a game this app has no profile for has no settings
@@ -290,7 +326,7 @@ final class GameSettings {
 
     /** A controller's L1 / R1: the next (+1) or previous (-1) tab of the game's page, round; false when there is nothing to switch to */
     static boolean stepTab(Game g, int delta) {
-        String[] keys = Profile.missing(g.titleId, g.name) == null ? new String[] {PERFORMANCE, GAME, SAVES, STORAGE} : new String[] {SAVES, STORAGE};
+        String[] keys = tabs(Profile.missing(g.titleId, g.name));
         int cur = Math.max(0, Arrays.asList(keys).indexOf(tab));
         int next = PadPanel.tab(cur, delta, keys.length);
         if (next == cur) return false;
@@ -318,8 +354,7 @@ final class GameSettings {
         if (!id.equals(customFor)) { customFor = id; custom = Prefs.customPicked(a, id); }
         boolean wide = a.getResources().getConfiguration().screenWidthDp >= 600;
         String missing = Profile.missing(id, g.name);
-        String[] keys = missing == null ? new String[] {PERFORMANCE, GAME, SAVES, STORAGE} : new String[] {SAVES, STORAGE};
-        String[] labels = missing == null ? new String[] {Tx.s(R.string.game_performance), Tx.s(R.string.game_game), Tx.s(R.string.game_saves), Tx.s(R.string.game_storage)} : new String[] {Tx.s(R.string.game_saves), Tx.s(R.string.game_storage)};
+        String[] keys = tabs(missing), labels = tabLabels(missing);
         NxPlayback.Source nxSource = NxPlayback.source(a, g);
         boolean convertible = NxPlayback.canConvert(a, g);
         if (convertible || nxSource != NxPlayback.Source.ORIGINAL) labels[labels.length - 1] += " · NX";
@@ -334,6 +369,12 @@ final class GameSettings {
             Ui.add(outer, Ui.tabs(a, labels, t, k -> { tab = keys[k]; a.gameSettingsTop(); }), 4);
             content = outer;
         }
+        body(a, content, g, missing, nxSource, convertible, again);
+    }
+
+    /** The current tab's page, under the header and the tabs */
+    private static void body(MainActivity a, LinearLayout content, Game g, String missing, NxPlayback.Source nxSource, boolean convertible, Runnable again) {
+        String id = g.titleId;
         if (missing != null) Ui.add(content, Ui.small(a, missing), 12);
         if (tab.equals(STORAGE)) a.nxPlaybackCard(content, g, nxSource, convertible);
         if (tab.equals(PERFORMANCE) && convertible)
@@ -350,7 +391,8 @@ final class GameSettings {
             row.view.setClickable(false);
             stats.addView(row.view);
         }
-        if (Edition.offered(g)) {   // a set with a Switch 2 Edition (program 1), with a profile of its own or on the generic host: which one Play starts (Edition); one save for both
+        boolean shared = !searching || tab.equals(tabs(missing)[0]);   // the rows every tab shows: found once
+        if (shared && Edition.offered(g)) {   // a set with a Switch 2 Edition (program 1), with a profile of its own or on the generic host: which one Play starts (Edition); one save for both
             LinearLayout ed = Ui.add(content, Ui.listCard(a), 12);
             boolean on = Edition.on(a, id);
             Ui.Setting s = new Ui.Setting(a, "🎮", Tx.s(R.string.game_switch_2_edition), null)
@@ -359,7 +401,7 @@ final class GameSettings {
             if (Nup.isNup(new File(g.gameDir))) s.badge(Tx.s(R.string.game_experimental));
             ed.addView(s.view);
         }
-        shaderUpdateCard(a, content, g, again);
+        if (shared) shaderUpdateCard(a, content, g, again);
         if (!tab.equals(PERFORMANCE) && !tab.equals(GAME)) { a.gameTab(content, g, tab.equals(SAVES)); return; }
         boolean perf = tab.equals(PERFORMANCE);
         if (perf) {
@@ -435,7 +477,7 @@ final class GameSettings {
             if (DlssTune.showsClarity(dm))
                 picture.add(new Ui.Setting(a, "🌀", Tx.s(R.string.game_motion_clarity), v -> clarity(a, g, again)).value(dflt(GameUpscaler.ownClarity(a, id), DlssTune.clarityName(GameUpscaler.clarity(a, id)))).chevron(a).sub());
             if (DlssTune.showsSharp(dm))
-                picture.add(new Ui.Setting(a, "✨", DlssTune.sharpTitle(dm), v -> dlssSharp(a, g, again)).value(dflt(GameUpscaler.ownDlssSharp(a, id), DlssTune.sharpName(GameUpscaler.dlssSharp(a, id)))).chevron(a).sub());
+                picture.add(new Ui.Setting(a, "✨", Tx.keep(DlssTune.sharpTitle(dm), Words.english(() -> DlssTune.sharpTitle(dm))), v -> dlssSharp(a, g, again)).value(dflt(GameUpscaler.ownDlssSharp(a, id), DlssTune.sharpName(GameUpscaler.dlssSharp(a, id)))).chevron(a).sub());
         } else {
             picture.add(track(recRows, Recommend.UPSCALER, new Ui.Setting(a, "🔍", Tx.s(R.string.common_upscaler), v -> upscaler(a, g, again)).value(shortName(Tx.arr(R.array.arr_upscaler_modes)[GameUpscaler.mode(a, id)])).chevron(a)));
             if (GameUpscaler.mode(a, id) == GameUpscaler.MODE_FSR)   // only with FSR 1 chosen
@@ -709,6 +751,7 @@ final class GameSettings {
         meta.setVisibility(format.isEmpty() ? View.GONE : View.VISIBLE);
         names.addView(meta);
         bar.addView(names, Ui.weight());
+        if (S2Hooks.search != null) bar.addView(Ui.iconButton(a, R.drawable.ic_search, Tx.s(R.string.settings_search), Ui.Kind.QUIET, v -> a.findSettings()));   // 3DECKER-NX
         if (play) {   // Play: a round banana button, so the name keeps the room
             ImageView b = new ImageView(a);
             b.setImageDrawable(Ui.icon(a, prepareFor != null ? R.drawable.ic_build : R.drawable.ic_play, R.color.bn_on_banana));

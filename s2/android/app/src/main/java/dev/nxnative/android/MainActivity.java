@@ -60,6 +60,7 @@ public final class MainActivity extends Activity {
     private String usersEdit;   // the player whose own page it shows, else the page of all players
     private boolean advancedOpen;   // the Advanced page (AdvancedPage) is open over Settings or a game's page
     private String advancedTitleId, advancedName;   // its game (null: Settings' page for every game)
+    private String advancedTyped;   // 3DECKER-NX: the words its search opens with, once
     private Game settingsGame;   // the game whose settings page shows (GameSettings), else null
     private long settingsPlayedMs;
     private boolean returningFromPlay;
@@ -144,6 +145,7 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        if (finding != null) finding.dismiss();
         if (nspImport != null) nspImport.stop();
         if (nxConversion != null) nxConversion.close();
         super.onDestroy();
@@ -166,7 +168,11 @@ public final class MainActivity extends Activity {
 
     /** Home ↔ Settings */
     /** The Advanced page in place of the current one (AdvancedPage); Back returns to it */
-    void openAdvanced(String titleId, String name) {
+    void openAdvanced(String titleId, String name) { openAdvanced(titleId, name, null); }
+
+    /** 3DECKER-NX: the same with these words already in its search (the settings search found that switch) */
+    void openAdvanced(String titleId, String name, String typed) {
+        advancedTyped = typed;
         advancedOpen = true;
         advancedTitleId = titleId;
         advancedName = name;
@@ -295,6 +301,42 @@ public final class MainActivity extends Activity {
         return v.hasOnClickListeners() && v.isEnabled();   // a view that is only "clickable" (a card with no action) is silent
     }
 
+    // ---- 3DECKER-NX: the search over the settings of the page that shows (SettingsFind): a game's, or Settings' ----
+    private android.app.AlertDialog finding;
+    private java.util.List<java.util.List<View>> foundViews;   // the views of each section of Settings as last built, in order (the wide page shows one section, the narrow one a list)
+
+    /** Opens it. A row picked: the page is built again at its place and scrolled to it; nothing of the setting changes */
+    void findSettings() {
+        if (S2Hooks.search == null || finding != null && finding.isShowing()) return;
+        Game g = settingsGame;
+        java.util.List<SettingsFind.Found> rows = g != null ? GameSettings.rows(this, g) : new ArrayList<>();
+        if (g == null) {
+            if (!settingsPage || foundViews == null) return;
+            for (int i = 0; i < foundViews.size(); i++) SettingsFind.rows(this, foundViews.get(i), String.valueOf(i), null, rows);
+        }
+        finding = SettingsFind.open(this, rows, g == null ? null : g.titleId, g == null ? null : g.name, f -> {
+            if (g != null) {
+                if (settingsGame == null || !settingsGame.gameDir.equals(g.gameDir)) return;   // the page went meanwhile
+                GameSettings.place(f);
+            } else {
+                if (!settingsPage || settingsGame != null) return;
+                settingsGroup = settingsOpen = Integer.parseInt(f.place);
+                if (f.folded) defaultsOpen = true;
+            }
+            build();
+            pageRoot().post(() -> SettingsFind.reveal(pageRoot(), f));   // after the page's own first focus (build) and its layout
+        });
+    }
+
+    /** Settings' search as a line of its list of sections */
+    private void addFindBar(LinearLayout parent) {
+        if (S2Hooks.search == null) return;
+        TextView t = Ui.navItem(this, "🔎", Tx.s(R.string.settings_search), false, v -> findSettings());
+        t.setBackground(Ui.ripple(this, Ui.round(Ui.col(this, R.color.bn_tint), dp(12), 0, 0)));
+        t.setMinHeight(dp(42));
+        Ui.add(parent, t, 8);
+    }
+
     /** The game's page at its top (another tab) */
     void gameSettingsTop() { if (settingsGame != null) build(); }
 
@@ -362,7 +404,7 @@ public final class MainActivity extends Activity {
         LinearLayout content = home || wide && !advancedOpen && !usersPage ? Ui.page(this, frame, 4000, false, true) : Ui.page(this, frame, 640);
         poppedText = null;
         if (settingsGame != null) for (Game x : Game.load(this)) if (x.gameDir.equals(settingsGame.gameDir)) { settingsGame = x; break; }   // its folders as they are now (Folders, Import pack)
-        if (advancedOpen) { accessCard = null; gameBox = null; overlayRow = null; AdvancedPage.build(this, content, advancedTitleId, advancedName, this::closeAdvanced); }
+        if (advancedOpen) { accessCard = null; gameBox = null; overlayRow = null; String typed = advancedTyped; advancedTyped = null; AdvancedPage.build(this, content, advancedTitleId, advancedName, typed, this::closeAdvanced); }
         else if (settingsGame != null) {
             accessCard = null;
             gameBox = null;
@@ -797,6 +839,7 @@ public final class MainActivity extends Activity {
             if (label != null) { names.add(label.getText().toString()); groups.add(new ArrayList<>()); }
             if (groups.isEmpty()) before.add(v); else groups.get(groups.size() - 1).add(v);
         }
+        foundViews = groups;
         if (groups.isEmpty()) { buildSettingsInto(target); return; }
         if (narrow) { narrowSettings(target, col, names, groups, before); return; }
         settingsGroup = Math.max(0, Math.min(settingsGroup, groups.size() - 1));
@@ -816,6 +859,7 @@ public final class MainActivity extends Activity {
         title.setPadding(dp(10), 0, 0, 0);
         top.addView(title);
         left.addView(top);
+        addFindBar(left);
         for (int k = 0; k < names.size(); k++) {
             int i = k;
             String e = sectionEmoji(names.get(k));
@@ -842,6 +886,7 @@ public final class MainActivity extends Activity {
         if (settingsOpen >= groups.size()) settingsOpen = -1;
         if (settingsOpen < 0) {
             target.addView(Ui.header(this, Ui.back(this, v -> page(false)), Tx.s(R.string.settings_settings), null));
+            addFindBar(target);
             for (View v : before) { col.removeView(v); target.addView(v); }
             LinearLayout list = Ui.add(target, Ui.listCard(this), 10);
             for (int k = 0; k < names.size(); k++) {
@@ -854,7 +899,8 @@ public final class MainActivity extends Activity {
             return;
         }
         String name = names.get(settingsOpen);
-        target.addView(Ui.header(this, Ui.back(this, v -> { settingsOpen = -1; build(); }), name.substring(0, 1).toUpperCase() + name.substring(1), null));
+        target.addView(Ui.header(this, Ui.back(this, v -> { settingsOpen = -1; build(); }), name.substring(0, 1).toUpperCase() + name.substring(1),
+                S2Hooks.search == null ? null : Ui.iconButton(this, R.drawable.ic_search, Tx.s(R.string.settings_search), Ui.Kind.QUIET, v -> findSettings())));
         for (View v : before) { col.removeView(v); target.addView(v); }
         for (View v : new ArrayList<>(groups.get(settingsOpen))) {
             col.removeView(v);
@@ -2103,7 +2149,7 @@ public final class MainActivity extends Activity {
         TextView reading = Ui.small(this, Tx.s(R.string.home_reading_the_game_files));
         reading.setPadding(dp(10), dp(10), dp(10), dp(10));
         files.addView(reading);
-        new Thread(() -> {
+        if (!GameSettings.searching) new Thread(() -> {   // 3DECKER-NX: the files are no settings: not read again for the search
             List<DumpLayout.Item> items = NxPlayback.only(this, g.titleId, new File(g.gameDir))
                     ? List.of(new DumpLayout.Item("base", "NX", Tx.s(R.string.nx_using_archive)))
                     : DumpLayout.contents(new File(g.gameDir), Profile.of(g.titleId));
@@ -2134,7 +2180,7 @@ public final class MainActivity extends Activity {
             pack.addView(new Ui.Setting(this, "🧹", S2Hooks.t(this, "Clear this build…"), v -> BuildCleanUi.ask(this, g))
                     .value(S2Hooks.t(this, "Deletes everything this game's builds made, to start from the beginning. Asks first. Your saves and your own files stay.")).chevron(this).view);
         java.util.function.BiFunction<android.app.Activity, Object[], View> history = S2Hooks.history;   // 3DECKER-NX: what has been worked on in this game (S2Hooks.history)
-        if (history != null) {
+        if (history != null && !GameSettings.searching) {
             Runnable rep = S2Hooks.report == null ? null : () -> {
                 java.util.function.BiConsumer<android.app.Activity, java.util.Map<String, String>> r = S2Hooks.report;
                 if (r != null) r.accept(this, Ondevice.prepareFacts(this, g.titleId, ExitWatch.gameFacts(this, g.titleId, g.name, LogProvider.newest(this, g.titleId))));
@@ -2402,6 +2448,7 @@ public final class MainActivity extends Activity {
     private NxCheck nxCheck;
 
     void nxAdvice(LinearLayout parent, Game g, Runnable storage) {
+        if (GameSettings.searching) return;   // 3DECKER-NX: read off the page for the search: the page's own check keeps its panel
         long started = System.nanoTime();
         boolean shortcut = storage != null;
         LinearLayout panel = Ui.add(parent, shortcut ? Ui.listCard(this) : Ui.inner(this, R.color.bn_tint), shortcut ? 10 : 0);

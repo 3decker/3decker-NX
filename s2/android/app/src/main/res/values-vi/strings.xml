@@ -877,6 +877,9 @@
     <string name="game_less_grass_and_foliage_less">Giảm cỏ và lá cây để giảm tải GPU</string>
     <string name="game_needs_prepare_again_patches_the">Cần Chuẩn bị lại để vá mã trò chơi (Bộ nhớ › Chuẩn bị lại)</string>
     <string name="common_search_every_switch_each_starts">Tìm trong mọi công tắc. Ban đầu tất cả đều ở chế độ Tự động</string>
+    <string name="settings_search">Tìm cài đặt</string>
+    <string name="settings_search_hint">Tên cài đặt hoặc một phần của tên</string>
+    <string name="settings_search_none">Không tìm thấy. Hãy thử từ khác.</string>
     <string name="game_needs_prepare_again_makes_this">Cần Chuẩn bị lại để tạo cảnh 3D ở kích thước này từ tệp trò chơi (Bộ nhớ › Chuẩn bị lại)</string>
     <string name="settings_your_sound">Âm thanh của bạn</string>
     <string name="home_release_app_only">" · chỉ có trong bản phát hành"</string>

@@ -939,6 +939,9 @@
     <string name="game_less_grass_and_foliage_less">Less grass and foliage, less GPU work</string>
     <string name="game_needs_prepare_again_patches_the">Needs Prepare again: patches the game\'s code (Storage › Prepare again)</string>
     <string name="common_search_every_switch_each_starts">Search every switch; each starts at Auto</string>
+    <string name="settings_search">Search settings</string>
+    <string name="settings_search_hint">A setting\'s name, or part of it</string>
+    <string name="settings_search_none">Nothing matches. Try another word.</string>
     <string name="game_needs_prepare_again_makes_this">Needs Prepare again: makes this 3D scene size from your game files (Storage › Prepare again)</string>
     <string name="settings_your_sound">Your sound</string>
     <string name="home_release_app_only">" · release app only"</string>

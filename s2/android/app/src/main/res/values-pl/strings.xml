@@ -858,6 +858,9 @@
     <string name="game_less_grass_and_foliage_less">Mniej trawy i listowia, mniej pracy GPU</string>
     <string name="game_needs_prepare_again_patches_the">Wymaga ponownego przygotowania: łata kod gry (Pamięć › Przygotuj ponownie)</string>
     <string name="common_search_every_switch_each_starts">Szukaj we wszystkich przełącznikach; każdy zaczyna od Auto</string>
+    <string name="settings_search">Szukaj ustawień</string>
+    <string name="settings_search_hint">Nazwa ustawienia lub jej część</string>
+    <string name="settings_search_none">Brak wyników. Spróbuj innego słowa.</string>
     <string name="game_needs_prepare_again_makes_this">Wymaga ponownego przygotowania: tworzy ten rozmiar sceny 3D z plików gry (Pamięć › Przygotuj ponownie)</string>
     <string name="settings_your_sound">Twój dźwięk</string>
     <string name="home_release_app_only">" · tylko aplikacja wydaniowa"</string>
