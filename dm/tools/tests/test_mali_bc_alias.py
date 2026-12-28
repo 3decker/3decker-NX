@@ -13,9 +13,6 @@ MALI = ROOT / 'dm/gfx/vk_android_mali'
 BCN = ROOT / 'dm/peanuts/third_party/bc_decoder'
 
 DECODER = r'''
-#include <cstddef>
-#include <cstdint>
-using std::size_t;
 #include "vka_bc_dec.h"
 #include <cassert>
 #include <cstdio>
@@ -148,7 +145,7 @@ class MaliBcAlias(unittest.TestCase):
         return p.stdout
 
     def flags(self):
-        return ['-O1', '-I', str(MALI), '-I', str(BCN), '-I', str(ROOT / 'dm/third_party/vulkan-headers/include')]
+        return ['-O1', '-include', 'stddef.h', '-I', str(MALI), '-I', str(BCN), '-I', str(ROOT / 'dm/third_party/vulkan-headers/include')]
 
     def test_decoder_gives_the_same_pixels(self):
         with tempfile.TemporaryDirectory() as d:

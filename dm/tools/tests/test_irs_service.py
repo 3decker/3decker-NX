@@ -69,6 +69,8 @@ static int g_map_lock, g_nmap, page = PAGE, prot = -1, views, released;
 static int getpagesize(void) { return page; }
 static uint8_t *g_as, *g_alias, *g_stack; static size_t g_stack_cap;
 static struct { uint64_t base, size, src; uint32_t state; } g_map[MAX_MAP];
+#define MADV_DONTNEED 4
+static int madvise(void *a, size_t n, int advice) { (void)a; (void)n; (void)advice; return 0; }
 static int mprotect(void *a, size_t n, int p) { assert(!((uintptr_t)a & (page - 1)) && !(n & (page - 1))); prot = p; return 0; }
 static void dm_guest_write_prepare(void *a, size_t n) { (void)a; (void)n; }
 static int pmap_find(uint64_t a, uint64_t n) { (void)a; (void)n; return views; }

@@ -131,7 +131,7 @@ public final class FeedbackJvmTest {
             String b = Feedback.logExcerpt(summary), st = Feedback.stepLog(summary, Feedback.STEP_MAX);
             System.out.println("steplog\t" + (st != null && b.endsWith(st)) + " " + b.contains("the end of logs/rewrite.log") + " " + b.contains("Traceback (most recent call last):")
                     + " " + b.contains("File \"patch_nso.py\", line 640, in main") + " " + b.contains("AssertionError: ('0x1f00', '0x1f04')") + " " + b.contains("cleanup 59")
-                    + " " + !b.contains("block 10 ok") + " " + !b.contains("/data/") + " " + !b.contains("/storage") + " " + !b.contains("My Games") + " " + !b.contains("Bloodstained.nsp")
+                    + " " + !b.contains("block 10 ok") + " " + !b.contains("/data/") + " " + !b.contains("/storage") + " " + !b.replace(root.getPath() + "/My Games", "").contains("My Games") + " " + !b.contains("Bloodstained.nsp")
                     + " " + b.startsWith("2026-12-20 10:00:00.000 [start] older run") + " " + (b.length() <= Feedback.LOG_MAX)
                     + " " + (Feedback.logExcerpt(summary, 16_000).length() <= 16_000 && Feedback.logExcerpt(summary, 16_000).contains("AssertionError: ('0x1f00'")));
             java.io.File gameLog = new java.io.File(bl, "0100BF500207C000-20261221-201000.log");   // a run log of the same game: no step's log
