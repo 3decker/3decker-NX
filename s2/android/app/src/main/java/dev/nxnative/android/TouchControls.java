@@ -523,6 +523,8 @@ final class TouchControls extends View {
     @Override public boolean onTouchEvent(MotionEvent e) {
         if (editing) return editTouch(e);
         int act = e.getActionMasked();
+        // 3DECKER-NX: a new gesture. A show / hide press whose lift went elsewhere (the clean picture, the layout editor) left its id here: the next finger with that id was pressed and never let go
+        if (act == MotionEvent.ACTION_DOWN && toggleId >= 0) { toggleId = -1; removeCallbacks(longPress); }
         if (clean) {   // nothing is drawn; every touch in the picture is the game's touchscreen
             switch (act) {
                 case MotionEvent.ACTION_DOWN:

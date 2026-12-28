@@ -109,6 +109,11 @@ static void t_touch(void) {
     nxin_touch_event(&t, AM_UP, 2, 0, 0);
     CHECK(nxin_touch_event(&t, AM_DOWN, 4, 0.06f, 0.35f) == 0 && nxin_touch_fingers(&t, f, 16) == 0, "a touch in the bar is dropped");
     nxin_touch_event(&t, AM_UP, 4, 0, 0);
+    // 3DECKER-NX: a lost up event: the next gesture lets its control go, and a touch with the same id is taken
+    t.gx = 0; t.gw = 1; nxin_touch_event(&t, AM_DOWN, 0, A->x, A->y); nxin_touch_pad(&t, &b, &lx, &ly, &rx, &ry); CHECK(b == DM_BTN_A, "A held");
+    CHECK(nxin_touch_event(&t, AM_DOWN, 0, 0.5f, 0.45f) == 3 && t.np == 1, "a new gesture: the pad and the touchscreen change");
+    nxin_touch_pad(&t, &b, &lx, &ly, &rx, &ry); CHECK(b == 0 && nxin_touch_fingers(&t, f, 16) == 1, "A let go, the new finger is there");
+    nxin_touch_event(&t, AM_UP, 0, 0.5f, 0.45f); CHECK(t.np == 0, "nothing left");
     // controls off: a touch on A is a finger
     t.enabled = 0; t.gx = 0; t.gw = 1;
     CHECK(nxin_touch_event(&t, AM_DOWN, 5, A->x, A->y) == 2, "controls off: touchscreen only");

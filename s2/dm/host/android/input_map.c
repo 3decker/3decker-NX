@@ -192,23 +192,27 @@ static void release(nxin_touch *t, int ctl) {
     if (t->c[ctl].kind == NXT_STICK) t->sx[t->c[ctl].stick] = t->sy[t->c[ctl].stick] = 0;
 }
 static int in_game(const nxin_touch *t, float x, float y) { return x >= t->gx && y >= t->gy && x < t->gx + t->gw && y < t->gy + t->gh; }
+static int touch_down(nxin_touch *t, int k, int id, float x, float y) {   // k: the pointer that has this id already, -1 none
+    if (k >= 0 || t->np >= 16) return 0;
+    nxin_pointer *p = &t->p[t->np++]; p->id = id; p->x = x; p->y = y; p->slot = -1;
+    p->ctl = t->enabled ? hit(t, x, y) : -1;
+    if (p->ctl >= 0) { for (int i = 0; i < t->np - 1; i++) if (t->p[i].ctl == p->ctl) { p->ctl = -2; return 0; } drive(t, p); return 1; }   // a control has one pointer
+    if (!in_game(t, x, y)) { p->ctl = -2; return 0; }
+    p->ctl = -1;
+    uint32_t used = 0; for (int i = 0; i < t->np - 1; i++) if (t->p[i].ctl == -1) used |= 1u << t->p[i].slot;
+    for (int s = 0; s < 16; s++) if (!(used & 1u << s)) { p->slot = s; break; }   // the lowest free finger slot
+    return 2;
+}
 int nxin_touch_event(nxin_touch *t, int action, int id, float x, float y) {
     int k = -1; for (int i = 0; i < t->np; i++) if (t->p[i].id == id) k = i;
     if (action == AM_CANCEL) {   // the whole gesture is gone
         int r = 0; for (int i = 0; i < t->np; i++) r |= t->p[i].ctl >= 0 ? 1 : t->p[i].ctl == -1 ? 2 : 0, release(t, t->p[i].ctl);
         t->np = 0; return r;
     }
-    if (action == AM_DOWN || action == AM_POINTER_DOWN) {
-        if (k >= 0 || t->np >= 16) return 0;
-        nxin_pointer *p = &t->p[t->np++]; p->id = id; p->x = x; p->y = y; p->slot = -1;
-        p->ctl = t->enabled ? hit(t, x, y) : -1;
-        if (p->ctl >= 0) { for (int i = 0; i < t->np - 1; i++) if (t->p[i].ctl == p->ctl) { p->ctl = -2; return 0; } drive(t, p); return 1; }   // a control has one pointer
-        if (!in_game(t, x, y)) { p->ctl = -2; return 0; }
-        p->ctl = -1;
-        uint32_t used = 0; for (int i = 0; i < t->np - 1; i++) if (t->p[i].ctl == -1) used |= 1u << t->p[i].slot;
-        for (int s = 0; s < 16; s++) if (!(used & 1u << s)) { p->slot = s; break; }   // the lowest free finger slot
-        return 2;
-    }
+    // 3DECKER-NX: ACTION_DOWN is the first finger of a new gesture, so a pointer still here lost its up event. It kept its control pressed, and every later touch with its id was refused above
+    int left = 0;
+    if (action == AM_DOWN && t->np) { left = nxin_touch_event(t, AM_CANCEL, 0, 0, 0); k = -1; }
+    if (action == AM_DOWN || action == AM_POINTER_DOWN) return left | touch_down(t, k, id, x, y);
     if (k < 0) return 0;
     nxin_pointer *p = &t->p[k]; p->x = x; p->y = y;
     int r = p->ctl >= 0 ? 1 : p->ctl == -1 ? 2 : 0;
