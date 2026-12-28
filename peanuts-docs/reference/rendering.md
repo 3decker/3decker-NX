@@ -378,6 +378,13 @@ The replay on Metal (`dm/gfx/nvn/nvn_mtl.m`) and the Vulkan and OpenGL layers. E
 - **Fix:** those fills are written with `vkCmdUpdateBuffer` on that driver (`vka_dev.c` `fill_install`, both hosts; `DM_VK_FILL_UPDATE=0` leaves the driver's fill). Games whose own Vulkan runs through the guest path are not covered.
 - **Check (open):** `t_android_auto` for the versions; not run on a phone here.
 
+### `nvnTextureViewCompare` compares the view overrides
+
+- **Symptom:** the log repeats `[RED] NVN unimplemented function called: nvnTextureViewCompare`, and the game rebuilds descriptors it could treat as unchanged.
+- **Cause:** the function had a name and no implementation for Switch 1 games: the stub answers 0, "different".
+- **Fix:** the levels, layers, format, target, depth-stencil mode and channel mapping of both views are compared (Peanuts Native #3888; the Switch 2 engine has its own).
+- **Check (open):** `test_texture_view_compare.py`; not run on a phone here. The game it was found on (SuperMarket Mess!) has no profile here.
+
 ### Sampler reduction (min / max)
 
 - **Cause:** a sampler built with `SamplerBuilderSetReductionFilter` (min / max) was averaged by the host. Metal 26 has the same thing (`MTLSamplerDescriptor.reductionMode`), but ignores it with a nearest or no mip filter.
