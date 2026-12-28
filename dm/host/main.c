@@ -12,7 +12,8 @@ typedef void (*fn0)(void); typedef void (*fn2)(uint64_t, uint64_t); typedef void
 static void *req(const char *n){ void *p=guest_sym(n); if(!p) die("missing symbol %s", n); return p; }
 
 // Game arguments: argv[0] is fixed to "game", and whatever follows "--" is appended as is (else the profile's game_args), then DM_GAME_ARGS_ADD's words (on a real device nn::init takes them from the process argument area and hands them to the SDK through SetHostArgc/Argv)
-static char *g_argv[64] = {"game"}; static int g_argc = 1;
+static char g_arg0[] = "game";   // 3DECKER-NX (report #2711): writable, as a console's: No Man's Sky writes into its arguments
+static char *g_argv[64] = {g_arg0}; static int g_argc = 1;
 static int g_a32;   // a 32-bit game: host_preload loaded it through dm/host/a32 and guest_main runs it there
 
 // 3DECKER-NX: what DM_SAME_DUMP watches (crash.c)

@@ -37,3 +37,9 @@ sys_resource	0x1000000
 # the decoded shader code archives: the engine's global shaders and the game's material shaders
 shader_groups	ShaderArchive-Global-=global ShaderArchive-=game
 shader_note	Biomutant shaders
+
+# ---- Mali ----
+# reports 2955, 2569: its virtual texture atlas (5712x5712) was decoded whole, about 10 s, for each batch of new tiles. README.md, Mali
+option	DM_VK_MALI_BC_RECTS	Faster large textures (Mali)	Redoes only the part of a large texture that changes, so new areas should not freeze the game. Only on phones with a Mali graphics chip. Untested. Turn it off if textures look wrong.	restart
+# not measured on a phone: README.md, Mali
+recommend	any	option.DM_VK_MALI_BC_RECTS=on

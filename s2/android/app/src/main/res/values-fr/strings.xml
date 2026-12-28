@@ -415,6 +415,8 @@
     <string name="game_shaders_the_game_lacks_are_2">Les shaders qui manquent au jeu sont créés pendant son exécution</string>
     <string name="game_shaders_while_playing">Shaders pendant le jeu</string>
     <string name="game_show_hide_button_top_centre">Bouton afficher / masquer (en haut au centre)</string>
+    <string name="game_swipe_look">Glisser pour bouger la caméra</string>
+    <string name="game_swipe_look_note">Glissez sur la moitié droite libre de l’écran pour regarder autour de vous. Les touchers vont toujours au jeu. Laissez désactivé pour les jeux qui se jouent en glissant sur l’écran.</string>
     <string name="game_show_the_log_over_the">Afficher le journal par-dessus le jeu</string>
     <string name="game_skips_layers_drawn_over_later">Saute les couches recouvertes ensuite</string>
     <string name="game_stop_the_game">Arrêter le jeu</string>

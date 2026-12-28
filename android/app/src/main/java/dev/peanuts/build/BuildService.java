@@ -111,6 +111,9 @@ public final class BuildService extends Service {
     /** Runs the queue: the game just added, or the ones a killed process left */
     static Intent run(Context c) { return new Intent(c, BuildService.class).setAction(ACTION_BUILD); }
 
+    /** 3DECKER-NX: Go on anyway for a queue that waits for heat before a game, as the notification's: the packer has no job yet, so its own does nothing */
+    static Intent goOn(Context c) { return new Intent(c, BuildService.class).setAction(ACTION_GO_ON); }
+
     @Override public void onCreate() {
         super.onCreate();
         alive = true;
@@ -170,7 +173,7 @@ public final class BuildService extends Service {
         }
         if (ACTION_GO_ON.equals(action)) {   // the wait's Go on anyway: the heat wait is lifted for this run of the queue (CRITICAL or worse still waits)
             heatGoOn = true;
-            Log.i(TAG, "queue: Go on anyway (from the notification): the heat wait is lifted until the queue ends");
+            Log.i(TAG, "queue: Go on anyway: the heat wait is lifted until the queue ends");
             wakeWait();
             if (worker == null) { stopSelf(startId); return START_NOT_STICKY; }   // a stale notification: nothing waits here
             return START_STICKY;

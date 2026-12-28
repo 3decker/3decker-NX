@@ -557,6 +557,10 @@ public final class GameSheet {
                 + " The files chosen here go into its build."), 4);
         String w = BuildPipeline.waitReason();
         if (w != null) PUi.add(c, PUi.small(a, BuildQueue.waitText(w)), 4);
+        if (BuildPipeline.waitCanGoOn(a)) {   // 3DECKER-NX: the build has not started and the phone says it is hot: the way on is here too, not only in Builds
+            PUi.add(c, PUi.small(a, "If the phone does not feel hot, tap Go on anyway."), 4);
+            PUi.add(c, PUi.button(a, "Go on anyway", PUi.Kind.TONAL, v -> { Haptics.play(v, Haptics.Word.HEAVY); BuildPipeline.goOnAnyway(a); v.setVisibility(View.GONE); }), 10, PUi.wrap());
+        }
         LinearLayout buttons = PUi.row(a);
         buttons.setGravity(Gravity.CENTER_VERTICAL);
         buttons.addView(PUi.button(a, "Remove from queue", PUi.Kind.TONAL, Haptics.on(Haptics.Word.TICK, v -> PUi.confirmDanger(a, "Remove from the queue?",

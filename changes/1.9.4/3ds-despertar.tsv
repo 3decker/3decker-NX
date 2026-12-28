@@ -1,0 +1,9 @@
+games	-
+area	consolas
+kind	estabilidad
+status	en prueba
+tier	todas
+es	En portátiles de dos pantallas, un juego de 3DS ya no debería cerrarse cuando el aparato despierta. No lo hemos podido probar.
+pt	Em portáteis de duas telas, um jogo de 3DS não deve mais fechar quando o aparelho acorda. Não pudemos testar.
+en	On two-screen handhelds, a 3DS game should no longer close when the device wakes up. We could not test it.
+source	Oslosziz's port of Azahar's own fixes (GPL-3.0); only a normal start was tried

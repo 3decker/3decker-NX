@@ -1,9 +1,0 @@
-games	-
-area	consolas
-kind	nuevo
-status	en prueba
-tier	todas
-es	En portátiles de dos pantallas, los juegos de GameCube y Wii pueden mostrar en la segunda pantalla guardado rápido, carga rápida, avance rápido, menú, guía y lupa. Se activa en el menú del juego: Botones en la segunda pantalla. No está probado.
-pt	Em portáteis de duas telas, os jogos de GameCube e Wii podem mostrar na segunda tela salvamento rápido, carregamento rápido, avanço rápido, menu, guia e lupa. Ative no menu do jogo: Botões na segunda tela. Não foi testado.
-en	On two-screen handhelds, GameCube and Wii games can show quick save, quick load, fast forward, menu, guide and magnifier on the second screen. Turn it on in the in-game menu: Buttons on the second screen. Not tested.
-source	dual-screen sweep 2026-12-28; not tried on a phone yet

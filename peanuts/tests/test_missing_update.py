@@ -33,8 +33,11 @@ class MissingUpdate(unittest.TestCase):
         self.assertTrue(rows)
         for title, version in rows:
             tsv = [line.split('\t') for line in read(REPO / f'dm/games/{title}/game.tsv').splitlines() if line.startswith('build\t')]
-            self.assertEqual([r[1] for r in tsv], ['v0'], f'{title}: one v0 row, else its rows name their versions and the entry goes')
-            self.assertNotEqual(tsv[0][2], '1.0.0', title)
+            self.assertEqual([r[1] for r in tsv].count('v0'), 1, f'{title}: one v0 row, which the entry stands for')
+            for r in tsv:   # another version added later names its own number, an older one than the v0 row's
+                if r[1] != 'v0':
+                    self.assertTrue(0 < int(r[1][1:]) < int(version), f'{title}: {r[1]}')
+            self.assertNotEqual(next(r[2] for r in tsv if r[1] == 'v0'), '1.0.0', title)
             self.assertRegex(read(REPO / f'dm/games/{title}/README.md'), rf'\b(v|version `?v?){version}\b', f'{title}: its README names the package version')
 
     def test_the_words_the_version_is_read_from(self):

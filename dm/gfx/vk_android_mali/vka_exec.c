@@ -1696,7 +1696,7 @@ static void copy_bt(const p_copy_b2t *c, int to_tex) {
             {asp, lv, is3d ? 0 : l0 + (uint32_t)c->r.zoffset + (uint32_t)z, 1}, {c->r.xoffset, c->r.yoffset, is3d ? c->r.zoffset : 0}, {(uint32_t)c->r.width, (uint32_t)c->r.height, is3d ? (uint32_t)nz : 1}};
     if (to_tex) { vk.vkCmdCopyBufferToImage(g_cb, bounce ? s.buf : b, im->img, VK_IMAGE_LAYOUT_GENERAL, (uint32_t)n, rg);
         // 3DECKER-NX: the copied rectangle, as the texture copies below give it: a tile copied into a block-compressed atlas has only that tile decoded (vka_tex.c mali_bc_alias_sync_locked)
-        if (!is3d && c->r.xoffset >= 0 && c->r.yoffset >= 0 && c->r.width > 0 && c->r.height > 0)
+        if (VKA_ENV("DM_VK_MALI_BC_RECTS", 0) && !is3d && c->r.xoffset >= 0 && c->r.yoffset >= 0 && c->r.width > 0 && c->r.height > 0)
             vka_img_written_rect(im, lv, l0 + (uint32_t)c->r.zoffset, (uint32_t)nz, (uint32_t)c->r.xoffset, (uint32_t)c->r.yoffset, (uint32_t)c->r.width, (uint32_t)c->r.height);
         else vka_img_written(im);
         // PEANUTS(upstream-candidate): LEGO CITY UNDERCOVER moves texture storage with GPU buffer copies and the copy's result was only in the VkImage: the same bytes into the block-linear storage, in queue order

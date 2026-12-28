@@ -1,0 +1,9 @@
+games	04000470212CE000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	3102 1908 2327
+es	La app ya lee la forma en que este juego guarda sus gráficos, así que prepararlo no debería detenerse al terminar el paquete. Todavía no lo hemos probado con el juego.
+pt	O app já lê a forma como este jogo guarda seus gráficos, então prepará-lo não deve mais parar ao terminar o pacote. Ainda não testamos com o jogo.
+en	The app now reads the way this game keeps its graphics, so preparing it should no longer stop when finishing the pack. We have not tried it with the game yet.
+source	s2/dm/gfx/tools/shader_split.py SDF_LAYOUTS (seedds nxnative kpka.py, MIT)

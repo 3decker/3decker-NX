@@ -418,6 +418,8 @@
     <string name="game_shaders_the_game_lacks_are_2">Os shaders que faltam são compilados durante o jogo</string>
     <string name="game_shaders_while_playing">Shaders durante o jogo</string>
     <string name="game_show_hide_button_top_centre">Botão de mostrar/ocultar (no alto, ao centro)</string>
+    <string name="game_swipe_look">Deslizar para mover a câmera</string>
+    <string name="game_swipe_look_note">Deslize na metade direita livre da tela para olhar ao redor. Os toques continuam indo para o jogo. Deixe desligado em jogos que se jogam arrastando o dedo.</string>
     <string name="game_show_the_log_over_the">Mostrar log sobre o jogo</string>
     <string name="game_skips_layers_drawn_over_later">Ignora camadas cobertas por outras depois</string>
     <string name="game_stop_the_game">Parar o jogo</string>
@@ -1719,7 +1721,8 @@
     <string name="npu_open_helper">Abrir app auxiliar</string>
     <string name="npu_manual">Já ativei manualmente…</string>
     <string name="tdx_switch1_title">Um jogo de Switch 1</string>
-    <string name="tdx_switch1_body">%1$s é um jogo de Nintendo Switch 1 (%2$s). Os jogos de Switch 1 rodam na parte de Switch 1 deste app, com seus próprios perfis e suporte a 32 bits: adicione-o lá.</string>
+    <string name="tdx_switch1_body">%1$s é um jogo de Nintendo Switch 1 (%2$s). Os jogos de Switch 1 rodam na parte de Switch 1 deste app, com seus próprios perfis e suporte a 32 bits: adicione-o lá. Se adicionar aqui, o mais provável é que não termine de ser preparado ou não inicie.</string>
+    <string name="tdx_switch1_folder">Jogos de Switch 1 que não foram adicionados aqui: %1$s. Adicione-os na parte de Switch 1 deste app.</string>
     <string name="tdx_switch1_go">Adicionar no Switch 1</string>
     <string name="tdx_add_here">Adicionar aqui mesmo assim</string>
     <string name="tdx_untested_title">Não é um jogo testado</string>

@@ -1,0 +1,9 @@
+games	01004AD014BF0000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	3070
+es	Los DLC con unos bytes de relleno al final, como algunos de Sonic Frontiers, ya no se rechazan como dañados. Su contenido se comprueba igual que antes.
+pt	As DLCs com alguns bytes de preenchimento no fim, como algumas de Sonic Frontiers, não são mais recusadas como danificadas. O conteúdo é verificado como antes.
+en	DLC with a few padding bytes at the end, like some of Sonic Frontiers', is no longer refused as damaged. Its content is checked as before.
+source	nximport.c nca_checks, verify_test.c

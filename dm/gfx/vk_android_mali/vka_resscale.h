@@ -63,6 +63,18 @@ static inline int vkrs_deny_add(vkrs_deny *t, uint32_t w, uint32_t h, uint32_t f
     return 1;
 }
 
+// 3DECKER-NX: turns (DM_RES_SCALE_IMAGE=1, vka_resscale.inc vka_tex_rs_turn): a scaled target that a compute shader writes as an image is made 1x for the dispatch and may be
+// scaled again at its next pass, instead of its shape staying at 1x for the run. Each turn makes an image and copies its content, so a frame has room for a few: the same
+// image twice, VKRS_TURN_MAX in all, VKRS_TURN_BYTES of images at 1x. Past that the image stays at 1x as without turns, so a game that would turn all the time settles
+enum { VKRS_TURN_MAX = 8, VKRS_TURN_SAME = 2, VKRS_TURN_BYTES = 32 << 20 };
+typedef struct { uint64_t frame, bytes, serial[VKRS_TURN_MAX]; uint32_t n; } vkrs_turns;
+static inline int vkrs_turn_take(vkrs_turns *t, uint64_t frame, uint64_t serial, uint64_t bytes) {   // 1 = this turn has room (and is counted), 0 = none
+    if (t->frame != frame) { t->frame = frame; t->bytes = 0; t->n = 0; }
+    uint32_t same = 0; for (uint32_t i = 0; i < t->n; i++) same += t->serial[i] == serial;
+    if (t->n == VKRS_TURN_MAX || same == VKRS_TURN_SAME || bytes > VKRS_TURN_BYTES || t->bytes + bytes > VKRS_TURN_BYTES) return 0;
+    t->serial[t->n++] = serial; t->bytes += bytes; return 1;
+}
+
 // What a translated module does with the resolution scale (the Ryujinx translator's own scale code, read from its support buffer: SupportBuffer.cs, member 5
 // render_scale; InstEmitAttribute.cs, TexturePass.cs, HelperFunctionManager.cs): VKRS_SPV_RT: it divides gl_FragCoord by render_scale[0]; VKRS_SPV_TEX: it reads
 // render_scale[1 + i] (the helpers of a fetch by integer coordinates from, or a size query of, a plain 2D texture); VKRS_SPV_PIXEL: it has a fetch, an image read or

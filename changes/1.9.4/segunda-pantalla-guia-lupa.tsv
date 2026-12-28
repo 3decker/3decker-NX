@@ -1,0 +1,9 @@
+games	-
+area	consolas
+kind	nuevo
+status	en prueba
+tier	todas
+es	En portátiles de dos pantallas, los botones de la segunda pantalla traen dos páginas más: Guía muestra un PDF, un texto o una imagen que eliges de tu dispositivo y recuerda la página de cada juego, y Lupa muestra más grande la parte de la imagen que marques con el dedo, como un mapa. Se activa en el menú de pausa: Botones en la segunda pantalla. Lo probamos en nuestro teléfono con una segunda pantalla simulada, no en una portátil de verdad.
+pt	Em portáteis de duas telas, os botões da segunda tela ganham mais duas páginas: Guia mostra um PDF, um texto ou uma imagem que você escolhe do seu aparelho e lembra a página de cada jogo, e Lupa mostra maior a parte da imagem que você marcar com o dedo, como um mapa. Ative no menu de pausa: Botões na segunda tela. Testamos no nosso telefone com uma segunda tela simulada, não num portátil de verdade.
+en	On two-screen handhelds, the second screen's buttons have two more pages: Guide shows a PDF, a text or a picture you choose from your device and remembers the page for each game, and Magnifier shows larger the part of the picture you mark with your finger, such as a map. Turn it on in the pause menu: Buttons on the second screen. We tried it on our phone with a simulated second screen, not on a real handheld.
+source	the ideas of PPSSPP Duo, gameslate and mimir (GPL), no code of them; tried on a Fold 6 with a simulated display, 2026-12-28

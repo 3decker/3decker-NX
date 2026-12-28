@@ -4,6 +4,14 @@ On a Samsung Galaxy Z Fold 6 (Adreno 750, Snapdragon 8 Gen 3, Android 17), with 
 
 | Game | Console | Driver | What was tested | App |
 |---|---|---|---|---|
+| Super Mario Odyssey, Super Mario Bros. Wonder, New Super Mario Bros. U Deluxe, Mario Kart 8 Deluxe, Donkey Kong Country Returns HD, Pikmin 3 Deluxe | Switch | as each game is set | Their first screens at 60 fps (Pikmin 3 Deluxe at its own 30), no error, with a test build of 1.9.5 | 1.9.5 |
+| FIFA 23 | Switch | as the game is set | The menus and the training pitch at 60 fps, with the resolution scale at half and Try the scale in this game on, with a test build of 1.9.5 | 1.9.5 |
+| Mario Kart World | Switch 2 | as the app picks | The title screen at 32 to 48 fps, no crash, with test builds of 1.9.5 | 1.9.5 |
+| Super Mario 64 DS | Nintendo DS | melonDS | The title screens at 60 fps, a state continued, with a test build of 1.9.5 | 1.9.5 |
+| Super Mario Odyssey, Super Mario Bros. Wonder, New Super Mario Bros. U Deluxe, Breath of the Wild, Captain Toad, Mario Kart 8 Deluxe, Donkey Kong Country Returns HD, FIFA 23, Super Mario RPG, Super Mario Maker 2, Pikmin 3 Deluxe, MARVEL Cosmic Invasion | Switch | as each game is set | Their first screens at 60 fps (Pikmin 3 Deluxe at its own 30), no error; Captain Toad and MARVEL Cosmic Invasion also prepared again from nothing, with test builds of 1.9.4 | 1.9.4 |
+| Mario Kart World | Switch 2 | as the app picks | The title screen at 32 to 45 fps, no crash, with a test build of 1.9.4 | 1.9.4 |
+| SUPER MARIO 3D LAND | 3DS | Azahar | The title screen, with a test build of 1.9.4 | 1.9.4 |
+| Mario Kart: Double Dash!! | GameCube | Dolphin | The opening, with the new buttons on a simulated second screen, with a test build of 1.9.4 | 1.9.4 |
 | Super Mario Odyssey, Super Mario Bros. Wonder, New Super Mario Bros. U Deluxe, Breath of the Wild, Donkey Kong Country Returns HD, Captain Toad, Mario Kart 8 Deluxe | Switch | as each game is set | Their first screens at 60 fps, no error; Odyssey also with every picture touch-up on, with test builds of 1.9.3 | 1.9.3 |
 | Mario Kart World | Switch 2 | as the app picks | The title screen at 36 to 40 fps, no crash, with test builds of 1.9.3 | 1.9.3 |
 | Two free homemade games (Extreme Tux Racer, PSPixel Dungeon) | PSP | PPSSPP | 60 fps, one of them in a race and at 4x; a save state in each, one loaded again after closing the app, with test builds of 1.9.3 | 1.9.3 |

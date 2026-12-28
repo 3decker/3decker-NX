@@ -1,0 +1,9 @@
+games	040091C0232EE000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	3085 3052 1227 1010
+es	Preparar el juego ya no debería detenerse al buscar los gráficos: la app confundía trozos de los modelos 3D con gráficos comprimidos y se rendía después de 16. Todavía no lo hemos probado con el juego.
+pt	Preparar o jogo não deve mais parar ao procurar os gráficos: o app confundia pedaços dos modelos 3D com gráficos comprimidos e desistia depois de 16. Ainda não testamos com o jogo.
+en	Preparing the game should no longer stop while looking for the graphics: the app took pieces of the 3D models for compressed graphics and gave up after 16. We have not tried it with the game yet.
+source	s2/dm/gfx/tools/shader_split.py oodle_no_unreal

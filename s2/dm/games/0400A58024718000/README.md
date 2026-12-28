@@ -6,6 +6,10 @@
 
 Switch 2, Capcom's RE Engine, Havok and Wwise. SDK 20.5.15 (`Ounce`, the same `sdk` build ID as [Resident Evil 7 Biohazard Gold Edition](../0400101024F7A000/README.md)), NVN2 API 231.30. The tested NUP stores its complete build as `v0` with no display version metadata and one DLC (`0400A58024719002`, `re_dlc_000.pak`).
 
+## Memory maps at the start (3decker-NX)
+
+A player's log on an Adreno 825 with a Turnip driver ends in `CRASH sig=6`, inside the driver's compiler, while several `vk-prewarm` threads each made one pipeline for 9 to 17 seconds; the maps line reads `memory maps: 64025 of 65530`, almost all of them outside the guest block. One long Turnip compile adds up to about 28,000 maps (`vka_psogate.h`), and the gate counts 10,000 for each, so the start can let in more than fit. The profile offers `DM_VK_PREPARE_SLOTS=2` and `recommend any` turns it on. Nobody on the team has run it with this game. It does not touch the other stop of this game, where the GPU stays in compute shader `cc1baed32a8ed2e1`.
+
 ## What it needs
 
 | Setting | Why |

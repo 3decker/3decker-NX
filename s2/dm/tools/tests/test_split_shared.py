@@ -831,13 +831,19 @@ class PrepareShared(unittest.TestCase):
                 self.assertNotIn(bogus, asked)
                 self.assertIn('shader scan: 1 possible shader rows are no Oodle stream', self.said.getvalue())
 
-    BOGUS = b'\x0c\x06\0\0'   # a Kraken header by chance, whose one block fits: nothing in it rules the row out, and it is not the one Unreal writes
+    BOGUS = b'\x0c\x06\0\0\x7a' + bytes(123)   # a Kraken header by chance, whose two blocks fit to the last byte: nothing in it rules the row out, and it is not the one Unreal writes
+    BOGUS_RAW = 0x40000 + 768
+
+    @classmethod
+    def bogus(cls, i): return cls.BOGUS + cls.BOGUS[:5] + bytes([i]) * 123
 
     def test_rows_no_unreal_stream_can_be_never_reach_the_decoder(self):
         self.mark_decoder()
         rows = [(bytes.fromhex('8c0a0000770000008d0a000077000000') + bytes(103), 695040),   # #1091, The Adventures of Elliot: Unreal's own header, a block of 125 bytes in 119
                 (bytes.fromhex('0c050000e6190000050c0000807f0000') + bytes(6614), 1900544),   # #1010, Persona 3 Reload: LZNA
                 (bytes.fromhex('0c0b0000ac5300000c0b0000') + bytes(21918), 16711680),   # the same, Bitknit
+                (bytes.fromhex('0c0a0000e61900000c0a0000e6190000') + bytes(239), 3072),   # #3085, the same game: a block of 236 bytes in 255
+                (bytes.fromhex('0c060000827d0000090c0000cc330000') + bytes(239), 1536),   # the same
                 (bytes.fromhex('0c060000e6190000') + bytes(6622), 1900544)]   # a Kraken block that fits, and none behind it for the other 1.6 MB
         raws = [pixel(i) for i in range(1, 4)]
         for bogus, raw in rows:
@@ -853,7 +859,7 @@ class PrepareShared(unittest.TestCase):
         no = split.oodle_no_unreal
         block = b'\x0c\x06\0\0\x0f' + bytes(16)   # 256 KiB of output each
         self.assertFalse(no(block * 3, 0xA0000))
-        self.assertTrue(no(block * 2, 0xA0000))
+        self.assertTrue(no(block * 2, 0xA0000)); self.assertTrue(no(block * 3 + b'\0', 0xA0000))   # a block missing, a byte left
         self.assertFalse(no(b'\x8c\x8c\0\0\x0f' + bytes(19) + b'\x0c\x06\x07\xff\xff\0' + block, 0xA0000))   # with a checksum, then a fill
         self.assertFalse(no(b'\x4c\x06' + bytes(0x40000) + block, 0x40100))   # stored
         self.assertTrue(no(b'\x8c\x05' + bytes(90), 700)); self.assertTrue(no(b'\x8c\x8b' + bytes(90), 700))
@@ -865,7 +871,7 @@ class PrepareShared(unittest.TestCase):
         files = []
         for i, raw in enumerate(raws):
             files.append((f'Content/{i:03}a.uexp', shader_table([(packed(raw), raw)])))
-            if i < n: files.append((f'Content/{i:03}b.uexp', b'metadata' + shader_table([(self.BOGUS + bytes([i]) * 252, bytes(768))]) + b'more'))
+            if i < n: files.append((f'Content/{i:03}b.uexp', b'metadata' + shader_table([(self.bogus(i), bytes(self.BOGUS_RAW))]) + b'more'))
         pak_file(self.rom / 'Game.pak', files)
         return len(raws)
 
@@ -876,7 +882,7 @@ class PrepareShared(unittest.TestCase):
         said = self.said.getvalue()
         self.assertEqual(sum(c.startswith(self.BOGUS) for c in asked), 5)
         self.assertEqual(said.count('ended on a possible shader row, left out'), 5)
-        self.assertRegex(said, r'left out; a new decoder reads the rest: .*000b.uexp at 0x28, 256 -> 768 bytes, starts 0c 06 00 00 .* \(game called nn::diag abort')
+        self.assertRegex(said, r'left out; a new decoder reads the rest: .*000b.uexp at 0x28, 256 -> 262912 bytes, starts 0c 06 00 00 .* \(game called nn::diag abort')
         self.assertRegex(said, r'shader scan: 5 possible shader rows ended the game.s decoder and were left out .*the first: .*000b.uexp')
         self.assertIsNone(split._OODLE)
         self.assertEqual(list((self.root / 'resume').iterdir()), [])   # the ended decoders verified nothing: no kept results
@@ -892,7 +898,7 @@ class PrepareShared(unittest.TestCase):
     def test_row_that_ends_the_decoder_in_a_table_with_a_shader_is_an_error(self):
         self.mark_decoder()
         raw = pixel(1)
-        bad, good = (self.BOGUS + bytes(252), bytes(768)), (packed(raw), raw)
+        bad, good = (self.bogus(0), bytes(self.BOGUS_RAW)), (packed(raw), raw)
         for rows, why in (([bad, good], 'unreadable shader row'), ([good, bad], 'archive decoder service exited.*proven global table')):
             with self.subTest(why=why):
                 pak_file(self.rom / 'Game.pak', [('Engine/GlobalShaderCache-X.bin', shader_table(rows))])

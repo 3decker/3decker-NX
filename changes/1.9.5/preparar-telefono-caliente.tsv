@@ -1,0 +1,8 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	«Seguir de todos modos» vuelve a funcionar cuando la preparación espera porque el teléfono dice que está caliente. En la página Preparaciones el botón no hacía nada antes de empezar. Ahora también está en la página del juego, y el aviso explica qué hacer.
+pt	«Seguir mesmo assim» volta a funcionar quando a preparação espera porque o celular diz que está quente. Na página de preparações o botão não fazia nada antes de começar. Agora ele também está na página do jogo, e o aviso explica o que fazer.
+en	«Go on anyway» works again when a build waits because the phone says it is hot. On the Builds page the button did nothing before the build started. It is now on the game's page too, and the notice says what to do.

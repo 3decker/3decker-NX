@@ -414,6 +414,8 @@
     <string name="game_shaders_the_game_lacks_are_2">Shader, die dem Spiel fehlen, werden während des Laufs gebaut</string>
     <string name="game_shaders_while_playing">Shader beim Spielen</string>
     <string name="game_show_hide_button_top_centre">Ein-/Ausblenden-Taste (oben Mitte)</string>
+    <string name="game_swipe_look">Wischen bewegt die Kamera</string>
+    <string name="game_swipe_look_note">Wische über die freie rechte Bildschirmhälfte, um dich umzusehen. Tippen geht weiter an das Spiel. Lass es bei Spielen aus, die du durch Ziehen auf dem Bildschirm spielst.</string>
     <string name="game_show_the_log_over_the">Log über dem Spiel anzeigen</string>
     <string name="game_skips_layers_drawn_over_later">Überspringt Ebenen, die später überzeichnet werden</string>
     <string name="game_stop_the_game">Spiel beenden</string>

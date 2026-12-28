@@ -2720,7 +2720,7 @@ public final class MainActivity extends Activity {
                     android.util.Log.w("nxnative", "[RED] Add game: " + g.getName() + ": " + e);
                     continue;
                 }
-                if (single && !keep && TitleProbe.switch1Only(k.id)) { k.switch1 = true; continue; }   // 3DECKER-NX: a Switch 1 game: the Switch 1 side is offered first (added)
+                if (!keep && TitleProbe.switch1Only(k.id)) { k.switch1 = true; continue; }   // 3DECKER-NX: a Switch 1 game: the Switch 1 side is offered first (added); in a folder it is left out and named (#3074)
                 if (Profile.curated(k.id) == null && Profile.canGenerate(k.id)) {
                     k.found = DumpLayout.find(g);
                     if (k.found.error != null) { k.error = k.found.error; continue; }
@@ -2793,8 +2793,9 @@ public final class MainActivity extends Activity {
             });
             return;
         }
-        List<String> ok = new ArrayList<>(), unsupported = new ArrayList<>(), prepare = new ArrayList<>(), noPack = new ArrayList<>(), failed = new ArrayList<>(), twice = new ArrayList<>();
+        List<String> ok = new ArrayList<>(), unsupported = new ArrayList<>(), prepare = new ArrayList<>(), noPack = new ArrayList<>(), failed = new ArrayList<>(), twice = new ArrayList<>(), switch1 = new ArrayList<>();
         for (Pick k : picks) {
+            if (k.switch1) { switch1.add(k.game.getName()); continue; }   // 3DECKER-NX: its place is the Switch 1 side
             if (k.owner != null) continue;   // an update or DLC beside its game: the game finds it there (Nup.companions)
             if (k.unsupported) { unsupported.add(k.game.getName() + " (" + k.id + ")"); continue; }
             if (k.error != null) { failed.add(k.plain != null ? k.game.getName() + ": " + k.plain : k.error); continue; }
@@ -2813,6 +2814,7 @@ public final class MainActivity extends Activity {
         if (!ok.isEmpty()) m.append(Tx.s(R.string.home_added_list, TextUtils.join(", ", ok)));
         if (!prepare.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append(Tx.s(R.string.home_needs_prepare_list, TextUtils.join(", ", prepare)));
         if (!unsupported.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append(Tx.s(R.string.home_not_in_version_list, TextUtils.join(", ", unsupported)));
+        if (!switch1.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append(Words.s("tdx_switch1_folder", "Switch 1 games, not added here: %1$s. Add them on the Switch 1 side of this app.", TextUtils.join(", ", switch1)));   // 3DECKER-NX
         if (!noPack.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append(Tx.s(R.string.home_no_pack_found_list, TextUtils.join(", ", noPack)));
         if (!failed.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append(Tx.s(R.string.home_not_added_list, TextUtils.join(" ", failed)));
         if (!twice.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append(Tx.s(R.string.home_both_cards_kept, TextUtils.join(", ", twice)));
@@ -3246,7 +3248,7 @@ public final class MainActivity extends Activity {
     /** 3DECKER-NX: a Switch 1 game picked here: the Switch 1 side is offered (toSwitch1); here: the add goes on here */
     private void switch1Offer(File game, Uri from, String id, Runnable here) {
         new PadFocus.Builder(this).setTitle(Words.s("tdx_switch1_title", "A Switch 1 game"))
-                .setMessage(Words.s("tdx_switch1_body", "%1$s is a Nintendo Switch 1 game (%2$s). Switch 1 games run on the Switch 1 side of this app, with their own profiles and 32-bit support: add it there.", game.getName(), id))
+                .setMessage(Words.s("tdx_switch1_body", "%1$s is a Nintendo Switch 1 game (%2$s). Switch 1 games run on the Switch 1 side of this app, with their own profiles and 32-bit support: add it there. Added here, it will most likely not finish preparing or not start.", game.getName(), id))
                 .setPositiveButton(Words.s("tdx_switch1_go", "Add on Switch 1"), (d, w) -> toSwitch1(game, from, id))
                 .setNegativeButton(android.R.string.cancel, null)
                 .setNeutralButton(Words.s("tdx_add_here", "Add here anyway"), (d, w) -> here.run()).show();

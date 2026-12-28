@@ -373,8 +373,17 @@ public final class BuildPipeline {
 
     /** The build card's Go on anyway: the packer's heat pause is lifted for this job, as the build notification's Go on anyway does (remembered for the device, #93) */
     public static void goOnAnyway(Context ctx) {
-        try { ctx.startService(Upstream.packGoOn(ctx)); }
+        // 3DECKER-NX: the queue itself waits before the game: the packer runs nothing then and dropped the tap (Builds' button did nothing)
+        try { ctx.startService(BuildQueue.WAIT_HEAT.equals(waitReason) ? BuildService.goOn(ctx) : Upstream.packGoOn(ctx)); }
         catch (RuntimeException e) { Log.w(TAG, "go on anyway: " + e); }
+    }
+
+    /** 3DECKER-NX: whether the queue waits for heat before a game and Go on anyway starts it now (not at CRITICAL or worse, where the wait stays: PackPolicy) */
+    public static boolean waitCanGoOn(Context ctx) {
+        if (!BuildQueue.WAIT_HEAT.equals(waitReason)) return false;
+        android.os.PowerManager pm = ctx.getSystemService(android.os.PowerManager.class);
+        try { return pm != null && Upstream.packPolicyCanOverride("thermal", pm.getCurrentThermalStatus()); }
+        catch (RuntimeException e) { return false; }
     }
 
     /** A setting the queue's wait reads changed (Settings › Library › Builds): a service that waits looks again now, not at its next round; a queue parked for the night starts again */

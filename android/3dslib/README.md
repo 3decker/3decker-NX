@@ -60,8 +60,8 @@ The app's `build.gradle` adds it, with the libraries Azahar's own build has, whe
 
 `azahar-2127.1.1-wake.patch` is five commits of the branch `stable-wakefix` of https://github.com/Oslosziz/azahar (4de52969f8, c3b02b28ee, aeefcf0122, 2a8c10a77c and 550575299e;
 GPL-3.0), Oslosziz's port to 2127.1.1 of Azahar's own a77d5f521 and d114a544a by NovaChild. On a handheld with two screens the emulator could close when it woke up: the game's
-windows were drawn to after Android took them away, and a second window was made while the display was still off. **Not built or tried yet**: the `azahar-3ds.aar` in use is from
-before it, so the library has to be built again.
+windows were drawn to after Android took them away, and a second window was made while the display was still off. The `azahar-3ds.aar` built on
+2026-12-28 has it: Super Mario 3D Land starts and draws on a Fold 6; waking up a two-screen handheld was not tried.
 
 ## Speed
 

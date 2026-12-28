@@ -5502,10 +5502,13 @@ static void write_tex(int id, VkCommandBuffer cb, VkWriteDescriptorSet *w, VkDes
         pthread_mutex_unlock(&g_tmu);
     }
     // (img_storage_upgrade runs without nvn_pool_use: it copies image to image and never reads the storage)
-    if (im && e->img && im->m.z) { pthread_mutex_lock(&g_tmu); img_own(im, cb); pthread_mutex_unlock(&g_tmu); }   // (shaders write it: memory of its own first)
-    if (im && e->img && !(im->usage & VK_IMAGE_USAGE_STORAGE_BIT)) { pthread_mutex_lock(&g_tmu); img_storage_upgrade(im, cb, VK_FORMAT_UNDEFINED); pthread_mutex_unlock(&g_tmu); }
-    if (im && e->img) { VkFormat need = img_view_learn(e, im); if (need) { pthread_mutex_lock(&g_tmu); img_storage_upgrade(im, cb, need); pthread_mutex_unlock(&g_tmu); } }
-    VkImageView view = (im && !treg_dead(id, e)) ? view_of(e, im, -1, 0, VK_FORMAT_UNDEFINED, 0, NULL) : VK_NULL_HANDLE;   // PEANUTS
+    // 3DECKER-NX: DM_RES_SCALE_IMAGE: a scaled target only registered in the image pool stays scaled, its image slot null, until a dispatch binds it (vka_tex_rs_turn names it here
+    // again at 1x): the registration alone sent every such target to 1x for the run (FIFA 23). A shader that writes it through the pool alone is not seen
+    int rs_wait = im && e->img && im->rsc && vka_rs_turns();
+    if (im && e->img && !rs_wait && im->m.z) { pthread_mutex_lock(&g_tmu); img_own(im, cb); pthread_mutex_unlock(&g_tmu); }   // (shaders write it: memory of its own first)
+    if (im && e->img && !rs_wait && !(im->usage & VK_IMAGE_USAGE_STORAGE_BIT)) { pthread_mutex_lock(&g_tmu); img_storage_upgrade(im, cb, VK_FORMAT_UNDEFINED); pthread_mutex_unlock(&g_tmu); }
+    if (im && e->img && !rs_wait) { VkFormat need = img_view_learn(e, im); if (need) { pthread_mutex_lock(&g_tmu); img_storage_upgrade(im, cb, need); pthread_mutex_unlock(&g_tmu); } }
+    VkImageView view = (im && !rs_wait && !treg_dead(id, e)) ? view_of(e, im, -1, 0, VK_FORMAT_UNDEFINED, 0, NULL) : VK_NULL_HANDLE;   // PEANUTS
     if (!view) view = g_null_view;
     *serial = view != g_null_view && im ? im->serial : 0;
     pthread_mutex_lock(&g_tmu);
@@ -6777,7 +6780,7 @@ static void mali_bc_alias_ordered_locked(VkCommandBuffer cb, const bc_ent *ent, 
 }
 
 // The blocks written into src decoded on the CPU into dst's uncompressed image. 3DECKER-NX: only the rectangles the game wrote (ent, as the native BC path above and
-// vk_android copy them; DM_VK_MALI_BC_RECTS=0: the whole image each time, as before 1.9.4). Biomutant's virtual texture atlas (5712x5712, 42 tiles of 136 pixels a side) was
+// vk_android copy them) with DM_VK_MALI_BC_RECTS=1, on in Biomutant only until a Mali phone has run it; without it the whole image each time, as before 1.9.4). Biomutant's virtual texture atlas (5712x5712, 42 tiles of 136 pixels a side) was
 // read back and decoded whole, about 10 s, for each batch of tiles
 static void mali_bc_alias_sync_locked(VkCommandBuffer cb, const bc_ent *ent, vka_img *dst) {
     vka_img *src = ent->im;
@@ -6786,7 +6789,7 @@ static void mali_bc_alias_sync_locked(VkCommandBuffer cb, const bc_ent *ent, vka
     if (!dst_bpb || !dst_bpp) return;
     VkBufferImageCopy creg[BC_RECTS]; uint32_t nreg = 0; uint64_t total = 0;
     vka_bc_rect px[BC_RECTS];   // each region's pixels in dst (creg: its blocks in src)
-    int part = !ent->full && ent->nrect && VKA_ENV("DM_VK_MALI_BC_RECTS", 1);
+    int part = !ent->full && ent->nrect && VKA_ENV("DM_VK_MALI_BC_RECTS", 0);
     for (uint32_t k = 0; k < (part ? ent->nrect : src->levels) && nreg < BC_RECTS; k++) {
         uint32_t lv = part ? ent->r[k].lv : k, l0 = part ? ent->r[k].l0 : 0, nl = part ? ent->r[k].nl : src->layers;
         if (lv >= src->levels || lv >= dst->levels || !nl || l0 >= src->layers || nl > src->layers - l0) continue;

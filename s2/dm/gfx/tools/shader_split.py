@@ -1092,22 +1092,45 @@ def kpka_jobs(files, parts=64):
     jobs += [(p_, r_, tuple(es)) for (p_, r_), es in cur.items()]
     return jobs, {p for p, _ in paks}
 
-SDF_LAYOUTS = ((0x10, 0x108, 0, 8), (0x18, 0x110, 8, 0x58), (0x18, 0x110, 8, 0x60))   # (first entry, entry length, the stage record's lengths at, its control section at), sdf_shaders
+SDF_LAYOUTS = ((0x10, 0x108, 0, 8), (0x10, 0x110, 8, 0x58), (0x18, 0x110, 8, 0x58), (0x18, 0x110, 8, 0x60))   # (first entry, entry length, the stage record's lengths at, its control section at), sdf_shaders
+def _stage_matches(st, ctl, code):
+    if nvn2_ctl(ctl):
+        got = nvn2_stage(ctl, code)
+        return got == st or (st, got) == ('hs', 'ms')
+    return st == 'cs' or sph_stage(code) == st
+
 def sdf_layout(d, n, label):
     """The one SDF_LAYOUTS entry under which every stage offset of every entry leads to a control section; every layout is SDF version 1"""
-    def fits(lay):
+    def fits(lay, check_stage=False):
         base, size, lens, at = lay
-        if base + size * n > len(d): return False
-        offs = [o for i in range(n) for o in struct.unpack_from('<6Q', d, base + size * i + 0x10) if o]
-        return bool(offs) and all(o + at + 4 <= len(d) and d[o + at:o + at + 4] == CTL_MAGIC for o in offs)
+        end = base + size * n
+        if end > len(d): return False
+        any_off = False
+        for i in range(n):
+            offs = struct.unpack_from('<6Q', d, base + size * i + 0x10)
+            for st, o in zip(SDF_STAGES, offs):
+                if not o: continue
+                any_off = True
+                if o < end or o + at + 4 > len(d) or d[o + at:o + at + 4] != CTL_MAGIC: return False
+                if check_stage:
+                    if o + lens + 8 > len(d): return False
+                    nctl, ncode = struct.unpack_from('<II', d, o + lens)
+                    if o + at + nctl + ncode > len(d): return False
+                    ctl, code = d[o + at:o + at + nctl], d[o + at + nctl:o + at + nctl + ncode]
+                    if not _stage_matches(st, ctl, code): return False
+        return any_off
     lay = [x for x in SDF_LAYOUTS if fits(x)]
+    if len(lay) > 1:
+        narrowed = [x for x in lay if fits(x, check_stage=True)]
+        if len(narrowed) == 1: return narrowed[0]
     if len(lay) != 1: red(f'{label}: the SDF entries fit {len(lay)} of the {len(SDF_LAYOUTS)} known layouts')
     return lay[0]
 
 def sdf_shaders(d, label):
-    """RE Engine shader definition ('SDF\\0'): u16 version 1, u16 entry count, then one of three layouts (sdf_layout picks the one the file's offsets fit). Each entry has six u64 offsets at +0x10
+    """RE Engine shader definition ('SDF\\0'): u16 version 1, u16 entry count, then one of four layouts (sdf_layout picks the one the file's offsets fit). Each entry has six u64 offsets at +0x10
     (vertex, hull, domain, geometry, pixel, compute; 0 = no stage), each to a stage record of {u32 control length, u32 code length} followed by the control section and the code area. Compute code has no header.
     · Monster Hunter Rise (2,685 SDF files in its PAKs, SDK 11) and Ghost Trick: a u64, then 0x108-byte entries from +0x10; the record is the two lengths, then the control section.
+    · Kunitsu-Gami: Path of the Goddess (1,022 non-empty of 1,067 files, Switch 2, NVN2): a u64, then PRAGMATA's 0x110-byte entries from +0x10 with 0x58-byte stage record headers.
     · PRAGMATA (759 files, Switch 2, NVN2): two u64s, then 0x110-byte entries from +0x18 (entry +0: the offset of its name); the record is a 0x58-byte header, the lengths at +8 after a u64 hash,
       then the control section.
     · Resident Evil 4 (Switch 2, NVN2; 23 of its 821 SDF files hold entries, 20,311 stage records): PRAGMATA's entries, with a 0x60-byte record header (the control section at +0x60).
@@ -2779,7 +2802,8 @@ def oodle_first_block_fits(code, raw):
 def oodle_no_unreal(code, raw):
     """Whether a stream with a readable header cannot be one that Unreal wrote: LZNA or Bitknit (Unreal's compressor list has Kraken, Mermaid, Selkie and Leviathan alone, and a newer
     Oodle ends the program on the old types), or a block announced after the first 256 KiB of output that is not there. Persona 3 Reload (#1010): 6630 -> 1900544 bytes, 0c 05, and
-    21930 -> 16711680, 0c 0b, both integers of a skeletal mesh; sixteen rows ended its decoder in the first 2 % of the game"""
+    21930 -> 16711680, 0c 0b, both integers of a skeletal mesh; sixteen rows ended its decoder in the first 2 % of the game.
+    Or bytes left after its last block, which a stream does not have (3DECKER-NX, #3085, the same game's meshes: 255 -> 3072 bytes, 0c 0a 00 00 e6, a block of 236 bytes in 255)"""
     at = 0
     while raw > 0:
         part = code[at:]
@@ -2790,7 +2814,7 @@ def oodle_no_unreal(code, raw):
             size = int.from_bytes(part[2:5], 'big') & 0x3FFFF
             at += 6 if size == 0x3FFFF else 5 + (3 if part[1] & 0x80 else 0) + size + 1   # a fill: the value follows its size
         raw -= out
-    return False
+    return at != len(code)
 
 def oodle_whole_block(code, raw):
     """Whether these bytes are one Kraken-family block to their last byte (oodle_first_block_fits): what chance does not give, so a row that may well be a shader"""

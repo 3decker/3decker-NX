@@ -413,6 +413,8 @@
     <string name="game_shaders_the_game_lacks_are_2">游戏缺少的着色器会在运行时生成</string>
     <string name="game_shaders_while_playing">游玩时的着色器</string>
     <string name="game_show_hide_button_top_centre">显示/隐藏按钮（顶部中央）</string>
+    <string name="game_swipe_look">滑动移动视角</string>
+    <string name="game_swipe_look_note">在屏幕右半边的空白处滑动即可环顾四周。点按仍会传给游戏。需要在屏幕上拖动来玩的游戏请保持关闭。</string>
     <string name="game_show_the_log_over_the">在游戏上方显示日志</string>
     <string name="game_skips_layers_drawn_over_later">跳过之后被覆盖的层</string>
     <string name="game_stop_the_game">停止游戏</string>

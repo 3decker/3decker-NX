@@ -413,6 +413,8 @@
     <string name="game_shaders_the_game_lacks_are_2">Các shader còn thiếu được tạo khi trò chơi đang chạy</string>
     <string name="game_shaders_while_playing">Shader trong khi chơi</string>
     <string name="game_show_hide_button_top_centre">Nút hiện / ẩn (giữa mép trên)</string>
+    <string name="game_swipe_look">Vuốt để xoay camera</string>
+    <string name="game_swipe_look_note">Vuốt ở nửa phải còn trống của màn hình để nhìn xung quanh. Các lần chạm vẫn đến trò chơi. Hãy tắt ở những trò chơi bằng cách kéo trên màn hình.</string>
     <string name="game_show_the_log_over_the">Hiện nhật ký trên trò chơi</string>
     <string name="game_skips_layers_drawn_over_later">Bỏ qua các lớp sẽ bị vẽ đè</string>
     <string name="game_stop_the_game">Dừng trò chơi</string>

@@ -889,7 +889,18 @@ int vka_rp_rs(const p_set_rt *rt, int has_rt) {
     if (!all && !any) { g_rs_forced = 1; return 0; }
     if (PC.n) pc_flush();                      // clears waiting for these targets measured their rectangles at the scale the targets had
     if (all) for (int i = 0; i < n; i++) if (!im[i]->rsc) { int r = vka_tex_rs_up(im[i], g_cb); if (r < 0) return -1; if (!r) { all = 0; break; } }
-    if (!all) { g_rs_forced = 1; for (int i = 0; i < n; i++) if (im[i]->rsc && !vka_tex_rs_down(im[i], g_cb, RS_WHY_PASS_MIX)) return -1; }
+    if (!all) {   // 3DECKER-NX: which target keeps the pass at 1x: the down lines name only the ones that follow it
+        static int said; if (said < 12) for (int i = 0; i < n && said < 12; i++) if (!im[i]->rsc && im[i]->rs_no) { said++;
+            VLOG("res scale: pass of %d targets kept at 1x by texture serial %llu %ux%u NVN format %#x flags %#x (%s, %u levels, %u layers, %u samples; frame %llu)", n, (unsigned long long)im[i]->serial,
+                 im[i]->d.width, im[i]->d.height, im[i]->d.format, im[i]->d.flags, im[i]->f.kind >= 3 ? "depth" : "colour", (unsigned)im[i]->levels, (unsigned)im[i]->layers, (unsigned)im[i]->samples, (unsigned long long)vka_frame()); }
+    }
+    if (!all) {
+        g_rs_forced = 1; const vka_img *no = NULL; for (int i = 0; i < n && !no; i++) if (!im[i]->rsc && im[i]->rs_no) no = im[i];
+        for (int i = 0; i < n; i++) if (im[i]->rsc) {
+            if (no && (no->d.width != im[i]->d.width || no->d.height != im[i]->d.height) && vka_tex_rs_mix(im[i], g_cb)) continue;   // 3DECKER-NX
+            if (!vka_tex_rs_down(im[i], g_cb, RS_WHY_PASS_MIX)) return -1;
+        }
+    }
     return all;
 }
 // A scissor's edges in a pass's pixels (rsc: the pass is over scaled targets): the game's own, clamped at 0 on the low side as before, or scaled with both edges rounded down
@@ -4821,6 +4832,11 @@ void vka_dispatch(vka_dstate *d, const p_dispatch *dp) {
     if (vka_tex_bc_sync_any_pending() || make_sampled_images(sh, 1)) {   // PEANUTS: sampled images and their BC alias writes before the dispatch's writes (PR #824)
         make_sampled_images(sh, 0);
         bc_sync_reads(sh, 0, "dispatch sampled texture");   // (no pass is open: vka_rp_end above)
+    }
+    // 3DECKER-NX: DM_RES_SCALE_IMAGE: the scaled targets this dispatch binds as shader images go to 1x here, before the scale of the textures it fetches is settled
+    if (vka_rs_on() && vka_rs_turns()) for (int i = 0; i < g_wk.n[5]; i++) {
+        const vka_res *r = &g_wk.r[5][i]; if (r->what != VKA_R_IMG || !r->tid || vka_tex_id_is_buffer(r->tid)) continue;
+        vka_tex_rs_turn(r->tid, g_cb);
     }
     if (vka_rs_on()) rs_fetch_fix(sh, d);   // PEANUTS: DM_RES_SCALE: a shader that fetches by pixel sees its 2D textures at one scale
     if (g_do_nk || g_do_all) dobj_note(sh[5]->key, g_wk.r[5], g_wk.n[5]);   // DM_VK_DISP_OBJ (g_do_nk -1: not read yet)

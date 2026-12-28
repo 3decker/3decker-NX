@@ -147,7 +147,7 @@ class Static(unittest.TestCase):
 class Jvm(unittest.TestCase):
     def test_console_swipe_and_files(self):
         with tempfile.TemporaryDirectory() as d:
-            srcs = [NX / 'ConsoleSwipe.java', NX / 'GbaFiles.java', JT / 'dev/nxnative/android/ConsoleSwipeJvmTest.java']
+            srcs = [NX / 'ConsoleSwipe.java', NX / 'ConsoleHide.java', NX / 'GbaFiles.java', JT / 'dev/nxnative/android/ConsoleSwipeJvmTest.java']
             c = javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d] + [str(s) for s in srcs], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)
             r = javarun.run(['java', '-cp', d, 'dev.nxnative.android.ConsoleSwipeJvmTest'], capture_output=True, text=True)

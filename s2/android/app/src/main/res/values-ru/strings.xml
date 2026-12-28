@@ -416,6 +416,8 @@
     <string name="game_shaders_the_game_lacks_are_2">Недостающие шейдеры компилируются во время игры</string>
     <string name="game_shaders_while_playing">Шейдеры во время игры</string>
     <string name="game_show_hide_button_top_centre">Кнопка показа и скрытия (вверху по центру)</string>
+    <string name="game_swipe_look">Движение камеры свайпом</string>
+    <string name="game_swipe_look_note">Проводите по свободной правой половине экрана, чтобы осматриваться. Касания по-прежнему идут в игру. Не включайте в играх, где нужно водить пальцем по экрану.</string>
     <string name="game_show_the_log_over_the">Показывать журнал поверх игры</string>
     <string name="game_skips_layers_drawn_over_later">Пропуск слоёв, которые будут перекрыты</string>
     <string name="game_stop_the_game">Остановить игру</string>

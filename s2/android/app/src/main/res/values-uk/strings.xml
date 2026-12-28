@@ -416,6 +416,8 @@
     <string name="game_shaders_the_game_lacks_are_2">Шейдери, яких бракує грі, збираються під час її роботи</string>
     <string name="game_shaders_while_playing">Шейдери під час гри</string>
     <string name="game_show_hide_button_top_centre">Кнопка показу / приховування (угорі по центру)</string>
+    <string name="game_swipe_look">Рух камери свайпом</string>
+    <string name="game_swipe_look_note">Проводьте по вільній правій половині екрана, щоб озиратися. Дотики й далі йдуть у гру. Не вмикайте в іграх, де треба водити пальцем по екрану.</string>
     <string name="game_show_the_log_over_the">Показувати лог поверх гри</string>
     <string name="game_skips_layers_drawn_over_later">Пропускає шари, які все одно перекриваються пізніше</string>
     <string name="game_stop_the_game">Зупинити гру</string>

@@ -61,7 +61,7 @@ class Wiring(unittest.TestCase):
     def test_scan_syncs_after_the_games_own_covers(self):
         lib = read(JAVA / 'ui/Library.java')
         scan = lib[lib.index('private void scan()'):lib.index('private void staleCheck()')]
-        self.assertLess(scan.index('LibraryScanner.icon(a, x)'), scan.index('GamePictures.sync(a, t, list);'))
+        self.assertLess(scan.index('coverFile(a, x)'), scan.index('GamePictures.sync(a, t, list);'))
         self.assertLess(scan.index('GamePictures.sync(a, t, list);'), scan.index('CompanionPort.fetch()'))   # not behind the network
 
     def test_a_stand_in_is_never_kept_beside_a_nup(self):

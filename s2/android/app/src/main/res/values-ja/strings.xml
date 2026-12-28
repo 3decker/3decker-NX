@@ -414,6 +414,8 @@
     <string name="game_shaders_the_game_lacks_are_2">不足しているシェーダーをゲームの実行中にビルドします</string>
     <string name="game_shaders_while_playing">プレイ中のシェーダー処理</string>
     <string name="game_show_hide_button_top_centre">表示切り替えボタン（上部中央）</string>
+    <string name="game_swipe_look">スワイプでカメラを動かす</string>
+    <string name="game_swipe_look_note">画面右半分の空いている所をスワイプすると見回せます。タップはそのままゲームに届きます。画面をドラッグして遊ぶゲームではオフにしてください。</string>
     <string name="game_show_the_log_over_the">ゲーム上にログを表示</string>
     <string name="game_skips_layers_drawn_over_later">後で上書きされるレイヤーをスキップします</string>
     <string name="game_stop_the_game">ゲームを停止</string>

@@ -413,6 +413,8 @@
     <string name="game_shaders_the_game_lacks_are_2">Shader yang belum tersedia dikompilasi saat game berjalan</string>
     <string name="game_shaders_while_playing">Shader saat bermain</string>
     <string name="game_show_hide_button_top_centre">Tombol tampilkan/sembunyikan (tengah atas)</string>
+    <string name="game_swipe_look">Geser untuk menggerakkan kamera</string>
+    <string name="game_swipe_look_note">Geser di separuh kanan layar yang kosong untuk melihat sekeliling. Ketukan tetap masuk ke game. Biarkan mati di game yang dimainkan dengan menggeser layar.</string>
     <string name="game_show_the_log_over_the">Tampilkan log di atas game</string>
     <string name="game_skips_layers_drawn_over_later">Lewati lapisan yang nantinya tertutup</string>
     <string name="game_stop_the_game">Hentikan game</string>

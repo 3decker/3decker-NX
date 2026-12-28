@@ -1102,10 +1102,10 @@ body:
       label: "3decker-NX version"
       description: "Filled by the app above? Leave this empty. Settings › About shows it. In an older version, please try the newest first: many problems are fixed there."
       options:
-        - "1.9.3 (the newest)"
-        - "1.9.2"
-        - "1.9.1"
-        - "1.9.0 or older"
+        - "1.9.5 (the newest)"
+        - "1.9.4"
+        - "1.9.3"
+        - "1.9.2 or older"
         - "A test or development build (say which in \"Anything else\")"
   - type: dropdown
     id: apk

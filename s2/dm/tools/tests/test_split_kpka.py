@@ -80,5 +80,32 @@ class Kpka(unittest.TestCase):
             self.assertEqual(got, want)
 
 
+class SdfLayouts(unittest.TestCase):
+    """3DECKER-NX (#3102, #1908, #2327): each known layout is picked for its own file, Kunitsu-Gami's (entries from +0x10, 0x58-byte record headers) too"""
+    @staticmethod
+    def sdf(lay, entries):   # entries: the stage slots each entry has
+        base, size, lens, at = lay
+        head = bytearray(base + size * len(entries)); head[:8] = struct.pack('<4sHH', b'SDF\0', 1, len(entries)); body = b''
+        for i, slots in enumerate(entries):
+            for s in slots:
+                struct.pack_into('<Q', head, base + size * i + 0x10 + 8 * s, len(head) + len(body))
+                rec = bytearray(at); struct.pack_into('<II', rec, lens, 0x20, 0x20); body += bytes(rec) + ss.CTL_MAGIC.ljust(0x20, b'\0') + bytes([s]) * 0x20
+        return bytes(head) + body
+
+    def setUp(self):   # a record's code names its slot: what the control section and the program header say of a real one
+        real = ss._stage_matches; ss._stage_matches = lambda st, ctl, code: ss.SDF_STAGES[code[0]] == st
+        self.addCleanup(setattr, ss, '_stage_matches', real)
+
+    def test_each_layout(self):
+        self.assertIn((0x10, 0x110, 8, 0x58), ss.SDF_LAYOUTS)
+        for lay in ss.SDF_LAYOUTS:
+            for entries in ([(0, 4), (0, 4), (5,)], [(4,)], [(1, 4)] * 3):
+                with self.subTest(lay=lay, entries=entries): self.assertEqual(ss.sdf_layout(self.sdf(lay, entries), len(entries), 't'), lay)
+
+    def test_no_layout(self):
+        d = bytearray(self.sdf(ss.SDF_LAYOUTS[1], [(0, 4)])); d[-0x40:-0x3c] = b'none'
+        with self.assertRaises(SystemExit): ss.sdf_layout(bytes(d), 1, 't')
+
+
 if __name__ == '__main__':
     unittest.main()

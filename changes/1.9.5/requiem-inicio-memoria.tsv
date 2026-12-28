@@ -1,0 +1,9 @@
+games	0400A58024718000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	3039
+es	Al iniciar, el juego prepara como mucho dos gráficos a la vez, para no llegar a un límite de memoria de Android que lo cerraba. El inicio tarda más. Falta comprobarlo en un teléfono. El otro cierre, el de la pantalla de título, sigue sin arreglo.
+pt	Ao iniciar, o jogo prepara no máximo dois gráficos por vez, para não chegar a um limite de memória do Android que o fechava. O início demora mais. Falta confirmar em um celular. A outra parada, a da tela de título, continua sem correção.
+en	At the start, the game makes at most two graphics programs at once, so it does not reach an Android memory limit that closed it. The start takes longer. Still to be checked on a phone. The other stop, on the title screen, is not fixed.
+source	s2 game.tsv option DM_VK_PREPARE_SLOTS (report #3039)

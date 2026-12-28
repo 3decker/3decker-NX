@@ -1,0 +1,9 @@
+games	0100853015E86000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	2711
+es	Ya no debería cerrarse al arrancar por cambiar un texto que la app le entrega. Todavía no lo hemos probado con el juego.
+pt	Não deve mais fechar ao iniciar por mudar um texto que o app entrega a ele. Ainda não testamos com o jogo.
+en	It should no longer close at start for changing a piece of text the app gives it. We have not tried it with the game yet.
+source	dm/host/main.c g_arg0
