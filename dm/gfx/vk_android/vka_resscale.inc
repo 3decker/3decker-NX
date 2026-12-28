@@ -89,8 +89,15 @@ static void rs_no_note(const vka_img *im, int why) {
                                               im->d.format, im->d.flags, g_rs_no_why[why], n);
 }
 // im may be scaled: what it is and how it is filled, and its shape is not denied. Caller holds g_tmu
+// 3DECKER-NX: DM_RES_SCALE_IMAGE=1 (read once): the player's Try the scale in this game
+int vka_rs_turns(void) { static int on = -1; if (on < 0) { const char *e = getenv("DM_RES_SCALE_IMAGE"); on = e && atoi(e) != 0; } return on; }
+enum { RS_TURN = -2 };   // rs_set_locked's why: 1x for a compute shader's write, not denied
+static vkrs_turns g_rs_turns;   // (under g_tmu)
 static int rs_can_locked(vka_img *im) {
     if (im->rs_no || !im->inited) return 0;
+    // An image that turns every frame and that another thread holds (the window's, held by the present) could find that thread reading it, and its pass's draws would be left
+    // out for a frame: it stays at 1x
+    if (im->rs_turn && im->holds) { im->rs_no = 1; vka_rs_st.turn_full++; return 0; }
     const nvn_texdesc *d = &im->d; int no = 0;
     static int pot = -1; if (pot < 0) { const char *e = getenv("DM_RES_SCALE_POT"); pot = e && atoi(e) != 0; }
     // 3DECKER-NX: off by default (untested on the games it is for): the image flag and storage use alone do not refuse; a shader's real write to it as an image makes it 1x
@@ -112,6 +119,9 @@ static int rs_can_locked(vka_img *im) {
     return 1;
 }
 static void rs_event(const vka_img *im, int up, int why, uint32_t ow, uint32_t oh, const char *content) {
+    if (why == RS_TURN) { if (vka_rs_st.turn++ < 16) VLOG("res scale: turn (a compute shader writes it as an image): texture serial %llu %ux%u NVN format %#x (VkFormat %d) flags %#x: image %ux%u -> %ux%u, %s; scaled again at its next pass (frame %llu)",
+                                                          (unsigned long long)im->serial, im->d.width, im->d.height, im->d.format, im->f.vk, im->d.flags, ow, oh, im->w, im->h, content, (unsigned long long)vka_frame());
+                          return; }
     if (why < 0) { if (g_rs_follow_n++ < 16) VLOG("res scale: follow (live change): texture serial %llu %ux%u NVN format %#x: image %ux%u -> %ux%u (x%.2f), %s (frame %llu)", (unsigned long long)im->serial,
                                                     im->d.width, im->d.height, im->d.format, ow, oh, im->w, im->h, (im->rsc ? im->rsq : VKRS_ONE) / 4.0, content, (unsigned long long)vka_frame());
                    return; }
@@ -142,12 +152,14 @@ static int rs_set_locked(vka_img *im, VkCommandBuffer cb, int up, int why, int s
     if (im->holds > self) { if (pthread_mutex_trylock(&vka_rs_mu)) { vka_rs_st.busy++; return -1; } locked = 1; }
     tex_t t = {0}; t.serial = im->serial; t.mem = (uint8_t *)im->mem; t.d = im->d; t.L = im->L;
     if (im->usage & VK_IMAGE_USAGE_STORAGE_BIT) t.d.flags |= NVN_TEXTURE_FLAGS_IMAGE;   // (down only: made with storage use, or upgraded to it)
+    if (why == RS_TURN) t.d.flags |= NVN_TEXTURE_FLAGS_IMAGE;   // 3DECKER-NX: the dispatch that asks binds it as a shader image: storage use at once, not a third image
     g_rswant = up ? (int)q : 0; vka_img *n = img_create(&t, &im->f, 0); g_rswant = 0;
     if (!n) { if (locked) pthread_mutex_unlock(&vka_rs_mu);
               static _Atomic int k; if (atomic_fetch_add(&k, 1) < 8) VRED("res scale: texture serial %llu %ux%u format %#x: no image at %s could be made: it stays as it is", (unsigned long long)im->serial, im->d.width, im->d.height, im->d.format, up ? "the scaled size" : "1x");
               if (up) im->rs_no = 1;
               return 0; }
     vka_img_barrier(cb, n->img, n->aspect, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
+    if (why == RS_TURN || im->rs_turn) vka_barrier(cb);   // 3DECKER-NX: the pass's or the dispatch's writes of im, before the blit reads them
     const char *content = "cleared (nothing drawn into it yet)";
     int color = im->f.kind == 0, blit = im->gpu_owned && rs_blit_ok(im->f.vk);
     if (blit) {   // what the GPU drew, at the new size
@@ -187,10 +199,19 @@ static int rs_set_locked(vka_img *im, VkCommandBuffer cb, int up, int why, int s
 }
 int vka_tex_rs_can(vka_img *im) { if (!im || im->rs_no) return 0;   // (rs_no is set on the recording thread only, which is the one asking, as rsc in vka_tex_rs_up: a target that cannot be scaled costs a pass no lock)
     pthread_mutex_lock(&g_tmu); int r = rs_can_locked(im); pthread_mutex_unlock(&g_tmu); return r; }
+// 3DECKER-NX: the texture pool's slots of an image that turned name its new VkImage now, not from the next submission: with a turn every frame a shader that reads it through
+// the pool would always see the one before
+static void rs_slots_now(vka_img *im) {
+    pthread_mutex_lock(&g_tmu); im->holds++; pthread_mutex_unlock(&g_tmu);
+    rewrite_pool_slots_now(im);
+    pthread_mutex_lock(&g_tmu); im_unhold_locked(im); pthread_mutex_unlock(&g_tmu);
+}
 int vka_tex_rs_up(vka_img *im, VkCommandBuffer cb) {
     if (!im || vka_rs_q == VKRS_ONE) return 0;
     if (im->rsc && im->rsq == vka_rs_q) return 1;   // (changes on the recording thread only, which is the one asking)
-    pthread_mutex_lock(&g_tmu); int r = rs_set_locked(im, cb, 1, 0, 0); pthread_mutex_unlock(&g_tmu); return r;
+    pthread_mutex_lock(&g_tmu); int r = rs_set_locked(im, cb, 1, 0, 0); pthread_mutex_unlock(&g_tmu);
+    if (r > 0 && im->rs_turn) rs_slots_now(im);   // 3DECKER-NX
+    return r;
 }
 int vka_tex_rs_follow(vka_img *im, VkCommandBuffer cb) {
     if (!im || (im->rsc ? im->rsq : VKRS_ONE) == vka_rs_q) return 1;
@@ -202,6 +223,21 @@ int vka_tex_rs_follow(vka_img *im, VkCommandBuffer cb) {
 int vka_tex_rs_down(vka_img *im, VkCommandBuffer cb, int why) {
     if (!im || !im->rsc) return 1;
     pthread_mutex_lock(&g_tmu); int r = rs_set_locked(im, cb, 0, why, 0); pthread_mutex_unlock(&g_tmu); return r > 0;
+}
+// 3DECKER-NX: texture ID id's image, bound as a shader image by the dispatch being recorded, which addresses it in the texture's pixels (its size, its groups and its coordinates are the game's own
+// numbers, so it cannot run on a scaled image). At 1x with its content for the dispatch, and scaled again at its next pass (vka_rp_rs) when vka_rs_turns is on: a target that a
+// compute pass writes each frame no longer keeps its shape, and through their shared pass its depth target's, at 1x for the run. Only float and normalized colour: a number
+// packed in an integer texel does not survive the way there and back. Not one another thread holds, nor past the frame's room: those stay at 1x, as without turns
+void vka_tex_rs_turn(int id, VkCommandBuffer cb) {
+    pthread_mutex_lock(&g_tmu);
+    const treg_ent *te = treg_lookup(id); smap_ent *e = id > 0 && te->t.serial ? map_get(te->t.serial) : NULL; vka_img *im = e ? e->im : NULL;
+    if (!im || !im->rsc) { pthread_mutex_unlock(&g_tmu); return; }
+    int ok = vka_rs_turns() && im->f.kind == 0 && !im->holds && vkrs_turn_take(&g_rs_turns, vka_frame(), im->serial, im->bytes * 16 / ((uint64_t)im->rsq * im->rsq));
+    if (!ok) vka_rs_st.turn_full++;
+    int r = rs_set_locked(im, cb, 0, ok ? RS_TURN : RS_WHY_STORAGE, 0);
+    if (r > 0 && ok) im->rs_turn = 1;
+    pthread_mutex_unlock(&g_tmu);
+    if (r > 0) rs_slots_now(im);
 }
 // The `res scale:` line of the replay statistics (vka_exec.c mtl_set_frame, every 300 frames): empty while the scale is off
 void vka_rs_stats(char *b, size_t n, double frames) {
@@ -220,9 +256,10 @@ void vka_rs_stats(char *b, size_t n, double frames) {
                                 (unsigned long long)s->up, (unsigned long long)s->up_no_mem, (unsigned long long)s->busy, (unsigned long long)downs);
     for (int i = 0; i < RS_WHY_N && k < n; i++) k += (size_t)snprintf(b + k, n - k, "%s%s %llu", i ? ", " : "", g_rs_short[i], (unsigned long long)s->down[i]);
     if (k < n) snprintf(b + k, n - k, "]; work left out %llu; shapes kept at 1x %u; converting copies per frame %.1f; draws and dispatches that fetch by pixel, per frame: all scaled %.1f / none %.1f / mixed %.1f; "
-                        "shaders made %u: %u with the fetch helper, %u with a fetch or size query and no helper",
+                        "shaders made %u: %u with the fetch helper, %u with a fetch or size query and no helper; turns for a compute shader's write per frame %.1f (%llu refused)",
                         (unsigned long long)s->skip, nd, (s->conv - p.conv) / frames, (s->fd_all - p.fd_all) / frames, (s->fd_none - p.fd_none) / frames, (s->fd_mixed - p.fd_mixed) / frames,
-                        (unsigned)atomic_load(&vka_rs_sh[0]), (unsigned)atomic_load(&vka_rs_sh[1]), (unsigned)atomic_load(&vka_rs_sh[2]));
+                        (unsigned)atomic_load(&vka_rs_sh[0]), (unsigned)atomic_load(&vka_rs_sh[1]), (unsigned)atomic_load(&vka_rs_sh[2]),
+                        (s->turn - p.turn) / frames, (unsigned long long)s->turn_full);
     p = *s;
 }
 // A 1x scratch image for a texel read of a scaled image (rt_gpu): transfer use only, kept and grown; under g_rtmu, whose holder waits for its copy before returning

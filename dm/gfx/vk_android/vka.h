@@ -388,7 +388,8 @@ typedef struct vka_img {
     // PEANUTS: resolution scale (vka_resscale.inc): rsc: its VkImage is DM_RES_SCALE times the texture's size (w, h are the image's, d.width / d.height the texture's);
     // rs_no: it is not to be scaled (what it is, or its shape was denied): not asked again; rsq: the factor it was made at, in quarters (valid while rsc: a live change of
     // DM_RES_SCALE leaves it at the old one until its next use as a target makes it again, so every rectangle of the image is scaled by its own factor)
-    uint8_t rsc, rs_no, rsq;
+    // 3DECKER-NX: rs_turn: it was made 1x for a compute shader's write and may be scaled again (vka_tex_rs_turn)
+    uint8_t rsc, rs_no, rsq, rs_turn;
     // PEANUTS: region writes queued for it and not yet copied (vka_tex.c mtl_tex_write_region; each holds a reference): it is not evicted meanwhile, and a pool drop
     // takes them back (rw_cancel_locked), since both give the image up whatever its reference count says
     uint32_t rw_pend;
@@ -422,6 +423,7 @@ typedef struct {
     uint64_t pass_s, pass_1, pass_forced;            // passes over scaled targets; over targets at 1x; of those, ones with a target that could have been scaled
     uint64_t fd_all, fd_none, fd_mixed;              // draws and dispatches of a shader that fetches by pixel: all its 2D textures scaled, none, some
     uint64_t deny_full;
+    uint64_t turn, turn_full;                        // 3DECKER-NX: returns to 1x for a compute shader's write that may be scaled again; refused (vkrs_turn_take, or another thread holds the image)
     uint64_t ctx_key;                                // the shader of the draw being recorded, for a scale-down's log line
 } vka_rs_stat;
 extern vka_rs_stat vka_rs_st;
@@ -431,6 +433,8 @@ void vka_rs_init(void);
 int vka_tex_rs_can(vka_img *im);                                  // im could be scaled now
 int vka_tex_rs_up(vka_img *im, VkCommandBuffer cb);               // 1 = scaled (now or already), 0 = not and not later, -1 = not this time; no render pass open in cb
 int vka_tex_rs_down(vka_img *im, VkCommandBuffer cb, int why);    // 1 = at 1x (now or already), 0 = it could not be made 1x now; no render pass open in cb
+int vka_rs_turns(void);                                           // 3DECKER-NX: DM_RES_SCALE_IMAGE=1: a compute shader's write of a scaled target does not keep its shape at 1x
+void vka_tex_rs_turn(int id, VkCommandBuffer cb);                 // texture ID id's image at 1x for a dispatch that binds it as a shader image, before anything of the dispatch is bound; an image not made yet is not made
 int vka_tex_rs_follow(vka_img *im, VkCommandBuffer cb);           // im at the current factor (made again when a live change left it at another): as vka_tex_rs_up; it goes to 1x (not denied) when it cannot be scaled at the new one
 void vka_rs_live(void);                                           // vka_ctl.c, after a live change was applied (recording thread, no submission recorded): DM_RES_SCALE read again
 void vka_rs_stats(char *b, size_t n, double frames);

@@ -204,8 +204,19 @@ static void t_fetch_bindings(void) {
     m.w[3] = 400; vkrs_spv_scan(m.w, m.n, 130, &fb); CHECK(fb.all && fb.n == VKRS_FB_MAX, "more bindings than the list holds: every texture counts (n %u)", fb.n);
 }
 
+// 3DECKER-NX: the turns of targets a compute shader writes (vka_tex_rs_turn): the room a frame has
+static void t_turns(void) {
+    vkrs_turns t = {0}; const uint64_t mb = 1 << 20;
+    CHECK(vkrs_turn_take(&t, 7, 1, 8 * mb) && vkrs_turn_take(&t, 7, 1, 8 * mb) && !vkrs_turn_take(&t, 7, 1, 8 * mb), "one image turns twice a frame");
+    CHECK(vkrs_turn_take(&t, 7, 2, 16 * mb) && !vkrs_turn_take(&t, 7, 3, 1), "32 MiB a frame");
+    CHECK(vkrs_turn_take(&t, 8, 1, 8 * mb) && t.n == 1 && t.bytes == 8 * mb, "a new frame has its room again");
+    for (uint64_t s = 2; s <= VKRS_TURN_MAX; s++) CHECK(vkrs_turn_take(&t, 8, s, 1), "turn %d", (int)s);
+    CHECK(!vkrs_turn_take(&t, 8, 99, 1) && t.n == VKRS_TURN_MAX, "no more than the table holds");
+    CHECK(!vkrs_turn_take(&t, 9, 1, 33 * mb) && !vkrs_turn_take(&t, 9, 1, UINT64_MAX) && t.n == 0, "an image larger than the room never turns");
+}
+
 int main(void) {
-    t_parse(); t_dim(); t_px(); t_tile(); t_region(); t_deny(); t_strip(); t_scan(); t_fetch_bindings();   // PEANUTS: #734
+    t_parse(); t_dim(); t_px(); t_tile(); t_region(); t_deny(); t_strip(); t_scan(); t_fetch_bindings(); t_turns();   // PEANUTS: #734
     if (fails) { printf("t_android_resscale: %d FAILED\n", fails); return 1; }
     printf("t_android_resscale: ok\n");
     return 0;

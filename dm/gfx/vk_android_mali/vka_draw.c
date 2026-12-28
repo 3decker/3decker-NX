@@ -4822,6 +4822,11 @@ void vka_dispatch(vka_dstate *d, const p_dispatch *dp) {
         make_sampled_images(sh, 0);
         bc_sync_reads(sh, 0, "dispatch sampled texture");   // (no pass is open: vka_rp_end above)
     }
+    // 3DECKER-NX: DM_RES_SCALE_IMAGE: the scaled targets this dispatch binds as shader images go to 1x here, before the scale of the textures it fetches is settled
+    if (vka_rs_on() && vka_rs_turns()) for (int i = 0; i < g_wk.n[5]; i++) {
+        const vka_res *r = &g_wk.r[5][i]; if (r->what != VKA_R_IMG || !r->tid || vka_tex_id_is_buffer(r->tid)) continue;
+        vka_tex_rs_turn(r->tid, g_cb);
+    }
     if (vka_rs_on()) rs_fetch_fix(sh, d);   // PEANUTS: DM_RES_SCALE: a shader that fetches by pixel sees its 2D textures at one scale
     if (g_do_nk || g_do_all) dobj_note(sh[5]->key, g_wk.r[5], g_wk.n[5]);   // DM_VK_DISP_OBJ (g_do_nk -1: not read yet)
     {   // DM_VK_BIND_LOG=<hex key>[,…]: the binding records of those compute shaders' dispatches (the first 12 in all) (what each binding is bound to), to follow a pass's inputs and outputs

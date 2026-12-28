@@ -157,6 +157,13 @@ the user to test this route.
 - [Placed-texture parent residency](https://github.com/seedds/nxnative/blob/main/docs/reference/rendering.md#views-of-placed-textures-need-their-parent-resident).
 - [Nested views](../../../peanuts-docs/reference/rendering.md#compatible-views-made-from-the-texture-under-a-view).
 
+## 3decker-NX: the resolution scale (being tested)
+
+The Resolution scale changed nothing (reports #2975, #3003, #3020). On an Adreno 750, title screen at 0.5x with `DM_RES_SCALE_IMAGE=1`: 2 scale-ups, then 2 scale-downs, one for a shader image binding and one for a pass
+mix, and every pass at 1x from then on; on two Mali phones 11 and 11, 9 of them for a binding. With the option, a target that a compute shader writes is now 1x for that dispatch only
+([A resolution scale undone by one compute write](../../../peanuts-docs/reference/rendering.md#a-resolution-scale-undone-by-one-compute-write-android)). Not run on a phone yet: which of the passes stay scaled, and whether the
+copies cost more than the smaller passes save, is to be read from the `res scale:` line and the frame rate.
+
 ## 3decker-NX: two threads get the same block (being tested)
 
 Players' reports #1680 and #2173 (FIFA 23, Adreno 610 and 644: `main+0xf998`) and #1654 (FIFA 18, Xclipse 940:

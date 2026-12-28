@@ -25,12 +25,15 @@ public final class ResScale {
     private static final java.util.Set<String> UNSCALED = new java.util.HashSet<>(java.util.Arrays.asList(
             "010003F003A34000", "0100187003A36000",   // Pokemon: Let's Go, Pikachu! / Eevee!
             "0100DCA0064A6000",                       // Luigi's Mansion 3
+            "010060700AC50000",                       // MARVEL ULTIMATE ALLIANCE 3 (#2990)
             "01001C8016B4E000"));                     // EA SPORTS FIFA 23
+    /** The Mali engine scales those targets always, but in these a compute shader writes them each frame and they stayed at the game's size (#2975, #3003) */
+    private static final java.util.Set<String> UNSCALED_MALI = new java.util.HashSet<>(java.util.Arrays.asList("01001C8016B4E000"));   // EA SPORTS FIFA 23
     static final String UNSCALED_NOTE = "This game stays at its own size: the scale does nothing in it yet.";
     static final String TRYING_NOTE = "Being tried in this game: it can look wrong or change nothing.";
     static final String TRY_NOTE = "A test. Scales pictures this game keeps at its own size. Turn it off if something looks wrong. From the next start.";
 
-    static boolean unscaled(String id, String flavor) { return id != null && !"mali".equals(flavor) && UNSCALED.contains(id.toUpperCase(java.util.Locale.ROOT)); }
+    static boolean unscaled(String id, String flavor) { return id != null && ("mali".equals(flavor) ? UNSCALED_MALI : UNSCALED).contains(id.toUpperCase(java.util.Locale.ROOT)); }
     static boolean trying(Context c, String id) { return unscaled(id, BuildConfig.NX_FLAVOR) && Prefs.of(c).getBoolean(Prefs.gameKey(KEY_TRY, id), false); }
     /** What the game's row and the panel say about it: null for a game the scale works in */
     static String own(Context c, String id, String works) { return !unscaled(id, BuildConfig.NX_FLAVOR) ? works : trying(c, id) ? TRYING_NOTE : UNSCALED_NOTE; }
