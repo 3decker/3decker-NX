@@ -29,11 +29,21 @@ int a32_mem_region_tail(uint32_t keep, uint32_t *lo, uint32_t *hi, const char **
 int a32_mem_give_back(uint32_t lo, uint32_t hi);   /* unmaps it; 1 on success */
 /* the largest range left when the n free ranges of f (any order; changed) are joined where they touch: what the largest free range would be with others given back too */
 uint32_t a32_mem_largest_joined(a32_gap *f, int n);
-/* 3DECKER-NX: what the largest free range would be once m blocks of sizes[] (64 KB aligned) are reserved as a32_mem_reserve does, with page (the runtime's sentinel page, not free
-   in f) given back before them (first) or after them. A block put right behind the page before it is given back cuts the range in two for good. 0: one does not fit, or
-   n + m > A32_AFTER_MAX. Changes nothing */
-enum { A32_AFTER_MAX = 260 };
-uint32_t a32_mem_largest_after(const a32_gap *f, int n, a32_gap page, int first, const uint32_t *sizes, int m);
+/* 3DECKER-NX: the blocks the host puts below 4 GB beside the game's heap, in this order: the bridge page, the stand-ins (a32_app_preload), the modules, then with the heap the
+   stack region and the alias (a32_os_init), and its own memory (a32_low.c: the main thread's 8 MB stack is needed before the game sets its heap). MODULES_ROOM and HOST_ROOM
+   are allowances, more than the known games take: they are not known this early */
+enum { A32_BRIDGE_SIZE = 0x10000, A32_PROXIES_SIZE = 0x1000000, A32_MODULES_ROOM = 0x8000000, A32_STACK_REGION = 0x8000000, A32_ALIAS_REGION = 0x4000000, A32_HOST_ROOM = 0x4000000,
+       A32_LOS_WANT = 0x10000000 };   /* the most a32_mem_take_los is asked for */
+typedef struct a32_block { uint32_t size, align; } a32_block;
+typedef struct a32_after { uint32_t lo, size, second; } a32_after;   /* the largest free range, and the size of the next one */
+/* what is left of the n free ranges of f once the m blocks of b are reserved as a32_mem_reserve does, with page (the runtime's sentinel page, not free in f) given back
+   before the block of that index. All 0: one does not fit, or n + m > A32_AFTER_MAX. Changes nothing */
+enum { A32_AFTER_MAX = 270 };
+a32_after a32_mem_after(const a32_gap *f, int n, a32_gap page, int before, const a32_block *b, int m);
+/* 1: the page is to be given back before the first of those blocks, not after the second. A block put right behind the page cuts the range in two for good. Only when the largest
+   range would be below enough and gets larger, by more than the large object space could give the range it has now if it is another one (A32_LOS_WANT), and the next range keeps spare bytes
+   (or no less than it has now) */
+int a32_mem_sentinel_first(const a32_gap *f, int n, a32_gap page, uint32_t enough, uint32_t spare, a32_after *was, a32_after *now);
 int a32_mem_has_sentinel(void);   /* the runtime's page of a32_mem_drop_sentinel is there */
 /* 3DECKER-NX: how many bytes of [lo, lo + size) were ever touched: pages in memory or swapped out (/proc/self/pagemap bits 63 and 62; *how 1), or without pagemap only
    the pages in memory (mincore; *how 0). For DM_A32_HEAP_LOG: how much of each of a game's heaps it used */

@@ -171,28 +171,42 @@ uint32_t a32_mem_largest_joined(a32_gap *f, int n) {
     return best;
 }
 
-uint32_t a32_mem_largest_after(const a32_gap *f, int n, a32_gap page, int first, const uint32_t *sizes, int m) {
-    a32_gap g[A32_AFTER_MAX + 1];
-    if (n < 1 || n + m > A32_AFTER_MAX) return 0;
+a32_after a32_mem_after(const a32_gap *f, int n, a32_gap page, int before, const a32_block *b, int m) {
+    a32_gap g[A32_AFTER_MAX + 1]; a32_after r = {0, 0, 0};
+    if (n < 1 || m < 0 || n + m > A32_AFTER_MAX) return r;
     memcpy(g, f, (size_t)n * sizeof *g);
-    if (first) {   /* the page given back first: one range with those that touch it */
-        g[n++] = page; qsort(g, (size_t)n, sizeof *g, by_lo);
-        int k = 0;
-        for (int i = 1; i < n; i++) if (g[i].lo <= g[k].hi) { if (g[i].hi > g[k].hi) g[k].hi = g[i].hi; } else g[++k] = g[i];
-        n = k + 1;
-    }
-    for (int j = 0; j < m; j++) {   /* as a32_mem_reserve: the smallest range it fits in, the highest of equal ones */
-        int at = -1; uint32_t a = 0;
+    for (int j = 0; j <= m; j++) {
+        if (j == before) {   /* the page is given back: one range with those that touch it */
+            g[n++] = page; qsort(g, (size_t)n, sizeof *g, by_lo);
+            int k = 0;
+            for (int i = 1; i < n; i++) if (g[i].lo <= g[k].hi) { if (g[i].hi > g[k].hi) g[k].hi = g[i].hi; } else g[++k] = g[i];
+            n = k + 1;
+        }
+        if (j == m) break;
+        int at = -1; uint32_t a = 0;   /* as a32_mem_reserve: the smallest range it fits in, the highest of equal ones */
         for (int i = 0; i < n; i++) {
-            uint64_t lo = ((uint64_t)g[i].lo + 0xFFFFu) & ~0xFFFFull; uint32_t sz = g[i].hi - g[i].lo;
-            if (lo + sizes[j] > g[i].hi) continue;
+            uint64_t lo = ((uint64_t)g[i].lo + b[j].align - 1) & ~(uint64_t)(b[j].align - 1); uint32_t sz = g[i].hi - g[i].lo;
+            if (lo + b[j].size > g[i].hi) continue;
             if (at < 0 || sz < g[at].hi - g[at].lo || (sz == g[at].hi - g[at].lo && g[i].lo > g[at].lo)) { at = i; a = (uint32_t)lo; }
         }
-        if (at < 0) return 0;
-        g[n++] = (a32_gap){a + sizes[j], g[at].hi}; g[at].hi = a;
+        if (at < 0) return r;
+        g[n++] = (a32_gap){a + b[j].size, g[at].hi}; g[at].hi = a;
     }
-    if (!first) g[n++] = page;
-    return a32_mem_largest_joined(g, n);
+    for (int i = 0; i < n; i++) {
+        uint32_t sz = g[i].hi - g[i].lo;
+        if (sz > r.size) { r.second = r.size; r.size = sz; r.lo = g[i].lo; } else if (sz > r.second) r.second = sz;
+    }
+    return r;
+}
+
+int a32_mem_sentinel_first(const a32_gap *f, int n, a32_gap page, uint32_t enough, uint32_t spare, a32_after *was, a32_after *now) {
+    static const a32_block k[] = {{A32_BRIDGE_SIZE, 0x10000}, {A32_PROXIES_SIZE, 0x10000}, {A32_MODULES_ROOM, 0x200000},
+                                  {A32_STACK_REGION, 0x200000}, {A32_ALIAS_REGION, 0x200000}, {A32_HOST_ROOM, 0x10000}};
+    enum { M = sizeof k / sizeof *k, STEP = 0x200000 };
+    *was = a32_mem_after(f, n, page, 2, k, M); *now = a32_mem_after(f, n, page, 0, k, M);
+    if (!was->size || was->size >= enough || now->size < was->size + STEP) return 0;
+    if (now->lo != was->lo && now->size - was->size < A32_LOS_WANT) return 0;
+    return now->second >= spare || now->second >= was->second;
 }
 
 uint32_t a32_mem_reserve(uint32_t size, uint32_t align) {

@@ -370,8 +370,8 @@ $(B)/t_a32_locks: t_a32_locks.c ../a32/a32_locks.h | $(B)
 	$(CLANG) -O2 -Wall -Wextra -Werror -o $@ t_a32_locks.c -lpthread
 run: $(B)/t_a32_join   # 3DECKER-NX: the largest free range with ART's unused ranges given back
 	$(B)/t_a32_join
-$(B)/t_a32_join: t_a32_join.c ../a32/a32_mem.c | $(B)
-	sed -n '/^static int by_lo/,/^}/p;/^uint32_t a32_mem_largest_after/,/^}/p' ../a32/a32_mem.c > $(B)/a32_join_body.h
+$(B)/t_a32_join: t_a32_join.c ../a32/a32_mem.c ../a32/a32_mem.h | $(B)
+	sed -n '/^static int by_lo/,/^}/p;/^a32_after a32_mem_after/,/^}/p;/^int a32_mem_sentinel_first/,/^}/p' ../a32/a32_mem.c > $(B)/a32_join_body.h
 	$(CLANG) -O1 -Wall -Wextra -Werror -I$(B) -o $@ t_a32_join.c
 run: $(B)/t_a32_fit   # 3DECKER-NX: a smaller block for a 32-bit game's refused request
 	$(B)/t_a32_fit
