@@ -150,6 +150,7 @@
     X(DM_VK_OOT_LIGHT_ATLAS_PREFETCH, 0, live, tex, "", 0, "1: prepare Hyrule Field's baked-lighting atlases when their sampled pool slots are written") \
     X(DM_VK_ENC,                 1, live, sync, "", 0, "0: the replay makes its vkCmd* calls itself instead of through the command encoder thread (vka_enc.c,...") \
     X(DM_VK_ENC_BATCH,           4096, live, sync, "", 0, "=<bytes>: the replay feeds the command encoder thread in batches of that many bytes instead of waking it for...") \
+    X(DM_VK_ENC_REST,            0, live, sync, "", 0, "1: the command encoder thread sleeps when it runs out of calls instead of waiting on WFE, and takes them in batches of 64 KB or more") \
     X(DM_VK_ENC_SPIN,            200, live, sync, "", 0, "=<us>: how long the command encoder thread and the replay thread wait for each other on WFE before they sleep...") \
     X(DM_VK_ENC_TAIL,            16384, live, sync, "", 0, "=<bytes>: the command encoder thread tells the replay thread how far it has got (its tail: a store, a full...") \
     X(DM_VK_EVENT_GATE,          VKS_AT_USE, restart, sync, "", 0, "0: a GPU wait for an event the CPU sets parks the replay of its queue, as in v0.2.8, instead of being a gate...") \
