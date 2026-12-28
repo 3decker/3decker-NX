@@ -1520,3 +1520,753 @@ This game has a Button mapping of its own. Here you change the controller's butt
 To keep it, press the button it has now or touch the row again.	ถ้าจะเก็บไว้ กดปุ่มที่มีอยู่ตอนนี้หรือแตะแถวอีกครั้ง
 What 3decker-NX keeps for this controller	สิ่งที่ 3decker-NX เก็บไว้สำหรับคอนโทรลเลอร์นี้
 Xbox layout	การจัดวางแบบ Xbox
+Xbox: A at the bottom	Xbox: A อยู่ล่าง
+Asked again: in Handheld this game may take only one player.	ถามอีกครั้ง: ในโหมดพกพา เกมนี้อาจรับได้แค่ผู้เล่นเดียว
+Docked now.	ตอนนี้อยู่ในโหมดด็อก
+Needed	ต้องมี
+On-screen controls	ปุ่มบนหน้าจอ
+Play with touch	เล่นด้วยการสัมผัส
+Players	ผู้เล่น
+Switch to Docked	สลับเป็นโหมดด็อก
+Each player presses L and R together.	ผู้เล่นแต่ละคนกด L และ R พร้อมกัน
+Optional	ไม่บังคับ
+Press L and R together on the controller you want to play with.	กด L และ R พร้อมกันบนคอนโทรลเลอร์ที่คุณต้องการเล่น
+Bottom button	ปุ่มล่าง
+Circle	วงกลม
+Cross	กากบาท
+Left button	ปุ่มซ้าย
+Left stick press	กดแกนซ้าย
+Right button	ปุ่มขวา
+Right stick press	กดแกนขวา
+Square	สี่เหลี่ยม
+Strong	แรง
+Top button	ปุ่มบน
+Triangle	สามเหลี่ยม
+Weak	อ่อน
+Face buttons	ปุ่มหน้า
+Move the stick, not a button.	ขยับแกน ไม่ใช่กดปุ่ม
+Press a button, not a stick.	กดปุ่ม ไม่ใช่แกน
+Press one of the four buttons on the right.	กดหนึ่งในสี่ปุ่มทางขวา
+Press right on the D-pad	กดขวาบน D-pad
+Press the bottom button	กดปุ่มล่าง
+Press the button with the letter A	กดปุ่มที่มีตัวอักษร A
+Press the left button	กดปุ่มซ้าย
+Press the left menu button (− or Select)	กดปุ่มเมนูซ้าย (− หรือ Select)
+Press the left stick in	กดแกนซ้ายลง
+Press the right button	กดปุ่มขวา
+Press the right menu button (+ or Start)	กดปุ่มเมนูขวา (+ หรือ Start)
+Press the right stick in	กดแกนขวาลง
+Press the top button	กดปุ่มบน
+Press up on the D-pad	กดขึ้นบน D-pad
+Push it down.	ดันลง
+Push it to the right.	ดันไปทางขวา
+Push the left stick down	ดันแกนซ้ายลง
+Push the left stick to the right	ดันแกนซ้ายไปทางขวา
+Push the right stick down	ดันแกนขวาลง
+Push the right stick to the right	ดันแกนขวาไปทางขวา
+Stick presses	การกดแกน
+That is the left stick. Move the right one.	นั่นคือแกนซ้าย ขยับอันขวา
+That is the right stick. Move the left one.	นั่นคือแกนขวา ขยับอันซ้าย
+That one is already set. Press another, or Skip.	อันนั้นตั้งไว้แล้ว กดอันอื่น หรือ ข้าม
+Another game builds now: this one is in the build queue	ตอนนี้มีเกมอื่นบิลด์อยู่: เกมนี้อยู่ในคิวบิลด์
+Fill is untested on this game. It may look wrong or not start. Set display to fit to go back.	เต็มจอ ยังไม่ได้ทดสอบกับเกมนี้ อาจดูผิดหรือเริ่มไม่ได้ ตั้งการแสดงผลเป็น พอดีจอ เพื่อกลับ
+Home could not be drawn.	วาดหน้าหลักไม่ได้
+Home's Prepare card is not there.	การ์ดเตรียมของหน้าหลักไม่อยู่
+No build or Prepare job runs	ไม่มีงานบิลด์หรือเตรียมทำงานอยู่
+No game folder is set (Settings › Library).	ยังไม่ได้ตั้งโฟลเดอร์เกม (การตั้งค่า › คลังเกม)
+No game runs.	ไม่มีเกมทำงาน
+No stopped build or Prepare job	ไม่มีงานบิลด์หรือเตรียมที่หยุดไว้
+Play did not start the game and showed no dialog.	ปุ่มเล่นไม่ได้เริ่มเกมและไม่แสดงกล่องข้อความ
+Prepare again could not be added to the build queue.	เพิ่ม เตรียมใหม่ เข้าคิวบิลด์ไม่ได้
+Ready to play	พร้อมเล่น
+Screens off is for a running build: nothing builds now.	ปิดจอใช้กับบิลด์ที่กำลังทำงาน: ตอนนี้ไม่มีอะไรบิลด์
+Stored, but the bottom screen is off in Settings › Library, so games do not use it until it is on.	เก็บไว้แล้ว แต่จอล่างปิดอยู่ใน การตั้งค่า › คลังเกม เกมจึงยังไม่ใช้จนกว่าจะเปิด
+Stored, but this device has no second screen now, so the in-game menu shows at the right until it has one.	เก็บไว้แล้ว แต่ตอนนี้เครื่องนี้ไม่มีจอที่สอง เมนูในเกมจึงแสดงทางขวาจนกว่าจะมี
+The Prepare card does not offer Try anyway now (it does after a failure that an untested version explains).	การ์ดเตรียมตอนนี้ไม่มี ลองดูเลย (จะมีหลังความล้มเหลวที่เกิดจากเวอร์ชันที่ยังไม่ได้ทดสอบ)
+The Prepare job was asked to pause (its card's Pause).	ขอให้งานเตรียมพัก (ปุ่มพักบนการ์ด)
+The app needs All files access to read the dump.	แอปต้องมีสิทธิ์เข้าถึงไฟล์ทั้งหมดเพื่ออ่านดัมพ์
+The app's shared storage is not there now.	ตอนนี้ไม่มีพื้นที่เก็บข้อมูลที่ใช้ร่วมกันของแอป
+The build did not start.	บิลด์ไม่ได้เริ่ม
+The build was asked to stop (the build card's Stop): what is written so far stays; the build queue goes on with its next game.	ขอให้บิลด์หยุด (ปุ่มหยุดบนการ์ดบิลด์): สิ่งที่เขียนไปแล้วเก็บไว้ คิวบิลด์จะไปเกมถัดไป
+The folders are being read again (Settings › Library › Rescan). screen.home.scanning says when it has ended; the library follows.	กำลังอ่านโฟลเดอร์ใหม่ (การตั้งค่า › คลังเกม › สแกนใหม่) screen.home.scanning บอกเมื่อจบ แล้วคลังจะตามมา
+The game did not answer, so its process was ended from the launcher (marked as stopped by the player first). Unsaved progress is lost.	เกมไม่ตอบ จึงปิดโปรเซสจากตัวเรียกใช้ (ทำเครื่องหมายว่าผู้เล่นหยุดก่อน) ความคืบหน้าที่ยังไม่บันทึกจะหายไป
+The game was started.	เริ่มเกมแล้ว
+The game was stopped as its panel's Stop does: marked as stopped by the player, its play time written, then its screen and process ended. Unsaved progress is lost.	หยุดเกมเหมือนปุ่มหยุดในแผงของมัน: ทำเครื่องหมายว่าผู้เล่นหยุด เขียนเวลาเล่น แล้วปิดจอและโปรเซส ความคืบหน้าที่ยังไม่บันทึกจะหายไป
+The import did not start.	การนำเข้าไม่ได้เริ่ม
+The job goes on with its checks relaxed (the card's Try anyway): the game may not start or may draw wrongly.	งานจะทำต่อโดยผ่อนการตรวจ (ปุ่ม ลองดูเลย บนการ์ด): เกมอาจเริ่มไม่ได้หรือวาดผิด
+The job runs already.	งานทำงานอยู่แล้ว
+The launcher's screen did not come to the front.	หน้าจอตัวเรียกใช้ไม่ได้ขึ้นมาด้านหน้า
+The launcher's screen went away before the command ran.	หน้าจอตัวเรียกใช้หายไปก่อนคำสั่งจะทำงาน
+The library is in ctl/library.json and in status.json.	คลังอยู่ใน ctl/library.json และใน status.json
+The line is in the game's control file. Its answer, if it has one, is in the run's log.	บรรทัดอยู่ในไฟล์ควบคุมของเกม คำตอบถ้ามีจะอยู่ใน log การรัน
+The screens are back.	จอกลับมาแล้ว
+The screens could not be covered.	บังจอไม่ได้
+This game has no Fill. Display offers Fit and Stretch.	เกมนี้ไม่มี เต็มจอ การแสดงผลมี พอดีจอ และ ยืด
+The amiibo is off the stand.	amiibo ออกจากแท่นแล้ว
+The amiibo is on the stand.	amiibo อยู่บนแท่นแล้ว
+The amiibo stand as the game has it.	แท่น amiibo ตามที่เกมมี
+The frame rate cap is back to the default	เพดานเฟรมเรตกลับเป็นค่าเริ่มต้นแล้ว
+The game did not answer. Its screen may still be starting, or it is stopping.	เกมไม่ตอบ จอของมันอาจยังกำลังเริ่ม หรือกำลังหยุด
+The game's screen is not ready yet. Try again in a moment.	จอของเกมยังไม่พร้อม ลองอีกครั้งในอีกสักครู่
+The second screen cannot be changed now: there is no second display, or the game is not in front.	ตอนนี้เปลี่ยนจอที่สองไม่ได้: ไม่มีจอที่สอง หรือเกมไม่ได้อยู่ด้านหน้า
+The second screen is hidden. Android's own screen is there until it is shown again.	ซ่อนจอที่สองอยู่ จอของ Android เองจะอยู่ตรงนั้นจนกว่าจะแสดงอีก
+The second screen shows the game's page or companion.	จอที่สองแสดงหน้าเกมหรือจอคู่หู
+This game's Resolution sets the console mode.	ความละเอียดของเกมนี้เป็นตัวกำหนดโหมดคอนโซล
+This game's host has no amiibo stand.	เครื่องนี้ของเกมไม่มีแท่น amiibo
+Do not unplug	ห้ามถอดปลั๊ก
+Fill	เต็มจอ
+Stretch	ยืด
+Remove takes the folder off the list. The files in it stay where they are.	นำออก จะเอาโฟลเดอร์ออกจากรายการ ไฟล์ข้างในยังอยู่ที่เดิม
+Allow all files access to read it	อนุญาตเข้าถึงไฟล์ทั้งหมดเพื่ออ่าน
+Covers and banners from ES-DE, Cocoon and the like	ภาพปกและแบนเนอร์จาก ES-DE, Cocoon และอื่นๆ
+Each game ready to play gets a small file here that frontends such as Cocoon list and start.	แต่ละเกมที่พร้อมเล่นจะได้ไฟล์เล็กๆ ที่นี่ ให้ฟรอนต์เอนด์อย่าง Cocoon แสดงและเริ่มเกม
+Each game ready to play has a small file here, named after the game. Frontends such as Cocoon list these files as games and start them in this app. The app keeps the files current and changes only the ones it wrote.	แต่ละเกมที่พร้อมเล่นมีไฟล์เล็กๆ ที่นี่ ตั้งชื่อตามเกม ฟรอนต์เอนด์อย่าง Cocoon จะแสดงไฟล์เหล่านี้เป็นเกมและเริ่มในแอปนี้ แอปคอยอัปเดตไฟล์และเปลี่ยนเฉพาะไฟล์ที่ตัวเองเขียน
+Each game takes its cover and banner from the pictures your frontend scraped into this folder. The app copies them and changes nothing here.	แต่ละเกมเอาภาพปกและแบนเนอร์จากรูปที่ฟรอนต์เอนด์ของคุณดึงมาไว้ในโฟลเดอร์นี้ แอปคัดลอกและไม่เปลี่ยนอะไรที่นี่
+Each game's save is in a folder named after its title ID here, its device save and other users' saves beside it. A game with its own save folder keeps that one.	เซฟของแต่ละเกมอยู่ในโฟลเดอร์ชื่อตาม title ID ที่นี่ โดยมีเซฟของเครื่องและเซฟของผู้ใช้อื่นอยู่ข้างกัน เกมที่มีโฟลเดอร์เซฟของตัวเองยังใช้อันนั้น
+Matched to their games by title ID	จับคู่กับเกมด้วย title ID
+New builds go to the default folder. A game page can pick another one.	บิลด์ใหม่ไปที่โฟลเดอร์เริ่มต้น หน้าเกมเลือกอันอื่นได้
+No ES-DE or Cocoon pictures for the Switch in it	ไม่มีรูป ES-DE หรือ Cocoon สำหรับ Switch ในนั้น
+No saves in it yet	ยังไม่มีเซฟในนั้น
+Not a saves folder	ไม่ใช่โฟลเดอร์เซฟ
+Pick a build folder	เลือกโฟลเดอร์บิลด์
+Pick a folder with updates or DLC	เลือกโฟลเดอร์ที่มีอัปเดตหรือ DLC
+Pick a folder with your games	เลือกโฟลเดอร์ที่มีเกมของคุณ
+Pick a folder your frontend lists games from	เลือกโฟลเดอร์ที่ฟรอนต์เอนด์ใช้แสดงเกม
+Pick the folder for your saves	เลือกโฟลเดอร์สำหรับเซฟของคุณ
+Pick your frontend's downloaded_media folder	เลือกโฟลเดอร์ downloaded_media ของฟรอนต์เอนด์
+Saves	เซฟ
+Saves folder out of reach	เข้าถึงโฟลเดอร์เซฟไม่ได้
+Saves of 1 game	เซฟของ 1 เกม
+The app shows every game inside on Home.	แอปจะแสดงทุกเกมข้างในบนหน้าหลัก
+Turn off	ปิด
+Turn off anyway	ปิดต่อไป
+Turn off copies each game's save back into the app's storage, and asks about a game with two different saves. The saves in this folder stay.	ปิด จะคัดลอกเซฟของแต่ละเกมกลับเข้าพื้นที่ของแอป และถามเรื่องเกมที่มีเซฟต่างกันสองอัน เซฟในโฟลเดอร์นี้ยังอยู่
+Turn off takes the files the app wrote out of this folder. Your games, builds and saves stay.	ปิด จะเอาไฟล์ที่แอปเขียนออกจากโฟลเดอร์นี้ เกม บิลด์ และเซฟของคุณยังอยู่
+Turn off the frontend folder?	ปิดโฟลเดอร์ฟรอนต์เอนด์ไหม
+Turn off the saves folder?	ปิดโฟลเดอร์เซฟไหม
+Turn off without copying?	ปิดโดยไม่คัดลอกไหม
+Updates and DLC	อัปเดตและ DLC
+Updates and DLC inside are matched to their games by title ID.	อัปเดตและ DLC ข้างในจะจับคู่กับเกมด้วย title ID
+Where every game's save goes, for a sync app such as Syncthing	ที่เก็บเซฟของทุกเกม สำหรับแอปซิงค์อย่าง Syncthing
+Where new builds go, one folder for each game	ที่เก็บบิลด์ใหม่ หนึ่งโฟลเดอร์ต่อเกม
+Just started	เพิ่งเริ่ม
+Keep playing	เล่นต่อ
+Unsaved progress is lost. The log stays for Share log.	ความคืบหน้าที่ยังไม่บันทึกจะหายไป log จะยังอยู่สำหรับแชร์ log
+Back up each time the game saves	สำรองข้อมูลทุกครั้งที่เกมบันทึก
+Battery target	เป้าหมายแบตเตอรี่
+Battery target sets the frame rate cap, as Performance does, and keeps it for this game. With a time to play for, 3decker-NX moves the cap a step down or up every 30 seconds so the battery lasts, for this session.	เป้าหมายแบตเตอรี่ ตั้งเพดานเฟรมเรตเหมือน ประสิทธิภาพ และเก็บไว้สำหรับเกมนี้ เมื่อมีเวลาที่อยากเล่น 3decker-NX จะขยับเพดานขึ้นหรือลงหนึ่งขั้นทุก 30 วินาทีเพื่อให้แบตเตอรี่อยู่ได้ สำหรับรอบนี้
+Charging	กำลังชาร์จ
+Export	ส่งออก
+Export the session report	ส่งออกรายงานรอบการเล่น
+For this game, at once and at its next starts. Off keeps the bottom screen black, which saves battery.	สำหรับเกมนี้ ทันทีและในการเริ่มครั้งถัดไป ปิด คงจอล่างเป็นสีดำ ซึ่งประหยัดแบตเตอรี่
+Learn shaders while playing	เรียนรู้เชเดอร์ขณะเล่น
+No app on this device takes it.	ไม่มีแอปในเครื่องนี้ที่รับได้
+No goal	ไม่มีเป้าหมาย
+Off. Keeps the newest 10 of its own backups. They come back with Restore saves on the game's page.	ปิด เก็บข้อมูลสำรองของตัวเองล่าสุด 10 อัน กู้คืนได้ด้วย กู้คืนเซฟ ในหน้าเกม
+On. Nothing backed up yet: the game has not saved since.	เปิด ยังไม่ได้สำรองอะไร: เกมยังไม่ได้บันทึกตั้งแต่นั้น
+Play for	เล่นเป็นเวลา
+Save guard	การป้องกันเซฟ
+Session report	รายงานรอบการเล่น
+Share the session report	แชร์รายงานรอบการเล่น
+Smoother next start	การเริ่มครั้งถัดไปลื่นขึ้น
+Stats	สถิติ
+The report could not be written. Try again in a moment.	เขียนรายงานไม่ได้ ลองอีกครั้งในอีกสักครู่
+In the room	ในห้อง
+In your room	ในห้องของคุณ
+Joined 1 hour ago	เข้าร่วมเมื่อ 1 ชั่วโมงก่อน
+Joined just now	เพิ่งเข้าร่วม
+Keep this screen on, or everyone leaves the room.	เปิดจอนี้ค้างไว้ ไม่อย่างนั้นทุกคนจะออกจากห้อง
+Local play ended.	การเล่นโลคัลจบแล้ว
+Lost the connection to the room. Is the host's screen on and on the same Wi-Fi?	ขาดการเชื่อมต่อกับห้อง จอของโฮสต์เปิดอยู่และใช้ Wi-Fi เดียวกันหรือเปล่า
+No name	ไม่มีชื่อ
+Open the game's local play to see players here.	เปิดการเล่นโลคัลของเกมเพื่อดูผู้เล่นที่นี่
+Removed by the host.	ถูกโฮสต์เอาออก
+Removing someone takes them out of the game's session, as if their connection dropped. They can join again.	การเอาใครออกจะทำให้เขาหลุดจากรอบของเกม เหมือนการเชื่อมต่อหลุด เข้าร่วมใหม่ได้
+The connection to the room ended.	การเชื่อมต่อกับห้องจบแล้ว
+The host closed the room.	โฮสต์ปิดห้องแล้ว
+The player	ผู้เล่น
+The room closed.	ห้องปิดแล้ว
+To leave, use the game's own menu. If the host's game stops, the room closes for everyone.	ถ้าจะออก ใช้เมนูของเกมเอง ถ้าเกมของโฮสต์หยุด ห้องจะปิดสำหรับทุกคน
+You closed the room.	คุณปิดห้องแล้ว
+You left the room.	คุณออกจากห้องแล้ว
+Host	โฮสต์
+Joined 4 min ago	เข้าร่วมเมื่อ 4 นาทีก่อน
+Playing with you	กำลังเล่นกับคุณ
+Room code	รหัสห้อง
+Balanced	สมดุล
+Max	สูงสุด
+This game changes its frame rate only at its next start, so there is nothing to move now.	เกมนี้เปลี่ยนเฟรมเรตได้เฉพาะในการเริ่มครั้งถัดไป จึงไม่มีอะไรให้ขยับตอนนี้
+This game runs only at its own frame rate, so there is nothing to move.	เกมนี้ทำงานที่เฟรมเรตของตัวเองเท่านั้น จึงไม่มีอะไรให้ขยับ
+Cheats	สูตรโกง
+Menu settings	การตั้งค่าเมนู
+Performance	ประสิทธิภาพ
+Frame rate: %.1f fps on average, 1%% low %.0f fps%n	เฟรมเรต: เฉลี่ย %.1f fps, 1%% ต่ำสุด %.0f fps%n
+Power: %.1f W on average, %.1f Wh used%n	พลังงาน: เฉลี่ย %.1f W ใช้ไป %.1f Wh%n
+The folder is not there. Pick it again, or another one.	ไม่มีโฟลเดอร์แล้ว เลือกใหม่ หรืออันอื่น
+Waiting for All files access. Allow it, and the games are added.	กำลังรอสิทธิ์เข้าถึงไฟล์ทั้งหมด อนุญาตแล้วเกมจะถูกเพิ่ม
+The launcher did not accept the shortcut.	ตัวเรียกใช้ไม่รับทางลัด
+This launcher cannot pin shortcuts.	ตัวเรียกใช้นี้ปักทางลัดไม่ได้
+Less than a minute	ไม่ถึงหนึ่งนาที
+Choose Host a room or Join a room.	เลือก โฮสต์ห้อง หรือ เข้าร่วมห้อง
+Connect to a Wi-Fi network or turn on a phone's hotspot first. Others join you there.	เชื่อมต่อเครือข่าย Wi-Fi หรือเปิดฮอตสปอตของโทรศัพท์ก่อน คนอื่นจะเข้าร่วมจากตรงนั้น
+Pick a game first.	เลือกเกมก่อน
+The game was not started. 3decker-NX could not write to its own storage. Try again.	ไม่ได้เริ่มเกม 3decker-NX เขียนลงพื้นที่ของตัวเองไม่ได้ ลองใหม่
+After the game starts, open its local play.	หลังเกมเริ่ม ให้เปิดการเล่นโลคัลของเกม
+Android settings, Network, Hotspot. Mobile data can stay off.	การตั้งค่า Android, เครือข่าย, ฮอตสปอต เน็ตมือถือปิดไว้ได้
+Anyone hosts a room	ใครก็โฮสต์ห้องได้
+Both devices need to be on the same Wi-Fi. Some Wi-Fi networks keep devices apart, often guest ones. A phone's hotspot works.	อุปกรณ์ทั้งสองต้องใช้ Wi-Fi เดียวกัน เครือข่าย Wi-Fi บางแห่งแยกอุปกรณ์ออกจากกัน มักเป็นเครือข่ายสำหรับแขก ฮอตสปอตของโทรศัพท์ใช้ได้
+Build first	บิลด์ก่อน
+Checking this game's mods for local play	กำลังตรวจม็อดของเกมนี้สำหรับการเล่นโลคัล
+Code	รหัส
+Couldn't reach the room	เข้าถึงห้องไม่ได้
+Create or join a room in the game's local play.	สร้างหรือเข้าร่วมห้องในการเล่นโลคัลของเกม
+Every device needs the game ready and its own save. Playing over the internet comes later.	ทุกเครื่องต้องมีเกมที่พร้อมและเซฟของตัวเอง การเล่นผ่านอินเทอร์เน็ตจะมาภายหลัง
+Every device plays its own copy with its own save.	ทุกเครื่องเล่นสำเนาของตัวเองด้วยเซฟของตัวเอง
+Everyone else connects to it	คนอื่นๆ เชื่อมต่อเข้ามา
+Everyone in a room needs the game. Add it to your games and build it, then join.	ทุกคนในห้องต้องมีเกม เพิ่มลงในเกมของคุณและบิลด์ แล้วจึงเข้าร่วม
+Everyone needs the same Wi-Fi. If a room does not show up, a phone's hotspot works.	ทุกคนต้องใช้ Wi-Fi เดียวกัน ถ้าห้องไม่ขึ้น ฮอตสปอตของโทรศัพท์ใช้ได้
+For a room the list does not show	สำหรับห้องที่รายการไม่แสดง
+Full	เต็ม
+Game version	เวอร์ชันเกม
+Host a room	โฮสต์ห้อง
+In the game, open its local play	ในเกม เปิดการเล่นโลคัลของเกม
+In the game, open its local play. Everyone else joins from 3decker-NX on their device.	ในเกม เปิดการเล่นโลคัลของเกม คนอื่นเข้าร่วมจาก 3decker-NX บนเครื่องของตัวเอง
+Join	เข้าร่วม
+Join a room	เข้าร่วมห้อง
+Join with code or address	เข้าร่วมด้วยรหัสหรือที่อยู่
+Keep the screens on while others play. The room ends for everyone when this game stops.	เปิดจอค้างไว้ขณะคนอื่นเล่น ห้องจะจบสำหรับทุกคนเมื่อเกมนี้หยุด
+Like any Wi-Fi, with its name and password.	เหมือน Wi-Fi ทั่วไป ด้วยชื่อและรหัสผ่านของมัน
+Link Play stays off for a game started from here.	Link Play จะปิดสำหรับเกมที่เริ่มจากที่นี่
+Looking for more rooms	กำลังหาห้องเพิ่ม
+No rooms on this Wi-Fi yet	ยังไม่มีห้องบน Wi-Fi นี้
+None on	ไม่มีที่เปิด
+Not open	ยังไม่เปิด
+On the train or at a friend's place: one phone makes a hotspot, the others connect to it. No internet is used.	บนรถไฟหรือบ้านเพื่อน: โทรศัพท์เครื่องหนึ่งเปิดฮอตสปอต เครื่องอื่นเชื่อมต่อ ไม่ใช้อินเทอร์เน็ต
+One player turns on the hotspot	ผู้เล่นคนหนึ่งเปิดฮอตสปอต
+Or just press Play, then create or join a room in the game.	หรือกดเล่น แล้วสร้างหรือเข้าร่วมห้องในเกม
+Other game	เกมอื่น
+Other games	เกมอื่นๆ
+Other mods	ม็อดอื่น
+Other version	เวอร์ชันอื่น
+Others need the same game version and the same mods.	คนอื่นต้องใช้เกมเวอร์ชันเดียวกันและม็อดเดียวกัน
+Others on your Wi-Fi join you	คนอื่นบน Wi-Fi ของคุณเข้าร่วมกับคุณ
+Others pick your room under Join a room, or type this code.	คนอื่นเลือกห้องของคุณใน เข้าร่วมห้อง หรือพิมพ์รหัสนี้
+Others pick your room under Join a room, or type this code. Same Wi-Fi only.	คนอื่นเลือกห้องของคุณใน เข้าร่วมห้อง หรือพิมพ์รหัสนี้ ใช้ได้กับ Wi-Fi เดียวกันเท่านั้น
+Play together	เล่นด้วยกัน
+Play together on this Wi-Fi	เล่นด้วยกันบน Wi-Fi นี้
+Play without Wi-Fi	เล่นโดยไม่มี Wi-Fi
+Ready for local play	พร้อมสำหรับการเล่นโลคัล
+Ready to host	พร้อมโฮสต์
+Room code or address	รหัสห้องหรือที่อยู่
+Room not open yet	ห้องยังไม่เปิด
+Room reached	เข้าถึงห้องได้แล้ว
+Rooms nearby	ห้องใกล้เคียง
+Rooms on this Wi-Fi	ห้องบน Wi-Fi นี้
+Same game	เกมเดียวกัน
+Same mods	ม็อดเดียวกัน
+Same version	เวอร์ชันเดียวกัน
+Start game	เริ่มเกม
+Start game and join	เริ่มเกมและเข้าร่วม
+Start the game here.	เริ่มเกมที่นี่
+The game checks the version and the mods when you join.	เกมจะตรวจเวอร์ชันและม็อดเมื่อคุณเข้าร่วม
+The host needs to update 3decker-NX first.	โฮสต์ต้องอัปเดต 3decker-NX ก่อน
+The host sees the code in the game's quick menu under Players, and under Host a room.	โฮสต์เห็นรหัสได้ในเมนูด่วนของเกม ใต้ ผู้เล่น และใต้ โฮสต์ห้อง
+The hotspot phone or any other. If the room doesn't show up, type its code.	โทรศัพท์ฮอตสปอตหรือเครื่องอื่นก็ได้ ถ้าห้องไม่ขึ้น พิมพ์รหัสของมัน
+The hotspot uses more battery. If the host's phone is also the hotspot, plug it in for long sessions.	ฮอตสปอตใช้แบตเตอรี่มากขึ้น ถ้าโทรศัพท์ของโฮสต์เป็นฮอตสปอตด้วย เสียบชาร์จไว้เมื่อเล่นนาน
+The room is full (8 players).	ห้องเต็มแล้ว (8 คน)
+Up to 8	ได้สูงสุด 8
+Update 3decker-NX on this device, then join.	อัปเดต 3decker-NX บนเครื่องนี้ แล้วเข้าร่วม
+Your name	ชื่อของคุณ
+Your room code. Others type it under Join a room.	รหัสห้องของคุณ คนอื่นพิมพ์ใน เข้าร่วมห้อง
+Not tested yet	ยังไม่ได้ทดสอบ
+Tested	ทดสอบแล้ว
+The game was not started	ไม่ได้เริ่มเกม
+Room codes have 5 to 12 characters.	รหัสห้องมี 5 ถึง 12 ตัวอักษร
+That address is not complete. It looks like 192.168.x.y.	ที่อยู่นั้นไม่ครบ รูปแบบคือ 192.168.x.y
+That address is on the internet, not on this Wi-Fi.	ที่อยู่นั้นอยู่บนอินเทอร์เน็ต ไม่ใช่บน Wi-Fi นี้
+That code has a letter codes don't use. Check it with the host.	รหัสนั้นมีตัวอักษรที่รหัสไม่ใช้ ตรวจกับโฮสต์
+That isn't a room code. Check it with the host.	นั่นไม่ใช่รหัสห้อง ตรวจกับโฮสต์
+That's an online room code. Online play comes later.	นั่นเป็นรหัสห้องออนไลน์ การเล่นออนไลน์จะมาภายหลัง
+Type the room code or the address the host sees.	พิมพ์รหัสห้องหรือที่อยู่ที่โฮสต์เห็น
+Different mods	ม็อดต่างกัน
+Host needs to update 3decker-NX	โฮสต์ต้องอัปเดต 3decker-NX
+Needs a newer 3decker-NX	ต้องใช้ 3decker-NX ที่ใหม่กว่า
+Not in your games	ไม่อยู่ในเกมของคุณ
+Black	ดำ
+Blue	น้ำเงิน
+Brown	น้ำตาล
+Duplicate	ทำสำเนา
+From another Switch 1 emulator	จากอีมูเลเตอร์ Switch 1 อื่น
+Games that ask for a Mii show yours first, then the six default Miis. A game started after a change sees it.	เกมที่ขอ Mii จะแสดงของคุณก่อน แล้วตามด้วย Mii เริ่มต้นหกตัว เกมที่เริ่มหลังเปลี่ยนจะเห็น
+Green	เขียว
+Light blue	ฟ้าอ่อน
+Light green	เขียวอ่อน
+No Miis found	ไม่พบ Mii
+No Miis yet. Make one with New Mii, or bring yours from another emulator with Import Miis; games that ask for a Mii show them first.	ยังไม่มี Mii สร้างด้วย Mii ใหม่ หรือนำของคุณมาจากอีมูเลเตอร์อื่นด้วย นำเข้า Mii เกมที่ขอ Mii จะแสดงของคุณก่อน
+No file picker on this device.	เครื่องนี้ไม่มีตัวเลือกไฟล์
+Nothing new	ไม่มีอะไรใหม่
+Orange	ส้ม
+Pink	ชมพู
+Purple	ม่วง
+Red	แดง
+The Miis were not saved: the app could not write their files. Try again.	ไม่ได้บันทึก Mii: แอปเขียนไฟล์ของมันไม่ได้ ลองใหม่
+This Mii is	Mii นี้คือ
+White	ขาว
+Yellow	เหลือง
+Your firmware's Mii parts are missing, so the Miis show as letters. Add your firmware under Console in Settings to see their faces.	ชิ้นส่วน Mii จากเฟิร์มแวร์ของคุณหายไป Mii จึงแสดงเป็นตัวอักษร เพิ่มเฟิร์มแวร์ของคุณใต้ คอนโซล ในการตั้งค่า เพื่อดูหน้า
+Across	แนวนอน
+Beard	เครา
+Beard and mustache	เคราและหนวด
+Bigger	ใหญ่ขึ้น
+Body	ลำตัว
+Brows	คิ้ว
+Closer	ชิดขึ้น
+Colour	สี
+Down	ลง
+Drag on the pad to move the part. The steps are on the top screen.	ลากบนแผ่นเพื่อย้ายชิ้นส่วน ขั้นตอนอยู่บนจอบน
+Drag sideways to move it	ลากไปด้านข้างเพื่อย้าย
+Drag the Mii to turn it.	ลาก Mii เพื่อหมุน
+Drag up and down to move it	ลากขึ้นลงเพื่อย้าย
+Drag up and down to move it, sideways to space it	ลากขึ้นลงเพื่อย้าย ด้านข้างเพื่อปรับระยะห่าง
+Eyes	ตา
+Face	ใบหน้า
+Favourite colour	สีโปรด
+Female	หญิง
+Flatter	แบนลง
+Glasses	แว่นตา
+Hair	ผม
+Height	ส่วนสูง
+Keep editing	แก้ไขต่อ
+Leave	ออก
+Leave without saving?	ออกโดยไม่บันทึกไหม
+Left	ซ้าย
+Less	น้อยลง
+Male	ชาย
+Mole	ไฝ
+More colours	สีเพิ่มเติม
+Mouth	ปาก
+Mustache	หนวด
+Nose	จมูก
+Random	สุ่ม
+Right	ขวา
+Rounder	กลมขึ้น
+Save as a copy	บันทึกเป็นสำเนา
+Save as a copy or delete	บันทึกเป็นสำเนาหรือลบ
+Shape	รูปทรง
+Size	ขนาด
+Size and place	ขนาดและตำแหน่ง
+Smaller	เล็กลง
+Spacing	ระยะห่าง
+Style	สไตล์
+Taller	สูงขึ้น
+The Mii was not deleted: the app could not write its files. Try again.	ไม่ได้ลบ Mii: แอปเขียนไฟล์ของมันไม่ได้ ลองใหม่
+The Mii was not saved: the app could not write its files. Try again.	ไม่ได้บันทึก Mii: แอปเขียนไฟล์ของมันไม่ได้ ลองใหม่
+The changes to this Mii are not kept.	การเปลี่ยนแปลงของ Mii นี้จะไม่ถูกเก็บ
+The copy was not saved: the app could not write its files. Try again.	ไม่ได้บันทึกสำเนา: แอปเขียนไฟล์ของมันไม่ได้ ลองใหม่
+Turn	หมุน
+Undo	เลิกทำ
+Wider	กว้างขึ้น
+Wrinkles	ริ้วรอย
+Your firmware's Mii parts are missing, so there is no picture. Add your firmware under Console in Settings to see your Mii here.	ชิ้นส่วน Mii จากเฟิร์มแวร์ของคุณหายไป จึงไม่มีรูป เพิ่มเฟิร์มแวร์ของคุณใต้ คอนโซล ในการตั้งค่า เพื่อดู Mii ของคุณที่นี่
+Beard colour	สีเครา
+Eye colour	สีตา
+Eye height	ความสูงของตา
+Eye position	ตำแหน่งตา
+Eye rotation	การหมุนตา
+Eye size	ขนาดตา
+Eye spacing	ระยะห่างตา
+Eyebrow colour	สีคิ้ว
+Eyebrow height	ความสูงของคิ้ว
+Eyebrow position	ตำแหน่งคิ้ว
+Eyebrow rotation	การหมุนคิ้ว
+Eyebrow size	ขนาดคิ้ว
+Eyebrow spacing	ระยะห่างคิ้ว
+Eyebrows	คิ้ว
+Face shape	รูปหน้า
+Facial hair	หนวดเครา
+Gender	เพศ
+Glasses colour	สีแว่นตา
+Glasses position	ตำแหน่งแว่นตา
+Glasses size	ขนาดแว่นตา
+Hair colour	สีผม
+Hair parting flipped	สลับด้านแสกผม
+Hair style	ทรงผม
+Mole across	ไฝแนวนอน
+Mole down	ไฝแนวตั้ง
+Mole size	ขนาดไฝ
+Mouth colour	สีปาก
+Mouth height	ความสูงของปาก
+Mouth position	ตำแหน่งปาก
+Mouth size	ขนาดปาก
+Mustache position	ตำแหน่งหนวด
+Mustache size	ขนาดหนวด
+Nose position	ตำแหน่งจมูก
+Nose size	ขนาดจมูก
+Skin colour	สีผิว
+Changes	การเปลี่ยนแปลง
+Data	ข้อมูล
+Not supported	ไม่รองรับ
+Value	ค่า
+Writes	การเขียน
+Add cheats	เพิ่มสูตรโกง
+Add cheats or mods	เพิ่มสูตรโกงหรือม็อด
+Added already	เพิ่มไว้แล้ว
+Build the game first	บิลด์เกมก่อน
+Cheats are made for one build of the game, and this game's build is not known yet. Prepare the game, then add them.	สูตรโกงทำมาสำหรับบิลด์เดียวของเกม และยังไม่ทราบบิลด์ของเกมนี้ เตรียมเกม แล้วจึงเพิ่ม
+Cheats only work on the exact build they were made for.	สูตรโกงใช้ได้เฉพาะกับบิลด์ที่ทำมาให้ตรงกันเท่านั้น
+Cheats or a mod for this game: from this device, or downloaded from the community databases and GameBanana.	สูตรโกงหรือม็อดสำหรับเกมนี้: จากเครื่องนี้ หรือดาวน์โหลดจากฐานข้อมูลชุมชนและ GameBanana
+Keep them anyway	เก็บไว้ต่อไป
+Kept for another version.	เก็บไว้สำหรับเวอร์ชันอื่น
+Kept with them: they work when the game is that version.	เก็บไว้ด้วยกัน: จะใช้ได้เมื่อเกมเป็นเวอร์ชันนั้น
+Mods go in the same way: a zip with romfs or exefs folders.	ม็อดใส่แบบเดียวกัน: ไฟล์ zip ที่มีโฟลเดอร์ romfs หรือ exefs
+No cheats in it	ไม่มีสูตรโกงในนั้น
+No mods in this zip	ไม่มีม็อดใน zip นี้
+Not added	ไม่ได้เพิ่ม
+Not saved. Open the game's Mods & Cheats again and save once more.	ไม่ได้บันทึก เปิด ม็อดและสูตรโกง ของเกมอีกครั้งแล้วบันทึกใหม่
+Open the game's Mods & Cheats again to add them.	เปิด ม็อดและสูตรโกง ของเกมอีกครั้งเพื่อเพิ่ม
+Open the game's Mods & Cheats again to install the mod.	เปิด ม็อดและสูตรโกง ของเกมอีกครั้งเพื่อติดตั้งม็อด
+Restore Code is left out	ไม่ใส่ Restore Code
+The cheats could not be kept in the app's storage	เก็บสูตรโกงไว้ในพื้นที่ของแอปไม่ได้
+These cheats are for another game	สูตรโกงเหล่านี้สำหรับเกมอื่น
+These cheats are for another version	สูตรโกงเหล่านี้สำหรับเวอร์ชันอื่น
+These cheats do not name their version	สูตรโกงเหล่านี้ไม่ระบุเวอร์ชัน
+They use a part of the cheat format 3decker-NX does not run. They are listed and stay off.	ใช้ส่วนหนึ่งของรูปแบบสูตรโกงที่ 3decker-NX ไม่รัน จึงแสดงไว้และยังปิดอยู่
+Cheat	สูตรโกง
+Comes with the app	มาพร้อมแอป
+It uses a part of the cheat format 3decker-NX does not run	ใช้ส่วนหนึ่งของรูปแบบสูตรโกงที่ 3decker-NX ไม่รัน
+It writes a part of the game's memory this host does not give it.	เขียนลงส่วนของหน่วยความจำเกมที่เครื่องนี้ไม่ให้
+Next start	การเริ่มครั้งถัดไป
+Running	กำลังทำงาน
+The game stopped this cheat. The others go on.	เกมหยุดสูตรโกงนี้ อันอื่นยังทำงานต่อ
+This build of the game does not list the places 3decker-NX rewrote. Build the game again to use code cheats.	บิลด์ของเกมนี้ไม่มีรายการตำแหน่งที่ 3decker-NX เขียนใหม่ บิลด์เกมอีกครั้งเพื่อใช้สูตรโกงโค้ด
+Add	เพิ่ม
+Add cheats or mods from this device	เพิ่มสูตรโกงหรือม็อดจากเครื่องนี้
+Added earlier	เพิ่มไว้ก่อนหน้า
+All cheats are off.	ปิดสูตรโกงทั้งหมดแล้ว
+Build the game first: cheats are made for one build of it	บิลด์เกมก่อน: สูตรโกงทำมาสำหรับบิลด์เดียว
+Cheats and mods from this device	สูตรโกงและม็อดจากเครื่องนี้
+Cheats are made for one build of the game, and this game's build is not known yet. Prepare the game, then add its cheats.	สูตรโกงทำมาสำหรับบิลด์เดียวของเกม และยังไม่ทราบบิลด์ของเกมนี้ เตรียมเกม แล้วเพิ่มสูตรโกง
+For another version	สำหรับเวอร์ชันอื่น
+From a mod	จากม็อด
+From your file	จากไฟล์ของคุณ
+From your folder	จากโฟลเดอร์ของคุณ
+From your zip	จาก zip ของคุณ
+Get mods	รับม็อด
+Getting ready for game updates.	กำลังเตรียมรับการอัปเดตเกม
+Its files as you added them, in Atmosphère's folders	ไฟล์ตามที่คุณเพิ่ม ในโฟลเดอร์ของ Atmosphère
+Its own version only	เฉพาะเวอร์ชันของมันเอง
+Moved	ย้ายแล้ว
+Not possible here	ทำที่นี่ไม่ได้
+Off: its cheats are not in the game. Tap to turn it on.	ปิด: สูตรโกงของมันไม่อยู่ในเกม แตะเพื่อเปิด
+Ready for game updates: 3decker-NX keeps the code around each cheat's place. After an update, each cheat runs at its new place only where the code there is the code it was made for.	พร้อมรับการอัปเดตเกม: 3decker-NX เก็บโค้ดรอบตำแหน่งของแต่ละสูตรโกง หลังอัปเดต สูตรโกงจะทำงานที่ตำแหน่งใหม่เฉพาะเมื่อโค้ดตรงนั้นเป็นโค้ดที่มันทำมาให้
+Restore Code is left out: 3decker-NX puts the original code back by itself.	ไม่ใส่ Restore Code: 3decker-NX ใส่โค้ดเดิมกลับเอง
+Show in the game	แสดงในเกม
+The Cheats and Mods tabs of the quick menu, for this game. Off hides them; the cheats you turned on still run.	แท็บสูตรโกงและม็อดของเมนูด่วนสำหรับเกมนี้ ปิดจะซ่อน สูตรโกงที่เปิดไว้ยังทำงาน
+They start to work when the game is that version.	จะเริ่มใช้ได้เมื่อเกมเป็นเวอร์ชันนั้น
+Use here too	ใช้ที่นี่ด้วย
+Works at once	ใช้ได้ทันที
+It cannot run in this version of the game.	รันในเกมเวอร์ชันนี้ไม่ได้
+It changes a part of the game other than its main code, which 3decker-NX cannot do yet.	เปลี่ยนส่วนของเกมนอกโค้ดหลัก ซึ่ง 3decker-NX ยังทำไม่ได้
+It changes a part of the game this version does not have.	เปลี่ยนส่วนของเกมที่เวอร์ชันนี้ไม่มี
+It does nothing: it has no change to make.	ไม่ทำอะไร: ไม่มีอะไรให้เปลี่ยน
+It is made only for the version its file is for: its place cannot be found again in another one.	ทำมาสำหรับเวอร์ชันของไฟล์เท่านั้น: หาตำแหน่งในเวอร์ชันอื่นไม่ได้อีก
+It writes a fixed address, which the Switch does not have.	เขียนลงที่อยู่ตายตัว ซึ่ง Switch ไม่มี
+It writes a part of the game's memory 3decker-NX cannot reach yet.	เขียนลงส่วนของหน่วยความจำเกมที่ 3decker-NX ยังเข้าถึงไม่ได้
+It writes a part of the game's memory 3decker-NX does not know.	เขียนลงส่วนของหน่วยความจำเกมที่ 3decker-NX ไม่รู้จัก
+Its code is longer than 3decker-NX can run yet.	โค้ดยาวเกินกว่าที่ 3decker-NX รันได้ตอนนี้
+Its place lies outside the game.	ตำแหน่งอยู่นอกเกม
+Its place was found more than once in this version of the game, so it is not clear which one it is.	พบตำแหน่งมากกว่าหนึ่งแห่งในเกมเวอร์ชันนี้ จึงไม่ชัดว่าเป็นอันไหน
+Its place was not found in this version of the game.	ไม่พบตำแหน่งในเกมเวอร์ชันนี้
+Other code is at its place in this version of the game, not the code it was made for.	ในเกมเวอร์ชันนี้มีโค้ดอื่นอยู่ที่ตำแหน่งนั้น ไม่ใช่โค้ดที่มันทำมาให้
+You keep it to the version it was made for	คุณคงไว้ที่เวอร์ชันที่มันทำมาให้
+Adding a mod	กำลังเพิ่มม็อดหนึ่ง
+Adding mods	กำลังเพิ่มม็อด
+It shows in the game's Mods & Cheats when it is done.	จะแสดงใน ม็อดและสูตรโกง ของเกมเมื่อเสร็จ
+Checking free space…	กำลังตรวจพื้นที่ว่าง…
+Copying the zip…	กำลังคัดลอก zip…
+Install mod	ติดตั้งม็อด
+No mod is downloaded or checked against a catalog, only files already on this device are added.	ไม่มีการดาวน์โหลดหรือตรวจม็อดกับแคตตาล็อก เพิ่มได้เฉพาะไฟล์ที่อยู่ในเครื่องนี้แล้ว
+Pick the mod's folder	เลือกโฟลเดอร์ของม็อด
+Pick the mod's zip file	เลือกไฟล์ zip ของม็อด
+This zip may need more space to extract than is free on this device. Free up space, or import a smaller mod.	zip นี้อาจต้องใช้พื้นที่แตกไฟล์มากกว่าที่ว่างในเครื่อง เพิ่มพื้นที่ว่าง หรือนำเข้าม็อดที่เล็กกว่า
+Zip file	ไฟล์ zip
+The mod's folders were all empty once copied; nothing was imported.	โฟลเดอร์ของม็อดว่างเปล่าหมดเมื่อคัดลอก จึงไม่ได้นำเข้าอะไร
+Getting ready.	กำลังเตรียม
+Once for each mod: its new models draw only with them. This takes a minute or two for a large mod.	ครั้งเดียวต่อม็อด: โมเดลใหม่จะวาดได้ด้วยสิ่งนี้เท่านั้น ม็อดใหญ่ใช้เวลาหนึ่งหรือสองนาที
+Add mod	เพิ่มม็อด
+Another game	เกมอื่น
+It is added to the game's Mods & Cheats and is on from the game's next start.	ถูกเพิ่มใน ม็อดและสูตรโกง ของเกมและเปิดตั้งแต่การเริ่มครั้งถัดไป
+Mod added	เพิ่มม็อดแล้ว
+No game is built yet. A mod goes into a game's build: build the game once, then add the mod again.	ยังไม่มีเกมที่บิลด์ ม็อดจะใส่ในบิลด์ของเกม: บิลด์เกมครั้งหนึ่ง แล้วเพิ่มม็อดอีกครั้ง
+Nothing added	ไม่ได้เพิ่มอะไร
+Reading the zip…	กำลังอ่าน zip…
+The mod is still being added. It shows in the game's Mods & Cheats when it is done.	ยังกำลังเพิ่มม็อดอยู่ จะแสดงใน ม็อดและสูตรโกง ของเกมเมื่อเสร็จ
+There is not enough free space to read this zip. Free up space, then share it again.	พื้นที่ว่างไม่พอสำหรับอ่าน zip นี้ เพิ่มพื้นที่ว่าง แล้วแชร์อีกครั้ง
+This file is not a zip, so nothing was added. Share a mod's zip with 3decker-NX.	ไฟล์นี้ไม่ใช่ zip จึงไม่ได้เพิ่มอะไร แชร์ zip ของม็อดกับ 3decker-NX
+This share holds no file. Share a mod's zip with 3decker-NX.	การแชร์นี้ไม่มีไฟล์ แชร์ zip ของม็อดกับ 3decker-NX
+This zip	zip นี้
+This zip cannot be read. It may be damaged or still downloading. Nothing was added.	อ่าน zip นี้ไม่ได้ อาจเสียหายหรือยังดาวน์โหลดอยู่ ไม่ได้เพิ่มอะไร
+Left and right change the number, A types one.	ซ้ายขวาเปลี่ยนตัวเลข ปุ่ม A พิมพ์
+No cheats for this game: add them on the game's page, Mods & Cheats.	ไม่มีสูตรโกงสำหรับเกมนี้: เพิ่มได้ที่หน้าเกม ม็อดและสูตรโกง
+Not read	อ่านไม่ได้
+Restart	รีสตาร์ต
+Restart the game to apply	รีสตาร์ตเกมเพื่อให้มีผล
+Restart the game?	รีสตาร์ตเกมไหม
+Save in the game first	บันทึกในเกมก่อน
+Set	ตั้ง
+The game stops and starts again with the mods as they are now. Progress since the last save is lost.	เกมจะหยุดและเริ่มใหม่พร้อมม็อดตามที่เป็นอยู่ ความคืบหน้าหลังการบันทึกล่าสุดจะหายไป
+Build the game first. The conversion needs the game's own files.	บิลด์เกมก่อน การแปลงต้องใช้ไฟล์ของเกมเอง
+This mod is converted already.	ม็อดนี้แปลงแล้ว
+This mod was added before its conversion could be updated. Add it once more.	ม็อดนี้ถูกเพิ่มก่อนที่จะอัปเดตการแปลงได้ เพิ่มอีกครั้ง
+This version is for another release of the mod.	เวอร์ชันนี้สำหรับม็อดอีกรุ่น
+This version would leave nothing of the mod.	เวอร์ชันนี้จะไม่เหลืออะไรของม็อดเลย
+Nextendo asked to wait	Nextendo ขอให้รอ
+Account	บัญชี
+Account closed on Nextendo	บัญชีถูกปิดบน Nextendo
+Account suspended on Nextendo	บัญชีถูกระงับบน Nextendo
+Add a friend	เพิ่มเพื่อน
+Another sign-in is still open. Finish it in the browser first.	ยังมีการลงชื่อเข้าใช้อื่นค้างอยู่ ทำให้เสร็จในเบราว์เซอร์ก่อน
+Block	บล็อก
+Blocked	บล็อกแล้ว
+Cancel the sign-in	ยกเลิกการลงชื่อเข้าใช้
+Change flag	เปลี่ยนธง
+Checking Nextendo's game list	กำลังตรวจรายการเกมของ Nextendo
+Checking the game's version	กำลังตรวจเวอร์ชันของเกม
+Confirm your e-mail on Nextendo	ยืนยันอีเมลของคุณบน Nextendo
+Connect	เชื่อมต่อ
+Connect an online account	เชื่อมต่อบัญชีออนไลน์
+Connected	เชื่อมต่อแล้ว
+Connected to Nextendo Network.	เชื่อมต่อกับ Nextendo Network แล้ว
+Decline	ปฏิเสธ
+Disconnect	ตัดการเชื่อมต่อ
+Favorite	รายการโปรด
+Friend code	รหัสเพื่อน
+Friend requests	คำขอเป็นเพื่อน
+Friends	เพื่อน
+Friends and activity	เพื่อนและกิจกรรม
+Friends playing now	เพื่อนที่กำลังเล่น
+Games that play online	เกมที่เล่นออนไลน์ได้
+Hasn't answered yet	ยังไม่ได้ตอบ
+Held back by Nextendo	Nextendo ระงับไว้
+In a match, the other players' consoles and phones connect to yours directly and see your name and internet address.	ในแมตช์ คอนโซลและโทรศัพท์ของผู้เล่นคนอื่นจะเชื่อมต่อกับของคุณโดยตรง และเห็นชื่อกับที่อยู่อินเทอร์เน็ตของคุณ
+Local play with friends needs no account. You can connect later under Users.	การเล่นโลคัลกับเพื่อนไม่ต้องมีบัญชี เชื่อมต่อภายหลังได้ใต้ ผู้ใช้
+Make a favorite	ตั้งเป็นรายการโปรด
+Needs another version	ต้องใช้อีกเวอร์ชัน
+Nextendo asked 3decker-NX to wait a moment. Try again in a minute. Nothing changed.	Nextendo ขอให้ 3decker-NX รอสักครู่ ลองอีกครั้งในหนึ่งนาที ไม่มีอะไรเปลี่ยน
+Nextendo asked 3decker-NX to wait a moment. Try again shortly.	Nextendo ขอให้ 3decker-NX รอสักครู่ ลองอีกครั้งในไม่ช้า
+Nextendo didn't answer. Check the connection and try again.	Nextendo ไม่ตอบ ตรวจการเชื่อมต่อแล้วลองใหม่
+Nextendo didn't answer. Check the internet connection, then try again in the game.	Nextendo ไม่ตอบ ตรวจการเชื่อมต่ออินเทอร์เน็ต แล้วลองอีกครั้งในเกม
+Nextendo didn't send the list.	Nextendo ไม่ส่งรายการมา
+Nextendo didn't take that change.	Nextendo ไม่รับการเปลี่ยนแปลงนั้น
+Nextendo doesn't know this account anymore. Sign in again.	Nextendo ไม่รู้จักบัญชีนี้แล้ว ลงชื่อเข้าใช้อีกครั้ง
+Nextendo doesn't offer online play for this game right now.	Nextendo ยังไม่มีการเล่นออนไลน์สำหรับเกมนี้ตอนนี้
+Nextendo gets your Nextendo account, the game and its version, and your internet address.	Nextendo ได้รับบัญชี Nextendo ของคุณ เกมและเวอร์ชัน และที่อยู่อินเทอร์เน็ตของคุณ
+Nextendo has no games in this account's play history yet.	Nextendo ยังไม่มีเกมในประวัติการเล่นของบัญชีนี้
+Nextendo holds this account back from online play right now. nextendo.network says why.	Nextendo ระงับบัญชีนี้จากการเล่นออนไลน์ตอนนี้ nextendo.network บอกเหตุผล
+Nextendo isn't reachable	ติดต่อ Nextendo ไม่ได้
+Nextendo isn't reachable right now. Playing offline works.	ติดต่อ Nextendo ไม่ได้ตอนนี้ เล่นแบบออฟไลน์ได้
+Nextendo knows no player with this friend code.	Nextendo ไม่พบผู้เล่นที่มีรหัสเพื่อนนี้
+Nextendo name	ชื่อบน Nextendo
+Nextendo needs a confirmed e-mail address before online play.	Nextendo ต้องการอีเมลที่ยืนยันแล้วก่อนเล่นออนไลน์
+Nextendo needs a confirmed e-mail address. Confirm it on nextendo.network.	Nextendo ต้องการอีเมลที่ยืนยันแล้ว ยืนยันบน nextendo.network
+Nextendo needs a linked Discord account before online play.	Nextendo ต้องการบัญชี Discord ที่ลิงก์ไว้ก่อนเล่นออนไลน์
+Nextendo needs a linked Discord account. Link it on nextendo.network.	Nextendo ต้องการบัญชี Discord ที่ลิงก์ไว้ ลิงก์บน nextendo.network
+Nextendo needs your Discord linked	Nextendo ต้องการให้ลิงก์ Discord ของคุณ
+Nextendo plays another version of this game.	Nextendo เล่นเกมนี้อีกเวอร์ชัน
+Nextendo sent more than 300. These are the first 300.	Nextendo ส่งมาเกิน 300 รายการ นี่คือ 300 รายการแรก
+Nextendo suspended this account. nextendo.network says more.	Nextendo ระงับบัญชีนี้ nextendo.network มีข้อมูลเพิ่ม
+Nextendo turned this version of 3decker-NX away for now.	Nextendo ไม่รับ 3decker-NX เวอร์ชันนี้ในตอนนี้
+Nextendo's own rules and privacy policy apply there. Only games tested for online play go online, and only without mods and cheats.	กฎและนโยบายความเป็นส่วนตัวของ Nextendo เองใช้ที่นั่น เฉพาะเกมที่ทดสอบการเล่นออนไลน์แล้วจึงออนไลน์ได้ และต้องไม่มีม็อดและสูตรโกง
+Nextendo, not connected	Nextendo ยังไม่เชื่อมต่อ
+Nextendo, not connected. For games' own online modes.	Nextendo ยังไม่เชื่อมต่อ ใช้สำหรับโหมดออนไลน์ของเกมเอง
+No answer	ไม่มีคำตอบ
+No flag beside your name	ไม่มีธงข้างชื่อของคุณ
+No friends on Nextendo yet. Add one with their friend code.	ยังไม่มีเพื่อนบน Nextendo เพิ่มด้วยรหัสเพื่อนของเขา
+No internet connection	ไม่มีการเชื่อมต่ออินเทอร์เน็ต
+No longer a favorite	ไม่อยู่ในรายการโปรดแล้ว
+None in the library	ไม่มีในคลัง
+None of your friends plays this game right now.	ตอนนี้ไม่มีเพื่อนของคุณเล่นเกมนี้
+None yet	ยังไม่มี
+Not connected yet	ยังไม่ได้เชื่อมต่อ
+Not in this version of 3decker-NX	ไม่อยู่ใน 3decker-NX เวอร์ชันนี้
+Not on Nextendo right now	ตอนนี้ไม่อยู่บน Nextendo
+Off while mods or cheats are on	ปิดขณะเปิดม็อดหรือสูตรโกง
+Offline	ออฟไลน์
+Online	ออนไลน์
+Online account	บัญชีออนไลน์
+Online on another device	ออนไลน์บนเครื่องอื่น
+Online play	การเล่นออนไลน์
+Online play connects a game to Nextendo Network (nextendo.network), an independent community service. It is not part of 3decker-NX or Nintendo.	การเล่นออนไลน์จะเชื่อมต่อเกมกับ Nextendo Network (nextendo.network) บริการชุมชนอิสระ ไม่ได้เป็นส่วนของ 3decker-NX หรือ Nintendo
+Online play is off for this game.	การเล่นออนไลน์ของเกมนี้ปิดอยู่
+Online play is off for this start	การเล่นออนไลน์ปิดสำหรับการเริ่มครั้งนี้
+Online play needs an internet connection. Playing offline works.	การเล่นออนไลน์ต้องมีอินเทอร์เน็ต เล่นแบบออฟไลน์ได้
+Online play needs the game without mods and cheats.	การเล่นออนไลน์ต้องใช้เกมที่ไม่มีม็อดและสูตรโกง
+Online play with Nextendo	การเล่นออนไลน์กับ Nextendo
+Online with Nextendo	ออนไลน์กับ Nextendo
+Online works now. Restart the game to go online: progress since the last save is lost.	ออนไลน์ใช้ได้แล้ว รีสตาร์ตเกมเพื่อออนไลน์: ความคืบหน้าหลังการบันทึกล่าสุดจะหายไป
+Open nextendo.network	เปิด nextendo.network
+Opens the account's page	เปิดหน้าของบัญชี
+Other players see your profile's flag on nextendo.network. Not now keeps the one it shows.	ผู้เล่นอื่นเห็นธงของโปรไฟล์คุณบน nextendo.network ไม่ใช่ตอนนี้ จะคงธงที่แสดงอยู่
+Pick Online in the game's menu to connect.	เลือก ออนไลน์ ในเมนูของเกมเพื่อเชื่อมต่อ
+Play history	ประวัติการเล่น
+Playing now	กำลังเล่น
+Playing online	กำลังเล่นออนไลน์
+Playing online on Nextendo Network.	กำลังเล่นออนไลน์บน Nextendo Network
+Playing with your Nextendo account	เล่นด้วยบัญชี Nextendo ของคุณ
+Plays online	เล่นออนไลน์ได้
+Ready for online play	พร้อมสำหรับการเล่นออนไลน์
+Ready to play online	พร้อมเล่นออนไลน์
+Remove friend	ลบเพื่อน
+Renewing the online pass	กำลังต่ออายุบัตรออนไลน์
+Restart online	รีสตาร์ตแบบออนไลน์
+Send request	ส่งคำขอ
+Show friends what I play	ให้เพื่อนเห็นว่าฉันเล่นอะไร
+Show on Nextendo	แสดงบน Nextendo
+Shown once on this device	แสดงครั้งเดียวบนเครื่องนี้
+Sign in again	ลงชื่อเข้าใช้อีกครั้ง
+Sign in under Settings, Users, then come back and restart the game.	ลงชื่อเข้าใช้ใต้ การตั้งค่า, ผู้ใช้ แล้วกลับมารีสตาร์ตเกม
+Signed in, but Nextendo gave no online pass yet. Try again in a moment.	ลงชื่อเข้าใช้แล้ว แต่ Nextendo ยังไม่ให้บัตรออนไลน์ ลองอีกครั้งในอีกสักครู่
+That's your own friend code.	นั่นคือรหัสเพื่อนของคุณเอง
+The browser didn't answer within 5 minutes. Nothing changed.	เบราว์เซอร์ไม่ตอบภายใน 5 นาที ไม่มีอะไรเปลี่ยน
+The game's own online menu plays on Nextendo, with players worldwide. Off: this game stays offline.	เมนูออนไลน์ของเกมเองจะเล่นบน Nextendo กับผู้เล่นทั่วโลก ปิด: เกมนี้จะออฟไลน์
+The phone's own	ของโทรศัพท์เอง
+The sign-in didn't finish in the browser. Nothing changed.	การลงชื่อเข้าใช้ในเบราว์เซอร์ไม่เสร็จ ไม่มีอะไรเปลี่ยน
+The sign-in didn't finish. Nothing changed. Check the internet connection and try again.	การลงชื่อเข้าใช้ไม่เสร็จ ไม่มีอะไรเปลี่ยน ตรวจการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่
+The sign-in to Nextendo ran out. Sign in again to see this.	การลงชื่อเข้าใช้ Nextendo หมดอายุ ลงชื่อเข้าใช้อีกครั้งเพื่อดู
+The sign-in to Nextendo ran out. Sign in again under Users.	การลงชื่อเข้าใช้ Nextendo หมดอายุ ลงชื่อเข้าใช้อีกครั้งใต้ ผู้ใช้
+This Nextendo account blocked 3decker-NX. Allow it again under the account's apps on nextendo.network.	บัญชี Nextendo นี้บล็อก 3decker-NX อนุญาตอีกครั้งที่แอปของบัญชีบน nextendo.network
+This Nextendo account is closed. Connect another one.	บัญชี Nextendo นี้ถูกปิด เชื่อมต่อบัญชีอื่น
+This Nextendo account plays online on another device right now. Here it works a few minutes after that game ends.	บัญชี Nextendo นี้กำลังเล่นออนไลน์บนเครื่องอื่น ที่นี่จะใช้ได้หลังเกมนั้นจบไม่กี่นาที
+This needs one more sign-in	ต้องลงชื่อเข้าใช้อีกครั้งหนึ่ง
+This sign-in is from before 3decker-NX showed friends and play history. Sign in once more and allow them on Nextendo's page.	การลงชื่อเข้าใช้นี้มาจากก่อนที่ 3decker-NX จะแสดงเพื่อนและประวัติการเล่น ลงชื่อเข้าใช้อีกครั้งแล้วอนุญาตในหน้าของ Nextendo
+This version of 3decker-NX can't sign in to Nextendo.	3decker-NX เวอร์ชันนี้ลงชื่อเข้าใช้ Nextendo ไม่ได้
+Turned away by Nextendo	Nextendo ไม่รับ
+Unblock	เลิกบล็อก
+Under an hour	ไม่ถึงหนึ่งชั่วโมง
+Use the phone's own	ใช้ของโทรศัพท์เอง
+Waiting for an answer	กำลังรอคำตอบ
+Wants to be friends	อยากเป็นเพื่อน
+You sign in on nextendo.network. 3decker-NX never asks for your password.	คุณลงชื่อเข้าใช้บน nextendo.network 3decker-NX ไม่ถามรหัสผ่านของคุณเลย
+Your flag in games	ธงของคุณในเกม
+Your flag in games: none yet	ธงของคุณในเกม: ยังไม่มี
+Your friend's code is on their account page in 3decker-NX, or on nextendo.network.	รหัสของเพื่อนอยู่ในหน้าบัญชีของเขาใน 3decker-NX หรือบน nextendo.network
+Your friends on Nextendo see which game you play only after you turn on Show friends what I play, on your Online account in Settings › Users.	เพื่อนบน Nextendo จะเห็นว่าคุณเล่นเกมอะไรก็ต่อเมื่อคุณเปิด ให้เพื่อนเห็นว่าฉันเล่นอะไร ใน บัญชีออนไลน์ ที่ การตั้งค่า › ผู้ใช้
+Yours is the same.	ของคุณเหมือนกัน
+Frame	เฟรม
+Power	พลังงาน
+Battery temperature and level	อุณหภูมิและระดับแบตเตอรี่
+Bottom	ล่าง
+Build tag	แท็กบิลด์
+Centre	กลาง
+Classic	คลาสสิก
+Custom	กำหนดเอง
+Frame rate and frame time	เฟรมเรตและเวลาเฟรม
+Frame time graph and 1% low	กราฟเวลาเฟรมและ 1% ต่ำสุด
+Items	รายการ
+Memory: the game's and the phone's	หน่วยความจำ: ของเกมและของโทรศัพท์
+Minimal	มินิมอล
+Pill	แคปซูล
+Position	ตำแหน่ง
+Power draw (W)	การใช้พลังงาน (W)
+Preset	พรีเซ็ต
+Table	ตาราง
+Throttle dot (green / yellow / red)	จุดบีบความเร็ว (เขียว / เหลือง / แดง)
+Top	บน
+With bottom stats	มีสถิติด้านล่าง
+Build makes the game's .nup from your files and uses this pack	บิลด์ จะสร้าง .nup ของเกมจากไฟล์ของคุณและใช้แพ็กนี้
+Build uses this pack	บิลด์ ใช้แพ็กนี้
+Delete its working files first (the folder is under Details), then import the pack.	ลบไฟล์ทำงานของมันก่อน (โฟลเดอร์อยู่ใต้ รายละเอียด) แล้วนำเข้าแพ็ก
+Import the pack again, or give that folder its name back.	นำเข้าแพ็กอีกครั้ง หรือตั้งชื่อโฟลเดอร์นั้นกลับ
+The pack could not be read	อ่านแพ็กไม่ได้
+The pack could not be imported: the app ran into an error (see Details)	นำเข้าแพ็กไม่ได้: แอปเจอข้อผิดพลาด (ดู รายละเอียด)
+Built before companions could read the game	บิลด์ก่อนที่จอคู่หูจะอ่านเกมได้
+Direct actions are off	การสั่งการโดยตรงปิดอยู่
+Parts of this companion may stay empty because the game's build is missing a file they need. Rebuild the game to fix that.	บางส่วนของจอคู่หูนี้อาจว่าง เพราะบิลด์ของเกมขาดไฟล์ที่ต้องใช้ บิลด์เกมใหม่เพื่อแก้
+This companion can act in the game directly, but the game's build is missing a file it needs for that, so it presses buttons instead. Rebuild the game to turn direct actions on.	จอคู่หูนี้สั่งการในเกมได้โดยตรง แต่บิลด์ของเกมขาดไฟล์ที่ต้องใช้ จึงใช้การกดปุ่มแทน บิลด์เกมใหม่เพื่อเปิดการสั่งการโดยตรง
+Build the game first. Its companion is installed next to the build.	บิลด์เกมก่อน จอคู่หูจะติดตั้งข้างบิลด์
+Catalog not loaded. Check the connection.	ยังไม่ได้โหลดแคตตาล็อก ตรวจการเชื่อมต่อ
+Checking the catalog…	กำลังตรวจแคตตาล็อก…
+Removing the companion…	กำลังลบจอคู่หู…
+The dual-screen companion is deleted from this device. The catalog can install it again.	จอคู่หูแบบสองจอถูกลบออกจากเครื่องนี้ ติดตั้งใหม่จากแคตตาล็อกได้
+Versions	เวอร์ชัน
+Add again	เพิ่มอีกครั้ง
+Added where the game cannot read it. Delete it and add the mod's download again	ถูกเพิ่มในที่ที่เกมอ่านไม่ได้ ลบแล้วเพิ่มไฟล์ดาวน์โหลดของม็อดอีกครั้ง
+Another game is being built with mods. Wait for it to finish.	กำลังบิลด์เกมอื่นพร้อมม็อด รอให้เสร็จ
+Another mod is being installed. Add this one when it is done.	กำลังติดตั้งม็อดอื่น เพิ่มอันนี้เมื่อเสร็จ
+Build with mods	บิลด์พร้อมม็อด
+Built	บิลด์แล้ว
+Cannot build with mods	บิลด์พร้อมม็อดไม่ได้
+Cannot build with these mods	บิลด์ด้วยม็อดเหล่านี้ไม่ได้
+Change order	เปลี่ยนลำดับ
+Close the game first	ปิดเกมก่อน
+Code mods need a build of their own: until it is made, Play waits for it. The normal build is kept as it is.	ม็อดโค้ดต้องมีบิลด์ของตัวเอง: จนกว่าจะสร้างเสร็จ ปุ่มเล่นจะรอ บิลด์ปกติเก็บไว้ตามเดิม
+Code: needs a build with mods	โค้ด: ต้องบิลด์พร้อมม็อด
+Convert	แปลง
+Counting its files…	กำลังนับไฟล์ของมัน…
+Delete failed	ลบไม่สำเร็จ
+Delete this mod	ลบม็อดนี้
+Delete this mod?	ลบม็อดนี้ไหม
+Empty	ว่าง
+Files	ไฟล์
+Install mod…	ติดตั้งม็อด…
+Its files stay on this device. Its own code goes, it cannot run here.	ไฟล์ยังอยู่ในเครื่องนี้ โค้ดของตัวเองจะถูกเอาออก รันที่นี่ไม่ได้
+Not changed	ไม่ได้เปลี่ยน
+Nothing to build	ไม่มีอะไรให้บิลด์
+Order of the mods	ลำดับของม็อด
+Ready. Play starts the game with its code mods.	พร้อม ปุ่มเล่นจะเริ่มเกมพร้อมม็อดโค้ด
+Rebuild with mods	บิลด์ใหม่พร้อมม็อด
+The code mods that are on have no module (main, subsdk…) and no patch (.ips, .ips32 or .pchtxt) in them. Turn them off, or install them again.	ม็อดโค้ดที่เปิดอยู่ไม่มีโมดูล (main, subsdk…) และไม่มีแพตช์ (.ips, .ips32 หรือ .pchtxt) ปิดมัน หรือติดตั้งใหม่
+The files of this version could not be made.	สร้างไฟล์ของเวอร์ชันนี้ไม่ได้
+The new order applies from the game's next start.	ลำดับใหม่มีผลตั้งแต่การเริ่มเกมครั้งถัดไป
+Until that is done, the mod stays as it is.	จนกว่าจะเสร็จ ม็อดยังเหมือนเดิม
+Wait a moment	รอสักครู่
+Wait for the build	รอบิลด์
+When two mods that are on have the same file, the one higher in the list wins.	เมื่อม็อดสองอันที่เปิดอยู่มีไฟล์เดียวกัน อันที่อยู่สูงกว่าในรายการจะมีผล
+Applies at the next start (this run takes no live changes: DM_CTL is off).	มีผลในการเริ่มครั้งถัดไป (การรันนี้ไม่รับการเปลี่ยนสด: DM_CTL ปิดอยู่)
+Applies at the next start.	มีผลในการเริ่มครั้งถัดไป
+Mode: performance (the only shader set this frame generation uses)	โหมด: ประสิทธิภาพ (ชุดเชเดอร์เดียวที่การสร้างเฟรมนี้ใช้)
+Not in this version of the app.	ไม่อยู่ในแอปเวอร์ชันนี้
+Now: adding frames.	ตอนนี้: กำลังเพิ่มเฟรม
+Now: could not start. Share log has the details.	ตอนนี้: เริ่มไม่ได้ แชร์ log มีรายละเอียด
+Now: needs your Lossless.dll. Pick it in Settings › Graphics › Frame generation.	ตอนนี้: ต้องใช้ Lossless.dll ของคุณ เลือกใน การตั้งค่า › กราฟิก › การสร้างเฟรม
+Now: not in this version of the app.	ตอนนี้: ไม่อยู่ในแอปเวอร์ชันนี้
+Now: this phone's GPU cannot run it.	ตอนนี้: GPU ของโทรศัพท์นี้รันไม่ได้
+Now: waiting for a steady frame rate.	ตอนนี้: กำลังรอเฟรมเรตคงที่
+Now: your Lossless.dll could not be read. Pick it again in Settings.	ตอนนี้: อ่าน Lossless.dll ของคุณไม่ได้ เลือกใหม่ในการตั้งค่า
+This build has no frame rate cap.	บิลด์นี้ไม่มีเพดานเฟรมเรต
+This version of the app has no frame rate cap.	แอปเวอร์ชันนี้ไม่มีเพดานเฟรมเรต
+Off. Turn it on for a start and play without logs and notices.	ปิด เปิดไว้สำหรับการเริ่มหนึ่งครั้ง แล้วเล่นโดยไม่มี log และการแจ้งเตือน
+On, but nothing below is picked.	เปิด แต่ไม่ได้เลือกอะไรด้านล่าง
+This ARMSX2 touch profile has no buttons of a controller.	โปรไฟล์สัมผัส ARMSX2 นี้ไม่มีปุ่มของคอนโทรลเลอร์
+This file is not an ARMSX2 touch profile.	ไฟล์นี้ไม่ใช่โปรไฟล์สัมผัส ARMSX2
+App theme	ธีมแอป
+Default	ค่าเริ่มต้น
+Four colors	สี่สี
+Light	สว่าง
+Red and blue	แดงและน้ำเงิน
+My layout	การจัดวางของฉัน
+This file is not an on-screen controller layout.	ไฟล์นี้ไม่ใช่การจัดวางปุ่มบนหน้าจอ
+This layout was made by a newer version of 3decker-NX. Update the app to use it.	การจัดวางนี้สร้างด้วย 3decker-NX เวอร์ชันใหม่กว่า อัปเดตแอปเพื่อใช้
+This RetroArch overlay has no buttons of a controller.	โอเวอร์เลย์ RetroArch นี้ไม่มีปุ่มของคอนโทรลเลอร์
+This RetroArch overlay places its buttons in pixels of its picture. Only overlays with normalized positions can be read.	โอเวอร์เลย์ RetroArch นี้วางปุ่มเป็นพิกเซลของรูปของมัน อ่านได้เฉพาะโอเวอร์เลย์ที่ใช้ตำแหน่งแบบ normalized
+This file is neither a 3decker-NX controller (.pnc) nor a RetroArch overlay.	ไฟล์นี้ไม่ใช่ทั้งคอนโทรลเลอร์ 3decker-NX (.pnc) และโอเวอร์เลย์ RetroArch
+The preview is not ready yet. Try again.	ภาพตัวอย่างยังไม่พร้อม ลองใหม่
+These files hold more than one layout. Pick one layout, and its skin when it has one.	ไฟล์เหล่านี้มีการจัดวางมากกว่าหนึ่ง เลือกการจัดวางหนึ่ง และสกินของมันถ้ามี
+This ARMSX2 backup has no touch profile.	ข้อมูลสำรอง ARMSX2 นี้ไม่มีโปรไฟล์สัมผัส
+This zip cannot be read.	อ่าน zip นี้ไม่ได้
+It was made for a newer version of 3decker-NX.	สร้างมาสำหรับ 3decker-NX เวอร์ชันใหม่กว่า
+Its skin.json is not a skin's description.	skin.json ของมันไม่ใช่คำอธิบายสกิน
+This file is not a skin: a skin is a .zip with pictures of the controls.	ไฟล์นี้ไม่ใช่สกิน: สกินคือ .zip ที่มีรูปของปุ่มควบคุม
+Cemu (SSimco's Android port)	Cemu (พอร์ต Android ของ SSimco)
+Every amiibo's name, use and picture	ชื่อ การใช้งาน และรูปของ amiibo ทุกตัว
+From Eden and lsfg-vk	จาก Eden และ lsfg-vk
+Its notice	ประกาศของมัน
+Loads a custom GPU driver	โหลดไดรเวอร์ GPU แบบกำหนดเอง
+Read	อ่าน
+Shader translation, the default Miis	การแปลงเชเดอร์ และ Mii เริ่มต้น
+Some fixes, adapted	การแก้บางอย่าง ที่ดัดแปลง
+The Miis' colours and face layout	สีและการจัดหน้าของ Mii
+The companions' runtime	รันไทม์ของจอคู่หู
+The font games fall back to	ฟอนต์สำรองที่เกมใช้
+Unpacks the Mii parts' textures	แตกเท็กซ์เจอร์ของชิ้นส่วน Mii
+Unpacks the shader library	แตกไลบรารีเชเดอร์
