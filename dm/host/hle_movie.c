@@ -771,6 +771,9 @@ HLE_FORCE("_ZN5movie7DecoderD0Ev", "movie decoder deleting destructor: frees the
 
 HLE_FORCE("_ZN5movie7Decoder9ConfigureEPNS_9MediaDataE", "movie decoder configure", int, h_movie_Configure, void *self, void *md) {
     mdec_t *d = md_of(self); if (!d) return 0x1000;
+    // 3DECKER-NX: after nxnative 289df28a (MIT). The codec and what it is opened with belong to dmu: the decoder's thread outlives Stop and Reset, and a packet the client held across them may be
+    // decoding. Without it both sides made an H.264 decoder, and the one stored last had no SPS / PPS (a black movie); an AAC decoder opened between two headers kept the wrong rate
+    dm_host_lock(&d->dmu);
     if (MD_AUDIO(d)) {   // codec-specific data as Android's MediaCodec takes it: Vorbis csd-0 = identification header, csd-1 = setup header; AAC csd-0 = AudioSpecificConfig
         for (int k = 0; k < 2 && md; k++) { void *b = NULL; char key[8]; snprintf(key, sizeof key, "csd-%d", k);
             if (G.find_buf(md, key, &b) && b && G.data(b) && G.size(b)) { size_t n = G.size(b); free(d->vhdr[k]); d->vhdr[k] = malloc(n); memcpy(d->vhdr[k], G.data(b), n); d->vhdr_n[k] = (int)n; } }
@@ -779,7 +782,7 @@ HLE_FORCE("_ZN5movie7Decoder9ConfigureEPNS_9MediaDataE", "movie decoder configur
         int next = md && !d->fmt_sent;   // a new stream: what its MediaData does not say comes from its own headers, not from the stream before (nxnative b57cc4edc4)
         if (ch > 0 || next) d->ch = ch;
         if (rate > 0 || next) d->rate = rate;
-        pthread_mutex_unlock(&d->mu);
+        pthread_mutex_unlock(&d->mu); pthread_mutex_unlock(&d->dmu);
         MD_TRACE(d, 0, "Configure (%s): %d channels %d Hz, headers %d + %d bytes", d->type == MD_TYPE_AAC ? "AAC" : "Vorbis", ch, rate, d->vhdr_n[0], d->vhdr_n[1]);
         return 0;
     }
@@ -792,6 +795,7 @@ HLE_FORCE("_ZN5movie7Decoder9ConfigureEPNS_9MediaDataE", "movie decoder configur
     }
     int w = 0, h = 0; if (md) { G.find_i32(md, "width", &w); G.find_i32(md, "height", &h); }
     dm_host_mutex_lock(&d->mu); if (md && !d->fmt_sent) { int sized = w > 0 && h > 0; d->w = sized ? w : 0; d->h = sized ? h : 0; } pthread_mutex_unlock(&d->mu);   // without a size, the key frame's (h_movie_SendIn), not the last movie's
+    pthread_mutex_unlock(&d->dmu);
     MD_TRACE(d, 0, "Configure: MediaData width %d height %d", w, h);
     return 0;
 }
