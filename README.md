@@ -427,6 +427,7 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Tales of Berseria Remastered (Japanese release) | `0100E0D01F224000` | Another edition of a game already here (same build ID as `0100C2801F22C000`), not tested yet in this app; update 1.0.5 |
 | Spyro Reignited Trilogy | `010077B00E046000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (b46dfa1d, by aaron4567891-prog; GPL-3.0-only), not tested yet in this app; update 1.01 (v65536). Add both the base game and update 1.01. Use a Turnip driver: with the system one its author saw a doubled picture in motion and the game closed after 15 minutes |
 | Sonic Frontiers | `01004AD014BF0000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (b46dfa1d, by aaron4567891-prog; GPL-3.0-only), not tested yet in this app; update 1.4.1 (v458752). Use a Turnip driver, 27.0.0-R2 if you can: with T30 the open zone stopped, and with the system one the ground was missing |
+| Sniper Elite 4 | `010007B010FCC000` | Profile from [aidencantcode/SwitchUNative](https://github.com/aidencantcode/SwitchUNative) (59efe610, by aidencantcode; MIT), not tested yet in this app; update v196608. In the first missions the foliage may flicker |
 
 <a id="games-183-nx"></a>
 Only run on a Mac (Switch 1):

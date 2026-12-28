@@ -826,6 +826,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Spyro Reignited Trilogy](010077B00E046000/README.md) | `010077B00E046000` | 1.01 | 6.4.0 | Unreal Engine 4.20, Wwise, NVN; profile from peanuts-kits, untested here | NVN |
 | [Sonic Frontiers](01004AD014BF0000/README.md) | `01004AD014BF0000` | 1.4.1 | 13.3.2 | Hedgehog Engine 2, CRIWARE; profile from peanuts-kits, untested here | NVN |
 | [World War Z](010099F013898000/README.md) | `010099F013898000` | 1.0.8 | 10.4.1 | Saber Interactive's engine, Havok, FMOD; profile from nxnative, untested here | NVN |
+| [Sniper Elite 4](010007B010FCC000/README.md) | `010007B010FCC000` | 1.3 | 10 | Asura (Rebellion), NVN; profile from SwitchUNative, untested here | NVN |
 
 ## Keys
 

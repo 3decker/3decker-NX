@@ -304,6 +304,14 @@ OPTION_SETTINGS = {'pso_async': 'DM_VK_PSO_ASYNC'}   # `recommend` settings that
 OPTION_CLASSES, PATCH_CLASSES = ('choice', 'repair'), ('enhance', 'compat', 'repair')
 _PSO_ASYNC = "Background pipelines trade first-run stalls for draws skipped while their pipelines are made (vka_draw.c g_skip_warm); this game keeps what such draws would have made, so with them on its first run draws wrong until the pipeline cache is warm"
 OPTION_LEDGER = [   # (title ID, row, entry)
+    ('010007B010FCC000', 'pso_async=off', {'class': 'choice', 'what': 'Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame',
+     'why': _PSO_ASYNC + ": the front end's lighting stayed black and blown out for good after a cold start (SwitchUNative's run); the player may still turn them on"}),
+    ('010007B010FCC000', 'DM_NVN_CMD_OVERFLOW_HOST', {'class': 'repair', 'what': "a command list that outgrows its memory goes on in a host segment instead of the memory the game's callback hands out (hle_nvn.c cmd_alloc_keep), recommended on every driver",
+     'why': "the G-buffer pass setup is recorded once at load into a 1 KB slot sized for the console's commands and submitted every frame; the host's records are larger, and the callback's per-frame ring is recorded over a few frames later",
+     'retire': "NVN host: records no larger than the console's commands, or a game's callback never asked for a list the console would have fitted, for every game"}),
+    ('010007B010FCC000', 'DM_VK_COPY_STRIDE_RESET', {'class': 'repair', 'what': "the copy row and image strides start at 0 in each command buffer (vka_exec.c copy_stride_start), recommended on every driver",
+     'why': "a copy that names no row stride read its rows at the last command buffer's stride: magenta textures",
+     'retire': "replay: the strides reset at each command buffer for every game, as in NVN, once other games have run with it"}),
     ('010019C00E9CC000', 'pso_async=off', {'class': 'choice', 'what': 'Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame',
      'why': _PSO_ASYNC + ': daylit walls left black with white edges; the player may still turn them on'}),
     ('01001BE01908C000', 'pso_async=off', {'class': 'choice', 'what': 'Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame',

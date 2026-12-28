@@ -1754,15 +1754,22 @@ static int cmd_cb_call(cmd_t *o, uint32_t need) {   // 1: the callback called a 
             m ? m->name : "?", m ? (unsigned long long)((uint8_t *)(uintptr_t)o->cb - m->base) : (unsigned long long)(uintptr_t)o->cb, need); }
     return null_call;
 }
+// 3DECKER-NX: DM_NVN_CMD_OVERFLOW_HOST=1 (restart; a profile option: Sniper Elite 4), after SwitchUNative (aidencantcode, MIT): a recording that outgrows the memory it began in goes on
+// in a host segment without asking the game. That game records its G-buffer pass setup once at load into a 1 KB slot sized for the console's commands and submits the handle every
+// frame. Our records are larger, and its callback answered with memory of its per-frame ring: a few frames later the ring was recorded over behind the slot's JUMP, and the geometry drew
+// with depth only. The segment hangs off the slot's bytes and goes back when the game gives those out again (hostseg_release)
+static int g_cmd_ovh = -1;
+static int cmd_overflow_host(void) { if (g_cmd_ovh < 0) { const char *e = getenv("DM_NVN_CMD_OVERFLOW_HOST"); g_cmd_ovh = e && atoi(e) > 0; } return g_cmd_ovh; }
 // Get space for one record and keep `keep` bytes after it (OP_RESERVE, 0 for the END); if not enough, call back into the game per the NVN convention to add command memory
 static uint8_t *cmd_alloc_keep(cmd_t *o, uint32_t size, uint32_t keep) {
     size = (size + 7) & ~7u;
     for (int tries = 0, declined = 0; !o->cur || o->cur + size + keep > o->end; tries++) {
         // The game's callback cannot supply enough (newer-SDK games hand out small chunks sized for real-device commands, or disable the callback and manage memory themselves): continue recording in a host segment instead of aborting
-        int lend = !o->cb || o->in_cb || tries == 2 || declined;   // in_cb: the callback itself records on this buffer (nvn_cmdmem.h)
+        int ovh = o->recording == 1 && o->cur && cmd_overflow_host();
+        int lend = !o->cb || o->in_cb || tries == 2 || declined || ovh;   // in_cb: the callback itself records on this buffer (nvn_cmdmem.h)
         if (lend && size + keep <= HOSTSEG_SMALL && cmdarena_reopen(o)) break;   // PEANUTS: #807
         if (lend) {
-            static int once; if (!once++) LOG("[nvn] command memory: the game's callback did not add enough (cb=%p, need %u bytes), using a host-lent segment", (void *)o->cb, size + keep);
+            static int once; if (!once++) LOG("[nvn] command memory: %s (cb=%p, need %u bytes), using a host-lent segment", ovh ? "a recording outgrew its memory (DM_NVN_CMD_OVERFLOW_HOST)" : "the game's callback did not add enough", (void *)o->cb, size + keep);
             size_t sz = o->in_cb && size + keep + 16 <= HOSTSEG_SMALL ? HOSTSEG_SMALL : hostseg_size(o, 0, size + keep); uint8_t *m = hostseg_take(o, &sz, size + keep); cmd_new_segment(o, m, sz); break;
         }
         if (cs_on()) { pthread_mutex_lock(&g_cs_mu); g_cs.cbs++; pthread_mutex_unlock(&g_cs_mu); }
