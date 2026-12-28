@@ -1,9 +1,0 @@
-games	010097100EDD6000
-kind	arreglo
-status	en prueba
-tier	todas
-reports	3074 2998 2797 2802 2806 2807 2869
-es	Al añadir una carpeta en Switch 2, los juegos de Switch 1 ya no entran ahí por error, donde no se podían preparar bien: la app dice cuáles son y dónde añadirlos. Pasó con Little Nightmares II.
-pt	Ao adicionar uma pasta no Switch 2, os jogos de Switch 1 não entram mais ali por engano, onde não era possível prepará-los direito: o app diz quais são e onde adicioná-los. Aconteceu com Little Nightmares II.
-en	When a folder is added on Switch 2, Switch 1 games no longer land there by mistake, where they could not be prepared properly: the app names them and says where to add them. It happened with Little Nightmares II.
-source	MainActivity.addAll, TitleProbe.switch1Only

@@ -3248,7 +3248,7 @@ public final class MainActivity extends Activity {
     /** 3DECKER-NX: a Switch 1 game picked here: the Switch 1 side is offered (toSwitch1); here: the add goes on here */
     private void switch1Offer(File game, Uri from, String id, Runnable here) {
         new PadFocus.Builder(this).setTitle(Words.s("tdx_switch1_title", "A Switch 1 game"))
-                .setMessage(Words.s("tdx_switch1_body", "%1$s is a Nintendo Switch 1 game (%2$s). Switch 1 games run on the Switch 1 side of this app, with their own profiles and 32-bit support: add it there.", game.getName(), id))
+                .setMessage(Words.s("tdx_switch1_body", "%1$s is a Nintendo Switch 1 game (%2$s). Switch 1 games run on the Switch 1 side of this app, with their own profiles and 32-bit support: add it there. Added here, it will most likely not finish preparing or not start.", game.getName(), id))
                 .setPositiveButton(Words.s("tdx_switch1_go", "Add on Switch 1"), (d, w) -> toSwitch1(game, from, id))
                 .setNegativeButton(android.R.string.cancel, null)
                 .setNeutralButton(Words.s("tdx_add_here", "Add here anyway"), (d, w) -> here.run()).show();

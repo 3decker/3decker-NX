@@ -1,0 +1,9 @@
+games	010097100EDD6000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	3074 2998 2797 2802 2806 2807 2869
+es	Si eliges un juego de Switch 1 en la parte de Switch 2, el aviso ahora dice claro que ahí lo más probable es que no se prepare o no arranque, y dónde agregarlo. Los de una carpeta ya no entran ahí. Pasó con Little Nightmares II.
+pt	Se você escolher um jogo de Switch 1 na parte de Switch 2, o aviso agora diz claramente que ali o mais provável é que ele não seja preparado ou não inicie, e onde adicioná-lo. Os de uma pasta não entram mais ali. Aconteceu com Little Nightmares II.
+en	If you pick a Switch 1 game on the Switch 2 side, the notice now says plainly that it will most likely not prepare or start there, and where to add it. Those of a folder no longer land there. It happened with Little Nightmares II.
+source	MainActivity.addAll, TitleProbe.switch1Only

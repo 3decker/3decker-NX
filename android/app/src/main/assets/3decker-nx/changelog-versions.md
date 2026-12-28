@@ -1,5 +1,32 @@
 # Changelog de 3decker-NX
 
+## 1.9.5 (2026-12-28)
+
+**Resumen:** elige qué consolas ver en el inicio, más portadas, y arreglos para preparar juegos que se detenían.
+
+### Nuevo
+- **Consolas que se ven:** oculta las consolas que no usas. Está en **Ajustes › App**. No se borra nada, y una consola oculta vuelve sola cuando le añades un juego.
+- **Portadas de Switch 2:** ya salen en el inicio y en Todas las consolas, donde antes solo se veía la primera letra.
+- **Mover la cámara con el dedo en Switch 2 (en prueba):** se enciende en los ajustes de cada juego, en Controles. Viene apagado. Todavía no pudimos comprobarlo dentro de una partida.
+
+### Escala de resolución (en prueba)
+- **«Probar la escala en este juego»** aguanta en más partes de la imagen. En **FIFA 23**, con la escala a la mitad, el campo fue a 60 fps en nuestro teléfono y la gráfica trabajó menos.
+- También aparece en Marvel Ultimate Alliance 3 y, en Mali, en FIFA 23. Ahí no lo hemos probado.
+
+### Preparar juegos
+- **Juegos de Switch 1 elegidos en Switch 2:** el aviso ahora dice claro que ahí lo más probable es que no se preparen, y dónde añadirlos. Le pasaba a Little Nightmares II.
+- **DLC:** los que traen unos bytes de relleno al final, como algunos de Sonic Frontiers, ya no se rechazan como dañados.
+- **Teléfono caliente:** el botón «Seguir de todos modos» vuelve a funcionar, y también está en la página del juego.
+- Si un juego se detiene porque uno de sus archivos preparados está dañado, la app lo dice y pide prepararlo otra vez.
+
+### En prueba, sin haberlo podido probar con el juego
+- **Persona 3 Reload y Kunitsu-Gami:** la preparación ya no debería detenerse.
+- **No Man's Sky:** ya no debería cerrarse al arrancar.
+- **Resident Evil Requiem:** gasta menos memoria al empezar, y el inicio tarda más. La parada en la pantalla de título sigue sin arreglo.
+
+### Qué hacer al actualizar
+- Instala el APK encima de la versión que tienes. Tus juegos preparados y tus partidas se mantienen, y no hay que preparar nada otra vez.
+
 ## 1.9.4 (2026-12-28)
 
 **Resumen:** 117 juegos más para probar, y una guía y una lupa en la segunda pantalla de las consolas portátiles que la tienen.
