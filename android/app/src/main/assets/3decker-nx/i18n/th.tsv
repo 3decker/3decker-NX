@@ -2270,3 +2270,753 @@ The companions' runtime	รันไทม์ของจอคู่หู
 The font games fall back to	ฟอนต์สำรองที่เกมใช้
 Unpacks the Mii parts' textures	แตกเท็กซ์เจอร์ของชิ้นส่วน Mii
 Unpacks the shader library	แตกไลบรารีเชเดอร์
+All	ทั้งหมด
+Built on	สร้างบน
+Circuits lit	วงจรที่สว่าง
+Clear the search	ล้างการค้นหา
+Close matches	ผลที่ใกล้เคียง
+Contributors	ผู้ร่วมพัฒนา
+Credits	เครดิต
+Everyone on GitHub	ทุกคนบน GitHub
+Found by its title ID	พบจาก title ID
+In this app	ในแอปนี้
+In your library	ในคลังของคุณ
+Letter	ตัวอักษร
+Licenses	ใบอนุญาต
+Made by	สร้างโดย
+Mod kit	ชุดม็อด
+Name, short name or title ID	ชื่อ ชื่อย่อ หรือ title ID
+No game matches “	ไม่มีเกมที่ตรงกับ “
+No game this app includes has that title ID. The list holds every game it builds.	ไม่มีเกมที่แอปนี้รวมไว้ที่มี title ID นั้น รายการมีทุกเกมที่แอปบิลด์
+Not in your library.	ไม่อยู่ในคลังของคุณ
+Overview	ภาพรวม
+Search the games	ค้นหาเกม
+The list of games is not in this build.	รายการเกมไม่อยู่ในบิลด์นี้
+This file is the base game.	ไฟล์นี้คือตัวเกมหลัก
+This file is the base game. This app builds it.	ไฟล์นี้คือตัวเกมหลัก แอปนี้บิลด์ได้
+This title ID is a DLC of it	title ID นี้คือ DLC ของเกม
+This title ID is its update	title ID นี้คืออัปเดตของเกม
+With a dual-screen companion	มีจอคู่หูแบบสองจอ
+Last played today	เล่นล่าสุดวันนี้
+Last played yesterday	เล่นล่าสุดเมื่อวาน
+Next	ถัดไป
+Now	ตอนนี้
+Screens off	ปิดจอ
+Starting the game	กำลังเริ่มเกม
+An older build	บิลด์เก่ากว่า
+Game stopped	เกมหยุด
+No build log of ... yet	ยังไม่มี log บิลด์ของ ...
+Share the build log	แชร์ log ของบิลด์
+The app's folder on shared storage is not there.	ไม่มีโฟลเดอร์ของแอปบนพื้นที่เก็บข้อมูลที่ใช้ร่วมกัน
+The build log is no longer there. A build log is kept for a day. Open Share log again.	log ของบิลด์ไม่อยู่แล้ว log บิลด์เก็บไว้หนึ่งวัน เปิดแชร์ log อีกครั้ง
+The log could not be shared from here. Settings › Help › Share log sends it.	แชร์ log จากที่นี่ไม่ได้ การตั้งค่า › ช่วยเหลือ › แชร์ log จะส่งให้
+This phone has no file picker to save with.	โทรศัพท์นี้ไม่มีตัวเลือกไฟล์สำหรับบันทึก
+Importing the game	กำลังนำเข้าเกม
+Installing the companion	กำลังติดตั้งจอคู่หู
+Its shaders need DLC that was not imported.	เชเดอร์ต้องใช้ DLC ที่ไม่ได้นำเข้า
+Not enough space. What it made so far is kept.	พื้นที่ไม่พอ สิ่งที่ทำไปแล้วเก็บไว้
+Paused	พักอยู่
+Stopped by you	คุณหยุดไว้
+Stopped by you. What it made so far is kept.	คุณหยุดไว้ สิ่งที่ทำไปแล้วเก็บไว้
+Stopped: a game file is damaged	หยุด: ไฟล์เกมเสียหาย
+Stopped: a game file is gone	หยุด: ไฟล์เกมหายไป
+Stopped: it made no progress	หยุด: ไม่คืบหน้า
+Stopped: it needs another game version	หยุด: ต้องใช้เกมเวอร์ชันอื่น
+Stopped: its shaders need the DLC	หยุด: เชเดอร์ต้องใช้ DLC
+Stopped: not enough space	หยุด: พื้นที่ไม่พอ
+Stopped: the game files cannot be used	หยุด: ใช้ไฟล์เกมไม่ได้
+Stopped: untested game version	หยุด: เกมเวอร์ชันที่ยังไม่ได้ทดสอบ
+The build stopped.	บิลด์หยุด
+Add a DLC folder	เพิ่มโฟลเดอร์ DLC
+Before each game the queue waits while the phone is hot, the battery is low or a game runs. It goes on with the screens off.	ก่อนแต่ละเกม คิวจะรอเมื่อโทรศัพท์ร้อน แบตเตอรี่ต่ำ หรือมีเกมทำงาน และดำเนินต่อได้ขณะปิดจอ
+Build next	บิลด์ถัดไป
+History	ประวัติ
+Import again with DLC	นำเข้าอีกครั้งพร้อม DLC
+It builds first.	จะบิลด์ก่อน
+Made in Mods & Cheats, apart from the game's own build	สร้างใน ม็อดและสูตรโกง แยกจากบิลด์ของเกมเอง
+Move down	เลื่อนลง
+Move up	เลื่อนขึ้น
+No builds yet	ยังไม่มีบิลด์
+Nothing builds now	ตอนนี้ไม่มีอะไรบิลด์
+Nothing builds now. History shows the builds that ended.	ตอนนี้ไม่มีอะไรบิลด์ ประวัติแสดงบิลด์ที่จบไปแล้ว
+Open Settings › Library › Storage to free some space.	เปิด การตั้งค่า › คลังเกม › พื้นที่เก็บข้อมูล เพื่อเพิ่มพื้นที่ว่าง
+Screens off while a build runs	ปิดจอขณะมีบิลด์ทำงาน
+Settings: the build folder, Only while charging, Overnight	การตั้งค่า: โฟลเดอร์บิลด์ เฉพาะตอนชาร์จ ข้ามคืน
+Stop the build queue?	หยุดคิวบิลด์ไหม
+Stopped	หยุดแล้ว
+The build stops now. Resume goes on where it stopped.	บิลด์จะหยุดตอนนี้ เล่นต่อ จะทำต่อจากจุดที่หยุด
+The builds that end on this device show here: how long each one took, and why one stopped and what helps.	บิลด์ที่จบบนเครื่องนี้จะแสดงที่นี่: ใช้เวลาเท่าไร ทำไมบางอันหยุด และอะไรช่วยได้
+Today	วันนี้
+Try anyway?	ลองดูเลยไหม
+Up next	ถัดไปในคิว
+Waiting	กำลังรอ
+Waiting for the charger	กำลังรอเสียบชาร์จ
+Waiting for the night	กำลังรอตอนกลางคืน
+Waiting: a game is running	กำลังรอ: มีเกมทำงานอยู่
+Waiting: the battery is low	กำลังรอ: แบตเตอรี่ต่ำ
+Waiting: the phone is hot	กำลังรอ: โทรศัพท์ร้อน
+Waiting: the phone is hot. It goes on from where it stopped when it has cooled down. If it does not feel hot, tap Go on anyway.	กำลังรอ: โทรศัพท์ร้อน จะทำต่อจากจุดที่หยุดเมื่อเย็นลง ถ้าไม่รู้สึกว่าร้อน แตะ ไปต่อ
+Waits	รอ
+Yesterday	เมื่อวาน
+Your game files and saves do not change.	ไฟล์เกมและเซฟของคุณไม่เปลี่ยน
+Counting what this app holds.	กำลังนับสิ่งที่แอปนี้ถืออยู่
+Delete the app's data?	ลบข้อมูลของแอปไหม
+This deletes what only this app holds, and it cannot be undone.	การลบนี้จะลบสิ่งที่มีเฉพาะแอปนี้ และย้อนกลับไม่ได้
+Your game files and the folders you picked stay. A setup that does not go on after an update needs the next update of the app, not this.	ไฟล์เกมและโฟลเดอร์ที่คุณเลือกยังอยู่ การตั้งค่าที่ไม่ดำเนินต่อหลังอัปเดตต้องรออัปเดตแอปครั้งถัดไป ไม่ใช่การลบนี้
+Checked before it installs	ตรวจก่อนติดตั้ง
+No companion	ไม่มีจอคู่หู
+No dual-screen companion for this game yet.	ยังไม่มีจอคู่หูแบบสองจอสำหรับเกมนี้
+None published, so it cannot be installed	ไม่มีที่เผยแพร่ จึงติดตั้งไม่ได้
+Not verified, an older version of this app installed it	ยังไม่ได้ยืนยัน แอปเวอร์ชันเก่าติดตั้งไว้
+Released	เผยแพร่
+Remove companion	ลบจอคู่หู
+Roll back	ย้อนรุ่น
+Switch to	สลับเป็น
+Verified	ยืนยันแล้ว
+Add your firmware first (Settings › Console), then build.	เพิ่มเฟิร์มแวร์ของคุณก่อน (การตั้งค่า › คอนโซล) แล้วบิลด์
+Add your firmware first (Settings › Console), then import.	เพิ่มเฟิร์มแวร์ของคุณก่อน (การตั้งค่า › คอนโซล) แล้วนำเข้า
+Add your keys first (Settings › Console), then build.	เพิ่มคีย์ของคุณก่อน (การตั้งค่า › คอนโซล) แล้วบิลด์
+Add your keys first (Settings › Console), then import.	เพิ่มคีย์ของคุณก่อน (การตั้งค่า › คอนโซล) แล้วนำเข้า
+Home was not drawn yet.	ยังไม่ได้วาดหน้าหลัก
+Set the game folder first (Settings › Library).	ตั้งโฟลเดอร์เกมก่อน (การตั้งค่า › คลังเกม)
+Brick	อิฐ
+Bronze	บรอนซ์
+Custom's picture is no longer here. Choose it again in Settings › App › Look › Theme.	รูปของ กำหนดเอง ไม่อยู่แล้ว เลือกใหม่ใน การตั้งค่า › แอป › หน้าตา › ธีม
+Graphite	แกรไฟต์
+Mist	หมอก
+Pine	สนเข้ม
+Plum	พลัม
+Rose	กุหลาบ
+Sage	เสจ
+Sand	ทราย
+Slate	สเลต
+Teal	เขียวน้ำทะเล
+Companion in the in-game menu opens the companion over it.	จอคู่หู ในเมนูในเกมจะเปิดจอคู่หูทับ
+Foldable	เครื่องพับได้
+Handheld	เครื่องพกพา
+No TV or monitor connected	ไม่มีทีวีหรือจอมอนิเตอร์เชื่อมต่อ
+The game has the whole screen. Companion in the in-game menu opens its companion over it.	เกมได้ทั้งจอ จอคู่หู ในเมนูในเกมจะเปิดจอคู่หูทับ
+Two screens	สองจอ
+Check each release's supported GPUs.	ตรวจ GPU ที่แต่ละรุ่นรองรับ
+GitHub did not answer in time	GitHub ไม่ตอบในเวลา
+GitHub's limit for this hour is reached	ถึงขีดจำกัดของ GitHub สำหรับชั่วโมงนี้แล้ว
+In the app's driver folder.	ในโฟลเดอร์ไดรเวอร์ของแอป
+Install again	ติดตั้งอีกครั้ง
+Installed from this file	ติดตั้งจากไฟล์นี้
+Installing	กำลังติดตั้ง
+Mesa PanVK builds for supported Mali and Immortalis GPUs with Arm's kbase kernel driver.	Mesa PanVK บิลด์สำหรับ GPU Mali และ Immortalis ที่รองรับ กับไดรเวอร์เคอร์เนล kbase ของ Arm
+Notes	หมายเหตุ
+PanVK builds for Mali-G57, G77, G610 and G710; from v1.1.4 games also draw right on the Immortalis-G925 (older builds leave stray marks there). From v1.1.5 with placed memory maps on G57 and G77.	PanVK บิลด์สำหรับ Mali-G57, G77, G610 และ G710; ตั้งแต่ v1.1.4 เกมวาดถูกต้องบน Immortalis-G925 ด้วย (บิลด์เก่ากว่าทิ้งรอยเพี้ยนไว้) ตั้งแต่ v1.1.5 มี placed memory maps บน G57 และ G77
+Qualcomm's drivers from GameHub, for Adreno 8xx (Snapdragon 8 Elite).	ไดรเวอร์ของ Qualcomm จาก GameHub สำหรับ Adreno 8xx (Snapdragon 8 Elite)
+Turnip builds and Qualcomm's own drivers, most of them for Adreno 8xx.	Turnip บิลด์และไดรเวอร์ของ Qualcomm เอง ส่วนใหญ่สำหรับ Adreno 8xx
+Turnip builds for Adreno, including an edition tuned for Snapdragon 8 Gen 2.	Turnip บิลด์สำหรับ Adreno รวมรุ่นที่ปรับสำหรับ Snapdragon 8 Gen 2
+Turnip builds, and Qualcomm's own drivers taken from other devices.	Turnip บิลด์ และไดรเวอร์ของ Qualcomm เองที่นำมาจากอุปกรณ์อื่น
+Turnip built from Mesa every two weeks, with builds for some phones' quirks.	Turnip ที่สร้างจาก Mesa ทุกสองสัปดาห์ พร้อมบิลด์สำหรับปัญหาเฉพาะของโทรศัพท์บางรุ่น
+Turnip test builds aimed at Adreno 8xx. Its author calls them unstable.	Turnip บิลด์ทดสอบที่เน้น Adreno 8xx ผู้สร้างบอกว่ายังไม่เสถียร
+Turnip, the open Mesa driver, in one build for Adreno 6xx, 7xx and 8xx.	Turnip ไดรเวอร์ Mesa แบบเปิด ในบิลด์เดียวสำหรับ Adreno 6xx, 7xx และ 8xx
+Turnip tuned for Switch 1 games: one zip for Adreno 6xx and 7xx, one for Adreno 8xx. Keeps the GPU clock floor working without root.	Turnip ที่ปรับสำหรับเกม Switch 1: zip หนึ่งสำหรับ Adreno 6xx และ 7xx อีกอันสำหรับ Adreno 8xx รักษาขั้นต่ำของนาฬิกา GPU ได้โดยไม่ต้อง root
+Turnip for Adreno 6xx only that keeps images compressed (UBWC): about 10 to 15% faster on those GPUs.	Turnip สำหรับ Adreno 6xx เท่านั้นที่เก็บการบีบอัดภาพ (UBWC) ไว้: เร็วขึ้นประมาณ 10 ถึง 15% บน GPU เหล่านั้น
+Turnip by Alliance-Sky (Adreno 6xx–8xx)	Turnip โดย Alliance-Sky (Adreno 6xx–8xx)
+seph1709 Turnip for Adreno 6xx	seph1709 Turnip สำหรับ Adreno 6xx
+Cheat files	ไฟล์สูตรโกง
+Cheats and mods you added from this device. A cheat works at once in the game, a mod from its next start.	สูตรโกงและม็อดที่คุณเพิ่มจากเครื่องนี้ สูตรโกงใช้ได้ทันทีในเกม ม็อดใช้ได้ตั้งแต่การเริ่มครั้งถัดไป
+Docked	โหมดด็อก
+Everything about playing this game over the internet: online play with Nextendo, who plays, and why it may be off.	ทุกเรื่องเกี่ยวกับการเล่นเกมนี้ผ่านอินเทอร์เน็ต: การเล่นออนไลน์กับ Nextendo ใครเล่น และทำไมอาจปิดอยู่
+For testing and troubleshooting. Each switch starts at Auto.	สำหรับทดสอบและแก้ปัญหา ทุกสวิตช์เริ่มที่ อัตโนมัติ
+How the game is drawn and how fast it runs. What is not set here follows Settings.	วิธีวาดเกมและความเร็วที่เล่น สิ่งที่ไม่ได้ตั้งที่นี่จะตามการตั้งค่า
+Install from file	ติดตั้งจากไฟล์
+Makes the game from your files: the base, its update and DLC, where it goes and how long it takes.	สร้างเกมจากไฟล์ของคุณ: ตัวหลัก อัปเดตและ DLC ปลายทาง และใช้เวลาเท่าไร
+On this device	บนเครื่องนี้
+Rumble, buttons and motion for this game. What is not set here follows Settings.	การสั่น ปุ่ม และการเคลื่อนไหวของเกมนี้ สิ่งที่ไม่ได้ตั้งที่นี่จะตามการตั้งค่า
+Sharpness	ความคม
+Temporal sharpness	ความคมตามเวลา
+The game's files, its pack, its folders and its shortcut.	ไฟล์ของเกม แพ็ก โฟลเดอร์ และทางลัด
+The game's own switches and its language. Most apply from the next start.	สวิตช์ของเกมเองและภาษาของเกม ส่วนใหญ่มีผลตั้งแต่การเริ่มครั้งถัดไป
+The game's saves: back one up, bring one back, or give it to another user.	เซฟของเกม: สำรอง นำกลับ หรือให้ผู้ใช้อื่น
+The second screen's page made for this game, and what that screen shows while it runs.	หน้าจอคู่หูที่ทำมาสำหรับเกมนี้ และสิ่งที่จอแสดงขณะเกมทำงาน
+Your amiibo and every one this game uses: what each does here, the game's data on it, and Import.	amiibo ของคุณและทุกตัวที่เกมนี้ใช้: แต่ละตัวทำอะไรที่นี่ ข้อมูลเกมบนนั้น และนำเข้า
+Your play time, the newest log for a bug report, and the game's details.	เวลาที่คุณเล่น log ล่าสุดสำหรับรายงานบั๊ก และรายละเอียดของเกม
+Add game files	เพิ่มไฟล์เกม
+Brought by	โดยความช่วยเหลือของ
+Cheats come with it	มีสูตรโกงมาด้วย
+Dump the base game and one of its updates. Their title IDs differ in the last three digits only: 000 is the game, 800 its update.	ดัมพ์ตัวเกมหลักและอัปเดตหนึ่งอัน title ID ของทั้งสองต่างกันแค่สามหลักท้าย: 000 คือเกม 800 คืออัปเดต
+Dump the base game. This app builds it without an update.	ดัมพ์ตัวเกมหลัก แอปนี้บิลด์โดยไม่มีอัปเดต
+Frame rate cap, in the game's Graphics.	เพดานเฟรมเรต ในกราฟิกของเกม
+In the game's Game options.	ในตัวเลือกของเกม
+It may stop or draw wrongly on any device.	อาจหยุดหรือวาดผิดบนอุปกรณ์เครื่องใดก็ได้
+None listed	ไม่มีในรายการ
+Not tested on this game yet.	ยังไม่ได้ทดสอบกับเกมนี้
+On the second screen while you play, from Settings, Screens.	บนจอที่สองขณะเล่น จากการตั้งค่า, หน้าจอ
+Open game page	เปิดหน้าเกม
+Optional. DLC you own goes with the game into the build.	ไม่บังคับ DLC ที่คุณมีจะเข้าไปในบิลด์พร้อมเกม
+Plays together with a PC that hosts the game.	เล่นด้วยกันกับ PC ที่โฮสต์เกม
+Reports from players are on GitHub.	รายงานจากผู้เล่นอยู่บน GitHub
+Reports on GitHub, opens the browser	รายงานบน GitHub เปิดเบราว์เซอร์
+Show the older version	แสดงเวอร์ชันเก่ากว่า
+Still being brought up on Android	ยังอยู่ระหว่างทำให้เล่นบน Android ได้
+Tested between two devices on the same Wi-Fi.	ทดสอบระหว่างสองอุปกรณ์บน Wi-Fi เดียวกัน
+The Readiness check in Settings, Help says what this device has.	ตรวจความพร้อม ใน การตั้งค่า, ช่วยเหลือ บอกว่าเครื่องนี้มีอะไร
+The base game	ตัวเกมหลัก
+The base game and an update	ตัวเกมหลักและอัปเดต
+The picture takes the shape of your screen.	ภาพเป็นรูปทรงของจอคุณ
+Turn them on in the game's Mods & Cheats.	เปิดใน ม็อดและสูตรโกง ของเกม
+Wrong version	เวอร์ชันไม่ตรง
+Your files	ไฟล์ของคุณ
+Your files have an update this app does not build	ไฟล์ของคุณมีอัปเดตที่แอปนี้ไม่บิลด์
+All grass and foliage, or less of it for less work on the GPU.	หญ้าและใบไม้ทั้งหมด หรือน้อยลงเพื่อให้ GPU ทำงานน้อยลง
+Backs the save up, then deletes it, so the game starts from the beginning.	สำรองเซฟ แล้วลบ เกมจึงเริ่มจากต้น
+Brings back a backup. The save you have now is backed up first.	นำข้อมูลสำรองกลับ เซฟที่มีตอนนี้จะถูกสำรองก่อน
+Copies the save into a backup you can bring back. The game and its save stay as they are.	คัดลอกเซฟเป็นข้อมูลสำรองที่นำกลับได้ เกมและเซฟยังเหมือนเดิม
+Docked draws as on a TV, up to 1080p. Handheld draws as on the Switch's own screen, which is lighter, and turns on its touch screen.	โหมดด็อก วาดเหมือนบนทีวี สูงสุด 1080p โหมดพกพา วาดเหมือนบนจอของ Switch เอง ซึ่งเบากว่า และเปิดจอสัมผัสของมัน
+Draws frames between the game's own, for smoother motion with a little more input delay. Needs your Lossless.dll. Default follows Settings.	วาดเฟรมแทรกระหว่างเฟรมของเกมเอง ให้การเคลื่อนไหวลื่นขึ้นโดยอินพุตหน่วงเพิ่มเล็กน้อย ต้องใช้ Lossless.dll ของคุณ ค่าเริ่มต้นจะตามการตั้งค่า
+Draws repeated meshes as one: less work for the GPU. For testing.	วาดโมเดลซ้ำรวมเป็นครั้งเดียว: GPU ทำงานน้อยลง สำหรับทดสอบ
+Draws the game's picture at a multiple of the size it asks for. Above 1x is sharper and heavier, below 1x is lighter. From the next start.	วาดภาพของเกมเป็นหลายเท่าของขนาดที่เกมขอ สูงกว่า 1x คมขึ้นและหนักขึ้น ต่ำกว่า 1x เบาลง มีผลตั้งแต่การเริ่มครั้งถัดไป
+Every switch the app's host has for this game, by area, with a search. Each starts at Auto.	ทุกสวิตช์ที่โฮสต์ของแอปมีสำหรับเกมนี้ แยกตามหมวด พร้อมการค้นหา ทุกตัวเริ่มที่ อัตโนมัติ
+Fit keeps the game's shape with bars at its sides, Stretch fills the screen, and Fill lets a game that can draw for this screen's shape fill it.	พอดีจอ คงรูปทรงของเกมโดยมีแถบด้านข้าง ยืด เต็มจอ และ เต็มจอ ให้เกมที่วาดตามรูปทรงจอนี้ได้เต็มจอ
+Gives this save to another user of this device. Their save is backed up first.	ให้เซฟนี้แก่ผู้ใช้อื่นบนเครื่องนี้ เซฟของคนนั้นจะถูกสำรองก่อน
+How far the phone's gyro turns the aim. From the next start.	การเอียงโทรศัพท์หมุนการเล็งแค่ไหน ตั้งแต่การเริ่มครั้งถัดไป
+How much of the frames before the upscaler keeps. Steady hides shimmer, Clear shows less ghosting.	ตัวอัปสเกลเก็บเฟรมก่อนหน้าไว้แค่ไหน นิ่ง ซ่อนการระยิบระยับ ชัด แสดงภาพซ้อนน้อยกว่า
+How strongly FSR sharpens the picture. Higher is crisper and can show hard edges.	FSR เพิ่มความคมแรงแค่ไหน สูงกว่าคมกว่าและอาจเห็นขอบแข็ง
+How strongly the upscaler sharpens the picture. Higher is crisper and can show hard edges.	ตัวอัปสเกลเพิ่มความคมแรงแค่ไหน สูงกว่าคมกว่าและอาจเห็นขอบแข็ง
+How the game's picture is scaled up to the screen. FSR and SGSR also sharpen it. It changes at once in a running game.	วิธีขยายภาพเกมให้เต็มจอ FSR และ SGSR ยังเพิ่มความคมด้วย เปลี่ยนทันทีในเกมที่กำลังทำงาน
+Installs a companion for this game from a .dsmod.zip on this device.	ติดตั้งจอคู่หูสำหรับเกมนี้จาก .dsmod.zip บนเครื่องนี้
+Keeps texture data in a file instead of compressed memory. Needs gigabytes free.	เก็บข้อมูลเท็กซ์เจอร์ในไฟล์แทนหน่วยความจำแบบบีบอัด ต้องมีพื้นที่ว่างหลาย GB
+Keeps the game at 60 when a frame is late, instead of dropping to 30.	คงเกมไว้ที่ 60 เมื่อเฟรมช้า แทนที่จะตกไป 30
+Keeps the game at its normal speed when the frame rate drops. Off, it slows down with the frame rate, as on the console.	คงเกมไว้ที่ความเร็วปกติเมื่อเฟรมเรตตก ปิด จะช้าลงตามเฟรมเรต เหมือนบนคอนโซล
+Where the busiest threads run. Auto: Android decides. Saver: the fastest cores rest. Performance (was Use fast cores): off the small cores, and a little warmer.	ที่ที่เธรดยุ่งที่สุดทำงาน อัตโนมัติ: Android ตัดสิน ประหยัด: คอร์ที่เร็วที่สุดได้พัก ประสิทธิภาพ (เดิมชื่อ ใช้คอร์เร็ว): ออกจากคอร์เล็ก และอุ่นขึ้นเล็กน้อย
+Where the game's busiest threads run. Auto: Android decides. Saver: the fastest cores rest, which can use less battery. Performance (the old Use fast cores): off the small cores, and a little warmer. On a chip with only two kinds of core, Saver does as Auto.	ที่ที่เธรดยุ่งที่สุดของเกมทำงาน อัตโนมัติ: Android ตัดสิน ประหยัด: คอร์ที่เร็วที่สุดได้พัก อาจใช้แบตเตอรี่น้อยลง ประสิทธิภาพ (ชื่อเดิม ใช้คอร์เร็ว): ออกจากคอร์เล็ก และอุ่นขึ้นเล็กน้อย บนชิปที่มีคอร์แค่สองแบบ ประหยัด ทำเหมือน อัตโนมัติ
+Lets the game draw smaller while a scene is heavy, so its frame rate holds.	ให้เกมวาดเล็กลงขณะฉากหนัก เพื่อรักษาเฟรมเรต
+Lets this game find your amiibo on 3decker-NX's own stand. Off, it finds none, as before. Default follows Settings › Users › amiibo. From the next start.	ให้เกมนี้พบ amiibo ของคุณบนแท่นของ 3decker-NX ปิด เกมไม่พบ เหมือนเดิม ค่าเริ่มต้นจะตาม การตั้งค่า › ผู้ใช้ › amiibo ตั้งแต่การเริ่มครั้งถัดไป
+Lets this game rumble the controller, or the phone when no controller is connected.	ให้เกมนี้สั่นคอนโทรลเลอร์ หรือโทรศัพท์เมื่อไม่ได้ต่อคอนโทรลเลอร์
+Lines for the game's environment, for testers.	บรรทัดสำหรับสภาพแวดล้อมของเกม สำหรับผู้ทดสอบ
+Makes the game's pack again from its dump, for what no longer fits.	สร้างแพ็กของเกมใหม่จากดัมพ์ สำหรับสิ่งที่ใช้ไม่ได้แล้ว
+Makes the game's pipelines in the background: a short pop-in instead of a stutter.	สร้างไปป์ไลน์ของเกมในเบื้องหลัง: ภาพโผล่มาช้านิดแทนการกระตุก
+Opens a report on GitHub with this phone, its driver and this game's settings filled in: tell what works, or a problem.	เปิดรายงานบน GitHub โดยกรอกโทรศัพท์นี้ ไดรเวอร์ และการตั้งค่าเกมให้แล้ว: บอกว่าอะไรใช้ได้ หรือแจ้งปัญหา
+Render passes as before dynamic rendering: less work on the CPU with Qualcomm's driver. For testing.	render pass แบบก่อนการเรนเดอร์แบบไดนามิก: CPU ทำงานน้อยลงกับไดรเวอร์ของ Qualcomm สำหรับทดสอบ
+Saves the game's pack as one .zip, in a folder you pick.	บันทึกแพ็กของเกมเป็น .zip เดียว ในโฟลเดอร์ที่คุณเลือก
+Sends the logs of this game's build in one .zip, for a bug report.	ส่ง log บิลด์ของเกมนี้เป็น .zip เดียว สำหรับรายงานบั๊ก
+Sends the newest log of a run of this game, for a bug report.	ส่ง log ล่าสุดของการรันเกมนี้ สำหรับรายงานบั๊ก
+Sends the newest log of a run or a build of this game, for a bug report.	ส่ง log ล่าสุดของการรันหรือบิลด์เกมนี้ สำหรับรายงานบั๊ก
+Skips layers the picture covers anyway. Faster; turn it off if something is missing from the picture.	ข้ามเลเยอร์ที่ภาพบังอยู่ดี เร็วขึ้น ปิดถ้ามีบางอย่างหายจากภาพ
+Takes a pack from a .zip or a folder. It is checked before it replaces anything.	รับแพ็กจาก .zip หรือโฟลเดอร์ ตรวจก่อนแทนที่อะไร
+Takes a save from a .zip or a folder. The save you have now is backed up first.	รับเซฟจาก .zip หรือโฟลเดอร์ เซฟที่มีตอนนี้จะถูกสำรองก่อน
+The Vulkan driver this game runs on. A driver picked here is for this game only; Default follows Settings.	ไดรเวอร์ Vulkan ที่เกมนี้ใช้ ไดรเวอร์ที่เลือกที่นี่ใช้กับเกมนี้เท่านั้น ค่าเริ่มต้นจะตามการตั้งค่า
+The highest frame rate this game runs at. A lower cap saves battery and keeps the device cooler. It changes at once in a running game.	เฟรมเรตสูงสุดที่เกมนี้ทำงาน เพดานต่ำกว่าประหยัดแบตเตอรี่และให้เครื่องเย็นกว่า เปลี่ยนทันทีในเกมที่กำลังทำงาน
+The language the game starts in. Default follows the phone's language where the game has it.	ภาษาที่เกมเริ่ม ค่าเริ่มต้นจะตามภาษาของโทรศัพท์เมื่อเกมมี
+The preparation of this game that runs now: forget it, or delete its files.	การเตรียมของเกมนี้ที่กำลังทำงาน: ลืมมันไป หรือลบไฟล์ของมัน
+The second screen's page made for this game: install it, update it or remove it.	หน้าจอคู่หูที่ทำมาสำหรับเกมนี้: ติดตั้ง อัปเดต หรือลบ
+The size of the game's 3D scene inside its window. Menus and text stay sharp. From the next start.	ขนาดของฉาก 3D ของเกมในหน้าต่าง เมนูและตัวอักษรยังคม ตั้งแต่การเริ่มครั้งถัดไป
+The size of the game's window, set apart from its 3D scene. For testers.	ขนาดของหน้าต่างเกม ตั้งแยกจากฉาก 3D สำหรับผู้ทดสอบ
+The size the game draws at. Higher is sharper and needs more of the GPU. From the next start.	ขนาดที่เกมใช้วาด สูงกว่าคมกว่าและใช้ GPU มากกว่า ตั้งแต่การเริ่มครั้งถัดไป
+The time you played this game in this app, counted only while it runs.	เวลาที่คุณเล่นเกมนี้ในแอปนี้ นับเฉพาะขณะเกมทำงาน
+The touch buttons for this game: its own Show, Size, sticks and layout. What is not set here follows Settings.	ปุ่มสัมผัสของเกมนี้: การแสดง ขนาด แกน และการจัดวางของตัวเอง สิ่งที่ไม่ได้ตั้งที่นี่จะตามการตั้งค่า
+What the game's GPU timestamps measure. Per segment lets its dynamic resolution see the real GPU time.	สิ่งที่ timestamp GPU ของเกมวัด ต่อช่วง ให้ความละเอียดแบบไดนามิกเห็นเวลา GPU จริง
+When you come back to the game from another app, it waits paused until a tap.	เมื่อคุณกลับมาที่เกมจากแอปอื่น เกมจะพักรอจนกว่าจะแตะ
+Where the game's files, its pack and its saves are.	ที่ที่ไฟล์ แพ็ก และเซฟของเกมอยู่
+Whether the companion shows on the second screen while the game runs.	จอคู่หูจะแสดงบนจอที่สองขณะเกมทำงานหรือไม่
+Which button of your controller presses which Switch button, for this game. Default follows Settings.	ปุ่มใดของคอนโทรลเลอร์กดปุ่มใดของ Switch สำหรับเกมนี้ ค่าเริ่มต้นจะตามการตั้งค่า
+Which game Play starts: the Switch game or its Switch 2 Edition. Both use one save.	ปุ่มเล่นเริ่มเกมไหน: เกม Switch หรือ Switch 2 Edition ทั้งสองใช้เซฟเดียวกัน
+Built with an unsigned build kit: needs a signed kit	บิลด์ด้วยชุดบิลด์ที่ไม่ได้ลงนาม: ต้องใช้ชุดที่ลงนามแล้ว
+Import pack, home screen shortcut	นำเข้าแพ็ก, ทางลัดหน้าจอหลัก
+Recommended	แนะนำ
+Search every switch; ...	ค้นหาสวิตช์ได้ทุกตัว ...
+Starts the game's Switch 2 Edition with what is set on this page.	เริ่ม Switch 2 Edition ของเกมด้วยสิ่งที่ตั้งไว้ในหน้านี้
+Unsigned build kit, not checked by the project	ชุดบิลด์ที่ไม่ได้ลงนาม โปรเจกต์ไม่ได้ตรวจ
+Choose a picture…	เลือกรูปภาพ…
+Fetch from the frontend again	ดึงจากฟรอนต์เอนด์อีกครั้ง
+From the game	จากเกม
+No app on this device can pick a picture.	ไม่มีแอปในเครื่องนี้ที่เลือกรูปได้
+Pictures from this device. They stay in the app and only change how the game is shown. Settings › Library › Add folder › Frontend pictures takes them from ES-DE or Cocoon.	รูปจากเครื่องนี้ เก็บอยู่ในแอปและเปลี่ยนแค่การแสดงเกม การตั้งค่า › คลังเกม › เพิ่มโฟลเดอร์ › รูปของฟรอนต์เอนด์ รับจาก ES-DE หรือ Cocoon
+That file is not a picture this phone can read.	ไฟล์นั้นไม่ใช่รูปที่โทรศัพท์นี้อ่านได้
+Your frontend's pictures come first. A picture you choose here stays until you fetch from the frontend again.	รูปจากฟรอนต์เอนด์มาก่อน รูปที่คุณเลือกที่นี่จะอยู่จนกว่าคุณจะดึงจากฟรอนต์เอนด์อีกครั้ง
+Your picture	รูปของคุณ
+Now playing	กำลังเล่น
+Starting the companion	กำลังเริ่มจอคู่หู
+Add a game folder first in Settings › Library	เพิ่มโฟลเดอร์เกมก่อนใน การตั้งค่า › คลังเกม
+An NSP or XCI: the build reads it directly, with no .nup copy (Settings › Library › Load NSP / XCI directly). Keep the original files where they are.	ไฟล์ NSP หรือ XCI: บิลด์อ่านโดยตรง ไม่มีสำเนา .nup (การตั้งค่า › คลังเกม › โหลด NSP / XCI โดยตรง) เก็บไฟล์ต้นฉบับไว้ที่เดิม
+Built without %,d of its %,d shaders	บิลด์โดยไม่มี %,d จาก %,d เชเดอร์
+Delete and import	ลบแล้วนำเข้า
+Delete the old file first…	ลบไฟล์เก่าก่อน…
+Delete the old game file first?	ลบไฟล์เกมเก่าก่อนไหม
+Destination	ปลายทาง
+Direct NSP/XCI: the game reads your original NSP/XCI files, with no .nup copy. Keep them where they are.	NSP/XCI โดยตรง: เกมอ่านไฟล์ NSP/XCI ต้นฉบับของคุณ ไม่มีสำเนา .nup เก็บไว้ที่เดิม
+From the same folder	จากโฟลเดอร์เดียวกัน
+Import again takes the DLC found now.	นำเข้าอีกครั้ง จะรวม DLC ที่พบตอนนี้
+Imports the game files again first	นำเข้าไฟล์เกมอีกครั้งก่อน
+Installs after the build	ติดตั้งหลังบิลด์
+It goes on with the screens off and when you leave the app.	ดำเนินต่อขณะปิดจอและเมื่อคุณออกจากแอป
+It installs after the build when this is on.	จะติดตั้งหลังบิลด์เมื่อเปิดอันนี้
+It keeps the game's .nup and is quick when little changed.	เก็บ .nup ของเกมไว้และเร็วเมื่อเปลี่ยนน้อย
+It reads your original NSP/XCI files directly, no .nup copy, and is quick when little changed.	อ่านไฟล์ NSP/XCI ต้นฉบับของคุณโดยตรง ไม่มีสำเนา .nup และเร็วเมื่อเปลี่ยนน้อย
+It uses your original NSP and is quick when little changed.	ใช้ NSP ต้นฉบับของคุณและเร็วเมื่อเปลี่ยนน้อย
+Its files show here once it is built.	ไฟล์จะแสดงที่นี่เมื่อบิลด์แล้ว
+Keeps its place	อยู่ที่เดิมของมัน
+Keys and firmware are added once for every game. A missing font can crash some games at boot.	คีย์และเฟิร์มแวร์เพิ่มครั้งเดียวใช้กับทุกเกม ฟอนต์ที่ขาดอาจทำให้บางเกมแครชตอนเปิด
+Makes one .nup file from these files, then the game. It goes on in the background and with the screens off.	สร้างไฟล์ .nup เดียวจากไฟล์เหล่านี้ แล้วสร้างเกม ดำเนินต่อในเบื้องหลังและขณะปิดจอ
+Makes the .nup again from your game files, with the update and DLC chosen above. Asks first, and says what it deletes and keeps.	สร้าง .nup ใหม่จากไฟล์เกมของคุณ พร้อมอัปเดตและ DLC ที่เลือกด้านบน จะถามก่อน และบอกว่าจะลบและเก็บอะไร
+No DLC goes in, as you chose.	ไม่ใส่ DLC ตามที่คุณเลือก
+No DLC was found for this game.	ไม่พบ DLC สำหรับเกมนี้
+No update	ไม่มีอัปเดต
+No update goes in, as you chose. Choose has the ones found.	ไม่ใส่อัปเดต ตามที่คุณเลือก เลือก มีอันที่พบ
+Pick the file again first	เลือกไฟล์อีกครั้งก่อน
+Put the missing NSP/XCI file back first	นำไฟล์ NSP/XCI ที่หายไปกลับมาก่อน
+Reading the update you picked	กำลังอ่านอัปเดตที่คุณเลือก
+Reads your NSP/XCI files directly, no .nup copy	อ่านไฟล์ NSP/XCI ของคุณโดยตรง ไม่มีสำเนา .nup
+Settings › Library › Folders to build the game again from this page.	การตั้งค่า › คลังเกม › โฟลเดอร์ เพื่อบิลด์เกมอีกครั้งจากหน้านี้
+The build uses this plaintext NSP in place.	บิลด์ใช้ NSP แบบ plaintext นี้ตรงที่เดิม
+Time	เวลา
+Untested	ยังไม่ได้ทดสอบ
+Untested game version	เกมเวอร์ชันที่ยังไม่ได้ทดสอบ
+Where and how	ที่ไหนและอย่างไร
+Caution	ข้อควรระวัง
+Warning	คำเตือน
+Carousel	วงหมุน
+Compact	กะทัดรัด
+Covers	ภาพปก
+Not played	ยังไม่ได้เล่น
+Played today	เล่นวันนี้
+Played yesterday	เล่นเมื่อวาน
+Row	แถว
+Build kit checked. Builds of this game use it.	ตรวจชุดบิลด์แล้ว บิลด์ของเกมนี้ใช้มัน
+Kit file not used	ไม่ได้ใช้ไฟล์ชุด
+This file could not be opened.	เปิดไฟล์นี้ไม่ได้
+This file could not be read.	อ่านไฟล์นี้ไม่ได้
+Unsigned build kit used. You said yes to this file before.	ใช้ชุดบิลด์ที่ไม่ได้ลงนาม คุณอนุญาตไฟล์นี้ไว้ก่อนแล้ว
+Use an unsigned build kit?	ใช้ชุดบิลด์ที่ไม่ได้ลงนามไหม
+Use this kit	ใช้ชุดนี้
+Allow unsigned build kits	อนุญาตชุดบิลด์ที่ไม่ได้ลงนาม
+Allow unsigned build kits?	อนุญาตชุดบิลด์ที่ไม่ได้ลงนามไหม
+Built with an unsigned kit. Allow unsigned build kits is off: rebuild with a signed kit	บิลด์ด้วยชุดที่ไม่ได้ลงนาม อนุญาตชุดบิลด์ที่ไม่ได้ลงนาม ปิดอยู่: บิลด์ใหม่ด้วยชุดที่ลงนามแล้ว
+Changed	เปลี่ยนแล้ว
+Checked. There is a newer mod kit. The game's Mods & Cheats shows it.	ตรวจแล้ว มีชุดม็อดใหม่กว่า ม็อดและสูตรโกง ของเกมแสดงให้
+Checked. There is no newer mod kit.	ตรวจแล้ว ไม่มีชุดม็อดใหม่กว่า
+Checking which build kits are missing.	กำลังตรวจว่าชุดบิลด์ใดขาด
+Download build kits	ดาวน์โหลดชุดบิลด์
+Download build kits is off, so nothing is downloaded.	ดาวน์โหลดชุดบิลด์ ปิดอยู่ จึงไม่มีการดาวน์โหลด
+Download mod kits	ดาวน์โหลดชุดม็อด
+Downloading build kits	กำลังดาวน์โหลดชุดบิลด์
+Each game's kit when you build it	ชุดของแต่ละเกมเมื่อคุณบิลด์
+Fixed	แก้แล้ว
+For all games	สำหรับทุกเกม
+For my games	สำหรับเกมของฉัน
+From the kits release on GitHub. Off, nothing is downloaded	จากรุ่นของชุดบน GitHub ปิด ไม่มีการดาวน์โหลด
+From the kits release on GitHub. Off, nothing is downloaded, and a game builds only with a kit already here or a kit file	จากรุ่นของชุดบน GitHub ปิด ไม่มีการดาวน์โหลด และเกมจะบิลด์ได้เฉพาะกับชุดที่มีอยู่แล้วหรือไฟล์ชุด
+Games that build with one take their signed kit again. A game only an unsigned kit adds is no longer listed from the next start. Builds stay.	เกมที่บิลด์ด้วยอันนั้นจะรับชุดที่ลงนามอีกครั้ง เกมที่มีแค่ชุดไม่ลงนามเพิ่มจะไม่อยู่ในรายการตั้งแต่การเริ่มครั้งถัดไป บิลด์ยังอยู่
+Go on	ไปต่อ
+Mod kits, which convert a whole mod such as CTGP Deluxe, are checked with them.	ชุดม็อด ซึ่งแปลงม็อดทั้งชุดเช่น CTGP Deluxe ถูกตรวจไปด้วย
+Newer ones are downloaded on Wi-Fi	อันใหม่กว่าจะดาวน์โหลดบน Wi-Fi
+No history for this game's build kit yet.	ยังไม่มีประวัติของชุดบิลด์เกมนี้
+No longer in it	ไม่อยู่ในนั้นแล้ว
+None of your games has a build kit to download yet.	ยังไม่มีเกมของคุณที่มีชุดบิลด์ให้ดาวน์โหลด
+Not checked, your own file	ยังไม่ได้ตรวจ ไฟล์ของคุณเอง
+Not in it	ไม่อยู่ในนั้น
+Nothing is downloaded until you turn on Download build kits.	ไม่มีการดาวน์โหลดจนกว่าคุณจะเปิด ดาวน์โหลดชุดบิลด์
+Only when I build	เฉพาะตอนที่ฉันบิลด์
+Remove unsigned kits?	ลบชุดที่ไม่ได้ลงนามไหม
+The games in your library, kept up to date	เกมในคลังของคุณ คอยอัปเดตให้
+The list of mod kits could not be downloaded. The mod kits on this device stay as they are.	ดาวน์โหลดรายการชุดม็อดไม่ได้ ชุดม็อดในเครื่องนี้ยังเหมือนเดิม
+Unsigned build kits off	ปิดชุดบิลด์ที่ไม่ได้ลงนาม
+Unsigned kit, not checked by the project	ชุดไม่ได้ลงนาม โปรเจกต์ไม่ได้ตรวจ
+Use mobile data this time	ใช้เน็ตมือถือครั้งนี้
+Wait for Wi-Fi	รอ Wi-Fi
+What's new in the build kit	มีอะไรใหม่ในชุดบิลด์
+Everything in one place over the game.	ทุกอย่างในที่เดียวทับเกม
+For two screens	สำหรับสองจอ
+How should the in-game menus look?	เมนูในเกมควรเป็นแบบไหน
+One menu at the right	เมนูเดียวทางขวา
+Pick how the menus look in a game. The menu's own settings change it later.	เลือกหน้าตาเมนูในเกม การตั้งค่าของเมนูเองเปลี่ยนได้ภายหลัง
+The game in full view on top, the menu below.	เกมเห็นเต็มด้านบน เมนูอยู่ด้านล่าง
+The game menu at the left, the settings at the right.	เมนูเกมทางซ้าย การตั้งค่าทางขวา
+Two menus	สองเมนู
+Jump to a letter	ข้ามไปยังตัวอักษร
+Add your firmware first in Settings › Console, then build.	เพิ่มเฟิร์มแวร์ของคุณก่อนใน การตั้งค่า › คอนโซล แล้วบิลด์
+Allow file access: dump folders need it, .nup files do not. Opens Android's settings	อนุญาตเข้าถึงไฟล์: โฟลเดอร์ดัมพ์ต้องใช้ ไฟล์ .nup ไม่ต้อง เปิดการตั้งค่า Android
+Build all that need it	บิลด์ทั้งหมดที่ต้องบิลด์
+Build stopped	บิลด์หยุด
+Builds shows how far it is.	หน้าบิลด์แสดงว่าไปถึงไหน
+Checking your games.	กำลังตรวจเกมของคุณ
+Dump folders need it, .nup files do not.	โฟลเดอร์ดัมพ์ต้องใช้ ไฟล์ .nup ไม่ต้อง
+File gone	ไฟล์หายไป
+Find a game	หาเกม
+Free some	เพิ่มพื้นที่ว่าง
+Free up	เพิ่มพื้นที่ว่าง
+Its file is no longer where it was found.	ไฟล์ของมันไม่อยู่ในที่เดิมแล้ว
+No game's name has “	ไม่มีเกมที่ชื่อมี “
+Open that page	เปิดหน้านั้น
+Open the game from Home to resume it.	เปิดเกมจากหน้าหลักเพื่อเล่นต่อ
+Open the game from Home to try it anyway.	เปิดเกมจากหน้าหลักเพื่อลองดู
+Pick the file	เลือกไฟล์
+Show it	แสดง
+Show them	แสดงรายการ
+The build stopped. Builds says why and what helps.	บิลด์หยุด หน้าบิลด์บอกเหตุผลและสิ่งที่ช่วยได้
+The build stopped. Resume in Builds goes on from there.	บิลด์หยุด เล่นต่อ ในหน้าบิลด์จะทำต่อจากตรงนั้น
+This device has no browser.	เครื่องนี้ไม่มีเบราว์เซอร์
+Use a kit file	ใช้ไฟล์ชุด
+Use a kit file…	ใช้ไฟล์ชุด…
+Working	กำลังทำงาน
+Add a folder	เพิ่มโฟลเดอร์
+This folder is not there now (an SD card that is out, say). Its games come back when it is.	โฟลเดอร์นี้ตอนนี้ไม่มี (เช่น SD card ที่ถอดอยู่) เกมจะกลับมาเมื่อมันกลับมา
+What is in the folder?	ในโฟลเดอร์มีอะไร
+Allow alarms	อนุญาตการปลุก
+Android has no Alarms & reminders page here	Android ที่นี่ไม่มีหน้า การปลุกและการช่วยเตือน
+Android's own screen while you play. Tap for the game's live stats there.	จอของ Android เองขณะคุณเล่น แตะเพื่อดูสถิติสดของเกมตรงนั้น
+Copying the firmware zip	กำลังคัดลอก zip เฟิร์มแวร์
+Copying the firmware zip…	กำลังคัดลอก zip เฟิร์มแวร์…
+Delete the original dump?	ลบดัมพ์ต้นฉบับไหม
+Firmware added	เพิ่มเฟิร์มแวร์แล้ว
+Firmware and keys	เฟิร์มแวร์และคีย์
+Firmware not added: add your prod.keys	ไม่ได้เพิ่มเฟิร์มแวร์: เพิ่ม prod.keys ของคุณ
+Firmware not added: add your prod.keys first (Keys, above). The firmware is read then; choose it again if it is not.	ไม่ได้เพิ่มเฟิร์มแวร์: เพิ่ม prod.keys ของคุณก่อน (คีย์ ด้านบน) จะอ่านเฟิร์มแวร์ตอนนั้น ถ้าไม่อ่าน ให้เลือกใหม่
+Keys loaded	โหลดคีย์แล้ว
+Needed to build a game (Build asks for them). Tap to pick the prod.keys from your own console.	ต้องใช้เพื่อบิลด์เกม (บิลด์จะถามหา) แตะเพื่อเลือก prod.keys จากคอนโซลของคุณเอง
+Needs Bottom screen on.	ต้องเปิด จอล่าง
+Nothing to free: no built game still has its original game files in your folders (or the library is still scanning).	ไม่มีอะไรให้ล้าง: ไม่มีเกมที่บิลด์แล้วที่ยังมีไฟล์เกมต้นฉบับในโฟลเดอร์ของคุณ (หรือคลังยังสแกนอยู่)
+Off. Tap to follow the system's touch feedback setting again.	ปิด แตะเพื่อกลับไปตามการตั้งค่าการสั่นตอบสนองของระบบ
+Off: a second screen shows Android's own launcher while you are here. Tap to turn it on.	ปิด: จอที่สองแสดงตัวเรียกใช้ของ Android ขณะคุณอยู่ที่นี่ แตะเพื่อเปิด
+Off: games start on this screen, the companion is on the other one. Tap to swap, for a clip-on top screen. Takes effect at the next game start.	ปิด: เกมเริ่มบนจอนี้ จอคู่หูอยู่อีกจอ แตะเพื่อสลับ สำหรับจอบนแบบหนีบ มีผลเมื่อเริ่มเกมครั้งถัดไป
+Off: no messages for testers, and the in-game menu in plain words. The log keeps them. Tap to show them.	ปิด: ไม่มีข้อความสำหรับผู้ทดสอบ และเมนูในเกมใช้คำง่ายๆ log ยังเก็บไว้ แตะเพื่อแสดง
+Off: the game keeps the whole screen; Companion in the in-game menu opens the companion over it.	ปิด: เกมได้ทั้งจอ จอคู่หู ในเมนูในเกมจะเปิดจอคู่หูทับ
+On: a second screen shows the game you are on, with Play and its page. Tap to leave that screen to Android.	เปิด: จอที่สองแสดงเกมที่คุณอยู่ พร้อมปุ่มเล่นและหน้าของมัน แตะเพื่อให้จอนั้นเป็นของ Android
+On: games start on the other screen, the companion is on this one. Tap to swap back. Takes effect at the next game start.	เปิด: เกมเริ่มบนอีกจอ จอคู่หูอยู่บนจอนี้ แตะเพื่อสลับกลับ มีผลเมื่อเริ่มเกมครั้งถัดไป
+On: messages for testers and the in-game menu's tool words show. Tap to turn them off.	เปิด: ข้อความสำหรับผู้ทดสอบและคำของเครื่องมือในเมนูในเกมแสดง แตะเพื่อปิด
+On: music or a video keeps playing beside the game.	เปิด: เพลงหรือวิดีโอเล่นต่อข้างเกม
+On: no .nup copy for NSP and XCI	เปิด: ไม่มีสำเนา .nup สำหรับ NSP และ XCI
+On: pulses run along the 3decker theme's grid. They rest when you stop touching the screen. Tap to turn off.	เปิด: มีแสงวิ่งตามตารางของธีม 3decker หยุดเมื่อคุณเลิกแตะจอ แตะเพื่อปิด
+On: soft sounds for each step, choice and Play. Silent when Android's touch sounds are off or the phone is on silent.	เปิด: เสียงเบาๆ ทุกครั้งที่เลื่อน เลือก และกดเล่น เงียบเมื่อปิดเสียงสัมผัสของ Android หรือโทรศัพท์ปิดเสียง
+On: while you play on this device, a connected TV or monitor shows the companion.	เปิด: ขณะคุณเล่นบนเครื่องนี้ ทีวีหรือจอมอนิเตอร์ที่ต่อไว้จะแสดงจอคู่หู
+Pages made for one game that show on the second screen while you play, like its map or items. Install, update or remove them.	หน้าที่ทำมาเฉพาะเกมเดียว แสดงบนจอที่สองขณะเล่น เช่น แผนที่หรือไอเทม ติดตั้ง อัปเดต หรือลบได้
+Pick the file from the phone's storage (not Recent or a cloud provider), so the app can open it by its path.	เลือกไฟล์จากพื้นที่ของโทรศัพท์ (ไม่ใช่ ล่าสุด หรือผู้ให้บริการคลาวด์) แอปจึงเปิดด้วยเส้นทางของมันได้
+Pick the folder your firmware is extracted into, or a firmware .zip (its NCA files flat inside, stored or deflated).	เลือกโฟลเดอร์ที่แตกเฟิร์มแวร์ไว้ หรือไฟล์ .zip เฟิร์มแวร์ (ไฟล์ NCA อยู่ในชั้นบนสุด แบบเก็บหรือ deflate)
+Pick your firmware zip	เลือกไฟล์ zip เฟิร์มแวร์ของคุณ
+Pick your prod.keys	เลือก prod.keys ของคุณ
+Play on the TV is on: the game goes to the TV, its companion stays on this device.	เล่นบนทีวีเปิดอยู่: เกมไปที่ทีวี จอคู่หูอยู่บนเครื่องนี้
+Play on the TV: a game starts full screen on a TV or monitor. Tap to follow the system.	เล่นบนทีวี: เกมเริ่มเต็มจอบนทีวีหรือจอมอนิเตอร์ แตะเพื่อตามระบบ
+Reading the firmware…	กำลังอ่านเฟิร์มแวร์…
+Reduced: fades and progress only. Tap to follow the system's animation setting again.	ลดลง: มีแค่การจางและแถบความคืบหน้า แตะเพื่อกลับไปตามการตั้งค่าแอนิเมชันของระบบ
+Stats: frame rate, frame times, GPU, CPU, temperature, battery and the game's RAM while you play. A four-finger tap on the game hides or shows it. Tap for the game's cover instead.	สถิติ: เฟรมเรต เวลาเฟรม GPU CPU อุณหภูมิ แบตเตอรี่ และแรมของเกมขณะเล่น แตะเกมด้วยสี่นิ้วเพื่อซ่อนหรือแสดง แตะเพื่อใช้ภาพปกแทน
+That file is not a prod.keys the app can read. Your keys were not changed. Pick the prod.keys from your own console, the same version as your firmware.	ไฟล์นั้นไม่ใช่ prod.keys ที่แอปอ่านได้ คีย์ของคุณไม่ได้ถูกเปลี่ยน เลือก prod.keys จากคอนโซลของคุณเอง เวอร์ชันเดียวกับเฟิร์มแวร์
+The game	เกม
+The game's cover stays on the second screen while you play. A four-finger tap on the game hides or shows it. Tap to leave it to Android.	ภาพปกของเกมอยู่บนจอที่สองขณะเล่น แตะเกมด้วยสี่นิ้วเพื่อซ่อนหรือแสดง แตะเพื่อให้เป็นของ Android
+The importer is not in this build: the firmware is read when it is.	ตัวนำเข้าไม่อยู่ในบิลด์นี้: จะอ่านเฟิร์มแวร์เมื่อมี
+These games are built, so they play and rebuild without their original dump. Keep the original if you will add a later game update: an update can only be applied to the original.	เกมเหล่านี้บิลด์แล้ว จึงเล่นและบิลด์ใหม่ได้โดยไม่ต้องมีดัมพ์ต้นฉบับ เก็บต้นฉบับไว้ถ้าจะเพิ่มอัปเดตเกมภายหลัง: อัปเดตใช้ได้กับต้นฉบับเท่านั้น
+To add a later game update you will need this file again.	ถ้าจะเพิ่มอัปเดตเกมภายหลัง ต้องใช้ไฟล์นี้อีก
+Turning this on downloads each amiibo's picture from AmiiboAPI on GitHub (raw.githubusercontent.com) when a page shows it. Off: 3decker-NX's own card, nothing downloaded.	การเปิดนี้จะดาวน์โหลดรูป amiibo แต่ละตัวจาก AmiiboAPI บน GitHub (raw.githubusercontent.com) เมื่อหน้าแสดง ปิด: ใช้การ์ดของ 3decker-NX เอง ไม่ดาวน์โหลดอะไร
+Used by games and companions. Missing characters in Android's fonts can prevent a game from starting.	ใช้โดยเกมและจอคู่หู อักขระที่ขาดในฟอนต์ของ Android อาจทำให้เกมเริ่มไม่ได้
+Waiting for file access	กำลังรอสิทธิ์เข้าถึงไฟล์
+Waiting for file access: allow All files access for the app, and the firmware is read.	กำลังรอสิทธิ์เข้าถึงไฟล์: อนุญาตเข้าถึงไฟล์ทั้งหมดให้แอป แล้วจะอ่านเฟิร์มแวร์
+Without it the app waits in the background, and Android may stop that wait before the night.	ถ้าไม่มี แอปจะรอในเบื้องหลัง และ Android อาจหยุดการรอก่อนถึงกลางคืน
+Last played	เล่นล่าสุด
+Most hours first	ชั่วโมงมากสุดก่อน
+Most recent first	ล่าสุดก่อน
+Newest in the library first	ใหม่สุดในคลังก่อน
+Checking the dump	กำลังตรวจดัมพ์
+Closed	ปิดแล้ว
+Completing	กำลังทำให้เสร็จ
+Completing graphics setup	กำลังตั้งค่ากราฟิกให้เสร็จ
+Crashed	แครช
+Ended	จบแล้ว
+Ended with an error	จบด้วยข้อผิดพลาด
+Failed	ล้มเหลว
+Failed because a game file is damaged	ล้มเหลวเพราะไฟล์เกมเสียหาย
+Failed because a game file is missing	ล้มเหลวเพราะไฟล์เกมหายไป
+Failed because the game files cannot be used	ล้มเหลวเพราะใช้ไฟล์เกมไม่ได้
+Finished	เสร็จแล้ว
+Finishing the pack	กำลังทำแพ็กให้เสร็จ
+Not started yet	ยังไม่เริ่ม
+Ran out of space	พื้นที่หมด
+Rewriting the game's code	กำลังเขียนโค้ดเกมใหม่
+Stopped at an untested game version	หยุดที่เกมเวอร์ชันที่ยังไม่ได้ทดสอบ
+Stopped because it needs the DLC	หยุดเพราะต้องใช้ DLC
+Stopped responding	หยุดตอบสนอง
+Stopped when the app closed	หยุดเมื่อแอปปิด
+Translating shaders	กำลังแปลงเชเดอร์
+Games need a PanVK build with placed memory maps, and not every build has them. Check the release notes for your GPU model.	เกมต้องใช้ PanVK บิลด์ที่มี placed memory maps และไม่ใช่ทุกบิลด์ที่มี ตรวจบันทึกประกอบรุ่นสำหรับรุ่น GPU ของคุณ
+Settings › GPU driver › Add a driver	การตั้งค่า › ไดรเวอร์ GPU › เพิ่มไดรเวอร์
+Comes from	มาจาก
+Each mod comes from its makers' own site. This app hosts none of them; each was tried on a device with the versions it names.	แต่ละม็อดมาจากเว็บของผู้สร้างเอง แอปนี้ไม่ได้โฮสต์ แต่ละอันลองบนอุปกรณ์ด้วยเวอร์ชันที่ระบุ
+Its makers were asked, and allow more	ได้ถามผู้สร้างแล้ว และเขาอนุญาตมากกว่านั้น
+License	ใบอนุญาต
+Needs a build with mods	ต้องบิลด์พร้อมม็อด
+Open the game's Mods & Cheats again to get mods.	เปิด ม็อดและสูตรโกง ของเกมอีกครั้งเพื่อรับม็อด
+This app hosts none of these files. Get opens the makers' site in your browser.	แอปนี้ไม่ได้โฮสต์ไฟล์เหล่านี้ ขอรับ จะเปิดเว็บของผู้สร้างในเบราว์เซอร์
+Site	เว็บ
+Tested mods	ม็อดที่ทดสอบแล้ว
+You may download it and install it	คุณดาวน์โหลดและติดตั้งได้
+Allow downloads	อนุญาตการดาวน์โหลด
+Getting the mod kit…	กำลังรับชุดม็อด…
+Kits come from the kits release on GitHub, and Settings turns downloads off again. The mod itself is never downloaded.	ชุดมาจากรุ่นของชุดบน GitHub และการตั้งค่าปิดการดาวน์โหลดได้อีก ตัวม็อดเองไม่ถูกดาวน์โหลดเลย
+Mod kit not downloaded	ไม่ได้ดาวน์โหลดชุดม็อด
+Its mod kit needs a newer version of 3decker-NX.	ชุดม็อดของมันต้องใช้ 3decker-NX เวอร์ชันใหม่กว่า
+No notes for this mod kit yet.	ยังไม่มีบันทึกประกอบของชุดม็อดนี้
+Copy details	คัดลอกรายละเอียด
+Hide details	ซ่อนรายละเอียด
+Show details	แสดงรายละเอียด
+Building now: the progress is on the game's card.	กำลังบิลด์อยู่: ความคืบหน้าอยู่บนการ์ดของเกม
+Import pack	นำเข้าแพ็ก
+It is checked before it replaces anything.	ตรวจก่อนแทนที่อะไร
+Pack imported	นำเข้าแพ็กแล้ว
+Pack not imported	ไม่ได้นำเข้าแพ็ก
+Pick the new pack	เลือกแพ็กใหม่
+Pick the pack folder (the one with pack.tsv and shaders/)	เลือกโฟลเดอร์แพ็ก (โฟลเดอร์ที่มี pack.tsv และ shaders/)
+Pick the pack's .zip file	เลือกไฟล์ .zip ของแพ็ก
+Replace it	แทนที่
+Replace the pack?	แทนที่แพ็กไหม
+The app needs All files access to read the pack and write it where Build looks for it.	แอปต้องมีสิทธิ์เข้าถึงไฟล์ทั้งหมดเพื่ออ่านแพ็กและเขียนในที่ที่บิลด์หา
+The app needs All files access to read the pack. Allow it, then import the pack.	แอปต้องมีสิทธิ์เข้าถึงไฟล์ทั้งหมดเพื่ออ่านแพ็ก อนุญาต แล้วนำเข้าแพ็ก
+An update	อัปเดตหนึ่ง
+Get the update from the PC	รับอัปเดตจาก PC
+On your PC	บน PC ของคุณ
+The PC is getting it ready	PC กำลังเตรียม
+Not tested yet.	ยังไม่ได้ทดสอบ
+Tested with 2 players.	ทดสอบกับผู้เล่น 2 คน
+Bottom center	กลางด้านล่าง
+Bottom left	ล่างซ้าย
+Bottom right	ล่างขวา
+Large	ใหญ่
+One at a time	ทีละอัน
+Pop-ups look like this	ป๊อปอัปหน้าตาแบบนี้
+Quieter, under it	เบากว่า อยู่ใต้มัน
+Small	เล็ก
+Something worked	มีบางอย่างสำเร็จ
+This one waited its turn	อันนี้รอคิว
+Top left	บนซ้าย
+Top right	บนขวา
+Up to four	ได้สูงสุดสี่
+Up to two	ได้สูงสุดสอง
+Weak connection	การเชื่อมต่ออ่อน
+Close: leave the game. Shaders prepared up to the last two minutes are kept	ปิด: ออกจากเกม เชเดอร์ที่เตรียมไว้ถึงสองนาทีสุดท้ายจะเก็บไว้
+Finishing the shader in progress, then the game starts	กำลังทำเชเดอร์ที่ค้างให้เสร็จ แล้วเกมจะเริ่ม
+For the system's graphics driver	สำหรับไดรเวอร์กราฟิกของระบบ
+Play anyway: start the game now and prepare the rest next time	เล่นต่อไป: เริ่มเกมตอนนี้และเตรียมที่เหลือคราวหน้า
+Preparing shaders	กำลังเตรียมเชเดอร์
+This happens once for each graphics driver. After that the game starts right away.	ทำครั้งเดียวต่อไดรเวอร์กราฟิก หลังจากนั้นเกมเริ่มทันที
+This game has too many shaders to prepare them all. The rest are made while you play, so some things may appear a little late.	เกมนี้มีเชเดอร์มากเกินกว่าจะเตรียมได้หมด ที่เหลือจะสร้างขณะเล่น บางอย่างอาจโผล่ช้านิดหน่อย
+About {} minutes left. This game has too many shaders to prepare them all. The rest are made while you play, so some things may appear a little late.	เหลือประมาณ {} นาที เกมนี้มีเชเดอร์มากเกินกว่าจะเตรียมได้หมด ที่เหลือจะสร้างขณะเล่น บางอย่างอาจโผล่ช้านิดหน่อย
+About {} minutes left at this pace. Play anyway starts the game now and prepares the rest next time.	ด้วยความเร็วนี้เหลือประมาณ {} นาที เล่นต่อไป จะเริ่มเกมตอนนี้และเตรียมที่เหลือคราวหน้า
+About {} hours left at this pace. Play anyway starts the game now and prepares the rest next time.	ด้วยความเร็วนี้เหลือประมาณ {} ชั่วโมง เล่นต่อไป จะเริ่มเกมตอนนี้และเตรียมที่เหลือคราวหน้า
+Android keeps that button for itself.	Android สงวนปุ่มนั้นไว้เอง
+Change the button	เปลี่ยนปุ่ม
+Home opens the game menu already, and held the quick menu.	ปุ่ม Home เปิดเมนูเกมอยู่แล้ว และกดค้างเปิดเมนูด่วน
+Press the button on your controller that should open the quick menu in a game. Back cancels.	กดปุ่มบนคอนโทรลเลอร์ที่ควรเปิดเมนูด่วนในเกม กดกลับเพื่อยกเลิก
+Remove it	เอาออก
+That button sets the volume.	ปุ่มนั้นใช้ปรับเสียง
+The build goes on. Tap a screen to bring it back.	บิลด์ดำเนินต่อ แตะจอเพื่อให้กลับมา
+Adds a folder with games, with updates and DLC, for builds, for your saves, with your frontend's pictures, or for a frontend: it asks what is in it, then opens the folder picker. Add several in a row, on the phone and on an SD card.	เพิ่มโฟลเดอร์ที่มีเกม อัปเดตและ DLC สำหรับบิลด์ สำหรับเซฟ พร้อมรูปของฟรอนต์เอนด์ หรือสำหรับฟรอนต์เอนด์: จะถามว่าข้างในมีอะไร แล้วเปิดตัวเลือกโฟลเดอร์ เพิ่มได้หลายอันต่อกัน ทั้งในโทรศัพท์และ SD card
+Answers to common questions, and what to try when something fails. Opens the browser.	คำตอบของคำถามที่พบบ่อย และสิ่งที่ควรลองเมื่อมีปัญหา เปิดเบราว์เซอร์
+Builds and plays uncompressed NSP and XCI files directly without creating a .nup copy. Saves gigabytes of storage, but the original files must stay where they are and your keys must stay in the app at every start. NSZ and XCZ files still import to .nup.	บิลด์และเล่นไฟล์ NSP และ XCI แบบไม่บีบอัดได้โดยตรงโดยไม่สร้างสำเนา .nup ประหยัดพื้นที่หลาย GB แต่ไฟล์ต้นฉบับต้องอยู่ที่เดิมและคีย์ต้องอยู่ในแอปทุกครั้งที่เริ่ม ไฟล์ NSZ และ XCZ ยังนำเข้าเป็น .nup
+Checks whether this device can run your games: Android, memory, file access, the GPU and its driver, and each game's needs.	ตรวจว่าเครื่องนี้เล่นเกมของคุณได้ไหม: Android หน่วยความจำ สิทธิ์ไฟล์ GPU และไดรเวอร์ และสิ่งที่แต่ละเกมต้องมี
+Deletes the original dump of a game that is built already. The game keeps playing from its build. Keep the original while a later update may come: an update needs it.	ลบดัมพ์ต้นฉบับของเกมที่บิลด์แล้ว เกมยังเล่นจากบิลด์ได้ เก็บต้นฉบับไว้ขณะอาจมีอัปเดตภายหลัง: อัปเดตต้องใช้มัน
+Docked draws as on a TV, up to 1080p. Handheld draws as on the Switch's own screen, up to 720p, which is lighter. Unset, each game uses its own mode.	โหมดด็อก วาดเหมือนบนทีวี สูงสุด 1080p โหมดพกพา วาดเหมือนบนจอของ Switch เอง สูงสุด 720p ซึ่งเบากว่า ถ้าไม่ตั้ง แต่ละเกมใช้โหมดของตัวเอง
+Draws a test picture for a few seconds, with no game, and says whether the GPU and its driver passed.	วาดภาพทดสอบสองสามวินาทีโดยไม่มีเกม และบอกว่า GPU กับไดรเวอร์ผ่านหรือไม่
+Draws frames between the game's own, for smoother motion with a little more input delay. Needs Lossless.dll.	วาดเฟรมแทรกระหว่างเฟรมของเกมเอง ให้การเคลื่อนไหวลื่นขึ้นโดยอินพุตหน่วงเพิ่มเล็กน้อย ต้องใช้ Lossless.dll
+Draws the game's picture at a multiple of the size the game asks for. Above 1x is sharper and needs more of the GPU, below 1x is lighter. From the next start.	วาดภาพของเกมเป็นหลายเท่าของขนาดที่เกมขอ สูงกว่า 1x คมขึ้นและใช้ GPU มากกว่า ต่ำกว่า 1x เบาลง ตั้งแต่การเริ่มครั้งถัดไป
+Draws the picture as a CRT shows it: scanlines, and for the CRT looks an aperture-grille mask and a vignette, curved as well. A game can have its own, and the quick menu changes it live.	วาดภาพแบบที่ CRT แสดง: เส้นสแกน และสำหรับลุค CRT มีมาสก์แบบ aperture grille กับขอบมืด และโค้งด้วย เกมมีของตัวเองได้ และเมนูด่วนเปลี่ยนสดได้
+Draws the same CRT filter look on a game's companion screen on the bottom screen too, live. Android 13 and later; not on the companion beside the game.	วาดลุคฟิลเตอร์ CRT เดียวกันบนจอคู่หูของเกมบนจอล่างด้วย แบบสด Android 13 ขึ้นไป ไม่ใช้กับจอคู่หูข้างเกม
+Dual-screen companions are pages made for one game that show while you play, like its map, items or stats: on a second screen, beside the game or from the in-game menu. Install, update or remove them here, also from a .dsmod.zip file without the internet.	จอคู่หูแบบสองจอคือหน้าที่ทำมาเฉพาะเกมเดียว แสดงขณะเล่น เช่น แผนที่ ไอเทม หรือสถิติ: บนจอที่สอง ข้างเกม หรือจากเมนูในเกม ติดตั้ง อัปเดต หรือลบที่นี่ รวมถึงจากไฟล์ .dsmod.zip โดยไม่ต้องใช้อินเทอร์เน็ต
+Each game's own	ของแต่ละเกม
+Each player and the controller on it: its button mapping, the set-up, sticks and rumble. Kept for each controller.	ผู้เล่นแต่ละคนและคอนโทรลเลอร์ของเขา: การกำหนดปุ่ม การตั้งค่า แกน และการสั่น เก็บแยกตามคอนโทรลเลอร์
+Every switch the app's host offers, by area, with a search. Each starts at Auto, which writes nothing.	ทุกสวิตช์ที่โฮสต์ของแอปมีให้ แยกตามหมวด พร้อมการค้นหา ทุกตัวเริ่มที่ อัตโนมัติ ซึ่งไม่เขียนอะไร
+Finds leftovers and old files the app no longer needs, and removes the ones you tick. Saves are never listed.	หาไฟล์ค้างและไฟล์เก่าที่แอปไม่ต้องใช้แล้ว และลบอันที่คุณเลือก เซฟไม่ถูกแสดงในรายการเลย
+Home, or hold − and +	ปุ่ม Home หรือกดค้าง − และ +
+How Home shows your games: Grid, Row, Compact, Carousel or Covers. The View button on Home switches it too; hold it to choose.	วิธีที่หน้าหลักแสดงเกมของคุณ: ตาราง แถว กะทัดรัด วงหมุน หรือภาพปก ปุ่มดูบนหน้าหลักก็สลับได้ กดค้างเพื่อเลือก
+How a controller opens the in-game menus: pressed, the game menu; held, the quick menu. By touch, swipe in from the left edge for the game menu or from the right edge for the quick menu.	คอนโทรลเลอร์เปิดเมนูในเกมอย่างไร: กดเปิดเมนูเกม กดค้างเปิดเมนูด่วน การสัมผัส: ปัดเข้าจากขอบซ้ายเพื่อเมนูเกม หรือจากขอบขวาเพื่อเมนูด่วน
+How long a pop-up stays before it goes. A warning stays half as long again. With TalkBack on, as long as Android's accessibility timeout asks.	ป๊อปอัปอยู่นานเท่าไรก่อนหายไป คำเตือนอยู่นานกว่าอีกครึ่ง เมื่อเปิด TalkBack จะนานเท่าที่เวลาหมดอายุการเข้าถึงของ Android ขอ
+How many pop-ups show at the same time. The others wait their turn.	ป๊อปอัปแสดงพร้อมกันได้กี่อัน อันอื่นรอคิว
+How the app looks: its background and its colours, on both screens. Games never change.	หน้าตาของแอป: พื้นหลังและสี บนทั้งสองจอ เกมไม่เปลี่ยนเลย
+How the game's picture is scaled up to the screen. FSR and SGSR also sharpen it, the plain filters only scale.	วิธีขยายภาพเกมให้เต็มจอ FSR และ SGSR ยังเพิ่มความคมด้วย ฟิลเตอร์ธรรมดาแค่ขยาย
+Keeps the screen on while Home shows a game being prepared. Some phones stop a job once the screen goes off.	เปิดจอค้างไว้ขณะหน้าหลักแสดงเกมที่กำลังเตรียม โทรศัพท์บางรุ่นหยุดงานเมื่อจอดับ
+Landscape	แนวนอน
+Lets a game draw smaller while a scene is heavy, so its frame rate holds.	ให้เกมวาดเล็กลงขณะฉากหนัก เพื่อรักษาเฟรมเรต
+Lets adb commands add games, start Prepare and install GPU drivers. Turn it on only while you use adb.	ให้คำสั่ง adb เพิ่มเกม เริ่มเตรียม และติดตั้งไดรเวอร์ GPU เปิดเฉพาะขณะใช้ adb
+Lets games find your amiibo on 3decker-NX's own stand, no figure or keys needed. Off, a game finds no amiibo, as before. A game's own amiibo switch in its Game options comes first. From the next start.	ให้เกมพบ amiibo ของคุณบนแท่นของ 3decker-NX เอง ไม่ต้องมีฟิกเกอร์หรือคีย์ ปิด เกมไม่พบ amiibo เหมือนเดิม สวิตช์ amiibo ของเกมเองในตัวเลือกของเกมมาก่อน ตั้งแต่การเริ่มครั้งถัดไป
+Looks for a newer version of the app on GitHub.	ตรวจหาเวอร์ชันใหม่กว่าของแอปบน GitHub
+Make Miis of your own. Games that ask for a Mii list them as the console's.	สร้าง Mii ของคุณเอง เกมที่ขอ Mii จะแสดงเป็นของคอนโซล
+New builds start only from 23:00 to 7:00. A build that runs at 7:00 goes on; the next one waits for the night. On Android 14 and newer it asks once for Alarms & reminders, so the builds start on time.	บิลด์ใหม่เริ่มเฉพาะ 23:00 ถึง 7:00 บิลด์ที่ทำงานอยู่ตอน 7:00 จะทำต่อ อันถัดไปรอตอนกลางคืน บน Android 14 ขึ้นไปจะถามครั้งเดียวเรื่อง การปลุกและการช่วยเตือน เพื่อให้บิลด์เริ่มตรงเวลา
+Not set	ยังไม่ได้ตั้ง
+Off, starting a game pauses music or a video, as most games do. On, they keep playing beside the game, a video in picture-in-picture too, and a phone call still pauses the game's sound. From the next game start.	ปิด การเริ่มเกมจะพักเพลงหรือวิดีโอ เหมือนเกมส่วนใหญ่ เปิด จะเล่นต่อข้างเกม รวมวิดีโอแบบ picture-in-picture และสายโทรศัพท์ยังพักเสียงของเกม มีผลตั้งแต่เริ่มเกมครั้งถัดไป
+On a device with a second screen: the game you are on, with Play and its page, while you are in the app. Off leaves that screen to Android.	บนเครื่องที่มีจอที่สอง: เกมที่คุณอยู่ พร้อมปุ่มเล่นและหน้าของมัน ขณะคุณอยู่ในแอป ปิดจะให้จอนั้นเป็นของ Android
+One game's folders: where its game files, its pack and its saves are. With more than one game, it asks which game first.	โฟลเดอร์ของเกมเดียว: ไฟล์เกม แพ็ก และเซฟอยู่ที่ไหน ถ้ามีมากกว่าหนึ่งเกม จะถามก่อนว่าเกมไหน
+Part of Smooth Experience: no notice when the graphics driver left out parts of the picture.	ส่วนหนึ่งของ ประสบการณ์ลื่นไหล: ไม่แจ้งเมื่อไดรเวอร์กราฟิกตัดบางส่วนของภาพออก
+Part of Smooth Experience: no notice while a game makes graphics in the background. On a first run parts of the picture may be missing for a moment.	ส่วนหนึ่งของ ประสบการณ์ลื่นไหล: ไม่แจ้งขณะเกมสร้างกราฟิกในเบื้องหลัง ครั้งแรกบางส่วนของภาพอาจหายไปชั่วขณะ
+Part of Smooth Experience: the game's cover and the 3decker-NX logo instead of log lines, until the game shows.	ส่วนหนึ่งของ ประสบการณ์ลื่นไหล: ภาพปกของเกมและโลโก้ 3decker-NX แทนบรรทัด log จนกว่าเกมจะแสดง
+Pulses of light run along the 3decker theme's grid, as current through a circuit board. They rest when you stop touching the screen and never run during a game.	แสงวิ่งตามตารางของธีม 3decker เหมือนกระแสไฟบนแผงวงจร หยุดเมื่อคุณเลิกแตะจอ และไม่วิ่งระหว่างเล่นเกม
+Reads the folders again, for games you added or removed while the app was open.	อ่านโฟลเดอร์ใหม่ สำหรับเกมที่คุณเพิ่มหรือลบขณะแอปเปิดอยู่
+Sends the newest log of a game run or of a build, for a bug report.	ส่ง log ล่าสุดของการรันเกมหรือบิลด์ สำหรับรายงานบั๊ก
+Short messages over the game and in the app, like when the second screen hides or comes back. Off shows none.	ข้อความสั้นๆ ทับเกมและในแอป เช่น เมื่อจอที่สองซ่อนหรือกลับมา ปิดจะไม่แสดงเลย
+Shows the frame rate and other values over the game. Tap the row to pick what it shows.	แสดงเฟรมเรตและค่าอื่นๆ ทับเกม แตะแถวเพื่อเลือกว่าจะแสดงอะไร
+Shows the messages only testers need, such as an unknown switch or an ignored adb command, and the in-game menu's tool words. Off, those messages go to the log only and the in-game menu says it in plain words. On for an app installed before this version, off for a new one. The start screen and the notices over a game are Smooth Experience's, in App › Extras.	แสดงข้อความที่เฉพาะผู้ทดสอบต้องใช้ เช่น สวิตช์ที่ไม่รู้จักหรือคำสั่ง adb ที่ถูกเมิน และคำของเครื่องมือในเมนูในเกม ปิด ข้อความเหล่านั้นไปที่ log เท่านั้น และเมนูในเกมใช้คำง่ายๆ เปิดสำหรับแอปที่ติดตั้งก่อนเวอร์ชันนี้ ปิดสำหรับการติดตั้งใหม่ หน้าจอเริ่มต้นและการแจ้งเตือนทับเกมอยู่ใน ประสบการณ์ลื่นไหล ที่ แอป › ส่วนเสริมพิเศษ
+Shows the rows made for testing in a game's settings: advanced resolution, Upscaler and Dynamic resolution. Developer view is a different switch: it shows technical messages.	แสดงแถวสำหรับทดสอบในการตั้งค่าของเกม: ความละเอียดขั้นสูง ตัวอัปสเกล และความละเอียดแบบไดนามิก มุมมองนักพัฒนา เป็นสวิตช์อีกตัว: แสดงข้อความทางเทคนิค
+Soft sounds for each step, choice and Play, in the app and in the in-game menus. Silent when Android's touch sounds are off or the phone is on silent.	เสียงเบาๆ ทุกครั้งที่เลื่อน เลือก และกดเล่น ในแอปและในเมนูในเกม เงียบเมื่อปิดเสียงสัมผัสของ Android หรือโทรศัพท์ปิดเสียง
+Starts games on the other screen and the companion on this one, for a clip-on top screen. From the next game start.	เริ่มเกมบนอีกจอและจอคู่หูบนจอนี้ สำหรับจอบนแบบหนีบ ตั้งแต่เริ่มเกมครั้งถัดไป
+The Vulkan driver games run on: the phone's own, or one you installed. A game can have its own.	ไดรเวอร์ Vulkan ที่เกมใช้: ของโทรศัพท์เอง หรือที่คุณติดตั้ง เกมมีของตัวเองได้
+The app's animations and the moving backgrounds. System follows Android's setting, Reduced keeps fades and progress only.	แอนิเมชันของแอปและพื้นหลังเคลื่อนไหว ระบบ ตามการตั้งค่าของ Android ลดลง มีแค่การจางและแถบความคืบหน้า
+The app's touch feedback. System follows Android's setting, Off turns the app's own feedback off.	การสั่นตอบสนองของแอป ระบบ ตามการตั้งค่าของ Android ปิด จะปิดการสั่นของแอปเอง
+The clock a game sees from its next start.	นาฬิกาที่เกมเห็นตั้งแต่การเริ่มครั้งถัดไป
+The console's users, each with saves of their own, and the one games start with.	ผู้ใช้ของคอนโซล แต่ละคนมีเซฟของตัวเอง และคนที่เกมเริ่มด้วย
+The default language and region (such as English, Spanish or Japanese) every game starts in. Once set, each game's Default follows this language instead of the phone's, and a game's own Game language setting can still override it with any fixed language.	ภาษาและภูมิภาคเริ่มต้น (เช่น อังกฤษ สเปน หรือญี่ปุ่น) ที่ทุกเกมใช้เริ่ม เมื่อตั้งแล้ว ค่าเริ่มต้นของแต่ละเกมจะตามภาษานี้แทนภาษาของโทรศัพท์ และการตั้งค่าภาษาของเกมของเกมเองยังทับด้วยภาษาคงที่ใดก็ได้
+The folder where your frontend, such as ES-DE or Cocoon, keeps the covers and pictures it scraped. Each game takes its cover and banner from there, and Game options › Pictures can still choose others. The app only reads the folder.	โฟลเดอร์ที่ฟรอนต์เอนด์เช่น ES-DE หรือ Cocoon เก็บภาพปกและรูปที่ดึงมา แต่ละเกมเอาภาพปกและแบนเนอร์จากที่นั่น และ ตัวเลือกของเกม › รูปภาพ ยังเลือกอันอื่นได้ แอปอ่านโฟลเดอร์เท่านั้น
+The highest frame rate games run at. A lower cap saves battery and keeps the device cooler.	เฟรมเรตสูงสุดที่เกมทำงาน เพดานต่ำกว่าประหยัดแบตเตอรี่และให้เครื่องเย็นกว่า
+The menus' soft open sound when a pop-up comes. Only while Sounds is on.	เสียงเปิดเบาๆ ของเมนูเมื่อมีป๊อปอัป เฉพาะขณะเปิดเสียง
+The quick menu's Cheats and Mods tabs: the game's cheats and mods while it runs, each tab when the game has some. A game's own Mods & Cheats page can hide them for that game.	แท็บสูตรโกงและม็อดของเมนูด่วน: สูตรโกงและม็อดของเกมขณะทำงาน แต่ละแท็บเมื่อเกมมี หน้าม็อดและสูตรโกงของเกมเองซ่อนได้สำหรับเกมนั้น
+The size games with a choice of their own draw at.	ขนาดที่เกมที่มีตัวเลือกของตัวเองใช้วาด
+The size of a pop-up's text, and with it the pop-up.	ขนาดตัวอักษรของป๊อปอัป และขนาดป๊อปอัปตามไปด้วย
+The time you played every game in this app, counted only while a game runs. Each game's own time is on its page and on the second screen's card.	เวลาที่คุณเล่นทุกเกมในแอปนี้ นับเฉพาะขณะเกมทำงาน เวลาของแต่ละเกมอยู่ในหน้าของมันและบนการ์ดของจอที่สอง
+The touch controls over the game: their layout, when they show, their size and opacity, and vibration.	ปุ่มสัมผัสทับเกม: การจัดวาง ช่วงที่แสดง ขนาดและความทึบ และการสั่น
+Turning this on downloads each amiibo's picture from AmiiboAPI on GitHub (raw.githubusercontent.com) when a page shows it, while amiibo is on, and keeps it on this device. Off, the app downloads nothing for amiibo and shows its own card.	การเปิดนี้จะดาวน์โหลดรูป amiibo แต่ละตัวจาก AmiiboAPI บน GitHub (raw.githubusercontent.com) เมื่อหน้าแสดง ขณะ amiibo เปิดอยู่ และเก็บไว้ในเครื่อง ปิด แอปไม่ดาวน์โหลดอะไรสำหรับ amiibo และแสดงการ์ดของตัวเอง
+What a connected TV or monitor shows. System leaves it to Android and the device, as for any app. Play on the TV starts a game full screen there, and the screen it left goes black.	ทีวีหรือจอมอนิเตอร์ที่ต่ออยู่แสดงอะไร ระบบ ปล่อยให้ Android และเครื่องจัดการ เหมือนแอปทั่วไป เล่นบนทีวี จะเริ่มเกมเต็มจอบนนั้น และจอที่เกมออกมาจะดำ
+What the second screen shows while you play a game that has no companion: Android's own screen, the game's live stats, or its cover. The stats page's gear picks what it shows and its OLED guards.	จอที่สองแสดงอะไรขณะเล่นเกมที่ไม่มีจอคู่หู: จอของ Android เอง สถิติสดของเกม หรือภาพปก ปุ่มเฟืองของหน้าสถิติเลือกว่าจะแสดงอะไรและการป้องกันจอ OLED
+What the version of the app you have brought. It comes from the app's releases on GitHub once and is kept, so it shows without internet after that.	สิ่งที่เวอร์ชันของแอปที่คุณมีนำมาให้ มาจากรุ่นของแอปบน GitHub ครั้งเดียวและเก็บไว้ จึงแสดงได้โดยไม่ต้องมีอินเทอร์เน็ตหลังจากนั้น
+Where new builds are written, on the phone or on an SD card. The first folder is the default, and a game page can pick another.	ที่ที่เขียนบิลด์ใหม่ บนโทรศัพท์หรือบน SD card โฟลเดอร์แรกเป็นค่าเริ่มต้น และหน้าเกมเลือกอันอื่นได้
+Where pop-ups show in a game. At the top they come down from the top edge, at the bottom left and right they slide in from that side. Short ones stack away from the edge, the newest nearest it; a longer one shows alone. In the app they always show at the top center, joined into one.	ป๊อปอัปแสดงที่ไหนในเกม ด้านบนจะลงมาจากขอบบน ล่างซ้ายและขวาจะเลื่อนเข้าจากด้านนั้น อันสั้นซ้อนห่างจากขอบ ใหม่สุดใกล้ขอบสุด อันยาวแสดงเดี่ยว ในแอปจะแสดงที่กลางด้านบนเสมอ รวมเป็นอันเดียว
+Whether a game keeps the screen in landscape (either side, or one fixed side), or turns with the phone.	เกมคงจอแนวนอน (ด้านใดด้านหนึ่ง หรือด้านที่ล็อก) หรือหมุนตามโทรศัพท์
+While a companion shows, its screen follows the brightness of the main screen. Off leaves each screen's brightness to Android, so the second screen keeps its own. From the next game start.	ขณะจอคู่หูแสดง ความสว่างของจอนั้นตามจอหลัก ปิดจะให้ความสว่างของแต่ละจอเป็นของ Android จอที่สองจึงคงของตัวเอง ตั้งแต่เริ่มเกมครั้งถัดไป
+While you play on this device, a TV or monitor connected by cable or wireless shows the game's companion. With Play on the TV the game goes to the TV, and its companion stays on this device.	ขณะคุณเล่นบนเครื่องนี้ ทีวีหรือจอมอนิเตอร์ที่ต่อด้วยสายหรือไร้สายจะแสดงจอคู่หูของเกม เมื่อใช้ เล่นบนทีวี เกมไปที่ทีวี และจอคู่หูอยู่บนเครื่องนี้
+Your console's firmware, from a folder or a .zip. The app takes its fonts and Mii parts from it. Use the same version as your keys.	เฟิร์มแวร์ของคอนโซลคุณ จากโฟลเดอร์หรือ .zip แอปเอาฟอนต์และชิ้นส่วน Mii จากมัน ใช้เวอร์ชันเดียวกับคีย์
+Your console's prod.keys. The app needs them to read inside NSP and XCI files and to build a game. They stay inside the app.	prod.keys ของคอนโซลคุณ แอปต้องใช้อ่านข้างในไฟล์ NSP และ XCI และบิลด์เกม เก็บอยู่ในแอป
+Missing	ขาดหาย
+Nothing matches. Try another word, or a word of what the setting does.	ไม่พบสิ่งที่ตรง ลองคำอื่น หรือคำที่บอกว่าการตั้งค่าทำอะไร
+Search every setting	ค้นหาการตั้งค่าทั้งหมด
+Search settings	ค้นหาการตั้งค่า
+Advanced, tester settings, adb and Developer view	ขั้นสูง การตั้งค่าผู้ทดสอบ adb และมุมมองนักพัฒนา
+Automatic	อัตโนมัติ
+Both screens, the companion, a TV, rotation, keeping the screen on	ทั้งสองจอ จอคู่หู ทีวี การหมุน การเปิดจอค้างไว้
+Buttons, touch and controller	ปุ่ม สัมผัส และคอนโทรลเลอร์
+GPU driver, picture and speed	ไดรเวอร์ GPU ภาพ และความเร็ว
+Buttons, touch controls and the controller	ปุ่ม ปุ่มสัมผัส และคอนโทรลเลอร์
+Driver, picture and speed	ไดรเวอร์ ภาพ และความเร็ว
+Folders, builds and space	โฟลเดอร์ บิลด์ และพื้นที่
+Game defaults	ค่าเริ่มต้นของเกม
+Game, update and DLC folders, builds, space and play time	โฟลเดอร์เกม อัปเดตและ DLC บิลด์ พื้นที่ และเวลาเล่น
+Home view, theme, haptics, motion, sounds, pop-ups, the in-game panel, updates, Smooth Experience and other apps' sound	มุมมองหน้าหลัก ธีม การสั่นตอบสนอง การเคลื่อนไหว เสียง ป๊อปอัป แผงในเกม การอัปเดต ประสบการณ์ลื่นไหล และเสียงของแอปอื่น
+Keys, firmware and the clock	คีย์ เฟิร์มแวร์ และนาฬิกา
+Keys, firmware, language and the clock	คีย์ เฟิร์มแวร์ ภาษา และนาฬิกา
+Look, feel and updates	หน้าตา สัมผัส และการอัปเดต
+Needs	ต้องใช้
+Reverse	กลับด้าน
+The app, credits and licenses	แอป เครดิต และใบอนุญาต
+The app, its games, credits, licenses and circuits lit	แอป เกมในแอป เครดิต ใบอนุญาต และวงจรที่สว่าง
+The companion beside the game, a TV, rotation, keeping the screen on	จอคู่หูข้างเกม ทีวี การหมุน การเปิดจอค้างไว้
+The game's cover	ภาพปกของเกม
+Users, Miis and amiibo	ผู้ใช้ Mii และ amiibo
+Add another update and DLC folder	เพิ่มโฟลเดอร์อัปเดตและ DLC อีกอัน
+Add every folder you keep games in: the phone, an SD card, both. Open a folder's chip to remove it; its files stay.	เพิ่มทุกโฟลเดอร์ที่คุณเก็บเกม: โทรศัพท์ SD card หรือทั้งคู่ เปิดชิปของโฟลเดอร์เพื่อลบ ไฟล์ยังอยู่
+Add your firmware	เพิ่มเฟิร์มแวร์ของคุณ
+Add your keys	เพิ่มคีย์ของคุณ
+Add your keys first: the firmware is read with them	เพิ่มคีย์ของคุณก่อน: เฟิร์มแวร์อ่านด้วยคีย์
+All set	เรียบร้อย
+Allow access	อนุญาตการเข้าถึง
+Allow file access first	อนุญาตเข้าถึงไฟล์ก่อน
+Allow file access: the firmware is read then	อนุญาตเข้าถึงไฟล์: จะอ่านเฟิร์มแวร์ตอนนั้น
+Allowed	อนุญาตแล้ว
+An NSP or XCI file is locked with your console's keys. The app reads it with them on this device and never sends them anywhere.	ไฟล์ NSP หรือ XCI ถูกล็อกด้วยคีย์ของคอนโซลคุณ แอปอ่านด้วยคีย์นั้นบนเครื่องนี้และไม่ส่งไปที่ใด
+Android lets an app read folders outside its own only with this access. The app reads the folders you add, and nothing leaves this device.	Android ให้แอปอ่านโฟลเดอร์นอกของตัวเองได้ด้วยสิทธิ์นี้เท่านั้น แอปอ่านโฟลเดอร์ที่คุณเพิ่ม และไม่มีอะไรออกจากเครื่องนี้
+Android opens its page for this app: turn the switch on, then come back here.	Android เปิดหน้าของแอปนี้: เปิดสวิตช์ แล้วกลับมาที่นี่
+As it comes	ตามที่เป็น
+Building a game	กำลังบิลด์เกม
+Choose another file	เลือกไฟล์อื่น
+Choose prod.keys	เลือก prod.keys
+Copying	กำลังคัดลอก
+Every folder with NSP, NSZ, XCI, XCZ, .nup files or dump folders. Add each place you keep games.	ทุกโฟลเดอร์ที่มีไฟล์ NSP, NSZ, XCI, XCZ, .nup หรือโฟลเดอร์ดัมพ์ เพิ่มทุกที่ที่คุณเก็บเกม
+File access	การเข้าถึงไฟล์
+File access allowed	อนุญาตเข้าถึงไฟล์แล้ว
+Firmware later: needed before your first build	เฟิร์มแวร์ไว้ภายหลัง: ต้องใช้ก่อนบิลด์ครั้งแรก
+Firmware not added	ไม่ได้เพิ่มเฟิร์มแวร์
+Four steps, about a minute. Everything can be changed later in Settings.	สี่ขั้นตอน ประมาณหนึ่งนาที ทุกอย่างเปลี่ยนภายหลังได้ในการตั้งค่า
+Game folders	โฟลเดอร์เกม
+Games found	เกมที่พบ
+Games take their fonts from it, Miis their parts. The same version as your keys.	เกมเอาฟอนต์จากมัน Mii เอาชิ้นส่วน เวอร์ชันเดียวกับคีย์
+Games take their fonts from your console's firmware, and Miis their parts. Without the fonts some games stop at their start.	เกมเอาฟอนต์จากเฟิร์มแวร์ของคอนโซลคุณ และ Mii เอาชิ้นส่วน ถ้าไม่มีฟอนต์บางเกมจะหยุดตอนเริ่ม
+Go to keys	ไปยังคีย์
+Keys later: needed before your first build	คีย์ไว้ภายหลัง: ต้องใช้ก่อนบิลด์ครั้งแรก
+Keys, firmware and folders stay on this device.	คีย์ เฟิร์มแวร์ และโฟลเดอร์ อยู่บนเครื่องนี้
+Looking for your games	กำลังหาเกมของคุณ
+Needed for	ต้องใช้สำหรับ
+Not a prod.keys. Nothing was changed.	ไม่ใช่ prod.keys ไม่มีอะไรเปลี่ยน
+Not added yet	ยังไม่ได้เพิ่ม
+Not allowed yet	ยังไม่ได้อนุญาต
+Not read. Pick your own console's firmware, the same version as your keys	อ่านไม่ได้ เลือกเฟิร์มแวร์ของคอนโซลคุณเอง เวอร์ชันเดียวกับคีย์
+Pick your firmware folder	เลือกโฟลเดอร์เฟิร์มแวร์ของคุณ
+Reading	กำลังอ่าน
+Reading your games	กำลังอ่านเกมของคุณ
+Setting up 3decker-NX	กำลังตั้งค่า 3decker-NX
+The app reads your games and your firmware where you keep them, on this device or an SD card. Android asks for this once.	แอปอ่านเกมและเฟิร์มแวร์ของคุณจากที่ที่คุณเก็บไว้ บนเครื่องนี้หรือ SD card Android ขอครั้งเดียว
+The prod.keys of your own console. The app opens NSP and XCI files with them; they never leave this device.	prod.keys ของคอนโซลคุณเอง แอปใช้เปิดไฟล์ NSP และ XCI ไม่ออกจากเครื่องนี้
+Update and DLC folders	โฟลเดอร์อัปเดตและ DLC
+Updates and DLC in a folder of their own? Add it too	อัปเดตและ DLC อยู่ในโฟลเดอร์ของตัวเองหรือเปล่า เพิ่มด้วย
+Use the Games folder	ใช้โฟลเดอร์ Games
+Welcome	ยินดีต้อนรับ
+Where are your games?	เกมของคุณอยู่ที่ไหน
+Your games are set up	ตั้งค่าเกมของคุณแล้ว
+Your games show on Home now. Anything here can be changed later in Settings.	เกมของคุณแสดงบนหน้าหลักแล้ว ทุกอย่างที่นี่เปลี่ยนภายหลังได้ในการตั้งค่า
+Your own Switch games, built for this device. Four short steps: file access, your keys, your firmware, your games.	เกม Switch ของคุณเอง บิลด์สำหรับเครื่องนี้ สี่ขั้นตอนสั้นๆ: สิทธิ์ไฟล์ คีย์ เฟิร์มแวร์ เกม
+Ask me when I build	ถามฉันตอนบิลด์
+Downloads run on Wi-Fi only. You can change it in Settings › App › Build kits.	การดาวน์โหลดใช้ Wi-Fi เท่านั้น เปลี่ยนได้ใน การตั้งค่า › แอป › ชุดบิลด์
+Your built game plays	เกมที่บิลด์แล้วยังเล่นได้
+Your games stay as they are	เกมของคุณยังเหมือนเดิม
+The game stopped	เกมหยุดแล้ว
+The game stopped while starting	เกมหยุดขณะเริ่ม
+Black after 30 min	ดำหลัง 30 นาที
+Black background	พื้นหลังสีดำ
+Dim after 10 min	หรี่หลัง 10 นาที
+Dim fixed labels	หรี่ป้ายคงที่
+Graph	กราฟ
+Header pills	แคปซูลส่วนหัว
+On pace	ตามจังหวะ
+Pixel shifter	ตัวเลื่อนพิกเซล
+This run	รอบนี้
+Brightness	ความสว่าง
+Charge or watts, and time left.	ประจุหรือวัตต์ และเวลาที่เหลือ
+Chip temperature; ▲ is this run's highest.	อุณหภูมิชิป ▲ คือสูงสุดของรอบนี้
+Continue the game	เล่นเกมต่อ
+Cool	เย็น
+Frame-time graph. Tap to switch between Live and Last 30 s.	กราฟเวลาเฟรม แตะเพื่อสลับระหว่าง สด กับ 30 วินาทีล่าสุด
+Frames each second. The pill sets the cap.	เฟรมต่อวินาที แคปซูลตั้งเพดาน
+Frames each second. The pill under it sets the frame rate cap.	เฟรมต่อวินาที แคปซูลใต้ตั้งเพดานเฟรมเรต
+Frames on time. 90 % or more feels smooth.	เฟรมที่มาตรงเวลา 90 % ขึ้นไปรู้สึกลื่น
+Game RAM %.1f GB, at most %.1f GB this run; the phone %.1f of %.1f GB in use	แรมของเกม %.1f GB สูงสุด %.1f GB ในรอบนี้ โทรศัพท์ใช้อยู่ %.1f จาก %.1f GB
+Game memory, and the phone's in use.	หน่วยความจำของเกม และที่โทรศัพท์ใช้อยู่
+Graphics chip load, clock and VRAM.	ภาระชิปกราฟิก ความเร็วนาฬิกา และ VRAM
+Guide	คู่มือ
+How busy the graphics chip is, its clock, and the video memory the game uses (VRAM).	ชิปกราฟิกยุ่งแค่ไหน ความเร็วนาฬิกา และหน่วยความจำวิดีโอที่เกมใช้ (VRAM)
+How long one frame takes. 16.7 ms is 60 FPS; lower is faster.	เฟรมหนึ่งใช้เวลาเท่าไร 16.7 ms คือ 60 FPS ยิ่งต่ำยิ่งเร็ว
+How long this game has been running.	เกมนี้ทำงานมานานเท่าไร
+How long this game has run.	เกมนี้ทำงานมาเท่าไร
+Live	สด
+Main cores' clock. Cap: what the system allows.	ความเร็วนาฬิกาคอร์หลัก เพดาน: ที่ระบบยอมให้
+Screen	จอ
+Slowest 1 % of frames. Close to FPS: no stutter.	เฟรมช้าสุด 1 % ใกล้ FPS: ไม่กระตุก
+Stats settings	ตั้งค่าสถิติ
+The battery's charge, or the power drawn in watts, and the time left.	ประจุแบตเตอรี่ หรือกำลังไฟที่ใช้เป็นวัตต์ และเวลาที่เหลือ
+The chip's temperature. The ▲ number is the highest this run.	อุณหภูมิของชิป ตัวเลข ▲ คือสูงสุดของรอบนี้
+The frame rate of the slowest 1 % of frames. Close to the FPS means no stutter.	เฟรมเรตของเฟรมช้าสุด 1 % ใกล้ FPS หมายถึงไม่กระตุก
+The main cores' clock now and at most. CPU cap: how far the system lets them run.	ความเร็วนาฬิกาคอร์หลักตอนนี้และสูงสุด เพดาน CPU: ระบบยอมให้วิ่งได้แค่ไหน
+The memory the game uses, and the phone's memory in use of all of it.	หน่วยความจำที่เกมใช้ และที่โทรศัพท์ใช้จากทั้งหมด
+The share of the latest frames that came on time. 90 % or more feels smooth.	สัดส่วนของเฟรมล่าสุดที่มาตรงเวลา 90 % ขึ้นไปรู้สึกลื่น
+This game's Resolution sets the mode (the game's page › Graphics).	ความละเอียดของเกมนี้เป็นตัวตั้งโหมด (หน้าเกม › กราฟิก)
+Throttling	กำลังลดความเร็ว
+Time per frame. 16.7 ms is 60 FPS.	เวลาต่อเฟรม 16.7 ms คือ 60 FPS
+Tip: hold any number to see what it means. Kept for every game; a touch wakes a dimmed screen.	เคล็ดลับ: กดค้างที่ตัวเลขใดก็ได้เพื่อดูความหมาย เก็บไว้สำหรับทุกเกม การแตะปลุกจอที่หรี่
+Waiting for frames	กำลังรอเฟรม
+Warm	อุ่น
+Accent	สีเน้น
+At least as dark as the quiet text needs. The slider only goes darker.	มืดอย่างน้อยเท่าที่ตัวอักษรจางต้องการ แถบเลื่อนปรับได้แค่เข้มขึ้น
+At least as light as the quiet text needs. The slider only goes lighter.	สว่างอย่างน้อยเท่าที่ตัวอักษรจางต้องการ แถบเลื่อนปรับได้แค่สว่างขึ้น
+Background	พื้นหลัง
+Charcoal	ถ่านเข้ม
+Choose a picture	เลือกรูปภาพ
+Choose another picture	เลือกรูปอื่น
+Controller focus	โฟกัสของคอนโทรลเลอร์
+Corners	มุม
+Custom could not be written there.	เขียน กำหนดเอง ลงที่นั่นไม่ได้
+Custom is in the file now.	กำหนดเอง อยู่ในไฟล์แล้ว
+Dim	หรี่
+Dim the background	หรี่พื้นหลัง
+Export Custom to a file	ส่งออก กำหนดเอง เป็นไฟล์
+Forest	ป่า
+From your picture	จากรูปของคุณ
+Frosted	กระจกฝ้า
+Frosted and glass panels also round the buttons and move with a soft spring. Glass shows your background through them; the Theme page's Glass switch gives it to Custom too.	แผงกระจกฝ้าและแก้วยังทำให้ปุ่มกลมและเคลื่อนแบบสปริงนุ่ม แก้ว ให้พื้นหลังของคุณทะลุผ่าน สวิตช์แก้วในหน้าธีมให้ กำหนดเอง ด้วย
+Glass	แก้ว
+Gliding ring	วงแหวนเลื่อน
+Ground	พื้น
+Import a theme from a file	นำเข้าธีมจากไฟล์
