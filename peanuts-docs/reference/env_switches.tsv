@@ -137,6 +137,7 @@ DM_GUEST_VULKAN	switch	Android launcher only: selected title ID after verificati
 DM_HITCH_DUMP	diagnostic	`=<ms>[:<s>]`: when no frame has been presented for that long (from s seconds on), logs every guest thread once per stall: wait, last SVC, pc, lr, frames and registers
 DM_HLECOUNT	diagnostic	`=<file>` (`%d` = process ID) writes at exit a TSV of how many times the guest called each HLE function, zero counts included
 DM_HLECOUNT_AT	diagnostic	`=<s>[,<s>…]` with `DM_HLECOUNT`: also writes the counts at those seconds from process start, as `<file>.<s>`; the difference of two shows what the guest calls in between (Android, where the game process is killed, never reaches the exit)
+DM_HOSTSEG_ROOMY_MB	test	`=<MB>` lent command memory from which a list's segments start small again (default 64); for tests of nvn_hostseg_lend
 DM_IMPORTS	diagnostic	When set, logs each import the loader binds to a host function and each forced takeover
 DM_IN_PROCESS	switch	`1` set by `scripts/pack_android.py` `run_in_process` for a tool it runs inside the app's process (no exec there): `patch_nso.py` then asks to be run again with `DM_PATCH_FRONT` by ending with `sys.exit({'rerun_env': ...})` instead of `os.execve` [PEANUTS]
 DM_JIT_LOG	diagnostic	`1` (restart) logs every request to the JIT service (hle_jit.c); by default only the first 16 and then each power of two

@@ -1854,6 +1854,10 @@
    "console": "Switch 1",
    "name": "L.A. Noire"
   },
+  "010083A016192000": {
+   "console": "Switch 1",
+   "name": "Danganronpa V3: Killing Harmony Anniversary Edition"
+  },
   "010084E010E18000": {
    "console": "Switch 1",
    "name": "NAMCO MUSEUM ARCHIVES Vol 1"
@@ -2766,6 +2770,10 @@
    "console": "Switch 1",
    "name": "Live A Live"
   },
+  "0100D010190A8000": {
+   "console": "Switch 1",
+   "name": "NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (Asian release)"
+  },
   "0100D0B01C4F4002": {
    "console": "Switch 1",
    "name": "METAL GEAR SOLID 4: Guns of the Patriots"
@@ -2977,6 +2985,10 @@
   "0100E09009600000": {
    "console": "Switch 1",
    "name": "ibb & obb"
+  },
+  "0100E0D01F224000": {
+   "console": "Switch 1",
+   "name": "Tales of Berseria Remastered (Japanese release)"
   },
   "0100E12013C1A000": {
    "console": "Switch 1",
@@ -3225,6 +3237,10 @@
   "0100F9F00C696000": {
    "console": "Switch 1",
    "name": "Crash Team Racing Nitro-Fueled"
+  },
+  "0100FA10190A0000": {
+   "console": "Switch 1",
+   "name": "NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (Japanese release)"
   },
   "0100FA501AF90000": {
    "console": "Switch 1",
@@ -3493,6 +3509,24 @@
  },
  "entries": [
   {
+   "id": "1.9.2-version-01005a20190a6000",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [
+    "01005A20190A6000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la actualización 1.7.1. Si ya lo tenías listo con la versión anterior, sigue igual y no hay que prepararlo otra vez. En esta versión va a la velocidad propia del juego; los ajustes de fps siguen siendo solo para la versión anterior. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a atualização 1.7.1. Se você já o tinha pronto com a versão anterior, continua igual e não precisa preparar de novo. Nesta versão ele roda na velocidade própria do jogo; os ajustes de fps continuam só para a versão anterior. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes update 1.7.1 too. If you already had it ready with the previous version, it stays as it is, with nothing to prepare again. On this version it runs at the game's own frame rate; the fps settings are still only for the previous version. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
    "id": "1.9.2-s2-boton-apretado",
    "version": "1.9.2",
    "date": "-",
@@ -3555,6 +3589,90 @@
    "area": "app"
   },
   {
+   "id": "1.9.2-perfil-tales-of-berseria-remastered-0100e0d01f224000",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [
+    "0100E0D01F224000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 1.0.5. Todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 1.0.5. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 1.0.5. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    1784
+   ]
+  },
+  {
+   "id": "1.9.2-perfil-naruto-x-boruto-ultimate-ninja-storm-connections-asian-release-0100d010190a8000",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [
+    "0100D010190A8000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 1.70 o 1.7.1. Todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 1.70 ou 1.7.1. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 1.70 or 1.7.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    1334
+   ]
+  },
+  {
+   "id": "1.9.2-perfil-naruto-x-boruto-ultimate-ninja-storm-connections-0100fa10190a0000",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [
+    "0100FA10190A0000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 1.70 o 1.7.1. Todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 1.70 ou 1.7.1. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 1.70 or 1.7.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    803
+   ]
+  },
+  {
+   "id": "1.9.2-perfil-danganronpa-v3-killing-harmony-anniversary-edition-010083a016192000",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [
+    "010083A016192000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, con la actualización 1.0.2. Todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, com a atualização 1.0.2. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    2620
+   ]
+  },
+  {
    "id": "1.9.2-mark-moment",
    "version": "1.9.2",
    "date": "-",
@@ -3602,6 +3720,45 @@
     "es": "La página de cada juego muestra qué driver y ajustes usan otros jugadores con un teléfono como el tuyo, y un botón para jugar como ellos (y otro para volver atrás). También sale antes de enviar un reporte.",
     "pt": "A página de cada jogo mostra qual driver e ajustes outros jogadores com um celular como o seu usam, e um botão para jogar como eles (e outro para voltar). Também aparece antes de enviar um relato.",
     "en": "Each game page shows which driver and settings other players with a phone like yours use, with a button to play like them (and one to go back). It also shows before you send a report."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.9.2-estados-mas-juegos",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [
+    "0100ECD018EBE000",
+    "01005FF002E2A000",
+    "01009B90006DC000",
+    "0100FF500E34A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los estados guardados ahora se pueden intentar en este juego: antes la app los rechazaba. Son experimentales y se encienden en los ajustes del juego. Aún no lo hemos probado en un teléfono: sigue guardando también dentro del juego y cuéntanos cómo te va.",
+    "pt": "Agora dá para tentar os estados salvos neste jogo: antes o app os recusava. São experimentais e são ativados nos ajustes do jogo. Ainda não testamos em um celular: continue salvando também dentro do jogo e conte para nós como foi.",
+    "en": "Save states can now be tried in this game: the app refused them before. They are experimental and are turned on in the game's settings. We have not tried it on a phone yet: keep saving inside the game too, and tell us how it goes."
+   },
+   "area": "juego"
+  },
+  {
+   "id": "1.9.2-estados-aviso-antes",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La página de cada juego y su ajuste de estados guardados dicen antes de empezar si el juego no puede usarlos y por qué. Si un intento falló por algo propio del juego, la app lo recuerda y lo muestra. Los juegos de Switch 2 y la versión Mali todavía no los tienen, y ahora también se dice.",
+    "pt": "A página de cada jogo e o ajuste de estados salvos dizem antes de começar se o jogo não pode usá-los e por quê. Se uma tentativa falhou por algo do próprio jogo, o app lembra e mostra. Os jogos de Switch 2 e a versão Mali ainda não os têm, e agora isso também é dito.",
+    "en": "Each game's page and its Save states setting say before you start whether the game cannot use them, and why. If a try failed because of the game itself, the app remembers it and shows it. Switch 2 games and the Mali version have none yet, and that is now said too."
    },
    "area": "app"
   },
