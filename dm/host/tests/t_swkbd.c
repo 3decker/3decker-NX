@@ -42,6 +42,7 @@ static uint32_t tc_check(void *dialog, uint64_t *len, void *text) {
     memcpy(dialog, "No", 3); *len = 2;   // the dialog text in the argument's encoding: UTF-8 here (isUseUtf8 = 1, as these cases set it)
     return 1;
 }
+static uint32_t tc_size(void *dialog, uint64_t *len, void *text) { (void)dialog; (void)len; memcpy(&g_tc_size, (uint8_t *)text + 8, 8); g_tc_calls++; return 0; }   // 3DECKER-NX: the size alone
 static int cancel_second(const char *t, const char *s, const char *g, const char *i, int m, char *o, int c) {   // types the reply, then cancels the box that comes back
     int r = stub(t, s, g, i, m, o, c); return g_called > 1 ? 0 : r;
 }
@@ -161,7 +162,7 @@ int main(void) {
     CHECK(r == 0 && bytes_eq(w11, sizeof w11), "Result %#x or bytes differ", r);
     CHECK(g_called == 2 && g_tc_calls == 2, "%d input boxes, %d callback calls (expected 2 and 2)", g_called, g_tc_calls);
     CHECK(!strcmp(g_sub, "No") && !strcmp(g_init, "Bad"), "second box: sub '%s' initial '%s'", g_sub, g_init);
-    CHECK(!strcmp(g_tc_text, "Good") && g_tc_size == 0x7d4, "callback saw '%s' with size %#llx", g_tc_text, (unsigned long long)g_tc_size);
+    CHECK(!strcmp(g_tc_text, "Good") && g_tc_size == 5, "callback saw '%s' with size %#llx", g_tc_text, (unsigned long long)g_tc_size);
     CHECK(str.n == sizeof sbuf, "String +8 not restored after the callback: %llu", (unsigned long long)str.n);
 
     printf("12 the overload with user data is called with it, before the plain one\n");
@@ -178,6 +179,22 @@ int main(void) {
     mkarg(1, 16, hero, 0); g_ret = 1; g_reply = "Bad"; { void *f = (void *)tc_check; memcpy(arg + 0x3d8, &f, 8); arg[0x3d0] = 1; }
     r = swkbd_show(&str, arg, cancel_second);
     CHECK(r == 0x29F && g_called == 2, "cancel on the second box: Result %#x, %d boxes", r, g_called);
+
+    printf("13b the size the callback gets is the text's with its terminating 0, and +8 is the capacity again after it\n");   // 3DECKER-NX (report #3496)
+    {   static const struct { int utf8, maxlen; uint64_t cap; const char *text; uint64_t size; } c[] = {
+            {1, 10, 0x7d4, "a", 2}, {1, 10, 0x7d4, "", 1}, {1, 10, 0x7d4, "A\xE5\x90\x8D", 5}, {1, 3, 0x7d4, "ABCDE", 4}, {1, 10, 4, "ABCDE", 4}, {1, 10, 1, "ABC", 1},
+            {0, 10, 0x7d4, "a", 4}, {0, 10, 0x7d4, "", 2}, {0, 10, 0x7d4, "A\xE5\x90\x8D", 6}, {0, 3, 0x7d4, "ABCDE", 8}, {0, 10, 6, "ABCDE", 6}, {0, 10, 7, "ABCDE", 6}, {0, 10, 2, "ABC", 2}, {0, 10, 1, "ABC", 0}};
+        for (size_t i = 0; i < sizeof c / sizeof *c; i++) {
+            mkarg(c[i].utf8, c[i].maxlen, hero, 0); g_ret = 1; g_reply = c[i].text; str.n = c[i].cap; g_tc_size = 99;
+            void *f = (void *)tc_size; memcpy(arg + 0x3d8, &f, 8); arg[0x3d0] = 1;
+            r = swkbd_show(&str, arg, stub);
+            CHECK(r == 0 && g_tc_calls == 1 && g_tc_size == c[i].size, "row %zu: size %llu expected %llu", i, (unsigned long long)g_tc_size, (unsigned long long)c[i].size);
+            CHECK(str.n == c[i].cap, "row %zu: +8 is %llu after the callback", i, (unsigned long long)str.n);
+            int zero = 1; for (size_t k = c[i].size; k < c[i].cap; k++) zero &= !sbuf[k];
+            CHECK(zero && (c[i].cap == sizeof sbuf || sbuf[c[i].cap] == 0xAA), "row %zu: the buffer after the text is not 0, or was written past its end", i);
+        }
+        str.n = sizeof sbuf;
+    }
 
     printf("14 an SDK without the setters keeps the first layout and no text check\n");
     swkbd_layout_read(NULL, NULL, NULL);

@@ -4399,6 +4399,29 @@
    ]
   },
   {
+   "id": "2.0.2-raidou-teclado-nombre",
+   "version": "2.0.2",
+   "date": "-",
+   "games": [
+    "01002D601ADBA000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El juego ya no debería rechazar cualquier nombre que escribas al empezar. La app le daba mal la longitud del texto y el teclado volvía a salir una y otra vez. Falta probarlo en un teléfono.",
+    "pt": "O jogo não deve mais recusar qualquer nome que você escreva no começo. O app informava errado o tamanho do texto e o teclado voltava a aparecer sem parar. Falta testar em um telefone.",
+    "en": "The game should no longer refuse every name you type at the start. The app gave it the wrong length of the text and the keyboard kept coming back. Not tested on a phone yet."
+   },
+   "reports": [
+    3496,
+    3157,
+    2258
+   ]
+  },
+  {
    "id": "2.0.2-pedir-juego-actualizacion",
    "version": "2.0.2",
    "date": "-",

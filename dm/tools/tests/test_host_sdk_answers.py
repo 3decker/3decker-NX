@@ -103,6 +103,30 @@ static int setenv(const char *k, const char *v, int over) { (void)k; (void)v; (v
 #endif
 static void guest_clock_freeze_for(int reason, int on) { (void)reason; (void)on; }
 '''
+# For t_swkbd.c, which has its own guest_sym, dm_sdk_major and guest clock, and sets DM_KBD as it goes
+SWKBD_HLE = r'''
+#pragma once
+#include <pthread.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+typedef uint32_t Result;
+#define RES_OK 0u
+#define LOG(...) ((void)0)
+#define DM_APPLET(x) ((void)0)
+#define HLE_FORCE(mangled, why, ret, cname, ...) static ret cname(__VA_ARGS__); static ret cname(__VA_ARGS__)
+#define HLE_FORCE_BIG HLE_FORCE
+void *guest_sym(const char *n);
+int dm_sdk_major(void);
+void guest_clock_freeze_for(int reason, int on);
+void dm_applet_enter(const char *name);
+void dm_applet_leave(void);
+#ifdef _WIN32
+static inline int setenv(const char *k, const char *v, int over) { (void)over; return _putenv_s(k, v); }
+static inline int unsetenv(const char *k) { return _putenv_s(k, ""); }
+#endif
+'''
 KEYBOARD = r'''
 #include "hle_swkbd.c"
 static char box_start[64], seen[8][64]; static int boxes, n_seen, n_enter, utf8_seen;
@@ -195,6 +219,18 @@ class SdkAnswers(unittest.TestCase):
             exe = self.build(d, KEYBOARD)
             self.run_ok(exe)
             self.run_ok(exe, 'echo', DM_SWKBD_INLINE_ECHO='1')
+
+    def test_keyboard_text_check(self):   # 3DECKER-NX: the host's own unit test, on the PC (the size a game's text check gets: report #3496)
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            (d / 'tests').mkdir()
+            for f in ('hle_swkbd.c', 'front.h', 'hle_note.h'): shutil.copy(HOST / f, d)
+            shutil.copy(HOST / 'tests' / 't_swkbd.c', d / 'tests')
+            (d / 'hle.h').write_text(SWKBD_HLE, encoding='utf-8')
+            r = subprocess.run([CC, '-std=gnu11', '-D_GNU_SOURCE', '-DDM_TEST_HOOKS', '-O1', '-w', '-pthread', '-o', str(d / 't.exe'), str(d / 'tests' / 't_swkbd.c'), str(d / 'hle_swkbd.c')],
+                               capture_output=True, text=True, encoding='utf-8')
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.run_ok(str(d / 't.exe'))
 
     def test_friends_queue(self):
         s = (HOST / 'hle_friends.c').read_text(encoding='utf-8')
