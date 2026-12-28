@@ -14,35 +14,39 @@ import dev.peanuts.Screens;
  * own processes only. Their classes are looked up by name, as in EmuMenus: a missing one only means the emulator does as it did.
  * <p>
  * 3DS: Azahar shows its touch screen there by itself. It picks the display by its name, which two built-in screens may share, so it is told which one; and the main
- * screen's layout follows N3dsLayout.
+ * screen's layout follows N3dsLayout. Wii U: WiiUPad.
  */
 final class EmuScreens {
     private EmuScreens() {}
 
     private static final String TAG = "EmuScreens";
     private static final String AZAHAR = "org.citra.citra_emu.activities.EmulationActivity", MODEL = "org.citra.citra_emu.features.settings.model.";
+    private static final String CEMU = "info.cemu.cemu.emulation.EmulationActivity";
 
     static void install(Application app) {
         String p = Application.getProcessName();
-        if (p == null || !p.endsWith(":n3ds")) return;
+        if (p == null || !(p.endsWith(":n3ds") || p.endsWith(":wiiu_emu"))) return;
+        java.util.WeakHashMap<Activity, WiiUPad> pads = new java.util.WeakHashMap<>();
         app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
             /** After Azahar's onCreate: its settings are read and its second display is made, the game is not started yet */
             @Override public void onActivityPostCreated(Activity a, Bundle b) {
                 if (!AZAHAR.equals(a.getClass().getName()) || a.isFinishing()) return;
                 try { n3ds(a); } catch (ReflectiveOperationException | RuntimeException | LinkageError e) { Log.w(TAG, "3DS second screen: " + e + (e.getCause() == null ? "" : ", " + e.getCause())); }
             }
-            @Override public void onActivityCreated(Activity a, Bundle b) {}
-            @Override public void onActivityStarted(Activity a) {}
+            @Override public void onActivityCreated(Activity a, Bundle b) {
+                if (CEMU.equals(a.getClass().getName()) && dev.peanuts.PeanutsPrefs.wiiuPad(a) && second(a) != null) pads.put(a, new WiiUPad(a));
+            }
+            @Override public void onActivityStarted(Activity a) { WiiUPad p = pads.get(a); if (p != null) p.start(); }
             @Override public void onActivityResumed(Activity a) {}
             @Override public void onActivityPaused(Activity a) {}
-            @Override public void onActivityStopped(Activity a) {}
+            @Override public void onActivityStopped(Activity a) { WiiUPad p = pads.get(a); if (p != null) p.stop(); }
             @Override public void onActivitySaveInstanceState(Activity a, Bundle b) {}
-            @Override public void onActivityDestroyed(Activity a) {}
+            @Override public void onActivityDestroyed(Activity a) { pads.remove(a); }
         });
     }
 
     /** The device's second screen for a game on the main one; null: none, or a TV is connected too (the emulator chooses, as before) */
-    private static Display second(Activity a) {
+    static Display second(Activity a) {
         Display own = Compat.display(a);
         if (own == null || own.getDisplayId() != Display.DEFAULT_DISPLAY || Screens.tvConnected(a)) return null;
         return Screens.second(a);

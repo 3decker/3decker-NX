@@ -23,6 +23,7 @@ Swap screens after the second screen went away in sleep (Companion.java screenBa
 The companion on a display that takes one window at a time (ScreenTurn.java, Companion.java, GameScreen.java, their tests) from peanuts-native #3684 (thehobbit85; merged there in #3718), GPL-3.0-or-later
 A 60 Hz match for a game whose second screen draws a live page (RunningDisplayPolicy.java matchesPage, RunningDisplayMode.java, Companion.java livePageHz, their test) after peanuts-native's open pull request #3659 (Filip722), GPL-3.0-or-later
 The lower screen of Switch 2 games on handhelds other than the AYN Thor (s2 ThorLowerScreen.java, S2Hooks.java, their test) after asterwake #76 (ranger-blue), GPL-3.0
+The Wii U GamePad on the second screen (WiiUPad.java): the idea of WatermelonU (SapphireRhodonite), MPL-2.0, no code of it
 The second screen's rest for OLED panels (IdleGuard.java, GuardCover.java, their test): the idea of peanuts-native's open pull request #3339 (GeigeeTech), GPL-3.0-or-later
 Unreal shader archives no longer held twice while a game is prepared (dm/gfx/tools/shader_split.py LastShaders, ue_archive, ue_shaders; dm/tools/tests/test_split_ue_memory.py) from peanuts-native #4025 (thehobbit85, davdxpx), GPL-3.0
 The import of games whose compression table has L2 nodes (dm/peanuts/import/nx_nca.c comp_load) from peanuts-native #4026 (91627afe2), GPL-3.0

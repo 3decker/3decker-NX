@@ -82,7 +82,7 @@ class Windows(unittest.TestCase):
                 if not re.search(r'(add|clear)Flags\(.*FLAG_NOT_FOCUSABLE', line) or 'FLAG_NOT_TOUCHABLE' in line: continue   # (a toast is above it anyway)
                 self.assertIn('FLAG_ALT_FOCUSABLE_IM', line, f.name)
                 found += 1
-        self.assertEqual(found, 8, 'the six windows on a second screen; the page over the game and FieldKeyboard, which take both off')
+        self.assertEqual(found, 9, 'the seven windows (EmuScreens.window: Wii U and DS) on a second screen; the page over the game and FieldKeyboard, which take both off')
 
     def test_back_never_finishes_it(self):
         self.assertIn('case ScreenKeys.BACK: Companion.gameBack(); return true;', self.screen)

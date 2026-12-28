@@ -40,6 +40,10 @@
 # EmuMenus.Azahar: NavigationView.getMenu by name (Material is a dependency of the emulator AARs only)
 -keepclassmembers class com.google.android.material.navigation.NavigationView { public android.view.Menu getMenu(); }
 
+# WiiUPad: Cemu's view model found in its activity's store, and the values of its state flows, by name
+-keep class androidx.lifecycle.ViewModelStore { *; }
+-keepclassmembers class * implements kotlinx.coroutines.flow.StateFlow { public java.lang.Object getValue(); }
+
 # Generic Android rules (the app's own classes are kept above; these cover the libraries)
 -keepclasseswithmembernames,includedescriptorclasses class * { native <methods>; }
 -keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }

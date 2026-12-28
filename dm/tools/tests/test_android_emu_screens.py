@@ -17,7 +17,7 @@ class Wiring(unittest.TestCase):
         self.text = (JAVA / 'EmuScreens.java').read_text(encoding='utf-8')
 
     def test_only_the_devices_own_second_screen(self):
-        second = self.text[self.text.index('private static Display second('):]
+        second = self.text[self.text.index('static Display second('):]
         second = second[:second.index('\n    }')]
         self.assertIn('own.getDisplayId() != Display.DEFAULT_DISPLAY || Screens.tvConnected(a)) return null;', second)
         self.assertIn('return Screens.second(a);', second)
@@ -25,6 +25,14 @@ class Wiring(unittest.TestCase):
     def test_the_apps_own_settings_file_is_not_written_from_the_emulators_process(self):
         self.assertIn('getSharedPreferences("tdx_3ds_screens", 0)', self.text)
         self.assertNotIn('Prefs.of(', self.text)
+
+    def test_the_gamepads_window(self):
+        t = (JAVA / 'WiiUPad.java').read_text(encoding='utf-8')
+        self.assertIn('FLAG_NOT_FOCUSABLE', t)   # the controller stays with the game
+        self.assertIn('Display d = EmuScreens.second(a);', t)
+        self.assertIn('getBoolean("wiiu_pad_screen", false)', (JAVA.parents[1] / 'peanuts/PeanutsPrefs.java').read_text(encoding='utf-8'))   # off until players say it works
+        rules = (APP / 'proguard-rules.pro').read_text(encoding='utf-8')
+        self.assertIn('-keep class androidx.lifecycle.ViewModelStore { *; }', rules)   # looked up by name
 
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
