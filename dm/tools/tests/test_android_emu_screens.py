@@ -28,7 +28,9 @@ class Wiring(unittest.TestCase):
 
     def test_the_gamepads_window(self):
         t = (JAVA / 'WiiUPad.java').read_text(encoding='utf-8')
-        self.assertIn('FLAG_NOT_FOCUSABLE', t)   # the controller stays with the game
+        self.assertIn('EmuScreens.window(getWindow());', t)
+        self.assertIn('EmuScreens.window(getWindow());', (JAVA / 'NdsSecond.java').read_text(encoding='utf-8'))
+        self.assertIn('FLAG_NOT_FOCUSABLE', self.text)   # the controller stays with the game
         self.assertIn('Display d = EmuScreens.second(a);', t)
         self.assertIn('getBoolean("wiiu_pad_screen", false)', (JAVA.parents[1] / 'peanuts/PeanutsPrefs.java').read_text(encoding='utf-8'))   # off until players say it works
         rules = (APP / 'proguard-rules.pro').read_text(encoding='utf-8')
@@ -46,6 +48,9 @@ class Rules(unittest.TestCase):
 
     def test_3ds_layout(self):
         self.jvm('N3dsLayout')
+
+    def test_ds_pictures(self):
+        self.jvm('NdsTwo')
 
 
 if __name__ == '__main__':

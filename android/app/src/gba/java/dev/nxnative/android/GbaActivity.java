@@ -360,6 +360,7 @@ public final class GbaActivity extends ComponentActivity {
         SharedPreferences sp = getSharedPreferences(NDS_SCREENS, MODE_PRIVATE);
         swap = sp.getBoolean("swap", false);
         side = sp.getBoolean("side", false);
+        two = sp.getBoolean("two", false);
         GLRetroViewData data = new GLRetroViewData(this);
         data.setCoreFilePath(NDS_CORE);
         data.setGameFilePath(game);
@@ -401,6 +402,7 @@ public final class GbaActivity extends ComponentActivity {
         RetroPads.apply(this, padKey(), left, right);   // 3DECKER-NX: the player's size, opacity and place (the pause menu)
         view.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> place());   // 3DECKER-NX: Picture, and the DS's screens clear of the buttons
         if (nds) view.setOnTouchListener(this::ndsTouch);
+        if (nds) root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> { if (second != null && (r - l != or - ol || b - t != ob - ot)) v.post(this::place); });
         setContentView(root);
         immersive();
 
@@ -410,6 +412,7 @@ public final class GbaActivity extends ComponentActivity {
                 if (ps1) view.setControllerType(0, DUALSHOCK);
                 play.started(view, battery.bytes());
                 play.autosave(battery);
+                if (nds) ndsTwo();
             }
             @Override public void onError(int code) {
                 Log.w(TAG, "LibretroDroid error " + code);
@@ -455,7 +458,7 @@ public final class GbaActivity extends ComponentActivity {
 
     /** melonDS DS's layout of the two screens in its picture: one above the other (portrait and landscape alike, between the buttons), or side by side */
     private String ndsLayout() {
-        return side ? (swap ? "right-left" : "left-right") : (swap ? "bottom-top" : "top-bottom");
+        return side && second == null ? (swap ? "right-left" : "left-right") : (swap ? "bottom-top" : "top-bottom");
     }
 
     /**
@@ -477,6 +480,80 @@ public final class GbaActivity extends ComponentActivity {
                 new Variable("melonds_number_of_screen_layouts", "1", null),
                 new Variable("melonds_screen_layout1", ndsLayout(), null),
         };
+    }
+
+    // The lower picture on the device's second screen (NdsSecond): the player's choice in the pause menu, off by default
+    private boolean two;
+    private NdsSecond second;
+    private volatile NdsTwo twoAt;
+
+    private void ndsTwo(boolean on) {
+        two = on;
+        getSharedPreferences(NDS_SCREENS, MODE_PRIVATE).edit().putBoolean("two", on).apply();
+        ndsTwo();
+        if (on && second == null) toast(Lang.any(this, "The second screen could not be used."));
+    }
+
+    /** The second screen's window opened or closed, as it should be now, and the pictures placed for it */
+    private void ndsTwo() {
+        boolean want = two && loaded && getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.STARTED);
+        if (want == (second != null)) return;
+        if (want) {
+            second = NdsSecond.open(this, new NdsSecond.Host() {
+                @Override public android.view.SurfaceView view() { return view; }
+                @Override public NdsTwo place() { return twoAt; }
+                @Override public void gone() { second = null; ndsPlaces(); }
+            });
+            if (second == null) return;
+        } else {
+            second.close();
+            second = null;
+        }
+        ndsPlaces();
+    }
+
+    private void ndsPlaces() {
+        if (view == null) return;
+        if (second == null) {
+            twoAt = null;
+            view.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            if (below != null) below.setVisibility(View.GONE);
+        }
+        view.updateVariables(new Variable("melonds_screen_layout1", ndsLayout(), null));
+        place();
+        view.requestRender();
+    }
+
+    private View below;   // black, over the lower picture where the view still shows it on the main screen (held upright)
+
+    /** Each picture on its own screen: the view twice as high as the upper one (NdsTwo), which fills it */
+    private void ndsPlaceTwo() {
+        FrameLayout root = (FrameLayout) view.getParent();
+        NdsTwo at = NdsTwo.in(root.getWidth(), root.getHeight());
+        if (at == null) return;
+        FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) view.getLayoutParams();
+        if (p.height != 2 * at.high || p.topMargin != at.top) {
+            FrameLayout.LayoutParams n = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 2 * at.high, android.view.Gravity.TOP);
+            n.topMargin = at.top;
+            view.setLayoutParams(n);
+        }
+        if (below == null) {
+            below = new View(this);
+            below.setBackgroundColor(0xFF000000);
+            root.addView(below, 1);   // under the buttons
+        }
+        FrameLayout.LayoutParams b = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        b.topMargin = at.top + at.high;
+        below.setLayoutParams(b);
+        below.setVisibility(View.VISIBLE);
+        picture.place(view, new RectF(0, 0, 1, 1), ViewportAlignment.CENTER);
+        twoAt = at;
+    }
+
+    @Override protected void onStart() { super.onStart(); if (nds) ndsTwo(); }
+    @Override protected void onStop() {
+        if (second != null) { second.close(); second = null; ndsPlaces(); }   // not over what the player opens there; onStart brings it back
+        super.onStop();
     }
 
     /** The screens' layout from the pause menu: given to the core (it takes it at its next frame) and kept */
@@ -511,6 +588,7 @@ public final class GbaActivity extends ComponentActivity {
      */
     private void ndsPlace() {
         if (view == null) return;
+        if (second != null) { ndsPlaceTwo(); return; }
         float w = view.getWidth(), h = view.getHeight();
         if (w <= 0 || h <= 0 || picture.cover(view, RetroView.shown(left))) return;
         FrameLayout.LayoutParams p = RetroPads.place(this, RetroPads.look(this, padKey()), true);
@@ -748,7 +826,10 @@ public final class GbaActivity extends ComponentActivity {
         if (loaded) play.menu(items, acts);   // save state, load state, fast forward and its speed
         if (nds) {   // 3DECKER-NX: the DS's two screens
             items.add(Lang.any(this, "Swap screens")); acts.add(() -> ndsScreens(!swap, side));
-            items.add(side ? Lang.any(this, "Screens one above the other") : Lang.any(this, "Screens side by side")); acts.add(() -> ndsScreens(swap, !side));
+            if (second != null || EmuScreens.second(this) != null) {
+                items.add(two ? Lang.any(this, "Both screens on this screen") : Lang.any(this, "Lower screen on the second screen")); acts.add(() -> ndsTwo(!two));
+            }
+            if (second == null) { items.add(side ? Lang.any(this, "Screens one above the other") : Lang.any(this, "Screens side by side")); acts.add(() -> ndsScreens(swap, !side)); }
         }
         if ((ps1 || sega) && loaded && view.getAvailableDisks(false) > 1) { items.add(Lang.any(this, "Change disc")); acts.add(this::changeDisc); }   // 3DECKER-NX: an .m3u's
         if (ps1) {

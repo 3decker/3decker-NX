@@ -3,9 +3,13 @@ package dev.nxnative.android;
 import android.app.Activity;
 import android.app.Application;
 import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.Display;
+import android.view.Window;
+import android.view.WindowManager;
 
 import dev.peanuts.Screens;
 
@@ -50,6 +54,14 @@ final class EmuScreens {
         Display own = Compat.display(a);
         if (own == null || own.getDisplayId() != Display.DEFAULT_DISPLAY || Screens.tvConnected(a)) return null;
         return Screens.second(a);
+    }
+
+    /** An emulator's window on the second screen: whole, black behind, never the focus (the controller stays with the game), and the screen stays on */
+    static void window(Window w) {
+        w.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                | WindowManager.LayoutParams.FLAG_FULLSCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
+        w.getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        w.setBackgroundDrawable(new ColorDrawable(Color.BLACK));
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

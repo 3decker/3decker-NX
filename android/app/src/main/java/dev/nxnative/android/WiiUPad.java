@@ -3,7 +3,6 @@ package dev.nxnative.android;
 import android.app.Activity;
 import android.app.Presentation;
 import android.content.Context;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -12,7 +11,6 @@ import android.view.Display;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 import android.view.View;
-import android.view.Window;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 
@@ -136,11 +134,7 @@ final class WiiUPad {
 
         @Override protected void onCreate(Bundle saved) {
             super.onCreate(saved);
-            Window w = getWindow();
-            w.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
-                    | WindowManager.LayoutParams.FLAG_FULLSCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
-            w.getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-            w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.BLACK));
+            EmuScreens.window(getWindow());
             SurfaceView v = new SurfaceView(getContext());
             v.setOnTouchListener(touch);
             v.getHolder().addCallback(surface);
