@@ -15,7 +15,7 @@ Continue	Continuer
 Retry	Réessayer
 Try again	Réessayer
 Later	Plus tard
-Not now	Pas maintenant
+Not now	Plus tard
 Skip	Passer
 Change	Changer
 Install	Installer
@@ -46,7 +46,7 @@ Get it	L'obtenir
 New	Nouveauté
 Added	Ajouté
 Add another	Ajouter un autre
-Pick another	En choisir un autre
+Pick another	Autre choix
 Make default	Par défaut
 Forget	Oublier
 Auto	Auto
@@ -55,7 +55,7 @@ Pause	Pause
 Resume	Reprendre
 Stop	Arrêter
 Play	Jouer
-Play now	Jouer maintenant
+Play now	Jouer
 Play anyway	Jouer quand même
 Start anyway	Démarrer quand même
 Try anyway	Essayer quand même
@@ -66,7 +66,7 @@ Not checked	Non vérifié
 Checking…	Vérification…
 Checking.	Vérification.
 Just now	À l'instant
-Open settings	Ouvrir les paramètres
+Open settings	Ouvrir paramètres
 Don't show this again	Ne plus afficher
 Start a game first	Lancez d'abord un jeu
 # Home
@@ -361,7 +361,7 @@ Use System	Utiliser Système
 # In-game panel
 Menu	Menu
 Back to the game	Retour au jeu
-Pause the game	Mettre le jeu en pause
+Pause the game	Mettre en pause
 Stop the game	Arrêter le jeu
 Stop the game?	Arrêter le jeu ?
 The game ends; unsaved progress is lost. The log stays for Share log.	Le jeu se ferme ; la progression non sauvegardée est perdue. Le journal reste disponible pour Partager le journal.
@@ -379,7 +379,7 @@ Last 30 s	30 dernières s
 Cannot start the game	Impossible de démarrer le jeu
 # Exit notice
 The game stopped unexpectedly	Le jeu s'est arrêté de façon inattendue
-What it means	Ce que cela veut dire
+What it means	Signification
 The app ran into an error and had to close the game.	L'app a rencontré une erreur et a dû fermer le jeu.
 The game ran into an error and crashed.	Le jeu a rencontré une erreur et a planté.
 The game reached something the app cannot handle yet, so it was stopped.	Le jeu a atteint quelque chose que l'app ne sait pas encore gérer, il a donc été arrêté.
@@ -450,7 +450,7 @@ Vibrate on each step	Vibrer à chaque étape
 Menu sounds	Sons des menus
 # Users and saves
 Select a user	Sélectionner un utilisateur
-Add user	Ajouter un utilisateur
+Add user	Nouvel utilisateur
 Copy to another user	Copier vers un autre utilisateur
 Whose save	La sauvegarde de qui
 Copying the save	Copie de la sauvegarde
@@ -524,7 +524,7 @@ Player	Joueur
 Reads the folders again	Relit les dossiers
 Rename	Renommer
 Short messages over the game and in the app, like when the second screen hides or comes back.	Courts messages sur le jeu et dans l'app, comme quand le second écran se masque ou revient.
-Show saves	Afficher les sauvegardes
+Show saves	Voir les sauvegardes
 System: a TV or monitor shows what Android sends it. Tap to start games on the TV instead.	Système : une TV ou un moniteur affiche ce qu'Android lui envoie. Touchez pour lancer plutôt les jeux sur la TV.
 System: follows Android's animation setting. Tap for reduced motion (fades and progress only).	Système : suit le réglage d'animation d'Android. Touchez pour réduire les animations (fondus et progression seulement).
 System: follows Android's touch feedback setting. Tap to turn the app's own haptics off.	Système : suit le réglage de retour tactile d'Android. Touchez pour désactiver le retour haptique propre à l'app.
@@ -578,7 +578,7 @@ Build uses the versions found next to this file.	La préparation utilise les ver
 Build with it	Préparer avec
 Building now: Builds shows how far it is.	Préparation en cours : Préparations montre où elle en est.
 Busy threads off the small cores	Threads actifs hors des petits cœurs
-Choose another	En choisir un autre
+Choose another	Autre choix
 Choose firmware	Choisir un firmware
 Compiled again every run	Recompilés à chaque partie
 Compiled shaders kept: later runs stutter less	Shaders compilés conservés : moins de saccades aux parties suivantes
@@ -804,7 +804,7 @@ Or start a new save there: the game starts with no save.	Ou commencez-y une nouv
 Pack and shader folder (pack.tsv, shaders/)	Dossier du pack et des shaders (pack.tsv, shaders/)
 Save folder	Dossier de sauvegarde
 Save folder gone	Dossier de sauvegarde introuvable
-Settings › Library › Saves folder › Pick another, and pick the same folder, copies it.)	Paramètres › Bibliothèque › Dossier des sauvegardes › En choisir un autre, puis choisir le même dossier, la copie.)
+Settings › Library › Saves folder › Pick another, and pick the same folder, copies it.)	Paramètres › Bibliothèque › Dossier des sauvegardes › Autre choix, puis choisir le même dossier, la copie.)
 Start a new save	Commencer une nouvelle sauvegarde
 These are kept when the app is updated. Picking a folder never moves, copies or deletes anything without asking.	Ils sont conservés quand l'app est mise à jour. Choisir un dossier ne déplace, ne copie et ne supprime jamais rien sans demander.
 Use the app's copy	Utiliser la copie de l'app
@@ -1194,7 +1194,7 @@ Use it	L'utiliser
 Use the RetroArch layout?	Utiliser la disposition RetroArch ?
 Use the settings for all games	Utiliser les réglages de tous les jeux
 Use the settings for all games?	Utiliser les réglages de tous les jeux ?
-Use them	Les utiliser
+Use them	Appliquer
 Vibrate on press	Vibrer à l'appui
 What the layout editor and the preview show where the game's picture goes. A game's last picture is kept on your phone when you leave the game.	Ce que l'éditeur de disposition et l'aperçu montrent à la place de l'image du jeu. La dernière image d'un jeu est conservée sur votre téléphone quand vous le quittez.
 Your controller is as it was. Pick another place and try again.	Votre manette est telle qu'elle était. Choisissez un autre emplacement et réessayez.
@@ -1843,7 +1843,7 @@ Left	Gauche
 Less	Moins
 Male	Homme
 Mole	Grain de beauté
-More colours	Plus de couleurs
+More colours	Autres couleurs
 Mouth	Bouche
 Mustache	Moustache
 Nose	Nez
@@ -2106,7 +2106,7 @@ Online with Nextendo	En ligne avec Nextendo
 Online works now. Restart the game to go online: progress since the last save is lost.	Le jeu en ligne fonctionne maintenant. Redémarrez le jeu pour aller en ligne : la progression depuis la dernière sauvegarde est perdue.
 Open nextendo.network	Ouvrir nextendo.network
 Opens the account's page	Ouvre la page du compte
-Other players see your profile's flag on nextendo.network. Not now keeps the one it shows.	Les autres joueurs voient le drapeau de votre profil sur nextendo.network. Pas maintenant garde celui affiché.
+Other players see your profile's flag on nextendo.network. Not now keeps the one it shows.	Les autres joueurs voient le drapeau de votre profil sur nextendo.network. Plus tard garde celui affiché.
 Pick Online in the game's menu to connect.	Choisissez En ligne dans le menu du jeu pour vous connecter.
 Play history	Historique de jeu
 Playing now	Jeu en cours
@@ -2277,7 +2277,7 @@ Clear the search	Effacer la recherche
 Close matches	Résultats proches
 Contributors	Contributeurs
 Credits	Crédits
-Everyone on GitHub	Tout le monde sur GitHub
+Everyone on GitHub	Tous sur GitHub
 Found by its title ID	Trouvé par son ID de titre
 In this app	Dans cette app
 In your library	Dans votre bibliothèque
@@ -2617,7 +2617,7 @@ The games in your library, kept up to date	Les jeux de votre bibliothèque, tenu
 The list of mod kits could not be downloaded. The mod kits on this device stay as they are.	Impossible de télécharger la liste des kits de mods. Les kits de mods de cet appareil restent tels quels.
 Unsigned build kits off	Build kits non signés désactivés
 Unsigned kit, not checked by the project	Kit non signé, non vérifié par le projet
-Use mobile data this time	Utiliser les données mobiles cette fois
+Use mobile data this time	Utiliser les données, cette fois
 Wait for Wi-Fi	Attendre le Wi-Fi
 What's new in the build kit	Nouveautés du build kit
 Everything in one place over the game.	Tout au même endroit, par-dessus le jeu.
@@ -2742,7 +2742,7 @@ This app hosts none of these files. Get opens the makers' site in your browser.	
 Site	Site
 Tested mods	Mods testés
 You may download it and install it	Vous pouvez le télécharger et l'installer
-Allow downloads	Autoriser les téléchargements
+Allow downloads	Autoriser
 Getting the mod kit…	Récupération du kit de mods…
 Kits come from the kits release on GitHub, and Settings turns downloads off again. The mod itself is never downloaded.	Les kits viennent de la version kits sur GitHub, et les Paramètres permettent de désactiver à nouveau les téléchargements. Le mod lui-même n'est jamais téléchargé.
 Mod kit not downloaded	Kit de mods non téléchargé
@@ -2876,7 +2876,7 @@ Your console's prod.keys. The app needs them to read inside NSP and XCI files an
 Missing	Manquant
 Nothing matches. Try another word, or a word of what the setting does.	Aucun résultat. Essayez un autre mot, ou un mot décrivant ce que fait le réglage.
 Search every setting	Rechercher dans tous les réglages
-Search settings	Rechercher dans les réglages
+Search settings	Chercher un réglage
 Advanced, tester settings, adb and Developer view	Avancé, réglages pour testeurs, adb et Vue développeur
 Automatic	Automatique
 Both screens, the companion, a TV, rotation, keeping the screen on	Les deux écrans, le compagnon, une télé, la rotation, l'écran qui reste allumé
@@ -3162,7 +3162,7 @@ Don't ask	Ne pas demander
 Name	Nom
 No saves yet	Aucune sauvegarde pour le moment
 No saves yet. Each game keeps a save for every user.	Aucune sauvegarde pour le moment. Chaque jeu garde une sauvegarde par utilisateur.
-Remove user	Retirer l'utilisateur
+Remove user	Retirer
 Always	Toujours
 Every game you start here plays as this user. Switch with the picture at the top right of Home.	Chaque jeu lancé ici utilise cet utilisateur. Changez avec l'image en haut à droite de l'Accueil.
 Has a save	A une sauvegarde
@@ -3257,7 +3257,7 @@ Tip: a 30 fps cap (Battery) gives steadier frames than an uneven 60.	Conseil : 
 Tip: a lower Resolution in the game's page › Graphics gives steadier frames.	Conseil : une Résolution plus basse dans la page du jeu › Graphismes donne des images plus régulières.
 Compare drivers	Comparer les pilotes
 Smoother here: {}	Plus fluide ici : {}
-Use Download	Utiliser Télécharger
+Use Download	Utiliser Download
 Step 1 of 2: play about 3 minutes with {}.	Étape 1 sur 2 : jouez environ 3 minutes avec {}.
 Step 2 of 2: play about 3 minutes with {}.	Étape 2 sur 2 : jouez environ 3 minutes avec {}.
 Play somewhere busy, the same place both times. A notice says when the run is long enough.	Jouez dans un endroit animé, le même les deux fois. Un avis indique quand la partie est assez longue.
@@ -3310,7 +3310,7 @@ Good	Bon
 Great	Excellent
 What happened with {}?	Que s'est-il passé avec {} ?
 How did it run overall?	Comment a-t-il tourné dans l'ensemble ?
-Send a report	Envoyer un signalement
+Send a report	Signaler
 This is what will be sent	Voici ce qui sera envoyé
 Open GitHub	Ouvrir GitHub
 GitHub opens with this filled in. Sign in, add what happened if you like, and press Create. Reports are public: they help others with your phone and help improve the settings.	GitHub s'ouvre avec ceci déjà rempli. Connectez-vous, ajoutez ce qui s'est passé si vous le souhaitez, et appuyez sur Create. Les signalements sont publics : ils aident les autres utilisateurs de votre téléphone et à améliorer les réglages.
@@ -3693,7 +3693,7 @@ Lower the load when the phone gets hot	Réduire la charge quand le téléphone c
 When the phone gets hot, the resolution scale goes down a step at a time while the game plays (never below 0.5x), and back up once it has cooled down. Your saved setting is not changed.	Quand le téléphone chauffe, l'échelle de résolution baisse d'un cran à la fois pendant que le jeu tourne (jamais sous 0.5x), et remonte une fois le téléphone refroidi. Votre réglage enregistré n'est pas modifié.
 The phone is hot: resolution scale lowered to {} for now. It goes back up when the phone cools down.	Le téléphone est chaud : échelle de résolution abaissée à {} pour l'instant. Elle remontera quand le téléphone aura refroidi.
 # Report saved without a browser
-Save to Downloads	Enregistrer dans Téléchargements
+Save to Downloads	Copier dans Téléchargements
 Saved in Downloads: {}	Enregistré dans Téléchargements : {}
 The report could not be saved in Downloads: {}	Impossible d'enregistrer le rapport dans Téléchargements : {}
 # Frame generation's engines (built-in ZeroFG or Lossless Scaling)
@@ -4089,7 +4089,7 @@ Plays games from your own consoles natively on this device.	Fait tourner nativem
 Source code	Code source
 © 2026 3decker and contributors. GPL-3.0-or-later. This program comes WITHOUT ANY WARRANTY.	© 2026 3decker et contributeurs. GPL-3.0-or-later. Ce programme est fourni SANS AUCUNE GARANTIE.
 View license	Voir la licence
-Privacy	Confidentialité
+Privacy	Vie privée
 3decker-NX is not affiliated with or endorsed by Nintendo. Nintendo Switch, Wii U, Wii, GameCube and 3DS are trademarks of Nintendo. Use only games, keys and firmware you dumped from your own consoles.	3decker-NX n'est ni affilié à Nintendo ni approuvé par Nintendo. Nintendo Switch, Wii U, Wii, GameCube et 3DS sont des marques de Nintendo. N'utilisez que des jeux, des clés et un firmware extraits de vos propres consoles.
 This app, © 2026 3decker and contributors	Cette app, © 2026 3decker et contributeurs
 Copyright notices	Mentions de droits d'auteur
@@ -4237,7 +4237,7 @@ No cheats for {}.	Aucun cheat pour {}.
 No cheats yet	Pas encore de cheats
 None of its cheats are for {}. Tap to see its versions.	Aucun de ses cheats n'est pour {}. Touchez pour voir ses versions.
 None of its cheats are for {}: {} for another version.	Aucun de ses cheats n'est pour {} : {} pour une autre version.
-Only for {}	Seulement pour {}
+Only for {}	Juste pour {}
 Save as a ZIP	Enregistrer en ZIP
 The Cheats and Mods tabs in the quick menu	Les onglets Cheats et Mods du menu rapide
 It uses a part of the cheat format 3decker-NX does not run{}.	Il utilise une partie du format de cheats que 3decker-NX n'exécute pas{}.
@@ -4948,8 +4948,8 @@ Games no longer offer this user. Its saves stay on the phone (each game's save f
 {} has a save	{} a une sauvegarde
 A new save for {}	Une nouvelle sauvegarde pour {}
 Always {} for this game	Toujours {} pour ce jeu
-Continue as {}	Continuer en tant que {}
-Play as {}	Jouer en tant que {}
+Continue as {}	Continuer : {}
+Play as {}	Jouer : {}
 This game keeps a save for each user.	Ce jeu garde une sauvegarde par utilisateur.
 Menu: swipe in from the right edge, or press Back{}	Menu : balayez depuis le bord droit, ou appuyez sur Retour{}
 Not copied: {}. Nothing of the copy is kept.	Non copié : {}. Rien de la copie n'est gardé.
@@ -5179,7 +5179,7 @@ Before its first start, a Switch game is prepared for your phone. It takes a few
 4. Play	4. Jouez
 Tap a game, then Play. While you play, tap the left edge of the screen near the top for the game menu, and the right edge for quick settings.	Touchez un jeu, puis Jouer. Pendant la partie, touchez le bord gauche de l'écran près du haut pour le menu du jeu, et le bord droit pour les réglages rapides.
 Something not working? Settings › Help › Readiness check says whether your phone is ready, and Share log sends what happened.	Quelque chose ne marche pas ? Paramètres › Aide › Vérification de compatibilité indique si votre téléphone est prêt, et Partager le journal envoie ce qui s'est passé.
-Open Settings	Ouvrir les Paramètres
+Open Settings	Ouvrir Paramètres
 What to do first: keys, your games folder, Prepare, Play	Quoi faire d'abord : clés, dossier de jeux, Préparer, Jouer
 Shows again the four first steps: keys and firmware (only for Switch games), your games folder, preparing each Switch game once, and playing. Each step says Done once it is. It also has Show the Home tour, the bubbles that say what each part of Home does.	Affiche à nouveau les quatre premiers pas : clés et firmware (seulement pour les jeux Switch), dossier de jeux, préparation de chaque jeu Switch une fois, et jeu. Chaque étape indique Terminé quand elle l'est. Il y a aussi Montrer la visite de l'Accueil, les bulles qui expliquent à quoi sert chaque partie de l'Accueil.
 Straight to memory (sysmem)	Directement en mémoire (sysmem)
@@ -5836,7 +5836,7 @@ The developer has news about your report #{}:	Le développeur a des nouvelles de
 The developer has news about your report #{}	Le développeur a des nouvelles de votre signalement nº {}
 The developer wrote about your report #{}:	Le développeur a écrit au sujet de votre signalement nº {} :
 The developer wrote about your report #{}	Le développeur a écrit au sujet de votre signalement nº {}
-Still happens	Se produit toujours
+Still happens	Toujours là
 Tell the developer what happens now. The newest log helps the most.	Dites au développeur ce qui se passe maintenant. Le dernier journal aide le plus.
 Your answer and the app's version are added to the public report on GitHub.	Votre réponse et la version de l'app sont ajoutées au signalement public sur GitHub.
 Your reports	Vos signalements
