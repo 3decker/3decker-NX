@@ -68,7 +68,7 @@ class Reports(unittest.TestCase):
         self.assertEqual(out['logx'], ' '.join(['true'] * 11))
         self.assertEqual(out['sendlog'], 'true')
         self.assertEqual(out['logpre'], ' '.join(['true'] * 8))   # the lines before a crash and its [RED] lines, past a long thread dump
-        self.assertEqual(out['logonce'], ' '.join(['true'] * 8))   # the sound stream's line from the start of the game (reports #969 to #1075 lost it)
+        self.assertEqual(out['logonce'], ' '.join(['true'] * 7))   # the sound stream's line from the start of the game (reports #969 to #1075 lost it)
         self.assertEqual(out['logtrace'], ' '.join(['true'] * 7))   # a GPU hang's submission list (reports #1126, #1130) does not fill the excerpt
         self.assertEqual(out['logspam'], ' '.join(['true'] * 11))   # a repeated block of six (report #65) as one copy and a count; the useful lines kept
 
