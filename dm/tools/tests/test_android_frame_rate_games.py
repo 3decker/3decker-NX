@@ -997,7 +997,6 @@ EXPECTED = {
     '01007680281C2000': ('Touhou Koumakyou: New Classic - the Embodiment of Scarlet Devil', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '010083802449A000': ('#DRIVE Rally', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '01005B100C268000': ('APE OUT', 'target', '-', 'own', 'own', 'own', '60', '-'),
-    '010065D012FA0000': ('Azur Lane: Crosswave', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '010090F00A76A000': ('BlazBlue: Cross Tag Battle', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '010054500F564000': ('Bookbound Brigade', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '01008D1001512000': ('Cars 3: Driven to Win', 'target', '-', 'own', 'own', 'own', '60', '-'),

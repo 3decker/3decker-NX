@@ -438,7 +438,6 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Sky Force Reloaded | `01006FE005B6E000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (4b7c87d2, by panxiuwen; MIT), not tested yet in this app; update 1.1.1 (v1) |
 | #DRIVE Rally | `010083802449A000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (843ec785, by Alienwang1980; MIT), not tested yet in this app; update 1.0.1 (v1) |
 | APE OUT | `01005B100C268000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (9c017094, by hjcoggan; MIT), not tested yet in this app; update 1.0.4 (v262144) |
-| Azur Lane: Crosswave | `010065D012FA0000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (2ced06b3, by ricchan962-hash; GPL-3.0-or-later), not tested yet in this app; update 1.0.0 (v65536) |
 | BlazBlue: Cross Tag Battle | `010090F00A76A000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (80ccd125, by ricchan962-hash; GPL-3.0-or-later), not tested yet in this app; update 2.0.2 (v589824) |
 | Bookbound Brigade | `010054500F564000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (f4b74414, by arlomonroe; GPL-3.0-or-later), not tested yet in this app; update 1.0.2 (v131072) |
 | Dragon Quest Builders 2 | `01001C500E72E000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (9ef98bbe, by gabrie; GPL-3.0-or-later), not tested yet in this app; update 1.7.3 (v262144) |

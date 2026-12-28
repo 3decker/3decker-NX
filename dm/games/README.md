@@ -840,7 +840,6 @@ One row per profile; the notes are each profile's `README.md`.
 | [Touhou Koumakyou: New Classic - the Embodiment of Scarlet Devil](01007680281C2000/README.md) | `01007680281C2000` | 1.08 | 22.2.0 | Native C++, GLSLC; profile from nxnative, untested here | NVN |
 | [#DRIVE Rally](010083802449A000/README.md) | `010083802449A000` | 1.0.1 | ? | engine not named by its author; profile from nx2android, untested here | NVN |
 | [APE OUT](01005B100C268000/README.md) | `01005B100C268000` | 1.0.4 | ? | engine not named by its author; profile from nx2android, untested here | NVN |
-| [Azur Lane: Crosswave](010065D012FA0000/README.md) | `010065D012FA0000` | 1.0.0 | ? | engine not named by its author; profile from peanuts-native, untested here | NVN |
 | [BlazBlue: Cross Tag Battle](010090F00A76A000/README.md) | `010090F00A76A000` | 2.0.2 | ? | engine not named by its author; profile from peanuts-native, untested here | NVN |
 | [Bookbound Brigade](010054500F564000/README.md) | `010054500F564000` | 1.0.2 | 8.2.1 | Unity 2018.4.3f1 IL2CPP, FMOD; profile from peanuts-native, untested here | NVN |
 | [Cars 3: Driven to Win](01008D1001512000/README.md) | `01008D1001512000` | 1.0.0 | 0 (`nnSdk-0_12_17`) | engine not named by its author; profile from nxnative, untested here | NVN |
