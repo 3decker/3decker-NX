@@ -34,7 +34,8 @@ final class PadMotion {
 
     /** One pad: its sensors, and the last accelerometer sample (the gyroscope sample is sent with it) */
     private final class Pad implements SensorEventListener {
-        final int id; final String name; final SensorManager sm; final Sensor acc, gyro;
+        final int id; int from; final String name;   // from: the device whose sensors these are (PadSibling)
+        final SensorManager sm; final Sensor acc, gyro;
         final float s;   // PEANUTS: -1 turns X and Y half a turn about Z (halfTurn), else 1
         private final float[] a = new float[3]; private boolean haveA, dead;   // handler thread
         private volatile boolean registered;
@@ -58,22 +59,55 @@ final class PadMotion {
         SensorManager sm = android.os.Build.VERSION.SDK_INT >= 31 ? d.getSensorManager() : null;   // 3DECKER-NX: a pad's own sensors are Android 12+; none before
 
         Sensor acc = sm == null ? null : sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER), gyro = sm == null ? null : sm.getDefaultSensor(Sensor.TYPE_GYROSCOPE);
+        // 3DECKER-NX: the sensors on a device of their own beside the controller (AYN handhelds, PadSibling)
+        InputDevice own = d;
+        if (acc == null || gyro == null) {
+            InputDevice s = sibling(d);
+            SensorManager m = s == null ? null : s.getSensorManager();
+            Sensor sa = m == null ? null : m.getDefaultSensor(Sensor.TYPE_ACCELEROMETER), sg = m == null ? null : m.getDefaultSensor(Sensor.TYPE_GYROSCOPE);
+            if (sa != null && sg != null) { own = s; sm = m; acc = sa; gyro = sg; Native.note("padmotion: " + d.getName() + ": its sensors are on \"" + s.getName() + "\""); }
+        }
         if (acc == null || gyro == null) {
             List<Sensor> all = sm == null ? null : sm.getSensorList(Sensor.TYPE_ALL);
             Native.note("padmotion: " + d.getName() + " has no " + (gyro == null ? "gyroscope" : "accelerometer") + " through Android (sensors: " + (all == null || all.isEmpty() ? "none" : all.size()) + ")");
-            pads.put(deviceId, null);   // asked once
+            pads.put(deviceId, null);   // asked once, and again when a device comes (added)
             return;
         }
-        boolean turn = halfTurn(d.getVendorId());   // PEANUTS
+        boolean turn = halfTurn(own.getVendorId());   // PEANUTS
         Pad p = new Pad(deviceId, d.getName(), sm, acc, gyro, turn);
+        p.from = own.getId();
         pads.put(deviceId, p);
         Native.note("padmotion: " + p.name + ": gyroscope " + gyro.getName() + ", accelerometer " + acc.getName()
                 + (turn ? "; Nintendo controller: X and Y turned half a turn about Z (hid-nintendo's frame)" : ""));   // PEANUTS
         if (on) register(p);
     }
 
+    /** 3DECKER-NX: the device "<name> Motion Sensors" beside a controller without sensors; null: none, one that is not clear, or Android 11 and older */
+    private static InputDevice sibling(InputDevice pad) {
+        if (android.os.Build.VERSION.SDK_INT < 31) return null;
+        List<InputDevice> all = new java.util.ArrayList<>();
+        List<String> names = new java.util.ArrayList<>();
+        for (int id : InputDevice.getDeviceIds()) {
+            InputDevice d = InputDevice.getDevice(id);
+            if (d != null && d.getId() != pad.getId()) { all.add(d); names.add(d.getName()); }
+        }
+        int at = PadSibling.of(pad.getName(), names);
+        return at < 0 ? null : all.get(at);
+    }
+
+    /** 3DECKER-NX: a device came (GameActivity.onInputDeviceAdded): perhaps the sensors of a controller that had none; they can come after it */
+    void added(int deviceId) {
+        InputDevice d = InputDevice.getDevice(deviceId);
+        if (d == null || !d.getName().endsWith(" Motion Sensors")) return;
+        for (Integer id : new java.util.ArrayList<>(pads.keySet())) if (pads.get(id) == null) { pads.remove(id); attach(id); }
+    }
+
     /** A gamepad is gone (GameActivity.onInputDeviceRemoved) */
     void detach(int deviceId) {
+        for (Map.Entry<Integer, Pad> e : pads.entrySet()) {   // 3DECKER-NX: only its sensors' device went: the controller stays, without them
+            Pad had = e.getValue();
+            if (had != null && had.from == deviceId && had.id != deviceId) { unregister(had); e.setValue(null); }
+        }
         Pad p = pads.remove(deviceId);
         if (p != null) unregister(p);
     }

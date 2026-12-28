@@ -2480,6 +2480,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         InputDevice d = InputDevice.getDevice(id);
         if (order != null && gamepadLike(d)) order.connected(pad(d));
         deviceAxes.remove(id);
+        if (padMotion != null) padMotion.added(id);   // 3DECKER-NX: a controller's sensors on a device of their own
     }
     @Override public void onInputDeviceRemoved(int id) {
         Native.deviceRemoved(id); deviceAxes.remove(id);
