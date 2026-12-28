@@ -6361,3 +6361,5 @@ Settings of the whole app	Ajustes de toda la app
 Search Settings for: {}	Buscar en Ajustes: {}
 Terrain and buildings fix	Arreglo de terreno y edificios
 For ground, buildings or units that are missing or hidden behind the sky or fog. Untested. Restart the game to apply.	Para suelo, edificios o unidades que faltan o quedan tapados por el cielo o la niebla. Sin probar. Reinicia el juego para aplicarlo.
+Crackling sound fix	Arreglo de sonido con chasquidos
+For sound that crackles or repeats in short bits, like an echo. Untested. Restart the game to apply.	Para el sonido que chasquea o se repite a trocitos, como un eco. Sin probar. Reinicia el juego para aplicarlo.
