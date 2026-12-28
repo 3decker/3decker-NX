@@ -842,6 +842,12 @@ Games read this count as a position in their own command memory and size their h
 - **Fix:** the getters read the packed state objects (`hle_nvn.c`); the multisample setters the host lacked (alpha-to-coverage dither, raster samples, coverage modulation and coverage-to-colour) are recorded in fields `ms_st` already had.
 - **Found on:** [Pokémon Legends: Z-A](../../dm/games/0100F43008C44000/README.md) (19.3.11, Game Freak's Trinity engine; one boot).
 
+### Advanced blend's normalized destination was a red stub
+
+- **Symptom:** red `NVN unimplemented function called` lines for `nvnBlendStateSetAdvancedNormalizedDst`, thousands of them in one run, with the picture heavily corrupted.
+- **Fix:** the setter stores the flag in `blend_st` (`adv_dst_free`; on is the start state) and the getter returns it. The factors `adv_blend` builds read a normalized target as it is, so they do not change. Ported from Peanuts Native #3935, for both hosts.
+- **Found on:** TMNT: Splintered Fate (`01005CF01E784000`), by that pull request's author; not run here.
+
 ### Device getters that were red stubs
 
 - **Fix:** `nvnDeviceGetWindowOriginMode` and `nvnDeviceGetDepthMode` were red stubs: the game sets neither mode and reads both. `nvnDeviceGetTexelFetchHandle` returns the texture ID with sampler 0.

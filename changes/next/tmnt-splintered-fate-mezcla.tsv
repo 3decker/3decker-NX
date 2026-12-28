@@ -1,0 +1,9 @@
+games	01005CF01E784000
+area	juego
+kind	gráficos
+status	en prueba
+tier	todas
+es	La imagen rota debería verse bien: el juego pide miles de veces una opción de mezcla de colores que la app no atendía.
+pt	A imagem quebrada deveria aparecer certa: o jogo pede milhares de vezes uma opção de mistura de cores que o app não atendia.
+en	The broken picture should look right: the game asks thousands of times for a colour blending option the app did not handle.
+source	Peanuts Native #3935 (GPL-3.0)
