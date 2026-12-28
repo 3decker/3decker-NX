@@ -58,7 +58,8 @@ typedef struct { uint32_t lv, l0, nl, x, y, w, h; } bc_rect;
 enum { VKA_BC_SITE_ALIAS };
 static int g_rects = 1, g_rb_fail; static uint64_t g_decoded; static uint8_t *g_h; static uint8_t *g_s[64]; static int g_ns;
 #define VKA_ENV(k, d) (g_rects)
-#define VLOG(...) ((void)0)
+static char g_log[512];
+#define VLOG(...) ((void)snprintf(g_log, sizeof g_log, __VA_ARGS__))
 static uint64_t now_ns(void) { return 0; }
 static int nvn_fmt_bpb(int f, int *bw, int *bh) { (void)f; *bw = *bh = 4; return 16; }
 static int bc1a_on(void) { return 0; }
@@ -100,6 +101,7 @@ int main(void) {
     }
     bc_ent all = {.im = &src, .full = 1};
     run(&all, &dst);
+    assert(strstr(g_log, "written: no rectangle: a pass or a new texture:0)") && strstr(g_log, "whole mips"));
     // the levels whose block grid is the source's level are decoded: 339x270 -> 85x68, 169x135 -> 43x34 blocks against 42x34: level 1 does not match and ends the walk, as before
     ref = dst; for (int l = 0; l < LV; l++) { ref.px[l] = malloc(dn[l]); memcpy(ref.px[l], dst.px[l], dn[l]); }
     uint64_t whole = g_decoded; assert(whole == dn[0]); assert(dst.gpu_owned);
@@ -120,7 +122,52 @@ int main(void) {
     }
     // the option's way back: the whole texture for the same entry
     g_rects = 0; bc_ent one = {.im = &src, .nrect = 1, .r = {{0, 0, 1, 0, 0, 1, 1}}}; run(&one, &dst); assert(g_decoded == whole);
+    // and its line still says what the game wrote (report 3575: whether the option would help)
+    assert(strstr(g_log, "whole mips") && strstr(g_log, "written: 1 rectangles, 1 blocks)"));
+    bc_ent site = {.im = &src, .full = 1, .file = "vka_tex.c", .line = 6093}; run(&site, &dst); assert(strstr(g_log, "written: no rectangle: vka_tex.c:6093)"));
     puts("sync ok");
+    return 0;
+}
+'''
+
+
+QUEUE = r'''
+#include <assert.h>
+#include <limits.h>
+#include <stdatomic.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+typedef struct { struct { int bw; } f; const void *mem; int refs; } vka_img;
+typedef struct { uint32_t lv, l0, nl, x, y, w, h; } bc_rect;
+@ENT@
+static bc_ent g_bc_sync_inline[64], *g_bc_sync = g_bc_sync_inline;
+static int g_bc_sync_cap = 64;
+static _Atomic int g_nbc_sync;
+static vka_img g_dst;
+#define VRED(...) ((void)0)
+static int compressed(const int *f) { return *f > 1; }
+#define compressed(f) compressed((const int *)(f))
+static int mali_bc_alias_on(void) { return 0; }
+static int bc_alias_match(const vka_img *s, const vka_img *d) { return s != d; }
+static vka_img *live_first(const void *m, int *k) { (void)m; (void)k; return &g_dst; }
+static vka_img *live_next(vka_img *o, const void *m, int *k) { (void)o; (void)m; (void)k; return NULL; }
+@QUEUE@
+static void wrote(vka_img *im, const bc_rect *rc, const char *file, int line) { g_bc_wfile = file; g_bc_wline = line; bc_sync_queue_rect_locked(im, rc); g_bc_wfile = NULL; g_bc_wline = 0; }
+int main(void) {
+    int mem; vka_img a = {{1}, &mem, 1}, b = a, c = a; bc_rect r = {0, 0, 1, 0, 0, 34, 34};
+    // rectangles, then a write without one: the entry is whole and names that write, not a later one
+    wrote(&a, &r, "copy", 1); assert(g_nbc_sync == 1 && !g_bc_sync[0].full && g_bc_sync[0].nrect == 1 && !g_bc_sync[0].file);
+    wrote(&a, &r, "copy", 1); assert(g_bc_sync[0].nrect == 1);
+    wrote(&a, NULL, "store", 2); wrote(&a, NULL, "clear", 3); wrote(&a, &r, "copy", 1);
+    assert(g_nbc_sync == 1 && g_bc_sync[0].full && !strcmp(g_bc_sync[0].file, "store") && g_bc_sync[0].line == 2);
+    // whole from its first write
+    wrote(&b, NULL, "store", 4); assert(g_nbc_sync == 2 && g_bc_sync[1].full && g_bc_sync[1].line == 4);
+    // more rectangles than an entry holds
+    for (uint32_t i = 0; i <= BC_RECTS; i++) { r.x = i * 34; wrote(&c, &r, "copy", 1); }
+    assert(g_nbc_sync == 3 && g_bc_sync[2].full && !strcmp(g_bc_sync[2].file, "too many rectangles") && g_bc_sync[2].line == BC_RECTS);
+    puts("queue ok");
     return 0;
 }
 '''
@@ -165,6 +212,15 @@ class MaliBcAlias(unittest.TestCase):
             exe = str(d / 't.exe')
             out = self.run_it([self.cxx, '-std=c++17', '-w', *self.flags(), str(d / 't.o'), str(MALI / 'vka_bc_dec.cpp'), str(BCN / 'bc_decoder.cpp'), '-static', '-o', exe], exe)
             self.assertIn('sync ok', out)
+
+    def test_the_queue_names_the_write_without_a_rectangle(self):
+        tex = (MALI / 'vka_tex.c').read_text(encoding='utf-8')
+        ent = re.search(r'enum \{ BC_RECTS = \d+ \};.*\n(typedef struct \{ vka_img \*im;.*\} bc_ent;.*)\n(static const char \*g_bc_wfile;.*)', tex).group(0)
+        queue = cut(tex, 'static void bc_sync_queue_rect_locked(vka_img *src, const bc_rect *rc) {', '\nstatic void bc_sync_queue_locked(')
+        with tempfile.TemporaryDirectory() as d:
+            c, exe = Path(d) / 't.c', str(Path(d) / 't.exe')
+            c.write_text(QUEUE.replace('@ENT@', ent).replace('@QUEUE@', queue), encoding='utf-8')
+            self.assertIn('queue ok', self.run_it([self.cc, '-std=gnu11', '-Wall', '-Werror', str(c), '-o', exe], exe))
 
 
 if __name__ == '__main__':

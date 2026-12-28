@@ -38,6 +38,10 @@ ue_texture_pool	1000
 option	DM_VK_TEX_FOLLOW_OFF	Slow motion fix	Turns texture follow off for this game, so it keeps 60 fps instead of slowing down after a few minutes or from the second match. Restart the game to apply.	restart
 # On for every phone: README.md, "Slow motion after a few minutes"
 recommend	any	option.DM_VK_TEX_FOLLOW_OFF=on
+# report 3575: two 4488x4488 virtual texture tile caches decoded whole, about 95 ms each, for each batch of new tiles. README.md, Mali
+option	DM_VK_MALI_BC_RECTS	Faster large textures (Mali)	Redoes only the part of a large texture that changes, so new areas should not freeze the game. Only on phones with a Mali graphics chip. Untested. Turn it off if textures look wrong.	restart
+# not measured on a phone: README.md, Mali
+recommend	any	option.DM_VK_MALI_BC_RECTS=on
 
 # ---- Memory ----
 mem_reserve	0xF0000000

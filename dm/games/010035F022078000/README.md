@@ -53,6 +53,14 @@ Upstream issue [#2585](https://github.com/igawa6/peanuts-native/issues/2585): af
 
 So the profile has a **Slow motion fix** game option (`DM_VK_TEX_FOLLOW_OFF`, which the replay reads as `DM_VK_TEX_FOLLOW=0`), recommended on for every phone. A profile `option` row can only pass `1`, hence the separate switch. It goes once the stale entries are removed for every game and a 10-minute run keeps `registered` flat. The removal is in since 1.6.3 (`ft_del` in `nvnTextureInitialize`'s live-object branch and in `nvnTextureFinalize`, `hle_nvn.c`, from Peanuts PR #3689); the option stays on until that run is done with it off.
 
+## Mali: frames of 200 ms (report 3575; being tested)
+
+On a Mali-G1-Ultra (app 2.0.1, system driver), after nine minutes, frame after frame took 190 to 230 ms and some 400 to 460. The `[longframe]` lines give it to `texture prepare`, part `pool reads and pruning`; the wait of 204 ms on GPU fences is the game waiting for that work, not its cause.
+
+- **What it is:** that part of `vka_tex_prepare` also runs `bc_sync_flush_locked`. The game's two virtual texture tile caches are 4488x4488 (BC3, 20 MB each), written through 1122x1122 `R32G32B32A32_UINT` aliases. A Mali phone has no BC formats, so the CPU decodes them: `bc alias sync (Mali decode)` shows one whole cache, 80.6 MB, decoded in 90 to 102 ms, each time any tile is written. Both caches in one frame are the 190 ms, and `vk-replay` is the busiest thread all that time (it computes; it does not wait: 2 to 15 ms of each sync are the wait for the GPU).
+- **What changed:** the option **Faster large textures (Mali)** (`DM_VK_MALI_BC_RECTS`, on by default for this game, as in [Biomutant](../01004BA017CD6000/README.md)) decodes only the tiles written. The Adreno engine has always copied only those rectangles, from the same records, in every game. **Not run on a phone.**
+- **What is not known:** which kind of write fills the caches. A copy or a draw names its rectangle; a compute shader's store names none, and then the whole cache is still decoded and the option changes nothing. The log line now says it, with the option on or off: `written: 3 rectangles, 3468 blocks`, or `written: no rectangle: vka_tex.c:<line>` with the write's place in the source.
+
 ## Shaders
 
 - **13,769 shaders** (`1,215` compute, `2` geometry, `9,271` pixel, `3,281` vertex) extracted from `ShaderArchive-Global-` and `ShaderArchive-` IoStore archives (`dm/gfx/tools/shader_split.py`, Oodle-compressed).

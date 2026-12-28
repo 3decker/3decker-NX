@@ -1,0 +1,10 @@
+games	010035F022078000
+area	juego
+kind	rendimiento
+status	en prueba
+tier	todas
+es	Teléfonos con gráficos Mali: debería ir menos lento cuando cambia el suelo del escenario. La app rehacía dos texturas enormes enteras por cada trozo nuevo; ahora puede rehacer solo ese trozo. En prueba: no sabemos aún cuánto mejora.
+pt	Celulares com gráficos Mali: deve ficar menos lento quando o chão do cenário muda. O app refazia duas texturas enormes inteiras a cada pedaço novo; agora pode refazer só esse pedaço. Em teste: ainda não sabemos quanto melhora.
+en	Phones with Mali graphics: it should slow down less when the ground of the stage changes. The app redid two huge textures whole for each new piece; now it can redo only that piece. Being tested: we do not know yet how much it helps.
+reports	3575
+source	dm/games/010035F022078000/game.tsv DM_VK_MALI_BC_RECTS; vka_tex.c; not run on a phone

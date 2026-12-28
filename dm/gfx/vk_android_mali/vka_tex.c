@@ -2864,7 +2864,8 @@ void vka_tex_soft_copy(vka_img *im, int dst_level, VkCommandBuffer cb) {
 // PEANUTS begin: subregion dirty tracking for BC alias sync (avoids copying an entire multi-MiB atlas like UE4's RVT physical pool when only one tile was written)
 typedef struct { uint32_t lv, l0, nl, x, y, w, h; } bc_rect;
 enum { BC_RECTS = 64 };   // 3DECKER-NX: 8 before: a frame that wrote more tiles than that had the whole atlas decoded again
-typedef struct { vka_img *im; uint8_t full, nrect; bc_rect r[BC_RECTS]; } bc_ent;
+typedef struct { vka_img *im; uint8_t full, nrect; bc_rect r[BC_RECTS]; const char *file; int line; } bc_ent;   // file, line: the write that made it whole (NULL: a new texture over the blocks, a pass)
+static const char *g_bc_wfile; static int g_bc_wline;   // 3DECKER-NX: the write being queued (img_written_core, under g_tmu), for the sync's log line
 static bc_ent g_bc_sync_inline[64], *g_bc_sync = g_bc_sync_inline;
 static int g_bc_sync_cap = 64;
 static _Atomic int g_nbc_sync;   // PEANUTS: atomic: draws test it without g_tmu (vka_tex_bc_sync_any_pending)
@@ -2917,14 +2918,14 @@ int vka_tex_bc_sync_any_pending(void) { return atomic_load_explicit(&g_nbc_sync,
 static void bc_sync_queue_rect_locked(vka_img *src, const bc_rect *rc) {
     if (!src || compressed(&src->f) || !src->mem || !src->refs) return;   // PEANUTS: !refs: an image dropped during the pass is not queued
     for (int i = 0; i < g_nbc_sync; i++) if (g_bc_sync[i].im == src) {
-        if (!rc) { g_bc_sync[i].full = 1; return; }
         if (g_bc_sync[i].full) return;
+        if (!rc) { g_bc_sync[i].full = 1; g_bc_sync[i].file = g_bc_wfile; g_bc_sync[i].line = g_bc_wline; return; }
         for (uint8_t k = 0; k < g_bc_sync[i].nrect; k++) {
             const bc_rect *e = &g_bc_sync[i].r[k];
             if (e->lv == rc->lv && e->l0 == rc->l0 && e->nl == rc->nl && e->x <= rc->x && e->y <= rc->y && e->x + e->w >= rc->x + rc->w && e->y + e->h >= rc->y + rc->h) return;
         }
         if (g_bc_sync[i].nrect < BC_RECTS) g_bc_sync[i].r[g_bc_sync[i].nrect++] = *rc;
-        else g_bc_sync[i].full = 1;
+        else { g_bc_sync[i].full = 1; g_bc_sync[i].file = "too many rectangles"; g_bc_sync[i].line = BC_RECTS; }
         return;
     }
     int has_dst = 0, lk;
@@ -2948,7 +2949,7 @@ static void bc_sync_queue_rect_locked(vka_img *src, const bc_rect *rc) {
     }
     src->refs++;
     bc_ent *en = &g_bc_sync[g_nbc_sync++];
-    en->im = src;
+    en->im = src; en->file = rc ? NULL : g_bc_wfile; en->line = rc ? 0 : g_bc_wline;
     if (rc) { en->full = 0; en->nrect = 1; en->r[0] = *rc; }
     else { en->full = 1; en->nrect = 0; }
 }
@@ -4387,8 +4388,10 @@ static void img_written_core(vka_img *im, int color_level, int bc_mode, const bc
     if (!t_no_wr_stamp) vktl_gpu_wrote(&im->wr_last, &im->wr_run, vka_frame());   // PEANUTS: drawn once or redrawn (vktl_gpu_redrawn, the pressure prune)
     tf_gpu_wrote_locked(im);   // (texture follow: the GPU-written ranges)
     im->last_fence = vka_fence_last();
+    g_bc_wfile = file; g_bc_wline = line;
     if (bc_mode == 0) bc_sync_queue_locked(im); // PEANUTS (PR #167)
     else if (bc_mode == 1) bc_sync_queue_rect_locked(im, rc);   // PEANUTS: subregion BC alias sync
+    g_bc_wfile = NULL; g_bc_wline = 0;
     if (atomic_load_explicit(&vka_rb_track, memory_order_relaxed)) rb_written_locked(im);   // PEANUTS: texture readback: the write, its batch and (from the site's vka_rb_color) a colour target's use are noted, once a companion has asked for a texture
     if (img_wb_kind(im)) { static _Atomic int n; if (atomic_fetch_add(&n, 1) < 32)   // which GPU writes a copied-back linear texture takes (the copy-back covers the whole image)
         VLOG("linear texture serial %llu %ux%u format %#x: GPU write at frame %llu (%s:%d)%s", (unsigned long long)im->serial, im->w, im->h, im->d.format,
@@ -6805,7 +6808,7 @@ static void mali_bc_alias_ordered_locked(VkCommandBuffer cb, const bc_ent *ent, 
 }
 
 // The blocks written into src decoded on the CPU into dst's uncompressed image. 3DECKER-NX: only the rectangles the game wrote (ent, as the native BC path above and
-// vk_android copy them) with DM_VK_MALI_BC_RECTS=1, on in Biomutant only until a Mali phone has run it; without it the whole image each time, as before 1.9.4). Biomutant's virtual texture atlas (5712x5712, 42 tiles of 136 pixels a side) was
+// vk_android copy them) with DM_VK_MALI_BC_RECTS=1, on in Biomutant and Sparking! ZERO only until a Mali phone has run it; without it the whole image each time, as before 1.9.4). Biomutant's virtual texture atlas (5712x5712, 42 tiles of 136 pixels a side) was
 // read back and decoded whole, about 10 s, for each batch of tiles
 static void mali_bc_alias_sync_locked(VkCommandBuffer cb, const bc_ent *ent, vka_img *dst) {
     vka_img *src = ent->im;
@@ -6870,10 +6873,17 @@ static void mali_bc_alias_sync_locked(VkCommandBuffer cb, const bc_ent *ent, vka
     vcap_hbuf_free(&hb);
     dst->gpu_owned = 1;
     static _Atomic int n_mbc, n_slow;   // the first ones, and the first slow ones (100 ms or more)
-    if (atomic_fetch_add(&n_mbc, 1) < 8 || (bc_cpu_ns + bc_rb_ns >= 100000000ull && atomic_fetch_add(&n_slow, 1) < 24))
-        VLOG("bc alias sync (Mali decode): src serial=%llu (%ux%u fmt=%d) -> dst serial=%llu (%ux%u nvn=%#x) %u %s, %.1f MB decoded in %.1f ms (waited for the GPU %.1f) mem=%p",
+    if (atomic_fetch_add(&n_mbc, 1) < 8 || (bc_cpu_ns + bc_rb_ns >= 100000000ull && atomic_fetch_add(&n_slow, 1) < 24)) {
+        // 3DECKER-NX: what the game wrote, with the option off too: whether the rectangles would spare this work, or the write that names none (report 3575)
+        char wrote[96];
+        if (!ent->full) {
+            uint64_t a = 0; for (uint32_t k = 0; k < ent->nrect; k++) a += (uint64_t)ent->r[k].w * ent->r[k].h * ent->r[k].nl;
+            snprintf(wrote, sizeof wrote, "%u rectangles, %llu blocks", ent->nrect, (unsigned long long)a);
+        } else snprintf(wrote, sizeof wrote, "no rectangle: %s:%d", ent->file ? ent->file : "a pass or a new texture", ent->line);
+        VLOG("bc alias sync (Mali decode): src serial=%llu (%ux%u fmt=%d) -> dst serial=%llu (%ux%u nvn=%#x) %u %s, %.1f MB decoded in %.1f ms (waited for the GPU %.1f; written: %s) mem=%p",
              (unsigned long long)src->serial, src->w, src->h, src->f.vk,
-             (unsigned long long)dst->serial, dst->w, dst->h, dst->d.format, nreg, part ? "written rectangles" : "whole mips", bc_out_total / 1e6, bc_cpu_ns / 1e6, bc_rb_ns / 1e6, (const void *)src->mem);
+             (unsigned long long)dst->serial, dst->w, dst->h, dst->d.format, nreg, part ? "written rectangles" : "whole mips", bc_out_total / 1e6, bc_cpu_ns / 1e6, bc_rb_ns / 1e6, wrote, (const void *)src->mem);
+    }
 }
 
 typedef struct { uint64_t serial, bytes; uint32_t w, h, fmt, tgt, gw_n, dirty_n; } m5c_tex_stat_t;
