@@ -2520,3 +2520,503 @@ Which game Play starts: the Switch game or its Switch 2 Edition. Both use one sa
 Built with an unsigned build kit: needs a signed kit	جُهزت بحزمة تجهيز غير موقعة: تحتاج إلى حزمة موقعة
 Import pack, home screen shortcut	استيراد حزمة، واختصار الشاشة الرئيسية
 Recommended	موصى به
+Search every switch; ...	ابحث في كل المفاتيح؛ ...
+Starts the game's Switch 2 Edition with what is set on this page.	يشغل Switch 2 Edition للعبة بما هو محدد في هذه الصفحة.
+Unsigned build kit, not checked by the project	حزمة تجهيز غير موقعة، لم يتحقق منها المشروع
+Choose a picture…	اختر صورة…
+Fetch from the frontend again	جلبها من الواجهة مجددًا
+From the game	من اللعبة
+No app on this device can pick a picture.	لا يوجد تطبيق على هذا الجهاز يمكنه اختيار صورة.
+Pictures from this device. They stay in the app and only change how the game is shown. Settings › Library › Add folder › Frontend pictures takes them from ES-DE or Cocoon.	صور من هذا الجهاز. تبقى في التطبيق ولا تغير إلا طريقة عرض اللعبة. الإعدادات › المكتبة › إضافة مجلد › صور الواجهة تأخذها من ES-DE أو Cocoon.
+That file is not a picture this phone can read.	هذا الملف ليس صورة يستطيع هذا الهاتف قراءتها.
+Your frontend's pictures come first. A picture you choose here stays until you fetch from the frontend again.	صور واجهتك لها الأولوية. تبقى الصورة التي تختارها هنا حتى تجلب من الواجهة مجددًا.
+Your picture	صورتك
+Now playing	تُلعب الآن
+Starting the companion	جارٍ تشغيل الشاشة المرافقة
+Add a game folder first in Settings › Library	أضف مجلد ألعاب أولًا في الإعدادات › المكتبة
+An NSP or XCI: the build reads it directly, with no .nup copy (Settings › Library › Load NSP / XCI directly). Keep the original files where they are.	ملف NSP أو XCI: يقرأه التجهيز مباشرة، بلا نسخة .nup (الإعدادات › المكتبة › تحميل NSP / XCI مباشرة). أبقِ الملفات الأصلية مكانها.
+Built without %,d of its %,d shaders	جُهزت بدون %,d من مظللاتها الـ %,d
+Delete and import	حذف واستيراد
+Delete the old file first…	حذف الملف القديم أولًا…
+Delete the old game file first?	حذف ملف اللعبة القديم أولًا؟
+Destination	الوجهة
+Direct NSP/XCI: the game reads your original NSP/XCI files, with no .nup copy. Keep them where they are.	NSP/XCI مباشرة: تقرأ اللعبة ملفات NSP/XCI الأصلية، بلا نسخة .nup. أبقِها مكانها.
+From the same folder	من المجلد نفسه
+Import again takes the DLC found now.	«استيراد مجددًا» يأخذ DLC الموجود الآن.
+Imports the game files again first	يستورد ملفات اللعبة مجددًا أولًا
+Installs after the build	تُثبت بعد التجهيز
+It goes on with the screens off and when you leave the app.	يستمر مع إطفاء الشاشات وعند مغادرتك التطبيق.
+It installs after the build when this is on.	تُثبت بعد التجهيز عندما يكون هذا مفعلًا.
+It keeps the game's .nup and is quick when little changed.	يحتفظ بملف .nup للعبة، وهو سريع عندما يكون التغيير قليلًا.
+It reads your original NSP/XCI files directly, no .nup copy, and is quick when little changed.	يقرأ ملفات NSP/XCI الأصلية مباشرة، بلا نسخة .nup، وهو سريع عندما يكون التغيير قليلًا.
+It uses your original NSP and is quick when little changed.	يستخدم ملف NSP الأصلي، وهو سريع عندما يكون التغيير قليلًا.
+Its files show here once it is built.	تظهر ملفاتها هنا بعد تجهيزها.
+Keeps its place	تحتفظ بمكانها
+Keys and firmware are added once for every game. A missing font can crash some games at boot.	تُضاف المفاتيح والبرنامج الثابت مرة لكل الألعاب. قد يسبب خط مفقود انهيار بعض الألعاب عند التشغيل.
+Makes one .nup file from these files, then the game. It goes on in the background and with the screens off.	يصنع ملف .nup واحدًا من هذه الملفات، ثم اللعبة. يستمر في الخلفية ومع إطفاء الشاشات.
+Makes the .nup again from your game files, with the update and DLC chosen above. Asks first, and says what it deletes and keeps.	يصنع .nup من جديد من ملفات لعبتك، مع التحديث وDLC المختارين أعلاه. يسأل أولًا، ويذكر ما يحذفه وما يبقيه.
+No DLC goes in, as you chose.	لا يدخل أي DLC، كما اخترت.
+No DLC was found for this game.	لم يُعثر على DLC لهذه اللعبة.
+No update	بلا تحديث
+No update goes in, as you chose. Choose has the ones found.	لا يدخل أي تحديث، كما اخترت. «اختيار» يعرض ما عُثر عليه.
+Pick the file again first	اختر الملف مجددًا أولًا
+Put the missing NSP/XCI file back first	أعد ملف NSP/XCI المفقود أولًا
+Reading the update you picked	جارٍ قراءة التحديث الذي اخترته
+Reads your NSP/XCI files directly, no .nup copy	يقرأ ملفات NSP/XCI مباشرة، بلا نسخة .nup
+Settings › Library › Folders to build the game again from this page.	الإعدادات › المكتبة › المجلدات لتجهيز اللعبة من هذه الصفحة مجددًا.
+The build uses this plaintext NSP in place.	يستخدم التجهيز ملف NSP غير المشفر هذا في مكانه.
+Time	الوقت
+Untested	لم يُختبر
+Untested game version	إصدار لعبة لم يُختبر
+Where and how	أين وكيف
+Caution	تنبيه
+Warning	تحذير
+Carousel	دوار
+Compact	مدمج
+Covers	أغلفة
+Not played	لم تُلعب
+Played today	لُعبت اليوم
+Played yesterday	لُعبت أمس
+Row	صف
+Build kit checked. Builds of this game use it.	تم فحص حزمة التجهيز. تستخدمها تجهيزات هذه اللعبة.
+Kit file not used	لم يُستخدم ملف الحزمة
+This file could not be opened.	تعذر فتح هذا الملف.
+This file could not be read.	تعذرت قراءة هذا الملف.
+Unsigned build kit used. You said yes to this file before.	استُخدمت حزمة تجهيز غير موقعة. وافقت على هذا الملف من قبل.
+Use an unsigned build kit?	استخدام حزمة تجهيز غير موقعة؟
+Use this kit	استخدام هذه الحزمة
+Allow unsigned build kits	السماح بحزم التجهيز غير الموقعة
+Allow unsigned build kits?	السماح بحزم التجهيز غير الموقعة؟
+Built with an unsigned kit. Allow unsigned build kits is off: rebuild with a signed kit	جُهزت بحزمة غير موقعة. «السماح بحزم التجهيز غير الموقعة» متوقف: أعد التجهيز بحزمة موقعة
+Changed	تغير
+Checked. There is a newer mod kit. The game's Mods & Cheats shows it.	تم الفحص. توجد حزمة تعديلات أحدث. تظهر في «التعديلات وأكواد الغش» للعبة.
+Checked. There is no newer mod kit.	تم الفحص. لا توجد حزمة تعديلات أحدث.
+Checking which build kits are missing.	جارٍ فحص حزم التجهيز المفقودة.
+Download build kits	تنزيل حزم التجهيز
+Download build kits is off, so nothing is downloaded.	«تنزيل حزم التجهيز» متوقف، لذا لا يُنزل شيء.
+Download mod kits	تنزيل حزم التعديلات
+Downloading build kits	جارٍ تنزيل حزم التجهيز
+Each game's kit when you build it	حزمة كل لعبة عند تجهيزها
+Fixed	ثابتة
+For all games	لكل الألعاب
+For my games	لألعابي
+From the kits release on GitHub. Off, nothing is downloaded	من إصدار الحزم على GitHub. عند الإيقاف لا يُنزل شيء
+From the kits release on GitHub. Off, nothing is downloaded, and a game builds only with a kit already here or a kit file	من إصدار الحزم على GitHub. عند الإيقاف لا يُنزل شيء، ولا تُجهز لعبة إلا بحزمة موجودة هنا أو ملف حزمة
+Games that build with one take their signed kit again. A game only an unsigned kit adds is no longer listed from the next start. Builds stay.	الألعاب التي جُهزت بواحدة تأخذ حزمتها الموقعة مجددًا. اللعبة التي لا تضيفها إلا حزمة غير موقعة لا تظهر في القائمة من التشغيل التالي. تبقى التجهيزات.
+Go on	متابعة
+Mod kits, which convert a whole mod such as CTGP Deluxe, are checked with them.	تُفحص معها حزم التعديلات، التي تحول تعديلًا كاملًا مثل CTGP Deluxe.
+Newer ones are downloaded on Wi-Fi	تُنزل الأحدث منها عبر Wi-Fi
+No history for this game's build kit yet.	لا يوجد سجل لحزمة تجهيز هذه اللعبة بعد.
+No longer in it	لم يعد فيها
+None of your games has a build kit to download yet.	لا تملك أي من ألعابك حزمة تجهيز لتنزيلها بعد.
+Not checked, your own file	لم يُفحص، ملفك الخاص
+Not in it	ليس فيها
+Nothing is downloaded until you turn on Download build kits.	لا يُنزل شيء حتى تفعّل «تنزيل حزم التجهيز».
+Only when I build	عندما أجهز فقط
+Remove unsigned kits?	إزالة الحزم غير الموقعة؟
+The games in your library, kept up to date	ألعاب مكتبتك، محدثة دائمًا
+The list of mod kits could not be downloaded. The mod kits on this device stay as they are.	تعذر تنزيل قائمة حزم التعديلات. تبقى حزم التعديلات على هذا الجهاز كما هي.
+Unsigned build kits off	حزم التجهيز غير الموقعة متوقفة
+Unsigned kit, not checked by the project	حزمة غير موقعة، لم يتحقق منها المشروع
+Use mobile data this time	استخدام بيانات الهاتف هذه المرة
+Wait for Wi-Fi	انتظار Wi-Fi
+What's new in the build kit	الجديد في حزمة التجهيز
+Everything in one place over the game.	كل شيء في مكان واحد فوق اللعبة.
+For two screens	لشاشتين
+How should the in-game menus look?	كيف تريد أن تبدو قوائم اللعبة؟
+One menu at the right	قائمة واحدة على اليمين
+Pick how the menus look in a game. The menu's own settings change it later.	اختر شكل القوائم في اللعبة. يمكنك تغييره لاحقًا من إعدادات القوائم.
+The game in full view on top, the menu below.	اللعبة ظاهرة بالكامل في الأعلى، والقائمة في الأسفل.
+The game menu at the left, the settings at the right.	قائمة اللعبة على اليسار، والإعدادات على اليمين.
+Two menus	قائمتان
+Jump to a letter	الانتقال إلى حرف
+Add your firmware first in Settings › Console, then build.	أضف برنامجك الثابت أولًا في الإعدادات › الجهاز، ثم جهز.
+Allow file access: dump folders need it, .nup files do not. Opens Android's settings	السماح بالوصول للملفات: تحتاج إليه مجلدات النسخ، لا ملفات .nup. يفتح إعدادات Android
+Build all that need it	تجهيز كل ما يحتاج
+Build stopped	توقف التجهيز
+Builds shows how far it is.	صفحة «عمليات التجهيز» تعرض مدى تقدمه.
+Checking your games.	جارٍ فحص ألعابك.
+Dump folders need it, .nup files do not.	تحتاج إليه مجلدات النسخ، لا ملفات .nup.
+File gone	الملف لم يعد موجودًا
+Find a game	البحث عن لعبة
+Free some	أفرغ بعضها
+Free up	إفراغ
+Its file is no longer where it was found.	لم يعد ملفها حيث وُجد.
+No game's name has “	لا يحتوي اسم أي لعبة على “
+Open that page	فتح تلك الصفحة
+Open the game from Home to resume it.	افتح اللعبة من «الرئيسية» لاستئنافها.
+Open the game from Home to try it anyway.	افتح اللعبة من «الرئيسية» لتجربتها على أي حال.
+Pick the file	اختر الملف
+Show it	إظهارها
+Show them	إظهارها
+The build stopped. Builds says why and what helps.	توقف التجهيز. صفحة «عمليات التجهيز» تذكر السبب وما يساعد.
+The build stopped. Resume in Builds goes on from there.	توقف التجهيز. «استئناف» في «عمليات التجهيز» يتابع من هناك.
+This device has no browser.	ليس في هذا الجهاز متصفح.
+Use a kit file	استخدام ملف حزمة
+Use a kit file…	استخدام ملف حزمة…
+Working	جارٍ العمل
+Add a folder	إضافة مجلد
+This folder is not there now (an SD card that is out, say). Its games come back when it is.	هذا المجلد غير موجود الآن (بطاقة SD أُخرجت مثلًا). تعود ألعابه عندما يعود.
+What is in the folder?	ماذا في المجلد؟
+Allow alarms	السماح بالمنبهات
+Android has no Alarms & reminders page here	ليس في Android هنا صفحة «المنبهات والتذكيرات»
+Android's own screen while you play. Tap for the game's live stats there.	شاشة Android نفسها أثناء لعبك. المس لعرض إحصاءات اللعبة المباشرة هناك.
+Copying the firmware zip	جارٍ نسخ ملف zip للبرنامج الثابت
+Copying the firmware zip…	جارٍ نسخ ملف zip للبرنامج الثابت…
+Delete the original dump?	حذف النسخة الأصلية؟
+Firmware added	تمت إضافة البرنامج الثابت
+Firmware and keys	البرنامج الثابت والمفاتيح
+Firmware not added: add your prod.keys	لم يُضف البرنامج الثابت: أضف prod.keys
+Firmware not added: add your prod.keys first (Keys, above). The firmware is read then; choose it again if it is not.	لم يُضف البرنامج الثابت: أضف prod.keys أولًا («المفاتيح» أعلاه). يُقرأ البرنامج الثابت عندها؛ اختره مجددًا إن لم يحدث.
+Keys loaded	تم تحميل المفاتيح
+Needed to build a game (Build asks for them). Tap to pick the prod.keys from your own console.	مطلوبة لتجهيز اللعبة («تجهيز» يطلبها). المس لاختيار prod.keys من جهازك الخاص.
+Needs Bottom screen on.	تحتاج إلى تفعيل الشاشة السفلية.
+Nothing to free: no built game still has its original game files in your folders (or the library is still scanning).	لا شيء لإفراغه: لا توجد لعبة مجهزة ما زالت ملفاتها الأصلية في مجلداتك (أو أن المكتبة ما زالت تُمسح).
+Off. Tap to follow the system's touch feedback setting again.	متوقف. المس لاتباع إعداد الاستجابة اللمسية في النظام مجددًا.
+Off: a second screen shows Android's own launcher while you are here. Tap to turn it on.	متوقف: تعرض الشاشة الثانية مشغّل Android نفسه أثناء وجودك هنا. المس لتفعيله.
+Off: games start on this screen, the companion is on the other one. Tap to swap, for a clip-on top screen. Takes effect at the next game start.	متوقف: تبدأ الألعاب على هذه الشاشة، والشاشة المرافقة على الأخرى. المس للتبديل، لشاشة علوية تُثبت بمشبك. يطبق عند تشغيل اللعبة التالي.
+Off: no messages for testers, and the in-game menu in plain words. The log keeps them. Tap to show them.	متوقف: لا رسائل للمختبرين، وقائمة اللعبة بكلمات بسيطة. يحتفظ بها السجل. المس لإظهارها.
+Off: the game keeps the whole screen; Companion in the in-game menu opens the companion over it.	متوقف: تحتفظ اللعبة بالشاشة كاملة؛ «الشاشة المرافقة» في قائمة اللعبة تفتح الشاشة المرافقة فوقها.
+On: a second screen shows the game you are on, with Play and its page. Tap to leave that screen to Android.	مفعل: تعرض الشاشة الثانية اللعبة التي أنت عليها، مع «العب» وصفحتها. المس لترك تلك الشاشة لـ Android.
+On: games start on the other screen, the companion is on this one. Tap to swap back. Takes effect at the next game start.	مفعل: تبدأ الألعاب على الشاشة الأخرى، والشاشة المرافقة على هذه. المس للتبديل من جديد. يطبق عند تشغيل اللعبة التالي.
+On: messages for testers and the in-game menu's tool words show. Tap to turn them off.	مفعل: تظهر رسائل المختبرين وكلمات الأدوات في قائمة اللعبة. المس لإيقافها.
+On: music or a video keeps playing beside the game.	مفعل: تستمر الموسيقى أو الفيديو بجانب اللعبة.
+On: no .nup copy for NSP and XCI	مفعل: لا نسخة .nup لملفات NSP وXCI
+On: pulses run along the 3decker theme's grid. They rest when you stop touching the screen. Tap to turn off.	مفعل: تسري النبضات على شبكة سمة 3decker. تستريح عندما تتوقف عن لمس الشاشة. المس للإيقاف.
+On: soft sounds for each step, choice and Play. Silent when Android's touch sounds are off or the phone is on silent.	مفعل: أصوات خفيفة مع كل خطوة واختيار و«العب». صامتة عندما تكون أصوات اللمس في Android متوقفة أو الهاتف على الصامت.
+On: while you play on this device, a connected TV or monitor shows the companion.	مفعل: أثناء لعبك على هذا الجهاز، يعرض التلفاز أو الشاشة المتصلة الشاشة المرافقة.
+Pages made for one game that show on the second screen while you play, like its map or items. Install, update or remove them.	صفحات صُنعت للعبة معينة وتظهر على الشاشة الثانية أثناء اللعب، مثل خريطتها أو أغراضها. ثبتها أو حدثها أو أزلها.
+Pick the file from the phone's storage (not Recent or a cloud provider), so the app can open it by its path.	اختر الملف من تخزين الهاتف (لا من «الأخيرة» ولا من خدمة سحابية)، ليتمكن التطبيق من فتحه بمساره.
+Pick the folder your firmware is extracted into, or a firmware .zip (its NCA files flat inside, stored or deflated).	اختر المجلد الذي استُخرج فيه برنامجك الثابت، أو ملف .zip للبرنامج الثابت (ملفات NCA فيه بلا مجلدات، مخزنة أو مضغوطة deflate).
+Pick your firmware zip	اختر ملف zip للبرنامج الثابت
+Pick your prod.keys	اختر prod.keys
+Play on the TV is on: the game goes to the TV, its companion stays on this device.	«اللعب على التلفاز» مفعل: تذهب اللعبة إلى التلفاز، وتبقى شاشتها المرافقة على هذا الجهاز.
+Play on the TV: a game starts full screen on a TV or monitor. Tap to follow the system.	اللعب على التلفاز: تبدأ اللعبة بملء الشاشة على التلفاز أو شاشة خارجية. المس لاتباع النظام.
+Reading the firmware…	جارٍ قراءة البرنامج الثابت…
+Reduced: fades and progress only. Tap to follow the system's animation setting again.	مخففة: تلاشٍ وتقدم فقط. المس لاتباع إعداد الحركة في النظام مجددًا.
+Stats: frame rate, frame times, GPU, CPU, temperature, battery and the game's RAM while you play. A four-finger tap on the game hides or shows it. Tap for the game's cover instead.	الإحصاءات: معدل الإطارات وأزمنتها وGPU والمعالج والحرارة والبطارية وRAM اللعبة أثناء لعبك. لمسة بأربعة أصابع على اللعبة تخفيها أو تظهرها. المس لعرض غلاف اللعبة بدلًا منها.
+That file is not a prod.keys the app can read. Your keys were not changed. Pick the prod.keys from your own console, the same version as your firmware.	هذا الملف ليس prod.keys يستطيع التطبيق قراءته. لم تتغير مفاتيحك. اختر prod.keys من جهازك الخاص، من إصدار برنامجك الثابت نفسه.
+The game	اللعبة
+The game's cover stays on the second screen while you play. A four-finger tap on the game hides or shows it. Tap to leave it to Android.	يبقى غلاف اللعبة على الشاشة الثانية أثناء لعبك. لمسة بأربعة أصابع على اللعبة تخفيه أو تظهره. المس لتركها لـ Android.
+The importer is not in this build: the firmware is read when it is.	المستورد ليس في هذا الإصدار: يُقرأ البرنامج الثابت عندما يكون.
+These games are built, so they play and rebuild without their original dump. Keep the original if you will add a later game update: an update can only be applied to the original.	هذه الألعاب مجهزة، فتعمل ويُعاد تجهيزها بدون نسختها الأصلية. احتفظ بالأصل إن كنت ستضيف تحديثًا للعبة لاحقًا: لا يطبق التحديث إلا على الأصل.
+To add a later game update you will need this file again.	لإضافة تحديث للعبة لاحقًا ستحتاج إلى هذا الملف مجددًا.
+Turning this on downloads each amiibo's picture from AmiiboAPI on GitHub (raw.githubusercontent.com) when a page shows it. Off: 3decker-NX's own card, nothing downloaded.	تفعيل هذا ينزل صورة كل amiibo من AmiiboAPI على GitHub (raw.githubusercontent.com) عندما تعرضها صفحة. متوقف: بطاقة 3decker-NX الخاصة، ولا يُنزل شيء.
+Used by games and companions. Missing characters in Android's fonts can prevent a game from starting.	تستخدمها الألعاب والشاشات المرافقة. قد يمنع غياب حروف في خطوط Android لعبة من البدء.
+Waiting for file access	في انتظار الوصول للملفات
+Waiting for file access: allow All files access for the app, and the firmware is read.	في انتظار الوصول للملفات: اسمح للتطبيق بالوصول إلى جميع الملفات، ويُقرأ البرنامج الثابت.
+Without it the app waits in the background, and Android may stop that wait before the night.	بدونه ينتظر التطبيق في الخلفية، وقد يوقف Android ذلك الانتظار قبل الليل.
+Last played	آخر ما لُعب
+Most hours first	الأكثر ساعات أولًا
+Most recent first	الأحدث أولًا
+Newest in the library first	الأحدث في المكتبة أولًا
+Checking the dump	جارٍ فحص النسخة
+Closed	أُغلقت
+Completing	جارٍ الإكمال
+Completing graphics setup	جارٍ إكمال إعداد الرسوميات
+Crashed	انهارت
+Ended	انتهت
+Ended with an error	انتهت بخطأ
+Failed	فشل
+Failed because a game file is damaged	فشل لأن ملف لعبة تالف
+Failed because a game file is missing	فشل لأن ملف لعبة مفقود
+Failed because the game files cannot be used	فشل لأن ملفات اللعبة لا يمكن استخدامها
+Finished	انتهى
+Finishing the pack	جارٍ إنهاء الحزمة
+Not started yet	لم يبدأ بعد
+Ran out of space	نفدت المساحة
+Rewriting the game's code	جارٍ إعادة كتابة برمجة اللعبة
+Stopped at an untested game version	توقف عند إصدار لعبة لم يُختبر
+Stopped because it needs the DLC	توقف لأنه يحتاج إلى DLC
+Stopped responding	توقف عن الاستجابة
+Stopped when the app closed	توقف عند إغلاق التطبيق
+Translating shaders	جارٍ ترجمة المظللات
+Games need a PanVK build with placed memory maps, and not every build has them. Check the release notes for your GPU model.	تحتاج الألعاب إلى إصدار PanVK بخرائط ذاكرة موضوعة (placed)، وليست كل الإصدارات تحتوي عليها. راجع ملاحظات الإصدار لطراز GPU لديك.
+Settings › GPU driver › Add a driver	الإعدادات › تعريف GPU › إضافة تعريف
+Comes from	المصدر
+Each mod comes from its makers' own site. This app hosts none of them; each was tried on a device with the versions it names.	يأتي كل تعديل من موقع صانعيه. لا يستضيف هذا التطبيق أيًا منها؛ وقد جُرب كل منها على جهاز بالإصدارات التي يذكرها.
+Its makers were asked, and allow more	سُئل صانعوه، ويسمحون بأكثر
+License	الترخيص
+Needs a build with mods	يحتاج إلى تجهيز مع التعديلات
+Open the game's Mods & Cheats again to get mods.	افتح «التعديلات وأكواد الغش» للعبة مجددًا للحصول على التعديلات.
+This app hosts none of these files. Get opens the makers' site in your browser.	لا يستضيف هذا التطبيق أيًا من هذه الملفات. «جلب» يفتح موقع الصانعين في متصفحك.
+Site	الموقع
+Tested mods	تعديلات مختبرة
+You may download it and install it	يمكنك تنزيله وتثبيته
+Allow downloads	السماح بالتنزيلات
+Getting the mod kit…	جارٍ جلب حزمة التعديلات…
+Kits come from the kits release on GitHub, and Settings turns downloads off again. The mod itself is never downloaded.	تأتي الحزم من إصدار الحزم على GitHub، وتوقف الإعدادات التنزيل مجددًا. التعديل نفسه لا يُنزل أبدًا.
+Mod kit not downloaded	لم تُنزل حزمة التعديلات
+Its mod kit needs a newer version of 3decker-NX.	تحتاج حزمة تعديلاته إلى إصدار أحدث من 3decker-NX.
+No notes for this mod kit yet.	لا ملاحظات لحزمة التعديلات هذه بعد.
+Copy details	نسخ التفاصيل
+Hide details	إخفاء التفاصيل
+Show details	إظهار التفاصيل
+Building now: the progress is on the game's card.	يجري التجهيز الآن: التقدم على بطاقة اللعبة.
+Import pack	استيراد حزمة
+It is checked before it replaces anything.	تُفحص قبل أن تستبدل أي شيء.
+Pack imported	تم استيراد الحزمة
+Pack not imported	لم تُستورد الحزمة
+Pick the new pack	اختر الحزمة الجديدة
+Pick the pack folder (the one with pack.tsv and shaders/)	اختر مجلد الحزمة (الذي فيه pack.tsv وshaders/)
+Pick the pack's .zip file	اختر ملف .zip للحزمة
+Replace it	استبدالها
+Replace the pack?	استبدال الحزمة؟
+The app needs All files access to read the pack and write it where Build looks for it.	يحتاج التطبيق إلى إذن الوصول إلى جميع الملفات لقراءة الحزمة وكتابتها حيث يبحث عنها التجهيز.
+The app needs All files access to read the pack. Allow it, then import the pack.	يحتاج التطبيق إلى إذن الوصول إلى جميع الملفات لقراءة الحزمة. اسمح به، ثم استورد الحزمة.
+An update	تحديث
+Get the update from the PC	احصل على التحديث من الكمبيوتر
+On your PC	على الكمبيوتر
+The PC is getting it ready	يجهزه الكمبيوتر
+Not tested yet.	لم يُختبر بعد.
+Tested with 2 players.	اختُبر مع لاعبَين.
+Bottom center	أسفل الوسط
+Bottom left	أسفل اليسار
+Bottom right	أسفل اليمين
+Large	كبيرة
+One at a time	واحدة في كل مرة
+Pop-ups look like this	هكذا تبدو النوافذ المنبثقة
+Quieter, under it	أهدأ، تحتها
+Small	صغيرة
+Something worked	نجح شيء ما
+This one waited its turn	هذه انتظرت دورها
+Top left	أعلى اليسار
+Top right	أعلى اليمين
+Up to four	حتى أربع
+Up to two	حتى اثنتين
+Weak connection	اتصال ضعيف
+Close: leave the game. Shaders prepared up to the last two minutes are kept	إغلاق: غادر اللعبة. تُحتفظ المظللات المجهزة حتى آخر دقيقتين
+Finishing the shader in progress, then the game starts	جارٍ إنهاء المظلل الحالي، ثم تبدأ اللعبة
+For the system's graphics driver	لتعريف رسوميات النظام
+Play anyway: start the game now and prepare the rest next time	العب على أي حال: ابدأ اللعبة الآن وجهز الباقي في المرة القادمة
+Preparing shaders	جارٍ تجهيز المظللات
+This happens once for each graphics driver. After that the game starts right away.	يحدث هذا مرة لكل تعريف رسوميات. بعدها تبدأ اللعبة فورًا.
+This game has too many shaders to prepare them all. The rest are made while you play, so some things may appear a little late.	في هذه اللعبة مظللات كثيرة لا يمكن تجهيزها كلها. يُصنع الباقي أثناء لعبك، لذا قد تتأخر بعض الأشياء قليلًا في الظهور.
+About {} minutes left. This game has too many shaders to prepare them all. The rest are made while you play, so some things may appear a little late.	بقي نحو {} دقيقة. في هذه اللعبة مظللات كثيرة لا يمكن تجهيزها كلها. يُصنع الباقي أثناء لعبك، لذا قد تتأخر بعض الأشياء قليلًا في الظهور.
+About {} minutes left at this pace. Play anyway starts the game now and prepares the rest next time.	بقي نحو {} دقيقة بهذه السرعة. «العب على أي حال» يشغل اللعبة الآن ويجهز الباقي في المرة القادمة.
+About {} hours left at this pace. Play anyway starts the game now and prepares the rest next time.	بقي نحو {} ساعة بهذه السرعة. «العب على أي حال» يشغل اللعبة الآن ويجهز الباقي في المرة القادمة.
+Android keeps that button for itself.	يحتفظ Android بهذا الزر لنفسه.
+Change the button	تغيير الزر
+Home opens the game menu already, and held the quick menu.	زر الرئيسية يفتح قائمة اللعبة بالفعل، وبالضغط المطول القائمة السريعة.
+Press the button on your controller that should open the quick menu in a game. Back cancels.	اضغط الزر في يد التحكم الذي تريده لفتح القائمة السريعة في اللعبة. «رجوع» يلغي.
+Remove it	إزالته
+That button sets the volume.	هذا الزر يضبط الصوت.
+The build goes on. Tap a screen to bring it back.	يستمر التجهيز. المس الشاشة لإعادتها.
+Adds a folder with games, with updates and DLC, for builds, for your saves, with your frontend's pictures, or for a frontend: it asks what is in it, then opens the folder picker. Add several in a row, on the phone and on an SD card.	يضيف مجلدًا فيه ألعاب، أو تحديثات ومحتوى إضافي، أو للتجهيزات، أو لبيانات الحفظ، أو صور واجهتك، أو لواجهة: يسأل عما فيه ثم يفتح منتقي المجلدات. أضف عدة مجلدات تباعًا، على الهاتف وعلى بطاقة SD.
+Answers to common questions, and what to try when something fails. Opens the browser.	إجابات على الأسئلة الشائعة وما تجربه عند حدوث خلل. يفتح المتصفح.
+Builds and plays uncompressed NSP and XCI files directly without creating a .nup copy. Saves gigabytes of storage, but the original files must stay where they are and your keys must stay in the app at every start. NSZ and XCZ files still import to .nup.	يجهز ويشغل ملفات NSP وXCI غير المضغوطة مباشرة دون نسخة .nup. يوفر غيغابايتات من التخزين، لكن يجب أن تبقى الملفات الأصلية مكانها وأن تبقى مفاتيحك في التطبيق عند كل تشغيل. ما زالت ملفات NSZ وXCZ تُستورد إلى .nup.
+Checks whether this device can run your games: Android, memory, file access, the GPU and its driver, and each game's needs.	يفحص هل يستطيع هذا الجهاز تشغيل ألعابك: Android والذاكرة والوصول للملفات وGPU وتعريفه ومتطلبات كل لعبة.
+Deletes the original dump of a game that is built already. The game keeps playing from its build. Keep the original while a later update may come: an update needs it.	يحذف النسخة الأصلية للعبة مجهزة بالفعل. تظل اللعبة تعمل من تجهيزها. احتفظ بالأصل ما دام قد يأتي تحديث لاحق: يحتاج التحديث إليه.
+Docked draws as on a TV, up to 1080p. Handheld draws as on the Switch's own screen, up to 720p, which is lighter. Unset, each game uses its own mode.	وضع التلفاز يرسم كما على التلفاز، حتى 1080p. الوضع المحمول يرسم كما على شاشة Switch نفسها، حتى 720p، وهو أخف. إذا لم يُضبط، تستخدم كل لعبة وضعها الخاص.
+Draws a test picture for a few seconds, with no game, and says whether the GPU and its driver passed.	يرسم صورة اختبار لبضع ثوانٍ، بلا لعبة، ويذكر هل نجح GPU وتعريفه.
+Draws frames between the game's own, for smoother motion with a little more input delay. Needs Lossless.dll.	يرسم إطارات بين إطارات اللعبة، لحركة أسلس مع تأخر إدخال أكثر قليلًا. يحتاج إلى Lossless.dll.
+Draws the game's picture at a multiple of the size the game asks for. Above 1x is sharper and needs more of the GPU, below 1x is lighter. From the next start.	يرسم صورة اللعبة بمضاعف للحجم الذي تطلبه اللعبة. أعلى من 1x أوضح ويحتاج إلى GPU أكثر، وأقل من 1x أخف. من التشغيل التالي.
+Draws the picture as a CRT shows it: scanlines, and for the CRT looks an aperture-grille mask and a vignette, curved as well. A game can have its own, and the quick menu changes it live.	يرسم الصورة كما تعرضها شاشة CRT: خطوط مسح، ولأشكال CRT قناع شبكة وتظليل للحواف، ومنحنية أيضًا. يمكن أن يكون للعبة خيارها، وتغيره القائمة السريعة مباشرة.
+Draws the same CRT filter look on a game's companion screen on the bottom screen too, live. Android 13 and later; not on the companion beside the game.	يرسم مظهر فلتر CRT نفسه على الشاشة المرافقة للعبة على الشاشة السفلية أيضًا، مباشرة. Android 13 والأحدث؛ لا على الشاشة المرافقة بجانب اللعبة.
+Dual-screen companions are pages made for one game that show while you play, like its map, items or stats: on a second screen, beside the game or from the in-game menu. Install, update or remove them here, also from a .dsmod.zip file without the internet.	الشاشات المرافقة للشاشتين صفحات صُنعت للعبة معينة وتظهر أثناء لعبك، مثل خريطتها أو أغراضها أو إحصاءاتها: على شاشة ثانية، أو بجانب اللعبة، أو من قائمة اللعبة. ثبتها أو حدثها أو أزلها هنا، وأيضًا من ملف .dsmod.zip دون إنترنت.
+Each game's own	الخاص بكل لعبة
+Each player and the controller on it: its button mapping, the set-up, sticks and rumble. Kept for each controller.	كل لاعب ويد التحكم التي معه: تعيين أزرارها والإعداد والعصي والاهتزاز. تُحفظ لكل يد تحكم.
+Every switch the app's host offers, by area, with a search. Each starts at Auto, which writes nothing.	كل مفتاح يوفره مضيف التطبيق، حسب المجال، مع بحث. كل منها يبدأ على «تلقائي»، وهو لا يكتب شيئًا.
+Finds leftovers and old files the app no longer needs, and removes the ones you tick. Saves are never listed.	يبحث عن البقايا والملفات القديمة التي لم يعد التطبيق يحتاج إليها، ويزيل ما تحدده. لا يُدرج الحفظ أبدًا.
+Home, or hold − and +	الرئيسية، أو اضغط مطولًا على − و+
+How Home shows your games: Grid, Row, Compact, Carousel or Covers. The View button on Home switches it too; hold it to choose.	كيف تعرض «الرئيسية» ألعابك: شبكة أو صف أو مدمج أو دوار أو أغلفة. زر العرض في «الرئيسية» يبدلها أيضًا؛ اضغط عليه مطولًا للاختيار.
+How a controller opens the in-game menus: pressed, the game menu; held, the quick menu. By touch, swipe in from the left edge for the game menu or from the right edge for the quick menu.	كيف تفتح يد التحكم قوائم اللعبة: ضغطة لقائمة اللعبة، وضغط مطول للقائمة السريعة. باللمس، اسحب من الحافة اليسرى لقائمة اللعبة أو من اليمنى للقائمة السريعة.
+How long a pop-up stays before it goes. A warning stays half as long again. With TalkBack on, as long as Android's accessibility timeout asks.	مدة بقاء النافذة المنبثقة قبل اختفائها. يبقى التحذير مدة أطول بالنصف. مع تفعيل TalkBack، المدة التي تطلبها مهلة تسهيلات الاستخدام في Android.
+How many pop-ups show at the same time. The others wait their turn.	عدد النوافذ المنبثقة الظاهرة معًا. تنتظر البقية دورها.
+How the app looks: its background and its colours, on both screens. Games never change.	مظهر التطبيق: خلفيته وألوانه، على الشاشتين. لا تتغير الألعاب أبدًا.
+How the game's picture is scaled up to the screen. FSR and SGSR also sharpen it, the plain filters only scale.	كيف تُكبر صورة اللعبة لتناسب الشاشة. FSR وSGSR يزيدان حدتها أيضًا، والفلاتر العادية تكبّر فقط.
+Keeps the screen on while Home shows a game being prepared. Some phones stop a job once the screen goes off.	يبقي الشاشة مضاءة أثناء عرض «الرئيسية» للعبة يجري تجهيزها. بعض الهواتف توقف المهمة عند إطفاء الشاشة.
+Landscape	أفقي
+Lets a game draw smaller while a scene is heavy, so its frame rate holds.	يتيح للعبة الرسم بحجم أصغر عندما يكون المشهد ثقيلًا، ليثبت معدل إطاراتها.
+Lets adb commands add games, start Prepare and install GPU drivers. Turn it on only while you use adb.	يتيح لأوامر adb إضافة الألعاب وبدء التجهيز وتثبيت تعريفات GPU. فعّله فقط أثناء استخدامك adb.
+Lets games find your amiibo on 3decker-NX's own stand, no figure or keys needed. Off, a game finds no amiibo, as before. A game's own amiibo switch in its Game options comes first. From the next start.	يتيح للألعاب العثور على amiibo على حامل 3decker-NX نفسه، بلا مجسم ولا مفاتيح. عند الإيقاف لا تجد اللعبة أي amiibo، كما كان. مفتاح amiibo الخاص باللعبة في «خيارات اللعبة» له الأولوية. من التشغيل التالي.
+Looks for a newer version of the app on GitHub.	يبحث عن إصدار أحدث من التطبيق على GitHub.
+Make Miis of your own. Games that ask for a Mii list them as the console's.	اصنع شخصيات Mii خاصة بك. الألعاب التي تطلب Mii تعرضها على أنها شخصيات الجهاز.
+New builds start only from 23:00 to 7:00. A build that runs at 7:00 goes on; the next one waits for the night. On Android 14 and newer it asks once for Alarms & reminders, so the builds start on time.	لا تبدأ التجهيزات الجديدة إلا من 23:00 إلى 7:00. التجهيز الجاري عند 7:00 يستمر؛ وينتظر التالي الليل. في Android 14 والأحدث يطلب «المنبهات والتذكيرات» مرة، لتبدأ التجهيزات في وقتها.
+Not set	غير معيّن
+Off, starting a game pauses music or a video, as most games do. On, they keep playing beside the game, a video in picture-in-picture too, and a phone call still pauses the game's sound. From the next game start.	متوقف: تشغيل لعبة يوقف الموسيقى أو الفيديو مؤقتًا، كأغلب الألعاب. مفعل: تستمر بجانب اللعبة، والفيديو في صورة داخل صورة أيضًا، وما زالت المكالمة توقف صوت اللعبة. من تشغيل اللعبة التالي.
+On a device with a second screen: the game you are on, with Play and its page, while you are in the app. Off leaves that screen to Android.	في جهاز له شاشة ثانية: اللعبة التي أنت عليها، مع «العب» وصفحتها، أثناء وجودك في التطبيق. «متوقف» يترك تلك الشاشة لـ Android.
+One game's folders: where its game files, its pack and its saves are. With more than one game, it asks which game first.	مجلدات لعبة واحدة: أين ملفاتها وحزمتها وبيانات حفظها. مع أكثر من لعبة، يسأل أي لعبة أولًا.
+Part of Smooth Experience: no notice when the graphics driver left out parts of the picture.	جزء من «تجربة سلسة»: بلا إشعار عندما يترك تعريف الرسوميات أجزاء من الصورة.
+Part of Smooth Experience: no notice while a game makes graphics in the background. On a first run parts of the picture may be missing for a moment.	جزء من «تجربة سلسة»: بلا إشعار أثناء صنع اللعبة للرسوميات في الخلفية. في أول تشغيل قد تغيب أجزاء من الصورة لحظة.
+Part of Smooth Experience: the game's cover and the 3decker-NX logo instead of log lines, until the game shows.	جزء من «تجربة سلسة»: غلاف اللعبة وشعار 3decker-NX بدل أسطر السجل، حتى تظهر اللعبة.
+Pulses of light run along the 3decker theme's grid, as current through a circuit board. They rest when you stop touching the screen and never run during a game.	نبضات ضوء تسري على شبكة سمة 3decker كتيار في لوحة دوائر. تستريح عندما تتوقف عن لمس الشاشة ولا تعمل أثناء اللعبة.
+Reads the folders again, for games you added or removed while the app was open.	يقرأ المجلدات مجددًا، للألعاب التي أضفتها أو أزلتها والتطبيق مفتوح.
+Sends the newest log of a game run or of a build, for a bug report.	يرسل أحدث سجل لتشغيل لعبة أو لتجهيز، لتقرير خطأ.
+Short messages over the game and in the app, like when the second screen hides or comes back. Off shows none.	رسائل قصيرة فوق اللعبة وفي التطبيق، مثل اختفاء الشاشة الثانية أو عودتها. «متوقف» لا يعرض أيًا منها.
+Shows the frame rate and other values over the game. Tap the row to pick what it shows.	يعرض معدل الإطارات وقيمًا أخرى فوق اللعبة. المس السطر لاختيار ما يعرضه.
+Shows the messages only testers need, such as an unknown switch or an ignored adb command, and the in-game menu's tool words. Off, those messages go to the log only and the in-game menu says it in plain words. On for an app installed before this version, off for a new one. The start screen and the notices over a game are Smooth Experience's, in App › Extras.	يعرض الرسائل التي يحتاج إليها المختبرون فقط، مثل مفتاح غير معروف أو أمر adb متجاهل، وكلمات الأدوات في قائمة اللعبة. عند الإيقاف تذهب هذه الرسائل إلى السجل فقط وتقولها قائمة اللعبة بكلمات بسيطة. مفعل لمن ثبت التطبيق قبل هذا الإصدار، ومتوقف للتثبيت الجديد. شاشة البدء والإشعارات فوق اللعبة تتبع «تجربة سلسة»، في التطبيق › إضافات.
+Shows the rows made for testing in a game's settings: advanced resolution, Upscaler and Dynamic resolution. Developer view is a different switch: it shows technical messages.	يعرض الأسطر المخصصة للاختبار في إعدادات اللعبة: الدقة المتقدمة ورافع الدقة والدقة الديناميكية. «عرض المطور» مفتاح مختلف: يعرض الرسائل التقنية.
+Soft sounds for each step, choice and Play, in the app and in the in-game menus. Silent when Android's touch sounds are off or the phone is on silent.	أصوات خفيفة مع كل خطوة واختيار و«العب»، في التطبيق وفي قوائم اللعبة. صامتة عندما تكون أصوات اللمس في Android متوقفة أو الهاتف على الصامت.
+Starts games on the other screen and the companion on this one, for a clip-on top screen. From the next game start.	يبدأ الألعاب على الشاشة الأخرى والشاشة المرافقة على هذه، لشاشة علوية تُثبت بمشبك. من تشغيل اللعبة التالي.
+The Vulkan driver games run on: the phone's own, or one you installed. A game can have its own.	تعريف Vulkan الذي تعمل به الألعاب: تعريف الهاتف نفسه أو تعريف ثبته. يمكن أن يكون للعبة تعريفها.
+The app's animations and the moving backgrounds. System follows Android's setting, Reduced keeps fades and progress only.	حركات التطبيق والخلفيات المتحركة. «النظام» يتبع إعداد Android، و«مخففة» تُبقي التلاشي والتقدم فقط.
+The app's touch feedback. System follows Android's setting, Off turns the app's own feedback off.	الاستجابة اللمسية للتطبيق. «النظام» يتبع إعداد Android، و«متوقف» يوقف استجابة التطبيق.
+The clock a game sees from its next start.	الساعة التي تراها اللعبة من تشغيلها التالي.
+The console's users, each with saves of their own, and the one games start with.	مستخدمو الجهاز، لكل منهم حفظه، والمستخدم الذي تبدأ به الألعاب.
+The default language and region (such as English, Spanish or Japanese) every game starts in. Once set, each game's Default follows this language instead of the phone's, and a game's own Game language setting can still override it with any fixed language.	اللغة والمنطقة الافتراضيتان (مثل الإنجليزية أو الإسبانية أو اليابانية) اللتان تبدأ بهما كل لعبة. بعد ضبطها، يتبع «الافتراضي» في كل لعبة هذه اللغة بدل لغة الهاتف، ويظل إعداد «لغة اللعبة» الخاص باللعبة قادرًا على تجاوزها بأي لغة ثابتة.
+The folder where your frontend, such as ES-DE or Cocoon, keeps the covers and pictures it scraped. Each game takes its cover and banner from there, and Game options › Pictures can still choose others. The app only reads the folder.	المجلد الذي تحفظ فيه واجهتك، مثل ES-DE أو Cocoon، الأغلفة والصور التي جمعتها. تأخذ كل لعبة غلافها ولافتتها من هناك، و«خيارات اللعبة › الصور» يمكنها اختيار غيرها. يقرأ التطبيق المجلد فقط.
+The highest frame rate games run at. A lower cap saves battery and keeps the device cooler.	أعلى معدل إطارات تعمل به الألعاب. الحد الأدنى يوفر البطارية ويُبقي الجهاز أبرد.
+The menus' soft open sound when a pop-up comes. Only while Sounds is on.	صوت الفتح الخفيف للقوائم عند ظهور نافذة منبثقة. فقط عندما تكون «الأصوات» مفعلة.
+The quick menu's Cheats and Mods tabs: the game's cheats and mods while it runs, each tab when the game has some. A game's own Mods & Cheats page can hide them for that game.	تبويبا «أكواد الغش» و«التعديلات» في القائمة السريعة: أكواد غش اللعبة وتعديلاتها أثناء عملها، كل تبويب عندما يكون للعبة شيء منه. يمكن لصفحة «التعديلات وأكواد الغش» للعبة إخفاؤهما لها.
+The size games with a choice of their own draw at.	الحجم الذي ترسم به الألعاب التي لها خيار خاص.
+The size of a pop-up's text, and with it the pop-up.	حجم نص النافذة المنبثقة، ومعه النافذة.
+The time you played every game in this app, counted only while a game runs. Each game's own time is on its page and on the second screen's card.	الوقت الذي لعبت فيه كل لعبة في هذا التطبيق، ولا يُحسب إلا أثناء عمل لعبة. وقت كل لعبة في صفحتها وعلى بطاقة الشاشة الثانية.
+The touch controls over the game: their layout, when they show, their size and opacity, and vibration.	أزرار اللمس فوق اللعبة: تخطيطها ومتى تظهر وحجمها وشفافيتها والاهتزاز.
+Turning this on downloads each amiibo's picture from AmiiboAPI on GitHub (raw.githubusercontent.com) when a page shows it, while amiibo is on, and keeps it on this device. Off, the app downloads nothing for amiibo and shows its own card.	تفعيل هذا ينزل صورة كل amiibo من AmiiboAPI على GitHub (raw.githubusercontent.com) عندما تعرضها صفحة، ما دام amiibo مفعلًا، ويحتفظ بها على هذا الجهاز. عند الإيقاف لا ينزل التطبيق شيئًا لـ amiibo ويعرض بطاقته الخاصة.
+What a connected TV or monitor shows. System leaves it to Android and the device, as for any app. Play on the TV starts a game full screen there, and the screen it left goes black.	ما يعرضه التلفاز أو الشاشة المتصلة. «النظام» يتركه لـ Android والجهاز، كأي تطبيق. «اللعب على التلفاز» يبدأ اللعبة بملء الشاشة هناك، وتصبح الشاشة التي تركتها سوداء.
+What the second screen shows while you play a game that has no companion: Android's own screen, the game's live stats, or its cover. The stats page's gear picks what it shows and its OLED guards.	ما تعرضه الشاشة الثانية أثناء لعبك لعبة بلا شاشة مرافقة: شاشة Android نفسها أو إحصاءات اللعبة المباشرة أو غلافها. رمز الترس في صفحة الإحصاءات يختار ما تعرضه وحمايات OLED.
+What the version of the app you have brought. It comes from the app's releases on GitHub once and is kept, so it shows without internet after that.	ما جلبه إصدار التطبيق الذي لديك. يأتي من إصدارات التطبيق على GitHub مرة ويُحتفظ به، فيظهر دون إنترنت بعد ذلك.
+Where new builds are written, on the phone or on an SD card. The first folder is the default, and a game page can pick another.	أين تُكتب التجهيزات الجديدة، على الهاتف أو على بطاقة SD. المجلد الأول هو الافتراضي، ويمكن لصفحة لعبة اختيار غيره.
+Where pop-ups show in a game. At the top they come down from the top edge, at the bottom left and right they slide in from that side. Short ones stack away from the edge, the newest nearest it; a longer one shows alone. In the app they always show at the top center, joined into one.	أين تظهر النوافذ المنبثقة في اللعبة. في الأعلى تنزل من الحافة العلوية، وفي أسفل اليسار واليمين تنزلق من ذلك الجانب. القصيرة تتكدس بعيدًا عن الحافة، الأحدث أقربها؛ والأطول تظهر وحدها. في التطبيق تظهر دائمًا أعلى الوسط، مدمجة في واحدة.
+Whether a game keeps the screen in landscape (either side, or one fixed side), or turns with the phone.	هل تُبقي اللعبة الشاشة أفقية (أي جانب، أو جانبًا ثابتًا)، أم تدور مع الهاتف.
+While a companion shows, its screen follows the brightness of the main screen. Off leaves each screen's brightness to Android, so the second screen keeps its own. From the next game start.	أثناء ظهور الشاشة المرافقة، تتبع سطوع الشاشة الرئيسية. «متوقف» يترك سطوع كل شاشة لـ Android، فتحتفظ الشاشة الثانية بسطوعها. من تشغيل اللعبة التالي.
+While you play on this device, a TV or monitor connected by cable or wireless shows the game's companion. With Play on the TV the game goes to the TV, and its companion stays on this device.	أثناء لعبك على هذا الجهاز، يعرض التلفاز أو الشاشة المتصلة بكبل أو لاسلكيًا الشاشة المرافقة للعبة. مع «اللعب على التلفاز» تذهب اللعبة إلى التلفاز وتبقى شاشتها المرافقة على هذا الجهاز.
+Your console's firmware, from a folder or a .zip. The app takes its fonts and Mii parts from it. Use the same version as your keys.	البرنامج الثابت لجهازك، من مجلد أو ملف .zip. يأخذ التطبيق منه خطوطه وأجزاء Mii. استخدم الإصدار نفسه لمفاتيحك.
+Your console's prod.keys. The app needs them to read inside NSP and XCI files and to build a game. They stay inside the app.	ملف prod.keys من جهازك. يحتاج إليه التطبيق للقراءة داخل ملفات NSP وXCI ولتجهيز اللعبة. يبقى داخل التطبيق.
+Missing	مفقود
+Nothing matches. Try another word, or a word of what the setting does.	لا توجد نتائج. جرب كلمة أخرى، أو كلمة مما يفعله الإعداد.
+Search every setting	ابحث في كل الإعدادات
+Search settings	ابحث في الإعدادات
+Advanced, tester settings, adb and Developer view	متقدم، إعدادات المختبِر، adb وعرض المطور
+Automatic	تلقائي
+Both screens, the companion, a TV, rotation, keeping the screen on	الشاشتان، الشاشة المرافقة، التلفاز، التدوير، إبقاء الشاشة مضاءة
+Buttons, touch and controller	الأزرار واللمس ويد التحكم
+GPU driver, picture and speed	تعريف GPU والصورة والسرعة
+Buttons, touch controls and the controller	الأزرار وأزرار اللمس ويد التحكم
+Driver, picture and speed	التعريف والصورة والسرعة
+Folders, builds and space	المجلدات والتجهيزات والمساحة
+Game defaults	افتراضيات اللعبة
+Game, update and DLC folders, builds, space and play time	مجلدات الألعاب والتحديثات وDLC، والتجهيزات، والمساحة، ووقت اللعب
+Home view, theme, haptics, motion, sounds, pop-ups, the in-game panel, updates, Smooth Experience and other apps' sound	عرض الرئيسية والسمة والاهتزاز اللمسي والحركة والأصوات والنوافذ المنبثقة ولوحة اللعبة والتحديثات وتجربة سلسة وأصوات التطبيقات الأخرى
+Keys, firmware and the clock	المفاتيح والبرنامج الثابت والساعة
+Keys, firmware, language and the clock	المفاتيح والبرنامج الثابت واللغة والساعة
+Look, feel and updates	المظهر والإحساس والتحديثات
+Needs	يحتاج إلى
+Reverse	عكس
+The app, credits and licenses	التطبيق والشكر والتقدير والتراخيص
+The app, its games, credits, licenses and circuits lit	التطبيق وألعابه والشكر والتقدير والتراخيص والدوائر المضاءة
+The companion beside the game, a TV, rotation, keeping the screen on	الشاشة المرافقة بجانب اللعبة، التلفاز، التدوير، إبقاء الشاشة مضاءة
+The game's cover	غلاف اللعبة
+Users, Miis and amiibo	المستخدمون وMii وamiibo
+Add another update and DLC folder	إضافة مجلد تحديثات وDLC آخر
+Add every folder you keep games in: the phone, an SD card, both. Open a folder's chip to remove it; its files stay.	أضف كل مجلد تحتفظ فيه بالألعاب: الهاتف أو بطاقة SD أو كليهما. افتح رقاقة المجلد لإزالته؛ تبقى ملفاته.
+Add your firmware	أضف برنامجك الثابت
+Add your keys	أضف مفاتيحك
+Add your keys first: the firmware is read with them	أضف مفاتيحك أولًا: يُقرأ البرنامج الثابت بها
+All set	كل شيء جاهز
+Allow access	السماح بالوصول
+Allow file access first	اسمح بالوصول للملفات أولًا
+Allow file access: the firmware is read then	اسمح بالوصول للملفات: يُقرأ البرنامج الثابت عندها
+Allowed	مسموح
+An NSP or XCI file is locked with your console's keys. The app reads it with them on this device and never sends them anywhere.	ملف NSP أو XCI مقفل بمفاتيح جهازك. يقرأه التطبيق بها على هذا الجهاز ولا يرسلها إلى أي مكان أبدًا.
+Android lets an app read folders outside its own only with this access. The app reads the folders you add, and nothing leaves this device.	لا يتيح Android لتطبيق قراءة مجلدات خارج مجلداته إلا بهذا الإذن. يقرأ التطبيق المجلدات التي تضيفها، ولا يغادر شيء هذا الجهاز.
+Android opens its page for this app: turn the switch on, then come back here.	يفتح Android صفحته لهذا التطبيق: فعّل المفتاح، ثم ارجع إلى هنا.
+As it comes	كما هي
+Building a game	تجهيز لعبة
+Choose another file	اختر ملفًا آخر
+Choose prod.keys	اختر prod.keys
+Copying	جارٍ النسخ
+Every folder with NSP, NSZ, XCI, XCZ, .nup files or dump folders. Add each place you keep games.	كل مجلد فيه ملفات NSP أو NSZ أو XCI أو XCZ أو .nup أو مجلدات نسخ. أضف كل مكان تحتفظ فيه بالألعاب.
+File access	الوصول للملفات
+File access allowed	تم السماح بالوصول للملفات
+Firmware later: needed before your first build	البرنامج الثابت لاحقًا: مطلوب قبل أول تجهيز
+Firmware not added	لم يُضف البرنامج الثابت
+Four steps, about a minute. Everything can be changed later in Settings.	أربع خطوات، نحو دقيقة. يمكنك تغيير كل شيء لاحقًا من الإعدادات.
+Game folders	مجلدات الألعاب
+Games found	ألعاب عُثر عليها
+Games take their fonts from it, Miis their parts. The same version as your keys.	تأخذ الألعاب خطوطها منه، وMii أجزاءها. من إصدار مفاتيحك نفسه.
+Games take their fonts from your console's firmware, and Miis their parts. Without the fonts some games stop at their start.	تأخذ الألعاب خطوطها من البرنامج الثابت لجهازك، وMii أجزاءها. بدون الخطوط تتوقف بعض الألعاب عند بدئها.
+Go to keys	الانتقال إلى المفاتيح
+Keys later: needed before your first build	المفاتيح لاحقًا: مطلوبة قبل أول تجهيز
+Keys, firmware and folders stay on this device.	تبقى المفاتيح والبرنامج الثابت والمجلدات على هذا الجهاز.
+Looking for your games	جارٍ البحث عن ألعابك
+Needed for	مطلوب لـ
+Not a prod.keys. Nothing was changed.	ليس prod.keys. لم يتغير شيء.
+Not added yet	لم تُضف بعد
+Not allowed yet	لم يُسمح بعد
+Not read. Pick your own console's firmware, the same version as your keys	لم يُقرأ. اختر البرنامج الثابت لجهازك الخاص، من إصدار مفاتيحك نفسه
+Pick your firmware folder	اختر مجلد البرنامج الثابت
+Reading	جارٍ القراءة
+Reading your games	جارٍ قراءة ألعابك
+Setting up 3decker-NX	جارٍ إعداد 3decker-NX
+The app reads your games and your firmware where you keep them, on this device or an SD card. Android asks for this once.	يقرأ التطبيق ألعابك وبرنامجك الثابت حيث تحتفظ بها، على هذا الجهاز أو بطاقة SD. يطلب Android هذا مرة واحدة.
+The prod.keys of your own console. The app opens NSP and XCI files with them; they never leave this device.	ملف prod.keys من جهازك الخاص. يفتح التطبيق ملفات NSP وXCI به؛ ولا يغادر هذا الجهاز أبدًا.
+Update and DLC folders	مجلدات التحديثات وDLC
+Updates and DLC in a folder of their own? Add it too	تحديثات وDLC في مجلد منفصل؟ أضفه أيضًا
+Use the Games folder	استخدام مجلد الألعاب
+Welcome	مرحبًا
+Where are your games?	أين ألعابك؟
+Your games are set up	تم إعداد ألعابك
+Your games show on Home now. Anything here can be changed later in Settings.	تظهر ألعابك في «الرئيسية» الآن. يمكنك تغيير أي شيء هنا لاحقًا من الإعدادات.
+Your own Switch games, built for this device. Four short steps: file access, your keys, your firmware, your games.	ألعاب Switch التي تملكها، مجهزة لهذا الجهاز. أربع خطوات قصيرة: الوصول للملفات ومفاتيحك وبرنامجك الثابت وألعابك.
+Ask me when I build	اسألني عند التجهيز
+Downloads run on Wi-Fi only. You can change it in Settings › App › Build kits.	التنزيلات تعمل على Wi-Fi فقط. يمكنك تغيير ذلك من الإعدادات › التطبيق › حزم التجهيز.
+Your built game plays	لعبتك المجهزة تعمل
+Your games stay as they are	تبقى ألعابك كما هي
+The game stopped	توقفت اللعبة
+The game stopped while starting	توقفت اللعبة أثناء البدء
+Black after 30 min	أسود بعد 30 دقيقة
+Black background	خلفية سوداء
+Dim after 10 min	تعتيم بعد 10 دقائق
+Dim fixed labels	تعتيم النصوص الثابتة
+Graph	رسم بياني
+Header pills	كبسولات العنوان
+On pace	في وقتها
+Pixel shifter	تحريك البكسل
+This run	هذا التشغيل
+Brightness	السطوع
+Charge or watts, and time left.	الشحن أو الواط، والوقت المتبقي.
+Chip temperature; ▲ is this run's highest.	حرارة الشريحة؛ ▲ أعلى قيمة في هذا التشغيل.
+Continue the game	متابعة اللعبة
+Cool	بارد
+Frame-time graph. Tap to switch between Live and Last 30 s.	رسم زمن الإطار. المس للتبديل بين «مباشر» و«آخر 30 ث».
+Frames each second. The pill sets the cap.	إطارات في الثانية. الكبسولة تضبط الحد.
+Frames each second. The pill under it sets the frame rate cap.	إطارات في الثانية. الكبسولة تحتها تضبط حد الإطارات.
+Frames on time. 90 % or more feels smooth.	الإطارات في وقتها. 90 % أو أكثر تبدو سلسة.
+Game RAM %.1f GB, at most %.1f GB this run; the phone %.1f of %.1f GB in use	RAM اللعبة %.1f GB، وبحد أقصى %.1f GB في هذا التشغيل؛ الهاتف %.1f من %.1f GB مستخدمة
+Game memory, and the phone's in use.	ذاكرة اللعبة، والمستخدم من ذاكرة الهاتف.
+Graphics chip load, clock and VRAM.	حمل شريحة الرسوميات وترددها وVRAM.
+Guide	الدليل
+How busy the graphics chip is, its clock, and the video memory the game uses (VRAM).	مدى انشغال شريحة الرسوميات وترددها وذاكرة الفيديو التي تستخدمها اللعبة (VRAM).
+How long one frame takes. 16.7 ms is 60 FPS; lower is faster.	المدة التي يستغرقها إطار واحد. 16.7 ms تعني 60 FPS؛ الأقل أسرع.
+How long this game has been running.	مدة عمل هذه اللعبة.
+How long this game has run.	مدة عمل هذه اللعبة.
+Live	مباشر
+Main cores' clock. Cap: what the system allows.	تردد الأنوية الرئيسية. الحد: ما يسمح به النظام.
+Screen	الشاشة
+Slowest 1 % of frames. Close to FPS: no stutter.	أبطأ 1 % من الإطارات. قربها من FPS: لا تقطع.
+Stats settings	إعدادات الإحصاءات
+The battery's charge, or the power drawn in watts, and the time left.	شحن البطارية، أو الطاقة المستهلكة بالواط، والوقت المتبقي.
+The chip's temperature. The ▲ number is the highest this run.	حرارة الشريحة. رقم ▲ هو الأعلى في هذا التشغيل.
+The frame rate of the slowest 1 % of frames. Close to the FPS means no stutter.	معدل إطارات أبطأ 1 % من الإطارات. قربه من FPS يعني لا تقطع.
+The main cores' clock now and at most. CPU cap: how far the system lets them run.	تردد الأنوية الرئيسية الآن وأقصاه. حد المعالج: إلى أي مدى يسمح النظام لها.
+The memory the game uses, and the phone's memory in use of all of it.	الذاكرة التي تستخدمها اللعبة، والمستخدم من ذاكرة الهاتف كلها.
+The share of the latest frames that came on time. 90 % or more feels smooth.	نسبة أحدث الإطارات التي وصلت في وقتها. 90 % أو أكثر تبدو سلسة.
+This game's Resolution sets the mode (the game's page › Graphics).	«الدقة» في هذه اللعبة تحدد الوضع (صفحة اللعبة › الرسوميات).
+Throttling	خنق حراري
+Time per frame. 16.7 ms is 60 FPS.	الوقت لكل إطار. 16.7 ms تعني 60 FPS.
+Tip: hold any number to see what it means. Kept for every game; a touch wakes a dimmed screen.	نصيحة: اضغط مطولًا على أي رقم لترى معناه. يُحفظ لكل لعبة؛ ولمسة توقظ الشاشة المعتمة.
+Waiting for frames	في انتظار الإطارات
+Warm	دافئ
+Accent	لون التمييز
+At least as dark as the quiet text needs. The slider only goes darker.	داكن على الأقل بقدر ما يحتاج النص الخافت. المنزلق يزيده دكنة فقط.
+At least as light as the quiet text needs. The slider only goes lighter.	فاتح على الأقل بقدر ما يحتاج النص الخافت. المنزلق يزيده فتاحة فقط.
+Background	الخلفية
+Charcoal	فحمي
+Choose a picture	اختر صورة
+Choose another picture	اختر صورة أخرى
+Controller focus	تركيز يد التحكم
+Corners	الزوايا
+Custom could not be written there.	تعذرت كتابة السمة المخصصة هناك.
+Custom is in the file now.	السمة المخصصة في الملف الآن.
+Dim	تعتيم
+Dim the background	تعتيم الخلفية
+Export Custom to a file	تصدير السمة المخصصة إلى ملف
+Forest	غابة
+From your picture	من صورتك
+Frosted	مصنفر
+Frosted and glass panels also round the buttons and move with a soft spring. Glass shows your background through them; the Theme page's Glass switch gives it to Custom too.	اللوحات المصنفرة والزجاجية تدوّر الأزرار أيضًا وتتحرك بمرونة ناعمة. الزجاج يُظهر خلفيتك من خلاله؛ ومفتاح الزجاج في صفحة السمة يعطيه للسمة المخصصة أيضًا.
+Glass	زجاج
+Gliding ring	حلقة منزلقة
+Ground	الأرضية
