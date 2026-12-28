@@ -81,6 +81,8 @@ def _synth_module(*, funcs, code_writes=(), ro_writes=(), imports=(), relas=(), 
     mod = Image.__new__(Image)
     mod.image, mod.text_end, mod.functions = bytes(img), text_end, dict(funcs)
     mod.imports, mod.bodies, mod.fingerprints = None, {}, {}
+    from capstone import Cs, CS_ARCH_ARM64, CS_MODE_ARM
+    mod.traps, mod.md = False, Cs(CS_ARCH_ARM64, CS_MODE_ARM); mod.md.detail = True   # as Image.__init__ sets them: a locator may decode with the matcher's own disassembler
     return mod
 
 
