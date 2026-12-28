@@ -22,7 +22,7 @@ import dev.nxnative.android.R;
 
 /**
  * A cover's state as a mark (Home's covers in every view, Round 5 of the Home design): one round mark top right, 24 dp on a cover of 150 dp, smaller on a
- * smaller one. The check for Ready, an arrow for an update found, the tool for Build needed, the folder for a file that is gone, the layers for a version
+ * smaller one. The check for Ready, an arrow for an update found, the tool for Not prepared yet, the folder for a file that is gone, the layers for a version
  * this app does not build, a square for a build that stopped, an hourglass and its place ("#2", on a pale banana) for a game that waits in the build queue. A build that runs grows
  * the mark to the left into a yellow pill (BuildPill): the heavy hammer at its left, the percent at its right, filling from the left. A game without a
  * profile gets the NO SUPPORT tape (Tape) across its greyed cover instead of a mark. The words stay where there is room (the bottom screen's card,

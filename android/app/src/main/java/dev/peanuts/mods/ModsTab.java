@@ -47,7 +47,7 @@ import dev.peanuts.PeanutsPrefs;
  *     possible here, Next start, or the kind), a switch that acts at once (CheatsBridge.set: the host's dm_cheat_set) and is kept for the next start. The chips
  *     follow the host while the tab shows (CheatsBridge.status, twice a second): a cheat the host refused flips back and says why.</li>
  * <li>All off at the top (X), a search field from 15 cheats on, Y on a row: its details.</li>
- * <li>The game's mods: a switch each, "Next start" or "Needs a build" (a code mod; its build is on the game's page). A change offers Restart the game, with a
+ * <li>The game's mods: a switch each, "Next start" or "Not prepared yet" (a code mod; its build is on the game's page). A change offers Restart the game, with a
  *     line to save in the game first.</li>
  * </ul>
  */
@@ -756,7 +756,7 @@ public final class ModsTab {
         name.setSingleLine(true);
         name.setEllipsize(TextUtils.TruncateAt.END);
         r.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        TextView chip = chip(c, m.misplaced() ? "Not read" : m.hasCode() ? "Needs a build" : "Next start");   // as the Mods section's (ModsSection.modRow)
+        TextView chip = chip(c, m.misplaced() ? "Not read" : m.hasCode() ? "Not prepared yet" : "Next start");   // as the Mods section's (ModsSection.modRow)
         if (m.hasCode()) { chip.setTextColor(0xFF2A1D0C); ((GradientDrawable) chip.getBackground()).setColor(YELLOW); }
         r.addView(chip);
         Switch sw = new Switch(c);

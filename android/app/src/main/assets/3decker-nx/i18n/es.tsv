@@ -75,7 +75,7 @@ Sort	Ordenar
 Name A–Z	Nombre A–Z
 Recently added	Agregados recientemente
 Ready	Listo
-Build needed	Falta preparar
+Not prepared yet	Falta preparar
 Building	Preparando
 Queued	En cola
 A game's name	Nombre de un juego
@@ -95,7 +95,7 @@ Request a game	Pedir un juego
 Ask for a game to be added (opens GitHub Discussions)	Pide que se agregue un juego (abre GitHub Discussions)
 Report this game	Reportar este juego
 What works, or a problem, on GitHub	Lo que funciona, o un problema, en GitHub
-Keep Ready, Build needed and Not supported yet apart	Separar Listo, Falta preparar y Aún no compatible
+Keep Ready, Not prepared yet and Not supported yet apart	Separar Listo, Falta preparar y Aún no compatible
 # Settings: sections
 Library	Biblioteca
 Console	Consola
@@ -2005,7 +2005,6 @@ This share holds no file. Share a mod's zip with 3decker-NX.	Esto que compartist
 This zip	Este zip
 This zip cannot be read. It may be damaged or still downloading. Nothing was added.	No se puede leer este zip. Puede estar dañado o todavía descargándose. No se agregó nada.
 Left and right change the number, A types one.	Izquierda y derecha cambian el número, A escribe uno.
-Needs a build	Necesita una preparación
 No cheats for this game: add them on the game's page, Mods & Cheats.	No hay trucos para este juego: agrégalos en la página del juego, Mods y trucos.
 Not read	Sin leer
 Restart	Reiniciar
@@ -3463,7 +3462,7 @@ Use the system driver	Usar el driver del sistema
 Get the driver	Conseguir el driver
 Driver later: Settings, GPU driver	Driver después: Ajustes, driver de GPU
 Switch 1 games show on Home. Every other console, from NES to Switch 2, is under Consoles.	Los juegos de Switch 1 salen en Home. Las demás consolas, de NES a Switch 2, están en Consolas.
-A game that says Build needed is prepared once for your phone: it takes a few minutes, then it opens fast.	Un juego que dice Falta preparar se prepara una vez para tu teléfono: tarda unos minutos y luego abre rápido.
+A game that says Not prepared yet is prepared once for your phone: it takes a few minutes, then it opens fast.	Un juego que dice Falta preparar se prepara una vez para tu teléfono: tarda unos minutos y luego abre rápido.
 Something fails? Settings, Help: share the log, or check that your game works.	¿Algo falla? Ajustes, Ayuda: comparte el registro o revisa si tu juego funciona.
 Step 5	Paso 5
 Phones with an Adreno chip run most games best with a Turnip driver; other chips with their own. A game can still have its own driver.	Los teléfonos con chip Adreno corren la mayoría de los juegos mejor con un driver Turnip; otros chips, con el suyo. Cada juego puede tener su propio driver.
@@ -3674,7 +3673,7 @@ Log, {}	Registro, {}
 Log ({})	Registro ({})
 Only the list entry goes. Its files stay, and while they're in one of your folders the next scan adds it back.	Solo se quita la entrada de la lista. Sus archivos se quedan y, mientras estén en una de tus carpetas, el siguiente escaneo lo vuelve a añadir.
 Deletes {}. This can't be undone: the game needs a new build to play again.	Borra {}. No se puede deshacer: el juego necesitará una nueva preparación para volver a jugarse.
-Deletes {}. This can't be undone. The game's file stays, so the next scan adds the game back as Build needed.	Borra {}. No se puede deshacer. El archivo del juego se queda, así que el siguiente escaneo vuelve a añadir el juego como Falta preparar.
+Deletes {}. This can't be undone. The game's file stays, so the next scan adds the game back as Not prepared yet.	Borra {}. No se puede deshacer. El archivo del juego se queda, así que el siguiente escaneo vuelve a añadir el juego como Falta preparar.
 Deletes {}. This can't be undone. The game's file stays, so the next scan adds the game back.	Borra {}. No se puede deshacer. El archivo del juego se queda, así que el siguiente escaneo vuelve a añadir el juego.
 Remove and delete {}	Quitar y borrar {}
 Deleting {}…	Borrando {}…
@@ -3764,9 +3763,9 @@ Pre-release	Versión previa
 files	archivos
 for	para
 and	y
-Build needed about {} to {} min	Falta preparar, unos {} a {} min
-Build needed under 1 min	Falta preparar, menos de 1 min
-Build needed about {} h	Falta preparar, unas {} h
+Not prepared yet about {} to {} min	Falta preparar, unos {} a {} min
+Not prepared yet under 1 min	Falta preparar, menos de 1 min
+Not prepared yet about {} h	Falta preparar, unas {} h
 Update {}	Actualización {}
 Version {} is available, {}	La versión {} está disponible, {}
 About, {}	Acerca de, {}

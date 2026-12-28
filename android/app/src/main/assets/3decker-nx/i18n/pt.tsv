@@ -75,7 +75,7 @@ Sort	Ordenar
 Name A–Z	Nome A–Z
 Recently added	Adicionados recentemente
 Ready	Pronto
-Build needed	Precisa preparar
+Not prepared yet	Precisa preparar
 Building	Preparando
 Queued	Na fila
 A game's name	Nome de um jogo
@@ -95,7 +95,7 @@ Request a game	Pedir um jogo
 Ask for a game to be added (opens GitHub Discussions)	Peça para adicionar um jogo (abre o GitHub Discussions)
 Report this game	Reportar este jogo
 What works, or a problem, on GitHub	O que funciona, ou um problema, no GitHub
-Keep Ready, Build needed and Not supported yet apart	Separar Pronto, Precisa preparar e Ainda sem suporte
+Keep Ready, Not prepared yet and Not supported yet apart	Separar Pronto, Precisa preparar e Ainda sem suporte
 # Settings: sections
 Library	Biblioteca
 Console	Console
@@ -2005,7 +2005,6 @@ This share holds no file. Share a mod's zip with 3decker-NX.	Este compartilhamen
 This zip	Este zip
 This zip cannot be read. It may be damaged or still downloading. Nothing was added.	Não dá para ler este zip. Ele pode estar corrompido ou ainda baixando. Nada foi adicionado.
 Left and right change the number, A types one.	Esquerda e direita mudam o número, A digita um.
-Needs a build	Precisa de uma preparação
 No cheats for this game: add them on the game's page, Mods & Cheats.	Sem trapaças para este jogo: adicione na página do jogo, Mods e trapaças.
 Not read	Não lido
 Restart	Reiniciar
@@ -3463,7 +3462,7 @@ Use the system driver	Usar o driver do sistema
 Get the driver	Obter o driver
 Driver later: Settings, GPU driver	Driver depois: Configurações, Driver de GPU
 Switch 1 games show on Home. Every other console, from NES to Switch 2, is under Consoles.	Os jogos de Switch 1 aparecem no Início. Os outros consoles, do NES ao Switch 2, ficam em Consoles.
-A game that says Build needed is prepared once for your phone: it takes a few minutes, then it opens fast.	Um jogo que diz Precisa preparar é preparado uma vez para o seu celular: leva alguns minutos, depois abre rápido.
+A game that says Not prepared yet is prepared once for your phone: it takes a few minutes, then it opens fast.	Um jogo que diz Precisa preparar é preparado uma vez para o seu celular: leva alguns minutos, depois abre rápido.
 Something fails? Settings, Help: share the log, or check that your game works.	Algo falha? Configurações, Ajuda: compartilhe o log ou veja se seu jogo funciona.
 Step 5	Passo 5
 Phones with an Adreno chip run most games best with a Turnip driver; other chips with their own. A game can still have its own driver.	Celulares com chip Adreno rodam a maioria dos jogos melhor com um driver Turnip; outros chips, com o próprio. Um jogo ainda pode ter o seu próprio driver.
@@ -3674,7 +3673,7 @@ Log, {}	Log, {}
 Log ({})	Log ({})
 Only the list entry goes. Its files stay, and while they're in one of your folders the next scan adds it back.	Só a entrada da lista sai. Os arquivos ficam e, enquanto estiverem numa das suas pastas, a próxima busca o adiciona de volta.
 Deletes {}. This can't be undone: the game needs a new build to play again.	Apaga {}. Não dá para desfazer: o jogo precisa ser preparado de novo para jogar.
-Deletes {}. This can't be undone. The game's file stays, so the next scan adds the game back as Build needed.	Apaga {}. Não dá para desfazer. O arquivo do jogo fica, então a próxima busca adiciona o jogo de volta como Precisa preparar.
+Deletes {}. This can't be undone. The game's file stays, so the next scan adds the game back as Not prepared yet.	Apaga {}. Não dá para desfazer. O arquivo do jogo fica, então a próxima busca adiciona o jogo de volta como Precisa preparar.
 Deletes {}. This can't be undone. The game's file stays, so the next scan adds the game back.	Apaga {}. Não dá para desfazer. O arquivo do jogo fica, então a próxima busca adiciona o jogo de volta.
 Remove and delete {}	Remover e apagar {}
 Deleting {}…	Apagando {}…
@@ -3725,7 +3724,7 @@ Not in the list: that game has no profile in 3decker-NX yet. GameCube, Wii, Wii 
 tested: playable	testado: jogável
 new profile, not fully tested	perfil novo, ainda não testado a fundo
 has a profile	tem perfil
-Each game you added. A check mark means ready to play. Build needed means the game is prepared once for your phone: a few minutes, then it opens fast. Touch and hold a game for its page: settings, mods, saves.	Cada jogo que você adicionou. A marca de seleção quer dizer pronto para jogar. Precisa preparar quer dizer que o jogo é preparado uma vez para o seu celular: alguns minutos, e depois ele abre rápido. Toque e segure um jogo para ver a página dele: configurações, mods, salvamentos.
+Each game you added. A check mark means ready to play. Not prepared yet means the game is prepared once for your phone: a few minutes, then it opens fast. Touch and hold a game for its page: settings, mods, saves.	Cada jogo que você adicionou. A marca de seleção quer dizer pronto para jogar. Precisa preparar quer dizer que o jogo é preparado uma vez para o seu celular: alguns minutos, e depois ele abre rápido. Toque e segure um jogo para ver a página dele: configurações, mods, salvamentos.
 Prepare them all	Preparar todos
 Prepares every game that needs it, one after the other. It goes on with the screen off and when you leave the app.	Prepara todos os jogos que precisam, um depois do outro. Continua com a tela apagada e quando você sai do app.
 Other consoles	Outros consoles
@@ -3879,9 +3878,9 @@ Pre-release	Pré-lançamento
 files	arquivos
 for	para
 and	e
-Build needed about {} to {} min	Precisa preparar, uns {} a {} min
-Build needed under 1 min	Precisa preparar, menos de 1 min
-Build needed about {} h	Precisa preparar, umas {} h
+Not prepared yet about {} to {} min	Precisa preparar, uns {} a {} min
+Not prepared yet under 1 min	Precisa preparar, menos de 1 min
+Not prepared yet about {} h	Precisa preparar, umas {} h
 Update {}	Atualização {}
 Version {} is available, {}	A versão {} está disponível, {}
 About, {}	Sobre, {}

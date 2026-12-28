@@ -38,21 +38,21 @@ checked by reading the sources (`peanuts/tests/test_home_views.py`, `test_home_f
 
 ## Tabs
 
-- The states, each only when it has games: All, Building (while something builds, its count in banana), Ready, Build needed, Not Supported Yet. No
+- The states, each only when it has games: All, Building (while something builds, its count in banana), Ready, Not prepared yet, Not Supported Yet. No
   tab row when one state has every game.
 - No other tabs: a tab is a state of the games, nothing else.
 - L and R step through the tabs, round.
 
 ## The order
 
-- Sort: Last played (the default), Name A to Z, Recently added, Play time (`LibrarySort`); Ready, Build needed and Not Supported Yet apart unless the
+- Sort: Last played (the default), Name A to Z, Recently added, Play time (`LibrarySort`); Ready, Not prepared yet and Not Supported Yet apart unless the
   player joins them. What builds comes first in All.
 
 ## A cover
 
 - Corners 16 dp; a 3 dp banana ring 3 dp outside the cover when it has the focus (or is the split pane's game); it grows a little (Motion.focus).
 - One mark at the top right, a sixth of the cover between 18 and 24 dp, a third of that in from the corner: the green check for Ready, the update
-  arrow (banana while new, quiet once seen), the tool for Build needed, a folder for a file that is gone, layers for a version this app does not
+  arrow (banana while new, quiet once seen), the tool for Not prepared yet, a folder for a file that is gone, layers for a version this app does not
   build, a stop for a build that stopped, the hammer pill with its percent while it builds, "#2" on a pale banana in the queue.
 - "New" at the top left, the mark's height, banana: seen less than 14 days ago and never started (`HomeOrder.isNew`).
 - Not Supported Yet: greyed under a NO SUPPORT tape (only peanuts under 72 dp).

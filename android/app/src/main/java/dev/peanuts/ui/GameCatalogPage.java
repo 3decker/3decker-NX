@@ -229,7 +229,7 @@ public final class GameCatalogPage extends Activity {
         String s = state;
         if (s == null) return PUi.small(this, "Not in your library");
         boolean ready = s.equals("Ready");
-        TextView t = PUi.status(this, "In your library, " + s.toLowerCase(Locale.ROOT), ready ? R.color.bn_leaf : s.equals("Build needed") ? R.color.bn_text_2 : R.color.bn_danger);
+        TextView t = PUi.status(this, "In your library, " + s.toLowerCase(Locale.ROOT), ready ? R.color.bn_leaf : s.equals("Not prepared yet") ? R.color.bn_text_2 : R.color.bn_danger);
         t.setMaxLines(2);
         return t;
     }

@@ -29,9 +29,9 @@ call `Haptics` themselves, and both would play.
   phone's dock (Find's field, the pinned tabs, the view's name, Covers' name bar), the covers' marks (the building pill with the hammer, the NO SUPPORT
   tape). `MainActivity.buildHome`'s Peanuts block takes `Library.headerTools` (`HomeBar`, one bar: Find, Sort, View, Build all, the app's update) and
   adds FAQ, Settings and `users.ProfileButton` to it.
-- `Library` — Home's game box (SPEC3): the filter row (All · Building · Ready · Build needed · Not Supported Yet, Find; Building only while a build or
+- `Library` — Home's game box (SPEC3): the filter row (All · Building · Ready · Not prepared yet · Not Supported Yet, Find; Building only while a build or
   upstream's Prepare runs, its count in banana), then one cover grid (PUi.tile at cell size with the NACP icon, four columns on a handheld, the state on the cover,
-  the name under it; Building → Ready by last played → Build needed A–Z → Not Supported Yet A–Z, no sections). Tap = Play (`Upstream.launch`, Banana's
+  the name under it; Building → Ready by last played → Not prepared yet A–Z → Not Supported Yet A–Z, no sections). Tap = Play (`Upstream.launch`, Banana's
   `MainActivity.launch` by reflection) for a ready listed game, the sheet otherwise; long press / Y = Banana's Manage (listed) or the sheet (scanned); L/R shoulders
   = previous/next filter. The Building filter holds the full cards (the build card, upstream's Ondevice card) two per row; in All the building game is a cover with
   a progress strip and a `Building · N %` chip that opens that filter. The first-run setup (`SetupPage`, `SetupPeanut`) in place of the library until a game folder is set and the setup ended; the scan (`LibraryScanner`) and the catalog

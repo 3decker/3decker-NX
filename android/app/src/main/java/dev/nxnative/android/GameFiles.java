@@ -178,7 +178,7 @@ final class GameFiles {
         return it.shape == Shape.NUP || it.shape == Shape.COPY || it.shape == Shape.BUILD_GAME_PART && isNupName(it.file);
     }
 
-    /** Whether the item is a pack (the game's build): without it, the game's .nup is listed again as Build needed */
+    /** Whether the item is a pack (the game's build): without it, the game's .nup is listed again as Not prepared yet */
     static boolean isPack(Item it) {
         return it.shape == Shape.PACK || it.shape == Shape.BUILD_GAME_PART && it.file.getName().equals("pack") || it.shape == Shape.APP && it.label.startsWith("packs/");
     }

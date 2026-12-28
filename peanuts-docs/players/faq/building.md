@@ -12,7 +12,7 @@ app finds your games is on [Your library](library.md).
 The first-run setup adds your keys, your firmware and your game folders: see [Getting started](getting-started.md). Home then
 shows your games.
 
-1. Tap the cover of a game that says **Build needed**. Its page opens at its **Build** area.
+1. Tap the cover of a game that says **Not prepared yet**. Its page opens at its **Build** area.
 2. Check **Game files**: the **Base**, the **Update** that goes in and the **DLC** (see
    [How do updates and DLC work?](library.md#how-do-updates-and-dlc-work)).
 3. Check **Where and how**: the **Destination** of the build, the **Space** it needs against what is free there, the
@@ -79,7 +79,7 @@ Yes. While a game builds, the yellow button of another game says **Add to queue*
 put the device on its charger and go to sleep.
 
 **Build all** in Home's header (on a phone held upright, in the dock) shows while a game needs a build. It checks your games,
-asks once (**Build 3 games?**, naming them), and **Build all** puts them into the queue: every game that says **Build needed**,
+asks once (**Build 3 games?**, naming them), and **Build all** puts them into the queue: every game that says **Not prepared yet**,
 every game whose build stopped, and every built game whose build is of an earlier app version ("part of its build is made
 again"). It leaves out a game whose page asks first: one whose file is gone, one of an untested version, or one that needs an
 import again. The question names them.

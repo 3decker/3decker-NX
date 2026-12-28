@@ -31,7 +31,7 @@ public final class HomeFiltersJvmTest {
         check("every game not supported yet", row(HomeFilters.chips(0, 0, 0, 2)), "-");
         check("an empty library", row(HomeFilters.chips(0, 0, 0, 0)), "-");
         check("ready and build needed: no Not Supported Yet 0", row(HomeFilters.chips(0, 10, 2, 0)), "ARN");
-        check("ready and not supported yet: no Build needed 0", row(HomeFilters.chips(0, 10, 0, 1)), "ARU");
+        check("ready and not supported yet: no Not prepared yet 0", row(HomeFilters.chips(0, 10, 0, 1)), "ARU");
         check("all three", row(HomeFilters.chips(0, 1, 1, 1)), "ARNU");
         check("something builds, the rest ready: the row stays with Building", row(HomeFilters.chips(1, 11, 0, 0)), "ABR");
         check("the only game builds: All and Building as before", row(HomeFilters.chips(1, 0, 0, 0)), "AB");
@@ -39,7 +39,7 @@ public final class HomeFiltersJvmTest {
 
         // a chosen filter whose chip went: All
         boolean[] readyOnly = HomeFilters.chips(0, 12, 0, 0), mixed = HomeFilters.chips(0, 10, 2, 0);
-        check("Build needed chosen, its last game built: All", HomeFilters.shown(BUILD, HomeFilters.chips(0, 12, 0, 0)), ALL);
+        check("Not prepared yet chosen, its last game built: All", HomeFilters.shown(BUILD, HomeFilters.chips(0, 12, 0, 0)), ALL);
         check("Ready chosen, still there", HomeFilters.shown(READY, mixed), READY);
         check("Not Supported Yet chosen, none left", HomeFilters.shown(NO_PROFILE, mixed), ALL);
         check("Building chosen, the build ended", HomeFilters.shown(BUILDING, mixed), ALL);
@@ -49,8 +49,8 @@ public final class HomeFiltersJvmTest {
         // L/R step through the chips there are, around
         check("R from All skips Building", HomeFilters.step(ALL, mixed, 1), READY);
         check("R from Ready", HomeFilters.step(READY, mixed, 1), BUILD);
-        check("R from Build needed skips Not Supported Yet, around to All", HomeFilters.step(BUILD, mixed, 1), ALL);
-        check("L from All, around to Build needed", HomeFilters.step(ALL, mixed, -1), BUILD);
+        check("R from Not prepared yet skips Not Supported Yet, around to All", HomeFilters.step(BUILD, mixed, 1), ALL);
+        check("L from All, around to Not prepared yet", HomeFilters.step(ALL, mixed, -1), BUILD);
         boolean[] full = HomeFilters.chips(2, 1, 1, 1);
         check("R from All with a build", HomeFilters.step(ALL, full, 1), BUILDING);
         check("L from Building", HomeFilters.step(BUILDING, full, -1), ALL);

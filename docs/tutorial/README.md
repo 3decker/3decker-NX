@@ -73,8 +73,8 @@ Cuando los tres están listos, aparece tu biblioteca con las portadas de tus jue
 
 <p align="center"><img src="img/03-biblioteca.jpg" alt="La biblioteca de 3decker-NX con las portadas de los juegos" width="620"></p>
 
-Cada portada dice cómo está el juego: con ✓ está listo para jugar; con el martillo 🔨 (**Build needed**) falta prepararlo. Las
-pestañas de arriba (**All**, **Ready**, **Build needed**) filtran la lista.
+Cada portada dice cómo está el juego: con ✓ está listo para jugar; con el martillo 🔨 (**Not prepared yet**) falta prepararlo. Las
+pestañas de arriba (**All**, **Ready**, **Not prepared yet**) filtran la lista.
 
 <p align="center"><img src="img/03-biblioteca-2.jpg" alt="Juegos con el martillo: falta prepararlos" width="620"></p>
 

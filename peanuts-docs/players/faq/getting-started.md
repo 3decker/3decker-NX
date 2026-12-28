@@ -26,7 +26,7 @@ the device, on its own storage or its SD card. Then:
    games, on the phone and on the SD card. If your updates and DLC are in a folder of their own, add it with
    **Updates and DLC in a folder of their own? Add it too**. Tap **Continue**.
 6. **All set**: the peanut springs open, **Setting up Peanuts Native** shows while the app reads your folders, and
-   Home shows your games as covers. A game that can be built reads **Build needed** on its cover.
+   Home shows your games as covers. A game that can be built reads **Not prepared yet** on its cover.
 7. Tap a cover. The game's page opens, and its main button reads **Build**. Check the game files the page lists, then
    tap **Build**. On Android 13 and newer, Android asks whether the app may send notifications: allow it, so you see
    the build's progress outside the app. [Building](building.md) explains the page and the build.

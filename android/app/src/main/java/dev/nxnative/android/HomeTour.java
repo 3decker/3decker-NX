@@ -34,7 +34,7 @@ final class HomeTour {
 
     private static final Stop[] STOPS = {
         new Stop("Your games", "Tus juegos",
-                "Each game you added. A check mark means ready to play. Build needed means the game is prepared once for your phone: a few minutes, then it opens fast. Touch and hold a game for its page: settings, mods, saves.",
+                "Each game you added. A check mark means ready to play. Not prepared yet means the game is prepared once for your phone: a few minutes, then it opens fast. Touch and hold a game for its page: settings, mods, saves.",
                 "Cada juego que agregaste. La marca verde quiere decir listo para jugar. Falta preparar quiere decir que el juego se prepara una vez para tu teléfono: unos minutos, y luego abre rápido. Mantén pulsado un juego para ver su página: ajustes, mods, partidas.",
                 ", 1 of "),
         new Stop("Prepare them all", "Prepararlos todos",

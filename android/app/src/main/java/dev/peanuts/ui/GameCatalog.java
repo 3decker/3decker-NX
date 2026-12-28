@@ -134,7 +134,7 @@ final class GameCatalog {
     /** The scan's title of this game (its files), null when the scan has none: not in the library, or only in upstream's list */
     static LibraryScanner.Title owned(String titleId) { return GameSheet.titleOf(titleId); }
 
-    /** The library's state of a game in it, in Home's words (Library.homeState): Ready, Build needed, Wrong version, File gone; null when it is not in the library */
+    /** The library's state of a game in it, in Home's words (Library.homeState): Ready, Not prepared yet, Wrong version, File gone; null when it is not in the library */
     static String state(String titleId) { return Library.homeState(titleId); }
 
     /** The cover the library shows for a game, null when it has none (not in the library, or not read yet) */

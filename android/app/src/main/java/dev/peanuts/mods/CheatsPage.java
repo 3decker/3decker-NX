@@ -41,7 +41,7 @@ import dev.peanuts.ui.Sheet;
  *     mod's cheat files) with its credit, its masters and the Restore Code line, and its cheats in their groups: a switch each, its kind and its hold buttons as
  *     chips. A switch keeps the toggle for the game's next start (CheatsBridge.on: the toggles the launcher writes into &lt;build&gt;.enabled) and acts at once in a
  *     running game through the in-game panel. A tap on a source opens its sheet: on or off as a whole, other versions, save, remove.</li>
- * <li>Mods: today's Mods section (dev.peanuts.settings.ModsSection), each mod with "Next start" or "Needs a build".</li>
+ * <li>Mods: today's Mods section (dev.peanuts.settings.ModsSection), each mod with "Next start" or "Not prepared yet".</li>
  * <li>Add: a file (.zip, .txt) or a folder (CheatImportUi); a mod goes to the mod import.</li>
  * </ul>
  * After a game update: a source with no file for the new version lists the cheats its check data gives there (CheatSources: each found again by the code

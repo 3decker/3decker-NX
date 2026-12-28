@@ -14,7 +14,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 3DECKER-NX: how long a game's first build takes here, for Home's "Build needed" covers: the profile's shader count (Profile.shaderTotal: what Prepare
+ * 3DECKER-NX: how long a game's first build takes here, for Home's "Not prepared yet" covers: the profile's shader count (Profile.shaderTotal: what Prepare
  * translates) times this phone's own time a shader, learned from its finished builds (build-logs: "[end] ready: … (after 3 min 41 s)"), plus the steps
  * that do not depend on the shaders. On a Galaxy Z Fold6 (Adreno 750), 2026-12-17: 8 to 24 ms a shader (Mario Kart 8 Deluxe 29,785 shaders in 3 min 35 s,
  * Super Mario RPG 82,032 in 10 min 39 s, Princess Peach Showtime 56,594 in 20 min 17 s). A phone with no build yet starts from a slower guess.

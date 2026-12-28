@@ -75,7 +75,7 @@ Sort	Urutkan
 Name A–Z	Nama A–Z
 Recently added	Baru ditambahkan
 Ready	Siap
-Build needed	Perlu disiapkan
+Not prepared yet	Perlu disiapkan
 Building	Menyiapkan
 Queued	Antre
 A game's name	Nama game
@@ -95,7 +95,7 @@ Request a game	Minta game
 Ask for a game to be added (opens GitHub Discussions)	Minta agar sebuah game ditambahkan (membuka GitHub Discussions)
 Report this game	Laporkan game ini
 What works, or a problem, on GitHub	Yang berjalan baik, atau masalah, di GitHub
-Keep Ready, Build needed and Not supported yet apart	Pisahkan Siap, Perlu disiapkan, dan Belum didukung
+Keep Ready, Not prepared yet and Not supported yet apart	Pisahkan Siap, Perlu disiapkan, dan Belum didukung
 # Settings: sections
 Library	Koleksi
 Console	Konsol
@@ -2005,7 +2005,6 @@ This share holds no file. Share a mod's zip with 3decker-NX.	Yang dibagikan tida
 This zip	Zip ini
 This zip cannot be read. It may be damaged or still downloading. Nothing was added.	Zip ini tidak bisa dibaca. Mungkin rusak atau masih diunduh. Tidak ada yang ditambahkan.
 Left and right change the number, A types one.	Kiri dan kanan mengubah angka, A mengetiknya.
-Needs a build	Perlu disiapkan
 No cheats for this game: add them on the game's page, Mods & Cheats.	Belum ada cheat untuk game ini: tambahkan di halaman game, Mod & Cheat.
 Not read	Belum baca
 Restart	Mulai ulang
@@ -3463,7 +3462,7 @@ Use the system driver	Pakai driver sistem
 Get the driver	Ambil driver
 Driver later: Settings, GPU driver	Driver nanti: Pengaturan, Driver GPU
 Switch 1 games show on Home. Every other console, from NES to Switch 2, is under Consoles.	Game Switch 1 tampil di Beranda. Konsol lain, dari NES sampai Switch 2, ada di bawah Konsol.
-A game that says Build needed is prepared once for your phone: it takes a few minutes, then it opens fast.	Game bertanda Perlu disiapkan disiapkan sekali untuk HP kamu: perlu beberapa menit, lalu terbuka cepat.
+A game that says Not prepared yet is prepared once for your phone: it takes a few minutes, then it opens fast.	Game bertanda Perlu disiapkan disiapkan sekali untuk HP kamu: perlu beberapa menit, lalu terbuka cepat.
 Something fails? Settings, Help: share the log, or check that your game works.	Ada yang gagal? Pengaturan, Bantuan: bagikan log, atau cek apakah game kamu jalan.
 Step 5	Langkah 5
 Phones with an Adreno chip run most games best with a Turnip driver; other chips with their own. A game can still have its own driver.	HP dengan chip Adreno menjalankan kebanyakan game paling bagus dengan driver Turnip; chip lain dengan drivernya sendiri. Game tetap bisa punya driver sendiri.
@@ -3674,7 +3673,7 @@ Log, {}	Log, {}
 Log ({})	Log ({})
 Only the list entry goes. Its files stay, and while they're in one of your folders the next scan adds it back.	Hanya entri di daftar yang hilang. File-nya tetap, dan selama ada di salah satu foldermu, pemindaian berikutnya menambahkannya lagi.
 Deletes {}. This can't be undone: the game needs a new build to play again.	Menghapus {}. Tidak bisa dibatalkan: game perlu disiapkan lagi untuk dimainkan.
-Deletes {}. This can't be undone. The game's file stays, so the next scan adds the game back as Build needed.	Menghapus {}. Tidak bisa dibatalkan. File game tetap, jadi pemindaian berikutnya menambahkan game lagi sebagai Perlu disiapkan.
+Deletes {}. This can't be undone. The game's file stays, so the next scan adds the game back as Not prepared yet.	Menghapus {}. Tidak bisa dibatalkan. File game tetap, jadi pemindaian berikutnya menambahkan game lagi sebagai Perlu disiapkan.
 Deletes {}. This can't be undone. The game's file stays, so the next scan adds the game back.	Menghapus {}. Tidak bisa dibatalkan. File game tetap, jadi pemindaian berikutnya menambahkan game lagi.
 Remove and delete {}	Hapus dan buang {}
 Deleting {}…	Menghapus {}…
@@ -3764,9 +3763,9 @@ Pre-release	Pra-rilis
 files	file
 for	untuk
 and	dan
-Build needed about {} to {} min	Perlu disiapkan sekitar {} sampai {} mnt
-Build needed under 1 min	Perlu disiapkan di bawah 1 mnt
-Build needed about {} h	Perlu disiapkan sekitar {} jam
+Not prepared yet about {} to {} min	Perlu disiapkan sekitar {} sampai {} mnt
+Not prepared yet under 1 min	Perlu disiapkan di bawah 1 mnt
+Not prepared yet about {} h	Perlu disiapkan sekitar {} jam
 Update {}	Update {}
 Version {} is available, {}	Versi {} tersedia, {}
 About, {}	Tentang, {}
@@ -6307,7 +6306,7 @@ Not in the list: that game has no profile in 3decker-NX yet. GameCube, Wii, Wii 
 tested: playable	diuji: bisa dimainkan
 new profile, not fully tested	profil baru, belum diuji penuh
 has a profile	punya profil
-Each game you added. A check mark means ready to play. Build needed means the game is prepared once for your phone: a few minutes, then it opens fast. Touch and hold a game for its page: settings, mods, saves.	Tiap game yang kamu tambahkan. Tanda centang berarti siap dimainkan. Perlu disiapkan berarti game disiapkan sekali untuk HP kamu: beberapa menit, lalu terbuka cepat. Sentuh lama game untuk halamannya: pengaturan, mod, simpanan.
+Each game you added. A check mark means ready to play. Not prepared yet means the game is prepared once for your phone: a few minutes, then it opens fast. Touch and hold a game for its page: settings, mods, saves.	Tiap game yang kamu tambahkan. Tanda centang berarti siap dimainkan. Perlu disiapkan berarti game disiapkan sekali untuk HP kamu: beberapa menit, lalu terbuka cepat. Sentuh lama game untuk halamannya: pengaturan, mod, simpanan.
 Prepares every game that needs it, one after the other. It goes on with the screen off and when you leave the app.	Menyiapkan semua game yang perlu, satu per satu. Berlanjut saat layar mati dan saat kamu keluar aplikasi.
 Slide sideways to change consoles: the games of the one you choose show below. Tap one to play. The last card shows the games of every console together.	Geser ke samping untuk ganti konsol: game dari konsol yang dipilih tampil di bawah. Ketuk untuk main. Kartu terakhir menampilkan game semua konsol.
 Settings and help	Pengaturan dan bantuan

@@ -145,7 +145,7 @@ under the large cover in **Row** and **Carousel**, on the card of a dual-screen 
 | Mark | Words | Meaning |
 |---|---|---|
 | A green check | **Ready** | Built. Tap the cover to play. |
-| A yellow tool | **Build needed** | Found in your folders, not built yet. A tap opens its **Build** area. |
+| A yellow tool | **Not prepared yet** | Found in your folders, not built yet. A tap opens its **Build** area. |
 | A red folder | **File gone** | A file of this game is no longer where the app found it. See [What does "File gone" mean?](#what-does-file-gone-mean) |
 | Red layers | **Wrong version** | This app version does not build the version you have. See [What does "Wrong version" mean?](#what-does-wrong-version-mean-and-how-do-i-fix-it) |
 | A yellow pill with a hammer and a percentage | **Building** and its percentage | A build runs. A tap opens the Builds page. |
@@ -168,9 +168,9 @@ A long press (or Y on a controller) opens the game's page.
 
 ### How do I find and sort my games?
 
-The tabs above the covers are **All**, **Building**, **Ready**, **Build needed** and **Not Supported Yet**, each with its
+The tabs above the covers are **All**, **Building**, **Ready**, **Not prepared yet** and **Not Supported Yet**, each with its
 count. A tab shows only for a state that has games, **Building** only while something builds, and there are no tabs at all
-when every game is in one state. **File gone** and **Wrong version** games are under **Build needed**. With a controller, L
+when every game is in one state. **File gone** and **Wrong version** games are under **Not prepared yet**. With a controller, L
 and R step through the tabs.
 
 The library's buttons are at the start of the bar at Home's top right, or on a phone held upright in the dock at the bottom. In
@@ -183,7 +183,7 @@ the bar each button is an icon: with a controller, the button you move to shows 
 - **View** changes how Home shows the covers: **Grid**, **Row**, **Compact**, **Carousel** or **Covers**. Hold it to choose.
 - **Build all** shows while some game needs a build: see [Building games](building.md#can-i-build-several-games-one-after-the-other).
 
-In **Sort**, **Keep Ready, Build needed and Not supported yet apart** is on by default: **All** shows the ready games first,
+In **Sort**, **Keep Ready, Not prepared yet and Not supported yet apart** is on by default: **All** shows the ready games first,
 then the ones that need a build, then the unsupported ones, each in the chosen order. Off, **All** is one list. Games that
 build stay at the top either way. The app remembers your choice.
 

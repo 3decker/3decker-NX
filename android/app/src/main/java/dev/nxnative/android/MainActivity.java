@@ -1745,7 +1745,7 @@ public final class MainActivity extends Activity {
             for (GameFiles.Item it : ticked) { gameFile |= GameFiles.isGameFile(it); pack |= GameFiles.isPack(it); }
             if (ticked.isEmpty()) says.setText("Only the list entry goes. Its files stay, and while they're in one of your folders the next scan adds it back.");
             else if (gameFile) says.setText("Deletes " + size + ". This can't be undone: the game needs a new build to play again.");
-            else says.setText("Deletes " + size + ". This can't be undone. The game's file stays, so the next scan adds the game back" + (pack ? " as Build needed." : "."));
+            else says.setText("Deletes " + size + ". This can't be undone. The game's file stays, so the next scan adds the game back" + (pack ? " as Not prepared yet." : "."));
             Button b = d.getButton(AlertDialog.BUTTON_POSITIVE);
             if (b != null) b.setText(ticked.isEmpty() ? "Remove from list" : "Remove and delete " + size);
         };

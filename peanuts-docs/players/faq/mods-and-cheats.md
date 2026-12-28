@@ -68,7 +68,7 @@ For a game that is not built, the tile reads **Build the game first: cheats are 
 
 The mod appears in the list, turned on. The line under its name says what it carries: **Files**, **Cheats**, **DLC 2 files**,
 **SD card files** or **Code: needs a build with mods**. The chip before its switch says when it applies: **Next start** for
-files and cheats, **Needs a build** for a mod with code until its build with mods is ready, then **Built**.
+files and cheats, **Not prepared yet** for a mod with code until its build with mods is ready, then **Built**.
 
 Good to know while a mod is added:
 

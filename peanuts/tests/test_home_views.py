@@ -167,7 +167,7 @@ class Library(unittest.TestCase):
         self.assertIn('hammer.still(!Motion.on());', marks, 'Motion off: the hammer stands still')
 
     def test_marks_on_a_letter_cover(self):
-        """A cover without its picture is PUi.tile's letter on banana yellow, the yellow marks' own colour: the pill, Build needed and a new update keep an edge there"""
+        """A cover without its picture is PUi.tile's letter on banana yellow, the yellow marks' own colour: the pill, Not prepared yet and a new update keep an edge there"""
         pui = (UI / 'PUi.java').read_text(encoding='utf-8')
         self.assertIn('t.setBackground(ThemeParts.cover(c, round(col(c, R.color.bn_banana), ThemeParts.radius(c, ThemeParts.Part.COVER, dp(c, 16)), 0, 0), dp(c, 16)));',
                       method(pui, 'public static TextView tile('),
@@ -178,7 +178,7 @@ class Library(unittest.TestCase):
         self.assertIn('int edge = k.letter ? R.color.bn_on_banana : 0;', mark)
         self.assertIn('new CoverMarks.BuildPill(a, markDp, k.ownBuild ? Math.max(0, b.percent) : -1, k.letter);', mark)
         self.assertIn('round(markDp, R.color.bn_banana, edge, "update", R.color.bn_on_banana)', mark, 'a new update')
-        self.assertIn('round(markDp, R.color.bn_banana, edge, "build", R.color.bn_on_banana)', mark, 'Build needed')
+        self.assertIn('round(markDp, R.color.bn_banana, edge, "build", R.color.bn_on_banana)', mark, 'Not prepared yet')
         self.assertNotIn('round(markDp, R.color.bn_banana, 0,', mark, 'no yellow mark without the edge on a letter tile')
         marks = (UI / 'CoverMarks.java').read_text(encoding='utf-8')
         pill = marks[marks.index('static final class BuildPill'):marks.index('// ---- The NO SUPPORT tape ----')]

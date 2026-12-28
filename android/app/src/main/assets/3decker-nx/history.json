@@ -4374,6 +4374,23 @@
    ]
   },
   {
+   "id": "2.0.1-falta-preparar-texto",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En inglés, los juegos por preparar ya no dicen «Build needed», que parecía pedir otra versión: dicen «Not prepared yet». En español sigue «Falta preparar».",
+    "pt": "Em inglês, os jogos por preparar não dizem mais “Build needed”, que parecia pedir outra versão: dizem “Not prepared yet”. Em português continua “Precisa preparar”.",
+    "en": "Games still to be prepared no longer say “Build needed”, which looked like a request for another version: they say “Not prepared yet”."
+   },
+   "area": "idioma"
+  },
+  {
    "id": "2.0.1-buscar-ajustes-juego",
    "version": "2.0.1",
    "date": "-",
