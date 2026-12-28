@@ -1,0 +1,9 @@
+games	010019A01E2F2000
+area	juego
+kind	rendimiento
+status	en prueba
+tier	todas
+es	Las texturas de volumen muy grandes (luces y niebla) solo preparan la parte que se usa. Debería haber menos parones al cruzar puertas y cambiar de zona.
+pt	As texturas de volume muito grandes (luzes e névoa) preparam só a parte usada. Deve haver menos travadas ao passar por portas e mudar de área.
+en	Very large volume textures (light and fog) prepare only the part in use. There should be fewer pauses when you go through doors and change area.
+source	Peanuts Native #3937 (GPL-3.0)

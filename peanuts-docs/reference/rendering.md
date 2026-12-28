@@ -364,6 +364,13 @@ The replay on Metal (`dm/gfx/nvn/nvn_mtl.m`) and the Vulkan and OpenGL layers. E
 - **Fix:** `vka_spv_trim_cull` (Peanuts Native 693a04ab40) takes the unused last member and its decorations out as a library module is read, in the Mali engine only (`DM_VK_MALI_TRIM_CULL=0` keeps it). The library file does not change. A shader that can use the member keeps it. The Adreno engines are left as they were: their drivers draw with the declaration, and every pipeline would be compiled once more.
 - **Check (open):** `test_mali_trim_cull.py`; not run on a phone here.
 
+### Sparse 3D textures uploaded whole (Android)
+
+- **Symptom:** (Android) stalls of a second or more at area transitions with the GPU idle; the log's `sparse texture serial` lines show hundreds of MiB through staging for a few MiB of pages mapped behind them.
+- **Cause:** `upload_sparse_parts` (`vka_tex.c`) uploaded a sparse 2D texture by bands but gave a 3D level one band, so each upload gathered, deswizzled and staged all of it (Metroid Prime 4's 768x768x736 light volumes: 414 and 207 MiB).
+- **Fix:** a 3D level's bands are one row of blocks of one layer of blocks (`nvn_deswizzle_bands3d`, `nvn_deswizzle_box`): only those with a mapped page are gathered, unchanged ones are left alone and the rest are zero texels. The Switch 2 engine has done so since 2026-12-05; Peanuts Native #3937 does it for Switch 1 games, and both engines for those have it now. `DM_VK_SPARSE3D_BANDS=0` is the path before.
+- **Check (open):** `t_tex` compares 166 bands with the whole level's; not run on a phone here.
+
 ### Sampler reduction (min / max)
 
 - **Cause:** a sampler built with `SamplerBuilderSetReductionFilter` (min / max) was averaged by the host. Metal 26 has the same thing (`MTLSamplerDescriptor.reductionMode`), but ignores it with a nearest or no mip filter.
