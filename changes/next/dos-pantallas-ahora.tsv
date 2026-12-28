@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	En consolas de dos pantallas, el menú del juego tiene Intercambiar pantallas ahora: el juego pasa a la otra pantalla sin cerrarlo. Sirve si lo abriste con Intercambiar pantallas activado; si no, el menú te dice qué hacer.
+pt	Em portáteis de duas telas, o menu do jogo tem Trocar telas agora: o jogo vai para a outra tela sem fechar. Funciona se você o abriu com Trocar telas ligado; se não, o menu diz o que fazer.
+en	On two-screen handhelds, the game menu has Swap screens now: the game moves to the other screen without closing. It works if you opened it with Swap screens on; if not, the menu tells you what to do.
+source	2026-12-27

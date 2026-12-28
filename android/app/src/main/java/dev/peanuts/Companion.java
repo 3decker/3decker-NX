@@ -254,6 +254,49 @@ public final class Companion {
     }
 
     /**
+     * 3DECKER-NX: whether the in-game menu can swap the screens now ({@link #swapNow}): the game is on one of the device's two screens and in a task of its own. A game that
+     * shares Home's task cannot be moved (ScreenPlace): Swap screens in Settings is for its next start
+     */
+    public static boolean canSwap(Activity game) { return swapTo(game) != null; }
+
+    private static Display swapTo(Activity game) {
+        DisplayManager dm = listenerDm;
+        if (dm == null || game != decidingGame || stopped || away || game.isFinishing() || !game.isTaskRoot()) return null;
+        int g = displayOf(game);
+        Display other = g == Display.DEFAULT_DISPLAY ? Screens.deviceScreen(game, dm, g) : Screens.ownScreen(game, dm.getDisplay(g)) ? dm.getDisplay(Display.DEFAULT_DISPLAY) : null;
+        return other != null && other.isValid() ? other : null;
+    }
+
+    /** The in-game menu's Swap screens now: the game goes to the device's other screen and its companion or page to this one, until the game is closed */
+    public static void swapNow(Activity game) {
+        Display to = swapTo(game);
+        if (to == null) return;
+        int id = to.getDisplayId();
+        closeWindows();
+        GameScreen.close();   // its screen is the game's now
+        tell(game, "none", id);
+        if (!moveHome(game, id)) { place(game); openPage(game); return; }
+        Log.i(TAG, "Swap screens now: the game goes to display " + id);
+        home = id;
+        swapScreen = id == Display.DEFAULT_DISPLAY ? Display.INVALID_DISPLAY : id;
+        movedHomeAt = SystemClock.uptimeMillis();
+        GameReturn.startedOn(game, id);   // the app's icon brings it back there
+        ui.postDelayed(() -> {
+            if (decidingGame != game) return;
+            place(game);
+            if (!allowed && !away && !stopped) { openPage(game); tellPage(game, "none"); }
+        }, DISPLAY_SETTLE_MS);
+        ui.postDelayed(() -> {
+            if (decidingGame != game) return;
+            place(game);
+            int g = displayOf(game);
+            if (g == id) return;   // else Android ignored the move: everything as it was
+            swapScreen = g == Display.DEFAULT_DISPLAY ? Display.INVALID_DISPLAY : g;
+            GameReturn.startedOn(game, g);
+        }, MOVE_HOME_MS + 100);
+    }
+
+    /**
      * 3DECKER-NX, after peanuts-native #3961 (thehobbit85, GPL-3.0). Swap screens: the screen this run's game was started on went away and the device has it again. A clip-on screen goes in sleep, when Android moves the game to
      * the built-in one, and comes back seconds after the wake as a new display. It is the game's home again, and {@link #place} sends the game there, at once or
      * when it is in front again. Before, the game stayed on the built-in screen and its companion took the one that came back, until the next start (#1568).

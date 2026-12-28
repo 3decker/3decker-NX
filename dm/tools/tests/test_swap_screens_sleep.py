@@ -390,6 +390,25 @@ public class Phone {
                 swapped(4, "after Recents");
                 check(moves == 1, "one move");
                 break;
+            case "now":   // the in-game menu's Swap screens now, there and back
+                play(true, 0, 4);
+                if (again) break;   // Companion starts anew on the other screen then
+                check(Companion.canSwap(game), "it can");
+                Companion.swapNow(game); Handler.run(4000);
+                plain(4, "the game is on the built-in screen");
+                check(moves == 1, "one move");
+                sleep(); wake(); Handler.run(4000);
+                plain(4, "it stays there");
+                Companion.swapNow(game); Handler.run(4000);
+                swapped(4, "and back");
+                check(moves == 2, "two moves");
+                refuses = true; Companion.swapNow(game); Handler.run(4000);
+                swapped(4, "Android refused the move");
+                break;
+            case "nowhere":   // one screen, or a game that shares Home's task
+                play(false, 0, 4);
+                check(!Companion.canSwap(game), "a game in Home's task");
+                break;
             case "onewindow":   // Android 17 (Peanuts #3405): the page is on the second screen and Android takes no second window there
                 android.os.Build.VERSION.SDK_INT = 37;
                 CompanionPresentation.oneWindow = true;
@@ -472,6 +491,12 @@ class SleepAndWake(unittest.TestCase):
 
     def test_one_window_a_display(self):
         self.phone('onewindow')
+
+    def test_swap_now(self):
+        self.phone('now')
+
+    def test_no_swap_in_homes_task(self):
+        self.phone('nowhere')
 
     def test_a_display_that_takes_no_window(self):
         self.phone('nowindow')

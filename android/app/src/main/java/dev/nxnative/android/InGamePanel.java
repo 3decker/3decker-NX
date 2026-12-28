@@ -91,6 +91,10 @@ public final class InGamePanel {
         List<GameMenu.Item> rows = new ArrayList<>();
         rows.add(new GameMenu.Item("play", "Back to the game", false, () -> menu.close(null)));
         rows.add(new GameMenu.Item("pause", "Pause the game", false, () -> menu.close(() -> { if (a instanceof GameActivity) ((GameActivity) a).pause(); })));
+        if (dev.peanuts.Companion.hasSecondDisplay(a)) rows.add(new GameMenu.Item("display", "Swap screens now", false, () -> {   // 3DECKER-NX
+            if (dev.peanuts.Companion.canSwap(a)) { menu.close(() -> dev.peanuts.Companion.swapNow(a)); return; }
+            dev.peanuts.ui.Popups.info(a, "This game cannot change screens while it runs. Turn on Swap screens in Settings and start it again.", "second-screen");
+        }));
         // PEANUTS: the game's companion over the game, on a device with one screen (dev.peanuts.Companion.inMenu, #1013). The row says why when it cannot open
         if (dev.peanuts.Companion.inMenu(a)) {
             companionRow = new GameMenu.Item("display", "Companion", false, () -> {
