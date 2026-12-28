@@ -35,7 +35,10 @@ HLE_FORCE("_ZN2nn5prepo28RequestImmediateTransmissionEv", "telemetry immediate u
 
 // ---------- ldn: local wireless. With a co-op node (DM_COOP set, hle_coop.c) the calls are the portable co-op module's; without, as before: initialization fails, state is always "none" ----------
 #define LDN_N coop_node *cn = dm_coop_node()
-HLE_FORCE("_ZN2nn3ldn10InitializeEv", "local wireless: the co-op module's (DM_COOP), else cut: initialization fails", Result, h_ldn_Init, void) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_initialize(cn) : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
+// 3DECKER-NX: RES_FAIL is no result of nn::ldn, and Luigi's Mansion 2 HD aborts with it (report #2649: GetState, Initialize, then nn::diag's abort with 0x2a2). A console whose wireless is
+// off answers "device disabled" (module 203, 22), which a game has to expect: for a profile with ldn_device_disabled on. Every other game keeps the answer it was tried with
+#define LDN_OFF (DM_GAME_LDN_DEVICE_DISABLED ? COOP_LDN_DEVICE_DISABLED : RES_FAIL)
+HLE_FORCE("_ZN2nn3ldn10InitializeEv", "local wireless: the co-op module's (DM_COOP), else cut: initialization fails", Result, h_ldn_Init, void) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_initialize(cn) : (int64_t)(LDN_OFF); dm_coop_trace(__func__, r_); return r_; }
 HLE_FORCE("_ZN2nn3ldn8FinalizeEv", "local wireless: the co-op module's, else cut", void, h_ldn_Fini, void) { LDN_N; dm_coop_trace(__func__, 0); if (cn) coop_ldn_finalize(cn); dm_coop_set_event(NULL); }
 HLE_FORCE("_ZN2nn3ldn8GetStateEv", "local wireless: the co-op module's state, else 0 (none)", int, h_ldn_State, void) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_state(cn) : (int64_t)(0); dm_coop_trace(__func__, r_); return r_; }
 HLE_FORCE("_ZN2nn3ldn22AttachStateChangeEventEPNS_2os15SystemEventTypeE", "local wireless state event: bound; signalled by the co-op module's state changes, never otherwise", void, h_ldn_Attach, void *ev) { hle_bind_system_event(ev, 0); dm_coop_set_event(ev); (void)g_ev_ldn; dm_coop_trace(__func__, 0); }

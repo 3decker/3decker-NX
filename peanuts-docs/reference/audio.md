@@ -362,6 +362,15 @@ For a replaced DSP renderer the size query keeps the service's work-buffer contr
   - the two-argument `GetHardwareOpusDecoderWorkBufferSize` is hooked beside the three-argument one.
 - **Found on:** [Hyrule Warriors: Age of Calamity](../../dm/games/01002B00111A2000/README.md) (SDK 9.6: only the `HardwareOpusMultiStreamDecoder` class and the four-argument size); [The Legend of Zelda: Tears of the Kingdom](../../dm/games/0100F2C0115B6000/README.md) (1.4.3, the single-stream C interface); [Big Brain Academy: Brain vs. Brain](../../dm/games/0100620012D6E000/README.md) (SDK 11.4.3, the two-argument size); [Unicorn Overlord](../../dm/games/010069401ADB8000/README.md) (SDK 16.2.4, the multi-stream C interface; one boot).
 
+### A decoder initialized through its class, then used by the C functions
+
+<!-- 3DECKER-NX -->
+- **Symptom:** `FATAL Opus decoder 0x… was not initialized by the host` right after `codec: hardware Opus decoder through the sdk's software OpusDecoder`, with no line of an initialization before it.
+- **Cause:** the constructor hook makes a `HardwareOpusDecoder` the `sdk`'s software `OpusDecoder`, so `Initialize` through its vtable fills the `OpusDecoderType` at +0x08 of the game's own object and leaves nothing in `objmap`. The game then hands that `OpusDecoderType` to `DecodeOpusInterleavedWithHardware`, which looked in `objmap` only. The crash's registers show it: at the decoder's address, the work buffer at +0 and +8, its size (0xbfb4), 48000 and 2.
+- **Fix:** `hle_codec.c` (`opus_in_place`): a decoder missing from `objmap` is used in place when the software class's vtable pointer lies 8 bytes before it (the s2 host's rule, found on Just Dance 2022) or when it is a filled `OpusDecoderType` (a class of the game's own over it). The multi-stream C functions take the vtable rule. It is asked only where the host stopped the game before, and Finalize looks for one only after a decoder was used that way, so no other game's calls change.
+- **Found on:** [Sakuna: Of Rice and Ruin](../../dm/games/0100B1400E8FE000/README.md) 1.0.9 (SDK 10, report #3617). **Not run on a phone.**
+- **Check:** `t_opus_hw`; on a run log, `codec: Opus decoder … was initialized through its C++ class` and no `FATAL`.
+
 ### SDK 21's hardware Opus decoder manager
 
 - **Symptom:** `game called nn::diag abort: Result 0xe15` under `nn::codec::GetHardwareOpusDecoderManagerWorkBufferSize` (`sdk+0x323180`), the game's sound setup.

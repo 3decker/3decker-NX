@@ -76,6 +76,7 @@ int main(void) {
     printf("cmd_reclaim_write=%d\n", (int)DM_GAME_CMD_RECLAIM_WRITE);
     printf("net_ipv4_literal=%d\n", (int)DM_GAME_NET_IPV4_LITERAL);
     printf("net_local_sockets=%d\n", (int)DM_GAME_NET_LOCAL_SOCKETS);
+    printf("ldn_device_disabled=%d\n", (int)DM_GAME_LDN_DEVICE_DISABLED);
     printf("unorm_tie_rtne=%d\n", (int)DM_GAME_UNORM_TIE_RTNE);
     printf("gpu_floor_fixed=%d\n", (int)DM_GAME_GPU_FLOOR_FIXED);
 // END GENERATED: scalar-dump

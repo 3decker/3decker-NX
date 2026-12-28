@@ -1022,6 +1022,15 @@ Most service calls can be found before they crash, before the first boot or the 
 - **Fix:** hooked (`hle_net.c`, `hle_offline.c`): the `nifm` IP queries with SDK 10's `socket::InAddr` / `in_addr` mangling; `prepo::AddSessionId` / `AddInternetConnectionStatus`; `ldn::GetNetworkConfig`; SDK 11's socket overloads with plain `sockaddr` / `int` arguments (`Connect`, `Accept`, `GetSockName`, `Get` / `SetSockOpt`, `Fcntl`, `Recv`, `Send`).
 - **Found on:** [Super Mario 3D World + Bowser's Fury](../../dm/games/010028600EBDA000/README.md) (SDK 10: `nifm`, `prepo`); [Big Brain Academy: Brain vs. Brain](../../dm/games/0100620012D6E000/README.md) (SDK 11.4.3: LDN, sockets).
 
+### A game that aborts when local wireless does not start
+
+<!-- 3DECKER-NX -->
+- **Symptom:** `game called nn::diag abort: Result 0x2a2` right after the first `nn::ldn::GetState` and `nn::ldn::Initialize`.
+- **Cause:** `0x2a2` is the host's generic failure (`RES_FAIL`), the answer of every cut service call. It is no result of `nn::ldn`, so a game that handles the module's own results and aborts on any other stops there.
+- **Fix:** the profile key `ldn_device_disabled on` (`hle_offline.c` `h_ldn_Init`): without a co-op node `Initialize` answers 203-0022 (`0x2ccb`, "device disabled"), as a console whose wireless is off, and as the co-op module does when it cannot start. Every other game keeps `0x2a2`.
+- **Found on:** [Luigi's Mansion 2 HD](../../dm/games/010048701995E000/README.md) 1.0.0 (32-bit, report #2649). That it takes the new answer is not shown: **not run on a phone.**
+- **Check:** `test_ldn_off`.
+
 ### Opt-in LDN sessions and virtual UDP sockets
 
 - **Symptom:** a game cannot open a local-wireless session or exchange datagrams with a compatible host while `nn::ldn` and `nn::socket` receive the host's offline answers.

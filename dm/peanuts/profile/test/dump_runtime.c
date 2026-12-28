@@ -80,6 +80,7 @@ int main(int argc, char **argv) {
     printf("cmd_reclaim_write=%d\n", (int)p->cmd_reclaim_write);
     printf("net_ipv4_literal=%d\n", (int)p->net_ipv4_literal);
     printf("net_local_sockets=%d\n", (int)p->net_local_sockets);
+    printf("ldn_device_disabled=%d\n", (int)p->ldn_device_disabled);
     printf("unorm_tie_rtne=%d\n", (int)p->unorm_tie_rtne);
     printf("gpu_floor_fixed=%d\n", (int)p->gpu_floor_fixed);
 // END GENERATED: scalar-dump

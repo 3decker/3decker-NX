@@ -14,6 +14,8 @@ baseline	4
 # limiter row the host does not apply a 30 cap here (hle_nvn.c fps_present_cap), so DM_PRESENT_INTERVAL=game (Extra environment) brings the game's 30 fps back
 present_interval	display
 fps_target	60
+# report 2649: starting local wireless, the game aborted with the host's generic failure of nn::ldn::Initialize. README.md, Local wireless
+ldn_device_disabled	on
 modules	main subsdk0 subsdk1 sdk
 mem_reserve	0xe0000000
 mem_alias	0x10000000

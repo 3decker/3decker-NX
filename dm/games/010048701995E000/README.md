@@ -40,6 +40,12 @@ the host does not apply a 30 fps cap, `hle_nvn.c` `fps_present_cap`).
 
 Updates are not listed and were not tried.
 
+## Local wireless
+
+- Report #2649 (2.0.2), after 14 minutes: `nn::ldn::GetState`, `nn::ldn::Initialize`, then `game called nn::diag abort: Result 0x2a2`. `0x2a2` is the host's own generic failure, its answer
+  to `Initialize` with no local wireless; no console gives it there, and the game stops on it. With `ldn_device_disabled on` the answer is the one of a console whose wireless is off
+  (203-0022, `0x2ccb`). That the game then shows its message and goes on is expected, not seen: **not run on a phone.** Local play itself is still not offered.
+
 ## Open
 
 - Later missions and mansions, the bosses, a run of an hour or more.

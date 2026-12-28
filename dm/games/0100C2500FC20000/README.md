@@ -36,6 +36,15 @@ The game uses near = -w. Without a seed or a depth hint, the host prepared shade
 
 On an empty cache Android killed the game while preparing 27,707 pairs. Even one worker compiling pair 4 (zero-based) pushed process RSS from 1.35 to 3.92 GiB in 1.2 seconds. The profile recommends Prepare shaders from gameplay (`DM_VK_PSO_DRAW_ONLY=1`). This keeps the complete shader library and reuses pipelines from actual play. The game no longer has to compile the entire pair list at startup. First use can still pause.
 
+## Command memory at the cap
+
+- Report #3630 (AYN Thor, 1.8.5, Side Order, 28 minutes) stopped with `host-lent segments reached 1024 MB`. The line before it: 4,096 segments of 256 KB, all in use and all with a guest
+  range, 3,805 of them lent over 600 frames ago, the oldest at frame 155. Same as #2587: short lists the game keeps, each holding a whole segment. Since 1.9.0 a list's first segment is 16 KB
+  once 64 MB are lent (`nvn_hostseg_lend`), so the same 4,096 lists hold about 124 MB. No log of 1.9.0 or later has shown it yet.
+- `cmd_reclaim write` (Super Mario Maker 2) is not for this: it gives a segment back at a write over its list and no longer at the grant of those bytes, and the game can only write what it
+  granted before, so it gives back the same segments later or fewer of them, never more. The logs show no list called after its segment was lent again, which is what that key is for.
+- Not known: whether the game drops those lists without giving their memory out again (a finalized pool, for one). The log does not say; if the cap is reached again on 1.9.0 or later, that is the next thing to look at.
+
 ## Open
 
 - Android killed NUP creation from raw backups under memory pressure. The successful Prepare run used a PC-made NUP.
