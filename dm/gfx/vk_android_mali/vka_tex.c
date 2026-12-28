@@ -6808,7 +6808,7 @@ static void mali_bc_alias_ordered_locked(VkCommandBuffer cb, const bc_ent *ent, 
 }
 
 // The blocks written into src decoded on the CPU into dst's uncompressed image. 3DECKER-NX: only the rectangles the game wrote (ent, as the native BC path above and
-// vk_android copy them) with DM_VK_MALI_BC_RECTS=1, on in Biomutant and Sparking! ZERO only until a Mali phone has run it; without it the whole image each time, as before 1.9.4). Biomutant's virtual texture atlas (5712x5712, 42 tiles of 136 pixels a side) was
+// vk_android copy them) with DM_VK_MALI_BC_RECTS=1, on in Biomutant only until a Mali phone has run it, an option in Sparking! ZERO; without it the whole image each time, as before 1.9.4). Biomutant's virtual texture atlas (5712x5712, 42 tiles of 136 pixels a side) was
 // read back and decoded whole, about 10 s, for each batch of tiles
 static void mali_bc_alias_sync_locked(VkCommandBuffer cb, const bc_ent *ent, vka_img *dst) {
     vka_img *src = ent->im;
