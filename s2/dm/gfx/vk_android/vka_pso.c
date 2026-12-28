@@ -939,6 +939,18 @@ void vka_pso_builds_log(void) {
     }
     if (!n) VLOGQ(mem, "  being made now: no pipeline");
 }
+// 3DECKER-NX: the same as text for the line of the maps by origin (vka_mem.c maps_tick): kind, shader and seconds of each
+void vka_pso_builds_text(char *b, size_t n) {
+    uint64_t t = now_ns(); size_t at = 0; if (!n) return;
+    snprintf(b, n, "none");
+    for (int i = 0; i < NBUILD; i++) {
+        if (atomic_load(&g_build[i].tid) <= 0) continue;
+        const char *what = atomic_load(&g_build[i].what); uint64_t vs = atomic_load(&g_build[i].vs), fs = atomic_load(&g_build[i].fs), t0 = atomic_load(&g_build[i].t0);
+        int w = snprintf(b + at, n - at, "%s%s %016llx / %016llx for %.1f s", at ? ", " : "", what ? what : "?", (unsigned long long)vs, (unsigned long long)fs, t > t0 ? (t - t0) / 1e9 : 0.0);
+        if (w < 0 || (size_t)w >= n - at) { b[at] = 0; return; }
+        at += (size_t)w;
+    }
+}
 // The whole pipeline (optimized), with creation feedback (core in 1.3) for the line of a slow one: whether the pipeline cache had it and each stage's share. how: NULL = on the
 // frame path (counted as the frame's), else where it was made (" in the background", " (prewarm)")
 static VkPipeline full_pipeline(pstate *P, vka_shader *const sh[VKA_NSTAGE], const char *how) {

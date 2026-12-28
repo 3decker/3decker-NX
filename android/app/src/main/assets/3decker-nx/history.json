@@ -4353,6 +4353,28 @@
  },
  "entries": [
   {
+   "id": "2.0.2-oot-mapas-memoria-registro",
+   "version": "2.0.2",
+   "date": "-",
+   "games": [
+    "0400486024DEC000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Todavía puede cerrarse la primera vez, mientras prepara los gráficos con el driver del sistema. No está arreglado: ahora el reporte dice qué llenó la memoria, para poder corregirlo. Si te pasa, ábrelo otra vez: debería seguir desde lo que ya preparó.",
+    "pt": "Ainda pode fechar na primeira vez, enquanto prepara os gráficos com o driver do sistema. Não está corrigido: agora o relatório diz o que encheu a memória, para podermos corrigir. Se acontecer, abra de novo: deve continuar do que já preparou.",
+    "en": "It can still close the first time, while it prepares the graphics with the system driver. This is not fixed: the report now says what filled the memory, so that it can be. If it happens, open it again: it should go on from what it had prepared."
+   },
+   "driver": "Qualcomm",
+   "reports": [
+    3457
+   ]
+  },
+  {
    "id": "2.0.2-fifa23-escala-sin-efecto",
    "version": "2.0.2",
    "date": "-",
