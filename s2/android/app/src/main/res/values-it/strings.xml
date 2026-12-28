@@ -415,6 +415,8 @@
     <string name="game_shaders_the_game_lacks_are_2">Gli shader che mancano al gioco vengono creati mentre è in esecuzione</string>
     <string name="game_shaders_while_playing">Shader durante il gioco</string>
     <string name="game_show_hide_button_top_centre">Tasto mostra / nascondi (in alto al centro)</string>
+    <string name="game_swipe_look">Scorri per muovere la visuale</string>
+    <string name="game_swipe_look_note">Scorri sulla metà destra libera dello schermo per guardarti intorno. I tocchi arrivano comunque al gioco. Lascialo spento nei giochi in cui si trascina il dito sullo schermo.</string>
     <string name="game_show_the_log_over_the">Mostra il log sopra il gioco</string>
     <string name="game_skips_layers_drawn_over_later">Salta i livelli poi ridisegnati sopra</string>
     <string name="game_stop_the_game">Ferma il gioco</string>

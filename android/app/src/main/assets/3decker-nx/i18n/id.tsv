@@ -1323,7 +1323,7 @@ Only while charging is on. The next build starts when the phone charges.	Hanya s
 The battery is low. The next build starts when the phone charges.	Baterai lemah. Persiapan berikutnya mulai saat HP diisi daya.
 The game is not ready.	Game belum siap.
 The game is ready to play.	Game siap dimainkan.
-The phone is hot. The next build starts when it has cooled down.	HP panas. Persiapan berikutnya mulai setelah dingin.
+The phone's own sensor says it is hot, so the build has not started. Leave the phone to rest a few minutes, off the charger: it starts by itself.	Sensor HP bilang HP panas, jadi persiapan belum mulai. Diamkan HP beberapa menit, jangan sambil dicas: nanti mulai sendiri.
 Add your keys first in Settings › Console, then build.	Tambah key dulu di Pengaturan › Konsol, lalu siapkan.
 Android has no record of why	Android tidak punya catatan sebabnya
 Build cancelled.	Persiapan dibatalkan.
@@ -6551,3 +6551,11 @@ Prepare the graphics calmly	Siapkan grafis dengan tenang
 Makes at most two graphics programs at once at the start, so the game does not run out of Android's memory maps and close. The start takes longer. Untested. Restart the game to apply	Menyiapkan paling banyak dua grafis sekaligus saat mulai, agar game tidak mencapai batas memori Android lalu tertutup. Awal game lebih lama. Belum diuji. Mulai ulang game untuk menerapkan
 One of the game's prepared files is incomplete or damaged.	Salah satu berkas game yang disiapkan tidak lengkap atau rusak.
 The game read one of its own data files and found zeros or other data in it, so it stopped.	Game membaca salah satu berkasnya dan isinya bukan yang diharapkan, jadi game berhenti.
+Consoles to show	Konsol yang tampil
+All of them	Semua
+1 hidden	1 disembunyikan
+{} hidden	{} disembunyikan
+One console has to stay on.	Satu konsol harus tetap aktif.
+Turn off the consoles you do not use: they leave Home and All consoles. Nothing is deleted. If you add a game to a hidden console, it shows again.	Matikan konsol yang tidak kamu pakai: konsol itu hilang dari Beranda dan Semua konsol. Tidak ada yang dihapus. Kalau kamu menambah game ke konsol tersembunyi, konsol itu tampil lagi.
+No games on the consoles you show. Turn others on in Consoles to show, below.	Tidak ada game di konsol yang tampil. Aktifkan yang lain di Konsol yang tampil, di bawah.
+A switch for each console. One you turn off leaves Home and All consoles; its games, saves and settings stay. If you add a game to it, it shows again.	Satu sakelar untuk tiap konsol. Konsol yang dimatikan hilang dari Beranda dan Semua konsol; game, save, dan setelannya tetap ada. Kalau kamu menambah game ke sana, konsol itu tampil lagi.

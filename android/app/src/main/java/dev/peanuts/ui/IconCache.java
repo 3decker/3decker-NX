@@ -7,6 +7,7 @@ import android.os.Looper;
 import android.util.LruCache;
 
 import java.io.File;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -27,8 +28,11 @@ public final class IconCache {
     private static final LruCache<String, Bitmap> MAP = new LruCache<String, Bitmap>(IconSize.budgetKb(Runtime.getRuntime().maxMemory())) {
         @Override protected int sizeOf(String k, Bitmap b) { return Math.max(1, b.getAllocationByteCount() / 1024); }
     };
-    /** Titles known to have no cover (removed, or a file that does not decode): not looked for again until one is put */
-    private static final Set<String> NONE = ConcurrentHashMap.newKeySet();
+    /**
+     * Titles known to have no cover (removed, or a file that does not decode), each with the time of its file then (0: no file): not looked for again until one
+     * is put or its file is another. It was for good: a cover asked for before its file was written kept the letter, though the file came a moment later
+     */
+    private static final Map<String, Long> NONE = new ConcurrentHashMap<>();
     private static final Set<String> LOADING = ConcurrentHashMap.newKeySet();
     private static final ExecutorService IO = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "peanuts-icon-load"); t.setDaemon(true); return t; });
     private static final Handler UI = new Handler(Looper.getMainLooper());
@@ -39,6 +43,18 @@ public final class IconCache {
 
     /** Where the covers' files are (files/icons) and who puts a cover decoded again on its tile (Library, on the main thread) */
     static void setUp(File iconsDir, BiConsumer<String, Bitmap> onLanded) { dir = iconsDir; landed = onLanded; }
+
+    private static long stamp(String id) { File d = dir; return d == null ? 0 : new File(d, id + ".png").lastModified(); }
+
+    private static void miss(String id) { NONE.put(id, stamp(id)); }
+
+    private static boolean none(String id) {
+        Long was = NONE.get(id);
+        if (was == null) return false;
+        if (was == stamp(id)) return true;
+        NONE.remove(id, was);
+        return false;
+    }
 
     /** The cover kept, else null; on a miss the cover's file is decoded on a thread and handed to {@link #landed} (a tile built now gets it a moment later) */
     static Bitmap get(String id) {
@@ -54,10 +70,10 @@ public final class IconCache {
         Bitmap b = MAP.get(id);
         if (b != null || Looper.myLooper() == Looper.getMainLooper()) return b == null ? get(id) : b;
         File d = dir;
-        if (d == null || NONE.contains(id)) return null;
+        if (d == null || none(id)) return null;
         b = decode(new File(d, id + ".png"));
-        if (b == null) NONE.add(id);
-        else if (!NONE.contains(id)) MAP.put(id, b);
+        if (b == null) miss(id);
+        else if (!none(id)) MAP.put(id, b);
         return b;
     }
 
@@ -73,7 +89,7 @@ public final class IconCache {
 
     static void remove(String id) {
         if (id == null) return;
-        NONE.add(id);
+        miss(id);
         MAP.remove(id);
     }
 
@@ -91,7 +107,7 @@ public final class IconCache {
             Bitmap got = MAP.get(id);
             if (got == null) {
                 got = decode(new File(iconsDir, id + ".png"));
-                if (got != null && !NONE.contains(id)) MAP.put(id, got);
+                if (got != null && !none(id)) MAP.put(id, got);
             }
             Bitmap out = got;
             UI.post(() -> then.accept(out));
@@ -109,16 +125,25 @@ public final class IconCache {
         return BitmapFactory.decodeFile(f.getPath(), d);
     }
 
+    /** A file that is there and is no picture at all (cut off while it was written, a damaged copy): not one the memory was short for */
+    static boolean damaged(File f) {
+        if (f == null || !f.isFile()) return false;
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        BitmapFactory.decodeFile(f.getPath(), o);
+        return o.outWidth <= 0 || o.outHeight <= 0;
+    }
+
     private static void reload(String id) {
         File d = dir;
-        if (d == null || NONE.contains(id) || !LOADING.add(id)) return;
+        if (d == null || none(id) || !LOADING.add(id)) return;
         IO.execute(() -> {
             try {
                 Bitmap b = decode(new File(d, id + ".png"));
                 UI.post(() -> {
                     LOADING.remove(id);
-                    if (MAP.get(id) != null || NONE.contains(id)) return;   // put or removed meanwhile: that one stands
-                    if (b == null) { NONE.add(id); return; }   // no file (yet): the scan puts the cover it extracts
+                    if (MAP.get(id) != null || none(id)) return;   // put or removed meanwhile: that one stands
+                    if (b == null) { miss(id); return; }   // no file (yet): the scan puts the cover it extracts
                     MAP.put(id, b);
                     BiConsumer<String, Bitmap> l = landed;
                     if (l != null) l.accept(id, b);

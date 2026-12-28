@@ -1323,7 +1323,7 @@ Only while charging is on. The next build starts when the phone charges.	Solo mi
 The battery is low. The next build starts when the phone charges.	La batería está baja. La siguiente preparación empieza cuando el teléfono cargue.
 The game is not ready.	El juego no está listo.
 The game is ready to play.	El juego está listo para jugar.
-The phone is hot. The next build starts when it has cooled down.	El teléfono está caliente. La siguiente preparación empieza cuando se haya enfriado.
+The phone's own sensor says it is hot, so the build has not started. Leave the phone to rest a few minutes, off the charger: it starts by itself.	El sensor del teléfono dice que está caliente, por eso la preparación no ha empezado. Déjalo descansar unos minutos, sin cargador: empieza sola.
 Add your keys first in Settings › Console, then build.	Primero agrega tus claves en Ajustes › Consola, y luego prepara.
 Android has no record of why	Android no tiene registro del motivo
 Build cancelled.	Preparación cancelada.
@@ -6337,3 +6337,11 @@ Prepare the graphics calmly	Preparar los gráficos con calma
 Makes at most two graphics programs at once at the start, so the game does not run out of Android's memory maps and close. The start takes longer. Untested. Restart the game to apply	Prepara como mucho dos gráficos a la vez al iniciar, para que el juego no llegue a un límite de memoria de Android y se cierre. El inicio tarda más. Sin probar. Reinicia el juego para aplicarlo
 One of the game's prepared files is incomplete or damaged.	Uno de los archivos preparados del juego está incompleto o dañado.
 The game read one of its own data files and found zeros or other data in it, so it stopped.	El juego leyó uno de sus archivos y no tenía lo que esperaba, así que se detuvo.
+Consoles to show	Consolas que se ven
+All of them	Todas
+1 hidden	1 oculta
+{} hidden	{} ocultas
+One console has to stay on.	Una consola tiene que quedar encendida.
+Turn off the consoles you do not use: they leave Home and All consoles. Nothing is deleted. If you add a game to a hidden console, it shows again.	Apaga las consolas que no usas: dejan de verse en Inicio y en Todas las consolas. No se borra nada. Si agregas un juego a una consola oculta, vuelve a verse.
+No games on the consoles you show. Turn others on in Consoles to show, below.	No hay juegos en las consolas que se ven. Enciende otras en Consolas que se ven, abajo.
+A switch for each console. One you turn off leaves Home and All consoles; its games, saves and settings stay. If you add a game to it, it shows again.	Un interruptor para cada consola. La que apagas deja de verse en Inicio y en Todas las consolas; sus juegos, partidas y ajustes se quedan. Si le agregas un juego, vuelve a verse.

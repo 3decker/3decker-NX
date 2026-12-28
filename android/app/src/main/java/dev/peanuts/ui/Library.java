@@ -589,14 +589,14 @@ public final class Library {
     static void rescan(Activity a) {
         if (current == null || current.a != a) return;
         CompanionPort.resetNames(); catalogFetched = false;
-        current.scan();
+        current.scanSoon();
     }
 
     /** Something the library shows changed (a folder set, keys added): drawn again, and scanned when that is new */
     static void changed(Activity a) {
         if (current == null || current.a != a) return;
         current.render();
-        if (!current.scanning) current.scan();
+        current.scanSoon();
     }
 
     /** The game sheet of a title (MainActivity's Manage › Build again, a cover's tap): the scanned title, else one made from upstream's list entry */
@@ -646,14 +646,36 @@ public final class Library {
         }, "peanuts-icons").start();
     }
 
+    /**
+     * 3DECKER-NX: a scanned game's cover file (LibraryScanner.icon). A kept file that is no picture is made again from the game: it kept the letter for good while the
+     * game's page, which reads the game itself, showed the cover. A game the icon is not found for that way (a game folder, not built yet) takes the page's way too
+     */
+    private static File coverFile(Activity a, LibraryScanner.Title x) {
+        File kept = new File(PeanutsPrefs.iconsDir(a), x.titleId + ".png");
+        if (kept.length() > 0 && !GamePictures.ownCover(a, x.titleId) && IconCache.damaged(kept) && kept.delete()) android.util.Log.w("peanuts", "icon of " + x.titleId + ": the kept file was damaged, made again");
+        File f = LibraryScanner.icon(a, x);
+        if (f != null) return f;
+        File g = x.launch != null ? x.launch : x.base != null ? x.base.file : x.home;
+        return g != null && LibraryScanner.iconFromBuild(a, x.titleId, g.getPath()) ? kept : null;
+    }
+
     /** A cover read from its file landed (main thread): the bottom screen's card, and a tile on screen crossfades to its art; a tile built from now on has it at once */
     private static void landed(String id, Bitmap b) {
         BottomScreen.icon(id, b);
         Library l = current; TextView tile = l == null ? null : l.tiles.get(id);
         if (tile != null) Motion.cover(tile, b);
+        dev.nxnative.android.HomeFront.coverLanded(id, b);
     }
 
     // ---- The scan ----
+
+    private boolean scanNext;   // something changed while a scan ran
+
+    /** 3DECKER-NX: a scan now, or once the one that runs is in: keys or a folder that came meanwhile were not in it, and the covers and games they bring never showed */
+    private void scanSoon() { if (scanning) scanNext = true; else scan(); }
+
+    /** A scan ended: another one when something changed while it ran */
+    private void scannedNext() { if (scanNext) { scanNext = false; scan(); } }
 
     private void scan() {
         if (scanning) return;
@@ -687,15 +709,16 @@ public final class Library {
                 PackImportUi.scanned(a);   // a pack picked while Android made the process anew (GitHub issue #44) goes on now that the game is known
                 LibrarySettings.scanned();   // Settings › Library › Rescan says what it found
                 clearedScan();   // 3DECKER-NX
+                scannedNext();
             });
             for (LibraryScanner.Title x : t) {   // the icons not kept yet (preloadIcons has the others), before anything slow: the catalog and the build ids below
                 if (IconCache.has(x.titleId)) { LibraryScanner.keep(a, x); continue; }   // a .nup without an icon of its own gets this one beside it (issue #158)
                 File f;
-                try { f = LibraryScanner.icon(a, x); }
+                try { f = coverFile(a, x); }
                 catch (RuntimeException e) { android.util.Log.w("peanuts", "icon of " + x.titleId + ": " + e); continue; }   // 3DECKER-NX: one game's file does not leave the others without their covers
                 Bitmap b = f == null ? null : IconCache.decode(f);
                 if (b == null) continue;
-                UI.post(() -> { IconCache.put(x.titleId, b); BottomScreen.icon(x.titleId, b); TextView tile = tiles.get(x.titleId); if (tile != null) Motion.cover(tile, b); });
+                UI.post(() -> { IconCache.put(x.titleId, b); landed(x.titleId, b); });   // 3DECKER-NX: on the Home that shows now: it may have been made anew since the scan began
             }
             for (Upstream.Entry e : list) {   // 3DECKER-NX: a prepared game the files above gave no icon for: from the prepared game itself, as its page shows it
                 File kept = new File(PeanutsPrefs.iconsDir(a), e.titleId + ".png");
@@ -716,7 +739,7 @@ public final class Library {
             for (LibraryScanner.Title x : t)   // the fonts and build id every ready game's env needs (GameEnv)
                 if (x.status == LibraryScanner.Status.READY && x.launch != null) { GameEnv.ensureDefaults(a, x.titleId); GameEnv.ensureBuildId(a, x.titleId, x.launch); }
         } catch (RuntimeException e) {   // a failed scan must not leave the library "scanning" for good
-            UI.post(() -> { scanning = false; LogoSpark.Scan.stop(); if (current == this) { render(); PackImportUi.scanned(a); LibrarySettings.scanned(); clearedScan(); } });   // a waiting pick: its checks say what is wrong
+            UI.post(() -> { scanning = false; LogoSpark.Scan.stop(); if (current == this) { render(); PackImportUi.scanned(a); LibrarySettings.scanned(); clearedScan(); scannedNext(); } });   // a waiting pick: its checks say what is wrong
         } }, "peanuts-scan").start();
     }
 
@@ -988,6 +1011,7 @@ public final class Library {
             Library l = current;
             TextView tile = l == null ? null : l.tiles.get(titleId);
             if (tile != null && b != null) Motion.cover(tile, b);
+            if (b != null) dev.nxnative.android.HomeFront.coverLanded(titleId, b);
         });
     }
 

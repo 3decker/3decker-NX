@@ -60,6 +60,25 @@ public final class ConsoleSwipeJvmTest {
         eq("a_b_c", GbaFiles.saveName("a/b:c.gb"));
         eq("game", GbaFiles.saveName(""));
         eq("game", GbaFiles.saveName(null));
+        // Consoles to show
+        java.util.Map<String, java.util.Set<String>> hid = ConsoleHide.parse("gc=?;psp=;nope=?;;x");
+        eq("[gc, psp]", hid.keySet().toString());
+        eq("gc=?;psp=", ConsoleHide.format(hid));
+        eq(false, ConsoleHide.read(hid, "gc", java.util.Arrays.asList("a"), false));   // a folder that could not be read: not kept yet
+        eq(true, ConsoleHide.read(hid, "gc", java.util.Arrays.asList("a", "b"), true));
+        eq(true, hid.containsKey("gc"));
+        hid = ConsoleHide.parse(ConsoleHide.format(hid));
+        eq(false, ConsoleHide.read(hid, "gc", java.util.Arrays.asList("b"), true));   // one gone
+        eq(false, ConsoleHide.read(hid, "gc", java.util.Arrays.asList(), true));   // the card out
+        eq(false, ConsoleHide.read(hid, "gc", java.util.Arrays.asList("b", "a"), true));   // and back
+        eq(false, ConsoleHide.read(hid, "nes", java.util.Arrays.asList("n"), true));   // not hidden
+        eq(true, ConsoleHide.read(hid, "gc", java.util.Arrays.asList("a", "c"), true));   // a new game
+        eq(false, hid.containsKey("gc"));
+        eq(true, ConsoleHide.read(hid, "psp", java.util.Arrays.asList("p"), true));   // hidden with none: its first game
+        eq("", ConsoleHide.format(hid));
+        eq(0, ConsoleHide.parse(null).size());
+        eq(true, ConsoleHide.may(java.util.Arrays.asList("gc", "nes"), java.util.Arrays.asList(), "gc"));
+        eq(false, ConsoleHide.may(java.util.Arrays.asList("gc", "nes"), java.util.Arrays.asList("nes", "psp"), "gc"));   // the last one stays
         System.out.println("ok");
     }
 }
