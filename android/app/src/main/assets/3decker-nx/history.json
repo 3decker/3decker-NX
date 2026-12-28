@@ -4325,6 +4325,24 @@
  },
  "entries": [
   {
+   "id": "2.0.0-switch-sports-sensores",
+   "version": "2.0.0",
+   "date": "-",
+   "games": [
+    "0100D2F00D5C0000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Podía cerrarse al preparar los sensores de movimiento: pedía datos del sensor y su calibración, y la app no los tenía. Ahora los da y guarda la calibración mientras dura la partida. Falta que un jugador lo confirme.",
+    "pt": "Podia fechar ao preparar os sensores de movimento: pedia dados do sensor e sua calibração, e o app não os tinha. Agora ele os fornece e guarda a calibração enquanto o jogo está aberto. Falta um jogador confirmar.",
+    "en": "It could close while preparing the motion sensors: it asked for the sensor's details and its calibration, and the app did not have them. It now gives them and keeps the calibration while the game is open. A player still has to confirm it."
+   }
+  },
+  {
    "id": "2.0.0-preparar-ultimo-paso",
    "version": "2.0.0",
    "date": "-",

@@ -1240,6 +1240,62 @@ static _Atomic uint8_t g_six_pass[256][4];
 static _Atomic uint8_t *six_pass(const uint32_t *h) { return &g_six_pass[*h >> 8 & 0xff][*h >> 16 & 3]; }
 HLE_FORCE("_ZN2nn3hid30EnableSixAxisSensorPassthroughERKNS0_19SixAxisSensorHandleEb", "six-axis passthrough: kept; the host has no user calibration to leave out", Result, h_hid_SixPassOn, const uint32_t *h, uint32_t on) { atomic_store(six_pass(h), (uint8_t)(on & 1)); return RES_OK; }
 HLE_FORCE("_ZN2nn3hid33IsSixAxisSensorPassthroughEnabledERKNS0_19SixAxisSensorHandleE", "six-axis passthrough: as the game last set it", unsigned, h_hid_SixPassQ, const uint32_t *h) { return atomic_load(six_pass(h)); }
+// 3DECKER-NX: the rest of the six-axis calls a game with its own sensor fusion makes (Nintendo Switch Sports): the SDK's own read the hid service object and shared memory, which the host does
+// not make. The IC's numbers, the "new controller" question and the calibration block, from hidayat077/Polar (MIT). A handle is checked as the SDK does: the npad id (No1..No8, Other,
+// Handheld), then the device 0..2
+#define RES_SIX_BAD_NPAD 0x58acau
+#define RES_SIX_BAD_DEVICE 0xd6cau
+enum { SIX_NPADS = 10, SIX_DEVICES = 3 };
+static Result six_handle_slot(const char *who, uint32_t h, int *slot, int *dev) {
+    uint32_t id = h >> 8 & 0xff; *slot = id < 8 ? (int)id : id == 0x10 ? 8 : id == 0x20 ? 9 : -1; *dev = (int)(h >> 16 & 0xff);
+    Result r = *slot < 0 ? RES_SIX_BAD_NPAD : *dev >= SIX_DEVICES ? RES_SIX_BAD_DEVICE : RES_OK;
+    static _Atomic int said; if (r != RES_OK && !atomic_exchange(&said, 1)) LOG("[RED] hid %s: six-axis handle %#x refused (%#x)", who, h, r);
+    return r;
+}
+// 0xc8 bytes: for the gyroscope and the accelerometer the full scale (2000 deg/s, 8 G), the zero offset's limits (10 deg/s, 0.0612 G) and those of the 3x3 sensitivity (yuzu's numbers)
+typedef struct { float range, offset_min[3], offset_max[3], scale_min[9], scale_max[9]; } SixIcHalf;
+typedef struct { SixIcHalf gyro, acc; } SixIcInformation;
+_Static_assert(sizeof(SixIcInformation) == 0xc8, "SixAxisSensorIcInformation");
+#define SIX_IC_MIN {0.95f, -0.003f, -0.003f, -0.003f, 0.95f, -0.003f, -0.003f, -0.003f, 0.95f}
+#define SIX_IC_MAX {1.05f, 0.003f, 0.003f, 0.003f, 1.05f, 0.003f, 0.003f, 0.003f, 1.05f}
+static const SixIcInformation SIX_IC_INFO = {
+    .gyro = {2000.0f, {-10.0f, -10.0f, -10.0f}, {10.0f, 10.0f, 10.0f}, SIX_IC_MIN, SIX_IC_MAX},
+    .acc = {8.0f, {-0.0612f, -0.0612f, -0.0612f}, {0.0612f, 0.0612f, 0.0612f}, SIX_IC_MIN, SIX_IC_MAX},
+};
+HLE_FORCE_BIG("_ZN2nn3hid29GetSixAxisSensorIcInformationEPNS0_26SixAxisSensorIcInformationERKNS0_19SixAxisSensorHandleE", "six-axis sensor IC: 2000 deg/s and 8 G", Result, h_hid_SixIcInfo, void *out, const uint32_t *h) {
+    int slot, dev; Result r = six_handle_slot("GetSixAxisSensorIcInformation", *h, &slot, &dev);
+    if (r == RES_OK) memcpy(out, &SIX_IC_INFO, sizeof SIX_IC_INFO);
+    return r;
+}
+HLE_FORCE("_ZN2nn3hid34IsSixAxisSensorDeviceNewlyAssignedERKNS0_19SixAxisSensorHandleE", "six-axis device newly assigned: no, a controller keeps its npad", unsigned, h_hid_SixNewly, const uint32_t *h) { (void)h; return 0; }
+HLE_FORCE("_ZN2nn3hid39ResetIsSixAxisSensorDeviceNewlyAssignedERKNS0_19SixAxisSensorHandleE", "six-axis device newly assigned: nothing to clear", void, h_hid_SixNewlyReset, const uint32_t *h) { (void)h; }
+// The fusion's gyroscope calibration (0x744 bytes, the zero offset first), kept for the run. With nothing stored: zeros for the host's own still sensor, "none" (202-108) for a live
+// controller or phone, whose offset is not known, so the game learns it as on a console without one
+#define RES_SIX_CAL_NONE (202u | 108u << 9)
+enum { SIX_CAL_SIZE = 0x744 };
+static pthread_mutex_t g_six_cal_mu = PTHREAD_MUTEX_INITIALIZER;
+static uint8_t g_six_cal[SIX_NPADS][SIX_DEVICES][SIX_CAL_SIZE], g_six_cal_have[SIX_NPADS][SIX_DEVICES];
+static int six_cal_dev(int dev) { return dev == 2 ? 0 : dev; }   // a full controller's one sensor: device 2 to the SDK, 0 in the host's handles
+HLE_FORCE_BIG("_ZN2nn3hid37LoadSixAxisSensorCalibrationParameterEPNS0_33SixAxisSensorCalibrationParameterERKNS0_19SixAxisSensorHandleE", "six-axis calibration: what the game stored in this run, else zero offset for the host's own sensor",
+              Result, h_hid_SixCalLoad, void *out, const uint32_t *h) {
+    int slot, dev; Result r = six_handle_slot("LoadSixAxisSensorCalibrationParameter", *h, &slot, &dev);
+    if (r != RES_OK) return r;
+    motion_state ms; int live = motion_live(player_of(*h >> 8 & 0xff), &ms);
+    memset(out, 0, SIX_CAL_SIZE); dev = six_cal_dev(dev);
+    pthread_mutex_lock(&g_six_cal_mu);
+    if (g_six_cal_have[slot][dev]) memcpy(out, g_six_cal[slot][dev], SIX_CAL_SIZE); else if (live) r = RES_SIX_CAL_NONE;
+    pthread_mutex_unlock(&g_six_cal_mu);
+    return r;
+}
+HLE_FORCE_BIG("_ZN2nn3hid38StoreSixAxisSensorCalibrationParameterERKNS0_19SixAxisSensorHandleERKNS0_33SixAxisSensorCalibrationParameterE", "six-axis calibration: kept for the run", Result, h_hid_SixCalStore, const uint32_t *h, const void *in) {
+    int slot, dev; Result r = six_handle_slot("StoreSixAxisSensorCalibrationParameter", *h, &slot, &dev);
+    if (r != RES_OK) return r;
+    dev = six_cal_dev(dev);
+    pthread_mutex_lock(&g_six_cal_mu);
+    memcpy(g_six_cal[slot][dev], in, SIX_CAL_SIZE); g_six_cal_have[slot][dev] = 1;
+    pthread_mutex_unlock(&g_six_cal_mu);
+    return RES_OK;
+}
 HLE_FORCE("_ZN2nn3hid25GetGyroscopeZeroDriftModeERKNS0_19SixAxisSensorHandleE", "gyroscope zero-drift mode: standard", int, h_hid_GyroGet, const uint32_t *h) { (void)h; return 1; }
 HLE_FORCE("_ZN2nn3hid25SetGyroscopeZeroDriftModeERKNS0_19SixAxisSensorHandleERKNS0_22GyroscopeZeroDriftModeE", "gyroscope zero-drift mode; ignored by the host", void, h_hid_GyroSet, const uint32_t *h, const int *m) { (void)h; (void)m; }
 HLE_FORCE("_ZN2nn3hid32GetSixAxisSensorFusionParametersEPfS1_RKNS0_19SixAxisSensorHandleE", "six-axis sensor fusion parameters: 0", void, h_hid_FusionGet, float *a, float *b, const uint32_t *h) { (void)h; *a = 0; *b = 0; }
