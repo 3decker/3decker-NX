@@ -4401,6 +4401,29 @@
    ]
   },
   {
+   "id": "2.0.3-minecraft-dungeons-2-parpadeo-mali",
+   "version": "2.0.3",
+   "date": "-",
+   "games": [
+    "0100A7C01B792000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Opción nueva para teléfonos con gráficos Mali si la imagen parpadea en negro: «Arreglo del parpadeo negro (Mali, en prueba)», en las opciones del juego. Le funcionó a un jugador; nosotros no la hemos probado. Viene apagada y puede bajar los fps.",
+    "pt": "Opção nova para celulares com gráficos Mali se a imagem piscar em preto: «Correção da tela piscando em preto (Mali, em teste)», nas opções do jogo. Funcionou para um jogador; nós não testamos. Vem desligada e pode baixar os fps.",
+    "en": "A new option for phones with Mali graphics if the picture flickers black: \"Black flicker fix (Mali, test)\", in the game's options. It worked for one player; we have not tested it. It is off, and it may lower the frame rate."
+   },
+   "area": "juego",
+   "reports": [
+    2853,
+    3531
+   ]
+  },
+  {
    "id": "2.0.3-luigi2-preparacion-memoria",
    "version": "2.0.3",
    "date": "-",

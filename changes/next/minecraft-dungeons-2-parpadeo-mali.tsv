@@ -1,0 +1,10 @@
+games	0100A7C01B792000
+area	juego
+kind	gráficos
+status	en prueba
+tier	todas
+es	Opción nueva para teléfonos con gráficos Mali si la imagen parpadea en negro: «Arreglo del parpadeo negro (Mali, en prueba)», en las opciones del juego. Le funcionó a un jugador; nosotros no la hemos probado. Viene apagada y puede bajar los fps.
+pt	Opção nova para celulares com gráficos Mali se a imagem piscar em preto: «Correção da tela piscando em preto (Mali, em teste)», nas opções do jogo. Funcionou para um jogador; nós não testamos. Vem desligada e pode baixar os fps.
+en	A new option for phones with Mali graphics if the picture flickers black: "Black flicker fix (Mali, test)", in the game's options. It worked for one player; we have not tested it. It is off, and it may lower the frame rate.
+reports	2853 3531
+source	dm/games/0100A7C01B792000/game.tsv DM_VK_TBUF_GW; not run on a phone

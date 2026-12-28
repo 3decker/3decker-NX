@@ -34,6 +34,14 @@ The survey's guess for Unreal: `mem_reserve 0x1028000000`, `mem_alias 0x10000000
 
 **Resolved (issue #1001).** On 0.1.11 the device was lost (`vkWaitSemaphores -4`) every time the party leaves Squid Coast by boat, about a minute into the cutscene: the first submission of the frame (94 to 98 draws) never finished, with the frame cap at 60 and at the game's own rate alike. The stuck submission held 13 compute dispatches seen for the first time; skipping one of them, `d6f0edeef7b6d097` (a global shader, 8 x 8 threads, 32 bytes of shared memory, run as 4,096 groups), ended the hang. It finds the brightest pixel and guards its write with a spin lock on `ATOM.CAS`, which the translator dropped ("Shader instruction AtomCas is not implemented"), so the loop never got the lock. With `ATOM.CAS` and `ATOMS.CAS` translated (`InstEmit.cs`), 4 of the library's 15,826 shaders change (`d6f0edee`, `56e279e8`, `b63078f5`, `e9183366`), each gaining an `OpAtomicCompareExchange`. Same save on the Thor (Turnip 27.0.0-R2): without the change the hang at frame 3763; with it the cutscene ends, "Escape from Squid Coast" completes and play went on for about 9 minutes at 60 fps. From a new save the game goes from the Squid Coast tutorial through the boat cutscene straight to Brave Haven (about 9 minutes, no hang). A save made just before the cutscene, loaded again, plays the cutscene and then puts the player at Squid Coast's campfire, from where Brave Haven is reached on foot.
 
+## Mali: a picture that flickers black (reports 2853, 3531; being tested)
+
+One player with a Mali-G720 (app 2.0.1, system driver) said the game flickered black and could not be played, and ran well with `DM_VK_TBUF=1` and `DM_VK_TBUF_GW=1`; the log has 52.3 frames a second.
+
+- `DM_VK_TBUF=1` is the default everywhere, so it changed nothing. `DM_VK_TBUF_GW=1` did: a buffer texture whose bytes a shader has just written, in work the GPU has not finished, is read in place or through a copy the GPU makes. Without it the CPU's older bytes are read. It is on by default on other drivers and off on Mali (`vka_draw.c` `tbuf_gw_on`).
+- The game option **Black flicker fix (Mali, test)** sets it. Off by default: it is one phone and one player's word, that log also had other settings changed (`DM_VK_GPL`, `DM_VK_CLASSIC_RP`), and other games run Mali with it off on purpose. **Not run on a phone here.** On other phones it changes nothing.
+- To check: the same scene with the option off and on, on a Mali phone, and the frame rate of both.
+
 ## Open
 
 - A run on the system driver (Adreno's own Vulkan driver).

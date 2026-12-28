@@ -45,6 +45,10 @@ app_pool	0xCD500000
 # the NPDM declares 20 MB of system resource
 sys_resource	0x1400000
 
+# ---- Mali ----
+# reports 2853, 3531: one player's fix for a picture that flickered black on a Mali-G720. Off: a test. README.md, Mali
+option	DM_VK_TBUF_GW	Black flicker fix (Mali, test)	Try it if the picture flickers black on a phone with a Mali graphics chip. The game then reads what the graphics chip has just written, not an older copy. It worked for one player; we have not tested it. It may lower the frame rate. Restart the game to apply.	restart
+
 # ---- Shader split ----
 # The two shader libraries of the IoStore container Dungeons-Switch.utoc / .ucas (uepak.py; the PC build decodes them with unoodle, DM_OODLE_OOZ): the engine's global shaders and the game's material shaders
 shader_groups	ShaderArchive-Global-=global ShaderArchive-=game

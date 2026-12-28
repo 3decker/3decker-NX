@@ -6509,3 +6509,5 @@ To test, if a game fails: RADV for Samsung Xclipse, by JimVulkan. If it goes wor
 RADV for Samsung Xclipse needs Android 14 or newer.	O RADV para Samsung Xclipse precisa do Android 14 ou mais novo.
 RADV, the open Mesa driver for AMD GPUs, for Samsung Xclipse with Android 14 or newer. To test: this app has not tried it.	RADV, o driver livre do Mesa para GPUs AMD, para Samsung Xclipse com Android 14 ou mais novo. Para testar: este app não o testou.
 RADV for Samsung Xclipse (to test)	RADV para Samsung Xclipse (para testar)
+Black flicker fix (Mali, test)	Correção da tela piscando em preto (Mali, em teste)
+Try it if the picture flickers black on a phone with a Mali graphics chip. The game then reads what the graphics chip has just written, not an older copy. It worked for one player; we have not tested it. It may lower the frame rate. Restart the game to apply.	Tente se a imagem piscar em preto em um celular com gráficos Mali. O jogo lê o que o chip gráfico acabou de escrever, não uma cópia anterior. Funcionou para um jogador; nós não testamos. Pode baixar os fps. Reinicie o jogo para aplicar.
