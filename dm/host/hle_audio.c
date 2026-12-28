@@ -28,6 +28,7 @@ typedef struct {
     gbuf *rel[RELMAX]; _Atomic uint32_t rel_head, rel_tail; // Released: written by the output side, read by the game side
     uint64_t pos;                      // Bytes already played of the current block
     _Atomic uint64_t played;           // 3DECKER-NX: bytes of the game's blocks played since the open (an underrun's silence is not counted)
+    _Atomic int peak;                  // 3DECKER-NX: the loudest sample since the last statistics line
     au_t au;
     int backend;                       // BK_*: the running consumer. Start, Stop and the background suspend change it only under g_aos_lock and act on it rather than re-deriving it from state and g_suspended
     pthread_t null_th; _Atomic int null_run;
@@ -140,6 +141,10 @@ static uint64_t pull_y(aout *a, uint8_t *dst, uint64_t n, int pad) {   // PEANUT
         float v; memcpy(&v, &vb, 4);
         for (uint64_t i = 0; i < ns; i++) { float x = s16[i] * v; s16[i] = (int16_t)(x > 32767.f ? 32767.f : x < -32768.f ? -32768.f : x); }
     }
+    // 3DECKER-NX: the loudest sample the game gave, for the statistics line: it tells a game that hands over silence from a phone that does not play it (Luigi's Mansion 2 HD, #2649)
+    int pk = atomic_load_explicit(&a->peak, memory_order_relaxed), pk0 = pk;
+    for (uint64_t i = 0; i < ns; i++) { int x = s16[i] < 0 ? -s16[i] : s16[i]; if (x > pk) pk = x; }
+    if (pk != pk0) atomic_store_explicit(&a->peak, pk, memory_order_relaxed);
     if (released) {
         if (a->event) notify_release(a);   // the notify thread only signals the guest's event: outputs without one (the host's renderer output, games that poll) need no wake-up
         if (a->rel_sem) plat_sem_signal(a->rel_sem);
@@ -454,19 +459,19 @@ static uint64_t wd_stall_ns(void) {
     }
     return ns;
 }
-typedef struct { audio_stats stats; int id, ch; } audio_report;
+typedef struct { audio_stats stats; int id, ch, peak; } audio_report;
 // Both consumers hold g_aos_lock. A local copy owns every log argument, so a slow log cannot hold up registry changes or retain a closed output.
 static int stats_take(aout *a, audio_report *r) {
     if (!atomic_load_explicit(&a->st_pending, memory_order_acquire)) return 0;
-    *r = (audio_report){a->st_report, a->id, a->ch};
+    *r = (audio_report){a->st_report, a->id, a->ch, atomic_exchange_explicit(&a->peak, 0, memory_order_relaxed)};
     atomic_store_explicit(&a->st_pending, 0, memory_order_release);
     return 1;
 }
 static void stats_log(const audio_report *r) {
     const audio_stats *s = &r->stats;
-    LOG("audio #%d device callbacks %llu: %u–%u frames each, %.1f blocks queued on average at callback; in these %llu, %llu underruns, %.1f ms zero-padded; most asked at once %u frames, burst %d, ring %u", r->id,
+    LOG("audio #%d device callbacks %llu: %u–%u frames each, %.1f blocks queued on average at callback; in these %llu, %llu underruns, %.1f ms zero-padded; most asked at once %u frames, burst %d, ring %u; loudest sample since the last such line %d of 32767", r->id,
         (unsigned long long)s->calls, s->fmin, s->fmax, (double)s->qsum / s->count, (unsigned long long)s->count,
-        (unsigned long long)s->underruns, s->zero_bytes / (2.0 * r->ch) / (RATE / 1000.0), s->most, s->burst, s->ring);   // 3DECKER-NX: most, burst, ring (reports lost the line of the stream's start)
+        (unsigned long long)s->underruns, s->zero_bytes / (2.0 * r->ch) / (RATE / 1000.0), s->most, s->burst, s->ring, r->peak);   // 3DECKER-NX: most, burst, ring (reports lost the line of the stream's start)
 }
 static void stats_drain(void) {
     audio_report reports[AOMAX]; int n = 0;
