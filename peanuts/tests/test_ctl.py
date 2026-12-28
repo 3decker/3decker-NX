@@ -401,6 +401,9 @@ class CtlTest(unittest.TestCase):
         self.assertEqual(self.set('fast_cores', 'off'), 'ok fast_cores false false next_start')
         self.assertEqual(self.set('fast_cores', 'default', own=True), 'ok fast_cores true null next_start')
         self.assertEqual(self.set('fast_cores', 'default'), 'ok fast_cores false false next_start')   # the main screen's default is off
+        self.assertEqual(self.set('fast_cores', 'saver', own=True), 'ok fast_cores true saver next_start')   # 3DECKER-NX: Processor cores
+        self.assertEqual(self.set('fast_cores', 'performance'), 'ok fast_cores false true next_start')
+        self.assertEqual(self.set('fast_cores', 'auto', own=True), 'ok fast_cores true false next_start')
         self.assertEqual(self.set('fast_cores', 'max'), 'bad bad_value')
         self.assertEqual(self.set('hold60', 'on', own=True), 'ok hold60 true true next_start')
         self.assertEqual(self.set('hold60', 'default', own=True), 'ok hold60 true null next_start')
@@ -430,7 +433,7 @@ class CtlTest(unittest.TestCase):
         self.assertIn('Up.fillable(app, id)', body)
         self.assertLess(body.index('Up.fillable(app, id)'), body.index('Up.apply('), 'Fill is refused before anything is stored')
         self.assertIn('Up.fillUntested(id)', body)
-        for call in ('Prefs.pinThreadsDefault(', 'Prefs.pinThreads(', 'Prefs.hold60(', 'GpuDriver.select(', 'GpuDriver.choice(', 'GameSettings.setDisplay(', 'bottomScreenInGames(c, false)', 'bottomScreenGamesPage(c,',
+        for call in ('Cores.setDefault(', 'Cores.set(', 'Prefs.hold60(', 'GpuDriver.select(', 'GpuDriver.choice(', 'GameSettings.setDisplay(', 'bottomScreenInGames(c, false)', 'bottomScreenGamesPage(c,',
                      'PeanutsPrefs.menuLayoutPick(c, (Integer) ch.value)', 'Settings.MENU_LAYOUTS.get(dev.peanuts.PeanutsPrefs.menuLayout(c))'):
             self.assertIn(call, up)
         self.assertIn('Prefs.steps(titleId)', up)

@@ -164,8 +164,9 @@ Controller: in-game panel	Mando: panel en el juego
 Open the in-game panel with a controller	Abrir el panel en el juego con un mando
 Resolution	Resolución
 Frame rate cap	Límite de FPS
-Use fast cores	Usar núcleos rápidos
-Keeps the busiest threads off the small cores	Mantiene los hilos más ocupados fuera de los núcleos pequeños
+Processor cores	Núcleos del procesador
+Saver	Ahorro
+The fastest cores rest: can use less battery	Los núcleos más rápidos descansan: puede gastar menos batería
 Upscaler	Escalador
 FSR sharpness	Nitidez FSR
 CRT filter	Filtro CRT
@@ -2482,7 +2483,8 @@ Installs a companion for this game from a .dsmod.zip on this device.	Instala un 
 Keeps texture data in a file instead of compressed memory. Needs gigabytes free.	Guarda los datos de texturas en un archivo en lugar de memoria comprimida. Necesita gigabytes libres.
 Keeps the game at 60 when a frame is late, instead of dropping to 30.	Mantiene el juego a 60 cuando un fotograma llega tarde, en lugar de bajar a 30.
 Keeps the game at its normal speed when the frame rate drops. Off, it slows down with the frame rate, as on the console.	Mantiene el juego a su velocidad normal cuando bajan los FPS. Apagado, se hace más lento con los FPS, como en la consola.
-Keeps the game's busiest threads off the small cores. Faster, and a little warmer.	Mantiene los hilos más ocupados del juego fuera de los núcleos pequeños. Más rápido, y un poco más caliente.
+Where the busiest threads run. Auto: Android decides. Saver: the fastest cores rest. Performance (was Use fast cores): off the small cores, and a little warmer.	Dónde corren los hilos más ocupados. Automático: decide Android. Ahorro: los núcleos más rápidos descansan. Rendimiento (antes «Usar núcleos rápidos»): fuera de los núcleos pequeños, y un poco más caliente.
+Where the game's busiest threads run. Auto: Android decides. Saver: the fastest cores rest, which can use less battery. Performance (the old Use fast cores): off the small cores, and a little warmer. On a chip with only two kinds of core, Saver does as Auto.	Dónde corren los hilos más ocupados del juego. Automático: decide Android. Ahorro: los núcleos más rápidos descansan, y eso puede gastar menos batería. Rendimiento (antes «Usar núcleos rápidos»): fuera de los núcleos pequeños, y un poco más caliente. En un chip con solo dos tipos de núcleo, Ahorro hace lo mismo que Automático.
 Lets the game draw smaller while a scene is heavy, so its frame rate holds.	Deja que el juego se dibuje más pequeño mientras una escena es pesada, para que se sostengan los FPS.
 Lets this game find your amiibo on 3decker-NX's own stand. Off, it finds none, as before. Default follows Settings › Users › amiibo. From the next start.	Deja que este juego encuentre tus amiibo en la base propia de 3decker-NX. Apagado, no encuentra ninguno, como antes. Por defecto sigue Ajustes › Usuarios › amiibo. Desde el próximo inicio.
 Lets this game rumble the controller, or the phone when no controller is connected.	Deja que este juego haga vibrar el mando, o el teléfono cuando no hay mando conectado.
@@ -2822,7 +2824,6 @@ How long a pop-up stays before it goes. A warning stays half as long again. With
 How many pop-ups show at the same time. The others wait their turn.	Cuántos avisos se muestran al mismo tiempo. Los demás esperan su turno.
 How the app looks: its background and its colours, on both screens. Games never change.	Cómo se ve la app: su fondo y sus colores, en ambas pantallas. Los juegos nunca cambian.
 How the game's picture is scaled up to the screen. FSR and SGSR also sharpen it, the plain filters only scale.	Cómo se escala la imagen del juego a la pantalla. FSR y SGSR además la hacen más nítida, los filtros simples solo escalan.
-Keeps the game's busiest threads off the small cores of the processor. Faster, and a little warmer.	Mantiene los hilos más ocupados del juego fuera de los núcleos pequeños del procesador. Más rápido y un poco más caliente.
 Keeps the screen on while Home shows a game being prepared. Some phones stop a job once the screen goes off.	Mantiene la pantalla encendida mientras Home muestra un juego que se está preparando. Algunos teléfonos detienen una tarea cuando la pantalla se apaga.
 Landscape	Horizontal
 Lets a game draw smaller while a scene is heavy, so its frame rate holds.	Deja que un juego dibuje más pequeño mientras una escena es pesada, para que se sostengan sus FPS.

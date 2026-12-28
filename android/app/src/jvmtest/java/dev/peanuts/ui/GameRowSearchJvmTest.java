@@ -19,7 +19,7 @@ public final class GameRowSearchJvmTest {
 
     private static final Map<String, String> ES = new HashMap<>();
     static {
-        ES.put("Use fast cores", "Usar n\u00facleos r\u00e1pidos");
+        ES.put("Processor cores", "N\u00facleos del procesador");
         ES.put("Advanced", "Avanzado");
         ES.put("Graphics", "Gr\u00e1ficos");
         ES.put("Speed", "Velocidad");
@@ -46,9 +46,9 @@ public final class GameRowSearchJvmTest {
     public static void main(String[] a) {
         UnaryOperator<String> en = s -> s, es = s -> ES.getOrDefault(s, s);
         // the first letters, with or without accents, in the app's language and in English
-        for (String q : new String[] {"nucleos", "n\u00fac", "usar nuc", "rapidos", "use fast", "small cores"}) eq("Use fast cores", find(es, q).get(0));
-        eq("[Use fast cores]", find(es, "nucleos"));
-        eq("Use fast cores", find(en, "use fa").get(0));
+        for (String q : new String[] {"nucleos", "n\u00fac", "procesador", "processor", "use fast cores", "small cores"}) eq("Processor cores", find(es, q).get(0));
+        eq("[Processor cores]", find(es, "nucleos"));
+        eq("Processor cores", find(en, "proc").get(0));
         eq("Rumble", find(es, "vibrar").get(0));          // what it does, translated
         eq("[Upscaler]", find(en, "sgsr 1"));             // its value now
         eq("Frame rate cap", find(es, "limite").get(0));
@@ -68,7 +68,7 @@ public final class GameRowSearchJvmTest {
         eq(null, GameRowSearch.help(null));
         // where it is
         eq("Gr\u00e1ficos, Velocidad", GameRowSearch.where("Frame rate cap", "Graphics", "Speed", es));
-        eq("Avanzado", GameRowSearch.where("Use fast cores", "Advanced", "Advanced", es));
+        eq("Avanzado", GameRowSearch.where("Processor cores", "Advanced", "Advanced", es));
         eq("Graphics", GameRowSearch.where("CRT filter", "Graphics", GameAreas.MORE, en));
         eq("Graphics", GameRowSearch.where("CRT filter", "Graphics", null, en));
         eq(null, GameRowSearch.where("Companion", "Companion", null, en));

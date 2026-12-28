@@ -615,8 +615,7 @@ final class GameSettings {
         if (ShaderLibs.layerCovers(id, null)) advanced.add(layerSwitch(a, g, again));
         advanced.add(track(recRows, Recommend.RAM_SAVER, new Ui.Setting(a, "💾", Tx.s(R.string.game_ram_saver), v -> ramSaver(a, g, again))   // Off / On / Strong; GameActivity passes DM_VK_RAM_SAVER=1 or 2
                 .value(dflt(Prefs.ownRamSaver(a, id), Prefs.ramSaverNames()[Prefs.ramSaverLevel(a, id)])).note(Tx.s(R.string.game_ram_saver_note)).chevron(a)));
-        advanced.add(new Ui.Setting(a, "⚡", Tx.s(R.string.common_use_fast_cores), null).toggle(a, Prefs.pinThreads(a, id), (b, on) -> Prefs.pinThreads(a, id, on))
-                .says(Tx.s(R.string.game_busy_threads_off_the_small), Tx.s(R.string.game_android_places_the_threads)));
+        advanced.add(Cores.row(a, g, again));   // 3DECKER-NX: Processor cores (Cores), the old Use fast cores switch
         advanced.add(new Ui.Setting(a, "⏸️", Tx.s(R.string.game_pause_on_return), null).toggle(a, Prefs.pauseOnReturn(a, id), (b, on) -> Prefs.pauseOnReturn(a, id, on))
                 .says(Tx.s(R.string.game_back_from_the_background_paused), Tx.s(R.string.game_back_from_the_background_runs)));
         if (ThorLowerScreen.here(a)) {

@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 
+import dev.nxnative.android.Cores;   // 3DECKER-NX
 import dev.nxnative.android.ExitWatch;
 import dev.nxnative.android.GameActivity;
 import dev.nxnative.android.GameSettings;
@@ -240,9 +241,11 @@ final class Up {
                 break;
             }
             case "fast_cores":
-                if (!ch.perGame) Prefs.pinThreadsDefault(c, (Boolean) ch.value);
-                else if (ch.value == null) forget(c, "pin_threads", titleId);
-                else Prefs.pinThreads(c, titleId, (Boolean) ch.value);
+                if (ch.value == null) Cores.forget(c, titleId);   // 3DECKER-NX: Cores
+                else {
+                    int cores = "saver".equals(ch.value) ? Cores.SAVER : (Boolean) ch.value ? Cores.PERFORMANCE : Cores.AUTO;
+                    if (ch.perGame) Cores.set(c, titleId, cores); else Cores.setDefault(c, cores);
+                }
                 break;
             case "hold60":
                 if (ch.value == null) forget(c, "hold60", titleId);
@@ -293,7 +296,8 @@ final class Up {
                 return i == null ? "system" : i.dir.getName();
             }
             case "fast_cores":
-                return (titleId == null ? Prefs.pinThreads(c) : Prefs.pinThreads(c, titleId)) ? "on" : "off";
+                int cores = titleId == null ? Cores.mode(c) : Cores.mode(c, titleId);   // 3DECKER-NX: Cores
+                return cores == Cores.PERFORMANCE ? "on" : cores == Cores.SAVER ? "saver" : "off";
             case "hold60": return Prefs.hold60(c, titleId) ? "on" : "off";
             case "bottom_screen_games":
                 return !dev.peanuts.PeanutsPrefs.bottomScreenInGames(c) ? "android" : dev.peanuts.PeanutsPrefs.bottomScreenGamesPage(c);

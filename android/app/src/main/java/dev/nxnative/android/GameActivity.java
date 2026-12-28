@@ -330,7 +330,16 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private static boolean pinnedAway;
     // PEANUTS: keep the launched pack's tuning when a new Activity attaches to the same host.
     private static boolean tuneMainThread, pinnedSeparateMain;
+    private static boolean pinnedSaver, saverNone;   // 3DECKER-NX: Processor cores, Saver: its placement is in force; this chip has no core to spare, so Saver does as Auto
     private void pinTick() {
+        // 3DECKER-NX: Saver has a loop of its own; every line under it is Auto's and Performance's, as with the old switch off and on
+        if (!saverNone && Cores.mode(this, titleId()) == Cores.SAVER) {
+            if (stopped) return;   // onStart starts it again
+            String now = cpuGroup();
+            if (Native.saverThreads(now != null && !now.equals("top-app")) >= 0) { pinnedSaver = true; pinnedAway = false; ui.postDelayed(pinRun, topResumed ? 5000 : 1000); return; }
+            saverNone = true;
+        }
+        if (pinnedSaver) { pinnedSaver = false; Native.unpinThreads(); }
         boolean asked = Prefs.pinThreads(this, titleId());
         // PEANUTS: stopped (Home, another app full screen) the game is suspended and Android has the process in background: no placement each second for it
         // (a /proc scan of every thread on this thread); onStart starts the loop again, which undoes a placement made before the stop once the game is the top app
@@ -353,7 +362,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     /** At the start and when a recreated screen attaches to the running game (attach: the old screen's loops were stopped); one loop, never two */
     private void pinStart() {
         ui.removeCallbacks(pinRun);
-        if (Prefs.pinThreads(this, titleId()) || !topResumed || pinnedAway || pinnedSeparateMain) ui.postDelayed(pinRun, 2000);   // PEANUTS: restore placement in top-app
+        if (Cores.mode(this, titleId()) != Cores.AUTO || !topResumed || pinnedAway || pinnedSeparateMain || pinnedSaver) ui.postDelayed(pinRun, 2000);   // PEANUTS: restore placement in top-app
     }
     /** This process's cgroup for the CPU ("top-app", "foreground", "background", ...) from /proc/self/cgroup; null when it cannot be read */
     static String cpuGroup() {

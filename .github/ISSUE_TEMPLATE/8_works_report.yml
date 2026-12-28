@@ -1226,7 +1226,7 @@ body:
         - "Frame rate cap (not \"Game owned\")"
         - "Hold 60 fps"
         - "Frame generation"
-        - "Use fast cores"
+        - "Processor cores"
         - "RAM saver"
         - "Advanced switches, Tester settings or extra environment"
         - "Mods (say which below)"

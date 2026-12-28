@@ -198,6 +198,8 @@ public final class Native {
     static native int pinThreads(boolean separateMain);   // PEANUTS
     /** The placement of pinThreads undone: those threads get every core again (nxlaunch.c) */   // PEANUTS: thread placement undone in top-app (0.1.8)
     static native int unpinThreads();
+    /** 3DECKER-NX: Processor cores, Saver: those threads on every core but the fastest (away: the middle ones only); -1 when this chip has no such choice (nxlaunch.c) */
+    static native int saverThreads(boolean away);
     /** The frame limit while the game runs (games whose speed follows the measured rate: Prefs.paced); 0 = none */
     static native void fpsLimitSet(int fps);
     /** Full game speed at low frame rates while the game runs (games whose profile has fps_decouple sead: Prefs.paced; hle_fpslock.c nxhost_fps_decouple_set) */

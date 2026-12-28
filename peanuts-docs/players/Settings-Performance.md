@@ -118,7 +118,7 @@ Folded on a phone; tap **Show**. These are for testers; the defaults are the tes
 | **Background pipelines** | A pipeline the cache does not have is made on background threads: "A short pop-in, not a stutter". Off: "Made when first drawn: may stutter". | On |
 | **Memory** | **More room for the game**: for a game that runs out of its own memory; it does not free the phone's. **Save memory**: the same as RAM saver. **Save the most**: also keeps fewer textures and starts at 0.75x if you did not pick a scale; slower. | Automatic |
 | **RAM saver** | Keeps texture data in a file instead of compressed RAM. Needs gigabytes of free storage and writes to storage at each area load. For phones short of RAM. | Off |
-| **Use fast cores** | Keeps busy threads off the small cores. Also in **Settings**. | Off: "not measured yet", and it may work against the app's own performance hints |
+| **Processor cores** | **Auto**: Android places the threads. **Saver**: the one or two fastest cores rest, which can use less battery; on a chip with only two kinds of core it does as Auto. **Performance** (the old **Use fast cores**): busy threads off the small cores. Also in **Settings**. | Auto: the others are not measured on many phones, and may work against the app's own performance hints |
 | **Pause on return** | Returning from the background shows the game paused until a tap. | On |
 | **Extra environment** | One `KEY=VALUE` line per setting, for testers. | None |
 

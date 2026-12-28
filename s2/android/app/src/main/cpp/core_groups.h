@@ -14,3 +14,13 @@ static int core_groups(const long *khz, const long *cap, int n, unsigned char *k
     }
     return fast;
 }
+// Processor cores > Saver: the cores the game's busy threads may use, in may[c] (1: yes): all but the one or two fastest, so the core that takes the most power for its speed rests.
+// Returns their count, 0 when the chip has no such choice and Android places the threads (as Auto): no fast core stands apart, fewer than three middle cores would be left
+// (a Helio G99, a Dimensity 7300: without their fast cores only small ones), or a core's capacity is unknown, when a small core can pass for a middle one by its clock
+static int core_saver(const long *khz, const long *cap, int n, unsigned char *may) {
+    int mid, fast = core_groups(khz, cap, n, may, &mid);
+    int ok = fast >= 1 && fast <= 2 && mid >= 3;
+    for (int c = 0; c < n; c++) if (cap[c] <= 0) ok = 0;
+    for (int c = 0; c < n; c++) may[c] = ok && may[c] != 1;
+    return ok ? n - fast : 0;
+}
