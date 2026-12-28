@@ -4,7 +4,8 @@ PSP games run on PPSSPP's libretro core, built from source, on the Game Boy's sc
 in its process `:retro`. The AAR is `psp-ppsspp.aar`: `libppsspp_libretro_android.so`, `psp-system.zip` (the core's tables and our fonts) and `PspBridge` (the on-screen buttons and
 stick). An APK has the console when the AAR is here beside android/gbalib's three (`BuildConfig.NX_PSP`); without it the build is as before.
 
-Status: played by nobody on a phone yet, and no commercial game was tried. The arm64 library builds from this recipe; the app around it was compiled but not run.
+Status: played by nobody on a phone yet, and no commercial game was tried. The arm64 library builds from this recipe; the app around it was compiled but not run. The core has not run on a PC
+either: its Windows build compiles, but stops at the link because of `-Bsymbolic` in `libretro/CMakeLists.txt`.
 
 ## Why the libretro core
 

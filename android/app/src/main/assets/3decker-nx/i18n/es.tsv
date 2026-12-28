@@ -6225,3 +6225,5 @@ FFmpeg (in PPSSPP)	FFmpeg (en PPSSPP)
 The PSP's films and music: version 3.0.2 as PPSSPP carries it, only LGPL parts	Los videos y la música de PSP: la versión 3.0.2 que trae PPSSPP, solo partes LGPL
 The letters of PSP games: our own drawings of these fonts, by the Noto Project Authors and Adobe	Las letras de los juegos de PSP: dibujos nuestros de estas fuentes, de The Noto Project Authors y Adobe
 Libraries in PPSSPP	Bibliotecas de PPSSPP
+libkirk (in PPSSPP)	libkirk (en PPSSPP)
+The PSP's cipher chip, written anew. xBRZ and aemu_postoffice, also in PPSSPP, are under the GPL too	El chip de cifrado de la PSP, escrito de nuevo. xBRZ y aemu_postoffice, también en PPSSPP, están también bajo la GPL
