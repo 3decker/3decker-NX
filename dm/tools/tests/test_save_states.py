@@ -48,6 +48,28 @@ class SaveStates(unittest.TestCase):
         self.assertIn('char magic[8]; uint32_t ver, size; uint64_t host, run, clock, wall, rest, restn, raw, packed; char title[32], bound[96];', read('dm/host/hle_savestate.c'))
         self.assertIn('BOUND_AT = 112, BOUND_N = 96', (JAVA / 'SaveStates.java').read_text(encoding='utf-8'))
 
+    def test_parts_written_and_read(self):
+        # Every part that is saved is also written, put back and freed; the last place a load is refused comes before anything is put back
+        c = read('dm/host/hle_savestate.c')
+        for p in ('threads', 'map', 'fs', 'audren', 'rens', 'aouts'):
+            for f in ('save', 'free', 'io', 'load'): self.assertRegex(c, rf'dm_ss_{p}_{f}\((?:s->|a, &s->|\))', f'{p}: no {f}')
+        load = c[c.index('int dm_state_load('):]
+        self.assertLess(load.index('dm_ss_fs_fit('), load.index('dm_ss_threads_load('))
+        self.assertNotIn('dm_audren_served', c)
+
+    def test_said_beforehand(self):
+        ss, set_, about = ((JAVA / f).read_text(encoding='utf-8') for f in ('SaveStates.java', 'GameSettings.java', 'GameAbout.java'))
+        never = ss[ss.index('static String never('):ss.index('static String last(')]
+        for s in ('!available()', 'Pack.guestVulkan(titleId)', 'Pack.a32('): self.assertIn(s, never)
+        host = read('dm/host/hle_savestate.c') + read('dm/host/hle_thread.c')
+        for s in re.findall(r'return "((?:this game|32-bit)[^"]+)"', never): self.assertIn(f'"{s}"', host, "the host's words")
+        self.assertIn('SaveStates.never(id, g.packDir)', set_); self.assertIn('st.toggle.setEnabled(false)', set_)
+        self.assertIn('SaveStates.pageLine(a, id, g.packDir)', about)
+        said = re.findall(r'return "([^"]+)"', never) + re.findall(r'Lang\.(?:any|format)\(c, "([^"]+)"', ss) + ['Not available for this game', 'Switch 2 games have no save states yet: save inside the game.', 'the game is changing the files it keeps in memory']
+        for lang in ('es', 'pt'):
+            have = {l.split('\t')[0] for l in read(f'android/app/src/main/assets/3decker-nx/i18n/{lang}.tsv').splitlines()}
+            for s in said: self.assertIn(s, have, f'{lang}: not translated')
+
     def test_refusals_translated(self):
         c = read('dm/host/hle_savestate.c')
         body = c[c.index('static int allowed('):c.index('int dm_state_save(')]

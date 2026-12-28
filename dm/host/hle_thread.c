@@ -10,6 +10,7 @@
 // Semantics follow the public Horizon kernel behavior (KConditionVariable / KAddressArbiter / KSynchronization of Atmosphère mesosphère).
 // All waits hang on one global lock G, with one condition variable per thread; correctness first, performance to be measured later.
 #include "dm.h"
+#include "hle_savestate.h"
 #include <errno.h>
 #include <sched.h>
 #include <signal.h>
@@ -77,6 +78,7 @@ typedef struct thr {
     uint64_t spin_skip, spin_skip_ns;   // PEANUTS: the lock address whose last spin ended early, and when: the next ArbitrateLock on it soon after waits in the queue (lock_spin)
     _Atomic int preempt_req;   // PEANUTS: core lock: a higher-priority thread of its core waits (on_preempt_sig)
     int clk;                   // PEANUTS: core lock: the core whose lock this thread holds while it runs guest code (core_lock_take), -1 none
+    int tk_c, tk_pre; uint64_t tk_n;   // 3DECKER-NX: core lock: the core it holds or waits for (+ 1; 0 none) and its ticket there, under that core's m; tk_pre: given to it by a loaded save state (+ 1), not taken up yet
     int host_owned;            // a guest thread the host created itself (dm_guest_thread_spawn): it waits in host code and is not one of the game's threads
     uint64_t wseq;             // Sequence number of wait registration: at equal priority first come, first woken (same order as the Horizon kernel's KThread wait tree)
     struct thr *next;          // Wait chain
@@ -129,6 +131,7 @@ typedef struct thr {
     struct ss_thr *hs; void *again; int retired;   // one of the host's: what it is started again from; it has left without the SDK knowing
 } thr_t;
 void *guest_thread_own_tls(void);   // thread.c
+enum { SS_NOT, SS_CODE, SS_DONE, SS_WAIT, SS_NEW /* made, not started */, SS_QUIT /* not in the state: it ends */ };   // Save states: where a stopped thread stands (ss_class)
 int svc_thread(int num, uint64_t *regs); static void ss_jump(thr_t *t); static void ss_apply(thr_t *t, void *uc);   // Save states
 static thr_t *g_all;
 extern __thread _Atomic int dm_host_work;   // declared in hle.h too; defined in hle_nvn.c
@@ -773,29 +776,45 @@ static const char *thr_name(thr_t *t, char *buf, size_t n);
 // PEANUTS: core lock (#641): the core lock, its preemption signal installed on first use
 static pthread_once_t g_preempt_once = PTHREAD_ONCE_INIT;
 static void preempt_install(void);
-static void core_lock_take(thr_t *t) {
+static int pause_park(thr_t *t, void *uc);
+static int core_lock_now(void) { return core_lock_on() && !(g_core_lock_end && now_ns() > g_core_lock_end); }   // 3DECKER-NX: the threads take turns at this moment
+// uc: the game's code the thread was stopped in by a signal, NULL when it is in a system call: with it the thread can also be paused here, where it waits for its turn, or a save state
+// would never find every thread standing: the holder stands, and this one waits for it (3DECKER-NX)
+static void core_lock_take_uc(thr_t *t, void *uc) {
     if (!core_lock_on() || t->clk >= 0 || t->host_owned) return;   // (a host-owned guest thread waits in host code: never)
-    if (g_core_lock_end && now_ns() > g_core_lock_end) return;   // past the boot window: the threads run free
-    uint64_t m = t->mask; if (!m || (m & (m - 1))) return;   // several cores: runs free
-    int c = __builtin_ctzll(m); if (c > 3) return;
+    int c = t->tk_pre - 1;   // 3DECKER-NX: its place in the turn of a loaded state
+    if (c < 0) {
+        if (g_core_lock_end && now_ns() > g_core_lock_end) return;   // past the boot window: the threads run free
+        uint64_t m = t->mask; if (!m || (m & (m - 1))) return;   // several cores: runs free
+        c = __builtin_ctzll(m); if (c > 3) return;
+    }
     pthread_once(&g_preempt_once, preempt_install);
-    pthread_mutex_lock(&g_core_lk[c].m); uint64_t my = g_core_lk[c].next++;
+    pthread_mutex_lock(&g_core_lk[c].m); if (t->tk_pre) t->tk_pre = 0; else { t->tk_n = g_core_lk[c].next++; t->tk_c = c + 1; }
+    uint64_t my = t->tk_n;
     // Limits: a holder that blocks in host code without dm_thread_native_wait keeps this core's waiters waiting until it reaches an SVC (no known path does; documented
     // limit). And after a native wait the thread runs without the lock until its next SVC exit, so the lock is weaker than Horizon's in that window
-    while (g_core_lk[c].serving != my) {
+    for (;;) {
+        if (atomic_load(&t->rst)) { pthread_mutex_unlock(&g_core_lk[c].m); return; }   // Save states: the turn is the loaded state's now (ss_turns), and the caller goes on from it
+        if (uc && atomic_load(&t->pause_req)) {
+            pthread_mutex_unlock(&g_core_lk[c].m); pthread_mutex_lock(&G); int loaded = pause_park(t, uc); pthread_mutex_unlock(&G);
+            if (loaded) { if (t->rs_cls == SS_CODE && t->tk_pre) core_lock_take_uc(t, uc); return; }
+            pthread_mutex_lock(&g_core_lk[c].m); continue;
+        }
+        if (g_core_lk[c].serving == my) break;
         thr_t *o = g_core_lk[c].owner;
         // a higher priority preempts the holder at once; the core's threads otherwise stay exclusive (a time slice for any waiter gave Xenoblade 7 hitches in 5 min instead of 3)
         if (o && o != t && t->prio < o->prio) { atomic_store(&o->preempt_req, 1); pthread_kill(o->pt, SIGURG); }
         struct timespec ts; clock_gettime(CLOCK_REALTIME, &ts); ts.tv_nsec += 1000000; if (ts.tv_nsec >= 1000000000) { ts.tv_sec++; ts.tv_nsec -= 1000000000; }
         pthread_cond_timedwait(&g_core_lk[c].c, &g_core_lk[c].m, &ts);   // (1 ms: the holder may have been in host code at the signal)
     }
-    g_core_lk[c].owner = t;
-    pthread_mutex_unlock(&g_core_lk[c].m); t->clk = c;
+    g_core_lk[c].owner = t; t->clk = c;
+    pthread_mutex_unlock(&g_core_lk[c].m);
 }
+static void core_lock_take(thr_t *t) { core_lock_take_uc(t, NULL); }
 static void core_lock_give(thr_t *t) {
     if (t->clk < 0) return;
     int c = t->clk; t->clk = -1;
-    pthread_mutex_lock(&g_core_lk[c].m); g_core_lk[c].owner = NULL; g_core_lk[c].serving++; pthread_cond_broadcast(&g_core_lk[c].c); pthread_mutex_unlock(&g_core_lk[c].m);
+    pthread_mutex_lock(&g_core_lk[c].m); g_core_lk[c].owner = NULL; t->tk_c = 0; g_core_lk[c].serving++; pthread_cond_broadcast(&g_core_lk[c].c); pthread_mutex_unlock(&g_core_lk[c].m);
 }
 static void thr_free(thr_t *t);
 static void timer_slack_keep(thr_t *me);
@@ -870,29 +889,36 @@ static _Atomic uint64_t g_xcode_lo, g_xcode_hi;
 void dm_guest_code_range(uint64_t lo, uint64_t hi) { atomic_store(&g_xcode_hi, hi); atomic_store(&g_xcode_lo, lo); }
 static int guest_code_extra(uint64_t pc) { uint64_t lo = atomic_load(&g_xcode_lo); return lo && pc >= lo && pc < atomic_load(&g_xcode_hi); }
 // PEANUTS end
+// The thread stands here, in a signal's handler over the game's code (uc), until it is resumed. Holding G. 1: a loaded save state was put in the place of uc
+static int pause_park(thr_t *t, void *uc_) {
+    ucontext_t *uc = uc_; if (!t->pause_req) return 0;
+    for (int i = 0; i < 29; i++) t->ctx_x[i] = PLAT_UC_X(uc, i);
+    // x18 is the Apple platform register: the rewriter keeps the guest's x18 in its thread slot (patch_nso.py K18), and compiled game code may hold an object pointer there,
+    // which a collector scanning this context (IL2CPP's, through GetThreadContext3) would otherwise not see. The rewriter's x18 sequences also park two registers up to 24 bytes
+    // below sp for a few instructions, so the reported sp is 32 bytes lower: the collector scans the stack upward from it, and a few extra words cost a conservative scan nothing
+    t->ctx_x[18] = (uint64_t)(uintptr_t)dm_slot_get(18);
+    t->ctx_fp = PLAT_UC_FP(uc); t->ctx_lr = PLAT_UC_LR(uc);
+    t->ctx_sp = PLAT_UC_SP(uc) - 32; t->ctx_pc = PLAT_UC_PC(uc); t->ctx_pstate = (uint32_t)PLAT_UC_CPSR(uc);
+    memcpy(t->ctx_v, PLAT_UC_V(uc), sizeof t->ctx_v); t->ctx_fpcr = PLAT_UC_FPCR(uc); t->ctx_fpsr = PLAT_UC_FPSR(uc);
+    t->ctx_ok = 1; t->paused = 1; pthread_cond_broadcast(&t->pcv);
+    while (t->pause_req) pthread_cond_wait(&t->pcv, &G);
+    t->paused = 0; t->ctx_ok = 0;
+    if (!atomic_load(&t->rst)) return 0;
+    ss_apply(t, uc); return 1;   // Save states
+}
+// 3DECKER-NX: a loaded state put this thread back into the game's code (uc): with a place in its core's turn it waits for it first. In a system call it does so on its way out (thr_svc_leave)
+static void ss_turn(thr_t *t, void *uc) { if (t->rs_cls == SS_CODE && t->tk_pre) { int e = errno; core_lock_take_uc(t, uc); errno = e; } }
 static void on_pause_sig(int sig, siginfo_t *si, void *uc_) {
     (void)sig; (void)si;
     thr_t *t = pthread_getspecific(g_keythr);
-    if (t && t->rst_go) { t->rst_go = 0; pthread_mutex_lock(&G); ss_apply(t, uc_); pthread_mutex_unlock(&G); return; }   // Save states: ss_jump
+    if (t && t->rst_go) { t->rst_go = 0; pthread_mutex_lock(&G); ss_apply(t, uc_); pthread_mutex_unlock(&G); ss_turn(t, uc_); return; }   // Save states: ss_jump
     if (!t || !atomic_load(&t->pause_req) || atomic_load(&t->svc_regs)) return;
     ucontext_t *uc = uc_;
     if (!module_of((void *)PLAT_UC_PC(uc)) && !guest_code_extra(PLAT_UC_PC(uc))) return;   // in host code: do not stop; the requester resends   // PEANUTS: a companion's helper code is guest code too (guest_code_extra)
     pthread_mutex_lock(&G);
-    if (t->pause_req) {
-        for (int i = 0; i < 29; i++) t->ctx_x[i] = PLAT_UC_X(uc, i);
-        // x18 is the Apple platform register: the rewriter keeps the guest's x18 in its thread slot (patch_nso.py K18), and compiled game code may hold an object pointer there,
-        // which a collector scanning this context (IL2CPP's, through GetThreadContext3) would otherwise not see. The rewriter's x18 sequences also park two registers up to 24 bytes
-        // below sp for a few instructions, so the reported sp is 32 bytes lower: the collector scans the stack upward from it, and a few extra words cost a conservative scan nothing
-        t->ctx_x[18] = (uint64_t)(uintptr_t)dm_slot_get(18);
-        t->ctx_fp = PLAT_UC_FP(uc); t->ctx_lr = PLAT_UC_LR(uc);
-        t->ctx_sp = PLAT_UC_SP(uc) - 32; t->ctx_pc = PLAT_UC_PC(uc); t->ctx_pstate = (uint32_t)PLAT_UC_CPSR(uc);
-        memcpy(t->ctx_v, PLAT_UC_V(uc), sizeof t->ctx_v); t->ctx_fpcr = PLAT_UC_FPCR(uc); t->ctx_fpsr = PLAT_UC_FPSR(uc);
-        t->ctx_ok = 1; t->paused = 1; pthread_cond_broadcast(&t->pcv);
-        while (t->pause_req) pthread_cond_wait(&t->pcv, &G);
-        t->paused = 0; t->ctx_ok = 0;
-        if (atomic_load(&t->rst)) ss_apply(t, uc);   // Save states
-    }
+    int loaded = pause_park(t, uc);
     pthread_mutex_unlock(&G);
+    if (loaded) ss_turn(t, uc);   // Save states
 }
 // PEANUTS: core lock preemption (core_lock_take): in guest code, the holder gives its core up and queues again behind the higher-priority waiter
 static void on_preempt_sig(int sig, siginfo_t *si, void *uc_) {
@@ -901,7 +927,7 @@ static void on_preempt_sig(int sig, siginfo_t *si, void *uc_) {
     if (!t || !atomic_exchange(&t->preempt_req, 0) || t->clk < 0 || atomic_load(&t->svc_regs)) return;
     ucontext_t *uc = uc_;
     if (!module_of((void *)PLAT_UC_PC(uc)) && !guest_code_extra(PLAT_UC_PC(uc)) && !(guest_code_hook && guest_code_hook(PLAT_UC_PC(uc)))) return;   // in host code: not stopped there (the waiter signals again)   // 3DECKER-NX: nor was a 32-bit game's translated code known as guest code: a holder kept its core until its next SVC
-    int e = errno; core_lock_give(t); core_lock_take(t); errno = e;
+    int e = errno; core_lock_give(t); core_lock_take_uc(t, dm_ss_on() ? uc : NULL); errno = e;   // 3DECKER-NX: uc: only for save states, which have to stop it there
 }
 static void preempt_install(void) {
     struct sigaction sa = {.sa_sigaction = on_preempt_sig, .sa_flags = SA_SIGINFO | SA_ONSTACK | SA_RESTART};
@@ -921,6 +947,7 @@ void thr_svc_enter(uint64_t *regs, uint64_t pc) {
 }
 void thr_svc_leave(void) {
     thr_t *t = pthread_getspecific(g_keythr); if (!t) return;
+    if (dm_ss_on()) t->svc_done = 1;   // 3DECKER-NX: save states: the call is served whatever it was, also while the thread waits here for its core
     core_lock_take(t);   // PEANUTS: core lock
     if (atomic_load(&t->rst)) { pthread_mutex_lock(&G); while (t->pause_req) { t->paused = 1; pthread_cond_broadcast(&t->pcv); pthread_cond_wait(&t->pcv, &G); } t->paused = 0; if (atomic_load(&t->rst)) ss_jump(t); pthread_mutex_unlock(&G); }   // Save states
     // PEANUTS begin: stamp wake return time and advance svc_gen once thr_svc_leave finishes (#299)
@@ -1038,7 +1065,6 @@ int dm_guest_stopped_in(uint64_t lo, uint64_t hi) {
     return n;
 }
 // PEANUTS end
-#include "hle_savestate.h"
 // Save states (from SwitchUNative, MIT) (hle_savestate.c; peanuts-docs/reference/savestates.md): the threads. A state is taken and put back with every game thread stopped at a place it can be put
 // back to:
 //   code   in game code, between two instructions (held in the pause signal's handler): all its registers;
@@ -1049,12 +1075,12 @@ int dm_guest_stopped_in(uint64_t lo, uint64_t hi) {
 // Putting back: each thread takes its state up itself (ss_apply), from the pause signal's handler: one held there at once, one in a system call when its host wait ends or is
 // woken for it (ss_jump). The host frames it stood in are dropped: at those places they hold nothing (G is released by hand)
 // Threads the game ended since are made again (ss_main) with the same handle, ID and thread block; threads it made since end (ss_quit). The host's own guest threads must be the same
-enum { SS_NOT, SS_CODE, SS_DONE, SS_WAIT, SS_NEW /* made, not started */, SS_QUIT /* not in the state: it ends */ };
 #define SS_TLS 8192
 #define SS_TLR 0x600
 typedef struct ss_thr {
     uint64_t id; uint32_t handle; uint64_t entry, arg, stack_top; int cls, num, wkind; uint32_t wtag; uint64_t waddr, wkey, wseq; int64_t left;
     int cancel, prio, core; uint64_t mask, svc_pc, svc_x18;
+    int tk_c; uint64_t tk_r;   // 3DECKER-NX: the core it held or waited for (+ 1; 0 none) and its place: 0 it was its turn
     uint64_t frame[100];   // the gate frame (entry.S), or for SS_CODE x0-x28, x29 fp, x30 lr, 31 sp, 32 pc, 33 pstate, 34 fpcr, 35 fpsr, 36.. v0-v31
     void *slot18, *slottls, *slottlr, *own_tls; uint8_t tls[SS_TLS], tlr[SS_TLR];
     uintptr_t sp, stk; size_t stkn; uint8_t *stkd;   // the main thread's stack lies outside the guest's memory
@@ -1128,7 +1154,6 @@ static int ss_class(const thr_t *t) {   // holding G, t stopped
 // 3DECKER-NX: what a state does not know how to put back here. NULL: nothing
 const char *dm_ss_threads_refuse(void) {
     if (dm_guest_ptr4) return "32-bit games cannot be saved this way yet";
-    if (core_lock_on()) return "this game's threads take turns, and those cannot be saved yet";
     if (dm_guest_suspended()) return "the game is paused";
     return NULL;
 }
@@ -1214,6 +1239,7 @@ struct ss_threads *dm_ss_threads_save(void) {   // stopped (dm_ss_stop)
         ss_thr *s = &o->v[o->n++]; const uint64_t *r = atomic_load(&t->svc_regs);
         s->id = t->id; s->handle = t->handle; s->entry = t->entry; s->arg = t->arg; s->stack_top = t->stack_top; s->prio = t->prio; s->core = t->core; s->mask = t->mask;
         if (!t->started) { s->cls = SS_NEW; cls[SS_NEW]++; continue; }
+        for (int c = 0; c < 4; c++) { pthread_mutex_lock(&g_core_lk[c].m); if (t->tk_c == c + 1) { s->tk_c = c + 1; s->tk_r = t->tk_n - g_core_lk[c].serving; } pthread_mutex_unlock(&g_core_lk[c].m); }
         s->cls = ss_class(t); cls[s->cls]++; s->num = t->in_svc; s->cancel = t->cancel; s->own_tls = t->own_tls;
         s->svc_pc = t->svc_pc; s->svc_x18 = t->svc_x18;
         if (s->cls == SS_WAIT) { s->wkind = t->wkind; s->waddr = t->waddr; s->wkey = t->wkey; s->wtag = t->wtag; s->wseq = t->wseq;
@@ -1297,6 +1323,22 @@ void dm_ss_hosts_revive(void) {
     pthread_mutex_lock(&G); for (int i = 0; i < g_ss_ngone; i++) for (thr_t *t = g_all; t; t = t->all) if (t->id == g_ss_gone[i].id && t->retired) { ss_host_start(t, &g_ss_gone[i]); break; } g_ss_ngone = 0; pthread_mutex_unlock(&G);
 }
 static thr_t *ss_find(uint64_t id) { for (thr_t *t = g_all; t; t = t->all) if (t->id == id && !(atomic_load(&t->rst) == &g_ss_quit)) return t; return NULL; }
+// 3DECKER-NX: whose turn it is on each core, as it was in the state (now: its threads here). A ticket drawn since is worth nothing: every thread that waits has its rst set, which it looks at
+// before its ticket (core_lock_take_uc), so this comes after that. A state made while the threads took turns and loaded once they no longer do (core_preempt lock: only at the start) has none
+static void ss_turns(const struct ss_threads *o, thr_t *const *now) {
+    if (!core_lock_on()) return;
+    for (int c = 0; c < 4; c++) {
+        pthread_mutex_lock(&g_core_lk[c].m);
+        for (thr_t *t = g_all; t; t = t->all) if (t->tk_c == c + 1) { t->tk_c = 0; t->tk_pre = 0; t->clk = -1; }
+        g_core_lk[c].next = g_core_lk[c].serving = 0; g_core_lk[c].owner = NULL;
+        for (uint64_t at = 0; core_lock_now(); ) {   // in their order; each has a place of its own
+            int k = -1; for (int i = 0; i < o->n; i++) if (o->v[i].tk_c == c + 1 && (o->v[i].cls == SS_CODE || o->v[i].cls == SS_DONE) && o->v[i].tk_r >= at && (k < 0 || o->v[i].tk_r < o->v[k].tk_r)) k = i;
+            if (k < 0) break;
+            at = o->v[k].tk_r + 1; now[k]->tk_n = g_core_lk[c].next++; now[k]->tk_c = now[k]->tk_pre = c + 1;
+        }
+        pthread_mutex_unlock(&g_core_lk[c].m);
+    }
+}
 void dm_ss_threads_load(const struct ss_threads *o, int foreign) {   // stopped, fits, guest memory put back. foreign: the state is of another run: of its threads only the main one is there
     // threads: those not in the state end, those it has and that ended since are made again
     int quit = 0, made = 0, kept = 0;
@@ -1354,7 +1396,7 @@ void dm_ss_threads_load(const struct ss_threads *o, int foreign) {   // stopped,
         atomic_store(&t->rst, s); g_ss_pending++; pthread_cond_broadcast(&t->cv);
         if (fresh) { t->started = t->entered = 1; atomic_store(&t->svc_state, 0); ss_start(t, ss_main); }
     }
-    g_wseq = base + (uint64_t)o->n + 1; free(now);
+    ss_turns(o, now); g_wseq = base + (uint64_t)o->n + 1; free(now);
     for (int i = 0; i < o->nhs; i++) {   // the host's own: on the object their handle names (above), or on a new one
         const ss_thr *s = &o->hs[i]; thr_t *t = NULL; for (thr_t *u = g_all; u && !t; u = u->all) if (u->id == s->id && (u->retired || u->exited)) t = u;
         if (!t) { t = ss_make(s); t->closed = 1; }

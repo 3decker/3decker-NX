@@ -49,7 +49,53 @@ final class SaveStates {
 
     /** Whether this build has them (the standard and Legacy ones: CMake NX_SAVESTATES) and the player turned them on for this game */
     static boolean available() { return BuildConfig.NX_GENERIC_HOST && !"mali".equals(BuildConfig.NX_FLAVOR); }
-    static boolean on(Context c, String titleId) { return available() && Prefs.saveStates(c, titleId); }
+    static boolean on(Context c, String titleId) { return available() && Prefs.saveStates(c, titleId) && !Pack.guestVulkan(titleId); }
+
+    // ---- What is known before the game starts ----
+
+    /** Why this game cannot have them, whatever the player does (the host's words, hle_savestate.c allowed(); English), or null. pack: its prepared folder, null when it has none yet */
+    static String never(String titleId, String pack) {
+        if (!available()) return "this version of the app has no save states";
+        if (Pack.guestVulkan(titleId)) return "this game draws with Vulkan by itself, and that cannot be saved yet";
+        if (pack != null && !pack.isEmpty() && Pack.a32(new File(pack))) return "32-bit games cannot be saved this way yet";
+        return null;
+    }
+
+    /** What only a run shows (OpenGL, code made while it runs, what it keeps in memory): the refusal of the last try in this game with this build of the app, or null. A file: the game runs in a process of its own */
+    static String last(Context c, String titleId) {
+        try {
+            String[] s = new String(Files.readAllBytes(whyFile(c, titleId).toPath()), StandardCharsets.UTF_8).split("\n", 2);
+            return s.length == 2 && s[0].equals(String.valueOf(installed(c))) && !s[1].isEmpty() ? s[1] : null;
+        } catch (IOException e) { return null; }
+    }
+
+    /** After a try to save: kept when it is the game that cannot, not the moment or a mod; a state that was made takes it away */
+    private static void tried(Context c, String titleId, boolean ok, String why) {
+        File f = whyFile(c, titleId);
+        try {
+            if (ok) Files.deleteIfExists(f.toPath());
+            else if (why != null && why.contains("cannot be saved") && !why.contains("code mod")) Files.write(f.toPath(), (installed(c) + "\n" + why).getBytes(StandardCharsets.UTF_8));
+        } catch (IOException e) { android.util.Log.w(TAG, "why it cannot be saved: " + e); }
+    }
+
+    private static File whyFile(Context c, String id) { return new File(c.getFilesDir(), "states/" + id.replaceAll("[^0-9A-Za-z]", "") + ".why"); }
+
+    /** The time this build was installed: a test build keeps its number */
+    private static long installed(Context c) {
+        try { return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).lastUpdateTime; } catch (android.content.pm.PackageManager.NameNotFoundException e) { return 0; }
+    }
+
+    /** A reason of the host's as a sentence in the app's language */
+    static String sentence(Context c, String why) {
+        String w = why == null || why.isEmpty() ? "" : Lang.any(c, why);
+        return w.isEmpty() ? w : Character.toUpperCase(w.charAt(0)) + w.substring(1) + ".";
+    }
+
+    /** The line of a game's page (GameAbout): whether this game can have them, and why not */
+    static String pageLine(Context c, String titleId, String pack) {
+        String no = never(titleId, pack), was = no == null ? last(c, titleId) : null;
+        return Lang.format(c, "Save states: {}", no != null ? sentence(c, no) : was != null ? Lang.any(c, "They did not work the last time.") + " " + sentence(c, was) : Lang.any(c, "Experimental, off until you turn them on in the game's settings."));
+    }
 
     /** The screen's events to the host (GameActivity): while a state is written or read the game's threads are the host's, so a suspension waits for its end */
     static void lifecycle(int event) { if (busy) later.add(event); else Native.lifecycle(event); }
@@ -149,9 +195,7 @@ final class SaveStates {
         /** This run of the game's process */
         long run() { return android.os.Process.getStartElapsedRealtime() ^ (long) android.os.Process.myPid() << 40; }
 
-        long version() {
-            try { return a.getPackageManager().getPackageInfo(a.getPackageName(), 0).lastUpdateTime; } catch (android.content.pm.PackageManager.NameNotFoundException e) { return 0; }   // (a test build keeps its number: the time it was installed tells it)
-        }
+        long version() { return installed(a); }
 
         View row(int n) {
             LinearLayout r = PUi.row(a);
@@ -216,7 +260,8 @@ final class SaveStates {
                 boolean ok = false;
                 try {
                     Files.createDirectories(dir.toPath());
-                    ok = Native.stateSave(state(n).getPath(), why);   // (the host writes a temporary file and names it at the end: a state there before stays until then)
+                    ok = Native.stateSave(state(n).getPath(), why);
+                    tried(a, String.valueOf(a.getIntent().getStringExtra("title_id")), ok, why[0]);   // (the host writes a temporary file and names it at the end: a state there before stays until then)
                     if (ok) {
                         Files.deleteIfExists(picture(n).toPath());
                         Files.write(about(n).toPath(), new JSONObject().put("app", version()).put("run", run()).toString().getBytes(StandardCharsets.UTF_8));
@@ -286,9 +331,7 @@ final class SaveStates {
 
         private void failed(String title, String why) {
             if (a.isFinishing() || a.isDestroyed()) return;
-            String w = why == null || why.isEmpty() ? "" : t(why);
-            if (!w.isEmpty()) w = Character.toUpperCase(w.charAt(0)) + w.substring(1) + ".";
-            new Sheet(a).setTitle(t(title)).setMessage(w).setPositiveButton(t("Close"), null).show();
+            new Sheet(a).setTitle(t(title)).setMessage(sentence(a, why)).setPositiveButton(t("Close"), null).show();
         }
 
         private void toast(String s) { if (!a.isDestroyed()) android.widget.Toast.makeText(a, s, android.widget.Toast.LENGTH_LONG).show(); }
