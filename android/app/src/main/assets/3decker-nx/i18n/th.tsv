@@ -4039,3 +4039,508 @@ The game exited normally as requested. No action is needed.	เกมออก�
 Checking shaders	กำลังตรวจเชเดอร์
 Waiting to check shaders	กำลังรอตรวจเชเดอร์
 Shaders up to date	เชเดอร์เป็นปัจจุบัน
+Resuming shader check	กำลังตรวจเชเดอร์ต่อ
+Waiting to resume shader check	กำลังรอตรวจเชเดอร์ต่อ
+Waiting to check shaders (next)	กำลังรอตรวจเชเดอร์ (ถัดไป)
+Waiting to check shaders ({} ahead)	กำลังรอตรวจเชเดอร์ (มี {} อันข้างหน้า)
+Waiting to resume shader check (next)	กำลังรอตรวจเชเดอร์ต่อ (ถัดไป)
+Waiting to resume shader check ({} ahead)	กำลังรอตรวจเชเดอร์ต่อ (มี {} อันข้างหน้า)
+Resumes in about {} min	จะทำต่อในประมาณ {} นาที
+Shaders checked	ตรวจเชเดอร์แล้ว
+Shader build paused ({})	บิลด์เชเดอร์พักอยู่ ({})
+Unsupported game version	เกมเวอร์ชันที่ไม่รองรับ
+Shaders: built while playing · {} built · none waiting	เชเดอร์: สร้างขณะเล่น · สร้างแล้ว {} · ไม่มีที่รออยู่
+Part of the picture is not drawn ({} % of draws skipped).	บางส่วนของภาพไม่ถูกวาด (ข้ามคำสั่งวาด {} %)
+This GPU has no mesh shading, so some models are missing from the picture ({} % of draws skipped).	GPU นี้ไม่มี mesh shading โมเดลบางอันจึงหายจากภาพ (ข้ามคำสั่งวาด {} %)
+Part of the picture is not drawn: this game's pack lacks shaders the game uses ({} % of draws skipped). Another GPU driver will not change this. Prepare the game again from a complete dump: its page › Prepare again.	บางส่วนของภาพไม่ถูกวาด: แพ็กของเกมนี้ขาดเชเดอร์ที่เกมใช้ (ข้ามคำสั่งวาด {} %) ไดรเวอร์ GPU อื่นจะไม่เปลี่ยนเรื่องนี้ เตรียมเกมใหม่จากดัมพ์ที่ครบ: หน้าของเกม › เตรียมใหม่
+The game file is gone: {}. Pick it again, or remove the game.	ไฟล์เกมหายไป: {} เลือกใหม่ หรือลบเกม
+The save folder {} is gone. Use the app's save, or pick the folder again.	โฟลเดอร์เซฟ {} หายไป ใช้เซฟของแอป หรือเลือกโฟลเดอร์ใหม่
+The save folder {} is there, but this app cannot read or write it (it was made or replaced outside the app, by a file manager or adb). Nothing was changed. Move that folder out with the tool that made it, then use Import save on the game's page.	มีโฟลเดอร์เซฟ {} แต่แอปนี้อ่านหรือเขียนไม่ได้ (ถูกสร้างหรือแทนที่นอกแอป โดยแอปจัดการไฟล์หรือ adb) ไม่มีอะไรเปลี่ยน ย้ายโฟลเดอร์นั้นออกด้วยเครื่องมือที่สร้าง แล้วใช้ นำเข้าเซฟ ในหน้าเกม
+{} is not a game this app can read.	{} ไม่ใช่เกมที่แอปนี้อ่านได้
+Not enough free space: the copy needs {} GiB and {} GiB stay free for Prepare and the saves; {} GiB are free.	พื้นที่ว่างไม่พอ: การคัดลอกต้องใช้ {} GiB และต้องเหลือ {} GiB สำหรับการเตรียมและเซฟ ตอนนี้ว่าง {} GiB
+Every row you set for {} goes back to Auto.	ทุกแถวที่คุณตั้งให้ {} จะกลับไปเป็น อัตโนมัติ
+For {} only; these win over Settings > Advanced. Auto writes nothing. A change applies at the next start.	สำหรับ {} เท่านั้น ค่าเหล่านี้มีผลเหนือ การตั้งค่า > ขั้นสูง อัตโนมัติ ไม่เขียนอะไร การเปลี่ยนมีผลในการเริ่มครั้งถัดไป
+Set in {}.	ตั้งไว้ใน {}
+This one has its own control: {}.	อันนี้มีตัวควบคุมของตัวเอง: {}
+{} (from Settings)	{} (จากการตั้งค่า)
+Swap labels for X/Y and A/B	สลับป้าย X/Y และ A/B
+Swap labels for X/Y, swap buttons A/B	สลับป้าย X/Y สลับปุ่ม A/B
+Follow the system	ตามระบบ
+Plain	เรียบ
+My picture	รูปของฉัน
+Keep GPU clock up	คงนาฬิกา GPU ให้สูง
+Predict unseen pipelines	คาดเดาไปป์ไลน์ที่ยังไม่เห็น
+Skip query waits	ข้ามการรอ query
+Skip hidden layers	ข้ามเลเยอร์ซ่อน
+battery low	แบตเตอรี่ต่ำ
+battery saver	ประหยัดแบตเตอรี่
+# Overlay rows and the game menu (Hud, InGamePanel, GameMenu)
+1% low	1% ต่ำสุด
+CPU clock	นาฬิกา CPU
+Temp	อุณหภูมิ
+RAM	แรม
+low	ต่ำ
+Today {}	วันนี้ {}
+Yesterday {}	เมื่อวาน {}
+Playing for {}	เล่นมา {}
+# About: licenses offline, legal notices, privacy (3decker-NX 1.5.5)
+Open-source licenses	ใบอนุญาตโอเพนซอร์ส
+Plays games from your own consoles natively on this device.	เล่นเกมจากคอนโซลของคุณเองแบบ native บนเครื่องนี้
+Source code	ซอร์สโค้ด
+© 2026 3decker and contributors. GPL-3.0-or-later. This program comes WITHOUT ANY WARRANTY.	© 2026 3decker และผู้ร่วมพัฒนา GPL-3.0-or-later โปรแกรมนี้ไม่มีการรับประกันใดๆ
+View license	ดูใบอนุญาต
+Privacy	ความเป็นส่วนตัว
+3decker-NX is not affiliated with or endorsed by Nintendo. Nintendo Switch, Wii U, Wii, GameCube and 3DS are trademarks of Nintendo. Use only games, keys and firmware you dumped from your own consoles.	3decker-NX ไม่ได้เกี่ยวข้องหรือได้รับการรับรองจาก Nintendo Nintendo Switch, Wii U, Wii, GameCube และ 3DS เป็นเครื่องหมายการค้าของ Nintendo ใช้เฉพาะเกม คีย์ และเฟิร์มแวร์ที่คุณดัมพ์จากคอนโซลของคุณเอง
+This app, © 2026 3decker and contributors	แอปนี้ © 2026 3decker และผู้ร่วมพัฒนา
+Copyright notices	ประกาศลิขสิทธิ์
+Who made each part, and its license	ใครทำแต่ละส่วน และใบอนุญาต
+Android build notices	ประกาศการบิลด์ Android
+Every part the app carries	ทุกส่วนที่แอปมีอยู่
+igawa6, davdxpx and contributors	igawa6, davdxpx และผู้ร่วมพัฒนา
+Banana Native (ported parts)	Banana Native (ส่วนที่พอร์ตมา)
+seedds, Swap2-Native contributors, EddizEge	seedds, ผู้ร่วมพัฒนา Swap2-Native, EddizEge
+The Switch 2 engine, by Link-248 and contributors	เอนจิน Switch 2 โดย Link-248 และผู้ร่วมพัฒนา
+All license texts	ข้อความใบอนุญาตทั้งหมด
+Every license and notice in this app	ทุกใบอนุญาตและประกาศในแอปนี้
+Built-in frame generation	การสร้างเฟรมในตัว
+Nintendo 3DS games, by the Azahar and Citra projects	เกม Nintendo 3DS โดยโปรเจกต์ Azahar และ Citra
+The bundled GPU drivers	ไดรเวอร์ GPU ที่มาพร้อม
+GNU General Public License, version 3	GNU General Public License เวอร์ชัน 3
+This text is not in this build of the app.	ข้อความนี้ไม่อยู่ในบิลด์นี้ของแอป
+Don't write personal data (email, phone) in the description.	อย่าเขียนข้อมูลส่วนตัว (อีเมล โทรศัพท์) ในคำอธิบาย
+# Home's Consoles sheet: cards with actions (3decker-NX 1.5.5)
+Continue playing · {}	เล่นต่อ · {}
+You're here	คุณอยู่ที่นี่
+{} games · {} ready	{} เกม · พร้อม {}
+One step left	เหลืออีกหนึ่งขั้นตอน
+No games yet	ยังไม่มีเกม
+Add games	เพิ่มเกม
+Open to see your games	เปิดเพื่อดูเกมของคุณ
+# Untranslated-text audit (2026-12-20): texts the app made in English with no row yet: game settings, game start and build, mods, cheats, kits, drivers, saves, pages.
+# A text made from parts has a {} row (Lang.pattern). tools/i18n/check_untranslated.py lists what still has none.
+{}, {} game	{}, {} เกม
+{}, {} games	{}, {} เกม
+{}, {}, opens the browser	{}, {}, เปิดเบราว์เซอร์
+{}, opens the browser	{}, เปิดเบราว์เซอร์
+Also known as {}	หรือที่เรียกว่า {}
+Found by its short name {}	พบจากชื่อย่อ {}
+No browser to open {}	ไม่มีเบราว์เซอร์ที่เปิด {}
+No game matches “{}”.{}	ไม่มีเกมที่ตรงกับ “{}”{}
+This file is an update this app does not build. Dump update {}.	ไฟล์นี้คืออัปเดตที่แอปนี้ไม่บิลด์ ดัมพ์อัปเดต {}
+This file is update {}. This app builds it.	ไฟล์นี้คืออัปเดต {} แอปนี้บิลด์ได้
+Nothing matches. Turn on Developer to search every switch.	ไม่พบสิ่งที่ตรง เปิด นักพัฒนา เพื่อค้นสวิตช์ทุกตัว
+Nothing to set here.	ไม่มีอะไรให้ตั้งที่นี่
+Nothing to set here. Experimental shows the rest.	ไม่มีอะไรให้ตั้งที่นี่ ทดลอง แสดงที่เหลือ
+Try this if {}.	ลองอันนี้ถ้า{}
+A {} game	เกม {}
+{} more of yours do not fit this game.	ของคุณอีก {} อันไม่เข้ากับเกมนี้
+{} starts over with this amiibo, as the first time it is placed. Other games keep their data on it.	{} จะเริ่มใหม่กับ amiibo นี้ เหมือนตอนวางครั้งแรก เกมอื่นยังเก็บข้อมูลบนมันไว้
+{}, yours	{}, ของคุณ
+1 amiibo	amiibo 1 อัน
+1 more of yours does not fit this game.	ของคุณอีก 1 อันไม่เข้ากับเกมนี้
+A folder	โฟลเดอร์
+Every .bin in it and its folders	ทุกไฟล์ .bin ในนั้นและโฟลเดอร์ย่อย
+It came with game data from its file. {} reads it when it shares that data, as on a console.	มาพร้อมข้อมูลเกมจากไฟล์ {} จะอ่านเมื่อใช้ข้อมูลนั้นร่วมกัน เหมือนบนคอนโซล
+It leaves yours with every game's data on it. The file you imported it from stays where it is.	จะออกจากของคุณพร้อมข้อมูลของทุกเกมบนมัน ไฟล์ที่นำเข้ายังอยู่ที่เดิม
+Names come from AmiiboAPI's list in the app. Its pictures show once you turn them on in Settings › Users › amiibo pictures. Each game keeps its own data on an amiibo; nothing is written to a figure.	ชื่อมาจากรายการของ AmiiboAPI ในแอป รูปจะแสดงเมื่อคุณเปิดใน การตั้งค่า › ผู้ใช้ › รูป amiibo แต่ละเกมเก็บข้อมูลของตัวเองบน amiibo ไม่มีการเขียนลงฟิกเกอร์
+Pictures and names come from AmiiboAPI. Each game keeps its own data on an amiibo; nothing is written to a figure.	รูปและชื่อมาจาก AmiiboAPI แต่ละเกมเก็บข้อมูลของตัวเองบน amiibo ไม่มีการเขียนลงฟิกเกอร์
+Yours, imported from {}.	ของคุณ นำเข้าจาก {}
+Yours, picked from the list.	ของคุณ เลือกจากรายการ
+Take off	เอาออก
+Swap	สลับ
+{}, reached	{}, ถึงแล้ว
+App default: {}	ค่าเริ่มต้นของแอป: {}
+This app version does not include this game.	แอปเวอร์ชันนี้ไม่มีเกมนี้
+This app supports version {} of the game. Add that version and prepare the game again. The pack is for {} ({}), a version this app has not been tested with.	แอปนี้รองรับเกมเวอร์ชัน {} เพิ่มเวอร์ชันนั้นแล้วเตรียมเกมใหม่ แพ็กสำหรับ {} ({}) ซึ่งเป็นเวอร์ชันที่แอปนี้ยังไม่ได้ทดสอบ
+The pack is for {} {}, but the game .nup has no {}. Pick the dump that has that update, or Prepare again from this one.	แพ็กสำหรับ {} {} แต่ .nup ของเกมไม่มี {} เลือกดัมพ์ที่มีอัปเดตนั้น หรือ เตรียมใหม่ จากอันนี้
+The pack is for {} {}, but the game folder has no {}. Pick the dump that has that update, or Prepare again from this one.	แพ็กสำหรับ {} {} แต่โฟลเดอร์เกมไม่มี {} เลือกดัมพ์ที่มีอัปเดตนั้น หรือ เตรียมใหม่ จากอันนี้
+The pack was made from another build of {} ({} {}…) than the one in the game .nup ({}…, {}). Its code would crash with this game: Prepare again rewrites the game's code from this dump (a few minutes; shaders are kept).\n\nBuild IDs that differ: {}	แพ็กสร้างจากบิลด์อื่นของ {} ({} {}…) ไม่ใช่อันใน .nup ของเกม ({}…, {}) โค้ดของมันจะแครชกับเกมนี้: เตรียมใหม่ จะเขียนโค้ดเกมใหม่จากดัมพ์นี้ (ไม่กี่นาที เชเดอร์ยังเก็บไว้)\n\nBuild ID ที่ต่าง: {}
+The pack was made from another build of {} ({} {}…) than the one in the game folder ({}…, {}). Its code would crash with this game: Prepare again rewrites the game's code from this dump (a few minutes; shaders are kept).\n\nBuild IDs that differ: {}	แพ็กสร้างจากบิลด์อื่นของ {} ({} {}…) ไม่ใช่อันในโฟลเดอร์เกม ({}…, {}) โค้ดของมันจะแครชกับเกมนี้: เตรียมใหม่ จะเขียนโค้ดเกมใหม่จากดัมพ์นี้ (ไม่กี่นาที เชเดอร์ยังเก็บไว้)\n\nBuild ID ที่ต่าง: {}
+Ended by signal {}.	จบด้วยสัญญาณ {}
+Error	ข้อผิดพลาด
+Android did not say: {}	Android ไม่ได้บอก: {}
+Jobs ({})	งาน ({})
+Build log of {}	log บิลด์ของ {}
+Newest build	บิลด์ใหม่สุด
+Newest game run	การรันเกมใหม่สุด
+No build log of {} yet. A log is written from the next build on.	ยังไม่มี log บิลด์ของ {} จะมี log ตั้งแต่บิลด์ครั้งถัดไป
+Share a log of {}	แชร์ log ของ {}
+The build log could not be made: {}	สร้าง log บิลด์ไม่ได้: {}
+The logs could not be read: {}	อ่าน log ไม่ได้: {}
+The game's base file is missing. Open the game page to pick it again.	ไฟล์หลักของเกมหายไป เปิดหน้าเกมเพื่อเลือกใหม่
+All {} games are ready to play.	เกมทั้ง {} เกมพร้อมเล่น
+None of the {} games is ready.	ไม่มีเกมใดในทั้ง {} เกมที่พร้อม
+Overnight is on. The next build starts at {}:00.	เปิดข้ามคืนอยู่ บิลด์ถัดไปเริ่ม {}:00
+The app ended {} times while building {}, so the queue went on without it. Its build log says how far it got. Tap Retry to build it again.	แอปจบไป {} ครั้งขณะบิลด์ {} คิวจึงทำต่อโดยไม่มีมัน log บิลด์บอกว่าไปถึงไหน แตะ ลองใหม่ เพื่อบิลด์อีกครั้ง
+Invalid DLC file: {}. Remove it from the added DLC list and choose an NSP, NSZ, XCI or XCZ file.	ไฟล์ DLC ไม่ถูกต้อง: {} ลบออกจากรายการ DLC ที่เพิ่ม แล้วเลือกไฟล์ NSP, NSZ, XCI หรือ XCZ
+Extracting game code ({})	กำลังแตกโค้ดเกม ({})
+Game files imported earlier	ไฟล์เกมนำเข้าไว้แล้ว
+Getting {} build kits, {}	กำลังรับชุดบิลด์ {}, {}
+Getting the build kit, {} of {}	กำลังรับชุดบิลด์ {} จาก {}
+The app crashed while importing {}'s game files, so the queue went on without it. What the import wrote was deleted. {}	แอปแครชขณะนำเข้าไฟล์เกมของ {} คิวจึงทำต่อโดยไม่มีมัน สิ่งที่การนำเข้าเขียนถูกลบแล้ว {}
+The build stopped because of a problem in the app. {}	บิลด์หยุดเพราะปัญหาในแอป {}
+The import of {} made no progress for {} and did not stop, so the app ended it and the queue went on. {}	การนำเข้า {} ไม่คืบหน้าเป็นเวลา {} และไม่หยุด แอปจึงจบมันและคิวทำต่อ {}
+Waiting to build {}	กำลังรอบิลด์ {}
+{} builds next.	{} จะบิลด์ถัดไป
+{} is being built now.	กำลังบิลด์ {} อยู่
+{} leaves the build queue and is not built. Its files do not change, and Build adds it again.	{} ออกจากคิวบิลด์และไม่ถูกบิลด์ ไฟล์ไม่เปลี่ยน และ บิลด์ เพิ่มกลับได้
+{} of {} ready	พร้อม {} จาก {}
+{} What is built so far is kept, and Build adds a game again.	{} สิ่งที่บิลด์ถึงตอนนี้เก็บไว้ และ บิลด์ เพิ่มเกมกลับได้
+{} with mods	{} พร้อมม็อด
+{}, waits. Build next, move or remove	{}, รออยู่ บิลด์ถัดไป เลื่อน หรือนำออก
+A game's page builds it, and Build all builds every game that needs it, one after the other. History shows the builds that ended.	หน้าของเกมบิลด์เกมนั้น และ บิลด์ทั้งหมด บิลด์ทุกเกมที่ต้องบิลด์ ต่อกันไป ประวัติแสดงบิลด์ที่จบแล้ว
+All done at about {}	ทั้งหมดเสร็จประมาณ {}
+It builds after {}. It takes {}. Build next puts it right after the game that builds now.	จะบิลด์หลัง {} ใช้เวลา {} บิลด์ถัดไป จะย้ายมาต่อจากเกมที่บิลด์อยู่
+It builds first. It takes {}. Build next puts it right after the game that builds now.	จะบิลด์ก่อน ใช้เวลา {} บิลด์ถัดไป จะย้ายมาต่อจากเกมที่บิลด์อยู่
+Nothing starts until Resume. {} goes on first, where it stopped.	ไม่มีอะไรเริ่มจนกว่าจะกด เล่นต่อ {} จะทำต่อก่อน จากจุดที่หยุด
+Resume goes on with {}, where it stopped.	เล่นต่อ จะทำ {} ต่อจากจุดที่หยุด
+The build of {} stops. What it made so far is kept, and the next build goes on from there.	บิลด์ของ {} หยุด สิ่งที่ทำไปเก็บไว้ บิลด์ครั้งถัดไปจะต่อจากตรงนั้น
+This builds {} without the shaders that come with its DLC. The base game runs, and what the DLC adds is drawn without them. Import again with DLC makes them later. Your game files and saves do not change.	จะบิลด์ {} โดยไม่มีเชเดอร์ที่มากับ DLC ตัวหลักรันได้ และสิ่งที่ DLC เพิ่มจะวาดโดยไม่มีเชเดอร์นั้น นำเข้าอีกครั้งพร้อม DLC จะสร้างให้ภายหลัง ไฟล์เกมและเซฟของคุณไม่เปลี่ยน
+This app version makes shaders in a new way, so this game's shaders are made again once, with Rebuild or Update shaders. It plays with the shaders it has until then.	แอปเวอร์ชันนี้สร้างเชเดอร์ด้วยวิธีใหม่ เชเดอร์ของเกมนี้จึงถูกสร้างใหม่หนึ่งครั้ง ด้วย บิลด์ใหม่ หรือ อัปเดตเชเดอร์ จนกว่าจะทำ เกมจะเล่นด้วยเชเดอร์ที่มี
+{} dual-screen companions in the catalog	จอคู่หูแบบสองจอในแคตตาล็อก {} อัน
+{} game in your list	{} เกมในรายการของคุณ
+{} games in your list	{} เกมในรายการของคุณ
+{} Install it anyway? The installed version stays on this device, and Versions can switch back to it.	{} ติดตั้งต่อไปไหม เวอร์ชันที่ติดตั้งอยู่ยังอยู่ในเครื่อง และ เวอร์ชัน สลับกลับได้
+{}'s dual-screen companion is deleted from this device. The game and its saves stay.	จอคู่หูแบบสองจอของ {} ถูกลบออกจากเครื่องนี้ เกมและเซฟยังอยู่
+Installed {} {} into {}	ติดตั้ง {} {} ลง {} แล้ว
+Installing {} {}…	กำลังติดตั้ง {} {}…
+Installing from the file… {} %	กำลังติดตั้งจากไฟล์… {} %
+Installing from the file… {} files	กำลังติดตั้งจากไฟล์… {} ไฟล์
+Remove failed: {}	ลบไม่สำเร็จ: {}
+Start the game to use it	เริ่มเกมเพื่อใช้
+up to date	เป็นปัจจุบัน
+Changes {} in the game's code. Off puts the original code back.	เปลี่ยน {} ในโค้ดของเกม ปิดจะใส่โค้ดเดิมกลับ
+While you hold {}, it changes {} in the game's code. Let go and the original code is back.	ขณะคุณกดค้าง {} จะเปลี่ยน {} ในโค้ดของเกม ปล่อยแล้วโค้ดเดิมกลับมา
+A file	ไฟล์
+Added {}. Turn on the ones you want.	เพิ่ม {} แล้ว เปิดอันที่ต้องการ
+The {} has them under the title ID {}, not this game's. Nothing was added.	{} มีไฟล์เหล่านั้นใต้ title ID {} ไม่ใช่ของเกมนี้ ไม่ได้เพิ่มอะไร
+The cheats could not be kept in the app's storage ({} was). Free some space and add them again.	เก็บสูตรโกงในพื้นที่ของแอปไม่ได้ (เก็บได้ {}) เพิ่มพื้นที่ว่างแล้วเพิ่มอีกครั้ง
+The cheats could not be kept in the app's storage. Free some space and add them again.	เก็บสูตรโกงในพื้นที่ของแอปไม่ได้ เพิ่มพื้นที่ว่างแล้วเพิ่มอีกครั้ง
+It does not say which build of the game it is for: name it <build ID>.txt (as Atmosphère cheat files are named) or start it with a line "build <build ID>".	ไม่บอกว่าสำหรับบิลด์ไหนของเกม: ตั้งชื่อเป็น <build ID>.txt (เหมือนชื่อไฟล์สูตรโกง Atmosphère) หรือเริ่มด้วยบรรทัด "build <build ID>"
+It is for build {}; this game is build {}. Cheats of another build write the wrong places, so it was not imported.	สำหรับบิลด์ {} เกมนี้คือบิลด์ {} สูตรของบิลด์อื่นเขียนผิดที่ จึงไม่ได้นำเข้า
+It is larger than {} KB: not a cheat file.	ใหญ่กว่า {} KB: ไม่ใช่ไฟล์สูตรโกง
+Imported already: {}.	นำเข้าแล้ว: {}
+It does not say which build of the game it is for: name it <build ID>.txt (as Atmosphère cheat files are named) or start it with a line "build <build ID>". This game is build {}.	ไม่บอกว่าสำหรับบิลด์ไหนของเกม: ตั้งชื่อเป็น <build ID>.txt (เหมือนชื่อไฟล์สูตรโกง Atmosphère) หรือเริ่มด้วยบรรทัด "build <build ID>" เกมนี้คือบิลด์ {}
+It is for another game ({}), not {}.	สำหรับเกมอื่น ({}) ไม่ใช่ {}
+{} of {} on	เปิด {} จาก {}
+Add a zip, a text file or a folder with cheats for {} (build {}), or download them.	เพิ่ม zip ไฟล์ข้อความ หรือโฟลเดอร์ที่มีสูตรโกงสำหรับ {} (บิลด์ {}) หรือดาวน์โหลด
+Cheats for {}	สูตรโกงสำหรับ {}
+Could not remove {}.	ลบ {} ไม่ได้
+Could not turn {} off. Its files are as they were.	ปิด {} ไม่ได้ ไฟล์ยังเหมือนเดิม
+Could not turn {} on. Its files are as they were.	เปิด {} ไม่ได้ ไฟล์ยังเหมือนเดิม
+Its {} leave the game from the next start. Its files are deleted from this device. The game and its saves are not changed.	{} ของมันจะหายจากเกมตั้งแต่การเริ่มครั้งถัดไป ไฟล์ถูกลบออกจากเครื่องนี้ เกมและเซฟไม่เปลี่ยน
+Its files are deleted from this device. The game and its saves are not changed.	ไฟล์ถูกลบออกจากเครื่องนี้ เกมและเซฟไม่เปลี่ยน
+Made for {}. Each was looked up in {}: it runs at its new place only where the code there is the code it was made for.	ทำมาสำหรับ {} ค้นหาแต่ละอันใน {}: จะทำงานที่ตำแหน่งใหม่เฉพาะเมื่อโค้ดตรงนั้นเป็นโค้ดที่ทำมาให้
+Made for {}. Its place was found again in {} by the code around it, and the code there is the code it was made for.	ทำมาสำหรับ {} พบตำแหน่งใน {} อีกครั้งจากโค้ดรอบๆ และโค้ดตรงนั้นเป็นโค้ดที่ทำมาให้
+Made for {}. Looking up each cheat's place in {}.	ทำมาสำหรับ {} กำลังค้นตำแหน่งของแต่ละสูตรใน {}
+No cheats for {}.	ไม่มีสูตรโกงสำหรับ {}
+No cheats yet	ยังไม่มีสูตรโกง
+None of its cheats are for {}. Tap to see its versions.	ไม่มีสูตรของมันสำหรับ {} แตะเพื่อดูเวอร์ชัน
+None of its cheats are for {}: {} for another version.	ไม่มีสูตรของมันสำหรับ {}: {} สำหรับเวอร์ชันอื่น
+Only for {}	เฉพาะสำหรับ {}
+Save as a ZIP	บันทึกเป็น ZIP
+The Cheats and Mods tabs in the quick menu	แท็บสูตรโกงและม็อดในเมนูด่วน
+It uses a part of the cheat format 3decker-NX does not run{}.	ใช้ส่วนหนึ่งของรูปแบบสูตรโกงที่ 3decker-NX ไม่รัน{}
+Removed {} {}. The game and its saves stay.	ลบ {} {} แล้ว เกมและเซฟยังอยู่
+Removed {}. The game and its saves stay.	ลบ {} แล้ว เกมและเซฟยังอยู่
+The catalog has no companion for {}.	แคตตาล็อกไม่มีจอคู่หูสำหรับ {}
+This companion file is damaged ({}). Download it again.	ไฟล์จอคู่หูนี้เสียหาย ({}) ดาวน์โหลดใหม่
+Installed {}, version {}, for {}.	ติดตั้ง {} เวอร์ชัน {} สำหรับ {} แล้ว
+Installed the older version {} of {} for {}. Version {} stays on this device under Versions.	ติดตั้งเวอร์ชันเก่า {} ของ {} สำหรับ {} แล้ว เวอร์ชัน {} ยังอยู่ในเครื่องใต้ เวอร์ชัน
+Updated {} from version {} to {}, for {}.	อัปเดต {} จากเวอร์ชัน {} เป็น {} สำหรับ {} แล้ว
+Updated {} to version {}, for {}.	อัปเดต {} เป็นเวอร์ชัน {} สำหรับ {} แล้ว
+build the game first	บิลด์เกมก่อน
+checking the catalog…	กำลังตรวจแคตตาล็อก…
+Installed version {}. It shows on the second screen the next time the game starts.	ติดตั้งเวอร์ชัน {} แล้ว จะแสดงบนจอที่สองเมื่อเกมเริ่มครั้งถัดไป
+{} is active	{} ใช้งานอยู่
+{} is active. It loads at the game's next start.	{} ใช้งานอยู่ จะโหลดเมื่อเกมเริ่มครั้งถัดไป
+{}'s companion (every version on this device) is deleted. The catalog can install it again. The game and its saves stay.	จอคู่หูของ {} (ทุกเวอร์ชันบนเครื่องนี้) ถูกลบ ติดตั้งใหม่จากแคตตาล็อกได้ เกมและเซฟยังอยู่
+Could not forget it: {}	ลืมไม่ได้: {}
+Forget {}?	ลืม {} ไหม
+Its files are deleted from this device. It can be downloaded again from the catalog.	ไฟล์ถูกลบออกจากเครื่องนี้ ดาวน์โหลดใหม่จากแคตตาล็อกได้
+newest first	ใหม่สุดก่อน
+Version {}	เวอร์ชัน {}
+Importing the game files{}	กำลังนำเข้าไฟล์เกม{}
+Reading the game files{}	กำลังอ่านไฟล์เกม{}
+A to change it, then press the button you want. The button it replaces takes the old one.	ปุ่ม A เพื่อเปลี่ยน แล้วกดปุ่มที่ต้องการ ปุ่มที่ถูกแทนจะได้อันเก่า
+Dead zone {} and {}	เดดโซน {} และ {}
+Dead zone {} and {}. Right stick inverted	เดดโซน {} และ {} กลับด้านแกนขวา
+Every press only lights up. Hold {} to leave.	ทุกการกดแค่ทำให้สว่าง กดค้าง {} เพื่อออก
+Here every press only lights up. To leave, tap the arrow or hold {} together.	ที่นี่ทุกการกดแค่ทำให้สว่าง ถ้าจะออก แตะลูกศรหรือกดค้าง {} พร้อมกัน
+Nintendo: A on the right{}	Nintendo: A อยู่ขวา{}
+Press A	กด A
+Press the button you want	กดปุ่มที่ต้องการ
+Press the button you want for {}. The one it had moves to the button that is free. To keep it, press the button it has now or touch the row again.	กดปุ่มที่ต้องการสำหรับ {} อันที่มันเคยมีจะย้ายไปปุ่มที่ว่าง ถ้าจะเก็บไว้ กดปุ่มที่มีอยู่ตอนนี้หรือแตะแถวอีกครั้ง
+Pushed.	ดันแล้ว
+Rumble in games	การสั่นในเกม
+Set up {}	ตั้งค่า {}
+Sticks	แกนอนาล็อก
+The dot is your stick right now. Let go of it: the yellow circle should just hold the dot. A bigger circle stops drift, a smaller one reacts sooner. Range: a stick that never reaches its edge gets full tilt sooner with less.	จุดคือแกนของคุณตอนนี้ ปล่อยมัน: วงกลมเหลืองควรครอบจุดพอดี วงใหญ่กว่าแก้การไหล วงเล็กกว่าตอบสนองเร็วกว่า ระยะ: แกนที่ดันไม่ถึงขอบจะได้เอียงเต็มเร็วขึ้นด้วยค่าน้อยกว่า
+The next {} you connect is known at once, on any player.	{} ตัวถัดไปที่คุณต่อจะรู้จักทันที บนผู้เล่นใดก็ได้
+Xbox: A at the bottom{}	Xbox: A อยู่ล่าง{}
+Copying {}'s save failed ({}). {} What was copied stays in {}.	คัดลอกเซฟของ {} ไม่สำเร็จ ({}) {} สิ่งที่คัดลอกแล้วยังอยู่ใน {}
+That looks like one game's save folder. Pick the folder that should hold every game's save (an empty folder such as "Switch saves"): each game gets a folder of its own inside it.	นั่นดูเหมือนโฟลเดอร์เซฟของเกมเดียว เลือกโฟลเดอร์ที่จะเก็บเซฟของทุกเกม (โฟลเดอร์ว่าง เช่น "Switch saves"): แต่ละเกมจะได้โฟลเดอร์ของตัวเองข้างใน
+The app needs All files access to copy the saves into {} and play them from there. Allow it (Settings › Library › Allow file access), then pick the folder again. {}	แอปต้องมีสิทธิ์เข้าถึงไฟล์ทั้งหมดเพื่อคัดลอกเซฟเข้า {} และเล่นจากที่นั่น อนุญาต (การตั้งค่า › คลังเกม › อนุญาตเข้าถึงไฟล์) แล้วเลือกโฟลเดอร์อีกครั้ง {}
+The save was not copied: {}	ไม่ได้คัดลอกเซฟ: {}
+Bottom screen, Games without a companion, Swap screens and Match main screen brightness are for a second screen built into the device. This {} has none.	จอล่าง เกมที่ไม่มีจอคู่หู สลับจอ และปรับความสว่างตามจอหลัก ใช้กับจอที่สองที่อยู่ในตัวเครื่อง {} นี้ไม่มี
+While you play, the game is on {} and its companion on the TV.	ขณะเล่น เกมอยู่บน {} และจอคู่หูอยู่บนทีวี
+While you play, the game is on the {} screen and its companion on the {} one.	ขณะเล่น เกมอยู่บนจอ {} และจอคู่หูอยู่บนจอ {}
+While you play, the game is on the {} screen and its companion on the TV.	ขณะเล่น เกมอยู่บนจอ {} และจอคู่หูอยู่บนทีวี
+While you play, the game is on the TV and its companion on {}.	ขณะเล่น เกมอยู่บนทีวีและจอคู่หูอยู่บน {}
+While you play, the game is on the TV and its companion on the {} screen. The {} screen is off.	ขณะเล่น เกมอยู่บนทีวีและจอคู่หูอยู่บนจอ {} จอ {} ปิดอยู่
+Bilinear (fastest, softest)	Bilinear (เร็วสุด นุ่มสุด)
+{}, in use	{}, ใช้อยู่
+Deleted: the app's copy of this driver.\n\nKept: the zip you installed it from, your games, packs and saves. This removes the driver for every game in the app. Games that picked it will use System.	ลบแล้ว: สำเนาไดรเวอร์นี้ของแอป\n\nเก็บไว้: zip ที่คุณติดตั้งจาก เกม แพ็ก และเซฟของคุณ การลบนี้เอาไดรเวอร์ออกจากทุกเกมในแอป เกมที่เลือกไว้จะใช้ ระบบ
+Install {}?	ติดตั้ง {} ไหม
+It is made for {}. This phone's GPU is {}, so games may not start with it. You can pick System again at any time.	ทำมาสำหรับ {} GPU ของโทรศัพท์นี้คือ {} เกมจึงอาจเริ่มกับมันไม่ได้ เลือก ระบบ อีกครั้งได้ทุกเมื่อ
+Not made for this phone's {}	ไม่ได้ทำมาสำหรับ {} ของโทรศัพท์นี้
+Recommended for this phone.	แนะนำสำหรับโทรศัพท์นี้
+System is the phone's own driver. A custom one can make a game run faster or look right, and another game worse. Your choice applies to this game on its next start.	ระบบ คือไดรเวอร์ของโทรศัพท์เอง ไดรเวอร์ที่กำหนดเองอาจทำให้เกมหนึ่งเร็วขึ้นหรือแสดงถูกต้อง และอีกเกมแย่ลง ตัวเลือกของคุณใช้กับเกมนี้ในการเริ่มครั้งถัดไป
+The releases did not load: {}. Check the connection and try again.	โหลดรายการรุ่นไม่ได้: {} ตรวจการเชื่อมต่อแล้วลองใหม่
+On Adreno {} no driver wins every game: the phone's own driver works with most, and Turnip for Adreno 8xx is still young (on the 830 it needs its sysmem mode).	บน Adreno {} ไม่มีไดรเวอร์ที่ชนะทุกเกม: ไดรเวอร์ของโทรศัพท์เองใช้ได้กับเกมส่วนใหญ่ และ Turnip สำหรับ Adreno 8xx ยังใหม่ (บน 830 ต้องใช้โหมด sysmem)
+Turnip runs the most games on Adreno {}; Qualcomm's own 7xx drivers get some dynamic state wrong. This app is tested on an Adreno 750 with Turnip 27.0.0-R2.	Turnip รันเกมได้มากที่สุดบน Adreno {} ไดรเวอร์ 7xx ของ Qualcomm เองทำ dynamic state บางอย่างผิด แอปนี้ทดสอบบน Adreno 750 กับ Turnip 27.0.0-R2
+{}: no .zip assets in its releases	{}: รุ่นที่เผยแพร่ไม่มีไฟล์ .zip
+GitHub's answer could not be read: {}	อ่านคำตอบของ GitHub ไม่ได้: {}
+Reading the releases of {}…	กำลังอ่านรุ่นของ {}…
+{} (add-on {})	{} (ส่วนเสริม {})
+{} (direct), a build this app supports	{} (ตรง) บิลด์ที่แอปนี้รองรับ
+a build this app supports	บิลด์ที่แอปนี้รองรับ
+Missing source file(s) referenced by {}/{}: {}	ไฟล์ซอร์สที่ {}/{} อ้างถึงหายไป: {}
+No DLC	ไม่มี DLC
+no game code of its own	ไม่มีโค้ดเกมของตัวเอง
+Rename {} so that its name ends in .nup or .nsp in lower case. The app and the game read only those names.	เปลี่ยนชื่อ {} ให้ลงท้ายด้วย .nup หรือ .nsp เป็นตัวพิมพ์เล็ก แอปและเกมอ่านเฉพาะชื่อเหล่านั้น
+The app cannot find a game in {}. Pick the folder that holds a folder named base or updates.	แอปหาเกมใน {} ไม่เจอ เลือกโฟลเดอร์ที่มีโฟลเดอร์ชื่อ base หรือ updates
+The app cannot open {}. Pick it again, or copy it to the phone's storage and pick it there.	แอปเปิด {} ไม่ได้ เลือกใหม่ หรือคัดลอกไปยังพื้นที่เก็บข้อมูลของโทรศัพท์แล้วเลือกที่นั่น
+The app cannot read {}. Check that All files access is on for the app.	แอปอ่าน {} ไม่ได้ ตรวจว่าเปิดสิทธิ์เข้าถึงไฟล์ทั้งหมดให้แอปแล้ว
+The app cannot read the folder {}. Check that All files access is on for the app.	แอปอ่านโฟลเดอร์ {} ไม่ได้ ตรวจว่าเปิดสิทธิ์เข้าถึงไฟล์ทั้งหมดให้แอปแล้ว
+The game files hold {}.\n{}	ไฟล์เกมมี {}\n{}
+There is no game code in {}. Make it again from the game and its update.	ไม่มีโค้ดเกมใน {} สร้างใหม่จากเกมและอัปเดตของมัน
+These game files hold {} this app has not been tested with. It is tested with {}. Dump that version, or use Try anyway, but the game may not start or may crash.	ไฟล์เกมเหล่านี้มี {} ที่แอปนี้ยังไม่ได้ทดสอบ ทดสอบแล้วกับ {} ดัมพ์เวอร์ชันนั้น หรือใช้ ลองดูเลย แต่เกมอาจเริ่มไม่ได้หรือแครช
+version {}, {}	เวอร์ชัน {}, {}
+version {}, {}, a build this app supports	เวอร์ชัน {}, {}, บิลด์ที่แอปนี้รองรับ
+version {}, a build this app supports	เวอร์ชัน {}, บิลด์ที่แอปนี้รองรับ
+version {}, a build this app supports, a whole game (packed from an update dump)	เวอร์ชัน {}, บิลด์ที่แอปนี้รองรับ, ทั้งเกม (แพ็กจากดัมพ์อัปเดต)
+version {}, a whole game (packed from an update dump)	เวอร์ชัน {}, ทั้งเกม (แพ็กจากดัมพ์อัปเดต)
+No app can open {}	ไม่มีแอปที่เปิด {} ได้
+Add {}'s game file to your game folder, then import the pack from its sheet.	เพิ่มไฟล์เกมของ {} ในโฟลเดอร์เกม แล้วนำเข้าแพ็กจากแผ่นของมัน
+An export or import of {}'s pack is still working.	การส่งออกหรือนำเข้าแพ็กของ {} ยังทำงานอยู่
+Another copy of {} in your list plays from this pack folder. Import the pack on that game's page, on its Storage tab.	{} อีกสำเนาในรายการของคุณเล่นจากโฟลเดอร์แพ็กนี้ นำเข้าแพ็กในหน้าของเกมนั้น ที่แท็บ พื้นที่เก็บข้อมูล
+Choose {} under Update, then import the pack again.	เลือก {} ใต้ อัปเดต แล้วนำเข้าแพ็กอีกครั้ง
+Import a pack made from {}, or add the file of {} to your update folder.	นำเข้าแพ็กที่สร้างจาก {} หรือเพิ่มไฟล์ของ {} ในโฟลเดอร์อัปเดต
+Import a pack made from {}.	นำเข้าแพ็กที่สร้างจาก {}
+Import it from {}'s sheet.	นำเข้าจากแผ่นของ {}
+Import it on {}'s page, on its Storage tab.	นำเข้าในหน้าของ {} ที่แท็บ พื้นที่เก็บข้อมูล
+It fits {}'s game file and has this app's shaders: ready to play.	ตรงกับไฟล์เกมของ {} และมีเชเดอร์ของแอปนี้: พร้อมเล่น
+It fits {}'s game file. Its shaders are of an older version: the game plays with them while the app updates them, as after an app update.	ตรงกับไฟล์เกมของ {} เชเดอร์เป็นเวอร์ชันเก่ากว่า: เกมจะเล่นด้วยเชเดอร์นั้นขณะแอปอัปเดต เหมือนหลังอัปเดตแอป
+That pack is for {}, not {}. {}	แพ็กนั้นสำหรับ {} ไม่ใช่ {} {}
+That pack is for a game this app version does not include ({}), not {}.	แพ็กนั้นสำหรับเกมที่แอปเวอร์ชันนี้ไม่มี ({}) ไม่ใช่ {}
+That pack was made from {} of {}, and Build uses {} here. {}	แพ็กนั้นสร้างจาก {} ของ {} และ บิลด์ ที่นี่ใช้ {} {}
+The new pack of {} could not be put in place, and the pack that was there could not be put back: it is kept under the name in Details. Import the pack again, or give that folder its name back.	ใส่แพ็กใหม่ของ {} ลงที่ไม่ได้ และใส่แพ็กเดิมกลับไม่ได้: เก็บไว้ภายใต้ชื่อใน รายละเอียด นำเข้าแพ็กอีกครั้ง หรือตั้งชื่อโฟลเดอร์นั้นกลับ
+The pack is in {}'s pack folder. Build uses what fits of it.	แพ็กอยู่ในโฟลเดอร์แพ็กของ {} บิลด์ ใช้ส่วนที่เข้ากันได้
+The pack needs {} free, and its folder's storage has {}.	แพ็กต้องมีพื้นที่ว่าง {} และพื้นที่เก็บข้อมูลของโฟลเดอร์มี {}
+The app needs All files access to read {}. Allow it, then come back.	แอปต้องมีสิทธิ์เข้าถึงไฟล์ทั้งหมดเพื่ออ่าน {} อนุญาตแล้วกลับมา
+{} Its card on Home has "Fix the saves folder", which puts its save back first. {}	{} การ์ดบนหน้าหลักมี "แก้โฟลเดอร์เซฟ" ซึ่งจะใส่เซฟกลับก่อน {}
+A game's save folder is gone	โฟลเดอร์เซฟของเกมหายไป
+Each game's save is copied back into the app's storage and plays from there. A game with a different save in each place asks which one to keep. The saves in {} stay as they are: nothing is deleted.	เซฟของแต่ละเกมจะถูกคัดลอกกลับเข้าพื้นที่ของแอปและเล่นจากที่นั่น เกมที่มีเซฟต่างกันในแต่ละที่จะถามว่าจะเก็บอันไหน เซฟใน {} ยังเหมือนเดิม: ไม่มีอะไรถูกลบ
+The app removes the files it wrote in {}, so frontends no longer list these games after their next rescan. Your games, builds and saves stay.	แอปจะลบไฟล์ที่เขียนใน {} ฟรอนต์เอนด์จึงไม่แสดงเกมเหล่านี้หลังสแกนครั้งถัดไป เกม บิลด์ และเซฟของคุณยังอยู่
+The saves in {} cannot be read now, so none is copied back. Each game then plays its copy in the app's storage, which may be older, or a new empty save. Nothing is deleted: once the folder is back, set it again, and each game with two different saves is asked about.	อ่านเซฟใน {} ตอนนี้ไม่ได้ จึงไม่มีอันใดถูกคัดลอกกลับ แต่ละเกมจะเล่นสำเนาในพื้นที่ของแอป ซึ่งอาจเก่ากว่า หรือเซฟว่างใหม่ ไม่มีอะไรถูกลบ: เมื่อโฟลเดอร์กลับมา ตั้งใหม่ แล้วจะถามทุกเกมที่มีเซฟต่างกันสองอัน
+Build folder: {}\nShaders: v-{}	โฟลเดอร์บิลด์: {}\nเชเดอร์: v-{}
+Not a pack folder: {}	ไม่ใช่โฟลเดอร์แพ็ก: {}
+Or play the app's own copy, saved {}, from before the saves folder was set or last turned off: it is copied into the saves folder, and the game plays it from there. The copy in the app stays as it is.	หรือเล่นสำเนาของแอปเอง ที่บันทึก {} จากก่อนตั้งโฟลเดอร์เซฟหรือก่อนปิดครั้งล่าสุด: จะคัดลอกเข้าโฟลเดอร์เซฟและเกมจะเล่นจากที่นั่น สำเนาในแอปยังเหมือนเดิม
+Pick the folder for {}'s save	เลือกโฟลเดอร์สำหรับเซฟของ {}
+That pack is for {}, not {} ({}).	แพ็กนั้นสำหรับ {} ไม่ใช่ {} ({})
+The copy failed ({}); the save folder was not changed.	คัดลอกไม่สำเร็จ ({}) โฟลเดอร์เซฟไม่ได้เปลี่ยน
+The folder you picked is empty. Your current save is in {}.\n\nCopy it into {}? The current folder stays as it is: nothing is deleted.	โฟลเดอร์ที่เลือกว่างเปล่า เซฟปัจจุบันของคุณอยู่ใน {}\n\nคัดลอกเข้า {} ไหม โฟลเดอร์ปัจจุบันยังเหมือนเดิม: ไม่มีอะไรถูกลบ
+Could not add {} to the folder. Check that it can be written to, or pick another one.	เพิ่ม {} ในโฟลเดอร์ไม่ได้ ตรวจว่าเขียนได้ หรือเลือกอันอื่น
+Turn on All files access for {}, then start the game again.	เปิดสิทธิ์เข้าถึงไฟล์ทั้งหมดให้ {} แล้วเริ่มเกมใหม่
+{} (start-up check)	{} (ตรวจตอนเริ่ม)
+{} {} (start-up check)	{} {} (ตรวจตอนเริ่ม)
+{} is running	{} กำลังทำงาน
+{}: checking this phone's GPU…	{}: กำลังตรวจ GPU ของโทรศัพท์นี้…
+{}: starting. Log: {}	{}: กำลังเริ่ม log: {}
+Cannot start {}	เริ่ม {} ไม่ได้
+Environment lines {}	บรรทัดสภาพแวดล้อม {}
+Not ready for this game	ยังไม่พร้อมสำหรับเกมนี้
+Start anyway (black screen)	เริ่มต่อไป (จอดำ)
+Stop it first (the in-game panel › Stop the game), then start {}. One game runs at a time.	หยุดมันก่อน (แผงในเกม › หยุดเกม) แล้วเริ่ม {} เล่นได้ครั้งละหนึ่งเกม
+Your save could not be backed up before the first start after an update or a pack change: {}	สำรองเซฟก่อนการเริ่มครั้งแรกหลังอัปเดตหรือเปลี่ยนแพ็กไม่ได้: {}
+Your save could not be copied into {} ({}). This start plays it where it is, {}.	คัดลอกเซฟเข้า {} ไม่ได้ ({}) การเริ่มนี้เล่นจากที่เดิม {}
+Your save was copied into {} ({}). The old folder {} is kept as it was.	คัดลอกเซฟเข้า {} แล้ว ({}) โฟลเดอร์เก่า {} เก็บไว้เหมือนเดิม
+Needs {} GB of memory	ต้องมีหน่วยความจำ {} GB
+Runs best with {} GB of memory or more	ทำงานได้ดีที่สุดเมื่อมีหน่วยความจำ {} GB ขึ้นไป
+Add the mod in the game's Mods & Cheats, the build kit makes it run.	เพิ่มม็อดใน ม็อดและสูตรโกง ของเกม ชุดบิลด์จะทำให้รันได้
+Dump update {} (title ID {}) and add it, then build again.	ดัมพ์อัปเดต {} (title ID {}) แล้วเพิ่ม จากนั้นบิลด์ใหม่
+Show {} older versions	แสดงเวอร์ชันเก่ากว่า {} รุ่น
+Title ID {} copied.	คัดลอก title ID {} แล้ว
+Up to {} fps	สูงสุด {} fps
+Copying {}: {} of {} GiB ({} %)\n{}\n\nKeep the app open. The copy goes to the app's own storage, so it needs no All files access.	กำลังคัดลอก {}: {} จาก {} GiB ({} %)\n{}\n\nเปิดแอปค้างไว้ การคัดลอกไปยังพื้นที่ของแอปเอง จึงไม่ต้องใช้สิทธิ์เข้าถึงไฟล์ทั้งหมด
+What's new in the build kit. {}	มีอะไรใหม่ในชุดบิลด์ {}
+What's new in the build kit. {}. {}	มีอะไรใหม่ในชุดบิลด์ {} {}
+No banner for this game in your frontend yet.	ยังไม่มีแบนเนอร์ของเกมนี้ในฟรอนต์เอนด์ของคุณ
+No cover for this game in your frontend yet.	ยังไม่มีปกของเกมนี้ในฟรอนต์เอนด์ของคุณ
+{} · needs Prepare again	{} · ต้องเตรียมใหม่
+{} Recommended puts them back.	{} แนะนำ จะใส่กลับ
+A short pop-in, not a stutter	ภาพโผล่สั้นๆ ไม่ใช่กระตุก
+Advanced (for testers)\nwindow and 3D scene set apart	ขั้นสูง (สำหรับผู้ทดสอบ)\nตั้งหน้าต่างและฉาก 3D แยกกัน
+Between {} and 100% of the window	ระหว่าง {} กับ 100% ของหน้าต่าง
+Default (this game's: {} fps)	ค่าเริ่มต้น (ของเกมนี้: {} fps)
+Default (this game's: {})	ค่าเริ่มต้น (ของเกมนี้: {})
+Hide Advanced	ซ่อนขั้นสูง
+Show Advanced, {} settings	แสดงขั้นสูง, {} การตั้งค่า
+Turned on by {}	เปิดโดย {}
+Zoom to fill{}	ซูมให้เต็ม{}
+Added by you: {}	คุณเพิ่มเอง: {}
+Build with update {}	บิลด์กับอัปเดต {}
+Builds the game from this plaintext NSP as it is, with no copy. Keep the file where it is. It goes on in the background and with the screens off.	บิลด์เกมจาก NSP ข้อความธรรมดานี้ตามที่เป็น ไม่มีสำเนา เก็บไฟล์ไว้ที่เดิม จะทำต่อในเบื้องหลังและเมื่อจอปิด
+Choose a DLC file (.nsp, .nsz, .xci or .xcz). Unsupported file: {}	เลือกไฟล์ DLC (.nsp, .nsz, .xci หรือ .xcz) ไฟล์ไม่รองรับ: {}
+DLC that goes in	DLC ที่จะใส่
+How long builds of this size took on this device, step by step. The shader step takes the most: a game's shaders are made for this phone. It goes on with the screens off.	บิลด์ขนาดนี้ใช้เวลาบนเครื่องนี้เท่าไร ทีละขั้น ขั้นเชเดอร์ใช้เวลามากสุด: เชเดอร์ของเกมถูกสร้างสำหรับโทรศัพท์นี้ จะทำต่อเมื่อจอปิด
+It builds after {}. Remove from queue takes it out; its files do not change.	จะบิลด์หลัง {} นำออกจากคิว จะเอาออก ไฟล์ไม่เปลี่ยน
+It builds after {}. The files chosen here go into its build.	จะบิลด์หลัง {} ไฟล์ที่เลือกที่นี่จะเข้าไปในบิลด์
+It builds when the games before it are done. Remove from queue takes it out; its files do not change.	จะบิลด์เมื่อเกมก่อนหน้าเสร็จ นำออกจากคิว จะเอาออก ไฟล์ไม่เปลี่ยน
+It builds when the games before it are done. The files chosen here go into its build.	จะบิลด์เมื่อเกมก่อนหน้าเสร็จ ไฟล์ที่เลือกที่นี่จะเข้าไปในบิลด์
+Keeps its place{}, with the files chosen here	คงตำแหน่ง{} พร้อมไฟล์ที่เลือกที่นี่
+Made from your game files before	สร้างจากไฟล์เกมของคุณก่อนหน้านี้
+Makes again what no longer fits this app version, and updates the dual-screen companion. It keeps the game's .nup and is quick when little changed.	สร้างใหม่สิ่งที่ไม่เข้ากับแอปเวอร์ชันนี้แล้ว และอัปเดตจอคู่หูแบบสองจอ เก็บ .nup ของเกมไว้ และเร็วเมื่อเปลี่ยนน้อย
+Makes again what no longer fits this app version, and updates the dual-screen companion. It reads your original NSP/XCI files directly, no .nup copy, and is quick when little changed.	สร้างใหม่สิ่งที่ไม่เข้ากับแอปเวอร์ชันนี้แล้ว และอัปเดตจอคู่หูแบบสองจอ อ่านไฟล์ NSP/XCI ต้นฉบับโดยตรง ไม่มีสำเนา .nup และเร็วเมื่อเปลี่ยนน้อย
+Makes again what no longer fits this app version, and updates the dual-screen companion. It reads your original NSP/XCI files directly, no .nup copy, and is quick when little changed. It holds other games too, which need a .nup: Rebuild makes one from your files first ({}) and removes the direct folder once the build is ready.	สร้างใหม่สิ่งที่ไม่เข้ากับแอปเวอร์ชันนี้แล้ว และอัปเดตจอคู่หูแบบสองจอ อ่านไฟล์ NSP/XCI ต้นฉบับโดยตรง ไม่มีสำเนา .nup และเร็วเมื่อเปลี่ยนน้อย โฟลเดอร์นี้มีเกมอื่นด้วยซึ่งต้องใช้ .nup: บิลด์ใหม่ จะสร้างจากไฟล์ของคุณก่อน ({}) และลบโฟลเดอร์แบบตรงเมื่อบิลด์พร้อม
+Makes again what no longer fits this app version, and updates the dual-screen companion. It reads your original NSP/XCI files directly, no .nup copy, and is quick when little changed. The update or DLC chosen here needs a .nup: Rebuild makes one from your files first and removes the direct folder once the build is ready.	สร้างใหม่สิ่งที่ไม่เข้ากับแอปเวอร์ชันนี้แล้ว และอัปเดตจอคู่หูแบบสองจอ อ่านไฟล์ NSP/XCI ต้นฉบับโดยตรง ไม่มีสำเนา .nup และเร็วเมื่อเปลี่ยนน้อย อัปเดตหรือ DLC ที่เลือกที่นี่ต้องใช้ .nup: บิลด์ใหม่ จะสร้างจากไฟล์ของคุณก่อน และลบโฟลเดอร์แบบตรงเมื่อบิลด์พร้อม
+Makes again what no longer fits this app version, and updates the dual-screen companion. It uses your original NSP and is quick when little changed.	สร้างใหม่สิ่งที่ไม่เข้ากับแอปเวอร์ชันนี้แล้ว และอัปเดตจอคู่หูแบบสองจอ ใช้ NSP ต้นฉบับ และเร็วเมื่อเปลี่ยนน้อย
+Makes again what no longer fits this app version, and updates the dual-screen companion. Play keeps working with the build it has until the new one is done.	สร้างใหม่สิ่งที่ไม่เข้ากับแอปเวอร์ชันนี้แล้ว และอัปเดตจอคู่หูแบบสองจอ เล่น ยังใช้บิลด์ที่มีได้จนกว่าอันใหม่จะเสร็จ
+No DLC goes in, as you chose. Add picks a DLC file yourself.	ไม่ใส่ DLC ตามที่คุณเลือก เพิ่ม ให้เลือกไฟล์ DLC เอง
+No DLC goes in, as you chose. Choose leaves one out or adds a file.	ไม่ใส่ DLC ตามที่คุณเลือก เลือก ให้ตัดออกหนึ่งอันหรือเพิ่มไฟล์
+No DLC goes in, as you chose. Left out: {}. Add picks a DLC file yourself.	ไม่ใส่ DLC ตามที่คุณเลือก ตัดออก: {} เพิ่ม ให้เลือกไฟล์ DLC เอง
+No DLC goes in, as you chose. Left out: {}. Choose leaves one out or adds a file.	ไม่ใส่ DLC ตามที่คุณเลือก ตัดออก: {} เลือก ให้ตัดออกหนึ่งอันหรือเพิ่มไฟล์
+No DLC was found for this game. Add picks a DLC file yourself.	ไม่พบ DLC ของเกมนี้ เพิ่ม ให้เลือกไฟล์ DLC เอง
+No DLC was found for this game. Choose leaves one out or adds a file.	ไม่พบ DLC ของเกมนี้ เลือก ให้ตัดออกหนึ่งอันหรือเพิ่มไฟล์
+No DLC was found for this game. Left out: {}. Add picks a DLC file yourself.	ไม่พบ DLC ของเกมนี้ ตัดออก: {} เพิ่ม ให้เลือกไฟล์ DLC เอง
+No DLC was found for this game. Left out: {}. Choose leaves one out or adds a file.	ไม่พบ DLC ของเกมนี้ ตัดออก: {} เลือก ให้ตัดออกหนึ่งอันหรือเพิ่มไฟล์
+No DLC goes in, as you chose. {}. They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them. Import again takes the DLC found now. Add picks a DLC file yourself.	ไม่ใส่ DLC ตามที่คุณเลือก {} มาพร้อม DLC ที่ไม่ได้นำเข้า: เกมหลักรันได้ และสิ่งที่ DLC เพิ่มจะวาดโดยไม่มีมัน นำเข้าอีกครั้ง จะเอา DLC ที่พบตอนนี้ เพิ่ม ให้เลือกไฟล์ DLC เอง
+No DLC goes in, as you chose. {}. They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them. Import again takes the DLC found now. Choose leaves one out or adds a file.	ไม่ใส่ DLC ตามที่คุณเลือก {} มาพร้อม DLC ที่ไม่ได้นำเข้า: เกมหลักรันได้ และสิ่งที่ DLC เพิ่มจะวาดโดยไม่มีมัน นำเข้าอีกครั้ง จะเอา DLC ที่พบตอนนี้ เลือก ให้ตัดออกหนึ่งอันหรือเพิ่มไฟล์
+No DLC goes in, as you chose. Left out: {}. {}. They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them. Import again takes the DLC found now. Add picks a DLC file yourself.	ไม่ใส่ DLC ตามที่คุณเลือก ตัดออก: {} {} มาพร้อม DLC ที่ไม่ได้นำเข้า: เกมหลักรันได้ และสิ่งที่ DLC เพิ่มจะวาดโดยไม่มีมัน นำเข้าอีกครั้ง จะเอา DLC ที่พบตอนนี้ เพิ่ม ให้เลือกไฟล์ DLC เอง
+No DLC goes in, as you chose. Left out: {}. {}. They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them. Import again takes the DLC found now. Choose leaves one out or adds a file.	ไม่ใส่ DLC ตามที่คุณเลือก ตัดออก: {} {} มาพร้อม DLC ที่ไม่ได้นำเข้า: เกมหลักรันได้ และสิ่งที่ DLC เพิ่มจะวาดโดยไม่มีมัน นำเข้าอีกครั้ง จะเอา DLC ที่พบตอนนี้ เลือก ให้ตัดออกหนึ่งอันหรือเพิ่มไฟล์
+No DLC was found for this game. {}. They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them. Import again takes the DLC found now. Add picks a DLC file yourself.	ไม่พบ DLC ของเกมนี้ {} มาพร้อม DLC ที่ไม่ได้นำเข้า: เกมหลักรันได้ และสิ่งที่ DLC เพิ่มจะวาดโดยไม่มีมัน นำเข้าอีกครั้ง จะเอา DLC ที่พบตอนนี้ เพิ่ม ให้เลือกไฟล์ DLC เอง
+No DLC was found for this game. {}. They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them. Import again takes the DLC found now. Choose leaves one out or adds a file.	ไม่พบ DLC ของเกมนี้ {} มาพร้อม DLC ที่ไม่ได้นำเข้า: เกมหลักรันได้ และสิ่งที่ DLC เพิ่มจะวาดโดยไม่มีมัน นำเข้าอีกครั้ง จะเอา DLC ที่พบตอนนี้ เลือก ให้ตัดออกหนึ่งอันหรือเพิ่มไฟล์
+No DLC was found for this game. Left out: {}. {}. They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them. Import again takes the DLC found now. Add picks a DLC file yourself.	ไม่พบ DLC ของเกมนี้ ตัดออก: {} {} มาพร้อม DLC ที่ไม่ได้นำเข้า: เกมหลักรันได้ และสิ่งที่ DLC เพิ่มจะวาดโดยไม่มีมัน นำเข้าอีกครั้ง จะเอา DLC ที่พบตอนนี้ เพิ่ม ให้เลือกไฟล์ DLC เอง
+No DLC was found for this game. Left out: {}. {}. They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them. Import again takes the DLC found now. Choose leaves one out or adds a file.	ไม่พบ DLC ของเกมนี้ ตัดออก: {} {} มาพร้อม DLC ที่ไม่ได้นำเข้า: เกมหลักรันได้ และสิ่งที่ DLC เพิ่มจะวาดโดยไม่มีมัน นำเข้าอีกครั้ง จะเอา DLC ที่พบตอนนี้ เลือก ให้ตัดออกหนึ่งอันหรือเพิ่มไฟล์
+Not built yet. {} found.	ยังไม่ได้บิลด์ พบ {}
+One .nup for all of its games first, {}	.nup เดียวสำหรับทุกเกมของมันก่อน {}
+Reads your NSP/XCI files directly (no .nup copy), then builds the game. Keep the original files where they are. It goes on in the background and with the screens off.	อ่านไฟล์ NSP/XCI ของคุณโดยตรง (ไม่มีสำเนา .nup) แล้วบิลด์เกม เก็บไฟล์ต้นฉบับไว้ที่เดิม จะทำต่อในเบื้องหลังและเมื่อจอปิด
+Reads your original NSP/XCI files	อ่านไฟล์ NSP/XCI ต้นฉบับ
+These game files are not in your game folders, so the app cannot list them here. Add the folder they are in under Settings › Library › Folders to build the game again from this page.	ไฟล์เกมเหล่านี้ไม่อยู่ในโฟลเดอร์เกมของคุณ แอปจึงแสดงที่นี่ไม่ได้ เพิ่มโฟลเดอร์ที่มีไฟล์ใน การตั้งค่า › คลังเกม › โฟลเดอร์ เพื่อบิลด์เกมใหม่จากหน้านี้
+Title ID	Title ID
+Used as it is	ใช้ตามที่เป็น
+Version {} installed, up to date	ติดตั้งเวอร์ชัน {} แล้ว เป็นปัจจุบัน
+Version {} installed, version {} {}	ติดตั้งเวอร์ชัน {} แล้ว เวอร์ชัน {} {}
+This app supports version {} of the game. Add that version on the Update card first. Version {} is untested. The build goes on without that check, so the game may not start, may crash or may draw parts wrongly, and its first build is slower because it looks at every shader. Your game files and saves do not change.	แอปนี้รองรับเกมเวอร์ชัน {} เพิ่มเวอร์ชันนั้นบนการ์ด อัปเดต ก่อน เวอร์ชัน {} ยังไม่ได้ทดสอบ บิลด์จะทำต่อโดยไม่มีการตรวจนั้น เกมจึงอาจเริ่มไม่ได้ แครช หรือวาดบางส่วนผิด และบิลด์แรกช้ากว่าเพราะดูทุกเชเดอร์ ไฟล์เกมและเซฟของคุณไม่เปลี่ยน
+This app supports version {} of the game. Add that version on the Update card first. Version {} is untested. The build goes on without that check, so the game may not start, may crash or may draw parts wrongly, and its first build is slower because it looks at every shader. Your game files and saves do not change.\n\n{}	แอปนี้รองรับเกมเวอร์ชัน {} เพิ่มเวอร์ชันนั้นบนการ์ด อัปเดต ก่อน เวอร์ชัน {} ยังไม่ได้ทดสอบ บิลด์จะทำต่อโดยไม่มีการตรวจนั้น เกมจึงอาจเริ่มไม่ได้ แครช หรือวาดบางส่วนผิด และบิลด์แรกช้ากว่าเพราะดูทุกเชเดอร์ ไฟล์เกมและเซฟของคุณไม่เปลี่ยน\n\n{}
+Versions…	เวอร์ชัน…
+What the build needs: the .nup it imports and the pack it makes, a rough estimate. A warning never stops Build: the build checks the space itself before it imports.	สิ่งที่บิลด์ต้องใช้: .nup ที่นำเข้าและแพ็กที่สร้าง เป็นการประมาณคร่าวๆ คำเตือนไม่เคยหยุด บิลด์: บิลด์ตรวจพื้นที่เองก่อนนำเข้า
+Where the build goes: its .nup and its pack. The default is Settings › Library's first build folder; Add folder there adds another.	ที่ที่บิลด์จะไป: .nup และแพ็ก ค่าเริ่มต้นคือโฟลเดอร์บิลด์แรกใน การตั้งค่า › คลังเกม เพิ่มโฟลเดอร์ ที่นั่นเพิ่มอีกได้
+Could not add the shortcut: {}	เพิ่มทางลัดไม่ได้: {}
+Native (sharpest, slowest)	Native (คมสุด ช้าสุด)
+Deleted: this driver's copy inside the app ({}).\n\nKept: the zip you installed it from, your games, packs and saves. The game uses the phone's own driver until you pick another.	ลบแล้ว: สำเนาไดรเวอร์นี้ในแอป ({})\n\nเก็บไว้: zip ที่คุณติดตั้งจาก เกม แพ็ก และเซฟ เกมใช้ไดรเวอร์ของโทรศัพท์จนกว่าคุณเลือกอันอื่น
+GPU driver installed and picked: {}	ติดตั้งและเลือกไดรเวอร์ GPU: {}
+GPU driver not installed: {}	ไม่ได้ติดตั้งไดรเวอร์ GPU: {}
+Installing {}…	กำลังติดตั้ง {}…
+Removed {}; the system driver is used	ลบ {} แล้ว ใช้ไดรเวอร์ของระบบ
+Prepare them all	เตรียมทั้งหมด
+While you play	ขณะเล่น
+{} of {} ▸	{} จาก {} ▸
+{} of {} ▾	{} จาก {} ▾
+Size {} %	ขนาด {} %
+SoC temperature (hottest CPU / GPU zone)	อุณหภูมิ SoC (โซน CPU / GPU ที่ร้อนสุด)
+Mod kit {} checked. The game's Mods & Cheats offers it for the mod.	ตรวจชุดม็อด {} แล้ว ม็อดและสูตรโกง ของเกมเสนอไว้ให้ม็อด
+No release names this build kit, so the app could not check where it comes from. It holds no code and only changes the game's tables, so builds of the game use it, and their card and log say so. Settings › App › Build kits stops using it.	ไม่มีรุ่นที่เผยแพร่ระบุชุดบิลด์นี้ แอปจึงตรวจที่มาไม่ได้ ชุดนี้ไม่มีโค้ดและเปลี่ยนแค่ตารางของเกม บิลด์ของเกมจึงใช้ และการ์ดกับ log บอกไว้ การตั้งค่า › แอป › ชุดบิลด์ หยุดใช้ได้
+Unsigned build kit used. Builds of {} use it.	ใช้ชุดบิลด์ที่ไม่ลงนาม บิลด์ของ {} ใช้มัน
+Unsigned build kit used. Close and open the app to see {}.	ใช้ชุดบิลด์ที่ไม่ลงนาม ปิดแล้วเปิดแอปเพื่อดู {}
+Allow unsigned build kits {}	อนุญาตชุดบิลด์ที่ไม่ลงนาม {}
+{} build kits could not be downloaded. {}	ดาวน์โหลดชุดบิลด์ {} ชุดไม่ได้ {}
+{} of {} build kits on this phone	ชุดบิลด์ {} จาก {} บนโทรศัพท์นี้
+{} of {} build kits on this phone, {}.	ชุดบิลด์ {} จาก {} บนโทรศัพท์นี้ {}
+1 build kit could not be downloaded. {}	ดาวน์โหลดชุดบิลด์ 1 ชุดไม่ได้ {}
+All {} build kits are on this phone ({}).	ชุดบิลด์ทั้ง {} ชุดอยู่บนโทรศัพท์นี้ ({})
+All {} games, {} once	ทั้ง {} เกม ครั้งเดียว {}
+Build kit	ชุดบิลด์
+Built with {}. Version {} is ready, rebuild to use it.	บิลด์ด้วย {} เวอร์ชัน {} พร้อมแล้ว บิลด์ใหม่เพื่อใช้
+Check now	ตรวจตอนนี้
+Downloading {}	กำลังดาวน์โหลด {}
+GitHub could not be reached, so nothing more was downloaded. Check the connection, then try again. {}	เข้า GitHub ไม่ได้ จึงไม่ดาวน์โหลดเพิ่ม ตรวจการเชื่อมต่อแล้วลองใหม่ {}
+None of these {} build kits is on this phone yet.	ยังไม่มีชุดบิลด์ {} ชุดนี้บนโทรศัพท์
+Remove unsigned kits	ลบชุดที่ไม่ลงนาม
+Stop using kit files that are not checked	หยุดใช้ไฟล์ชุดที่ไม่ได้ตรวจ
+Stopped. {} The one that was downloading was not kept.	หยุดแล้ว {} อันที่กำลังดาวน์โหลดไม่ได้เก็บไว้
+Stopping.	กำลังหยุด
+The unsigned kits stay on this phone, unused. Games that built with one need a signed kit: rebuild them. A game only an unsigned kit adds is not supported from the next start of the app.	ชุดที่ไม่ลงนามยังอยู่บนโทรศัพท์โดยไม่ใช้ เกมที่บิลด์ด้วยชุดนั้นต้องใช้ชุดที่ลงนาม: บิลด์ใหม่ เกมที่มีแค่ชุดไม่ลงนามเพิ่มเข้ามาจะไม่รองรับตั้งแต่เริ่มแอปครั้งถัดไป
+There is no Wi-Fi, and Use mobile data is off, so the build kits wait for Wi-Fi. {}	ไม่มี Wi-Fi และ ใช้เน็ตมือถือ ปิดอยู่ ชุดบิลด์จึงรอ Wi-Fi {}
+This GPU driver draws broken on this phone: the picture and the app's own screens can be striped or blink. {} or another driver works.	ไดรเวอร์ GPU นี้วาดผิดพลาดบนโทรศัพท์นี้: ภาพและหน้าจอของแอปเองอาจเป็นเส้นหรือกะพริบ {} หรือไดรเวอร์อื่นใช้ได้
+{} games are in the build queue.	{} เกมอยู่ในคิวบิลด์
+{} is in the build queue, {}.	{} อยู่ในคิวบิลด์ {}
+{} is ready to play.	{} พร้อมเล่น
+{} needs a signed kit	{} ต้องใช้ชุดที่ลงนาม
+{} supported games match “{}”.	เกมที่รองรับ {} เกมตรงกับ “{}”
+{} waits in the build queue.	{} รออยู่ในคิวบิลด์
+{}, for later	{}, ไว้ภายหลัง
+1 game is in the build queue.	1 เกมอยู่ในคิวบิลด์
+1 supported game matches “{}”.	เกมที่รองรับ 1 เกมตรงกับ “{}”
+A fix for {} is ready	การแก้สำหรับ {} พร้อมแล้ว
+A fix is ready	การแก้พร้อมแล้ว
+An app update changed how {} is built. Update makes only what changed and keeps the rest of your build.{}\nYour game files and saves stay as they are.	อัปเดตแอปเปลี่ยนวิธีบิลด์ {} อัปเดต จะสร้างเฉพาะสิ่งที่เปลี่ยนและเก็บบิลด์ที่เหลือ{}\nไฟล์เกมและเซฟของคุณยังเหมือนเดิม
+Another game is building now, so {} builds after it, {} in the build queue.	กำลังบิลด์เกมอื่นอยู่ {} จึงบิลด์ต่อจากมัน {} ในคิวบิลด์
+Another game is building now, so {} builds after it.	กำลังบิลด์เกมอื่นอยู่ {} จึงบิลด์ต่อจากมัน
+Build {} games?	บิลด์ {} เกมไหม
+Build 1 game?	บิลด์ 1 เกมไหม
+Build kit {} changes how {} is built. {} Your game files and saves stay as they are.	ชุดบิลด์ {} เปลี่ยนวิธีบิลด์ {} {} ไฟล์เกมและเซฟของคุณยังเหมือนเดิม
+Checking your built games: {} of {}	กำลังตรวจเกมที่บิลด์แล้ว: {} จาก {}
+Every game is built and up to date with this app version.{}	ทุกเกมบิลด์แล้วและเป็นปัจจุบันกับแอปเวอร์ชันนี้{}
+Import pack is working on {}. Wait for it to finish, then build.	นำเข้าแพ็ก กำลังทำงานกับ {} รอให้เสร็จก่อน แล้วบิลด์
+importing the game	กำลังนำเข้าเกม
+in progress	กำลังดำเนินการ
+installing the dual-screen companion	กำลังติดตั้งจอคู่หูแบบสองจอ
+It was built with an unsigned build kit, and Allow unsigned build kits is off. Rebuild it with its signed kit, or turn unsigned kits on again in Settings › App › Build kits. Nothing was deleted.	บิลด์ด้วยชุดบิลด์ที่ไม่ลงนาม และ อนุญาตชุดบิลด์ที่ไม่ลงนาม ปิดอยู่ บิลด์ใหม่ด้วยชุดที่ลงนาม หรือเปิดชุดที่ไม่ลงนามอีกครั้งใน การตั้งค่า › แอป › ชุดบิลด์ ไม่มีอะไรถูกลบ
+Looking in {} folder…	กำลังดูในโฟลเดอร์ {}…
+Looking in {} folders…	กำลังดูในโฟลเดอร์ {}…
+making the game	กำลังสร้างเกม
+No game's name has “{}”.	ไม่มีชื่อเกมที่มี “{}”
+The build stopped.{}	บิลด์หยุด{}
+Working.{}	กำลังทำงาน{}
+{} is already in the list	{} อยู่ในรายการแล้ว
+Add the folders with your {}	เพิ่มโฟลเดอร์ที่มี{}
+{} ({}) is deleted. The game keeps playing from its built copy, with its saves. To add a later game update you will need this file again.	ลบ {} ({}) แล้ว เกมยังเล่นจากสำเนาที่บิลด์ไว้ พร้อมเซฟ ถ้าจะเพิ่มอัปเดตเกมภายหลังต้องใช้ไฟล์นี้อีก
+Builds start from {}	บิลด์เริ่มจาก {}
+Could not delete {}	ลบ {} ไม่ได้
+Could not place the keys in {}	ใส่คีย์ใน {} ไม่ได้
+Deleted {}, {} freed	ลบ {} แล้ว ได้พื้นที่ {}
+developer readout on (long press to turn off)	เปิดตัวอ่านค่านักพัฒนา (กดค้างเพื่อปิด)
+Developer second-screen readout: off	ตัวอ่านค่าจอที่สองของนักพัฒนา: ปิด
+Developer second-screen readout: on	ตัวอ่านค่าจอที่สองของนักพัฒนา: เปิด
+Folder	โฟลเดอร์
+not added yet	ยังไม่ได้เพิ่ม
+Original {}	ต้นฉบับ {}
+Overnight sets an alarm for {}:00 so the builds start on time. Allow Alarms & reminders for the app. Without it the app waits in the background, and Android may stop that wait before the night.	ข้ามคืน ตั้งปลุก {}:00 เพื่อให้บิลด์เริ่มตรงเวลา อนุญาต การปลุกและการช่วยเตือน ให้แอป ถ้าไม่มี แอปจะรอในเบื้องหลัง และ Android อาจหยุดการรอก่อนถึงกลางคืน
+the importer is not in this build	ตัวนำเข้าไม่อยู่ในบิลด์นี้
+Host IPv4 address (optional :port)	ที่อยู่ IPv4 ของโฮสต์ (:พอร์ต ไม่บังคับ)
+Join PC host	เข้าร่วมโฮสต์ PC
+Join PC host - same Wi-Fi	เข้าร่วมโฮสต์ PC - Wi-Fi เดียวกัน
+Saved for next time, including when Link Play is off. Applies at the game's next start. In the game: PC > Link Play > Local connection > Visit.	บันทึกไว้ครั้งหน้า รวมถึงเมื่อ Link Play ปิด มีผลเมื่อเกมเริ่มครั้งถัดไป ในเกม: PC > Link Play > การเชื่อมต่อภายใน > เยี่ยมชม
+{}: checking its mods…	{}: กำลังตรวจม็อด…
+After the game starts, open {} and make a room. Players see it in 3decker-NX as soon as the game runs.	หลังเกมเริ่ม เปิด {} แล้วสร้างห้อง ผู้เล่นจะเห็นใน 3decker-NX ทันทีที่เกมทำงาน
+After the game starts, open {} and pick {}'s session.	หลังเกมเริ่ม เปิด {} แล้วเลือกเซสชันของ {}
+After the game starts, open its local play.{} The room stays open while the game runs. If this screen turns off, everyone leaves the room.	หลังเกมเริ่ม เปิดการเล่นภายในของเกม{} ห้องเปิดอยู่ขณะเกมทำงาน ถ้าจอนี้ดับ ทุกคนจะออกจากห้อง
+Couldn't reach the room. {}	เข้าห้องไม่ได้ {}
+Everyone in a room needs the same mods and cheats. Turn on the same ones as the host, or turn them off on both devices.	ทุกคนในห้องต้องใช้ม็อดและสูตรโกงเดียวกัน เปิดให้เหมือนโฮสต์ หรือปิดทั้งสองเครื่อง
+Everyone in a room needs the same version of the game. Import the same update on both devices, then build again.	ทุกคนในห้องต้องใช้เกมเวอร์ชันเดียวกัน นำเข้าอัปเดตเดียวกันบนทั้งสองเครื่อง แล้วบิลด์ใหม่
+Open {}'s Play together to join this room.	เปิด เล่นด้วยกัน ของ {} เพื่อเข้าห้องนี้
+Pick {}'s session. Your name in the {} is {}.	เลือกเซสชันของ {} ชื่อของคุณใน{}คือ {}
+Play this game with others on the same Wi-Fi. Start it with Play and use the game's own local play, or host or join a room here. Every device plays its own copy with its own save.	เล่นเกมนี้กับคนอื่นบน Wi-Fi เดียวกัน เริ่มด้วย เล่น แล้วใช้การเล่นภายในของเกมเอง หรือโฮสต์หรือเข้าร่วมห้องที่นี่ ทุกเครื่องเล่นสำเนาของตัวเองพร้อมเซฟของตัวเอง
+Some Wi-Fi networks keep devices apart, often guest and public ones. A phone's hotspot works: one player turns it on and everyone else connects to it.	เครือข่าย Wi-Fi บางแห่งแยกเครื่องออกจากกัน มักเป็นเครือข่ายแขกและสาธารณะ ฮอตสปอตของโทรศัพท์ใช้ได้: ผู้เล่นคนหนึ่งเปิด แล้วคนอื่นต่อเข้าไป
+When someone hosts {} on this Wi-Fi, their room shows up here.	เมื่อมีคนโฮสต์ {} บน Wi-Fi นี้ ห้องจะแสดงที่นี่
+Yours is {}. Everyone in a room needs the same version of the game. Import the same update on both devices, then build again.	ของคุณคือ {} ทุกคนในห้องต้องใช้เกมเวอร์ชันเดียวกัน นำเข้าอัปเดตเดียวกันบนทั้งสองเครื่อง แล้วบิลด์ใหม่
+Building now, started {}	กำลังบิลด์ เริ่มเมื่อ {}
+Ran out of space while {}	พื้นที่หมดขณะ{}
+Running now, started {}	กำลังทำงาน เริ่มเมื่อ {}
+Stopped responding while {}	หยุดตอบสนองขณะ{}
+Lossless.dll at {} could not be copied: {}	คัดลอก Lossless.dll ที่ {} ไม่ได้: {}
+Lossless.dll from {}	Lossless.dll จาก {}
+Not in this build (built with -PnxLsfg=false).	ไม่มีในบิลด์นี้ (บิลด์ด้วย -PnxLsfg=false)
+{} needs its own pack (its own code and shaders). Prepare it on a computer with scripts/pack_android.py --program 1 and put it in the app's packs/{}, or switch the edition back on the game's page.	{} ต้องใช้แพ็กของตัวเอง (โค้ดและเชเดอร์ของตัวเอง) เตรียมบนคอมพิวเตอร์ด้วย scripts/pack_android.py --program 1 แล้วใส่ใน packs/{} ของแอป หรือสลับฉบับกลับในหน้าเกม
