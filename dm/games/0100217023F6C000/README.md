@@ -1,5 +1,9 @@
 # Well Dweller (`0100217023F6C000`)
 
+> **3decker-NX:** not yet tested in 3decker-NX (sin probar). The runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+>
+> - It draws with OpenGL: the phone's own OpenGL driver runs it whatever Vulkan driver is chosen, and it has no save states yet.
+
 Version 1.0.0, SDK **22.2.0** (`nnSdk-22_2_0`, `NintendoSDK_NVN-22_2_0`, `NintendoSDK_OpenGL-22_2_0`). A **GameMaker Studio 2** game: the RomFS holds the runner's data file (`game.win`, 229 MB, `FORM`/`GEN8`), its entitlements, three `audiogroup*.dat` banks, `options.ini` with `[LLVM-Switch] SDKDir=…`, and its pictures.
 
 It renders with **OpenGL**, not NVN: `main` imports exactly nine EGL entry points (`eglChooseConfig`, `eglCreateContext`, `eglCreateWindowSurface`, `eglDestroySurface`, `eglGetDisplay`, `eglGetProcAddress`, `eglInitialize`, `eglMakeCurrent`, `eglSwapBuffers`) and every GL function through `eglGetProcAddress`. The context is `OpenGL 3.2`. Modules `main`, `subsdk1` (`NintendoSDK_movie`) and `sdk`; `subsdk0` (NVIDIA's GL driver) is never loaded.

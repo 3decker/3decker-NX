@@ -46,6 +46,14 @@ class Import(unittest.TestCase):
         self.assertIn('guest_vulkan\tab12', g)   # pack_android.guest_vulkan_main takes one value
         self.assertTrue(t.empty('# rows\n\n')); self.assertFalse(t.empty('# rows\nx\t1\n'))
 
+    def test_a_game_that_draws_with_opengl(self):
+        r = dict(ROW, engine='GameMaker, OpenGL ES'); note = 'A game has no NVN shaders'
+        g = t.game_tsv(r, GAME + 'graphics\tgl\nshader_note\tA game shaders\n', 'abcdef12').splitlines()
+        self.assertEqual([l for l in g if l.startswith('shader_note')], [f'shader_note\t{note} (its GLSL shaders go through the GL layer)'])
+        self.assertFalse([l for l in g if l.startswith('graphics')]); self.assertNotIn('No shader tables', '\n'.join(g))
+        self.assertIn('OpenGL driver runs it', t.note(r, GAME, 'abcdef12')); self.assertNotIn('no shader tables', t.note(r, GAME, 'abcdef12'))
+        self.assertFalse(t.opengl(dict(ROW, engine='own, NVN and OpenGL ES'))); self.assertFalse(t.opengl(ROW))   # it has NVN shaders too
+
     def test_a_table_gets_a_row_once(self):
         s = 'x\n| Game | Title ID |\n|---|---|\n| [A](a) | `1` |\n\n| other |\n'
         out = t.table_row(s, '2', '| [B](b) | `2` |', '| Game | Title ID')

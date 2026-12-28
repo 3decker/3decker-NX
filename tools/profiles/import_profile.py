@@ -41,7 +41,8 @@ SOURCES = {'kits': ('davdxpx/peanuts-kits', 'GPL-3.0-only', 'kits', 'dev'), 'nxn
 OWN = {'kits': 'Peanuts Native', 'peanuts': 'Peanuts Native', 'peanuts-dm': 'Peanuts Native', 'polar': 'Polar', 'switchu': 'SwitchUNative'}   # where its authors run a source's profiles on Android
 TABLES = {'shader_map.tsv', 'shader_map.tsv.conflicts.tsv', 'shader_facts.tsv', 'shader_facts_manual.tsv', 'shader_pairs.tsv', 'shader_pairs_optional.tsv', 'pso_pairs.tsv',
           'pso_pairs_optional.tsv', 'pso_manifest.tsv', 'shader_files.tsv', 'shader_optional.tsv', 'bf_want.tsv', 'dual_want.tsv', 'geo_mesh.tsv', 'smoke.tsv', 'patches.tsv'}
-LEFT = {'kit.toml', 'NOTES.tsv', 'tests.toml', 'runtime.toml', 'shader_seen.tsv', 'readiness.tsv'}   # the kit's own packaging; nxnative's shader_seen.tsv is a Mac library's selection
+LEFT = {'kit.toml', 'NOTES.tsv', 'tests.toml', 'runtime.toml', 'shader_seen.tsv', 'readiness.tsv', 'gl_capture.tsv'}   # the kit's own packaging; nxnative's shader_seen.tsv and gl_capture.tsv are a Mac library's selections
+GL_TABLES = ('bf_want.tsv', 'pso_manifest.tsv', 'shader_facts.tsv', 'shader_map.tsv', 'shader_map.tsv.conflicts.tsv', 'shader_pairs.tsv')   # Balatro's, header alone
 NEEDS = re.compile(r'^(env|data_bundles|romfs_packs|pacing)\t|^status\twip', re.M)   # android.tsv rows this app would have to act on
 UNTESTED = 'not yet tested in 3decker-NX (sin probar)'
 
@@ -50,6 +51,9 @@ def origin(r):   # (repository, licence, folder of the profiles, branch or commi
     name, _, pull = r['source'].partition('#')
     repo, licence, root, branch = SOURCES[name.partition('@')[0]]
     return repo, licence, root, branch, pull
+
+
+def opengl(r): return 'OpenGL' in r['engine'] and 'NVN' not in r['engine']   # the engine column says how a game draws where it is not NVN alone: 'GameMaker, OpenGL ES'; 'CyberConnect2, NVN and OpenGL ES'
 
 
 def kind(r): return r['source'].partition('#')[0].partition('@')[0]
@@ -108,7 +112,7 @@ def game_tsv(r, text, commit):
     repo, licence = origin(r)[:2]
     lines, unity = text.rstrip('\n').split('\n'), 'Unity' in r['engine']
     head = [f"# 3DECKER-NX: profile of {repo} {commit} ({r['authors']}, {licence}). Not run in this app yet."]
-    if kind(r) == 'nxnative': head[0] += " No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables)."
+    if kind(r) == 'nxnative' and not opengl(r): head[0] += " No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables)."
     alias = (unity or 'Next Level Games' in r['engine']) and kind(r) == 'nxnative' and int(value(text, 'sys_resource') or '0', 16) and value(text, 'mem_alias') == '0x118000000' and value(text, 'mem_reserve') == '0x140000000'
     out = []
     for l in lines:
@@ -119,9 +123,12 @@ def game_tsv(r, text, commit):
         if c[0] == 'fps_target' and rule and kind(r) == 'nxnative':
             while out and out[-1].startswith('#') and re.search(r'fps|frame[ -]rate|limit|interval|targetFrameRate|vSync', out[-1], re.I): out.pop()
             l = f"# 3DECKER-NX: fps_target left out: nxnative's rule for {rule} is not in this app"
+        if c[0] == 'graphics': l = '# 3DECKER-NX: graphics left out: this app reads it from main'
+        if c[0] == 'shader_note' and opengl(r): continue
         if alias and c[0] == 'mem_reserve': out.append("# 3DECKER-NX: 1 GiB more than nxnative's: this app's SDK rules leave regions of 1 GB and more aligned to 1 GB, which cost Neon White its last one"); l = 'mem_reserve\t0x180000000'
         if alias and c[0] == 'mem_alias': l = 'mem_alias\t0x158000000'
         out.append(l)
+    if opengl(r): out += ['', "# 3DECKER-NX: this row lets a pack have no NVN shaders (pack_android.py no_nvn_shaders)", f"shader_note\t{value(text, 'name')} has no NVN shaders (its GLSL shaders go through the GL layer)"]
     at = next((i for i, l in enumerate(out) if not l.startswith('#')), 0)
     return '\n'.join(out[:at] + head + out[at:]) + '\n'
 
@@ -140,7 +147,8 @@ def note(r, text, commit):
         out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. **It has never run on Android, in any app:** the runs below are its author's, on a Mac: {r['ran']}."]
     out.append('>')
     out.append(f"> - Only {'the base game' if v == 'v0' else 'the update'} {shown}{'' if shown == v else f' (`{v}`)'} is accepted{', with no update' if v == 'v0' and r['switch'] == '1' else ''}.")
-    if kind(r) == 'nxnative': out.append("> - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.")
+    if 'OpenGL' in r['engine']: out.append("> - It draws with OpenGL ES: the phone's own OpenGL driver runs it whatever Vulkan driver is chosen, and it has no save states yet.")
+    if kind(r) == 'nxnative' and not opengl(r): out.append("> - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.")
     if '# 3DECKER-NX: fps_target left out' in text: out.append("> - `fps_target` is left out: nxnative's rule for it is not in this app, so the game keeps its own frame rate.")
     if '# 3DECKER-NX: 1 GiB more' in text: out.append('> - The alias region is 5.375 GiB here instead of 4.375 (`game.tsv` says why). It is address space, not memory.')
     if r['en']: out.append(f"> - {r['en']}")
@@ -205,6 +213,9 @@ def files(clone, rev, r):
     if 'README.md' not in new: new['README.md'] = f"# {value(new['game.tsv'], 'name')} (`{r['id']}`)\n\nThe profile came with no notes of its own.\n"
     if value(new['game.tsv'], 'guest_vulkan'):   # the game brings its own SPIR-V: the kit's shader tables are headers alone, and Prepare splits nothing
         for n in [n for n in new if n.startswith(('shader_', 'pso_')) and empty(new[n])]: del new[n]
+    if opengl(r):   # no NVN shaders: headers alone, which the packer and the phone take with the shader_note row. All of them: the library build opens each (dmsh_build.py)
+        for n in [n for n in new if n.startswith(('shader_', 'pso_', 'bf_', 'dual_')) and (empty(new[n]) or n == 'shader_map.tsv.conflicts.tsv')]: del new[n]
+        for n in GL_TABLES: new.setdefault(n, (REPO / 'dm/games/0100CD801CE5E000' / n).read_text(encoding='utf-8').replace('Balatro', value(new['game.tsv'], 'name')))
     tsv = new['game.tsv'] = game_tsv(r, new['game.tsv'], commit)
     words = sources.code_words(side) | {k for s, k in sources.NO_USE if s == side}
     keys = {l.split('\t')[0] for l in tsv.splitlines() if l and l[0] not in '# \t'}
@@ -268,7 +279,7 @@ def lists(which):
             edit('android/app/gradle.properties', lambda t: add_games(t, i))
             notes = REPO / f'peanuts/kits/games/{i}.tsv'
             if not notes.exists(): notes.write_bytes(f"# kit notes\tformat 1\nversion\t1.0.0\t{r['date']}\t0.2.2.1\nnew\tBuilds version {shown}.\n".encode())
-            edit('dm/games/README.md', lambda t: table_row(t, i, f"| [{name}]({i}/README.md) | `{i}` | {shown} | {r['sdk']} | {r['engine']}; profile from {repo.split('/')[1]}, untested here | NVN |", '| Game | Title ID'))
+            edit('dm/games/README.md', lambda t: table_row(t, i, f"| [{name}]({i}/README.md) | `{i}` | {shown} | {r['sdk']} | {r['engine']}; profile from {repo.split('/')[1]}, untested here | {'OpenGL ES' if opengl(r) else 'NVN'} |", '| Game | Title ID'))
         else:
             edit('s2/android/app/gradle.properties', lambda t: add_games(t, i))
             edit('s2/dm/games/README.md', lambda t: table_row(t, i, f"| [{name}]({i}/README.md) | `{i}` | {shown} (Switch 2; from {repo.split('/')[1]}, untested here) | {r['sdk']} (Ounce) | {r['engine']} | NVN2 |", '| Game | Title ID'))

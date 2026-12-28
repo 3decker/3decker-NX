@@ -875,6 +875,26 @@ One row per profile; the notes are each profile's `README.md`.
 | [Neon Abyss](0100BAB01113A000/README.md) | `0100BAB01113A000` | 1.0.7 | 10.4.1 | Unity 2018.4.31f1 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
 | [Neon Abyss 2](010052002641E000/README.md) | `010052002641E000` | 1.0.2 | 21.4.7 | Unity 6000.0.73f1 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
 | [コットンリブート ハイテンション！](010050001F7E4000/README.md) | `010050001F7E4000` | 1.0.6 | 19.3.9 | Custom 2D engine, GLSLC, NintendoSDK_movie; profile from nxnative, untested here | NVN |
+| [Undertale](010080B00AD66000/README.md) | `010080B00AD66000` | 1.11 | 4.5.0 | GameMaker, OpenGL ES; profile from peanuts-kits, untested here | OpenGL ES |
+| [Katana ZERO](010029600D56A000/README.md) | `010029600D56A000` | 1.0.5 | 5.4.0 | GameMaker, OpenGL ES, NintendoSDK_movie; profile from nxnative, untested here | OpenGL ES |
+| [LIMBO](01009C8009026000/README.md) | `01009C8009026000` | 1.0.3 | 14.3.1 | Playdead's own engine, OpenGL ES, Wwise; profile from nxnative, untested here | OpenGL ES |
+| [Chicory: A Colorful Tale](0100DEC01622A000/README.md) | `0100DEC01622A000` | 1.0.4 | 13.3.0 | GameMaker, OpenGL ES, NintendoSDK_movie; profile from nxnative, untested here | OpenGL ES |
+| [Downwell](010093D00C726000/README.md) | `010093D00C726000` | 1.0.2 | 5.4.0 | GameMaker, OpenGL ES, NintendoSDK_movie; profile from nxnative, untested here | OpenGL ES |
+| [Hyper Light Drifter - Special Edition](01003B200B372000/README.md) | `01003B200B372000` | 1.3.1 | 4.5.0 | GameMaker, OpenGL ES, NintendoSDK_movie; profile from nxnative, untested here | OpenGL ES |
+| [Risk of Rain Returns](0100D1801A0F4000/README.md) | `0100D1801A0F4000` | 1.0.5 | 15.3.2 | GameMaker, OpenGL ES, NintendoSDK_movie; profile from nxnative, untested here | OpenGL ES |
+| [TetherGeist](0100B05026436000/README.md) | `0100B05026436000` | 1.0.8 | 20.5.19 | GameMaker, OpenGL ES, NintendoSDK_movie; profile from nxnative, untested here | OpenGL ES |
+| [The Cosmic Wheel Sisterhood](010013401ABDC000/README.md) | `010013401ABDC000` | 1.1.1 | 15.3.2 | GameMaker, OpenGL ES, NintendoSDK_movie; profile from nxnative, untested here | OpenGL ES |
+| [The Case of the Golden Idol](0100D1C01B5B6000/README.md) | `0100D1C01B5B6000` | 1.0.4 | 14.3.1 | Godot 3.5, OpenGL ES; profile from nxnative, untested here | OpenGL ES |
+| [Layton's Mystery Journey: Katrielle and the Millionaires' Conspiracy – Deluxe Edition](0100FB700D224000/README.md) | `0100FB700D224000` | 1.0.1 | 7.3.2 | LEVEL-5's engine, OpenGL ES, CRIWARE, NintendoSDK_movie; profile from nxnative, untested here | OpenGL ES |
+| [Layton's Mystery Journey: Katrielle and the Millionaires' Conspiracy DX+](0100FDB00AA80000/README.md) | `0100FDB00AA80000` | 1.1.0 | 5.4.0 | LEVEL-5's engine, OpenGL ES, CRIWARE, NintendoSDK_movie; profile from nx2android, untested here | OpenGL ES |
+| [FM24 Touch](01008B101B87A000/README.md) | `01008B101B87A000` | 1.0.1 | 16 | Sports Interactive's engine, OpenGL ES; profile from nx2android, untested here | OpenGL ES |
+| [The Journey Down Trilogy](01008EF00C900000/README.md) | `01008EF00C900000` | 1.0.0 | 5.3.0 | own engine, OpenGL launcher and NVN chapters, NintendoSDK_movie; profile from nxnative, untested here | NVN |
+| [NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO](01003F800CF5C000/README.md) | `01003F800CF5C000` | 1.1.0 | 8.2.1 | CyberConnect2's engine, NVN and OpenGL ES, NintendoSDK_movie; profile from nxnative, untested here | NVN |
+| [Darkest Dungeon](01008F1008DA6000/README.md) | `01008F1008DA6000` | 1.3.0 | 22.2.5 | Red Hook's engine, desktop OpenGL, FMOD, NintendoSDK_movie; profile from nxnative, untested here | OpenGL ES |
+| [The Smurfs Mission Vileaf](010040A01407E000/README.md) | `010040A01407E000` | 1.0.19.1 | 10.4.1 | Osome's engine, desktop OpenGL; profile from peanuts-kits, untested here | OpenGL ES |
+| [Windswept](0100B3202490A000/README.md) | `0100B3202490A000` | 1.0.2 | 18.3.2 | GameMaker, OpenGL ES, NintendoSDK_movie; profile from peanuts-native, untested here | OpenGL ES |
+| [Mecha Ritz: Steel Rondo](0100584014660000/README.md) | `0100584014660000` | 1.0.0 | 13.3.0 | SDL2, desktop OpenGL; profile from nxnative, untested here | OpenGL ES |
+| [Sophstar](01000EF0185BE000/README.md) | `01000EF0185BE000` | 1.0.1 | 14.3.0 | GameMaker, OpenGL ES, NintendoSDK_movie; profile from nxnative, untested here | OpenGL ES |
 
 ## Keys
 

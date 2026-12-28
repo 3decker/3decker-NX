@@ -25,6 +25,9 @@ uint64_t nvn_tex_level_offset(const nvn_texdesc *d, unsigned level);
 int nvn_tex_level_of(const nvn_texdesc *p, const nvn_texdesc *c, uint64_t off, unsigned *k);
 // Where level k starts in a texture of c's shape 2^k times larger (c's levels and k more): a candidate for nvn_tex_level_of lies that many bytes before c's storage. 0: none
 uint64_t nvn_tex_parent_off(const nvn_texdesc *c, unsigned k);
+// 3DECKER-NX: 1 when c's levels are the first levels of p, which starts at the same address and has more: the same format, sizes, offsets and block layout level by level. The same
+// kinds of texture as nvn_tex_level_of. Idea: nxnative's tex_mip_prefix (seedds, MIT)
+int nvn_tex_prefix_of(const nvn_texdesc *p, const nvn_texdesc *c);
 uint32_t nvn_tex_level_gobs(const nvn_texdesc *d, unsigned level);   // GOB columns level `level` is laid out with (its width in GOBs; padded to whole 64 KB tiles in a sparse texture's tiled levels)
 int nvn_fmt_bpb(int format, int *bw, int *bh);   // Bytes per block (0 = unknown format), block width and height
 // Block height / block depth actually used by level `level` (log2 of the GOB count): the per-level block height shrinks with that level's row count (block rows), and deswizzling uses it level by level

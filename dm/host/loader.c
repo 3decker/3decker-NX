@@ -255,6 +255,7 @@ static void *force_lookup(const char *name) {
     return NULL;
 }
 // Generic host: the list serves several games, so entries a game does not reference are only noted; with DM_FORCE_STRICT=1 it still fails loudly (for checking a mistyped list)
+void *dm_forced_symbol(const char *name) { return force_lookup(name); }   // 3DECKER-NX: hle_ro.c LookupSymbol
 static void force_check(void) {
     unsigned unused = 0; int strict = getenv("DM_FORCE_STRICT") != NULL;
     for (unsigned i = 0; i < g_nforce; i++)

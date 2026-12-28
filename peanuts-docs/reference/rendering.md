@@ -1785,6 +1785,17 @@ Digimon Story Cyber Sleuth: Complete Edition (Media.Vision's MVGL engine, SDK 6.
 - **Check:** Odin 2 (Adreno 740), Turnip 27.0.0-R2 and the system driver: title, menus and a training fight show the 3D frame under the UI over many frames, at 30 fps (SurfaceFlinger); a docked → handheld → docked switch mid-fight shares the recreated texture each time (1600x900, 1120x630, 1600x900).
 - **Found on:** [NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS](../../dm/games/01005A20190A6000/README.md) (1.70: `main+0x972cc4` and `main+0x973824`). <!-- PEANUTS -->
 
+### Games that draw with OpenGL on Android
+
+<!-- 3DECKER-NX -->
+- **Current:** written on 2026-12-28 and not run on a phone yet. The same design (a pbuffer and AHardwareBuffers) runs FM24 Touch, Layton's Mystery Journey DX+ and Webbed in nx2android.
+- **Who:** a game that imports `eglCreateWindowSurface`, or no `nvnBootstrapLoader` (`gl_game`, `vka_glwin.inc`). Every other game gets the same functions as before, those with an OpenGL UI under NVN included.
+- **How:** the phone's own OpenGL ES driver draws into a pbuffer. `eglSwapBuffers` copies it, turned upright, into one of three textures over AHardwareBuffers, and `nvn_glwin_show` (`hle_nvn.c`) copies that into a window texture and presents it. Aspect, filters, overlay, frame limit, frame generation and screenshots are the NVN presenter's. The chosen Vulkan driver (Turnip) only presents, and it must import AHardwareBuffers: `[RED] [gl]` says when it does not, and the picture is black.
+- **Changed for OpenGL ES:** desktop GLSL and what only NVIDIA's compiler takes (`vka_glsl_fix.h`, `vka_gl150.h`), desktop upload formats, BC textures where the driver has none (`vka_glbc.h`), ALPHA and LUMINANCE storage, underscored imports. Multisampling of the window is dropped, and a window that converts to sRGB is not supported.
+- **Log:** `[gl] the game's window`, then `[RED] [gl] shader N does not compile` for the first six shaders the driver refuses.
+- **Profile:** `shader_note` says "no NVN shaders", and the shader tables are headers alone, all six (the library build opens each).
+- **Save states:** refused (`vka_gl_used`): the textures live in the driver.
+
 ### Which GL functions a game calls
 
 - **Symptom:** a jump to address 0 right after `glGetFloatv(0xb12)` (`lr=main+0x2d58c4`).

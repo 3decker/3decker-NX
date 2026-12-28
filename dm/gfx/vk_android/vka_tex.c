@@ -2764,23 +2764,27 @@ static void vka_tex_prune_locked(void) {
 // texture over level 1 of its 7168x7168 shadow map and samples the map: made an image of its own, the far shadows never reached the map (a tree's shadow half drawn).
 // The parent is looked for where its level k would put it (nvn_tex_parent_off, k 1-4), among the live images of that storage address. Only a parent made first, of one layer and
 // one sample, not sparse, soft, zero-shared, video or a child itself; it is not evicted while it has children and neither is remade (img_storage_upgrade). Caller holds g_tmu
+// 3DECKER-NX: k 0, a shorter texture at the very start of a longer one's storage, in a pool the CPU does not reach (NARUTO STORM 4 uploads each colour map into a two-level texture
+// and samples a one-level one over it, which had an image of its own with nothing in it: black characters; nxnative's rendering notes). Only for a game that shares textures with
+// OpenGL (V.gl_ahb), as no other game is known to need it
 static vka_img *level_child(const tex_t *t, const vka_fmt *f) {
     if (!t->mem || t->d.target != NVN_TEXTURE_TARGET_2D) return NULL;
     uint32_t cn = t->d.levels ? t->d.levels : 1;
-    for (unsigned k = 1; k <= 4; k++) {
-        uint64_t off = nvn_tex_parent_off(&t->d, k);
-        if (!off || off > (uintptr_t)t->mem) continue;
+    int prefix = V.gl_ahb && f->kind < 3 && (pool_flags(t->pool) & NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS);
+    for (unsigned k = prefix ? 0 : 1; k <= 4; k++) {
+        uint64_t off = k ? nvn_tex_parent_off(&t->d, k) : 0;
+        if ((k && !off) || off > (uintptr_t)t->mem) continue;
         const uint8_t *pm = t->mem - off; int lk; unsigned kk = 0;
         for (vka_img *p = live_first(pm, &lk); p; p = live_next(p, pm, &lk)) {
             if (p->par || p->base || p->rs || p->soft || p->m.z || p->is_video || p->pdead || img_pool_dead(p) || p->f.vk != f->vk || p->layers != 1 || p->samples != 1 ||
-                k + cn > p->levels || !nvn_tex_level_of(&p->d, &t->d, off, &kk) || kk != k) continue;
+                k + cn > p->levels || (k ? !nvn_tex_level_of(&p->d, &t->d, off, &kk) || kk != k : p->pool != t->pool || !nvn_tex_prefix_of(&p->d, &t->d))) continue;
             vka_img *c = calloc(1, sizeof *c);
             if (!c) return NULL;
             c->serial = t->serial; c->mem = t->mem; c->d = t->d; c->L = t->L;
             c->img = p->img; c->f = p->f; c->usage = p->usage; c->aspect = p->aspect; c->cflags = p->cflags; c->nvf = p->nvf; memcpy(c->vf, p->vf, sizeof c->vf); c->fl = p->fl;
             c->w = p->w; c->h = p->h; c->depth = p->depth; c->layers = p->layers; c->levels = p->levels; c->samples = p->samples;
             c->refs = 1; c->inited = 1; c->gpu_owned = p->gpu_owned; c->mode = p->mode; c->pool = p->pool; c->pgen = p->pgen; c->pfin = p->pfin;
-            c->par = p; c->lvk = k; p->refs++; p->nkids++;
+            c->par = p; c->lvk = k; p->refs++; p->nkids++; if (!k) c->levels = cn;   // (its views stop at its own last level)
             static _Atomic int n; if (atomic_fetch_add(&n, 1) < 16)
                 VLOG("texture serial %llu %ux%u format %#x (%u levels) over level %u of serial %llu's storage (%ux%u, %u levels): that level of its image, not an image of its own",
                      (unsigned long long)t->serial, t->d.width, t->d.height, t->d.format, cn, k, (unsigned long long)p->serial, p->w, p->h, p->levels);

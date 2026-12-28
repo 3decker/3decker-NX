@@ -318,3 +318,23 @@ id	switch	source	authors	sdk	engine	date	reports	ran	en	es	pt	tested
 010052002641E000	1	nxnative	seedds	21.4.7	Unity 6000.0.73f1 IL2CPP, FMOD, NintendoSDK_movie	2026-12-27		what this page says below				
 040062C02722A000	2	nxnative	seedds	20.5.21 (Ounce)	Unreal Engine 5.6.1, FMOD 2.03.09, Bink 2, NintendoSDK_movie	2026-12-27		what this page says below				
 010050001F7E4000	1	nxnative@BalkrishanSingh	BalkrishanSingh	19.3.9	Custom 2D engine, GLSLC, NintendoSDK_movie	2026-12-27		what this page says below				
+010080B00AD66000	1	kits#105	Filip722	4.5.0	GameMaker, OpenGL ES	2026-12-28	633	AYN Thor (Snapdragon 8 Gen 2): about 11 minutes from a new game, 30 fps, with the phone's own OpenGL driver				
+010029600D56A000	1	nxnative	seedds	5.4.0	GameMaker, OpenGL ES, NintendoSDK_movie	2026-12-28	1457	what this page says below				
+01009C8009026000	1	nxnative	seedds	14.3.1	Playdead's own engine, OpenGL ES, Wwise	2026-12-28	1463	what this page says below				
+0100DEC01622A000	1	nxnative	seedds	13.3.0	GameMaker, OpenGL ES, NintendoSDK_movie	2026-12-28		what this page says below				
+010093D00C726000	1	nxnative	seedds	5.4.0	GameMaker, OpenGL ES, NintendoSDK_movie	2026-12-28		what this page says below				
+01003B200B372000	1	nxnative	seedds	4.5.0	GameMaker, OpenGL ES, NintendoSDK_movie	2026-12-28		what this page says below				
+0100D1801A0F4000	1	nxnative	seedds	15.3.2	GameMaker, OpenGL ES, NintendoSDK_movie	2026-12-28		what this page says below				
+0100B05026436000	1	nxnative	seedds	20.5.19	GameMaker, OpenGL ES, NintendoSDK_movie	2026-12-28		what this page says below				
+010013401ABDC000	1	nxnative	seedds	15.3.2	GameMaker, OpenGL ES, NintendoSDK_movie	2026-12-28		what this page says below				
+0100D1C01B5B6000	1	nxnative	seedds	14.3.1	Godot 3.5, OpenGL ES	2026-12-28		what this page says below				
+0100FB700D224000	1	nxnative	seedds	7.3.2	LEVEL-5's engine, OpenGL ES, CRIWARE, NintendoSDK_movie	2026-12-28	2623	what this page says below				
+0100FDB00AA80000	1	nx2android	shirai91	5.4.0	LEVEL-5's engine, OpenGL ES, CRIWARE, NintendoSDK_movie	2026-12-28		iQOO 9 (Snapdragon 8 Gen 1): title, menus, dialogue, field and opening movie, 30 fps	The Japanese release.	La edición japonesa.	A edição japonesa.	
+01008B101B87A000	1	nx2android	shirai91	16	Sports Interactive's engine, OpenGL ES	2026-12-28		Lenovo Legion Y700 (Snapdragon 8 Elite): menus, a new career and a match in 3D, 60 fps				
+01008EF00C900000	1	nxnative	seedds	5.3.0	own engine, OpenGL launcher and NVN chapters, NintendoSDK_movie	2026-12-28		what this page says below				
+01003F800CF5C000	1	nxnative	seedds	8.2.1	CyberConnect2's engine, NVN and OpenGL ES, NintendoSDK_movie	2026-12-28	1163	what this page says below				
+01008F1008DA6000	1	nxnative	seedds	22.2.5	Red Hook's engine, desktop OpenGL, FMOD, NintendoSDK_movie	2026-12-28		what this page says below	Its drawing is made for a computer's OpenGL and is converted while it plays: parts of the picture may be missing.	Sus gráficos están hechos para el OpenGL de una computadora y se convierten mientras juegas: puede faltar parte de la imagen.	Seus gráficos são feitos para o OpenGL de um computador e são convertidos durante o jogo: pode faltar parte da imagem.	
+010040A01407E000	1	kits#91	Filip722	10.4.1	Osome's engine, desktop OpenGL	2026-12-28		AYN Thor (Snapdragon 8 Gen 2): 30 minutes from a new game, 60 fps, with the phone's own OpenGL driver				
+0100B3202490A000	1	peanuts-dm@fooskow	fooskow	18.3.2	GameMaker, OpenGL ES, NintendoSDK_movie	2026-12-28		nowhere yet: its author had not run it on a phone				
+0100584014660000	1	nxnative@BalkrishanSingh	BalkrishanSingh	13.3.0	SDL2, desktop OpenGL	2026-12-28		what this page says below				
+01000EF0185BE000	1	nxnative@BalkrishanSingh	BalkrishanSingh	14.3.0	GameMaker, OpenGL ES, NintendoSDK_movie	2026-12-28		what this page says below				
