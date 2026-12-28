@@ -135,7 +135,8 @@ stays where it is.
 
 Turnip and Qualcomm's drivers are for Adreno GPUs only. A Mali or Immortalis GPU can use PanVK, the Mesa driver for Arm
 GPUs, from **PanVK for Mali** or **PanVK faux123** under **Add a driver**. An Xclipse GPU (Samsung Exynos, AMD's RDNA
-design) can use RADV, the Mesa driver for AMD GPUs, as a zip under **From a file** (no source here offers it): on a
+design) with Android 14 or newer can use RADV, the Mesa driver for AMD GPUs, from **RADV for Samsung Xclipse (to test)**
+under **Add a driver**, or as a zip under **From a file**. The app does not pick it by itself. On a
 Galaxy S25 FE (Exynos 2400, Xclipse 940, Android 17)
 a RADV Xclipse build (Mesa 27.0.0-devel, `cc87fdf`) passed the app's readiness check on release 0.1.11 and
 ran Crash Bandicoot N. Sane Trilogy at 60 fps (log median) and The Legend of Zelda: Breath of the Wild 1.6.0 in handheld

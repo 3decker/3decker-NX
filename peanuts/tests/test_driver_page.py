@@ -29,7 +29,38 @@ class Match(unittest.TestCase):
             self.assertRegex(r.stdout, r'^ok \d+')
 
 
+@unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
+class Advice(unittest.TestCase):
+    """3DECKER-NX: DriverAdvice, the driver recommended for the phone's GPU"""
+    def test_jvm(self):
+        with tempfile.TemporaryDirectory(prefix='driveradvice_') as t:
+            javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t, str(UI / 'DriverAdvice.java'),
+                         str(REPO / 'android/app/src/jvmtest/java/dev/peanuts/ui/DriverAdviceJvmTest.java')], check=True)
+            r = javarun.run(['java', '-cp', t, 'dev.peanuts.ui.DriverAdviceJvmTest'], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertRegex(r.stdout, r'^ok \d+')
+
+
 class Wiring(unittest.TestCase):
+    def test_advice_never_picks(self):
+        """3DECKER-NX: the advice is only said: nothing but a tap stores a driver, and a driver the player picked (the phone's own too) ends the First steps' driver row"""
+        nx = MAIN.parent
+        for f in (UI / 'DriverAdvice.java', nx / 'FirstSteps.java'):
+            self.assertNotRegex(f.read_text(encoding='utf-8'), r'GpuDriver\.(select|choice)\(|putString', f.name)
+        self.assertIn('boolean driver = GpuDriver.chosen(a) || driverAdvised(a);', (nx / 'FirstSteps.java').read_text(encoding='utf-8'))
+        self.assertIn('Prefs.of(c).contains("gpu_driver")', (nx / 'GpuDriver.java').read_text(encoding='utf-8'))
+
+    def test_every_advised_source_is_listed(self):
+        """3DECKER-NX: a source the advice opens is in DriverFetch's list, and both lists of a release's files leave out what the app cannot load"""
+        advice = (UI / 'DriverAdvice.java').read_text(encoding='utf-8')
+        fetch = MAIN.with_name('DriverFetch.java').read_text(encoding='utf-8')
+        repos = re.findall(r'(?:PURPLE|STEVEN|KIMCHI|RADV) = "([^"]+)"', advice)
+        self.assertEqual(len(repos), 4)
+        for r in repos:
+            self.assertIn('{"' + r + '", ', fetch)
+        self.assertIn('DriverMatch.loads(n)', fetch)
+        self.assertIn('DriverMatch.loads(n)', (UI / 'DriverActivity.java').read_text(encoding='utf-8'))
+
     def test_hooks(self):
         main = MAIN.read_text(encoding='utf-8')
         hooks = [l for l in main.splitlines() if 'DriverActivity.open(this)' in l]

@@ -73,6 +73,19 @@ public final class DriverMatchJvmTest {
         eq("[mali]", DriverMatch.forFile(faux, List.of(faux), "panvk_faux123 v1.1.8", "", "faux123/panvk-faux123-driver-rp4pro"));
         eq("[mali]", DriverMatch.forFile("Mesa-PanVK-Android-v26.3.1-795ca7ff.adpkg.zip", List.of(), "Mesa PanVK panvk-kbase-v26.3.1", "", "zenithblue-oss/panvk-kbase-android"));
 
+        // 3DECKER-NX: radv-xclipse: Android's zip for Samsung's GPUs only; its Linux and Wayland zips cannot be loaded here and are not listed
+        String radv = "radv-xclipse-27.0.0-devel-1fb017b.zip";
+        TreeSet<String> radvFamilies = DriverMatch.forFile(radv, List.of(radv), "v1.9.5", "", "JimVulkan/radv-xclipse");
+        eq("Samsung Xclipse", DriverMatch.words(radvFamilies));
+        eq("xclipse", DriverMatch.family("ANGLE ((Samsung Xclipse 940) on Vulkan 1.3.304)"));
+        eq(false, DriverMatch.otherGpu(radvFamilies, DriverMatch.family("Samsung Xclipse 940")));
+        eq(true, DriverMatch.otherGpu(radvFamilies, DriverMatch.family("Adreno 740")));
+        eq(true, DriverMatch.otherGpu(set("8xx"), DriverMatch.family("Samsung Xclipse 940")));
+        eq(true, DriverMatch.loads(radv));
+        eq(false, DriverMatch.loads("radv-xclipse-glibc-27.0.0-devel-1fb017b.zip"));
+        eq(false, DriverMatch.loads("radv-xclipse-wayland-27.0.0-devel-1fb017b.zip"));
+        eq(true, DriverMatch.loads("Turnip_v27.0.0-R4-patch.zip"));
+
         // MaliDriver: an Arm GPU by its vendor ID or its name; the start-up notice never sends a Mali phone to System
         java.util.Map<String, String> mali = new java.util.HashMap<>();
         mali.put("gpu.vendor", "0x13b5"); mali.put("gpu.name", "Mali-G615 MC2"); mali.put("driver.custom", "");

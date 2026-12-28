@@ -22,6 +22,14 @@ public final class DriverGpuJvmTest {
         eq("Adreno", DriverGpu.wrong("Adreno", "PowerVR D-Series"));
         eq(null, DriverGpu.wrong("Adreno", "Adreno 830"));
         eq(null, DriverGpu.wrong("Mali", "Immortalis-G925"));
+        // RADV is for Samsung's Xclipse only (its library vulkan.radeon.so; its name when the library says nothing)
+        eq("Samsung Xclipse", DriverGpu.madeFor("RADV Xclipse (Mesa 27.0.0-devel-1fb017b)", "RADV for Samsung Xclipse GPUs", "Mesa", "vulkan.radeon.so"));
+        eq("Samsung Xclipse", DriverGpu.madeFor("RADV", "", "Mesa", "libvulkan_freedreno_radv.so"));
+        eq("Samsung Xclipse", DriverGpu.madeFor("Xclipse Hybrid v1.0.0", "", "", "driver.so"));
+        eq(null, DriverGpu.wrong("Samsung Xclipse", "ANGLE ((Samsung Xclipse 940) on Vulkan 1.3.304)"));
+        eq("Samsung Xclipse", DriverGpu.wrong("Samsung Xclipse", "Adreno 740"));
+        eq("Samsung Xclipse", DriverGpu.wrong("Samsung Xclipse", "PowerVR D-Series"));
+        eq("Mali", DriverGpu.wrong("Mali", "Xclipse 940"));
         // unknown on either side: no warning
         eq(null, DriverGpu.wrong(null, "Mali-G715"));
         eq(null, DriverGpu.wrong("Adreno", null));

@@ -4515,6 +4515,23 @@
    ]
   },
   {
+   "id": "2.0.2-driver-825-840-y-xclipse",
+   "version": "2.0.2",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En teléfonos con Adreno 825 y 840, la app recomienda Turnip v27.0.0-R4-patched en vez del driver del sistema: va mejor en los reportes de jugadores, que todavía son pocos. En Samsung Xclipse (Android 14 o más nuevo) puedes descargar RADV desde Ajustes, Driver de GPU, solo para probar. El driver que ya usas no cambia. Falta probarlo en esos teléfonos.",
+    "pt": "Em celulares com Adreno 825 e 840, o app recomenda o Turnip v27.0.0-R4-patched em vez do driver do sistema: ele vai melhor nos relatos de jogadores, que ainda são poucos. Em Samsung Xclipse (Android 14 ou mais novo) você pode baixar o RADV em Configurações, Driver de GPU, só para testar. O driver que você já usa não muda. Falta testar nesses celulares.",
+    "en": "On phones with an Adreno 825 or 840, the app recommends Turnip v27.0.0-R4-patched instead of the system driver: it does better in players' reports, which are still few. On Samsung Xclipse (Android 14 or newer) you can download RADV from Settings, GPU driver, only to test. The driver you already use does not change. Not tried on those phones yet."
+   },
+   "area": "ajustes"
+  },
+  {
    "id": "2.0.2-cierre-recientes",
    "version": "2.0.2",
    "date": "-",

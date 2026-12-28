@@ -6345,7 +6345,6 @@ Not built	ยังไม่ได้บิลด์
 Turnip (KIMCHI, latest)	Turnip (KIMCHI ล่าสุด)
 A Snapdragon G-series handheld GPU: Turnip builds made for it run more games than its own driver.	GPU เครื่องพกพา Snapdragon G-series: บิลด์ Turnip ที่ทำมาสำหรับมันรันเกมได้มากกว่าไดรเวอร์ของมันเอง
 If games misbehave: the system driver.	ถ้าเกมมีปัญหา: ไดรเวอร์ระบบ
-Worth trying if a game fails: Turnip v27.0.0-R4-patched or Turnip Gen8 V41 patched, both by StevenMXZ. This app has not tested them yet.	น่าลองถ้าเกมล้มเหลว: Turnip v27.0.0-R4-patched หรือ Turnip Gen8 V41 patched ทั้งคู่โดย StevenMXZ แอปนี้ยังไม่ได้ทดสอบ
 Current Turnip versions support the Adreno 735, but some builds work much better than others. In the few reports we have, KIMCHI v26.0.0 R8 gave the best results.	Turnip เวอร์ชันปัจจุบันรองรับ Adreno 735 แต่บางบิลด์ทำงานดีกว่าบิลด์อื่นมาก จากรายงานไม่กี่ฉบับที่มี KIMCHI v26.0.0 R8 ให้ผลดีสุด
 Second choice, per game: Turnip Gen8 (StevenMXZ) or Mr. Purple T31.	ทางเลือกที่สอง แยกตามเกม: Turnip Gen8 (StevenMXZ) หรือ Mr. Purple T31
 Turnip GMEM build	บิลด์ Turnip GMEM
@@ -6363,8 +6362,6 @@ The Legacy APK brings Turnip 27.0 and lighter memory settings.	APK Legacy มี
 Mali and Immortalis GPUs: start with the phone's own driver, and keep the phone's system updates current. Switch 2 games need an Adreno GPU.	GPU Mali และ Immortalis: เริ่มด้วยไดรเวอร์ของโทรศัพท์เอง และอัปเดตระบบโทรศัพท์ให้เป็นปัจจุบัน เกม Switch 2 ต้องใช้ GPU Adreno
 If a game does not start or looks wrong: a PanVK driver (faux123's, in the downloads). Players sent reports of games that work with one on Mali-G68, G710, G720 and G925; other games still fail. If it goes worse, go back to the system driver.	ถ้าเกมไม่เริ่มหรือดูผิด: ไดรเวอร์ PanVK (ของ faux123 อยู่ในการดาวน์โหลด) ผู้เล่นส่งรายงานเกมที่ใช้ได้กับมันบน Mali-G68, G710, G720 และ G925 เกมอื่นยังล้มเหลว ถ้าแย่ลง กลับไปใช้ไดรเวอร์ระบบ
 No player has told us yet that a custom driver helps this GPU. You can try a PanVK driver, and go back to the system driver if it goes worse.	ยังไม่มีผู้เล่นบอกว่าไดรเวอร์กำหนดเองช่วย GPU นี้ ลองไดรเวอร์ PanVK ได้ และกลับไปใช้ไดรเวอร์ระบบถ้าแย่ลง
-Samsung Xclipse has only experimental community drivers (radv-xclipse); the phone's own driver is the safe choice.	Samsung Xclipse มีแค่ไดรเวอร์ชุมชนแบบทดลอง (radv-xclipse) ไดรเวอร์ของโทรศัพท์เองคือตัวเลือกที่ปลอดภัย
-This app has no APK made for Xclipse yet.	แอปนี้ยังไม่มี APK ที่ทำมาสำหรับ Xclipse
 High confidence	มั่นใจสูง
 Medium confidence	มั่นใจปานกลาง
 Low confidence	มั่นใจต่ำ
@@ -6592,3 +6589,9 @@ Start-up fix	แก้ตอนเริ่ม
 The game can close or stay on its loading screen at the start without this. Untested. Restart the game to apply.	ถ้าไม่มีอันนี้ เกมอาจปิดหรือค้างที่หน้าจอโหลดตอนเริ่ม ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
 Music fix	แก้เพลง
 For music that plays only in part, with gaps. Untested. Restart the game to apply.	สำหรับเพลงที่เล่นแค่บางส่วน มีช่วงขาด ยังไม่ได้ทดสอบ รีสตาร์ตเกมเพื่อให้มีผล
+In our players' reports from Adreno {} phones, this driver did better than the phone's own. There are still few reports: if your driver runs your games well, keep it.	จากรายงานของผู้เล่นที่ใช้ Adreno {} ไดรเวอร์นี้ให้ผลดีกว่าไดรเวอร์ของโทรศัพท์เอง รายงานยังมีน้อย: ถ้าไดรเวอร์ของคุณรันเกมได้ดี เก็บไว้
+Samsung Xclipse: start with the phone's own driver. In our players' reports more games worked with RADV, a community driver, but it can also freeze the game, and this app has not tested it.	Samsung Xclipse: เริ่มด้วยไดรเวอร์ของโทรศัพท์เอง จากรายงานของผู้เล่น มีเกมที่ใช้ได้กับ RADV ซึ่งเป็นไดรเวอร์ชุมชนมากกว่า แต่ก็อาจทำให้เกมค้างได้ และแอปนี้ยังไม่ได้ทดสอบ
+To test, if a game fails: RADV for Samsung Xclipse, by JimVulkan. If it goes worse, go back to the system driver.	สำหรับทดลอง ถ้าเกมล้มเหลว: RADV สำหรับ Samsung Xclipse โดย JimVulkan ถ้าแย่ลง ให้กลับไปใช้ไดรเวอร์ระบบ
+RADV for Samsung Xclipse needs Android 14 or newer.	RADV สำหรับ Samsung Xclipse ต้องใช้ Android 14 ขึ้นไป
+RADV, the open Mesa driver for AMD GPUs, for Samsung Xclipse with Android 14 or newer. To test: this app has not tried it.	RADV ไดรเวอร์ Mesa แบบเปิดสำหรับ GPU AMD ใช้กับ Samsung Xclipse ที่มี Android 14 ขึ้นไป สำหรับทดลอง: แอปนี้ยังไม่ได้ลอง
+RADV for Samsung Xclipse (to test)	RADV สำหรับ Samsung Xclipse (สำหรับทดลอง)

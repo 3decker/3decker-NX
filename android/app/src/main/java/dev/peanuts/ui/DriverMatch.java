@@ -9,13 +9,13 @@ import java.util.regex.Pattern;
 /**
  * Which GPU a driver download is made for, as far as its names say it: the file's name first ("turnip_a8xx.zip", "Turnip_Gen8_V39.zip",
  * "..._8gen2.zip"), else the release's name, else a "for a7xx" in its notes, else the repository's name ("GameHub-8Elite-Drivers"). A file without a
- * family of its own beside files that name one is the general build. PanVK packages are labelled for Mali and Immortalis.
+ * family of its own beside files that name one is the general build. PanVK packages are labelled for Mali and Immortalis, RADV ones for Samsung Xclipse.
  * No Android classes, so it runs on the JVM.
  */
 public final class DriverMatch {
     private DriverMatch() {}
 
-    public static final String MALI = "mali";
+    public static final String MALI = "mali", XCLIPSE = "xclipse";   // 3DECKER-NX: XCLIPSE, Samsung's GPUs (RADV)
     private static final Pattern ARM_GPU = Pattern.compile("(?i)\\b(?:mali|immortalis)\\b");
     private static final Pattern FAMILY = Pattern.compile("(?i)(?<![0-9a-z])(?:adreno[ _-]?)?a?([678])xx(?![0-9a-z])");   // a8xx, 7XX, Adreno 8xx
     // a model needs its "A" or "Adreno": a bare 840 is as often Qualcomm's driver version
@@ -51,6 +51,7 @@ public final class DriverMatch {
     /** One file's families: its own name, else (when no file of the release names one) the release's name, its notes, the repository's name */
     static TreeSet<String> forFile(String file, List<String> releaseFiles, String release, String notes, String repo) {
         if (file.toLowerCase(Locale.ROOT).contains("panvk")) return new TreeSet<>(List.of(MALI));   // mali-panvk-..., panvk_faux123_..., Mesa-PanVK-...
+        if (file.toLowerCase(Locale.ROOT).contains("xclipse")) return new TreeSet<>(List.of(XCLIPSE));   // 3DECKER-NX: radv-xclipse-27.0.0-...
         TreeSet<String> own = families(file.replaceAll("(?i)\\.zip$", ""));
         if (!own.isEmpty()) return own;
         if ("Balemuni/Balemunis-Aurora".equals(repo)) return new TreeSet<>(List.of("6xx", "7xx", "8xx"));
@@ -61,10 +62,14 @@ public final class DriverMatch {
         return r;
     }
 
+    /** 3DECKER-NX: whether the app can load a release's file: radv-xclipse also publishes one for Linux (glibc) and one for another app's Wayland mode beside Android's */
+    public static boolean loads(String file) { return !file.toLowerCase(Locale.ROOT).matches("radv-xclipse-(?:glibc|wayland)-.*"); }
+
     /** This phone's GPU family, or null if unknown */
     public static String family(String gpuName) {
         if (gpuName == null) return null;
         if (ARM_GPU.matcher(gpuName).find()) return MALI;
+        if (gpuName.toLowerCase(Locale.ROOT).contains("xclipse")) return XCLIPSE;   // 3DECKER-NX
         Matcher m = Pattern.compile("(?i)adreno\\D*([678])\\d\\d").matcher(gpuName);
         return m.find() ? m.group(1) + "xx" : null;
     }
@@ -74,6 +79,7 @@ public final class DriverMatch {
         List<String> l = new java.util.ArrayList<>(families);
         if (l.isEmpty()) return "";
         if (families.contains(MALI)) return "Mali and Immortalis";
+        if (families.contains(XCLIPSE)) return "Samsung Xclipse";   // 3DECKER-NX
         if (l.size() == 1) return "Adreno " + l.get(0);
         return "Adreno " + String.join(", ", l.subList(0, l.size() - 1)) + " and " + l.get(l.size() - 1);
     }

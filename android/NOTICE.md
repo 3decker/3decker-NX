@@ -153,13 +153,19 @@ L. A. F. Fernandes, "A Physiologically-based Model for Simulation of Color Visio
 `Lossless.dll` belongs to Lossless Scaling (proprietary, sold separately). It is never in this repository or in an APK: the user supplies their own copy, which the
 launcher finds on the phone or lets the user pick, and copies into the app's private files.
 
-Custom GPU drivers are never in this repository or in an APK either. The launcher's **Download…** (`DriverFetch.java`) fetches a driver zip only when the user
-taps it, from the public GitHub release pages of [MrPurple666/purple-turnip](https://github.com/MrPurple666/purple-turnip),
+Custom GPU driver binaries are never in this repository. Two kinds of APK carry some, all of them builds of Mesa's Turnip: one with the Switch 2 module (the standard APK) has that module's three zips
+(`assets/s2/thor/`: [s2/android/NOTICE.md](../s2/android/NOTICE.md)), and 3decker-NX Legacy has Turnip 27.0.0-R2 (`assets/gpu_drivers/`, described below). Every other driver is a download: the
+launcher's **Download…** (`DriverFetch.java`) fetches a driver zip only when the user taps it, from the public GitHub release pages of [MrPurple666/purple-turnip](https://github.com/MrPurple666/purple-turnip),
 [K11MCH1/AdrenoToolsDrivers](https://github.com/K11MCH1/AdrenoToolsDrivers), [whitebelyash/freedreno_turnip-CI](https://github.com/whitebelyash/freedreno_turnip-CI),
-[Weab-chan/freedreno_turnip-CI](https://github.com/Weab-chan/freedreno_turnip-CI), [crueter/GameHub-8Elite-Drivers](https://github.com/crueter/GameHub-8Elite-Drivers)
-[StevenMXZ/Adreno-Tools-Drivers](https://github.com/StevenMXZ/Adreno-Tools-Drivers), [Alliance-Sky/turnip-peanuts-native](https://github.com/Alliance-Sky/turnip-peanuts-native)
-and [seph1709/turnip-a6xx-ubwc](https://github.com/seph1709/turnip-a6xx-ubwc);
-thanks to their authors. Each download keeps its own licence: Mesa's Turnip driver is MIT-licensed, Qualcomm's Adreno driver binaries are proprietary.
+[Weab-chan/freedreno_turnip-CI](https://github.com/Weab-chan/freedreno_turnip-CI), [crueter/GameHub-8Elite-Drivers](https://github.com/crueter/GameHub-8Elite-Drivers),
+[StevenMXZ/Adreno-Tools-Drivers](https://github.com/StevenMXZ/Adreno-Tools-Drivers), [Alliance-Sky/turnip-peanuts-native](https://github.com/Alliance-Sky/turnip-peanuts-native),
+[seph1709/turnip-a6xx-ubwc](https://github.com/seph1709/turnip-a6xx-ubwc), [Balemuni/Balemunis-Aurora](https://github.com/Balemuni/Balemunis-Aurora),
+[JimVulkan/mali-panvk](https://github.com/JimVulkan/mali-panvk), [JimVulkan/radv-xclipse](https://github.com/JimVulkan/radv-xclipse),
+[faux123/panvk-faux123-driver-rp4pro](https://github.com/faux123/panvk-faux123-driver-rp4pro) and, in the Mali APK, also
+[zenithblue-oss/panvk-kbase-android](https://github.com/zenithblue-oss/panvk-kbase-android), [GunaCharanTeja/panvk-kbase-android](https://github.com/GunaCharanTeja/panvk-kbase-android),
+[FristOneRR/FristOneRR-Panvk-Driver](https://github.com/FristOneRR/FristOneRR-Panvk-Driver) and [faux123/panvk-faux123-driver-rg556](https://github.com/faux123/panvk-faux123-driver-rg556);
+thanks to their authors. Each download keeps its own licence: Mesa's drivers (Turnip, PanVK, RADV) are mostly MIT-licensed, and a build can carry patches under
+another licence (its repository says which); Qualcomm's Adreno driver binaries are proprietary.
 
 **The optional Mario Kart World camera and 2D layer aspect (`dm/host/android/mkw_wide.c`, with the five gates in `dm/games/0400C3F00006E000/patches.py`) is GPL-3.0-or-later.**
 The sites (the camera aspect stores, DrawInfo's projection getter calls and the rows read of 1.8.0) and the idea of widening a view's aspect where it is stored and keeping the 2D layer in the middle 16:9 come from adriadam10's [mkw-recomp](https://github.com/adriadam10/mkw-recomp) (MIT; `recomp/patches-mkw-180.txt`, `runtime/core/boot/patches.c`). The Android file re-expresses them as host callbacks on rewriter gates (the original instruction of a site is a branch in two cases, so the gates sit on the instruction before it), keeps the game's frame 16:9 and adds the vertical field-of-view correction for pictures narrower than 16:9. It lives under `dm/host/android/` so the Mac and iPhone builds do not include it.
@@ -182,7 +188,7 @@ from Recompia revision `75dae2f2ccdada74e6b8ba12ea7de30560a84221`, whose file ca
 The Android adaptation keeps the game's original aspect field and corrects its completed projection. The GPL implementation lives under
 `dm/host/android/` so the Mac and iPhone host builds do not include it; the MIT files retain their own license.
 
-3decker-NX Legacy carries a Turnip build (Turnip 27.0.0-R2, `assets/gpu_drivers/`, from [StevenMXZ/Adreno-Tools-Drivers](https://github.com/StevenMXZ/Adreno-Tools-Drivers), release v39, `Turnip_v27.0.0-R2.zip`, SHA-256 `8d30be022582d0c03b1918c019540491d00439e14e9e5e1359fe0bb19004f781`), Mesa's Vulkan driver for Adreno GPUs: Mesa is under the MIT license (Copyright the Mesa authors; the text is in the APK's `assets/licenses/mesa-turnip-MIT.txt`). It is installed as a selectable GPU driver; the app runs on the system's driver unless the player picks it. The idea is Cherry Native Legacy's.
+3decker-NX Legacy carries a Turnip build (Turnip 27.0.0-R2, `assets/gpu_drivers/`, from [StevenMXZ/Adreno-Tools-Drivers](https://github.com/StevenMXZ/Adreno-Tools-Drivers), release v39, `Turnip_v27.0.0-R2.zip`, SHA-256 `8d30be022582d0c03b1918c019540491d00439e14e9e5e1359fe0bb19004f781`), Mesa's Vulkan driver for Adreno GPUs, commit [2648b2059f](https://gitlab.freedesktop.org/mesa/mesa/-/commit/2648b2059f): Mesa is under the MIT license (Copyright the Mesa authors; the text is in the APK's `assets/licenses/mesa-turnip-MIT.txt`). It is StevenMXZ's build, not plain Mesa: that repository, which holds its build script and patches, is under the GPL-3.0, and the release does not name the exact patches in the zip. It is installed as a selectable GPU driver; the app runs on the system's driver unless the player picks it. The idea is Cherry Native Legacy's.
 
 The PC prepare tool ([`tools/pc-prep`](../tools/pc-prep/README.md)) carries Ryujinx build files and three GLSL helper files in `tools/pc-prep/ryujinx-extra/` (MIT License, Copyright (c) Ryujinx Team and Contributors; `ryujinx-extra/LICENSE.txt`), which the APK's tools need to build the shader translator on Windows. It runs the APK's own Asterwake (GPL-3.0) and Peanuts tools unchanged.
 

@@ -6375,3 +6375,9 @@ The game can close or stay on its loading screen at the start without this. Unte
 Music fix	Arreglo de música
 For music that plays only in part, with gaps. Untested. Restart the game to apply.	Para la música que suena solo en parte, con cortes. Sin probar. Reinicia el juego para aplicarlo.
 1 game	1 juego
+RADV, the open Mesa driver for AMD GPUs, for Samsung Xclipse with Android 14 or newer. To test: this app has not tried it.	RADV, el driver libre de Mesa para GPU AMD, para Samsung Xclipse con Android 14 o más nuevo. Para probar: esta app no lo ha probado.
+RADV for Samsung Xclipse (to test)	RADV para Samsung Xclipse (para probar)
+In our players' reports from Adreno {} phones, this driver did better than the phone's own. There are still few reports: if your driver runs your games well, keep it.	En los reportes de jugadores con Adreno {}, este driver dio mejor resultado que el del teléfono. Todavía hay pocos reportes: si con el tuyo tus juegos van bien, déjalo.
+Samsung Xclipse: start with the phone's own driver. In our players' reports more games worked with RADV, a community driver, but it can also freeze the game, and this app has not tested it.	Samsung Xclipse: empieza con el driver del propio teléfono. En los reportes de jugadores, más juegos funcionaron con RADV, un driver de la comunidad, pero también puede congelar el juego, y esta app no lo ha probado.
+To test, if a game fails: RADV for Samsung Xclipse, by JimVulkan. If it goes worse, go back to the system driver.	Para probar, si un juego falla: RADV para Samsung Xclipse, de JimVulkan. Si va peor, vuelve al driver del sistema.
+RADV for Samsung Xclipse needs Android 14 or newer.	RADV para Samsung Xclipse necesita Android 14 o más nuevo.

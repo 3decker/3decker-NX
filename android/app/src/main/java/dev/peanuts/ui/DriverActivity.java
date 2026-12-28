@@ -76,6 +76,7 @@ public final class DriverActivity extends Activity {
         ABOUT.put("seph1709/turnip-a6xx-ubwc", "Turnip for Adreno 6xx only that keeps images compressed (UBWC): about 10 to 15% faster on those GPUs.");
         ABOUT.put("Balemuni/Balemunis-Aurora", "Turnip builds for Adreno, including an edition tuned for Snapdragon 8 Gen 2.");
         ABOUT.put("JimVulkan/mali-panvk", "Mesa PanVK builds for supported Mali and Immortalis GPUs with Arm's kbase kernel driver.");
+        ABOUT.put("JimVulkan/radv-xclipse", "RADV, the open Mesa driver for AMD GPUs, for Samsung Xclipse with Android 14 or newer. To test: this app has not tried it.");   // 3DECKER-NX
         ABOUT.put("faux123/panvk-faux123-driver-rp4pro", "PanVK builds for Mali-G57, G77, G610 and G710; from v1.1.4 games also draw right on the Immortalis-G925 (older builds leave stray marks there). From v1.1.5 with placed memory maps on G57 and G77.");
     }
 
@@ -351,7 +352,7 @@ public final class DriverActivity extends Activity {
         PUi.add(content, PUi.section(this, "Add a driver"), PUi.SECTION_GAP);
         String family = DriverMatch.family(gpu);
         if (gpu != null) PUi.add(content, PUi.small(this, "This phone's GPU is " + gpu + ". "
-                + (family == null ? "Check each release's supported GPUs."
+                + (family == null || family.equals(DriverMatch.XCLIPSE) ? "Check each release's supported GPUs."
                 : family.equals(DriverMatch.MALI) ? MaliDriver.hint("mali".equals(dev.nxnative.android.BuildConfig.NX_FLAVOR))
                 : "Look for drivers made for Adreno " + family + ".")), 8);
         LinearLayout sources = PUi.add(content, PUi.listCard(this), 8);
@@ -771,7 +772,7 @@ public final class DriverActivity extends Activity {
             for (int j = 0; as != null && j < as.length(); j++) {
                 JSONObject a = as.getJSONObject(j);
                 String n = a.optString("name", ""), url = a.optString("browser_download_url", "");
-                if (n.toLowerCase(Locale.ROOT).endsWith(".zip") && url.startsWith("https://")) {
+                if (n.toLowerCase(Locale.ROOT).endsWith(".zip") && url.startsWith("https://") && DriverMatch.loads(n)) {
                     Asset z = new Asset(n, url, a.optLong("size", 0));
                     String dg = a.optString("digest", "");
                     if (dg.matches("sha256:[0-9a-fA-F]{64}")) z.sha256 = dg.substring(7).toLowerCase(Locale.ROOT);

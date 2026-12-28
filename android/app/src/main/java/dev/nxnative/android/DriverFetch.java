@@ -29,7 +29,7 @@ import javax.net.ssl.HttpsURLConnection;
 
 /**
  * Driver download (GpuDriver's "Install…" → "Download…"): lists the .zip assets of the public GitHub releases of the repositories below and, only when the user taps
- * one, downloads it into the cache, installs it through GpuDriver.install and picks it. Nothing is fetched in the background or without a tap; no driver is bundled.
+ * one, downloads it into the cache, installs it through GpuDriver.install and picks it. Nothing is fetched in the background or without a tap (the drivers an APK carries: BundledDrivers, the s2 module).
  * The repositories' own licences apply to what they publish (android/NOTICE.md).
  */
 public final class DriverFetch {
@@ -64,6 +64,7 @@ public final class DriverFetch {
         {"seph1709/turnip-a6xx-ubwc", "seph1709 Turnip for Adreno 6xx"},   // 3DECKER-NX: UBWC kept on (Adreno 6xx only)
         {"Balemuni/Balemunis-Aurora", "Balemuni Turnip"},   // PEANUTS: Android driver releases
         {"JimVulkan/mali-panvk", "PanVK for Mali"},   // PEANUTS: Android driver releases
+        {"JimVulkan/radv-xclipse", "RADV for Samsung Xclipse (to test)"},   // 3DECKER-NX: Mesa's RADV, MIT, sources in the repository; Android 14 and newer
         {"faux123/panvk-faux123-driver-rp4pro", "PanVK faux123"},   // PEANUTS: PanVK with placed memory maps (#262)
     });
 
@@ -120,7 +121,7 @@ public final class DriverFetch {
             for (int j = 0; j < as.length(); j++) {
                 JSONObject a = as.getJSONObject(j);
                 String n = a.optString("name", ""), url = a.optString("browser_download_url", "");
-                if (n.toLowerCase(Locale.ROOT).endsWith(".zip") && url.startsWith("https://")) {
+                if (n.toLowerCase(Locale.ROOT).endsWith(".zip") && url.startsWith("https://") && dev.peanuts.ui.DriverMatch.loads(n)) {
                     Asset z = new Asset(repo, tag, n, url, a.optLong("size", 0));
                     String dg = a.optString("digest", "");
                     if (dg.matches("sha256:[0-9a-fA-F]{64}")) z.sha256 = dg.substring(7).toLowerCase(Locale.ROOT);
