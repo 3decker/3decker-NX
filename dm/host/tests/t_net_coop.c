@@ -58,6 +58,7 @@ int main(int argc, char **argv) {
         CHECK(n == NULL, "unset/off/0/empty/invalid yields no node");
         CHECK(h_sk_Socket(2, 2, 17) == -1 && t_skerr == SK_ENETDOWN_OFF, "C++ socket stays offline (ENETDOWN 50, as before)");   // PEANUTS: SK_ENETDOWN_OFF without a node
         CHECK(h_nsk_Socket(2, 2, 17) == -1 && t_skerr == SK_ENETDOWN_OFF, "C socket stays offline (ENETDOWN 50, as before)");   // PEANUTS: SK_ENETDOWN_OFF without a node
+        CHECK(plain_h_ldn_Init() == (DM_GAME_LDN_DEVICE_DISABLED ? COOP_LDN_DEVICE_DISABLED : RES_FAIL) && plain_h_ldn_State() == 0, "no node: Initialize fails, with the wireless-off result for a profile that asks");   // 3DECKER-NX
         CHECK(plain_h_ldn_WlCtl(0) == RES_FAIL, "no node: SetWirelessControllerRestriction fails, as the other nn::ldn calls");
         uint8_t ni[0x480] = {0}, up[64] = {0}, nd[0x40] = {0};   // the SDK's other forms: never its own code, which reads the service object nobody made
         CHECK(plain_h_ldn_NetInfoUpd(ni, up, 8) == RES_FAIL && plain_h_ldn_Connect4(ni, ni, ni, 0) == RES_FAIL && plain_h_ldn_ConnectP5(ni, ni, ni, ni, 0) == RES_FAIL &&
