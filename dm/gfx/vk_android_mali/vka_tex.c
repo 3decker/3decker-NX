@@ -46,6 +46,8 @@
 #include "vka_upparts.h"   // the parallel deswizzle of large uploads (dm/host/tests/t_android_upparts.c)
 #include "vka_presentpin.h"   // PEANUTS(upstream-candidate): the present's pin only on a serial miss (dm/host/tests/t_android_presentpin.c)
 #include "vka_sampfilter.h"   // PEANUTS
+#include "vka_sampboost.h"   // 3DECKER-NX
+void vka_mem_describe(uint64_t addr, char *out, size_t n);   // (vka_mem.c, diagnostics)
 #include "vka_tbuf.h"   // PEANUTS: which GPU writes keep a texel buffer from being read through the CPU's copy
 #include "vka_texcontent.h"   // PEANUTS: which first-sampled textures take their content from their storage, NVN2 and NVN1 (dm/host/tests/t_android_texcontent.c)
 #include "vka_texfollow.h"   // the follow rule: CPU-written textures for every game, kept off GPU-written storage (dm/host/tests/t_android_texfollow.c)
@@ -5104,13 +5106,24 @@ static VkSamplerAddressMode wrap(int w) {
     default: return VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
     }
 }
+// 3DECKER-NX: DM_VK_ANISO, DM_VK_LOD_BIAS (vka_sampboost.h), read once: samplers are made once and kept
+static vksb samp_boost(void) {
+    static vksb b; static atomic_int read;   // (two threads at once read the same values)
+    if (!atomic_load_explicit(&read, memory_order_acquire)) {
+        b = vksb_of(VKA_ENVF("DM_VK_ANISO", 0), VKA_ENVF("DM_VK_LOD_BIAS", 0));
+        if (b.aniso > 0 || b.bias < 0) VLOG("finer textures: anisotropic filtering at least %.0fx (the device's most is %.0fx), mip bias %.2f", b.aniso, V.props.limits.maxSamplerAnisotropy, b.bias);
+        atomic_store_explicit(&read, 1, memory_order_release);
+    }
+    return b;
+}
 static VkSampler sampler_of(const samp_par *p) {
     for (int i = 0; i < g_nsamp; i++) if (!memcmp(&g_samp[i].p, p, sizeof *p)) return g_samp[i].s;
     // PEANUTS: direct descriptors use these sampler objects too, even when no bindless sampler table was allocated.
     if ((uint32_t)g_nsamp >= V.props.limits.maxSamplerAllocationCount) { VRED_ONCE("guest sampler cache reached the device sampler limit (%u)", V.props.limits.maxSamplerAllocationCount); return VK_NULL_HANDLE; }
     int mip = p->minf >= NVN_MIN_FILTER_NEAREST_MIPMAP_NEAREST;
-    float aniso = p->aniso > 1 ? (p->aniso < V.props.limits.maxSamplerAnisotropy ? p->aniso : V.props.limits.maxSamplerAnisotropy) : 1;
-    float bias = p->lod_bias, bl = V.props.limits.maxSamplerLodBias; if (bias > bl) bias = bl; if (bias < -bl) bias = -bl;
+    samp_par fine = vksb_apply(p, samp_boost());   // 3DECKER-NX (the cache is keyed by the game's own)
+    float aniso = fine.aniso > 1 ? (fine.aniso < V.props.limits.maxSamplerAnisotropy ? fine.aniso : V.props.limits.maxSamplerAnisotropy) : 1;
+    float bias = fine.lod_bias, bl = V.props.limits.maxSamplerLodBias; if (bias > bl) bias = bl; if (bias < -bl) bias = -bl;
     int white = p->border[0] > 0.5f && p->border[3] > 0.5f, opaque = p->border[3] > 0.5f;
     VkSamplerCreateInfo ci = {VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO,
         .magFilter = p->magf == NVN_MAG_FILTER_LINEAR ? VK_FILTER_LINEAR : VK_FILTER_NEAREST,

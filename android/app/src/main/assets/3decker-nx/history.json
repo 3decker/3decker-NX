@@ -3881,6 +3881,40 @@
    }
   },
   {
+   "id": "1.9.3-texturas-lejanas",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Texturas lejanas, un ajuste nuevo y apagado por defecto: el suelo, los caminos y las paredes se ven nítidos a más distancia en los juegos de Switch 1 y Switch 2. Se aplica al volver a abrir el juego.",
+    "pt": "Texturas distantes, um ajuste novo e desligado por padrão: o chão, os caminhos e as paredes ficam nítidos a uma distância maior nos jogos de Switch 1 e Switch 2. Vale ao abrir o jogo de novo.",
+    "en": "Distant textures, a new setting that is off by default: the ground, roads and walls stay sharp further away in Switch 1 and Switch 2 games. It applies when the game is opened again."
+   },
+   "area": "ajustes"
+  },
+  {
+   "id": "1.9.3-retoques-imagen",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Retoques de imagen, nuevos y apagados por defecto: más nitidez, colores más vivos o más suaves, zonas oscuras más claras, ayuda para tres tipos de daltonismo, bordes en escalera suavizados y cielos sin franjas. Se cambian mientras juegas, para todos los juegos de Switch 1 o para uno solo; en Switch 2, juego por juego.",
+    "pt": "Retoques de imagem, novos e desligados por padrão: mais nitidez, cores mais vivas ou mais suaves, áreas escuras mais claras, ajuda para três tipos de daltonismo, bordas serrilhadas suavizadas e céus sem faixas. Mudam enquanto você joga, para todos os jogos de Switch 1 ou para um só; no Switch 2, jogo por jogo.",
+    "en": "Picture touch-ups, new and off by default: more sharpness, livelier or softer colors, brighter dark areas, help for three kinds of color blindness, smoothed jagged edges and skies without stripes. They change while you play, for every Switch 1 game or for a single one; on Switch 2, game by game."
+   },
+   "area": "ajustes"
+  },
+  {
    "id": "1.9.3-respuestas-del-equipo",
    "version": "1.9.3",
    "date": "-",

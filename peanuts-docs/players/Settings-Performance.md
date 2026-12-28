@@ -50,6 +50,20 @@ Not every game shows every row. A row appears only when the game's profile has t
 - **What to expect:** it takes the place of the Upscaler's scaling to the screen, and costs one full-screen pass. Settings > Graphics > Picture sets it for every game, the game's page sets it for one game, and the in-game panel's Display tab changes it from the next frame and keeps it for that game.
 - **Default:** Off.
 
+### Picture touch-ups
+<!-- 3DECKER-NX: PictureFx -->
+- **What it does:** changes the finished picture: **Sharpness**, **Colors**, **Dark areas**, **Help for color blindness** (three kinds), **Smooth jagged edges** and **Smooth color bands**.
+- **When to toggle:** a soft picture, dull colors on your screen, scenes too dark to see, colors you cannot tell apart, stair steps on edges, or stripes in skies and fog.
+- **What to expect:** it changes from the next frame and works with every upscaler and with frame generation. Each one costs a little of the graphics chip. Screenshots keep the game's own picture. A few games that draw with their own Vulkan engine do not take it. New, still being tried.
+- **Default:** everything off.
+
+### Distant textures
+<!-- 3DECKER-NX: PictureFx -->
+- **What it does:** keeps the ground, roads and walls sharp further away, where games blur them to save work.
+- **When to toggle:** when the ground looks blurred a few steps ahead. Start with 4x; on a phone that already struggles leave it as the game has it. New, still being tried.
+- **What to expect:** from the next start. The last choice also makes textures crisper, and they may shimmer while you move.
+- **Default:** As the game has them.
+
 ### Display
 - **What it does:** how the picture sits on the screen: **Fit (keep aspect)** or **Stretch to screen**. The in-game panel adds a size slider and a position; see [The in-game panel](Side-Panel-In-Game.md).
 - **When to toggle:** Stretch if you prefer to fill the screen over the right shape.

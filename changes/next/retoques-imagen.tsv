@@ -1,0 +1,9 @@
+games	-
+area	ajustes
+kind	gráficos
+status	en prueba
+tier	todas
+es	Retoques de imagen, nuevos y apagados por defecto: más nitidez, colores más vivos o más suaves, zonas oscuras más claras, ayuda para tres tipos de daltonismo, bordes en escalera suavizados y cielos sin franjas. Se cambian mientras juegas, para todos los juegos de Switch 1 o para uno solo; en Switch 2, juego por juego.
+pt	Retoques de imagem, novos e desligados por padrão: mais nitidez, cores mais vivas ou mais suaves, áreas escuras mais claras, ajuda para três tipos de daltonismo, bordas serrilhadas suavizadas e céus sem faixas. Mudam enquanto você joga, para todos os jogos de Switch 1 ou para um só; no Switch 2, jogo por jogo.
+en	Picture touch-ups, new and off by default: more sharpness, livelier or softer colors, brighter dark areas, help for three kinds of color blindness, smoothed jagged edges and skies without stripes. They change while you play, for every Switch 1 game or for a single one; on Switch 2, game by game.
+source	own pass; sharpening after FidelityFX CAS (MIT), color blindness after Machado et al. 2009; not run on a phone yet
