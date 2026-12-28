@@ -4554,25 +4554,6 @@
    }
   },
   {
-   "id": "2.0.0-outlast-2-geometria",
-   "version": "2.0.0",
-   "date": "-",
-   "games": [
-    "0100DE70085E8000"
-   ],
-   "kind": "gráficos",
-   "status": "en prueba",
-   "tier": [
-    "todas"
-   ],
-   "text": {
-    "es": "Casi todos los gráficos de un tipo (los que generan formas, como partículas) se descartaban al preparar. Ahora se convierten: hay que preparar el juego de nuevo. Falta probarlo con el juego.",
-    "pt": "Quase todos os gráficos de um tipo (os que geram formas, como partículas) eram descartados ao preparar. Agora são convertidos: é preciso preparar o jogo de novo. Falta testar com o jogo.",
-    "en": "Nearly all graphics of one kind (the ones that generate shapes, such as particles) were dropped while preparing. They are now converted: the game has to be prepared again. Not tested with the game yet."
-   },
-   "area": "app"
-  },
-  {
    "id": "2.0.0-nomanssky-inicio",
    "version": "2.0.0",
    "date": "-",

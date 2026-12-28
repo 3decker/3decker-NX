@@ -214,8 +214,6 @@ The translator asks the host a few questions whose Apple answers are wrong on th
 
 The emulated passthrough keeps NVN's viewport mask for one use: it drops a primitive whose mask is 0 (the culling geometry shaders of DKB's terrain do this). Adreno has no `SPV_NV_viewport_array2`, so the build turns the `ViewportMaskNV` output into a `Private` variable (`private_viewport_mask`, entry flag `F_VIEWPORT_CULL`): the cull stays, the routing of a primitive to the viewports its mask names is lost (no difference in a single-viewport draw). The library header records `subgroup_size` and `ssbo_align`; a library made before them has 0 in both (32 lanes, exact binding).
 
-<!-- 3DECKER-NX --> A geometry shader that writes `ViewportIndex` (NVN 0x068) comes out of the translator with no capability that permits the output, and spirv-val refuses it (94 of Outlast 2's 96, by Polar's count). `private_viewport_index` makes the output `Private` (after Polar): the backend has one viewport (`vka_pso.c`), so nothing is routed anyway. A module with `MultiViewport`, `ShaderViewportIndex` or `ShaderViewportIndexLayerEXT` is valid and is left byte for byte. Validated on a synthetic shader; no game run yet.
-
 A note for the Apple side, not changed here: Ryujinx's multi-target storage path (`TryGenerateMultiTargetStorageOp`, an address traced to several possible buffers) always rounds the base down to the alignment answer (16), while the inline path does so only when `QueryHasUnalignedStorageBuffer` is true, and `nvn_mtl.m` binds at the exact address. A multi-target access to a storage buffer whose address is not 16-aligned reads 1–15 bytes off on Metal. The Android answers make both paths round to 64.
 
 ### Variants

@@ -24,7 +24,6 @@ def steps(S, data, stage):
     def rec(name, v): log.append((name, v, m.data()))
     if stage == 'vs': rec('integer_only_inputs', S.integer_only_inputs(m))
     rec('private_viewport_mask', stage == 'gs' and S.private_viewport_mask(m))
-    rec('private_viewport_index', stage == 'gs' and S.private_viewport_index(m))
     rec('strip_unused_caps', S.strip_unused_caps(m))
     rec('formatless_storage_caps', S.formatless_storage_caps(m))
     rec('extended_format_caps', S.extended_format_caps(m))
@@ -74,38 +73,6 @@ def with_helper(op_in_helper, name='helper'):
                    ins(54, 1, 20, 0, 2), ins(248, 21), ins(57, 1, 22, 30), ins(253), ins(56)], 40)
 
 
-def viewport_gs(*caps, chain=False, other=()):
-    """3DECKER-NX: a geometry module that writes ViewportIndex (NVN 0x068): a plain int, or with chain the first element of int[1]"""
-    t = 6 if chain else 4
-    return module([ins(17, c) for c in (2,) + caps] + [ins(14, 0, 1), ins(15, 3, 20, *spv.lit_string('main'), 10), ins(16, 20, 22), ins(16, 20, 0, 1), ins(16, 20, 29), ins(16, 20, 26, 3),
-                  ins(71, 10, 11, 10), ins(19, 1), ins(33, 2, 1), ins(21, 4, 32, 1), ins(21, 5, 32, 0), ins(43, 5, 7, 1), ins(28, 6, 4, 7), ins(32, 8, 3, t), ins(32, 9, 3, 4), ins(43, 4, 11, 0),
-                  ins(43, 4, 12, 2), ins(59, 8, 10, 3), ins(54, 1, 20, 0, 2), ins(248, 21)]
-                  + ([ins(65, 9, 22, 10, 11), ins(62, 22, 12)] if chain else [ins(62, 10, 12)]) + [*other, ins(218), ins(253), ins(56)], 40)
-
-
-class ViewportIndex(unittest.TestCase):
-    """3DECKER-NX: private_viewport_index, on modules made here (no SPIRV-Tools needed; test_vk_android_abi.py validates one)"""
-    def test_the_output_becomes_private(self):
-        for chain in (False, True):
-            with self.subTest(chain=chain):
-                m = spv.Module(viewport_gs(chain=chain)); self.assertEqual(m.vars[10][1], spv.SC_OUTPUT)
-                self.assertTrue(spv.private_viewport_index(m)); m = spv.Module(m.data())
-                self.assertEqual(m.vars[10][1], spv.SC_PRIVATE)
-                ops = [x[0] & 0xffff for x in m.ins]
-                self.assertNotIn(71, ops); self.assertEqual((ops.count(62), ops.count(218)), (1, 1))   # the store and the vertex stay
-                self.assertEqual([x for x in m.ins if x[0] & 0xffff == 15], [ins(15, 3, 20, *spv.lit_string('main'))])
-                if chain: self.assertEqual(m.pointee(next(x[1] for x in m.ins if x[0] & 0xffff == 65)), (spv.SC_PRIVATE, 4))
-                self.assertFalse(spv.private_viewport_index(m))
-
-    def test_a_valid_module_is_kept(self):
-        for S in (spv, spvn) if spvn.available else (spv,):
-            for cap in (57, 70, 5254):
-                m = S.Module(viewport_gs(cap)); self.assertFalse(S.private_viewport_index(m)); self.assertEqual(m.data(), viewport_gs(cap))
-
-    def test_another_use_is_refused(self):
-        with self.assertRaisesRegex(ValueError, 'viewport index used by opcode 83'): spv.private_viewport_index(spv.Module(viewport_gs(other=[ins(83, 8, 30, 10)])))
-
-
 @unittest.skipUnless(spvn.available, f'no libdmsh_spvn: {spvn.WHY}')
 class NativeSameAsPython(unittest.TestCase):
     def test_fixtures_step_by_step(self):
@@ -144,13 +111,6 @@ class NativeSameAsPython(unittest.TestCase):
                 py, nat = steps(spv, data, stage), steps(spvn, data, stage)
                 self.assertEqual(py, nat)
                 self.assertNotEqual(dict((s, b) for s, _, b in py)['nonuniform_arrays'], dict((s, b) for s, _, b in py)['buffer_textures_split'])
-
-    def test_viewport_index(self):   # 3DECKER-NX
-        for chain in (False, True):
-            for stage in ('gs', 'vs'):
-                with self.subTest(chain=chain, stage=stage):
-                    data = viewport_gs(chain=chain); py, nat = steps(spv, data, stage), steps(spvn, data, stage)
-                    self.assertEqual(py, nat); self.assertEqual(dict((s, v) for s, v, _ in py)['private_viewport_index'], stage == 'gs')
 
     def test_fallbacks(self):
         """What the library does not make: the GlobalToStorage raw helpers (an OpConvertUToPtr outside the entry point), the HMMA helper, a module it cannot read"""

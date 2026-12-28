@@ -233,15 +233,6 @@ def split_input_arrays(m):
     if done: m._reload(py.data())
     return done
 
-def private_viewport_index(m):
-    """By vk_android_spv.py on a fresh copy, as dual_source, for a module with a ViewportIndex decoration (its two words are looked for in the bytes). 3DECKER-NX"""
-    d = m.data()
-    if struct.pack('<2I', spv.DEC_BUILTIN, spv.BUILTIN_VIEWPORT_INDEX) not in d: return False
-    py = spv.Module(d); done = spv.private_viewport_index(py)
-    if done: m._reload(py.data())
-    return done
-
-
 def dual_source(m):
     """On a fresh copy (ps_variants'), by vk_android_spv.py"""
     py = spv.Module(m.data()); done = spv.dual_source(py)
