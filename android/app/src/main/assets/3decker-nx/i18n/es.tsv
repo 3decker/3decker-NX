@@ -6082,6 +6082,8 @@ the game is changing the files it keeps in memory	el juego está cambiando los a
 this game makes code while it runs, and that cannot be saved yet	este juego crea código mientras funciona y eso todavía no se puede guardar
 the sound did not stop	el sonido no se detuvo
 the GPU did not finish	la gráfica no terminó
+the graphics chip wrote memory the app could not follow, and that cannot be saved yet	el chip gráfico escribió en memoria que la app no pudo seguir y eso todavía no se puede guardar
+the graphics chip's memory could not be read	no se pudo leer la memoria del chip gráfico
 save states are off: turn them on in the settings and start the game again	los estados están apagados: enciéndelos en los ajustes y vuelve a abrir el juego
 this game runs with a code mod, and that cannot be saved yet	este juego usa un mod de código y eso todavía no se puede guardar
 this game draws with Vulkan by itself, and that cannot be saved yet	este juego dibuja con su propio Vulkan y eso todavía no se puede guardar

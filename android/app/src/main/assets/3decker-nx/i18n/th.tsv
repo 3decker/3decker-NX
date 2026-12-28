@@ -6081,6 +6081,8 @@ the game is changing the files it keeps in memory	เกมกำลังเป
 this game makes code while it runs, and that cannot be saved yet	เกมนี้สร้างโค้ดขณะทำงาน ซึ่งยังบันทึกไม่ได้
 the sound did not stop	เสียงไม่หยุด
 the GPU did not finish	GPU ทำไม่เสร็จ
+the graphics chip wrote memory the app could not follow, and that cannot be saved yet	ชิปกราฟิกเขียนลงหน่วยความจำที่แอปติดตามไม่ได้ ซึ่งยังบันทึกไม่ได้
+the graphics chip's memory could not be read	อ่านหน่วยความจำของชิปกราฟิกไม่ได้
 save states are off: turn them on in the settings and start the game again	เซฟสเตตปิดอยู่: เปิดในการตั้งค่าแล้วเริ่มเกมใหม่
 this game runs with a code mod, and that cannot be saved yet	เกมนี้รันกับม็อดโค้ด ซึ่งยังบันทึกไม่ได้
 this game draws with Vulkan by itself, and that cannot be saved yet	เกมนี้วาดด้วย Vulkan เอง ซึ่งยังบันทึกไม่ได้

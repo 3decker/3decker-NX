@@ -6080,6 +6080,8 @@ the game is changing the files it keeps in memory	game sedang mengubah file yang
 this game makes code while it runs, and that cannot be saved yet	game ini membuat kode saat berjalan, dan itu belum bisa disimpan
 the sound did not stop	suara tidak berhenti
 the GPU did not finish	GPU tidak selesai
+the graphics chip wrote memory the app could not follow, and that cannot be saved yet	chip grafis menulis ke memori yang tidak bisa diikuti aplikasi, dan itu belum bisa disimpan
+the graphics chip's memory could not be read	memori chip grafis tidak bisa dibaca
 save states are off: turn them on in the settings and start the game again	save state mati: aktifkan di pengaturan lalu mulai game lagi
 this game runs with a code mod, and that cannot be saved yet	game ini berjalan dengan mod kode, dan itu belum bisa disimpan
 this game draws with Vulkan by itself, and that cannot be saved yet	game ini menggambar dengan Vulkan sendiri, dan itu belum bisa disimpan
