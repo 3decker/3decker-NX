@@ -6487,3 +6487,5 @@ Search this game's settings	Buscar nas configurações do jogo
 A setting's name or just its first letters, a word of what it does, or its value.	O nome de uma configuração ou só as primeiras letras, uma palavra do que ela faz ou o seu valor.
 Settings of the whole app	Configurações de todo o app
 Search Settings for: {}	Buscar em Configurações: {}
+Terrain and buildings fix	Correção de terreno e prédios
+For ground, buildings or units that are missing or hidden behind the sky or fog. Untested. Restart the game to apply.	Para chão, prédios ou unidades que faltam ou ficam atrás do céu ou da névoa. Não testado. Reinicie o jogo para aplicar.

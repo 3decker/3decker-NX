@@ -335,6 +335,7 @@ typedef struct vka_img {
     uint64_t last_frame;
     uint64_t wr_last; uint32_t wr_run;   // PEANUTS: the newest frame of a GPU write (0 = none) and its run of close written frames (vktl_gpu_wrote): whether the game draws it again (vktl_gpu_redrawn)
     uint8_t zkept;           // 3DECKER-NX, from peanuts-native #3755: a depth target vka_tex_depth_follow has noted since the image was made
+    uint16_t wgen;           // 3DECKER-NX: counts the image's GPU writes (vka_mixdepth.h); in what was padding, so the sizes below stay
     uint64_t linger;         // PEANUTS: the frame a GPU-drawn image's last texture object was finalized in, kept for one of the same storage and shape (vka_tex.c linger_*); 0 = not lingering
     uint64_t pool_frame;     // the last prune that found a live texture pool slot naming it (vka_tex_prune_locked): shaders may read it through the pool, so it is in use
     uint64_t last_fence;

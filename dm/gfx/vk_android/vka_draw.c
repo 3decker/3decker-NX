@@ -28,6 +28,7 @@ static void fbl_pass_begin(void);   // PEANUTS: feedback loops (below, beside DY
 #include "vka_bindprog.h"   // PEANUTS: the stages a BindProgram record replaces (vka_state_op)
 #include "vka_csalias.h"   // PEANUTS: cross-format compute storage image aliasing
 #include "vka_dloop.h"   // PEANUTS: depth feedback loop keep-pass decision
+#include "vka_mixdepth.h"   // 3DECKER-NX: 1x colour with multisampled depth (DM_VK_MIXED_DEPTH)
 #include "vka_oqsys.h"   // PEANUTS: DM_VK_OQ_SYSMEM
 #include "vka_imgstore.h"   // PEANUTS(upstream-candidate): image-store-only pass storeOp check
 #include "vka_spvpatch.h"   // PEANUTS: VKA_VIN_CVT (vin_build)
@@ -264,6 +265,7 @@ static struct {
     int dwrote;                                          // PEANUTS: the pass wrote its depth / stencil attachment (a draw, a clear in it, a CLEAR load op): a draw sampling it ends the pass first (vka_dfeed_split)
     int oqsys;                                           // PEANUTS: a draw of the pass announced the feedback loop for an occlusion query (DM_VK_OQ_SYSMEM, vka_oqsys.h)
     struct { vka_img *im, *sh; uint32_t lv, l0, nl, bw, bh; VkBuffer zb; VkDeviceSize zo; } bc[8]; int nbc;   // block-compressed targets drawn through their shadows (bcrt_attach), copied back at the pass end   // PEANUTS: zb is the staging buffer of a depth texture drawn through a colour view (zrt_attach)
+    struct { vka_img *im, *sh; int e; uint32_t lv, l0, nl, w, h; } ms[8]; int nms;   // 3DECKER-NX: 1x colour targets drawn through multisampled shadows, resolved at the pass end (msrt_upgrade)
     int rsc; float rsf; uint32_t rsq;                    // PEANUTS: its targets are scaled images (DM_RES_SCALE, vka_rp_rs), and the factor (1.0 when not; rsq in quarters, what the targets were made at): viewports and scissors are scaled by it
 } R;
 // Inline uniform updates (OP_UPDATE_UB) that came with a render pass open (DM_VK_UB_DEFER, default 1): Vulkan forbids vkCmdCopyBuffer inside a rendering pass, and ending the
@@ -440,6 +442,7 @@ static fbatt fb_att(const vka_img *im, uint32_t lv, uint32_t nl, VkFormat view) 
     return a;
 }
 static void bcrt_flush(void);   // block-compressed render targets (below)
+static void msrt_flush(void);   // 3DECKER-NX: multisampled shadows (below)
 // DM_VK_PARTLOG: the depth state of the draws into a depth target in the part in progress, logged with the part's end (vka_rp_zstats); DM_VK_ZLOG=1 also logs each draw of a
 // depth pass of at least DM_VK_ZLOG min=<pixels> (default 4096) pixels a side and each such pass's begin and end (up to DM_VK_LOG_LINES lines, default 30000). For the Turnip LRZ hang
 // (peanuts-docs/reference/rendering.md "Turnip hangs in the first 3D frame of a cold run"): Turnip's LRZ is invalidated for the rest of a pass by a depth compare direction change
@@ -496,6 +499,7 @@ void vka_rp_end(void) {
     // PEANUTS end
     vka_xp_ts(g_cb, 1);
     bcrt_flush();        // block-compressed targets drawn through shadows: their blocks back (bcrt_attach)
+    msrt_flush();        // 3DECKER-NX: multisampled shadows of 1x targets: resolved into them (msrt_upgrade)
     // PEANUTS begin: queue BC alias sync for colour targets using the pass's exact dirty write box (or full if cleared/unbounded)
     for (int i = 0; i < R.nci; i++) {
         if (R.bc_full) vka_tex_bc_sync_queue_full(R.cim[i]);
@@ -632,6 +636,66 @@ static void bcrt_flush(void) {   // the shadows' blocks into their textures (aft
     }
     R.nbc = 0; vka_barrier(g_cb);
 }
+// 3DECKER-NX begin: 1x colour targets with a multisampled depth target (DM_VK_MIXED_DEPTH, off unless the game's option; vka_mixdepth.h). After Polar's msrt_upgrade (MIT)
+typedef struct { int slot, fmt; uint32_t w, h, nl, samp; tex_t t; vkmd_own own; } mssh_ent;   // a shadow for each colour slot and shape: two targets of one shape in a pass need two
+static mssh_ent g_mssh[16]; static int g_nmssh;   // (the recording thread only)
+static int msrt_shadow(int slot, int fmt, uint32_t w, uint32_t h, uint32_t nl, uint32_t samp) {
+    int k = 0;
+    while (k < g_nmssh && !(g_mssh[k].slot == slot && g_mssh[k].fmt == fmt && g_mssh[k].w == w && g_mssh[k].h == h && g_mssh[k].nl == nl && g_mssh[k].samp == samp)) k++;
+    if (k < g_nmssh) return k;
+    if (k == 16) { VRED_ONCE("mixed sample counts: more than 16 multisampled shadow shapes: the rest are drawn without depth"); return -1; }
+    tex_t *t = &g_mssh[k].t; memset(&g_mssh[k], 0, sizeof g_mssh[k]);
+    t->d.target = nl > 1 ? NVN_TEXTURE_TARGET_2D_MULTISAMPLE_ARRAY : NVN_TEXTURE_TARGET_2D_MULTISAMPLE;
+    t->d.format = (uint32_t)fmt; t->d.width = w; t->d.height = h; t->d.depth = nl; t->d.levels = 1; t->d.samples = samp;
+    nvn_tex_layout(&t->d, &t->L); t->serial = nvn_new_serial();
+    g_mssh[k].slot = slot; g_mssh[k].fmt = fmt; g_mssh[k].w = w; g_mssh[k].h = h; g_mssh[k].nl = nl; g_mssh[k].samp = samp;
+    return g_nmssh++;
+}
+static void msrt_flush(void) {   // the shadows resolved into their targets (after the pass's barrier)
+    if (!R.nms) return;
+    for (int k = 0; k < R.nms; k++) {
+        VkImageResolve rr = {.srcSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, R.ms[k].nl}, .dstSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, R.ms[k].lv, R.ms[k].l0, R.ms[k].nl},
+                             .extent = {R.ms[k].w, R.ms[k].h, 1}};
+        vk.vkCmdResolveImage(g_cb, R.ms[k].sh->img, VK_IMAGE_LAYOUT_GENERAL, R.ms[k].im->img, VK_IMAGE_LAYOUT_GENERAL, 1, &rr);
+        vka_img_written(R.ms[k].im);
+        g_mssh[R.ms[k].e].own = (vkmd_own){R.ms[k].im, (uint64_t)R.ms[k].sh->img, R.ms[k].lv, R.ms[k].l0, R.ms[k].im->wgen};
+    }
+    R.nms = 0; vka_barrier(g_cb);
+}
+// The pass's colour targets moved to shadows of dsamp samples: 1, or 0 with nothing changed (the pass is drawn without depth, as before)
+static int msrt_upgrade(int n, uint32_t dsamp, vkmd_ext de, VkRenderingAttachmentInfo *ca, vka_img **s_im, uint32_t *s_lv, vka_img **fb_im, uint32_t *fb_lv, int nfb) {
+    vka_img *shs[8] = {0}; VkImageView svs[8] = {0}; int ent[8];
+    for (int i = 0; i < n; i++) {
+        if (!ca[i].imageView) continue;
+        vka_img *im = s_im[i];
+        if (!im || R.catt[i] != im || !vkmd_target_ok(R.ckind[i], im->samples, im->depth > 1 || im->d.target == NVN_TEXTURE_TARGET_3D, (vkmd_ext){R.cext[i].width, R.cext[i].height, R.cnl[i]}, de)) return 0;
+        ent[i] = msrt_shadow(i, (int)im->d.format, de.w, de.h, de.nl, dsamp);
+        if (ent[i] < 0) return 0;
+        shs[i] = vka_tex_get(&g_mssh[ent[i]].t, g_cb);
+        if (!shs[i] || !(shs[i]->usage & VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT) || shs[i]->samples != dsamp || shs[i]->f.vk != im->f.vk) return 0;
+        int full = 0;
+        for (int k = 0; k < PC.n && !full; k++) { const vka_pclear *c = &PC.c[k];
+            full = c->ci == i && vkmd_clear_covers(c->rc.offset.x, c->rc.offset.y, c->rc.extent.width, c->rc.extent.height, c->nl, de); }
+        uint32_t l0 = 0; int uses = 0; for (int k = 0; k < R.nci; k++) if (R.cim[k] == im) { l0 = R.cl0[k]; uses++; }
+        if (uses != 1) return 0;   // (one image in two slots: left as it was)
+        if (!full && !vkmd_holds(&g_mssh[ent[i]].own, im, s_lv[i], l0, (uint64_t)shs[i]->img, im->wgen)) return 0;
+        svs[i] = vka_view(shs[i], R.cf[i], de.nl > 1 ? VK_IMAGE_VIEW_TYPE_2D_ARRAY : VK_IMAGE_VIEW_TYPE_2D, VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, de.nl, NULL);
+        if (!svs[i]) return 0;
+    }
+    for (int i = 0; i < n; i++) {
+        if (!shs[i]) continue;
+        vka_img *im = s_im[i];
+        uint32_t l0 = 0; for (int k = 0; k < R.nci; k++) if (R.cim[k] == im) l0 = R.cl0[k];
+        vka_tex_own(shs[i], g_cb);
+        g_mssh[ent[i]].own.im = NULL;   // (its content is the pass's until msrt_flush)
+        R.ms[R.nms].im = im; R.ms[R.nms].sh = shs[i]; R.ms[R.nms].e = ent[i]; R.ms[R.nms].lv = s_lv[i]; R.ms[R.nms].l0 = l0; R.ms[R.nms].nl = de.nl; R.ms[R.nms].w = de.w; R.ms[R.nms++].h = de.h;
+        for (int j = 0; j < nfb; j++) if (fb_im[j] == im) { fb_im[j] = shs[i]; fb_lv[j] = 0; }
+        ca[i].imageView = svs[i]; s_im[i] = shs[i]; s_lv[i] = 0; R.catt[i] = NULL;   // (no DONT_CARE store for a shadow: it is resolved)
+    }
+    static _Atomic int nlog; if (atomic_fetch_add(&nlog, 1) < 4) VLOG("mixed sample counts: %d colour targets at 1x drawn at %ux for their depth target (%ux%u, %u layers)", R.nms, dsamp, de.w, de.h, de.nl);
+    return 1;
+}
+// 3DECKER-NX end
 static void rt_range(const vka_img *im, const view_t *v, int has_v, uint32_t *lv, uint32_t *l0, uint32_t *nl) {
     *lv = has_v && v->set_levels ? v->base_level : 0;
     *l0 = has_v && v->set_layers ? v->min_layer : 0;
@@ -801,10 +865,13 @@ static int rp_begin(const p_set_rt *rt, int has_rt, const p_scissor *sc, int has
     VkRenderingAttachmentInfo *dp = NULL, *sp = NULL;
     if (has_rt && rt->depth) {
         vka_img *im = vka_tex_get(rt->depth, g_cb);
-        if (im && im->f.kind >= 3 && (im->usage & VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT) && (!samples || im->samples == samples)) {
+        if (im && im->f.kind >= 3 && (im->usage & VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT) && (!samples || im->samples == samples || (samples == 1 && VKA_ENV("DM_VK_MIXED_DEPTH", 0)))) {   // 3DECKER-NX: DM_VK_MIXED_DEPTH
             uint32_t lv, l0, nl; rt_range(im, &rt->dview, rt->has_dview, &lv, &l0, &nl);
             if (lv < im->levels && nl) { vka_tex_own(im, g_cb); vka_tex_depth_follow(g_cb, im); }   // 3DECKER-NX: depth follow (DM_VK_DEPTH_FOLLOW, off by default)
             VkImageView v = lv < im->levels && nl ? vka_view(im, im->f.vk, nl > 1 ? VK_IMAGE_VIEW_TYPE_2D_ARRAY : VK_IMAGE_VIEW_TYPE_2D, im->aspect, lv, 1, l0, nl, NULL) : VK_NULL_HANDLE;
+            // 3DECKER-NX: a depth target with more samples than the pass's 1x colours: they are drawn at its samples, or the pass has no depth, as before
+            if (v && samples && im->samples != samples && !msrt_upgrade(n, im->samples, (vkmd_ext){im->w >> lv ? im->w >> lv : 1, im->h >> lv ? im->h >> lv : 1, nl}, ca, s_im, s_lv, fb_im, fb_lv, nfb)) {
+                VRED_ONCE("depth target (format %#x) of %u samples with colour targets of 1, not cleared whole or not of its shape: drawn without depth", rt->depth->d.format, im->samples); v = VK_NULL_HANDLE; }
             if (v) {
                 da = (VkRenderingAttachmentInfo){VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO, .imageView = v, .imageLayout = VK_IMAGE_LAYOUT_GENERAL, .loadOp = VK_ATTACHMENT_LOAD_OP_LOAD, .storeOp = VK_ATTACHMENT_STORE_OP_STORE};
                 if (im->aspect & VK_IMAGE_ASPECT_DEPTH_BIT) { dp = &da; R.df = im->f.vk; }
