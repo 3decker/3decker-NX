@@ -124,9 +124,10 @@ void plat_swap_recover(const char *b);
 int plat_clone_tree(const char *from, const char *to);
 int plat_clone_changed(const char *from, const char *base, const char *to);
 int plat_update_tree(const char *from, const char *to);
-static ssize_t plat_getxattr(const char *p, const char *k, void *b, size_t n) { return lgetxattr(p, k, b, n); }
-static int plat_setxattr(const char *p, const char *k, const void *b, size_t n) { return lsetxattr(p, k, b, n, 0); }
-static int plat_removexattr(const char *p, const char *k) { return bad(p, 'a') ? -1 : lremovexattr(p, k); }
+static const char *xname(const char *k) { static __thread char x[256]; snprintf(x, sizeof x, "user.%s", k); return x; }   // (as plat_android.c: Linux keeps only user. names)
+static ssize_t plat_getxattr(const char *p, const char *k, void *b, size_t n) { return lgetxattr(p, xname(k), b, n); }
+static int plat_setxattr(const char *p, const char *k, const void *b, size_t n) { return lsetxattr(p, xname(k), b, n, 0); }
+static int plat_removexattr(const char *p, const char *k) { return bad(p, 'a') ? -1 : lremovexattr(p, xname(k)); }
 '''
 
 MAIN = r'''

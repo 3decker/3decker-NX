@@ -13,6 +13,9 @@ MALI = ROOT / 'dm/gfx/vk_android_mali'
 BCN = ROOT / 'dm/peanuts/third_party/bc_decoder'
 
 DECODER = r'''
+#include <cstddef>
+#include <cstdint>
+using std::size_t;
 #include "vka_bc_dec.h"
 #include <cassert>
 #include <cstdio>

@@ -168,8 +168,9 @@ class PipeWorkersLargeLock(unittest.TestCase):
             env = {'DM_SPLIT_WORKER': f'{sys.executable} -I', 'DM_SPLIT_LARGE': '4096', 'DM_GAME': GAME, 'TMPDIR': str(t)}
             with mock.patch.dict(os.environ, env), mock.patch('tempfile.tempdir', None), contextlib.redirect_stdout(io.StringIO()):
                 lock = Path(t) / f'split-large-{os.getpid()}.lock'
+                scan = importlib.import_module(Path(__file__).stem).timed_scan   # by this file's name: the workers' __main__ is shader_split
                 with ss.pool(2, None, {}, {}) as ex:
-                    self.assertEqual([f.result()[0] for f in [ex.submit(timed_scan, str(p), p.name, str(log)) for p in files]], ['f0', 'f1'])
+                    self.assertEqual([f.result()[0] for f in [ex.submit(scan, str(p), p.name, str(log)) for p in files]], ['f0', 'f1'])
                     made = lock.exists()   # by the first worker that takes the lock
                 self.assertFalse(lock.exists(), 'the lock file outlives the pool')
             rows = sorted(line.split() for line in log.read_text(encoding='utf-8').splitlines())

@@ -25,7 +25,7 @@ def script(name):
     return mod
 
 
-@unittest.skipUnless(shutil.which('make') and os.name == 'posix', "make and a Mac's build of the host: not on this computer")
+@unittest.skipUnless(shutil.which('make') and sys.platform == 'darwin', "make and a Mac's build of the host: not on this computer")
 class HostMSL(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

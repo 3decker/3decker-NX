@@ -61,7 +61,7 @@ SVC_HEAD = r'''
 #define PROT_READ 1
 #define PROT_WRITE 2
 #define MAX_MAP 4
-typedef int pthread_mutex_t;
+#define pthread_mutex_t int   // (the C library may have its own already)
 static int locked;
 static void pthread_mutex_lock(int *m) { (void)m; assert(!locked); locked = 1; }
 static void pthread_mutex_unlock(int *m) { (void)m; assert(locked); locked = 0; }

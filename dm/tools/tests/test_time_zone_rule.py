@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 HLE_H = r'''
 #include <pthread.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>

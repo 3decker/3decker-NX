@@ -21,7 +21,7 @@ class MotionTest(unittest.TestCase):
     def run_c(self, program):
         with tempfile.TemporaryDirectory() as folder:
             exe = Path(folder) / 'test'
-            subprocess.run(["cc", "-std=c11", "-Wall", "-Werror", "-pthread", "-x", "c", "-", "-o", str(exe)],
+            subprocess.run(["cc", "-std=c11", "-Wall", "-Werror", "-pthread", "-x", "c", "-", "-o", str(exe), "-lm"],
                            input=program, text=True, check=True)
             subprocess.run([str(exe)], check=True, timeout=8)
 

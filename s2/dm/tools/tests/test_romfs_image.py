@@ -25,8 +25,8 @@ class Images(unittest.TestCase):
         root = Path(cls.tools.name)
         source = root / 'validate.c'
         source.write_text('#include "romfs_image.h"\nint main(int argc, char **argv) {\n'
-                          'if (argc != 2) return 2; romfs_img *m = romfs_image_open(argv[1]);\n'
-                          'if (!m) return 1; romfs_image_close(m); return 0; }\n', encoding='utf-8', newline='')
+                          'if (argc != 2) return 2;\nromfs_img *m = romfs_image_open(argv[1]);\n'
+                          'if (!m) return 1;\nromfs_image_close(m); return 0; }\n', encoding='utf-8', newline='')
         cls.validator = root / 'validate'
         hostcc.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-I', str(REPO / 'dm/host'),
                         str(source), '-o', str(cls.validator)], check=True)

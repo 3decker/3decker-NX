@@ -202,10 +202,13 @@ class Formats(fx.Base):
                     'dev.nxnative.android.NspJvmTest']
         if shutil.which('zstd'):
             java_home = Path(subprocess.check_output(['/usr/libexec/java_home'], text=True).strip()) if sys.platform == 'darwin' else Path(shutil.which('javac')).resolve().parents[1]
-            platform = 'darwin' if sys.platform == 'darwin' else 'linux'
-            lib = root / ('libnximport_zstd.dylib' if platform == 'darwin' else 'libnximport_zstd.so')
+            platform = {'darwin': 'darwin', 'win32': 'win32'}.get(sys.platform, 'linux')
+            lib = root / {'darwin': 'libnximport_zstd.dylib', 'win32': 'nximport_zstd.dll'}.get(platform, 'libnximport_zstd.so')
+            # the app builds this Java as dev.nxnative.android.s2 (android/s2lib/import_s2.py); here it keeps its own package
+            jni = root / 'nsp_zstd.c'
+            jni.write_text((fx.REPO / 'android/app/src/main/cpp/nsp_zstd.c').read_text(encoding='utf-8').replace('Java_dev_nxnative_android_s2_', 'Java_dev_nxnative_android_'), encoding='utf-8', newline='')
             hostcc.run(['cc', '-O2', '-fPIC', '-shared', '-I' + str(java_home / 'include'), '-I' + str(java_home / 'include' / platform),
-                            '-I' + str(fx.REPO / 'dm/third_party/zstd-zbic/lib'), str(fx.REPO / 'android/app/src/main/cpp/nsp_zstd.c'),
+                            '-I' + str(fx.REPO / 'dm/third_party/zstd-zbic/lib'), str(jni),
                             str(fx.REPO / 'dm/third_party/zstd/zstddeclib.c'), '-o', str(lib)], check=True)
 
     @classmethod
@@ -250,6 +253,7 @@ class Formats(fx.Base):
                 self.convert(self.write('damaged.nsp', fx.pfs0(damaged)), 'SHA-256')
 
     @unittest.skipUnless(shutil.which('zstd'), 'zstd fixture encoder required')
+    @hostcc.posix_only('deletes a file that is still open (NspDump.restore)')
     def test_converted_card_ncz(self):
         original, converted = converted_card()
         expected = self.convert(self.write('original.nsp', original)).read_bytes()
@@ -334,6 +338,7 @@ class Formats(fx.Base):
         self.assertEqual(game.read(game.node('update/65536/romfs/last')), b'v1')
 
     @unittest.skipUnless(shutil.which('zstd'), 'zstd fixture encoder required')
+    @hostcc.posix_only('deletes a file that is still open (NspDump.restore)')
     def test_ncz(self):
         game = {'blob': b'0123456789abcdef' * 19000}
         original = fx.build('game', fx.TID, 0, game, encode=Fixture().encrypt)

@@ -2,19 +2,20 @@
 
 The host's code is POSIX C. A Windows C library lacks a few of its calls (setenv, pread, gettid, sys/mman.h ...), so on Windows
 ``hostcc.run([...])`` adds the folder hostcc_win: posix_small.h, included before the test's own source, and stand-ins for the missing
-headers. Elsewhere the command is run as given. Text output is decoded as UTF-8 and every call has a timeout, as in javarun.py.
+headers. On Linux _GNU_SOURCE is defined, as Android's C library declares those calls without it. Elsewhere the command is run as given. Text output is decoded as UTF-8 and every call has a timeout, as in javarun.py.
 
 What cannot be given on Windows is skipped with ``posix_only``: signals and alarm(), fork, extended attributes, Android's Binder.
 
 s2/dm/tools/tests holds the same file and folder (test_shared_helpers.py keeps them equal)."""
 import os
 import subprocess
+import sys
 import unittest
 from pathlib import Path
 
 WINDOWS = os.name == 'nt'
 SHIM = Path(__file__).resolve().parent / 'hostcc_win'
-FLAGS = ['-I', str(SHIM), '-include', str(SHIM / 'posix_small.h')] if WINDOWS else []
+FLAGS = ['-I', str(SHIM), '-include', str(SHIM / 'posix_small.h')] if WINDOWS else ['-D_GNU_SOURCE='] if sys.platform.startswith('linux') else []
 TIMEOUT = float(os.environ.get('HOSTCC_TIMEOUT', '300'))
 
 

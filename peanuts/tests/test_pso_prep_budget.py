@@ -13,6 +13,7 @@ MIB = 1 << 20
 
 HARNESS = r'''
 #include <assert.h>
+#include <errno.h>
 #include <pthread.h>
 #include <sched.h>
 #include <stdatomic.h>

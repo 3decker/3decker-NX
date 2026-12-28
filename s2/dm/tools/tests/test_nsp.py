@@ -3,6 +3,7 @@ layout in nsp.py's header: a game snapshot, a game with a version, a DLC, the fo
 a patch, a damaged NCA, a stray file, an existing folder). No game files needed."""
 import os
 import hashlib
+import platform
 import shutil
 import struct
 import subprocess
@@ -346,7 +347,7 @@ class InPlace(Base):
         with self.assertRaises(nup.Error): nup.open_nup(self.write('bad.nsp', bytes(raw)))
 
 
-@unittest.skipUnless(shutil.which('clang') and shutil.which('make'), 'needs clang and make')
+@unittest.skipUnless(shutil.which('clang') and shutil.which('make') and (sys.platform == 'darwin' or platform.machine() in ('aarch64', 'arm64')), 'the C host needs clang, make and a Mac or arm64')
 class Host(Base):
     """The C host's reader (dm/host/nsp_toc.h through nup_image.h) mounts an NSP's RomFS as the folder nsp_extract.py unpacks it to: dm/host/tests t_nup_dump reads every
     file through hle_fs.c and compares it with the folder's (a second reader of the NSP, written separately)"""

@@ -49,6 +49,9 @@ class EncoderWait(unittest.TestCase):
         #include <time.h>
         #include <unistd.h>
         typedef void *VkCommandBuffer;
+        #define SPL(section) ((void)0)
+        #define vka_cores_self() ((void)0)
+        #define dm_fault_explain_register(note) ((void)0)
         enum { E_WRAP = 0, E_CALL = 1, E_N };
         static _Atomic int lost, g_enc_tid;
         static _Atomic uint32_t g_tail_every = 16384;
@@ -61,6 +64,7 @@ class EncoderWait(unittest.TestCase):
         static void vka_perf_thread(int nice) { (void)nice; }
         '''
         driver = r'''
+        static const hdr *_Atomic g_cur;
         static uint64_t expected;
         static void run(const hdr *r) {
             const uint64_t *p = (const uint64_t *)(r + 1);

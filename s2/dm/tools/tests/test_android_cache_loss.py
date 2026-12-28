@@ -63,7 +63,9 @@ static void pc_map_prefetch(void) {}   // (the mapped file of a by-reference loa
 static void pc_map_release(void) {}
 static int pw_save(void) {
     recipe_calls++;
+    int f = fail_sync, l = lose_during_sync; fail_sync = lose_during_sync = 0;   // the faults are the snapshot's sync, not the recipes'
     assert(vka_cache_replace("cache.keys", "CPU", 3) == 1);
+    fail_sync = f; lose_during_sync = l;
     return 1;
 }
 static vka_pck_ent *vka_shader_made(size_t *count) { *count = 0; return NULL; }
