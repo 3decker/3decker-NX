@@ -204,7 +204,9 @@ static void render_unlock(void) { pthread_mutex_unlock(&g_render_mu); }
 // Save states (hle_savestate.c): the renderers held between two blocks. 3DECKER-NX: taken while no thread of the game is inside an update: one that is may want a catch-up frame, waits for this lock
 // and so never comes to a place it can be stopped at (Paper Mario: The Thousand-Year Door's sound thread). For at most 40 ms, a game may update without a pause
 static atomic_int g_upd_in;
+__attribute__((weak)) void dm_audren_svc_hold(int on);   // 3DECKER-NX: hle_audren_svc.c: the renderers of an SDK with none of its own
 void dm_audren_hold(int on) {
+    if (dm_audren_svc_hold) dm_audren_svc_hold(on);
     if (!on) { render_unlock(); return; }
     for (int i = 0; ; i++) { render_lock(); if (!atomic_load(&g_upd_in) || i >= 200) return; render_unlock(); usleep(200); }
 }

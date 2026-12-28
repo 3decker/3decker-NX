@@ -2150,20 +2150,96 @@ HLE_FORCE("_ZN2nn2fs6detail18IsEnabledAccessLogEj", "fsp-srv; access log always 
 HLE_FORCE("_ZN2nn2fs6detail18IsEnabledAccessLogEv", "fsp-srv; access log always off (returns bool)", unsigned, h_fs_AccessLog, void) { return 0; }
 
 // Save states (from SwitchUNative, MIT) (hle_savestate.c): the files the game has open and what it has mounted. Every game thread is stopped outside any call here
-typedef struct { char name[64]; int img, save, held; } ss_mnt;
-struct ss_fs { int n, nm; fh_ent *f; ss_mnt *m; };
+typedef struct { char name[64]; int img, save, held, scratch; } ss_mnt;
+// 3DECKER-NX: the RAM disks of the game (MountRamDisk), whose files are nowhere in its memory: every folder and file with its contents. A load writes them into a fresh folder while it can still be
+// refused (staged) and then puts that folder in the place of the disk's own, so a disk is never half of one moment and half of another
+typedef struct { char name[32]; int from, n; char staged[1024]; } ss_disk;   // its entries: from, n of them, a folder before what is in it
+typedef struct { int dir; int64_t mt[2]; uint64_t at, n; char rel[512]; } ss_rfile;   // rel: "/a/b", as norm_rest gives it; at, n: its bytes in the pack
+enum { SS_RFILES = 8192 };
+#define SS_RBYTES (256ull << 20)
+struct ss_fs { int n, nm, nd, nr; uint64_t bytes; fh_ent *f; ss_mnt *m; ss_disk *d; ss_rfile *r; ss_blob b; };
+__attribute__((weak)) int dm_ss_pack(const uint8_t *src, size_t n, ss_blob *o); __attribute__((weak)) int dm_ss_unpack(const ss_blob *o, uint8_t *dst);   // hle_savestate.c, which not every build has
+__attribute__((weak)) void dm_ss_pack_free(ss_blob *o); __attribute__((weak)) void dm_ss_pack_io(ss_ar *a, ss_blob *o);
+static const ss_disk *ss_disk_of(const struct ss_fs *o, const char *path) {   // the state's RAM disk a path of the game's is on
+    const char *c = strchr(path, ':'); size_t ln = c ? (size_t)(c - path) : 0;
+    for (int i = 0; ln && i < o->nd; i++) if (strlen(o->d[i].name) == ln && !strncmp(o->d[i].name, path, ln)) return &o->d[i];
+    return NULL;
+}
+// What dir holds, below rel, added to o; without o->r only counted. 0: something a state cannot hold, or it changed meanwhile
+static int ss_disk_walk(struct ss_fs *o, const char *dir, const char *rel) {
+    char p[1600]; if (snprintf(p, sizeof p, "%s%s", dir, rel) >= (int)sizeof p) return 0;
+    DIR *d = opendir(p); if (!d) return 0;
+    int ok = 1; struct dirent *e;
+    while (ok && (errno = 0, e = readdir(d))) {
+        if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..")) continue;
+        char r[512]; struct stat st;
+        ok = strncmp(e->d_name, ".dm-case-", 9) && snprintf(r, sizeof r, "%s/%s", rel, e->d_name) < (int)sizeof r && snprintf(p, sizeof p, "%s%s", dir, r) < (int)sizeof p
+             && !lstat(p, &st) && (S_ISDIR(st.st_mode) || S_ISREG(st.st_mode)) && o->nr < SS_RFILES;
+        if (!ok) break;
+        int isdir = S_ISDIR(st.st_mode); uint64_t n = isdir ? 0 : (uint64_t)st.st_size; if (n > SS_RBYTES - o->bytes) { ok = 0; break; }
+        if (o->r) {
+            ss_rfile *x = &o->r[o->nr]; memset(x, 0, sizeof *x); x->dir = isdir; x->mt[0] = st.st_mtim.tv_sec; x->mt[1] = st.st_mtim.tv_nsec; x->at = o->bytes; x->n = n; snprintf(x->rel, sizeof x->rel, "%s", r);
+        }
+        o->nr++; o->bytes += n;
+        if (isdir) ok = ss_disk_walk(o, dir, r);
+    }
+    if (!e && errno) ok = 0;
+    closedir(d); return ok;
+}
+static int ss_disk_read(const char *dir, const ss_rfile *x, uint8_t *to) {
+    char p[1600]; snprintf(p, sizeof p, "%s%s", dir, x->rel); int fd = open(p, O_RDONLY | O_CLOEXEC); if (fd < 0) return 0;
+    uint64_t o = 0; while (o < x->n) { ssize_t k = pread(fd, to + o, x->n - o, (off_t)o); if (k < 0 && errno == EINTR) continue; if (k <= 0) break; o += (uint64_t)k; }
+    close(fd); return o == x->n;
+}
+static int ss_disks_save(struct ss_fs *o) {   // the game stands, so nothing writes to them
+    int nd = 0; char (*dir)[sizeof g_mnt[0].dir] = NULL; int ok = 1; uint8_t *raw = NULL;
+    { PATH_LOCK(); for (int i = 0; i < g_nmnt; i++) nd += g_mnt[i].name[0] && g_mnt[i].scratch;
+      o->d = calloc((size_t)nd + 1, sizeof *o->d); dir = malloc(((size_t)nd + 1) * sizeof *dir); if (!o->d || !dir) { free(dir); return 0; }
+      for (int i = 0; i < g_nmnt && o->nd < nd; i++) if (g_mnt[i].name[0] && g_mnt[i].scratch) { memcpy(dir[o->nd], g_mnt[i].dir, sizeof *dir); snprintf(o->d[o->nd++].name, sizeof o->d[0].name, "%s", g_mnt[i].name); } }
+    if (!nd) { free(dir); return 1; }
+    if (!dm_ss_pack || !(o->r = malloc(SS_RFILES * sizeof *o->r))) { free(dir); return 0; }
+    for (int i = 0; ok && i < nd; i++) { o->d[i].from = o->nr; ok = ss_disk_walk(o, dir[i], ""); o->d[i].n = o->nr - o->d[i].from; }
+    if (ok && !(raw = malloc(o->bytes + 1))) ok = 0;
+    for (int i = 0; ok && i < nd; i++) for (int k = o->d[i].from; ok && k < o->d[i].from + o->d[i].n; k++) if (!o->r[k].dir) ok = ss_disk_read(dir[i], &o->r[k], raw + o->r[k].at);
+    if (ok) ok = dm_ss_pack(raw, o->bytes, &o->b);
+    free(raw); free(dir);
+    if (ok) LOG("save state: %d RAM disks: %d files and folders, %llu KB", nd, o->nr, (unsigned long long)o->bytes >> 10);
+    return ok;
+}
+// Whether a state can hold the RAM disks as they are now: 0 yes, 2 never (too much, or not plain files), 3 not at this moment (a file that is open was deleted)
+static int ss_disks_now(void) {
+    int r = 0; struct ss_fs t = {0}; char dir[sizeof g_mnt[0].dir];
+    for (int i = 0; !r; i++) {
+        { PATH_LOCK(); while (i < g_nmnt && !(g_mnt[i].name[0] && g_mnt[i].scratch)) i++; if (i >= g_nmnt) break; memcpy(dir, g_mnt[i].dir, sizeof dir); }
+        if (!dm_ss_pack || !ss_disk_walk(&t, dir, "")) r = 2;
+    }
+    pthread_mutex_lock(&g_fh_mu); int n = g_nfh; fh_ent *f = malloc((size_t)n * sizeof *f + 1); if (f && n) memcpy(f, g_fh, (size_t)n * sizeof *f); pthread_mutex_unlock(&g_fh_mu);
+    if (!f) return 3;
+    for (int i = 0; i < n && !r; i++) if (!IMG_H(FH_IN(f[i].h))) {
+        const char *c = strchr(f[i].path, ':'); size_t ln = c ? (size_t)(c - f[i].path) : 0; int on = 0; char hp[1100]; struct stat a, b;
+        PATH_LOCK(); for (int k = 0; ln && k < g_nmnt; k++) on |= g_mnt[k].scratch && strlen(g_mnt[k].name) == ln && !strncmp(g_mnt[k].name, f[i].path, ln);
+        if (on && (strlen(f[i].path) >= sizeof f[i].path - 1 || !host_path(f[i].path, hp, sizeof hp, NULL) || stat(hp, &a) || fstat((int)FH_IN(f[i].h), &b) || a.st_ino != b.st_ino || a.st_dev != b.st_dev)) r = 3;
+    }
+    free(f); return r;
+}
 int dm_ss_fs_dirs(void) { return atomic_load(&g_ndirs); }
-void dm_ss_fs_free(struct ss_fs *o) { if (o) { free(o->f); free(o->m); free(o); } }
+void dm_ss_fs_free(struct ss_fs *o) {
+    if (!o) return;
+    for (int i = 0; o->d && i < o->nd; i++) if (o->d[i].staged[0]) rm_tree(o->d[i].staged);   // a load refused after all
+    if (dm_ss_pack_free) dm_ss_pack_free(&o->b);
+    free(o->f); free(o->m); free(o->d); free(o->r); free(o);
+}
 struct ss_fs *dm_ss_fs_save(void) {
     struct ss_fs *o = calloc(1, sizeof *o); if (!o) return NULL;
     pthread_mutex_lock(&g_fh_mu); o->n = g_nfh; o->f = malloc((size_t)g_nfh * sizeof *o->f + 1); if (o->f && g_nfh) memcpy(o->f, g_fh, (size_t)g_nfh * sizeof *o->f); pthread_mutex_unlock(&g_fh_mu);
     o->m = calloc(MAX_MOUNT, sizeof *o->m); if (!o->f || !o->m) { dm_ss_fs_free(o); return NULL; }
-    PATH_LOCK(); for (int i = 0; i < g_nmnt; i++) if (g_mnt[i].name[0]) { snprintf(o->m[o->nm].name, sizeof o->m[0].name, "%s", g_mnt[i].name); o->m[o->nm].save = g_mnt[i].save; o->m[o->nm].held = g_mnt[i].held; o->m[o->nm++].img = g_mnt[i].img != NULL; }
+    if (!ss_disks_save(o)) { dm_ss_fs_free(o); return NULL; }
+    PATH_LOCK(); for (int i = 0; i < g_nmnt; i++) if (g_mnt[i].name[0]) { o->m[o->nm].scratch = g_mnt[i].scratch; snprintf(o->m[o->nm].name, sizeof o->m[0].name, "%s", g_mnt[i].name); o->m[o->nm].save = g_mnt[i].save; o->m[o->nm].held = g_mnt[i].held; o->m[o->nm++].img = g_mnt[i].img != NULL; }
     return o;
 }
 // 3DECKER-NX: the game's own save. A state never holds it and a load never touches it, so neither may happen while the game is part way through writing it: a file of the save open
-// for writing, or changes the game has not committed. A state made then would go on writing at old offsets into a save that has moved on since. Also a RAM disk of the
-// game's, whose files a state does not hold. Every game thread stands. 0: neither; else why
+// for writing, or changes the game has not committed. A state made then would go on writing at old offsets into a save that has moved on since. Also RAM disks
+// a state cannot hold (ss_disks_now). Every game thread stands. 0: neither; else why
 int dm_ss_fs_saving(char *why, size_t nwhy) {
     int r = 0;
     pthread_mutex_lock(&g_fh_mu);
@@ -2174,15 +2250,23 @@ int dm_ss_fs_saving(char *why, size_t nwhy) {
           if (!g_mnt[i].name[0]) continue;
           int x = g_mnt[i].txn_root;
           if (x >= 0 && (atomic_load(&g_mnt[x].first_write_ns) || atomic_load(&g_mnt[x].poison) || g_mnt[x].emptied)) r = 1;
-          else if (g_mnt[i].scratch) r = 2;
       } }
-    if (r) snprintf(why, nwhy, r == 1 ? "the game is writing its own save" : "this game keeps files in memory, and those cannot be saved yet");
+    if (!r) r = ss_disks_now();
+    if (r) snprintf(why, nwhy, r == 1 ? "the game is writing its own save" : r == 2 ? "this game keeps files in memory, and those cannot be saved yet" : "the game is changing the files it keeps in memory");
     return r;
 }
 void dm_ss_fs_io(ss_ar *a, struct ss_fs **pp) {
     struct ss_fs *o = *pp; if (a->rd) { o = *pp = calloc(1, sizeof *o); if (!o) { a->bad = 1; return; } }
-    ss_io(a, o, sizeof *o); if (a->rd) { o->f = NULL; o->m = NULL; if (a->bad) { memset(o, 0, sizeof *o); return; } }
+    ss_io(a, o, sizeof *o); if (a->rd) { o->f = NULL; o->m = NULL; o->d = NULL; o->r = NULL; memset(&o->b, 0, sizeof o->b); if (a->bad) { memset(o, 0, sizeof *o); return; } }
     ss_arr(a, &o->f, (size_t)o->n * sizeof *o->f); ss_arr(a, &o->m, (size_t)o->nm * sizeof *o->m);
+    if (o->nd < 0 || o->nd > MAX_MOUNT || o->nr < 0 || o->nr > SS_RFILES || o->bytes > SS_RBYTES) { o->nd = o->nr = 0; a->bad = 1; return; }
+    ss_arr(a, &o->d, (size_t)o->nd * sizeof *o->d); if (a->rd && o->d) for (int i = 0; i < o->nd; i++) o->d[i].staged[0] = 0;
+    if (!o->nd) return;
+    ss_arr(a, &o->r, (size_t)o->nr * sizeof *o->r); if (dm_ss_pack_io) dm_ss_pack_io(a, &o->b); else a->bad = 1;
+    if (!a->rd || a->bad) return;
+    if (o->b.n != o->bytes) a->bad = 1;
+    for (int i = 0; i < o->nd; i++) if (o->d[i].from < 0 || o->d[i].n < 0 || o->d[i].from > o->nr || o->d[i].n > o->nr - o->d[i].from || !memchr(o->d[i].name, 0, sizeof o->d[i].name)) a->bad = 1;
+    for (int i = 0; i < o->nr; i++) if (!memchr(o->r[i].rel, 0, sizeof o->r[i].rel) || o->r[i].rel[0] != '/' || strstr(o->r[i].rel, "/../") || o->r[i].at > o->bytes || o->r[i].n > o->bytes - o->r[i].at) a->bad = 1;
 }
 // What a handle to an image's file needs held: the image, and a compressed file's bytes. on 0: given back
 static int ss_img_hold(uint64_t h, int on) {
@@ -2192,15 +2276,61 @@ static int ss_img_hold(uint64_t h, int on) {
     if (z) nup_z_put(m, x->a);
     img_put_ref(si); img_put_ref(si); return 1;
 }
-int dm_ss_fs_fit(const struct ss_fs *o, char *why, size_t nwhy) {
-    for (int i = 0; i < o->nm; i++) { int f = 0; { PATH_LOCK(); for (int k = 0; k < g_nmnt; k++) f |= !strcmp(g_mnt[k].name, o->m[i].name) && (g_mnt[k].img != NULL) == o->m[i].img && g_mnt[k].save == o->m[i].save; } if (!f) { snprintf(why, nwhy, "the game has not opened its files yet (%s): load once its title screen is there", o->m[i].name); return 0; } }
+// The state's RAM disks, written out beside the ones in use. 0: not, why says it; what was written goes with o
+static int ss_disks_stage(struct ss_fs *o, char *why, size_t nwhy) {
+    if (!o->nd) return 1;
+    for (int i = 0; i < o->n; i++) {   // each file the game had open there has to be in it, or its handle would have nothing behind it
+        const ss_disk *d = ss_disk_of(o, o->f[i].path); if (!d) continue;
+        char fwd[1024], rel[512]; const char *p = fwd_slashes(o->f[i].path, fwd, sizeof fwd); int f = 0;
+        if (norm_rest(strchr(p, ':') + 1, rel, sizeof rel)) for (int k = d->from; k < d->from + d->n && !f; k++) f = !o->r[k].dir && !strcmp(o->r[k].rel, rel);
+        if (!f) { snprintf(why, nwhy, "the game's files are not mounted as they were (%s)", o->f[i].path); return 0; }
+    }
+    pthread_once(&g_ramdisk_once, ramdisk_clear_stale);   // before anything of ours is there: the game's first RAM disk would do it later
+    char rootb[1100]; const char *root = ramdisk_root(rootb, sizeof rootb); uint8_t *raw = malloc(o->bytes + 1);
+    if (!raw || !dm_ss_unpack || !dm_ss_unpack(&o->b, raw)) { free(raw); snprintf(why, nwhy, "there is not enough memory"); return 0; }
+    int ok = root && (!mkdir(root, 0755) || errno == EEXIST);
+    for (int i = 0; ok && i < o->nd; i++) {
+        ss_disk *d = &o->d[i]; char t[sizeof d->staged];
+        if (snprintf(t, sizeof t, "%s/ramdisk.XXXXXX", root) >= (int)sizeof t || !mkdtemp(t)) { ok = 0; break; }
+        memcpy(d->staged, t, sizeof t);
+        for (int k = d->from; ok && k < d->from + d->n; k++) {
+            const ss_rfile *x = &o->r[k]; char p[1600]; snprintf(p, sizeof p, "%s%s", d->staged, x->rel);
+            if (x->dir) { ok = !mkdir(p, 0755); continue; }
+            int fd = open(p, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0644); if (fd < 0) { ok = 0; break; }
+            uint64_t w = 0; while (w < x->n) { ssize_t q = pwrite(fd, raw + x->at + w, x->n - w, (off_t)w); if (q < 0 && errno == EINTR) continue; if (q <= 0) { if (!q) errno = ENOSPC; break; } w += (uint64_t)q; }
+            int e = errno; ok = w == x->n; struct timespec ts[2] = {{x->mt[0], x->mt[1]}, {x->mt[0], x->mt[1]}}; if (ok) futimens(fd, ts);
+            close(fd); if (!ok) errno = e;
+        }
+    }
+    int e = errno; free(raw);
+    if (!ok) { LOG("[RED] save state: a RAM disk could not be written out: errno %d", e); if (e == ENOSPC) snprintf(why, nwhy, "there is not enough storage"); else snprintf(why, nwhy, "the file cannot be written (%s)", strerror(e)); }
+    return ok;
+}
+// The staged folders take the place of the RAM disks there are; the disks the state does not have go, the ones it has and that are not mounted are. gone: the folders left over, the caller's to free
+static char *ss_disks_swap(struct ss_fs *o, int *ngone) {
+    int n = 0; size_t W = sizeof g_mnt[0].dir; char *gone = malloc((size_t)MAX_MOUNT * W); if (!gone) die("save state: no memory");
+    { PATH_LOCK(); pthread_mutex_lock(&g_lock);
+      for (int i = 0; i < g_nmnt; i++) if (g_mnt[i].name[0] && g_mnt[i].scratch) {
+          ss_disk *d = NULL; for (int k = 0; k < o->nd; k++) if (o->d[k].staged[0] && !strcmp(o->d[k].name, g_mnt[i].name)) d = &o->d[k];
+          memcpy(gone + (size_t)n++ * W, g_mnt[i].dir, W);
+          if (d) { strlcpy(g_mnt[i].dir, d->staged, W); d->staged[0] = 0; } else { g_mnt[i].name[0] = 0; g_mnt[i].overlay[0] = 0; g_mnt[i].mount_refs = 0; }
+      }
+      pthread_mutex_unlock(&g_lock); }
+    for (int k = 0; k < o->nd; k++) if (o->d[k].staged[0]) { if (mount_rom_ex(o->d[k].name, o->d[k].staged, 0, 0, 0, 0, 1) != RES_OK) die("save state: the RAM disk %s could not be mounted", o->d[k].name); o->d[k].staged[0] = 0; }
+    *ngone = n; return gone;
+}
+int dm_ss_fs_fit(struct ss_fs *o, char *why, size_t nwhy) {
+    for (int i = 0; i < o->nm; i++) if (o->m[i].scratch) {   // a RAM disk is made when it is not there; its name must not be another mount's
+        int f = 0; { PATH_LOCK(); for (int k = 0; k < g_nmnt; k++) f |= !g_mnt[k].scratch && !strcmp(g_mnt[k].name, o->m[i].name); }
+        if (f) { snprintf(why, nwhy, "the game's files are not mounted as they were (%s)", o->m[i].name); return 0; }
+    } else { int f = 0; { PATH_LOCK(); for (int k = 0; k < g_nmnt; k++) f |= !strcmp(g_mnt[k].name, o->m[i].name) && !g_mnt[k].scratch && (g_mnt[k].img != NULL) == o->m[i].img && g_mnt[k].save == o->m[i].save; } if (!f) { snprintf(why, nwhy, "the game has not opened its files yet (%s): load once its title screen is there", o->m[i].name); return 0; } }
     for (int i = 0; i < o->n; i++) if ((o->f[i].mode & (MODE_WRITE | MODE_APPEND)) && is_save_path(o->f[i].path)) { snprintf(why, nwhy, "it was made while the game was writing its own save"); return 0; }
     for (int i = 0; i < o->n; i++) if (IMG_H(FH_IN(o->f[i].h))) {
         int mi, si = -1; uint16_t gen = 0; int64_t k = -1; int r = img_path_ref(o->f[i].path, &mi, &k, &si, &gen); if (r && si >= 0) img_put_ref(si);
         uint64_t h = FH_IN(o->f[i].h); int si2 = -1; uint32_t k2 = 0; int live = img_get_handle_ref(h, &si2, &k2); if (live) img_put_ref(si2);
         if (!live || (r && k >= 0 && (h >> 32) != (IMG_HANDLE(si, gen, 0) >> 32))) { snprintf(why, nwhy, "the game's files are not mounted as they were (%s)", o->f[i].path); return 0; }
     }
-    return 1;
+    return ss_disks_stage(o, why, nwhy);
 }
 static int ss_fd_open(const fh_ent *e, int want) {   // a host file again, at the number the game knows it by
     int fd = labels_open(e->path, e->mode);
@@ -2212,22 +2342,25 @@ static int ss_fd_open(const fh_ent *e, int want) {   // a host file again, at th
     for (int i = 0; c && i < g_nmnt; i++) if (strlen(g_mnt[i].name) == ln && !strncmp(g_mnt[i].name, e->path, ln) && g_mnt[i].txn_root >= 0) { token = (uint16_t)(g_mnt[i].txn_root + 1); break; }
     atomic_store(&g_ftxn[want], token); return 1;
 }
-void dm_ss_fs_load(const struct ss_fs *o, int foreign) {
+void dm_ss_fs_load(struct ss_fs *o, int foreign) {
+    int ngone = 0; char *gone = ss_disks_swap(o, &ngone);   // 3DECKER-NX: before its files are opened again; a file on one is another file now, so none of them stays open
     { PATH_LOCK(); for (int k = 0; k < g_nmnt; k++) if (g_mnt[k].name[0] && g_mnt[k].save) { int held = 0; for (int i = 0; i < o->nm; i++) if (!strcmp(g_mnt[k].name, o->m[i].name)) held = o->m[i].held; g_mnt[k].held = held; } }   // what the game thinks it has mounted (mount_rom_ex)
     int same = 0, closed = 0, opened = 0, lost = 0; pthread_mutex_lock(&g_fh_mu); int nc = g_nfh; fh_ent *c = malloc((size_t)nc * sizeof *c + 1); if (!c) die("save state: no memory"); if (nc) memcpy(c, g_fh, (size_t)nc * sizeof *c); pthread_mutex_unlock(&g_fh_mu);
     for (int pass = 0; pass < 2; pass++) {   // first what comes to an image's file, so that none is let go that is needed again; then what goes
         for (int i = 0; i < o->n; i++) if (IMG_H(FH_IN(o->f[i].h))) { int have = 0; for (int k = 0; k < nc; k++) if (c[k].h == o->f[i].h) have = c[k].n;
             if (!pass) { for (int q = have; q < o->f[i].n; q++) if (ss_img_hold(o->f[i].h, 1)) opened++; else lost++; } else for (int q = o->f[i].n; q < have; q++) { ss_img_hold(o->f[i].h, 0); closed++; } }
     }
-    for (int k = 0; k < nc; k++) { int f = 0; for (int i = 0; i < o->n; i++) f |= o->f[i].h == c[k].h && (IMG_H(FH_IN(c[k].h)) || (!foreign && o->f[i].ser == c[k].ser));
+    for (int k = 0; k < nc; k++) { int f = 0; for (int i = 0; i < o->n; i++) f |= o->f[i].h == c[k].h && (IMG_H(FH_IN(c[k].h)) || (!foreign && o->f[i].ser == c[k].ser && !ss_disk_of(o, c[k].path)));
         if (f) { same++; continue; }
         if (IMG_H(FH_IN(c[k].h))) for (int q = 0; q < c[k].n; q++) ss_img_hold(c[k].h, 0); else { int fd = (int)FH_IN(c[k].h); g_fmode[fd] = 0; atomic_store(&g_ftxn[fd], 0); close(fd); } closed++; }
-    for (int i = 0; i < o->n; i++) if (!IMG_H(FH_IN(o->f[i].h))) { int f = 0; for (int k = 0; k < nc; k++) f |= !foreign && c[k].h == o->f[i].h && c[k].ser == o->f[i].ser;
+    for (int i = 0; i < o->n; i++) if (!IMG_H(FH_IN(o->f[i].h))) { int f = 0; for (int k = 0; k < nc; k++) f |= !foreign && c[k].h == o->f[i].h && c[k].ser == o->f[i].ser && !ss_disk_of(o, o->f[i].path);
         if (f) continue;
         if (ss_fd_open(&o->f[i], (int)FH_IN(o->f[i].h))) opened++; else { lost++; LOG("[RED] save state: %s could not be opened again: errno %d", o->f[i].path, errno); } }
     pthread_mutex_lock(&g_fh_mu); if (g_cfh < o->n) { fh_ent *q = realloc(g_fh, (size_t)o->n * sizeof *q); if (!q) die("save state: no memory"); g_fh = q; g_cfh = o->n; } g_nfh = o->n; if (o->n) memcpy(g_fh, o->f, (size_t)o->n * sizeof *g_fh);
     if (foreign) for (int i = 0; i < g_nfh; i++) g_fh[i].ser = ++g_fhser;   // numbers of this run
     pthread_mutex_unlock(&g_fh_mu); free(c);
+    for (int i = 0; i < ngone; i++) if (rm_tree(gone + (size_t)i * sizeof g_mnt[0].dir)) err_res("remove scratch disk", gone + (size_t)i * sizeof g_mnt[0].dir);
+    free(gone);
     if (closed || opened || lost) LOG("save state: files: %d as they were, %d closed, %d opened again, %d not possible", same, closed, opened, lost);
 }
 // (save states end)

@@ -25,15 +25,16 @@
 #include "../third_party/lz4/lz4.h"
 #include <sys/statvfs.h>
 #include "hle_coop.h"
-struct ss_threads; struct ss_map; struct ss_nvn; struct ss_vka; struct ss_fs; struct ss_ar;
+struct ss_threads; struct ss_map; struct ss_nvn; struct ss_vka; struct ss_fs; struct ss_ar; struct ss_rens;
 const char *dm_ss_threads_refuse(void), *dm_ss_map_refuse(void); int dm_ss_fs_saving(char *why, size_t n); int vka_guest_enabled(void); extern _Atomic int vka_gl_used; extern int dm_jit_used, g_hook_pack;
 int dm_ss_stop(uint64_t timeout_ns, char *why, size_t n); const char *dm_ss_stop_why(void); void dm_guest_resume_all(void); int dm_ss_busy(void);
 struct ss_threads *dm_ss_threads_save(void); void dm_ss_threads_free(struct ss_threads *); int dm_ss_threads_fit(const struct ss_threads *, int, char *, size_t); void dm_ss_threads_load(const struct ss_threads *, int); void dm_ss_threads_io(ss_ar *, struct ss_threads **);
 int dm_ss_hosts_bound(const struct ss_threads *); void dm_ss_hosts_begin(void); int dm_ss_hosts_left(void); void dm_ss_hosts_revive(void);
 int dm_ss_regions(ss_range *r, int max); struct ss_map *dm_ss_map_save(void); void dm_ss_map_free(struct ss_map *); int dm_ss_map_fit(const struct ss_map *, char *, size_t); void dm_ss_map_load(const struct ss_map *); void dm_ss_map_io(ss_ar *, struct ss_map **); int dm_ss_modules(ss_mod *, int);
-struct ss_fs *dm_ss_fs_save(void); void dm_ss_fs_free(struct ss_fs *); void dm_ss_fs_io(ss_ar *, struct ss_fs **); int dm_ss_fs_fit(const struct ss_fs *, char *, size_t); void dm_ss_fs_load(const struct ss_fs *, int); int dm_ss_fs_dirs(void);
-void dm_ss_oe_nudge(int on); void dm_audren_hold(int on); int dm_audren_retire(void); void dm_audren_back(void); int dm_audren_served(void);
+struct ss_fs *dm_ss_fs_save(void); void dm_ss_fs_free(struct ss_fs *); void dm_ss_fs_io(ss_ar *, struct ss_fs **); int dm_ss_fs_fit(struct ss_fs *, char *, size_t); void dm_ss_fs_load(struct ss_fs *, int); int dm_ss_fs_dirs(void);
+void dm_ss_oe_nudge(int on); void dm_audren_hold(int on); int dm_audren_retire(void); void dm_audren_back(void);
 struct ss_ar *dm_ss_audren_save(void); void dm_ss_audren_free(struct ss_ar *); void dm_ss_audren_io(ss_ar *, struct ss_ar **); int dm_ss_audren_open(const struct ss_ar *); void dm_ss_audren_load(const struct ss_ar *);
+struct ss_rens *dm_ss_rens_save(void); void dm_ss_rens_free(struct ss_rens *); void dm_ss_rens_io(ss_ar *, struct ss_rens **); void dm_ss_rens_load(struct ss_rens *); int dm_audren_svc_quiet(void);   // hle_audren_svc.c
 struct ss_aouts *dm_ss_aouts_save(void); void dm_ss_aouts_free(struct ss_aouts *); void dm_ss_aouts_io(ss_ar *, struct ss_aouts **); void dm_ss_aouts_load(const struct ss_aouts *); void dm_ss_aouts_hold(int on);
 int dm_ss_movie_retire(void), dm_ss_movie_thread(void); void dm_ss_movie_back(int thr);
 void dm_guest_clock_floor(uint64_t ns); int dm_objmap_get(void **kv, int max); void dm_objmap_drop_lent(void); uint64_t dm_nvn_frame_count(void);
@@ -103,11 +104,11 @@ typedef struct {
     int nmod, nr; uint64_t nb; ss_mod mod[MODS];
 } hdr_t;
 #define MAGIC8 "3DKSTATE"
-enum { VER = 7, HDR = 16384 };
+enum { VER = 8, HDR = 16384 };
 _Static_assert(sizeof(hdr_t) <= HDR, "header");
 typedef struct {
     int fd; hdr_t h; ss_range *r; fblk *b; uint32_t lend[LENDS]; int nom, nbd, mthr; void **om; bound_t *bd;
-    struct ss_threads *th; struct ss_map *map; struct ss_nvn *nvn; struct ss_vka *vka; struct ss_fs *fs; struct ss_ar *ar; struct ss_aouts *ao; int nkv; uint8_t *kv;
+    struct ss_threads *th; struct ss_map *map; struct ss_nvn *nvn; struct ss_vka *vka; struct ss_fs *fs; struct ss_ar *ar; struct ss_rens *rn; struct ss_aouts *ao; int nkv; uint8_t *kv;
 } state_t;
 // ---------- Host variables carried as they are (DM_SS_KEEP) ----------
 static struct { const char *name; void *p; size_t n; } g_kv[96]; static int g_nkv; static void (*g_after[16])(int); static int g_nafter;   // filled by constructors, before any thread
@@ -193,7 +194,7 @@ void dm_ss_pack_io(ss_ar *a, ss_blob *o) {
 static void state_free(state_t *s) {
     if (!s) return;
     if (s->fd > 0) close(s->fd);
-    free(s->r); free(s->b); free(s->om); free(s->bd); dm_ss_threads_free(s->th); dm_ss_map_free(s->map); nvn_ss_free(s->nvn); vka_ss_free(s->vka); dm_ss_fs_free(s->fs); dm_ss_audren_free(s->ar); dm_ss_aouts_free(s->ao); free(s->kv); free(s);
+    free(s->r); free(s->b); free(s->om); free(s->bd); dm_ss_threads_free(s->th); dm_ss_map_free(s->map); nvn_ss_free(s->nvn); vka_ss_free(s->vka); dm_ss_fs_free(s->fs); dm_ss_audren_free(s->ar); dm_ss_rens_free(s->rn); dm_ss_aouts_free(s->ao); free(s->kv); free(s);
 }
 static void parts(ss_ar *a, state_t *s) {   // everything behind the memory, read and written in this order
     uint32_t m = 0x53535331;
@@ -201,7 +202,7 @@ static void parts(ss_ar *a, state_t *s) {   // everything behind the memory, rea
     ss_arr(a, &s->r, (size_t)s->h.nr * sizeof *s->r); ss_arr(a, &s->b, (size_t)s->h.nb * sizeof *s->b); ss_io(a, s->lend, sizeof s->lend); MARK();
     ss_io(a, &s->nom, 4); ss_arr(a, &s->om, (size_t)s->nom * 2 * sizeof *s->om); ss_io(a, &s->nbd, 4); ss_arr(a, &s->bd, (size_t)s->nbd * sizeof *s->bd); ss_io(a, &s->mthr, 4); MARK();
     ss_io(a, &s->nkv, 4); if (s->nkv != kv_size()) a->bad = 1; ss_arr(a, &s->kv, (size_t)s->nkv); MARK();
-    dm_ss_threads_io(a, &s->th); MARK(); dm_ss_map_io(a, &s->map); MARK(); dm_ss_fs_io(a, &s->fs); MARK(); dm_ss_audren_io(a, &s->ar); MARK(); dm_ss_aouts_io(a, &s->ao); MARK(); nvn_ss_io(a, &s->nvn); MARK(); vka_ss_io(a, &s->vka); MARK();
+    dm_ss_threads_io(a, &s->th); MARK(); dm_ss_map_io(a, &s->map); MARK(); dm_ss_fs_io(a, &s->fs); MARK(); dm_ss_audren_io(a, &s->ar); MARK(); dm_ss_rens_io(a, &s->rn); MARK(); dm_ss_aouts_io(a, &s->ao); MARK(); nvn_ss_io(a, &s->nvn); MARK(); vka_ss_io(a, &s->vka); MARK();
 #undef MARK
 }
 #define HOST_AT 0x3e00000000ull   // nxplace.c
@@ -231,6 +232,7 @@ static int hold(uint64_t timeout_ns, char *msg, size_t n) {
         if (!dm_ss_stop(60000000ull, msg, n)) {
             if (dm_ss_fs_dirs() && now_ns() - t0 < timeout_ns / 4) snprintf(msg, n, "the game is reading a folder");   // (a folder it never closes does not count)
             else if (dm_ss_fs_saving(msg, n)) ;   // the game's own save is never caught half written
+            else if (!dm_audren_svc_quiet()) snprintf(msg, n, "the sound did not stop");
             else if (vka_ss_idle(400000000ull)) { dm_ss_oe_nudge(0); return 1; }
             else snprintf(msg, n, "the GPU did not finish");
             dm_guest_resume_all();
@@ -274,7 +276,6 @@ int dm_state_save(const char *path, char *msg, size_t n) {
     pthread_mutex_lock(&g_st_mu); atomic_store(&g_prog, 0); int ok = 0, held = 0; state_t *s = calloc(1, sizeof *s); uint64_t t0 = now_ns(), t1 = 0, t2 = 0; char tmp[1200]; snprintf(tmp, sizeof tmp, "%s.tmp", path); msg[0] = 0;
     if (!s) { snprintf(msg, n, "there is not enough memory"); goto out; }
     if (!allowed(msg, n)) goto out;
-    if (dm_audren_served()) { snprintf(msg, n, "this game's sound cannot be saved yet"); goto out; }
     if (dm_ue_heap_lost()) { snprintf(msg, n, "part of this game's memory is out of reach"); goto out; }
     if (!settled(msg, n)) goto out;
     head(&s->h); s->fd = open(tmp, O_RDWR | O_CREAT | O_TRUNC | O_CLOEXEC, 0644); if (s->fd < 0) { snprintf(msg, n, "the file cannot be written (%s)", strerror(errno)); goto out; }
@@ -288,8 +289,8 @@ int dm_state_save(const char *path, char *msg, size_t n) {
     if (s->om) s->nom = dm_objmap_get(s->om, LENDS);
     for (int i = 0; i < g_nbefore; i++) g_before[i]();
     s->nkv = kv_size(); if ((s->kv = malloc((size_t)s->nkv + 1))) kv_copy(s->kv, 0);
-    s->mthr = dm_ss_movie_thread(); s->th = dm_ss_threads_save(); s->map = dm_ss_map_save(); s->fs = dm_ss_fs_save(); s->ar = dm_ss_audren_save(); s->ao = dm_ss_aouts_save(); s->nvn = nvn_ss_save(); s->vka = vka_ss_save();
-    if (!s->b || !s->kv || !s->om || !s->bd || !s->th || !s->map || !s->fs || !s->ar || !s->ao || !s->nvn || !s->vka) { snprintf(msg, n, "there is not enough memory (%d ranges)", s->h.nr); goto out; }
+    s->mthr = dm_ss_movie_thread(); s->th = dm_ss_threads_save(); s->map = dm_ss_map_save(); s->fs = dm_ss_fs_save(); s->ar = dm_ss_audren_save(); s->rn = dm_ss_rens_save(); s->ao = dm_ss_aouts_save(); s->nvn = nvn_ss_save(); s->vka = vka_ss_save();
+    if (!s->b || !s->kv || !s->om || !s->bd || !s->th || !s->map || !s->fs || !s->ar || !s->rn || !s->ao || !s->nvn || !s->vka) { snprintf(msg, n, "there is not enough memory (%d ranges)", s->h.nr); goto out; }
     job_t j = {.s = s, .p0 = 0, .p1 = 85}; atomic_store(&j.at, HDR); crew(work, &j);
     let_go(); held = 0; t2 = now_ns();
     if (atomic_load(&j.bad)) { snprintf(msg, n, atomic_load(&j.bad) == ENOSPC ? "there is not enough storage" : "the file cannot be written (%s)", strerror(atomic_load(&j.bad))); goto out; }
@@ -335,7 +336,7 @@ int dm_state_load(const char *path, char *msg, size_t n) {
     if (!allowed(msg, n)) goto out;
     if (foreign && h->bound[0]) { snprintf(msg, n, "it only loads in the run it was made in: %s", h->bound); goto out; }
     if (foreign && dm_nvn_frame_count() < 60) { snprintf(msg, n, "the game is still starting"); goto out; }
-    if (dm_audren_served() || !settled(msg, n)) { if (!msg[0]) snprintf(msg, n, "this game's sound cannot be put back"); goto out; }
+    if (!settled(msg, n)) goto out;
     { ss_ar a = {.f = fopen(path, "r"), .rd = 1}; if (!a.f || fseeko(a.f, (off_t)h->rest, SEEK_SET)) a.bad = 1; else { setvbuf(a.f, NULL, _IOFBF, 1 << 20); parts(&a, s); } if (a.f) fclose(a.f); if (a.bad) { snprintf(msg, n, "the file cannot be read"); goto out; } }
     // 3DECKER-NX: a state made at another resolution scale: the running game goes to that one first, as a live change does (vka_rs_live). The scale also changes by itself when the phone is
     // hot, and the player was told to set one they could not. What follows it later (the panel, the heat) goes on as ever
@@ -358,7 +359,7 @@ int dm_state_load(const char *path, char *msg, size_t n) {
     dm_ss_ueheap_loaded();
     for (int i = 0; i < s->nom; i++) objmap_put(s->om[i * 2], s->om[i * 2 + 1]);
     if (foreign) dm_guest_clock_floor(h->clock);
-    nvn_ss_after(s->nvn); atomic_store(&g_prog, 92); vka_ss_load(s->vka); atomic_store(&g_prog, 98); dm_ss_fs_load(s->fs, foreign); dm_ss_audren_load(s->ar); dm_ss_movie_back(s->mthr); dm_ss_threads_load(s->th, foreign); g_taken = s->th; s->th = NULL;
+    nvn_ss_after(s->nvn); atomic_store(&g_prog, 92); vka_ss_load(s->vka); atomic_store(&g_prog, 98); dm_ss_fs_load(s->fs, foreign); dm_ss_audren_load(s->ar); dm_ss_rens_load(s->rn); dm_ss_movie_back(s->mthr); dm_ss_threads_load(s->th, foreign); g_taken = s->th; s->th = NULL;
     if (dm_fps_state) memcpy(dm_fps_state, page, sizeof page);
     kv_copy(s->kv, 1); for (int i = 0; i < g_nafter; i++) g_after[i](foreign);
     uint64_t t2 = now_ns(); let_go(); held = 0; left = 0; ok = 1;

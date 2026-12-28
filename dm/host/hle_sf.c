@@ -9,6 +9,7 @@
 // then the data words, whose CMIF part starts 16-byte aligned to the buffer: in a domain session the domain header {u8 type, u8 objects, u16 size, u32 object, u32, u32 token} first,
 // then {"SFCI", version, command, token} and the arguments. The response is the same with {u32 objects, 3 × u32} and {"SFCO", version, result, token}
 #include "hle.h"
+#include "hle_savestate.h"
 #include <pthread.h>
 
 #define SF_H0 0xd0000u   // session handles: outside the kernel handle table (0x1000 + slot, 4096 slots, hle_thread.c)
@@ -16,6 +17,7 @@
 // A service's own answer to a command: its result, and a kernel handle to copy to the client in *copy (0: none). NULL: success, zeroed output (olsc:u)
 typedef Result (*sf_answer)(unsigned cmd, uint32_t *copy);
 static struct { char name[16]; int used, domain; uint64_t seen; sf_answer answer; sf_serve serve; unsigned next_obj; } g_sf[SF_MAX];   // PEANUTS: seen is a 64-bit set of the objects / commands logged; serve, next_obj: services that read their requests (hle.h sf_req)
+DM_SS_KEEP(g_sf)   // 3DECKER-NX: save states: the game keeps the sessions' numbers; the answering functions lie where they did (hle_savestate.c host_id)
 static pthread_mutex_t g_sf_mu = PTHREAD_MUTEX_INITIALIZER;
 static const char *const sf_served[] = {"olsc:u", "caps:su", "caps:u", "caps:a", "caps:c", "caps:sc", "caps:ss", "bt", "btm:u", "mnpp:app"};   // PEANUTS(upstream-candidate): offline Bluetooth
 // mnpp:app (13.0.0+, mission events): Initialize (command 0) takes a PID and a reserved u64, SubmitEvent (1) a Uid and an input buffer; neither has output. SNES – Nintendo Switch Online 6.0.0

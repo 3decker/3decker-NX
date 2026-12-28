@@ -33,10 +33,12 @@
 // Open: effects are not mixed, splitters and the performance buffer are ignored; a renderer rate other than 48000 is only
 // linearly resampled per block (peanuts-docs/reference/audio.md "An SDK with no renderer of its own")
 #include "hle.h"
+#include "hle_savestate.h"
 #include <math.h>
 #include <pthread.h>
 #include <stdatomic.h>
 #include <time.h>
+#include <unistd.h>
 
 void *dm_pcmout_open(int ch);
 void dm_pcmout_close(void *k);
@@ -245,6 +247,23 @@ static int render_frame(ren_t *r, int16_t *out) {
     return no;
 }
 
+// 3DECKER-NX: save states: while one is written or loaded the render threads stay out of the renderers' state and signal nothing (dm_audren_hold, hle_audren.c). g_ren_in: who is still at it
+static _Atomic int g_ren_hold, g_ren_in;
+static int ren_enter(ren_t *r) {   // 0: the renderer closed meanwhile
+    while (dm_ss_on()) {
+        atomic_fetch_add(&g_ren_in, 1); if (!atomic_load(&g_ren_hold)) return 1;
+        atomic_fetch_sub(&g_ren_in, 1); if (!atomic_load(&r->open)) return 0;
+        usleep(1000);
+    }
+    return 1;
+}
+static void ren_leave(void) { if (dm_ss_on()) atomic_fetch_sub(&g_ren_in, 1); }
+void dm_audren_svc_hold(int on) {   // before the game's threads are stopped: a signal under way needs their lock
+    atomic_store(&g_ren_hold, on); if (!on) return;
+    for (int i = 0; i < 400 && atomic_load(&g_ren_in); i++) usleep(250);
+}
+int dm_audren_svc_quiet(void) { return !atomic_load(&g_ren_in); }
+
 // ---------- the render thread ----------
 // One block per 5 ms by the clock (0.5 % fast, so the output's queue fills in the end and the output paces the thread), as hle_audren.c's render_main
 static void *ren_tick(void *arg) {
@@ -270,6 +289,7 @@ static void *ren_tick(void *arg) {
         else if (held && t > next) next = t;
         else if (next > t) { struct timespec ts = {(time_t)((next - t) / 1000000000ull), (long)((next - t) % 1000000000ull)}; nanosleep(&ts, NULL); }
         next += FRAME_NS - FRAME_NS / 200;
+        if (!ren_enter(r)) break;   // 3DECKER-NX: save states
         gbuf *b = free_list[--nfree];
         pthread_mutex_lock(&r->mu);
         int n = render_frame(r, (int16_t *)b->ptr);
@@ -279,6 +299,7 @@ static void *ren_tick(void *arg) {
         if (r->rate != OUT_RATE && !rate_logged++) LOG("[RED] audren: the renderer runs at %d Hz; its blocks are resampled linearly per block to %d Hz", r->rate, OUT_RATE);
         atomic_fetch_add(&r->frames, 1);
         if (r->ev_w) hle_signal_event_handle(r->ev_w);
+        ren_leave();   // 3DECKER-NX
     }
     dm_pcmout_close(out);
     return NULL;
@@ -451,3 +472,57 @@ Result dm_audren_serve(sf_req *q) {
         default: LOG("[RED] audren: renderer command %u not served", q->cmd); return RES_OK;
     }
 }
+
+// 3DECKER-NX: save states (hle_savestate.c): the renderers of a state: what the game's updates set and where each voice stands. A voice's buffers are in the game's memory, the event's
+// handles in the thread part, the session in hle_sf.c. All under dm_audren_svc_hold with the game standing. A render thread that both have goes on; the output is the host's
+typedef struct {
+    int used, slot, kind; unsigned obj; int32_t rate, samples, mixbufs, voices; uint32_t ev_r, ev_w, limit; int started; uint64_t frames;
+    rmix mix[MIX_MAX]; int nmix, sink_n; int8_t sink_in[6]; int logged, nv; vstate *v; float (*res)[MIXBUF];
+} ss_ren;
+struct ss_rens { ss_ren r[REN_MAX * 2]; };
+void dm_ss_rens_free(struct ss_rens *o) { if (o) { for (int i = 0; i < REN_MAX * 2; i++) { free(o->r[i].v); free(o->r[i].res); } free(o); } }
+struct ss_rens *dm_ss_rens_save(void) {
+    struct ss_rens *o = calloc(1, sizeof *o); int ok = o != NULL;
+    pthread_mutex_lock(&g_ren_mu);
+    for (int i = 0; ok && i < REN_MAX * 2; i++) {
+        const ren_t *r = &g_ren[i]; ss_ren *s = &o->r[i]; if (!r->used) continue;
+        s->used = 1; s->slot = r->slot; s->kind = r->kind; s->obj = r->obj; if (r->kind != 1) continue;
+        s->rate = r->rate; s->samples = r->samples; s->mixbufs = r->mixbufs; s->voices = r->voices; s->ev_r = r->ev_r; s->ev_w = r->ev_w; s->limit = r->limit;
+        s->started = atomic_load(&r->started); s->frames = atomic_load(&r->frames); memcpy(s->mix, r->mix, sizeof s->mix); s->nmix = r->nmix; s->sink_n = r->sink_n;
+        memcpy(s->sink_in, r->sink_in, sizeof s->sink_in); s->logged = r->logged; s->nv = r->nv;
+        s->v = malloc((size_t)r->nv * sizeof *s->v); s->res = malloc(RES_MAX * sizeof *s->res); if (!s->v || !s->res) { ok = 0; break; }
+        memcpy(s->v, r->v, (size_t)r->nv * sizeof *s->v); memcpy(s->res, r->res, RES_MAX * sizeof *s->res);
+    }
+    pthread_mutex_unlock(&g_ren_mu);
+    if (!ok) { dm_ss_rens_free(o); o = NULL; }
+    return o;
+}
+void dm_ss_rens_io(ss_ar *a, struct ss_rens **pp) {
+    ss_arr(a, pp, sizeof **pp); struct ss_rens *o = *pp; if (!o) return;
+    if (a->rd) for (int i = 0; i < REN_MAX * 2; i++) { o->r[i].v = NULL; o->r[i].res = NULL; }
+    for (int i = 0; i < REN_MAX * 2 && !a->bad; i++) {
+        ss_ren *s = &o->r[i]; if (!s->used || s->kind != 1) continue;
+        if (s->nv <= 0 || s->nv > VOICE_MAX || s->nmix < 0 || s->nmix > MIX_MAX || s->sink_n < 0 || s->sink_n > 6) { a->bad = 1; return; }
+        ss_arr(a, &s->v, (size_t)s->nv * sizeof *s->v); ss_arr(a, &s->res, RES_MAX * sizeof *s->res);
+    }
+}
+void dm_ss_rens_load(struct ss_rens *o) {   // takes the arrays of o
+    int kept = 0, made = 0, gone = 0; pthread_mutex_lock(&g_ren_mu);
+    for (int i = 0; i < REN_MAX * 2; i++) {
+        ren_t *r = &g_ren[i]; ss_ren *s = &o->r[i]; int run = r->used && r->kind == 1, want = s->used && s->kind == 1;
+        if (run && !want) { atomic_store(&r->open, 0); if (r->ticking) pthread_join(r->tick, NULL); free(r->v); free(r->res); r->v = NULL; r->res = NULL; gone++; }
+        if (!run) memset(r, 0, sizeof *r);
+        r->used = s->used; r->slot = s->slot; r->kind = s->kind; r->obj = s->obj; if (!want) continue;
+        free(r->v); free(r->res); r->v = s->v; r->res = s->res; s->v = NULL; s->res = NULL;
+        r->rate = s->rate; r->samples = s->samples; r->mixbufs = s->mixbufs; r->voices = s->voices; r->ev_r = s->ev_r; r->ev_w = s->ev_w; r->limit = s->limit; r->nv = s->nv;
+        memcpy(r->mix, s->mix, sizeof r->mix); r->nmix = s->nmix; r->sink_n = s->sink_n; memcpy(r->sink_in, s->sink_in, sizeof r->sink_in); r->logged = s->logged;
+        atomic_store(&r->frames, s->frames); atomic_store(&r->started, s->started);
+        if (run) { kept++; continue; }
+        pthread_mutex_init(&r->mu, NULL); atomic_store(&r->open, 1); made++;
+        if (pthread_create(&r->tick, NULL, ren_tick, r)) die("save state: the sound's thread could not be started");
+        r->ticking = 1;
+    }
+    pthread_mutex_unlock(&g_ren_mu);
+    if (kept || made || gone) LOG("save state: the host's sound renderers: %d go on, %d started, %d ended", kept, made, gone);
+}
+// (save states end)
