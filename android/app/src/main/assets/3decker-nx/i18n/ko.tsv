@@ -34,7 +34,7 @@ More details	자세히 보기
 Share	공유
 Share log	로그 공유
 Share log…	로그 공유…
-Copy report	보고서 복사
+Copy report	신고 복사
 Details copied	세부 정보를 복사했어요
 Help	도움말
 Reset	초기화
@@ -94,7 +94,7 @@ Allow file access	파일 액세스 허용
 Games in this app:	이 앱의 게임:
 Request a game	게임 요청
 Ask for a game to be added (opens GitHub Discussions)	게임 추가를 요청해요(GitHub Discussions가 열려요)
-Report this game	이 게임 제보
+Report this game	이 게임 신고
 What works, or a problem, on GitHub	잘 되는 점이나 문제를 GitHub에 알리기
 Keep Ready, Not prepared yet and Not supported yet apart	'준비됨', '아직 준비 안 됨', '아직 지원 안 됨'을 구분해서 표시
 # Settings: sections
@@ -323,7 +323,7 @@ Known issues	알려진 문제
 Supported	지원됨
 What you need	필요한 것
 Not in your library	라이브러리에 없음
-Reports on GitHub	GitHub의 보고서
+Reports on GitHub	GitHub의 신고
 Pictures	이미지
 Cover	표지
 Banner	배너
@@ -2301,7 +2301,7 @@ Last played today	마지막 플레이: 오늘
 Last played yesterday	마지막 플레이: 어제
 Next	다음
 Now	지금
-Screens off	화면 끔
+Screens off	화면 끄기
 Starting the game	게임 시작 중
 An older build	이전 빌드
 Game stopped	게임이 멈춤
@@ -3310,12 +3310,12 @@ Good	좋음
 Great	아주 좋음
 What happened with {}?	{}에 무슨 일이 있었나요?
 How did it run overall?	전반적으로 어땠나요?
-Send a report	보고서 보내기
+Send a report	신고 보내기
 This is what will be sent	보낼 내용이에요
 Open GitHub	GitHub 열기
-GitHub opens with this filled in. Sign in, add what happened if you like, and press Create. Reports are public: they help others with your phone and help improve the settings.	내용이 채워진 GitHub가 열려요. 로그인하고, 원하면 있었던 일을 덧붙인 뒤 Create를 누르세요. 보고서는 공개돼요: 같은 휴대폰을 쓰는 사람을 돕고 설정 개선에 도움이 돼요.
+GitHub opens with this filled in. Sign in, add what happened if you like, and press Create. Reports are public: they help others with your phone and help improve the settings.	내용이 채워진 GitHub가 열려요. 로그인하고, 원하면 있었던 일을 덧붙인 뒤 Create를 누르세요. 신고는 공개돼요: 같은 휴대폰을 쓰는 사람을 돕고 설정 개선에 도움이 돼요.
 No file names, folders or accounts are in it.	파일 이름, 폴더, 계정은 들어 있지 않아요.
-A report helps others with your phone, and helps recommend settings for it. You see everything before it is sent.	보고서는 같은 휴대폰을 쓰는 사람을 돕고 권장 설정을 정하는 데 도움이 돼요. 보내기 전에 모든 내용을 볼 수 있어요.
+A report helps others with your phone, and helps recommend settings for it. You see everything before it is sent.	신고는 같은 휴대폰을 쓰는 사람을 돕고 권장 설정을 정하는 데 도움이 돼요. 보내기 전에 모든 내용을 볼 수 있어요.
 Update {} is available	업데이트 {} 사용 가능
 You have {}. The new version brings fixes and improvements; its notes are on the next page.	현재 {}이에요. 새 버전에는 수정과 개선이 있어요. 설명은 다음 페이지에 있어요.
 Other app	다른 앱
@@ -3338,10 +3338,10 @@ Still open	아직 열려 있음
 What happened? (optional)	무슨 일이 있었나요? (선택)
 Send	보내기
 Sending…	보내는 중…
-Thank you!	감사합니다!
+Thank you!	고마워요!
 See it	보기
 Could not send it	보낼 수 없었어요
-Too many reports today. Try again tomorrow, or send it with GitHub.	오늘 보고서가 너무 많아요. 내일 다시 시도하거나 GitHub로 보내세요.
+Too many reports today. Try again tomorrow, or send it with GitHub.	오늘 신고가 너무 많아요. 내일 다시 시도하거나 GitHub로 보내세요.
 Check the internet connection and try again, or send it with GitHub.	인터넷 연결을 확인하고 다시 시도하거나 GitHub로 보내세요.
 Play better on your Samsung	Samsung에서 더 잘 플레이하기
 1. Add 3decker-NX to Game Launcher (Game Launcher › Library › ⋮ › Add apps). Then Game Booster treats it as a game and does not slow it down like an ordinary app.	1. 3decker-NX를 Game Launcher에 추가하세요(Game Launcher › 라이브러리 › ⋮ › 앱 추가). 그러면 Game Booster가 게임으로 취급해 일반 앱처럼 느리게 하지 않아요.
@@ -3378,7 +3378,7 @@ GameCube and Wii games can earn RetroAchievements: this opens Dolphin's page to 
 How Samsung's Game Launcher and Game Booster can help instead of slowing games down, and Pause USB PD charging for playing on the charger.	Samsung의 Game Launcher와 Game Booster가 게임을 느리게 하는 대신 돕는 방법, 그리고 충전하며 플레이할 때의 'USB PD 충전 일시중지'.
 Attach the game's log (its first and last lines, without file names, folders or keys): it shows what went wrong	게임 로그 첨부(처음과 마지막 줄, 파일 이름·폴더·키 없음): 무엇이 잘못됐는지 보여줘요
 Attach the preparation log (its first and last lines, without file names, folders or keys): it shows where it stopped	준비 로그 첨부(처음과 마지막 줄, 파일 이름·폴더·키 없음): 어디서 멈췄는지 보여줘요
-It did not finish preparing? Send a report with its log	준비가 끝나지 않았나요? 로그를 첨부해 보고서를 보내세요
+It did not finish preparing? Send a report with its log	준비가 끝나지 않았나요? 로그를 첨부해 신고를 보내세요
 # Cheat and mod downloads (from Cherry Native 1.2.0)
 Download cheats	치트 다운로드
 From the community databases, for your version	커뮤니티 데이터베이스에서, 내 버전용
@@ -3695,7 +3695,7 @@ The phone is hot: resolution scale lowered to {} for now. It goes back up when t
 # Report saved without a browser
 Save to Downloads	다운로드에 저장
 Saved in Downloads: {}	다운로드에 저장됨: {}
-The report could not be saved in Downloads: {}	보고서를 다운로드에 저장할 수 없었어요: {}
+The report could not be saved in Downloads: {}	신고를 다운로드에 저장할 수 없었어요: {}
 # Frame generation's engines (built-in ZeroFG or Lossless Scaling)
 Engine	엔진
 Built-in	내장
@@ -3729,12 +3729,12 @@ Too many messages today. Try again tomorrow.	오늘 메시지가 너무 많아�
 Check the internet connection and try again.	인터넷 연결을 확인하고 다시 시도하세요.
 Game compatibility	게임 호환성
 We need more information	추가 정보가 필요해요
-The developer has a question about your report #{}:	개발자가 내 보고서 #{}에 대해 질문이 있어요:
+The developer has a question about your report #{}:	개발자가 내 신고 #{}에 대해 질문이 있어요:
 Your answer (optional)	내 답변(선택)
 Attach the game's newest log (without file names, folders or keys): play until the problem happens again first, then answer	게임의 최신 로그 첨부(파일 이름·폴더·키 없음): 먼저 문제가 다시 생길 때까지 플레이한 뒤 답하세요
-Your answer is added to the public report on GitHub.	답변은 GitHub의 공개 보고서에 추가돼요.
+Your answer is added to the public report on GitHub.	답변은 GitHub의 공개 신고에 추가돼요.
 Write an answer or attach the log.	답변을 쓰거나 로그를 첨부하세요.
-Thank you! Your answer was added to report #{}.	감사합니다! 답변이 보고서 #{}에 추가됐어요.
+Thank you! Your answer was added to report #{}.	고마워요! 답변이 신고 #{}에 추가됐어요.
 Could not send it. It will be asked again at the next start.	보낼 수 없었어요. 다음에 시작할 때 다시 물어봐요.
 The saves of the other consoles too:	다른 콘솔의 세이브도:
 Back them up first: they are not in Backup saves.	먼저 백업하세요: '세이브 백업'에는 들어 있지 않아요.
@@ -4195,7 +4195,7 @@ It builds first. It takes {}. Build next puts it right after the game that build
 Nothing starts until Resume. {} goes on first, where it stopped.	'이어하기'까지는 아무것도 시작하지 않아요. {}이(가) 멈춘 곳부터 먼저 계속해요.
 Resume goes on with {}, where it stopped.	'이어하기'는 {}을(를) 멈춘 곳부터 계속해요.
 The build of {} stops. What it made so far is kept, and the next build goes on from there.	{}의 빌드를 멈춰요. 지금까지 만든 것은 유지되고, 다음 빌드가 거기서 이어가요.
-This builds {} without the shaders that come with its DLC. The base game runs, and what the DLC adds is drawn without them. Import again with DLC makes them later. Your game files and saves do not change.	DLC에 딸린 셰이더 없이 {}을(를) 빌드해요. 기본 게임은 실행되며 DLC가 추가하는 것은 셰이더 없이 그려져요. 'DLC를 넣어 다시 가져오기'로 나중에 만들어요. 게임 파일과 세이브는 바뀌지 않아요.
+This builds {} without the shaders that come with its DLC. The base game runs, and what the DLC adds is drawn without them. Import again with DLC makes them later. Your game files and saves do not change.	DLC에 딸린 셰이더 없이 {}을(를) 빌드해요. 기본 게임은 실행되며 DLC가 추가하는 것은 셰이더 없이 그려져요. 'DLC와 함께 다시 가져오기'로 나중에 만들어요. 게임 파일과 세이브는 바뀌지 않아요.
 This app version makes shaders in a new way, so this game's shaders are made again once, with Rebuild or Update shaders. It plays with the shaders it has until then.	이 앱 버전은 셰이더를 새 방식으로 만들어서, 이 게임의 셰이더를 '다시 빌드'나 '셰이더 업데이트'로 한 번 다시 만들어요. 그때까지는 지금 셰이더로 플레이해요.
 {} dual-screen companions in the catalog	카탈로그의 두 화면 컴패니언 {}개
 {} game in your list	목록에 게임 {}개
@@ -5181,7 +5181,7 @@ Tap a game, then Play. While you play, tap the left edge of the screen near the 
 Something not working? Settings › Help › Readiness check says whether your phone is ready, and Share log sends what happened.	뭔가 안 되나요? 설정 › 도움말 › '준비 상태 점검'이 휴대폰이 준비됐는지 알려주고, '로그 공유'가 일어난 일을 보내요.
 Open Settings	설정 열기
 What to do first: keys, your games folder, Prepare, Play	먼저 할 일: 키, 게임 폴더, 준비, 플레이
-Shows again the four first steps: keys and firmware (only for Switch games), your games folder, preparing each Switch game once, and playing. Each step says Done once it is. It also has Show the Home tour, the bubbles that say what each part of Home does.	첫 네 단계를 다시 보여줘요: 키와 펌웨어(Switch 게임만), 게임 폴더, Switch 게임마다 한 번 준비, 플레이. 끝난 단계에는 '완료'가 표시돼요. 홈의 각 부분이 무엇을 하는지 알려주는 말풍선인 '홈 둘러보기 보기'도 있어요.
+Shows again the four first steps: keys and firmware (only for Switch games), your games folder, preparing each Switch game once, and playing. Each step says Done once it is. It also has Show the Home tour, the bubbles that say what each part of Home does.	첫 네 단계를 다시 보여줘요: 키와 펌웨어(Switch 게임만), 게임 폴더, Switch 게임마다 한 번 준비, 플레이. 끝난 단계에는 '완료'가 표시돼요. 홈의 각 부분이 무엇을 하는지 알려주는 말풍선인 '홈 둘러보기'도 있어요.
 Straight to memory (sysmem)	메모리에 바로(sysmem)
 Tile memory (gmem)	타일 메모리(gmem)
 No sorting pass (nobin)	정렬 패스 없음(nobin)
@@ -6579,3 +6579,13 @@ Settings of the whole app	앱 전체 설정
 Search Settings for: {}	설정에서 검색: {}
 Note where the graphics stop	그래픽이 멈춘 곳 기록
 Writes down each step of the graphics chip, so a report can say what stopped it. A little slower. Restart the game to apply	그래픽 칩의 단계마다 기록해, 신고에 무엇이 멈췄는지 남길 수 있어요. 조금 느려요. 게임을 다시 시작하면 적용돼요
+Terrain and buildings fix	지형·건물 수정
+For ground, buildings or units that are missing or hidden behind the sky or fog. Untested. Restart the game to apply.	지면, 건물, 유닛이 없거나 하늘이나 안개 뒤에 가려질 때. 테스트 전. 게임을 다시 시작하면 적용돼요.
+Crackling sound fix	지직거리는 소리 수정
+For sound that crackles or repeats in short bits, like an echo. Untested. Restart the game to apply.	소리가 지직거리거나 메아리처럼 짧게 반복될 때. 테스트 전. 게임을 다시 시작하면 적용돼요.
+Old OpenGL drawing	구형 OpenGL 그리기
+Draws this game, which uses the oldest kind of OpenGL. Without it there is no picture. Untested. Restart the game to apply.	가장 오래된 방식의 OpenGL을 쓰는 이 게임을 그려요. 없으면 화면이 나오지 않아요. 테스트 전. 게임을 다시 시작하면 적용돼요.
+Start-up fix	시작 수정
+The game can close or stay on its loading screen at the start without this. Untested. Restart the game to apply.	없으면 게임이 시작할 때 닫히거나 로딩 화면에 머물 수 있어요. 테스트 전. 게임을 다시 시작하면 적용돼요.
+Music fix	음악 수정
+For music that plays only in part, with gaps. Untested. Restart the game to apply.	음악이 중간중간 끊겨 일부만 나올 때. 테스트 전. 게임을 다시 시작하면 적용돼요.
