@@ -27,11 +27,20 @@ The Nintendo DS's lower screen on the second display (NdsSecond.java, NdsTwo.jav
 The Wii U GamePad on the second screen (WiiUPad.java): the idea of WatermelonU (SapphireRhodonite), MPL-2.0, no code of it
 The second screen's rest for OLED panels (IdleGuard.java, GuardCover.java, their test): the idea of peanuts-native's open pull request #3339 (GeigeeTech), GPL-3.0-or-later
 Unreal shader archives no longer held twice while a game is prepared (dm/gfx/tools/shader_split.py LastShaders, ue_archive, ue_shaders; dm/tools/tests/test_split_ue_memory.py) from peanuts-native #4025 (thehobbit85, davdxpx), GPL-3.0
+OpenGL games (dm/gfx/vk_android/vka_glwin.inc, vka_glsl_fix.h, vka_gl150.h, vka_glattr.h) after peanuts-native's open pull requests #995 (frankzzz), #1204, #3147, #3148 (Filip722) and #3154
+(stiben7), GPL-3.0-or-later; the BC and font formats (vka_glbc.h) and other details after nx2android (its nxnative/ folder, shirai91) and nxnative (seedds), under the MIT notice preserved below
 The import of games whose compression table has L2 nodes (dm/peanuts/import/nx_nca.c comp_load) from peanuts-native #4026 (91627afe2), GPL-3.0
 Sleeping on repeated waits with a timeout of 0 (dm/host/hle_thread.c and s2/dm/host/hle_thread.c, DM_ZERO_WAIT_SLEEP) after
 nxnative f9e0469b1 by lasscat, under the MIT notice preserved below
 Assassin's Creed: The Rebel Collection's (dm/games/010044700DEB0000 and 010044700DEB0001) from peanuts-kits too, by GJR787878,
 GPL-3.0-only; their lists of recorded pipelines (pso_manifest.tsv) from nxnative, under the MIT notice preserved below
+
+OpenGL games' profiles, without their lists of Mac shaders: Undertale's (dm/games/010080B00AD66000) from peanuts-kits' open pull request #105 and dm/games/010040A01407E000 from its #91, both by Filip722, GPL-3.0-only;
+dm/games/0100B3202490A000 from fooskow's fork of peanuts-native, GPL-3.0-or-later; those of
+dm/games/01008B101B87A000 and 0100FDB00AA80000 from nx2android's nxnative/ folder; those of dm/games/010029600D56A000, 01009C8009026000, 0100DEC01622A000, 010093D00C726000, 01003B200B372000,
+0100D1801A0F4000, 0100B05026436000, 010013401ABDC000, 0100D1C01B5B6000, 0100FB700D224000, 01008EF00C900000, 01003F800CF5C000 and 01008F1008DA6000 from nxnative,
+and 0100584014660000 and 01000EF0185BE000 from BalkrishanSingh's fork of it; both under the MIT notice
+preserved below
 
 Demon Slayer's (dm/games/0100309016E7A000) by Allanaire Tapion and art of rally's (dm/games/0100A88012504000) by kaiyoti,
 from their Peanuts Native branches, under the MIT notice preserved below

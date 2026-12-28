@@ -275,18 +275,16 @@ GLW(glCompileShader, void, GLuint sh) {   // a shader the driver refuses is what
     static _Atomic int told;
     REAL(glGetShaderiv); __typeof__(&glGetShaderInfoLog) il = (__typeof__(&glGetShaderInfoLog))sym("glGetShaderInfoLog");
     FP_IN; GLint ok = 1; if (r_) r_(sh, GL_COMPILE_STATUS, &ok);
-    if (!ok) {   // once more with a mix() that takes a bool (vkgs_mix_bool); the game's own source is put back when that is not it either
+    if (!ok) {   // once more without a ; after a body (vkgs_body_semi), then with a mix() that takes a bool (vkgs_mix_bool); the game's own source is put back when that is not it either
         __typeof__(&glGetShaderSource) gs = (__typeof__(&glGetShaderSource))sym("glGetShaderSource"); __typeof__(&glShaderSource) ss = (__typeof__(&glShaderSource))sym("glShaderSource");
         __typeof__(&glCompileShader) cs = (__typeof__(&glCompileShader))sym("glCompileShader");
         GLint n = 0; r_(sh, GL_SHADER_SOURCE_LENGTH, &n); char *was = gs && ss && cs && n > 1 ? malloc((size_t)n) : NULL;
         if (was) {
-            gs(sh, n, NULL, was); char *now = vkgs_mix_bool(was, strlen(was));
-            if (now) {
-                const GLchar *one = now; ss(sh, 1, &one, NULL); cs(sh); r_(sh, GL_COMPILE_STATUS, &ok);
-                if (!ok) { one = was; ss(sh, 1, &one, NULL); cs(sh); }
-                free(now);
-            }
-            free(was);
+            gs(sh, n, NULL, was); const GLchar *one = was; char *semi = vkgs_body_semi(was, strlen(was)), *mix = NULL;
+            if (semi) { one = semi; ss(sh, 1, &one, NULL); cs(sh); r_(sh, GL_COMPILE_STATUS, &ok); }
+            if (!ok && (mix = vkgs_mix_bool(one, strlen(one)))) { one = mix; ss(sh, 1, &one, NULL); cs(sh); r_(sh, GL_COMPILE_STATUS, &ok); }
+            if (!ok && one != was) { one = was; ss(sh, 1, &one, NULL); cs(sh); }
+            free(semi); free(mix); free(was);
         }
     }
     if (!ok && il && atomic_load(&told) < 6) { char m[600] = ""; il(sh, sizeof m, NULL, m); atomic_fetch_add(&told, 1); LOG("[RED] [gl] shader %u does not compile in the system's OpenGL ES: %s", sh, m); }
@@ -459,6 +457,14 @@ GLW(glTexStorage2D, void, GLenum t, GLsizei l, GLenum f, GLsizei w, GLsizei h) {
     }
     FP_OUT;
 }
+// Desktop GL's four swizzles in one call, which Darkest Dungeon sets on its colour tables (nxnative's note): OpenGL ES sets them one by one
+GLW(glTexParameteriv, void, GLenum t, GLenum pn, const GLint *v) {
+    REAL(glTexParameteriv); if (!r_) return;
+    FP_IN;
+    if (pn == 0x8E46 /* GL_TEXTURE_SWIZZLE_RGBA */ && v) for (int i = 0; i < 4; i++) r_(t, GL_TEXTURE_SWIZZLE_R + (GLenum)i, v + i);
+    else r_(t, pn, v);
+    FP_OUT;
+}
 // The texels of a BC image (malloc'd), from the game's memory or its bound pixel unpack buffer; NULL when it gave none or too few
 static uint8_t *bc_texels(const vkgb_fmt *b, const void *p, GLsizei size, GLsizei w, GLsizei h) {
     if (w <= 0 || h <= 0 || size < 0 || (size_t)size < vkgb_size(b, (uint32_t)w, (uint32_t)h)) return NULL;
@@ -514,7 +520,7 @@ GLW(glMapBuffer, void *, GLenum t, GLenum access) {
 static const glw_ent g_glw[] = {
     E(eglChooseConfig), E(eglBindAPI), E(eglCreateContext), E(eglDestroyContext), E(eglCreateWindowSurface), E(eglDestroySurface), E(eglQuerySurface), E(eglSurfaceAttrib), E(eglSwapInterval), E(eglSwapBuffers),
     E(glGetString), E(glShaderSource), E(glCompileShader), E(glTexImage2D), E(glTexSubImage2D), E(glPixelTransferi), E(glColorTable), E(glTexEnvi), E(glClearDepth), E(glDepthRange),
-    E(glEnableVertexArrayAttrib), E(glDrawBuffer), E(glMapBuffer), E(glTexStorage2D), E(glCompressedTexImage2D), E(glCompressedTexSubImage2D), E(glPolygonMode), E(glFrameTerminatorGREMEDY),
+    E(glEnableVertexArrayAttrib), E(glDrawBuffer), E(glMapBuffer), E(glTexStorage2D), E(glTexParameteriv), E(glCompressedTexImage2D), E(glCompressedTexSubImage2D), E(glPolygonMode), E(glFrameTerminatorGREMEDY),
     E(glStringMarkerGREMEDY),
 };
 #undef E
@@ -531,7 +537,12 @@ static void *glw_find(const char *name) {
         pthread_mutex_lock(&g_mu); FP_IN; void *f = fwd_of(name); FP_OUT; pthread_mutex_unlock(&g_mu);
         if (f) return f;
         size_t cut = n < 8 || k ? 0 : !strcmp(name + n - 5, "ANGLE") ? 5 : !strcmp(name + n - 3, "ARB") || !strcmp(name + n - 3, "EXT") || !strcmp(name + n - 3, "OES") ? 3 : 0;
-        if (!cut) return NULL;
+        if (!cut) {   // a desktop name that OpenGL ES has as an extension only (glBufferStorage, glClipControl)
+            if (k || n + 4 > sizeof core || strncmp(name, "gl", 2)) return NULL;
+            memcpy(core, name, n); memcpy(core + n, "EXT", 4);
+            pthread_mutex_lock(&g_mu); FP_IN; f = fwd_of(core); FP_OUT; pthread_mutex_unlock(&g_mu);
+            return f;
+        }
         memcpy(core, name, n - cut); core[n - cut] = 0; name = core;
     }
     return NULL;

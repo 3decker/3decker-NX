@@ -1,5 +1,11 @@
 # Digimon Story Cyber Sleuth: Complete Edition (`010014E00DB56000`)
 
+> **3decker-NX:** not yet tested in 3decker-NX (sin probar). The runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
+>
+> - It draws with OpenGL: the phone's own OpenGL driver runs it whatever Vulkan driver is chosen, and it has no save states yet.
+> - On another Android app, peanuts-native's open pull request #3154 (stiben7) played it on an AYN Odin 2 Portal: the title, the DigiLab, both movies and a save, 60 fps in the menus and 30 in the story. The conversions it needs are here.
+> - Its drawing is made for a computer's OpenGL and is converted while it plays: parts of the picture may be missing.
+
 Update 1.0.3 (v196608), SDK 6.4.0. Media.Vision's MVGL engine (the PC version's), rendering with **OpenGL**, not NVN: NVIDIA's desktop GL 4.5 core profile through EGL, which the host implements on Metal (`dm/gfx/gl/hle_gl.m`). CRI middleware plays the sound (one 6-channel AudioOut) and the USM movies. Modules `main`, `subsdk1` (the SDK's movie library) and `sdk`; `subsdk0` is NVIDIA's OpenGL driver and is never loaded. Plays on the iPhone.
 
 On the Mac: the logos, the title, the privacy policy, the DigiLab story choice, the EDEN chat opening (movies and real-time scenes), character creation and the login, into EDEN (the fly-in, then its entrance plaza in 3D with Taiga under control), with sound, at 60 fps in the menus and 30 from the story on (the game's own rates); no red line. About 0.95 GB resident (0.3 GB of Metal allocations in EDEN), flat over half an hour.

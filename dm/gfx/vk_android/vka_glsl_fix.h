@@ -92,7 +92,7 @@ static inline char *vkgs_fix(const char *s, size_t n, int *changes) {
         }
         const char *nl = memchr(p, '\n', (size_t)(e - p)); if (!nl) break; p = nl + 1;
     }
-    static const char *const old_tex[][2] = {{"texture2DLod", "textureLod"}, {"textureCubeLod", "textureLod"}, {"texture2DProj", "textureProj"}, {"texture2D", "texture"}, {"textureCube", "texture"}};
+    static const char *const old_tex[][2] = {{"texture3DLod", "textureLod"}, {"texture3D", "texture"}, {"texture2DLod", "textureLod"}, {"textureCubeLod", "textureLod"}, {"texture2DProj", "textureProj"}, {"texture2D", "texture"}, {"textureCube", "texture"}};
     int es3 = vkgs_es3(s, n);
     char *out = malloc(n + 1); if (!out) return NULL;   // every change makes the text shorter
     char *o = out;
@@ -220,6 +220,27 @@ static inline char *vkgs_es3_odd(const char *s, size_t n, int frag) {
         *w++ = *c++;
     }
     *w = 0;
+    if (!hits) { free(o); return NULL; }
+    return o;
+}
+// `void main() {...};`: a ';' after a function's body, which the console's compiler took and Adreno's calls a syntax error (Mega Man Legacy Collection's own files; from nx2android's
+// strip_stray_semi, MIT). Each becomes a space. Tried only for a shader that did not compile. NULL: none
+static inline char *vkgs_body_semi(const char *s, size_t n) {
+    char *o = malloc(n + 1); if (!o) return NULL;
+    memcpy(o, s, n); o[n] = 0;
+    int depth = 0, hits = 0; size_t open = 0;
+    #define VKGS_WS(c) ((c) == ' ' || (c) == '\t' || (c) == '\r' || (c) == '\n')
+    for (size_t i = 0; i < n; i++) {
+        if (o[i] == '/' && o[i + 1] == '/') { while (i < n && o[i] != '\n') i++; continue; }
+        if (o[i] == '/' && o[i + 1] == '*') { i += 2; while (i + 1 < n && !(o[i] == '*' && o[i + 1] == '/')) i++; i++; continue; }
+        if (o[i] == '{') { if (!depth++) open = i; }
+        else if (o[i] == '}' && depth && !--depth) {
+            size_t b = open, j = i + 1; while (b && VKGS_WS(o[b - 1])) b--;
+            while (j < n && VKGS_WS(o[j])) j++;
+            if (b && o[b - 1] == ')' && j < n && o[j] == ';') { o[j] = ' '; hits++; }
+        }
+    }
+    #undef VKGS_WS
     if (!hits) { free(o); return NULL; }
     return o;
 }

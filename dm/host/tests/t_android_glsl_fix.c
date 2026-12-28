@@ -63,6 +63,9 @@ int main(void) {
     CHECK(d && strstr(d, "precision highp float;\nhighp float vkgs_mix(") && strstr(d, "#define mix vkgs_mix\nin vec4 a;"), "mix by a bool");
     free(d);
     CHECK(!vkgs_mix_bool("#version 320 es\nvoid main() { mixer(); }\n", 40), "no mix, no change");
+    d = vkgs_body_semi("#version 310 es\nstruct S { float a; };\n// f() {};\nvoid main() { if (x) { y(); }; }\n;\n", 85);
+    CHECK(d && strstr(d, "struct S { float a; };") && strstr(d, "{ y(); }; }\n \n"), "a ; after a function's body goes, a struct's and a block's stay");
+    free(d);
     // BC blocks (vka_glbc.h)
     { vkgb_fmt f; uint8_t t[64];
       const uint8_t c1[8] = {0x00, 0xf8, 0x1f, 0x00, 0xe4, 0, 0, 0}, three[8] = {0, 0, 0xff, 0xff, 0xff, 0, 0, 0};

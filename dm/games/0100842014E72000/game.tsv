@@ -36,4 +36,4 @@ sys_resource	0x0
 
 # ---- Shader split ----
 shader_groups	/=romfs
-shader_note	Webbed shaders (GLSL compiled at run time: none in the tables)
+shader_note	Webbed has no NVN shaders (its GLSL shaders, compiled at run time, go through the GL layer)

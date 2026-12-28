@@ -463,6 +463,11 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | The Legend of Heroes: Trails through Daybreak | `010040C01D248000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (7105de7e, by aaron4567891-prog; GPL-3.0-or-later), not tested yet in this app; update 1.0.1 (v65536) |
 | WITCH ON THE HOLY NIGHT | `010012A017F18000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (abf6791c, by CerberusRev; GPL-3.0-or-later), not tested yet in this app; update 1.0.3 (v196608) |
 | Webbed | `0100842014E72000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (52165ed3, by shirai91; MIT), not tested yet in this app; base version 1.0.0 (v0) |
+| Undertale | `010080B00AD66000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (ca06c6d6, by Filip722; GPL-3.0-only), not tested yet in this app; update 1.11 (v131072) |
+| Layton's Mystery Journey: Katrielle and the Millionaires' Conspiracy DX+ | `0100FDB00AA80000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (f650e948, by shirai91; MIT), not tested yet in this app; update 1.1.0 (v65536). The Japanese release |
+| FM24 Touch | `01008B101B87A000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (584411cc, by shirai91; MIT), not tested yet in this app; update 1.0.1 (v65536) |
+| The Smurfs Mission Vileaf | `010040A01407E000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (98260393, by Filip722; GPL-3.0-only), not tested yet in this app; update 1.0.19.1 (v262144) |
+| Windswept | `0100B3202490A000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (01c9fb9f, by fooskow; GPL-3.0-or-later), not tested yet in this app; update 1.0.2 (v131072) |
 
 <a id="games-183-nx"></a>
 Only run on a Mac (Switch 1):
@@ -633,6 +638,24 @@ Only run on a Mac (Switch 1):
 | Neon Abyss | `0100BAB01113A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (93e331e5, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.7 (v458752) |
 | Neon Abyss 2 | `010052002641E000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (fbb96e59, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072) |
 | コットンリブート ハイテンション！ | `010050001F7E4000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (8eb27fea, by BalkrishanSingh; MIT), not tested yet in this app and never run on Android; update 1.0.6 (v393216) |
+| Katana ZERO | `010029600D56A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.5 (v262144) |
+| LIMBO | `01009C8009026000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.3 (v196608) |
+| Chicory: A Colorful Tale | `0100DEC01622A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.4 (v262144) |
+| Downwell | `010093D00C726000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072) |
+| Hyper Light Drifter - Special Edition | `01003B200B372000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.3.1 (v262144) |
+| Risk of Rain Returns | `0100D1801A0F4000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.5 (v196608) |
+| TetherGeist | `0100B05026436000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.8 (v262144) |
+| The Cosmic Wheel Sisterhood | `010013401ABDC000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.1.1 (v262144) |
+| The Case of the Golden Idol | `0100D1C01B5B6000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.4 (v262144) |
+| Layton's Mystery Journey: Katrielle and the Millionaires' Conspiracy – Deluxe Edition | `0100FB700D224000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.1 (v65536) |
+| The Journey Down Trilogy | `01008EF00C900000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0) |
+| NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO | `01003F800CF5C000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.1.0 (v65536) |
+| Darkest Dungeon | `01008F1008DA6000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b69bc8a6, by seedds; MIT), not tested yet in this app and never run on Android; update 1.3.0 (v393216). Its drawing is made for a computer's OpenGL and is converted while it plays: parts of the picture may be missing |
+| Digimon Story Cyber Sleuth: Complete Edition | `010014E00DB56000` | Profile of the Peanuts Native tree, not tested yet in this app; update 1.0.3 |
+| Well Dweller | `0100217023F6C000` | Profile of the Peanuts Native tree, not tested yet in this app; base version 1.0.0 |
+| Balatro | `0100CD801CE5E000` | Profile of the Peanuts Native tree, not tested yet in this app; update 1.1.3 |
+| Mecha Ritz: Steel Rondo | `0100584014660000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (d1ceab06, by BalkrishanSingh; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0) |
+| Sophstar | `01000EF0185BE000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (e1ac7407, by BalkrishanSingh; MIT), not tested yet in this app and never run on Android; update 1.0.1 (v65536) |
 
 <a id="games-183-s2"></a>
 Only run on a Mac (Switch 2):

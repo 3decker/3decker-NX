@@ -1,0 +1,35 @@
+# The Cosmic Wheel Sisterhood 1.1.1 (Switch). GameMaker, OpenGL ES, Nintendo SDK 15.3.2.
+# 3DECKER-NX: profile of seedds/nxnative b69bc8a6 (seedds, MIT). Not run in this app yet.
+
+# ---- Identity ----
+title_id	010013401ABDC000
+program_id	010013401ABDC000
+name	The Cosmic Wheel Sisterhood
+ipa	TheCosmicWheelSisterhood.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v262144	1.1.1	main=3cfabe3b9a5a0ebf936808e82a3da659	subsdk1=368f01d5cb42f06cd125dc739d036719	sdk=8618895246b420329b77746b960a66ab
+package	v262144
+shader_versions	v262144
+
+# ---- Files ----
+# The host supplies EGL and OpenGL ES in place of subsdk0. subsdk1 is NintendoSDK_movie.
+modules	main subsdk1 sdk
+romfs_marker	game.win
+zip_store	.dat:.nro:.ogg:.png:.ttf:.win
+
+# ---- Memory ----
+# The NPDM declares no system resource. The 3.14 GiB startup heap fits the 3.25 GiB heap region.
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x0
+
+# ---- Graphics ----
+# The share extension imports nvnBootstrapLoader, but the GameMaker runner presents through EGL.
+# 3DECKER-NX: graphics left out: this app reads it from main
+
+# 3DECKER-NX: this row lets a pack have no NVN shaders (pack_android.py no_nvn_shaders)
+shader_note	The Cosmic Wheel Sisterhood has no NVN shaders (its GLSL shaders go through the GL layer)

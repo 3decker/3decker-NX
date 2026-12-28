@@ -1,0 +1,36 @@
+# Mecha Ritz: Steel Rondo 1.0.0 (Switch). OpenGL 3.2 (EGL), SDL2, Nintendo SDK 13.3.0.
+# 3DECKER-NX: profile of seedds/nxnative d1ceab06 (BalkrishanSingh, MIT). Not run in this app yet.
+
+# ---- Identity ----
+title_id	0100584014660000
+program_id	0100584014660000
+name	Mecha Ritz: Steel Rondo
+ipa	MechaRitzSteelRondo.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v0	1.0.0	main=84d1b3f3fe21df3c9228636969914ff3	sdk=2bf3519216f5b9d3e8ce26863c2e98b6
+package	v0
+shader_versions	v0
+
+# ---- Files ----
+# The host supplies EGL and OpenGL. subsdk0 (NintendoSDK_OpenGL) and subsdk1 (NintendoSDK_Vulkan) are not loaded.
+modules	main sdk
+romfs_marker	GAME.DAT
+zip_store	.dat:.png
+
+# ---- Memory ----
+# The NPDM declares 0 MB of system resource (IsVirtualAddressMemoryEnabled is false).
+# main sets a heap of at most app_pool - 64 MB (3.14 GB), fitting in a 3.25 GB heap region.
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x0
+
+# ---- Graphics ----
+# Both GLSL 1.50 shaders are compiled at startup before the first frame (no capture route needed).
+shader_groups	/borders/=borders
+
+# 3DECKER-NX: this row lets a pack have no NVN shaders (pack_android.py no_nvn_shaders)
+shader_note	Mecha Ritz: Steel Rondo has no NVN shaders (its GLSL shaders go through the GL layer)
