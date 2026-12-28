@@ -78,6 +78,7 @@ typedef struct {
     uint8_t *end;                        // End of the current command memory segment
     uint8_t *begin;                      // First record of this recording (its handle); recording 2 = not written yet
     PFNNVNCOMMANDBUFFERMEMORYCALLBACKPROC cb; void *cb_data; int in_cb;   // in_cb: the game's memory callback for this buffer is running (nvn_cmdmem.h)
+    uint32_t ctl_ent;                    // 3DECKER-NX: with DM_NVN_CTL_MEM, the control memory the lists took since the game last added some (hle_nvn.c ctl_entry)
     NVNdevice *dev;
     uint64_t used;                       // Bytes written since the game last added command memory, across recordings and host segments, including segment-switch JUMPs (returned by GetCommandMemoryUsed)
     int32_t tex_base, samp_base;         // Host-table bases of the texture / sampler pool this command buffer last bound (hle_nvn.c dpool_add; 0 = the first pool of its kind)

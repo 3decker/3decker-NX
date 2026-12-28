@@ -1,5 +1,5 @@
 """Command memory (dm/gfx/nvn/hle_nvn.c, nvn_cmdmem.h): dm/host/tests/t_nvn_cmdmem.c with the host's own code cut out as its Makefile does, on any PC with a C compiler.
-Among its cases, DM_NVN_CMD_OVERFLOW_HOST (Sniper Elite 4). And the replay's side of that game: DM_VK_COPY_STRIDE_RESET in both replays."""
+Among its cases, DM_NVN_CMD_OVERFLOW_HOST (Sniper Elite 4) and DM_NVN_CTL_MEM (SnowRunner). And the replay's side of that game: DM_VK_COPY_STRIDE_RESET in both replays."""
 import shutil
 import subprocess
 import tempfile
@@ -28,6 +28,19 @@ class CommandMemory(unittest.TestCase):
                             '-o', exe, str(REPO / 'dm/host/tests/t_nvn_cmdmem.c'), '-lpthread'], check=True)
             r = subprocess.run([exe], capture_output=True, text=True)
             self.assertEqual((r.returncode, r.stdout.strip()), (0, 't_nvn_cmdmem: ok'), r.stdout + r.stderr)
+
+    @unittest.skipUnless(CC, 'no C compiler')
+    def test_last_calls(self):   # nvn_cmdlast.h: the calls a crash report lists
+        with tempfile.TemporaryDirectory() as d:
+            exe = str(Path(d) / 't.exe')
+            subprocess.run([CC, '-std=gnu11', '-O1', '-Wall', '-Wextra', '-Werror', '-o', exe, str(REPO / 'dm/host/tests/t_nvn_cmdlast.c')], check=True)
+            r = subprocess.run([exe], capture_output=True, text=True)
+            self.assertEqual((r.returncode, r.stdout.strip()), (0, 't_nvn_cmdlast: ok'), r.stdout + r.stderr)
+
+    def test_last_calls_wired(self):
+        s = (NVN / 'hle_nvn.c').read_text(encoding='utf-8'); c = (REPO / 'dm/host/crash.c').read_text(encoding='utf-8')
+        self.assertEqual(c.count('nvn_cmd_last_say(null_from_name);'), 1); self.assertEqual(s.count('\nvoid nvn_cmd_last_say('), 1)
+        for k in ('INIT', 'CALLBACK', 'ADD_CMD', 'ADD_CTL', 'BEGIN', 'END', 'IS_REC', 'CMD_USED', 'CMD_FREE', 'CMD_SIZE', 'CTL_USED', 'CTL_FREE', 'CTL_SIZE'): self.assertRegex(s, rf'CMD_LAST\([^;]*CL_{k}\b', k)
 
     def test_copy_strides_start_with_the_command_buffer(self):
         for t in ('vk_android', 'vk_android_mali'):

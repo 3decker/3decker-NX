@@ -241,6 +241,7 @@ static void null_from_name(uint64_t a, char *b, size_t n) {
     module_t *m = module_of((void *)a);
     if (m) snprintf(b, n, "%s+%#llx", m->name, (unsigned long long)(a - (uint64_t)m->base)); else snprintf(b, n, "%#llx", (unsigned long long)a);
 }
+__attribute__((weak)) void nvn_cmd_last_say(void (*name)(uint64_t a, char *b, size_t n)) { (void)name; }   // hle_nvn.c; absent in the unit tests
 static void crash_null_from(int sig, const siginfo_t *si, ucontext_t *uc) {
     uint64_t pc = PLAT_UC_PC(uc), x[31]; int call = pc < 0x10000;
     if ((sig != SIGSEGV && sig != SIGBUS) || (uint64_t)(uintptr_t)si->si_addr >= 0x10000) return;
@@ -253,6 +254,7 @@ static void crash_null_from(int sig, const siginfo_t *si, ucontext_t *uc) {
     x[29] = PLAT_UC_FP(uc); x[30] = PLAT_UC_LR(uc);
     f = (null_from){.w = w, .n = n, .at = lo, .x = x, .sp = PLAT_UC_SP(uc), .rd = plat_mem_read, .name = null_from_name};
     char t[640]; if (null_from_text(&f, pc, call, t, sizeof t)) fprintf(stderr, "[dm] null from: %s\n", t);
+    nvn_cmd_last_say(null_from_name);
 }
 static struct sigaction crash_prev[NSIG];   // the handlers before ours (crash_install), for the tombstone
 // Whether this CPU has pointer authentication (FEAT_PAuth). The emulation below and loader.c's return rewrite are only for CPUs without it: where it exists,

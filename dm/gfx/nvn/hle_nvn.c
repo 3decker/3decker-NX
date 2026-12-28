@@ -15,6 +15,7 @@
 #include "nvn_dpool.h"
 #include "nvn_shpcache.h"
 #include "nvn_ctlmem.h"
+#include "nvn_cmdlast.h"   // 3DECKER-NX: the last command buffer calls, for a crash report
 #include "nvn_hostseg.h"    // 3DECKER-NX: cmd_reclaim
 #include "nvn_cmdarena.h"   // PEANUTS: rooms for empty-pool command memory grants (#807)
 #include "../tex/nvn_deswizzle.h"
@@ -1543,10 +1544,11 @@ NVN(nvnQueueFinish, void, NVNqueue *q) { (void)q; atomic_fetch_add_explicit(&nvn
 #define OP_RESERVE 16
 
 NVN(nvnCommandBufferInitialize, NVNboolean, NVNcommandBuffer *c, NVNdevice *d) {
+    CMD_LAST(CL_INIT, c, 0);
     memset(c, 0, sizeof(cmd_t)); CB(c)->magic = MAGIC('C', 'M', 'D', 'B'); CB(c)->dev = d; return 1;
 }
 NVN(nvnCommandBufferFinalize, void, NVNcommandBuffer *c) { CB(c)->magic = 0; }
-NVN(nvnCommandBufferSetMemoryCallback, void, NVNcommandBuffer *c, PFNNVNCOMMANDBUFFERMEMORYCALLBACKPROC cb) { CB(c)->cb = cb; }
+NVN(nvnCommandBufferSetMemoryCallback, void, NVNcommandBuffer *c, PFNNVNCOMMANDBUFFERMEMORYCALLBACKPROC cb) { CMD_LAST(CL_CALLBACK, c, cb != NULL); CB(c)->cb = cb; }
 NVN(nvnCommandBufferSetMemoryCallbackData, void, NVNcommandBuffer *c, void *d) { CB(c)->cb_data = d; }
 static uint8_t *align8(uint8_t *p) { return (uint8_t *)(((uintptr_t)p + 7) & ~(uintptr_t)7); }
 // Diagnostic DM_NVN_CMDSTAT=1: every 300 frames log one line of command recording usage -- how many bytes / records were recorded per frame, how large a command memory segment the game gives each time, how many out-of-memory callbacks per frame, how many host-supplied segments,
@@ -1732,7 +1734,7 @@ static void hostseg_overwrite(uintptr_t lo, uintptr_t hi, const uint8_t *keep) {
     pthread_mutex_unlock(&g_hostseg_mu);
 }
 NVN(nvnCommandBufferAddCommandMemory, void, NVNcommandBuffer *c, const NVNmemoryPool *p, ptrdiff_t off, size_t n) {
-    const pool_t *pl = (const pool_t *)p;
+    const pool_t *pl = (const pool_t *)p; CMD_LAST(CL_ADD_CMD, c, n);
     if (!pl && n && n <= HOSTSEG_SMALL && !CB(c)->recording) { if (cs_on()) { pthread_mutex_lock(&g_cs_mu); g_cs.hostseg++; pthread_mutex_unlock(&g_cs_mu); } cmdarena_grant(CB(c)); return; }   // PEANUTS: #807
     if (!pl || n < 64) { if (cs_on()) { pthread_mutex_lock(&g_cs_mu); g_cs.hostseg++; pthread_mutex_unlock(&g_cs_mu); } size_t sz = hostseg_size(CB(c), !pl, n); uint8_t *m = hostseg_take(CB(c), &sz, n); cmd_new_segment(CB(c), m, sz); return; }
     if (!pl->mem) { LOG("[RED] AddCommandMemory: pool has no CPU storage"); return; }
@@ -1748,6 +1750,7 @@ NVN(nvnCommandBufferAddCommandMemory, void, NVNcommandBuffer *c, const NVNmemory
 }
 NVN(nvnCommandBufferAddControlMemory, void, NVNcommandBuffer *c, void *m, size_t n) {
     (void)m;
+    CMD_LAST(CL_ADD_CTL, c, n); CB(c)->ctl_ent = 0;
     CB(c)->ctl_size = n;   // The host's recordings contain no control-memory entries; the entire last block remains free.
 }
 // A null call made by the game's command memory callback itself is a callback that added nothing. nn::gfx gives NVN one dispatcher for every command buffer, and it calls
@@ -1773,12 +1776,13 @@ void nvn_cmd_cb_note(void) {
     LOG("[nvn] the game stopped itself inside its own callback for more command memory: the host asked for %u bytes (recording %d, %llu used of %llu); the console's commands are smaller and may never ask (DM_NVN_CMD_OVERFLOW_HOST=1: the host lends memory instead)",
         t_cmd_cb_need, o->recording, (unsigned long long)o->used, (unsigned long long)o->mem_size);
 }
-static int cmd_cb_call(cmd_t *o, uint32_t need) {   // 1: the callback called a null function (cmd_cb_fault)
+static int cmd_cb_call(cmd_t *o, NVNcommandBufferMemoryEvent ev, uint32_t need) {   // 1: the callback called a null function (cmd_cb_fault)
     static pthread_once_t once = PTHREAD_ONCE_INIT; pthread_once(&once, cmd_cb_hook);
     uintptr_t outer = t_cmd_cb; t_cmd_cb = (uintptr_t)o->cb; t_cmd_cb_null = 0;   // outer: a callback that records on another command buffer
     const cmd_t *outer_o = t_cmd_cb_o; t_cmd_cb_o = o; t_cmd_cb_need = need;
     int in = o->in_cb; o->in_cb = 1;
-    o->cb((NVNcommandBuffer *)o, NVN_COMMAND_BUFFER_MEMORY_EVENT_OUT_OF_COMMAND_MEMORY, need, o->cb_data);
+    nvn_cmdlast_put(&t_cmdlast, ev == NVN_COMMAND_BUFFER_MEMORY_EVENT_OUT_OF_CONTROL_MEMORY ? CL_ASK_CTL : CL_ASK_CMD, (uint64_t)(uintptr_t)o, need, 0);
+    o->cb((NVNcommandBuffer *)o, ev, need, o->cb_data);
     o->in_cb = in; t_cmd_cb_o = outer_o;
     int null_call = t_cmd_cb_null; t_cmd_cb = outer; t_cmd_cb_null = 0;
     static atomic_int logged;
@@ -1808,7 +1812,7 @@ static uint8_t *cmd_alloc_keep(cmd_t *o, uint32_t size, uint32_t keep) {
         if (cs_on()) { pthread_mutex_lock(&g_cs_mu); g_cs.cbs++; pthread_mutex_unlock(&g_cs_mu); }
         { static int cblog = -1; if (cblog < 0) cblog = getenv("DM_NVN_CBLOG") != NULL; static uint64_t ncb;
           if (cblog && (++ncb <= 40 || ncb % 1000 == 0)) LOG("[nvn] command memory callback #%llu cmd=%p need %u (used in this segment %ld)", (unsigned long long)ncb, (void *)o, size + keep, o->cur && o->end ? (long)(o->cur - (o->end - 1)) : -1L); }
-        declined = cmd_cb_call(o, size + keep);
+        declined = cmd_cb_call(o, NVN_COMMAND_BUFFER_MEMORY_EVENT_OUT_OF_COMMAND_MEMORY, size + keep);
     }
     if (cs_on()) { pthread_mutex_lock(&g_cs_mu); g_cs.bytes += size; g_cs.recs++; pthread_mutex_unlock(&g_cs_mu); }
     uint8_t *p = o->cur; hostseg_overwrite((uintptr_t)p, (uintptr_t)p + size, NULL); o->cur += size; o->used += size; put_hdr(p, 0, size);
@@ -1821,17 +1825,35 @@ static uint8_t *cmd_alloc(cmd_t *o, uint32_t size) { return cmd_alloc_keep(o, si
 // 8-byte BEGIN on each of several hundred recordings a model came out a 4 KB page over its resource size table entry
 NVN(nvnCommandBufferBeginRecording, void, NVNcommandBuffer *c) {
     cmd_t *o = CB(c);
+    CMD_LAST(CL_BEGIN, c, 0);
     if (o->recording) LOG("[RED] BeginRecording re-entered");
     o->recording = 2;   // 2: recording, no command yet (cmd_alloc sets begin)
 }
+// 3DECKER-NX: DM_NVN_CTL_MEM=1 (restart; off, a test for SnowRunner): a list takes control memory as on nxnative (seedds, MIT), where that game ran on a Mac. Each EndRecording takes one entry
+// of it and asks the game's callback for control memory when there is none left, and an empty list takes no command memory: its END is the host's own. Without it the host never asks
+// for control memory, and an empty list counts 8 bytes of command memory (its END). At the game's crash its command buffer holds one empty list, 8 bytes
+static int g_ctl_mem = -1;
+static int ctl_mem_on(void) { if (g_ctl_mem < 0) { const char *e = getenv("DM_NVN_CTL_MEM"); g_ctl_mem = e && atoi(e) > 0; if (g_ctl_mem) LOG("[nvn] lists take control memory, an empty one no command memory (DM_NVN_CTL_MEM=1, a test)"); } return g_ctl_mem; }
+static op_hdr g_empty_list __attribute__((aligned(8))) = {OP_END, 8};
+static void ctl_entry(cmd_t *o) {
+    for (int tries = 0; o->cb && !o->in_cb && tries < 2 && o->ctl_size < (size_t)o->ctl_ent + NVN_CTL_ENTRY; tries++) cmd_cb_call(o, NVN_COMMAND_BUFFER_MEMORY_EVENT_OUT_OF_CONTROL_MEMORY, NVN_CTL_ENTRY);
+    if (o->ctl_size >= (size_t)o->ctl_ent + NVN_CTL_ENTRY) o->ctl_ent += NVN_CTL_ENTRY;   // else the game gave none: the host needs none
+}
 NVN(nvnCommandBufferEndRecording, NVNcommandHandle, NVNcommandBuffer *c) {
     cmd_t *o = CB(c);
+    if (ctl_mem_on()) ctl_entry(o);
+    int empty = o->recording == 2;   // after the callback, which may record on this buffer
+    if (empty && ctl_mem_on()) {
+        o->recording = 0; CMD_LAST(CL_END_EMPTY, c, o->begin ? o->used : 0);
+        return (NVNcommandHandle)(uintptr_t)&g_empty_list;
+    }
     uint8_t *p = cmd_alloc_keep(o, 8, 0); put_hdr(p, OP_END, 8);   // nothing follows: the END may take the segment's last bytes
     o->recording = 0;
     cmdarena_end(o);   // PEANUTS: #807, a room's tail after the END goes back
+    CMD_LAST(empty ? CL_END_EMPTY : CL_END, c, o->used);
     return (NVNcommandHandle)o->begin;
 }
-NVN(nvnCommandBufferIsRecording, NVNboolean, const NVNcommandBuffer *c) { return ((const cmd_t *)c)->recording != 0; }
+NVN(nvnCommandBufferIsRecording, NVNboolean, const NVNcommandBuffer *c) { int on = ((const cmd_t *)c)->recording != 0; CMD_LAST(CL_IS_REC, c, on); return on; }
 // PEANUTS begin: CopyCommands copies, as in NVN. The game may record over the source's command memory as soon as the copy is made; a CALL into it, read a frame
 // later by the Android replay worker, found other records there (Unicorn Overlord: a record size of pixel data, then a jump into unmapped memory). Inline replay
 // read the CALL at submit time, before the game reused the memory. The source's records are copied into this buffer up to its END, across its JUMPs, and a
@@ -3713,18 +3735,28 @@ NVN_NOPROTO(nvnWindowSetNumActiveTextures, void, NVNwindow *w, int n) { (void)w;
 // command buffer and records every frame into it; its memory callback (main+0x9ca960) takes chunk start + used as the position the GPU has reached and frees the ring up to there when the frame's fence
 // signals. Counted per recording, the position stayed at one frame's size (about 18 KB), the ring never freed past it, and after the first 16 MB (about 15 s) the callback waited for ring space forever
 NVN(nvnCommandBufferGetCommandMemoryUsed, size_t, const NVNcommandBuffer *c) { const cmd_t *m = (const cmd_t *)c;
-    return m->begin ? (size_t)m->used : 0; }
-static size_t ctl_used(const cmd_t *m) { return nvn_ctl_used(dm_guest_ptr4, m->begin ? m->used : 0, m->ctl_size); }
-NVN(nvnCommandBufferGetControlMemoryUsed, size_t, const NVNcommandBuffer *c) { return ctl_used((const cmd_t *)c); }
-NVN(nvnCommandBufferGetControlMemoryFree, size_t, const NVNcommandBuffer *c) { const cmd_t *m = (const cmd_t *)c; return m->ctl_size - ctl_used(m); }
-NVN(nvnCommandBufferGetControlMemorySize, size_t, const NVNcommandBuffer *c) { return ((const cmd_t *)c)->ctl_size; }
+    size_t n = m->begin ? (size_t)m->used : 0; CMD_LAST(CL_CMD_USED, c, n); return n; }
+static size_t ctl_used(const cmd_t *m) { return ctl_mem_on() ? m->ctl_ent : nvn_ctl_used(dm_guest_ptr4, m->begin ? m->used : 0, m->ctl_size); }
+NVN(nvnCommandBufferGetControlMemoryUsed, size_t, const NVNcommandBuffer *c) { size_t n = ctl_used((const cmd_t *)c); CMD_LAST(CL_CTL_USED, c, n); return n; }
+NVN(nvnCommandBufferGetControlMemoryFree, size_t, const NVNcommandBuffer *c) { const cmd_t *m = (const cmd_t *)c; size_t n = m->ctl_size - ctl_used(m); CMD_LAST(CL_CTL_FREE, c, n); return n; }
+NVN(nvnCommandBufferGetControlMemorySize, size_t, const NVNcommandBuffer *c) { size_t n = ((const cmd_t *)c)->ctl_size; CMD_LAST(CL_CTL_SIZE, c, n); return n; }
 // Size and free bytes of the command memory the game last added (DRAGON QUEST XI S, Unreal Engine 4.18): as in NVN, size = used + free; free is what is left in the current segment.
 // The size is the value stored at the last segment switch (cmd_new_segment, AddCommandMemory; cmdarena_end when a lent room's tail goes back), not used + free computed at the call: recording a command moves cur and used in two
 // stores, so a thread reading both while another thread records saw the size drop by that command's size and come back. Super Smash Bros. Ultimate sorts objects by their command
 // buffer's size (main+0x3851e80, a std::sort whose comparator calls GetCommandMemorySize) while its worker threads record into those buffers; the unguarded partition walked off the
 // array's front on a size that changed mid-sort and read 0x40 + 0x10 (SIGSEGV at main+0x385201c, 19 s in, at the menus). On NVN the size changes only when memory is added
-NVN(nvnCommandBufferGetCommandMemoryFree, size_t, const NVNcommandBuffer *c) { const cmd_t *m = (const cmd_t *)c; return m->cur && m->end > m->cur ? (size_t)(m->end - m->cur) : 0; }
-NVN(nvnCommandBufferGetCommandMemorySize, size_t, const NVNcommandBuffer *c) { return (size_t)__atomic_load_n(&((const cmd_t *)c)->mem_size, __ATOMIC_RELAXED); }
+NVN(nvnCommandBufferGetCommandMemoryFree, size_t, const NVNcommandBuffer *c) { const cmd_t *m = (const cmd_t *)c; size_t n = m->cur && m->end > m->cur ? (size_t)(m->end - m->cur) : 0; CMD_LAST(CL_CMD_FREE, c, n); return n; }
+NVN(nvnCommandBufferGetCommandMemorySize, size_t, const NVNcommandBuffer *c) { size_t n = (size_t)__atomic_load_n(&((const cmd_t *)c)->mem_size, __ATOMIC_RELAXED); CMD_LAST(CL_CMD_SIZE, c, n); return n; }
+// 3DECKER-NX: the crash report's line after "null from:" (crash.c crash_null_from): this thread's last command buffer calls with the host's answers, and the state of the last one's buffer
+void nvn_cmd_last_say(void (*name)(uint64_t a, char *b, size_t n)) {
+    static char t[700]; cmd_t o; uint32_t at = 0;   // static: the alternate stack is small, and one thread alone gets here
+    if (!t_cmdlast.n) return;
+    while (nvn_cmdlast_text(&t_cmdlast, &at, name, t, sizeof t)) fprintf(stderr, "[dm] nvn last calls: %s\n", t);
+    uint64_t b = t_cmdlast.e[(t_cmdlast.n - 1) % NVN_CMDLAST_N].buf;
+    if (!plat_mem_read(b, &o, sizeof o) && o.magic == MAGIC('C', 'M', 'D', 'B'))
+        fprintf(stderr, "[dm] nvn last buffer %#llx: recording %u, list %s, command memory %llu used of %llu, control memory %zu, callback %s\n", (unsigned long long)b, o.recording,
+                o.begin ? "yes" : "none", (unsigned long long)o.used, (unsigned long long)o.mem_size, o.ctl_size, o.cb ? "yes" : "no");
+}
 NVN_NOPROTO(nvnCommandBufferSetCommandMemoryCallbackEnabled, void, NVNcommandBuffer *c, uint32_t on) { (void)c; (void)on; }
 
 // nvnProgramSetShadersExt (NVN 55): each stage is 0x18 bytes = NVNshaderData{data, control} + one 8-byte extension field (filled from SMBW main 0x1074ff0).
