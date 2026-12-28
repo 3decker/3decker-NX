@@ -997,6 +997,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         env.add("DM_MOTION_SENS=" + Prefs.motionFactor(this, id));
         String motionInvert = Prefs.motionInvertSpec(this, id);   // 3DECKER-NX: Game settings › Controls › Invert motion (hle_hid.c)
         if (!motionInvert.isEmpty()) env.add("DM_MOTION_INVERT=" + motionInvert);   // Game settings › Controls › Motion sensitivity (the phone's gyro, 50 % unless the player chose; env.txt lines come later and win)
+        TiltButtons.env(this, id, env);   // 3DECKER-NX
         int shown = DisplayMode.atStart(Prefs.stretch(this, id), Prefs.zoomPct(this, id));   // 3DECKER-NX: one mapping of the stored keys (DisplayMode)
         if (shown == DisplayMode.STRETCH) env.add("DM_VK_STRETCH=1");   // Game settings › Display › Stretch to screen (or the in-game panel's Picture rows)
         else if (shown == DisplayMode.ZOOM) env.add("DM_VK_ZOOM=" + Prefs.zoomPct(this, id));   // PEANUTS: Game settings › Display › Zoom to fill, at its strength (the in-game panel's Zoom slider)
@@ -2537,7 +2538,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (rumble != null) rumble.route(id);
         if (padMotion != null) padMotion.attach(id);
     }
-    @Override public void onInputDeviceChanged(int id) { deviceAxes.remove(id); }
+    @Override public void onInputDeviceChanged(int id) { deviceAxes.remove(id); if (padMotion != null) padMotion.changed(id); }   // 3DECKER-NX: its sensors can come after it
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         if (dev.peanuts.build.ShaderCapture.active(this) && gamepad(e.getSource())) return true;   // PEANUTS: no gameplay input during preparation

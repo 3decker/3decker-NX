@@ -18,7 +18,7 @@ Rows appear only when the game's profile has them. If this app has no profile fo
 
 ## Controls on this tab
 
-Rumble, Button mapping, Motion sensitivity and Xbox button labels are described in [Settings: Controls](Settings-Controls.md).
+Rumble, Button mapping, Motion sensitivity, Tilt with buttons and Xbox button labels are described in [Settings: Controls](Settings-Controls.md).
 
 **On-screen controller** opens the on-screen controller page for this game only. Its row says what the game has of its own: **As for all games**, **Its own settings**, **Its own layout** or both. See [Settings: Controls](Settings-Controls.md).
 

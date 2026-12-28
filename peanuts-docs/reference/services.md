@@ -491,7 +491,16 @@ Most service calls can be found before they crash, before the first boot or the 
 - **Cause:** `GameActivity.onResume` starts the sensors (`Native.motionStart`) only when the game has started, but `start()` can run after the first `onResume` (the readiness check holds it, `readinessHold`), so the one call that starts them was skipped and nothing started them later.
 - **Fix:** `onResume` records that the screen is resumed before it checks the start, and `hostSetup()` (run by `start()` and `attach()`) starts the sensors when it is, unless the game is paused. `nxhost_motion_start` does nothing when they already run.
 - **Found on:** [Splatoon Raiders](../../dm/games/0400380020056000/README.md) on Android, with the phone's own gyroscope. Check with `DM_MOTION_LOG=1` (the log shows the sample once a second).
-- **Open:** a controller's own gyro (a DualSense or Switch Pro on the phone) still has no source on Android; only the phone's sensors reach the game.
+- **Note:** a controller's own sensors reach the game too, see the next entry.
+
+### Android: a controller's motion is wrong or missing
+
+- **Symptom:** a game that asks to tilt the console follows the phone but not a controller (New Super Mario Bros. U Deluxe's tilting platforms), though aiming with the same controller may work.
+- **Cause:** (1) `PadMotion.java` handed over a PlayStation controller's axes as the kernel gives them (x right, y up, z toward the player): flat on a table it read as held upright, so a tilt, a shake or a throw was wrong. Nintendo's (x toward the triggers, y left, z up) had pitch and roll in each other's place, and Switch 2 games did not turn them at all. (2) Android adds a controller's kernel devices one by one; sensors that came after the pad were not looked for again. (3) A pad with an accelerometer and no gyroscope was left out. (4) The separate sensors device of a Nintendo controller ends in " IMU", not " Motion Sensors", and two controllers of one name could share one.
+- **Fix:** `PadFrame.java` turns the axes by the maker's vendor id, in the poses measured in peanuts-native issue #748; a pad without sensors is looked at again when Android says it changed (`onInputDeviceChanged`) and after 0.5 and 2.5 s; an accelerometer alone gives the tilt (`pad_motion_rate`, `pad_motion.h`); `PadSibling.java` knows both names. A player's own `DM_MOTION_AXES` was made over the old axes, which it keeps.
+- **Not ours:** a pad whose driver or mode (XInput) gives Android no sensors has no motion for any app; the Controllers page says so. **Tilt with buttons** (`DM_MOTION_TILT`, `motion_tilt.h`) is for those.
+- **Tilt with buttons:** a critically damped roll of up to 40 degrees, written as sensor samples through `motion_update`, so acceleration, angular velocity, angle and direction agree. It starts from the pose of the source in use and goes before it until it is level again. The game never gets the chosen control: ZL and ZR would act (a spin jump) at each tilt.
+- **Checked:** `t_motion_tilt.c`, `t_pad_motion.c`, `t_hid.c`, `PadFrameJvmTest.java`. Not run on a phone or with a controller. `DM_MOTION_LOG=1`: flat and still reads acc 0 0 -1; the log's `padmotion:` lines name the sensors found.
 
 ### The phone's gyro aims badly: big movements, no steady hold
 

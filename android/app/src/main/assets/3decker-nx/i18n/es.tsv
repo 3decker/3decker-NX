@@ -6388,3 +6388,13 @@ Black flicker fix (Mali, test)	Arreglo del parpadeo negro (Mali, en prueba)
 Try it if the picture flickers black on a phone with a Mali graphics chip. The game then reads what the graphics chip has just written, not an older copy. It worked for one player. Not tested by us. It may lower the frame rate. Restart the game to apply.	Pruébala si la imagen parpadea en negro en un teléfono con gráficos Mali. El juego lee lo que el chip gráfico acaba de escribir, no una copia anterior. Le funcionó a un jugador, pero nosotros no la hemos probado. Puede bajar los fps. Reinicia el juego para aplicarla.
 Loading crash (test)	Cierre al cargar (en prueba)
 Try it if the game closes while loading. The game then gets answers about its graphics memory closer to the console's. We do not own this game and have not tested it, so it may change nothing. If it still closes, send a report. Restart the game to apply.	Pruébala si el juego se cierra al cargar. El juego recibe respuestas sobre su memoria gráfica más parecidas a las de la consola. No tenemos este juego ni la hemos probado: puede no cambiar nada. Si se sigue cerrando, manda un reporte. Reinicia el juego.
+Tilt with buttons	Inclinar con botones
+L2 and R2	L2 y R2
+The controller's own motion, or this device's	El movimiento del mando, o el de este equipo
+L2 tilts left, R2 tilts right	L2 inclina a la izquierda, R2 a la derecha
+Push it left or right	Muévelo a la izquierda o a la derecha
+For games that ask you to tilt the console. While it is on, the game does not get those buttons.	Para juegos que piden inclinar la consola. Mientras está activado, el juego no recibe esos botones.
+L2 and R2, or the right stick, tilt the console, for games that ask for it and controllers without motion. The game does not get the ones you choose.	L2 y R2, o el stick derecho, inclinan la consola, para juegos que lo piden y mandos sin movimiento. El juego no recibe los que elijas.
+From the controller, tilt only	Desde el mando, solo inclinación
+This controller gives no motion. Games use this device's. To tilt with the controller, turn on Tilt with buttons in the game's settings.	Este mando no da movimiento. Los juegos usan el de este equipo. Para inclinar con el mando, activa Inclinar con botones en los ajustes del juego.
+This controller gives no motion. To tilt with it, turn on Tilt with buttons in the game's settings.	Este mando no da movimiento. Para inclinar con él, activa Inclinar con botones en los ajustes del juego.

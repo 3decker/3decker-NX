@@ -62,7 +62,7 @@ public final class ControllersActivity extends Activity implements InputManager.
         volatile boolean batteryProbing, vibratorProbing, gyroProbing;
         volatile int batteryPct = -1;
         volatile Vibrator vibrator;
-        volatile boolean gyro;
+        volatile int motion;   // 3DECKER-NX: ControllersBridge.motion
 
         DeviceCaps(String descriptor) { this.descriptor = descriptor; }
     }
@@ -629,18 +629,17 @@ public final class ControllersActivity extends Activity implements InputManager.
         if (startGyro) {
             try {
                 PROBE.execute(() -> {
-                    boolean oldGyro = c.gyro;
-                    boolean newGyro = oldGyro;
+                    int old = c.motion, now = old;
+                    boolean first = !c.gyroDone;
                     try {
-                        android.hardware.SensorManager sm = android.os.Build.VERSION.SDK_INT >= 31 ? d.getSensorManager() : null;   // 3DECKER-NX: a pad's own sensors are Android 12+
-                        newGyro = sm != null && sm.getDefaultSensor(android.hardware.Sensor.TYPE_GYROSCOPE) != null;
-                        c.gyro = newGyro;
+                        now = ControllersBridge.motion(d);   // 3DECKER-NX: its own sensors, or the device with them beside it, as in a game
+                        c.motion = now;
                     } catch (Throwable e) {
                         android.util.Log.w("ControllersActivity", "sensor", e);
                     } finally {
                         synchronized (c) { c.gyroProbing = false; c.gyroDone = true; }
                     }
-                    if (newGyro != oldGyro) notifyCaps(devId, c);
+                    if (first || now != old) notifyCaps(devId, c);
                 });
             } catch (java.util.concurrent.RejectedExecutionException e) {
                 synchronized (c) { c.gyroProbing = false; }
@@ -690,7 +689,7 @@ public final class ControllersActivity extends Activity implements InputManager.
         } else if (mode == DONE && !doneCapValues.isEmpty()) {
             InputDevice d = wizardDevice();
             if (d == null || d.getId() != devId) return;
-            String text = (vibrator(d) != null ? "Rumble yes" : "Rumble no") + ", " + (motionLine(d).equals("From the controller") ? "motion yes" : "motion no");
+            String text = (vibrator(d) != null ? "Rumble yes" : "Rumble no") + ", " + (caps(d).motion > 0 ? "motion yes" : "motion no");
             for (TextView tv : doneCapValues) tv.setText(text);
         }
     }
@@ -713,8 +712,13 @@ public final class ControllersActivity extends Activity implements InputManager.
     }
 
     private String motionLine(InputDevice d) {
-        boolean gyro = caps(d).gyro;
-        return gyro ? "From the controller" : player == 0 ? "From this device" : "Not on this controller";
+        // 3DECKER-NX: said plainly: a pad without motion through Android is not a setting to look for
+        DeviceCaps c = caps(d);
+        if (!c.gyroDone) return "\u2026";
+        if (c.motion > 0) return c.motion > 1 ? "From the controller" : "From the controller, tilt only";
+        if (PadPrefs.kind(d) == PadKind.HANDHELD) return "From this device";
+        return player == 0 ? "This controller gives no motion. Games use this device's. To tilt with the controller, turn on Tilt with buttons in the game's settings."
+                : "This controller gives no motion. To tilt with it, turn on Tilt with buttons in the game's settings.";
     }
 
     private static String name(InputDevice d) {
@@ -1256,7 +1260,7 @@ public final class ControllersActivity extends Activity implements InputManager.
             {"Buttons", bf + " found, " + bs + " skipped"},
             {"Sticks", l == 2 && r == 2 ? "Both found" : l == 0 && r == 0 ? "Both skipped" : l == 2 ? "Left found, right skipped" : r == 2 ? "Right found, left skipped" : "Partly found"},
             {"D-pad", wizard.foundIn(15, 17) == 2 ? "Found" : "Skipped"},
-            {"Rumble and motion", (vibrator(d) != null ? "Rumble yes" : "Rumble no") + ", " + (motionLine(d).equals("From the controller") ? "motion yes" : "motion no")},
+            {"Rumble and motion", (vibrator(d) != null ? "Rumble yes" : "Rumble no") + ", " + (caps(d).motion > 0 ? "motion yes" : "motion no")},
         };
         for (String[] x : rows) {
             LinearLayout r2 = PUi.row(c);

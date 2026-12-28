@@ -6602,3 +6602,13 @@ Black flicker fix (Mali, test)	검은 깜빡임 수정 (Mali, 테스트)
 Try it if the picture flickers black on a phone with a Mali graphics chip. The game then reads what the graphics chip has just written, not an older copy. It worked for one player. Not tested by us. It may lower the frame rate. Restart the game to apply.	Mali 그래픽 칩 휴대폰에서 화면이 검게 깜빡이면 켜 보세요. 게임이 오래된 복사본 대신 그래픽 칩이 방금 쓴 내용을 읽어요. 한 플레이어에게 효과가 있었고, 저희는 아직 테스트하지 않았어요. fps가 낮아질 수 있어요. 적용하려면 게임을 다시 시작하세요.
 Loading crash (test)	로딩 중 종료 (테스트)
 Try it if the game closes while loading. The game then gets answers about its graphics memory closer to the console's. We do not own this game and have not tested it, so it may change nothing. If it still closes, send a report. Restart the game to apply.	로딩 중에 게임이 꺼지면 켜 보세요. 게임이 그래픽 메모리에 대해 콘솔에 더 가까운 답을 받아요. 저희는 이 게임이 없어 테스트하지 못했고, 달라지는 게 없을 수도 있어요. 그래도 꺼지면 리포트를 보내 주세요. 적용하려면 게임을 다시 시작하세요.
+Tilt with buttons	버튼으로 기울이기
+L2 and R2	L2와 R2
+The controller's own motion, or this device's	컨트롤러의 모션, 또는 이 기기의 모션
+L2 tilts left, R2 tilts right	L2는 왼쪽, R2는 오른쪽으로 기울입니다
+Push it left or right	왼쪽이나 오른쪽으로 미세요
+For games that ask you to tilt the console. While it is on, the game does not get those buttons.	본체를 기울여야 하는 게임용입니다. 켜져 있는 동안 게임은 그 버튼을 받지 않습니다.
+L2 and R2, or the right stick, tilt the console, for games that ask for it and controllers without motion. The game does not get the ones you choose.	L2와 R2 또는 오른쪽 스틱으로 본체를 기울입니다. 기울이기가 필요한 게임과 모션이 없는 컨트롤러용입니다. 선택한 조작은 게임에 전달되지 않습니다.
+From the controller, tilt only	컨트롤러에서, 기울이기만
+This controller gives no motion. Games use this device's. To tilt with the controller, turn on Tilt with buttons in the game's settings.	이 컨트롤러는 모션을 보내지 않습니다. 게임은 이 기기의 모션을 사용합니다. 컨트롤러로 기울이려면 게임 설정에서 버튼으로 기울이기를 켜세요.
+This controller gives no motion. To tilt with it, turn on Tilt with buttons in the game's settings.	이 컨트롤러는 모션을 보내지 않습니다. 이 컨트롤러로 기울이려면 게임 설정에서 버튼으로 기울이기를 켜세요.

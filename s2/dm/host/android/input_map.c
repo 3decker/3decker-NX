@@ -128,6 +128,23 @@ void nxin_pad_out(nxin_pad *p, float dz, uint64_t *buttons, int32_t *lx, int32_t
     nxin_stick(p->lx, p->ly, dz, lx, ly); nxin_stick(p->rx, p->ry, dz, rx, ry);
 }
 
+// ---------- 3DECKER-NX: tilt with buttons ----------
+int nxin_tilt_key(nxin_pad *p, int k, int down) {
+    if (k == AK_BUTTON_L2) p->l2 = !!down; else if (k == AK_BUTTON_R2) p->r2 = !!down; else return 0;
+    return 1;
+}
+float nxin_tilt_triggers(nxin_pad *p, nxin_pad *rest) {
+    if (p->lt > 0.02f || p->rt > 0.02f) p->trig = 1;   // axes that move: their travel counts, not the key the pad sends beside them
+    float l = p->trig ? p->lt : (float)p->l2, r = p->trig ? p->rt : (float)p->r2;
+    p->lt_on = p->rt_on = 0;
+    *rest = *p; rest->lt = rest->rt = 0;
+    return tilt_amount(l, r);
+}
+float nxin_tilt_stick(int32_t *rx, int32_t *ry) {
+    float x = (float)*rx / DM_STICK_MAX; *rx = *ry = 0;
+    return tilt_amount(x < 0 ? -x : 0, x > 0 ? x : 0);
+}
+
 // ---------- On-screen controls ----------
 #define STICK_GRAB 1.4f   // a touch this close to a stick's centre (times its radius) takes it
 #define STICK_FULL 0.8f   // full tilt at this fraction of the radius

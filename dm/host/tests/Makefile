@@ -70,6 +70,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_nfc
 	$(B)/t_motion
 	$(B)/t_pad_motion
+	$(B)/t_motion_tilt
 	$(B)/t_pad_route
 	$(B)/t_account # PEANUTS(upstream-candidate): nxnative 84e63860
 	$(B)/t_web_session
@@ -451,6 +452,9 @@ $(B)/t_language: t_language.c ../hle_sdk16.c ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -Wno-frame-address -fsanitize=address,undefined -I.. $(GINC) -o $@ t_language.c
 $(B)/t_motion: t_motion.c ../motion_fusion.h | $(B)
 	$(CLANG) -O1 -Wall -Werror -Wno-unused-function -o $@ t_motion.c -lm
+run: $(B)/t_motion_tilt
+$(B)/t_motion_tilt: t_motion_tilt.c ../motion_tilt.h ../motion_fusion.h ../android/input_map.c ../android/input_map.h ../dm_input.h | $(B)
+	$(CLANG) -O1 -Wall -Werror -Wno-unused-function -I.. -o $@ t_motion_tilt.c -lm
 run: $(B)/t_pad_motion
 $(B)/t_pad_motion: t_pad_motion.c ../android/pad_motion.h | $(B)
 	$(CLANG) -O1 -Wall -Werror -Wno-unused-function -o $@ t_pad_motion.c -lm
@@ -475,9 +479,9 @@ $(B)/t_vk_layers: t_vk_layers.c ../../gfx/vk_android/vka_guest_layers.h ../../gf
 run: $(B)/t_vk_guest_pass
 $(B)/t_vk_guest_pass: t_vk_guest_pass.c ../../gfx/vk_android/vka_guest_pass.h | $(B)
 	$(CLANG) -O1 -Wall -Werror -I../../third_party/vulkan-headers/include -o $@ t_vk_guest_pass.c
-$(B)/t_hid: t_hid.c ../hle_hid.c ../pad_route.h ../motion_fusion.h ../hle_haptics.c ../hle_haptics.h ../pad_slots.h ../pad_join.h ../dm_input.h ../hle.h ../dm.h $(GAME_H) | $(B)
+$(B)/t_hid: t_hid.c ../hle_hid.c ../pad_route.h ../motion_fusion.h ../motion_tilt.h ../hle_haptics.c ../hle_haptics.h ../pad_slots.h ../pad_join.h ../dm_input.h ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_hid.c ../hle_haptics.c
-$(B)/t_hid_tsan: t_hid.c ../hle_hid.c ../pad_route.h ../motion_fusion.h ../hle_haptics.c ../hle_haptics.h ../pad_slots.h ../pad_join.h ../dm_input.h ../hle.h ../dm.h $(GAME_H) | $(B)
+$(B)/t_hid_tsan: t_hid.c ../hle_hid.c ../pad_route.h ../motion_fusion.h ../motion_tilt.h ../hle_haptics.c ../hle_haptics.h ../pad_slots.h ../pad_join.h ../dm_input.h ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -g -fsanitize=thread -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_hid.c ../hle_haptics.c
 $(B)/t_haptics: t_haptics.c ../hle_haptics.c ../hle_haptics.h ../dm_input.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -I.. -o $@ t_haptics.c ../hle_haptics.c

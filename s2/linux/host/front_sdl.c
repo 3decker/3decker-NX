@@ -33,7 +33,11 @@ static void pad_motion_on(int i) {
     g_pad[i].motion = 1; g_pad[i].has_acc = 0;
     fprintf(stderr, "[front] gamepad %d: motion sensors on (gyro %.0f Hz)\n", (int)g_pad[i].id, SDL_GetGamepadSensorDataRate(p, SDL_SENSOR_GYRO));
 }
-static void pad_sensor(SDL_JoystickID id, int sensor, const float d[3]) {
+static void pad_sensor(SDL_JoystickID id, int sensor, const float v[3]) {
+    // 3DECKER-NX: SDL's axes (x right, y up, z toward the player, every controller alike) to the game's (y toward the triggers, z up), as PadFrame.java does for a Sony controller.
+    // A DM_MOTION_AXES of the player's was made over SDL's own axes: those stay then
+    static int own = -1; if (own < 0) { const char *e = getenv("DM_MOTION_AXES"); own = e && *e; }
+    const float d[3] = {v[0], own ? v[1] : -v[2], own ? v[2] : v[1]};
     int i = pad_slot(id); if (i < 0 || !g_pad[i].motion) return;
     if (sensor == SDL_SENSOR_ACCEL) { for (int k = 0; k < 3; k++) g_pad[i].acc[k] = d[k]; g_pad[i].has_acc = 1; return; }
     if (sensor != SDL_SENSOR_GYRO || !g_pad[i].has_acc) return;

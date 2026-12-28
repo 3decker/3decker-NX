@@ -1,0 +1,9 @@
+games	0100EA80032EA000
+area	controles
+kind	controles
+status	en prueba
+tier	todas
+es	Puedes inclinar con L2 y R2, o con el stick derecho, si tu control no tiene movimiento. Está en Controles > Inclinar con botones, también para los demás juegos, y viene apagado. En prueba.
+pt	Você pode inclinar com L2 e R2, ou com o analógico direito, se o seu controle não tem movimento. Fica em Controles > Inclinar com botões, também para os outros jogos, e vem desligado. Em teste.
+en	You can tilt with L2 and R2, or with the right stick, if your controller has no motion. It is in Controls > Tilt with buttons, for other games too, and comes off. Being tested.
+source	DM_MOTION_TILT, motion_tilt.h, TiltButtons.java; not run on a phone

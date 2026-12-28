@@ -102,6 +102,8 @@ public final class Native {
 
     /** The in-game panel's Motion sensitivity, live (a factor: 1 = the real turn). */
     static native void motionSens(float factor);
+    /** 3DECKER-NX: Tilt with buttons, live: Prefs.TILT_* */
+    static native void motionTilt(int mode);
 
     /** Display.getRotation(). */
     static native void motionRotation(int rotation);

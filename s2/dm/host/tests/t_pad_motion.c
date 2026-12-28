@@ -68,6 +68,17 @@ int main(void) {
     run(&c, &t, flat, (float[3]){0.03f, 0, 0}, 0.6f, a, w);
     CHECK(c.bias[0] > 0.01f && c.bias[0] < 0.03f, "a later offset blends in");
 
+    // 3DECKER-NX: no gyroscope: a tilt to the right (about +y) at 1 rad/s, seen by the accelerometer alone
+    pad_motion_tilt pt = {{0}}; t = 1000000000ull; float th = 0, turned = 0;
+    for (int i = 0; i < 400; i++) {
+        t += DT; if (i >= 100 && i < 220) th += 0.005f;   // 0.6 rad
+        pad_motion_rate(&pt, (float[3]){-9.80665f * sinf(th), 0, 9.80665f * cosf(th)}, t, w); turned += w[1] * 0.005f;
+        if (i == 200) CHECK(near(w[1], 1, 0.12f) && near(w[0], 0, 1e-4f) && near(w[2], 0, 1e-4f), "accelerometer only: the rate of a tilt to the right is +y");
+    }
+    CHECK(near(turned, 0.6f, 0.02f) && near(w[1], 0, 1e-3f), "accelerometer only: the whole turn, and still after it");
+    pad_motion_rate(&pt, (float[3]){0, 0, 40}, t + DT, w); CHECK(w[0] == 0 && w[1] == 0 && w[2] == 0, "a hit is no turn");
+    pad_motion_rate(&pt, (float[3]){NAN, 0, 9}, t + 2 * DT, w); CHECK(w[1] == 0, "NaN is no turn");
+
     printf("t_pad_motion: %d checks, %d failed\n", checks, fails);
     return fails != 0;
 }

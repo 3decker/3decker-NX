@@ -866,6 +866,13 @@ final class SidePanel extends FrameLayout {
         TextView motionHead = head(Tx.s(R.string.game_motion_sensitivity));   // the phone's gyro scale (Prefs.MOTION_PCT), applied at each step and kept for the game (the same setting as Game settings › Controls)
         box.addView(StepSlider.view(act, Tx.s(R.string.game_motion_sensitivity), Prefs.MOTION_NAMES, Prefs.motionSens(act, game()), "Slower", "Faster", motionHead::setText,
                 i -> { Prefs.motionSens(act, game(), i); Native.motionSens(Prefs.MOTION_PCT[i] / 100f); }));
+        android.widget.Button tilt = new android.widget.Button(act);   // 3DECKER-NX: live
+        tilt.setAllCaps(false);
+        Runnable tiltText = () -> tilt.setText(S2Hooks.t(act, TiltButtons.TITLE) + ": " + TiltButtons.label(act, game()));
+        tiltText.run();
+        tilt.setOnClickListener(v -> TiltButtons.show(act, game(), w -> { Native.motionTilt(w); tiltText.run(); }));
+        box.addView(tilt);
+        note(S2Hooks.t(act, TiltButtons.NOTE));
 
         nextStartRows();
     }
