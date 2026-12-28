@@ -5251,6 +5251,23 @@
    ]
   },
   {
+   "id": "2.0.1-app-tailandes",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app ahora está en tailandés (ไทย), traducida por nosotros. Se ve sola en teléfonos en ese idioma y también se puede elegir en Ajustes, Idioma de la app. Las fechas siguen en el calendario gregoriano. La parte de Switch 2, el historial de cambios y las páginas web siguen en inglés. Las correcciones son bienvenidas.",
+    "pt": "O app agora está em tailandês (ไทย), traduzido por nós. Aparece sozinho em telefones nesse idioma e também pode ser escolhido em Ajustes, Idioma do app. As datas continuam no calendário gregoriano. A parte de Switch 2, o histórico de mudanças e as páginas web continuam em inglês. Correções são bem-vindas.",
+    "en": "The app is now in Thai (ไทย), translated by us. Automatic shows it on phones set to that language, and it can be picked in Settings, App language. Dates stay in the Gregorian calendar. The Switch 2 side, the change history and the web pages stay in English. Corrections are welcome."
+   },
+   "area": "idioma"
+  },
+  {
    "id": "2.0.1-app-coreano",
    "version": "2.0.1",
    "date": "-",

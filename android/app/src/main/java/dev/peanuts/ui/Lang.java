@@ -31,24 +31,26 @@ import java.util.Map;
  * (pick, spanish()) show their English words there, which the table then translates when it has them.
  * Indonesian works as Portuguese does, from assets/3decker-nx/i18n/id.tsv. Its code here is "id"; Android may still report the old "in", which is read as "id".
  * Korean works the same way, from assets/3decker-nx/i18n/ko.tsv.
+ * Thai works the same way, from assets/3decker-nx/i18n/th.tsv; its dates keep the Gregorian year and Arabic digits (plain).
  */
 public final class Lang {
     private Lang() {}
 
     public static final String KEY = "app_language";
-    public static final String[] CODES = {"", "en", "es", "pt", "id", "ko"};
-    public static final String[] NAMES = {"Automatic (the phone's language)", "English", "Español", "Português (Brasil)", "Bahasa Indonesia", "한국어"};
+    public static final String[] CODES = {"", "en", "es", "pt", "id", "ko", "th"};
+    public static final String[] NAMES = {"Automatic (the phone's language)", "English", "Español", "Português (Brasil)", "Bahasa Indonesia", "한국어", "ไทย"};
     static final String ASSET = "3decker-nx/i18n/es.tsv";
     static final String ASSET_PT = "3decker-nx/i18n/pt.tsv";
     static final String ASSET_ID = "3decker-nx/i18n/id.tsv";
     static final String ASSET_KO = "3decker-nx/i18n/ko.tsv";
+    static final String ASSET_TH = "3decker-nx/i18n/th.tsv";
     /** The middle dot between spaces, to split a line by, not to show (the launcher's own screens join with PUi.joined) */
     private static final String DOT_SEP = " " + (char) 0xB7 + " ";
     private static final String STATUS_DOT = (char) 0x25CF + "  ";   // PUi.status
 
-    private static volatile Map<String, String> es, pt, id, ko;
+    private static volatile Map<String, String> es, pt, id, ko, th;
     private static volatile Boolean on;
-    /** The language shown: "es", "pt", "id", "ko" or "" (English) */
+    /** The language shown: "es", "pt", "id", "ko", "th" or "" (English) */
     private static volatile String shown;
 
     /**
@@ -114,29 +116,42 @@ public final class Lang {
     }
 
     /** Spanish shows: picked, or Automatic on a phone set to Spanish */
-    /** The language the pages show: "es", "pt", "id", "ko", or "" for English (picked, or Automatic by the phone's language) */
+    /** The language the pages show: "es", "pt", "id", "ko", "th", or "" for English (picked, or Automatic by the phone's language) */
     public static String lang(Context c) {
         String l = shown;
         if (l == null) {
             String v = code(c);
             if (v.isEmpty()) v = Locale.getDefault().getLanguage();
             v = modern(v);
-            l = v.equals("es") || v.equals("pt") || v.equals("id") || v.equals("ko") ? v : "";
+            l = v.equals("es") || v.equals("pt") || v.equals("id") || v.equals("ko") || v.equals("th") ? v : "";
             shown = l;
         }
         return l;
     }
 
-    /** 3DECKER-NX: the language as the reports server and the web pages know it: they have es, pt and en, so Indonesian and Korean go as "en" ("" stays: English) */
-    public static String web(Context c) { String l = lang(c); return l.equals("id") || l.equals("ko") ? "en" : l; }
+    /** 3DECKER-NX: the language as the reports server and the web pages know it: they have es, pt and en, so Indonesian, Korean and Thai go as "en" ("" stays: English) */
+    public static String web(Context c) { String l = lang(c); return l.equals("id") || l.equals("ko") || l.equals("th") ? "en" : l; }
 
-    /** A language other than English shows (Spanish, Portuguese, Indonesian or Korean) */
+    /** A language other than English shows (Spanish, Portuguese, Indonesian, Korean or Thai) */
     public static boolean translated(Context c) { return !lang(c).isEmpty(); }
 
     private static Locale locale(Context c) {
         String l = lang(c);
         return l.equals("es") ? new Locale("es") : l.equals("pt") ? new Locale("pt", "BR") : l.equals("id") ? new Locale("id", "ID")
-                : l.equals("ko") ? new Locale("ko", "KR") : Locale.getDefault();
+                : l.equals("ko") ? new Locale("ko", "KR") : l.equals("th") ? new Locale("th") : plain(Locale.getDefault());
+    }
+
+    /** 3DECKER-NX: a Thai locale as the app writes dates with it: no country and no numeral or calendar extensions, so the year stays Gregorian (th_TH is the
+     *  Buddhist calendar in some Javas) and the digits Arabic (th_TH_TH, or a phone asking for Thai numerals). Other locales as they are (pure, for the JVM test) */
+    static Locale plain(Locale l) { return "th".equals(l.getLanguage()) ? new Locale("th") : l; }
+
+    /** 3DECKER-NX: the process's default locale without Thai numerals or calendar, its country kept: the numbers and dates the code formats with it stay in
+     *  Arabic digits (ProgressWords reads them back). Android sets the default again when the configuration changes, so this runs again on each page */
+    static void plainDefault() {
+        Locale d = Locale.getDefault();
+        if (!"th".equals(d.getLanguage())) return;
+        Locale want = new Locale("th", d.getCountry());
+        if (!d.equals(want)) Locale.setDefault(want);
     }
 
     public static boolean spanish(Context c) {
@@ -180,11 +195,11 @@ public final class Lang {
 
     public static String pick(Context c, String en, String esText) { return spanish(c) ? esText : any(c, en); }   // 3DECKER-NX: any (the table's {} rows too: a text made from parts), not t
 
-    /** 3DECKER-NX: a text the code makes from parts, written in each language (Portuguese and Spanish as given, Indonesian and Korean from their tables, English otherwise) */
+    /** 3DECKER-NX: a text the code makes from parts, written in each language (Portuguese and Spanish as given, Indonesian, Korean and Thai from their tables, English otherwise) */
     public static String pick(Context c, String en, String esText, String ptText) {
         String l = lang(c);
         if (l.equals("id")) return en.matches("\\d+ games") ? en.substring(0, en.length() - 1) : any(c, en);   // Indonesian has one form for one and many
-        if (l.equals("ko")) return en.matches("\\d+ games") ? any(c, "1 game").replace("1", en.substring(0, en.indexOf(' '))) : any(c, en);
+        if (l.equals("ko") || l.equals("th")) return en.matches("\\d+ games") ? any(c, "1 game").replace("1", en.substring(0, en.indexOf(' '))) : any(c, en);
         return l.equals("pt") ? ptText : spanish(c) ? esText : en;
     }
 
@@ -226,14 +241,14 @@ public final class Lang {
 
     static Map<String, String> table(Context c) {
         String l = lang(c);
-        boolean p = l.equals("pt"), i = l.equals("id"), k = l.equals("ko");
-        Map<String, String> m = k ? ko : i ? id : p ? pt : es;
+        boolean p = l.equals("pt"), i = l.equals("id"), k = l.equals("ko"), h = l.equals("th");
+        Map<String, String> m = h ? th : k ? ko : i ? id : p ? pt : es;
         if (m != null) return m;
         synchronized (Lang.class) {
-            m = k ? ko : i ? id : p ? pt : es;
+            m = h ? th : k ? ko : i ? id : p ? pt : es;
             if (m != null) return m;
-            m = parse(c, k ? ASSET_KO : i ? ASSET_ID : p ? ASSET_PT : ASSET);
-            if (k) ko = m; else if (i) id = m; else if (p) pt = m; else es = m;
+            m = parse(c, h ? ASSET_TH : k ? ASSET_KO : i ? ASSET_ID : p ? ASSET_PT : ASSET);
+            if (h) th = m; else if (k) ko = m; else if (i) id = m; else if (p) pt = m; else es = m;
             return m;
         }
     }
@@ -256,12 +271,14 @@ public final class Lang {
     /** NxApp.onCreate: every activity of this app's own is watched */
     public static void install(Application app) {
         appContext = app;
+        plainDefault();
         syncLocale(app);   // 3DECKER-NX: one language for the whole app (second audit B12)
         app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
             @Override public void onActivityPostCreated(Activity a, Bundle b) { if (a.getClass().getName().startsWith("dev.")) watch(a.getWindow()); }
-            @Override public void onActivityCreated(Activity a, Bundle b) {}
+            @Override public void onActivityCreated(Activity a, Bundle b) { plainDefault(); }
             @Override public void onActivityStarted(Activity a) {}
             @Override public void onActivityResumed(Activity a) {   // a choice made on another page, or the phone's language changed meanwhile
+                plainDefault();
                 String before = shown;
                 on = null; shown = null;
                 if (before != null && !before.equals(lang(a))) synchronized (memo) { memo.clear(); }
