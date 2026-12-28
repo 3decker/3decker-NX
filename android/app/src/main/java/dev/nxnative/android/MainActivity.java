@@ -746,6 +746,7 @@ public final class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         resumed = true;
+        TvFocus.resume(this);   // 3DECKER-NX: the controller comes back from a TV when its game ends
         if (gameBox != null) {   // a card FrontendLaunch added while Home was in the background; 3DECKER-NX: the list parsed off the UI thread
             android.content.Context app = getApplicationContext();
             ExitWatch.BG.execute(() -> {
@@ -791,6 +792,7 @@ public final class MainActivity extends Activity {
         bananas.setRunning(false);
         Ondevice.pause(this);
         ExitWatch.pause();
+        TvFocus.pause();
         updateUi.removeCallbacks(updateRun);
         super.onPause();
     }
@@ -1803,6 +1805,7 @@ public final class MainActivity extends Activity {
     public void launch(Game card) {
         final Game first = card;
         if (dev.peanuts.ui.Library.updateFirst(this, card.titleId, () -> launch(first))) return;   // 3DECKER-NX: an app update left its pack behind: Update, or Play now
+        if (DamagedAsk.ask(this, card, () -> launch(first))) return;   // 3DECKER-NX: a .nup whose copy was cut: said before the start, once a file
         if (AfterPlay.memoryAsk(this, card)) return;   // 3DECKER-NX: little free memory for a game that needs much: close other apps first, or Play anyway
         final Game asked = card;   // PEANUTS: the card as asked for, before its edition switch: what Play without mods starts again (modsNotReady)
         dev.peanuts.play.PlayMode.launching(this, card.titleId);   // PEANUTS: the device's player ID for Peanuts Local, made in the launcher before any start, and a fresh Nextendo game token (PlayMode)
@@ -2109,6 +2112,7 @@ public final class MainActivity extends Activity {
             if (display == android.view.Display.INVALID_DISPLAY || display == android.view.Display.DEFAULT_DISPLAY || !dev.peanuts.Screens.startOn(this, intent, display)) startActivity(intent);
             return;
         }
+        TvFocus.starting();
         dev.peanuts.Screens.startGame(this, intent);   // PEANUTS: Swap screens falls back to the current display if Android refuses the other one (#131)
     }
 

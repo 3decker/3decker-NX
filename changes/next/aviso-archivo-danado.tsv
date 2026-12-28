@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Al tocar Jugar, la app avisa si la copia del archivo .nup se cortó y le faltan partes, antes de que el juego se cierre solo. Cada archivo se revisa una vez.
+pt	Ao tocar em Jogar, o app avisa se a cópia do arquivo .nup foi interrompida e faltam partes, antes que o jogo feche sozinho. Cada arquivo é verificado uma vez.
+en	When you tap Play, the app says if the copy of the .nup file was cut and parts are missing, before the game closes by itself. Each file is checked once.
+source	report #2632 and older damaged-copy reports, 2026-12-27

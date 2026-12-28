@@ -359,6 +359,7 @@ public final class HomeFront {
     private void choose(String k, boolean feel) {
         String old = chosen;
         chosen = k;
+        more = 0;
         Prefs.of(a).edit().putString(LAST, k).apply();
         paint(k);
         paint(old);
@@ -459,7 +460,7 @@ public final class HomeFront {
         List<Entry> all = of(chosen);
         if (all.isEmpty()) { empty(); return; }
         int room = a.getResources().getConfiguration().screenWidthDp - 40 - (rail ? RAIL_DP : 0), cols = Math.max(rail ? 2 : 3, Math.min(7, room / (rail ? 150 : 125))), gap = Ui.dp(a, 12);
-        int shown = Math.min(all.size(), GRID_MAX / cols * cols);
+        int shown = Math.min(all.size(), (GRID_MAX + more) / cols * cols);
         LinearLayout row = null;
         for (int i = 0; i < shown; i++) {
             if (i % cols == 0) { row = new LinearLayout(a); grid.addView(row, fill(i > 0 ? 12 : 0)); }
@@ -473,9 +474,14 @@ public final class HomeFront {
             row.addView(new View(a), lp);
         }
         if (shown < all.size()) {
-            String k = chosen;
-            grid.addView(Ui.button(a, Lang.pick(a, "See all " + all.size() + " games", "Ver los " + all.size() + " juegos", "Ver os " + all.size() + " jogos"), Ui.Kind.TONAL,
-                    v -> { if (ALL.equals(k)) AllGamesActivity.open(a); else AllGamesActivity.openConsole(a, k); }), fill(14));
+            int left = all.size() - shown;
+            grid.addView(Ui.button(a, Lang.pick(a, "Show more (" + left + ")", "Mostrar más (" + left + ")", "Mostrar mais (" + left + ")"), Ui.Kind.TONAL, v -> {
+                boolean pad = v.hasFocus();
+                more += MORE;   // here, under the ones that show (asked by the owner, 2026-12-27); AllGamesActivity, with its search, stays behind Search
+                games();
+                View r = pad ? grid.getChildAt(shown / cols) : null;
+                if (r instanceof ViewGroup) ((ViewGroup) r).getChildAt(0).requestFocus();   // a controller goes on at the first new one
+            }), fill(14));
         }
         if (focus && grid.getChildAt(0) instanceof ViewGroup) ((ViewGroup) grid.getChildAt(0)).getChildAt(0).requestFocus();
         pictures(new ArrayList<>(all.subList(0, shown)));
@@ -543,6 +549,9 @@ public final class HomeFront {
         Intent i = new Intent(Intent.ACTION_MAIN).setClassName(a.getPackageName(), "dev.nxnative.android.s2.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("tdx_game_page", e.s2.titleId).putExtra("tdx_game_page_dir", e.s2.game);
         a.startActivity(i);
     }
+
+    private static final int MORE = 60;
+    private int more;   // the games Show more added to the first GRID_MAX of the console it shows
 
     private int drawing;   // the grid's count: pictures for one that is gone are not looked for any longer
 

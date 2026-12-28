@@ -121,7 +121,7 @@ Every release has three APKs. They are the same app (`dev.threedecker.nx`); what
 | `3decker-nx-legacy-<version>.apk` | a **Snapdragon** with **Android 10, 11 or 12**, or an older Snapdragon whose GPU has only Vulkan 1.1 or 1.2 | ✅ | ❌ | ✅ | ✅ on Android 11+ | ✅ |
 | `3decker-nx-mali-<version>.apk` | a **Mali, Immortalis or PowerVR GPU**: MediaTek Dimensity and Helio, Google Pixel (Tensor's Mali in the Pixel 6 to 9, PowerVR in the Pixel 10 and 11; not yet tried on a Pixel), older Samsung Exynos | ✅ | ❌ | ✅ | ✅ on Android 11+ (slow on Mali) | ✅ (not yet tried on Mali) |
 
-**Android 12 or older? Take Legacy.** The standard APK can be installed on Android 12, but Switch 1 and Switch 2 games do not start there: they need Android 13. Legacy runs Switch 1 games from Android 10; Switch 2 games have no edition for Android 12 or older.
+**Android 12 or older? Take Legacy.** The standard APK can be installed on Android 12, but Switch 1 and Switch 2 games do not start there: they need Android 13. Legacy runs Switch 1 games from Android 10; Switch 2 games have no edition for Android 12 or older. Android refuses to install a version older than the one you have: if Legacy does not install over the app, check that you downloaded the latest one. The three editions install over each other and keep your games and saves.
 
 Game Boy, Nintendo DS, Nintendo 64 (test version), NES, Super Nintendo, Sega and PlayStation are in all three.
 

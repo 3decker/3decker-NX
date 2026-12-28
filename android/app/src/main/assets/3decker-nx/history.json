@@ -3579,6 +3579,59 @@
    }
   },
   {
+   "id": "1.9.1-ventana-idioma",
+   "version": "1.9.1",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Una ventana pregunta, una sola vez, qué idioma te gustaría que tuviera la app. Solo se envía si tocas Enviar.",
+    "pt": "Uma janela pergunta, uma única vez, qual idioma você gostaria que o app tivesse. Só é enviado se você tocar em Enviar.",
+    "en": "A window asks, once only, which language you would like the app to have. Nothing is sent unless you tap Send."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.9.1-tv-mandos-al-cerrar",
+   "version": "1.9.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Con una TV o monitor conectado, al cerrar un juego que se veía en la TV la app ya no se queda sin responder: la biblioteca recupera el mando.",
+    "pt": "Com uma TV ou monitor conectado, ao fechar um jogo que aparecia na TV o app não fica mais sem responder: a biblioteca recupera o controle.",
+    "en": "With a TV or monitor connected, closing a game that was shown on the TV no longer leaves the app without a response: the library gets the controller back."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.9.1-sonido-salida-virtual",
+   "version": "1.9.1",
+   "date": "-",
+   "games": [
+    "040013C00E930000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La versión de Switch 2 pide al arrancar unas funciones de sonido que el motor no tenía, y por eso se cerraba. Ya están; falta que alguien con el juego lo confirme.",
+    "pt": "A versão de Switch 2 pede ao iniciar umas funções de som que o motor não tinha, e por isso fechava. Já estão; falta alguém com o jogo confirmar.",
+    "en": "The Switch 2 version asks at the start for sound functions the engine did not have, and it closed because of that. They are there now; somebody with the game still has to confirm it."
+   },
+   "area": "juego"
+  },
+  {
    "id": "1.9.1-requiem-listas",
    "version": "1.9.1",
    "date": "-",
@@ -5777,6 +5830,23 @@
    }
   },
   {
+   "id": "1.9.1-inicio-mostrar-mas",
+   "version": "1.9.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En la pantalla principal, «Mostrar más» añade los demás juegos ahí mismo, sin abrir otra ventana.",
+    "pt": "Na tela inicial, «Mostrar mais» adiciona os outros jogos ali mesmo, sem abrir outra janela.",
+    "en": "On the main screen, Show more adds the other games right there, without opening another window."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.9.1-dmc5-listas",
    "version": "1.9.1",
    "date": "-",
@@ -5794,6 +5864,23 @@
     "en": "This game lacked part of the memory it draws with, which could leave things out of the picture or close it. It gets it now, with no need to prepare again. We do not have the game to try it: please tell us whether it gets better."
    },
    "area": "juego"
+  },
+  {
+   "id": "1.9.1-aviso-archivo-danado",
+   "version": "1.9.1",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al tocar Jugar, la app avisa si la copia del archivo .nup se cortó y le faltan partes, antes de que el juego se cierre solo. Cada archivo se revisa una vez.",
+    "pt": "Ao tocar em Jogar, o app avisa se a cópia do arquivo .nup foi interrompida e faltam partes, antes que o jogo feche sozinho. Cada arquivo é verificado uma vez.",
+    "en": "When you tap Play, the app says if the copy of the .nup file was cut and parts are missing, before the game closes by itself. Each file is checked once."
+   },
+   "area": "app"
   },
   {
    "id": "1.9.0-volver-con-el-icono",

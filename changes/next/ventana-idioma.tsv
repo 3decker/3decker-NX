@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	Una ventana pregunta, una sola vez, qué idioma te gustaría que tuviera la app. Solo se envía si tocas Enviar.
+pt	Uma janela pergunta, uma única vez, qual idioma você gostaria que o app tivesse. Só é enviado se você tocar em Enviar.
+en	A window asks, once only, which language you would like the app to have. Nothing is sent unless you tap Send.
+source	owner, 2026-12-25

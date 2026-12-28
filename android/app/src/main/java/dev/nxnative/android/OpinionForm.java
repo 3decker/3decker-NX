@@ -60,6 +60,7 @@ final class OpinionForm {
         FollowUp.again(a);   // a window about a report that waits for Home too
         Wishes.again(a);   // the team's thank-you and the season's good wishes, once
         TutorialTip.again(a);   // that there is a tutorial, once
+        LanguageAsk.again(a);   // which language should come next, once
         if (pending && a.resumed) later(a);
     }
 

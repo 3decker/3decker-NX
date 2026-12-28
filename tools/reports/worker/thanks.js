@@ -88,6 +88,29 @@ export class ThanksBook {
     };
   }
 
+  // The answers on the app's next language (language.js), in this class under another name ("language"); its table is made there only
+  language({ id, app, want, text, day, who, perSender, max }) {
+    this.languageTable();
+    const [, c] = this.count({ day, who, all: "*", perSender, max });
+    if (c.full) return [429, { error: "limit" }];
+    this.sql.exec("INSERT INTO language (id, day, app, want, text) VALUES (?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET day = excluded.day, app = excluded.app, want = excluded.want, text = excluded.text", id, day, app, want, text);
+    return [200, { ok: true }];
+  }
+
+  languageTable() {
+    this.sql.exec("CREATE TABLE IF NOT EXISTS language (id TEXT PRIMARY KEY, day TEXT NOT NULL, app TEXT NOT NULL, want TEXT NOT NULL, text TEXT NOT NULL) WITHOUT ROWID");
+  }
+
+  languageStats() {
+    this.languageTable();
+    const real = "app NOT LIKE '%-test'";
+    return {
+      total: this.rows(`SELECT COUNT(*) AS n FROM language WHERE ${real}`)[0].n,
+      wants: this.rows(`SELECT want, COUNT(*) AS n FROM language WHERE ${real} GROUP BY want ORDER BY n DESC`),
+      others: this.rows(`SELECT text, COUNT(*) AS n FROM language WHERE ${real} AND text <> '' GROUP BY text ORDER BY n DESC LIMIT 500`),
+    };
+  }
+
   rows(q, ...p) { return [...this.sql.exec(q, ...p)]; }
 
   add({ id, app, text, day, who }) {
@@ -123,7 +146,7 @@ export class ThanksBook {
   async fetch(req) {
     const path = new URL(req.url).pathname;
     const [status, out] = path === "/add" ? this.add(await req.json()) : path === "/count" ? this.count(await req.json()) : path === "/tutorial" ? this.tutorial(await req.json())
-      : path === "/tutorial/stats" ? [200, this.tutorialStats()] : [200, this.stats()];
+      : path === "/tutorial/stats" ? [200, this.tutorialStats()] : path === "/language" ? this.language(await req.json()) : path === "/language/stats" ? [200, this.languageStats()] : [200, this.stats()];
     return new Response(JSON.stringify(out), { status, headers: { "Content-Type": "application/json" } });
   }
 }

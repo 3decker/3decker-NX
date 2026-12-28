@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Con una TV o monitor conectado, al cerrar un juego que se veía en la TV la app ya no se queda sin responder: la biblioteca recupera el mando.
+pt	Com uma TV ou monitor conectado, ao fechar um jogo que aparecia na TV o app não fica mais sem responder: a biblioteca recupera o controle.
+en	With a TV or monitor connected, closing a game that was shown on the TV no longer leaves the app without a response: the library gets the controller back.
+source	report #1151, 2026-12-27
