@@ -434,6 +434,8 @@
     <string name="game_shaders_the_game_lacks_are_2">Shaders the game lacks are built as it runs</string>
     <string name="game_shaders_while_playing">Shaders while playing</string>
     <string name="game_show_hide_button_top_centre">Show / hide button (top centre)</string>
+    <string name="game_swipe_look">Swipe to move the camera</string>
+    <string name="game_swipe_look_note">Swipe the empty right half of the screen to look around. Taps still go to the game. Leave it off in games you play by dragging on the screen.</string>
     <string name="game_show_the_log_over_the">Show the log over the game</string>
     <string name="game_skips_layers_drawn_over_later">Skips layers drawn over later</string>
     <string name="game_stop_the_game">Stop the game</string>

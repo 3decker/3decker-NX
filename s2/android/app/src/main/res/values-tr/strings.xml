@@ -414,6 +414,8 @@
     <string name="game_shaders_the_game_lacks_are_2">Oyunda eksik olan gölgelendiriciler oyun çalışırken oluşturulur</string>
     <string name="game_shaders_while_playing">Oynarken gölgelendiriciler</string>
     <string name="game_show_hide_button_top_centre">Göster / gizle düğmesi (üst orta)</string>
+    <string name="game_swipe_look">Kaydırarak kamerayı oynat</string>
+    <string name="game_swipe_look_note">Etrafa bakmak için ekranın boş sağ yarısında kaydırın. Dokunuşlar yine oyuna gider. Ekranda sürükleyerek oynanan oyunlarda kapalı bırakın.</string>
     <string name="game_show_the_log_over_the">Günlüğü oyunun üzerinde göster</string>
     <string name="game_skips_layers_drawn_over_later">Sonradan üzerine çizilen katmanları atlar</string>
     <string name="game_stop_the_game">Oyunu durdur</string>

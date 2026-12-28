@@ -416,6 +416,8 @@
     <string name="game_shaders_the_game_lacks_are_2">Shadery, których grze brakuje, powstają w trakcie działania</string>
     <string name="game_shaders_while_playing">Shadery podczas gry</string>
     <string name="game_show_hide_button_top_centre">Przycisk pokaż / ukryj (środek u góry)</string>
+    <string name="game_swipe_look">Przesuwaj, aby ruszać kamerą</string>
+    <string name="game_swipe_look_note">Przesuwaj palcem po pustej prawej połowie ekranu, aby się rozglądać. Dotknięcia nadal trafiają do gry. Zostaw wyłączone w grach, w których przeciąga się palcem po ekranie.</string>
     <string name="game_show_the_log_over_the">Pokaż log nad grą</string>
     <string name="game_skips_layers_drawn_over_later">Pomija warstwy później przykryte</string>
     <string name="game_stop_the_game">Zatrzymaj grę</string>

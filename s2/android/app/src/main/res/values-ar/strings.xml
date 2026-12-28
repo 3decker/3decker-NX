@@ -418,6 +418,8 @@
     <string name="game_shaders_the_game_lacks_are_2">تُبنى المُظلِّلات الناقصة في اللعبة أثناء تشغيلها</string>
     <string name="game_shaders_while_playing">المُظلِّلات أثناء اللعب</string>
     <string name="game_show_hide_button_top_centre">زر الإظهار / الإخفاء (أعلى المنتصف)</string>
+    <string name="game_swipe_look">اسحب لتحريك الكاميرا</string>
+    <string name="game_swipe_look_note">اسحب على النصف الأيمن الفارغ من الشاشة للنظر حولك. النقرات تصل إلى اللعبة كالمعتاد. اتركه مغلقًا في الألعاب التي تلعبها بالسحب على الشاشة.</string>
     <string name="game_show_the_log_over_the">إظهار السجل فوق اللعبة</string>
     <string name="game_skips_layers_drawn_over_later">يتخطى الطبقات التي يُرسم فوقها لاحقًا</string>
     <string name="game_stop_the_game">إيقاف اللعبة</string>

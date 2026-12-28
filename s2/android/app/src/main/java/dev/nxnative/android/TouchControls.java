@@ -11,6 +11,7 @@ import android.util.TypedValue;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.widget.CheckBox;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
@@ -170,6 +171,64 @@ final class TouchControls extends View {
     private boolean told = true;
     private void tell() { boolean v = normalVisible(); if (v != told) { told = v; if (onSwitch != null) onSwitch.accept(v); } }
 
+    // ---- 3DECKER-NX: Swipe to look (SwipeLook), for each game, off by default ----
+    static boolean swipeLook(Context c, String titleId) { return Prefs.open(c, "touch_controls").getBoolean(Prefs.gameKey("swipe_look", titleId), false); }
+    static void swipeLook(Context c, String titleId, boolean on) { Prefs.open(c, "touch_controls").edit().putBoolean(Prefs.gameKey("swipe_look", titleId), on).commit(); }
+    void setSwipeLook(boolean on) { look = on; }
+
+    private static final int TAP_ID = 32;   // a tap's own pointer: Android's stop at 31
+    private boolean look, lookWaits;   // lookWaits: the finger has not moved yet, the host knows nothing of it
+    private int lookId = -1;
+    private float lookX0, lookY0, lookX, lookY, lookCx, lookCy, lookR;   // where it came down, where it was last, the right stick
+    private long lookT0, lookT;
+    private Runnable tapUp;
+    private final Runnable lookRest = () -> { if (lookId >= 0 && !lookWaits) { send(MotionEvent.ACTION_MOVE, lookId, lookCx, lookCy); poll(); } };
+
+    /** A touch down: true when it is the look's. In a portrait window a touch on the picture stays the game's, as the controls have their own band under it */
+    private boolean lookDown(int act, int id, float x, float y, long t) {
+        int w = getWidth(), h = getHeight();
+        if (!look || !input || lookId >= 0 || !active()) return false;
+        if (h > w && x >= picX * w && x <= (picX + picW) * w && y >= picY * h && y <= (picY + picH) * h) return false;
+        int s = SwipeLook.pick(n, kind, stick, cx, cy, r, x, y, w / 2f);
+        if (s < 0) return false;
+        if (act == MotionEvent.ACTION_DOWN) { endTap(); send(MotionEvent.ACTION_CANCEL, 0, 0, 0); }   // a new gesture: the host drops what lost its lift, as with a first finger it sees
+        lookId = id; lookWaits = true; lookX0 = lookX = x; lookY0 = lookY = y; lookT0 = lookT = t; lookCx = cx[s]; lookCy = cy[s]; lookR = r[s];
+        return true;
+    }
+
+    /** The look's finger moved or lifted: the host gets a finger on the right stick, tilted by this one's speed */
+    private void lookMove(float x, float y, long t, boolean up) {
+        if (lookWaits) {
+            int s = SwipeLook.settle(x - lookX0, y - lookY0, t - lookT0, up, ViewConfiguration.get(getContext()).getScaledTouchSlop(), ViewConfiguration.getLongPressTimeout());
+            if (s == SwipeLook.WAIT) return;
+            if (s != SwipeLook.LOOK) { lookId = -1; if (s == SwipeLook.TAP) tap(lookX0, lookY0, t - lookT0); return; }
+            lookWaits = false;
+            send(MotionEvent.ACTION_POINTER_DOWN, lookId, lookCx, lookCy);
+        }
+        if (up) { lookEnd(); return; }
+        if (x == lookX && y == lookY) return;   // another finger's event
+        float[] v = SwipeLook.tilt(x - lookX, y - lookY, t - lookT, lookR);
+        lookX = x; lookY = y; lookT = t;
+        send(MotionEvent.ACTION_MOVE, lookId, lookCx + v[0] * 0.8f * lookR, lookCy + v[1] * 0.8f * lookR);   // full tilt at 0.8 radii (input_map.c STICK_FULL)
+        removeCallbacks(lookRest);
+        postDelayed(lookRest, SwipeLook.REST_MS);
+    }
+
+    private void lookEnd() {
+        removeCallbacks(lookRest);
+        if (lookId >= 0 && !lookWaits) send(MotionEvent.ACTION_POINTER_UP, lookId, lookCx, lookCy);
+        lookId = -1;
+    }
+
+    /** The game's touchscreen gets the tap for as long as the finger was down: a press and a lift in one go are lost on a game that looks once a frame */
+    private void tap(float x, float y, long held) {
+        endTap();
+        send(MotionEvent.ACTION_POINTER_DOWN, TAP_ID, x, y);
+        tapUp = () -> { tapUp = null; send(MotionEvent.ACTION_POINTER_UP, TAP_ID, x, y); };
+        postDelayed(tapUp, held);
+    }
+    private void endTap() { Runnable u = tapUp; if (u != null) { removeCallbacks(u); u.run(); } }
+
     void setMode(int m) {
         mode = m;
         Native.note("on-screen controls: " + MODE_NAMES[m] + " (" + (active() ? "shown" : "hidden") + ")");
@@ -178,6 +237,7 @@ final class TouchControls extends View {
     }
 
     private void apply() {
+        lookEnd();
         if (input) Native.touchControlsEnable(active() && !editing);   // off: every touch in the picture is the game's touchscreen
         Arrays.fill(pressed, 0); Arrays.fill(prev, 0); Arrays.fill(sticks, 0);
         invalidate();
@@ -525,6 +585,7 @@ final class TouchControls extends View {
         int act = e.getActionMasked();
         // 3DECKER-NX: a new gesture. A show / hide press whose lift went elsewhere (the clean picture, the layout editor) left its id here: the next finger with that id was pressed and never let go
         if (act == MotionEvent.ACTION_DOWN && toggleId >= 0) { toggleId = -1; removeCallbacks(longPress); }
+        if (act == MotionEvent.ACTION_DOWN) lookEnd();
         if (clean) {   // nothing is drawn; every touch in the picture is the game's touchscreen
             switch (act) {
                 case MotionEvent.ACTION_DOWN:
@@ -556,11 +617,13 @@ final class TouchControls extends View {
                     if (haptics) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
                     return true;
                 }
+                if (lookDown(act, id, e.getX(i), e.getY(i), e.getEventTime())) break;
                 send(act, id, e.getX(i), e.getY(i));
                 break;
             }
             case MotionEvent.ACTION_MOVE:
-                for (int i = 0; i < e.getPointerCount(); i++) if (e.getPointerId(i) != toggleId) send(act, e.getPointerId(i), e.getX(i), e.getY(i));
+                for (int i = 0; i < e.getPointerCount(); i++) if (e.getPointerId(i) == lookId) lookMove(e.getX(i), e.getY(i), e.getEventTime(), false);
+                else if (e.getPointerId(i) != toggleId) send(act, e.getPointerId(i), e.getX(i), e.getY(i));
                 break;
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_POINTER_UP: {
@@ -571,12 +634,14 @@ final class TouchControls extends View {
                     if (!toggleLong && onToggle(e.getX(i), e.getY(i))) toggle();
                     return true;
                 }
+                if (id == lookId) { lookMove(e.getX(i), e.getY(i), e.getEventTime(), true); break; }
                 send(act, id, e.getX(i), e.getY(i));
                 break;
             }
             case MotionEvent.ACTION_CANCEL:
                 toggleId = -1;
                 removeCallbacks(longPress);
+                lookEnd();
                 send(act, 0, 0, 0);
                 break;
             default:
