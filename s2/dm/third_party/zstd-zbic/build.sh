@@ -5,7 +5,7 @@ set -e
 OUT=${1:?usage: build.sh <output library> [compiler and flags...]}; shift
 [ $# -gt 0 ] || set -- cc
 Z=$(cd "$(dirname "$0")" && pwd)
-case $(uname -s) in Darwin) SHARED="-dynamiclib";; *) SHARED="-shared -Wl,-Bsymbolic -Wl,-soname,$(basename "$OUT")";; esac
+case $(uname -s) in Darwin) SHARED="-dynamiclib";; MINGW*|MSYS*) SHARED="-shared";; *) SHARED="-shared -Wl,-Bsymbolic -Wl,-soname,$(basename "$OUT")";; esac
 for a in "$@"; do case $a in --target=*android*) SHARED="-shared -Wl,-Bsymbolic -Wl,-soname,$(basename "$OUT") -Wl,-z,max-page-size=16384";; esac; done
 # Only zbic_decompress and zbic_error_name are exported (-fvisibility=hidden, zstd's own API hidden too), and the library binds its calls to itself, so a
 # stock libzstd in the same process neither sees nor replaces the ZBIC table reader. The prefix map keeps this machine's paths out of the library.
