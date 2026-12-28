@@ -131,6 +131,16 @@ int main(int argc, char **argv) {
     return 0;
 }
 '''
+PRESENCE = r'''
+#include <stdlib.h>
+#define RES_FAIL 0x2A2u
+%s
+int main(int argc, char **argv) {
+    char self[0xe0], uid[16]; (void)argv; Result want = argc > 1 ? RES_OK : RES_FAIL;
+    assert(h_fr_UpInit(self, uid) == want && h_fr_UpDesc(self, "x") == want && h_fr_UpCommit(self) == want);
+    return 0;
+}
+'''
 FRIENDS = r'''
 #include <stdlib.h>
 #define RES_FAIL 0x2A2u
@@ -202,8 +212,17 @@ class SdkAnswers(unittest.TestCase):
             self.run_ok(exe)
             self.run_ok(exe, 'on', DM_AUDIO_BUF_CAP='1')
 
+    def test_friends_presence(self):
+        s = (HOST / 'hle_friends.c').read_text(encoding='utf-8')
+        part = s[s.index('static Result fr_presence(void)'):]; part = part[:part.index('// The rest of the application')]
+        self.assertEqual(part.count('return fr_presence();'), 3)
+        with tempfile.TemporaryDirectory() as t:
+            exe = self.build(Path(t), SMALL + PRESENCE % part)
+            self.run_ok(exe)
+            self.run_ok(exe, 'on', DM_FRIENDS_PRESENCE='1')
+
     def test_only_the_games_that_ask(self):
-        want = {'DM_AUDIO_BUF_CAP': {'0100D4900E82C000'}, 'DM_SWKBD_INLINE_ECHO': {'0100DC800A602000'}, 'DM_FRIENDS_QUEUE': {'0100C3601518C000'}, 'DM_EOS_STANDIN': {'0100FE701475A000'}, 'DM_POP_OPEN_USERS': {'0100D0B00FB74001', '0100D0B00FB74002'}}
+        want = {'DM_AUDIO_BUF_CAP': {'0100D4900E82C000'}, 'DM_SWKBD_INLINE_ECHO': {'0100DC800A602000'}, 'DM_FRIENDS_QUEUE': {'0100C3601518C000'}, 'DM_FRIENDS_PRESENCE': {'010078D000F88000', '0100CD701434C000'}, 'DM_EOS_STANDIN': {'0100FE701475A000'}, 'DM_POP_OPEN_USERS': {'0100D0B00FB74001', '0100D0B00FB74002'}}
         tsv = {p.parent.name: p.read_text(encoding='utf-8') for p in (HOST.parent / 'games').glob('*/game.tsv')}
         for env, games in want.items(): self.assertEqual({g for g, x in tsv.items() if f'option.{env}=on' in x}, games, env)
 

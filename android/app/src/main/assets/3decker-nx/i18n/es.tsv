@@ -6370,3 +6370,7 @@ Crackling sound fix	Arreglo de sonido con chasquidos
 For sound that crackles or repeats in short bits, like an echo. Untested. Restart the game to apply.	Para el sonido que chasquea o se repite a trocitos, como un eco. Sin probar. Reinicia el juego para aplicarlo.
 Old OpenGL drawing	Dibujo con OpenGL antiguo
 Draws this game, which uses the oldest kind of OpenGL. Without it there is no picture. Untested. Restart the game to apply.	Dibuja este juego, que usa el OpenGL más antiguo. Sin esto no hay imagen. Sin probar. Reinicia el juego para aplicarlo.
+Start-up fix	Arreglo del inicio
+The game can close or stay on its loading screen at the start without this. Untested. Restart the game to apply.	Sin esto el juego puede cerrarse o quedarse en la pantalla de carga al empezar. Sin probar. Reinicia el juego para aplicarlo.
+Music fix	Arreglo de música
+For music that plays only in part, with gaps. Untested. Restart the game to apply.	Para la música que suena solo en parte, con cortes. Sin probar. Reinicia el juego para aplicarlo.

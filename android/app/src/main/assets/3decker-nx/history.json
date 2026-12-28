@@ -4407,6 +4407,27 @@
    }
   },
   {
+   "id": "2.0.1-version-010078d000f88000",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [
+    "010078D000F88000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la versión 1.27.00 del juego, y se corrige una respuesta por la que se cerraba al empezar. Si ya lo tenías listo con la 1.26.01, sigue igual y no hay que prepararlo otra vez. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a versão 1.27.00 do jogo, e foi corrigida uma resposta que o fazia fechar ao começar. Se você já o tinha pronto com a 1.26.01, continua igual e não precisa preparar de novo. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes version 1.27.00 of the game too, and an answer that made it close at the start is corrected. If you already had it ready with 1.26.01, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    1266
+   ]
+  },
+  {
    "id": "2.0.1-version-0100538012496000",
    "version": "2.0.1",
    "date": "-",
@@ -4440,6 +4461,43 @@
     "es": "No se veía nada o se paraba al empezar: usa una forma de dibujar muy antigua que los teléfonos ya no tienen. La app ahora la hace por su cuenta. Falta que un jugador lo confirme.",
     "pt": "Não aparecia nada ou parava no início: ele usa uma forma de desenhar muito antiga que os celulares não têm mais. Agora o app faz isso por conta própria. Falta um jogador confirmar.",
     "en": "Nothing was drawn or it stopped at the start: it uses a very old way of drawing that phones no longer have. The app now does it itself. A player still has to confirm it."
+   }
+  },
+  {
+   "id": "2.0.1-twelve-minutes-inicio",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [
+    "0100CD701434C000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La pantalla de carga del inicio podía quedarse en el 22 % para siempre. Ahora la app da al juego la respuesta que esperaba para seguir. No hace falta prepararlo otra vez. Falta que un jugador lo confirme.",
+    "pt": "A tela de carregamento do início podia ficar em 22% para sempre. Agora o app dá ao jogo a resposta que ele esperava para continuar. Não é preciso preparar de novo. Falta um jogador confirmar.",
+    "en": "The loading screen at the start could stay at 22% for ever. The app now gives the game the answer it was waiting for. It does not need to be prepared again. A player still has to confirm it."
+   }
+  },
+  {
+   "id": "2.0.1-shinen-graficos",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [
+    "01009510001CA000",
+    "01008EC006BE2000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al preparar, la app no encontraba los gráficos porque el juego los guarda de una forma que no sabía leer; ahora la lee. En FAST RMX, además, la música suena entera, pero las luces y el asfalto todavía pueden verse mal. Si se quedó a medias al preparar, prepáralo otra vez. Falta que un jugador lo confirme.",
+    "pt": "Ao preparar, o app não encontrava os gráficos porque o jogo os guarda de um jeito que ele não sabia ler; agora lê. No FAST RMX, além disso, a música toca inteira, mas as luzes e o asfalto ainda podem aparecer errados. Se parou no meio ao preparar, prepare de novo. Falta um jogador confirmar.",
+    "en": "When preparing, the app did not find the graphics because the game keeps them in a form it could not read; now it reads it. In FAST RMX the music also plays whole, but the lights and the asphalt can still look wrong. If preparing stopped half way, prepare it again. A player still has to confirm it."
    }
   },
   {

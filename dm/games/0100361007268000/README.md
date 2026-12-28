@@ -4,7 +4,7 @@
 >
 > - Only the base game 1.0.0 (`v0`) is accepted, with no update.
 > - `patches.py` left out: it holds a wide-screen try its author had not finished.
-> - `tex_cpu_uncached` left out: this app has no such switch, so textures the game writes straight into the GPU's memory may be missing.
+> - `tex_cpu_uncached` left out: this app has no such switch, but for every game it already takes a texture's data from the game's memory at its first sample (`vka_tex.c` `storage_sampled_content`), compressible ones too. Not run with this game.
 > - The bike's front windscreen and some pictures on the bikes may be missing.
 
 The profile came with no notes of its own.

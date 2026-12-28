@@ -38,5 +38,11 @@ sys_resource	0x0
 address_space	39
 
 # ---- Shader split ----
+# 3DECKER-NX: music buffers play to their end sample, though their size names samples and not bytes (DM_AUDREN_PCM_END, hle_audren_svc.c; after Peanuts Native #3805). Without it half of each is cut
+# On by default, not run here yet, README.md
+option	DM_AUDREN_PCM_END	Music fix	For music that plays only in part, with gaps. Untested. Restart the game to apply.	restart
+# On for every phone (README.md, first notes)
+recommend	any	option.DM_AUDREN_PCM_END=on
+
 shader_groups	/sets/=sets /objects/=objects /audio/=audio /scatter/=scatter /particles/=particles /scripts/=scripts /menu/=menu /tracks/=tracks /shaders/=shaders /vibration/=vibration /fonts/=fonts /debug/=debug /prefabs/=prefabs /save/=save /localize/=localize
 shader_note	FAST RMX shaders

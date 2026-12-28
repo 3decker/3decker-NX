@@ -3,7 +3,7 @@
 > **3decker-NX:** profile from [halasik3's fork of igawa6/peanuts-native](https://github.com/igawa6/peanuts-native/tree/54d248ae/dm/games/0100F15003E64000) (54d248ae, by halasik3; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: what this page says below.
 >
 > - Only the update 1.5.0 (`v327680`) is accepted.
-> - `DM_VK_TBUF_GW_SB` left out: a graphics switch of its own pull request that is not here, so torches and lights may flicker.
+> - `DM_VK_TBUF_GW_SB` left out: this app does the same for every game (`DM_VK_SB_GW`, on by default) for storage buffers bound with a size of their own. Not run here: whether the torches and lights still flicker is for a player to say.
 > - Torches and lights may flicker.
 
 # Fire Emblem Warriors (`0100F15003E64000`)

@@ -1,0 +1,9 @@
+games	010078D000F88000
+kind	arreglo
+status	en prueba
+tier	todas
+reports	1266
+es	Ya acepta también la versión 1.27.00 del juego, y se corrige una respuesta por la que se cerraba al empezar. Si ya lo tenías listo con la 1.26.01, sigue igual y no hay que prepararlo otra vez. Aún no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».
+pt	Agora aceita também a versão 1.27.00 do jogo, e foi corrigida uma resposta que o fazia fechar ao começar. Se você já o tinha pronto com a 1.26.01, continua igual e não precisa preparar de novo. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».
+en	It now takes version 1.27.00 of the game too, and an answer that made it close at the start is corrected. If you already had it ready with 1.26.01, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game».
+source	davdxpx/peanuts-kits b11fe83b (GPL-3.0-only); igawa6/peanuts-native #3794 (GPL-3.0-or-later)

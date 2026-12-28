@@ -3,6 +3,7 @@
 > **3decker-NX:** profile from [Zer0one's fork of seedds/nxnative](https://github.com/seedds/nxnative/tree/6acd0c59/dm/games/01008EC006BE2000) (6acd0c59, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: what this page says below.
 >
 > - Only the update 1.1 (`v65536`) is accepted.
+> - The reader of its `SHDRNX` shader objects (`shader_split.py` `shn_nx1`) is here since 2.0.1; before, Prepare found almost no shaders. Checked on made-up files only.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
 
 Switch, `01008EC006BE2000`, version 1.1 (v65536), SDK 5.4.0, NVN. The Mac app uses the base game with the update. The profile follows the surveyed module order and system resource size. No game-specific code changes were needed. The prewarm list is empty, so the first run creates pipelines on demand.

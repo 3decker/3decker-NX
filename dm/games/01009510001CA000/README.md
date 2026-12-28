@@ -3,6 +3,9 @@
 > **3decker-NX:** profile from [davdxpx/peanuts-kits's open pull request #155](https://github.com/davdxpx/peanuts-kits/pull/155) (a1efee1b, by anlondon; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: Redmi K80 (Snapdragon 8 Gen 3), Turnip.
 >
 > - Only the base game 1.0 (`v0`) is accepted, with no update.
+> - The shader reader it needs (`SHDR` objects in `SHN!` files, `shader_split.py` `shn_nx1`) is here since 2.0.1, after [peanuts-native #3805](https://github.com/igawa6/peanuts-native/pull/3805); before, Prepare could not find its shaders. Checked on made-up files only.
+> - The option `DM_AUDREN_PCM_END` (on by default) plays its music buffers to their end, from the same pull request.
+> - **Still missing here:** that pull request's rectangle textures (a rewrite of every shader that samples one), so the lights, the asphalt and the water may look wrong.
 
 Base game 1.0 (v0), Shin'en Multimedia's engine (`cengine`), SDK 1.3.1, NVN with precompiled Maxwell shaders stored in `SHN!` containers (`.shdr` and `.w3d`).
 

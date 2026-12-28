@@ -98,9 +98,16 @@ static ren_t *ren_new(int slot, unsigned obj, int kind) {
 }
 
 // ---------- decoding ----------
+// 3DECKER-NX: DM_AUDREN_PCM_END=1 (FAST RMX's option): its stereo music buffers of 960 frames name 1,920 bytes, the count of samples, not of bytes; the console's renderer plays to the end sample, so
+// half of each was cut. A buffer whose size covers one 16-bit sample a frame up to its end is played to that end. After igawa6/peanuts-native pull request 3805 (Zhang, GPL-3.0-or-later)
+static uint64_t pcm16_size(const rwb *w, unsigned nch) {
+    static int on = -1; if (on < 0) { const char *e = getenv("DM_AUDREN_PCM_END"); on = e && atoi(e) == 1; }
+    uint64_t need = w->end > 0 ? (uint64_t)w->end * 2 * nch : 0;
+    return on && nch >= 2 && nch <= 6 && need > w->size && need <= DATA_MAX && w->size >= (uint64_t)w->end * 2 ? need : w->size;
+}
 static float pcm16_at(const rwb *w, unsigned nch, unsigned c, int64_t i) {
     uint64_t o = (uint64_t)i * nch + c;
-    if (i < 0 || (o + 1) * 2 > w->size) return 0;
+    if (i < 0 || (o + 1) * 2 > pcm16_size(w, nch)) return 0;
     int16_t v; memcpy(&v, (const uint8_t *)(uintptr_t)w->addr + o * 2, 2);
     return (float)v * (1.0f / 32768.0f);
 }
@@ -116,7 +123,7 @@ static int adpcm_step(vstate *s, const rwb *w) {   // decodes sample s->dnext of
 }
 static float adpcm_at(const vstate *s, int64_t i) { return i == s->dnext - 1 ? s->d1 * (1.0f / 32768.0f) : i == s->dnext - 2 ? s->d0 * (1.0f / 32768.0f) : 0; }
 static int64_t wb_len(const vstate *s, const rwb *w) {   // samples of the buffer from its start sample, within its data
-    int64_t have = s->fmt == 6 ? (int64_t)(w->size / 8) * 14 : (int64_t)(w->size / (2 * (uint64_t)(s->nch ? s->nch : 1)));   // (64-bit: a channel count of 0x80000000 from the game made the 32-bit product 0, a division by zero)
+    int64_t have = s->fmt == 6 ? (int64_t)(w->size / 8) * 14 : (int64_t)(pcm16_size(w, s->nch) / (2 * (uint64_t)(s->nch ? s->nch : 1)));   // (64-bit: a channel count of 0x80000000 from the game made the 32-bit product 0, a division by zero)
     int64_t e = w->end < have ? w->end : have;
     return e > w->start ? e - w->start : 0;
 }

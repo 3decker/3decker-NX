@@ -527,6 +527,10 @@ Game profiles (dm/games/<ID>) brought on 2026-12-28 from xyraport/SuryaPlay (htt
 
 Game profiles (dm/games/<ID>) brought on 2026-12-28 for 2.0.1 from davdxpx/peanuts-kits open pull requests (https://github.com/davdxpx/peanuts-kits), GPL-3.0-only: 0100C8B00C4AE000 (1829c883, marcinsz89), 01004CC023582000 (60e4cf05, marcinsz89), 01004C80299B6000 (0707da26, burkier), 0100E6701DF4E000 (e017de0b, Dooode); and the build row of Grindstone 1.1.36 in dm/games/0100538012496000 (0b6196b2, marcinsz89)
 
+The readers of Shin'en's Switch 1 shader objects (dm/gfx/tools/shader_split.py shn_nx1): FAST RMX's, and its music buffers played to their end (dm/host/hle_audren_svc.c, DM_AUDREN_PCM_END), from igawa6/peanuts-native pull request 3805 (Zhang), GPL-3.0-or-later; Art of Balance's from seedds/nxnative (6acd0c59), under the MIT notice preserved below.
+
+The friends presence accepted offline (dm/host/hle_friends.c, DM_FRIENDS_PRESENCE): from igawa6/peanuts-native pull request 3794 (a96d5ac6, Gh107), GPL-3.0-or-later, and seedds/nxnative, under the MIT notice preserved below. The build row of DRAGON BALL XENOVERSE 2 1.27.00: from davdxpx/peanuts-kits pull request 125 (b11fe83b, Gh107), GPL-3.0-only.
+
 The build row of BioShock Remastered 1.0.3 in dm/games/0100AD10102B2000: from igawa6/peanuts-native pull request 3752 (07860a00, Murillo), GPL-3.0-or-later.
 
 dm/games/010022201229A000 is a copy of 0100ECB0129BE000, from shirai91/nx2android's nxnative folder (Raymond Liang), under the MIT notice preserved below.

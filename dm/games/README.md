@@ -974,7 +974,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Cave Story+](0100B7D0022EE000/README.md) | `0100B7D0022EE000` | 1.3 | 11.4.3 | Native C++, GLSLC, NintendoSDK_movie; profile from nxnative, untested here | NVN |
 | [Tetris® Forever](0100FAA020246000/README.md) | `0100FAA020246000` | 1.0.7 | 21.4.2 | Digital Eclipse's Bakesale Engine, NintendoSDK_movie; profile from nxnative, untested here | NVN |
 | [Disgaea 4 Complete+](0100A9800E9B4000/README.md) | `0100A9800E9B4000` | 1.1.0 | 7.4.0 | Nippon Ichi's engine; profile from peanuts-kits, untested here | NVN |
-| [DRAGON BALL XENOVERSE 2 FOR NINTENDO SWITCH](010078D000F88000/README.md) | `010078D000F88000` | 1.26.01 | 10.4.1 | Dimps' engine, Havok, CRIWARE; profile from nxnative, untested here | NVN |
+| [DRAGON BALL XENOVERSE 2 FOR NINTENDO SWITCH](010078D000F88000/README.md) | `010078D000F88000` | 1.26.01, 1.27.00 | 10.4.1 | Dimps' engine, Havok, CRIWARE; profile from nxnative, untested here | NVN |
 | [Samurai Warriors 5](0100B28014132000/README.md) | `0100B28014132000` | v196608 | 10.6.0 | Koei Tecmo's KTGL; profile from peanuts-native, untested here | NVN |
 | [Zombie Army 4: Dead War](01000BF0152FA000/README.md) | `01000BF0152FA000` | 1.1.0 | 13.3.0 | Rebellion's Asura engine; profile from peanuts-kits, untested here | NVN |
 | [JoJo's Bizarre Adventure: All-Star Battle R](010017A0128C4000/README.md) | `010017A0128C4000` | 2.3.3 | 13.3.2 | CyberConnect2's engine, CRIWARE; profile from nxnative, untested here | NVN |
