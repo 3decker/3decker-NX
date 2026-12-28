@@ -1,0 +1,40 @@
+# Game profile of SpeedRunners (Switch, base game 1.0.0 = v0).
+# Unity 2018.3.10f1 (IL2CPP + NVN), SDK 7.3.2. subsdk0 is NintendoSDK_movie.
+# 3DECKER-NX: profile of davdxpx/peanuts-kits 1829c883 (marcinsz89, GPL-3.0-only). Not run in this app yet.
+
+# ---- Identity ----
+title_id	0100C8B00C4AE000
+program_id	0100C8B00C4AE000
+
+# ---- App ----
+name	SpeedRunners
+ipa	speedrunners.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v0	1.0.0	main=1ebcf5ac0966f544ad5b2ab4b45d8ee8	subsdk0=95501e203c3f39918fcc7c25fee7cc84	sdk=fcf93a41b08c5193a1410d262602dc62
+package	v0
+shader_versions	v0
+
+# ---- Files ----
+# load order as on Horizon: main, subsdk*, sdk (subsdk0 = NintendoSDK_movie)
+modules	main subsdk0 sdk
+romfs_marker	Data/resources.assets
+zip_store	.assets:.dat:.ogg:.ress
+
+# ---- Memory ----
+# 16 MB system resource enables virtual address memory with a 39-bit address space.
+# 5 GB guest layout matching Unity 2018.3 / SDK 7.3.2 StandardAllocator behavior.
+mem_reserve	0x140000000
+mem_alias	0x118000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x1000000
+address_space	39
+
+# ---- Graphics ----
+depth_mode	zero
+
+# ---- Shader split ----
+shader_groups	/Data/=data
+shader_note	SpeedRunners shaders

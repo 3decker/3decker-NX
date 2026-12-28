@@ -742,6 +742,10 @@
    "console": "Switch 1",
    "name": "The Binding of Isaac: Afterbirth+"
   },
+  "010022201229A000": {
+   "console": "Switch 1",
+   "name": "SUPER ROBOT WARS 30"
+  },
   "010022D016030000": {
    "console": "Switch 1",
    "name": "Voice of Cards: The Beasts of Burden"
@@ -1405,6 +1409,14 @@
   "01004C602018A000": {
    "console": "Switch 1",
    "name": "PICROSS Records of The Shield Hero"
+  },
+  "01004C80299B6000": {
+   "console": "Switch 1",
+   "name": "Look Outside"
+  },
+  "01004CC023582000": {
+   "console": "Switch 1",
+   "name": "SpeedRunners 2: King of Speed"
   },
   "01004D300C5AE000": {
    "console": "Switch 1",
@@ -3278,6 +3290,10 @@
    "console": "Switch 1",
    "name": "Game Boy – Nintendo Classics"
   },
+  "0100C8B00C4AE000": {
+   "console": "Switch 1",
+   "name": "SpeedRunners"
+  },
   "0100C8B0153CE000": {
    "console": "Switch 1",
    "name": "Pictooi"
@@ -3765,6 +3781,10 @@
   "0100E67012924000": {
    "console": "Switch 1",
    "name": "The Witcher 3: Wild Hunt"
+  },
+  "0100E6701DF4E000": {
+   "console": "Switch 1",
+   "name": "Ravenswatch"
   },
   "0100E7A019246000": {
    "console": "Switch 1",
@@ -4328,6 +4348,371 @@
   }
  },
  "entries": [
+  {
+   "id": "2.0.1-version-0100ad10102b2000",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [
+    "0100AD10102B2000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la versión 1.0.3 del juego. Si ya lo tenías listo con la anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a versão 1.0.3 do jogo. Se você já o tinha pronto com a anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes version 1.0.3 of the game too. If you already had it ready with the previous one, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.0.1-version-0100538012496000",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [
+    "0100538012496000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la versión 1.1.36 del juego. Si ya lo tenías listo con la anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a versão 1.1.36 do jogo. Se você já o tinha pronto com a anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes version 1.1.36 of the game too. If you already had it ready with the previous one, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.0.1-perfil-super-robot-wars-30-010022201229a000",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [
+    "010022201229A000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app esta otra edición del juego, solo con la actualización 1.2.3 (las posteriores no). Todavía no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Esta outra edição do jogo já pode ser preparada pelo app, só com a atualização 1.2.3 (as posteriores não). Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "This other edition of the game can now be prepared in the app, with update 1.2.3 only (not the later ones). We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    3273
+   ]
+  },
+  {
+   "id": "2.0.1-perfil-speedrunners-2-king-of-speed",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [
+    "01004CC023582000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.2.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.2.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.2.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.0.1-perfil-speedrunners",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [
+    "0100C8B00C4AE000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    2290
+   ]
+  },
+  {
+   "id": "2.0.1-perfil-ravenswatch",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [
+    "0100E6701DF4E000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.20.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Solo sin conexión.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.20.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Somente sem conexão.",
+    "en": "It can now be prepared in the app, with update 1.20.0. We have not tested it on a phone yet: tell us how it goes with «Report this game». Offline only."
+   }
+  },
+  {
+   "id": "2.0.1-perfil-look-outside",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [
+    "01004C80299B6000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.0.1-graficos-de-otros-jugadores-201",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [
+    "0100001019F6E000",
+    "0100026016320000",
+    "010003F003A34000",
+    "01000750246F0000",
+    "010007B010FCC000",
+    "0100092021C80000",
+    "010009E0263CA000",
+    "01000A10041EA000",
+    "01000D3015088000",
+    "010012101468C000",
+    "01001300232F4000",
+    "01001340271EC000",
+    "010015100B514000",
+    "0100183010F12000",
+    "0100187003A36000",
+    "0100189018E56000",
+    "010019401051C000",
+    "010019C00E9CC000",
+    "01001B300B9BE000",
+    "01001BE01908C000",
+    "01001C500E72E000",
+    "01001C700873E000",
+    "01001C70249B8000",
+    "01001DD020796000",
+    "01001E0013208000",
+    "01001E30126A0000",
+    "01001E9023920000",
+    "0100254027E50000",
+    "010026800E304000",
+    "010028600EBDA000",
+    "010029200B6AA000",
+    "010029B0118E8000",
+    "01002B00111A2000",
+    "01002BE016054000",
+    "01002C0008E52000",
+    "01002C000B552000",
+    "01002C9022770000",
+    "01002EF01A316000",
+    "01002FC00412C000",
+    "0100309016E7A000",
+    "0100317014B7C000",
+    "010032C00AC58000",
+    "010032E00E6E2000",
+    "010032F01F7CC000",
+    "010035F022078000",
+    "010036E00FB20000",
+    "010036F01AE9E000",
+    "010037C022390000",
+    "010039000B68E000",
+    "0100394011C30000",
+    "01003AF0200B0000",
+    "01003B0012DC2000",
+    "01003BC0000A0000",
+    "01003D100E9C6000",
+    "01003D200BAA2000",
+    "01003DC0144B6000",
+    "01003EC027CC8000",
+    "01003F800CF5C000",
+    "01003FC01670C000",
+    "0100429011144000",
+    "010045C014650000",
+    "010046701B488000",
+    "010047000E9AA000",
+    "010049901D704000",
+    "01004A4010FEA000",
+    "01004AB00A260000",
+    "01004AD014BF0000",
+    "01004B800D0E8000",
+    "01004BA017CD6000",
+    "01004BC0166CC000",
+    "01004F4014C62000",
+    "01004FF021942000",
+    "010050F00BC1A000",
+    "010051C0134F8000",
+    "01005270232F2000",
+    "0100544020572000",
+    "010054B01AD92000",
+    "010054E01D878000",
+    "010055D009F78000",
+    "010056B015FE8000",
+    "010057D006492000",
+    "01005E100A4F0000",
+    "01005F0017566000",
+    "01005FF002E2A000",
+    "01006000040C2000",
+    "010060700AC50000",
+    "010061D00DB74000",
+    "0100623017A58000",
+    "010064800F66A000",
+    "010065301A2E0000",
+    "010065D018172000",
+    "010066101A55A000",
+    "010067300059A000",
+    "0100696014F4A000",
+    "0100698009C6E000",
+    "010069C01AB82000",
+    "01006AE02236C000",
+    "01006C100EC08000",
+    "01006C7021024000",
+    "01006D0017F7A000",
+    "01006DC010326000",
+    "01006E001823C000",
+    "01006FD0080B2000",
+    "01006FE005B6E000",
+    "010070201D1BA000",
+    "0100726014352000",
+    "010073401175E000",
+    "0100739018020000",
+    "010073C01AF34000",
+    "010074F013262000",
+    "010075101EF84000",
+    "0100755017EE0000",
+    "010077B00E046000",
+    "01007820196A6000",
+    "010078D000F88000",
+    "01007960049A0000",
+    "01007C600EB42000",
+    "01007E301AA90000",
+    "01007EF00011E000",
+    "0100801011C3E000",
+    "010083802449A000",
+    "0100854015868000",
+    "010086C00AF7C000",
+    "010087701B092000",
+    "010089A0197E4000",
+    "010089B00D09C000",
+    "01008B900DC0A000",
+    "01008C2019598000",
+    "01008CD0172D6000",
+    "01008D4007A1E000",
+    "01008D501A326000",
+    "01008D7016438000",
+    "01008D9022462000",
+    "01008E200C5C2000",
+    "01008FE00E2F6000",
+    "01009040091E0000",
+    "0100926016012000",
+    "010092A0172E4000",
+    "010092B0091D0000",
+    "010093C01F256000",
+    "010097100EDD6000",
+    "01009720213B0000",
+    "010097F018538000",
+    "010099A00BC1E000",
+    "01009AA000FAA000",
+    "01009B900401E000",
+    "01009BF0072D4000",
+    "01009CC00C97C000",
+    "01009D60076F6000",
+    "01009E701356A000",
+    "0100A00026D70000",
+    "0100A0902789A000",
+    "0100A0D02127E000",
+    "0100A21017C42000",
+    "0100A3501946E000",
+    "0100A7C01B792000",
+    "0100A9800E9B4000",
+    "0100B0C0086B0000",
+    "0100B28014132000",
+    "0100B31015AF8000",
+    "0100B36008F90000",
+    "0100B63016916000",
+    "0100B6800B5C8000",
+    "0100B7C00933A000",
+    "0100B87017D94000",
+    "0100B8E016F76000",
+    "0100B9201406A000",
+    "0100BA5012E54000",
+    "0100BAC01E57E000",
+    "0100BC0018138000",
+    "0100BC300CB48000",
+    "0100BF500207C000",
+    "0100C0401921A000",
+    "0100C1101EE5A000",
+    "0100C1300BBC6000",
+    "0100C49025D3E000",
+    "0100C4C00E73E000",
+    "0100C9801FEE6000",
+    "0100C9C00E25C000",
+    "0100CA400E300000",
+    "0100CB000A142000",
+    "0100CC80140F8000",
+    "0100CF5010FEC000",
+    "0100D1B006744000",
+    "0100D250083B4000",
+    "0100D2D009028000",
+    "0100D2D0190A4000",
+    "0100D4A012FF2000",
+    "0100D7C01F254000",
+    "0100D7F00FAAA000",
+    "0100DA201EBF8000",
+    "0100DCA0064A6000",
+    "0100DCD01525A000",
+    "0100DE501433A000",
+    "0100DE70085E8000",
+    "0100E05011350000",
+    "0100E09009600000",
+    "0100E2E0152E4000",
+    "0100E46006708000",
+    "0100E63013E60000",
+    "0100E67012924000",
+    "0100E870163CA000",
+    "0100E8B028B54000",
+    "0100EB100AB42000",
+    "0100ED400EEC2000",
+    "0100ED9024EB8000",
+    "0100F15003E64000",
+    "0100F2C0115B6000",
+    "0100F43008C44000",
+    "0100F6C00641C000",
+    "0100F9F00C696000",
+    "0100FB701C48C000",
+    "0100FBD013AB6000",
+    "0100FD401AB0E000",
+    "0100FDE0228C6000",
+    "0100FF500E34A000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "gama alta"
+   ],
+   "text": {
+    "es": "«Preparar gráficos» hace antes de empezar más gráficos que otros jugadores ya encontraron, para que haya menos pausas al llegar por primera vez a un lugar. El primer inicio puede tardar un poco más, solo una vez. No hace falta preparar el juego otra vez. Falta probarlo en un teléfono.",
+    "pt": "«Preparar gráficos» faz antes de começar mais gráficos que outros jogadores já encontraram, para haver menos pausas ao chegar pela primeira vez a um lugar. O primeiro início pode demorar um pouco mais, só uma vez. Não é preciso preparar o jogo de novo. Falta testar em um celular.",
+    "en": "Preparing the graphics before the game starts now includes more of those that other players already came across, for fewer pauses the first time you reach a place. The first start may take a little longer, once. The game does not need to be prepared again. Not tested on a phone."
+   }
+  },
   {
    "id": "2.0.1-buscar-ajustes-juego",
    "version": "2.0.1",

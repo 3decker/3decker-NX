@@ -303,7 +303,7 @@ Games already explained above are not repeated. Spyro, Sonic, World War Z and Sn
 Versions left out:
 
 - Absolum 1.2.1 and 1.23: the new builds load another module list.
-- BioShock Remastered 1.0.3: another SDK build, and its author changed the memory and file layout for it.
+- BioShock Remastered 1.0.3: another SDK build, and its author changed the memory and file layout for it. (In since 2.0.1, untested: the host now grants the heap the game asks for without its `mem_used`.)
 - Diablo II: Resurrected 1.0.35: the two offline cuts in `patches.tsv` have no place in the new build.
 - LOLLIPOP CHAINSAW RePOP 1.21.1: another memory layout.
 - Ocarina of Time 1.1.3 and Tears of the Kingdom 1.5.0: this folder's patches are by build.
@@ -422,3 +422,18 @@ Still out:
 - Its patch skips a network check and opens locked courses: Super Mario Bros. 35 (`0100277011F1A000`), whose service has ended.
 - A repackaged copy of the Switch 2 game, which we have: Donkey Kong Bananza (`01001CD475D56000`).
 - OpenGL, or one program of a collection: FINAL FANTASY VII, Galleria CN, Windswept, Five Nights at Freddy's, Demon Throttle; METAL GEAR SOLID 2 and 3, GRANDIA. Other work of this version.
+
+## 2.0.1 (2026-12-28)
+
+Looked at: the default branches and every pull request, open or closed, of nxnative, peanuts-native, nx2android and peanuts-kits, and the public code search by title ID and by name.
+
+Taken, untested: SpeedRunners, SpeedRunners 2, Look Outside and Ravenswatch (peanuts-kits pull requests); SUPER ROBOT WARS 30 (`010022201229A000`, a copy of the Korean edition's profile, update 1.2.3 only);
+the updates Grindstone 1.1.36 and BioShock Remastered 1.0.3.
+
+Still out:
+- HOT WHEELS INFINITE RUSH (Switch 2, `0400DBB02626E000`, nxnative 76d0dcd3): it needs nxnative's later change of `s2/dm/tools/ue_malloc.py` for functions that end in `retab` / `retaa` (386e3e315), which is not here.
+- KAMEN RIDER CLIMAX SCRAMBLE (`0100BDC00A664000`) and Winning Post 10 2026 (`01000AE025452000`): only in zFitness/nx2a-config-packages, which has no licence.
+- DRAGON BALL XENOVERSE 2 1.27.00 (peanuts-kits #125): its author found that the game stops when `nn::friends::UserPresence` fails, and `dm/host/hle_friends.c` still answers that it fails (Peanuts #3794 changes it). The version number is the author's guess.
+- Absolum 1.23 (peanuts-kits #123): it loads another module list, and what that does to games already prepared was not worked out.
+- Asked for by players, with no profile in any project found: Kirby Fighters 2, Death Road to Canada, Record of Lodoss War: Deedlit in Wonder Labyrinth, Doki Doki Literature Club Plus, Harvest Moon: One World, GIGABASH, HUNTER×HUNTER NEN×IMPACT, EA SPORTS FC 24, PAW Patrol: On a Roll, Yet Another Zombie Survivors, Zumba Burn It Up, Devil May Cry 2, Trails of Cold Steel IV and WARRIORS OROCHI 4. nxnative keeps only a list of recorded pipelines for most of them, without build IDs or memory settings. Watch Dogs has no Switch release.
+- Switch 2 pipeline lists recorded by nxnative: their keys are Metal's and lack state that `vka_gkey` holds; the Switch 2 host here reads `vk_prewarm.bin` only.

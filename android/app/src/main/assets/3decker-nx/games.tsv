@@ -96,7 +96,7 @@ id	console	name	versions	status	why
 01004BA017CD6000	Switch 1	Biomutant	1.0.2	untested	readme
 01002620102C6000	Switch 1	BioShock 2 Remastered	1.0.2	untested	readme
 0100D560102C8000	Switch 1	BioShock Infinite: The Complete Edition	1.0.1	profile	
-0100AD10102B2000	Switch 1	BioShock Remastered	1.0.2	untested	readme
+0100AD10102B2000	Switch 1	BioShock Remastered	1.0.2 1.0.3	untested	readme
 010053B0117F8000	Switch 1	Biped	1.1.0	untested	readme
 010067E01198A000	Switch 1	Biped	2.0.0	untested	readme
 01004240237F6000	Switch 1	Biped 2	2.0.1	untested	readme
@@ -326,7 +326,7 @@ id	console	name	versions	status	why
 0100F300169B6000	Switch 1	GRIME	1.3.9	untested	readme
 010003402954C000	Switch 1	GRIME II	1.3.19000	untested	readme
 0100189018E56000	Switch 1	GrimGrimoire OnceMore	1.0.0	profile	
-0100538012496000	Switch 1	Grindstone	1.1.35	untested	readme
+0100538012496000	Switch 1	Grindstone	1.1.35 1.1.36	untested	readme
 0100E1700C31C000	Switch 1	GRIS	2.0.1	untested	readme
 0100AB401F136000	Switch 1	Guilty Gear Strive	1.08	experimental	bring-up
 010025C0145D4000	Switch 1	GUNDAM BREAKER 4	v0	untested	readme
@@ -420,6 +420,7 @@ id	console	name	versions	status	why
 0100ADE018E72000	Switch 1	Logic Pic	1.1	untested	readme
 0100DD301A686000	Switch 1	LOLLIPOP CHAINSAW RePOP	1.0.0	untested	readme
 0100A0C00E0DE000	Switch 1	Lonely Mountains: Downhill	1.0.5	untested	readme
+01004C80299B6000	Switch 1	Look Outside	1.0.0	untested	readme
 0100D2C024D06000	Switch 1	Love Is All Around 2	1.16.0.223	untested	readme
 010048701995E000	Switch 1	Luigi's Mansion 2 HD	1.0.0	tested	team
 0100DCA0064A6000	Switch 1	Luigi's Mansion 3	1.4.0	profile	
@@ -636,6 +637,7 @@ id	console	name	versions	status	why
 0100AC20128AC002	Switch 1	RADICAL DREAMERS	1.0.3	untested	readme
 010020400E1C2000	Switch 1	Raging Loop	1.0.0	untested	readme
 01002D601ADBA000	Switch 1	RAIDOU Remastered: The Mystery of the Soulless Army	1.10	untested	readme
+0100E6701DF4E000	Switch 1	Ravenswatch	1.20.0	untested	readme
 01005FF002E2A000	Switch 1	Rayman Legends: Definitive Edition	1.2	tested	team
 0100D800117F4000	Switch 1	Re:ZERO -Starting Life in Another World- The Prophecy of the Throne	1.0.2	untested	readme
 01007820196A6000	Switch 1	Red Dead Redemption	1.0.7	profile	
@@ -725,6 +727,8 @@ id	console	name	versions	status	why
 01008F2005154000	Switch 1	South Park: The Fractured but Whole	1.05	untested	readme
 010095300B6A4000	Switch 1	South Park: The Stick of Truth	1.01	experimental	bring-up
 010043600B6A6000	Switch 1	South Park™: The Stick Of Truth™	1.0.0	untested	readme
+0100C8B00C4AE000	Switch 1	SpeedRunners	1.0.0	untested	readme
+01004CC023582000	Switch 1	SpeedRunners 2: King of Speed	1.2.0	untested	readme
 010042B015582000	Switch 1	Spelunker HD Deluxe	1.0.0	untested	readme
 0100BD400DC52000	Switch 1	Spiritfarer	1.14	profile	
 01003BC0000A0000	Switch 1	Splatoon 2	5.5.2	untested	readme
@@ -779,6 +783,7 @@ id	console	name	versions	status	why
 010001701248C000	Switch 1	Super Monkey Ball Banana Mania	1.0.4	untested	readme
 010031F019294000	Switch 1	Super Monkey Ball Banana Rumble	2.20	untested	readme
 01008D300C50C000	Switch 1	Super Nintendo Entertainment System – Nintendo Classics	6.0.0	tested	team
+010022201229A000	Switch 1	SUPER ROBOT WARS 30	1.2.3	untested	readme
 0100ECB0129BE000	Switch 1	SUPER ROBOT WARS 30 (Korean version)	1.2.3	untested	readme
 01006C900CC60000	Switch 1	SUPER ROBOT WARS T	1.0.5	untested	readme
 0100CA400E300000	Switch 1	SUPER ROBOT WARS V	1.0.2	untested	readme

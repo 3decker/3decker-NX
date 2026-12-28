@@ -256,7 +256,7 @@ The code fix of LEGO MARVEL Super Heroes' first save (dm/games/01006F600FFC8000/
 (https://github.com/seedds/nxnative, 2bd902bfa), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 
 The recorded programs (P rows) of the Switch 1 profiles' pso_manifest.tsv, 249,650 in 287 games, made by dm/tools/recorded_programs.py from the pipeline lists of
-nxnative (https://github.com/seedds/nxnative, a8980282), under the MIT notice preserved below (Copyright (c) 2026 seedds); on 2026-12-28 17,261 more in 34 games from its faa01801
+nxnative (https://github.com/seedds/nxnative, a8980282), under the MIT notice preserved below (Copyright (c) 2026 seedds); on 2026-12-28 17,261 more in 34 games from its faa01801, and 28,700 more in 216 games from its 2ea1b25b
 
 Super Mario Maker 2's profile (dm/games/01009B90006DC000) and the command segment rule in dm/gfx/nvn/nvn_hostseg.h from
 NX Pocket (https://github.com/zkkzkk/nx-pocket) by zkkzkk, a fork of nxnative (https://github.com/seedds/nxnative), under
@@ -513,6 +513,13 @@ Game profiles (dm/games/<ID>) brought on 2026-12-28 from Jeb0978/fifa22-nxnative
 Game profiles (dm/games/<ID>) brought on 2026-12-28 from ZerrionGao/nxnative (https://github.com/ZerrionGao/nxnative), under the MIT notice preserved below: 01009D600CA88000 (8e4800ee, ZerrionGao)
 Game profiles (dm/games/<ID>) brought on 2026-12-28 from zFitness/nx2arm (https://github.com/zFitness/nx2arm), GPL-3.0-or-later: 010062200D392000 (767da3b1, zFitness)
 Game profiles (dm/games/<ID>) brought on 2026-12-28 from xyraport/SuryaPlay (https://github.com/xyraport/SuryaPlay), GPL-3.0-or-later: 01004B800D0E8000 (640c5f8a, xyraport), 01001FA00FBBC000 (640c5f8a, xyraport), 010040401D564000 (640c5f8a, xyraport)
+
+Game profiles (dm/games/<ID>) brought on 2026-12-28 for 2.0.1 from davdxpx/peanuts-kits open pull requests (https://github.com/davdxpx/peanuts-kits), GPL-3.0-only: 0100C8B00C4AE000 (1829c883, marcinsz89), 01004CC023582000 (60e4cf05, marcinsz89), 01004C80299B6000 (0707da26, burkier), 0100E6701DF4E000 (e017de0b, Dooode); and the build row of Grindstone 1.1.36 in dm/games/0100538012496000 (0b6196b2, marcinsz89)
+
+The build row of BioShock Remastered 1.0.3 in dm/games/0100AD10102B2000: from igawa6/peanuts-native pull request 3752 (07860a00, Murillo), GPL-3.0-or-later.
+
+dm/games/010022201229A000 is a copy of 0100ECB0129BE000, from shirai91/nx2android's nxnative folder (Raymond Liang), under the MIT notice preserved below.
+
 The host's answers to nn::oe::EnableGamePlayRecording and the reading of big-endian SARC archives and agl's .sharcfb files (dm/host/hle_oe.c, dm/gfx/tools/shader_split.py): from seedds/nxnative, under the MIT notice preserved below. Its answer to nn::notification::GetNotificationSystemEvent: from zFitness/nx2arm, GPL-3.0-or-later.
 
 The option that runs the modules' constructors from sdk to main (dm/host/loader.c, DM_INIT_ORDER_REVERSE) and its test: from igawa6/peanuts-native pull request 2851 (CerberusRev), GPL-3.0-or-later.
