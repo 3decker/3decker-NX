@@ -25,6 +25,7 @@ A 60 Hz match for a game whose second screen draws a live page (RunningDisplayPo
 The lower screen of Switch 2 games on handhelds other than the AYN Thor (s2 ThorLowerScreen.java, S2Hooks.java, their test) after asterwake #76 (ranger-blue), GPL-3.0
 The Nintendo DS's lower screen on the second display (NdsSecond.java, NdsTwo.java): the idea of melonDS Android (Rafael Caetano), GPL-3.0, no code of it
 The Wii U GamePad on the second screen (WiiUPad.java): the idea of WatermelonU (SapphireRhodonite), MPL-2.0, no code of it
+The companion runtime's undo of a stop whose write failed (dm/peanuts/rt/shim/shim.cpp) and two page-transition fixes (mod_pages.cpp, mod_redraw.cpp): peanuts-native's open pull requests #3527 and #3529, the latter after Eden Duo a58fadaa8a and 57a1365da2, GPL-3.0-or-later
 The second screen's rest for OLED panels (IdleGuard.java, GuardCover.java, their test): the idea of peanuts-native's open pull request #3339 (GeigeeTech), GPL-3.0-or-later
 Unreal shader archives no longer held twice while a game is prepared (dm/gfx/tools/shader_split.py LastShaders, ue_archive, ue_shaders; dm/tools/tests/test_split_ue_memory.py) from peanuts-native #4025 (thehobbit85, davdxpx), GPL-3.0
 The import of games whose compression table has L2 nodes (dm/peanuts/import/nx_nca.c comp_load) from peanuts-native #4026 (91627afe2), GPL-3.0

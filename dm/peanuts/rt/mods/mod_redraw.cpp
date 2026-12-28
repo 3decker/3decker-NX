@@ -1263,6 +1263,9 @@ void ModRuntime::PublishUi(const StateSnapshot& snapshot) {
         dispatch_page = current_page;
         dispatch_w = target_w;
         dispatch_h = target_h;
+        // PNRT: Eden Duo 57a1365da2 (runtime 27): this frame goes to worker_canvas, so canvas is no longer the page as it looks now. Forgotten, a page
+        // transition draws the page being left anew instead of snapping back to how it looked on arrival
+        canvas_page = ~size_t{0};
     } else {
         if (!RenderPageRects(page, snapshot, dl, &animating, &map_draw_records,
                              groups_dirty || !render_extras.groups.empty() ? &render_extras
