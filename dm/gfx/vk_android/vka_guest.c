@@ -1948,8 +1948,13 @@ static VkResult dg_vkEnumerateDeviceExtensionProperties(VkPhysicalDevice d, cons
     diag_result("vkEnumerateDeviceExtensionProperties", r, layer);
     return r;
 }
+// 3DECKER-NX: a guest is told an optimal row alignment of 1 byte for buffer to image copies, the Switch driver's own answer. The value is advice on speed: a copy of any row length is valid. Turnip
+// says 128; The Forge's loader pads its copies to it while STAR WARS: Battlefront Classic Collection writes its rows without padding, so every picture came out slanted
+// (igawa6/peanuts-native#4105, by Dooode)
+static void guest_limits(VkPhysicalDeviceLimits *l) { l->optimalBufferCopyRowPitchAlignment = 1; }
 static void dg_vkGetPhysicalDeviceProperties(VkPhysicalDevice d, VkPhysicalDeviceProperties *o) {
     dg_real_vkGetPhysicalDeviceProperties(d, o);
+    if (o) guest_limits(&o->limits);
     if (o && diag_first("call", "vkGetPhysicalDeviceProperties", 0))
         VLOG("guest vkGetPhysicalDeviceProperties: %s, vendor 0x%x device 0x%x, type %d, API %u.%u.%u", o->deviceName, o->vendorID, o->deviceID, o->deviceType,
              VK_API_VERSION_MAJOR(o->apiVersion), VK_API_VERSION_MINOR(o->apiVersion), VK_API_VERSION_PATCH(o->apiVersion));
@@ -1999,6 +2004,7 @@ static void dg_vkGetDeviceQueue2(VkDevice d, const VkDeviceQueueInfo2 *in, VkQue
 }
 static void dg_vkGetPhysicalDeviceProperties2(VkPhysicalDevice d, VkPhysicalDeviceProperties2 *o) {
     dg_real_vkGetPhysicalDeviceProperties2(d, o);
+    if (o) guest_limits(&o->properties.limits);
     if (o && diag_first("call", "vkGetPhysicalDeviceProperties2", 0)) { char c[256]; VLOG("guest vkGetPhysicalDeviceProperties2: chain %s", diag_chain(o->pNext, c, sizeof c)); }
 }
 static void dg_vkGetPhysicalDeviceFeatures2(VkPhysicalDevice d, VkPhysicalDeviceFeatures2 *o) {
@@ -2141,6 +2147,8 @@ static void *wrapped(const char *name) {
     if (!strcmp(name, "vkGetInstanceProcAddr")) return guest_vkGetInstanceProcAddr;
     if (!strcmp(name, "vkGetDeviceProcAddr")) return guest_vkGetDeviceProcAddr;
     void *gx = gx_wrapped(name); if (gx) return gx;   // vka_guest_fix.h
+    if (!strcmp(name, "vkGetPhysicalDeviceProperties") && dg_real_vkGetPhysicalDeviceProperties) return (void *)dg_vkGetPhysicalDeviceProperties_bs;   // 3DECKER-NX: guest_limits
+    if (!strcmp(name, "vkGetPhysicalDeviceProperties2") && dg_real_vkGetPhysicalDeviceProperties2) return (void *)dg_vkGetPhysicalDeviceProperties2_bs;
 #define TR_W(f) if (!strcmp(name, #f)) return (void *)tr_##f;
     TR_W(vkCreateCommandPool) TR_W(vkDestroyCommandPool) TR_W(vkResetCommandPool) TR_W(vkAllocateCommandBuffers) TR_W(vkFreeCommandBuffers)
 #undef TR_W
