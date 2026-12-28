@@ -306,7 +306,16 @@ final class FeedbackFlow {
         attach.setText(t(a, k == Feedback.Kind.BUILD ? "Attach the preparation log (its first and last lines, without file names, folders or keys): it shows where it stopped"
                 : "Attach the game's log (its first and last lines, without file names, folders or keys): it shows what went wrong"));
         attach.setChecked(true);
-        if (auto && log != null) box.group(attach);
+        if (auto && log != null) {
+            box.group(attach);
+            android.widget.TextView marked = Ui.small(a, "");   // 3DECKER-NX: how many times the player marked a moment in this log
+            marked.setVisibility(View.GONE);
+            box.under(marked);
+            new Thread(() -> {
+                int n = Feedback.marks(log);
+                if (n > 0) a.runOnUiThread(() -> { marked.setText(t(a, "Marks in this log: {}").replace("{}", String.valueOf(n))); marked.setVisibility(View.VISIBLE); });
+            }, "report-marks").start();
+        }
         lines.setTypeface(android.graphics.Typeface.MONOSPACE);
         lines.setTextIsSelectable(true);
         android.widget.TextView none = Ui.small(a, t(a, "No file names, folders or accounts are in it."));

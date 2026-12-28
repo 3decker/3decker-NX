@@ -135,6 +135,8 @@ public final class InGamePanel {
             });
         });
         rows.add(controllersRow);
+        markRow = new GameMenu.Item("log", "Mark this moment", false, () -> mark(a));   // 3DECKER-NX: a numbered line in this run's log
+        rows.add(markRow);
         rows.add(new GameMenu.Item("log", "Share log", false, () -> menu.close(() -> shareLog(a, id, name))));
         // 3DECKER-NX: Send a report without leaving the game: the game is paused (Paused stays over it, a tap or A continues), then the report form
         // (FeedbackFlow.inGame: what happened, the rating, the preview) with this game's facts and this run's log so far
@@ -243,7 +245,7 @@ public final class InGamePanel {
         if (holdRun != null) UI.removeCallbacks(holdRun);
         if (backRun != null) UI.removeCallbacks(backRun);
         release();
-        menu = null; panelOf = null; backupRow = null; companionRow = null; arrangeRow = null; quickRow = null; menuRows = null; menuStop = null;   // PEANUTS: companionRow, arrangeRow
+        menu = null; panelOf = null; backupRow = null; companionRow = null; arrangeRow = null; quickRow = null; markRow = null; menuRows = null; menuStop = null;   // PEANUTS: companionRow, arrangeRow
         rightPanel = null; bottomPanel = null; bottomScreen = null; topDim = null; rightRows = null; gameRows = null; cover = null; version = null; driverLine = null; titleId = null;
         fromGame = false; padOpened = false; homeHeld = false; bottomKeys = false; backDown = false; backHeld = false; shownTab = -1; quickKey = -1; layoutMode = -1;
         stickDir = PadPanel.NONE;
@@ -615,6 +617,23 @@ public final class InGamePanel {
         } catch (RuntimeException e) {
             return null;
         }
+    }
+
+    // 3DECKER-NX: Mark this moment. The count lives as long as the game's process, so it goes on after the screen is made again
+    private static GameMenu.Item markRow;
+    private static int marks;
+
+    private static void mark(Activity a) {
+        float battery = Float.NaN;
+        try {
+            Intent b = a.registerReceiver(null, new android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+            int tenths = b == null ? Integer.MIN_VALUE : b.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, Integer.MIN_VALUE);
+            if (tenths != Integer.MIN_VALUE) battery = tenths / 10f;
+        } catch (RuntimeException e) { /* the line goes without it */ }
+        int soc = dev.peanuts.ingame.Session.soc();
+        Native.note(Feedback.markLine(++marks, new SimpleDateFormat("HH:mm:ss", Locale.ROOT).format(new Date()), dev.peanuts.ingame.Session.playedMs() / 60000,
+                dev.peanuts.ingame.Session.fps(), soc == dev.peanuts.overlay.SocTemp.NONE ? Integer.MIN_VALUE : soc, battery));
+        markRow.value(dev.peanuts.ui.Lang.format(a, "Mark {}", marks), false);
     }
 
     /** Share log from the game menu: the game's newest run (this one, so far) or its build, as everywhere (BuildLogUi.shareLog) */

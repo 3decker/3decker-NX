@@ -55,6 +55,29 @@ final class Feedback {
     private static final Pattern NCA_NAME = Pattern.compile("(?i)(?<![0-9a-f])[0-9a-f]{32}(?:\\.cnmt)?\\.nc[az]\\b");
     private static final Pattern KEYWORD = Pattern.compile("(?i)key|title|master|prod|common|aes|kek|rights");
 
+    /** 3DECKER-NX: the line the in-game menu's Mark this moment writes (Native.note), so a player can point at a fault in the log */
+    static final String MARK = "[3decker-NX] mark ";
+    /** The newest marks kept when they fall between the head and the tail */
+    static final int LOG_MARKS = 12;
+
+    /** A mark: its number, the clock, the minutes played, and what was read then (NaN, or a value under -100: not read) */
+    static String markLine(int n, String clock, long minutes, float fps, int socC, float batteryC) {
+        return MARK + n + " at " + clock + ", " + minutes + " min into the game: "
+                + (Float.isNaN(fps) ? "no new frames" : Math.round(fps) + " fps")
+                + (socC < -100 ? "" : ", SoC " + socC + " C")
+                + (Float.isNaN(batteryC) ? "" : ", battery " + Math.round(batteryC) + " C");
+    }
+
+    /** How many marks the log has (0: none, or no log) */
+    static int marks(java.io.File log) {
+        if (log == null || !log.isFile()) return 0;
+        int n = 0;
+        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(new java.io.FileInputStream(log), StandardCharsets.UTF_8))) {
+            for (String l; (l = r.readLine()) != null; ) if (l.contains(MARK)) n++;
+        } catch (java.io.IOException | RuntimeException e) { return n; }
+        return n;
+    }
+
     /** The part of a game's log a report carries: its first LOG_HEAD lines and its last LOG_TAIL, each line cleaned as Share log's digest is (no keys,
      *  long hex as <hex>) and as the report is (scrub: no paths, file names, e-mail or addresses); lines naming ids, keys or saves left out.
      *  Cut from the start of the tail when longer than LOG_MAX. Null when there is no log or it cannot be read */
@@ -162,6 +185,7 @@ final class Feedback {
         java.util.List<String> crash = new java.util.ArrayList<>(); int crashLeft = 0, traces = 0;
         java.util.ArrayDeque<String> before = new java.util.ArrayDeque<>(), reds = new java.util.ArrayDeque<>();   // the last lines after the head, the last [RED] lines
         java.util.List<String> once = new java.util.ArrayList<>();   // the first ONCE lines after the head
+        java.util.ArrayDeque<String> marked = new java.util.ArrayDeque<>();   // the last marks after the head
         java.util.List<String> pre = new java.util.ArrayList<>(), preRed = new java.util.ArrayList<>();   // as they were at the last CRASH line
         try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(new java.io.FileInputStream(log), StandardCharsets.UTF_8))) {
             Repeats rep = new Repeats();   // 3DECKER-NX: runs of a repeated line or block (up to 8 lines) come as their first copy and a count
@@ -178,6 +202,7 @@ final class Feedback {
                 if (n < LOG_HEAD) head.add(l);
                 else {
                     if (once.size() < LOG_ONCE && ONCE.matcher(l).find()) once.add(l);
+                    if (l.contains(MARK)) { marked.addLast(l); if (marked.size() > LOG_MARKS) marked.removeFirst(); }
                     tail.addLast(l);
                     if (qtrace(l) && ++traces > LOG_QTRACE) {   // the newest are the ones that tell what hung
                         for (java.util.Iterator<String> i = tail.iterator(); i.hasNext(); ) if (qtrace(i.next())) { i.remove(); traces--; break; }
@@ -213,8 +238,16 @@ final class Feedback {
             StringBuilder one = new StringBuilder(); clean(l, one);
             if (one.length() > 0 && !ts.contains(one) && o.length() + one.length() < room / 4) o.append(one);
         }
-        if (o.length() > 0) {
-            mid += "… (from the lines not sent: sound, shaders and GPU faults) …\n" + o + "… (the end of the log) …\n";
+        // 3DECKER-NX: and the player's marks the tail does not have: a mark says where the fault was seen
+        StringBuilder m = new StringBuilder();
+        for (String l : marked) {
+            StringBuilder one = new StringBuilder(); clean(l, one);
+            if (one.length() > 0 && !ts.contains(one) && m.length() + one.length() < room / 4) m.append(one);
+        }
+        if (o.length() > 0 || m.length() > 0) {
+            if (m.length() > 0) mid += "… (the player's marks, from the lines not sent) …\n" + m;
+            if (o.length() > 0) mid += "… (from the lines not sent: sound, shaders and GPU faults) …\n" + o;
+            mid += "… (the end of the log) …\n";
             room = LOG_MAX - h.length() - mid.length(); ts = cutTail(t.toString(), room);
         }
         String cs = c.toString();

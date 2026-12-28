@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	En el menú del juego, «Marcar este momento» deja en el registro una línea numerada con la hora, los fps y la temperatura, para señalar una falla. El reporte dice cuántas marcas hay.
+pt	No menu do jogo, «Marcar este momento» grava no registro uma linha numerada com a hora, os fps e a temperatura, para apontar uma falha. O relatório diz quantas marcas há.
+en	In the game menu, "Mark this moment" writes a numbered line with the time, fps and temperature to the log, to point at a fault. The report screen says how many marks there are.
+source	requested 2026-12-27

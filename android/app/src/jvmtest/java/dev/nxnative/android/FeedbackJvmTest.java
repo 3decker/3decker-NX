@@ -68,6 +68,18 @@ public final class FeedbackJvmTest {
             log.delete();
             System.out.println("logonce\t" + on.contains("AAudio stream: 48000 Hz, 2 channels, burst 192") + " " + on.contains("OpenAudioOut") + " " + on.contains("compute shader b940aa86d8939c47 crashed") + " " + on.contains("GPU page fault (Mali): address 0x60639b8000, read") + " " + (on.split("the stream asks for more", -1).length == 2)
                     + " " + (on.indexOf("lines not sent") < on.indexOf("burst 192") && on.indexOf("burst 192") < on.indexOf("frame 2999")) + " " + (on.length() <= Feedback.LOG_MAX));
+            // Mark this moment: a mark far from both ends is still sent, and counted
+            StringBuilder marksLog = new StringBuilder("[nxlaunch] build 3decker-nx-1.9.2\n");
+            for (int i = 0; i < 100; i++) marksLog.append("[dm] boot ").append(i).append('\n');
+            marksLog.append("[nxlaunch] ").append(Feedback.markLine(1, "14:02:31", 12, 28.4f, 71, 39.2f)).append('\n');
+            for (int i = 0; i < 3000; i++) marksLog.append("[dm] frame ").append(i).append(" ok\n");
+            marksLog.append("[nxlaunch] ").append(Feedback.markLine(2, "14:09:00", 19, Float.NaN, Integer.MIN_VALUE, Float.NaN)).append('\n');
+            java.nio.file.Files.write(log.toPath(), marksLog.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String ks = Feedback.logExcerpt(log);
+            int count = Feedback.marks(log);
+            log.delete();
+            System.out.println("logmarks\t" + (count == 2) + " " + ks.contains("mark 1 at 14:02:31, 12 min into the game: 28 fps, SoC 71 C, battery 39 C")
+                    + " " + ks.contains("mark 2 at 14:09:00, 19 min into the game: no new frames") + " " + (ks.split("mark 2 at", -1).length == 2) + " " + (Feedback.marks(null) == 0));
             // a GPU hang's list of submissions (reports #1126, #1130): its newest lines only, so what ran before it stays
             StringBuilder g = new StringBuilder("[nxlaunch] build 3decker-nx-1.8.3\n");
             for (int i = 0; i < 100; i++) g.append("[dm] boot ").append(i).append('\n');

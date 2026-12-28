@@ -146,6 +146,18 @@ class ExitNotice(unittest.TestCase):
         self.assertEqual(self.java('meaning', 'What happened.', 'What happened.'), 'What happened.')
 
 
+class PreparationStart(unittest.TestCase):
+    """report #1384: the 32-bit memory notice of a preparation's own start says it was the preparation"""
+    def test_prep_notice(self):
+        d = NXLAUNCH.parents[1] / 'java/dev/nxnative/android'
+        game, watch = ((d / f).read_text(encoding='utf-8') for f in ('GameActivity.java', 'ExitWatch.java'))
+        self.assertIn('ShaderCapture.active(this)) ExitWatch.preparing();', game)
+        self.assertIn('"1".equals(rec.get("prep")) && cause == ExitCause.SPACE_32', watch)
+        for lang in ('es', 'pt'):
+            table = (NXLAUNCH.parents[1] / f'assets/3decker-nx/i18n/{lang}.tsv').read_text(encoding='utf-8')
+            self.assertIn('{}: in the last step of the preparation (Finishing graphics setup)', table)
+
+
 class NativeRecord(unittest.TestCase):
     """nxlaunch.c's signal handler stays async-signal-safe: no stdio, no malloc, no locks between its start and its end"""
     def test_handler_calls(self):

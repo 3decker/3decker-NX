@@ -106,7 +106,7 @@ class Menus(unittest.TestCase):
         b = (LAUNCHER / 'InGamePanel.java').read_text(encoding='utf-8')
         rows = re.findall(r'new GameMenu\.Item\("([\w-]+)", "([^"]+)"', b)
         # Companion only on a device without a second screen of its own, for a game with one (#1013)
-        self.assertEqual([t for _, t in rows], ['Back to the game', 'Pause the game', 'Companion', 'Arrange screens', 'Quick menu', 'Back up the save', 'Save states', 'Controllers', 'Share log', 'Send a report', 'Stop the game'])
+        self.assertEqual([t for _, t in rows], ['Back to the game', 'Pause the game', 'Companion', 'Arrange screens', 'Quick menu', 'Back up the save', 'Save states', 'Controllers', 'Mark this moment', 'Share log', 'Send a report', 'Stop the game'])
         self.assertIn('if (dev.peanuts.Companion.inMenu(a)) {', b)
         self.assertIn('if (SaveStates.on(a, id)) rows.add(new GameMenu.Item("save-state", "Save states"', b)   # 3DECKER-NX: only where the player turned them on
         for icon, _ in rows:

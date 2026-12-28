@@ -3493,6 +3493,57 @@
  },
  "entries": [
   {
+   "id": "1.9.2-prep-32-notice",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si en el último paso de la preparación de un juego de 32 bits falta memoria, el aviso ahora dice que fue en la preparación y que, si termina, se puede jugar.",
+    "pt": "Se faltar memória na última etapa da preparação de um jogo de 32 bits, o aviso agora diz que foi na preparação e que, se ela terminar, dá para jogar.",
+    "en": "If memory runs short at the last step of preparing a 32-bit game, the notice now says it happened in the preparation and that, if it finishes, you can play."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.9.2-mark-moment",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En el menú del juego, «Marcar este momento» deja en el registro una línea numerada con la hora, los fps y la temperatura, para señalar una falla. El reporte dice cuántas marcas hay.",
+    "pt": "No menu do jogo, «Marcar este momento» grava no registro uma linha numerada com a hora, os fps e a temperatura, para apontar uma falha. O relatório diz quantas marcas há.",
+    "en": "In the game menu, \"Mark this moment\" writes a numbered line with the time, fps and temperature to the log, to point at a fault. The report screen says how many marks there are."
+   },
+   "area": "app"
+  },
+  {
+   "id": "1.9.2-game-spacing",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En la página de controles en pantalla de cada juego ya se puede dar a ese juego su propio Espaciado y desplazamiento. Si no lo cambias, usa el general.",
+    "pt": "Na página de controles na tela de cada jogo, agora dá para dar a esse jogo o seu próprio Espaçamento e deslocamento. Se não mudar, ele usa o geral.",
+    "en": "Each game's on-screen controller page can now give that game its own Spacing and offset. Unless you change it, it uses the general one."
+   },
+   "area": "controles"
+  },
+  {
    "id": "1.9.2-funciona-a-otros",
    "version": "1.9.2",
    "date": "-",

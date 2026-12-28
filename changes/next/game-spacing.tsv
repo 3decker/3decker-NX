@@ -1,0 +1,9 @@
+games	-
+area	controles
+kind	nuevo
+status	en prueba
+tier	todas
+es	En la página de controles en pantalla de cada juego ya se puede dar a ese juego su propio Espaciado y desplazamiento. Si no lo cambias, usa el general.
+pt	Na página de controles na tela de cada jogo, agora dá para dar a esse jogo o seu próprio Espaçamento e deslocamento. Se não mudar, ele usa o geral.
+en	Each game's on-screen controller page can now give that game its own Spacing and offset. Unless you change it, it uses the general one.
+source	requested 2026-12-27

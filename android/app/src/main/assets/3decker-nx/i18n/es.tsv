@@ -6186,3 +6186,8 @@ Go back to how it was	Volver a como estaba
 Nobody with a phone like yours has said yet how this game runs. If it runs well for you, report it: that helps the next player.	Nadie con un teléfono como el tuyo ha dicho todavía cómo va este juego. Si a ti te va bien, repórtalo: así ayudas al próximo jugador.
 You play it another way. Try it like them first; if it still fails, your report helps us more.	Tú lo juegas de otra forma. Pruébalo primero como ellos; si sigue fallando, tu reporte nos ayuda más.
 Ready: open the game again	Listo: abre el juego otra vez
+Mark this moment	Marcar este momento
+Mark {}	Marca {}
+Marks in this log: {}	Marcas en este registro: {}
+Use the general one	Usar el general
+{}: in the last step of the preparation (Finishing graphics setup) the game closed because this phone is short of 32-bit memory. That is not free storage or RAM you can clear. The preparation goes on with what it already got: if it finishes, you can play, though some text or graphics may be missing. If it stops instead, send a report.	{}: en el último paso de la preparación (Terminando la configuración gráfica) el juego se cerró porque a este teléfono le falta memoria de 32 bits. No es almacenamiento ni RAM que puedas liberar. La preparación sigue con lo que ya consiguió: si termina, puedes jugar, aunque pueden faltar algunos textos o gráficos. Si en cambio se detiene, envía un reporte.

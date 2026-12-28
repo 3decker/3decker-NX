@@ -39,7 +39,7 @@ import dev.peanuts.ui.PUi;
  * game's landscape window and drawn smaller; a touch lights the control), then the rows. Layout: Edit layout (TouchEditor, the editor without a game: the
  * layout for all games), Games with their own layout (each one's pref "layout@<title ID>", GameLayouts; opening one resets it), Buttons shown, and the
  * editor's Snap to grid and Grid size. Share: Export and Import of the layout for all games (a .pnc file, or a RetroArch overlay). Show: Auto / On / Off and
- * the show / hide button. Look: Size, Opacity, Fit to screen, Spacing and offset (for landscape and portrait), Colors (TouchColors) and Skin (TouchSkins). Feel: Vibrate on
+ * the show / hide button. Look: Size, Opacity, Fit to screen, Spacing and offset (for landscape and portrait; a game may have its own), Colors (TouchColors) and Skin (TouchSkins). Feel: Vibrate on
  * press, the sticks. Every row is kept at once in the touch_controls prefs, for every game (commit: a game's process reads them); the defaults are
  * ControllerSettings'. The in-game quick menu keeps Show, Opacity, Size and Edit layout (TouchControls.controlRows).
  */
@@ -51,7 +51,7 @@ public final class TouchPage extends Activity {
             {"Offset across", "Left", "Right"}, {"Offset up and down", "Up", "Down"}};
 
     private TouchControls preview;
-    private PUi.Setting shownRow, gamesRow, colorsRow, skinRow;
+    private PUi.Setting shownRow, gamesRow, colorsRow, skinRow, spacingRow;
     private String titleId;   // one game's page (its game page's Controls): its own settings, else null for every game
     private final java.util.List<Runnable> sliders = new java.util.ArrayList<>();   // each slider reads its pref again (back on the page, after Import)
 
@@ -155,8 +155,10 @@ public final class TouchPage extends Activity {
         look.addView(slider("scale", "Size", "scale", ControllerSettings.SIZE, 60, 150));
         look.addView(slider("layers", "Opacity", "opacity", ControllerSettings.OPACITY, 10, 100));
         look.addView(toggle("aspect", "Fit to screen", "Shrinks the controls on a short screen", "fit", ControllerSettings.FIT).view);
-        if (titleId == null) {   // the spacing and the colours are for every game
-            look.addView(row("aim", "Spacing and offset", "Landscape and portrait", v -> spacing()).chevron(this).view);
+        spacingRow = row("aim", "Spacing and offset", "Landscape and portrait", v -> { if (titleId == null) spacing(); else spacingFor(); }).chevron(this);
+        if (titleId != null) spacingRow.value(spacingLabel());
+        look.addView(spacingRow.view);
+        if (titleId == null) {   // the colours are for every game
             colorsRow = row("prism", "Colors", null, v -> TouchColors.open(this)).chevron(this);
             look.addView(colorsRow.view);
         }
@@ -204,6 +206,7 @@ public final class TouchPage extends Activity {
         if (gamesRow != null) gamesRow.value(gamesLabel(GameLayouts.games(prefs().getAll()).size()));   // a game may have made its own since
         if (colorsRow != null) colorsRow.value(Colors.name(TouchColors.look(this)));
         skinRow.value(TouchSkins.label(this, titleId));
+        if (titleId != null) spacingRow.value(spacingLabel());
         for (Runnable s : sliders) s.run();
     }
 
@@ -595,6 +598,28 @@ public final class TouchPage extends Activity {
 
     private void failed(String title, String what) { new dev.peanuts.ui.Sheet(this).setTitle(title).setMessage(what).setPositiveButton("OK", null).show(); }
 
+    private boolean ownSpacing() {
+        for (String k : ControllerSettings.owned(prefs().getAll().keySet(), titleId)) if (k.startsWith("spacing_") || k.startsWith("offset_")) return true;
+        return false;
+    }
+
+    private String spacingLabel() { return ownSpacing() ? "This game's own" : "Use the general one"; }
+
+    /** A game's page: the general spacing (the default) or the game's own */
+    private void spacingFor() {
+        new dev.peanuts.ui.Sheet(this).setTitle("Spacing and offset")
+                .setSingleChoiceItems(new String[] {"Use the general one", "This game's own"}, ownSpacing() ? 1 : 0, (d, w) -> {
+                    d.dismiss();
+                    if (w == 1) { spacing(); return; }
+                    SharedPreferences.Editor e = prefs().edit();
+                    for (String shift : ControllerSettings.SHIFTS) e.remove(k(ControllerSettings.shiftKey(shift, true))).remove(k(ControllerSettings.shiftKey(shift, false)));
+                    e.commit();
+                    spacingRow.value(spacingLabel());
+                    preview.reload();
+                })
+                .setNegativeButton("Cancel", null).show();
+    }
+
     /** Spacing and offset, for landscape and portrait apart: four sliders of -20 to 20 % of the screen each, kept at once */
     private void spacing() {
         int max = ControllerSettings.SHIFT_MAX;
@@ -606,8 +631,12 @@ public final class TouchPage extends Activity {
             sliders.removeAllViews();
             for (int k = 0; k < ControllerSettings.SHIFTS.length; k++) {
                 String key = ControllerSettings.shiftKey(ControllerSettings.SHIFTS[k], land[0]);
-                sliders.group(dev.peanuts.ui.Sheet.slider(this, SHIFT_WORDS[k][0], steps, Math.round(prefs().getFloat(key, 0) * 100) + max,
-                        SHIFT_WORDS[k][1], SHIFT_WORDS[k][2], i -> { prefs().edit().putFloat(key, (i - max) / 100f).commit(); preview.reload(); }));
+                sliders.group(dev.peanuts.ui.Sheet.slider(this, SHIFT_WORDS[k][0], steps, Math.round(prefs().getFloat(r(key), 0) * 100) + max,
+                        SHIFT_WORDS[k][1], SHIFT_WORDS[k][2], i -> {
+                            prefs().edit().putFloat(k(key), (i - max) / 100f).commit();
+                            if (titleId != null) spacingRow.value(spacingLabel());
+                            preview.reload();
+                        }));
             }
         };
         box.group(dev.peanuts.ui.Sheet.tabs(this, new String[] {"Landscape", "Portrait"}, 0, i -> { land[0] = i == 0; fill.run(); }));
