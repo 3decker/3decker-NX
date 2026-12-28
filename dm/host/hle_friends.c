@@ -73,7 +73,12 @@ HLE_FORCE("_ZN2nn7friends29GetPlayHistoryRegistrationKeyEPNS0_26PlayHistoryRegis
 // Notification queue
 HLE_FORCE("_ZN2nn7friends17NotificationQueueC1Ev", "notification queue creates no session (cut)", void, h_fr_NqCtor, void *self) { (void)self; }
 HLE_FORCE("_ZN2nn7friends17NotificationQueueD1Ev", "notification queue has no session to close (cut)", void, h_fr_NqDtor, void *self) { (void)self; }
-HLE_FORCE("_ZN2nn7friends17NotificationQueue10InitializeERKNS_7account3UidE", "notification queue init fails (cut)", Result, h_fr_NqInit, void *self, const void *uid) { (void)self; (void)uid; return RES_FAIL; }
+// 3DECKER-NX: DM_FRIENDS_QUEUE=1 (Sid Meier's Civilization VII's option): it succeeds, as on a console, where making the queue asks nothing of the network. That game counts its blocked users only
+// after a success, and reads the count it never wrote after a failure (main+0x33ba08 of 1.5.1). The queue stays empty either way. After hidayat077/Polar and seedds/nxnative (MIT)
+HLE_FORCE("_ZN2nn7friends17NotificationQueue10InitializeERKNS_7account3UidE", "notification queue init fails (cut); DM_FRIENDS_QUEUE=1: an empty queue", Result, h_fr_NqInit, void *self, const void *uid) {
+    (void)self; (void)uid;
+    const char *e = getenv("DM_FRIENDS_QUEUE"); return e && atoi(e) == 1 ? RES_OK : RES_FAIL;
+}
 HLE_FORCE("_ZN2nn7friends17NotificationQueue14GetSystemEventEv", "notification event never fires (cut)", void *, h_fr_NqGetEv, void *self) { (void)self; return quiet_event(g_ev_notify); }
 HLE_FORCE("_ZN2nn7friends17NotificationQueue3PopEPNS0_16NotificationInfoE", "notification queue is always empty (cut)", Result, h_fr_NqPop, void *self, void *info) { (void)self; (void)info; return RES_FAIL; }
 // GetProfileList and UpdateFriendInfo with no Uid, a profile's image URL, and the members of the two classes whose constructors are cut above: unhooked, the first three connect to the

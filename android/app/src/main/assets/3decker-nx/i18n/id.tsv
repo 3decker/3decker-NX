@@ -687,6 +687,8 @@ Missing objects fix	Perbaikan objek hilang
 For objects that are not drawn: also draws those whose geometry lists lie in several pieces of memory. Needs a driver with sparse memory, and does nothing without it. On by default for this game. Untested. Restart the game to apply.	Untuk objek yang tidak tergambar: juga menggambar yang daftar geometrinya terpecah di beberapa bagian memori. Perlu driver dengan sparse memory, dan tanpa itu tidak berefek. Aktif secara default untuk game ini. Belum diuji. Mulai ulang game untuk menerapkan.
 Screen image fix	Perbaikan gambar layar
 For a flickering picture: keeps what the game draws into its screen images from a compute shader. On by default for this game. One player confirmed it on Adreno 732. Restart the game to apply.	Untuk gambar berkedip: menjaga yang digambar game ke gambar layarnya dari compute shader. Aktif secara default untuk game ini. Satu pemain mengonfirmasinya di Adreno 732. Mulai ulang game untuk menerapkan.
+Main menu crash fix	Perbaikan menu utama
+The game can close in the main menu without this. Untested. Restart the game to apply.	Tanpa ini game bisa tertutup di menu utama. Belum diuji. Mulai ulang game untuk menerapkannya.
 Start and picture fix	Perbaikan awal dan gambar
 The game stops before its first picture without this. Untested. Restart the game to apply.	Tanpa ini game berhenti sebelum gambar pertamanya. Belum diuji. Mulai ulang game untuk menerapkannya.
 Compressed texture fix	Perbaikan tekstur terkompresi

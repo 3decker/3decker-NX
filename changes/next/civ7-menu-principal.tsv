@@ -1,0 +1,8 @@
+games	0100C3601518C000
+kind	arreglo
+status	en prueba
+tier	todas
+es	Podía cerrarse en el menú principal al cabo de un minuto: la app le decía que la lista de avisos de amigos había fallado. Ahora la recibe vacía. Falta que un jugador lo confirme.
+pt	Podia fechar no menu principal depois de um minuto: o app dizia que a lista de avisos de amigos tinha falhado. Agora ele a recebe vazia. Falta um jogador confirmar.
+en	It could close in the main menu after about a minute: the app told it that the list of friends' notices had failed. It now gets an empty one. A player still has to confirm it.
+source	dm/host/hle_friends.c h_fr_NqInit

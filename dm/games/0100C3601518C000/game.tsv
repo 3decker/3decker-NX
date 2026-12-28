@@ -36,6 +36,12 @@ app_pool	0xCD500000
 # the NPDM declares 2 MB of system resource
 sys_resource	0x200000
 
+# 3DECKER-NX: the friends service's notification queue starts, empty (DM_FRIENDS_QUEUE, hle_friends.c h_fr_NqInit; after Polar and nxnative). Without it the main menu crashed after 20 to 80 s there
+# On by default, not run here yet, README.md
+option	DM_FRIENDS_QUEUE	Main menu crash fix	The game can close in the main menu without this. Untested. Restart the game to apply.	restart
+# On for every phone (README.md, first notes)
+recommend	any	option.DM_FRIENDS_QUEUE=on
+
 # ---- Shader split ----
 shader_groups	/Base/=base /DLC/=dlc /.nrr/=nrr /nro/=nro
 shader_note	Sid Meier's Civilization VII shaders
