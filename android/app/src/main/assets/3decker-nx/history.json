@@ -686,6 +686,10 @@
    "console": "Switch 1",
    "name": "Pokémon Legends: Arceus"
   },
+  "01001FA00FBBC000": {
+   "console": "Switch 1",
+   "name": "MotoGP 20"
+  },
   "010020400E1C2000": {
    "console": "Switch 1",
    "name": "Raging Loop"
@@ -709,6 +713,10 @@
   "0100210019428000": {
    "console": "Switch 1",
    "name": "Prince of Persia: The Lost Crown"
+  },
+  "0100216014472000": {
+   "console": "Switch 1",
+   "name": "FIFA 22 Legacy Edition"
   },
   "0100217023F6C000": {
    "console": "Switch 1",
@@ -1110,6 +1118,10 @@
    "console": "Switch 1",
    "name": "Shadowverse: Champion's Battle"
   },
+  "01003BC0000A0000": {
+   "console": "Switch 1",
+   "name": "Splatoon 2"
+  },
   "01003CE018AF6000": {
    "console": "Switch 1",
    "name": "SAMURAI MAIDEN"
@@ -1173,6 +1185,10 @@
   "01003FD01F22E000": {
    "console": "Switch 1",
    "name": "Tales of Berseria Remastered (Asian version)"
+  },
+  "010040401D564000": {
+   "console": "Switch 1",
+   "name": "MotoGP 24"
   },
   "010040502453E000": {
    "console": "Switch 1",
@@ -1354,6 +1370,10 @@
    "console": "Switch 1",
    "name": "Bloodstained: Curse of the Moon"
   },
+  "01004B800D0E8000": {
+   "console": "Switch 1",
+   "name": "MotoGP 19"
+  },
   "01004BA017CD6000": {
    "console": "Switch 1",
    "name": "Biomutant"
@@ -1454,6 +1474,10 @@
    "console": "Switch 1",
    "name": "Grindstone"
   },
+  "010053B0117F8000": {
+   "console": "Switch 1",
+   "name": "Biped"
+  },
   "010053E002EA2000": {
    "console": "Switch 1",
    "name": "Fate/EXTELLA"
@@ -1537,6 +1561,10 @@
   "01005A20190A6000": {
    "console": "Switch 1",
    "name": "NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS"
+  },
+  "01005A901EE3E000": {
+   "console": "Switch 1",
+   "name": "Hyperdimension Neptunia Unlimited"
   },
   "01005B100C268000": {
    "console": "Switch 1",
@@ -1637,6 +1665,10 @@
   "0100620012D6E000": {
    "console": "Switch 1",
    "name": "Big Brain Academy: Brain vs. Brain"
+  },
+  "010062200D392000": {
+   "console": "Switch 1",
+   "name": "Dr Kawashima's Brain Training for Nintendo Switch (Korea)"
   },
   "0100623017A58000": {
    "console": "Switch 1",
@@ -2194,6 +2226,10 @@
    "console": "Switch 1",
    "name": "#DRIVE Rally"
   },
+  "0100839022642000": {
+   "console": "Switch 1",
+   "name": "Harvest Moon: Echoes of Teradea"
+  },
   "010083A016192000": {
    "console": "Switch 1",
    "name": "Danganronpa V3: Killing Harmony Anniversary Edition"
@@ -2625,6 +2661,10 @@
   "01009D60076F6000": {
    "console": "Switch 1",
    "name": "Enter the Gungeon"
+  },
+  "01009D600CA88000": {
+   "console": "Switch 1",
+   "name": "Shin Sangoku Musou 7 with Moushouden DX"
   },
   "01009D901BC56000": {
    "console": "Switch 1",
@@ -3942,6 +3982,10 @@
    "console": "Switch 1",
    "name": "ASTLIBRA Revision"
   },
+  "0100F8F0000A2000": {
+   "console": "Switch 1",
+   "name": "Splatoon 2 (Europe)"
+  },
   "0100F9600E746000": {
    "console": "Switch 1",
    "name": "ESP Ra.De. Ψ"
@@ -4273,6 +4317,40 @@
  },
  "entries": [
   {
+   "id": "1.9.4-segunda-pantalla-guia-lupa",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En portátiles de dos pantallas, los botones de la segunda pantalla traen dos páginas más: Guía muestra un PDF, un texto o una imagen que eliges de tu dispositivo y recuerda la página de cada juego, y Lupa muestra más grande la parte de la imagen que marques con el dedo, como un mapa. Se activa en el menú de pausa: Botones en la segunda pantalla. No está probado.",
+    "pt": "Em portáteis de duas telas, os botões da segunda tela ganham mais duas páginas: Guia mostra um PDF, um texto ou uma imagem que você escolhe do seu aparelho e lembra a página de cada jogo, e Lupa mostra maior a parte da imagem que você marcar com o dedo, como um mapa. Ative no menu de pausa: Botões na segunda tela. Não foi testado.",
+    "en": "On two-screen handhelds, the second screen's buttons have two more pages: Guide shows a PDF, a text or a picture you choose from your device and remembers the page for each game, and Magnifier shows larger the part of the picture you mark with your finger, such as a map. Turn it on in the pause menu: Buttons on the second screen. Not tested."
+   },
+   "area": "consolas"
+  },
+  {
+   "id": "1.9.4-segunda-pantalla-gamecube-wii",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En portátiles de dos pantallas, los juegos de GameCube y Wii pueden mostrar en la segunda pantalla guardado rápido, carga rápida, avance rápido, menú, guía y lupa. Se activa en el menú del juego: Botones en la segunda pantalla. No está probado.",
+    "pt": "Em portáteis de duas telas, os jogos de GameCube e Wii podem mostrar na segunda tela salvamento rápido, carregamento rápido, avanço rápido, menu, guia e lupa. Ative no menu do jogo: Botões na segunda tela. Não foi testado.",
+    "en": "On two-screen handhelds, GameCube and Wii games can show quick save, quick load, fast forward, menu, guide and magnifier on the second screen. Turn it on in the in-game menu: Buttons on the second screen. Not tested."
+   },
+   "area": "consolas"
+  },
+  {
    "id": "1.9.4-preparar-codigo-rapido",
    "version": "1.9.4",
    "date": "-",
@@ -4593,6 +4671,60 @@
    }
   },
   {
+   "id": "1.9.4-perfil-splatoon-2-europe",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "0100F8F0000A2000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 5.5.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Es la edición europea, solo sin conexión.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 5.5.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». É a edição europeia, somente sem conexão.",
+    "en": "It can now be prepared in the app, with update 5.5.2. We have not tested it on a phone yet: tell us how it goes with «Report this game». The European release, offline only."
+   }
+  },
+  {
+   "id": "1.9.4-perfil-splatoon-2",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "01003BC0000A0000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 5.5.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Es la edición americana, solo sin conexión.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 5.5.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». É a edição americana, somente sem conexão.",
+    "en": "It can now be prepared in the app, with update 5.5.2. We have not tested it on a phone yet: tell us how it goes with «Report this game». The American release, offline only."
+   }
+  },
+  {
+   "id": "1.9.4-perfil-shin-sangoku-musou-7-with-moushouden-dx",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "01009D600CA88000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Es la edición asiática: sus textos están en japonés y chino.",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». É a edição asiática: os textos estão em japonês e chinês.",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game». It is the Asian release: its text is in Japanese and Chinese."
+   }
+  },
+  {
    "id": "1.9.4-perfil-samurai-warriors-5",
    "version": "1.9.4",
    "date": "-",
@@ -4716,6 +4848,60 @@
    ]
   },
   {
+   "id": "1.9.4-perfil-motogp-24",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "010040401D564000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.5. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.5. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.5. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.9.4-perfil-motogp-20",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "01001FA00FBBC000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.9.4-perfil-motogp-19",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "01004B800D0E8000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
    "id": "1.9.4-perfil-motogp-18",
    "version": "1.9.4",
    "date": "-",
@@ -4809,6 +4995,24 @@
    ]
   },
   {
+   "id": "1.9.4-perfil-hyperdimension-neptunia-unlimited",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "01005A901EE3E000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.03. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Es la edición japonesa y solo tiene textos en japonés.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.03. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». É a edição japonesa e só tem textos em japonês.",
+    "en": "It can now be prepared in the app, with update 1.03. We have not tested it on a phone yet: tell us how it goes with «Report this game». It is the Japanese release and has only Japanese text."
+   }
+  },
+  {
    "id": "1.9.4-perfil-hello-kitty-party-land",
    "version": "1.9.4",
    "date": "-",
@@ -4827,6 +5031,24 @@
    }
   },
   {
+   "id": "1.9.4-perfil-harvest-moon-echoes-of-teradea",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "0100839022642000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.2.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.2.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.2.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
    "id": "1.9.4-perfil-grime-ii",
    "version": "1.9.4",
    "date": "-",
@@ -4842,6 +5064,24 @@
     "es": "Ya se puede preparar desde la app, con la versión base 1.3.19000, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
     "pt": "Já pode ser preparado pelo app, com a versão base 1.3.19000, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It can now be prepared in the app, with the base version 1.3.19000, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.9.4-perfil-fifa-22-legacy-edition",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "0100216014472000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.5. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Solo sin conexión. A su autor se le cerró una vez sin causa conocida.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.5. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Somente sem conexão. Para o autor, fechou uma vez sem causa conhecida.",
+    "en": "It can now be prepared in the app, with update 1.0.5. We have not tested it on a phone yet: tell us how it goes with «Report this game». Offline only. Its author had one crash with no known cause."
    }
   },
   {
@@ -4864,6 +5104,24 @@
    "reports": [
     1266
    ]
+  },
+  {
+   "id": "1.9.4-perfil-dr-kawashimas-brain-training-for-nintendo-switch-korea",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "010062200D392000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Es la edición coreana: sus textos están en coreano y chino.",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». É a edição coreana: os textos estão em coreano e chinês.",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game». It is the Korean release: its text is in Korean and Chinese."
+   }
   },
   {
    "id": "1.9.4-perfil-crysis-remastered",
@@ -4938,6 +5196,24 @@
     "es": "Ya se puede preparar desde la app, con la versión base 1.00, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
     "pt": "Já pode ser preparado pelo app, com a versão base 1.00, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It can now be prepared in the app, with the base version 1.00, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.9.4-perfil-biped",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "010053B0117F8000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.1.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.1.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.1.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
    }
   },
   {
@@ -5067,6 +5343,76 @@
    }
   },
   {
+   "id": "1.9.4-luigi-2-driver-mali",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "010048701995E000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Nueva opción «Protección contra cierres del driver», para teléfonos donde el juego se cierra siempre en el mismo sitio porque falla el driver de gráficos. Puede faltar algún objeto. Falta comprobarla en un teléfono.",
+    "pt": "Nova opção «Proteção contra falhas do driver», para celulares em que o jogo sempre fecha no mesmo lugar porque o driver de vídeo falha. Algum objeto pode faltar. Falta confirmar em um celular.",
+    "en": "New option «Driver crash guard», for phones where the game always closes at the same place because the graphics driver crashes. An object may be missing. Still to be checked on a phone."
+   },
+   "reports": [
+    2108,
+    2944
+   ]
+  },
+  {
+   "id": "1.9.4-graficos-de-otros-jugadores-194",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "01000BF0152FA000",
+    "01000D20140F0000",
+    "010012A017F18000",
+    "01001AB0140F2000",
+    "01001C70249B8000",
+    "010025C0145D4000",
+    "0100273018D70000",
+    "01002AF014F4C000",
+    "0100307018934000",
+    "010030B01DC52000",
+    "0100316025376000",
+    "01003EF007ABA000",
+    "010040C01D248000",
+    "010045B018EC2000",
+    "010059C002AC2000",
+    "010067B017588000",
+    "01006BD018B54000",
+    "01007690040A0000",
+    "0100781020710000",
+    "01008D0016AF4000",
+    "01008EE0177A8000",
+    "010096F00FF22000",
+    "01009FB0172F4000",
+    "0100B41013C82000",
+    "0100B6400CA56000",
+    "0100BE7013E06000",
+    "0100BF70140EE000",
+    "0100E12013C1A000",
+    "0100E1700C31C000",
+    "0100EC800800C000",
+    "0100EE40143B6000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "gama alta"
+   ],
+   "text": {
+    "es": "«Preparar gráficos» hace antes de empezar gráficos que otros jugadores ya encontraron, para que haya menos pausas al llegar por primera vez a un lugar. El primer inicio puede tardar un poco más, solo una vez. No hace falta preparar el juego otra vez. Falta probarlo en un teléfono.",
+    "pt": "«Preparar gráficos» faz antes de começar gráficos que outros jogadores já encontraram, para haver menos pausas ao chegar pela primeira vez a um lugar. O primeiro início pode demorar um pouco mais, só uma vez. Não é preciso preparar o jogo de novo. Falta testar em um celular.",
+    "en": "Preparing the graphics before the game starts now includes some that other players already came across, for fewer pauses the first time you reach a place. The first start may take a little longer, once. The game does not need to be prepared again. Not tested on a phone."
+   }
+  },
+  {
    "id": "1.9.4-candados-en-orden",
    "version": "1.9.4",
    "date": "-",
@@ -5082,6 +5428,28 @@
     "en": "Switch 1 games keep their threads in better order on phone processors: two threads should no longer take the same job or the same memory at once, which can cause random crashes. Each prepared game asks for a quick update."
    },
    "area": "app"
+  },
+  {
+   "id": "1.9.4-biomutant-mali-congelaciones",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "01004BA017CD6000"
+   ],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Teléfonos con gráficos Mali: al cargar zonas nuevas, el juego rehace solo la parte de cada textura grande que cambia, no la textura entera. Debería evitar que se quede congelado varios segundos. Falta comprobarlo en un teléfono.",
+    "pt": "Celulares com gráficos Mali: ao carregar áreas novas, o jogo refaz só a parte de cada textura grande que muda, não a textura inteira. Deve evitar que fique congelado por vários segundos. Falta confirmar em um celular.",
+    "en": "Phones with Mali graphics: when new areas load, only the part of each large texture that changes is redone, not the whole texture. It should avoid freezes of several seconds. Still to be checked on a phone."
+   },
+   "reports": [
+    2955,
+    2569
+   ]
   },
   {
    "id": "1.9.4-actualizar-sin-perder",

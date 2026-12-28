@@ -35,4 +35,5 @@ address_space	39
 option	DM_NET_LOCAL_UDP	Local network stand-in	Lets the game's own threads talk through the network functions inside the phone, which its missions need to finish loading. Restart the game to apply.	restart
 
 # 3DECKER-NX: the option above, on by default for this game
+# its author's choice, not measured by us: README.md
 recommend	any	option.DM_NET_LOCAL_UDP=on

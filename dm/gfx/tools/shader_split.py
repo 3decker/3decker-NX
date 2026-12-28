@@ -355,6 +355,8 @@ def shn_shaders(d, label):
     return out
 
 def bahs_shaders(d, label):
+    # 3DECKER-NX: agl's .sharcfb files share the BAHS mark and hold reflection and fallback data, no NVN shader (Splatoon 2; seedds/nxnative, MIT): one with a control section is still read
+    if label.endswith('.sharcfb') and len(d) >= 0x20 and struct.unpack_from('<I', d, 8)[0] == len(d) and CTL_MAGIC not in d: return []
     rsz, region = field(d, '<II', 0x18, f'{label} BAHS header')
     if region + rsz > len(d): red(f'{label} BAHS code region out of bounds')
     found = []
@@ -4097,12 +4099,15 @@ def yaz0(s, label='Yaz0'):
 def sarc_members(d, label='SARC'):
     """(name, bytes) of each member of a SARC: the header, SFAT (its entries), SFNT (the names), then the data, where every member lies. A member range outside the data
     (one spanning the whole archive would be scanned as the archive again, without end) is a damaged archive"""
-    hl, bom, size, doff = field(d, '<HHII', 4, f'{label} SARC header')
-    n = field(d, '<H', hl + 6, f'{label} SFAT header')[0]
+    # 3DECKER-NX: the byte order its own mark names, from seedds/nxnative (MIT): Splatoon 2's gsys_resource_nvn.szs is big-endian, a whole archive with no Switch shader in it.
+    # Any other mark is read little-endian, as before
+    order = '>' if d[6:8] == b'\xfe\xff' else '<'
+    hl, bom, size, doff = field(d, order + 'HHII', 4, f'{label} SARC header')
+    n = field(d, order + 'H', hl + 6, f'{label} SFAT header')[0]
     names = hl + 12 + 16 * n + 8
     if not names <= doff <= len(d): red(f'{label}: SARC data at {doff:#x}, its {n} entries and the names end at {names:#x}, the archive at {len(d):#x}')
     for i in range(n):
-        h, attr, s, e = struct.unpack_from('<IIII', d, hl + 12 + 16 * i)
+        h, attr, s, e = struct.unpack_from(order + 'IIII', d, hl + 12 + 16 * i)
         # an empty member holds nothing, wherever its start was rounded up to (Pikmin 3 Deluxe's last members lie a few bytes past the end)
         if s != e and not s <= e <= len(d) - doff: red(f'{label}: SARC member {i} at {s:#x}..{e:#x} of the data lies outside its {len(d) - doff:#x} bytes')
         if attr >> 24:   # up to the name's own NUL: splitting the rest of the archive per member was quadratic (Fire Emblem Fortune's Weave's Layout/Common.arc.zst: 6 minutes)

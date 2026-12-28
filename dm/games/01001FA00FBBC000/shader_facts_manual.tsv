@@ -1,0 +1,6 @@
+# MotoGP 20: 3 shader baca buffer texture (input lighting) tapi host tidak bisa bikin image view dari buffer.
+# Jawab slot teksturnya "buffer" supaya translator ngeluarin UNIFORM_TEXEL_BUFFER.
+# Slot 128/129 = tex slot dari log (reg), slot 1/2/3 = nomor binding (dua penomoran dicakup sekaligus).
+2271f00d9c385b84	{"tex":{"1":"buffer","128":"buffer","129":"buffer","2":"buffer","3":"buffer","32":"buffer","33":"buffer","34":"buffer"}}
+a7a4208a29eb2e66	{"tex":{"1":"buffer","128":"buffer","129":"buffer","2":"buffer","3":"buffer","32":"buffer","33":"buffer","34":"buffer"}}
+ef468a1d83023867	{"tex":{"1":"buffer","128":"buffer","129":"buffer","2":"buffer","3":"buffer","32":"buffer","33":"buffer","34":"buffer"}}

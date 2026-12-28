@@ -17,6 +17,7 @@ package	v65536
 shader_versions	v0 v65536
 # ---- Recommended settings ----
 option	DM_NVN_CMD_OVERFLOW_HOST	Host command overflow	Keeps static command slots in host memory when they outgrow their buffer instead of jumping into a per-frame ring. Restart the game to apply.	restart
+# its author's choice, not measured by us: README.md
 recommend	any	option.DM_NVN_CMD_OVERFLOW_HOST=on
 baseline	2
 

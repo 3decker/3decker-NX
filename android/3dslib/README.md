@@ -23,6 +23,7 @@ opens Azahar's own game list (`N3ds.java`). Azahar asks for its user folder the 
 
 1. Azahar at tag `2127.1.1` with its submodules, and `azahar-2127.1.1-3decker.patch` (this folder) applied, the part under
    `externals/libadrenotools` inside that submodule (`git apply` from the top of the checkout does both: the patch names those paths).
+   Then `azahar-2127.1.1-wake.patch` (this folder) on top of it: see [After the handheld sleeps](#after-the-handheld-sleeps).
 2. Its build needs JDK 17, Android SDK 37, NDK 27.3.13750724 and CMake 3.25 or newer. From `src/android`:
    `gradlew :app:assembleRelease -x verifyReleaseResources` (the resource check of a library build does not see its navigation graphs, which the
    AAR does carry).
@@ -54,6 +55,13 @@ The app's `build.gradle` adds it, with the libraries Azahar's own build has, whe
   libadrenotools (custom drivers) reads its hook libraries from the APK (`<apk>!/lib/arm64-v8a/`), since 3decker-NX does not extract them;
   custom drivers go to `files/gpu_driver_3ds/`.
 - `drawable/scrollbar_thumb.xml` lost a stray second XML declaration (a library build rejects it).
+
+## After the handheld sleeps
+
+`azahar-2127.1.1-wake.patch` is five commits of the branch `stable-wakefix` of https://github.com/Oslosziz/azahar (4de52969f8, c3b02b28ee, aeefcf0122, 2a8c10a77c and 550575299e;
+GPL-3.0), Oslosziz's port to 2127.1.1 of Azahar's own a77d5f521 and d114a544a by NovaChild. On a handheld with two screens the emulator could close when it woke up: the game's
+windows were drawn to after Android took them away, and a second window was made while the display was still off. **Not built or tried yet**: the `azahar-3ds.aar` in use is from
+before it, so the library has to be built again.
 
 ## Speed
 

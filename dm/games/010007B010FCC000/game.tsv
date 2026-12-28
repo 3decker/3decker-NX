@@ -37,6 +37,7 @@ option	DM_NVN_CMD_OVERFLOW_HOST	G-buffer fix	Keeps the scene data the lighting p
 recommend	any	option.DM_NVN_CMD_OVERFLOW_HOST=on
 # A texture copy that names no row stride took the one of the command buffer before it, and the texture came out magenta (found by ridhanwara, #18). Off for other games
 option	DM_VK_COPY_STRIDE_RESET	Magenta texture fix	Starts each batch of texture copies with clean row settings, so textures do not turn magenta. Restart the game to apply.	restart
+# measured by its author: README.md "What it needed" ("Copy strides reset at each command buffer")
 recommend	any	option.DM_VK_COPY_STRIDE_RESET=on
 # ---- Memory ----
 # main sets a heap of at most the pool − 64 MB: a 3328 MB heap region

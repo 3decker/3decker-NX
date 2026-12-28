@@ -1007,6 +1007,17 @@ One row per profile; the notes are each profile's `README.md`.
 | [Hello Kitty Party Land](01001340271EC000/README.md) | `01001340271EC000` | 1.0.2 | 21.4.4 | Unity 6000.3.11f1 IL2CPP, CRIWARE; profile from nxnative, untested here | NVN |
 | [Another Eden Begins](0100F3E024DFC000/README.md) | `0100F3E024DFC000` | 1.0.0 | 20 | Unity IL2CPP, CRIWARE, FMOD, NintendoSDK_movie; profile from nx2android, untested here | NVN |
 | [Atelier Resleriana: The Red Alchemist & the White Guardian](01000F9020CD4000/README.md) | `01000F9020CD4000` | 1.4b | 19.3.5 | Unity 2022.3.56f1 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
+| [Biped](010053B0117F8000/README.md) | `010053B0117F8000` | 1.1.0 | 9.4.1 | Unity 2017.4.37f1 IL2CPP, Wwise, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
+| [Hyperdimension Neptunia Unlimited](01005A901EE3E000/README.md) | `01005A901EE3E000` | 1.03 | 21.4.4 | Unity 6000.3.13f1 IL2CPP, CRIWARE, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
+| [Splatoon 2](01003BC0000A0000/README.md) | `01003BC0000A0000` | 5.5.2 | 3.4.1 | Nintendo EPD's sead / agl / gsys; profile from nxnative, untested here | NVN |
+| [Splatoon 2 (Europe)](0100F8F0000A2000/README.md) | `0100F8F0000A2000` | 5.5.2 | 3.4.1 | Nintendo EPD's sead / agl / gsys; profile from NX-Port-Studio, untested here | NVN |
+| [Harvest Moon: Echoes of Teradea](0100839022642000/README.md) | `0100839022642000` | 1.2.0 | 20.5.24 | Unity 6000.3.7f1 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative-android, untested here | NVN |
+| [Dr Kawashima's Brain Training for Nintendo Switch (Korea)](010062200D392000/README.md) | `010062200D392000` | 1.0.0 | 9.4.0 | NintendoWare Bezel Engine; profile from nx2arm, untested here | NVN |
+| [MotoGP 19](01004B800D0E8000/README.md) | `01004B800D0E8000` | 1.0.0 | 6.5.0 | Unreal Engine 4; profile from SuryaPlay, untested here | NVN |
+| [MotoGP 20](01001FA00FBBC000/README.md) | `01001FA00FBBC000` | 1.0.0 | 8.3.3 | Unreal Engine 4; profile from SuryaPlay, untested here | NVN |
+| [MotoGP 24](010040401D564000/README.md) | `010040401D564000` | 1.0.5 | 16.2.6 | Unreal Engine 4; profile from SuryaPlay, untested here | NVN |
+| [FIFA 22 Legacy Edition](0100216014472000/README.md) | `0100216014472000` | 1.0.5 | 11.4.3 | EA's FIFA engine; profile from fifa22-nxnative, untested here | NVN |
+| [Shin Sangoku Musou 7 with Moushouden DX](01009D600CA88000/README.md) | `01009D600CA88000` | 1.0.0 | 5.6.0 | Koei Tecmo's KTGL; profile from nxnative, untested here | NVN |
 
 ## Keys
 

@@ -36,4 +36,5 @@ shader_note	NARUTO SHIPPUDEN™: Ultimate Ninja® STORM 3 Full Burst shaders
 option	DM_VK_MIP_PREFIX	Shared textures fix	Reads a texture that shares its memory with a longer one from the same image, so blank textures get their picture. Restart the game to apply.	restart
 
 # 3DECKER-NX: the option above, on by default for this game
+# its author's choice, not measured by us: README.md
 recommend	any	option.DM_VK_MIP_PREFIX=on

@@ -154,7 +154,6 @@ Not taken from nxnative, Switch 1:
   - Tony Hawk's Pro Skater 3 + 4 (`01000AD01F94A000`): unreal-shader-scans-report-encrypted-configuration-files
   - Ring Fit Adventure (`01002FF008C24000`): nvn1-primitive-drawer-and-font-programs
   - ACE COMBAT 7: SKIES UNKNOWN DELUXE EDITION (cartridge) (`010039301B7E0000`): a-query-only-texture-slot-with-no-other-instruction-gets-a-2d-binding
-  - Splatoon 2 (`01003BC0000A0000`): system-gameplay-recording-with-a-work-buffer, sarc-byte-order-and-agl-fallback-archives
   - CrossCode (`01003D90058FC000`): kha--kinc-nvn-shaders-in-haxe-serialized-strings
   - DOOM (2016) (`0100416004C00000`): a-udp-socket-with-sock_nonblock-in-its-type-is-refused-offline, id-tech-glslc-programs-in-res-archives, subword-stores-into-halfword-aligned-storage-buffers
   - Clubhouse Games: 51 Worldwide Classics (`010047700D540000`): swipes-across-the-pictures-edge, a-controller-applet-that-does-not-take-handheld, maxwell-jump-tables-bounded-by-a-register, raw-global-memory-writes-in-another-shader-function

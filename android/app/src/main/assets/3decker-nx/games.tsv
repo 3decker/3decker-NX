@@ -39,6 +39,7 @@ id	console	name	versions	status	why
 0100A9B0187CA000	Switch 1	ANONYMOUS;CODE	1.2.0	untested	readme
 0100CB9018F5A000	Switch 1	Another Code: Recollection	1.0.0	untested	readme
 0100A21017C42000	Switch 1	Another Crab's Treasure	2.0.001.6	untested	readme
+0100F3E024DFC000	Switch 1	Another Eden Begins	1.0.0	untested	readme
 010047000E9AA000	Switch 1	AO Tennis 2	1.7.0	profile	
 01005B100C268000	Switch 1	APE OUT	1.0.4	untested	readme
 010020D01B890000	Switch 1	Apollo Justice: Ace Attorney Trilogy	1.0.1	experimental	bring-up
@@ -58,8 +59,10 @@ id	console	name	versions	status	why
 0100E63013E60000	Switch 1	ASTRONEER	1.45.1.0	untested	readme
 010099801870E000	Switch 1	Atari 50: The Anniversary Celebration	1.0.11	untested	readme
 0100D9D00EE8C000	Switch 1	Atelier Ayesha: The Alchemist of Dusk DX	1.0.0	untested	readme
+0100E5600EE8E000	Switch 1	Atelier Escha & Logy: Alchemists of the Dusk Sky DX	1.0.0	untested	readme
 010023201421E000	Switch 1	Atelier Firis: The Alchemist and the Mysterious Journey DX	1.0.4	untested	readme
 01001A5014220000	Switch 1	Atelier Lydie & Suelle: The Alchemists and the Mysterious Paintings DX	1.0.3	untested	readme
+01000F9020CD4000	Switch 1	Atelier Resleriana: The Red Alchemist & the White Guardian	v524288	untested	readme
 01009A9012022000	Switch 1	Atelier Ryza 2: Lost Legends & the Secret Fairy	1.0.7	untested	readme
 01004D5023B32000	Switch 1	Atelier Ryza 2: Lost Legends & the Secret Fairy DX	1.1.0	untested	readme
 01005E9023A14000	Switch 1	Atelier Ryza 2: Lost Legends & the Secret Fairy DX (Asia)	1.1.0	profile	
@@ -94,6 +97,7 @@ id	console	name	versions	status	why
 01002620102C6000	Switch 1	BioShock 2 Remastered	1.0.2	untested	readme
 0100D560102C8000	Switch 1	BioShock Infinite: The Complete Edition	1.0.1	profile	
 0100AD10102B2000	Switch 1	BioShock Remastered	1.0.2	untested	readme
+010053B0117F8000	Switch 1	Biped	1.1.0	untested	readme
 010067E01198A000	Switch 1	Biped	2.0.0	untested	readme
 01004240237F6000	Switch 1	Biped 2	2.0.1	untested	readme
 010039501405E000	Switch 1	Blanc	1.1.2	untested	readme
@@ -225,6 +229,7 @@ id	console	name	versions	status	why
 01005D001AE48000	Switch 1	Double Dragon Gaiden: Rise of the Dragons	1.0.15	untested	readme
 01006AE02236C000	Switch 1	Double Dragon Revive	1.0.0 v65536	profile	
 010093D00C726000	Switch 1	Downwell	1.0.2	untested	readme
+010062200D392000	Switch 1	Dr Kawashima's Brain Training for Nintendo Switch (Korea)	1.0.0	untested	readme
 0100A250097F0000	Switch 1	DRAGON BALL FighterZ	1.0.0 1.33	profile	
 010078D000F88000	Switch 1	DRAGON BALL XENOVERSE 2 FOR NINTENDO SWITCH	1.26.01	untested	readme
 010051C0134F8000	Switch 1	DRAGON BALL Z: KAKAROT + A NEW POWER AWAKENS SET	1.70	profile	
@@ -271,6 +276,7 @@ id	console	name	versions	status	why
 01008D900B984000	Switch 1	FEZ	1.0.2	untested	readme
 0100F7B002340000	Switch 1	FIFA 18	1.0.0	untested	readme
 01000A001171A000	Switch 1	FIFA 21 Legacy Edition	1.0.7	untested	readme
+0100216014472000	Switch 1	FIFA 22 Legacy Edition	1.0.5	untested	readme
 01001C8016B4E000	Switch 1	FIFA 23 Legacy Edition	1.0.3 1.0.0	tested	team
 01000EA014150000	Switch 1	FINAL FANTASY (Pixel Remaster)	1.2.0	profile	
 0100CE4010AAC000	Switch 1	FINAL FANTASY CRYSTAL CHRONICLES Remastered Edition	1.0.3	untested	readme
@@ -327,11 +333,13 @@ id	console	name	versions	status	why
 0100535012974000	Switch 1	Hades	1.0.38233	profile	
 0100A00019DE0000	Switch 1	Hades II	0.0.126424 1.0.141667	profile	
 01003620068EA000	Switch 1	Hand of Fate 2	1.0.5	untested	readme
+0100839022642000	Switch 1	Harvest Moon: Echoes of Teradea	1.2.0	untested	readme
 0100521017B2A000	Switch 1	HARVESTELLA	1.0.2	untested	readme
 0100B4101459A000	Switch 1	Hatsune Miku Logic Paint S	1.2.3	untested	readme
 0100BB801B79C000	Switch 1	Hauntii	1.0.1	untested	readme
 0100E2600DBAA000	Switch 1	Haven	v0	untested	readme
 010044500CF8E000	Switch 1	Hellblade: Senua's Sacrifice	1.1.0	experimental	bring-up
+01001340271EC000	Switch 1	Hello Kitty Party Land	1.0.2	untested	readme
 0100C1101EE5A000	Switch 1	High On Life	1.0.5	untested	readme
 010037C022390000	Switch 1	Hitman: Absolution	v131072	untested	readme
 0100F7E00C70E000	Switch 1	Hogwarts Legacy	1.0.5	profile	
@@ -343,6 +351,7 @@ id	console	name	versions	status	why
 0100D0E00E51E001	Switch 1	Hotline Miami	2.03	profile	
 0100D0E00E51E002	Switch 1	Hotline Miami 2: Wrong Number	2.03	profile	
 01003B200B372000	Switch 1	Hyper Light Drifter - Special Edition	1.3.1	untested	readme
+01005A901EE3E000	Switch 1	Hyperdimension Neptunia Unlimited	1.03	untested	readme
 01002B00111A2000	Switch 1	Hyrule Warriors: Age of Calamity	1.3.0 1.4.1	profile	
 0100AE00096EA000	Switch 1	Hyrule Warriors: Definitive Edition	1.0.1	tested	history
 0100E09009600000	Switch 1	ibb & obb	1.0.0	untested	readme
@@ -474,12 +483,16 @@ id	console	name	versions	status	why
 01006560184E6000	Switch 1	Mortal Kombat 1	1.0.0 1.29.0	tested	team
 0100F2200C984000	Switch 1	Mortal Kombat 11	1.0.26	untested	readme
 01005E902232A000	Switch 1	Mortal Kombat: Legacy Kollection	1.0.2	untested	readme
+01004B800D0E8000	Switch 1	MotoGP 19	1.0.0	untested	readme
+01001FA00FBBC000	Switch 1	MotoGP 20	1.0.0	untested	readme
+010040401D564000	Switch 1	MotoGP 24	1.0.5	untested	readme
 01006C7021024000	Switch 1	MotoGP 25	1.0.4	profile	
 0100361007268000	Switch 1	MotoGP™18	1.0.0 1.0.2	untested	readme
 0100C4C00E73E000	Switch 1	Moving Out	1.0.6	untested	readme
 010065D018172000	Switch 1	Moving Out 2	1.3.315	untested	readme
 01008E200C5C2000	Switch 1	Muse Dash	6.9.1	untested	readme
 010039000B68E000	Switch 1	MY HERO ONE'S JUSTICE	1.0.3	untested	readme
+01007E700DBF6000	Switch 1	MY HERO ONE'S JUSTICE 2	1.1.5	untested	readme
 01005EB0269DE000	Switch 1	My Little Puppy	v0	untested	readme
 010019801C616000	Switch 1	My Nonogram Waifu: Forbidden Love	1.0	untested	readme
 0100B63016916000	Switch 1	My Time at Sandrock	1.4.2.0	profile	
@@ -683,6 +696,7 @@ id	console	name	versions	status	why
 010063B012DC6000	Switch 1	SHIN MEGAMI TENSEI V	1.0.2	untested	readme
 010069C01AB82000	Switch 1	SHIN MEGAMI TENSEI V: Vengeance	1.0.3	profile	
 0100FD401AB0E000	Switch 1	SHIN MEGAMI TENSEI V: Vengeance (Asian release)	1.0.3	untested	readme
+01009D600CA88000	Switch 1	Shin Sangoku Musou 7 with Moushouden DX	1.0.0	untested	readme
 010046701B488000	Switch 1	SHINOBI: Art of Vengeance	1.21	untested	readme
 0100B62017E68000	Switch 1	Shovel Knight Dig	2.0.3	untested	readme
 010057D0021E8000	Switch 1	Shovel Knight: Treasure Trove	4.2	untested	readme
@@ -713,6 +727,8 @@ id	console	name	versions	status	why
 010043600B6A6000	Switch 1	South Park™: The Stick Of Truth™	1.0.0	untested	readme
 010042B015582000	Switch 1	Spelunker HD Deluxe	1.0.0	untested	readme
 0100BD400DC52000	Switch 1	Spiritfarer	1.14	profile	
+01003BC0000A0000	Switch 1	Splatoon 2	5.5.2	untested	readme
+0100F8F0000A2000	Switch 1	Splatoon 2 (Europe)	5.5.2	untested	readme
 0100C2500FC20000	Switch 1	Splatoon 3	12.0.1	untested	readme
 01009FB0172F4000	Switch 1	SpongeBob SquarePants: The Cosmic Shake	1.0.7	untested	readme
 0100A0902789A000	Switch 1	SpongeBob SquarePants: Titans of the Tide	1.4.0	profile	
@@ -823,6 +839,7 @@ id	console	name	versions	status	why
 01000CE002072000	Switch 1	The LEGO® NINJAGO® Movie Video Game	1.0.0	untested	readme
 0100DC300AC78000	Switch 1	The Messenger	2.0.3	untested	readme
 010068201A48C000	Switch 1	The Mortuary Assistant	1.0.8	untested	readme
+0100626011656000	Switch 1	The Outer Worlds	1.0.5	untested	readme
 01008AF01AD22000	Switch 1	The Patrick Star Game	1.0.1	untested	readme
 01006BD018B54000	Switch 1	The Plucky Squire	1.0.8	untested	readme
 0100BBD00D9D6000	Switch 1	The Pyraplex	2.22	untested	readme

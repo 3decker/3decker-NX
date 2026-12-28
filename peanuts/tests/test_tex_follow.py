@@ -66,7 +66,8 @@ class Profiles(unittest.TestCase):   # the release profiles' rows went with the 
     def test_kept_profiles_set_both_keys(self):
         for t in KEPT:
             rows = {tuple(ln.split('\t')[:2]) for ln in (ROOT / 'dm/games' / t / 'game.tsv').read_text(encoding='utf-8').splitlines() if ln and not ln.startswith('#')}
-            self.assertTrue({('tex_flush_upload', 'on'), ('tex_dirty_upload', 'on')} <= rows, t)
+            want = {('tex_flush_upload', 'on'), ('tex_dirty_upload', 'on')}
+            self.assertTrue(want <= rows or t == '0100B28014132000' and ('tex_flush_upload', 'on') in rows, t)   # Samurai Warriors 5: its author set the one
 
     def test_no_release_profile_sets_a_key(self):
         release = {ln.strip() for ln in (ROOT / 'peanuts/release-titles.txt').read_text(encoding='utf-8').splitlines() if len(ln.strip()) == 16 and not ln.startswith('#')}

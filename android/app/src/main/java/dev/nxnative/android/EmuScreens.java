@@ -20,7 +20,7 @@ import dev.peanuts.Screens;
  * own processes only. Their classes are looked up by name, as in EmuMenus: a missing one only means the emulator does as it did.
  * <p>
  * 3DS: Azahar shows its touch screen there by itself. It picks the display by its name, which two built-in screens may share, so it is told which one, and is asked again
- * while Android refuses its window (N3dsSecond); the main screen's layout follows N3dsLayout. Wii U: WiiUPad.
+ * while Android refuses its window (N3dsSecond); the main screen's layout follows N3dsLayout. Wii U: WiiUPad. GameCube and Wii: GcPanel.
  */
 final class EmuScreens {
     private EmuScreens() {}
@@ -31,6 +31,7 @@ final class EmuScreens {
 
     static void install(Application app) {
         String p = Application.getProcessName();
+        if (p != null && p.endsWith(":gc")) { GcPanel.install(app); return; }
         if (p == null || !(p.endsWith(":n3ds") || p.endsWith(":wiiu_emu"))) return;
         java.util.WeakHashMap<Activity, WiiUPad> pads = new java.util.WeakHashMap<>();
         java.util.WeakHashMap<Activity, N3dsTouch> touches = new java.util.WeakHashMap<>();
