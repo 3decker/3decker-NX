@@ -1,0 +1,9 @@
+games	0100ECD018EBE000 01005FF002E2A000 01009B90006DC000
+area	juego
+kind	nuevo
+status	arreglado
+tier	todas
+es	Ya se pueden guardar estados en este juego (se activan en sus ajustes; siguen siendo experimentales). Probado en nuestro teléfono desde la pantalla de título: guardar, cargar, y cargar tras cerrar el juego. Sigue guardando también dentro del juego.
+pt	Já dá para salvar estados neste jogo (ative nos ajustes dele; ainda são experimentais). Testado no nosso celular a partir da tela de título: salvar, carregar, e carregar depois de fechar o jogo. Continue salvando também dentro do jogo.
+en	Save states now work in this game (turn them on in its settings; they are still experimental). Tested on our phone from the title screen: save, load, and load after closing the game. Keep saving inside the game too.
+source	states-192, run on the Fold 2026-12-27
