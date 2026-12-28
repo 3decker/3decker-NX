@@ -21,7 +21,11 @@ Sources:
 
 A profile is refused, with nothing written, when its game.tsv has a key no code here reads, its shader_map.tsv names a kind of source no reader here writes
 (peanuts/tests/test_profile_sources.py has both checks), or its folder has a file this tool does not know (a patches.py, a reader): those need a person. A patches.tsv (rows the packer checks against the
-build and its bytes) comes along: read it first. A patches.py is code: write its cuts as the profile's patches.tsv here first, by hand, and the tool then leaves the patches.py out."""
+build and its bytes) comes along: read it first. A patches.py is code: write its cuts as the profile's patches.tsv here first, by hand, and the tool then leaves the patches.py out.
+Code that rows cannot say stays a patches.py: put the read copy here first, and it is kept.
+
+imported_changes.tsv has what a person decided after reading a profile, one row each: `left <key or file name>` is not brought, `added <row>` goes at the end of game.tsv
+(` | ` stands for a tab). The reason goes in game.tsv beside it and in the README's note."""
 import csv
 import gzip
 import os
@@ -32,6 +36,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 LIST = Path(__file__).with_name('imported.tsv')
+CHANGES = Path(__file__).with_name('imported_changes.tsv')
 sys.path[:0] = [str(REPO / 'peanuts/tests'), str(REPO / 'dm/tools')]
 SIDES = {'1': ('Switch 1', 'dm'), '2': ('Switch 2', 's2/dm')}
 SOURCES = {'kits': ('davdxpx/peanuts-kits', 'GPL-3.0-only', 'kits', 'dev'), 'nxnative': ('seedds/nxnative', 'MIT', 'dm/games', 'main'),
@@ -64,6 +69,12 @@ def empty(text): return not [l for l in text.splitlines() if l and l[0] != '#' a
 def rows():
     with open(LIST, encoding='utf-8', newline='') as f:
         return {r['id']: r for r in csv.DictReader((l for l in f if not l.startswith('#')), delimiter='\t', quoting=csv.QUOTE_NONE)}
+
+
+def changes(i, what=None):   # [(what, key, file or row, why)] of one game
+    with open(CHANGES, encoding='utf-8', newline='') as f:
+        got = [(c['what'], c['row'].replace(' | ', '\t'), c['why']) for c in csv.DictReader((l for l in f if not l.startswith('#')), delimiter='\t', quoting=csv.QUOTE_NONE) if c['id'] == i]
+    return [c for c in got if what in (None, c[0])]
 
 
 def folder(r): return REPO / SIDES[r['switch']][1] / 'games' / r['id']
@@ -110,9 +121,11 @@ def game_tsv(r, text, commit):
     head = [f"# 3DECKER-NX: profile of {repo} {commit} ({r['authors']}, {licence}). Not run in this app yet."]
     if kind(r) == 'nxnative': head[0] += " No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables)."
     alias = (unity or 'Next Level Games' in r['engine']) and kind(r) == 'nxnative' and int(value(text, 'sys_resource') or '0', 16) and value(text, 'mem_alias') == '0x118000000' and value(text, 'mem_reserve') == '0x140000000'
-    out = []
+    out, left = [], {row: why for _, row, why in changes(r['id'], 'left')}
     for l in lines:
         c = l.split('\t')
+        if c[0] in ('build', 'package', 'shader_versions'): c = [x.strip() for x in c]; l = '\t'.join(c)
+        if c[0] in left: l = f"# 3DECKER-NX: {c[0]} left out: {left[c[0]]}"; c = ['']
         if c[0] == 'guest_vulkan': l = '\t'.join(c[:2])   # the kit names the engine after the main build; pack_android.py takes the build alone
         if c[0] == 'zip_store': l = '\t'.join([c[0], ':'.join(x for x in c[1].split(':') if x != '.metallib')])   # the Mac's shader library
         rule = "Unity's frame limit (unity_fps.py)" if unity else "the Katana Engine's own frame rate setting" if 'Katana' in r['engine'] else None   # what fps_target would need
@@ -122,6 +135,7 @@ def game_tsv(r, text, commit):
         if alias and c[0] == 'mem_reserve': out.append("# 3DECKER-NX: 1 GiB more than nxnative's: this app's SDK rules leave regions of 1 GB and more aligned to 1 GB, which cost Neon White its last one"); l = 'mem_reserve\t0x180000000'
         if alias and c[0] == 'mem_alias': l = 'mem_alias\t0x158000000'
         out.append(l)
+    for _, row, why in changes(r['id'], 'added'): out += ['', f'# 3DECKER-NX: {why}', row]
     at = next((i for i, l in enumerate(out) if not l.startswith('#')), 0)
     return '\n'.join(out[:at] + head + out[at:]) + '\n'
 
@@ -143,6 +157,7 @@ def note(r, text, commit):
     if kind(r) == 'nxnative': out.append("> - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.")
     if '# 3DECKER-NX: fps_target left out' in text: out.append("> - `fps_target` is left out: nxnative's rule for it is not in this app, so the game keeps its own frame rate.")
     if '# 3DECKER-NX: 1 GiB more' in text: out.append('> - The alias region is 5.375 GiB here instead of 4.375 (`game.tsv` says why). It is address space, not memory.')
+    for what, row, why in changes(r['id']): out.append(f"> - `{row.split(chr(9))[0]}` left out: {why}." if what == 'left' else f"> - Added here (`{' '.join(row.split(chr(9))[:2])}`): {why}.")
     if r['en']: out.append(f"> - {r['en']}")
     return '\n'.join(out)
 
@@ -193,11 +208,13 @@ def files(clone, rev, r):
     if kind(r) in ('peanuts', 'peanuts-dm', 'polar', 'switchu'): paths = [root]
     else: paths = [f'{root}/profile', f'{root}/shaders'] if kind(r) == 'kits' else [f'{root}/game.tsv']
     commit = git(clone, 'log', '-1', '--format=%h', '--abbrev=8', rev, '--', *paths).decode().strip()
-    new, unknown = {}, []
+    new, unknown, left = {}, [], {row for _, row, _ in changes(r['id'], 'left')}
     for name, data in have.items():
         base = name.rsplit('/', 1)[-1]
         if base.endswith('.gz'): base, data = base[:-3], gzip.decompress(data)
-        if base in ('game.tsv', 'README.md') or base in TABLES: new[base] = lf(data).decode('utf-8')
+        if base in left: print(f"{r['id']}: {base} left out")
+        elif base in ('game.tsv', 'README.md') or base in TABLES: new[base] = lf(data).decode('utf-8')
+        elif base == 'patches.py' and (folder(r) / 'patches.py').is_file(): print(f"{r['id']}: patches.py: the one here, already read, stays")
         elif base == 'patches.py' and (folder(r) / 'patches.tsv').is_file(): print(f"{r['id']}: patches.py left out, patches.tsv here stands for it")
         elif base == 'android.tsv' and kind(r) == 'nx2android' and not NEEDS.search(lf(data).decode('utf-8')): pass   # that app's launcher card; one that sets switches is refused
         elif base not in LEFT: unknown.append(name)
