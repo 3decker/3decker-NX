@@ -532,6 +532,7 @@ The game's cover and the 3decker-NX logo instead of log lines, until the game sh
 The menus' soft open sound when a pop-up comes, while Sounds is on.	Le son doux des menus à l'arrivée d'une notification, quand Sons est activé.
 The phone's clock	L'horloge du téléphone
 The size the game's picture is drawn at. Above 1x is sharper and heavier, below 1x is lighter. From the next start.	La taille à laquelle l'image du jeu est dessinée. Au-dessus de 1x, plus nette et plus lourde ; en dessous de 1x, plus légère. Au prochain démarrage.
+The size the game's picture is drawn at. Above 1x is sharper and heavier, below 1x is lighter. From the next start. A few games stay at their own size: their settings say so.	La taille à laquelle l'image du jeu est dessinée. Au-dessus de 1x, elle est plus nette et plus lourde ; en dessous, plus légère. Dès le prochain lancement. Quelques jeux gardent leur propre taille : leurs paramètres l'indiquent.
 Top center	En haut au centre
 Up to 8, each with saves of their own	Jusqu'à 8, chacun avec ses propres sauvegardes
 Who's playing?	Qui joue ?
@@ -6345,7 +6346,6 @@ Not built	Non préparé
 Turnip (KIMCHI, latest)	Turnip (KIMCHI, le plus récent)
 A Snapdragon G-series handheld GPU: Turnip builds made for it run more games than its own driver.	Un GPU de console portable Snapdragon série G : les versions de Turnip faites pour lui font tourner plus de jeux que son propre pilote.
 If games misbehave: the system driver.	Si des jeux se comportent mal : le pilote du système.
-Worth trying if a game fails: Turnip v27.0.0-R4-patched or Turnip Gen8 V41 patched, both by StevenMXZ. This app has not tested them yet.	À essayer si un jeu échoue : Turnip v27.0.0-R4-patched ou Turnip Gen8 V41 patched, tous deux de StevenMXZ. Cette app ne les a pas encore testés.
 Current Turnip versions support the Adreno 735, but some builds work much better than others. In the few reports we have, KIMCHI v26.0.0 R8 gave the best results.	Les versions actuelles de Turnip prennent en charge l'Adreno 735, mais certaines fonctionnent bien mieux que d'autres. Dans les quelques signalements dont nous disposons, KIMCHI v26.0.0 R8 a donné les meilleurs résultats.
 Second choice, per game: Turnip Gen8 (StevenMXZ) or Mr. Purple T31.	Second choix, jeu par jeu : Turnip Gen8 (StevenMXZ) ou Mr. Purple T31.
 Turnip GMEM build	Version GMEM de Turnip
@@ -6363,8 +6363,6 @@ The Legacy APK brings Turnip 27.0 and lighter memory settings.	L'APK Legacy appo
 Mali and Immortalis GPUs: start with the phone's own driver, and keep the phone's system updates current. Switch 2 games need an Adreno GPU.	GPU Mali et Immortalis : commencez avec le pilote propre au téléphone, et gardez le système du téléphone à jour. Les jeux Switch 2 nécessitent un GPU Adreno.
 If a game does not start or looks wrong: a PanVK driver (faux123's, in the downloads). Players sent reports of games that work with one on Mali-G68, G710, G720 and G925; other games still fail. If it goes worse, go back to the system driver.	Si un jeu ne démarre pas ou s'affiche mal : un pilote PanVK (ceux de faux123, dans les téléchargements). Des joueurs ont signalé des jeux qui fonctionnent avec un tel pilote sur Mali-G68, G710, G720 et G925 ; d'autres jeux échouent encore. Si c'est pire, revenez au pilote du système.
 No player has told us yet that a custom driver helps this GPU. You can try a PanVK driver, and go back to the system driver if it goes worse.	Aucun joueur ne nous a encore dit qu'un pilote personnalisé aide ce GPU. Vous pouvez essayer un pilote PanVK, et revenir au pilote du système si c'est pire.
-Samsung Xclipse has only experimental community drivers (radv-xclipse); the phone's own driver is the safe choice.	Samsung Xclipse n'a que des pilotes communautaires expérimentaux (radv-xclipse) ; le pilote du téléphone est le choix sûr.
-This app has no APK made for Xclipse yet.	Cette app n'a pas encore d'APK fait pour Xclipse.
 High confidence	Confiance élevée
 Medium confidence	Confiance moyenne
 Low confidence	Confiance faible
@@ -6592,3 +6590,9 @@ Start-up fix	Correctif de démarrage
 The game can close or stay on its loading screen at the start without this. Untested. Restart the game to apply.	Sans cela, le jeu peut se fermer ou rester sur son écran de chargement au démarrage. Non testé. Redémarrez le jeu pour l'appliquer.
 Music fix	Correctif de la musique
 For music that plays only in part, with gaps. Untested. Restart the game to apply.	Pour une musique qui ne se joue qu'en partie, avec des trous. Non testé. Redémarrez le jeu pour l'appliquer.
+In our players' reports from Adreno {} phones, this driver did better than the phone's own. There are still few reports: if your driver runs your games well, keep it.	Dans les rapports de nos joueurs sur Adreno {}, ce pilote a donné de meilleurs résultats que celui du téléphone. Il y a encore peu de rapports : si vos jeux tournent bien avec le vôtre, gardez-le.
+Samsung Xclipse: start with the phone's own driver. In our players' reports more games worked with RADV, a community driver, but it can also freeze the game, and this app has not tested it.	Samsung Xclipse : commencez par le pilote du téléphone. Dans les rapports de nos joueurs, plus de jeux ont fonctionné avec RADV, un pilote de la communauté, mais il peut aussi figer le jeu, et cette app ne l'a pas testé.
+To test, if a game fails: RADV for Samsung Xclipse, by JimVulkan. If it goes worse, go back to the system driver.	À tester si un jeu échoue : RADV pour Samsung Xclipse, de JimVulkan. Si c'est pire, revenez au pilote du système.
+RADV for Samsung Xclipse needs Android 14 or newer.	RADV pour Samsung Xclipse nécessite Android 14 ou plus récent.
+RADV, the open Mesa driver for AMD GPUs, for Samsung Xclipse with Android 14 or newer. To test: this app has not tried it.	RADV, le pilote libre de Mesa pour les GPU AMD, pour Samsung Xclipse avec Android 14 ou plus récent. À tester : cette app ne l'a pas essayé.
+RADV for Samsung Xclipse (to test)	RADV pour Samsung Xclipse (à tester)
