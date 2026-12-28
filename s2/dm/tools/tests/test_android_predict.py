@@ -705,7 +705,8 @@ static const dmsh_vk_entry E[6] = {{5, 1}, {0, 2}, {5, 3}, {5, 4}, {4, 5}, {5, 6
 static struct { const dmsh_vk_header *h; const dmsh_vk_entry *ent; } g_lib = {&H, E};
 static int g_lib_empty, accepted_now = 1, checkpoint_ok = 1, fail_key, stop_key, built;
 static int lib_ready(void) { return 1; }
-static uint64_t vka_compute_cache_id(int *a) { *a = accepted_now; return 0x1234567890abcdefull; }
+static uint64_t this_id = 0x1234567890abcdefull;
+static uint64_t vka_compute_cache_id(int *a) { *a = accepted_now; return this_id; }
 static int stop_save;
 static int vka_pso_checkpoint(void) {
     if (stop_save) prep_end("the player skipped the rest");
@@ -737,7 +738,7 @@ static int vka_prepare_compute_pipeline(vka_shader *cs, const vka_layout *lay) {
     return cs->key == (uint64_t)fail_key ? -1 : 1;
 }
 """
-        fixture += section(shc, 'static int compute_cursor_save(', '\n__attribute__')
+        fixture += section(shc, 'static void compute_cursor_aside(', '\n__attribute__')
         fixture += section(shc, "// For the boot hold's compute pass", '\n// ---------- Programs')
         fixture += section(pso, '// After the first submission decided', '\nstatic void *pw_main(')
         fixture += r"""
@@ -774,6 +775,15 @@ int main(int argc, char **argv) {
         accepted_now = 0; assert(vka_compute_pass_list(&k, &resume, &skipped) == 4); free(k); accepted_now = 1;   // a cache not read as saved (a driver change): again
         record("1 1234567890abcdef 3 4 1\n");  assert(vka_compute_pass_list(&k, &resume, &skipped) == 1 && resume == 3 && skipped == 1 && k[0] == 6); free(k);   // the import stopped part way
         record("1 0000000000000001 4 4 1\n");  assert(vka_compute_pass_list(&k, &resume, &skipped) == 4); free(k);   // another driver or library
+        // Two drivers in turn under one record: the other's is set aside when this one's is written, and read back when that driver returns
+        unlink(rec); this_id = 0xaaaaull; assert(vka_compute_pass_done(4, 4, 1));
+        this_id = 0xbbbbull; assert(vka_compute_pass_list(&k, &resume, &skipped) == 4); free(k); assert(vka_compute_pass_done(4, 4, 0) && has("1 000000000000bbbb 4 4 0\n"));
+        this_id = 0xaaaaull; assert(!vka_compute_pass_list(&k, &resume, &skipped) && resume == 4 && skipped == 1);
+        accepted_now = 0; assert(vka_compute_pass_list(&k, &resume, &skipped) == 4); free(k); accepted_now = 1;   // its cache is gone: all again, whatever the record says
+        assert(vka_compute_pass_done(2, 4, 0) && vka_compute_pass_list(&k, &resume, &skipped) == 2 && resume == 2); free(k);   // the newest record of a driver counts, not the one set aside
+        this_id = 0xbbbbull; assert(!vka_compute_pass_list(&k, &resume, &skipped)); assert(vka_compute_pass_done(4, 4, 0));
+        this_id = 0xaaaaull; assert(vka_compute_pass_list(&k, &resume, &skipped) == 2 && resume == 2); free(k);
+        this_id = 0x1234567890abcdefull;
         record("1 1234567890abcdef 5 5 1\n");  assert(vka_compute_pass_list(&k, &resume, &skipped) == 4); free(k);   // another entry count
         return 0;
     }

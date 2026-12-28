@@ -1438,8 +1438,25 @@ static int import_rolling(int slots, unsigned *i, unsigned *ordinal, int (*limit
 
 // Publish the cursor only after the corresponding driver cache is durable. The play
 // lease may end this process between any two shaders, including during a checkpoint.
+// The record is named by the launcher's driver choice, but the driver can come from elsewhere (a DM_VK_DRIVER line): two drivers then took turns in one file, and each change
+// made the boot hold compile the library's compute pipelines again, 80 s on every core, although that driver's own cache held them (Mario Kart World on a Fold6, 2026-12-28:
+// after 7 of 7 returns to a driver, after neither of 2 runs of the same one in a row). So a record of another identity is set aside as <record>.<its id> before it is replaced, and read back from
+// there when that driver returns. The launcher reads the main one, as before
+static void compute_cursor_aside(char *out, size_t n, const char *path, uint64_t id) { snprintf(out, n, "%s.%016llx", path, (unsigned long long)id); }
+static int compute_cursor_parse(const char *path, unsigned long long *id, unsigned v[3]) {
+    FILE *mark = path ? fopen(path, "r") : NULL;
+    if (!mark) return 0;
+    int ok = fscanf(mark, "1 %llx %u %u %u", id, &v[0], &v[1], &v[2]) == 4;
+    fclose(mark);
+    return ok;
+}
 static int compute_cursor_save(const char *path, uint64_t id, unsigned done, unsigned total, unsigned skipped) {
-    char record[120];
+    char record[120], aside[1200]; unsigned long long was; unsigned v[3];
+    if (compute_cursor_parse(path, &was, v) && was != id) {
+        compute_cursor_aside(aside, sizeof aside, path, was);
+        int k = snprintf(record, sizeof record, "1 %016llx %u %u %u\n", was, v[0], v[1], v[2]);
+        if (!vka_cache_replace(aside, record, (size_t)k)) remove(aside);   // (no older record left in its place)
+    }
     int n = snprintf(record, sizeof record, "1 %016llx %u %u %u\n", (unsigned long long)id, done, total, skipped);
     return vka_cache_replace(path, record, (size_t)n) != 0;
 }
@@ -1447,15 +1464,15 @@ static int compute_cursor_save(const char *path, uint64_t id, unsigned done, uns
 // Both the offline importer and the hold count compute entries in library order.
 static unsigned compute_cursor_read(const char *path, uint64_t identity, unsigned total, unsigned *skipped) {
     *skipped = 0;
-    FILE *mark = path ? fopen(path, "r") : NULL;
-    if (!mark) return 0;
-    unsigned long long id; unsigned done, count, unused;
-    int valid = fscanf(mark, "1 %llx %u %u %u", &id, &done, &count, &unused) == 4 &&
-                id == identity && count == total && done <= total && unused <= done;
-    fclose(mark);
-    if (!valid) return 0;
-    *skipped = unused;
-    return done;
+    if (!path) return 0;
+    unsigned long long id; unsigned v[3]; char aside[1200];   // v: done, count, skipped
+    if (!compute_cursor_parse(path, &id, v) || id != identity) {
+        compute_cursor_aside(aside, sizeof aside, path, identity);
+        if (!compute_cursor_parse(aside, &id, v)) return 0;
+    }
+    if (id != identity || v[1] != total || v[0] > total || v[2] > v[0]) return 0;
+    *skipped = v[2];
+    return v[0];
 }
 
 __attribute__((visibility("default"))) int nxhost_vk_prepare_compute(int (*limit)(void *), void *arg) {
