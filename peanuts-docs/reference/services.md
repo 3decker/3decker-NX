@@ -1188,6 +1188,13 @@ Most service calls can be found before they crash, before the first boot or the 
 - **Fix:** hooked: `time::ToPosixTime` (host `mktime`), and `time::ToPosixTime` with an explicit rule (the host's zone, as for `ToCalendarTime`); `time::LoadTimeZoneRule` and the `ToCalendarTime` overload with a rule (the host's zone is used); `time::StandardNetworkSystemClock::IsAccuracySufficient` (offline: no). `time::GetDayOfWeek` is a pure computation and needs nothing.
 - **Found on:** [13 Sentinels: Aegis Rim](../../dm/games/01003FC01670C000/README.md) (SDK 11, `ToPosixTime`); [Monster Hunter Rise](../../dm/games/0100B04011742000/README.md) (SDK 11, the rest); [Octopath Traveler 0](../../dm/games/01005270232F2000/README.md) (`GetDayOfWeek`); [Pokémon Legends: Z-A](../../dm/games/0100F43008C44000/README.md) (19.3.11, `ToPosixTime` with an explicit rule, found in the imports before it was met).
 
+### A time zone rule loaded by the name GMT converts in UTC
+
+- **Symptom:** a clock, a date or a daily event in the game is off by the phone's distance from UTC (Pokémon: Let's Go, Pokémon Violet).
+- **Cause:** `nn::time::LoadTimeZoneRule` ignored the name it was given, so a rule for GMT converted with the phone's zone.
+- **Fix:** the host writes which zone the name means, UTC or the phone's, into the game's rule buffer, and both conversions follow it (`hle_time.c`, both hosts; Peanuts Native #3886). The name the host gave the game as the device's own stays the phone's zone, which matters in London, where that name is GMT. Another zone's name is the phone's zone, as before, with a red line.
+- **Check (open):** `test_time_zone_rule.py`; not run on a phone here. A game may see its clock move once by that distance on the first start.
+
 ### Steady clock, clock snapshots and user clocks
 
 - **Symptom:** SDK calls that reach the time service, each aborting in `sm::Initialize` (or found in the imports before they were met).
