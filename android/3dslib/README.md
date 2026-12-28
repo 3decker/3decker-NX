@@ -55,15 +55,38 @@ The app's `build.gradle` adds it, with the libraries Azahar's own build has, whe
   custom drivers go to `files/gpu_driver_3ds/`.
 - `drawable/scrollbar_thumb.xml` lost a stray second XML declaration (a library build rejects it).
 
+## Speed
+
+The patch carries most of the **azahar-nano** speed series by TheGammaSqueeze (GammaOS, GPL-2.0-or-later), as rebased onto Azahar 2127 for dArkOS and published with ROCKNIX's `azahar-lr`
+package (their own patches GPL-2.0-or-later too), and the shader JIT fix of Azahar pull request 2797 (calls out of the JIT use absolute addresses). The series reads its switches from
+Android properties; here `src/common/gammaos_tweak.cpp` answers those reads from the player's settings, taken once at each game start, so two games in one process can differ.
+
+Settings, Speed (also in a game's own settings):
+
+| Setting | Key | Default | What it turns on |
+|---|---|---|---|
+| Faster drawing | `speed_tweaks` | on | clears inside render passes, depth from the vertex stage, the hardware scissor, reuse of bindings and vertex data, linked pipelines, compressible targets, one frame of overlap with the drawing thread; what is never shown, when the right eye is off |
+| Do not wait for new effects | `speed_skip_draws` | off | a draw whose pipeline is not built yet runs its vertices on the CPU or is left out; up to 6 incomplete frames are held back |
+| Extra processor speed | `speed_tweaks_extra` | off | what the series turns on by itself only on its Mali handhelds: JIT block layout, sound, idle cores, dynamic state on Arm's driver; plus JIT warm-up (files in the user folder's `jit/`) and keeping the renderer when a state loads |
+| Fast memory | `speed_fast_memory` | off | the CPU JIT's direct memory view (not on 16 KB page kernels) |
+| Graphics on their own thread | `speed_gpu_thread` | off | the asynchronous GPU worker, mode 3 |
+
+Not switchable, small and meant to give the same result: thread lists, page table lookups, Y2R, exclusive stores, the reads of pages the GPU holds, bounds checks of vertex and sound
+buffers, no null descriptors on Arm's driver.
+
+Changed from the series: states are written at once and straight to their file (a rename does not replace a file in an Android document tree) and their format is Azahar's, so states of
+earlier versions load; GammaOS's baked shaders are not used; "Simulate 3DS GPU timings" stays off by default. Left out: patch 0009 (encrypted games, ours differs), and what only serves
+Linux or libretro (0101, 0103, 0105, 0107, 0111, 0112, 0114, 0118 to 0121). Azahar's own shader cache of each game is made again once after this change.
+`dm/tools/tests/test_android_3ds_speed.py` checks the switches.
+
 ## GPU drivers
 
 The app's one driver store (`files/gpu_drivers/`, `ConsoleDrivers`) serves Azahar too. Azahar loads from `files/gpu_driver_3ds/` (the meta.json there
 names the library), so a driver picked for 3DS in the app's GPU driver page is hard-linked there (a copy when a link cannot be made) at the `:n3ds`
 process's start. A driver installed in Azahar's own screen keeps working and stays until the player picks again in the app.
 
-**At the next rebuild of the AAR:** hide liblinkernsbypass's libdl-named symbols, as `dm/third_party/libadrenotools/lib/linkernsbypass/android_linker_ns.h` does (`LINKERNSBYPASS_HIDDEN`,
-commit 0565cfed0). The AAR's `libhook_impl_3ds.so` still exports `android_get_exported_namespace` as data (read with `llvm-nm -D`), which on Android 11 made every custom driver
-crash in the Switch engine (GitHub #1). Not seen here yet; until then the app does not offer to share a driver with this console below Android 13.
+liblinkernsbypass's libdl-named symbols are hidden in `libhook_impl_3ds.so`, as in `dm/third_party/libadrenotools` (`LINKERNSBYPASS_HIDDEN`, commit 0565cfed0): exported, they made
+every custom driver crash in the Switch engine on Android 11 (GitHub #1). Not tried with this console there yet, so the app still does not offer to share a driver with it below Android 13.
 
 ## Report this game in the in-game menu
 
