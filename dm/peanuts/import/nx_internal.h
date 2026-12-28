@@ -30,7 +30,7 @@ int nx_hex(const char *s, uint8_t *out, size_t n);       // exactly 2n hex digit
 int nx_hex_prefix(const char *s, uint8_t out[16]);       // the 32 hex digits a name starts with (an NCA id) → bytes; 0 ok
 
 // ---- containers
-typedef struct NxEntry { char name[0x100]; uint64_t off, size; } NxEntry;   // off: in the file
+typedef struct NxEntry { char name[0x100]; uint64_t off, size, pad; } NxEntry;   // off: in the file; pad (3DECKER-NX): padding the table counts after its size bytes and the file does not hold (nx_nca.c unpadded)
 typedef struct NxContainer { int fd; char path[1024]; int kind; /* 0 nsp 1 xci 2 bare nca */ NxEntry *e; int n; NxTitleKey *tik; int ntik; int personal; /* tickets passed over: personalized (their title key is wrapped for one console) */ } NxContainer;
 int nx_container_open(NxContainer *c, const char *path);
 // The same for a reader that stays open while a game runs (dm/peanuts/peanuts_nsp.c): no sequential read-ahead hint (its reads are random), and with fd >= 0 the

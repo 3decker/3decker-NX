@@ -1766,12 +1766,20 @@ static int cmd_cb_fault(void *addr, int is_write, void *uc_) {   // signal handl
     PLAT_UC_PC(uc) = lr; t_cmd_cb_null = 1; return 1;
 }
 static void cmd_cb_hook(void) { dm_fault_hook_register(cmd_cb_fault); }
+static __thread const cmd_t *t_cmd_cb_o; static __thread uint32_t t_cmd_cb_need;
+// 3DECKER-NX: the game stopped itself (hle_sdk16.c diag_abort) inside that callback: say so, for the console may never have called it (report #3160, Crysis 2 Remastered)
+void nvn_cmd_cb_note(void) {
+    const cmd_t *o = t_cmd_cb_o; if (!t_cmd_cb || !o) return;
+    LOG("[nvn] the game stopped itself inside its own callback for more command memory: the host asked for %u bytes (recording %d, %llu used of %llu); the console's commands are smaller and may never ask (DM_NVN_CMD_OVERFLOW_HOST=1: the host lends memory instead)",
+        t_cmd_cb_need, o->recording, (unsigned long long)o->used, (unsigned long long)o->mem_size);
+}
 static int cmd_cb_call(cmd_t *o, uint32_t need) {   // 1: the callback called a null function (cmd_cb_fault)
     static pthread_once_t once = PTHREAD_ONCE_INIT; pthread_once(&once, cmd_cb_hook);
     uintptr_t outer = t_cmd_cb; t_cmd_cb = (uintptr_t)o->cb; t_cmd_cb_null = 0;   // outer: a callback that records on another command buffer
+    const cmd_t *outer_o = t_cmd_cb_o; t_cmd_cb_o = o; t_cmd_cb_need = need;
     int in = o->in_cb; o->in_cb = 1;
     o->cb((NVNcommandBuffer *)o, NVN_COMMAND_BUFFER_MEMORY_EVENT_OUT_OF_COMMAND_MEMORY, need, o->cb_data);
-    o->in_cb = in;
+    o->in_cb = in; t_cmd_cb_o = outer_o;
     int null_call = t_cmd_cb_null; t_cmd_cb = outer; t_cmd_cb_null = 0;
     static atomic_int logged;
     if (null_call && !atomic_exchange(&logged, 1)) { module_t *m = module_of((void *)o->cb);

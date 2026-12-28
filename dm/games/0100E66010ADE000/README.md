@@ -39,6 +39,12 @@ On an M4 Pro with macOS 27.2.1, the windowed Mac host and Metal HUD, the Contact
 
 The opening advanced at the same speed. The first burst above 3,500 draws in the island sequence and the spike above 6,000 draws entering the aircraft interior were 51.96 seconds apart originally and 51.97 seconds apart patched. From the latter spike to the next one above 3,500 draws at the end of the dive took 113.89 and 113.66 seconds respectively.
 
+## Command memory (3decker-NX)
+
+Report #3144 (1.9.4, Adreno 750): the menu freezes on New Game, with sound, no error and the main thread polling. No thread list came with it, so its cause is not known. The sequel has the same engine and its report names one: Crysis 2 Remastered (#3160) stopped itself inside its callback for more command memory. The option is on here for that reason alone.
+
+The host's command records are larger than the console's, so a list that fits there can run out here, and the host then calls that callback. With `DM_NVN_CMD_OVERFLOW_HOST` (`option` and `recommend` in `game.tsv`, on by default) the list goes on in a host segment and the callback is not called. Not run with the game. If the picture still stops, set `DM_STALL_DUMP` to `10` in the advanced settings: the log then says what each thread waits on. `nvnDeviceApplyDeferredFinalizes`, logged by all three games, is not the lead: the author's runs on a Mac log it too and play on.
+
 ## Open
 
 The host reported two unimplemented NVN calls, `nvnDeviceApplyDeferredFinalizes` and [`nvnCommandBufferSetConservativeRasterDilate`](../../../peanuts-docs/reference/rendering.md#conservative-rasterization-remains-unimplemented). Neither blocked the opening. No missing shaders were logged with the compiled libraries. Later resource lifetime, rendering in the levels with tile warnings, and iOS remain unverified.

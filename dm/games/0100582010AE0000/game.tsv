@@ -37,3 +37,10 @@ option	DM_NET_LOCAL_UDP	Local network stand-in	Lets the game's own threads talk 
 # 3DECKER-NX: the option above, on by default for this game
 # its author's choice, not measured by us: README.md
 recommend	any	option.DM_NET_LOCAL_UDP=on
+
+# 3DECKER-NX: report #3160: the game stopped itself inside its own callback for more command memory, which the host asks for where the console never would (README.md, Command memory)
+option	DM_NVN_CMD_OVERFLOW_HOST	Host command overflow	Keeps static command slots in host memory when they outgrow their buffer instead of jumping into a per-frame ring. Restart the game to apply.	restart
+
+# 3DECKER-NX: the option above, on by default for this game
+# report #3160, still to be confirmed by a player: README.md, Command memory
+recommend	any	option.DM_NVN_CMD_OVERFLOW_HOST=on

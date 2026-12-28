@@ -257,6 +257,19 @@ int main(void) {
       const char *e[] = { "is damaged: ", "do not match their checksum", NULL }; refused("  the same with a byte changed", in, 3, TID, e);
       fx_nca_pad = 2; fx_addon(&k, dir, "oddlc", TID, 4, 0, 3, &t); fx_nca_pad = 0;
       const char *o[] = { "is damaged: ", "its header says", NULL }; refused("an add-on longer by another size", in, 3, TID, o); }
+    // 3DECKER-NX (report #3179): the table counts that padding and the file does not hold it, so all that follows the NCA lies before its place: whole, and it imports, with a ticket
+    // after it too. A changed byte is refused by its hashes; one byte less, or a meta NCA that does not hash to its name, is a cut-off file as before
+    for (int tk = 0; tk < 2; tk++) {
+        FxAddon t; fx_nca_pad = 3; fx_addon(&k, dir, tk ? "nopadtik" : "nopaddlc", TID, 5 + tk, tk ? FX_TIK_COMMON : 0, 3, &t); fx_nca_pad = 0;
+        const char *in[] = { g.base, g.upd, p }; const char *whole[] = { g.base, g.upd, t.path }; good(tk ? "  the same with a ticket" : "an add-on whose table counts padding the file lacks", whole, 3, TID);
+        Loc l; locate(t.path, &l); uint64_t at = at_sec(&l, 0, FX_HASH + 0x60), me = 0, pad = l.e->pad;
+        for (int i = 0; i < l.c.n; i++) if (strstr(l.c.e[i].name, ".cnmt.nca")) me = l.c.e[i].off + 0xC10;
+        unlocate(&l); CHECK(pad && pad < 0x4000, "  its NCA is taken without the padding (%llu bytes)", (unsigned long long)pad);
+        snprintf(p, sizeof p, "%s/nopadbad.nsp", dir);
+        copy_file(t.path, p); flip(p, at); { const char *e[] = { "is damaged: ", "do not match their checksum", NULL }; refused("  with a byte changed", in, 3, TID, e); }
+        copy_file(t.path, p); cut(p, 1); { const char *e[] = { "the file is cut off", NULL }; refused("  one byte shorter", in, 3, TID, e); }
+        copy_file(t.path, p); flip(p, me); { const char *e[] = { "the file is cut off", NULL }; refused("  with a byte of its meta NCA changed", in, 3, TID, e); }
+    }
 
     // 3DECKER-NX (reports #470, #526, #527): what stops an import that is no damaged byte names the file it is in, for the app's card: a title key with no ticket
     // in the file (and none in title.keys), an NCA its title lists that the file lacks, and one whose header does not read
