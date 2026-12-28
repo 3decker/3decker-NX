@@ -53,6 +53,9 @@ final class ScreenRole {
         }
     }
 
+    /** 3DECKER-NX, the test app with its switch on (Screens.testLower): a simulated display counts as a built-in screen, so the second screen can be tried on any phone */
+    static int tested(int type, boolean lower) { return lower && type == OVERLAY ? INTERNAL : type; }
+
     /**
      * A second built-in display that copies the default one: the same name and the same size, in either orientation. The AYN Odin 2's firmware lists such a
      * display (display 4, "Built-in Screen", a presentation display at the default one's 1080 x 1920) with nothing attached, and nobody can see it: the

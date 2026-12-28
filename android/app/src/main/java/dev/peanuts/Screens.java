@@ -134,10 +134,20 @@ public final class Screens {
     static int role(Context c, Display d) {
         if (d == null) return ScreenRole.NONE;
         if (d.getDisplayId() == Display.DEFAULT_DISPLAY) return ScreenRole.DEVICE;
-        int type = type(d);
+        int type = ScreenRole.tested(type(d), testLower());
         if (copyOfDefault(c, d, type)) return ScreenRole.NONE;
         return ScreenRole.of(type, (d.getFlags() & Display.FLAG_PRIVATE) != 0, productInfo(d) != null, inches(d),
                 PeanutsPrefs.swapScreens(c), type == ScreenRole.VIRTUAL || type == ScreenRole.UNKNOWN ? emulatorScreen(d) : false);
+    }
+
+    /**
+     * 3DECKER-NX, the test app only (BuildConfig.NX_TEST is a constant false in a release, so nothing of this is left there): with the system property
+     * debug.tdx.lowerscreen at 1, a simulated display (Developer options, overlay_display_devices) stands in for the AYN Thor's lower screen
+     */
+    private static boolean testLower() {
+        if (!dev.nxnative.android.BuildConfig.NX_TEST) return false;
+        try { return "1".equals(Class.forName("android.os.SystemProperties").getMethod("get", String.class, String.class).invoke(null, "debug.tdx.lowerscreen", "")); }
+        catch (ReflectiveOperationException | RuntimeException | LinkageError e) { return false; }
     }
 
     private static Method getType;

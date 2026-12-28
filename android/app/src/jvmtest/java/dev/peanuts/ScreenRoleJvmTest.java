@@ -42,6 +42,10 @@ public final class ScreenRoleJvmTest {
         check(ScreenRole.of(ScreenRole.UNKNOWN, false, true, 55, true, false), T, "Swap screens on, the type not read: a 55 inch TV");
         check(ScreenRole.of(ScreenRole.WIFI, false, false, 6, false, false), T, "Smart View or Miracast (the report in #358)");
         check(ScreenRole.of(ScreenRole.OVERLAY, false, false, 6, false, false), T, "a simulated display (Developer options)");
+        check(ScreenRole.of(ScreenRole.tested(ScreenRole.OVERLAY, false), false, false, 6, false, false), T, "the same in the test app without its switch");
+        check(ScreenRole.of(ScreenRole.tested(ScreenRole.OVERLAY, true), false, false, 6, false, false), D, "the test app's switch: it stands in for Screen-2");
+        check(ScreenRole.of(ScreenRole.tested(ScreenRole.EXTERNAL, true), false, true, 55, false, false), T, "the switch leaves a real TV a TV");
+        check(ScreenRole.of(ScreenRole.tested(ScreenRole.WIFI, true), false, false, 6, false, false), T, "and a wireless one");
         check(ScreenRole.of(ScreenRole.VIRTUAL, false, false, 0, false, false), N, "another app's virtual display: no game, no page there");
         check(ScreenRole.of(ScreenRole.VIRTUAL, false, false, 0, false, true), D, "the emulator's extra display stands in for Screen-2");
         check(ScreenRole.of(ScreenRole.VIRTUAL, true, false, 0, false, true), N, "private comes first");

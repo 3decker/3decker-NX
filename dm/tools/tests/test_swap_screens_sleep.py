@@ -14,6 +14,7 @@ REAL = ['Companion.java', 'ScreenPlace.java', 'Screens.java', 'ScreenRole.java',
 
 STAND_INS = {
     'dev/nxnative/android/Compat.java': 'package dev.nxnative.android; public class Compat { public static android.view.Display display(android.app.Activity a) { return a.getDisplay(); } }',
+    'dev/nxnative/android/BuildConfig.java': 'package dev.nxnative.android; public class BuildConfig { public static final boolean NX_TEST = false; }',
     'dev/nxnative/android/ExitRequest.java': 'package dev.nxnative.android; public class ExitRequest { public static boolean busy() { return false; } }',
     'android/content/Context.java': '''package android.content;
 public class Context {
@@ -385,6 +386,14 @@ public class Phone {
     }
 }''',
 }
+
+
+class TestAppOnly(unittest.TestCase):
+    def test_a_simulated_lower_screen_is_the_test_apps(self):
+        s = (JAVA / 'Screens.java').read_text(encoding='utf-8')
+        body = s[s.index('private static boolean testLower()'):]
+        self.assertTrue(body.split('\n')[1].strip().startswith('if (!dev.nxnative.android.BuildConfig.NX_TEST) return false;'))
+        self.assertEqual(s.count('debug.tdx.lowerscreen'), 2)   # its comment and its one read
 
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
