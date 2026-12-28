@@ -1,0 +1,8 @@
+games	0100D0B00FB74001 0100D0B00FB74002
+kind	arreglo
+status	en prueba
+tier	todas
+es	El cambio entre las dos campañas desde el menú del juego no hacía nada: faltaba decirle qué usuario estaba jugando. Ahora lo recibe. Falta que un jugador lo confirme.
+pt	A troca entre as duas campanhas no menu do jogo não fazia nada: faltava dizer qual usuário estava jogando. Agora ele recebe isso. Falta um jogador confirmar.
+en	Switching between the two campaigns from the game's menu did nothing: it was not told which user was playing. It now is. A player still has to confirm it.
+source	game.tsv option DM_POP_OPEN_USERS (hle_account.c)

@@ -1,5 +1,5 @@
 """SDK calls that games brought from other profiles make and the host did not answer: the boot screen's message and the reminder alarms' service (Fit Boxing 3), the rest of the six-axis
-calls (Nintendo Switch Sports), the steady clock's now() (Mega Man Legacy Collection) and the adjustable clocks (Layton's Mystery Journey). The host's own C, on this computer,
+calls (Nintendo Switch Sports), the inline keyboard that answers its opening (GRID Autosport, DM_SWKBD_INLINE_ECHO), the friends notification queue (Civilization VII, DM_FRIENDS_QUEUE), the steady clock's now() (Mega Man Legacy Collection) and the adjustable clocks (Layton's Mystery Journey). The host's own C, on this computer,
 over a small stand-in for hle.h (the host itself is for arm64 Android)."""
 import os
 import re
@@ -81,6 +81,59 @@ static void mq_push(uint32_t m) { got[n++] = m; }
 int main(void) { h_oe_FinishLogo(); assert(!n); h_oe_EnableStartupLogoMessage(); assert(n == 1 && got[0] == 95); return 0; }
 '''
 
+KEYBOARD_HLE = r'''
+#pragma once
+#undef NDEBUG
+#include <assert.h>
+#include <pthread.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+typedef uint32_t Result;
+#define RES_OK 0u
+#define LOG(...) ((void)0)
+#define DM_APPLET(x) ((void)0)
+#define HLE_FORCE(mangled, why, ret, cname, ...) static ret cname(__VA_ARGS__); static ret cname(__VA_ARGS__)
+#define HLE_FORCE_BIG HLE_FORCE
+static void *guest_sym(const char *n) { (void)n; return NULL; }
+static void guest_clock_freeze_for(int reason, int on) { (void)reason; (void)on; }
+'''
+KEYBOARD = r'''
+#include "hle_swkbd.c"
+static char box_start[64], seen[8][64]; static int boxes, n_seen, n_enter, utf8_seen;
+int front_text_input(const char *t, const char *s, const char *g, const char *initial, int max, char *out, int cap) {
+    (void)t; (void)s; (void)g; (void)max; boxes++; snprintf(box_start, sizeof box_start, "%s", initial); snprintf(out, (size_t)cap, "Ana"); return 1;
+}
+static void changed(const ikb_str_arg *a) { assert(a->length == a->cursor); swkbd_u16_to_u8(a->str, (size_t)a->length, seen[n_seen++], 64); }
+static void enter(const ikb_str_arg *a) { assert(a->length == 3); n_enter++; }
+static void changed8(const ikb_str_arg_u8 *a) { snprintf(seen[n_seen++], 64, "%s", a->str); utf8_seen++; }
+static void enter8(const ikb_str_arg_u8 *a) { assert(a->length == 3); n_enter++; }
+int main(int argc, char **argv) {
+    int echo = argc > 1, kb, kb8; uint8_t arg[0x40] = {0}; const uint16_t old[] = {'B', 0xe9, 0};
+    h_ikb_Init(&kb, NULL); h_ikb_SetChanged(&kb, changed); h_ikb_SetEnter(&kb, enter); assert(h_ikb_Calc(&kb) == 1);
+    h_ikb_Appear(&kb, arg);
+    if (echo) { assert(h_ikb_Calc(&kb) == 3 && n_seen == 1 && !seen[0][0] && !boxes && !n_enter); n_seen = 0; }   /* shown once, answered with an empty text */
+    assert(h_ikb_Calc(&kb) == 1 && boxes == 1 && !box_start[0] && n_seen == 1 && !strcmp(seen[0], "Ana") && n_enter == 1);   /* without the option: all of it on the first Calc */
+    n_seen = 0; h_ikb_SetText(&kb, old); h_ikb_Appear(&kb, arg);   /* a name that is there already */
+    if (echo) { assert(h_ikb_Calc(&kb) == 3 && n_seen == 1 && !strcmp(seen[0], "B\xc3\xa9")); n_seen = 0; }
+    assert(h_ikb_Calc(&kb) == 1 && boxes == 2 && !strcmp(box_start, echo ? "B\xc3\xa9" : "") && n_seen == 1);
+    n_seen = 0; h_ikb_Appear(&kb, arg); if (echo) { assert(h_ikb_Calc(&kb) == 3 && !seen[0][0]); n_seen = 0; }   /* the text went with its box */
+    h_ikb_Disappear(&kb); assert(h_ikb_Calc(&kb) == 1 && !n_seen && boxes == 2);
+    h_ikb_SetText(&kb, old); h_ikb_Fin(&kb);
+    n_enter = 0; h_ikb_Init(&kb8, NULL); h_ikb_SetChangedU8(&kb8, changed8); h_ikb_SetEnterU8(&kb8, enter8); h_ikb_Calc(&kb8); h_ikb_Appear(&kb8, arg);   /* a game with the UTF-8 callbacks, in the same slot */
+    if (echo) assert(h_ikb_Calc(&kb8) == 3 && utf8_seen == 1 && !seen[0][0]);
+    assert(h_ikb_Calc(&kb8) == 1 && utf8_seen == 1 + echo && n_enter == 1);
+    return 0;
+}
+'''
+FRIENDS = r'''
+#include <stdlib.h>
+#define RES_FAIL 0x2A2u
+%s
+int main(int argc, char **argv) { assert(h_fr_NqInit(NULL, NULL) == (argc > 1 ? RES_OK : RES_FAIL)); return 0; }
+'''
+
 
 @unittest.skipUnless(CC, 'no C compiler')
 class SdkAnswers(unittest.TestCase):
@@ -108,6 +161,28 @@ class SdkAnswers(unittest.TestCase):
         s = (HOST / 'hle_hid.c').read_text(encoding='utf-8')
         part = s[s.index('#define RES_SIX_BAD_NPAD'):s.index('HLE_FORCE("_ZN2nn3hid25GetGyroscopeZeroDriftModeE')]
         with tempfile.TemporaryDirectory() as t: self.run_ok(self.build(Path(t), SMALL + part + SIX))
+
+    def test_inline_keyboard(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            for f in ('hle_swkbd.c', 'front.h'): shutil.copy(HOST / f, d)
+            (d / 'hle.h').write_text(KEYBOARD_HLE, encoding='utf-8')
+            exe = self.build(d, KEYBOARD)
+            self.run_ok(exe)
+            self.run_ok(exe, 'echo', DM_SWKBD_INLINE_ECHO='1')
+
+    def test_friends_queue(self):
+        s = (HOST / 'hle_friends.c').read_text(encoding='utf-8')
+        part = s[s.index('HLE_FORCE("_ZN2nn7friends17NotificationQueue10InitializeERKNS_7account3UidE"'):]
+        with tempfile.TemporaryDirectory() as t:
+            exe = self.build(Path(t), SMALL + FRIENDS % part[:part.index('\n}\n') + 3])
+            self.run_ok(exe)
+            self.run_ok(exe, 'on', DM_FRIENDS_QUEUE='1')
+
+    def test_only_the_games_that_ask(self):
+        want = {'DM_SWKBD_INLINE_ECHO': {'0100DC800A602000'}, 'DM_FRIENDS_QUEUE': {'0100C3601518C000'}, 'DM_EOS_STANDIN': {'0100FE701475A000'}, 'DM_POP_OPEN_USERS': {'0100D0B00FB74001', '0100D0B00FB74002'}}
+        tsv = {p.parent.name: p.read_text(encoding='utf-8') for p in (HOST.parent / 'games').glob('*/game.tsv')}
+        for env, games in want.items(): self.assertEqual({g for g, x in tsv.items() if f'option.{env}=on' in x}, games, env)
 
     def test_startup_logo_message(self):
         s = (HOST / 'hle_oe.c').read_text(encoding='utf-8')

@@ -24,5 +24,11 @@ app_pool	0xCD500000
 sys_resource	0x1000000
 depth_mode	zero
 
+# 3DECKER-NX: the user handed over by the collection's program that starts this one (DM_POP_OPEN_USERS, hle_account.c). Without it the switch to the other campaign inside the game does nothing
+# On by default, not run here yet, README.md
+option	DM_POP_OPEN_USERS	Change of campaign	Lets the game switch between XCOM 2 and War of the Chosen from its own menu. Untested. Restart the game to apply.	restart
+# On for every phone (README.md, first notes)
+recommend	any	option.DM_POP_OPEN_USERS=on
+
 shader_groups	/XComGame/=xcomgame
 shader_note	XCOM 2 Collection shaders

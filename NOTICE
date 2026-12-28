@@ -417,6 +417,7 @@ nvnTextureViewCompare for Switch 1 games (dm/gfx/nvn/hle_nvn.c; dm/tools/tests/t
 Time zone rules loaded by name (dm and s2/dm host/hle_time.c h_time_LoadRule; dm/tools/tests/test_time_zone_rule.py) from Peanuts Native's open pull request #3886 by thehobbit85, GPL-3.0-or-later
 Font engine tables without a limit (dm/host/hle_fontll.c, hle_sdk16.c; dm/tools/tests/test_font_engine_tables.py) from Peanuts Native's open pull request #3887 by thehobbit85, GPL-3.0-or-later
 A rendered 1x1 target copied back into its storage (vka_texfollow.h vka_tf_wb_path and vka_tex.c in both Switch 1 engines) from Peanuts Native's open pull request #3891 by Filip722, GPL-3.0-or-later
+The user handed over to XCOM 2's campaigns (dm/games/0100D0B00FB74001 and 0100D0B00FB74002, DM_POP_OPEN_USERS): the need was found by nxnative (https://github.com/seedds/nxnative) by seedds, under the MIT notice preserved below
 The inline keyboard that answers its opening (dm/host/hle_swkbd.c, DM_SWKBD_INLINE_ECHO) after nxnative (https://github.com/seedds/nxnative) by seedds, under the MIT notice preserved below
 The friends notification queue that starts (dm/host/hle_friends.c h_fr_NqInit, DM_FRIENDS_QUEUE) after Polar (https://github.com/hidayat077/Polar) and nxnative (https://github.com/seedds/nxnative) by seedds, under the MIT notice preserved below
 The Witcher 3 Complete Edition's barrier (dm/games/0100A0800E9C4000/patches.py) from nxnative 7d04760d (https://github.com/seedds/nxnative) by seedds, under the MIT notice preserved below

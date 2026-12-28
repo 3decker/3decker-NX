@@ -693,6 +693,8 @@ Name entry fix	Arreglo al poner nombre
 The game can stay at the driver's name without this. Untested. Restart the game to apply.	Sin esto el juego puede quedarse en el nombre del piloto. Sin probar. Reinicia el juego para aplicarlo.
 Start without online	Inicio sin conexión
 The game can close while starting when its online part is not in the files. Untested. Restart the game to apply.	El juego puede cerrarse al arrancar cuando su parte en línea no está en los archivos. Sin probar. Reinicia el juego para aplicarlo.
+Change of campaign	Cambio de campaña
+Lets the game switch between XCOM 2 and War of the Chosen from its own menu. Untested. Restart the game to apply.	Permite pasar entre XCOM 2 y War of the Chosen desde el menú del propio juego. Sin probar. Reinicia el juego para aplicarlo.
 Start and picture fix	Arreglo de inicio e imagen
 The game stops before its first picture without this. Untested. Restart the game to apply.	Sin esto el juego se cierra antes de su primera imagen. Sin probar. Reinicia el juego para aplicarlo.
 Compressed texture fix	Arreglo de texturas comprimidas
