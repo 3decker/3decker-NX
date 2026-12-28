@@ -6602,3 +6602,30 @@ Black flicker fix (Mali, test)	Correction du clignotement noir (Mali, en test)
 Try it if the picture flickers black on a phone with a Mali graphics chip. The game then reads what the graphics chip has just written, not an older copy. It worked for one player. Not tested by us. It may lower the frame rate. Restart the game to apply.	À essayer si l'image clignote en noir sur un téléphone avec une puce graphique Mali. Le jeu lit ce que la puce graphique vient d'écrire, pas une copie plus ancienne. Cela a marché pour un joueur ; nous ne l'avons pas testé. Peut baisser les fps. Redémarrez le jeu pour l'appliquer.
 Loading crash (test)	Fermeture au chargement (en test)
 Try it if the game closes while loading. The game then gets answers about its graphics memory closer to the console's. We do not own this game and have not tested it, so it may change nothing. If it still closes, send a report. Restart the game to apply.	À essayer si le jeu se ferme au chargement. Le jeu reçoit sur sa mémoire graphique des réponses plus proches de la console. Nous n'avons ni ce jeu ni testé l'option : elle peut ne rien changer. S'il se ferme encore, envoyez un rapport. Redémarrez le jeu.
+Controller buttons	Boutons de la manette
+Choose a controller	Choisir une manette
+Connect a controller by Bluetooth or USB, then open this again.	Connectez une manette en Bluetooth ou USB, puis rouvrez cette page.
+Choose a Nintendo 64 button, then press the button you want on your controller.	Choisissez un bouton Nintendo 64, puis appuyez sur le bouton voulu de votre manette.
+The analog stick is the left stick. The right stick always works as the C buttons.	Le stick analogique est le stick gauche. Le stick droit sert toujours de boutons C.
+Press the button on your controller for {}. Triggers work too.	Appuyez sur le bouton de votre manette pour {}. Les gâchettes marchent aussi.
+{} is now on {}.	{} est maintenant sur {}.
+{} has no button now.	{} n'a plus de bouton.
+{} or the right stick	{} ou le stick droit
+D-pad up	Croix haut
+D-pad down	Croix bas
+D-pad left	Croix gauche
+D-pad right	Croix droite
+C up	C haut
+C down	C bas
+C left	C gauche
+C right	C droite
+Tilt with buttons	Incliner avec les boutons
+L2 and R2	L2 et R2
+The controller's own motion, or this device's	Le mouvement de la manette, ou celui de cet appareil
+L2 tilts left, R2 tilts right	L2 incline à gauche, R2 à droite
+Push it left or right	Poussez-le à gauche ou à droite
+For games that ask you to tilt the console. While it is on, the game does not get those buttons.	Pour les jeux qui demandent d'incliner la console. Quand c'est activé, le jeu ne reçoit pas ces boutons.
+L2 and R2, or the right stick, tilt the console, for games that ask for it and controllers without motion. The game does not get the ones you choose.	L2 et R2, ou le stick droit, inclinent la console, pour les jeux qui le demandent et les manettes sans mouvement. Le jeu ne reçoit pas ceux que vous choisissez.
+From the controller, tilt only	Depuis la manette, inclinaison seulement
+This controller gives no motion. Games use this device's. To tilt with the controller, turn on Tilt with buttons in the game's settings.	Cette manette ne donne pas de mouvement. Les jeux utilisent celui de cet appareil. Pour incliner avec la manette, activez Incliner avec les boutons dans les réglages du jeu.
+This controller gives no motion. To tilt with it, turn on Tilt with buttons in the game's settings.	Cette manette ne donne pas de mouvement. Pour incliner avec elle, activez Incliner avec les boutons dans les réglages du jeu.

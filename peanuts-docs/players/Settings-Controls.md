@@ -166,9 +166,26 @@ Each connected gamepad is a player of its own. The quick menu's **Controllers > 
 
 <!-- PEANUTS: the Xbox button label swap section is gone, the setting was removed (owner 2026-11-26) -->
 
+## Nintendo 64 buttons
+- **Where:** in a Nintendo 64 game, open the menu (Back) and choose **Controller buttons**; or on Home, Consoles, **Nintendo 64**, **Buttons**. The controller must be connected.
+- **Without changes:** A is the bottom face button and B the left one, Z is the left trigger (LT, ZL or L2), L and R are the shoulder buttons, Start is Start, and the D-pad is the D-pad. The left stick is the analog stick and the right stick the C buttons.
+- **To change one:** choose the Nintendo 64 button, then press the button you want on the controller. Triggers count as buttons. **Clear** leaves it without a button. **Save** keeps the changes; **Reset to default** goes back to the usual buttons.
+- **One button, one job:** if the button already did something else, the two change places, and a message says what moved or was left without a button.
+- **C buttons:** you can give each one a button. The right stick still works for them too.
+- **Per controller:** each controller model keeps its own buttons, for every Nintendo 64 game. A change applies at once.
+- **What it does not change:** the on-screen buttons, your saves and save states, and the buttons of other consoles. The Switch's Button mapping and "In games, A is" do not apply here: the button you press is the one that is used.
+
 ## Motion sensitivity
 - **What it does:** how far the phone's gyro turns the aim. Steps: 10, 20, 30, 40, 50, 60, 75, 100, 125, 150 %. 100 % is the real turn, as on a console. From the next start on the game's page; the quick menu's slider applies at each step. <!-- PEANUTS: in-game menus -->
 - **Default:** 50 %, because a held phone is heavier and less steady than a console.
+
+## Tilt with buttons
+<!-- 3DECKER-NX: DM_MOTION_TILT -->
+- **What it does:** for a game that asks you to tilt the console, a controller does the tilt with its buttons. **L2 and R2**: L2 tilts left, R2 tilts right. **Right stick**: push it left or right. On a trigger or stick that reads how far it is pressed, half way is half the tilt; letting go brings it back to level.
+- **When to toggle:** your controller gives no motion (Settings > Controls > your controller > **Motion** says so), or you would rather not move it.
+- **What to expect:** for Switch and Switch 2 games, for each player's own controller. While it is on, the game does not get the control you picked, so L2 and R2 do nothing else. It is the controller's own L2 and R2, whatever Button mapping says. While you tilt, this device's motion waits. Buttons on the screen do not tilt.
+- **Where:** the game's page, **Controls**, or the quick menu's **Controls** tab, where it applies at once.
+- **Default:** Off, nothing changes.
 
 ## Rebuild sideways motion
 <!-- PEANUTS: DM_MOTION_YAW_FILL -->

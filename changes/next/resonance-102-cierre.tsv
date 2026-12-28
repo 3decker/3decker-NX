@@ -1,0 +1,8 @@
+games	0100606026F12000
+kind	estabilidad
+status	mejorado
+tier	todas
+es	Protección contra un cierre poco frecuente de la versión 1.0.2: dos partes del juego podían cruzarse al preparar un efecto de la imagen. Lo vimos una sola vez en unos 60 inicios, así que no podemos asegurar que no vuelva: si te pasa, usa «Reportar este juego». Pide una actualización rápida, sin rehacer los gráficos.
+pt	Proteção contra um fechamento pouco frequente da versão 1.0.2: duas partes do jogo podiam se cruzar ao preparar um efeito da imagem. Vimos isso uma única vez em cerca de 60 inícios, então não podemos garantir que não volte: se acontecer, use «Reportar este jogo». Pede uma atualização rápida, sem refazer os gráficos.
+en	Protection against a rare crash of version 1.0.2: two parts of the game could cross while preparing an effect of the picture. We saw it once in about 60 starts, so we cannot promise it is gone: if it happens to you, use «Report this game». It asks for a quick update, without redoing the graphics.
+source	dm/games/0100606026F12000/patches.tsv

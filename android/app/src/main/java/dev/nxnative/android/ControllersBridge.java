@@ -27,4 +27,7 @@ public final class ControllersBridge {
     /** The in-game panel's Player 1: the chosen controller's descriptor, "" for automatic */
     public static String padFirst(Context c) { return Prefs.padFirst(c); }
     public static void padFirst(Context c, String key) { Prefs.padFirst(c, key); }
+
+    /** 3DECKER-NX: the motion a controller gives: 2 gyroscope and accelerometer, 1 accelerometer alone, 0 none (PadMotion.gives). Off the UI thread */
+    public static int motion(android.view.InputDevice d) { return PadMotion.gives(d); }
 }

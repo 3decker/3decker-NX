@@ -48,6 +48,8 @@ void dm_motion_clear(int player);   // clears GameController motion; another fre
 void dm_motion_set_hid(int player, const float acc[3], const float rot[3], uint64_t sample_ns);
 void dm_motion_set_switch_at(int player, const float acc[3], const float rot[3], uint64_t sample_ns);   // PEANUTS: dm_motion_set_switch with the sample's own time on the host clock (now_ns; 0: now), so samples that arrive together keep their real spacing
 void dm_motion_clear_hid(int player);
+// 3DECKER-NX: tilt with buttons (motion_tilt.h): -1 (left) .. 1 (right) rolls the player's six-axis sensor there and holds it, 0 lets it go back; it outranks every other source meanwhile
+void dm_motion_tilt(int player, float amount);
 uint32_t dm_player_npad(int player);  // the npad id the game reads player p + 1 on: Handheld (0x20) or No1 (0) for player 1, No n (id n - 1) for player n
 
 // Optional diagnostic DM_HID_RECEIPT_LOG=<writable JSONL path>: received samples of real GetNpadState returns.

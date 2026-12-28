@@ -72,6 +72,10 @@ public final class PadPrefs {
     public static String parts(Context c, InputDevice d) { String s = read(c, "parts:", d); return s == null ? "" : s; }
     public static void parts(Context c, InputDevice d, String s) { write(c, "parts:", d, s); }
 
+    /** 3DECKER-NX: the model's own Nintendo 64 buttons (dev.nxnative.android.N64PadMap), "" for the usual ones */
+    public static String n64(Context c, InputDevice d) { String s = read(c, "n64:", d); return s == null ? "" : s; }
+    public static void n64(Context c, InputDevice d, String s) { write(c, "n64:", d, s); }
+
     /**
      * When the Controllers page last went to the background without being closed (SystemClock.elapsedRealtime): the game, in its own process, then pauses on
      * its return as after any trip to the background (GameActivity.controllersOpened)

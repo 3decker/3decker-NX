@@ -732,6 +732,7 @@ PATCH_LEDGER = [   # (title ID, the BINDING entry's 'what', entry {'class', 'why
     ('010082E012A84000', 'Olive Town festival schedule guard', {'class': 'repair', 'why': 'a schedule lookup reads past its table for added characters and the festival day ends the game', 'retire': 'the game ships its own bounds check for that lookup'}),
     ('0100F2C0115B6000', '60 fps frame step and render scale', {'class': 'enhance', 'why': '60 fps and a render scale choice'}),
     ('0100FF500E34A000', 'party follow above 30 fps: arrive speed-cut cap', {'class': 'enhance', 'why': 'party members follow at 60 fps as they do at 30: the console runs it at 30'}),
+    ('0100606026F12000', 'pipeline entry: its shaders are looked up on every use', {'class': 'compat', 'why': "the engine's own missing order: a shared entry is filled with plain stores and read with plain loads, which the console's cores hide and a phone's can show as a draw with no pixel shader"}),
 ]
 
 

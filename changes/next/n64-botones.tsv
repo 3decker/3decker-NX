@@ -1,0 +1,9 @@
+games	-
+area	controles
+kind	nuevo
+status	en prueba
+tier	todas
+es	En Nintendo 64 ya puedes elegir los botones de tu control, también Z y los botones C. Abre el menú del juego › Botones del mando, o Consolas › Nintendo 64 › Botones. Cada modelo de control guarda los suyos, y si no cambias nada todo sigue igual.
+pt	No Nintendo 64 agora você pode escolher os botões do seu controle, também o Z e os botões C. Abra o menu do jogo › Botões do controle, ou Consoles › Nintendo 64 › Botões. Cada modelo de controle guarda os seus, e se você não mudar nada, tudo continua igual.
+en	On Nintendo 64 you can now choose the buttons of your controller, Z and the C buttons included. Open the game menu › Controller buttons, or Consoles › Nintendo 64 › Buttons. Each controller model keeps its own, and if you change nothing, everything stays the same.
+source	N64PadMap.java, N64PadUi.java, N64Activity.java; not run on a phone

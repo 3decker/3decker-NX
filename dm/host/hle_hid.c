@@ -20,6 +20,7 @@
 #include <sys/inotify.h>
 #endif
 #include "motion_fusion.h"
+#include "motion_tilt.h"   // 3DECKER-NX: tilt with buttons
 #include "pad_join.h"
 #include "pad_route.h"
 
@@ -897,6 +898,7 @@ void dm_motion_set_hid(int p, const float acc[3], const float rot[3], uint64_t t
 void dm_motion_clear(int p) {
     if (p < 0 || p >= DM_PLAYERS) return;
     pthread_mutex_lock(&g_motion[p].mu); g_motion[p].last_ns = 0; pthread_mutex_unlock(&g_motion[p].mu);
+    dm_motion_tilt(p, 0);   // 3DECKER-NX: the controller went: its tilt goes back to level
 }
 void dm_motion_clear_hid(int p) {
     if (p < 0 || p >= DM_PLAYERS) return;
@@ -910,7 +912,7 @@ static uint64_t motion_copy(live_motion *m, motion_state *out) {   // copies a s
     pthread_mutex_unlock(&m->mu);
     return t;
 }
-static int motion_live(int p, motion_state *out) {
+static int motion_source(int p, motion_state *out) {   // the motion a sensor measures (motion_live adds the tilt of the buttons)
     if (p < 0 || p >= DM_PLAYERS) return 0;
     pthread_once(&g_motion_once, motion_env);
     if (!p && g_phone_mode > 0) return motion_copy(&g_phone_motion, out) != 0;
@@ -924,6 +926,45 @@ static int motion_live(int p, motion_state *out) {
     if (newest) return 1;
     return !p && g_phone_mode < 0 && motion_copy(&g_phone_motion, out);
 }
+// 3DECKER-NX: tilt with buttons (motion_tilt.h): while a player's controller asks for a roll, and until the sensor is level again, that roll is the player's motion, over the
+// controller's own and the phone's (over DM_PHONE_MOTION=1 too). Stepped here, when the game reads, in samples of the console's own rate: no thread, and nothing runs while no one
+// tilts. want: -1 left .. 1 right (dm_motion_tilt, input_android.c); g_tilt_on: the players that tilt or are on their way back. DM_MOTION=0 keeps every sensor flat, this one too
+static struct { _Atomic float want; motion_tilt t; live_motion m; } g_tilt[DM_PLAYERS] = {[0 ... DM_PLAYERS - 1] = {.m = {.mu = PTHREAD_MUTEX_INITIALIZER}}};
+static _Atomic uint32_t g_tilt_on;
+void dm_motion_tilt(int p, float amount) {
+    if (p < 0 || p >= DM_PLAYERS) return;
+    atomic_store(&g_tilt[p].want, amount);
+    if (amount != 0) atomic_fetch_or(&g_tilt_on, 1u << p);
+}
+static live_motion *tilt_live(int p) {   // the tilt of player p, stepped to now; NULL: none
+    if (!atomic_load(&g_tilt_on) || p < 0 || p >= DM_PLAYERS) return NULL;
+    pthread_once(&g_motion_once, motion_env); if (g_motion_off) return NULL;
+    uint32_t src = (p ? 1u << p : 1u | merged_players()) & atomic_load(&g_tilt_on); live_motion *best = NULL;
+    for (int i = 0; i < DM_PLAYERS; i++) if (src >> i & 1) {
+        motion_state from; int have = motion_source(p, &from);   // the pose it starts from
+        live_motion *m = &g_tilt[i].m; int up = 1;
+        pthread_mutex_lock(&m->mu);
+        uint64_t now = now_ns();
+        if (!m->last_ns) {
+            tilt_begin(&g_tilt[i].t, have ? &from : NULL); m->last_ns = now; m->hist_n = 0;
+            static _Atomic uint32_t said; if (!(atomic_fetch_or(&said, 1u << i) >> i & 1)) LOG("[hid] player %d: the controller's buttons tilt the six-axis sensor (DM_MOTION_TILT)", i + 1);
+        } else if (now - m->last_ns > 1000000000ull) m->last_ns = now - 1000000000ull;   // the game did not read for a while: a second is enough to settle
+        while (up && m->last_ns + TILT_STEP_NS <= now) {
+            up = tilt_step(&g_tilt[i].t, atomic_load(&g_tilt[i].want));
+            m->last_ns += TILT_STEP_NS; m->st = g_tilt[i].t.st;
+            m->hist[m->hist_w % MOTION_HIST].st = m->st; m->hist[m->hist_w % MOTION_HIST].t = m->last_ns; m->hist_w++; if (m->hist_n < MOTION_HIST) m->hist_n++;
+        }
+        m->received_ns = now;
+        if (!m->hist_n) { m->st = g_tilt[i].t.st; m->hist[m->hist_w % MOTION_HIST].st = m->st; m->hist[m->hist_w % MOTION_HIST].t = now; m->hist_w++; m->hist_n = 1; }
+        if (!up) {   // level and let go: the source under it again
+            m->last_ns = 0; atomic_fetch_and(&g_tilt_on, ~(1u << i));
+            if (atomic_load(&g_tilt[i].want) != 0) atomic_fetch_or(&g_tilt_on, 1u << i);   // pressed again meanwhile
+        } else if (!best) best = m;
+        pthread_mutex_unlock(&m->mu);
+    }
+    return best;
+}
+static int motion_live(int p, motion_state *out) { live_motion *t = tilt_live(p); return (t && motion_copy(t, out)) || motion_source(p, out); }
 // PEANUTS begin: the history of a player's live motion, as a console's six-axis history holds it: out[i] is the sample that was current i * SIX_PERIOD_NS ago (out[0] the
 // newest; times before the oldest kept sample give that one). Every entry used to be the newest sample, so a game that reads the states since its last frame (The Legend
 // of Zelda: Breath of the Wild: GetSixAxisSensorStates once a frame at 30 fps, the phone's gyroscope at 109 Hz on an AYN Thor) got one of the three or four samples of the
@@ -946,6 +987,7 @@ static int motion_hist(live_motion *m, motion_state *out, int n) {
 static int motion_live_hist(int p, motion_state *out, int n) {
     if (p < 0 || p >= DM_PLAYERS || n <= 0) return 0;
     pthread_once(&g_motion_once, motion_env);
+    { live_motion *t = tilt_live(p); int k = t ? motion_hist(t, out, n) : 0; if (k) return k; }   // 3DECKER-NX
     if (!p && g_phone_mode > 0) return motion_hist(&g_phone_motion, out, n);
     uint32_t src = p ? 1u << p : 1u | merged_players(); uint64_t newest = 0; live_motion *best = NULL;
     for (int i = 0; i < DM_PLAYERS; i++) if (src >> i & 1) {

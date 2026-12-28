@@ -105,6 +105,12 @@ A game's page has its own **Controls** area with **Rumble**, **Button mapping**,
 aim, from the next start) and **On-screen controller** (the same page, for that game only). The quick menu's **Controls** tab changes the on-screen controls, rumble and motion sensitivity while you play, and
 says which controller is player 1. More on each row: [Settings: Controls](../Settings-Controls.md).
 
+### A game asks me to tilt the console and my controller does nothing
+
+Settings › Controls › your controller › **Motion** says whether it gives motion. Many cheaper controllers have no motion sensors, and some that have them do not
+give them to Android. Then use **Tilt with buttons** on the game's page, **Controls** (also in the quick menu): **L2 and R2** or the **Right stick** tilt for you.
+See [Settings: Controls](../Settings-Controls.md#tilt-with-buttons).
+
 ### Can I open the quick menu with one button?
 
 Yes. Settings › Controls › **Quick menu button**, then press the button you want. Until you set one, the row says to hold Home (on the AYN

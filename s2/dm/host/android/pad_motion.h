@@ -40,3 +40,23 @@ static inline void pad_motion_feed(pad_motion_cal *c, const float acc_ms2[3], co
         for (int i = 0; i < 3; i++) w[i] = gyro[i] - c->bias[i];   // this sample too
     }
 }
+
+// 3DECKER-NX: a controller with an accelerometer and no gyroscope: its rotation rate from the way gravity turns in its frame, w = g' x g, so a tilt still reads right in the game's
+// rate and orientation too (the turn about gravity itself cannot be seen and reads 0). Gravity is followed with a low-pass, so a shake is not taken for a turn. One accelerometer
+// sample in, w in rad/s out
+#define PAD_TILT_TAU 0.04f       // s
+#define PAD_TILT_MAX 12.f        // rad/s
+typedef struct { float g[3]; uint64_t last; } pad_motion_tilt;
+static inline void pad_motion_rate(pad_motion_tilt *s, const float acc_ms2[3], uint64_t t_ns, float w[3]) {
+    w[0] = w[1] = w[2] = 0;
+    float n = sqrtf(acc_ms2[0] * acc_ms2[0] + acc_ms2[1] * acc_ms2[1] + acc_ms2[2] * acc_ms2[2]) / 9.80665f;
+    if (!(n > 0.5f && n < 1.5f)) return;   // a throw, a hit, NaN: no direction to follow
+    float u[3]; for (int i = 0; i < 3; i++) u[i] = acc_ms2[i] / (9.80665f * n);
+    if (!s->last || t_ns <= s->last || t_ns - s->last > PAD_MOTION_GAP_NS) { for (int i = 0; i < 3; i++) s->g[i] = u[i]; s->last = t_ns; return; }
+    float dt = (float)((double)(t_ns - s->last) / 1e9), k = dt / (PAD_TILT_TAU + dt), d[3]; s->last = t_ns;
+    for (int i = 0; i < 3; i++) d[i] = k * (u[i] - s->g[i]) / dt;
+    w[0] = d[1] * s->g[2] - d[2] * s->g[1]; w[1] = d[2] * s->g[0] - d[0] * s->g[2]; w[2] = d[0] * s->g[1] - d[1] * s->g[0];
+    float m = sqrtf(w[0] * w[0] + w[1] * w[1] + w[2] * w[2]); if (m > PAD_TILT_MAX) for (int i = 0; i < 3; i++) w[i] *= PAD_TILT_MAX / m;
+    float q = 0; for (int i = 0; i < 3; i++) { s->g[i] += d[i] * dt; q += s->g[i] * s->g[i]; }
+    q = sqrtf(q); if (q > 1e-3f) for (int i = 0; i < 3; i++) s->g[i] /= q;
+}

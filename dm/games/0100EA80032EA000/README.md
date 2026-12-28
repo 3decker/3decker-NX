@@ -22,6 +22,12 @@ without saving again loses it, as on a console.
 - The phone's own Prepare from a `.nup`: 4 min 47 s for the code, 23 s for the split, 31 s for the shaders. Its shader
   tables are the profile's and its code is a PC's (`scripts/pack_android.py`), both byte for byte. That pack ran the sessions above, 1.7 to 1.9 GB of memory.
 
+## Tilting platforms
+
+Some platforms follow the tilt of the console (its six-axis sensor). The device's own sensors move them. A controller does with its own motion, if Android gives it, or
+with **Tilt with buttons** (Controls): L2 and R2, or the right stick, for a controller without motion. With L2 and R2 chosen the game does not get ZL and ZR.
+Both are new for controllers and not run on a phone ([entry](../../../peanuts-docs/reference/services.md#android-a-controllers-motion-is-wrong-or-missing)).
+
 ## Builds
 
 | Update | Version | `main` | State |

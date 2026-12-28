@@ -64,7 +64,7 @@ final class SidePanel extends FrameLayout {
     }
 
     // The ids of the choices a rebuild gives the focus back to (restyle)
-    private static final int ID_SIZE = 5000, ID_TEXT = 5100, ID_FIT = 5200, ID_MAP = 5300, ID_ONE = 5400, ID_RES = 5500, ID_RES_PRESET = 5590, ID_CONSOLE = 5600 /* PEANUTS: the two buttons of Console mode */, ID_DRIVER = 5800 /* 3DECKER-NX: the GPU driver row (driverRow) */, ID_RES_SCALE = 5810 /* 3DECKER-NX: Resolution scale (resScaleRow) */, ID_PICTURE_FX = 5820 /* 3DECKER-NX: Picture touch-ups */, ID_OPT_GROUP = 6000 /* PEANUTS: option groups, 16 ids each, 16 groups at most (6000-6255; 5700 is #715's ID_WORDS) */;
+    private static final int ID_SIZE = 5000, ID_TEXT = 5100, ID_FIT = 5200, ID_MAP = 5300, ID_ONE = 5400, ID_RES = 5500, ID_RES_PRESET = 5590, ID_CONSOLE = 5600 /* PEANUTS: the two buttons of Console mode */, ID_DRIVER = 5800 /* 3DECKER-NX: the GPU driver row (driverRow) */, ID_RES_SCALE = 5810 /* 3DECKER-NX: Resolution scale (resScaleRow) */, ID_PICTURE_FX = 5820 /* 3DECKER-NX: Picture touch-ups */, ID_TILT = 5830 /* 3DECKER-NX: Tilt with buttons */, ID_OPT_GROUP = 6000 /* PEANUTS: option groups, 16 ids each, 16 groups at most (6000-6255; 5700 is #715's ID_WORDS) */;
 
     SidePanel(Activity a, Rows rows) {
         super(a);
@@ -651,6 +651,10 @@ final class SidePanel extends FrameLayout {
         TextView motionHead = head("Motion sensitivity");   // the phone's gyro scale (Prefs.MOTION_PCT), applied at each step and kept for the game (the same setting as Game settings › Controls)
         box.addView(StepSlider.view(act, "Motion sensitivity", Prefs.MOTION_NAMES, Prefs.motionSens(act, game()), "Slower", "Faster", motionHead::setText,
                 i -> { Prefs.motionSens(act, game(), i); Native.motionSens(Prefs.MOTION_PCT[i] / 100f); }));
+        // 3DECKER-NX: live
+        Button tilt = row(ID_TILT, TiltButtons.TITLE, TiltButtons.NAMES[TiltButtons.of(act, game())]);
+        tilt.setOnClickListener(v -> padDialog(TiltButtons.sheet(act, game(), w -> { Native.motionTilt(w); restyle(ID_TILT); }).show()));
+        note(TiltButtons.NOTE);
 
         nextStartRows();
     }
