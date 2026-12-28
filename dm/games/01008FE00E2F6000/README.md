@@ -74,6 +74,15 @@ resolved the observed crackling.
 ## Open
 
 - The system GPU driver has not been tested.
+- Adreno 650 (#1862, #2815, #2823; apps 1.8.3 and 1.8.6, all Turnip v27.0.0-R4-patched): the GPU
+  stops after 5 to 14 minutes, in the main draw
+  pass. The driver gives no detail, so the cause is
+  not known. The app now recommends Turnip R2 there;
+  no report with it yet.
+- Mali-G610 with 8 GB (#3140): closed by Android for
+  memory with 3,102 MiB of images, as the Mali engine
+  unpacks BC textures. One report, so nothing is on by
+  default; to try: `DM_VK_MALI_TEX_OUTPUT=1`.
 - Not every DLC or chapter has been tested.
 - The audio workaround has not been isolated further.
 - The memory layout remains the survey's estimate.

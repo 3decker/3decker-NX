@@ -2,6 +2,7 @@
 host reads, and every category needs its own sign in the log or in Android's exit reason. Skipped without a JDK."""
 import re
 import shutil
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -130,6 +131,28 @@ class Wiring(unittest.TestCase):
                           ('DM_VK_IMG_RESERVE_MB', 'dm/gfx/vk_android/vka_tex.c'), ('DM_VK_UPLOAD_INFLIGHT_MB', 'dm/gfx/vk_android_mali/vka_dev.c'), ('DM_VK_IMG_RESERVE_MB', 'dm/gfx/vk_android_mali/vka_tex.c')):
             self.assertIn(f'"{name}"', read(src))
             self.assertIn(name + '=', (SRC / 'MemLevel.java').read_text(encoding='utf-8'))
+
+    def test_mali_textures_of_a_small_phone(self):
+        """Demon Slayer on Mali phones of 8 GB (#3438 and ten more): the line goes to the Mali edition alone, after its defaults and before the player's own lines"""
+        src = (SRC / 'GameActivity.java').read_text(encoding='utf-8')
+        call = 'env.addAll(MemLevel.maliTextures(id, LightMode.ram(this)));'
+        self.assertEqual(src.count(call), 1)
+        mali = src.index('if ("mali".equals(BuildConfig.NX_FLAVOR) && id != null && id.startsWith("01")) {')
+        self.assertIn(call, src[mali:src.index('\n        }', mali)])
+        self.assertLess(src.index('env.addAll(maliDefaults(id));'), src.index(call))
+        self.assertIn('VKA_ENV("DM_VK_MALI_TEX_OUTPUT", 0)', (REPO / 'dm/gfx/vk_android_mali/vka_tex.c').read_text(encoding='utf-8'))
+
+    def test_the_memory_line_says_what_the_textures_took(self):
+        """The Mali engine's memory line with ASTC textures is still read by the digest, and is as before without them"""
+        sys.path.insert(0, str(REPO / 'dm/tools')); import log_digest
+        src = (REPO / 'dm/gfx/vk_android_mali/vka_dev.c').read_text(encoding='utf-8')
+        note = re.search(r'snprintf\(astc, sizeof astc, "([^"]+)"', src).group(1) % (900, 310, 1240)
+        line = re.search(r'VLOG\("(memory: placed pools [^"]+)"', src).group(1)
+        self.assertIn('char astc[96] = "";', src)
+        for n in ('', note):
+            t = '[dm] [vk] ' + line % (914, 1200, 4200, n, 0, 80, 5, 2194)
+            self.assertEqual(log_digest.VKMEM_RX.match(t).group(1), '2194', t)
+        self.assertIn('images 1200 MiB (4200; 900 textures as ASTC: 310 MiB instead of 1240 since the start), sparse', t)
 
     def test_the_players_own_lines_win(self):
         """The level's lines are among the launcher's own, which start() and the readiness check put before Advanced, env.txt and the game's lines"""

@@ -1423,7 +1423,10 @@ void vka_mem_grew(uint64_t bytes) {
     if (!s || atomic_fetch_add(&acc, bytes) + bytes < s) return;
     atomic_store(&acc, 0);
     int ni; uint32_t ns; uint64_t img = vka_tex_mem_nolock(&ni), scr = vka_scratch_bytes(&ns), pl = vka_mem_placed_nolock(), sp = vks_bytes_nolock();
-    VLOG("memory: placed pools %.0f MiB, images %.0f MiB (%d), sparse tile blocks %.0f MiB, scratch %.0f MiB (%u blocks): %.0f MiB", pl / 1048576.0, img / 1048576.0, ni, sp / 1048576.0,
+    // 3DECKER-NX: DM_VK_MALI_TEX_OUTPUT: what the BC textures packed again took, and would have taken unpacked (made since the start, the freed ones too). Nothing without them
+    char astc[96] = ""; uint64_t ab, ub, an = vka_astc_prof_made(&ab, &ub);
+    if (an) snprintf(astc, sizeof astc, "; %.0f textures as ASTC: %.0f MiB instead of %.0f since the start", (double)an, ab / 1048576.0, ub / 1048576.0);
+    VLOG("memory: placed pools %.0f MiB, images %.0f MiB (%d%s), sparse tile blocks %.0f MiB, scratch %.0f MiB (%u blocks): %.0f MiB", pl / 1048576.0, img / 1048576.0, ni, astc, sp / 1048576.0,
          scr / 1048576.0, ns, (pl + img + sp + scr) / 1048576.0);
 }
 // Idle blocks (their value reached) are freed (under g_smu), at every miss and every upload batch's retire: the ones larger than the standard 16 MiB, and the standard ones

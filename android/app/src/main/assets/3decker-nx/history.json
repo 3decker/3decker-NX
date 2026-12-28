@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "2.0.3",
+   "date": "-"
+  },
+  {
    "version": "2.0.2",
    "date": "2026-12-28"
   },
@@ -4352,6 +4356,37 @@
   }
  },
  "entries": [
+  {
+   "id": "2.0.3-demon-slayer-mali-memoria",
+   "version": "2.0.3",
+   "date": "-",
+   "games": [
+    "0100309016E7A000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En teléfonos Mali de 8 GB o menos, Android cerraba el juego por falta de memoria. Ahora sus texturas ocupan menos, así que debería cerrarse menos. Puede perder algo de detalle o tardar más en cargar. Aún no lo hemos probado en un teléfono: cuéntanos cómo te va.",
+    "pt": "Em celulares Mali de 8 GB ou menos, o Android fechava o jogo por falta de memória. Agora as texturas ocupam menos, então deve fechar menos. Pode perder um pouco de detalhe ou demorar mais para carregar. Ainda não testamos em um celular: conte para nós como foi.",
+    "en": "On Mali phones with 8 GB or less, Android closed the game for lack of memory. Its textures now take less room, so it should close less often. It may lose a little detail or load more slowly. We have not tried it on a phone yet: tell us how it goes."
+   },
+   "reports": [
+    695,
+    898,
+    1313,
+    1504,
+    1509,
+    1688,
+    2129,
+    2729,
+    2828,
+    3100,
+    3438
+   ]
+  },
   {
    "id": "2.0.2-world-war-z-cierre-carga",
    "version": "2.0.2",

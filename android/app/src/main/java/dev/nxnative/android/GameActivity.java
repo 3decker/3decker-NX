@@ -990,6 +990,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             env.add("DM_VK_IMGMEM_BLOCK_MB=16");
             env.add("DM_VK_IMG_HOLD=1");
             env.addAll(maliDefaults(id));
+            env.addAll(MemLevel.maliTextures(id, LightMode.ram(this)));
         }
         String padMap = Prefs.padMap(this, id);   // Button mapping (Game settings, Settings): wins over the label swap's A/B for the buttons it names
         if (!padMap.isEmpty()) env.add("DM_PAD_MAP=" + padMap);

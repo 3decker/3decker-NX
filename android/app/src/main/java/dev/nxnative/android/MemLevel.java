@@ -38,6 +38,10 @@ final class MemLevel {
             "01003FC01670C000", "010045C014650000", "01008D7016438000",   // 13 Sentinels: Aegis Rim
             "010054B01AD92000", "010069401ADB8000")));                    // Unicorn Overlord
 
+    /** Games Android closed for memory on Mali phones of 8 GB or less while their unpacked textures took most of it (maliTextures) */
+    static final Set<String> MALI_TEXTURES = Collections.unmodifiableSet(new HashSet<>(Collections.singletonList(
+            "0100309016E7A000")));   // Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles
+
     static final long SMALL_RAM = 17L << 29;   // 8.5 GiB: what an 8 GB phone reports is under 8
 
     static boolean roomFits(String titleId) { return titleId != null && !NEEDS_ALIGN.contains(titleId.toUpperCase(Locale.ROOT)); }
@@ -59,6 +63,16 @@ final class MemLevel {
             out.add("DM_NUP_CACHE_MB=32");
         }
         return out;
+    }
+
+    /**
+     * The Mali engine unpacks a game's BC textures to four bytes a pixel, four to eight times their size, as Arm's GPUs do not read them. On a phone of 8 GB or less the games
+     * here were closed by Android for it, so their colour textures are packed again as ASTC 4x4, one byte a pixel (vka_tex.c vka_astc_eligible; normal maps and HDR ones stay
+     * unpacked). A little detail is lost and a load has more work, so phones with more memory, or an unknown amount, keep them as they were. ramBytes as in lines()
+     */
+    static List<String> maliTextures(String titleId, long ramBytes) {
+        boolean small = ramBytes > 0 && ramBytes <= SMALL_RAM;
+        return small && titleId != null && MALI_TEXTURES.contains(titleId.toUpperCase(Locale.ROOT)) ? Collections.singletonList("DM_VK_MALI_TEX_OUTPUT=1") : Collections.emptyList();
     }
 
     /** The scale a game starts at, in quarters, when neither the game nor Settings has one of the player's: MOST at most 0.75x */

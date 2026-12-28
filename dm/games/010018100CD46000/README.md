@@ -66,6 +66,8 @@ and `sdk`. All three logs report main build
 - Companion availability and behavior are unverified.
 - Other game builds are untested.
 
+- **Closes in the opening movie (#1613, #1670: Adreno 830, 3decker-NX 1.8.3): cause not proven.** Both logs: right after the movie's decoder starts, the game stops and flushes it (one or two packets in), then a call with handle 0 where a thread was wanted, and the SDK ends the game (result `0xe401`, InvalidHandle, `sdk+0x371744`, called from `sdk+0x1761e0`). The line "AVC has no SPS / PPS" comes from the flush, which gave back the packet that held them: it is not the cause. #1278 and #1304 (Adreno 840) play. Since the version after 2.0.1 the `invalid handle` line names the call, the game code it came from and the thread: a new report settles which wait it is.
+
 ## Device log notes from the original pull request
 
 The original profile and its evidence are in [peanuts-native #2335](https://github.com/igawa6/peanuts-native/pull/2335). On December 8, a test build based on dev `14a49846` with additional local changes ran on an AYN Thor (QCS8550, Adreno 740, 11 GiB visible RAM, Android 13), update 1.0.3, with cheats off. Turnip T30 (PurpleVK git-62ac221a33) played for about 11 minutes after the opening cutscene; Qualcomm system driver 69e13475cb played for about 5 minutes. The cutscene displayed with `movie_nv12_colorspace 2`; it was black without that setting. The logs recorded no crash or kill, peak process RSS of 1,988 MiB and 1,718 MiB respectively, and SurfaceFlinger at 59.2 fps over 5 seconds on both drivers. Turnip 27.0.0-R2 was not run.

@@ -38,6 +38,7 @@ static uint32_t vka_mem_type(uint32_t bits, VkMemoryPropertyFlags want, VkMemory
 static uint64_t vka_tex_mem_nolock(int *n) { *n = 0; return 0; }
 static uint64_t vka_mem_placed_nolock(void) { return 0; }
 static uint64_t vks_bytes_nolock(void) { return 0; }
+static uint64_t vka_astc_prof_made(uint64_t *a, uint64_t *u) { *a = *u = 0; return 0; }
 void vka_mem_grew(uint64_t bytes);
 '''
 
