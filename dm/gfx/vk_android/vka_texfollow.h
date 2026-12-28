@@ -56,6 +56,17 @@ static inline int vka_tf_takes(int tracked, int base_tracked, int rule_first, in
 static inline int vka_tf_flush_takes(int tracked) { return !tracked; }
 static inline int vka_tf_wb_tracked(int track, int tf, int tf_key) { return (track && !tf) || tf_key; }
 
+// How a rendered level of a block-linear texture goes back into its storage (Peanuts Native #3891, Filip722, GPL-3.0-or-later). A single texel is the first byte of its GOB in either order,
+// so a plain copy stores it, and its CPU reader needs it even when the texture was never uploaded from its storage (Xenoblade Chronicles X's light meter). Every other target
+// takes the packer of tracked mips. texel: whether single texels are taken (DM_VK_TEXEL_WB)
+enum vka_tiled_wb { VKA_WB_NONE, VKA_WB_TEXEL, VKA_WB_MIPS };
+static inline enum vka_tiled_wb vka_tf_wb_path(unsigned flags, unsigned w, unsigned h, unsigned levels, int tracked, int push_desc, int texel) {
+    if (flags & (NVN_TEXTURE_FLAGS_LINEAR | NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET | NVN_TEXTURE_FLAGS_SPARSE)) return VKA_WB_NONE;
+    if (texel && w == 1 && h == 1 && levels == 1) return VKA_WB_TEXEL;
+    if (!tracked || !push_desc || (flags & (NVN_TEXTURE_FLAGS_COMPRESSIBLE | NVN_TEXTURE_FLAGS_IMAGE))) return VKA_WB_NONE;
+    return VKA_WB_MIPS;
+}
+
 // GPU-written ranges: [lo, hi) per owner (an image), sorted by lo. The epoch of an owner is asked through a callback at each query, so a write updates only the image's own
 // counter (a draw's cost), and the callback says 0 for an owner that does not count (the image asking about itself, a finalized pool's image). maxlen bounds the scan back
 // from the query's end (the longest range ever added; it does not shrink on a drop, which keeps it a bound)

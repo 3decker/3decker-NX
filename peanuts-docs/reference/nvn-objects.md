@@ -954,6 +954,14 @@ Games read this count as a position in their own command memory and size their h
 - **Fix:** return `NVN_SYNC_WAIT_RESULT_ALREADY_SIGNALED` when `!o->fenced` in `nvnSyncWait()`. Checked in `dm/gfx/tests/t_nvn.c`. A poll (timeout 0) is answered as not signaled for a while: [next entry](#a-poll-of-a-sync-never-fenced-reads-as-done).
 - **Found on:** DOOM (2016) (1.4.1, profile pending).
 
+### A rendered light meter stays stale in guest memory
+
+- **Symptom:** (Android) the daytime sky is white, distant objects lose contrast and the ground is too bright. There is no graphics error in the log.
+- **Cause:** Xenoblade Chronicles X draws the scene's brightness into a 1x1 R32F colour target and the CPU reads its pool storage to set the exposure. The target is block-linear, untracked and marked `IMAGE | COMPRESSIBLE`, so neither the linear copy nor the tracked mip write-back took it.
+- **Fix:** such a texel is copied into its live, CPU-accessible storage with the submission (`vka_texfollow.h` vka_tf_wb_path, `vka_tex.c` in both engines; Peanuts Native #3891). `DM_VK_TEXEL_WB`: on for this game only, where Peanuts has it on for every game.
+- **Check (open):** `t_android_texfollow.c`; not run on a phone here. The log line `copied-back texture serial ... 1x1` shows the copy.
+- **Found on:** [Xenoblade Chronicles X: Definitive Edition](../../dm/games/0100453019AA8000/README.md) at Shadow Rise, by Peanuts Native's contributors.
+
 ### A poll of a sync never fenced reads as done
 
 <!-- 3DECKER-NX: from Peanuts PR #3685, with a time limit for No Man's Sky. -->
