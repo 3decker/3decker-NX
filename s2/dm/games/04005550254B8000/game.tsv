@@ -34,6 +34,9 @@ mem_alias	0x10000000
 mem_stack	0x10000000
 app_pool	0x240000000
 sys_resource	0x0
+# The game asks for pool - used memory - bss; this app's rewritten modules take 121 MB (0x78d0000), more than the default 64 MB, so the heap was refused and nn::diag aborted
+# (3decker-NX report #3594). Not run with it yet
+mem_used	0x7a00000
 
 # ---- Graphics ----
 # the game calls nvnDeviceSetDepthMode with near = 0

@@ -1752,7 +1752,7 @@ def main():
             print('  modules kept as they are (--keep-code)')
         else:
             work = folder.parent / f'{app:016X}-work'
-            game_nros = collect_nros(exe, romfs, work, a.in_process, [h for row in g.values('nro_optional') for h in row])
+            game_nros = collect_nros(exe, romfs, work, a.in_process, [h for row in g.values('nro_optional') for cell in row for h in cell.split()])
             modnros, modnro_rows = mod_nros(a.mod_nro)   # PEANUTS: NROs from mods
             nros = game_nros | modnros
             try:

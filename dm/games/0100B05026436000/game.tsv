@@ -19,7 +19,8 @@ modules	main subsdk1 sdk
 romfs_marker	game.win
 zip_store	.dat:.ogg:.win
 # The supplied RomFS registers but omits YYSwitchOutputLib and YYSwitchProfilerLib.
-nro_optional	2b7f2543d43aff1231b2384d80d73a80f431b7c5d6a9865d3d69874afeaa8cbe a6aae930ad39d5528112882a87c7873e1665c1fc404e6c2504611bddca616258
+nro_optional	2b7f2543d43aff1231b2384d80d73a80f431b7c5d6a9865d3d69874afeaa8cbe
+nro_optional	a6aae930ad39d5528112882a87c7873e1665c1fc404e6c2504611bddca616258
 
 # ---- Memory ----
 # The NPDM declares zero system resource. The 3.14 GiB startup heap fits the 3.25 GiB heap region.

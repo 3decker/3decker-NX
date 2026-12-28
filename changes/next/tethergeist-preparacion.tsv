@@ -1,0 +1,10 @@
+games	0100B05026436000
+area	juego
+kind	arreglo
+status	en prueba
+tier	todas
+es	Ya debería poder prepararse: la app buscaba dos piezas del código que el juego no trae y se detenía. En prueba, no tenemos el juego.
+pt	Agora deve ser possível preparar: o app procurava duas partes do código que o jogo não traz e parava. Em teste, não temos o jogo.
+en	It should now be possible to prepare it: the app looked for two pieces of code the game does not bring, and stopped. Being tested, we do not have the game.
+reports	3547
+source	dm/games/0100B05026436000/game.tsv
