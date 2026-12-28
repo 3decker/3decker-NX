@@ -107,7 +107,7 @@ final class AskDevForm {
 
     private static void send(MainActivity a, Draft d) {
         dev.peanuts.ui.Toasts.makeText(a, t(a, "Sending…"), Toast.LENGTH_SHORT).show();
-        String lang = dev.peanuts.ui.Lang.lang(a);
+        String lang = dev.peanuts.ui.Lang.web(a);
         String once = SendOnce.key("ask", d.topic, d.question, d.log);
         if (!SendOnce.begin(once)) return;   // 3DECKER-NX: on its way already
         new Thread(() -> {
