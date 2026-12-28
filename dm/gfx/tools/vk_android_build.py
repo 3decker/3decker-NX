@@ -731,6 +731,7 @@ def finish_with(S, key, w, job, c1, data):
             if rx.returncode or not os.path.exists(sp): return 'translation failed', ('integer-input retranslation: ' + rx.stderr.strip())[:160], None
             res = json.load(open(os.path.join(w, key + '.res.json'))); m = S.Module(open(sp, 'rb').read())
     vcull = stage == 'gs' and S.private_viewport_mask(m)   # before strip_unused_caps: the capability goes with the output
+    if stage == 'gs': S.private_viewport_index(m)   # 3DECKER-NX: the ViewportIndex output, which no capability of the module permits (vk_android_spv.py private_viewport_index)
     if stage == 'vs': S.split_input_arrays(m)   # PEANUTS(upstream-candidate): an input array as one input per attribute, which the replay can retype (vk_android_spv.py split_input_arrays)
     dropped = S.strip_unused_caps(m)
     added = S.formatless_storage_caps(m)
