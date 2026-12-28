@@ -6,7 +6,7 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 
-/** 3DECKER-NX: ProgressWords with the app's own tables (args: es.tsv, pt.tsv, id.tsv, ko.tsv), run by dm/tools/tests/test_android_usability.py: no English word may be left */
+/** 3DECKER-NX: ProgressWords with the app's own tables (args: es.tsv, pt.tsv, id.tsv, ko.tsv, th.tsv), run by dm/tools/tests/test_android_usability.py: no English word may be left */
 public final class ProgressWordsJvmTest {
     private static final String[] STEPS = {"Checking the game files", "Converting the game's code", "Finding the shaders", "Making shaders for this phone", "Finishing up"};
     private static final String[] TAILS = {": 1,203 of 1,890 files", ": 12,345 of 22,852", ": 7", ": 1,203 of 1,890 files, 45 % of a large file", ": 178,174 of 178,359 files, still reading slow files (7 min)", ": 45 % of a large file", ", 40 %",
@@ -30,6 +30,7 @@ public final class ProgressWordsJvmTest {
             };
             boolean indonesian = file.endsWith("id.tsv");   // "file" is the Indonesian word too, and "of" is "dari" there
             boolean korean = file.endsWith("ko.tsv");   // "of" is "/" there
+            boolean thai = file.endsWith("th.tsv");   // "of" is "จาก" there
             String english = "(?s).*\\b(of|step|" + (indonesian ? "files" : "files?") + "|large|still|reading|slow|working|news|for|the|left|about|under)\\b.*";
             for (String s : STEPS) for (String t : TAILS) {
                 String e = ProgressWords.text(s + t, known);
@@ -43,7 +44,7 @@ public final class ProgressWordsJvmTest {
             }
             // not such a line, or a step the table does not know: left to the other rules
             for (String s : new String[] {"Mario waits.", "Some new step: 3 of 4", "Finding the shaders", "40 %"}) if (ProgressWords.text(s, known) != null) throw new AssertionError(s);
-            if (!ProgressWords.text("making shaders for this phone: 3 of 4", known).matches(korean ? ".*3 / 4" : indonesian ? "[a-z].*3 dari 4" : "[a-z].*3 de 4")) throw new AssertionError("lower case");
+            if (!ProgressWords.text("making shaders for this phone: 3 of 4", known).matches(korean ? ".*3 / 4" : thai ? ".*3 จาก 4" : indonesian ? "[a-z].*3 dari 4" : "[a-z].*3 de 4")) throw new AssertionError("lower case");
         }
         System.out.println("ok");
     }

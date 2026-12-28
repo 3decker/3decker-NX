@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""3DECKER-NX: English texts of the app's own Java (android/app/src: main, ondevice and the small consoles) that have no row in the language tables (assets/3decker-nx/i18n/es.tsv, pt.tsv, id.tsv, ko.tsv).
+"""3DECKER-NX: English texts of the app's own Java (android/app/src: main, ondevice and the small consoles) that have no row in the language tables (assets/3decker-nx/i18n/es.tsv, pt.tsv, id.tsv, ko.tsv, th.tsv).
 
 The app builds its pages in English and dev.peanuts.ui.Lang swaps a text for its table row when the page is laid out (or when the code asks, Lang.any). A text
 made from parts ("Download " + name) matches a "{}" row ("Download {}"). This scan reads every string literal passed to a UI call (setText, setTitle,
@@ -26,7 +26,7 @@ JAVA = SRC / 'main/java'
 # The app's other source folders with texts of its own: Prepare on the phone and the small consoles. s2/android has string resources (Tx, strings.xml) instead
 MORE = tuple(SRC / d / 'java' for d in ('ondevice', 'gba', 'nds', 'n64', 'snes', 'sega', 'ps1'))
 I18N = ROOT / 'android/app/src/main/assets/3decker-nx/i18n'
-LANGS = ('es', 'pt', 'id', 'ko')
+LANGS = ('es', 'pt', 'id', 'ko', 'th')
 
 # Calls whose string arguments are texts a player reads (the method's own name, any receiver)
 UI_METHODS = {
@@ -402,7 +402,7 @@ def literals_outside_calls(src: str):
 
 
 def classify(name, recv, ctor, k, n):
-    """'ui' (any text), 'sentence' (only a sentence), 'skip', 'pt' (Lang.pick's English: the code has the Spanish), 'pick3', or 'id' (a text given in en, es and pt: only Indonesian and Korean take it from their tables)"""
+    """'ui' (any text), 'sentence' (only a sentence), 'skip', 'pt' (Lang.pick's English: the code has the Spanish), 'pick3', or 'id' (a text given in en, es and pt: only Indonesian, Korean and Thai take it from their tables)"""
     if name == 'Advice' and ctor:   # DriverAdvice.Advice(system, en, es, whyEn, whyEs, altEn, altEs, ...): the Spanish is given, Portuguese comes from the table
         return 'pt' if k in (1, 3, 5) else 'skip'
     if name == 'pick':
@@ -444,7 +444,7 @@ def scan(java_root: pathlib.Path = JAVA, tables: dict[str, Matcher] | None = Non
                 if tpl in es_values or not shown_text(tpl, how in ('sentence',)):
                     continue
                 for lang, mt in tables.items():
-                    if (how == 'pt' or pt_only) and lang == 'es' or how == 'id' and lang not in ('id', 'ko'):
+                    if (how == 'pt' or pt_only) and lang == 'es' or how == 'id' and lang not in ('id', 'ko', 'th'):
                         continue
                     if not mt.covers(tpl):
                         key = (rel, lang, tpl)
@@ -472,7 +472,7 @@ def read_baseline(p: pathlib.Path) -> set[tuple[str, str, str]]:
 
 def write_baseline(p: pathlib.Path, rows) -> None:
     keys = sorted({(r, lang, t) for r, lang, t, _ in rows})
-    head = ('# 3DECKER-NX: English texts with no row in es.tsv / pt.tsv / id.tsv / ko.tsv when this baseline was written (tools/i18n/check_untranslated.py --baseline).\n'
+    head = ('# 3DECKER-NX: English texts with no row in es.tsv / pt.tsv / id.tsv / ko.tsv / th.tsv when this baseline was written (tools/i18n/check_untranslated.py --baseline).\n'
             '# CI fails only on a text not listed here. Add the rows, then shrink this file with --update. path<TAB>lang<TAB>text (\\n = line break)\n')
     p.write_text(head + ''.join(f'{r}\t{lang}\t{esc(t)}\n' for r, lang, t in keys), encoding='utf-8', newline='\n')
 
@@ -510,7 +510,7 @@ def main(argv=None) -> int:
     if gone:
         print(f'{gone} baseline rows are translated now: shrink the file with --update')
     if new:
-        print(f'{len(new)} new untranslated texts: add es.tsv / pt.tsv / id.tsv / ko.tsv rows (a text made from parts: a "{{}}" row)', file=sys.stderr)
+        print(f'{len(new)} new untranslated texts: add es.tsv / pt.tsv / id.tsv / ko.tsv / th.tsv rows (a text made from parts: a "{{}}" row)', file=sys.stderr)
         return 1
     return 0
 
