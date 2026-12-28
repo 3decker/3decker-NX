@@ -68,6 +68,8 @@ SCALAR = {
     'CMD_RECLAIM_WRITE': ('cmd_reclaim_write', 'int'),   # 3DECKER-NX: hle_nvn.c hostseg_overwrite (game.tsv cmd_reclaim write)
     'NET_IPV4_LITERAL': ('net_ipv4_literal', 'int'),   # 3DECKER-NX: hle_net.c sk_gethost (game.tsv net_ipv4_literal)
     'NET_LOCAL_SOCKETS': ('net_local_sockets', 'int'),   # 3DECKER-NX: net_local.c (game.tsv net_local_sockets)
+    'MOVIE_VIDEO_OUTPUTS': ('movie_video_outputs', 'int'),   # PEANUTS: hle_movie.c (game.tsv movie_video_outputs)
+    'AUDIO_FOLLOW_OFF': ('audio_follow_off', 'int'),   # PEANUTS: peanuts.c pn_as_game_off, the audio follower (game.tsv audio_follow off)
     'LDN_DEVICE_DISABLED': ('ldn_device_disabled', 'int'),   # 3DECKER-NX: hle_offline.c h_ldn_Init (game.tsv ldn_device_disabled)
     'UNORM_TIE_RTNE': ('unorm_tie_rtne', 'int'),   # 3DECKER-NX: vka_shader.c unorm_tie (game.tsv unorm_tie_rtne)
     'GPU_FLOOR_FIXED': ('gpu_floor_fixed', 'int'),   # 3DECKER-NX: vka_dev.c floor_mode (game.tsv gpu_floor fixed)
@@ -124,6 +126,8 @@ LAYOUT = [
     ('net_ipv4_literal', 'u32'),   # 3DECKER-NX
     ('net_local_sockets', 'u32'),   # 3DECKER-NX
     ('unorm_tie_rtne', 'u32'),   # 3DECKER-NX
+    ('movie_video_outputs', 'u32'),   # PEANUTS
+    ('audio_follow_off', 'u32'),   # PEANUTS
     ('ldn_device_disabled', 'u32'),   # 3DECKER-NX
 ]
 
@@ -454,12 +458,14 @@ FIELD_NOTES = {
     'cmd_reclaim_write': '3DECKER-NX: game.tsv cmd_reclaim write (hle_nvn.c hostseg_overwrite: a host-lent command segment goes back when its list is written over)',
     'net_ipv4_literal': '3DECKER-NX: game.tsv net_ipv4_literal on (hle_net.c sk_gethost)',
     'net_local_sockets': '3DECKER-NX: game.tsv net_local_sockets on (net_local.c)',
+    'movie_video_outputs': 'PEANUTS: game.tsv movie_video_outputs, 0 = the host\'s count (hle_movie.c)',
+    'audio_follow_off': 'PEANUTS: game.tsv audio_follow off (peanuts.c pn_as_game_off: the sound keeps its own speed)',
     'ldn_device_disabled': '3DECKER-NX: game.tsv ldn_device_disabled on (hle_offline.c h_ldn_Init)',
     'unorm_tie_rtne': '3DECKER-NX: game.tsv unorm_tie_rtne on (vka_shader.c unorm_tie)',
     'gpu_floor_fixed': '3DECKER-NX: game.tsv gpu_floor fixed (vka_dev.c floor_mode: the fixed GPU clock floor by default; DM_VK_GPU_FLOOR_AUTO overrides)',
 }
 # Scalar macros whose call sites want an int (the field itself keeps its LAYOUT width): the #define casts, and the dump files print it as %d.
-INT_CAST = {'MOVIE_NV12_COLORSPACE', 'IKB_APPEAR_DELAY', 'DEPTH_MODE'}
+INT_CAST = {'MOVIE_NV12_COLORSPACE', 'MOVIE_VIDEO_OUTPUTS', 'IKB_APPEAR_DELAY', 'DEPTH_MODE'}
 # The C declaration of every LAYOUT field that is not a plain u32 / u64 / char[N] / u32[N]: arrays and row arrays, whose row types and caps live in profile_rt.h.
 ARRAY_DECL = {
     'modules': 'char modules[DM_PROFILE_MODULES_CAP][32]',

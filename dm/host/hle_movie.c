@@ -702,7 +702,9 @@ HLE_FORCE("_ZN5movie7DecoderC1ENS_11DecoderTypeENS_19DecoderOutputFormatENS_11De
     // offered (16 of 16 video, 59 of 64 audio), so how far its extractor gets ahead of the picture on screen is the video slots plus the 4 queued packets. With 8 that was 0.4 s, and the
     // audio behind the next video packet, whose clock the player follows, ran dry: 86 pictures in 25 s, a black screen with a loading icon. With 16 (or 32) all 1,960 play at 30 fps.
     // A video slot is allocated when first used, so the 8 more cost a greedy player 24 MB of NV12 at 1080p (64 MB as RGBA)
-    d->nout = !audio ? MD_NOUT_VIDEO : type == MD_TYPE_AAC ? MD_NOUT_AAC : MD_NOUT;
+    // Fewer for a player that waits for its own list of outputs to get short (the profile's movie_video_outputs): Project DIVA Mega Mix's wakes the thread that copies pictures out only
+    // with 7 or fewer in it, shown and waiting together (main+0x6fb564), so with 16 waiting its movies froze after 17 pictures. PEANUTS: igawa6/peanuts-native#3343
+    d->nout = !audio ? (DM_GAME_MOVIE_VIDEO_OUTPUTS ? DM_GAME_MOVIE_VIDEO_OUTPUTS : MD_NOUT_VIDEO) : type == MD_TYPE_AAC ? MD_NOUT_AAC : MD_NOUT;
     md_in_new(d, audio); for (int i = 0; i < MD_NIN; i++) d->infree[i] = i;
     d->ninfree = MD_NIN;
     /*PEANUTS 75c1a8cf*/ pthread_mutex_init(&d->pkm, NULL); pthread_cond_init(&d->pkc, NULL);

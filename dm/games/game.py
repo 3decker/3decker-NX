@@ -243,6 +243,10 @@ def header(g):
     if avl not in ('on', 'off'): sys.exit(f'{g.id}: avc_low_latency must be on or off: {avl}')   # PEANUTS
     auc = g.get('audio_clock', 'frames')   # PEANUTS: frames = the audio follower reads the game's pace from its presented frames (peanuts_audiosync.c); own = the game steps by measured time, none counted
     if auc not in ('frames', 'own'): sys.exit(f'{g.id}: audio_clock must be frames or own: {auc}')   # PEANUTS
+    auf = g.get('audio_follow', 'on')   # PEANUTS: off = the audio follower (peanuts_audiosync.c) leaves this game's sound at its own speed; PN_AUDIO_FOLLOW overrides
+    if auf not in ('on', 'off'): sys.exit(f'{g.id}: audio_follow must be on or off: {auf}')   # PEANUTS
+    mvo = g.get('movie_video_outputs', '0')   # PEANUTS: a video decoder's output slots in hle_movie.c; 0 = the host's 16 (MD_NOUT_VIDEO)
+    if not mvo.isdigit() or int(mvo) > 16: sys.exit(f'{g.id}: movie_video_outputs must be 1..16: {mvo}')   # PEANUTS
     ikbd = g.get('ikb_appear_delay', '0')   # PEANUTS: Calc ticks between InlineKeyboard::Appear and prompting (hle_swkbd.c h_ikb_Appear); 0 = default (1 tick)
     if not ikbd.isdigit() or int(ikbd) > 120: sys.exit(f'{g.id}: ikb_appear_delay must be 0 (default 1 tick) to 120: {ikbd}')   # PEANUTS
     ikbwg = g.get('ikb_word_guard', 'off')   # PEANUTS: on/off (default off): fire UnsetUserWordInfo released callback only when SetUserWordInfo registered words (hle_swkbd.c)
@@ -461,6 +465,8 @@ def header(g):
          f'#define DM_GAME_CMD_RECLAIM_WRITE {int(crw == "write")}',   # 3DECKER-NX: cmd_reclaim (hle_nvn.c hostseg_overwrite)
          f'#define DM_GAME_NET_IPV4_LITERAL {int(nil_k == "on")}',   # 3DECKER-NX: net_ipv4_literal (hle_net.c sk_gethost)
          f'#define DM_GAME_NET_LOCAL_SOCKETS {int(nls_k == "on")}',   # 3DECKER-NX: net_local_sockets (net_local.c)
+         f'#define DM_GAME_MOVIE_VIDEO_OUTPUTS {int(mvo)}',   # PEANUTS
+         f'#define DM_GAME_AUDIO_FOLLOW_OFF {int(auf == "off")}',   # PEANUTS
          f'#define DM_GAME_LDN_DEVICE_DISABLED {int(ldd_k == "on")}',   # 3DECKER-NX: ldn_device_disabled (hle_offline.c h_ldn_Init)
          f'#define DM_GAME_UNORM_TIE_RTNE {int(utr_k == "on")}',   # 3DECKER-NX: unorm_tie_rtne (vka_shader.c unorm_tie)
          f'#define DM_GAME_QOS_MAP {int(qm == "on")}',   # 3DECKER-NX: qos_map / qos_edges (hle_thread.c qos_map_init)

@@ -94,6 +94,8 @@
 #define DM_GAME_CMD_RECLAIM_WRITE (g_profile.cmd_reclaim_write)   // 3DECKER-NX: game.tsv cmd_reclaim write (hle_nvn.c hostseg_overwrite: a host-lent command segment goes back when its list is written over)
 #define DM_GAME_NET_IPV4_LITERAL (g_profile.net_ipv4_literal)   // 3DECKER-NX: game.tsv net_ipv4_literal on (hle_net.c sk_gethost)
 #define DM_GAME_NET_LOCAL_SOCKETS (g_profile.net_local_sockets)   // 3DECKER-NX: game.tsv net_local_sockets on (net_local.c)
+#define DM_GAME_MOVIE_VIDEO_OUTPUTS ((int)g_profile.movie_video_outputs)   // PEANUTS: game.tsv movie_video_outputs, 0 = the host's count (hle_movie.c)
+#define DM_GAME_AUDIO_FOLLOW_OFF (g_profile.audio_follow_off)   // PEANUTS: game.tsv audio_follow off (peanuts.c pn_as_game_off: the sound keeps its own speed)
 #define DM_GAME_LDN_DEVICE_DISABLED (g_profile.ldn_device_disabled)   // 3DECKER-NX: game.tsv ldn_device_disabled on (hle_offline.c h_ldn_Init)
 #define DM_GAME_UNORM_TIE_RTNE (g_profile.unorm_tie_rtne)   // 3DECKER-NX: game.tsv unorm_tie_rtne on (vka_shader.c unorm_tie)
 #define DM_GAME_GPU_FLOOR_FIXED (g_profile.gpu_floor_fixed)   // 3DECKER-NX: game.tsv gpu_floor fixed (vka_dev.c floor_mode: the fixed GPU clock floor by default; DM_VK_GPU_FLOOR_AUTO overrides)
