@@ -286,6 +286,13 @@ For a replaced DSP renderer the size query keeps the service's work-buffer contr
 
 `DM_AUDIO=1 DM_AUDIO_MUTE=1` takes the real Core Audio path with the output silenced, and `DM_OE_SCRIPT="bg=1@60,bg=0@66"` runs the same sequence as the iOS lifecycle callbacks (focus, audio take-over, guest clock freeze, graphics suspend). Send `dmhost` `SIGSTOP` / `SIGCONT` between the two to imitate iOS suspending the process. The silent sink that stands in while in the background does not make up the time the process was suspended (it used to pull seconds' worth at once and log hundreds of underruns).
 
+### Silent after a long sleep: the shared endpoint froze (Android)
+
+- **Symptom:** the game runs on after hours of sleep but stays silent until it is restarted or headphones are plugged in. The log repeats `[RED] audio #0: the device has not called back for 2204 ms while playing (stream lost/error)` and `AudioUnit restarted` every few seconds for each output.
+- **Cause:** audioserver plays every shared AAudio stream of the app through one endpoint, which lives until the last stream on it is closed. After the sleep that endpoint accepts opens and starts but moves no frame. A suspend only stopped the streams, and the watchdog reopened each output on its own schedule, so with two outputs one stream was always open and every retry got the frozen endpoint back.
+- **Fix:** ported from Peanuts Native #4072, for both hosts. A suspend closes the streams of all outputs, stopped ones included, and the resume opens new ones (`aa_drop`, `hle_audio.c`). When an output is silent again after a restart, the watchdog closes every output's stream before it opens one (`aa_drop_all`). The feeder ring's measured size is kept over the suspend when the device is the same (3decker-NX).
+- **Check (open):** `dm/tools/tests/test_audio_frozen.py` plays two outputs through a stand-in endpoint that freezes: without the fix they stay silent. The pull request's author tried it on an AYN Odin 3 (Android 15) after sleeps of 3 and 13 hours; not run on a phone here.
+
 ### Several outputs at once (`audio #N`)
 
 - **Symptom:** combined numbers mislead: one fully fed output plus one fed by nobody look like "every other callback underruns, 2.0 blocks queued".

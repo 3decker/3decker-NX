@@ -271,6 +271,7 @@ static OSStatus au_create(aout *a) {
 }
 static au_status_t au_start(au_t au) { return AudioOutputUnitStart(au); }
 static void au_stop(au_t au) { AudioOutputUnitStop(au); }
+static void aa_drop(au_t au) { (void)au; }   // AAudio only
 static void au_teardown(au_t au) { AudioUnitUninitialize(au); AudioComponentInstanceDispose(au); }   // after a media services reset: the listeners went with the old session
 #else
 // AAudio: one low-latency stream per output, PCM16 at 48 kHz with the output's device channels (a six-channel output is downmixed by pull_device, as on Apple), whose data callback
@@ -289,7 +290,8 @@ enum { FEED_RING = 8192, FEED_MIN_BURST = 288, FEED_CHUNK = 240, FEED_MAXCH = 8 
 // 2 a ring made while the stream plays: the next callback takes blocks one last time and sets 1, and only then the feeder starts (one consumer of the queue at a time)
 struct aa_out { AAudioStream *s; aout *a; int rate, ch; nx_rs rs; int16_t *scratch; uint32_t scratch_frames; _Atomic int lost;
                 int16_t *ring; _Atomic uint32_t target; _Atomic uint32_t rh, rt; pthread_t ft; _Atomic int frun; _Atomic int fon;   // the ring, in frames of 48 kHz at the device's channels
-                aa_demand dem; _Atomic uint32_t want; int32_t burst; };
+                aa_demand dem; _Atomic uint32_t want; int32_t burst;
+                int32_t kdev, kburst; uint32_t keep; };   // 3DECKER-NX: aa_drop: the device, burst and ring size of the stream it closed, for the next one on the same device
 // One look: moves what the ring lacks from the game's blocks, and returns how long to sleep, us (3DECKER-NX: a function of its own for the host test)
 static useconds_t aa_feed_step(struct aa_out *o, useconds_t look) {
     aout *a = o->a; int16_t tmp[FEED_CHUNK * FEED_MAXCH];
@@ -439,6 +441,10 @@ static aaudio_result_t aa_open(struct aa_out *o) {
     }
     if (want < o->rate / 100) want = o->rate / 100;
     const char *e = getenv("DM_DBG_AU_FRAMES"); if (e && atoi(e) > 0) want = atoi(e);
+    if (o->keep) {   // 3DECKER-NX: the same device after aa_drop: the ring it was measured to need, not learnt again with a cut in the sound after each return to the game
+        if (burst == o->kburst && AAudioStream_getDeviceId(o->s) == o->kdev && (o->ring ? o->target < o->keep : (o->ring = malloc((size_t)FEED_RING * 2 * o->ch)) != NULL)) o->target = o->keep;
+        o->keep = 0;
+    }
     int32_t got = AAudioStream_setBufferSizeInFrames(o->s, want);
     LOGQ(audio, "audio #%d AAudio stream: %d Hz, %d channels, burst %d frames, buffer %d frames (asked %d), %s, %s, device %d", o->a->id, o->rate, o->ch, burst, got, want,
         AAudioStream_getPerformanceMode(o->s) == AAUDIO_PERFORMANCE_MODE_LOW_LATENCY ? "low latency" : "not low latency",
@@ -470,6 +476,14 @@ static void au_stop(au_t o) {
     aa_feed_stop(o);   // after the last callback
 }
 static void au_dispose(au_t o) { if (o) { aa_close(o); free(o); } }
+// 3DECKER-NX: ported from Peanuts Native #4072 (phttkhai01, GPL-3.0). Close a stopped output's stream; its next start opens a new one. audioserver plays every shared stream of the app
+// through one endpoint, which lives until the last stream on it is closed, stopped ones included. An endpoint can freeze (after a long sleep: it takes starts and moves no frame), and
+// only closing every stream gets a new one
+static void aa_drop(au_t o) {
+    if (!o) return;
+    if (o->s) { o->kdev = AAudioStream_getDeviceId(o->s); o->kburst = o->burst; o->keep = o->ring ? atomic_load(&o->target) : 0; }
+    aa_close(o); atomic_store(&o->lost, 1);
+}
 static void au_teardown(au_t o) { au_dispose(o); }
 #endif
 // OpenAudioOut runs on the game's thread, and creating the AudioUnit takes about 24 KB of stack (measured on the Mac: component lookup, instance, Initialize), more than some game threads have
@@ -559,6 +573,15 @@ static void stats_drain(void) {
     pthread_mutex_unlock(&g_aos_lock);
     for (int i = 0; i < n; i++) stats_log(&reports[i]);
 }
+// Close every output's stream at once, so the next one opened gets a new endpoint (aa_drop); the others that were playing restart at the watchdog's next look. Callers hold g_aos_lock
+static void aa_drop_all(aout *failed, uint64_t now) {
+    for (int i = 0; i < AOMAX; i++) {
+        aout *b = g_aos[i]; if (!b || !b->au) continue;
+        if (b != failed && b->backend == BK_AU) { au_stop(b->au); b->backend = BK_NONE; null_start(b); b->stalled = 1; b->retry_at = now; }
+        aa_drop(b->au);
+    }
+    LOG("audio #%d: silent again after a restart: every output's stream is closed for a new endpoint", failed->id);
+}
 static void *au_watchdog(void *p) {
     (void)p;
     for (;;) {
@@ -577,7 +600,9 @@ static void *au_watchdog(void *p) {
             } else if (lost || (n == a->wd_n && t - a->wd_t > wd_stall_ns())) {
                 LOG("[RED] audio #%d: the device has not called back for %.0f ms while playing%s: the silent sink stands in, retrying the AudioUnit",
                     a->id, (t - a->wd_t) / 1e6, lost ? " (stream lost/error)" : "");
+                int again = a->retry_ms == 1000;   // the restart brought no callback either: the endpoint itself may be frozen, and one output reopened alone would get it back
                 au_stop(a->au); a->backend = BK_NONE; null_start(a);
+                if (again) aa_drop_all(a, t);
                 a->stalled = 1; a->retry_ms = a->retry_ms ? (a->retry_ms < 8000 ? a->retry_ms * 2 : 8000) : 1000; a->retry_at = t + (uint64_t)a->retry_ms * 1000000;
             } else if (n != a->wd_n) {
                 a->retry_ms = 0;
@@ -1026,7 +1051,8 @@ void dm_audio_suspend(int on) {
             aout *a = g_aos[i];
             if (!a || !a->au) continue;
             // While suspended the silent sink consumes in real time instead: otherwise buffers are no longer released, the FMOD output thread waits forever and the game's audio pacing stalls (same for an incoming call interruption)
-            if (on) { if (a->backend == BK_AU) { au_stop(a->au); null_start(a); } }
+            // The streams are closed, not only stopped, those of stopped outputs too: a sleep can freeze the endpoint they share, and one stream left open would keep it (aa_drop)
+            if (on) { int playing = a->backend == BK_AU; if (playing) au_stop(a->au); aa_drop(a->au); if (playing) null_start(a); }
             else if (a->backend == BK_NULL) {
                 // The session may still be held by someone else (back in the game with a call not yet hung up): not fatal, the silent sink keeps covering and the watchdog retries
                 null_stop(a); a->stalled = 0; au_go(a, now_ns()); failed |= a->backend != BK_AU; }
