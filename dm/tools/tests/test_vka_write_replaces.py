@@ -6,7 +6,8 @@ import subprocess
 import tempfile
 import unittest
 
-VK = Path(__file__).resolve().parents[3] / 'dm/gfx/vk_android'
+GFX = Path(__file__).resolve().parents[3] / 'dm/gfx'
+TREES = ('vk_android', 'vk_android_mali')
 
 PRELUDE = r'''
 #include <assert.h>
@@ -17,9 +18,10 @@ PRELUDE = r'''
 #include <stdlib.h>
 #include <string.h>
 #include "nvn_tex.h"
+@FOLLOW@
 
 enum { ST_ZERO = 0, ST_FILL = 1, ST_TRACK = 2 };
-enum { NVN_TEXTURE_FLAGS_LINEAR = 8, NVN_TEXTURE_FLAGS_LINEAR_RENDER_TARGET = 16, T2D = 1, T2DARR = 3, RGBA8 = 0x25, SRGB8 = 0x38, SIZE = 64 };
+enum { T2D = 1, T2DARR = 3, RGBA8 = 0x25, SRGB8 = 0x38, SIZE = 64 };
 #define VLOG(...) ((void)0)
 
 typedef struct { uint8_t kind, bw, bh, bpb; } vka_fmt;
@@ -28,13 +30,12 @@ typedef struct vka_img {
     struct { int z; } m;
     uint32_t w, h, levels, layers, depth, samples;
     int refs, gpu_owned, cpu_dirty, track, mode, is_video, rsc, base, pdead, from_mem, wt, wb_pending;
-    uint8_t gl_ahb, tf, tf_key, sb_ok; uint32_t nkids, rw_pend; uint64_t linger;
+    int mali_bc_dec; uint8_t gl_ahb, tf, tf_key, tf_in, sb_ok; uint32_t nkids, rw_pend; uint64_t linger;
     const void *vpool, *rs;
     struct vka_img *par, *next;
     uint32_t *px;   // what the image holds
 } vka_img;
-typedef struct { uint64_t serial; uint8_t *mem; nvn_texdesc d; nvn_texlayout L; } tex_t;
-typedef struct { int32_t xoffset, yoffset, zoffset, width, height, depth; } NVNcopyRegion;
+typedef struct { uint64_t serial; uint8_t *mem; nvn_texdesc d; nvn_texlayout L; const void *pool; } tex_t;
 typedef struct { uint64_t serial; vka_img *im; } smap_ent;
 
 static pthread_mutex_t g_tmu = PTHREAD_MUTEX_INITIALIZER;
@@ -52,19 +53,31 @@ static void tf_img_mode0(vka_img *im) { im->tf = 0; }
 static void tf_img_untracked(vka_img *im) { im->tf = im->tf_key = 0; }
 static int img_pool_dead(const vka_img *im) { return im->pdead; }
 static void unref_locked(vka_img *im) { assert(im->refs > 1); im->refs--; }
+static int g_on;   // DM_VK_TEX_CPUW
+#define VKA_ENV(k, d) (g_on)
+static int pool_sparse(const void *p) { return p != NULL; }
+static vka_gwr g_tfgw;
+static vka_img *g_live[32], *g_linger[8]; static int g_nlive, g_nlinger;
+static void linger_drop_at(int i) {   // its last reference: the image is gone
+    vka_img *im = g_linger[i], **p = &g_all; g_linger[i] = g_linger[--g_nlinger];
+    while (*p != im) p = &(*p)->next;
+    *p = im->next;
+    for (int k = 0; k < g_nlive; k++) if (g_live[k] == im) { g_live[k] = g_live[--g_nlive]; break; }
+    vka_gwr_drop(&g_tfgw, im); free(im->px); free(im);
+}
 static vka_img *vka_img_replaced(const tex_t *t, const vka_img *own, unsigned level, unsigned layer0, const NVNcopyRegion *r);
 '''
 
 MAIN = r'''
 static uint8_t g_mem[SIZE * SIZE * 4 * 2];
 static tex_t texture(uint64_t serial, int format) {   // (linear bytes stand in for the block-linear ones: the storage's layout is not looked at here)
-    tex_t t = {serial, g_mem, {T2D, format, 0, 0, SIZE, SIZE, 1, 1, 0, 0}, {SIZE * SIZE * 4, SIZE * SIZE * 4, 512, 1, 4, 3, 0}};
+    tex_t t = {serial, g_mem, {T2D, format, 0, 0, SIZE, SIZE, 1, 1, 0, 0}, {SIZE * SIZE * 4, SIZE * SIZE * 4, 512, 1, 4, 3, 0}, NULL};
     return t;
 }
 static vka_img *image(const tex_t *t, int mode) {
     vka_img *im = calloc(1, sizeof *im);
     *im = (vka_img){.serial = t->serial, .mem = t->mem, .d = t->d, .L = t->L, .f = {0, 1, 1, 4}, .w = SIZE, .h = SIZE, .levels = 1, .layers = 1, .depth = 1, .samples = 1, .refs = 1, .mode = mode, .next = g_all};
-    im->px = calloc(SIZE * SIZE, 4); g_all = im; map_put(t->serial, im);
+    im->px = calloc(SIZE * SIZE * 2, 4); g_all = im; g_live[g_nlive++] = im; map_put(t->serial, im);
     return im;
 }
 static vka_img *get(const tex_t *t) {   // vka_tex_get: the texture's image, a live one of the same storage and shape, or a new one filled from storage the CPU wrote
@@ -75,7 +88,8 @@ static vka_img *get(const tex_t *t) {   // vka_tex_get: the texture's image, a l
     if (cw) memcpy(im->px, t->mem, SIZE * SIZE * 4);
     return im;
 }
-static void draw(const tex_t *t, uint32_t c) { vka_img *im = get(t); for (int i = 0; i < SIZE * SIZE; i++) im->px[i] = c; im->gpu_owned = 1; }
+static void draw(const tex_t *t, uint32_t c) { vka_img *im = get(t); for (int i = 0; i < SIZE * SIZE; i++) im->px[i] = c; im->gpu_owned = 1;
+    if (im->tf_in != 1) im->tf_in = (uint8_t)vka_gwr_add(&g_tfgw, (uint64_t)(uintptr_t)im->mem, (uint64_t)(uintptr_t)im->mem + im->L.size, im); }
 static void prepare(void) {   // vka_tex_prepare: the whole uploads, then the region copies
     for (int i = 0; i < g_nredo; i++) {
         vka_img *im = g_redo[i]; if (!im || !im->cpu_dirty) continue;
@@ -100,6 +114,7 @@ static void write_texels(const tex_t *t, int x, int y, int w, int h, uint32_t c)
 static int holds(const vka_img *im, uint32_t c) { for (int i = 0; i < SIZE * SIZE; i++) if (im->px[i] != c) return 0; return 1; }
 static void reset(void) {
     prepare(); while (g_all) { vka_img *n = g_all->next; free(g_all->px); free(g_all); g_all = n; }
+    g_nlive = g_nlinger = 0; vka_gwr_free(&g_tfgw);
     memset(g_smap, 0, sizeof g_smap); memset(g_mem, 0, sizeof g_mem); g_cpuw = 0;
 }
 
@@ -131,6 +146,31 @@ int main(void) {
     // a written texture of several levels or layers: one write is not all of its storage
     #define PART(set) do { tex_t p = texture(4, RGBA8); set; draw(&a, 1); write_texels(&p, 0, 0, SIZE, SIZE, 2); prepare(); assert(get(&a)->gpu_owned && holds(get(&a), 1)); reset(); } while (0)
     PART(p.d.levels = 2); PART(p.d.depth = 2); PART(p.d.samples = 4);
+
+    // DM_VK_TEX_CPUW (3DECKER-NX, after pull request #4086): pictures of another shape or start over the written storage
+    #define TALL(n) tex_t n = texture(5, RGBA8); n.d.height = 2 * SIZE; n.L.size *= 2; n.L.layer_size *= 2
+    #define SPAN(t) vka_gwr_max(&g_tfgw, (uint64_t)(uintptr_t)(t).mem, (uint64_t)(uintptr_t)(t).mem + (t).L.size, NULL, NULL)
+    for (g_on = 0; g_on < 2; g_on++) {
+        // a lingering picture of twice the height: with the switch it goes, without it stays as it was
+        { TALL(t); vka_img *o = image(&t, ST_ZERO); draw(&t, 1); map_get(5)->serial = 0; g_linger[g_nlinger++] = o;
+          write_texels(&b, 0, 0, SIZE, SIZE, 2); prepare(); assert(g_nlinger == !g_on && (SPAN(b) == 0) == g_on); } reset();
+        // a live one: only its written half is taken out of the GPU-written ranges, the picture itself stays the GPU's, and its next drawing puts the whole range back
+        { TALL(t); vka_img *o = image(&t, ST_ZERO); draw(&t, 1); write_texels(&b, 0, 0, SIZE, SIZE, 2); prepare();
+          tex_t up = texture(6, RGBA8); up.mem += up.L.size;
+          assert(o->gpu_owned && holds(o, 1) && SPAN(up) && (SPAN(b) == 0) == g_on && o->tf_in == 1 + g_on); draw(&t, 3); assert(o->tf_in == 1 && SPAN(b) && g_tfgw.n == 1); } reset();
+        // a smaller picture inside a whole write: the storage's from here on; inside a write of a part: still the GPU's
+        for (int part = 0; part < 2; part++) {
+            TALL(t); vka_img *o = image(&b, ST_ZERO); draw(&b, 1); t.d.depth = part ? 2 : 1;
+            uint32_t px = 2; NVNcopyRegion r = {0, 0, 0, SIZE, 2 * SIZE, 1}; uint8_t *src = calloc(SIZE * SIZE * 2, 4); (void)px;
+            mtl_tex_write_region(&t, 0, 0, &r, src, 0, 0); prepare(); free(src);
+            assert(o->gpu_owned == !(g_on && !part) && holds(o, o->gpu_owned ? 1 : 0)); reset();
+        }
+        // packaged data and a write of a part through the other path
+        draw(&a, 1); mtl_tex_explicit_write(&b, 1, 0); prepare(); assert(get(&a)->gpu_owned && (SPAN(b) == 0) == g_on); reset();
+        draw(&a, 1); mtl_tex_explicit_write(&b, 0, 1); prepare(); assert(get(&a)->gpu_owned == !g_on); reset();
+        // a sparse pool is left alone
+        { tex_t s = b; s.pool = &other; draw(&a, 1); mtl_tex_explicit_write(&s, 1, 1); assert(get(&a)->gpu_owned && SPAN(b)); } reset();
+    }
     free(g_reg_writes); free(g_redo);
     return 0;
 }
@@ -142,15 +182,20 @@ class WriteReplacesDrawnImage(unittest.TestCase):
         cc = shutil.which('cc')
         if not cc:
             self.skipTest('needs a C compiler')
-        sync, tex = (VK / 'vka_tex.c').read_text(encoding='utf-8'), (VK / 'vka_tex.c').read_text(encoding='utf-8')
+        for tree in TREES:
+            with self.subTest(tree=tree):
+                self.check(cc, GFX / tree)
+
+    def check(self, cc, vk: Path) -> None:
+        sync = tex = (vk / 'vka_tex.c').read_text(encoding='utf-8')
         part = lambda s, a, b: s[s.index(a):s.index(b, s.index(a))]
         code = part(sync, 'static vka_img **g_redo;', '// Unreal grows a texture') + part(sync, 'static int reg_write_overlap(', '// ---------- Descriptor tables ----------')
         code += part(tex, 'static vka_img *vka_img_replaced(', '// Texture follow (vka_texfollow.h): an image the GPU wrote')
         with tempfile.TemporaryDirectory() as tmp:
             src, out = Path(tmp) / 'replaces.c', Path(tmp) / 'replaces'
-            src.write_text(PRELUDE + code + MAIN, encoding='utf-8')
+            src.write_text(PRELUDE.replace('@FOLLOW@', (vk / 'vka_texfollow.h').read_text(encoding='utf-8')) + code + MAIN, encoding='utf-8')
             build = subprocess.run([cc, '-std=c11', '-O1', '-Wall', '-Wextra', '-Werror', '-Wno-unused-function', '-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-pthread',
-                                    '-I', str(VK.parent / 'nvn'), str(src), '-o', str(out)], capture_output=True, text=True)
+                                    '-I', str(GFX / 'nvn'), str(src), '-o', str(out)], capture_output=True, text=True)
             self.assertEqual(build.returncode, 0, build.stderr)
             run = subprocess.run([str(out)], capture_output=True, text=True)
             self.assertEqual(run.returncode, 0, run.stderr)

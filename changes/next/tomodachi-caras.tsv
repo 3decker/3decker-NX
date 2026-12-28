@@ -1,0 +1,8 @@
+games	010051F0207B2000
+kind	gráficos
+status	en prueba
+tier	todas
+es	Posible arreglo de la pintura de cara que sale negra. Viene encendido («Arreglo de caras pintadas»). Falta comprobarlo en esta app.
+pt	Possível correção da pintura de rosto que fica preta. Já vem ligado («Correção de rostos pintados»). Falta confirmar neste app.
+en	Possible fix for face paint that comes out black. It is on by default («Painted faces fix»). Still to be checked in this app.
+source	game.tsv option DM_VK_TILED_WB_PLACE (Peanuts Native pull request #3954, 21658d2ba)

@@ -52,6 +52,9 @@ static inline int vkid_spv_scan(const uint32_t *w, size_t nw, vkid_tab *t) {
 // RG16F texel, its halves packed into the words. A raw read of any other texel (RGBA8, R11G11B10, RGB10A2, a 16-bit UNORM...) needs its bits, which only a view in the
 // declared format gives (Kirby Star Allies, Ocarina of Time, FIFA 18's image_raw32): never floatized. A raw read the size of the texel with declared-format views on: that view
 // already gives the bits, and no shader variant is made
+// 3DECKER-NX: after peanuts-native pull request #4084 (GPL-3.0). mode is vka_shader.idecl_views: 0 no declared-format views, 1 for every image, 2 only for a texture the
+// game made as an image (nvn_image). Such a texture is drawn uncompressed on Qualcomm's driver anyway, so the format list costs it nothing there
+static inline int vkid_views(int mode, int nvn_image) { return mode == 1 || (mode == 2 && nvn_image); }
 enum { VKID_F_NONE = 0, VKID_F_CAST = 1, VKID_F_H4 = 2, VKID_F_H2 = 3 };
 enum { VKID_R32_UINT = 98, VKID_R32_SINT = 99, VKID_R32_SFLOAT = 100, VKID_R32G32_UINT = 101, VKID_R32G32_SINT = 102, VKID_R32G32_SFLOAT = 103,
        VKID_R32G32B32A32_UINT = 107, VKID_R32G32B32A32_SINT = 108, VKID_R32G32B32A32_SFLOAT = 109, VKID_R16G16_SFLOAT = 83, VKID_R16G16B16A16_SFLOAT = 97 };

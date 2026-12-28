@@ -528,6 +528,7 @@ DM_VK_IMGMEM_BLOCK_MB	developer	Memory			text			both
 DM_VK_IMGMEM_FIT	developer	Memory			text			both						
 DM_VK_IMG_DEAD	developer	Memory			text			both						
 DM_VK_IMG_DECL	developer	Graphics			text		0 with Qualcomm's driver, 1 with others	both						
+DM_VK_IMG_DECL_NVN	developer	Graphics			text			both						
 DM_VK_IMG_DECL_REMAKE	developer	Graphics			text			both						
 DM_VK_IMG_DUMP	developer	Diagnostics			text			both						
 DM_VK_IMG_FAMILY	developer	Memory			text		1: on for every game; 0 each image its own memory	both						
@@ -776,6 +777,7 @@ DM_VK_TBUF_SHARE	advanced	Performance	Share repeated buffers	Mortal Kombat 1 run
 DM_VK_TBUF_STATIC	developer	Graphics			text		1: on for every game; 0 copies every submission	both						
 DM_VK_TEST_HANG	developer	Diagnostics			text			both						
 DM_VK_TEXU_ELEM	developer	Diagnostics			text			both						
+DM_VK_TEX_CPUW	developer	Graphics			text			both						
 DM_VK_TEX_DYN	developer	Diagnostics			text		the proof, for every game	both						
 DM_VK_TEX_FOLLOW	developer	Graphics			text		1: on for every game; 0 the profile keys alone	both						
 DM_VK_TEX_FOLLOW_OFF	developer	Graphics			text		1: texture follow off for this game (a profile option)	both						
@@ -797,6 +799,7 @@ DM_VK_TEX_TRACK	developer	Diagnostics			text			both
 DM_VK_TEX_WILLNEED	developer	Graphics			text			both						
 DM_VK_THERMAL_BG	developer	Performance			text		2 in the Mali APK, off in the others	both						
 DM_VK_TILED_WB	developer	Diagnostics			text			both						Rendered texture storage A/B test
+DM_VK_TILED_WB_PLACE	developer	Graphics			text			both						
 DM_VK_TL_HOST	developer	Graphics			text			both						
 DM_VK_TL_POLL	developer	Diagnostics			text			both						
 DM_VK_TS_LOG	developer	Diagnostics			text			both						
