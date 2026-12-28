@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import hostcc  # the POSIX calls a Windows C library lacks
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -12,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[3]
 class FloorAuto(unittest.TestCase):
     @unittest.skipUnless(shutil.which('cc'), 'C compiler required')
     def test_host_dcvs_floor_auto(self):
-        dev_src = (ROOT / 'dm/gfx/vk_android/vka_dev.c').read_text()
+        dev_src = (ROOT / 'dm/gfx/vk_android/vka_dev.c').read_text(encoding='utf-8')
         start = dev_src.index('enum { FSPAN = 64 };')
         end = dev_src.index('void vka_floor_stats(', start)
         dev_block = dev_src[start:end]
@@ -247,9 +248,9 @@ int main(int argc, char **argv) {
         ]
         with tempfile.TemporaryDirectory() as td:
             src, exe = Path(td) / 'floor_auto.c', Path(td) / 'floor_auto'
-            src.write_text(harness)
-            built = subprocess.run(
-                ['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-Wno-address', str(src), '-o', str(exe)],
+            src.write_text(harness, encoding='utf-8', newline='')
+            built = hostcc.run(
+                ['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-Wno-address', '-Wno-unknown-warning-option', '-Wno-unused-but-set-global', str(src), '-o', str(exe)],
                 capture_output=True, text=True,
             )
             self.assertEqual(built.returncode, 0, built.stderr)

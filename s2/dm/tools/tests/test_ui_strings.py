@@ -8,6 +8,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import ui_strings as U  # noqa: E402
 
+REPO = Path(__file__).resolve().parents[3]
+
 SAMPLE = '''package x;
 class A {
     // Ui.small(c, "Not a string in code")
@@ -31,7 +33,7 @@ class Inventory(unittest.TestCase):
     def scan(self, text):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / 'A.java'
-            p.write_text(text, encoding='utf-8')
+            p.write_text(text, encoding='utf-8', newline='')
             return [lit for _, lit in U.scan(p)]
 
     def test_finds_the_listed_calls(self):
@@ -54,6 +56,26 @@ class Inventory(unittest.TestCase):
         bad = U.violations()
         self.assertEqual(bad, [], 'hard-coded UI text (move it to strings.xml, or list it in dm/tools/ui_strings_allow.txt with a reason):\n'
                          + '\n'.join(f'{f}:{ln}: {lit}' for f, ln, lit in bad))
+
+    def test_the_apps_translations_have_every_text_given_to_them(self):   # 3DECKER-NX: S2Hooks.t(c, "English") reads the app's own tables: a text without a row stays English
+        tables = REPO.parent / 'android/app/src/main/assets/3decker-nx/i18n'
+        if not tables.is_dir(): self.skipTest("the app's i18n tables are in the repository this module lives in")
+        texts = {t.replace('\\"', '"') for root in U.ROOTS for p in sorted(root.rglob('*.java')) for _, t in U.app_texts(p)}
+        self.assertGreater(len(texts), 40)
+        for lang in ('es', 'pt', 'id'):
+            rows = {ln.split('\t')[0] for ln in (tables / f'{lang}.tsv').read_text(encoding='utf-8').splitlines() if '\t' in ln and not ln.startswith('#')}
+            self.assertEqual(sorted(texts - rows), [], f'{lang}.tsv has no row for these')
+
+    def test_texts_given_to_a_translation_are_not_hard_coded(self):
+        src = """class A {
+    private static String t(Context c, String s) { return S2Hooks.t(c, s); }
+    void f(Context c) { Ui.small(c, S2Hooks.t(c, "Clear this build")); Ui.small(c, t(c, "Build cleared")); Ui.small(c, "Left in English"); }
+}
+"""
+        self.assertEqual(self.scan(src), ['Left in English'])
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / 'A.java'; p.write_text(src, encoding='utf-8', newline='')
+            self.assertEqual(sorted(t for _, t in U.app_texts(p)), ['Build cleared', 'Clear this build'])
 
     def test_allow_list_has_no_stale_lines(self):
         have = {(f, lit) for f, hits in U.inventory().items() for _, lit in hits}

@@ -1,9 +1,11 @@
 """Mods (android/app/.../Mods.java: the data mods' folders, the zip import and the RomFS overlay line) on the JVM, and the launcher wiring: the row (every game), the picker result, the start's overlay."""
+import os
 import shutil
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 SRC = REPO / 'android/app/src/main/java/dev/nxnative/android'
@@ -20,10 +22,11 @@ class Mods(unittest.TestCase):
         self.assertIn('Mods.addTo(env, ModsUi.overlay(this, id));', (SRC / 'GameActivity.java').read_text(encoding='utf-8'))
 
     @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
+    @unittest.skipIf(os.name == 'nt', "ModsJvmTest checks Android's '/' paths in the results")
     def test_jvm(self):
         with tempfile.TemporaryDirectory(prefix='mods_') as tmp:
-            subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', tmp, str(SRC / 'Mods.java'), str(TEST)], check=True, capture_output=True, text=True)
-            r = subprocess.run(['java', '-cp', tmp, 'dev.nxnative.android.ModsJvmTest'], capture_output=True, text=True)
+            javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', tmp, str(SRC / 'Mods.java'), str(TEST)], check=True, capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', tmp, 'dev.nxnative.android.ModsJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 

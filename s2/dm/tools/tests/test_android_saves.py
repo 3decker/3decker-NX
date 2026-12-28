@@ -3,12 +3,15 @@ roll-forward journal it shares with the host's plat_rename_swap) and its game ta
 android/app/src/jvmtest's LauncherJvmTest. Also: the lock held by another process, and the journal's recovery rules checked against the host's own plat_swap_recover
 (its swap code cut out of dm/host/plat/plat_android.c and compiled for the local POSIX host), case by case, so the two sides keep one format and one set of rules.
 Skipped without a JDK (the C half: without cc)."""
+import os
 import re
 import shutil
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
+import hostcc  # the POSIX calls a Windows C library lacks
 
 REPO = Path(__file__).resolve().parents[3]
 WORDS = REPO / 'android/app/src/main/java/dev/nxnative/android/Words.java'   # the pure classes' text (Words), compiled with them
@@ -23,7 +26,12 @@ public final class BuildConfig {
 }
 '''
 # glibc declares nftw and FTW_DEPTH / FTW_PHYS only with the XSI declarations on
-HARNESS = '''#define _XOPEN_SOURCE 700
+HARNESS = '''#ifdef _WIN32
+#include "posix_on_windows.h"
+static int win_remove(const char *p) { return remove(p) && _rmdir(p) ? -1 : 0; }   // an empty folder too
+#define remove win_remove
+#else
+#define _XOPEN_SOURCE 700
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -34,6 +42,7 @@ HARNESS = '''#define _XOPEN_SOURCE 700
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#endif
 #define LOG(...) (printf(__VA_ARGS__), printf("\\n"))
 #define LOGQ(g, ...) LOG(__VA_ARGS__)
 #define LOG_ON(g) 1
@@ -45,9 +54,10 @@ int main(int argc, char **argv) { (void)argc; plat_swap_recover(argv[1]); return
 def swap_code():
     """plat_android.c's journal: swap_rm_cb … plat_swap_recover, without plat_rename_swap (Linux's renameat2). macOS's nftw refuses a file as its root (ENOTDIR),
     which bionic's and glibc's take, so on the Mac swap_rm_tree removes a file itself"""
-    s = PLAT.read_text()
+    s = PLAT.read_text(encoding='utf-8')
     a = s.index('static int swap_rm_cb'); b = s.index('// Linux keeps an application')
-    code = re.sub(r'int plat_rename_swap\(.*?\n}\n', '', s[a:b], flags=re.S)
+    helper = s.index('static struct dirent *save_next(')
+    code = s[helper:s.index('\n', helper)] + '\n' + re.sub(r'int plat_rename_swap\(.*?\n}\n', '', s[a:b], flags=re.S)
     rm = 'static int swap_rm_tree(const char *p) { return nftw(p, swap_rm_cb, 16, FTW_DEPTH | FTW_PHYS); }'
     assert rm in code
     return code.replace(rm, 'static int swap_rm_tree(const char *p) { struct stat st; if (!lstat(p, &st) && !S_ISDIR(st.st_mode)) return unlink(p); '
@@ -60,7 +70,7 @@ def tree(d):
     out = {}
     for p in sorted(Path(d).rglob('*')):
         if p.name.endswith('.lock'): continue
-        out[str(p.relative_to(d))] = None if p.is_dir() else p.read_bytes().replace(str(d).encode(), b'ROOT')
+        out[p.relative_to(d).as_posix()] = None if p.is_dir() else p.read_bytes().replace(str(d).encode(), b'ROOT')
     return out
 
 
@@ -68,39 +78,39 @@ def scenarios(root):
     """name → a function making that state under root/<name>; returns the save folder"""
     def base(r, tag='old'):
         s = r / 'saves/040074A01BF12000'; s.mkdir(parents=True)
-        (s / 'slot0.bin').write_text('slot0 ' + tag); (s / 'stale.bin').write_text('stale'); return s
+        (s / 'slot0.bin').write_text('slot0 ' + tag, encoding='utf-8', newline=''); (s / 'stale.bin').write_text('stale', encoding='utf-8', newline=''); return s
 
     def copy(s, suffix, files):
         a = Path(str(s) + suffix)
-        for k, v in files.items(): (a / k).parent.mkdir(parents=True, exist_ok=True); (a / k).write_text(v)
+        for k, v in files.items(): (a / k).parent.mkdir(parents=True, exist_ok=True); (a / k).write_text(v, encoding='utf-8', newline='')
         return a
 
     def pend1(r):
-        s = base(r); a = copy(s, '.restore', {'slot0.bin': 'new', 'd/x.bin': 'x'}); Path(str(s) + '.pend1').write_text(str(a)); return s
+        s = base(r); a = copy(s, '.restore', {'slot0.bin': 'new', 'd/x.bin': 'x'}); Path(str(s) + '.pend1').write_text(str(a), encoding='utf-8', newline=''); return s
 
     def pend2_partial(r):
         s = base(r); a = copy(s, '.new', {'slot0.bin': 'newer', 'c.bin': 'c'}); (s / 'stale.bin').unlink()
-        Path(str(s) + '.pend2').write_text(str(a)); (a / 'c.bin').rename(s / 'c.bin'); return s
+        Path(str(s) + '.pend2').write_text(str(a), encoding='utf-8', newline=''); (a / 'c.bin').replace(s / 'c.bin'); return s
 
     def empty_pend2(r):
-        s = base(r); a = copy(s, '.new', {'only.bin': 'only'}); Path(str(s) + '.pend1').write_text(str(a)); Path(str(s) + '.pend2').write_text(''); return s
+        s = base(r); a = copy(s, '.new', {'only.bin': 'only'}); Path(str(s) + '.pend1').write_text(str(a), encoding='utf-8', newline=''); Path(str(s) + '.pend2').write_text('', encoding='utf-8', newline=''); return s
 
     def pend1_gone(r):
-        s = base(r); Path(str(s) + '.pend1').write_text(str(s) + '.new'); return s
+        s = base(r); Path(str(s) + '.pend1').write_text(str(s) + '.new', encoding='utf-8', newline=''); return s
 
     def foreign(r):
-        s = base(r); f = r / 'foreign'; f.mkdir(); (f / 'keep.bin').write_text('keep'); Path(str(s) + '.pend1').write_text(str(f)); return s
+        s = base(r); f = r / 'foreign'; f.mkdir(); (f / 'keep.bin').write_text('keep', encoding='utf-8', newline=''); Path(str(s) + '.pend1').write_text(str(f), encoding='utf-8', newline=''); return s
 
     def foreign_dir(r):
-        s = base(r); f = r / 'elsewhere' / (s.name + '.new'); f.mkdir(parents=True); (f / 'keep.bin').write_text('keep')
-        Path(str(s) + '.pend1').write_text(str(f)); return s
+        s = base(r); f = r / 'elsewhere' / (s.name + '.new'); f.mkdir(parents=True); (f / 'keep.bin').write_text('keep', encoding='utf-8', newline='')
+        Path(str(s) + '.pend1').write_text(str(f), encoding='utf-8', newline=''); return s
 
     def both_markers(r):   # a stop after .pend2 was written and before .pend1 went: .pend1 must go before stage 2
         s = base(r); a = copy(s, '.new', {'slot0.bin': 'new'}); (s / 'stale.bin').unlink()
-        Path(str(s) + '.pend1').write_text(str(a)); Path(str(s) + '.pend2').write_text(str(a)); return s
+        Path(str(s) + '.pend1').write_text(str(a), encoding='utf-8', newline=''); Path(str(s) + '.pend2').write_text(str(a), encoding='utf-8', newline=''); return s
 
     def emptied_copy(r):   # what an older recovery left by stopping after its stage 2, before deleting .pend1: stage 1 against the emptied a would delete the save
-        s = base(r, 'new'); a = Path(str(s) + '.new'); (a / 'd/e').mkdir(parents=True); Path(str(s) + '.pend1').write_text(str(a)); return s
+        s = base(r, 'new'); a = Path(str(s) + '.new'); (a / 'd/e').mkdir(parents=True); Path(str(s) + '.pend1').write_text(str(a), encoding='utf-8', newline=''); return s
 
     def legacy_old(r):
         s = base(r); o = Path(str(s) + '.old'); shutil.move(str(s), str(o)); return s
@@ -116,9 +126,9 @@ class LauncherJvm(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         d = Path(cls.tmp.name)
         (d / 'stub').mkdir()
-        (d / 'stub/BuildConfig.java').write_text(STUB)
+        (d / 'stub/BuildConfig.java').write_text(STUB, encoding='utf-8', newline='')
         cls.classes = d / 'classes'
-        subprocess.run(['javac', '-Xlint:all,-try', '-Werror', '-d', str(cls.classes), str(WORDS), str(SRC / 'SaveStore.java'), str(SRC / 'SaveMigrate.java'), str(SRC / 'Profile.java'), str(TEST), str(d / 'stub/BuildConfig.java')],
+        javarun.run(['javac', '-Xlint:all,-try', '-Werror', '-d', str(cls.classes), str(WORDS), str(SRC / 'SaveStore.java'), str(SRC / 'SaveMigrate.java'), str(SRC / 'Profile.java'), str(TEST), str(d / 'stub/BuildConfig.java')],
                        check=True, capture_output=True, text=True)
 
     @classmethod
@@ -126,8 +136,9 @@ class LauncherJvm(unittest.TestCase):
         cls.tmp.cleanup()
 
     def java(self, *args, **kw):
-        return subprocess.run(['java', '-Dnx.res=' + str(RES), '-cp', str(self.classes), 'dev.nxnative.android.LauncherJvmTest', *map(str, args)], capture_output=True, text=True, **kw)
+        return javarun.run(['java', '-Dnx.res=' + str(RES), '-cp', str(self.classes), 'dev.nxnative.android.LauncherJvmTest', *map(str, args)], capture_output=True, text=True, **kw)
 
+    @unittest.skipIf(os.name == 'nt', "on Windows SaveStore's '/' (inside) and its replacing renames differ; the run passes on Android and Linux paths only")
     def test_saves_and_profiles(self):
         with tempfile.TemporaryDirectory() as d:
             r = self.java(d)
@@ -136,14 +147,14 @@ class LauncherJvm(unittest.TestCase):
 
     def test_lock_held_by_another_process(self):
         with tempfile.TemporaryDirectory() as d:
-            s = Path(d) / 'saves/040074A01BF12000'; s.mkdir(parents=True); (s / 'slot0.bin').write_text('x')
-            (Path(d) / 'src').mkdir(); (Path(d) / 'src/a.bin').write_text('a')
-            h = subprocess.Popen(['java', '-cp', str(self.classes), 'dev.nxnative.android.LauncherJvmTest', 'holdtwice', str(s)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+            s = Path(d) / 'saves/040074A01BF12000'; s.mkdir(parents=True); (s / 'slot0.bin').write_text('x', encoding='utf-8', newline='')
+            (Path(d) / 'src').mkdir(); (Path(d) / 'src/a.bin').write_text('a', encoding='utf-8', newline='')
+            h = javarun.Popen(['java', '-cp', str(self.classes), 'dev.nxnative.android.LauncherJvmTest', 'holdtwice', str(s)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
             try:
                 self.assertEqual(h.stdout.readline().strip(), 'held')
                 r = self.java('locked', s)
                 self.assertEqual(r.stdout.strip(), 'refused 3 inUse', r.stdout + r.stderr)
-                self.assertEqual((s / 'slot0.bin').read_text(), 'x')
+                self.assertEqual((s / 'slot0.bin').read_text(encoding='utf-8'), 'x')
             finally:
                 h.stdin.close(); h.wait(10)
                 h.stdout.close()   # both pipes closed once the holder ended
@@ -155,11 +166,12 @@ class LauncherJvm(unittest.TestCase):
         """Each stopped swap, recovered by the host's plat_swap_recover and by SaveStore.recover from the same state: the same files after, the same refusals"""
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
-            (d / 'recover.c').write_text(HARNESS % swap_code())
-            subprocess.run(['cc', '-std=gnu11', '-w', '-o', str(d / 'recover'), str(d / 'recover.c')], check=True, capture_output=True, text=True)
+            (d / 'recover.c').write_text(HARNESS % swap_code(), encoding='utf-8', newline='')
+            hostcc.run(['cc', '-std=gnu11', '-w', '-I', str(Path(__file__).parent), '-o', str(d / 'recover'), str(d / 'recover.c')], check=True, capture_output=True, text=True)
             refused = {'pend1_gone', 'foreign', 'foreign_dir'}
             for name, make in scenarios(d).items():
                 with self.subTest(name):
+                    if os.name == 'nt' and name in ('pend1', 'pend2_partial', 'both_markers'): self.skipTest("a move over a file: File.renameTo replaces it on Android, not on Windows")
                     host, app = d / 'host' / name, d / 'app' / name
                     sh, sa = make(host), make(app)
                     before = tree(host)
@@ -172,8 +184,8 @@ class LauncherJvm(unittest.TestCase):
                     else:
                         if name != 'emptied_copy': self.assertNotIn('[RED]', rh.stdout)   # the emptied copy is logged: stage 1 refused, the marker dropped
                         self.assertFalse(ra.stdout.startswith('refused'), ra.stdout)
-                        if name == 'emptied_copy': self.assertEqual((sh / 'slot0.bin').read_text(), 'slot0 new', 'the save survives')
-                        if name == 'both_markers': self.assertEqual((sh / 'slot0.bin').read_text(), 'new')
+                        if name == 'emptied_copy': self.assertEqual((sh / 'slot0.bin').read_text(encoding='utf-8'), 'slot0 new', 'the save survives')
+                        if name == 'both_markers': self.assertEqual((sh / 'slot0.bin').read_text(encoding='utf-8'), 'new')
                         self.assertFalse(any(k.endswith(('.pend1', '.pend2', '.old', '.restore', '.new')) for k in tree(host)), f'{name}: {list(tree(host))}')
 
 

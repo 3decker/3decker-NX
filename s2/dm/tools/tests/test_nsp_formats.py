@@ -9,6 +9,7 @@ import unittest
 
 from dm.tools.tests import test_nsp as fx
 from encrypted_nsp_fixture import Fixture, aes, xts_header
+import hostcc  # the POSIX calls a Windows C library lacks
 
 
 def entries(archive):
@@ -203,7 +204,7 @@ class Formats(fx.Base):
             java_home = Path(subprocess.check_output(['/usr/libexec/java_home'], text=True).strip()) if sys.platform == 'darwin' else Path(shutil.which('javac')).resolve().parents[1]
             platform = 'darwin' if sys.platform == 'darwin' else 'linux'
             lib = root / ('libnximport_zstd.dylib' if platform == 'darwin' else 'libnximport_zstd.so')
-            subprocess.run(['cc', '-O2', '-fPIC', '-shared', '-I' + str(java_home / 'include'), '-I' + str(java_home / 'include' / platform),
+            hostcc.run(['cc', '-O2', '-fPIC', '-shared', '-I' + str(java_home / 'include'), '-I' + str(java_home / 'include' / platform),
                             '-I' + str(fx.REPO / 'dm/third_party/zstd-zbic/lib'), str(fx.REPO / 'android/app/src/main/cpp/nsp_zstd.c'),
                             str(fx.REPO / 'dm/third_party/zstd/zstddeclib.c'), '-o', str(lib)], check=True)
 

@@ -1,8 +1,11 @@
+import sys
 import os
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+import javarun  # UTF-8 javac/java and a timeout on every OS
+import hostcc  # the POSIX calls a Windows C library lacks
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -22,6 +25,7 @@ def output_fixture(root, marker):
 
 
 class CaptureRecorder(unittest.TestCase):
+    @unittest.skipUnless(sys.platform == 'darwin', 'hle_glslc.c with plat.h: builds for Apple platforms or Android arm64 only')
     def test_compiler_result_is_published_by_content(self):
         source = r'''
 #include "hle_glslc.c"
@@ -91,8 +95,8 @@ int main(int argc, char **argv) {
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
             src, exe, outputs = work / 'capture.c', work / 'capture', work / 'outputs'
-            src.write_text(source)
-            subprocess.run(['clang', '-Wall', '-Werror', '-I', HOST,
+            src.write_text(source, encoding='utf-8', newline='')
+            hostcc.run(['clang', '-Wall', '-Werror', '-I', HOST,
                             '-I', HOST / 'tests/memory_profile', src, '-o', exe], check=True)
             env = dict(os.environ)
             env.pop('DM_GLSLC_CAPTURE', None)
@@ -116,13 +120,13 @@ int main(int argc, char **argv) {
 class CaptureInputs(unittest.TestCase):
     def test_capture_sources_belong_to_this_version(self):
         from dm.tools.tests.test_android_discovery import module
-        service = (ROOT / 'android/app/src/ondevice/java/dev/nxnative/android/PackService.java').read_text()
-        gpu = (ROOT / 'android/app/src/ondevice/java/dev/nxnative/android/GpuPrepareService.java').read_text()
+        service = (ROOT / 'android/app/src/ondevice/java/dev/nxnative/android/PackService.java').read_text(encoding='utf-8')
+        gpu = (ROOT / 'android/app/src/ondevice/java/dev/nxnative/android/GpuPrepareService.java').read_text(encoding='utf-8')
         boot = gpu[gpu.index('    private void startCapture('):gpu.index('    /** Only atomically')]
         start = service.index('    private List<String> prepareGlslc(')
         end = service.index('\n    }', service.index('    static java.util.Set<String> glslcFiles(', start))
         methods = service[start:end + 6]
-        profile = (ROOT / 'android/app/src/main/java/dev/nxnative/android/Profile.java').read_text()
+        profile = (ROOT / 'android/app/src/main/java/dev/nxnative/android/Profile.java').read_text(encoding='utf-8')
         start = profile.index('    static String buildKey(')
         identity = profile[start:profile.index('\n    static String dumpKey(', start)]
         probe = r'''
@@ -278,13 +282,13 @@ METHOD
             watch = gpu[gpu.index('    static final class CaptureWatch'):gpu.index('    @Override public IBinder')]
             result = gpu[gpu.index('    static final class Result'):gpu.index('    static Result run(')]
             src.write_text(probe.replace('METHOD', methods).replace('IDENTITY', identity)
-                           .replace('BOOT', boot).replace('WATCH', watch).replace('RESULT', result))
-            subprocess.run(['javac', '-d', tmp, src], check=True)
+                           .replace('BOOT', boot).replace('WATCH', watch).replace('RESULT', result), encoding='utf-8', newline='')
+            javarun.run(['javac', '-d', tmp, src], check=True)
             table = Path(tmp) / 'shader_map.tsv'
 
             def captures(*rows):
-                table.write_text(''.join(f'vs.bin\t0\tvertex\t0000000000000001\t{r}\n' for r in rows))
-                return subprocess.check_output(['java', '-cp', tmp, 'Probe', table], text=True).split()
+                table.write_text(''.join(f'vs.bin\t0\tvertex\t0000000000000001\t{r}\n' for r in rows), encoding='utf-8', newline='')
+                return javarun.check_output(['java', '-cp', tmp, 'Probe', table], text=True).split()
 
             a, b = sorted(output_fixture(Path(tmp), i) for i in (1, 2))
             self.assertEqual(captures(f'/{a}#GLSLC@0x0', f'/v8/glslc_capture/{b}#GLSLC@0x0'), [])
@@ -293,13 +297,13 @@ METHOD
                                       f'/v9/glslc_capture/{b}#GLSLC@0x0'), [a, b])
             (Path(tmp) / 'main.patched.bin').write_bytes(module('main', ['glslcCompileEx'], ['glslcCompile'])[0x100:])
             (Path(tmp) / 'nro1.patched.bin').write_bytes(module('nro1', ['glslcCompile'])[0x100:])
-            subprocess.run(['java', '-ea', '-cp', tmp, 'Probe', table, tmp], check=True)
+            javarun.run(['java', '-ea', '-cp', tmp, 'Probe', table, tmp], check=True)
 
 
 class CaptureBoot(unittest.TestCase):
     def test_limits_and_play_end_the_bound_process(self):
         from dm.tools.tests.test_android_gpu_prepare import HARNESS, SERVICE, client_source
-        gpu = SERVICE.read_text()
+        gpu = SERVICE.read_text(encoding='utf-8')
         client = client_source(gpu)
         watch = gpu[gpu.index('    static final class CaptureWatch'):gpu.index('    @Override public IBinder')]
         scenarios = r'''
@@ -392,10 +396,10 @@ class Boot extends GpuPrepareService {
 '''
         with tempfile.TemporaryDirectory() as tmp:
             src = Path(tmp) / 'GpuPrepareService.java'
-            src.write_text(HARNESS.replace('METHOD', watch + client) + scenarios)
-            subprocess.run(['javac', '-d', tmp, src], check=True)
+            src.write_text(HARNESS.replace('METHOD', watch + client) + scenarios, encoding='utf-8', newline='')
+            javarun.run(['javac', '-d', tmp, src], check=True)
             names = [output_fixture(Path(tmp), i) for i in range(5)]
-            subprocess.run(['java', '-ea', '-cp', tmp, 'Boot', tmp, *names], check=True, timeout=20)
+            javarun.run(['java', '-ea', '-cp', tmp, 'Boot', tmp, *names], check=True, timeout=20)
 
 
 if __name__ == '__main__':

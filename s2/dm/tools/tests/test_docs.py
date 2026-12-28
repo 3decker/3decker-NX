@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+import carried
 from urllib.parse import unquote
 
 REPO = Path(__file__).resolve().parents[3]
@@ -37,7 +38,7 @@ ANCHORS = {}
 def anchors(path):   # the anchors GitHub gives the headings of a Markdown file (repeated headings get -1, -2, …)
     if path not in ANCHORS:
         seen, out, fence = {}, set(), False
-        for line in path.read_text(errors='replace').split('\n'):
+        for line in path.read_text(errors='replace', encoding='utf-8').split('\n'):
             if line.startswith('```'): fence = not fence
             if fence: continue
             out.update(a.lower() for a in re.findall(r'<a (?:id|name)="([^"]+)"', line))   # 3DECKER-NX: an anchor written by hand (README's game lists)
@@ -50,13 +51,14 @@ def anchors(path):   # the anchors GitHub gives the headings of a Markdown file 
 
 
 def links(path):   # (line number, target) of every inline link outside code
-    text = re.sub(r'```.*?```', lambda m: '\n' * m.group(0).count('\n'), path.read_text(errors='replace'), flags=re.S)
+    text = re.sub(r'```.*?```', lambda m: '\n' * m.group(0).count('\n'), path.read_text(errors='replace', encoding='utf-8'), flags=re.S)
     for n, line in enumerate(text.split('\n'), 1):
         line = re.sub(r'`[^`]*`', '', line)
         for m in re.finditer(r'\]\(([^)\s]+)(?:\s+"[^"]*")?\)', line):
             yield n, m.group(1).strip('<>')
 
 
+@carried.needs('docs/agents/05-debugging.md')
 class Links(unittest.TestCase):
     def test_relative_links_and_anchors_resolve(self):
         bad = []
@@ -75,25 +77,29 @@ class GameNotes(unittest.TestCase):
     def test_every_profile_has_a_note_and_a_row(self):
         games = REPO / 'dm/games'
         profiles = sorted(d.name for d in games.iterdir() if (d / 'game.tsv').is_file())
-        rows = set(re.findall(r'^\| \[[^\]]+\]\(([0-9A-F]{16})/README\.md\) \| `([0-9A-F]{16})`', (games / 'README.md').read_text(), re.M))
+        rows = set(re.findall(r'^\| \[[^\]]+\]\(([0-9A-F]{16})/README\.md\) \| `([0-9A-F]{16})`', (games / 'README.md').read_text(encoding='utf-8'), re.M))
         self.assertTrue(profiles)
         for g in profiles:
             self.assertTrue((games / g / 'README.md').is_file(), f'dm/games/{g} has no README.md (its game note)')
             self.assertIn((g, g), rows, f'dm/games/{g} has no row in the games table of dm/games/README.md')
         for g, _ in rows:
+            if g.startswith('01'): continue   # a Switch 1 game: its profile is in the Switch 1 engine's tree (13585b3a0)
             self.assertIn(g, profiles, f'the games table lists {g}, which has no profile')
 
 
+@carried.needs('docs/agents/symptoms.md')
 class SymptomIndex(unittest.TestCase):
     def test_index_is_current(self):
-        self.assertEqual(docs_symptoms.OUT.read_text(), docs_symptoms.index(), 'docs/agents/symptoms.md is out of date: run dm/tools/docs_symptoms.py')
+        self.assertEqual(docs_symptoms.OUT.read_text(encoding='utf-8'), docs_symptoms.index(), 'docs/agents/symptoms.md is out of date: run dm/tools/docs_symptoms.py')
 
 
+@carried.needs('docs/agents/game-patches.md')
 class PatchIndex(unittest.TestCase):
     def test_index_is_current(self):
-        self.assertEqual(docs_patches.OUT.read_text(), docs_patches.page(), 'docs/agents/game-patches.md is out of date: run dm/tools/docs_patches.py')
+        self.assertEqual(docs_patches.OUT.read_text(encoding='utf-8'), docs_patches.page(), 'docs/agents/game-patches.md is out of date: run dm/tools/docs_patches.py')
 
 
+@carried.needs('docs/images/gallery.tsv')
 class Gallery(unittest.TestCase):
     def test_gallery_is_current(self):
         self.assertEqual(docs_gallery.OUT.read_text(encoding='utf-8'), docs_gallery.readme(), 'docs/nxnative.md: the gallery is out of date: run dm/tools/docs_gallery.py')
@@ -102,7 +108,7 @@ class Gallery(unittest.TestCase):
         image, tid = docs_gallery.rows()[0][::3]
         with tempfile.TemporaryDirectory() as folder:
             table = Path(folder) / 'gallery.tsv'
-            table.write_text(f'{image}\tA & B: "Adventure" <2>\t\t{tid}\n', encoding='utf-8')
+            table.write_text(f'{image}\tA & B: "Adventure" <2>\t\t{tid}\n', encoding='utf-8', newline='')
             with patch.object(docs_gallery, 'TABLE', table):
                 text = docs_gallery.gallery()
                 self.assertIn('alt="A &amp; B: &quot;Adventure&quot; &lt;2&gt;"', text)
@@ -113,7 +119,7 @@ class Gallery(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder) / 'README.md'
             text = f'{docs_gallery.END}\nKeep this text\n{docs_gallery.BEGIN}\n'
-            out.write_text(text, encoding='utf-8')
+            out.write_text(text, encoding='utf-8', newline='')
             with patch.object(docs_gallery, 'OUT', out), self.assertRaisesRegex(SystemExit, 'end marker must follow'):
                 docs_gallery.readme()
             self.assertEqual(out.read_text(encoding='utf-8'), text)
@@ -132,10 +138,10 @@ class Gallery(unittest.TestCase):
                                       cwd=root, check=check, capture_output=True, text=True)
 
             def write(rows):
-                table.write_text(''.join('\t'.join(row).rstrip('\t') + '\n' for row in rows), encoding='utf-8')
-                out.write_text(f'Before\n{docs_gallery.BEGIN}\n{docs_gallery.END}\nAfter\n', encoding='utf-8')
+                table.write_text(''.join('\t'.join(row).rstrip('\t') + '\n' for row in rows), encoding='utf-8', newline='')
+                out.write_text(f'Before\n{docs_gallery.BEGIN}\n{docs_gallery.END}\nAfter\n', encoding='utf-8', newline='')
                 with patch.object(docs_gallery, 'TABLE', table), patch.object(docs_gallery, 'OUT', out):
-                    out.write_text(docs_gallery.readme(), encoding='utf-8')
+                    out.write_text(docs_gallery.readme(), encoding='utf-8', newline='')
                 git('add', '.')
                 git('commit', '-m', 'Gallery fixture')
 
@@ -167,23 +173,23 @@ class Gallery(unittest.TestCase):
                 for i, value in changes.items(): ours[i] = value
                 theirs[2] = 'controller only'
                 paths = [Path(folder) / f'{side}.tsv' for side in ('ours', 'base', 'theirs')]
-                for path, row in zip(paths, (ours, base, theirs)): path.write_text('\t'.join(row) + '\n', encoding='utf-8')
+                for path, row in zip(paths, (ours, base, theirs)): path.write_text('\t'.join(row) + '\n', encoding='utf-8', newline='')
                 result = subprocess.run(['git', 'merge-file', '--union', '-p', *map(str, paths)], check=True, capture_output=True, text=True)
                 merged = Path(folder) / 'merged.tsv'
-                merged.write_text(result.stdout, encoding='utf-8')
+                merged.write_text(result.stdout, encoding='utf-8', newline='')
                 with patch.object(docs_gallery, 'TABLE', merged), self.assertRaisesRegex(SystemExit, f'duplicate {field}'):
                     docs_gallery.readme()
 
 
 class Length(unittest.TestCase):
     def test_entry_points_stay_short(self):
-        words = lambda p: len(p.read_text().split())
+        words = lambda p: len(p.read_text(encoding='utf-8').split())
         self.assertLessEqual(words(REPO / 'AGENTS.md'), AGENTS_WORDS, 'AGENTS.md: put game facts in the game note, mechanisms in docs/reference')
         for p in sorted((REPO / 'docs/agents').glob('0*.md')):
             self.assertLessEqual(words(p), GUIDE_WORDS, f'{p.relative_to(REPO)}: put findings in docs/reference or the game notes')
 
     def test_agents_states_no_game_count(self):   # a count there was edited by most commits that touched the file, and conflicted between pull requests; the games table is the count
-        count = re.search(r'\b(\d+|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|one hundred)(?:-\w+)?)\s+(?:\w+\s+)?games\b', (REPO / 'AGENTS.md').read_text(), re.I)
+        count = re.search(r'\b(\d+|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|one hundred)(?:-\w+)?)\s+(?:\w+\s+)?games\b', (REPO / 'AGENTS.md').read_text(encoding='utf-8'), re.I)
         self.assertIsNone(count, f'AGENTS.md: {count and count.group(0)!r}: say "the games in the games table" instead of a number')
 
 

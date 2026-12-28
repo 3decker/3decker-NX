@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import hostcc  # the POSIX calls a Windows C library lacks
 
 DM = Path(__file__).resolve().parents[2]
 VK = DM / 'gfx/vk_android'
@@ -132,7 +133,7 @@ int main(int argc, char **argv) {
             path = Path(temp, 'import.c')
             path.write_text(source)
             exe = Path(temp, 'import')
-            subprocess.run(['clang', '-std=gnu11', '-Werror', '-I', str(VK), '-o', str(exe),
+            hostcc.run(['clang', '-std=gnu11', '-Werror', '-I', str(VK), '-o', str(exe),
                             str(path), '-pthread'], check=True)
             for slots in ('1', '7'):   # the groups, and workers that take the next shader when they are free
                 for error, save in [('0', '0'), ('104', '0'), ('0', '1')]:
@@ -223,7 +224,7 @@ int main(int argc, char **argv) {
             path = Path(temp, 'layout.c')
             path.write_text(source)
             exe = Path(temp, 'layout')
-            subprocess.run(['clang', '-std=gnu11', '-Werror', '-I', str(DM / 'third_party/vulkan-headers/include'),
+            hostcc.run(['clang', '-std=gnu11', '-Werror', '-I', str(DM / 'third_party/vulkan-headers/include'),
                             '-I', str(VK), '-o', str(exe), str(path), '-pthread'], check=True)
             identities = [subprocess.check_output([exe, *args]) for args in
                           [('0', '0', '64'), ('1', '0', '64'), ('1', '1', '64'), ('1', '1', '32')]]

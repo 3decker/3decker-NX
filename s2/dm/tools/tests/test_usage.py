@@ -13,8 +13,9 @@ KINDS = {'api', 'key', 'present', 'shader', 'nvn', 'hle', 'svc', '*'}
 
 class Usage(unittest.TestCase):
     def test_map_names_files_and_kinds(self):
-        files = [str(p.relative_to(REPO)) for p in REPO.rglob('*') if p.is_file() and '.git' not in p.parts]
+        files = [p.relative_to(REPO).as_posix() for p in REPO.rglob('*') if p.is_file() and '.git' not in p.parts]
         for glob, frx, pat, why in usage.load_map():
+            if glob.startswith('.github/') and not (REPO / '.github').is_dir() or glob in ('dm/games/*/smoke.tsv', 'dm/games/*/bench.tsv', 'dm/games/*/usage.tsv'): continue   # the workflows and the games' harness, bench and usage rows are not carried (13585b3a0)
             self.assertTrue(any(fnmatch.fnmatch(f, glob) for f in files), f'impact_map.tsv: {glob} matches no file')
             self.assertTrue(why, f'impact_map.tsv: {glob} gives no reason')
             if pat not in ('-', 'profile'): self.assertIn(pat.partition(':')[0], KINDS, f'impact_map.tsv: {glob}: unknown kind in {pat}')
@@ -31,11 +32,11 @@ class Usage(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             run = lambda *c: subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', *c], cwd=d, check=True, capture_output=True)
             (Path(d) / 'dm/gfx/nvn').mkdir(parents=True); run('init', '-q')
-            (Path(d) / 'dm/gfx/nvn/f.h').write_text('static inline int step(int k) {\n    return k;\n}\n')
-            (Path(d) / 'dm/gfx/nvn/hle_nvn.c').write_text('#include "f.h"\nNVN(nvnQueuePresentTexture, void, int k) {\n    step(k);\n}\n')
+            (Path(d) / 'dm/gfx/nvn/f.h').write_text('static inline int step(int k) {\n    return k;\n}\n', encoding='utf-8', newline='')
+            (Path(d) / 'dm/gfx/nvn/hle_nvn.c').write_text('#include "f.h"\nNVN(nvnQueuePresentTexture, void, int k) {\n    step(k);\n}\n', encoding='utf-8', newline='')
             run('add', '.'); run('commit', '-qm', '1')
-            (Path(d) / 'dm/gfx/nvn/f.h').write_text('static inline int step(int k) {\n    return k + 1;\n}\nstatic inline int hold(int k) {\n    return k;\n}\n')
-            (Path(d) / 'dm/gfx/nvn/hle_nvn.c').write_text('#include "f.h"\nNVN(nvnQueuePresentTexture, void, int k) {\n}\n')   # a pure deletion inside the entry point
+            (Path(d) / 'dm/gfx/nvn/f.h').write_text('static inline int step(int k) {\n    return k + 1;\n}\nstatic inline int hold(int k) {\n    return k;\n}\n', encoding='utf-8', newline='')
+            (Path(d) / 'dm/gfx/nvn/hle_nvn.c').write_text('#include "f.h"\nNVN(nvnQueuePresentTexture, void, int k) {\n}\n', encoding='utf-8', newline='')   # a pure deletion inside the entry point
             run('commit', '-qam', '2')
             ch = usage.changed_functions('HEAD^..HEAD', root=Path(d))
             self.assertEqual(ch['dm/gfx/nvn/f.h'], {'step', 'hold'}); self.assertEqual(ch['dm/gfx/nvn/hle_nvn.c'], {'nvnQueuePresentTexture'})

@@ -14,6 +14,8 @@ from typing import Any
 import runpy
 import unittest
 from unittest import mock
+import carried
+import oscaps
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / 'dm/tools')); sys.path.insert(0, str(REPO / 'dm/games'))
@@ -32,7 +34,7 @@ MODS = {p: load(p, n) for n, p in enumerate(FILES)}
 HEX = re.compile(r'[0-9a-f]+$')
 
 # Execute the driver's actual file discovery and registry without loading a game image.
-source = REPO / 'dm/tools/patch_nso.py'; tree = ast.parse(source.read_text())
+source = REPO / 'dm/tools/patch_nso.py'; tree = ast.parse(source.read_text(encoding='utf-8'))
 start = next(i for i, n in enumerate(tree.body) if isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) == 'SHARED')   # the shared files, then PATCH_FILES
 end = next(i for i, n in enumerate(tree.body[start:], start) if isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) == 'BUILD_ID')
 REGISTRY_CODE = compile(ast.Module(body=tree.body[start:end], type_ignores=[]), str(source), 'exec')
@@ -41,6 +43,7 @@ REGISTRY_CODE = compile(ast.Module(body=tree.body[start:end], type_ignores=[]), 
 def builds_of(g):   # {build ID: module name} of a profile's build rows and nro_build rows (a profile or its title ID)
     g = game.load(g) if isinstance(g, str) else g
     out = {bid: m for row in g.builds().values() for m, bid in row.items() if m != 'display'}
+    out.update({bid: m for _, _, *mods in g.values('also_build') for m, bid in (x.split('=', 1) for x in mods)})   # another build of a listed version (64ab0f777: Mario Kart World 1.9.0)
     out.update({bid: m for _, *mods in g.values('nro_build') for m, bid in (x.split('=', 1) for x in mods)})
     return out
 
@@ -66,9 +69,9 @@ class Registry(unittest.TestCase):
                     self.assertNotIn(bid, seen, f'{kind} of {bid} in {seen.get(bid)} and {p}'); seen[bid] = p
 
     def test_frame_skip_rows_opt_in(self):   # OBS_MTF_SKIP rows (a game's own draw flag) only in a profile with fps_decouple skip, which patch_nso.py also refuses; the number is dm.h's
-        dmh = (REPO / 'dm/host/dm.h').read_text()
+        dmh = (REPO / 'dm/host/dm.h').read_text(encoding='utf-8')
         self.assertRegex(dmh, r'\bOBS_MTF_SKIP = 39\b')
-        self.assertIn("OBS_MTF_SKIP = 39", source.read_text())
+        self.assertIn("OBS_MTF_SKIP = 39", source.read_text(encoding='utf-8'))
         for p, m in MODS.items():
             rows = [oid for gates in getattr(m, 'OBS', {}).values() for _, oid, _, _ in gates if oid & 0xff == 39]
             if rows:
@@ -187,6 +190,8 @@ class Registry(unittest.TestCase):
 
     def test_sdk_file_names_sdk_builds(self):
         sdk = {bid for g in game.all_games() for bid, m in builds_of(g).items() if m == 'sdk'}
+        one = REPO.parent / 'dm/games'   # sdk_patches.py also names SDK builds of Switch 1 games, whose profiles are in the Switch 1 engine's tree beside this one (13585b3a0)
+        for f in (one.glob('*/game.tsv') if one.is_dir() else ()): sdk.update(re.findall(r'\bsdk=([0-9a-f]{32})', f.read_text(encoding='utf-8')))
         m = MODS[REPO / 'dm/tools/sdk_patches.py']
         self.assertFalse(getattr(m, 'OBS', {}) or getattr(m, 'FRAME_STEP', {}) or getattr(m, 'STUBS', {}))
         for bid in m.CUTS: self.assertIn(bid, sdk, f'sdk_patches.py: {bid} is no sdk build of any profile')
@@ -196,13 +201,13 @@ class ExternalRegistry(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, self.tmp)
         self.tools = self.tmp / 'repo/tools'; self.tools.mkdir(parents=True)
-        (self.tools / 'sdk_patches.py').write_text('')
-        (self.tools / 'engine_patches.py').write_text('')
+        (self.tools / 'sdk_patches.py').write_text('', encoding='utf-8', newline='')
+        (self.tools / 'engine_patches.py').write_text('', encoding='utf-8', newline='')
         self.gid = '0100000000000000'
         self.external = self.tmp / 'profiles'
 
     def patch_file(self, root, text):
-        p = root / self.gid / 'patches.py'; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(text)
+        p = root / self.gid / 'patches.py'; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(text, encoding='utf-8', newline='')
         return p
 
     def registry(self, roots=None):
@@ -219,14 +224,14 @@ class ExternalRegistry(unittest.TestCase):
             self.assertIn(bid, tables[kind]); self.assertEqual(Path(where[kind, bid]), p)
 
     def test_shared_rules_merge_by_module(self):
-        (self.tools / 'sdk_patches.py').write_text("MATCH_CUTS = {'sdk': ['sdk rule']}\n")
-        (self.tools / 'engine_patches.py').write_text("MATCH_CUTS = {'main': ['engine rule'], 'sdk': ['engine sdk rule']}\n")
+        (self.tools / 'sdk_patches.py').write_text("MATCH_CUTS = {'sdk': ['sdk rule']}\n", encoding='utf-8', newline='')
+        (self.tools / 'engine_patches.py').write_text("MATCH_CUTS = {'main': ['engine rule'], 'sdk': ['engine sdk rule']}\n", encoding='utf-8', newline='')
         tables, _ = self.registry()
         self.assertEqual(tables['SDK_MATCH_CUTS'], {'sdk': ['sdk rule', 'engine sdk rule'], 'main': ['engine rule']})
 
     def test_repository_patches_under_bracketed_directory(self):
         tools = self.tmp / 'game [0400486024DEC000][v131072]' / 'dm/tools'; tools.mkdir(parents=True)
-        for f in ('sdk_patches.py', 'engine_patches.py'): (tools / f).write_text('')
+        for f in ('sdk_patches.py', 'engine_patches.py'): (tools / f).write_text('', encoding='utf-8', newline='')
         bid = '6a' * 16
         patch = self.patch_file(tools.parent / 'games', f"FRAME_STEP = {{'{bid}': lambda ctx: None}}\n")
         with mock.patch.object(self, 'tools', tools):
@@ -273,6 +278,7 @@ class ExternalRegistry(unittest.TestCase):
         tables, _ = self.registry([self.external, second])
         self.assertNotIn(self.gid, tables['MATCH_CUTS'])
 
+    @unittest.skipUnless(oscaps.CAN_SYMLINK, 'makes symlinks (Windows: admin or Developer Mode)')
     def test_repeated_roots_do_not_load_a_file_twice(self):
         self.patch_file(self.external, "CUTS = {'" + '5e' * 16 + "': []}\n")
         alias = self.tmp / 'alias'; alias.symlink_to(self.external, target_is_directory=True)
@@ -288,6 +294,7 @@ class ExternalRegistry(unittest.TestCase):
 
 
 class RewriteKey(unittest.TestCase):
+    @carried.profile('0100ECD018EBE000')
     def test_patch_files_of_the_games_builds(self):
         spec = importlib.util.spec_from_file_location('build_ipa_from_nsp', REPO / 'scripts/build_ipa_from_nsp.py')
         nsp = importlib.util.module_from_spec(spec); spec.loader.exec_module(nsp)
@@ -312,7 +319,7 @@ class RewriteKey(unittest.TestCase):
         (tmp / 'exe').mkdir(); (tmp / 'exe/main').write_bytes(b'NSO0' + bytes(0x3c) + bytes.fromhex(bid))
         mine, other = tmp / 'profiles/0100000000000000/patches.py', tmp / 'profiles/0100000000000001/patches.py'
         for f, text in ((mine, f"CUTS = {{'{bid}': []}}\n"), (other, "CUTS = {'" + '6f' * 16 + "': []}\n")):
-            f.parent.mkdir(parents=True); f.write_text(text)
+            f.parent.mkdir(parents=True); f.write_text(text, encoding='utf-8', newline='')
         sdk_wide = [REPO / 'dm/tools/sdk_patches.py', REPO / 'dm/tools/engine_patches.py']
         with mock.patch.dict(os.environ, {'DM_GAMES_DIR': str(tmp / 'profiles')}):
             self.assertEqual(nsp.patch_files(REPO, tmp / 'exe', ['main']), sdk_wide + [mine])   # of the games' files, only the one that names the module's build

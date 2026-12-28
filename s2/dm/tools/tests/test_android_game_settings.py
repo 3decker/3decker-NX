@@ -106,7 +106,9 @@ class GameSettingsPage(unittest.TestCase):
         self.assertIn('{"Performance", "Game", "Saves", "Storage"}', self.gs)
         self.assertIn('Ui.tabs(a, labels, t, ', self.gs)
         bar = self.gs.split('private static void topBar(')[1].split('\n    }\n')[0]
-        self.assertIn('v -> a.launch(g)', bar, 'Play in the top bar (a round button on a narrow window, the left column has it on a wide one)')
+        play = self.gs.split('private static void playOrPrepare(')[1].split('\n    }\n')[0]   # Prepare in Play's place for a game without a pack (68f6f68e3)
+        self.assertIn('a.launch(g)', play)
+        self.assertIn('v -> playOrPrepare(a, g)', bar, 'Play in the top bar (a round button on a narrow window, the left column has it on a wide one)')
         self.assertIn('name.setMaxLines(play ? 2 : 1)', bar, 'a long name wraps on a narrow window')
         m = ma.split('void gameTab(LinearLayout content, Game g, boolean savesTab) {')[1].split('\n    }\n')[0]
         for s in titles(m): self.assertLessEqual(len(s), MAX_TITLE, s)

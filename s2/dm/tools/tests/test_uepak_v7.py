@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+import gc
 import zlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'gfx/tools'))
@@ -61,6 +62,8 @@ class PakV7(unittest.TestCase):
                         empty.write_bytes(b'')
                         split.scan_file_in((str(empty), empty.name))
                         self.assertTrue(pk.f.closed)
+                    del pk, streams   # (the mock keeps every stream it was asked for)
+                nup._open.cache_clear(); gc.collect()   # (Windows cannot remove a folder with an open file in it)
 
     def test_legacy_entries(self):
         for version in (4, 5, 7, 8):

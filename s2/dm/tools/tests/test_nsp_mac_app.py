@@ -47,6 +47,7 @@ int main(int argc, char **argv) {
 '''
 
 
+@unittest.skipUnless(sys.platform == 'darwin', 'packs and signs a Mac app')
 class Copy(unittest.TestCase):
     def test_argument_budget(self):
         # A small exec limit exercises long, multibyte paths and a large inherited environment without thousands of files.
@@ -101,6 +102,7 @@ class CloneProbe(unittest.TestCase):
             self.assertEqual(sorted(p.name for p in (t / 'app').iterdir()), [])   # no probe left behind
 
 
+@unittest.skipUnless(sys.platform == 'darwin', 'packs and signs a Mac app')
 class PackReuse(unittest.TestCase):
     """Call the real pack entry point; only external compiler, icon and signing tools are faked. No host is run."""
     def setUp(self):
@@ -123,7 +125,7 @@ class PackReuse(unittest.TestCase):
         for n in pack_app.TABLES: files['profile/' + n] = n.encode()
         for n, content in files.items(): (t / n).write_bytes(content)
         for tool in ('clang', 'swiftc', 'codesign', 'other-codesign'):
-            (t / 'bin' / tool).write_text('fake ' + tool); (t / 'bin' / tool).chmod(0o755)
+            (t / 'bin' / tool).write_text('fake ' + tool, encoding='utf-8', newline=''); (t / 'bin' / tool).chmod(0o755)
         self.args = pack_app.parse([str(t / 'Game.app'), '--host', str(t / 'dmhost'), '--patched', str(t / 'patched'),
                                    '--romfs', str(t / 'romfs'), '--msl', str(t / 'msl'), '--tables', str(t / 'profile'), '--font', str(t / 'font'),
                                    '--aoc', str(t / 'aoc'), '--pso', str(t / 'pso'), '--pso-pairs', str(t / 'split.tsv'), '--env-file', str(t / 'env.txt'),
@@ -188,9 +190,9 @@ class PackReuse(unittest.TestCase):
 
     def test_unchanged_reuses_before_partial_clone_compile_and_sign(self):
         self.pack()
-        partial = Path(self.args.out + '.partial'); partial.mkdir(); (partial / 'leave').write_text('untouched')
+        partial = Path(self.args.out + '.partial'); partial.mkdir(); (partial / 'leave').write_text('untouched', encoding='utf-8', newline='')
         self.assert_reused()
-        self.assertEqual((partial / 'leave').read_text(), 'untouched')
+        self.assertEqual((partial / 'leave').read_text(encoding='utf-8'), 'untouched')
 
     def test_each_selected_file_content_invalidates_even_with_same_stat(self):
         self.pack()
@@ -223,7 +225,7 @@ class PackReuse(unittest.TestCase):
         resources = Path(self.args.out) / 'Contents/Resources'
         self.assertEqual((resources / 'romfs.img').read_bytes(), image.read_bytes())
         self.assertFalse((resources / 'romfs').exists())
-        (source / 'marker').write_text('new bytes'); romfs_image.pack(source, image)
+        (source / 'marker').write_text('new bytes', encoding='utf-8', newline=''); romfs_image.pack(source, image)
         self.assert_repacked()
 
     def test_all_metadata_sign_identity_and_selected_paths_invalidate(self):
@@ -241,13 +243,13 @@ class PackReuse(unittest.TestCase):
     def test_compiler_sdk_and_resolved_sign_tool_invalidate(self):
         self.pack()
         self.clang_version = 'clang fixture 2'; self.assert_repacked()
-        self.clang.write_text('changed compiler'); self.assert_repacked()
+        self.clang.write_text('changed compiler', encoding='utf-8', newline=''); self.assert_repacked()
         self.swiftc_version = 'swiftc fixture 2'; self.assert_repacked()
-        self.swiftc.write_text('changed Swift compiler'); self.assert_repacked()
+        self.swiftc.write_text('changed Swift compiler', encoding='utf-8', newline=''); self.assert_repacked()
         self.sdk_version = '28.0'; self.assert_repacked()
         self.sdk = self.tmp / 'other-sdk'; self.sdk.mkdir(); self.assert_repacked()
         self.codesign = self.tmp / 'bin/other-codesign'; self.assert_repacked()
-        self.codesign.write_text('changed signing tool'); self.assert_repacked()
+        self.codesign.write_text('changed signing tool', encoding='utf-8', newline=''); self.assert_repacked()
 
     def test_launcher_is_linked_from_its_c_and_swift_sources(self):
         self.pack()
@@ -264,10 +266,10 @@ class PackReuse(unittest.TestCase):
         self.pack()
         (self.tmp / 'dmhost').chmod(0o755); self.assert_repacked()
         for name in ('patched/new.patched.bin', 'patched/new.fixups.tsv', 'msl/new.metallib', 'font/new.ttf', 'pso/new.mtl4a'):
-            (self.tmp / name).write_text('new')
+            (self.tmp / name).write_text('new', encoding='utf-8', newline='')
         self.assert_repacked()
         dm = Path(self.args.out) / 'Contents/Resources/dm'
-        self.assertEqual((dm / 'new.patched.bin').read_text(), 'new')
+        self.assertEqual((dm / 'new.patched.bin').read_text(encoding='utf-8'), 'new')
         (self.tmp / 'profile/c1_full.tsv').unlink(); self.assert_repacked()
         self.assertFalse((dm / 'c1_full.tsv').exists())
         (self.tmp / 'patched/new.patched.bin').unlink(); (self.tmp / 'patched/new.fixups.tsv').unlink(); self.assert_repacked()
@@ -283,7 +285,7 @@ class PackReuse(unittest.TestCase):
     def test_packer_source_content_invalidates(self):
         source = self.tmp / 'source/pack_app.py'; shutil.copy2(pack_app.__file__, source)
         with mock.patch.object(pack_app, '__file__', str(source)):
-            self.pack(); source.write_text(source.read_text() + '\n# fixture change\n'); self.assert_repacked()
+            self.pack(); source.write_text(source.read_text(encoding='utf-8') + '\n# fixture change\n', encoding='utf-8', newline=''); self.assert_repacked()
 
     def test_output_missing_modified_mode_time_path_and_directory_invalidate(self):
         self.pack()
@@ -302,7 +304,7 @@ class PackReuse(unittest.TestCase):
         self.pack()
         for name in ('msl/k.metal', 'msl/_b_build.json', 'msl/analysis/report.txt', 'patched/main.sites.tsv', 'profile/game.tsv',
                      'font/readme.txt', 'pso/analysis.txt', 'split.tsv'):
-            p = self.tmp / name; p.parent.mkdir(exist_ok=True); p.write_text('not packed'); self.assert_reused()
+            p = self.tmp / name; p.parent.mkdir(exist_ok=True); p.write_text('not packed', encoding='utf-8', newline=''); self.assert_reused()
         (self.tmp / 'split.tsv').unlink(); self.assert_reused()
 
     def test_split_pairs_fallback_is_selected_only_without_profile_pairs(self):
@@ -368,26 +370,26 @@ class App(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(dir=TEST_ROOT)).resolve()
         t = cls.tmp
-        (t / 'host.c').write_text(HOST_C)
+        (t / 'host.c').write_text(HOST_C, encoding='utf-8', newline='')
         subprocess.run(['xcrun', 'clang', '-arch', 'arm64', '-o', t / 'dmhost', t / 'host.c'], check=True)
         for d in ('patched', 'romfs/region_common/audio', 'cache/b-0123456789ab', 'profile', 'font', 'aoc/1', 'bin', 'home'): (t / d).mkdir(parents=True)
         for n, b in (('main.patched.bin', b'code'), ('main.fixups.tsv', b'f'), ('main.gates.tsv', b'g'), ('main.cuts.tsv', b'c'), ('main.obs.tsv', b'o'), ('main.changed.tsv', b'w'), ('main.sites.tsv', b's'), ('build_src.sha256', b'h')):
             (t / 'patched' / n).write_bytes(b)
         (t / 'romfs/region_common/audio/edward.bfsar').write_bytes(b'snd')
-        (t / 'cache/b-0123456789ab/k_b.metallib').write_bytes(b'lib'); (t / 'cache/b-0123456789ab/inputs.tsv').write_text('# stamp\n')
-        (t / 'cache/b-0123456789ab/k_b.json').write_text('{}'); (t / 'cache/b-0123456789ab/k_b.metal').write_text('msl'); (t / 'cache/b-0123456789ab/_b_build.json').write_text('[]')
+        (t / 'cache/b-0123456789ab/k_b.metallib').write_bytes(b'lib'); (t / 'cache/b-0123456789ab/inputs.tsv').write_text('# stamp\n', encoding='utf-8', newline='')
+        (t / 'cache/b-0123456789ab/k_b.json').write_text('{}', encoding='utf-8', newline=''); (t / 'cache/b-0123456789ab/k_b.metal').write_text('msl', encoding='utf-8', newline=''); (t / 'cache/b-0123456789ab/_b_build.json').write_text('[]', encoding='utf-8', newline='')
         (t / 'cache/cas').mkdir()   # the Metal compile cache: not for the app
-        for n in ('shader_map.tsv', 'pso_manifest.tsv', 'c1_full.tsv', 'game.tsv'): (t / 'profile' / n).write_text(n)
-        (t / 'profile/shader_pairs.tsv').write_text('vertex-key\tpixel-key\n'); (t / 'profile/pso_pairs.tsv').write_text('other-vertex\tother-pixel\n')
+        for n in ('shader_map.tsv', 'pso_manifest.tsv', 'c1_full.tsv', 'game.tsv'): (t / 'profile' / n).write_text(n, encoding='utf-8', newline='')
+        (t / 'profile/shader_pairs.tsv').write_text('vertex-key\tpixel-key\n', encoding='utf-8', newline=''); (t / 'profile/pso_pairs.tsv').write_text('other-vertex\tother-pixel\n', encoding='utf-8', newline='')
         (t / 'font/nintendo_ext.ttf').write_bytes(b'ttf')
         (t / 'aoc/1/x').write_bytes(b'dlc')
-        (t / 'pso').mkdir(); (t / 'pso/applegpu_g14s.mtl4a').write_bytes(b'arch'); (t / 'pso/prebuilt.tsv').write_text('chain\t0123456789ab\n'); (t / 'pso/key.x').write_text('not for the app')
-        (t / 'env.txt').write_text('# baked in\nDM_BAKED=1\nDM_BOTH=bundle\n')
-        (t / 'launcher.json').write_text('{"game": "x", "settings": []}\n')
+        (t / 'pso').mkdir(); (t / 'pso/applegpu_g14s.mtl4a').write_bytes(b'arch'); (t / 'pso/prebuilt.tsv').write_text('chain\t0123456789ab\n', encoding='utf-8', newline=''); (t / 'pso/key.x').write_text('not for the app', encoding='utf-8', newline='')
+        (t / 'env.txt').write_text('# baked in\nDM_BAKED=1\nDM_BOTH=bundle\n', encoding='utf-8', newline='')
+        (t / 'launcher.json').write_text('{"game": "x", "settings": []}\n', encoding='utf-8', newline='')
         subprocess.run(['sips', '-s', 'format', 'jpeg', '-z', '256', '256', '/System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericApplicationIcon.icns',
                         '--out', t / 'icon.jpg'], check=True, capture_output=True)
         (t / 'bin/osascript').write_text('#!/bin/sh\necho "$@" > "$HOME/alert.txt"\nprintf "%s\\0" "$@" > "$HOME/alert.args"\n'
-                                       '/usr/bin/osacompile -o "$HOME/alert.scpt" "$1" "$2" 2> "$HOME/alert.error"\n')
+                                       '/usr/bin/osacompile -o "$HOME/alert.scpt" "$1" "$2" 2> "$HOME/alert.error"\n', encoding='utf-8', newline='')
         (t / 'bin/osascript').chmod(0o755)
         cls.app = t / 'Game - Test.app'
         cls.args = pack_app.parse([str(cls.app), '--host', str(t / 'dmhost'), '--patched', str(t / 'patched'), '--romfs', str(t / 'romfs'), '--msl', str(t / 'cache/b-0123456789ab'),
@@ -407,7 +409,7 @@ class App(unittest.TestCase):
 
     def host_run(self):
         out = {}
-        for ln in (self.tmp / 'home/host_run.txt').read_text().splitlines():
+        for ln in (self.tmp / 'home/host_run.txt').read_text(encoding='utf-8').splitlines():
             k, _, v = ln.partition('='); out[k] = v
         return out
 
@@ -428,17 +430,17 @@ class App(unittest.TestCase):
 
     def test_pipeline_pair_tables(self):   # the pipeline prebuild reads them beside DM_NVN_SHMAP: without them it builds nothing, though every shader library is there
         dm = self.app / 'Contents/Resources/dm'
-        self.assertEqual((dm / 'shader_pairs.tsv').read_text(), 'vertex-key\tpixel-key\n')
-        self.assertEqual((dm / 'pso_pairs.tsv').read_text(), 'other-vertex\tother-pixel\n')
+        self.assertEqual((dm / 'shader_pairs.tsv').read_text(encoding='utf-8'), 'vertex-key\tpixel-key\n')
+        self.assertEqual((dm / 'pso_pairs.tsv').read_text(encoding='utf-8'), 'other-vertex\tother-pixel\n')
 
     def test_split_pso_pairs(self):   # a profile without pso_pairs.tsv: the shader split's copy (--pso-pairs); the profile's own wins when it has one
         with tempfile.TemporaryDirectory(dir=TEST_ROOT) as d, mock.patch.object(pack_app, 'sign', lambda *a: None), mock.patch('sys.stdout'):
-            d = Path(d); (d / 'profile').mkdir(); (d / 'profile/shader_map.tsv').write_text('m'); (d / 'split.tsv').write_text('split-vertex\tsplit-pixel\n')
+            d = Path(d); (d / 'profile').mkdir(); (d / 'profile/shader_map.tsv').write_text('m', encoding='utf-8', newline=''); (d / 'split.tsv').write_text('split-vertex\tsplit-pixel\n', encoding='utf-8', newline='')
             a = types.SimpleNamespace(**vars(self.args)); a.out = str(self.tmp / 'Split.app'); a.icon = None; a.tables = str(d / 'profile'); a.pso_pairs = str(d / 'split.tsv')
             pack_app.pack(a)
-            self.assertEqual((self.tmp / 'Split.app/Contents/Resources/dm/pso_pairs.tsv').read_text(), 'split-vertex\tsplit-pixel\n')
+            self.assertEqual((self.tmp / 'Split.app/Contents/Resources/dm/pso_pairs.tsv').read_text(encoding='utf-8'), 'split-vertex\tsplit-pixel\n')
             a.out = str(self.tmp / 'Own.app'); a.tables = self.args.tables; pack_app.pack(a)
-            self.assertEqual((self.tmp / 'Own.app/Contents/Resources/dm/pso_pairs.tsv').read_text(), 'other-vertex\tother-pixel\n')
+            self.assertEqual((self.tmp / 'Own.app/Contents/Resources/dm/pso_pairs.tsv').read_text(encoding='utf-8'), 'other-vertex\tother-pixel\n')
 
     def test_info_plist(self):
         p = plistlib.loads((self.app / 'Contents/Info.plist').read_bytes())
@@ -452,7 +454,7 @@ class App(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=TEST_ROOT) as d:
             listed = Path(d) / 'launcher.json'
             listed.write_text(json.dumps({'game': TID, 'settings': [{'env': 'DM_LANG', 'kind': 'choice', 'section': 'Game', 'label': 'Game language', 'note': '', 'default': 'ja',
-                                                                      'options': [['ja', 'Japanese'], ['ko', 'Korean']]}]}))
+                                                                      'options': [['ja', 'Japanese'], ['ko', 'Korean']]}]}), encoding='utf-8', newline='')
             a = types.SimpleNamespace(**vars(self.args)); a.settings = str(listed)
             self.assertEqual(pack_app.info_plist(a, '14.0', None)['DMLanguage'], 'ja')   # --lang fr
             a.settings = None
@@ -469,10 +471,10 @@ class App(unittest.TestCase):
             {'env': 'DM_LANG', 'kind': 'choice', 'section': 'Game', 'label': 'Language', 'note': '', 'default': 'fr', 'options': [['fr', 'French'], ['ja', 'Japanese']]},
             {'env': 'DM_BOTH', 'kind': 'choice', 'section': 'Game', 'label': 'Both', 'note': '', 'default': 'bundle', 'options': [['bundle', 'b'], ['player', 'p'], ['saved', 's']]},
             {'env': 'DM_BAKED', 'kind': 'toggle', 'section': 'Game', 'label': 'Baked', 'note': '', 'default': '1', 'on': '1', 'off': '0'}]}
-        sup = self.tmp / f'home/Library/Application Support/nxnative/{TID}'; sup.mkdir(parents=True, exist_ok=True); (sup / 'env.txt').write_text('DM_BOTH=player\n')
+        sup = self.tmp / f'home/Library/Application Support/nxnative/{TID}'; sup.mkdir(parents=True, exist_ok=True); (sup / 'env.txt').write_text('DM_BOTH=player\n', encoding='utf-8', newline='')
 
         def pack(name, settings):
-            (self.tmp / f'{name}.json').write_text(json.dumps(settings))
+            (self.tmp / f'{name}.json').write_text(json.dumps(settings), encoding='utf-8', newline='')
             a = types.SimpleNamespace(**vars(self.args)); a.out = str(self.tmp / f'{name}.app'); a.icon = None; a.bundle_id = domain; a.settings = str(self.tmp / f'{name}.json')
             with mock.patch.object(pack_app, 'sign', lambda *x: None), mock.patch('sys.stdout'): pack_app.pack(a)
             return self.tmp / f'{name}.app'
@@ -512,7 +514,7 @@ class App(unittest.TestCase):
             listed['settings'][0]['options'] = [['60', '60 fps']]; listed['settings'][0]['default'] = '60'   # a rebuild that no longer offers 30 fps
             r = run(pack('Rebuilt', listed))
             self.assertEqual((r.get('DM_FPS_TARGET'), r['DM_LANG']), (None, 'ja'))   # the host's tested default; the other saved choices still hold
-            self.assertIn('saved choice DM_FPS_TARGET=30 ignored', (self.tmp / f'home/Library/Logs/nxnative/{TID}.log').read_text())
+            self.assertIn('saved choice DM_FPS_TARGET=30 ignored', (self.tmp / f'home/Library/Logs/nxnative/{TID}.log').read_text(encoding='utf-8'))
         finally:
             subprocess.run(['defaults', 'delete', domain], capture_output=True)
             Path(os.path.expanduser(f'~/Library/Preferences/{domain}.plist')).unlink(missing_ok=True)
@@ -525,7 +527,7 @@ class App(unittest.TestCase):
 
     def test_launch(self):
         home = self.tmp / 'home'; sup = home / f'Library/Application Support/nxnative/{TID}'; logs = home / 'Library/Logs/nxnative'
-        sup.mkdir(parents=True, exist_ok=True); (sup / 'env.txt').write_text('DM_BOTH=player\n')
+        sup.mkdir(parents=True, exist_ok=True); (sup / 'env.txt').write_text('DM_BOTH=player\n', encoding='utf-8', newline='')
         p = self.launch(DM_LANG='ja'); p.communicate(timeout=30)
         self.assertEqual(p.returncode, 7)   # the host's exit code
         r, res = self.host_run(), self.app / 'Contents/Resources'
@@ -537,9 +539,9 @@ class App(unittest.TestCase):
         self.assertEqual((r['DM_WINDOW'], r['DM_AUDIO'], r['DM_LANG']), ('1', '1', 'ja'))   # the caller's DM_LANG wins over the packed language
         self.assertEqual((r['DM_BAKED'], r['DM_BOTH']), ('1', 'player'))   # the player's env.txt before the bundle's
         self.assertTrue((sup / 'save').is_dir()); self.assertTrue((sup / 'temp').is_dir())
-        self.assertIn('standin host output', (logs / f'{TID}.log').read_text())
+        self.assertIn('standin host output', (logs / f'{TID}.log').read_text(encoding='utf-8'))
         p = self.launch(); p.communicate(timeout=30)
-        self.assertIn('standin host output', (logs / f'{TID}.prev.log').read_text())
+        self.assertIn('standin host output', (logs / f'{TID}.prev.log').read_text(encoding='utf-8'))
         self.assertEqual(self.host_run()['DM_LANG'], 'fr')   # Info.plist DMLanguage
 
     def test_sigterm(self):   # forwarded to the host, whose exit code comes back
@@ -558,7 +560,7 @@ class App(unittest.TestCase):
         (self.tmp / 'home/alert.txt').unlink(missing_ok=True)
         p = subprocess.run([broken / 'Contents/MacOS/nxnative'], env=dict(HOME=str(self.tmp / 'home'), PATH=f'{self.tmp / "bin"}:/usr/bin:/bin'), capture_output=True, text=True, timeout=30)
         self.assertEqual(p.returncode, 1)
-        self.assertIn('game data inside this app is missing', (self.tmp / 'home/alert.txt').read_text())
+        self.assertIn('game data inside this app is missing', (self.tmp / 'home/alert.txt').read_text(encoding='utf-8'))
 
     def test_missing_modules(self):
         for missing in (('main.patched.bin',), ('main.fixups.tsv',), ('main.patched.bin', 'main.fixups.tsv')):
@@ -572,7 +574,7 @@ class App(unittest.TestCase):
                                    capture_output=True, text=True, timeout=30)
                 self.assertEqual(p.returncode, 1)
                 self.assertFalse((home / 'host_run.txt').exists())
-                self.assertIn('game data inside this app is missing', (home / 'alert.txt').read_text())
+                self.assertIn('game data inside this app is missing', (home / 'alert.txt').read_text(encoding='utf-8'))
 
     def test_alert_title(self):
         broken = self.tmp / 'Quoted name.app'; shutil.copytree(self.app, broken)
@@ -585,7 +587,7 @@ class App(unittest.TestCase):
         p = subprocess.run([broken / 'Contents/MacOS/nxnative'], env=dict(HOME=str(home), PATH=f'{self.tmp / "bin"}:/usr/bin:/bin'),
                            capture_output=True, text=True, timeout=30)
         self.assertEqual(p.returncode, 1)
-        self.assertTrue((home / 'alert.scpt').exists(), (home / 'alert.error').read_text())
+        self.assertTrue((home / 'alert.scpt').exists(), (home / 'alert.error').read_text(encoding='utf-8'))
         args = (home / 'alert.args').read_bytes().decode().split('\0')[:-1]
         self.assertEqual(args[2], title)   # data is passed separately from the compiled script
         self.assertIn('game data inside this app is missing', args[3])
@@ -599,7 +601,7 @@ class App(unittest.TestCase):
                 self.tmp.rename(hidden)
                 p = subprocess.run([moved / 'Contents/MacOS/nxnative'], env=dict(HOME=str(home), PATH='/usr/bin:/bin'), capture_output=True, timeout=30)
                 self.assertEqual(p.returncode, 7)
-                ran = (home / 'host_run.txt').read_text()
+                ran = (home / 'host_run.txt').read_text(encoding='utf-8')
                 self.assertIn(f'argv1={moved}/Contents/Resources/dm\n', ran)
                 self.assertIn(f'DM_MSL_DIR={moved}/Contents/Resources/msl\n', ran)
                 self.assertNotIn(str(self.tmp), ran)
@@ -617,7 +619,7 @@ class App(unittest.TestCase):
 
     def test_pack_bad_archive(self):   # a pipeline archive folder without its archive or stamp is refused before anything is copied
         with tempfile.TemporaryDirectory(dir=TEST_ROOT) as src:
-            src = Path(src); (src / 'prebuilt.tsv').write_text('chain\t0123456789ab\n')
+            src = Path(src); (src / 'prebuilt.tsv').write_text('chain\t0123456789ab\n', encoding='utf-8', newline='')
             a = types.SimpleNamespace(**vars(self.args)); a.pso = str(src); a.out = str(self.tmp / 'NoArchive.app')
             with contextlib.redirect_stdout(io.StringIO()) as o, self.assertRaisesRegex(SystemExit, 'no pipeline archive with its prebuilt.tsv'):
                 pack_app.pack(a)
@@ -669,7 +671,7 @@ class Script(unittest.TestCase):
         def fake_run(cmd, log, env=None, cwd=None, on_line=None):
             ran.append([str(c) for c in cmd])
             if str(cmd[1]).endswith('dm/games/settings.py'):   # the launcher settings, before the packer
-                self.settings_env = env; Path(cmd[-1]).write_text('{}'); return
+                self.settings_env = env; Path(cmd[-1]).write_text('{}', encoding='utf-8', newline=''); return
             if not on_line:   # pso_offline.py: its archive, or none when every eligible pair has function constants
                 o = Path(cmd[cmd.index('--out') + 1]); o.mkdir(parents=True, exist_ok=True)
                 if not kw.get('no_bases'): (o / f'{cmd[cmd.index("--gpu") + 1]}.mtl4a').write_bytes(b'arch')
@@ -687,10 +689,11 @@ class Script(unittest.TestCase):
         self.settings_cmd = next(c for c in ran if c[1].endswith('dm/games/settings.py'))
         c = ran[-1]; return {c[i]: c[i + 1] for i in range(3, len(c) - 1) if c[i].startswith('--')}, tmp
 
+    @unittest.skipUnless(sys.platform == 'darwin', 'packs and signs a Mac app')
     def test_pack_command(self):
         o, tmp = self.pack_cmd('nvn')
         self.assertNotIn('--pso-pairs', o)   # no split copy
-        (tmp / 'shader').mkdir(); (tmp / 'shader/pso_pairs.tsv').write_text('v\tf\n')
+        (tmp / 'shader').mkdir(); (tmp / 'shader/pso_pairs.tsv').write_text('v\tf\n', encoding='utf-8', newline='')
         o, tmp2 = self.pack_cmd('nvn', work=tmp)
         self.assertEqual(o['--pso-pairs'], str(tmp / 'shader/pso_pairs.tsv'))   # the profile has no pso_pairs.tsv: the split's copy goes in
         o, tmp = self.pack_cmd('nvn')
@@ -704,9 +707,10 @@ class Script(unittest.TestCase):
         o, tmp = self.pack_cmd('vulkan', aoc=Path('/x/aoc'), sign='Developer ID Application: X (T)')
         self.assertEqual((o['--msl'], o['--aoc'], o['--sign']), (str(tmp / 'shader/vk'), '/x/aoc', 'Developer ID Application: X (T)'))
 
+    @unittest.skipUnless(sys.platform == 'darwin', 'packs and signs a Mac app')
     def test_pso_archive(self):   # an NVN game with shader pairs: its pipeline archive for this Mac's GPU, made by pso_offline.py, goes into the app
         tmp = Path(tempfile.mkdtemp(dir=TEST_ROOT)); self.addCleanup(shutil.rmtree, tmp)
-        (tmp / 'profile').mkdir(); (tmp / 'profile/shader_pairs.tsv').write_text('v\tf\n')
+        (tmp / 'profile').mkdir(); (tmp / 'profile/shader_pairs.tsv').write_text('v\tf\n', encoding='utf-8', newline='')
         o, _ = self.pack_cmd('nvn', work=tmp)
         self.assertEqual(o['--pso'], str(tmp / 'pso/mac'))
         p = self.pso_cmd; self.assertTrue(p[1].endswith('dm/gfx/tools/pso_offline.py'))

@@ -1,6 +1,7 @@
 """dm/tools/nsp.py and scripts/nsp_extract.py: the plaintext NSP NSP Box writes (PFS0 of unsigned NCAs), against NSPs built here by a small writer written from the
 layout in nsp.py's header: a game snapshot, a game with a version, a DLC, the folder dump they extract to (read by pack_dump.scan), and what is refused (an encrypted NCA,
 a patch, a damaged NCA, a stray file, an existing folder). No game files needed."""
+import os
 import hashlib
 import shutil
 import struct
@@ -10,6 +11,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(REPO / 'dm/tools'), str(REPO / 'scripts'), str(Path(__file__).resolve().parent)]
@@ -309,14 +311,14 @@ class InPlace(Base):
         self.write('other.nsp', build('game', TID, 196608, GAME0))
         app, vers, dlc = pack_dump.scan(self.g)
         self.assertEqual(sorted(vers), [131072, 196608])
-        self.assertTrue(str(vers[196608]).endswith('other.nsp:update/196608'))
+        self.assertTrue(str(vers[196608]).replace(os.sep, '/').endswith('other.nsp:update/196608'))
 
     def test_nup_scan_with_nup_beside(self):
         d = self.nup_split('nn')
         app, vers, dlc = pack_dump.scan(d / 'game.nup')
         self.assertEqual(app, TID)
         self.assertEqual(list(vers), [131072])
-        self.assertTrue(str(vers[131072]).endswith('update.nup:update/131072'))
+        self.assertTrue(str(vers[131072]).replace(os.sep, '/').endswith('update.nup:update/131072'))
         self.assertEqual(list(dlc), [DLC])
         self.assertEqual((dlc[DLC] / 'x/y.bin').read_bytes(), b'1')
 
@@ -325,13 +327,13 @@ class InPlace(Base):
         app, vers, dlc = pack_dump.scan(d / 'game.nup')
         self.assertEqual(app, TID)
         self.assertEqual(list(vers), [131072])
-        self.assertTrue(str(vers[131072]).endswith('update.nsp:update/131072'))
+        self.assertTrue(str(vers[131072]).replace(os.sep, '/').endswith('update.nsp:update/131072'))
         self.assertEqual(list(dlc), [DLC])
         self.assertEqual((dlc[DLC] / 'x/y.bin').read_bytes(), b'1')
 
     def test_descriptor(self):
         import os
-        fd = os.open(self.g, os.O_RDONLY)
+        fd = os.open(self.g, os.O_RDONLY | getattr(os, 'O_BINARY', 0))
         try:
             with mock.patch.dict(os.environ, {'DM_NUP_FD': f'{fd}:{self.dir / "stand-in.nsp"}'}):
                 n = nup.open_nup(self.dir / 'stand-in.nsp')
@@ -381,8 +383,8 @@ public final class BuildConfig {
 """
     def compile_launcher(self):
         src = REPO / 'android/app/src/main/java/dev/nxnative/android'
-        (self.dir / 'BuildConfig.java').write_text(self.STUB)
-        subprocess.run(['javac', '-d', str(self.dir / 'classes')] + [str(src / f'{c}.java') for c in ('Nup', 'Nsp', 'NspCrypto', 'NspDump', 'Ncz', 'NcaSections', 'Nacp', 'Zstd', 'Lz4b', 'Pack', 'DumpLayout', 'BuildCheck', 'RomfsCheck', 'Profile', 'ShaderLibs', 'PickedPath', 'CopyPlan', 'PackFind', 'Words')]
+        (self.dir / 'BuildConfig.java').write_text(self.STUB, encoding='utf-8', newline='')
+        javarun.run(['javac', '-d', str(self.dir / 'classes')] + [str(src / f'{c}.java') for c in ('Nup', 'Nsp', 'NspCrypto', 'NspDump', 'Ncz', 'NcaSections', 'Nacp', 'Zstd', 'Lz4b', 'Pack', 'DumpLayout', 'BuildCheck', 'RomfsCheck', 'Profile', 'ShaderLibs', 'PickedPath', 'CopyPlan', 'PackFind', 'Words')]
                        + [str(REPO / 'android/app/src/jvmtest/java/dev/nxnative/android/NspJvmTest.java'), str(self.dir / 'BuildConfig.java')], check=True, capture_output=True, text=True)
 
     def test_validate_imported_keys(self):
@@ -418,7 +420,7 @@ public final class BuildConfig {
                 for mode, keydata, message in [('wrong', fixture.keys(wrong=True), 'header_key'),
                                                ('missing', fixture.keys(omit=needed), needed),
                                                ('stop', fixture.keys(), 'stopped')]:
-                    keys.write_text(keydata)
+                    keys.write_text(keydata, encoding='utf-8', newline='')
                     result = subprocess.run(args + [mode], capture_output=True, text=True)
                     self.assertNotEqual(result.returncode, 0, mode)
                     self.assertIn(message, result.stderr, result.stderr)
@@ -490,7 +492,7 @@ public final class BuildConfig {
         for f in (g, d, g0): nsp_extract.extract(f, out, say=lambda *a: None) if f != g0 else nsp_extract.extract(f, self.dir / 'dump0', say=lambda *a: None)
         for nspf, sel, folder, pid in ((g, 'update/131072', out / 'updates/131072', f'{TID:016X}'), (g0, 'base', self.dir / 'dump0/base', f'{TID:016X}'),
                                        (d, f'addon/{DLC:016x}', out / f'dlc/{DLC:016X}/0', '-')):
-            r = subprocess.run(['java', '-cp', str(self.dir / 'classes'), 'dev.nxnative.android.NspJvmTest', str(nspf), sel, str(folder), pid], capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', str(self.dir / 'classes'), 'dev.nxnative.android.NspJvmTest', str(nspf), sel, str(folder), pid], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertTrue(r.stdout.startswith('ok '), r.stdout)
         beside = self.dir / 'beside'
@@ -499,10 +501,10 @@ public final class BuildConfig {
         (beside / 'older.nsp').write_bytes(build('game', TID, 131072, GAME0))
         (beside / 'any name.nsp').write_bytes(build('dlc', DLC, 0, DLCT))
         nb = self.nup_beside('nupbeside')
-        r = subprocess.run(['java', '-cp', str(self.dir / 'classes'), 'dev.nxnative.android.NspJvmTest', 'nupbeside', str(nb), 'game.nup', 'update.nsp', 'dlc.nsp'], capture_output=True, text=True)
+        r = javarun.run(['java', '-cp', str(self.dir / 'classes'), 'dev.nxnative.android.NspJvmTest', 'nupbeside', str(nb), 'game.nup', 'update.nsp', 'dlc.nsp'], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         nn = self.nup_split('nupnup')
-        r = subprocess.run(['java', '-cp', str(self.dir / 'classes'), 'dev.nxnative.android.NspJvmTest', 'nupbeside', str(nn), 'game.nup', 'update.nup', 'dlc.nup'], capture_output=True, text=True)
+        r = javarun.run(['java', '-cp', str(self.dir / 'classes'), 'dev.nxnative.android.NspJvmTest', 'nupbeside', str(nn), 'game.nup', 'update.nup', 'dlc.nup'], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         bad = self.dir / 'bad'
         bad.mkdir()
@@ -514,10 +516,10 @@ public final class BuildConfig {
         (bad / 'junk.nsp').write_bytes(b'not an nsp' * 40)
         (bad / 'nometa.nsp').write_bytes(pfs0([('readme.txt', b'hello' * 40)]))
         (bad / 'dlc.nsp').write_bytes(build('dlc', DLC, 0, DLCT))
-        r = subprocess.run(['java', '-cp', str(self.dir / 'classes'), 'dev.nxnative.android.NspJvmTest', 'refused'] + [str(bad / f) for f in ('encrypted.nsp', 'cut.nsp', 'junk.nsp', 'nometa.nsp', 'dlc.nsp')],
+        r = javarun.run(['java', '-cp', str(self.dir / 'classes'), 'dev.nxnative.android.NspJvmTest', 'refused'] + [str(bad / f) for f in ('encrypted.nsp', 'cut.nsp', 'junk.nsp', 'nometa.nsp', 'dlc.nsp')],
                            capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        r = subprocess.run(['java', '-cp', str(self.dir / 'classes'), 'dev.nxnative.android.NspJvmTest', 'beside', str(beside), 'newer.nsp', 'older.nsp', 'any name.nsp'], capture_output=True, text=True)
+        r = javarun.run(['java', '-cp', str(self.dir / 'classes'), 'dev.nxnative.android.NspJvmTest', 'beside', str(beside), 'newer.nsp', 'older.nsp', 'any name.nsp'], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
 

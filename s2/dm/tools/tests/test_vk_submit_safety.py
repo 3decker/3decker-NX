@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import hostcc  # the POSIX calls a Windows C library lacks
 
 REPO = Path(__file__).resolve().parents[3]
 VK = REPO / 'dm/gfx/vk_android'
@@ -27,7 +28,7 @@ def build_and_run(test, code):
     with tempfile.TemporaryDirectory() as tmp:
         src, exe = Path(tmp) / 't.c', Path(tmp) / 't.exe'
         src.write_text(code, encoding='utf-8', newline='')
-        build = subprocess.run([cc, *CFLAGS, str(src), '-o', str(exe)], capture_output=True, text=True, encoding='utf-8', errors='replace')
+        build = hostcc.run([cc, *CFLAGS, str(src), '-o', str(exe)], capture_output=True, text=True, encoding='utf-8', errors='replace')
         test.assertEqual(build.returncode, 0, build.stderr)
         run = subprocess.run([str(exe)], capture_output=True, text=True, timeout=60)
         test.assertEqual(run.returncode, 0, run.stdout + run.stderr)
@@ -96,7 +97,8 @@ static struct { VkCommandBuffer cb; VkFence fence; VkSemaphore acq; vka_img *hel
 static VkSwapchainKHR g_swap = 5; static VkSurfaceKHR g_surf = 6; static VkSemaphore g_sdone[MAXIMG]; static VkImageView g_sview[MAXIMG]; static uint32_t g_nimg;
 static int idle_ok = 1, wait_r, waits;
 static int vka_queue_idle(void) { note('i'); return idle_ok; }
-static void fsr_free(unsigned k) { note('f'); } static void vka_tex_drop(vka_img *i) { if (i) i->refs--; }
+static void fsr_free(unsigned k) { note('f'); } static void fin_free(void) { note('t'); }   // (c672fcb1c: the touch-ups' pictures, DM_VK_FINISH)
+ static void vka_tex_drop(vka_img *i) { if (i) i->refs--; }
 static void vka_device_lost(const char *w) { note('L'); g_hung = 1; }
 static void d_sem(VkDevice d, VkSemaphore s, void *a) { if (s) note('a'); } static void d_view(VkDevice d, VkImageView v, void *a) {}
 static void d_swap(VkDevice d, VkSwapchainKHR s, void *a) { note('w'); } static void d_surf(VkInstance d, VkSurfaceKHR s, void *a) { note('u'); }

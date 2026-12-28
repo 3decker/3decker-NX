@@ -5,12 +5,13 @@ both await that exit, and cancellation must survive a policy change after it fir
 The APK build separately checks the complete service against the Android SDK.
 """
 from contextlib import ExitStack
-import select
 import shutil
 import subprocess
 import tempfile
 import unittest
+import threading
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 SERVICE = REPO / 'android/app/src/ondevice/java/dev/nxnative/android/GpuPrepareService.java'
@@ -196,24 +197,24 @@ def client_source(service):
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
 class GpuPrepareClient(unittest.TestCase):
     def test_lifecycle(self):
-        service = SERVICE.read_text()
+        service = SERVICE.read_text(encoding='utf-8')
         method = service[service.index('    static void reapCaptureTemps'):service.index('    @Override public IBinder')] + client_source(service)
         with tempfile.TemporaryDirectory() as d:
             java = Path(d) / 'GpuPrepareService.java'
-            java.write_text(HARNESS.replace('METHOD', method))
-            subprocess.run(['javac', '-d', d, str(java)], check=True, capture_output=True, text=True)
-            r = subprocess.run(['java', '-cp', d, 'GpuPrepareService'], capture_output=True, text=True, timeout=15)
+            java.write_text(HARNESS.replace('METHOD', method), encoding='utf-8', newline='')
+            javarun.run(['javac', '-d', d, str(java)], check=True, capture_output=True, text=True)
+            r = javarun.run(['java', '-cp', d, 'GpuPrepareService'], capture_output=True, text=True, timeout=15)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertIn('ok:', r.stdout)
 
     def test_job_publication_pause_retry_and_native_failure(self):
         """Run the production worker loop and the launcher's readiness predicate with controlled job and compiler outcomes."""
         java = SERVICE.parent
-        worker = (java / 'PackService.java').read_text()
+        worker = (java / 'PackService.java').read_text(encoding='utf-8')
         finish = worker[worker.index('    private boolean finishGpu('):worker.index('    /**', worker.index('    private boolean finishGpu('))]
-        panel = (java / 'Ondevice.java').read_text()
+        panel = (java / 'Ondevice.java').read_text(encoding='utf-8')
         ready = panel[panel.index('        boolean ready(Job j)'):panel.index('        /**', panel.index('        boolean ready(Job j)'))]
-        job = (java / 'Job.java').read_text()
+        job = (java / 'Job.java').read_text(encoding='utf-8')
         phase = next(line for line in job.splitlines() if 'synchronized boolean gpuPhase()' in line)
         eligibility = job[job.index('    synchronized boolean interruptedGpuPass()'):job.index('    synchronized void startGpuRecheck()')]
         restart = worker[worker.index('    private int restartMode()'):worker.index('    @Override public void onTimeout(', worker.index('    private int restartMode()'))]
@@ -221,7 +222,7 @@ class GpuPrepareClient(unittest.TestCase):
         recheck = worker[worker.index('    private void runGpuRecheck'):worker.index('    /** Only an acknowledged')]
         self.assertIn('if (missing == null) runGpuRecheck(j);\n                return;', worker)
         self.assertIn('gpuRecheckOnly = receiptOnly || j.gpuRecheck()', worker)
-        main = (REPO / 'android/app/src/main/java/dev/nxnative/android/MainActivity.java').read_text()
+        main = (REPO / 'android/app/src/main/java/dev/nxnative/android/MainActivity.java').read_text(encoding='utf-8')
         self.assertIn('Ondevice.gpuRecheck(this, g)', main)
         self.assertIn('Ondevice.queueGpuRecheck(this, gpu)', main)
         self.assertNotIn('needsPublishedGpuPass', panel[panel.index('void tick()'):panel.index('void load()')])
@@ -365,18 +366,18 @@ public class Handoff {
             src = Path(d) / 'Handoff.java'
             src.write_text(fixture.replace('PHASE', phase).replace('FINISH', finish).replace('READY', ready)
                            .replace('ACCEPT', accept).replace('RECHECK', recheck).replace('RESTART', restart)
-                           .replace('ELIGIBILITY', eligibility.replace('Context c', 'Handoff c')))
-            subprocess.run(['javac', '-d', d, str(src)], check=True)
-            subprocess.run(['java', '-cp', d, 'Handoff'], check=True, timeout=5)
+                           .replace('ELIGIBILITY', eligibility.replace('Context c', 'Handoff c')), encoding='utf-8', newline='')
+            javarun.run(['javac', '-d', d, str(src)], check=True)
+            javarun.run(['java', '-cp', d, 'Handoff'], check=True, timeout=5)
 
     def test_home_queue_respects_other_work_and_permissions(self):
-        panel = (SERVICE.parent / 'Ondevice.java').read_text()
+        panel = (SERVICE.parent / 'Ondevice.java').read_text(encoding='utf-8')
         methods = panel[panel.index('    static Job gpuRecheck'):panel.index("    /** The shader update job of this game's card")]
         drain = panel[panel.index('        void drainGpuQueue()'):panel.index('        void load()', panel.index('        void drainGpuQueue()'))]
         resume = panel[panel.index('        void resume()'):panel.index('        void pause()')]
         polling = panel[panel.index('        private final Runnable poll ='):panel.index('        void refreshQueue()')]
         playing = panel[panel.index('    static boolean gameRunning(Context c)'):panel.index('    /** Whether a job (any game')]
-        job_src = (SERVICE.parent / 'Job.java').read_text()
+        job_src = (SERVICE.parent / 'Job.java').read_text(encoding='utf-8')
         receipts = job_src[job_src.index('    boolean needsPublishedGpuPass'):job_src.index('    synchronized boolean gpuComplete()')]
         eligible = job_src[job_src.index('    synchronized boolean interruptedGpuPass()'):job_src.index('    synchronized void startGpuRecheck()')]
         phase = next(line for line in job_src.splitlines() if 'synchronized boolean gpuPhase()' in line)
@@ -517,16 +518,16 @@ class Home {
             src.write_text(code.replace('METHODS', methods).replace('DRAIN', drain)
                            .replace('RESUME', resume).replace('POLLING', polling)
                            .replace('PLAYING', playing).replace('PHASE', phase).replace('RECEIPTS', receipts).replace('ELIGIBLE', eligible)
-                           .replace('android.os.', '').replace('android.app.ActivityManager', 'ActivityManager').replace('android.util.Log', 'Log'))
-            subprocess.run(['javac', '-d', d, str(src)], check=True)
-            subprocess.run(['java', '-ea', '-cp', d, 'Home', d], check=True)
+                           .replace('android.os.', '').replace('android.app.ActivityManager', 'ActivityManager').replace('android.util.Log', 'Log'), encoding='utf-8', newline='')
+            javarun.run(['javac', '-d', d, str(src)], check=True)
+            javarun.run(['java', '-ea', '-cp', d, 'Home', d], check=True)
 
     def test_compute_progress_is_the_saved_percentage(self):
         src = REPO / 'android/app/src/main/java/dev/nxnative/android/ComputeProgress.java'
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             (root / 'Context.java').write_text(
-                'package android.content; public class Context {public java.io.File getExternalFilesDir(String s){return null;}}')
+                'package android.content; public class Context {public java.io.File getExternalFilesDir(String s){return null;}}', encoding='utf-8', newline='')
             (root / 'ProgressTest.java').write_text('''package dev.nxnative.android;
 import java.io.File;
 import java.nio.file.Files;
@@ -566,21 +567,24 @@ class ProgressTest {
         assert ComputeProgress.forBuild(context, "title", null).done == 100;
     }
 }
-''')
-            subprocess.run(['javac', '-d', d, str(src), str(root / 'Context.java'), str(root / 'ProgressTest.java')], check=True)
-            subprocess.run(['java', '-ea', '-cp', d, 'dev.nxnative.android.ProgressTest', d], check=True)
+''', encoding='utf-8', newline='')
+            javarun.run(['javac', '-d', d, str(src), str(root / 'Context.java'), str(root / 'ProgressTest.java')], check=True)
+            javarun.run(['java', '-ea', '-cp', d, 'dev.nxnative.android.ProgressTest', d], check=True)
 
     def test_cross_process_game_priority(self):
         src = REPO / 'android/app/src/main/java/dev/nxnative/android'
         probe = REPO / 'android/app/src/jvmtest/java/dev/nxnative/android/GpuCacheLeaseJvmTest.java'
         with tempfile.TemporaryDirectory() as d, ExitStack() as processes:
-            subprocess.run(['javac', '-d', d, str(src / 'SaveStore.java'), str(src / 'GpuCacheLease.java'), str(probe)], check=True)
+            javarun.run(['javac', '-d', d, str(src / 'SaveStore.java'), str(src / 'GpuCacheLease.java'), str(probe)], check=True)
             def receive(proc):
-                self.assertTrue(select.select([proc.stdout], [], [], 5)[0], 'timed out waiting for lease holder')
-                return proc.stdout.readline().strip()
+                got = []   # read on a thread: select() takes only sockets on Windows
+                t = threading.Thread(target=lambda: got.append(proc.stdout.readline().strip()), daemon=True)
+                t.start(); t.join(5)
+                self.assertTrue(got, 'timed out waiting for lease holder')
+                return got[0]
 
             def start(build):
-                proc = processes.enter_context(subprocess.Popen(
+                proc = processes.enter_context(javarun.Popen(
                     ['java', '-cp', d, 'dev.nxnative.android.GpuCacheLeaseJvmTest', d, build],
                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True))
                 processes.callback(proc.kill)

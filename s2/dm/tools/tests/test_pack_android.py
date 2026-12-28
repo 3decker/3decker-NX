@@ -20,9 +20,9 @@ class Swap(unittest.TestCase):
     def test_swap_in_replaces_files_and_writes_the_key_last(self):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d)
-            (out / 'main.patched.bin').write_bytes(b'old'); (out / 'main.fixups.tsv').write_text('old\n')
+            (out / 'main.patched.bin').write_bytes(b'old'); (out / 'main.fixups.tsv').write_text('old\n', encoding='utf-8', newline='')
             st = pack_android.staging(out, 'main'); st.mkdir()
-            (st / 'main.patched.bin').write_bytes(b'new'); (st / 'main.fixups.tsv').write_text('new\n'); (st / 'build_src.sha256').write_text('x\n')
+            (st / 'main.patched.bin').write_bytes(b'new'); (st / 'main.fixups.tsv').write_text('new\n', encoding='utf-8', newline=''); (st / 'build_src.sha256').write_text('x\n', encoding='utf-8', newline='')
             seen = []
             real = os.replace
             def spy(a, b): seen.append(Path(b).name); real(a, b)
@@ -31,8 +31,8 @@ class Swap(unittest.TestCase):
             finally: pack_android.os.replace = real
             self.assertEqual(seen[-1], 'main.android.key', 'the key must go in last')
             self.assertEqual((out / 'main.patched.bin').read_bytes(), b'new')
-            self.assertEqual((out / 'main.fixups.tsv').read_text(), 'new\n')
-            self.assertEqual((out / 'main.android.key').read_text(), 'k target=android\n')
+            self.assertEqual((out / 'main.fixups.tsv').read_text(encoding='utf-8'), 'new\n')
+            self.assertEqual((out / 'main.android.key').read_text(encoding='utf-8'), 'k target=android\n')
             self.assertFalse(st.exists())
 
 
@@ -51,15 +51,15 @@ class Progress(unittest.TestCase):
         import io
         with tempfile.TemporaryDirectory() as d:
             tool = Path(d) / 'tool.py'
-            tool.write_text("print('working')\nprint('progress 0 1000 load')\nprint('progress 500 1000 x18', flush=True)\nprint('progress 1000 1000 write')\n")
+            tool.write_text("print('working')\nprint('progress 0 1000 load')\nprint('progress 500 1000 x18', flush=True)\nprint('progress 1000 1000 write')\n", encoding='utf-8', newline='')
             out, real = io.StringIO(), sys.stdout
             sys.stdout = out
             try: rc = pack_android.run_in_process(tool, [], {}, Path(d) / 'tool.log', (200, 600))
             finally: sys.stdout = real
             self.assertEqual(rc, 0)
             self.assertEqual(out.getvalue().splitlines(), ['progress 200 1000 code', 'progress 500 1000 code', 'progress 800 1000 code'])
-            self.assertIn('working', (Path(d) / 'tool.log').read_text())
-            self.assertIn('progress 500 1000 x18', (Path(d) / 'tool.log').read_text(), 'the tool\'s own log keeps its lines')
+            self.assertIn('working', (Path(d) / 'tool.log').read_text(encoding='utf-8'))
+            self.assertIn('progress 500 1000 x18', (Path(d) / 'tool.log').read_text(encoding='utf-8'), 'the tool\'s own log keeps its lines')
 
     def test_nso_text_size(self):
         with tempfile.TemporaryDirectory() as d:
@@ -84,12 +84,12 @@ class CodeMods(unittest.TestCase):
         self.payload = self.root / (self.raw[0x40:0x60].hex() + '.ips')
         self.digest = hashlib.sha256(self.raw).hexdigest()
         self.guard = Path(str(self.payload) + '.sha256')
-        self.guard.write_text(self.digest)
+        self.guard.write_text(self.digest, encoding='utf-8', newline='')
         self.payload.write_bytes(b'PATCH' + bytes.fromhex('002100 0001 ff') + b'EOF')
 
     def pack(self, dest, *args):
         argv = ['pack_android.py', str(self.game), '--out', str(dest), '--in-process', *map(str, args)]
-        with mock.patch.object(sys, 'argv', argv), contextlib.redirect_stdout(io.StringIO()):
+        with mock.patch.object(sys, 'argv', argv), contextlib.redirect_stdout(io.TextIOWrapper(io.BytesIO(), 'utf-8')):   # (main sets its encoding on Windows)
             pack_android.main()
 
     def test_real_rewrite_with_each_patch_format_and_replacement(self):
@@ -111,10 +111,10 @@ class CodeMods(unittest.TestCase):
         replacement = bytearray(self.raw)
         replacement[0x2100] = 0xff
         rep.write_bytes(replacement)
-        Path(str(rep) + '.sha256').write_text(self.digest)
+        Path(str(rep) + '.sha256').write_text(self.digest, encoding='utf-8', newline='')
         patch32 = self.payload.with_suffix('.ips32')
         patch32.write_bytes(b'IPS32' + bytes.fromhex('00002100 0000 0001 ff') + b'EEOF')
-        Path(str(patch32) + '.sha256').write_text(self.digest)
+        Path(str(patch32) + '.sha256').write_text(self.digest, encoding='utf-8', newline='')
         outputs = []
         for i, (option, path) in enumerate([('--mod-patches', self.payload), ('--mod-patches', patch32), ('--mod-exefs', rep)]):
             variant = self.root / f'variant-{i}'
@@ -124,7 +124,7 @@ class CodeMods(unittest.TestCase):
             self.assertNotEqual((variant / 'main.android.key').read_bytes(), (normal / 'main.android.key').read_bytes())
             for f in ('sdk.android.key', 'sdk.patched.bin'):
                 self.assertEqual((variant / f).read_bytes(), (normal / f).read_bytes())
-            self.assertIn(f'shaders\tshaders/{ver}/{pack_android.VK_LIB}', (variant / 'pack.tsv').read_text())
+            self.assertIn(f'shaders\tshaders/{ver}/{pack_android.VK_LIB}', (variant / 'pack.tsv').read_text(encoding='utf-8'))
             self.assertEqual((variant / 'shaders' / ver / pack_android.VK_LIB).read_bytes(), header)
             self.assertTrue((variant / 'shaders' / ver / pack_android.dmsh_chain.STAMP).is_file())
             self.assertEqual((variant / 'shaders' / ver / 'source-programs.tsv').read_bytes(), b'programs')
@@ -142,7 +142,7 @@ class CodeMods(unittest.TestCase):
                 self.pack(out, '--mod-patches', f'main={self.payload}', '--no-shaders')
         for i, (name, expected, why) in enumerate([('main', '0'*64, 'expected source bytes'), ('sdk', self.digest, 'build ID'),
                                                    ('../main', self.digest, 'existing module'), ('main', None, 'missing')]):
-            if expected: self.guard.write_text(expected)
+            if expected: self.guard.write_text(expected, encoding='utf-8', newline='')
             else: self.guard.unlink()
             dest = self.root / f'bad-{i}'
             with self.assertRaisesRegex(SystemExit, why):
@@ -165,7 +165,7 @@ class CodeMods(unittest.TestCase):
             pack_android.mod_sources(srcs, None, [], [f'main={self.payload}'] * 2, self.root)
         replacement = self.root / 'main'
         replacement.write_bytes((self.exe / 'sdk').read_bytes())
-        Path(str(replacement) + '.sha256').write_text(self.digest)
+        Path(str(replacement) + '.sha256').write_text(self.digest, encoding='utf-8', newline='')
         with self.assertRaisesRegex(ValueError, 'same NSO build'):
             pack_android.mod_sources(srcs, None, [f'main={replacement}'], [], self.root)
         self.assertEqual((self.exe / 'main').read_bytes(), self.raw)

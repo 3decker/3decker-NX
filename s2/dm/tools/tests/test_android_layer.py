@@ -9,6 +9,7 @@ import tempfile
 import unittest
 import sys as _sys
 from pathlib import Path as _Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 _sys.path.insert(0, str(_Path(__file__).resolve().parent))   # the tests folder, for javatext (unittest by file name does not add it)
 import javatext  # noqa: E402
 from pathlib import Path
@@ -87,7 +88,7 @@ class MappedBeforePrewarm(unittest.TestCase):
     # the load only for a pack without a library, else at the first present's poll, after the prewarm: a record with a layer shader was then "incompatible", marked
     # bad and dropped at the save, and its pipeline compiled on the frame path at its first draw (Ocarina of Time: 39 seed records every run, the Peahat's effects)
     def test_layer_is_mapped_when_the_library_loads(self):
-        t = (REPO / 'dm/gfx/vk_android/vka_shader.c').read_text()
+        t = (REPO / 'dm/gfx/vk_android/vka_shader.c').read_text(encoding='utf-8')
         load = t[t.index('static int lib_load(void)'):t.index('void vka_layer_poll(void)')]
         self.assertNotIn('if (g_lib_empty) layer_map(', load)
         self.assertIn('layer_map(layer_root());', load)
@@ -98,13 +99,13 @@ class Pending(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='layerpending_'))
-        subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(cls.tmp / 'classes'), str(WORDS), *map(str, SRC), str(TEST)], check=True, capture_output=True, text=True)
+        javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(cls.tmp / 'classes'), str(WORDS), *map(str, SRC), str(TEST)], check=True, capture_output=True, text=True)
 
     @classmethod
     def tearDownClass(cls): shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def java(self, *a):
-        r = subprocess.run(['java', '-Dstdout.encoding=UTF-8', '-cp', str(self.tmp / 'classes'), 'dev.nxnative.android.LayerPendingJvmTest', *map(str, a)], capture_output=True, text=True, encoding='utf-8')
+        r = javarun.run(['java', '-Dstdout.encoding=UTF-8', '-cp', str(self.tmp / 'classes'), 'dev.nxnative.android.LayerPendingJvmTest', *map(str, a)], capture_output=True, text=True, encoding='utf-8')
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout.rstrip('\n').split(' ', 1)[1]
 
@@ -119,9 +120,9 @@ class Pending(unittest.TestCase):
             self.assertEqual(self.java('verifytext', v, 'false', 0, -1), '0 -')                         # not a kept library
             self.assertEqual(self.java('verifytext', v, 'true', 1753, 1753), '0 Checking shaders in the background: 1,753 left')
             self.assertEqual(self.java('verifytext', v, 'true', 'file', 1753), '0 Checking shaders')    # no count written yet (the caller then takes the start's)
-            v.write_text('{"verified": 1645, "mismatched": 140}\n')
+            v.write_text('{"verified": 1645, "mismatched": 140}\n', encoding='utf-8', newline='')
             self.assertEqual(self.java('verifytext', v, 'true', 'file=1310', 545), '1785 Checking shaders in the background: 1,310 left')   # more compared than the start counted: still 1,310 left
-            self.assertEqual((d / 'verify-left.json').read_text(), '{"left": 1310}\n')
+            self.assertEqual((d / 'verify-left.json').read_text(encoding='utf-8'), '{"left": 1310}\n')
             self.assertEqual(self.java('verifytext', v, 'true', 'file=0', 545), '1785 Checking shaders')   # a running check never says "0 left"
             self.assertEqual(self.java('verifytext', v, 'false', 0, 1553), '1785 -')                    # some left, none running: nothing to say
             self.assertEqual(self.java('verifytext', v, 'false', 0, 0), '1785 Shaders checked')
@@ -142,14 +143,14 @@ class Pending(unittest.TestCase):
             self.assertEqual(self.java('pending', d), '0 ')   # no request folder
             (d / 'req').mkdir()
             for k in ('1111111111111111', '2222222222222222', '3333333333333333'): (d / 'req' / f'{k}.ctl').write_bytes(b'x'); (d / 'req' / f'{k}.code').write_bytes(b'y')
-            (d / 'req' / 'pairs.tsv').write_text('x')
+            (d / 'req' / 'pairs.tsv').write_text('x', encoding='utf-8', newline='')
             self.assertEqual(self.java('pending', d), '3 1111111111111111,2222222222222222,3333333333333333')
-            (d / 'built.tsv').write_text('1111111111111111\tok\n3333333333333333\tfail\nbad line\n')
+            (d / 'built.tsv').write_text('1111111111111111\tok\n3333333333333333\tfail\nbad line\n', encoding='utf-8', newline='')
             self.assertEqual(self.java('pending', d), '1 2222222222222222')
             # each version's own list (lib/v-<V>/built.tsv): another version's rows settle nothing here, and the shared list counts only its rows of this version
             self.assertEqual(self.java('pending', d, 'aaaaaaaaaaaa'), '3 1111111111111111,2222222222222222,3333333333333333')
-            (d / 'lib/v-aaaaaaaaaaaa').mkdir(parents=True); (d / 'lib/v-aaaaaaaaaaaa/built.tsv').write_text('2222222222222222\tok\taaaaaaaaaaaa\n')
-            (d / 'lib/v-bbbbbbbbbbbb').mkdir(parents=True); (d / 'lib/v-bbbbbbbbbbbb/built.tsv').write_text('1111111111111111\tok\tbbbbbbbbbbbb\n3333333333333333\tok\tbbbbbbbbbbbb\n')
+            (d / 'lib/v-aaaaaaaaaaaa').mkdir(parents=True); (d / 'lib/v-aaaaaaaaaaaa/built.tsv').write_text('2222222222222222\tok\taaaaaaaaaaaa\n', encoding='utf-8', newline='')
+            (d / 'lib/v-bbbbbbbbbbbb').mkdir(parents=True); (d / 'lib/v-bbbbbbbbbbbb/built.tsv').write_text('1111111111111111\tok\tbbbbbbbbbbbb\n3333333333333333\tok\tbbbbbbbbbbbb\n', encoding='utf-8', newline='')
             self.assertEqual(self.java('pending', d, 'aaaaaaaaaaaa'), '2 1111111111111111,3333333333333333')
             self.assertEqual(self.java('pending', d, 'bbbbbbbbbbbb'), '1 2222222222222222')
             self.assertEqual(self.java('built', d, 'aaaaaaaaaaaa'), '1'); self.assertEqual(self.java('built', d, 'bbbbbbbbbbbb'), '2')
@@ -160,11 +161,11 @@ class Pending(unittest.TestCase):
         try:
             pack, temp = d / 'pack', d / 'temp'
             pack.mkdir(); temp.mkdir()
-            self.assertEqual(self.java('resolve', pack, temp), f'{pack}/shaders/layer in-pack')
+            self.assertEqual(self.java('resolve', pack, temp).replace('\\', '/'), f'{pack.as_posix()}/shaders/layer in-pack')
             self.assertTrue((pack / 'shaders/layer').is_dir())
             # an older layer folder in the game's temporary folder moves into an empty pack one
             (temp / 'shader_layer/req').mkdir(parents=True); (temp / 'shader_layer/req/1111111111111111.ctl').write_bytes(b'x')
-            self.assertEqual(self.java('resolve', pack, temp), f'{pack}/shaders/layer in-pack')
+            self.assertEqual(self.java('resolve', pack, temp).replace('\\', '/'), f'{pack.as_posix()}/shaders/layer in-pack')
             self.assertTrue((pack / 'shaders/layer/req/1111111111111111.ctl').is_file())
             self.assertFalse((temp / 'shader_layer').exists())
             # one the pack already has wins: the older one is left alone
@@ -187,7 +188,7 @@ class Pending(unittest.TestCase):
         try:
             self.assertEqual(self.java('tidy', d, 'aaaaaaaaaaaa'), '')   # no libraries
             other = d / 'lib/v-bbbbbbbbbbbb'; (other / 'results').mkdir(parents=True); (other / 'dmsh_vk.lib').write_bytes(b'old'); (other / 'results/k.r').write_bytes(b'r')
-            (other / 'built.tsv').write_text('1111111111111111\tok\tbbbbbbbbbbbb\n')
+            (other / 'built.tsv').write_text('1111111111111111\tok\tbbbbbbbbbbbb\n', encoding='utf-8', newline='')
             mine = d / 'lib/v-aaaaaaaaaaaa'; mine.mkdir(); (mine / 'dmsh_vk.lib').write_bytes(b'new')
             # another version's layer (an older APK's, or the other app's sharing the pack folder) touched lately, the folder within the quota: kept whole
             self.assertEqual(self.java('tidy', d, 'aaaaaaaaaaaa', 100 * g, int(__import__('time').time() * 1000)), '')
@@ -312,15 +313,15 @@ class Pending(unittest.TestCase):
         d = Path(tempfile.mkdtemp(prefix='layertiming_'))
         try:
             self.assertEqual(self.java('timing', d / 'none.log'), '-')
-            (d / 'layer.log').write_text('progress 1 2 translate\nshader_layer timing: 5 shaders in 2.0 s\nother\nshader_layer timing: 9 shaders in 3.0 s, setup 1.0 s\nexit\n')
+            (d / 'layer.log').write_text('progress 1 2 translate\nshader_layer timing: 5 shaders in 2.0 s\nother\nshader_layer timing: 9 shaders in 3.0 s, setup 1.0 s\nexit\n', encoding='utf-8', newline='')
             self.assertEqual(self.java('timing', d / 'layer.log'), 'shader_layer timing: 9 shaders in 3.0 s, setup 1.0 s')   # the last one: logcat gets one line per run
-            (d / 'big.log').write_text('shader_layer timing: old\n' + 'x' * 70000 + '\n'); self.assertEqual(self.java('timing', d / 'big.log'), '-')
+            (d / 'big.log').write_text('shader_layer timing: old\n' + 'x' * 70000 + '\n', encoding='utf-8', newline=''); self.assertEqual(self.java('timing', d / 'big.log'), '-')
         finally: shutil.rmtree(d, ignore_errors=True)
 
     def test_stale_marker(self):
         d = Path(tempfile.mkdtemp(prefix='layerstale_'))
         try:
-            (d / '.building').write_text('4242\tdev.nxnative.android\n')
+            (d / '.building').write_text('4242\tdev.nxnative.android\n', encoding='utf-8', newline='')
             now = int((d / '.building').stat().st_mtime * 1000) + 1000
             # this app's marker with a process that is gone (force-stop): not building at once, however fresh the marker is
             self.assertEqual(self.java('building-own', d, now, 'dev.nxnative.android', 'dead'), 'false')
@@ -348,13 +349,13 @@ class Pending(unittest.TestCase):
         try:
             (d / 'req').mkdir()
             for k in ('1111111111111111', '2222222222222222', '3333333333333333', '4444444444444444'): (d / 'req' / f'{k}.ctl').write_bytes(b'x')
-            (d / 'built.tsv').write_text('1111111111111111\tok\tbbbbbbbbbbbb\n2222222222222222\tfail\taaaaaaaaaaaa\n3333333333333333\tfail\tbbbbbbbbbbbb\n4444444444444444\tfail\n')
+            (d / 'built.tsv').write_text('1111111111111111\tok\tbbbbbbbbbbbb\n2222222222222222\tfail\taaaaaaaaaaaa\n3333333333333333\tfail\tbbbbbbbbbbbb\n4444444444444444\tfail\n', encoding='utf-8', newline='')
             # the older shared list: only this version's rows count. Its failure settles; another version's row (ok or failed, or one without a version) does not:
             # that shader is not in this version's library, so it is built (a failure tried once more)
             self.assertEqual(self.java('pending', d, 'aaaaaaaaaaaa'), '3 1111111111111111,3333333333333333,4444444444444444')
             self.assertEqual(self.java('settled', d, 'aaaaaaaaaaaa'), '1')
             # the version's own list: every row of it is that version's
-            (d / 'lib/v-aaaaaaaaaaaa').mkdir(parents=True); (d / 'lib/v-aaaaaaaaaaaa/built.tsv').write_text('1111111111111111\tok\taaaaaaaaaaaa\n2222222222222222\tfail\taaaaaaaaaaaa\n')
+            (d / 'lib/v-aaaaaaaaaaaa').mkdir(parents=True); (d / 'lib/v-aaaaaaaaaaaa/built.tsv').write_text('1111111111111111\tok\taaaaaaaaaaaa\n2222222222222222\tfail\taaaaaaaaaaaa\n', encoding='utf-8', newline='')
             self.assertEqual(self.java('pending', d, 'aaaaaaaaaaaa'), '2 3333333333333333,4444444444444444')
             self.assertEqual(self.java('settled', d, 'aaaaaaaaaaaa'), '2')
             self.assertEqual(self.java('pending', d), '0 ')   # no version: every row settles (the older rule)
@@ -383,7 +384,7 @@ class Pending(unittest.TestCase):
             keys = ['00000000000000a1', '00000000000000b2', 'f0000000000000c3', 'f0000000000000d4', '00000000000000e5']
             for k in keys: (r / f'{k}.ctl').write_bytes(b'x'); (r / f'{k}.code').write_bytes(b'y')
             # the library has a1, b2, c3, d4 (c3 and d4 above 2^63: unsigned order) and not e5; d4 is e5's program's vertex shader: it stays
-            (r / 'pairs.tsv').write_text('00000000000000a1\t00000000000000b2\nf0000000000000d4\t00000000000000e5\nshort\n')
+            (r / 'pairs.tsv').write_text('00000000000000a1\t00000000000000b2\nf0000000000000d4\t00000000000000e5\nshort\n', encoding='utf-8', newline='')
             lib = d / 'pack/shaders/v-x/dmsh_vk.lib'
             self.library(lib, game, ['00000000000000a1', '00000000000000b2', 'f0000000000000c3', 'f0000000000000d4', '0000000000000001', 'ffffffffffffffff'])
             self.assertEqual(self.java('drop', d / 'layer', lib, '0400C3F00006E000'), '0')   # another game's library: nothing
@@ -404,26 +405,26 @@ class Pending(unittest.TestCase):
             r = d / 'layer/req'; r.mkdir(parents=True)
             for k in (a, b, c, m, p): (r / f'{k}.ctl').write_bytes(b'x'); (r / f'{k}.code').write_bytes(b'y')
             lib = d / 'pack/shaders/v-x/dmsh_vk.lib'; self.library(lib, game, [a, b, c, p])   # m is missing from the library; p is its pixel mate's vertex shader
-            (r / 'pairs.tsv').write_text(f'{p}\t{m}\n{a}\t{b}\n')
+            (r / 'pairs.tsv').write_text(f'{p}\t{m}\n{a}\t{b}\n', encoding='utf-8', newline='')
             self.assertEqual(self.java('kept', lib), 'false')
             self.assertEqual(self.java('verifyonly', d / 'layer', lib, game), 'true ' + ','.join(sorted([a, b, c])), 'p is paired with a missing shader: an ordinary request; m is missing')
-            (d / 'layer/lib/v-v1').mkdir(parents=True); (d / 'layer/lib/v-v1/built.tsv').write_text(f'{a}\tok\tv1\n')
+            (d / 'layer/lib/v-v1').mkdir(parents=True); (d / 'layer/lib/v-v1/built.tsv').write_text(f'{a}\tok\tv1\n', encoding='utf-8', newline='')
             self.assertEqual(self.java('verifyonly', d / 'layer', lib, game, 'v1'), 'true ' + ','.join(sorted([b, c])), 'a built one is the layer\'s: not verified again')
             self.assertEqual(self.java('verifyonly', d / 'layer', d / 'none.lib', game), 'false ', 'no library read: nothing is verify-only')
-            (d / 'layer/lib/v-v1/built.tsv').write_text(f'{a}\tok\tv1\n{c}\tfail\tv1\n')
+            (d / 'layer/lib/v-v1/built.tsv').write_text(f'{a}\tok\tv1\n{c}\tfail\tv1\n', encoding='utf-8', newline='')
             self.assertEqual(self.java('toverify', d / 'layer', lib, game, 'v1'), b, 'what is left to verify: a failure of this version settles its request (the background verify counts these)')
             table = d / 'layer/lib/v-v1/built.tsv'
-            table.write_text(''.join(f'{k}\tok\tv1\n' for k in (a, b, c, p, m)))
+            table.write_text(''.join(f'{k}\tok\tv1\n' for k in (a, b, c, p, m)), encoding='utf-8', newline='')
             self.assertEqual(self.java('toverify', d / 'layer', lib, game, 'v1'), '', 'a fully settled title needs no verification')
-            table.write_text(''.join(f'{k}\tok\tv1\n' for k in (a, b, c, m)))
+            table.write_text(''.join(f'{k}\tok\tv1\n' for k in (a, b, c, m)), encoding='utf-8', newline='')
             self.assertEqual(self.java('toverify', d / 'layer', lib, game, 'v1'), '', 'a settled missing mate still makes p a real build')
-            (lib.parent / 'sampled-keep.json').write_text('{}')
+            (lib.parent / 'sampled-keep.json').write_text('{}', encoding='utf-8', newline='')
             self.assertEqual(self.java('kept', lib), 'true')
             self.assertEqual(self.java('drop', d / 'layer', lib, game), '0', 'a kept library: the requests are the verification, none is dropped')
             self.assertEqual(len(list(r.glob('*.ctl'))), 5)
             self.assertEqual(self.java('keptverifies', lib), 'true', 'a sampled keep is verified')
             # A library kept through a known transition is this version's by the table's contract: nothing is verified, and the requests it covers go as a prepared library's do
-            (lib.parent / 'sampled-keep.json').write_text('{"kind": "known-transition", "old": "5059bb97119b", "from_chain": "5059bb97119b", "version": "a0229957fa6d", "sample": 0}')
+            (lib.parent / 'sampled-keep.json').write_text('{"kind": "known-transition", "old": "5059bb97119b", "from_chain": "5059bb97119b", "version": "a0229957fa6d", "sample": 0}', encoding='utf-8', newline='')
             self.assertEqual(self.java('kept', lib), 'true'); self.assertEqual(self.java('keptverifies', lib), 'false')
             self.assertEqual(self.java('drop', d / 'layer', lib, game), '3', 'the three requests the library covers and no missing mate holds')
             self.assertEqual(sorted(f.name[:16] for f in r.glob('*.ctl')), sorted([m, p]))

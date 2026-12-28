@@ -18,6 +18,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+import javarun  # UTF-8 javac/java and a timeout on every OS
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_nup  # noqa: E402
@@ -59,7 +60,7 @@ class Jvm(unittest.TestCase):
         cls.t = Path(cls.td.name).resolve()
         (cls.t / 'BuildConfig.java').write_text(test_nup.Launcher.STUB)
         mods = ('Nup', 'Nsp', 'NspCrypto', 'Nacp', 'Zstd', 'Lz4b', 'Pack', 'DumpLayout', 'BuildCheck', 'RomfsCheck', 'Profile', 'ShaderLibs', 'PickedPath', 'CopyPlan', 'Verdict', 'GameList', 'Frontend')
-        subprocess.run(['javac', '-Xlint:all', '-Xlint:-deprecation', '-d', str(cls.t / 'classes')] + [str(SRC / f'{c}.java') for c in mods] + [str(SRC / 'Words.java'), str(TEST), str(cls.t / 'BuildConfig.java')],
+        javarun.run(['javac', '-Xlint:all', '-Xlint:-deprecation', '-d', str(cls.t / 'classes')] + [str(SRC / f'{c}.java') for c in mods] + [str(SRC / 'Words.java'), str(TEST), str(cls.t / 'BuildConfig.java')],
                        check=True, capture_output=True, text=True)
 
     @classmethod

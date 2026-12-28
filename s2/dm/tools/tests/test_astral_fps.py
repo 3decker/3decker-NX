@@ -9,6 +9,7 @@ import struct
 import sys
 import types
 import unittest
+import carried
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 try:
@@ -17,6 +18,7 @@ try:
 except ImportError:
     uc = arm = None
 
+carried.need_profile('01007300020FA000')   # its patches.py is what this file runs
 spec = importlib.util.spec_from_file_location('astral_patches', Path(__file__).resolve().parents[2] / 'games/01007300020FA000/patches.py')
 patch = importlib.util.module_from_spec(spec); spec.loader.exec_module(patch)
 

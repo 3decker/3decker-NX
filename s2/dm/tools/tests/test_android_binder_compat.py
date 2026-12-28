@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import hostcc  # the POSIX calls a Windows C library lacks
 
 ROOT = Path(__file__).resolve().parents[3]
 SOURCE = ROOT / 'android/host/adreno_binder_compat.c'
@@ -53,7 +54,7 @@ int main(int argc, char **argv) {
 }
 ''')
             exe = Path(tmp) / 'test'
-            subprocess.run(['clang', '-std=c11', '-Wall', '-Wextra', '-Werror',
+            hostcc.run(['clang', '-std=c11', '-Wall', '-Wextra', '-Werror',
                             '-Wno-unused-parameter', '-pthread', str(src), '-o', str(exe)],
                            check=True, capture_output=True, text=True)
             for args in ([], ['available']):

@@ -3,6 +3,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+import hostcc  # the POSIX calls a Windows C library lacks
 
 DM = Path(__file__).resolve().parents[2]
 VK = DM / 'gfx/vk_android'
@@ -15,9 +16,9 @@ def section(text, first, end):
 
 class PatchPipelines(unittest.TestCase):
     def test_patch_state(self):
-        draw = (VK / 'vka_draw.c').read_text()
-        pso = (VK / 'vka_pso.c').read_text()
-        hle = (DM / 'gfx/nvn/hle_nvn.c').read_text()
+        draw = (VK / 'vka_draw.c').read_text(encoding='utf-8')
+        pso = (VK / 'vka_pso.c').read_text(encoding='utf-8')
+        hle = (DM / 'gfx/nvn/hle_nvn.c').read_text(encoding='utf-8')
         # The fixture supplies shader modules and device capabilities. The actual
         # builders choose stages, fill Vulkan create infos and key the libraries.
         source = r'''
@@ -30,7 +31,7 @@ class PatchPipelines(unittest.TestCase):
 typedef struct { int32_t patch_size; p_prim_restart restart; } vka_dstate;
 typedef struct { uint64_t key; dmsh_vk_entry *e; vka_shlib *lib; } vka_shader;
 typedef struct { VkPipelineLayout layout; VkDescriptorSetLayout set0; } vka_layout;
-static struct { int tess, depth_bounds, depth_clamp; VkPhysicalDeviceProperties props; } V;
+static struct { int tess, depth_bounds, depth_clamp, coarse; VkPhysicalDeviceProperties props; } V;
 static int enabled = 1, nvn2, warnings;
 #define VKA_ENV(name, def) (assert(!strcmp(name, "DM_VK_TESS") && (def) == 1), enabled)
 #define VRED_ONCE(...) do { static int seen; if (!seen++) warnings++; } while (0)
@@ -65,7 +66,7 @@ static uint8_t *cmd_alloc(NVNcommandBuffer *c, size_t size) {
         source += section(hle, 'NVN(nvnCommandBufferSetPatchSize,', '\n') + '\n'
         source += 'static void replay(vka_dstate *d, const void *a, unsigned op) { switch (op) {\n'
         source += section(draw, 'case OP_PATCH_SIZE:', '\n') + '\ndefault: assert(0); } }\n'
-        source += section((VK / 'vka.h').read_text(), 'typedef struct { int variant;', 'int vka_shader_tex_ok')
+        source += section((VK / 'vka.h').read_text(encoding='utf-8'), 'typedef struct { int variant;', 'int vka_shader_tex_ok')
         source += section(draw, 'static VkPrimitiveTopology topology(', '// ---------- Guest memory')
         source += section(draw, 'static int patch_draw_ok(', 'static void draw_body(')
         source += section(pso, 'static VkShaderStageFlags stage_bit(', 'enum { MAXB')
@@ -154,9 +155,9 @@ int main(void) {
 '''
         with tempfile.TemporaryDirectory() as tmp:
             fixture = Path(tmp) / 'patch.c'
-            fixture.write_text(source)
+            fixture.write_text(source, encoding='utf-8', newline='')
             exe = fixture.with_suffix('')
-            subprocess.run(['cc', '-std=gnu11', '-Werror', '-fsanitize=address,undefined',
+            hostcc.run(['cc', '-std=gnu11', '-Werror', '-fsanitize=address,undefined',
                             '-I', VK, '-I', DM / 'third_party/vulkan-headers/include',
                             '-I', DM / 'gfx/nvn', '-I', DM / 'gfx/nvn/include',
                             fixture, DM / 'gfx/nvn/nvn_capture.c', '-o', exe], check=True)

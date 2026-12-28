@@ -9,6 +9,7 @@ REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / 'dm/tools'))
 import advanced_fix  # noqa: E402
 import advanced_switches  # noqa: E402
+import carried
 
 
 class AdvancedFix(unittest.TestCase):
@@ -47,6 +48,7 @@ class AdvancedFix(unittest.TestCase):
         self.assertFalse(advanced_switches.accepts(a['DM_VK_IMG_LIMIT_MB'], 'x'))
         self.assertTrue(advanced_switches.accepts(a['DM_VK_TEX_STATS'], 'a=b'))
 
+    @carried.needs('wiki/Troubleshooting.md')
     def test_wiki_names_every_row_and_is_current(self):
         wiki = (REPO / 'wiki/Troubleshooting.md').read_text(encoding='utf-8')
         for r in self.rows: self.assertIn(self.adv[r['advanced_id']]['label'], wiki)

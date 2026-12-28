@@ -4,6 +4,7 @@ every setting row the launcher shows (a `new Ui.Setting(a, "<icon>", "<title>", 
 cannot ship without a line for the player. A setting that must not be documented goes in UNDOCUMENTED, with the reason."""
 import re
 import unittest
+import carried
 import sys as _sys
 from pathlib import Path as _Path
 _sys.path.insert(0, str(_Path(__file__).resolve().parent))   # the tests folder, for javatext (unittest by file name does not add it)
@@ -33,6 +34,7 @@ def setUpModule(): javatext.install()
 def tearDownModule(): javatext.uninstall()
 
 
+@carried.needs('wiki')
 class WikiTest(unittest.TestCase):
     def test_links_and_images(self):
         names = pages()

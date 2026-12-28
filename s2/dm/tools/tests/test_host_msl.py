@@ -11,9 +11,10 @@ import textwrap
 from types import SimpleNamespace as NS
 import unittest
 from unittest.mock import patch
+import carried
 
 REPO = Path(__file__).resolve().parents[3]
-GAME = '010015100B514000'
+GAME = carried.ANY
 
 
 def script(name):
@@ -24,6 +25,7 @@ def script(name):
     return mod
 
 
+@unittest.skipUnless(shutil.which('make') and os.name == 'posix', "make and a Mac's build of the host: not on this computer")
 class HostMSL(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -36,7 +38,7 @@ class HostMSL(unittest.TestCase):
         (self.root / 'dm/third_party/libvpx').mkdir(parents=True)
         self.source = self.root / 'dm/gfx/msl/clear.metal'
         self.source.parent.mkdir(parents=True)
-        self.source.write_text('kernel void clear() {}\n')
+        self.source.write_text('kernel void clear() {}\n', encoding='utf-8', newline='')
         tools = self.root / 'bin'
         tools.mkdir()
         compiler = tools / 'xcrun'
@@ -53,7 +55,7 @@ class HostMSL(unittest.TestCase):
                 with open(os.environ['TEST_METAL_LOG'], 'a') as f:
                     f.write(json.dumps(args) + '\\n')
                 pathlib.Path(args[args.index('-o') + 1]).write_bytes(b'compiled library')
-            '''))
+            '''), encoding='utf-8', newline='')
         compiler.chmod(0o755)
         self.log = self.root / 'compiles.jsonl'
         self.env = dict(os.environ, PATH=str(tools) + os.pathsep + os.environ['PATH'],
@@ -67,7 +69,7 @@ class HostMSL(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
 
     def compiles(self):
-        return [json.loads(line) for line in self.log.read_text().splitlines()] if self.log.exists() else []
+        return [json.loads(line) for line in self.log.read_text(encoding='utf-8').splitlines()] if self.log.exists() else []
 
     def host_dirs(self, dirs):
         for d in dirs: (self.root / d).mkdir(parents=True, exist_ok=True)
@@ -75,7 +77,7 @@ class HostMSL(unittest.TestCase):
 
     def test_mac_and_ios_use_their_deployment_targets(self):
         self.make()
-        minimum = (self.root / 'dm/mac/min_os.mk').read_text().split('MACOS_MIN := ')[1].split()[0]
+        minimum = (self.root / 'dm/mac/min_os.mk').read_text(encoding='utf-8').split('MACOS_MIN := ')[1].split()[0]
         self.assertIn(f'-mmacosx-version-min={minimum}', self.compiles()[-1])
         self.make('MSL_SDK=iphoneos')
         self.assertIn('-mios-version-min=26.0', self.compiles()[-1])
@@ -84,12 +86,12 @@ class HostMSL(unittest.TestCase):
     def test_compiler_installation_recovers_without_cleaning(self):
         self.env['TEST_METAL_VERSION'] = ''
         self.make()
-        self.assertIn('#define HOST_MSL_COMPILER "none"', self.header.read_text())
+        self.assertIn('#define HOST_MSL_COMPILER "none"', self.header.read_text(encoding='utf-8'))
         self.assertEqual(self.compiles(), [])
         self.env['TEST_METAL_VERSION'] = 'Metal test compiler 1'
         self.make()
         self.assertEqual(len(self.compiles()), 1)
-        self.assertNotIn('#define HOST_MSL_COMPILER "none"', self.header.read_text())
+        self.assertNotIn('#define HOST_MSL_COMPILER "none"', self.header.read_text(encoding='utf-8'))
 
     def test_gfx_tests_also_recheck_a_source_only_header(self):
         self.env['TEST_METAL_VERSION'] = ''
@@ -118,7 +120,7 @@ class HostMSL(unittest.TestCase):
         self.assertEqual(len(self.compiles()), 4)
         self.assertIn('-mmacosx-version-min=26.7', self.compiles()[-1])
         before = self.source.stat()
-        self.source.write_text('kernel void clear_changed() {}\n')
+        self.source.write_text('kernel void clear_changed() {}\n', encoding='utf-8', newline='')
         os.utime(self.source, ns=(before.st_atime_ns, before.st_mtime_ns))
         self.make('MACOS_MIN=26.7')
         self.assertEqual(len(self.compiles()), 5)
@@ -147,11 +149,11 @@ class HostMSL(unittest.TestCase):
             self.assertNotEqual(compiled_key, source_key)
             self.assertEqual(regress.host_for(tree, game, 1)[1], compiled_key)
             self.assertEqual(len(builds), 2)
-            self.source.write_text('kernel void changed() {}\n')
+            self.source.write_text('kernel void changed() {}\n', encoding='utf-8', newline='')
             _, changed_key, _ = regress.host_for(tree, game, 1)
             self.assertNotEqual(changed_key, compiled_key)
             tool = self.root / 'dm/gfx/tools/host_msl.py'
-            tool.write_text(tool.read_text() + '\n# changed generator\n')
+            tool.write_text(tool.read_text(encoding='utf-8') + '\n# changed generator\n', encoding='utf-8', newline='')
             self.assertNotEqual(regress.host_for(tree, game, 1)[1], changed_key)
             self.assertEqual(len(builds), 4)
 
@@ -185,7 +187,7 @@ class HostMSL(unittest.TestCase):
             self.env['TEST_METAL_VERSION'] = 'Metal test compiler 1'
             nsp.build_mac_host(self.root, out, self.env, logs, NS(id=GAME))
             self.assertEqual(len(builds), 2)
-            self.source.write_text('kernel void changed() {}\n')
+            self.source.write_text('kernel void changed() {}\n', encoding='utf-8', newline='')
             nsp.build_mac_host(self.root, out, self.env, logs, NS(id=GAME))
             self.assertEqual(len(builds), 3)
 
@@ -193,9 +195,9 @@ class HostMSL(unittest.TestCase):
         nsp = script('build_ipa_from_nsp')
         self.host_dirs(nsp.HOST_DIRS)
         out = self.root / 'packed/dmhost'; logs = self.root / 'logs'; logs.mkdir()
-        chain = self.root / nsp.CHAIN_H; chain.write_text('#define DMSH_CHAIN "aaaaaaaaaaaa"\n')
-        decoder = self.root / 'dm/host/hle_oodle.c'; decoder.write_text('void decode(void) {}\n')
-        profile = self.root / f'dm/host/gen/{GAME}/game_profile.h'; profile.parent.mkdir(parents=True); profile.write_text('#define HEAP 1\n')
+        chain = self.root / nsp.CHAIN_H; chain.write_text('#define DMSH_CHAIN "aaaaaaaaaaaa"\n', encoding='utf-8', newline='')
+        decoder = self.root / 'dm/host/hle_oodle.c'; decoder.write_text('void decode(void) {}\n', encoding='utf-8', newline='')
+        profile = self.root / f'dm/host/gen/{GAME}/game_profile.h'; profile.parent.mkdir(parents=True); profile.write_text('#define HEAP 1\n', encoding='utf-8', newline='')
         toolchain, builds = ['compiler 1'], []
         def run(cmd, log, env=None, cwd=None):
             if cmd[0] != 'make':
@@ -210,13 +212,13 @@ class HostMSL(unittest.TestCase):
             self.assertTrue(record.is_file(), 'a managed host needs verified decoder provenance')
             first = nsp.decoder_host_key(out)
             self.assertIsNotNone(first)
-            chain.write_text('#define DMSH_CHAIN "bbbbbbbbbbbb"\n'); build()
+            chain.write_text('#define DMSH_CHAIN "bbbbbbbbbbbb"\n', encoding='utf-8', newline=''); build()
             self.assertEqual(nsp.decoder_host_key(out), first)
             self.assertEqual(len(builds), 2, 'the runtime host still rebuilds for a new chain')
-            for change in (lambda: decoder.write_text('void decode(void) { fixed(); }\n'),
-                           lambda: profile.write_text('#define HEAP 2\n'),
+            for change in (lambda: decoder.write_text('void decode(void) { fixed(); }\n', encoding='utf-8', newline=''),
+                           lambda: profile.write_text('#define HEAP 2\n', encoding='utf-8', newline=''),
                            lambda: toolchain.__setitem__(0, 'compiler 2'),
-                           lambda: chain.write_text(chain.read_text() + '#define OTHER_INPUT 1\n')):
+                           lambda: chain.write_text(chain.read_text(encoding='utf-8') + '#define OTHER_INPUT 1\n', encoding='utf-8', newline='')):
                 before = nsp.decoder_host_key(out)
                 change(); build()
                 self.assertNotEqual(nsp.decoder_host_key(out), before)
@@ -224,7 +226,7 @@ class HostMSL(unittest.TestCase):
             out.write_bytes(b'replaced without rebuilding')
             self.assertIsNone(nsp.decoder_host_key(out))
             build(); self.assertEqual(nsp.decoder_host_key(out), before)
-            record.write_text('[]')
+            record.write_text('[]', encoding='utf-8', newline='')
             self.assertIsNone(nsp.decoder_host_key(out))
             build(); self.assertEqual(nsp.decoder_host_key(out), before)
             record.unlink()

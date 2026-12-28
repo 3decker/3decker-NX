@@ -11,7 +11,8 @@ from unittest import mock
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / 'dm/gfx/tools'))
-_had = os.environ.get('DM_GAME'); os.environ['DM_GAME'] = '01007BB017812000'   # shader_split loads a profile at import; other tests expect no default game
+import carried
+_had = os.environ.get('DM_GAME'); os.environ['DM_GAME'] = carried.ANY   # shader_split loads a profile at import (any will do); other tests expect no default game
 import shader_split as ss
 if _had is None: del os.environ['DM_GAME']
 else: os.environ['DM_GAME'] = _had
@@ -46,7 +47,7 @@ class Spill(unittest.TestCase):
 
     def test_pool_uses_the_file_path(self):   # real worker processes; DM_SPLIT_SPILL=0 makes every result go through a file
         jobs = [(str(REPO / 'README.md'), 'README.md')]
-        with mock.patch.dict(os.environ, {'DM_SPLIT_SPILL': '0', 'DM_GAME': '01007BB017812000'}), mock.patch.object(ss, 'SPILL', 0), contextlib.redirect_stdout(io.StringIO()):
+        with mock.patch.dict(os.environ, {'DM_SPLIT_SPILL': '0', 'DM_GAME': carried.ANY}), mock.patch.object(ss, 'SPILL', 0), contextlib.redirect_stdout(io.StringIO()):
             with ss.pool(1, None, {}, {}) as ex: want = ss.pooled(ex, jobs, 1)
             with ss.pool(2, None, {}, {}) as ex: got = ss.pooled(ex, jobs, 1)
         self.assertEqual(got, want)

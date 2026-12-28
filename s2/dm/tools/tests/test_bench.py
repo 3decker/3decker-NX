@@ -18,7 +18,7 @@ class Bench(unittest.TestCase):
                 rows += [f'{i}\t@t_s\t{t:.3f}', f'{i}\t@frame_ms\t{50.0 if i == 150 else 10.0}', f'{i}\t@presented_ms\t{-1 if i == 160 else 8.333}']
                 if i < 199: rows.append(f'{i}\t@gpu_ms\t{7.0 + (i % 10) * 0.1:.1f}')
                 rows.append(f'{i}\tnvnQueueSubmitCommands\t3')   # call-count rows are not timing rows
-            f.write_text('\n'.join(rows) + '\n')
+            f.write_text('\n'.join(rows) + '\n', encoding='utf-8', newline='')
             ft, shown, gpu, dropped, n = bench.frames(f, 11.0, 12.0)
             self.assertEqual(n, 100); self.assertEqual(len(ft), 100); self.assertEqual(dropped, 1); self.assertEqual(len(shown), 99); self.assertEqual(len(gpu), 99)
             s = bench.summary(ft, shown, gpu, dropped, n, 1.0, 1000 / 120)
@@ -42,14 +42,15 @@ class Bench(unittest.TestCase):
             row = bench.table({'base': order}, ['fps', 'gpu_p50', 'game_speed', 'missing']).splitlines()[-1]
             self.assertEqual(row, '| base | 3 | 60 (58–62) | 8 (7–9) | 1 | – |')
 
+    @unittest.skipIf(os.name == 'nt', 'runs a script with a #! line as a program')
     def test_cli_relative_paths(self):
         with mock.patch.dict(os.environ), tempfile.TemporaryDirectory() as d:
             os.environ.pop('DM_PSO_BUNDLE', None)   # exercise the default regardless of the caller's archive override
             root = Path(d); gid = '01007EF00011E000'; build = root / f'{gid}_build'
-            (build / 'run/save').mkdir(parents=True); (build / 'run/save/sentinel').write_text('original')
+            (build / 'run/save').mkdir(parents=True); (build / 'run/save/sentinel').write_text('original', encoding='utf-8', newline='')
             (build / 'extract/v0/RomFS').mkdir(parents=True); (build / 'pso/mac').mkdir(parents=True)   # the offline archive the Mac app bundles
             (root / 'variant/patched_v0').mkdir(parents=True)
-            (root / 'variant/msl').mkdir(); (root / 'variant/pso').mkdir(); (root / 'variant/shmap.tsv').write_text('# synthetic\n')
+            (root / 'variant/msl').mkdir(); (root / 'variant/pso').mkdir(); (root / 'variant/shmap.tsv').write_text('# synthetic\n', encoding='utf-8', newline='')
             host = root / 'variant/host'
             host.write_text('''#!/usr/bin/env python3
 import json, os, pathlib, sys
@@ -62,11 +63,11 @@ assert pathlib.Path(os.environ['DM_NVN_SHMAP']).is_file()
 archive = os.environ['DM_PSO_ARCHIVE']
 assert archive == 'off' or pathlib.Path(archive).is_absolute() and pathlib.Path(archive).is_dir()
 save = pathlib.Path(os.environ['DM_SAVE']) / 'sentinel'
-assert save.read_text() == 'original'
-save.write_text('child changed its copy')
-pathlib.Path(os.environ['DM_NVN_TSV']).write_text('1\\t@t_s\\t0.01\\n1\\t@frame_ms\\t10\\n')
-pathlib.Path('paths.json').write_text(json.dumps(paths))
-''')
+assert save.read_text(encoding='utf-8') == 'original'
+save.write_text('child changed its copy', encoding='utf-8', newline='')
+pathlib.Path(os.environ['DM_NVN_TSV']).write_text('1\\t@t_s\\t0.01\\n1\\t@frame_ms\\t10\\n', encoding='utf-8', newline='')
+pathlib.Path('paths.json').write_text(json.dumps(paths), encoding='utf-8', newline='')
+''', encoding='utf-8', newline='')
             host.chmod(0o755)
             route = {'keys': '0:A', 'from': 0, 'secs': 0.1, 'about': 'synthetic'}
             cwd = Path.cwd()
@@ -78,11 +79,11 @@ pathlib.Path('paths.json').write_text(json.dumps(paths))
                     with mock.patch.object(sys, 'argv', ['bench.py', build.name, '--out', 'relative-results', '--runs', '1', '--no-hud'] + extra), \
                          mock.patch.object(bench, 'routes', return_value={'test': route}), contextlib.redirect_stdout(io.StringIO()):
                         with self.assertRaises(SystemExit) as ex: bench.main()
-                    self.assertEqual(ex.exception.code, 0, (root / 'relative-results/base-1/log.txt').read_text())
-                    results = json.loads((root / 'relative-results/results.json').read_text())
+                    self.assertEqual(ex.exception.code, 0, (root / 'relative-results/base-1/log.txt').read_text(encoding='utf-8'))
+                    results = json.loads((root / 'relative-results/results.json').read_text(encoding='utf-8'))
                     self.assertEqual(results['results']['base'][0]['frames'], 1)
                     self.assertTrue((root / 'relative-results/results.md').is_file())
-                    self.assertEqual((build / 'run/save/sentinel').read_text(), 'original')
+                    self.assertEqual((build / 'run/save/sentinel').read_text(encoding='utf-8'), 'original')
             finally:
                 os.chdir(cwd)
 
