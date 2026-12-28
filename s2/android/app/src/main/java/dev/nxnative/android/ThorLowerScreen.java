@@ -29,7 +29,10 @@ import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Keeps the Thor's secondary home out of the foreground while this game is visible. */
+/**
+ * Keeps the Thor's secondary home out of the foreground while this game is visible. 3DECKER-NX: on every handheld with a second screen of its own
+ * (S2Hooks.secondScreen), not only the Thor; that the Pocket DS needs a rule other than the display's name is from Asterwake #76 by ranger-blue (GPL-3.0)
+ */
 public final class ThorLowerScreen extends Activity {
     private static GameActivity game;
     private static ThorLowerScreen lower;
@@ -57,6 +60,10 @@ public final class ThorLowerScreen extends Activity {
     private long nextSample;
     private LowerStats stats;
 
+    /** 3DECKER-NX: the lower screen's settings are for this device: the Thor, or another one with a second screen now */
+    static boolean here(Activity a) { return supported() || presentationDisplay(a) != null; }
+
+    /** The Thor itself (its game window needs a redraw of its own, GameActivity.thorGameSurface) */
     static boolean supported() {
         return MODEL.equals(Build.MODEL);
     }
@@ -68,7 +75,17 @@ public final class ThorLowerScreen extends Activity {
 
     private static boolean onLowerScreen(Activity a) {
         Display d = a.getDisplay();
-        return d != null && lowerScreen(Build.MODEL, d.getDisplayId(), d.getName());
+        if (supported()) return d != null && lowerScreen(Build.MODEL, d.getDisplayId(), d.getName());
+        java.util.function.Predicate<android.content.Context> below = S2Hooks.secondBelow;
+        return below != null && onPageScreen(a) && below.test(a);
+    }
+
+    /** a is on the screen the page goes to */
+    private static boolean onPageScreen(Activity a) {
+        Display d = a.getDisplay();
+        if (d == null || d.getDisplayId() == Display.DEFAULT_DISPLAY) return false;
+        Display second = presentationDisplay(a);
+        return second != null && second.getDisplayId() == d.getDisplayId();
     }
 
     /**
@@ -102,7 +119,10 @@ public final class ThorLowerScreen extends Activity {
     }
 
     static Display presentationDisplay(Activity activity) {
-        if (!supported()) return null;
+        if (!supported()) {
+            java.util.function.Function<android.content.Context, Display> second = S2Hooks.secondScreen;
+            return second == null ? null : second.apply(activity);
+        }
         DisplayManager manager = activity.getSystemService(DisplayManager.class);
         for (Display display : manager.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION)) {
             if (lowerScreen(Build.MODEL, display.getDisplayId(), display.getName())) return display;
@@ -152,7 +172,8 @@ public final class ThorLowerScreen extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN
                 | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         int mode = Prefs.LOWER_OFF;
-        if (onLowerScreen(this)) {
+        boolean mine = onPageScreen(this);
+        if (mine) {
             String id = game.getIntent().getStringExtra("title_id");
             mode = CompanionFile.active(this, id) == null ? Prefs.lowerScreen(this) : Prefs.companionMode(this, id);
         }
@@ -161,7 +182,7 @@ public final class ThorLowerScreen extends Activity {
             setContentView(companion);
             return;
         }
-        if (onLowerScreen(this) && KartCompanionView.wanted(this, game.titleId())) { showKart(); return; }
+        if (mine && KartCompanionView.wanted(this, game.titleId())) { showKart(); return; }
         showMode(mode);
     }
 

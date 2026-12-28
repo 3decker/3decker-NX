@@ -42,6 +42,12 @@ public final class S2Hooks {
      *  reads a version from the file name when none is given. Null in Asterwake's own build: no Request this game button */
     public static volatile java.util.function.BiConsumer<android.app.Activity, String[]> requestGame;
 
+    /** The device's own second screen, on any handheld with two (the app's dev.peanuts.Screens: never a TV, a cast or a hidden copy of the first screen); null for none.
+     *  Null in Asterwake's own build: the AYN Thor's only (ThorLowerScreen) */
+    public static volatile Function<Context, android.view.Display> secondScreen;
+    /** Whether that screen is built in below the first one (the Pocket DS), so a game started there belongs on the first; false for one that clips on */
+    public static volatile java.util.function.Predicate<Context> secondBelow;
+
     /** Before the player starts a Prepare: the app's message when this phone cannot run Switch 2 games (its ApkGate), then the Runnable; from {whether the game would
      *  load a driver the player picked (Boolean), what to go on with (Runnable)}. Null in Asterwake's own build: straight on */
     public static volatile BiConsumer<android.app.Activity, Object[]> prepare;

@@ -1989,7 +1989,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
      * screen's volume and the top screen's did nothing (issue 25)
      */
     private void lowerScreen() {
-        if (ThorLowerScreen.supported()
+        if (ThorLowerScreen.here(this)
                 && (Prefs.of(this).getBoolean(Prefs.gameKey("quiet_lower_screen", titleId()), true) || Companion.wanted(this, titleId()))) {   // (the companion's page is in the cover)
             ThorLowerScreen.showFor(this);
         }

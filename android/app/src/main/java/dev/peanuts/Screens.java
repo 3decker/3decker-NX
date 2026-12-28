@@ -86,6 +86,11 @@ public final class Screens {
         return dm == null ? null : deviceScreen(c, dm, Display.DEFAULT_DISPLAY);
     }
 
+    /** 3DECKER-NX: the device's own second screen, null when there is none: for the Switch 2 side (S2.look) and the retro consoles */
+    public static Display second(Context c) {
+        try { return otherScreen(c); } catch (RuntimeException e) { return null; }
+    }
+
     // ---- Which display is which ----
 
     /** Every display Android lists: the presentation ones first (the AYN Thor lists its Screen-2 only there), then the plain list (an emulator's extra one only there) */
