@@ -951,6 +951,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Atari 50: The Anniversary Celebration](010099801870E000/README.md) | `010099801870E000` | 1.0.11 | 20.5.14 | Digital Eclipse's Bakesale Engine; profile from nxnative, untested here | NVN |
 | [Cave Story+](0100B7D0022EE000/README.md) | `0100B7D0022EE000` | 1.3 | 11.4.3 | Native C++, GLSLC, NintendoSDK_movie; profile from nxnative, untested here | NVN |
 | [Tetris® Forever](0100FAA020246000/README.md) | `0100FAA020246000` | 1.0.7 | 21.4.2 | Digital Eclipse's Bakesale Engine, NintendoSDK_movie; profile from nxnative, untested here | NVN |
+| [Disgaea 4 Complete+](0100A9800E9B4000/README.md) | `0100A9800E9B4000` | 1.1.0 | 7.4.0 | Nippon Ichi's engine; profile from peanuts-kits, untested here | NVN |
 
 ## Keys
 

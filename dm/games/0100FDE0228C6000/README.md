@@ -3,6 +3,7 @@
 > **3decker-NX:** profile from [igawa6/peanuts-native's open pull request #3601](https://github.com/igawa6/peanuts-native/pull/3601) (6ecf45ab, by igawa6; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: what this page says below.
 >
 > - Only the update 1.0.5 (`v327680`) is accepted.
+> - `aspect_plan` left out: its wide picture is code of another loader: the game keeps the Switch's shape.
 
 <!-- PEANUTS: a Ganupi profile and note (neither Banana Native nor Peanuts Native has one for this title). -->
 

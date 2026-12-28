@@ -72,6 +72,7 @@ ANDROID_LEFT = {   # android.tsv's switches of nx2android's own graphics and mov
 ANDROID_ROWS = {'pacing': 'its frame pacing', 'data_bundles': 'how it splits the installed files', 'romfs_packs': 'how it splits the installed files'}
 EMPTY_LEFT = {'geo_pairs.tsv', 'mesh_pairs.tsv', 'shader_pso_pairs.tsv'}   # tables no tool here reads, left out only when they have no rows
 RENAMED = {'DM_VK_TU_NOLRZFC': 'DM_VK_TU_NO_LRZ_FC'}   # the same switch under this app's name (TU_DEBUG=nolrzfc)
+ASPECT = {'ratio_f32', 'width_movz', 'width_u32', 'area_width_u32', 'area_height_u32', 'nop', 'ratio_fmov', 'ratio_movz', 'ratio_movk'}   # the aspect_plan kinds the loader takes (dm/tools/tests/test_aspect_plan.py)
 OPTIONS_LEFT = {'DM_VK_TBUF_GW_SB': 'a graphics switch of its own pull request that is not here, so torches and lights may flicker'}
 UNTESTED = 'not yet tested in 3decker-NX (sin probar)'
 
@@ -158,15 +159,18 @@ def game_tsv(r, text, commit, said=()):
     if kind(r) == 'nxnative': head[0] += " No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables)."
     alias = (unity or 'Next Level Games' in r['engine']) and kind(r) == 'nxnative' and int(value(text, 'sys_resource') or '0', 16) and value(text, 'mem_alias') == '0x118000000' and value(text, 'mem_reserve') == '0x140000000'
     out = []
+    wide = {l.split('\t')[2] for l in lines if l.startswith('aspect_plan\t')} - ASPECT   # the rows work together: all or none
+    if wide: out.append(left('aspect_plan', "its wide picture is code of another loader: the game keeps the Switch's shape"))
     for l in lines:
         for a, b in RENAMED.items(): l = re.sub(rf'\b{a}\b', b, l)
         c = l.split('\t')
+        if c[0] == 'aspect_plan' and wide: continue
         if c[0] == 'option' and c[1] in OPTIONS_LEFT: l = left(c[1], OPTIONS_LEFT[c[1]])
         if c[0] == 'recommend' and any(f'option.{o}=' in l for o in OPTIONS_LEFT): continue
         if c[0] == 'name' and r.get('name'): l = f"name\t{r['name']}"
         if c[0] in KEYS_LEFT: l = left(' '.join(c), KEYS_LEFT[c[0]])
         if tuple(c[:2]) in PARTIAL: l = left(' '.join(c), "with the author's tables, a part of the game's shaders: Prepare takes the dump's own")
-        if c[0] == 'pso_protect_outputs': l = "# 3DECKER-NX: the author's `pso_protect_outputs`: no draw is left out while its pipeline is built\nrecommend\tany\tpso_async=off"
+        if c[0] == 'pso_protect_outputs': l = "# 3DECKER-NX: the author's `pso_protect_outputs`: no draw is left out while its pipeline is built (README.md)\nrecommend\tany\tpso_async=off"
         if c[0] == 'glslc_capture_route': l = f'capture_keys\t{c[2]}'   # <seconds> <steps, in the host's DM_KEYS form> <a name for the new save>
         if c[0] == 'game_env':   # the host's switches of another project's graphics layer
             keep = [v for v in c[1].split() if not v.startswith('DM_')]; gone = [v for v in c[1].split() if v.startswith('DM_')]
@@ -182,6 +186,10 @@ def game_tsv(r, text, commit, said=()):
             l = f"# 3DECKER-NX: fps_target left out: nxnative's rule for {rule} is not in this app"
         if alias and c[0] == 'mem_reserve': out.append("# 3DECKER-NX: 1 GiB more than nxnative's: this app's SDK rules leave regions of 1 GB and more aligned to 1 GB, which cost Neon White its last one"); l = 'mem_reserve\t0x180000000'
         if alias and c[0] == 'mem_alias': l = 'mem_alias\t0x158000000'
+        if c[0] == 'recommend':   # each says where its fact is written (test_android_recommend.py)
+            above, block = len(out) - 1, []
+            while above >= 0 and out[above].startswith('#'): block.append(out[above]); above -= 1
+            if not re.search(r'README\.md|peanuts-docs/reference', ' '.join(block)): out.append("# 3DECKER-NX: the author's reason is in README.md")
         out.append(l)
     at = next((i for i, l in enumerate(out) if not l.startswith('#')), 0)
     if r.get('set'):   # in place of the profile's own row of that key

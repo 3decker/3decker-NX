@@ -495,6 +495,7 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Endless Ocean Luminous | `010067B017588000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (5f658428, by Veierae; GPL-3.0-or-later), not tested yet in this app; base version 1.0.0 (v0) |
 | The Hong Kong Massacre | `01001950137D8000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (bd97244b, by kaiyoti; GPL-3.0-or-later), not tested yet in this app; update 1.0.1 (v65536) |
 | The Plucky Squire | `01006BD018B54000` | Profile from [hidayat077/Polar](https://github.com/hidayat077/Polar) (3316fc14, by hidayat077; MIT), not tested yet in this app; base version 1.0.8 (v0) |
+| Disgaea 4 Complete+ | `0100A9800E9B4000` | Profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits) (b46dfa1d, by davdxpx; GPL-3.0-only), not tested yet in this app; update 1.1.0 (v131072) |
 
 <a id="games-183-nx"></a>
 Only run on a Mac (Switch 1):

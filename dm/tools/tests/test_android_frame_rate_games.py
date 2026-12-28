@@ -1108,6 +1108,7 @@ EXPECTED = {
     '010099801870E000': ('Atari 50: The Anniversary Celebration', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100B7D0022EE000': ('Cave Story+', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100FAA020246000': ('Tetris® Forever', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100A9800E9B4000': ('Disgaea 4 Complete+', 'target', '-', 'own', 'own', 'own', '60', '-'),
 }
 
 if __name__ == '__main__':

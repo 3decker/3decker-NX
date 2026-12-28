@@ -35,4 +35,5 @@ shader_note	Endless Ocean Luminous shaders
 depth_mode	zero
 # ---- Graphics ----
 option	DM_VK_BEZEL_SSBO_FAST	Lobby & ocean speed fix	Skips per-draw RW storage buffer write tracking and full-range virtual-pool scans in the Main Lobby (3 fps -> 30 fps). Restart the game to apply.	restart
+# 3DECKER-NX: the author's reason is in README.md
 recommend	any	option.DM_VK_BEZEL_SSBO_FAST=on

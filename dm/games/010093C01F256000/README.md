@@ -3,6 +3,7 @@
 > **3decker-NX:** profile from [Toakhorizone's fork of igawa6/peanuts-native](https://github.com/igawa6/peanuts-native/tree/944b9cc5/dm/games/010093C01F256000) (944b9cc5, by Toakhorizone; GPL-3.0-or-later), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: what this page says below.
 >
 > - Only the base game 1.0.0 (`v0`) is accepted, with no update.
+> - `aspect_plan` left out: its wide picture is code of another loader: the game keeps the Switch's shape.
 
 <!-- GANUPI: a Ganupi Native profile and note (Banana Native and Peanuts Native have none for this title). -->
 
