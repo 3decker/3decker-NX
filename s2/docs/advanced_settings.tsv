@@ -557,14 +557,14 @@ DM_VK_CRASH_TRACE	developer	Diagnostics			text			both
 DM_VK_CRUMBS	developer	Diagnostics			text			both							
 DM_VK_CS_ASYNC	developer	Graphics			text			both							
 DM_VK_CS_KEEP	developer	Graphics			text			both							
-DM_VK_CS_RETRY	developer	Graphics			text			both							
+DM_VK_CS_RETRY	developer	Graphics			text		1 (tried again without the optimizer) with Arm's driver, 0 with other drivers	both							
 DM_VK_CS_SHARED_OVER	developer	Diagnostics			text			both							
 DM_VK_CS_UNF_SKIP	developer	Graphics			text		1 with Qualcomm's driver, 0 with others	both							
 DM_VK_CS_WAIT_MS	developer	Graphics			text			both							
 DM_VK_DEAD_DRAWS	developer	Graphics			text			both							
 DM_VK_DEPTH_BOUNDS	developer	Graphics			text			both							
 DM_VK_DEVICE_FAULT	developer	Graphics			text			both							
-DM_VK_DEV_ALLOC	developer	Graphics			text			both							
+DM_VK_DEV_ALLOC	developer	Graphics			text		1 (the host's allocator, one address for empty requests) with Turnip, 0 with other drivers	both							
 DM_VK_DIRECT_POOLS	advanced	Graphics	Direct descriptor pools	Text flashes between glyphs and rectangles when the game switches descriptor pools.	choice	Off=0;On=1	On	both							live
 DM_VK_DIRTY_IMAGE	developer	Graphics			text			both							
 DM_VK_DISPATCH_HALF_KEY	developer	Diagnostics			text			both							
