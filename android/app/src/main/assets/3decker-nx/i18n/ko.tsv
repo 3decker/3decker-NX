@@ -3021,7 +3021,257 @@ Lower to 30 fps	30 fps로 낮추기
 Frame rate cap: 30 fps	프레임 레이트 제한: 30 fps
 Compare drivers: this run is done. Close the game to go on.	드라이버 비교: 이번 실행은 끝났어요. 계속하려면 게임을 닫으세요.
 How did {} run?	{}은(는) 어땠나요?
+It ran well: report it	잘 작동했어요: 알려주기
+It had problems: report them	문제가 있었어요: 알려주기
+Don't ask again	다시 묻지 않기
+This game needs a lot of memory, and only {} GB is free now. Close other apps first so Android does not stop the game.	이 게임은 메모리가 많이 필요한데 지금 {} GB만 비어 있어요. Android가 게임을 종료하지 않도록 먼저 다른 앱을 닫으세요.
+Little free memory	여유 메모리 부족
+Higher: sharper. Lower: smoother and cooler.	높으면: 더 선명. 낮으면: 더 매끄럽고 덜 뜨거워요.
+FSR or SGSR: sharper picture, a little more GPU work.	FSR이나 SGSR: 더 선명한 화면, GPU 작업이 조금 늘어요.
+Lower: cooler, longer battery, steadier. Higher: smoother when the phone keeps up.	낮으면: 덜 뜨겁고 배터리가 오래가며 안정적. 높으면: 휴대폰이 따라가면 더 매끄러워요.
+On: no drops to 30. Off: lighter for a phone that cannot hold 60.	켬: 30으로 떨어지지 않아요. 끔: 60을 유지하지 못하는 휴대폰에 부담이 적어요.
+On: steadier frame rate in heavy scenes. Costs: a softer picture in those moments.	켬: 무거운 장면에서 프레임 레이트가 안정적. 대가: 그 순간 화면이 부드러워져요.
+On: all the grass. Off: faster on entry-level and mid-range GPUs.	켬: 잔디 전부. 끔: 보급형·중급 GPU에서 더 빨라요.
+On: faster. Off if something is missing from the picture.	켬: 더 빠름. 화면에서 빠지는 것이 있으면 끄세요.
+On: fewer stutters the first time you see something. Costs: a moment of missing pieces instead.	켬: 처음 보는 것에서 끊김이 적어요. 대가: 대신 잠깐 일부가 빠져 보여요.
+Another driver can be faster or fix a wrong picture: try Compare drivers on the game's page.	다른 드라이버가 더 빠르거나 잘못된 화면을 고칠 수 있어요: 게임 페이지의 '드라이버 비교'를 해보세요.
+Handheld: lighter and cooler. Docked: sharper, up to 1080p.	휴대 모드: 더 가볍고 덜 뜨거움. 독 모드: 더 선명, 최대 1080p.
+On: smoother motion. Costs: a little input delay.	켬: 더 부드러운 움직임. 대가: 입력 지연이 조금 있어요.
+Report {} on GitHub	GitHub에 {} 알려주기
+A problem: it crashes, draws wrong or runs slowly	문제: 충돌하거나, 잘못 그려지거나, 느리게 실행돼요
+Attach its log there (Share log… on this page)	거기에 로그를 첨부하세요(이 페이지의 '로그 공유…')
+30 fps: cooler, and the battery lasts longer.	30 fps: 덜 뜨겁고 배터리가 오래가요.
+played	플레이함
+last time	지난번
+buttons as in Settings	버튼은 설정 따름
+own buttons	자체 버튼
+For testing. Every switch at Auto	테스트용. 모든 스위치가 자동
+{} switch set. For testing	스위치 {}개 설정됨. 테스트용
+{} switches set. For testing	스위치 {}개 설정됨. 테스트용
+It closed or froze	종료되거나 멈췄어요
+It did not build or import	빌드나 가져오기가 안 됐어요
+It draws wrong	화면이 잘못 그려져요
+It runs slowly or stutters	느리거나 끊겨요
+It works well	잘 작동해요
+Unplayable	플레이 불가
+Poor	나쁨
+Playable	플레이 가능
+Good	좋음
+Great	아주 좋음
+What happened with {}?	{}에 무슨 일이 있었나요?
+How did it run overall?	전반적으로 어땠나요?
+Send a report	보고서 보내기
+This is what will be sent	보낼 내용이에요
+Open GitHub	GitHub 열기
+GitHub opens with this filled in. Sign in, add what happened if you like, and press Create. Reports are public: they help others with your phone and help improve the settings.	내용이 채워진 GitHub가 열려요. 로그인하고, 원하면 있었던 일을 덧붙인 뒤 Create를 누르세요. 보고서는 공개돼요: 같은 휴대폰을 쓰는 사람을 돕고 설정 개선에 도움이 돼요.
+No file names, folders or accounts are in it.	파일 이름, 폴더, 계정은 들어 있지 않아요.
+A report helps others with your phone, and helps recommend settings for it. You see everything before it is sent.	보고서는 같은 휴대폰을 쓰는 사람을 돕고 권장 설정을 정하는 데 도움이 돼요. 보내기 전에 모든 내용을 볼 수 있어요.
+Update {} is available	업데이트 {} 사용 가능
+You have {}. The new version brings fixes and improvements; its notes are on the next page.	현재 {}이에요. 새 버전에는 수정과 개선이 있어요. 설명은 다음 페이지에 있어요.
+Other app	다른 앱
+The language of the app's own pages: Automatic follows the phone, Español shows them in Spanish. Games keep their Console language.	앱 자체 페이지의 언어예요: '자동'은 휴대폰을 따르고, Español은 스페인어로 보여줘요. 게임은 콘솔 언어를 유지해요.
+Ask for a game to be added: opens the Ideas page of the app's GitHub Discussions.	게임 추가 요청: 앱의 GitHub Discussions의 Ideas 페이지가 열려요.
+For entry-level phones: games start at a lower resolution scale (0.75x, or 0.5x on the lowest-end GPUs), with RAM saver and the Heat guard on. Automatic turns it on by this phone's GPU and memory. Only the defaults change: what you pick for a game still wins.	보급형 휴대폰용: 게임이 낮은 해상도 배율(0.75x, 최저 사양 GPU는 0.5x)로 시작하고, RAM 절약과 발열 보호가 켜져요. '자동'은 휴대폰의 GPU와 메모리에 따라 켜요. 기본값만 바뀌며, 게임별로 고른 값이 우선해요.
+Off, on in Light mode	끔, 라이트 모드에서는 켬
+Send the developer an idea for the app: a new option, a change or a fix, with no account. Your phone's model and GPU go with it, and ideas are public on GitHub.	계정 없이 개발자에게 앱 아이디어를 보내요: 새 옵션, 변경, 수정. 휴대폰 모델과 GPU가 함께 가며, 아이디어는 GitHub에 공개돼요.
+Opens the help page in the app's language: answers to common questions, and a way to ask the developer.	앱 언어로 도움말 페이지를 열어요: 자주 묻는 질문과 개발자에게 묻는 방법.
+While it charges, Game Booster's "Pause USB PD charging" runs the phone from the charger without heating the battery.	충전 중에는 Game Booster의 'USB PD 충전 일시중지'가 배터리를 데우지 않고 충전기로 휴대폰을 구동해요.
+Battery mode is on in the phone's game panel: this game runs at 30 fps, cooler and longer on the battery.	휴대폰 게임 패널의 배터리 모드가 켜져 있어요: 이 게임은 30 fps로 실행되어 덜 뜨겁고 배터리가 오래가요.
+Another GPU driver than last time: it prepares this game's shaders again, so the first minutes may stutter. It gets smoother as you play.	지난번과 다른 GPU 드라이버예요: 이 게임의 셰이더를 다시 준비해서 처음 몇 분은 끊길 수 있어요. 플레이할수록 매끄러워져요.
+It ran {} minutes on Turnip before it closed. If it keeps closing after a while, try the system driver: the game's page, GPU driver.	Turnip으로 {}분 실행한 뒤 종료됐어요. 한참 뒤에 계속 종료되면 시스템 드라이버를 써보세요: 게임 페이지의 GPU 드라이버.
+Could not read it: the file may be damaged or not finished copying, or your keys may be older than the game.	읽을 수 없었어요: 파일이 손상됐거나 복사가 끝나지 않았거나, 키가 게임보다 오래됐을 수 있어요.
+An update or DLC: its base game is not in your folders. Add the base game and both show as one.	업데이트나 DLC예요: 기본 게임이 폴더에 없어요. 기본 게임을 추가하면 둘이 하나로 표시돼요.
+A compressed archive: unpack it first, then Rescan.	압축 파일이에요: 먼저 압축을 푼 뒤 다시 검색하세요.
+{} files not shown	파일 {}개가 표시되지 않음
+Files not shown	표시되지 않은 파일
+Still open	아직 열려 있음
+What happened? (optional)	무슨 일이 있었나요? (선택)
+Send	보내기
+Sending…	보내는 중…
+Thank you!	감사합니다!
+See it	보기
+Could not send it	보낼 수 없었어요
+Too many reports today. Try again tomorrow, or send it with GitHub.	오늘 보고서가 너무 많아요. 내일 다시 시도하거나 GitHub로 보내세요.
+Check the internet connection and try again, or send it with GitHub.	인터넷 연결을 확인하고 다시 시도하거나 GitHub로 보내세요.
+Play better on your Samsung	Samsung에서 더 잘 플레이하기
+1. Add 3decker-NX to Game Launcher (Game Launcher › Library › ⋮ › Add apps). Then Game Booster treats it as a game and does not slow it down like an ordinary app.	1. 3decker-NX를 Game Launcher에 추가하세요(Game Launcher › 라이브러리 › ⋮ › 앱 추가). 그러면 Game Booster가 게임으로 취급해 일반 앱처럼 느리게 하지 않아요.
+2. In Game Booster (swipe up from the bottom while playing, Game Booster icon), set Game performance to Performance or Balanced.	2. Game Booster(플레이 중 아래에서 위로 스와이프, Game Booster 아이콘)에서 게임 성능을 '성능' 또는 '균형'으로 설정하세요.
+3. Playing on the charger? Turn on Pause USB PD charging in Game Booster: the phone runs from the charger and the battery stays cool. It needs a 25 W or faster charger.	3. 충전하며 플레이하나요? Game Booster에서 'USB PD 충전 일시중지'를 켜세요: 휴대폰이 충전기로 작동해 배터리가 뜨거워지지 않아요. 25 W 이상 고속 충전기가 필요해요.
+Open Game Launcher	Game Launcher 열기
+Samsung tips	Samsung 팁
+Game Launcher, Game Booster and charging while you play	Game Launcher, Game Booster, 플레이 중 충전
+Automatic save backups	세이브 자동 백업
+After each session the game's save is copied to save-backups, if it changed. The last 5 stay; a sync app can copy that folder off the phone	플레이가 끝날 때마다 세이브가 바뀌었으면 save-backups에 복사해요. 최근 5개를 보관하며, 동기화 앱이 그 폴더를 휴대폰 밖으로 복사할 수 있어요
+Off: only the backups you make	끔: 직접 만든 백업만
+Last automatic backup: {}	마지막 자동 백업: {}
+Works well for {n} players with your {gpu}	내 {gpu}에서 {n}명 플레이에 잘 작동해요
+Use these settings	이 설정 사용
+Share my settings	내 설정 공유
+Import settings	설정 가져오기
+Nothing to share yet	아직 공유할 것이 없어요
+This game uses the recommended settings: change one first, or share them as they are by telling the other player to tap Use recommended.	이 게임은 권장 설정을 써요: 먼저 하나를 바꾸거나, 상대에게 '권장 설정 사용'을 탭하라고 알려 그대로 공유하세요.
+My 3decker-NX settings for {}:	{}의 내 3decker-NX 설정:
+Paste the code another player shared (it starts with 3DNX1.).	다른 플레이어가 공유한 코드를 붙여넣으세요(3DNX1.로 시작해요).
+Not a settings code	설정 코드가 아니에요
+Copy the whole code, from 3DNX1. to its end, and try again.	3DNX1.부터 끝까지 코드 전체를 복사해 다시 시도하세요.
+Another game's settings	다른 게임의 설정
+This code is for the game {}. Open that game's page to import it.	이 코드는 게임 {}용이에요. 그 게임의 페이지를 열어 가져오세요.
+Use these settings?	이 설정을 사용할까요?
+Your other changed performance settings for this game go back to the recommended ones. Controls, driver and cheats stay.	이 게임에서 바꾼 다른 성능 설정은 권장값으로 돌아가요. 컨트롤, 드라이버, 치트는 유지돼요.
+Achievements (RetroAchievements)	업적(RetroAchievements)
+Off. GameCube and Wii: turn on and log in with your RetroAchievements account	끔. GameCube와 Wii: 켜고 RetroAchievements 계정으로 로그인하세요
+On, not logged in	켬, 로그인 안 됨
+Logged in as {}	{}(으)로 로그인함
+Hardcore	Hardcore
+After each session, a copy of the game's save goes to the save-backups folder if the save changed. The last 5 automatic copies stay, your own backups are never touched, and Restore saves lists them. A sync app (Syncthing, a cloud folder app) can copy that folder off the phone.	플레이가 끝날 때마다 세이브가 바뀌었으면 사본이 save-backups 폴더에 저장돼요. 최근 자동 사본 5개를 보관하고, 직접 만든 백업은 건드리지 않으며, '세이브 복원'에 표시돼요. 동기화 앱(Syncthing, 클라우드 폴더 앱)이 그 폴더를 휴대폰 밖으로 복사할 수 있어요.
+GameCube and Wii games can earn RetroAchievements: this opens Dolphin's page to turn them on and log in with your retroachievements.org account. Dolphin keeps only your name and a token, never the password. 3DS games have none yet.	GameCube와 Wii 게임은 RetroAchievements를 얻을 수 있어요: Dolphin의 페이지가 열려 켜고 retroachievements.org 계정으로 로그인해요. Dolphin은 이름과 토큰만 보관하고 비밀번호는 절대 보관하지 않아요. 3DS 게임은 아직 없어요.
+How Samsung's Game Launcher and Game Booster can help instead of slowing games down, and Pause USB PD charging for playing on the charger.	Samsung의 Game Launcher와 Game Booster가 게임을 느리게 하는 대신 돕는 방법, 그리고 충전하며 플레이할 때의 'USB PD 충전 일시중지'.
+Attach the game's log (its first and last lines, without file names, folders or keys): it shows what went wrong	게임 로그 첨부(처음과 마지막 줄, 파일 이름·폴더·키 없음): 무엇이 잘못됐는지 보여줘요
+Attach the preparation log (its first and last lines, without file names, folders or keys): it shows where it stopped	준비 로그 첨부(처음과 마지막 줄, 파일 이름·폴더·키 없음): 어디서 멈췄는지 보여줘요
+It did not finish preparing? Send a report with its log	준비가 끝나지 않았나요? 로그를 첨부해 보고서를 보내세요
 # Cheat and mod downloads (from Cherry Native 1.2.0)
+Download cheats	치트 다운로드
+From the community databases, for your version	커뮤니티 데이터베이스에서, 내 버전용
+Download mods	MOD 다운로드
+From GameBanana, ready to install	GameBanana에서, 바로 설치 가능
+Downloaded cheats	다운로드한 치트
+Looking for cheats for {}…	{}의 치트 찾는 중…
+The downloaded cheats could not be read. Nothing was added.	다운로드한 치트를 읽을 수 없었어요. 아무것도 추가하지 않았어요.
+No connection	연결 없음
+The site did not answer. Check the connection and try again.	사이트가 응답하지 않았어요. 연결을 확인하고 다시 시도하세요.
+No cheats found	치트를 찾지 못했어요
+The cheat databases have nothing for this game yet. You can still add a file you have.	치트 데이터베이스에 이 게임은 아직 없어요. 가진 파일은 추가할 수 있어요.
+The cheat databases have no Switch 2 cheats yet. Cheats for the Switch 1 version do not work here: its code is different. You can still add a file made for the Switch 2 version.	치트 데이터베이스에는 아직 Switch 2 치트가 없어요. Switch 1 버전용 치트는 코드가 달라 여기서 작동하지 않아요. Switch 2 버전용 파일은 추가할 수 있어요.
+There are no cheats for your version ({}) yet. The databases have them for: {}. A cheat only works on the exact version it was made for, so none was added.	내 버전({})용 치트가 아직 없어요. 데이터베이스에는 다음 버전용이 있어요: {}. 치트는 만들어진 정확한 버전에서만 작동하므로 아무것도 추가하지 않았어요.
+Mods from GameBanana	GameBanana의 MOD
+Looking for mods for {}…	{}의 MOD 찾는 중…
+No mods found	MOD를 찾지 못했어요
+GameBanana has no page for {}. You can still add a zip or a folder you have.	GameBanana에 {} 페이지가 없어요. 가진 zip이나 폴더는 추가할 수 있어요.
+GameBanana has no mod for {} that this app can install (a zip with romfs, exefs or cheats folders).	GameBanana에는 {}에 대해 이 앱이 설치할 수 있는 MOD(romfs, exefs, cheats 폴더가 있는 zip)가 없어요.
+The mods GameBanana has for {} change the game's code, which this app does not take for Switch 2 games yet.	GameBanana의 {} MOD는 게임 코드를 바꾸는데, 이 앱은 Switch 2 게임에서는 아직 받지 않아요.
+No mod for {} with those words can be installed here.	그 검색어의 {} MOD 중 여기에 설치할 수 있는 것이 없어요.
+Nothing here can be installed. There are more mods to look through.	여기서 설치할 수 있는 것이 없어요. 더 살펴볼 MOD가 있어요.
+7z or RAR, only on its page	7z 또는 RAR, 해당 페이지에서만
+Search	검색
+Words in the mod's name	MOD 이름의 단어
+Show more	더 보기
+Open page	페이지 열기
+Download	다운로드
+This mod comes as 7z or RAR, which the app cannot open. Download it on its page, make a zip of it, and add the zip with “A file”.	이 MOD는 앱이 열 수 없는 7z나 RAR 형식이에요. 해당 페이지에서 다운로드해 zip으로 만든 뒤 '파일'로 zip을 추가하세요.
+By {}, on GameBanana. Download: {}.\n\nYour game is version {}. GameBanana does not say which version a mod is for: see its page if the game does not start or the mod does not show.\n\nMods are made by players. Turn one off if it gives problems.	제작: {}, GameBanana. 다운로드: {}.\n\n내 게임은 버전 {}이에요. GameBanana는 MOD가 어느 버전용인지 알려주지 않아요. 게임이 시작되지 않거나 MOD가 보이지 않으면 해당 페이지를 확인하세요.\n\nMOD는 플레이어가 만들어요. 문제가 생기면 끄세요.
+Downloading {}…	{} 다운로드 중…
+The download failed ({}). Nothing was installed.	다운로드에 실패했어요({}). 아무것도 설치하지 않았어요.
+Needs about {} free to download and unpack.	다운로드하고 압축을 풀려면 약 {}의 여유 공간이 필요해요.
+Copying the folder…	폴더 복사 중…
+Could not read that folder: {}	그 폴더를 읽을 수 없었어요: {}
+Switch to Handheld	휴대 모드로 전환
+about {} s left	약 {}초 남음
+about {} min left	약 {}분 남음
+and {} other build	외 다른 빌드 {}개
+and {} other builds	외 다른 빌드 {}개
+{} build without a version name	버전 이름 없는 빌드 {}개
+{} builds without a version name	버전 이름 없는 빌드 {}개
+This is a Switch 1 game. Add it under Consoles › Switch 1: that side runs Switch 1 games, 32-bit ones too.	Switch 1 게임이에요. 콘솔 › Switch 1에 추가하세요: 그쪽에서 32비트를 포함한 Switch 1 게임을 실행해요.
+A Switch 2 game	Switch 2 게임
+{} is a Nintendo Switch 2 game ({}). Switch 2 games run on the Switch 2 side of this app: add it there.	{}은(는) Nintendo Switch 2 게임이에요({}). Switch 2 게임은 앱의 Switch 2 쪽에서 실행되니 거기에 추가하세요.
+Add on Switch 2	Switch 2에 추가
+No profile yet	아직 프로필 없음
+Add it from a game folder	게임 폴더에서 추가
+{} is read from a game folder, with your console's prod.keys: add the folder that holds it in Settings › Library › Add folder.	{}은(는) 콘솔의 prod.keys와 함께 게임 폴더에서 읽어요: 설정 › 라이브러리 › 폴더 추가에서 게임이 있는 폴더를 추가하세요.
+{} is read from a game folder, with your console's prod.keys: the app finds the game in it and prepares it. Add {} as a game folder?	{}은(는) 콘솔의 prod.keys와 함께 게임 폴더에서 읽어요: 앱이 그 안에서 게임을 찾아 준비해요. {}을(를) 게임 폴더로 추가할까요?
+Pick your Switch 1 game's .nup or .nsp file	Switch 1 게임의 .nup 또는 .nsp 파일 선택
+Consoles · now on Switch 1	콘솔 · 지금 Switch 1
+Switch 1 · {}	Switch 1 · {}
+Recommended driver	권장 드라이버
+{} runs best here with {}. You set it to {}. Use the recommended driver for this game?	{}은(는) 여기서 {}(으)로 가장 잘 실행돼요. 지금은 {}(으)로 설정돼 있어요. 이 게임에 권장 드라이버를 쓸까요?
+Keep mine	내 설정 유지
+This game has mods on. A mod made for another version of the game often makes it close: try one start without them (your mods stay installed).	이 게임에 MOD가 켜져 있어요. 게임의 다른 버전용 MOD는 자주 게임을 종료시켜요: MOD 없이 한 번 시작해 보세요(MOD는 설치된 채 남아요).
+This game is no longer on Home.	이 게임은 더 이상 홈에 없어요.
+First steps	첫 단계
+What a game needs before it starts. Tap a step to do it.	게임을 시작하기 전에 필요한 것이에요. 단계를 탭해서 하세요.
+Your console's keys	콘솔의 키
+prod.keys from your own Switch: needed to read NSP and XCI files	본인 Switch의 prod.keys: NSP와 XCI 파일을 읽는 데 필요해요
+So the app can read your game files where they are	앱이 게임 파일을 원래 위치에서 읽을 수 있게
+A game folder	게임 폴더
+The folder that holds your games: the app finds them in it	게임이 있는 폴더예요: 앱이 그 안에서 게임을 찾아요
+Graphics driver	그래픽 드라이버
+Recommended for this phone: {}	이 휴대폰에 권장: {}
+System · {}	시스템 · {}
+Turnip · {}	Turnip · {}
+Does my game work?	내 게임이 작동하나요?
+Every compatible game and what players report	모든 호환 게임과 플레이어 보고
+Every game with a profile, Switch 1 and Switch 2, with the versions it is made for, how well we tested it and what players report. Search by name or title ID before you get a game. See it on the web opens the game compatibility table, with the GPUs each game works on.	Switch 1과 Switch 2의 프로필이 있는 모든 게임과, 지원 버전, 테스트 정도, 플레이어 보고예요. 게임을 구하기 전에 이름이나 타이틀 ID로 검색하세요. '웹에서 보기'는 게임별로 작동하는 GPU가 있는 호환성 표를 열어요.
+See compatible games	호환 게임 보기
+Five steps, about a minute. Everything can be changed later in Settings.	다섯 단계, 약 1분이에요. 나중에 설정에서 모두 바꿀 수 있어요.
+Your own Switch games, built for this device. Five short steps: file access, your keys, your firmware, your games and the graphics driver.	직접 가진 Switch 게임을 이 기기용으로 빌드해요. 짧은 다섯 단계: 파일 액세스, 키, 펌웨어, 게임, 그래픽 드라이버.
+Pick the graphics driver	그래픽 드라이버 선택
+The driver draws the games. The right one for your phone's chip makes more games start and run smoother.	드라이버가 게임을 그려요. 휴대폰 칩에 맞는 것을 쓰면 더 많은 게임이 시작되고 매끄럽게 실행돼요.
+The app has no advice for this phone's chip yet: the phone's own driver is used. You can change it later in Settings.	앱에 아직 이 휴대폰 칩에 대한 조언이 없어요: 휴대폰 자체 드라이버를 써요. 나중에 설정에서 바꿀 수 있어요.
+In use: {}	사용 중: {}
+Advised for this phone: {}	이 휴대폰에 권장: {}
+The next page installs it: tap its Use or Download button, then come back here.	다음 페이지에서 설치해요: '사용'이나 '다운로드' 버튼을 탭한 뒤 여기로 돌아오세요.
+Use the system driver	시스템 드라이버 사용
+Get the driver	드라이버 받기
+Driver later: Settings, GPU driver	드라이버는 나중에: 설정, GPU 드라이버
+Switch 1 games show on Home. Every other console, from NES to Switch 2, is under Consoles.	Switch 1 게임은 홈에 표시돼요. NES부터 Switch 2까지 다른 모든 콘솔은 '콘솔'에 있어요.
+A game that says Not prepared yet is prepared once for your phone: it takes a few minutes, then it opens fast.	'아직 준비 안 됨'이라고 나오는 게임은 휴대폰용으로 한 번 준비해요: 몇 분 걸리고, 그 뒤로는 빨리 열려요.
+Something fails? Settings, Help: share the log, or check that your game works.	문제가 있나요? 설정, 도움말: 로그를 공유하거나 게임이 작동하는지 확인하세요.
+Step 5	5단계
+Phones with an Adreno chip run most games best with a Turnip driver; other chips with their own. A game can still have its own driver.	Adreno 칩 휴대폰은 대부분의 게임이 Turnip 드라이버로, 다른 칩은 자체 드라이버로 가장 잘 실행돼요. 게임마다 따로 드라이버를 둘 수도 있어요.
+The advised one	권장 드라이버
+Not the advised one yet	아직 권장 드라이버 아님
+Games that start and run well	잘 시작하고 실행되는 게임
+Advised one	권장 드라이버
+Show the Home tour	홈 둘러보기
+What each part of Home does	홈의 각 부분이 하는 일
+Files each console reads	콘솔별로 읽는 파일
+Every console, from NES to Switch 2	NES부터 Switch 2까지 모든 콘솔
+Check my game files	내 게임 파일 확인
+Finds files damaged while copying	복사 중 손상된 파일을 찾아요
+Shows again the bubbles that say what each part of Home does: your games, Build all, Consoles, Settings and the game's menu.	홈의 각 부분(내 게임, 모두 빌드, 콘솔, 설정, 게임 메뉴)이 하는 일을 알려주는 말풍선을 다시 보여줘요.
+Which files each console takes, from NES to Switch 2, and how a 3DS .cia is installed before it shows in the list.	NES부터 Switch 2까지 콘솔별로 받는 파일과, 3DS .cia를 목록에 나오기 전에 설치하는 방법.
+Reads a piece of each game file in your folders and lists the ones damaged while copying (a text-mode copy, a wrong header), with what to do.	폴더의 게임 파일마다 일부를 읽어, 복사 중 손상된 파일(텍스트 모드 복사, 잘못된 헤더)과 해결 방법을 보여줘요.
+under 1 min	1분 미만
+about {} to {} min	약 {}~{}분
+about {} h	약 {}시간
+Quick update	빠른 업데이트
+Update needed	업데이트 필요
+An app update changed how {} is built. Update makes only what changed and keeps the rest of your build.	앱 업데이트로 {}의 빌드 방식이 바뀌었어요. '업데이트'는 바뀐 것만 만들고 나머지 빌드는 유지해요.
+Here it takes under 1 min.	여기서는 1분 미만 걸려요.
+Here it takes about {} to {} min.	여기서는 약 {}~{}분 걸려요.
+Here it takes about {} h.	여기서는 약 {}시간 걸려요.
+Your game files and saves stay as they are.	게임 파일과 세이브는 그대로예요.
+Make player 1	플레이어 1로 지정
+This controller is player 1 now.	이 컨트롤러가 이제 플레이어 1이에요.
+Random game	아무 게임
+No game is ready to play yet.	아직 플레이할 준비가 된 게임이 없어요.
+Saves of every game	모든 게임의 세이브
+Where they are, export all, import from another emulator	위치 확인, 모두 내보내기, 다른 에뮬레이터에서 가져오기
+Where every game's save is, one .zip of all of them in a place you pick, and saves from another Switch 1 emulator: pick that emulator's save folder and the app finds the saves of your games. Each current save is backed up first.	모든 게임의 세이브 위치, 전부를 담은 .zip 하나를 선택한 곳에 저장, 다른 Switch 1 에뮬레이터의 세이브 가져오기: 에뮬레이터의 세이브 폴더를 선택하면 앱이 내 게임의 세이브를 찾아요. 현재 세이브는 먼저 백업해요.
+No games yet. Each game you add keeps its save in a folder of its own, named after its title ID.	아직 게임이 없어요. 추가하는 게임마다 타이틀 ID 이름의 자체 폴더에 세이브를 보관해요.
+Each game's save is a folder named after its title ID, in:\n{}	게임별 세이브는 타이틀 ID 이름의 폴더이며, 위치는:\n{}
+Each game's save is a folder named after its title ID. Where each one is:\n{}	게임별 세이브는 타이틀 ID 이름의 폴더예요. 각각의 위치:\n{}
+A game's own Saves tab backs up, restores or imports that game's save. Settings › Library › Saves folder moves every save to a folder you pick.	게임의 '세이브' 탭에서 그 게임의 세이브를 백업, 복원, 가져오기해요. 설정 › 라이브러리 › 세이브 폴더는 모든 세이브를 선택한 폴더로 옮겨요.
+Export all saves	모든 세이브 내보내기
+One .zip with every game's save, in a place you pick	모든 게임의 세이브를 담은 .zip 하나를 선택한 곳에
+Import from another emulator	다른 에뮬레이터에서 가져오기
+Another Switch 1 emulator: pick its save folder (nand › user › save), and the app finds your games' saves	다른 Switch 1 에뮬레이터: 그 세이브 폴더(nand › user › save)를 선택하면 앱이 내 게임의 세이브를 찾아요
+No games yet, so no saves to export.	아직 게임이 없어 내보낼 세이브가 없어요.
+Pick where the .zip of every save goes	모든 세이브의 .zip을 저장할 곳 선택
+Exporting every save	모든 세이브 내보내는 중
+Saves not exported	세이브를 내보내지 않았어요
+The .zip could not be written. The saves were only read, never changed.	.zip을 쓸 수 없었어요. 세이브는 읽기만 했고 바뀌지 않았어요.
+No game has a save yet, so the .zip is empty.	아직 세이브가 있는 게임이 없어 .zip이 비어 있어요.
+{} game's save, {} files, {}. The .zip uses the usual Switch 1 emulator save folders, so a game's Import save, Import from another emulator, or another emulator can read it back.	게임 {}개의 세이브, 파일 {}개, {}. .zip은 일반적인 Switch 1 에뮬레이터 세이브 폴더 구조라서 게임의 '세이브 가져오기', '다른 에뮬레이터에서 가져오기', 다른 에뮬레이터에서 읽을 수 있어요.
+{} games' saves, {} files, {}. The .zip uses the usual Switch 1 emulator save folders, so a game's Import save, Import from another emulator, or another emulator can read it back.	게임 {}개의 세이브, 파일 {}개, {}. .zip은 일반적인 Switch 1 에뮬레이터 세이브 폴더 구조라서 게임의 '세이브 가져오기', '다른 에뮬레이터에서 가져오기', 다른 에뮬레이터에서 읽을 수 있어요.
+Saves exported	세이브를 내보냈어요
+No games yet. Add your games first: the app looks for the saves of the games in your library.	아직 게임이 없어요. 먼저 게임을 추가하세요: 앱은 라이브러리 게임의 세이브를 찾아요.
+Pick the emulator's save folder: in most Switch 1 emulators it is nand › user › save. Its nand folder, or one user's folder in it, works too. The app finds the saves of the games in your library and asks before it changes any. Each current save is backed up first.\n\nAndroid lets no app open another app's own data folder. If the picker cannot reach the emulator's folder, use the emulator's own Open user folder or export, or copy its save folder somewhere the picker reaches.\n\nSome emulators keep saves by number, not by game: import such a save from the game's own Saves tab › Import save.	에뮬레이터의 세이브 폴더를 선택하세요: 대부분의 Switch 1 에뮬레이터는 nand › user › save예요. nand 폴더나 그 안의 사용자 폴더도 돼요. 앱이 라이브러리 게임의 세이브를 찾고 바꾸기 전에 물어봐요. 현재 세이브는 먼저 백업해요.\n\nAndroid는 다른 앱의 데이터 폴더를 열 수 없게 해요. 선택기가 에뮬레이터 폴더에 접근하지 못하면 에뮬레이터의 Open user folder나 내보내기를 쓰거나, 세이브 폴더를 선택기가 접근할 수 있는 곳에 복사하세요.\n\n일부 에뮬레이터는 게임이 아니라 번호로 세이브를 보관해요: 그런 세이브는 게임의 '세이브' 탭 › '세이브 가져오기'로 가져오세요.
+Looking for your games' saves in the picked folder	선택한 폴더에서 내 게임의 세이브를 찾는 중
+Nothing imported	가져온 것 없음
+That folder could not be read. Nothing was changed.	그 폴더를 읽을 수 없었어요. 아무것도 바뀌지 않았어요.
+No saves of your games there	거기에 내 게임의 세이브가 없어요
+The picked folder holds no save of a game in your library. Nothing was changed. Pick the emulator's nand › user › save folder, or its nand folder.	선택한 폴더에 라이브러리 게임의 세이브가 없어요. 아무것도 바뀌지 않았어요. 에뮬레이터의 nand › user › save 폴더나 nand 폴더를 선택하세요.
 # Controls: a button that stays pressed, turbo and macros (upstream #3543)
 # Controls: invert the right stick (upstream #3541)
 # amiibo: Place next in cycle (upstream #3355)
