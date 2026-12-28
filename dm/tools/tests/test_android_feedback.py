@@ -102,6 +102,12 @@ class Reports(unittest.TestCase):
         """Report #518: its own run, a later run, a file of before the log's name was kept (its own run, a later one), no log left"""
         self.assertEqual(dict(self.run_java())['ofrun'], 'true false true false true')
 
+    def test_marks(self):
+        self.assertEqual(dict(self.run_java())['logmarks'], ' '.join(['true'] * 5))
+        src = (REPO / 'android/app/src/main/java/dev/nxnative/android/FeedbackFlow.java').read_text(encoding='utf-8')
+        self.assertIn('Feedback.marks(log)', src)
+        self.assertIn('"Marks in this log: {}"', src)
+
     def test_one_send_at_a_time(self):
         """Reports #512 and #513: the same report twice, 5 seconds apart"""
         out = dict(self.run_java())

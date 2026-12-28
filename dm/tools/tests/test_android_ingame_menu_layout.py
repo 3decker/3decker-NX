@@ -32,6 +32,15 @@ def xml_string(name):
 
 
 class InGameMenuLayout(unittest.TestCase):
+    def test_mark_row(self):
+        """Mark this moment sits with the reports, writes Feedback's mark line and says its number"""
+        menu = read(APP / 'dev/nxnative/android/InGamePanel.java')
+        attach = menu[menu.index('static void attach('):menu.index('menu.items(rows, stop);')]
+        at = [attach.index(s) for s in ('"Controllers"', '"Mark this moment"', '"Share log"', '"Send a report"')]
+        self.assertEqual(at, sorted(at))
+        self.assertIn('Native.note(Feedback.markLine(++marks', menu)
+        self.assertIn('"Mark {}"', menu)
+
     def test_same_numbers_and_icons(self):
         app, s2 = constants(read(APP_SPEC)), constants(read(S2_SPEC))
         for name in ['ROW_MIN_DP', 'ROW_DP', 'ICON_DP', 'ICON_GAP_DP', 'ROW_SP', 'TITLE_SP', 'DETAIL_SP', 'ICON_PAUSE', 'ICON_RESUME', 'ICON_PERFORMANCE',
