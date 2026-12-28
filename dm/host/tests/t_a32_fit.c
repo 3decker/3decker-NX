@@ -21,5 +21,13 @@ int main(void) {
     check(17 * MB, 16 * MB, "the floor alone, without the spare");
     check(1 * MB, 0, "not even the floor");
     check(0, 0, "nothing");
+    static const struct { uint32_t mb; int asked, out; const char *what; } k[] = {
+        {1306, 0, 1, "too short to start: outside"}, {1306, 1, 1, "too short to start, asked"}, {1545, 0, 1, "just under the least"}, {1546, 0, 0, "the least: as before"},
+        {1550, 0, 0, "report 2132's region, not asked: as before"}, {1550, 1, 1, "report 2132's region, asked"}, {1759, 1, 1, "just short"}, {1760, 1, 0, "enough: never"}, {2047, 1, 0, "a full region: never"}};
+    for (unsigned i = 0; i < sizeof k / sizeof *k; i++) {
+        int got = a32_pool_outside(k[i].mb * MB, 1546 * MB, 1760 * MB, k[i].asked);
+        if (got != k[i].out) g_fail++;
+        printf("%s %s: %u MB -> %s\n", got == k[i].out ? "ok" : "FAIL", k[i].what, k[i].mb, got ? "outside" : "in the heap");
+    }
     return g_fail != 0;
 }

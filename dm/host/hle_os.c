@@ -213,12 +213,14 @@ static void sa_init(void) {
 }
 // A request the SDK's allocator refuses, whatever its size or alignment: the game gets the null and often crashes on it much later. Streets of Rage 4's movie player was refused 128 MB
 // through Allocate(size, alignment), which no line said (issue 545)
+void (*guest_callers_hook)(char *out, size_t n);
 static void sa_refused(void *self, size_t size, size_t al) {
     static _Atomic uint64_t n; uint64_t k = atomic_fetch_add_explicit(&n, 1, memory_order_relaxed) + 1;
     if (!size || !sa_log_refusal(k)) return;
     double M = 1048576.0;
-    LOG("[RED] StandardAllocator %p refused %#zx (alignment %#zx): the game gets null; refusals so far %llu; heap free %.1f MiB, largest block %.1f MiB", self, size, al, (unsigned long long)k,
-        g_sa_free_size ? g_sa_free_size(self) / M : -1.0, g_sa_free_big ? g_sa_free_big(self) / M : -1.0);
+    char from[512] = ""; if (guest_callers_hook) guest_callers_hook(from, sizeof from);   // 3DECKER-NX: what the memory was for (Luigi's Mansion 2 HD, #2132: six refusals and no word of whose they were)
+    LOG("[RED] StandardAllocator %p refused %#zx (alignment %#zx): the game gets null; refusals so far %llu; heap free %.1f MiB, largest block %.1f MiB%s%s", self, size, al, (unsigned long long)k,
+        g_sa_free_size ? g_sa_free_size(self) / M : -1.0, g_sa_free_big ? g_sa_free_big(self) / M : -1.0, *from ? "; asked from" : "", from);
 }
 HLE_FORCE("_ZN2nn3mem17StandardAllocator8AllocateEmm", "passed straight to the SDK; a refused request is logged with the heap's free space", void *, h_mem_SAAllocateAl, void *self, size_t size, size_t al) {
     pthread_once(&g_sa_once, sa_init);

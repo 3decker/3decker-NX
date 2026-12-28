@@ -262,6 +262,8 @@ static int fault_where(void *addr, int is_write, void *uc) {
 /* ---- the host calling the game's functions (guest_sym): thunks (a32_bridge.h) that run them on the calling guest thread ---- */
 void dm_core_lock_back(void);   /* hle_thread.c */
 static __thread a32_ctx *t_cur;   /* the guest thread whose bridge call this host thread is making */
+/* 3DECKER-NX: the code addresses on that thread's stack, for a host log line (guest_callers_hook) */
+static void host_callers(char *out, size_t n) { if (t_cur) guest_stack(t_cur->r[13], out, n); else if (n) *out = 0; }
 
 /* a crash inside a host function: the game's call that led there (the registers it passed, its lr and stack). The crash report alone names only the host's side */
 static void crash_from_call(void *addr) {
@@ -716,7 +718,8 @@ static int fixed_pools_install(void) {
     if (!g_heap_log && !(g_heap_fit && short_region)) return 1;
     if (g_heap_fit && short_region) {   /* transient first (its floor: nothing), then the textures by what is left */
         uint32_t kg = (LM2_POOL_GOT - m->code_lo) / 4;   /* below LM2_LEAST the smaller textures alone are not enough */
-        if (g_heap_region < LM2_LEAST && kg < m->table_n && m->table[kg] && *(const volatile uint32_t *)(uintptr_t)(m->base + LM2_POOL_GOT) == 0xE3500000u) g_lm2_at = lm2_second_range();
+        const char *po = getenv("DM_A32_POOL_OUT");   /* a test: the same on every short region (#2132: 1,550 MB, 0.4 MB of heap free, six requests refused, no sound) */
+        if (a32_pool_outside(g_heap_region, LM2_LEAST, HEAP_WANT, po && atoi(po) == 1) && kg < m->table_n && m->table[kg] && *(const volatile uint32_t *)(uintptr_t)(m->base + LM2_POOL_GOT) == 0xE3500000u) g_lm2_at = lm2_second_range();
         uint32_t region = g_heap_region + (g_lm2_at ? 3u * LM2_TRANSIENT_FRAME : 0);
         uint32_t lack = region < HEAP_WANT ? (HEAP_WANT - region + 0xFFFFFu) & ~0xFFFFFu : 0, cut = (lack + 2) / 3;
         cut = (cut + 0xFFFFFu) & ~0xFFFFFu;
@@ -955,7 +958,7 @@ void a32_app_preload(const char *dir, const char **names, int n) {
     guest_sym_fallback = sym_fallback;
     a32_bridge_set_fn_hook(callback_thunk);
     a32_bridge_set_thunk_guest(thunk_guest);
-    guest_thread_enter_hook = thread_enter; guest_thread_dump_hook = thread_dump; guest_code_hook = code_pc;
+    guest_thread_enter_hook = thread_enter; guest_thread_dump_hook = thread_dump; guest_code_hook = code_pc; guest_callers_hook = host_callers;
     guest_thread_stack_hook = low_stack; guest_thread_stack_free_hook = low_stack_free;
     dm_guest_ptr4 = 1; dm_guest_code = guest_code;
     extern void *(*dm_guest_low_alloc)(size_t), *(*dm_guest_low_map)(size_t), *(*dm_guest_low_try)(size_t); extern void (*dm_guest_low_free)(void *); extern void *(*dm_guest_entry_hook)(void (*)(void *));
