@@ -4725,7 +4725,7 @@ def scan_blob(d, label, out, depth=0, left=None):
     if d[:4] == b'SARC':
         for nm, m in sarc_members(d, label): scan_blob(m, f'{label}/{nm}', out, depth + 1, left)
         return
-    if d[:4] == b'NARC':   # Camelot's containers (cra.py): each member packed by its first byte, so its size says nothing about the budget above
+    if nitro_narc(d):   # Camelot's containers (cra.py): each member packed by its first byte, so its size says nothing about the budget above
         import cra
         try:
             for i, m in enumerate(cra.narc_members(d, label)): scan_blob(cra.undo(m), f'{label}/{i}', out, depth + 1)
@@ -5363,6 +5363,11 @@ def scan_file_in(args):
     finally:
         if large and LARGE_LOCK is not None: LARGE_LOCK.release()   # PEANUTS(upstream-candidate): large already implies the lock exists
 
+def nitro_narc(d):
+    """3DECKER-NX: a NARC container of Camelot's: its byte order mark follows the magic. Ikaruga's .arc files have the magic alone and hold no shaders, and were reported as damaged
+    (after seedds/nxnative, MIT). One cut inside the mark stays a NARC, so that it is still reported"""
+    return d[:4] == b'NARC' and b'\xfe\xff'.startswith(d[4:6])
+
 def scan_whole(path, rel, head, found, trees):   # scan_file_in for a file no archive reader took: read whole, decoded by its first bytes, then scanned
     if head[:8] == b'UnityFS\0':
         import unityfs
@@ -5391,12 +5396,13 @@ def scan_whole(path, rel, head, found, trees):   # scan_file_in for a file no ar
             d = head_d if len(head_d) >= struct.unpack_from('<I', d, 10)[0] else xnb_decompress(d)
         else:
             d = xnb_decompress(d)
+    if (whole := __import__('unityfs').hidden_bundle(d)) is not None: d = whole   # 3DECKER-NX: a masked or prefixed Unity bundle (RichMan 10, PARANORMASIGHT)
     if d[:8] == b'UnityFS\0' or (d[8:11] == b'\0\0\0' and __import__('unityfs').is_serialized(d)):
         import unityfs
         try: pairs = unity_shaders(d, '/' + rel, found, trees if not TREES else dict(TREES))
         except unityfs.NoTree: return rel, {}, set(), 'defer'
         return rel, uniq_keys(found), var_pairs(found) | {(a, b, 'prog') for a, b in pairs}, trees
-    elif b'BNSH\0\0\0\0' not in d and b'BAHS' not in d and d[:4] != b'MSHD' and d[:4] != b'NDSR' and d[:4] != b'NARC' and d[:4] != b'NDVE' and not (d[:4] == b'SARC' and (b'Yaz0' in d or NESTED_ZSTD and ZSTD_MAGIC in d)) and b'\x91\x68\x86\x19' not in d and MGFX not in d and NEEDLE not in d and d[:8] not in PACX4_ROOTS and d[:8] != SUMO_MUX and SUMO_NX not in d and NVNSH not in d and not (CTL_MAGIC in d and GFX_MAGIC in d): return rel, {}, set(), {}   # a SARC may hold Yaz0 members, a NARC packed ones (cra.undo). PEANUTS(upstream-candidate): loose control sections with code areas (Big Ant's shader blob, bigant_shaders)
+    elif b'BNSH\0\0\0\0' not in d and b'BAHS' not in d and d[:4] != b'MSHD' and d[:4] != b'NDSR' and not nitro_narc(d) and d[:4] != b'NDVE' and not (d[:4] == b'SARC' and (b'Yaz0' in d or NESTED_ZSTD and ZSTD_MAGIC in d)) and b'\x91\x68\x86\x19' not in d and MGFX not in d and NEEDLE not in d and d[:8] not in PACX4_ROOTS and d[:8] != SUMO_MUX and SUMO_NX not in d and NVNSH not in d and not (CTL_MAGIC in d and GFX_MAGIC in d): return rel, {}, set(), {}   # a SARC may hold Yaz0 members, a NARC packed ones (cra.undo). PEANUTS(upstream-candidate): loose control sections with code areas (Big Ant's shader blob, bigant_shaders)
     else:
         scan_blob(d, '/' + rel, found)
         # whole GLSLC outputs in a file no other reader takes (FINAL FANTASY TACTICS - The Ivalice Chronicles: its engine's technique files, resources_nx/…/shader/*.tec, 261 outputs beside
@@ -5499,7 +5505,7 @@ def direct_file(args, targets, keys):
             large = head[:4] != ZSTD_MAGIC and LARGE_LOCK is not None and os.path.getsize(path) >= LARGE_FILE   # PEANUTS (see large above)
             if large and LARGE_LOCK is not None: LARGE_LOCK.acquire()   # PEANUTS(upstream-candidate): large already implies the lock exists
             d, kind = plain_blob(path, rel, head)
-            if kind or d[:3] == b'XNB' or d[:8] == b'UnityFS\0' or (d[8:11] == b'\0\0\0' and __import__('unityfs').is_serialized(d)): return None
+            if kind or d[:3] == b'XNB' or d[:8] == b'UnityFS\0' or __import__('unityfs').hidden_bundle(d) is not None or (d[8:11] == b'\0\0\0' and __import__('unityfs').is_serialized(d)): return None
             if not direct_blob(d, '/' + rel, {m: [(k, o) for _, k, o in g] for m, g in __import__('itertools').groupby(targets, key=lambda t: t[0])}, found):
                 print(f'direct: /{rel}: a recorded member or container is not where the map says; the file is scanned whole', flush=True); return None
         missing = [k for k in keys if k not in found.uniq]

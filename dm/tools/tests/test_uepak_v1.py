@@ -51,6 +51,27 @@ class V1Archive(unittest.TestCase):
             self.assertEqual(len(uepak.archive(archives[0][1])['shaders']), 1)
     # PEANUTS end
 
+    # 3decker-NX: the later version 8, five compression slots (Oceanhorn 2, UE 4.24)
+    def test_late_v8_shader_archives(self):
+        def pak(folder, names):
+            payload = archive_v1([(b'LSLG' + b'x' * 200, 3, True)])
+            entry = lambda off: struct.pack('<qqqI', off, len(payload), len(payload), 0) + bytes(25)
+            body, index = b'', struct.pack('<i', 1) + b'\0' + struct.pack('<i', len(names))
+            for name in names:
+                index += struct.pack('<i', len(name) + 1) + name + b'\0' + entry(len(body))
+                body += entry(0) + payload
+            footer = bytes(17) + struct.pack('<IIQQ', uepak.PAK_MAGIC, 8, len(body), len(index)) + bytes(20 + 5 * 32)
+            path = Path(folder) / 'test.pak'
+            path.write_bytes(body + index + footer)
+            return str(path)
+        usb = b'ShaderArchive-Global-GLSL_SWITCH.ushaderbytecode'
+        for names in ([usb], [usb, b'A.uexp']):
+            with self.subTest(names=names), tempfile.TemporaryDirectory() as folder:
+                pak(folder, names)
+                archives = uepak.v1_archives(folder)
+                self.assertEqual([name for name, _ in archives], [usb.decode()])
+                self.assertEqual(len(uepak.archive(archives[0][1])['shaders']), 1)
+
     def test_a_short_stream_is_refused(self):
         bad = bytearray(archive_v1([(b'LSLG' + b'x' * 200, 3, True)]))
         struct.pack_into('<I', bad, 8 + 20 + 8 + 4, 999)   # the raw size: more than the stream inflates to

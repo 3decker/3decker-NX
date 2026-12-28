@@ -166,6 +166,32 @@ class UnityStreamTests(unittest.TestCase):
                 rel, uniq, pairs, extra = shader_split.scan_whole(path, 'Data/data.unity3d', bundle[:16], shader_split.Shaders(), {})
             self.assertEqual(extra, 'defer')
 
+    def test_hidden_bundles(self):   # 3DECKER-NX: masked and prefixed bundles
+        bundle = build_bundle([('mainData', serialized_blob(0x120, ver=17))], block_size=128, comp=2)
+        masked = unityfs._xor4(bundle, b'\1\0\0\0')
+        self.assertEqual(masked[:8], b'TnitxFS\0')
+        prefixed = b'\7' * 190 + bundle + bytes(3)
+        for d in (masked, prefixed, unityfs._xor4(bundle, b'abcd')): self.assertEqual(unityfs.hidden_bundle(d), bundle)
+        for d in (bundle, masked + b'\0', masked[:-1], b'\7' * 256 + bundle, b'\7' * 64 + bundle + b'\1', b'\7' * 64 + bundle + bytes(4), b'\7' * 64 + bundle[:-1], bytes(64), b''):
+            self.assertIsNone(unityfs.hidden_bundle(d))
+        with tempfile.TemporaryDirectory() as tmp:
+            for d in (masked, prefixed):
+                path = Path(tmp) / 'a001'
+                path.write_bytes(d)
+                with mock.patch.object(shader_split, 'unity_shaders', return_value=set()) as unity:
+                    shader_split.scan_whole(str(path), 'Data/StreamingAssets/a001', d[:16], shader_split.Shaders(), {})
+                self.assertEqual(unity.call_args.args[0], bundle)
+
+    def test_a_narc_that_is_not_nitros(self):   # 3DECKER-NX: Ikaruga's .arc files
+        d = b'NARC' + bytes(range(1, 60)) * 4
+        self.assertFalse(shader_split.nitro_narc(d))
+        self.assertTrue(shader_split.nitro_narc(b'NARC\xfe\xff\0\1'))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'tex.arc'
+            path.write_bytes(d)
+            with mock.patch.object(shader_split, 'red', side_effect=AssertionError('no red line')):
+                self.assertEqual(shader_split.scan_whole(str(path), 'tex.arc', d[:16], shader_split.Shaders(), {})[1], {})
+
 
 if __name__ == '__main__':
     unittest.main()

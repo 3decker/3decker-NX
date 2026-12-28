@@ -153,6 +153,37 @@ def _iter_bundle_stream(f, blocks, c_starts, nodes, only_serialized):
                     ni += 1
         if ni >= n_nodes: break
 
+# 3DECKER-NX: whole bundles a game hides from the magic at offset 0 (after seedds/nxnative's bundle_payload, MIT, see NOTICE)
+MAGIC = b'UnityFS\0'
+
+def _xor4(d, key):
+    out = bytearray(d)
+    for i, k in enumerate(key):
+        if k: out[i::4] = out[i::4].translate(bytes(b ^ k for b in range(256)))
+    return bytes(out)
+
+def _whole_bundle(head, total):
+    """The size a bundle's header gives, when it is one of the formats read here and fits in total bytes; else None"""
+    try:
+        fmt = struct.unpack_from('>I', head, 8)[0]
+        _, p = _cstr(head, 12); _, p = _cstr(head, p)
+        size, csz, usz, flags = struct.unpack_from('>qIII', head, p)
+    except (ValueError, struct.error): return None
+    return size if 6 <= fmt <= 8 and size <= total and 0 < csz <= size - p - 20 and usz >= 24 and flags & 0x3f <= 3 else None
+
+def hidden_bundle(d):
+    """The UnityFS bundle in a file that does not start with its magic, or None: masked with a repeating 4-byte XOR key (RichMan 10 and 11: every fourth byte ^ 1), or after up to 255 bytes of
+    prefix and with up to three zero bytes behind it (both PARANORMASIGHT games). Its header has to account for the whole file"""
+    if len(d) < 48 or d[:8] == MAGIC: return None
+    key = bytes(a ^ b for a, b in zip(d[:4], MAGIC))
+    if bytes(a ^ b for a, b in zip(d[4:8], key)) == MAGIC[4:]:
+        return _xor4(d, key) if _whole_bundle(_xor4(d[:256], key), len(d)) == len(d) else None
+    at = d.find(MAGIC, 1, 256 + len(MAGIC) - 1)
+    if at < 0: return None
+    size = _whole_bundle(d[at:at + 256], len(d) - at)
+    if size is None or len(d) - at - size > 3 or any(d[at + size:]): return None
+    return d[at:at + size]
+
 def iter_bundle_files(f, only_serialized=False):
     """Stream UnityFS nodes from a seekable binary file → yields (path, bytes) in node order.
     With only_serialized=True, probes each node's 48-byte header first and skips non-serialized blobs (.resS/.resource)
