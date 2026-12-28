@@ -3161,6 +3161,48 @@ NVN(nvnQueuePresentTexture, void, NVNqueue *q, NVNwindow *w, int idx) {
     if (f >= 8 && slow_on()) slow_emit(f - 8);
     prev_out = now_ns();
 }
+// 3DECKER-NX begin: the window of a game that draws its whole frame with OpenGL (vk_android/vka_glwin.inc). The host is the NVN client here: each frame is a buffer OpenGL drew
+// (src, bound by its serial as the GL interop's textures are), copied into a window texture by a command of the host's own and presented as any NVN game's frame. No game memory
+static struct { NVNwindow win; NVNqueue q; NVNtexture src[3], tex[3]; _Alignas(8) uint8_t cmd[3][512]; int open, idx, w, h; } g_glwin;
+static void glwin_tex(NVNtexture *t, int w, int h) {
+    tex_t *o = TX(t); memset(o, 0, sizeof *o); o->magic = MAGIC('T', 'E', 'X', 0);
+    o->d.target = NVN_TEXTURE_TARGET_2D; o->d.format = NVN_FORMAT_RGBA8; o->d.width = (uint32_t)w; o->d.height = (uint32_t)h; o->d.depth = o->d.levels = 1;
+    nvn_tex_layout(&o->d, &o->L); o->serial = nvn_new_serial(); mtl_tex_init(o);
+}
+void nvn_glwin_close(void) {
+    if (!g_glwin.open) return;
+    mtl_present_flush();
+    for (int i = 0; i < 3; i++) { h_nvnTextureFinalize(&g_glwin.src[i]); h_nvnTextureFinalize(&g_glwin.tex[i]); }
+    h_nvnQueueFinalize(&g_glwin.q); g_glwin.open = 0;
+}
+int nvn_glwin_open(int w, int h, uint64_t serial[3]) {
+    nvn_glwin_close(); nvn_init_slots();
+    dev_t_ dev = {.origin = NVN_WINDOW_ORIGIN_MODE_UPPER_LEFT};
+    win_builder_t b = {.dev = (NVNdevice *)&dev, .ntex = 3, .interval = 1};
+    for (int i = 0; i < 3; i++) { glwin_tex(&g_glwin.src[i], w, h); glwin_tex(&g_glwin.tex[i], w, h); serial[i] = CTX(&g_glwin.src[i])->serial; b.tex[i] = &g_glwin.tex[i]; }
+    queue_builder_t qb = {.dev = (NVNdevice *)&dev};
+    h_nvnQueueInitialize(&g_glwin.q, (const NVNqueueBuilder *)&qb); ((queue_t *)&g_glwin.q)->dev = NULL;
+    dm_host_mutex_lock(&g_sub_mu); dm_host_work++; mtl_prepare(); dm_host_work--; pthread_mutex_unlock(&g_sub_mu);   // the device, before the caller asks what it can import
+    if (!h_nvnWindowInitialize(&g_glwin.win, (const NVNwindowBuilder *)&b)) return 0;
+    g_glwin.w = w; g_glwin.h = h; g_glwin.open = 1;
+    return h_nvnWindowAcquireTexture(&g_glwin.win, NULL, &g_glwin.idx) == NVN_WINDOW_ACQUIRE_TEXTURE_RESULT_SUCCESS;
+}
+// Shows src[slot] and waits for the next frame's time. Returns the fence after which OpenGL may draw into that buffer again (the replay reads cmd[slot] until then too)
+uint64_t nvn_glwin_show(int slot, int interval) {
+    if (((win_t *)&g_glwin.win)->interval != interval) h_nvnWindowSetPresentInterval(&g_glwin.win, interval);
+    NVNcopyRegion r = {.width = g_glwin.w, .height = g_glwin.h, .depth = 1};
+    p_copy_t2t c = {.src = CTX(&g_glwin.src[slot]), .dst = CTX(&g_glwin.tex[g_glwin.idx]), .sr = r, .dr = r};
+    _Static_assert(sizeof c + 24 <= sizeof g_glwin.cmd[0], "the record fits");
+    uint8_t *p = g_glwin.cmd[slot]; op_hdr hd = {OP_COPY_T2T, (uint32_t)((sizeof hd + sizeof c + 7) & ~(size_t)7)}, end = {OP_END, sizeof end};
+    memcpy(p, &hd, sizeof hd); memcpy(p + sizeof hd, &c, sizeof c); memcpy(p + hd.size, &end, sizeof end);
+    NVNcommandHandle ch = (NVNcommandHandle)(uintptr_t)p;
+    h_nvnQueueSubmitCommands(&g_glwin.q, 1, &ch);
+    uint64_t fence = mtl_last_fence();
+    h_nvnQueuePresentTexture(&g_glwin.q, &g_glwin.win, g_glwin.idx);
+    h_nvnWindowAcquireTexture(&g_glwin.win, NULL, &g_glwin.idx);
+    return fence;
+}
+// 3DECKER-NX end
 
 // ---------- State-only interfaces used by newer-SDK games (SMBW): buffer objects, pool / sampler / texture queries, views, color state, device and window ----------
 // They only read and write the object itself and record no commands. Where the host has no matching capability (texture channel swizzle, depth / stencil sampling mode, sampler reduction, virtual mapping) the first occurrence logs one line and the call returns normally.
