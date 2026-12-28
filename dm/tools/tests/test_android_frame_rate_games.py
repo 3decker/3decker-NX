@@ -982,7 +982,6 @@ EXPECTED = {
     '0100E0D01F224000': ('Tales of Berseria Remastered (Japanese release)', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '010077B00E046000': ('Spyro Reignited Trilogy', 'limit', '-', 'own,60,30', 'own,60,30', 'own,60,30', '-', '-'),
     '01004AD014BF0000': ('Sonic Frontiers', 'target', '-', 'own', 'own', 'own', '60', '-'),
-    '010099F013898000': ('World War Z', 'target', '-', 'own', 'own', 'own', 'profile 60', '-'),
     '010007B010FCC000': ('Sniper Elite 4', 'limit', '-', 'own,60,45,40,30,20', 'own,90,60,45,40,30,20', 'own,120,90,60,45,40,30,20', '-', 'high'),
 }
 

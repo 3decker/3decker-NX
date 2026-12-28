@@ -126,7 +126,6 @@ The profile of Sonic Frontiers (dm/games/01004AD014BF0000, by aaron4567891-prog)
 rounding of halfway 8-bit UNORM constants it needs (vka_unorm_tie.h in dm/gfx/vk_android and vk_android_mali) from igawa6/peanuts-native's open pull request #1679, by the same
 author, GPL-3.0-or-later
 
-The profile of World War Z (dm/games/010099F013898000) from nxnative 76fe0d3b (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
 
 The profile of Sniper Elite 4 (dm/games/010007B010FCC000) and its two switches, DM_NVN_CMD_OVERFLOW_HOST (dm/gfx/nvn/hle_nvn.c) and DM_VK_COPY_STRIDE_RESET (vka_exec.c in dm/gfx/vk_android and
 vk_android_mali), from SwitchUNative 59efe610 (https://github.com/aidencantcode/SwitchUNative) by aidencantcode, MIT; the second found by ridhanwara

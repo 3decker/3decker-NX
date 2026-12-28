@@ -1,9 +1,0 @@
-games	010099F013898000
-kind	nuevo
-status	en prueba
-tier	todas
-reports	1238
-es	Ya se puede preparar desde la app, con la actualización 1.0.8. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Por ahora esperamos que funcionen los menús: la campaña puede quedarse en «Starting game» y los personajes pueden parpadear.
-pt	Já pode ser preparado pelo app, com a atualização 1.0.8. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Por enquanto esperamos que os menus funcionem: a campanha pode ficar em «Starting game» e os personagens podem piscar.
-en	It can now be prepared in the app, with update 1.0.8. We have not tested it on a phone yet: tell us how it goes with «Report this game». The menus are what we expect to work for now: the campaign may stay on «Starting game», and characters may flicker.
-source	seedds/nxnative 76fe0d3b (MIT)
