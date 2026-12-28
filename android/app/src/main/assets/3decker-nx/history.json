@@ -4560,6 +4560,25 @@
    ]
   },
   {
+   "id": "2.0.0-layton-reloj",
+   "version": "2.0.0",
+   "date": "-",
+   "games": [
+    "0100FDB00AA80000",
+    "0100FB700D224000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Podía cerrarse al preguntar la hora: usa un reloj del sistema que la app solo atendía a medias. Ahora ese reloj da la hora del teléfono. Falta que un jugador lo confirme.",
+    "pt": "Podia fechar ao perguntar a hora: usa um relógio do sistema que o app só atendia pela metade. Agora esse relógio dá a hora do telefone. Falta um jogador confirmar.",
+    "en": "It could close when asking for the time: it uses a system clock the app only half answered. That clock now gives the phone's time. A player still has to confirm it."
+   }
+  },
+  {
    "id": "2.0.0-efectos-memoria-declarada",
    "version": "2.0.0",
    "date": "-",

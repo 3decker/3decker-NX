@@ -417,6 +417,7 @@ nvnTextureViewCompare for Switch 1 games (dm/gfx/nvn/hle_nvn.c; dm/tools/tests/t
 Time zone rules loaded by name (dm and s2/dm host/hle_time.c h_time_LoadRule; dm/tools/tests/test_time_zone_rule.py) from Peanuts Native's open pull request #3886 by thehobbit85, GPL-3.0-or-later
 Font engine tables without a limit (dm/host/hle_fontll.c, hle_sdk16.c; dm/tools/tests/test_font_engine_tables.py) from Peanuts Native's open pull request #3887 by thehobbit85, GPL-3.0-or-later
 A rendered 1x1 target copied back into its storage (vka_texfollow.h vka_tf_wb_path and vka_tex.c in both Switch 1 engines) from Peanuts Native's open pull request #3891 by Filip722, GPL-3.0-or-later
+The adjustable clocks (dm/host/hle_time.c h_time_AdjUserAdjust and the calls after it) after nxnative (https://github.com/seedds/nxnative) by seedds, under the MIT notice preserved below
 The steady clock's now() (dm/host/hle_time.c h_time_SteadyClockNow) after nxnative (https://github.com/seedds/nxnative) by seedds, under the MIT notice preserved below
 Turnip, Mesa's Vulkan driver for Adreno GPUs (https://gitlab.freedesktop.org/mesa/mesa), MIT, Copyright the Mesa
 authors: 3decker-NX Legacy carries Turnip 27.0.0-R2 (StevenMXZ/Adreno-Tools-Drivers release v39, Turnip_v27.0.0-R2.zip,

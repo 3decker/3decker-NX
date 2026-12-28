@@ -5,6 +5,8 @@
 > - Only the update 1.0.1 (`v65536`) is accepted.
 > - It draws with OpenGL ES: the phone's own OpenGL driver runs it whatever Vulkan driver is chosen, and it has no save states yet.
 
+> **3DECKER-NX, 2026-12-28:** the adjustable clocks of the SDK are answered in `dm/host/hle_time.c` now, for every game: in this SDK their own code asks a time service object that is null here (seen by nxnative on the Korean 1.0.0). Not run on a phone here yet.
+
 The [profile](game.tsv) registers Switch update 1.0.1 (`v65536`) over `v0`. SDK 7.3.2, CRIWARE audio, EGL/OpenGL and NintendoSDK_movie. The host supplies the GL imports in place of `subsdk0` and loads the movie module (`subsdk1`). The [capture list](https://github.com/seedds/nxnative/blob/main/dm/games/0100FB700D224000/gl_capture.tsv) covers the seven vertex and fifteen fragment shaders built at startup.
 
 ## Running on Mac

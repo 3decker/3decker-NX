@@ -6,6 +6,8 @@
 > - It draws with OpenGL ES: the phone's own OpenGL driver runs it whatever Vulkan driver is chosen, and it has no save states yet.
 > - The Japanese release.
 
+> **3DECKER-NX, 2026-12-28:** the adjustable clocks of the SDK are answered in `dm/host/hle_time.c` now, for every game: in this SDK their own code asks a time service object that is null here (seen by nxnative on the Korean 1.0.0). Not run on a phone here yet.
+
 # Layton's Mystery Journey: Katrielle and the Millionaires' Conspiracy DX+
 
 ![Layton's Mystery Journey: Katrielle and the Millionaires' Conspiracy DX+](https://github.com/shirai91/nx2android/blob/main/docs/images/layton-mystery-journey-dx.jpg)

@@ -105,10 +105,10 @@ HLE_FORCE("_ZN2nn4time23StandardUserSystemClock14GetCurrentTimeEPNS0_9PosixTimeE
 HLE_FORCE("_ZN2nn4time25AdjustableUserSystemClock14GetCurrentTimeEPNS0_9PosixTimeE", "adjustable user clock → host time(), as the user clock", Result, h_time_AdjGetCurrentTime, int64_t *out) { return h_time_GetCurrentTime(out); }
 // The network clock: unavailable, as on a console that never went online. 3DECKER-NX: DM_NET_CLOCK=1 answers with the user clock, as a console that synced once does while offline
 // (nx2android's answer for every game). For Mortal Kombat 11, which can stay on "Updating Game Data..." (reports #561, #688): whether the clock is why is not known
+static int net_clock_on(void) { static int on = -1; if (on < 0) { const char *e = getenv("DM_NET_CLOCK"); on = e && atoi(e) == 1; } return on; }
 HLE_FORCE("_ZN2nn4time26StandardNetworkSystemClock14GetCurrentTimeEPNS0_9PosixTimeE", "network clock (offline, unavailable; DM_NET_CLOCK=1: the user clock)", Result, h_time_NetNow, int64_t *out) {
-    static int on = -1; if (on < 0) { const char *e = getenv("DM_NET_CLOCK"); on = e && atoi(e) == 1; }
     HLE_NOTE("network clock");
-    if (!on) return RES_FAIL;
+    if (!net_clock_on()) return RES_FAIL;
     *out = user_now(); return RES_OK;
 }
 // The C library's real-time clock (SDK 17): clock_gettime(CLOCK_REALTIME) calls the source that nntimeStartup selects once time::Initialize succeeds (sdk+0x8e414: 1 = the standard user clock,
@@ -154,6 +154,19 @@ HLE_FORCE("_ZN2nn4time23StandardUserSystemClock3nowEv", "user clock → host tim
     return user_now(); }   // PEANUTS: DM_FIXED_TIME is applied in host_now (issue #329)
 HLE_FORCE("_ZN2nn4time23StandardUserSystemClock9to_time_tERKNSt3__16chrono10time_pointINS0_17SystemClockTraitsENS3_8durationIlNS2_5ratioILl1ELl1EEEEEEE",
           "the SDK implementation pairs with now(), taken over with it", int64_t, h_time_to_time_t, const int64_t *tp) { return *tp; }
+// 3DECKER-NX: the adjustable clocks' other calls (after seedds/nxnative, MIT). The SDK keeps each in a MonotonicSystemClock that Adjust fills; in SDK 5 (Layton's Mystery Journey) that asks the
+// time service object, null here, and every reader aborts without the service's shared memory. Here each is its standard clock in every reader, so there is no copy to fill.
+// The network clock keeps its answer: unavailable (now() 0, as the SDK's own does without the service; a context asked for fails) unless DM_NET_CLOCK=1
+HLE_FORCE("_ZN2nn4time25AdjustableUserSystemClock6AdjustEv", "adjustable user clock: it is the user clock, no copy to fill", void, h_time_AdjUserAdjust, void) {}
+HLE_FORCE("_ZN2nn4time25AdjustableUserSystemClock3nowEv", "adjustable user clock now() → the user clock", int64_t, h_time_adj_now, void) { return user_now(); }
+HLE_FORCE("_ZN2nn4time25AdjustableUserSystemClock21GetSystemClockContextEPNS0_18SystemClockContextE", "adjustable user clock context: the user clock's", Result, h_time_AdjContext, uint8_t *out) { return h_time_GetContext(out); }
+HLE_FORCE("_ZN2nn4time26StandardNetworkSystemClock3nowEv", "network clock now(): 0, unavailable (DM_NET_CLOCK=1: the user clock)", int64_t, h_time_net_now, void) { return net_clock_on() ? user_now() : 0; }
+HLE_FORCE("_ZN2nn4time26StandardNetworkSystemClock21GetSystemClockContextEPNS0_18SystemClockContextE", "network clock context: 0x74 without the time service, as the SDK's own (DM_NET_CLOCK=1: the user clock's)",
+          Result, h_time_NetContext, uint8_t *out) { return net_clock_on() ? h_time_GetContext(out) : 0x74u; }
+HLE_FORCE("_ZN2nn4time28AdjustableNetworkSystemClock6AdjustEv", "adjustable network clock: it is the network clock, no copy to fill", void, h_time_AdjNetAdjust, void) {}
+HLE_FORCE("_ZN2nn4time28AdjustableNetworkSystemClock14GetCurrentTimeEPNS0_9PosixTimeE", "adjustable network clock: the network clock's answer", Result, h_time_AdjNetNow, int64_t *out) { return h_time_NetNow(out); }
+HLE_FORCE("_ZN2nn4time28AdjustableNetworkSystemClock3nowEv", "adjustable network clock now(): the network clock's answer", int64_t, h_time_adj_net_now, void) { return h_time_net_now(); }
+HLE_FORCE("_ZN2nn4time28AdjustableNetworkSystemClock21GetSystemClockContextEPNS0_18SystemClockContextE", "adjustable network clock context: the network clock's answer", Result, h_time_AdjNetContext, uint8_t *out) { return h_time_NetContext(out); }
 static void calendar_out(const struct tm *tm, const char *zone, CalendarTime *ct, CalendarAdditionalInfo *ai) {
     if (ct) *ct = (CalendarTime){(int16_t)(tm->tm_year + 1900), (int8_t)(tm->tm_mon + 1), (int8_t)tm->tm_mday, (int8_t)tm->tm_hour, (int8_t)tm->tm_min, (int8_t)tm->tm_sec, 0};
     if (ai) { memset(ai, 0, sizeof *ai); ai->wday = tm->tm_wday; ai->yday = tm->tm_yday; strlcpy(ai->tzname, zone, sizeof ai->tzname);
