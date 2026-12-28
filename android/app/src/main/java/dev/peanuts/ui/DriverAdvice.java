@@ -109,8 +109,11 @@ public final class DriverAdvice {
                         tested ? HIGH : MEDIUM, PURPLE);
             }
             if (n >= 640) return new Advice(false, legacy ? "Turnip 27.0.0-R2 (included)" : "Turnip 27.0.0-R2 (StevenMXZ)", legacy ? "Turnip 27.0.0-R2 (incluido)" : "Turnip 27.0.0-R2 (StevenMXZ)",
-                    "The own drivers of Adreno 640 to 660 phones lack features games need (placed memory maps); Turnip has them.",
-                    "Los drivers propios de las Adreno 640 a 660 no tienen funciones que los juegos necesitan (mapas de memoria fijos); Turnip sí.",
+                    "The own drivers of Adreno 640 to 660 phones lack features games need (placed memory maps); Turnip has them."
+                            // this app's reports on the 650 up to 2026-12-27: 27.0.0-R2 works in 13 of 17, R4-patched in 8 of 19, Mr. Purple T31v2 in 8 of 35
+                            + (n == 650 ? " In our players' reports from Adreno 650 phones, this one gave the best results; newer ones failed more." : ""),
+                    "Los drivers propios de las Adreno 640 a 660 no tienen funciones que los juegos necesitan (mapas de memoria fijos); Turnip sí."
+                            + (n == 650 ? " En los reportes de jugadores con Adreno 650, este dio los mejores resultados; los más nuevos fallaron más." : ""),
                     legacy ? null : "Older Android or a phone that cannot start games: the Legacy APK, which brings Turnip.",
                     legacy ? null : "Android antiguo o un teléfono que no inicia juegos: la APK Legacy, que trae Turnip.", MEDIUM, STEVEN);
             // a user report (2026-12, Adreno 610, OPPO CPH2363): Mr. Purple EOL-24.3.4 says Vulkan 1.0 there, with no timeline semaphores, dynamic rendering or

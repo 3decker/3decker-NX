@@ -39,7 +39,7 @@ def family(gpu):
     if a:
         n = int(a[1])
         if n < 700:
-            return 'Adreno 6xx' if n >= 600 else ''
+            return '' if n < 600 else 'Adreno 610-630' if n < 640 else 'Adreno 640-690'
         if n < 800:
             return 'Adreno 710-720' if n <= 720 else 'Adreno 725-750'
         return 'Adreno 810-829' if n < 830 else 'Adreno 830-850'

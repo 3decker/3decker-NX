@@ -3763,6 +3763,23 @@
    "area": "app"
   },
   {
+   "id": "1.9.2-adreno-650-driver",
+   "version": "1.9.2",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "mejorado",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El consejo de driver para teléfonos con Adreno 650 dice cuál dio mejor resultado en los reportes de los jugadores.",
+    "pt": "O conselho de driver para celulares com Adreno 650 diz qual deu o melhor resultado nos relatos dos jogadores.",
+    "en": "The driver advice for Adreno 650 phones says which one did best in the players' reports."
+   },
+   "area": "app"
+  },
+  {
    "id": "1.9.1-version-0100ba4026e94000",
    "version": "1.9.1",
    "date": "2026-12-27",

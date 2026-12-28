@@ -19,7 +19,7 @@ final class WorksMatch {
         Matcher m = ADRENO.matcher(gpu);
         if (m.find()) {
             int n = Integer.parseInt(m.group(1));
-            if (n < 700) return n >= 600 ? "Adreno 6xx" : "";
+            if (n < 700) return n < 600 ? "" : n < 640 ? "Adreno 610-630" : "Adreno 640-690";
             if (n < 800) return n <= 720 ? "Adreno 710-720" : "Adreno 725-750";
             return n < 830 ? "Adreno 810-829" : "Adreno 830-850";
         }

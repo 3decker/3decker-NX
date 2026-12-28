@@ -16,7 +16,7 @@ import works_for as W  # noqa: E402
 
 JAVA, JTEST = (REPO / 'android/app/src' / p / 'java/dev/nxnative/android' for p in ('main', 'jvmtest'))
 G = '0100AAAA00010000'
-GPUS = ['Adreno 610', 'Adreno 505', 'Adreno 710', 'Adreno 720', 'Adreno 725', 'Adreno 750', 'Adreno 810', 'Adreno 830', 'Adreno 840', 'Adreno A32',
+GPUS = ['Adreno 610', 'Adreno 505', 'Adreno 630', 'Adreno 650', 'Adreno 710', 'Adreno 720', 'Adreno 725', 'Adreno 750', 'Adreno 810', 'Adreno 830', 'Adreno 840', 'Adreno A32',
         'Mali-G57 MC2', 'Mali-G615 MC6', 'Mali-G720 MC7', 'Immortalis-G925', 'Xclipse 940', 'PowerVR DXT', '']
 DRIVERS = ['Turnip T31v2 (@someone) (27.0.0)', 'System driver', 'Turnip v27.0.0-R4-patched (27.0 (x))', 'A (b', '', 'x' * 80]
 
