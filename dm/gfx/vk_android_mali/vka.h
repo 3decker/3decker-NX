@@ -442,7 +442,8 @@ typedef struct vka_img {
     // rs_no: it is not to be scaled (what it is, or its shape was denied): not asked again; rsq: the factor it was made at, in quarters (valid while rsc: a live change of
     // DM_RES_SCALE leaves it at the old one until its next use as a target makes it again, so every rectangle of the image is scaled by its own factor)
     // 3DECKER-NX: rs_turn: it was made 1x for a compute shader's write and may be scaled again (vka_tex_rs_turn)
-    uint8_t rsc, rs_no, rsq, rs_turn;
+    // rs_mix: times it went to 1x for one pass beside a target of another size (vka_tex_rs_mix)
+    uint8_t rsc, rs_no, rsq, rs_turn, rs_mix;
     // PEANUTS: region writes queued for it and not yet copied (vka_tex.c mtl_tex_write_region; each holds a reference): it is not evicted meanwhile, and a pool drop
     // takes them back (rw_cancel_locked), since both give the image up whatever its reference count says
     uint32_t rw_pend;
@@ -484,6 +485,7 @@ void vka_rs_init(void);
 int vka_tex_rs_can(vka_img *im);                                  // im could be scaled now
 int vka_tex_rs_up(vka_img *im, VkCommandBuffer cb);               // 1 = scaled (now or already), 0 = not and not later, -1 = not this time; no render pass open in cb
 int vka_tex_rs_down(vka_img *im, VkCommandBuffer cb, int why);    // 1 = at 1x (now or already), 0 = it could not be made 1x now; no render pass open in cb
+int vka_tex_rs_mix(vka_img *im, VkCommandBuffer cb);                // 3DECKER-NX: im at 1x for a pass whose other target has another size and cannot be scaled; scaled again at its next pass, a few times (vka_rs_turns)
 int vka_rs_turns(void);                                           // 3DECKER-NX: DM_RES_SCALE_IMAGE=1: a compute shader's write of a scaled target does not keep its shape at 1x
 void vka_tex_rs_turn(int id, VkCommandBuffer cb);                 // texture ID id's image at 1x for a dispatch that binds it as a shader image, before anything of the dispatch is bound; an image not made yet is not made
 int vka_tex_rs_follow(vka_img *im, VkCommandBuffer cb);           // im at the current factor (made again when a live change left it at another): as vka_tex_rs_up; it goes to 1x (not denied) when it cannot be scaled at the new one

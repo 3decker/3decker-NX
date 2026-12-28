@@ -42,7 +42,7 @@ typedef struct { uint64_t size; int z; } vka_imem;
 typedef struct vka_img {
     uint64_t serial, bytes; uint8_t *mem; nvn_texdesc d; int L; vka_fmt f; vka_imem m; VkImage img; uint32_t w, h, layers, levels, samples, depth; void *views; struct vka_img *zold;
     int mode, from_mem, track, vtrack, wt, is_video, vpool, soft, base, gl_ahb, inited, gpu_owned, holds, refs, pool_fit, fl; void *rs;
-    VkImageUsageFlags usage; VkImageAspectFlags aspect; uint32_t cflags, nvf, vf[2]; uint8_t rsc, rs_no, rsq, rs_turn;
+    VkImageUsageFlags usage; VkImageAspectFlags aspect; uint32_t cflags, nvf, vf[2]; uint8_t rsc, rs_no, rsq, rs_turn, rs_mix;
 } vka_img;
 typedef struct { tex_t t; } treg_ent;
 typedef struct { vka_img *im; } smap_ent;
@@ -109,7 +109,10 @@ int main(int argc, char **argv) {
     int kind = !strcmp(c, "integer") ? 1 : 0, times = !strcmp(c, "often") ? 3 : 1, scaled = 0, frames = 60;
     vka_img *a = tex(1, 37, kind, NVN_TEXTURE_FLAGS_IMAGE), *d = tex(2, 126, 3, 0);
     if (!strcmp(c, "held")) a->holds = 1;
+    int mix = !strcmp(c, "mix-once") ? 1 : !strcmp(c, "mix-always") ? frames : 0;   // a 256x256 colour of the game's own over the screen's depth
+    if (mix) { vka_img *q = tex(3, 37, 0, 0); q->d.width = q->d.height = 256; g_reg[3].t.d = q->d; q->w = q->h = 256; }
     for (int i = 0; i < frames; i++, g_frame++) {
+        if (i >= 20 && i < 20 + mix) { CHECK(pass(3, 2) == 0 && !d->rsc && d->w == 1280 && g_map[3].im->w == 256, "the mixed pass is at 1x"); }
         for (int k = 0; k < times; k++) { int r = pass(1, 2); CHECK(r >= 0 && a->rsc == r && d->rsc == r && a->w == d->w, "one scale per pass"); scaled += r; dispatch(1); }
         CHECK(!g_nheld, "a lock kept"); reap();
     }
@@ -168,6 +171,13 @@ class Engine:
             out = self.run_case(case)
             self.assertIn('depth 1280;', out, case)
             self.assertLess(int(re.search(r'made (\d+)', out).group(1)), 12, case)   # it does not change scale for ever
+
+    def test_a_pass_beside_a_target_of_another_size_does_not_end_the_scale(self):
+        out = self.run_case('mix-once')
+        self.assertIn('scaled 60 of 60; denied 0;', out); self.assertIn('depth 640;', out)
+        out = self.run_case('mix-always')   # every frame: it settles at 1x
+        self.assertIn('depth 1280;', out); self.assertIn('denied 1;', out.replace('denied 2;', 'denied 1;'))
+        self.assertIn('depth 1280;', self.run_case('mix-once', turns=False))
 
     def test_a_live_change(self):
         self.run_case('live')

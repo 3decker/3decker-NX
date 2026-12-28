@@ -89,7 +89,7 @@ static void rs_no_note(const vka_img *im, int why) {
 }
 // 3DECKER-NX: DM_RES_SCALE_IMAGE=1 (read once): the player's Try the scale in this game
 int vka_rs_turns(void) { static int on = -1; if (on < 0) { const char *e = getenv("DM_RES_SCALE_IMAGE"); on = e && atoi(e) != 0; } return on; }
-enum { RS_TURN = -2 };   // rs_set_locked's why: 1x for a compute shader's write, not denied
+enum { RS_TURN = -2, RS_MIX = -3, RS_MIX_MAX = 32 };   // rs_set_locked's why: 1x for a compute shader's write, not denied
 static vkrs_turns g_rs_turns;   // (under g_tmu)
 static int rs_can_locked(vka_img *im) {
     if (im->rs_no || !im->inited) return 0;
@@ -115,6 +115,9 @@ static void rs_event(const vka_img *im, int up, int why, uint32_t ow, uint32_t o
     if (why == RS_TURN) { if (vka_rs_st.turn++ < 16) VLOG("res scale: turn (a compute shader writes it as an image): texture serial %llu %ux%u NVN format %#x (VkFormat %d) flags %#x: image %ux%u -> %ux%u, %s; scaled again at its next pass (frame %llu)",
                                                           (unsigned long long)im->serial, im->d.width, im->d.height, im->d.format, im->f.vk, im->d.flags, ow, oh, im->w, im->h, content, (unsigned long long)vka_frame());
                           return; }
+    if (why == RS_MIX) { if (im->rs_mix <= 2) VLOG("res scale: 1x for one pass beside a target of another size: texture serial %llu %ux%u NVN format %#x: image %ux%u -> %ux%u, %s (frame %llu)",
+                                                  (unsigned long long)im->serial, im->d.width, im->d.height, im->d.format, ow, oh, im->w, im->h, content, (unsigned long long)vka_frame());
+                         return; }
     if (why < 0) { if (g_rs_follow_n++ < 16) VLOG("res scale: follow (live change): texture serial %llu %ux%u NVN format %#x: image %ux%u -> %ux%u (x%.2f), %s (frame %llu)", (unsigned long long)im->serial,
                                                     im->d.width, im->d.height, im->d.format, ow, oh, im->w, im->h, (im->rsc ? im->rsq : VKRS_ONE) / 4.0, content, (unsigned long long)vka_frame());
                    return; }
@@ -152,7 +155,7 @@ static int rs_set_locked(vka_img *im, VkCommandBuffer cb, int up, int why, int s
               if (up) im->rs_no = 1;
               return 0; }
     vka_img_barrier(cb, n->img, n->aspect, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
-    if (why == RS_TURN || im->rs_turn) vka_barrier(cb);   // 3DECKER-NX: the pass's or the dispatch's writes of im, before the blit reads them
+    if (why == RS_TURN || why == RS_MIX || im->rs_turn || im->rs_mix) vka_barrier(cb);   // 3DECKER-NX: the pass's or the dispatch's writes of im, before the blit reads them
     const char *content = "cleared (nothing drawn into it yet)";
     int color = im->f.kind == 0, blit = im->gpu_owned && rs_blit_ok(im->f.vk);
     if (blit) {   // what the GPU drew, at the new size
@@ -203,7 +206,7 @@ int vka_tex_rs_up(vka_img *im, VkCommandBuffer cb) {
     if (!im || vka_rs_q == VKRS_ONE) return 0;
     if (im->rsc && im->rsq == vka_rs_q) return 1;   // (changes on the recording thread only, which is the one asking)
     pthread_mutex_lock(&g_tmu); int r = rs_set_locked(im, cb, 1, 0, 0); pthread_mutex_unlock(&g_tmu);
-    if (r > 0 && im->rs_turn) rs_slots_now(im);   // 3DECKER-NX
+    if (r > 0 && (im->rs_turn || im->rs_mix)) rs_slots_now(im);   // 3DECKER-NX
     return r;
 }
 int vka_tex_rs_follow(vka_img *im, VkCommandBuffer cb) {
@@ -216,6 +219,18 @@ int vka_tex_rs_follow(vka_img *im, VkCommandBuffer cb) {
 int vka_tex_rs_down(vka_img *im, VkCommandBuffer cb, int why) {
     if (!im || !im->rsc) return 1;
     pthread_mutex_lock(&g_tmu); int r = rs_set_locked(im, cb, 0, why, 0); pthread_mutex_unlock(&g_tmu); return r > 0;
+}
+// 3DECKER-NX: im at 1x for the pass about to open, whose other target has another size and stays at 1x: the screen's depth left bound while the game draws a texture of its own
+// (FIFA 23: 1024x1024 colour over the 1280x720 depth, once before a match). Not denied, so the screen's own passes scale it again; past RS_MIX_MAX times, past the frame's
+// room for turns or held by another thread it stays at 1x (0: the caller's vka_tex_rs_down)
+int vka_tex_rs_mix(vka_img *im, VkCommandBuffer cb) {
+    if (!im || !im->rsc || !vka_rs_turns() || im->rs_mix >= RS_MIX_MAX) return 0;
+    pthread_mutex_lock(&g_tmu);
+    int r = 0;
+    if (!im->holds && vkrs_turn_take(&g_rs_turns, vka_frame(), im->serial, im->bytes * 16 / ((uint64_t)im->rsq * im->rsq))) { im->rs_mix++; r = rs_set_locked(im, cb, 0, RS_MIX, 0); }
+    pthread_mutex_unlock(&g_tmu);
+    if (r > 0) rs_slots_now(im);
+    return r > 0;
 }
 // 3DECKER-NX: texture ID id's image, bound as a shader image by the dispatch being recorded, which addresses it in the texture's pixels (its size, its groups and its coordinates are the game's own
 // numbers, so it cannot run on a scaled image). At 1x with its content for the dispatch, and scaled again at its next pass (vka_rp_rs) when vka_rs_turns is on: a target that a
