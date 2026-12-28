@@ -395,3 +395,13 @@ main/java/dev/nxnative/android/Cores.java	The fastest cores rest: can use less b
 main/java/dev/nxnative/android/Cores.java	Busy threads off the small cores
 # 3DECKER-NX: what the packer writes when a game needs its update (PrepareText looks for it in the log and shows prepare_add_the_update)
 main/java/dev/nxnative/android/PrepareText.java	is made only from the game's update
+# 3DECKER-NX: the names of the devices that carry a controller's sensors, compared and never shown
+main/java/dev/nxnative/android/PadSibling.java	 IMU
+main/java/dev/nxnative/android/PadSibling.java	 Motion Sensors
+# 3DECKER-NX: Tilt with buttons: its choices and their notes, each given to S2Hooks.t as it is shown
+main/java/dev/nxnative/android/TiltButtons.java	Off
+main/java/dev/nxnative/android/TiltButtons.java	L2 and R2
+main/java/dev/nxnative/android/TiltButtons.java	Right stick
+main/java/dev/nxnative/android/TiltButtons.java	The controller's own motion, or this device's
+main/java/dev/nxnative/android/TiltButtons.java	L2 tilts left, R2 tilts right
+main/java/dev/nxnative/android/TiltButtons.java	Push it left or right
