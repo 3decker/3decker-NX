@@ -6619,3 +6619,13 @@ C up	C ขึ้น
 C down	C ลง
 C left	C ซ้าย
 C right	C ขวา
+Tilt with buttons	เอียงด้วยปุ่ม
+L2 and R2	L2 และ R2
+The controller's own motion, or this device's	ใช้การเคลื่อนไหวของคอนโทรลเลอร์ หรือของเครื่องนี้
+L2 tilts left, R2 tilts right	L2 เอียงซ้าย R2 เอียงขวา
+Push it left or right	ดันไปทางซ้ายหรือขวา
+For games that ask you to tilt the console. While it is on, the game does not get those buttons.	สำหรับเกมที่ให้เอียงเครื่อง ขณะเปิดอยู่ เกมจะไม่ได้รับปุ่มเหล่านั้น
+L2 and R2, or the right stick, tilt the console, for games that ask for it and controllers without motion. The game does not get the ones you choose.	L2 และ R2 หรือแกนขวา ใช้เอียงเครื่อง สำหรับเกมที่ต้องเอียงและคอนโทรลเลอร์ที่ไม่มีการเคลื่อนไหว เกมจะไม่ได้รับปุ่มที่คุณเลือก
+From the controller, tilt only	จากคอนโทรลเลอร์ เฉพาะการเอียง
+This controller gives no motion. Games use this device's. To tilt with the controller, turn on Tilt with buttons in the game's settings.	คอนโทรลเลอร์นี้ไม่ส่งการเคลื่อนไหว เกมจะใช้ของเครื่องนี้ หากต้องการเอียงด้วยคอนโทรลเลอร์ ให้เปิด เอียงด้วยปุ่ม ในการตั้งค่าของเกม
+This controller gives no motion. To tilt with it, turn on Tilt with buttons in the game's settings.	คอนโทรลเลอร์นี้ไม่ส่งการเคลื่อนไหว หากต้องการเอียงด้วยคอนโทรลเลอร์นี้ ให้เปิด เอียงด้วยปุ่ม ในการตั้งค่าของเกม

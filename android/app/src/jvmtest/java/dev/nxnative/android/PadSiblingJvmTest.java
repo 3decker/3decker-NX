@@ -17,6 +17,9 @@ public final class PadSiblingJvmTest {
         is(-1, ds, ds, ds + " Touchpad");
         is(-1, "", " Motion Sensors");
         is(-1, null, "x Motion Sensors");
+        is(0, "Pro Controller", "Pro Controller IMU");   // a Nintendo controller's (hid-nintendo)
+        is(-1, "Pro Controller", "Pro Controller IMU", "Pro Controller Motion Sensors");
+        if (!PadSibling.sensors(ds + " Motion Sensors") || !PadSibling.sensors("Pro Controller IMU") || PadSibling.sensors(ds) || PadSibling.sensors(null)) throw new AssertionError("sensors");
         System.out.println("ok");
     }
 }

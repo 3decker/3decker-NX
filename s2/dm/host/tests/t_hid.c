@@ -665,6 +665,29 @@ static void t_motion_live(void) {
     CHECK(st[0].acc[2] == -1 && h_hid_SixRest(&h), "co-op: player 2's motion stays on its own sensor");
     dm_motion_clear(1); dm_pad_players(1); g_phone_mode = -1;
 }
+// 3DECKER-NX: tilt with buttons (dm_motion_tilt): over the phone and the controller while it lasts, for its own player, and nothing left of it after
+static void t_motion_tilt(void) {
+    g_mode = 1; dm_pad_players(3); ids((uint32_t[]){0, 1, NPAD_HANDHELD}, 3);
+    uint32_t h = 0, h1 = 1u << 8; SixAxisState st[8], before;
+    motion_now += 1000000000;
+    dm_motion_set_switch(0, (float[]){0, -1, 0}, (float[]){0, 0, 0});
+    h_hid_SixStates(&before, 1, &h);
+    dm_motion_tilt(0, 0); CHECK(!g_tilt_on, "tilt: nothing asked for, nothing on");
+    dm_motion_tilt(0, 1); h_hid_SixStates(st, 1, &h);
+    CHECK(!memcmp(st[0].acc, before.acc, sizeof before.acc), "tilt: begins where the phone is");
+    for (int i = 0; i < 60; i++) { motion_now += 16000000; dm_motion_set_switch(0, (float[]){0, -1, 0}, (float[]){0, 0, 0}); dm_motion_set(0, (float[]){0, 0, -1}, (float[]){0, 0, 0}); h_hid_SixStates(st, 8, &h);
+        if (i == 8) CHECK(st[0].acc[0] > st[4].acc[0] && st[4].acc[0] > st[7].acc[0] && st[0].gyro[2] < 0, "tilt: the history holds each sample of the way"); }
+    CHECK(fabsf(st[0].acc[0] - sinf(TILT_MAX_DEG * (float)M_PI / 180)) < 2e-3f && st[0].acc[1] < -0.7f, "tilt: right from the phone's upright pose, over the phone and the controller");
+    h_hid_SixStates(st, 1, &h1); CHECK(st[0].acc[0] == 0 && st[0].acc[2] == -1, "tilt: player 2's sensor stays its own");
+    g_phone_mode = 1; h_hid_SixStates(st, 1, &h); CHECK(st[0].acc[0] > 0.6f, "tilt: over the phone alone too"); g_phone_mode = -1;
+    motion_now += 5000000000ull; h_hid_SixStates(st, 1, &h); CHECK(st[0].acc[0] > 0.6f, "tilt: still held after the game stopped reading");
+    dm_motion_clear(0);   // the controller went
+    for (int i = 0; i < 90; i++) { motion_now += 16000000; dm_motion_set_switch(0, (float[]){0, -1, 0}, (float[]){0, 0, 0}); h_hid_SixStates(st, 8, &h); }
+    CHECK(!g_tilt_on && !memcmp(st[0].acc, before.acc, sizeof before.acc) && fabsf(st[0].gyro[2]) < 1e-6f, "tilt: back to the phone");
+    g_motion_off = 1; dm_motion_tilt(0, 1); motion_now += 500000000; h_hid_SixStates(st, 1, &h); CHECK(st[0].acc[0] == 0, "tilt: DM_MOTION=0 keeps it flat"); g_motion_off = 0;
+    dm_motion_tilt(0, 0); for (int i = 0; i < 90; i++) { motion_now += 16000000; h_hid_SixStates(st, 1, &h); }
+    g_phone_motion.last_ns = 0; dm_pad_players(1);
+}
 static void t_motion_hid(void) {
     g_mode = 1; dm_pad_players(3); ids((uint32_t[]){0, 1, NPAD_HANDHELD}, 3); g_phone_mode = 0;
     uint32_t h = 0; SixAxisState st;   // SixAxisSensorHandle uses the style bit index (FullKey = 0), unlike VibrationDeviceHandle's SDK style = 3.
@@ -819,6 +842,7 @@ int main(void) {
     t_motion_threads();
     t_motion_live();
     t_motion_hid();
+    t_motion_tilt();
     t_rec();
     t_fill();
     t_join();

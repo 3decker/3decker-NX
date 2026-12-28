@@ -101,6 +101,7 @@ public final class SettingKeys {
             k("vk_classic_rp", 'b', GAME_ONLY, R, "own, off"),
             k("motion_pct", 'i', GAME_ONLY, R, "own, 50"),
             k("motion_invert", 's', GAME_ONLY, R, "own, none"),
+            k("tilt_buttons", 'i', GAME_ONLY, R | S2, "own, off"),   // 3DECKER-NX: TiltButtons
             k("pad_map", 's', GAME, R, "own (\"\" = none), Settings', the app's own map"),
             k("lang", 's', GAME, R, "own, Settings' console language"),
             // the Switch 2 side's own (its s2_launcher file)

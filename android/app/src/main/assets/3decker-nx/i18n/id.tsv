@@ -6615,3 +6615,13 @@ C up	C atas
 C down	C bawah
 C left	C kiri
 C right	C kanan
+Tilt with buttons	Miringkan dengan tombol
+L2 and R2	L2 dan R2
+The controller's own motion, or this device's	Gerak dari controller, atau dari perangkat ini
+L2 tilts left, R2 tilts right	L2 miring ke kiri, R2 miring ke kanan
+Push it left or right	Dorong ke kiri atau kanan
+For games that ask you to tilt the console. While it is on, the game does not get those buttons.	Untuk game yang meminta konsol dimiringkan. Selama aktif, game tidak menerima tombol itu.
+L2 and R2, or the right stick, tilt the console, for games that ask for it and controllers without motion. The game does not get the ones you choose.	L2 dan R2, atau stick kanan, memiringkan konsol, untuk game yang memintanya dan controller tanpa gerak. Game tidak menerima yang kamu pilih.
+From the controller, tilt only	Dari controller, hanya kemiringan
+This controller gives no motion. Games use this device's. To tilt with the controller, turn on Tilt with buttons in the game's settings.	Controller ini tidak memberi data gerak. Game memakai gerak perangkat ini. Untuk memiringkan dengan controller, aktifkan Miringkan dengan tombol di pengaturan game.
+This controller gives no motion. To tilt with it, turn on Tilt with buttons in the game's settings.	Controller ini tidak memberi data gerak. Untuk memiringkan dengannya, aktifkan Miringkan dengan tombol di pengaturan game.

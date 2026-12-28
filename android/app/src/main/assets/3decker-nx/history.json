@@ -4548,6 +4548,23 @@
    "area": "controles"
   },
   {
+   "id": "2.0.3-movimiento-del-control",
+   "version": "2.0.3",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El movimiento de los controles de PlayStation y Nintendo se lee en la posición correcta. También si sus sensores tardan en aparecer. Si usabas Invertir movimiento para corregirlo, quítalo. La página Controles dice si tu control no da movimiento. En prueba.",
+    "pt": "O movimento dos controles de PlayStation e Nintendo é lido na posição certa. Também se os sensores demoram a aparecer. Se você usava Inverter movimento para corrigir, desligue. A página Controles diz se o seu controle não dá movimento. Em teste.",
+    "en": "The motion of PlayStation and Nintendo controllers is read the right way up. Also when their sensors are slow to appear. If you used Invert motion to correct it, turn it off. The Controllers page says when a controller gives no motion. Being tested."
+   },
+   "area": "controles"
+  },
+  {
    "id": "2.0.3-minecraft-dungeons-2-parpadeo-mali",
    "version": "2.0.3",
    "date": "-",
@@ -4615,6 +4632,25 @@
    "reports": [
     2649
    ]
+  },
+  {
+   "id": "2.0.3-inclinar-con-botones",
+   "version": "2.0.3",
+   "date": "-",
+   "games": [
+    "0100EA80032EA000"
+   ],
+   "kind": "controles",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Puedes inclinar con L2 y R2, o con el stick derecho, si tu control no tiene movimiento. Está en Controles > Inclinar con botones, también para los demás juegos, y viene apagado. En prueba.",
+    "pt": "Você pode inclinar com L2 e R2, ou com o analógico direito, se o seu controle não tem movimento. Fica em Controles > Inclinar com botões, também para os outros jogos, e vem desligado. Em teste.",
+    "en": "You can tilt with L2 and R2, or with the right stick, if your controller has no motion. It is in Controls > Tilt with buttons, for other games too, and comes off. Being tested."
+   },
+   "area": "controles"
   },
   {
    "id": "2.0.3-fatal-frame-2-memoria",

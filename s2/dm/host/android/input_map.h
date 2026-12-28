@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "../dm_input.h"
+#include "../motion_tilt.h"   // 3DECKER-NX: tilt_amount
 
 // Android's own numbers (android/keycodes.h, android/input.h), repeated so the Mac build needs no NDK
 enum {
@@ -40,6 +41,7 @@ typedef struct {
     float hat_x, hat_y, lt, rt;    // D-pad hat (-1, 0, 1) and the triggers (0..1)
     int lt_on, rt_on;              // the triggers as ZL / ZR, with hysteresis
     int z_kind;                    // what Z / RZ are on a pad that also has RX / RY and no trigger axis: 0 not known yet, NXIN_Z_STICK, NXIN_Z_TRIGGERS (nxin_pad_axes)
+    int l2, r2, trig;              // 3DECKER-NX: tilt with buttons: the L2 / R2 keys held, and that this pad's trigger axes move (nxin_tilt_*)
 } nxin_pad;
 enum { NXIN_Z_STICK = 1, NXIN_Z_TRIGGERS = 2 };
 int nxin_pad_key(nxin_pad *p, int keycode, int down, int labelled);   // 1 when the key is a pad button or a mapped source (the launcher then consumes the event)
@@ -55,6 +57,14 @@ int nxin_pad_axes(nxin_pad *p, const int *axes, const float *values, int n);
 // Buttons and sticks for dm_pad_set_player: stick y up, ±DM_STICK_MAX, a radial dead zone (0..0.9) rescaled to the full range
 void nxin_pad_out(nxin_pad *p, float deadzone, uint64_t *buttons, int32_t *lx, int32_t *ly, int32_t *rx, int32_t *ry);
 void nxin_stick(float x, float y, float deadzone, int32_t *ox, int32_t *oy);   // one stick, Android axes in (y down), Switch axes out (y up)
+
+// 3DECKER-NX: tilt with buttons (DM_MOTION_TILT, motion_tilt.h): L2 / R2 or the right stick, as the controller has them (before its button map), roll the six-axis sensor. The rule:
+// the control chosen does only that, the game never gets it, so a tilt never presses ZL / ZR too (a spin jump in New Super Mario Bros. U Deluxe)
+enum { NXIN_TILT_OFF = 0, NXIN_TILT_TRIGGERS = 1, NXIN_TILT_STICK = 2 };
+int nxin_tilt_key(nxin_pad *p, int keycode, int down);   // NXIN_TILT_TRIGGERS: 1 when the key is L2 / R2, which the tilt takes
+// NXIN_TILT_TRIGGERS: the roll asked for (-1 left .. 1 right; analog where the pad has trigger axes, else whole), and in rest the pad without its triggers
+float nxin_tilt_triggers(nxin_pad *p, nxin_pad *rest);
+float nxin_tilt_stick(int32_t *rx, int32_t *ry);         // NXIN_TILT_STICK: the same from the right stick nxin_pad_out gave, which rests for the game
 
 // ---------- On-screen controls ----------
 // A data model the launcher draws: each control has a centre in normalized screen coordinates (0..1, origin top left) and a radius in units of the screen height,

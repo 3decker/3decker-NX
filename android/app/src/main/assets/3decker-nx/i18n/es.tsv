@@ -6405,3 +6405,13 @@ C up	C arriba
 C down	C abajo
 C left	C izquierda
 C right	C derecha
+Tilt with buttons	Inclinar con botones
+L2 and R2	L2 y R2
+The controller's own motion, or this device's	El movimiento del mando, o el de este equipo
+L2 tilts left, R2 tilts right	L2 inclina a la izquierda, R2 a la derecha
+Push it left or right	Muévelo a la izquierda o a la derecha
+For games that ask you to tilt the console. While it is on, the game does not get those buttons.	Para juegos que piden inclinar la consola. Mientras está activado, el juego no recibe esos botones.
+L2 and R2, or the right stick, tilt the console, for games that ask for it and controllers without motion. The game does not get the ones you choose.	L2 y R2, o el stick derecho, inclinan la consola, para juegos que lo piden y mandos sin movimiento. El juego no recibe los que elijas.
+From the controller, tilt only	Desde el mando, solo inclinación
+This controller gives no motion. Games use this device's. To tilt with the controller, turn on Tilt with buttons in the game's settings.	Este mando no da movimiento. Los juegos usan el de este equipo. Para inclinar con el mando, activa Inclinar con botones en los ajustes del juego.
+This controller gives no motion. To tilt with it, turn on Tilt with buttons in the game's settings.	Este mando no da movimiento. Para inclinar con él, activa Inclinar con botones en los ajustes del juego.

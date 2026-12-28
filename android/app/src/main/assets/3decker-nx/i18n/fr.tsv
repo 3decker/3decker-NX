@@ -6619,3 +6619,13 @@ C up	C haut
 C down	C bas
 C left	C gauche
 C right	C droite
+Tilt with buttons	Incliner avec les boutons
+L2 and R2	L2 et R2
+The controller's own motion, or this device's	Le mouvement de la manette, ou celui de cet appareil
+L2 tilts left, R2 tilts right	L2 incline à gauche, R2 à droite
+Push it left or right	Poussez-le à gauche ou à droite
+For games that ask you to tilt the console. While it is on, the game does not get those buttons.	Pour les jeux qui demandent d'incliner la console. Quand c'est activé, le jeu ne reçoit pas ces boutons.
+L2 and R2, or the right stick, tilt the console, for games that ask for it and controllers without motion. The game does not get the ones you choose.	L2 et R2, ou le stick droit, inclinent la console, pour les jeux qui le demandent et les manettes sans mouvement. Le jeu ne reçoit pas ceux que vous choisissez.
+From the controller, tilt only	Depuis la manette, inclinaison seulement
+This controller gives no motion. Games use this device's. To tilt with the controller, turn on Tilt with buttons in the game's settings.	Cette manette ne donne pas de mouvement. Les jeux utilisent celui de cet appareil. Pour incliner avec la manette, activez Incliner avec les boutons dans les réglages du jeu.
+This controller gives no motion. To tilt with it, turn on Tilt with buttons in the game's settings.	Cette manette ne donne pas de mouvement. Pour incliner avec elle, activez Incliner avec les boutons dans les réglages du jeu.

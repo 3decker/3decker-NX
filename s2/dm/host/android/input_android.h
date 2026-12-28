@@ -25,6 +25,7 @@ NXHOST_API void nxhost_input_deadzone(float dz);   // radial stick dead zone, 0.
 // and gyroscope (rad/s) in the controller's frame, as player n's six-axis sensor (dm_motion_set), a rest offset taken off the gyro (pad_motion.h). DM_MOTION_AXES maps the controller's
 // axes to the Switch's, DM_MOTION_LOG=1 logs the result. False when controller motion is off (DM_MOTION=0 or DM_PAD_MOTION=0): the launcher then stops reading the sensors.
 // A device without a player yet is dropped (true); the phone's own sensors (nxhost_motion_start) stay the fallback for player 1 while no controller motion arrives
+// 3DECKER-NX: both turned to the game's axes by the caller (PadFrame.java: x right, y toward the triggers, z up); a gyroscope of NaN: the controller has none
 NXHOST_API bool nxhost_input_motion(int device, const float acc_ms2[3], const float gyro_rads[3]);
 
 // ---- Touch ----
@@ -47,6 +48,7 @@ NXHOST_API int nxhost_touch_controls_set(const nxhost_touch_control *c, int n);
 NXHOST_API bool nxhost_motion_start(void);
 NXHOST_API void nxhost_motion_stop(void);
 NXHOST_API void nxhost_motion_sens(float factor);   // the in-game panel's Motion sensitivity, live (1 = the real turn)
+NXHOST_API void nxhost_motion_tilt(int mode);   // 3DECKER-NX: the in-game panel's Tilt with buttons, live: 0 off, 1 L2 and R2, 2 the right stick (DM_MOTION_TILT sets the start value)
 NXHOST_API void nxhost_motion_rotation(int rotation);   // Display.getRotation() (Surface.ROTATION_0..3), on every configuration change
 
 // ---- Rumble ----

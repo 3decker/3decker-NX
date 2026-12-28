@@ -52,9 +52,22 @@ static float deadzone(void) {
     if (g_dz < 0) { const char *e = getenv("DM_PAD_DEADZONE"); g_dz = e ? (float)atof(e) : 0.1f; }
     return g_dz;
 }
+// 3DECKER-NX: tilt with buttons (input_map.h NXIN_TILT_*): DM_MOTION_TILT at the start, the in-game panel after it (nxhost_motion_tilt)
+static int g_tilt_mode = -1;   // under g_mu
+static int tilt_mode(void) {
+    if (g_tilt_mode < 0) {
+        const char *e = getenv("DM_MOTION_TILT"); int m = e ? atoi(e) : 0; g_tilt_mode = m == NXIN_TILT_TRIGGERS || m == NXIN_TILT_STICK ? m : NXIN_TILT_OFF;
+        if (g_tilt_mode) LOGQ(input, "input: %s tilt the controller's six-axis sensor (DM_MOTION_TILT): the game does not get them", g_tilt_mode == NXIN_TILT_STICK ? "the right stick's moves" : "L2 and R2");
+    }
+    return g_tilt_mode;
+}
 static void publish_pad(int p) {   // under g_mu
     uint64_t b; int32_t lx, ly, rx, ry;
-    nxin_pad_out(&g_pad[p], deadzone(), &b, &lx, &ly, &rx, &ry);
+    nxin_pad rest, *from = &g_pad[p]; float tilt = 0; int tm = tilt_mode();   // 3DECKER-NX: tilt with buttons: the triggers or the right stick go to the sensor, not to the game
+    if (tm == NXIN_TILT_TRIGGERS) { tilt = nxin_tilt_triggers(from, &rest); from = &rest; }
+    nxin_pad_out(from, deadzone(), &b, &lx, &ly, &rx, &ry);
+    if (tm == NXIN_TILT_STICK) tilt = nxin_tilt_stick(&rx, &ry);
+    if (tm) dm_motion_tilt(p, tilt);
     dm_pad_set_player(p, b, lx, ly, rx, ry);
 }
 static void publish_touch_pad(void) {   // under g_mu
@@ -197,6 +210,7 @@ bool nxhost_input_key(int device, int keycode, bool down) {
         pad_slot_press(&g_slots, owner(device), now_ns());
         if (!(dm_pad_usable() >> p & 1)) { fill(owner(device)); p = pad_slot_of(&g_slots, owner(device)); }
     }
+    if (p >= 0 && tilt_mode() == NXIN_TILT_TRIGGERS && nxin_tilt_key(&g_pad[p], keycode, down)) publish_pad(p); else   // 3DECKER-NX
     if (p >= 0 && nxin_pad_key(&g_pad[p], keycode, down, g_labelled[p])) publish_pad(p);
     pthread_mutex_unlock(&g_mu);
     return true;
@@ -414,6 +428,20 @@ static pthread_mutex_t g_mo_mu = PTHREAD_MUTEX_INITIALIZER;   // start / stop
 static pthread_t g_mo_th; static _Atomic int g_mo_run; static ALooper *_Atomic g_mo_looper; static int g_mo_on;
 static _Atomic int g_rotation = 1;   // a phone held in landscape, its top to the left, until the launcher says
 void nxhost_motion_sens(float f) { dm_motion_sens(f); }
+void nxhost_motion_tilt(int mode) {   // 3DECKER-NX: tilt with buttons, live
+    pthread_mutex_lock(&g_mu);
+    mode = mode == NXIN_TILT_TRIGGERS || mode == NXIN_TILT_STICK ? mode : NXIN_TILT_OFF;
+    if (mode != tilt_mode()) {
+        g_tilt_mode = mode;
+        for (int p = 0; p < DM_PLAYERS; p++) {
+            nxin_pad_key(&g_pad[p], AK_BUTTON_L2, 0, g_labelled[p]); nxin_pad_key(&g_pad[p], AK_BUTTON_R2, 0, g_labelled[p]);   // held across the change: let go on both sides
+            g_pad[p].l2 = g_pad[p].r2 = 0; dm_motion_tilt(p, 0);
+            if (pad_slot_mask(&g_slots) >> p & 1) publish_pad(p);
+        }
+        LOGQ(input, "input: tilt with buttons: %s", mode == NXIN_TILT_STICK ? "the right stick" : mode ? "L2 and R2" : "off");
+    }
+    pthread_mutex_unlock(&g_mu);
+}
 void nxhost_motion_rotation(int r) { atomic_store(&g_rotation, r & 3); }
 static int env_off(const char *n) { const char *e = getenv(n); return e && !strcmp(e, "0"); }
 static int g_yaw_fill; static nxin_yaw_fill g_yf; static int64_t g_yf_ts;   // PEANUTS: DM_MOTION_YAW_FILL, read when the motion thread starts (nxin_motion_yaw_fill); the motion thread's own
@@ -425,8 +453,11 @@ bool nxhost_input_motion(int device, const float acc[3], const float gyro[3]) {
     pthread_mutex_lock(&g_mu);
     int p = pad_slot_of(&g_slots, owner(device));
     if (p >= 0 && !g_held) {
-        float a[3], w[3]; pad_motion_feed(&g_pm_cal[p], acc, gyro, now_ns(), a, w);
-        if (!g_pm_log[p]) { g_pm_log[p] = 1; LOGQ(input, "input: player %d: six-axis sensor from the controller's own gyroscope and accelerometer", p + 1); }
+        float a[3], w[3], r[3]; int none = gyro[0] != gyro[0];   // 3DECKER-NX: NaN: the controller has no gyroscope
+        static pad_motion_tilt acc_only[DM_PLAYERS];
+        if (none) { pad_motion_rate(&acc_only[p], acc, now_ns(), r); for (int i = 0; i < 3; i++) { a[i] = -acc[i] / 9.80665f; w[i] = r[i]; } }
+        else pad_motion_feed(&g_pm_cal[p], acc, gyro, now_ns(), a, w);
+        if (!g_pm_log[p]) { g_pm_log[p] = 1; LOGQ(input, "input: player %d: six-axis sensor from the controller's own %s", p + 1, none ? "accelerometer (it has no gyroscope)" : "gyroscope and accelerometer"); }
         dm_motion_set(p, a, w);   // GameController's path: DM_MOTION_AXES / DM_MOTION_ACC_SIGN apply, and the controller's motion outranks the phone's
     }
     pthread_mutex_unlock(&g_mu);

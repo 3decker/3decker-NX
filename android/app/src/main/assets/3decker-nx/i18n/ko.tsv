@@ -6619,3 +6619,13 @@ C up	C 위
 C down	C 아래
 C left	C 왼쪽
 C right	C 오른쪽
+Tilt with buttons	버튼으로 기울이기
+L2 and R2	L2와 R2
+The controller's own motion, or this device's	컨트롤러의 모션, 또는 이 기기의 모션
+L2 tilts left, R2 tilts right	L2는 왼쪽, R2는 오른쪽으로 기울입니다
+Push it left or right	왼쪽이나 오른쪽으로 미세요
+For games that ask you to tilt the console. While it is on, the game does not get those buttons.	본체를 기울여야 하는 게임용입니다. 켜져 있는 동안 게임은 그 버튼을 받지 않습니다.
+L2 and R2, or the right stick, tilt the console, for games that ask for it and controllers without motion. The game does not get the ones you choose.	L2와 R2 또는 오른쪽 스틱으로 본체를 기울입니다. 기울이기가 필요한 게임과 모션이 없는 컨트롤러용입니다. 선택한 조작은 게임에 전달되지 않습니다.
+From the controller, tilt only	컨트롤러에서, 기울이기만
+This controller gives no motion. Games use this device's. To tilt with the controller, turn on Tilt with buttons in the game's settings.	이 컨트롤러는 모션을 보내지 않습니다. 게임은 이 기기의 모션을 사용합니다. 컨트롤러로 기울이려면 게임 설정에서 버튼으로 기울이기를 켜세요.
+This controller gives no motion. To tilt with it, turn on Tilt with buttons in the game's settings.	이 컨트롤러는 모션을 보내지 않습니다. 이 컨트롤러로 기울이려면 게임 설정에서 버튼으로 기울이기를 켜세요.

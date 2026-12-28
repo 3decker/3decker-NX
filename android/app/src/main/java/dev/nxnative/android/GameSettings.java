@@ -324,6 +324,7 @@ public final class GameSettings {
         controls.add(new Ui.Setting(a, "🎮", "On-screen controller", v -> TouchPage.open(a, id, g.name)).value(TouchPage.gameLabel(a, id)).chevron(a));   // this game's own settings and layout
         controls.add(new Ui.Setting(a, "🎯", "Motion sensitivity", v -> motionSens(a, g, again)).value(Prefs.MOTION_NAMES[Prefs.motionSens(a, id)]).note("How far the phone's gyro turns the aim; from the next start").chevron(a));
         controls.add(new Ui.Setting(a, "🔃", "Invert motion", v -> motionInvert(a, g, again)).value(motionInvertLabel(a, id)).note("Turns gyro or accelerometer axes over, for the phone and controllers; from the next start").chevron(a));   // 3DECKER-NX
+        controls.add(TiltButtons.row(a, g, again));   // 3DECKER-NX
         // PEANUTS: the Xbox button labels row is removed (owner 2026-11-26; Prefs.dropXboxSwap)
 
         // ---- Advanced: for testers ----
