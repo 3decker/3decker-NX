@@ -30,40 +30,40 @@
 ## What's new
 
 <!-- news:begin -->
-**2.0.0** (2026-12-28): Switch 1 games are prepared faster and with more careful code. The ones you already prepared keep working and offer a quick update: on our phone, 20 of 21 took 12 to 82 seconds each.
+**2.0.1** (2026-12-28): A magnifier on each game's page finds any setting. The app is now in Korean and Thai, and you can choose how it uses the processor cores. It brings changes, being tested, for games with problems.
 <!-- news:end -->
 
 <!-- stars:begin -->
 ## What players say
 
-**★ 4.6 out of 5**, from 620 opinions sent from the app up to 2026-12-28. **327 of the 398 people** who answered would recommend it to a friend, 53 said maybe and 18 said no. The bad ones count too, and each installation counts once from version 1.8.6 on: [read them all](https://github.com/3decker/3decker-NX-reports/issues?q=label%3Aopinion).
+**★ 4.6 out of 5**, from 660 opinions sent from the app up to 2026-12-28. **350 of the 427 people** who answered would recommend it to a friend, 58 said maybe and 19 said no. The bad ones count too, and each installation counts once from version 1.8.6 on: [read them all](https://github.com/3decker/3decker-NX-reports/issues?q=label%3Aopinion).
 
-Version 1.9.5 alone: **4.7 out of 5**, from 30 opinions.
+Version 1.9.5 alone: **4.6 out of 5**, from 50 opinions.
 
 <details>
 <summary>By stars and by phone</summary>
 
 | Stars | Opinions |
 |---|---|
-| ★★★★★ | 490 |
-| ★★★★☆ | 79 |
+| ★★★★★ | 520 |
+| ★★★★☆ | 86 |
 | ★★★☆☆ | 25 |
 | ★★☆☆☆ | 10 |
-| ★☆☆☆☆ | 16 |
+| ★☆☆☆☆ | 19 |
 
 | Graphics chip | Average | Opinions |
 |---|---|---|
-| Fast Snapdragon (Adreno 740 and up) | 4.8 | 263 |
-| Other Snapdragon (Adreno) | 4.7 | 199 |
-| Mali and PowerVR | 4.4 | 133 |
-| Others (Samsung Xclipse) | 4.3 | 25 |
+| Fast Snapdragon (Adreno 740 and up) | 4.8 | 275 |
+| Other Snapdragon (Adreno) | 4.7 | 209 |
+| Mali and PowerVR | 4.4 | 149 |
+| Others (Samsung Xclipse) | 4.1 | 27 |
 
 | Main problem, from those who gave 1 to 3 stars | Opinions |
 |---|---|
-| It runs slowly | 3 |
+| It runs slowly | 4 |
+| A game does not open | 3 |
 | Picture or sound | 3 |
 | It closes by itself | 2 |
-| A game does not open | 1 |
 | Hard to use | 1 |
 | Something else | 1 |
 
@@ -95,14 +95,14 @@ Version 1.9.5 alone: **4.7 out of 5**, from 30 opinions.
 
 | | |
 |---|---|
-| 🎮 **Switch 1 and Switch 2 in one app** | <!-- games:switch1 -->950<!-- /games --> Switch 1 games (32-bit ones too, from 1.4.3), plus <!-- games:switch2 -->51<!-- /games --> Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). Not all of them are tested: the [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) and *Does my game work?* in the app say which ones are. |
+| 🎮 **Switch 1 and Switch 2 in one app** | <!-- games:switch1 -->955<!-- /games --> Switch 1 games (32-bit ones too, from 1.4.3), plus <!-- games:switch2 -->51<!-- /games --> Switch 2 games through the built-in [Asterwake](https://github.com/Link-248/asterwake) engine (Mario Kart World, Kirby and the Forgotten Land NS2, Donkey Kong Bananza and more). Not all of them are tested: the [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) and *Does my game work?* in the app say which ones are. |
 | 🕹️ **GameCube, Wii, Wii U and 3DS too** | From 1.3.4, [Dolphin](https://github.com/dolphin-emu/dolphin) (GameCube and Wii) and [Cemu's Android port](https://github.com/SSimco/Cemu) (Wii U), and from 1.3.7 [Azahar](https://github.com/azahar-emu/azahar) (Nintendo 3DS), run inside the app: one button on Home, your own game folders. From 1.7.2, **Mario Kart Arcade GP** and **GP 2** (USA) start and have a coin button. |
 | 👾 **Game Boy, Nintendo DS and Nintendo 64** | From 1.7.0, in Consoles › All consoles: Game Boy, Color and Advance (mGBA), Nintendo DS (melonDS DS, with its touch screen) and, as a first test version, Nintendo 64 (mupen64plus-next with paraLLEl-RDP: it needs Vulkan 1.1 and, on an Adreno GPU, an installed Turnip driver). On-screen buttons or a controller, a save state, and covers. From 1.7.2, their own picture settings: stretch or fill the screen, Sharp, LCD and CRT filters, the Nintendo 64's resolution and the Game Boy's colors. |
 | 🎮 **NES and Super Nintendo** | From 1.8.0, in Consoles › All consoles: NES (Nestopia) and Super Nintendo (Supafaust), with on-screen buttons or a controller, three save states, covers and picture settings. No file from the console is needed. Famicom Disk System games and the few Super Nintendo cartridges with a DSP-3, DSP-4, OBC1, S-RTC, SPC7110 or ST01x chip do not run yet. Tried on a Galaxy Z Fold 6 with free homebrew games. |
 | 💿 **Sega and PlayStation** | From 1.8.0, in Consoles › All consoles: Sega Genesis (Mega Drive), Master System, Game Gear and, as an experiment, Sega CD and 32X (BlastEm), and PlayStation (SwanStation) with its sticks, memory cards and games of several discs. On-screen buttons or a controller, three save states, covers and picture settings. Cartridges and PlayStation need no file from the console; Sega CD and 32X need your own console's BIOS. Genesis and PlayStation were tried on a Galaxy Z Fold 6 with free homebrew games; Sega CD and 32X have not been tested. |
 | 🎮 **PSP, as a test** | From 1.9.3, in Consoles › All consoles: PSP (PPSSPP), with on-screen buttons and a stick or a controller, save states, and a picture of 2x or 4x the resolution. We have only run two free homemade games on it. |
 | 🗂️ **Every game on one page** | From 1.3.8, Consoles › All consoles shows the games of every console in one grid, each with its cover, its console and its play time, with search, favorites and recent-first order. It can be the page the app opens on. |
-| 🇪🇸 **In Spanish, Portuguese and Indonesian** | From 1.3.8, Settings › App › App language: Automatic, English, Español, (from 1.5.3) Português (Brasil) or (from 1.9.3) Bahasa Indonesia. From 1.5.5 more than 900 more texts are translated, and from 1.5.6 Spanish says *Preparar* everywhere. |
+| 🇪🇸 **In Spanish, Portuguese, Indonesian, Korean and Thai** | From 1.3.8, Settings › App › App language: Automatic, English, Español, (from 1.5.3) Português (Brasil), (from 1.9.3) Bahasa Indonesia or (from 2.0.1) 한국어 and ไทย. From 1.5.5 more than 900 more texts are translated, and from 1.5.6 Spanish says *Preparar* everywhere. |
 | ⚡ **Each game tuned for your phone** | From 1.3.9, every game's page has a *Recommended for your GPU* card (driver and settings), and from 1.4.0 a *Performance* card: Battery / Balanced / Performance in one tap, how your last session ran, and a side-by-side test of two drivers. Heat and memory warnings come before the phone slows down. |
 | 📣 **Send a report in three taps** | From 1.4.0, say how a game ran (crashed, looks wrong, slow, works well) with stars; from 1.4.1 it can be sent with no GitHub account, and from 1.4.4 it can carry the game's log (cleaned: no file names, folders or keys). Every report lists what it sends before it goes, and a weekly summary in [3decker-NX-reports](https://github.com/3decker/3decker-NX-reports) feeds the recommended settings. From 1.5.8, GameCube, Wii, Wii U and 3DS games can be reported too, from their page in All consoles or from the emulator's pause menu, and a preparation that stopped can be reported with its log. |
 | ✅ **A compatibility list from real phones** | The [compatibility list](https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md) gathers every *It works well* report players send from the app (phone, chip, Android, driver, settings and frame rate), and the games the 3decker-NX team tested itself, with the version. |
@@ -152,15 +152,16 @@ Each APK updates itself only to its own kind. To switch kind, install the other 
 ### Our changes, version by version
 
 <!-- versions:begin -->
+- **2.0.1** (2026-12-28): A magnifier on each game's page finds any setting. The app is now in Korean and Thai, and you can choose how it uses the processor cores. It brings changes, being tested, for games with problems.
 - **2.0.0** (2026-12-28): Switch 1 games are prepared faster and with more careful code. The ones you already prepared keep working and offer a quick update: on our phone, 20 of 21 took 12 to 82 seconds each.
 - **1.9.5** (2026-12-28): Choose which consoles Home shows, covers for Switch 2 games, and fixes for games whose preparation stopped, such as Persona 3 Reload and Kunitsu-Gami (not run by us). The resolution scale now holds in FIFA 23.
 - **1.9.4** (2026-12-28): 117 more games you can prepare and try, among them Skyrim, Splatoon 2, Nintendo Switch Sports and Metal Slug, none of them run by us. On two-screen handhelds, a guide and a magnifier on the second screen.
 - **1.9.3** (2026-12-28): PSP games (as a test), the app in Indonesian, optional picture touch-ups, and 76 more games you can prepare and try, among them the first that use OpenGL. Also changes being tested for 3DS and two-screen handhelds.
-- **1.9.2** (2026-12-28): Each game's page shows the settings that work for others with a phone like yours, and you can use them with one tap. Also save states in three more games and better use of two-screen handhelds.
 
 <details>
-<summary><b>Older versions (55)</b></summary>
+<summary><b>Older versions (56)</b></summary>
 
+- **1.9.2** (2026-12-28): Each game's page shows the settings that work for others with a phone like yours, and you can use them with one tap. Also save states in three more games and better use of two-screen handhelds.
 - **1.9.1** (2026-12-27): 118 more games you can prepare and try, save states in the Legacy version too, and a Home that shows more games in the same window. Also fixes being tested for playing on a TV, Resident Evil Requiem and Hollow Knight: Silksong (Switch 2).
 - **1.9.0** (2026-12-27): Save any moment of a Switch 1 game and come back to it (experimental), and the app tells you when it improves a game you already prepared. Also fixes being tested for FIFA 23, FIFA 18, DREDGE, Splatoon 3 and Pikmin 3.
 - **1.8.6** (2026-12-27): A new Home with every console: the game you played last, a carousel, and the games of each one. Also fixes being tested for Mortal Kombat 1 (update 1.29.0), Civilization VI and Final Fantasy VIII.
@@ -224,7 +225,7 @@ The files are on the [releases page](https://github.com/3decker/3decker-NX/relea
 
 ### Our changes, game by game
 
-**Switch 1 and Switch 2 in one app.** 3decker-NX has profiles for **<!-- games:switch1 -->950<!-- /games --> Switch 1 games** (Peanuts Native's, plus the ones below) and **<!-- games:switch2 -->51<!-- /games --> Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
+**Switch 1 and Switch 2 in one app.** 3decker-NX has profiles for **<!-- games:switch1 -->955<!-- /games --> Switch 1 games** (Peanuts Native's, plus the ones below) and **<!-- games:switch2 -->51<!-- /games --> Switch 2 games**, through the [Asterwake](https://github.com/Link-248/asterwake) engine (GPL-3.0) built in as the app's Switch 2 side. Home's **Switch 2** button opens it, in 3decker-NX's look. Asterwake's Turnip GPU drivers are bundled.
 
 <details>
 <summary><b>The Switch 2 games, with their versions</b></summary>

@@ -1,5 +1,8 @@
 # What each version brought, in a sentence or two for players, written by hand. tools/release/public_pages.py puts it on the project's front page (README.md, en) and on the download page (es, en, pt).
 # version<TAB>language<TAB>text. A new version needs its three rows (es, en, pt) before release.ps1 lets it out; older ones only need en. Markdown bold (**) is allowed. Say "being tested" for what no phone has confirmed.
+2.0.1	es	Una lupa en la página de cada juego encuentra cualquier ajuste. La app ya está en coreano y tailandés, y puedes elegir cómo usa los núcleos del procesador. Lleva cambios en prueba para juegos con problemas.
+2.0.1	en	A magnifier on each game's page finds any setting. The app is now in Korean and Thai, and you can choose how it uses the processor cores. It brings changes, being tested, for games with problems.
+2.0.1	pt	Uma lupa na página de cada jogo encontra qualquer ajuste. O app agora está em coreano e tailandês, e você pode escolher como ele usa os núcleos do processador. Traz mudanças, em teste, para jogos com problemas.
 2.0.0	es	Los juegos de Switch 1 se preparan más rápido y con un código más cuidadoso. Los que ya tenías preparados siguen funcionando y ofrecen una actualización rápida: en nuestro teléfono, 20 de 21 tardaron entre 12 y 82 segundos cada uno.
 2.0.0	en	Switch 1 games are prepared faster and with more careful code. The ones you already prepared keep working and offer a quick update: on our phone, 20 of 21 took 12 to 82 seconds each.
 2.0.0	pt	Os jogos de Switch 1 são preparados mais rápido e com um código mais cuidadoso. Os que você já tinha preparado continuam funcionando e oferecem uma atualização rápida: no nosso celular, 20 de 21 levaram de 12 a 82 segundos cada um.

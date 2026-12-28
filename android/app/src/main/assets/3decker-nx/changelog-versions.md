@@ -1,5 +1,32 @@
 # Changelog de 3decker-NX
 
+## 2.0.1 (2026-12-28)
+
+**Resumen:** un buscador de ajustes en cada juego, la app en coreano y tailandés, y cambios para juegos con problemas, en prueba.
+
+### Encuentra cualquier ajuste
+- **Una lupa en la página de cada juego, de Switch 1 y de Switch 2:** escribe parte de una palabra y toca el resultado para ir a ese ajuste. Ajustes también tiene su barra de búsqueda.
+
+**Coreano y tailandés:** la app ya está en los dos idiomas (en tailandés, las pantallas de Switch 2 siguen en inglés). Agradecemos correcciones.
+
+**Núcleos del procesador: Automático, Ahorro o Rendimiento**, para toda la app o para cada juego. «Rendimiento» es el antiguo «Usar núcleos rápidos». En nuestro teléfono, Mario Kart World fue casi igual con los tres.
+
+### APK Mali (en prueba, no tenemos un teléfono Mali)
+- Si el driver cierra un juego por un efecto gráfico, ese efecto se deja fuera en el siguiente inicio. Puede faltar algo en la imagen.
+- Las texturas grandes se cargan con varios núcleos.
+
+**GamePad de Wii U en una segunda pantalla (en prueba):** las barras negras ya no cuentan como toques, la pantalla se puede conectar mientras juegas y las dos imágenes se pueden intercambiar.
+
+### Juegos con problemas (en prueba: no los tenemos, cuéntanos)
+- **Al preparar:** Wolfenstein II, Bulletstorm, FAST RMX (sus luces pueden verse mal), Art of Balance, Stellar Blade y Persona 3 Reload. Cyberpunk 2077 avisa enseguida si falta su actualización.
+- **Al arrancar o jugar:** Crysis 1, 2 y 3, Kunitsu-Gami, Dragon Ball Xenoverse 2 (también 1.27.00), Twelve Minutes, UnMetal, Cultist Simulator, The Last Remnant y Resident Evil Requiem.
+- **Imagen o sonido:** Civilization VII y Metro 2033. Outlast 2, Alien: Isolation y DOAX3 Scarlet hay que prepararlos otra vez.
+- **DLC** rechazados por «cortados» cuando estaban enteros.
+
+**Juegos nuevos en la lista (ninguno probado por nosotros):** SpeedRunners 1 y 2, Look Outside, Ravenswatch (sin conexión) y SUPER ROBOT WARS 30 (solo 1.2.3).
+
+**Probado en un Galaxy Z Fold 6:** Super Mario Odyssey, Super Mario Bros. Wonder, New Super Mario Bros. U Deluxe y Mario Kart 8 Deluxe, un minuto cada uno a unos 60 fps; Mario Kart World abre a 39 fps; Super Mario 64 DS y Mario Party 10 llegan a sus primeras pantallas. Legacy y Mali no se probaron.
+
 ## 2.0.0 (2026-12-28)
 
 **Resumen:** los juegos de Switch 1 se preparan más rápido y con un código más cuidadoso, que cada juego toma con una actualización rápida.
