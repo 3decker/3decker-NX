@@ -36,7 +36,6 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | `game` → `host` | the audio follower counts presented frames by real time, as for an elapsed-time step or an Unreal main: the sound keeps real time | runtime | gap | judgement | 2 | `audio_clock`: [DOOM Eternal](../../dm/games/0100B1A00D8CE000/README.md), [Star Wars: Knights of the Old Republic](../../dm/games/0100854015868000/README.md) | whether a game steps by frames or by measured time is in its code, not its frames: a host that measured the game's own clock (a timer it reads each update) could follow either kind |
 | `game` → `host` | the game's own argument caps Unreal's address region at 2 GB | memory | gap | judgement | 2 | `game_args`: [DRAGON QUEST VII Reimagined (Asian version)](../../dm/games/0100505021440000/README.md), [OCTOPATH TRAVELER 0 (Asian version)](../../dm/games/01001300232F4000/README.md) | as the profiles from nx2android (MIT) have it; the rewriter's engine-wide gate (dm/tools/ue_region.py) made it unneeded in our other Unreal games, and the two that keep it have not been run here yet |
 | `build` → `game` | 60 fps intervals and dynamic-resolution constants | frame rate | gap | checked: both releases' mains, where the host's rows for them were found | 2 | [NieR:Automata The End of YoRHa Edition (010056B015FE8000)](../../dm/games/010056B015FE8000/README.md); [NieR:Automata The End of YoRHa Edition (0100B8E016F76000)](../../dm/games/0100B8E016F76000/README.md) | the game's own constants; the Asian release's function is the global one's 0x13c0 further on, so one function-matched rule could serve both releases |
-| `game` → `engine` | acquire ordering for the engine's lock | race | gap | judgement | 2 | [FIFA 18](../../dm/games/0100F7B002340000/README.md); [FIFA 23 Legacy Edition](../../dm/games/01001C8016B4E000/README.md) | the lock is found by its shape in any main; named by game so that only the packs of games seen to crash by it are written again |
 | `build` → `game` | dress-up slots: an empty slot skips the call that reads its handle | race | gap | judgement | 2 | [Pokémon Shield](../../dm/games/01008DB008C2C000/README.md); [Pokémon Sword](../../dm/games/0100ABF008968000/README.md) | the game's own dress-up function: its four call sites can be found by the function's fingerprint in another build |
 | `build` → `game` | Hagi audio timer recovery | runtime | gap | checked: Pikmin 1 1.1.0 on AYN Thor, Turnip 27.0.0-R2 | 2 | [Pikmin 1](../../dm/games/0100AA80194B0000/README.md); [Pikmin 2](../../dm/games/0100D680194B2000/README.md) | Android timer jitter can mute queued sound for a quarter second |
 | `game` → `engine` | HAL Basil BaseSystem initialization precedes Info setup | race | gap | judgement | 2 | [Kirby and the Forgotten Land](../../dm/games/01004D300C5AE000/README.md); [Kirby's Return to Dream Land Deluxe](../../dm/games/01006B601380E000/README.md) | Scn.Step.Modules queues BaseSystem and Info together, and each reads something the other makes |
@@ -152,8 +151,6 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [DRAGON BALL: Sparking! ZERO](#dragon-ball-sparking-zero) | 11 | 0 | 0 | 0 | 0 | `build` → unreviewed |
 | [Dragon's Dogma: Dark Arisen](#dragons-dogma-dark-arisen) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [EA SPORTS FC 27](#ea-sports-fc-27) | 0 | 0 | 0 | 0 | 3 | `build` → `engine` |
-| [FIFA 18](#fifa-18) | 0 | 0 | 0 | 0 | 0 | `game` → `engine` |
-| [FIFA 23 Legacy Edition](#fifa-23-legacy-edition) | 0 | 0 | 0 | 0 | 0 | `game` → `engine` |
 | [FINAL FANTASY CRYSTAL CHRONICLES Remastered Edition](#final-fantasy-crystal-chronicles-remastered-edition) | 0 | 0 | 0 | 0 | 0 | `game` |
 | [FINAL FANTASY TACTICS - The Ivalice Chronicles](#final-fantasy-tactics---the-ivalice-chronicles) | 6 | 0 | 0 | 0 | 0 | `build` → `game` |
 | [Fire Emblem Engage](#fire-emblem-engage) | 1 | 0 | 0 | 0 | 0 | `build` → `engine` |
@@ -509,20 +506,6 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
   - profile [game.tsv:52](../../dm/games/0100C49025D3E000/game.tsv#L52): engine frame limit set to fps_target (profile fps_lock row): FIFA frame regulator
 - **1.8f.2caf `main`** `731ae9fe…`
   - profile [game.tsv:54](../../dm/games/0100C49025D3E000/game.tsv#L54): engine frame limit set to fps_target (profile fps_lock row): FIFA frame regulator
-
-### FIFA 18
-
-[FIFA 18](../../dm/games/0100F7B002340000/README.md), `0100F7B002340000`, [patches.py](../../dm/games/0100F7B002340000/patches.py).
-
-- **`game` → `engine`**, race, gap, judgement: acquire ordering for the engine's lock. The lock is found by its shape in any main; named by game so that only the packs of games seen to crash by it are written again
-
-
-### FIFA 23 Legacy Edition
-
-[FIFA 23 Legacy Edition](../../dm/games/01001C8016B4E000/README.md), `01001C8016B4E000`, [patches.py](../../dm/games/01001C8016B4E000/patches.py).
-
-- **`game` → `engine`**, race, gap, judgement: acquire ordering for the engine's lock. The lock is found by its shape in any main; named by game so that only the packs of games seen to crash by it are written again
-
 
 ### FINAL FANTASY CRYSTAL CHRONICLES Remastered Edition
 
@@ -2595,7 +2578,7 @@ Each profile row that sets a host switch for its game, and each patch of a profi
 | [Super Mario Galaxy 2](../../dm/games/0100FD8022DAA000/README.md) | `DM_SPIN_EARLY` | choice | DM_SPIN_EARLY=1 for this game: the yield back-off starts after 0.5 ms of repeated yields instead of 2 ms (hle_thread.c spin_env, as DM_SPIN=backoff=250:500) | 3DECKER-NX, recommend any: Galaxy Z Fold6 (Adreno 750) A/B 2026-12-21: 60 % fewer yields, CPU 136 → 128 %, 60 fps unchanged | — |
 | [Xenoblade Chronicles: Definitive Edition](../../dm/games/0100FF500E34A000/README.md) | `DM_VK_TU_FLUSHALL` | repair | TU_DEBUG=flushall for Turnip: its caches flushed after every draw (GameActivity.settingsEnv; vka_dev.c logs it) | recommended on the Adreno 840 with Turnip Gen8 V39-patched (driverVersion 0x06863063) only: there the GPU stops in a late part of a normal field frame and the device is lost after 2 to 36 min, at 30 and at 60 fps (a player's phone and a Galaxy Z Fold 8); with the option the Fold played the same save for 44 min without it. The cause in the driver is not found | the recommend row goes once a run of 45 min in the Colony 9 field on that GPU and driver build (or the driver build that replaces it) has no GPU hang with the option off |
 
-### Profile code: 47 enhance, 16 repair
+### Profile code: 47 enhance, 14 repair
 
 | Game | Patch | Class | Why | Retired by |
 |---|---|---|---|---|
@@ -2603,7 +2586,6 @@ Each profile row that sets a host switch for its game, and each patch of a profi
 | [SONIC FORCES (01001270012B6000)](../../dm/games/01001270012B6000/README.md) | SONIC FORCES 60 fps render cadence | enhance | 60 fps, as the other release (from nxnative; untested here) | — |
 | [Mario Kart 8 Deluxe](../../dm/games/0100152000022000/README.md) | extra cups: cup table, track maps, names, pictures, pass check, cup select page 2, track records | enhance | a mod's content (extra cups and tracks), not a repair, although its purpose says runtime; it is to move to a mod library (P5) | — |
 | [JUMP FORCE - Deluxe Edition](../../dm/games/0100183010F12000/README.md) | online client made although its components report an error | repair | the host refuses the game's certificate imports without a network and the game then uses a client it never made (profile from peanuts-native #890; untested here) | certificate imports that answer as a console's without a network (hle_offline.c) |
-| [FIFA 23 Legacy Edition](../../dm/games/01001C8016B4E000/README.md) | acquire ordering for the engine's lock | repair | the game's lock has no acquire ordering, so two threads can be given the same memory block | the rule runs for every main with this lock, once a phone has shown it right |
 | [Dark Auction](../../dm/games/010029A0250DE000/README.md) | URP decal passes and DepthNormals prepass only with a live decal | enhance | saves GPU and CPU work in rooms without a decal; the game runs without it | — |
 | [Dark Auction](../../dm/games/010029A0250DE000/README.md) | uLipSync low-pass filter four samples at a time | enhance | saves CPU work in the lip sync filter; the game runs without it | — |
 | [Need For Speed™ Hot Pursuit Remastered](../../dm/games/010029B0118E8000/README.md) | frame limiter spin: its branch back cut | enhance | the engine's 30 fps spin cut so the host's pacing and its 60 fps frame time hold | — |
@@ -2660,7 +2642,6 @@ Each profile row that sets a host switch for its game, and each patch of a profi
 | [Paper Mario: The Thousand-Year Door](../../dm/games/0100ECD018EBE000/README.md) | frame step floor 2 → 1 vsync, and its frame step | enhance | 60 fps: the console runs it at 30 | — |
 | [Mortal Kombat 11](../../dm/games/0100F2200C984000/README.md) | 1280x1080 preview textures take the uncompressed path | repair | 1280x1080 textures drew corrupted through the game's compressed path in nx2android's replay (profile from there; not checked in this replay) | the picture checked on a phone without the cut: when the compressed path draws right here, the cut goes |
 | [The Legend of Zelda: Tears of the Kingdom](../../dm/games/0100F2C0115B6000/README.md) | 60 fps frame step and render scale | enhance | 60 fps and a render scale choice | — |
-| [FIFA 18](../../dm/games/0100F7B002340000/README.md) | acquire ordering for the engine's lock | repair | the game's lock has no acquire ordering, so two threads can be given the same memory block | the rule runs for every main with this lock, once a phone has shown it right |
 | [Xenoblade Chronicles: Definitive Edition](../../dm/games/0100FF500E34A000/README.md) | party follow above 30 fps: arrive speed-cut cap | enhance | party members follow at 60 fps as they do at 30: the console runs it at 30 | — |
 
 ### Profile code, the game's own defects: 32 compat

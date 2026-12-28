@@ -3,7 +3,7 @@
 // (`ldr x17, #8; br x17` and the address, after a nop for alignment); the displaced words go to a trampoline, which runs them when the callback calls the original. A
 // code patch writes its own instructions. Here main runs rewritten (dm/tools/patch_nso.py), and main.changed.tsv lists every text word whose instruction no longer runs as
 // the file has it, with the file's own bytes of those words in main.orig.bin. A write meets such a word in three ways:
-//   - the word was changed in place (an x18 site's branch to its stub, a cut, a lock acquire made ldaxr, the first word of a moved sequence): a one-word hook works, as its
+//   - the word was changed in place (an x18 site's branch to its stub, a cut, the first word of a moved sequence): a one-word hook works, as its
 //     trampoline runs that word and the stub returns to the word after it; a patch replaces the rewritten word, as it replaces the file's;
 //   - the word still holds the file's instruction but runs from a copy (the middle of a sequence the rewriter moved, a spin wait after its first pass): what is written
 //     there does not run, or only once; logged in red;
@@ -24,7 +24,9 @@ static void tables_load(void) {
     if (!f) { LOG("[RED] hooks: no %s: what a hook module writes into main is not checked", p); return; }
     int cap = 0; uint32_t pos = 0; unsigned long off, len;
     while (fgets(line, sizeof line, f)) {
-        if (sscanf(line, "# BUILD_ID %39s", bid) == 1 || sscanf(line, "%lx %lx", &off, &len) != 2 || !len || len > (1u << 24)) continue;
+        char kind = 0;
+        if (sscanf(line, "# BUILD_ID %39s", bid) == 1 || sscanf(line, "%lx %lx %c", &off, &len, &kind) < 2 || !len || len > (1u << 24)) continue;
+        if (kind == 'o') { pos += (uint32_t)len; continue; }   // an exclusive load or store that only gained its ordering: a hook there works as over the file's own word
         if (g_nrun == cap) { cap = cap ? 2 * cap : 1024; run_t *r = realloc(g_run, (size_t)cap * sizeof *r); if (!r) { fclose(f); g_nrun = 0; return; } g_run = r; }
         g_run[g_nrun++] = (run_t){(uint32_t)off, (uint32_t)len, pos}; pos += (uint32_t)len;
     }

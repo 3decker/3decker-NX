@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Los juegos de Switch 1 coordinan mejor sus hilos en los procesadores de teléfono: dos hilos ya no deberían tomar el mismo trabajo o la misma memoria a la vez, algo que puede causar cierres al azar. Cada juego preparado pide una actualización rápida.
+pt	Os jogos de Switch 1 coordenam melhor suas threads nos processadores de celular: duas threads já não deveriam pegar a mesma tarefa ou a mesma memória ao mesmo tempo, algo que pode causar fechamentos aleatórios. Cada jogo preparado pede uma atualização rápida.
+en	Switch 1 games keep their threads in better order on phone processors: two threads should no longer take the same job or the same memory at once, which can cause random crashes. Each prepared game asks for a quick update.
+source	seedds/nxnative e3ad8255b (MIT); test_exclusive_order.py

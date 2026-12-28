@@ -8,7 +8,7 @@ import unittest
 
 tree = ast.parse((Path(__file__).resolve().parents[1] / 'patch_nso.py').read_text(encoding='utf-8'))   # the program loads and rewrites an image: compile only the search
 ns: dict[str, Any] = {'struct': struct, 're': re}   # PEANUTS(upstream-candidate): re and LDXR_B for the byte search
-exec(compile(ast.Module([n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ('acquire_lock_sites', 'acquire_exclusives')
+exec(compile(ast.Module([n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'acquire_lock_sites'
                          or isinstance(n, ast.Assign) and any(getattr(t, 'id', None) == 'LDXR_B' for t in n.targets)], []), 'patch_nso.py', 'exec'), ns)
 find = ns['acquire_lock_sites']
 
@@ -43,23 +43,6 @@ class AcquireLock(unittest.TestCase):
         code = img(ldxr(9, 23), cbnz(9, 1), stxr(9, 8, 23), cbnz(9, 3), 0xD503201F)
         self.assertEqual(find(code, [(0, 12)]), [])
         self.assertEqual(find(code, [(0, 16)]), [0])
-
-
-class AcquireExclusives(unittest.TestCase):   # 3DECKER-NX: the named rule (FIFA 23, FIFA 18)
-    def test_futex_shapes(self):   # FIFA 23 1.0.3 main+0xf838 (free: take it), +0xf86c (count + 1), +0xf8c8 (spin): none is acquire_lock_sites' shape
-        take = img(0xC85F7E89, 0xB50000C9, 0x52800029, 0xC80A7E89, 0x35FFFF8A)
-        count = img(0xC85F7E88, 0x91000508, 0xC8097E88, 0x35FFFFA9)
-        spin = img(0xC80A7E89, 0x3400012A, 0xC85F7E8A, 0xB4FFFFAA)
-        code = take + count + spin
-        self.assertEqual(find(code, [(0, len(code))]), [])
-        self.assertEqual(ns['acquire_exclusives'](code, [(0, len(code))]), [0, 12, 20, 28, 36, 44])
-
-    def test_left_alone(self):
-        nop = 0xD503201F
-        for name, w in (('both ordered', (ldxr(9, 23) | 0x8000, stxr(9, 8, 23) | 0x8000)), ('other base', (ldxr(9, 23), stxr(9, 8, 22))), ('other size', (ldxr(9, 23, 1), stxr(9, 8, 23))),
-                        ('no store near', (ldxr(9, 23),) + (nop,) * 12 + (stxr(9, 8, 23),))):
-            code = img(*w)
-            self.assertEqual(ns['acquire_exclusives'](code, [(0, len(code))]), [], name)
 
 
 if __name__ == '__main__':

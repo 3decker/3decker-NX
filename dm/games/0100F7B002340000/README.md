@@ -75,9 +75,10 @@ an address but text (`NAME0`, `FILE_PAT`): the block had already been handed out
 
 - **Cause (from the code and the three register dumps):** the allocator's lock is `EAThread::Futex`, inlined. It takes its
   word with `ldxr; cbnz <out>; mov; stxr` (or `ldxr; add; stxr`) and no barrier after it, so the reads of the free
-  list may be done before the lock is held, and two threads take the same block. The rewriter already repairs the
-  shorter form of this lock everywhere (`acquire_lock_sites`), but not this one.
-- **Fix:** `patches.py` names the rule `acquire_exclusives`: every plain exclusive load and store of `main`
-  becomes a load-acquire and a store-release. It only adds ordering; seedds/nxnative does it to every game (e3ad8255b). The game asks for a quick update; its shaders are kept.
+  list may be done before the lock is held, and two threads take the same block. The rewriter repaired only the
+  shorter form of this lock (`acquire_lock_sites`).
+- **Fix:** every exclusive load and store without ordering, in every module of every game, becomes a load-acquire
+  or a store-release (`exclusive_order_sites`, [threads.md](../../../peanuts-docs/reference/threads.md)). In 1.9.0 to
+  1.9.2 a rule this game's `patches.py` named did it for its `main` alone.
 - **Open:** not seen here (the crash never came on the Galaxy Z Fold6), so the players' next reports decide.
   #1899 and #1960 (a jump to a wild address on the main thread) may be the same damage or something else.

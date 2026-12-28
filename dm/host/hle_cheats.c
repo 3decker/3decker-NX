@@ -527,7 +527,8 @@ static void changed_load(void) {
     char line[256], bid[40] = ""; int cap = 0; unsigned long off, len;
     while (fgets(line, sizeof line, f)) {   // NOLINT(clang-analyzer-unix.BlockInCriticalSection): a file load under the cheats lock; the per-frame pass only trylocks it, so a load never stalls a frame
         if (sscanf(line, "# BUILD_ID %39s", bid) == 1) continue;
-        if (sscanf(line, "%lx %lx", &off, &len) != 2) continue;
+        char kind = 0;
+        if (sscanf(line, "%lx %lx %c", &off, &len, &kind) < 2 || kind == 'o') continue;   // o: an exclusive load or store that only gained its ordering; a cheat may write over it
         if (g_nchanged == cap) {
             cap = cap ? cap * 2 : 1024;
             uint32_t (*grown)[2] = realloc(g_changed, (size_t)cap * sizeof *g_changed);
@@ -554,7 +555,7 @@ static int changed_hit(uint64_t off, uint64_t len) {
 // are the host's and refused. A write into the text (to its last page, which the loader sealed read + execute) must
 // also pass two checks, else the cheat turns off with the reason:
 //   - no word of it is one the rewriter changed or moved (changed_load): the cheat's instruction there would undo a site
-//     (an SVC, a TLS register read, a lock acquire made ldaxr), most often through an on / off pair's restore of the
+//     (an SVC, a TLS register read), most often through an on / off pair's restore of the
 //     Switch's original word, or would never run (its copy in the patch area runs instead)
 //   - it goes through the writable alias of main (alias_setup), the same physical pages: the game's own mapping stays
 //     executable and untouched. Without the alias there is no text write: toggling the game's pages writable races

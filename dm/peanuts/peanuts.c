@@ -398,7 +398,7 @@ static void rt_ranges_refresh(void) {
 // with such a run (Fire Emblem: Three Houses: 2 of the 42 its monastery map needs, so the page waited for ever). main.orig.bin has the file's bytes of those runs, in the
 // table's order: a read by the runtime gets them in place of the rewritten ones, and a direct pointer into that part of main is refused (the caller then reads).
 // A pack made before the rewriter wrote main.orig.bin has none: the runtime reads the rewritten code, as before, until the game is built again
-typedef struct { uint64_t a; uint32_t len, pos; } orig_run;
+typedef struct { uint64_t a; uint32_t len, pos; int ordered; } orig_run;   // ordered: exclusive loads and stores that only gained their ordering (the table's o runs)
 static orig_run *g_or; static int g_nor; static uint8_t *g_orig; static uint64_t g_or_lo, g_or_hi;
 static void rt_orig_load(uint64_t main_base) {
     const char *d = dm_main_dir(); if (!d || g_nor) return;
@@ -410,7 +410,7 @@ static void rt_orig_load(uint64_t main_base) {
         char *e; uint64_t off = strtoull(line, &e, 16); if (e == line) continue;
         uint64_t len = strtoull(e, NULL, 16); if (!len || len > (1u << 24)) continue;
         if (n == cap) { cap = cap ? cap * 2 : 1024; orig_run *nr = realloc(r, (size_t)cap * sizeof *r); if (!nr) { free(r); fclose(f); return; } r = nr; }
-        r[n++] = (orig_run){main_base + off, (uint32_t)len, pos}; pos += (uint32_t)len;
+        r[n++] = (orig_run){main_base + off, (uint32_t)len, pos, strstr(e, "\to") != NULL}; pos += (uint32_t)len;
     }
     fclose(f);
     snprintf(p, sizeof p, "%s/main.orig.bin", d);
@@ -437,13 +437,14 @@ static void rt_orig_apply(uint64_t addr, uint8_t *buf, size_t len) {
         memcpy(buf + (a - addr), g_orig + g_or[i].pos + (a - g_or[i].a), (size_t)(b - a));
     }
 }
-// For a package's load plan (rt/peanuts_helper.cpp): 1 when [addr, addr + len) holds a run of main the rewriter changed or moved, or when its list is not there
+// For a package's load plan (rt/peanuts_helper.cpp): 1 when [addr, addr + len) holds a run of main the rewriter changed or moved, or when its list is not there. A word that only gained its ordering does what the
+// file's does: a patch may replace it
 static int rt_code_rewritten(void *u, uint64_t addr, size_t len) {
     (void)u;
     if (!g_nor) return 1;
     if (addr >= g_or_hi || addr + len <= g_or_lo) return 0;
-    int lo = orig_first_after(addr);
-    return lo < g_nor && g_or[lo].a < addr + len;
+    for (int i = orig_first_after(addr); i < g_nor && g_or[i].a < addr + len; i++) if (!g_or[i].ordered) return 1;
+    return 0;
 }
 // The game's heap for a module's get_heap_begin (Pokemon Sword's companion reads everything from the heap's start)
 static void rt_heap_range(void *u, uint64_t *base, uint64_t *open_len) { (void)u; size_t n = 0; dm_guest_heap_range(base, &n); *open_len = n; }

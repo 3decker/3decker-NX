@@ -6,7 +6,8 @@
 #   mrs tpidrro_el0     → read thread slot KTLR (Horizon ThreadLocalRegion pointer)
 #   svc #n, mrs cntpct_el0 → host gate (gate address taken from thread slot KGATE; once in C, gates.tsv is looked up by return point)
 #   sub sp, sp, xN      → xN rounded up to 16 first (Apple's kernel faults on a misaligned sp, Horizon does not; site_sp_align)
-#   ldxr rt,[rn]; cbnz rt,<it>; stxr ws,rk,[rn]; cbnz ws,<it> with no dmb after it (a test-and-set lock acquire with no acquire ordering) → ldaxr (acquire_lock_sites; the games ran on the Switch's Cortex-A57 without the ordering, Apple cores need it)
+#   every exclusive load and store without ordering (ldxr, stxr, ldxp, stxp, any size) → ldaxr / stlxr / ldaxp / stlxp (exclusive_order_sites; the games ran on the Switch's Cortex-A57 without the ordering, Apple's cores and other Armv8 cores need it).
+#     A profile's rule plain_exclusives: only a test-and-set lock acquire with no dmb after it (acquire_lock_sites)
 #   Unity 2018's ThreadedStreamBuffer, in every module with the Unity 2018 version string and UnityGfxDeviceWorker: the plain ldr of one side's partner word after its stlr → ldar
 #     (unity_tsb_sites, unity_tsb_on; any other module is left as it is; a profile's `rule unity_tsb` row only makes a module where nothing has the shape a [RED] line, or with a count one where fewer change)
 #   a task ring of Batman: Arkham Knight's Unreal Engine 3 shape (items at [q], tail +0x18, head +0x1c, 16-bit indices), in a module where both its push and its pop are proven: dmb ishst / dmb ishld
@@ -149,7 +150,7 @@ else:
 #     those modules from there with DM_PATCH_VARIANT=<variant> (loader.c), the launcher's Game settings › Aspect ratio
 #   RULES = {rule name: reason}: the rewriter's rules the profile names, for every build of the game (patches.tsv `rule` rows; unity_tsb, Unity 2018's ThreadedStreamBuffer, runs on every Unity 2018 module anyway: the row asks for its [RED] check;
 #     spin_short_lock, the spin waits' short lock form, runs only where it is named, in patches.py, which is the app's own: a kit's patches.tsv can reach an app without the rule)
-#     acquire_exclusives, every plain exclusive load and store of main made a load-acquire and a store-release, likewise
+#     plain_exclusives, a game's way out of the ordering every exclusive load and store gets (exclusive_order_sites), likewise
 #   RULE_COUNTS = {rule name: count}: of a `rule <name> <count> <reason>` row, the loads the rule must change in the module it reaches; fewer give a [RED] line naming the shortfall (unity_tsb_red)
 #   BINDING = [{what, now, goal, purpose, why[, blocked or kept][, checked]}]: not read here; each patch's binding now and the loosest it could have (dm/tools/docs_patches.py "Binding", docs/agents/game-patches.md)
 PATCH_FILES = [os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sdk_patches.py')]
@@ -1044,27 +1045,28 @@ def acquire_lock_sites(img, ranges):
             if cbnz(c1, rt, 1) and cbnz(c2, rs, 3) and st & 0xBFE0FC00 == 0x88007C00 and st >> 5 & 31 == rn and rk != 31 and rs not in (rn, rk) and not fenced:
                 out.append(o)
     return out
-for o in acquire_lock_sites(IMG, CODE_RANGES):
-    struct.pack_into('<I', IMG, o, struct.unpack_from('<I', IMG, o)[0] | 0x8000)   # ldxr → ldaxr
-    stat('acquire_lock')
-def acquire_exclusives(img, ranges):
-    """3DECKER-NX: offsets of every plain exclusive load and store (ldxr / stxr, w or x) with one of the other kind, its size, to the same address among the 12 words around it. As ldaxr and
-    stlxr they do the same and only add ordering. For a module whose lock takes its word in several shapes, a count of the owner's entries among them (EA's EAThread::Futex, inlined all
-    over FIFA's main: ldxr; cbnz <out>; mov; stxr, ldxr; add; stxr, and a spin whose stxr comes first, none followed by a barrier), so no single shape stands for the acquire.
-    seedds/nxnative (e3ad8255b) does this to every module of every game, with the measurements; here only where a profile names it, so the other games' prepared code stays"""
+def exclusive_order_sites(img, ranges):
+    """Offsets of the exclusive loads and stores without ordering: ldxr / ldxrb / ldxrh / ldxp and stxr / stxrb / stxrh / stxp, any size (each with its fixed fields exact; not CAS or CASP).
+    Setting bit 15 makes each the same instruction with ordering: ldaxr* / ldaxp (acquire) and stlxr* / stlxp (release). Armv8 lets the accesses after an exclusive load without acquire
+    be satisfied before it, and those before an exclusive store without release be seen after it; the Switch's Cortex-A57 seldom shows either. Locks of several shapes need it (Breath of the
+    Wild 1.6.0's job queue pop, EA's EAThread::Futex in FIFA 23 and FIFA 18), so every one is upgraded with no shape list: ordering only removes outcomes, and Nintendo's own SDK atomics
+    already use the ordered forms. From seedds/nxnative (MIT, e3ad8255b), whose measurements are in docs/reference/threads.md. A game's way out: the rule plain_exclusives"""
     out = []
     for s, e in ranges:
-        w = struct.unpack_from(f'<{(e - s) // 4}I', img, s)
-        for i, x in enumerate(w):
-            if x & 0xBFFFFC00 == 0x885F7C00: m, v = 0xBFE07C00, 0x88007C00   # ldxr: a stxr or stlxr
-            elif x & 0xBFE0FC00 == 0x88007C00: m, v = 0xBFFF7C00, 0x885F7C00   # stxr: an ldxr or ldaxr
-            else: continue
-            if any(y & m == v and (y ^ x) & 0x400003E0 == 0 for y in w[max(i - 12, 0):i + 13]): out.append(s + 4 * i)
+        for m in re.finditer(rb'[\x08\x48\x88\xC8]', img[s:e]):   # the top byte of every form: size << 6 | 0x08
+            o = s + m.start() - 3
+            if o & 3 or o < s: continue
+            w = struct.unpack_from('<I', img, o)[0]
+            if (w & 0x3FFFFC00 == 0x085F7C00 or w & 0xBFFF8000 == 0x887F0000           # ldxr* (Rs and Rt2 all ones), ldxp (Rs all ones)
+                    or w & 0x3FE0FC00 == 0x08007C00 or w & 0xBFE08000 == 0x88200000):   # stxr* (Rt2 all ones), stxp
+                out.append(o)
     return out
-if NAME == 'main' and 'acquire_exclusives' in PATCHES['RULES']:   # only where the profile's patches.py names it: no other game's bytes change
-    for o in acquire_exclusives(IMG, CODE_RANGES):
-        struct.pack_into('<I', IMG, o, struct.unpack_from('<I', IMG, o)[0] | 0x8000)   # ldxr → ldaxr, stxr → stlxr
-        stat('acquire_exclusives')
+# plain_exclusives (a profile's patches.py RULES): only the test-and-set lock acquires get their ordering, as in every version before 2.0.0
+PLAIN_EXCLUSIVES = 'plain_exclusives' in PATCHES['RULES']
+ORDERED = set((acquire_lock_sites if PLAIN_EXCLUSIVES else exclusive_order_sites)(IMG, CODE_RANGES))   # listed apart in changed.tsv (changed_runs)
+for o in ORDERED:
+    struct.pack_into('<I', IMG, o, struct.unpack_from('<I', IMG, o)[0] | 0x8000)   # ldxr → ldaxr, stxr → stlxr, ldxp → ldaxp, stxp → stlxp
+if ORDERED: stats['acquire_lock' if PLAIN_EXCLUSIVES else 'exclusive_ordered'] = len(ORDERED)
 # Unity 2018's ThreadedStreamBuffer, the ring buffer every Unity worker thread is fed through (UnityGfxDeviceWorker, BatchDeleteObjects, ...), wakes a sleeping side with a
 # Dekker handshake on two words: one side stores its word with a store-release (stlr) and then loads the other side's with a plain ldr. AArch64 lets that plain load complete
 # before the store is visible, so both sides can read the old value and neither wakes the other (Pokémon Mystery Dungeon DX on the AYN Thor, FINAL FANTASY CRYSTAL CHRONICLES
@@ -3326,24 +3328,30 @@ def changed_runs():
     for o in range(0, TEXT_END, 0x1000):   # whole blocks first: almost all of the text is unchanged
         if IMG[o:o + 0x1000] != ORIG_TEXT[o:o + 0x1000]:
             words.update(w for w in range(o, min(o + 0x1000, TEXT_END), 4) if IMG[w:w + 4] != ORIG_TEXT[w:w + 4])
-    for wseg in windows: words.update(range(wseg[0].address, wseg[-1].address + 4, 4))
+    moved = set()
+    for wseg in windows: moved.update(range(wseg[0].address, wseg[-1].address + 4, 4))
     for g in spin_regions:
         for a in g['R']:
             n = g['nodes'][a]; pre = n.get('pre', 0)
-            words.update(a + 4 * (i - pre) for i in range(len(n['ins'])))
+            moved.update(a + 4 * (i - pre) for i in range(len(n['ins'])))
+    words |= moved
+    # A word that only gained its ordering (ORDERED) is a run of its own kind, 'o': the file's bytes are kept for it as for the others (orig.bin), but a cheat or a hook may write
+    # over it, since it does what the file's word does and no site depends on it
+    only = {w for w in ORDERED & words if struct.unpack_from('<I', IMG, w)[0] == struct.unpack_from('<I', ORIG_TEXT, w)[0] | 0x8000 and w not in moved}
     runs = []
     for w in sorted(words):
-        if runs and runs[-1][0] + runs[-1][1] == w: runs[-1][1] += 4
-        else: runs.append([w, 4])
+        k = 'o' if w in only else ''
+        if runs and runs[-1][0] + runs[-1][1] == w and runs[-1][2] == k: runs[-1][1] += 4
+        else: runs.append([w, 4, k])
     return runs
 with open(P('changed.tsv'), 'w', encoding='utf-8', newline='\n') as f:
     f.write(f'# BUILD_ID\t{BUILD_ID}\n')
-    for off, n in changed_runs(): f.write(f'{off:#x}\t{n:#x}\n')   # Columns: offset, length in bytes
+    for off, n, k in changed_runs(): f.write(f'{off:#x}\t{n:#x}\n' if not k else f'{off:#x}\t{n:#x}\t{k}\n')   # Columns: offset, length in bytes, and o for a run whose words only gained their ordering
 # PEANUTS: <name>.orig.bin: the file's own bytes of those runs, one after the other in the table's order. A companion package's module reads the game's code to check
 # that it is the build it knows (a hash of a function's bytes) and to take addresses from its instructions; the Peanuts companion host gives it these bytes in place of the
 # rewritten ones (dm/peanuts/peanuts.c rt_orig). Fire Emblem: Three Houses' companion found 2 of its 42 map functions changed (x18 sites) and showed no monastery map
 with open(P('orig.bin'), 'wb') as f:
-    for off, n in changed_runs(): f.write(ORIG_TEXT[off:off + n])
+    for off, n, _ in changed_runs(): f.write(ORIG_TEXT[off:off + n])
 with open(P('obs.tsv'), 'w', encoding='utf-8', newline='\n') as f:
     f.write(f'# BUILD_ID\t{BUILD_ID}\n')
     for off, oid, ow, why in obs: f.write(f'{off:#x}\t{oid}\t{ow}\t{why}\n')

@@ -142,7 +142,7 @@ def part(name, src_bytes, g, rewriter_files):
     for p in own:
         if not registered and tables(p)['MATCH_CUTS'].get(name): touching[os.path.realpath(p)] = p   # the selected profile's own MATCH_CUTS
         if tables(p)['MATCH_STUBS'].get(name): touching[os.path.realpath(p)] = p   # and its MATCH_STUBS, which patch_nso.py places by function whatever the build
-        if Path(p).name == 'patches.py' and any(r in Path(p).read_bytes() for r in (b'spin_short_lock', b'acquire_exclusives')): touching[os.path.realpath(p)] = p   # and a rule it names that changes code in every module (patch_nso.py SPIN_SHORT, acquire_exclusives)
+        if Path(p).name == 'patches.py' and any(r in Path(p).read_bytes() for r in (b'spin_short_lock', b'plain_exclusives')): touching[os.path.realpath(p)] = p   # and a rule it names that changes code in every module (patch_nso.py SPIN_SHORT, PLAIN_EXCLUSIVES)
     h = hashlib.sha256(FORMAT.encode() + b'\0' + RULES.encode() + b'\0')
     for f in rewriter_files: h.update(f'{f}\0'.encode() + (REPO / 'dm/tools' / f).read_bytes() + b'\0')
     h.update(b'module\0' + name.encode() + b'\0' + hashlib.sha256(src_bytes).digest())

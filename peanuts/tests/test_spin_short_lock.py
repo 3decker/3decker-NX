@@ -25,6 +25,7 @@ except ImportError: HAVE_REWRITER = False
 START = 0x100
 LOCK, QUEUE = 0x9000, 0xA000   # x9, x21: the poll looks at the byte QUEUE + 0x98 and the word QUEUE + 0x94
 STP, BLR, LDP = 0xA9BF7BFD, 0xD63F03C0, 0xA8C17BFD   # stp x29, x30, [sp, #-16]!; blr x30; ldp x29, x30, [sp], #16: the call of the host's pause
+ORDERED = {'ldxr': 'ldaxr', 'stxr': 'stlxr'}   # the rewriter gives every exclusive its ordering (exclusive_order_sites): the same access
 READY = {QUEUE + 0x94: 1, QUEUE + 0x98: 1}
 
 
@@ -66,12 +67,12 @@ def run(code, world, lost=(), limit=4000):
         elif m in ('cbz', 'cbnz'): pc = o[1].imm if (reg(i, o[0].reg) != 0) == (m == 'cbnz') else pc
         elif m in ('ldr', 'ldrb', 'ldxr', 'ldaxr'):
             loads += 1; new = world.get(loads, {}); mem.update(new)
-            v = mem.get(at, 0); x[int(i.reg_name(o[0].reg)[1:])] = v; trace.append((m, at, v))
+            v = mem.get(at, 0); x[int(i.reg_name(o[0].reg)[1:])] = v; trace.append((ORDERED.get(m, m), at, v))
             if 'x' in m: reserved = True
         elif m in ('stxr', 'stlxr'):
             stores += 1; ok = reserved and stores not in lost; reserved = False
             if ok: mem[at] = reg(i, o[1].reg); held = True
-            x[int(i.reg_name(o[0].reg)[1:])] = int(not ok); trace.append((m, at, mem.get(at, 0), ok))
+            x[int(i.reg_name(o[0].reg)[1:])] = int(not ok); trace.append((ORDERED.get(m, m), at, mem.get(at, 0), ok))
         elif m == 'str':
             mem[at] = reg(i, o[0].reg); trace.append((m, at, mem[at]))
             if at == LOCK: held = False
