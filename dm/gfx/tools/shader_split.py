@@ -338,7 +338,7 @@ def shn_shaders(d, label):
         return raw
     meta = block(4)
     objects = [m.start() for m in re.finditer(b'SHDROUNC', meta)]
-    if not objects: return []
+    if not objects: return shn_nx1(meta, block, label)   # 3DECKER-NX: the Switch 1 objects, asked only when there is none of Switch 2's
     data, out = block(0x24), []
     for h in objects:
         count = field(meta, '<I', h + 0xc, f'{label} SHDROUNC header')[0]
@@ -358,6 +358,33 @@ def shn_shaders(d, label):
                 if why: red(f'{label} SHDROUNC variant {v} slot {slot}: {why}')
                 out.append((f'{label}#SHN@{h:#x}#var{v}', st, ctl, code))
     return out
+
+# 3DECKER-NX begin: Shin'en's Switch 1 games. SHDR 13 a0 33 01 after igawa6/peanuts-native pull request 3805 (Zhang, GPL-3.0-or-later), SHDRNX after seedds/nxnative 6acd0c59 (MIT)
+SHN_NX1 = re.compile(rb'SHDR\x13\xa0\x33\x01|SHDRNX  ')
+def shn_nx1(meta, block, label):
+    """The shader objects of Shin'en's Switch 1 games in an SHN! resource's metadata, each with a table of 0x50-byte stage records {u64 GPU offset, u64 control offset, ...}:
+    SHDR 13 a0 33 01 (FAST RMX): the number of stages at +0xc8, the table's offset at +0xe0, code and control lengths at +0x44 of a record;
+    SHDRNX (Art of Balance): a vertex / pixel pair, the table's offset at +0x28, the lengths at +0x40"""
+    objects = [(m.start(), m[0][4] == 0x13) for m in SHN_NX1.finditer(meta)]
+    if not objects: return []
+    data, out = block(0x24), []
+    for h, fast in objects:
+        where = f'{label} SHDR@{h:#x}'
+        count = field(meta, '<I', h + 0xc8, f'{where} header')[0] if fast else 2
+        table = field(meta, '<Q', h + (0xe0 if fast else 0x28), f'{where} header')[0]
+        span(meta, table, count * 0x50, f'{where} stage table')
+        for slot in range(count):
+            r = table + slot * 0x50
+            k, c = struct.unpack_from('<QQ', meta, r)
+            if not c: continue
+            nk, nc = struct.unpack_from('<II', meta, r + (0x44 if fast else 0x40))
+            ctl, code = span(meta, c, nc, f'{where} control section'), span(data, k, nk, f'{where} code area')
+            st = glslc_stage(ctl, code)
+            why = check(label, st, ctl, code) if st else 'unknown shader stage'
+            if why: red(f'{where} slot {slot}: {why}')
+            out.append((f'{label}#SHN@{h:#x}#var0', st, ctl, code))
+    return out
+# 3DECKER-NX end
 
 def bahs_shaders(d, label):
     # 3DECKER-NX: agl's .sharcfb files share the BAHS mark and hold reflection and fallback data, no NVN shader (Splatoon 2; seedds/nxnative, MIT): one with a control section is still read

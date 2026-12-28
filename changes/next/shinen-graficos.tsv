@@ -1,0 +1,8 @@
+games	01009510001CA000 01008EC006BE2000
+kind	arreglo
+status	en prueba
+tier	todas
+es	Al preparar, la app no encontraba los gráficos porque el juego los guarda de una forma que no sabía leer; ahora la lee. En FAST RMX, además, la música suena entera, pero las luces y el asfalto todavía pueden verse mal. Si se quedó a medias al preparar, prepáralo otra vez. Falta que un jugador lo confirme.
+pt	Ao preparar, o app não encontrava os gráficos porque o jogo os guarda de um jeito que ele não sabia ler; agora lê. No FAST RMX, além disso, a música toca inteira, mas as luzes e o asfalto ainda podem aparecer errados. Se parou no meio ao preparar, prepare de novo. Falta um jogador confirmar.
+en	When preparing, the app did not find the graphics because the game keeps them in a form it could not read; now it reads it. In FAST RMX the music also plays whole, but the lights and the asphalt can still look wrong. If preparing stopped half way, prepare it again. A player still has to confirm it.
+source	igawa6/peanuts-native #3805 (GPL-3.0-or-later); seedds/nxnative 6acd0c59 (MIT)
