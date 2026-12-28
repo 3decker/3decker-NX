@@ -1520,6 +1520,756 @@ This game has a Button mapping of its own. Here you change the controller's butt
 To keep it, press the button it has now or touch the row again.	유지하려면 지금 버튼을 누르거나 그 줄을 다시 터치하세요.
 What 3decker-NX keeps for this controller	3decker-NX가 이 컨트롤러에 대해 저장하는 것
 Xbox layout	Xbox 배치
+Xbox: A at the bottom	Xbox: A가 아래쪽
+Asked again: in Handheld this game may take only one player.	다시 물어봐요: 휴대 모드에서는 이 게임이 한 명만 받을 수 있어요.
+Docked now.	지금 독 모드.
+Needed	필요함
+On-screen controls	화면 컨트롤
+Play with touch	터치로 플레이
+Players	플레이어
+Switch to Docked	독 모드로 전환
+Each player presses L and R together.	각 플레이어는 L과 R을 함께 누르세요.
+Optional	선택 사항
+Press L and R together on the controller you want to play with.	플레이할 컨트롤러에서 L과 R을 함께 누르세요.
+Bottom button	아래쪽 버튼
+Circle	원
+Cross	십자
+Left button	왼쪽 버튼
+Left stick press	왼쪽 스틱 누르기
+Right button	오른쪽 버튼
+Right stick press	오른쪽 스틱 누르기
+Square	사각형
+Strong	강함
+Top button	위쪽 버튼
+Triangle	삼각형
+Weak	약함
+Face buttons	전면 버튼
+Move the stick, not a button.	버튼 말고 스틱을 움직이세요.
+Press a button, not a stick.	스틱 말고 버튼을 누르세요.
+Press one of the four buttons on the right.	오른쪽의 네 버튼 중 하나를 누르세요.
+Press right on the D-pad	방향 패드의 오른쪽을 누르세요
+Press the bottom button	아래쪽 버튼을 누르세요
+Press the button with the letter A	A 글자가 있는 버튼을 누르세요
+Press the left button	왼쪽 버튼을 누르세요
+Press the left menu button (− or Select)	왼쪽 메뉴 버튼(− 또는 Select)을 누르세요
+Press the left stick in	왼쪽 스틱을 눌러 넣으세요
+Press the right button	오른쪽 버튼을 누르세요
+Press the right menu button (+ or Start)	오른쪽 메뉴 버튼(+ 또는 Start)을 누르세요
+Press the right stick in	오른쪽 스틱을 눌러 넣으세요
+Press the top button	위쪽 버튼을 누르세요
+Press up on the D-pad	방향 패드의 위쪽을 누르세요
+Push it down.	아래로 미세요.
+Push it to the right.	오른쪽으로 미세요.
+Push the left stick down	왼쪽 스틱을 아래로 미세요
+Push the left stick to the right	왼쪽 스틱을 오른쪽으로 미세요
+Push the right stick down	오른쪽 스틱을 아래로 미세요
+Push the right stick to the right	오른쪽 스틱을 오른쪽으로 미세요
+Stick presses	스틱 누르기
+That is the left stick. Move the right one.	그건 왼쪽 스틱이에요. 오른쪽을 움직이세요.
+That is the right stick. Move the left one.	그건 오른쪽 스틱이에요. 왼쪽을 움직이세요.
+That one is already set. Press another, or Skip.	이미 설정한 버튼이에요. 다른 것을 누르거나 건너뛰세요.
+Another game builds now: this one is in the build queue	지금 다른 게임을 빌드 중이에요: 이 게임은 빌드 대기열에 있어요
+Fill is untested on this game. It may look wrong or not start. Set display to fit to go back.	이 게임은 '채우기'를 테스트하지 않았어요. 화면이 이상하거나 시작되지 않을 수 있어요. 되돌리려면 화면을 '맞춤'으로 설정하세요.
+Home could not be drawn.	홈을 그릴 수 없었어요.
+Home's Prepare card is not there.	홈의 '준비' 카드가 없어요.
+No build or Prepare job runs	실행 중인 빌드나 '준비' 작업이 없어요
+No game folder is set (Settings › Library).	게임 폴더가 지정되지 않았어요(설정 › 라이브러리).
+No game runs.	실행 중인 게임이 없어요.
+No stopped build or Prepare job	중지된 빌드나 '준비' 작업이 없어요
+Play did not start the game and showed no dialog.	'플레이'가 게임을 시작하지 않았고 창도 뜨지 않았어요.
+Prepare again could not be added to the build queue.	'다시 준비'를 빌드 대기열에 추가할 수 없었어요.
+Ready to play	플레이 준비 완료
+Screens off is for a running build: nothing builds now.	'화면 끄기'는 실행 중인 빌드용이에요: 지금은 빌드 중인 것이 없어요.
+Stored, but the bottom screen is off in Settings › Library, so games do not use it until it is on.	저장했지만 설정 › 라이브러리에서 아래쪽 화면이 꺼져 있어 켤 때까지 게임이 사용하지 않아요.
+Stored, but this device has no second screen now, so the in-game menu shows at the right until it has one.	저장했지만 지금 이 기기에는 보조 화면이 없어, 생기기 전까지 게임 내 메뉴가 오른쪽에 표시돼요.
+The Prepare card does not offer Try anyway now (it does after a failure that an untested version explains).	'준비' 카드에 지금은 '그래도 시도'가 없어요(테스트 안 한 버전이 원인인 실패 뒤에 나와요).
+The Prepare job was asked to pause (its card's Pause).	'준비' 작업에 일시중지를 요청했어요(카드의 '일시정지').
+The app needs All files access to read the dump.	앱이 덤프를 읽으려면 '모든 파일 액세스' 권한이 필요해요.
+The app's shared storage is not there now.	지금은 앱의 공유 저장 공간이 없어요.
+The build did not start.	빌드가 시작되지 않았어요.
+The build was asked to stop (the build card's Stop): what is written so far stays; the build queue goes on with its next game.	빌드에 중지를 요청했어요(빌드 카드의 '중지'): 지금까지 쓴 것은 남고, 빌드 대기열은 다음 게임으로 넘어가요.
+The folders are being read again (Settings › Library › Rescan). screen.home.scanning says when it has ended; the library follows.	폴더를 다시 읽는 중이에요(설정 › 라이브러리 › 다시 검색). screen.home.scanning이 끝난 때를 알려주며, 라이브러리가 따라 갱신돼요.
+The game did not answer, so its process was ended from the launcher (marked as stopped by the player first). Unsaved progress is lost.	게임이 응답하지 않아 런처에서 프로세스를 종료했어요(먼저 플레이어가 중지한 것으로 표시). 저장하지 않은 진행은 사라져요.
+The game was started.	게임을 시작했어요.
+The game was stopped as its panel's Stop does: marked as stopped by the player, its play time written, then its screen and process ended. Unsaved progress is lost.	패널의 '중지'처럼 게임을 중지했어요: 플레이어가 중지한 것으로 표시하고 플레이 시간을 기록한 뒤 화면과 프로세스를 끝냈어요. 저장하지 않은 진행은 사라져요.
+The import did not start.	가져오기가 시작되지 않았어요.
+The job goes on with its checks relaxed (the card's Try anyway): the game may not start or may draw wrongly.	작업이 검사를 완화한 채 계속돼요(카드의 '그래도 시도'): 게임이 시작되지 않거나 화면이 잘못 그려질 수 있어요.
+The job runs already.	작업이 이미 실행 중이에요.
+The launcher's screen did not come to the front.	런처 화면이 앞으로 오지 않았어요.
+The launcher's screen went away before the command ran.	명령이 실행되기 전에 런처 화면이 사라졌어요.
+The library is in ctl/library.json and in status.json.	라이브러리는 ctl/library.json과 status.json에 있어요.
+The line is in the game's control file. Its answer, if it has one, is in the run's log.	그 줄은 게임의 제어 파일에 있어요. 응답이 있으면 실행 로그에 있어요.
+The screens are back.	화면이 돌아왔어요.
+The screens could not be covered.	화면을 가릴 수 없었어요.
+This game has no Fill. Display offers Fit and Stretch.	이 게임에는 '채우기'가 없어요. 화면 설정은 '맞춤'과 '늘이기'를 제공해요.
+The amiibo is off the stand.	amiibo를 받침대에서 내렸어요.
+The amiibo is on the stand.	amiibo가 받침대에 있어요.
+The amiibo stand as the game has it.	게임이 보는 amiibo 받침대예요.
+The frame rate cap is back to the default	프레임 레이트 제한을 기본값으로 되돌렸어요
+The game did not answer. Its screen may still be starting, or it is stopping.	게임이 응답하지 않았어요. 화면이 아직 시작 중이거나 종료 중일 수 있어요.
+The game's screen is not ready yet. Try again in a moment.	게임 화면이 아직 준비되지 않았어요. 잠시 후 다시 시도하세요.
+The second screen cannot be changed now: there is no second display, or the game is not in front.	지금은 보조 화면을 바꿀 수 없어요: 보조 디스플레이가 없거나 게임이 앞에 있지 않아요.
+The second screen is hidden. Android's own screen is there until it is shown again.	보조 화면이 숨겨졌어요. 다시 표시할 때까지 Android 자체 화면이 나와요.
+The second screen shows the game's page or companion.	보조 화면에 게임 페이지나 컴패니언이 표시돼요.
+This game's Resolution sets the console mode.	이 게임의 '해상도'가 콘솔 모드를 정해요.
+This game's host has no amiibo stand.	이 게임의 호스트에는 amiibo 받침대가 없어요.
+Do not unplug	연결을 빼지 마세요
+Fill	채우기
+Stretch	늘이기
+Remove takes the folder off the list. The files in it stay where they are.	'제거'는 폴더를 목록에서만 빼요. 안의 파일은 그대로 남아요.
+Allow all files access to read it	읽으려면 '모든 파일 액세스'를 허용하세요
+Covers and banners from ES-DE, Cocoon and the like	ES-DE, Cocoon 등에서 가져온 표지와 배너
+Each game ready to play gets a small file here that frontends such as Cocoon list and start.	플레이할 준비가 된 게임마다 작은 파일이 여기에 생기며, Cocoon 같은 프런트엔드가 목록에 올리고 실행해요.
+Each game ready to play has a small file here, named after the game. Frontends such as Cocoon list these files as games and start them in this app. The app keeps the files current and changes only the ones it wrote.	플레이할 준비가 된 게임마다 게임 이름의 작은 파일이 여기 있어요. Cocoon 같은 프런트엔드가 이 파일을 게임으로 목록에 올리고 이 앱에서 시작해요. 앱은 파일을 최신으로 유지하며 자기가 만든 것만 바꿔요.
+Each game takes its cover and banner from the pictures your frontend scraped into this folder. The app copies them and changes nothing here.	게임마다 프런트엔드가 이 폴더에 스크랩한 이미지에서 표지와 배너를 가져와요. 앱은 복사만 하고 여기서는 아무것도 바꾸지 않아요.
+Each game's save is in a folder named after its title ID here, its device save and other users' saves beside it. A game with its own save folder keeps that one.	각 게임의 세이브는 타이틀 ID 이름의 폴더에 있고, 옆에 기기 세이브와 다른 사용자의 세이브가 있어요. 자체 세이브 폴더가 있는 게임은 그 폴더를 유지해요.
+Matched to their games by title ID	타이틀 ID로 게임과 연결
+New builds go to the default folder. A game page can pick another one.	새 빌드는 기본 폴더에 저장돼요. 게임 페이지에서 다른 폴더를 선택할 수 있어요.
+No ES-DE or Cocoon pictures for the Switch in it	Switch용 ES-DE나 Cocoon 이미지가 없어요
+No saves in it yet	아직 세이브가 없어요
+Not a saves folder	세이브 폴더가 아니에요
+Pick a build folder	빌드 폴더 선택
+Pick a folder with updates or DLC	업데이트나 DLC가 있는 폴더 선택
+Pick a folder with your games	게임이 있는 폴더 선택
+Pick a folder your frontend lists games from	프런트엔드가 게임 목록을 읽는 폴더 선택
+Pick the folder for your saves	세이브를 저장할 폴더 선택
+Pick your frontend's downloaded_media folder	프런트엔드의 downloaded_media 폴더 선택
+Saves	세이브
+Saves folder out of reach	세이브 폴더에 접근할 수 없음
+Saves of 1 game	게임 1개의 세이브
+The app shows every game inside on Home.	앱이 안의 모든 게임을 홈에 표시해요.
+Turn off	끄기
+Turn off anyway	그래도 끄기
+Turn off copies each game's save back into the app's storage, and asks about a game with two different saves. The saves in this folder stay.	'끄기'는 각 게임의 세이브를 앱 저장 공간으로 다시 복사하고, 서로 다른 세이브가 두 개인 게임은 물어봐요. 이 폴더의 세이브는 남아요.
+Turn off takes the files the app wrote out of this folder. Your games, builds and saves stay.	'끄기'는 앱이 만든 파일을 이 폴더에서 빼요. 게임, 빌드, 세이브는 남아요.
+Turn off the frontend folder?	프런트엔드 폴더를 끌까요?
+Turn off the saves folder?	세이브 폴더를 끌까요?
+Turn off without copying?	복사하지 않고 끌까요?
+Updates and DLC	업데이트 및 DLC
+Updates and DLC inside are matched to their games by title ID.	안의 업데이트와 DLC는 타이틀 ID로 게임과 연결돼요.
+Where every game's save goes, for a sync app such as Syncthing	모든 게임의 세이브가 저장되는 곳(Syncthing 같은 동기화 앱용)
+Where new builds go, one folder for each game	새 빌드가 게임마다 폴더 하나씩 저장되는 곳
+Just started	방금 시작
+Keep playing	계속 플레이
+Unsaved progress is lost. The log stays for Share log.	저장하지 않은 진행은 사라져요. 로그는 '로그 공유'용으로 남아요.
+Back up each time the game saves	게임이 저장할 때마다 백업
+Battery target	배터리 목표
+Battery target sets the frame rate cap, as Performance does, and keeps it for this game. With a time to play for, 3decker-NX moves the cap a step down or up every 30 seconds so the battery lasts, for this session.	'배터리 목표'는 '성능'처럼 프레임 레이트 제한을 설정하고 이 게임에 유지해요. 플레이할 시간을 정하면, 3decker-NX가 이번 실행 동안 30초마다 제한을 한 단계씩 낮추거나 높여 배터리가 버티게 해요.
+Charging	충전 중
+Export	내보내기
+Export the session report	플레이 보고서 내보내기
+For this game, at once and at its next starts. Off keeps the bottom screen black, which saves battery.	이 게임에 바로, 그리고 다음 실행에도 적용. 끄면 아래쪽 화면을 검게 유지해 배터리를 절약해요.
+Learn shaders while playing	플레이하면서 셰이더 학습
+No app on this device takes it.	이 기기에는 이것을 받을 앱이 없어요.
+No goal	목표 없음
+Off. Keeps the newest 10 of its own backups. They come back with Restore saves on the game's page.	끔. 자체 백업 중 최신 10개를 보관해요. 게임 페이지의 '세이브 복원'으로 되돌릴 수 있어요.
+On. Nothing backed up yet: the game has not saved since.	켬. 아직 백업한 것 없음: 그 뒤로 게임이 저장하지 않았어요.
+Play for	플레이 시간
+Save guard	세이브 보호
+Session report	플레이 보고서
+Share the session report	플레이 보고서 공유
+Smoother next start	다음 실행 더 부드럽게
+Stats	통계
+The report could not be written. Try again in a moment.	보고서를 쓸 수 없었어요. 잠시 후 다시 시도하세요.
+In the room	방 안
+In your room	내 방
+Joined 1 hour ago	1시간 전 참가
+Joined just now	방금 참가
+Keep this screen on, or everyone leaves the room.	이 화면을 켜 두세요. 끄면 모두 방에서 나가게 돼요.
+Local play ended.	로컬 플레이가 끝났어요.
+Lost the connection to the room. Is the host's screen on and on the same Wi-Fi?	방과의 연결이 끊겼어요. 호스트의 화면이 켜져 있고 같은 Wi-Fi에 있나요?
+No name	이름 없음
+Open the game's local play to see players here.	플레이어를 여기서 보려면 게임의 로컬 플레이를 여세요.
+Removed by the host.	호스트가 내보냈어요.
+Removing someone takes them out of the game's session, as if their connection dropped. They can join again.	누군가를 내보내면 연결이 끊긴 것처럼 게임 세션에서 빠져요. 다시 참가할 수 있어요.
+The connection to the room ended.	방과의 연결이 끝났어요.
+The host closed the room.	호스트가 방을 닫았어요.
+The player	플레이어
+The room closed.	방이 닫혔어요.
+To leave, use the game's own menu. If the host's game stops, the room closes for everyone.	나가려면 게임 자체 메뉴를 사용하세요. 호스트의 게임이 멈추면 방이 모두에게 닫혀요.
+You closed the room.	방을 닫았어요.
+You left the room.	방에서 나갔어요.
+Host	호스트
+Joined 4 min ago	4분 전 참가
+Playing with you	함께 플레이 중
+Room code	방 코드
+Balanced	균형
+Max	최대
+This game changes its frame rate only at its next start, so there is nothing to move now.	이 게임은 다음 실행부터만 프레임 레이트가 바뀌어서 지금은 옮길 것이 없어요.
+This game runs only at its own frame rate, so there is nothing to move.	이 게임은 자체 프레임 레이트로만 실행돼서 옮길 것이 없어요.
+Cheats	치트
+Menu settings	메뉴 설정
+Performance	성능
+Frame rate: %.1f fps on average, 1%% low %.0f fps%n	프레임 레이트: 평균 %.1f fps, 1%% 최저 %.0f fps%n
+Power: %.1f W on average, %.1f Wh used%n	전력: 평균 %.1f W, 사용량 %.1f Wh%n
+The folder is not there. Pick it again, or another one.	폴더가 없어요. 다시 선택하거나 다른 폴더를 선택하세요.
+Waiting for All files access. Allow it, and the games are added.	'모든 파일 액세스'를 기다리는 중이에요. 허용하면 게임이 추가돼요.
+The launcher did not accept the shortcut.	런처가 바로가기를 받지 않았어요.
+This launcher cannot pin shortcuts.	이 런처는 바로가기를 고정할 수 없어요.
+Less than a minute	1분 미만
+Choose Host a room or Join a room.	'방 만들기' 또는 '방 참가'를 선택하세요.
+Connect to a Wi-Fi network or turn on a phone's hotspot first. Others join you there.	먼저 Wi-Fi 네트워크에 연결하거나 휴대폰 핫스팟을 켜세요. 다른 사람들이 거기로 참가해요.
+Pick a game first.	먼저 게임을 선택하세요.
+The game was not started. 3decker-NX could not write to its own storage. Try again.	게임을 시작하지 않았어요. 3decker-NX가 자체 저장 공간에 쓸 수 없었어요. 다시 시도하세요.
+After the game starts, open its local play.	게임이 시작되면 게임의 로컬 플레이를 여세요.
+Android settings, Network, Hotspot. Mobile data can stay off.	Android 설정, 네트워크, 핫스팟. 모바일 데이터는 꺼 둬도 돼요.
+Anyone hosts a room	누구든 방 만들기
+Both devices need to be on the same Wi-Fi. Some Wi-Fi networks keep devices apart, often guest ones. A phone's hotspot works.	두 기기가 같은 Wi-Fi에 있어야 해요. 일부 Wi-Fi(주로 게스트용)는 기기끼리 막아요. 휴대폰 핫스팟은 돼요.
+Build first	먼저 빌드
+Checking this game's mods for local play	로컬 플레이를 위해 이 게임의 MOD 확인 중
+Code	코드
+Couldn't reach the room	방에 연결할 수 없었어요
+Create or join a room in the game's local play.	게임의 로컬 플레이에서 방을 만들거나 참가하세요.
+Every device needs the game ready and its own save. Playing over the internet comes later.	모든 기기에 준비된 게임과 각자의 세이브가 필요해요. 인터넷 플레이는 나중에 지원돼요.
+Every device plays its own copy with its own save.	기기마다 각자의 사본과 세이브로 플레이해요.
+Everyone else connects to it	다른 모두가 거기에 연결해요
+Everyone in a room needs the game. Add it to your games and build it, then join.	방의 모두에게 게임이 필요해요. 게임을 추가해 빌드한 뒤 참가하세요.
+Everyone needs the same Wi-Fi. If a room does not show up, a phone's hotspot works.	모두 같은 Wi-Fi가 필요해요. 방이 보이지 않으면 휴대폰 핫스팟을 쓰면 돼요.
+For a room the list does not show	목록에 안 보이는 방
+Full	가득 참
+Game version	게임 버전
+Host a room	방 만들기
+In the game, open its local play	게임에서 로컬 플레이 열기
+In the game, open its local play. Everyone else joins from 3decker-NX on their device.	게임에서 로컬 플레이를 여세요. 다른 사람들은 각자 기기의 3decker-NX에서 참가해요.
+Join	참가
+Join a room	방 참가
+Join with code or address	코드나 주소로 참가
+Keep the screens on while others play. The room ends for everyone when this game stops.	다른 사람이 플레이하는 동안 화면을 켜 두세요. 이 게임이 멈추면 방이 모두에게 끝나요.
+Like any Wi-Fi, with its name and password.	이름과 비밀번호가 있는 일반 Wi-Fi처럼요.
+Link Play stays off for a game started from here.	여기서 시작한 게임은 Link Play가 꺼져 있어요.
+Looking for more rooms	방을 더 찾는 중
+No rooms on this Wi-Fi yet	이 Wi-Fi에 아직 방이 없어요
+None on	켜진 것 없음
+Not open	열리지 않음
+On the train or at a friend's place: one phone makes a hotspot, the others connect to it. No internet is used.	기차 안이나 친구 집에서: 한 휴대폰이 핫스팟을 켜고 다른 기기가 연결해요. 인터넷은 쓰지 않아요.
+One player turns on the hotspot	한 플레이어가 핫스팟을 켜요
+Or just press Play, then create or join a room in the game.	또는 '플레이'만 누른 뒤 게임에서 방을 만들거나 참가하세요.
+Other game	다른 게임
+Other games	다른 게임
+Other mods	다른 MOD
+Other version	다른 버전
+Others need the same game version and the same mods.	다른 사람도 같은 게임 버전과 같은 MOD가 필요해요.
+Others on your Wi-Fi join you	같은 Wi-Fi의 다른 사람이 참가해요
+Others pick your room under Join a room, or type this code.	다른 사람은 '방 참가'에서 내 방을 선택하거나 이 코드를 입력해요.
+Others pick your room under Join a room, or type this code. Same Wi-Fi only.	다른 사람은 '방 참가'에서 내 방을 선택하거나 이 코드를 입력해요. 같은 Wi-Fi만 돼요.
+Play together	함께 플레이
+Play together on this Wi-Fi	이 Wi-Fi에서 함께 플레이
+Play without Wi-Fi	Wi-Fi 없이 플레이
+Ready for local play	로컬 플레이 준비됨
+Ready to host	호스트 준비됨
+Room code or address	방 코드 또는 주소
+Room not open yet	아직 방이 안 열림
+Room reached	방에 연결됨
+Rooms nearby	주변의 방
+Rooms on this Wi-Fi	이 Wi-Fi의 방
+Same game	같은 게임
+Same mods	같은 MOD
+Same version	같은 버전
+Start game	게임 시작
+Start game and join	게임 시작 후 참가
+Start the game here.	여기서 게임을 시작하세요.
+The game checks the version and the mods when you join.	참가할 때 게임이 버전과 MOD를 확인해요.
+The host needs to update 3decker-NX first.	호스트가 먼저 3decker-NX를 업데이트해야 해요.
+The host sees the code in the game's quick menu under Players, and under Host a room.	호스트는 게임의 빠른 메뉴 '플레이어'와 '방 만들기'에서 코드를 볼 수 있어요.
+The hotspot phone or any other. If the room doesn't show up, type its code.	핫스팟 휴대폰이나 다른 누구든 상관없어요. 방이 안 보이면 코드를 입력하세요.
+The hotspot uses more battery. If the host's phone is also the hotspot, plug it in for long sessions.	핫스팟은 배터리를 더 써요. 호스트의 휴대폰이 핫스팟도 맡는다면 긴 플레이에는 충전기를 꽂으세요.
+The room is full (8 players).	방이 가득 찼어요(8명).
+Up to 8	최대 8명
+Update 3decker-NX on this device, then join.	이 기기의 3decker-NX를 업데이트한 뒤 참가하세요.
+Your name	내 이름
+Your room code. Others type it under Join a room.	내 방 코드예요. 다른 사람은 '방 참가'에서 입력해요.
+Not tested yet	아직 테스트 안 함
+Tested	테스트함
+The game was not started	게임을 시작하지 않았어요
+Room codes have 5 to 12 characters.	방 코드는 5~12자예요.
+That address is not complete. It looks like 192.168.x.y.	주소가 완전하지 않아요. 192.168.x.y 형태예요.
+That address is on the internet, not on this Wi-Fi.	이 Wi-Fi가 아니라 인터넷에 있는 주소예요.
+That code has a letter codes don't use. Check it with the host.	코드에 쓰지 않는 글자가 있어요. 호스트에게 확인하세요.
+That isn't a room code. Check it with the host.	방 코드가 아니에요. 호스트에게 확인하세요.
+That's an online room code. Online play comes later.	온라인 방 코드예요. 온라인 플레이는 나중에 지원돼요.
+Type the room code or the address the host sees.	호스트에게 보이는 방 코드나 주소를 입력하세요.
+Different mods	MOD가 다름
+Host needs to update 3decker-NX	호스트가 3decker-NX를 업데이트해야 해요
+Needs a newer 3decker-NX	더 새로운 3decker-NX가 필요해요
+Not in your games	내 게임에 없음
+Black	검정
+Blue	파랑
+Brown	갈색
+Duplicate	복제
+From another Switch 1 emulator	다른 Switch 1 에뮬레이터에서
+Games that ask for a Mii show yours first, then the six default Miis. A game started after a change sees it.	Mii를 묻는 게임은 내 Mii를 먼저, 그다음 기본 Mii 6개를 보여줘요. 변경 후 시작한 게임부터 보여요.
+Green	초록
+Light blue	하늘색
+Light green	연두색
+No Miis found	Mii를 찾지 못했어요
+No Miis yet. Make one with New Mii, or bring yours from another emulator with Import Miis; games that ask for a Mii show them first.	아직 Mii가 없어요. '새 Mii'로 만들거나 'Mii 가져오기'로 다른 에뮬레이터에서 가져오세요. Mii를 묻는 게임은 이것을 먼저 보여줘요.
+No file picker on this device.	이 기기에는 파일 선택기가 없어요.
+Nothing new	새로 추가할 것 없음
+Orange	주황
+Pink	분홍
+Purple	보라
+Red	빨강
+The Miis were not saved: the app could not write their files. Try again.	Mii를 저장하지 못했어요: 앱이 파일을 쓸 수 없었어요. 다시 시도하세요.
+This Mii is	이 Mii는
+White	하양
+Yellow	노랑
+Your firmware's Mii parts are missing, so the Miis show as letters. Add your firmware under Console in Settings to see their faces.	펌웨어의 Mii 부품이 없어 Mii가 글자로 표시돼요. 설정의 '콘솔'에서 펌웨어를 추가하면 얼굴이 보여요.
+Across	가로
+Beard	턱수염
+Beard and mustache	턱수염과 콧수염
+Bigger	더 크게
+Body	몸
+Brows	눈썹
+Closer	더 가깝게
+Colour	색
+Down	아래
+Drag on the pad to move the part. The steps are on the top screen.	패드를 드래그해 부품을 움직이세요. 단계는 위쪽 화면에 있어요.
+Drag sideways to move it	옆으로 드래그해 움직이세요
+Drag the Mii to turn it.	Mii를 드래그해 돌리세요.
+Drag up and down to move it	위아래로 드래그해 움직이세요
+Drag up and down to move it, sideways to space it	위아래로 드래그해 움직이고, 옆으로 드래그해 간격을 조절하세요
+Eyes	눈
+Face	얼굴
+Favourite colour	좋아하는 색
+Female	여성
+Flatter	더 납작하게
+Glasses	안경
+Hair	머리카락
+Height	키
+Keep editing	계속 편집
+Leave	나가기
+Leave without saving?	저장하지 않고 나갈까요?
+Left	왼쪽
+Less	더 적게
+Male	남성
+Mole	점
+More colours	색 더보기
+Mouth	입
+Mustache	콧수염
+Nose	코
+Random	랜덤
+Right	오른쪽
+Rounder	더 둥글게
+Save as a copy	사본으로 저장
+Save as a copy or delete	사본으로 저장 또는 삭제
+Shape	모양
+Size	크기
+Size and place	크기와 위치
+Smaller	더 작게
+Spacing	간격
+Style	스타일
+Taller	더 길게
+The Mii was not deleted: the app could not write its files. Try again.	Mii를 삭제하지 못했어요: 앱이 파일을 쓸 수 없었어요. 다시 시도하세요.
+The Mii was not saved: the app could not write its files. Try again.	Mii를 저장하지 못했어요: 앱이 파일을 쓸 수 없었어요. 다시 시도하세요.
+The changes to this Mii are not kept.	이 Mii의 변경 내용은 저장되지 않아요.
+The copy was not saved: the app could not write its files. Try again.	사본을 저장하지 못했어요: 앱이 파일을 쓸 수 없었어요. 다시 시도하세요.
+Turn	돌리기
+Undo	실행 취소
+Wider	더 넓게
+Wrinkles	주름
+Your firmware's Mii parts are missing, so there is no picture. Add your firmware under Console in Settings to see your Mii here.	펌웨어의 Mii 부품이 없어 그림이 없어요. 설정의 '콘솔'에서 펌웨어를 추가하면 여기에 내 Mii가 보여요.
+Beard colour	턱수염 색
+Eye colour	눈 색
+Eye height	눈 높이
+Eye position	눈 위치
+Eye rotation	눈 회전
+Eye size	눈 크기
+Eye spacing	눈 간격
+Eyebrow colour	눈썹 색
+Eyebrow height	눈썹 높이
+Eyebrow position	눈썹 위치
+Eyebrow rotation	눈썹 회전
+Eyebrow size	눈썹 크기
+Eyebrow spacing	눈썹 간격
+Eyebrows	눈썹
+Face shape	얼굴형
+Facial hair	얼굴 털
+Gender	성별
+Glasses colour	안경 색
+Glasses position	안경 위치
+Glasses size	안경 크기
+Hair colour	머리 색
+Hair parting flipped	가르마 반전
+Hair style	머리 모양
+Mole across	점 가로 위치
+Mole down	점 세로 위치
+Mole size	점 크기
+Mouth colour	입 색
+Mouth height	입 높이
+Mouth position	입 위치
+Mouth size	입 크기
+Mustache position	콧수염 위치
+Mustache size	콧수염 크기
+Nose position	코 위치
+Nose size	코 크기
+Skin colour	피부색
+Changes	변경 내용
+Data	데이터
+Not supported	지원 안 됨
+Value	값
+Writes	쓰기
+Add cheats	치트 추가
+Add cheats or mods	치트 또는 MOD 추가
+Added already	이미 추가됨
+Build the game first	먼저 게임을 빌드하세요
+Cheats are made for one build of the game, and this game's build is not known yet. Prepare the game, then add them.	치트는 게임의 특정 빌드용으로 만들어지는데, 이 게임의 빌드를 아직 몰라요. 게임을 준비한 뒤 추가하세요.
+Cheats only work on the exact build they were made for.	치트는 만들어진 정확한 빌드에서만 작동해요.
+Cheats or a mod for this game: from this device, or downloaded from the community databases and GameBanana.	이 게임의 치트나 MOD: 이 기기에서, 또는 커뮤니티 데이터베이스와 GameBanana에서 다운로드.
+Keep them anyway	그래도 보관
+Kept for another version.	다른 버전용으로 보관했어요.
+Kept with them: they work when the game is that version.	함께 보관했어요: 게임이 그 버전이 되면 작동해요.
+Mods go in the same way: a zip with romfs or exefs folders.	MOD도 같은 방식이에요: romfs나 exefs 폴더가 있는 zip.
+No cheats in it	치트가 없어요
+No mods in this zip	이 zip에는 MOD가 없어요
+Not added	추가하지 않았어요
+Not saved. Open the game's Mods & Cheats again and save once more.	저장되지 않았어요. 게임의 'MOD 및 치트'를 다시 열고 한 번 더 저장하세요.
+Open the game's Mods & Cheats again to add them.	추가하려면 게임의 'MOD 및 치트'를 다시 여세요.
+Open the game's Mods & Cheats again to install the mod.	MOD를 설치하려면 게임의 'MOD 및 치트'를 다시 여세요.
+Restore Code is left out	Restore Code는 제외돼요
+The cheats could not be kept in the app's storage	앱 저장 공간에 치트를 보관할 수 없었어요
+These cheats are for another game	다른 게임용 치트예요
+These cheats are for another version	다른 버전용 치트예요
+These cheats do not name their version	이 치트에는 버전 표시가 없어요
+They use a part of the cheat format 3decker-NX does not run. They are listed and stay off.	3decker-NX가 실행하지 않는 치트 형식의 일부를 써요. 목록에는 있지만 꺼진 상태로 남아요.
+Cheat	치트
+Comes with the app	앱에 포함
+It uses a part of the cheat format 3decker-NX does not run	3decker-NX가 실행하지 않는 치트 형식의 일부를 써요
+It writes a part of the game's memory this host does not give it.	이 호스트가 제공하지 않는 게임 메모리 영역에 써요.
+Next start	다음 실행
+Running	실행 중
+The game stopped this cheat. The others go on.	게임이 이 치트를 중지했어요. 다른 치트는 계속돼요.
+This build of the game does not list the places 3decker-NX rewrote. Build the game again to use code cheats.	이 게임 빌드에는 3decker-NX가 다시 쓴 위치 목록이 없어요. 코드 치트를 쓰려면 게임을 다시 빌드하세요.
+Add	추가
+Add cheats or mods from this device	이 기기에서 치트나 MOD 추가
+Added earlier	이전에 추가됨
+All cheats are off.	모든 치트가 꺼져 있어요.
+Build the game first: cheats are made for one build of it	먼저 게임을 빌드하세요: 치트는 특정 빌드용이에요
+Cheats and mods from this device	이 기기의 치트와 MOD
+Cheats are made for one build of the game, and this game's build is not known yet. Prepare the game, then add its cheats.	치트는 게임의 특정 빌드용으로 만들어지는데, 이 게임의 빌드를 아직 몰라요. 게임을 준비한 뒤 치트를 추가하세요.
+For another version	다른 버전용
+From a mod	MOD에서
+From your file	내 파일에서
+From your folder	내 폴더에서
+From your zip	내 zip에서
+Get mods	MOD 받기
+Getting ready for game updates.	게임 업데이트에 대비하는 중.
+Its files as you added them, in Atmosphère's folders	추가한 그대로의 파일이며, Atmosphère 폴더 구조예요
+Its own version only	자체 버전 전용
+Moved	이동됨
+Not possible here	여기서는 불가
+Off: its cheats are not in the game. Tap to turn it on.	끔: 치트가 게임에 적용되지 않았어요. 탭하면 켜요.
+Ready for game updates: 3decker-NX keeps the code around each cheat's place. After an update, each cheat runs at its new place only where the code there is the code it was made for.	게임 업데이트 대비 완료: 3decker-NX가 각 치트 위치 주변의 코드를 보관해요. 업데이트 뒤에는 새 위치의 코드가 치트가 만들어진 코드와 같을 때만 새 위치에서 실행돼요.
+Restore Code is left out: 3decker-NX puts the original code back by itself.	Restore Code는 제외돼요: 3decker-NX가 원래 코드를 알아서 되돌려요.
+Show in the game	게임에 표시
+The Cheats and Mods tabs of the quick menu, for this game. Off hides them; the cheats you turned on still run.	이 게임의 빠른 메뉴 '치트'와 'MOD' 탭이에요. 끄면 숨기며, 켜 둔 치트는 계속 실행돼요.
+They start to work when the game is that version.	게임이 그 버전이 되면 작동해요.
+Use here too	여기서도 사용
+Works at once	바로 작동
+It cannot run in this version of the game.	게임의 이 버전에서는 실행할 수 없어요.
+It changes a part of the game other than its main code, which 3decker-NX cannot do yet.	게임의 메인 코드가 아닌 부분을 바꿔요. 3decker-NX는 아직 할 수 없어요.
+It changes a part of the game this version does not have.	이 버전에 없는 게임 부분을 바꿔요.
+It does nothing: it has no change to make.	바꿀 내용이 없어 아무것도 하지 않아요.
+It is made only for the version its file is for: its place cannot be found again in another one.	파일이 대상으로 한 버전 전용이에요: 다른 버전에서는 위치를 다시 찾을 수 없어요.
+It writes a fixed address, which the Switch does not have.	Switch에 없는 고정 주소에 써요.
+It writes a part of the game's memory 3decker-NX cannot reach yet.	3decker-NX가 아직 접근할 수 없는 게임 메모리 영역에 써요.
+It writes a part of the game's memory 3decker-NX does not know.	3decker-NX가 모르는 게임 메모리 영역에 써요.
+Its code is longer than 3decker-NX can run yet.	코드가 3decker-NX가 아직 실행할 수 있는 길이보다 길어요.
+Its place lies outside the game.	위치가 게임 밖이에요.
+Its place was found more than once in this version of the game, so it is not clear which one it is.	이 버전의 게임에서 위치가 두 번 이상 발견되어 어느 것인지 확실하지 않아요.
+Its place was not found in this version of the game.	이 버전의 게임에서 위치를 찾지 못했어요.
+Other code is at its place in this version of the game, not the code it was made for.	이 버전의 게임에서 그 위치에는 만들어진 대상이 아닌 다른 코드가 있어요.
+You keep it to the version it was made for	만들어진 버전에만 유지돼요
+Adding a mod	MOD 추가 중
+Adding mods	MOD 추가 중
+It shows in the game's Mods & Cheats when it is done.	완료되면 게임의 'MOD 및 치트'에 표시돼요.
+Checking free space…	남은 공간 확인 중…
+Copying the zip…	zip 복사 중…
+Install mod	MOD 설치
+No mod is downloaded or checked against a catalog, only files already on this device are added.	MOD를 다운로드하거나 카탈로그와 대조하지 않아요. 이 기기에 이미 있는 파일만 추가해요.
+Pick the mod's folder	MOD 폴더 선택
+Pick the mod's zip file	MOD의 zip 파일 선택
+This zip may need more space to extract than is free on this device. Free up space, or import a smaller mod.	이 zip을 풀려면 기기의 남은 공간보다 더 필요할 수 있어요. 공간을 확보하거나 더 작은 MOD를 가져오세요.
+Zip file	zip 파일
+The mod's folders were all empty once copied; nothing was imported.	복사해 보니 MOD 폴더가 모두 비어 있어 아무것도 가져오지 않았어요.
+Getting ready.	준비 중.
+Once for each mod: its new models draw only with them. This takes a minute or two for a large mod.	MOD마다 한 번: 새 모델은 이 작업을 해야 그려져요. 큰 MOD는 1~2분 걸려요.
+Add mod	MOD 추가
+Another game	다른 게임
+It is added to the game's Mods & Cheats and is on from the game's next start.	게임의 'MOD 및 치트'에 추가되며, 게임의 다음 실행부터 켜져요.
+Mod added	MOD를 추가했어요
+No game is built yet. A mod goes into a game's build: build the game once, then add the mod again.	아직 빌드한 게임이 없어요. MOD는 게임 빌드에 들어가요: 게임을 한 번 빌드한 뒤 MOD를 다시 추가하세요.
+Nothing added	추가한 것 없음
+Reading the zip…	zip 읽는 중…
+The mod is still being added. It shows in the game's Mods & Cheats when it is done.	MOD를 아직 추가하는 중이에요. 완료되면 게임의 'MOD 및 치트'에 표시돼요.
+There is not enough free space to read this zip. Free up space, then share it again.	이 zip을 읽을 남은 공간이 부족해요. 공간을 확보한 뒤 다시 공유하세요.
+This file is not a zip, so nothing was added. Share a mod's zip with 3decker-NX.	zip 파일이 아니어서 아무것도 추가하지 않았어요. MOD의 zip을 3decker-NX에 공유하세요.
+This share holds no file. Share a mod's zip with 3decker-NX.	공유한 것에 파일이 없어요. MOD의 zip을 3decker-NX에 공유하세요.
+This zip	이 zip
+This zip cannot be read. It may be damaged or still downloading. Nothing was added.	이 zip을 읽을 수 없어요. 손상됐거나 아직 다운로드 중일 수 있어요. 아무것도 추가하지 않았어요.
+Left and right change the number, A types one.	좌우로 숫자를 바꾸고 A로 입력해요.
+No cheats for this game: add them on the game's page, Mods & Cheats.	이 게임의 치트가 없어요: 게임 페이지의 'MOD 및 치트'에서 추가하세요.
+Not read	읽지 못함
+Restart	다시 시작
+Restart the game to apply	적용하려면 게임을 다시 시작하세요
+Restart the game?	게임을 다시 시작할까요?
+Save in the game first	게임에서 먼저 저장하세요
+Set	설정
+The game stops and starts again with the mods as they are now. Progress since the last save is lost.	게임을 멈추고 지금 상태의 MOD로 다시 시작해요. 마지막 저장 이후의 진행은 사라져요.
+Build the game first. The conversion needs the game's own files.	먼저 게임을 빌드하세요. 변환에는 게임 자체 파일이 필요해요.
+This mod is converted already.	이 MOD는 이미 변환됐어요.
+This mod was added before its conversion could be updated. Add it once more.	변환을 업데이트할 수 있기 전에 추가한 MOD예요. 한 번 더 추가하세요.
+This version is for another release of the mod.	이 버전은 MOD의 다른 릴리스용이에요.
+This version would leave nothing of the mod.	이 버전을 쓰면 MOD에 남는 것이 없어요.
+Nextendo asked to wait	Nextendo가 잠시 기다려 달라고 해요
+Account	계정
+Account closed on Nextendo	Nextendo에서 계정이 폐쇄됨
+Account suspended on Nextendo	Nextendo에서 계정이 정지됨
+Add a friend	친구 추가
+Another sign-in is still open. Finish it in the browser first.	다른 로그인이 아직 열려 있어요. 먼저 브라우저에서 마치세요.
+Block	차단
+Blocked	차단됨
+Cancel the sign-in	로그인 취소
+Change flag	국기 변경
+Checking Nextendo's game list	Nextendo 게임 목록 확인 중
+Checking the game's version	게임 버전 확인 중
+Confirm your e-mail on Nextendo	Nextendo에서 이메일을 인증하세요
+Connect	연결
+Connect an online account	온라인 계정 연결
+Connected	연결됨
+Connected to Nextendo Network.	Nextendo Network에 연결됐어요.
+Decline	거절
+Disconnect	연결 해제
+Favorite	즐겨찾기
+Friend code	친구 코드
+Friend requests	친구 요청
+Friends	친구
+Friends and activity	친구 및 활동
+Friends playing now	지금 플레이 중인 친구
+Games that play online	온라인 플레이 게임
+Hasn't answered yet	아직 응답 없음
+Held back by Nextendo	Nextendo에서 보류됨
+In a match, the other players' consoles and phones connect to yours directly and see your name and internet address.	대전 중에는 다른 플레이어의 콘솔과 휴대폰이 내 기기에 직접 연결되며 내 이름과 인터넷 주소를 볼 수 있어요.
+Local play with friends needs no account. You can connect later under Users.	친구와의 로컬 플레이에는 계정이 필요 없어요. 나중에 '사용자'에서 연결할 수 있어요.
+Make a favorite	즐겨찾기 설정
+Needs another version	다른 버전 필요
+Nextendo asked 3decker-NX to wait a moment. Try again in a minute. Nothing changed.	Nextendo가 3decker-NX에 잠시 기다려 달라고 했어요. 1분 뒤에 다시 시도하세요. 아무것도 바뀌지 않았어요.
+Nextendo asked 3decker-NX to wait a moment. Try again shortly.	Nextendo가 3decker-NX에 잠시 기다려 달라고 했어요. 곧 다시 시도하세요.
+Nextendo didn't answer. Check the connection and try again.	Nextendo가 응답하지 않았어요. 연결을 확인하고 다시 시도하세요.
+Nextendo didn't answer. Check the internet connection, then try again in the game.	Nextendo가 응답하지 않았어요. 인터넷 연결을 확인한 뒤 게임에서 다시 시도하세요.
+Nextendo didn't send the list.	Nextendo가 목록을 보내지 않았어요.
+Nextendo didn't take that change.	Nextendo가 그 변경을 받지 않았어요.
+Nextendo doesn't know this account anymore. Sign in again.	Nextendo가 이 계정을 더 이상 알지 못해요. 다시 로그인하세요.
+Nextendo doesn't offer online play for this game right now.	Nextendo는 지금 이 게임의 온라인 플레이를 제공하지 않아요.
+Nextendo gets your Nextendo account, the game and its version, and your internet address.	Nextendo는 내 Nextendo 계정, 게임과 버전, 인터넷 주소를 받아요.
+Nextendo has no games in this account's play history yet.	Nextendo에는 아직 이 계정의 플레이 기록에 게임이 없어요.
+Nextendo holds this account back from online play right now. nextendo.network says why.	Nextendo가 지금 이 계정의 온라인 플레이를 보류하고 있어요. nextendo.network에 이유가 있어요.
+Nextendo isn't reachable	Nextendo에 연결할 수 없음
+Nextendo isn't reachable right now. Playing offline works.	지금은 Nextendo에 연결할 수 없어요. 오프라인 플레이는 돼요.
+Nextendo knows no player with this friend code.	Nextendo에 이 친구 코드의 플레이어가 없어요.
+Nextendo name	Nextendo 이름
+Nextendo needs a confirmed e-mail address before online play.	Nextendo는 온라인 플레이 전에 인증된 이메일 주소가 필요해요.
+Nextendo needs a confirmed e-mail address. Confirm it on nextendo.network.	Nextendo는 인증된 이메일 주소가 필요해요. nextendo.network에서 인증하세요.
+Nextendo needs a linked Discord account before online play.	Nextendo는 온라인 플레이 전에 연결된 Discord 계정이 필요해요.
+Nextendo needs a linked Discord account. Link it on nextendo.network.	Nextendo는 연결된 Discord 계정이 필요해요. nextendo.network에서 연결하세요.
+Nextendo needs your Discord linked	Nextendo에 Discord 연결이 필요해요
+Nextendo plays another version of this game.	Nextendo는 이 게임의 다른 버전을 사용해요.
+Nextendo sent more than 300. These are the first 300.	Nextendo가 300개 넘게 보냈어요. 처음 300개예요.
+Nextendo suspended this account. nextendo.network says more.	Nextendo가 이 계정을 정지했어요. 자세한 내용은 nextendo.network에 있어요.
+Nextendo turned this version of 3decker-NX away for now.	Nextendo가 지금은 3decker-NX의 이 버전을 거절했어요.
+Nextendo's own rules and privacy policy apply there. Only games tested for online play go online, and only without mods and cheats.	거기서는 Nextendo 자체의 규칙과 개인정보 처리방침이 적용돼요. 온라인 플레이를 테스트한 게임만, MOD와 치트 없이 온라인이 돼요.
+Nextendo, not connected	Nextendo, 연결 안 됨
+Nextendo, not connected. For games' own online modes.	Nextendo, 연결 안 됨. 게임 자체의 온라인 모드용.
+No answer	응답 없음
+No flag beside your name	이름 옆 국기 없음
+No friends on Nextendo yet. Add one with their friend code.	아직 Nextendo 친구가 없어요. 친구 코드로 추가하세요.
+No internet connection	인터넷 연결 없음
+No longer a favorite	더 이상 즐겨찾기가 아님
+None in the library	라이브러리에 없음
+None of your friends plays this game right now.	지금 이 게임을 하는 친구가 없어요.
+None yet	아직 없음
+Not connected yet	아직 연결 안 됨
+Not in this version of 3decker-NX	이 버전의 3decker-NX에는 없음
+Not on Nextendo right now	지금 Nextendo에 없음
+Off while mods or cheats are on	MOD나 치트가 켜져 있어 끔
+Offline	오프라인
+Online	온라인
+Online account	온라인 계정
+Online on another device	다른 기기에서 온라인
+Online play	온라인 플레이
+Online play connects a game to Nextendo Network (nextendo.network), an independent community service. It is not part of 3decker-NX or Nintendo.	온라인 플레이는 게임을 Nextendo Network(nextendo.network)에 연결해요. 독립 커뮤니티 서비스이며 3decker-NX나 Nintendo의 일부가 아니에요.
+Online play is off for this game.	이 게임의 온라인 플레이가 꺼져 있어요.
+Online play is off for this start	이번 실행은 온라인 플레이가 꺼져 있어요
+Online play needs an internet connection. Playing offline works.	온라인 플레이에는 인터넷 연결이 필요해요. 오프라인 플레이는 돼요.
+Online play needs the game without mods and cheats.	온라인 플레이는 MOD와 치트가 없는 게임이 필요해요.
+Online play with Nextendo	Nextendo로 온라인 플레이
+Online with Nextendo	Nextendo로 온라인
+Online works now. Restart the game to go online: progress since the last save is lost.	이제 온라인이 돼요. 온라인이 되려면 게임을 다시 시작하세요: 마지막 저장 이후의 진행은 사라져요.
+Open nextendo.network	nextendo.network 열기
+Opens the account's page	계정 페이지를 열어요
+Other players see your profile's flag on nextendo.network. Not now keeps the one it shows.	다른 플레이어가 nextendo.network에서 내 프로필의 국기를 봐요. '지금은 안 함'은 표시 중인 것을 유지해요.
+Pick Online in the game's menu to connect.	게임 메뉴에서 온라인을 선택해 연결하세요.
+Play history	플레이 기록
+Playing now	지금 플레이 중
+Playing online	온라인 플레이 중
+Playing online on Nextendo Network.	Nextendo Network에서 온라인 플레이 중.
+Playing with your Nextendo account	Nextendo 계정으로 플레이 중
+Plays online	온라인 플레이 지원
+Ready for online play	온라인 플레이 준비됨
+Ready to play online	온라인 플레이 준비됨
+Remove friend	친구 삭제
+Renewing the online pass	온라인 패스 갱신 중
+Restart online	온라인으로 다시 시작
+Send request	요청 보내기
+Show friends what I play	친구에게 내가 하는 게임 보여주기
+Show on Nextendo	Nextendo에 표시
+Shown once on this device	이 기기에서 한 번만 표시
+Sign in again	다시 로그인
+Sign in under Settings, Users, then come back and restart the game.	설정의 '사용자'에서 로그인한 뒤 돌아와 게임을 다시 시작하세요.
+Signed in, but Nextendo gave no online pass yet. Try again in a moment.	로그인했지만 Nextendo가 아직 온라인 패스를 주지 않았어요. 잠시 후 다시 시도하세요.
+That's your own friend code.	내 친구 코드예요.
+The browser didn't answer within 5 minutes. Nothing changed.	5분 안에 브라우저가 응답하지 않았어요. 아무것도 바뀌지 않았어요.
+The game's own online menu plays on Nextendo, with players worldwide. Off: this game stays offline.	게임 자체의 온라인 메뉴가 Nextendo에서 전 세계 플레이어와 플레이해요. 끔: 이 게임은 오프라인으로 남아요.
+The phone's own	휴대폰 자체
+The sign-in didn't finish in the browser. Nothing changed.	브라우저에서 로그인이 끝나지 않았어요. 아무것도 바뀌지 않았어요.
+The sign-in didn't finish. Nothing changed. Check the internet connection and try again.	로그인이 끝나지 않았어요. 아무것도 바뀌지 않았어요. 인터넷 연결을 확인하고 다시 시도하세요.
+The sign-in to Nextendo ran out. Sign in again to see this.	Nextendo 로그인이 만료됐어요. 보려면 다시 로그인하세요.
+The sign-in to Nextendo ran out. Sign in again under Users.	Nextendo 로그인이 만료됐어요. '사용자'에서 다시 로그인하세요.
+This Nextendo account blocked 3decker-NX. Allow it again under the account's apps on nextendo.network.	이 Nextendo 계정이 3decker-NX를 차단했어요. nextendo.network의 계정 앱에서 다시 허용하세요.
+This Nextendo account is closed. Connect another one.	이 Nextendo 계정은 폐쇄됐어요. 다른 계정을 연결하세요.
+This Nextendo account plays online on another device right now. Here it works a few minutes after that game ends.	이 Nextendo 계정이 지금 다른 기기에서 온라인 플레이 중이에요. 그 게임이 끝나고 몇 분 뒤에 여기서 돼요.
+This needs one more sign-in	로그인이 한 번 더 필요해요
+This sign-in is from before 3decker-NX showed friends and play history. Sign in once more and allow them on Nextendo's page.	3decker-NX가 친구와 플레이 기록을 보여주기 전의 로그인이에요. 한 번 더 로그인하고 Nextendo 페이지에서 허용하세요.
+This version of 3decker-NX can't sign in to Nextendo.	이 버전의 3decker-NX는 Nextendo에 로그인할 수 없어요.
+Turned away by Nextendo	Nextendo가 거절함
+Unblock	차단 해제
+Under an hour	1시간 미만
+Use the phone's own	휴대폰 자체 사용
+Waiting for an answer	응답 기다리는 중
+Wants to be friends	친구가 되고 싶어 해요
+You sign in on nextendo.network. 3decker-NX never asks for your password.	nextendo.network에서 로그인해요. 3decker-NX는 비밀번호를 묻지 않아요.
+Your flag in games	게임 속 내 국기
+Your flag in games: none yet	게임 속 내 국기: 아직 없음
+Your friend's code is on their account page in 3decker-NX, or on nextendo.network.	친구 코드는 3decker-NX의 친구 계정 페이지나 nextendo.network에 있어요.
+Your friends on Nextendo see which game you play only after you turn on Show friends what I play, on your Online account in Settings › Users.	Nextendo 친구는 설정 › 사용자의 온라인 계정에서 '친구에게 내가 하는 게임 보여주기'를 켠 뒤에만 내가 하는 게임을 볼 수 있어요.
+Yours is the same.	내 것도 같아요.
+Frame	프레임
+Power	전력
+Battery temperature and level	배터리 온도와 잔량
+Bottom	아래
+Build tag	빌드 태그
+Centre	가운데
+Classic	클래식
+Custom	사용자 지정
+Frame rate and frame time	프레임 레이트와 프레임 시간
+Frame time graph and 1% low	프레임 시간 그래프와 1% 최저
+Items	항목
+Memory: the game's and the phone's	메모리: 게임과 휴대폰
+Minimal	최소
+Pill	알약
+Position	위치
+Power draw (W)	소비 전력(W)
+Preset	프리셋
+Table	표
+Throttle dot (green / yellow / red)	스로틀 점(초록 / 노랑 / 빨강)
+Top	위
+With bottom stats	아래 통계 포함
+Build makes the game's .nup from your files and uses this pack	'빌드'가 내 파일로 게임의 .nup을 만들고 이 팩을 사용해요
+Build uses this pack	'빌드'가 이 팩을 사용해요
+Delete its working files first (the folder is under Details), then import the pack.	먼저 작업 파일을 삭제한 뒤(폴더는 '세부 정보'에 있어요) 팩을 가져오세요.
+Import the pack again, or give that folder its name back.	팩을 다시 가져오거나 그 폴더의 이름을 되돌리세요.
+The pack could not be read	팩을 읽을 수 없었어요
+The pack could not be imported: the app ran into an error (see Details)	팩을 가져올 수 없었어요: 앱에 오류가 생겼어요('세부 정보' 참고)
+Built before companions could read the game	컴패니언이 게임을 읽을 수 있게 되기 전에 빌드됨
+Direct actions are off	직접 조작 꺼짐
+Parts of this companion may stay empty because the game's build is missing a file they need. Rebuild the game to fix that.	게임 빌드에 필요한 파일이 없어 이 컴패니언의 일부가 비어 있을 수 있어요. 게임을 다시 빌드하면 고쳐져요.
+This companion can act in the game directly, but the game's build is missing a file it needs for that, so it presses buttons instead. Rebuild the game to turn direct actions on.	이 컴패니언은 게임에서 직접 조작할 수 있지만, 빌드에 필요한 파일이 없어 대신 버튼을 눌러요. 직접 조작을 켜려면 게임을 다시 빌드하세요.
+Build the game first. Its companion is installed next to the build.	먼저 게임을 빌드하세요. 컴패니언은 빌드 옆에 설치돼요.
+Catalog not loaded. Check the connection.	카탈로그를 불러오지 못했어요. 연결을 확인하세요.
+Checking the catalog…	카탈로그 확인 중…
+Removing the companion…	컴패니언 삭제 중…
+The dual-screen companion is deleted from this device. The catalog can install it again.	두 화면 컴패니언이 이 기기에서 삭제돼요. 카탈로그에서 다시 설치할 수 있어요.
+Versions	버전
+Add again	다시 추가
+Added where the game cannot read it. Delete it and add the mod's download again	게임이 읽을 수 없는 곳에 추가됐어요. 삭제하고 MOD의 다운로드를 다시 추가하세요
+Another game is being built with mods. Wait for it to finish.	다른 게임이 MOD를 넣어 빌드 중이에요. 끝날 때까지 기다리세요.
+Another mod is being installed. Add this one when it is done.	다른 MOD를 설치 중이에요. 끝나면 이 MOD를 추가하세요.
+Build with mods	MOD를 넣어 빌드
+Built	빌드됨
+Cannot build with mods	MOD를 넣어 빌드할 수 없어요
+Cannot build with these mods	이 MOD로는 빌드할 수 없어요
+Change order	순서 변경
+Close the game first	먼저 게임을 닫으세요
+Code mods need a build of their own: until it is made, Play waits for it. The normal build is kept as it is.	코드 MOD는 자체 빌드가 필요해요. 만들어질 때까지 '플레이'는 기다려요. 일반 빌드는 그대로 남아요.
+Code: needs a build with mods	코드: MOD 빌드 필요
+Convert	변환
+Counting its files…	파일 세는 중…
+Delete failed	삭제 실패
+Delete this mod	이 MOD 삭제
+Delete this mod?	이 MOD를 삭제할까요?
+Empty	비어 있음
+Files	파일
+Install mod…	MOD 설치…
+Its files stay on this device. Its own code goes, it cannot run here.	파일은 이 기기에 남아요. MOD의 자체 코드는 여기서 실행할 수 없어 빠져요.
+Not changed	바뀌지 않음
+Nothing to build	빌드할 것 없음
+Order of the mods	MOD 순서
+Ready. Play starts the game with its code mods.	준비됐어요. '플레이'하면 코드 MOD를 넣은 게임이 시작돼요.
+Rebuild with mods	MOD를 넣어 다시 빌드
+The code mods that are on have no module (main, subsdk…) and no patch (.ips, .ips32 or .pchtxt) in them. Turn them off, or install them again.	켜진 코드 MOD에 모듈(main, subsdk…)도 패치(.ips, .ips32, .pchtxt)도 없어요. 끄거나 다시 설치하세요.
+The files of this version could not be made.	이 버전의 파일을 만들 수 없었어요.
+The new order applies from the game's next start.	새 순서는 게임의 다음 실행부터 적용돼요.
+Until that is done, the mod stays as it is.	그때까지 MOD는 그대로예요.
+Wait a moment	잠시 기다리세요
+Wait for the build	빌드를 기다리세요
+When two mods that are on have the same file, the one higher in the list wins.	켜진 MOD 두 개에 같은 파일이 있으면 목록에서 위쪽이 우선해요.
+Applies at the next start (this run takes no live changes: DM_CTL is off).	다음 실행부터 적용돼요(이번 실행은 실시간 변경을 받지 않아요: DM_CTL 꺼짐).
+Applies at the next start.	다음 실행부터 적용돼요.
+Mode: performance (the only shader set this frame generation uses)	모드: 성능(이 프레임 생성이 쓰는 유일한 셰이더 세트)
+Not in this version of the app.	이 앱 버전에는 없어요.
+Now: adding frames.	현재: 프레임 추가 중.
+Now: could not start. Share log has the details.	현재: 시작하지 못했어요. 자세한 내용은 '로그 공유'에 있어요.
+Now: needs your Lossless.dll. Pick it in Settings › Graphics › Frame generation.	현재: 직접 가진 Lossless.dll이 필요해요. 설정 › 그래픽 › 프레임 생성에서 선택하세요.
+Now: not in this version of the app.	현재: 이 앱 버전에는 없어요.
+Now: this phone's GPU cannot run it.	현재: 이 휴대폰의 GPU는 실행할 수 없어요.
+Now: waiting for a steady frame rate.	현재: 안정적인 프레임 레이트를 기다리는 중.
+Now: your Lossless.dll could not be read. Pick it again in Settings.	현재: Lossless.dll을 읽을 수 없었어요. 설정에서 다시 선택하세요.
+This build has no frame rate cap.	이 빌드에는 프레임 레이트 제한이 없어요.
+This version of the app has no frame rate cap.	이 앱 버전에는 프레임 레이트 제한이 없어요.
+Off. Turn it on for a start and play without logs and notices.	끔. 켜면 로그와 알림 없이 시작하고 플레이해요.
+On, but nothing below is picked.	켬. 하지만 아래에서 선택한 것이 없어요.
+This ARMSX2 touch profile has no buttons of a controller.	이 ARMSX2 터치 프로필에는 컨트롤러 버튼이 없어요.
+This file is not an ARMSX2 touch profile.	ARMSX2 터치 프로필 파일이 아니에요.
+App theme	앱 테마
+Default	기본
+Four colors	네 가지 색
+Light	밝게
+Red and blue	빨강과 파랑
+My layout	내 배치
+This file is not an on-screen controller layout.	화면 컨트롤러 배치 파일이 아니에요.
+This layout was made by a newer version of 3decker-NX. Update the app to use it.	이 배치는 더 새로운 3decker-NX에서 만들었어요. 쓰려면 앱을 업데이트하세요.
+This RetroArch overlay has no buttons of a controller.	이 RetroArch 오버레이에는 컨트롤러 버튼이 없어요.
+This RetroArch overlay places its buttons in pixels of its picture. Only overlays with normalized positions can be read.	이 RetroArch 오버레이는 이미지의 픽셀로 버튼을 배치해요. 정규화 좌표를 쓰는 오버레이만 읽을 수 있어요.
+This file is neither a 3decker-NX controller (.pnc) nor a RetroArch overlay.	3decker-NX 컨트롤러(.pnc)도 RetroArch 오버레이도 아니에요.
+The preview is not ready yet. Try again.	미리보기가 아직 준비되지 않았어요. 다시 시도하세요.
+These files hold more than one layout. Pick one layout, and its skin when it has one.	이 파일들에는 배치가 두 개 이상 있어요. 배치 하나와, 있으면 그 스킨을 선택하세요.
+This ARMSX2 backup has no touch profile.	이 ARMSX2 백업에는 터치 프로필이 없어요.
+This zip cannot be read.	이 zip을 읽을 수 없어요.
+It was made for a newer version of 3decker-NX.	더 새로운 3decker-NX용으로 만들어졌어요.
+Its skin.json is not a skin's description.	skin.json이 스킨 설명 파일이 아니에요.
+This file is not a skin: a skin is a .zip with pictures of the controls.	스킨 파일이 아니에요: 스킨은 컨트롤 이미지가 든 .zip이에요.
+Cemu (SSimco's Android port)	Cemu(SSimco의 Android 포트)
+Every amiibo's name, use and picture	모든 amiibo의 이름, 용도, 이미지
+From Eden and lsfg-vk	Eden과 lsfg-vk에서
+Its notice	고지문
+Loads a custom GPU driver	커스텀 GPU 드라이버를 불러와요
+Read	읽기
+Shader translation, the default Miis	셰이더 변환, 기본 Mii
+Some fixes, adapted	일부 수정 사항(개조)
+The Miis' colours and face layout	Mii의 색상과 얼굴 배치
+The companions' runtime	컴패니언의 런타임
+The font games fall back to	게임이 대신 쓰는 글꼴
+Unpacks the Mii parts' textures	Mii 부품의 텍스처를 풀어요
+Unpacks the shader library	셰이더 라이브러리를 풀어요
 # Texts made with a value in them: {} stands for the value
 # Cheat and mod downloads (from Cherry Native 1.2.0)
 # Controls: a button that stays pressed, turbo and macros (upstream #3543)
