@@ -27,6 +27,8 @@ final class DamagedAsk {
         if (!f.isFile()) return false;
         String mark = mark(f.getPath(), f.length(), f.lastModified()), key = "whole_" + g.titleId;
         SharedPreferences p = Prefs.of(a);
+        boolean test = BuildConfig.NX_TEST && new File(a.getExternalFilesDir(null), "damaged-again").delete();   // the test app only: as if the next file were cut
+        if (test) { p.edit().remove(key).commit(); anyway.remove(mark); }
         if (anyway.contains(mark) || mark.equals(p.getString(key, null))) return false;
         if (looking) return true;   // a second tap on Play
         looking = true;
@@ -41,7 +43,8 @@ final class DamagedAsk {
             boolean bad = false;
             AtomicBoolean late = new AtomicBoolean();
             try {
-                bad = Nup.open(f).blank(() -> { if (android.os.SystemClock.elapsedRealtime() > end) late.set(true); return late.get(); }) != null;
+                bad = Nup.open(f).blank(() -> { if (android.os.SystemClock.elapsedRealtime() > end) late.set(true); return late.get(); }) != null || test;
+                android.util.Log.i("nxnative", "game file looked at in " + (android.os.SystemClock.elapsedRealtime() - end + LIMIT_MS) + " ms: " + (bad ? "cut" : "whole"));
                 if (!bad) p.edit().putString(key, mark).apply();
             } catch (IOException | RuntimeException e) {
                 android.util.Log.i("nxnative", "game file not looked at: " + (late.get() ? "too slow" : e.getClass().getSimpleName()));   // the start says what is wrong with one that does not open

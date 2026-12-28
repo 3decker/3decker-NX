@@ -40,7 +40,7 @@ class SaveStates(unittest.TestCase):
         self.assertIn('if (states) place(); System.loadLibrary("nxhost")', (JAVA / 'Native.java').read_text(encoding='utf-8'))
         self.assertIn("'nxhost', 'nxplace', 'nxlaunch'", read('android/app/build.gradle'), 'the APK carries nxplace')
         ss = (JAVA / 'SaveStates.java').read_text(encoding='utf-8')
-        self.assertIn('"standard".equals(BuildConfig.NX_FLAVOR)', ss)
+        self.assertIn('!"mali".equals(BuildConfig.NX_FLAVOR)', ss)
         self.assertLess(ss.index('SaveStore.backupRunning('), ss.index('Native.stateLoad('), 'the save is copied before a load')
 
     def test_header_layout(self):

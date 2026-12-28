@@ -47,8 +47,8 @@ final class SaveStates {
     private static boolean busy;                                          // UI thread: a state is being written or read
     private static final List<Integer> later = new ArrayList<>();         // the screen's events that came meanwhile
 
-    /** Whether this build has them (the standard one: CMake NX_SAVESTATES) and the player turned them on for this game */
-    static boolean available() { return BuildConfig.NX_GENERIC_HOST && "standard".equals(BuildConfig.NX_FLAVOR); }
+    /** Whether this build has them (the standard and Legacy ones: CMake NX_SAVESTATES) and the player turned them on for this game */
+    static boolean available() { return BuildConfig.NX_GENERIC_HOST && !"mali".equals(BuildConfig.NX_FLAVOR); }
     static boolean on(Context c, String titleId) { return available() && Prefs.saveStates(c, titleId); }
 
     /** The screen's events to the host (GameActivity): while a state is written or read the game's threads are the host's, so a suspension waits for its end */

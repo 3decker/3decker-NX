@@ -376,7 +376,7 @@ void dm_state_ctl(int load, const char *path) {
     if (path && *path) snprintf(p, sizeof p, "%s", path); else snprintf(p, sizeof p, "%s.state", c ? c : "/tmp/dm");
     (load ? dm_state_load : dm_state_save)(p, m, sizeof m);
 }
-#else   // NX_SAVESTATES: the Mali and Legacy flavors have none
+#else   // NX_SAVESTATES: the Mali flavor has none
 #include <stdio.h>
 #include "hle_savestate.h"
 int dm_state_save(const char *path, char *msg, size_t n) { (void)path; snprintf(msg, n, "this version of the app has no save states"); return 0; }

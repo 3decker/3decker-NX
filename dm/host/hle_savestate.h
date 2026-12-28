@@ -7,7 +7,7 @@
 #include <stdlib.h>
 // 3DECKER-NX: the switch. Save states need the host's and the game's memory at fixed addresses, so they are asked for before the game starts: DM_SAVESTATES=1 (Save states in the
 // app's settings, off unless the player turns it on). Without it nothing here changes an address, an allocator or a thread. NX_SAVESTATES: compiled in (the standard
-// flavor; android/host/CMakeLists.txt); the Mali and Legacy flavors answer that they have none
+// flavor; android/host/CMakeLists.txt); the Mali flavor answers that it has none
 #ifdef NX_SAVESTATES
 static inline int dm_ss_on(void) { static int on = -1; int v = __atomic_load_n(&on, __ATOMIC_RELAXED); if (v < 0) { const char *e = getenv("DM_SAVESTATES"); v = e && *e == '1'; __atomic_store_n(&on, v, __ATOMIC_RELAXED); } return v; }
 #else
