@@ -5309,19 +5309,519 @@ Original	원본
 Stretch uses the whole screen and changes the picture's shape.	'늘이기'는 화면 전체를 쓰며 화면 모양이 바뀌어요.
 Stretch uses the whole screen and changes the picture's shape. Fill keeps the shape and cuts off the edges.	'늘이기'는 화면 전체를 쓰며 화면 모양이 바뀌어요. '채우기'는 모양을 유지하고 가장자리를 잘라요.
 Filter	필터
+Normal	보통
+Sharp	선명
+LCD	LCD
+CRT	CRT
+Higher looks sharper and needs a faster phone. It changes the next time you open a game.	높을수록 더 선명하며 더 빠른 휴대폰이 필요해요. 다음에 게임을 열 때 바뀌어요.
+Colors of black and white games	흑백 게임의 색
+Gray	회색
+Classic green	클래식 녹색
+Game Boy Pocket	Game Boy Pocket
+Game Boy Light	Game Boy Light
+Only for the first Game Boy's games. It changes the next time you open a game.	초대 Game Boy 게임에만. 다음에 게임을 열 때 바뀌어요.
+Sharp shows clean pixels. LCD draws a handheld's grid and CRT an old TV's lines.	'선명'은 깨끗한 픽셀을 보여줘요. LCD는 휴대용 기기의 격자를, CRT는 옛 TV의 선을 그려요.
+Ignore and play	무시하고 플레이
+Ignore and use it	무시하고 사용
+{} is made for {} and this phone has {}. Games can close or look wrong with it. If you ignore this warning, your reports will say so.	{}은(는) {}용인데 이 휴대폰은 {}예요. 게임이 닫히거나 이상하게 보일 수 있어요. 이 경고를 무시하면 신고에 그렇게 표시돼요.
+Installed {}, but not picked: it is made for {}. To use it anyway, pick it in the driver list.	{}을(를) 설치했지만 선택하지 않았어요: {}용이에요. 그래도 쓰려면 드라이버 목록에서 선택하세요.
 # 1.7.3: Memory, and why a game closed
+More room for the game	게임 공간 늘리기
+Save memory	메모리 절약
+Save the most	최대 절약
+As the app decides for this phone.	앱이 이 휴대폰에 맞게 정해요.
+For a game that runs out of its own memory. It does not free the phone's memory. If the game gets worse, go back to Automatic.	게임 자체 메모리가 부족해지는 게임용이에요. 휴대폰 메모리를 비우지는 않아요. 게임이 나빠지면 '자동'으로 돌아가세요.
+For a phone short of memory. The same as RAM saver: textures go to a file, which needs gigabytes free.	메모리가 부족한 휴대폰용. 'RAM 절약'과 같아요: 텍스처가 파일로 가며 수 GB의 여유가 필요해요.
+RAM saver, fewer textures kept, and 0.75x scale if you did not pick one. Loads slower and can stutter more.	RAM 절약, 유지 텍스처 감소, 직접 고르지 않았다면 0.75x 배율. 로딩이 느리고 더 끊길 수 있어요.
+More room for a game that runs out of its own memory, or less of the phone's memory used. From the next start.	게임 자체 메모리가 부족한 게임에 공간을 늘리거나, 휴대폰 메모리를 덜 써요. 다음 실행부터.
+Default (Memory: {})	기본값(메모리: {})
+Why: the GPU driver failed.	이유: GPU 드라이버가 실패했어요.
+Why: an error in the game's own code.	이유: 게임 자체 코드의 오류.
+Why: the phone ran out of memory (RAM).	이유: 휴대폰 메모리(RAM)가 부족해졌어요.
+Why: there is not enough 32-bit memory for this game on this phone.	이유: 이 휴대폰에는 이 게임에 필요한 32비트 메모리가 부족해요.
+Why: the memory the game has for itself is full.	이유: 게임 자체 메모리가 가득 찼어요.
+Why: the app could not get more memory.	이유: 앱이 메모리를 더 받지 못했어요.
+Why: an error in this app.	이유: 이 앱의 오류.
+Why: we don't know. The log does not say enough.	이유: 알 수 없어요. 로그에 충분한 정보가 없어요.
+The game asked for more memory and there was none left in the part it has for itself.	게임이 메모리를 더 요청했지만 자체 몫에 남은 것이 없었어요.
+In Memory, pick More room for the game and start it again.	'메모리'에서 '게임 공간 늘리기'를 고르고 다시 시작하세요.
+Share log helps fix it.	'로그 공유'가 고치는 데 도움이 돼요.
+More room for the game can help here.	여기서는 '게임 공간 늘리기'가 도움이 될 수 있어요.
+In Memory you can make this game use less of the phone's memory.	'메모리'에서 이 게임이 휴대폰 메모리를 덜 쓰게 할 수 있어요.
+Another GPU driver can help here.	여기서는 다른 GPU 드라이버가 도움이 될 수 있어요.
+This game's GPU driver is made for another GPU: another one can help.	이 게임의 GPU 드라이버는 다른 GPU용이에요: 다른 것이 도움이 될 수 있어요.
+Open Memory	'메모리' 열기
+Change GPU driver	GPU 드라이버 변경
+Android closed it while it was in the background, without saying why. This is often for memory. Unsaved progress is lost.	백그라운드에 있는 동안 Android가 이유 없이 닫았어요. 메모리 때문인 경우가 많아요. 저장 안 한 진행 상황은 사라져요.
+The game's own code stopped the run (svcBreak: the SDK's fatal abort).	게임 자체 코드가 실행을 멈췄어요(svcBreak: SDK의 치명적 중단).
+Driver crash guard	드라이버 충돌 방지
+Remembers a graphics program that made the phone's graphics driver crash, and goes on without that object from the next start. In the Mali app with the phone's own driver this is always on. Untested. Restart to apply.	휴대폰 그래픽 드라이버를 충돌시킨 그래픽 프로그램을 기억했다가 다음 실행부터 그 객체 없이 진행해요. 휴대폰 자체 드라이버를 쓰는 Mali 앱에서는 항상 켜져 있어요. 테스트 전. 다시 시작하면 적용돼요.
+The folder with this build's working files was deleted during the build. Tap Retry.	빌드 작업 파일 폴더가 빌드 중에 삭제됐어요. '재시도'를 탭하세요.
+The folder with this build's working files was deleted during the build. Try again from the game's Mods section: hold the cover, then open the Game tab.	빌드 작업 파일 폴더가 빌드 중에 삭제됐어요. 게임의 MOD 섹션에서 다시 시도하세요: 표지를 길게 누른 뒤 '게임' 탭을 여세요.
+The app could not reach the storage with the game files for 2 minutes. Check that it is connected. Tap Retry.	앱이 2분 동안 게임 파일이 있는 저장 공간에 접근할 수 없었어요. 연결돼 있는지 확인하세요. '재시도'를 탭하세요.
+The app could not reach the storage with the game files for 2 minutes. Check that it is connected. Try again from the game's Mods section: hold the cover, then open the Game tab.	앱이 2분 동안 게임 파일이 있는 저장 공간에 접근할 수 없었어요. 연결돼 있는지 확인하세요. 게임의 MOD 섹션에서 다시 시도하세요: 표지를 길게 누른 뒤 '게임' 탭을 여세요.
 # NES and Super Nintendo (1.8.0)
+NES	NES
+Super Nintendo	Super Nintendo
+NES games folders	NES 게임 폴더
+NES games (.nes, .unf, .unif, or one in a .zip) in these folders show here.	이 폴더의 NES 게임(.nes, .unf, .unif 또는 .zip 안의 하나)이 여기에 나와요.
+NES games	NES 게임
+{} is a NES game. NES games are played from a folder: pick the folder that holds it, and every game in it shows here.	{}은(는) NES 게임이에요. NES 게임은 폴더에서 플레이해요: 게임이 든 폴더를 선택하면 안의 모든 게임이 여기에 나와요.
+This file could not be read as a NES game.	이 파일은 NES 게임으로 읽을 수 없었어요.
+The NES emulator stopped (error {}).	NES 에뮬레이터가 멈췄어요(오류 {}).
+Super Nintendo games folders	Super Nintendo 게임 폴더
+Super Nintendo games (.sfc, .smc, .swc, .fig, or one in a .zip) in these folders show here.	이 폴더의 Super Nintendo 게임(.sfc, .smc, .swc, .fig 또는 .zip 안의 하나)이 여기에 나와요.
+Super Nintendo games	Super Nintendo 게임
+{} is a Super Nintendo game. Super Nintendo games are played from a folder: pick the folder that holds it, and every game in it shows here.	{}은(는) Super Nintendo 게임이에요. Super Nintendo 게임은 폴더에서 플레이해요: 게임이 든 폴더를 선택하면 안의 모든 게임이 여기에 나와요.
+This file could not be read as a Super Nintendo game.	이 파일은 Super Nintendo 게임으로 읽을 수 없었어요.
+The Super Nintendo emulator stopped (error {}).	Super Nintendo 에뮬레이터가 멈췄어요(오류 {}).
+This game's cartridge has a special chip ({}) that the app cannot run yet, so the game was not started. Your file is fine.	이 게임 카트리지에는 앱이 아직 실행할 수 없는 특수 칩({})이 있어 게임을 시작하지 않았어요. 파일은 정상이에요.
+From GameTDB, a public cover database: only each game's code is sent. Game Boy, Nintendo DS, Nintendo 64, NES and Super Nintendo boxes come from the libretro-thumbnails collection on GitHub: the app downloads its list of names and asks for the box by the game file's name; nothing else is sent. Off: the game's own icon, or its first letter.	공개 표지 데이터베이스 GameTDB에서: 게임 코드만 보내요. Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo 상자는 GitHub의 libretro-thumbnails 모음에서: 앱이 이름 목록을 다운로드하고 게임 파일 이름으로 상자를 요청해요. 그 외에는 아무것도 보내지 않아요. 끔: 게임 자체 아이콘 또는 첫 글자.
+From GameTDB, a public cover database: only each game's code is sent. Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega and PlayStation boxes come from the libretro-thumbnails collection on GitHub: the app downloads its list of names and asks for the box by the game file's name; nothing else is sent. Off: the game's own icon, or its first letter.	공개 표지 데이터베이스 GameTDB에서: 게임 코드만 보내요. Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation 상자는 GitHub의 libretro-thumbnails 모음에서: 앱이 이름 목록을 다운로드하고 게임 파일 이름으로 상자를 요청해요. 그 외에는 아무것도 보내지 않아요. 끔: 게임 자체 아이콘 또는 첫 글자.
+No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy, Nintendo DS, Nintendo 64, NES and Super Nintendo games once their folder is added below.	아직 게임이 없어요. Switch 게임은 홈에 나열된 뒤 보이고, GameCube, Wii, Wii U, 3DS 게임은 각 콘솔에 폴더를 추가한 뒤, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo 게임은 아래에 폴더를 추가한 뒤 보여요.
+No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console; Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation and PSP games once their folder is added below.	아직 게임이 없어요. Switch 게임은 홈에 나열된 뒤 보이고, GameCube, Wii, Wii U, 3DS 게임은 각 콘솔에 폴더를 추가한 뒤, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega, PlayStation, PSP 게임은 아래에 폴더를 추가한 뒤 보여요.
+NES games, by Martin Freij, R. Danbrook, Rupert Carmichael and the libretro team	NES 게임, Martin Freij, R. Danbrook, Rupert Carmichael, libretro 팀
+The NES picture's TV filter, by Shay Green	NES 화면의 TV 필터, Shay Green
+Super Nintendo games: Mednafen's snes_faust, by the Mednafen team	Super Nintendo 게임: Mednafen의 snes_faust, Mednafen 팀
 # Sega and PlayStation (1.8.0)
+Sega	Sega
+PlayStation	PlayStation
+Sega games	Sega 게임
+PlayStation games	PlayStation 게임
+Sega games folders	Sega 게임 폴더
+PlayStation games folders	PlayStation 게임 폴더
+Genesis / Mega Drive (.md, .gen, .smd, .bin), Master System (.sms), Game Gear (.gg), Sega CD (.cue, .chd, .iso, .m3u) and 32X (.32x) games in these folders show here.	이 폴더의 Genesis / Mega Drive(.md, .gen, .smd, .bin), Master System(.sms), Game Gear(.gg), Sega CD(.cue, .chd, .iso, .m3u), 32X(.32x) 게임이 여기에 나와요.
+PlayStation games (.cue with its .bin, .chd, .pbp, .iso, .m3u) in these folders show here.	이 폴더의 PlayStation 게임(.bin이 있는 .cue, .chd, .pbp, .iso, .m3u)이 여기에 나와요.
+{} is a Sega game. Sega games are played from a folder: pick the folder that holds it, and every game in it shows here.	{}은(는) Sega 게임이에요. Sega 게임은 폴더에서 플레이해요: 게임이 든 폴더를 선택하면 안의 모든 게임이 여기에 나와요.
+This file could not be read as a Sega game.	이 파일은 Sega 게임으로 읽을 수 없었어요.
+This file could not be read as a PlayStation game.	이 파일은 PlayStation 게임으로 읽을 수 없었어요.
+The Sega emulator stopped (error {}).	Sega 에뮬레이터가 멈췄어요(오류 {}).
+The PlayStation emulator stopped (error {}).	PlayStation 에뮬레이터가 멈췄어요(오류 {}).
+The game could not be copied to the app's own folder. Check that the phone has free space.	게임을 앱 자체 폴더에 복사할 수 없었어요. 휴대폰에 여유 공간이 있는지 확인하세요.
+This disc also needs the file {}, and the folder it was opened from does not show it to the app. Put the games in a folder of the phone's own storage and add that folder.	이 디스크에는 {} 파일도 필요한데, 연 폴더가 앱에 그 파일을 보여주지 않아요. 게임을 휴대폰 자체 저장 공간의 폴더에 넣고 그 폴더를 추가하세요.
+This disc also needs the file {}, and it is not in the same folder. A .cue names its tracks: keep them together, with their own names.	이 디스크에는 {} 파일도 필요한데 같은 폴더에 없어요. .cue는 트랙 이름을 적어둬요: 원래 이름 그대로 함께 두세요.
+Sega 32X games are experimental here and need three files from your own console (its BIOS). Missing now: {}. If you have it, pick it and the app keeps a copy.	Sega 32X 게임은 여기서 실험적이며 내 본체의 파일 3개(BIOS)가 필요해요. 지금 없는 것: {}. 있다면 선택하면 앱이 사본을 보관해요.
+Sega CD games need a file from your own console: its BIOS, {}. If you have it, pick it and the app keeps a copy. Each region's discs need that region's file.	Sega CD 게임에는 내 본체의 파일인 BIOS {}이(가) 필요해요. 있다면 선택하면 앱이 사본을 보관해요. 각 지역 디스크에는 그 지역 파일이 필요해요.
+Choose file	파일 선택
+This phone has no app to pick a file with.	이 휴대폰에는 파일을 고를 수 있는 앱이 없어요.
+That file is not a BIOS the app can use as {}. Nothing was changed.	그 파일은 앱이 {}(으)로 쓸 수 있는 BIOS가 아니에요. 아무것도 바뀌지 않았어요.
+Kept. It is used the next time you open a game.	보관했어요. 다음에 게임을 열 때 써요.
+Change disc	디스크 바꾸기
+Disc {}	디스크 {}
+Analog mode: on	아날로그 모드: 켬
+Analog mode: the game decides	아날로그 모드: 게임이 정함
+Use my console's BIOS	내 본체의 BIOS 사용
+Higher looks sharper, uses the phone's graphics chip and is a test here: if a game shows wrong, go back to 1x. It changes the next time you open a game.	높을수록 더 선명하며 휴대폰의 그래픽 칩을 써요. 여기서는 테스트예요: 게임이 이상하게 보이면 1x로 돌아가세요. 다음에 게임을 열 때 바뀌어요.
+Sega Genesis, Master System, Game Gear, Sega CD and 32X games, by Michael Pavone and the libretro team	Sega Genesis, Master System, Game Gear, Sega CD, 32X 게임, Michael Pavone, libretro 팀
+PlayStation games: a fork of DuckStation as it was under the GPL, by Connor McLaughlin and the libretro team	PlayStation 게임: GPL 시절의 DuckStation 포크, Connor McLaughlin, libretro 팀
+OpenBIOS (in SwanStation)	OpenBIOS(SwanStation 내)
+The PlayStation's start-up program, written anew by the PCSX-Redux authors	PCSX-Redux 제작자들이 새로 작성한 PlayStation 시작 프로그램
+Libraries in BlastEm and SwanStation	BlastEm과 SwanStation의 라이브러리
+Use the app's folder: {}	앱 폴더 사용: {}
+Give us your opinion	의견 남기기
+Stars and a comment on how the app is going for you	앱 사용이 어떤지 별점과 의견
+How is 3decker-NX going for you?	3decker-NX는 어떤가요?
+Tap the stars. It helps us know what to improve.	별을 탭하세요. 무엇을 개선할지 아는 데 도움이 돼요.
+What went wrong? (optional)	무엇이 잘못됐나요?(선택 사항)
+What is the main problem? Pick one to send your opinion	주된 문제가 뭔가요? 하나를 골라야 의견을 보낼 수 있어요
+My game does not open	게임이 열리지 않아요
+It closes by itself	저절로 닫혀요
+The picture or sound is wrong	화면이나 소리가 이상해요
+It is hard to use	쓰기 어려워요
+Tell us what happened	무슨 일이 있었는지 알려주세요
+A random number of this installation goes too, so that only your last opinion counts. It says nothing about you.	이 설치의 임의 번호도 함께 가서 마지막 의견만 계산돼요. 나에 대한 정보는 없어요.
+Your comment (optional)	의견(선택 사항)
+1 star	별 1개
+{} stars	별 {}개
+Opinions are public on GitHub: don't write personal data (email, phone). This goes with your comment:	의견은 GitHub에 공개돼요: 개인 정보(이메일, 전화번호)는 쓰지 마세요. 의견과 함께 다음이 가요:
+Your opinion was sent. Thank you!	의견을 보냈어요. 고마워요!
+Your opinion was sent. We read them all to decide what to improve.	의견을 보냈어요. 무엇을 개선할지 정하려고 모두 읽어요.
+Your opinion was sent. If a game gave you trouble, open its page and tap Report this game: that report brings what we need to fix it. For anything else, ask the developer.	의견을 보냈어요. 게임에 문제가 있었다면 게임 페이지에서 '이 게임 신고'를 탭하세요: 그 신고에는 고치는 데 필요한 것이 담겨요. 다른 것은 개발자에게 물어보세요.
+Too many opinions today. Yours stays on this phone, and the app will offer to send it tomorrow.	오늘은 의견이 너무 많아요. 의견은 이 휴대폰에 남고, 앱이 내일 보낼지 물어볼게요.
+On December 25 our page was full and your opinion may not have reached us. Would you tell us again? Thank you!	12월 25일에 페이지가 가득 차서 의견이 전달되지 않았을 수 있어요. 다시 알려주실래요? 고마워요!
+Back to my opinion	내 의견으로 돌아가기
+How the app is going for you, from 1 to 5 stars, with a comment if you like and no account. The app also asks once a week at most, unless you tap Don't ask again. Opinions are public on GitHub.	앱 사용이 어떤지 별 1~5개와 원하면 의견을, 계정 없이 남겨요. 앱도 '다시 묻지 않기'를 누르지 않는 한 일주일에 최대 한 번 물어요. 의견은 GitHub에 공개돼요.
+Cannot read the free space of {}.	{}의 여유 공간을 읽을 수 없어요.
+The app cannot check the free space next to the game files. Check that All files access is on for the app.	앱이 게임 파일 옆의 여유 공간을 확인할 수 없어요. 앱의 '모든 파일 액세스'가 켜져 있는지 확인하세요.
+The app cannot write to the folder next to the game files. Check that All files access is on for the app, or move the game files to a folder the app can write to.	앱이 게임 파일 옆 폴더에 쓸 수 없어요. 앱의 '모든 파일 액세스'가 켜져 있는지 확인하거나, 게임 파일을 앱이 쓸 수 있는 폴더로 옮기세요.
+The game files cannot be read.	게임 파일을 읽을 수 없어요.
+The game files have no program {}.	게임 파일에 프로그램 {}이(가) 없어요.
+This app has no profile for program {} ({}).	이 앱에는 프로그램 {}({})의 프로필이 없어요.
+Android allows only so much background work a day. Open the app and tap Resume	Android는 하루에 백그라운드 작업을 제한해요. 앱을 열고 '이어하기'를 탭하세요
+Android did not let it start in the background. Open the app and tap Resume	Android가 백그라운드에서 시작하지 못하게 했어요. 앱을 열고 '이어하기'를 탭하세요
+Ready to play.	플레이 준비 완료.
+Cannot build this game	이 게임은 빌드할 수 없어요
+Converting the game's code takes a few minutes, in the background. The shaders are up to date.	게임 코드 변환은 백그라운드에서 몇 분 걸려요. 셰이더는 최신이에요.
+Delete the prepared pack too…	준비한 팩도 삭제…
+Delete working files…	작업 파일 삭제…
+Deleted. Your game files and saves are untouched.	삭제했어요. 게임 파일과 세이브는 그대로예요.
+Deleted: nothing. The screen stops showing the job.\n\nKept: its files in {}, the pack, your dump and your saves. Picking the same dump again finds the job.\n\nThe split's kept progress (a copy in the app's own storage) is deleted when a job of another game starts; until then an unfinished split resumes from it.	삭제: 없음. 화면에서 작업 표시가 사라져요.\n\n유지: {}의 파일, 팩, 덤프, 세이브. 같은 덤프를 다시 고르면 작업을 찾아요.\n\n분할의 보관된 진행 상황(앱 자체 저장 공간의 사본)은 다른 게임의 작업이 시작되면 삭제돼요. 그때까지는 끝나지 않은 분할이 거기서 이어져요.
+Deleting…	삭제 중…
+Forget this job…	이 작업 잊기…
+Game files: {}\nVersion: {}\nWorking files: {}\nBuild: {}	게임 파일: {}\n버전: {}\n작업 파일: {}\n빌드: {}
+Have a pack made elsewhere (on a computer, or exported from another phone)?	다른 곳(컴퓨터, 또는 다른 휴대폰에서 내보낸 것)에서 만든 팩이 있나요?
+Make the shaders?	셰이더를 만들까요?
+Making the game's shaders for this phone, {}, in the background.	이 휴대폰용 게임 셰이더를 백그라운드에서 만드는 중({}).
+Manage	관리
+Not deleted: {} holds or is inside your dump.	삭제하지 않음: {}에 덤프가 있거나 덤프 안에 있어요.
+Not deleted: {} holds or is inside your save folder.	삭제하지 않음: {}에 세이브 폴더가 있거나 세이브 폴더 안에 있어요.
+Pause first to forget or delete.	잊거나 삭제하려면 먼저 일시중지하세요.
+Pick another pack folder	다른 팩 폴더 선택
+Prepare {}?	{}을(를) 준비할까요?
+Preparing {}	{} 준비 중
+Resume the build?	빌드를 이어할까요?
+The app could not save this build's progress: {}	앱이 이 빌드의 진행 상황을 저장할 수 없었어요: {}
+The app could not use this build: {}\n\nBuild: {}	앱이 이 빌드를 사용할 수 없었어요: {}\n\n빌드: {}
+The build could not start: {}	빌드를 시작할 수 없었어요: {}
+The build is not finished	빌드가 끝나지 않았어요
+The shaders are up to date: nothing to make.	셰이더가 최신이에요: 만들 것이 없어요.
+Untested game version of {}	테스트 안 한 {}의 게임 버전
+Use a pack…	팩 사용…
+Use an existing pack…	기존 팩 사용…
+{}\n\nDump: {}\nWorking files: {}\nPack: {}\nLogs: {}	{}\n\n덤프: {}\n작업 파일: {}\n팩: {}\n로그: {}
+{} is ready to play. {}	{} 플레이 준비 완료. {}
+built with Try anyway	'그래도 시도'로 빌드됨
+Deleted:	삭제:
+· the working files in {} (rewritten code, split and translated shaders, the job's progress)	· {}의 작업 파일(다시 쓴 코드, 분할·변환한 셰이더, 작업 진행 상황)
+· the split's kept progress and the translated shaders kept in the app's own storage	· 앱 자체 저장 공간에 보관한 분할 진행 상황과 변환한 셰이더
+· the prepared pack and its shader library in {}	· {}의 준비한 팩과 셰이더 라이브러리
+This GPU driver cannot show the picture on this phone. Close the game and pick System driver in the game's page › Graphics › GPU driver.	이 GPU 드라이버는 이 휴대폰에서 화면을 표시할 수 없어요. 게임을 닫고 게임 페이지 › 그래픽 › GPU 드라이버에서 '시스템 드라이버'를 선택하세요.
+This phone's GPU driver cannot show the picture. Close the game and pick another one in the game's page › Graphics › GPU driver.	이 휴대폰의 GPU 드라이버는 화면을 표시할 수 없어요. 게임을 닫고 게임 페이지 › 그래픽 › GPU 드라이버에서 다른 것을 선택하세요.
+The GPU driver refused the images for the screen, so no picture could be shown.	GPU 드라이버가 화면용 이미지를 거부해 화면을 표시할 수 없었어요.
+This GPU driver cannot show the picture on this phone, so the screen stays black. Pick another one in Settings › GPU driver or the game's page › Graphics › GPU driver; System driver is the one to try first.	이 GPU 드라이버는 이 휴대폰에서 화면을 표시할 수 없어 화면이 검게 남아요. 설정 › GPU 드라이버 또는 게임 페이지 › 그래픽 › GPU 드라이버에서 다른 것을 선택하세요. 먼저 '시스템 드라이버'를 시도해 보세요.
+The GPU driver could not show the picture on this phone.	GPU 드라이버가 이 휴대폰에서 화면을 표시할 수 없었어요.
+The driver refused vkCreateSwapchainKHR in every format and usage tried.	드라이버가 시도한 모든 형식과 용도에서 vkCreateSwapchainKHR를 거부했어요.
+Pick System driver, or another one, in the game's page › Graphics › GPU driver.	게임 페이지 › 그래픽 › GPU 드라이버에서 '시스템 드라이버'나 다른 것을 선택하세요.
+Clock answer without internet	인터넷 없이 시계 응답
+For a game that stays on "Updating Game Data...": the game gets the phone's time when it asks for the internet clock. On by default for this game. Not tested yet. Restart the game to apply.	"Updating Game Data..."에 머무는 게임용: 게임이 인터넷 시계를 물으면 휴대폰 시간을 받아요. 이 게임은 기본으로 켜져요. 아직 테스트 전. 게임을 다시 시작하면 적용돼요.
+Would you recommend it to a friend? (optional)	친구에게 추천하시겠어요?(선택 사항)
+Maybe	아마도
+Do you know someone who would like it? Pass them the link.	좋아할 것 같은 사람이 있나요? 링크를 전해주세요.
+Copy link	링크 복사
+Show QR	QR 표시
+Link copied	링크를 복사했어요
+Share 3decker-NX	3decker-NX 공유
+Pass the link to a friend, or show them a QR code	친구에게 링크를 보내거나 QR 코드를 보여주세요
+The page helps your friend pick the right version. We only count how many times the link is shared and opened, not who does it.	이 페이지는 친구가 맞는 버전을 고르게 도와줘요. 링크가 공유·열린 횟수만 세며, 누구인지는 세지 않아요.
+I'm using 3decker-NX to play my own games from several consoles on Android. It's free and open source. See which version fits your phone: {}	3decker-NX로 Android에서 여러 콘솔의 내 게임을 플레이하고 있어요. 무료 오픈 소스예요. 내 휴대폰에 맞는 버전 확인: {}
+Your friend points their phone's camera here.	친구가 휴대폰 카메라를 여기에 비추면 돼요.
+QR code with the app's link	앱 링크 QR 코드
+Pass the app's link to a friend with any app on your phone, copy it, or show it as a QR code. The page it opens helps pick the right version. Only the number of times the link is shared and opened is counted, not who does it.	휴대폰의 아무 앱으로 앱 링크를 친구에게 보내거나, 복사하거나, QR 코드로 보여주세요. 열리는 페이지가 맞는 버전을 고르게 도와줘요. 링크가 공유·열린 횟수만 세며, 누구인지는 세지 않아요.
+No	아니요
+This part could not be shown ({}). Send us a picture of this line.	이 부분을 표시할 수 없었어요({}). 이 줄의 사진을 보내주세요.
+The keyboard is hidden	키보드가 숨겨져 있어요
+Android hides the on-screen keyboard because this device says a physical keyboard is connected. Turn on the on-screen keyboard in Android's settings to type here.	이 기기에 물리 키보드가 연결돼 있다고 해서 Android가 화면 키보드를 숨겨요. 여기에 입력하려면 Android 설정에서 화면 키보드를 켜세요.
+Open Android's settings	Android 설정 열기
+Android's keyboard settings did not open	Android의 키보드 설정이 열리지 않았어요
 # The missing update card on the game page (1.8.0)
+Game update	게임 업데이트
+Update {} is missing	업데이트 {}이(가) 없어요
+You have: version {}	현재: 버전 {}
+You have: an older update	현재: 이전 업데이트
+You have: the base game, with no update	현재: 업데이트 없는 기본 게임
+The app needs: update {}	앱에 필요: 업데이트 {}
+It is a file apart from the game. It is usually .nsp or .nsz and smaller than the game. Take it from your own console.	게임과 별개의 파일이에요. 보통 .nsp나 .nsz이고 게임보다 작아요. 내 본체에서 가져오세요.
+Choose the update file	업데이트 파일 선택
+Look in my folders	내 폴더에서 찾기
+Looking in your game folders. The update shows here when it is found.	게임 폴더에서 찾는 중이에요. 찾으면 업데이트가 여기에 나와요.
+The update the app needs is chosen now. Tap Build to try again.	앱에 필요한 업데이트를 선택했어요. '빌드'를 탭해 다시 시도하세요.
+That file is the base game, not the update	그 파일은 업데이트가 아니라 기본 게임이에요
+That file is a DLC, not the update	그 파일은 업데이트가 아니라 DLC예요
+That file is of another game	그 파일은 다른 게임의 것이에요
+The app could not read that file	앱이 그 파일을 읽을 수 없었어요
+Nothing changed. Copy the file again, and check that your console keys are in the app.	아무것도 바뀌지 않았어요. 파일을 다시 복사하고 본체 키가 앱에 있는지 확인하세요.
+Nothing changed. Look for the file of update {}.	아무것도 바뀌지 않았어요. 업데이트 {}의 파일을 찾으세요.
+Nothing changed. Look for the file of the game's update.	아무것도 바뀌지 않았어요. 게임 업데이트 파일을 찾으세요.
 # Each console's folders over its games (1.8.0)
+Folders of {}	{}의 폴더
+Where each console's games are. With one console chosen above, its folders are over its games.	각 콘솔의 게임 위치. 위에서 콘솔 하나를 고르면 그 폴더가 게임 위에 있어요.
 # Help by what the player needs, and the guide for a player of Peanuts (1.8.0)
+Something does not work	뭔가 안 돼요
+My games	내 게임
+Learn to use the app	앱 사용법 배우기
+Talk to us	연락하기
+What to do when something does not work, answers, and ways to talk to us.	안 될 때 할 일, 답변, 연락 방법.
+A game that fails, first steps, answers and ways to talk to us	안 되는 게임, 첫 단계, 답변, 연락 방법
+Problems, answers and contact	문제, 답변, 연락
+A game fails or runs slow	게임이 안 되거나 느려요
+Pick the game and tell us what happens	게임을 고르고 무슨 일인지 알려주세요
+Pick the game, say what happens and send it: the same report as on the game's page, with its log when there is one.	게임을 고르고 무슨 일인지 말한 뒤 보내세요: 게임 페이지의 신고와 같으며, 로그가 있으면 함께 가요.
+Which game?	어느 게임?
+Tap Report this game at the end of this page.	이 페이지 끝의 '이 게임 신고'를 탭하세요.
+I come from Peanuts	Peanuts에서 왔어요
+Use the games you have there without preparing them all again	거기의 게임을 모두 다시 준비하지 않고 사용
+How to bring your games, packs and saves from Peanuts Native, step by step, without preparing every game again.	Peanuts Native의 게임, 팩, 세이브를 게임을 다시 준비하지 않고 가져오는 방법을 단계별로.
+A save folder	세이브 폴더
+A .zip (from Back up saves, or a zipped save folder)	.zip('세이브 백업'으로 만든 것, 또는 압축한 세이브 폴더)
+Tap Send: no account is needed. Reports are public: they help others with your phone and help improve the settings.	'보내기'를 탭하세요: 계정이 필요 없어요. 신고는 공개돼요: 같은 휴대폰을 쓰는 사람과 설정 개선에 도움이 돼요.
+The sound is wrong	소리가 이상함
+Sound	소리
+What do you hear?	무엇이 들리나요?
+No sound at all	소리가 전혀 없음
+It cuts out or crackles	끊기거나 지직거림
+Some sounds or voices are missing	일부 소리나 목소리가 빠짐
+It is late or too slow	늦거나 너무 느림
+Noise or distorted sound	잡음이나 일그러진 소리
+What could be better? (tap all that apply)	무엇이 더 좋아지면 좋을까요?(해당하는 것 모두 탭)
+The sound	소리
+The phone gets hot	휴대폰이 뜨거워짐
+It runs slowly	느리게 실행됨
+The picture	화면
+It closes	닫힘
+Something else	다른 것
+Is this the same problem as your report #{}?	신고 #{}와(과) 같은 문제인가요?
+Yes, the same problem	네, 같은 문제
+No, another problem	아니요, 다른 문제
+The same problem as report #{}	신고 #{}와(과) 같은 문제
+More details (optional)	자세한 내용(선택 사항)
+See everything that is sent	보내는 모든 것 보기
+Other ways	다른 방법
+GitHub's page needs an account and does not take the log: with Send it goes.	GitHub 페이지는 계정이 필요하고 로그를 받지 않아요: '보내기'를 쓰면 로그도 가요.
+GitHub's page needs an account.	GitHub 페이지는 계정이 필요해요.
+Report #{} was sent. It shows players with a phone like yours how this game runs.	신고 #{}을(를) 보냈어요. 나와 같은 휴대폰을 쓰는 플레이어에게 이 게임의 실행 상태를 알려줘요.
+Report #{} was sent. If the developer has a question or news about it, it shows here, in the app.	신고 #{}을(를) 보냈어요. 개발자에게 질문이나 소식이 있으면 앱 안 여기에 나와요.
+News about your report	신고 소식
+The developer wrote to you	개발자가 글을 남겼어요
+The developer has news about your report #{}:	개발자가 신고 #{}에 대한 소식을 전해요:
+The developer has news about your report #{}	개발자가 신고 #{}에 대한 소식을 전해요
+The developer wrote about your report #{}:	개발자가 신고 #{}에 대해 글을 남겼어요:
+The developer wrote about your report #{}	개발자가 신고 #{}에 대해 글을 남겼어요
+Still happens	아직 그래요
+Tell the developer what happens now. The newest log helps the most.	지금 무슨 일인지 개발자에게 알려주세요. 최신 로그가 가장 도움이 돼요.
+Your answer and the app's version are added to the public report on GitHub.	답변과 앱 버전이 GitHub의 공개 신고에 추가돼요.
+Your reports	내 신고
+When the developer asks something or has news about a report you sent	보낸 신고에 개발자의 질문이나 소식이 있을 때
+Does it work now?	이제 되나요?
+You told us before that {} closed or did not open. Does it work now?	{}이(가) 닫히거나 열리지 않았다고 알려주셨어요. 이제 되나요?
+You told us before that {} did not finish preparing. Now it is prepared and it ran. Does it work now?	{}의 준비가 끝나지 않았다고 알려주셨어요. 이제 준비되고 실행됐어요. 이제 되나요?
+You told us before that {} looked wrong. Does it work now?	{}의 화면이 이상했다고 알려주셨어요. 이제 되나요?
+You told us before that {} ran slowly. Does it work now?	{}이(가) 느리게 실행됐다고 알려주셨어요. 이제 되나요?
+You told us before that the sound of {} was wrong. Does it work now?	{}의 소리가 이상했다고 알려주셨어요. 이제 되나요?
+Better, but not completely	나아졌지만 완전하진 않음
+Still the same	그대로예요
+How does it run now?	지금은 어떻게 실행되나요?
+It is sent as a public report on GitHub, next to your report #{}. Don't write personal data (email, phone).	신고 #{} 옆에 GitHub의 공개 신고로 보내요. 개인 정보(이메일, 전화번호)는 쓰지 마세요.
+Two controllers in Handheld mode	휴대 모드에서 컨트롤러 두 개
+With a second controller connected in Handheld mode, player 1 plays as in tabletop mode, each player with a controller of their own. Untested. Restart the game to apply.	휴대 모드에서 두 번째 컨트롤러를 연결하면 1P가 테이블 모드처럼 플레이하며, 각자 컨트롤러를 가져요. 테스트 전. 게임을 다시 시작하면 적용돼요.
 # Clear this build (public issue 28)
+Clear this build…	이 빌드 지우기…
+Clear this build	이 빌드 지우기
+Deletes everything this game's builds made, to start from the beginning. Asks first. Your saves and your own files stay.	이 게임의 빌드가 만든 모든 것을 삭제해 처음부터 시작해요. 먼저 물어봐요. 세이브와 내 파일은 남아요.
+Clear the build of {}?	{}의 빌드를 지울까요?
+Clear {}	{} 지우기
+Looking at what this build left…	이 빌드가 남긴 것 확인 중…
+There is nothing to clear for this game.	이 게임에는 지울 것이 없어요.
+This goes:	삭제되는 것:
+Prepared game (pack)	준비한 게임(팩)
+Prepared game with mods	MOD를 넣어 준비한 게임
+Working files	작업 파일
+Unfinished import	끝나지 않은 가져오기
+Game files made by the app	앱이 만든 게임 파일
+Game file made by the app (.nup)	앱이 만든 게임 파일(.nup)
+The game's .nup goes too: you must add the game again from your own file, which stays.	게임의 .nup도 삭제돼요: 내 파일(남아 있어요)에서 게임을 다시 추가해야 해요.
+You must add the game again from your own file, which stays.	내 파일(남아 있어요)에서 게임을 다시 추가해야 해요.
+The game's .nup stays: the app can't tell that it made it, so it may be your own file.	게임의 .nup은 남아요: 앱이 만들었는지 알 수 없어 내 파일일 수 있어요.
+The game's .nup stays: your original files were not all found, so it may be your only copy.	게임의 .nup은 남아요: 원본 파일을 모두 찾지 못해 유일한 사본일 수 있어요.
+The game's .nup stays: another game uses it, or it can't be removed safely.	게임의 .nup은 남아요: 다른 게임이 쓰거나 안전하게 삭제할 수 없어요.
+Your saves, your original game files, updates, DLC, keys, settings, mods and cheats stay.	세이브, 원본 게임 파일, 업데이트, DLC, 키, 설정, MOD, 치트는 남아요.
+This can't be undone. To play again, the game must be prepared from the beginning.	되돌릴 수 없어요. 다시 플레이하려면 처음부터 게임을 준비해야 해요.
+Clearing the build…	빌드 지우는 중…
+Build cleared	빌드를 지웠어요
+{} freed.	{} 확보.
+To play again, add the game from your own file and prepare it.	다시 플레이하려면 내 파일에서 게임을 추가하고 준비하세요.
+To play again, prepare the game from the beginning.	다시 플레이하려면 게임을 처음부터 준비하세요.
+Not everything was cleared	모두 지워지지 않았어요
+Tap Clear this build again to try once more.	'이 빌드 지우기'를 다시 탭해 한 번 더 시도하세요.
+This game is being prepared now. Stop it first, then clear its build.	이 게임은 지금 준비 중이에요. 먼저 중지한 뒤 빌드를 지우세요.
+This game waits in the queue. Remove it from the queue first, then clear it.	이 게임은 대기열에 있어요. 먼저 대기열에서 제거한 뒤 지우세요.
+A game is running. Close it first, then clear the build.	게임이 실행 중이에요. 먼저 닫은 뒤 빌드를 지우세요.
+A game is being prepared now. Wait until it ends, then clear this one.	지금 게임을 준비 중이에요. 끝난 뒤 이것을 지우세요.
+A copy of this game's files is running. Wait until it ends, then clear the build.	이 게임 파일 복사가 진행 중이에요. 끝난 뒤 빌드를 지우세요.
 # The standard APK on Android 12 (ApkFit, dm/tools/errors.tsv needs-*-apk) and Vulkan that did not start (vulkan-start)
+This phone needs the Legacy APK	이 휴대폰에는 Legacy APK가 필요해요
+This phone needs the Mali APK	이 휴대폰에는 Mali APK가 필요해요
+This phone has Android 12. In the APK you have, Switch games need Android 13; the Legacy APK runs them on Android 12.	이 휴대폰은 Android 12예요. 지금 APK에서는 Switch 게임에 Android 13이 필요해요. Legacy APK는 Android 12에서 실행해요.
+On the release page, get the APK with "legacy" in its name and install it over this app: your games and saves stay.	릴리스 페이지에서 이름에 "legacy"가 있는 APK를 받아 이 앱 위에 설치하세요: 게임과 세이브는 유지돼요.
+This phone has Android 12. In the APK you have, Switch games need Android 13; the Mali APK runs them on Android 12.	이 휴대폰은 Android 12예요. 지금 APK에서는 Switch 게임에 Android 13이 필요해요. Mali APK는 Android 12에서 실행해요.
+On the release page, get the APK with "mali" in its name and install it over this app: your games and saves stay.	릴리스 페이지에서 이름에 "mali"가 있는 APK를 받아 이 앱 위에 설치하세요: 게임과 세이브는 유지돼요.
+If you try anyway, the game will most likely close at the start.	그래도 시도하면 게임이 시작할 때 닫힐 가능성이 커요.
+Prepare anyway	그래도 준비
+This phone cannot run Switch 2 games	이 휴대폰은 Switch 2 게임을 실행할 수 없어요
+You can still prepare it, for another phone for example, but on this phone the game may not start.	다른 휴대폰용 등으로 준비할 수는 있지만 이 휴대폰에서는 게임이 시작되지 않을 수 있어요.
+This phone has Android 12. Switch 2 games need Android 13 or later, and no other APK changes that.	이 휴대폰은 Android 12예요. Switch 2 게임은 Android 13 이상이 필요하며, 다른 APK로도 달라지지 않아요.
+Switch 2 games need a Snapdragon (Adreno) GPU, and this phone has another one. No other APK changes that.	Switch 2 게임은 Snapdragon(Adreno) GPU가 필요한데 이 휴대폰은 다른 것이에요. 다른 APK로도 달라지지 않아요.
+The APK you have is made for Snapdragon (Adreno) GPUs. The Mali APK is the one made for this phone's GPU.	지금 APK는 Snapdragon(Adreno) GPU용이에요. 이 휴대폰 GPU에는 Mali APK가 맞아요.
+The standard APK on Android 12, whose Vulkan loader is 1.1: the Switch engine needs 1.3 and did not start.	Android 12의 표준 APK는 Vulkan 로더가 1.1이에요: Switch 엔진은 1.3이 필요해 시작하지 않았어요.
+This phone's GPU driver does not have the Vulkan the game needs, so the game could not start.	이 휴대폰의 GPU 드라이버에 게임이 필요한 Vulkan이 없어 게임이 시작할 수 없었어요.
+Vulkan did not start as the replay needs (the FATAL line says what was missing), and the host ended the run.	Vulkan이 리플레이에 필요한 대로 시작되지 않았고(FATAL 줄에 빠진 것이 나와요) 호스트가 실행을 끝냈어요.
+This phone's Android or its GPU driver does not have the Vulkan version the game needs, so nothing could be drawn.	이 휴대폰의 Android나 GPU 드라이버에 게임이 필요한 Vulkan 버전이 없어 아무것도 그릴 수 없었어요.
+The game needs a newer Vulkan than this phone's Android or its GPU driver has. Try picking another GPU driver in Settings › GPU driver, or update the phone's Android.	게임에 이 휴대폰의 Android나 GPU 드라이버보다 새 Vulkan이 필요해요. 설정 › GPU 드라이버에서 다른 드라이버를 고르거나 휴대폰 Android를 업데이트하세요.
+Another copy of this game on your list uses the same prepared game, so it stays.	목록의 이 게임 다른 사본이 같은 준비한 게임을 써서 남겨요.
+The prepared game in its own folder stays: the app can't tell that it made it.	자체 폴더의 준비한 게임은 남아요: 앱이 만들었는지 알 수 없어요.
+Measure and pick the faster way (profiled): may help heavy games, the frame rate can jump while it measures. Not tested yet	측정해 더 빠른 방식 고르기(profiled): 무거운 게임에 도움이 될 수 있고, 측정하는 동안 프레임 레이트가 출렁일 수 있어요. 아직 테스트 전
+Measured (profiled)	측정함(profiled)
+Pack not exported	팩을 내보내지 않았어요
+The pack was not imported because the screen changed. Import it again.	화면이 바뀌어 팩을 가져오지 않았어요. 다시 가져오세요.
+What happened?	무슨 일이 있었나요?
+It stopped with a message	메시지를 내며 멈췄어요
+The app closed by itself	앱이 저절로 닫혔어요
+It stayed at the same step for a long time	같은 단계에 오래 머물렀어요
+I left the app or the screen turned off	앱을 나갔거나 화면이 꺼졌어요
+The phone ran out of space	휴대폰 공간이 부족해졌어요
+The phone got very hot or turned off	휴대폰이 매우 뜨거워졌거나 꺼졌어요
+A newer version of the app is out: {}. This may already be different there: you can update and try Prepare again before you report it.	앱의 새 버전 {}이(가) 있어요. 거기서는 이미 달라졌을 수 있어요: 신고하기 전에 업데이트하고 '다시 준비'를 해보세요.
+See the update	업데이트 보기
+Android closed it: this app went over the memory Android allows one app. Closing other apps does not help. Turn on RAM saver or lower the resolution, and do not prepare a game while you play.	Android가 닫았어요: 앱이 Android가 한 앱에 허용하는 메모리를 넘었어요. 다른 앱을 닫아도 도움이 안 돼요. 'RAM 절약'을 켜거나 해상도를 낮추고, 플레이 중에는 게임을 준비하지 마세요.
+Android closed it while it was in the background, where it allows an app less memory. Unsaved progress is lost. Save in the game before you switch to another app.	백그라운드에 있는 동안 Android가 닫았어요. 백그라운드에서는 앱에 메모리를 더 적게 허용해요. 저장 안 한 진행 상황은 사라져요. 다른 앱으로 가기 전에 게임에서 저장하세요.
+Android's memory limit for each app ended the game while it was in the background.	백그라운드에 있는 동안 Android의 앱별 메모리 한도가 게임을 끝냈어요.
+Android closed the game in the background: this app was using more memory than Android allows it there. Unsaved progress is lost.	Android가 백그라운드의 게임을 닫았어요: 앱이 거기서 허용하는 것보다 메모리를 많이 썼어요. 저장 안 한 진행 상황은 사라져요.
+Save in the game before you switch to another app.	다른 앱으로 가기 전에 게임에서 저장하세요.
+Android's memory limit for each app ended the game.	Android의 앱별 메모리 한도가 게임을 끝냈어요.
+Android closed the game: this app went over the memory Android allows one app.	Android가 게임을 닫았어요: 앱이 Android가 한 앱에 허용하는 메모리를 넘었어요.
+Closing other apps does not help. Turn on RAM saver in the game's page › Advanced or lower Resolution, and do not prepare a game while you play.	다른 앱을 닫아도 도움이 안 돼요. 게임 페이지 › 고급에서 'RAM 절약'을 켜거나 해상도를 낮추고, 플레이 중에는 게임을 준비하지 마세요.
+Why: the app went over the memory Android allows one app.	이유: 앱이 Android가 한 앱에 허용하는 메모리를 넘었어요.
+The build stopped because its process ended (it went over the memory Android allows one app) and Android did not start it again. What it made so far is kept. Tap Resume on the game's card to go on.	프로세스가 끝나(Android가 한 앱에 허용하는 메모리 초과) 빌드가 멈췄고 Android가 다시 시작하지 않았어요. 지금까지 만든 것은 유지돼요. 게임 카드의 '이어하기'를 탭해 계속하세요.
+Android ended it: the app went over its memory limit.	Android가 끝냈어요: 앱이 메모리 한도를 넘었어요.
 # A build with mods whose profile is of another app version (GenericProfile.fits)
+This build with mods was made by another version of the app.	이 MOD 빌드는 다른 버전의 앱이 만들었어요.
 # GPU drivers: Android 10, the Mali APK (DriverAbi, MaliDriver.hint)
+Not in this driver: the Mali APK keeps its own copy of the game's GPU memory instead.	이 드라이버에는 없어요: Mali APK는 대신 게임 GPU 메모리의 자체 사본을 보관해요.
+This driver needs Android 11 or later. On this phone it cannot load, and the phone's own driver is used instead.	이 드라이버는 Android 11 이상이 필요해요. 이 휴대폰에서는 불러올 수 없어 휴대폰 자체 드라이버를 대신 써요.
+Start with the phone's own driver. A PanVK build can make a game run or look better, and another game worse. Check the release notes for your GPU model.	휴대폰 자체 드라이버로 시작하세요. PanVK 빌드는 어떤 게임은 더 잘 실행되거나 보이게 하고 다른 게임은 나빠지게 할 수 있어요. 내 GPU 모델의 릴리스 노트를 확인하세요.
 # What caused a session's stutters (LongFrames, FeedbackFlow.STUTTER_NOTE)
+Most of the stutters came from preparing graphics: they usually get better the second time.	끊김은 대부분 그래픽 준비 때문이었어요: 보통 두 번째에는 나아져요.
+Most of the stutters came from loading the game's textures.	끊김은 대부분 게임 텍스처를 불러오기 때문이었어요.
+Most of the stutters came from the graphics chip: it had too much to draw. A lower resolution can help.	끊김은 대부분 그래픽 칩 때문이었어요: 그릴 것이 너무 많았어요. 해상도를 낮추면 도움이 될 수 있어요.
+Most of the stutters came from reading the game's files.	끊김은 대부분 게임 파일을 읽기 때문이었어요.
+Most of the stutters came from the processor: it had too much to do.	끊김은 대부분 프로세서 때문이었어요: 할 일이 너무 많았어요.
+The stutter_ lines say how the game stuttered after its first minute: how many long frames, the longest one (ms), the seconds lost, and how much of that came from preparing graphics (shaders), textures, the graphics chip (gpu), files, the processor (cpu) or an unknown cause, in percent.	stutter_ 줄은 게임이 첫 1분 뒤에 어떻게 끊겼는지 알려줘요: 긴 프레임 수, 가장 긴 것(ms), 잃은 시간(초), 그중 그래픽 준비(shaders), 텍스처, 그래픽 칩(gpu), 파일, 프로세서(cpu), 알 수 없는 원인의 비율(%).
 # The save folder of a game of a collection (Folders.question, SavePick)
+You picked a save folder for {}, but the app kept playing the save in another folder. That is corrected now, so choose which save plays.	{}의 세이브 폴더를 골랐지만 앱이 다른 폴더의 세이브를 계속 썼어요. 이제 고쳤으니 어느 세이브를 쓸지 선택하세요.
+The folder you picked for {} holds a save, and so does the one the game plays now. Choose which save plays.	{}용으로 고른 폴더와 게임이 지금 쓰는 폴더 둘 다에 세이브가 있어요. 어느 세이브를 쓸지 선택하세요.
+The folder you picked: {}\nSaved {} (newer)	고른 폴더: {}\n{} 저장(더 새로움)
+The folder you picked: {}\nSaved {}	고른 폴더: {}\n{} 저장
+The folder you picked: {}\nIt has no save	고른 폴더: {}\n세이브 없음
+The folder played until now: {}\nSaved {} (newer)	지금까지 쓴 폴더: {}\n{} 저장(더 새로움)
+The folder played until now: {}\nSaved {}	지금까지 쓴 폴더: {}\n{} 저장
+The other save stays in its folder: nothing is deleted or copied.	다른 세이브는 그 폴더에 남아요: 아무것도 삭제하거나 복사하지 않아요.
+The save played until now stays in its folder: nothing is deleted. It is copied only if you choose to copy it.	지금까지 쓴 세이브는 그 폴더에 남아요: 아무것도 삭제하지 않아요. 복사하기로 할 때만 복사해요.
+Which save do you want to play?	어느 세이브로 플레이할까요?
+Play the folder I picked	내가 고른 폴더로 플레이
+Copy it to my folder	내 폴더로 복사
+Start a new save there	거기서 새 세이브 시작
+The save folder was not changed, and your save is where it was.	세이브 폴더는 바뀌지 않았고 세이브는 그 자리에 있어요.
+You picked {}: Play asks which save to use.	{}을(를) 골랐어요: '플레이'에서 어느 세이브를 쓸지 물어요.
+Another save of this game	이 게임의 다른 세이브
+{}\nSaved {}. The game does not play it.	{}\n{} 저장. 게임은 이걸 쓰지 않아요.
+Use this folder	이 폴더 사용
+{} (picked for the whole collection)	{}(컬렉션 전체에 대해 선택)
+This game has a save in two folders. Start it from Home, which asks which one plays. The game was not started.	이 게임은 두 폴더에 세이브가 있어요. 홈에서 시작하면 어느 것으로 플레이할지 물어요. 게임을 시작하지 않았어요.
+The other games of the collection keep their progress in this same save.	컬렉션의 다른 게임도 같은 세이브에 진행 상황을 저장해요.
+🎄 Merry Christmas!	🎄 메리 크리스마스!
+🎆 Happy New Year!	🎆 새해 복 많이 받으세요!
+Thank you for playing with 3decker-NX, for your reports and for your kind words. They help us make the app better every day.	3decker-NX로 플레이해 주시고, 신고와 따뜻한 말을 보내주셔서 고마워요. 덕분에 매일 앱이 더 좋아지고 있어요.
+We wish you health, peace and many happy moments with the people you love. May the new year bring you everything good, and plenty of games.	건강하고 평화로우며 사랑하는 사람들과 행복한 순간이 가득하길 바라요. 새해에는 좋은 일만, 그리고 게임도 가득하길!
+With love, the 3decker-NX team	사랑을 담아, 3decker-NX 팀
+Restore {}'s save from	{}의 세이브 복원 위치:
+Restore {}'s save?	{}의 세이브를 복원할까요?
+Your current save is replaced with {}. It is backed up first (checked), so Restore saves… can undo this. No backup is deleted.{}\n\nSave: {}\nBackup of it: {}	지금 세이브를 {}(으)로 교체해요. 먼저 백업(확인 포함)하므로 '세이브 복원…'으로 되돌릴 수 있어요. 백업은 삭제하지 않아요.{}\n\n세이브: {}\n그 백업: {}
+👋 Welcome to 3decker-NX!	👋 3decker-NX에 오신 것을 환영해요!
+We hope you enjoy your games. If something goes wrong, tell us with Report this game: we read every report.	게임을 즐기시길 바라요. 문제가 있으면 '이 게임 신고'로 알려주세요: 모든 신고를 읽어요.
+Your thank-you adds one to our count of installations. Only a random number, the app's version and your comment are sent. It is anonymous, and only the team reads it.	감사 인사를 보내면 설치 수에 하나가 더해져요. 임의 번호, 앱 버전, 의견만 보내요. 익명이며 팀만 읽어요.
+{} stopped. Android does not let the app use one of its files or folders. If your games are on a card or USB drive, check that it is in, add your games folder again in Settings › Library, then tap Retry.	{}이(가) 멈췄어요. Android가 앱에 파일이나 폴더 하나를 쓰지 못하게 해요. 게임이 카드나 USB 드라이브에 있으면 꽂혀 있는지 확인하고, 설정 › 라이브러리에서 게임 폴더를 다시 추가한 뒤 '재시도'를 탭하세요.
+{} stopped. The storage is full. Free some space, then tap Retry.	{}이(가) 멈췄어요. 저장 공간이 가득 찼어요. 공간을 확보한 뒤 '재시도'를 탭하세요.
+{} stopped. The phone ran out of memory. Close other apps, then tap Retry.	{}이(가) 멈췄어요. 휴대폰 메모리가 부족해졌어요. 다른 앱을 닫은 뒤 '재시도'를 탭하세요.
+{} stopped. Android closed it. Close other apps, then tap Retry.	{}이(가) 멈췄어요. Android가 닫았어요. 다른 앱을 닫은 뒤 '재시도'를 탭하세요.
+{} stopped. A game file is damaged: {}. Copy or dump the game again, then import it again.	{}이(가) 멈췄어요. 게임 파일이 손상됐어요: {}. 게임을 다시 복사하거나 덤프한 뒤 다시 가져오세요.
+{} stopped: a file could not be read or written ({}). Tap Retry. If it stops again, share the build log with a bug report.	{}이(가) 멈췄어요: 파일을 읽거나 쓸 수 없었어요({}). '재시도'를 탭하세요. 또 멈추면 버그 신고에 빌드 로그를 첨부하세요.
+The driver you picked ({}) did not load on this phone, so the phone's own is used. Pick another one in Settings › GPU driver.	고른 드라이버({})가 이 휴대폰에서 불러와지지 않아 휴대폰 자체 드라이버를 써요. 설정 › GPU 드라이버에서 다른 것을 고르세요.
+Tutorial with pictures	그림 튜토리얼
+Step by step: add games, play, change the GPU driver (opens the browser)	단계별: 게임 추가, 플레이, GPU 드라이버 변경(브라우저 열림)
+Opens in your browser a tutorial with pictures of the app: which APK you need, keys and firmware, adding games, preparing, playing and GPU drivers. It needs a connection.	앱 그림이 있는 튜토리얼을 브라우저에서 열어요: 필요한 APK, 키와 펌웨어, 게임 추가, 준비, 플레이, GPU 드라이버. 연결이 필요해요.
+New: a tutorial with pictures	새로 추가: 그림 튜토리얼
+It shows step by step how to add your games, prepare them, play, and install or change the GPU driver. You can open it whenever you want in Settings › Help › Tutorial with pictures.	게임 추가, 준비, 플레이, GPU 드라이버 설치·변경 방법을 단계별로 보여줘요. 설정 › 도움말 › 그림 튜토리얼에서 언제든 열 수 있어요.
+See the tutorial	튜토리얼 보기
+Android does not let the app use one of its files or folders. If your games are on a card or USB drive, check that it is in, add your games folder again in Settings › Library, then tap Retry.	Android가 앱에 파일이나 폴더 하나를 쓰지 못하게 해요. 게임이 카드나 USB 드라이브에 있으면 꽂혀 있는지 확인하고, 설정 › 라이브러리에서 게임 폴더를 다시 추가한 뒤 '재시도'를 탭하세요.
+Faster graphics recording	더 빠른 그래픽 기록
+Uses faster fence lookups and descriptor tracking to record graphics commands.	더 빠른 펜스 조회와 디스크립터 추적으로 그래픽 명령을 기록해요.
+Partial descriptor updates	디스크립터 부분 업데이트
+Writes only changed graphics descriptors when the pipeline layout stays the same.	파이프라인 레이아웃이 같으면 바뀐 그래픽 디스크립터만 써요.
+Keep texture lookups	텍스처 조회 유지
+When a texture goes away, only its own lookups are forgotten, not those of every texture. Restart the game to apply	텍스처가 사라질 때 모든 텍스처가 아니라 그 텍스처의 조회만 잊어요. 게임을 다시 시작하면 적용돼요
+Favor game threads	게임 스레드 우선
+Gives game threads priority over loading threads.	로딩 스레드보다 게임 스레드에 우선순위를 줘요.
+Short game thread yields	게임 스레드 짧은 양보
+Avoids long Android scheduler delays when the main game thread and frame workers yield.	메인 게임 스레드와 프레임 작업자가 양보할 때 긴 Android 스케줄러 지연을 피해요.
+Release memory pools in background	백그라운드에서 메모리 풀 해제
+Returns freed graphics memory on a worker to reduce hitches (Turnip)	해제한 그래픽 메모리를 작업자가 반환해 끊김을 줄여요(Turnip)
+Graphics thread on the fastest core	그래픽 스레드를 가장 빠른 코어에
+Keeps the thread that records the graphics on the phone's fastest core. Turn it off if the phone gets hotter without being faster	그래픽을 기록하는 스레드를 휴대폰의 가장 빠른 코어에 둬요. 더 빨라지지 않고 더 뜨거워지면 끄세요
+Show each frame once it is finished	프레임 완성 후 바로 표시
+A frame goes to the screen after its graphics work ends, so touches and buttons show sooner. Turn it off if the frame rate drops	그래픽 작업이 끝난 뒤 프레임이 화면에 나가 터치와 버튼 반응이 빨라져요. 프레임 레이트가 떨어지면 끄세요
+Careful picture after a stop	멈춤 뒤 조심스럽게 표시
+After a long stop, frames go to the screen only once finished for a moment, to avoid flashes	오래 멈춘 뒤에는 깜빡임을 피하려고 잠시 완성된 프레임만 화면에 보내요
+Wait for the picture before	이전 그림 기다리기
+Lets the next frame's work go ahead while the screen takes the last picture: steadier frames in heavy scenes	화면이 마지막 그림을 가져가는 동안 다음 프레임 작업을 먼저 진행해요: 무거운 장면에서 프레임이 더 안정돼요
+Data in shader memory	셰이더 메모리의 데이터
+The graphics chip also gets the data this game keeps next to its shaders. Without it characters and moving things can be missing. Restart the game to apply	게임이 셰이더 옆에 두는 데이터도 그래픽 칩이 받아요. 없으면 캐릭터와 움직이는 것이 빠질 수 있어요. 게임을 다시 시작하면 적용돼요
+No white dots on edges	가장자리 흰 점 없애기
+Reads neighbour pixels another way, so walls and floors have no rows of white dots with the Turnip driver. Restart the game to apply	이웃 픽셀을 다른 방식으로 읽어, Turnip 드라이버에서 벽과 바닥에 흰 점 줄이 생기지 않아요. 게임을 다시 시작하면 적용돼요
 
+Join the ink counts	잉크 계산 묶기
+This game counts the ink on the ground hundreds of times a frame. The graphics chip does them together instead of one by one. Turn it off if the ink looks wrong	이 게임은 바닥의 잉크를 프레임마다 수백 번 세요. 그래픽 칩이 하나씩이 아니라 한꺼번에 해요. 잉크가 이상하면 끄세요
+Play both with one controller	컨트롤러 하나로 둘 다 플레이
+For playing alone: a tap of the left stick's button (L3) changes who you move. What you hold stays held for the other one. Click both sticks to move both. Restart the game to apply	혼자 플레이할 때: 왼쪽 스틱 버튼(L3)을 누르면 움직일 캐릭터가 바뀌어요. 누르고 있던 것은 다른 쪽에 그대로 눌려 있어요. 두 스틱을 함께 누르면 둘 다 움직여요. 게임을 다시 시작하면 적용돼요
+Player 2	2P
+Players 1 and 2	1P와 2P
+All consoles on Home	홈에 모든 콘솔
+Home shows every console and the game you played last. Off: only your Switch 1 games, as before	홈에 모든 콘솔과 마지막에 플레이한 게임이 나와요. 끔: 이전처럼 Switch 1 게임만
+Your games of this console will show here.	이 콘솔의 게임이 여기에 나와요.
+On, Home shows the game you played last on any console, a carousel of the consoles and the games of the one you choose. Off, Home shows only your Switch 1 games, and the other consoles are behind the Consoles button.	켬: 홈에 콘솔 상관없이 마지막 플레이 게임, 콘솔 캐러셀, 고른 콘솔의 게임이 나와요. 끔: 홈에 Switch 1 게임만 나오고 다른 콘솔은 '콘솔' 버튼 뒤에 있어요.
+Full page	전체 페이지
+Save states	상태 저장
+Save any moment from the game menu	게임 메뉴에서 언제든 저장
+Off: only the game's own saves	끔: 게임 자체 저장만
+Experimental. A state is not the game's own save: keep saving in the game too. It loads only in the app version that made it.	실험적. 상태는 게임 자체 세이브가 아니에요: 게임에서도 계속 저장하세요. 만든 앱 버전에서만 불러올 수 있어요.
+Save here, over it	여기에 덮어 저장
+Delete this state?	이 상태를 삭제할까요?
+The game's own save is not touched.	게임 자체 세이브는 건드리지 않아요.
+Load this state?	이 상태를 불러올까요?
+What you did since then is lost. The game's own save stays as it is now, but when the game saves again it writes over it with the progress of this state. A copy of the save is made first.	그 뒤에 한 것은 사라져요. 게임 자체 세이브는 지금은 그대로지만, 게임이 다시 저장하면 이 상태의 진행 상황으로 덮어써요. 먼저 세이브 사본을 만들어요.
+Made with another version of the app: it cannot load.	다른 앱 버전에서 만들어 불러올 수 없어요.
+It could only load until the game was closed.	게임을 닫기 전까지만 불러올 수 있었어요.
+Loads only until you close the game.	게임을 닫기 전까지만 불러올 수 있어요.
+The game stands still for a moment. Keep it open until this is done.	게임이 잠시 멈춰요. 끝날 때까지 열어 두세요.
+Saving to slot {}	슬롯 {}에 저장 중
+Loading slot {}	슬롯 {} 불러오는 중
+Saved to slot {}	슬롯 {}에 저장함
+Saved, but it loads only until you close the game: a movie or a sound was open.	저장했지만 게임을 닫기 전까지만 불러올 수 있어요: 영상이나 소리가 열려 있었어요.
+The state was not saved	상태를 저장하지 않았어요
+The state was not loaded	상태를 불러오지 않았어요
+the save is being copied	세이브를 복사하는 중이에요
+the save could not be copied first	먼저 세이브를 복사할 수 없었어요
+the file cannot be written	파일을 쓸 수 없어요
+the file cannot be written ({})	파일을 쓸 수 없어요({})
+the file cannot be read	파일을 읽을 수 없어요
+the file is damaged	파일이 손상됐어요
+the file is not a whole state	파일이 온전한 상태가 아니에요
+there is no saved state	저장된 상태가 없어요
+there is not enough memory	메모리가 부족해요
+there is not enough storage	저장 공간이 부족해요
+there is not enough storage: about {} MB must be free	저장 공간이 부족해요: 약 {} MB의 여유가 필요해요
+it was made with another version of the app	다른 앱 버전에서 만들었어요
+it was made with another version of the game, or other mods	다른 게임 버전이나 다른 MOD로 만들었어요
+it is of another game	다른 게임의 것이에요
+the game is still starting	게임이 아직 시작 중이에요
+the game is paused	게임이 일시중지됐어요
+the game is writing its own save	게임이 자체 세이브를 쓰는 중이에요
+the game was in the middle of something it cannot be stopped in: try again in a moment, or in another place	게임이 멈출 수 없는 작업 중이었어요: 잠시 뒤나 다른 곳에서 다시 시도하세요
+the game is reading a folder	게임이 폴더를 읽는 중이에요
+the last load is still settling	마지막 불러오기가 아직 자리 잡는 중이에요
+it was made while the game was writing its own save	게임이 자체 세이브를 쓰는 동안 만들었어요
+this game keeps files in memory, and those cannot be saved yet	이 게임은 파일을 메모리에 두는데, 아직 저장할 수 없어요
+this version of the app has no save states	이 앱 버전에는 상태 저장이 없어요
+Not available for this game	이 게임에서는 쓸 수 없음
+They did not work the last time.	지난번에는 작동하지 않았어요.
 # It works for others (WorksFor)
 # PSP (2.0.0)
 # Texts the Portuguese table has and the Spanish one does not
