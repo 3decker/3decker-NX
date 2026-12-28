@@ -1,0 +1,9 @@
+games	-
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	3043 2753 2718 1342 1296 1297 3048
+es	Cuando un juego se detiene porque uno de sus archivos preparados está incompleto o dañado, como pasa en algunos Mortal Kombat 11, la app lo dice y pide prepararlo otra vez.
+pt	Quando um jogo para porque um dos seus arquivos preparados está incompleto ou danificado, como acontece em alguns Mortal Kombat 11, o app avisa e pede para preparar de novo.
+en	When a game stops because one of its prepared files is incomplete or damaged, as in some copies of Mortal Kombat 11, the app says so and asks to prepare it again.
+source	dm/tools/errors.tsv game-file-bad (7 reports, all of packs made by app 1.7.1)
