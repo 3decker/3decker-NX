@@ -4355,6 +4355,29 @@
    ]
   },
   {
+   "id": "1.9.5-preparar-kunitsu-gami",
+   "version": "1.9.5",
+   "date": "-",
+   "games": [
+    "04000470212CE000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La app ya lee la forma en que este juego guarda sus gráficos, así que prepararlo no debería detenerse al terminar el paquete. Todavía no lo hemos probado con el juego.",
+    "pt": "O app já lê a forma como este jogo guarda seus gráficos, então prepará-lo não deve mais parar ao terminar o pacote. Ainda não testamos com o jogo.",
+    "en": "The app now reads the way this game keeps its graphics, so preparing it should no longer stop when finishing the pack. We have not tried it with the game yet."
+   },
+   "reports": [
+    3102,
+    1908,
+    2327
+   ]
+  },
+  {
    "id": "1.9.5-portadas-que-faltaban",
    "version": "1.9.5",
    "date": "-",
