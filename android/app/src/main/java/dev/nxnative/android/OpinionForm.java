@@ -160,7 +160,7 @@ final class OpinionForm {
         return g.replace("Qualcomm ", "").replace("(TM) ", "");
     }
     private static String android() { return Build.VERSION.RELEASE + " (SDK " + Build.VERSION.SDK_INT + ")"; }
-    private static String lang(MainActivity a) { String l = dev.peanuts.ui.Lang.lang(a); return l.isEmpty() ? "en" : l; }
+    private static String lang(MainActivity a) { String l = dev.peanuts.ui.Lang.web(a); return l.isEmpty() ? "en" : l; }
 
     /** asked: Home asks (Not now, Don't ask again); else the player opened it */
     private static void show(MainActivity a, Form f, boolean asked) {
