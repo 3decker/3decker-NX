@@ -143,6 +143,9 @@ from Polar (https://github.com/hidayat077/Polar), under the MIT license (Copyrig
 The 1 game profiles (dm/games/<ID>) brought on 2026-12-27: 01005EB0269DE000 (8a14c49c, aidencantcode) from SwitchUNative (https://github.com/aidencantcode/SwitchUNative), under the MIT license
 (Copyright (c) 2026 seedds)
 
+The Elder Scrolls V: Skyrim's and Crysis Remastered's shader archives and Dragon Ball Xenoverse 2's EMZ wrapper (dm/gfx/tools/ssr_bsa.py, cry_cpck.py and emz_decode in
+shader_split.py), from nxnative (https://github.com/seedds/nxnative), under the MIT notice preserved below (Copyright (c) 2026 seedds)
+
 The 82 game profiles brought on 2026-12-27 (dm/games/<ID>: game.tsv, README.md and pso_manifest.tsv), from seedds/nxnative b69bc8a6, MIT:
 0100001019F6E000, 010029300E5C4000, 01004FF021942000, 010054E01D878000, 0100696014F4A000, 010073C01AF34000, 0100F300169B6000, 0100FA501AF90000,
 0100009013566000, 0100016028148000, 010048B026AE8000, 0100665017A3A000, 010001701248C000, 010008501186E000, 01000A001E978000, 01000AA018F24000,

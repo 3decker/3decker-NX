@@ -101,6 +101,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../
 from profile_guess import glsl_sources
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import uepak
 import saber_sdc   # 3DECKER-NX: Saber Interactive's .sdc shader caches in .pak ZIP archives (zip_jobs, zip_shaders)
+import cry_cpck   # 3DECKER-NX: CryEngine's shader cache files in .pak ZIP archives (scan_blob)
 import shader_readers   # the archive and container readers scan_file_in tries by magic (ssr_<name>.py beside this file)
 GAME = _game.load()   # the current game profile (DM_GAME, required): source group rules and the table header note
 # shader_groups is optional: without it every source is in the group "other" (group()). A profile of a game that draws through the Vulkan or OpenGL layer has none
@@ -1757,7 +1758,7 @@ def viper_zip_member(z, info):
 def zip_local_name(z, info):
     """Return the alternate local name only when separators are the sole discrepancy."""
     name = info.orig_filename
-    if info.flag_bits or info.compress_type not in (0, 8) or not name.isascii():
+    if info.flag_bits & ~0x806 or info.compress_type not in (0, 8) or not name.isascii():
         return None
     z.fp.seek(info.header_offset)
     header = z.fp.read(30)
@@ -1779,6 +1780,7 @@ def zip_member(z, name):
     """A zip member's data: zipfile's, or viper_zip_member's for a member the directory calls stored at another size than its file size (Star Fox)"""
     info = z.getinfo(name)
     if info.compress_type == 0 and info.compress_size != info.file_size: return viper_zip_member(z, info)
+    if info.compress_type == 8 and info.compress_size == info.file_size == 0: return b''   # 3DECKER-NX: CryEngine's empty placeholders, called Deflate with no stream (Crysis Remastered)
     # PEANUTS begin: retry with the verified local name; zipfile still checks overlap and CRC.
     import zipfile
     try:
@@ -4452,12 +4454,26 @@ def lcd1_inflate(path):   # 3DECKER-NX: from nx2android (edb8b5021, MIT, Copyrig
     except zlib.error: return None
     return out if len(out) == n and z.eof else None
 
+EMZ = b'#EMZ'
+def emz_decode(d, label, limit):
+    """3DECKER-NX: the raw Deflate stream of an EMZ wrapper (Dragon Ball Xenoverse 2, inside its CPK archives): u32 decoded size at +8, u32 stream offset at +0xc; at most limit
+    bytes. From seedds/nxnative (MIT)"""
+    size, start = field(d, '<II', 8, f'{label} EMZ header')
+    if not 16 <= start < len(d): red(f'{label}: invalid EMZ stream offset {start:#x}')
+    if size > limit: red(f'{label}: the EMZ stream expands beyond the archive byte budget')
+    z = zlib.decompressobj(-15)
+    try: b = z.decompress(d[start:], size + 1)
+    except zlib.error as e: red(f'{label}: invalid EMZ Deflate stream ({e})')
+    if len(b) != size or not z.eof: red(f'{label}: the EMZ stream does not end at its declared size ({size} bytes)')
+    return b
+
 def scan_blob(d, label, out, depth=0, left=None):
     if depth > NEST: red(f'{label}: archives nested more than {NEST} deep')
     had = len(out)   # the shaders found before this blob: bigant_shaders reads it only when no reader below found one in it (the standalone SLCT scan included)
     if d[:8] == b'NNDXDHSC': out.append(nndx_shader(d, label)); return   # PEANUTS(upstream-candidate): a Level-5 single-stage object
     if d[:4] == HBH1: out.append(hbh1_shader(d, label)); return   # 3DECKER-NX: a Level-5 single-stage object, loose or inside a decoded CPK entry
     if d[:4] == b'SHN!': out.extend(shn_shaders(d, label)); return
+    if d[:4] == cry_cpck.CPCK: out.extend(cry_cpck.cpck_shaders(_SS, d, label)); return   # 3DECKER-NX
     if d[:8] == SUMO_MUX:
         members = list(sumo_members(d, label))
         if left is None: left = [NEST * sum(len(member) for _, member in members)] * 2   # as with Yaz0, count decoded bytes, not compressed bytes
@@ -4483,6 +4499,9 @@ def scan_blob(d, label, out, depth=0, left=None):
         d = yaz0(d, label)
     elif NESTED_ZSTD and left is not None and d[:4] == ZSTD_MAGIC:   # 3DECKER-NX: a zstd member (a zstd file itself comes here decoded)
         d = nested_zstd(d, label, left[1]); left[1] -= len(d)
+    elif d[:4] == EMZ:   # 3DECKER-NX
+        d = emz_decode(d, label, left[1] if left is not None else max(16 << 20, 256 * stored))
+        if left is not None: left[1] -= len(d)
     if left is None: left = [NEST * len(d)] * 2   # the file itself: what its archives' members may add up to, and what their Yaz0 may expand to
     else:
         left[0] -= stored
@@ -4549,7 +4568,7 @@ def pixel_input_cover(shaders):
     return cover
 
 # PEANUTS: Diablo III records contain one stage each; Big Ant's blob pairs its vertex and pixel shaders only per draw (AO Tennis 2: 178 vertex, 1,815 pixel, no pair table).
-SINGLE_STAGE = ('#GLSLC@', '#VIPER', '#UE', '#MTSPK@', '#MGFX@', '#NLG', '#PGSO', '#NNDX', '#RAW@', '#TFXO@', '#NEEDLE@', '#SNOWDROP@', '#PHYRE@', '#SUMO@', '#NVNSH@', '#D3@', '#BIGANT@', '#SHAD@', '#SDC@') + shader_readers.SINGLE_STAGE   # sources whose every shader is a program of one stage: GLSLC outputs, Unreal's shader records, MT Framework's shader package (BNSH variations, Unity programs, MSHD and SDF pair theirs);
+SINGLE_STAGE = ('#GLSLC@', '#VIPER', '#UE', '#MTSPK@', '#MGFX@', '#NLG', '#PGSO', '#NNDX', '#RAW@', '#TFXO@', '#NEEDLE@', '#SNOWDROP@', '#PHYRE@', '#SUMO@', '#NVNSH@', '#D3@', '#BIGANT@', '#SHAD@', '#SDC@', cry_cpck.TAG) + shader_readers.SINGLE_STAGE   # sources whose every shader is a program of one stage: GLSLC outputs, Unreal's shader records, MT Framework's shader package (BNSH variations, Unity programs, MSHD and SDF pair theirs);
 # Unreal Engine 3's shader caches (ue3_shaders, '#UE3@'); MonoGame's effects, whose passes may name no vertex shader and keep the one bound (Celeste: 10 of its 13 effects draw through SpriteBatch's vertex shader, which is in main); Next Level Games'
 # archives (Luigi's Mansion 3 makes 5,317 programs of one stage each at boot); PlatinumGames' shader objects (Bayonetta 3: one stage each, pg_shader); control sections loose in main
 # (Advance Wars 1+2: Re-Boot Camp's Bink shaders, raw_shaders), which no file pairs; YEBIS's effect file (tfxo_shaders); and Sumo's Ninty_NX descriptors and NVNsh records, one stage
@@ -5143,6 +5162,9 @@ def scan_whole(path, rel, head, found, trees):   # scan_file_in for a file no ar
         found += shn_shaders(d, '/' + rel)
         return rel, uniq_keys(found), var_pairs(found), trees
     if kind == 'monolith':
+        scan_blob(d, '/' + rel, found)
+        return rel, uniq_keys(found), var_pairs(found), trees
+    if d[:4] in (EMZ, cry_cpck.CPCK):   # 3DECKER-NX: loose ones; the test below sees no shader in packed bytes
         scan_blob(d, '/' + rel, found)
         return rel, uniq_keys(found), var_pairs(found), trees
     if kind == 'phyre':
