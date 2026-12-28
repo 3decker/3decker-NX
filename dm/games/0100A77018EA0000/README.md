@@ -1,5 +1,7 @@
 # Dragon Quest Monsters: The Dark Prince
 
+> **3decker-NX, 2026-12-27:** also takes 1.0.6 (`v393216`), its build from [nxnative](https://github.com/seedds/nxnative) (48ae4668, MIT), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.0.0 stays as it is.
+
 > **3decker-NX:** profile from [davdxpx/peanuts-kits](https://github.com/davdxpx/peanuts-kits/tree/dev/kits/0100A77018EA0000) (3e8e21c6, by tapionallanaire; GPL-3.0-only), not yet tested in 3decker-NX (sin probar). The runs below are its author's, on Peanuts Native: AYN Thor, Turnip and Qualcomm's driver: about 11 minutes each at 30 fps.
 >
 > - Only the base game 1.0.0 (`v0`) is accepted, with no update.

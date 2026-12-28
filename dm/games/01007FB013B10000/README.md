@@ -1,5 +1,7 @@
 # Alba: A Wildlife Adventure (`01007FB013B10000`)
 
+> **3decker-NX, 2026-12-27:** also takes 1.0.1 (`v65536`), its build from [peanuts-native](https://github.com/igawa6/peanuts-native/pull/1230) (2ad9cdc4, GPL-3.0-or-later), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 1.2.3 stays as it is.
+
 > **3decker-NX:** profile from [seedds/nxnative](https://github.com/seedds/nxnative/tree/main/dm/games/01007FB013B10000) (b69bc8a6, by seedds; MIT), not yet tested in 3decker-NX (sin probar). **It has never run on Android, in any app:** the runs below are its author's, on a Mac: the beach introduction and its movement tutorial.
 >
 > - Only the base game 1.2.3 (`v0`) is accepted, with no update.

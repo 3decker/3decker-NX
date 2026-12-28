@@ -1,0 +1,36 @@
+# コットンリブート ハイテンション！ (Cotton Reboot High Tension!) 1.0.6 (v393216), Nintendo SDK 19.3.9, NVN.
+# No game-specific rewriter cuts or host overrides.
+# 3DECKER-NX: profile of seedds/nxnative 8eb27fea (BalkrishanSingh, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+
+# ---- Identity ----
+title_id	010050001F7E4000
+program_id	010050001F7E4000
+
+# ---- App ----
+name	コットンリブート ハイテンション！
+ipa	010050001F7E4000.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v393216	1.0.6	main=a0dce4c73588fcab5938adca49e617fb	subsdk0=65402c2e03e4b2c1cbec25c038d48d79	subsdk1=e2970aa61f198ea32fbb247932d90406	sdk=d83a56a5558798414c78ec722867a7da
+package	v393216
+shader_versions	v393216
+
+# ---- Files ----
+# every module main imports from
+modules	main subsdk0 subsdk1 sdk
+romfs_marker	texture/player_marion/pc04.png
+zip_store	.bgm:.le:.mp4:.png
+
+# ---- Memory ----
+# main sets a heap of at most the pool − 64 MB − 1409 MB of bss (counted as used memory): a 2048 MB heap region
+mem_reserve	0xb0000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# the NPDM declares 0 MB of system resource: IsVirtualAddressMemoryEnabled is false, as on Horizon
+sys_resource	0x0
+
+# ---- Shader split ----
+shader_groups	/sound/=sound /texture/=texture /stage/=stage /movie/=movie
+shader_note	コットンリブート ハイテンション！ shaders

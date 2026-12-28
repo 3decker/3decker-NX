@@ -608,6 +608,7 @@ PATCH_LEDGER = [   # (title ID, the BINDING entry's 'what', entry {'class', 'why
     ('010029A0250DE000', 'URP decal passes and DepthNormals prepass only with a live decal', {'class': 'enhance', 'why': 'saves GPU and CPU work in rooms without a decal; the game runs without it'}),
     ('010029A0250DE000', 'uLipSync low-pass filter four samples at a time', {'class': 'enhance', 'why': 'saves CPU work in the lip sync filter; the game runs without it'}),
     ('0100D0B01C4F4002', "the engine's frame limit getter returning 60 on the Switch path", {'class': 'enhance', 'why': "60 fps: the Switch path of the game's frame limit returns 30"}),
+    ('010082E012A84000', 'Olive Town festival schedule guard', {'class': 'repair', 'why': 'a schedule lookup reads past its table for added characters and the festival day ends the game', 'retire': 'the game ships its own bounds check for that lookup'}),
     ('0100F2C0115B6000', '60 fps frame step and render scale', {'class': 'enhance', 'why': '60 fps and a render scale choice'}),
     ('0100FF500E34A000', 'party follow above 30 fps: arrive speed-cut cap', {'class': 'enhance', 'why': 'party members follow at 60 fps as they do at 30: the console runs it at 30'}),
 ]

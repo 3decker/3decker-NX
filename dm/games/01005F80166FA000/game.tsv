@@ -1,0 +1,30 @@
+# Android profile for Senren * Banka (Switch, update v327680).
+# Unity 2020.3.30f1 IL2CPP, Nintendo SDK 13.3.5, NVN and FMOD.
+# 3DECKER-NX: profile of igawa6/peanuts-native 75fc7d61 (CerberusRev, GPL-3.0-or-later). Not run in this app yet.
+
+title_id	01005F80166FA000
+program_id	01005F80166FA000
+name	Senren * Banka
+ipa	SenrenBanka.ipa
+app_category	public.app-category.adventure-games
+
+# The numeric update version identifies the tested build.
+build	v327680	v327680	main=2edca103d6890c050091e33812fe8c91	subsdk0=d0f13015e5badf2243d60a2bc9b978dd	sdk=3644a6760469451cabc99f00c540acc2
+package	v327680
+shader_versions	v327680
+
+# subsdk0 provides NintendoSDK_movie.
+modules	main subsdk0 sdk
+# UnityFS path listed by the full shader split.
+romfs_marker	Data/data.unity3d
+
+# The NPDM declares 16 MiB of system resource. Use nirvanA Initiative's Android
+# address-space layout and retail application pool as the initial configuration.
+mem_reserve	0x428000000
+mem_alias	0x400000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x1000000
+
+shader_groups	/Data/=data
+shader_note	Senren * Banka shaders

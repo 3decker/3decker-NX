@@ -265,3 +265,56 @@ id	switch	source	authors	sdk	engine	date	reports	ran	en	es	pt	tested
 010077B00E046000	1	kits	aaron4567891-prog	6.4.0	Unreal Engine 4.20, Wwise, NVN	2026-12-27	2070	AYN Thor (Snapdragon 8 Gen 2), Turnip 27.0.0-R2: 33 minutes at 30 fps and 30 minutes at 60	Add both the base game and update 1.01. Use a Turnip driver: with the system one its author saw a doubled picture in motion and the game closed after 15 minutes.	Añade el juego base y la actualización 1.01. Usa un driver Turnip: con el del sistema la imagen se veía doble al moverse y el juego se cerró a los 15 minutos.	Adicione o jogo base e a atualização 1.01. Use um driver Turnip: com o do sistema a imagem ficava dupla em movimento e o jogo fechou depois de 15 minutos.	
 01004AD014BF0000	1	kits	aaron4567891-prog	13.3.2	Hedgehog Engine 2, CRIWARE	2026-12-27		AYN Thor (Snapdragon 8 Gen 2), Turnip 27.0.0-R2: 30 minutes in the open zone at 30 fps	Use a Turnip driver, 27.0.0-R2 if you can: with T30 the open zone stopped, and with the system one the ground was missing.	Usa un driver Turnip, el 27.0.0-R2 si puedes: con el T30 la zona abierta se detenía y con el del sistema faltaba el suelo.	Use um driver Turnip, o 27.0.0-R2 se puder: com o T30 a zona aberta parava e com o do sistema faltava o chão.	
 010007B010FCC000	1	switchu	aidencantcode	10	Asura (Rebellion), NVN	2026-12-27	1327	AYN Odin 3 (Adreno 830, Turnip): menus and shooting ranges right at 90 to 110 fps, pink or striped textures in the first mission	In the first mission some textures may look pink or striped, and the plants may flicker.	En la primera misión algunas texturas pueden verse rosas o a rayas, y las plantas pueden parpadear.	Na primeira missão algumas texturas podem aparecer rosas ou listradas, e as plantas podem piscar.	
+0100F6C00641C000	1	peanuts-dm@codetz7	codetz7	?	engine not named by its author	2026-12-27	852	what this page says below				
+0100EB60159E4000	1	peanuts-dm#1017	steinpdh	15.3.2	Unity 2022.2.5f1 IL2CPP, FMOD	2026-12-27	1139	what this page says below				
+01008EE0177A8000	1	peanuts-dm@Valikur1	Valikur1	?	engine not named by its author	2026-12-27	382	what this page says below				
+0100DFD026430000	1	peanuts-dm#347	HaziqLucii	20	Unity 6000.0.65f1	2026-12-27	1428	what this page says below				
+010039000B68E000	1	peanuts-dm#1010	codetz7	4.5.0	Unreal Engine 4	2026-12-27	1461	what this page says below				
+01009B500007C000	1	kits#369	marcinsz89	4.4.3	engine not named by its author	2026-12-27	1694	what this page says below				
+0100317014B7C000	1	peanuts-dm@081944	081944	15.3.2	Unity 2021.3.20f1 IL2CPP, FMOD	2026-12-27	1650	what this page says below				
+01009EA00B714000	1	peanuts-dm#1300	arlomonroe	10.4.1	Unity 2018.4.27f1 IL2CPP, FMOD	2026-12-27	1203	what this page says below				
+010031B0145B4000	1	nxnative#707	h4ruhi	11.4.3	Unity IL2CPP (2020.3.12f1), FMOD	2026-12-27	2302	what this page says below				
+010082E012A84000	1	peanuts#3597	aryautama-cpu	?	engine not named by its author	2026-12-27	2079	what this page says below				
+01006FE005B6E000	1	nx2android#385	panxiuwen	4.5.0	Unity 2017	2026-12-27	1206	what this page says below				
+0100B3C014BDA000	1	nxnative	seedds	18.3.0	Genesis emulator (Lua UI)	2026-12-27	1948	what this page says below				
+01008AF01AD22000	1	nxnative#2069	idanfilmedit-art	16.2.4	Unity 2022.3 IL2CPP, FMOD	2026-12-27	1593	what this page says below				
+01007680281C2000	1	nxnative@BalkrishanSingh	BalkrishanSingh	22.2.0	Native C++, GLSLC	2026-12-27	2060	what this page says below				
+010083802449A000	1	nx2android@Alienwang1980	Alienwang1980	?	engine not named by its author	2026-12-27		what this page says below				
+01005B100C268000	1	nx2android#279	hjcoggan	?	engine not named by its author	2026-12-27		what this page says below				
+010090F00A76A000	1	peanuts@ricchan962-hash	ricchan962-hash	?	engine not named by its author	2026-12-27		what this page says below				
+010054500F564000	1	peanuts-dm#1299	arlomonroe	8.2.1	Unity 2018.4.3f1 IL2CPP, FMOD	2026-12-27		what this page says below				
+01008D1001512000	1	nxnative#4094	th0mcat	0 (`nnSdk-0_12_17`)	engine not named by its author	2026-12-27		what this page says below				
+01001C500E72E000	1	peanuts@gabrie	gabrie	5	engine not named by its author	2026-12-27		what this page says below				
+0100EA001813A000	1	nx2android@novasound6945	novasound6945	?	engine not named by its author	2026-12-27		what this page says below				
+01000A001171A000	1	nx2android	shirai91	9.6.0	engine not named by its author	2026-12-27		what this page says below				
+01002E2014158000	1	peanuts@AlexanderOttenhoff	AlexanderOttenhoff	19.2.2	Unity 2022.3.30f1	2026-12-27		what this page says below				
+01004B301415A000	1	peanuts@AlexanderOttenhoff	AlexanderOttenhoff	19.2.2	Unity 2022.3.30f1	2026-12-27		what this page says below				
+0100AC101BFA2000	1	nxnative@TAKAGIVEGETA	TAKAGIVEGETA	17.5.6	Unity 2023.2.15f1 IL2CPP	2026-12-27		what this page says below				
+01006DD00CC96000	1	peanuts@ricchan962-hash	ricchan962-hash	?	Unity 2017.4.9f1	2026-12-27		what this page says below				
+0100BB801B79C000	1	nx2android@Alienwang1980	Alienwang1980	?	engine not named by its author	2026-12-27		what this page says below				
+010059C002AC2000	1	peanuts#1402	Filip722	0.12.17	engine not named by its author	2026-12-27		what this page says below				
+01008D0016AF4000	1	peanuts@ricchan962-hash	ricchan962-hash	?	engine not named by its author	2026-12-27		what this page says below				
+01005E100A4F0000	1	kits	davdxpx	3.8.0	Unity 5.6.5p2 IL2CPP	2026-12-27		what this page says below				
+01000AF015596000	1	peanuts@Veierae	Veierae	11.4.0	Unity	2026-12-27		what this page says below				
+01003CE018AF6000	1	peanuts@ricchan962-hash	ricchan962-hash	14.3.0	Unity 2020.3.36f1	2026-12-27		what this page says below				
+01002BE016054000	1	peanuts-dm#1265	SolberLight	13.3.5	Unreal Engine 4, CRIWARE	2026-12-27		what this page says below				
+0100D4D00AC62000	1	nxnative#2638	seedds	5.5.0	M2's engine (`m2engage`), NEX	2026-12-27		what this page says below				
+01005F80166FA000	1	peanuts-dm#1781	CerberusRev	13.3.5	Unity 2020.3.30f1 IL2CPP	2026-12-27		what this page says below				
+01004F4014C62000	1	peanuts-dm@BBlueSkyy	BBlueSkyy	11.4.3	Unity 2019.4.28f1 IL2CPP	2026-12-27		what this page says below				
+0400E5502720C000	2	polar	hidayat077	20 (Ounce)	Unity 6000.3.7f1 IL2CPP	2026-12-27		what this page says below				
+0100FB701C48C000	1	nxnative#273	seedds	?	engine not named by its author	2026-12-27		what this page says below				
+01001C70249B8000	1	polar	hidayat077	22.2.4	Unreal Engine 4.27.2, PhysX 3.4, FMOD	2026-12-27		what this page says below				
+010040C01D248000	1	peanuts-dm@aaron4567891-prog	aaron4567891-prog	15.3.2	Nihon Falcom	2026-12-27		what this page says below				
+010012A017F18000	1	peanuts-dm#2455	CerberusRev	14.3.0	TYPE-MOON's engine	2026-12-27		what this page says below				
+0100842014E72000	1	nx2android	shirai91	12.3.3	GameMaker	2026-12-27		what this page says below				
+040010002804A000	2	nxnative#4474	FifteenPen	20.5.28 (Ounce)	Unreal Engine 5.5, Bink	2026-12-27		what this page says below				
+040055202608A000	2	nxnative	seedds	20.5.21 (Ounce)	Unity 6000.0.61f1 IL2CPP, FMOD	2026-12-27		what this page says below				
+01005E8013CD8000	1	nxnative@BalkrishanSingh	BalkrishanSingh	10.8.2	custom 2D engine, GLSLC, NintendoSDK_movie	2026-12-27		what this page says below				
+01009120119B4000	1	nxnative@BalkrishanSingh	BalkrishanSingh	11.4.3	CAVE (launcher, Deathsmiles I, Deathsmiles II), GLSLC, NintendoSDK_movie	2026-12-27		what this page says below				
+010053E002EA2000	1	nxnative@widmonstertony	widmonstertony	0.12.17	Marvelous engine	2026-12-27		what this page says below				
+0100A4301AA0C000	1	nxnative@H3li03	H3li03	?	Collection menu and native MGS2 gameplay	2026-12-27		what this page says below				
+010002F001220000	1	nxnative#3964	ishtiaq156	3.5.3	Unity IL2CPP, NintendoSDK_movie	2026-12-27		what this page says below				
+0100BAB01113A000	1	nxnative	seedds	10.4.1	Unity 2018.4.31f1 IL2CPP, FMOD, NintendoSDK_movie	2026-12-27		what this page says below				
+010052002641E000	1	nxnative	seedds	21.4.7	Unity 6000.0.73f1 IL2CPP, FMOD, NintendoSDK_movie	2026-12-27		what this page says below				
+040062C02722A000	2	nxnative	seedds	20.5.21 (Ounce)	Unreal Engine 5.6.1, FMOD 2.03.09, Bink 2, NintendoSDK_movie	2026-12-27		what this page says below				
+010050001F7E4000	1	nxnative@BalkrishanSingh	BalkrishanSingh	19.3.9	Custom 2D engine, GLSLC, NintendoSDK_movie	2026-12-27		what this page says below				

@@ -1,5 +1,7 @@
 # GOD EATER 3 (`01001C700873E000`)
 
+> **3decker-NX, 2026-12-27:** also takes 2.1.0 (`v327680`), its build from [nxnative](https://github.com/seedds/nxnative/pull/4249) (f865a895, MIT), not run in this app. On the phone its shader tables are made from the player's own game when they are not this folder's ([`shader_versions`](../README.md)). A game prepared from 2.5.1 stays as it is.
+
 > **3decker-NX:** imported with the Polar profiles, not yet tested in 3decker-NX (sin probar). Runs described below are from other apps or devices; players' reports from this app decide when this mark goes.
 
 Base version 2.5.1 (`v0`, NCM v720896), BANDAI NAMCO Entertainment, Nintendo SDK 6.4.2, NVN and CRIWARE. The host loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. Engine not separately verified.

@@ -306,6 +306,10 @@
    "console": "Switch 1",
    "name": "Velocity 2X"
   },
+  "010002F001220000": {
+   "console": "Switch 1",
+   "name": "NAMCO MUSEUM"
+  },
   "010003F003A34000": {
    "console": "Switch 1",
    "name": "Pokémon: Let's Go, Pikachu!"
@@ -354,6 +358,10 @@
    "console": "Switch 1",
    "name": "Moomin: Midsummer Madness"
   },
+  "01000A001171A000": {
+   "console": "Switch 1",
+   "name": "FIFA 21 Legacy Edition"
+  },
   "01000A001E978000": {
    "console": "Switch 1",
    "name": "MIO: Memories in Orbit"
@@ -361,6 +369,10 @@
   "01000AA018F24000": {
    "console": "Switch 1",
    "name": "SANABI"
+  },
+  "01000AF015596000": {
+   "console": "Switch 1",
+   "name": "Pocky & Rocky Reshrined"
   },
   "01000B202041A000": {
    "console": "Switch 1",
@@ -433,6 +445,10 @@
   "01001270012B6000": {
    "console": "Switch 1",
    "name": "SONIC FORCES"
+  },
+  "010012A017F18000": {
+   "console": "Switch 1",
+   "name": "WITCH ON THE HOLY NIGHT"
   },
   "010012B020FDA000": {
    "console": "Switch 1",
@@ -570,9 +586,17 @@
    "console": "Switch 1",
    "name": "HOT WHEELS UNLEASHED 2 - Turbocharged"
   },
+  "01001C500E72E000": {
+   "console": "Switch 1",
+   "name": "Dragon Quest Builders 2"
+  },
   "01001C700873E000": {
    "console": "Switch 1",
    "name": "GOD EATER 3"
+  },
+  "01001C70249B8000": {
+   "console": "Switch 1",
+   "name": "The Invincible"
   },
   "01001C8016B4E000": {
    "console": "Switch 1",
@@ -754,6 +778,10 @@
    "console": "Switch 1",
    "name": "PICROSS S Doraemon & F Characters edition"
   },
+  "01002BE016054000": {
+   "console": "Switch 1",
+   "name": "SD GUNDAM BATTLE ALLIANCE"
+  },
   "01002C0008E52000": {
    "console": "Switch 1",
    "name": "Tales of Vesperia: Definitive Edition"
@@ -793,6 +821,10 @@
   "01002DD016E50000": {
    "console": "Switch 1",
    "name": "CAPCOM FIGHTING COLLECTION"
+  },
+  "01002E2014158000": {
+   "console": "Switch 1",
+   "name": "FINAL FANTASY III (Pixel Remaster)"
   },
   "01002E7016C46000": {
    "console": "Switch 1",
@@ -845,6 +877,14 @@
   "0100317013770000": {
    "console": "Switch 1",
    "name": "Mario + Rabbids® Sparks of Hope"
+  },
+  "0100317014B7C000": {
+   "console": "Switch 1",
+   "name": "Bomb Rush Cyberfunk"
+  },
+  "010031B0145B4000": {
+   "console": "Switch 1",
+   "name": "Road 96"
   },
   "010031F019294000": {
    "console": "Switch 1",
@@ -942,6 +982,10 @@
    "console": "Switch 1",
    "name": "MEGAMAN BATTLE NETWORK LEGACY COLLECTION Vol.1"
   },
+  "010039000B68E000": {
+   "console": "Switch 1",
+   "name": "MY HERO ONE'S JUSTICE"
+  },
   "0100394011C30000": {
    "console": "Switch 1",
    "name": "Scott Pilgrim vs. The World: The Game"
@@ -977,6 +1021,10 @@
   "01003B7023A12000": {
    "console": "Switch 1",
    "name": "Atelier Ryza: Ever Darkness & the Secret Hideout DX (Asia)"
+  },
+  "01003CE018AF6000": {
+   "console": "Switch 1",
+   "name": "SAMURAI MAIDEN"
   },
   "01003D100E9C6000": {
    "console": "Switch 1",
@@ -1041,6 +1089,10 @@
   "010040801A4C8000": {
    "console": "Switch 1",
    "name": "Blasphemous 2"
+  },
+  "010040C01D248000": {
+   "console": "Switch 1",
+   "name": "The Legend of Heroes: Trails through Daybreak"
   },
   "010040D00BCF4000": {
    "console": "Switch 1",
@@ -1186,6 +1238,10 @@
    "console": "Switch 1",
    "name": "Persona 5 Royal (Asia)"
   },
+  "01004B301415A000": {
+   "console": "Switch 1",
+   "name": "FINAL FANTASY IV (Pixel Remaster)"
+  },
   "01004B800AF5A000": {
    "console": "Switch 1",
    "name": "Bloodstained: Curse of the Moon"
@@ -1214,9 +1270,17 @@
    "console": "Switch 1",
    "name": "Atelier Ryza 2: Lost Legends & the Secret Fairy DX"
   },
+  "01004F4014C62000": {
+   "console": "Switch 1",
+   "name": "Stranded Deep"
+  },
   "01004FF021942000": {
    "console": "Switch 1",
    "name": "EA SPORTS FC 26"
+  },
+  "010050001F7E4000": {
+   "console": "Switch 1",
+   "name": "コットンリブート ハイテンション！"
   },
   "0100505021440000": {
    "console": "Switch 1",
@@ -1246,6 +1310,10 @@
    "console": "Switch 1",
    "name": "Tomodachi Life: Living the Dream"
   },
+  "010052002641E000": {
+   "console": "Switch 1",
+   "name": "Neon Abyss 2"
+  },
   "0100521017B2A000": {
    "console": "Switch 1",
    "name": "HARVESTELLA"
@@ -1274,9 +1342,17 @@
    "console": "Switch 1",
    "name": "Grindstone"
   },
+  "010053E002EA2000": {
+   "console": "Switch 1",
+   "name": "Fate/EXTELLA"
+  },
   "0100544020572000": {
    "console": "Switch 1",
    "name": "Atelier Yumia: The Alchemist of Memories & the Envisioned Land"
+  },
+  "010054500F564000": {
+   "console": "Switch 1",
+   "name": "Bookbound Brigade"
   },
   "010054A020574000": {
    "console": "Switch 1",
@@ -1326,6 +1402,10 @@
    "console": "Switch 1",
    "name": "Steven Universe: Unleash the Light"
   },
+  "010059C002AC2000": {
+   "console": "Switch 1",
+   "name": "Minecraft: Story Mode - The Complete Adventure"
+  },
   "010059D020C26000": {
    "console": "Switch 1",
    "name": "MARVEL Cosmic Invasion"
@@ -1333,6 +1413,10 @@
   "01005A20190A6000": {
    "console": "Switch 1",
    "name": "NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS"
+  },
+  "01005B100C268000": {
+   "console": "Switch 1",
+   "name": "APE OUT"
   },
   "01005B901F8EE000": {
    "console": "Switch 1",
@@ -1349,6 +1433,14 @@
   "01005D001AE48000": {
    "console": "Switch 1",
    "name": "Double Dragon Gaiden: Rise of the Dragons"
+  },
+  "01005E100A4F0000": {
+   "console": "Switch 1",
+   "name": "Phoenotopia: Awakening"
+  },
+  "01005E8013CD8000": {
+   "console": "Switch 1",
+   "name": "Cotton Reboot!"
   },
   "01005E9023A14000": {
    "console": "Switch 1",
@@ -1373,6 +1465,10 @@
   "01005F0017566000": {
    "console": "Switch 1",
    "name": "Shin chan: Me and the Professor on Summer Vacation -The Endless Seven-Day Journey-"
+  },
+  "01005F80166FA000": {
+   "console": "Switch 1",
+   "name": "Senren * Banka"
   },
   "01005F900416E000": {
    "console": "Switch 1",
@@ -1590,6 +1686,10 @@
    "console": "Switch 1",
    "name": "Patapon 1+2 Replay"
   },
+  "01006DD00CC96000": {
+   "console": "Switch 1",
+   "name": "GIRLS und PANZER Dream Tank Match DX"
+  },
   "01006E001823C000": {
    "console": "Switch 1",
    "name": "Sonic Racing CrossWorlds"
@@ -1613,6 +1713,10 @@
   "01006FD0080B2000": {
    "console": "Switch 1",
    "name": "Overcooked! 2"
+  },
+  "01006FE005B6E000": {
+   "console": "Switch 1",
+   "name": "Sky Force Reloaded"
   },
   "01006FE013472000": {
    "console": "Switch 1",
@@ -1709,6 +1813,10 @@
   "010076801929A000": {
    "console": "Switch 1",
    "name": "Story of Seasons - A Wonderful Life"
+  },
+  "01007680281C2000": {
+   "console": "Switch 1",
+   "name": "Touhou Koumakyou: New Classic - the Embodiment of Scarlet Devil"
   },
   "010076F0049A2000": {
    "console": "Switch 1",
@@ -1866,13 +1974,25 @@
    "console": "Switch 1",
    "name": "Wife Quest"
   },
+  "010082E012A84000": {
+   "console": "Switch 1",
+   "name": "STORY OF SEASONS: Pioneers of Olive Town"
+  },
   "0100830004FB6000": {
    "console": "Switch 1",
    "name": "L.A. Noire"
   },
+  "010083802449A000": {
+   "console": "Switch 1",
+   "name": "#DRIVE Rally"
+  },
   "010083A016192000": {
    "console": "Switch 1",
    "name": "Danganronpa V3: Killing Harmony Anniversary Edition"
+  },
+  "0100842014E72000": {
+   "console": "Switch 1",
+   "name": "Webbed"
   },
   "010084E010E18000": {
    "console": "Switch 1",
@@ -1934,6 +2054,10 @@
    "console": "Switch 1",
    "name": "We Love Katamari REROLL + Royal Reverie"
   },
+  "01008AF01AD22000": {
+   "console": "Switch 1",
+   "name": "The Patrick Star Game"
+  },
   "01008B1019442000": {
    "console": "Switch 1",
    "name": "Piczle Lines 2: Into The Puzzleverse"
@@ -1982,6 +2106,14 @@
    "console": "Switch 1",
    "name": "The Legend of Zelda: Echoes of Wisdom"
   },
+  "01008D0016AF4000": {
+   "console": "Switch 1",
+   "name": "Neptunia x SENRAN KAGURA: Ninja Wars"
+  },
+  "01008D1001512000": {
+   "console": "Switch 1",
+   "name": "Cars 3: Driven to Win"
+  },
   "01008D300C50C000": {
    "console": "Switch 1",
    "name": "Super Nintendo Entertainment System – Nintendo Classics"
@@ -2026,6 +2158,10 @@
    "console": "Switch 1",
    "name": "Istanbul: Digital Edition"
   },
+  "01008EE0177A8000": {
+   "console": "Switch 1",
+   "name": "Doraemon Story of Seasons - Friends of the Great Kingdom"
+  },
   "01008F2005154000": {
    "console": "Switch 1",
    "name": "South Park: The Fractured but Whole"
@@ -2069,6 +2205,14 @@
   "010090C022978004": {
    "console": "Switch 1",
    "name": "Kingdom Hearts Birth by Sleep Final Mix"
+  },
+  "010090F00A76A000": {
+   "console": "Switch 1",
+   "name": "BlazBlue: Cross Tag Battle"
+  },
+  "01009120119B4000": {
+   "console": "Switch 1",
+   "name": "Deathsmiles I・II"
   },
   "010091801BF70000": {
    "console": "Switch 1",
@@ -2170,6 +2314,10 @@
    "console": "Switch 1",
    "name": "Picross S7"
   },
+  "01009B500007C000": {
+   "console": "Switch 1",
+   "name": "ARMS"
+  },
   "01009B50139A8000": {
    "console": "Switch 1",
    "name": "Doraemon Story of Seasons - Friends of the Great Kingdom"
@@ -2205,6 +2353,10 @@
   "01009E701356A000": {
    "console": "Switch 1",
    "name": "Destroy All Humans!"
+  },
+  "01009EA00B714000": {
+   "console": "Switch 1",
+   "name": "Horizon Chase Turbo"
   },
   "01009F301D746000": {
    "console": "Switch 1",
@@ -2285,6 +2437,10 @@
   "0100A3E015E2C000": {
    "console": "Switch 1",
    "name": "MIYAMOTO"
+  },
+  "0100A4301AA0C000": {
+   "console": "Switch 1",
+   "name": "METAL GEAR SOLID 2: Sons of Liberty - Master Collection Version"
   },
   "0100A4C023B34000": {
    "console": "Switch 1",
@@ -2386,6 +2542,10 @@
    "console": "Switch 1",
    "name": "Pokémon Sword"
   },
+  "0100AC101BFA2000": {
+   "console": "Switch 1",
+   "name": "Fit Boxing 3"
+  },
   "0100AC300919A000": {
    "console": "Switch 1",
    "name": "Firewatch"
@@ -2465,6 +2625,10 @@
   "0100B3600AE9A000": {
    "console": "Switch 1",
    "name": "FINAL FANTASY X/X-2 HD Remaster"
+  },
+  "0100B3C014BDA000": {
+   "console": "Switch 1",
+   "name": "SEGA Genesis – Nintendo Switch Online"
   },
   "0100B4001F81C000": {
    "console": "Switch 1",
@@ -2546,6 +2710,10 @@
    "console": "Switch 1",
    "name": "LANGRISSERⅠ&Ⅱ"
   },
+  "0100BAB01113A000": {
+   "console": "Switch 1",
+   "name": "Neon Abyss"
+  },
   "0100BAC01E57E000": {
    "console": "Switch 1",
    "name": "Ys X: Nordics"
@@ -2553,6 +2721,10 @@
   "0100BB8017F24000": {
    "console": "Switch 1",
    "name": "Teenage Mutant Ninja Turtles: Shredder's Revenge"
+  },
+  "0100BB801B79C000": {
+   "console": "Switch 1",
+   "name": "Hauntii"
   },
   "0100BC0018138000": {
    "console": "Switch 1",
@@ -2850,6 +3022,10 @@
    "console": "Switch 1",
    "name": "Football Manager 26 Touch"
   },
+  "0100D4D00AC62000": {
+   "console": "Switch 1",
+   "name": "SEGA AGES OUTRUN"
+  },
   "0100D5501857E000": {
    "console": "Switch 1",
    "name": "Sam & Max: The Devil's Playhouse"
@@ -2990,6 +3166,10 @@
    "console": "Switch 1",
    "name": "Outlast 2"
   },
+  "0100DFD026430000": {
+   "console": "Switch 1",
+   "name": "inKONBINI: One Store, Many Stories"
+  },
   "0100E000191B4000": {
    "console": "Switch 1",
    "name": "Rune Factory 3 Special"
@@ -3090,6 +3270,10 @@
    "console": "Switch 1",
    "name": "Xenoblade Chronicles 2"
   },
+  "0100EA001813A000": {
+   "console": "Switch 1",
+   "name": "Dungeon Village 2"
+  },
   "0100EA300DE6E000": {
    "console": "Switch 1",
    "name": "Réussir : Code de la route"
@@ -3105,6 +3289,10 @@
   "0100EB100AB42000": {
    "console": "Switch 1",
    "name": "FINAL FANTASY XII THE ZODIAC AGE"
+  },
+  "0100EB60159E4000": {
+   "console": "Switch 1",
+   "name": "Aeterna Noctis"
   },
   "0100EBF00E702000": {
    "console": "Switch 1",
@@ -3222,6 +3410,10 @@
    "console": "Switch 1",
    "name": "The Legend of Heroes: Trails through Daybreak II"
   },
+  "0100F6C00641C000": {
+   "console": "Switch 1",
+   "name": "A.O.T. 2: Final Battle"
+  },
   "0100F6F0207CC000": {
    "console": "Switch 1",
    "name": "BUSTAFELLOWS season2"
@@ -3261,6 +3453,10 @@
   "0100FA501AF90000": {
    "console": "Switch 1",
    "name": "Castlevania Dominus Collection"
+  },
+  "0100FB701C48C000": {
+   "console": "Switch 1",
+   "name": "Tale of Immortal"
   },
   "0100FBD013AB6000": {
    "console": "Switch 1",
@@ -3305,6 +3501,10 @@
   "04000470212CE000": {
    "console": "Switch 2",
    "name": "Kunitsu-Gami: Path of the Goddess"
+  },
+  "040010002804A000": {
+   "console": "Switch 2",
+   "name": "BRIGANDINE ABYSS"
   },
   "0400101024F7A000": {
    "console": "Switch 2",
@@ -3370,6 +3570,10 @@
    "console": "Switch 2",
    "name": "Kirby and the Forgotten Land - Nintendo Switch 2 Edition"
   },
+  "040055202608A000": {
+   "console": "Switch 2",
+   "name": "Back to the Dawn"
+  },
   "04005550254B8000": {
    "console": "Switch 2",
    "name": "FATAL FRAME II: Crimson Butterfly REMAKE"
@@ -3385,6 +3589,10 @@
   "0400617024E42000": {
    "console": "Switch 2",
    "name": "DYNASTY WARRIORS: ORIGINS"
+  },
+  "040062C02722A000": {
+   "console": "Switch 2",
+   "name": "Super Meat Boy 3D"
   },
   "04006E001823C001": {
    "console": "Switch 2",
@@ -3506,6 +3714,10 @@
    "console": "Switch 2",
    "name": "Cyberpunk 2077"
   },
+  "0400E5502720C000": {
+   "console": "Switch 2",
+   "name": "TRUXTON EXTREME"
+  },
   "0400E88025B1A000": {
    "console": "Switch 2",
    "name": "Star Fox"
@@ -3524,6 +3736,132 @@
   }
  },
  "entries": [
+  {
+   "id": "1.9.3-version-0100d0b01c4f4002",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [
+    "0100D0B01C4F4002"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la versión 1.4.1 del juego. Si ya lo tenías listo con la anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a versão 1.4.1 do jogo. Se você já o tinha pronto com a anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes version 1.4.1 of the game too. If you already had it ready with the previous one, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.9.3-version-0100a77018ea0000",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [
+    "0100A77018EA0000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la versión 1.0.6 del juego. Si ya lo tenías listo con la anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a versão 1.0.6 do jogo. Se você já o tinha pronto com a anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes version 1.0.6 of the game too. If you already had it ready with the previous one, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.9.3-version-01007fb013b10000",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [
+    "01007FB013B10000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la versión 1.0.1 del juego. Si ya lo tenías listo con la anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a versão 1.0.1 do jogo. Se você já o tinha pronto com a anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes version 1.0.1 of the game too. If you already had it ready with the previous one, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.9.3-version-0100606026f12000",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [
+    "0100606026F12000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la versión 1.0.2 del juego. Si ya lo tenías listo con la anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a versão 1.0.2 do jogo. Se você já o tinha pronto com a anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes version 1.0.2 of the game too. If you already had it ready with the previous one, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.9.3-version-01004bc0166cc000",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [
+    "01004BC0166CC000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la versión 1.0.4 del juego. Si ya lo tenías listo con la anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a versão 1.0.4 do jogo. Se você já o tinha pronto com a anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes version 1.0.4 of the game too. If you already had it ready with the previous one, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.9.3-version-01004200189f4000",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [
+    "01004200189F4000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la versión 2.0.77 del juego. Si ya lo tenías listo con la anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a versão 2.0.77 do jogo. Se você já o tinha pronto com a anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes version 2.0.77 of the game too. If you already had it ready with the previous one, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.9.3-version-01001c700873e000",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [
+    "01001C700873E000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya acepta también la versión 2.1.0 del juego. Si ya lo tenías listo con la anterior, sigue igual y no hay que prepararlo otra vez. Aún no la hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Agora aceita também a versão 2.1.0 do jogo. Se você já o tinha pronto com a anterior, continua igual e não precisa preparar de novo. Ainda não a testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It now takes version 2.1.0 of the game too. If you already had it ready with the previous one, it stays as it is, with nothing to prepare again. We have not tested it on a phone: tell us how it goes with «Report this game»."
+   }
+  },
   {
    "id": "1.9.3-tomodachi-caras",
    "version": "1.9.3",
@@ -3576,6 +3914,92 @@
     "pt": "Possível correção do brilho branco que cobre a imagem. Para ter isso é preciso preparar este jogo de novo. Falta confirmar neste app.",
     "en": "Possible fix for the white glow that covers the picture. This game has to be prepared again to get it. Still to be checked in this app."
    }
+  },
+  {
+   "id": "1.9.3-perfiles-192",
+   "version": "1.9.3",
+   "date": "-",
+   "games": [
+    "010002F001220000",
+    "01000A001171A000",
+    "01000AF015596000",
+    "010012A017F18000",
+    "01001C500E72E000",
+    "01001C70249B8000",
+    "01002BE016054000",
+    "01002E2014158000",
+    "0100317014B7C000",
+    "010031B0145B4000",
+    "010039000B68E000",
+    "01003CE018AF6000",
+    "010040C01D248000",
+    "01004B301415A000",
+    "01004F4014C62000",
+    "010050001F7E4000",
+    "010052002641E000",
+    "010053E002EA2000",
+    "010054500F564000",
+    "010059C002AC2000",
+    "01005B100C268000",
+    "01005E100A4F0000",
+    "01005E8013CD8000",
+    "01005F80166FA000",
+    "01006DD00CC96000",
+    "01006FE005B6E000",
+    "01007680281C2000",
+    "010082E012A84000",
+    "010083802449A000",
+    "0100842014E72000",
+    "01008AF01AD22000",
+    "01008D0016AF4000",
+    "01008D1001512000",
+    "01008EE0177A8000",
+    "010090F00A76A000",
+    "01009120119B4000",
+    "01009B500007C000",
+    "01009EA00B714000",
+    "0100A4301AA0C000",
+    "0100AC101BFA2000",
+    "0100B3C014BDA000",
+    "0100BAB01113A000",
+    "0100BB801B79C000",
+    "0100D4D00AC62000",
+    "0100DFD026430000",
+    "0100EA001813A000",
+    "0100EB60159E4000",
+    "0100F6C00641C000",
+    "0100FB701C48C000",
+    "040010002804A000",
+    "040055202608A000",
+    "040062C02722A000",
+    "0400E5502720C000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Juegos nuevos para probar, entre ellos A.O.T. 2: Final Battle, FINAL FANTASY III (Pixel Remaster), FINAL FANTASY IV (Pixel Remaster), Dragon Quest Builders 2, METAL GEAR SOLID 2, ARMS, FIFA 21, Minecraft: Story Mode, MY HERO ONE'S JUSTICE, Trails through Daybreak, STORY OF SEASONS: Pioneers of Olive Town, Doraemon Story of Seasons, Bomb Rush Cyberfunk, BlazBlue: Cross Tag Battle, Fate/EXTELLA, SEGA Genesis, NAMCO MUSEUM, Road 96, Cars 3, Horizon Chase Turbo, SD GUNDAM BATTLE ALLIANCE, Super Meat Boy 3D, The Invincible, Aeterna Noctis. Todavía no los hemos probado en un teléfono: cuéntanos cómo van con «Reportar este juego».",
+    "pt": "Jogos novos para testar, entre eles A.O.T. 2: Final Battle, FINAL FANTASY III (Pixel Remaster), FINAL FANTASY IV (Pixel Remaster), Dragon Quest Builders 2, METAL GEAR SOLID 2, ARMS, FIFA 21, Minecraft: Story Mode, MY HERO ONE'S JUSTICE, Trails through Daybreak, STORY OF SEASONS: Pioneers of Olive Town, Doraemon Story of Seasons, Bomb Rush Cyberfunk, BlazBlue: Cross Tag Battle, Fate/EXTELLA, SEGA Genesis, NAMCO MUSEUM, Road 96, Cars 3, Horizon Chase Turbo, SD GUNDAM BATTLE ALLIANCE, Super Meat Boy 3D, The Invincible, Aeterna Noctis. Ainda não os testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "New games to try, among them A.O.T. 2: Final Battle, FINAL FANTASY III (Pixel Remaster), FINAL FANTASY IV (Pixel Remaster), Dragon Quest Builders 2, METAL GEAR SOLID 2, ARMS, FIFA 21, Minecraft: Story Mode, MY HERO ONE'S JUSTICE, Trails through Daybreak, STORY OF SEASONS: Pioneers of Olive Town, Doraemon Story of Seasons, Bomb Rush Cyberfunk, BlazBlue: Cross Tag Battle, Fate/EXTELLA, SEGA Genesis, NAMCO MUSEUM, Road 96, Cars 3, Horizon Chase Turbo, SD GUNDAM BATTLE ALLIANCE, Super Meat Boy 3D, The Invincible, Aeterna Noctis. We have not tested them on a phone yet: tell us how they go with «Report this game»."
+   },
+   "reports": [
+    382,
+    852,
+    1139,
+    1203,
+    1206,
+    1428,
+    1461,
+    1593,
+    1650,
+    1694,
+    1948,
+    2060,
+    2079,
+    2302
+   ]
   },
   {
    "id": "1.9.3-mali-santuarios-botw",
