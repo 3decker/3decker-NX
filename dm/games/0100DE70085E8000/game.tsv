@@ -50,3 +50,5 @@ fps_limit	60
 # ---- Shader split ----
 shader_groups	/OLGame/=olgame /.nrr/=nrr
 shader_note	Outlast 2 shaders (Unreal Engine 3, SDK 4 LZ4 caches and cooked packages)
+# 3DECKER-NX: 94 of the 96 geometry shaders write ViewportIndex, which the translator leaves without its capability: spirv-val refused them and their draws were skipped (README.md)
+shader_viewport_private	on

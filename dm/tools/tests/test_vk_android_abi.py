@@ -281,6 +281,30 @@ OpReturn
 OpFunctionEnd
 '''
 
+# 3DECKER-NX: a geometry shader that writes its viewport's index, as the translator leaves it: no capability permits the output (after Polar, 34b4d85)
+GS_VIEWPORT = '''OpCapability Geometry
+OpCapability Shader
+OpMemoryModel Logical GLSL450
+OpEntryPoint Geometry %main "main" %vi
+OpExecutionMode %main Triangles
+OpExecutionMode %main Invocations 1
+OpExecutionMode %main OutputTriangleStrip
+OpExecutionMode %main OutputVertices 3
+OpDecorate %vi BuiltIn ViewportIndex
+%void = OpTypeVoid
+%fn = OpTypeFunction %void
+%int = OpTypeInt 32 1
+%pvi = OpTypePointer Output %int
+%vi = OpVariable %pvi Output
+%c1 = OpConstant %int 1
+%main = OpFunction %void None %fn
+%l = OpLabel
+OpStore %vi %c1
+OpEmitVertex
+OpReturn
+OpFunctionEnd
+'''
+
 
 # PEANUTS(upstream-candidate): a vertex shader as the translator writes one that indexes its generic attributes at run time: one vec4[16] Input at location 0, read at a
 # computed index (here the vertex index) and at a constant one
@@ -450,6 +474,17 @@ class Rewrites(unittest.TestCase):
         self.assertNotIn(5255, m.caps)
         self.assertEqual(m.exts, [])
         if text: self.assertIn('Private', text); self.assertNotIn('ViewportMaskNV', text)
+
+    def test_viewport_index_private(self):
+        m = self.module(GS_VIEWPORT)
+        self.assertTrue(spv.private_viewport_index(m))
+        text = self.valid(m)
+        if text: self.assertIn('Private', text); self.assertNotIn('ViewportIndex', text)
+        self.assertFalse(spv.private_viewport_index(m))   # nothing left
+
+    def test_viewport_index_with_its_capability_is_kept(self):   # 3DECKER-NX
+        m = self.module(GS_VIEWPORT.replace('OpCapability Geometry\n', 'OpCapability Geometry\nOpCapability MultiViewport\n')); before = m.data()
+        self.assertFalse(spv.private_viewport_index(m)); self.assertEqual(m.data(), before)
 
 
 class Dominance(unittest.TestCase):

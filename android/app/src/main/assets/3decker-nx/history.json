@@ -4347,6 +4347,27 @@
    }
   },
   {
+   "id": "2.0.1-outlast-2-geometria",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [
+    "0100DE70085E8000",
+    "010075D00E8BA000",
+    "01009CC00C97C000"
+   ],
+   "kind": "gráficos",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al preparar se descartaban gráficos de un tipo (los que generan formas, como partículas): casi todos en Outlast 2, unos pocos en los otros dos. Ahora se convierten: hay que preparar el juego de nuevo. Falta probarlo con el juego.",
+    "pt": "Ao preparar eram descartados gráficos de um tipo (os que geram formas, como partículas): quase todos em Outlast 2, alguns nos outros dois. Agora são convertidos: é preciso preparar o jogo de novo. Falta testar com o jogo.",
+    "en": "Graphics of one kind (the ones that generate shapes, such as particles) were dropped while preparing: nearly all in Outlast 2, a few in the other two. They are now converted: the game has to be prepared again. Not tested with the game yet."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.0.1-metro-2033-sonido",
    "version": "2.0.1",
    "date": "-",
