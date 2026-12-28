@@ -7,6 +7,7 @@
 // one object and a present through another meet. Every image stays in VK_IMAGE_LAYOUT_GENERAL after its first use: no layout tracking until the draw path needs it
 #if defined(__ANDROID__)
 #include "vka.h"
+#include "vka_sampboost.h"   // 3DECKER-NX
 #include "vka_split.h"
 #include "vka_written.h"
 #include "vka_poolslot.h"
@@ -5083,6 +5084,16 @@ static VkSamplerAddressMode wrap(int w) {
     default: return VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
     }
 }
+// 3DECKER-NX: DM_VK_ANISO, DM_VK_LOD_BIAS (vka_sampboost.h), read once: samplers are made once and kept
+static vksb samp_boost(void) {
+    static vksb b; static atomic_int read;   // (two threads at once read the same values)
+    if (!atomic_load_explicit(&read, memory_order_acquire)) {
+        b = vksb_of(VKA_ENVF("DM_VK_ANISO", 0), VKA_ENVF("DM_VK_LOD_BIAS", 0));
+        if (b.aniso > 0 || b.bias < 0) VLOG("finer textures: anisotropic filtering at least %.0fx (the device's most is %.0fx), mip bias %.2f", b.aniso, V.props.limits.maxSamplerAnisotropy, b.bias);
+        atomic_store_explicit(&read, 1, memory_order_release);
+    }
+    return b;
+}
 static samp_ent *sampler_entry(const samp_par *p, int expanded) {
     // Unpaired samplers use the legacy cap even when format-aware sampling is enabled.
     samp_ent *hit = NULL;
@@ -5100,8 +5111,9 @@ static samp_ent *sampler_entry(const samp_par *p, int expanded) {
         }
     }
     int mip = p->minf >= NVN_MIN_FILTER_NEAREST_MIPMAP_NEAREST;
-    float aniso = p->aniso > 1 ? (p->aniso < V.props.limits.maxSamplerAnisotropy ? p->aniso : V.props.limits.maxSamplerAnisotropy) : 1;
-    float bias = p->lod_bias, bl = V.props.limits.maxSamplerLodBias; if (bias > bl) bias = bl; if (bias < -bl) bias = -bl;
+    samp_par fine = vksb_apply(p, samp_boost());   // 3DECKER-NX (the cache is keyed by the game's own)
+    float aniso = fine.aniso > 1 ? (fine.aniso < V.props.limits.maxSamplerAnisotropy ? fine.aniso : V.props.limits.maxSamplerAnisotropy) : 1;
+    float bias = fine.lod_bias, bl = V.props.limits.maxSamplerLodBias; if (bias > bl) bias = bl; if (bias < -bl) bias = -bl;
     int white = p->border[0] > 0.5f && p->border[3] > 0.5f, opaque = p->border[3] > 0.5f;
     VkSamplerCreateInfo ci = {VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO,
         .magFilter = p->magf == NVN_MAG_FILTER_LINEAR ? VK_FILTER_LINEAR : VK_FILTER_NEAREST,

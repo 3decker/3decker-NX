@@ -455,6 +455,9 @@ final class GameSettings {
         picture.add(new Ui.Setting(a, "🧶", Tx.s(R.string.game_texture_detail), v -> texDetail(a, g, again))
                 .value(dflt(Prefs.ownTexDetail(a, id), Prefs.texDetailNames()[Prefs.texDetail(a, id)])).note(Tx.s(R.string.game_texture_detail_note)).chevron(a));
 
+        picture.add(PictureFx.row(a, id, again));   // 3DECKER-NX
+        picture.add(PictureFx.texRow(a, id, again));   // 3DECKER-NX
+
         // ---- Speed ----
         {   // a game the host found no limiter for (Prefs.ownRateCaps) gets the host's own frame limit, experimental, as a present-only limit
             Ui.Setting cap = speed.add(track(recRows, Recommend.FPS_CAP, new Ui.Setting(a, "⏱️", Tx.s(R.string.common_frame_rate_cap), v -> cap(a, g, again)).value(capLabel(a, id)).chevron(a)));

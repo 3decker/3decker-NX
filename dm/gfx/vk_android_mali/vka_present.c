@@ -16,6 +16,8 @@
 #include "vka_acqwait.h"   // 3DECKER-NX: acquire timeouts in a row make a new swapchain, as the standard tree (first audit C-1)
 #include "vka_swapalt.h"   // 3DECKER-NX: a refused swapchain: other usages and formats, then a wait (reports #692, #551)
 #include "vka_present_fsr.h"
+#include "vka_present_finish.h"  // 3DECKER-NX: the picture touch-ups
+#include "vka_finish.h"
 #include "vka_present_crt.h"   // PEANUTS: the CRT look
 #include "vka_present_sgsr.h"
 #include "vka_present_fxaa.h"  // 324: FXAA as the present's scaling step (DM_VK_PRESENT_FXAA), through the SGSR pass  // PEANUTS: SGSR 1 as the present's scaling step
@@ -145,6 +147,7 @@ int nxhost_swapchain_refused(void) { return atomic_load(&g_swap_refused); }
 static struct { uint64_t n; double t; } g_pres[PRING];
 static VkSurfaceTransformFlagBitsKHR g_pre = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;   // the swapchain's preTransform
 static VkImageView g_sview[MAXIMG];   // the swapchain images as colour attachments (pre-rotation, FSR, the overlay)
+static VkImageLayout g_out_lay = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;   // 3DECKER-NX: the layout the scaling step leaves its image in: another only while it draws for the picture touch-ups (fin_begin)
 static int g_sview_fsr;   // this swapchain made its views for FSR: a missing view then failed, and a new swapchain would not have it either
 static int g_fps_set; static unsigned g_refresh_n;
 static _Atomic int g_place_x = 5000, g_place_y = 5000;   // nxhost_picture_place, in 1/10000 of the free space
@@ -301,7 +304,7 @@ static void rot_copy(VkCommandBuffer cb, unsigned k, uint32_t idx, vka_img *im, 
         rk.vkCmdDraw(cb, 3, 1, 0, 0);
     }
     vk.vkCmdEndRendering(cb);
-    vka_img_barrier(cb, g_simg[idx], VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+    vka_img_barrier(cb, g_simg[idx], VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, g_out_lay);
 }
 
 // ---------- FSR 1 upscale: EASU into an intermediate image, then RCAS into the swapchain image (vka_present_fsr.h) ----------
@@ -466,7 +469,7 @@ static int fsr_copy(VkCommandBuffer cb, unsigned k, uint32_t idx, vka_img *im, i
         rk.vkCmdSetScissor(cb, 0, 1, &sd);
         rk.vkCmdDraw(cb, 3, 1, 0, 0);
         vk.vkCmdEndRendering(cb);
-        vka_img_barrier(cb, g_simg[idx], VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+        vka_img_barrier(cb, g_simg[idx], VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, g_out_lay);
         return 1;
     }
     VkViewport v = {0, 0, (float)dw, (float)dh, 0, 1}; VkRect2D sc = {{0, 0}, {(uint32_t)dw, (uint32_t)dh}};
@@ -509,7 +512,7 @@ static int fsr_copy(VkCommandBuffer cb, unsigned k, uint32_t idx, vka_img *im, i
     rk.vkCmdSetScissor(cb, 0, 1, &sc);
     rk.vkCmdDraw(cb, 3, 1, 0, 0);
     vk.vkCmdEndRendering(cb);
-    vka_img_barrier(cb, g_simg[idx], VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+    vka_img_barrier(cb, g_simg[idx], VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, g_out_lay);
     return 1;
 }
 
@@ -539,7 +542,7 @@ static void onepass_draw(VkCommandBuffer cb, uint32_t idx, VkPipeline pipe, VkPi
     rk.vkCmdSetScissor(cb, 0, 1, &sc);
     rk.vkCmdDraw(cb, 3, 1, 0, 0);
     vk.vkCmdEndRendering(cb);
-    vka_img_barrier(cb, g_simg[idx], VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+    vka_img_barrier(cb, g_simg[idx], VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, g_out_lay);
 }
 
 // ---------- The CRT look: the picture drawn into the letterbox as a CRT shows it (vka_present_crt.h, crt/crt.frag) ---------- PEANUTS
@@ -752,6 +755,8 @@ static int fsr_copy_nat(VkCommandBuffer cb, unsigned k, vka_img *im, int cx, int
 }
 // PEANUTS end
 
+#include "vka_present_finish.inc"
+
 // ---------- The launcher's overlay, drawn into the swapchain image ----------
 // The launcher draws the overlay's text blocks (build tag, frame rate and the other items: Overlay.java) into bitmaps and hands them over (nxhost_overlay_set); each present
 // draws them over the picture, in their corners, with the rotated copy's shaders and a premultiplied blend (ovl_draw). As Android views over the SurfaceView they made the
@@ -925,6 +930,7 @@ static int swap_destroy(int surface_too) {   // 0: the queue could not be confir
         g_fr[k].stale_acq = 0;
     }
     if (surface_too) for (unsigned k = 0; k < NFRAME; k++) fsr_free(k);   // the window is gone (the queue is idle); a new one makes them at its own size
+    if (surface_too) fin_free();   // 3DECKER-NX: as it
     for (int i = 0; i < NFRAME; i++) if (g_fr[i].held) { vka_tex_drop_recorded(g_fr[i].held); g_fr[i].held = NULL; }
     for (uint32_t i = 0; i < g_nimg; i++) {
         vk.vkDestroySemaphore(V.dev, g_sdone[i], NULL); g_sdone[i] = VK_NULL_HANDLE;
@@ -1305,6 +1311,7 @@ static int present_one(const pq_item *it) {
     uint64_t sr_cpu_t0 = now_ns();
     int sr_ts = !crt && ((sgsr && g_sview[idx]) || (fsr && g_sview[idx])) && g_fr[k].sr_qp && g_sr_diag.q_reset && g_sr_diag.q_ts;
     if (sr_ts) { g_sr_diag.q_reset(cb, g_fr[k].sr_qp, 0, 2); g_sr_diag.q_ts(cb, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, g_fr[k].sr_qp, 0); }
+    int fin = fin_begin(k, idx);   // 3DECKER-NX: the picture touch-ups: the step below draws into their image
     if (crt && crt_ready(g_swap_fmt) && crt_copy(cb, k, idx, im, cx, cy, cw, ch, dx, dy, dw, dh)) {
         blit = -1;
     } else if (sgsr && sr_nat_mode && sgsr_ready(g_swap_fmt) && rot_ready(g_swap_fmt) && sr_nat_mid(k, (uint32_t)sr_w, (uint32_t)sr_h, g_swap_fmt) && sgsr_copy_nat(cb, k, im, cx, cy, cw, ch, sr_w, sr_h)) {
@@ -1356,7 +1363,7 @@ static int present_one(const pq_item *it) {
         rk.vkCmdSetViewport(cb, 0, 1, &v); rk.vkCmdSetScissor(cb, 0, 1, &sc);
         rk.vkCmdDraw(cb, 3, 1, 0, 0);
         vk.vkCmdEndRendering(cb);
-        vka_img_barrier(cb, g_simg[idx], VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+        vka_img_barrier(cb, g_simg[idx], VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, g_out_lay);
     }
     if (sr_ts && sr_used) { g_sr_diag.q_ts(cb, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, g_fr[k].sr_qp, 1); g_fr[k].sr_has_ts = 1; }
     if (sr_used) {
@@ -1390,7 +1397,8 @@ static int present_one(const pq_item *it) {
         vk.vkCmdBlitImage(cb, im->img, VK_IMAGE_LAYOUT_GENERAL, g_simg[idx], VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &b,
                           (fp.optimalTilingFeatures & VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT) && !VKA_ENV("DM_VK_PRESENT_NEAREST", 0) ? VK_FILTER_LINEAR : VK_FILTER_NEAREST);
     } else if (im && !blit) VRED_ONCE("window texture serial %llu (format %#x) cannot be blitted to the swapchain: presented black", (unsigned long long)im->serial, im->d.format);
-    if (blit >= 0) vka_img_barrier(cb, g_simg[idx], VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+    if (blit >= 0) vka_img_barrier(cb, g_simg[idx], VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, g_out_lay);
+    if (fin) fin_end(cb, k, idx, cw, ch, dx, dy, dw, dh);   // 3DECKER-NX
     ovl_draw(cb, k, idx);   // the launcher's overlay over the picture (generated frames too)
     if (!it->src) vka_ctl_shot_record(cb, im, g_pfmt, cx, cy, cw, ch);   // the game's own frames only
     if (rb) vka_rb_record(cb);   // PEANUTS: texture readback: a companion's queued copies ride in this command buffer (above)

@@ -91,6 +91,8 @@ public final class SettingKeys {
             k("zoom", 'b', GAME_ONLY, R, "the old Fill switch zoompct replaced"),
             k("picture_size", 'i', GAME_ONLY, R, "own, 100"),
             k("crt_mode", 'i', GAME, R, "own, Settings', off"),
+            k("picture_fx", 's', GAME, R | S2, "own, Settings', off"),   // 3DECKER-NX: PictureFx
+            k("distant_tex", 'i', GAME, R | S2, "own, Settings', the game's own"),   // 3DECKER-NX: PictureFx
             rec(k("vk_skip_layers", 'b', GAME_ONLY, R, "own, recommended, off"), "skip_layers", ANY),
             rec(k("vk_pso_async", 'b', GAME_ONLY, R, "own, recommended, on"), "pso_async", ANY),
             k("vk_guest_pcache", 'b', GAME_ONLY, R, "own, on"),

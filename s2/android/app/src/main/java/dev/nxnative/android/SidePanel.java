@@ -761,6 +761,14 @@ final class SidePanel extends FrameLayout {
         GameUpscaler.screenRows(act, game(), box, gameScaler);
         note(act instanceof GameActivity && ((GameActivity) act).live() ? Tx.s(R.string.game_applies_from_the_next_frame_2)
                 : Tx.s(R.string.game_applies_at_the_next_start));
+        head(S2Hooks.t(act, PictureFx.TITLE));   // 3DECKER-NX: live
+        android.widget.Button fx = new android.widget.Button(act);
+        fx.setAllCaps(false);
+        Runnable fxText = () -> fx.setText(S2Hooks.t(act, PictureFx.ROW) + ": " + PictureFx.label(act, game()));
+        fxText.run();
+        fx.setOnClickListener(v -> PictureFx.show(act, game(), fxText));
+        box.addView(fx);
+        note(S2Hooks.t(act, PictureFx.NOTE));
         Profile rp = Profile.of(game());
         if (rp != null && rp.renderCfg()) renderQuality(rp);   // a render_cfg game: Upscaling quality and Graphics quality under the Upscaler (Resolution is on Display)
         if (Prefs.drsGame(game()) && !simple) {
