@@ -867,9 +867,10 @@ public final class GbaActivity extends ComponentActivity {
             float x = e.getAxisValue(MotionEvent.AXIS_HAT_X), y = e.getAxisValue(MotionEvent.AXIS_HAT_Y);
             if (ps1) {   // 3DECKER-NX: the sticks are the console's own (in a game that does not know them the core makes the left one the cross); some controllers' L2 and R2 are axes only
                 view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_LEFT, stick(e.getAxisValue(MotionEvent.AXIS_X)), stick(e.getAxisValue(MotionEvent.AXIS_Y)), 0);
-                view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_RIGHT, stick(e.getAxisValue(MotionEvent.AXIS_Z)), stick(e.getAxisValue(MotionEvent.AXIS_RZ)), 0);
-                trigger(0, Math.max(e.getAxisValue(MotionEvent.AXIS_LTRIGGER), e.getAxisValue(MotionEvent.AXIS_BRAKE)), KeyEvent.KEYCODE_BUTTON_L2);
-                trigger(1, Math.max(e.getAxisValue(MotionEvent.AXIS_RTRIGGER), e.getAxisValue(MotionEvent.AXIS_GAS)), KeyEvent.KEYCODE_BUTTON_R2);
+                boolean zt = dev.peanuts.controllers.PadView.zTriggers(e);   // a pad Android has no layout for: its triggers on Z / RZ, its right stick on RX / RY (ZAxes)
+                view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_RIGHT, stick(e.getAxisValue(zt ? MotionEvent.AXIS_RX : MotionEvent.AXIS_Z)), stick(e.getAxisValue(zt ? MotionEvent.AXIS_RY : MotionEvent.AXIS_RZ)), 0);
+                trigger(0, zt ? dev.peanuts.controllers.ZAxes.pressed(e.getAxisValue(MotionEvent.AXIS_Z)) : Math.max(e.getAxisValue(MotionEvent.AXIS_LTRIGGER), e.getAxisValue(MotionEvent.AXIS_BRAKE)), KeyEvent.KEYCODE_BUTTON_L2);
+                trigger(1, zt ? dev.peanuts.controllers.ZAxes.pressed(e.getAxisValue(MotionEvent.AXIS_RZ)) : Math.max(e.getAxisValue(MotionEvent.AXIS_RTRIGGER), e.getAxisValue(MotionEvent.AXIS_GAS)), KeyEvent.KEYCODE_BUTTON_R2);
             } else if (x == 0 && y == 0) {
                 float sx = e.getAxisValue(MotionEvent.AXIS_X), sy = e.getAxisValue(MotionEvent.AXIS_Y);
                 x = Math.abs(sx) > 0.5f ? Math.signum(sx) : 0;

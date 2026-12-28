@@ -1,0 +1,9 @@
+games	-
+area	controles
+kind	arreglo
+status	en prueba
+tier	todas
+es	Con algunos mandos por cable que Android trata como genéricos, los gatillos ya no deberían mover la cámara: hacen de ZL y ZR, y la palanca derecha vuelve a mover la cámara. Si guardaste una configuración de ese mando con los botones cambiados, hazla de nuevo.
+pt	Com alguns controles com fio que o Android trata como genéricos, os gatilhos não deveriam mais mover a câmera: fazem de ZL e ZR, e o analógico direito volta a mover a câmera. Se você salvou uma configuração desse controle com os botões trocados, faça de novo.
+en	With some wired controllers that Android treats as generic, the triggers should no longer move the camera: they are ZL and ZR, and the right stick moves the camera again. If you saved a set-up of that controller with the wrong buttons, do it again.
+source	Peanuts Native cd065c996b #2871 (GPL-3.0)
