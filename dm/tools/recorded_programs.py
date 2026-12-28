@@ -79,7 +79,9 @@ def pairs(d):
 
 def select(d, theirs, same_build, cap=CAP):
     """(the programs to write, how many match, why none)"""
-    if not (d / 'shader_map.tsv').is_file(): return [p for p in theirs if p not in recorded(own_text(d / 'pso_manifest.tsv'))][:cap], 0, 'no tables: the same build'
+    if not (d / 'shader_map.tsv').is_file():
+        known = set(recorded(own_text(d / 'pso_manifest.tsv')))
+        return [p for p in theirs if p not in known][:cap], 0, 'no tables: the same build'
     stage = {c[3]: c[2] for c in table(d / 'shader_map.tsv') if len(c) > 3}
     if (d / 'shader_seen.tsv').is_file():
         seen = keys(d / 'shader_seen.tsv'); stage = {k: s for k, s in stage.items() if k in seen}
