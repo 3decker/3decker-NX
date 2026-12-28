@@ -348,7 +348,7 @@ HLE_FORCE("_ZN2nn5swkbd14InlineKeyboard4CalcEv", "inline keyboard per-frame upda
     if (init) init();   // guest code, called on the guest thread that called Calc (as on hardware)
     if (rel) rel();
     if (fin) fin();
-    if (echo) { LOG("swkbd: inline keyboard %p answers Appear with its starting text, %d characters", kb, start_n); ikb_tell(start, start_n, changed, NULL, changed_u8, NULL, (changed_u8 || enter_u8) && (u8 || (!changed && !enter))); }
+    if (echo) { LOG("swkbd: inline keyboard %p answers Appear (%d characters there already)", kb, start_n); ikb_tell(start, start_n, changed, NULL, changed_u8, NULL, (changed_u8 || enter_u8) && (u8 || (!changed && !enter))); }
     if (!ask) return i >= 0 ? g_ikb[i].state : 0;
     char text[502 * 3 + 1]; int r = 0;
     if (enter || enter_u8) {   // PEANUTS: accept UTF-8 enter callback; as swkbd_show, DM_KBD answers without a box and the guest clock stands still while the box is up
