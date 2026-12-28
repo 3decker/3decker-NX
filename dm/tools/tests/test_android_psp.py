@@ -71,6 +71,13 @@ class Wired(unittest.TestCase):
         self.assertIn('+	return false;', patch)   # Config::SupportsUpgradeCheck
         self.assertIn('+   g_Config.bDontDownloadInfraJson = true;', patch)
 
+    def test_two_eboots_keep_their_own_states(self):   # by the folder's name, while the disc still opens by its real one
+        act, lst = read(SRC / 'gba' / PKG / 'GbaActivity.java'), read(NX / 'OtherGames.java')
+        self.assertIn('saveName = Gba.saveName(psp ? PspDisc.fileName(fileName, path) : fileName);', act)
+        self.assertIn('startDisc(fileName);', act)
+        psp = lst[lst.index('} else if (PSP.equals(console)) {'):]
+        self.assertIn('g.file = name;', psp[:psp.index('if (N64K.equals(console))')])
+
     def test_pads(self):
         """The same buttons class whether the engine is in the build or not"""
         sig = [sorted(re.findall(r'^\s*static \w+ \w+\([^)]*\)', read(SRC / d / PKG / 'PspPads.java'), re.M)) for d in ('psp', 'nopsp')]

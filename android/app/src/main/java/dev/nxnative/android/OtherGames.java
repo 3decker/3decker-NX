@@ -264,12 +264,12 @@ final class OtherGames {
             if (".pbp".equals(e)) {   // a PlayStation game packed for the PSP is that console's
                 PspDisc d = Psp.about(c, path);
                 if (d != null && d.ps1()) return;
-                own = PspDisc.fileName(name, path);   // every such game is an EBOOT.PBP in a folder of its own: its states and settings go by the folder
+                own = PspDisc.fileName(name, path);   // every such game is an EBOOT.PBP in a folder of its own: its states and settings go by the folder (GbaActivity)
                 String title = d == null || d.title == null ? "" : d.title.trim();
                 if (!own.equals(name)) { g = new Game(console, title.isEmpty() ? nameOf(own, e) : title, path); }
             }
             g.sub = "PSP";
-            g.file = own;
+            g.file = name;
         }
         if (N64K.equals(console)) { g.sub = "N64"; g.file = name; }   // its box: libretro-thumbnails by the file's name, as a Game Boy game's
         out.add(g);

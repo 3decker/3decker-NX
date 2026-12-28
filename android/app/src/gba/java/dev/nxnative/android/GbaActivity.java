@@ -96,7 +96,7 @@ public final class GbaActivity extends ComponentActivity {
         if (name == null) name = file != null ? file : OtherGames.consoleWord(padKey());
         String fileName = file != null ? file : new File(Uri.parse(path).getPath() == null ? path : Uri.parse(path).getPath()).getName();
         entry = fileName;
-        saveName = Gba.saveName(fileName);
+        saveName = Gba.saveName(psp ? PspDisc.fileName(fileName, path) : fileName);   // the disc itself opens by its real name (startDisc)
         String card = ps1 ? DiscFiles.saveName(fileName) : saveName;   // the discs of one game share their saves, not their states
         if (sega) {
             String kind = fileName.toLowerCase(java.util.Locale.ROOT).endsWith(".zip") ? Sega.kind(this, path, fileName) : DiscFiles.segaKind(fileName);
