@@ -68,6 +68,10 @@ public final class ExitWatch {
         if (fresh && !owned) begin();
     }
 
+    /** 3DECKER-NX: this run is a preparation's own start (ShaderCapture), not the player's: its end is told as that (report #1384: the 32-bit memory notice
+     *  came at the last step of a preparation that had finished, and read as if the game could not run) */
+    static void preparing() { if (owned && recordFile != null) append(recordFile, "prep=1\n"); }
+
     private static synchronized void begin() {
         owned = true;
         try {
@@ -259,6 +263,10 @@ public final class ExitWatch {
     /** The digest file beside a run's log */
     static File digestOf(File log) { return new File(log.getParentFile(), log.getName().replaceFirst("\\.log$", "") + LogProvider.DIGEST); }
 
+    static final String PREP_SHORT_32 = "{}: in the last step of the preparation (Finishing graphics setup) the game closed because this phone is short of 32-bit memory. "
+            + "That is not free storage or RAM you can clear. The preparation goes on with what it already got: if it finishes, you can play, though some text or graphics may be missing. "
+            + "If it stops instead, send a report.";
+
     // ---- The launcher ----
     private static final Handler UI = new Handler(Looper.getMainLooper());
     private static Runnable poll;
@@ -361,6 +369,9 @@ public final class ExitWatch {
                                 dev.peanuts.ui.Lang.any(a, open == ExitCause.Fix.MEMORY ? "In Memory, pick More room for the game and start it again." : "Share log helps fix it."), err != null ? err.id : "game-memory")
                         : err != null ? ExitNotice.errorMessage(rec.get("name"), dev.peanuts.ui.Lang.any(a, err.player) + because, dev.peanuts.ui.Lang.any(a, err.todo), err.id)   // 3DECKER-NX: the catalogue's words in the app's language (i18n tables), not by the walk: "Name: sentence" splits at a game name's own ": "
                         : ExitNotice.message(rec.get("name"), dev.peanuts.ui.Lang.any(a, end.why) + because, likely);
+                // 3DECKER-NX: a preparation's start short of 32-bit memory: say where it happened and what it means for the game, not the game's advice
+                boolean prepShort = "1".equals(rec.get("prep")) && cause == ExitCause.SPACE_32;
+                if (prepShort) text = dev.peanuts.ui.Lang.format(a, PREP_SHORT_32, String.valueOf(rec.get("name")));
                 String tip = turnipTip(a, rec, end);   // 3DECKER-NX: a crash after a while on Turnip (Mesa issue 7033: closes every 15-20 min, not on the system driver)
                 if (tip != null) text = text + "\n\n" + tip;
                 AlertDialog.Builder b = new dev.peanuts.ui.Sheet(a).setTitle(ExitNotice.TITLE).setMessage(text)
@@ -400,7 +411,7 @@ public final class ExitWatch {
                 }
                 FixOffer.add(a, b, fix, rec, report);
                 if (log != null) b.setNeutralButton("Share log", (d, w) -> dev.peanuts.ui.BuildLogUi.shareLog(a, rec.get("title"), rec.get("name"), log, () -> a.shareLog(log, dg != null && dg.isFile() ? dg : null)));   // PEANUTS: asks between this run and the game's build when it has one (dev.peanuts.ui.BuildLogUi.shareLog)
-                if (v != null && (v.rule != null || err != null)) {
+                if (!prepShort && v != null && (v.rule != null || err != null)) {   // the catalogue's words there are about playing
                     // What it means: the catalogue's cause with the technical line below it (small), or the log rule's meaning with its cause
                     String meaning = dev.peanuts.ui.Lang.any(a, err != null ? err.cause : v.meaning), detail = err != null ? err.tech : dev.peanuts.ui.Lang.any(a, v.cause);   // 3DECKER-NX: in the app's language (a styled text: the walk leaves it)
                     b.setNegativeButton("What it means", (d, w) -> {

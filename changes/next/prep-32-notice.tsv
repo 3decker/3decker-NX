@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Si en el último paso de la preparación de un juego de 32 bits falta memoria, el aviso ahora dice que fue en la preparación y que, si termina, se puede jugar.
+pt	Se faltar memória na última etapa da preparação de um jogo de 32 bits, o aviso agora diz que foi na preparação e que, se ela terminar, dá para jogar.
+en	If memory runs short at the last step of preparing a 32-bit game, the notice now says it happened in the preparation and that, if it finishes, you can play.
+source	report #1384
