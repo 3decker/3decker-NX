@@ -122,6 +122,7 @@ id	console	name	versions	status	why
 0100B6400CA56000	Switch 1	DAEMON X MACHINA	1.4.2	untested	readme
 01000D20140F0000	Switch 1	Danganronpa 2: Goodbye Despair Anniversary Edition (Asian release)	1.0.1	untested	readme
 0100AA50140CA000	Switch 1	Danganronpa S: Ultimate Summer Camp (Asian release)	1.0.3	untested	readme
+010083A016192000	Switch 1	Danganronpa V3: Killing Harmony Anniversary Edition	1.0.2	untested	readme
 01001AB0140F2000	Switch 1	Danganronpa V3: Killing Harmony Anniversary Edition (Asian release)	1.0.2	untested	readme
 0100BF70140EE000	Switch 1	Danganronpa: Trigger Happy Havoc Anniversary Edition (Asian release)	1.0.1	untested	readme
 010029A0250DE000	Switch 1	Dark Auction	1.0.7	untested	readme
@@ -376,8 +377,10 @@ id	console	name	versions	status	why
 010040601FFDE000	Switch 1	MySims	v327680 1.0.0	untested	readme
 010084E010E18000	Switch 1	NAMCO MUSEUM ARCHIVES Vol 1	1.0.3	untested	readme
 0100BCE010E1A000	Switch 1	NAMCO MUSEUM ARCHIVES Vol 2	1.0.0	untested	readme
-01005A20190A6000	Switch 1	NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS	1.70	profile	
+01005A20190A6000	Switch 1	NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS	1.70 1.7.1	profile	
 0100D2D0190A4000	Switch 1	NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS	1.70 1.7.1	profile	
+0100D010190A8000	Switch 1	NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (Asian release)	1.70 1.7.1	untested	readme
+0100FA10190A0000	Switch 1	NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (Japanese release)	1.70 1.7.1	untested	readme
 0100CBF022E18000	Switch 1	NBA 2K26	1.03 1.10	profile	
 010029B0118E8000	Switch 1	Need For Speed™ Hot Pursuit Remastered	1.0.3	profile	
 010043B013C5C000	Switch 1	NEO: The World Ends with You	1.03	profile	
@@ -630,6 +633,7 @@ id	console	name	versions	status	why
 0100F0C011A68000	Switch 1	Tales from the Borderlands	1.0.0	untested	readme
 0100C2801F22C000	Switch 1	Tales of Berseria Remastered	1.0.5	untested	readme
 01003FD01F22E000	Switch 1	Tales of Berseria Remastered (Asian version)	1.0.5	untested	readme
+0100E0D01F224000	Switch 1	Tales of Berseria Remastered (Japanese release)	1.0.5	untested	readme
 010006E0230AC000	Switch 1	Tales of Eternia Remastered	2.1.0	profile	
 01002C0008E52000	Switch 1	Tales of Vesperia: Definitive Edition	1.0.2	untested	readme
 010092B0091D0000	Switch 1	Team Sonic Racing	1.0.3	untested	readme

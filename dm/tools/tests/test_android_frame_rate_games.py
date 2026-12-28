@@ -976,6 +976,10 @@ EXPECTED = {
     '010096F00FF22000': ('Borderlands 2', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100E12013C1A000': ('Tactics Ogre: Reborn', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100D0B01C4F4002': ('METAL GEAR SOLID 4: Guns of the Patriots', 'limit', '-', 'own,60,30', 'own,60,30', 'own,60,30', '-', '-'),
+    '0100FA10190A0000': ('NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (Japanese release)', 'limit', '-', 'own,60,45,40,30,20', 'own,60,45,40,30,20', 'own,60,45,40,30,20', '-', '-'),
+    '0100D010190A8000': ('NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (Asian release)', 'limit', '-', 'own,60,45,40,30,20', 'own,60,45,40,30,20', 'own,60,45,40,30,20', '-', '-'),
+    '010083A016192000': ('Danganronpa V3: Killing Harmony Anniversary Edition', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100E0D01F224000': ('Tales of Berseria Remastered (Japanese release)', 'target', '-', 'own', 'own', 'own', '60', '-'),
 }
 
 if __name__ == '__main__':

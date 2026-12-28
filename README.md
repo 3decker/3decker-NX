@@ -419,6 +419,10 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Borderlands 2 | `010096F00FF22000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (d078e75b, by Sirojepa; GPL-3.0-or-later), not tested yet in this app; update 1.0.0 (v9895936). Use a Turnip driver: with the system one its author saw a black screen |
 | Tactics Ogre: Reborn | `0100E12013C1A000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (d7431931, by Alliance-Sky; GPL-3.0-or-later), not tested yet in this app; update 1.0.7 (v458752) |
 | METAL GEAR SOLID 4: Guns of the Patriots | `0100D0B01C4F4002` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (50557080, by stiben7; GPL-3.0-or-later), not tested yet in this app; base version v0. This is the game itself, program 2 of the Master Collection Vol. 2, not its launcher |
+| NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (Japanese release) | `0100FA10190A0000` | Another edition of a game already here (same build ID as `0100D2D0190A4000`), not tested yet in this app; update 1.70 and 1.7.1 |
+| NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (Asian release) | `0100D010190A8000` | Another edition of a game already here (same build ID as `0100D2D0190A4000`), not tested yet in this app; update 1.70 and 1.7.1 |
+| Danganronpa V3: Killing Harmony Anniversary Edition | `010083A016192000` | Another edition of a game already here (same build ID as `01001AB0140F2000`), not tested yet in this app; update 1.0.2 |
+| Tales of Berseria Remastered (Japanese release) | `0100E0D01F224000` | Another edition of a game already here (same build ID as `0100C2801F22C000`), not tested yet in this app; update 1.0.5 |
 
 <a id="games-183-nx"></a>
 Only run on a Mac (Switch 1):
