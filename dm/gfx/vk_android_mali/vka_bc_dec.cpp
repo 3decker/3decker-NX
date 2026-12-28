@@ -5,6 +5,8 @@
 #include <vector>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
+#include <cstring>
 
 extern "C" int vka_bc_is_bcn(int nvn_format) {
     switch (nvn_format) {
@@ -49,7 +51,7 @@ extern "C" int vka_bc_dst_bpp(int nvn_format) {
     }
 }
 
-extern "C" int vka_bc_decode(int nvn_format, const uint8_t *src, uint8_t *dst, uint32_t width, uint32_t height) {
+static int decode_rows(int nvn_format, const uint8_t *src, uint8_t *dst, uint32_t width, uint32_t height) {
     if (!vka_bc_is_bcn(nvn_format) || !dst || width == 0 || height == 0) return -1;
 
     const uint32_t grid_w = (width + 3) / 4;
@@ -171,6 +173,33 @@ extern "C" int vka_bc_decode(int nvn_format, const uint8_t *src, uint8_t *dst, u
         }
     }
     return 0;
+}
+
+// 3DECKER-NX: src and dst are often memory a Vulkan driver mapped, and on Arm's Mali drivers that memory is not cached for the CPU (no type is both coherent and cached, so
+// vcap_hbuf_make and the scratch blocks take a coherent one). The decoder reads a block's 16 bytes again for almost every pixel (some 35 loads a block), each of them a trip to
+// RAM there: a 5712x5712 BC3 texture (Biomutant, reports 2955 and 2569) took about 10 s, 5 microseconds a block. So each band of blocks is copied to ordinary memory first,
+// decoded there, and its pixels copied out: one pass over each side. The result is the same bytes. Without memory for the band: decoded in place, as before
+extern "C" int vka_bc_decode(int nvn_format, const uint8_t *src, uint8_t *dst, uint32_t width, uint32_t height) {
+    if (!src || !dst || !vka_bc_is_bcn(nvn_format) || width == 0 || height == 0) return decode_rows(nvn_format, src, dst, width, height);
+    const size_t bpb = nvn_format == 0x41 || nvn_format == 0x42 || nvn_format == 0x45 || nvn_format == 0x46 || nvn_format == 0x49 || nvn_format == 0x4A ? 8 : 16;
+    const size_t src_row = (size_t)((width + 3) / 4) * bpb, dst_row = (size_t)width * (size_t)vka_bc_dst_bpp(nvn_format);
+    const uint32_t grid_h = (height + 3) / 4;
+    uint32_t band = (uint32_t)((256u << 10) / (dst_row * 4));   // rows of blocks a band: its pixels stay in the CPU's cache
+    if (!band) band = 1;
+    if (band > grid_h) band = grid_h;
+    uint8_t *tmp = (uint8_t *)malloc((src_row + dst_row * 4) * band);
+    if (!tmp) return decode_rows(nvn_format, src, dst, width, height);
+    uint8_t *px = tmp + src_row * band;
+    int rc = 0;
+    for (uint32_t by = 0; by < grid_h && !rc; by += band) {
+        const uint32_t n = grid_h - by < band ? grid_h - by : band;
+        const uint32_t rows = by * 4 + n * 4 > height ? height - by * 4 : n * 4;
+        memcpy(tmp, src + src_row * by, src_row * n);
+        rc = decode_rows(nvn_format, tmp, px, width, rows);
+        if (!rc) memcpy(dst + dst_row * 4 * by, px, dst_row * rows);
+    }
+    free(tmp);
+    return rc;
 }
 
 extern "C" int vka_bc_decode_alias(int nvn_format, const uint8_t *src, uint8_t *dst,

@@ -1,0 +1,9 @@
+games	01004BA017CD6000
+kind	rendimiento
+status	en prueba
+tier	todas
+reports	2955 2569
+es	Teléfonos con gráficos Mali: al cargar zonas nuevas, el juego rehace solo la parte de cada textura grande que cambia, no la textura entera. Debería evitar que se quede congelado varios segundos. Falta comprobarlo en un teléfono.
+pt	Celulares com gráficos Mali: ao carregar áreas novas, o jogo refaz só a parte de cada textura grande que muda, não a textura inteira. Deve evitar que fique congelado por vários segundos. Falta confirmar em um celular.
+en	Phones with Mali graphics: when new areas load, only the part of each large texture that changes is redone, not the whole texture. It should avoid freezes of several seconds. Still to be checked on a phone.
+source	dm/gfx/vk_android_mali vka_tex.c, vka_bc_dec.cpp (reports #2955, #2569)

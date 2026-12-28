@@ -30,3 +30,5 @@ option	DM_A32_HEAP_FIT	Fit in 32-bit memory	On phones whose Android leaves less 
 # Android 13 on these phones leaves a 1,546-1,568 MB heap region; the game's fixed GPU pools (342 + 450 + 128 MB) do not all fit. The texture pool goes to 386 MB there (it uses 384):
 # a32_host_app.c fixed_pools_install; measured on a Galaxy Z Fold6 with DM_A32_HEAP_MB, 2026-12-23: README.md (Memory)
 recommend	any	option.DM_A32_HEAP_FIT=on
+# reports 2108, 2944: Arm's driver (Mali-G615 r44p1, Mali-G925 r49p1) crashes compiling the pair 0221f3e7868dd089 / a4f28fb0099a1621. README.md, Mali
+option	DM_VK_PSO_CRASH_MEMO	Driver crash guard	Remembers a graphics program that made the phone's graphics driver crash. The next start prepares it another way. If it crashes again, the game goes on without that object. For a game that always closes at the same place. Untested. Restart to apply.	restart
