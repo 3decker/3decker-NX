@@ -4357,6 +4357,30 @@
  },
  "entries": [
   {
+   "id": "2.0.3-world-war-z-servidor-propio",
+   "version": "2.0.3",
+   "date": "-",
+   "games": [
+    "010099F013898000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La imagen se paraba a los dos minutos y el sonido seguía. Añadimos funciones que faltaban para que el juego hable con su propio servidor. No sabemos si era la causa: ahora el registro dice qué espera. En prueba, no tenemos el juego.",
+    "pt": "A imagem parava após uns dois minutos e o som continuava. Adicionamos funções que faltavam para o jogo falar com seu próprio servidor. Não sabemos se era a causa: agora o registro diz o que ele espera. Em teste, não temos o jogo.",
+    "en": "The picture stopped after about two minutes while the sound went on. We added missing functions for the game to talk to its own server. We do not know if that was the cause: the log now says what it waits for. Being tested, we do not have the game."
+   },
+   "area": "juego",
+   "reports": [
+    3659,
+    3662,
+    3668
+   ]
+  },
+  {
    "id": "2.0.3-tethergeist-preparacion",
    "version": "2.0.3",
    "date": "-",
