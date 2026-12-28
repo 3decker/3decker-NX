@@ -15,7 +15,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Upstream's Advanced page for Settings' search (SettingsSearch, SettingsPage): its rows that match a query, by its own search
+ * Upstream's Advanced page for the search of Settings and of a game's page (SettingsSearch, SettingsPage, GamePage): its rows that match a query, by its own search
  * (AdvancedTable.visible: every word in a row's name, label, "try this if" line or fix words; the player's rows, no developer ones), and the page opened
  * with that query typed into its search field (MainActivity.openAdvanced).
  */
@@ -28,11 +28,11 @@ final class AdvancedPort {
         Hit(String title, String tryIf) { this.title = title; this.tryIf = tryIf; }
     }
 
-    /** Advanced's rows for every game that match the query, as its own search finds them (at most its SEARCH_MAX); none when the query is blank */
-    static List<Hit> find(Context c, String query) {
+    /** Advanced's rows for this game (titleId; null: for every game) that match the query, as its own search finds them (at most its SEARCH_MAX); none when the query is blank */
+    static List<Hit> find(Context c, String query, String titleId) {
         if (SettingsSearch.words(query).length == 0) return Collections.emptyList();
         try {
-            List<AdvancedTable.Row> hits = AdvancedTable.visible(AdvancedSettings.table(c), null, false, query);
+            List<AdvancedTable.Row> hits = AdvancedTable.visible(AdvancedSettings.table(c), titleId, false, query);
             List<Hit> out = new ArrayList<>();
             for (AdvancedTable.Row r : hits) out.add(new Hit(String.valueOf(r.title()), String.valueOf(r.tryIf)));
             return out;
@@ -42,10 +42,20 @@ final class AdvancedPort {
         }
     }
 
-    /** Settings' Advanced page, with the query in its search field; false when it could not be opened */
-    static boolean open(Activity a, String query) {
+    /** The same as results of the search sheet: the first five, then one for all of them; each opens Advanced with the words typed */
+    static List<SearchSheet.Hit> hits(Activity a, String query, String titleId, String name) {
+        List<Hit> adv = find(a, query, titleId);
+        List<SearchSheet.Hit> out = new ArrayList<>();
+        for (Hit h : adv.subList(0, Math.min(adv.size(), 5)))
+            out.add(new SearchSheet.Hit(h.title, h.tryIf.isEmpty() ? null : "Try this if " + h.tryIf + ".", "settings", () -> open(a, query, titleId, name)));
+        if (adv.size() > 5) out.add(new SearchSheet.Hit("All " + adv.size() + " in Advanced", null, "search", () -> open(a, query, titleId, name)));
+        return out;
+    }
+
+    /** Settings' Advanced page (titleId null) or this game's, with the query in its search field; false when it could not be opened */
+    static boolean open(Activity a, String query, String titleId, String name) {
         try {
-            ((MainActivity) a).openAdvanced(null, null);
+            ((MainActivity) a).openAdvanced(titleId, name);
         } catch (RuntimeException e) {
             android.util.Log.w("peanuts", "settings search: Advanced did not open: " + e);
             return false;

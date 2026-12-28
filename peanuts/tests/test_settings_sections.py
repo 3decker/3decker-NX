@@ -293,7 +293,11 @@ class Lifetime(unittest.TestCase):
         held = re.findall(r'^    private static (?:final )?([\w.<>, ]+?) (\w+)(?: = [^;]+)?;', page, re.M)
         views = re.compile(r'\b(Activity|View|LinearLayout|Dialog|AlertDialog|CharSequence)\b')
         names = [n for t, n in held if views.search(t)]
-        self.assertGreaterEqual(len(names), 12, names)
+        self.assertGreaterEqual(len(names), 11, names)
+        # the search's window is SearchSheet's (a game's page opens it too): closed and let go with the activity
+        self.assertIn('SearchSheet.close(a);', page[page.index('static void forget(Activity a) {'):page.index('static void forget(Activity a) {') + 400])
+        sheet = (UI / 'SearchSheet.java').read_text(encoding='utf-8')
+        self.assertIn('if (open == d) { open = null; owner = null; }', sheet[sheet.index('onViewDetachedFromWindow'):])
         forget = between(page, 'static void forget(Activity a) {', '\n    }\n')
         for n in names:
             self.assertRegex(forget, r'\b' + n + r'(?: = null;|\.clear\(\);)', n + " still holds the gone activity's views")

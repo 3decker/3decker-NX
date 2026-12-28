@@ -130,8 +130,7 @@ public final class SettingsPage {
     /** Every view and window of a's Settings let go (Gone); nothing when a newer activity laid Settings out since */
     static void forget(Activity a) {
         if (a != owner) return;
-        if (search != null) { try { search.dismiss(); } catch (RuntimeException ignored) { /* its window went with the activity */ } }
-        search = null;
+        SearchSheet.close(a);
         owner = null;
         focusWatched = null;
         pane = null;
@@ -235,8 +234,8 @@ public final class SettingsPage {
         title.setAccessibilityHeading(true);
         title.setPadding(PUi.dp(a, 14), 0, PUi.dp(a, 8), 0);
         h.addView(title, PUi.weight());
-        h.addView(iconButton(a, "search", R.drawable.ic_search, "Search settings", v -> openSearch(a)));
         col.addView(h);
+        PUi.add(col, searchField(a), 8);
         if (!tablet) { overview(a, col); return col; }
         int avail = Math.min(a.getResources().getConfiguration().screenWidthDp, PAGE_DP) - 40;
         int cols = Math.max(3, Math.min(5, avail / 160));
@@ -255,6 +254,28 @@ public final class SettingsPage {
             row.addView(new android.widget.Space(a), lp);
         }
         return col;
+    }
+
+    /** 3DECKER-NX: the overview's search, across the page and looking like the field it opens (openSearch) */
+    private static View searchField(Activity a) {
+        LinearLayout f = PUi.row(a);
+        f.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        f.setMinimumHeight(PUi.dp(a, 48));
+        f.setPadding(PUi.dp(a, 14), PUi.dp(a, 8), PUi.dp(a, 14), PUi.dp(a, 8));
+        f.setBackground(ThemeParts.pressable(a, ThemeParts.Part.CARD, PUi.col(a, R.color.bn_card), PUi.dp(a, 24), PUi.col(a, R.color.bn_card_stroke), PUi.dp(a, 1)));
+        ImageView ic = new ImageView(a);
+        ic.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        Drawable d = Icons.get(a, "search", Icons.Ink.NORMAL);
+        ic.setImageDrawable(d != null ? d : PUi.icon(a, R.drawable.ic_search, R.color.bn_text));
+        f.addView(ic, new LinearLayout.LayoutParams(PUi.dp(a, 22), PUi.dp(a, 22)));
+        TextView t = PUi.text(a, "Search every setting", 15, R.color.bn_text_2, 400);
+        t.setPadding(PUi.dp(a, 12), 0, 0, 0);
+        f.addView(t, PUi.weight());
+        f.setClickable(true);
+        f.setFocusable(true);
+        f.setContentDescription("Search settings");
+        f.setOnClickListener(v -> openSearch(a));
+        return f;
     }
 
     /** One section's tile: a card with its icon, its name and its line; a tap or A opens the section */
@@ -555,7 +576,7 @@ public final class SettingsPage {
      * A row of Peanuts' own (PUi.Setting: Library's rows, from an older copy of upstream's Ui with a 40 dp tile, 60 dp high, a 16 sp title, two lines of value) in the measures of
      * upstream's rows it now shares a card with (Ui.Setting: a 36 dp tile, 52 dp high, a 15 sp title, the value whole). Upstream's rows are left as they are
      */
-    private static void likeUpstream(View row) {
+    static void likeUpstream(View row) {
         LinearLayout r = (LinearLayout) row;
         android.content.Context c = r.getContext();
         View tile = r.getChildAt(0);
@@ -600,7 +621,7 @@ public final class SettingsPage {
     }
 
     /** The row's emoji tile shows its Peanuts icon instead (the emoji stays when this build has no icons) */
-    private static void tileIcon(View row, String icon) {
+    static void tileIcon(View row, String icon) {
         View t = ((LinearLayout) row).getChildAt(0);
         if (t instanceof TextView) Icons.tile((TextView) t, icon);
     }
@@ -687,7 +708,7 @@ public final class SettingsPage {
     }
 
     /** A square icon button of the app (Ui.iconButton) with a Peanuts icon in it; fallback, the app's own drawable */
-    private static ImageView iconButton(Activity a, String icon, int fallback, String description, View.OnClickListener l) {
+    static ImageView iconButton(Activity a, String icon, int fallback, String description, View.OnClickListener l) {
         ImageView b = PUi.iconButton(a, fallback, description, PUi.Kind.TONAL, l);
         Drawable d = Icons.get(a, icon, Icons.Ink.NORMAL);
         if (d != null) b.setImageDrawable(d);
@@ -1140,57 +1161,20 @@ public final class SettingsPage {
 
     // ---- One search over every setting ----
 
-    private static android.app.AlertDialog search;
-
     /**
-     * The search, as a sheet of the app (Back and B close it): a field, then the rows of every section that match (Advanced's rule, SettingsSearch), then
-     * Advanced's own rows that match. A row of Settings jumps to its place; one of Advanced's opens Advanced with the words typed in
+     * The search (SearchSheet): the rows of every section that match (Advanced's rule, SettingsSearch), then Advanced's own rows that match. A row of
+     * Settings jumps to its place; one of Advanced's opens Advanced with the words typed in
      */
-    private static void openSearch(Activity a) {
-        if (search != null && search.isShowing()) return;
-        Sheet.Body box = new Sheet.Body(a);
-        android.widget.EditText q = new android.widget.EditText(a);
-        q.setHint("Search every setting");
-        q.setTextSize(15);
-        q.setSingleLine(true);
-        q.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        q.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH | android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI);   // landscape (the Thor): the keyboard beside the results, not over them
-        q.setOnEditorActionListener((v, id, ev) -> {   // the keyboard's search key: the keyboard goes, the results show (a landscape screen has room for one of them)
-            boolean enter = ev != null && ev.getKeyCode() == KeyEvent.KEYCODE_ENTER && ev.getAction() == KeyEvent.ACTION_DOWN;   // a hardware keyboard
-            if (id != android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH && !enter) return false;
-            android.view.inputmethod.InputMethodManager im = a.getSystemService(android.view.inputmethod.InputMethodManager.class);
-            if (im != null) im.hideSoftInputFromWindow(v.getWindowToken(), 0);
-            return true;
-        });
-        box.group(q);
-        Sheet.Body results = box.group(new Sheet.Body(a));
-        android.app.AlertDialog d = PUi.sheet(a, "Search settings", box).setNegativeButton("Close", null).create();
-        q.addTextChangedListener(new android.text.TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence x, int st, int c, int af) {}
-            @Override public void onTextChanged(CharSequence x, int st, int b, int c) {}
-            @Override public void afterTextChanged(android.text.Editable x) { results(a, d, results, x.toString()); }
-        });
-        results(a, d, results, "");
-        d.setOnKeyListener((x, k, e) -> {   // B closes it, as a dialog of the app
-            if (k != KeyEvent.KEYCODE_BUTTON_B) return false;
-            if (e.getAction() == KeyEvent.ACTION_UP) x.cancel();
-            return true;
-        });
-        d.setOnDismissListener(x -> { if (search == d) search = null; });
-        Window w = d.getWindow();
-        if (w != null) {
-            w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-            Motion.sheet(d);
-        }
-        search = d;
-        d.show();
-        if (w != null) watchFocus(w);
-        q.requestFocus();
+    private static void openSearch(Activity a) { openSearch(a, null); }
+
+    /** 3DECKER-NX: the same with these words typed already, once Settings shows (a game page's search: GamePage) */
+    static void openSearch(Activity a, String typed) {
+        if (a != owner || pane == null || !pane.isAttachedToWindow()) return;
+        SearchSheet.open(a, "Search settings", "Search every setting", typed, (out, query) -> results(a, out, query));
     }
 
     /** The results for the words typed so far */
-    private static void results(Activity a, android.app.AlertDialog d, Sheet.Body out, String query) {
-        out.removeAllViews();
+    private static void results(Activity a, SearchSheet.Out out, String query) {
         if (SettingsSearch.words(query).length == 0) {
             out.note("A row's name, a word of what it does or its value. Advanced's switches are found too.");
             return;
@@ -1219,39 +1203,16 @@ public final class SettingsPage {
             }
         }
         List<Integer> hits = SettingsSearch.find(titles, texts, query);
-        if (!hits.isEmpty()) {
-            out.group(PUi.section(a, "Settings"));
-            LinearLayout card = out.under(PUi.listCard(a));
-            for (int i : hits) {
-                View row = rows.get(i);
-                Explained x = places.get(row);
-                String where = SettingsSections.MORE.equals(x.place.group) ? x.place.section.label : x.place.section.label + ", " + x.place.group;
-                PUi.Setting r = new PUi.Setting(a, "", x.title, v -> { d.dismiss(); jump(row); }).value(where).chevron(a);
-                likeUpstream(r.view);
-                tileIcon(r.view, iconNow(row));
-                card.addView(r.view);
-            }
+        List<SearchSheet.Hit> found = new ArrayList<>();
+        for (int i : hits) {
+            View row = rows.get(i);
+            Explained x = places.get(row);
+            String section = Lang.any(a, x.place.section.label);   // 3DECKER-NX: part by part, no table has every pair
+            found.add(new SearchSheet.Hit(x.title, SettingsSections.MORE.equals(x.place.group) ? section : section + ", " + Lang.any(a, x.place.group), iconNow(row), () -> jump(row)));
         }
-        List<AdvancedPort.Hit> adv = AdvancedPort.find(a, query);
-        if (!adv.isEmpty()) {
-            out.group(PUi.section(a, "Advanced"));
-            LinearLayout card = out.under(PUi.listCard(a));
-            int shown = Math.min(adv.size(), 5);
-            for (int i = 0; i < shown; i++) {
-                AdvancedPort.Hit h = adv.get(i);
-                PUi.Setting r = new PUi.Setting(a, "", h.title, v -> { d.dismiss(); AdvancedPort.open(a, query); })
-                        .value(h.tryIf.isEmpty() ? null : "Try this if " + h.tryIf + ".").chevron(a);
-                likeUpstream(r.view);
-                tileIcon(r.view, "settings");
-                card.addView(r.view);
-            }
-            if (adv.size() > shown) {
-                PUi.Setting more = new PUi.Setting(a, "", "All " + adv.size() + " in Advanced", v -> { d.dismiss(); AdvancedPort.open(a, query); }).chevron(a);
-                likeUpstream(more.view);
-                tileIcon(more.view, "search");
-                card.addView(more.view);
-            }
-        }
+        out.group("Settings", found);
+        List<SearchSheet.Hit> adv = AdvancedPort.hits(a, query, null, null);
+        out.group("Advanced", adv);
         if (hits.isEmpty() && adv.isEmpty()) out.note("Nothing matches. Try another word, or a word of what the setting does.");
     }
 
@@ -1263,18 +1224,13 @@ public final class SettingsPage {
         show(x.place.section.key, false);
         pane.post(() -> {
             if (!row.isAttachedToWindow() || !(pane.getParent() instanceof ScrollView)) return;
-            ScrollView sv = (ScrollView) pane.getParent();
-            android.graphics.Rect r = new android.graphics.Rect(0, 0, row.getWidth(), row.getHeight());
-            sv.offsetDescendantRectToMyCoords(row, r);
-            sv.smoothScrollTo(0, Math.max(0, r.top - PUi.dp(row.getContext(), 48)));
-            if (!row.isInTouchMode()) row.requestFocus();
-            else flash(row);
+            SearchSheet.show((ScrollView) pane.getParent(), row);
             explainRow(row);
         });
     }
 
     /** The row found lights up in banana yellow and fades out (Motion.EMPHASIS twice); under reduced motion it shows and goes */
-    private static void flash(View row) {
+    static void flash(View row) {
         android.content.Context c = row.getContext();
         GradientDrawable g = PUi.round((PUi.col(c, R.color.bn_banana) & 0x00FFFFFF) | 0x40000000, PUi.dp(c, 12), 0, 0);
         row.setForeground(g);
@@ -1290,7 +1246,7 @@ public final class SettingsPage {
     }
 
     /** The app's focus frame in a window of Peanuts' own (PadFocus.watch) */
-    private static void watchFocus(Window w) {
+    static void watchFocus(Window w) {
         try {
             dev.nxnative.android.PadFocus.watch(w);
         } catch (RuntimeException ignored) { /* touch still works */ }
