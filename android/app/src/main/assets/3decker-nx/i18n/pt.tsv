@@ -6377,3 +6377,7 @@ Companions move at up to 60 frames a second instead of 30. Being tested: it uses
 A companion's page moves at up to 60 frames a second instead of 30. Only companions made for 60 look different; the others stay the same. It gives the phone more work, so a heavy game can run slower. From the next game start.	A página de um companheiro se move a até 60 quadros por segundo em vez de 30. Só os companheiros feitos para 60 ficam diferentes; os outros continuam iguais. Dá mais trabalho ao celular, então um jogo pesado pode ficar mais lento. A partir do próximo início do jogo.
 Buttons on the second screen	Botões na segunda tela
 Hide the buttons on the second screen	Ocultar os botões da segunda tela
+Rebuild sideways motion	Reconstruir o movimento lateral
+Try this if motion aim hardly moves to the side though up and down works (a gyroscope without that axis, as an AYN Thor's).	Tente se, ao mirar com movimento, quase não se move para os lados, mas para cima e para baixo sim (um giroscópio sem esse eixo, como o de um AYN Thor).
+A roll of the handheld then moves the aim too. Hold it tilted up, not flat.	Então inclinar o portátil de lado também move a mira. Segure-o inclinado para cima, não deitado.
+Off: the gyroscope reports every turn	Desligado: o giroscópio informa todos os giros
