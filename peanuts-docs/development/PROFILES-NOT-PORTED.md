@@ -402,7 +402,7 @@ Still out, with the reason found:
 | The Talos Principle, Timespinner, Crypt of the NecroDancer, Super Mario Galaxy 2 (Switch 2), Muv-Luv, Perky Little Things | they draw with Vulkan and their profile was tried on a Mac or another graphics layer alone |
 | NARUTO STORM 4 | switches of its author's rewriter |
 | SAINTS ROW: THE THIRD | a copy of drawn pictures back to memory (black without it) and a reader of its archives |
-| Another Eden | branches longer than 128 MB in the rewriter |
+| Another Eden | came in on 2026-12-28 for the version that prepares every game again (below) |
 | Valkyria Chronicles | a 32-bit game its author calls unfinished |
 | SWORD ART ONLINE: FATAL BULLET | texture memory mapped in parts (title and icons black without it) and texture buffers read as 1D textures |
 | Sunseed Island | a stopgap in its author's host; the cause is not known |
@@ -413,8 +413,7 @@ What came with them, each with no effect on a game that does not ask for it: rea
 Xenoverse 2, Fenrir's gzip records (Valkyria Chronicles 4) and zlib shaders in `main` (COTTON Fantasy); and the options `DM_VK_MIP_PREFIX` (Naruto Storm), `DM_NET_LOCAL_UDP` (Crysis) and
 `DM_INIT_ORDER_REVERSE` (LUNARiA). `ttdat.py` already read LEGO MARVEL Super Heroes 2, and ABZU's `ue_cvar.py` change was for its 60 fps alone.
 Still out:
-- A change of the rewriter, which makes every game prepare again: The Outer Worlds (`0100626011656000`): `ue_malloc.py` of peanuts-native #3498 and its pak readers; it plays on Android, so it is the first to do. Atelier Escha & Logy DX (`0100E5600EE8E000`): a store between a jump table's check and its branch (nx2android #926). MY HERO ONE'S JUSTICE 2 (`01007E700DBF6000`): a jump table by hand. Hello Kitty Party Land (`01001340271EC000`): two patch areas (nxnative #856).
-- Cuts of a Nintendo SDK build another game here has too, whose packs they would change: Atelier Resleriana (`01000F9020CD4000`).
+- (Came in for the version that prepares every game again, 2026-12-28, untested here: The Outer Worlds (`0100626011656000`), Atelier Escha & Logy DX (`0100E5600EE8E000`), MY HERO ONE'S JUSTICE 2 (`01007E700DBF6000`), Hello Kitty Party Land (`01001340271EC000`), Another Eden Begins (`0100F3E024DFC000`) and Atelier Resleriana (`01000F9020CD4000`). The rewriter already had the two patch areas and the hops the far branches of two of them need. Atelier Resleriana's cuts of the SDK build it shares with THE HOUSE OF THE DEAD 2: Remake were not taken: they save addresses an iPhone lacks, and here the game gets 16 GB of them.)
 - Host work: Disgaea 5 (`0100E5F0000C0000`): SDK 1.7.1's movie player and allocator (nx2android). Portal Knights (`0100437004170000`): a reader, two-page vertex constants and the shop service. Until Then (`010019C023004000`) and Space Marshals 3 (`0100FC10159EC000`): their own Vulkan drawing. Ooe (`0100BA20291FC000`): shader bundles in HPAC archives.
 - Switch 2 games whose notes name large graphics work: as above. Fallout 4 also needs the BSA reader on that side, whose shader split has no reader modules.
 - Its shaders were captured on a Mac while it ran, so Prepare cannot find them: Gal Guardians: Demon Purge (`0100B5301A180000`).

@@ -306,6 +306,8 @@ OPTION_SETTINGS = {'pso_async': 'DM_VK_PSO_ASYNC'}   # `recommend` settings that
 OPTION_CLASSES, PATCH_CLASSES = ('choice', 'repair'), ('enhance', 'compat', 'repair')
 _PSO_ASYNC = "Background pipelines trade first-run stalls for draws skipped while their pipelines are made (vka_draw.c g_skip_warm); this game keeps what such draws would have made, so with them on its first run draws wrong until the pipeline cache is warm"
 OPTION_LEDGER = [   # (title ID, row, entry)
+    ('0100E5600EE8E000', 'pso_async=off', {'class': 'choice', 'what': 'Background pipelines off by default for this game (DM_VK_PSO_ASYNC=0): a pipeline the cache lacks is made on the frame',
+     'why': 'the player\'s own Background pipelines setting; built aside, the first visit to the atelier showed a character alone in a black room (from nx2android #926; untested here)'}),
     ('01006BB00800A000', 'DM_VK_MIP_PREFIX', {'class': 'repair', 'what': "a texture that is the first levels of a longer one uses that one's image (vka_tex.c level_child), recommended on every driver",
      'why': "the game copies a texture with N levels and draws it with N - 1 over the same memory, and the second one's own image was blank (from nxnative and peanuts-native #3575; untested here)",
      'retire': "the sharing is the rule for every game, once phone runs show it"}),
@@ -543,6 +545,8 @@ _TSB_CHECK = ("a check, not a fix and no repair: the rewriter's Unity 2018 Threa
               "and the profile's `rule unity_tsb <count>` row only makes a rewrite where it changes fewer loads than the cut rows it listed until 2026-12-07 a [RED] line")
 _NIER = {'class': 'enhance', 'why': '60 fps and its dynamic-resolution floor: the console runs it at 30'}
 PATCH_LEDGER = [   # (title ID, the BINDING entry's 'what', entry {'class', 'why'[, 'retire': a repair's only]})
+    ('01007E700DBF6000', "the targets of main's jump table at +0x1c58cac", {'class': 'repair', 'why': "the rewriter has no form for this dispatch, so the profile names its five targets (from peanuts-native #1028; untested here)", 'retire': 'the rewriter reads the dispatch by itself'}),
+    ('0100E5600EE8E000', "the loading screen's idle thread looks every 4 ms, not every 1", {'class': 'enhance', 'why': "fewer wake-ups for a thread that only waits (from nx2android #926; untested here)"}),
     ('01000BF0152FA000', 'the shop is never there', {'class': 'repair', 'why': 'the host has no stand-in for the online shop object the game asks and closes (from peanuts-kits; untested here)', 'retire': 'nn::ec::ShopServiceAccessor answers offline in the host'}),
     ('01000A10041EA000', 'keep startup input and file I/O outside the Havok router table', {'class': 'compat', 'why': "the game's own race: two helper threads start before the game's Havok listener is there, and take places in its table for good (from nxnative; untested here)"}),
     ('010003402954C000', 'First-run license loads before the inactive menu scene', {'class': 'compat', 'why': "the game's own start-up coroutines can each wait for the other (from nxnative; untested here)"}),
@@ -867,8 +871,8 @@ def page():
         m = mods.get(g.id)
         if not m and g.id not in host_games: continue
         texts = [(f, f.read_text(encoding='utf-8'), repr) if f.suffix == '.py' else (f, f.read_text(encoding='utf-8'), str) for f in files[g.id]] if m else []
-        cuts, obs, fs, mc, caps = (getattr(m, k, {}) for k in ('CUTS', 'OBS', 'FRAME_STEP', 'MATCH_CUTS', 'CAPABILITIES'))
-        bids = list(dict.fromkeys([*cuts, *obs, *fs, *caps, *sorted(host_games.get(g.id, ()))]))
+        cuts, obs, fs, mc, caps, tabs = (getattr(m, k, {}) for k in ('CUTS', 'OBS', 'FRAME_STEP', 'MATCH_CUTS', 'CAPABILITIES', 'JUMP_TABLES'))
+        bids = list(dict.fromkeys([*cuts, *obs, *fs, *caps, *tabs, *sorted(host_games.get(g.id, ()))]))
         n_fs = 0; lines = [f'### {name(g)}', '', f'{note(g)}, `{g.id}`' + ''.join(f', {link(f)}' for f in files.get(g.id, []) if m) + '.', '']
         es = list(bound(m, ' and '.join(rel(f) for f in files[g.id]), own=True)) if m else []
         for b in sorted(host_games.get(g.id, ())):
@@ -893,6 +897,7 @@ def page():
                 for off, why in sites: lines.append(f'  - {kind} `+{off:#x}`: {why}')
                 if fold: lines += ['', '  </details>', '']
                 if scale: lines.append('  - render scale stub (the launcher offers DM_RENDER_SCALE)')
+            for off, (_, to) in tabs.get(bid, {}).items(): lines.append(f'  - jump table of the br at `+{off:#x}`: {len(to)} targets')
             if caps.get(bid): lines.append(f'  - launcher capabilities: {", ".join(caps[bid])}')
             for p, n, what, _ in host.get(bid, []): lines.append(f'  - {"profile" if p.name == "game.tsv" else "host"} {link(p, n)}: {what}')
         for module, rules in mc.items():

@@ -79,6 +79,21 @@ To enroll a cut for any game's own module:
 - **Found on:** [The Legend of Zelda: Link's Awakening](../../dm/games/01006BB00C6F0000/README.md) (GLSLC and movie modules); [Cuphead](../../dm/games/0100A5C00D162000/README.md) (the entry loaded into another register).
 - **Check:** [Fire Emblem Engage](../../dm/games/0100A6301214E000/README.md)'s output stayed byte-identical.
 
+### A store between the bounds check and its branch
+
+- **Symptom:** `jump table <addr>` assertion in `patch_nso.py`, for `cmp w3, #7; str w3, [x18, x11]; b.hi …; ldrsw x18, [x17, x12, lsl #2]`.
+- **Cause:** the scheduler put a store between the `cmp` and its `b.hi`; `check_before_copy` wanted them side by side.
+- **Fix:** it steps over plain stores (`str`, `strb`, `strh`, `stur`, `stp`) that write no register; one that writes its base back, or anything else, is refused as before. From shirai91/nx2android's nxnative folder (#926, rospec14).
+- **Found on:** [Atelier Escha & Logy DX](../../dm/games/0100E5600EE8E000/README.md) `main+0x18f114`. Not run in this app.
+- **Check:** `dm/tools/tests/test_repack_200.py`. The form was an assertion, so no module that was rewritten before changes.
+
+### A jump table a profile registers
+
+- **Symptom:** `jump table <addr>` assertion in `patch_nso.py` that neither a form nor `jump_prove` reads.
+- **Fix:** a profile's `patches.py` may name it: `JUMP_TABLES = {build ID: {offset of the br x18: (table offset, [targets])}}`. `registered_jump_table` takes it only if the table lies in the read-only segment, its own bytes give those targets and each is an instruction of the function. It is asked last. From igawa6/peanuts-native #1027 (codetz7).
+- **Found on:** [MY HERO ONE'S JUSTICE 2](../../dm/games/01007E700DBF6000/README.md) `main+0x1c58cac`. Not run in this app.
+- **Check:** `dm/tools/tests/test_repack_200.py`: another build, another table or a target outside the function still stops the rewrite.
+
 ### Index copied before the bounds check
 
 - **Symptom:** `jump table <addr>` assertion where the index is a copy made before the check (`mov w0,w18`, then 41 instructions holding two other jump tables on `x0`, then `cmp w18,#4; b.hi; ldrsw x18,[x11,x0,lsl #2]; add x18,x18,x11; br x18`).
@@ -342,6 +357,13 @@ To enroll a cut for any game's own module:
 - **Cause:** with two patch areas, the back one sits after ro, data and bss. When those and the text are large, `SPLIT` set by the front area is more than 128 MB below the back area, and when the back area's lowest reach (`BACK_MIN`) is past the front area's reach too (`GAP`), no split puts every site in reach of an area. Minecraft for Nintendo Switch 1.26.62 (`v10747904`, report #265): 261.8 MB of text.
 - **Fix:** `SPLIT` is no lower than `BACK_MIN`; with `GAP`, a branch between the code and a patch area that a `b` does not reach goes through a hop (`reach_via`, `BX`): a `b` written into a function's alignment padding (nop or zero words before an unwind entry's start, after a `b`, `br`, `ret` or `brk`, fewer bytes than the start's alignment), within reach of both ends; one hop serves every branch to its target that it reaches. The gap's sites are divided between the two areas in proportion to the padding words each reaches. Every branch into a stub (`put_branch`) and back from it goes through `BX`, a plain `b` whenever that reaches, so a module without `GAP` is rewritten byte for byte as before (`rewriter_equiv/patch_nso.py.744396a3ee34` keeps its packs' keys).
 - **Checked:** `dm/tools/tests/test_branch_hops.py` (the functions from `patch_nso.py` on a synthetic text), `test_rewriter_equiv` (synthetic modules identical with the earlier file); Mortal Kombat 1 `main`, `sdk`, `subsdk0` rewritten as before. Not checked here: Minecraft itself (no copy of the game on the PC); upstream reports 39,859 hops in its completed rewrite.
+
+### More padding for hops where functions have no unwind entries
+
+- **Symptom:** `no padding word for a hop` in Prepare.
+- **Cause:** hops were written only into the padding before a known function start; a `main` whose functions have no unwind entry each has next to none.
+- **Fix:** where the rewrite would stop, `loose_holes` adds the nops after a `ret`, `b` or `br`: never the last of a run, nor one a branch, an `adr` or a pointer in the data names. After shirai91/nx2android's nxnative folder (#418, Joshua Buchanan).
+- **Checked:** `dm/tools/tests/test_repack_200.py`, and one-off made-up `main`s through the whole rewriter: 151.8 MB of text (as Hello Kitty Party Land: two patch areas are enough) and 187 MB (as Another Eden Begins: 14,464 hops with unwind entries; without them it stopped, and now ends with 14,708 hops where there is enough padding). Neither game has been rewritten or run here. It is asked only where the rewrite stopped, so no module that was rewritten before changes.
 
 ## Cuts and observation gates
 

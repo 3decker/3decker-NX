@@ -1161,6 +1161,12 @@ EXPECTED = {
     '01005C600AC68000': ('Valkyria Chronicles 4', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100C1300BBC6000': ('ABZU', 'target', '-', 'own', 'own', 'own', '60', '-'),
     '0100361007268000': ('MotoGP™18', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100626011656000': ('The Outer Worlds', 'target', '-', 'own', 'own', 'own', 'profile 30', '-'),
+    '0100E5600EE8E000': ('Atelier Escha & Logy: Alchemists of the Dusk Sky DX', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01007E700DBF6000': ("MY HERO ONE'S JUSTICE 2", 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01001340271EC000': ('Hello Kitty Party Land', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '0100F3E024DFC000': ('Another Eden Begins', 'target', '-', 'own', 'own', 'own', '60', '-'),
+    '01000F9020CD4000': ('Atelier Resleriana: The Red Alchemist & the White Guardian', 'target', '-', 'own', 'own', 'own', '60', '-'),
 }
 
 if __name__ == '__main__':

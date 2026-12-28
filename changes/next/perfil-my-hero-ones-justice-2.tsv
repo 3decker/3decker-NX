@@ -1,0 +1,9 @@
+games	01007E700DBF6000
+kind	nuevo
+status	en prueba
+tier	todas
+reports	2174
+es	Ya se puede preparar desde la app, con la actualización 1.1.5. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Elige un driver Turnip: con el de Qualcomm el juego se cerraba en el teléfono de su autor.
+pt	Já pode ser preparado pelo app, com a atualização 1.1.5. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Escolha um driver Turnip: com o da Qualcomm o jogo fechava no celular do autor.
+en	It can now be prepared in the app, with update 1.1.5. We have not tested it on a phone yet: tell us how it goes with «Report this game». Choose a Turnip driver: its author's phone closed the game with Qualcomm's own.
+source	igawa6/peanuts-native 049eea87 (GPL-3.0-or-later)

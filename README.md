@@ -513,6 +513,10 @@ On the Switch 2 side, 1.5.5 added Super Mario Odyssey, Red Dead Redemption, Over
 | Mario + Rabbids® Sparks of Hope | `0100FC60185AE000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (7716fd93, by yukio; GPL-3.0-or-later), not tested yet in this app; update 1.6.2 (v393216). This is the Asian release, with its own ID |
 | ABZU | `0100C1300BBC6000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (d84758a1, by Steven, Veierae; GPL-3.0-or-later), not tested yet in this app; base version v0 |
 | MotoGP™18 | `0100361007268000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (931ac665, by hadymoch78-web; MIT), not tested yet in this app; base version 1.0.0 (v0). The bike's front windscreen and some pictures on the bikes may be missing |
+| The Outer Worlds | `0100626011656000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (5bf8a468, by Connor Tapp; GPL-3.0-or-later), not tested yet in this app; update 1.0.5 (v327680). Recommended with a Turnip driver: its author saw the trees and faces drawn wrong with Qualcomm's own. It was played with its two story expansions added |
+| Atelier Escha & Logy: Alchemists of the Dusk Sky DX | `0100E5600EE8E000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (f26105e7, by rospec14; MIT), not tested yet in this app; base version 1.0.0 (v0). It has only been played with a Turnip driver |
+| MY HERO ONE'S JUSTICE 2 | `01007E700DBF6000` | Profile from [igawa6/peanuts-native](https://github.com/igawa6/peanuts-native) (049eea87, by codetz7; GPL-3.0-or-later), not tested yet in this app; update 1.1.5 (v983040). Choose a Turnip driver: its author's phone closed the game with Qualcomm's own |
+| Another Eden Begins | `0100F3E024DFC000` | Profile from [shirai91/nx2android](https://github.com/shirai91/nx2android) (fa3da15f, by Joshua Buchanan; MIT), not tested yet in this app; base version 1.0.0 (v0). Nobody has played past its first scene yet |
 
 <a id="games-183-nx"></a>
 Only run on a Mac (Switch 1):
@@ -764,6 +768,8 @@ Only run on a Mac (Switch 1):
 | Romancing SaGa 3 | `0100D0400D27A000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (62a7d10a, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072) |
 | Uncharted Waters IV with Power-Up Kit HD Version | `0100F0E0136BE000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (db0c6fec, by seedds; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072). It has no English text: Japanese, Korean and Chinese |
 | Valkyria Chronicles 4 | `01005C600AC68000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (b4c6942d, by seedds; MIT), not tested yet in this app and never run on Android; base version 1.0.0 (v0) |
+| Hello Kitty Party Land | `01001340271EC000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (15629506, by James; MIT), not tested yet in this app and never run on Android; update 1.0.2 (v131072) |
+| Atelier Resleriana: The Red Alchemist & the White Guardian | `01000F9020CD4000` | Profile from [seedds/nxnative](https://github.com/seedds/nxnative) (2c57706e, by Tanner; MIT), not tested yet in this app and never run on Android; update 1.4b (v524288) |
 
 <a id="games-183-s2"></a>
 Only run on a Mac (Switch 2):

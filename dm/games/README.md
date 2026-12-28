@@ -1001,6 +1001,12 @@ One row per profile; the notes are each profile's `README.md`.
 | [Valkyria Chronicles 4](01005C600AC68000/README.md) | `01005C600AC68000` | 1.0.0 | 4.5.0 | Sega's Fenrir engine, CRIWARE, NintendoSDK_movie; profile from nxnative, untested here | NVN |
 | [ABZU](0100C1300BBC6000/README.md) | `0100C1300BBC6000` | v0 | 5.3.0 | Unreal Engine 4; profile from peanuts-native, untested here | NVN |
 | [MotoGP™18](0100361007268000/README.md) | `0100361007268000` | 1.0.0 | 4.5.0 | Unreal Engine 4.19; profile from nx2android, untested here | NVN |
+| [The Outer Worlds](0100626011656000/README.md) | `0100626011656000` | 1.0.5 | 8.3.3 | Unreal Engine 4 (Obsidian), Wwise, NintendoSDK_movie; profile from peanuts-native, untested here | NVN |
+| [Atelier Escha & Logy: Alchemists of the Dusk Sky DX](0100E5600EE8E000/README.md) | `0100E5600EE8E000` | 1.0.0 | 8.2.1 | Gust's engine, NintendoSDK_movie; profile from nx2android, untested here | NVN |
+| [MY HERO ONE'S JUSTICE 2](01007E700DBF6000/README.md) | `01007E700DBF6000` | 1.1.5 | 6.4.0 | Unreal Engine 4, CRIWARE; profile from peanuts-native, untested here | NVN |
+| [Hello Kitty Party Land](01001340271EC000/README.md) | `01001340271EC000` | 1.0.2 | 21.4.4 | Unity 6000.3.11f1 IL2CPP, CRIWARE; profile from nxnative, untested here | NVN |
+| [Another Eden Begins](0100F3E024DFC000/README.md) | `0100F3E024DFC000` | 1.0.0 | 20 | Unity IL2CPP, CRIWARE, FMOD, NintendoSDK_movie; profile from nx2android, untested here | NVN |
+| [Atelier Resleriana: The Red Alchemist & the White Guardian](01000F9020CD4000/README.md) | `01000F9020CD4000` | 1.4b | 19.3.5 | Unity 2022.3.56f1 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
 
 ## Keys
 

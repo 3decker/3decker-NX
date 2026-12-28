@@ -438,6 +438,10 @@
    "console": "Switch 1",
    "name": "DRAGON QUEST MONSTERS: The Withered World"
   },
+  "01000F9020CD4000": {
+   "console": "Switch 1",
+   "name": "Atelier Resleriana: The Red Alchemist & the White Guardian"
+  },
   "01001040220E8000": {
    "console": "Switch 1",
    "name": "Troublemaker"
@@ -489,6 +493,10 @@
   "010013401ABDC000": {
    "console": "Switch 1",
    "name": "The Cosmic Wheel Sisterhood"
+  },
+  "01001340271EC000": {
+   "console": "Switch 1",
+   "name": "Hello Kitty Party Land"
   },
   "010013C00E930000": {
    "console": "Switch 1",
@@ -1634,6 +1642,10 @@
    "console": "Switch 1",
    "name": "Alan Wake Remastered"
   },
+  "0100626011656000": {
+   "console": "Switch 1",
+   "name": "The Outer Worlds"
+  },
   "010062B01525C000": {
    "console": "Switch 1",
    "name": "Persona 4 Golden"
@@ -2113,6 +2125,10 @@
   "01007E301AA90000": {
    "console": "Switch 1",
    "name": "Professor Layton and the New World of Steam"
+  },
+  "01007E700DBF6000": {
+   "console": "Switch 1",
+   "name": "MY HERO ONE'S JUSTICE 2"
   },
   "01007EF00011E000": {
    "console": "Switch 1",
@@ -3670,6 +3686,10 @@
    "console": "Switch 1",
    "name": "Terraria"
   },
+  "0100E5600EE8E000": {
+   "console": "Switch 1",
+   "name": "Atelier Escha & Logy: Alchemists of the Dusk Sky DX"
+  },
   "0100E5D00CC0C000": {
    "console": "Switch 1",
    "name": "Unravel Two"
@@ -3861,6 +3881,10 @@
   "0100F3B010F56000": {
    "console": "Switch 1",
    "name": "Rogue Robots"
+  },
+  "0100F3E024DFC000": {
+   "console": "Switch 1",
+   "name": "Another Eden Begins"
   },
   "0100F4001E3A0000": {
    "console": "Switch 1",
@@ -4476,6 +4500,24 @@
    }
   },
   {
+   "id": "1.9.4-perfil-the-outer-worlds",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "0100626011656000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.5. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Recomendado con un driver Turnip: con el de Qualcomm su autor vio mal los árboles y las caras. Se jugó con sus dos expansiones añadidas.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.5. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Recomendado com um driver Turnip: com o da Qualcomm o autor viu árvores e rostos errados. Foi jogado com as duas expansões adicionadas.",
+    "en": "It can now be prepared in the app, with update 1.0.5. We have not tested it on a phone yet: tell us how it goes with «Report this game». Recommended with a Turnip driver: its author saw the trees and faces drawn wrong with Qualcomm's own. It was played with its two story expansions added."
+   }
+  },
+  {
    "id": "1.9.4-perfil-the-elder-scrolls-v-skyrim",
    "version": "1.9.4",
    "date": "-",
@@ -4653,6 +4695,27 @@
    ]
   },
   {
+   "id": "1.9.4-perfil-my-hero-ones-justice-2",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "01007E700DBF6000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.1.5. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Elige un driver Turnip: con el de Qualcomm el juego se cerraba en el teléfono de su autor.",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.1.5. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Escolha um driver Turnip: com o da Qualcomm o jogo fechava no celular do autor.",
+    "en": "It can now be prepared in the app, with update 1.1.5. We have not tested it on a phone yet: tell us how it goes with «Report this game». Choose a Turnip driver: its author's phone closed the game with Qualcomm's own."
+   },
+   "reports": [
+    2174
+   ]
+  },
+  {
    "id": "1.9.4-perfil-motogp-18",
    "version": "1.9.4",
    "date": "-",
@@ -4744,6 +4807,24 @@
    "reports": [
     1668
    ]
+  },
+  {
+   "id": "1.9.4-perfil-hello-kitty-party-land",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "01001340271EC000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.2. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.2. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.2. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
   },
   {
    "id": "1.9.4-perfil-grime-ii",
@@ -4878,6 +4959,24 @@
    }
   },
   {
+   "id": "1.9.4-perfil-atelier-resleriana-the-red-alchemist-the-white-guardian",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "01000F9020CD4000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.4b. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.4b. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.4b. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
    "id": "1.9.4-perfil-atelier-lydie-suelle-the-alchemists-and-the-mysterious-paintings-dx",
    "version": "1.9.4",
    "date": "-",
@@ -4896,6 +4995,24 @@
    }
   },
   {
+   "id": "1.9.4-perfil-atelier-escha-logy-alchemists-of-the-dusk-sky-dx",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "0100E5600EE8E000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Solo se jugó con un driver Turnip.",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Só foi jogado com um driver Turnip.",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game». It has only been played with a Turnip driver."
+   }
+  },
+  {
    "id": "1.9.4-perfil-art-of-balance",
    "version": "1.9.4",
    "date": "-",
@@ -4911,6 +5028,24 @@
     "es": "Ya se puede preparar desde la app, con la actualización 1.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
     "pt": "Já pode ser preparado pelo app, com a atualização 1.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It can now be prepared in the app, with update 1.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "1.9.4-perfil-another-eden-begins",
+   "version": "1.9.4",
+   "date": "-",
+   "games": [
+    "0100F3E024DFC000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Nadie ha jugado todavía más allá de la primera escena.",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». Ninguém jogou ainda além da primeira cena.",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game». Nobody has played past its first scene yet."
    }
   },
   {

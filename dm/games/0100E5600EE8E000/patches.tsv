@@ -1,0 +1,6 @@
+format	1
+# Atelier Escha & Logy: Alchemists of the Dusk Sky DX (0100E5600EE8E000), base game 1.0.0 main: the thread that draws the loading screen (entry main+0x441640, its loop main+0x42ae20) lives
+# for the whole session and looks at its flags every millisecond (w21 = 1,000,000 ns, nn::os::SleepThread at main+0x42b05c), which woke the phone about 2,200 times a second. Every 4 ms the
+# loading screen comes and goes at most 3 ms later. From shirai91/nx2android's nxnative folder (#926, rospec14; MIT)
+cut	4bbb3b3455d306c691e29821e2999583	0x42ae74	15488852f501a072	15208152b507a072	loading screen thread, idle poll: mov w21,#0x4240; movk w21,#0xf,lsl #16 (1 ms) → mov w21,#0x900; movk w21,#0x3d,lsl #16 (4 ms)
+binding	what=the loading screen's idle thread looks every 4 ms, not every 1	now=build	goal=game	purpose=power	why=one thread's own sleep time; a function-matched rule could carry it to other builds	checked=its author's runs on an AYN Odin 2: 2,200 wake-ups a second became 800; not run in this app

@@ -469,6 +469,10 @@ Game profiles (dm/games/<ID>) brought on 2026-12-28 from davdxpx/peanuts-kits (h
 
 Game profiles (dm/games/<ID>) brought on 2026-12-28 from shirai91/nx2android (https://github.com/shirai91/nx2android, its branches, forks and open pull requests), under the MIT notice preserved below: 0100361007268000 (931ac665, hadymoch78-web)
 
+Game profiles (dm/games/<ID>) brought on 2026-12-28 for the version that prepares every game again: from igawa6/peanuts-native pull requests, GPL-3.0-or-later: 0100626011656000 (5bf8a468, Connor Tapp), 01007E700DBF6000 (049eea87, codetz7); from shirai91/nx2android's nxnative folder, under the MIT notice preserved below: 0100E5600EE8E000 (f26105e7, rospec14), 0100F3E024DFC000 (fa3da15f, Joshua Buchanan); from seedds/nxnative pull requests, under the MIT notice preserved below: 01001340271EC000 (15629506, James), 01000F9020CD4000 (2c57706e, Tanner)
+
+What came with them: the Unreal allocator rule that asks whose object it is (dm/tools/ue_malloc.py passed_object), the shader archives of an Unreal add-on and pak compression names without case (dm/gfx/tools/shader_split.py, uepak.py; test_split_ue_dlc_archive.py), from igawa6/peanuts-native pull request 3498 (Connor Tapp), and a jump table registered by a profile (dm/tools/patch_nso.py registered_jump_table), from its pull request 1027 (codetz7), GPL-3.0-or-later; a store between a jump table's check and its branch (patch_nso.py check_before_copy), from shirai91/nx2android's nxnative folder, pull request 926 (rospec14), and more padding words for far branches (patch_nso.py loose_holes), after its pull request 418 (Joshua Buchanan), under the MIT notice preserved below.
+
 The option that runs the modules' constructors from sdk to main (dm/host/loader.c, DM_INIT_ORDER_REVERSE) and its test: from igawa6/peanuts-native pull request 2851 (CerberusRev), GPL-3.0-or-later.
 
 ===============================================================================

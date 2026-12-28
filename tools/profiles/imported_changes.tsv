@@ -52,3 +52,14 @@ id	what	row	why
 0100C1300BBC6000	left	present_interval	nothing is taken for 60 fps, which its author did not reach: the game keeps the console's frame rate
 0100361007268000	left	patches.py	it holds a wide-screen try its author had not finished
 0100361007268000	left	tex_cpu_uncached	this app has no such switch, so textures the game writes straight into the GPU's memory may be missing
+0100E5600EE8E000	left	present_interval	it is for the author's 60 fps choice: the game asks for its own 30 fps
+0100E5600EE8E000	added	recommend | any | pso_async=off	pipelines are built before they are drawn, as its author set: built aside, the first visit to the atelier showed Escha alone in a black room for a moment (README.md)
+01001340271EC000	left	patches.py	it is the author's 60 fps change: the minigames keep the console's 30 fps
+01000F9020CD4000	left	patches.py	it makes the first memory reservation smaller to fit an iPhone's 4.4 GB of addresses: here the game has 16 GB of them
+01000F9020CD4000	left	mem_reserve	it is the size an iPhone allows; the one below stands for it
+01000F9020CD4000	left	mem_alias	it is the size an iPhone allows; the one below stands for it
+01000F9020CD4000	added	mem_reserve | 0x428000000	16 GB of addresses (not memory) for the game's own regions, as the other game here with this Nintendo library has. In an iPhone's 4.4 GB its author ran out of room between regions, and needed two more cuts of that library, which would have changed the other game too
+01000F9020CD4000	added	mem_alias | 0x400000000	the regions' own part of the row above
+01000F9020CD4000	left	fps_target	nothing is taken for 60 fps: the game keeps the console's frame rate. Its author's 60 also needs a change of the cloth's speed that is not in this app
+01000F9020CD4000	left	present_interval	nothing is taken for 60 fps: the game keeps the console's frame rate
+01007E700DBF6000	added	recommend | driver.id=8 | driver=18	with Qualcomm's driver the game closed on its author's phone (README.md): a Turnip driver is suggested there
