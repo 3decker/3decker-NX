@@ -16,7 +16,7 @@ Update 1.0.1 (v65536) over the base game, SDK 20.5.17. Square Enix, Unreal Engin
 
 | Driver | Result |
 |---|---|
-| Turnip T31v2 (Mesa 27.0.0-devel `4679de8e41`) | 76 starts, about two hours in all, no crash: 60 repeated starts of about 64 s that each reached the field, 12 starts of the tables below, one new game from the brightness screen, one short run, one of 13 minutes left on a battle's tutorial page and one of 13 minutes played. In the played run: 57.8, 56.9, 55.5 and 55.3 fps over a minute each at 90, 270, 450 and 630 s (median 16.9 ms, worst 118 ms), 3.3 GB of memory rising to 3.6 GB (1.9 GB of it graphics), the phone's sensor at 76° and its CPU limit down to between 20 and 40 % in the second half |
+| Turnip, Mr_Purple's T31v2 build (PurpleVK 27.0.0-devel `git-4679de8e41`) | 76 starts, about two hours in all, no crash: 60 repeated starts of about 64 s that each reached the field, 12 starts of the tables below, one new game from the brightness screen, one short run, one of 13 minutes left on a battle's tutorial page and one of 13 minutes played. In the played run: 57.8, 56.9, 55.5 and 55.3 fps over a minute each at 90, 270, 450 and 630 s (median 16.9 ms, worst 118 ms), 3.3 GB of memory rising to 3.6 GB (1.9 GB of it graphics), the phone's sensor at 76° and its CPU limit down to between 20 and 40 % in the second half |
 
 Frame times in the first field, standing and walking, 55 to 60 s a cap, taken from the screen's own frame times (refresh 120 Hz):
 
