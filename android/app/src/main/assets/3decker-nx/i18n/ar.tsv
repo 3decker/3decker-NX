@@ -3936,3 +3936,411 @@ the phone reports it is too hot: it goes on when it has cooled	يذكر الها
 Android's daily limit for background work: open the app and tap Resume	حد Android اليومي للعمل في الخلفية: افتح التطبيق والمس «استئناف»
 Android did not let it start in the background: open the app and tap Resume	لم يسمح Android ببدئه في الخلفية: افتح التطبيق والمس «استئناف»
 the app was updated with other shader tools: the shaders are translated again	حُدّث التطبيق بأدوات مظللات أخرى: تُترجم المظللات مجددًا
+Not started yet.	لم يبدأ بعد.
+Interrupted at {}	قوطع عند {}
+Copying your saves before the update	جارٍ نسخ بيانات حفظك قبل التحديث
+Backing up saves	جارٍ النسخ الاحتياطي للحفظ
+Saves backed up: {}	تم نسخ الحفظ احتياطيًا: {}
+Saves not backed up: {} is more than 2 GB. Export them in Settings, Library, Saves of every game.	لم يُنسخ الحفظ احتياطيًا: {} أكبر من 2 GB. صدّره من الإعدادات، المكتبة، حفظ كل الألعاب.
+Saves not backed up	لم يُنسخ الحفظ احتياطيًا
+The copy of your saves could not be written. Your saves were only read, never changed.	تعذرت كتابة نسخة حفظك. قُرئ الحفظ فقط ولم يتغير.
+Install anyway	تثبيت على أي حال
+The newest 3 stay. Uninstalling the app deletes this folder: save a copy somewhere else first. 3DS saves stay in the folder you picked in Azahar.	تبقى أحدث 3. إلغاء تثبيت التطبيق يحذف هذا المجلد: احفظ نسخة في مكان آخر أولًا. حفظ 3DS يبقى في المجلد الذي اخترته في Azahar.
+No backup yet. The next update makes one.	لا توجد نسخة احتياطية بعد. يصنعها التحديث التالي.
+Tap to save a copy	المس لحفظ نسخة
+Backups before updates	النسخ الاحتياطية قبل التحديثات
+Your saves are copied before each in-app update	يُنسخ حفظك قبل كل تحديث من داخل التطبيق
+Copy saved	تم حفظ النسخة
+Copy not saved	لم تُحفظ النسخة
+The .zip could not be written there.	تعذرت كتابة ملف .zip هناك.
+Your saves are copied first to {}	يُنسخ حفظك أولًا إلى {}
+# Button mapping: quick face layouts (after BananaNative)
+Quick layouts for the A, B, X and Y buttons:	تخطيطات سريعة لأزرار A وB وX وY:
+Switch (B/A, Y/X)	Switch (B/A, Y/X)
+Xbox (A/B, X/Y)	Xbox (A/B, X/Y)
+Xbox A/B	Xbox A/B
+# The log rules' sentences (dm/tools/log_rules.tsv and s2/dm/tools/log_rules.tsv: cause, meaning): the crash notice's "Likely cause" line and its What it means page
+The GPU stopped responding (a frame did not finish in time), so the game had to close.	توقف GPU عن الاستجابة (لم ينته إطار في الوقت المحدد)، فاضطرت اللعبة إلى الإغلاق.
+The graphics processor stopped responding while drawing a frame. Try picking another GPU driver in Settings › GPU driver or the game's page › Graphics › GPU driver, or restart your phone.	توقف معالج الرسوميات عن الاستجابة أثناء رسم إطار. جرب اختيار تعريف GPU آخر من الإعدادات › تعريف GPU أو صفحة اللعبة › الرسوميات › تعريف GPU، أو أعد تشغيل هاتفك.
+The GPU driver lost the device, so nothing more could be drawn.	فقد تعريف GPU الجهاز، فلم يعد بالإمكان رسم شيء.
+The graphics driver crashed and lost communication with the graphics processor. Try switching to another GPU driver in Settings › GPU driver or the game's page › Graphics › GPU driver, or restart your phone.	انهار تعريف الرسوميات وفقد الاتصال بمعالج الرسوميات. جرب التبديل إلى تعريف GPU آخر من الإعدادات › تعريف GPU أو صفحة اللعبة › الرسوميات › تعريف GPU، أو أعد تشغيل هاتفك.
+The GPU did not finish its work for seconds; the driver may be stuck.	لم ينه GPU عمله لثوانٍ؛ ربما علق التعريف.
+The graphics processor did not finish its work in time, likely due to a driver stall. Try picking another GPU driver in Settings › GPU driver, or restart your phone and try again.	لم ينه معالج الرسوميات عمله في الوقت المحدد، غالبًا بسبب تعليق في التعريف. جرب اختيار تعريف GPU آخر من الإعدادات › تعريف GPU، أو أعد تشغيل هاتفك وحاول مجددًا.
+A texture upload did not finish in time; the GPU or its driver was stuck.	لم يكتمل رفع خامة في الوقت المحدد؛ علق GPU أو تعريفه.
+Copying image data to the graphics processor timed out because the driver stalled. Try choosing a different GPU driver in Settings › GPU driver or the game's page › Graphics › GPU driver, or restart your phone.	انتهت مهلة نسخ بيانات الصور إلى معالج الرسوميات لأن التعريف علق. جرب اختيار تعريف GPU مختلف من الإعدادات › تعريف GPU أو صفحة اللعبة › الرسوميات › تعريف GPU، أو أعد تشغيل هاتفك.
+The game process ran out of memory (an allocation failed).	نفدت ذاكرة عملية اللعبة (فشل حجز ذاكرة).
+The game process ran out of available memory. Close other apps before playing, or turn on RAM saver in the game's page › Advanced (uses storage). You can also lower the resolution in the game's page › Graphics › Resolution.	نفدت الذاكرة المتاحة لعملية اللعبة. أغلق التطبيقات الأخرى قبل اللعب، أو فعّل «توفير RAM» من صفحة اللعبة › متقدم (يستخدم التخزين). يمكنك أيضًا خفض الدقة من صفحة اللعبة › الرسوميات › الدقة.
+An allocation in the host failed (std::bad_alloc): the process ran out of memory.	فشل حجز ذاكرة في المضيف (std::bad_alloc): نفدت ذاكرة العملية.
+The app could not allocate enough memory to keep running. Close background apps to free memory, or enable RAM saver in the game's page › Advanced (uses storage) and lower Resolution.	تعذر على التطبيق حجز ذاكرة كافية ليستمر. أغلق تطبيقات الخلفية لتحرير الذاكرة، أو فعّل «توفير RAM» من صفحة اللعبة › متقدم (يستخدم التخزين) واخفض «الدقة».
+Android's low-memory killer ended the game: the phone ran out of memory.	أنهى Android اللعبة: نفدت ذاكرة الهاتف.
+Android closed the game because your phone was critically low on free memory. Close other open apps before playing, or enable RAM saver in the game's page › Advanced (uses storage) and lower Resolution.	أغلق Android اللعبة لأن ذاكرة هاتفك الحرة كانت قليلة جدًا. أغلق التطبيقات المفتوحة الأخرى قبل اللعب، أو فعّل «توفير RAM» من صفحة اللعبة › متقدم (يستخدم التخزين) واخفض «الدقة».
+A line says the game or the host ran out of memory.	يقول سطر إن ذاكرة اللعبة أو المضيف نفدت.
+The game or the app ran out of memory. Close background apps before playing, or enable RAM saver in the game's page › Advanced (uses storage) to reduce memory pressure.	نفدت ذاكرة اللعبة أو التطبيق. أغلق تطبيقات الخلفية قبل اللعب، أو فعّل «توفير RAM» من صفحة اللعبة › متقدم (يستخدم التخزين) لتخفيف الضغط على الذاكرة.
+The game stopped making progress and the watchdog (DM_WATCH_STALL) ended it.	توقفت اللعبة عن التقدم فأنهاها المراقب (DM_WATCH_STALL).
+The game froze and stopped making progress, so it was closed. Try starting the game again, or try another GPU driver in Settings › GPU driver if it freezes repeatedly in the same spot.	تجمدت اللعبة وتوقفت عن التقدم، فأُغلقت. جرب تشغيلها مجددًا، أو جرب تعريف GPU آخر من الإعدادات › تعريف GPU إذا تجمدت مرارًا في المكان نفسه.
+The run's time limit or watchdog (SIGALRM) ended it.	أنهاها حد وقت التشغيل أو المراقب (SIGALRM).
+The game was closed by a watchdog timer after it stopped responding. Start the game again, or tap Share log if the problem persists.	أغلق مؤقت المراقبة اللعبة بعد أن توقفت عن الاستجابة. شغلها مجددًا، أو المس «مشاركة السجل» إذا استمرت المشكلة.
+The game did not finish its own exit in time and was ended at once.	لم تنه اللعبة خروجها في الوقت المحدد فأُنهيت فورًا.
+The game took too long to complete its exit and was closed immediately. No action is usually required, but if this occurs often you can tap Share log.	استغرقت اللعبة وقتًا طويلًا لإتمام خروجها فأُغلقت فورًا. لا يلزم عادةً أي إجراء، لكن إذا تكرر هذا كثيرًا فيمكنك لمس «مشاركة السجل».
+The game's own code stopped itself (nn::diag abort): something it needed did not behave as on the console.	أوقفت برمجة اللعبة نفسها (nn::diag abort): شيء تحتاج إليه لم يتصرف كما على الجهاز.
+The game encountered an internal error and stopped itself. Try launching the game again, or go to the game's page › Build › Prepare again to re-prepare the pack.	واجهت اللعبة خطأ داخليًا وأوقفت نفسها. جرب تشغيلها مجددًا، أو اذهب إلى صفحة اللعبة › التجهيز › إعادة التجهيز لإعادة تجهيز الحزمة.
+The game files are missing or unreadable: check the game folder or .nup in the launcher.	ملفات اللعبة مفقودة أو غير قابلة للقراءة: تحقق من مجلد اللعبة أو ملف .nup في المشغّل.
+The game files could not be found or read. Check that your dump folder or .nup file still exists and has not been moved, or check the game's page › Files › Folders.	تعذر العثور على ملفات اللعبة أو قراءتها. تحقق من أن مجلد نسختك أو ملف .nup ما زال موجودًا ولم يُنقل، أو تحقق من صفحة اللعبة › الملفات › المجلدات.
+A file the pack should have is missing: prepare the pack again.	ملف يجب أن يكون في الحزمة مفقود: جهز الحزمة مجددًا.
+A file needed by the game pack is missing. Go to the game's page › Build › Prepare again to recreate the missing pack files.	ملف تحتاج إليه حزمة اللعبة مفقود. اذهب إلى صفحة اللعبة › التجهيز › إعادة التجهيز لإعادة إنشاء ملفات الحزمة المفقودة.
+Another library on this phone uses the thread slot the host needs, so the host cannot run here.	تستخدم مكتبة أخرى على هذا الهاتف خانة المسارات التي يحتاج إليها المضيف، لذا لا يستطيع المضيف العمل هنا.
+Another background app or library on your phone is conflicting with system resources the game needs. Restart your phone and launch the game again.	تطبيق أو مكتبة أخرى في خلفية هاتفك تتعارض مع موارد النظام التي تحتاج إليها اللعبة. أعد تشغيل هاتفك وشغل اللعبة مجددًا.
+The game's code lacks a symbol the host needs: the pack does not fit this host.	ينقص برمجة اللعبة رمز يحتاج إليه المضيف: الحزمة لا تناسب هذا المضيف.
+The prepared game pack does not match this version of the app. Go to the game's page › Build › Prepare again to update the pack.	حزمة اللعبة المجهزة لا تطابق إصدار التطبيق هذا. اذهب إلى صفحة اللعبة › التجهيز › إعادة التجهيز لتحديث الحزمة.
+The game's memory block could not be reserved at its address.	تعذر حجز كتلة ذاكرة اللعبة في عنوانها.
+The app could not reserve the memory address space required for the game. Close other apps, restart your phone, and launch the game again.	تعذر على التطبيق حجز مساحة عناوين الذاكرة اللازمة للعبة. أغلق التطبيقات الأخرى، وأعد تشغيل هاتفك، وشغل اللعبة مجددًا.
+The save folder has an unfinished swap the host refuses to touch; move the marker away to use the save.	في مجلد الحفظ عملية تبديل غير مكتملة يرفض المضيف لمسها؛ انقل العلامة بعيدًا لاستخدام الحفظ.
+The save folder contains an interrupted save file update. Go to the game's page › Saves › Restore saves to restore a backup, or check the folder in the game's page › Files › Folders.	يحتوي مجلد الحفظ على تحديث ملف حفظ قوطع. اذهب إلى صفحة اللعبة › الحفظ › استعادة الحفظ لاستعادة نسخة احتياطية، أو تحقق من المجلد في صفحة اللعبة › الملفات › المجلدات.
+The game called a feature that this app does not support yet. Check Settings › Updates for a newer release, or tap Share log to report the issue.	استدعت اللعبة ميزة لا يدعمها هذا التطبيق بعد. ابحث عن إصدار أحدث في الإعدادات › التحديثات، أو المس «مشاركة السجل» للإبلاغ عن المشكلة.
+The game crashed while another thread held the log, so only the crash address was written.	انهارت اللعبة بينما كان مسار آخر يمسك السجل، لذا كُتب عنوان الانهيار فقط.
+The game crashed while busy with background tasks. Launch the game again, or tap Share log if it crashes repeatedly at the same spot.	انهارت اللعبة أثناء انشغالها بمهام الخلفية. شغلها مجددًا، أو المس «مشاركة السجل» إذا انهارت مرارًا في المكان نفسه.
+The game crashed reading or writing memory it should not (SIGSEGV).	انهارت اللعبة أثناء قراءة أو كتابة ذاكرة لا يجب (SIGSEGV).
+The game tried to access an invalid memory location and crashed. Try starting the game again, try another GPU driver in Settings › GPU driver, or go to the game's page › Build › Prepare again.	حاولت اللعبة الوصول إلى موقع ذاكرة غير صالح فانهارت. جرب تشغيلها مجددًا، أو جرب تعريف GPU آخر من الإعدادات › تعريف GPU، أو اذهب إلى صفحة اللعبة › التجهيز › إعادة التجهيز.
+The game crashed on a bad memory access (SIGBUS).	انهارت اللعبة بسبب وصول خاطئ للذاكرة (SIGBUS).
+The game crashed because storage or memory could not be read properly. Make sure your phone has free space in Settings › Storage, or verify your storage if using an SD card.	انهارت اللعبة لأنه تعذرت قراءة التخزين أو الذاكرة بشكل صحيح. تأكد من وجود مساحة حرة في الإعدادات › التخزين، أو تحقق من التخزين إذا كنت تستخدم بطاقة SD.
+The game crashed on an instruction this CPU does not run (SIGILL).	انهارت اللعبة بسبب تعليمة لا ينفذها هذا المعالج (SIGILL).
+The game executed an instruction that your phone processor does not support. Go to the game's page › Build › Prepare again to make sure the code was prepared properly for your device.	نفذت اللعبة تعليمة لا يدعمها معالج هاتفك. اذهب إلى صفحة اللعبة › التجهيز › إعادة التجهيز للتأكد من تجهيز البرمجة بشكل صحيح لجهازك.
+The game crashed on a trap instruction (SIGTRAP).	انهارت اللعبة بسبب تعليمة فخ (SIGTRAP).
+The game triggered an internal error check and stopped. Try launching the game again, or tap Share log if it continues to crash in the same place.	أطلقت اللعبة فحص خطأ داخليًا وتوقفت. جرب تشغيلها مجددًا، أو المس «مشاركة السجل» إذا استمرت في الانهيار في المكان نفسه.
+The process aborted (SIGABRT): the lines just before the crash say who called abort.	أُلغيت العملية (SIGABRT): الأسطر التي قبل الانهيار تذكر من استدعى abort.
+The game or the app encountered an unrecoverable error and shut down. Restart the game, or tap Share log so the cause can be checked.	واجهت اللعبة أو التطبيق خطأ لا يمكن تجاوزه فأُغلقت. أعد تشغيل اللعبة، أو المس «مشاركة السجل» ليُفحص السبب.
+An unexpected error occurred in the launcher itself. Restart the app, check Settings › Updates for an update, or tap Share log.	حدث خطأ غير متوقع في المشغّل نفسه. أعد تشغيل التطبيق، وابحث عن تحديث في الإعدادات › التحديثات، أو المس «مشاركة السجل».
+Android reports a fatal signal in the game process.	يبلغ Android عن إشارة قاتلة في عملية اللعبة.
+Android shut down the game process due to a critical crash. Restart your phone and launch the game again, or tap Share log if it persists.	أغلق Android عملية اللعبة بسبب انهيار خطير. أعد تشغيل هاتفك وشغل اللعبة مجددًا، أو المس «مشاركة السجل» إذا استمر ذلك.
+The pack has no usable shader library for this app, so nothing is drawn: update the shaders in the app.	ليس في الحزمة مكتبة مظللات صالحة لهذا التطبيق، فلا يُرسم شيء: حدّث المظللات من التطبيق.
+The game pack has no compatible graphics shaders for this app version. Tap Update shaders on the game card, or go to the game's page › Build › Prepare again to build them.	ليس في حزمة اللعبة مظللات رسوميات متوافقة مع إصدار التطبيق هذا. المس «تحديث المظللات» على بطاقة اللعبة، أو اذهب إلى صفحة اللعبة › التجهيز › إعادة التجهيز لصنعها.
+The pack's shaders are from before versioned updates and may draw wrong: update the shaders once in the app.	مظللات الحزمة من قبل التحديثات ذات الإصدارات وقد تُرسم خطأ: حدّث المظللات مرة من التطبيق.
+The game pack has older graphics shaders that may cause visual errors. Tap the Shaders need one update chip on the game card or go to the game's page › Build › Prepare again to update them.	في حزمة اللعبة مظللات رسوميات أقدم قد تسبب أخطاء بصرية. المس رقاقة «المظللات تحتاج إلى تحديث واحد» على بطاقة اللعبة، أو اذهب إلى صفحة اللعبة › التجهيز › إعادة التجهيز لتحديثها.
+The pack's code was not finished: use Prepare again on the game.	لم تكتمل برمجة الحزمة: استخدم «إعادة التجهيز» للعبة.
+Preparing the game was interrupted before code processing completed. Go to the game's page › Build › Prepare again to finish preparing the game.	قوطع تجهيز اللعبة قبل اكتمال معالجة البرمجة. اذهب إلى صفحة اللعبة › التجهيز › إعادة التجهيز لإكمال تجهيز اللعبة.
+A DLC folder of the dump could not be linked for the game.	تعذر ربط مجلد DLC من النسخة باللعبة.
+An add-on content folder could not be linked to the game. Check your game dump dlc folder in the game's page › Files › Folders, or go to the game's page › Build › Prepare again.	تعذر ربط مجلد محتوى إضافي باللعبة. تحقق من مجلد dlc في نسخة لعبتك من صفحة اللعبة › الملفات › المجلدات، أو اذهب إلى صفحة اللعبة › التجهيز › إعادة التجهيز.
+env.txt exists but the app cannot read it, so the run had no switches: chmod 666 it.	ملف env.txt موجود لكن التطبيق لا يستطيع قراءته، فلم تكن للتشغيل مفاتيح: نفذ عليه chmod 666.
+The diagnostic file env.txt exists but the app does not have permission to read it. Adjust its file permissions or delete env.txt to run with normal settings.	ملف التشخيص env.txt موجود لكن ليس للتطبيق إذن قراءته. عدل أذونات الملف أو احذف env.txt للتشغيل بالإعدادات العادية.
+Some environment lines set the game's paths and were not taken.	بعض أسطر البيئة تحدد مسارات اللعبة فلم تُقبل.
+Custom settings attempted to override protected app paths and were ignored. Remove any path settings from env.txt or the game's page › Advanced › Extra environment.	حاولت إعدادات مخصصة تغيير مسارات التطبيق المحمية فتم تجاهلها. أزل أي إعدادات مسارات من env.txt أو من صفحة اللعبة › متقدم › متغيرات إضافية.
+The phone was hot and slowed its CPU or GPU down; frame rate drops follow.	كان الهاتف ساخنًا فأبطأ المعالج أو GPU؛ ويتبع ذلك انخفاض في معدل الإطارات.
+Your phone became too warm and slowed down the processor to protect itself. Let the phone cool down before playing, or lower Frame rate cap and Resolution in the game's page › Graphics.	صار هاتفك دافئًا جدًا فأبطأ المعالج لحماية نفسه. دع الهاتف يبرد قبل اللعب، أو اخفض «حد الإطارات» و«الدقة» من صفحة اللعبة › الرسوميات.
+Prepare paused because the phone reported it was too hot.	توقف التجهيز مؤقتًا لأن الهاتف ذكر أنه ساخن جدًا.
+Game preparation paused because your phone reported high temperature. Let the phone cool down in a cool environment; preparation will resume automatically.	توقف تجهيز اللعبة مؤقتًا لأن هاتفك ذكر حرارة عالية. دع الهاتف يبرد في مكان بارد؛ يُستأنف التجهيز تلقائيًا.
+The game's own threads held a frame for 200 ms or more while the GPU was idle and nothing was loading.	أمسكت مسارات اللعبة نفسها إطارًا 200 ms أو أكثر بينما كان GPU خاملًا ولا شيء يُحمّل.
+The game's own work fell behind, not the graphics. Under a frame rate limit this is often a game catching up on late frames until the frame rate collapses; pick Game owned or a lower limit in the game's page › Graphics › Frame rate cap, and send the log.	تأخر عمل اللعبة نفسها، لا الرسوميات. مع حد لمعدل الإطارات يكون هذا غالبًا لعبة تلحق بإطارات متأخرة حتى ينهار المعدل؛ اختر «تحددها اللعبة» أو حدًا أقل من صفحة اللعبة › الرسوميات › حد الإطارات، وأرسل السجل.
+The pack's shaders are an older version; the app's shader update makes the current one.	مظللات الحزمة إصدار أقدم؛ وتحديث المظللات في التطبيق يصنع الحالي.
+The game is using older graphics shaders while an update is available. Tap Update shaders on the game card to update them in the background.	تستخدم اللعبة مظللات رسوميات أقدم مع توفر تحديث. المس «تحديث المظللات» على بطاقة اللعبة لتحديثها في الخلفية.
+The game sees no DLC; if you own some, check the dump's dlc folder.	لا ترى اللعبة أي DLC؛ إذا كنت تملك بعضه، فتحقق من مجلد dlc في النسخة.
+The game did not detect any add-on content. If you own DLC for this game, make sure its files are in the dump dlc folder and go to the game's page › Build › Prepare again.	لم تكتشف اللعبة أي محتوى إضافي. إذا كنت تملك DLC لهذه اللعبة، فتأكد من أن ملفاته في مجلد dlc في النسخة واذهب إلى صفحة اللعبة › التجهيز › إعادة التجهيز.
+The game ended by itself (a normal exit).	انتهت اللعبة من تلقاء نفسها (خروج عادي).
+The game exited normally as requested. No action is needed.	خرجت اللعبة بشكل عادي كما طُلب. لا يلزم أي إجراء.
+# Switch 2 texts made in English in its code (game card, shader check, Advanced, Settings choices)
+Checking shaders	جارٍ فحص المظللات
+Waiting to check shaders	في انتظار فحص المظللات
+Shaders up to date	المظللات محدثة
+Resuming shader check	جارٍ استئناف فحص المظللات
+Waiting to resume shader check	في انتظار استئناف فحص المظللات
+Waiting to check shaders (next)	في انتظار فحص المظللات (التالية)
+Waiting to check shaders ({} ahead)	في انتظار فحص المظللات (قبلها {})
+Waiting to resume shader check (next)	في انتظار استئناف فحص المظللات (التالية)
+Waiting to resume shader check ({} ahead)	في انتظار استئناف فحص المظللات (قبلها {})
+Resumes in about {} min	يستأنف بعد نحو {} دقيقة
+Shaders checked	تم فحص المظللات
+Shader build paused ({})	توقف تجهيز المظللات مؤقتًا ({})
+Unsupported game version	إصدار لعبة غير مدعوم
+Shaders: built while playing · {} built · none waiting	المظللات: تُصنع أثناء اللعب · صُنع {} · لا شيء في الانتظار
+Part of the picture is not drawn ({} % of draws skipped).	لا يُرسم جزء من الصورة ({} % من أوامر الرسم متخطاة).
+This GPU has no mesh shading, so some models are missing from the picture ({} % of draws skipped).	ليس في GPU هذا mesh shading، لذا تغيب بعض المجسمات عن الصورة ({} % من أوامر الرسم متخطاة).
+Part of the picture is not drawn: this game's pack lacks shaders the game uses ({} % of draws skipped). Another GPU driver will not change this. Prepare the game again from a complete dump: its page › Prepare again.	لا يُرسم جزء من الصورة: تنقص حزمة هذه اللعبة مظللات تستخدمها اللعبة ({} % من أوامر الرسم متخطاة). لن يغير تعريف GPU آخر هذا. جهز اللعبة مجددًا من نسخة كاملة: صفحتها › إعادة التجهيز.
+The game file is gone: {}. Pick it again, or remove the game.	ملف اللعبة لم يعد موجودًا: {}. اختره مجددًا، أو أزل اللعبة.
+The save folder {} is gone. Use the app's save, or pick the folder again.	مجلد الحفظ {} لم يعد موجودًا. استخدم حفظ التطبيق، أو اختر المجلد مجددًا.
+The save folder {} is there, but this app cannot read or write it (it was made or replaced outside the app, by a file manager or adb). Nothing was changed. Move that folder out with the tool that made it, then use Import save on the game's page.	مجلد الحفظ {} موجود، لكن التطبيق لا يستطيع قراءته أو الكتابة فيه (صُنع أو استُبدل خارج التطبيق بمدير ملفات أو adb). لم يتغير شيء. انقل ذلك المجلد بالأداة التي صنعته، ثم استخدم «استيراد حفظ» في صفحة اللعبة.
+{} is not a game this app can read.	{} ليست لعبة يستطيع التطبيق قراءتها.
+Not enough free space: the copy needs {} GiB and {} GiB stay free for Prepare and the saves; {} GiB are free.	المساحة الحرة غير كافية: تحتاج النسخة إلى {} GiB وتبقى {} GiB حرة للتجهيز والحفظ؛ المتاح {} GiB.
+Every row you set for {} goes back to Auto.	كل سطر حددته لـ {} يعود إلى «تلقائي».
+For {} only; these win over Settings > Advanced. Auto writes nothing. A change applies at the next start.	لـ {} فقط؛ وتغلب على الإعدادات > متقدم. «تلقائي» لا يكتب شيئًا. يطبق التغيير عند التشغيل التالي.
+Set in {}.	مضبوط في {}.
+This one has its own control: {}.	لهذا مفتاحه الخاص: {}.
+{} (from Settings)	{} (من الإعدادات)
+Swap labels for X/Y and A/B	تبديل رموز X/Y وA/B
+Swap labels for X/Y, swap buttons A/B	تبديل رموز X/Y، وتبديل زري A/B
+Follow the system	اتباع النظام
+Plain	بسيط
+My picture	صورتي
+Keep GPU clock up	إبقاء تردد GPU مرتفعًا
+Predict unseen pipelines	توقع مسارات الرسم غير المرئية بعد
+Skip query waits	تخطي انتظار الاستعلامات
+Skip hidden layers	تخطي الطبقات المخفية
+battery low	البطارية ضعيفة
+battery saver	توفير البطارية
+# Overlay rows and the game menu (Hud, InGamePanel, GameMenu)
+1% low	أدنى 1%
+CPU clock	تردد المعالج
+Temp	الحرارة
+RAM	RAM
+low	ضعيفة
+Today {}	اليوم {}
+Yesterday {}	أمس {}
+Playing for {}	تلعب منذ {}
+# About: licenses offline, legal notices, privacy (3decker-NX 1.5.5)
+Open-source licenses	تراخيص المصادر المفتوحة
+Plays games from your own consoles natively on this device.	يشغل ألعاب أجهزتك الخاصة على هذا الجهاز مباشرة.
+Source code	الشيفرة المصدرية
+© 2026 3decker and contributors. GPL-3.0-or-later. This program comes WITHOUT ANY WARRANTY.	© 2026 3decker والمساهمون. GPL-3.0-or-later. يأتي هذا البرنامج دون أي ضمان.
+View license	عرض الترخيص
+Privacy	الخصوصية
+3decker-NX is not affiliated with or endorsed by Nintendo. Nintendo Switch, Wii U, Wii, GameCube and 3DS are trademarks of Nintendo. Use only games, keys and firmware you dumped from your own consoles.	3decker-NX ليس تابعًا لـ Nintendo ولا معتمدًا منها. Nintendo Switch وWii U وWii وGameCube و3DS علامات تجارية لـ Nintendo. استخدم فقط الألعاب والمفاتيح والبرامج الثابتة التي استخرجتها من أجهزتك الخاصة.
+This app, © 2026 3decker and contributors	هذا التطبيق، © 2026 3decker والمساهمون
+Copyright notices	إشعارات حقوق النشر
+Who made each part, and its license	من صنع كل جزء وترخيصه
+Android build notices	إشعارات تجهيز Android
+Every part the app carries	كل جزء يحمله التطبيق
+igawa6, davdxpx and contributors	igawa6 وdavdxpx والمساهمون
+Banana Native (ported parts)	Banana Native (أجزاء منقولة)
+seedds, Swap2-Native contributors, EddizEge	seedds ومساهمو Swap2-Native وEddizEge
+The Switch 2 engine, by Link-248 and contributors	محرك Switch 2، من Link-248 والمساهمين
+All license texts	كل نصوص التراخيص
+Every license and notice in this app	كل ترخيص وإشعار في هذا التطبيق
+Built-in frame generation	توليد الإطارات المدمج
+Nintendo 3DS games, by the Azahar and Citra projects	ألعاب Nintendo 3DS، من مشروعي Azahar وCitra
+The bundled GPU drivers	تعريفات GPU المرفقة
+GNU General Public License, version 3	رخصة GNU العمومية العامة، الإصدار 3
+This text is not in this build of the app.	هذا النص ليس في هذا الإصدار من التطبيق.
+Don't write personal data (email, phone) in the description.	لا تكتب بيانات شخصية (بريدًا أو هاتفًا) في الوصف.
+# Home's Consoles sheet: cards with actions (3decker-NX 1.5.5)
+Continue playing · {}	متابعة اللعب · {}
+You're here	أنت هنا
+{} games · {} ready	الألعاب: {} · الجاهزة: {}
+One step left	بقيت خطوة واحدة
+No games yet	لا توجد ألعاب بعد
+Add games	أضف ألعابًا
+Open to see your games	افتح لترى ألعابك
+# Untranslated-text audit (2026-12-20): texts the app made in English with no row yet: game settings, game start and build, mods, cheats, kits, drivers, saves, pages.
+# A text made from parts has a {} row (Lang.pattern). tools/i18n/check_untranslated.py lists what still has none.
+{}, {} game	{}، {} لعبة
+{}, {} games	{}، {} ألعاب
+{}, {}, opens the browser	{}، {}، يفتح المتصفح
+{}, opens the browser	{}، يفتح المتصفح
+Also known as {}	تُعرف أيضًا باسم {}
+Found by its short name {}	عُثر عليها باسمها القصير {}
+No browser to open {}	لا متصفح لفتح {}
+No game matches “{}”.{}	لا توجد لعبة تطابق “{}”.{}
+This file is an update this app does not build. Dump update {}.	هذا الملف تحديث لا يجهزه هذا التطبيق. استخرج التحديث {}.
+This file is update {}. This app builds it.	هذا الملف التحديث {}. يجهزه هذا التطبيق.
+Nothing matches. Turn on Developer to search every switch.	لا توجد نتائج. فعّل «المطور» للبحث في كل المفاتيح.
+Nothing to set here.	لا شيء لضبطه هنا.
+Nothing to set here. Experimental shows the rest.	لا شيء لضبطه هنا. «تجريبي» يعرض الباقي.
+Try this if {}.	جرب هذا إذا {}.
+A {} game	لعبة {}
+{} more of yours do not fit this game.	{} أخرى من مجموعتك لا تناسب هذه اللعبة.
+{} starts over with this amiibo, as the first time it is placed. Other games keep their data on it.	تبدأ {} من جديد مع amiibo هذا، كأول مرة يوضع فيها. تحتفظ الألعاب الأخرى ببياناتها عليه.
+{}, yours	{}، لك
+1 amiibo	amiibo واحد
+1 more of yours does not fit this game.	واحد آخر من مجموعتك لا يناسب هذه اللعبة.
+A folder	مجلد
+Every .bin in it and its folders	كل ملف .bin فيه وفي مجلداته
+It came with game data from its file. {} reads it when it shares that data, as on a console.	جاء مع بيانات لعبة من ملفه. تقرؤها {} عندما تشارك تلك البيانات، كما على الجهاز.
+It leaves yours with every game's data on it. The file you imported it from stays where it is.	يخرج من مجموعتك مع بيانات كل لعبة عليه. يبقى الملف الذي استوردته منه مكانه.
+Names come from AmiiboAPI's list in the app. Its pictures show once you turn them on in Settings › Users › amiibo pictures. Each game keeps its own data on an amiibo; nothing is written to a figure.	الأسماء من قائمة AmiiboAPI في التطبيق. تظهر صورها بعد تفعيلها من الإعدادات › المستخدمون › صور amiibo. تحتفظ كل لعبة ببياناتها على amiibo؛ لا يُكتب شيء على مجسم.
+Pictures and names come from AmiiboAPI. Each game keeps its own data on an amiibo; nothing is written to a figure.	الصور والأسماء من AmiiboAPI. تحتفظ كل لعبة ببياناتها على amiibo؛ لا يُكتب شيء على مجسم.
+Yours, imported from {}.	لك، استوردته من {}.
+Yours, picked from the list.	لك، اخترته من القائمة.
+Take off	رفع
+Swap	تبديل
+{}, reached	{}، تم بلوغه
+App default: {}	افتراضي التطبيق: {}
+This app version does not include this game.	إصدار التطبيق هذا لا يتضمن هذه اللعبة.
+This app supports version {} of the game. Add that version and prepare the game again. The pack is for {} ({}), a version this app has not been tested with.	يدعم هذا التطبيق الإصدار {} من اللعبة. أضف ذلك الإصدار وجهز اللعبة مجددًا. الحزمة لـ {} ({})، وهو إصدار لم يُختبر هذا التطبيق معه.
+The pack is for {} {}, but the game .nup has no {}. Pick the dump that has that update, or Prepare again from this one.	الحزمة لـ {} {}، لكن ملف .nup للعبة ليس فيه {}. اختر النسخة التي فيها ذلك التحديث، أو «إعادة التجهيز» من هذه.
+The pack is for {} {}, but the game folder has no {}. Pick the dump that has that update, or Prepare again from this one.	الحزمة لـ {} {}، لكن مجلد اللعبة ليس فيه {}. اختر النسخة التي فيها ذلك التحديث، أو «إعادة التجهيز» من هذه.
+The pack was made from another build of {} ({} {}…) than the one in the game .nup ({}…, {}). Its code would crash with this game: Prepare again rewrites the game's code from this dump (a few minutes; shaders are kept).\n\nBuild IDs that differ: {}	صُنعت الحزمة من تجهيز آخر لـ {} ({} {}…) غير الذي في ملف .nup للعبة ({}…، {}). ستنهار برمجتها مع هذه اللعبة: «إعادة التجهيز» تعيد كتابة برمجة اللعبة من هذه النسخة (بضع دقائق؛ تبقى المظللات).\n\nمعرّفات التجهيز المختلفة: {}
+The pack was made from another build of {} ({} {}…) than the one in the game folder ({}…, {}). Its code would crash with this game: Prepare again rewrites the game's code from this dump (a few minutes; shaders are kept).\n\nBuild IDs that differ: {}	صُنعت الحزمة من تجهيز آخر لـ {} ({} {}…) غير الذي في مجلد اللعبة ({}…، {}). ستنهار برمجتها مع هذه اللعبة: «إعادة التجهيز» تعيد كتابة برمجة اللعبة من هذه النسخة (بضع دقائق؛ تبقى المظللات).\n\nمعرّفات التجهيز المختلفة: {}
+Ended by signal {}.	أُنهي بالإشارة {}.
+Error	خطأ
+Android did not say: {}	لم يذكر Android: {}
+Jobs ({})	المهام ({})
+Build log of {}	سجل تجهيز {}
+Newest build	أحدث تجهيز
+Newest game run	أحدث تشغيل للعبة
+No build log of {} yet. A log is written from the next build on.	لا يوجد سجل تجهيز لـ {} بعد. يُكتب سجل من التجهيز التالي فصاعدًا.
+Share a log of {}	مشاركة سجل {}
+The build log could not be made: {}	تعذر إنشاء سجل التجهيز: {}
+The logs could not be read: {}	تعذرت قراءة السجلات: {}
+The game's base file is missing. Open the game page to pick it again.	ملف اللعبة الأساسي مفقود. افتح صفحة اللعبة لاختياره مجددًا.
+All {} games are ready to play.	كل الألعاب ({}) جاهزة للعب.
+None of the {} games is ready.	لا شيء من الألعاب ({}) جاهز.
+Overnight is on. The next build starts at {}:00.	«طوال الليل» مفعل. يبدأ التجهيز التالي عند {}:00.
+The app ended {} times while building {}, so the queue went on without it. Its build log says how far it got. Tap Retry to build it again.	انتهى التطبيق {} مرات أثناء تجهيز {}، فتابع الانتظار بدونها. يذكر سجل تجهيزها إلى أين وصل. المس «إعادة المحاولة» لتجهيزها مجددًا.
+Invalid DLC file: {}. Remove it from the added DLC list and choose an NSP, NSZ, XCI or XCZ file.	ملف DLC غير صالح: {}. أزله من قائمة DLC المضافة واختر ملف NSP أو NSZ أو XCI أو XCZ.
+Extracting game code ({})	جارٍ استخراج برمجة اللعبة ({})
+Game files imported earlier	ملفات اللعبة المستوردة سابقًا
+Getting {} build kits, {}	جارٍ جلب حزم التجهيز ({})، {}
+Getting the build kit, {} of {}	جارٍ جلب حزمة التجهيز، {} من {}
+The app crashed while importing {}'s game files, so the queue went on without it. What the import wrote was deleted. {}	انهار التطبيق أثناء استيراد ملفات {}، فتابع الانتظار بدونها. حُذف ما كتبه الاستيراد. {}
+The build stopped because of a problem in the app. {}	توقف التجهيز بسبب مشكلة في التطبيق. {}
+The import of {} made no progress for {} and did not stop, so the app ended it and the queue went on. {}	لم يحرز استيراد {} تقدمًا منذ {} ولم يتوقف، فأنهاه التطبيق وتابع الانتظار. {}
+Waiting to build {}	في انتظار تجهيز {}
+{} builds next.	تُجهز {} تاليًا.
+{} is being built now.	تُجهز {} الآن.
+{} leaves the build queue and is not built. Its files do not change, and Build adds it again.	تخرج {} من انتظار التجهيز ولا تُجهز. لا تتغير ملفاتها، و«تجهيز» يضيفها مجددًا.
+{} of {} ready	{} من {} جاهزة
+{} What is built so far is kept, and Build adds a game again.	{} يُحتفظ بما جُهز حتى الآن، و«تجهيز» يضيف اللعبة مجددًا.
+{} with mods	{} مع التعديلات
+{}, waits. Build next, move or remove	{}، تنتظر. جهزها تاليًا أو انقلها أو أزلها
+A game's page builds it, and Build all builds every game that needs it, one after the other. History shows the builds that ended.	صفحة اللعبة تجهزها، و«تجهيز الكل» يجهز كل لعبة تحتاج إلى ذلك، واحدة تلو الأخرى. «السجل السابق» يعرض التجهيزات التي انتهت.
+All done at about {}	ينتهي الكل عند نحو {}
+It builds after {}. It takes {}. Build next puts it right after the game that builds now.	تُجهز بعد {}. تستغرق {}. «تجهيزها تاليًا» يضعها مباشرة بعد اللعبة التي تُجهز الآن.
+It builds first. It takes {}. Build next puts it right after the game that builds now.	تُجهز أولًا. تستغرق {}. «تجهيزها تاليًا» يضعها مباشرة بعد اللعبة التي تُجهز الآن.
+Nothing starts until Resume. {} goes on first, where it stopped.	لا يبدأ شيء حتى «استئناف». تستمر {} أولًا، من حيث توقفت.
+Resume goes on with {}, where it stopped.	«استئناف» يتابع {} من حيث توقفت.
+The build of {} stops. What it made so far is kept, and the next build goes on from there.	يتوقف تجهيز {}. يُحتفظ بما صُنع حتى الآن، ويتابع التجهيز التالي من هناك.
+This builds {} without the shaders that come with its DLC. The base game runs, and what the DLC adds is drawn without them. Import again with DLC makes them later. Your game files and saves do not change.	يجهز هذا {} بدون المظللات التي تأتي مع DLC الخاص بها. تعمل اللعبة الأساسية، وما يضيفه DLC يُرسم بدونها. «استيراد مجددًا مع DLC» يصنعها لاحقًا. لا تتغير ملفات لعبتك ولا بيانات الحفظ.
+This app version makes shaders in a new way, so this game's shaders are made again once, with Rebuild or Update shaders. It plays with the shaders it has until then.	يصنع إصدار التطبيق هذا المظللات بطريقة جديدة، لذا تُصنع مظللات هذه اللعبة مرة أخرى، بـ «إعادة التجهيز» أو «تحديث المظللات». وحتى ذلك تعمل بالمظللات التي لديها.
+{} dual-screen companions in the catalog	الشاشات المرافقة للشاشتين في القائمة: {}
+{} game in your list	{} لعبة في قائمتك
+{} games in your list	{} ألعاب في قائمتك
+{} Install it anyway? The installed version stays on this device, and Versions can switch back to it.	{} تثبيته على أي حال؟ يبقى الإصدار المثبت على هذا الجهاز، و«الإصدارات» يمكنه الرجوع إليه.
+{}'s dual-screen companion is deleted from this device. The game and its saves stay.	تُحذف الشاشة المرافقة للشاشتين لـ {} من هذا الجهاز. تبقى اللعبة وبيانات حفظها.
+Installed {} {} into {}	تم تثبيت {} {} في {}
+Installing {} {}…	جارٍ تثبيت {} {}…
+Installing from the file… {} %	جارٍ التثبيت من الملف… {} %
+Installing from the file… {} files	جارٍ التثبيت من الملف… {} ملف
+Remove failed: {}	فشلت الإزالة: {}
+Start the game to use it	ابدأ اللعبة لاستخدامها
+up to date	محدثة
+Changes {} in the game's code. Off puts the original code back.	يغير {} في برمجة اللعبة. «متوقف» يعيد البرمجة الأصلية.
+While you hold {}, it changes {} in the game's code. Let go and the original code is back.	أثناء ضغطك على {}، يغير {} في برمجة اللعبة. أفلت فتعود البرمجة الأصلية.
+A file	ملف
+Added {}. Turn on the ones you want.	تمت إضافة {}. فعّل ما تريده منها.
+The {} has them under the title ID {}, not this game's. Nothing was added.	{} يضعها تحت معرّف اللعبة {}، لا معرّف هذه اللعبة. لم يُضف شيء.
+The cheats could not be kept in the app's storage ({} was). Free some space and add them again.	تعذر الاحتفاظ بأكواد الغش في تخزين التطبيق ({}). أفرغ مساحة وأضفها مجددًا.
+The cheats could not be kept in the app's storage. Free some space and add them again.	تعذر الاحتفاظ بأكواد الغش في تخزين التطبيق. أفرغ مساحة وأضفها مجددًا.
+It does not say which build of the game it is for: name it <build ID>.txt (as Atmosphère cheat files are named) or start it with a line "build <build ID>".	لا يذكر لأي تجهيز من اللعبة هو: سمه <build ID>.txt (كما تُسمى ملفات غش Atmosphère) أو ابدأه بسطر "build <build ID>".
+It is for build {}; this game is build {}. Cheats of another build write the wrong places, so it was not imported.	هو للتجهيز {}؛ وهذه اللعبة تجهيزها {}. أكواد تجهيز آخر تكتب في أماكن خاطئة، لذا لم يُستورد.
+It is larger than {} KB: not a cheat file.	أكبر من {} KB: ليس ملف غش.
+Imported already: {}.	مستورد بالفعل: {}.
+It does not say which build of the game it is for: name it <build ID>.txt (as Atmosphère cheat files are named) or start it with a line "build <build ID>". This game is build {}.	لا يذكر لأي تجهيز من اللعبة هو: سمه <build ID>.txt (كما تُسمى ملفات غش Atmosphère) أو ابدأه بسطر "build <build ID>". هذه اللعبة تجهيزها {}.
+It is for another game ({}), not {}.	هو للعبة أخرى ({})، لا {}.
+{} of {} on	{} من {} مفعلة
+Add a zip, a text file or a folder with cheats for {} (build {}), or download them.	أضف ملف zip أو ملفًا نصيًا أو مجلدًا فيه أكواد غش لـ {} (التجهيز {})، أو نزلها.
+Cheats for {}	أكواد غش لـ {}
+Could not remove {}.	تعذرت إزالة {}.
+Could not turn {} off. Its files are as they were.	تعذر إيقاف {}. ملفاته كما كانت.
+Could not turn {} on. Its files are as they were.	تعذر تفعيل {}. ملفاته كما كانت.
+Its {} leave the game from the next start. Its files are deleted from this device. The game and its saves are not changed.	يغادر {} اللعبة من التشغيل التالي. تُحذف ملفاته من هذا الجهاز. لا تتغير اللعبة ولا الحفظ.
+Its files are deleted from this device. The game and its saves are not changed.	تُحذف ملفاته من هذا الجهاز. لا تتغير اللعبة ولا الحفظ.
+Made for {}. Each was looked up in {}: it runs at its new place only where the code there is the code it was made for.	صُنعت لـ {}. بُحث عن كل منها في {}: يعمل في مكانه الجديد فقط حيث تكون البرمجة هناك هي التي صُنع لها.
+Made for {}. Its place was found again in {} by the code around it, and the code there is the code it was made for.	صُنع لـ {}. عُثر على مكانه مجددًا في {} بالبرمجة المحيطة به، والبرمجة هناك هي التي صُنع لها.
+Made for {}. Looking up each cheat's place in {}.	صُنعت لـ {}. جارٍ البحث عن مكان كل كود في {}.
+No cheats for {}.	لا توجد أكواد غش لـ {}.
+No cheats yet	لا توجد أكواد غش بعد
+None of its cheats are for {}. Tap to see its versions.	لا يناسب أي من أكواده {}. المس لرؤية إصداراته.
+None of its cheats are for {}: {} for another version.	لا يناسب أي من أكواده {}: {} لإصدار آخر.
+Only for {}	لـ {} فقط
+Save as a ZIP	حفظ كملف ZIP
+The Cheats and Mods tabs in the quick menu	تبويبا «أكواد الغش» و«التعديلات» في القائمة السريعة
+It uses a part of the cheat format 3decker-NX does not run{}.	يستخدم جزءًا من صيغة الغش لا يشغله 3decker-NX{}.
+Removed {} {}. The game and its saves stay.	تمت إزالة {} {}. تبقى اللعبة وبيانات حفظها.
+Removed {}. The game and its saves stay.	تمت إزالة {}. تبقى اللعبة وبيانات حفظها.
+The catalog has no companion for {}.	ليس في القائمة شاشة مرافقة لـ {}.
+This companion file is damaged ({}). Download it again.	ملف الشاشة المرافقة هذا تالف ({}). نزله مجددًا.
+Installed {}, version {}, for {}.	تم تثبيت {}، الإصدار {}، لـ {}.
+Installed the older version {} of {} for {}. Version {} stays on this device under Versions.	تم تثبيت الإصدار الأقدم {} من {} لـ {}. يبقى الإصدار {} على هذا الجهاز تحت «الإصدارات».
+Updated {} from version {} to {}, for {}.	تم تحديث {} من الإصدار {} إلى {}، لـ {}.
+Updated {} to version {}, for {}.	تم تحديث {} إلى الإصدار {}، لـ {}.
+build the game first	جهز اللعبة أولًا
+checking the catalog…	جارٍ فحص القائمة…
+Installed version {}. It shows on the second screen the next time the game starts.	تم تثبيت الإصدار {}. يظهر على الشاشة الثانية عند تشغيل اللعبة في المرة التالية.
+{} is active	{} مفعل
+{} is active. It loads at the game's next start.	{} مفعل. يُحمّل عند تشغيل اللعبة التالي.
+{}'s companion (every version on this device) is deleted. The catalog can install it again. The game and its saves stay.	تُحذف الشاشة المرافقة لـ {} (كل الإصدارات على هذا الجهاز). يمكن للقائمة تثبيتها مجددًا. تبقى اللعبة وبيانات حفظها.
+Could not forget it: {}	تعذر نسيانه: {}
+Forget {}?	نسيان {}؟
+Its files are deleted from this device. It can be downloaded again from the catalog.	تُحذف ملفاته من هذا الجهاز. يمكن تنزيله مجددًا من القائمة.
+newest first	الأحدث أولًا
+Version {}	الإصدار {}
+Importing the game files{}	جارٍ استيراد ملفات اللعبة{}
+Reading the game files{}	جارٍ قراءة ملفات اللعبة{}
+A to change it, then press the button you want. The button it replaces takes the old one.	اضغط A لتغييره، ثم اضغط الزر الذي تريده. يأخذ الزر الذي يحل محله الزر القديم.
+Dead zone {} and {}	المنطقة الميتة {} و{}
+Dead zone {} and {}. Right stick inverted	المنطقة الميتة {} و{}. العصا اليمنى معكوسة
+Every press only lights up. Hold {} to leave.	كل ضغطة تضيء فقط. اضغط مطولًا على {} للخروج.
+Here every press only lights up. To leave, tap the arrow or hold {} together.	هنا كل ضغطة تضيء فقط. للخروج، المس السهم أو اضغط مطولًا على {} معًا.
+Nintendo: A on the right{}	Nintendo: زر A على اليمين{}
+Press A	اضغط A
+Press the button you want	اضغط الزر الذي تريده
+Press the button you want for {}. The one it had moves to the button that is free. To keep it, press the button it has now or touch the row again.	اضغط الزر الذي تريده لـ {}. ينتقل الزر الذي كان له إلى الزر الذي أصبح حرًا. للإبقاء عليه، اضغط الزر المعين له الآن أو المس السطر مجددًا.
+Pushed.	ضُغط.
+Rumble in games	الاهتزاز في الألعاب
+Set up {}	إعداد {}
+Sticks	العصي
+The dot is your stick right now. Let go of it: the yellow circle should just hold the dot. A bigger circle stops drift, a smaller one reacts sooner. Range: a stick that never reaches its edge gets full tilt sooner with less.	النقطة هي عصاك الآن. أفلتها: يجب أن تحتوي الدائرة الصفراء النقطة بالكاد. دائرة أكبر توقف الانجراف، وأصغر تستجيب أسرع. المدى: العصا التي لا تبلغ حافتها تصل للميل الكامل أسرع بمدى أقل.
+The next {} you connect is known at once, on any player.	{} التالية التي تصلها تُعرف فورًا، على أي لاعب.
+Xbox: A at the bottom{}	Xbox: زر A في الأسفل{}
+Copying {}'s save failed ({}). {} What was copied stays in {}.	فشل نسخ حفظ {} ({}). {} يبقى ما نُسخ في {}.
+That looks like one game's save folder. Pick the folder that should hold every game's save (an empty folder such as "Switch saves"): each game gets a folder of its own inside it.	يبدو هذا مجلد حفظ لعبة واحدة. اختر المجلد الذي سيحتوي على حفظ كل الألعاب (مجلد فارغ مثل "Switch saves"): تحصل كل لعبة على مجلد خاص بها داخله.
+The app needs All files access to copy the saves into {} and play them from there. Allow it (Settings › Library › Allow file access), then pick the folder again. {}	يحتاج التطبيق إلى إذن الوصول إلى جميع الملفات لنسخ الحفظ إلى {} واللعب منه هناك. اسمح به (الإعدادات › المكتبة › السماح بالوصول للملفات)، ثم اختر المجلد مجددًا. {}
+The save was not copied: {}	لم يُنسخ الحفظ: {}
+Bottom screen, Games without a companion, Swap screens and Match main screen brightness are for a second screen built into the device. This {} has none.	«الشاشة السفلية» و«ألعاب بلا شاشة مرافقة» و«تبديل الشاشتين» و«مطابقة سطوع الشاشة الرئيسية» مخصصة لشاشة ثانية مدمجة في الجهاز. {} هذا بلا شاشة ثانية.
+While you play, the game is on {} and its companion on the TV.	أثناء اللعب، تكون اللعبة على {} وشاشتها المرافقة على التلفاز.
+While you play, the game is on the {} screen and its companion on the {} one.	أثناء اللعب، تكون اللعبة على الشاشة {} وشاشتها المرافقة على الشاشة {}.
+While you play, the game is on the {} screen and its companion on the TV.	أثناء اللعب، تكون اللعبة على الشاشة {} وشاشتها المرافقة على التلفاز.
+While you play, the game is on the TV and its companion on {}.	أثناء اللعب، تكون اللعبة على التلفاز وشاشتها المرافقة على {}.
+While you play, the game is on the TV and its companion on the {} screen. The {} screen is off.	أثناء اللعب، تكون اللعبة على التلفاز وشاشتها المرافقة على الشاشة {}. الشاشة {} متوقفة.
+Bilinear (fastest, softest)	خطي ثنائي (الأسرع، الأنعم)
+{}, in use	{}، قيد الاستخدام
+Deleted: the app's copy of this driver.\n\nKept: the zip you installed it from, your games, packs and saves. This removes the driver for every game in the app. Games that picked it will use System.	يُحذف: نسخة التطبيق من هذا التعريف.\n\nيبقى: ملف zip الذي ثبته منه، وألعابك وحزمك وبيانات حفظك. يزيل هذا التعريف لكل الألعاب في التطبيق. الألعاب التي اختارته ستستخدم «النظام».
+Install {}?	تثبيت {}؟
+It is made for {}. This phone's GPU is {}, so games may not start with it. You can pick System again at any time.	صُنع لـ {}. GPU هذا الهاتف هو {}، لذا قد لا تبدأ الألعاب معه. يمكنك اختيار «النظام» مجددًا في أي وقت.
+Not made for this phone's {}	غير مصنوع لـ {} في هذا الهاتف
+Recommended for this phone.	موصى به لهذا الهاتف.
+System is the phone's own driver. A custom one can make a game run faster or look right, and another game worse. Your choice applies to this game on its next start.	«النظام» هو تعريف الهاتف نفسه. قد يجعل التعريف المخصص لعبة أسرع أو أصح شكلًا، ولعبة أخرى أسوأ. يطبق اختيارك على هذه اللعبة عند تشغيلها التالي.
+The releases did not load: {}. Check the connection and try again.	لم تُحمّل الإصدارات: {}. تحقق من الاتصال وحاول مجددًا.
+On Adreno {} no driver wins every game: the phone's own driver works with most, and Turnip for Adreno 8xx is still young (on the 830 it needs its sysmem mode).	على Adreno {} لا يتفوق تعريف واحد في كل الألعاب: تعريف الهاتف نفسه يعمل مع أغلبها، وTurnip لـ Adreno 8xx ما زال جديدًا (على 830 يحتاج إلى وضع sysmem).
+Turnip runs the most games on Adreno {}; Qualcomm's own 7xx drivers get some dynamic state wrong. This app is tested on an Adreno 750 with Turnip 27.0.0-R2.	يشغل Turnip أكثر الألعاب على Adreno {}؛ وتعريفات Qualcomm 7xx نفسها تخطئ في بعض الحالات الديناميكية. اختُبر هذا التطبيق على Adreno 750 مع Turnip 27.0.0-R2.
+{}: no .zip assets in its releases	{}: لا ملفات .zip في إصداراته
+GitHub's answer could not be read: {}	تعذرت قراءة رد GitHub: {}
+Reading the releases of {}…	جارٍ قراءة إصدارات {}…
+{} (add-on {})	{} (إضافة {})
+{} (direct), a build this app supports	{} (مباشرة)، تجهيز يدعمه التطبيق
+a build this app supports	تجهيز يدعمه التطبيق
+Missing source file(s) referenced by {}/{}: {}	ملفات مصدر مفقودة يشير إليها {}/{}: {}
+No DLC	لا DLC
+no game code of its own	بلا برمجة لعبة خاصة به
+Rename {} so that its name ends in .nup or .nsp in lower case. The app and the game read only those names.	أعد تسمية {} لينتهي اسمه بـ .nup أو .nsp بأحرف صغيرة. يقرأ التطبيق واللعبة هذين الاسمين فقط.
+The app cannot find a game in {}. Pick the folder that holds a folder named base or updates.	لا يعثر التطبيق على لعبة في {}. اختر المجلد الذي يحتوي على مجلد اسمه base أو updates.
+The app cannot open {}. Pick it again, or copy it to the phone's storage and pick it there.	لا يستطيع التطبيق فتح {}. اختره مجددًا، أو انسخه إلى تخزين الهاتف واختره من هناك.
+The app cannot read {}. Check that All files access is on for the app.	لا يستطيع التطبيق قراءة {}. تأكد من تفعيل الوصول إلى جميع الملفات للتطبيق.
+The app cannot read the folder {}. Check that All files access is on for the app.	لا يستطيع التطبيق قراءة المجلد {}. تأكد من تفعيل الوصول إلى جميع الملفات للتطبيق.
+The game files hold {}.\n{}	تحتوي ملفات اللعبة على {}.\n{}
+There is no game code in {}. Make it again from the game and its update.	لا توجد برمجة لعبة في {}. اصنعه مجددًا من اللعبة وتحديثها.
+These game files hold {} this app has not been tested with. It is tested with {}. Dump that version, or use Try anyway, but the game may not start or may crash.	تحتوي ملفات اللعبة هذه على {} لم يُختبر هذا التطبيق معه. اختُبر مع {}. استخرج ذلك الإصدار، أو استخدم «جرّب على أي حال»، لكن قد لا تبدأ اللعبة أو قد تنهار.
+version {}, {}	الإصدار {}، {}
+version {}, {}, a build this app supports	الإصدار {}، {}، تجهيز يدعمه التطبيق
+version {}, a build this app supports	الإصدار {}، تجهيز يدعمه التطبيق
+version {}, a build this app supports, a whole game (packed from an update dump)	الإصدار {}، تجهيز يدعمه التطبيق، لعبة كاملة (محزومة من نسخة تحديث)
+version {}, a whole game (packed from an update dump)	الإصدار {}، لعبة كاملة (محزومة من نسخة تحديث)
+No app can open {}	لا تطبيق يستطيع فتح {}
+Add {}'s game file to your game folder, then import the pack from its sheet.	أضف ملف {} إلى مجلد ألعابك، ثم استورد الحزمة من ورقتها.
+An export or import of {}'s pack is still working.	تصدير أو استيراد لحزمة {} ما زال يعمل.
+Another copy of {} in your list plays from this pack folder. Import the pack on that game's page, on its Storage tab.	نسخة أخرى من {} في قائمتك تعمل من مجلد الحزمة هذا. استورد الحزمة في صفحة تلك اللعبة، من تبويب التخزين.
+Choose {} under Update, then import the pack again.	اختر {} تحت «تحديث»، ثم استورد الحزمة مجددًا.
+Import a pack made from {}, or add the file of {} to your update folder.	استورد حزمة مصنوعة من {}، أو أضف ملف {} إلى مجلد تحديثاتك.
+Import a pack made from {}.	استورد حزمة مصنوعة من {}.
+Import it from {}'s sheet.	استوردها من ورقة {}.
+Import it on {}'s page, on its Storage tab.	استوردها في صفحة {}، من تبويب التخزين.
+It fits {}'s game file and has this app's shaders: ready to play.	تناسب ملف {} وفيها مظللات هذا التطبيق: جاهزة للعب.
+It fits {}'s game file. Its shaders are of an older version: the game plays with them while the app updates them, as after an app update.	تناسب ملف {}. مظللاتها من إصدار أقدم: تعمل اللعبة بها بينما يحدثها التطبيق، كما بعد تحديث التطبيق.
+That pack is for {}, not {}. {}	هذه الحزمة لـ {}، لا {}. {}
+That pack is for a game this app version does not include ({}), not {}.	هذه الحزمة للعبة لا يتضمنها إصدار التطبيق هذا ({})، لا {}.
+That pack was made from {} of {}, and Build uses {} here. {}	صُنعت هذه الحزمة من {} من {}، و«تجهيز» يستخدم {} هنا. {}
+The new pack of {} could not be put in place, and the pack that was there could not be put back: it is kept under the name in Details. Import the pack again, or give that folder its name back.	تعذر وضع الحزمة الجديدة لـ {} مكانها، وتعذر إرجاع الحزمة التي كانت هناك: هي محفوظة بالاسم المذكور في «التفاصيل». استورد الحزمة مجددًا، أو أعد للمجلد اسمه.
+The pack is in {}'s pack folder. Build uses what fits of it.	الحزمة في مجلد حزم {}. يستخدم «تجهيز» ما يناسب منها.
+The pack needs {} free, and its folder's storage has {}.	تحتاج الحزمة إلى {} مساحة حرة، وفي تخزين مجلدها {}.
+The app needs All files access to read {}. Allow it, then come back.	يحتاج التطبيق إلى إذن الوصول إلى جميع الملفات لقراءة {}. اسمح به ثم ارجع.
+{} Its card on Home has "Fix the saves folder", which puts its save back first. {}	{} على بطاقتها في «الرئيسية» زر «إصلاح مجلد بيانات الحفظ»، الذي يعيد حفظها أولًا. {}
+A game's save folder is gone	مجلد حفظ لعبة لم يعد موجودًا
+Each game's save is copied back into the app's storage and plays from there. A game with a different save in each place asks which one to keep. The saves in {} stay as they are: nothing is deleted.	يُنسخ حفظ كل لعبة إلى تخزين التطبيق من جديد ويعمل من هناك. اللعبة التي لها حفظ مختلف في كل مكان تسأل أيهما تحتفظ به. يبقى الحفظ في {} كما هو: لا يُحذف شيء.
+The app removes the files it wrote in {}, so frontends no longer list these games after their next rescan. Your games, builds and saves stay.	يزيل التطبيق الملفات التي كتبها في {}، فلا تعرض الواجهات هذه الألعاب بعد مسحها التالي. تبقى ألعابك وتجهيزاتك وبيانات حفظك.
