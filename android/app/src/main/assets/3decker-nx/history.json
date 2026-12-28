@@ -1,6 +1,10 @@
 {
  "versions": [
   {
+   "version": "2.0.2",
+   "date": "-"
+  },
+  {
    "version": "2.0.1",
    "date": "2026-12-28"
   },
@@ -4348,6 +4352,29 @@
   }
  },
  "entries": [
+  {
+   "id": "2.0.2-luigi2-sonido-memoria",
+   "version": "2.0.2",
+   "date": "-",
+   "games": [
+    "010048701995E000"
+   ],
+   "kind": "sonido",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Opción nueva para probar si falta el sonido: «More free memory (test)», en las opciones del juego. Deja más memoria libre al juego en consolas y teléfonos con poca memoria de 32 bits. Viene apagada y no sabemos aún si devuelve el sonido: si la pruebas, cuéntanoslo.",
+    "pt": "Opção nova para testar se falta o som: «More free memory (test)», nas opções do jogo. Deixa mais memória livre para o jogo em consoles e celulares com pouca memória de 32 bits. Vem desligada e ainda não sabemos se traz o som de volta: se testar, conte para nós.",
+    "en": "A new option to try when sound is missing: \"More free memory (test)\", in the game's options. It leaves the game more free memory on handhelds and phones short of 32-bit memory. It is off, and we do not know yet whether it brings the sound back: if you try it, tell us."
+   },
+   "reports": [
+    714,
+    2132,
+    2649
+   ]
+  },
   {
    "id": "2.0.1-wolfenstein-2-lectura",
    "version": "2.0.1",

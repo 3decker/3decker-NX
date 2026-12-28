@@ -92,6 +92,20 @@ cannot be skipped, so this start takes about five minutes; the game finds its ow
   an address that is not its own, and is only expected when the game ends. **Not run on a phone**; `DM_A32_HEAP_MB=1306` on another phone starts it the same way.
 - To measure more: `DM_A32_HEAP_LOG=1` logs both peaks; `DM_A32_POOL_CAP=<MB of a transient frame>,<MB of textures>` tries sizes.
 
+## Sound missing on a short heap region (reports 2132, 2649, 714; open)
+
+- 714 and 2649 (same phone model and settings: Retroid Pocket 6, 1,569 MB region, apps 1.7.4 and 1.8.6): "the cutscenes have no sound". 2132 (Odin2 Portal, 1,550 MB, 1.8.4): no sound at all.
+- The story scenes are drawn live and no movie decoder runs in them, so this is not movie sound. It goes through Wwise and the one AudioOut like everything else, and that output
+  works in the logs: 0 underruns, 4 blocks queued. The silence is already in what the game hands over, or the volume is 0. Since 2.0.0 the `device callbacks` line gives the loudest sample.
+- In 2132's play log the game's heap has 0.4 MB free (largest block 0.3) and refuses 0x301000, 0x110000, 0x356000 and 0x301000 bytes at a 4 KB alignment (refusals 3 to 6), none of them ours.
+- Prepare's start presses the same buttons on every phone, so two of its thread dumps compare, both about 280 s in. 2132: 0.4 MB free, six refusals before the clip, `AK::IOThread` 45
+  system calls, every wake-up shown from `AK::BankManager`, `AK::EventManager` 5.9 s of CPU. 2293 (AYN Thor, 1,566 MB): 1.3 MB free, three refusals, 299 system calls, woken by
+  `AK::EventManager` too (streamed sound), 12.8 s; the dumps of two sessions of play without a sound report (1243, 1468; 1,579 and 1,569 MB) show the same wake-ups as 2293. So on the
+  silent phone almost nothing was streamed. That the refused requests are the sound's is likely, **not proven**.
+- `AK::OpusDecodingThread` never ran in any of six dumps, 2293's with streaming included: an idle Opus thread is no sign of the fault.
+- The option "More free memory (test)" (`DM_A32_POOL_OUT`, off) puts the transient pool in another free range here too, 342 MB more for the heap; the textures then keep their 450 MB. Both
+  phones have a free range of 463-483 MB for it. **Not run on a phone.** A refused request now names its callers in the log, which tells whose memory it was.
+
 ## Mali: the driver's compiler crashes (reports 2108, 2944)
 
 On a Mali-G615 (Arm r44p1, app 1.8.4) and a Mali-G925 (Arm r49p1, app 1.9.1) the game closes with a null read inside the driver's shader compiler while it makes the whole pipeline of `0221f3e7868dd089` / `a4f28fb0099a1621` (material_new.dict). What the driver trips on is not known. Version 1.9.2 takes the unused cull distance out of the vertex shaders on Mali; the G615 crashed on the same pair in 1.9.5, so that is not what it trips on. With **Driver crash guard** (`DM_VK_PSO_CRASH_MEMO`) on, version 1.9.5 on that G615 (reports 3220, 3240) left this pair and `ae4d08785b119192` / `851cf06644f4cff1` out, then closed on `05cc97151371589c` / `1ba1f4c84008e5a8` and on `6abe555a43b05dd4` / `be98fd576faf99ac`, each while it was made **without** optimization. That try never helped, so with Arm's own driver a pipeline is now left out after one crash, in every game and without the option; an object may be missing, and the game still closes once for each such pipeline. Not run on a phone.
