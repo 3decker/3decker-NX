@@ -28,9 +28,9 @@ With the truck stationary in the Watchtower tutorial on the M6 Mac, the 1.0.42 d
 
 ## 3decker-NX: the crash at the start (open)
 
-Eight reports (#2800, #3285, #3287, #3303, #3333, #3347, #3388, #3541) end in one crash at the start, right after the first GPU submission: `pc=main+0x1a85b68`, `lr=main+0x1a85b30`, a read of address 0. The same place on two phones whose registers we have and with Turnip T31v2, R4-patched and R7 and Qualcomm's own driver, so it is not the driver, and the heap request is granted. The logs show no service answered with an error before it, the language, the update and the save (new) are the same in all, and the number of DLC (30 or 43) changes nothing. The missing files are the `logs/` ones of the game's own log handlers.
+Eight reports (#2800, #3285, #3287, #3303, #3333, #3347, #3388, #3541) end in one crash at the start, right after the first GPU submission: `pc=main+0x1a85b68`, `lr=main+0x1a85b30`, a read of address 0. The same place on three phones and with Turnip T31v2, R4-patched and R7 and Qualcomm's own driver, so it is not the driver, and the heap request is granted. The logs show no service answered with an error before it, the language, the update and the save (new) are the same in all, and the DLC (none, 30 or 43) change nothing. The missing files are the `logs/` ones of the game's own log handlers.
 
-What the registers show (seven reports, always the same):
+What the registers show (all eight reports, always the same):
 
 - The null is in the game's own command buffer object, `x19`: a class of `main` (`main+0x294b628`), the sizes 0x10000 and 0x4000, the words 8 and 1, three empty words from +0x20 (the pointer read is the first of them), the device object ("NX64GPU") and, at +0x40, the NVN command buffer.
 - That NVN command buffer has 64 KB of command memory, does not record, and its write position is 8 bytes after its last list's first record. The host's shortest list is its 8-byte END, so **its last list is empty**. The last NVN call is `nvnCommandBufferIsRecording`, answered 0, which is right.
