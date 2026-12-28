@@ -30,10 +30,12 @@ final class GameRequest {
     static final class Entry {
         final String titleId, console, name, version, file;
         final long added;
+        final boolean part;   // the title ID given was an update's or an add-on's (baseId): the file is not the game itself
         boolean requested;   // sent from this phone already (the button then says so; the Worker counts a phone once anyway)
 
         Entry(String titleId, String console, String name, String version, String file, long added, boolean requested) {
-            this.titleId = titleId == null ? "" : titleId.toUpperCase(Locale.ROOT);
+            this.titleId = baseId(titleId == null ? "" : titleId);
+            this.part = !this.titleId.equalsIgnoreCase(titleId == null ? "" : titleId);
             this.console = SWITCH2.equals(console) || this.titleId.startsWith("04") ? SWITCH2 : SWITCH1;
             this.name = field(name);
             this.version = field(version);
@@ -50,6 +52,17 @@ final class GameRequest {
 
     /** Whether id is a game's title ID (Switch 1: 01…, Switch 2: 04…) */
     static boolean validId(String id) { return id != null && ID.matcher(id.toUpperCase(Locale.ROOT)).matches(); }
+
+    /**
+     * The game's title ID, upper case, for an update's (0x800 set) or an add-on's (the game's + 0x1000 + its number): a file of one of them alone was requested as a
+     * game with no profile, also when the app has the game (reports #3424, #2553). A program's own ID (the game's + 1 to 15) and any other text stay as they are
+     */
+    static String baseId(String id) {
+        if (!validId(id)) return id == null ? null : id.toUpperCase(Locale.ROOT);
+        long v = Long.parseLong(id, 16);
+        if ((v & 0xFFF) != 0) v = (v & 0x1000) != 0 ? (v - 0x1000) & ~0xFFFL : v & ~0x800L;
+        return String.format(Locale.ROOT, "%016X", v);
+    }
 
     /**
      * Title IDs that no Nintendo game has: the ones PC tools give a Switch 2 game they convert into a package for the original Switch (Ounce2NX's

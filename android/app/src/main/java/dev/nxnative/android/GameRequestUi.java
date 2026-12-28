@@ -76,6 +76,11 @@ public final class GameRequestUi {
             sh.setNegativeButton(t(a, "Close"), null).show();
             return;
         }
+        if (e.part && supported(e)) {   // the file is an update or DLC of a game the app has (GameRequest.baseId gave its title ID): nothing to request, its base game is what is missing
+            sh.setTitle(t(a, "No base game found")).setMessage(t(a, "An update or DLC: its base game is not in your folders. Add the base game and both show as one."))
+                    .setPositiveButton("OK", null).show();
+            return;
+        }
         String switch2 = GameRequest.converted(e.titleId);
         if (switch2 != null) {   // a Switch 2 game a PC tool converted for the original Switch: nothing to request, the app has the Switch 2 game
             box.text(dev.peanuts.ui.Lang.format(a, "{} ({}) is a Switch 2 game converted for the original Switch with a PC tool. This app does not run converted games.", e.shown(), e.titleId));
@@ -112,7 +117,7 @@ public final class GameRequestUi {
 
     /** Add game (Home's, or the Switch 2 side's): a game with no profile: kept as a card, then its sheet (extra: a line more, such as another region's release) */
     static void added(Activity a, GameRequest.Entry e, String extra) {
-        if (!e.file.isEmpty() && GameRequest.converted(e.titleId) == null) keep(a, e);   // a file to add again later: a card
+        if (!e.file.isEmpty() && GameRequest.converted(e.titleId) == null && !(e.part && supported(e))) keep(a, e);   // a file to add again later: a card
         sheet(a, e, false, null, null, extra);
     }
 
