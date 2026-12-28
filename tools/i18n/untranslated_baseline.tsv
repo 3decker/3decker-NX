@@ -1,4 +1,4 @@
-# 3DECKER-NX: English texts with no row in es.tsv / pt.tsv / id.tsv when this baseline was written (tools/i18n/check_untranslated.py --baseline).
+# 3DECKER-NX: English texts with no row in es.tsv / pt.tsv / id.tsv / ko.tsv when this baseline was written (tools/i18n/check_untranslated.py --baseline).
 # CI fails only on a text not listed here. Add the rows, then shrink this file with --update. path<TAB>lang<TAB>text (\n = line break)
 android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	es	Antes de empezar
 android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	es	Before you start
@@ -14,6 +14,13 @@ android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	id	It has to be 
 android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	id	Saves go apart from the pack. In Peanuts: the game's page › Saves › Back up saves. Here, once the game is ready to play: the game's page › Saves › Import save › A save folder, and pick the folder with the game's code inside save-backups (or the .zip, if Peanuts made one).
 android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	id	This is for Switch 1 games. Start with a small game and check your free space: the .zip and the new copy each take as much as the pack. Delete nothing in Peanuts until the game works here.
 android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	id	Your .nup files work as they are. Tap Add folder below and pick the folder they are in: there is nothing to copy.
+android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	ko	Antes de empezar
+android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	ko	Before you start
+android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	ko	Each app keeps its own prepared pack. In Peanuts: the game's page › Files › Export pack…. Then here, before you tap Prepare: the game's page › Files › Import pack…, and pick that .zip.
+android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	ko	It has to be the same game and the same version. If the app does not accept the pack, nothing changes: tap Prepare. Sometimes Prepare is still needed after the import, but it does less.
+android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	ko	Saves go apart from the pack. In Peanuts: the game's page › Saves › Back up saves. Here, once the game is ready to play: the game's page › Saves › Import save › A save folder, and pick the folder with the game's code inside save-backups (or the .zip, if Peanuts made one).
+android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	ko	This is for Switch 1 games. Start with a small game and check your free space: the .zip and the new copy each take as much as the pack. Delete nothing in Peanuts until the game works here.
+android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	ko	Your .nup files work as they are. Tap Add folder below and pick the folder they are in: there is nothing to copy.
 android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	pt	Antes de empezar
 android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	pt	Before you start
 android/app/src/main/java/dev/nxnative/android/FromPeanuts.java	pt	Each app keeps its own prepared pack. In Peanuts: the game's page › Files › Export pack…. Then here, before you tap Prepare: the game's page › Files › Import pack…, and pick that .zip.
@@ -35,15 +42,19 @@ android/app/src/main/java/dev/nxnative/android/LanguageAsk.java	pt	Pakai Bahasa 
 android/app/src/main/java/dev/nxnative/android/LanguageAsk.java	pt	Sekarang ada Bahasa Indonesia!
 android/app/src/main/java/dev/nxnative/android/Opinion.java	es	Don't ask again was picked
 android/app/src/main/java/dev/nxnative/android/Opinion.java	id	Don't ask again was picked
+android/app/src/main/java/dev/nxnative/android/Opinion.java	ko	Don't ask again was picked
 android/app/src/main/java/dev/nxnative/android/Opinion.java	pt	Don't ask again was picked
 android/app/src/main/java/dev/nxnative/android/OpinionForm.java	es	Home is not in front
 android/app/src/main/java/dev/nxnative/android/OpinionForm.java	es	Home offered another window this time
 android/app/src/main/java/dev/nxnative/android/OpinionForm.java	id	Home is not in front
 android/app/src/main/java/dev/nxnative/android/OpinionForm.java	id	Home offered another window this time
+android/app/src/main/java/dev/nxnative/android/OpinionForm.java	ko	Home is not in front
+android/app/src/main/java/dev/nxnative/android/OpinionForm.java	ko	Home offered another window this time
 android/app/src/main/java/dev/nxnative/android/OpinionForm.java	pt	Home is not in front
 android/app/src/main/java/dev/nxnative/android/OpinionForm.java	pt	Home offered another window this time
 android/app/src/main/java/dev/nxnative/android/PrepareText.java	es	Oodle in the Mac host failed on a 
 android/app/src/main/java/dev/nxnative/android/PrepareText.java	id	Oodle in the Mac host failed on a 
+android/app/src/main/java/dev/nxnative/android/PrepareText.java	ko	Oodle in the Mac host failed on a 
 android/app/src/main/java/dev/nxnative/android/PrepareText.java	pt	Oodle in the Mac host failed on a 
 android/app/src/main/java/dev/nxnative/android/Zstd.java	es	Huffman stream not used up
 android/app/src/main/java/dev/nxnative/android/Zstd.java	es	Huffman tree deeper than 11
@@ -53,6 +64,10 @@ android/app/src/main/java/dev/nxnative/android/Zstd.java	id	Huffman stream not u
 android/app/src/main/java/dev/nxnative/android/Zstd.java	id	Huffman tree deeper than 11
 android/app/src/main/java/dev/nxnative/android/Zstd.java	id	Huffman weights do not complete a tree
 android/app/src/main/java/dev/nxnative/android/Zstd.java	id	Huffman weights past the block
+android/app/src/main/java/dev/nxnative/android/Zstd.java	ko	Huffman stream not used up
+android/app/src/main/java/dev/nxnative/android/Zstd.java	ko	Huffman tree deeper than 11
+android/app/src/main/java/dev/nxnative/android/Zstd.java	ko	Huffman weights do not complete a tree
+android/app/src/main/java/dev/nxnative/android/Zstd.java	ko	Huffman weights past the block
 android/app/src/main/java/dev/nxnative/android/Zstd.java	pt	Huffman stream not used up
 android/app/src/main/java/dev/nxnative/android/Zstd.java	pt	Huffman tree deeper than 11
 android/app/src/main/java/dev/nxnative/android/Zstd.java	pt	Huffman weights do not complete a tree
@@ -61,6 +76,8 @@ android/app/src/main/java/dev/peanuts/build/Prepare.java	es	PackService start re
 android/app/src/main/java/dev/peanuts/build/Prepare.java	es	PackService start refused: {}
 android/app/src/main/java/dev/peanuts/build/Prepare.java	id	PackService start refused (modded): {}
 android/app/src/main/java/dev/peanuts/build/Prepare.java	id	PackService start refused: {}
+android/app/src/main/java/dev/peanuts/build/Prepare.java	ko	PackService start refused (modded): {}
+android/app/src/main/java/dev/peanuts/build/Prepare.java	ko	PackService start refused: {}
 android/app/src/main/java/dev/peanuts/build/Prepare.java	pt	PackService start refused (modded): {}
 android/app/src/main/java/dev/peanuts/build/Prepare.java	pt	PackService start refused: {}
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	es	Another game builds now: this one is in the build queue. Its state is under "queue", and under "build" once it starts.
@@ -117,6 +134,33 @@ android/app/src/main/java/dev/peanuts/ctl/Ctl.java	id	The screens are black whil
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	id	This app has no game {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	id	This app version does not include {}.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	id	This phone has sent no report the Worker can be asked about (sent from 1.5.4 on), or the app has no report address.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	Another game builds now: this one is in the build queue. Its state is under "queue", and under "build" once it starts.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	Asked the Worker about {} report(s) of this phone; a question shows as the popup, or nothing when there is none.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	Home has no {} filter now (it shows only while something builds). It shows {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	No build or Prepare job runs for {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	No build or Prepare job runs.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	No stopped build or Prepare job of {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	No stopped build or Prepare job.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	Prepare again works from a dump or a .nup; {} is neither.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	Settings is open, but it has no section "{}". Its sections: {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	The Prepare card offers no Resume or Retry now: {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	The Prepare job was asked to pause (its card's Pause). The build queue pauses with it; job with do=resume goes on with this game.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	The build log of {} is in ctl/build-logs/{}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	The build queue goes on with {} (the Up next card's Resume).
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	The build started. Its progress is under "build" and, while it prepares, under "job".
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	The build that runs is {}'s.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	The build was asked to pause: the build queue keeps its games, and job with do=resume goes on with this one.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	The card's {} was pressed.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	The control file cannot be written ({}). A ctl.txt that adb made belongs to the shell: remove it, or chmod 666 it.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	The game did not answer, and the run's record could not be marked as stopped, so the game is left running: {}
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	The game that runs is {}, not {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	The game's settings have no such row: {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	The import started: the old .nup is replaced when the new one is complete, then the game is built. Its progress is under "build".
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	The launcher's main screen is not in front.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	The screens are black while it builds. A tap, a pad button or screens_off with on=false brings them back.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	This app has no game {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	This app version does not include {}.
+android/app/src/main/java/dev/peanuts/ctl/Ctl.java	ko	This phone has sent no report the Worker can be asked about (sent from 1.5.4 on), or the app has no report address.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	Another game builds now: this one is in the build queue. Its state is under "queue", and under "build" once it starts.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	Asked the Worker about {} report(s) of this phone; a question shows as the popup, or nothing when there is none.
 android/app/src/main/java/dev/peanuts/ctl/Ctl.java	pt	Home has no {} filter now (it shows only while something builds). It shows {}.
@@ -168,6 +212,18 @@ android/app/src/main/java/dev/peanuts/ctl/GameLive.java	id	The console mode is {
 android/app/src/main/java/dev/peanuts/ctl/GameLive.java	id	The frame rate cap is {}
 android/app/src/main/java/dev/peanuts/ctl/GameLive.java	id	The game that runs is {}, not {}.
 android/app/src/main/java/dev/peanuts/ctl/GameLive.java	id	This game does not offer {}. It offers {}.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	ko	Console mode {}. Frame rate cap not one of the menu's, running at {}. Second screen hidden.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	ko	Console mode {}. Frame rate cap not one of the menu's, running at {}. Second screen not there.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	ko	Console mode {}. Frame rate cap not one of the menu's, running at {}. Second screen shown.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	ko	Console mode {}. Frame rate cap not one of the menu's. Second screen hidden.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	ko	Console mode {}. Frame rate cap not one of the menu's. Second screen not there.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	ko	Console mode {}. Frame rate cap not one of the menu's. Second screen shown.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	ko	No amiibo {} here, or the game has no amiibo stand.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	ko	The console mode is set to {}. It applies at the next start.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	ko	The console mode is {} now.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	ko	The frame rate cap is {}
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	ko	The game that runs is {}, not {}.
+android/app/src/main/java/dev/peanuts/ctl/GameLive.java	ko	This game does not offer {}. It offers {}.
 android/app/src/main/java/dev/peanuts/ctl/GameLive.java	pt	Console mode {}. Frame rate cap not one of the menu's, running at {}. Second screen hidden.
 android/app/src/main/java/dev/peanuts/ctl/GameLive.java	pt	Console mode {}. Frame rate cap not one of the menu's, running at {}. Second screen not there.
 android/app/src/main/java/dev/peanuts/ctl/GameLive.java	pt	Console mode {}. Frame rate cap not one of the menu's, running at {}. Second screen shown.
@@ -190,6 +246,11 @@ android/app/src/main/java/dev/peanuts/ui/CtlPort.java	id	The .nup of {} does not
 android/app/src/main/java/dev/peanuts/ui/CtlPort.java	id	The base file is no longer where the app found it: {}
 android/app/src/main/java/dev/peanuts/ui/CtlPort.java	id	The update file is no longer where the app found it: {}
 android/app/src/main/java/dev/peanuts/ui/CtlPort.java	id	This version is not one of this app's versions of {}: the game page asks "Build anyway?" first. The job command's try_anyway with this title_id gives that answer.
+android/app/src/main/java/dev/peanuts/ui/CtlPort.java	ko	Import again makes a game's .nup anew: {} has none ({}).
+android/app/src/main/java/dev/peanuts/ui/CtlPort.java	ko	The .nup of {} does not hold what was chosen on its page: the reimport command makes it again.
+android/app/src/main/java/dev/peanuts/ui/CtlPort.java	ko	The base file is no longer where the app found it: {}
+android/app/src/main/java/dev/peanuts/ui/CtlPort.java	ko	The update file is no longer where the app found it: {}
+android/app/src/main/java/dev/peanuts/ui/CtlPort.java	ko	This version is not one of this app's versions of {}: the game page asks "Build anyway?" first. The job command's try_anyway with this title_id gives that answer.
 android/app/src/main/java/dev/peanuts/ui/CtlPort.java	pt	Import again makes a game's .nup anew: {} has none ({}).
 android/app/src/main/java/dev/peanuts/ui/CtlPort.java	pt	The .nup of {} does not hold what was chosen on its page: the reimport command makes it again.
 android/app/src/main/java/dev/peanuts/ui/CtlPort.java	pt	The base file is no longer where the app found it: {}
@@ -197,6 +258,7 @@ android/app/src/main/java/dev/peanuts/ui/CtlPort.java	pt	The update file is no l
 android/app/src/main/java/dev/peanuts/ui/CtlPort.java	pt	This version is not one of this app's versions of {}: the game page asks "Build anyway?" first. The job command's try_anyway with this title_id gives that answer.
 android/app/src/n64/java/dev/nxnative/android/N64Activity.java	es	Nintendo 64
 android/app/src/n64/java/dev/nxnative/android/N64Activity.java	id	Nintendo 64
+android/app/src/n64/java/dev/nxnative/android/N64Activity.java	ko	Nintendo 64
 android/app/src/n64/java/dev/nxnative/android/N64Activity.java	pt	Nintendo 64
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	Build stopped, built with Try anyway{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	es	Build stopped{}
@@ -234,6 +296,24 @@ android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	{}, Not buil
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	{}, Paused, built with Try anyway{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	{}, Paused{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	id	{}Build: {}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	Build stopped, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	Build stopped{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	Built, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	Built{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	Not built yet, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	Not built yet{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	This build was made by the simulated engine, so it is only a placeholder and the game does not start. Play is on because the build and its shaders are complete.
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	{}, Build stopped, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	{}, Build stopped{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	{}, Building, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	{}, Building{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	{}, Built, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	{}, Built{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	{}, Not built yet, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	{}, Not built yet{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	{}, Paused, built with Try anyway{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	{}, Paused{}
+android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	ko	{}Build: {}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	Build stopped, built with Try anyway{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	Build stopped{}
 android/app/src/ondevice/java/dev/nxnative/android/Ondevice.java	pt	Built, built with Try anyway{}
@@ -260,6 +340,10 @@ android/app/src/ondevice/java/dev/nxnative/android/PackService.java	id	Android h
 android/app/src/ondevice/java/dev/nxnative/android/PackService.java	id	Android reports low memory (trim level {}; {})
 android/app/src/ondevice/java/dev/nxnative/android/PackService.java	id	No shader was found in {}: the build would have an empty shader library. A game that draws through the Vulkan or OpenGL layer says "no NVN shaders" in its profile's shader_note (dm/games/{}/game.tsv).\nLog: {}
 android/app/src/ondevice/java/dev/nxnative/android/PackService.java	id	The shaders found in the game files (split {}) differ from the app's list for this game (dm/games/{}/shader_map.tsv)
+android/app/src/ondevice/java/dev/nxnative/android/PackService.java	ko	Android has no matching exit record
+android/app/src/ondevice/java/dev/nxnative/android/PackService.java	ko	Android reports low memory (trim level {}; {})
+android/app/src/ondevice/java/dev/nxnative/android/PackService.java	ko	No shader was found in {}: the build would have an empty shader library. A game that draws through the Vulkan or OpenGL layer says "no NVN shaders" in its profile's shader_note (dm/games/{}/game.tsv).\nLog: {}
+android/app/src/ondevice/java/dev/nxnative/android/PackService.java	ko	The shaders found in the game files (split {}) differ from the app's list for this game (dm/games/{}/shader_map.tsv)
 android/app/src/ondevice/java/dev/nxnative/android/PackService.java	pt	Android has no matching exit record
 android/app/src/ondevice/java/dev/nxnative/android/PackService.java	pt	Android reports low memory (trim level {}; {})
 android/app/src/ondevice/java/dev/nxnative/android/PackService.java	pt	No shader was found in {}: the build would have an empty shader library. A game that draws through the Vulkan or OpenGL layer says "no NVN shaders" in its profile's shader_note (dm/games/{}/game.tsv).\nLog: {}

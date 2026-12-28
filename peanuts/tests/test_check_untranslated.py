@@ -46,6 +46,7 @@ class Scan(unittest.TestCase):
         (self.i18n / 'es.tsv').write_text(ES, encoding='utf-8', newline='')
         (self.i18n / 'pt.tsv').write_text(PT, encoding='utf-8', newline='')
         (self.i18n / 'id.tsv').write_text(PT, encoding='utf-8', newline='')   # the same keys: Indonesian has its own table
+        (self.i18n / 'ko.tsv').write_text(PT, encoding='utf-8', newline='')   # and Korean
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -83,9 +84,10 @@ class Scan(unittest.TestCase):
         self.assertIn(('pt', 'Only Portuguese missing'), f)         # Lang.pick(c, en, es): Portuguese from the table
         self.assertNotIn(('es', 'Only Portuguese missing'), f)
 
-    def test_texts_given_in_three_languages_need_only_indonesian(self):
+    def test_texts_given_in_three_languages_need_only_indonesian_and_korean(self):
         f = self.found()
         self.assertIn(('id', 'Given in three languages'), f)
+        self.assertIn(('ko', 'Given in three languages'), f)
         self.assertNotIn(('es', 'Given in three languages'), f)
         self.assertNotIn(('pt', 'Given in three languages'), f)
 

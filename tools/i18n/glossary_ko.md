@@ -20,7 +20,7 @@ After {}: particle forms that fit any word, 을(를) 이(가) 은(는) (으)로 
 | resolution / upscaler / screen scaling / aspect ratio | 해상도 / 업스케일러 / 화면 확대 방식 / 화면 비율 |
 | Docked / Handheld | 독 모드 / 휴대 모드 |
 | Settings / game page / Home / in-game panel | 설정 / 게임 페이지 / 홈 / 게임 내 패널 |
-| log / report / crash | 로그 / 보고서 / 충돌 |
+| log / report / crash | 로그 / 신고(플레이어가 보내는 것), 보고서(플레이 보고서·준비 상태 보고서처럼 문서) / 충돌 |
 | firmware / keys / update / add-on, DLC | 펌웨어 / 키 / 업데이트 / 추가 콘텐츠, DLC |
 | on-screen controls / controller / layout | 화면 컨트롤 / 컨트롤러 / 배치 |
 | phone / storage / memory | 휴대폰 / 저장 공간 / 메모리 |
