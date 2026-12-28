@@ -1520,3 +1520,503 @@ This device	هذا الجهاز
 This game has a Button mapping of its own. Here you change the controller's buttons for every game; in this game they go over the game's.	لهذه اللعبة تعيين أزرار خاص بها. هنا تغير أزرار يد التحكم لكل الألعاب؛ وفي هذه اللعبة تغلب على تعيينها.
 To keep it, press the button it has now or touch the row again.	للإبقاء عليه، اضغط الزر المعين له الآن أو المس السطر مجددًا.
 What 3decker-NX keeps for this controller	ما يحتفظ به 3decker-NX ليد التحكم هذه
+Xbox layout	تخطيط Xbox
+Xbox: A at the bottom	Xbox: زر A في الأسفل
+Asked again: in Handheld this game may take only one player.	يُسأل مجددًا: في الوضع المحمول قد تقبل هذه اللعبة لاعبًا واحدًا فقط.
+Docked now.	وضع التلفاز الآن.
+Needed	مطلوب
+On-screen controls	أزرار اللمس
+Play with touch	العب باللمس
+Players	اللاعبون
+Switch to Docked	التبديل إلى وضع التلفاز
+Each player presses L and R together.	يضغط كل لاعب L وR معًا.
+Optional	اختياري
+Press L and R together on the controller you want to play with.	اضغط L وR معًا على يد التحكم التي تريد اللعب بها.
+Bottom button	الزر السفلي
+Circle	الدائرة
+Cross	علامة X
+Left button	الزر الأيسر
+Left stick press	ضغط العصا اليسرى
+Right button	الزر الأيمن
+Right stick press	ضغط العصا اليمنى
+Square	المربع
+Strong	قوي
+Top button	الزر العلوي
+Triangle	المثلث
+Weak	ضعيف
+Face buttons	أزرار الوجه
+Move the stick, not a button.	حرك العصا، لا تضغط زرًا.
+Press a button, not a stick.	اضغط زرًا، لا عصا.
+Press one of the four buttons on the right.	اضغط أحد الأزرار الأربعة على اليمين.
+Press right on the D-pad	اضغط يمين في أزرار الاتجاهات
+Press the bottom button	اضغط الزر السفلي
+Press the button with the letter A	اضغط الزر المكتوب عليه A
+Press the left button	اضغط الزر الأيسر
+Press the left menu button (− or Select)	اضغط زر القائمة الأيسر (− أو Select)
+Press the left stick in	اضغط العصا اليسرى إلى الداخل
+Press the right button	اضغط الزر الأيمن
+Press the right menu button (+ or Start)	اضغط زر القائمة الأيمن (+ أو Start)
+Press the right stick in	اضغط العصا اليمنى إلى الداخل
+Press the top button	اضغط الزر العلوي
+Press up on the D-pad	اضغط أعلى في أزرار الاتجاهات
+Push it down.	ادفعها إلى الأسفل.
+Push it to the right.	ادفعها إلى اليمين.
+Push the left stick down	ادفع العصا اليسرى إلى الأسفل
+Push the left stick to the right	ادفع العصا اليسرى إلى اليمين
+Push the right stick down	ادفع العصا اليمنى إلى الأسفل
+Push the right stick to the right	ادفع العصا اليمنى إلى اليمين
+Stick presses	ضغطات العصي
+That is the left stick. Move the right one.	هذه العصا اليسرى. حرك اليمنى.
+That is the right stick. Move the left one.	هذه العصا اليمنى. حرك اليسرى.
+That one is already set. Press another, or Skip.	هذا معين بالفعل. اضغط غيره، أو «تخطي».
+Another game builds now: this one is in the build queue	تُجهز لعبة أخرى الآن: هذه في انتظار التجهيز
+Fill is untested on this game. It may look wrong or not start. Set display to fit to go back.	«ملء» لم يُختبر في هذه اللعبة. قد تبدو خاطئة أو لا تعمل. اضبط العرض على «ملاءمة» للرجوع.
+Home could not be drawn.	تعذر رسم «الرئيسية».
+Home's Prepare card is not there.	بطاقة التجهيز في «الرئيسية» غير موجودة.
+No build or Prepare job runs	لا يعمل تجهيز ولا مهمة تجهيز
+No game folder is set (Settings › Library).	لم يُعين مجلد ألعاب (الإعدادات › المكتبة).
+No game runs.	لا توجد لعبة تعمل.
+No stopped build or Prepare job	لا يوجد تجهيز أو مهمة تجهيز متوقفة
+Play did not start the game and showed no dialog.	لم يشغل «العب» اللعبة ولم يعرض أي نافذة.
+Prepare again could not be added to the build queue.	تعذرت إضافة «إعادة التجهيز» إلى انتظار التجهيز.
+Ready to play	جاهزة للعب
+Screens off is for a running build: nothing builds now.	«إطفاء الشاشات» لتجهيز جارٍ: لا يوجد تجهيز الآن.
+Stored, but the bottom screen is off in Settings › Library, so games do not use it until it is on.	تم الحفظ، لكن الشاشة السفلية متوقفة في الإعدادات › المكتبة، فلا تستخدمها الألعاب حتى تُفعل.
+Stored, but this device has no second screen now, so the in-game menu shows at the right until it has one.	تم الحفظ، لكن ليس لهذا الجهاز شاشة ثانية الآن، لذا تظهر قائمة اللعبة على اليمين حتى تتوفر له.
+The Prepare card does not offer Try anyway now (it does after a failure that an untested version explains).	بطاقة التجهيز لا تعرض «جرّب على أي حال» الآن (تعرضه بعد فشل يفسره إصدار لم يُختبر).
+The Prepare job was asked to pause (its card's Pause).	طُلب إيقاف مهمة التجهيز مؤقتًا (زر «إيقاف مؤقت» في بطاقتها).
+The app needs All files access to read the dump.	يحتاج التطبيق إلى إذن الوصول إلى جميع الملفات لقراءة النسخة.
+The app's shared storage is not there now.	التخزين المشترك للتطبيق غير متاح الآن.
+The build did not start.	لم يبدأ التجهيز.
+The build was asked to stop (the build card's Stop): what is written so far stays; the build queue goes on with its next game.	طُلب إيقاف التجهيز (زر «إيقاف» في بطاقة التجهيز): يبقى ما كُتب حتى الآن؛ ويتابع انتظار التجهيز باللعبة التالية.
+The folders are being read again (Settings › Library › Rescan). screen.home.scanning says when it has ended; the library follows.	تُقرأ المجلدات مجددًا (الإعدادات › المكتبة › إعادة المسح). screen.home.scanning يدل على انتهائه؛ وتتبعه المكتبة.
+The game did not answer, so its process was ended from the launcher (marked as stopped by the player first). Unsaved progress is lost.	لم تستجب اللعبة، فأُنهيت عمليتها من المشغّل (بعد تعليمها أن اللاعب أوقفها). يضيع التقدم غير المحفوظ.
+The game was started.	تم تشغيل اللعبة.
+The game was stopped as its panel's Stop does: marked as stopped by the player, its play time written, then its screen and process ended. Unsaved progress is lost.	أُوقفت اللعبة كما يفعل «إيقاف» في لوحتها: عُلمت أن اللاعب أوقفها، وكُتب وقت لعبها، ثم أُنهيت شاشتها وعمليتها. يضيع التقدم غير المحفوظ.
+The import did not start.	لم يبدأ الاستيراد.
+The job goes on with its checks relaxed (the card's Try anyway): the game may not start or may draw wrongly.	تستمر المهمة بفحوصات مخففة («جرّب على أي حال» في البطاقة): قد لا تعمل اللعبة أو قد تُرسم بشكل خاطئ.
+The job runs already.	المهمة تعمل بالفعل.
+The launcher's screen did not come to the front.	لم تظهر شاشة المشغّل في المقدمة.
+The launcher's screen went away before the command ran.	اختفت شاشة المشغّل قبل تنفيذ الأمر.
+The library is in ctl/library.json and in status.json.	المكتبة في ctl/library.json وفي status.json.
+The line is in the game's control file. Its answer, if it has one, is in the run's log.	السطر في ملف التحكم للعبة. وردها، إن وجد، في سجل التشغيل.
+The screens are back.	عادت الشاشات.
+The screens could not be covered.	تعذرت تغطية الشاشات.
+This game has no Fill. Display offers Fit and Stretch.	ليس لهذه اللعبة «ملء». خيارات العرض: «ملاءمة» و«تمديد».
+The amiibo is off the stand.	أُزيل amiibo عن الحامل.
+The amiibo is on the stand.	amiibo على الحامل.
+The amiibo stand as the game has it.	حامل amiibo كما تراه اللعبة.
+The frame rate cap is back to the default	عاد حد الإطارات إلى الافتراضي
+The game did not answer. Its screen may still be starting, or it is stopping.	لم تستجب اللعبة. ربما ما زالت شاشتها تبدأ، أو أنها تتوقف.
+The game's screen is not ready yet. Try again in a moment.	شاشة اللعبة ليست جاهزة بعد. حاول مجددًا بعد لحظة.
+The second screen cannot be changed now: there is no second display, or the game is not in front.	لا يمكن تغيير الشاشة الثانية الآن: لا توجد شاشة ثانية، أو أن اللعبة ليست في المقدمة.
+The second screen is hidden. Android's own screen is there until it is shown again.	الشاشة الثانية مخفية. تظهر شاشة Android نفسها حتى تُظهرها مجددًا.
+The second screen shows the game's page or companion.	تعرض الشاشة الثانية صفحة اللعبة أو الشاشة المرافقة.
+This game's Resolution sets the console mode.	«الدقة» في هذه اللعبة تحدد وضع الجهاز.
+This game's host has no amiibo stand.	ليس في مضيف هذه اللعبة حامل amiibo.
+Do not unplug	لا تفصل
+Fill	ملء
+Stretch	تمديد
+Remove takes the folder off the list. The files in it stay where they are.	«إزالة» تحذف المجلد من القائمة. تبقى الملفات التي فيه مكانها.
+Allow all files access to read it	اسمح بالوصول إلى جميع الملفات لقراءته
+Covers and banners from ES-DE, Cocoon and the like	أغلفة ولافتات من ES-DE وCocoon وأمثالها
+Each game ready to play gets a small file here that frontends such as Cocoon list and start.	تحصل كل لعبة جاهزة للعب على ملف صغير هنا تعرضه واجهات مثل Cocoon وتشغله.
+Each game ready to play has a small file here, named after the game. Frontends such as Cocoon list these files as games and start them in this app. The app keeps the files current and changes only the ones it wrote.	لكل لعبة جاهزة للعب ملف صغير هنا باسم اللعبة. تعرض واجهات مثل Cocoon هذه الملفات كألعاب وتشغلها في هذا التطبيق. يبقي التطبيق الملفات محدثة ولا يغير إلا ما كتبه بنفسه.
+Each game takes its cover and banner from the pictures your frontend scraped into this folder. The app copies them and changes nothing here.	تأخذ كل لعبة غلافها ولافتتها من الصور التي جمعتها واجهتك في هذا المجلد. ينسخها التطبيق ولا يغير شيئًا هنا.
+Each game's save is in a folder named after its title ID here, its device save and other users' saves beside it. A game with its own save folder keeps that one.	حفظ كل لعبة في مجلد هنا باسم معرّفها، وبجانبه حفظ الجهاز وحفظ المستخدمين الآخرين. اللعبة التي لها مجلد حفظ خاص تحتفظ به.
+Matched to their games by title ID	مطابقة مع ألعابها بمعرّف اللعبة
+New builds go to the default folder. A game page can pick another one.	التجهيزات الجديدة تذهب إلى المجلد الافتراضي. يمكن لصفحة لعبة اختيار مجلد آخر.
+No ES-DE or Cocoon pictures for the Switch in it	لا توجد فيه صور ES-DE أو Cocoon لـ Switch
+No saves in it yet	لا يوجد فيه حفظ بعد
+Not a saves folder	ليس مجلد حفظ
+Pick a build folder	اختر مجلد تجهيز
+Pick a folder with updates or DLC	اختر مجلدًا فيه تحديثات أو DLC
+Pick a folder with your games	اختر مجلدًا فيه ألعابك
+Pick a folder your frontend lists games from	اختر مجلدًا تعرض منه واجهتك الألعاب
+Pick the folder for your saves	اختر المجلد لبيانات حفظك
+Pick your frontend's downloaded_media folder	اختر مجلد downloaded_media لواجهتك
+Saves	الحفظ
+Saves folder out of reach	مجلد الحفظ غير متاح
+Saves of 1 game	حفظ لعبة واحدة
+The app shows every game inside on Home.	يعرض التطبيق كل لعبة بداخله في «الرئيسية».
+Turn off	إيقاف
+Turn off anyway	إيقاف على أي حال
+Turn off copies each game's save back into the app's storage, and asks about a game with two different saves. The saves in this folder stay.	«إيقاف» ينسخ حفظ كل لعبة إلى تخزين التطبيق من جديد، ويسألك عن اللعبة التي لها حفظان مختلفان. يبقى الحفظ في هذا المجلد.
+Turn off takes the files the app wrote out of this folder. Your games, builds and saves stay.	«إيقاف» يزيل الملفات التي كتبها التطبيق من هذا المجلد. تبقى ألعابك وتجهيزاتك وبيانات حفظك.
+Turn off the frontend folder?	إيقاف مجلد الواجهة؟
+Turn off the saves folder?	إيقاف مجلد الحفظ؟
+Turn off without copying?	إيقاف بدون نسخ؟
+Updates and DLC	التحديثات والمحتوى الإضافي
+Updates and DLC inside are matched to their games by title ID.	تُطابق التحديثات وDLC بداخله مع ألعابها بمعرّف اللعبة.
+Where every game's save goes, for a sync app such as Syncthing	حيث يذهب حفظ كل لعبة، لتطبيق مزامنة مثل Syncthing
+Where new builds go, one folder for each game	حيث تذهب التجهيزات الجديدة، مجلد لكل لعبة
+Just started	بدأت للتو
+Keep playing	مواصلة اللعب
+Unsaved progress is lost. The log stays for Share log.	يضيع التقدم غير المحفوظ. يبقى السجل متاحًا من «مشاركة السجل».
+Back up each time the game saves	نسخ احتياطي كلما حفظت اللعبة
+Battery target	هدف البطارية
+Battery target sets the frame rate cap, as Performance does, and keeps it for this game. With a time to play for, 3decker-NX moves the cap a step down or up every 30 seconds so the battery lasts, for this session.	«هدف البطارية» يضبط حد الإطارات، كما يفعل «الأداء»، ويحفظه لهذه اللعبة. عند تحديد مدة للعب، يرفع 3decker-NX الحد أو يخفضه خطوة كل 30 ثانية حتى تكفي البطارية، في هذه الجلسة.
+Charging	يُشحن
+Export	تصدير
+Export the session report	تصدير تقرير الجلسة
+For this game, at once and at its next starts. Off keeps the bottom screen black, which saves battery.	لهذه اللعبة، فورًا وفي تشغيلاتها التالية. «متوقف» يبقي الشاشة السفلية سوداء، ما يوفر البطارية.
+Learn shaders while playing	تعلم المظللات أثناء اللعب
+No app on this device takes it.	لا يوجد تطبيق على هذا الجهاز يقبله.
+No goal	بلا هدف
+Off. Keeps the newest 10 of its own backups. They come back with Restore saves on the game's page.	متوقف. يحتفظ بأحدث 10 من نسخه الاحتياطية. تعود بـ «استعادة الحفظ» في صفحة اللعبة.
+On. Nothing backed up yet: the game has not saved since.	مفعل. لم يُنسخ شيء بعد: لم تحفظ اللعبة منذ ذلك.
+Play for	العب لمدة
+Save guard	حارس الحفظ
+Session report	تقرير الجلسة
+Share the session report	مشاركة تقرير الجلسة
+Smoother next start	تشغيل تالٍ أسلس
+Stats	الإحصاءات
+The report could not be written. Try again in a moment.	تعذرت كتابة التقرير. حاول مجددًا بعد لحظة.
+In the room	في الغرفة
+In your room	في غرفتك
+Joined 1 hour ago	انضم قبل ساعة
+Joined just now	انضم للتو
+Keep this screen on, or everyone leaves the room.	أبقِ هذه الشاشة مضاءة، وإلا سيغادر الجميع الغرفة.
+Local play ended.	انتهى اللعب المحلي.
+Lost the connection to the room. Is the host's screen on and on the same Wi-Fi?	انقطع الاتصال بالغرفة. هل شاشة المضيف مضاءة وعلى شبكة Wi-Fi نفسها؟
+No name	بلا اسم
+Open the game's local play to see players here.	افتح اللعب المحلي في اللعبة لترى اللاعبين هنا.
+Removed by the host.	أزالك المضيف.
+Removing someone takes them out of the game's session, as if their connection dropped. They can join again.	إزالة شخص تخرجه من جلسة اللعبة كأن اتصاله انقطع. يمكنه الانضمام مجددًا.
+The connection to the room ended.	انتهى الاتصال بالغرفة.
+The host closed the room.	أغلق المضيف الغرفة.
+The player	اللاعب
+The room closed.	أُغلقت الغرفة.
+To leave, use the game's own menu. If the host's game stops, the room closes for everyone.	للمغادرة، استخدم قائمة اللعبة نفسها. إذا توقفت لعبة المضيف، تُغلق الغرفة للجميع.
+You closed the room.	أغلقت الغرفة.
+You left the room.	غادرت الغرفة.
+Host	المضيف
+Joined 4 min ago	انضم قبل 4 دقائق
+Playing with you	يلعب معك
+Room code	رمز الغرفة
+Balanced	متوازن
+Max	أقصى
+This game changes its frame rate only at its next start, so there is nothing to move now.	لا تغير هذه اللعبة معدل إطاراتها إلا عند تشغيلها التالي، فلا شيء لتغييره الآن.
+This game runs only at its own frame rate, so there is nothing to move.	تعمل هذه اللعبة بمعدل إطاراتها فقط، فلا شيء لتغييره.
+Cheats	أكواد الغش
+Menu settings	إعدادات القوائم
+Performance	الأداء
+Frame rate: %.1f fps on average, 1%% low %.0f fps%n	معدل الإطارات: %.1f إطارًا في الثانية وسطيًا، أدنى 1%% منها %.0f%n
+Power: %.1f W on average, %.1f Wh used%n	الطاقة: %.1f W وسطيًا، استُهلك %.1f Wh%n
+The folder is not there. Pick it again, or another one.	المجلد غير موجود. اختره مجددًا، أو اختر غيره.
+Waiting for All files access. Allow it, and the games are added.	في انتظار إذن الوصول إلى جميع الملفات. اسمح به، وستُضاف الألعاب.
+The launcher did not accept the shortcut.	لم يقبل المشغّل الاختصار.
+This launcher cannot pin shortcuts.	لا يستطيع هذا المشغّل تثبيت الاختصارات.
+Less than a minute	أقل من دقيقة
+Choose Host a room or Join a room.	اختر «استضافة غرفة» أو «الانضمام إلى غرفة».
+Connect to a Wi-Fi network or turn on a phone's hotspot first. Others join you there.	اتصل بشبكة Wi-Fi أو شغل نقطة اتصال هاتف أولًا. ينضم إليك الآخرون هناك.
+Pick a game first.	اختر لعبة أولًا.
+The game was not started. 3decker-NX could not write to its own storage. Try again.	لم تُشغل اللعبة. تعذر على 3decker-NX الكتابة في تخزينه. حاول مجددًا.
+After the game starts, open its local play.	بعد تشغيل اللعبة، افتح لعبها المحلي.
+Android settings, Network, Hotspot. Mobile data can stay off.	إعدادات Android، الشبكة، نقطة الاتصال. يمكن إبقاء بيانات الهاتف متوقفة.
+Anyone hosts a room	أي شخص يستضيف غرفة
+Both devices need to be on the same Wi-Fi. Some Wi-Fi networks keep devices apart, often guest ones. A phone's hotspot works.	يجب أن يكون الجهازان على شبكة Wi-Fi نفسها. بعض الشبكات تفصل الأجهزة، وغالبًا شبكات الضيوف. نقطة اتصال الهاتف تعمل.
+Build first	جهز أولًا
+Checking this game's mods for local play	جارٍ فحص تعديلات هذه اللعبة للعب المحلي
+Code	الرمز
+Couldn't reach the room	تعذر الوصول إلى الغرفة
+Create or join a room in the game's local play.	أنشئ غرفة أو انضم إليها من اللعب المحلي في اللعبة.
+Every device needs the game ready and its own save. Playing over the internet comes later.	كل جهاز يحتاج إلى اللعبة جاهزة وحفظه الخاص. اللعب عبر الإنترنت يأتي لاحقًا.
+Every device plays its own copy with its own save.	كل جهاز يشغل نسخته بحفظه الخاص.
+Everyone else connects to it	الجميع يتصلون به
+Everyone in a room needs the game. Add it to your games and build it, then join.	يحتاج كل من في الغرفة إلى اللعبة. أضفها إلى ألعابك وجهزها، ثم انضم.
+Everyone needs the same Wi-Fi. If a room does not show up, a phone's hotspot works.	يحتاج الجميع إلى شبكة Wi-Fi نفسها. إذا لم تظهر غرفة، فنقطة اتصال الهاتف تعمل.
+For a room the list does not show	لغرفة لا تظهر في القائمة
+Full	ممتلئة
+Game version	إصدار اللعبة
+Host a room	استضافة غرفة
+In the game, open its local play	في اللعبة، افتح اللعب المحلي
+In the game, open its local play. Everyone else joins from 3decker-NX on their device.	في اللعبة، افتح اللعب المحلي. ينضم الآخرون من 3decker-NX على أجهزتهم.
+Join	انضمام
+Join a room	الانضمام إلى غرفة
+Join with code or address	الانضمام برمز أو عنوان
+Keep the screens on while others play. The room ends for everyone when this game stops.	أبقِ الشاشات مضاءة بينما يلعب الآخرون. تنتهي الغرفة للجميع عند توقف هذه اللعبة.
+Like any Wi-Fi, with its name and password.	مثل أي Wi-Fi، باسمها وكلمة مرورها.
+Link Play stays off for a game started from here.	يبقى Link Play متوقفًا للعبة شُغلت من هنا.
+Looking for more rooms	جارٍ البحث عن غرف أخرى
+No rooms on this Wi-Fi yet	لا توجد غرف على شبكة Wi-Fi هذه بعد
+None on	لا شيء مفعل
+Not open	غير مفتوحة
+On the train or at a friend's place: one phone makes a hotspot, the others connect to it. No internet is used.	في القطار أو عند صديق: يصنع هاتف نقطة اتصال، ويتصل بها الآخرون. لا يُستخدم الإنترنت.
+One player turns on the hotspot	يشغل أحد اللاعبين نقطة الاتصال
+Or just press Play, then create or join a room in the game.	أو اضغط «العب» فقط، ثم أنشئ غرفة أو انضم إليها في اللعبة.
+Other game	لعبة أخرى
+Other games	ألعاب أخرى
+Other mods	تعديلات أخرى
+Other version	إصدار آخر
+Others need the same game version and the same mods.	يحتاج الآخرون إلى إصدار اللعبة نفسه والتعديلات نفسها.
+Others on your Wi-Fi join you	ينضم إليك آخرون على شبكة Wi-Fi
+Others pick your room under Join a room, or type this code.	يختار الآخرون غرفتك من «الانضمام إلى غرفة»، أو يكتبون هذا الرمز.
+Others pick your room under Join a room, or type this code. Same Wi-Fi only.	يختار الآخرون غرفتك من «الانضمام إلى غرفة»، أو يكتبون هذا الرمز. شبكة Wi-Fi نفسها فقط.
+Play together	العبوا معًا
+Play together on this Wi-Fi	العبوا معًا على شبكة Wi-Fi هذه
+Play without Wi-Fi	اللعب بدون Wi-Fi
+Ready for local play	جاهزة للعب المحلي
+Ready to host	جاهزة للاستضافة
+Room code or address	رمز الغرفة أو العنوان
+Room not open yet	لم تُفتح الغرفة بعد
+Room reached	تم الوصول إلى الغرفة
+Rooms nearby	غرف قريبة
+Rooms on this Wi-Fi	الغرف على شبكة Wi-Fi هذه
+Same game	اللعبة نفسها
+Same mods	التعديلات نفسها
+Same version	الإصدار نفسه
+Start game	بدء اللعبة
+Start game and join	بدء اللعبة والانضمام
+Start the game here.	ابدأ اللعبة هنا.
+The game checks the version and the mods when you join.	تتحقق اللعبة من الإصدار والتعديلات عند انضمامك.
+The host needs to update 3decker-NX first.	يحتاج المضيف إلى تحديث 3decker-NX أولًا.
+The host sees the code in the game's quick menu under Players, and under Host a room.	يرى المضيف الرمز في القائمة السريعة للعبة تحت «اللاعبون»، وتحت «استضافة غرفة».
+The hotspot phone or any other. If the room doesn't show up, type its code.	هاتف نقطة الاتصال أو أي هاتف آخر. إذا لم تظهر الغرفة، فاكتب رمزها.
+The hotspot uses more battery. If the host's phone is also the hotspot, plug it in for long sessions.	نقطة الاتصال تستهلك بطارية أكثر. إذا كان هاتف المضيف هو نقطة الاتصال أيضًا، فوصله بالشاحن في الجلسات الطويلة.
+The room is full (8 players).	الغرفة ممتلئة (8 لاعبين).
+Up to 8	حتى 8
+Update 3decker-NX on this device, then join.	حدّث 3decker-NX على هذا الجهاز، ثم انضم.
+Your name	اسمك
+Your room code. Others type it under Join a room.	رمز غرفتك. يكتبه الآخرون تحت «الانضمام إلى غرفة».
+Not tested yet	لم يُختبر بعد
+Tested	مُختبرة
+The game was not started	لم تُشغل اللعبة
+Room codes have 5 to 12 characters.	رموز الغرف من 5 إلى 12 حرفًا.
+That address is not complete. It looks like 192.168.x.y.	هذا العنوان غير مكتمل. شكله مثل 192.168.x.y.
+That address is on the internet, not on this Wi-Fi.	هذا العنوان على الإنترنت، لا على شبكة Wi-Fi هذه.
+That code has a letter codes don't use. Check it with the host.	في هذا الرمز حرف لا تستخدمه الرموز. تأكد منه مع المضيف.
+That isn't a room code. Check it with the host.	هذا ليس رمز غرفة. تأكد منه مع المضيف.
+That's an online room code. Online play comes later.	هذا رمز غرفة عبر الإنترنت. اللعب عبر الإنترنت يأتي لاحقًا.
+Type the room code or the address the host sees.	اكتب رمز الغرفة أو العنوان الذي يراه المضيف.
+Different mods	تعديلات مختلفة
+Host needs to update 3decker-NX	المضيف يحتاج إلى تحديث 3decker-NX
+Needs a newer 3decker-NX	تحتاج إلى 3decker-NX أحدث
+Not in your games	ليست في ألعابك
+Black	أسود
+Blue	أزرق
+Brown	بني
+Duplicate	تكرار
+From another Switch 1 emulator	من محاكي Switch 1 آخر
+Games that ask for a Mii show yours first, then the six default Miis. A game started after a change sees it.	الألعاب التي تطلب شخصية Mii تعرض شخصياتك أولًا، ثم الست الافتراضية. اللعبة التي تبدأ بعد تغيير تراه.
+Green	أخضر
+Light blue	أزرق فاتح
+Light green	أخضر فاتح
+No Miis found	لم يُعثر على شخصيات Mii
+No Miis yet. Make one with New Mii, or bring yours from another emulator with Import Miis; games that ask for a Mii show them first.	لا توجد شخصيات Mii بعد. اصنع واحدة بـ «Mii جديد»، أو أحضر شخصياتك من محاكٍ آخر بـ «استيراد Mii»؛ الألعاب التي تطلب Mii تعرضها أولًا.
+No file picker on this device.	لا يوجد منتقي ملفات على هذا الجهاز.
+Nothing new	لا شيء جديد
+Orange	برتقالي
+Pink	وردي
+Purple	بنفسجي
+Red	أحمر
+The Miis were not saved: the app could not write their files. Try again.	لم تُحفظ شخصيات Mii: تعذر على التطبيق كتابة ملفاتها. حاول مجددًا.
+This Mii is	شخصية Mii هذه هي
+White	أبيض
+Yellow	أصفر
+Your firmware's Mii parts are missing, so the Miis show as letters. Add your firmware under Console in Settings to see their faces.	أجزاء Mii من برنامجك الثابت مفقودة، لذا تظهر شخصيات Mii كحروف. أضف برنامجك الثابت من «الجهاز» في الإعدادات لترى وجوهها.
+Across	أفقيًا
+Beard	اللحية
+Beard and mustache	اللحية والشارب
+Bigger	أكبر
+Body	الجسم
+Brows	الحاجبان
+Closer	أقرب
+Colour	اللون
+Down	لأسفل
+Drag on the pad to move the part. The steps are on the top screen.	اسحب على اللوحة لتحريك الجزء. الخطوات على الشاشة العلوية.
+Drag sideways to move it	اسحب جانبيًا لتحريكه
+Drag the Mii to turn it.	اسحب Mii لتدويره.
+Drag up and down to move it	اسحب لأعلى ولأسفل لتحريكه
+Drag up and down to move it, sideways to space it	اسحب لأعلى ولأسفل لتحريكه، وجانبيًا لضبط التباعد
+Eyes	العينان
+Face	الوجه
+Favourite colour	اللون المفضل
+Female	أنثى
+Flatter	أكثر تسطحًا
+Glasses	النظارة
+Hair	الشعر
+Height	الطول
+Keep editing	مواصلة التعديل
+Leave	مغادرة
+Leave without saving?	المغادرة بدون حفظ؟
+Left	يسار
+Less	أقل
+Male	ذكر
+Mole	الشامة
+More colours	ألوان أكثر
+Mouth	الفم
+Mustache	الشارب
+Nose	الأنف
+Random	عشوائي
+Right	يمين
+Rounder	أكثر استدارة
+Save as a copy	حفظ كنسخة
+Save as a copy or delete	حفظ كنسخة أو حذف
+Shape	الشكل
+Size	الحجم
+Size and place	الحجم والمكان
+Smaller	أصغر
+Spacing	التباعد
+Style	النمط
+Taller	أطول
+The Mii was not deleted: the app could not write its files. Try again.	لم تُحذف شخصية Mii: تعذر على التطبيق كتابة ملفاتها. حاول مجددًا.
+The Mii was not saved: the app could not write its files. Try again.	لم تُحفظ شخصية Mii: تعذر على التطبيق كتابة ملفاتها. حاول مجددًا.
+The changes to this Mii are not kept.	لا تُحفظ تغييرات شخصية Mii هذه.
+The copy was not saved: the app could not write its files. Try again.	لم تُحفظ النسخة: تعذر على التطبيق كتابة ملفاتها. حاول مجددًا.
+Turn	تدوير
+Undo	تراجع
+Wider	أعرض
+Wrinkles	التجاعيد
+Your firmware's Mii parts are missing, so there is no picture. Add your firmware under Console in Settings to see your Mii here.	أجزاء Mii من برنامجك الثابت مفقودة، لذا لا توجد صورة. أضف برنامجك الثابت من «الجهاز» في الإعدادات لترى Mii هنا.
+Beard colour	لون اللحية
+Eye colour	لون العين
+Eye height	ارتفاع العين
+Eye position	موضع العين
+Eye rotation	دوران العين
+Eye size	حجم العين
+Eye spacing	تباعد العينين
+Eyebrow colour	لون الحاجب
+Eyebrow height	ارتفاع الحاجب
+Eyebrow position	موضع الحاجب
+Eyebrow rotation	دوران الحاجب
+Eyebrow size	حجم الحاجب
+Eyebrow spacing	تباعد الحاجبين
+Eyebrows	الحواجب
+Face shape	شكل الوجه
+Facial hair	شعر الوجه
+Gender	الجنس
+Glasses colour	لون النظارة
+Glasses position	موضع النظارة
+Glasses size	حجم النظارة
+Hair colour	لون الشعر
+Hair parting flipped	فرق الشعر معكوس
+Hair style	تسريحة الشعر
+Mole across	الشامة أفقيًا
+Mole down	الشامة رأسيًا
+Mole size	حجم الشامة
+Mouth colour	لون الفم
+Mouth height	ارتفاع الفم
+Mouth position	موضع الفم
+Mouth size	حجم الفم
+Mustache position	موضع الشارب
+Mustache size	حجم الشارب
+Nose position	موضع الأنف
+Nose size	حجم الأنف
+Skin colour	لون البشرة
+Changes	التغييرات
+Data	البيانات
+Not supported	غير مدعوم
+Value	القيمة
+Writes	يكتب
+Add cheats	إضافة أكواد غش
+Add cheats or mods	إضافة أكواد غش أو تعديلات
+Added already	مضاف بالفعل
+Build the game first	جهز اللعبة أولًا
+Cheats are made for one build of the game, and this game's build is not known yet. Prepare the game, then add them.	تُصنع أكواد الغش لتجهيز واحد من اللعبة، وتجهيز هذه اللعبة غير معروف بعد. جهز اللعبة، ثم أضفها.
+Cheats only work on the exact build they were made for.	أكواد الغش تعمل فقط على التجهيز نفسه الذي صُنعت له.
+Cheats or a mod for this game: from this device, or downloaded from the community databases and GameBanana.	أكواد غش أو تعديل لهذه اللعبة: من هذا الجهاز، أو منزّلة من قواعد بيانات المجتمع وGameBanana.
+Keep them anyway	الاحتفاظ بها على أي حال
+Kept for another version.	محفوظة لإصدار آخر.
+Kept with them: they work when the game is that version.	تُحفظ معها: تعمل عندما تكون اللعبة بذلك الإصدار.
+Mods go in the same way: a zip with romfs or exefs folders.	تُضاف التعديلات بالطريقة نفسها: ملف zip فيه مجلدا romfs أو exefs.
+No cheats in it	لا توجد فيه أكواد غش
+No mods in this zip	لا توجد تعديلات في ملف zip هذا
+Not added	لم تتم الإضافة
+Not saved. Open the game's Mods & Cheats again and save once more.	لم يُحفظ. افتح «التعديلات وأكواد الغش» للعبة مجددًا واحفظ مرة أخرى.
+Open the game's Mods & Cheats again to add them.	افتح «التعديلات وأكواد الغش» للعبة مجددًا لإضافتها.
+Open the game's Mods & Cheats again to install the mod.	افتح «التعديلات وأكواد الغش» للعبة مجددًا لتثبيت التعديل.
+Restore Code is left out	تُرك «Restore Code»
+The cheats could not be kept in the app's storage	تعذر الاحتفاظ بأكواد الغش في تخزين التطبيق
+These cheats are for another game	أكواد الغش هذه للعبة أخرى
+These cheats are for another version	أكواد الغش هذه لإصدار آخر
+These cheats do not name their version	أكواد الغش هذه لا تذكر إصدارها
+They use a part of the cheat format 3decker-NX does not run. They are listed and stay off.	تستخدم جزءًا من صيغة الغش لا يشغله 3decker-NX. تظهر في القائمة وتبقى متوقفة.
+Cheat	كود غش
+Comes with the app	يأتي مع التطبيق
+It uses a part of the cheat format 3decker-NX does not run	يستخدم جزءًا من صيغة الغش لا يشغله 3decker-NX
+It writes a part of the game's memory this host does not give it.	يكتب في جزء من ذاكرة اللعبة لا يعطيه هذا المضيف.
+Next start	التشغيل التالي
+Running	يعمل
+The game stopped this cheat. The others go on.	أوقفت اللعبة هذا الكود. وتستمر البقية.
+This build of the game does not list the places 3decker-NX rewrote. Build the game again to use code cheats.	لا يسرد تجهيز اللعبة هذا الأماكن التي أعاد 3decker-NX كتابتها. جهز اللعبة مجددًا لاستخدام أكواد البرمجة.
+Add	إضافة
+Add cheats or mods from this device	إضافة أكواد غش أو تعديلات من هذا الجهاز
+Added earlier	أضيف سابقًا
+All cheats are off.	كل أكواد الغش متوقفة.
+Build the game first: cheats are made for one build of it	جهز اللعبة أولًا: أكواد الغش تُصنع لتجهيز واحد منها
+Cheats and mods from this device	أكواد غش وتعديلات من هذا الجهاز
+Cheats are made for one build of the game, and this game's build is not known yet. Prepare the game, then add its cheats.	تُصنع أكواد الغش لتجهيز واحد من اللعبة، وتجهيز هذه اللعبة غير معروف بعد. جهز اللعبة، ثم أضف أكوادها.
+For another version	لإصدار آخر
+From a mod	من تعديل
+From your file	من ملفك
+From your folder	من مجلدك
+From your zip	من ملف zip الخاص بك
+Get mods	جلب تعديلات
+Getting ready for game updates.	التحضير لتحديثات اللعبة.
+Its files as you added them, in Atmosphère's folders	ملفاته كما أضفتها، في مجلدات Atmosphère
+Its own version only	لإصداره فقط
+Moved	تم نقله
+Not possible here	غير ممكن هنا
+Off: its cheats are not in the game. Tap to turn it on.	متوقف: أكواده ليست في اللعبة. المس لتفعيله.
+Ready for game updates: 3decker-NX keeps the code around each cheat's place. After an update, each cheat runs at its new place only where the code there is the code it was made for.	جاهز لتحديثات اللعبة: يحتفظ 3decker-NX بالبرمجة حول مكان كل كود. بعد تحديث، يعمل كل كود في مكانه الجديد فقط حيث تكون البرمجة هناك هي التي صُنع لها.
+Restore Code is left out: 3decker-NX puts the original code back by itself.	تُرك «Restore Code»: يعيد 3decker-NX البرمجة الأصلية بنفسه.
+Show in the game	إظهار في اللعبة
+The Cheats and Mods tabs of the quick menu, for this game. Off hides them; the cheats you turned on still run.	تبويبا «أكواد الغش» و«التعديلات» في القائمة السريعة لهذه اللعبة. «متوقف» يخفيهما؛ وتبقى أكواد الغش المفعلة تعمل.
+They start to work when the game is that version.	تبدأ بالعمل عندما تكون اللعبة بذلك الإصدار.
+Use here too	استخدمه هنا أيضًا
+Works at once	يعمل فورًا
+It cannot run in this version of the game.	لا يمكنه العمل في هذا الإصدار من اللعبة.
+It changes a part of the game other than its main code, which 3decker-NX cannot do yet.	يغير جزءًا من اللعبة غير برمجتها الرئيسية، وهذا لا يستطيعه 3decker-NX بعد.
+It changes a part of the game this version does not have.	يغير جزءًا من اللعبة ليس في هذا الإصدار.
+It does nothing: it has no change to make.	لا يفعل شيئًا: ليس فيه تغيير.
+It is made only for the version its file is for: its place cannot be found again in another one.	صُنع فقط للإصدار الذي أُعد ملفه له: لا يمكن العثور على مكانه في إصدار آخر.
+It writes a fixed address, which the Switch does not have.	يكتب في عنوان ثابت، غير موجود في Switch.
+It writes a part of the game's memory 3decker-NX cannot reach yet.	يكتب في جزء من ذاكرة اللعبة لا يصل إليه 3decker-NX بعد.
+It writes a part of the game's memory 3decker-NX does not know.	يكتب في جزء من ذاكرة اللعبة لا يعرفه 3decker-NX.
+Its code is longer than 3decker-NX can run yet.	برمجته أطول مما يستطيع 3decker-NX تشغيله بعد.
+Its place lies outside the game.	مكانه خارج اللعبة.
+Its place was found more than once in this version of the game, so it is not clear which one it is.	وُجد مكانه أكثر من مرة في هذا الإصدار من اللعبة، فلا يتضح أيها هو.
+Its place was not found in this version of the game.	لم يُعثر على مكانه في هذا الإصدار من اللعبة.
+Other code is at its place in this version of the game, not the code it was made for.	في مكانه بهذا الإصدار برمجة أخرى، غير التي صُنع لها.
+You keep it to the version it was made for	أنت تبقيه على الإصدار الذي صُنع له
+Adding a mod	جارٍ إضافة تعديل
+Adding mods	جارٍ إضافة تعديلات
+It shows in the game's Mods & Cheats when it is done.	يظهر في «التعديلات وأكواد الغش» للعبة عند الانتهاء.
+Checking free space…	جارٍ فحص المساحة الحرة…
+Copying the zip…	جارٍ نسخ ملف zip…
+Install mod	تثبيت تعديل
+No mod is downloaded or checked against a catalog, only files already on this device are added.	لا يُنزل أي تعديل ولا يُقارن بقائمة، تُضاف فقط الملفات الموجودة على هذا الجهاز.
+Pick the mod's folder	اختر مجلد التعديل
+Pick the mod's zip file	اختر ملف zip للتعديل
+This zip may need more space to extract than is free on this device. Free up space, or import a smaller mod.	قد يحتاج استخراج ملف zip هذا إلى مساحة أكبر من المتاحة على هذا الجهاز. أفرغ مساحة، أو استورد تعديلًا أصغر.
+Zip file	ملف zip
+The mod's folders were all empty once copied; nothing was imported.	كانت كل مجلدات التعديل فارغة بعد نسخها؛ لم يُستورد شيء.
+Getting ready.	جارٍ التحضير.
+Once for each mod: its new models draw only with them. This takes a minute or two for a large mod.	مرة لكل تعديل: لا تُرسم مجسماته الجديدة إلا بها. يستغرق هذا دقيقة أو دقيقتين للتعديل الكبير.
+Add mod	إضافة تعديل
+Another game	لعبة أخرى
+It is added to the game's Mods & Cheats and is on from the game's next start.	يُضاف إلى «التعديلات وأكواد الغش» للعبة ويُفعل من تشغيلها التالي.
+Mod added	تمت إضافة التعديل
+No game is built yet. A mod goes into a game's build: build the game once, then add the mod again.	لا توجد لعبة مجهزة بعد. يدخل التعديل في تجهيز اللعبة: جهز اللعبة مرة، ثم أضف التعديل مجددًا.
+Nothing added	لم يُضف شيء
+Reading the zip…	جارٍ قراءة ملف zip…
+The mod is still being added. It shows in the game's Mods & Cheats when it is done.	ما زال التعديل يُضاف. يظهر في «التعديلات وأكواد الغش» للعبة عند الانتهاء.
+There is not enough free space to read this zip. Free up space, then share it again.	المساحة الحرة لا تكفي لقراءة ملف zip هذا. أفرغ مساحة، ثم شاركه مجددًا.
+This file is not a zip, so nothing was added. Share a mod's zip with 3decker-NX.	هذا الملف ليس zip، لذا لم يُضف شيء. شارك ملف zip لتعديل مع 3decker-NX.
+This share holds no file. Share a mod's zip with 3decker-NX.	لا تحتوي هذه المشاركة على ملف. شارك ملف zip لتعديل مع 3decker-NX.
+This zip	ملف zip هذا
+This zip cannot be read. It may be damaged or still downloading. Nothing was added.	تعذرت قراءة ملف zip هذا. ربما هو تالف أو ما زال يُنزل. لم يُضف شيء.
+Left and right change the number, A types one.	يمين ويسار يغيران الرقم، وA يكتب واحدًا.
+No cheats for this game: add them on the game's page, Mods & Cheats.	لا توجد أكواد غش لهذه اللعبة: أضفها من صفحة اللعبة، «التعديلات وأكواد الغش».
+Not read	لم يُقرأ
+Restart	إعادة التشغيل
+Restart the game to apply	أعد تشغيل اللعبة للتطبيق
+Restart the game?	إعادة تشغيل اللعبة؟
+Save in the game first	احفظ في اللعبة أولًا
+Set	تعيين
+The game stops and starts again with the mods as they are now. Progress since the last save is lost.	تتوقف اللعبة وتبدأ من جديد بالتعديلات كما هي الآن. يضيع التقدم منذ آخر حفظ.
+Build the game first. The conversion needs the game's own files.	جهز اللعبة أولًا. يحتاج التحويل إلى ملفات اللعبة نفسها.
+This mod is converted already.	هذا التعديل محوَّل بالفعل.
+This mod was added before its conversion could be updated. Add it once more.	أضيف هذا التعديل قبل أن يصبح تحديث تحويله ممكنًا. أضفه مرة أخرى.
+This version is for another release of the mod.	هذا الإصدار لنسخة أخرى من التعديل.
