@@ -42,6 +42,13 @@ int main(void) {
     CHECK(!vkpg_low_mem(1024, VKPG_MIN_AVAIL_MB) && !vkpg_low_mem(6000, VKPG_MIN_AVAIL_MB), "enough memory goes on (the reports start at 6-8 GB)");
     CHECK(!vkpg_low_mem(100, 0), "floor 0 = off");
     CHECK(!vkpg_low_mem(0, VKPG_MIN_AVAIL_MB), "not known = goes on");
+    // 3DECKER-NX: very large shaders, by driver (driverInfo as Turnip builds report it) and by module size (Super Mario Odyssey's library)
+    CHECK(vkpg_big_driver(1, "Mesa 27.0.0-devel (git-2648b2059f)", 1) && vkpg_big_driver(1, "Mesa 27.0.0-devel (git-c5ef4bdfab) [tu-oq-wfi]", 1), "a Turnip without the fix");
+    CHECK(!vkpg_big_driver(1, "Mesa 27.0.0-devel [tu-oq-wfi] [ir3-mem]", 1) && !vkpg_big_driver(1, "Mesa 27.0.0-devel [ir3-mem]", 1), "ours compiles them all");
+    CHECK(vkpg_big_driver(1, "", 1) && vkpg_big_driver(1, NULL, 1), "a Turnip that says nothing");
+    CHECK(!vkpg_big_driver(0, "", 1) && !vkpg_big_driver(1, "", 0), "another driver, or the switch off");
+    CHECK(vkpg_big(1, 3299348) && vkpg_big(1, 3299732) && !vkpg_big(1, 242628) && !vkpg_big(1, 193700), "Odyssey's 007d7e411ef14ebd, and none of its next largest pixel and compute shaders");
+    CHECK(vkpg_big(1, VKPG_BIG_BYTES) && !vkpg_big(1, VKPG_BIG_BYTES - 1) && !vkpg_big(1, 0) && !vkpg_big(0, 3299348), "the threshold, a shader not in the library, a driver that needs no guard");
     // 3DECKER-NX: the parts cache's budget. A player's log of Metroid Prime 4 (129,972 programs): the bytes and the programs done at saves 30 s apart
     static const struct { uint64_t b; uint32_t n; } mp4[] = {{39924501, 1350}, {77457517, 2688}, {214653501, 7864}, {310011181, 11710}, {400627085, 15627}, {429898165, 16904}, {714027365, 30280}};
     int end = -1;

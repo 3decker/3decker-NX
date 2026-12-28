@@ -148,6 +148,7 @@ typedef struct {
     // The driver (VkPhysicalDeviceDriverProperties.driverID: VK_DRIVER_ID_QUALCOMM_PROPRIETARY, VK_DRIVER_ID_MESA_TURNIP, ...). A per-driver default keys on this and on
     // feature queries, never on the driver's name; each such default keeps its DM_VK_* switch (android/README.md "Custom GPU drivers")
     int driver_id;
+    int big_skip;                                   // 3DECKER-NX: Turnip without the compiler memory fix: very large shaders are not compiled ahead (vka_psoguard.h vkpg_big_driver)
     int qcom_old;                                   // Qualcomm's own driver before 512.800 (512.676 on the Adreno 740): per-driver defaults key on it (vka_dev.c DM_VK_VIN_DYN, vka_pso.c DM_VK_PREWARM)
     VkDeviceSize ub_align, sb_align, ub_range, sb_range;
     VkDeviceSize placed_align, max_alloc;
@@ -637,6 +638,7 @@ typedef struct vka_shader {
 #define VKA_INST_KEY_XOR 0x494e5354494e5354ull
 static inline int vka_shader_is_variant(const vka_shader *s) { return s && s->e && s->key != s->e->key; }
 vka_shader *vka_inst_variant(vka_shader *s, uint32_t binding);   // the instanced variant of s for that binding (vka_draw.c), for the prewarm threads; NULL with DM_VK_INSTANCE off
+uint32_t vka_shader_spirv_max(uint64_t key);   // 3DECKER-NX: the bytes of the largest SPIR-V module of a library shader, read from the library's table (nothing is made); 0 = not in it
 int vka_shader_variant_key(uint64_t key);   // 1 when a key is no library key but an instanced variant's (an older prewarm list's record), without a red line
 typedef struct { vka_shader *sh[VKA_NSTAGE]; unsigned bad; } vka_progsh;   // by NVN stage; bad: stages whose shader is refused (bit = NVN stage) or VKA_BAD_MISSING (their draws are skipped)
 #define VKA_BAD_MISSING (1u << VKA_NSTAGE)   // vka_progsh.bad: a stage's shader is not in the library (its NVN stage unknown)

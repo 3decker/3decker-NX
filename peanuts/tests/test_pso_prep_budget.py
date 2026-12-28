@@ -120,7 +120,7 @@ static int prog_parts(const void *r) {
     return 1;
 }
 // (the guard's files are t_android_psoguard.c's)
-#define PG_STUBS static int g_pg_fd = -1; static uint64_t g_pg_skip[1]; static size_t g_pg_nskip; static _Atomic uint32_t g_pg_skipped; static _Atomic int g_pg_lowmem; static uint64_t g_pg_floor = 1024; \
+#define PG_STUBS static int g_pg_fd = -1; static uint64_t g_pg_skip[1]; static size_t g_pg_nskip; static _Atomic uint32_t g_pg_skipped, g_pg_big; static _Atomic int g_pg_lowmem; static uint64_t g_pg_floor = 1024; \
     static void pg_slot(int me, uint64_t h) { (void)me; (void)h; (void)g_pg_fd; } static void pg_open(void) {} static void pp_hold(int me) { (void)me; }
 STEP
 int main(int argc, char **argv) {   // programs, bytes each, library, die at save, maps, learned programs added first, the depth mode found wrong

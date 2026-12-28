@@ -1,0 +1,8 @@
+games	0100000000010000
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Preparar los shaders ya no debería cerrar el juego con drivers Turnip: uno de ellos es gigante y podía pedir varios GB de memoria. Ahora ese se deja para cuando el juego lo use de verdad; si llega a usarlo, todavía podría faltar memoria en ese momento. Aún no lo hemos probado en un teléfono: cuéntanos cómo te va.
+pt	Preparar os shaders não deve mais fechar o jogo com drivers Turnip: um deles é gigante e podia pedir vários GB de memória. Agora esse fica para quando o jogo o usar de verdade; se chegar a usá-lo, ainda pode faltar memória nesse momento. Ainda não testamos em um celular: conte para nós como foi.
+en	Preparing the shaders should no longer close the game with Turnip drivers: one of them is huge and could ask for several GB of memory. That one is now left for when the game really uses it; if it does, memory could still run out at that moment. We have not tried it on a phone yet: tell us how it goes.
+source	vka_psoguard.h vkpg_big; README.md Files and shaders; not run on a phone

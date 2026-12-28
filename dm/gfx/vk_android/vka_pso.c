@@ -182,6 +182,17 @@ static _Atomic uint64_t g_save_ns_total, g_hy_draws, g_pw_wait_ns;
 // PEANUTS: startup pipeline prewarm and its progress counters.
 static void pw_load(void); static void pw_start(int wait); static int pw_save(void);
 static void cw_start(void);   // PEANUTS: the compute warm-up (cw_main)
+// 3DECKER-NX: a shader too large to compile ahead on this driver (vka_psoguard.h vkpg_big): left to the draws. pso_big_left: for the background lists, said once
+static int pso_big(const uint64_t *key, int n) {
+    if (!V.big_skip) return 0;
+    for (int i = 0; i < n; i++) if (key[i] && vkpg_big(1, vka_shader_spirv_max(key[i]))) return 1;
+    return 0;
+}
+static int pso_big_left(const uint64_t *key, int n) {
+    if (!pso_big(key, n)) return 0;
+    static _Atomic int once; if (!atomic_exchange(&once, 1)) VLOG("a very large shader is not compiled ahead in the background (this Turnip may need gigabytes for it; DM_VK_PSO_BIG_SKIP): compiled if the game draws with it");
+    return 1;
+}
 static void pcl_open(void); static void pcl_save(int force); static void pcl_fold(void); static void pp_prepare(void); static _Atomic int g_pcl_due;   // PEANUTS: the shader parts' cache and the preparing step (below)
 static int g_pw_startup;
 static _Atomic int g_pw_start_total = -1;   // -1 before the startup phase is decided
@@ -1775,6 +1786,7 @@ static void sw_tf_make(uint32_t t) {
     vka_shader *sh[VKA_NSTAGE]; memset(sh, 0, sizeof sh);
     int bad = e->k.vin_static != (uint32_t)!V.vin_dyn;
     for (int s = 0; s < 5 && !bad; s++) if (e->r.key[s] && !(sh[s] = vka_shader_by_key(e->r.key[s]))) bad = 1;
+    if (!bad && pso_big_left(e->r.key, 5)) bad = 1;   // 3DECKER-NX
     if (!bad && !(sh[0] = vka_tf_learned(sh[0], &e->L))) bad = 1;
     vka_layout lay;
     if (!bad && !vka_layout_of(sh, 0, &lay)) bad = 1;
@@ -1856,6 +1868,7 @@ static void *pw_main(void *a) {
         int skip = 0;   // an instanced run's pipeline with instancing off: not made, kept in the list
         for (int s = 0; s < 2 && !bad && !skip && r.kind == VKA_PW_GFX; s++) if (r.inst[s] && !(sh[s] = vka_inst_variant(sh[s], sh[s]->e->stage * DMSH_VK_STAGE_BINDINGS + r.inst[s] - 1u))) skip = 1;
         if (skip) continue;
+        if (!bad && pso_big_left(r.key, 5)) continue;   // 3DECKER-NX: the record kept (another driver, or the switch, may make it)
         int tok = -1;
         if (!bad) {   // through the gate after the frame's compiles (gate_enter), then held while another build of this shader runs (gate_hold)
             const vka_shader *pre = r.kind == VKA_PW_CS ? sh[5] : r.kind == VKA_PW_MESH ? sh[7] : sh[0];
@@ -2040,7 +2053,7 @@ static void *cw_main(void *a) {
     heavy_load();
     uint64_t t0 = now_ns(); int m = 0, made = 0, had = 0, heavy = 0, bad = 0;
     for (int i = 0; i < n; i++) {
-        if (heavy_has(keys[i])) { heavy++; continue; }
+        if (heavy_has(keys[i]) || pso_big_left(&keys[i], 1)) { heavy++; continue; }   // 3DECKER-NX: pso_big_left
         vka_shader *sh = vka_shader_by_key(keys[i]); if (!sh) { bad++; continue; }
         vka_shader *s7[VKA_NSTAGE] = {0}; s7[5] = sh;
         it[m].sh = sh; it[m].cost = as_cost(s7); m++;
@@ -2483,10 +2496,19 @@ static void pcl_fold(void) {
     if (!vk.vkCreatePipelineCache(V.dev, &ci, NULL, &g_pcl_dt)) atomic_store_explicit(&g_pcl_ig, 1, memory_order_release);
     else g_pcl_dt = VK_NULL_HANDLE;
 }
-// The shader parts of one program, compiled into the driver's cache (or found there). 1 = made; 0 = not a program of this kind (a missing shader, mesh, compute) or refused
+// 3DECKER-NX: a program of the lists with a shader too large to compile ahead on this driver
+static int prog_big(const lrec *lr) {
+    uint64_t key[6]; int n = lr->p.n < 6 ? lr->p.n : 6;
+    if (!V.big_skip) return 0;
+    for (int i = 0; i < n; i++) key[i] = vka_shlib_key(lr->p.md[i]);
+    return pso_big(key, n);
+}
+// The shader parts of one program, compiled into the driver's cache (or found there). 1 = made; 0 = not a program of this kind (a missing shader, mesh, compute) or refused;
+// -1 = left to the game's draws (3DECKER-NX: prog_big)
 static int prog_parts(const lrec *lr) {
     const prec *r = &lr->p;
     vka_shader *sh[VKA_NSTAGE] = {0}; vka_layout lay;
+    if (prog_big(lr)) return -1;   // 3DECKER-NX
     if (!r->n || r->n > 6 || !vka_shaders_by_keys(r->md, r->n, sh) || !sh[0] || sh[5] || sh[6] || sh[7]) return 0;
     if (!vka_layout_of(sh, 0, &lay)) return 0;
     vka_gkey k; memset(&k, 0, sizeof k);
@@ -2511,7 +2533,7 @@ static const lrec *pp_rec(uint32_t i) {   // the i-th program to prepare: the pa
     return i < np ? &g_pairs[g_pp_base_pairs + i] : &g_learn[g_pp_base_learn + (i - np)];
 }
 // The guard (vka_psoguard.h): the program each thread is in is written to <parts>.inflight, those a killed run left in it go to <parts>.skip and are left out
-static int g_pg_fd = -1; static uint64_t g_pg_skip[VKPG_SKIP_MAX]; static size_t g_pg_nskip; static _Atomic uint32_t g_pg_skipped; static _Atomic int g_pg_lowmem; static uint64_t g_pg_floor;
+static int g_pg_fd = -1; static uint64_t g_pg_skip[VKPG_SKIP_MAX]; static size_t g_pg_nskip; static _Atomic uint32_t g_pg_skipped, g_pg_big; static _Atomic int g_pg_lowmem; static uint64_t g_pg_floor;
 static void pg_slot(int me, uint64_t h) { if (g_pg_fd >= 0 && me < VKPG_SLOTS) (void)!pwrite(g_pg_fd, &h, sizeof h, (off_t)(offsetof(vkpg_inflight, slot) + 8 * me)); }
 static void pg_open(void) {
     char p[1200]; vkpg_inflight f; memset(&f, 0, sizeof f);
@@ -2582,6 +2604,7 @@ static void *pp_main(void *a) {
         pg_slot(me, ph);
         int pm = prog_parts(pp_rec(i));
         pg_slot(me, 0);
+        if (pm < 0) { atomic_fetch_add(&g_pg_big, 1); atomic_fetch_add(&g_pw_processed, 1); continue; }   // 3DECKER-NX
         if (pm) atomic_fetch_add(&g_pp_made, 1); else atomic_fetch_add(&g_pp_none, 1);
         uint64_t dpp = now_ns() - t0; if (pm && dpp < 3000000ull) atomic_fetch_add(&g_pp_quick, 1);   // PEANUTS: under 3 ms: found in the driver's cache (a kept cache walked again)
         atomic_fetch_add(&g_pp_ns, dpp);
@@ -2656,6 +2679,8 @@ static void pp_prepare(void) {
     uint32_t made_to = atomic_load(&g_pp_left) < g_pp_total ? atomic_load(&g_pp_left) : g_pp_total;
     pp_mark(made_to);
     if (atomic_load(&g_pg_skipped)) VLOG("preparing shaders: %u program(s) left out (a run ended inside them)", (unsigned)atomic_load(&g_pg_skipped));
+    if (atomic_load(&g_pg_big)) VLOG("preparing shaders: %u program(s) left out (a shader of %d KiB or more, and this Turnip may need gigabytes to compile it; DM_VK_PSO_BIG_SKIP): compiled when the game draws with them",
+                                     (unsigned)atomic_load(&g_pg_big), VKPG_BIG_BYTES >> 10);   // 3DECKER-NX
     if (full && made_to < g_pp_np) { atomic_store(&g_pp_cut, 1); atomic_fetch_add(&g_pcl_made, 1); }   // 3DECKER-NX: into the stamp (the count: the save below is made whatever was compiled since the last)
     if (made_to < g_pp_total) VLOG("preparing shaders: stopped at %u of %u programs (%s)", made_to, g_pp_total,
                                    full ? "the whole list does not fit in a shader parts cache that a start can read: the rest is compiled when the game draws with it"
@@ -2750,7 +2775,7 @@ static void *pf_main(void *a) {
         if (!have) continue;
         uint64_t t0 = now_ns();
         int tok = gate_enter(0, 0);
-        if (prog_parts(&rec)) atomic_fetch_add(&g_pf_made, 1);
+        int pm = prog_parts(&rec); if (pm > 0) atomic_fetch_add(&g_pf_made, 1);   // 3DECKER-NX: -1 = too large to compile ahead (prog_big)
         gate_leave(tok);
         uint64_t dt = now_ns() - t0;
         atomic_fetch_add(&g_pf_ns, dt);

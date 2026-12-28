@@ -1173,6 +1173,13 @@ int vka_shader_lib_stage_keys(int stage, uint64_t *out, int max) {
     return ok ? n : -1;
 }
 int vka_shader_lib_has(uint64_t key) { pthread_mutex_lock(&g_mu); int ok = lib_load(); pthread_mutex_unlock(&g_mu); const vka_shlib *L; return ok && lib_find(key, &L) != NULL; }   // PEANUTS: lib_find
+// 3DECKER-NX: for the preparing step's guard (vka_psoguard.h vkpg_big)
+uint32_t vka_shader_spirv_max(uint64_t key) {
+    pthread_mutex_lock(&g_mu); int ok = lib_load(); pthread_mutex_unlock(&g_mu);
+    const vka_shlib *L; const dmsh_vk_entry *e = ok ? lib_find(key, &L) : NULL; uint32_t b = 0;
+    for (unsigned i = 0; e && i < e->mod_count; i++) if (L->mod[e->mod + i].size > b) b = L->mod[e->mod + i].size;
+    return b;
+}
 int vka_shader_memu_key(uint64_t key) {
     pthread_mutex_lock(&g_mu); int ok = lib_load(); pthread_mutex_unlock(&g_mu);
     if (!ok || vka_shlib_find(&g_lib, key)) return 0;

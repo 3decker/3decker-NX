@@ -97,6 +97,15 @@ static inline int vkpg_recorded_first(void *list, size_t size, size_t pairs, siz
     free(t);
     return 1;
 }
+// 3DECKER-NX: a program left out from the first start, before any run was killed in it. Turnip's compiler needs memory far out of proportion to a very large shader:
+// Super Mario Odyssey's pixel shader 007d7e411ef14ebd (3.3 MB of SPIR-V, 9,600 blocks) took 7.6 GB in Mesa's own compiler (a PC build for the Adreno 750), and 1.06 GB with
+// a smaller register allocator. The largest of its other 27,983 shaders is 0.24 MB and took 11 MB, so a module of VKPG_BIG_BYTES or more is far above any normal one.
+// 3decker's driver names its fix in driverInfo (VKPG_MEM_MARK) and compiles them all; other drivers than Turnip are not known to need this
+#define VKPG_MEM_MARK "[ir3-mem]"
+enum { VKPG_BIG_BYTES = 1 << 20 };
+static inline int vkpg_big_driver(int turnip, const char *driver_info, int on) { return on && turnip && !(driver_info && strstr(driver_info, VKPG_MEM_MARK)); }
+// bytes: the program's largest module, 0 = not known
+static inline int vkpg_big(int big_driver, uint64_t bytes) { return big_driver && bytes >= VKPG_BIG_BYTES; }
 // 1 = stop the step: MemAvailable (MiB; 0 = not known) is under the floor (0 = no check)
 static inline int vkpg_low_mem(uint64_t avail_mb, uint64_t floor_mb) { return floor_mb && avail_mb && avail_mb < floor_mb; }
 
