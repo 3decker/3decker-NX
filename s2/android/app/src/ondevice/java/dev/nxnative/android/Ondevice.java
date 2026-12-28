@@ -1292,7 +1292,7 @@ final class Ondevice {
             try {
                 Job old = Job.read(jobFile);
                 if (!OtherApp.foreign(old.pack().getPath(), a.getPackageName())) return jobFile;
-                android.util.Log.i("nxpack", "the job beside the dump is " + OtherApp.owner(old.pack().getPath()) + "'s (pack " + old.pack() + "): this app cannot write its pack, so it starts its own");
+                android.util.Log.i("nxpack", "the job beside the dump is " + OtherApp.owner(old.pack().getPath()) + "'s (pack " + old.pack() + "): not resumed");
                 return null;
             } catch (IOException e) {
                 return jobFile;   // another format: a new job replaces it
