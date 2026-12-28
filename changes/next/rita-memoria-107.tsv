@@ -1,0 +1,10 @@
+games	0100CAC01C2E4000
+area	juego
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	1689 1692 2144 2656
+es	Ya no debería cerrarse al arrancar con las versiones 1.0.6 y 1.0.7: el juego recibe más memoria para cargar sus dibujos grandes. No hay que preparar otra vez. No tenemos esas versiones para probarlo: cuéntanos cómo te va.
+pt	Não deve mais fechar ao iniciar com as versões 1.0.6 e 1.0.7: o jogo recebe mais memória para carregar seus desenhos grandes. Não é preciso preparar de novo. Não temos essas versões para testar: conte para nós como foi.
+en	It should no longer close at the start with versions 1.0.6 and 1.0.7: the game gets more memory to load its large drawings. No need to prepare again. We do not have those versions to try it: please tell us how it goes.
+source	#1689 #1692 #2144 #2656; game.tsv app_pool, mem_reserve
