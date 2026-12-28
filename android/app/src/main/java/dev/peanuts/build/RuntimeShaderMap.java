@@ -87,6 +87,38 @@ public final class RuntimeShaderMap {
         return "";
     }
 
+    /**
+     * 3DECKER-NX: the profile's glslc_outputs row (game.tsv): how many programs the game's own compiler makes at its start, 0 without one. For a profile shipped without
+     * shader tables, whose map cannot name them: Build starts the game once to save them and prepares again with them (BuildService.stepFirstCapture)
+     */
+    static int glslcOutputs(InputStream tools, String titleId) throws IOException {
+        String name = "dm/games/" + titleId + "/game.tsv";
+        try (ZipInputStream zip = new ZipInputStream(tools)) {
+            for (ZipEntry e; (e = zip.getNextEntry()) != null; )
+                if (name.equals(e.getName())) return glslcOutputs(new BufferedReader(new InputStreamReader(zip, StandardCharsets.UTF_8)));
+        }
+        return 0;
+    }
+
+    /** The same from the profile's own folder, false when it does not read */
+    public static boolean compilesAtStart(File profile) {
+        try (BufferedReader r = java.nio.file.Files.newBufferedReader(new File(profile, "game.tsv").toPath(), StandardCharsets.UTF_8)) {
+            return glslcOutputs(r) > 0;
+        } catch (IOException | RuntimeException e) { return false; }
+    }
+
+    private static int glslcOutputs(BufferedReader r) throws IOException {
+        for (String line; (line = r.readLine()) != null; ) {
+            String[] cols = line.split("\t");
+            if (cols.length > 1 && cols[0].equals("glslc_outputs") && cols[1].trim().matches("[1-9]\\d{0,3}")) return Integer.parseInt(cols[1].trim());
+        }
+        return 0;
+    }
+
+    /** 3DECKER-NX: whether a first capture start is over: every output is there, or some are and none came for SETTLE_MS (the profile's number is its author's, on a Mac) */
+    static final long SETTLE_MS = 30_000;
+    static boolean settled(int have, int need, long sinceLastMs) { return have >= need || have > 0 && sinceLastMs >= SETTLE_MS; }
+
     private static final java.util.regex.Pattern KEY_STEP = java.util.regex.Pattern.compile("(\\d{1,4}(?:\\.\\d{1,3})?):[^*/]*(?:\\*(\\d{1,4})/(\\d{1,4}(?:\\.\\d{1,3})?))?");
 
     /**
@@ -282,6 +314,15 @@ public final class RuntimeShaderMap {
     private static boolean taggedWith(String source, String v) {
         int at = source.indexOf("@" + v), end = at + v.length() + 1;
         return source.startsWith("/" + v + "/") || at >= 0 && (end >= source.length() || !Character.isDigit(source.charAt(end)));
+    }
+
+    /** 3DECKER-NX: how many shaders the library has (its header's entry count), 0 when it does not read */
+    static int libraryCount(File library) {
+        try (RandomAccessFile f = new RandomAccessFile(library, "r")) {
+            if (f.length() < 128 || Integer.reverseBytes(f.readInt()) != 0x4B56534D) return 0;
+            f.seek(72);
+            return Math.max(0, Integer.reverseBytes(f.readInt()));
+        } catch (IOException e) { return 0; }
     }
 
     private static int missingKeys(Set<Long> keys, String titleId, File library) throws IOException {

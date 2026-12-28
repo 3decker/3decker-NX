@@ -1227,6 +1227,7 @@ public final class BuildService extends Service {
         boolean runtime;
         try { runtime = RuntimeShaders.compilesAtRunTime(this, r.titleId); }
         catch (IOException e) { log("runtime shaders: cannot tell whether " + name + " compiles shaders at run time (" + e.getMessage() + "); no capture"); return pack; }   // an APK without this title's profile: as before the detector, the build goes on
+        if (!runtime && RuntimeShaders.outputs(this, r.titleId) > 0) return stepFirstCapture(r, dump, pack, work, jobFile);   // 3DECKER-NX
         if (!runtime) { log("runtime shaders: " + need + " missing from the pack of " + name + ", but the title compiles none at run time: nothing to capture"); return pack; }
         need = Math.max(need, RuntimeShaders.missingInPack(this, r.titleId, pack));
         if (need <= 0) return pack;
@@ -1253,6 +1254,30 @@ public final class BuildService extends Service {
         if (runtimeLeft > 0) log("runtime shaders: " + runtimeLeft + " of " + name + "'s run-time shaders were not compiled in the capture start; the host skips their draws where the game uses them. The pack is kept");
         else if (left > 0) log("runtime shaders: " + left + " of " + name + "'s shaders are still missing after the capture; they are not made at run time, the pack is kept");
         return rebuilt;
+    }
+
+    /**
+     * 3DECKER-NX: (b2) for a profile shipped without shader tables whose game compiles programs at its start (game.tsv glslc_outputs: ACA NEOGEO, Cave Story+): the first
+     * pack has only the shaders of the files, often none; the game is started once to save the others, and the job runs again from its split, which then finds them.
+     * A pack made with saved outputs is left as it is
+     */
+    private File stepFirstCapture(BuildRequest r, File dump, File pack, File work, File jobFile) throws IOException {
+        if (RuntimeShaders.fed(work, jobFile)) return pack;
+        int need = RuntimeShaders.outputs(this, r.titleId);
+        log("runtime shaders: " + name + " compiles about " + need + " programs at its start: capturing");
+        new RuntimeShaders(this).capture(r.titleId, work, dump, pack, need, true, (pct, detail) -> progress("prepare", percent.at(BuildPercent.CAPTURE, pct / 100.0, SystemClock.elapsedRealtime()), detail), () -> cancelled);
+        if (cancelled) throw new IOException("Build cancelled.");
+        int have = RuntimeShaders.captured(RuntimeShaders.captureDir(work));
+        if (have == 0 && RuntimeShaders.inPack(pack) > 0) {   // the game files gave the others: the game can draw most things
+            notCaptured = need;
+            log("runtime shaders: " + name + " made none in its start; the pack is kept with the shaders of the game files");
+            return pack;
+        }
+        if (have == 0) throw new IOException(String.format(Locale.ROOT, "Finishing graphics setup stopped before it got any of the %,d shaders it needs. ", need) + Prepare.RETRY_SHARE);
+        log("runtime shaders: " + have + " captured (the profile's author counted " + need + "); running the job again with them");
+        RuntimeShaders.rerun(work, jobFile);
+        progress("prepare", percent.finish(BuildPercent.CAPTURE, SystemClock.elapsedRealtime()), "Finishing graphics setup");
+        return stepPrepare(r, dump);
     }
 
     /** (c) the companion beside the pack: <title ID>-work/peanuts/<Name>/ */

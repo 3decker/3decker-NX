@@ -20,7 +20,7 @@ def ipk_shaders(ss, path, rel, out):
     with ss.open(path, 'rb') as f:   # romfs.open: a file inside a .nup (game.nup:update/<v>/romfs/...) too
         h = f.read(0x30)
         if len(h) < 0x30: ss.red(f'{label}: {len(h)} bytes, shorter than a UbiArt IPK header (0x30)')
-        ver, _plat, base, n = struct.unpack_from('>IIII', h, 4)
+        ver, plat, base, n = struct.unpack_from('>IIII', h, 4)
         if ver not in (5, 7): ss.red(f'{label}: UbiArt IPK version {ver} (only versions 5 and 7 are read)')
         hdr_len = 0x30 if ver == 5 else 0x38
         if hdr_len > 0x30:
@@ -28,7 +28,8 @@ def ipk_shaders(ss, path, rel, out):
             if len(h) < hdr_len: ss.red(f'{label}: {len(h)} bytes, shorter than a UbiArt IPK header ({hdr_len:#x})')
         t = f.read(max(base - hdr_len, 0))
         if base < hdr_len or len(t) != base - hdr_len: ss.red(f'{label}: the IPK header puts its data at {base:#x}, outside the file')
-        p = 0
+        # 3DECKER-NX: Child of Light and Valiant Hearts (from seedds/nxnative e37235323, MIT): their version 7 table starts with the file count again, the header's last word being 0
+        p = 4 if ver == 7 and plat == 12 and h[0x34:] == bytes(4) and t[:4] == h[0x10:0x14] else 0
         for i in range(n):
             try:
                 noff, size, csize = struct.unpack_from('>III', t, p); p += 20
@@ -40,7 +41,7 @@ def ipk_shaders(ss, path, rel, out):
                 l2 = struct.unpack_from('>I', t, p)[0]
                 if p + 4 + l2 + 8 > len(t): raise struct.error('entry string 2 or trailer truncated')
                 s2 = t[p + 4:p + 4 + l2].decode('latin1'); p += 4 + l2 + 8
-                d, fname = (s2, s1) if ver == 5 else (s1, s2)
+                d, fname = (s2, s1) if ver == 5 and not s2.endswith('.fxb') else (s1, s2)   # 3DECKER-NX: some version 5 archives have the directory first (as above)
                 name = f'{d}/{fname}' if d and not d.endswith('/') else d + fname
             except struct.error: ss.red(f'{label}: entry {i} of {n} runs past the IPK table ({len(t) + hdr_len:#x} bytes): not the layout of a version {ver} archive')
             if not name.endswith('.fxb') or '/shaders_dev/' in '/' + name: continue

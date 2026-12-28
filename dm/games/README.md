@@ -895,6 +895,83 @@ One row per profile; the notes are each profile's `README.md`.
 | [Windswept](0100B3202490A000/README.md) | `0100B3202490A000` | 1.0.2 | 18.3.2 | GameMaker, OpenGL ES, NintendoSDK_movie; profile from peanuts-native, untested here | OpenGL ES |
 | [Mecha Ritz: Steel Rondo](0100584014660000/README.md) | `0100584014660000` | 1.0.0 | 13.3.0 | SDL2, desktop OpenGL; profile from nxnative, untested here | OpenGL ES |
 | [Sophstar](01000EF0185BE000/README.md) | `01000EF0185BE000` | 1.0.1 | 14.3.0 | GameMaker, OpenGL ES, NintendoSDK_movie; profile from nxnative, untested here | OpenGL ES |
+| [Shrek 2 Remastered](01000750246F0000/README.md) | `01000750246F0000` | 1.0.2 | 21.4.2 | Custom engine, FMOD; profile from nxnative, untested here | NVN |
+| [ARK: Survival Evolved - Ultimate Survivor Edition](0100D4A00B284000/README.md) | `0100D4A00B284000` | 2.0.15 | 18.3.7 | Unreal Engine 4.27 / FMallocBinned3; profile from peanuts-native, untested here | NVN |
+| [GRID Autosport](0100DC800A602000/README.md) | `0100DC800A602000` | 1.10.1_70328 | 15.3.2 | Codemasters' EGO, Wwise; profile from nxnative, untested here | NVN |
+| [THE KING OF FIGHTERS XIII GLOBAL MATCH](0100DC701A388000/README.md) | `0100DC701A388000` | 1.0.3 | 15.3.2 | Custom engine; profile from peanuts-native, untested here | NVN |
+| [Taxi Chaos 2](0100FDE0228C6000/README.md) | `0100FDE0228C6000` | 1.0.5 | 20.5.13 | Unreal Engine 5.6.0 (IoStore); profile from peanuts-native, untested here | NVN |
+| [Star Overdrive](010047E01EA24000/README.md) | `010047E01EA24000` | base | 17.5 | Unreal Engine 4; profile from peanuts-native, untested here | NVN |
+| [MELTY BLOOD: TYPE LUMINA](01001E30126A0000/README.md) | `01001E30126A0000` | 1.4.6 | 11.4.9 | French-Bread's engine; profile from peanuts-kits, untested here | NVN |
+| [Fire Emblem Warriors](0100F15003E64000/README.md) | `0100F15003E64000` | 1.5.0 | 3.7.0 | Koei Tecmo's KTGL; profile from peanuts-native, untested here | NVN |
+| [SUPER ROBOT WARS V](0100CA400E300000/README.md) | `0100CA400E300000` | 1.0.2 | 6 | Custom engine; profile from nx2android, untested here | NVN |
+| [SUPER ROBOT WARS T](01006C900CC60000/README.md) | `01006C900CC60000` | 1.0.5 | 6 | Custom engine; profile from nx2android, untested here | NVN |
+| [ACA NEOGEO THE KING OF FIGHTERS '97](0100170008728000/README.md) | `0100170008728000` | 1.0.0 | 4.5.0 | HAMSTER’s ACA NEOGEO emulator; profile from nxnative, untested here | NVN |
+| [ACA NEOGEO METAL SLUG 2](010086300486E000/README.md) | `010086300486E000` | 1.0.0 | 1.3.1 | HAMSTER’s ACA NEOGEO emulator; profile from nxnative, untested here | NVN |
+| [CHRONO CROSS: THE RADICAL DREAMERS EDITION](0100AC20128AC000/README.md) | `0100AC20128AC000` | 1.0.3 | 13.3.0 | Collection launcher; profile from nxnative, untested here | NVN |
+| [CHRONO CROSS](0100AC20128AC001/README.md) | `0100AC20128AC001` | 1.0.3 | 13.3.0 | Custom engine, Bink 2; profile from nxnative, untested here | NVN |
+| [RADICAL DREAMERS](0100AC20128AC002/README.md) | `0100AC20128AC002` | 1.0.3 | 13.3.0 | Custom engine; profile from nxnative, untested here | NVN |
+| [Baten Kaitos I & II HD Remaster](0100C07018CA6000/README.md) | `0100C07018CA6000` | 1.0.3 | 16.2.0 | Unity 2021.3.27f1 IL2CPP; profile from nxnative, untested here | NVN |
+| [Baten Kaitos I](0100C07018CA6001/README.md) | `0100C07018CA6001` | 1.0.3 | 16.2.0 | Unity 2021.3.27f1 IL2CPP; profile from nxnative, untested here | NVN |
+| [Baten Kaitos II](0100C07018CA6002/README.md) | `0100C07018CA6002` | 1.0.3 | 16.2.0 | Unity 2021.3.27f1 IL2CPP; profile from nxnative, untested here | NVN |
+| [Assassin’s Creed® The Ezio Collection](0100670014482000/README.md) | `0100670014482000` | 1.3 | 11.4.3 | Ubisoft Scimitar; profile from nxnative, untested here | NVN |
+| [Assassin’s Creed Brotherhood](0100670014482001/README.md) | `0100670014482001` | 1.3 | 11.4.3 | Ubisoft Scimitar; profile from nxnative, untested here | NVN |
+| [Assassin’s Creed Revelations](0100670014482002/README.md) | `0100670014482002` | 1.3 | 11.4.3 | Ubisoft Scimitar; profile from nxnative, untested here | NVN |
+| [Assassin’s Creed Revelations — The Lost Archive](0100670014482003/README.md) | `0100670014482003` | 1.3 | 11.4.3 | Ubisoft Scimitar; profile from nxnative, untested here | NVN |
+| [Child of Light Ultimate Edition + Valiant Hearts: The Great War](01006C70146A2000/README.md) | `01006C70146A2000` | 1.0 | 10.4.1 | Unity 2019.4.7f1 IL2CPP; profile from nxnative, untested here | NVN |
+| [Child of Light Ultimate Edition](01006C70146A2001/README.md) | `01006C70146A2001` | 1.0 | 5.4.0 | UbiArt, Wwise; profile from nxnative, untested here | NVN |
+| [Valiant Hearts: The Great War](01006C70146A2002/README.md) | `01006C70146A2002` | 1.0 | 5.4.0 | UbiArt; profile from nxnative, untested here | NVN |
+| [Deathsmiles I](01009120119B4001/README.md) | `01009120119B4001` | 1.0.5 | 11.4.3 | engine not named by its author; profile from nxnative, untested here | NVN |
+| [Deathsmiles II](01009120119B4002/README.md) | `01009120119B4002` | 1.0.5 | 11.4.3 | engine not named by its author; profile from nxnative, untested here | NVN |
+| [XCOM 2 Collection](0100D0B00FB74000/README.md) | `0100D0B00FB74000` | 1.0.3 | 9.3.1 | Collection launcher; profile from nxnative, untested here | NVN |
+| [XCOM 2 Collection: XCOM 2](0100D0B00FB74001/README.md) | `0100D0B00FB74001` | 1.0.3 | 9.3.1 | Unreal Engine 3, Wwise; profile from nxnative, untested here | NVN |
+| [XCOM 2 Collection: War of the Chosen](0100D0B00FB74002/README.md) | `0100D0B00FB74002` | 1.0.1 | 9.3.1 | Unreal Engine 3, Wwise; profile from nxnative, untested here | NVN |
+| [BLUE REFLECTION Quartet: Second Light](0100DBD024EF6002/README.md) | `0100DBD024EF6002` | 1.0.0 | 20.5.14 | Gust's engine; profile from nxnative, untested here | NVN |
+| [BLUE REFLECTION Quartet: BLUE REFLECTION](0100DBD024EF6005/README.md) | `0100DBD024EF6005` | 1.0.0 | 20.5.14 | Gust's engine; profile from nxnative, untested here | NVN |
+| [TowerFall](0100A1C00359C000/README.md) | `0100A1C00359C000` | 1.4.1.6 | 7.3.2 | MonoGame, XACT; profile from nxnative, untested here | NVN |
+| [The Pyraplex](0100BBD00D9D6000/README.md) | `0100BBD00D9D6000` | 2.22 | 19 | Unity (Kairosoft); profile from nx2android, untested here | NVN |
+| [Bulletstorm: Duke of Switch Edition](01003DD00D658000/README.md) | `01003DD00D658000` | 1.0.0 | 6.4.2 | UE3; profile from peanuts-native, untested here | NVN |
+| [Milk inside a bag of milk and Milk outside a bag of milk](0100DBA0193F6000/README.md) | `0100DBA0193F6000` | 1.1 | 14.3.0 | Unity 2020.3.32f1 IL2CPP; profile from peanuts-native, untested here | NVN |
+| [Samurai Jack: Battle Through Time](01006C600E46E000/README.md) | `01006C600E46E000` | 1.0.3 | 7.3.0 / 8.3.3 | Unreal Engine 4; profile from peanuts-native, untested here | NVN |
+| [Gas Guzzlers Extreme](0100366013DA8000/README.md) | `0100366013DA8000` | 1.8.0.210919 | not named by its author | Custom engine; profile from peanuts-native, untested here | NVN |
+| [Kao the Kangaroo](0100956016464000/README.md) | `0100956016464000` | 1.5 | 12.3.11 | Unreal Engine 4, FMOD; profile from peanuts-native, untested here | NVN |
+| [Hitman: Absolution](010037C022390000/README.md) | `010037C022390000` | 1.4_107768 | 22.2.0 | IO Interactive's Glacier 2 (Feral Interactive), FMOD; profile from nxnative, untested here | NVN |
+| [Mortal Kombat: Legacy Kollection](01005E902232A000/README.md) | `01005E902232A000` | 1.0.2 | 20.5.15 | Digital Eclipse's engine, libretro cores; profile from peanuts-native, untested here | NVN |
+| [Ys Memoire: The Oath in Felghana](0100F4001E3A0000/README.md) | `0100F4001E3A0000` | 1.0.1 | 15.3.2 | Nihon Falcom's engine; profile from peanuts-kits, untested here | NVN |
+| [Disney Epic Mickey: Rebrushed](0100DA201EBF8000/README.md) | `0100DA201EBF8000` | 1.0.4 | 16 | Unreal Engine 4; profile from peanuts-kits, untested here | NVN |
+| [Fire Emblem Warriors](0100EAE003A5A000/README.md) | `0100EAE003A5A000` | 5.0.0 | 3.6.2 | Koei Tecmo's KTGL; profile from peanuts-native, untested here | NVN |
+| [Shadowverse: Champion's Battle](01003B90136DA000/README.md) | `01003B90136DA000` | 1.3.0 | 9 | Unity 2019.2.15f1 IL2CPP, Wwise; profile from nx2android, untested here | NVN |
+| [GRANDIA II HD Remaster](0100E0600BBC8002/README.md) | `0100E0600BBC8002` | 1.01.19 | 7.3.2 | Custom engine; profile from nx2android, untested here | NVN |
+| [Disgaea 7: Vows of the Virtueless](01008D501A326000/README.md) | `01008D501A326000` | 1.3.1 | 14.3.0 | Nippon Ichi's engine; profile from nx2android, untested here | NVN |
+| [Disgaea 4 Complete+ (KR)](0100D8400F816000/README.md) | `0100D8400F816000` | 1.1.0 | 7 | Nippon Ichi's engine; profile from nx2android, untested here | NVN |
+| [The Great Ace Attorney Chronicles (CN)](0100D7F00FAAA000/README.md) | `0100D7F00FAAA000` | 1.0.0(CN1.3) | 10.4.1 | Capcom's MT Framework; profile from nx2android, untested here | NVN |
+| [METAL GEAR SOLID - Master Collection Version](0100C1301A9C2000/README.md) | `0100C1301A9C2000` | 3.0.0 | not named by its author | engine not named by its author; profile from nx2android, untested here | NVN |
+| [DEMONS' NIGHT FEVER](0100B8E026374000/README.md) | `0100B8E026374000` | 1.0.0 | 19.3.14 | Unity 2022.3.62f3; profile from nx2android, untested here | NVN |
+| [A-Train: All Aboard! Tourism](0100A3E010E56000/README.md) | `0100A3E010E56000` | 1.0.1 | 10 | Unity; profile from nx2android, untested here | NVN |
+| [PowerWash Simulator](0100926016012000/README.md) | `0100926016012000` | 1.11.0 | 16.2.0 | Unity 2020.3.48f1 IL2CPP, FMOD; profile from nx2android, untested here | NVN |
+| [Flight Simulator 2026](01001BE027AC2000/README.md) | `01001BE027AC2000` | 1.0.1 | 21.4.7 | Unity 6000.0.67f1; profile from nx2android, untested here | NVN |
+| [MOBILE SUIT GUNDAM SEED BATTLE DESTINY REMASTERED](010093C01F256000/README.md) | `010093C01F256000` | 1.0.0 | 17.5.1 | Unreal Engine 4.27, CRIWARE; profile from peanuts-native, untested here | NVN |
+| [Endless Ocean Luminous](010067B017588000/README.md) | `010067B017588000` | 1.0.0 | 17.5.0 | NintendoWare Bezel Engine 2.x; profile from peanuts-native, untested here | NVN |
+| [The Hong Kong Massacre](01001950137D8000/README.md) | `01001950137D8000` | 1.0.1 | 8.3.3 | Unity 2019.2.5f1 IL2CPP; profile from peanuts-native, untested here | NVN |
+| [The Plucky Squire](01006BD018B54000/README.md) | `01006BD018B54000` | 1.0.8 | 16.2.6 | Unreal Engine 4.27.2; profile from Polar, untested here | NVN |
+| [ACA NEOGEO METAL SLUG](0100EBE002B3E000/README.md) | `0100EBE002B3E000` | 1.0.2 | 6.4.0 | HAMSTER’s ACA NEOGEO emulator; profile from nxnative, untested here | NVN |
+| [ACA NEOGEO METAL SLUG 3](0100BA8001DC6000/README.md) | `0100BA8001DC6000` | 1.0.2 | 4.5.0 | HAMSTER’s ACA NEOGEO emulator; profile from nxnative, untested here | NVN |
+| [ACA NEOGEO METAL SLUG 4](01009CE00AFAE000/README.md) | `01009CE00AFAE000` | 1.0.1 | 4.5.0 | HAMSTER’s ACA NEOGEO emulator; profile from nxnative, untested here | NVN |
+| [ACA NEOGEO METAL SLUG 5](01004C000AFDC000/README.md) | `01004C000AFDC000` | 1.0.0 | 6.4.0 | HAMSTER’s ACA NEOGEO emulator; profile from nxnative, untested here | NVN |
+| [ACA NEOGEO THE KING OF FIGHTERS '94](0100EB2001DCC000/README.md) | `0100EB2001DCC000` | 1.0.1 | 6.4.0 | HAMSTER’s ACA NEOGEO emulator; profile from nxnative, untested here | NVN |
+| [ACA NEOGEO THE KING OF FIGHTERS '95](01009DC001DB6000/README.md) | `01009DC001DB6000` | 1.0.1 | 3.5.0 | HAMSTER’s ACA NEOGEO emulator; profile from nxnative, untested here | NVN |
+| [ACA NEOGEO THE KING OF FIGHTERS '96](01006F0004FB4000/README.md) | `01006F0004FB4000` | 1.0.0 | 3.5.0 | HAMSTER’s ACA NEOGEO emulator; profile from nxnative, untested here | NVN |
+| [ACA NEOGEO THE KING OF FIGHTERS '98](0100B42001DB4000/README.md) | `0100B42001DB4000` | 1.0.2 | 9.3.1 | HAMSTER’s ACA NEOGEO emulator; profile from nxnative, untested here | NVN |
+| [ACA NEOGEO THE KING OF FIGHTERS 2001](010048200AFC2000/README.md) | `010048200AFC2000` | 1.0.0 | 4.5.0 | HAMSTER’s ACA NEOGEO emulator; profile from nxnative, untested here | NVN |
+| [ACA NEOGEO THE KING OF FIGHTERS 2002](0100CFD00AFDE000/README.md) | `0100CFD00AFDE000` | 1.0.0 | 6.4.0 | HAMSTER’s ACA NEOGEO emulator; profile from nxnative, untested here | NVN |
+| [ACA NEOGEO THE KING OF FIGHTERS 2003](0100EF100AFE6000/README.md) | `0100EF100AFE6000` | 1.0.0 | 6.4.0 | HAMSTER’s ACA NEOGEO emulator; profile from nxnative, untested here | NVN |
+| [ACA NEOGEO THE KING OF FIGHTERS '99](0100583001DCA000/README.md) | `0100583001DCA000` | 1.0.0 | 1.3.1 | HAMSTER’s ACA NEOGEO emulator; profile from nxnative, untested here | NVN |
+| [ACA NEOGEO THE KING OF FIGHTERS 2000](0100B97002B44000/README.md) | `0100B97002B44000` | 1.0.0 | 1.3.1 | HAMSTER’s ACA NEOGEO emulator; profile from nxnative, untested here | NVN |
+| [ACA NEOGEO METAL SLUG X](01008FD004DB6000/README.md) | `01008FD004DB6000` | 1.0.0 | 1.3.1 | HAMSTER’s ACA NEOGEO emulator; profile from nxnative, untested here | NVN |
+| [Arcade Archives TETRIS THE ABSOLUTE THE GRAND MASTER 2 PLUS](0100EE601A408000/README.md) | `0100EE601A408000` | 1.0.1 | 14.3.0 | HAMSTER's Arcade Archives emulator; profile from nxnative, untested here | NVN |
+| [Atari 50: The Anniversary Celebration](010099801870E000/README.md) | `010099801870E000` | 1.0.11 | 20.5.14 | Digital Eclipse's Bakesale Engine; profile from nxnative, untested here | NVN |
+| [Cave Story+](0100B7D0022EE000/README.md) | `0100B7D0022EE000` | 1.3 | 11.4.3 | Native C++, GLSLC, NintendoSDK_movie; profile from nxnative, untested here | NVN |
+| [Tetris® Forever](0100FAA020246000/README.md) | `0100FAA020246000` | 1.0.7 | 21.4.2 | Digital Eclipse's Bakesale Engine, NintendoSDK_movie; profile from nxnative, untested here | NVN |
+| [Disgaea 4 Complete+](0100A9800E9B4000/README.md) | `0100A9800E9B4000` | 1.1.0 | 7.4.0 | Nippon Ichi's engine; profile from peanuts-kits, untested here | NVN |
 
 ## Keys
 
@@ -1030,6 +1107,7 @@ One row per profile; the notes are each profile's `README.md`.
 | `shader_key_skip` | `<offset>+<length>` (none by default): control-section bytes every shader key hashes as zeros, in `shader_split.py` (`key_ctl`) and the host (`hle_nvn.c` `keys_hash`), for an engine that shares one control section among shaders that differ only there. Batman: Arkham Knight: `0x770+0x78`, GLSLC's compile information (+0x778..+0x791 and +0x7d0..+0x7e7); without it the game asks for shaders the map does not have, each the control section of one record with the code area of another. It must stay clear of `+0x700..+0x75f`, which the tools read; it is a shader chain input, as every `shader_*` key |
 | `recommend <match> <setting>=<value> …` | Android, read by the launcher: the recommended settings per phone, rows in order, a later matching row winning. Only for a fact measured and written down in the game's note or `peanuts-docs/reference`, cited in a comment above the row. [Recommended settings](#recommended-settings). Fire Emblem Fortune's Weave (`04007EF01F8AE000`) |
 | `shader_groups`, `shader_note` | `shader_split.py` source groups and the map header note (Engage: `engine` for `data.unity3d` and `Resources/`, `assets` for the Addressables bundles). PEANUTS: the note of a game that draws through the Vulkan or OpenGL layer says "no NVN shaders" (Hades, Balatro), and `scripts/pack_android.py` reads those words: a split that finds no shader stops the pack unless the note has them or the profile has a `vk_capture.tsv` or `gl_capture.tsv` (`no_nvn_shaders`) |
+| `glslc_outputs` | 3DECKER-NX: Android only. For a profile without shader tables whose game compiles shaders with its own compiler when it starts (ACA NEOGEO, Cave Story+): how many programs its author counted. After the first pack, Build starts the game once to save them (until all came, or none for 30 s) and prepares again with them (`BuildService.stepFirstCapture`). A PC cannot do that start, so `scripts/pack_android.py` stops there. Works with `capture_keys` |
 | `capture_keys` | PEANUTS: Android only. The buttons the build's run-time shader capture boot presses, in the host's `DM_KEYS` form (`8:A*45/3` = A every 3 s from 8 s on, 45 times). That boot starts on an empty save: a game that then waits for a button before it compiles its shaders gets none without it (Crash Team Racing Nitro-Fueled: Language Select). Button steps only; absent means no input. The boot runs for 150 s, or until 30 s after the last press. |
 
 ### Recommended settings

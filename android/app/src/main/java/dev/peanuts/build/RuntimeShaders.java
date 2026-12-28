@@ -82,10 +82,27 @@ final class RuntimeShaders {
         return RuntimeShaderMap.missing(Kits.tables(c, titleId), titleId, library);
     }
 
+    /** 3DECKER-NX: the shaders in the pack's library */
+    static int inPack(File pack) { return RuntimeShaderMap.libraryCount(new File(pack, "shaders/v-" + dev.nxnative.android.BuildConfig.NX_DMSH_VK_CHAIN + "/dmsh_vk.lib")); }
+
     /** The buttons the title's capture boot presses (RuntimeShaderMap.captureKeys), "" for none or an APK without the profile */
     static String captureKeys(Context c, String titleId) {
         try { return RuntimeShaderMap.captureKeys(Kits.tables(c, titleId), titleId); }
         catch (IOException e) { Log.w(TAG, "capture: no capture keys for " + titleId + " (" + e.getMessage() + ")"); return ""; }
+    }
+
+    /** 3DECKER-NX: the profile's glslc_outputs (RuntimeShaderMap.glslcOutputs), 0 for none or an APK without the profile */
+    static int outputs(Context c, String titleId) {
+        try { return RuntimeShaderMap.glslcOutputs(Kits.tables(c, titleId), titleId); }
+        catch (IOException e) { Log.w(TAG, "capture: no glslc_outputs for " + titleId + " (" + e.getMessage() + ")"); return 0; }
+    }
+
+    /** 3DECKER-NX: whether the job's split reads the saved outputs (rerun's line) and there are some: nothing is left to capture */
+    static boolean fed(File work, File jobFile) {
+        File env = new File(jobFile.getParentFile(), "env.txt");
+        if (!env.isFile() || captured(captureDir(work)) == 0) return false;
+        try { return new String(Files.readAllBytes(env.toPath()), StandardCharsets.UTF_8).contains(ENV + "=" + captureDir(work).getPath() + "\n"); }
+        catch (IOException e) { return false; }
     }
 
     static File captureDir(File work) { return new File(work, "glslc_capture"); }
@@ -100,6 +117,11 @@ final class RuntimeShaders {
      * {@code game} and {@code pack} are the prepared input and pack; {@code cancelled} ends the wait early.
      */
     boolean capture(String titleId, File work, File game, File pack, int need, Prepare.Progress p, java.util.function.BooleanSupplier cancelled) throws IOException {
+        return capture(titleId, work, game, pack, need, false, p, cancelled);
+    }
+
+    /** 3DECKER-NX: settle: need is the author's number, not a count of a map's rows: the start also ends once no output came for a while (RuntimeShaderMap.settled) */
+    boolean capture(String titleId, File work, File game, File pack, int need, boolean settle, Prepare.Progress p, java.util.function.BooleanSupplier cancelled) throws IOException {
         File dir = captureDir(work);
         if (captured(dir) >= need) return true;
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Finishing graphics setup could not make its folder. " + Prepare.RETRY_SHARE + "\n" + dir);
@@ -119,12 +141,15 @@ final class RuntimeShaders {
             }
             long t0 = SystemClock.elapsedRealtime();
             boolean seen = false;
+            int last = captured(dir);   // 3DECKER-NX: settle
+            long lastAt = t0;
             while (!cancelled.getAsBoolean()) {
                 SystemClock.sleep(1000);
                 int have = captured(dir);
                 boolean alive = gameAlive();
                 seen |= alive;
-                if (have >= need) { p.on(100, "Finishing graphics setup"); break; }
+                if (have != last) { last = have; lastAt = SystemClock.elapsedRealtime(); }
+                if (settle ? RuntimeShaderMap.settled(have, need, SystemClock.elapsedRealtime() - lastAt) : have >= need) { p.on(100, "Finishing graphics setup"); break; }
                 long t = SystemClock.elapsedRealtime() - t0;
                 if (seen && !alive) { Log.w(TAG, "capture: the game ended with " + have + " of " + need); break; }
                 if (!seen && t > START_MS) throw new IOException("Finishing graphics setup could not start the game. " + Prepare.RETRY_SHARE);

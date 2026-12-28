@@ -1,0 +1,32 @@
+# Assassin’s Creed Revelations — The Lost Archive, program 3 of The Ezio Collection 1.3. Nintendo SDK 11.4.3 and NVN.
+# 3DECKER-NX: profile of seedds/nxnative da369ef9 (seedds, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+
+title_id	0100670014482003
+program_id	0100670014482003
+name	Assassin’s Creed Revelations — The Lost Archive
+ipa	AssassinsCreedTheLostArchive.ipa
+app_category	public.app-category.games
+# 3DECKER-NX: `program_of 0100670014482000` left out: how the Mac packs a collection in one app: here each program has its own profile and pack
+
+build	v196608	1.3	main=729ab05205b9b7e41e503ef9dec5f5e9	sdk=4fd34bc96c00201c47cd7ba4c71b41e3
+package	v196608
+shader_versions	v196608
+
+modules	main sdk
+romfs_marker	ACR/penrose/placeholder.txt
+zip_store	.bk2:.forge:.pck
+
+# The NPDM declares no system resource.
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x0
+
+depth_mode	zero
+
+present_interval	display
+fps_target	60
+
+shader_note	Assassin’s Creed Revelations — The Lost Archive shaders
+shader_groups	/=romfs

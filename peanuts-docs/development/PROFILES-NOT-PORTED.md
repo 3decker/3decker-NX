@@ -163,7 +163,7 @@ Not taken from nxnative, Switch 1:
   - The Walking Dead: The Final Season (`010060F00AA70000`): overlapping-sdk-allocator-rules, telltale-effect-packs-in-ttarch2-archives
   - Danganronpa V3: Killing Harmony Anniversary Edition (`010063F014176000`): window-origin-belongs-to-the-presented-frame, depth-mode-belongs-to-the-programs-device, stripped-unity-20201-shader-types
   - Grand Theft Auto: San Andreas – The Definitive Edition (`010065A014024000`): single-block-unreal-pak-entries-truncated-by-their-6-bit-block-size
-  - Assassin's Creed The Ezio Collection (`0100670014482000`): a-program-of-a-multi-program-game-mounts-the-wrong-dlc, multi-program-applications-oeexecuteprogram, control-sections-and-code-areas-in-scimitar--anvil-forge-archives
+  - Assassin's Creed The Ezio Collection (`0100670014482000`): a-program-of-a-multi-program-game-mounts-the-wrong-dlc, multi-program-applications-oeexecuteprogram, control-sections-and-code-areas-in-scimitar--anvil-forge-archives (taken 2026-12-28)
   - Super Mega Baseball 3 (`010067300E024000`): compute-writes-to-buffer-backed-linear-images-and-b2tq-snapshots, metalhead-phyreengine-mt--mtindex-shader-archives
   - Oceanhorn 2: Knights of the Lost Realm (`01006CB010840000`): shared-shader-archives-in-five-slot-unreal-version-8-paks
   - Unrailed 2: Back on Track (`01006D00241E6000`): three-component-textures-rgb8--rgb16--rgb32, nvn-shader-caches-in-godot-4-resource-packs
@@ -196,7 +196,7 @@ Not taken from nxnative, Switch 1:
   - RichMan 10 (`0100C1E01666E000`): xor-obfuscated-unityfs-bundles
   - Grand Theft Auto III – The Definitive Edition (`0100C3C012718000`): single-block-unreal-pak-entries-truncated-by-their-6-bit-block-size
   - Plants vs. Zombies: Battle for Neighborville (`0100C56010FD8000`): recording-missing-shader-keys-stalled-replay, split-exclusive-windows-across-an-unconditional-branch, maxwell-pixel-coverage-mask
-  - XCOM 2 Collection (`0100D0B00FB74000`): a-program-introduced-by-an-nsp-update-has-no-base-nca, open-users-handed-over-between-programs, unreal-engine-3-shaders-in-a-shared-buffer
+  - XCOM 2 Collection (`0100D0B00FB74000`): a-program-introduced-by-an-nsp-update-has-no-base-nca, open-users-handed-over-between-programs, unreal-engine-3-shaders-in-a-shared-buffer (taken 2026-12-28)
   - Pinball FX (`0100DA70186D4000`): unreal-engine-dlc-shader-code-archives
   - LUNAR Remastered Collection (`0100DCD01E9EE000`): a-recordings-end-and-links-are-in-control-memory, multi-program-applications-oeexecuteprogram, cri-cpk-archives-with-the-table-of-contents-at-the-end
   - Danganronpa S: Ultimate Summer Camp (`0100DF3014170000`): depth-mode-belongs-to-the-programs-device, stripped-unity-20201-shader-types
@@ -225,19 +225,19 @@ Not taken from nxnative, Switch 1:
   - STAR WARS: Battlefront Classic Collection (`010040701B948000`): vk_ext_4444_formats-and-the-4444-packs, vk_ext_extended_dynamic_state, vulkan-shaders-in-ucfb-archives, vulkan-upload-row-pitch-hint-and-rei-staging-rows, a-read-only-mount-of-the-games-own-save-data, a-save-mount-name-reused-after-unmount
   - Pokémon FireRed Version (`0100554023408000`): the-heap-check-stopped-before-the-app-pool-check, a-texture-pool-of-the-devices-maximum-size
   - SD GUNDAM G GENERATION CROSS RAYS (`010055700CEA8000`): compressible-in-a-pool-the-cpu-writes-is-only-a-hint, an-unhooked-fsreadfile-overload-falls-through-to-the-sdks-own
-  - ACA NEOGEO THE KING OF FIGHTERS '99 (`0100583001DCA000`): sdk-1-the-renderer-is-the-audrenu-service
+  - ACA NEOGEO THE KING OF FIGHTERS '99 (`0100583001DCA000`): sdk-1-the-renderer-is-the-audrenu-service (taken 2026-12-28)
   - Bluey's Happy Snaps (`01005970258FE000`): unreals-allocator-constructor-publishes-its-object
   - Taiko no Tatsujin: Rhythm Festival (`01006B0016AD6000`): audioout-refill-misses-its-deadline-at-the-nominal-device-cadence, audioout-release-events-arrive-late-under-cpu-load
-  - Child of Light Ultimate Edition + Valiant Hearts: The Great War (`01006C70146A2000`): multi-program-applications-oeexecuteprogram
+  - Child of Light Ultimate Edition + Valiant Hearts: The Great War (`01006C70146A2000`): multi-program-applications-oeexecuteprogram (taken 2026-12-28)
   - Stella of The End (`01007200201C8000`): output-format-includes-frame-rate, writetexels-into-a-linear-texture-dropped-the-write, single-stage-programs-bound-with-every-graphics-bit, module-initializers-run-dependencies-first
   - Risk of Rain 2 (`010076D00E4BA000`): the-heap-checks-1-gb-pool-picked-a-games-low-graphics
   - The Room (`010079400BEE0000`): pinching-with-the-mac-mouse
   - The LEGO NINJAGO Movie Video Game (`01007FC00206E000`): sdk-1-the-renderer-is-the-audrenu-service, tt-games-cc4-layout--12-shader-archives-are-unreadable
   - Boomerang Fu (`010081A00EE62000`): the-heap-checks-1-gb-pool-picked-a-games-low-graphics
   - Shadowrun: Dragonfall - Director's Cut (`01008310154C4000`): the-heap-checks-1-gb-pool-picked-a-games-low-graphics
-  - ACA NEOGEO METAL SLUG 2 (`010086300486E000`): sdk-1-the-renderer-is-the-audrenu-service
+  - ACA NEOGEO METAL SLUG 2 (`010086300486E000`): sdk-1-the-renderer-is-the-audrenu-service (taken 2026-12-28)
   - DOOM + DOOM II (`01008CB01E52E000`): an-opengl-capture-finds-no-shaders-in-a-game-that-boots-with-nvn
-  - ACA NEOGEO METAL SLUG X (`01008FD004DB6000`): sdk-1-the-renderer-is-the-audrenu-service
+  - ACA NEOGEO METAL SLUG X (`01008FD004DB6000`): sdk-1-the-renderer-is-the-audrenu-service (taken 2026-12-28)
   - Kingdom Hearts HD 1.5 + 2.5 ReMIX (`010090C022978000`): a-shader-capture-cannot-mount-the-launchers-romfs, vulkan-triangle-fans
   - NEEDY STREAMER OVERLOAD (`0100918018510000`): the-heap-checks-1-gb-pool-picked-a-games-low-graphics
   - Night in the Woods (`0100921006A04000`): unwind-header-with-no-search-table
@@ -245,13 +245,13 @@ Not taken from nxnative, Switch 1:
   - Aokana - Four Rhythms Across the Blue (`0100990011866000`): a-pause-acknowledged-past-its-resume
   - Lorelei and the Laser Eyes (`01009F701688E000`): texture-uploads-wired-whole-pools-when-no-raw-pool-table-was-active
   - DRAGON QUEST MONSTERS: The Dark Prince (`0100A77018EA0000`): suspending-a-thread-waiting-for-an-applet-notification
-  - CHRONO CROSS: THE RADICAL DREAMERS EDITION (`0100AC20128AC000`): fullscreen-program-hand-over-leaves-the-window-covered-on-the-mac, multi-program-applications-oeexecuteprogram
+  - CHRONO CROSS: THE RADICAL DREAMERS EDITION (`0100AC20128AC000`): fullscreen-program-hand-over-leaves-the-window-covered-on-the-mac, multi-program-applications-oeexecuteprogram (taken 2026-12-28)
   - Shantae: Risky's Revenge - Director's Cut (`0100ADA012370000`): avc-input-slots-let-an-interleaved-stream-reach-its-audio
   - Chained Beasts (`0100B04026946000`): posix-close-fcntl-read-write-on-host-sockets-and-offline-linux-errno
   - The Game of Life 2 (`0100B620139D8000`): a-3d-texture-in-a-2d-array-slot-binds-the-zero-2d-array
-  - ACA NEOGEO THE KING OF FIGHTERS 2000 (`0100B97002B44000`): sdk-1-the-renderer-is-the-audrenu-service
+  - ACA NEOGEO THE KING OF FIGHTERS 2000 (`0100B97002B44000`): sdk-1-the-renderer-is-the-audrenu-service (taken 2026-12-28)
   - Transistor (`0100BE500BEA2000`): tight-clock-polling-spin-loops-without-yields
-  - Baten Kaitos I & II HD Remaster (`0100C07018CA6000`): multi-program-applications-oeexecuteprogram
+  - Baten Kaitos I & II HD Remaster (`0100C07018CA6000`): multi-program-applications-oeexecuteprogram (taken 2026-12-28)
   - Double Dragon & Kunio-kun: Retro Brawler Bundle (`0100C0E00F0AC000`): friendsgetfriendlist-succeeds-empty-offline
   - Shadowrun: Hong Kong - Extended Edition (`0100C610154CA000`): the-heap-checks-1-gb-pool-picked-a-games-low-graphics
   - Avatar Legends: The Fighting Game (`0100CBB027BA4000`): online-sdks-in-nros
@@ -323,6 +323,13 @@ New games left out, by what each needs:
 - The fork or project copy has no profile folder the importer can read (11): Catherine: Full Body (Korean / Chinese release) (`0100BC4010896000`), Farming Simulator: Nintendo Switch Edition (`0100D04004176000`), Mario Kart 8 (`000500001010EC00`), Musou Orochi 2 Ultimate (`0100153006300000`), Street Fighter® 30th Anniversary Collection (`0100024008310000`), The Bridge Curse: Road to Salvation (`01006BD019A78000`), The Duskbloods Network Test (`0400D1D02399A000`), Umineko no Naku Koro ni Saku ~Nekobako to Musou no Koukyoukyoku~ (`01006A300BA2C000`), 三国志13 威力加强版 (`0100A9700F27A000`), 三国志8 REMAKE 亚洲版（含 PK 支持·实验性） (`010019D01D736000`), 三国志8 REMAKE 威力加强版（实验） (`010019D01D736001`).
 - They need a `DM_` switch no code here reads (7): Endless Ocean Luminous (`010067B017588000`): DM_VK_BEZEL_SSBO_FAST; Fire Emblem Warriors (`0100F15003E64000`): DM_VK_TBUF_GW_SB; MOBILE SUIT GUNDAM SEED BATTLE DESTINY REMASTERED (`010093C01F256000`): DM_VK_TU_NOLRZFC; Snipperclips (`0100704000B3A000`): DM_PAD_TYPE; Sunseed Island (`01002960228C4000`): DM_MOVIE_IDLE_EOS; The Hong Kong Massacre (`01001950137D8000`): DM_HKM_RES1080, DM_HKM_SKIPALL, DM_HKM_SKIPINTRO; The Plucky Squire (`01006BD018B54000`): DM_VK_RP_BAR_NARROW.
 - An OpenGL window on Android (6): see "OpenGL games" below.
+- OpenGL games (`gl_capture.tsv`): no OpenGL window here (27): Barony (`0100A4E00F670000`), Chicory: A Colorful Tale (`0100DEC01622A000`), Darkest Dungeon (`01008A700989A000`), Darkest Dungeon (`01008F1008DA6000`), Downwell (`010093D00C726000`), Eigengrau (`010079701C15C000`), Hyper Light Drifter - Special Edition (`01003B200B372000`), Katana ZERO (`010029600D56A000`), LIMBO (`01009C8009026000`), Layton's Mystery Journey: Katrielle and the Millionaires' Conspiracy – Deluxe Edition (`0100FB700D224000`), Mecha Ritz: Steel Rondo (`0100584014660000`), NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO (`01003F800CF5C000`), Risk of Rain Returns (`0100D1801A0F4000`), River City Girls Zero (`0100E2D015DEA000`), Shantae (`0100430013120000`), Sir Happenlance (`010082101943E000`), Sophstar (`01000EF0185BE000`), TetherGeist (`0100B05026436000`), The Case of the Golden Idol (`0100D1C01B5B6000`), The Cosmic Wheel Sisterhood (`010013401ABDC000`), The Journey Down Trilogy (`01008EF00C900000`), Tiny Thor (`010002401AE94000`), Tomb Raider I-III Remastered Starring Lara Croft (`010024601BB16000`), Tomb Raider IV-VI Remastered (`0100BC101C896000`), Unrailed! (`010042C011476000`), Xuan Yuan Sword: Mists Beyond the Mountains (`010037C01B982000`), Yoku's Island Express (`010002D00632E000`).
+- Their launcher file sets switches no code here reads, or calls the game unfinished (`android.tsv`) (12): Another Eden Begins (`0100F3E024DFC000`), Doodle Games Bundle (`010002B013452000`), Dōkyūsei: Bangin' Summer - Home Edition (`01008DB0202DA000`), Five Nights at Freddy's: Sister Location (`01003B200E440000`), Freddy Fazbear's Pizzeria Simulator (`01009C000E442000`), Muv-Luv REMASTERED (`0100F3F01D6EE000`), Perky Little Things (`01005CD012DC0000`), SWORD ART ONLINE: FATAL BULLET Complete Edition (`01005DF00DC26000`), Saints Row: The Third - The Full Package (`0100DE600BEEE000`), Ultimate Custom Night (`010033500E444000`), Valkyria Chronicles (`0100CAF00B744000`), Yu-Gi-Oh! Legacy of the Duelist : Link Evolution (`010022400BE5A000`).
+- A `game.tsv` key no code here reads (multi-program titles: `program_of`) (7): BLUE REFLECTION Quartet (`0100DBD024EF6001`), BLUE REFLECTION Quartet (`0100DBD024EF6003`), BLUE REFLECTION Quartet (`0100DBD024EF6004`), KINGDOM HEARTS Theater (`010090C022978005`), METAL GEAR SOLID 4: Guns of the Patriots - Master Collection Version (Database) (`0100D0B01C4F4001`), METAL GEAR SOLID 4: Guns of the Patriots - Master Collection Version (MGS1) (`0100D0B01C4F4003`), Super Mario 3D All-Stars: Super Mario Galaxy (`010049900F546003`).
+- A `game.tsv` key no code here reads (8): BLUE REFLECTION Quartet (`0100DBD024EF6000`), DELTARUNE (`0100A0D022A68000`), Drag x Drive (`040041601D83A000`), Hatsune Miku: Project DIVA MEGA39's (`0100F3100DA46000`), Kingdom Come: Deliverance - Royal Edition (`0100650018FE0000`), Spelunky 2 (`01007EC013ABC000`), SpongeBob SquarePants: Battle for Bikini Bottom - Rehydrated (`010062800D39C000`), WRC 9 FIA World Rally Championship (`01001A0011798000`).
+- Files the importer does not know (a reader's own table, a capture or a prewarm seed) (7): Beyond Good & Evil - 20th Anniversary Edition (`0100E0A01DD20000`), Crypt of the NecroDancer (`0100CEA007D08000`), NARUTO SHIPPUDEN: Ultimate Ninja STORM 4 ROAD TO BORUTO (`010084D00CF5E000`), Super Mario Galaxy 2 – Nintendo Switch 2 Edition (`0400FD8022DAA000`), The Talos Principle (`010092A00D43C000`), Timespinner (`0100DD300CF3A000`), WRC Generations - The FIA WRC Official Game (`0100041018810000`).
+- They need a `DM_` switch no code here reads (2): Snipperclips (`0100704000B3A000`): DM_PAD_TYPE; Sunseed Island (`01002960228C4000`): DM_MOVIE_IDLE_EOS.
+- An OpenGL window on Android, which this app does not have (6): 30XX (`010059B017F9E000`), Eastward (`010071B00F63A000`), FM24 Touch (`01008B101B87A000`), Fire Emblem: Shadow Dragon and the Blade of Light (`0100A12011CC8000`), Layton's Mystery Journey: Katrielle and the Millionaires' Conspiracy DX+ (`0100FDB00AA80000`), The Smurfs Mission Vileaf (`010040A01407E000`).
 - The `programs` key: one profile for two programs (as above) (3): METAL GEAR SOLID 4: Guns of the Patriots - Master Collection Version (`0100D0B01C4F4000`), METAL GEAR SOLID: Peace Walker - Master Collection Version (Japan) (`0100C6F01C4F8000`), METAL GEAR SOLID: Peace Walker - Master Collection Version (`010099801C4FA000`).
 - A Switch 2 profile with an alias region of 12 GiB or more (3): MOUSE: P.I. For Hire (`040094B02455C000`), Starsand Island (`0400C3F0272EE000`), Yakuza Kiwami (`0400F65024266000`).
 - Still as said above: changes of `ttdat.py`, `ue_cvar.py` or `hle_movie.c` (2): ABZU (`0100C1300BBC6000`), LEGO MARVEL Super Heroes 2 (`01007690040A0000`).
@@ -332,7 +339,6 @@ New games left out, by what each needs:
 - The rewriter's `jump_masked_tbnz` (peanuts-native #856), a change for every game (1): Resident Evil Revelations (`0100643002136000`).
 - A heap check change before the app pool check (as Pokémon FireRed above) (1): Pokémon FireRed Version (Spanish Ver.) (`0100EB702342C000`).
 - Still as said above: a rewriter change (peanuts-native #2513) (1): Brothers: A Tale of Two Sons (`01000D500D08A000`).
-- Still as said above: audio on SDK 7 (1): Disgaea 4 Complete+ (`0100A9800E9B4000`).
 - A cut of nxnative's `engine_patches.py` (as above) (1): Atelier Lydie & Suelle: The Alchemists and the Mysterious Paintings (`0100512005AD2000`).
 - Vulkan drawing with no tried `baseline` (as above) (1): Return to Monkey Island (`010021101831E000`).
 - Two app changes of its own that are not here (peanuts-native #2344 and its partner) (1): Scott Pilgrim EX (`0100D59022590000`).
@@ -370,3 +376,34 @@ Left out, by what each needs. "Computer's OpenGL": calls that OpenGL ES does not
 | Darkest Dungeon (`01008A700989A000`, 1.0.2) | another release of the one taken, on SDK 3.6 with a memory layout of its own |
 | Sir Happenlance (`010082101943E000`) | a computer's OpenGL 3.3, shaders that pick one of 32 textures by a variable |
 | Tiny Thor (`010002401AE94000`) | its opening movie is drawn by NVN with shaders of its own GLSLC, with no captured rows |
+## 1.9.3 (2026-12-28)
+What the tools and the app did not read in other projects' profiles, looked at one by one. Taken since, all untested here: 78 games (their lines above are gone). What changed:
+- **Collections** (`program_of`, `programs`, `launch_param`): Mac packing hints. Here each program is a profile and a pack of its own. The importer leaves the keys out and says so; `imported.tsv`'s `name` tells programs of one name apart.
+- **Keys, files and launcher switches of other apps**: `KEYS_LEFT`, `FILES_LEFT`, `ANDROID_LEFT` and `OPTIONS_LEFT` in `tools/profiles/import_profile.py` list each with the reason it can go. A name that is not there still stops the import.
+- **Tables that are a sample** (`shader_scan full`, `shader_coverage partial`): left out, so Prepare takes the dump's own.
+- **Shaders made at the game's start, with no captured rows**: no project has the rows in its history. `glslc_outputs` in `game.tsv` makes the app save them on the phone: Prepare starts the game once and finishes with them.
+- **Readers**: XCOM 2's shared shader buffers, version 5 and 7 UbiArt archives (Child of Light, Valiant Hearts), Chrono Cross's copied shader.
+- Disgaea 4 Complete+ and the four SDK 1 ACA NEOGEO games: the sound fixes they were left out for are already in this app.
+Still out, with the reason found:
+| Game | What it needs |
+| METAL GEAR SOLID 4 collection, programs 0, 1 and 3 | program 0 would change the card of players who have program 2; program 3 needs two shaders made at run time |
+| METAL GEAR SOLID: Peace Walker | its program 1 has cuts of its own (`patches.py`) |
+| BLUE REFLECTION Quartet, programs 0, 1, 3 and 4 | program 0 draws nothing; 1, 3 and 4 draw with shaders of program 2's files, and a library here is made of one program's |
+| KINGDOM HEARTS Theater | its Vulkan shaders, saved from an owner's own game |
+| Super Mario Galaxy (3D All-Stars) | a 32-bit game on Vulkan; Super Mario Galaxy has its own profile |
+| DELTARUNE, Yu-Gi-Oh! Legacy of the Duelist, Five Nights at Freddy's Sister Location, Ultimate Custom Night, Freddy Fazbear's Pizzeria Simulator, 同級生, Doodle Games | OpenGL |
+| Drag x Drive | a Switch 2 draw control and the Joy-Con 2 mouse |
+| Hatsune Miku: Project DIVA MEGA39's | three movie and sound changes of nxnative's host |
+| Kingdom Come: Deliverance | a reader of CryEngine's Oodle archives |
+| Spelunky 2 | a memory alignment row in the host and a reader of its encrypted archive |
+| SpongeBob: Battle for Bikini Bottom - Rehydrated | its `game.tsv` names no build |
+| WRC 9, WRC Generations | graphics fixes, and a reader of the second one's archives; the first one's author has not shown it in play |
+| Beyond Good & Evil - 20th Anniversary Edition | a reader of Jade's archives |
+| The Talos Principle, Timespinner, Crypt of the NecroDancer, Super Mario Galaxy 2 (Switch 2), Muv-Luv, Perky Little Things | they draw with Vulkan and their profile was tried on a Mac or another graphics layer alone |
+| NARUTO STORM 4 | switches of its author's rewriter |
+| SAINTS ROW: THE THIRD | a copy of drawn pictures back to memory (black without it) and a reader of its archives |
+| Another Eden | branches longer than 128 MB in the rewriter |
+| Valkyria Chronicles | a 32-bit game its author calls unfinished |
+| SWORD ART ONLINE: FATAL BULLET | texture memory mapped in parts (title and icons black without it) and texture buffers read as 1D textures |
+| Sunseed Island | a stopgap in its author's host; the cause is not known |
+| Snipperclips | a pair of single Joy-Con, which this app does not offer the game |
