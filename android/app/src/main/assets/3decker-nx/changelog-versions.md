@@ -1,5 +1,30 @@
 # Changelog de 3decker-NX
 
+## 1.9.1 (2026-12-27)
+
+**Resumen:** 118 juegos más para probar, guardar estados también en Legacy, un Inicio que muestra más juegos en la misma ventana y un arreglo en prueba para quien juega en una TV.
+
+### Juegos nuevos (sin probar)
+- Entre ellos: The Witcher 3: Wild Hunt, BioShock Remastered y BioShock 2 Remastered, Borderlands 2, Final Fantasy X/X-2 HD Remaster, Wolfenstein II, Ni no Kuni II, Ys IX, Fire Emblem Warriors: Three Hopes, Dragon Quest Monsters: The Dark Prince, Tactics Ogre: Reborn, Star Wars: Knights of the Old Republic, LEGO DC Super-Villains, Miitopia, GRIS y Firewatch.
+- La lista completa está en la app y en nuestra lista de compatibilidad. No tenemos estos juegos: unos irán y otros no. Cuéntanos con **Reportar este juego**.
+- Actualizaciones nuevas aceptadas: Hollow Knight: Silksong 1.1.33404, It Takes Two 1.0.5, Super Mario Party Jamboree 2.4.0, Super Bomberman R 2 1.3.2 y Castlevania: Belmont's Curse 1.1.4.
+
+### Nuevo
+- **Guardar estados en Legacy:** la APK Legacy ya puede guardar y cargar cualquier momento de un juego de Switch 1. Probado con Super Mario Odyssey en nuestro teléfono moderno, todavía no en Android 10 a 12. En Mali aún no.
+- Inicio: **Mostrar más** añade los demás juegos en la misma ventana.
+- Si el archivo .nup de un juego se copió incompleto, Jugar te avisa antes de que el juego se cierre solo.
+- Mensajes más claros cuando la preparación se para porque falta una carpeta o un archivo está dañado.
+- Una sola pregunta, una sola vez: ¿qué idioma te gustaría después? Solo se envía si tocas Enviar.
+
+### Arreglos en prueba
+- **Jugar en una TV o con un dock:** al cerrar el juego, la app ya no debería quedarse sin responder. Solo lo probamos con una TV simulada.
+- **Resident Evil Requiem y Devil May Cry 5:** imagen que faltaba y cierres tempranos.
+- **Hollow Knight: Silksong (Switch 2):** el cierre al arrancar.
+- **Super Bomberman R 2:** el cierre en medio de una partida.
+
+### Qué hacer al actualizar
+- Instala el APK encima de la versión que tienes. Tus juegos preparados y tus partidas se mantienen, y no hay que preparar nada otra vez.
+
 ## 1.9.0 (2026-12-27)
 
 **Resumen:** guarda y recupera cualquier momento de un juego de Switch 1 (experimental), avisos de mejora en tus juegos preparados y varios arreglos en prueba.

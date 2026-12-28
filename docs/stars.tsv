@@ -1,22 +1,22 @@
 # The opinions players sent from the app up to 2026-12-27, by stars and by "Would you recommend it to a friend?" (tools/release/stars.py)
-5	390
-4	58
-3	20
-2	6
+5	411
+4	62
+3	22
+2	7
 1	15
-yes	259
-maybe	37
+yes	271
+maybe	42
 no	16
-gpu adreno 5	128
+gpu adreno 5	135
 app 1.8.0 5	84
-gpu mali 5	71
-gpu fast 5	177
+gpu mali 5	74
+gpu fast 5	186
 gpu adreno 4	19
 app 1.8.0 4	8
-gpu fast 4	24
+gpu fast 4	27
 gpu fast 3	9
 app 1.8.0 3	2
-gpu other 5	14
+gpu other 5	16
 gpu fast 1	2
 app 1.8.0 1	1
 gpu other 3	2
@@ -30,7 +30,7 @@ app 1.8.2 4	1
 gpu adreno 2	4
 app 1.8.2 2	1
 app 1.8.2 1	1
-gpu mali 3	4
+gpu mali 3	6
 app 1.8.2 3	1
 app 1.8.3 1	3
 app 1.8.3 5	102
@@ -45,14 +45,20 @@ app 1.8.4 1	7
 app 1.8.4 3	9
 app 1.8.4 4	15
 gpu adreno 1	2
-gpu mali 2	1
+gpu mali 2	2
 app 1.8.4 2	1
-app 1.8.5 5	27
+app 1.8.5 5	28
 app 1.8.5 4	5
-app 1.8.6 5	35
+app 1.8.6 5	38
 app 1.8.6 4	3
 app 1.8.5 1	1
 app 1.8.6 2	1
-why picture	1
+why picture	3
 app 1.8.6 1	1
 why hard	1
+app 1.8.6 3	2
+gpu other 4	1
+app 1.9.0 4	4
+app 1.9.0 5	17
+app 1.9.0 2	1
+why other	1

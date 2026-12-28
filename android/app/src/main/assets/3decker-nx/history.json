@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "1.9.1",
-   "date": "-"
+   "date": "2026-12-27"
   },
   {
    "version": "1.9.0",
@@ -3491,7 +3491,7 @@
   {
    "id": "1.9.1-version-0100ba4026e94000",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100BA4026E94000"
    ],
@@ -3509,7 +3509,7 @@
   {
    "id": "1.9.1-version-0100b87017d94000",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100B87017D94000"
    ],
@@ -3527,7 +3527,7 @@
   {
    "id": "1.9.1-version-0100965017338000",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100965017338000"
    ],
@@ -3545,7 +3545,7 @@
   {
    "id": "1.9.1-version-010092a0172e4000",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010092A0172E4000"
    ],
@@ -3563,7 +3563,7 @@
   {
    "id": "1.9.1-version-010013c00e930000",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010013C00E930000"
    ],
@@ -3581,7 +3581,7 @@
   {
    "id": "1.9.1-ventana-idioma",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [],
    "kind": "nuevo",
    "status": "en prueba",
@@ -3598,7 +3598,7 @@
   {
    "id": "1.9.1-tv-mandos-al-cerrar",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3615,7 +3615,7 @@
   {
    "id": "1.9.1-sonido-salida-virtual",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "040013C00E930000"
    ],
@@ -3634,7 +3634,7 @@
   {
    "id": "1.9.1-requiem-listas",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0400A58024718000"
    ],
@@ -3653,7 +3653,7 @@
   {
    "id": "1.9.1-preparar-avisos-claros",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -3670,7 +3670,7 @@
   {
    "id": "1.9.1-perfil-zenonia-1",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01006BE029808000"
    ],
@@ -3688,7 +3688,7 @@
   {
    "id": "1.9.1-perfil-ys-ix-monstrum-nox",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100E390124D8000"
    ],
@@ -3706,7 +3706,7 @@
   {
    "id": "1.9.1-perfil-yo-kai-gakuen-y-waiwai-gakuen-seikatsu",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010051D010FC2000"
    ],
@@ -3724,7 +3724,7 @@
   {
    "id": "1.9.1-perfil-wolfenstein-ii-the-new-colossus",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01009040091E0000"
    ],
@@ -3742,7 +3742,7 @@
   {
    "id": "1.9.1-perfil-volcano-princess",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01007CB025C58000"
    ],
@@ -3760,7 +3760,7 @@
   {
    "id": "1.9.1-perfil-velocity-2x",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010002800B818000"
    ],
@@ -3778,7 +3778,7 @@
   {
    "id": "1.9.1-perfil-troublemaker",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01001040220E8000"
    ],
@@ -3796,7 +3796,7 @@
   {
    "id": "1.9.1-perfil-touhou-mystias-izakaya",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01000BA01D500000"
    ],
@@ -3814,7 +3814,7 @@
   {
    "id": "1.9.1-perfil-touhou-danmaku-kagura-phantasia-lost",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010082301EC24000"
    ],
@@ -3832,7 +3832,7 @@
   {
    "id": "1.9.1-perfil-thronebreaker-the-witcher-tales",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100E910103B4000"
    ],
@@ -3850,7 +3850,7 @@
   {
    "id": "1.9.1-perfil-the-witcher-3-wild-hunt-complete-edition",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010019C00E9CC000"
    ],
@@ -3868,7 +3868,7 @@
   {
    "id": "1.9.1-perfil-the-sokoban",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01003B4015BE4000"
    ],
@@ -3886,7 +3886,7 @@
   {
    "id": "1.9.1-perfil-the-mortuary-assistant",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010068201A48C000"
    ],
@@ -3904,7 +3904,7 @@
   {
    "id": "1.9.1-perfil-the-lego-ninjago-movie-video-game",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01000CE002072000"
    ],
@@ -3922,7 +3922,7 @@
   {
    "id": "1.9.1-perfil-the-house-in-fata-morgana-dreams-of-the-revenants-edition",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010016101100A000"
    ],
@@ -3940,7 +3940,7 @@
   {
    "id": "1.9.1-perfil-the-game-of-life-for-nintendo-switch",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010012B020FDA000"
    ],
@@ -3958,7 +3958,7 @@
   {
    "id": "1.9.1-perfil-the-expanse-a-telltale-series-deluxe-edition",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01001DD020796000"
    ],
@@ -3976,7 +3976,7 @@
   {
    "id": "1.9.1-perfil-the-diofield-chronicle",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010032B015D66000"
    ],
@@ -3994,7 +3994,7 @@
   {
    "id": "1.9.1-perfil-taiko-no-tatsujin-rhythm-festival",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100BCA0135A0000"
    ],
@@ -4012,7 +4012,7 @@
   {
    "id": "1.9.1-perfil-taiko-no-tatsujin-drum-n-fun",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01002C000B552000"
    ],
@@ -4033,7 +4033,7 @@
   {
    "id": "1.9.1-perfil-tactics-ogre-reborn",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100E12013C1A000"
    ],
@@ -4054,7 +4054,7 @@
   {
    "id": "1.9.1-perfil-super-robot-wars-x",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010026800E304000"
    ],
@@ -4075,7 +4075,7 @@
   {
    "id": "1.9.1-perfil-storm-boy",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010040D00BCF4000"
    ],
@@ -4093,7 +4093,7 @@
   {
    "id": "1.9.1-perfil-stitch",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010025801CEA8000"
    ],
@@ -4111,7 +4111,7 @@
   {
    "id": "1.9.1-perfil-starvaders",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100F57028F40000"
    ],
@@ -4132,7 +4132,7 @@
   {
    "id": "1.9.1-perfil-star-wars-knights-of-the-old-republic",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100854015868000"
    ],
@@ -4150,7 +4150,7 @@
   {
    "id": "1.9.1-perfil-spelunker-hd-deluxe",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010042B015582000"
    ],
@@ -4168,7 +4168,7 @@
   {
    "id": "1.9.1-perfil-slots-daggers",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100A23026CF6000"
    ],
@@ -4186,7 +4186,7 @@
   {
    "id": "1.9.1-perfil-shantae-advance-risky-revolution",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010031101D400000"
    ],
@@ -4204,7 +4204,7 @@
   {
    "id": "1.9.1-perfil-scott-pilgrim-vs-the-world-the-game",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100394011C30000"
    ],
@@ -4222,7 +4222,7 @@
   {
    "id": "1.9.1-perfil-s-t-a-l-k-e-r-call-of-prypiat",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010008E01E32A000"
    ],
@@ -4240,7 +4240,7 @@
   {
    "id": "1.9.1-perfil-rogue-robots",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100F3B010F56000"
    ],
@@ -4258,7 +4258,7 @@
   {
    "id": "1.9.1-perfil-rive-ultimate-edition",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010069C00401A000"
    ],
@@ -4276,7 +4276,7 @@
   {
    "id": "1.9.1-perfil-risk-of-rain",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100AAA00ACBE000"
    ],
@@ -4294,7 +4294,7 @@
   {
    "id": "1.9.1-perfil-richman-4-fun",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010068B0185E8000"
    ],
@@ -4312,7 +4312,7 @@
   {
    "id": "1.9.1-perfil-r-ussir-code-de-la-route",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100EA300DE6E000"
    ],
@@ -4330,7 +4330,7 @@
   {
    "id": "1.9.1-perfil-r-type-tactics-i-ii-cosmos",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01003A8019D74000"
    ],
@@ -4348,7 +4348,7 @@
   {
    "id": "1.9.1-perfil-pode",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01009440095FE000"
    ],
@@ -4366,7 +4366,7 @@
   {
    "id": "1.9.1-perfil-patapon-1-2-replay",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01006DC020DB8000"
    ],
@@ -4384,7 +4384,7 @@
   {
    "id": "1.9.1-perfil-outbound",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100ED9024EB8000"
    ],
@@ -4402,7 +4402,7 @@
   {
    "id": "1.9.1-perfil-opus-the-day-we-found-earth",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010049C0075F0000"
    ],
@@ -4420,7 +4420,7 @@
   {
    "id": "1.9.1-perfil-ni-no-kuni-ii-revenant-kingdom",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100BE7013E06000"
    ],
@@ -4438,7 +4438,7 @@
   {
    "id": "1.9.1-perfil-namco-museum-archives-vol-2",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100BCE010E1A000"
    ],
@@ -4456,7 +4456,7 @@
   {
    "id": "1.9.1-perfil-namco-museum-archives-vol-1",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010084E010E18000"
    ],
@@ -4474,7 +4474,7 @@
   {
    "id": "1.9.1-perfil-mysims",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010040601FFDE000"
    ],
@@ -4492,7 +4492,7 @@
   {
    "id": "1.9.1-perfil-my-little-puppy",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01005EB0269DE000"
    ],
@@ -4513,7 +4513,7 @@
   {
    "id": "1.9.1-perfil-muse-dash",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01008E200C5C2000"
    ],
@@ -4531,7 +4531,7 @@
   {
    "id": "1.9.1-perfil-miyamoto",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100A3E015E2C000"
    ],
@@ -4549,7 +4549,7 @@
   {
    "id": "1.9.1-perfil-miitopia",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01003DA010E8A000"
    ],
@@ -4567,7 +4567,7 @@
   {
    "id": "1.9.1-perfil-metal-gear-solid-4-guns-of-the-patriots",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100D0B01C4F4002"
    ],
@@ -4588,7 +4588,7 @@
   {
    "id": "1.9.1-perfil-mary-skelter-2",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01003DE00C95E000"
    ],
@@ -4606,7 +4606,7 @@
   {
    "id": "1.9.1-perfil-manual-samuel",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100748009A28000"
    ],
@@ -4624,7 +4624,7 @@
   {
    "id": "1.9.1-perfil-maid-of-salvation",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01002AA026586000"
    ],
@@ -4642,7 +4642,7 @@
   {
    "id": "1.9.1-perfil-love-is-all-around-2",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100D2C024D06000"
    ],
@@ -4660,7 +4660,7 @@
   {
    "id": "1.9.1-perfil-lollipop-chainsaw-repop-nintendo-switch-2-edition-ns2",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0400DD301A686001"
    ],
@@ -4679,7 +4679,7 @@
   {
    "id": "1.9.1-perfil-life-is-strange-2",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100FD101186C000"
    ],
@@ -4697,7 +4697,7 @@
   {
    "id": "1.9.1-perfil-lego-the-incredibles",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100F19006E04000"
    ],
@@ -4715,7 +4715,7 @@
   {
    "id": "1.9.1-perfil-lego-party",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100A760232D2000"
    ],
@@ -4733,7 +4733,7 @@
   {
    "id": "1.9.1-perfil-lego-dc-super-villains",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010070D009FEC000"
    ],
@@ -4751,7 +4751,7 @@
   {
    "id": "1.9.1-perfil-kynseed",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100783020A1A000"
    ],
@@ -4772,7 +4772,7 @@
   {
    "id": "1.9.1-perfil-king-of-tokyo",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100204021538000"
    ],
@@ -4790,7 +4790,7 @@
   {
    "id": "1.9.1-perfil-jack-jeanne",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010036D01937E000"
    ],
@@ -4808,7 +4808,7 @@
   {
    "id": "1.9.1-perfil-istanbul-digital-edition",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01008E700CAAC000"
    ],
@@ -4826,7 +4826,7 @@
   {
    "id": "1.9.1-perfil-islanders-new-shores",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100522020894000"
    ],
@@ -4844,7 +4844,7 @@
   {
    "id": "1.9.1-perfil-islanders",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100522014E10000"
    ],
@@ -4862,7 +4862,7 @@
   {
    "id": "1.9.1-perfil-iron-meat",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100367012A7E000"
    ],
@@ -4880,7 +4880,7 @@
   {
    "id": "1.9.1-perfil-ibb-obb",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100E09009600000"
    ],
@@ -4898,7 +4898,7 @@
   {
    "id": "1.9.1-perfil-hot-wheels-unleashed-2-turbocharged",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01001BE01908C000"
    ],
@@ -4919,7 +4919,7 @@
   {
    "id": "1.9.1-perfil-haven",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100E2600DBAA000"
    ],
@@ -4937,7 +4937,7 @@
   {
    "id": "1.9.1-perfil-hand-of-fate-2",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01003620068EA000"
    ],
@@ -4955,7 +4955,7 @@
   {
    "id": "1.9.1-perfil-gundam-breaker-4",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010025C0145D4000"
    ],
@@ -4973,7 +4973,7 @@
   {
    "id": "1.9.1-perfil-gris",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100E1700C31C000"
    ],
@@ -4991,7 +4991,7 @@
   {
    "id": "1.9.1-perfil-grindstone",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100538012496000"
    ],
@@ -5009,7 +5009,7 @@
   {
    "id": "1.9.1-perfil-grammarian-ltd",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100687019644000"
    ],
@@ -5027,7 +5027,7 @@
   {
    "id": "1.9.1-perfil-godzilla-destroy-all-monsters-melee-remastered",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100A00026D70000"
    ],
@@ -5048,7 +5048,7 @@
   {
    "id": "1.9.1-perfil-game-boy-nintendo-classics",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100C62011050000"
    ],
@@ -5066,7 +5066,7 @@
   {
    "id": "1.9.1-perfil-game-boy-advance-nintendo-classics",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010012F017576000"
    ],
@@ -5084,7 +5084,7 @@
   {
    "id": "1.9.1-perfil-firewatch",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100AC300919A000"
    ],
@@ -5102,7 +5102,7 @@
   {
    "id": "1.9.1-perfil-fire-emblem-warriors-three-hopes",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100EE40143B6000"
    ],
@@ -5120,7 +5120,7 @@
   {
    "id": "1.9.1-perfil-final-fantasy-x-x-2-hd-remaster",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100B3600AE9A000"
    ],
@@ -5138,7 +5138,7 @@
   {
    "id": "1.9.1-perfil-final-fantasy-ii-pixel-remaster",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01006B7014156000"
    ],
@@ -5156,7 +5156,7 @@
   {
    "id": "1.9.1-perfil-fast-rmx",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01009510001CA000"
    ],
@@ -5174,7 +5174,7 @@
   {
    "id": "1.9.1-perfil-eternal-palace-sakura",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100BC402704C000"
    ],
@@ -5192,7 +5192,7 @@
   {
    "id": "1.9.1-perfil-emio-the-smiling-man-famicom-detective-club",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100A9501759E000"
    ],
@@ -5213,7 +5213,7 @@
   {
    "id": "1.9.1-perfil-dragon-quest-x-rise-of-the-five-tribes-offline",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100E2E0152E4000"
    ],
@@ -5231,7 +5231,7 @@
   {
    "id": "1.9.1-perfil-dragon-quest-monsters-the-dark-prince",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100A77018EA0000"
    ],
@@ -5249,7 +5249,7 @@
   {
    "id": "1.9.1-perfil-dome-keeper",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100316025376000"
    ],
@@ -5267,7 +5267,7 @@
   {
    "id": "1.9.1-perfil-dog-man-mission-impawsible",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100D90020486000"
    ],
@@ -5285,7 +5285,7 @@
   {
    "id": "1.9.1-perfil-dicevaders",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01000C0029156000"
    ],
@@ -5303,7 +5303,7 @@
   {
    "id": "1.9.1-perfil-dark-auction",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010029A0250DE000"
    ],
@@ -5321,7 +5321,7 @@
   {
    "id": "1.9.1-perfil-danganronpa-v3-killing-harmony-anniversary-edition-asian-release",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01001AB0140F2000"
    ],
@@ -5339,7 +5339,7 @@
   {
    "id": "1.9.1-perfil-danganronpa-trigger-happy-havoc-anniversary-edition-asian-release",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100BF70140EE000"
    ],
@@ -5357,7 +5357,7 @@
   {
    "id": "1.9.1-perfil-danganronpa-s-ultimate-summer-camp-asian-release",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100AA50140CA000"
    ],
@@ -5375,7 +5375,7 @@
   {
    "id": "1.9.1-perfil-danganronpa-2-goodbye-despair-anniversary-edition-asian-release",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01000D20140F0000"
    ],
@@ -5393,7 +5393,7 @@
   {
    "id": "1.9.1-perfil-curious-expedition-2",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010033500E0DC000"
    ],
@@ -5411,7 +5411,7 @@
   {
    "id": "1.9.1-perfil-curious-expedition",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010079500E0DA000"
    ],
@@ -5429,7 +5429,7 @@
   {
    "id": "1.9.1-perfil-cultist-simulator-initiate-edition",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01006F40119B6000"
    ],
@@ -5447,7 +5447,7 @@
   {
    "id": "1.9.1-perfil-cubic-cosmos",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01000500296CA000"
    ],
@@ -5465,7 +5465,7 @@
   {
    "id": "1.9.1-perfil-cruisn-blast",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100B41013C82000"
    ],
@@ -5483,7 +5483,7 @@
   {
    "id": "1.9.1-perfil-contra-anniversary-collection",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100DCA00DA7E000"
    ],
@@ -5501,7 +5501,7 @@
   {
    "id": "1.9.1-perfil-cloverpit",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100ABA02501A000"
    ],
@@ -5519,7 +5519,7 @@
   {
    "id": "1.9.1-perfil-citizen-sleeper-2-starward-vector",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100B4001F81C000"
    ],
@@ -5537,7 +5537,7 @@
   {
    "id": "1.9.1-perfil-citizen-sleeper",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100A650179CA000"
    ],
@@ -5555,7 +5555,7 @@
   {
    "id": "1.9.1-perfil-bustafellows-season2",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100F6F0207CC000"
    ],
@@ -5573,7 +5573,7 @@
   {
    "id": "1.9.1-perfil-bustafellows",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100A9101418C000"
    ],
@@ -5591,7 +5591,7 @@
   {
    "id": "1.9.1-perfil-bubsy-4d-ns2",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0400F9E025342000"
    ],
@@ -5610,7 +5610,7 @@
   {
    "id": "1.9.1-perfil-borderlands-2",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010096F00FF22000"
    ],
@@ -5628,7 +5628,7 @@
   {
    "id": "1.9.1-perfil-boomerang-fu",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010081A00EE62000"
    ],
@@ -5649,7 +5649,7 @@
   {
    "id": "1.9.1-perfil-blueys-quest-for-the-gold-pen",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100EF802631A000"
    ],
@@ -5667,7 +5667,7 @@
   {
    "id": "1.9.1-perfil-blanc",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010039501405E000"
    ],
@@ -5685,7 +5685,7 @@
   {
    "id": "1.9.1-perfil-biped-2",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01004240237F6000"
    ],
@@ -5703,7 +5703,7 @@
   {
    "id": "1.9.1-perfil-biped",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "010067E01198A000"
    ],
@@ -5721,7 +5721,7 @@
   {
    "id": "1.9.1-perfil-bioshock-remastered",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100AD10102B2000"
    ],
@@ -5742,7 +5742,7 @@
   {
    "id": "1.9.1-perfil-bioshock-2-remastered",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01002620102C6000"
    ],
@@ -5760,7 +5760,7 @@
   {
    "id": "1.9.1-perfil-beyond-blue",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100DBC012C9E000"
    ],
@@ -5778,7 +5778,7 @@
   {
    "id": "1.9.1-perfil-beyblade-x-evobattle",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100D9702286C000"
    ],
@@ -5796,7 +5796,7 @@
   {
    "id": "1.9.1-perfil-ben-10",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "01006E1004404000"
    ],
@@ -5814,7 +5814,7 @@
   {
    "id": "1.9.1-perfil-anonymous-code",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100A9B0187CA000"
    ],
@@ -5832,7 +5832,7 @@
   {
    "id": "1.9.1-inicio-mostrar-mas",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
@@ -5849,7 +5849,7 @@
   {
    "id": "1.9.1-estados-legacy",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [],
    "kind": "nuevo",
    "status": "arreglado",
@@ -5866,7 +5866,7 @@
   {
    "id": "1.9.1-dmc5-listas",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0400CA902660C000"
    ],
@@ -5885,7 +5885,7 @@
   {
    "id": "1.9.1-bomberman2-amigos",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [
     "0100B87017D94000"
    ],
@@ -5904,7 +5904,7 @@
   {
    "id": "1.9.1-aviso-archivo-danado",
    "version": "1.9.1",
-   "date": "-",
+   "date": "2026-12-27",
    "games": [],
    "kind": "arreglo",
    "status": "en prueba",
