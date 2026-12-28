@@ -6056,11 +6056,15 @@ the game is reading a folder	el juego está leyendo una carpeta
 the last load is still settling	la última carga todavía está terminando
 it was made while the game was writing its own save	se hizo mientras el juego guardaba su partida
 this game keeps files in memory, and those cannot be saved yet	este juego guarda archivos en la memoria y esos todavía no se pueden guardar
+this version of the app has no save states	esta versión de la app no tiene estados guardados
+Not available for this game	No disponible para este juego
+They did not work the last time.	La última vez no se pudo.
+Save states: {}	Guardar estados: {}
+Experimental, off until you turn them on in the game's settings.	Experimental, apagado hasta que lo enciendas en los ajustes del juego.
+Switch 2 games have no save states yet: save inside the game.	Los juegos de Switch 2 todavía no tienen estados guardados: guarda dentro del juego.
+the game is changing the files it keeps in memory	el juego está cambiando los archivos que guarda en la memoria
 32-bit games cannot be saved this way yet	los juegos de 32 bits todavía no se pueden guardar así
-this game's threads take turns, and those cannot be saved yet	este juego funciona de una forma que todavía no se puede guardar
 this game makes code while it runs, and that cannot be saved yet	este juego crea código mientras funciona y eso todavía no se puede guardar
-this game's sound cannot be saved yet	el sonido de este juego todavía no se puede guardar
-this game's sound cannot be put back	el sonido de este juego no se puede recuperar
 the sound did not stop	el sonido no se detuvo
 the GPU did not finish	la gráfica no terminó
 save states are off: turn them on in the settings and start the game again	los estados están apagados: enciéndelos en los ajustes y vuelve a abrir el juego

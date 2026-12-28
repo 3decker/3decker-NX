@@ -135,6 +135,7 @@ public final class GameAbout {
         else if (lacks != null) recName = Recommend.qualcommVersion(lacks) != null ? dev.peanuts.ui.Lang.any(a, "Qualcomm {} or later, not installed").replace("{}", Recommend.qualcommVersion(lacks)) : ("18".equals(lacks) ? "Turnip" : "Another driver") + ", not installed";
         if (recName != null) Ui.add(card, line(a, "Recommended driver: " + dev.peanuts.ui.Lang.any(a, recName)), 4);
         Ui.add(card, line(a, "Starts with: " + GameSettings.driverShort(a, id)), 4);
+        Ui.add(card, line(a, SaveStates.pageLine(a, id, g.packDir)), 4);   // 3DECKER-NX
 
         List<String> open = openNotes(id);
         if (!open.isEmpty()) {

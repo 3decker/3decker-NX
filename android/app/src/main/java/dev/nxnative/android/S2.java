@@ -57,7 +57,7 @@ final class S2 {
         } catch (ReflectiveOperationException | RuntimeException e) { Log.e(dev.peanuts.LogTags.APP, "[RED] Switch 2 side's look", e); }
         try {   // What has been worked on in this game, on a Switch 2 game's page (HistoryCard, the same history.tsv); a module made before it has no such field
             java.util.function.BiFunction<Activity, Object[], android.view.View> history =
-                    (act, x) -> HistoryCard.card(act, (String) x[0], (String) x[1], "Switch 2", (Runnable) x[2]);
+                    (act, x) -> withStatesNote(act, HistoryCard.card(act, (String) x[0], (String) x[1], "Switch 2", (Runnable) x[2]));
             Class.forName(HOOKS).getField("history").set(null, history);
         } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no history hook: " + e); }
         try {   // Its in-game drawer in the Switch 1 game menu's icons (dev.peanuts.ingame.MenuSpec: one layout for the in-game menus); a module made before it has no such field
@@ -101,5 +101,15 @@ final class S2 {
 
     static void open(Activity from) {
         from.startActivity(new Intent().setClassName(from, MAIN));
+    }
+
+    /** A Switch 2 game's page says that it has no save states (Switch 1 games do, SaveStates), over its history card, the one view of ours there */
+    private static android.view.View withStatesNote(Activity a, android.view.View card) {
+        if (card == null) return null;
+        android.widget.LinearLayout col = new android.widget.LinearLayout(a);
+        col.setOrientation(android.widget.LinearLayout.VERTICAL);
+        col.addView(Ui.small(a, dev.peanuts.ui.Lang.any(a, "Switch 2 games have no save states yet: save inside the game.")));
+        Ui.add(col, card, 8);
+        return col;
     }
 }

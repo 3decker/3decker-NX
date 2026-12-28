@@ -10,12 +10,14 @@ The game is ARM code on the phone's own threads, and much of what it uses is the
 |---|---|---|
 | Guest memory: heap, mappings, module data, stacks, an Unreal game's heap, lent blocks and command memory | `hle_savestate.c` | Blocks of 256 KiB in LZ4; a load writes only the pages that differ |
 | The memory map | `hle_svc.c` `dm_ss_map_*` | Mappings undone and made until they match |
-| Threads, waits, events | `hle_thread.c` `dm_ss_threads_*` | Registers and thread block; a wait goes on with the time it had left |
+| Threads, waits, events | `hle_thread.c` `dm_ss_threads_*` | Registers and thread block; a wait goes on with the time it had left. With the core lock (`core_preempt` lock) also whose turn it is on each core (`ss_turns`) |
 | Host variables | `DM_SS_KEEP(v)` beside each | Copied |
 | Open files | `hle_fs.c` `dm_ss_fs_*` | Opened again under the same handle |
+| RAM disks | `hle_fs.c` `ss_disk_*` | Written into a fresh folder while the load can still be refused, which then takes the place of the disk's own |
 | NVN: pools, descriptor pools, program keys and copies, buffer list, queue bindings | `hle_nvn.c` `nvn_ss_*`, `vka_exec.c` | Made again |
 | Images the GPU wrote | `vka_tex.c` `vka_ss_*` | Their texels; every other image is read again from guest memory at its next use |
 | Sound outputs, the audio renderer | `hle_audio.c`, `hle_audren.c` | Opened again with the blocks they still had to play |
+| The renderers of an old SDK that the host serves, and their sessions | `hle_audren_svc.c` `dm_ss_rens_*`, `hle_sf.c` | Voices and mixes as they stood; a render thread is kept, started or ended |
 
 The game's save files are never in a state and never written by a load. After a load the game has the memory of the older moment, so its next save writes that progress over the newer one: the launcher says so and copies the save before each load (`SaveStates.java`).
 
@@ -45,11 +47,17 @@ A state so belongs to one build of the app and one version of the game: the head
 
 ## Threads that never come back on their own
 
-A thread in host code cannot be described, so the stop is tried again until each stands in the game's code or in a kernel wait. Two kinds never got there: a sound thread inside `AudioRenderSystem::Update` (it waits for the render lock a hold keeps: `dm_audren_hold` now takes the lock while no update runs) and one in the blocking `oe::PopNotificationMessage` (it sleeps there for the whole game: `dm_ss_oe_nudge` sends it back with a repeated focus notice, 15, while the stop is asked for). Measured on a Fold 6: Mario Kart 8 Deluxe in a race, state of another run loaded; Paper Mario: The Thousand-Year Door now stops, and is refused for its RAM disk. A menu with a movie behind it (Mario Kart 8 Deluxe's) gives a state for that run and that movie only.
+A thread in host code cannot be described, so the stop is tried again until each stands in the game's code or in a kernel wait. Two kinds never got there: a sound thread inside `AudioRenderSystem::Update` (it waits for the render lock a hold keeps: `dm_audren_hold` now takes the lock while no update runs) and one in the blocking `oe::PopNotificationMessage` (it sleeps there for the whole game: `dm_ss_oe_nudge` sends it back with a repeated focus notice, 15, while the stop is asked for). Measured on a Fold 6: Mario Kart 8 Deluxe in a race, state of another run loaded; Paper Mario: The Thousand-Year Door now stops, and was then refused for its RAM disk (carried now, not tried on a phone yet). A menu with a movie behind it (Mario Kart 8 Deluxe's) gives a state for that run and that movie only.
 
 ## Refused, with a message
 
-32-bit games; games whose threads take turns (the core lock); games that use OpenGL or Vulkan themselves; games that make code as they run (JIT) or run code hooks; a co-op room; a paused game; while the game writes its own save; a RAM disk; an old SDK's sound renderer that the host serves (`dm_audren_served`); too little storage. A state of another resolution scale is not refused: the running game goes to the state's scale first, as a live change does. The Mali and Legacy apps are built without it (CMake `NX_SAVESTATES`).
+32-bit games; games that use OpenGL or Vulkan themselves; games that make code as they run (JIT) or run code hooks; a co-op room; a paused game; while the game writes its own save; a RAM disk with more than 256 MB or 8192 entries, or with anything but plain files and folders; too little storage. A state of another resolution scale is not refused: the running game goes to the state's scale first, as a live change does. The Mali app is built without it (CMake `NX_SAVESTATES`), and Switch 2 games have none.
+
+What is known beforehand (the Mali app, a 32-bit pack, a profile with guest Vulkan) is said on the game's page and beside its setting (`SaveStates.never`); what only a run shows is remembered from the last try with this build of the app (`SaveStates.last`).
+
+## Threads that take turns
+
+With the core lock a thread waits for its core while the holder stands, so the stop never saw all of them standing. A thread that waits in game code (preempted) can now be stopped in that wait (`core_lock_take_uc`); one that waits at the end of a system call counts as leaving it. The state keeps each thread's place in its core's queue. A load draws the queues anew in that order after every thread has been given its state: a waiting thread looks for that before its ticket.
 
 A movie, sound decoder or output stream that is open cannot be described (`dm_ss_bound`): such a state loads only in the run that made it. Images with MSAA, sparse images and video images are not kept.
 

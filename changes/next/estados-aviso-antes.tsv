@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	La página de cada juego y su ajuste de estados guardados dicen antes de empezar si el juego no puede usarlos y por qué. Si un intento falló por algo propio del juego, la app lo recuerda y lo muestra. Los juegos de Switch 2 y la versión Mali todavía no los tienen, y ahora también se dice.
+pt	A página de cada jogo e o ajuste de estados salvos dizem antes de começar se o jogo não pode usá-los e por quê. Se uma tentativa falhou por algo do próprio jogo, o app lembra e mostra. Os jogos de Switch 2 e a versão Mali ainda não os têm, e agora isso também é dito.
+en	Each game's page and its Save states setting say before you start whether the game cannot use them, and why. If a try failed because of the game itself, the app remembers it and shows it. Switch 2 games and the Mali version have none yet, and that is now said too.
+source	owner's request, 2026-12-27

@@ -1,0 +1,9 @@
+games	0100ECD018EBE000 01005FF002E2A000 01009B90006DC000 0100FF500E34A000
+area	juego
+kind	nuevo
+status	en prueba
+tier	todas
+es	Los estados guardados ahora se pueden intentar en este juego: antes la app los rechazaba. Son experimentales y se encienden en los ajustes del juego. Aún no lo hemos probado en un teléfono: sigue guardando también dentro del juego y cuéntanos cómo te va.
+pt	Agora dá para tentar os estados salvos neste jogo: antes o app os recusava. São experimentais e são ativados nos ajustes do jogo. Ainda não testamos em um celular: continue salvando também dentro do jogo e conte para nós como foi.
+en	Save states can now be tried in this game: the app refused them before. They are experimental and are turned on in the game's settings. We have not tried it on a phone yet: keep saving inside the game too, and tell us how it goes.
+source	owner's request, 2026-12-27
