@@ -3195,7 +3195,17 @@ static void cs_build(gval *g, vka_shader *cs, const vka_layout *lay, VkShaderMod
             }
             int bs = build_begin("compute pipeline", cs->key, 0);
             if (bs >= 0) { atomic_store(&g_build[bs].cck, act == VKCC_PLAIN ? VKCC_CRASH_PLAIN : VKCC_CRASH); atomic_store(&g_build[bs].cc, ch); }
-            vka_crumb_tag(cs->key, 0, umask, smask, fmask); r = vk.vkCreateComputePipelines(V.dev, g_pc, 1, &ci, NULL, &p); vka_crumb_untag(); build_end(bs);
+            vka_crumb_tag(cs->key, 0, umask, smask, fmask); r = vk.vkCreateComputePipelines(V.dev, g_pc, 1, &ci, NULL, &p); vka_crumb_untag();
+            // 3DECKER-NX: Arm's driver refuses some compute shaders its optimizer cannot finish and takes them without it: tried once more before their dispatches are given up.
+            // Idea from Cherry 1.2.1 (GPL-3, vka_csretry.h). Only after a refusal, so a pipeline that is made is made as before. Lack of memory and a lost device are not
+            // refusals; a retyped module has its base pipeline to fall back to. DM_VK_CS_RETRY=0: the first refusal is final
+            if (r != VK_SUCCESS && r != VK_ERROR_OUT_OF_HOST_MEMORY && r != VK_ERROR_OUT_OF_DEVICE_MEMORY && r != VK_ERROR_DEVICE_LOST && act == VKCC_NORMAL && !(umask | smask | fmask)
+                && V.driver_id == VK_DRIVER_ID_ARM_PROPRIETARY && VKA_ENV("DM_VK_CS_RETRY", 1)) {
+                VkResult first = r; ci.flags |= VK_PIPELINE_CREATE_DISABLE_OPTIMIZATION_BIT; p = VK_NULL_HANDLE;
+                vka_crumb_tag(cs->key, 0, umask, smask, fmask); r = vk.vkCreateComputePipelines(V.dev, g_pc, 1, &ci, NULL, &p); vka_crumb_untag();
+                VLOG("compute pipeline %016llx: refused (%d), %s without optimization", (unsigned long long)cs->key, first, r ? "refused again" : "made");
+            }
+            build_end(bs);
             if (retry && !r && cc_put(ch, VKCC_WORKED)) VLOG("compute crash memory: compute shader %016llx works now: forgotten, no longer left out", (unsigned long long)cs->key);
         }
     }

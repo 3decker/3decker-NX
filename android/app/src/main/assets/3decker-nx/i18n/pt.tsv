@@ -6341,3 +6341,5 @@ Sprite flicker fix	Correção de personagens que piscam
 For characters that flicker or swap bodies for a moment when the camera turns. On by default for this game. Still to be checked in this app. Restart the game to apply.	Para personagens que piscam ou trocam de corpo por um instante ao girar a câmera. Ligado por padrão neste jogo. Falta confirmar neste app. Reinicie o jogo para aplicar.
 Menu windows fix (Qualcomm driver)	Correção de janelas de menu (driver da Qualcomm)
 For menu and dialog windows with wrong colors on the phone's own driver. Does nothing with other drivers. On by default for this game. Still to be checked in this app. Restart the game to apply.	Para janelas de menu e de diálogo com cores erradas no driver próprio do celular. Com outros drivers não faz nada. Ligado por padrão neste jogo. Falta confirmar neste app. Reinicie o jogo para aplicar.
+Light inside shrines (Mali)	Luz dentro dos santuários (Mali)
+Keeps the drawing when the game uses one image twice at the same time. Only on phones with a Mali graphics chip.	Mantém o desenho quando o jogo usa a mesma imagem duas vezes ao mesmo tempo. Só em celulares com gráficos Mali.

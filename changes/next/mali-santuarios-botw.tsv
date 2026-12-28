@@ -1,0 +1,8 @@
+games	01007EF00011E000
+kind	gráficos
+status	en prueba
+tier	todas
+es	Posible arreglo de la luz dentro de los santuarios en teléfonos con gráficos Mali. Viene encendido. Falta comprobarlo en esta app.
+pt	Possível correção da luz dentro dos santuários em celulares com gráficos Mali. Já vem ligada. Falta confirmar neste app.
+en	Possible fix for the light inside shrines on phones with Mali graphics. It is on by default. Still to be checked in this app.
+source	game.tsv option DM_VK_MALI_PASS_DUP_NULL (peanuts-native #3557 and #3646, Cherry 1.2.1)
