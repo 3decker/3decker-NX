@@ -6372,3 +6372,6 @@ PSP games play inside the app, with on-screen buttons and a stick or a controlle
 libkirk (in PPSSPP)	libkirk (no PPSSPP)
 The PSP's cipher chip, written anew. xBRZ and aemu_postoffice, also in PPSSPP, are under the GPL too	O chip de cifragem do PSP, escrito do zero. xBRZ e aemu_postoffice, também no PPSSPP, também estão sob a GPL
 To touch the second screen, choose Wii U GamePad as the type of controller 1 in the input settings.	Para tocar a segunda tela, escolha Wii U GamePad como tipo do controle 1 nas configurações de controles.
+Smoother second screen	Segunda tela mais fluida
+Companions move at up to 60 frames a second instead of 30. Being tested: it uses more battery and can slow the game.	Os companheiros se movem a até 60 quadros por segundo em vez de 30. Em teste: gasta mais bateria e pode deixar o jogo mais lento.
+A companion's page moves at up to 60 frames a second instead of 30. Only companions made for 60 look different; the others stay the same. It gives the phone more work, so a heavy game can run slower. From the next game start.	A página de um companheiro se move a até 60 quadros por segundo em vez de 30. Só os companheiros feitos para 60 ficam diferentes; os outros continuam iguais. Dá mais trabalho ao celular, então um jogo pesado pode ficar mais lento. A partir do próximo início do jogo.

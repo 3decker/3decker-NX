@@ -6244,3 +6244,6 @@ Libraries in PPSSPP	Bibliotecas de PPSSPP
 libkirk (in PPSSPP)	libkirk (en PPSSPP)
 The PSP's cipher chip, written anew. xBRZ and aemu_postoffice, also in PPSSPP, are under the GPL too	El chip de cifrado de la PSP, escrito de nuevo. xBRZ y aemu_postoffice, también en PPSSPP, están también bajo la GPL
 To touch the second screen, choose Wii U GamePad as the type of controller 1 in the input settings.	Para tocar la segunda pantalla, elige Wii U GamePad como tipo del control 1 en los ajustes de controles.
+Smoother second screen	Segunda pantalla más fluida
+Companions move at up to 60 frames a second instead of 30. Being tested: it uses more battery and can slow the game.	Los compañeros se mueven hasta a 60 cuadros por segundo en vez de 30. En prueba: gasta más batería y puede hacer más lento el juego.
+A companion's page moves at up to 60 frames a second instead of 30. Only companions made for 60 look different; the others stay the same. It gives the phone more work, so a heavy game can run slower. From the next game start.	La página de un compañero se mueve hasta a 60 cuadros por segundo en vez de 30. Solo se ven distintos los compañeros hechos para 60; los demás siguen igual. Le da más trabajo al teléfono, así que un juego pesado puede ir más lento. Desde el próximo inicio del juego.
