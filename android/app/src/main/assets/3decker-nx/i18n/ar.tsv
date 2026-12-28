@@ -1020,3 +1020,503 @@ Its own GPU driver	تعريف GPU الخاص بها
 The app is in Android's restricted standby group: it may be stopped in the background.	التطبيق ضمن مجموعة الاستعداد المقيدة في Android: قد يوقَف في الخلفية.
 Loading picture…	جارٍ تحميل الصورة…
 Picture from the release notes	صورة من ملاحظات الإصدار
+Update available	يتوفر تحديث
+Another chip, or I don't know	شريحة أخرى، أو لا أعرف
+Another custom driver	تعريف مخصص آخر
+Another game the app supports, or a Switch 2 game (say which below; not for requests)	لعبة أخرى يدعمها التطبيق، أو لعبة Switch 2 (اذكرها أدناه؛ ليس للطلبات)
+Less than 8 GB	أقل من 8 GB
+MediaTek Dimensity or Helio (Mali GPU)	MediaTek Dimensity أو Helio (GPU من نوع Mali)
+Newer than Android 17	أحدث من Android 17
+Older than Android 10	أقدم من Android 10
+One of these games, but another update or the base game (say which below)	إحدى هذه الألعاب، لكن بتحديث آخر أو اللعبة الأساسية (اذكر أيها أدناه)
+Retroid Pocket (any model, with or without a second screen)	Retroid Pocket (أي طراز، بشاشة ثانية أو بدونها)
+Samsung Exynos (Xclipse or Mali GPU)	Samsung Exynos (GPU من نوع Xclipse أو Mali)
+Samsung Galaxy Z Fold or Z Flip	Samsung Galaxy Z Fold أو Z Flip
+Turnip Gen8 by StevenMXZ (V-numbers, for example V39)	Turnip Gen8 من StevenMXZ (أرقام V، مثل V39)
+Turnip by Mr. Purple (T-numbers, for example T30)	Turnip من Mr. Purple (أرقام T، مثل T30)
+Device	الجهاز
+Window and 3D picture together; lower is faster and softer. In a running game the window changes at once, the 3D picture the next time the game starts.	النافذة والصورة ثلاثية الأبعاد معًا؛ الأقل أسرع وأنعم. في لعبة تعمل تتغير النافذة فورًا، والصورة ثلاثية الأبعاد عند تشغيل اللعبة التالي.
+Dump the game again	استخرج نسخة اللعبة من جديد
+Dump the update again with its game data patched in	استخرج التحديث من جديد بعد دمج بيانات اللعبة فيه
+As a .zip, to a place you pick	كملف .zip، إلى مكان تختاره
+Backup not exported	لم تُصدّر النسخة الاحتياطية
+Import save… (a .zip or a folder)	استيراد حفظ… (ملف .zip أو مجلد)
+No backup made	لم تُنشأ نسخة احتياطية
+Not imported	لم يُستورد
+Not restored	لم تتم الاستعادة
+Pick the save folder (the one that holds the save's files)	اختر مجلد الحفظ (الذي يحتوي على ملفات الحفظ)
+Pick where the backup goes (a .zip)	اختر مكان النسخة الاحتياطية (ملف .zip)
+Reading the save…	جارٍ قراءة الحفظ…
+Restore	استعادة
+Restore saves can bring it back. No backup is deleted.	يمكن لـ «استعادة الحفظ» إرجاعه. لا تُحذف أي نسخة احتياطية.
+Save data deleted	تم حذف بيانات الحفظ
+Save not deleted	لم يُحذف الحفظ
+Saves backed up	تم نسخ الحفظ احتياطيًا
+That is a game pack, not a save	هذه حزمة لعبة، لا حفظ
+The app never deletes a backup.	لا يحذف التطبيق أي نسخة احتياطية أبدًا.
+The save could not be backed up. It was only read, never changed.	تعذر نسخ الحفظ احتياطيًا. قُرئ فقط ولم يتغير.
+The save is as it was	الحفظ كما كان
+The save is gone, but something went wrong at the end.	حُذف الحفظ، لكن حدث خطأ في النهاية.
+The zip could not be written or did not check out. The save was only read, never changed.	تعذرت كتابة ملف zip أو لم يجتز الفحص. قُرئ الحفظ فقط ولم يتغير.
+If it is gone for good, Settings › Library › Saves folder › Turn off asks what to do.	إذا ضاع نهائيًا، فإن الإعدادات › المكتبة › مجلد الحفظ › إيقاف تسألك عما تفعل.
+Was it moved, deleted, or removed by a sync app? Put it back.	هل نُقل أو حُذف أو أزاله تطبيق مزامنة؟ أعده إلى مكانه.
+Game default	افتراضي اللعبة
+Docked: the TV picture, up to 1080p	وضع التلفاز: صورة التلفاز، حتى 1080p
+Handheld: this game needs it (touch or pointer)	الوضع المحمول: تحتاج إليه هذه اللعبة (اللمس أو المؤشر)
+Handheld: up to 720p, lighter on the GPU	الوضع المحمول: حتى 720p، أخف على GPU
+Graphics self-test: waiting for the surface	الفحص الذاتي للرسوميات: في انتظار سطح العرض
+Ready · shader update paused	جاهزة · تحديث المظللات متوقف مؤقتًا
+You can keep playing on them, but updating the shaders once more with Prepare shaders is suggested: after that, shader fixes arrive as small incremental updates.	يمكنك مواصلة اللعب بها، لكن يُنصح بتحديث المظللات مرة أخرى بـ «تجهيز المظللات»: بعد ذلك تصل إصلاحات المظللات كتحديثات صغيرة متتابعة.
+Applies at the next start (the same setting as in the game's page › Graphics › Resolution).	يطبق عند التشغيل التالي (الإعداد نفسه في صفحة اللعبة › الرسوميات › الدقة).
+Applies from the next frame, kept for this game (the same setting as in the game's page › Graphics › Upscaler).	يطبق من الإطار التالي ويُحفظ لهذه اللعبة (الإعداد نفسه في صفحة اللعبة › الرسوميات › رافع الدقة).
+Applies now: the game resizes its picture within a few frames. Kept for this game (the same setting as in the game's page › Graphics › Resolution).	يطبق الآن: تغير اللعبة حجم صورتها خلال بضعة إطارات. يُحفظ لهذه اللعبة (الإعداد نفسه في صفحة اللعبة › الرسوميات › الدقة).
+Changes now, as when a Switch leaves its dock, and is kept for this game. A game may take the new picture size only at its next scene, or at its next start.	يتغير الآن، كما يحدث عند إخراج Switch من قاعدته، ويُحفظ لهذه اللعبة. قد لا تأخذ اللعبة حجم الصورة الجديد إلا في مشهدها التالي أو تشغيلها التالي.
+Close the panel, back to the game	إغلاق اللوحة والعودة إلى اللعبة
+Custom setup	إعداد مخصص
+Fill makes the game draw for this screen's shape, so nothing is stretched and there are no bars: from the next start.	«ملء» يجعل اللعبة ترسم بشكل هذه الشاشة، فلا تمديد ولا أشرطة: من التشغيل التالي.
+Fit	ملاءمة
+Fit keeps the game's shape, Stretch fills the screen; below 100 % the picture is smaller, with black around it. Applies now, kept for this game.	«ملاءمة» تحافظ على شكل اللعبة، و«تمديد» يملأ الشاشة؛ تحت 100 % تصغر الصورة مع سواد حولها. يطبق الآن ويُحفظ لهذه اللعبة.
+Game resolution: this host cannot change it live; it applies at the next start	دقة اللعبة: لا يستطيع هذا المضيف تغييرها مباشرة؛ تطبق عند التشغيل التالي
+Resolution: this host cannot change the window live; it applies at the next start	الدقة: لا يستطيع هذا المضيف تغيير النافذة مباشرة؛ تطبق عند التشغيل التالي
+Restart the game to apply Fill.	أعد تشغيل اللعبة لتطبيق «ملء».
+Restart the game to leave Fill.	أعد تشغيل اللعبة للخروج من «ملء».
+Text size	حجم النص
+The game runs on behind this panel. Changes apply now, except those marked for the next start, and are kept for this game, except the sections marked All games.	تستمر اللعبة خلف هذه اللوحة. تطبق التغييرات الآن، عدا المعلَّمة للتشغيل التالي، وتُحفظ لهذه اللعبة، عدا أقسام «كل الألعاب».
+This game picks its own frame rate.	تختار هذه اللعبة معدل إطاراتها بنفسها.
+None of its pictures can be read.	تعذرت قراءة أي من صورها.
+Adding such a game again would need Prepare again.	إضافة لعبة كهذه مجددًا ستتطلب إعادة التجهيز.
+Build caches	ذاكرة التجهيز المؤقتة
+Copies made with Copy into the app that no game in the list uses.	نسخ أُنشئت بـ «نسخ إلى التطبيق» ولا تستخدمها أي لعبة في القائمة.
+Downloads	التنزيلات
+Each game's temporary folder and pipeline cache. They come back as you play; the first minutes may stutter again.	المجلد المؤقت لكل لعبة وذاكرة مسارات الرسم. تعود أثناء لعبك؛ وقد تقطع الدقائق الأولى من جديد.
+Game copies not in your list	نسخ ألعاب ليست في قائمتك
+Game data	بيانات الألعاب
+Game temporary files	ملفات الألعاب المؤقتة
+Left by a copy, pack import, driver install or restamp that was stopped part way.	بقايا نسخ أو استيراد حزمة أو تثبيت تعريف أو إعادة ختم توقف في منتصفه.
+Libraries of earlier app versions in packs that already have this version's library.	مكتبات من إصدارات أقدم للتطبيق في حزم فيها مكتبة هذا الإصدار.
+Memory files a game left behind when it was stopped.	ملفات ذاكرة تركتها لعبة عند إيقافها.
+Old logs	السجلات القديمة
+Old shader library versions	إصدارات قديمة من مكتبة المظللات
+Packs of games not in your list	حزم ألعاب ليست في قائمتك
+Run logs, except the newest of each game.	سجلات التشغيل، عدا أحدث سجل لكل لعبة.
+The game's pack with its shaders, temporary files, logs and DLC links. Play then needs Prepare again; saves stay.	حزمة اللعبة بمظللاتها وملفاتها المؤقتة وسجلاتها وروابط DLC. عندها يحتاج «العب» إلى إعادة التجهيز؛ ويبقى الحفظ.
+Unfinished copies and imports	نسخ واستيرادات غير مكتملة
+Update and driver downloads left in the cache.	تنزيلات التحديثات والتعريفات المتبقية في الذاكرة المؤقتة.
+What each game's builds keep, so that a Build after an update, an added DLC or an Import again makes only what changed. Without it the game's next build takes as long as its first.	ما يحتفظ به تجهيز كل لعبة، حتى يصنع التجهيز بعد تحديث أو إضافة DLC أو استيراد مجددًا ما تغير فقط. بدونه يستغرق التجهيز التالي للعبة وقتًا مثل الأول.
+Looking at the app's storage…	جارٍ فحص تخزين التطبيق…
+Not everything was removed	لم يُزل كل شيء
+Nothing to clean up.	لا شيء لتنظيفه.
+Prepare is running: wait for it, or pause it, and close the app's Prepare first.	يجري التجهيز: انتظره أو أوقفه مؤقتًا، وأغلق شاشة التجهيز في التطبيق أولًا.
+Remove ticked	إزالة المحدد
+The game stays in your list; Play then needs Prepare again (or Import pack…). Your saves stay.	تبقى اللعبة في قائمتك؛ وعندها يحتاج «العب» إلى إعادة التجهيز (أو «استيراد حزمة…»). ويبقى حفظك.
+Enter text	أدخل نصًا
+Pick a date and time…	اختر تاريخًا ووقتًا…
+As a design of your own	كتصميم خاص بك
+Base color	اللون الأساسي
+Colors	الألوان
+Custom design	تصميم مخصص
+Each preset's own	الخاص بكل نمط
+In use	قيد الاستخدام
+Pressed buttons are always white.	الأزرار المضغوطة بيضاء دائمًا.
+Use base color	استخدام اللون الأساسي
+Your designs	تصاميمك
+As the others	مثل البقية
+Capture	Capture
+Drag a control to move it. Tap it for its size. Two fingers resize it.	اسحب الزر لنقله. المسه لضبط حجمه. إصبعان يغيران حجمه.
+Editing the layout for all games	تعديل التخطيط لكل الألعاب
+Editing this game's own layout	تعديل تخطيط هذه اللعبة الخاص
+Every control on this screen goes back to its default place and size. The picture goes back to its default place.	يعود كل زر على هذه الشاشة إلى مكانه وحجمه الافتراضيين. وتعود الصورة إلى مكانها الافتراضي.
+Floating	عائمة
+For example Racing	مثلًا: سباق
+For this game. Settings › Controls › On-screen controller sets them for every game.	لهذه اللعبة. الإعدادات › التحكم › أزرار اللمس تضبطها لكل الألعاب.
+Hidden	مخفية
+Opacity	الشفافية
+Picture: drag it into the black bars	الصورة: اسحبها داخل الأشرطة السوداء
+Presses	ضغطات
+Save this game's layout as	حفظ تخطيط هذه اللعبة باسم
+Swipe	سحب
+Try	تجربة
+As for all games	مثل كل الألعاب
+Auto: hides when you use a controller, back when it disconnects	تلقائي: تختفي عند استخدام يد تحكم، وتعود عند فصلها
+Buttons shown	الأزرار الظاهرة
+Everything set on this page for this game goes, and it uses the settings for all games again. Its own layout stays (Edit layout, Reset).	يُحذف كل ما ضبطته في هذه الصفحة لهذه اللعبة، وتعود إلى إعدادات كل الألعاب. يبقى تخطيطها الخاص (تعديل التخطيط، إعادة ضبط).
+Export layout	تصدير التخطيط
+Fit to screen	ملاءمة الشاشة
+Fixed: where it is drawn	ثابتة: حيث رُسمت
+Floating: it comes to your thumb near it	عائمة: تأتي إلى إبهامك القريب منها
+For all games. A game's own layout is edited on its game page or in the game.	لكل الألعاب. تخطيط اللعبة الخاص يُعدل من صفحتها أو من داخلها.
+Goes to the game's touch screen	تذهب إلى شاشة اللمس في اللعبة
+Hidden: anywhere on its half, drawn under your thumb	مخفية: في أي مكان من نصفها، وتُرسم تحت إبهامك
+Import layout	استيراد تخطيط
+It could not be read.	تعذرت قراءته.
+It is kept on this device and used for all games.	يُحفظ على هذا الجهاز ويُستخدم لكل الألعاب.
+It uses the layout for all games again.	تعود إلى استخدام تخطيط كل الألعاب.
+Its own layout	تخطيطها الخاص
+Its own settings	إعداداتها الخاصة
+Its own settings and layout	إعداداتها وتخطيطها الخاصان
+Landscape and portrait	أفقي وعمودي
+Layout imported	تم استيراد التخطيط
+Layout, colors and skins exported	تم تصدير التخطيط والألوان والأشكال
+None yet. In a game, Edit layout changes that game's own layout first.	لا شيء بعد. داخل اللعبة، «تعديل التخطيط» يغير تخطيط تلك اللعبة الخاص أولًا.
+Not a picture	ليست صورة
+Nothing was changed. Pick a picture, for example a screenshot.	لم يتغير شيء. اختر صورة، مثل لقطة شاشة.
+Off: never shown	متوقف: لا تظهر أبدًا
+Offset across	الإزاحة أفقيًا
+Offset up and down	الإزاحة رأسيًا
+On: also while you use a controller	مفعل: حتى أثناء استخدام يد تحكم
+Portrait	عمودي
+Preview of the on-screen controller	معاينة أزرار اللمس
+Removes what is set here for this game; its own layout stays	يزيل ما ضُبط هنا لهذه اللعبة؛ ويبقى تخطيطها الخاص
+Replace your layout and colors?	استبدال تخطيطك وألوانك؟
+Reset the controls	إعادة ضبط الأزرار
+Reset the controls?	إعادة ضبط الأزرار؟
+Show / hide button	زر الإظهار والإخفاء
+Shrinks the controls on a short screen	يصغر الأزرار على الشاشات القصيرة
+Size, Opacity, Fit to screen, Vibrate on press and Spacing and offset go back to their defaults, for every game. The layout, Show and the grid stay.	يعود الحجم والشفافية وملاءمة الشاشة والاهتزاز عند الضغط والتباعد والإزاحة إلى قيمها الافتراضية لكل الألعاب. ويبقى التخطيط وخيار الإظهار والشبكة.
+Size, Opacity, Fit, Vibrate and Spacing back to the defaults; the layout stays	يعود الحجم والشفافية والملاءمة والاهتزاز والتباعد إلى الافتراضي؛ ويبقى التخطيط
+Skin imported and in use	تم استيراد الشكل وهو قيد الاستخدام
+Snap to grid	محاذاة إلى الشبكة
+Spacing across	التباعد أفقيًا
+Spacing and offset	التباعد والإزاحة
+Spacing up and down	التباعد رأسيًا
+Swipe sensitivity	حساسية السحب
+Swipe: turns the camera as you swipe its half	السحب: يدير الكاميرا عند السحب على نصفها
+The controls you moved in an earlier version move over to the new layout the first time a game runs, because the picture's place is known only there. Edit the layout after that.	الأزرار التي نقلتها في إصدار أقدم تنتقل إلى التخطيط الجديد عند أول تشغيل للعبة، لأن مكان الصورة لا يُعرف إلا هناك. عدّل التخطيط بعد ذلك.
+The file was not imported	لم يُستورد الملف
+The file was not written	لم يُكتب الملف
+The layout for all games and the colors become the file's. Games with their own layout keep it.	يصبح تخطيط كل الألعاب والألوان مثل الملف. الألعاب ذات التخطيط الخاص تحتفظ به.
+The layout for all games, the colors and the settings become the file's	يصبح تخطيط كل الألعاب والألوان والإعدادات مثل الملف
+The layouts for all games and each game, the colors, the settings and the skins in use, as a .pnc file	تخطيطات كل الألعاب وكل لعبة، والألوان والإعدادات والأشكال المستخدمة، كملف .pnc
+The small button at the top centre that hides the controls	الزر الصغير أعلى الوسط الذي يخفي الأزرار
+This game's own layout. Its first change starts from the layout for all games.	تخطيط هذه اللعبة الخاص. أول تغيير فيه يبدأ من تخطيط كل الألعاب.
+This game's own settings	إعدادات هذه اللعبة الخاصة
+Touch beside the buttons	المس بجانب الأزرار
+Use it	استخدامه
+Use the RetroArch layout?	استخدام تخطيط RetroArch؟
+Use the settings for all games	استخدام إعدادات كل الألعاب
+Use the settings for all games?	استخدام إعدادات كل الألعاب؟
+Use them	استخدامها
+Vibrate on press	اهتزاز عند الضغط
+What the layout editor and the preview show where the game's picture goes. A game's last picture is kept on your phone when you leave the game.	ما يعرضه محرر التخطيط والمعاينة في موضع صورة اللعبة. تُحفظ آخر صورة للعبة على هاتفك عند خروجك منها.
+Your controller is as it was. Pick another place and try again.	يد التحكم كما كانت. اختر مكانًا آخر وحاول مجددًا.
+Import a skin (.zip)	استيراد شكل (.zip)
+It could not be read as a .zip.	تعذرت قراءته كملف .zip.
+The skin goes from this device. Where it was in use, the controls get the default look again, and a game the skin for all games.	يُزال الشكل من هذا الجهاز. وحيث كان مستخدمًا، تعود الأزرار إلى المظهر الافتراضي، واللعبة إلى شكل كل الألعاب.
+The skin was not imported	لم يُستورد الشكل
+This game's own	الخاص بهذه اللعبة
+Installs from this app are not allowed: the update was not installed	التثبيت من هذا التطبيق غير مسموح: لم يُثبت التحديث
+Update not installed	لم يُثبت التحديث
+You're up to date (v	لديك أحدث إصدار (v
+Another user	مستخدم آخر
+Gives this save to a user; theirs is backed up first	يعطي هذا الحفظ لمستخدم؛ ويُنسخ حفظه احتياطيًا أولًا
+No save	لا يوجد حفظ
+Not copied	لم يُنسخ
+Nothing is restored or imported into a removed user's save. Copy to another user gives this save to a user.	لا يُستعاد ولا يُستورد شيء إلى حفظ مستخدم أُزيل. «نسخ إلى مستخدم آخر» يعطي هذا الحفظ لمستخدم.
+Removed user	مستخدم أُزيل
+That save	ذلك الحفظ
+The save copied	الحفظ المنسوخ
+There is no other user to copy to. Settings › Users adds one.	لا يوجد مستخدم آخر للنسخ إليه. يمكنك إضافة واحد من الإعدادات › المستخدمون.
+Your current save	حفظك الحالي
+Games start with this user	تبدأ الألعاب بهذا المستخدم
+Drag a box to move it, its corner to resize it	اسحب المربع لنقله، وزاويته لتغيير حجمه
+Accept	قبول
+Link	ربط
+Already installed	مثبت بالفعل
+Companion installed	تم تثبيت الشاشة المرافقة
+For games you have not added yet	لألعاب لم تضفها بعد
+Install an older version?	تثبيت إصدار أقدم؟
+Install failed	فشل التثبيت
+Install older	تثبيت الأقدم
+Installing from the file…	جارٍ التثبيت من الملف…
+Loading the catalog…	جارٍ تحميل القائمة…
+No dual-screen companion for this game yet	لا توجد بعد شاشة مرافقة للشاشتين لهذه اللعبة
+Nothing to show.	لا شيء للعرض.
+Pick the companion's .dsmod.zip file.	اختر ملف .dsmod.zip للشاشة المرافقة.
+Reading the file…	جارٍ قراءة الملف…
+Refresh	تحديث
+Remove the companion?	إزالة الشاشة المرافقة؟
+Removed	تمت الإزالة
+The catalog could not be loaded. Check the connection, then open it again.	تعذر تحميل القائمة. تحقق من الاتصال، ثم افتحها مجددًا.
+This device has no file picker.	ليس في هذا الجهاز منتقي ملفات.
+Your games	ألعابك
+Beside the game	بجانب اللعبة
+Did not load	لم يُحمّل
+On the TV	على التلفاز
+On the device's screen	على شاشة الجهاز
+Still loading	ما زال يُحمّل
+Needs a controller	تحتاج إلى يد تحكم
+Not beside the game	ليست بجانب اللعبة
+Off in Settings	متوقفة في الإعدادات
+This file is not a dual-screen companion. Pick a .dsmod.zip file.	هذا الملف ليس شاشة مرافقة للشاشتين. اختر ملف .dsmod.zip.
+This file names no game, so it is not a dual-screen companion. Pick a .dsmod.zip file.	لا يسمي هذا الملف أي لعبة، فهو ليس شاشة مرافقة للشاشتين. اختر ملف .dsmod.zip.
+Game running	لعبة تعمل
+Hosting a room	تستضيف غرفة
+Emulator	المحاكي
+Any of the app's list	أي تعريف من قائمة التطبيق
+Choose	اختيار
+Choose an amiibo	اختر amiibo
+Fits this game	يناسب هذه اللعبة
+Last placed in this game	آخر ما وُضع في هذه اللعبة
+Looking for an amiibo	تبحث عن amiibo
+Place	وضع
+No amiibo found there.	لم يُعثر على amiibo هناك.
+Also used by	يستخدمه أيضًا
+AmiiboAPI lists no amiibo for this game. It looked for one, so any of yours can be placed.	لا تذكر AmiiboAPI أي amiibo لهذه اللعبة. لكنها بحثت عن واحد، لذا يمكنك وضع أي واحد من عندك.
+AmiiboAPI lists no use of it in this game. The game may still take it.	لا تذكر AmiiboAPI استخدامًا له في هذه اللعبة. قد تقبله اللعبة مع ذلك.
+Game data on it	بيانات اللعبة عليه
+Game data reset.	تمت إعادة ضبط بيانات اللعبة.
+Import	استيراد
+Import amiibo	استيراد amiibo
+Import your amiibo	استورد amiibo الخاصة بك
+It was not removed: the app's storage refused. Try again.	لم تتم إزالته: رفض تخزين التطبيق ذلك. حاول مجددًا.
+Names come from AmiiboAPI's list in the app. Its pictures show once you turn them on in Settings › Users › amiibo pictures.	الأسماء من قائمة AmiiboAPI الموجودة في التطبيق. تظهر صورها بعد تفعيلها من الإعدادات › المستخدمون › صور amiibo.
+No amiibo found	لم يُعثر على amiibo
+None of yours fits this game yet.	لا يناسب أي مما لديك هذه اللعبة بعد.
+None of yours yet. Import .bin files, a folder or a ZIP pack of your own amiibo, or pick one in the game.	لا يوجد شيء لديك بعد. استورد ملفات .bin أو مجلدًا أو حزمة ZIP من amiibo الخاصة بك، أو اختر واحدًا داخل اللعبة.
+Off for this game	متوقف لهذه اللعبة
+Pictures and names come from AmiiboAPI.	الصور والأسماء من AmiiboAPI.
+Reading the amiibo you picked.	جارٍ قراءة amiibo الذي اخترته.
+Remove from yours	إزالة من مجموعتك
+Reset game data	إعادة ضبط بيانات اللعبة
+Reset game data?	إعادة ضبط بيانات اللعبة؟
+Search all amiibo	البحث في كل amiibo
+The game data was not reset: the app's storage refused. Try again.	لم تُعد ضبط بيانات اللعبة: رفض تخزين التطبيق ذلك. حاول مجددًا.
+Your own amiibo, from this device. 3decker-NX reads which amiibo each file is; it needs no keys and never downloads any.	amiibo الخاصة بك، من هذا الجهاز. يقرأ 3decker-NX أي amiibo هو كل ملف؛ لا يحتاج إلى مفاتيح ولا ينزل أيًا منها أبدًا.
+Yours	مجموعتك
+No amiibo: the game finds none, as before	بلا amiibo: لا تجد اللعبة شيئًا، كما كان
+Your amiibo on 3decker-NX's stand, from the next start	amiibo الخاصة بك على حامل 3decker-NX، من التشغيل التالي
+All amiibo	كل amiibo
+Fit this game	يناسب هذه اللعبة
+None of yours fits this game. Pick one below or search.	لا يناسب أي مما لديك هذه اللعبة. اختر واحدًا أدناه أو ابحث.
+None yet. Pick one below: it becomes yours, with its data for each game.	لا شيء بعد. اختر واحدًا أدناه: يصبح لك، ببياناته لكل لعبة.
+Only light up this tab	أضئ هذا التبويب فقط
+Pick one to have it ready	اختر واحدًا ليكون جاهزًا
+Pick one to place it	اختر واحدًا لوضعه
+Place my last one at once	ضع آخر واحد استخدمته فورًا
+Search for the one you want.	ابحث عن الذي تريده.
+Suggest one of mine	اقترح واحدًا من مجموعتي
+Suggest shows a small card over the game after it has looked for a moment. The game keeps looking until you place one or it stops.	«اقترح» يعرض بطاقة صغيرة فوق اللعبة بعد أن تبحث لحظة. تواصل اللعبة البحث حتى تضع واحدًا أو تتوقف.
+The game gets it the next time it looks	تحصل عليه اللعبة عند بحثها التالي
+The game has not asked for an amiibo yet	لم تطلب اللعبة amiibo بعد
+The game is looking for an amiibo	اللعبة تبحث عن amiibo
+The game is reading it	اللعبة تقرؤه
+This game's build has no amiibo stand yet.	تجهيز هذه اللعبة ليس فيه حامل amiibo بعد.
+When a game looks for an amiibo	عندما تبحث لعبة عن amiibo
+Android ended it for using too many resources.	أنهاه Android لاستهلاكه موارد كثيرة.
+Android ended it to free memory.	أنهاه Android لتحرير الذاكرة.
+Ended by signal 9 (SIGKILL): on many phones this is Android's low-memory killer.	أُنهي بالإشارة 9 (SIGKILL): في كثير من الهواتف يعني هذا أن Android أنهاه لقلة الذاكرة.
+Ended while frozen in the background.	أُنهي وهو مجمد في الخلفية.
+Not responding (ANR).	لا يستجيب (ANR).
+Stopped by the user from the system.	أوقفه المستخدم من النظام.
+Stopped from the system (Force stop, a reinstall or adb).	أُوقف من النظام (فرض الإيقاف أو إعادة تثبيت أو adb).
+The app was updated.	تم تحديث التطبيق.
+The process ended itself.	أنهت العملية نفسها.
+Android 10 keeps no record of how the app's processes ended.	لا يحتفظ Android 10 بسجل لكيفية انتهاء عمليات التطبيق.
+Android has no record of an ended process of this app.	ليس لدى Android سجل لعملية منتهية لهذا التطبيق.
+Attach this .zip to the issue as it is. It holds logs and this summary only: no keys, game files, saves or packs.	أرفق ملف .zip هذا بالبلاغ كما هو. فيه السجلات وهذا الملخص فقط: لا مفاتيح ولا ملفات ألعاب ولا حفظ ولا حزم.
+Build in this app process	التجهيز في عملية التطبيق هذه
+Build log	سجل التجهيز
+Free space	المساحة الحرة
+In this zip	في ملف zip هذا
+No job folder was found: the build stopped before Prepare, or the job's working files were deleted.	لم يُعثر على مجلد المهمة: توقف التجهيز قبل بدئه، أو حُذفت ملفات عمل المهمة.
+No title ID.	لا يوجد معرّف لعبة.
+None since the app started (a build before it ended with the app's process, or was in an earlier start of the app).	لا شيء منذ بدء التطبيق (أي تجهيز قبله انتهى مع عملية التطبيق، أو كان في تشغيل سابق له).
+Process exits (newest first)	العمليات المنتهية (الأحدث أولًا)
+Worker plan now	خطة العمال الآن
+Add a game folder in Settings › Library, or pick a Build destination, then build.	أضف مجلد ألعاب في الإعدادات › المكتبة، أو اختر وجهة التجهيز، ثم جهز.
+Android did not let the build start. Tap Build again.	لم يسمح Android ببدء التجهيز. المس «تجهيز» مجددًا.
+Build finished	اكتمل التجهيز
+Nothing to build.	لا شيء لتجهيزه.
+Pick the game's base file first.	اختر ملف اللعبة الأساسي أولًا.
+Starting	جارٍ البدء
+The app cannot tell which game this is. Rescan your games, then build again.	لا يستطيع التطبيق معرفة هذه اللعبة. أعد مسح ألعابك، ثم جهز مجددًا.
+Both games are ready to play.	اللعبتان جاهزتان للعب.
+Import pack is working on the next game. Its build starts when the import has finished.	«استيراد حزمة» يعمل على اللعبة التالية. يبدأ تجهيزها عند انتهاء الاستيراد.
+Only while charging is on. The next build starts when the phone charges.	خيار «أثناء الشحن فقط» مفعل. يبدأ التجهيز التالي عند شحن الهاتف.
+The battery is low. The next build starts when the phone charges.	البطارية ضعيفة. يبدأ التجهيز التالي عند شحن الهاتف.
+The game is not ready.	اللعبة غير جاهزة.
+The game is ready to play.	اللعبة جاهزة للعب.
+The phone's own sensor says it is hot, so the build has not started. Leave the phone to rest a few minutes, off the charger: it starts by itself.	حساس الهاتف يقول إنه ساخن، لذا لم يبدأ التجهيز. اترك الهاتف يستريح بضع دقائق بعيدًا عن الشاحن: يبدأ من تلقاء نفسه.
+Add your keys first in Settings › Console, then build.	أضف مفاتيحك أولًا في الإعدادات › الجهاز، ثم جهز.
+Android has no record of why	ليس لدى Android سجل للسبب
+Build cancelled.	أُلغي التجهيز.
+Building games	جارٍ تجهيز الألعاب
+Cancel all	إلغاء الكل
+Checking the dual-screen companion	جارٍ فحص الشاشة المرافقة للشاشتين
+Downloading the dual-screen companion	جارٍ تنزيل الشاشة المرافقة للشاشتين
+Finishing graphics setup	إنهاء إعداد الرسوميات
+Game code extracted (direct)	استُخرجت برمجة اللعبة (مباشرة)
+Game files imported	تم استيراد ملفات اللعبة
+Game files ready	ملفات اللعبة جاهزة
+Game files ready (direct)	ملفات اللعبة جاهزة (مباشرة)
+Getting the build kit	جارٍ جلب حزمة التجهيز
+Installing the dual-screen companion	جارٍ تثبيت الشاشة المرافقة للشاشتين
+Loading keys	جارٍ تحميل المفاتيح
+Looking up the dual-screen companion	جارٍ البحث عن الشاشة المرافقة للشاشتين
+No dual-screen companion chosen	لم تُختر شاشة مرافقة للشاشتين
+No space left	لم تبق مساحة
+Ready, without its companion	جاهزة، بدون شاشتها المرافقة
+The app could not save the imported game.	تعذر على التطبيق حفظ اللعبة المستوردة.
+The app has no game folder to save the imported game in. Add a game folder in Settings › Library, then tap Retry.	ليس لدى التطبيق مجلد ألعاب لحفظ اللعبة المستوردة فيه. أضف مجلد ألعاب في الإعدادات › المكتبة، ثم المس «إعادة المحاولة».
+The build queue has finished	انتهى انتظار التجهيز
+The build queue is paused	انتظار التجهيز متوقف مؤقتًا
+The build queue was stopped	أُوقف انتظار التجهيز
+The game's base file is missing.	ملف اللعبة الأساسي مفقود.
+The import stopped.	توقف الاستيراد.
+This app version cannot import NSP, NSZ, XCI or XCZ files. Build from a .nup or a dump folder instead.	لا يستطيع إصدار التطبيق هذا استيراد ملفات NSP أو NSZ أو XCI أو XCZ. جهز من ملف .nup أو مجلد نسخة بدلًا من ذلك.
+This app version cannot read NSP or XCI files directly. Build from a .nup or a dump folder instead.	لا يستطيع إصدار التطبيق هذا قراءة ملفات NSP أو XCI مباشرة. جهز من ملف .nup أو مجلد نسخة بدلًا من ذلك.
+This plaintext NSP uses its own game version. Open the game's page and start a new build.	ملف NSP غير المشفر هذا يستخدم إصدار اللعبة الخاص به. افتح صفحة اللعبة وابدأ تجهيزًا جديدًا.
+Your games are ready to play	ألعابك جاهزة للعب
+About a minute	نحو دقيقة
+About an hour	نحو ساعة
+Less than a minute left	بقي أقل من دقيقة
+The storage is full	التخزين ممتلئ
+This app version makes shaders in a new way, so this game's shaders are made again once, with Rebuild or	يصنع إصدار التطبيق هذا المظللات بطريقة جديدة، لذا تُصنع مظللات هذه اللعبة مرة أخرى، بـ «إعادة التجهيز» أو
+Some of its shaders	بعض مظللاتها
+Importing the game files	جارٍ استيراد ملفات اللعبة
+Reading the game files	جارٍ قراءة ملفات اللعبة
+The compressed game file	ملف اللعبة المضغوط
+Allow unsigned build kits is off, so the kit was not used.	«السماح بحزم التجهيز غير الموقعة» متوقف، لذا لم تُستخدم الحزمة.
+Allow unsigned build kits off in Settings › App › Build kits, then build it again.	«السماح بحزم التجهيز غير الموقعة» متوقف في الإعدادات › التطبيق › حزم التجهيز، ثم جهزها مجددًا.
+Connect and tap Try again, or use a kit file.	اتصل بالإنترنت والمس «حاول مجددًا»، أو استخدم ملف حزمة.
+GitHub is busy	GitHub مشغول
+GitHub is busy, so the build kit was not downloaded. Nothing was changed. Try again in a few minutes.	GitHub مشغول، لذا لم تُنزل حزمة التجهيز. لم يتغير شيء. حاول مجددًا بعد بضع دقائق.
+It could not be downloaded	تعذر تنزيلها
+Needs a signed kit	تحتاج إلى حزمة موقعة
+Nothing is downloaded until you allow it, so nothing was started. Tap Allow build kit downloads, or use a kit file.	لا يُنزل شيء حتى تسمح به، لذا لم يبدأ شيء. المس «السماح بتنزيل حزم التجهيز»، أو استخدم ملف حزمة.
+Rebuild code	إعادة تجهيز البرمجة
+Rebuild code rewrites its code and keeps its shaders.	«إعادة تجهيز البرمجة» تعيد كتابة برمجة اللعبة وتحتفظ بمظللاتها.
+Rebuild now	إعادة التجهيز الآن
+Rebuild now keeps what did not change.	«إعادة التجهيز الآن» تحتفظ بما لم يتغير.
+The build kit for this game is not on this phone. Build the game again, so it is downloaded.	حزمة التجهيز لهذه اللعبة ليست على هذا الهاتف. جهز اللعبة مجددًا ليتم تنزيلها.
+There is no internet now	لا يوجد إنترنت الآن
+This file is not a kit this app knows, so it was not used.	هذا الملف ليس حزمة يعرفها التطبيق، لذا لم يُستخدم.
+This file is not a mod kit this app knows, so it was not used. Download it from the kits release page, or connect once so the app can check newer kits.	هذا الملف ليس حزمة تعديلات يعرفها التطبيق، لذا لم يُستخدم. نزله من صفحة إصدارات الحزم، أو اتصل بالإنترنت مرة حتى يتحقق التطبيق من الحزم الأحدث.
+This unsigned build kit changed since you were asked, so it was not used.	تغيرت حزمة التجهيز غير الموقعة هذه منذ أن سُئلت عنها، لذا لم تُستخدم.
+This unsigned build kit is no longer here. Pick the file again.	حزمة التجهيز غير الموقعة هذه لم تعد هنا. اختر الملف مجددًا.
+Unsigned kit	حزمة غير موقعة
+Update shaders makes its shaders again and keeps its code.	«تحديث المظللات» يصنع مظللاتها من جديد ويحتفظ ببرمجتها.
+Android did not let the build with mods start. Try again.	لم يسمح Android ببدء التجهيز مع التعديلات. حاول مجددًا.
+No mods are enabled that need a build.	لا توجد تعديلات مفعلة تحتاج إلى تجهيز.
+The app cannot tell which game this is. Rescan your games, then try again.	لا يستطيع التطبيق معرفة هذه اللعبة. أعد مسح ألعابك، ثم حاول مجددًا.
+The game files are missing. Build the game without mods first.	ملفات اللعبة مفقودة. جهز اللعبة بدون تعديلات أولًا.
+The game is not built yet. Build it without mods first, then Build with mods.	لم تُجهز اللعبة بعد. جهزها بدون تعديلات أولًا، ثم جهزها مع التعديلات.
+The mods that are on change nothing a build can use.	التعديلات المفعلة لا تغير شيئًا يمكن للتجهيز استخدامه.
+Android did not let the build with mods start in the background. Open the app and try again.	لم يسمح Android ببدء التجهيز مع التعديلات في الخلفية. افتح التطبيق وحاول مجددًا.
+Building games with mods	جارٍ تجهيز الألعاب مع التعديلات
+Play without them	العب بدونها
+Translating mod shaders	جارٍ ترجمة مظللات التعديلات
+Play when it is ready: without its mods the game can write over the save you made with them, even before its first picture shows.	العب عندما تجهز: بدون تعديلاتها قد تكتب اللعبة فوق الحفظ الذي صنعته بها، حتى قبل ظهور أول صورة.
+Already built	مجهزة بالفعل
+Android allows only so much background work a day	يسمح Android بقدر محدود من العمل في الخلفية يوميًا
+Android did not let it start in the background	لم يسمح Android ببدئه في الخلفية
+Build cancelled. What it made so far is kept. Tap Resume on the game's card to go on.	أُلغي التجهيز. يُحتفظ بما صُنع حتى الآن. المس «استئناف» على بطاقة اللعبة للمتابعة.
+Build with mods finished	اكتمل التجهيز مع التعديلات
+Checking the game files	جارٍ فحص ملفات اللعبة
+Checking the game files stopped. The app cannot use these game files as they are.	توقف فحص ملفات اللعبة. لا يستطيع التطبيق استخدام هذه الملفات كما هي.
+Checking the saved shaders	جارٍ فحص المظللات المحفوظة
+Converting the game's code	جارٍ تحويل برمجة اللعبة
+Finding the shaders	جارٍ البحث عن المظللات
+Finishing up	اللمسات الأخيرة
+Making shaders for this phone	جارٍ صنع المظللات لهذا الهاتف
+Saving the shaders	جارٍ حفظ المظللات
+Tap Resume on the game's card to go on.	المس «استئناف» على بطاقة اللعبة للمتابعة.
+Tap Retry. If it stops again, share the build log with a bug report.	المس «إعادة المحاولة». إذا توقف مجددًا، فشارك سجل التجهيز مع تقرير خطأ.
+The build	التجهيز
+The build with mods	التجهيز مع التعديلات
+The game's build is up to date, nothing to do	تجهيز اللعبة محدث، لا شيء لفعله
+The phone keeps getting hot; building on a charger heats it more. Go on anyway builds without pausing.	الهاتف يسخن باستمرار؛ والتجهيز على الشاحن يسخنه أكثر. «تابع على أي حال» يجهز دون توقف.
+This game version is untested.	هذا الإصدار من اللعبة لم يُختبر.
+This game version is untested. To try it anyway, open the game page and tap Build anyway.	هذا الإصدار من اللعبة لم يُختبر. لتجربته على أي حال، افتح صفحة اللعبة والمس «جهز على أي حال».
+Try again from the game's Mods section: hold the cover, then open the Game tab.	حاول مجددًا من قسم التعديلات للعبة: اضغط مطولًا على الغلاف، ثم افتح تبويب اللعبة.
+Try anyway…	جرّب على أي حال…
+Untested game version, building it anyway	إصدار لعبة لم يُختبر، ويجري تجهيزه على أي حال
+Waiting for another game's build to finish	في انتظار انتهاء تجهيز لعبة أخرى
+You paused the build.	أوقفت التجهيز مؤقتًا.
+Import again. Nothing was changed.	استورد مجددًا. لم يتغير شيء.
+Making every shader again, to compare with the ones kept from before. Starting a game stops this, and it goes on another time.	جارٍ صنع كل المظللات من جديد لمقارنتها بالمحفوظة سابقًا. تشغيل لعبة يوقف هذا، ويستمر في وقت آخر.
+The shader library belongs to another game.	مكتبة المظللات تخص لعبة أخرى.
+The shader library's entry table is incomplete.	جدول مدخلات مكتبة المظللات غير مكتمل.
+Android did not let graphics setup start. Open the app and tap Retry.	لم يسمح Android ببدء إعداد الرسوميات. افتح التطبيق والمس «إعادة المحاولة».
+Finishing graphics setup needs the game to start, and a game is running. Close it, then tap Retry.	إنهاء إعداد الرسوميات يحتاج إلى تشغيل اللعبة، وهناك لعبة تعمل. أغلقها ثم المس «إعادة المحاولة».
+Finishing graphics setup: %,d of %,d	إنهاء إعداد الرسوميات: %,d من %,d
+Finishing graphics setup could not make its folder.	تعذر على إنهاء إعداد الرسوميات إنشاء مجلده.
+This can take a minute.	قد يستغرق هذا دقيقة.
+This usually takes a few seconds.	يستغرق هذا عادةً بضع ثوانٍ.
+Updating the game's shaders for this app version	جارٍ تحديث مظللات اللعبة لإصدار التطبيق هذا
+Updating shaders	جارٍ تحديث المظللات
+An add-on	إضافة
+It is	إنه
+They are	إنها
+All set. Try it.	كل شيء جاهز. جربه.
+All the way, then let go.	إلى آخر المدى، ثم أفلت.
+Both found	عُثر على الاثنتين
+Both skipped	تم تخطي الاثنتين
+Button mapping for every game	تعيين الأزرار لكل الألعاب
+Confirm in most games	التأكيد في معظم الألعاب
+Connect a controller by Bluetooth or USB, then press any button on it.	صل يد تحكم عبر Bluetooth أو USB، ثم اضغط أي زر عليها.
+Connected, not playing	متصلة، ولا تلعب
+Controller	يد التحكم
+Controller type	نوع يد التحكم
+Custom. Each controller's own buttons go over it	مخصص. أزرار كل يد تحكم الخاصة تغلب عليه
+Dead zone	المنطقة الميتة
+Default. Each controller's own buttons go over it	الافتراضي. أزرار كل يد تحكم الخاصة تغلب عليه
+Every press only lights up, also B, L and R	كل ضغطة تضيء فقط، حتى B وL وR
+Everything you press lights up. Hold B to finish.	كل ما تضغطه يضيء. اضغط مطولًا على B للإنهاء.
+For every controller, and the phone without one. A game can turn it off for itself.	لكل يد تحكم، وللهاتف بدونها. يمكن للعبة إيقافه لنفسها.
+Found	عُثر عليه
+From the controller	من يد التحكم
+From this device	من هذا الجهاز
+Games that ask for players open the Players window at their start. What it decides there counts for that game.	الألعاب التي تطلب لاعبين تفتح نافذة اللاعبين عند بدئها. ما تقرره هناك يسري على تلك اللعبة.
+Handheld, the console's own controls	الوضع المحمول، أزرار الجهاز نفسه
+Hold B for two seconds to stop.	اضغط مطولًا على B لثانيتين للتوقف.
+How strongly this controller rumbles in games. Pick one to feel it.	قوة اهتزاز يد التحكم هذه في الألعاب. اختر قيمة لتشعر بها.
+In games, A is	في الألعاب، A هو
+It has symbols, no letters	عليها رموز لا حروف
+It rumbles now.	إنها تهتز الآن.
+Layout	التخطيط
+Layout not known yet	التخطيط غير معروف بعد
+Left found, right skipped	عُثر على اليسرى، وتم تخطي اليمنى
+Left stick	العصا اليسرى
+Nintendo layout	تخطيط Nintendo
+Nintendo: A on the right	Nintendo: زر A على اليمين
+No controller	لا توجد يد تحكم
+No controller. Connect one, then press any button on it.	لا توجد يد تحكم. صل واحدة ثم اضغط أي زر عليها.
+No rumble: the AYN Thor's mapping service passes this controller on without it.	لا اهتزاز: خدمة التعيين في AYN Thor تمرر يد التحكم هذه بدونه.
+None	لا شيء
+Not known yet. Set up finds it.	غير معروف بعد. «إعداد» يجده.
+Not on this controller	ليس على يد التحكم هذه
+Not set up yet	لم تُعد بعد
+Not set up yet. Press each button once, about a minute	لم تُعد بعد. اضغط كل زر مرة، نحو دقيقة
+Not while the AYN Thor's mapping service passes it on	ليس أثناء تمريرها بخدمة التعيين في AYN Thor
+Opens the game menu	يفتح قائمة اللعبة
+Partly found	عُثر على بعضها
+PlayStation layout	تخطيط PlayStation
+Press anything to test it. What you press lights up.	اضغط أي شيء لاختباره. ما تضغطه يضيء.
+Press anything.	اضغط أي شيء.
+Press each button once	اضغط كل زر مرة
+Pro Controller. One Joy-Con alone has half the buttons: skip the others in the set-up.	Pro Controller. يد Joy-Con واحدة فيها نصف الأزرار: تخط البقية أثناء الإعداد.
+Range	المدى
+Rests a little off centre: caught by the dead zone.	تستقر بعيدًا قليلًا عن المركز: تلتقطها المنطقة الميتة.
+Rests in the centre.	تستقر في المركز.
+Right found, left skipped	عُثر على اليمنى، وتم تخطي اليسرى
+Right stick	العصا اليمنى
+Rumble and motion	الاهتزاز والحركة
+Rumble no	اهتزاز: لا
+Rumble to find	اهتزاز للعثور عليها
+Rumble yes	اهتزاز: نعم
+Skipped	تم تخطيه
+So 3decker-NX knows where your controller has its A.	حتى يعرف 3decker-NX أين زر A في يد تحكمك.
+Steps	الخطوات
+Test every button	اختبر كل الأزرار
+The bottom one	السفلي
+The button labelled A	الزر المكتوب عليه A
+The one that lights up. Any letter is fine.	الذي يضيء. أي حرف يصلح.
+The other one connected shares these settings.	الأخرى المتصلة تشارك هذه الإعدادات.
+The others connected share these settings.	الأخريات المتصلة تشارك هذه الإعدادات.
+The right one, like a Switch	الأيمن، مثل Switch
+This controller cannot rumble.	يد التحكم هذه لا تهتز.
+This device	هذا الجهاز
+This game has a Button mapping of its own. Here you change the controller's buttons for every game; in this game they go over the game's.	لهذه اللعبة تعيين أزرار خاص بها. هنا تغير أزرار يد التحكم لكل الألعاب؛ وفي هذه اللعبة تغلب على تعيينها.
+To keep it, press the button it has now or touch the row again.	للإبقاء عليه، اضغط الزر المعين له الآن أو المس السطر مجددًا.
+What 3decker-NX keeps for this controller	ما يحتفظ به 3decker-NX ليد التحكم هذه
