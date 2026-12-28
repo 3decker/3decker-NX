@@ -476,6 +476,13 @@ For a replaced DSP renderer the size query keeps the service's work-buffer contr
 - **Found on:** Red Dead Redemption (`01007820196A6000`, RAGE's `TIME::Update` adds the tick delta) with 60 fps rows on the AYN Thor: a lead of median 188 ms, up to 392 ms, and 28 underruns in 16 minutes counted by frames; tempo 1.000, its game clock at 0.994 of real time and no underruns in 18 minutes with its frames not counted.
 - **Check:** `t_peanuts_audiosync`: frames counted by real time keep the game's pace at 1 at any frame rate (the elapsed-time case above); the key only chooses that path in `peanuts_tick`.
 
+### A pitch that wavers at a steady frame rate
+
+- **Symptom:** music is out of tune, or a held note warbles, in a game that runs steadily at or a little under its frame rate; `PN_AUDIO_FOLLOW=0` cures it. The log's `peanuts: the sound follows the game's pace` lines show a tempo that goes between 0.990 and 0.998.
+- **Cause:** within 1 % the sound follows the game's pace with the resampler alone, so its tempo is its pitch. The pace counts whole frames over 0.5 s, so it jumps by a frame even at a steady rate, and the tempo could move 30 % a second: the pitch crossed its 1 % (17 cents) over and over.
+- **Fix:** in the automatic mode the tempo moves at most 0.2 % a second (`SLEW_PITCH_PER_S`, `peanuts_audiosync.c`), so it settles at the mean. After a real change of pace it takes up to 5 s for its 1 %, in which the sound gets up to 30 ms further ahead. Ported from Peanuts Native #3953; the Switch 2 engine smooths the pace its own way (`g_qs`).
+- **Check (open):** `test_audio_steady_pitch.py`; not run on a phone here.
+
 ### Audio pace drift under a frame cap
 
 - **Symptom:** `peanuts: the sound follows the game's pace: game 0.500 of real time ... sound +300 ms ahead` during 30 fps caps or FPSLocker cutscene drops.
