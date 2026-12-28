@@ -1,0 +1,36 @@
+# Deathsmiles I, program 1 of Deathsmiles I・II 1.0.5. NVN, GLSLC, NintendoSDK_movie, Nintendo SDK 11.4.3.
+# 3DECKER-NX: profile of seedds/nxnative 7c03533d (BalkrishanSingh, MIT). Not run in this app yet. No shader tables: Prepare takes the dump's own (ShaderLibs.adoptSplitTables).
+
+# ---- Identity ----
+title_id	01009120119B4001
+program_id	01009120119B4001
+
+# ---- App ----
+# 3DECKER-NX: `program_of 01009120119B4000` left out: how the Mac packs a collection in one app: here each program has its own profile and pack
+name	Deathsmiles I
+ipa	DeathsmilesIIi.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v327680	1.0.5	main=4623d3660cb03cb8463db851eb675ebf	subsdk0=507f19d1240d09d00992248e8a0fd77e	subsdk2=4dd097b435891c5e0e15a65dbe47124f	sdk=2d369d9999e3e10e665106f840ffff9b
+package	v327680
+shader_versions	v327680
+
+# ---- Files ----
+# subsdk1 (NintendoSDK_OpenGL) is not loaded; main takes nothing from it the host does not supply.
+modules	main subsdk0 subsdk2 sdk
+romfs_marker	DS1res/MBL_H/stC1MBH.bin
+zip_store	.bfsar:.bfstm:.bin:.nro
+
+# ---- Memory ----
+mem_reserve	0xf0000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x0
+
+# ---- Graphics ----
+# Switches from near=0 to near=-w (GL) at startup.
+depth_mode	gl
+shader_groups	/DS1res/=ds1res /new_shader/=newshader /ac_shader/=acshader /nro/=nro /shader/=shader /xb360/=xb360 /Font/=font /.nrr/=nrr
+shader_note	Deathsmiles I・II shaders

@@ -1,0 +1,43 @@
+# GRANDIA II (program 2 of GRANDIA HD Collection, 0100E0600BBC8000; program 0 is the launcher), own engine, SDK 7.3.2, update 1.01.19. Values from the survey
+# 3DECKER-NX: profile of shirai91/nx2android 9b024f7d (ElHereward, MIT). Not run in this app yet.
+# 3DECKER-NX: `pacing fixed30` left out: its frame pacing
+# 3DECKER-NX: `DM_FPS_CHOICE=1` left out: a frame rate choice in its menu
+# 3DECKER-NX: `DM_MOVIE_ASYNC=1` left out: its movie decoder on a thread
+# 3DECKER-NX: `DM_LAUNCH_PARAMS=u32:lang:en=0/ja=1/fr=2/de=3,0` left out: what the collection's first screen would tell the game, its language for one
+
+# ---- Identity ----
+title_id	0100E0600BBC8002
+program_id	0100E0600BBC8002
+
+# ---- App ----
+name	GRANDIA II HD Remaster
+ipa	Grandia2.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v1	1.01.19	main=9d0127710612e9dc9896994dd42e520e	subsdk0=95501e203c3f39918fcc7c25fee7cc84	sdk=fcf93a41b08c5193a1410d262602dc62
+package	v1
+shader_versions	v1
+
+# ---- Files ----
+# every module main imports from
+modules	main subsdk0 sdk
+romfs_marker	data/movies/cg01.mp4
+zip_store	.mp4:.ogg
+
+# ---- Memory ----
+# main sets a heap of at most the pool − 64 MB: a 3328 MB heap region
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+# the NPDM declares 0 MB of system resource: IsVirtualAddressMemoryEnabled is false, as on Horizon (Big Brain Academy: Brain vs. Brain sets a heap only then)
+sys_resource	0x0
+
+# ---- Shader split ----
+shader_groups	/data/=data /shaders/=shaders
+shader_note	GRANDIA II (HD Collection) shaders
+
+# ---- Frame rate (Android) ----
+# The game asks for present interval 1; it runs by the time that really passed: 30 fps by default, 60 in the pause menu (android.tsv DM_FPS_CHOICE)
+# 3DECKER-NX: `fps_ceiling 30` left out: the first choice of its own frame rate menu

@@ -1,0 +1,9 @@
+# Boot smoke route for scripts/regress.py: key <TAB> value
+# Title screen -> Main Lobby -> Sea 1-1 / Sea 1-2
+keys	f900:A,f1200:A
+secs	120
+quick	80
+reach	2400@30
+window	30	28
+shots	75,110
+hang	20
