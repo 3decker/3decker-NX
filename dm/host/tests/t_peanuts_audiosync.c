@@ -124,7 +124,7 @@ int main(void) {
     snprintf(what, sizeof what, "capped 30 fps stream with effective game_fps 30 stays near tempo 1.000 under full following (got %.3f)", pn_as_ratio());
     check(pn_as_ratio() > 0.95 && pn_as_ratio() <= 1.05, what);
     unsetenv("PN_AUDIO_FOLLOW");
-    // the profile's audio_follow off, then the switch over it: the same game at 0.9 of its pace for 2 s each
+    // the profile's audio_follow off, then the switch over it: the same game at 0.9 of its pace for 2 s each (the tempo takes 5 s for its 1 %: 0.4 % by then)
     for (int sw = 0; sw < 2; sw++) {
         pn_as_reset(); g_game_off = 1; if (sw) setenv("PN_AUDIO_FOLLOW", "1", 1);
         g_t0 = mono_ns(); g_shown = 0; int same = 1; double low = 1;
@@ -138,7 +138,7 @@ int main(void) {
             struct timespec ts = {0, 5000000}; nanosleep(&ts, 0);
         }
         snprintf(what, sizeof what, "a game at 0.9 of its pace with the profile's audio_follow off%s: lowest tempo %.3f, samples %s", sw ? " and PN_AUDIO_FOLLOW=1" : "", low, same ? "unchanged" : "changed");
-        check(sw ? low < 0.995 && !same : low == 1.0 && same, what);
+        check(sw ? low < 0.999 && !same : low == 1.0 && same, what);
         unsetenv("PN_AUDIO_FOLLOW"); g_game_off = 0;
     }
     rmdir(dir);
