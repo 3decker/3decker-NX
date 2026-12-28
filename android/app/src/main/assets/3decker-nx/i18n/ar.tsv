@@ -6119,3 +6119,483 @@ Follow me	اتبعني
 Map only	الخريطة فقط
 Race info	معلومات السباق
 Stats and apps	إحصاءات وتطبيقات
+Something is behind you!	هناك شيء خلفك!
+{} behind you!	{} خلفك!
+Nearest: {}	الأقرب: {}
+LAP	لفة
+TOP SPEED	أقصى سرعة
+No item	لا غرض
+Your items	أغراضك
+LAP TIME	زمن اللفة
+TIME	الزمن
+RACE TIME	زمن السباق
+LAST LAP	آخر لفة
+BEST LAP	أفضل لفة
+Best	الأفضل
+Banana	Banana
+Green Shell	Green Shell
+Red Shell	Red Shell
+Mushroom	Mushroom
+Super Star	Super Star
+Lightning	Lightning
+Triple Bananas	Triple Bananas
+Triple Green Shells	Triple Green Shells
+Triple Red Shells	Triple Red Shells
+Triple Mushrooms	Triple Mushrooms
+Golden Mushroom	Golden Mushroom
+Bob-omb	Bob-omb
+Spiny Shell	Spiny Shell
+Bullet Bill	Bullet Bill
+Coin Shell	Coin Shell
+Feather	Feather
+Fire Flower	Fire Flower
+Coin	Coin
+Super Horn	Super Horn
+Boomerang	Boomerang
+Ice Flower	Ice Flower
+Mega Mushroom	Mega Mushroom
+? Block	? Block
+Hammer	Hammer
+Two Bananas	Two Bananas
+Two Green Shells	Two Green Shells
+Two Red Shells	Two Red Shells
+Two Mushrooms	Two Mushrooms
+Dash Food	Dash Food
+Updating {}. Its progress is in Switch 1, and a notification says when it is done.	جارٍ تحديث {}. تقدمه في Switch 1، وسيخبرك إشعار عند انتهائه.
+Delete this game's states too?	حذف حالات هذه اللعبة أيضًا؟
+They take {} on this device. The game's own save is not touched.	تشغل {} على هذا الجهاز. لا يُمس حفظ اللعبة نفسها.
+Keep	الاحتفاظ
+{} stopped. A folder it needs is not there any more. If your games are on a card or USB drive, check that it is in, add your games folder again in Settings › Library, then tap Retry.	توقفت {}. مجلد تحتاجه لم يعد موجودًا. إذا كانت ألعابك على بطاقة أو قرص USB، فتأكد من أنه موصول، وأضف مجلد ألعابك مجددًا من الإعدادات › المكتبة، ثم المس «إعادة المحاولة».
+A folder it needs is not there any more. If your games are on a card or USB drive, check that it is in, add your games folder again in Settings › Library, then tap Retry.	مجلد تحتاجه لم يعد موجودًا. إذا كانت ألعابك على بطاقة أو قرص USB، فتأكد من أنه موصول، وأضف مجلد ألعابك مجددًا من الإعدادات › المكتبة، ثم المس «إعادة المحاولة».
+{} stopped. One of the game's shader files could not be unpacked. Most often this copy of the game is damaged: copy or dump it again, import it again, then tap Retry.	توقفت {}. تعذر فك أحد ملفات مظللات اللعبة. غالبًا تكون نسخة اللعبة هذه تالفة: انسخها أو استخرجها مجددًا، واستوردها مجددًا، ثم المس «إعادة المحاولة».
+One of the game's shader files could not be unpacked. Most often this copy of the game is damaged: copy or dump it again, import it again, then tap Retry.	تعذر فك أحد ملفات مظللات اللعبة. غالبًا تكون نسخة اللعبة هذه تالفة: انسخها أو استخرجها مجددًا، واستوردها مجددًا، ثم المس «إعادة المحاولة».
+Checking the game file…	جارٍ التحقق من ملف اللعبة…
+This game's file is damaged	ملف هذه اللعبة تالف
+Several of the game's files are only zeros, because the copy was cut. The game may open and close later. Copy it again from the original.	عدة ملفات من اللعبة أصفار فقط، لأن النسخ انقطع. قد تفتح اللعبة ثم تنغلق. انسخها مجددًا من الأصل.
+Which language should come next?	ما اللغة التي يجب أن تأتي تاليًا؟
+Choose the language you would like the app to have. Only your choice, a random number and the app's version are sent. It is anonymous, and only the team reads it.	اختر اللغة التي تود أن يكون التطبيق بها. يُرسل فقط اختيارك ورقم عشوائي وإصدار التطبيق. هو مجهول الهوية، ولا يقرؤه إلا الفريق.
+The app is already in my language	التطبيق بلغتي بالفعل
+Another language	لغة أخرى
+Name of the language	اسم اللغة
+# It works for others (WorksFor)
+It works for others	تعمل لدى آخرين
+One player with your {gpu} says it runs well	لاعب واحد لديه {gpu} يقول إنها تعمل جيدًا
+{n} players with your {gpu} say it runs well	لاعبون لديهم {gpu} يقولون إنها تعمل جيدًا: {n}
+{n} players with a phone like yours ({gpu}) say it runs well	لاعبون لديهم هاتف مثلك ({gpu}) يقولون إنها تعمل جيدًا: {n}
+about {} fps	نحو {} fps
+They play with:	يلعبون بـ:
+the phone's own driver	تعريف الهاتف نفسه
+different drivers	تعريفات مختلفة
+Handheld mode	الوضع المحمول
+TV mode	وضع التلفاز
+resolution {}	الدقة {}
+limit of {} fps	حد {} fps
+1 more setting	إعداد آخر
+{} more settings	{} إعدادات أخرى
+the recommended settings	الإعدادات الموصى بها
+Another player had a problem with it.	واجه لاعب آخر مشكلة معها.
+{} others had problems with it.	واجه آخرون ({}) مشكلات معها.
+You already play like this	أنت تلعب هكذا بالفعل
+Play like them	العب مثلهم
+Sets it for this game only. You can go back with one tap.	يضبطها لهذه اللعبة فقط. يمكنك الرجوع بلمسة واحدة.
+You do not have that driver yet. A driver is what draws the game: get it, come back here and tap Play like them.	ليس لديك ذلك التعريف بعد. التعريف هو ما يرسم اللعبة: احصل عليه، ثم ارجع هنا والمس «العب مثلهم».
+Use only their settings	استخدم إعداداتهم فقط
+Go back to how it was	الرجوع إلى ما كان
+Nobody with a phone like yours has said yet how this game runs. If it runs well for you, report it: that helps the next player.	لم يقل أحد لديه هاتف مثلك بعد كيف تعمل هذه اللعبة. إذا عملت لديك جيدًا، فأبلغ عنها: يساعد ذلك اللاعب التالي.
+You play it another way. Try it like them first; if it still fails, your report helps us more.	أنت تلعبها بطريقة أخرى. جرب طريقتهم أولًا؛ وإذا استمر الفشل، فبلاغك يساعدنا أكثر.
+Ready: open the game again	جاهز: افتح اللعبة مجددًا
+Mark this moment	علّم هذه اللحظة
+Mark {}	علامة {}
+Marks in this log: {}	علامات في هذا السجل: {}
+Use the general one	استخدام العام
+{}: in the last step of the preparation (Finishing graphics setup) the game closed because this phone is short of 32-bit memory. That is not free storage or RAM you can clear. The preparation goes on with what it already got: if it finishes, you can play, though some text or graphics may be missing. If it stops instead, send a report.	{}: في آخر خطوة من التجهيز (إنهاء إعداد الرسوميات) انغلقت اللعبة لأن هذا الهاتف تنقصه ذاكرة 32 بت. ليست مساحة تخزين حرة ولا RAM يمكنك تفريغها. يتابع التجهيز بما حصل عليه: إذا انتهى، يمكنك اللعب، مع أن بعض النصوص أو الرسوميات قد تغيب. وإذا توقف، فأرسل بلاغًا.
+This screen is resting. Tap it to bring the page back.	هذه الشاشة تستريح. المسها لإرجاع الصفحة.
+Rest the second screen	إراحة الشاشة الثانية
+Black after 5 minutes with nothing new on it, dimmer after 15 without a touch. A tap brings it back. Protects OLED screens.	سوداء بعد 5 دقائق بلا جديد عليها، وأخفت بعد 15 دقيقة دون لمس. لمسة تعيدها. تحمي شاشات OLED.
+While you play, a companion or the game's cover on the second screen goes black once nothing on it has changed or been touched for 5 minutes, and a page that moves with the game dims after 15 minutes without a touch. The first tap only brings the page back. A picture that stays still for hours can mark an OLED screen. From the next game start.	أثناء اللعب، تصير الشاشة المرافقة أو غلاف اللعبة على الشاشة الثانية سوداء بعد 5 دقائق دون تغير أو لمس، والصفحة التي تتحرك مع اللعبة تخفت بعد 15 دقيقة دون لمس. اللمسة الأولى تعيد الصفحة فقط. صورة ثابتة لساعات قد تترك أثرًا في شاشة OLED. من التشغيل التالي.
+Wii U GamePad on the second screen	Wii U GamePad على الشاشة الثانية
+The GamePad's picture and touch go to the second screen. Being tested: it can make games slower.	تذهب صورة GamePad ولمسه إلى الشاشة الثانية. قيد الاختبار: قد يبطئ الألعاب.
+In Wii U games, the GamePad's picture goes to the device's second screen, and touching it touches the GamePad. Replace TV with PAD, in the game's menu, swaps the two screens. With a TV connected and Play on the TV, the TV shows the game and the device the GamePad. The game draws two pictures, so it can run slower and warmer. From the next game start. Still being tested.	في ألعاب Wii U، تذهب صورة GamePad إلى الشاشة الثانية للجهاز، ولمسها يلمس GamePad. «Replace TV with PAD» في قائمة اللعبة يبدل الشاشتين. مع تلفاز موصول و«العب على التلفاز»، يعرض التلفاز اللعبة والجهاز GamePad. ترسم اللعبة صورتين، فقد تعمل أبطأ وأسخن. من التشغيل التالي. ما زال قيد الاختبار.
+The TV shows the game and this screen the GamePad.	يعرض التلفاز اللعبة وهذه الشاشة GamePad.
+The GamePad is on the second screen.	GamePad على الشاشة الثانية.
+Lower screen on the second screen	الشاشة السفلية على الشاشة الثانية
+Both screens on this screen	الشاشتان على هذه الشاشة
+The second screen could not be used.	تعذر استخدام الشاشة الثانية.
+Swap screens now	بدّل الشاشتين الآن
+This game cannot change screens while it runs. Turn on Swap screens in Settings and start it again.	لا تستطيع هذه اللعبة تغيير الشاشات أثناء تشغيلها. فعّل «تبديل الشاشتين» من الإعدادات وشغلها مجددًا.
+The 3decker-NX team answered you	أجابك فريق 3decker-NX
+You wrote:	كتبت:
+Write back	الرد
+The team may answer you here, in the app.	قد يجيبك الفريق هنا، في التطبيق.
+You can read it again in Settings › Help › Answers from the team.	يمكنك قراءته مجددًا من الإعدادات › المساعدة › أجوبة الفريق.
+Answers from the team	أجوبة الفريق
+What the team wrote to you about your comments	ما كتبه لك الفريق عن تعليقاتك
+What the 3decker-NX team wrote to you about a comment you sent with your stars or with your thank-you. Only you see it. The row shows once there is an answer.	ما كتبه لك فريق 3decker-NX عن تعليق أرسلته مع نجومك أو مع شكرك. تراه أنت فقط. يظهر السطر عندما يكون هناك جواب.
+Painted faces fix	إصلاح الوجوه المطلية
+For face paint that comes out black: gives the picture the game painted a place to be read from. On by default for this game. Still to be checked in this app. Restart the game to apply.	لطلاء الوجه الذي يظهر أسود: يعطي الصورة التي رسمتها اللعبة مكانًا تُقرأ منه. مفعل افتراضيًا لهذه اللعبة. ما زال يجب التحقق منه في هذا التطبيق. أعد تشغيل اللعبة للتطبيق.
+Sprite flicker fix	إصلاح وميض الصور المتحركة
+For characters that flicker or swap bodies for a moment when the camera turns. On by default for this game. Still to be checked in this app. Restart the game to apply.	للشخصيات التي تومض أو تتبادل أجسامها لحظة عند دوران الكاميرا. مفعل افتراضيًا لهذه اللعبة. ما زال يجب التحقق منه في هذا التطبيق. أعد تشغيل اللعبة للتطبيق.
+Menu windows fix (Qualcomm driver)	إصلاح نوافذ القوائم (تعريف Qualcomm)
+For menu and dialog windows with wrong colors on the phone's own driver. Does nothing with other drivers. On by default for this game. Still to be checked in this app. Restart the game to apply.	لنوافذ القوائم والحوار ذات الألوان الخاطئة مع تعريف الهاتف نفسه. لا يفعل شيئًا مع التعريفات الأخرى. مفعل افتراضيًا لهذه اللعبة. ما زال يجب التحقق منه في هذا التطبيق. أعد تشغيل اللعبة للتطبيق.
+Light inside shrines (Mali)	الضوء داخل المزارات (Mali)
+Keeps the drawing when the game uses one image twice at the same time. Only on phones with a Mali graphics chip.	يحافظ على الرسم عندما تستخدم اللعبة صورة واحدة مرتين في الوقت نفسه. فقط على الهواتف التي فيها GPU من Mali.
+# PSP (2.0.0)
+PSP	PSP
+PSP games	ألعاب PSP
+PSP games folders	مجلدات ألعاب PSP
+PSP games (.iso, .cso, .chd, .pbp) in these folders show here.	ألعاب PSP (.iso و.cso و.chd و.pbp) في هذه المجلدات تظهر هنا.
+This file could not be read as a PSP game.	تعذرت قراءة هذا الملف كلعبة PSP.
+The PSP emulator stopped (error {}).	توقف محاكي PSP (الخطأ {}).
+The files the PSP emulator needs could not be written. Check that the phone has free space.	تعذرت كتابة الملفات التي يحتاجها محاكي PSP. تأكد من وجود مساحة حرة في الهاتف.
+This is a PlayStation game packed for the PSP. Put it in a PlayStation games folder and open it from there.	هذه لعبة PlayStation معبأة لـ PSP. ضعها في مجلد ألعاب PlayStation وافتحها من هناك.
+Frame skip	تخطي الإطارات
+How many pictures are left out after each one shown. It helps a slow phone; the game looks less smooth. Only for this game.	كم صورة تُترك بعد كل صورة تُعرض. يساعد الهاتف البطيء؛ وتبدو اللعبة أقل سلاسة. لهذه اللعبة فقط.
+PSP games, by Henrik Rydgård and the PPSSPP contributors	ألعاب PSP، من Henrik Rydgård ومساهمي PPSSPP
+FFmpeg (in PPSSPP)	FFmpeg (في PPSSPP)
+The PSP's films and music: version 3.0.2 as PPSSPP carries it, only LGPL parts	أفلام وموسيقى PSP: الإصدار 3.0.2 كما يحمله PPSSPP، أجزاء LGPL فقط
+The letters of PSP games: our own drawings of these fonts, by the Noto Project Authors and Adobe	حروف ألعاب PSP: رسومنا الخاصة لهذه الخطوط، من مؤلفي Noto Project وAdobe
+Libraries in PPSSPP	مكتبات في PPSSPP
+libkirk (in PPSSPP)	libkirk (في PPSSPP)
+The PSP's cipher chip, written anew. xBRZ and aemu_postoffice, also in PPSSPP, are under the GPL too	رقاقة تشفير PSP، مكتوبة من جديد. xBRZ وaemu_postoffice، في PPSSPP أيضًا، تحت GPL كذلك
+Picture touch-ups	تحسينات الصورة
+Picture touch-ups · {}	تحسينات الصورة · {}
+Touch-ups for this game	تحسينات لهذه اللعبة
+Distant textures	الخامات البعيدة
+Sharpness, colors, dark areas, color blindness, smoother edges and color bands. Off by default; each one on uses a little of the graphics chip.	الحدة والألوان والمناطق المظلمة وعمى الألوان وحواف أنعم وأشرطة الألوان. متوقفة افتراضيًا؛ وكل واحد مفعل يستخدم قليلًا من GPU.
+Keeps the ground and walls sharp further away. Uses a little more of the graphics chip, more noticeable on weak phones. From the next start.	يبقي الأرض والجدران البعيدة حادة. يستخدم GPU أكثر قليلًا، ويُلاحظ أكثر على الهواتف الضعيفة. من التشغيل التالي.
+This game draws with its own engine: this does nothing in it.	ترسم هذه اللعبة بمحركها الخاص: لا يفعل هذا شيئًا فيها.
+Low	منخفض
+Medium	متوسط
+High	عالٍ
+As they are	كما هي
+Vivid	زاهية
+Very vivid	زاهية جدًا
+Darker	أغمق
+Brighter	أفتح
+Much brighter	أفتح كثيرًا
+Red (protan)	أحمر (protan)
+Green (deutan)	أخضر (deutan)
+Blue (tritan)	أزرق (tritan)
+Sharper (4x)	أحدّ (4x)
+Much sharper (8x)	أحدّ كثيرًا (8x)
+The sharpest (16x)	الأكثر حدة (16x)
+The sharpest and crisper (may shimmer)	الأكثر حدة ووضوحًا (قد يتلألأ)
+Makes a soft picture crisper, with any upscaler.	يجعل الصورة الناعمة أوضح، مع أي مكبّر.
+Dark areas	المناطق المظلمة
+Help for color blindness	مساعدة لعمى الألوان
+Changes the colors you cannot tell apart into ones you can. Try the three and keep the one that works for you.	يغير الألوان التي لا تميزها إلى ألوان تميزها. جرب الثلاثة واحتفظ بما يناسبك.
+Smooth jagged edges	تنعيم الحواف المتعرجة
+Smooth color bands	تنعيم أشرطة الألوان
+Smooth jagged edges softens stair steps, and small letters a little. Smooth color bands hides the stripes in skies and fog.	«تنعيم الحواف المتعرجة» يلين الدرجات، والحروف الصغيرة قليلًا. «تنعيم أشرطة الألوان» يخفي الخطوط في السماء والضباب.
+All off costs nothing. If a game loses speed, turn off the smoothing first. Screenshots keep the game's own picture.	إيقاف الكل لا يكلف شيئًا. إذا فقدت لعبة سرعتها، فأوقف التنعيم أولًا. تحتفظ لقطات الشاشة بصورة اللعبة نفسها.
+Changes the finished picture: sharpness, colors, dark areas, help for color blindness, smoother edges and color bands. A game can have its own, and the quick menu changes it live.	يغير الصورة النهائية: الحدة والألوان والمناطق المظلمة والمساعدة لعمى الألوان وحواف أنعم وأشرطة الألوان. يمكن أن يكون للعبة إعداداتها، والقائمة السريعة تغيرها مباشرة.
+Keeps the ground and walls sharp further away, where games blur them to save work. On a weak phone it can cost some speed.	يبقي الأرض والجدران البعيدة حادة، حيث تجعلها الألعاب ضبابية لتوفير العمل. على هاتف ضعيف قد يقلل السرعة قليلًا.
+As the game has them	كما تعرضها اللعبة
+# Texts the Portuguese table has and the Spanish one does not
+Could not save: the phone's storage is full. Free some storage space; your last save is kept.	تعذر الحفظ: تخزين الهاتف ممتلئ. حرر بعض المساحة؛ آخر حفظ لك باقٍ.
+Could not save: the app is not allowed to write to the save folder. Your last save is kept.	تعذر الحفظ: لا يُسمح للتطبيق بالكتابة في مجلد الحفظ. آخر حفظ لك باقٍ.
+Could not save: the storage is read-only. Your last save is kept.	تعذر الحفظ: التخزين للقراءة فقط. آخر حفظ لك باقٍ.
+Nintendo DS games (.nds) do not run in this app.	ألعاب Nintendo DS (.nds) لا تعمل في هذا التطبيق.
+You can also pick an already extracted game's folder or its .nup file.	يمكنك أيضًا اختيار مجلد لعبة مستخرجة أو ملف .nup الخاص بها.
+Adding a Switch game	إضافة لعبة Switch
+Switch 2 games run in their own part of 3decker-NX, with their own list, settings and builds.	تعمل ألعاب Switch 2 في قسمها الخاص من 3decker-NX، بقائمتها وإعداداتها وتجهيزاتها.
+3decker-NX builds each Switch game for your phone the first time, then plays it.	يجهز 3decker-NX كل لعبة Switch لهاتفك في المرة الأولى، ثم يشغلها.
+A game can be an .nsp, .nsz, .xci or .xcz, a .nup, or a dump folder.	يمكن أن تكون اللعبة .nsp أو .nsz أو .xci أو .xcz، أو .nup، أو مجلدًا مستخرجًا.
+Updates: a .nup is used as it is, so it must already hold the update the game needs (the game page says which). If your .nup does not, use the base NSP or XCI together with the update's NSP (and its DLC): the app makes a new .nup with all of them in it. If you already have a .nup without the update, tap Import again under More ways on the game page.	التحديثات: يُستخدم ملف .nup كما هو، لذا يجب أن يحوي من قبل التحديث الذي تحتاجه اللعبة (تقول صفحة اللعبة أيه). إذا لم يكن ملف .nup كذلك، فاستخدم ملف NSP أو XCI الأساسي مع NSP التحديث (وDLC الخاص به): يصنع التطبيق ملف .nup جديدًا فيها كلها. إذا كان لديك .nup دون التحديث، فالمس «استيراد مجددًا» تحت «طرق أخرى» في صفحة اللعبة.
+Wii U needs Android 11 or newer.	يحتاج Wii U إلى Android 11 أو أحدث.
+It reads decrypted .3ds, .cci and .cxi games and .3dsx homebrew: those show in the folder's list by themselves.	يقرأ ألعاب .3ds و.cci و.cxi المفكوكة التشفير وبرامج .3dsx المنزلية: تظهر هذه في قائمة المجلد من تلقاء نفسها.
+To add games tap Add games, at the bottom right: install a .cia, or choose your games folder (a .3ds, .cci or .cia there shows in the list without installing it). An encrypted .cia or .3ds (even only its manual) needs your own 3DS's keys: your aes_keys.txt in Azahar's sysdata folder. Nintendo DS games (.nds) do not run here.	لإضافة ألعاب المس «إضافة ألعاب» أسفل اليمين: ثبت ملف .cia، أو اختر مجلد ألعابك (ملف .3ds أو .cci أو .cia فيه يظهر في القائمة دون تثبيته). ملف .cia أو .3ds المشفر (حتى دليله فقط) يحتاج إلى مفاتيح جهاز 3DS الخاص بك: ملف aes_keys.txt في مجلد sysdata في Azahar. ألعاب Nintendo DS (.nds) لا تعمل هنا.
+These games run in their own part of 3decker-NX, with their own screens and settings.	تعمل هذه الألعاب في قسمها الخاص من 3decker-NX، بشاشاتها وإعداداتها.
+Game name or title ID (0100…)	اسم اللعبة أو معرّفها (0100…)
+Not in the list: that game has no profile in 3decker-NX yet. GameCube, Wii, Wii U and 3DS games are not listed here: most of them work.	ليست في القائمة: ليس لهذه اللعبة ملف تعريف في 3decker-NX بعد. لا تُدرج ألعاب GameCube وWii وWii U و3DS هنا: معظمها يعمل.
+tested: playable	مختبرة: قابلة للعب
+new profile, not fully tested	ملف تعريف جديد، لم يُختبر بالكامل
+has a profile	لها ملف تعريف
+Each game you added. A check mark means ready to play. Not prepared yet means the game is prepared once for your phone: a few minutes, then it opens fast. Touch and hold a game for its page: settings, mods, saves.	كل لعبة أضفتها. علامة الصح تعني أنها جاهزة للعب. «لم تُجهز بعد» تعني أن اللعبة تُجهز مرة لهاتفك: بضع دقائق، ثم تفتح بسرعة. اضغط مطولًا على لعبة لفتح صفحتها: الإعدادات والتعديلات وبيانات الحفظ.
+Prepares every game that needs it, one after the other. It goes on with the screen off and when you leave the app.	يجهز كل لعبة تحتاج إلى ذلك، واحدة تلو الأخرى. يتابع مع إطفاء الشاشة وعند مغادرتك التطبيق.
+Slide sideways to change consoles: the games of the one you choose show below. Tap one to play. The last card shows the games of every console together.	اسحب جانبيًا لتغيير الأجهزة: تظهر ألعاب ما تختاره أدناه. المس واحدة للعبها. تعرض البطاقة الأخيرة ألعاب كل الأجهزة معًا.
+Settings and help	الإعدادات والمساعدة
+Your keys, folders and graphics driver. Under Help: check whether a game works, share a log when something fails, and see this tour again.	مفاتيحك ومجلداتك وتعريف الرسوميات. تحت «المساعدة»: تحقق من عمل لعبة، وشارك سجلًا عند فشل شيء، وشاهد هذه الجولة مجددًا.
+Tap the left edge of the screen, near the top, for the game's menu: save, quit, settings. The right edge opens the panel with frame rate and quick switches.	المس الحافة اليسرى للشاشة، قرب الأعلى، لقائمة اللعبة: حفظ وإنهاء وإعدادات. الحافة اليمنى تفتح لوحة معدل الإطارات والمفاتيح السريعة.
+All files access is needed to read your folders.	يلزم الوصول إلى جميع الملفات لقراءة مجلداتك.
+Checking your games	جارٍ التحقق من ألعابك
+It reads a piece of each game file. It may take a minute.	يقرأ جزءًا من كل ملف لعبة. قد يستغرق دقيقة.
+Search for a game	ابحث عن لعبة
+Download covers	تنزيل الأغلفة
+From GameTDB (GameCube, Wii, Wii U) and an online icon service (Switch 2). Only each game's code is sent. Off: the game's own icon, or its first letter.	من GameTDB (GameCube وWii وWii U) وخدمة أيقونات على الإنترنت (Switch 2). يُرسل رمز كل لعبة فقط. متوقف: أيقونة اللعبة نفسها أو حرفها الأول.
+Open the app here	فتح التطبيق هنا
+The app's icon opens this page instead of Home. Back goes to Home. Also in Settings › App.	تفتح أيقونة التطبيق هذه الصفحة بدلًا من «الرئيسية». «رجوع» يذهب إلى «الرئيسية». أيضًا في الإعدادات › التطبيق.
+Pick the game's file, for any console: the app knows which one it goes to.	اختر ملف اللعبة، لأي جهاز: يعرف التطبيق إلى أيها يذهب.
+This .cia cannot be installed	لا يمكن تثبيت ملف .cia هذا
+This file looks damaged	يبدو هذا الملف تالفًا
+Continue anyway	المتابعة على أي حال
+Not a known game file	ليس ملف لعبة معروفًا
+A GC / Wii game	لعبة GC / Wii
+A Wii U game	لعبة Wii U
+A 3DS game	لعبة 3DS
+Open GC / Wii	فتح GC / Wii
+Open Wii U	فتح Wii U
+Open 3DS	فتح 3DS
+↓ Recent	↓ الأحدث
+Order: played last first. Tap for A–Z	الترتيب: آخر ما لُعب أولًا. المس لترتيب A–Z
+Order: A–Z. Tap for recent first	الترتيب: A–Z. المس لعرض الأحدث أولًا
+No games yet. Switch games show once Home has listed them; GameCube, Wii, Wii U and 3DS games once their folder is added in each console.	لا توجد ألعاب بعد. تظهر ألعاب Switch بعد أن تعرضها «الرئيسية»؛ وألعاب GameCube وWii وWii U و3DS بعد إضافة مجلدها في كل جهاز.
+No game by that name	لا لعبة بهذا الاسم
+Not built	لم تُجهز
+Turnip (KIMCHI, latest)	Turnip (KIMCHI، الأحدث)
+A Snapdragon G-series handheld GPU: Turnip builds made for it run more games than its own driver.	GPU لجهاز محمول من Snapdragon G: تجهيزات Turnip المصنوعة له تشغل ألعابًا أكثر من تعريفه.
+If games misbehave: the system driver.	إذا أساءت الألعاب التصرف: تعريف النظام.
+Current Turnip versions support the Adreno 735, but some builds work much better than others. In the few reports we have, KIMCHI v26.0.0 R8 gave the best results.	تدعم إصدارات Turnip الحالية Adreno 735، لكن بعض التجهيزات أفضل بكثير من غيرها. في البلاغات القليلة لدينا، أعطى KIMCHI v26.0.0 R8 أفضل النتائج.
+Second choice, per game: Turnip Gen8 (StevenMXZ) or Mr. Purple T31.	الخيار الثاني، لكل لعبة: Turnip Gen8 (StevenMXZ) أو Mr. Purple T31.
+Turnip GMEM build	تجهيز Turnip GMEM
+Newer Turnip builds (T30 and later) dropped part of the Adreno 710/720 support; T29 keeps it.	أسقطت تجهيزات Turnip الأحدث (T30 وما بعدها) جزءًا من دعم Adreno 710/720؛ ويحتفظ به T29.
+Also good: KIMCHI v26.0.0 R8 GMEM. If a game misbehaves: the system driver for that game.	جيد أيضًا: KIMCHI v26.0.0 R8 GMEM. إذا أساءت لعبة التصرف: تعريف النظام لتلك اللعبة.
+Turnip (27.0, such as Mr. Purple T31 or StevenMXZ 27.0.0)	Turnip (27.0، مثل Mr. Purple T31 أو StevenMXZ 27.0.0)
+If one game draws wrong: the system driver for that game.	إذا رُسمت لعبة خطأ: تعريف النظام لتلك اللعبة.
+Turnip 27.0.0-R2 (included)	Turnip 27.0.0-R2 (مضمّن)
+The own drivers of Adreno 640 to 660 phones lack features games need (placed memory maps); Turnip has them.	تعريفات هواتف Adreno 640 إلى 660 نفسها تنقصها ميزات تحتاجها الألعاب (خرائط ذاكرة موضوعة)؛ وهي موجودة في Turnip.
+The own drivers of Adreno 640 to 660 phones lack features games need (placed memory maps); Turnip has them. In our players' reports from Adreno 650 phones, this one gave the best results; newer ones failed more.	تعريفات هواتف Adreno 640 إلى 660 نفسها تنقصها ميزات تحتاجها الألعاب (خرائط ذاكرة موضوعة)؛ وهي موجودة في Turnip. في بلاغات لاعبينا من هواتف Adreno 650، أعطى هذا أفضل النتائج؛ والأحدث فشلت أكثر.
+Older Android or a phone that cannot start games: the Legacy APK, which brings Turnip.	Android أقدم أو هاتف لا يستطيع بدء الألعاب: APK Legacy، الذي يأتي مع Turnip.
+Turnip 27.0 (such as Mr. Purple T31)	Turnip 27.0 (مثل Mr. Purple T31)
+Also: Mr. Purple T31.	أيضًا: Mr. Purple T31.
+The Legacy APK brings Turnip 27.0 and lighter memory settings.	يأتي APK Legacy مع Turnip 27.0 وإعدادات ذاكرة أخف.
+Mali and Immortalis GPUs: start with the phone's own driver, and keep the phone's system updates current. Switch 2 games need an Adreno GPU.	معالجات Mali وImmortalis: ابدأ بتعريف الهاتف نفسه، وأبق تحديثات نظام الهاتف حديثة. تحتاج ألعاب Switch 2 إلى GPU من Adreno.
+If a game does not start or looks wrong: a PanVK driver (faux123's, in the downloads). Players sent reports of games that work with one on Mali-G68, G710, G720 and G925; other games still fail. If it goes worse, go back to the system driver.	إذا لم تبدأ لعبة أو بدت خاطئة: تعريف PanVK (الخاص بـ faux123، في التنزيلات). أرسل لاعبون بلاغات عن ألعاب تعمل بأحدها على Mali-G68 وG710 وG720 وG925؛ وألعاب أخرى ما زالت تفشل. إذا ساء الأمر، فارجع إلى تعريف النظام.
+No player has told us yet that a custom driver helps this GPU. You can try a PanVK driver, and go back to the system driver if it goes worse.	لم يخبرنا أي لاعب بعد أن تعريفًا مخصصًا يفيد هذه GPU. يمكنك تجربة تعريف PanVK، والرجوع إلى تعريف النظام إذا ساء الأمر.
+High confidence	ثقة عالية
+Medium confidence	ثقة متوسطة
+Low confidence	ثقة منخفضة
+Other versions	إصدارات أخرى
+Choose GPU driver	اختيار تعريف GPU
+Could not start it	تعذر بدؤها
+Could not save: a storage error (errno {}). Your last save is kept.	تعذر الحفظ: خطأ في التخزين (errno {}). آخر حفظ لك باقٍ.
+{} has {} NSP or XCI file(s). Those are not added with this button: the Library reads them with your own console's keys (prod.keys). Go to Settings, Library, add this folder as a game folder and tap Rescan.	في {} ملفات NSP أو XCI: {}. لا تُضاف هذه بهذا الزر: تقرؤها «المكتبة» بمفاتيح جهازك (prod.keys). اذهب إلى الإعدادات، «المكتبة»، وأضف هذا المجلد كمجلد ألعاب والمس «إعادة المسح».
+{} is empty. Copy your game files (NSP, XCI or .nup) there and pick it again.	{} فارغ. انسخ ملفات ألعابك (NSP أو XCI أو .nup) إليه واختره مجددًا.
+{} holds no Switch game the app can add ({} file(s) checked).	ليس في {} لعبة Switch يستطيع التطبيق إضافتها (ملفات تم فحصها: {}).
+There are {} compressed file(s) (.zip, .rar or .7z). Extract them first: inside there should be an NSP, XCI or the game's folder.	ملفات مضغوطة (.zip أو .rar أو .7z): {}. استخرجها أولًا: يجب أن يكون داخلها NSP أو XCI أو مجلد اللعبة.
+There are {} game(s) for another console (3DS, GameCube, Wii or Wii U). Those open under Consoles, with their console's button.	ألعاب لجهاز آخر (3DS أو GameCube أو Wii أو Wii U): {}. تلك تُفتح من «الأجهزة»، بزر جهازها.
+{} is damaged: it was copied in text mode (such as an FTP client in ASCII or Auto mode), which adds a byte at every line break and cuts the end. Copy it again from the original over USB, or with FTP in binary mode.	{} تالف: نُسخ بوضع النص (مثل عميل FTP في وضع ASCII أو Auto)، مما يضيف بايتًا عند كل سطر ويقص النهاية. انسخه مجددًا من الأصل عبر USB، أو عبر FTP بالوضع الثنائي.
+{} does not start as a file of its kind: it may be damaged, encrypted or incomplete, or have the wrong extension. Copy it again from the original.	{} لا يبدأ كملف من نوعه: قد يكون تالفًا أو مشفرًا أو غير كامل، أو امتداده خطأ. انسخه مجددًا من الأصل.
+{} has a part still encrypted (often the digital manual). The 3DS installs it only with your own 3DS's keys: put your aes_keys.txt in Azahar's sysdata folder. Otherwise it needs a fully decrypted .cia.	في {} جزء ما زال مشفرًا (غالبًا الدليل الرقمي). لا يثبته 3DS إلا بمفاتيح جهاز 3DS الخاص بك: ضع ملف aes_keys.txt في مجلد sysdata في Azahar. وإلا فهو يحتاج إلى .cia مفكوك التشفير بالكامل.
+{} is a Nintendo DS game, not a 3DS one. This app's 3DS (Azahar) does not run DS games, and no other console in the app does.	{} لعبة Nintendo DS، لا 3DS. 3DS هذا التطبيق (Azahar) لا يشغل ألعاب DS، ولا يشغلها أي جهاز آخر في التطبيق.
+{} could not be read: it may be incomplete.	تعذرت قراءة {}: قد يكون غير كامل.
+{} game files checked: none has a problem.	ملفات اللعبة التي فُحصت: {}. ليس في أي منها مشكلة.
+{} of {} files have a problem:	ملفات فيها مشكلة: {} من {}:
+{} is not a game file this app knows. Switch: .nup, .nsp, .xci; GameCube and Wii: .iso, .rvz, .wbfs; Wii U: .wua, .wud, .rpx; 3DS: .3ds, .cia.	{} ليس ملف لعبة يعرفه التطبيق. Switch: .nup و.nsp و.xci؛ GameCube وWii: .iso و.rvz و.wbfs؛ Wii U: .wua و.wud و.rpx؛ 3DS: .3ds و.cia.
+{} is a {} game. It is added on the {} page: open it and add the folder that holds it there.	{} لعبة {}. تُضاف من صفحة {}: افتحها وأضف هناك المجلد الذي يحتويها.
+On Adreno {} no driver wins every game: the phone's own driver works with most, and Turnip for Adreno 8xx is still young.	على Adreno {} لا يفوز تعريف بكل الألعاب: تعريف الهاتف نفسه يعمل مع معظمها، وTurnip لـ Adreno 8xx ما زال حديثًا.
+On Adreno 830 no driver wins every game: the phone's own driver works with most, and Turnip for Adreno 8xx is still young (on the 830 it needs its sysmem mode).	على Adreno 830 لا يفوز تعريف بكل الألعاب: تعريف الهاتف نفسه يعمل مع معظمها، وTurnip لـ Adreno 8xx ما زال حديثًا (على 830 يحتاج إلى وضع sysmem).
+Adreno {} is not in Mesa's own list: only builds patched for it (GMEM) know it, and that support has broken between versions.	Adreno {} ليس في قائمة Mesa نفسها: لا تعرفه إلا التجهيزات المعدلة له (GMEM)، وقد انكسر ذلك الدعم بين الإصدارات.
+Turnip runs the most games on Adreno 750; Qualcomm's own 7xx drivers get some dynamic state wrong. This app is tested on an Adreno 750 with Turnip 27.0.0-R2.	يشغل Turnip أكبر عدد من الألعاب على Adreno 750؛ وتعريفات 7xx من Qualcomm تخطئ في بعض الحالة الديناميكية. يُختبر هذا التطبيق على Adreno 750 مع Turnip 27.0.0-R2.
+Turnip runs the most games on Adreno {}; Qualcomm's own 7xx drivers get some dynamic state wrong.	يشغل Turnip أكبر عدد من الألعاب على Adreno {}؛ وتعريفات 7xx من Qualcomm تخطئ في بعض الحالة الديناميكية.
+Adreno {} is an entry-level GPU for Switch games: a Turnip 27.0 build is the only way most start, and most run slowly. Older Turnip (24.x, such as EOL-24.3.4) reports only Vulkan 1.0 here and games do not start.	Adreno {} معالج مبتدئ لألعاب Switch: تجهيز Turnip 27.0 هو الطريقة الوحيدة لبدء معظمها، ومعظمها يعمل ببطء. Turnip الأقدم (24.x، مثل EOL-24.3.4) يبلغ Vulkan 1.0 فقط هنا ولا تبدأ الألعاب.
+No custom driver is known to help {} with this app.	لا يُعرف تعريف مخصص يفيد {} مع هذا التطبيق.
+★ {}	★ {}
+Download from {}	تنزيل من {}
+Use the phone's own driver (System) instead? You can pick another one any time in the game's settings › GPU driver. Only this game changes; this question is asked once.	استخدام تعريف الهاتف نفسه (النظام) بدلًا منه؟ يمكنك اختيار غيره متى شئت من إعدادات اللعبة › تعريف GPU. تتغير هذه اللعبة فقط؛ ويُسأل هذا السؤال مرة واحدة.
+Use the phone's own driver (System) instead? You can pick another one any time in Settings › GPU driver.	استخدام تعريف الهاتف نفسه (النظام) بدلًا منه؟ يمكنك اختيار غيره متى شئت من الإعدادات › تعريف GPU.
+Works in another app?	تعمل في تطبيق آخر؟
+Where does it work?	أين تعمل؟
+Works in:	تعمل في:
+Another app	تطبيق آخر
+From GameTDB, a public cover database. Only each game's code is sent. Off: the game's own icon, or its first letter.	من GameTDB، قاعدة أغلفة عامة. يُرسل رمز كل لعبة فقط. متوقف: أيقونة اللعبة نفسها أو حرفها الأول.
+Turnip 27.0.0-R2 (StevenMXZ)	Turnip 27.0.0-R2 (StevenMXZ)
+Turnip (KIMCHI v26.0.0 R8)	Turnip (KIMCHI v26.0.0 R8)
+Turnip (Mr. Purple T29)	Turnip (Mr. Purple T29)
+Game Boy, Game Boy Color and Game Boy Advance games play inside the app, with on-screen buttons or a controller.\n\nIt reads .gb, .gbc and .gba games, or one inside a .zip. No BIOS is needed; if you have your own console's, put it in the app's gba/system folder (gba_bios.bin).\n\nGames save by themselves in the app's gba/saves folder; the game's menu (the ≡ button or Back) saves and loads a state.\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them.\n\nOn the next screen, tap Add games folder and pick the folder with your games.	ألعاب Game Boy وGame Boy Color وGame Boy Advance تعمل داخل التطبيق، بأزرار على الشاشة أو بيد تحكم.\n\nيقرأ ألعاب .gb و.gbc و.gba، أو واحدة داخل .zip. لا حاجة إلى BIOS؛ إذا كان لديك BIOS جهازك، فضعه في مجلد gba/system في التطبيق (gba_bios.bin).\n\nتحفظ الألعاب من تلقاء نفسها في مجلد gba/saves في التطبيق؛ وقائمة اللعبة (الزر ≡ أو «رجوع») تحفظ الحالة وتحمّلها.\n\nيجب أن تكون الألعاب نسخًا من ألعاب تملكها. لا يأتي التطبيق بألعاب ولا ينزلها.\n\nفي الشاشة التالية، المس «إضافة مجلد ألعاب» واختر المجلد الذي فيه ألعابك.
+Nintendo DS games play inside the app, with on-screen buttons or a controller. The DS's touch screen is the bottom one: touch it with your finger.\n\nIt reads .nds games, or one inside a .zip. No BIOS is needed; if you have your own console's, put it in the app's nds/system folder (bios7.bin, bios9.bin and firmware.bin).\n\nGames save by themselves in the app's nds/saves folder; the game's menu (the ≡ button or Back) saves and loads a state, swaps the screens and puts them side by side.\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them.\n\nOn the next screen, tap Add games folder and pick the folder with your games.	ألعاب Nintendo DS تعمل داخل التطبيق، بأزرار على الشاشة أو بيد تحكم. شاشة لمس DS هي السفلية: المسها بإصبعك.\n\nيقرأ ألعاب .nds، أو واحدة داخل .zip. لا حاجة إلى BIOS؛ إذا كان لديك BIOS جهازك، فضعه في مجلد nds/system في التطبيق (bios7.bin وbios9.bin وfirmware.bin).\n\nتحفظ الألعاب من تلقاء نفسها في مجلد nds/saves في التطبيق؛ وقائمة اللعبة (الزر ≡ أو «رجوع») تحفظ الحالة وتحمّلها، وتبدل الشاشتين وتضعهما جنبًا إلى جنب.\n\nيجب أن تكون الألعاب نسخًا من ألعاب تملكها. لا يأتي التطبيق بألعاب ولا ينزلها.\n\nفي الشاشة التالية، المس «إضافة مجلد ألعاب» واختر المجلد الذي فيه ألعابك.
+PowerVR GPUs (Imagination, as in the Google Pixel 10) have only the phone's own driver: no custom driver is made for them. This APK runs games there without placed memory maps, in its copy mode. It has not been tested on a PowerVR phone yet: a report with its log helps.	معالجات PowerVR (من Imagination، كما في Google Pixel 10) لديها فقط تعريف الهاتف نفسه: لا يوجد تعريف مخصص لها. يشغل هذا APK الألعاب هناك دون خرائط ذاكرة موضوعة، بوضع النسخ. لم يُختبر على هاتف PowerVR بعد: بلاغ مع سجله يساعد.
+PowerVR GPUs (Imagination, as in the Google Pixel 10) have only the phone's own driver: no custom driver is made for them. Use the Mali APK: it is made for GPUs other than Adreno and runs games without placed memory maps.	معالجات PowerVR (من Imagination، كما في Google Pixel 10) لديها فقط تعريف الهاتف نفسه: لا يوجد تعريف مخصص لها. استخدم APK Mali: هو مصنوع لمعالجات غير Adreno ويشغل الألعاب دون خرائط ذاكرة موضوعة.
+Mali and Immortalis GPUs (Google Tensor in the Pixel 6 to 9 too): use the Mali APK, it is made for this GPU, and start with the phone's own driver. Switch 2 games need an Adreno GPU.	معالجات Mali وImmortalis (وGoogle Tensor في Pixel 6 إلى 9 أيضًا): استخدم APK Mali، فهو مصنوع لهذه GPU، وابدأ بتعريف الهاتف نفسه. تحتاج ألعاب Switch 2 إلى GPU من Adreno.
+Switch 2 games are not available on this GPU.	ألعاب Switch 2 غير متاحة على هذه GPU.
+NES games play inside the app, with on-screen buttons or a controller.\n\nIt reads .nes, .unf and .unif games, or one inside a .zip. No file from the console is needed. Famicom Disk System games (.fds) do not work yet.\n\nGames save by themselves in the app's nes/saves folder; the game's menu (the ≡ button or Back) saves and loads a state.\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them.\n\nOn the next screen, tap Add games folder and pick the folder with your games.	ألعاب NES تعمل داخل التطبيق، بأزرار على الشاشة أو بيد تحكم.\n\nيقرأ ألعاب .nes و.unf و.unif، أو واحدة داخل .zip. لا حاجة إلى أي ملف من الجهاز. ألعاب Famicom Disk System (.fds) لا تعمل بعد.\n\nتحفظ الألعاب من تلقاء نفسها في مجلد nes/saves في التطبيق؛ وقائمة اللعبة (الزر ≡ أو «رجوع») تحفظ الحالة وتحمّلها.\n\nيجب أن تكون الألعاب نسخًا من ألعاب تملكها. لا يأتي التطبيق بألعاب ولا ينزلها.\n\nفي الشاشة التالية، المس «إضافة مجلد ألعاب» واختر المجلد الذي فيه ألعابك.
+Super Nintendo games play inside the app, with on-screen buttons or a controller.\n\nIt reads .sfc, .smc, .swc and .fig games, or one inside a .zip. No file from the console is needed. A few cartridges with a special chip do not work yet: the app says so when you open one.\n\nGames save by themselves in the app's snes/saves folder; the game's menu (the ≡ button or Back) saves and loads a state.\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them.\n\nOn the next screen, tap Add games folder and pick the folder with your games.	ألعاب Super Nintendo تعمل داخل التطبيق، بأزرار على الشاشة أو بيد تحكم.\n\nيقرأ ألعاب .sfc و.smc و.swc و.fig، أو واحدة داخل .zip. لا حاجة إلى أي ملف من الجهاز. بعض الأشرطة ذات الرقاقة الخاصة لا تعمل بعد: يخبرك التطبيق عند فتح إحداها.\n\nتحفظ الألعاب من تلقاء نفسها في مجلد snes/saves في التطبيق؛ وقائمة اللعبة (الزر ≡ أو «رجوع») تحفظ الحالة وتحمّلها.\n\nيجب أن تكون الألعاب نسخًا من ألعاب تملكها. لا يأتي التطبيق بألعاب ولا ينزلها.\n\nفي الشاشة التالية، المس «إضافة مجلد ألعاب» واختر المجلد الذي فيه ألعابك.
+Sega Genesis (Mega Drive), Master System and Game Gear games play inside the app, with on-screen buttons or a controller. Sega CD and 32X games are experimental: we have not tested them yet.\n\nIt reads Genesis games as .md, .gen, .smd and .bin, Master System as .sms, Game Gear as .gg and 32X as .32x, or one inside a .zip. Sega CD games are a .cue with its .bin files, a .chd, an .iso or an .m3u (several discs), not inside a .zip.\n\nCartridges need no file from the console. Sega CD needs your own console's BIOS (bios_CD_U.bin, bios_CD_E.bin or bios_CD_J.bin, by the disc's region) and 32X its own: the app asks for the file that is missing and keeps a copy in its sega/system folder.\n\nGames save by themselves in the app's sega/saves folder; the game's menu (the ≡ button or Back) saves and loads a state.\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them.\n\nOn the next screen, tap Add games folder and pick the folder with your games.	ألعاب Sega Genesis (Mega Drive) وMaster System وGame Gear تعمل داخل التطبيق، بأزرار على الشاشة أو بيد تحكم. ألعاب Sega CD و32X تجريبية: لم نختبرها بعد.\n\nيقرأ ألعاب Genesis بصيغ .md و.gen و.smd و.bin، وMaster System بصيغة .sms، وGame Gear بصيغة .gg، و32X بصيغة .32x، أو واحدة داخل .zip. ألعاب Sega CD هي .cue مع ملفات .bin الخاصة بها، أو .chd أو .iso أو .m3u (عدة أقراص)، لا داخل .zip.\n\nالأشرطة لا تحتاج إلى ملف من الجهاز. يحتاج Sega CD إلى BIOS جهازك (bios_CD_U.bin أو bios_CD_E.bin أو bios_CD_J.bin، حسب منطقة القرص) ويحتاج 32X إلى ملفه: يطلب التطبيق الملف الناقص ويحتفظ بنسخة في مجلد sega/system.\n\nتحفظ الألعاب من تلقاء نفسها في مجلد sega/saves في التطبيق؛ وقائمة اللعبة (الزر ≡ أو «رجوع») تحفظ الحالة وتحمّلها.\n\nيجب أن تكون الألعاب نسخًا من ألعاب تملكها. لا يأتي التطبيق بألعاب ولا ينزلها.\n\nفي الشاشة التالية، المس «إضافة مجلد ألعاب» واختر المجلد الذي فيه ألعابك.
+PlayStation games play inside the app, with on-screen buttons and sticks or a controller.\n\nIt reads discs as a .cue with its .bin files (together in the same folder), .chd, .pbp and .iso, not inside a .zip. For a game of several discs, an .m3u file with each disc's name on a line: the game's menu changes them.\n\nNo BIOS is needed. If a game does not start or fails, use your own console's: in the game's menu, Use my console's BIOS.\n\nEach game has its own memory card, in the app's ps1/saves folder; the game's menu (the ≡ button or Back) saves and loads a state.\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them.\n\nOn the next screen, tap Add games folder and pick the folder with your games.	ألعاب PlayStation تعمل داخل التطبيق، بأزرار وعصي على الشاشة أو بيد تحكم.\n\nيقرأ الأقراص بصيغة .cue مع ملفات .bin الخاصة بها (معًا في المجلد نفسه)، أو .chd أو .pbp أو .iso، لا داخل .zip. للعبة من عدة أقراص، ملف .m3u فيه اسم كل قرص على سطر: تغيرها قائمة اللعبة.\n\nلا حاجة إلى BIOS. إذا لم تبدأ لعبة أو فشلت، فاستخدم BIOS جهازك: في قائمة اللعبة، «استخدام BIOS من جهازي».\n\nلكل لعبة بطاقة ذاكرة خاصة، في مجلد ps1/saves في التطبيق؛ وقائمة اللعبة (الزر ≡ أو «رجوع») تحفظ الحالة وتحمّلها.\n\nيجب أن تكون الألعاب نسخًا من ألعاب تملكها. لا يأتي التطبيق بألعاب ولا ينزلها.\n\nفي الشاشة التالية، المس «إضافة مجلد ألعاب» واختر المجلد الذي فيه ألعابك.
+In our players' reports from Adreno 830 phones, this driver gave the best results. No driver wins every game: if yours runs your games well, keep it.	في بلاغات لاعبينا من هواتف Adreno 830، أعطى هذا التعريف أفضل النتائج. لا يفوز تعريف بكل الألعاب: إذا شغل تعريفك ألعابك جيدًا، فاحتفظ به.
+If a game fails, try another one for that game: Mr. Purple T31v2, Turnip Gen8 V41 patched or the system driver.	إذا فشلت لعبة، فجرب غيره لتلك اللعبة: Mr. Purple T31v2 أو Turnip Gen8 V41 المعدل أو تعريف النظام.
+Turnip v27.0.0-R4-patched (StevenMXZ)	Turnip v27.0.0-R4-patched (StevenMXZ)
+PSP games play inside the app, with on-screen buttons and a stick or a controller. They are experimental: we have not tested them on a phone yet.\n\nIt reads games as .iso, .cso, .chd and .pbp, not inside a .zip. A PlayStation game in a .pbp goes in PlayStation's folder.\n\nNo BIOS and no file from the console is needed.\n\nGames save by themselves in the app's psp/saves folder, as on the console's memory stick; the game's menu (the ≡ button or Back) saves and loads a state.\n\nIf a game runs slowly, try Frame skip in its menu. Online and console-to-console play are not there.\n\nGames must be dumps of games you own. The app neither comes with games nor downloads them.\n\nOn the next screen, tap Add games folder and pick the folder with your games.	ألعاب PSP تعمل داخل التطبيق، بأزرار وعصا على الشاشة أو بيد تحكم. وهي تجريبية: لم نختبرها على هاتف بعد.\n\nيقرأ الألعاب بصيغ .iso و.cso و.chd و.pbp، لا داخل .zip. لعبة PlayStation بصيغة .pbp توضع في مجلد PlayStation.\n\nلا حاجة إلى BIOS ولا إلى أي ملف من الجهاز.\n\nتحفظ الألعاب من تلقاء نفسها في مجلد psp/saves في التطبيق، كما على بطاقة ذاكرة الجهاز؛ وقائمة اللعبة (الزر ≡ أو «رجوع») تحفظ الحالة وتحمّلها.\n\nإذا عملت لعبة ببطء، فجرب «تخطي الإطارات» في قائمتها. اللعب عبر الإنترنت وبين جهازين غير موجود.\n\nيجب أن تكون الألعاب نسخًا من ألعاب تملكها. لا يأتي التطبيق بألعاب ولا ينزلها.\n\nفي الشاشة التالية، المس «إضافة مجلد ألعاب» واختر المجلد الذي فيه ألعابك.
+# Texts the code gives in English, Spanish and Portuguese (the compatibility list, the history, I come from Peanuts)
+Open {}	فتح {}
+{} folder, {} game. Add or remove	المجلدات: {}، الألعاب: {}. إضافة أو إزالة
+{} folder, {} games. Add or remove	المجلدات: {}، الألعاب: {}. إضافة أو إزالة
+{} folders, {} game. Add or remove	المجلدات: {}، الألعاب: {}. إضافة أو إزالة
+{} folders, {} games. Add or remove	المجلدات: {}، الألعاب: {}. إضافة أو إزالة
+1 report of a problem	بلاغ واحد عن مشكلة
+1 says it runs in another emulator	واحد يقول إنها تعمل في محاكٍ آخر
+Changed in {}, not confirmed yet: tell us how it runs	تغيرت في {}، ولم تُؤكد بعد: أخبرنا كيف تعمل
+Experimental: it may close or draw wrongly	تجريبية: قد تنغلق أو تُرسم خطأ
+Has a profile, not tested by us yet	لها ملف تعريف، ولم نختبرها بعد
+Has a profile; players confirm it works	لها ملف تعريف؛ يؤكد اللاعبون أنها تعمل
+Not tested on Android yet	لم تُختبر على Android بعد
+Works (tested by us)	تعمل (اختبرناها)
+Works for 1 player	تعمل لدى لاعب واحد
+Works for {} players	تعمل لدى لاعبين: {}
+base game	اللعبة الأساسية
+runs in another emulator for {}	تعمل في محاكٍ آخر لدى {}
+tested in {}	اختُبرت في {}
+{} reports of problems	{} بلاغات عن مشكلات
+{} say it runs in another emulator	{} يقولون إنها تعمل في محاكٍ آخر
+1 game	لعبة واحدة
+# A count the code joins to a word ("12" + " games"); Korean only
+ game	 لعبة
+ games	 ألعاب
+A: accelerate and accept\nB: brake\nX, Y or Z: item\nStick or D-pad: steer	A: تسارع وقبول\nB: فرملة\nX أو Y أو Z: غرض\nالعصا أو D-pad: توجيه
+Coin inserted	أُدخلت العملة
+Insert a coin	أدخل عملة
+ · no profile in 3decker-NX yet	 · لا ملف تعريف في 3decker-NX بعد
+ · version 	 · الإصدار 
+Not in the list: that game has no profile in 3decker-NX yet, and no player has reported it working.	ليست في القائمة: ليس لهذه اللعبة ملف تعريف في 3decker-NX بعد، ولم يبلغ أي لاعب بأنها تعمل.
+Ours: 	لدينا: 
+Players say it works, no profile of ours	يقول لاعبون إنها تعمل، ولا ملف تعريف لدينا
+See it on the web	عرضها على الويب
+The other consoles have no list by game: most of their games work. Each console's emulator lists what it runs.	ليس للأجهزة الأخرى قائمة حسب اللعبة: معظم ألعابها تعمل. يذكر محاكي كل جهاز ما يشغله.
+This app has no Switch 2 side: the standard APK has it.	ليس في هذا التطبيق قسم Switch 2: هو في APK القياسي.
+no reports yet	لا بلاغات بعد
+Show {}	عرض {}
+1 change	تغيير واحد
+Being tested	قيد الاختبار
+Collapsed	مطوي
+Every status	كل الحالات
+Expanded	موسّع
+Fix	إصلاح
+Fixes	إصلاحات
+Improved	تحسين
+Improved in {}	تحسّن في {}
+Known issue	مشكلة معروفة
+New in {}	جديد في {}
+Only what affects my phone ({})	فقط ما يخص هاتفي ({})
+Phones: 	الهواتف: 
+See all {} changes	عرض كل التغييرات ({})
+See report #{}	عرض البلاغ رقم {}
+Stability	الاستقرار
+Version 	الإصدار 
+entry level	المستوى المبتدئ
+high end	الفئة العليا
+mid range	الفئة المتوسطة
+not released yet	لم يصدر بعد
+Show more ({})	عرض المزيد ({})
+Share {}	مشاركة {}
+This is a Game Boy Advance game from the 3DS Virtual Console. The 3DS emulator cannot play those yet.	هذه لعبة Game Boy Advance من Virtual Console على 3DS. لا يستطيع محاكي 3DS تشغيلها بعد.
+{}: color	{}: اللون
+Fit {}	ملاءمة {}
+In {}	في {}
+Edit {}	تعديل {}
+Convert {}	تحويل {}
+Delete {}	حذف {}
+ (now: the Turnip the app carries)	 (الآن: Turnip الذي يأتي مع التطبيق)
+For your 	لـ 
+Goes back to how it was in: 	يعيدها إلى ما كانت في: 
+It is used from each console's next start, where it draws with Vulkan. We have not tried every driver in every console: if one looks worse, undo it here.	يُستخدم من التشغيل التالي لكل جهاز، حيث يرسم بـ Vulkan. لم نجرب كل تعريف في كل جهاز: إذا بدا أحدها أسوأ، فتراجع هنا.
+Left out before Android 13, where a custom driver may close them: 	تُركت قبل Android 13، حيث قد يغلقها التعريف المخصص: 
+No other console can take it now.	لا يستطيع جهاز آخر أخذه الآن.
+They keep the driver you chose: 	تحتفظ بالتعريف الذي اخترته: 
+Undo the shared driver	التراجع عن التعريف المشترك
+Use it there	استخدامه هناك
+Use {}	استخدام {}
+Use {} also in	استخدام {} أيضًا في
+Use {} in the other consoles too	استخدام {} في الأجهزة الأخرى أيضًا
+You pick which ones. A console where you already chose a driver keeps it.	أنت تختار أيها. يحتفظ الجهاز الذي اخترت له تعريفًا بتعريفه.
+reviewed in 	روجعت في 
+Remove {}	إزالة {}
+Manage {}	إدارة {}
+Get {}	الحصول على {}
+Skip {}	تخطي {}
+You have {}.	لديك {}.
+On {}	على {}
+Always {}	دائمًا {}
+To touch the second screen, choose Wii U GamePad as the type of controller 1 in the input settings.	للمس الشاشة الثانية، اختر Wii U GamePad نوعًا ليد التحكم 1 في إعدادات الإدخال.
+Smoother second screen	شاشة ثانية أنعم
+Companions move at up to 60 frames a second instead of 30. Being tested: it uses more battery and can slow the game.	تتحرك الشاشات المرافقة بحتى 60 إطارًا في الثانية بدلًا من 30. قيد الاختبار: يستهلك بطارية أكثر وقد يبطئ اللعبة.
+A companion's page moves at up to 60 frames a second instead of 30. Only companions made for 60 look different; the others stay the same. It gives the phone more work, so a heavy game can run slower. From the next game start.	تتحرك صفحة الشاشة المرافقة بحتى 60 إطارًا في الثانية بدلًا من 30. تختلف فقط المصنوعة لـ 60؛ والبقية كما هي. تعطي الهاتف عملًا أكثر، فقد تعمل لعبة ثقيلة أبطأ. من التشغيل التالي.
+Buttons on the second screen	أزرار على الشاشة الثانية
+Hide the buttons on the second screen	إخفاء الأزرار على الشاشة الثانية
+Rebuild sideways motion	إعادة بناء الحركة الجانبية
+Try this if motion aim hardly moves to the side though up and down works (a gyroscope without that axis, as an AYN Thor's).	جرب هذا إذا كان التصويب بالحركة لا يتحرك جانبًا تقريبًا بينما يعمل لأعلى ولأسفل (جيروسكوب دون ذلك المحور، مثل AYN Thor).
+A roll of the handheld then moves the aim too. Hold it tilted up, not flat.	إمالة الجهاز المحمول تحرك التصويب حينها أيضًا. أمسكه مائلًا لأعلى، لا مسطحًا.
+Off: the gyroscope reports every turn	متوقف: الجيروسكوب يبلغ كل دوران
+The app could not read the shaders of {}, but your copy is not the problem. Close other apps, then tap Retry. If it stops again, share the build log with a bug report.	تعذر على التطبيق قراءة مظللات {}، لكن المشكلة ليست في نسختك. أغلق التطبيقات الأخرى، ثم المس «إعادة المحاولة». إذا توقف مجددًا، فشارك سجل التجهيز مع تقرير خطأ.
+A mod in this game changes the same code as the app's frame rate patch, so the game runs at its own frame rate. To choose the frame rate, prepare the game again without that mod.	يغير تعديل في هذه اللعبة البرمجة نفسها التي تغيرها رقعة معدل الإطارات في التطبيق، لذا تعمل اللعبة بمعدل إطاراتها. لاختيار معدل الإطارات، جهز اللعبة مجددًا دون ذلك التعديل.
+The GPU driver in use lacks a memory feature that this APK draws with (placed memory maps): the screen would stay black.	تعريف GPU المستخدم تنقصه ميزة ذاكرة يرسم بها هذا APK (خرائط ذاكرة موضوعة): ستبقى الشاشة سوداء.
+This APK needs Vulkan 1.3, and the GPU driver in use has Vulkan {}: the game would close at the start.	يحتاج هذا APK إلى Vulkan 1.3، وتعريف GPU المستخدم فيه Vulkan {}: ستنغلق اللعبة عند البدء.
+This APK needs Vulkan 1.1, and the GPU driver in use has Vulkan {}: the game would close at the start.	يحتاج هذا APK إلى Vulkan 1.1، وتعريف GPU المستخدم فيه Vulkan {}: ستنغلق اللعبة عند البدء.
+The Mali APK is the one made for this phone's GPU. It installs over this app: your games and saves stay.	APK Mali هو المصنوع لـ GPU هذا الهاتف. يُثبت فوق هذا التطبيق: تبقى ألعابك وبيانات حفظك.
+Pick another driver (for example Turnip on an Adreno GPU, or PanVK on a Mali one) in Settings › GPU driver, or in the game's page › Graphics.	اختر تعريفًا آخر (مثل Turnip على Adreno، أو PanVK على Mali) من الإعدادات › تعريف GPU، أو من صفحة اللعبة › الرسوميات.
+The drivers the app can install are not for this GPU, and no other APK is known to draw Switch games on it.	التعريفات التي يستطيع التطبيق تثبيتها ليست لهذه GPU، ولا يُعرف APK آخر يرسم ألعاب Switch عليها.
+This GPU driver cannot draw Switch games	لا يستطيع تعريف GPU هذا رسم ألعاب Switch
+This phone cannot draw Switch games yet	لا يستطيع هذا الهاتف رسم ألعاب Switch بعد
+No shader was found, and {} of the {} this app knows come from files that {} has, the first {}.\nLog: {}	لم يُعثر على مظلل، و{} من {} التي يعرفها التطبيق تأتي من ملفات موجودة في {}، وأولها {}.\nالسجل: {}
+# The second screen's guide and magnifier, and GameCube and Wii's buttons there
+Magnifier	المكبّر
+Choose a guide	اختيار دليل
+Another guide	دليل آخر
+Previous page	الصفحة السابقة
+Next page	الصفحة التالية
+Opening…	جارٍ الفتح…
+Choose a PDF, a text file or a picture from this device. Save the game first: Android may close it while you choose.	اختر ملف PDF أو ملفًا نصيًا أو صورة من هذا الجهاز. احفظ اللعبة أولًا: قد يغلقها Android أثناء اختيارك.
+This file could not be opened. Choose it again, or another one.	تعذر فتح هذا الملف. اختره مجددًا، أو اختر غيره.
+This page could not be shown.	تعذر عرض هذه الصفحة.
+Draw a box with your finger over the part you want larger.	ارسم بإصبعك مربعًا حول الجزء الذي تريده أكبر.
+Choose another part	اختيار جزء آخر
+Quick save	حفظ سريع
+Quick load	تحميل سريع
+Tap again to load	المس مجددًا للتحميل
+There is no quick save yet.	لا حفظ سريع بعد.
+Save states are off: turn them on in this emulator's settings.	الحالات المحفوظة متوقفة: فعّلها من إعدادات هذا المحاكي.
+Host command overflow	تجاوز أوامر المضيف
+Keeps static command slots in host memory when they outgrow their buffer instead of jumping into a per-frame ring. Restart the game to apply.	يبقي خانات الأوامر الثابتة في ذاكرة المضيف عندما تتجاوز مخزنها بدل القفز إلى حلقة خاصة بكل إطار. أعد تشغيل اللعبة للتطبيق.
+Skip cutscenes	تخطي المشاهد السينمائية
+Skip every cutscene video, intro and story, straight to its level. The story continues at each cutscene's end	تخطَّ كل فيديو سينمائي ومقدمة وقصة، مباشرة إلى مرحلته. تتابع القصة عند نهاية كل مشهد
+Force 1080p	فرض 1080p
+Renders at 1920x1080 instead of the game's 1280x720, in Docked and Handheld. Sharper, at about 60% more GPU time. Switch default: 1280x720	يرسم بدقة 1920x1080 بدلًا من 1280x720 للعبة، في وضع التلفاز والوضع المحمول. أوضح، بنحو 60% أكثر من وقت GPU. افتراضي Switch: 1280x720
+Start the SDK first	بدء SDK أولًا
+Runs module constructors from sdk to main so SDK globals such as std::cout are initialized before main's constructors run.	يشغل منشئات الوحدات من sdk إلى main حتى تُهيأ المتغيرات العامة في SDK مثل std::cout قبل أن تعمل منشئات main.
+Faster large textures (Mali)	خامات كبيرة أسرع (Mali)
+Redoes only the part of a large texture that changes, so new areas should not freeze the game. Only on phones with a Mali graphics chip. Untested. Turn it off if textures look wrong.	يعيد فقط الجزء المتغير من خامة كبيرة، فلا تتجمد اللعبة في المناطق الجديدة. فقط على الهواتف التي فيها GPU من Mali. لم يُختبر. أوقفه إذا بدت الخامات خاطئة.
+Local network stand-in	بديل الشبكة المحلية
+Lets the game's own threads talk through the network functions inside the phone, which its missions need to finish loading. Restart the game to apply.	يدع خيوط اللعبة نفسها تتحدث عبر وظائف الشبكة داخل الهاتف، وتحتاجها مهماتها لإنهاء التحميل. أعد تشغيل اللعبة للتطبيق.
+Lobby & ocean speed fix	إصلاح سرعة الردهة والمحيط
+Skips per-draw RW storage buffer write tracking and full-range virtual-pool scans in the Main Lobby (3 fps -> 30 fps). Restart the game to apply.	يتخطى تتبع الكتابة في مخازن RW لكل رسم ومسح المجمع الافتراضي كاملًا في الردهة الرئيسية (من 3 fps إلى 30 fps). أعد تشغيل اللعبة للتطبيق.
+Shared textures fix	إصلاح الخامات المشتركة
+Reads a texture that shares its memory with a longer one from the same image, so blank textures get their picture. Restart the game to apply.	يقرأ خامة تشارك ذاكرتها مع خامة أطول من الصورة نفسها، فتحصل الخامات الفارغة على صورتها. أعد تشغيل اللعبة للتطبيق.
+Mission start fix	إصلاح بدء المهمة
+Clears the GPU's low-resolution depth buffer in full, so the first mission does not stop the game. Turnip only. Restart the game to apply.	يمسح مخزن العمق منخفض الدقة في GPU بالكامل، فلا توقف المهمة الأولى اللعبة. Turnip فقط. أعد تشغيل اللعبة للتطبيق.
+Prepare the graphics calmly	تجهيز الرسوميات بهدوء
+Makes at most two graphics programs at once at the start, so the game does not run out of Android's memory maps and close. The start takes longer. Untested. Restart the game to apply	يصنع برنامجي رسوميات على الأكثر معًا عند البدء، حتى لا تنفد خرائط ذاكرة Android وتنغلق اللعبة. يستغرق البدء أطول. لم يُختبر. أعد تشغيل اللعبة للتطبيق
+One of the game's prepared files is incomplete or damaged.	أحد ملفات اللعبة المجهزة غير كامل أو تالف.
+The game read one of its own data files and found zeros or other data in it, so it stopped.	قرأت اللعبة أحد ملفات بياناتها فوجدت فيه أصفارًا أو بيانات أخرى، فتوقفت.
+Consoles to show	الأجهزة المعروضة
+All of them	كلها
+1 hidden	واحد مخفي
+{} hidden	المخفية: {}
+One console has to stay on.	يجب أن يبقى جهاز واحد ظاهرًا.
+Turn off the consoles you do not use: they leave Home and All consoles. Nothing is deleted. If you add a game to a hidden console, it shows again.	أوقف الأجهزة التي لا تستخدمها: تغادر «الرئيسية» و«كل الأجهزة». لا يُحذف شيء. إذا أضفت لعبة إلى جهاز مخفي، يظهر مجددًا.
+No games on the consoles you show. Turn others on in Consoles to show, below.	لا ألعاب في الأجهزة المعروضة. شغّل غيرها من «الأجهزة المعروضة» أدناه.
+A switch for each console. One you turn off leaves Home and All consoles; its games, saves and settings stay. If you add a game to it, it shows again.	مفتاح لكل جهاز. ما توقفه يغادر «الرئيسية» و«كل الأجهزة»؛ وتبقى ألعابه وبيانات حفظه وإعداداته. إذا أضفت إليه لعبة، يظهر مجددًا.
+Search this game's settings	البحث في إعدادات هذه اللعبة
+A setting's name or just its first letters, a word of what it does, or its value.	اسم إعداد أو حروفه الأولى فقط، أو كلمة مما يفعله، أو قيمته.
+Settings of the whole app	إعدادات التطبيق كله
+Search Settings for: {}	البحث في الإعدادات عن: {}
+Note where the graphics stop	تسجيل مكان توقف الرسوميات
+Writes down each step of the graphics chip, so a report can say what stopped it. A little slower. Restart the game to apply	يدوّن كل خطوة من GPU، ليقول البلاغ ما الذي أوقفها. أبطأ قليلًا. أعد تشغيل اللعبة للتطبيق
+Terrain and buildings fix	إصلاح التضاريس والمباني
+For ground, buildings or units that are missing or hidden behind the sky or fog. Untested. Restart the game to apply.	للأرض أو المباني أو الوحدات المفقودة أو المختبئة خلف السماء أو الضباب. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
+Crackling sound fix	إصلاح طقطقة الصوت
+For sound that crackles or repeats in short bits, like an echo. Untested. Restart the game to apply.	للصوت الذي يطقطق أو يتكرر في مقاطع قصيرة، كالصدى. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
+Old OpenGL drawing	رسم OpenGL القديم
+Draws this game, which uses the oldest kind of OpenGL. Without it there is no picture. Untested. Restart the game to apply.	يرسم هذه اللعبة التي تستخدم أقدم أنواع OpenGL. دونه لا توجد صورة. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
+Start-up fix	إصلاح بدء التشغيل
+The game can close or stay on its loading screen at the start without this. Untested. Restart the game to apply.	قد تنغلق اللعبة أو تبقى على شاشة التحميل عند البدء دون هذا. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
+Music fix	إصلاح الموسيقى
+For music that plays only in part, with gaps. Untested. Restart the game to apply.	للموسيقى التي تُشغل جزئيًا فقط، مع فراغات. لم يُختبر. أعد تشغيل اللعبة للتطبيق.
+In our players' reports from Adreno {} phones, this driver did better than the phone's own. There are still few reports: if your driver runs your games well, keep it.	في بلاغات لاعبينا من هواتف Adreno {}، كان هذا التعريف أفضل من تعريف الهاتف نفسه. ما زالت البلاغات قليلة: إذا شغل تعريفك ألعابك جيدًا، فاحتفظ به.
+Samsung Xclipse: start with the phone's own driver. In our players' reports more games worked with RADV, a community driver, but it can also freeze the game, and this app has not tested it.	Samsung Xclipse: ابدأ بتعريف الهاتف نفسه. في بلاغات لاعبينا عملت ألعاب أكثر مع RADV، وهو تعريف من المجتمع، لكنه قد يجمّد اللعبة أيضًا، ولم يختبره هذا التطبيق.
+To test, if a game fails: RADV for Samsung Xclipse, by JimVulkan. If it goes worse, go back to the system driver.	للاختبار، إذا فشلت لعبة: RADV لـ Samsung Xclipse، من JimVulkan. إذا ساء الأمر، فارجع إلى تعريف النظام.
+RADV for Samsung Xclipse needs Android 14 or newer.	يحتاج RADV لـ Samsung Xclipse إلى Android 14 أو أحدث.
+RADV, the open Mesa driver for AMD GPUs, for Samsung Xclipse with Android 14 or newer. To test: this app has not tried it.	RADV، تعريف Mesa المفتوح لمعالجات AMD، لـ Samsung Xclipse مع Android 14 أو أحدث. للاختبار: لم يجربه هذا التطبيق.
+RADV for Samsung Xclipse (to test)	RADV لـ Samsung Xclipse (للاختبار)
+Black flicker fix (Mali, test)	إصلاح الوميض الأسود (Mali، اختبار)
+Try it if the picture flickers black on a phone with a Mali graphics chip. The game then reads what the graphics chip has just written, not an older copy. It worked for one player. Not tested by us. It may lower the frame rate. Restart the game to apply.	جربه إذا ومضت الصورة بالأسود على هاتف فيه GPU من Mali. تقرأ اللعبة حينها ما كتبته GPU للتو، لا نسخة أقدم. نجح مع لاعب واحد. لم نختبره. قد يخفض معدل الإطارات. أعد تشغيل اللعبة للتطبيق.
+Loading crash (test)	انهيار عند التحميل (اختبار)
+Try it if the game closes while loading. The game then gets answers about its graphics memory closer to the console's. We do not own this game and have not tested it, so it may change nothing. If it still closes, send a report. Restart the game to apply.	جربه إذا انغلقت اللعبة أثناء التحميل. تحصل اللعبة حينها على أجوبة عن ذاكرة رسومياتها أقرب إلى الجهاز الأصلي. لا نملك هذه اللعبة ولم نختبرها، فقد لا يغير شيئًا. إذا ظلت تنغلق، فأرسل بلاغًا. أعد تشغيل اللعبة للتطبيق.
