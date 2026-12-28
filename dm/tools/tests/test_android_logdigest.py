@@ -254,6 +254,15 @@ class LauncherDigest(unittest.TestCase):
                 e = self.error(lines)
                 self.assertTrue(e[1].startswith(f'  {want}: '), e)
 
+    def test_errors_a_pipeline_left_out(self):
+        # 3DECKER-NX: Arm's compiler crashed and the next start leaves the pipeline out (vka_pso.c build_explain); made without optimization first, or not noted: the driver's crash alone
+        crash = ['[dm] CRASH sig=11 addr=0x40 pc=0x769949bb18 (libGLES_mali.so+0x1c0fb18) lr=0x769949bb00 (libGLES_mali.so+0x1c0fb00) sp=0x758038e080']
+        memo = '[dm] [vk] graphics crash memory: the driver crashed on the pipeline of shaders 6abe555a43b05dd4 be98fd576faf99ac, '
+        for end, want in (('left out at the next starts', 'crash-driver-left-out'), ('made without optimization at the next start', 'crash-driver'), ('not noted', 'crash-driver')):
+            with self.subTest(end=end):
+                e = self.error(crash + [memo + end])
+                self.assertTrue(e[1].startswith(f'  {want}: '), e)
+
     def test_errors_facts_before_the_tail(self):
         # a mod's module line far before the launcher's tail (past its 64 KiB head): the launcher's digest still names the mod, as the tool's (whole log) does
         filler = [f'[dm] [vk] note {i:05d} ' + 'x' * 90 for i in range(800)]

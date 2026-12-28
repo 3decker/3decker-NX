@@ -260,7 +260,7 @@ sentence of "Pack not imported". Both dialogs stay on the screen, as after the B
 | `overlay` | `on`, `off` | no |
 | `keep_screen_on` | `on`, `off` (Settings › Screens › Keep the screen on while preparing) | no |
 | `gpu_driver` | `system`, the folder name of an installed driver (as `Turnip_27.0.0-R2`), `default` | yes. Every game: the main screen's GPU driver (`default` is `system`). One game: its Game settings' GPU driver (`default` follows this phone's recommended driver, else every game's). A name that is not installed is `bad_value`, and `message` lists the installed ones. Installing a driver is not offered |
-| `fast_cores` | `on`, `off`, `default` | yes. Every game: Use fast cores on the main screen (`default` is `off`). One game: its own choice (`default` follows every game's) |
+| `fast_cores` | `on` (or `performance`), `off` (or `auto`), `saver`, `default` | yes. Every game: Processor cores on the main screen (`default` is `off`, Auto). One game: its own choice (`default` follows every game's) |
 | `hold60` | `on`, `off`, `default` | only for one game, and only for a game whose settings show Hold 60 fps |
 | `bottom_screen_games` | `android`, `stats`, `cover` | no. Settings › Library › Games without a companion: Android's own screen, the stats page or the game's cover |
 | `menu_layout` | `two`, `right`, `bottom` | no. How the in-game menus look, the launcher's question at its start (Two menus, One menu at the right, Bottom screen): once set, the question is not asked. `bottom` without a second screen shows the menu at the right, and `message` says so. A question already showing stays until it is closed |

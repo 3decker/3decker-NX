@@ -678,6 +678,40 @@ JNIEXPORT jint JNICALL Java_dev_nxnative_android_s2_Native_pinThreads(JNIEnv *en
     closedir(d);
     return placed;
 }
+// 3DECKER-NX: Processor cores > Saver (Native.saverThreads): the threads pinThreads places may use every core but the fastest one or two (core_groups.h core_saver).
+// away: Android has the game out of its top-app group, where its scheduler favours the small cores: the middle ones only. Returns the number placed by this call, -1 when this chip
+// has no such choice (the caller then does as Auto)
+JNIEXPORT jint JNICALL Java_dev_nxnative_android_s2_Native_saverThreads(JNIEnv *env, jclass cls, jboolean away) {
+    (void)env; (void)cls;
+    static cpu_set_t rest, mid; static int ready;   // ready: 1 the sets are made, -1 no such choice here
+    if (!ready) {
+        int n = (int)sysconf(_SC_NPROCESSORS_CONF), nmid; if (n > CPU_SETSIZE) n = CPU_SETSIZE;
+        static long khz[CPU_SETSIZE], cap[CPU_SETSIZE]; static unsigned char kind[CPU_SETSIZE], may[CPU_SETSIZE];
+        for (int c = 0; c < n; c++) { khz[c] = cpu_value(c, "cpufreq/cpuinfo_max_freq"); cap[c] = cpu_value(c, "cpu_capacity"); }
+        int left = core_saver(khz, cap, n, may); core_groups(khz, cap, n, kind, &nmid);
+        CPU_ZERO(&rest); CPU_ZERO(&mid);
+        for (int c = 0; c < n; c++) { if (may[c]) CPU_SET(c, &rest); if (kind[c] == 2) CPU_SET(c, &mid); }
+        ready = left ? 1 : -1;
+        if (launch_log_on()) fprintf(stderr, left ? "[nxlaunch] thread placement: saver, the game's threads on %d of %d cores\n" : "[nxlaunch] thread placement: saver has no core to spare here (%d of %d): Android places the threads\n", left, n);
+    }
+    if (ready < 0) return -1;
+    const cpu_set_t *to = away ? &mid : &rest;
+    DIR *d = opendir("/proc/self/task"); if (!d) return 0;
+    int placed = 0; struct dirent *e;
+    while ((e = readdir(d))) {
+        int tid = atoi(e->d_name); if (tid <= 0) continue;
+        char path[64], name[32] = ""; snprintf(path, sizeof path, "/proc/self/task/%d/comm", tid);
+        FILE *f = fopen(path, "r"); if (!f) continue;
+        if (!fgets(name, sizeof name, f)) name[0] = 0; fclose(f);
+        name[strcspn(name, "\n")] = 0;
+        if (strcmp(name, "vk-replay") && strcmp(name, "vk-enc") && strncmp(name, "0x", 2)) continue;
+        cpu_set_t cur;
+        if (!sched_getaffinity(tid, sizeof cur, &cur) && CPU_EQUAL(&cur, to)) continue;
+        if (!sched_setaffinity(tid, sizeof *to, to)) placed++;
+    }
+    closedir(d);
+    return placed;
+}
 JNIEXPORT void JNICALL Java_dev_nxnative_android_s2_Native_fpsLimitSet(JNIEnv *env, jclass cls, jint fps) { (void)env; (void)cls; if (nxhost_fps_limit_set) nxhost_fps_limit_set(fps); }
 // Full game speed at low frame rates, live from the in-game panel (Native.decoupleSet)
 JNIEXPORT void JNICALL Java_dev_nxnative_android_s2_Native_decoupleSet(JNIEnv *env, jclass cls, jboolean on) { (void)env; (void)cls; if (nxhost_fps_decouple_set) nxhost_fps_decouple_set(on ? 1 : 0); }

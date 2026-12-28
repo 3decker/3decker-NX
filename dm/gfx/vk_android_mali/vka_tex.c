@@ -57,6 +57,13 @@ void vka_mem_describe(uint64_t addr, char *out, size_t n);   // (vka_mem.c, diag
 #include "vka_bc_dec.h"
 #include "vka_bc_alias.h"
 #include "vka_bc_gpu.h"
+// 3DECKER-NX: a BCn slice decoded on the CPU, a big one by the upload threads too (DM_VK_MALI_BC_BANDS, live, default 1; 0: this thread only, as before)
+static void bc_decode_mt(int fmt, const uint8_t *src, uint8_t *dst, uint32_t w, uint32_t h) {
+    int fail = 0;
+    uint32_t bpb = fmt == 0x41 || fmt == 0x42 || fmt == 0x45 || fmt == 0x46 || fmt == 0x49 || fmt == 0x4A ? 8 : 16;   // (BC1, BC4; as vka_bc_dec.cpp)
+    if (VKA_ENV("DM_VK_MALI_BC_BANDS", 1) && vka_bc_is_bcn(fmt) && up_bc_bands(vka_bc_decode, fmt, bpb, (uint32_t)vka_bc_dst_bpp(fmt), src, dst, w, h, &fail) && !fail) return;
+    vka_bc_decode(fmt, src, dst, w, h);
+}
 #include "vka_raw32.h"   // PEANUTS: profile image_raw32 (id_view)
 #include "vka_cubeview.h"   // PEANUTS(upstream-candidate): a cube view's layers, NVN cubes as Vulkan faces (view_of, storage_subres)
 #include "vka_imgholds.h"   // 3DECKER-NX
@@ -2350,7 +2357,7 @@ static void upload_sparse_parts(vka_img *im, VkCommandBuffer cb, uint64_t gen, u
                             for (uint32_t iz = 0; iz < dz; iz++) {
                                 const uint8_t *src_slice = bc_linear + iz * ((size_t)(y1 - y0) * pitch);
                                 uint8_t *dst_slice = s.ptr + iz * ((size_t)w * run_h * dst_bpp);
-                                vka_bc_decode(d->format, src_slice, dst_slice, w, run_h);
+                                bc_decode_mt(d->format, src_slice, dst_slice, w, run_h);
                             }
                             uint64_t bc_cpu_ns = now_ns() - bc_cpu_t0;
                             vka_bc_prof_note(VKA_BC_SITE_SPARSE, im->serial, d->format, w, run_h, sz, dec_sz, bc_cpu_ns, bc_rb_ns);
@@ -3911,7 +3918,7 @@ static void upload_(vka_img *im, const tex_t *t, VkCommandBuffer cb, uint64_t *n
                     for (uint32_t iz = 0; iz < z; iz++) {
                         const uint8_t *src_slice = s_in.ptr + iz * (bc_pitch * bc_by);
                         uint8_t *dst_slice = s_out.ptr + iz * ((size_t)w * h * dst_bpp);
-                        vka_bc_decode(d->format, src_slice, dst_slice, w, h);
+                        bc_decode_mt(d->format, src_slice, dst_slice, w, h);
                     }
                     uint64_t bc_cpu_ns = now_ns() - bc_cpu_t0;
                     vka_bc_prof_note(VKA_BC_SITE_UPLOAD, t->serial, d->format, w, h, bc_piece, dec_piece, bc_cpu_ns, bc_rb_ns);
@@ -3952,7 +3959,7 @@ static void upload_(vka_img *im, const tex_t *t, VkCommandBuffer cb, uint64_t *n
                 for (uint32_t iz = 0; iz < z; iz++) {
                     const uint8_t *src_slice = bc_linear + iz * (bc_pitch * bc_by);
                     uint8_t *dst_slice = s.ptr + iz * ((size_t)w * h * dst_bpp);
-                    vka_bc_decode(d->format, src_slice, dst_slice, w, h);
+                    bc_decode_mt(d->format, src_slice, dst_slice, w, h);
                 }
                 uint64_t bc_cpu_ns = now_ns() - bc_cpu_t0;
                 vka_bc_prof_note(VKA_BC_SITE_UPLOAD, t->serial, d->format, w, h, bc_piece, dec_piece, bc_cpu_ns, bc_rb_ns);

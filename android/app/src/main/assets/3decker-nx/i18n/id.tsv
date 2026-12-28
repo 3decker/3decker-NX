@@ -164,8 +164,9 @@ Controller: in-game panel	Controller: panel dalam game
 Open the in-game panel with a controller	Buka panel dalam game dengan controller
 Resolution	Resolusi
 Frame rate cap	Batas laju frame
-Use fast cores	Pakai core cepat
-Keeps the busiest threads off the small cores	Menjauhkan thread tersibuk dari core kecil
+Processor cores	Core prosesor
+Saver	Hemat
+The fastest cores rest: can use less battery	Core tercepat istirahat: bisa lebih hemat baterai
 Upscaler	Upscaler
 FSR sharpness	Ketajaman FSR
 CRT filter	Filter CRT
@@ -2481,7 +2482,8 @@ Installs a companion for this game from a .dsmod.zip on this device.	Memasang co
 Keeps texture data in a file instead of compressed memory. Needs gigabytes free.	Menyimpan data tekstur di file, bukan memori terkompresi. Perlu beberapa gigabyte kosong.
 Keeps the game at 60 when a frame is late, instead of dropping to 30.	Menjaga game di 60 saat ada frame terlambat, bukan turun ke 30.
 Keeps the game at its normal speed when the frame rate drops. Off, it slows down with the frame rate, as on the console.	Menjaga kecepatan normal game saat laju frame turun. Mati, game ikut melambat bersama laju frame, seperti di konsol.
-Keeps the game's busiest threads off the small cores. Faster, and a little warmer.	Menjauhkan thread tersibuk game dari core kecil. Lebih cepat, dan sedikit lebih hangat.
+Where the busiest threads run. Auto: Android decides. Saver: the fastest cores rest. Performance (was Use fast cores): off the small cores, and a little warmer.	Tempat thread tersibuk berjalan. Otomatis: Android yang menentukan. Hemat: core tercepat istirahat. Performa (dulu Pakai core cepat): dijauhkan dari core kecil, dan sedikit lebih hangat.
+Where the game's busiest threads run. Auto: Android decides. Saver: the fastest cores rest, which can use less battery. Performance (the old Use fast cores): off the small cores, and a little warmer. On a chip with only two kinds of core, Saver does as Auto.	Tempat thread tersibuk game berjalan. Otomatis: Android yang menentukan. Hemat: core tercepat istirahat, bisa lebih hemat baterai. Performa (dulu Pakai core cepat): dijauhkan dari core kecil, dan sedikit lebih hangat. Pada chip yang hanya punya dua jenis core, Hemat sama dengan Otomatis.
 Lets the game draw smaller while a scene is heavy, so its frame rate holds.	Membolehkan game menggambar lebih kecil saat adegan berat, supaya laju frame-nya tertahan.
 Lets this game find your amiibo on 3decker-NX's own stand. Off, it finds none, as before. Default follows Settings › Users › amiibo. From the next start.	Membolehkan game ini menemukan amiibo kamu di dudukan 3decker-NX. Mati, tidak ditemukan, seperti sebelumnya. Default mengikuti Pengaturan › Pengguna › amiibo. Mulai start berikutnya.
 Lets this game rumble the controller, or the phone when no controller is connected.	Membolehkan game ini menggetarkan controller, atau HP kalau tidak ada controller.
@@ -2821,7 +2823,6 @@ How long a pop-up stays before it goes. A warning stays half as long again. With
 How many pop-ups show at the same time. The others wait their turn.	Berapa pop-up yang tampil sekaligus. Sisanya menunggu giliran.
 How the app looks: its background and its colours, on both screens. Games never change.	Tampilan aplikasi: latar dan warnanya, di kedua layar. Game tidak pernah berubah.
 How the game's picture is scaled up to the screen. FSR and SGSR also sharpen it, the plain filters only scale.	Cara gambar game diperbesar ke layar. FSR dan SGSR juga menajamkannya, filter biasa hanya memperbesar.
-Keeps the game's busiest threads off the small cores of the processor. Faster, and a little warmer.	Menjauhkan thread tersibuk game dari core kecil prosesor. Lebih cepat, dan sedikit lebih hangat.
 Keeps the screen on while Home shows a game being prepared. Some phones stop a job once the screen goes off.	Menjaga layar tetap menyala saat Beranda menunjukkan game yang sedang disiapkan. Sebagian HP menghentikan tugas saat layar mati.
 Landscape	Lanskap
 Lets a game draw smaller while a scene is heavy, so its frame rate holds.	Membolehkan game menggambar lebih kecil saat adegan berat, supaya laju frame-nya tertahan.
@@ -3846,6 +3847,8 @@ Part of the game's files could not be read from storage.	Sebagian file game tida
 Check free space and the SD card, then start the game again.	Cek ruang kosong dan kartu SD, lalu mulai game lagi.
 The fault is inside the GPU driver ({}).	Kesalahan ada di dalam driver GPU ({}).
 The GPU driver crashed.	Driver GPU crash.
+The phone's GPU driver crashed while it prepared one of the game's effects.	Driver GPU HP crash saat menyiapkan salah satu efek game.
+Start the game again: it goes on without that effect. If it closes again, each start gets past one more.	Buka game lagi: game lanjut tanpa efek itu. Kalau tertutup lagi, tiap start melewati satu lagi.
 The host's own code faulted on guest memory (a host bug: memory given back, a pool or mapping race).	Kode milik host salah mengakses memori guest (bug host: memori dikembalikan, race pada pool atau pemetaan).
 The app closed while handling the game's memory. This is a problem in the app, not in your game files.	Aplikasi tertutup saat mengurus memori game. Ini masalah di aplikasi, bukan di file game kamu.
 Start the game again. Share log helps fix it.	Mulai game lagi. Bagikan log membantu memperbaikinya.
@@ -5601,7 +5604,7 @@ Change GPU driver	Ganti driver GPU
 Android closed it while it was in the background, without saying why. This is often for memory. Unsaved progress is lost.	Android menutupnya saat di latar belakang, tanpa menyebut sebabnya. Ini sering karena memori. Progres yang belum disimpan hilang.
 The game's own code stopped the run (svcBreak: the SDK's fatal abort).	Kode milik game menghentikan jalannya (svcBreak: fatal abort dari SDK).
 Driver crash guard	Pelindung crash driver
-Remembers a graphics program that made the phone's graphics driver crash. The next start prepares it another way. If it crashes again, the game goes on without that object. For a game that always closes at the same place. Untested. Restart to apply.	Mengingat program grafis yang membuat driver grafis HP crash. Start berikutnya menyiapkannya dengan cara lain. Kalau crash lagi, game lanjut tanpa objek itu. Untuk game yang selalu tertutup di tempat yang sama. Belum diuji. Mulai ulang untuk menerapkan.
+Remembers a graphics program that made the phone's graphics driver crash, and goes on without that object from the next start. In the Mali app with the phone's own driver this is always on. Untested. Restart to apply.	Mengingat program grafis yang membuat driver grafis HP crash, lalu mulai start berikutnya game lanjut tanpa objek itu. Di aplikasi Mali dengan driver bawaan HP, ini selalu aktif. Belum diuji. Mulai ulang untuk menerapkan.
 The folder with this build's working files was deleted during the build. Tap Retry.	Folder berisi file kerja persiapan ini dihapus selama persiapan. Ketuk Ulangi.
 The folder with this build's working files was deleted during the build. Try again from the game's Mods section: hold the cover, then open the Game tab.	Folder berisi file kerja persiapan ini dihapus selama persiapan. Coba lagi dari bagian Mod game: tahan sampulnya, lalu buka tab Game.
 The app could not reach the storage with the game files for 2 minutes. Check that it is connected. Tap Retry.	Aplikasi tidak bisa menjangkau penyimpanan berisi file game selama 2 menit. Cek penyimpanannya tersambung. Ketuk Ulangi.

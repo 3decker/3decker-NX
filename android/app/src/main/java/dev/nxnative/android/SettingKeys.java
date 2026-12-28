@@ -85,6 +85,7 @@ public final class SettingKeys {
             k("battery_saver", 'b', GAME, RR, "own, Settings'"),
             k("own_rate", 'b', GAME_ONLY, R, "measured by the host (a game that picks its own rate)"),
             ctl(k("pin_threads", 'b', GAME, R, "own, Settings', off"), "fast_cores", 8),
+            k("cores_saver", 'b', GAME, R, "own (with pin_threads), Settings', off"),   // 3DECKER-NX: Cores.SAVE
             k("rumble", 'b', GAME, R, "own, Settings', on"),
             ctl(k("stretch", 'b', GAME_ONLY, R, "own, Fit"), "display", 11),
             k("zoompct", 'i', GAME_ONLY, R, "own, the old zoom switch (100), 0"),

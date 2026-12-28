@@ -774,10 +774,14 @@ static void vka_pso_wait_dump(void) {
                 (unsigned long long)atomic_load(&g_build[i].vs), (unsigned long long)atomic_load(&g_build[i].fs)); }
     if (!n) fprintf(stderr, "[dm] [vk] no pipeline being made\n");
 }
-// 3DECKER-NX: the pipelines this driver crashed on in earlier runs (vka_psocrash.h). DM_VK_PSO_CRASH_MEMO=1 (restart; default 0)
+// 3DECKER-NX: the pipelines this driver crashed on in earlier runs (vka_psocrash.h). DM_VK_PSO_CRASH_MEMO (restart): 1 on, 0 off, 2 on with a
+// try without optimization before a pipeline is left out. Default: on with Arm's own driver, off with another (PanVK). Without a crash in the list nothing is made another way
+static int px_arm(void) { return V.driver_id == VK_DRIVER_ID_ARM_PROPRIETARY; }
+static int px_mode(void) { return VKA_ENV("DM_VK_PSO_CRASH_MEMO", px_arm()); }
+static int px_retry(void) { return !px_arm() || px_mode() == 2; }
 static int g_px_fd = -1, g_px_n; static uint64_t g_px[VKPX_MAX]; static pthread_once_t g_px_once = PTHREAD_ONCE_INIT;
 static void px_open(void) {
-    if (!VKA_ENV("DM_VK_PSO_CRASH_MEMO", 0) || !g_pc_path[0]) return;
+    if (!px_mode() || !g_pc_path[0]) return;
     char p[1100]; snprintf(p, sizeof p, "%s.crashed", g_pc_path);
     const char *b = getenv("DM_BUILD_COMMIT"); uint64_t w[VKPX_HEAD + VKPX_MAX], tag = vkpx_hash(VKPX_SEED, b ? b : "", b ? strlen(b) : 0);
     tag = vkpx_hash(tag, V.props.pipelineCacheUUID, VK_UUID_SIZE); tag = vkpx_hash(tag, &V.props.driverVersion, sizeof V.props.driverVersion);
@@ -785,7 +789,8 @@ static void px_open(void) {
     ssize_t got = pread(fd, w, sizeof w, 0); int n = vkpx_load(w, got > 0 ? (size_t)got / 8 : 0, tag, g_px);
     if (n < 0) { uint64_t h[VKPX_HEAD] = {VKPX_MAGIC, tag}; if (ftruncate(fd, 0) || write(fd, h, sizeof h) != (ssize_t)sizeof h) { close(fd); return; } n = 0; }
     g_px_n = n; g_px_fd = fd;
-    if (n) VLOG("%d crash(es) of the driver's compiler in earlier runs: a pipeline it crashed on once is made without optimization, twice or more is left out (DM_VK_PSO_CRASH_MEMO=0: made as before)", n);
+    if (n) VLOG("%d crash(es) of the driver's compiler in earlier runs: a pipeline it crashed on %s (DM_VK_PSO_CRASH_MEMO=0: made as before)", n,
+                px_retry() ? "once is made without optimization, twice or more is left out" : "is left out");
 }
 // What the driver compiles: the stages, their fetch layout and the state it bakes in (a shader pair can crash with one vertex layout and compile with another)
 static uint64_t px_hash(const pstate *P, vka_shader *const sh[VKA_NSTAGE]) {
@@ -830,7 +835,9 @@ static uint64_t cc_hash(uint64_t key, uint64_t um, uint64_t sm, uint64_t fm, uin
 static void build_explain(void *addr) {
     (void)addr; pid_t me = gettid();
     for (int i = 0; i < NBUILD; i++) if (atomic_load(&g_build[i].tid) == me && g_px_fd >= 0 && atomic_load(&g_build[i].px)) {   // 3DECKER-NX (a signal handler: write only)
-        uint64_t h = atomic_load(&g_build[i].px); (void)!write(g_px_fd, &h, sizeof h); }
+        uint64_t h = atomic_load(&g_build[i].px); int ok = write(g_px_fd, &h, sizeof h) == (ssize_t)sizeof h, again = vkpx_action(g_px, g_px_n, h, 1) != VKPX_NORMAL;   // (g_px: earlier runs')
+        fprintf(stderr, "[dm] [vk] graphics crash memory: the driver crashed on the pipeline of shaders %016llx %016llx, %s\n", (unsigned long long)atomic_load(&g_build[i].vs), (unsigned long long)atomic_load(&g_build[i].fs),
+                !ok ? "not noted" : px_retry() && !again ? "made without optimization at the next start" : "left out at the next starts"); }
     for (int i = 0; i < NBUILD; i++) if (atomic_load(&g_build[i].tid) == me && atomic_load(&g_build[i].cc)) {   // 3DECKER-NX: vka_cscrash.h
         int plain = atomic_load(&g_build[i].cck) == VKCC_CRASH_PLAIN, ok = cc_put(atomic_load(&g_build[i].cc), plain ? VKCC_CRASH_PLAIN : VKCC_CRASH);
         fprintf(stderr, "[dm] [vk] compute crash memory: the driver crashed on compute shader %016llx%s, %s\n", (unsigned long long)atomic_load(&g_build[i].vs), plain ? " without optimization too" : "",
@@ -917,10 +924,10 @@ static VkPipeline full_pipeline(pstate *P, vka_shader *const sh[VKA_NSTAGE], con
     pthread_once(&g_px_once, px_open);   // 3DECKER-NX begin: DM_VK_PSO_CRASH_MEMO
     uint64_t px = g_px_fd >= 0 ? px_hash(P, sh) : 0;
     if (px && g_px_n) {
-        enum vkpx_act act = vkpx_action(g_px, g_px_n, px); static _Atomic int told; const vka_shader *v = P->mesh ? sh[7] : sh[0];
+        enum vkpx_act act = vkpx_action(g_px, g_px_n, px, px_retry()); static _Atomic int told; const vka_shader *v = P->mesh ? sh[7] : sh[0];
         if (act != VKPX_NORMAL && atomic_fetch_add(&told, 1) < 16)
             VRED("graphics pipeline (%s %016llx fragment %016llx): the driver crashed on it in %s; %s", P->mesh ? "mesh" : "vertex", v ? (unsigned long long)v->key : 0ull, sh[1] ? (unsigned long long)sh[1]->key : 0ull,
-                 act == VKPX_SKIP ? "two runs or more" : "an earlier run", act == VKPX_SKIP ? "left out, its draws are skipped" : "made without optimization");
+                 act == VKPX_SKIP && px_retry() ? "two runs or more" : "an earlier run", act == VKPX_SKIP ? "left out, its draws are skipped" : "made without optimization");
         if (act == VKPX_SKIP) { pthread_mutex_lock(&g_mu); g_nfail++; pthread_mutex_unlock(&g_mu); return VK_NULL_HANDLE; }
         if (act == VKPX_PLAIN) P->ci.flags |= VK_PIPELINE_CREATE_DISABLE_OPTIMIZATION_BIT;
     }   // 3DECKER-NX end

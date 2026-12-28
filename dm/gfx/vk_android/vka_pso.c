@@ -796,7 +796,7 @@ static VkPipeline full_pipeline(pstate *P, vka_shader *const sh[VKA_NSTAGE], con
     pthread_once(&g_px_once, px_open);   // 3DECKER-NX begin: DM_VK_PSO_CRASH_MEMO
     uint64_t px = g_px_fd >= 0 ? px_hash(P, sh) : 0;
     if (px && g_px_n) {
-        enum vkpx_act act = vkpx_action(g_px, g_px_n, px); static _Atomic int told; const vka_shader *v = P->mesh ? sh[7] : sh[0];
+        enum vkpx_act act = vkpx_action(g_px, g_px_n, px, 1); static _Atomic int told; const vka_shader *v = P->mesh ? sh[7] : sh[0];
         if (act != VKPX_NORMAL && atomic_fetch_add(&told, 1) < 16)
             VRED("graphics pipeline (%s %016llx fragment %016llx): the driver crashed on it in %s; %s", P->mesh ? "mesh" : "vertex", v ? (unsigned long long)v->key : 0ull, sh[1] ? (unsigned long long)sh[1]->key : 0ull,
                  act == VKPX_SKIP ? "two runs or more" : "an earlier run", act == VKPX_SKIP ? "left out, its draws are skipped" : "made without optimization");

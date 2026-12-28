@@ -1,0 +1,10 @@
+games	-
+area	ajustes
+kind	rendimiento
+status	en prueba
+tier	todas
+es	«Usar núcleos rápidos» ahora es «Núcleos del procesador», con tres opciones: Automático, Ahorro y Rendimiento. Lo que ya tenías se conserva. Ahorro deja descansar los núcleos más rápidos y puede gastar menos batería. Vale para toda la app o por juego.
+pt	“Usar núcleos rápidos” agora é “Núcleos do processador”, com três opções: Automático, Economia e Desempenho. O que você já tinha é mantido. Economia deixa os núcleos mais rápidos descansarem e pode gastar menos bateria. Vale para todo o app ou por jogo.
+en	“Use fast cores” is now “Processor cores”, with three choices: Auto, Saver and Performance. What you had is kept. Saver rests the fastest cores and can use less battery. For the whole app or for each game.
+reports	
+source	android/app/src/main/cpp/core_groups.h; Cores.java

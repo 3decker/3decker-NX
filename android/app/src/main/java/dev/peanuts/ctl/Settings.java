@@ -93,8 +93,9 @@ public final class Settings {
             }
             case "fast_cores": {   // per game: Prefs.pinThreads(c, id, on), default = the main screen's; every game: Prefs.pinThreadsDefault, default = off
                 if (dflt) return perGame ? new Change(k, true, null, "next_start") : new Change(k, false, false, "next_start");
-                Boolean b = onOff(v);
-                if (b == null) throw bad(k, "on, off or default", v);
+                if (v.equals("saver")) return new Change(k, perGame, "saver", "next_start");   // 3DECKER-NX: Processor cores (Cores): on is Performance, off is Auto
+                Boolean b = v.equals("performance") ? Boolean.TRUE : v.equals("auto") ? Boolean.FALSE : onOff(v);
+                if (b == null) throw bad(k, "on (performance), off (auto), saver or default", v);
                 return new Change(k, perGame, b, "next_start");
             }
             case "hold60": {   // one game's only (Prefs.hold60): its row is there for games that run whole steps a frame

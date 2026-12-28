@@ -435,6 +435,7 @@ class ErrorCatalogue(unittest.TestCase):
             'crash-try-anyway': 'crash sig=11 fault=- access=- pc=game:main lr=game:main addr=null ready=fail',
             'crash-untested-version': 'crash sig=11 fault=- access=- pc=game:main lr=game:main addr=null version="0 (base)" supported="1.9.589692" ready=pass',
             'crash-driver': 'crash sig=11 fault=- access=- pc=driver:vulkan.adreno.so lr=driver:vulkan.adreno.so addr=null ready=pass',
+            'crash-driver-left-out': 'crash sig=11 fault=maperr access=read pc=driver:libGLES_mali.so lr=driver:libGLES_mali.so addr=null pipeline=left ready=pass',
             'crash-host-guest': 'crash sig=11 fault=accerr access=read pc=host:libnxhost.so lr=host:libnxhost.so addr=guest ready=pass',
             'crash-host': 'crash sig=11 fault=- access=- pc=system:memcpy lr=host:libnxhost.so addr=null ready=pass',
             'crash-stack': 'crash sig=11 fault=accerr access=write pc=game:main lr=game:main addr=stack ready=pass',

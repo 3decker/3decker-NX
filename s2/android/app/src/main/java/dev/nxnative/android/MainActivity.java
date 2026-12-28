@@ -1048,8 +1048,7 @@ public final class MainActivity extends Activity {
         perf.addView(capRow.view);
         ctl.addView(new Ui.Setting(this, "📳", Tx.s(R.string.common_rumble), null).toggle(this, Prefs.rumble(this), (b, on) -> Prefs.rumbleDefault(this, on))
                 .value(Tx.s(R.string.settings_on_the_controller_or_the)).view);
-        perf.addView(new Ui.Setting(this, "🚀", Tx.s(R.string.common_use_fast_cores), null).toggle(this, Prefs.pinThreads(this), (b, on) -> Prefs.pinThreadsDefault(this, on))
-                .value(Tx.s(R.string.settings_keeps_the_busiest_threads_off)).view);
+        perf.addView(Cores.defaultRow(this).view);   // 3DECKER-NX: Processor cores (Cores), the old Use fast cores switch
         Ui.Setting xbox = new Ui.Setting(this, "🅰️", Tx.s(R.string.game_xbox_button_labels), null).chevron(this);
         xbox.view.setOnClickListener(v -> new PadFocus.Builder(this).setTitle(Tx.s(R.string.game_xbox_button_labels))
                 .setSingleChoiceItems(Tx.arr(R.array.arr_xbox), Prefs.xboxButtons(this), (d, w) -> { Prefs.xboxButtonsDefault(this, w); xbox.value(Prefs.xboxLabel(w)); d.dismiss(); })

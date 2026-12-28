@@ -351,8 +351,7 @@ public final class GameSettings {
             else if (was != null) st.status(dev.peanuts.ui.Lang.any(a, "They did not work the last time.") + " " + SaveStates.sentence(a, was));
             advanced.add(st);
         }
-        advanced.add(new Ui.Setting(a, "⚡", "Use fast cores", null).toggle(a, Prefs.pinThreads(a, id), (b, on) -> Prefs.pinThreads(a, id, on))
-                .says("Busy threads off the small cores", "Android places the threads"));
+        advanced.add(Cores.row(a, g, again));   // 3DECKER-NX: Processor cores (Cores), the old Use fast cores switch
         advanced.add(new Ui.Setting(a, "⏸️", "Pause on return", null).toggle(a, Prefs.pauseOnReturn(a, id), (b, on) -> Prefs.pauseOnReturn(a, id, on))
                 .says("Back from the background: paused until a tap", "Back from the background: runs at once"));
         Ui.Setting advRow = new Ui.Setting(a, "🛠️", "Advanced switches", null).chevron(a);   // every switch for this game, by area, with search (AdvancedPage.java)

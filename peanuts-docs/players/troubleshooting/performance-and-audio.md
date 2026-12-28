@@ -23,7 +23,7 @@ The game runs below the rate it should. The cheapest changes come first; each on
 3. **Console mode** › **Handheld** draws as on the Switch's own screen, up to 720p, which is lighter than **Docked**.
 4. A lower **Resolution**, or a **Resolution scale** below 1x: the game draws smaller, which is lighter. Both apply from the next start.
 5. **Dynamic resolution** lets the game draw smaller while a scene is heavy, so its frame rate holds.
-6. **Use fast cores** keeps the game's busiest threads off the processor's small cores. Faster, and a little warmer. Settings › Graphics › **Use fast cores**, or the game page's **Advanced** area.
+6. **Processor cores** › **Performance** keeps the game's busiest threads off the processor's small cores, and runs a little warmer. Settings › Graphics › **Processor cores**, or the game page's **Advanced** area.
 7. Try the other GPU driver for the game: see [GPU drivers](../faq/gpu-drivers.md). A driver that draws wrong belongs on [The picture is wrong](graphics.md).
 8. Some games have their own switches for less work, on the game page's **Game options**: for example **Full vegetation** off, or **Hidden layers off** on.
 
@@ -49,7 +49,7 @@ That is thermal throttling. A hot phone lowers its processor's clocks to cool do
 
 1. Let the phone cool. A cooler helps.
 2. A lower **Frame rate cap** keeps the phone cooler. So do **Console mode** › **Handheld** and a lower **Resolution**.
-3. Turn **Use fast cores** off if you turned it on: it is a little warmer.
+3. Set **Processor cores** back to **Auto** if you chose **Performance**: it is a little warmer.
 4. Close the other apps.
 
 For some games the app holds a rate above 30 at 30 while the phone is hot. The quick menu then says "Held at 30 fps while the phone is hot; the chosen rate comes back 30 s after it has cooled.", and the second screen's stats page reads "30 FPS (hot)". It goes back by itself.
@@ -62,7 +62,7 @@ A game keeps the GPU and the CPU busy. The overlay's power draw (in the **Table*
 
 1. A lower **Frame rate cap** saves battery.
 2. **Console mode** › **Handheld**, a lower **Resolution** and **Dynamic resolution** leave the GPU less to do.
-3. **Use fast cores** off.
+3. **Processor cores** › **Auto**, or **Saver** on a chip that has it.
 
 ## The sound crackles, stutters or drops out
 

@@ -164,8 +164,9 @@ Controller: in-game panel	Mando: panel en el juego
 Open the in-game panel with a controller	Abrir el panel en el juego con un mando
 Resolution	Resolución
 Frame rate cap	Límite de FPS
-Use fast cores	Usar núcleos rápidos
-Keeps the busiest threads off the small cores	Mantiene los hilos más ocupados fuera de los núcleos pequeños
+Processor cores	Núcleos del procesador
+Saver	Ahorro
+The fastest cores rest: can use less battery	Los núcleos más rápidos descansan: puede gastar menos batería
 Upscaler	Escalador
 FSR sharpness	Nitidez FSR
 CRT filter	Filtro CRT
@@ -2481,7 +2482,8 @@ Installs a companion for this game from a .dsmod.zip on this device.	Instala un 
 Keeps texture data in a file instead of compressed memory. Needs gigabytes free.	Guarda los datos de texturas en un archivo en lugar de memoria comprimida. Necesita gigabytes libres.
 Keeps the game at 60 when a frame is late, instead of dropping to 30.	Mantiene el juego a 60 cuando un fotograma llega tarde, en lugar de bajar a 30.
 Keeps the game at its normal speed when the frame rate drops. Off, it slows down with the frame rate, as on the console.	Mantiene el juego a su velocidad normal cuando bajan los FPS. Apagado, se hace más lento con los FPS, como en la consola.
-Keeps the game's busiest threads off the small cores. Faster, and a little warmer.	Mantiene los hilos más ocupados del juego fuera de los núcleos pequeños. Más rápido, y un poco más caliente.
+Where the busiest threads run. Auto: Android decides. Saver: the fastest cores rest. Performance (was Use fast cores): off the small cores, and a little warmer.	Dónde corren los hilos más ocupados. Automático: decide Android. Ahorro: los núcleos más rápidos descansan. Rendimiento (antes «Usar núcleos rápidos»): fuera de los núcleos pequeños, y un poco más caliente.
+Where the game's busiest threads run. Auto: Android decides. Saver: the fastest cores rest, which can use less battery. Performance (the old Use fast cores): off the small cores, and a little warmer. On a chip with only two kinds of core, Saver does as Auto.	Dónde corren los hilos más ocupados del juego. Automático: decide Android. Ahorro: los núcleos más rápidos descansan, y eso puede gastar menos batería. Rendimiento (antes «Usar núcleos rápidos»): fuera de los núcleos pequeños, y un poco más caliente. En un chip con solo dos tipos de núcleo, Ahorro hace lo mismo que Automático.
 Lets the game draw smaller while a scene is heavy, so its frame rate holds.	Deja que el juego se dibuje más pequeño mientras una escena es pesada, para que se sostengan los FPS.
 Lets this game find your amiibo on 3decker-NX's own stand. Off, it finds none, as before. Default follows Settings › Users › amiibo. From the next start.	Deja que este juego encuentre tus amiibo en la base propia de 3decker-NX. Apagado, no encuentra ninguno, como antes. Por defecto sigue Ajustes › Usuarios › amiibo. Desde el próximo inicio.
 Lets this game rumble the controller, or the phone when no controller is connected.	Deja que este juego haga vibrar el mando, o el teléfono cuando no hay mando conectado.
@@ -2821,7 +2823,6 @@ How long a pop-up stays before it goes. A warning stays half as long again. With
 How many pop-ups show at the same time. The others wait their turn.	Cuántos avisos se muestran al mismo tiempo. Los demás esperan su turno.
 How the app looks: its background and its colours, on both screens. Games never change.	Cómo se ve la app: su fondo y sus colores, en ambas pantallas. Los juegos nunca cambian.
 How the game's picture is scaled up to the screen. FSR and SGSR also sharpen it, the plain filters only scale.	Cómo se escala la imagen del juego a la pantalla. FSR y SGSR además la hacen más nítida, los filtros simples solo escalan.
-Keeps the game's busiest threads off the small cores of the processor. Faster, and a little warmer.	Mantiene los hilos más ocupados del juego fuera de los núcleos pequeños del procesador. Más rápido y un poco más caliente.
 Keeps the screen on while Home shows a game being prepared. Some phones stop a job once the screen goes off.	Mantiene la pantalla encendida mientras Home muestra un juego que se está preparando. Algunos teléfonos detienen una tarea cuando la pantalla se apaga.
 Landscape	Horizontal
 Lets a game draw smaller while a scene is heavy, so its frame rate holds.	Deja que un juego dibuje más pequeño mientras una escena es pesada, para que se sostengan sus FPS.
@@ -3846,6 +3847,8 @@ Part of the game's files could not be read from storage.	No se pudo leer parte d
 Check free space and the SD card, then start the game again.	Revisa el espacio libre y la tarjeta SD, y vuelve a iniciar el juego.
 The fault is inside the GPU driver ({}).	El fallo está dentro del driver de GPU ({}).
 The GPU driver crashed.	El driver de GPU falló.
+The phone's GPU driver crashed while it prepared one of the game's effects.	El driver de GPU del teléfono falló al preparar uno de los efectos del juego.
+Start the game again: it goes on without that effect. If it closes again, each start gets past one more.	Abre el juego otra vez: sigue sin ese efecto. Si se vuelve a cerrar, cada inicio pasa uno más.
 The host's own code faulted on guest memory (a host bug: memory given back, a pool or mapping race).	El propio código del host falló en la memoria del juego (un error del host: memoria ya devuelta, una carrera en un pool o en un mapeo).
 The app closed while handling the game's memory. This is a problem in the app, not in your game files.	La app se cerró al manejar la memoria del juego. Es un problema de la app, no de tus archivos del juego.
 Start the game again. Share log helps fix it.	Vuelve a iniciar el juego. Compartir registro ayuda a arreglarlo.
@@ -5602,7 +5605,7 @@ Change GPU driver	Cambiar driver de GPU
 Android closed it while it was in the background, without saying why. This is often for memory. Unsaved progress is lost.	Android lo cerró mientras estaba en segundo plano, sin decir por qué. Suele ser por memoria. Se pierde el progreso sin guardar.
 The game's own code stopped the run (svcBreak: the SDK's fatal abort).	El propio código del juego detuvo la partida (svcBreak: el aborto fatal del SDK).
 Driver crash guard	Protección contra cierres del driver
-Remembers a graphics program that made the phone's graphics driver crash. The next start prepares it another way. If it crashes again, the game goes on without that object. For a game that always closes at the same place. Untested. Restart to apply.	Recuerda un programa gráfico que hizo fallar el driver de gráficos del teléfono. El siguiente inicio lo prepara de otra forma y, si vuelve a fallar, el juego sigue sin ese objeto. Para un juego que se cierra siempre en el mismo punto. Sin probar. Reinicia el juego para aplicarlo.
+Remembers a graphics program that made the phone's graphics driver crash, and goes on without that object from the next start. In the Mali app with the phone's own driver this is always on. Untested. Restart to apply.	Recuerda un programa gráfico que hizo fallar el driver de gráficos del teléfono, y desde el siguiente inicio sigue sin ese objeto. En la app Mali con el driver del teléfono está siempre activo. Sin probar. Reinicia para aplicar.
 The folder with this build's working files was deleted during the build. Tap Retry.	La carpeta con los archivos de trabajo de esta preparación se borró mientras se preparaba el juego. Toca Reintentar.
 The folder with this build's working files was deleted during the build. Try again from the game's Mods section: hold the cover, then open the Game tab.	La carpeta con los archivos de trabajo de esta preparación se borró mientras se preparaba el juego. Intenta de nuevo desde la sección Mods del juego: mantén presionada la portada y abre la pestaña Juego.
 The app could not reach the storage with the game files for 2 minutes. Check that it is connected. Tap Retry.	La app no pudo leer durante 2 minutos el almacenamiento donde están los archivos del juego. Revisa que esté conectado. Toca Reintentar.

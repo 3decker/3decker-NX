@@ -474,8 +474,7 @@ public final class MainActivity extends Activity {
         perf.addView(new Ui.Setting(this, "🌡️", "Heat guard", null).toggle(this, ThermalGuard.on(this), (b, on) -> ThermalGuard.on(this, on))   // 3DECKER-NX (ThermalGuard)
                 .value("Lowers the resolution scale while the phone is hot").view);
         perf.addView(AutoTune.defaultRow(this).view);   // 3DECKER-NX (AutoTune)
-        perf.addView(new Ui.Setting(this, "🚀", "Use fast cores", null).toggle(this, Prefs.pinThreads(this), (b, on) -> Prefs.pinThreadsDefault(this, on))
-                .value("Keeps the busiest threads off the small cores").view);
+        perf.addView(Cores.defaultRow(this).view);   // 3DECKER-NX (Cores), the old Use fast cores switch
         // PEANUTS: the Xbox button label swap row is removed (owner 2026-11-26; Prefs.dropXboxSwap)
         upsRow = new Ui.Setting(this, "🔍", "Upscaler", v -> pick("Upscaler", GameUpscaler.MODES, GameUpscaler.mode(this), w -> GameUpscaler.modeDefault(this, w))).chevron(this);
         perf.addView(upsRow.view);

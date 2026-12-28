@@ -322,13 +322,13 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     /** Thread placement (Native.pinThreads): every 5 s, for threads the game and the replay start later; stops when the phone reports no clocks */
     private final Runnable pinRun = this::pinTick;
     private void pinTick() {
-        if (Native.pinThreads() < 0) return;
+        if ((Cores.mode(this, titleId()) == Cores.SAVER ? Native.saverThreads(false) : Native.pinThreads()) < 0) return;   // 3DECKER-NX: Processor cores (Cores)
         ui.postDelayed(pinRun, 5000);
     }
     /** At the start and when a recreated screen attaches to the running game (attach: the old screen's loops were stopped); one loop, never two */
     private void pinStart() {
         ui.removeCallbacks(pinRun);
-        if (Prefs.pinThreads(this, titleId())) ui.postDelayed(pinRun, 2000);
+        if (Cores.mode(this, titleId()) != Cores.AUTO) ui.postDelayed(pinRun, 2000);
     }
 
     /**
@@ -1277,7 +1277,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             String resNote = resPresets.isEmpty() ? null   // the choice in force, for the log: which preset (or Advanced), and the window and scene it gave
                     : "[nxlaunch] resolution " + Prefs.resolutionChoice(this, id) + (Prefs.resPreset(this, id).isEmpty() ? " (nothing chosen: the earlier settings' match or the default)" : "")
                     + ": window " + Prefs.startWindow(this, id) + ", scene " + (sceneName.isEmpty() ? "the game's own palette" : sceneName);
-            pinStart();   // Use fast cores (Game settings, Settings)
+            pinStart();   // Processor cores (Game settings, Settings)
             skipStart();
             prepareStart();   // the compiling-shaders screen (PrepareScreen)
             layerStart();

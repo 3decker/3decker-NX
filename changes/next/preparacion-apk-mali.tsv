@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	La «Prueba de preparación» avisa si tienes un chip Mali o PowerVR con otra APK, y dice que la APK Mali es la hecha para él.
+pt	A “Verificação de compatibilidade” avisa se você tem um chip Mali ou PowerVR com outro APK, e diz que o APK Mali é o feito para ele.
+en	The “Readiness check” tells you if you have a Mali or PowerVR chip with another APK, and that the Mali APK is the one made for it.
+reports	
+source	ReadinessActivity.java

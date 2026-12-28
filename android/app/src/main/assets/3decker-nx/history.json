@@ -4352,6 +4352,84 @@
    ]
   },
   {
+   "id": "2.0.1-preparacion-apk-mali",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La «Prueba de preparación» avisa si tienes un chip Mali o PowerVR con otra APK, y dice que la APK Mali es la hecha para él.",
+    "pt": "A “Verificação de compatibilidade” avisa se você tem um chip Mali ou PowerVR com outro APK, e diz que o APK Mali é o feito para ele.",
+    "en": "The “Readiness check” tells you if you have a Mali or PowerVR chip with another APK, and that the Mali APK is the one made for it."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.0.1-nucleos-tres-opciones",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "«Usar núcleos rápidos» ahora es «Núcleos del procesador», con tres opciones: Automático, Ahorro y Rendimiento. Lo que ya tenías se conserva. Ahorro deja descansar los núcleos más rápidos y puede gastar menos batería. Vale para toda la app o por juego.",
+    "pt": "“Usar núcleos rápidos” agora é “Núcleos do processador”, com três opções: Automático, Economia e Desempenho. O que você já tinha é mantido. Economia deixa os núcleos mais rápidos descansarem e pode gastar menos bateria. Vale para todo o app ou por jogo.",
+    "en": "“Use fast cores” is now “Processor cores”, with three choices: Auto, Saver and Performance. What you had is kept. Saver rests the fastest cores and can use less battery. For the whole app or for each game."
+   },
+   "area": "ajustes"
+  },
+  {
+   "id": "2.0.1-mali-texturas-varios-nucleos",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La APK Mali reparte entre varios núcleos la conversión de texturas grandes que la GPU no entiende, para acortar tirones al cargar. La imagen es la misma. Sin probar en un teléfono Mali.",
+    "pt": "O APK Mali divide entre vários núcleos a conversão de texturas grandes que a GPU não entende, para encurtar engasgos ao carregar. A imagem é a mesma. Não testado em um telefone Mali.",
+    "en": "The Mali APK shares the conversion of big textures the GPU cannot read among several cores, to shorten stutters while loading. The picture is the same. Not tested on a Mali phone."
+   },
+   "area": "app",
+   "driver": "Mali"
+  },
+  {
+   "id": "2.0.1-mali-cierre-graficos-memoria",
+   "version": "2.0.1",
+   "date": "-",
+   "games": [
+    "010048701995E000",
+    "010076F0049A2000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si el controlador de un teléfono Mali cierra un juego al preparar un efecto gráfico, la app deja fuera ese efecto en el siguiente arranque, tras un solo cierre. Antes hacían falta dos o se repetía siempre. Puede faltar algo en la imagen.",
+    "pt": "Se o driver de um telefone Mali fecha um jogo ao preparar um efeito gráfico, o app deixa esse efeito de fora no início seguinte, depois de um só fechamento. Antes eram precisos dois ou se repetia sempre. Pode faltar algo na imagem.",
+    "en": "If the driver of a Mali phone closes a game while it prepares a graphics effect, the app leaves that effect out at the next start, after a single crash. Before, it took two or happened every time. Something may be missing in the picture."
+   },
+   "area": "app",
+   "driver": "Mali",
+   "reports": [
+    3184,
+    3211,
+    3240
+   ]
+  },
+  {
    "id": "2.0.1-kunitsu-gami-memoria",
    "version": "2.0.1",
    "date": "-",

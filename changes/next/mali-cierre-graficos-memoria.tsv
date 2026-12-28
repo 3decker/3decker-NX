@@ -1,0 +1,11 @@
+games	010048701995E000 010076F0049A2000
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+driver	Mali
+es	Si el controlador de un teléfono Mali cierra un juego al preparar un efecto gráfico, la app deja fuera ese efecto en el siguiente arranque, tras un solo cierre. Antes hacían falta dos o se repetía siempre. Puede faltar algo en la imagen.
+pt	Se o driver de um telefone Mali fecha um jogo ao preparar um efeito gráfico, o app deixa esse efeito de fora no início seguinte, depois de um só fechamento. Antes eram precisos dois ou se repetia sempre. Pode faltar algo na imagem.
+en	If the driver of a Mali phone closes a game while it prepares a graphics effect, the app leaves that effect out at the next start, after a single crash. Before, it took two or happened every time. Something may be missing in the picture.
+reports	3184 3211 3240
+source	dm/gfx/vk_android_mali/vka_psocrash.h, DM_VK_PSO_CRASH_MEMO
