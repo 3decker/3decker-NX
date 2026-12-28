@@ -15,6 +15,8 @@ Sources:
              beside game.tsv. GPL-3.0-or-later.
   nxnative   seedds/nxnative, dm/games/<id>/: game.tsv, README.md, pso_manifest.tsv(.gz). No shader tables: Prepare takes the dump's (ShaderLibs.adoptSplitTables). MIT.
              nxnative#<n> is its open pull request <n>, as for kits#<n>.
+  nx2android shirai91/nx2android, its nxnative/ folder alone (MIT; the rest of that repository has no licence, nothing of it is taken).
+  <source>@<user>  a fork's own branch: <rev> is that commit, which the source repository also serves (one fork network), so the links go there.
   polar, switchu   hidayat077/Polar (its branch experimental/fixes) and aidencantcode/SwitchUNative, dm/games/<id>/, for a game only they have a profile of: the same files, with their tables. MIT.
 
 A profile is refused, with nothing written, when its game.tsv has a key no code here reads, its shader_map.tsv names a kind of source no reader here writes
@@ -33,6 +35,7 @@ LIST = Path(__file__).with_name('imported.tsv')
 sys.path[:0] = [str(REPO / 'peanuts/tests'), str(REPO / 'dm/tools')]
 SIDES = {'1': ('Switch 1', 'dm'), '2': ('Switch 2', 's2/dm')}
 SOURCES = {'kits': ('davdxpx/peanuts-kits', 'GPL-3.0-only', 'kits', 'dev'), 'nxnative': ('seedds/nxnative', 'MIT', 'dm/games', 'main'),
+           'nx2android': ('shirai91/nx2android', 'MIT', 'nxnative/dm/games', 'main'),
            'peanuts': ('igawa6/peanuts-native', 'GPL-3.0-or-later', 'games', 'dev'), 'peanuts-dm': ('igawa6/peanuts-native', 'GPL-3.0-or-later', 'dm/games', 'dev'),
            'polar': ('hidayat077/Polar', 'MIT', 'dm/games', 'experimental/fixes'), 'switchu': ('aidencantcode/SwitchUNative', 'MIT', 'dm/games', 'main')}
 OWN = {'kits': 'Peanuts Native', 'peanuts': 'Peanuts Native', 'peanuts-dm': 'Peanuts Native', 'polar': 'Polar', 'switchu': 'SwitchUNative'}   # where its authors run a source's profiles on Android
@@ -44,11 +47,14 @@ UNTESTED = 'not yet tested in 3decker-NX (sin probar)'
 
 def origin(r):   # (repository, licence, folder of the profiles, branch or commit page, pull request or '')
     name, _, pull = r['source'].partition('#')
-    repo, licence, root, branch = SOURCES[name]
+    repo, licence, root, branch = SOURCES[name.partition('@')[0]]
     return repo, licence, root, branch, pull
 
 
-def kind(r): return r['source'].partition('#')[0]
+def kind(r): return r['source'].partition('#')[0].partition('@')[0]
+
+
+def forked(r): return r['source'].partition('@')[2]   # the fork's owner, or ''
 
 
 def empty(text): return not [l for l in text.splitlines() if l and l[0] != '#' and not l.startswith('package\tindex\t')]   # a table with its header alone
@@ -124,7 +130,10 @@ def note(r, text, commit):
     repo, licence, root, branch, pull = origin(r)
     v, shown = package(text)
     link = f"[{repo}'s open pull request #{pull}](https://github.com/{repo}/pull/{pull})" if pull else f"[{repo}](https://github.com/{repo}/tree/{branch}/{root}/{r['id']})"
-    if kind(r) in OWN:
+    if forked(r): link = f"[{forked(r)}'s fork of {repo}](https://github.com/{repo}/tree/{commit}/{root}/{r['id']})"
+    if kind(r) == 'nx2android':   # an Android app: nothing is known of where a profile of it ran but what its page says
+        out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. The runs below are its author's: {r['ran']}."]
+    elif kind(r) in OWN:
         out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. The runs below are its author's, on {OWN[kind(r)]}: {r['ran']}."]
     else:
         out = [f"> **3decker-NX:** profile from {link} ({commit}, by {r['authors']}; {licence}), {UNTESTED}. **It has never run on Android, in any app:** the runs below are its author's, on a Mac: {r['ran']}."]
@@ -152,7 +161,7 @@ def readme(r, text, tsv, commit):
                 if not anchor or anchor in slugs: return f'](../../../{"../" if r["switch"] == "2" else ""}peanuts-docs/{name})'.replace('../../../../', up)
         elif t in kept or re.fullmatch(r'\.\./0[0-9A-F]{15}/README\.md(#.*)?', t) and (folder(r).parent / t.split('/')[1]).is_dir(): return m[0]
         repo, _, root, branch, pull = origin(r)
-        if pull: branch = commit
+        if pull or forked(r): branch = commit
         return '](' + f'https://github.com/{repo}/blob/{branch}/' + os.path.normpath(f"{root}/{r['id']}/{t}").replace('\\', '/') + ')'
     kept = {'game.tsv', 'smoke.tsv', 'pso_manifest.tsv'}
     text = text.replace('packer/', 'dm/gfx/tools/')
