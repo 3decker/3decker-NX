@@ -174,7 +174,7 @@ public final class Lang {
     /** 3DECKER-NX: a text the code makes from parts, written in each language (Portuguese and Spanish as given, Indonesian from its table, English otherwise) */
     public static String pick(Context c, String en, String esText, String ptText) {
         String l = lang(c);
-        return l.equals("pt") ? ptText : l.equals("id") ? any(c, en) : spanish(c) ? esText : en;
+        return l.equals("pt") ? ptText : l.equals("id") ? (en.matches("\\d+ games") ? en.substring(0, en.length() - 1) : any(c, en)) : spanish(c) ? esText : en;
     }
 
     /** The Spanish line for an English one, else the English one (when Spanish shows) */
