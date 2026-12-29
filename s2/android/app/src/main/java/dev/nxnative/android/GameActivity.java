@@ -1254,6 +1254,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             } catch (java.io.FileNotFoundException e) {   // an APK built without fontTools: the host's [YELLOW] line says so
             } catch (IOException e) { unknownNotes.add("[nxlaunch] the button-icon font is not placed (" + e.getMessage() + "): button icons in game text draw as '?'"); }
             String gpuNote = settingsEnv(id, env);
+            // 3DECKER-NX: only for a game without a profile of its own; one with a profile gets its language as before
+            Profile langProf = Profile.of(id);
+            String languages = langProf != null && langProf.generated && Profile.curated(id) == null ? DumpLayout.languages(game) : null;   // the host gives the game only a language it has, as a console does (hle_oe.c dm_lang_limit)
+            if (languages != null) env.add("DM_LANGS=" + languages);
             cheatsEnv(id, pack, packDir, env);
             // The 3D scene (Game settings › Resolution, ResPresets; Advanced › 3D scene, SceneRes): the chosen RomFS overlay in the pack, made by the pack step from the player's files,
             // or the chosen game arguments (scene_arg); a DM_ROMFS_OVERLAY or DM_GAME_ARGS_ADD line of the user's comes later and wins

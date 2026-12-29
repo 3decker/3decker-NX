@@ -304,6 +304,15 @@ int main(void) {
         setenv("DM_LANG", "th", 1); uint64_t v = h_oe_GetLang(); char c[9] = {0}; memcpy(c, &v, 8);
         CHECK(!strcmp(c, "en-US") && h_oe_GetRegion() == 1, "GetDesiredLanguage: DM_LANG=th is en-US for a game without Thai, and its region follows");
     }
+    if (!DM_GAME_LANGUAGES[0]) {   // no profile list: the control data's (DM_LANGS), and no limit when that is empty too
+        static const char *const has[][2] = {{"en-US ja", "en-US"}, {"ja en-US th", "th"}, {"", "th"}, {"  ", "th"}};
+        for (unsigned i = 0; i < sizeof has / sizeof *has; i++) {
+            setenv("DM_LANG", "th", 1); setenv("DM_LANGS", has[i][0], 1);
+            uint64_t v = h_oe_GetLang(); char c[9] = {0}; memcpy(c, &v, 8);
+            CHECK(!strcmp(c, has[i][1]), "GetDesiredLanguage: DM_LANGS limits DM_LANG=th");
+        }
+        unsetenv("DM_LANGS");
+    }
     setenv("DM_LANG", "fr-FR", 1);
     { uint64_t v = h_oe_GetLang(); char c[9] = {0}; memcpy(c, &v, 8); CHECK(!strcmp(c, "fr"), "GetDesiredLanguage maps DM_LANG=fr-FR to fr"); }
     CHECK(h_oe_GetRegion() == 2, "fr-FR is a European console");
