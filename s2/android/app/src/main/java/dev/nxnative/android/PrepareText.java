@@ -72,6 +72,13 @@ final class PrepareText {
             return new Failure(what + Words.s("prepare_the_phone_ran_out_of", " The phone ran out of memory. Close other apps, then tap Retry."), detail, FIX_RETRY);
         if (red.contains("No space left") || red.contains("ENOSPC"))
             return new Failure(what + Words.s("prepare_the_storage_is_full_free", " The storage is full. Free some space, then tap Retry."), detail, FIX_RETRY);
+        // 3DECKER-NX: a game with no bundled profile that draws with another API than the one this app translates (split_android.py): Retry would stop the same way
+        if (red.contains("this Android renderer translates guest NVN") || red.contains("imports multiple guest graphics APIs"))
+            return new Failure(Words.s("prepare_graphics_not_supported", "This game draws in a way this app cannot show yet, so it cannot be played with this version of the app."), detail, FIX_NONE);
+        if (red.contains("none of ") && red.contains("shaders did build"))   // prepare_partial.py
+            return new Failure(what + Words.s("prepare_no_shader_built", " None of this game's shaders could be translated, so it cannot be played with this version of the app."), detail, FIX_RETRY);
+        if (red.contains("no supported NVN shaders found") && !red.contains("The .nup is damaged"))   // split_android.py empty_scan: files that did not read, or an earlier result that stays
+            return new Failure(what + Words.s("prepare_search_read_error", " The app could not read all of your game's files, so it did not find its shaders. Copy the game to this device again and tap Retry."), detail, FIX_RETRY);
         // scripts/split_android.py's checksum check after a stop, nup.py's refused zstd extent. Try anyway splits without what does not read (DM_SPLIT_INCOMPLETE):
         // the parts of a copy with zeros in it are often ones the game reaches late or never (Pokémon Legends: Z-A's French text)
         if (red.contains("The .nup is damaged"))
@@ -87,6 +94,19 @@ final class PrepareText {
         if (red.contains("are not in the package"))
             return new Failure(what + Words.s("prepare_your_dump_s_shaders_are_2", " Your dump's shaders are not the ones this app expects for this game version. If you dumped the game again, tap Retry."), detail, FIX_RETRY);
         return new Failure(what + Words.s("prepare_tap_retry_if_it_stops", " Tap Retry. If it stops again, Details has the log."), detail, FIX_RETRY);
+    }
+
+    private static final Pattern NOT_BUILT = Pattern.compile("(\\d+) of (\\d+) shaders did not build: no library written");
+
+    /**
+     * A stop on single items, of a game with no bundled profile: files or parts the search cannot read in a dump whose checksums are right (a damaged one says so
+     * instead), or some shaders that do not translate (not all of them: then the tools are at fault)
+     */
+    static boolean canLeaveOut(String red) {
+        if (red == null) return false;
+        if (red.contains("cannot publish a complete shader survey") || red.contains("archive decoder service exited")) return true;
+        java.util.regex.Matcher m = NOT_BUILT.matcher(red);
+        return m.find() && !m.group(1).equals(m.group(2));
     }
 
     /**

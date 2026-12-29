@@ -1975,7 +1975,7 @@ public final class MainActivity extends Activity {
             Problem s = new Problem(Tx.s(R.string.home_ready), false);
             s.onDemand = true;
             s.shadersOnly = true;
-            s.reason = Tx.s(R.string.prepare_no_shaders_yet) + " " + Tx.s(dump ? R.string.prepare_build_all_makes_set : R.string.prepare_import_library_makes_set);
+            s.reason = Pack.asksAll(pd, g.titleId) ? Pack.incomplete(pd, g.titleId) : Tx.s(R.string.prepare_no_shaders_yet) + " " + Tx.s(dump ? R.string.prepare_build_all_makes_set : R.string.prepare_import_library_makes_set);
             s.detail = Pack.libraryProblem(pd, g.titleId);
             return s;
         }

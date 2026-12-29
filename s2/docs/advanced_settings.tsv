@@ -142,6 +142,7 @@ DM_KBD	developer	Game			text			both
 DM_KBD_PLAYER	internal	Game			text			both						Mac or iOS only	
 DM_KEYS	developer	Input			text			both							
 DM_LANG	advanced	Game	Game language		toggle			game		Game settings > Game language					
+DM_LANGS	internal	Game			text			both						set by the launcher	
 DM_LAUNCHER	internal	Game			text			both						Mac or iOS only	
 DM_LINK_VTICK	internal	Game			text			both						Mac or iOS only	
 DM_LOADHASH	developer	Diagnostics			text			both							
@@ -472,6 +473,7 @@ DM_SPIN_POLL	developer	Performance			text			both
 DM_SPLIT_DUMP	developer	Diagnostics			text			both							
 DM_SPLIT_FILES	developer	Diagnostics			text			both							
 DM_SPLIT_GENERIC	developer	Diagnostics			text			both							
+DM_SPLIT_HAD	internal	Packing			text			both						set by the launcher during Prepare	
 DM_SPLIT_HEAD_THREADS	developer	Packing			text			both							
 DM_SPLIT_INCOMPLETE	internal	Packing			text			both						set by the launcher during Prepare	
 DM_SPLIT_LARGE	developer	Diagnostics			text			both							

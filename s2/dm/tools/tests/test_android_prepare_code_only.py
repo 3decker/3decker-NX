@@ -51,7 +51,13 @@ class OptionalShaders(unittest.TestCase):
             output = pack_android.pack_shaders(args, g, d, d / 'out', d).parent / source.name
             self.assertEqual(output.read_bytes(), source.read_bytes())
             source.unlink()
+            lost = output.with_name('failed.tsv')   # the shaders the library was made without go with it, and with it only
+            (lib / lost.name).write_text('0123456789abcdef\tps\ttranslation failed\tbad code\n')
             pack_android.pack_shaders(args, g, d, d / 'out', d)
+            self.assertEqual(lost.read_text(), (lib / lost.name).read_text())
+            (lib / lost.name).unlink()
+            pack_android.pack_shaders(args, g, d, d / 'out', d)
+            self.assertFalse(lost.exists())
             self.assertTrue(output.is_file())
             (lib / pack_android.VK_LIB).write_bytes(b'new library fixture')
             pack_android.pack_shaders(args, g, d, d / 'out', d)

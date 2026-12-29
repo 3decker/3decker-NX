@@ -5,6 +5,7 @@ import java.io.File;
 /**
  * A folder dump's control data and other programs on the JVM (dm/tools/tests/test_android_dumpmeta.py): Nacp.read, DumpLayout.controlDir and
  * DumpLayout.programDir. Commands, each printing one line: "nacp &lt;control folder&gt; &lt;language tag&gt;" → title|publisher|version|icon size;
+ * "languages &lt;dump&gt;" → its language codes;
  * "control &lt;dump&gt;" and "program &lt;dump&gt; &lt;n&gt;" → the folder found, relative to the dump ("-" for none); "playable &lt;dump&gt;" → the title its card is for
  * (Pack.playableIdOf); "missing &lt;title ID&gt;" → Profile.missing's sentence ("null" for none); "find &lt;dump&gt;" → why Prepare cannot start (DumpLayout.find, "null")
  */
@@ -22,6 +23,7 @@ public final class DumpMetaJvmTest {
                 System.out.println(c == null ? "null" : c.title + "|" + c.publisher + "|" + c.version + "|" + (c.icon == null ? -1 : c.icon.length));
                 break;
             }
+            case "languages": System.out.println(DumpLayout.languages(new File(a[1]))); break;
             case "control": System.out.println(rel(new File(a[1]), DumpLayout.controlDir(new File(a[1])))); break;
             case "program": System.out.println(rel(new File(a[1]), DumpLayout.programDir(new File(a[1]), Integer.parseInt(a[2])))); break;
             case "playable": {   // the title a dump's card is for (Pack.playableIdOf), with the stub's profiles

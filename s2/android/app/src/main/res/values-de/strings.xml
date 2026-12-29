@@ -1269,6 +1269,14 @@
     <string name="prepare_your_dump_s_shaders_are_2">" Die Shader deines Dumps sind nicht die, die diese App für diese Spielversion erwartet. Wenn du das Spiel erneut gedumpt hast, tippe auf „Wiederholen“."</string>
     <string name="prepare_some_shaders_could_not_be">" Einige Shader konnten nicht übersetzt werden, daher wurde keine Shader-Bibliothek erstellt. „Trotzdem versuchen“ erstellt sie ohne diese (diese Teile werden möglicherweise nicht angezeigt)."</string>
     <string name="prepare_add_the_update">Dieses Spiel braucht sein Update %1$s, und diese Dateien enthalten es nicht. Füge das Update zum Spiel hinzu und bereite es dann noch einmal vor.</string>
+    <string name="prepare_untested_title">Nicht getestet</string>
+    <string name="prepare_untested_text">Die App hat für dieses Spiel keine eigenen Einstellungen: Es wird nur aus seinen Dateien vorbereitet. Es startet vielleicht nicht oder sieht falsch aus.</string>
+    <string name="prepare_incomplete">Dieses Spiel startet unvollständig. Nicht lesbare Dateien: %1$d. Nicht übersetzte Shader: %2$d. Teile des Bildes können fehlen.</string>
+    <string name="prepare_no_shaders_in_files">Die App hat in den Dateien dieses Spiels keine Shader gefunden und erstellt sie daher beim Spielen. Die ersten Minuten können schwarz oder unvollständig sein.</string>
+    <string name="prepare_no_shader_built">" Kein Shader dieses Spiels konnte übersetzt werden, daher ist es mit dieser App-Version nicht spielbar."</string>
+    <string name="prepare_search_read_error">" Die App konnte nicht alle Dateien des Spiels lesen und hat seine Shader nicht gefunden. Kopiere das Spiel noch einmal auf dieses Gerät und tippe auf Wiederholen."</string>
+    <string name="prepare_search_again">Noch einmal nach Shadern suchen</string>
+    <string name="prepare_graphics_not_supported">Dieses Spiel zeichnet auf eine Weise, die die App noch nicht darstellen kann, daher ist es mit dieser App-Version nicht spielbar.</string>
     <string name="prepare_the_storage_is_full_free">" Der Speicher ist voll. Schaffe etwas Platz und tippe dann auf „Wiederholen“."</string>
     <string name="prepare_your_game_file_is_damaged">" Die Spieldatei ist beschädigt: Ein Teil fehlt, wahrscheinlich weil das Kopieren nicht fertig wurde. Kopiere sie erneut auf dieses Gerät und tippe auf „Wiederholen“, oder auf „Trotzdem versuchen“, um ohne die beschädigten Teile vorzubereiten (das Spiel kann abstürzen, wo es sie braucht)."</string>
     <string name="prepare_some_files_of_your_game">" Einige Dateien des Spiels konnten nicht gelesen werden. „Trotzdem versuchen“ bereitet es ohne ihre Shader vor (diese Teile werden eventuell nicht angezeigt)."</string>

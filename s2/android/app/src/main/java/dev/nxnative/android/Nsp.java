@@ -561,6 +561,7 @@ final class Nsp {
         for (int i = 0; i < text.length; i++) {
             if (text[i] != null) metaRecord(meta, i + 4, text[i].getBytes(StandardCharsets.UTF_8));
         }
+        if (details.languages != null) metaRecord(meta, Nup.Meta.LANGUAGES, details.languages.getBytes(StandardCharsets.UTF_8));
         return meta.toByteArray();
     }
 

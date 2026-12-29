@@ -405,3 +405,6 @@ main/java/dev/nxnative/android/TiltButtons.java	Right stick
 main/java/dev/nxnative/android/TiltButtons.java	The controller's own motion, or this device's
 main/java/dev/nxnative/android/TiltButtons.java	L2 tilts left, R2 tilts right
 main/java/dev/nxnative/android/TiltButtons.java	Push it left or right
+# 3DECKER-NX: lines of the job's log
+ondevice/java/dev/nxnative/android/PackService.java	the search found no shader: the game builds them while it plays
+ondevice/java/dev/nxnative/android/PackService.java	tries again, and goes on without what still fails: 

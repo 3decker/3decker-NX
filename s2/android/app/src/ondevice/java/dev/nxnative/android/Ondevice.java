@@ -1362,8 +1362,8 @@ final class Ondevice {
                 // Shaders are the player's choice whenever the game plays without them (ShaderState.need): the layer builds them all as it runs (Pack.shadersOnDemand), or
                 // the host plays an older library of the pack meanwhile (the layer filling what it lacks when it covers the game). A code update keeps that library: the
                 // shaders depend on the profile's shader inputs, not on the code. Only a pack nothing can play needs the shaders
-                // an imported build (r.buildKey) is never on the shader layer: its generated profile has no layer coverage (this fork)
-                boolean onLayer = r.buildKey == null && Pack.shadersOnDemand(pd, r.titleId, env);
+                // an imported build (r.buildKey) starts on the layer alone only when its search found no shader (Pack.asksAll)
+                boolean onLayer = Pack.shadersOnDemand(pd, r.titleId, env);
                 boolean older = Pack.libraryOf(pd) == null && (Pack.playableLibrary(pd, r.titleId) != null || Pack.legacyLibrary(pd, r.titleId) != null);
                 boolean builds = onLayer || r.buildKey == null && Pack.shaderLayerFills(pd, r.titleId, env);   // what is missing is built while the game runs (else it plays on the older shaders as they are)
                 ShaderState.Need need = ShaderState.need(onLayer, older, code, shaders);

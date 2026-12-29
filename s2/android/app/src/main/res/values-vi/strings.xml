@@ -1295,6 +1295,14 @@
     <string name="prepare_your_dump_s_shaders_are_2">" Shader trong bản trích xuất không khớp với shader dự kiến cho phiên bản trò chơi này. Nếu đã trích xuất lại trò chơi, hãy chạm Thử lại."</string>
     <string name="prepare_some_shaders_could_not_be">" Không chuyển đổi được một số shader nên chưa tạo thư viện shader. Chọn Vẫn thử để tạo thư viện mà bỏ qua các shader đó (các phần tương ứng có thể không hiển thị)."</string>
     <string name="prepare_add_the_update">Trò chơi này cần bản cập nhật %1$s, nhưng các tệp này không có. Hãy thêm bản cập nhật đó vào trò chơi, rồi chuẩn bị lại.</string>
+    <string name="prepare_untested_title">Chưa thử nghiệm</string>
+    <string name="prepare_untested_text">Ứng dụng không có cài đặt riêng cho trò chơi này: trò chơi được chuẩn bị chỉ từ các tệp của nó. Trò chơi có thể không khởi động hoặc hiển thị sai.</string>
+    <string name="prepare_incomplete">Trò chơi này bắt đầu khi chưa đầy đủ. Số tệp không đọc được: %1$d. Số shader không dịch được: %2$d. Một phần hình ảnh có thể bị thiếu.</string>
+    <string name="prepare_no_shaders_in_files">Ứng dụng không tìm thấy shader trong các tệp của trò chơi này nên sẽ tạo chúng khi bạn chơi. Những phút đầu có thể tối đen hoặc thiếu hình.</string>
+    <string name="prepare_no_shader_built">" Không dịch được shader nào của trò chơi này nên không thể chơi với phiên bản ứng dụng này."</string>
+    <string name="prepare_search_read_error">" Ứng dụng không đọc được hết các tệp của trò chơi nên không tìm thấy shader. Hãy chép lại trò chơi vào thiết bị này rồi chạm Thử lại."</string>
+    <string name="prepare_search_again">Tìm lại shader</string>
+    <string name="prepare_graphics_not_supported">Trò chơi này vẽ theo cách mà ứng dụng chưa hiển thị được nên không thể chơi với phiên bản ứng dụng này.</string>
     <string name="prepare_the_storage_is_full_free">" Bộ nhớ đã đầy. Hãy giải phóng dung lượng rồi chạm Thử lại."</string>
     <string name="prepare_your_game_file_is_damaged">" Tệp trò chơi bị hỏng và thiếu một phần, rất có thể do sao chép chưa xong. Hãy sao chép lại vào thiết bị này rồi chạm Thử lại, hoặc chọn Vẫn thử để chuẩn bị mà bỏ qua phần bị hỏng (trò chơi có thể gặp sự cố khi cần phần đó)."</string>
     <string name="prepare_some_files_of_your_game">" Không đọc được một số tệp trò chơi. Chọn Vẫn thử để chuẩn bị mà bỏ qua shader của các tệp đó (các phần tương ứng có thể không hiển thị)."</string>

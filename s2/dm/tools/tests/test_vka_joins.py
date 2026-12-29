@@ -35,10 +35,11 @@ static seg_t g_sg[3];
 static struct { uint64_t max_alloc; } V;
 static uint64_t bytes, cap, g_placed_bytes;
 static uint64_t join_cap(void) { return cap; }
-static int contiguous_segs_due(void) { return 0; }
+static int pressure; static int coalesce_pressure(void) { return pressure; }
+static _Atomic uint64_t g_sg_gen = 1;
 static uint64_t mono_ns(void) { return 0; }
 static void vka_up_flush(void) {}
-static int vka_queue_idle(void) { return idle; }
+static int idles; static int vka_queue_idle(void) { idles++; return idle; }
 static pthread_rwlock_t g_rw = PTHREAD_RWLOCK_INITIALIZER;
 static int exported;
 static void sg_insert(seg_t *s) {
@@ -70,6 +71,7 @@ static int combine(int a, int b, int alias) {
 #define join(a,b) combine(a,b,0)
 #define join_alias(a,b) combine(a,b,1)
 """
+        code += src[src.index("static int contig("):src.index("// The time vka_mem_join_due waited for")]
         code += src[src.index("enum { NJOIN"):src.index("static uint64_t join_cap(")]
         code += src[src.index("static int join_queue("):src.index("typedef struct { uint64_t gen; uintptr_t a, e;")]
         code += src[src.index("static uint64_t g_join_idle_ns;"):src.index("// The live memory pools (")]
@@ -95,6 +97,13 @@ static void run(void) {
     vka_mem_join_due();
 }
 int main(void) {
+    // Neighbouring segments under map pressure: joined up to the cap, and never past what one allocation may be. A pair that cannot be joined does not idle the queue again
+    setup(32*M, 300*M); pressure = 1; vka_mem_join_due(); assert(calls == 1 && bytes == 32*M && g_nsg == 2);
+    vka_mem_join_due(); assert(calls == 1 && idles == 1);
+    setup(32*M, 64*M); V.max_alloc = 40*M; vka_mem_join_due(); assert(calls == 1 && bytes == 32*M && g_nsg == 2);
+    setup(32*M, 64*M); reject = 1; vka_mem_join_due(); assert(errors == 1 && !calls); vka_mem_join_due(); assert(errors == 1);
+    atomic_fetch_add(&g_sg_gen, 1); vka_mem_join_due(); assert(errors == 2);
+    pressure = 0;
     // Joining the first two must keep exactly one reference to the shared tail.
     setup(32*M,64*M);
     uintptr_t tail[2] = {32*M};

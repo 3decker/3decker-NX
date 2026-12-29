@@ -315,6 +315,17 @@ static void test_walk(void) {
         CHECK(ni == 2 && r[0].what == VKA_R_IMG && r[0].tid == 117 && (r[0].flags & DMSH_VK_BF_ATOMIC) && r[1].what == VKA_R_NULL,
               "image handle in a uniform buffer: %d, what %d tid %d, then %d (%s)", ni, ni > 0 ? r[0].what : -1, ni > 0 ? r[0].tid : -1, ni > 1 ? r[1].what : -1, why);
     }
+    // A handle in two words of a uniform buffer: the shader ORs them, so either may hold the texture ID and the other the sampler's
+    {
+        uint32_t tw = 23, sw = 6u << 20; memcpy(g_mem + 0x90, &tw, 4); memcpy(g_mem + 0x98, &sw, 4);
+        static vka_bstate fs; memcpy(&fs, &s, sizeof fs); fs.ubo[1][0] = (vka_range){0x10000, 256};
+        dmsh_vk_bind hb[] = {{.kind = DMSH_VK_KIND_TEX_UBO, .desc = 1, .binding = 256, .count = 1, .reg = 0, .off = 0x90, .skind = DMSH_VK_KIND_SAMP_UBO, .sreg = 0, .soff = 0x98, .dim = 1},
+                             {.kind = DMSH_VK_KIND_TEX_UBO, .desc = 1, .binding = 257, .count = 1, .reg = 0, .off = 0x98, .skind = DMSH_VK_KIND_SAMP_UBO, .sreg = 0, .soff = 0x90, .dim = 2}};
+        dmsh_vk_entry eh = {.stage = DMSH_VK_STAGE_FS, .bind_count = 2};
+        int nh = vka_walk(&fs, 1, &eh, hb, 0, 64, rd, NULL, r, 32, NULL, why, sizeof why);
+        CHECK(nh == 2 && r[0].what == VKA_R_TEX && r[0].tid == 23 + fs.tex_base && r[0].sid == 6 + fs.samp_base, "texture word first: what %d tid %d sid %d", r[0].what, r[0].tid, r[0].sid);
+        CHECK(nh == 2 && r[1].what == VKA_R_TEX && r[1].tid == r[0].tid && r[1].sid == r[0].sid, "sampler word first: what %d tid %d sid %d", r[1].what, r[1].tid, r[1].sid);
+    }
     // A storage buffer off the device's alignment is refused (SHADERS.md open problem 2)
     dmsh_vk_bind un = {.kind = DMSH_VK_KIND_SBUF, .desc = 7, .binding = 256, .count = 1, .reg = 4};
     dmsh_vk_entry e1 = {.stage = DMSH_VK_STAGE_FS, .bind_count = 1};
