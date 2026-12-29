@@ -550,11 +550,11 @@ void vka_enc_start(VkCommandBuffer cb) {
     atomic_store(&g_ecb, cb);
 }
 // 3DECKER-NX: the end of a submission made by the encoder thread (vka_exec.c, DM_VK_COMMIT_ASYNC). g_cm_n: those handed over (the replay thread's), g_cm_done: those made
-static _Atomic uint32_t g_cm_n, g_cm_done;
+static _Atomic uint32_t g_cm_n, g_cm_done; static uint64_t g_cm_pos;   // g_cm_pos: where the last one ends in the ring (the replay thread's)
 static void commit_made(const void *a) { (void)a; atomic_fetch_add(&g_cm_done, 1); }
 int vka_enc_commit(void (*fn)(const void *), const void *arg, size_t n) {
     if (!vka_enc_call(fn, arg, n)) return 0;
-    atomic_fetch_add(&g_cm_n, 1); vka_enc_call(commit_made, "", 1);
+    atomic_fetch_add(&g_cm_n, 1); vka_enc_call(commit_made, "", 1); g_cm_pos = g_ph;
     flush_pub(); atomic_store(&g_ecb, VK_NULL_HANDLE);
     return 1;
 }
@@ -568,7 +568,7 @@ int vka_enc_open(VkCommandBuffer cb) {
 int vka_rec_tid(void);   // vka_exec.c: the replay thread
 void vka_enc_settle(void) {
     if (atomic_load(&g_cm_done) == atomic_load(&g_cm_n) || gettid() == atomic_load(&g_enc_tid)) return;
-    if (gettid() == vka_rec_tid()) { vka_enc_sync(); return; }
+    if (gettid() == vka_rec_tid()) { wait_tail(g_cm_pos); return; }   // (not the calls recorded since)
     uint32_t n = atomic_load(&g_cm_n);
     while ((int32_t)(atomic_load(&g_cm_done) - n) < 0) { struct timespec ts = {0, 50000}; nanosleep(&ts, NULL); }
 }
