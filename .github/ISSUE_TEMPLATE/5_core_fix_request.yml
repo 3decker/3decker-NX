@@ -48,7 +48,7 @@ body:
     id: log
     attributes:
       label: "Log, if you can"
-      description: "Drag in the log of a run without the key: hold the game's cover › **Help** › **Share log…** and pick **Newest game run** when it asks."
+      description: "Drag in the log of a run without the key: hold the game's cover › **Help** › **Share log…** and pick **Newest game run** when it asks. Everything here is public. From 2.0.6 on, **Share log** takes out folder paths, file names, player names and network addresses. **Older versions share the log as it is**: update the app first, your logs stay. Look through the log before you post it."
   - type: checkboxes
     id: rules
     attributes:

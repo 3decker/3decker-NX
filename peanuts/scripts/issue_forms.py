@@ -147,6 +147,14 @@ def from_app(*fields):
 
 LANGUAGE = 'Write in English if you can; another language is fine too.'
 NO_FILES = 'Never attach game files, keys, firmware or anything extracted from a game. Logs, saves and screenshots are fine.'
+# a report from the app comes first: it is cleaned and has the device, the driver and the log; a log posted here is public
+APP_FIRST = ('**Quickest, with no GitHub account:** report it from the app. Hold the game\'s cover › **Report this game** (under **More**): the app takes '
+             'private data out and adds your device, the driver and the log. ')
+ASK_FIRST = '**Quickest, with no GitHub account:** Settings › Help › **Ask the developer** in the app. The answer comes back in the app. '
+LOG_PRIVATE = ('Everything here is public. From 2.0.6 on, **Share log** takes out folder paths, file names, player names and network addresses. '
+               '**Older versions share the log as it is**: update the app first, your logs stay. Look through the log before you post it.')
+LOG_RAW = ('**This log is not cleaned.** It has folder paths, which can have your Windows user name, and file names. Everything here is public: look '
+           'through it and take those out before you post it.')
 
 
 def rules(play='I play a dump of a game I own, made with my own console.'):
@@ -267,7 +275,7 @@ LOG_BLOCK = '<details>\n<summary>Log (click to expand)</summary>\n\n```text\npas
 
 BUILD_LOG_HOW = ("Tap **Share log** on the game's card on Home (it shows while a build has stopped or failed), on the Prepare card, or hold the "
                  "game's cover › **Help** › **Share log…**, and pick **Newest build** when it asks; then **Save to a folder**, and drag that .zip "
-                 "into this box as it is.")
+                 "into this box. " + LOG_PRIVATE)
 
 
 def searched(extra=()):
@@ -286,7 +294,8 @@ def game_problem():
         'description': 'A game crashes, freezes, shows a black screen, draws wrong, runs slowly, sounds wrong, or its controls or saves misbehave',
         'labels': ['bug'],
         'body': [
-            md('Thanks for the report. Your device is probably not the one this was tested on, so these details are what a problem is traced '
+            md(APP_FIRST + 'Or fill in this form.\n'
+               'Thanks for the report. Your device is probably not the one this was tested on, so these details are what a problem is traced '
                'with. Most fields are a pick from a list.\n'
                '**Adding a game went wrong** (the import, Prepare or the companion)? Use **Build problem**. **Keys, firmware, the library, '
                'storage, a driver or companion install, saves import** or the app itself? Use **Setup or app problem**.\n'
@@ -354,7 +363,7 @@ def game_problem():
                 "**Newest game run** when it asks, or Settings › Help › **Share log**. After \"The game stopped unexpectedly\", the dialog's **Share log** works too. Its "
                 "file name starts with the game's title ID.\n"
                 "Best: save the file, zip it and drag the .zip into this box. Or paste the whole log into the block below (it is collapsed in "
-                "the issue), and keep the `<details>` lines.\n"), value=LOG_BLOCK, required=True),
+                "the issue), and keep the `<details>` lines.\n" + LOG_PRIVATE + '\n'), value=LOG_BLOCK, required=True),
             text('build_log', 'Build log, if the problem began after a build',
                  'When the game ran before and the problem began after it was built, prepared or updated again. ' + BUILD_LOG_HOW,
                  'Drag the build log .zip here'),
@@ -382,7 +391,8 @@ def build_problem():
         'description': 'Adding a game went wrong: the import, Prepare or the companion failed, stopped or never finished, or the app closed during it',
         'labels': ['bug'],
         'body': [
-            md('Thanks for the report. A build is traced with its **build log**, so that field matters most. Most other fields are a pick '
+            md(APP_FIRST + 'Or fill in this form.\n'
+               'Thanks for the report. A build is traced with its **build log**, so that field matters most. Most other fields are a pick '
                'from a list.\n'
                '**The game was built and then misbehaves** when you play? Use **Game problem**. **The game is not listed, has no Build '
                'button, or says Wrong version, File gone or Not Supported Yet**? Use **Setup or app problem**.\n'
@@ -451,7 +461,8 @@ def setup_problem():
                        'or the app itself',
         'labels': ['bug', 'app'],
         'body': [
-            md('Thanks for the report. For a game that misbehaves while you play, use **Game problem**; for a build that fails, '
+            md(ASK_FIRST + 'Or fill in this form.\n'
+               'Thanks for the report. For a game that misbehaves while you play, use **Game problem**; for a build that fails, '
                '**Build problem**.\n'
                f'{NO_FILES} {LANGUAGE}\n'),
             pick('area', 'What it is about', [
@@ -490,7 +501,7 @@ def setup_problem():
             READINESS,
             text('log', 'Log or screenshots', (
                 "Settings › Help › **Share log**, or a screenshot of the screen with the message. For storage problems, the folder's path as the app "
-                "shows it. For the library, the folder tree as text (names only, never the files).\n"), 'Drag the log or screenshots here'),
+                "shows it. For the library, the folder tree as text (names only, never the files).\n" + LOG_PRIVATE + ' A screenshot can show a path too.\n'), 'Drag the log or screenshots here'),
             save_zip('Save zip, for a save problem', (
                 "When a save does not back up, restore, import or load: the save it is about, so the same steps can be tried with it. A save "
                 "from a console or an emulator: zip it as you tried to import it, and say where it came from in \"What happened\".\n")),
@@ -541,7 +552,7 @@ def builder_problem():
             line('tools', 'Python and .NET versions', 'python --version and dotnet --version, and SPIRV-Tools if the failing step uses it.',
                  'Python 3.14.0, .NET 10.0.100', required=True),
             text('output', 'The log', 'Each run writes a log to `<drive>\\3decker-pc\\logs\\` on the game\'s drive (or under -Root). Drag the '
-                 'log of the failing run into this box, or paste it, or the whole console output from its start, into the block below.',
+                 'log of the failing run into this box, or paste it, or the whole console output from its start, into the block below. ' + LOG_RAW,
                  value=LOG_BLOCK, required=True),
             anything('What you tried, free space on the drive, anything that differs from the README\'s setup.'),
             searched(),
@@ -606,7 +617,7 @@ def host_gap():
             line('device', 'Device and GPU driver', 'Device, chip, Android version, and the driver (Turnip and its version, or the system driver).',
                  'Samsung Galaxy Z Fold 6, Snapdragon 8 Gen 3 (Adreno 750), Android 15, Turnip Gen8 V39', required=True),
             line('pr', 'Profile pull request', 'Its number, if there is one.', '#1234'),
-            text('log', 'Log, if you can', 'Drag in the log of a run without the key: hold the game\'s cover › **Help** › **Share log…** and pick **Newest game run** when it asks.'),
+            text('log', 'Log, if you can', 'Drag in the log of a run without the key: hold the game\'s cover › **Help** › **Share log…** and pick **Newest game run** when it asks. ' + LOG_PRIVATE),
             checks('rules', 'Rules', [("My post has no game files, keys, firmware or links to them, and doesn't ask for any.", True)]),
         ],
     }
@@ -617,7 +628,8 @@ def question():
         'name': 'Question, device report or development topic',
         'description': 'Ask how something works, tell how a game runs on your device, or discuss how to build or contribute something',
         'body': [
-            md('For a problem, use **Game problem**, **Build problem**, **Setup or app problem** or **PC prepare tool problem**: their logs '
+            md(ASK_FIRST + 'Or post it here.\n'
+               'For a problem, use **Game problem**, **Build problem**, **Setup or app problem** or **PC prepare tool problem**: their logs '
                'and details are what a problem is traced with. For a wish, **Feature request**; a wish for a new game goes to '
                f'[Discussions › Ideas]({IDEAS}). Questions are welcome in [Discussions]({REPO}/discussions) too.\n'
                f'**No game files, keys, firmware or links to them**: don\'t share them, offer them or ask where to get them. {APP} '
@@ -633,7 +645,7 @@ def question():
                                       'driver, the settings and how it runs. For development, the part of the code you are looking at and '
                                       'what you have read or tried so far.', required=True),
             line('context', 'Device, app version and game, if they matter', placeholder=f'Samsung Galaxy Z Fold 6, {APP} {current()}, Mario Kart 8 Deluxe'),
-            text('links', 'Logs, screenshots or links', 'Anything that goes with the post.'),
+            text('links', 'Logs, screenshots or links', 'Anything that goes with the post. ' + LOG_PRIVATE),
             checks('rules', 'Rules', [("My post has no game files, keys, firmware or links to them, and doesn't ask for any.", True)]),
         ],
     }
@@ -646,7 +658,8 @@ def works_report():
         'description': 'Tell which driver and settings run a game well on your device, so others with the same device can use them',
         'labels': ['compatibility'],
         'body': [
-            md('Thanks for sharing what works. Others with the same chip look these reports up to set a game up, so the driver and the '
+            md(APP_FIRST + 'Or fill in this form.\n'
+               'Thanks for sharing what works. Others with the same chip look these reports up to set a game up, so the driver and the '
                'settings are the heart of it. Most fields are a pick from a list.\n'
                '**The game has a problem** instead? Use **Game problem**.\n'
                f'{NO_FILES} {LANGUAGE}\n'),

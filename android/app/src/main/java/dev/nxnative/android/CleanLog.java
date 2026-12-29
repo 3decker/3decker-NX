@@ -29,13 +29,15 @@ public final class CleanLog {
 
     private CleanLog() {}
 
+    static Feedback.Folders folders(String[] known) { return new Feedback.Folders(known == null ? new String[0] : known, d -> new File(d).list()); }
+
     /** The copy of a log in dir, under the log's name; it has that name only once it is whole. stop: true when nobody waits for it any more */
     public static File copy(File log, File dir, String[] folders, BooleanSupplier stop) throws IOException {
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("no room for the copy");
         File out = new File(dir, log.getName()), part = File.createTempFile("copy", ".part", dir);
         try {
             try (InputStream in = new FileInputStream(log); OutputStream o = new BufferedOutputStream(new FileOutputStream(part), 64 << 10)) {
-                copy(in, log.length(), o, folders, stop);   // a game that runs writes on: the log as it was when this began
+                copy(in, log.length(), o, folders(folders), stop);   // a game that runs writes on: the log as it was when this began
             }
             Files.move(part.toPath(), out.toPath(), StandardCopyOption.REPLACE_EXISTING);
             return out;
@@ -44,7 +46,7 @@ public final class CleanLog {
         }
     }
 
-    static void copy(InputStream in, long length, OutputStream out, String[] folders, BooleanSupplier stop) throws IOException {
+    static void copy(InputStream in, long length, OutputStream out, Feedback.Folders folders, BooleanSupplier stop) throws IOException {
         byte[] buf = new byte[64 << 10], line = new byte[LINE];
         int n = 0;
         boolean cut = false;
@@ -62,7 +64,7 @@ public final class CleanLog {
         if (n > 0) line(line, n, cut, out, folders);
     }
 
-    private static void line(byte[] b, int n, boolean cut, OutputStream out, String[] folders) throws IOException {
+    private static void line(byte[] b, int n, boolean cut, OutputStream out, Feedback.Folders folders) throws IOException {
         boolean cr = !cut && n > 0 && b[n - 1] == '\r';
         if (cr) n--;
         if (cut) while (n > 0 && (b[n - 1] & 0xC0) == 0x80) n--;   // no half character at the cut
@@ -72,9 +74,9 @@ public final class CleanLog {
     }
 
     /** One line; a failure of the cleaning is never a reason to send the line as it is */
-    private static String line(String l, String[] folders) throws IOException {
+    private static String line(String l, Feedback.Folders folders) throws IOException {
         try {
-            String c = Feedback.cleanLine(l, 0, folders == null ? Feedback.NO_FOLDERS : folders);
+            String c = Feedback.cleanLine(l, 0, folders);
             return c == null ? LEFT_OUT : c;
         } catch (RuntimeException | StackOverflowError | OutOfMemoryError e) {
             throw new IOException("the private data could not be removed", e);
@@ -82,7 +84,9 @@ public final class CleanLog {
     }
 
     /** A text of several lines */
-    public static String text(String s, String[] folders) throws IOException {
+    public static String text(String s, String[] folders) throws IOException { return clean(s, folders(folders)); }
+
+    private static String clean(String s, Feedback.Folders folders) throws IOException {
         byte[] b = s.getBytes(StandardCharsets.UTF_8);
         ByteArrayOutputStream o = new ByteArrayOutputStream(b.length);
         copy(new ByteArrayInputStream(b), b.length, o, folders, null);
@@ -90,7 +94,8 @@ public final class CleanLog {
     }
 
     /** An env.txt: each line as the engine's own "env NAME=value" line, whose path goes whole, spaces and all */
-    public static String env(String s, String[] folders) throws IOException {
+    public static String env(String s, String[] known) throws IOException {
+        Feedback.Folders folders = folders(known);
         StringBuilder b = new StringBuilder();
         for (String l : s.split("\n", -1)) {
             String c = line("env " + l, folders);
@@ -100,7 +105,8 @@ public final class CleanLog {
     }
 
     /** A JSON text (whole, cut or damaged): each string's value is read without its escapes (a path is "\/storage\/..." there), cleaned, and written again when it changed */
-    public static String json(String s, String[] folders) throws IOException {
+    public static String json(String s, String[] known) throws IOException {
+        Feedback.Folders folders = folders(known);
         StringBuilder b = new StringBuilder();
         int at = 0;
         for (int i = s.indexOf('"'); i >= 0; i = s.indexOf('"', at)) {
@@ -114,7 +120,7 @@ public final class CleanLog {
                 else v.append(c == 'n' ? '\n' : c == 'r' ? '\r' : c == 't' ? '\t' : c);
             }
             e = Math.min(s.length(), e + 1);
-            String value = v.toString(), c = text(value, folders);
+            String value = v.toString(), c = clean(value, folders);
             b.append(s, at, i).append(c.equals(value) ? s.substring(i, e) : Feedback.quote(c));
             at = e;
         }

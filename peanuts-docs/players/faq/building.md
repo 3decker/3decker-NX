@@ -68,7 +68,7 @@ build goes on from what was made.
   keep the device charging.
 - A build can also wait by itself for heat or a low battery: see [When does the queue wait?](#when-does-the-queue-wait)
 
-If a game keeps stopping, send its build log: see [Builds that fail](../troubleshooting/builds.md).
+If a game keeps stopping, use **Report this game** on its page, or send its build log: see [Builds that fail](../troubleshooting/builds.md).
 
 ## The build queue
 

@@ -21,3 +21,4 @@
 - Not checked: <!-- every item above that did not run -->
 
 Attached: the log of each run (Settings > Help > Share log); a new game: the `vk_pipelines.keys` of each driver's run.
+<!-- The logs are public. Share log cleans them from 2.0.6 on; an older version's log, or one pulled with adb, is raw: take out folder paths, file names, player names and addresses first. -->

@@ -8,6 +8,7 @@ body:
       value: |
         **Requests for new games are not accepted as issues.** Issues are for problems with the games and versions the app already supports (the [Supported games](https://github.com/3decker/3decker-NX#supported-games) list). An issue asking for a game, another version or DLC is closed: post a game wish in [Discussions › Ideas](https://github.com/3decker/3decker-NX/discussions/categories/ideas) instead.
 
+        **Quickest, with no GitHub account:** Settings › Help › **Ask the developer** in the app. The answer comes back in the app. Or fill in this form.
         Thanks for the report. For a game that misbehaves while you play, use **Game problem**; for a build that fails, **Build problem**.
         Never attach game files, keys, firmware or anything extracted from a game. Logs, saves and screenshots are fine. Write in English if you can; another language is fine too.
   - type: dropdown
@@ -237,6 +238,7 @@ body:
       label: "Log or screenshots"
       description: |
         Settings › Help › **Share log**, or a screenshot of the screen with the message. For storage problems, the folder's path as the app shows it. For the library, the folder tree as text (names only, never the files).
+        Everything here is public. From 2.0.6 on, **Share log** takes out folder paths, file names, player names and network addresses. **Older versions share the log as it is**: update the app first, your logs stay. Look through the log before you post it. A screenshot can show a path too.
       placeholder: "Drag the log or screenshots here"
   - type: textarea
     id: save

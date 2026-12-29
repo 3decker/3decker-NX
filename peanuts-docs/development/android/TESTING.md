@@ -84,11 +84,13 @@ The screen stays black with the last log lines at the bottom. Give it a minute: 
 
 ## 7. Send the log back
 
-Tap Settings › Help › **Share log** (it sends the newest run's log), or pull every log:
+Tap Settings › Help › **Share log** (it sends the newest run's log, cleaned from 2.0.6 on), or pull every log:
 
 ```sh
 adb pull /sdcard/Android/data/dev.nxnative.android/files/logs/
 ```
+
+**What you pull with `adb` is raw**, `nxnative-logcat.txt` too: folder paths, file names, player names and network addresses are in it. Take them out before you post it in public, or use Share log.
 
 If the game crashed, also send `nxnative-logcat.txt` (it has the phone's own crash report, a `DEBUG` backtrace) or `adb logcat -d -b crash`.
 

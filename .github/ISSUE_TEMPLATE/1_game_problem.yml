@@ -8,6 +8,7 @@ body:
       value: |
         **Requests for new games are not accepted as issues.** Issues are for problems with the games and versions the app already supports (the [Supported games](https://github.com/3decker/3decker-NX#supported-games) list). An issue asking for a game, another version or DLC is closed: post a game wish in [Discussions › Ideas](https://github.com/3decker/3decker-NX/discussions/categories/ideas) instead.
 
+        **Quickest, with no GitHub account:** report it from the app. Hold the game's cover › **Report this game** (under **More**): the app takes private data out and adds your device, the driver and the log. Or fill in this form.
         Thanks for the report. Your device is probably not the one this was tested on, so these details are what a problem is traced with. Most fields are a pick from a list.
         **Adding a game went wrong** (the import, Prepare or the companion)? Use **Build problem**. **Keys, firmware, the library, storage, a driver or companion install, saves import** or the app itself? Use **Setup or app problem**.
         Never attach game files, keys, firmware or anything extracted from a game. Logs, saves and screenshots are fine. Write in English if you can; another language is fine too.
@@ -1377,6 +1378,7 @@ body:
       description: |
         Right after the problem, before you start the game again: hold the game's cover › **Help** › **Share log…** and pick **Newest game run** when it asks, or Settings › Help › **Share log**. After "The game stopped unexpectedly", the dialog's **Share log** works too. Its file name starts with the game's title ID.
         Best: save the file, zip it and drag the .zip into this box. Or paste the whole log into the block below (it is collapsed in the issue), and keep the `<details>` lines.
+        Everything here is public. From 2.0.6 on, **Share log** takes out folder paths, file names, player names and network addresses. **Older versions share the log as it is**: update the app first, your logs stay. Look through the log before you post it.
       value: |
         <details>
         <summary>Log (click to expand)</summary>
@@ -1392,7 +1394,7 @@ body:
     id: build_log
     attributes:
       label: "Build log, if the problem began after a build"
-      description: "When the game ran before and the problem began after it was built, prepared or updated again. Tap **Share log** on the game's card on Home (it shows while a build has stopped or failed), on the Prepare card, or hold the game's cover › **Help** › **Share log…**, and pick **Newest build** when it asks; then **Save to a folder**, and drag that .zip into this box as it is."
+      description: "When the game ran before and the problem began after it was built, prepared or updated again. Tap **Share log** on the game's card on Home (it shows while a build has stopped or failed), on the Prepare card, or hold the game's cover › **Help** › **Share log…**, and pick **Newest build** when it asks; then **Save to a folder**, and drag that .zip into this box. Everything here is public. From 2.0.6 on, **Share log** takes out folder paths, file names, player names and network addresses. **Older versions share the log as it is**: update the app first, your logs stay. Look through the log before you post it."
       placeholder: "Drag the build log .zip here"
   - type: textarea
     id: save
