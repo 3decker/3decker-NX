@@ -4660,6 +4660,23 @@
    "area": "app"
   },
   {
+   "id": "2.0.6-lista-juegos-por-version",
+   "version": "2.0.6",
+   "date": "-",
+   "games": [],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En ¿Funciona mi juego?, cada juego dice en qué versión se añadió. Escribe una versión en el buscador, por ejemplo 2.0.4, para ver los juegos que añadió y saber qué probar. Los de antes de la 1.4.1 dicen «1.4.0 o antes». En prueba.",
+    "pt": "Em Meu jogo funciona?, cada jogo diz em que versão foi adicionado. Escreva uma versão na busca, por exemplo 2.0.4, para ver os jogos que ela trouxe e saber o que testar. Os de antes da 1.4.1 dizem «1.4.0 ou antes». Em teste.",
+    "en": "In Does my game work?, each game says which version added it. Type a version in the search, for example 2.0.4, to see the games it added and know what to try. Those from before 1.4.1 say “1.4.0 or earlier”. Being tested."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.0.6-guardar-congelado-carga",
    "version": "2.0.6",
    "date": "-",
