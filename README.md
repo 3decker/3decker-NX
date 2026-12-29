@@ -23,6 +23,9 @@
   <a href="https://github.com/3decker/3decker-NX/blob/compatibility/COMPATIBILITY.md"><img alt="Compatibility reports" src="https://img.shields.io/badge/Compatibility-reports-2ecc71?style=for-the-badge"></a>
 </p>
 
+<!-- kofi:begin -->
+<!-- kofi:end -->
+
 <p align="center">
   A fork of <a href="https://github.com/igawa6/peanuts-native">Peanuts Native</a> by 3decker. All the credit for the engine, the host, the rewriter and the app goes to their developers.
 </p>
@@ -1359,7 +1362,8 @@ The original Peanuts Native README follows.
 </p>
 
 <div align="center">
-  <a href="https://discord.gg/r6vBWKAqCK"><img src="https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>&nbsp;<a href="https://ko-fi.com/igawa6"><img src="https://img.shields.io/badge/Support_me_on_Ko--fi-F16061?style=for-the-badge&logo=ko-fi&logoColor=white" alt="Ko-fi"></a>
+  <a href="https://discord.gg/r6vBWKAqCK"><img src="https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>&nbsp;<a href="https://ko-fi.com/igawa6"><img src="https://img.shields.io/badge/Support_me_on_Ko--fi-F16061?style=for-the-badge&logo=ko-fi&logoColor=white" alt="Ko-fi"></a><br>
+  <sub>This Ko-fi is igawa6's, the maker of Peanuts Native: what you give here goes to them, not to 3decker-NX.</sub> <!-- 3DECKER -->
 </div>
 
 > [!NOTE]
