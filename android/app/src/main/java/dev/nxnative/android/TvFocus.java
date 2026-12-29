@@ -8,6 +8,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.Display;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 3DECKER-NX: Home takes the controller back when a game that was shown on a TV or monitor ends (a player's Retroid Pocket on its dock, report 1151: after closing a game
@@ -22,21 +23,23 @@ final class TvFocus {
     private static final long EVERY_MS = 500;
     private static final Handler UI = new Handler(Looper.getMainLooper());
     private static Runnable poll;
-    private static boolean ran;   // a game's process was there at the last look
+    private static final GameEnd GAME = new GameEnd();   // used on the UI thread only
 
     static void resume(MainActivity a) {
         pause();
-        if (!others(a)) { ran = false; return; }
+        if (!others(a)) { GAME.forget(); return; }
         UI.post(poll = new Runnable() {
             @Override public void run() {
                 if (poll != this || a.isFinishing() || a.isDestroyed()) return;
                 Runnable me = this;
+                boolean waiting = GAME.waiting();
                 ExitWatch.BG.execute(() -> {
+                    Map<String, String> run = waiting ? ExitWatch.read(a) : Map.of();   // before game(a): GameEnd.look
                     boolean runs = game(a);
                     UI.post(() -> {
                         if (poll != me || a.isFinishing() || a.isDestroyed()) return;
-                        if (ran && !runs && others(a) && !a.hasWindowFocus()) front(a);
-                        ran = runs;
+                        // a look from before a start says nothing about the started game
+                        if (GAME.waiting() == waiting && GAME.look(runs, ExitWatch.began(run), run.get("state")) && others(a) && !a.hasWindowFocus()) front(a);
                         UI.postDelayed(me, EVERY_MS);
                     });
                 });
@@ -49,8 +52,8 @@ final class TvFocus {
         poll = null;
     }
 
-    /** A game is being started from Home: its end counts even if no look came between */
-    static void starting() { ran = true; }
+    /** A game is being started from Home: its end counts even if no look came between, and not before it began (GameEnd) */
+    static void starting() { GAME.starting(System.currentTimeMillis()); }
 
     private static boolean others(MainActivity a) {
         DisplayManager dm = a.getSystemService(DisplayManager.class);

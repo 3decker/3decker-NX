@@ -168,7 +168,9 @@ final class ModsPanel {
         int nl = t.indexOf('\n');
         try {
             if (nl < 0 || System.currentTimeMillis() - Long.parseLong(t.substring(0, nl).trim()) > 30000) return false;
-            a.startActivity(Intent.parseUri(t.substring(nl + 1), Intent.URI_INTENT_SCHEME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            Intent again = Intent.parseUri(t.substring(nl + 1), Intent.URI_INTENT_SCHEME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            TvFocus.starting();
+            a.startActivity(again);
             return true;
         } catch (Exception e) {
             return false;
