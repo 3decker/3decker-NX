@@ -1940,6 +1940,9 @@ Next start	การเริ่มครั้งถัดไป
 Running	กำลังทำงาน
 The game stopped this cheat. The others go on.	เกมหยุดสูตรโกงนี้ อันอื่นยังทำงานต่อ
 This build of the game does not list the places 3decker-NX rewrote. Build the game again to use code cheats.	บิลด์ของเกมนี้ไม่มีรายการตำแหน่งที่ 3decker-NX เขียนใหม่ บิลด์เกมอีกครั้งเพื่อใช้สูตรโกงโค้ด
+3decker-NX rewrote this place of the game's code while building it, so this cheat cannot change it.	3decker-NX เขียนตำแหน่งนี้ของโค้ดเกมใหม่ตอนบิลด์ สูตรโกงนี้จึงเปลี่ยนไม่ได้
+Its change waits for a moment when the game can be stopped.	การเปลี่ยนแปลงรอจังหวะที่หยุดเกมได้
+It found nothing to change yet: the game has not made that part.	ยังไม่พบสิ่งที่จะเปลี่ยน: เกมยังไม่ได้สร้างส่วนนั้น
 Add	เพิ่ม
 Add cheats or mods from this device	เพิ่มสูตรโกงหรือม็อดจากเครื่องนี้
 Added earlier	เพิ่มไว้ก่อนหน้า

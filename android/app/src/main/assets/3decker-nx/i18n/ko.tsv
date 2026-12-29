@@ -1940,6 +1940,9 @@ Next start	다음 실행
 Running	실행 중
 The game stopped this cheat. The others go on.	게임이 이 치트를 중지했어요. 다른 치트는 계속돼요.
 This build of the game does not list the places 3decker-NX rewrote. Build the game again to use code cheats.	이 게임 빌드에는 3decker-NX가 다시 쓴 위치 목록이 없어요. 코드 치트를 쓰려면 게임을 다시 빌드하세요.
+3decker-NX rewrote this place of the game's code while building it, so this cheat cannot change it.	3decker-NX가 게임을 빌드하면서 게임 코드의 이 위치를 다시 썼기 때문에 이 치트로 바꿀 수 없어요.
+Its change waits for a moment when the game can be stopped.	게임을 잠시 멈출 수 있을 때까지 변경을 기다려요.
+It found nothing to change yet: the game has not made that part.	아직 바꿀 것을 찾지 못했어요. 게임이 그 부분을 만들지 않았어요.
 Add	추가
 Add cheats or mods from this device	이 기기에서 치트나 MOD 추가
 Added earlier	이전에 추가됨

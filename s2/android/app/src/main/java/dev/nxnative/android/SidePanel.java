@@ -687,6 +687,7 @@ final class SidePanel extends FrameLayout {
             t.setPadding(0, 0, 0, 0);
         }
         fpsNow = lsfgNow = layerNow = null;
+        cheatBoxes.clear();
         caps = null;
         if (tab == TAB_DISPLAY) { display(); return; }
         if (tab == TAB_CONTROLS) { controls(); return; }
@@ -899,13 +900,55 @@ final class SidePanel extends FrameLayout {
             b.setText(e.name);
             b.setChecked(on.contains(e.key));
             b.setOnCheckedChangeListener((v, x) -> {
+                if (cheatsPainting) return;
                 Prefs.cheatOn(act, game(), e.key, x);
                 int r = Native.cheatSet(e.key, x);
-                if (r != 1) Native.note("[RED] [nxlaunch] cheat \"" + e.key + "\" " + (x ? "on" : "off") + ": the host did not take it (" + r + (r == 0 ? ": no plain cheat, see the cheats lines above" : r == -1 ? ": no such cheat" : ": not in this host") + ")");
+                if (r == 1) return;
+                Native.note("[RED] [nxlaunch] cheat \"" + e.key + "\" " + (x ? "on" : "off") + ": the host did not take it (" + r + (r == 0 ? ": no plain cheat, see the cheats lines above" : r == -1 ? ": no such cheat" : ": not in this host") + ")");
+                cheatNotTaken(e.key);
             });
             box.addView(b);
+            TextView why = note("");   // 3DECKER-NX: why the host refused it, or what it waits for (cheatStates)
+            why.setVisibility(GONE);
+            cheatBoxes.add(new CheatBox(e.key, b, why));
+        }
+        cheatStates();
+    }
+
+    // 3DECKER-NX begin: each cheat's box as the host has it (Native.cheatStatus): ticked only while it is on there, one it refused off with the reason under it
+    private static final class CheatBox {
+        final String key; final android.widget.CheckBox box; final TextView why;
+        CheatBox(String key, android.widget.CheckBox box, TextView why) { this.key = key; this.box = box; this.why = why; }
+    }
+    private final java.util.List<CheatBox> cheatBoxes = new java.util.ArrayList<>();
+    private boolean cheatsPainting;   // the boxes are being set from the host's state: not the player's tap
+
+    private void cheatStates() {
+        if (cheatBoxes.isEmpty()) return;
+        java.util.Map<String, String[]> st = Cheats.status(Native.cheatStatus());
+        if (st == null) return;   // the game's code is not loaded yet, or this host does not say
+        for (CheatBox c : cheatBoxes) {
+            String[] s = st.get(c.key.toLowerCase(java.util.Locale.ROOT));
+            paintCheat(c, s != null && s[0].equals("on"), s != null && !Cheats.refused(s), s == null ? Cheats.NOT_HERE : Cheats.why(s));
         }
     }
+
+    private void paintCheat(CheatBox c, boolean on, boolean can, String why) {
+        cheatsPainting = true;
+        if (c.box.isChecked() != on) c.box.setChecked(on);
+        cheatsPainting = false;
+        if (c.box.isEnabled() != can) c.box.setEnabled(can);
+        String t = why == null ? "" : S2Hooks.t(act, why);
+        if (!t.contentEquals(c.why.getText())) c.why.setText(t);
+        c.why.setVisibility(t.isEmpty() ? GONE : VISIBLE);
+    }
+
+    /** The host did not take a tap: the box goes back to what the host has, or off with "Not possible here" when it does not say */
+    private void cheatNotTaken(String key) {
+        for (CheatBox c : cheatBoxes) if (c.key.equals(key)) paintCheat(c, false, true, Cheats.NOT_HERE);
+        cheatStates();
+    }
+    // 3DECKER-NX end
 
     /**
      * Shaders, for a game the shader layer covers (a Switch 2 title: GameActivity.layerShown): one status line, the label's own state in words (LayerStatus.panelLine; "All shaders ready" when the
@@ -1269,9 +1312,10 @@ final class SidePanel extends FrameLayout {
     private void refresh() {
         if (!open) return;
         if (layerNow != null) layerNow.setText(((GameActivity) act).layerLine());   // General's Shaders line
-        if (tab != TAB_PERF) {   // only Performance and the Shaders line are live (showPage calls it again)
+        cheatStates();   // 3DECKER-NX
+        if (tab != TAB_PERF) {   // only Performance, the Shaders line and the cheats are live (showPage calls it again)
             removeCallbacks(tick);
-            if (layerNow != null) postDelayed(tick, 1000);
+            if (layerNow != null || !cheatBoxes.isEmpty()) postDelayed(tick, cheatBoxes.isEmpty() ? 1000 : 500);
             return;
         }
         String[] f = Native.fpsCapStatus().split(" ");

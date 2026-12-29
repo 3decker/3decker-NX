@@ -56,6 +56,49 @@ final class Cheats {
         @Override public String toString() { return (master ? "{" + name + "}" : label ? "(" + name + ")" : key) + (section.isEmpty() ? "" : "@" + section); }
     }
 
+    // 3DECKER-NX begin: what the host says of each cheat while the game runs, for the in-game panel (as dev.peanuts.mods.CheatStatus for Switch 1, with its words: the app's
+    // tables translate them)
+    /** The host's status text (Native.cheatStatus) by key in lower case (its keys compare without case): {state, reason}; null when there is none */
+    static Map<String, String[]> status(String text) {
+        if (text == null) return null;
+        Map<String, String[]> out = new java.util.HashMap<>();
+        for (String line : text.split("\n")) {
+            String[] f = (line.endsWith("\r") ? line.substring(0, line.length() - 1) : line).split("\t", -1);
+            if (f.length >= 2 && !f[0].isEmpty()) out.put(f[0].toLowerCase(Locale.ROOT), new String[] {f[1], f.length > 3 ? f[3] : ""});
+        }
+        return out.isEmpty() ? null : out;
+    }
+
+    /** Whether the host refused the cheat or never runs it: its box has nothing to switch */
+    static boolean refused(String[] s) { return s != null && (s[0].equals("refused") || s[0].equals("unsupported")); }
+
+    static final String NOT_HERE = "Not possible here";
+
+    /** Why a cheat is not possible, or what a running one waits for, in the player's words (the host's detail goes to the log); null when there is nothing to say */
+    static String why(String[] s) {
+        if (s == null) return null;
+        String token = s[1].contains(":") ? s[1].substring(0, s[1].indexOf(':')) : s[1];
+        if (!refused(s)) {
+            if (token.equals("wait")) return "Its change waits for a moment when the game can be stopped.";
+            return token.equals("access") ? "It found nothing to change yet: the game has not made that part." : null;
+        }
+        switch (token) {
+            case "rewritten": return "3decker-NX rewrote this place of the game's code while building it, so this cheat cannot change it.";
+            case "nolist": return "This build of the game does not list the places 3decker-NX rewrote. Build the game again to use code cheats.";
+            case "region": return "It writes a part of the game's memory this host does not give it.";
+            case "unsupported": return "It uses a part of the cheat format 3decker-NX does not run";
+            default: return "The game stopped this cheat. The others go on.";
+        }
+    }
+
+    /** The imported files of the folder as they are now (names, sizes, times): the in-game panel loads the cheats again when this changed since the start */
+    static String stamp(File folder) {
+        StringBuilder b = new StringBuilder();
+        for (File f : importedFiles(folder)) b.append(f.getName()).append('/').append(f.length()).append('/').append(f.lastModified()).append('\n');
+        return b.toString();
+    }
+    // 3DECKER-NX end
+
     /** The header of a line ([Name] or {Name} after spaces): {open char, name, the rest of the line after the header}, null when the line has none or an empty name */
     static String[] header(String line) {
         String t = line.replaceFirst("^[ \t]+", "");

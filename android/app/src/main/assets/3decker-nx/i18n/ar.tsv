@@ -1940,6 +1940,9 @@ Next start	التشغيل التالي
 Running	يعمل
 The game stopped this cheat. The others go on.	أوقفت اللعبة هذا الكود. وتستمر البقية.
 This build of the game does not list the places 3decker-NX rewrote. Build the game again to use code cheats.	لا يسرد تجهيز اللعبة هذا الأماكن التي أعاد 3decker-NX كتابتها. جهز اللعبة مجددًا لاستخدام أكواد البرمجة.
+3decker-NX rewrote this place of the game's code while building it, so this cheat cannot change it.	أعاد 3decker-NX كتابة هذا المكان من كود اللعبة أثناء تجهيزها، لذلك لا يستطيع هذا الكود تغييره.
+Its change waits for a moment when the game can be stopped.	ينتظر تغييره لحظة يمكن فيها إيقاف اللعبة.
+It found nothing to change yet: the game has not made that part.	لم يجد شيئًا يغيره بعد: لم تنشئ اللعبة ذلك الجزء.
 Add	إضافة
 Add cheats or mods from this device	إضافة أكواد غش أو تعديلات من هذا الجهاز
 Added earlier	أضيف سابقًا

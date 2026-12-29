@@ -1940,6 +1940,9 @@ Next start	Prochain démarrage
 Running	En cours
 The game stopped this cheat. The others go on.	Le jeu a arrêté ce cheat. Les autres continuent.
 This build of the game does not list the places 3decker-NX rewrote. Build the game again to use code cheats.	Cette préparation du jeu ne liste pas les endroits que 3decker-NX a réécrits. Préparez à nouveau le jeu pour utiliser les cheats de code.
+3decker-NX rewrote this place of the game's code while building it, so this cheat cannot change it.	3decker-NX a réécrit cet endroit du code du jeu en le préparant, donc ce cheat ne peut pas le modifier.
+Its change waits for a moment when the game can be stopped.	Sa modification attend un moment où le jeu peut être arrêté.
+It found nothing to change yet: the game has not made that part.	Il n'a encore rien trouvé à modifier : le jeu n'a pas créé cette partie.
 Add	Ajouter
 Add cheats or mods from this device	Ajouter des cheats ou des mods depuis cet appareil
 Added earlier	Ajouté auparavant
