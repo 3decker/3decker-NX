@@ -8,11 +8,22 @@ Since 1.5.x the app sends its reports to 3decker/3decker-NX-reports (the Reports
 (format: 1, category works, rating 1-5, game "Name (title ID)", device, gpu, soc, driver, settings, fps_avg, fps_low1, ...). Those with category works are read
 too (app_report), so the table can be made from both repositories' issues at once.
 
+Above the tables go the games by the version that added them, with a mark on the ones nobody is known to have tried, so whoever wants to test a version sees
+what is new in it (listed, from games.tsv and community.tsv of this repository). The same list, with a search, is the reports Worker's /compat page.
+
 Usage: compat_table.py [--team team_tested.md] <issues.json> [<more issues.json> ...] <COMPATIBILITY.md>
 """
+import collections
 import json
+import pathlib
 import re
 import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))   # python -I leaves the script's folder out
+import added  # noqa: E402
+
+ASSETS = 'android/app/src/main/assets/3decker-nx'
+PAGE = 'https://3decker-nx-reports.3deckertool.workers.dev/compat'
 
 LEFT_OUT = {'invalid', 'duplicate', 'spam'}
 RATING = [('Perfect', '🟢 Perfect'), ('Great', '🟢 Great'), ('Playable', '🟡 Playable'), ('Starts', '🟠 Starts only'), ('Does not start', '🔴 Does not start')]
@@ -175,7 +186,51 @@ def rows(issues):
     return out
 
 
-def markdown(reports, team=''):
+def table(path):
+    """The rows of a TSV of the app as {column: value}; none without the file"""
+    if not path.is_file():
+        return []
+    lines = [l.split('\t') for l in path.read_text(encoding='utf-8').splitlines() if l and not l.startswith('#')]
+    return [dict(zip(lines[0], l + [''] * len(lines[0]))) for l in lines[1:]]
+
+
+def listed(repo=added.REPO):
+    """(the games the app lists, the title IDs players have reported playing in 3decker-NX, well or badly; None when that is not known)"""
+    said = table(repo / ASSETS / 'community.tsv')
+    players = {r['id'] for r in said if any(int(r[k] or 0) for k in ('works', 'problems', 'fails'))}
+    return table(repo / ASSETS / 'games.tsv'), players if said else None
+
+
+def words(version):
+    return '1.4.0 or earlier' if version == added.FIRST else version
+
+
+def by_version(games, reported):
+    """The markdown of the games by the version that added them, newest first, each version folded"""
+    new, versions = set() if reported is None else {g['id'] for g in added.untested(games, reported)}, {}
+    for g in games:
+        if g.get('added', '?') != '?':
+            versions.setdefault(g['added'], []).append(g)
+    if not versions:
+        return []
+    names = collections.Counter(g['name'] for g in games)   # two editions with the same name: their title IDs tell them apart
+    out = ['## New games by version', '',
+           'The version that added each game. ' + (f'🆕 marks the {plural(len(new), "game")} **not tested yet**: we have not run them on a phone and no player has reported on them. '
+                                                   'Try one and tell us from the app (**Report this game**). ' if new else '') + f'[The same list, with a search]({PAGE}?lang=en#new).', '']
+    for v in sorted(versions, key=added.key, reverse=True):
+        gs = sorted(versions[v], key=lambda g: (g['id'] not in new, g['name'].lower(), g['id']))
+        n = sum(g['id'] in new for g in gs)
+        out += [f'<details><summary><b>{words(v)}</b>: {plural(len(gs), "game")}' + (f', {n} not tested yet' if n else '') + '</summary>', '']
+        out += [f'- {"🆕 " if g["id"] in new else ""}{cell(g["name"])}' + (' (Switch 2)' if g['console'] == 'Switch 2' else '')
+                + (f' ({g["id"]})' if names[g['name']] > 1 else '') for g in gs]
+        out += ['', '</details>', '']
+    return out
+
+
+def markdown(reports, team='', games=None):
+    """games: listed()'s answer, for the versions; without it only the reports"""
+    ours, reported = games or ([], None)
+    since = {g['id']: g['added'] for g in ours if g.get('added', '?') != '?'}
     games = {}
     for r in reports:
         games.setdefault((r['game'].lower(), r['id']), []).append(r)
@@ -188,6 +243,7 @@ def markdown(reports, team=''):
             f'{plural(len(reports), "report")} of {plural(len(games), "game")}.', '']
     if team:   # the team's own runs (tools/compat/team_tested.md), above the players' reports
         head += [team.rstrip(), '']
+    head += by_version(ours, None if reported is None else reported | {r['id'] for r in reports})
     if not reports:
         return '\n'.join(head + ['No reports yet.', ''])
     body = ['## Games', '']
@@ -199,6 +255,7 @@ def markdown(reports, team=''):
         rs = sorted(games[key], key=lambda r: (r['date'], r['number']), reverse=True)
         r0 = rs[0]
         body += [f'<a id="{anchor(r0)}"></a>', f'## {r0["game"]}' + (f' ({r0["id"]})' if r0['id'] else ''), '',
+                 *([f'In 3decker-NX since {words(since[r0["id"]])}.', ''] if r0['id'] in since else []),
                  '| How it runs | FPS | Device | Chip | Android | Driver | Settings | Version | App | Report |',
                  '|---|---|---|---|---|---|---|---|---|---|']
         for r in rs:
@@ -232,7 +289,7 @@ def main(argv):
         if d and isinstance(d[0], list):   # gh api --paginate --slurp: one array per page
             d = [i for page in d for i in page]
         data += d
-    text = markdown(rows(data), team)
+    text = markdown(rows(data), team, listed())
     with open(argv[-1], 'w', encoding='utf-8', newline='\n') as f:
         f.write(text)
     return 0
