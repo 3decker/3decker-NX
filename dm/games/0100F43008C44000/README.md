@@ -197,6 +197,12 @@ General host changes first needed here; each applies to every game:
 - **The host's StandardAllocator cap** (`hle_svc.c` "StandardAllocator's address space", the `stdalloc_cap` key): [StandardAllocators over 12 to 62 GB of address space](../../../peanuts-docs/reference/memory.md#standardallocators-over-12-to-62-gb-of-address-space).
 - **The address region table and the NSP script's region check** (`patch_nso.py` "Address regions", `hle_svc.c`, `DM_REGIONS`): its allocator region, 4 GB through `nn::mem::StandardAllocator::Initialize`, returning to `main+0x1b2e690` in `nninitStartup` (the function at `main+0x1b3e3b0` that sets the size tail-calls the SDK), opened to its end by the startup block, which is why the check judges a region by who lays it out: [Measuring address regions and commits](../../../peanuts-docs/reference/memory.md#measuring-address-regions-and-commits).
 
+## 3decker-NX: closes on Mali phones with ARM's driver (being tested)
+
+Report #3801 (Mali-G610, r54p1, `libGLES_mali.so+0x92cae8`, address 0x10): `vkCmdBeginRenderPass` for a pass without attachments (its draws only write memory): the replay gave no list of
+views, having none to give, and ARM's driver reads that list's count without looking whether it is there. The validation layer accepts the call, so it is the driver's fault, and the replay now always gives the list, empty
+(`DM_VK_NOATT_LIST`, `0` = as before). Reproduced on a PC with a driver model that makes the same read; not tried on a Mali phone.
+
 ## Open
 
 - **iPhone GPU page faults** (GitHub issues #149, iPhone 16 Pro, and #292, iPhone 17): the picture freezes 30–60 s into the opening or in 3D cutscenes (the gate into Lumiose after the station, the stolen-bag scene, the hotel balcony) with `kIOGPUCommandBufferCallbackErrorPageFault`, after which iOS ignores every submission. Both logs come from builds before native texture atomics (they print `image atomics … not followed, the atomics go to a scratch buffer`), so they ran the scratch path that [Image atomics](#rendering) replaced. Not reproduced on the Mac; not re-checked on an iPhone since. The Metal 4 commit feedback names no pass, so the faulting pass is unknown.

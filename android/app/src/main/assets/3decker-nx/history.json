@@ -5821,6 +5821,31 @@
    "area": "app"
   },
   {
+   "id": "2.0.4-mali-pase-sin-imagen",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "01006560184E6000",
+    "0100F43008C44000",
+    "0100A3D008C5C000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "El juego no debería cerrarse más dentro del controlador del sistema en teléfonos Mali. No está probado en un teléfono: si usabas otro controlador por este cierre, prueba de nuevo el del sistema y cuéntanos.",
+    "pt": "O jogo não deveria mais fechar dentro do driver do sistema em telefones Mali. Não foi testado em um telefone: se você usava outro driver por causa desse fechamento, tente de novo o do sistema e conte para nós.",
+    "en": "The game should no longer close inside the system driver on Mali phones. It is not tested on a phone: if you used another driver because of this, try the system one again and tell us."
+   },
+   "reports": [
+    3920,
+    3801,
+    1956
+   ]
+  },
+  {
    "id": "2.0.4-mali-efectos-descriptores",
    "version": "2.0.4",
    "date": "-",
