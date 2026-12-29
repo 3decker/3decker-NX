@@ -433,7 +433,7 @@ class Discovery(unittest.TestCase):
                 for embedded in (False, True):
                     out = self.root / f'{cut}-{embedded}'
                     out.mkdir()
-                    pack_android.rewrite(sys.executable, {'main': src}, out, 1, game.Game(gdir), in_process=embedded)
+                    pack_android.swap_in(out, pack_android.rewrite(sys.executable, {'main': src}, out, 1, game.Game(gdir), in_process=embedded))
                     self.assertEqual('base cut' in (out / 'main.cuts.tsv').read_text(), cut)
                     self.assertEqual((out / 'main.patched.bin').read_bytes()[0x44:0x48] == bytes.fromhex('1f2003d5'), cut)
 

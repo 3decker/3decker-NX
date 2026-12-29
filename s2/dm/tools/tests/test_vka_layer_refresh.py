@@ -20,7 +20,7 @@ class LayerRefresh(unittest.TestCase):
             src = Path(tmp) / "refresh.c"
             src.write_text(PRE + state + loader + RUN)
             dead = "-Wl,-dead_strip" if sys.platform == "darwin" else "-Wl,--gc-sections"
-            subprocess.run(["cc", "-std=gnu11", "-pthread", "-ffunction-sections", dead,
+            subprocess.run(["cc", "-std=gnu11", "-D_GNU_SOURCE", "-pthread", "-ffunction-sections", dead,
                             "-I", VK, src, VK / "vka_shlib.c", "-o", "refresh"], cwd=tmp, check=True)
             for case in ("rename", "allocation", "publish", "reject", "invalid", "race", "backoff"):
                 with self.subTest(case=case):

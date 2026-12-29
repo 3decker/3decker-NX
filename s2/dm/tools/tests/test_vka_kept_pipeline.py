@@ -56,7 +56,7 @@ typedef uintptr_t VkPipeline, VkPipelineLayout;
 typedef struct { int slot; } vka_shader;
 #include "vka_gkey.h"
 typedef struct { VkPipelineLayout layout; } vka_layout;
-typedef struct { uint64_t wr_prev; } vka_img;
+typedef struct { uint64_t wr_prev; uint32_t w, h; } vka_img;
 static vka_img *vka_pso_kept_im; static int vka_pso_defer;
 """
 
@@ -67,12 +67,14 @@ static int workers, late, waits, lookups, publish, vka_pso_redrawn, g_gfx;
 static pthread_mutex_t g_mu = PTHREAD_MUTEX_INITIALIZER;
 static gval entry;
 uint64_t vka_frame(void) { return 9; }
+static int VKA_ENV(const char *name, int d) { return d; }
+#define VLOGQ(...) ((void)0)
 static int as_threads(void) { return workers; }
 static int lb_threads(void) { return g_lb_n; }
 static int vka_tf_shader(vka_shader *vs) { return vs && vs->slot; }
 static int late_draw(vka_shader *const *sh, const vka_gkey *k) { return late; }
 static uint64_t fnv(const void *p, size_t n, uint64_t h) { return h; }
-static gval *km_get(int *map, const gkey_full *key, uint64_t h) { lookups++; return &entry; }
+static gval *km_getn(int *map, const void *key, size_t n, uint64_t h) { lookups++; return &entry; }
 static void pw_used(gval *g) {}
 static uint64_t now_ns(void) { return 400; }
 static void kept_time(uint64_t t0) {}
@@ -99,12 +101,12 @@ int main(int argc, char **argv) {
     vka_img recent = {7}, kept = {6}, *targets[] = {&recent, &kept};
     g_lb_n = late = !strcmp(mode, "blend") || !strcmp(mode, "opaque");
     workers = !late;
-    pass_redrawn(targets, 1);
+    pass_redrawn(targets, 1, 0);
     assert(vka_pso_redrawn && !vka_pso_kept_im);
     if (!strcmp(mode, "ready")) {
         entry.p = 10;
         assert(vka_gfx_pipeline(sh, &layout, &key) == 10);
-        pass_redrawn(targets, 2);
+        pass_redrawn(targets, 2, 0);
         entry.p = 81;
         assert(vka_gfx_pipeline(sh, &layout, &key) == 81);
         assert(lookups == 1 && !waits && !g_as_skips && !vka_pso_wait);
@@ -138,7 +140,7 @@ int main(int argc, char **argv) {
         return 0;
     }
     if (!strcmp(mode, "opaque")) late = 0;
-    else { pass_redrawn(targets, 2); assert(!vka_pso_redrawn && vka_pso_kept_im == &kept); }   // (the wait is counted for the target that asks for it)
+    else { pass_redrawn(targets, 2, 0); assert(!vka_pso_redrawn && vka_pso_kept_im == &kept); }   // (the wait is counted for the target that asks for it)
     assert(vka_gfx_pipeline(sh, &layout, &key) == 81);
     assert(waits == 1 && lookups == 2 && !vka_pso_wait && g_as_skips == 2);
     assert(vka_gfx_pipeline(sh, &layout, &key) == 81 && waits == 1 && lookups == 2);
@@ -202,10 +204,10 @@ int main(int argc, char **argv) {
     vka_img recent = {8}, kept = {1}, *targets[] = {&recent, &kept};
     entry.busy = 1;
     entry.pw = pw;
-    pass_redrawn(targets, 1);
+    pass_redrawn(targets, 1, 0);
     assert(!vka_gfx_pipeline(sh, &layout, &key) && vka_pso_wait && !waits);
     if (!redraw) {
-        pass_redrawn(targets, 2);
+        pass_redrawn(targets, 2, 0);
         assert(vka_gfx_pipeline(sh, &layout, &key) == 81 && !vka_pso_wait && waits == 1);
     }
     assert(!g_as_needed);

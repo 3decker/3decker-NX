@@ -26,7 +26,7 @@ class Scissor(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             f = Path(tmp) / 'clip.c'
             f.write_text(source())
-            subprocess.run(['cc', '-std=gnu11', '-O2', '-Wall', '-Werror', str(f), '-o', 'clip'], cwd=tmp, check=True)
+            subprocess.run(['cc', '-std=gnu11', '-O2', '-Wall', '-Werror', '-Wno-misleading-indentation', str(f), '-o', 'clip'], cwd=tmp, check=True)
             for mode in ('storage', 'feedback', 'mesh', 'geometry', 'readonly', 'full', 'half', 'discard',
                          'fragment', 'viewports', 'points', 'lines', 'cull_write', 'cull_plain', 'cull_geometry'):
                 with self.subTest(mode=mode):
