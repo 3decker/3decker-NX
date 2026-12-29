@@ -2175,6 +2175,10 @@ public final class MainActivity extends Activity {
         pack.addView(new Ui.Setting(this, "📦", Tx.s(R.string.home_export_pack), v -> PackUi.exportPick(this, g)).value(Tx.s(R.string.home_one_zip_into_a_folder)).chevron(this).view);
         if (noProfile == null)
             pack.addView(new Ui.Setting(this, "📲", Tx.s(R.string.common_import_pack), v -> PackUi.importPick(this, g)).value(Tx.s(R.string.home_a_zip_or_a_pack)).chevron(this).view);
+        java.util.function.Consumer<android.app.Activity> pc = S2Hooks.pcGuide;   // 3DECKER-NX: preparing on a PC, for a pack that Import pack takes
+        if (pc != null && noProfile == null)
+            pack.addView(new Ui.Setting(this, "💻", S2Hooks.t(this, "Slow on this phone? Prepare it on your PC"), v -> pc.accept(this))
+                    .value(S2Hooks.t(this, "Opens in the browser the guide of 3decker-NX PC, a program for Windows. To read it on the PC: 3decker.github.io/3decker-NX/pc")).chevron(this).view);
         pack.addView(new Ui.Setting(this, "📁", Tx.s(R.string.common_folders), v -> Folders.dialog(this, g)).value(Tx.s(R.string.common_game_pack_and_save_folders)).chevron(this).view);
         if (BuildCleanUi.offered(this, g))   // 3DECKER-NX: public issue 28
             pack.addView(new Ui.Setting(this, "🧹", S2Hooks.t(this, "Clear this build…"), v -> BuildCleanUi.ask(this, g))

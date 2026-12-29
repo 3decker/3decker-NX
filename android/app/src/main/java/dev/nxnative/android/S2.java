@@ -30,6 +30,7 @@ final class S2 {
         catch (ClassNotFoundException e) { return; /* no Switch 2 side in this APK */ }
         catch (ReflectiveOperationException e) { Log.e(dev.peanuts.LogTags.APP, "[RED] Switch 2 side's setup failed", e); }
         look();
+        pcGuide();
     }
 
     /** Its Home in this app's look (its S2Hooks): this app's background, mark and title, "Switch 2" under it */
@@ -95,6 +96,15 @@ final class S2 {
             };
             Class.forName(HOOKS).getField("search").set(null, search);
         } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no search hook: " + e); }
+    }
+
+    /** The way to the guide of 3decker-NX PC on a Switch 2 game's page (PcGuide: no hook and no row until it is announced); a module made before it has no such field */
+    private static void pcGuide() {
+        if (!PcGuide.ANNOUNCED) return;
+        try {
+            java.util.function.Consumer<Activity> guide = PcTip::open;
+            Class.forName(HOOKS).getField("pcGuide").set(null, guide);
+        } catch (ReflectiveOperationException | RuntimeException e) { Log.w(dev.peanuts.LogTags.APP, "Switch 2 side has no PC guide hook: " + e); }
     }
 
     /**

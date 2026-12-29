@@ -6649,3 +6649,12 @@ If a game fails, try another one for that game: Mr. Purple T31v2 or Turnip v27.0
 If a game does not start or looks wrong: FristOneRR's PanVK driver, in the downloads. In the few reports we have from Mali-G57 phones it did better than other PanVK drivers; many games still fail. If it goes worse, go back to the system driver.	Si un jeu ne démarre pas ou s'affiche mal : le pilote PanVK de FristOneRR, dans les téléchargements. Dans les quelques signalements de téléphones Mali-G57 dont nous disposons, il a fait mieux que d'autres pilotes PanVK ; beaucoup de jeux échouent encore. Si c'est pire, revenez au pilote du système.
 Recommended for this phone, and not tried with this game yet: {}	Recommandé pour ce téléphone, et pas encore essayé avec ce jeu : {}
 Turnip 27.0 (Mr. Purple T31v2)	Turnip 27.0 (Mr. Purple T31v2)
+Slow on this phone? Prepare it on your PC	Trop long sur ce téléphone ? Préparez-le sur votre PC
+Opens in the browser the guide of 3decker-NX PC, a program for Windows. To read it on the PC: 3decker.github.io/3decker-NX/pc	Ouvre dans le navigateur le guide de 3decker-NX PC, un programme pour Windows. Pour le lire sur le PC : 3decker.github.io/3decker-NX/pc
+New: prepare your games on a PC	Nouveau : préparez vos jeux sur un PC
+If a game takes long to prepare on this phone, a Windows PC usually does it much faster. The program is called 3decker-NX PC. It is an early version, and its guide shows every step. You also find the guide where you prepare a game.	Si un jeu est long à préparer sur ce téléphone, un PC Windows le fait en général beaucoup plus vite. Le programme s'appelle 3decker-NX PC. C'est une première version, et son guide montre chaque étape. Vous retrouvez aussi le guide là où vous préparez un jeu.
+See the guide	Voir le guide
+Prepare your games on a PC	Préparez vos jeux sur un PC
+Open this address on your PC: {}	Ouvrez cette adresse sur votre PC : {}
+A .zip file (made by Export pack…)	Un fichier .zip (fait par Exporter le pack…)
+A pack folder (with pack.tsv and shaders/)	Un dossier de pack (avec pack.tsv et shaders/)
