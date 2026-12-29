@@ -953,7 +953,7 @@ static uint64_t sub_commit(uint64_t reserved, int has_sig, uint64_t signal) {
         vka_scratch_retire(fence);
         vka_memu_retire(fence);
         c.gate = gate_take();
-        vka_enc_commit(commit_submit, &c, sizeof c);
+        if (!vka_enc_commit(commit_submit, &c, sizeof c)) { vka_enc_sync(); commit_submit(&c); }   // the encoder is off by now: the same end made here, after what it still held
         if (atomic_load_explicit(&g_synclog, memory_order_relaxed) > 0)
             VLOG("sync sub: frame %llu fence %llu: %llu draws, %d parts, recorded %.2f-%.2f ms, its end handed to the encoder", (unsigned long long)g_frame, (unsigned long long)fence,
                  (unsigned long long)(g_stat_draws - g_sub_draws0), g_nx + 1, (g_sub_t0 % 1000000000000ull) / 1e6, ms_now());
