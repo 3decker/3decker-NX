@@ -31,15 +31,15 @@ static inline int lfw_sub(vka_lfw *w, int part, uint64_t now) {
 static inline void lfw_back(vka_lfw *w, int was, uint64_t now) { if (was >= 0) lfw_part(w, was, now); }
 static inline void lfw_count(vka_lfw *w) { atomic_fetch_add_explicit(&w->n, 1, memory_order_relaxed); }   // a texture read again from its storage
 static inline void lfw_read(vka_lfw *w, uint64_t now, vka_lfw_sum *o) {   // the totals up to now, the running part's time so far included
-    int p = -1; uint64_t t0 = 0;
-    for (int k = 0; k < 10000; k++) {   // (the writer holds it for a few stores; a writer the system took off its core meanwhile is not waited for)
+    int p = -1, ok = 0; uint64_t t0 = 0;
+    for (int k = 0; k < 10000 && !ok; k++) {   // (the writer holds it for a few stores; a writer the system took off its core meanwhile is not waited for)
         uint32_t s = atomic_load_explicit(&w->seq, memory_order_acquire);
         for (int i = 0; i < LFW_N; i++) o->ns[i] = atomic_load_explicit(&w->ns[i], memory_order_relaxed);
         p = atomic_load_explicit(&w->part, memory_order_relaxed) - 1; t0 = atomic_load_explicit(&w->t0, memory_order_relaxed);
         atomic_thread_fence(memory_order_acquire);
-        if (!(s & 1) && atomic_load_explicit(&w->seq, memory_order_relaxed) == s) break;
+        ok = !(s & 1) && atomic_load_explicit(&w->seq, memory_order_relaxed) == s;
     }
-    if (p >= 0 && now > t0) o->ns[p] += now - t0;
+    if (ok && p >= 0 && now > t0) o->ns[p] += now - t0;   // 3DECKER-NX: not from between a writer's stores: the part that ended may be in ns already and still look like the running one (the next reading has the rest)
     o->n = atomic_load_explicit(&w->n, memory_order_relaxed);
 }
 static inline double lfw_ms(uint64_t now, uint64_t was) { return now > was ? (now - was) / 1e6 : 0; }

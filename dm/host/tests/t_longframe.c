@@ -55,6 +55,12 @@ int main(void) {
     lfw_read(&w2, u + 6 * MS, &c.prep); lfw_head(hd, sizeof hd, &c, &b0);
     CHECK(!strcmp(hd, " (texture prepare 6.0 ms, the memory check 4.0, 0 read again)"), "the inner part: %s", hd);
 
+    // The writer taken off its core between its stores (seq odd): the part's time is in its total already, and it still looks like the running part. Never twice
+    static vka_lfw w3; vka_lfw_sum q; lfw_part(&w3, LFW_START, MS); lfw_part(&w3, LFW_CHANGED, 2 * MS); atomic_fetch_add(&w3.seq, 1); atomic_fetch_add(&w3.ns[LFW_CHANGED], 5 * MS);
+    lfw_read(&w3, 8 * MS, &q); CHECK(q.ns[LFW_CHANGED] == 5 * MS, "a part counted twice: %.1f ms of 5", q.ns[LFW_CHANGED] / 1e6);
+    atomic_store(&w3.part, LFW_TABLES + 1); atomic_store(&w3.t0, 7 * MS); atomic_fetch_add(&w3.seq, 1);   // (it goes on: the next reading has what this one left out)
+    lfw_read(&w3, 9 * MS, &q); CHECK(q.ns[LFW_CHANGED] == 5 * MS && q.ns[LFW_TABLES] == 2 * MS, "what the reading left out is in the next one");
+
     // The line, and where a report cuts it
     nvn_lf_rec r = {.f = 33303, .fr = 373.7, .nv = 357.7, .t_s = 1598.27, .up = 3, .rup = 12, .up_mb = 96, .up_ms = 341};
     lfw_read(&w, end + 16 * MS, &a.prep); lfw_head(r.hd, sizeof r.hd, &a, &was); strcpy(r.ex, "; waits: GPU fences 0.0");
@@ -68,8 +74,9 @@ int main(void) {
 
     // A reader while the writer runs
     pthread_t th; pthread_create(&th, NULL, writer, NULL);
+    // The sum is held against the clock after the reading: a reader taken off its core between its clock and its reading finds a writer that went on (197 of 286 million readings on a busy PC, none against the clock after)
     uint64_t over = 0, reads = 0;   // (a reading may be ahead of the next by the writer's delay between its clock and its stores: lfw_ms takes that as 0)
-    while (!atomic_load(&stop)) { uint64_t now = clk(), sum = 0; vka_lfw_sum s; lfw_read(&W, now, &s); for (int i = 0; i < LFW_N; i++) sum += s.ns[i]; over += sum > now; reads++; }
+    while (!atomic_load(&stop)) { uint64_t now = clk(), sum = 0; vka_lfw_sum s; lfw_read(&W, now, &s); for (int i = 0; i < LFW_N; i++) sum += s.ns[i]; over += sum > clk(); reads++; }
     pthread_join(th, NULL);
     vka_lfw_sum s; lfw_read(&W, clk(), &s);
     CHECK(!over, "%llu of %llu readings held more time than had passed (a part counted twice)", (unsigned long long)over, (unsigned long long)reads);
