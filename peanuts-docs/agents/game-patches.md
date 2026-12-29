@@ -108,6 +108,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | `build` → `game` | Game Freak's frame time of present interval 2 at a fixed address (Pokémon Sword and Shield) | frame rate | blocked: one version of each game on hand | checked: Sword main a3b75bcd3311385a and Shield main a16802625e7826bf (1.3.2): the same offset in both | 2 | [Pokémon Shield](../../dm/games/01008DB008C2C000/README.md); [Pokémon Sword](../../dm/games/0100ABF008968000/README.md) | the game's own table of frame times by present interval (16666667, 33333334, 50000000 ... ns as 64-bit words), which a search for those values could find in any build |
 | `build` → `host` | online client made although its components report an error | runtime | blocked: certificate imports that answer as a console's without a network (hle_offline.c refuses them for every game) | checked: main 1667568420912c733119f8ed92a52794 (1.08), on its author's Lenovo TB323FU (Adreno 840), in another app | 1 | [JUMP FORCE - Deluxe Edition](../../dm/games/0100183010F12000/README.md) | the game's startup uses the online client without a null check, and its components fail without a network |
 | `build` → `host` | the shop is never there | runtime | blocked: the host has no IsAvailable and Finalize of nn::ec::ShopServiceAccessor | checked: the author's runs of 1.1.0 on a phone; not run in this app | 1 | [Zombie Army 4: Dead War](../../dm/games/01000BF0152FA000/README.md) | the game asks whether the online shop is available and closes an object this app never made |
+| `game` → `host` | Stack frames of an odd size rounded up to 16 bytes | runtime | blocked: the rule is on only where a profile names it, until it was run over the modules of the other games | judgement | 1 | [Sid Meier's Civilization VII](../../dm/games/0100C3601518C000/README.md) | the Switch runs code with sp 8 bytes off and Android raises SIGBUS at its first store; the rule finds the frames by their shape, not by an address |
 | `build` → `engine` | Criterion's 60 fps mode, frame ticks and game step at fixed addresses | frame rate | blocked: one game on that engine here | judgement | 1 | [Need For Speed™ Hot Pursuit Remastered](../../dm/games/010029B0118E8000/README.md) | the studio's engine, which its other games ship |
 | `build` → `engine` | DRAGON BALL FighterZ window, camera and UI picture-shape callback in main 1.33 | rendering | blocked: one build on hand; the sink and CalculateProjectionMatrixGivenView are plain Unreal Engine 4 code a function fingerprint could find in other Unreal Engine 4 games | judgement | 1 | [DRAGON BALL FighterZ](../../dm/games/0100A250097F0000/README.md) | the callback writes the width r.SetRes's sink just parsed and the view info's aspect fields at fixed offsets, and its two gates sit at fixed addresses of this build; the UI part keys on Slate's vertex shaders, not on the build |
 | `build` → `engine` | Frostbite's frame regulator at a fixed pointer | frame rate | blocked: one Frostbite game here | judgement | 1 | [EA SPORTS FC 27](../../dm/games/0100C49025D3E000/README.md) | engine code other Frostbite games ship (the simulation's own rate is already set by name) |
@@ -231,6 +232,7 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
 | [Pokémon Sword](#pokémon-sword) | 8 | 0 | 0 | 0 | 1 | `build` → `game` ×4 |
 | [Resident Evil Revelations](#resident-evil-revelations) | 0 | 0 | 0 | 0 | 1 | `build` → `engine` |
 | [Romancing SaGa 2: Revenge of the Seven](#romancing-saga-2-revenge-of-the-seven) | 4 | 0 | 0 | 0 | 0 | `build` → `engine` |
+| [Sid Meier's Civilization VII](#sid-meiers-civilization-vii) | 0 | 0 | 0 | 0 | 0 | `game` → `host` |
 | [SONIC FORCES (0100111004460000)](#sonic-forces-0100111004460000) | 0 | 0 | 0 | 1 | 0 | `game` |
 | [SONIC FORCES (01001270012B6000)](#sonic-forces-01001270012b6000) | 0 | 0 | 0 | 1 | 0 | `game` |
 | [South Park: The Stick of Truth](#south-park-the-stick-of-truth) | 0 | 0 | 0 | 1 | 0 | `game` |
@@ -1831,6 +1833,13 @@ Every patch bound tighter than it could be: the open gaps, then the blocked, kep
   - cut `+0x3794a9c`: KeepOneMip: ret → cmp x0, #1
   - cut `+0x3794aa0`: KeepOneMip: mov x0, xzr → csinc x0, x0, xzr, ge (a mip kept adds at least 1 byte); the ret after it returns
 
+### Sid Meier's Civilization VII
+
+[Sid Meier's Civilization VII](../../dm/games/0100C3601518C000/README.md), `0100C3601518C000`, [patches.py](../../dm/games/0100C3601518C000/patches.py).
+
+- **`game` → `host`**, runtime, blocked: the rule is on only where a profile names it, until it was run over the modules of the other games, judgement: Stack frames of an odd size rounded up to 16 bytes. The Switch runs code with sp 8 bytes off and Android raises SIGBUS at its first store; the rule finds the frames by their shape, not by an address
+
+
 ### SONIC FORCES (0100111004460000)
 
 [SONIC FORCES (0100111004460000)](../../dm/games/0100111004460000/README.md), `0100111004460000`, [patches.tsv](../../dm/games/0100111004460000/patches.tsv).
@@ -2847,7 +2856,7 @@ Each profile row that sets a host switch for its game, and each patch of a profi
 | [Teenage Mutant Ninja Turtles: Shredder's Revenge (0100FE701475A000)](../../dm/games/0100FE701475A000/README.md) | `DM_EOS_STANDIN` | repair | DM_EOS_STANDIN=1 for this game (hle_eos.c): its EOS_* calls get the offline answers also when no module of the pack is the EOS SDK | 3DECKER-NX, recommend any: with no EOS module the stub of EOS_Initialize returns 0 (success) and the game dereferences the null platform that follows (found by nxnative, which answers EOS_NotImplemented there). A pack with the module gets the same answers without this. Untested here | an EOS_* import with no EOS module gets the offline answers for every game, once phone runs of such games show no change |
 | [Xenoblade Chronicles: Definitive Edition](../../dm/games/0100FF500E34A000/README.md) | `DM_VK_TU_FLUSHALL` | repair | TU_DEBUG=flushall for Turnip: its caches flushed after every draw (GameActivity.settingsEnv; vka_dev.c logs it) | recommended on the Adreno 840 with Turnip Gen8 V39-patched (driverVersion 0x06863063) only: there the GPU stops in a late part of a normal field frame and the device is lost after 2 to 36 min, at 30 and at 60 fps (a player's phone and a Galaxy Z Fold 8); with the option the Fold played the same save for 44 min without it. The cause in the driver is not found | the recommend row goes once a run of 45 min in the Colony 9 field on that GPU and driver build (or the driver build that replaces it) has no GPU hang with the option off |
 
-### Profile code: 50 enhance, 18 repair
+### Profile code: 50 enhance, 19 repair
 
 | Game | Patch | Class | Why | Retired by |
 |---|---|---|---|---|
@@ -2898,6 +2907,7 @@ Each profile row that sets a host switch for its game, and each patch of a profi
 | [Ys X: Nordics](../../dm/games/0100BAC01E57E000/README.md) | frame config and presenter target 30 → 60 at the four Falcom frame-config blocks (+0x2227d0/+0x2227d8, +0x22a88c, +0x22b6a8/+0x22b6ac, +0x22bc74/+0x22bc7c) | enhance | 60 fps through the game's own frame-config blocks: the console runs it at 30 (profile from Polar, a Banana Native fork; untested here) | — |
 | [Ys X: Nordics](../../dm/games/0100BAC01E57E000/README.md) | camera aspect: the perspective cameras follow a picture wider than 16:9 (Game settings > Aspect ratio / Screen shape) | enhance | a wider picture for wider phones (Game settings > Aspect ratio / Screen shape) (profile from Polar, a Banana Native fork; untested here) | — |
 | [Tales of Berseria Remastered](../../dm/games/0100C2801F22C000/README.md) | Unity 2022 render queue: 127 wait-flag loads become load-acquires | repair | Unity 2022.3's threaded command stream misses a wake on the phone's cores (profile from nx2android; untested here) | the rewriter's unity_tsb rule extended to Unity 2022 modules, once its fingerprint is checked on them |
+| [Sid Meier's Civilization VII](../../dm/games/0100C3601518C000/README.md) | Stack frames of an odd size rounded up to 16 bytes | repair | Android's kernel raises SIGBUS at a store with sp 8 bytes off, which the Switch runs (untested here) | the rewriter rounds such frames in every module |
 | [Yakuza Kiwami](../../dm/games/0100C9801FEE6000/README.md) | Yakuza Kiwami's interval hook: 1 but for the cutscenes' requests | enhance | higher frame rate in play than the console's 30: the hook asks interval 1 in play and keeps interval 2 for the sequence manager's cutscenes | — |
 | [FINAL FANTASY CRYSTAL CHRONICLES Remastered Edition](../../dm/games/0100CE4010AAC000/README.md) | ThreadedStreamBuffer rule check: 8 loads | enhance | a check, not a fix and no repair: the rewriter's Unity 2018 ThreadedStreamBuffer rule makes the load-acquires for every Unity 2018 module (patch_nso.py unity_tsb_sites), and the profile's `rule unity_tsb <count>` row only makes a rewrite where it changes fewer loads than the cut rows it listed until 2026-12-07 a [RED] line (8 in main 1.0.3, as in 1.0.0) | — |
 | [METAL GEAR SOLID 4: Guns of the Patriots](../../dm/games/0100D0B01C4F4002/README.md) | the engine's frame limit getter returning 60 on the Switch path | enhance | 60 fps: the Switch path of the game's frame limit returns 30 | — |

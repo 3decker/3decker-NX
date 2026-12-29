@@ -34,11 +34,13 @@ static pthread_mutex_t g_tmu = PTHREAD_MUTEX_INITIALIZER;
 #include <vulkan/vulkan_core.h>
 #include "nvn_obj.h"
 #include "vka_soft.h"
+#include "vka_rbswap.h"
 #define VLOG(...) ((void)0)
 #define VLOGQ(g, ...) ((void)0)
+#define VRED_ONCE(...) ((void)0)
 #define LOGQ(g, ...) ((void)0)
 #define LOG_ON(g) 0
-typedef struct { VkFormat vk, view; } vka_fmt;
+typedef struct { VkFormat vk, view; uint8_t rb; } vka_fmt;
 typedef struct vka_img {
     struct vka_img *par;
     VkImage img; VkImageAspectFlags aspect; vka_fmt f; nvn_texdesc d;
@@ -127,7 +129,7 @@ int main(void) {
     p.base=2; p.levels=2; expect_view(&p,-1,0,0,2); expect_view(&p,0,1,0,1);
     p.vtrack=1; p.vmin=3; expect_view(&p,-1,0,1,1);
     g_treg[1].t.serial=1; g_treg[2].t.serial=1; g_treg[3].t.serial=3;
-    mapped[1].im=&p; mapped[3].im=&c;
+    mapped[1].im=&p; p.smap_n=1; mapped[3].im=&c;
     vmemo old={.id=1,.dim=1,.im=&p}, alias={.id=2,.dim=1,.im=&p}, unrelated={.id=3,.dim=1,.im=&c};
     assert(vm_hit(&old,1,1) && vm_hit(&alias,2,1));
     p.vmin=2;
