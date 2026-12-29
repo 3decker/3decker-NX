@@ -28,6 +28,11 @@ class Wiring(unittest.TestCase):
         self.assertIn('size_t nxhost_cheat_status(char *out, size_t cap)', inc)
         self.assertIn('int nxhost_cheats_reload(void)', inc)
         self.assertIn('#include "../peanuts/peanuts_cheats.inc"', (ROOT / 'dm/host/hle_cheats.c').read_text(encoding='utf-8'))
+        s2 = (ROOT / 's2/dm/host/hle_cheats.c').read_text(encoding='utf-8')   # the Switch 2 engine: the same file, and every hook the Switch 1 engine has
+        self.assertIn('#include "../../../dm/peanuts/peanuts_cheats.h"', s2)
+        self.assertIn('#include "../../../dm/peanuts/peanuts_cheats.inc"', s2)
+        for hook in ('pn_code_read(', 'pn_code_write(', 'pn_pass_begin()', 'pn_pass_end()', 'pn_load_before()', '(g_alias || PN_CODE) changed_load()'):
+            self.assertIn(hook, s2)
         native = NATIVE.read_text(encoding='utf-8')
         self.assertIn('private static native byte[] cheatStatusUtf8();', native)
         self.assertIn('static native int cheatsReload();', native)
