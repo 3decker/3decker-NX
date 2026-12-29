@@ -29,6 +29,7 @@ class Window:
         if k.is_file(): self.keys = str(k)
         self.apk = self.kept.get('apk') if self.kept.get('apk') and Path(self.kept['apk']).is_file() else None
         self.folder = self.kept.get('folder')
+        self.made = self.kept.get('made') if isinstance(self.kept.get('made'), dict) else {}   # the games prepared: chosen again another day, they can be passed at once
         self.scale = root.winfo_fpixels('1i') / 96
         self.sent = False; self.message = None; self.lines = []; self.with_game = tk.BooleanVar(value=True); self.details = tk.BooleanVar(value=False)
         s = ttk.Style(root); s.theme_use('vista' if 'vista' in s.theme_names() else s.theme_use())
@@ -42,7 +43,7 @@ class Window:
     def save(self):
         try:
             SETTINGS.parent.mkdir(parents=True, exist_ok=True)
-            SETTINGS.write_text(json.dumps({'language': self.t.code, 'apk': self.apk, 'folder': self.folder}, ensure_ascii=False, indent=1), encoding='utf-8')
+            SETTINGS.write_text(json.dumps({'language': self.t.code, 'apk': self.apk, 'folder': self.folder, 'made': self.made}, ensure_ascii=False, indent=1), encoding='utf-8')
         except OSError: pass
 
     # ---- what is on the window
@@ -110,7 +111,7 @@ class Window:
     def refresh(self):
         t, busy = self.t, self.step is not None
         self.l_files.configure(text='\n'.join('•  ' + Path(f).name for f in self.files[:6]) + (f'\n… +{len(self.files) - 6}' if len(self.files) > 6 else '') if self.files else t('no_game'))
-        self.l_keys.configure(text=t('keys_ok') if self.keys else t('keys_none'))
+        self.l_keys.configure(text=t('keys_not_needed') if self.is_nup() else t('keys_ok') if self.keys else t('keys_none'))
         self.l_nup.configure(text=t('nup_ok', name=Path(self.game).name) if self.game else t('nup_none'), foreground=GREEN if self.game else '')
         self.l_apk.configure(text=t('apk_ok', name=Path(self.apk).name) if self.apk else t('apk_none'))
         self.l_pack.configure(text=t('pack_ok') if self.pack else t('pack_none'), foreground=GREEN if self.pack else '')
@@ -133,6 +134,20 @@ class Window:
         if n > 3000: self.log.delete('1.0', f'{n - 2500}.0')
         self.log.see('end'); self.log.configure(state='disabled')
 
+    # ---- the games prepared before: {.nup: its size and time, the pack, the APK it was made with}
+    def remember(self):
+        try: s = os.stat(self.game)
+        except OSError: return
+        kept = {k: v for k, v in self.made.items() if isinstance(v, dict) and v.get('pack') != self.pack and k != self.game}   # a pack's folder is its game's: a newer one took its place
+        self.made = {**dict(list(kept.items())[-19:]), self.game: {'file': [s.st_size, s.st_mtime_ns], 'pack': self.pack, 'apk': self.apk}}
+
+    def prepared(self):
+        """The pack made before from this very .nup with this APK, while it is still there; else None"""
+        m = self.made.get(self.game) if self.game else None
+        if not isinstance(m, dict) or not self.apk or m.get('apk') != self.apk: return None
+        try: s = os.stat(self.game); return m['pack'] if m['file'] == [s.st_size, s.st_mtime_ns] and Path(m['pack'], 'pack.tsv').is_file() else None
+        except (OSError, KeyError, TypeError): return None
+
     # ---- step 1 and the choices
     def choose_game(self):
         p = filedialog.askopenfilenames(parent=self.root, title=self.t('choose_game'), filetypes=[(self.t('type_game'), '*.nsp *.xci *.nsz *.xcz *.nup')])
@@ -147,6 +162,7 @@ class Window:
         nups = [f for f in files if f.lower().endswith('.nup')]
         if nups and len(files) > 1: return self.tell('nup_alone', RED)
         self.files, self.game, self.pack, self.sent, self.message = files, nups[0] if nups else None, None, False, None
+        self.pack = self.prepared()
         self.stage(''); self.bar['value'] = 0; self.refresh()
 
     def clear(self): self.set_files([])
@@ -157,7 +173,7 @@ class Window:
 
     def choose_apk(self):
         p = filedialog.askopenfilename(parent=self.root, title=self.t('choose_apk'), filetypes=[('APK', '*.apk')])
-        if p: self.apk, self.pack, self.sent = str(Path(p)), None, False; self.save(); self.refresh()
+        if p: self.apk, self.sent = str(Path(p)), False; self.pack = self.prepared(); self.save(); self.refresh()
 
     def change_folder(self):
         p = filedialog.askdirectory(parent=self.root, title=self.t('change_folder'))
@@ -191,7 +207,7 @@ class Window:
     def prepare(self, from_phone=False, code_only=False):
         avail = steps.memory()[1]
         if avail < 6 * steps.GB and not messagebox.askyesno(self.t('title'), self.t('ask_memory', free=gb(avail)), parent=self.root): return
-        def then(r): self.pack, self.apk = r['pack'], r['apk']; self.save(); self.tell('done_version' if r['unknown_version'] else 'done_code' if code_only else 'done_pack', RED if r['unknown_version'] else GREEN)
+        def then(r): self.pack, self.apk = r['pack'], r['apk']; self.remember(); self.save(); self.tell('done_version' if r['unknown_version'] else 'done_code' if code_only else 'done_pack', RED if r['unknown_version'] else GREEN)
         self.last = (from_phone,); self.start(steps.Prepare(), then, self.game, None if from_phone else self.apk, self.work(), code_only)
 
     def send(self):

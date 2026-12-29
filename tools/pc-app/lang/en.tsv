@@ -1,7 +1,7 @@
 # key<TAB>text. See i18n.py. Keep every {name} as it is.
 language	English
-title	3decker-NX for Windows
-intro	Prepare your own games on the PC and pass them to your phone. Your games are only read, never changed.
+title	3decker-NX PC
+intro	Prepare your own games on the PC and send them to your phone. Your games are only read, never changed.
 step1	1. Choose your game
 step1_help	The game file you own (.nsp, .xci, .nsz, .xcz or .nup), and its update and DLC if you have them.
 no_game	No game chosen yet.
@@ -15,12 +15,13 @@ step2	2. Create the .nup file
 step2_help	It joins the game, its update and its DLC in one file. It needs the prod.keys file from your own console. The keys are used on this PC only, and are neither copied nor sent.
 keys_ok	✓  Keys file chosen.
 keys_none	Choose your prod.keys file.
+keys_not_needed	You chose a .nup file: this step is already done, and no keys are needed.
 nup_ok	✓  Ready: {name}
 nup_none	There is no .nup file yet.
 choose_keys	Choose prod.keys…
 make_nup	Create .nup
 step3	3. Prepare it on this PC
-step3_help	It takes from minutes to over an hour, much less than on the phone. It uses the tools of the app, so choose the 3decker-NX APK of the same version your phone has, or take it from the phone over USB.
+step3_help	It takes from minutes to over an hour, much less than on the phone. It uses the tools of the app, so choose the 3decker-NX APK of the same version your phone has, or take it from the phone over USB (turn on USB debugging first: step 4).
 apk_ok	✓  App: {name}
 apk_none	Choose the 3decker-NX APK.
 pack_ok	✓  The game is prepared.
@@ -28,9 +29,9 @@ pack_none	Not prepared yet.
 choose_apk	Choose APK…
 prepare	Prepare
 prepare_phone_app	Prepare with the app on my phone
-step4	4. Pass it to the phone by USB
-step4_help	On the phone, turn on USB debugging (Settings › Developer options), connect the cable and accept the message that appears.
-send	Pass to the phone
+step4	4. Send it to the phone by USB
+step4_help	On the phone, turn on USB debugging (Settings › Developer options), connect the cable and accept the message that appears. No Developer options? In Settings › About phone, tap Build number 7 times.
+send	Send to the phone
 send_game_too	Copy the .nup file too
 sent_ok	✓  It is on the phone.
 folder	Everything is saved in: {path}
@@ -53,9 +54,9 @@ stage_phone	Looking for the phone…
 stage_send_game	Copying the game to the phone…
 stage_send_pack	Copying the prepared game to the phone…
 done_nup	The .nup file is ready. Now prepare it (step 3).
-done_pack	The game is prepared. Now pass it to the phone (step 4).
+done_pack	The game is prepared. Now send it to the phone (step 4).
 done_version	The game is prepared, but 3decker-NX does not know this version of it and it may not work. Most games need their newest update: add it and create the .nup again.
-done_code	The code is prepared. Pass it to the phone (step 4); the app will then prepare the graphics there.
+done_code	The code is prepared. Send it to the phone (step 4); the app will then prepare the graphics there.
 done_send	Done. Open 3decker-NX. If the game is not in your list, add the folder 3decker-NX/Games of the phone's storage in the app's Library settings.
 cancelled	Cancelled. No half-made file was left as finished.
 ask_memory	Only {free} GB of memory is free. Preparing a big game may fail or be very slow. Close other programs first.\n\nGo on anyway?
@@ -68,7 +69,7 @@ error_no_base	The game itself is missing: you chose only an update or DLC. Add t
 error_several_games	There is more than one game here ({names}). Choose one at a time.
 error_disk	There is not enough space in {where}: {need} GB is needed and {free} GB is free. Free some space or change the folder.
 error_disk_full	The disk is full. Free some space or change the folder.
-error_disk_write	The folder cannot be written. Choose another with Change….
+error_disk_write	The folder cannot be written. Choose another with the “Change…” button.
 error_import	The .nup file could not be created. See the details; the usual cause is a damaged game file or an old prod.keys.
 error_no_importer	A part of this program is missing. Unpack it again, whole.
 error_no_keys	The prod.keys file is not there any more. Choose it again.

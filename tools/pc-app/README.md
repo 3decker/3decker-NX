@@ -1,17 +1,18 @@
 # 3decker-NX for Windows
 
-A window to prepare your own games on the PC and pass them to the phone, without commands:
+A window to prepare your own games on the PC and send them to the phone, without commands:
 
 1. **Choose your game**: the file you own (`.nsp`, `.xci`, `.nsz`, `.xcz` or `.nup`), and its update and DLC.
 2. **Create the .nup file**: one file with all of them. It needs the `prod.keys` of your own console.
 3. **Prepare it** on the PC, with the tools of the 3decker-NX APK your phone has (or taken from the phone by USB).
-4. **Pass it to the phone** by USB.
+4. **Send it to the phone** by USB.
 
 Unpack the whole `.zip` into a folder and double-click `3decker-NX PC.exe`. Nothing has to be installed. Windows 10 (1903) or 11, 64-bit.
 
 ## Good to know
 
 - Your game files are only read. What the program makes goes to a `3decker-pc` folder on the game's drive (**Change…** picks another).
+- A game prepared another day is remembered (its `.nup`, its pack and its APK, in `%LOCALAPPDATA%\3decker-NX-PC\settings.json`): choose its `.nup` in step 1 and send it.
 - A cancelled step leaves nothing that looks finished. A file already in the folder, or on the phone, is not replaced by a new `.nup`.
 - **Your keys stay on your PC**: only the importer reads the file you choose. The program does not copy it, send it, write it in a log or remember where it is.
 - **Internet: none.** The program only talks to `adb` on the PC itself (127.0.0.1) and, through it, to the phone on the cable.

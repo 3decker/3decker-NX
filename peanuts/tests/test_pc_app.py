@@ -209,4 +209,35 @@ class Steps(unittest.TestCase):
         self.assertEqual(self.on_phone(), [])
 
 
+@unittest.skipUnless(WINDOWS, 'the program is for Windows')
+class Window(unittest.TestCase):
+    """The window itself, hidden: what it says for a .nup, and a game prepared another day"""
+    def setUp(self):
+        import importlib.machinery, importlib.util, tkinter
+        t = tempfile.TemporaryDirectory(prefix='ventana ñ '); self.addCleanup(t.cleanup); self.d = Path(t.name)
+        l = importlib.machinery.SourceFileLoader('pc_window', str(APP / 'window.pyw')); self.m = importlib.util.module_from_spec(importlib.util.spec_from_loader('pc_window', l))
+        with mock.patch.dict(os.environ, NX_PC_SETTINGS=str(self.d / 'settings.json')): l.exec_module(self.m)
+        try: tkinter.Tk().destroy()
+        except tkinter.TclError as e: self.skipTest(f'no screen: {e}')
+        self.nup, self.apk, self.pack = self.d / 'Juego ñ.nup', self.d / 'app.apk', self.d / 'packs' / TITLE
+        self.nup.write_bytes(b'game'); self.apk.write_bytes(b'apk'); self.pack.mkdir(parents=True); (self.pack / 'pack.tsv').write_text('x')
+
+    def window(self):
+        import tkinter
+        r = tkinter.Tk(); r.withdraw(); self.addCleanup(lambda: r.destroy()); w = self.m.Window(r); w.t.set('en'); w.build(); return w
+
+    def test_prepared_before(self):
+        w = self.window(); w.set_files([str(self.nup)]); self.assertIsNone(w.pack)
+        w.apk, w.pack = str(self.apk), str(self.pack); w.remember(); w.save()
+        w = self.window(); w.set_files([str(self.nup)]); self.assertEqual(w.pack, str(self.pack)); self.assertFalse(w.buttons['send'].instate(['disabled']))
+        w.apk = str(self.d / 'other.apk'); w.set_files([str(self.nup)]); self.assertIsNone(w.pack)   # made with another version of the app
+        w.apk = str(self.apk); self.nup.write_bytes(b'another game'); w.set_files([str(self.nup)]); self.assertIsNone(w.pack)
+        self.nup.write_bytes(b'game'); (self.pack / 'pack.tsv').unlink(); w.set_files([str(self.nup)]); self.assertIsNone(w.pack)
+        (self.d / 'settings.json').write_text('{"made": 5}', encoding='utf-8'); self.assertEqual(self.window().made, {})
+
+    def test_words(self):
+        w = self.window(); self.assertIn('Choose your prod.keys', w.l_keys['text']) if not w.keys else None
+        w.set_files([str(self.nup)]); self.assertIn('no keys are needed', w.l_keys['text']); self.assertTrue(w.buttons['choose_keys'].instate(['disabled']))
+
+
 if __name__ == '__main__': unittest.main()

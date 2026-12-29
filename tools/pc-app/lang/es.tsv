@@ -1,6 +1,6 @@
 # clave<TAB>texto. Ver i18n.py. Deja cada {nombre} como está.
 language	Español
-title	3decker-NX para Windows
+title	3decker-NX PC
 intro	Prepara tus propios juegos en la PC y pásalos a tu teléfono. Tus juegos solo se leen, nunca se cambian.
 step1	1. Elige tu juego
 step1_help	El archivo del juego que tienes (.nsp, .xci, .nsz, .xcz o .nup), y su actualización y DLC si los tienes.
@@ -15,12 +15,13 @@ step2	2. Crea el archivo .nup
 step2_help	Junta el juego, su actualización y su DLC en un solo archivo. Necesita el archivo prod.keys de tu propia consola. Las claves se usan solo en esta PC; no se copian ni se envían.
 keys_ok	✓  Archivo de claves elegido.
 keys_none	Elige tu archivo prod.keys.
+keys_not_needed	Elegiste un archivo .nup: este paso ya está hecho y no hacen falta claves.
 nup_ok	✓  Listo: {name}
 nup_none	Todavía no hay archivo .nup.
 choose_keys	Elegir prod.keys…
 make_nup	Crear .nup
 step3	3. Prepáralo en esta PC
-step3_help	Tarda desde minutos hasta más de una hora, mucho menos que en el teléfono. Usa las herramientas de la app: elige la APK de 3decker-NX de la misma versión que tiene tu teléfono, o tómala del teléfono por USB.
+step3_help	Tarda desde minutos hasta más de una hora, mucho menos que en el teléfono. Usa las herramientas de la app: elige la APK de 3decker-NX de la misma versión que tiene tu teléfono, o tómala del teléfono por USB (activa antes la depuración USB: paso 4).
 apk_ok	✓  App: {name}
 apk_none	Elige la APK de 3decker-NX.
 pack_ok	✓  El juego está preparado.
@@ -29,7 +30,7 @@ choose_apk	Elegir APK…
 prepare	Preparar
 prepare_phone_app	Preparar con la app de mi teléfono
 step4	4. Pásalo al teléfono por USB
-step4_help	En el teléfono, activa la depuración USB (Ajustes › Opciones de desarrollador), conecta el cable y acepta el mensaje que aparece.
+step4_help	En el teléfono, activa la depuración USB (Ajustes › Opciones de desarrollador), conecta el cable y acepta el mensaje que aparece. ¿No ves Opciones de desarrollador? En Ajustes › Acerca del teléfono, toca 7 veces Número de compilación.
 send	Pasar al teléfono
 send_game_too	Copiar también el archivo .nup
 sent_ok	✓  Ya está en el teléfono.
@@ -68,7 +69,7 @@ error_no_base	Falta el juego: solo elegiste una actualización o un DLC. Agrega 
 error_several_games	Aquí hay más de un juego ({names}). Elige uno cada vez.
 error_disk	No hay espacio suficiente en {where}: hacen falta {need} GB y hay {free} GB libres. Libera espacio o cambia la carpeta.
 error_disk_full	El disco está lleno. Libera espacio o cambia la carpeta.
-error_disk_write	No se puede escribir en la carpeta. Elige otra con Cambiar….
+error_disk_write	No se puede escribir en la carpeta. Elige otra con el botón «Cambiar…».
 error_import	No se pudo crear el archivo .nup. Mira los detalles; lo normal es un archivo de juego dañado o un prod.keys antiguo.
 error_no_importer	Falta una parte de este programa. Descomprímelo otra vez, completo.
 error_no_keys	El archivo prod.keys ya no está ahí. Elígelo otra vez.
