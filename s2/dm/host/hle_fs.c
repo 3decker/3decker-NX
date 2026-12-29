@@ -1709,8 +1709,11 @@ static Result rename_entry(const char *from, const char *to) {
     PATH_LOCK(); char hp[1024], hp2[1024]; hp[0] = hp2[0] = 0; int ro = 0;
     if (!host_path_ex(from, hp, sizeof hp, &ro, 0)) { int e = errno; host_path_ex(to, hp2, sizeof hp2, NULL, 1); errno = e; save_move_failed(hp2, hp); return err_res("path", from); }   // it is the new path that goes without its file
     RW();
-    if (!host_path_ex(to, hp2, sizeof hp2, NULL, 1)) { save_change_failed(hp2); return err_res("rename path", to); }
+    int ro2 = 0;
+    if (!host_path_ex(to, hp2, sizeof hp2, &ro2, 1)) { save_change_failed(hp2); return err_res("rename path", to); }
     if (!access(hp2, F_OK)) return RES_PATH_EXISTS;
+    // The new path's mount counts too: a save that could only be mounted read-only stands on its committed folder, which a rename from another mount changed. Asterwake b69dc68ba (Link-248)
+    if (ro2) { LOG("fs rename to a read-only mount: %s", hp2); return RES_FAIL; }
     if (mount_root(hp)) { errno = EBUSY; return err_res("rename a mount's root", hp); }
     if (rename(hp, hp2)) { save_move_failed(hp2, hp); return err_res("rename", hp); }
     if (dm_fs_test_fail("guestname") || set_guest_name(hp2, to)) { int e = errno ? errno : EIO;

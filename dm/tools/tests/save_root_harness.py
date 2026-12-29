@@ -327,10 +327,28 @@ static void failures(void) {
       CHECK(is("a", "new") && is("d/b", "new b") && is("z", "old z"), "the next commit that goes through holds both changes, not one");
       put("save:/a", "old"); put("save:/d/b", "old b"); CHECK(h_fs_Commit("save") == RES_OK && old_whole(), "back"); }
 }
+#ifdef DM_S2
+// The Switch 2 host's own protections
+static Result mount_two(const char *name, char *o, size_t n) { snprintf(o, n, "%s-2", S); return mount_ex(name, o, 0, 1, 0); }
+static int in(const char *dir, const char *rel, const char *want) { char was[900]; strcpy(was, S); snprintf(S, sizeof S, "%s", dir); int r = is(rel, want); strcpy(S, was); return r; }
+static void s2_rename_ro(void) {   // a rename into a save that fell back to read-only
+    char o[1100]; make_old(); restart(); CHECK(mount_two("other", o, sizeof o) == RES_OK && put("other:/m", "moved") == RES_OK && h_fs_CreateDirectory("other:/dir") == RES_OK && h_fs_Commit("other") == RES_OK, "a second save");
+    char w[1100]; snprintf(w, sizeof w, "%s.work", S); rm_tree(w);
+    setenv("DM_TEST_FS_FAILAT", "mountclone:2", 1); CHECK(mount_save() == RES_OK && g_mnt[1].ro, "the first is mounted read-only"); setenv("DM_TEST_FS_FAILAT", "", 1);
+    CHECK(h_fs_RenameFile("other:/m", "save:/n") == RES_FAIL && h_fs_RenameDir("other:/dir", "save:/dir") == RES_FAIL && h_fs_RenameFile("other:/m", "save:/d/n") == RES_FAIL, "nothing is moved into it");
+    CHECK(h_fs_RenameFile("other:/m", "save:/a") == RES_PATH_EXISTS, "a name that is there is answered as such");
+    CHECK(old_whole() && is("dir", NULL) && is("d/n", NULL) && has("other:/m") && has("other:/dir"), "both stay as they were");
+    int n = notices; CHECK(put("other:/m", "moved 2") == RES_OK && h_fs_Commit("other") == RES_OK && notices == n && in(o, "m", "moved 2"), "and the other save goes on");
+}
+#endif
 int main(int argc, char **argv) {   // <what> <save folder> [STOP_AT [FULL_AT [FULL_N]]]
     snprintf(S, sizeof S, "%s", argv[2]); for (char *p = S; *p; p++) if (*p == '\\') *p = '/';
     if (!strcmp(argv[1], "all")) { char t[1000]; snprintf(t, sizeof t, "%s.temp", S); all(t); fprintf(stderr, "%d checks, %d failed\n", checks, fails); return fails != 0; }
     if (!strcmp(argv[1], "failures")) { failures(); fprintf(stderr, "%d checks, %d failed\n", checks, fails); return fails != 0; }
+#ifdef DM_S2
+    static const struct { const char *what; void (*run)(void); } s2[] = {{"rename_ro", s2_rename_ro}};
+    for (int i = 0; i < N(s2); i++) if (!strcmp(argv[1], s2[i].what)) { s2[i].run(); fprintf(stderr, "%d checks, %d failed\n", checks, fails); return fails != 0; }
+#endif
     if (!strcmp(argv[1], "make")) { make_old(); return !old_whole(); }
     if (!strcmp(argv[1], "afresh") || !strcmp(argv[1], "erase")) {   // the game's start after a mount: deletes all and writes on, stopped before one change to the disk
         mount_save(); steps = 0; stop_at = argc > 3 ? atol(argv[3]) : -1; if (argc > 4) full_at = atol(argv[4]); if (argc > 5) full_n = atol(argv[5]);
@@ -394,7 +412,7 @@ def source(host):
                  'static Result open_file(int *out, const char *path, int mode) {\n' + opened + '    *out = fd; return RES_OK;\n}\n')
     if not s1: parts.append(between(fs, 'static int host_mounted(', 'HLE_FORCE('))
     parts.append(between(fs, '// 3DECKER-NX: with one user an Unmount leaves', '// ---------- Files'))
-    return HEAD + '\n' + '\n'.join(parts) + '\n' + plat + MAIN
+    return ('' if s1 else '#define DM_S2 1\n') + HEAD + '\n' + '\n'.join(parts) + '\n' + plat + MAIN
 
 
 def build(host, d):

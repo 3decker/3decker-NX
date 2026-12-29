@@ -16,6 +16,11 @@ class SaveRoot(SaveRootTests, unittest.TestCase):
     HOST = Path(__file__).resolve().parents[2] / 'host'
     REFUSED = {1, 2}   # a failed copy or swap is answered to the game only; the player's notice comes with a failed write
 
+    def own(self, what):
+        r = self.run_(what, self.d / what); self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_a_rename_into_a_save_that_is_read_only_is_refused(self): self.own('rename_ro')
+
 
 if __name__ == '__main__':
     unittest.main()
