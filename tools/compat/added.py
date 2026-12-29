@@ -2,10 +2,10 @@
 """3DECKER-NX: the version that added each game, kept in tools/compat/added.tsv (id, version), for whoever wants to know what is new to try.
 
 Read by games_list.py (the "added" column of games.tsv: the app's "Does my game work?" and the Worker's /compat page take it from there) and by
-compat_table.py (COMPATIBILITY.md). A game's version is the first public release (never a beta) that lists it, by the same rules as the release notes' list:
-a Switch 1 game counts when peanuts/release-titles.txt names it and dm/games has its folder; a Switch 2 game when s2/dm/games has it; one that only moved
-between the two keeps its first version, and one that was taken out and came back has the version it came back in. "1.4.0-" is "1.4.0 or earlier": the versions before 1.4.1 are not told apart. Nothing here is a guess: a game
-without a row stops games_list.py check, and so the release.
+compat_table.py (COMPATIBILITY.md). A game's version is the first public release (never a beta) that offers it, by the same rule as the release notes' list
+(tools/release/added_games.py): nxGames names it (each side's gradle.properties) and its profile's folder is there. One that only
+moved between the two sides keeps its first version, and one that was taken out and came back has the version it came back in. "1.4.0-" is "1.4.0 or
+earlier": the versions before 1.4.1 are not told apart. Nothing here is a guess: a game without a row stops games_list.py check, and so the release.
 
   python -I tools/compat/added.py next X.Y.Z    gives X.Y.Z to the shipped games that have no row yet (the version that is being made)
   python -I tools/compat/added.py check         exit 1 when a shipped game has no row, or a row is wrong
@@ -23,6 +23,7 @@ FILE = 'tools/compat/added.tsv'
 FIRST = '1.4.0-'   # 1.4.0 or earlier
 BASE = '1.4.0'
 HEADER = '# 3decker-NX: the version that added each game (tools/compat/added.py). 1.4.0- is 1.4.0 or earlier.'
+SIDES = (('android/app/gradle.properties', 'dm/games'), ('s2/android/app/gradle.properties', 's2/dm/games'))
 COLUMNS = 'id\tversion'
 VERSION = re.compile(r'\d+\.\d+\.\d+')
 
@@ -69,18 +70,15 @@ def git(repo, *args):
 
 
 def at(repo, ref):
-    """The ids of the games the version at ref lists"""
-    folders = {'dm/games/': set(), 's2/dm/games/': set()}
-    for line in git(repo, 'ls-tree', '-d', '--name-only', '--full-tree', ref, 'dm/games/', 's2/dm/games/').splitlines():
-        m = re.fullmatch(r'((?:s2/)?dm/games/)([0-9A-F]{16})', line)
-        if m:
-            folders[m[1]].add(m[2])
-    names = ''
-    if git(repo, 'ls-tree', '--full-tree', ref, 'peanuts/release-titles.txt').strip():
-        names = git(repo, 'show', f'{ref}:peanuts/release-titles.txt')
-    listed = {m[1].upper() for m in re.finditer(r'(?m)^\s*([0-9A-Fa-f]{16})\b', names)}
-    one = folders['dm/games/']
-    return ((one & listed) or one) | folders['s2/dm/games/']
+    """The ids of the games the version at ref offers: each side's nxGames that have their profile there (games_list.games' rule)"""
+    out = set()
+    for props, root in SIDES:
+        if not git(repo, 'ls-tree', '--full-tree', ref, props).strip():
+            continue   # a version without this side
+        names = re.search(r'(?m)^nxGames=(.*)$', git(repo, 'show', f'{ref}:{props}'))
+        folders = {l.rsplit('/', 1)[1] for l in git(repo, 'ls-tree', '-d', '--name-only', '--full-tree', ref, root + '/').splitlines()}
+        out |= {g.strip().upper() for g in names[1].split(',')} & folders if names else set()
+    return out
 
 
 def released(repo):

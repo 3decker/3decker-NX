@@ -219,7 +219,7 @@ id	console	name	versions	status	why	added
 0100B8E026374000	Switch 1	DEMONS' NIGHT FEVER	1.0.0	untested	readme	1.9.4
 0100C9100FAE2000	Switch 1	Depixtion	1.5	untested	readme	1.7.1
 01009E701356A000	Switch 1	Destroy All Humans!	1.0.0 1.0.1	untested	readme	1.5.2
-01007B600D5BC000	Switch 1	Devil May Cry 3 Special Edition	1.0.0 1.0.1	tested	history	1.4.1
+01007B600D5BC000	Switch 1	Devil May Cry 3 Special Edition	1.0.0 1.0.1	tested	history	1.4.0-
 0100726014352000	Switch 1	Diablo II: Resurrected	1.0.34.0	untested	readme	1.5.3
 01001B300B9BE000	Switch 1	Diablo III: Eternal Collection	2.7.7.92380	profile		1.4.0-
 01000C0029156000	Switch 1	Dicevaders	1.0.1	untested	readme	1.9.1
@@ -404,10 +404,10 @@ id	console	name	versions	status	why	added
 0100327005C94000	Switch 1	Kentucky Route Zero: TV Edition	1.0.4	untested	readme	1.8.5
 0100F2900B3E2000	Switch 1	Killer Queen Black	1.67	untested	readme	1.8.5
 0100204021538000	Switch 1	King of Tokyo	1.1.5	untested	readme	1.9.1
-010090C022978004	Switch 1	Kingdom Hearts Birth by Sleep Final Mix	1.0.0	tested	team	1.4.1
+010090C022978004	Switch 1	Kingdom Hearts Birth by Sleep Final Mix	1.0.0	tested	team	1.4.0-
 010090C022978001	Switch 1	Kingdom Hearts Final Mix	1.0.0	tested	team	1.4.0-
 010090C022978003	Switch 1	Kingdom Hearts II Final Mix	1.0.0	tested	team	1.4.0-
-010090C022978002	Switch 1	Kingdom Hearts Re:Chain of Memories	1.0.0	tested	team	1.4.1
+010090C022978002	Switch 1	Kingdom Hearts Re:Chain of Memories	1.0.0	tested	team	1.4.0-
 01005EF003FF2000	Switch 1	Kingdom Two Crowns	2.4.3	untested	readme	1.7.1
 0100BD9004AB6000	Switch 1	Kingdom: New Lands	v262144	untested	readme	1.7.1
 01004D300C5AE000	Switch 1	Kirby and the Forgotten Land	1.1.0	profile		1.4.0-
@@ -465,7 +465,7 @@ id	console	name	versions	status	why	added
 010019401051C000	Switch 1	Mario Strikers: Battle League	1.3.2	untested	readme	1.8.3
 0100BDE00862A000	Switch 1	Mario Tennis Aces	3.1.0 3.1.1	tested	history	1.4.0-
 0100B99019412000	Switch 1	Mario vs. Donkey Kong	1.0.0 1.0.1	profile		1.4.0-
-010059D020C26000	Switch 1	MARVEL Cosmic Invasion	1.0.1 1.10	tested	team	1.4.1
+010059D020C26000	Switch 1	MARVEL Cosmic Invasion	1.0.1 1.10	tested	team	1.4.0-
 010060700AC50000	Switch 1	Marvel Ultimate Alliance 3: The Black Order	4.0.1	untested	readme	1.5.2
 010069301E220000	Switch 1	MARVEL vs. CAPCOM Fighting Collection: Arcade Classics	1.0.4	untested	readme	1.8.2
 01003DE00C95E000	Switch 1	Mary Skelter 2	1.0.4	untested	readme	1.9.1
@@ -509,7 +509,7 @@ id	console	name	versions	status	why	added
 010078C021280000	Switch 1	Monument Valley 2	1.0.385	untested	readme	1.8.5
 0100EC70226F0000	Switch 1	Monument Valley 3	1.5.20461	untested	readme	1.8.5
 010009E0263CA000	Switch 1	Moomin: Midsummer Madness	1.0.4	untested	readme	1.8.2
-01006560184E6000	Switch 1	Mortal Kombat 1	1.0.0 1.29.0	tested	team	1.4.1
+01006560184E6000	Switch 1	Mortal Kombat 1	1.0.0 1.29.0	tested	team	1.4.0-
 0100F2200C984000	Switch 1	Mortal Kombat 11	1.0.26	untested	readme	1.7.1
 01005E902232A000	Switch 1	Mortal Kombat: Legacy Kollection	1.0.2	untested	readme	1.9.4
 01004B800D0E8000	Switch 1	MotoGP 19	1.0.0	untested	readme	1.9.4
@@ -665,7 +665,7 @@ id	console	name	versions	status	why	added
 01008E100E416000	Switch 1	PowerSlave Exhumed	1.0.1624	untested	readme	1.8.5
 0100926016012000	Switch 1	PowerWash Simulator	1.11.0	untested	readme	1.9.4
 0100210019428000	Switch 1	Prince of Persia: The Lost Crown	1.4.2	profile		1.7.1
-01007A3009184000	Switch 1	Princess Peach Showtime!	1.0.0	tested	team	1.4.1
+01007A3009184000	Switch 1	Princess Peach Showtime!	1.0.0	tested	team	1.4.0-
 01007E301AA90000	Switch 1	Professor Layton and the New World of Steam	1.0.1	profile		1.4.0-
 0100A2B013C4E000	Switch 1	Puppy Cross	1.0.2	untested	readme	1.7.1
 010038E011940000	Switch 1	Puyo Puyo Tetris 2	1.3.2	untested	readme	1.8.2
@@ -820,8 +820,8 @@ id	console	name	versions	status	why	added
 010049900F546002	Switch 1	Super Mario 3D All-Stars: Super Mario Sunshine	1.1.4	tested	team	1.5.5
 010028600EBDA000	Switch 1	Super Mario 3D World + Bowser's Fury	1.1.0 1.2.2	tested	team	1.4.0-
 010015100B514000	Switch 1	Super Mario Bros. Wonder	1.2.0 1.2.1	tested	team	1.4.0-
-010099C022B96000	Switch 1	Super Mario Galaxy	1.3.1	tested	team	1.4.1
-0100FD8022DAA000	Switch 1	Super Mario Galaxy 2	1.4.0	tested	team	1.4.1
+010099C022B96000	Switch 1	Super Mario Galaxy	1.3.1	tested	team	1.4.0-
+0100FD8022DAA000	Switch 1	Super Mario Galaxy 2	1.4.0	tested	team	1.4.0-
 01009B90006DC000	Switch 1	Super Mario Maker 2	3.0.3	tested	team	1.7.2
 0100000000010000	Switch 1	Super Mario Odyssey	1.3.0 1.4.1	tested	team	1.4.0-
 010036B0034E4000	Switch 1	Super Mario Party	1.1.0	untested	readme	2.0.4
