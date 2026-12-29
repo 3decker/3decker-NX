@@ -2059,6 +2059,7 @@ VkImageView placeholder(uint8_t dim, int storage) {
         nvn_tex_layout(&tt->d, &tt->L); tt->serial = nvn_new_serial();
         *pim = vka_tex_get(tt, g_cb);
         if (!*pim) return VK_NULL_HANDLE;
+        vka_tex_ref(*pim);   // 3DECKER-NX: held for good: its views stay in g_ph and in descriptors, and the image cache evicts what no texture has used for some frames
     }
     // PEANUTS end
     static const VkFormat f[3] = {VK_FORMAT_R8G8B8A8_UNORM, VK_FORMAT_R8G8B8A8_SINT, VK_FORMAT_R8G8B8A8_UINT};
