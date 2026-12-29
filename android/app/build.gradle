@@ -113,7 +113,11 @@ def nxForkId = 'dev.threedecker.nx'
 def nxTest = providers.gradleProperty('nxTest').getOrElse('false') == 'true'
 def nxMinify = providers.gradleProperty('nxMinify').getOrElse('true') == 'true'   // 3DECKER-NX: R8 on the release build type (proguard-rules.pro); false: without it
 if (nxTest && !nxRelease) throw new GradleException('nxTest builds the release as a test app: give -PnxRelease=true -PnxApp=peanuts too')
-def nxLabel = providers.gradleProperty('nxLabel').getOrElse(nxTest ? '3decker-NX Test' : nxRelease ? '3decker-NX' :nxApp ? "Peanuts Native ${nxAppId == 'peanuts' ? 'dev' : nxAppId}" : '')
+// 3DECKER-NX: -PnxTestName=<name> (with -PnxTest=true): a second test app beside the first, dev.threedecker.nx.test.<name>, "3decker-NX Test <name>", with its own data: a build
+// whose version code is higher then does not stop lower ones of the first (Android installs no lower version code over a higher one)
+def nxTestName = providers.gradleProperty('nxTestName').getOrElse('')
+if (nxTestName && !(nxTest && nxTestName ==~ /[a-z][a-z0-9]*/)) throw new GradleException("nxTestName goes with -PnxTest=true and must be lower-case letters and digits, not $nxTestName")
+def nxLabel = providers.gradleProperty('nxLabel').getOrElse(nxTest ? '3decker-NX Test' + (nxTestName ? ' ' + nxTestName : '') : nxRelease ? '3decker-NX' :nxApp ? "Peanuts Native ${nxAppId == 'peanuts' ? 'dev' : nxAppId}" : '')
 // The build tag the launcher shows over the game and in its main screen, and writes as the first line of each game log: branch@commit[+dirty] (no build time: the commit and the signer identify a build)
 def gitOut = { List<String> a -> try { providers.exec { commandLine(['git'] + a); ignoreExitValue = true }.standardOutput.asText.get().trim() } catch (Exception e) { '' } }
 def commit = gitOut(['rev-parse', '--short=12', 'HEAD'])
@@ -548,7 +552,7 @@ android {
     ndkVersion '28.2.13676358'
 
     defaultConfig {
-        applicationId nxRelease ? nxForkId + (nxTest ? '.test' : '') : nxApp ? "dev.nxnative.android.$nxAppId" : 'dev.nxnative.android'   // PEANUTS: nxAppId; 3DECKER-NX: the release's own package
+        applicationId nxRelease ? nxForkId + (nxTest ? '.test' + (nxTestName ? '.' + nxTestName : '') : '') : nxApp ? "dev.nxnative.android.$nxAppId" : 'dev.nxnative.android'   // PEANUTS: nxAppId; 3DECKER-NX: the release's own package
         resValue 'string', 'app_name', nxApp ? nxLabel : 'Peanuts Native test'
         minSdk nxMinSdk   // PEANUTS: 31 (see nxMinSdk above)
         targetSdk 35
@@ -897,7 +901,7 @@ tasks.register('apk', Copy) {
     dependsOn 'assembleRelease'
     from(layout.buildDirectory.dir('outputs/apk/release')) { include '*.apk' }
     into layout.projectDirectory.dir('out')
-    rename { nxRelease ? "3decker-nx${nxTest ? '-test' : ''}${nxFlavor != 'standard' ? '-' + nxFlavor : ''}-${nxVersion}.apk" :   /* 3DECKER-NX: -legacy / -mali */   /* PEANUTS: nxRelease */ nxApp ? "nxnative-android-${nxApp}.apk" : 'nxnative-android.apk' }
+    rename { nxRelease ? "3decker-nx${nxTest ? '-test' : ''}${nxTestName ? '-' + nxTestName : ''}${nxFlavor != 'standard' ? '-' + nxFlavor : ''}-${nxVersion}.apk" :   /* 3DECKER-NX: -legacy / -mali */   /* PEANUTS: nxRelease */ nxApp ? "nxnative-android-${nxApp}.apk" : 'nxnative-android.apk' }
 }
 
 // The on-device packer's native side (android/ONDEVICE.md "In the APK"; not with -PnxPackEngine=fake). android/ondevice/build.sh makes its stage on the Mac;

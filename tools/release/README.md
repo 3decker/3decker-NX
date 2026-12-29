@@ -12,6 +12,9 @@ cd android/app
 ./gradlew apk -PnxApp=peanuts -PnxRelease=true -PnxTest=true -PnxVersion=<version> [-PnxFlavor=legacy|mali] -PnxPackStage=<builder stage folder>
 ```
 
+`-PnxTestName=<name>` (lower-case letters and digits) makes a second test app beside the first, `dev.threedecker.nx.test.<name>`: for a build with a higher version code, after which
+Android would refuse the lower ones over the same app.
+
 The test app starts empty: it needs its own keys, firmware and game folders (the release's data is not shared).
 
 ## Publishing a version
