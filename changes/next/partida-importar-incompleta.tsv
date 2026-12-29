@@ -1,0 +1,9 @@
+games	-
+area	partidas
+kind	arreglo
+status	en prueba
+tier	todas
+es	Si el zip o la carpeta de una partida llega incompleto, la app ya no lo importa y te dice por qué. Antes podía importar una partida a la que le faltaban archivos. En prueba.
+pt	Se o zip ou a pasta de um jogo salvo chega incompleto, o app não importa mais e diz por quê. Antes podia importar um jogo salvo com arquivos faltando. Em teste.
+en	If a save's zip or folder arrives incomplete, the app no longer imports it and tells you why. Before, it could import a save with files missing. Being tested.
+source	SaveZip.java, SaveUi.java; after Asterwake 6d982ff95 (Link-248), GPL-3.0

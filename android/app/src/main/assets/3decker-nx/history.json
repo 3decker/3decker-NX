@@ -5574,6 +5574,23 @@
    }
   },
   {
+   "id": "2.0.4-partida-importar-incompleta",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si el zip o la carpeta de una partida llega incompleto, la app ya no lo importa y te dice por qué. Antes podía importar una partida a la que le faltaban archivos. En prueba.",
+    "pt": "Se o zip ou a pasta de um jogo salvo chega incompleto, o app não importa mais e diz por quê. Antes podia importar um jogo salvo com arquivos faltando. Em teste.",
+    "en": "If a save's zip or folder arrives incomplete, the app no longer imports it and tells you why. Before, it could import a save with files missing. Being tested."
+   },
+   "area": "partidas"
+  },
+  {
    "id": "2.0.4-partida-deshacer-restauracion",
    "version": "2.0.4",
    "date": "-",

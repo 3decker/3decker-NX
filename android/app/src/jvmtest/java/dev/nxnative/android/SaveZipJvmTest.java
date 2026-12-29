@@ -49,7 +49,7 @@ public final class SaveZipJvmTest {
             SaveZip.unpack(new ByteArrayInputStream(zip), stage);
             return null;
         } catch (IOException e) {
-            return e.getMessage();
+            return String.valueOf(e.getMessage());   // an EOFException has none
         }
     }
 
@@ -128,6 +128,27 @@ public final class SaveZipJvmTest {
             check(!new File(t, "evil").exists(), "nothing written outside");
         }
         check(refused(zip(new String[][] {}), new File(t, "empty")) != null, "an empty zip is refused");
+        // 3DECKER-NX: a zip cut short anywhere after its first file (a download that stopped) is refused, and a comment, bytes after the end or zip64 counts are not
+        byte[] all = zip(new String[][] {{"s/slot0.bin", "a"}, {"s/sub/"}, {"s/sub/x", "b"}, {"s/y", "c"}});
+        int whole = 0;
+        for (int c = 0; c < all.length; c++) if (refused(java.util.Arrays.copyOf(all, c), new File(t, "cut" + c)) == null) whole++;
+        check(whole == 0, "a cut zip is refused at every length: " + whole + " accepted");
+        check(refused(all, new File(t, "uncut")) == null, "the whole zip is not");
+        check(refused(java.util.Arrays.copyOf(all, all.length + 70), new File(t, "tail")) == null, "bytes after its end are let be");
+        byte[] c64 = all.clone();
+        c64[c64.length - 12] = c64[c64.length - 11] = (byte) 0xff;
+        check(refused(c64, new File(t, "zip64")) == null, "a zip64 count is let be");
+        ByteArrayOutputStream cb = new ByteArrayOutputStream();
+        try (ZipOutputStream z = new ZipOutputStream(cb)) {
+            z.setComment("k".repeat(65535));
+            z.putNextEntry(new ZipEntry("big"));
+            byte[] noise = new byte[300_000];
+            new java.util.Random(1).nextBytes(noise);
+            z.write(noise);
+            z.closeEntry();
+        }
+        check(refused(cb.toByteArray(), new File(t, "comment")) == null, "the longest comment");
+        check(refused(java.util.Arrays.copyOf(cb.toByteArray(), cb.size() - 1), new File(t, "comment1")).contains("incomplete"), "and one byte of it missing");
         // plain save zips
         File s1 = new File(t, "plain1");
         SaveZip.unpack(new ByteArrayInputStream(zip(new String[][] {{"slot0.bin", "a"}, {"sub/x", "b"}})), s1);

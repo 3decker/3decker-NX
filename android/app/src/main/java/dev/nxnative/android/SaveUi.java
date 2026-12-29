@@ -365,6 +365,7 @@ public final class SaveUi {
             String[] cols = {DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE};
             try (Cursor c = cr.query(DocumentsContract.buildChildDocumentsUriUsingTree(tree, doc), cols, null, null, null)) {
                 if (c == null) throw new IOException("cannot list " + name);
+                whole(c, name);
                 while (c.moveToNext()) out.add(new DocNode(cr, tree, c.getString(0), c.getString(1) == null ? "" : c.getString(1), DocumentsContract.Document.MIME_TYPE_DIR.equals(c.getString(2))));
             } catch (RuntimeException e) {
                 throw new IOException("cannot list " + name + ": " + e);
@@ -433,12 +434,22 @@ public final class SaveUi {
         copyTree(cr, tree, DocumentsContract.getTreeDocumentId(tree), to, left);
     }
 
+    /** 3DECKER-NX: a provider still loading a folder (a cloud one), or that could not, lists only a part of it: never imported as the whole save. After Asterwake 6d982ff95 (Link-248) */
+    private static void whole(Cursor c, String name) throws IOException {
+        android.os.Bundle x = c.getExtras();
+        if (x == null) return;
+        String err = x.getString(DocumentsContract.EXTRA_ERROR);
+        if (err != null) throw new IOException("cannot list all of " + name + ": " + err);
+        if (x.getBoolean(DocumentsContract.EXTRA_LOADING)) throw new IOException(name + " is still loading: try again in a moment");
+    }
+
     static void copyTree(ContentResolver cr, Uri tree, String doc, File to, long[] left) throws IOException {
         if (!to.isDirectory() && !to.mkdirs()) throw new IOException("cannot make " + to);
         String[] cols = {DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE,
-                         DocumentsContract.Document.COLUMN_LAST_MODIFIED};   // PEANUTS: a file keeps its time, which tells one user's save from another's (EmulatorSave.label)
+                         DocumentsContract.Document.COLUMN_LAST_MODIFIED, DocumentsContract.Document.COLUMN_SIZE};   // PEANUTS: a file keeps its time, which tells one user's save from another's (EmulatorSave.label)
         try (Cursor c = cr.query(DocumentsContract.buildChildDocumentsUriUsingTree(tree, doc), cols, null, null, null)) {
             if (c == null) throw new IOException("cannot list " + to.getName());
+            whole(c, to.getName());
             byte[] buf = new byte[1 << 16];
             while (c.moveToNext()) {
                 String n = CopyPlan.safeName(c.getString(1));
@@ -446,13 +457,17 @@ public final class SaveUi {
                 File f = new File(to, n);
                 if (DocumentsContract.Document.MIME_TYPE_DIR.equals(c.getString(2))) { copyTree(cr, tree, c.getString(0), f, left); continue; }
                 if (--left[0] < 0) throw new IOException("the folder has more than " + SaveZip.MAX_FILES + " files: it is not a save");
+                if (f.exists()) throw new IOException("the folder has " + n + " twice");
+                long got = 0;
                 try (InputStream in = cr.openInputStream(DocumentsContract.buildDocumentUriUsingTree(tree, c.getString(0))); OutputStream o = new FileOutputStream(f)) {
                     if (in == null) throw new IOException("cannot open " + n);
                     for (int k; (k = in.read(buf)) > 0; ) {
                         if ((left[1] -= k) < 0) throw new IOException("the folder holds more than " + (SaveZip.MAX_BYTES >> 30) + " GiB: it is not a save");
                         o.write(buf, 0, k);
+                        got += k;
                     }
                 }
+                if (!c.isNull(4) && got < c.getLong(4)) throw new IOException(n + " was read only in part (" + got + " of " + c.getLong(4) + " bytes), so nothing is imported: try again");
                 if (!c.isNull(3) && c.getLong(3) > 0) f.setLastModified(c.getLong(3));   // PEANUTS: the file's own time (EmulatorSave.label)
             }
         }
