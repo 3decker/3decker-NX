@@ -240,7 +240,7 @@ def nso_text_size(path):   # the module's code segment, decompressed (NSO header
 
 
 # ---- NROs: the modules a game loads at run time (nn::ro) ----
-NRO_TOOLS = ('dm/tools/nro_collect.py', 'dm/tools/boot_nro.py', 'dm/tools/nso.py', 'dm/tools/nso_syms.py', 'dm/tools/romfs.py', 'dm/gfx/tools/smash_arc.py', 'dm/gfx/tools/cra.py')
+NRO_TOOLS = ('dm/tools/nro_collect.py', 'dm/tools/boot_nro.py', 'dm/tools/decomp.py', 'dm/tools/nso.py', 'dm/tools/nso_syms.py', 'dm/tools/romfs.py', 'dm/gfx/tools/smash_arc.py', 'dm/gfx/tools/cra.py')
 
 
 def rfs():   # dm/tools/romfs.py: the os, open of plain folders and of paths inside a .nup package or a RomFS image
@@ -297,7 +297,7 @@ def collect_nros(exe, romfs, work, in_process=False):
         if coll.exists(): shutil.rmtree(coll)
         coll.mkdir()
         stage(f'finding the NROs {len(nrrs)} NRR file{"s" if len(nrrs) != 1 else ""} register{"" if len(nrrs) != 1 else "s"}')
-        args, log = [str(romfs), str(coll), '--exefs', str(exe)], work / 'nro_collect.log'
+        args, log = [str(romfs), str(coll), '--exefs', str(exe), '--missing-ok'], work / 'nro_collect.log'
         if in_process: rc = run_in_process(REPO / 'dm/tools/nro_collect.py', args, {'DM_NRO_COLLECT_J': '1'}, log)
         else:
             with open(log, 'w') as f: rc = subprocess.run([sys.executable, str(REPO / 'dm/tools/nro_collect.py'), *args], env=child_env(), stdout=f, stderr=subprocess.STDOUT).returncode
@@ -306,6 +306,8 @@ def collect_nros(exe, romfs, work, in_process=False):
             raise Error(f'nro_collect.py exit code {rc} (full output: {log}):\n' + '\n'.join(tail))
         tmp = work / 'android-nro.key.tmp'; write_lf(tmp, key + '\n'); os.replace(tmp, kf)
     got = {n: coll / f'{n}.nro' for n in pack_nros(coll)}
+    lost = coll / 'missing.tsv'
+    if lost.is_file(): print(f'  [RED] {len(lost.read_text().splitlines())} registered NROs are in no file of the game (listed in {lost}); a load of one fails, as on a console without it', flush=True)
     print(f'  NROs: {len(got)} the game loads at run time' + (f' ({", ".join(got)})' if len(got) <= 8 else ''), flush=True)
     return got
 

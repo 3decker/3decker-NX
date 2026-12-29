@@ -311,6 +311,9 @@ More file layouts of the Switch 2 shader search (s2/dm/gfx/tools/unityfs.py, uep
 e151d4214, 1e3c04b77, 2170eace7, eb11edbb2)
 by Link-248, GPL-3.0; the Unity layouts and the Switch 2 program header are nxnative's (https://github.com/seedds/nxnative, MIT, Copyright seedds and the
 nxnative contributors)
+Engine and module fixes of the Switch 2 module from Asterwake 2.0 by Link-248, GPL-3.0: d51837f89 (vka_bind.c), c497853ef (crash.c, lse_unaligned.h), 93a2f05fc (hle.c),
+fca09b548 (entry.S), ab2f2a711 (vka_mem.c), bee145c44 (nro_collect.py, decomp.py; which game packs its modules how comes from nxnative, https://github.com/seedds/nxnative,
+MIT, Copyright (c) 2026 seedds), 026e7ead8 (hle_oe.c and the launcher's Nacp, Nup, Nsp, DumpLayout), all under s2/
 Five Vulkan fixes in s2/dm/gfx from Peanuts Native's open pull requests #3091 by ZahakJ (vka_devalloc.h), #3134 by TristanAdams03,
 #3230 by aidencantcode, #3555 and #3660 by Filip722 (GPL-3.0-or-later)
 Switch 2 game profiles in s2/dm/games: 17 from Cherry Native cherry-v1.2.0-352 (GPL-3.0, by skoghostz), which took
