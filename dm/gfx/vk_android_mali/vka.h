@@ -338,6 +338,7 @@ void vka_ss_untracked(uint64_t addr, uint64_t size, const char *what);   // 3DEC
 void vka_tex_set_readback_opt_override(int mode);
 void vka_mali_set_upload_opt_override(int mode);
 int vka_mali_upload_opt_on(void);
+void vka_mali_up_share(char *b, size_t n);   // 3DECKER-NX: the share copied again unchanged ("pace cost" line)
 void vka_mali_set_arch_opt_override(int mode);
 int vka_mali_arch_opt_on(void);
 int vka_mali_bar_opt_on(void);

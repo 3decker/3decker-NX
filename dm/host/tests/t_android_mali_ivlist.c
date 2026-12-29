@@ -36,7 +36,7 @@ int main(void) {
             if (rnd(3)) {
                 uint8_t vp = vpmode && !rnd(vpmode == 1 ? 4 : 12); uint64_t st = vpmode == 3 && vp ? 1 + rnd(50) : rnd(4) ? 1 + rnd(50) : 0;
                 const void *s = &sp[rnd(3)]; uint64_t g = rnd(9);
-                int f = vkiv_add(&a, lo, hi, st, g, s, vp); CK(f == vkiv_add(&b, lo, hi, st, g, s, vp)); full += f;
+                int f = vkiv_add(&a, lo, hi, st, g, s, vp, round & 1); CK(f == vkiv_add(&b, lo, hi, st, g, s, vp, round & 1)); full += f;
             } else {
                 fast += !(a.vp0 || (!keep && a.vp)); atcap += a.n == VKIV_MAX;
                 vkiv_cut(&a, lo, hi, keep); vkiv_cut_all(&b, lo, hi, keep);

@@ -794,7 +794,7 @@ $(B)/t_android_mali_ivlist: t_android_mali_ivlist.c ../../gfx/vk_android_mali/vk
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_android_mali_ivlist.c
 # 3DECKER-NX: the copy mode's ranges kept between submissions, over the real write tracking (vk_android_mali/vka_mem.c; DM_VK_MALI_UPLOAD_OPT). With an argument it measures
 run: $(B)/t_android_mali_uploadopt
-$(B)/t_android_mali_uploadopt: t_android_mali_uploadopt.c ../../gfx/vk_android_mali/vka_mem.c ../../gfx/vk_android_mali/vka_ivlist.h ../../gfx/nvn/nvn_dirty.c ../../gfx/nvn/nvn_dirty.h | $(B)
+$(B)/t_android_mali_uploadopt: t_android_mali_uploadopt.c ../../gfx/vk_android_mali/vka_mem.c ../../gfx/vk_android_mali/vka_ivlist.h ../../gfx/vk_android_mali/vka_upkeep.h ../../gfx/nvn/nvn_dirty.c ../../gfx/nvn/nvn_dirty.h | $(B)
 	mkdir -p $(B)/uploadopt
 	sed '/^#include "..\/..\/host\/dm.h"/d' ../../gfx/nvn/nvn_dirty.c > $(B)/uploadopt/dirty_body.h
 	sed -n -e '/^void vka_mali_sync_reset(void) {/,/^}/p' -e '/^static void mali_iv_insert_locked(/,/^}/p' -e '/^void vka_mali_sync_ro(/,/^}/p' ../../gfx/vk_android_mali/vka_mem.c > $(B)/uploadopt/uploadopt_body.h

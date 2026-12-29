@@ -70,6 +70,7 @@ static void logq_flush(void) {
 #include "vka_ss_copy.h"   // 3DECKER-NX
 #include "../../host/hle_savestate.h"
 #include "vka_ivlist.h"   // 3DECKER-NX: the copy mode's list of ranges copied
+#include "vka_upkeep.h"   // 3DECKER-NX: ranges not worth keeping, and the share copied again unchanged
 #include "../../host/plat/plat_guestmap.h"
 uint64_t nvn_sparse_gen(void);
 int nvn_sparse_since(const void *pool, uint64_t a, uint64_t n, uint64_t gen, uint64_t stamp);
@@ -1624,6 +1625,29 @@ static vkiv_list g_mali_ivs;
 static _Thread_local int g_m6e_up_src = M6E_SRC_TEX_UP;
 void vka_mali_up_src_set(int src) { g_m6e_up_src = (src >= 0 && src < M6E_SRC_N) ? src : M6E_SRC_TEX_UP; }
 int vka_mali_up_src_get(void) { return g_m6e_up_src; }
+// 3DECKER-NX: DM_VK_MALI_UPLOAD_HOT (live, default 0; with DM_VK_MALI_UPLOAD_OPT): 1 = a range the game writes before every submission is no longer write-protected each time (vka_upkeep.h)
+static vkuk_tab g_mali_hot;   // (under g_mali_cache_mu)
+static int mali_hot_on(void) { return vka_mali_upload_opt_on() && VKA_ENV("DM_VK_MALI_UPLOAD_HOT", 0); }
+// 3DECKER-NX: the share of the copies that changed nothing, looked at in one submission of VKUS_EVERY (DM_VK_MALI_UP_SAMPLE, live, default 1): the replay thread's, published at each submission
+static _Thread_local vkus g_up_look; static _Atomic uint64_t g_up_seen[VKUS_N], g_up_same[VKUS_N];
+static void up_look_begin(uint32_t sub) {
+    if (g_up_look.on) for (int i = 0; i < VKUS_N; i++) { atomic_store_explicit(&g_up_seen[i], g_up_look.seen[i], memory_order_relaxed); atomic_store_explicit(&g_up_same[i], g_up_look.same[i], memory_order_relaxed); }
+    g_up_look.on = 0; if (VKA_ENV("DM_VK_MALI_UP_SAMPLE", 1)) vkus_begin(&g_up_look, sub);
+}
+static inline void up_look(const uint8_t *shadow, uint64_t from, uint64_t n) {
+    if (!g_up_look.on) return;
+    int s = g_m6e_up_src;
+    vkus_look(&g_up_look, s == M6E_SRC_TEX_UP ? VKUS_TEX : s == M6E_SRC_UBO || s == M6E_SRC_SSBO ? VKUS_SHADER : s == M6E_SRC_TBUF || n >= 65536 ? VKUS_KEEP : VKUS_SMALL, shadow, (const uint8_t *)(uintptr_t)from, n, now_ns);
+}
+void vka_mali_up_share(char *b, size_t n) {   // for the "pace cost" line, over the run so far; "" before the first look
+    uint64_t a = 0, s = 0, c[VKUS_N], d[VKUS_N]; b[0] = 0;
+    for (int i = 0; i < VKUS_N; i++) { a += c[i] = atomic_load_explicit(&g_up_seen[i], memory_order_relaxed); s += d[i] = atomic_load_explicit(&g_up_same[i], memory_order_relaxed); }
+    if (!a) return;
+    #define PC(i) c[i] / 1048576.0, c[i] ? 100.0 * (double)d[i] / (double)c[i] : 0.0
+    snprintf(b, n, "; copied again unchanged %.0f %% of %.0f MB looked at (large read-only %.0f MB %.0f %%, small %.0f MB %.0f %%, shader buffers %.0f MB %.0f %%, textures %.0f MB %.0f %%)",
+             100.0 * (double)s / (double)a, a / 1048576.0, PC(VKUS_KEEP), PC(VKUS_SMALL), PC(VKUS_SHADER), PC(VKUS_TEX));
+    #undef PC
+}
 
 static _Atomic uint32_t g_mali_sync_epoch = 1;
 static _Atomic uint32_t g_mali_iv_gen = 1;
@@ -2051,6 +2075,7 @@ void vka_mali_sync_reset(void) {
         atomic_fetch_add_explicit(&g_m5b_diag.auth_surviving_resets, 1, memory_order_relaxed);
     atomic_fetch_add_explicit(&g_m5b_diag.sync_cache_resets, 1, memory_order_relaxed);
     atomic_fetch_add_explicit(&g_mali_sync_epoch, 1, memory_order_relaxed);
+    up_look_begin(atomic_load_explicit(&g_mali_sync_epoch, memory_order_relaxed));   // 3DECKER-NX
     int keep_dirty = vka_mali_upload_opt_on();
     pthread_mutex_lock(&g_mali_cache_mu);
     if (keep_dirty) {
@@ -2162,6 +2187,7 @@ static void mali_sync_dir(uint64_t addr, uint64_t size, int to_gpu) {
                         if (memcmp(shadow, (const void *)(uintptr_t)cur, (size_t)chunk) == 0)
                             atomic_fetch_add_explicit(&g_m5b_diag.up_unchanged_bytes[src], chunk, memory_order_relaxed);
                     }
+                    up_look(shadow, cur, chunk);   // 3DECKER-NX
                     mali_up_copy(shadow, (const void *)(uintptr_t)cur, (size_t)chunk);
                     if (g_sg[i].mali_cached) mali_flush_range(g_sg[i].mem, off, chunk, g_sg[i].mem_size);
                     atomic_fetch_add_explicit(&g_m5b_diag.bytes_to_gpu, chunk, memory_order_relaxed);
@@ -2204,6 +2230,7 @@ static void mali_sync_dir(uint64_t addr, uint64_t size, int to_gpu) {
                     if (memcmp(shadow, (const void *)(uintptr_t)physical, (size_t)chunk) == 0)
                         atomic_fetch_add_explicit(&g_m5b_diag.up_unchanged_bytes[src], chunk, memory_order_relaxed);
                 }
+                up_look(shadow, physical, chunk);   // 3DECKER-NX
                 mali_up_copy(shadow, (const void *)(uintptr_t)physical, (size_t)chunk);
                 if (g_sg[j].mali_cached) mali_flush_range(g_sg[j].mem, off, chunk, g_sg[j].mem_size);
                 atomic_fetch_add_explicit(&g_m5b_diag.bytes_to_gpu, chunk, memory_order_relaxed);
@@ -2245,7 +2272,7 @@ void vka_mali_sync_to_gpu_preserve_auth(uint64_t addr, uint64_t size) {
 }
 
 static void mali_iv_insert_locked(uint64_t lo, uint64_t hi, uint64_t stamp, uint64_t vgen, const void *span, uint8_t is_vpool) {
-    if (vkiv_add(&g_mali_ivs, lo, hi, stamp, vgen, span, is_vpool)) atomic_fetch_add_explicit(&g_m5b_diag.sync_cache_collisions, 1, memory_order_relaxed);
+    if (vkiv_add(&g_mali_ivs, lo, hi, stamp, vgen, span, is_vpool, mali_hot_on())) atomic_fetch_add_explicit(&g_m5b_diag.sync_cache_collisions, 1, memory_order_relaxed);
 }
 
 void vka_mali_sync_ro(uint64_t addr, uint64_t size) {
@@ -2253,7 +2280,8 @@ void vka_mali_sync_ro(uint64_t addr, uint64_t size) {
 
     if (VKA_ENV("DM_VK_MALI_INTERVAL_CACHE", 1)) {
         uint64_t end = (size > UINT64_MAX - addr) ? UINT64_MAX : addr + size;
-        int upload_opt = vka_mali_upload_opt_on();
+        int upload_opt = vka_mali_upload_opt_on(), hot = mali_hot_on(), src = vka_mali_up_src_get();
+        int keep = upload_opt && (src == M6E_SRC_TBUF || size >= 65536) && src != M6E_SRC_UBO && src != M6E_SRC_SSBO;
         uint64_t gaps_lo[16], gaps_hi[16];
         int ngaps = 0;
         uint32_t gen_before = 0;
@@ -2268,6 +2296,7 @@ void vka_mali_sync_ro(uint64_t addr, uint64_t size) {
         }
         if (l < g_mali_ivs.n && g_mali_ivs.v[l].lo <= addr && g_mali_ivs.v[l].hi >= end) {
             uint64_t st = g_mali_ivs.v[l].stamp;
+            if (hot && keep && st) vkuk_hit(&g_mali_hot, addr, end, atomic_load_explicit(&g_mali_sync_epoch, memory_order_relaxed));   // 3DECKER-NX
             pthread_mutex_unlock(&g_mali_cache_mu);
             atomic_fetch_add_explicit(&g_m5b_diag.sync_cache_hits, 1, memory_order_relaxed);
             if (upload_opt && st) {
@@ -2299,6 +2328,7 @@ void vka_mali_sync_ro(uint64_t addr, uint64_t size) {
             gaps_hi[ngaps] = end;
             ngaps++;
         }
+        if (hot && keep) keep = vkuk_protect(&g_mali_hot, addr, end, atomic_load_explicit(&g_mali_sync_epoch, memory_order_relaxed));   // 3DECKER-NX
         pthread_mutex_unlock(&g_mali_cache_mu);
         atomic_fetch_add_explicit(&g_m5b_diag.sync_cache_misses, 1, memory_order_relaxed);
 
@@ -2309,10 +2339,9 @@ void vka_mali_sync_ro(uint64_t addr, uint64_t size) {
 
         uint64_t st = 0, vg = 0;
         const void *sp = NULL;
-        int src = vka_mali_up_src_get();
         /* Write-protect TBUF and large (>=64 KiB) read-mostly buffers (physical or virtual-pool) for
          * cross-submission persistence; small dynamic VERTEX/INDEX/UBO and RW SSBO use same-submission caching only. */
-        if (upload_opt && (src == M6E_SRC_TBUF || size >= 65536) && src != M6E_SRC_UBO && src != M6E_SRC_SSBO) {
+        if (keep) {
             if (!is_vp) {
                 sp = nvn_dirty_span((const void *)(uintptr_t)addr, (size_t)size);
                 if (sp) {

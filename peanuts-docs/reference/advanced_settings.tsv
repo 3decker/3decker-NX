@@ -619,7 +619,9 @@ DM_VK_MALI_TEX_SHADOW_SYNC	developer	Graphics			text			both
 DM_VK_MALI_TRIM_CULL	developer	Graphics			text			both						
 DM_VK_MALI_UI_REQ	developer	Diagnostics			text			both						
 DM_VK_MALI_UPLOAD_ATTRIB	developer	Diagnostics			text			both						
+DM_VK_MALI_UPLOAD_HOT	developer	Graphics			text			both						
 DM_VK_MALI_UPLOAD_OPT	developer	Graphics			text			both						
+DM_VK_MALI_UP_SAMPLE	developer	Graphics			text			both						
 DM_VK_MALI_VIN_STAMP_GUARD	developer	Graphics			text		0	both						
 DM_VK_MAPS	developer	Graphics			text			both						
 DM_VK_MAPS_BUDGET	developer	Graphics			text			both						
