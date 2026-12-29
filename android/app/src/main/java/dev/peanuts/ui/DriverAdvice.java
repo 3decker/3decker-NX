@@ -206,6 +206,7 @@ public final class DriverAdvice {
     /** Whether an installed driver's name fits the advice (a Turnip build for a Turnip advice) */
     public static boolean fits(Advice a, String driverName) {
         if (a == null || a.system || driverName == null || !driverName.toLowerCase(Locale.ROOT).contains("turnip")) return false;
+        if (driverName.toLowerCase(Locale.ROOT).startsWith("3decker-nx")) return false;   // the project's own test build (OwnDriver): never the recommended one by itself
         if (a.en.contains("R4-patched")) return driverName.contains("R4-patch");   // the advice is that very build, not any Turnip (T31v2, the one for Switch 2 games)
         // an advice for Turnip 27.0 is not met by an older Mesa (24.x, 25.x: EOL-24.3.4 says Vulkan 1.0 on an Adreno 610)
         return !a.en.contains("27.0") || !Pattern.compile("(?<![\\d.])2[0-5]\\.\\d").matcher(driverName).find();

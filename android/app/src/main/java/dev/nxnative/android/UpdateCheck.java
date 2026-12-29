@@ -41,9 +41,10 @@ final class UpdateCheck {
 
     static final String GITHUB_HOST = "github.com", FORGEJO_HOST = "git.eden-emu.dev";
 
-    /** GitHub's releases of owner/name: assets on github.com, which redirects to its object storage */
+    /** 3DECKER-NX: 30, not 10: the own GPU driver's releases (turnip-YYYY.MM.DD, never an app version: tagVersion) are in the same list and must not push the app's out.
+     *  GitHub's releases of owner/name: assets on github.com, which redirects to its object storage */
     static Source github(String repo) {
-        return new Source("GitHub", "https://api." + GITHUB_HOST + "/repos/" + repo + "/releases?per_page=10", "application/vnd.github+json",
+        return new Source("GitHub", "https://api." + GITHUB_HOST + "/repos/" + repo + "/releases?per_page=30", "application/vnd.github+json",
                 "https://" + GITHUB_HOST + "/" + repo + "/releases", GITHUB_HOST, "objects.githubusercontent.com");
     }
 

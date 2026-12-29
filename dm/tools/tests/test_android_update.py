@@ -43,6 +43,10 @@ class UpdateCheckJvm(unittest.TestCase):
     def test_sources(self):
         self.assertTrue(self.java('sources', str(FORGEJO)).startswith('ok '))
 
+    def test_a_driver_release_is_no_update(self):
+        """3DECKER-NX: the recorded list of 3decker/3decker-NX with turnip-2026.12.28 in it (names, sizes, digests and links; bodies cut to a line)"""
+        self.assertTrue(self.java('drivers', str(REPO / 'android/app/src/jvmtest/github-releases-turnip.json')).startswith('ok '))
+
     def test_real_notes(self):
         text, rest = self.java('notes', str(BODY)).split('\n--\n')
         kinds, spans = rest.strip().split('\n')
@@ -61,7 +65,7 @@ class UpdaterSource(unittest.TestCase):
     def test_list_not_latest(self):
         """Every release is a pre-release, which /releases/latest skips: the updater reads the list"""
         src = (SRC / 'UpdateCheck.java').read_text(encoding='utf-8') + (SRC / 'Updater.java').read_text(encoding='utf-8')
-        self.assertIn('/releases?per_page=10', src)
+        self.assertIn('/releases?per_page=30', src)   # 3DECKER-NX: the own GPU driver's releases are in the same list
         self.assertIn('/api/v1/repos/', src)
         self.assertNotIn('/releases/latest"', src)   # in a string, not the comment that says why
         self.assertIn('browser_download_url', src)

@@ -2414,6 +2414,15 @@ Turnip builds for Adreno, including an edition tuned for Snapdragon 8 Gen 2.	إ�
 Turnip builds, and Qualcomm's own drivers taken from other devices.	إصدارات Turnip، وتعريفات Qualcomm نفسها مأخوذة من أجهزة أخرى.
 Turnip built from Mesa every two weeks, with builds for some phones' quirks.	Turnip مبني من Mesa كل أسبوعين، مع إصدارات لمشكلات بعض الهواتف.
 Turnip test builds aimed at Adreno 8xx. Its author calls them unstable.	إصدارات اختبارية من Turnip موجهة لـ Adreno 8xx. يصفها صاحبها بأنها غير مستقرة.
+3decker-NX Turnip (test)	3decker-NX Turnip (اختباري)
+Our own Turnip build for Snapdragon phones, for Switch 1 and Switch 2 games. It is a test build, and the app never picks it by itself.	إصدار Turnip الخاص بنا لهواتف Snapdragon، لألعاب Switch 1 وSwitch 2. إنه إصدار اختباري، ولا يختاره التطبيق من تلقاء نفسه أبدًا.
+Your GPU is the only one this driver has been tested on.	معالج GPU لديك هو الوحيد الذي اختُبر عليه هذا التعريف.
+For your GPU we recommend staying on Turnip R2.	ننصح بالبقاء على Turnip R2 مع معالج GPU لديك.
+For your GPU we recommend staying on Turnip R4.	ننصح بالبقاء على Turnip R4 مع معالج GPU لديك.
+We do not recommend it for your GPU yet.	لا ننصح به لمعالج GPU لديك بعد.
+Not tested on your GPU: it may work, run slower, draw wrongly or close the game.	لم يُختبر على معالج GPU لديك: قد يعمل، أو يكون أبطأ، أو يرسم بشكل خاطئ، أو يغلق اللعبة.
+For Mario Kart World, stay on Turnip R2: with this driver a large texture shows less detail.	في Mario Kart World ابقَ على Turnip R2: مع هذا التعريف تظهر خامة كبيرة بتفاصيل أقل.
+New date available: {}	يتوفر تاريخ جديد: {}
 Turnip, the open Mesa driver, in one build for Adreno 6xx, 7xx and 8xx.	Turnip، تعريف Mesa المفتوح، في إصدار واحد لـ Adreno 6xx و7xx و8xx.
 Turnip tuned for Switch 1 games: one zip for Adreno 6xx and 7xx, one for Adreno 8xx. Keeps the GPU clock floor working without root.	Turnip مضبوط لألعاب Switch 1: ملف zip لـ Adreno 6xx و7xx، وآخر لـ Adreno 8xx. يُبقي الحد الأدنى لتردد GPU يعمل دون root.
 Turnip for Adreno 6xx only that keeps images compressed (UBWC): about 10 to 15% faster on those GPUs.	Turnip لـ Adreno 6xx فقط يُبقي الصور مضغوطة (UBWC): أسرع بنحو 10 إلى 15% على تلك المعالجات.

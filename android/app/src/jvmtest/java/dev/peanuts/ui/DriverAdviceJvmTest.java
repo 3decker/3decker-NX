@@ -87,6 +87,12 @@ public final class DriverAdviceJvmTest {
         }
         eq(null, of("PowerVR D-Series DXT-48-1536").repo);
         eq(null, of(null)); eq(null, of(" "));
+        // the project's own test build is never the advised one, on any GPU, nor counts as having tried it
+        for (String gpu : new String[] {"Adreno 610", "Adreno 650", "Adreno 732", "Adreno 740", "Adreno 750", "Adreno 830", "Adreno 850"}) {
+            eq(false, DriverAdvice.fits(of(gpu), "3decker-NX Turnip 2026.12.28"));
+            eq(false, DriverAdvice.tried(of(gpu), java.util.Collections.singletonList("3decker-NX Turnip 2026.12.28")));
+        }
+        eq(true, DriverAdvice.fits(of("Adreno 750"), "Turnip v27.0.0-R2"));
         System.out.println("ok " + n);
     }
 }

@@ -134,6 +134,9 @@ final class Recommend {
         return out;
     }
 
+    // 3DECKER-NX: the project's own test driver (dev.peanuts.ui.OwnDriver, folder "3decker-NX_Turnip_2026.12.28") is only used where the player picked it: no row chooses it
+    private static boolean ownTest(String folder) { return folder.toLowerCase(java.util.Locale.ROOT).startsWith("3decker-nx_turnip"); }
+
     /**
      * The driver choice a driver value asks for, among what this phone has: "system" is the system driver (SYSTEM); a VkDriverId is the system driver when it reports that
      * ID, else an installed driver known to report it (its facts from an earlier readiness check on it), the main screen's pick (prefer) first, then by folder name; null
@@ -144,7 +147,7 @@ final class Recommend {
         if (want.equals("system")) return SYSTEM;
         if (reports(systemFacts, want)) return SYSTEM;
         if (prefer != null && installed.containsKey(prefer) && reports(installed.get(prefer), want)) return prefer;
-        for (Map.Entry<String, Map<String, String>> e : installed.entrySet()) if (reports(e.getValue(), want)) return e.getKey();
+        for (Map.Entry<String, Map<String, String>> e : installed.entrySet()) if (!ownTest(e.getKey()) && reports(e.getValue(), want)) return e.getKey();
         return null;
     }
 

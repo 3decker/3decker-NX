@@ -104,7 +104,7 @@ Not every game shows every row. A row appears only when the game's profile has t
 - **Default:** follows Settings.
 
 ### GPU driver
-- **What it does:** picks the Vulkan driver for this game: **System (the phone's own driver)**, or an installed one such as Turnip. First entry is **Default** (the one from Settings) or **Recommended (…)**. Applies at the next start. See [GPU drivers](faq/gpu-drivers.md).
+- **What it does:** picks the Vulkan driver for this game: **System (the phone's own driver)**, or an installed one such as Turnip. First entry is **Default** (the one from Settings) or **Recommended (…)**. Applies at the next start. On Adreno phones the page's download list starts with our own test driver, **3decker-NX Turnip (test)**; it is never picked by itself. See [GPU drivers](faq/gpu-drivers.md).
 
 ## Advanced (testing and troubleshooting)
 

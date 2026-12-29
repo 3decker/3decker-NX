@@ -41,7 +41,39 @@ class Advice(unittest.TestCase):
             self.assertRegex(r.stdout, r'^ok \d+')
 
 
+@unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
+class Own(unittest.TestCase):
+    """3DECKER-NX: OwnDriver, the project's own test driver among the app's releases, on GitHub's recorded answer"""
+    def test_jvm(self):
+        with tempfile.TemporaryDirectory(prefix='owndriver_') as t:
+            javarun.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t, str(UI / 'OwnDriver.java'), str(UI / 'DriverAdvice.java'), str(UI.parent / 'ctl/Json.java'),
+                         str(REPO / 'android/app/src/jvmtest/java/dev/peanuts/ui/OwnDriverJvmTest.java')], check=True)
+            r = javarun.run(['java', '-cp', t, 'dev.peanuts.ui.OwnDriverJvmTest', str(REPO / 'android/app/src/jvmtest/github-releases-turnip.json')], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertRegex(r.stdout, r'^ok \d+')
+
+
 class Wiring(unittest.TestCase):
+    def test_own_driver(self):
+        """3DECKER-NX: the own driver is a source of its own, first on Adreno and in no other list; its lookup asks for its tags, not the releases' first page"""
+        fetch = MAIN.with_name('DriverFetch.java').read_text(encoding='utf-8')
+        page = (UI / 'DriverActivity.java').read_text(encoding='utf-8')
+        own = (UI / 'OwnDriver.java').read_text(encoding='utf-8')
+        self.assertIn('if (!dev.peanuts.ui.OwnDriver.offered(gpu)) return REPOS;', fetch)
+        self.assertNotIn('"3decker/3decker-NX"', fetch)
+        self.assertIn('return DriverFetch.sources(gpu());', (UI / 'DriverPort.java').read_text(encoding='utf-8'))
+        self.assertIn('/git/matching-refs/tags/turnip-', own)
+        self.assertIn('repo.equals(OwnDriver.REPO) ? ownReleases() : releases(repo)', page)
+        self.assertIn('a.sha256 = f.sha256;', page)
+        i18n = REPO / 'android/app/src/main/assets/3decker-nx/i18n'
+        texts = re.findall(r'(?:LABEL|ABOUT|GAMES) = "([^"]+)"|new Advice\(\w+, "([^"]+)"', own)
+        self.assertEqual(len(texts), 8)
+        for f in sorted(i18n.glob('*.tsv')):
+            rows = {l.split('\t')[0] for l in f.read_text(encoding='utf-8').splitlines()}
+            for a, b in texts:
+                self.assertIn(a or b, rows, f.name)
+            self.assertIn('New date available: {}', rows, f.name)
+
     def test_advice_never_picks(self):
         """3DECKER-NX: the advice is only said: nothing but a tap stores a driver, and a driver the player picked (the phone's own too) ends the First steps' driver row"""
         nx = MAIN.parent

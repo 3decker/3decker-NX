@@ -2413,6 +2413,15 @@ Turnip builds for Adreno, including an edition tuned for Snapdragon 8 Gen 2.	Bui
 Turnip builds, and Qualcomm's own drivers taken from other devices.	Build Turnip, dan driver asli Qualcomm yang diambil dari perangkat lain.
 Turnip built from Mesa every two weeks, with builds for some phones' quirks.	Turnip yang dibuat dari Mesa tiap dua minggu, dengan build untuk keanehan beberapa HP.
 Turnip test builds aimed at Adreno 8xx. Its author calls them unstable.	Build uji Turnip untuk Adreno 8xx. Pembuatnya menyebutnya tidak stabil.
+3decker-NX Turnip (test)	3decker-NX Turnip (uji coba)
+Our own Turnip build for Snapdragon phones, for Switch 1 and Switch 2 games. It is a test build, and the app never picks it by itself.	Build Turnip kami sendiri untuk ponsel Snapdragon, untuk game Switch 1 dan Switch 2. Ini build uji, dan aplikasi tidak pernah memilihnya sendiri.
+Your GPU is the only one this driver has been tested on.	GPU-mu adalah satu-satunya yang sudah diuji dengan driver ini.
+For your GPU we recommend staying on Turnip R2.	Untuk GPU-mu, kami sarankan tetap memakai Turnip R2.
+For your GPU we recommend staying on Turnip R4.	Untuk GPU-mu, kami sarankan tetap memakai Turnip R4.
+We do not recommend it for your GPU yet.	Kami belum menyarankannya untuk GPU-mu.
+Not tested on your GPU: it may work, run slower, draw wrongly or close the game.	Belum diuji di GPU-mu: bisa berfungsi, lebih lambat, salah menggambar, atau menutup game.
+For Mario Kart World, stay on Turnip R2: with this driver a large texture shows less detail.	Untuk Mario Kart World, tetap pakai Turnip R2: dengan driver ini satu tekstur besar tampil kurang detail.
+New date available: {}	Tanggal baru tersedia: {}
 Turnip, the open Mesa driver, in one build for Adreno 6xx, 7xx and 8xx.	Turnip, driver Mesa terbuka, dalam satu build untuk Adreno 6xx, 7xx, dan 8xx.
 Turnip tuned for Switch 1 games: one zip for Adreno 6xx and 7xx, one for Adreno 8xx. Keeps the GPU clock floor working without root.	Turnip yang disetel untuk game Switch 1: satu zip untuk Adreno 6xx dan 7xx, satu untuk Adreno 8xx. Menjaga batas bawah clock GPU tetap berfungsi tanpa root.
 Turnip for Adreno 6xx only that keeps images compressed (UBWC): about 10 to 15% faster on those GPUs.	Turnip khusus Adreno 6xx yang menjaga gambar tetap terkompresi (UBWC): sekitar 10 sampai 15% lebih cepat di GPU itu.
