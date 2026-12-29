@@ -838,13 +838,17 @@ def nxLegal = tasks.register('nxLegalAssets', Sync) {
         into 'licenses'
     }
     from(new File(repo, 'android/NOTICE.md')) { rename { 'android-NOTICE.md' }; into 'licenses' }
-    from(new File(repo, 's2/android/NOTICE.md')) { rename { 'switch2-engine-NOTICE.md' }; into 'licenses' }
+    inputs.property('version', nxVersion)
+    from(new File(repo, 's2/android/NOTICE.md')) { rename { 'switch2-engine-NOTICE.md' }; filteringCharset 'UTF-8'; filter { it.replace('@NX_VERSION@', nxVersion) }; into 'licenses' }
+    // the texts the engine's notice points at: its paths start at licenses/third_party/s2/ (dm/tools/tests/test_s2_notice.py checks each one)
+    from(new File(repo, 's2/android/notices')) { into 'licenses/third_party/s2' }
     from(repo) {
         include 'dm/third_party/**/LICENSE*', 'dm/third_party/**/COPYING*', 'dm/third_party/**/OFL.txt'
         include 'dm/peanuts/third_party/**/LICENSE*', 'dm/peanuts/coop/LICENSE'
         include 'dm/gfx/vk_android*/gsr2/LICENSE', 'dm/gfx/vk_android*/lsfg/COPYING', 'dm/gfx/vk_android*/lsfg/LICENSE.md'
         include 'dm/games/*/LICENSE*', 'dm/games/*/*/NOTICE.md'
-        include 's2/LICENSE-MIT', 's2/dm/third_party/**/LICENSE*', 's2/dm/third_party/**/COPYING*', 's2/dm/third_party/**/OFL.txt'
+        include 's2/LICENSE', 's2/LICENSE-MIT', 's2/android/tools/thor-turnip/universal/CREDITS.md', 's2/dm/third_party/**/LICENSE*', 's2/dm/third_party/**/COPYING*', 's2/dm/third_party/**/OFL.txt'
+        include 's2/dm/third_party/dav1d/THANKS.md', 's2/dm/third_party/libvpx/PATENTS', 's2/dm/third_party/libvpx/AUTHORS'
         include 's2/dm/gfx/vk_android/*/LICENSE*', 's2/dm/gfx/vk_android/lsfg/COPYING'
         into 'licenses/third_party'
     }

@@ -1,6 +1,12 @@
-# Asterwake: licence notice for the Android build
+# The Switch 2 engine of 3decker-NX: licence notice
 
-**[Asterwake 2.0.0](https://github.com/Link-248/asterwake/releases/tag/v2.0.0) is GPL-3.0-or-later as a whole.** See the [Android file index](#android-200-file-index) for licence locations and source.
+**3decker-NX @NX_VERSION@ is GPL-3.0-or-later as a whole.** This notice is about the part of the app that runs Switch 2 games. The rest of the app has its own notice
+(`assets/licenses/android-NOTICE.md`).
+
+That part is [Asterwake](https://github.com/Link-248/asterwake) by Link-248 and contributors, version 2.0.1 at commit 930afcfbb, changed by 3decker-NX. The changes are listed in
+`android/s2lib/README.md` of the source. **Source:** [github.com/3decker/3decker-NX](https://github.com/3decker/3decker-NX), at the commit this APK was built from (the build tag names it); the engine
+is the folder `s2/`. The [file index](#file-index) says which parts are in this app, under which licence, and where its text is. Parts of Asterwake's source or release that this app
+does **not** carry are in [a section of their own](#in-the-source-not-in-this-app), with their credits.
 
 Asterwake (the Android launcher in `android/app` and the hosts it builds, `libnxhost_*.so`) is a fork of [Banana Native](https://git.eden-emu.dev/moceure/BananaNative), which is based on [nxnative](https://github.com/seedds/nxnative) by seedds,
 which is MIT-licensed ([LICENSE-MIT](../LICENSE-MIT)).
@@ -12,7 +18,7 @@ whole under the GNU General Public License, version 3 or later ([COPYING](../dm/
 complete corresponding source, including the matching external components and build scripts. The MIT files keep their MIT license on their own; the rest of nxnative (the Mac and iPhone
 builds) stays MIT. `./gradlew apk -PnxLsfg=false` builds an APK without LSFG; it is still GPL-3.0-or-later as a whole when it carries the on-device packer, whose translator is GPL too (below).
 
-**Android accelerator experiments.** The FSR 4.1 Lite renderer in [fsr4npu](../dm/gfx/vk_android/fsr4npu) and its integration adapt the [Winlator-NeuralScale](https://github.com/michaelisomer-cyber/Winlator-NeuralScale/tree/fbd2a01a044bbab3d866f79d72311931bd11d2fd) work by michaelisomer-cyber (omer), GameNative and the earlier BananaNative runtime ported by [pellaaa93](https://github.com/pellaaa93/asterwake) in [bfffb99f](https://github.com/pellaaa93/asterwake/commit/bfffb99f8e4a420d97f42255eb972bdf236eb0ed), [88b883b5](https://github.com/pellaaa93/asterwake/commit/88b883b51a4b2f328501ea71ad5d5ae08e2e5f37) and [8b78eb9b](https://github.com/pellaaa93/asterwake/commit/8b78eb9b310182d02f14472dc9854eea38e14840). The C99 command recording code is based on Vela’s Adreno LiteContext recorder. See the [GPL licence](../dm/gfx/vk_android/fsr4npu/LICENSE.GPL-3.0). The optional [lsfg-hexagon v0.2.1](https://github.com/daniel-h-0/lsfg-hexagon/tree/87bfb7da742de4127ed155d93f0cc393045028a5) host and DSP are GPL-3.0-or-later. Their notices are packaged in `assets/notices/lsfg-hexagon`.
+**Android accelerator experiments.** The FSR 4.1 Lite renderer in [fsr4npu](../dm/gfx/vk_android/fsr4npu) and its integration adapt the [Winlator-NeuralScale](https://github.com/michaelisomer-cyber/Winlator-NeuralScale/tree/fbd2a01a044bbab3d866f79d72311931bd11d2fd) work by michaelisomer-cyber (omer), GameNative and the earlier BananaNative runtime ported by [pellaaa93](https://github.com/pellaaa93/asterwake) in [bfffb99f](https://github.com/pellaaa93/asterwake/commit/bfffb99f8e4a420d97f42255eb972bdf236eb0ed), [88b883b5](https://github.com/pellaaa93/asterwake/commit/88b883b51a4b2f328501ea71ad5d5ae08e2e5f37) and [8b78eb9b](https://github.com/pellaaa93/asterwake/commit/8b78eb9b310182d02f14472dc9854eea38e14840). The C99 command recording code is based on Vela’s Adreno LiteContext recorder. See the [GPL licence](../dm/gfx/vk_android/fsr4npu/LICENSE.GPL-3.0). The optional [lsfg-hexagon v0.2.1](https://github.com/daniel-h-0/lsfg-hexagon/tree/87bfb7da742de4127ed155d93f0cc393045028a5) host and DSP are GPL-3.0-or-later. Neither is in this app.
 
 **Known pipeline lists.** `vk_known.tsv` of Ocarina of Time, Donkey Kong Bananza, Mario Kart World and Star Fox, and the list format in [vk_prewarm.py](../dm/tools/vk_prewarm.py), come from [Alpine](https://github.com/AlpineBuilds/alpine-releases) 2.0.744 (GPL-3.0-or-later). The Ocarina of Time list reached it through Banana Native from an Asterwake capture by Link-248 and the Asterwake contributors. They hold shader library keys and Vulkan state, no shader code.
 
@@ -30,13 +36,8 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-[Builds with NPU support](NPU.md) can take external FSR model and shader data and the separately licensed [Qualcomm QNN runtime 2.52.0](https://central.sonatype.com/artifact/com.qualcomm.qti/qnn-runtime/2.52.0). The staging tool copies the runtime licence and notices to `assets/notices/qnn`. An ML frame generation build with [Vela’s six graphs](https://github.com/zrprod9-cmyk/vela/blob/v0.16.4/THIRD_PARTY_NOTICES.md) also includes the graph provenance, package notice and FidelityFX SDK licence in `assets/notices/mlfg`. The repository does not supply the model archives, Qualcomm binaries or Lossless.dll. Check the terms of all external inputs and the complete source obligations before sharing a build.
-
-**What ships in 2.0.0.** The launcher includes the Lite GPU passes, 720p variants and weights, the Hexagon host and DSP, and the Kit installer.
-[Asterwake NPU 3](https://github.com/Link-248/asterwake/releases/tag/npu-3) is a separate download. Its QNN 2.52.0 runtime, graph packs and ML graphs have their own notices in that APK.
-GPU play does not require this download.
-
-**Optional activation helper.** This release and builds with `nxNpuKit` include the unmodified [Thor NPU Kit 0.10.0](https://github.com/daniel-h-0/thor-npu-kit/releases/tag/v0.10.0) by [daniel-h-0](https://github.com/daniel-h-0) as a separate APK (`assets/npu/helper.apk`) for user-approved installation. See its [source and license inventory](https://github.com/daniel-h-0/thor-npu-kit/tree/d79052e3d63c1874548b0ae1fd4367a62984eb78) and the bundled app’s Settings → Licences for component notices including QAIRT. Review the respective terms before distribution.
+**What this app carries of the accelerator work.** Only its source: this app is built without the Lite renderer, its shaders and weights, the ML frame generation, the Hexagon host and DSP, the
+Qualcomm runtime and the activation helper. See [In the source, not in this app](#in-the-source-not-in-this-app).
 
 **The shader translator is GPL-3.0-or-later as a whole.** It translates Switch 2 task and mesh programs with
 [`InstEmitAmpereMesh.cs`](../dm/third_party/ryujinx/src/Ryujinx.Graphics.Shader/Instructions/InstEmitAmpereMesh.cs), ported from
@@ -202,19 +203,17 @@ MacNativeGames' Super Mario Bros. Wonder frame clock (MIT, `dm/third_party/macna
 [SPIRV-Tools](https://github.com/KhronosGroup/SPIRV-Tools) by The Khronos Group (Apache-2.0: `libSPIRV-Tools-shared.so`, the on-device packer's validator) and the .NET runtime (MIT) in `libdmsh_xlate.so`.
 Thanks to them.
 
-## Android 2.0.0 file index
+## File index
 
-This file is `assets/notices/NOTICE.md`. In the tables below, paths start at `assets/notices/` unless they start with `assets/`. **Here** means a text printed in this file.
-An upstream version marked “snapshot” is the copy in the
-[2.0.0 source](https://github.com/Link-248/asterwake/tree/v2.0.0), with no more precise upstream release recorded.
-The [2.0.0 release page](https://github.com/Link-248/asterwake/releases/tag/v2.0.0) is the place to obtain matching source, including the MPL-covered files in
-[`dm/third_party/bc_decoder`](https://github.com/Link-248/asterwake/tree/v2.0.0/dm/third_party/bc_decoder). Those files remain available under MPL-2.0.
+This file is `assets/licenses/switch2-engine-NOTICE.md`. In the tables below, paths start at `assets/licenses/third_party/s2/` unless they start with `assets/`. **Here** means a text printed in this file.
+In the app: Settings, About, Licenses. An upstream version marked “snapshot” is the copy in this app's source, with no more precise upstream release recorded.
+The MPL-covered files in `s2/dm/third_party/bc_decoder` of the source remain available under MPL-2.0.
 
 ### Launcher, host and game preparation
 
 | Part and source | Version or revision | Terms | Text |
 |---|---|---|---|
-| [Asterwake](https://github.com/Link-248/asterwake/tree/v2.0.0), launcher, `libnxlaunch_*.so`, `libnxhost_*.so`, `librewrite_scan.so`, `libnxpack.so` and game changes | 2.0.0 | GPL-3.0-or-later as a whole | `LICENSE` |
+| [Asterwake](https://github.com/Link-248/asterwake/tree/v2.0.1) with 3decker-NX's changes, launcher, `libnxlaunch_*.so`, `libnxhost_*.so`, `librewrite_scan.so`, `libnxpack_s2.so` and game changes | 2.0.1 (930afcfbb) | GPL-3.0-or-later as a whole | `LICENSE` |
 | [Banana Native](https://git.eden-emu.dev/moceure/BananaNative) and [nxnative](https://github.com/seedds/nxnative) base, including file, input, JIT and CRA reader code (`cra.py` with `libcra.so`), acceleration layouts and ZBIC reader | v0.3.51 base, later ports include b6dbb851 and 319ec4b | MIT portions | `LICENSE-MIT` |
 | [d2r-mobile](https://github.com/jhaizhou-ops/d2r-mobile) generic rewriter and host via nxnative | snapshot | MIT | `base/d2r-mobile.txt` |
 | [ARM32 to AArch64 translator](https://github.com/seedds/nxnative/tree/46ca2c91d8), `libnxarm32.so`, loader, host bridges, runner and service calls | 46ca2c91d8 with local integration | MIT | `dm/third_party/nxnative/LICENSE` |
@@ -234,7 +233,7 @@ The [2.0.0 release page](https://github.com/Link-248/asterwake/releases/tag/v2.0
 | [dav1d](https://code.videolan.org/videolan/dav1d/-/tree/1.5.4) AV1 | 1.5.4 (54706fc) | BSD-2-Clause | `dm/third_party/dav1d/COPYING`, `dm/third_party/dav1d/THANKS.md` |
 | [stb_vorbis](https://github.com/nothings/stb/blob/1ee679c/stb_vorbis.c) with a multichannel residue fix | 1.22 (1ee679c) | MIT option | `dm/third_party/stb_vorbis/LICENSE` |
 | [Zstandard](https://github.com/facebook/zstd/tree/v1.5.6) in the renderer, reader and NCZ importer (`libnximport_zstd.so`), [Zstandard](https://github.com/facebook/zstd/tree/v1.5.7) in ZBIC (`libzbicdec.so`) and Rust, including their xxHash code | 1.5.6 / 1.5.7 | BSD-3-Clause option | `dm/third_party/zstd/LICENSE` |
-| [NXFormat](https://github.com/fab918/nxformat/tree/5945353a297884108240dd496ad00462961942a4) reader and Rust converter, `libnxarchive.so`, `libnxformat.so` and `libnxconvert_jni.so`, with [Android changes](host/nxformat-android.patch) and local restore code | 5945353a297884108240dd496ad00462961942a4 | MIT | `assets/licenses/nxformat.txt` and crate notices below |
+| [NXFormat](https://github.com/fab918/nxformat/tree/5945353a297884108240dd496ad00462961942a4) reader and Rust converter, `libnxarchive.so`, `libnxformat.so` and `libnxconvert_jni.so`, with [Android changes](host/nxformat-android.patch) and local restore code | 5945353a297884108240dd496ad00462961942a4 | MIT | `assets/s2/licenses/nxformat.txt` and crate notices below |
 | [Rust standard library](https://github.com/rust-lang/rust) in the converter | compiler revision unrecorded | MIT option, dependencies retain their terms | `rust/LICENSE-MIT`, `rust/COPYRIGHT` |
 | [Android NDK](https://developer.android.com/ndk/downloads/older_releases) C++ and compiler runtime code | r28c (28.2.13676358) app, external builds to confirm | LLVM exceptions and component terms to confirm | `ndk/NOTICE` |
 
@@ -248,14 +247,14 @@ The [2.0.0 release page](https://github.com/Link-248/asterwake/releases/tag/v2.0
 | [Shader, Common and Audio](https://github.com/Ryubing) translation code and effect and pitch tables | 1.3.2 subset, audio tables as vendored | MIT except as identified separately | `dm/third_party/ryujinx/LICENSE.txt` |
 | [Spv.Generator](../dm/third_party/ryujinx/src/Spv.Generator) and [Khronos](https://www.khronos.org/registry/) core, GLSL and OpenCL grammars | 1.3.2 subset, grammars generated 2021-01-06 | MIT and Khronos permission with standards warning | `dm/third_party/ryujinx/src/Spv.Generator/LICENSE` and Here, grammar notices |
 | [Runtime shader search and mesh changes](https://github.com/azmasm/switch2mac), including the port of `tools/find_runtime_shaders.py` | snapshot | MIT portions, Copyright (c) 2026 azmasm | That copyright with the MIT permission and disclaimer in `LICENSE-MIT` |
-| [Task and mesh lowering](../dm/third_party/ryujinx/src/Ryujinx.Graphics.Shader/Instructions/InstEmitAmpereMesh.cs) and [NativeAOT translator](../dm/gfx/tools/dmsh_xlate_android) | 2.0.0 snapshot | GPL-3.0-or-later | `LICENSE` |
+| [Task and mesh lowering](../dm/third_party/ryujinx/src/Ryujinx.Graphics.Shader/Instructions/InstEmitAmpereMesh.cs) and [NativeAOT translator](../dm/gfx/tools/dmsh_xlate_android) | snapshot of 2.0.1 | GPL-3.0-or-later | `LICENSE` |
 | Modified [HexTable](https://www.codeproject.com/Articles/36747/Quick-and-Dirty-HexDump-of-a-Byte-Array) in Common source | article 36747, 1.3.2 subset | CPOL as marked, version unconfirmed | Named in the source file |
 | [Bit packing and unpacking](https://gist.github.com/Alan-FGR/04938e93e2bffdf5802ceb218a37c195) in Common source | 1.3.2 subset | original grant unconfirmed | Named in the source file |
 | [.NET runtime](https://github.com/dotnet/runtime/tree/release/10.0) in `libdmsh_xlate.so` | 10.0 linux-bionic-arm64, patch unrecorded | MIT and third-party terms | `dotnet/LICENSE.TXT`, `dotnet/THIRD-PARTY-NOTICES.TXT` |
 | [SPIRV-Tools](https://github.com/KhronosGroup/SPIRV-Tools/tree/vulkan-sdk-1.4.363.0) validator | vulkan-sdk-1.4.363.0 (v2026.4) | Apache-2.0 | `dm/third_party/nlohmann/LICENSE.Apache-2.0` |
 | [SPIRV-Headers](https://github.com/KhronosGroup/SPIRV-Headers/tree/vulkan-sdk-1.4.363.0) for the validator | vulkan-sdk-1.4.363.0 | Khronos terms, per-file grants unconfirmed | `spirv-headers/LICENSE` |
 
-Asterwake embeds the Android Python distribution without its test suite, IDLE, Tkinter, turtle demos, ensurepip, lib2to3 and test extensions.
+The app embeds the Android Python distribution without its test suite, IDLE, Tkinter, turtle demos, ensurepip, lib2to3 and test extensions.
 It adds the libraries above, a native launcher and a separate archive of preparation tools. The validator changes number the blocks for dominance queries,
 read the module once and avoid repeated validation work for types and built-ins. See the [dominance](../dm/gfx/tools/dmsh_xlate_android/spirv-tools-dominance.patch)
 and [instruction reading](../dm/gfx/tools/dmsh_xlate_android/spirv-tools-one-reading.patch) patches.
@@ -270,22 +269,18 @@ and [instruction reading](../dm/gfx/tools/dmsh_xlate_android/spirv-tools-one-rea
 | [libadrenotools](https://github.com/bylaws/libadrenotools) loader and hooks (`libnxadreno.so`, `libhook_impl.so`, `libmain_hook.so`), with Binder compatibility stub, and [liblinkernsbypass](https://github.com/bylaws/liblinkernsbypass) | 8ba23b42d7 / aa3975893d | BSD-2-Clause | `dm/third_party/libadrenotools/LICENSE` for both |
 | [KGSL userspace interface](../dm/third_party/libadrenotools/src/hook/kgsl.h) | loader 8ba23b42d7 | GPL-2.0 WITH Linux-syscall-note | `dm/third_party/astc/COPYING.GPL-2.0`, `kgsl/Linux-syscall-note` |
 | [Turnip Universal](tools/thor-turnip/universal) with the A8xx and v40 patch selection, [OQ](tools/thor-turnip/build.sh) and [R3](https://github.com/The412Banner/Banners-Turnip/releases/tag/v27.0.0-20261117-r3) | c5ef4bd / 944ddb8 / 01638af | Mesa MIT baseline, Universal GPL-3.0 changes and MIT portions | `LICENSE`, `android/tools/thor-turnip/universal/CREDITS.md`, Mesa terms below and `mesa/license.rst` and the texts beside it |
-| [Mesa EGL and Zink](tools/mesa-gl/build.sh) and [libdrm](https://gitlab.freedesktop.org/mesa/libdrm) | 01638af585b5 / 2.4.133 | MIT, SGI-B-2.0, BSL-1.0, Apache-2.0 as applicable | `LICENSE.txt` inside `assets/gl/mesa-gl.zip`, `mesa/license.rst` and the texts beside it |
 | [LSFG](../dm/gfx/vk_android/lsfg) and [compute mesh](https://github.com/pavelgajdo/Hokkaido) | C port snapshot and changes #569 and #642 | GPL-3.0-or-later | `LICENSE` |
 | [Snapdragon SGSR 1 and GSR2](https://github.com/SnapdragonStudios/snapdragon-gsr/tree/d926f074) | d926f074 | BSD-3-Clause | Here for SGSR 1, `dm/gfx/vk_android/gsr2/LICENSE` for GSR2 |
 | [FidelityFX FSR 1](https://github.com/GPUOpen-Effects/FidelityFX-FSR/tree/v1.0.2) and [FSR 3.1.4](https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/tree/v1.1.4) | 1.0.2 / SDK 1.1.4 | MIT | `dm/third_party/fidelityfx-fsr1/LICENSE.txt`, `dm/third_party/fidelityfx-fsr3/LICENSE.txt` |
-| [Lite renderer](../dm/gfx/vk_android/fsr4npu), shaders and weights | FSR 4.1.2 Lite, SDK 2.4.0 | GPL-3.0-or-later renderer, MIT for AMD material | `fsr4/LICENSE.GPL-3.0`, Here for AMD |
-| [Accelerator probe](app/src/main/cpp/npu_device.c) in `libnxaccelerator.so` and [NPU service client](npu/client.c) | 2.0.0 | GPL-3.0-or-later, MIT architecture helper | `LICENSE`, `LICENSE-MIT` |
-| [ML frame generation passes](../dm/gfx/vk_android/vka_fsr4_fg.c) | FSR 4.0.2, contribution 932 | MIT where marked | `LICENSE-MIT` |
-| [Barlow Condensed](https://github.com/jpt/barlow) Bold, SemiBold and Black Italic | 2.0.0 resources | SIL OFL 1.1 | `assets/licenses/barlow-condensed.txt` |
-| [Bitcount Prop Single](https://github.com/petrvanblokland/TYPETR-Bitcount) | 2.0.0 wordmark resource | SIL OFL 1.1 | `dm/third_party/bitcount/OFL.txt` |
-| [Noto Sans](https://github.com/notofonts/latin-greek-cyrillic/releases/tag/NotoSans-v2.015), [Sans Math](https://github.com/notofonts/math/releases/tag/NotoSansMath-v3.000) and [Sans Symbols 2](https://github.com/notofonts/symbols/releases/tag/NotoSansSymbols2-v2.008) | 2.015 / 3.000 / 2.008 | SIL OFL 1.1 | `assets/fonts/OFL.txt` |
-| [Material Icons](https://github.com/google/material-design-icons) | 2.0.0 drawable set | Apache-2.0 | `dm/third_party/nlohmann/LICENSE.Apache-2.0` |
+| [Accelerator probe](app/src/main/cpp/npu_device.c) in `libnxaccelerator.so` | snapshot | GPL-3.0-or-later, MIT architecture helper | `LICENSE`, `LICENSE-MIT` |
+| [Bitcount Prop Single](https://github.com/petrvanblokland/TYPETR-Bitcount) | snapshot | SIL OFL 1.1 | `dm/third_party/bitcount/OFL.txt` |
+| [Noto Sans](https://github.com/notofonts/latin-greek-cyrillic/releases/tag/NotoSans-v2.015), [Sans Math](https://github.com/notofonts/math/releases/tag/NotoSansMath-v3.000) and [Sans Symbols 2](https://github.com/notofonts/symbols/releases/tag/NotoSansSymbols2-v2.008) | 2.015 / 3.000 / 2.008 | SIL OFL 1.1 | `assets/s2/fonts/OFL.txt` |
+| [Material Icons](https://github.com/google/material-design-icons) | snapshot | Apache-2.0 | `dm/third_party/nlohmann/LICENSE.Apache-2.0` |
 
 The shared font combines subsets of the three Noto faces. Its letters also supply the generated controller symbols.
 The launcher uses Android vector versions of the add, back, build, chevron, display, edit, exit, gamepad, more, pause, play, settings, speed, tune and wiki icons and applies its own colours.
 
-### Companion runtime and packages
+### Companion runtime
 
 | Part and source | Version or revision | Terms | Text |
 |---|---|---|---|
@@ -302,8 +297,48 @@ The 1.16 writer draws on the [public-domain JPEG writer](http://www.jonolick.com
 The ASTC snapshot uses the [byte reversal expression](https://graphics.stanford.edu/~seander/bithacks.html#ReverseByteWith64Bits).
 The table gives the terms of the containing files.
 
-The [28 companion packages](../dm/third_party/eden-duo-mods/packages.tsv) in `assets/companions/` include their native modules.
-The table links each pinned release. The recorded licence for each package and module is GPL-3.0, text in `assets/notices/LICENSE`.
+### NXFormat converter packages
+
+These are the packages recorded for the converter, including build dependencies. A package listing does not establish that all its code is linked.
+For dual grants we use MIT. The texts are in [Converter licence texts](#converter-licence-texts) in this file . Identical notices are printed once.
+
+| Package and address | Version | Offered terms | Selected text |
+|---|---|---|---|
+| [block-buffer](https://crates.io/crates/block-buffer/0.10.4) | 0.10.4 | MIT OR Apache-2.0 | MIT (block-buffer) |
+| [cc](https://crates.io/crates/cc/1.11.0) | 1.11.0 | MIT OR Apache-2.0 | MIT (cc) |
+| [cfg-if](https://crates.io/crates/cfg-if/1.0.5) | 1.0.5 | MIT OR Apache-2.0 | MIT (cc) |
+| [cpufeatures](https://crates.io/crates/cpufeatures/0.2.17) | 0.2.17 | MIT OR Apache-2.0 | MIT (cpufeatures) |
+| [crypto-common](https://crates.io/crates/crypto-common/0.1.7) | 0.1.7 | MIT OR Apache-2.0 | MIT (crypto-common) |
+| [digest](https://crates.io/crates/digest/0.10.7) | 0.10.7 | MIT OR Apache-2.0 | MIT (digest) |
+| [find-msvc-tools](https://crates.io/crates/find-msvc-tools/0.1.15) | 0.1.15 | MIT OR Apache-2.0 | MIT (cc) |
+| [generic-array](https://crates.io/crates/generic-array/0.14.7) | 0.14.7 | MIT | MIT (generic-array) |
+| [jobserver](https://crates.io/crates/jobserver/0.1.32) | 0.1.32 | MIT OR Apache-2.0 | MIT (cc) |
+| [libc](https://crates.io/crates/libc/0.2.191) | 0.2.191 | MIT OR Apache-2.0 | MIT (libc) |
+| [pkg-config](https://crates.io/crates/pkg-config/0.3.34) | 0.3.34 | MIT OR Apache-2.0 | MIT (cc) |
+| [same-file](https://crates.io/crates/same-file/1.0.6) | 1.0.6 | Unlicense/MIT | MIT (same-file) |
+| [sha2](https://crates.io/crates/sha2/0.10.9) | 0.10.9 | MIT OR Apache-2.0 | MIT (sha2) |
+| [shlex](https://crates.io/crates/shlex/2.0.1) | 2.0.1 | MIT OR Apache-2.0 | MIT (shlex) |
+| [typenum](https://crates.io/crates/typenum/1.20.1) | 1.20.1 | MIT OR Apache-2.0 | MIT (typenum) |
+| [version_check](https://crates.io/crates/version_check/0.9.5) | 0.9.5 | MIT/Apache-2.0 | MIT (version_check) |
+| [zstd](https://crates.io/crates/zstd/0.14.3) | 0.14.3 | BSD-3-Clause | BSD-3-Clause (zstd) |
+| [zstd-safe](https://crates.io/crates/zstd-safe/8.2.0) | 8.2.0 | BSD-3-Clause | BSD-3-Clause (zstd) |
+| [zstd-sys](https://crates.io/crates/zstd-sys/2.1.2+zstd.1.5.7) | 2.1.2+zstd.1.5.7 | BSD-3-Clause | BSD-3-Clause (zstd), BSD-3-Clause (zstd-sys bindings) |
+
+### In the source, not in this app
+
+These parts belong to Asterwake's source or to its own releases. This app does not carry them, so there is no text of theirs in it. The credits stay.
+
+| Part and source | Version or revision | Terms |
+|---|---|---|
+| [Mesa EGL and Zink](tools/mesa-gl/build.sh) and [libdrm](https://gitlab.freedesktop.org/mesa/libdrm) | 01638af585b5 / 2.4.133 | MIT, SGI-B-2.0, BSL-1.0, Apache-2.0 as applicable |
+| [Lite renderer](../dm/gfx/vk_android/fsr4npu), shaders and weights | FSR 4.1.2 Lite, SDK 2.4.0 | GPL-3.0-or-later renderer, MIT for AMD material |
+| [ML frame generation passes](../dm/gfx/vk_android/vka_fsr4_fg.c) | FSR 4.0.2, contribution 932 | MIT where marked |
+| [Barlow Condensed](https://github.com/jpt/barlow) Bold, SemiBold and Black Italic | 2.0.0 resources | SIL OFL 1.1 |
+| NPU service client (`s2/android/npu/client.c`) and the [NPU downloads](https://github.com/Link-248/asterwake/releases/tag/npu-3) with Qualcomm's [QNN runtime](https://central.sonatype.com/artifact/com.qualcomm.qti/qnn-runtime/2.52.0) and [Vela’s graphs](https://github.com/zrprod9-cmyk/vela/blob/v0.16.4/THIRD_PARTY_NOTICES.md) | npu-3 / 2.52.0 / 0.16.4 | GPL-3.0-or-later client, Qualcomm's terms for its runtime |
+| [Thor NPU Kit](https://github.com/daniel-h-0/thor-npu-kit/releases/tag/v0.10.0) by [daniel-h-0](https://github.com/daniel-h-0), with its [source and license inventory](https://github.com/daniel-h-0/thor-npu-kit/tree/d79052e3d63c1874548b0ae1fd4367a62984eb78) | 0.10.0 | its own |
+
+Asterwake's releases carry [28 companion packages](../dm/third_party/eden-duo-mods/packages.tsv) with their native modules. This app carries none of them.
+The table links each pinned release. The recorded licence for each package and module is GPL-3.0.
 
 | Title ID | Package and version |
 |---|---|
@@ -336,49 +371,21 @@ The table links each pinned release. The recorded licence for each package and m
 | `0100F43008C44000` | [pokemon-legends-z-a-1.0.0](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-legends-z-a-1.0.0) |
 | `0100F9F00C696000` | [crash-team-racing-nitro-fueled-1.0.0](https://github.com/igawa6/eden-duo-companions/releases/tag/crash-team-racing-nitro-fueled-1.0.0) |
 
-### Hexagon host and DSP
+#### Hexagon host and DSP
 
 [lsfg-hexagon v0.2.1](https://github.com/daniel-h-0/lsfg-hexagon/tree/87bfb7da742de4127ed155d93f0cc393045028a5) is distributed under GPL-3.0-or-later.
-See `assets/notices/lsfg-hexagon/LICENSE` and `assets/notices/lsfg-hexagon/THIRD_PARTY_NOTICES.md`.
 The following links identify the dependency notices for that host and DSP revision.
 
-| Component in v0.2.1 | Licence | File in the APK |
-|---|---|---|
-| [BacterIA](https://github.com/daniel-h-0/lsfg-hexagon/blob/87bfb7da742de4127ed155d93f0cc393045028a5/LICENSES/BacterIA-MIT.txt) | MIT | `assets/notices/lsfg-hexagon/LICENSES/BacterIA-MIT.txt` |
-| [Halide](https://github.com/daniel-h-0/lsfg-hexagon/blob/87bfb7da742de4127ed155d93f0cc393045028a5/LICENSES/Halide-MIT.txt) | MIT | `assets/notices/lsfg-hexagon/LICENSES/Halide-MIT.txt` |
-| [QHLHub](https://github.com/daniel-h-0/lsfg-hexagon/blob/87bfb7da742de4127ed155d93f0cc393045028a5/LICENSES/QHLHub-BSD-3-Clause-Clear.txt) | BSD-3-Clause-Clear | `assets/notices/lsfg-hexagon/LICENSES/QHLHub-BSD-3-Clause-Clear.txt` |
-| [QcNode](https://github.com/daniel-h-0/lsfg-hexagon/blob/87bfb7da742de4127ed155d93f0cc393045028a5/LICENSES/QcNode-BSD-3-Clause-Clear.txt) | BSD-3-Clause-Clear | `assets/notices/lsfg-hexagon/LICENSES/QcNode-BSD-3-Clause-Clear.txt` |
-| [fastrpc](https://github.com/daniel-h-0/lsfg-hexagon/blob/87bfb7da742de4127ed155d93f0cc393045028a5/LICENSES/fastrpc-BSD-3-Clause.txt) | BSD-3-Clause | `assets/notices/lsfg-hexagon/LICENSES/fastrpc-BSD-3-Clause.txt` |
-| [hexagon-hypervisor](https://github.com/daniel-h-0/lsfg-hexagon/blob/87bfb7da742de4127ed155d93f0cc393045028a5/LICENSES/hexagon-hypervisor-BSD-3-Clause-Clear.txt) | BSD-3-Clause-Clear | `assets/notices/lsfg-hexagon/LICENSES/hexagon-hypervisor-BSD-3-Clause-Clear.txt` |
-| [lightforge-hvx](https://github.com/daniel-h-0/lsfg-hexagon/blob/87bfb7da742de4127ed155d93f0cc393045028a5/LICENSES/lightforge-hvx-MIT.txt) | MIT | `assets/notices/lsfg-hexagon/LICENSES/lightforge-hvx-MIT.txt` |
-| [tinygrad](https://github.com/daniel-h-0/lsfg-hexagon/blob/87bfb7da742de4127ed155d93f0cc393045028a5/LICENSES/tinygrad-MIT.txt) | MIT | `assets/notices/lsfg-hexagon/LICENSES/tinygrad-MIT.txt` |
-
-### NXFormat converter packages
-
-These are the packages recorded for the converter, including build dependencies. A package listing does not establish that all its code is linked.
-For dual grants we use MIT. The texts are in [Converter licence texts](#converter-licence-texts) in this file (`assets/notices/NOTICE.md`). Identical notices are printed once.
-
-| Package and address | Version | Offered terms | Selected text |
-|---|---|---|---|
-| [block-buffer](https://crates.io/crates/block-buffer/0.10.4) | 0.10.4 | MIT OR Apache-2.0 | MIT (block-buffer) |
-| [cc](https://crates.io/crates/cc/1.11.0) | 1.11.0 | MIT OR Apache-2.0 | MIT (cc) |
-| [cfg-if](https://crates.io/crates/cfg-if/1.0.5) | 1.0.5 | MIT OR Apache-2.0 | MIT (cc) |
-| [cpufeatures](https://crates.io/crates/cpufeatures/0.2.17) | 0.2.17 | MIT OR Apache-2.0 | MIT (cpufeatures) |
-| [crypto-common](https://crates.io/crates/crypto-common/0.1.7) | 0.1.7 | MIT OR Apache-2.0 | MIT (crypto-common) |
-| [digest](https://crates.io/crates/digest/0.10.7) | 0.10.7 | MIT OR Apache-2.0 | MIT (digest) |
-| [find-msvc-tools](https://crates.io/crates/find-msvc-tools/0.1.15) | 0.1.15 | MIT OR Apache-2.0 | MIT (cc) |
-| [generic-array](https://crates.io/crates/generic-array/0.14.7) | 0.14.7 | MIT | MIT (generic-array) |
-| [jobserver](https://crates.io/crates/jobserver/0.1.32) | 0.1.32 | MIT OR Apache-2.0 | MIT (cc) |
-| [libc](https://crates.io/crates/libc/0.2.191) | 0.2.191 | MIT OR Apache-2.0 | MIT (libc) |
-| [pkg-config](https://crates.io/crates/pkg-config/0.3.34) | 0.3.34 | MIT OR Apache-2.0 | MIT (cc) |
-| [same-file](https://crates.io/crates/same-file/1.0.6) | 1.0.6 | Unlicense/MIT | MIT (same-file) |
-| [sha2](https://crates.io/crates/sha2/0.10.9) | 0.10.9 | MIT OR Apache-2.0 | MIT (sha2) |
-| [shlex](https://crates.io/crates/shlex/2.0.1) | 2.0.1 | MIT OR Apache-2.0 | MIT (shlex) |
-| [typenum](https://crates.io/crates/typenum/1.20.1) | 1.20.1 | MIT OR Apache-2.0 | MIT (typenum) |
-| [version_check](https://crates.io/crates/version_check/0.9.5) | 0.9.5 | MIT/Apache-2.0 | MIT (version_check) |
-| [zstd](https://crates.io/crates/zstd/0.14.3) | 0.14.3 | BSD-3-Clause | BSD-3-Clause (zstd) |
-| [zstd-safe](https://crates.io/crates/zstd-safe/8.2.0) | 8.2.0 | BSD-3-Clause | BSD-3-Clause (zstd) |
-| [zstd-sys](https://crates.io/crates/zstd-sys/2.1.2+zstd.1.5.7) | 2.1.2+zstd.1.5.7 | BSD-3-Clause | BSD-3-Clause (zstd), BSD-3-Clause (zstd-sys bindings) |
+| Component in v0.2.1 | Licence |
+|---|---|
+| [BacterIA](https://github.com/daniel-h-0/lsfg-hexagon/blob/87bfb7da742de4127ed155d93f0cc393045028a5/LICENSES/BacterIA-MIT.txt) | MIT |
+| [Halide](https://github.com/daniel-h-0/lsfg-hexagon/blob/87bfb7da742de4127ed155d93f0cc393045028a5/LICENSES/Halide-MIT.txt) | MIT |
+| [QHLHub](https://github.com/daniel-h-0/lsfg-hexagon/blob/87bfb7da742de4127ed155d93f0cc393045028a5/LICENSES/QHLHub-BSD-3-Clause-Clear.txt) | BSD-3-Clause-Clear |
+| [QcNode](https://github.com/daniel-h-0/lsfg-hexagon/blob/87bfb7da742de4127ed155d93f0cc393045028a5/LICENSES/QcNode-BSD-3-Clause-Clear.txt) | BSD-3-Clause-Clear |
+| [fastrpc](https://github.com/daniel-h-0/lsfg-hexagon/blob/87bfb7da742de4127ed155d93f0cc393045028a5/LICENSES/fastrpc-BSD-3-Clause.txt) | BSD-3-Clause |
+| [hexagon-hypervisor](https://github.com/daniel-h-0/lsfg-hexagon/blob/87bfb7da742de4127ed155d93f0cc393045028a5/LICENSES/hexagon-hypervisor-BSD-3-Clause-Clear.txt) | BSD-3-Clause-Clear |
+| [lightforge-hvx](https://github.com/daniel-h-0/lsfg-hexagon/blob/87bfb7da742de4127ed155d93f0cc393045028a5/LICENSES/lightforge-hvx-MIT.txt) | MIT |
+| [tinygrad](https://github.com/daniel-h-0/lsfg-hexagon/blob/87bfb7da742de4127ed155d93f0cc393045028a5/LICENSES/tinygrad-MIT.txt) | MIT |
 
 ### Additional copyright notices
 
