@@ -12,17 +12,23 @@ def function(source, start):
     return source[i:source.index("\n}", i) + 2] + "\n"
 
 
+LATE = "static pthread_mutex_t g_late_mu = PTHREAD_MUTEX_INITIALIZER; static struct { uint64_t a, n; } g_late[64]; static _Atomic int g_nlate;\n"
+
+
 class SparseBuffers(unittest.TestCase):
     def test_virtual_gpu_ranges(self):
-        nvn = (GFX / "nvn/hle_nvn.c").read_text()
-        mem, draw, replay = [(GFX / f"vk_android/vka_{name}.c").read_text() for name in ("mem", "draw", "exec")]
+        nvn = (GFX / "nvn/hle_nvn.c").read_text(encoding="utf-8")
+        mem, draw, replay = [(GFX / f"vk_android/vka_{name}.c").read_text(encoding="utf-8") for name in ("mem", "draw", "exec")]
         code = r"""
 #include <assert.h>
 #include <stdint.h>
 #include <pthread.h>
 #include <stdatomic.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
+#include "nvn_mapring.h"
+#include "vka_vwin.h"
 #define die(...) abort()
 #define VRED(...) (errors++)
 #define VRED_ONCE VRED
@@ -30,7 +36,20 @@ typedef void pool_t;
 typedef uint64_t VkBuffer, VkDeviceSize;
 typedef struct { uint64_t buffer, offset, range; } VkDescriptorBufferInfo;
 typedef struct { uint64_t src, dst, size; } VkBufferCopy;
-static struct { uint64_t sb_range; } V = {65536};
+#define VK_NULL_HANDLE 0
+#define VLOG(...) ((void)0)
+#define VKA_ENV(name, d) (d)
+#define SPLS(x) ((void)0)
+#define SPL_ASKED(x) ((void)(x))
+#define SPL_WALKED(x) ((void)(x))
+#define SPL_CNT(x) ((void)0)
+enum { SPW_RUN, VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO, VK_BUFFER_CREATE_SPARSE_BINDING_BIT = 1, VK_BUFFER_CREATE_SPARSE_RESIDENCY_BIT = 2, VK_BUFFER_USAGE_TRANSFER_SRC_BIT = 0,
+       VK_BUFFER_USAGE_TRANSFER_DST_BIT = 0, VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT = 0, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT = 0, VK_BUFFER_USAGE_INDEX_BUFFER_BIT = 0, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT = 0,
+       VK_BUFFER_USAGE_INDIRECT_BUFFER_BIT = 0, VK_BUFFER_USAGE_UNIFORM_TEXEL_BUFFER_BIT = 0, VK_BUFFER_USAGE_STORAGE_TEXEL_BUFFER_BIT = 0 };
+typedef int VkResult; typedef uint64_t VkDeviceMemory;
+typedef struct { int sType, flags; uint64_t size; int usage; } VkBufferCreateInfo;
+typedef struct { uint64_t size, alignment; uint32_t memoryTypeBits; } VkMemoryRequirements;
+static struct { uint64_t sb_range; int dev, sparse_buf; uint32_t guest_type; } V = {65536, 0, 1, 0};
 static int errors, copies, g_cb = 1;
 static uint64_t need, recorded, copied;
 static void mtl_pool_need(const void *p, uint64_t n, const char *why) {
@@ -39,8 +58,35 @@ static void mtl_pool_need(const void *p, uint64_t n, const char *why) {
     need = (uintptr_t)p;
     recorded += n;
 }
-typedef struct { uintptr_t lo, hi; VkBuffer buf; uint32_t head; } seg_view;
-static seg_view sg[2];
+typedef struct { uintptr_t lo, hi; VkBuffer buf; uint32_t head; VkDeviceMemory mem; uint64_t id; } seg_view;
+typedef seg_view seg_t;
+static seg_view sg[2], *g_sg = sg; static int g_nsg = 2;   // sorted by address, as sg_find needs
+static pthread_rwlock_t g_rw = PTHREAD_RWLOCK_INITIALIZER;
+static _Atomic uint64_t g_sg_gen = 1; static _Atomic uint32_t vka_seg_gen; static _Atomic(void *) g_rlc_tp;
+_Atomic uintptr_t nvn_vp_lo = UINTPTR_MAX, nvn_vp_hi;
+_Atomic int vka_vp_bits = 1;   // DM_VK_VPOOL's default
+int vka_vp_bits_init(void) { return 1; }
+uint64_t vka_mem_gen(void) { return g_sg_gen; }
+int vka_map_ranges(void) { return 1; }
+uint64_t nvn_sparse_gen(void); uint64_t vka_map_gen(void) { return g_sg_gen + nvn_sparse_gen(); }
+void nvn_sparse_late(uint64_t a, uint64_t n);
+uint64_t vka_frame(void) { return 1; }
+static int vka_hung(void) { return 0; }
+static uint64_t vka_rp_fence(void) { return 1; }
+static void vka_after(uint64_t f, void (*fn)(void *), void *arg) { fn(arg); }
+static int vks_timeline(void) { return 1; }
+static void vks_buf_forget(VkBuffer b) {}
+// What the GPU sees through the one window the test makes: a page's memory and offset, 0 where nothing is bound
+enum { WINDOW = 77, WINDOW_PAGES = (128 << 20) >> 12 };
+static struct { uint64_t mem, off; } seen[WINDOW_PAGES];
+static int vks_buf_bind(VkBuffer b, uint64_t at, uint64_t n, VkDeviceMemory mem, uint64_t off) {
+    assert(b == WINDOW && !((at | n | off) & 0xfff) && at + n <= 128 << 20);
+    for (uint64_t i = 0; i < n; i += 0x1000) { seen[(at + i) >> 12].mem = mem; seen[(at + i) >> 12].off = mem ? off + i : 0; }
+    return 1;
+}
+static VkResult create(int d, const VkBufferCreateInfo *i, void *a, VkBuffer *b) { assert(i->size == 128 << 20); *b = WINDOW; return 0; }
+static void destroy(int d, VkBuffer b, void *a) {}
+static void requirements(int d, VkBuffer b, VkMemoryRequirements *r) { *r = (VkMemoryRequirements){128 << 20, 4096, 1}; }
 static const seg_view *lookup(uintptr_t a, seg_view *tmp) {
     for (int i = 0; i < 2; i++) if (sg[i].lo <= a && a < sg[i].hi) return sg + i;
     return NULL;
@@ -56,7 +102,10 @@ static void fill(int cb, VkBuffer b, uint64_t o, uint64_t n, uint32_t v) {
 static struct {
     void (*vkCmdCopyBuffer)(int, VkBuffer, VkBuffer, int, VkBufferCopy *);
     void (*vkCmdFillBuffer)(int, VkBuffer, uint64_t, uint64_t, uint32_t);
-} vk = {copy, fill};
+    VkResult (*vkCreateBuffer)(int, const VkBufferCreateInfo *, void *, VkBuffer *);
+    void (*vkDestroyBuffer)(int, VkBuffer, void *);
+    void (*vkGetBufferMemoryRequirements)(int, VkBuffer, VkMemoryRequirements *);
+} vk = {copy, fill, create, destroy, requirements};
 typedef struct { uint8_t *ptr; uint64_t off, buf; } vka_span;
 static uint8_t scratch[64];
 static int vka_scratch(uint64_t n, int align, vka_span *s) {
@@ -76,8 +125,14 @@ static uint64_t write_dst;
         code += function(nvn, "static void sparse_buffer_place(uint64_t a, uint64_t n, int record) {")
         code += function(nvn, "static void sparse_buffer_need(uint64_t a,")
         code += function(mem, "uint64_t vka_addr_run(")
-        code += function(mem, "uint64_t vka_buffer_run(")
-        code += function((GFX / "vk_android/vka.h").read_text(), "static inline int vka_indirect_range(")
+        code += function(nvn, "void nvn_sparse_late(").replace("void nvn_sparse_late(", LATE + "void nvn_sparse_late(")
+        code += function(nvn, "int nvn_sparse_runs(")
+        code += "uint64_t nvn_sparse_gen(void) { return g_vp_gen; }\n"
+        head = (GFX / "vk_android/vka.h").read_text(encoding="utf-8")
+        code += "\n".join(line for line in head.splitlines() if line.startswith(("enum { VKA_VP_VTX", "static inline int vka_vp_on(", "static inline int vka_vp_maybe("))) + "\n"
+        code += function(mem, "static int sg_find(")
+        code += mem[mem.index("static uint64_t vp_run("):mem.index("// The GPU writes [addr, addr + n) of a virtual pool: the textures")]
+        code += function((GFX / "vk_android/vka.h").read_text(encoding="utf-8"), "static inline int vka_indirect_range(")
         code += function(draw, "static int mdi_ranges(")
         code += function(draw, "static int ssbo_desc(")
         code += function(replay, "static void buf_copy(")
@@ -85,12 +140,14 @@ static uint64_t write_dst;
         code += function(replay, "static void buf_update(")
         code += r"""
 int main(void) {
-    uint8_t phys[0x5000], reservation[0x4000];
-    const uint64_t va = (uintptr_t)reservation, pa = (uintptr_t)phys, src = 0x4000000000ull;
+    static _Alignas(4096) uint8_t phys[0x5000], reservation[0x4000];
+    const uint64_t va = (uintptr_t)reservation, pa = (uintptr_t)phys, src = 0x40000000ull;
     vpte *pt[] = {NULL};
     struct vpool v = {.base=reservation, .len=sizeof reservation, .size=sizeof reservation, .pt=pt};
     struct vpool *pool = &v; g_vp = &pool; g_nvp = 1;
-    sg[0] = (seg_view){src, src + 0x4000, 1, 0}; sg[1] = (seg_view){pa, pa + sizeof phys, 2, 0};
+    // (the copies' source is a made-up address below the program's own memory)
+    sg[0] = (seg_view){src, src + 0x4000, 1, 0, 11, 1}; sg[1] = (seg_view){pa, pa + sizeof phys, 2, 0, 22, 2};
+    nvn_vp_lo = va; nvn_vp_hi = va + sizeof reservation;
     vpt_set(&v, 0, 0x2000, phys + 0x1000);
     vpt_set(&v, 0x2000, 0x1000, phys);
     uint64_t p, b, o, cb, co;
@@ -106,7 +163,7 @@ int main(void) {
     buf_copy(src, va + 0x1ff0, 48);
     assert(copied == 48 && copies == 2 && write_dst == pa);
     VkDescriptorBufferInfo bi;
-    assert(ssbo_desc(va + 0xff0, 48, &bi, &p) && bi.buffer == 2 && bi.offset == 0x1ff0 && bi.range == 48);
+    assert(ssbo_desc(va + 0xff0, 48, 0, &bi, &p) && bi.buffer == 2 && bi.offset == 0x1ff0 && bi.range == 48);
     assert(mdi_ranges(va + 0xff0, va, 3, 20, 20, &b, &o, &cb, &co) && o == 0x1ff0 && co == 0x1000);
     assert(!mdi_ranges(va + 0x1ff0, va, 3, 20, 20, &b, &o, &cb, &co));
     assert(!mdi_ranges(va + 1, va, 1, 16, 16, &b, &o, &cb, &co));
@@ -120,18 +177,18 @@ int main(void) {
     copied = copies = 0;
     buf_update(phys, va + 0x1ff0, 48);
     assert(copied == 48 && copies == 2 && write_dst == pa);
-    assert(!ssbo_desc(va + 0x1ff0, 48, &bi, &p));
+    assert(!ssbo_desc(va + 0x1ff0, 48, 0, &bi, &p));
     assert(errors == 2);
     sparse_buffer_need(va + 0x1ff0, 48);
     assert(recorded == 96 && need == pa);
     vpt_set(&v, 0, 0x1000, phys + 0x4000);
-    assert(ssbo_desc(va, 64, &bi, &p) && bi.offset == 0x4000);
+    assert(ssbo_desc(va, 64, 0, &bi, &p) && bi.offset == 0x4000);
     sg[1].head = 0x100;
-    assert(ssbo_desc(va, 64, &bi, &p) && bi.offset == 0x4100 && p == pa + 0x4000);
+    assert(ssbo_desc(va, 64, 0, &bi, &p) && bi.offset == 0x4100 && p == pa + 0x4000);
     sg[1].head = 0;
     vpt_set(&v, 0, 0x1000, NULL);
-    assert(!ssbo_desc(va, 64, &bi, &p));
-    assert(ssbo_desc(pa, 64, &bi, &p) && bi.offset == 0);
+    assert(!ssbo_desc(va, 64, 0, &bi, &p));
+    assert(ssbo_desc(pa, 64, 0, &bi, &p) && bi.offset == 0);
     assert(p == pa);
     sparse_buffer_need(va + 0x3000, 64);  // recorded before mapping
     assert(recorded == 96);
@@ -150,16 +207,34 @@ int main(void) {
     vpt_set(&v, 0, 0x4000, phys);
     sparse_buffer_place(va, 0x4000, 0);
     assert(need == pa + 0x1000 && recorded == 96 + 0x3000);
-    g_nvp = 0;
+    // Every operand resolved (DM_VK_VPOOL=511, the RE Engine games), with the replay thread's memo: a range over a hole is one buffer, the hole unbound (it reads 0)
+    vka_vp_bits = 511; g_rlc_tp = __builtin_thread_pointer(); errors = 0;
+    vpt_set(&v, 0, 0x4000, NULL); vpt_set(&v, 0, 0x1000, phys + 0x4000); vpt_set(&v, 0x2000, 0x1000, phys + 0x1000);
+    for (int again = 0; again < 2; again++) {
+        assert(ssbo_desc(va, 0x3000, 1, &bi, &p) && bi.buffer == WINDOW && bi.range == 0x3000 && !errors);
+        uint64_t at = bi.offset >> 12;
+        assert(seen[at].mem == 22 && seen[at].off == 0x4000 && !seen[at + 1].mem && seen[at + 2].mem == 22 && seen[at + 2].off == 0x1000);
+    }
+    assert(ssbo_desc(va, 0, 1, &bi, &p) && bi.buffer == WINDOW && bi.range == V.sb_range);   // a list bound with no size
+    vpt_set(&v, 0x2000, 0x1000, NULL); vpt_set(&v, 0x1000, 0x1000, phys);   // the window follows the mappings
+    assert(ssbo_desc(va, 0x3000, 1, &bi, &p) && bi.buffer == WINDOW);
+    assert(seen[(bi.offset >> 12) + 1].mem == 22 && !seen[(bi.offset >> 12) + 1].off && !seen[(bi.offset >> 12) + 2].mem);
+    vpt_set(&v, 0, 0x4000, NULL);
+    assert(!ssbo_desc(va, 0x3000, 1, &bi, &p) && errors == 1);   // nothing mapped: no buffer (a null descriptor)
+    g_nvp = 0; free(v.buffer_pages); v.buffer_pages = NULL;
     assert(!nvn_sparse_buffer_run(va + 0x1000, 4, &p));
-    free(v.buffer_pages);
+    for (int i = 0; i < g_nvw; i++) free(g_vw[i].p);
     free(pt[0]);
 }
 """
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / "sparse.c"
-            source.write_text(code)
+            source.write_text(code, encoding="utf-8")
             exe = source.with_suffix("")
             subprocess.run(["cc", "-std=gnu11", "-Werror", "-fsanitize=address,undefined",
-                            "-pthread", source, "-o", exe], check=True)
+                            "-pthread", "-I", GFX / "nvn", "-I", GFX / "vk_android", source, "-o", exe], check=True)
             subprocess.run([exe], check=True)
+
+
+if __name__ == "__main__":
+    unittest.main()
