@@ -2,7 +2,7 @@
  "versions": [
   {
    "version": "2.0.3",
-   "date": "-"
+   "date": "2026-12-28"
   },
   {
    "version": "2.0.2",
@@ -4359,7 +4359,7 @@
   {
    "id": "2.0.3-world-war-z-servidor-propio",
    "version": "2.0.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010099F013898000"
    ],
@@ -4383,7 +4383,7 @@
   {
    "id": "2.0.3-tethergeist-preparacion",
    "version": "2.0.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100B05026436000"
    ],
@@ -4405,7 +4405,7 @@
   {
    "id": "2.0.3-sparking-zero-mali-tirones",
    "version": "2.0.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010035F022078000"
    ],
@@ -4427,7 +4427,7 @@
   {
    "id": "2.0.3-snowrunner-cierre-al-cargar",
    "version": "2.0.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100FBD013AB6000"
    ],
@@ -4456,7 +4456,7 @@
   {
    "id": "2.0.3-sakuna-sonido-cierre",
    "version": "2.0.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100B1400E8FE000"
    ],
@@ -4478,7 +4478,7 @@
   {
    "id": "2.0.3-odyssey-shader-gigante",
    "version": "2.0.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100000000010000"
    ],
@@ -4496,7 +4496,7 @@
   {
    "id": "2.0.3-minecraft-dungeons-2-parpadeo-mali",
    "version": "2.0.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100A7C01B792000"
    ],
@@ -4519,7 +4519,7 @@
   {
    "id": "2.0.3-luigi2-preparacion-memoria",
    "version": "2.0.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010048701995E000"
    ],
@@ -4543,7 +4543,7 @@
   {
    "id": "2.0.3-luigi2-juego-local",
    "version": "2.0.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "010048701995E000"
    ],
@@ -4565,7 +4565,7 @@
   {
    "id": "2.0.3-fatal-frame-2-memoria",
    "version": "2.0.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "04005550254B8000"
    ],
@@ -4587,7 +4587,7 @@
   {
    "id": "2.0.3-demon-slayer-mali-memoria",
    "version": "2.0.3",
-   "date": "-",
+   "date": "2026-12-28",
    "games": [
     "0100309016E7A000"
    ],

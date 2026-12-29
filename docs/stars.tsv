@@ -1,19 +1,19 @@
 # The opinions players sent from the app up to 2026-12-28, by stars and by "Would you recommend it to a friend?" (tools/release/stars.py)
-5	547
-4	99
-3	27
+5	596
+4	107
+3	31
 2	10
-1	19
-yes	375
-maybe	62
-no	20
-gpu adreno 5	174
+1	22
+yes	412
+maybe	72
+no	22
+gpu adreno 5	185
 app 1.8.0 5	84
-gpu mali 5	113
-gpu fast 5	242
-gpu adreno 4	30
+gpu mali 5	136
+gpu fast 5	257
+gpu adreno 4	34
 app 1.8.0 4	8
-gpu fast 4	37
+gpu fast 4	39
 gpu fast 3	11
 app 1.8.0 3	2
 gpu other 5	18
@@ -22,19 +22,19 @@ app 1.8.0 1	1
 gpu other 3	2
 app 1.8.1 5	16
 app 1.8.1 4	6
-gpu mali 4	28
-gpu mali 1	11
+gpu mali 4	30
+gpu mali 1	14
 app 1.8.1 1	1
 app 1.8.2 5	30
 app 1.8.2 4	1
 gpu adreno 2	6
 app 1.8.2 2	1
 app 1.8.2 1	1
-gpu mali 3	6
+gpu mali 3	9
 app 1.8.2 3	1
 app 1.8.3 1	3
 app 1.8.3 5	102
-gpu adreno 3	8
+gpu adreno 3	9
 app 1.8.3 3	8
 app 1.8.3 2	3
 app 1.8.3 4	20
@@ -49,31 +49,31 @@ gpu mali 2	3
 app 1.8.4 2	1
 app 1.8.5 5	28
 app 1.8.5 4	5
-app 1.8.6 5	38
+app 1.8.6 5	40
 app 1.8.6 4	3
 app 1.8.5 1	1
 app 1.8.6 2	1
 why picture	3
 app 1.8.6 1	1
-why hard	1
+why hard	2
 app 1.8.6 3	2
 gpu other 4	4
 app 1.9.0 4	5
 app 1.9.0 5	19
 app 1.9.0 2	1
-why other	1
+why other	2
 app 1.9.1 5	14
 app 1.9.1 4	3
 app 1.9.1 2	1
-why slow	6
+why slow	9
 app 1.9.2 5	11
 app 1.9.2 3	1
 app 1.9.2 4	2
 app 1.9.3 4	5
 app 1.9.3 5	12
-app 1.9.4 5	17
+app 1.9.4 5	18
 app 1.9.4 2	1
-why crash	2
+why crash	4
 app 1.9.4 4	3
 app 1.9.4 1	1
 why start	3
@@ -82,9 +82,13 @@ app 1.9.5 4	8
 app 1.9.5 3	1
 app 1.9.5 2	1
 app 1.9.5 1	2
-app 2.0.0 5	21
+app 2.0.0 5	22
 app 2.0.0 1	1
 app 2.0.0 4	7
-app 2.0.1 5	21
-app 2.0.1 3	2
-app 2.0.1 4	8
+app 2.0.1 5	26
+app 2.0.1 3	3
+app 2.0.1 4	9
+app 2.0.2 5	40
+app 2.0.2 3	3
+app 2.0.2 4	7
+app 2.0.2 1	3
