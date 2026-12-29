@@ -341,15 +341,18 @@ final class SaveStore {
     /** Copies the save (main and device) into backups/<name> (or name-2…), verified; the save is only read (after recover). Takes the save's lock */
     static Backup backup(File save, File backups, String name) throws IOException {
         try (Lock l = lock(save)) {
-            return backupLocked(save, backups, name);
+            return backupLocked(save, backups, name, java.util.Collections.emptySet());
         }
     }
 
-    private static Backup backupLocked(File save, File backups, String name) throws IOException {
+    // 3DECKER-NX: also: the parts a restore is about to write, so one the save does not have yet is kept as an empty folder: without it, undoing the restore was refused
+    // (the backup had no device save and the save now has one), or left the restored main save beside the old device save. After Asterwake c4f85230f (Link-248)
+    private static Backup backupLocked(File save, File backups, String name, java.util.Set<String> also) throws IOException {
         recoverLocked(save);
         Map<String, File> parts = parts(save);
         if (!save.isDirectory() && !parts.containsKey(DEVICE)) throw new IOException("there is no save folder at " + save);
         if (!save.isDirectory()) parts.remove(MAIN);
+        for (String p : also) parts.putIfAbsent(p, p.equals(MAIN) ? save : device(save));
         if (!backups.isDirectory() && !backups.mkdirs()) throw new IOException("cannot create " + backups);
         for (File p : parts.values()) if (inside(backups, p) || inside(p, backups)) throw new IOException("the backups folder " + backups + " and the save folder " + p + " overlap");
         cleanStale(backups, System.currentTimeMillis());
@@ -359,7 +362,11 @@ final class SaveStore {
         want.source = save.getAbsolutePath();
         try {
             if (!tmp.mkdirs()) throw new IOException("cannot create " + tmp);
-            for (Map.Entry<String, File> e : parts.entrySet()) copyTree(e.getValue(), new File(tmp, e.getKey()));
+            for (Map.Entry<String, File> e : parts.entrySet()) {
+                File to = new File(tmp, e.getKey());
+                if (e.getValue().isDirectory() || !also.contains(e.getKey())) copyTree(e.getValue(), to);
+                else if (!to.mkdir()) throw new IOException("cannot create " + to);
+            }
             String d = want.diff(scan(tmp));
             if (d != null) throw new IOException("the copy does not match the save (" + d + ")");
             Manifest again = scanParts(parts);
@@ -434,7 +441,7 @@ final class SaveStore {
             Restored r = new Restored();
             boolean any = false;
             for (File p : parts(save).values()) { String[] c = p.list(); if (c != null && c.length > 0) any = true; }
-            if (any) r.before = backupLocked(save, backups, stamp + BEFORE_RESTORE);
+            if (any) r.before = backupLocked(save, backups, stamp + BEFORE_RESTORE, src.parts.keySet());
             Map<File, File> pairs = new LinkedHashMap<>();   // target → its copy
             try {
                 for (Map.Entry<String, File> e : src.parts.entrySet()) {
