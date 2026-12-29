@@ -16,6 +16,8 @@ typedef struct a32_module {
     uint32_t table_n;
     uint32_t init, init_array, init_array_n;   /* DT_INIT, DT_INIT_ARRAY (guest addresses, 0 if none) and its count */
     uint32_t symtab, strtab, nsym;             /* the dynamic symbol table (guest addresses) */
+    const uint32_t *thumb;      /* 3DECKER-NX: per halfword from guest address thumb_lo: code offset of the Thumb instruction's translation, 0 = none (dm/tools/a32t; NULL: no Thumb code) */
+    uint32_t thumb_lo, thumb_n;
 } a32_module;
 
 typedef struct a32_rt {
@@ -32,6 +34,7 @@ const char *a32_stop_name(int stop);
 typedef struct a32_code_file {
     uint32_t code_lo, code_size, n_relocs, table_n;
     const uint8_t *code; const uint32_t *relocs, *table;
+    const uint32_t *thumb; uint32_t thumb_n;   /* 3DECKER-NX: dm/tools/a32t's list at the code's end: (guest offset | 1, code offset) pairs, ascending; none: thumb_n is 0 */
 } a32_code_file;
 int a32_code_parse(const uint8_t *code_file, size_t code_len, const uint8_t *table_file, size_t table_len, a32_code_file *out);
 /* copies the code into executable memory, rebased for a module loaded at base, with the exit and jump stubs in its veneers */
@@ -63,3 +66,6 @@ void a32_jump_stub(void);
 /* what the jump stub looks guest addresses up in: for each 64 KB of them, the module's table from there on and its code (no table: no module) */
 typedef struct a32_page { const uint32_t *table; const uint8_t *code; } a32_page;
 extern a32_page a32_index[65536] __attribute__((visibility("hidden")));
+/* 3DECKER-NX: the same for the Thumb code of the first module that has any (a32_run's own lookup serves the others). a32_jump_stub reads the fields at these offsets */
+typedef struct a32_thumb_index { uint32_t lo, n; const uint32_t *table; const uint8_t *code; } a32_thumb_index;
+extern a32_thumb_index a32_thumb __attribute__((visibility("hidden")));

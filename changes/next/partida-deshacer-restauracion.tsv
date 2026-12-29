@@ -1,0 +1,9 @@
+games	-
+area	partidas
+kind	arreglo
+status	en prueba
+tier	todas
+es	Ya puedes deshacer una restauración cuando la copia traía datos de la consola y tu partida no los tenía. Antes la app se negaba. Tus partidas y copias de siempre siguen sirviendo. En prueba.
+pt	Agora dá para desfazer uma restauração quando a cópia trazia dados do console e o seu jogo salvo não os tinha. Antes o app recusava. Seus jogos salvos e cópias de sempre continuam valendo. Em teste.
+en	You can now undo a restore when the backup held console data and your save had none. The app refused before. Your existing saves and backups still work. Being tested.
+source	SaveStore.java; after Asterwake c4f85230f (Link-248), GPL-3.0

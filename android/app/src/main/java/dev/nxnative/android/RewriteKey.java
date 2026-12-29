@@ -128,12 +128,23 @@ final class RewriteKey {
 
     /** The 32-bit translator's folder in tools.zip (pack_android.py A32_TOOL) */
     static final String A32 = "dm/tools/a32/";
+    /** 3DECKER-NX: the same with the modules' Thumb code, for a profile with a32_thumb on (pack_android.py A32T_TOOL) */
+    static final String A32T = "dm/tools/a32t/";
+
+    /** 3DECKER-NX: whether a game.tsv has a32_thumb on (as game.py reads it: the first row of the key) */
+    static boolean a32Thumb(byte[] gameTsv) {
+        if (gameTsv != null) for (String row : new String(gameTsv, StandardCharsets.UTF_8).split("\r?\n")) {
+            String[] c = row.split("\t", -1);
+            if (c[0].equals("a32_thumb")) return c.length > 1 && c[1].equals("on");
+        }
+        return false;
+    }
 
     /**
      * A 32-bit module's key (pack_android.py a32_key): SHA-256 over the translator's sources (dm/tools/a32/*.py by name, then dm/tools/nso.py; each its file name, a NUL,
-     * its bytes) and the module's bytes, "a32-" and the hex digest
+     * its bytes) and the module's bytes, "a32-" and the hex digest. thumb: dm/tools/a32t/*.py too, before the module, each as "a32t/" and its name
      */
-    static String a32Key(Map<String, byte[]> tools, Module module) throws IOException {
+    static String a32Key(Map<String, byte[]> tools, Module module, boolean thumb) throws IOException {
         MessageDigest h = sha256();
         List<String> names = new java.util.ArrayList<>();
         for (String n : tools.keySet()) if (n.startsWith(A32) && n.endsWith(".py") && n.indexOf('/', A32.length()) < 0) names.add(n);
@@ -143,6 +154,13 @@ final class RewriteKey {
             byte[] b = tools.get(n);
             if (b == null) throw new IOException("no " + n + " in the tools");
             h.update(n.substring(n.lastIndexOf('/') + 1).getBytes(StandardCharsets.UTF_8)); h.update((byte) 0); h.update(b);
+        }
+        if (thumb) {
+            List<String> more = new java.util.ArrayList<>();
+            for (String n : tools.keySet()) if (n.startsWith(A32T) && n.endsWith(".py") && n.indexOf('/', A32T.length()) < 0) more.add(n);
+            java.util.Collections.sort(more);
+            if (more.isEmpty()) throw new IOException("no " + A32T + " in the tools");
+            for (String n : more) { h.update(n.substring("dm/tools/".length()).getBytes(StandardCharsets.UTF_8)); h.update((byte) 0); h.update(tools.get(n)); }
         }
         module.hash(h);
         StringBuilder s = new StringBuilder("a32-");

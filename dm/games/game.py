@@ -198,6 +198,8 @@ def header(g):
     if nom_k not in ('on', 'off'): sys.exit(f'{g.id}: nvn_own_minor must be on or off: {nom_k}')
     vra_k = g.get('vk_row_align_one', 'off')   # 3DECKER-NX: a guest Vulkan game is told an optimal copy row alignment of 1 byte, not the driver's (vka_guest.c guest_limits)
     if vra_k not in ('on', 'off'): sys.exit(f'{g.id}: vk_row_align_one must be on or off: {vra_k}')
+    ofp_k = g.get('offline_pages', 'off')   # PEANUTS: on = the launcher shows the page of nn::web::ShowOfflineHtmlPage and the game gets the player's answer; off = accepted at once (hle_offline.c)
+    if ofp_k not in ('on', 'off'): sys.exit(f'{g.id}: offline_pages must be on or off: {ofp_k}')   # PEANUTS
     utr_k = g.get('unorm_tie_rtne', 'off')   # 3DECKER-NX: a halfway constant a pixel shader writes to its outputs, rounded to even as the Switch writes 8-bit UNORM (vka_unorm_tie.h)
     if utr_k not in ('on', 'off'): sys.exit(f'{g.id}: unorm_tie_rtne must be on or off: {utr_k}')
     qm = g.get('qos_map', 'off')   # 3DECKER-NX (from Polar): Switch priority -> host QoS / Android nice mapping (hle_thread.c qos_map_init): on / off; DM_QOS_MAP overrides
@@ -251,6 +253,8 @@ def header(g):
     if auf not in ('on', 'off'): sys.exit(f'{g.id}: audio_follow must be on or off: {auf}')   # PEANUTS
     mvo = g.get('movie_video_outputs', '0')   # PEANUTS: a video decoder's output slots in hle_movie.c; 0 = the host's 16 (MD_NOUT_VIDEO)
     if not mvo.isdigit() or int(mvo) > 16: sys.exit(f'{g.id}: movie_video_outputs must be 1..16: {mvo}')   # PEANUTS
+    a3t = g.get('a32_thumb', 'off')   # 3DECKER-NX: a 32-bit game's Thumb code is translated too (scripts/pack_android.py rewrite_a32, dm/tools/a32t); in that game's module key
+    if a3t not in ('on', 'off'): sys.exit(f'{g.id}: a32_thumb must be on or off: {a3t}')   # 3DECKER-NX
     ikbd = g.get('ikb_appear_delay', '0')   # PEANUTS: Calc ticks between InlineKeyboard::Appear and prompting (hle_swkbd.c h_ikb_Appear); 0 = default (1 tick)
     if not ikbd.isdigit() or int(ikbd) > 120: sys.exit(f'{g.id}: ikb_appear_delay must be 0 (default 1 tick) to 120: {ikbd}')   # PEANUTS
     ikbwg = g.get('ikb_word_guard', 'off')   # PEANUTS: on/off (default off): fire UnsetUserWordInfo released callback only when SetUserWordInfo registered words (hle_swkbd.c)
@@ -474,6 +478,7 @@ def header(g):
          f'#define DM_GAME_NVN_OWN_MINOR {int(nom_k == "on")}',   # 3DECKER-NX: nvn_own_minor (hle_nvn.c nvn_api)
          f'#define DM_GAME_VK_ROW_ALIGN_ONE {int(vra_k == "on")}',   # 3DECKER-NX: vk_row_align_one (vka_guest.c guest_limits)
          f'#define DM_GAME_LDN_DEVICE_DISABLED {int(ldd_k == "on")}',   # 3DECKER-NX: ldn_device_disabled (hle_offline.c h_ldn_Init)
+         f'#define DM_GAME_OFFLINE_PAGES {int(ofp_k == "on")}',   # PEANUTS: offline_pages (hle_offline.c h_web_Offline)
          f'#define DM_GAME_UNORM_TIE_RTNE {int(utr_k == "on")}',   # 3DECKER-NX: unorm_tie_rtne (vka_shader.c unorm_tie)
          f'#define DM_GAME_QOS_MAP {int(qm == "on")}',   # 3DECKER-NX: qos_map / qos_edges (hle_thread.c qos_map_init)
          f'#define DM_GAME_QOS_E1 {qe1}',

@@ -255,8 +255,10 @@ HLE_FORCE("_ZN2nn3web13ShowLobbyPageEPNS0_20LobbyPageReturnValueERKNS0_16ShowLob
 HLE_FORCE("_ZN2nn3web11ShowWebPageEPNS0_18WebPageReturnValueERKNS0_14ShowWebPageArgE", "web page applet (cut)", Result, h_web_Page, void *rv, const void *arg) { HLE_NOTE("web page"); (void)rv; (void)arg; LOG("web::ShowWebPage (cut)"); return RES_FAIL; }
 // Octopath Traveler 0 imports the offline HTML page applet too (pages shipped in the game's HTML document NCA, which the host does not extract).
 // BioShock Infinite (SDK 9.3.1) shows two offline EULA/privacy pages at boot and loops until ShowOfflineHtmlPage returns RES_OK with OfflineExitReason == 4 (CallbackUrlReached, offset 0 in OfflineHtmlPageReturnValue).
-HLE_FORCE("_ZN2nn3web19ShowOfflineHtmlPageEPNS0_26OfflineHtmlPageReturnValueERKNS0_22ShowOfflineHtmlPageArgE", "offline HTML page applet (auto-accepted)", Result, h_web_Offline, void *rv, const void *arg) {
-    (void)arg;
+// Ni no Kuni: Wrath of the White Witch reads the player's answer out of the page (its agreement, its save slots), so with the profile's offline_pages the launcher shows it (hle_web_session.c).
+__attribute__((weak)) int hle_web_show_page(uint8_t *rv, const uint8_t *arg);   // 1 shown and answered in rv, 0 not shown; absent in this file's PC tests
+HLE_FORCE_BIG("_ZN2nn3web19ShowOfflineHtmlPageEPNS0_26OfflineHtmlPageReturnValueERKNS0_22ShowOfflineHtmlPageArgE", "offline HTML page applet: auto-accepted, or the launcher's page (offline_pages)", Result, h_web_Offline, void *rv, const void *arg) {
+    if (DM_GAME_OFFLINE_PAGES && rv && arg && hle_web_show_page && hle_web_show_page(rv, arg)) return RES_OK;
     if (rv) *(uint32_t *)rv = 4; // OfflineExitReason::CallbackUrlReached
     LOG("web::ShowOfflineHtmlPage (auto-accepted)");
     return RES_OK;

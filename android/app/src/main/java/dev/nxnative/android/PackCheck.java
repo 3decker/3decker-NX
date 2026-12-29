@@ -162,7 +162,7 @@ public final class PackCheck {
             if (!nso.exists()) return null;
             try {
                 String have = new String(Files.readAllBytes(kf.toPath()), StandardCharsets.UTF_8).trim();
-                if (a32) { if (!have.equals(RewriteKey.a32Key(t, nso::hash))) return false; continue; }
+                if (a32) { if (!have.equals(RewriteKey.a32Key(t, nso::hash, RewriteKey.a32Thumb(t.get(gd + "game.tsv"))))) return false; continue; }
                 RewriteKey.Accepts ok = new RewriteKey.Accepts(keyCache(c), nso::source, t, BuildConfig.NX_REWRITER.split(" "), gd, m, nso::hash, packGt);   // answers kept across starts (KeyCache)
                 if (!ok.test(have)) return false;   // this rewriter's key, an equivalent one's, an earlier formula's (RewriteKey)
                 // The profile's variants of this module (game.tsv variant rows: a native 4:3 mod), rewritten into <pack>/<variant>/ and keyed "<module key> variant=<name>"
@@ -244,6 +244,7 @@ public final class PackCheck {
                 String n = e.getName();
                 boolean want = n.startsWith("dm/tools/") && n.indexOf('/', 9) < 0 || n.startsWith(RewriteKey.EQUIV) && n.indexOf('/', RewriteKey.EQUIV.length()) < 0
                         || n.startsWith(RewriteKey.A32) && n.indexOf('/', RewriteKey.A32.length()) < 0
+                        || n.startsWith(RewriteKey.A32T) && n.indexOf('/', RewriteKey.A32T.length()) < 0
                         || n.startsWith("dm/games/") && (n.endsWith("/patches.py") || n.endsWith("/patches.tsv") || n.endsWith("/game.tsv"));
                 if (want && !e.isDirectory()) out.put(n, Streams.readAll(z));   // PEANUTS: Android 12 (Streams: the same call from API 33)
             }

@@ -1,0 +1,46 @@
+# Ni no Kuni: Wrath of the White Witch Remastered (0100E5600D446000), update 1.0.2 (v131072) over the base game (v0), SDK 9.3.1, 32-bit with Thumb code, Level-5's own engine on NVN.
+# Format: see dm/games/README.md
+# 3DECKER-NX: profile of davdxpx/peanuts-kits 6919f4da (murizada1, GPL-3.0-only). Not run in this app yet. pad_layout, zip_store and pso_manifest.tsv from seedds/nxnative (seedds, MIT).
+
+# ---- Identity ----
+title_id	0100E5600D446000
+program_id	0100E5600D446000
+arch	32
+
+# ---- App ----
+name	Ni no Kuni: Wrath of the White Witch
+ipa	NiNoKuniWrathOfTheWhiteWitch.ipa
+app_category	public.app-category.role-playing-games
+pad_layout	full
+
+# ---- Versions ----
+build	v131072	1.0.2	main=c32b29cb5fba96d9cbae5927951d3589	subsdk0=8c7efbf9ec30fbec1463fb1fb28487a2	sdk=df8e03941d2c1b847fe69b8c070a249f
+package	v131072
+shader_versions	v131072
+baseline	3
+
+# ---- Files ----
+# subsdk0: NintendoSDK's movie library, which main calls
+modules	main subsdk0 sdk
+romfs_marker	data2.vfs
+zip_store	.vfs:.ogg:.mp4
+
+# ---- Memory ----
+# everything the game addresses is below 4 GB
+mem_reserve	0xe0000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+sys_resource	0x0
+
+# ---- Code ----
+# main has about 9 KB of Thumb code, entered from 117 places (dm/tools/a32t)
+a32_thumb	on
+
+# ---- The game's own pages ----
+# the agreement at the first start and the save list are pages of its HTML document, and the game reads the answer out of them (igawa6/peanuts-native#3848)
+offline_pages	on
+
+# ---- Shader split ----
+# data.vfs is a Level-5 VFS3 archive of version 1 (igawa6/peanuts-native#3847, dm/gfx/tools/ssr_vfs3_v1.py)
+shader_note	Ni no Kuni: Wrath of the White Witch shaders (data.vfs)

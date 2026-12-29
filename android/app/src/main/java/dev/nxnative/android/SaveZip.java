@@ -3,6 +3,7 @@ package dev.nxnative.android;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -95,9 +96,12 @@ final class SaveZip {
         TreeMap<String, String> got = new TreeMap<>();
         String prefix = dir.getName() + "/";
         boolean manifest = false;
-        ZipInputStream z = new ZipInputStream(zip);
+        End end = new End(zip);
+        int entries = 0;
+        ZipInputStream z = new ZipInputStream(end);
         byte[] buf = new byte[1 << 16];
         for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
+            entries++;
             String n = e.getName();
             if (n.equals(dir.getName() + SaveStore.MANIFEST)) { manifest = true; continue; }
             if (!n.startsWith(prefix) || n.length() == prefix.length()) continue;
@@ -108,6 +112,7 @@ final class SaveZip {
             for (int k; (k = z.read(buf)) > 0; ) { h.update(buf, 0, k); size += k; }
             got.put(rel, "f " + hex(h.digest()) + " " + size);
         }
+        if (!end.whole(entries)) return "the end of the zip is missing";
         if (!manifest) return "the manifest is missing";
         for (Map.Entry<String, String> e : want.entries.entrySet()) {
             String v = got.get(e.getKey());
@@ -139,11 +144,13 @@ final class SaveZip {
     static int unpack(InputStream zip, File stage) throws IOException {
         if (!stage.isDirectory() && !stage.mkdirs()) throw new IOException("cannot make " + stage);
         String root = stage.getCanonicalPath() + File.separator;
-        ZipInputStream z = new ZipInputStream(zip);
+        End end = new End(zip);
+        ZipInputStream z = new ZipInputStream(end);
         byte[] buf = new byte[1 << 16];
-        int files = 0;
+        int files = 0, entries = 0;
         long bytes = 0;
         for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
+            entries++;
             String rel = safeName(e.getName());
             File f = new File(stage, rel);
             if (!f.getCanonicalPath().startsWith(root)) throw new IOException("the zip has an entry outside its folder (" + e.getName() + "), so nothing of it is imported");
@@ -164,7 +171,62 @@ final class SaveZip {
             }
         }
         if (files == 0 && list(stage).isEmpty()) throw new IOException("the zip is empty");
+        if (!end.whole(entries)) throw new IOException("the zip is incomplete (its end is missing), so nothing of it is imported: copy or download it again");
         return files;
+    }
+
+    /**
+     * 3DECKER-NX: the zip as it is read, its last bytes kept. ZipInputStream takes the end of the file for the end of the zip, so one cut between two entries (a
+     * download or a copy that stopped) was imported as a save with files missing. A whole zip ends in its end record, which counts the entries. After Asterwake
+     * 6d982ff95 (Link-248)
+     */
+    static final class End extends FilterInputStream {
+        private static final int RECORD = 22, KEEP = RECORD + 0xffff;   // the end record and its longest comment
+        private final byte[] ring = new byte[KEEP];
+        private long total;
+
+        End(InputStream in) { super(in); }
+
+        @Override public int read() throws IOException {
+            byte[] b = new byte[1];
+            int n;
+            do n = read(b, 0, 1); while (n == 0);
+            return n < 0 ? -1 : b[0] & 0xff;
+        }
+        @Override public int read(byte[] b, int off, int len) throws IOException {
+            int n = in.read(b, off, len);
+            for (int from = off + Math.max(0, n - KEEP), left = off + n - from; left > 0; ) {   // only the last KEEP bytes can matter
+                int at = (int) ((total + (from - off)) % KEEP), k = Math.min(left, KEEP - at);
+                System.arraycopy(b, from, ring, at, k);
+                from += k;
+                left -= k;
+            }
+            if (n > 0) total += n;
+            return n;
+        }
+        @Override public long skip(long n) throws IOException {   // through read, so nothing passes unseen
+            byte[] b = new byte[(int) Math.min(1 << 13, Math.max(1, n))];
+            long done = 0;
+            for (int k; done < n && (k = read(b, 0, (int) Math.min(b.length, n - done))) > 0; ) done += k;
+            return done;
+        }
+        @Override public boolean markSupported() { return false; }
+
+        /** Reads to the end: whether an end record is there with its whole comment and counts these entries (0xffff: a zip64 record has the count). Bytes after it are let be */
+        boolean whole(int entries) throws IOException {
+            byte[] b = new byte[1 << 16];
+            while (read(b, 0, b.length) >= 0) { }
+            int n = (int) Math.min(total, KEEP);
+            byte[] t = new byte[n];
+            for (int i = 0; i < n; i++) t[i] = ring[(int) ((total - n + i) % KEEP)];
+            for (int i = n - RECORD; i >= 0; i--) {
+                if (t[i] != 'P' || t[i + 1] != 'K' || t[i + 2] != 5 || t[i + 3] != 6 || i + RECORD + u16(t, i + 20) > n) continue;
+                int count = u16(t, i + 10);
+                if (count == 0xffff || count == (entries & 0xffff)) return true;
+            }
+            return false;
+        }
+        private static int u16(byte[] t, int i) { return t[i] & 0xff | (t[i + 1] & 0xff) << 8; }
     }
 
     private static List<File> list(File d) {
