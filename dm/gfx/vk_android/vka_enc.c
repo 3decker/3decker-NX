@@ -549,6 +549,29 @@ void vka_enc_start(VkCommandBuffer cb) {
     { int tb = VKA_ENV("DM_VK_ENC_TAIL", 16384); atomic_store_explicit(&g_tail_every, tb <= 0 ? 0 : tb > (1 << 20) ? (1u << 20) : (uint32_t)tb, memory_order_relaxed); }   // live: from this submission
     atomic_store(&g_ecb, cb);
 }
+// 3DECKER-NX: the end of a submission made by the encoder thread (vka_exec.c, DM_VK_COMMIT_ASYNC). g_cm_n: those handed over (the replay thread's), g_cm_done: those made
+static _Atomic uint32_t g_cm_n, g_cm_done;
+static void commit_made(const void *a) { (void)a; atomic_fetch_add(&g_cm_done, 1); }
+int vka_enc_commit(void (*fn)(const void *), const void *arg, size_t n) {
+    if (!vka_enc_call(fn, arg, n)) return 0;
+    atomic_fetch_add(&g_cm_n, 1); vka_enc_call(commit_made, "", 1);
+    flush_pub(); atomic_store(&g_ecb, VK_NULL_HANDLE);
+    return 1;
+}
+int vka_enc_open(VkCommandBuffer cb) {
+    extern int vka_gp_active;
+    if (atomic_load(&g_cm_done) == atomic_load(&g_cm_n)) return 0;
+    if (!VKA_ENV("DM_VK_ENC", 1) || vka_gp_active || vka_nan_on() || vka_texstats_on()) { vka_enc_sync(); return 0; }
+    atomic_store(&g_ecb, cb);
+    return 1;
+}
+int vka_rec_tid(void);   // vka_exec.c: the replay thread
+void vka_enc_settle(void) {
+    if (atomic_load(&g_cm_done) == atomic_load(&g_cm_n) || gettid() == atomic_load(&g_enc_tid)) return;
+    if (gettid() == vka_rec_tid()) { vka_enc_sync(); return; }
+    uint32_t n = atomic_load(&g_cm_n);
+    while ((int32_t)(atomic_load(&g_cm_done) - n) < 0) { struct timespec ts = {0, 50000}; nanosleep(&ts, NULL); }
+}
 // Before vkEndCommandBuffer, a submit, or any other use of the command buffer or its pool: every call made
 void vka_enc_stop(void) {
     if (!atomic_load_explicit(&g_ecb, memory_order_relaxed)) return;

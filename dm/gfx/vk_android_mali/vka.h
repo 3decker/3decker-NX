@@ -907,6 +907,10 @@ void vka_gbar_settle(VkCommandBuffer cb);   // before it ends: what is pending, 
 int vka_gbar_game(VkCommandBuffer cb, uint32_t bits);   // a game barrier outside a draw pass: 1 = taken, 0 = record the full barrier
 void vka_gbar_stats(char *b, size_t n, double frames);
 void vka_enc_start(VkCommandBuffer cb);     // after vkBeginCommandBuffer on the replay thread: its calls into cb are deferred (when DM_VK_ENC is on)
+// 3DECKER-NX: DM_VK_COMMIT_ASYNC (vka_exec.c "The end of a submission on the encoder thread")
+int vka_enc_commit(void (*fn)(const void *), const void *arg, size_t n);   // fn on the encoder thread after every call so far (1), and the replay thread records into nothing until the next vka_enc_open
+int vka_enc_open(VkCommandBuffer cb);       // after a vka_enc_commit the encoder may not have reached: cb's reset and begin go through the ring too (1), or 0: all of it is done
+void vka_enc_settle(void);                  // every vka_enc_commit so far is done; any thread (at once on the encoder's)
 void vka_enc_stop(void);                    // before vkEndCommandBuffer / a submit / a pool use: every deferred call made, none deferred from now on
 void vka_enc_sync(void);                    // every deferred call made (a direct call that must land in order follows)
 int vka_enc_on(void);
