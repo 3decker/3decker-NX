@@ -474,13 +474,36 @@ final class Feedback {
         {Pattern.compile("(\\bswkbd: the game's text check refused )'.{0,600}'( \\(result )"), "$1" + NAME + "$2"},
         {Pattern.compile("(\\bmp: (?:node|join from link) \\d+ (?:joins )?\\()\".{0,600}\"(, LocalCommunicationVersion)"), "$1" + NAME + "$2"},
         {Pattern.compile("(?i)((?:user|nick|player|profile|account)[ _-]?name[\"']?[ \\t]*(?:=|:(?!:))[ \\t]*)(?:\"[^\"]*\"(?=[ \\t]*(?:[,;)}\\]]|$))|'[^']*'(?=[ \\t]*(?:[,;)}\\]]|$))|(?!<name>)\\S.*)"), "$1" + NAME},
-        // internet play's room code lets anyone in (peanuts-docs/multiplayer/PLAY-TOGETHER.md: Share log hides it)
-        {Pattern.compile("(?i)(\\broom code(?: is|:)? )[a-z0-9]{4}(?:-[a-z0-9]{4}){3}\\b"), "$1<code>"},
-        {Pattern.compile("\\b(DM_COOP_ROOM=)[^\\s,;)]+"), "$1<code>"},
+    };
+    private static final String VALUE = "(?:\"[^\"]*\"|'[^']*'|[^\\s\"',;&)}\\]]+)";
+    /** 3DECKER-NX: what opens a door or names a device, by the word before it or by its shape (the Worker's scrubSecrets has the same rules: change both). No line of the app is known to write most of them */
+    private static final Object[][] SECRETS = {
+        // internet play's room code lets anyone in (peanuts-docs/multiplayer/PLAY-TOGETHER.md: Share log hides it): four groups of four, one of them with a digit, or 16 symbols after the word
+        {Pattern.compile("(?i)\\b(DM_COOP_ROOM[\"']?[ \\t]*[=:][ \\t]*)" + VALUE), "$1<code>"},
+        {Pattern.compile("(?i)(?<![\\w-])(?=[a-z-]*\\d)[a-z0-9]{4}(?:-[a-z0-9]{4}){3}(?![\\w-])"), "<code>"},
+        {Pattern.compile("(?i)(\\brooms?(?:[ _-]?codes?)?[\"']?(?: is| was)?[ \\t]*[=:]?[ \\t]*[\"']?)(?:[a-z0-9]{4}(?:-[a-z0-9]{4}){3}|(?=[a-z]*\\d)[a-z0-9]{16}|(?-i:[A-Z0-9]{4}(?: [A-Z0-9]{4}){3}))(?![\\w-])"), "$1<code>"},
+        {Pattern.compile("(?i)(\\bauthorization[\"']?[ \\t]*[=:][ \\t]*[\"']?(?:(?:bearer|basic|token)[ \\t]+)?)[^\\s\"',;]+"), "$1<secret>"},
+        {Pattern.compile("(?i)(\\bbearer[ \\t]+)[\\w.~+/=-]{16,}"), "$1<secret>"},
+        {Pattern.compile("(?i)(\\b(?:(?:access|refresh|id|auth|session|api|bearer|user)[ _-]?token|(?:api|client|access|auth|private)[ _-]?(?:key|secret))[\"']?[ \\t]*[=:][ \\t]*)" + VALUE), "$1<secret>"},
+        {Pattern.compile("(?i)([?&](?:key|token|sig|signature|auth|code|pass|password|secret|session|user)=)[^&\\s\"']+"), "$1<secret>"},
+        {Pattern.compile("(?i)(\\b[a-z][a-z0-9+.-]{1,15}://)[^/\\s@]{1,200}@"), "$1<secret>@"},
+        {Pattern.compile("\\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\\w{20,}|AIza[\\w-]{20,}|eyJ[\\w-]{8,}\\.[\\w-]{4,}(?:\\.[\\w-]*)?)"), "<secret>"},
+        {Pattern.compile("(?i)(\\b(?:ro\\.(?:boot\\.)?serialno|(?:device|phone|hardware)[ _-]serial(?:[ _-]?(?:number|no))?|serial (?:number|no))[\"']?\\]?[ \\t]*[=:][ \\t]*\\[?)" + VALUE), "$1<id>"},
+        {Pattern.compile("(?i)(\\b(?:android[ _-]?id|imei\\d?|meid)[\"']?[ \\t]*[=:]?[ \\t]*)(?:\"[^\"]*\"|(?=[a-f]*\\d)[0-9a-f]{14,16}\\b)"), "$1<id>"},
+        {Pattern.compile("(?i)(\\bb?ssid[\"']?[ \\t]*[=:]?[ \\t]*)\"[^\"]*\""), "$1<name>"},
+        {Pattern.compile("(?i)(\\bssid[ \\t]*[=:][ \\t]*)[^,;\"\\s][^,;\"]*"), "$1<name>"},
     };
 
+    /** A line without a room code, a token or a device's own number; what each was stays */
+    private static String secrets(String l) {
+        for (Object[] r : SECRETS) l = ((Pattern) r[0]).matcher(l).replaceAll((String) r[1]);
+        return l;
+    }
+
     /** A line without the names a player typed (the app's users, a game's keyboard, a co-op partner, another emulator's user or nickname); how many users stays */
-    static String names(String l) {
+    static String names(String l) { return secrets(who(l)); }
+
+    private static String who(String l) {
         java.util.regex.Matcher u = USERS.matcher(l);
         if (u.find()) {   // one <name> each: a comma inside a name comes percent-encoded (Users.pct)
             StringBuilder b = new StringBuilder(l.substring(0, u.start(1))).append(NAME);
@@ -505,7 +528,8 @@ final class Feedback {
     static String cleanLine(String l, int max, Folders folders) {
         boolean share = folders != null;
         Needs n = share ? new Needs(l) : null;   // a report's line: every pattern
-        if (!share || n.words) l = names(l);   // first: a name may hold anything the patterns below look for
+        if (!share || n.words) l = who(l);
+        if (!share || n.secret) l = secrets(l);   // first: a name may hold anything the patterns below look for
         // 3DECKER-NX (report #470): the line that says why an import stopped names an NCA and a key by its name, and was left out whole as a key's line: 14 tries in
         // the report and not one reason. The NCA's name goes first; a line with a key's value still goes
         if (!share || n.nca) l = NCA_NAME.matcher(l).replaceAll("<nca>");
@@ -515,7 +539,7 @@ final class Feedback {
         // An environment line's value that held a path is sent as <path> alone: a path with spaces (a folder named by the player) ends the PATH match at its first space
         java.util.regex.Matcher env = share && !n.slash ? null : ENV_PATH.matcher(c);
         if (env != null && env.find()) c = c.substring(0, env.end());
-        return share ? c : PATH_REST.matcher(c).replaceAll("<path>");   // and any path's rest after a space ("<path> SWITCH/MY GAMES/game.nup; pack ..."), up to a ; or the line's end
+        return share ? c : PATH_REST.matcher(TECH.matcher(l).find() ? c : PATH_MORE.matcher(c).replaceAll("")).replaceAll("<path>");   // and any path's rest after a space ("<path> SWITCH/MY GAMES/game.nup; pack ..."), up to a ; or the line's end
     }
 
     // ---- 3DECKER-NX: a shared copy's line ----
@@ -537,6 +561,8 @@ final class Feedback {
     private static final Pattern MODULE = Pattern.compile("(?i)\\.(?:nso|npdm)");
     /** Extensions of the app's and the tools' own files too: the name is one word, the words before it stay */
     private static final Pattern PLAIN_EXT = Pattern.compile("(?i)\\.(?:log|tsv|txt|bin|dat|md)");
+    /** No version, whatever the word before it: a home network's address, or one with a port */
+    private static final Pattern HOME = Pattern.compile("^(?:10|127|192\\.168|169\\.254|172\\.(?:1[6-9]|2\\d|3[01])|100\\.(?:6[4-9]|[7-9]\\d|1[01]\\d|12[0-7]))\\.|:");
     private static final Pattern VERSION_BEFORE = Pattern.compile("(?i)\\b(?:conformance|version|driver|vulkan|api|firmware|sdk)[ :=]{0,3}v?$");
 
     /**
@@ -548,10 +574,14 @@ final class Feedback {
         final java.util.function.Function<String, String[]> list;
         private final Map<String, String[]> read = new LinkedHashMap<>();
 
+        /** What end found: the whole path is one of the phone's; or its last part, up to the first space, is */
+        boolean exact, there;
+
         Folders(String[] known, java.util.function.Function<String, String[]> list) { this.known = known; this.list = list; }
 
         /** Where the path at s of the line ends, e being its first space, as the phone's own names say; e when they do not */
         int end(String l, int s, int e) {
+            exact = there = false;
             for (int at = l.lastIndexOf('/', e - 1); at >= s && e < l.length() && l.charAt(e) == ' '; ) {
                 String dir = l.substring(s, at + 1);
                 String[] names = read.get(dir);
@@ -563,12 +593,13 @@ final class Feedback {
                 int best = -1;
                 for (String n : names) {
                     int x = at + 1 + n.length();
+                    if (x == e && l.startsWith(n, at + 1)) there = true;
                     if (x > e && x > best && l.startsWith(n, at + 1) && (x == l.length() || !Character.isLetterOrDigit(l.charAt(x)))) best = x;
                 }
-                if (best < 0) return e;
+                if (best < 0) return e;   // the part before may have been there: the path is not known to end here ("My Games/Gone Folder")
                 e = best;
-                if (e >= l.length() || l.charAt(e) != '/') return e;
-                at = e;
+                if (e >= l.length() || l.charAt(e) != '/') { exact = true; return e; }
+                there = false;
                 while (e < l.length() && !Character.isWhitespace(l.charAt(e))) e++;
                 at = l.lastIndexOf('/', e - 1);
             }
@@ -582,8 +613,8 @@ final class Feedback {
      */
     private static final class Needs {
         static boolean all;   // the test's: every pattern runs
-        boolean slash = all, at = all, ext = all, hex = all, words = all, nca = all;
-        int dots = all ? 9 : 0, colons = all ? 9 : 0;
+        boolean slash = all, at = all, ext = all, hex = all, words = all, nca = all, secret = all;
+        int dots = all ? 9 : 0, colons = all ? 9 : 0, dashes = all ? 9 : 0;
 
         Needs(String l) {
             int run = 0, n = l.length();
@@ -591,7 +622,9 @@ final class Feedback {
                 char c = l.charAt(i);
                 if (c >= '0' && c <= '9' || c >= 'a' && c <= 'f' || c >= 'A' && c <= 'F') { if (++run >= 32) hex = true; continue; }
                 run = 0;
-                if (c == '/' || c == '\\') slash = true;
+                if (c == '/' || c == '\\' || c == '%' && i + 1 < n && l.charAt(i + 1) == '3') slash = true;
+                else if (c == '-') { dashes++; if (i >= 14 && l.charAt(i - 5) == '-' && l.charAt(i - 10) == '-') secret = true; }   // (a room code's three)
+                else if (c == '?' || c == '&') secret = true;
                 else if (c == '@') at = true;
                 else if (c == ':') colons++;
                 else if (c == '.') {
@@ -601,12 +634,23 @@ final class Feedback {
                 }
             }
             String s = l.toLowerCase(java.util.Locale.ROOT);
-            for (String w : WORDS) if (s.contains(w)) words = true;
+            for (String w : WORDS) if (s.contains(w)) { words = true; break; }
+            if (at && s.contains("://")) secret = true;
+            if (!secret) secret = door(s);
             nca |= s.contains(".nc");
         }
     }
     /** A word of every rule of NAMES, USERS and LOG_DROP */
-    private static final String[] WORDS = {"name", "dm_", "account", "swkbd", "mp: ", "nx_sign", "token", "password", "room code"};
+    private static final String[] WORDS = {"name", "dm_", "account", "swkbd", "mp: ", "nx_sign", "token", "password"};
+    /** A word of every rule of SECRETS that has no "?", "&", "://" or dashes. "serial", "key" and "android" alone are in many technical lines: those need their second word too */
+    private static final String[] DOORS = {"room", "token", "secret", "bearer", "authorization", "ssid", "imei", "meid", "eyj", "aiza"};
+    private static final String[][] DOORS2 = {{"serial", "serialno", "serial n", "device", "phone", "hardware"}, {"key", "api", "client", "access", "auth", "private"},
+        {"android", "android id", "android_id", "android-id", "androidid"}, {"gh", "ghp_", "gho_", "ghu_", "ghs_", "ghr_", "github_pat_"}};
+    private static boolean door(String s) {
+        for (String w : DOORS) if (s.contains(w)) return true;
+        for (String[] d : DOORS2) if (s.contains(d[0])) for (int i = 1; i < d.length; i++) if (s.contains(d[i])) return true;
+        return false;
+    }
 
     static void everyPattern(boolean on) { Needs.all = on; }
 
@@ -622,7 +666,8 @@ final class Feedback {
         }
         if (n.at) t = replace(MAIL, t, "<mail>", false);
         if (n.dots >= 3) t = replace(IP, t, "<address>", true);
-        if (n.colons >= 2) t = MAC.matcher(IP6.matcher(t).replaceAll("<address>")).replaceAll("<address>");
+        if (n.colons >= 2) t = IP6.matcher(t).replaceAll("<address>");
+        if (n.colons >= 2 || n.dashes >= 5) t = MAC.matcher(t).replaceAll("<address>");
         return t;
     }
 
@@ -632,7 +677,7 @@ final class Feedback {
         StringBuilder b = null;
         int at = 0;
         while (m.find()) {
-            if (address ? VERSION_BEFORE.matcher(t.substring(Math.max(0, m.start() - 24), m.start())).find() : m.group().matches("[^@]*@\\d+\\.\\d.*")) continue;
+            if (address ? !HOME.matcher(m.group()).find() && VERSION_BEFORE.matcher(t.substring(Math.max(0, m.start() - 24), m.start())).find() : m.group().matches("[^@]*@\\d+\\.\\d.*")) continue;
             if (b == null) b = new StringBuilder();
             b.append(t, at, m.start()).append(with);
             at = m.end();
@@ -649,9 +694,8 @@ final class Feedback {
             int s = m.start(), e = m.end();
             if (s < at || OS_PATH.matcher(m.group()).matches()) continue;
             for (String k : folders.known) if (k.length() > 1 && l.startsWith(k, s)) { int x = s + k.length(); while (x < l.length() && !Character.isWhitespace(l.charAt(x))) x++; e = Math.max(e, x); }
-            int there = folders.end(l, s, e);
-            boolean exact = there > e;   // the phone has this very path
-            e = there;
+            e = folders.end(l, s, e);
+            boolean exact = folders.exact;   // the phone has this very path
             char q = s > 0 ? l.charAt(s - 1) : 0;
             int close = q == '"' || q == '\'' ? closing(l, q, s) : -1;
             if (close >= 0) e = close;
@@ -673,6 +717,7 @@ final class Feedback {
                         break;
                     }
                 }
+                if (!folders.there) e = more(l, e, tech);
             }
             if (b == null) b = new StringBuilder();
             b.append(l, at, s).append("<path>");
@@ -681,6 +726,20 @@ final class Feedback {
             at = e;
         }
         return b == null ? l : b.append(l, at, l.length()).toString();
+    }
+
+    /** A path's next words when the phone does not know it: capitals go on with a folder's name ("Gone Folder of Ana found 3"), a sentence goes on in small letters */
+    private static final String MORE_WORD = "(?: (?:of|de|del|da|do|la|el|the|and|y|e|&|-))* (?!(?:No|Not|Permission|Operation|Input|Invalid|Bad|Error|Failed|Exception|Is|File)\\b)"
+            + "\\p{Lu}(?=[^\\s/]*\\p{Ll})[\\p{L}\\p{N}'’()-]*(?=[/\\s.,;:)\\]\"']|$)";
+    private static final Pattern MORE = Pattern.compile("\\G" + MORE_WORD), PATH_MORE = Pattern.compile("(?<=<path>)(?:" + MORE_WORD + ")+");
+    private static int more(String l, int from, boolean tech) {
+        java.util.regex.Matcher m = MORE.matcher(l);
+        int e = from, sure = from;   // in a technical line only words that a "/" follows
+        while (e < l.length() && l.charAt(e) == ' ' && !DOTTED.matcher(l.substring(Math.max(0, l.lastIndexOf('/', e - 1)), e)).find() && m.find(e)) {
+            e = m.end();
+            if (e < l.length() && l.charAt(e) == '/') { while (e < l.length() && !Character.isWhitespace(l.charAt(e)) && ";\"".indexOf(l.charAt(e)) < 0) e++; sure = e; }
+        }
+        return tech ? sure : e;
     }
 
     /** The quote that closes a quoted path: one before a letter is a name's own (Ana's games); -1 without one */
@@ -762,7 +821,8 @@ final class Feedback {
 
     private static final Pattern PATH_REST = Pattern.compile("<path>\\s[^;\\n]*/[^;\\n]*");
     private static final Pattern ENV_PATH = Pattern.compile("\\benv [A-Z0-9_]+=<path>");
-    private static final Pattern PATH = Pattern.compile("(?i)(?:content|file)://\\S*|(?<![\\w.])/(?:storage|sdcard|data|mnt|system|vendor|apex|proc|odm|product)(?:/\\S*)?|\\b[a-z]:[\\\\/]\\S*");
+    private static final Pattern PATH = Pattern.compile("(?i)(?:content|file|smb|s?ftp|nfs)://\\S*|(?:\\b(?:tree|document)/)?\\b(?:primary|[0-9a-f]{4}-[0-9a-f]{4})%3A\\S*|\\b(?:tree|document)/(?:primary|[0-9a-f]{4}-[0-9a-f]{4}):\\S*"
+            + "|(?<![\\w.:])(?-i:/home/[^\\s/]+/|/Users/|/Volumes/)\\S*|(?<![\\w:\\\\])\\\\\\\\[\\w.$-]+\\\\\\S*|(?<![\\w.])/(?:storage|sdcard|data|mnt|system|vendor|apex|proc|odm|product)(?:/\\S*)?|\\b[a-z]:[\\\\/]\\S*");
     /** 3DECKER-NX: the extensions of the files a player has: every console's games (GameFiles, OtherGames, Gba, Nds, N64, Nes, Snes, Sega, Ps1, Psp, Dc), saves, keys and logs */
     private static final String FILE_EXT = "\\.(?:nsp|nsz|xci|xcz|nup|nca|ncz|nro|nso|npdm|rar|zip|7z|iso|cso|wbfs|rvz|gcz|gcm|ciso|wia|wad|tgc|nfs|dol|wua|wud|wux|wuhb|rpx|cia|zcia|3ds|3dsx|z3dsx|cci|zcci|cxi|zcxi"
             + "|gb|gbc|gba|nds|dsi|z64|n64|v64|nes|unf|unif|sfc|smc|swc|fig|md|gen|smd|sms|gg|32x|ws|wsc|ngp|ngc|lnx|lyx|pce|cue|gdi|cdi|chd|pbp|m3u|srm|keys|log|tsv|txt|bin|dat|sav)\\b";
@@ -770,12 +830,13 @@ final class Feedback {
     /** 3DECKER-NX: a file name in the player's own words: one word ending in a game's or a log's extension ("FIFA23[v0].nsp"), never the words before it (report #128:
      *  FILE took a whole clause, from the comma before it to ".nsp", and the report read "problema,<file> solamente") */
     private static final Pattern FILE_WORD = Pattern.compile("(?i)[^\\s<>/\\\\:;=,\"']*" + FILE_EXT);
-    private static final Pattern MAIL = Pattern.compile("[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+");
+    // (bounded: an unbounded run before @ took minutes on a long line of letters)
+    private static final Pattern MAIL = Pattern.compile("[\\w.+-]{1,64}@[\\w-]{1,63}(?:\\.[\\w-]{1,63})+");
     // a game version of four numbers (1.0.26.0) in its own lines is no address: "game_version: ", "update 2228224 (", "made for version 2228224 (" (report #533)
     private static final Pattern IP = Pattern.compile("(?<!game_version: )(?<!\\b(?:version|update|runs) \\d{1,10} \\()\\b\\d{1,3}(?:\\.\\d{1,3}){3}(?::\\d+)?\\b");
     /** 3DECKER-NX: an IPv6 address: a link's own (fe80::…), a home network's (fc, fd) or a public one (2…, at least four parts, so a date is not one) */
     private static final Pattern IP6 = Pattern.compile("(?i)(?<![\\w:])(?:fe80:(?:[0-9a-f]{0,4}:){1,6}|(?:2[0-9a-f]{3}|f[cd][0-9a-f]{2}):(?:[0-9a-f]{0,4}:){2,6})[0-9a-f]{1,4}(?![\\w:])");
-    private static final Pattern MAC = Pattern.compile("(?i)\\b[0-9a-f]{2}(?::[0-9a-f]{2}){5}\\b");
+    private static final Pattern MAC = Pattern.compile("(?i)\\b[0-9a-f]{2}(?::[0-9a-f]{2}){5}\\b|(?<![\\w-])[0-9a-f]{2}(?:-[0-9a-f]{2}){5}(?![\\w-])");
 
     /** A value without what could name the player or their files: paths, file names (spaces and all: a game file's name back to the separator before it, so a
      *  dump's or a download's tags go too), e-mail, network addresses; one line, at most max characters */
@@ -791,7 +852,7 @@ final class Feedback {
         String t = PATH.matcher(n).replaceAll("<path>");
         t = file.matcher(t).replaceAll("<file>");
         t = MAIL.matcher(t).replaceAll("<mail>");
-        t = IP.matcher(t).replaceAll("<address>");
+        t = replace(IP, t, "<address>", true);   // (a driver's four-number version stays)
         t = IP6.matcher(t).replaceAll("<address>");
         t = MAC.matcher(t).replaceAll("<address>");
         t = t.replaceAll("[\\r\\n\\t]+", " ").replaceAll(" {2,}", " ").trim();

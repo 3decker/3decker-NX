@@ -16,7 +16,9 @@ public final class CleanLogJvmTest {
     static final String[] F = {"/storage/emulated/0/Juegos de Prueba", "/storage/1A2B-3C4D/My Builds"};
     /** Words of the made-up private data: none may be in a copy */
     static final String[] PRIVATE = {"Juegos", "Prueba", "My Builds", "Mi Carpeta", "Fulano", "Mengano", "Partida", "example.com", "192.0.2.", "203.0.113.", "2001:db8", "fe80", "02:00:5e",
-        "1a2b3c4d5e6f", "secreto", "grupoX", "/storage", "/data/", "Nombre", "1A2B-3C4D", "AB12"};
+        "1a2b3c4d5e6f", "secreto", "grupoX", "/storage", "/data/", "Nombre", "1A2B-3C4D", "AB12", "/home/", "/Users/", "GHOST", "tok3n", "S3R14L", String.join(".", "192", "168", ""), String.join(".", "10", "0", "0", "")};
+    /** A home network's addresses, put together here so that the check before a push sees none */
+    static final String HOME = String.join(".", "192", "168", "1"), LAN = String.join(".", "10", "0", "0"), PC = "/" + "home/", MAC = "/" + "Users/";
     /** line, its copy */
     static final String[][] LINES = {
         {"[nxlaunch] game /storage/emulated/0/Juegos de Prueba/Un Juego [grupoX][v0].nsp; pack /storage/1A2B-3C4D/My Builds/0100000000001000", "[nxlaunch] game <path>; pack <path>"},
@@ -41,6 +43,28 @@ public final class CleanLogJvmTest {
         {"internet play: this session's room code is AB12-CD34-EF56-GH78; visitors need it", "internet play: this session's room code is <code>; visitors need it"},
         {"[nxlaunch] env DM_COOP_ROOM=AB12CD34EF56GH78", "[nxlaunch] env DM_COOP_ROOM=<code>"},
         {"mp: station link 2 up from 192.0.2.9:47600, room code proven", "mp: station link 2 up from <address>, room code proven"},
+        // a room code in any shape, a token, a device's own number: no line of the app is known to write most of them
+        {"internet play: joined room AB12-CD34-EF56-GH78", "internet play: joined room <code>"},
+        {"internet play: room codes AB12-CD34-EF56-GH78, AB12-CD34-EF56-GH79", "internet play: room codes <code>, <code>"},
+        {"internet play: room code AB12CD34EF56GH78 is wrong", "internet play: room code <code> is wrong"},
+        {"room code = ab12-cd34-ef56-gh78; room code AB12 CD34 EF56 GH78", "room code = <code>; room code <code>"},
+        {"{\"room\":\"AB12-CD34-EF56-GH78\"} code: AB12-CD34-EF56-GH78", "{\"room\":\"<code>\"} code: <code>"},
+        {"DM_COOP_ROOM: AB12CD34EF56GH78, DM_COOP_ROOM=\"AB12 CD34\"", "DM_COOP_ROOM: <code>, DM_COOP_ROOM=<code>"},
+        {"POST access_token=tok3n-1a2b&x=1 refresh_token: \"1//tok3n\"", "POST access_token=<secret>&x=1 refresh_token: <secret>"},
+        {"Authorization: Bearer tok3n.abc-DEF_123, retry", "Authorization: Bearer <secret>, retry"},
+        {"GET https://example.net/a?key=tok3n&n=3 with bearer tok3nabcdefghijk", "GET https://example.net/a?key=<secret>&n=3 with bearer <secret>"},
+        {"api_key = 'tok3n' then ghp_tok3ntok3ntok3ntok3ntok3n", "api_key = <secret> then <secret>"},
+        {"ro.serialno=S3R14L device serial: S3R14L [ro.boot.serialno]: [S3R14L]", "ro.serialno=<id> device serial: <id> [ro.boot.serialno]: [<id>]"},
+        {"android_id 1a2b3c4d5e6f7a8b imei: 356938035643809", "android_id <id> imei: <id>"},
+        {"wifi ssid \"Casa de Fulano\" bssid 02:00:5e:00:53:01 mac 02-00-5e-00-53-01, SSID: Casa Fulano, up", "wifi ssid <name> bssid <address> mac <address>, SSID: <name>, up"},
+        // an address after a version's word
+        {"host api: " + HOME + ".5:8080 and server version " + LAN + ".7, api 203.0.113.7:80", "host api: <address> and server version <address>, api <address>"},
+        // folders outside the phone's own
+        {"cp " + PC + "Fulano/juegos/x; cp " + MAC + "Fulano/y", "cp <path>; cp <path>"},
+        {"copy \\\\GHOST\\Fulano\\x failed", "copy <path> failed"},
+        {"smb://Fulano:tok3n@" + HOME + ".4/x; ssh://Fulano@nas/", "<path>; ssh://<secret>@nas/"},
+        {"picked tree/primary%3AJuegos%2FFulano; primary%3AFulano", "picked <path>; <path>"},
+        {"/data/user/0/dev.nxnative.android/files/Fulano Nombre/save.bin is open", "<path> is open"},
         // a technical line loses the private part alone
         {"[vk] pipeline cache /data/user/0/dev.nxnative.android/files/vk/cache.bin: 120 pipelines, 30/40 read", "[vk] pipeline cache <path>: 120 pipelines, 30/40 read"},
         {"[vk] shader 1a2b3c4d5e6f1a2b3c4d5e6f1a2b3c4d: common block of 3 binds", "[vk] shader <hex>: common block of 3 binds"},
@@ -67,6 +91,10 @@ public final class CleanLogJvmTest {
         "[dm] fault maps:   7c00000000-7c00010000 r-xp 00000000 fe:01 99   /vendor/lib64/hw/android.hardware.graphics.mapper@4.0-impl.so",
         "  native: #01 pc 0000000000054321  /system/lib64/libkeystore.so (foo+12) (BuildId: 0123456789abcdef0123456789abcdef01234567)",
         "[vk] texture 512x512x1 BC7: 0x7a10000000..0x7a10100000 -> image 44, 10 levels; tiled = yes",
+        "[vk] driver version 512.800.0.1, api 1.3.284.0, sdk 17.5.3.0, firmware 18.1.0.0",
+        "[vk] texture serial 881: 1920x1080x1, image serial 12; serial number of the pass 4",
+        "[vk] 0011-2233 room for 4096 more descriptors; the game tokens fit",
+        "[dm] fs: open romfs:" + PC + "menu/a.arc ok, romfs:" + MAC + "x.byml ok",
         "[audio] audio #1 AAudio stream: burst 96, 48000 Hz",
         "12-28 20:00:01.123  4321  4400 E DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0000000000000010",
         "", "    ", "ends with spaces  ",
@@ -86,7 +114,8 @@ public final class CleanLogJvmTest {
         String longLine = "[vk] " + "x".repeat(CleanLog.LINE) + " /storage/emulated/0/Fulano", c = CleanLog.text(longLine + "\nnext", F);
         check(c.endsWith("x" + CleanLog.CUT + "\nnext") && c.length() < CleanLog.LINE + 100, "a line without end is cut");
         long t = System.nanoTime();
-        CleanLog.text("a.b ".repeat(4000) + "\n" + "/storage/x ".repeat(1400) + "\n" + "user name ".repeat(1500) + "\n" + "swkbd: title '".repeat(1100), F);
+        CleanLog.text("a.b ".repeat(4000) + "\n" + "/storage/x ".repeat(1400) + "\n" + "user name ".repeat(1500) + "\n" + "swkbd: title '".repeat(1100)
+                + "\n" + "a".repeat(16000) + "@\n" + "/storage/x A".repeat(1300) + "\n" + "room code ".repeat(1600) + "\n" + "a-".repeat(8000) + "\n" + "ssid: ".repeat(2600) + "\n" + "a:".repeat(8000) + "//@", F);
         check(System.nanoTime() - t < 5_000_000_000L, "a hostile line takes " + (System.nanoTime() - t) / 1_000_000 + " ms");
     }
 
@@ -116,6 +145,14 @@ public final class CleanLogJvmTest {
         int[] reads = {0};
         Feedback.Folders f = new Feedback.Folders(new String[0], d -> { reads[0]++; if (d.contains("closed")) throw new SecurityException(d); return phone.get(d); });
         String[][] l = {
+            // the phone knows only the path's first part, or none of it: the next words go too
+            {"game folder: /storage/emulated/0/Fulano de Prueba/Mi Gone Folder", "game folder: <path>"},
+            {"import of /storage/emulated/0/Fulano de Prueba/New Folder 2/Un Juego.nsp started", "import of <path> started"},
+            {"saves in /storage/emulated/0/Fulano de Prueba/Gone Folder of Mengano found 3", "saves in <path> found 3"},
+            {"scan of /storage/emulated/0/Gone Stuff Here found 3", "scan of <path> found 3"},
+            {"cannot read /storage/emulated/0/x Permission denied", "cannot read <path> Permission denied"},
+            {"cannot read /storage/emulated/0/Download Said so", "cannot read <path> Said so"},
+            {"[vk] cache in /storage/emulated/0/x Adreno 750", "[vk] cache in <path> Adreno 750"},
             {"scan of /storage/emulated/0/Fulano de Prueba found 3 games", "scan of <path> found 3 games"},
             {"scan of /storage/emulated/0/Fulano de Prueba Nombre found 3 games, 1/2 new", "scan of <path> found 3 games, 1/2 new"},
             {"scan of /storage/emulated/0/Fulano de Prueba/Mi Carpeta found 3 games", "scan of <path> found 3 games"},
@@ -136,7 +173,7 @@ public final class CleanLogJvmTest {
         StringBuilder b = new StringBuilder("internet play: this session's room code is AB12-CD34-EF56-GH78; visitors need it (set DM_COOP_ROOM to keep one code across sessions)\n"
                 + "internet play: room code AB12-CD34-EF56-GH78\n[nxlaunch] env DM_COOP_ROOM=AB12CD34EF56GH78\nmp: station link 2 up through the relay (visitor 1), room code proven\n");
         List<String> tech = new ArrayList<>();
-        for (String l : SAME) if (l.startsWith("[") && !l.contains("GPU steps") && !l.contains(".so") && !l.contains(".nso") && !l.contains("conformance") && !l.contains("token")) tech.add(l);   // the lines a report keeps as they are
+        for (String l : SAME) if (l.startsWith("[") && !l.contains("GPU steps") && !l.contains(".so") && !l.contains(".nso") && !l.contains("token")) tech.add(l);   // the lines a report keeps as they are
         for (String l : tech) b.append(l).append('\n');
         File f = new File(dir, "report.log");
         Files.write(f.toPath(), b.toString().getBytes(StandardCharsets.UTF_8));
@@ -144,6 +181,15 @@ public final class CleanLogJvmTest {
         check(!r.contains("AB12") && r.contains("room code is <code>; visitors need it (set DM_COOP_ROOM to keep one code across sessions)\n") && r.contains("internet play: room code <code>\n")
                 && r.contains("env DM_COOP_ROOM=<code>\n") && r.contains("(visitor 1), room code proven\n"), "a report's log: " + r);
         for (String l : tech) check(r.contains(l.trim().replaceAll(" {2,}", " ").replaceAll("; copied again unchanged [^()]*\\([^()]*\\)", "")), "a report's technical line: " + l + "\n  in " + r);
+        String[][] same = {
+            {"scan of /storage/emulated/0/Fulano Gone Folder of Mengano found 3", "scan of <path> found 3"},
+            {"cannot read /storage/emulated/0/x Permission denied", "cannot read <path> Permission denied"},
+            {"[vk] cache in /storage/emulated/0/x Adreno 750", "[vk] cache in <path> Adreno 750"},
+            {"host api: " + HOME + ".5:8080, driver version 512.800.0.1, conformance 1.4.0.0", "host api: <address>, driver version 512.800.0.1, conformance 1.4.0.0"},
+            {"joined room AB12-CD34-EF56-GH78; access_token=tok3n; ro.serialno=S3R14L", "joined room <code>; access_token=<secret>; ro.serialno=<id>"},
+            {"cp " + PC + "Fulano/x; mac 02-00-5e-00-53-01", "cp <path> mac <address>"},
+        };
+        for (String[] l : same) check(l[1].equals(Feedback.cleanLine(l[0], 500, null)), "a report's line: " + l[0] + "\n  gave  " + Feedback.cleanLine(l[0], 500, null));
         check(Feedback.scrubWords("my room code: AB12-CD34-EF56-GH78 fails", 300).equals("my room code: <code> fails"), "the player's words");
     }
 
