@@ -175,6 +175,8 @@ int main(void) {
 #include <assert.h>
 #include <stdio.h>
 #include "vka_memu_order.h"
+#include "vka_passbar.h"
+static vkpb_as g_as;
 static struct { int on, swrite, block_mask, bar_pending, df; } R;
 static struct { int memu; } V = {1};
 static struct { vka_memu_order o; uint16_t bar[3]; int bars; } MB;
