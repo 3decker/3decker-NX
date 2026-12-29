@@ -590,7 +590,11 @@ final class Profile {
     /** Only registration after an actual import makes the generic host available for this title. */
     static Profile of(String id) {
         Profile p = curated(id);
-        if (p != null || !canGenerate(id)) return p;
+        if (p != null) {
+            String key = USED.get(id);
+            return key == null ? p : forBuild(id, key);
+        }
+        if (!canGenerate(id)) return p;
         File title = new File(registry, id);
         try {
             String name = new String(Files.readAllBytes(new File(title, "title").toPath()), StandardCharsets.UTF_8);
@@ -616,6 +620,52 @@ final class Profile {
         return version + "-" + digest(identity.toString());
     }
 
+    // ---- 3DECKER-NX: a version of a listed game that its profile does not list ----
+    // It is prepared as a game without a profile, as Asterwake does since c77d0fd6d and e18edf516 (Link-248, GPL-3.0). There one marker turns the whole title to the
+    // general host; here the player's yes is kept per dump and build (accept), and every pack says itself which host it is for (Pack.host), so a listed version keeps
+    // its profile whatever else of the game was prepared, and both can be on Home
+
+    /** The build of each listed title that the game page or the game open in this process is of, when its profile does not list it (use) */
+    private static final Map<String, String> USED = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** This process shows or plays a pack of this build (Pack.generatedKey; null: a pack of the title's own profile): {@link #of} answers for it from now on */
+    static void use(String id, String key) {
+        if (unlisted(id, key)) USED.put(id, key);
+        else if (id != null) USED.remove(id);
+    }
+
+    /** Whether anything but the title's own profile was ever registered for a listed title: without it no pack needs reading to tell its host */
+    static boolean hasUnlisted(String id) { return curated(id) != null && canGenerate(id) && new File(registry, id).isDirectory(); }
+
+    /** Whether this is a build of a listed title that the player had prepared without its profile, and that the profile (of this app version) still does not list */
+    static boolean unlisted(String id, String key) {
+        File games = gamesDir(id, key);
+        Profile p = games == null ? null : curated(id);
+        if (p == null || !new File(games.getParentFile(), "unlisted").isFile()) return false;
+        Map<String, String> have;
+        try {
+            List<String> data = Files.readAllLines(new File(games.getParentFile(), "import.tsv").toPath(), StandardCharsets.UTF_8);
+            if (data.size() != 2) return false;
+            have = buildIds(data.get(1));
+        } catch (IOException e) { return false; }
+        List<Map<String, String>> rows = new ArrayList<>(p.buildMap().values());
+        for (String[] a : p.alsoBuilds()) rows.add(buildIds(a[2]));
+        for (Map<String, String> row : rows) {
+            boolean same = !row.isEmpty();
+            for (Map.Entry<String, String> m : row.entrySet()) same &= have.getOrDefault(m.getKey(), "").startsWith(m.getValue());
+            if (same) return false;   // an app update that lists it: the profile's from here on
+        }
+        return true;
+    }
+
+    /** The player's yes to preparing this dump's unlisted version without the title's profile (DumpLayout.findUnlisted); nothing of a listed version changes */
+    static void accept(File dump, Profile p) throws IOException {
+        if (curated(p.titleId) == null || p.buildKey == null) return;
+        File build = p.gamesDir.getParentFile();
+        writeRegistry(new File(build, "unlisted"), "1\n");
+        writeRegistry(new File(build.getParentFile(), "unlisted-" + digest(dump.getAbsolutePath())), p.buildKey);
+    }
+
     private static String digest(String value) {
         try {
             byte[] bytes = java.security.MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
@@ -626,11 +676,13 @@ final class Profile {
     }
 
     static String dumpKey(File dump, String id) {
-        if (!canGenerate(id) || curated(id) != null) return null;
-        File record = new File(new File(registry, id), "dump-" + digest(dump.getAbsolutePath()));
+        if (!canGenerate(id)) return null;
+        boolean listed = curated(id) != null;   // (a "dump-" record of such a title is from before the app had its profile)
+        if (listed && !hasUnlisted(id)) return null;
+        File record = new File(new File(registry, id), (listed ? "unlisted-" : "dump-") + digest(dump.getAbsolutePath()));
         try {
             String key = new String(Files.readAllBytes(record.toPath()), StandardCharsets.US_ASCII);
-            return gamesDir(id, key) == null ? null : key;
+            return gamesDir(id, key) == null || listed && !unlisted(id, key) ? null : key;
         } catch (IOException e) { return null; }
     }
 
@@ -641,6 +693,7 @@ final class Profile {
 
     /** The repo profile's timing plan of a game on the generic host (build.gradle nxFpsPlans): {title ID, caps, plan, memory}, null when it has none */
     static String[] fpsPlan(String titleId) {
+        if (curated(titleId) != null) return null;   // 3DECKER-NX: a listed title's plan names addresses of the builds it lists
         for (String row : BuildConfig.NX_FPS_PLANS.split("\n")) {
             String[] c = row.split("\t", -1);
             if (c.length == 4 && c[0].equals(titleId) && !c[1].isEmpty()) return c;
@@ -685,7 +738,7 @@ final class Profile {
 
     static Profile forBuild(String id, String key) {
         Profile p = curated(id);
-        if (p != null) return p;
+        if (p != null && !unlisted(id, key)) return p;
         File games = gamesDir(id, key);
         if (games == null) return null;
         try {
@@ -699,6 +752,11 @@ final class Profile {
 
     static Profile register(File dump, String id, String name, long version, Map<String, String> modules) throws IOException {
         if (curated(id) != null) return curated(id);
+        return registerBuild(dump, id, name, version, modules);
+    }
+
+    /** register, also of a listed title's unlisted build (DumpLayout.discover): nothing uses that one before {@link #accept} */
+    static Profile registerBuild(File dump, String id, String name, long version, Map<String, String> modules) throws IOException {
         String key = buildKey(version, modules);
         File games = gamesDir(id, key);
         if (games == null) throw new IOException("Invalid title or module build IDs");
@@ -709,8 +767,10 @@ final class Profile {
         Files.createDirectories(build.toPath());
         String label = name == null || name.trim().isEmpty() ? id : name.replaceAll("[\\p{Cntrl}]", " ").trim();
         writeRegistry(new File(build, "import.tsv"), label + "\n" + row + "\n");
-        writeRegistry(new File(build.getParentFile(), "dump-" + digest(dump.getAbsolutePath())), key);
-        writeRegistry(new File(build.getParentFile(), "title"), label);
+        if (curated(id) == null) {
+            writeRegistry(new File(build.getParentFile(), "dump-" + digest(dump.getAbsolutePath())), key);
+            writeRegistry(new File(build.getParentFile(), "title"), label);
+        }
         return provisional(id, label, row.toString(), games);
     }
 

@@ -219,6 +219,24 @@ class Discovery(unittest.TestCase):
                 self.assertEqual((out / 'wide/main.patched.bin').read_bytes()[0x40:0x48], bytes.fromhex('1f2003d5 1f2003d5'))
                 self.assertEqual((out / 'wide/main.android.key').read_text().strip(), pack_android.rewrite_key(src, g) + ' variant=wide')
 
+    def test_unlisted_version_gets_no_patches_of_the_game(self):
+        """3DECKER-NX: a version a game's profile does not list is packed from a provisional profile: none of the game's patches.py is read, not even a cut that names the build"""
+        gdir = self.profiles / f'{TITLE:016X}'
+        gdir.mkdir(parents=True)
+        src = self.exe / 'main'
+        bid = src.read_bytes()[0x40:0x50].hex()
+        (gdir / 'patches.py').write_text(f"CUTS = {{'{bid}': [(0x44, '00000000', '1f2003d5', 'base cut')]}}\n")
+        self.addCleanup(signal.signal, signal.SIGTERM, signal.getsignal(signal.SIGTERM))
+        with mock.patch.dict(os.environ, DM_GAMES_DIR=str(self.profiles), DM_REWRITE_J='1'):
+            for rows, cut in (('name\tKnown\n', True), ('provisional\t1\n', False)):
+                (gdir / 'game.tsv').write_text(rows)
+                for embedded in (False, True):
+                    out = self.root / f'{cut}-{embedded}'
+                    out.mkdir()
+                    pack_android.rewrite(sys.executable, {'main': src}, out, 1, game.Game(gdir), in_process=embedded)
+                    self.assertEqual('base cut' in (out / 'main.cuts.tsv').read_text(), cut)
+                    self.assertEqual((out / 'main.patched.bin').read_bytes()[0x44:0x48] == bytes.fromhex('1f2003d5'), cut)
+
     def test_embedded_rewriter_second_pass(self):
         # The first interpreter returns its measured size. Only the second pass sees it.
         test_script = self.root / 'dm/tools/patch_nso.py'

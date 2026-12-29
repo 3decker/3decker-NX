@@ -116,12 +116,12 @@ final class PackFind {
      */
     static int shaderTier(File packDir, String id, boolean dump, boolean layer) {
         int t = shaderTierBlocking(packDir, id, dump);
-        return t < 0 && layer && new File(packDir, "pack.tsv").isFile() && Pack.libraryOf(packDir) == null && Profile.of(id) != null ? ON_DEMAND : t;
+        return t < 0 && layer && new File(packDir, "pack.tsv").isFile() && Pack.libraryOf(packDir) == null && Pack.host(packDir, id) != null ? ON_DEMAND : t;
     }
 
     private static int shaderTierBlocking(File packDir, String id, boolean dump) {
         if (Pack.libraryProblem(packDir, id) == null) return READY;
-        Profile prof = Profile.of(id);
+        Profile prof = Pack.host(packDir, id);
         if (prof == null) return -1;
         List<String> older = ShaderLibs.older(packDir, id, BuildConfig.NX_DMSH_VK_CHAIN);
         for (String row : prof.stamp.split(";")) {   // only named here: Pack.restamp checks the hashes when the card is shown (no big file is read now)

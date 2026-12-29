@@ -1329,6 +1329,7 @@ public final class PackService extends Service {
         request.putString("title", j.titleId());
         request.putString("pack", j.pack().getPath());
         request.putString("profile", game.getPath());
+        request.putString("build_key", j.buildKey());
         request.putString("modules", String.join(" ", modules));
         request.putString("build", "v" + found.version + "\t" + String.join("\t", builds));
         request.putString("romfs", romfs);

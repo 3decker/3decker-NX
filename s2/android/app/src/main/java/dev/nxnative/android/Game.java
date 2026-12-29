@@ -146,6 +146,7 @@ final class Game implements GameList.View {
             if (at < 0) out.add(n);
             else out.add(at, n);
             save(c, out);
+            Pack.use(new File(n.packDir), n.titleId);
             return n;
         }
     }

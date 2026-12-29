@@ -114,6 +114,7 @@ public final class OodleService extends Service {
             Os.setenv("DM_OODLE_SERVE", "1", true);
             Os.setenv("DM_OODLE_MODULES", dir, true);
             if (r.getString("dmLog") != null) Os.setenv("DM_LOG", r.getString("dmLog"), true);
+            Profile.use(title, r.getString("build_key"));
             Native.load(title);
             ArrayList<String> argv = new ArrayList<>(Arrays.asList("nxhost", dir));
             if (Native.generated()) {   // (3DECKER-NX: a named game also runs on the generic pair, with its own profile)
@@ -153,6 +154,7 @@ public final class OodleService extends Service {
             request.putString("title", title);
             request.putString("directory", directory.getAbsolutePath());
             if (profile != null) request.putString("profile", new File(profile, "game.tsv").getAbsolutePath());
+            if (profile != null) request.putString("build_key", profile.getParentFile().getParentFile().getName());   // Profile.gamesDir's <build key>/games/<title ID>
         }
 
         String open(String modules, String build, int fd) {

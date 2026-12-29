@@ -51,6 +51,7 @@ public final class GpuPrepareService extends Service {
                 }
                 Pack pack = Pack.read(new File(request.getString("pack")));
                 if (!title.equals(pack.titleId)) throw new IOException("the pack title differs from the import job");
+                Pack.use(pack.dir, title);
                 Native.load(title);
                 String key = Native.configure(pack);
                 File temp = GpuCacheLease.cacheDirectory(getExternalFilesDir(null), title, key);
@@ -102,6 +103,7 @@ public final class GpuPrepareService extends Service {
     }
 
     private void startCapture(Bundle request, String title) throws IOException {
+        Profile.use(title, request.getString("build_key"));
         Native.load(title);
         List<String> args = new ArrayList<>(List.of("nxhost", request.getString("pack")));
         String modules = request.getString("modules");
