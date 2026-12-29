@@ -5,7 +5,8 @@
 // on the aligned 16-byte block that holds the bytes (LDAXP / STLXP), so a neighbour's aligned atomic access to the same bytes is ordered with it as on the console. Bytes that cross a
 // 16-byte block (the console's access would not be one atomic access either) are done under a lock, atomic only against another unaligned access of this kind.
 // Done: LDADD LDCLR LDEOR LDSET LDSMAX LDSMIN LDUMAX LDUMIN, SWP and CAS, 32 and 64 bits, every acquire / release form (all done with acquire and release, which is stronger), and STADD..STUMIN
-// (the same with the result register XZR). The 8 and 16 bit forms cannot be unaligned. Pure: the registers go in and out through lse_regs, so a test runs it without a signal.
+// (the same with the result register XZR). Also LDAR, 16 to 64 bits: Asterwake 2.0's rewriter turns the game's plain load after a store-release into one (this one's does so only in Unity's stream buffer), and a plain load may be
+// unaligned where LDAR may not, across a 16-byte block with FEAT_LSE2 as well: Kirby Air Riders' main+0x28b279c, ldr x8, [x22] with x22 = 0x...0ac, when a race is chosen (2026-12-24). The 8 and 16 bit forms cannot be unaligned. Pure: the registers go in and out through lse_regs, so a test runs it without a signal.
 #pragma once
 #include <stdint.h>
 #include <string.h>
@@ -87,9 +88,30 @@ static inline int lse_do(const lse_insn *d, uint64_t addr, uint64_t rs, uint64_t
     return 1;
 }
 
+// LDAR{H} (w & 0x3FFFFC00 == 0x08DFFC00): the game's own plain load of n bytes, after every earlier store and before every later access. It writes nothing: the page may be read only
+static inline uint64_t lse_ordered_load(uint64_t addr, unsigned n) {
+    uint64_t v = 0;
+    __atomic_thread_fence(__ATOMIC_SEQ_CST);
+#if defined(__aarch64__)   // one instruction, as in the game's code
+    if (n == 8) __asm__ volatile("ldr %0, [%1]" : "=r"(v) : "r"(addr) : "memory");
+    else if (n == 4) __asm__ volatile("ldr %w0, [%1]" : "=r"(v) : "r"(addr) : "memory");
+    else __asm__ volatile("ldrh %w0, [%1]" : "=r"(v) : "r"(addr) : "memory");
+#else
+    memcpy(&v, (const void *)(uintptr_t)addr, n);
+#endif
+    __atomic_thread_fence(__ATOMIC_SEQ_CST);
+    return v;
+}
+
 // Emulate the instruction for the registers r (a SIGBUS at addr): 1 when done (the caller moves the pc on by 4), 0 when it is not one of these or the fault address is not its address
 static inline int lse_emulate(uint32_t insn, lse_regs *r, uint64_t fault_addr) {
     lse_insn d;
+    if ((insn & 0x3FFFFC00u) == 0x08DFFC00u && insn >> 30) {
+        unsigned n = 1u << (insn >> 30), rn = (insn >> 5) & 31, rt = insn & 31; uint64_t at = rn == 31 ? r->sp : r->x[rn];
+        if (at != fault_addr || !(at & (n - 1))) return 0;
+        uint64_t v = lse_ordered_load(at, n); if (rt != 31) r->x[rt] = v;
+        return 1;
+    }
     if (!lse_decode(insn, &d)) return 0;
     uint64_t addr = d.rn == 31 ? r->sp : r->x[d.rn];
     if (addr != fault_addr || !(addr & (d.bytes - 1))) return 0;   // an aligned address does not fault here
