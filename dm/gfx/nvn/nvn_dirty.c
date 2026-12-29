@@ -240,10 +240,53 @@ static int release_span(uintptr_t lo, uintptr_t hi, _Atomic uint64_t *count) {
     }
     return met;
 }
+// 3DECKER-NX: a write that faults again and again on a page no range holds as protected. release_page answers "ours" for a page that is NONE and was protected once (another thread
+// has just made it writable), and the write runs again. But a page left read-only by anything else while its state is NONE (the case the note at nvn_dirty_hold names: "a writer
+// spins forever") answers the same every time: the thread takes a whole core for ever, makes no system call, and no line of the log says so. So such faults are counted by page; a
+// release of the page starts the count again. After STUCK_TRIES of them over STUCK_NS the page is made writable and stamped (its textures upload again), with one line, if its
+// bytes can be read (a page that is only read-only). A page that cannot be read, or that mprotect refuses, is not ours: the crash report then says what it is.
+// The faults counted follow each other (STUCK_GAP_NS at most between two), so chance meetings over a long run never add up. The page is BUSY in every range over it meanwhile, as
+// for any change of its protection. Atomics and mprotect only, but for the line (as busy_wait's). Two pages that share a slot only start each other's count again
+enum { STUCK_SLOTS = 16, STUCK_TRIES = 2000 };
+static const uint64_t STUCK_NS = 200000000ull, STUCK_GAP_NS = 50000000ull;
+static struct { _Atomic uintptr_t page; _Atomic uint64_t t0, last; _Atomic unsigned n; } g_stuck[STUCK_SLOTS];
+static _Atomic unsigned g_stuck_healed;
+static int stuck_free(uintptr_t page) {   // 1 = writable now, 0 = it cannot be, -1 = another thread is changing it
+    int n = atomic_load(&g_nr), took = 0, ok = 1; uint8_t byte;
+    for (int i = 0; i < n && ok == 1; i++) {
+        range_t *r = rg(i); uint8_t st = PG_NONE;
+        if (!live_at(i) || page < r->base || page >= r->end) continue;
+        if (atomic_compare_exchange_strong(&r->state[(page - r->base) >> g_shift], &st, PG_BUSY)) took = i + 1; else ok = -1;
+    }
+    if (ok == 1) ok = !plat_mem_read(page, &byte, 1) && !mp(page, g_pg, PROT_READ | PROT_WRITE);
+    for (int i = 0; i < took; i++) {   // (up to the last one taken: every range over the page before it was taken too)
+        range_t *r = rg(i); if (page < r->base || page >= r->end) continue;
+        uintptr_t p = (page - r->base) >> g_shift; uint8_t st = PG_BUSY;
+        if (atomic_load(&r->state[p]) != PG_BUSY) continue;
+        if (ok == 1) stamp_page(r, p);
+        atomic_compare_exchange_strong(&r->state[p], &st, PG_NONE);
+    }
+    return ok;
+}
+static int stuck_write(uintptr_t page, int released) {   // 1 = run the write again, 0 = not ours
+    unsigned k = (unsigned)((uint32_t)(page >> g_shift) * 0x9E3779B1u >> 16) % STUCK_SLOTS; uint64_t now = plat_abs_time();
+    if (released) { if (atomic_load(&g_stuck[k].page) == page) atomic_store(&g_stuck[k].page, 0); return 1; }
+    uint64_t last = atomic_exchange(&g_stuck[k].last, now);
+    if (atomic_load(&g_stuck[k].page) != page || (now > last && (now - last) * g_tb.numer / g_tb.denom > STUCK_GAP_NS)) {
+        atomic_store(&g_stuck[k].n, 0); atomic_store(&g_stuck[k].t0, now); atomic_store(&g_stuck[k].page, page); return 1; }
+    uint64_t t0 = atomic_load(&g_stuck[k].t0);
+    if (atomic_fetch_add(&g_stuck[k].n, 1) + 1 < STUCK_TRIES || now < t0 || (now - t0) * g_tb.numer / g_tb.denom < STUCK_NS) return 1;
+    atomic_store(&g_stuck[k].page, 0);
+    int r = stuck_free(page); if (r != 1) return r != 0;
+    unsigned h = atomic_fetch_add(&g_stuck_healed, 1) + 1;
+    if (h <= 4 || !(h & (h - 1))) LOG("write that never ended: page %#lx was read-only with no range holding it so; made writable (%u so far)", (unsigned long)page, h);
+    return 1;
+}
+unsigned nvn_dirty_stuck_healed(void) { return atomic_load(&g_stuck_healed); }
 static int on_fault(void *addr, int is_write, void *uc) {
     if (!is_write) return 0;
     (void)uc;
-    uintptr_t a = (uintptr_t)addr, lo = a & ~(g_pg - 1), hi = lo + g_pg; int claimed = 0;   // [lo, hi): what this fault releases, in every range over it
+    uintptr_t a = (uintptr_t)addr, lo = a & ~(g_pg - 1), hi = lo + g_pg; int claimed = 0, released = 0;   // [lo, hi): what this fault releases, in every range over it
     for (unsigned attempt = 0; attempt < SHARED_TRIES; attempt++) {
         uint64_t epoch = atomic_load(&g_shared_ep);
         int ours = 0, shared = 0, n = atomic_load(&g_nr);
@@ -252,6 +295,7 @@ static int on_fault(void *addr, int is_write, void *uc) {
             if (!live_at(i) || a < r->base || a >= r->end) continue;
             uintptr_t f = (a - r->base) >> g_shift, p = f, q = f;
             shared |= atomic_load(&r->shared) != 0;
+            if (atomic_load(&r->state[f]) != PG_NONE) released = 1;   // (protected, or being changed by another thread)
             if (atomic_load(&r->state[f]) == PG_PROT) {   // (a page this range never protected releases nothing around it)
                 if (g_bmask) block_bounds(r, &p, &q);
                 fault_run(r, &p, &q);
@@ -267,7 +311,7 @@ static int on_fault(void *addr, int is_write, void *uc) {
         claimed |= ours;
         if (!ours || shared_still(epoch)) break;   // a protection of shared pages meanwhile may have marked a range this scan had passed
     }
-    return claimed;
+    return claimed && stuck_write(a & ~(g_pg - 1), released);   // 3DECKER-NX
 }
 // Unprotect pages p..q of a range with one mprotect per run of protected pages (a host write over a whole texture, e.g. WriteTexels, used to make one system call per 16 KB page:
 // Link's Awakening, about 275 a frame). Pages another thread is changing are handled one by one after the run so far is finished, so no BUSY page is held while waiting

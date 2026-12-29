@@ -17,6 +17,7 @@ typedef struct { uint32_t numer, denom; } plat_timebase_t;
 #define LOGQ(q, ...) LOG(__VA_ARGS__)
 #define die(...) (LOG(__VA_ARGS__), abort())
 static uint64_t t_clock(void);
+static int plat_mem_read(uint64_t a, void *out, size_t n);
 static void dm_fault_hook_register(int (*f)(void *, int, void *)) { (void)f; }
 static void dm_fault_explain_register(void (*f)(void *)) { (void)f; }
 static void dm_guest_write_prep_register(void (*f)(void *, size_t)) { (void)f; }
@@ -48,6 +49,8 @@ int t_mprotect(void *a, size_t n, int prot) {
     if (prot != PROT_READ && atomic_exchange(&g_race, 0)) { atomic_store(&g_released, 1); for (int i = 0; i < 300 && atomic_load(&g_released) != 2 && !PROTECTING(); i++) nap(); }
     return 0;
 }
+static _Atomic int g_hole[NPG];   // 2: the page cannot be read either
+static int plat_mem_read(uint64_t a, void *out, size_t n) { (void)out; (void)n; return atomic_load(&g_hole[(a - (uint64_t)(uintptr_t)M) / PG]) ? -1 : 0; }
 static int w(size_t page) {   // a game write to the page: how many faults until it lands (over 3: it never does)
     int k = 0;
     while (atomic_load(&g_ro[page]) && k < 4) { k++; if (!on_fault(M + page * PG + 8, 1, NULL)) return 99; }
@@ -154,7 +157,42 @@ static void model(void) {   // four pools over one another, random protections, 
     for (int k = 0; k < 4; k++) if (on[k]) nvn_dirty_remove_range(M + P[k].at);
     for (int i = 0; i < atomic_load(&g_nr); i++) CHECK(!SHARED_OF(rg(i)), "slot %d: shared count left", i);
 }
+// A page read-only that no pool holds as protected (something other than the tracker made it so), written by a thread: its write runs again at every fault, so without an end
+// the thread stays there for ever (the note at nvn_dirty_hold). Returns 1 the write landed, 0 not ours (the crash report), -1 still there after two seconds
+static int stay(size_t page, uint64_t gap) {
+    for (uint64_t t0 = t_clock(); atomic_load(&g_ro[page]); ) {
+        if (t_clock() - t0 > 2000000000ull) return -1;
+        if (!on_fault(M + page * PG + 8, 1, NULL)) return 0;
+        if (gap) { struct timespec t = {0, (long)gap}; nanosleep(&t, NULL); }
+    }
+    return 1;
+}
+static void never_ending(void) {
+    nvn_dirty_add_range(M, 4 * PG); nvn_dirty_add_range(M + 2 * PG, 4 * PG);
+    nvn_dirty_protect(M, 4 * PG); CHECK(w(0) == 1, "the first write lands"); prep_write(M, 6 * PG);
+    void *a = of(0, 4 * PG), *b = of(2 * PG, 4 * PG);
+    for (size_t p = 0; p < 4; p += 3) {   // page 0 is of one pool, page 3 of both
+        uint64_t s = nvn_dirty_now();
+        CHECK(!nvn_dirty_since_span(a, M, 4 * PG, s), "clean before");
+        atomic_store(&g_ro[p], 1);
+        int r = stay(p, 0); CHECK(r == 1, "page %zu: the write lands (%d)", p, r);
+        CHECK(nvn_dirty_since_span(a, M, 4 * PG, s), "page %zu: seen as written", p);
+        if (p == 3) CHECK(nvn_dirty_since_span(b, M + 2 * PG, 4 * PG, s), "page 3: seen through the other pool");
+        atomic_store(&g_ro[p], 0); sane("freed");
+    }
+    // One that cannot be read is not made writable: the crash report has it
+    atomic_store(&g_hole[1], 1); atomic_store(&g_ro[1], 1);
+    int r = stay(1, 0); CHECK(r == 0, "a hole is not ours (%d)", r); CHECK(atomic_load(&g_ro[1]), "and is left as it was");
+    atomic_store(&g_hole[1], 0); atomic_store(&g_ro[1], 0); sane("hole");
+    // Faults far apart are other threads' that came late, not one that never ends: nothing is changed
+    for (int i = 0; i < 3; i++) { CHECK(on_fault(M + 8, 1, NULL), "ours"); struct timespec t = {0, 60000000}; nanosleep(&t, NULL); }
+    // and a page protected and written over and over is the tracker's own work
+    for (int i = 0; i < 5000; i++) { nvn_dirty_protect(M, 4 * PG); CHECK(w(0) == 1, "one fault"); }
+    sane("after");
+    nvn_dirty_remove_range(M); nvn_dirty_remove_range(M + 2 * PG);
+}
 int main(void) {
+    never_ending();
     kept_handle(); run_over_small(); race(0); race(1); model();
     printf("t_nvn_dirty_shared: %d checks, %d failed\n", g_checks, g_fail); return g_fail != 0;
 }

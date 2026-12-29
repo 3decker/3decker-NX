@@ -1828,9 +1828,12 @@ void svc_thread_dump(void) {
         // pushed (x30 = the return address into the wrapper's caller, which the backtrace skips: the wrappers are leaf functions), the guest stack at the SVC follows at +16.
         // Read page by page up to the first unreadable one: a thread waiting near its stack top (a shallow worker) has PROT_NONE stack region above it, and one read would fail whole
         uint64_t *sr = atomic_load(&t->svc_regs);
+        // 3DECKER-NX: with DM_STALL_DUMP also a thread that yields or sleeps: report #3144 (Crysis Remastered) had the render thread waiting for the main thread's mutex and nothing of
+        // what the main thread, asleep between two yields, waited for. Not without it: a crash report's dump stays as it was
+        static int asked = -1; if (asked < 0) { const char *e = getenv("DM_STALL_DUMP"); asked = e && atoi(e) > 0; }
         // 3DECKER-NX: a 32-bit game's modules are not in module_of's table and its frames have no x29 chain: dm/host/a32 names the svc's caller and the stack's return addresses
         if (guest_thread_dump_hook && t->started && !t->exited) guest_thread_dump_hook(t->handle, t->entry, t->arg, t->last_lr, sr && t->wkind ? sr[99] : 0, t->wkind == 1 ? t->waddr : 0);
-        else if (sr && t->wkind) { uint64_t stk[160]; size_t got = 0; uint64_t sa = sr[99], pg = plat_page_size();
+        else if (sr && (t->wkind || asked)) { uint64_t stk[160]; size_t got = 0; uint64_t sa = sr[99], pg = plat_page_size();
             while (got < sizeof stk) { size_t n = sizeof stk - got, room = pg - ((sa + got) & (pg - 1)); if (n > room) n = room;
                 if (plat_mem_read(sa + got, (uint8_t *)stk + got, n)) break;
                 got += n; }
@@ -2066,6 +2069,102 @@ static void still_report(uint64_t now) {   // before dm_thread_cpu, which starts
     for (int k = 0; k < 4; k++) if (pick[k]) LOG("no new picture for %.0f s: %s", idle / 1e9, b[k]);
     if (dm_net_state(net, sizeof net)) LOG("no new picture for %.0f s: the game's own sockets: %s", idle / 1e9, net);
 }
+// 3DECKER-NX: what those lines cannot say (Dying Light #4006 and #1479: the main thread keeps a core busy with no system call, and its stack is empty in the line; Crysis 2 #4254:
+// the main thread yields for ever and the render thread waits for a mutex, with neither's other half named; Wolfenstein II #3670: every thread waits, so none yields and no line comes).
+// From a thread of its own, once no picture has come for STOPPED_NS, and again STOPPED_AGAIN_NS later in the same stop: the main thread, the threads that wait for a mutex, with who
+// holds it (and that thread), and the busiest of the last second. A thread in no guest wait is stopped for the time of a read: in an SVC (a yield, a sleep) its stack at the call,
+// else where it runs, three times 20 ms apart (one address three times over is a loop of a few instructions, or one write that faults for ever). At most STOPPED_MAX times a run;
+// only reads. These lines are of a kind that stays on the phone (Feedback.java KIND_WAITS)
+#define STOPPED_NS 20000000000ull
+#define STOPPED_AGAIN_NS 30000000000ull
+#define STOPPED_MAX 4
+enum { STOPPED_THREADS = 8, STOPPED_LINE = 620 };
+static size_t stopped_code(char *out, size_t n, size_t o, uint64_t a) {
+    module_t *m = module_of((void *)a);
+    if (o < n) o += (size_t)(m ? snprintf(out + o, n - o, " %s+%#llx", m->name, (unsigned long long)(a - (uint64_t)m->base)) : snprintf(out + o, n - o, " (host code)"));
+    return o;
+}
+static size_t stopped_stack(char *out, size_t n, size_t o, uint64_t sa) {   // the words from sa up that are return addresses into the game's code, nearest first
+    uint64_t stk[128], pg = plat_page_size(); size_t got = 0; int frames = 0;
+    while (sa && got < sizeof stk) { size_t k = sizeof stk - got, room = pg - ((sa + got) & (pg - 1)); if (k > room) k = room;
+        if (plat_mem_read(sa + got, (uint8_t *)stk + got, k)) break;
+        got += k; }
+    for (size_t i = 0; i < got / 8 && frames < 14 && o < n; i++) { module_t *f = module_of((void *)stk[i]);
+        if (f && stk[i] - (uint64_t)f->base < f->text_end) { o += (size_t)snprintf(out + o, n - o, " %s+%#llx", f->name, (unsigned long long)(stk[i] - (uint64_t)f->base)); frames++; } }
+    return o;
+}
+static void stopped_thread(thr_t *t, uint64_t now, char *out, size_t n) {   // caller holds G
+    static const char *kinds[] = {"no guest wait", "a mutex", "a condition variable", "an address", "a sync object"};
+    char nb[32]; size_t o = (size_t)snprintf(out, n, "%#x '%s' in %s", t->handle, thr_name(t, nb, sizeof nb), kinds[t->wkind & 7]);
+    if (t->wkind) {
+        o += (size_t)snprintf(out + o, n - o, " for %.1f s", (now - t->w_t0) / 1e9);
+        uint32_t w = 0;
+        if (t->wkind == 1 && t->waddr && !plat_mem_read(t->waddr, &w, sizeof w)) { thr_t *h = lock_owner(w & ~WAITERS_BIT);
+            if (h) o += (size_t)snprintf(out + o, n - o, ", held by %#x '%s'", h->handle, thr_name(h, nb, sizeof nb));
+            else o += (size_t)snprintf(out + o, n - o, ", its word %#x names no live thread", w); }
+        uint64_t *sr = atomic_load(&t->svc_regs);
+        if (o < n) o += (size_t)snprintf(out + o, n - o, "; stack:");
+        if (sr && o < n) stopped_stack(out, n, o, sr[99]);
+        return;
+    }
+    if (t->native_wait) { if (o < n) o += (size_t)snprintf(out + o, n - o, ", in a host wait; stack:"); if (o < n) stopped_stack(out, n, o, t->nat_sp); return; }
+    uint64_t sp = 0; int in_svc = 0;
+    for (int k = 0; k < 3 && !in_svc; k++) {
+        plat_regs_t st; uint64_t *sr = NULL; int have = 0;
+        if (k) usleep(20000);
+        if (t->mport && !plat_thread_suspend(t->mport)) { have = !plat_thread_get_regs(t->mport, &st); sr = atomic_load(&t->svc_regs); if (sr) sp = sr[99]; plat_thread_resume(t->mport); }
+        if (sr) { in_svc = 1; if (o < n) o += (size_t)snprintf(out + o, n - o, ", in svc %#x", t->last_svc); break; }
+        if (!have) { if (o < n) o += (size_t)snprintf(out + o, n - o, ", not read"); break; }
+        if (o < n) o += (size_t)snprintf(out + o, n - o, k ? "," : ", runs at");
+        o = stopped_code(out, n, o, st.pc);
+        if (!k) { if (o < n) o += (size_t)snprintf(out + o, n - o, " (from"); o = stopped_code(out, n, o, st.lr); if (o < n) o += (size_t)snprintf(out + o, n - o, ")"); sp = st.sp; }
+    }
+    if (o < n) o += (size_t)snprintf(out + o, n - o, "; stack:");
+    if (o < n) stopped_stack(out, n, o, sp);   // (a moment later: a thread that has moved on shows words of another call)
+}
+static int stopped_report(char (*b)[STOPPED_LINE], int max) {   // the lines written
+    static struct { uint32_t handle; int64_t us; } was[96]; int nwas = 0, np = 0; thr_t *pick[STOPPED_THREADS];
+    if (max > STOPPED_THREADS) max = STOPPED_THREADS;
+    pthread_mutex_lock(&G);
+    for (thr_t *t = g_all; t && nwas < 96; t = t->all) if (t->started && !t->exited && t->mport) { was[nwas].handle = t->handle; was[nwas++].us = plat_thread_cpu_us(t->mport); }
+    pthread_mutex_unlock(&G);
+    usleep(1000000);
+    uint64_t now = now_ns();
+    pthread_mutex_lock(&G);
+#define STOPPED_ADD(x) do { thr_t *x_ = (x); int seen = !x_ || x_->exited; for (int i_ = 0; i_ < np; i_++) seen |= pick[i_] == x_; if (!seen && np < max) pick[np++] = x_; } while (0)
+    for (thr_t *t = g_all; t; t = t->all) if (t->handle == 0x1001 && t->started) STOPPED_ADD(t);
+    for (thr_t *t = g_all; t && np < max - 2; t = t->all) if (t->started && t->wkind == 1 && t->waddr && now > t->w_t0 && now - t->w_t0 > 5000000000ull) { uint32_t w = 0;
+        STOPPED_ADD(t);
+        if (!plat_mem_read(t->waddr, &w, sizeof w)) STOPPED_ADD(lock_owner(w & ~WAITERS_BIT)); }
+    for (int k = 0; k < 3; k++) { thr_t *best = NULL; int64_t most = 5000;   // (over half a hundredth of a core)
+        for (thr_t *t = g_all; t; t = t->all) { int dup = 0; for (int i = 0; i < np; i++) dup |= pick[i] == t;
+            if (dup || !t->started || t->exited || t->host_owned || !t->mport) continue;
+            for (int i = 0; i < nwas; i++) if (was[i].handle == t->handle) { int64_t d = plat_thread_cpu_us(t->mport) - was[i].us; if (d > most) { most = d; best = t; } } }
+        if (best) STOPPED_ADD(best); }
+#undef STOPPED_ADD
+    for (int i = 0; i < np; i++) stopped_thread(pick[i], now, b[i], sizeof b[i]);
+    pthread_mutex_unlock(&G);
+    return np;
+}
+// When to write: stage = how many times in this stop; a picture in between starts over
+static int stopped_due(uint64_t idle, int *stage, int *said) {
+    if (idle < STOPPED_NS) { *stage = 0; return 0; }
+    if (*stage >= 2 || *said >= STOPPED_MAX || idle < STOPPED_NS + (*stage ? STOPPED_AGAIN_NS : 0)) return 0;
+    ++*stage; ++*said; return 1;
+}
+static void *stopped_main(void *arg) {
+    (void)arg; int stage = 0, said = 0; static char b[STOPPED_THREADS][STOPPED_LINE];
+    plat_thread_set_name("dm-stopped");
+    while (said < STOPPED_MAX) {
+        usleep(2000000);
+        uint64_t idle = crash_watch_idle_ns(); if (!stopped_due(idle, &stage, &said)) continue;
+        int n = stopped_report(b, STOPPED_THREADS);
+        if (crash_watch_idle_ns() < idle) continue;   // a picture came meanwhile
+        for (int i = 0; i < n; i++) LOG("stopped picture: %.0f s: %s", idle / 1e9, b[i]);
+    }
+    return NULL;
+}
+void dm_stopped_watch_start(void) { pthread_t th; if (!pthread_create(&th, NULL, stopped_main, NULL)) pthread_detach(th); }
 // Every 30 s, from a yielding thread: the yields and how they waited, and the process's CPU time (Android has no power line; this one proves which back-off runs). The yields split
 // into those that moved on (a work loop: they return with no host call) and waits; a wait's step is a plain sched_yield (a host busy spin) before the back-off starts, else a back-off
 // sleep (both counts include the spin gates' steps). Then, where there is no power line to print them (Android), the threads that yielded most and the guest threads' CPU (dm_yield_top, dm_thread_cpu)
