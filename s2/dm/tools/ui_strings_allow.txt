@@ -383,6 +383,7 @@ main/java/dev/nxnative/android/PictureFx.java	The sharpest (16x)
 main/java/dev/nxnative/android/PictureFx.java	The sharpest and crisper (may shimmer)
 # 3DECKER-NX: log and report lines, never on a screen
 main/java/dev/nxnative/android/ExitWatch.java	, in the background
+main/java/dev/nxnative/android/ExitWatch.java	 (another version of the game)
 main/java/dev/nxnative/android/GameActivity.java	frame generation: off
 main/java/dev/nxnative/android/MainActivity.java	 before its import
 main/java/dev/nxnative/android/MainActivity.java	an unknown title

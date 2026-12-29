@@ -88,13 +88,14 @@ final class GameSettings {
 
     /** A game this app has no profile for, prepared from its own files alone: never shown as a game that is known to work, on every tab, with what it starts without */
     private static void untestedCard(MainActivity a, LinearLayout content, Game g) {
-        Profile p = Profile.of(g.titleId);
-        if (p == null || !p.generated) return;
+        Profile p = Pack.host(new File(g.packDir), g.titleId), listed = Profile.curated(g.titleId);
+        if (listed != null && Profile.dumpKey(new File(g.gameDir), g.titleId) == null || p == null || listed == null && !p.generated) return;
         LinearLayout card = Ui.add(content, Ui.card(a), 12);
         card.setPadding(Ui.dp(a, 14), Ui.dp(a, 12), Ui.dp(a, 14), Ui.dp(a, 12));
         card.addView(Ui.text(a, Words.s("prepare_untested_title", "Not tested"), 14, R.color.bn_text, 700));
         String lacks = Pack.incomplete(new File(g.packDir), g.titleId);
-        TextView t = Ui.add(card, Ui.small(a, Words.s("prepare_untested_text", "This app has no settings of its own for this game: it is prepared from its files alone. It may not start or may look wrong.") + (lacks == null ? "" : "\n" + lacks)), 4);
+        TextView t = Ui.add(card, Ui.small(a, (listed != null ? Tx.s(R.string.prepare_untested_version_text, listed.supportedShort())
+                : Words.s("prepare_untested_text", "This app has no settings of its own for this game: it is prepared from its files alone. It may not start or may look wrong.")) + (lacks == null ? "" : "\n" + lacks)), 4);
         t.setTextSize(12);
     }
 

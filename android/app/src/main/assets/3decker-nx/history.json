@@ -4609,6 +4609,28 @@
    ]
   },
   {
+   "id": "2.0.4-switch2-version-sin-probar",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Switch 2: ya puedes preparar una versión de un juego que la app no conoce (otra actualización, o el juego sin actualizar). Antes salía una imagen negra o no terminaba. La app te avisa de que está sin probar y de que puede ir peor que la versión conocida; la versión conocida, si ya la tienes preparada, sigue igual. Haz antes una copia de tu partida. En prueba.",
+    "pt": "Switch 2: agora você pode preparar uma versão de um jogo que o app não conhece (outra atualização, ou o jogo sem atualizar). Antes a tela ficava preta ou a preparação não terminava. O app avisa que ela não foi testada e que pode rodar pior que a versão conhecida; a versão conhecida, se já estiver preparada, continua igual. Faça antes uma cópia do seu save. Em teste.",
+    "en": "Switch 2: you can now prepare a version of a game that the app does not know (another update, or the game without its update). Before, the screen stayed black or preparing did not finish. The app tells you that it is untested and that it may run worse than the known version; the known version, if you have it prepared, stays as it is. Copy your save first. Being tested."
+   },
+   "area": "app",
+   "reports": [
+    3625,
+    3402,
+    3616
+   ]
+  },
+  {
    "id": "2.0.4-switch2-sin-perfil",
    "version": "2.0.4",
    "date": "-",
@@ -5963,6 +5985,28 @@
     3528,
     3752,
     3784
+   ]
+  },
+  {
+   "id": "2.0.4-devil-may-cry-5-inicio",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "0400CA902660C000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Se cerraba la primera vez, mientras se preparaban los gráficos, con drivers Turnip. Hay una opción nueva para probar, apagada: «Prepare the graphics calmly». El primer arranque tarda unos minutos más. No está probada con el juego: cuéntanos cómo va.",
+    "pt": "Fechava na primeira vez, enquanto os gráficos eram preparados, com drivers Turnip. Há uma opção nova para testar, desligada: «Prepare the graphics calmly». A primeira inicialização leva alguns minutos a mais. Não foi testada com o jogo: conte como foi.",
+    "en": "It closed on the first start, while the graphics were being prepared, with Turnip drivers. There is a new option to try, off by default: «Prepare the graphics calmly». The first start takes a few minutes longer. Not tested with the game: tell us how it goes."
+   },
+   "reports": [
+    3564,
+    3568
    ]
   },
   {

@@ -1298,6 +1298,10 @@
     <string name="prepare_add_the_update">このゲームにはアップデート %1$s が必要ですが、これらのファイルには含まれていません。そのアップデートをゲームに追加してから、もう一度準備してください。</string>
     <string name="prepare_untested_title">未確認</string>
     <string name="prepare_untested_text">このゲーム専用の設定はありません。ゲームのファイルだけから準備します。起動しない、または正しく表示されないことがあります。</string>
+    <string name="prepare_untested_version_title">%1$sの未確認バージョン</string>
+    <string name="prepare_untested_version_ask">お持ちの%1$sは「%2$s」です。アプリが対応しているのは「%3$s」で、修正と設定はそのバージョン専用です。お持ちのバージョンは、それらを使わず、ゲームのファイルだけから準備できます。未確認のため、表示が乱れる、対応バージョンより動作が悪い、起動しないことがあります。すでに準備したものはそのまま残ります。</string>
+    <string name="prepare_untested_version_saves">ゲームのセーブはすべてのバージョンで共通です。先にコピーしてください（ゲームのページのセーブ）。あるバージョンのセーブは、古いバージョンで開けないことがあります。</string>
+    <string name="prepare_untested_version_text">アプリが対応しているのはこのゲームの「%1$s」で、お持ちのバージョンではありません。そのバージョンの修正と設定を使わず、ゲームのファイルだけから準備します。表示が乱れる、動作が悪い、起動しないことがあります。</string>
     <string name="prepare_incomplete">このゲームは不完全な状態で始まります。読み取れなかったファイル: %1$d。変換できなかったシェーダー: %2$d。画面の一部が表示されないことがあります。</string>
     <string name="prepare_no_shaders_in_files">このゲームのファイルにシェーダーが見つからなかったため、プレイ中に作成します。最初の数分は画面が黒い、または不完全なことがあります。</string>
     <string name="prepare_no_shader_built">" このゲームのシェーダーを1つも変換できなかったため、このバージョンのアプリではプレイできません。"</string>

@@ -1279,6 +1279,10 @@
     <string name="prepare_add_the_update">Questo gioco ha bisogno del suo aggiornamento %1$s e questi file non lo contengono. Aggiungi quell\'aggiornamento al gioco, poi preparalo di nuovo.</string>
     <string name="prepare_untested_title">Non provato</string>
     <string name="prepare_untested_text">L\'app non ha impostazioni proprie per questo gioco: lo prepara solo dai suoi file. Potrebbe non avviarsi o vedersi male.</string>
+    <string name="prepare_untested_version_title">Versione non provata di %1$s</string>
+    <string name="prepare_untested_version_ask">La tua copia di %1$s: %2$s. L\'app conosce %3$s, e le sue correzioni e impostazioni valgono solo per quella versione. Può preparare la tua con i soli file del gioco, senza di esse. Non è provata: può vedersi male, andare peggio della versione che l\'app conosce o non avviarsi. Quello che hai già preparato resta com\'è.</string>
+    <string name="prepare_untested_version_saves">Tutte le versioni di un gioco usano lo stesso salvataggio. Fanne prima una copia (pagina del gioco, Salvataggi): un salvataggio fatto con una versione può non aprirsi in una più vecchia.</string>
+    <string name="prepare_untested_version_text">L\'app conosce %1$s di questo gioco, non la versione che hai. È preparato con i soli file del gioco, senza le correzioni e le impostazioni di quella versione: può vedersi male, andare peggio o non avviarsi.</string>
     <string name="prepare_incomplete">Questo gioco parte incompleto. File che non è stato possibile leggere: %1$d. Shader che non è stato possibile tradurre: %2$d. Possono mancare parti dell\'immagine.</string>
     <string name="prepare_no_shaders_in_files">L\'app non ha trovato shader nei file di questo gioco, quindi li crea mentre giochi. I primi minuti possono essere neri o incompleti.</string>
     <string name="prepare_no_shader_built">" Nessuno shader di questo gioco è stato tradotto, quindi non si può giocare con questa versione dell\'app."</string>

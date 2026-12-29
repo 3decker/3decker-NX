@@ -1263,6 +1263,10 @@
     <string name="prepare_add_the_update">이 게임에는 업데이트 %1$s이(가) 필요한데, 이 파일에는 들어 있지 않아요. 그 업데이트를 게임에 추가한 다음 다시 준비하세요.</string>
     <string name="prepare_untested_title">테스트 안 됨</string>
     <string name="prepare_untested_text">이 게임을 위한 전용 설정이 앱에 없어서 게임 파일만으로 준비해요. 시작되지 않거나 화면이 이상할 수 있어요.</string>
+    <string name="prepare_untested_version_title">%1$s의 테스트되지 않은 버전</string>
+    <string name="prepare_untested_version_ask">가지고 있는 %1$s 버전: %2$s. 앱이 아는 버전은 %3$s이며, 수정과 설정은 그 버전에만 해당합니다. 가지고 있는 버전은 그것 없이 게임 파일만으로 준비할 수 있습니다. 테스트되지 않았으므로 화면이 잘못 보이거나, 앱이 아는 버전보다 느리거나, 시작되지 않을 수 있습니다. 이미 준비한 것은 그대로 남습니다.</string>
+    <string name="prepare_untested_version_saves">게임의 모든 버전은 같은 세이브를 사용합니다. 먼저 복사해 두세요(게임 페이지의 세이브). 한 버전에서 만든 세이브가 더 오래된 버전에서 열리지 않을 수 있습니다.</string>
+    <string name="prepare_untested_version_text">앱이 아는 이 게임의 버전은 %1$s이며, 가지고 있는 버전이 아닙니다. 그 버전의 수정과 설정 없이 게임 파일만으로 준비합니다. 화면이 잘못 보이거나, 느리거나, 시작되지 않을 수 있습니다.</string>
     <string name="prepare_incomplete">이 게임은 일부가 빠진 채 시작돼요. 읽지 못한 파일: %1$d개. 변환하지 못한 셰이더: %2$d개. 화면 일부가 보이지 않을 수 있어요.</string>
     <string name="prepare_no_shaders_in_files">이 게임의 파일에서 셰이더를 찾지 못해서 플레이하는 동안 만들어요. 처음 몇 분은 화면이 검거나 일부만 보일 수 있어요.</string>
     <string name="prepare_no_shader_built">" 이 게임의 셰이더를 하나도 변환하지 못해서 이 버전의 앱으로는 플레이할 수 없어요."</string>

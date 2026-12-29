@@ -168,7 +168,7 @@ final class NxPlayback {
     static String[] buildRows(Pack pack) throws IOException {
         if (!supports(pack))
             throw new IOException(Tx.s(R.string.nx_single_program));
-        Profile known = Profile.of(pack.titleId);
+        Profile known = pack.host();
         // A generated scan includes source-only NSOs such as rtld. The rewritten
         // modules must match the pack exactly, and the archive must match *all* sources.
         Map<String, String> builds = new TreeMap<>(BuildCheck.builds(pack));
@@ -183,7 +183,7 @@ final class NxPlayback {
 
     private static Map<String, byte[]> markers(File game, Pack pack) throws IOException {
         Map<String, byte[]> markers = new LinkedHashMap<>();
-        Profile profile = Profile.of(pack.titleId);
+        Profile profile = pack.host();
         if (profile == null || profile.romfsChecks.isEmpty()) return markers;
         String romfs = pack.romfsPath(game);
         if (romfs == null) throw new IOException(Tx.s(R.string.nx_build_ids));
@@ -498,7 +498,7 @@ final class NxPlayback {
     }
 
     private static String checks(Pack pack) throws IOException {
-        Profile profile = Profile.of(pack.titleId);
+        Profile profile = pack.host();
         if (profile == null || !pack.aoc.isEmpty() || !supports(pack))
             throw new IOException(Tx.s(R.string.nx_only_unavailable));
         for (String module : pack.modules)

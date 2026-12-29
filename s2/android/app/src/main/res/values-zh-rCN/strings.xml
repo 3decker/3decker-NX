@@ -1263,6 +1263,10 @@
     <string name="prepare_add_the_update">此游戏需要更新 %1$s，但这些文件中没有。请将该更新添加到游戏，然后重新准备。</string>
     <string name="prepare_untested_title">未测试</string>
     <string name="prepare_untested_text">应用没有针对此游戏的专用设置，仅根据游戏文件进行准备。游戏可能无法启动或显示错误。</string>
+    <string name="prepare_untested_version_title">%1$s 的未测试版本</string>
+    <string name="prepare_untested_version_ask">你的 %1$s 是 %2$s。应用已知的是 %3$s，其修复和设置只适用于该版本。应用可以不用这些，仅凭游戏文件准备你的版本。此版本未经测试：画面可能有误，运行可能不如已知版本，或无法启动。你已准备好的内容保持不变。</string>
+    <string name="prepare_untested_version_saves">同一游戏的所有版本共用一个存档。请先备份（游戏页面的存档）：某个版本的存档可能无法在更旧的版本中打开。</string>
+    <string name="prepare_untested_version_text">应用已知的是此游戏的 %1$s，不是你的版本。游戏仅凭其文件准备，不含该版本的修复和设置：画面可能有误，运行可能较差，或无法启动。</string>
     <string name="prepare_incomplete">此游戏以不完整的状态启动。无法读取的文件：%1$d。无法转换的着色器：%2$d。部分画面可能缺失。</string>
     <string name="prepare_no_shaders_in_files">应用在此游戏的文件中没有找到着色器，因此会在您游玩时创建。最初几分钟画面可能是黑的或不完整。</string>
     <string name="prepare_no_shader_built">" 此游戏的着色器一个也无法转换，因此无法用此版本的应用游玩。"</string>

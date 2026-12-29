@@ -1279,6 +1279,10 @@
     <string name="prepare_add_the_update">Ce jeu a besoin de sa mise à jour %1$s, et ces fichiers ne la contiennent pas. Ajoutez cette mise à jour au jeu, puis préparez-le à nouveau.</string>
     <string name="prepare_untested_title">Non testé</string>
     <string name="prepare_untested_text">L\'application n\'a pas de réglages propres à ce jeu : il est préparé à partir de ses seuls fichiers. Il peut ne pas démarrer ou s\'afficher mal.</string>
+    <string name="prepare_untested_version_title">Version non testée de %1$s</string>
+    <string name="prepare_untested_version_ask">Votre copie de %1$s : %2$s. L\'app connaît %3$s, et ses corrections et réglages ne valent que pour cette version. Elle peut préparer la vôtre avec ses seuls fichiers, sans eux. Non testée : l\'image peut être incorrecte, le jeu peut tourner moins bien que la version connue ou ne pas démarrer. Ce que vous avez déjà préparé reste tel quel.</string>
+    <string name="prepare_untested_version_saves">Toutes les versions d\'un jeu utilisent la même sauvegarde. Copiez-la d\'abord (page du jeu, Parties) : une sauvegarde faite avec une version peut ne pas s\'ouvrir dans une plus ancienne.</string>
+    <string name="prepare_untested_version_text">L\'app connaît %1$s de ce jeu, pas la version que vous avez. Il est préparé avec ses seuls fichiers, sans les corrections et réglages de cette version : l\'image peut être incorrecte, le jeu peut tourner moins bien ou ne pas démarrer.</string>
     <string name="prepare_incomplete">Ce jeu démarre incomplet. Fichiers illisibles : %1$d. Shaders non traduits : %2$d. Des parties de l\'image peuvent manquer.</string>
     <string name="prepare_no_shaders_in_files">L\'application n\'a trouvé aucun shader dans les fichiers de ce jeu : elle les crée pendant que vous jouez. Les premières minutes peuvent être noires ou incomplètes.</string>
     <string name="prepare_no_shader_built">" Aucun shader de ce jeu n\'a pu être traduit : il n\'est pas jouable avec cette version de l\'application."</string>

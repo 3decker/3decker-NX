@@ -166,6 +166,7 @@ class Test {
         String[] modules = {"main","sdk"};
         Map<String,String> sourceBuilds = new HashMap<>(Map.of("main","a","sdk","b","rtld","c"));
         static Pack read(File f) throws IOException {return new Pack();}
+        Profile host() { return Profile.of(titleId); }
 ''' + key + '\n    }\n' + methods + '''
     public static void main(String[] args) throws Exception {
         Context c = new Context();

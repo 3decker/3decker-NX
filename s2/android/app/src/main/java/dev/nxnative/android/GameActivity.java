@@ -132,6 +132,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         String id = String.valueOf(getIntent().getStringExtra("title_id"));
         // The run's exit record and the uncaught-exception handler (ExitWatch): first, so even a failure below reaches the launcher's notice. A new record only for a new run
         ExitWatch.game(this, id, getIntent().getStringExtra("name"), saved == null && !hostRunning);
+        if (getIntent().getStringExtra("pack") != null) Pack.use(new File(getIntent().getStringExtra("pack")), id);   // 3DECKER-NX: a version its profile does not list runs without it
         try {
             Native.load(id);
         } catch (IllegalStateException e) {
@@ -1256,7 +1257,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             String gpuNote = settingsEnv(id, env);
             // 3DECKER-NX: only for a game without a profile of its own; one with a profile gets its language as before
             Profile langProf = Profile.of(id);
-            String languages = langProf != null && langProf.generated && Profile.curated(id) == null ? DumpLayout.languages(game) : null;   // the host gives the game only a language it has, as a console does (hle_oe.c dm_lang_limit)
+            String languages = langProf != null && langProf.generated ? DumpLayout.languages(game) : null;   // the host gives the game only a language it has, as a console does (hle_oe.c dm_lang_limit)
             if (languages != null) env.add("DM_LANGS=" + languages);
             S2Hooks.played(this, id, pack.application);   // 3DECKER-NX: the drivers tried with this game (a report asks for 3 first); once a start: the GPU check and the shader layer start() waits for are done here
             cheatsEnv(id, pack, packDir, env);

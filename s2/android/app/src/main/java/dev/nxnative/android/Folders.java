@@ -340,11 +340,12 @@ final class Folders {
     static void setPack(MainActivity a, String id, File pack) {
         List<Game> list = Game.load(a);
         Profile profile = Pack.profileFor(pack, id);
-        Profile title = Profile.of(id);
+        Profile title = Pack.host(pack, id);
         if (title != null && title.generated && profile == null) return;
         for (int i = 0; i < list.size(); i++) {
             Game x = list.get(i);
             if (profile != null && profile.generated && !profile.buildKey.equals(Profile.dumpKey(new File(x.gameDir), id))) continue;
+            if (profile != null && !profile.generated && Profile.dumpKey(new File(x.gameDir), id) != null) continue;   // 3DECKER-NX: another card of the game, whose version the profile does not list
             if (x.titleId.equals(id)) list.set(i, new Game(x.titleId, x.name, x.gameDir, pack.getPath()));
         }
         Game.save(a, list);

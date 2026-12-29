@@ -1271,6 +1271,10 @@
     <string name="prepare_add_the_update">Bu oyun %1$s güncellemesine ihtiyaç duyuyor ve bu dosyalarda o güncelleme yok. Güncellemeyi oyuna ekleyin, sonra oyunu yeniden hazırlayın.</string>
     <string name="prepare_untested_title">Test edilmedi</string>
     <string name="prepare_untested_text">Uygulamada bu oyuna özel ayar yok: oyun yalnızca kendi dosyalarından hazırlanır. Başlamayabilir veya yanlış görünebilir.</string>
+    <string name="prepare_untested_version_title">%1$s: test edilmemiş sürüm</string>
+    <string name="prepare_untested_version_ask">%1$s kopyanız: %2$s. Uygulamanın bildiği sürüm: %3$s; düzeltmeleri ve ayarları yalnızca o sürüm içindir. Sizinkini bunlar olmadan, yalnızca oyunun dosyalarından hazırlayabilir. Test edilmedi: görüntü hatalı olabilir, bilinen sürümden daha kötü çalışabilir veya açılmayabilir. Daha önce hazırladıklarınız olduğu gibi kalır.</string>
+    <string name="prepare_untested_version_saves">Bir oyunun tüm sürümleri aynı kaydı kullanır. Önce onu kopyalayın (oyunun sayfası, Kayıtlar): bir sürümde yapılan kayıt daha eski bir sürümde açılmayabilir.</string>
+    <string name="prepare_untested_version_text">Uygulama bu oyunun şu sürümünü biliyor: %1$s; sizdekini değil. O sürümün düzeltmeleri ve ayarları olmadan, yalnızca dosyalarından hazırlanır: görüntü hatalı olabilir, daha kötü çalışabilir veya açılmayabilir.</string>
     <string name="prepare_incomplete">Bu oyun eksik başlıyor. Okunamayan dosyalar: %1$d. Çevrilemeyen gölgelendiriciler: %2$d. Görüntünün bazı bölümleri eksik olabilir.</string>
     <string name="prepare_no_shaders_in_files">Uygulama bu oyunun dosyalarında gölgelendirici bulamadı, bu yüzden onları siz oynarken oluşturur. İlk dakikalar siyah veya eksik olabilir.</string>
     <string name="prepare_no_shader_built">" Bu oyunun hiçbir gölgelendiricisi çevrilemedi, bu yüzden uygulamanın bu sürümüyle oynanamaz."</string>
