@@ -4959,7 +4959,7 @@ void vka_dispatch(vka_dstate *d, const p_dispatch *dp) {
     }
     g_vdm_why = VKDM_LAYOUT;
     vka_layout lay; if (!vka_layout_of(sh, 1, &lay)) SKIP("dispatch skipped: no pipeline layout");
-    int may_skip = !vkps_single_buffer_writer(sh[5]->e, sh[5]->b, dp->x, dp->y, dp->z, dp->ind);
+    int may_skip = !vkps_single_buffer_writer(sh[5]->e, sh[5]->b, dp->x, dp->y, dp->z, dp->ind) && !vkps_small_image_writer(sh[5]->e, sh[5]->b, dp->x, dp->y, dp->z, dp->ind);
     VkPipeline p = vka_cs_pipeline_frame(sh[5], &lay, may_skip);   // (VK_NULL_HANDLE while being made in the background, DM_VK_CS_ASYNC: the dispatch skipped)
     if (vka_nan_on()) vka_tex_watch_dispatch(sh[5]->key);
     g_vdm_why = p ? VKDM_OTHER : vka_pso_last_pending() ? VKDM_PENDING : VKDM_PIPE;

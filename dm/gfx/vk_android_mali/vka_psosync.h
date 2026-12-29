@@ -46,6 +46,22 @@ enum { VKPS_SMALL = 1, VKPS_WRITES = 2, VKPS_COPYBACK = 3,   // the reason vkps_
        VKPS_SMALL_PX = 64,                // a small target's side at most
        VKPS_LAYERED_PX = 128 };           // a small layered target's side at most (more than one layer; PEANUTS)
 
+// 3DECKER-NX: from Peanuts Native #4140 (Filip722, GPL-3.0). A small 2D fill can initialise a table the game keeps (Hogwarts Legacy, a 16x16 table of where the ground's texture tiles
+// are: skipped once, the ground stayed black). The dispatch's own size counts: the same shader also clears full-size targets. Only one writable image and uniform inputs: no filters
+static inline int vkps_small_image_writer(const dmsh_vk_entry *e, const dmsh_vk_bind *b, int x, int y, int z, uint64_t indirect) {
+    if (indirect || x <= 0 || y <= 0 || z != 1 || !e->local[0] || !e->local[1] || e->local[2] != 1) return 0;
+    if ((uint64_t)x * e->local[0] > VKPS_SMALL_PX || (uint64_t)y * e->local[1] > VKPS_SMALL_PX) return 0;
+    enum { VKPS_STORAGE_IMAGE = 3, VKPS_UNIFORM_BUFFER = 6, VKPS_DIM_2D = 1 };   // VkDescriptorType and SPIR-V Dim
+    int image = 0;
+    for (unsigned i = 0; i < e->bind_count; i++) {
+        if (b[i].desc == VKPS_UNIFORM_BUFFER) continue;
+        if (image || b[i].desc != VKPS_STORAGE_IMAGE || b[i].count != 1 || b[i].flags != DMSH_VK_BF_RW) return 0;
+        if ((b[i].dim & ~(DMSH_VK_DIM_SINT | DMSH_VK_DIM_UINT)) != VKPS_DIM_2D) return 0;
+        image = 1;
+    }
+    return image;
+}
+
 // The draw as draw_body knows it where the pipeline is looked up. w, h: the pass's target in the game's own pixels (0: not known); layers: the pass's layers
 // (0 or 1: one); writes: the shaders write memory, or the rasterizer is off
 // 3DECKER-NX: copyback: its colour target is block-compressed, drawn through a shadow copied back at the pass end (R.bc with no staging buffer, vka_draw.c bcrt_attach). After peanuts-native #3918 (GPL-3.0)
