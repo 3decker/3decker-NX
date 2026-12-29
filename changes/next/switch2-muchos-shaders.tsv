@@ -4,7 +4,7 @@ kind	estabilidad
 status	en prueba
 tier	todas
 reports	4179
-es	Un juego de Switch 2 sin perfil propio ya no queda como listo si falta gran parte de sus shaders: la preparación se detiene y dice cuántos no se pudieron traducir. Si fallan unos pocos, sigue sin ellos y te avisa, como antes.
-pt	Um jogo de Switch 2 sem perfil próprio não fica mais como pronto se falta grande parte dos seus shaders: a preparação para e diz quantos não puderam ser traduzidos. Se poucos falham, ela segue sem eles e avisa você, como antes.
-en	A Switch 2 game without a profile of its own is no longer shown as ready when a large part of its shaders is missing: preparing stops and says how many could not be translated. If only a few fail, it goes on without them and tells you, as before.
+es	Un juego de Switch 2 sin perfil propio ya no queda como listo sin avisarte si falta gran parte de sus shaders: la preparación se detiene, dice cuántos no se pudieron traducir y te deja probar de todos modos sin ellos. Si fallan unos pocos, sigue sola y te avisa, como antes.
+pt	Um jogo de Switch 2 sem perfil próprio não fica mais como pronto sem avisar você quando falta grande parte dos seus shaders: a preparação para, diz quantos não puderam ser traduzidos e deixa você tentar mesmo assim sem eles. Se poucos falham, ela segue sozinha e avisa você, como antes.
+en	A Switch 2 game without a profile of its own is no longer shown as ready without asking you when a large part of its shaders is missing: preparing stops, says how many could not be translated and lets you try anyway without them. If only a few fail, it goes on by itself and tells you, as before.
 source	prepare_partial.py too_many; not run on a phone

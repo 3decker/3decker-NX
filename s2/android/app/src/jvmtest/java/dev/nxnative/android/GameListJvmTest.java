@@ -632,6 +632,16 @@ public final class GameListJvmTest {
         write(lost, "00000000000000bb\tps\ttranslation failed\tbad code\n");
         check(Pack.libraryProblem(pack.dir, tid) == null && Pack.incomplete(pack.dir, tid).contains("read: 0") && Pack.incomplete(pack.dir, tid).contains("translated: 1"),
                 "one that says which shader did not build plays, and the player is told: " + Pack.libraryProblem(pack.dir, tid));
+        // Try anyway with most of the set missing (12 of 20): the finished pack is current each time it is asked, so no opening offers to prepare it again
+        StringBuilder rows = new StringBuilder();
+        for (int i = 0; i < 12; i++) rows.append(String.format("%016x\tps\ttranslation failed\tbad code\n", i));
+        write(stamp, "game\t" + tid + "\ninputs\t123456abcdef\ncount\t20\n");
+        write(lib, library(tid, 8)); write(lost, rows.toString());
+        for (int open = 0; open < 2; open++)
+            check(Pack.libraryProblem(pack.dir, tid) == null && Pack.incomplete(pack.dir, tid).contains("translated: 12"), "12 of 20 left out by choice: plays, counted: " + Pack.libraryProblem(pack.dir, tid));
+        write(lib, library(tid, 7));
+        check(Pack.libraryProblem(pack.dir, tid) != null, "a shader that is neither in the library nor listed still counts as missing");
+        write(lib, library(tid, 2)); write(lost, "00000000000000bb\tps\ttranslation failed\tbad code\n");
         write(stamp, "game\t" + tid + "\ninputs\t123456abcdef\ncount\t3\nunreadable\t2\n");
         check(Pack.incomplete(pack.dir, tid).contains("read: 2") && !Pack.asksAll(pack.dir, tid), "what the search could not read is counted: " + Pack.incomplete(pack.dir, tid));
         Files.delete(lost.toPath()); Files.delete(lib.toPath());

@@ -1297,7 +1297,7 @@
     <string name="prepare_incomplete">Ta gra startuje niekompletna. Pliki, których nie udało się odczytać: %1$d. Shadery, których nie udało się przetłumaczyć: %2$d. Może brakować części obrazu.</string>
     <string name="prepare_no_shaders_in_files">Aplikacja nie znalazła shaderów w plikach tej gry, więc tworzy je podczas gry. Pierwsze minuty mogą być czarne lub niekompletne.</string>
     <string name="prepare_no_shader_built">" Nie udało się przetłumaczyć żadnego shadera tej gry, więc nie da się w nią grać w tej wersji aplikacji."</string>
-    <string name="prepare_too_many_shaders_not_built">" Nie udało się przetłumaczyć zbyt wielu shaderów tej gry: %1$s z %2$s. Biblioteka shaderów nie powstała, więc nie da się w nią grać w tej wersji aplikacji."</string>
+    <string name="prepare_many_shaders_not_built">" Nie udało się przetłumaczyć wielu shaderów tej gry: %1$s z %2$s, więc nie powstała biblioteka shaderów. Spróbuj mimo to tworzy ją bez nich (te części mogą się nie pokazać)."</string>
     <string name="prepare_search_read_error">" Aplikacja nie mogła odczytać wszystkich plików gry i nie znalazła jej shaderów. Skopiuj grę ponownie na to urządzenie i dotknij Ponów."</string>
     <string name="prepare_search_again">Poszukaj shaderów ponownie</string>
     <string name="prepare_graphics_not_supported">Ta gra rysuje w sposób, którego aplikacja jeszcze nie obsługuje, więc nie da się w nią grać w tej wersji aplikacji.</string>

@@ -1132,6 +1132,7 @@ public final class PackService extends Service {
         }
         // Pack checks generated libraries against the complete scan, even after a Try anyway at an earlier step.
         PackEngine.setenv("DMSH_VK_REQUIRE_ALL", !generated && j.relaxed() ? "0" : "1");
+        PackEngine.setenv("DM_SHADERS_ANYWAY", j.tryAnyway() ? "1" : "0");   // prepare_partial.py: more missing shaders than its limit, the player's choice
         PackEngine.setenv("DM_GAMES_DIR", generated ? profile.gamesDir.getPath() : "");
         PackEngine.setenv("DM_GAMES_FIRST", generated ? "1" : "");
         if (generated) {
@@ -1224,7 +1225,7 @@ public final class PackService extends Service {
             String why = tail.reason();   // the last [RED] line, or a traceback's last line after it (PrepareText.StopReason)
             // 3DECKER-NX: a few shaders that do not translate never cost the library, also with the shader layer off (#4179); an unread file only with it
             // Once more, from the kept results: only what did not read or build is tried again, then left out and counted (Pack.incomplete tells the player)
-            if (generated && !engine.simulated() && (s.equals("shaders") || ShaderLibs.layerCovers(j.titleId(), Prefs.layerEnv(this, j.titleId()))) && PrepareText.canLeaveOut(why) && leavesOut.add(s)) {
+            if (generated && !engine.simulated() && (s.equals("shaders") || ShaderLibs.layerCovers(j.titleId(), Prefs.layerEnv(this, j.titleId()))) && PrepareText.canLeaveOut(why, j.tryAnyway()) && leavesOut.add(s)) {
                 stepLog(j, "tries again, and goes on without what still fails: " + why);
                 return "interrupted";
             }

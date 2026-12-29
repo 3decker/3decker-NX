@@ -2,7 +2,8 @@
 
 The shaders step runs this only after prepare_shaders.py stopped on shaders that did not build (PackService leavesOut), with the same arguments. The kept results are used
 and the failed shaders tried again. What still fails is listed in <cache>/v-<DMSH_VK_CHAIN>/failed.tsv (key, stage, status, error) beside the library: ShaderLibs.failed
-counts its rows for the player and pack_android.py copies it. When none builds, or more than a few (too_many), no library is kept.
+counts its rows for the player and pack_android.py copies it. When none builds no library is kept, nor when more than
+a few fail (too_many), unless the player chose Try anyway (DM_SHADERS_ANYWAY=1).
 After Asterwake's DMSH_VK_PARTIAL (5620caaa8, GPL-3.0), kept out of vk_android_build.py and prepare_shaders.py so that neither the library version nor the kept results change.
 """
 import json
@@ -25,15 +26,15 @@ def stages(path):
 
 
 def too_many(bad, total):
-    """Whether bad of total shaders are more than a library may lack: over FEW and over one in SHARE. A library without most of its game must not pass as finished"""
+    """Whether bad of total shaders are more than a library may lack without asking the player: over FEW and over one in SHARE. A library without most of its game must not pass as finished"""
     return bad > FEW and bad * SHARE > total
 
 
-def record(folder, stage_of):
-    """Lists the shaders the library in folder was written without → how many. Stops, and leaves no library, when none built or too many did not"""
+def record(folder, stage_of, anyway=False):
+    """Lists the shaders the library in folder was written without → how many. Stops, and leaves no library, when none built, or too many did not and anyway is not set"""
     results = json.loads((folder / STATUS).read_text(encoding='utf-8'))
     bad = [r for r in results if r['st'] != 'ok']
-    if bad and (len(bad) == len(results) or too_many(len(bad), len(results))):
+    if bad and (len(bad) == len(results) or too_many(len(bad), len(results)) and not anyway):
         for name in (dmsh_chain.STAMP, LIBRARY): (folder / name).unlink(missing_ok=True)
         if len(bad) < len(results): sys.exit(f'[RED] {len(bad)} of {len(results)} shaders did not build: no library written (too many to go on without them)')
         sys.exit(f'[RED] none of {len(results)} shaders did build: no shader library was kept')
@@ -64,7 +65,7 @@ def main():
     for name in (STATUS, RECORD): (folder / name).unlink(missing_ok=True)
     os.environ['DMSH_VK_REQUIRE_ALL'] = '0'
     prepare_shaders.main()
-    record(folder, stages(prepare_shaders.split.GAME.table('shader_map.tsv')))
+    record(folder, stages(prepare_shaders.split.GAME.table('shader_map.tsv')), os.environ.get('DM_SHADERS_ANYWAY') == '1')
 
 
 if __name__ == '__main__':

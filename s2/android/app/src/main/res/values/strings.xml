@@ -1396,7 +1396,7 @@
     <string name="prepare_incomplete">This game starts incomplete. Files that could not be read: %1$d. Shaders that could not be translated: %2$d. Parts of the picture may be missing.</string>
     <string name="prepare_no_shaders_in_files">The app found no shaders in this game\'s files, so it builds them while you play. The first minutes can be black or incomplete.</string>
     <string name="prepare_no_shader_built">" None of this game\'s shaders could be translated, so it cannot be played with this version of the app."</string>
-    <string name="prepare_too_many_shaders_not_built">" Too many of this game\'s shaders could not be translated: %1$s of %2$s. No shader library was made, so it cannot be played with this version of the app."</string>
+    <string name="prepare_many_shaders_not_built">" Many of this game\'s shaders could not be translated: %1$s of %2$s, so no shader library was made. Try anyway makes it without them (those parts may not show)."</string>
     <string name="prepare_search_read_error">" The app could not read all of your game\'s files, so it did not find its shaders. Copy the game to this device again and tap Retry."</string>
     <string name="prepare_search_again">Look for the shaders again</string>
     <string name="prepare_graphics_not_supported">This game draws in a way this app cannot show yet, so it cannot be played with this version of the app.</string>

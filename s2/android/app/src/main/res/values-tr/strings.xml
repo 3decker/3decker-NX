@@ -1281,7 +1281,7 @@
     <string name="prepare_incomplete">Bu oyun eksik başlıyor. Okunamayan dosyalar: %1$d. Çevrilemeyen gölgelendiriciler: %2$d. Görüntünün bazı bölümleri eksik olabilir.</string>
     <string name="prepare_no_shaders_in_files">Uygulama bu oyunun dosyalarında gölgelendirici bulamadı, bu yüzden onları siz oynarken oluşturur. İlk dakikalar siyah veya eksik olabilir.</string>
     <string name="prepare_no_shader_built">" Bu oyunun hiçbir gölgelendiricisi çevrilemedi, bu yüzden uygulamanın bu sürümüyle oynanamaz."</string>
-    <string name="prepare_too_many_shaders_not_built">" Bu oyunun çok fazla gölgelendiricisi çevrilemedi: %2$s içinden %1$s. Gölgelendirici kitaplığı oluşturulmadı, bu yüzden uygulamanın bu sürümüyle oynanamaz."</string>
+    <string name="prepare_many_shaders_not_built">" Bu oyunun birçok gölgelendiricisi çevrilemedi: %2$s içinden %1$s, bu yüzden gölgelendirici kitaplığı yapılmadı. Yine de dene, onlarsız yapar (bu kısımlar görünmeyebilir)."</string>
     <string name="prepare_search_read_error">" Uygulama oyununuzun tüm dosyalarını okuyamadı ve gölgelendiricilerini bulamadı. Oyunu bu cihaza yeniden kopyalayın ve Yeniden dene\'ye dokunun."</string>
     <string name="prepare_search_again">Gölgelendiricileri yeniden ara</string>
     <string name="prepare_graphics_not_supported">Bu oyun, uygulamanın henüz gösteremediği bir şekilde çizim yapıyor, bu yüzden uygulamanın bu sürümüyle oynanamaz.</string>
