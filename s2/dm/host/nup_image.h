@@ -246,6 +246,39 @@ static int nup_resolve_base(const nup_tables *t, int fd, uint8_t *p) {
     return !(pid & 1) || nup_u32(p + 0x10) < t->nd;
 }
 
+// A directory's children in name order (bytes, a shorter prefix first), which the lookups' binary search needs. A .nup's writer may list them in another order (its folders first: issue 4394,
+// a file whose TOC matches its SHA-256), so they are put in order in the private TOC copy, never in the file. A run out of range is left for the walk to refuse, as is a repeated name
+typedef struct { const uint8_t *name; uint32_t len, id; } nup_kid;
+static int nup_kid_cmp(const void *a, const void *b) {
+    const nup_kid *x = a, *y = b; int c = memcmp(x->name, y->name, x->len < y->len ? x->len : y->len);
+    return c ? c : x->len < y->len ? -1 : x->len > y->len;
+}
+static int nup_sort_kids(uint8_t *toc, uint64_t o_dir, uint64_t nd, uint64_t o_file, uint64_t nf, uint64_t o_kids, uint64_t nkids, const uint8_t *pool, uint64_t pool_size) {   // 0: out of memory
+    nup_kid *v = NULL; uint64_t cap = 0, all = 0;
+    for (uint64_t d = 0; d < nd; d++) {
+        const uint8_t *r = toc + o_dir + 0x18ull * d; uint64_t first = nup_u32(r + 8), cnt = nup_u32(r + 12);
+        if (first > nkids || cnt > nkids - first || (all += cnt) > nkids) break;   // out of range, or runs that overlap: no valid file
+        nup_kid prev = {0}; uint64_t j; int sorted = 1;
+        for (j = 0; j < cnt; j++) {
+            uint32_t id = nup_u32(toc + o_kids + 4 * (first + j)); if (id >= nd + nf) break;
+            const uint8_t *k = id < nd ? toc + o_dir + 0x18ull * id : toc + o_file + 0x50ull * (id - nd);
+            nup_kid now = {pool + nup_u32(k), nup_u32(k + 4), id}; if ((uint64_t)nup_u32(k) + now.len > pool_size) break;
+            if (j && nup_kid_cmp(&prev, &now) > 0) sorted = 0;
+            prev = now;
+        }
+        if (j < cnt || sorted) continue;
+        if (cnt > cap) { nup_kid *b = realloc(v, sizeof *v * (size_t)cnt); if (!b) { free(v); return 0; } v = b; cap = cnt; }
+        for (j = 0; j < cnt; j++) {
+            uint32_t id = nup_u32(toc + o_kids + 4 * (first + j));
+            const uint8_t *k = id < nd ? toc + o_dir + 0x18ull * id : toc + o_file + 0x50ull * (id - nd);
+            v[j] = (nup_kid){pool + nup_u32(k), nup_u32(k + 4), id};
+        }
+        qsort(v, (size_t)cnt, sizeof *v, nup_kid_cmp);
+        for (j = 0; j < cnt; j++) memcpy(toc + o_kids + 4 * (first + j), &v[j].id, 4);
+    }
+    free(v); return 1;
+}
+
 // Opens spec as an image; NULL with errno set (EINVAL for a file that is not a valid NUP or a selector naming no package) and a reason in why.
 static romfs_img *nup_image_open(const char *spec, char *why, size_t wn) {
     char file[1100], sel[128]; uint8_t sb[0x80]; uint8_t *toc = NULL; romfs_img *m = NULL; nup_aux *aux = NULL; uint32_t *queue = NULL; uint8_t *seen = NULL;
@@ -286,6 +319,7 @@ static romfs_img *nup_image_open(const char *spec, char *why, size_t wn) {
     if (o_kids > toc_size || pool_off < o_kids || pool_off > toc_size || pool_size > toc_size - pool_off) NUP_BAD("TOC regions out of bounds");
     uint64_t nkids = (pool_off - o_kids) / 4;   // the children array runs up to the string pool (SPEC §3: the pool comes after it)
     const uint8_t *pool = toc + pool_off;
+    if (!nup_sort_kids(toc, o_dir, nd, o_file, nf, o_kids, nkids, pool, pool_size)) { e = ENOMEM; NUP_BAD("out of memory for the TOC"); }
 
     uint8_t *base[2];
     uint32_t bases = 0;
