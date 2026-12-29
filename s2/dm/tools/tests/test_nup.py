@@ -270,6 +270,22 @@ class Damaged(Fixture):
         for name, data, msg in cases:
             with self.subTest(name), self.assertRaisesRegex(nup.Error, msg): nup.Nup(self.bad(bytes(data), f'{name}.nup'))
 
+    def test_children_in_another_order(self):   # issue 4394: a writer that lists folders before files, the TOC's SHA-256 right. Read in name order; a repeated name is refused
+        good = bytes(self.nup.read_bytes()); n = nup.open_nup(self.nup); d = bytearray(good); turned = 0
+        for k in range(n.nd):
+            _, _, first, count, _ = nup.DIR.unpack_from(n.toc, n.o_dir + nup.DIR.size * k)
+            at = 0x80 + n.o_kids + 4 * first; run = struct.unpack_from(f'<{count}I', good, at); struct.pack_into(f'<{count}I', d, at, *run[::-1]); turned += count > 1
+        self.assertTrue(turned)
+        m = nup.Nup(self.bad(bytes(self.toc_fixed(d)), 'order.nup'))
+        for p in n.packages:
+            a, b = ([(rel, dirs, [(f, x.read(x.node(p.selector + '/' + (rel + '/' if rel else '') + f))) for f in files]) for rel, dirs, files in x.walk(x.node(p.selector))] for x in (n, m))
+            self.assertEqual(a, b); self.assertTrue(a)
+        k = m.node(f'update/{VER}/romfs/Shader/big.bin'); self.assertEqual(m.read(k), BIG)
+        dk = next(k for k in range(n.nd) if len(n._dir_kids(k)) > 1); a, b = n._dir_kids(dk)[:2]
+        rec = lambda k: 0x80 + (n.o_dir + nup.DIR.size * k if k < n.nd else n.o_file + nup.FILE.size * (k - n.nd))
+        d = bytearray(good); d[rec(b):rec(b) + 8] = d[rec(a):rec(a) + 8]
+        with self.assertRaisesRegex(nup.Error, 'children not unique'): nup.Nup(self.bad(bytes(self.toc_fixed(d)), 'twice.nup'))
+
     def test_damaged_zstd_frame(self):   # a frame whose bytes are wrong: an Error (or zstd's own), never short data taken as the file
         d = bytearray(self.nup.read_bytes()); n = nup.open_nup(self.nup)
         size, off, stored, _, codec = n.record(n.node(f'update/{VER}/romfs/Shader/big.bin'))

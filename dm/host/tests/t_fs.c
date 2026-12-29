@@ -216,6 +216,23 @@ static void nup_tests(const char *root) {
     snprintf(spec, sizeof spec, "%s:addon/040074a01bf13001", np); { romfs_img *m = img_open(spec); CHECK(m && m->n == 2, "addon/<title ID> selects the add-on"); romfs_image_close(m); }
     snprintf(spec, sizeof spec, "%s:update/1", np); CHECK(!img_open(spec), "an update that is not there is refused");
     snprintf(spec, sizeof spec, "%s:patch", np); CHECK(!img_open(spec), "an unknown selector is refused");
+    {   // Issue 4394: a .nup whose writer listed children in another order (folders first), its TOC's SHA-256 right: read in name order, every file found. A repeated name is refused
+        uint8_t c[8192]; memcpy(c, b, n);
+        uint8_t *toc = c + 0x80, *dirs = toc + 0x30 + 4 * 0x40, *files = dirs + NUP_ND * 0x18, *kids = files + NUP_NF * 0x50, *slot;
+        for (int d = 0; d < NUP_ND; d++) {   // every directory's children the other way round
+            uint32_t first = nup_u32(dirs + 0x18 * d + 8), cnt = nup_u32(dirs + 0x18 * d + 12);
+            for (uint32_t j = 0; j < cnt / 2; j++) { uint8_t t[4], *x = kids + 4 * (first + j), *y = kids + 4 * (first + cnt - 1 - j); memcpy(t, x, 4); memcpy(x, y, 4); memcpy(y, t, 4); }
+        }
+        slot = kids + 4 * nup_u32(dirs + 0x18 * 2 + 8); CHECK(nup_u32(slot) == NUP_ND + 3 && nup_u32(slot + 8) == NUP_ND + 1, "the fixture's data/ lists z, e, a");
+        plat_sha256(toc, nup_u64(c + 0x10), c + 0x18);
+        char up[1100]; snprintf(up, sizeof up, "%s/unsorted.nup", root); nup_write(up, c, n);
+        snprintf(spec, sizeof spec, "%s:base", up); setenv("DM_ROMFS", spec, 1); g_nmnt = 0;
+        CHECK(h_fs_MountRom("rom", NULL, 0) == RES_OK && read_fs("rom:/top.txt", got, sizeof got) && !strcmp(got, "base-top"), "children in another order: a file beside a folder is found");
+        CHECK(read_fs("rom:/data/a", got, sizeof got) && !strcmp(got, "hello") && read_fs("rom:/data/e", got, sizeof got) && !got[0] && read_fs("rom:/data/z", got, sizeof got) && !memcmp(got, want, 102000), "and every file of a folder");
+        g_nmnt = 0;
+        memcpy(files + 0x50 * 2, files + 0x50 * 1, 4);   // data/e named as data/a
+        plat_sha256(toc, nup_u64(c + 0x10), c + 0x18); nup_write(up, c, n); CHECK(!img_open(spec), "a folder that names two children alike is refused");
+    }
     {   char bp[1100]; snprintf(bp, sizeof bp, "%s/bad.nup", root);
         uint8_t c[8192]; memcpy(c, b, n); c[0x80 + 0x40] ^= 1; nup_write(bp, c, n); CHECK(!img_open(bp), "a changed TOC byte fails its SHA-256");
         nup_write(bp, b, n - 16); CHECK(!img_open(bp), "a cut-off .nup is refused (file size)");

@@ -165,7 +165,7 @@ class Nup:
         self.pool = pool; self.pool_end = pool + pool_size
         nkids = sum(DIR.unpack_from(toc, self.o_dir + DIR.size * d)[3] for d in range(nd))
         if self.o_kids + 4 * nkids > pool: raise Error(f'{path}: the children array runs into the string pool')
-        self.kids = struct.unpack_from(f'<{nkids}I', toc, self.o_kids)
+        self.kids = list(struct.unpack_from(f'<{nkids}I', toc, self.o_kids))
         self.packages = []
         for i in range(npk):
             tid, root, exe, rom, ver, kind, pflags, r1, r2, moff, msize, r3 = PKG.unpack_from(toc, self.o_pkg + PKG.size * i)
@@ -217,18 +217,27 @@ class Nup:
         return off + ln <= self.pool_end - self.pool
 
     def _check_dirs(self):
-        nk, total = len(self.kids), self.nd + self.nf
+        # A writer may list a directory's children in another order (its folders first: issue 4394, a .nup whose TOC matches its SHA-256): put in name order here, in memory, as the
+        # lookups (a binary search) and the listings need them. The file is not changed; a repeated name is still refused
+        nk, total, moved = len(self.kids), self.nd + self.nf, False
         for d in range(self.nd):
             no, nl, first, count, _ = DIR.unpack_from(self.toc, self.o_dir + DIR.size * d)
             if not self._name_ok(no, nl) or first + count > nk: raise Error(f'{self.path}: directory {d} out of bounds')
-            prev = None
+            names = []
             for s in range(first, first + count):
                 k = self.kids[s]
                 if k >= total: raise Error(f'{self.path}: directory {d} has a child out of range')
                 n = self.name(k)
                 if not n or b'/' in n or n in (b'.', b'..') or b'\0' in n: raise Error(f'{self.path}: bad name {n!r} in directory {d}')
-                if prev is not None and prev >= n: raise Error(f'{self.path}: directory {d}: children unsorted or not unique ({prev!r}, {n!r})')
-                prev = n
+                names.append(n)
+            if any(a > b for a, b in zip(names, names[1:])):
+                self.kids[first:first + count] = sorted(self.kids[first:first + count], key=self.name); names.sort(); moved = True
+            for a, b in zip(names, names[1:]):
+                if a == b: raise Error(f'{self.path}: directory {d}: children not unique ({a!r})')
+        if not moved: return
+        for d in range(self.nd):   # directories whose child runs overlap: ordering one can undo another
+            names = [self.name(k) for k in self._dir_kids(d)]
+            if any(a >= b for a, b in zip(names, names[1:])): raise Error(f'{self.path}: directory {d}: children unsorted (their run overlaps another directory\'s)')
 
     def _check_files(self):
         ext = set()

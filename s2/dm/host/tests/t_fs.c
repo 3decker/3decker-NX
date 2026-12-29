@@ -229,6 +229,23 @@ static void nup_tests(const char *root) {
     snprintf(spec, sizeof spec, "%s:addon/040074a01bf13001", np); { romfs_img *m = img_open(spec); CHECK(m && m->n == 2, "addon/<title ID> selects the add-on"); romfs_image_close(m); }
     snprintf(spec, sizeof spec, "%s:update/1", np); CHECK(!img_open(spec), "an update that is not there is refused");
     snprintf(spec, sizeof spec, "%s:patch", np); CHECK(!img_open(spec), "an unknown selector is refused");
+    {   // Issue 4394: a .nup whose writer listed children in another order (folders first), its TOC's SHA-256 right: read in name order, every file found. A repeated name is refused
+        uint8_t c[8192]; memcpy(c, b, n);
+        uint8_t *toc = c + 0x80, *dirs = toc + 0x30 + 4 * 0x40, *files = dirs + NUP_ND * 0x18, *kids = files + NUP_NF * 0x50, *slot;
+        for (int d = 0; d < NUP_ND; d++) {   // every directory's children the other way round
+            uint32_t first = nup_u32(dirs + 0x18 * d + 8), cnt = nup_u32(dirs + 0x18 * d + 12);
+            for (uint32_t j = 0; j < cnt / 2; j++) { uint8_t t[4], *x = kids + 4 * (first + j), *y = kids + 4 * (first + cnt - 1 - j); memcpy(t, x, 4); memcpy(x, y, 4); memcpy(y, t, 4); }
+        }
+        slot = kids + 4 * nup_u32(dirs + 0x18 * 2 + 8); CHECK(nup_u32(slot) == NUP_ND + 3 && nup_u32(slot + 8) == NUP_ND + 1, "the fixture's data/ lists z, e, a");
+        plat_sha256(toc, nup_u64(c + 0x10), c + 0x18);
+        char up[1100]; snprintf(up, sizeof up, "%s/unsorted.nup", root); nup_write(up, c, n);
+        snprintf(spec, sizeof spec, "%s:base", up); setenv("DM_ROMFS", spec, 1); g_nmnt = 0;
+        CHECK(h_fs_MountRom("rom", NULL, 0) == RES_OK && read_fs("rom:/top.txt", got, sizeof got) && !strcmp(got, "base-top"), "children in another order: a file beside a folder is found");
+        CHECK(read_fs("rom:/data/a", got, sizeof got) && !strcmp(got, "hello") && read_fs("rom:/data/e", got, sizeof got) && !got[0] && read_fs("rom:/data/z", got, sizeof got) && !memcmp(got, want, 102000), "and every file of a folder");
+        g_nmnt = 0;
+        memcpy(files + 0x50 * 2, files + 0x50 * 1, 4);   // data/e named as data/a
+        plat_sha256(toc, nup_u64(c + 0x10), c + 0x18); nup_write(up, c, n); CHECK(!img_open(spec), "a folder that names two children alike is refused");
+    }
     // Both records name the application. The edition has the first record's lowercase data and the original the second's uppercase.
     {   uint8_t pair[8192]; memcpy(pair, b, n);
         uint8_t *toc = pair + 0x80, *edition = toc + 0x30, *app = edition + 0x40;
@@ -241,6 +258,13 @@ static void nup_tests(const char *root) {
         snprintf(spec, sizeof spec, "%s:program/1/romfs", path); setenv("DM_ROMFS_PROGRAM_1", spec, 1);
         CHECK(h_fs_MountRomIdx("orig", 0, NULL, 0) == RES_OK && read_fs("orig:/data/a", got, sizeof got) && !strcmp(got, "HELLO"), "Switch base by ID");
         CHECK(h_fs_MountRomIdx("edition", 1, NULL, 0) == RES_OK && read_fs("edition:/data/a", got, sizeof got) && !strcmp(got, "hello"), "Switch 2 base by ID");
+        g_nmnt = 0;
+        {   uint8_t alt[8192]; memcpy(alt, pair, n); uint8_t *dirs = alt + 0x80 + 0x30 + 4 * 0x40, *kids = dirs + NUP_ND * 0x18 + NUP_NF * 0x50;   // exefs/ listing main.npdm before main
+            for (int d = 10; d < 12; d++) { uint8_t *x = kids + 4 * nup_u32(dirs + 0x18 * d + 8), t[4]; memcpy(t, x, 4); memcpy(x, x + 4, 4); memcpy(x + 4, t, 4); }
+            plat_sha256(alt + 0x80, nup_u64(alt + 0x10), alt + 0x18); nup_write(path, alt, n);
+            CHECK(h_fs_MountRomIdx("edition", 1, NULL, 0) == RES_OK && read_fs("edition:/data/a", got, sizeof got) && !strcmp(got, "hello"), "a pair whose exefs lists its files in another order is told apart by its programs");
+            nup_write(path, pair, n);
+        }
         unsetenv("DM_ROMFS_PROGRAM_0"); unsetenv("DM_ROMFS_PROGRAM_1"); g_nmnt = 0;
         { romfs_img *m = img_open(path); CHECK(m && m->n == 2, "a pair defaults to the original's update"); romfs_image_close(m); }
         memcpy(edition, &other, 8); memset(app + 0x40 + 0x10, 0xff, 4);

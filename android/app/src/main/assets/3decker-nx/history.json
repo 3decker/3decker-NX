@@ -4660,6 +4660,26 @@
    "area": "app"
   },
   {
+   "id": "2.0.6-nup-orden-carpetas",
+   "version": "2.0.6",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Los archivos .nup que guardan sus carpetas en otro orden ya deberían prepararse y abrirse. Antes la app los rechazaba aunque estuvieran bien. En prueba.",
+    "pt": "Os arquivos .nup que guardam as pastas em outra ordem já devem ser preparados e abertos. Antes o app os recusava mesmo estando bons. Em teste.",
+    "en": ".nup files that keep their folders in another order should now prepare and open. The app refused them before even when they were fine. Being tested."
+   },
+   "area": "app",
+   "reports": [
+    4394
+   ]
+  },
+  {
    "id": "2.0.6-lista-juegos-por-version",
    "version": "2.0.6",
    "date": "-",
@@ -4675,6 +4695,28 @@
     "en": "In Does my game work?, each game says which version added it. Type a version in the search, for example 2.0.4, to see the games it added and know what to try. Those from before 1.4.1 say “1.4.0 or earlier”. Being tested."
    },
    "area": "app"
+  },
+  {
+   "id": "2.0.6-hogwarts-switch2-sdk",
+   "version": "2.0.6",
+   "date": "-",
+   "games": [
+    "04009570209F8000"
+   ],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya no debería cerrarse al abrir por no encontrar una parte del propio juego. Todavía no sabemos hasta dónde llega después. En prueba.",
+    "pt": "Não deve mais fechar ao abrir por não encontrar uma parte do próprio jogo. Ainda não sabemos até onde ele chega depois. Em teste.",
+    "en": "Should no longer close on opening because a part of the game itself was not found. We do not know yet how far it gets after that. Being tested."
+   },
+   "reports": [
+    4470,
+    4456
+   ]
   },
   {
    "id": "2.0.6-guardar-congelado-carga",
