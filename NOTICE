@@ -409,6 +409,7 @@ The memory guard of the shaders prepared while a game runs (vka_psoguard.h vkpg_
 Peanuts Native's open pull request #4050 by marcinsz89, GPL-3.0
 A small compute fill the game keeps is never skipped while its pipeline is made (vka_psosync.h vkps_small_image_writer in dm/gfx/vk_android and dm/gfx/vk_android_mali, its test):
 Peanuts Native's open pull request #4140 by Filip722, GPL-3.0
+Nor is a draw into a material tile (vka_psosync.h vkps_material_tile in the same two trees, its test): Peanuts Native's open pull request #4141 by Filip722, GPL-3.0
 The preparing step gives its shader modules back while it runs (vka_pso.c pp_drop_modules, vka_shader.c vka_shader_hold in dm/gfx/vk_android, and the same with its own pins in
 dm/gfx/vk_android_mali, test_pso_prep_drops_modules.py): Peanuts Native's open pull request #3945 by thehobbit85, GPL-3.0
 Switch 2: a samples-passed count that starts with its first report (s2/dm/gfx/vk_android/vka_exec.c): Peanuts Native 8fdd860c (pull request #1738) by tapionallanaire
