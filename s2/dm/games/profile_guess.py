@@ -13,7 +13,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'tools')); import nso_syms   # dynamic symbols, the host's hooks
-from romfs import Path, os, open, is_image, source
+import nup
+from romfs import Path, os, open, is_image, save_heads, saved_heads, source
 from romfs_image import ARTIFACTS   # a dump tool's files in a RomFS folder, not game files
 
 MAGICS = [(b'UnityFS\0', 'UnityFS'), (b'UnityWeb', 'UnityWeb'), (b'UnityRaw', 'UnityRaw'), (b'BNSH', 'BNSH'), (b'BAHS', 'BAHS'), (b'SARC', 'SARC'), (b'Yaz0', 'Yaz0'),
@@ -60,12 +61,19 @@ def romfs_files(romfs):   # (path, size, first 32 bytes) of every RomFS file: fr
             if line.startswith('#'): continue
             path, size, head = line.split('\t'); yield path, int(size), bytes.fromhex(head)
         return
-    for d, _, names in os.walk(romfs):
-        for n in names:
-            if os.fsencode(n) in ARTIFACTS: continue
-            p = Path(d) / n
-            with open(p, 'rb', buffering=0) as f: head = f.read(32)
-            yield '/' + str(p.relative_to(romfs)), p.stat().st_size, head
+    if known := saved_heads(romfs):
+        for path, (size, head) in known[1].items(): yield '/' + path, size, bytes.fromhex(head)
+        return
+    heads = {}
+    with nup.held():
+        for d, _, names in os.walk(romfs):
+            for n in names:
+                if os.fsencode(n) in ARTIFACTS: continue
+                p = Path(d) / n
+                with open(p, 'rb', buffering=0) as f: head, size = f.read(32), f.seek(0, 2)
+                path = str(p.relative_to(romfs)); heads[path] = size, head.hex()
+                yield '/' + path, size, head
+        save_heads(romfs, heads)
 
 
 def npdm(path):   # (system resource size, program ID) from main.npdm; a non-zero system resource means virtual address memory (Engage 16 MB); (0, None) without the file
@@ -194,6 +202,7 @@ def guess(F, hooks=None, nro_imports=()):
     # Code modules: a subsdk main takes nothing from (nothing the host does not supply itself) is not loaded: NVIDIA's OpenGL / Vulkan drivers and the Vulkan loader under a Vulkan game
     # (the host's Vulkan layer answers main's vk* calls, and a loaded driver would take them first), GLSLC and nn::pcm under Super Mario Galaxy. The movie modules stay.
     # NVIDIA's OpenGL and Vulkan drivers are never loaded: they program the GPU through NvRm, which the host does not have. Absolum (FNA3D on NVN) imports EGL for SDL3's GL support, never used
+    if 'nvnBootstrapLoader' not in imp: hooks = hooks | {s for s in (*imp, *nro_imports) if re.match(r'vk[A-Z]', s)}   # also a function only the phone's driver has (vka_guestvk.c)
     keep = {n for n in ('main', 'sdk') if n in mods}
     want = set(nro_imports)
     while True:
@@ -481,8 +490,8 @@ def engine(F):   # keys that follow from the engine rather than from a general s
 
 
 def mem_used(patched, modules):
-    """mem_used from the rewritten modules (scripts/build_ipa_from_nsp.py, after the rewrite): SetHeapSize checks heap + image against the pool (hle_svc.c), the game asks for pool − used − bss,
-    so used memory must cover the image without its bss. None when the default 64 MB does (Age of Calamity: 66.6 MB of modules → 72 MB)"""
+    """Heuristic mem_used from the rewritten modules (scripts/build_ipa_from_nsp.py, after the rewrite): returns a rounded module footprint (excluding giant bss) when it exceeds
+    the 64 MB default so provisional profiles keep headroom for large binaries (Age of Calamity: 66.6 MB of modules → 72 MB). SetHeapSize now checks against used_beside_heap()."""
     total = big = 0
     for m in modules:
         hdr = {}
@@ -525,10 +534,6 @@ def heap_signals(log, g):
         # space"), so the pool stays the hardware's and the region about what a 1 GB pool gave it (pool − used), as Sonic Superstars' hand-set 1.5 GB does
         out['stdalloc_cap'] = (f'{HEAP_CHECK_STDALLOC:#x}', f'no heap set and the alias region used up to +{max(top):.2f} GB of {alias:.2f} GB in the heap check: 1 GB of address space for StandardAllocator, '
                                'so its region leaves the game room for its own, while the pool the game reads as its memory stays the hardware\'s')
-    m = re.search(r'\[mem\] SetHeapSize (0x[0-9a-f]+) \+ modules (0x[0-9a-f]+) > app pool', log)
-    if m and '[mem] heap ' not in log[m.end():]:   # the pool check failed and no SetHeapSize succeeded after it (Mario retries 2 MB smaller until one does; Age of Calamity gives up)
-        need = (int(m.group(2), 16) + 0x1FFFFF) & ~0x1FFFFF
-        if need > int(g.get('mem_used', '0x4000000'), 0): out['mem_used'] = (f'{need + 4 * MiB:#x}', f'the heap check failed for good: {need / MiB:.0f} MB of modules, more than the used memory reported')
     return out
 
 

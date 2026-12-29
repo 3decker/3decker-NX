@@ -50,7 +50,7 @@ The game renders its 3D scene at a size its scripts pick and evaluates NVN2 DLSS
 | Docked (1080p), the default | docked | 960x540 to 1920x1080 (2x) | about 14.5 ms, 60 fps |
 | Handheld (720p) | handheld | 640x360 to 1920x1080 (3x); the window crop is 1920x1080 since the host reports the Switch 2's 1080p screen in handheld mode (before, 1280x720) | about 12.3 ms, 60 fps |
 
-The menus evaluate DLSS at 1920x1080 to 1920x1080 (NVIDIA's DLAA: anti-aliasing at the same size). The Upscaler row picks what draws the call: GSR 2 (the default: temporal, three passes and RCAS), FSR 1 (spatial, faster), FSR 3.1 (temporal) or Bilinear. All four keep the colour's alpha, which the game composites its 3D layer over the menu UI by.
+The menus evaluate DLSS at 1920x1080 to 1920x1080 (NVIDIA's DLAA: anti-aliasing at the same size). The Upscaler row picks what draws the call: GSR 2 (temporal, three passes and RCAS), FSR 1 (spatial, faster), FSR 3.1 (the default, temporal) or Bilinear. All four keep the colour's alpha, which the game composites its 3D layer over the menu UI by.
 
 The game's own Options, GRAPHICS (TV mode), docked, as its menu describes them and as they ran:
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Game profiles: dm/games/<base game title ID>/game.tsv (key <TAB> values..., lines starting with # are comments) + the shader tables (and patches.py, the rewriter's patches of the game's builds) in the same folder. The shader tools, the host build, iOS packaging and the NSP script take each game's constants from here.
 # Usage: game.py list (list all profiles); game.py <id> <key> [<default>] (print that key's value, for shell; without a default a missing key is an error); game.py header <id> <out.h> (generate the host's game_profile.h);
-#   game.py seed <id> <out.h> (the Android host's vk_prewarm_seed.h: the profile's vk_prewarm.bin, the pipeline keys a first start makes ahead, as bytes; dm/gfx/vk_android/vka_pwlist.h; and its vk_progs.bin, the boot predictor's declared programs);
+#   game.py seed <id> <out.h> (the Android host's vk_prewarm_seed.h: the profile's vk_prewarm.bin, the pipeline keys a first start makes ahead, as bytes; dm/gfx/vk_android/vka_pwlist.h);
 #   game.py dir <id> (print the profile folder); game.py link <id> <link> (point a symlink at the profile folder: make cannot take paths with spaces)
 #   From Python: import game; g = game.load() (takes DM_GAME; there is no default game: unset is an error that lists the profiles); game.by_title(title ID); g.get / g.words / g.int / g.builds() / g.table(file name)
 # DM_GAMES_DIR (folders separated by ':') adds profile folders outside the repository, searched after dm/games: the NSP script writes a provisional profile for a game without one into
@@ -74,6 +74,11 @@ def search_dirs():   # dm/games, then DM_GAMES_DIR; DM_GAMES_FIRST=1 the other w
 def find_dir(name):   # the profile folder of a title ID (the first of search_dirs that has it); a path is taken as is
     if os.sep in str(name): return Path(name)
     return next((d / name for d in search_dirs() if (d / name / 'game.tsv').exists()), HERE / name)
+
+
+def prepared_dir(title):   # the profile folder a preparation of this title works in: with DM_GAMES_FIRST=1 the private one also before its survey is made (find_dir would take dm/games' profile until then)
+    private = extra_dirs() if os.environ.get('DM_GAMES_FIRST') else []
+    return private[0] / title if private else find_dir(title)
 
 
 def load(name=None):
@@ -151,6 +156,58 @@ def fps_profile(g):
     return caps, ';'.join(','.join(row) for row in plans), ';'.join(','.join(row) for row in memory)
 
 
+# The shared host's optional extras: the rows below of every game's profile, each naming the exact build it is for. The host does nothing with them until the player picks one of
+# the choices they are for (DM_GAME_EXTRAS: loader.c, hle_render.c, probe.c), so no game needs its row to start or to look right
+EXTRA_TABLES = 'WINDOW_FN', 'SHAPE_TABLE', 'FPS_HALF_DRAW', 'DRS_CTL', 'RENDER_CFG', 'RT_POOL', 'RES_LEVELS'
+EXTRA_KEYS = tuple(k.lower() for k in EXTRA_TABLES)
+
+
+def variant_cuts():
+    """The words the games' native aspect variants change (patches.py VARIANT_CUTS), for loader.c variant_apply: (["{build, variant, first word, words}"], ["{offset, old, new}"])"""
+    import runpy
+    tools, rows, words = str(Path(__file__).resolve().parents[1] / 'tools'), [], []
+    for g in all_games():
+        if not g.get('variant', ''): continue
+        sys.path.insert(0, tools)
+        try: cuts = runpy.run_path(str(g.dir / 'patches.py')).get('VARIANT_CUTS', {})
+        finally: sys.path.remove(tools)
+        for variant, builds in sorted(cuts.items()):
+            for build, cs in sorted(builds.items()):
+                first = len(words)
+                for off, old, new, _ in cs:
+                    o, n = bytes.fromhex(old), bytes.fromhex(new)
+                    if off % 4 or len(o) != len(n) or len(o) % 4: sys.exit(f'{g.id}: variant {variant}: the cut at {off:#x} is not whole words')
+                    words += [f'{{{off + i:#x}, 0x{int.from_bytes(o[i:i + 4], "little"):08x}, 0x{int.from_bytes(n[i:i + 4], "little"):08x}}}' for i in range(0, len(o), 4)]
+                rows.append(f'{{"{build}", "{variant}", {first}, {len(words) - first}}}')
+    return rows, words
+
+
+def with_extras(text):
+    """The shared host's header with the extras' rows of every game's own header in place of its empty tables"""
+    rows, quality = {t: [] for t in EXTRA_TABLES}, []
+    for g in all_games():
+        if not any(g.get(k, '') for k in EXTRA_KEYS): continue
+        h = header(g)
+        for t in EXTRA_TABLES:
+            n = int(re.search(rf'^#define DM_GAME_N{t} (\d+)$', h, re.M).group(1))
+            if n: rows[t].append((re.search(rf'^#define DM_GAME_{t} \{{(.*)\}}$', h, re.M).group(1), n))
+        if g.get('render_cfg', ''): quality.append(re.search(r'^#define DM_GAME_RENDER_QUALITY .*$', h, re.M).group(0))
+    if len(quality) > 1: sys.exit('render_quality: the shared host has one row for every game with a render_cfg row')
+    def put(name, line):
+        nonlocal text
+        text, n = re.subn(rf'^#define {name} .*$', lambda _: line, text, flags=re.M)
+        if n != 1: sys.exit(f'the shared host\'s header has {n} lines for {name}')
+    for t, r in rows.items():
+        if r: put(f'DM_GAME_{t}', f'#define DM_GAME_{t} {{{", ".join(x for x, _ in r)}}}'); put(f'DM_GAME_N{t}', f'#define DM_GAME_N{t} {sum(n for _, n in r)}')
+    if quality: put('DM_GAME_RENDER_QUALITY', quality[0])
+    cuts, words = variant_cuts()
+    put('DM_GAME_EXTRAS', '#define DM_GAME_EXTRAS 1')
+    if cuts:
+        put('DM_GAME_VARIANT_CUTS', f'#define DM_GAME_VARIANT_CUTS {{{", ".join(cuts)}}}'); put('DM_GAME_NVARIANT_CUTS', f'#define DM_GAME_NVARIANT_CUTS {len(cuts)}')
+        put('DM_GAME_VARIANT_WORDS', f'#define DM_GAME_VARIANT_WORDS {{{", ".join(words)}}}')
+    return text
+
+
 def header(g, runtime=False):
     """the host's game_profile.h: the profile constants the host uses, as macros"""
     q = lambda s: '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
@@ -219,8 +276,6 @@ def header(g, runtime=False):
     if tdu not in ('on', 'off') or (tdu == 'on' and tfu != 'on'): sys.exit(f'{g.id}: tex_dirty_upload must be on or off, and needs tex_flush_upload on: {tdu}')
     tds = g.get('tex_dyn_slots', 'off')   # shaders whose texture handle the translator could not trace to one slot: slot indices in c2, the bound slots in the fallback arrays (nvn_mtl.m): on / off
     if tds not in ('on', 'off'): sys.exit(f'{g.id}: tex_dyn_slots must be on or off: {tds}')
-    tmw = g.get('tex_mip_writeback', 'off')
-    if tmw not in ('on', 'off'): sys.exit(f'{g.id}: tex_mip_writeback must be on or off: {tmw}')
     tsf = g.get('tex_soft', 'off')   # large block-compressed packaged textures kept without their finest level (Android: vka_tex.c "Soft textures", vka_soft.h; from plumber-racer-2's nvn_mtl.m tex_soft): on / off
     if tsf not in ('on', 'off'): sys.exit(f'{g.id}: tex_soft must be on or off: {tsf}')
     rsv = g.get('ram_saver', 'off')   # Android: RAM saver starts on for this game on devices of 12 GB or less (Strong on 8 GB; Prefs.ramSaverDefault): on / off
@@ -509,15 +564,15 @@ def header(g, runtime=False):
          f'#define DM_GAME_TEX_FLUSH_UPLOAD {int(tfu == "on")}',
          f'#define DM_GAME_TEX_COPY_STAGING_BUILD {q(tcm[1] if tcm else "")}',
          f'#define DM_GAME_TEX_COPY_STAGING_PC {tcm[2] if tcm else 0}',
-         f'#define DM_GAME_SHADER_KEY_SKIP_OFF {sko:#x}', f'#define DM_GAME_SHADER_KEY_SKIP_LEN {skl:#x}',
-         f'#define DM_GAME_RENDER_COND {int(rcd == "on")}',
+         *([] if runtime else [f'#define DM_GAME_SHADER_KEY_SKIP_OFF {sko:#x}', f'#define DM_GAME_SHADER_KEY_SKIP_LEN {skl:#x}']),   # (the shared host's: generic_profile.h)
+         '#define DM_GAME_RENDER_COND dm_generic_render_cond' if runtime else f'#define DM_GAME_RENDER_COND {int(rcd == "on")}',
          f'#define DM_GAME_TEX_DIRTY_UPLOAD {int(tdu == "on")}',
          f'#define DM_GAME_TEX_DYN_SLOTS {int(tds == "on")}',
-         f'#define DM_GAME_TEX_MIP_WRITEBACK {int(tmw == "on")}',
          f'#define DM_GAME_TEX_SOFT {int(tsf == "on")}',
          f'#define DM_GAME_OCCLUSION_SPLIT_PASS {int(oqs == "on")}',
          f'#define DM_GAME_EVENT_WAIT {int(evw == "on")}',
-         f'#define DM_GAME_GPU_TS_SEGMENT {int(gts == "segment")}',
+         f'#define DM_GAME_GPU_TS_SEGMENT {int(gts == "segment")}',   # (the Metal host)
+         f'#define DM_GAME_GPU_TS_SUBMISSION {int(g.get("gpu_timestamps", "") == "submission")}',   # (Android: segment unless the profile says submission)
          f'#define DM_GAME_DRAW_BARRIERS_GAME {int(dbr == "game")}',
          f'#define DM_GAME_VCONV_RANGE {int(vcr == "on")}',
          f'#define DM_GAME_AV1_DAV1D {int(av1 == "dav1d")}',
@@ -553,7 +608,7 @@ def header(g, runtime=False):
 # text the named host compiles; the profile's binary files (HOST_FILES) go beside it as they are. android/app/build.gradle (nxHostProfiles, in s2/) writes them into
 # assets/hostprofile/<id>/; dm/tools/tests/test_s2_generic_host.py proves the shared host loads the named host's values
 HOST_PROFILE_MAGIC = '# nxhost profile 1'
-HOST_FILES = ('shader_edits.bin', 'shader_edits_optional.bin', 'vk_prewarm.bin', 'vk_progs.bin')
+HOST_FILES = ('shader_edits.bin', 'shader_edits_optional.bin', 'vk_prewarm.bin')
 
 
 KNOWN = 'vk_known.bin'   # generated: the profile's vk_known.tsv as a prewarm list (dm/tools/vk_prewarm.py known), read by the host with DM_VK_PREWARM_KNOWN=1
@@ -592,11 +647,9 @@ def runtime_header(g):
 
 
 SEED = 'vk_prewarm.bin'   # the profile's prewarm seed list (dm/gfx/vk_android/vka_pwlist.h; made by dm/tools/vk_prewarm.py)
-PROGS = 'vk_progs.bin'    # the profile's declared programs for the boot predictor (dm/gfx/vk_android/vka_predict.h; made by dm/tools/vk_prewarm.py progs)
-def seed_header(g):   # vk_prewarm_seed.h: the seed's bytes and the declared programs' for vka_pso.c (none: length 0)
-    L = [f'// Generated by dm/games/game.py seed from {g.id}/{SEED} and {PROGS}: the prewarm seed list (dm/gfx/vk_android/vka_pwlist.h) and the declared programs '
-         '(vka_predict.h). Do not edit', '#include <stddef.h>']
-    for name, var in ((SEED, 'dm_vk_prewarm_seed'), (PROGS, 'dm_vk_progs_seed'), (KNOWN, 'dm_vk_known')):
+def seed_header(g):   # vk_prewarm_seed.h: the seed's bytes and the known list's for vka_pso.c (none: length 0)
+    L = [f'// Generated by dm/games/game.py seed from {g.id}/{SEED}: the prewarm seed list (dm/gfx/vk_android/vka_pwlist.h) and the known pipelines. Do not edit', '#include <stddef.h>']
+    for name, var in ((SEED, 'dm_vk_prewarm_seed'), (KNOWN, 'dm_vk_known')):
         p = g.dir / name
         b = known_list(g) if name == KNOWN else p.read_bytes() if p.is_file() else b''
         L.append(f'static const unsigned char {var}[{max(len(b), 1)}] __attribute__((aligned(8))) = {{')

@@ -82,12 +82,12 @@ def seen_text(k, log_rules):
 
 
 def where(a, scope):
-    path = "the game's ... button > Game settings > Advanced switches" if scope == 'game' else 'Settings > Advanced'
-    return f'{path} > {a["area"]} > **{a["label"]}**'
+    path = 'Options' if scope == 'game' else 'Settings'
+    return f'{path} > Advanced > All switches > search for **{a["label"]}**'
 
 
 def table(rows, adv, log_rules):
-    out = ['| What you see | Settings > Advanced > row | What it does |', '|---|---|---|']
+    out = ['| What you see | Game setting | What it does |', '|---|---|---|']
     for r in rows:
         a = adv[r['advanced_id']]
         val = next((c.split('=', 1)[0].strip() for c in a['choices'].split(';') if '=' in c and c.split('=', 1)[1].strip() == r['value']), r['value'])

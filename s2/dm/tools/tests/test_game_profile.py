@@ -27,6 +27,21 @@ def header(rows):
     return r.returncode, (r.stderr + r.stdout).strip()
 
 
+class ConditionalRendering(unittest.TestCase):
+    def test_only_generic_host_uses_runtime_switch(self):
+        with tempfile.TemporaryDirectory() as d:
+            h = Path(d, 'game.h')
+            game = Path(d, ID)
+            game.mkdir()
+            for mode, value in (('off', '0'), ('on', '1')):
+                (game / 'game.tsv').write_text(TSV + 'render_cond\t' + mode + '\n')
+                subprocess.run([sys.executable, str(GAME), 'header', ID, str(h)],
+                               env={**os.environ, 'DM_GAMES_DIR': d}, check=True)
+                self.assertIn('#define DM_GAME_RENDER_COND ' + value, h.read_text().splitlines())
+            subprocess.run([sys.executable, str(GAME), 'generic-header', str(REPO / 'android/host/generic'), str(h)], check=True)
+            self.assertNotIn('#define DM_GAME_RENDER_COND ' + value, h.read_text().splitlines())   # 3DECKER-NX: read at run time (game_rt.h dm_rt.render_cond)
+
+
 class PsoGPU(unittest.TestCase):
     def test_valid_tokens(self):
         for rows in ('', 'pso_mtl4\ton\npso_gpu\tg18p\n', 'pso_mtl4\ton\npso_gpu\tapplegpu_g19p\n',   # without the key: the header is made as before, no message

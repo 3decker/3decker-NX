@@ -41,6 +41,8 @@ Moving objects get their ambient light from eight values per object in a storage
 
 ## Found on this game
 
+- [Missing NVN2 compute layouts in the Android shader layer](../../../docs/reference/shaders.md#missing-nvn2-compute-layouts-in-the-android-shader-layer). With the scan table withheld, 9 of 10 sampled requests produced different SPIR-V. After the change all 10 matched the full scan. The real scan had all 1,066 requested compute layouts. No link to a gameplay failure was established.
+
 - [Compute texture handles after GPU writes](../../../docs/reference/rendering.md#compute-texture-handles-after-gpu-writes). Compute shader `f59db619b5c0be33` reads a dynamic table. The connection to dark outdoor courses or a timeout remains open.
 
 - [A game that reads the amiibo state without importing Initialize](../../../docs/reference/services.md#a-game-that-reads-the-amiibo-state-without-importing-initialize): current (2026-11-20). 0.3.45-aw24, the first build with upstream v0.3.45, aborted at boot (`nfp:user`, Result 0xe15); answered as before from 0.3.45-aw25 on.
@@ -64,7 +66,7 @@ Moving objects get their ambient light from eight values per object in a storage
 
 ## Android on Adreno 740
 
-On Turnip v27 the title menu, attract mode and Floria Fields can render, with incorrect lighting and long frame stalls. In one unattended title-screen test the demo reached the riders on the course, then Vulkan reported device loss at frame 532. The startup warmup checked 1,255 previously recorded pipeline configurations in 1.4 seconds on the same run. An earlier launch instead stopped on a CPU read at address `0x88` after the VP9 decoder started. The failure sites are distinct, and a shared cause has not been established.
+On Turnip v27 the title menu, attract mode and Floria Fields can render, with incorrect lighting and long frame stalls. In one unattended title-screen test the demo reached the riders on the course, then Vulkan reported device loss at frame 532. The startup warmup checked 1,255 previously recorded pipeline configurations in 1.4 seconds on the same run. An earlier launch instead stopped on a CPU read at address `0x88` after the VP9 decoder started. The failure sites are distinct, and a shared cause has not been established. A crash at `0x88` on 2026-12-24 (Dev 797, prepared without the profile) was a race at the film decoder's start: [A worker woken for a decoder buffer that has no picture yet](../../../docs/reference/movies.md#a-worker-woken-for-a-decoder-buffer-that-has-no-picture-yet).
 
 After the shader chain moved to `a0229957fa6d` (0.3.45-aw29, 2026-11-21, current): the pack's library was kept through the known transition (27,568 shaders, moved at the launcher's first start, no Prepare job), the pipeline cache was kept (13,250 of the 13,250 shaders it lists the same), prewarm made 6,891 of 6,891 keys in 13.2 s, and the title screen came 75 s after Play at 30 fps with no input sent. The pack has no run-time layer requests, so nothing was built or verified. No kind of `[RED]` line that the aw28 log does not have.
 
@@ -82,7 +84,8 @@ The Thor's completed offline pass checked 8,092 base compute programs. The next 
 
 - A crash seen once in dozens of runs, in a run slowed by another game on the same GPU: the game's own wait at `main+0x2ecff24` (`ldarb` on a thread object at +0x285, in a loop that sleeps between reads) read an alias page just unmapped, right after `[mem] alias region mapped` fell. Not caused by the host's page protection, which does not unmap; whether the host unmaps earlier than Horizon would is not known.
 - The 12x12 cube the vertex shader mixes with the probe values holds 4 to 27 with `tex_flush_upload`, and read zeros without it.
-- The guard band cull's real meaning, and the vertex output at `a[0x5c]` that 4,771 vertex shaders write and the translator drops (probably a shading rate, not checked).
+- The guard band cull's real meaning.
+- The vertex output at `a[0x5c]` that 4,771 vertex shaders write is the shading rate palette's index (Mesa's `NAK_ATTR_VPRS_TABLE_INDEX`). The translator drops it, so every pixel is shaded: the picture is right, and what it would save is not measured.
 - `nn::codec VP9: busy (result 3603), a packet refused with 12 pictures waiting for a released buffer` (4 lines at the first movie; since the decoder has its own thread the line also counts the packets still to decode, not seen on this game yet; a red line until a refusal was known to be no fault); the movies seen play.
 - A `pso_manifest.tsv` has not been recorded, so the first race compiles pipelines as it goes.
 - What `nvnTextureViewCompare`'s return value means is taken from its name.

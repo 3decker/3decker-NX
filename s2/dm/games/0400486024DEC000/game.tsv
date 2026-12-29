@@ -65,10 +65,6 @@ skip_layers	47eb514f6d5e9faf
 fps_target	60
 
 # ---- Graphics ----
-# Large block-compressed textures from the game's files kept without their finest level (Android; dm/games/README.md tex_soft; Game settings › Texture detail shows it as
-# the default, Softer, and Full turns it off): on the AYN Thor (2026-12-09, aw395, 12-minute routes) image-making frames of 100 ms or more 26 -> 18, all frames of 100 ms or
-# more 77 -> 63, 3,645 images evicted instead of ~6,000 (smaller images: fewer made, more kept); peak GPU memory ~400 MB higher
-tex_soft	on
 # RAM saver starts Strong on devices of 8 GB, On on 12 GB (Prefs.ramSaverDefault; the player's pick stays): without it Android closes the game in Castle Town
 # or a few minutes in (AYN Thor held to 8 and 12 GB, 2026-12-10/11)
 ram_saver	on
@@ -115,7 +111,7 @@ recommend	driver.id=8,driver.version>=0x80320000	driver=system
 recommend	any	res_preset=performance	vegetation=on
 # AYN Thor with Turnip, measured in field combat and town traversal. See README.md "Asterwake on Adreno 740".
 # The Hyrule Field long-route read-ahead and pool-release comparisons are in README.md "Asterwake on Adreno 740".
-recommend	gpu.vendor=0x5143,gpu.device=0x43050a01,driver.id=18	fps_cap=60	hold60=off	skip_layers=off	upscaler=sgsr1	vegetation=on	keep_gpu_up=on	pso_async=on	predict_pipelines=on	option.DM_OOT_FPS_UNLOCK=on	option.DM_VK_PREWARM=on	option.DM_VK_PSO_SLOTS=on	option.DM_VK_RC_GPU=on	option.DM_MEM_KEEP_MB=on	option.DM_VK_UNPLACE_ASYNC=on	option.DM_VK_RAWLOAD=on	option.DM_OOT_SHORT_YIELD=on	option.DM_VK_REPLAY_HOT=on	option.DM_VK_PUSH_DELTA=on	option.DM_VK_FIRST_EDGES_AFTER_UPLOAD=on	option.DM_VK_OOT_LIGHT_ATLAS_PREFETCH=on	option.DM_VK_OCCLUSION=on
+recommend	gpu.vendor=0x5143,gpu.device=0x43050a01,driver.id=18	fps_cap=60	hold60=off	skip_layers=off	upscaler=sgsr1	vegetation=on	keep_gpu_up=on	pso_async=on	option.DM_OOT_FPS_UNLOCK=on	option.DM_VK_PREWARM=on	option.DM_VK_PSO_SLOTS=on	option.DM_VK_RC_GPU=on	option.DM_MEM_KEEP_MB=on	option.DM_VK_UNPLACE_ASYNC=on	option.DM_VK_RAWLOAD=on	option.DM_OOT_SHORT_YIELD=on	option.DM_VK_REPLAY_HOT=on	option.DM_VK_PUSH_DELTA=on	option.DM_VK_FIRST_EDGES_AFTER_UPLOAD=on	option.DM_VK_OCCLUSION=on
 # Keep real counts and batch query waits on the bundled v3 driver. See README.md "Asterwake on Adreno 740".
 recommend	gpu.vendor=0x5143,gpu.device=0x43050a01,driver.id=18,feature.bundled_query_wait_v3=1	skip_query_waits=on	option.DM_VK_OCCLUSION=off
 # Advanced › 3D scene (testers): fixed scales, labelled by scale (the launcher adds the size at the Advanced window where it has an output row). Names kept from before the
@@ -149,8 +145,6 @@ draw_barriers	game
 # As Tears of the Kingdom: the terrain's height, blend and hole maps are written by the CPU into textures after they are created. Without these keys they stay zero: holes in the ground and the wrong materials
 tex_flush_upload	on
 tex_dirty_upload	on
-# Terrain maps can be reloaded from CPU copies of GPU-painted storage.
-tex_mip_writeback	on
 # Foliage (Android, Qualcomm's driver): the depth-only prepass mesh draws come out as white spikes (a driver fault, cause open: README.md "Open"; docs/reference/rendering.md
 # "Depth-only mesh prepass drawn as spikes on Qualcomm's driver"). They are not drawn; the colour pass draws their depth first with its own mesh module and the prepass's pixel
 # shader (alpha cut-out), whose inputs move to where that module writes the same values. <prepass mesh> <colour mesh> <prepass location>:<colour location>,...
@@ -246,7 +240,6 @@ option	DM_OOT_SHORT_YIELD	Short game thread yields	Avoids long Android scheduler
 option	DM_VK_REPLAY_HOT	Faster graphics recording	Uses faster fence lookups and descriptor tracking to record graphics commands.	restart
 option	DM_VK_PUSH_DELTA	Partial descriptor updates	Writes only changed graphics descriptors when the pipeline layout stays the same.	live
 option	DM_VK_FIRST_EDGES_AFTER_UPLOAD	Defer texture edge checks	Checks the edges of newly uploaded compressed textures after their first copy.	restart
-option	DM_VK_OOT_LIGHT_ATLAS_PREFETCH	Preload lighting atlases	Prepares baked-lighting textures when their sampled slots are registered.	live
 option	DM_VK_OCCLUSION	Skip occlusion counts	Treats all objects as visible. May draw hidden objects.	restart	value=0
 option	DM_VK_PROFILE_EDITS	Shader edits	Applies shader optimizations for this game.	restart
 option	DM_VK_MESH_PAYLOAD_DIRECT	Direct mesh payload reads	Mesh shader reads the translator can resolve go straight to the payload	restart
