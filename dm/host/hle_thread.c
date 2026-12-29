@@ -1380,7 +1380,7 @@ void dm_ss_threads_load(const struct ss_threads *o, int foreign) {   // stopped,
     }
     for (int i = 0; i < MAX_H; i++) { g_h[i].type = o->h[i].type; g_h[i].obj = nobj[i]; }
     for (int i = 0; i < o->n; i++) if (!now[i]) { now[i] = ss_make(&o->v[i]); now[i]->closed = 1; made++; }   // running with its handle closed
-    for (thr_t *t = g_all, *nx; t; t = nx) { nx = t->all; if (!t->exited || (t->host_owned && !t->retired)) continue; int used = 0; for (int i = 0; i < MAX_H && !used; i++) used = nobj[i] == t; if (!used) thr_free(t); }
+    for (thr_t *t = g_all, *nx; t; t = nx) { nx = t->all; if (!t->exited || (t->host_owned && !t->retired)) continue; int used = 0; for (int i = 0; i < MAX_H && !used; i++) used = nobj[i] == t; if (!used) { t->closed = 1; if (!t->pins) thr_free(t); } }
     free(nobj);
     pthread_mutex_lock(&g_se_lock); memcpy(g_se, o->se, sizeof g_se); g_nse = o->nse; for (int i = 0; i < g_nse; i++) if (g_se[i].id >= g_next_se_id) g_next_se_id = g_se[i].id + 1; pthread_mutex_unlock(&g_se_lock);
     for (int i = 0; i < o->n; i++) if (o->v[i].id >= g_next_id) g_next_id = o->v[i].id + 1;
@@ -1804,16 +1804,16 @@ void svc_thread_dump(void) {
         // Read page by page up to the first unreadable one: a thread waiting near its stack top (a shallow worker) has PROT_NONE stack region above it, and one read would fail whole
         uint64_t *sr = atomic_load(&t->svc_regs);
         // 3DECKER-NX: with DM_STALL_DUMP also a thread that yields or sleeps: report #3144 (Crysis Remastered) had the render thread waiting for the main thread's mutex and nothing of
-        // what the main thread, asleep between two yields, waited for. Not without it: a crash report's dump stays as it was
-        static int asked = -1; if (asked < 0) { const char *e = getenv("DM_STALL_DUMP"); asked = e && atoi(e) > 0; }
+        // what the main thread, asleep between two yields, waited for. Not without it: a crash report's dump stays as it was. That line is a "stopped picture" one, a kind that stays on the phone (Feedback.java KIND_WAITS)
+        int waits; static int asked = -1; if (asked < 0) { const char *e = getenv("DM_STALL_DUMP"); asked = e && atoi(e) > 0; }
         // 3DECKER-NX: a 32-bit game's modules are not in module_of's table and its frames have no x29 chain: dm/host/a32 names the svc's caller and the stack's return addresses
         if (guest_thread_dump_hook && t->started && !t->exited) guest_thread_dump_hook(t->handle, t->entry, t->arg, t->last_lr, sr && t->wkind ? sr[99] : 0, t->wkind == 1 ? t->waddr : 0);
-        else if (sr && (t->wkind || asked)) { uint64_t stk[160]; size_t got = 0; uint64_t sa = sr[99], pg = plat_page_size();
+        else if (waits = t->wkind != 0, sr && (waits || asked)) { uint64_t stk[160]; size_t got = 0; uint64_t sa = sr[99], pg = plat_page_size();
             while (got < sizeof stk) { size_t n = sizeof stk - got, room = pg - ((sa + got) & (pg - 1)); if (n > room) n = room;
                 if (plat_mem_read(sa + got, (uint8_t *)stk + got, n)) break;
                 got += n; }
             if (got >= 16 && atomic_load(&t->svc_regs) == sr) {   // still in that SVC: the words are its stack, not a later frame's
-                char sl[1100]; int q = snprintf(sl, sizeof sl, "[dm]   %#x guest stack:", t->handle), nfr = 0;
+                char sl[1100]; int q = snprintf(sl, sizeof sl, waits ? "[dm]   %#x guest stack:" : "[dm] stopped picture: %#x guest stack:", t->handle), nfr = 0;
                 for (int i = 0; i < (int)(got / 8) && nfr < 16 && q < (int)sizeof sl - 40; i++) { module_t *m2 = module_of((void *)stk[i]);
                     if (m2 && stk[i] - (uint64_t)m2->base < m2->text_end) { q += snprintf(sl + q, sizeof sl - q, " [%d]%s+%#llx", i * 8, m2->name, stk[i] - (uint64_t)m2->base); nfr++; } }
                 q += snprintf(sl + q, sizeof sl - q, " | x19=%#llx x20=%#llx x21=%#llx x22=%#llx x23=%#llx x24=%#llx x25=%#llx x26=%#llx x27=%#llx x28=%#llx", sr[19], sr[20], sr[21], sr[22], sr[23], sr[24], sr[25], sr[26], sr[27], sr[28]);
@@ -2068,11 +2068,11 @@ static size_t stopped_stack(char *out, size_t n, size_t o, uint64_t sa) {   // t
         if (f && stk[i] - (uint64_t)f->base < f->text_end) { o += (size_t)snprintf(out + o, n - o, " %s+%#llx", f->name, (unsigned long long)(stk[i] - (uint64_t)f->base)); frames++; } }
     return o;
 }
-static void stopped_thread(thr_t *t, uint64_t now, char *out, size_t n) {   // caller holds G
+static void stopped_thread(thr_t *t, uint64_t now, char *out, size_t n) {   // caller holds G and a pin on t; G is let go between two looks (no thread waits 20 ms for a report)
     static const char *kinds[] = {"no guest wait", "a mutex", "a condition variable", "an address", "a sync object"};
     char nb[32]; size_t o = (size_t)snprintf(out, n, "%#x '%s' in %s", t->handle, thr_name(t, nb, sizeof nb), kinds[t->wkind & 7]);
     if (t->wkind) {
-        o += (size_t)snprintf(out + o, n - o, " for %.1f s", (now - t->w_t0) / 1e9);
+        o += (size_t)snprintf(out + o, n - o, " for %.1f s", now > t->w_t0 ? (now - t->w_t0) / 1e9 : 0.0);   // (it may have begun while G was let go)
         uint32_t w = 0;
         if (t->wkind == 1 && t->waddr && !plat_mem_read(t->waddr, &w, sizeof w)) { thr_t *h = lock_owner(w & ~WAITERS_BIT);
             if (h) o += (size_t)snprintf(out + o, n - o, ", held by %#x '%s'", h->handle, thr_name(h, nb, sizeof nb));
@@ -2086,7 +2086,8 @@ static void stopped_thread(thr_t *t, uint64_t now, char *out, size_t n) {   // c
     uint64_t sp = 0; int in_svc = 0;
     for (int k = 0; k < 3 && !in_svc; k++) {
         plat_regs_t st; uint64_t *sr = NULL; int have = 0;
-        if (k) usleep(20000);
+        if (k) { pthread_mutex_unlock(&G); usleep(20000); pthread_mutex_lock(&G); }
+        if (t->exited) { if (o < n) o += (size_t)snprintf(out + o, n - o, ", ended"); return; }
         if (t->mport && !plat_thread_suspend(t->mport)) { have = !plat_thread_get_regs(t->mport, &st); sr = atomic_load(&t->svc_regs); if (sr) sp = sr[99]; plat_thread_resume(t->mport); }
         if (sr) { in_svc = 1; if (o < n) o += (size_t)snprintf(out + o, n - o, ", in svc %#x", t->last_svc); break; }
         if (!have) { if (o < n) o += (size_t)snprintf(out + o, n - o, ", not read"); break; }
@@ -2124,7 +2125,9 @@ static int stopped_report(char (*b)[STOPPED_LINE], int max) {   // the lines wri
             for (int i = 0; i < nwas; i++) if (was[i].handle == t->handle) { int64_t d = plat_thread_cpu_us(t->mport) - was[i].us; if (d > most) { most = d; best = t; } } }
         if (best) STOPPED_ADD(best); }
 #undef STOPPED_ADD
+    for (int i = 0; i < np; i++) pick[i]->pins++;   // not freed while G is let go
     for (int i = 0; i < np; i++) stopped_thread(pick[i], now, b[i], sizeof b[i]);
+    for (int i = 0; i < np; i++) if (!--pick[i]->pins && pick[i]->closed && pick[i]->exited) thr_free(pick[i]);
     pthread_mutex_unlock(&G);
     return np;
 }

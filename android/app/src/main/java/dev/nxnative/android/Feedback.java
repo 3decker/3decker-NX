@@ -69,7 +69,7 @@ final class Feedback {
      *  NVN too, vka_glcheck.h). With the word, the image lines from the middle of the log go too, inside the same LOG_NEW;
      *  steps (KIND_STEPS: what the GPU was at when the device was lost, vka_crumb_gpu.c, DM_VK_BREADCRUMB=2 or 3; and what it was doing at any crash, vka_crashgpu.h, always written);
      *  shaders (KIND_SHADERS: the stage, lengths and addresses of a shader the library lacks, nvn_keylook.h);
-     *  waits (KIND_WAITS: what the game's threads wait for once no picture comes, hle_thread.c stopped_main; a write that faulted for ever, nvn_dirty.c) */
+     *  waits (KIND_WAITS: what the game's threads wait for once no picture comes, hle_thread.c stopped_main, and svc_thread_dump's stack of a thread in no wait; a write that faulted for ever, nvn_dirty.c) */
     static String logKinds = "hang driver save memory other";   // not final: the tests take words out
     private static final Pattern KIND_SAVE = Pattern.compile("\\[RED\\] save commit: |user's save has |\\bthe save (?:is still in use |.* is in use \\(a backup|was free after )|\\bfs rename to a read-only");
     private static final Pattern KIND_IMAGE = Pattern.compile("\\[vk\\] guest copy kind \\d+: |\\[RED\\] \\[gl\\] beside NVN: ");
