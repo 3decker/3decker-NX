@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	controles
+status	en prueba
+tier	todas
+es	Mandos de Xbox 360 por cable que Android no reconoce como mando (por ejemplo, algunos GameSir en modo Xbox): la app los lee por USB mientras juegas a un juego de Switch 1 o Switch 2, con vibración. Android pide permiso solo si conectas uno; si dices que no, todo sigue como antes. En prueba: no tenemos un mando así para confirmarlo.
+pt	Controles de Xbox 360 com cabo que o Android não reconhece como controle (por exemplo, alguns GameSir no modo Xbox): o app os lê por USB enquanto você joga um jogo de Switch 1 ou Switch 2, com vibração. O Android pede permissão só se você conectar um; se disser não, tudo continua como antes. Em teste: não temos um controle assim para confirmar.
+en	Wired Xbox 360 controllers that Android does not recognise as a controller (for example, some GameSir pads in Xbox mode): the app reads them over USB while you play a Switch 1 or Switch 2 game, with rumble. Android asks for permission only if you plug one in; if you say no, everything stays as before. Being tested: we have no such controller to confirm it.
+source	UsbPad, Xbox360Report, UsbAttach, Rumble (both launchers), after Peanuts Native #3658 (skirnefta, davdxpx, GPL-3.0)
