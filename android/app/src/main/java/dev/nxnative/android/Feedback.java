@@ -66,10 +66,12 @@ final class Feedback {
      *  hung and in which submission goes as before), driver (DRIVER), save (saves' errors and waits), memory (memory pools and copies), other (the rest of NEW_RED and NEW_REST).
      *  Not in it, as nobody agreed to send it yet: copies (UNCHANGED, a part of the "pace cost" line on a Mali; without the word the line goes as in 2.0.4),
      *  image (KIND_IMAGE: which copies between images a Vulkan game makes, vka_guest_fix.h gx_copy_seen; which shader or program the phone's OpenGL refuses in a game that uses
-     *  NVN too, vka_glcheck.h). With the word, the image lines from the middle of the log go too, inside the same LOG_NEW */
+     *  NVN too, vka_glcheck.h). With the word, the image lines from the middle of the log go too, inside the same LOG_NEW;
+     *  steps (KIND_STEPS: what the GPU was at when the device was lost, vka_crumb_gpu.c, DM_VK_BREADCRUMB=2 or 3) */
     static String logKinds = "hang driver save memory other";   // not final: the tests take words out
     private static final Pattern KIND_SAVE = Pattern.compile("\\[RED\\] save commit: |user's save has |\\bthe save (?:is still in use |.* is in use \\(a backup|was free after )|\\bfs rename to a read-only");
     private static final Pattern KIND_IMAGE = Pattern.compile("\\[vk\\] guest copy kind \\d+: |\\[RED\\] \\[gl\\] beside NVN: ");
+    private static final Pattern KIND_STEPS = Pattern.compile("\\] (?:vk: )?GPU steps: ");
     private static final Pattern KIND_MEMORY = Pattern.compile("no memory pool given |read through a copy|in one piece of memory: |lies across parts of |\\] copy over a new texture: |\\] texture pool slots: ");
 
     private static final Pattern UNCHANGED = Pattern.compile("; copied again unchanged \\d+ % of \\d+ MB looked at \\([^()]*\\)");   // vk_android_mali vka_mem.c vka_mali_up_share
@@ -77,6 +79,7 @@ final class Feedback {
     /** The kind of a line (logKinds' words), null for one that is none of them */
     static String kind(String l) {
         if (l.contains("GPU hang: ")) return HANG_BEST.matcher(l).find() || HANG_GOOD.matcher(l).find() || HANG_REST.matcher(l).find() ? "hang" : null;
+        if (KIND_STEPS.matcher(l).find()) return "steps";
         if (DRIVER.matcher(l).find()) return "driver";
         if (!NEW_RED.matcher(l).find() && !NEW_REST.matcher(l).find()) return null;
         return KIND_IMAGE.matcher(l).find() ? "image" : KIND_SAVE.matcher(l).find() ? "save" : KIND_MEMORY.matcher(l).find() ? "memory" : "other";

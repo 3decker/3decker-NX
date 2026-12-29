@@ -160,6 +160,13 @@ public final class FeedbackJvmTest {
             java.nio.file.Files.write(log.toPath(), (pc + us + rest + "\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
             boolean kept = Feedback.logExcerpt(log).contains(pc + rest); Feedback.logKinds = allKinds + " copies"; boolean sent = Feedback.logExcerpt(log).contains(pc + us + rest);
             Feedback.logKinds = allKinds; log.delete(); System.out.println("logcopies\t" + kept + " " + sent);
+            // 3DECKER-NX: the steps the GPU was at (vka_crumb_gpu.c): none leaves the phone, at the log's start, its end or before a crash, unless logKinds has "steps"; the hang's own lines go
+            String gs = "[dm] [vk] GPU steps: on (DM_VK_BREADCRUMB=3): the GPU notes each draw\n", gr = "[dm] [RED] vk: GPU steps: NOT DONE, the first (the likeliest): step 4, draw indexed, 600 x 2, pipeline ce45db909f0eb71c vs 00000000000000a2\n";
+            StringBuilder gsb = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.6\n").append(gs); for (int i = 0; i < 900; i++) gsb.append("[dm] frame ").append(i).append(" ok\n");
+            gsb.append(H).append("a submission returned -4 (the device is lost); fence 9 not reached in 0.0 s\n").append(gr).append(gr).append(H).append("the host exits\n[dm] CRASH sig=11\n");
+            java.nio.file.Files.write(log.toPath(), gsb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String gOff = Feedback.logExcerpt(log); Feedback.logKinds = allKinds + " steps"; String gOn = Feedback.logExcerpt(log); Feedback.logKinds = allKinds; log.delete();
+            System.out.println("logsteps\t" + !allKinds.contains("steps") + " " + !gOff.contains("GPU steps") + " " + (gOff.contains("the device is lost") && gOff.contains("the host exits")) + " " + gOn.contains("NOT DONE"));
             // 3DECKER-NX: which copies a game makes and which OpenGL shader is refused: on the phone unless logKinds has "image"; with it, from the middle of the log too, all inside LOG_NEW
             StringBuilder pic = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.5\n");
             for (int i = 0; i < 100; i++) pic.append("[dm] boot ").append(i).append('\n');
