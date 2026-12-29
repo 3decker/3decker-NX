@@ -4,7 +4,7 @@ package dev.peanuts.ui;
 final class Kofi {
     private Kofi() {}
 
-    static final String USER = "KOFI_USER";   // written by tools/release/kofi.py from docs/kofi.txt: not edited here
+    static final String USER = "3decker";   // written by tools/release/kofi.py from docs/kofi.txt: not edited here
 
     /** The page of a Ko-fi user, or null while there is none: KOFI_USER stands for "not opened yet" */
     static String page(String user) {

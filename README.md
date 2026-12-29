@@ -24,6 +24,12 @@
 </p>
 
 <!-- kofi:begin -->
+<p align="center">
+  <a href="https://ko-fi.com/3decker"><img alt="Support 3decker-NX on Ko-fi" src="https://img.shields.io/badge/Support_3decker--NX-Ko--fi-5a6b7b?style=flat-square"></a><br>
+  3decker-NX is free and complete for everyone. If you want to, you can help pay for test phones, the server and tools.<br>
+  Donating is voluntary and gives nothing in return: no early versions, no priority, no games, no votes.<br>
+  This is 3decker's Ko-fi. The one in the Peanuts Native part below is igawa6's. 3decker-NX is an independent project, not related to Nintendo.
+</p>
 <!-- kofi:end -->
 
 <p align="center">
