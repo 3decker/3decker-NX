@@ -1134,6 +1134,10 @@
    "console": "Switch 1",
    "name": "MY HERO ONE'S JUSTICE"
   },
+  "010039301B7E0000": {
+   "console": "Switch 1",
+   "name": "ACE COMBAT™7: SKIES UNKNOWN DELUXE EDITION"
+  },
   "0100394011C30000": {
    "console": "Switch 1",
    "name": "Scott Pilgrim vs. The World: The Game"
@@ -1201,6 +1205,10 @@
   "01003D2020ABA000": {
    "console": "Switch 1",
    "name": "Picross™ : Juufuutei Raden™'s Guide for Pixel Museum"
+  },
+  "01003D90058FC000": {
+   "console": "Switch 1",
+   "name": "CrossCode"
   },
   "01003DA010E8A000": {
    "console": "Switch 1",
@@ -2045,6 +2053,10 @@
   "01006F600FFC8000": {
    "console": "Switch 1",
    "name": "LEGO MARVEL Super Heroes"
+  },
+  "01006F7001D10000": {
+   "console": "Switch 1",
+   "name": "Monster Boy and the Cursed Kingdom"
   },
   "01006F8002326000": {
    "console": "Switch 1",
@@ -3162,6 +3174,10 @@
    "console": "Switch 1",
    "name": "SEGA Genesis – Nintendo Switch Online"
   },
+  "0100B3F000BE2000": {
+   "console": "Switch 1",
+   "name": "POKKÉN TOURNAMENT DX"
+  },
   "0100B4001F81C000": {
    "console": "Switch 1",
    "name": "Citizen Sleeper 2: Starward Vector"
@@ -3934,6 +3950,10 @@
    "console": "Switch 1",
    "name": "NINJA GAIDEN Σ"
   },
+  "0100E3401D660000": {
+   "console": "Switch 1",
+   "name": "ACE COMBAT™7: SKIES UNKNOWN DELUXE EDITION"
+  },
   "0100E390124D8000": {
    "console": "Switch 1",
    "name": "Ys IX: Monstrum Nox"
@@ -4225,6 +4245,10 @@
   "0100F8F0000A2000": {
    "console": "Switch 1",
    "name": "Splatoon 2 (Europe)"
+  },
+  "0100F8F014190000": {
+   "console": "Switch 1",
+   "name": "Darksiders III"
   },
   "0100F9600E746000": {
    "console": "Switch 1",
@@ -5053,6 +5077,27 @@
    ]
   },
   {
+   "id": "2.0.4-perfil-pokk-n-tournament-dx",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "0100B3F000BE2000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.3.3. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.3.3. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.3.3. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    1368
+   ]
+  },
+  {
    "id": "2.0.4-perfil-paranormasight-the-seven-mysteries-of-honjo",
    "version": "2.0.4",
    "date": "-",
@@ -5146,6 +5191,24 @@
     "es": "Ya se puede preparar desde la app, con la actualización 1.4.0. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
     "pt": "Já pode ser preparado pelo app, com a atualização 1.4.0. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It can now be prepared in the app, with update 1.4.0. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   }
+  },
+  {
+   "id": "2.0.4-perfil-monster-boy-and-the-cursed-kingdom",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "01006F7001D10000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.5. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.5. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.5. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
    }
   },
   {
@@ -5347,6 +5410,27 @@
    }
   },
   {
+   "id": "2.0.4-perfil-darksiders-iii",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "0100F8F014190000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.1. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    2381
+   ]
+  },
+  {
    "id": "2.0.4-perfil-danganronpa-v3-killing-harmony-anniversary-edition",
    "version": "2.0.4",
    "date": "-",
@@ -5417,6 +5501,27 @@
     "pt": "Já pode ser preparado pelo app, com a atualização 1.0.1. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It can now be prepared in the app, with update 1.0.1. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
    }
+  },
+  {
+   "id": "2.0.4-perfil-crosscode",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "01003D90058FC000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la actualización 1.0.19. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego».",
+    "pt": "Já pode ser preparado pelo app, com a atualização 1.0.19. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
+    "en": "It can now be prepared in the app, with update 1.0.19. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
+   },
+   "reports": [
+    2879
+   ]
   },
   {
    "id": "2.0.4-perfil-brothers-a-tale-of-two-sons",
@@ -5567,6 +5672,48 @@
     "pt": "Já pode ser preparado pelo app, com a atualização 1.01. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo».",
     "en": "It can now be prepared in the app, with update 1.01. We have not tested it on a phone yet: tell us how it goes with «Report this game»."
    }
+  },
+  {
+   "id": "2.0.4-perfil-ace-combat-7-skies-unknown-deluxe-edition-0100e3401d660000",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "0100E3401D660000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Las nubes pueden verse cortadas en cuadros; la app todavía no lo corrige.",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». As nuvens podem aparecer cortadas em quadrados; o app ainda não corrige isso.",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game». The clouds may be cut into squares; this app does not correct it yet."
+   },
+   "reports": [
+    2713
+   ]
+  },
+  {
+   "id": "2.0.4-perfil-ace-combat-7-skies-unknown-deluxe-edition",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "010039301B7E0000"
+   ],
+   "kind": "nuevo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Ya se puede preparar desde la app, con la versión base 1.0.0, sin actualizaciones. Todavía no lo hemos probado en un teléfono: cuéntanos cómo va con «Reportar este juego». Las nubes pueden verse cortadas en cuadros; la app todavía no lo corrige.",
+    "pt": "Já pode ser preparado pelo app, com a versão base 1.0.0, sem atualizações. Ainda não o testamos em um celular: conte como foi em «Reportar este jogo». As nuvens podem aparecer cortadas em quadrados; o app ainda não corrige isso.",
+    "en": "It can now be prepared in the app, with the base version 1.0.0, no updates. We have not tested it on a phone yet: tell us how it goes with «Report this game». The clouds may be cut into squares; this app does not correct it yet."
+   },
+   "reports": [
+    3847
+   ]
   },
   {
    "id": "2.0.4-n64-botones",

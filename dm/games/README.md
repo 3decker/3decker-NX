@@ -1073,6 +1073,12 @@ One row per profile; the notes are each profile's `README.md`.
 | [PARANORMASIGHT: The Mermaid's Curse](0100FA801DB0A000/README.md) | `0100FA801DB0A000` | 1.1.1 | 19.3.13 | Unity 6000.0.46f1 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
 | [RichMan 10](0100C1E01666E000/README.md) | `0100C1E01666E000` | 1.0.0 | 10.4.1 | Unity 2019.4.3f1 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
 | [RichMan11](0100ACB0187C0000/README.md) | `0100ACB0187C0000` | 1.0.7 | 14.3.0 | Unity 2020.3.35f1 IL2CPP, FMOD, NintendoSDK_movie; profile from nxnative, untested here | NVN |
+| [ACE COMBAT™7: SKIES UNKNOWN DELUXE EDITION](0100E3401D660000/README.md) | `0100E3401D660000` | 1.0.0 | 15.3.2 | Unreal Engine 4.18, trueSKY, Wwise, CRI Sofdec; profile from nxnative, untested here | NVN |
+| [ACE COMBAT™7: SKIES UNKNOWN DELUXE EDITION](010039301B7E0000/README.md) | `010039301B7E0000` | 1.0.0 | 15.3.2 | Unreal Engine 4.18, trueSKY, Wwise, CRI Sofdec; profile from nxnative, untested here | NVN |
+| [Darksiders III](0100F8F014190000/README.md) | `0100F8F014190000` | 1.0.1 | 11.4.0 | Unreal Engine 4, PhysX, Oodle; profile from nxnative, untested here | NVN |
+| [CrossCode](01003D90058FC000/README.md) | `01003D90058FC000` | 1.0.19 | 16.2.4 | Haxe, Kha and Kinc; profile from nxnative, untested here | NVN |
+| [POKKÉN TOURNAMENT DX](0100B3F000BE2000/README.md) | `0100B3F000BE2000` | 1.3.3 | 4.4.1 | Bandai Namco Studios; profile from nxnative, untested here | NVN |
+| [Monster Boy and the Cursed Kingdom](01006F7001D10000/README.md) | `01006F7001D10000` | 1.0.5 | 8.3.1 | Game Atelier; profile from nxnative, untested here | NVN |
 
 ## Keys
 

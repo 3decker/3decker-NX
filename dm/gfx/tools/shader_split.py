@@ -3800,6 +3800,14 @@ def ue3_lslg_shaders(d, label):
 UE_LEGACY, UE_IO = 'UE legacy pak', 'UE IoStore'
 # PEANUTS(upstream-candidate): pure asset/audio/video/locale extensions inside legacy UE paks that never hold inline shaders.
 UE_LEGACY_SKIP_EXTS = {'.wem', '.bnk', '.ubulk', '.bk2', '.png', '.ttf', '.otf', '.ufont', '.res', '.locres', '.locmeta', '.ini', '.txt', '.json', '.csv', '.xml', '.pem', '.dict', '.brk', '.icu', '.nrm', '.cfu', '.cnv', '.ace', '.tps', '.uplugin', '.uproject', '.upluginmanifest', '.dat'}
+# 3DECKER-NX: games whose paks keep whole GLSLC outputs as entries of their own beside the inline shaders (ACE COMBAT 7: trueSKY's 68 .nvn files); after seedds/nxnative d8470df7 (MIT). Only
+# these are looked at for them: another game's shader tables were made without. Their sound banks (one of 703 MB) are not read, as a version 6 pak's are not
+UE_GLSLC_GAMES = ('0100E3401D660000', '010039301B7E0000')
+def ue_skips(version, name, game):
+    """Whether a legacy pak's file is of a kind that holds no inline shader and is left unread"""
+    if version != 6 and game not in UE_GLSLC_GAMES: return False
+    ext = os.path.splitext(name)[1].lower()
+    return ext in UE_LEGACY_SKIP_EXTS or (game in UE_GLSLC_GAMES and ext == '.pck')
 def ue_map_entries(files):
     """PEANUTS(upstream-candidate): the targeted scan's UE legacy pak members (ue_legacy_jobs' names=): {rel of a .pak of files: {member labels}} from shader_map.tsv ('/<pak>#<member>#UE…')."""
     paks = {r for _, r in files if r.lower().endswith('.pak')}
@@ -3836,7 +3844,7 @@ def ue_legacy_jobs(files, parts=64, mains=(), names=None):   # PEANUTS(upstream-
     for p, r in sorted(paks, key=lambda x: (x[1].endswith('_P.pak'), x[1])):   # patch paks last, so they replace; one view per pak folder (one per version given)
         try:   # all of a pak's names or none: a patch pak read halfway would still replace the base pak's files
             keys[p] = key_of(p); pk = uepak.Pak(p, keys[p]); mounts[p] = pk.mount
-            view.update({(os.path.dirname(p), posixpath.normpath(pk.mount + name)): (p, r, name, pk.entry(name)['raw']) for name in pk.files if pk.version != 6 or os.path.splitext(name)[1].lower() not in UE_LEGACY_SKIP_EXTS})   # PEANUTS(upstream-candidate): posixpath, pak paths use '/' on every host; skip pure non-shader asset extensions
+            view.update({(os.path.dirname(p), posixpath.normpath(pk.mount + name)): (p, r, name, pk.entry(name)['raw']) for name in pk.files if not ue_skips(pk.version, name, GAME.id)})   # PEANUTS(upstream-candidate): posixpath, pak paths use '/' on every host; skip pure non-shader asset extensions
             for name in pk.deleted: view.pop((os.path.dirname(p), posixpath.normpath(pk.mount + name)), None)   # PEANUTS(upstream-candidate): a patch pak's deletion records hide the older copy, as in the engine (uepak.DELETED)
         except (OSError, ValueError) as e: print(f'[RED] /{r}: the pak cannot be read ({e}); its shaders are left out', flush=True)
     if names:   # PEANUTS(upstream-candidate): targeted UE legacy pak scan: read only the members named by shader_map.tsv (profile_differs falls back to full scan if anything differs)
@@ -3916,9 +3924,15 @@ def ue_inline_shaders(d, label, out, oodle_inline=False):   # PEANUTS: oodle_inl
         why = check(label, st, ctl, code)
         if why: red(f'{label}: shader at {at:#x} ({st}): {why}')
         out.append((f'{label}#UE{at:x}', st, ctl, code))
+    if GAME.id in UE_GLSLC_GAMES and d[:4] == b'\x91\x68\x86\x19' and glslc_layout(d, 0)[0] == len(d): out += glslc_shaders(d, label, need=False)   # 3DECKER-NX: the whole entry is one output
+    view = memoryview(d)
     for m in ZLIB_HEAD.finditer(d):
         i = m.start(); n = int.from_bytes(d[i - 4:i], 'little') if i >= 4 else 0
         if not 2 <= n <= len(d) - i: continue
+        # 3DECKER-NX (after seedds/nxnative d8470df7, MIT): the first four decoded bytes first, from a small piece: other data that looks like a stream (sound banks) had its whole length copied and inflated
+        try:
+            if zlib.decompressobj().decompress(view[i:i + min(n, 4096)], 4) not in (b'LSLG', b''): continue   # b'': not decided by that much
+        except zlib.error: continue
         z = zlib.decompressobj()
         try: s = z.decompress(d[i:i + n])
         except zlib.error: continue
