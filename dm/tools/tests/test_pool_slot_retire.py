@@ -154,7 +154,10 @@ int main(int argc, char **argv) {
         if (RETIRE && (!e || !e->im || GPU[0][id] != vw(e->im))) { printf("ID %d reads zeros\n", id); return 3; }
         break;
     }
-    if (ph_at && ph_at < 3000) for (vka_img *h = g_held; h; h = h->hnext) if (h->hfence + 64 < g_done && !h->kheld) { printf("an image is kept for good\n"); return 4; }
+    // No placeholder yet, or never: one image a binding stands in for it, and their parents; every other one that waited went. Once there is one, none of them stays
+    int late = 0; for (vka_img *h = g_held; h; h = h->hnext) late += h->hfence + 64 < g_done;
+    if (RETIRE && late > (ph_at >= 3000 ? 4 : 0)) { printf("%d images are kept for good\n", late); return 4; }
+    if (ph_at >= 3000 && !late) { printf("nothing stands in for the placeholder: the case was not met\n"); return 5; }
     printf("%ld %ld\n", bad, early); return 0;
 }
 '''
@@ -222,7 +225,7 @@ class PoolSlotRetire(unittest.TestCase):
                 self.assertTrue(all(n > 100 and not e for n, e in self.stale(engine, 0)), 'the test does not show the fault with the switch off')
 
     def test_a_placeholder_that_cannot_be_made(self):
-        # not for the first 1500 submissions, and never: the image stays, with the views its slots name, until zeros can take their place
+        # not for the first 1500 submissions, and never: one image let go stands in for it, a binding, and the others go
         for engine in ('vk_android_mali', 'vk_android'):
             for ph in (1500, 3000):
                 with self.subTest(engine, ph=ph): self.assertEqual(self.stale(engine, 1, 3, ph), [(0, 0)] * 6)

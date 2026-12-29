@@ -33,10 +33,15 @@ class Placeholder(unittest.TestCase):
         typedef struct { struct { VkFormat vk; } f; uint32_t layers, holds; } vka_img;
         static int g_cb, made, wrong_format, views;
         static vka_img images[9];
+        #include <stdio.h>
+        static int nomem, tries, freed, lines; static int g_ph_ask; _Thread_local int vka_img_quiet, vka_img_err;
+        #define VRED(...) (lines++, (void)snprintf(NULL, 0, __VA_ARGS__))
+        static int mtl_tex_release(tex_t *t) { assert(t->serial); freed++; return 1; }
         static void nvn_tex_layout(const void *d, void *l) { (void)d; (void)l; }
         static uint64_t nvn_new_serial(void) { static uint64_t serial; return ++serial; }
         static vka_img *vka_tex_get(tex_t *t, int cb) {
-            (void)cb; assert(made < 9);
+            (void)cb; assert(vka_img_quiet); if (nomem) { tries++; vka_img_err = -2; return NULL; }
+            assert(made < 9);
             assert(t->d.width == 1 && t->d.height == 1 && t->d.levels == 1);
             assert(t->d.flags & NVN_TEXTURE_FLAGS_IMAGE);
             vka_img *im = &images[made++];
@@ -49,7 +54,7 @@ class Placeholder(unittest.TestCase):
             im->layers = t->d.target == NVN_TEXTURE_TARGET_3D ? 1 : 6;
             return im;
         }
-        static vka_img *vka_tex_ref(vka_img *im) { im->holds++; return im; }
+        static vka_img *vka_tex_ref(vka_img *im) { if (im) im->holds++; return im; }
         // A cold image with only its own format allowed: no learned pairs and
         // no driver null descriptors to hide an invalid integer placeholder.
         static VkImageView vka_view(vka_img *im, VkFormat fmt, VkImageViewType type,
@@ -63,6 +68,12 @@ class Placeholder(unittest.TestCase):
         '''
         post = r'''
         int main(void) {
+            // no memory: draws ask once an image, vka_draw_sub_begin each time it asks, every serial goes, and it is said once
+            nomem = 1;
+            for (int k = 0; k < 100; k++) for (int st = 0; st < 2; st++) { assert(!placeholder(1, st)); assert(!placeholder(3, st)); assert(!placeholder(2, st)); }
+            assert(tries == 2 && freed == 2 && lines == 1 && !vka_img_quiet);
+            g_ph_ask = 1; assert(!placeholder(1, 0)); g_ph_ask = 0; assert(tries == 3 && freed == 3 && lines == 1);
+            nomem = 0; assert(!placeholder(1, 0)); g_ph_ask = 1; assert(placeholder(1, 0) && placeholder(2, 0)); g_ph_ask = 0; assert(placeholder(1, 1));
             const uint8_t shapes[] = {1, 1 | DMSH_VK_DIM_ARRAY, 2, 3, 3 | DMSH_VK_DIM_ARRAY};
             const uint8_t classes[] = {0, DMSH_VK_DIM_SINT, DMSH_VK_DIM_UINT};
             for (int storage = 0; storage < 2; storage++)
