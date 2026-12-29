@@ -4585,6 +4585,35 @@
  },
  "entries": [
   {
+   "id": "2.0.4-world-war-z-carga-sin-fin",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [
+    "010099F013898000"
+   ],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "La carga de la partida ya debería terminar: la app le quitaba al juego la conexión con su propio servidor, el que lleva dentro para la campaña. A cambio, «Jugar juntos» no está disponible en este juego. En prueba, no tenemos el juego.",
+    "pt": "O carregamento da partida agora deve terminar: o app tirava do jogo a conexão com seu próprio servidor, o que ele traz dentro para a campanha. Em troca, «Jogar juntos» não está disponível neste jogo. Em teste, não temos o jogo.",
+    "en": "Loading a match should now finish: the app was cutting the game off from its own server, the one it carries inside for the campaign. In exchange, Play together is not available for this game. Being tested, we do not have the game."
+   },
+   "area": "juego",
+   "reports": [
+    3659,
+    3662,
+    3668,
+    3724,
+    3794,
+    3844,
+    3850,
+    3916
+   ]
+  },
+  {
    "id": "2.0.4-tiron-cada-60",
    "version": "2.0.4",
    "date": "-",
