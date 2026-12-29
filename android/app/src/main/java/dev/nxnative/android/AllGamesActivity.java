@@ -478,6 +478,7 @@ public final class AllGamesActivity extends Activity {
     }
 
     private boolean scanned;
+    private boolean scannedOnce;   // the first scan's games are in items: before that no console has any, and the search box's render can come first
     private volatile boolean switchListed, waiting;
 
     /**
@@ -581,6 +582,7 @@ public final class AllGamesActivity extends Activity {
                 items.clear();
                 items.addAll(found);
                 sortItems();
+                scannedOnce = true;
                 render();
                 boolean letters = false;   // a Switch or Switch 2 game still without its cover: it may have come since
                 for (Item it : items) if ((it.sw != null || it.s2 != null) && it.picture == null) letters = true;
@@ -690,7 +692,7 @@ public final class AllGamesActivity extends Activity {
             for (Item it : items) if (it.console.equals(k)) n++;
             if (n > 0) chip(consoleLabel(k), k, n);
         }
-        if (filter != null) { boolean any = false; for (Item it : items) if (in(it)) any = true; if (!any) filter = null; }
+        if (scannedOnce && filter != null) { boolean any = false; for (Item it : items) if (in(it)) any = true; if (!any) filter = null; }
         folderBar();
         List<Item> shown = new ArrayList<>();
         for (Item it : items) if (in(it) && (query.isEmpty() || fold(it.name).contains(query))) shown.add(it);

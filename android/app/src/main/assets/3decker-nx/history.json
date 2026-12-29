@@ -4632,6 +4632,23 @@
    "area": "app"
   },
   {
+   "id": "2.0.7-todas-consolas-volver-filtro",
+   "version": "2.0.7",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En Todas las consolas, con una consola elegida y algo escrito en la búsqueda, al volver de la página de un juego ya deberían quedarse las dos cosas: antes se volvía a Todos. En prueba.",
+    "pt": "Em Todos os consoles, com um console escolhido e algo escrito na busca, ao voltar da página de um jogo as duas coisas já devem continuar: antes voltava para Todos. Em teste.",
+    "en": "In All consoles, with a console chosen and text in the search box, both should now stay when you come back from a game's page: before, it went back to All. Being tested."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.0.7-textura-ranura-cero",
    "version": "2.0.7",
    "date": "-",
