@@ -1,9 +1,12 @@
 """Exercise actual AArch64 thunk shapes without any game files."""
 import ast
+import os
 from pathlib import Path
 import re
 import struct
+import subprocess
 import sys
+import tempfile
 import unittest
 
 from capstone import Cs, CS_ARCH_ARM64, CS_MODE_ARM
@@ -328,7 +331,110 @@ class TailCall(unittest.TestCase):
         src = (TOOLS / 'patch_nso.py').read_text(encoding='utf-8')
         at = src.index('if not tgt and tail_call_padded(insl, j)')
         self.assertLess(src.index("registered_jump_table(PATCHES['JUMP_TABLES']"), at)
-        self.assertRegex(src[at:].split('\n')[1], r'^ +assert tgt, ')
+        self.assertRegex(src[at:].split('\n')[1], r'^ +refused = \[\]')
+
+
+LDR = lambda t, n, o=0: 0xf9400000 | o // 8 << 10 | n << 5 | t               # noqa: E731   ldr xt, [xn, #o]   (31: sp)
+STR = lambda t, n, o=0: 0xf9000000 | o // 8 << 10 | n << 5 | t               # noqa: E731
+MOVR = lambda d, s: 0xaa0003e0 | s << 16 | d                                 # noqa: E731   mov xd, xs
+CBZ = lambda t, k: 0xb4000000 | (k & 0x7ffff) << 5 | t                       # noqa: E731   cbz xt, k instructions on
+BLR = lambda n: 0xd63f0000 | n << 5                                          # noqa: E731
+BR18, RET, BRK, NOP = 0xd61f0240, 0xd65f03c0, 0xd4200000, 0xd503201f
+PUSH, POP, FP = 0xa9be7bfd, 0xa8c27bfd, 0x910003fd                            # stp x29, x30, [sp, #-0x20]!; ldp x29, x30, [sp], #0x20; mov x29, sp
+
+# IL2CPP's virtual call as the last thing of a method: a frame with x19 in it, calls, and the error block after the br
+METHOD = [PUSH, STR(19, 31, 0x10), FP, MOVR(19, 0), CBZ(0, 9), LDR(8, 0), BLR(8), LDR(8, 19), LDR(18, 8, 0x138), MOVR(0, 19),
+          LDR(19, 31, 0x10), POP, BR18, BRK]
+METHOD[4] = CBZ(0, 9)                                                         # to the brk
+# The same without a frame: a null guard, the pointer, the br, the error block
+GUARD = [CBZ(0, 5), LDR(8, 0), LDR(18, 8, 0x138), LDR(2, 8, 0x140), BR18, BRK]
+# A function whose fast path makes no frame, and whose other path makes one and leaves by a ret
+WRAPPED = [LDR(8, 0), CBZ(8, 3), LDR(18, 8, 0x10), BR18, PUSH, FP, BLR(1), POP, RET]
+# The pointer a call returned
+RETURNED = [PUSH, STR(19, 31, 0x10), MOVR(19, 0), BLR(1), MOVR(18, 0), MOVR(0, 19), LDR(19, 31, 0x10), POP, BR18, NOP, NOP]
+# A function pointer picked by number from a constant table, the frame taken down before the jump
+PICKED = [PUSH, FP, BLR(2), 0x90000008, 0x91100108, 0xf8605912, POP, BR18, BRK]   # adrp x8; add x8, x8, #0x400; ldr x18, [x8, w0, uxtw #3]
+
+
+class Proved(unittest.TestCase):
+    """3DECKER-NX: tail_call_proved, for a br x18 of any shape (Core Keeper's base version stopped at main+0x1168c98 after 1.3.0.5 had stopped at another; report #3767)"""
+    @classmethod
+    def setUpClass(cls):
+        cls.scope = {'re': re}
+        exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith('tail_call')], type_ignores=[]), 'patch_nso.py', 'exec'), cls.scope)
+
+    def proved(self, words, entries=(), found=None, failed=None, landing=None, noreturn=lambda a: False):
+        ins = decode(words); self.assertEqual(len(ins), len(words)); j = words.index(BR18)
+        self.assertFalse(self.scope['tail_call'](ins, j) or self.scope['tail_call_padded'](ins, j), 'an older form reads it')
+        return self.scope['tail_call_proved'](ins, j, lambda a: 0 <= a < 0x100000, entries, found or {}, failed or {}, landing or {}, noreturn)
+
+    def test_shapes_that_leave_the_function(self):
+        for name, words in dict(method=METHOD, guard=GUARD, wrapped=WRAPPED, returned=RETURNED, picked=PICKED).items():
+            with self.subTest(name): self.assertTrue(self.proved(words))
+        self.assertTrue(self.proved(METHOD, entries=(0,)), 'calls to the function itself')
+
+    def swap(self, words, k, w): out = list(words); out[k] = w; return out
+
+    def test_a_frame_still_there_is_refused(self):
+        for name, words in dict(frame=self.swap(METHOD, 11, NOP), register=self.swap(METHOD, 10, NOP), link=self.swap(METHOD, 11, 0x910083ff),   # link: add sp, sp, #0x20
+                                other_slot=self.swap(METHOD, 10, LDR(19, 31, 0x18)), overwritten=self.swap(METHOD, 9, STR(0, 31, 0x10)),
+                                one_path=self.swap(WRAPPED, 5, 0x17fffffd)).items():      # one_path: the framed path goes on at the ldr of the fast one
+            with self.subTest(name): self.assertFalse(self.proved(words))
+
+    def test_what_may_be_a_jump_table_is_refused(self):
+        self.assertFalse(self.proved([PUSH, FP, BLR(2), LDR(18, 0), 0x8b000252, POP, BR18, BRK]), 'add x18, x18, x0')
+        self.assertFalse(self.proved([PUSH, FP, BLR(2), 0xb9400012, POP, BR18, BRK]), 'ldr w18')
+        labels = [0x90000008, 0x91100108, 0xf8605912, BR18, RET, RET]                # a list of labels at a constant address, no frame: a computed goto
+        self.assertFalse(self.proved(labels))
+        self.assertFalse(self.proved([0x90000008, 0x91100108, 0x8b204d08, LDR(18, 8), BR18, RET, RET]), 'its index added first')   # add x8, x8, w0, uxtw #3
+        self.assertFalse(self.proved([0x90000012, 0x91004252, BR18, NOP, RET]), 'adrp x18; add x18, x18, #0x10: an address in the function')
+        self.assertTrue(self.proved([0x90000012, 0x91100252, BR18, NOP, RET]), 'an address in another function')
+        self.assertFalse(self.proved([NOP, BR18, RET]), "x18 as the caller left it")
+
+    def test_unseen_ways_in_are_refused(self):
+        self.assertFalse(self.proved(METHOD, entries=(0x14,)), 'a branch from elsewhere into the body')
+        self.assertTrue(self.proved(METHOD, landing={0x34: [(0x18, 0x1c)]}), 'a landing pad beside the path')
+        other = [LDR(9, 0), 0xd61f0120, *METHOD]                                       # br x9 first: where does it land?
+        self.assertFalse(self.proved(other)); self.assertFalse(self.proved(other, failed={4: 'the index is not bounded'}))
+        self.assertTrue(self.proved(other, found={4: [8]})); self.assertFalse(self.proved(other, failed={4: 'not a table'}), 'nothing reaches the br')
+
+    def test_words_that_do_not_decode(self):
+        ins = decode(METHOD); last = ins[-1].address
+        run = lambda ins, j=12: self.scope["tail_call_proved"](ins, j, lambda a: True, (), {}, {}, {}, lambda a: False)
+        ins += [x for x in Cs(CS_ARCH_ARM64, CS_MODE_ARM).disasm(b'\0\0\0\0', last + 12)]         # two such words after the function, reached by nothing
+        self.assertTrue(run(ins)); self.assertFalse(run(ins[:4] + ins[5:], 11), 'one on the way')
+
+    def test_a_call_that_never_returns_ends_its_path(self):
+        words = [PUSH, FP, CBZ(0, 2), 0x94000400, LDR(18, 0), POP, BR18, BRK]         # bl throw, then the next block
+        self.assertTrue(self.proved(words)); self.assertTrue(self.proved(words, noreturn=lambda a: a == 0x100c))
+        words = [CBZ(0, 5), PUSH, FP, 0x94000400, BRK, LDR(18, 1), BR18, RET]
+        words[4] = NOP                                                                 # the framed path would run into the frameless one
+        self.assertFalse(self.proved(words)); self.assertTrue(self.proved(words, noreturn=lambda a: a == 0x100c))
+
+    def test_the_rewriter_takes_them(self):
+        """Through the real rewriter, which stopped at each ("jump table ... (not a table)"); a computed goto's list still stops it"""
+        from test_nso import make_nso
+        from test_nso_match import image
+        def rewrite(words):
+            with tempfile.TemporaryDirectory() as tmp:
+                raw = image({0x100: words}); src = Path(tmp) / 'main'; src.write_bytes(make_nso((raw[:0x1000], raw[0x1000:0x3000], raw[0x3000:])))
+                run = subprocess.run([sys.executable, str(TOOLS / 'patch_nso.py'), str(src), tmp, 'main', '--target', 'android'],
+                                     env=dict(os.environ, DM_GAME='010015100B514000', DM_REWRITE_J='1'), capture_output=True, text=True)
+                return run, (Path(tmp) / 'main.patched.bin').read_bytes() if run.returncode == 0 else b''
+        for name, words in dict(method=METHOD, guard=GUARD, wrapped=WRAPPED, returned=RETURNED).items():
+            with self.subTest(name):
+                run, img = rewrite(words); at = 0x100 + 4 * words.index(BR18)
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+                self.assertIn(f'br x18 {at:x}: leaves its function', run.stdout)
+                self.assertEqual(struct.unpack_from('<I', img, at)[0] >> 26, 5, 'a b to the copy')
+        run, _ = rewrite([0x90000008, 0x91100108, 0xf8605912, BR18, RET, RET])
+        self.assertNotEqual(run.returncode, 0); self.assertIn('jump table 10c (not a table; x18 is no pointer as it was loaded (from a table, without a frame); adrp', run.stdout + run.stderr)   # what a report then says
+
+    def test_asked_last(self):   # a module that was rewritten before keeps its bytes, and its pack stays current
+        src = (TOOLS / 'patch_nso.py').read_text(encoding='utf-8')
+        at = src.index('if tail_call_proved(insl, j, *proved_ctx, why=refused)')
+        self.assertLess(src.index('if not tgt and tail_call_padded(insl, j)'), at)
+        self.assertRegex(src[at:].split('\n')[2], r'^ +assert tgt, ')
 
 
 if __name__ == '__main__':
