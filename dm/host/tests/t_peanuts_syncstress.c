@@ -33,6 +33,7 @@
 #include <sys/mman.h>
 #include <ucontext.h>
 #include <unistd.h>
+#if defined(__x86_64__)
 static __uint128_t g_no_v[32];
 #undef PLAT_UC_X
 #undef PLAT_UC_FP
@@ -52,6 +53,7 @@ static __uint128_t g_no_v[32];
 #define PLAT_UC_V(uc) g_no_v
 #define PLAT_UC_FPSR(uc) 0
 #define PLAT_UC_FPCR(uc) 0
+#endif
 #undef dm_slot_get
 #define dm_slot_get(s) ((void *)0)
 // The wall clock as the host reads it: g_wall_ahead seconds ahead of the real one, which is what a deadline taken on it is after the clock was set back by that much
@@ -70,7 +72,6 @@ uint64_t g_t0_ns;
 void crash_thread_init(void) {}
 void guest_thread_init(void) {}
 void guest_thread_set_id(uint64_t id) { (void)id; }
-void gate_obs_set(int id, void (*fn)(uint64_t *, int)) { (void)id; (void)fn; }
 void guest_gate_stack(int own_stack) { (void)own_stack; }
 void gate_obs_set(int id, void (*fn)(uint64_t *regs, int param)) { (void)id; (void)fn; }   // hle.c's: hle_thread.c's OBS_GUEST_LOCK attaches with it at load (no observation gate runs here)
 void *guest_sym(const char *name) { (void)name; return NULL; }

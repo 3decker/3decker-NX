@@ -1,0 +1,25 @@
+#!/bin/sh
+# The C compiler of the tests' arm64 build (make arm64, this Makefile's CLANG there): clang for arm64 Linux as if it were the phone, the only machine the host code is written for
+# (plat.h). What Linux lacks of Android is in include/ and start.c; the host's own Android layer (../../plat/plat_android.c) is linked where a test needs it. A test's own flags come
+# first, so these win: no -Wformat, as the app's build (%ll* for uint64_t), and no Mach-O linker options
+here=$(cd "$(dirname "$0")" && pwd)
+link=1
+android="-D__ANDROID__ -D__ANDROID_API__=34"
+n=$#
+while [ $n -gt 0 ]; do
+    a=$1; shift; n=$((n - 1))
+    case $a in
+        t_peanuts_frametime.c|t_peanuts_graph.c|t_peanuts_swtf.c|t_peanuts_shaderwatch.c|t_android_tf.c) android=; set -- "$@" "$a" ;;   # files a PC builds as they are: the NDK headers they ask for on Android are not here
+        -c|-E|-fsyntax-only) link=; set -- "$@" "$a" ;;
+        -shared) link=; set -- "$@" "$a" ;;
+        -D__ANDROID__*|-D__aarch64__*|-Istub_aaudio|-Istub_android|-D_GNU_SOURCE*) ;;
+        -Wl,-dead_strip) set -- "$@" -Wl,--gc-sections ;;
+        -Wl,-U,*|-undefined|dynamic_lookup) ;;
+        -framework) shift; n=$((n - 1)) ;;
+        *) set -- "$@" "$a" ;;
+    esac
+done
+base="--target=aarch64-linux-gnu ${ARM64_RT:+-resource-dir $ARM64_RT} $android -isystem $here/include -include $here/include/prelude.h"
+# shellcheck disable=SC2086
+if [ -n "$link" ]; then exec "${ARM64_CLANG:-clang}" $base "$@" -Wno-format -fuse-ld=lld -Wl,--gc-sections -Wl,-z,muldefs "$ARM64_LIB/start.o" "$ARM64_LIB/qemu.o" "$ARM64_LIB/libplat.a" -lpthread -lm -ldl
+else exec "${ARM64_CLANG:-clang}" $base "$@" -Wno-format; fi

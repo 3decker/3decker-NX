@@ -23,6 +23,7 @@
 #include <ucontext.h>
 #include <unistd.h>
 // The pause signal's view of the interrupted thread, on this PC: only the pc matters to the pause (is it game code?); the rest feeds GetThreadContext3, not used here
+#if defined(__x86_64__)
 static __uint128_t g_no_v[32];
 #undef PLAT_UC_X
 #undef PLAT_UC_FP
@@ -42,6 +43,7 @@ static __uint128_t g_no_v[32];
 #define PLAT_UC_V(uc) g_no_v
 #define PLAT_UC_FPSR(uc) 0
 #define PLAT_UC_FPCR(uc) 0
+#endif
 #undef dm_slot_get
 #define dm_slot_get(s) ((void *)0)
 #include "../hle_thread.c"
@@ -160,7 +162,11 @@ static void *stopper(void *arg) {
 static void *hold_stop(void *arg) { (void)arg; if (dm_guest_stop_all(1000000000ull) == 0) { atomic_store(&g_holders, 1); usleep(60000); atomic_store(&g_holders, 0); dm_guest_resume_all(); } return NULL; }
 
 void dm_thread_enter(uint64_t entry, uint64_t arg, uint64_t sp) {   // the assembly switch to a guest stack, as a C call
-    (void)sp; ((void (*)(uint64_t))entry)(arg);
+    (void)sp;
+#if !defined(__x86_64__)
+    { uint64_t top, size; plat_thread_stack(&top, &size); cur()->stack_top = top; }   // a game's thread has one: the search for return addresses ends at it (at 0, 1 MB up from sp)
+#endif
+    ((void (*)(uint64_t))entry)(arg);
     uint64_t r[32] = {0}; svc_thread(0x0A, r); abort();
 }
 static uint32_t start(void (*fn)(uint64_t), work_t *w) {
