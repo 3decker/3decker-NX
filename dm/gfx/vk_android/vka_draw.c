@@ -4035,7 +4035,7 @@ static void draw_body(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_sci
             inst_fast_arm(d, rt, has_rt, sc, has_sc, di, 1);
         } else { if (tfc) vka_tf_begin(g_cb); vk.vkCmdDrawIndexed(g_cb, (uint32_t)di->count, inst, 0, di->base_vertex, binst); if (tfc) vka_tf_end(g_cb); }   // PEANUTS: tfc: the transform feedback capture around it (vka_tf.c)
     }
-    g_draws++;
+    g_draws++; vka_part_draw(sh[0] ? sh[0]->key : 0, sh[1] ? sh[1]->key : 0, ind);   // 3DECKER-NX
     if (icand && !istart && !RUN.open) { if (inst_snap(&g_ia, p, i_ib, i_io, i_it, di, d)) g_ia.mark = vka_enc_total(); } else g_ia.valid = 0;   // a run may start from this draw
     PT(8);
     if (vka_nan_on() >= 2 && vka_nan_split(R.cim, R.nci)) vka_rp_end();   // DM_VK_NANSCAN=2: a scan inside the game's pass
@@ -4588,6 +4588,7 @@ void vka_dispatch(vka_dstate *d, const p_dispatch *dp) {
     vka_rw_pre(g_cb);   // DM_VK_RANGE_WATCH
     vka_rcg_begin();   // PEANUTS: DM_VK_RC_GPU: under the render condition the GPU decides (ended after the dispatch by vka_exec.c)
     vk.vkCmdBindPipeline(g_cb, VK_PIPELINE_BIND_POINT_COMPUTE, p);
+    vka_part_dispatch(sh[5]->key, dp->ind);   // 3DECKER-NX
     if (dp->ind) vk.vkCmdDispatchIndirect(g_cb, ib, io);
     else if (dp->x > 0 && dp->y > 0 && dp->z > 0) {
         if (sb && (uint64_t)dp->x * dp->y * dp->z > ns) spill_dispatch((uint32_t)dp->x, (uint32_t)dp->y, (uint32_t)dp->z, ns);

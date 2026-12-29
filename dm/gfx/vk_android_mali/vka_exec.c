@@ -591,11 +591,20 @@ static void hang_part_line(uint32_t slot, uint32_t part, const char *why) {
          (unsigned long long)g_slot_frame[slot], part + 1, (unsigned long long)p.draws, (unsigned long long)p.ind_draws, (unsigned long long)p.dispatches, (unsigned long long)p.ind_dispatches,
          (unsigned long long)p.copies, (unsigned long long)p.last_vs, (unsigned long long)p.last_fs, (unsigned long long)p.last_cs, ind);
 }
-static void hang_parts(void) {   // the parts recorded last, the open one first: the failing one is among them (a readback's part, or the one before)
+enum { QPS = 2 * (NCHUNK + 1) };   // queries a slot: a top and a bottom per part
+// lost 0 (no progress, the device still answers): the submission the timeline stands at, its first part without a result and the one before; else, or with no such part, the parts
+// recorded last, the open one first: the failing one is among them (a readback's part, or the one before)
+static void hang_parts(uint64_t fence, int lost) {
+    for (uint32_t k = 0; !lost && g_qp && k < NSLOT; k++) {
+        if (g_slot[k].fence != fence || !g_slot_ts[k]) continue;
+        uint32_t np = g_slot_parts[k] < NCHUNK + 1 ? g_slot_parts[k] : NCHUNK + 1, done = 0; uint64_t t[2];
+        while (done < np && !qf.get(V.dev, g_qp, k * QPS + 2 * done, 2, sizeof t, t, 8, VK_QUERY_RESULT_64_BIT)) done++;
+        if (done == np) break;
+        hang_part_line(k, done, "the part without a result"); if (done) hang_part_line(k, done - 1, "the part before it, finished"); return;
+    }
     uint32_t s = g_cur_slot, last = g_cur_part < NCHUNK + 1 ? g_cur_part : NCHUNK;
     for (uint32_t k = 0; k < 4 && k <= last; k++) hang_part_line(s, last - k, k ? "recorded before" : "being recorded");
 }
-enum { QPS = 2 * (NCHUNK + 1) };   // queries a slot: a top and a bottom per part
 static int ts_init(void) {
     if (g_ts_ok >= 0) return g_ts_ok;
     g_ts_ok = 0;
@@ -703,7 +712,7 @@ void vka_perf_thread(int nice);   // vka_perf.c
 enum { NHREC = 16 };
 static struct { uint64_t fence, frame, queue, draws, ops, skipped, t_ns, sub_ns; } g_hrec[NHREC];
 static uint64_t g_sub_draws0, g_sub_ops0, g_sub_skip0, g_sub_t0;
-void vka_exec_hang_report(uint64_t fence) {
+void vka_exec_hang_report(uint64_t fence, int lost) {
     uint64_t t = now_ns();
     for (uint64_t f = fence; f < fence + NHREC; f++) {
         int i = (int)(f % NHREC); if (g_hrec[i].fence != f) continue;
@@ -718,7 +727,7 @@ void vka_exec_hang_report(uint64_t fence) {
     unsigned k = (g_slot_i - 1) % NSLOT;
     if (g_slot_ts[k]) VRED("GPU hang: the submission being recorded (frame %llu) had handed %u parts to the queue, %u of them seen finished", (unsigned long long)g_slot_frame[k],
                            g_slot_parts[k] - 1, g_part_seen);
-    hang_parts();   // 3DECKER-NX
+    hang_parts(fence, lost);   // 3DECKER-NX
     vka_qtrace_dump();   // the scheduler's and the submissions' last events (vka_worker.c, DM_VK_QS_TRACE)
 }
 // A fence that has not been reached for 2 s (vka_dev.c, before the device is declared lost: its queries can still be read): how far the GPU got in each slot's last submission. The part
@@ -1519,7 +1528,7 @@ static void flush_wait_cb(void) {
             if (!r) {
                 r = vk.vkWaitForFences(V.dev, 1, &g_readback_fence, VK_TRUE, vka_hang_ns());
                 if (!r) g_readback_safe_seq = seq_now;
-                else { VRED("Mali readback fence wait failed (%d)", r); hang_part_line(g_cur_slot, g_cur_part < NCHUNK + 1 ? g_cur_part : NCHUNK, "the part a readback waited for"); }   // 3DECKER-NX
+                else { VRED("Mali readback fence wait failed (%d)", r); static int said; if (!said++) hang_part_line(g_cur_slot, g_cur_part < NCHUNK + 1 ? g_cur_part : NCHUNK, "the part a readback waited for"); }   // 3DECKER-NX
             } else {
                 VRED("Mali readback fence submit failed (%d)", r);
             }

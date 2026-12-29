@@ -1032,9 +1032,11 @@ static void fault_report(void) {
     static const char *const kind[] = {"none", "read of an invalid address", "write to an invalid address", "execution at an invalid address", "instruction pointer unknown",
                                        "instruction pointer invalid", "instruction pointer of the fault"};
     VRED("GPU hang: the driver's fault report: \"%s\" (%u addresses, %u vendor codes)", fi.description, n.addressInfoCount, n.vendorInfoCount);
-    for (uint32_t i = 0; i < n.addressInfoCount; i++)
+    for (uint32_t i = 0; i < n.addressInfoCount; i++) {
         VRED("GPU hang: fault address %#llx (within %#llx): %s", (unsigned long long)ai[i].reportedAddress, (unsigned long long)ai[i].addressPrecision,
              (unsigned)ai[i].addressType < 7 ? kind[ai[i].addressType] : "?");
+        if (i < 4 && ai[i].reportedAddress) { void vka_mem_describe_fault(uint64_t, char *, size_t); char d[480]; vka_mem_describe_fault(ai[i].reportedAddress, d, sizeof d); VRED("GPU hang: that address is %s", d); }   // 3DECKER-NX
+    }
     for (uint32_t i = 0; i < n.vendorInfoCount; i++)
         VRED("GPU hang: vendor fault \"%s\": code %#llx, data %#llx", vi[i].description, (unsigned long long)vi[i].vendorFaultCode, (unsigned long long)vi[i].vendorFaultData);
 }
@@ -1049,13 +1051,13 @@ void vka_device_lost(const char *what) {
 }
 static _Atomic int g_fault_reported;
 static void *hang_exit_main(void *arg) { (void)arg; pthread_setname_np(pthread_self(), "vk-hang"); dm_host_shutdown("GPU hang"); return NULL; }
-void vka_exec_hang_report(uint64_t fence);   // vka_exec.c: what the stuck submission held
+void vka_exec_hang_report(uint64_t fence, int lost);   // vka_exec.c: what the stuck submission held
 void vka_exec_stall_parts(void);             // vka_exec.c: how many parts of each slot's last submission have a GPU result
 static void hang_declare(uint64_t want, uint64_t at, double s, const char *what) {
     if (atomic_exchange(&g_hung, 1)) return;
     VRED("GPU hang: %s; fence %llu not reached in %.1f s (the timeline at %llu, %llu handed to the queue, %llu reserved): nothing more is submitted, every fence reads as done",
          what, (unsigned long long)want, s, (unsigned long long)at, (unsigned long long)vka_fence_queued(), (unsigned long long)vka_fence_last());
-    vka_exec_hang_report(at + 1);
+    vka_exec_hang_report(at + 1, strcmp(what, "no progress") != 0);
     if (strstr(what, "-4") && !atomic_exchange(&g_fault_reported, 1)) fault_report();   // (a lost device: the driver may know where the GPU faulted)
     if (!VKA_ENV("DM_VK_HANG_EXIT", 1)) { VRED("GPU hang: DM_VK_HANG_EXIT=0, the game runs on without the GPU"); return; }
     VRED("GPU hang: the host exits (DM_VK_HANG_EXIT=0 runs on without the GPU)");
