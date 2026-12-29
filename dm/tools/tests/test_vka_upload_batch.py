@@ -117,3 +117,7 @@ class UploadBatch(unittest.TestCase):
                     run = subprocess.run([str(executable)], capture_output=True, text=True, timeout=10)
                     self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
                     self.assertIn("out-of-range claims: 0", run.stdout)
+
+
+if __name__ == '__main__':
+    unittest.main()

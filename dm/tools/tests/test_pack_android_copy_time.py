@@ -58,6 +58,8 @@ class CopyTime(unittest.TestCase):
         lib = self.root / 'cache' / 'lib' / 'v-test'; lib.mkdir(parents=True)
         (lib / pack_android.VK_LIB).write_bytes(os.urandom(1 << 20))
         pack_android.dmsh_chain.write_stamp(str(lib), 'test', 'x')
+        old = time.time() - 1000   # as in setUp: made and copied within one tick of the clock, the copy has the source's time and is rightly kept
+        for f in lib.iterdir(): real_utime(f, (old, old))
         out = self.root / 'card' / 'pack'
         args = argparse.Namespace(shader_cache=self.root / 'cache' / 'lib', shader_pkg=None, shader_python=None, in_process=False, J=1)
         g = argparse.Namespace(id='test', dir=self.root / 'profile')

@@ -1,0 +1,10 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+reports	4394
+es	Los archivos .nup que guardan sus carpetas en otro orden ya no se rechazan por eso, y puede que ahora se preparen y se abran. Antes la app los rechazaba aunque estuvieran bien. En prueba.
+pt	Os arquivos .nup que guardam as pastas em outra ordem não são mais recusados por isso, e talvez agora sejam preparados e abertos. Antes o app os recusava mesmo estando bons. Em teste.
+en	.nup files that keep their folders in another order are no longer refused for that, and may now prepare and open. The app refused them before even when they were fine. Being tested.
+source	nup.py _check_dirs and nup_image.h nup_sort_kids (both engines): children put in name order in memory; test_nup and t_fs fail without it, synthetic files only

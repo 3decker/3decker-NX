@@ -107,7 +107,7 @@ final class HomeTour {
         layer.addView(bubble, new FrameLayout.LayoutParams(w, ViewGroup.LayoutParams.WRAP_CONTENT));
         int[] at = {0};
         Runnable[] show = new Runnable[1];
-        Runnable close = () -> { decor.removeView(layer); showing = null; if (a instanceof MainActivity) OpinionForm.again((MainActivity) a); };
+        Runnable close = () -> { decor.removeView(layer); showing = null; DonateAsk.covered(); if (a instanceof MainActivity) OpinionForm.again((MainActivity) a); };
         show[0] = () -> {
             int i = at[0];
             Stop s = stops.get(i);

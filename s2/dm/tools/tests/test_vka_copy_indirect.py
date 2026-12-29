@@ -109,6 +109,9 @@ enum { VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER
        VK_PIPELINE_BIND_POINT_COMPUTE, VK_SHADER_STAGE_COMPUTE_BIT };
 """) + r"""
 #include "vka_bind.h"
+#include "vka_passbar.h"
+static vkpb_as g_as;
+#define vka_rp_end_why(why) vka_rp_end()
 static struct { int on, swrite, block_mask, bar_pending, df; } R;
 static struct { int nbk; } g_zs;
 static int g_bar_in, g_bar_kept;

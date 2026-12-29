@@ -7,14 +7,19 @@ void guest_thread_init(void);
 void guest_gate_stack(int own_stack);
 void gate_register(uint64_t ret, const char *kind, int arg, uint64_t orig);
 void read_gate(void *gate, uint64_t *out, const uint32_t *site);
+#ifdef __APPLE__   // Mach-O puts an underscore before a C name, ELF does not
+#define SYM(n) "_" #n
+#else
+#define SYM(n) #n
+#endif
 extern const uint32_t sites[], wrong_return[];
-__asm__(".text\n.p2align 2\n.globl _read_gate\n_read_gate:\n"
+__asm__(".text\n.p2align 2\n.globl " SYM(read_gate) "\n" SYM(read_gate) ":\n"
         "stp x29, x30, [sp, #-16]!\n"
         "mov x16, #0\nmov x17, #17\nmov x29, #29\nmov x30, #30\n"
         "stp x29, x30, [sp, #-16]!\nmov x30, x0\nbr x2\n"
-        ".globl _sites\n_sites:\n.rept 10\n"
+        ".globl " SYM(sites) "\n" SYM(sites) ":\n.rept 10\n"
         "blr x30\nldp x29, x30, [sp], #16\nb Lrecord\n.endr\n"
-        ".globl _wrong_return\n_wrong_return:\n"
+        ".globl " SYM(wrong_return) "\n" SYM(wrong_return) ":\n"
         "ldp x29, x30, [sp], #16\nmov x16, #1\n"
         "Lrecord:\nstp x16, x17, [x1]\nstp x29, x30, [x1, #16]\n"
         "ldp x29, x30, [sp], #16\nret\n");

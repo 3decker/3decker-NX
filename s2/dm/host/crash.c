@@ -2,6 +2,7 @@
 // Only signal handling itself lives here: diagnostic features (probes / UI messages / sampling) are in diag.c, and this file does not depend on them (the graphics unit tests link only this file).
 #include "dm.h"
 #include <signal.h>
+#include <setjmp.h>   // 3DECKER-NX
 #include <dlfcn.h>
 #include <unistd.h>
 #include <sys/mman.h>
@@ -297,7 +298,21 @@ static _Atomic int g_exit_over;
 void crash_exit_over(void) { atomic_store(&g_exit_over, 1); }
 __attribute__((weak)) int dm_is_guest_thread(void) { return 0; }                   // hle_thread.c's; the graphics unit tests link this file without it
 __attribute__((weak)) void dm_thread_native_wait(int entering) { (void)entering; }
+// 3DECKER-NX: what the GPU was doing (vka_exec.c gpu_state, vka_crashgpu.h), for every fatal signal. After the backtrace, and guarded: it reads what other threads may be
+// changing, so a fault in it comes back here (on_crash) and the report goes on without the rest of it. No lock is taken on the way: another thread may hold any
+static void (*_Atomic g_gpu_state)(void);
+void crash_set_gpu_state(void (*fn)(void)) { atomic_store(&g_gpu_state, fn); }
+static sigjmp_buf g_gpu_state_jb; static _Atomic uintptr_t g_gpu_state_in;   // the thread inside it
+static void crash_gpu_state(void) {
+    void (*say)(void) = atomic_load(&g_gpu_state); if (!say) return;
+    if (sigsetjmp(g_gpu_state_jb, 1)) { atomic_store(&g_gpu_state_in, 0); static const char no[] = "[dm] GPU at crash: reading it failed, the report goes on\n"; if (write(2, no, sizeof no - 1) < 0) {} return; }
+    atomic_store(&g_gpu_state_in, (uintptr_t)pthread_self());
+    sigset_t un, was; sigemptyset(&un); sigaddset(&un, SIGSEGV); sigaddset(&un, SIGBUS); pthread_sigmask(SIG_UNBLOCK, &un, &was);   // the signal being handled is blocked: a second one would end the process unheard
+    say();
+    atomic_store(&g_gpu_state_in, 0); pthread_sigmask(SIG_SETMASK, &was, 0);
+}
 static void on_crash(int sig, siginfo_t *si, void *uc_) {
+    if ((sig == SIGSEGV || sig == SIGBUS) && atomic_load(&g_gpu_state_in) == (uintptr_t)pthread_self()) siglongjmp(g_gpu_state_jb, 1);   // 3DECKER-NX: before the fault hooks, which take locks
     ucontext_t *uc = uc_;
     if (sig == SIGTRAP && g_trap_hook && g_trap_hook(uc)) return;
     // Armv9 pointer authentication on a host that has none. Switch 2 modules
@@ -378,6 +393,7 @@ static void on_crash(int sig, siginfo_t *si, void *uc_) {
         if (i < 100) { usleep(10000); continue; }
         crash_line("[dm] CRASH", sig, uc, "stderr held for 1 s, no dump");
         crash_abort_note(sig);   // (write() only, as the line above)
+        crash_gpu_state();
         _exit(128 + sig);
     }
     crash_line("[dm] crash first", sig, uc, "the full report follows");   // 3DECKER-NX: before anything that can fault again (dladdr, the stdio report), so a log always has it;
@@ -400,16 +416,19 @@ static void on_crash(int sig, siginfo_t *si, void *uc_) {
         fputc('\n', stderr);
     }
     dm_backtrace(PLAT_UC_FP(uc));
+    crash_gpu_state();   // 3DECKER-NX
     // Stack scan: when the frame chain is broken (a return address was overwritten, pc = lr lands on garbage) the backtrace prints nothing; scan 512 words up from sp and list everything that resolves to a module / host symbol (nearest callers first)
     {   uint64_t sp = PLAT_UC_SP(uc);   // The frame just popped (when a return address was overwritten, the bad value and the leftovers of whatever overwrote it sit below sp)
         fprintf(stderr, "[dm] fp=%#llx  0x100 bytes below sp:", (unsigned long long)PLAT_UC_FP(uc));
-        for (int i = -32; i < 0 && sp && !(sp & 7); i++) fprintf(stderr, "%s%llx", (i + 32) % 4 ? " " : "\n[dm]   ", (unsigned long long)((uint64_t *)sp)[i]);
+        for (int i = -32; i < 0 && sp && !(sp & 7); i++) { uint64_t v;   // 3DECKER-NX: read through the kernel here and below, as the Switch 1 host: past the stack's end a read fails, it does not fault
+            if (plat_mem_read(sp + (uint64_t)(int64_t)i * 8, &v, 8)) fprintf(stderr, "%s?", (i + 32) % 4 ? " " : "\n[dm]   ");
+            else fprintf(stderr, "%s%llx", (i + 32) % 4 ? " " : "\n[dm]   ", (unsigned long long)v); }
         fputc('\n', stderr); }
     {   uint64_t sp = PLAT_UC_SP(uc); int n = 0;
         fprintf(stderr, "[dm] stack scan sp=%#llx:", (unsigned long long)sp);
         for (int i = -32; i < 512 && n < 24 && sp && !(sp & 7); i++) {
-            uint64_t v = ((uint64_t *)sp)[i]; Dl_info di;
-            if (v < 0x100000000ull || (v & 3)) continue;
+            uint64_t v; Dl_info di;
+            if (plat_mem_read(sp + (uint64_t)(int64_t)i * 8, &v, 8) || v < 0x100000000ull || (v & 3)) continue;
             int mod = -1; for (int k = 0; k < g_nmod; k++) { uint64_t b = (uint64_t)(uintptr_t)g_mod[k].base; if (v >= b && v < b + g_mod[k].size) mod = k; }
             if (mod >= 0) { fprintf(stderr, " [%+d]%s+%#llx", i * 8, g_mod[mod].name, (unsigned long long)(v - (uint64_t)(uintptr_t)g_mod[mod].base)); n++; }
             else if (dladdr((void *)v, &di) && di.dli_sname && di.dli_fname && strstr(di.dli_fname, "dmhost")) { fprintf(stderr, " [%+d]%s+%#llx", i * 8, di.dli_sname, (unsigned long long)(v - (uint64_t)di.dli_saddr)); n++; }

@@ -42,6 +42,8 @@ The five names 2.0.3 added (`hle_net.c` `dm_net_force`) were needed too: `nn::so
 
 ## Found on this game
 
+**On phones, 2 of 23 dispatches a frame are not run (cause not known).** The `pace cost` line counts 23.0 recorded, `dispatches up to frame` 21.0 run. `04297aa0af6238f5`, which marks what is visible for `1d99e30a83222abc` (Offline campaign), is not among the six most frequent of any log sent, while the passes before and after it run twice a frame. `dispatches not run up to frame` in the phone's log names what was left out and why (`vka_dispmiss.h`; it does not go with a report).
+
 - [Saber's shader caches in padded ZIP archives](https://github.com/seedds/nxnative/blob/main/docs/reference/shaders.md#sabers-shader-caches-in-padded-zip-archives)
 - [Numeric IPv4 host entries offline](https://github.com/seedds/nxnative/blob/main/docs/reference/services.md#numeric-ipv4-host-entries-offline)
 - [Saber visibility tests race compaction](https://github.com/seedds/nxnative/blob/main/docs/reference/rendering.md#saber-visibility-tests-race-compaction)

@@ -67,6 +67,9 @@ module_t *module_of(const void *p) {
 
 #ifdef TEST_REAL_DIRTY
 #include "../../gfx/nvn/nvn_dirty.h"
+#ifdef TEST_PAGE_16K
+int getpagesize(void) { return 0x4000; }   // nvn_dirty.c's too: this test is about two guest pages in one host page
+#endif
 static void (*write_prepare)(void *, size_t);
 static int (*fault_hook)(void *, int, void *);
 void dm_fault_hook_register(int (*fn)(void *, int, void *)) { fault_hook = fn; }
@@ -127,6 +130,9 @@ static uint64_t map(uintptr_t d, uintptr_t s, size_t n) { return call(4, d, s, n
 static uint64_t unmap(uintptr_t d, uintptr_t s, size_t n) { return call(5, d, s, n); }
 static uint64_t info(unsigned id) {
     uint64_t r[31] = {0, id}; svc_dispatch(0x29, r, 0); assert(!r[0]); return r[1];
+}
+static int info_refused(uint64_t id) {   // no such info type, as Horizon answers it: ResultInvalidEnumValue, x1 as it was
+    uint64_t r[31] = {0, id}; svc_dispatch(0x29, r, 0); return r[0] == 0xf001 && r[1] == id;
 }
 typedef struct { uint64_t base, size; uint32_t state, attr, perm, ipc, device, reserved; } memory_info;
 static memory_info query(uintptr_t a) {
@@ -220,7 +226,7 @@ static void ownership(void) {
     assert(!pages(0, alias, P) && !pages(1, alias, P));
     assert(*(uint8_t *)(alias + P) == 0x34);
     memset((void *)(stack + P), 0x76, 2 * P);
-    readonly_base = alias; readonly_size = memory_getpagesize();
+    readonly_base = (alias + P) / memory_getpagesize() * memory_getpagesize(); readonly_size = memory_getpagesize();   // the host page the copy back writes first
     assert(!mprotect((void *)readonly_base, readonly_size, PROT_READ));
     assert(!unmap(stack + P, alias + P, 2 * P) && !readonly_size);
     for (size_t i = P; i < 3 * P; ++i) assert(((uint8_t *)alias)[i] == 0x76);
@@ -411,12 +417,12 @@ static void fragmented_queries(void) {
     assert(!pages(0, alias, N * P));
 }
 static void lazy_commit(void) {
-    size_t n = DM_GAME_APP_POOL - DM_GAME_MEM_USED, pg = memory_getpagesize();
-    char *resident = malloc(n / pg); assert(resident);
+    size_t n = DM_GAME_APP_POOL - DM_GAME_MEM_USED, pg = memory_getpagesize(), real = (size_t)sysconf(_SC_PAGESIZE);   // mincore counts the machine's pages, not TEST_PAGE_16K's
+    unsigned char *resident = malloc(n / real); assert(resident);
     assert(!pages(1, alias, n));
     assert(!mincore((void *)alias, n, resident));
     size_t count = 0;
-    for (size_t i = 0; i < n / pg; ++i) count += !!(resident[i] & MINCORE_INCORE);
+    for (size_t i = 0; i < n / real; ++i) count += !!(resident[i] & 1);
     assert(count < 32); // metadata scans must not fault the anonymous backing in
     ((uint8_t *)alias)[0] = 0x98;
     assert(!pages(0, alias, pg) && !pages(1, alias, pg));

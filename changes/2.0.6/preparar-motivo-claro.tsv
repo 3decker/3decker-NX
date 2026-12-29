@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Si preparar un juego se detiene al convertir su código o en «Terminando la configuración gráfica», la app debería decir el motivo (por ejemplo, qué le falta al teléfono) en vez de solo un número de error, y sin esperar medio minuto. En prueba.
+pt	Se a preparação de um jogo parar ao converter o código ou em «Finalizando a configuração gráfica», o app deve dizer o motivo (por exemplo, o que falta no celular) em vez de só um número de erro, e sem esperar meio minuto. Em teste.
+en	If preparing a game stops while its code is converted or at “Finishing graphics setup”, the app should say why (for example, what the phone lacks) instead of only an error number, and without waiting half a minute. Being tested.
+source	pack_android.py rewrite_stopped (both roots), RuntimeShaders / ShaderCapture, after Peanuts Native #3699 and #3697 (thehobbit85, GPL-3.0)

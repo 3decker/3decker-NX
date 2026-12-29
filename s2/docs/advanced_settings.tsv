@@ -77,6 +77,7 @@ DM_DEVTOOLS	developer	Diagnostics			text			both
 DM_DIRTY_BLOCK_AT	developer	Game			text			both							
 DM_DIRTY_BLOCK_KB	developer	Game			text			both							
 DM_DIRTY_FAULT_RUN_KB	developer	Game			text			both							
+DM_DIRTY_FAULT_WHOLE_KB	developer	Game			text			both							
 DM_DIRTY_HOLD_RANGE	developer	Game			text			both							
 DM_DISPLAY_NAME	internal	Game			text			both						Mac or iOS only	
 DM_DISPLAY_VERSION	internal	Game			text			both						set by the launcher	
@@ -1141,6 +1142,7 @@ DM_VK_RT_LOG	developer	Diagnostics			text			both
 DM_VK_RT_LOG_LINES	developer	Diagnostics			text			both							
 DM_VK_RT_OWN	developer	Graphics			text			both							
 DM_VK_RT_SERIAL	developer	Graphics			text			both							
+DM_VK_RT_UNWRITTEN	developer	Graphics			text			both							
 DM_VK_SAME_SIZE	developer	Graphics			text			both							
 DM_VK_SAMPLE_POS	developer	Graphics			text			both							
 DM_VK_SAMP_FILTER	developer	Diagnostics			text		1	both							

@@ -102,6 +102,7 @@ DM_DIRTY_BLOCK_KB	developer	Game			text			both
 DM_DIRTY_CHUNK	developer	Memory			text			both						
 DM_DIRTY_FAULT_RUN_KB	developer	Game			text			both						
 DM_DIRTY_FAULT_SITES	developer	Diagnostics			text			both						
+DM_DIRTY_FAULT_WHOLE_KB	developer	Game			text			both						
 DM_DISPLAY_SLOW	developer	Graphics			text			both						
 DM_DRS	developer	Graphics			text			both						
 DM_DRS_FLOOR_ROWS	developer	Graphics			text			both						
@@ -336,6 +337,7 @@ DM_SPARSE3D_STD	developer	Graphics			text			both
 DM_SPIN	developer	Performance			text			both						
 DM_SPIN_EARLY	developer	Game			text			both						
 DM_SPIN_LIST	developer	Diagnostics			text			both						
+DM_SPLIT_ADDONS	developer	Packing			text			both						
 DM_SPLIT_DECODER	internal	Diagnostics			text			both						set by the shader split for its own workers
 DM_SPLIT_DECODER_OFF	internal	Diagnostics			text			both						set by the shader split for its own rerun
 DM_SPLIT_DIFF_DIR	developer	Diagnostics			text			both						
@@ -421,13 +423,15 @@ DM_VK_BIND_LOG	developer	Diagnostics			text			both
 DM_VK_BIND_LOG_N	developer	Diagnostics			text			both						
 DM_VK_BISECT	developer	Diagnostics			text			both						
 DM_VK_BLEND_COPY	developer	Graphics			text			both						
-DM_VK_BREADCRUMB	developer	Diagnostics			text			both						
+DM_VK_BREADCRUMB	advanced	Diagnostics	Find what the GPU stops in	the game closes with a GPU hang and you were asked for its log	choice	Off=0;Passes and compute=2;Every draw=3;Vulkan calls at a crash (Mali)=1	Off	game	Slower while it is on. What it finds is written in the log on this phone, not in your reports.					
 DM_VK_CAPTURE	internal	Diagnostics			text			both						Mac or iOS only
 DM_VK_CHUNK	developer	Graphics			text			both						
 DM_VK_CHUNK_PASS	developer	Graphics			text			both						
 DM_VK_CLASSIC_RP	advanced	Performance	Classic render passes		toggle			game		Game settings > Classic render passes				
 DM_VK_CLIP_DIAG	developer	Diagnostics			text			both						
 DM_VK_COALESCE_PCT	developer	Graphics			text			both						
+DM_VK_COARSE	developer	Graphics			text			both						
+DM_VK_COARSE_PS	developer	Diagnostics			text			both						
 DM_VK_COMMIT_ASYNC	developer	Graphics			text			both						
 DM_VK_COMPILER_BG_CORES	developer	Graphics			text			both						
 DM_VK_COMPILE_TRACE	developer	Diagnostics			text			both						
@@ -518,6 +522,7 @@ DM_VK_GPU_FLOOR_LOG	developer	Diagnostics			text			both
 DM_VK_GPU_FLOOR_OVER	developer	Graphics			text			both						
 DM_VK_GPU_FLOOR_PERIOD	developer	Graphics			text			both						
 DM_VK_GPU_FLOOR_VIA	developer	Graphics			text			both						
+DM_VK_GPU_TIME_JOB	developer	Graphics			text			both						
 DM_VK_GSR2_CLARITY	developer	Graphics			text			both						
 DM_VK_GSR2_OVR	developer	Diagnostics			text			both						
 DM_VK_GSR2_TUNE	developer	Diagnostics			text			both						

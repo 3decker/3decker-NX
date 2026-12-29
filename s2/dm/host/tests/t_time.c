@@ -40,16 +40,14 @@ static int test_fsync(int fd) {
 #undef clock_gettime
 #undef plat_clock_ns
 #include "../hle_net.c"   // DM_ONLINE: nifm proxy setting and nsd name resolution
-#include <mach-o/getsect.h>
 
 void dm_guest_sleep_ns(int64_t ns) { (void)ns; }   // hle_net.c (socket Poll) links these
 uint64_t guest_ns(void) { return test_clock_ns(CLOCK_MONOTONIC); }
 static int checks, fails;
-extern const struct mach_header_64 _mh_execute_header;
 #define CHECK(c, msg) do { checks++; if (!(c)) { fails++; fprintf(stderr, "FAIL: %s\n", msg); } } while (0)
 static void *hook(const char *name) {
     unsigned long bytes = 0;
-    const hle_force_ent *e = (const hle_force_ent *)getsectiondata(&_mh_execute_header, "__DATA", "swforce", &bytes);
+    const hle_force_ent *e = (const hle_force_ent *)plat_table("swforce", &bytes);
     void *fn = NULL; unsigned count = 0;
     for (size_t i = 0; e && i < bytes / sizeof *e; i++) if (!strcmp(e[i].name, name)) { count++; fn = (void *)e[i].fn; }
     CHECK(count == 1 && fn, name);
@@ -57,7 +55,7 @@ static void *hook(const char *name) {
 }
 static void *section_fn(const char *sect, const char *name, unsigned *count) {
     unsigned long bytes = 0; void *fn = NULL; *count = 0;
-    const hle_ent *e = (const hle_ent *)getsectiondata(&_mh_execute_header, "__DATA", sect, &bytes);   // hle_force_ent and hle_ent both begin {name, fn}
+    const hle_ent *e = (const hle_ent *)plat_table(sect, &bytes);   // hle_force_ent and hle_ent both begin {name, fn}
     size_t step = !strcmp(sect, "swforce") ? sizeof(hle_force_ent) : sizeof(hle_ent);
     for (size_t i = 0; e && i < bytes / step; i++) { const hle_ent *x = (const hle_ent *)((const char *)e + i * step); if (!strcmp(x->name, name)) { ++*count; fn = x->fn; } }
     return fn;

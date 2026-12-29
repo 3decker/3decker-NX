@@ -252,8 +252,8 @@ static VkFormat raw_unorm_twin(VkFormat f) {
 // window texture's format when the image's list has it; Present thread only
 static VkFormat g_pfmt;
 int vka_swap_rb(void) {
-    const char *e = getenv("DM_VK_SWAP_RB");
-    if (e && *e) return atoi(e);
+    const char *e = VKA_ENV_STR("DM_VK_SWAP_RB");
+    if (e) return atoi(e);
 #if defined(DM_GAME_SWAP_RB)
     return DM_GAME_SWAP_RB;
 #else
@@ -1161,12 +1161,12 @@ static VkFormat present_fmt(const pq_item *it, const vka_img *im) {
     return w;
 }
 // DM_VK_PICTURE_ASPECT's <w>:<h> (0:0 when unset or not one), parsed again only when a switch changed (vka_env_gen: a live "env" line, the launcher's environment),
-// not read with getenv at every present: that walk of the environment can meet live control's setenv on another thread
+// read through live control's table (vka_ctlenv.h)
 static void picture_aspect(int *aw, int *ah) {
     static _Atomic uint32_t gen; static _Atomic uint64_t wh;   // gen 0: vka_env_gen starts at 1, so the first present parses it
     uint32_t g = atomic_load_explicit(&vka_env_gen, memory_order_relaxed);
     if (g != atomic_load_explicit(&gen, memory_order_acquire)) {
-        const char *pa = getenv("DM_VK_PICTURE_ASPECT"); int w = 0, h = 0;
+        char pb[32]; const char *pa = vka_env_str("DM_VK_PICTURE_ASPECT", pb, sizeof pb) ? pb : NULL; int w = 0, h = 0;
         if (!(pa && sscanf(pa, "%d:%d", &w, &h) == 2 && w > 0 && h > 0)) w = h = 0;
         atomic_store_explicit(&wh, (uint64_t)(uint32_t)w << 32 | (uint32_t)h, memory_order_relaxed); atomic_store_explicit(&gen, g, memory_order_release);
     }

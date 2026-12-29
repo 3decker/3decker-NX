@@ -38,6 +38,7 @@ public class SharedPreferences {
 }""",
     'android/util/Log.java': 'package android.util; public class Log { public static int i(String t, String m) { return 0; } public static int w(String t, String m) { return 0; } }',
     'android/text/format/DateUtils.java': 'package android.text.format; public class DateUtils { public static final long MINUTE_IN_MILLIS = 60000; public static CharSequence getRelativeTimeSpanString(long a, long b, long c) { return "now"; } }',
+    'android/os/Environment.java': 'package android.os; public class Environment { public static boolean all = true; public static boolean isExternalStorageManager() { return all; } }',
     'android/R.java': 'package android; public class R { public static class string { public static int ok; } }',
     'dev/nxnative/android/T.java': r"""package dev.nxnative.android;
 import android.content.Context;
@@ -47,7 +48,8 @@ import java.util.List;
 class Prefs { static final android.content.SharedPreferences P = new android.content.SharedPreferences(); static android.content.SharedPreferences of(Context c) { return P; } }
 class S2Hooks { static java.util.function.Predicate<Context> autoBackup; static String t(Context c, String s) { return s; } }
 class Game { String titleId, name; long used; Game(String t, String n, long u) { titleId = t; name = n; used = u; } }
-class Folders { static String user = ""; static File save(Context c, Game g) { return new File("app/saves/" + g.titleId); } static File userSave(Context c, Game g) { return new File("app/saves/" + g.titleId + user); } }
+class AppStorage { static File root(Context c) { return new File("app"); } }
+class Folders { static String user = "", at = "app/saves/"; static File save(Context c, Game g) { return new File(at + g.titleId); } static File userSave(Context c, Game g) { return new File(at + g.titleId + user); } }
 class SaveUi {
     static boolean access; static int k;
     static boolean exports(Context c, Game g) { return !access; }
@@ -109,6 +111,10 @@ class T {
         yes(!AutoBackup.say(a, all) && AutoBackup.backup(a, g) && !AutoBackup.say(a, all) && shown == n + 1, "once");
         yes(bk.delete() && aside.renameTo(bk) && AutoBackup.backup(a, g) && !AutoBackup.say(a, all) && Prefs.P.getString(AutoBackup.TROUBLE, "?").isEmpty(), "it works again");
         yes(AutoBackup.backup(a, never) && AutoBackup.failed(a, "0600") == null, "no save yet: no failure");
+        // the save folder out of the app's reach: the session stays, said once, its copy when the folder can be read again
+        Game u = new Game("0700", "Far", 20); List<Game> far = List.of(u); Folders.at = "sd/saves/"; write(new File("sd/saves/0700/slot"), "1"); n = shown; android.os.Environment.all = false;
+        session(a, far); session(a, far); yes(shown == n + 1 && said.contains("cannot reach the folder with the save of Far") && said.contains("The save is in: ") && !said.contains("cannot be read") && count("app/save-backups/0700") == 0, "said once: " + said);
+        android.os.Environment.all = true; session(a, far); yes(count("app/save-backups/0700") == 1 && AutoBackup.failed(a, "0700") == null && shown == n + 1, "the access back: its copy"); Folders.at = "app/saves/";
         yes(AutoBackup.fill("a {} b", "X").equals("a X b") && AutoBackup.fill("\u0627 {}", "X").equals("\u0627 \u2068X\u2069"), "filled");
         System.out.println("ok");
     }

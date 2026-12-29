@@ -1315,7 +1315,7 @@ The app was updated.	แอปถูกอัปเดต
 The process ended itself.	โปรเซสจบตัวเอง
 Android 10 keeps no record of how the app's processes ended.	Android 10 ไม่เก็บบันทึกว่าโปรเซสของแอปจบอย่างไร
 Android has no record of an ended process of this app.	Android ไม่มีบันทึกว่าโปรเซสของแอปนี้จบ
-Attach this .zip to the issue as it is. It holds logs and this summary only: no keys, game files, saves or packs.	แนบไฟล์ .zip นี้ไปกับ issue ตามที่เป็น มีแค่ log และสรุปนี้: ไม่มีคีย์ ไฟล์เกม เซฟ หรือแพ็ก
+It holds logs and this summary only: no keys, game files, saves or packs. Paths, file names, names of players and addresses were removed; look through it before posting it in public.	มีเฉพาะบันทึกและสรุปนี้: ไม่มีคีย์ ไฟล์เกม เซฟ หรือเกมที่เตรียมไว้ ลบเส้นทาง ชื่อไฟล์ ชื่อผู้เล่น และที่อยู่แล้ว ตรวจดูก่อนโพสต์สู่สาธารณะ
 Build in this app process	บิลด์ในโปรเซสนี้ของแอป
 Build log	log ของบิลด์
 Free space	พื้นที่ว่าง
@@ -1443,6 +1443,10 @@ Android did not let graphics setup start. Open the app and tap Retry.	Android �
 Finishing graphics setup needs the game to start, and a game is running. Close it, then tap Retry.	การตั้งค่ากราฟิกให้เสร็จต้องเริ่มเกม แต่มีเกมกำลังทำงานอยู่ ปิดมันแล้วแตะ ลองใหม่
 Finishing graphics setup: %,d of %,d	กำลังตั้งค่ากราฟิกให้เสร็จ: %,d จาก %,d
 Finishing graphics setup could not make its folder.	การตั้งค่ากราฟิกให้เสร็จสร้างโฟลเดอร์ของตัวเองไม่ได้
+Finishing graphics setup stopped. {}\n{}	การตั้งค่ากราฟิกให้เสร็จหยุดลง {}\n{}
+This phone is not ready for the game, so its graphics setup cannot finish. 	โทรศัพท์เครื่องนี้ยังไม่พร้อมสำหรับเกมนี้ จึงตั้งค่ากราฟิกให้เสร็จไม่ได้ 
+This phone is not ready for the game, so its graphics setup cannot finish. Missing: {}.	โทรศัพท์เครื่องนี้ยังไม่พร้อมสำหรับเกมนี้ จึงตั้งค่ากราฟิกให้เสร็จไม่ได้ ขาด: {}
+This phone is not ready for the game, so its graphics setup cannot finish. Missing: {}. Another GPU driver may have it: pick one in Settings › GPU driver, then tap Retry.	โทรศัพท์เครื่องนี้ยังไม่พร้อมสำหรับเกมนี้ จึงตั้งค่ากราฟิกให้เสร็จไม่ได้ ขาด: {} ไดรเวอร์ GPU ตัวอื่นอาจมี: เลือกตัวหนึ่งใน การตั้งค่า › ไดรเวอร์ GPU แล้วแตะ ลองใหม่
 This can take a minute.	อาจใช้เวลาหนึ่งนาที
 This usually takes a few seconds.	ปกติใช้เวลาไม่กี่วินาที
 Updating the game's shaders for this app version	กำลังอัปเดตเชเดอร์ของเกมสำหรับแอปเวอร์ชันนี้
@@ -1942,6 +1946,9 @@ Next start	การเริ่มครั้งถัดไป
 Running	กำลังทำงาน
 The game stopped this cheat. The others go on.	เกมหยุดสูตรโกงนี้ อันอื่นยังทำงานต่อ
 This build of the game does not list the places 3decker-NX rewrote. Build the game again to use code cheats.	บิลด์ของเกมนี้ไม่มีรายการตำแหน่งที่ 3decker-NX เขียนใหม่ บิลด์เกมอีกครั้งเพื่อใช้สูตรโกงโค้ด
+3decker-NX rewrote this place of the game's code while building it, so this cheat cannot change it.	3decker-NX เขียนตำแหน่งนี้ของโค้ดเกมใหม่ตอนบิลด์ สูตรโกงนี้จึงเปลี่ยนไม่ได้
+Its change waits for a moment when the game can be stopped.	การเปลี่ยนแปลงรอจังหวะที่หยุดเกมได้
+It found nothing to change yet: the game has not made that part.	ยังไม่พบสิ่งที่จะเปลี่ยน: เกมยังไม่ได้สร้างส่วนนั้น
 Add	เพิ่ม
 Add cheats or mods from this device	เพิ่มสูตรโกงหรือม็อดจากเครื่องนี้
 Added earlier	เพิ่มไว้ก่อนหน้า
@@ -3372,6 +3379,8 @@ The last automatic backup did not work: {}	การสำรองอัตโ�
 The last automatic backup did not work	การสำรองอัตโนมัติครั้งล่าสุดไม่สำเร็จ
 Automatic copies stay inside the app; uninstalling it can delete them	สำเนาอัตโนมัติอยู่ในแอป การถอนการติดตั้งแอปอาจลบได้
 No automatic backup made	ไม่ได้สำรองข้อมูลอัตโนมัติ
+The app cannot reach the folder with the save of {}, so there is no new copy. The save was not changed, and your earlier backups stay. Allow file access in Settings › Library, or put its SD card back: the copy is made the next time you open the app.	แอปเข้าถึงโฟลเดอร์ที่มีเซฟของ {} ไม่ได้ จึงไม่มีสำเนาใหม่ เซฟไม่ถูกเปลี่ยน และข้อมูลสำรองก่อนหน้ายังอยู่ อนุญาตเข้าถึงไฟล์ใน การตั้งค่า › คลังเกม หรือใส่การ์ด SD กลับเข้าไป แอปจะทำสำเนาเมื่อคุณเปิดแอปครั้งถัดไป
+The save is in: {}	เซฟอยู่ที่: {}
 The save of {} could not be copied. It was only read, never changed, and your earlier backups stay. The app tries again after the next session.	คัดลอกเซฟของ {} ไม่ได้ เซฟถูกอ่านเท่านั้น ไม่ถูกเปลี่ยน และข้อมูลสำรองก่อนหน้ายังอยู่ แอปจะลองอีกครั้งหลังรอบถัดไป
 Copies go to: {}	สำเนาไปที่: {}
 Works well for {n} players with your {gpu}	ใช้ได้ดีสำหรับผู้เล่น {n} คนที่ใช้ {gpu} เหมือนคุณ
@@ -3511,6 +3520,7 @@ Here it takes under 1 min.	ที่นี่ใช้เวลาไม่ถ�
 Here it takes about {} to {} min.	ที่นี่ใช้เวลาประมาณ {} ถึง {} นาที
 Here it takes about {} h.	ที่นี่ใช้เวลาประมาณ {} ชั่วโมง
 Your game files and saves stay as they are.	ไฟล์เกมและเซฟของคุณยังเหมือนเดิม
+This does not change the game's version. To add a newer game update, tap Import again on the game's page: it needs your original game file (NSP or XCI) and the update file, both in your folders.	การทำแบบนี้ไม่เปลี่ยนเวอร์ชันของเกม ถ้าจะเพิ่มอัปเดตเกมที่ใหม่กว่า ให้แตะ นำเข้าอีกครั้ง ในหน้าเกม ต้องมีไฟล์เกมต้นฉบับ (NSP หรือ XCI) และไฟล์อัปเดต ทั้งสองไฟล์อยู่ในโฟลเดอร์ของคุณ
 Make player 1	ให้เป็นผู้เล่น 1
 This controller is player 1 now.	คอนโทรลเลอร์นี้เป็นผู้เล่น 1 แล้ว
 Random game	สุ่มเกม
@@ -4121,6 +4131,10 @@ Banana Native (ported parts)	Banana Native (ส่วนที่พอร์ต
 seedds, Swap2-Native contributors, EddizEge	seedds, ผู้ร่วมพัฒนา Swap2-Native, EddizEge
 The Switch 2 engine, by Link-248 and contributors	เอนจิน Switch 2 โดย Link-248 และผู้ร่วมพัฒนา
 All license texts	ข้อความใบอนุญาตทั้งหมด
+Other libraries	ไลบรารีอื่น ๆ
+The Java, Kotlin and native libraries in this app, their licenses and source code	ไลบรารี Java, Kotlin และเนทีฟในแอปนี้ พร้อมใบอนุญาตและซอร์สโค้ด
+The letters of Wii U games' menus, by Adobe	ตัวอักษรในเมนูของเกม Wii U โดย Adobe
+The messages on GameCube and Wii games' picture, by Bitstream, Inc.	ข้อความบนภาพของเกม GameCube และ Wii โดย Bitstream, Inc.
 Every license and notice in this app	ทุกใบอนุญาตและประกาศในแอปนี้
 Built-in frame generation	การสร้างเฟรมในตัว
 Nintendo 3DS games, by the Azahar and Citra projects	เกม Nintendo 3DS โดยโปรเจกต์ Azahar และ Citra
@@ -6773,3 +6787,17 @@ Plays one of the game's limited-time events on any day of the year. It can leave
 This changes your save. The game saves the rewards and the progress of the event you play, also out of its season, and turning this off does not take them back. Make a copy of your save first. Nobody has tried yet what the game or an online service does with such rewards.	การตั้งค่านี้เปลี่ยนเซฟของคุณ เกมจะบันทึกรางวัลและความคืบหน้าของกิจกรรมที่คุณเล่น แม้อยู่นอกฤดูกาล และการปิดจะไม่นำสิ่งเหล่านั้นออก โปรดสำรองเซฟก่อน ยังไม่มีใครลองว่าเกมหรือบริการออนไลน์จะทำอย่างไรกับรางวัลแบบนี้
 Only this event is on. The rest of the game keeps today's date. Experimental	มีเพียงกิจกรรมนี้ที่เปิดอยู่ ส่วนอื่นของเกมยังใช้วันที่ของวันนี้ ทดลองใช้
 Only for version 3.0.0 of the game. In 2.0.1 it does nothing. The rest of the game keeps today's date. Experimental	ใช้ได้เฉพาะเกมเวอร์ชัน 3.0.0 ใน 2.0.1 จะไม่มีผล ส่วนอื่นของเกมยังใช้วันที่ของวันนี้ ทดลองใช้
+Private data was removed. Look through it before posting it in public.	ลบข้อมูลส่วนตัวออกแล้ว ตรวจดูก่อนโพสต์ในที่สาธารณะ
+The log was not shared: {}	ไม่ได้แชร์ log: {}
+Game, title ID or version (2.0.4)	เกม, title ID หรือเวอร์ชัน (2.0.4)
+added in {}	เพิ่มใน {}
+added in 1.4.0 or earlier	เพิ่มใน 1.4.0 หรือก่อนหน้า
+No game was added in that version.	ไม่มีเกมที่เพิ่มในเวอร์ชันนั้น
+Join a world hosted in Recompia on a PC on the same Wi-Fi. Enter the host's IPv4 address.	เข้าร่วมโลกที่โฮสต์ด้วย Recompia บน PC ที่ใช้ Wi-Fi เดียวกัน ใส่ที่อยู่ IPv4 ของโฮสต์
+Enter the PC's address on this Wi-Fi: it starts with 192.168, 10 or 172.16 to 172.31.	ใส่ที่อยู่ของ PC ใน Wi-Fi นี้ ขึ้นต้นด้วย 192.168, 10 หรือ 172.16 ถึง 172.31
+The controller stays as it was. To be asked again, unplug it and plug it in while a game runs.	คอนโทรลเลอร์จะเหมือนเดิม หากต้องการให้ถามอีกครั้ง ให้ถอดออกแล้วเสียบใหม่ขณะที่เกมกำลังทำงาน
+Support the project	สนับสนุนโปรเจกต์
+Voluntary, on Ko-fi. The app is free and complete for everyone.	ตามความสมัครใจ ผ่าน Ko-fi แอปนี้ฟรีและใช้ได้ครบทุกฟังก์ชันสำหรับทุกคน
+Support 3decker-NX	สนับสนุน 3decker-NX
+Donate on Ko-fi	บริจาคบน Ko-fi
+3decker-NX is free and complete for everyone. If you want to, you can help pay for test phones, the server and tools. Donating is voluntary and gives nothing in return.\n\nYou can find this later in Settings › About.	3decker-NX ฟรีและใช้ได้ครบทุกฟังก์ชันสำหรับทุกคน ถ้าต้องการ คุณช่วยค่าโทรศัพท์สำหรับทดสอบ เซิร์ฟเวอร์ และเครื่องมือได้ การบริจาคเป็นไปโดยสมัครใจและไม่มีสิ่งตอบแทน\n\nดูได้อีกภายหลังที่ การตั้งค่า › เกี่ยวกับ

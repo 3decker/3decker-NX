@@ -7,7 +7,8 @@ Every game an APK carries a profile of is one row of android/app/src/main/assets
   Switch 2  s2/android/app/gradle.properties nxGames, each s2/dm/games/<title ID>/
 
 Columns: id, console, name, versions (the game versions the profile is made for, ' ' between them: a game.tsv build row's display version, or its
-"v<number>" when it has none; android_builds keeps only the ones the app builds), status, why. Our own status, from the most sure to the least:
+"v<number>" when it has none; android_builds keeps only the ones the app builds), status, why, added (the version that added the game, "1.4.0-" for
+1.4.0 or earlier: tools/compat/added.py; "?" when it has no row there, which check does not let through). Our own status, from the most sure to the least:
 
   tested        checked on a phone by the team: readiness.tsv "status playable", a game of tools/compat/team_tested.md, or a history entry
                 (changes/, history.tsv) "arreglado" or "mejorado" or one a player confirmed (not the bulk "general no" rows). A newer change "en prueba" does not lower it:
@@ -27,6 +28,9 @@ import re
 import sys
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))   # python -I leaves the script's folder out
+import added as added_in  # noqa: E402
+
 ASSETS = REPO / 'android/app/src/main/assets/3decker-nx'
 OUT = ASSETS / 'games.tsv'
 HISTORY = ASSETS / 'history.tsv'
@@ -36,7 +40,7 @@ UNTESTED = re.compile(r'(?i)never been run on Android|Current: not run on Androi
 STATUSES = ['tested', 'experimental', 'untested', 'profile']
 HEADER = ('# 3decker-NX: the compatible games list (GameFinder), written by tools/compat/games_list.py build from the shipped profiles. '
           'Change the profiles and build, not this file.')
-COLUMNS = ['id', 'console', 'name', 'versions', 'status', 'why']
+COLUMNS = ['id', 'console', 'name', 'versions', 'status', 'why', 'added']
 
 
 def shipped(repo, props):
@@ -156,10 +160,11 @@ def cell(s):
     return ' '.join(str(s).replace('\t', ' ').split())
 
 
-def games(repo=REPO, team_path=None, history_path=None):
+def games(repo=REPO, team_path=None, history_path=None, added=None):
     """Every shipped game's row (dicts of COLUMNS), Switch 1 then Switch 2, each by name"""
     team = team_names(team_path or repo / 'tools/compat/team_tested.md')
     hist = history(history_path or repo / 'android/app/src/main/assets/3decker-nx/history.tsv')
+    added = added_in.load(repo / added_in.FILE) if added is None else added
     out = []
     for console, props, root in CONSOLES:
         part = []
@@ -170,7 +175,7 @@ def games(repo=REPO, team_path=None, history_path=None):
             name = next((r[1].strip() for r in rows_of(d / 'game.tsv', 'name') if len(r) > 1), g)
             st, why = status(d, team, hist)
             part.append({'id': g, 'console': console, 'name': cell(name), 'versions': ' '.join(cell(v) for v in versions(d / 'game.tsv')),
-                         'status': st, 'why': why})
+                         'status': st, 'why': why, 'added': added.get(g, '?')})
         out += sorted(part, key=lambda r: (r['name'].lower(), r['id']))
     return out
 
@@ -186,10 +191,14 @@ def main(argv=None):
         return 2
     rows = games()
     text = render(rows)
+    unknown = [r for r in rows if r['added'] == '?']
     if argv[0] == 'build':
         OUT.write_text(text, encoding='utf-8', newline='\n')
         counts = {s: sum(r['status'] == s for r in rows) for s in STATUSES}
         print(f'{OUT.relative_to(REPO)}: {len(rows)} games ' + ', '.join(f'{k} {v}' for k, v in counts.items()))
+        if unknown:
+            print(f'{len(unknown)} without the version that added them ({", ".join(r["name"] for r in unknown[:5])}): run python -I tools/compat/added.py next X.Y.Z, then this again')
+            return 1
         return 0
     have = OUT.read_text(encoding='utf-8') if OUT.is_file() else ''
     if have != text:
@@ -197,6 +206,9 @@ def main(argv=None):
         missing = [r['id'] for r in rows if r['id'] not in listed]
         print('games.tsv is not up to date' + (f' (missing {len(missing)}: {" ".join(missing[:10])})' if missing else '')
               + ': run python -I tools/compat/games_list.py build and commit it')
+        return 1
+    if unknown:
+        print(f'{len(unknown)} games without the version that added them ({", ".join(r["name"] for r in unknown[:5])}): run python -I tools/compat/added.py next X.Y.Z, then games_list.py build')
         return 1
     print(f'games.tsv up to date: {len(rows)} games')
     return 0

@@ -35,7 +35,7 @@ class Wiring(unittest.TestCase):
         s = read('GcPanel')
         for w in ('getBoolean("panel", false)', 'p.started = false; p.close();', 'if (!sure())', 'THIS_RUN = 4;'):
             self.assertIn(w, s)
-        self.assertIn('p.endsWith(":gc")) { GcPanel.install(app); return; }', read('EmuScreens'))
+        self.assertIn('p.endsWith(":gc")) { GcPanel.install(app);', read('EmuScreens'))
         self.assertIn('GcPanel second = GcPanel.of(a);', read('EmuMenus'))
         rules = (SRC.parent / 'proguard-rules.pro').read_text(encoding='utf-8')
         self.assertIn('-keep class org.dolphinemu.dolphinemu.**', rules, 'looked up by name')

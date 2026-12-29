@@ -1314,7 +1314,7 @@ The app was updated.	Aplikasi diperbarui.
 The process ended itself.	Proses mengakhiri dirinya.
 Android 10 keeps no record of how the app's processes ended.	Android 10 tidak menyimpan catatan bagaimana proses aplikasi berakhir.
 Android has no record of an ended process of this app.	Android tidak punya catatan proses aplikasi ini yang berakhir.
-Attach this .zip to the issue as it is. It holds logs and this summary only: no keys, game files, saves or packs.	Lampirkan .zip ini ke issue apa adanya. Isinya hanya log dan ringkasan ini: tanpa key, file game, simpanan, atau paket.
+It holds logs and this summary only: no keys, game files, saves or packs. Paths, file names, names of players and addresses were removed; look through it before posting it in public.	Isinya hanya log dan ringkasan ini: tanpa key, file game, save, atau game yang sudah disiapkan. Path, nama file, nama pemain, dan alamat sudah dihapus; periksa dulu sebelum membagikannya ke publik.
 Build in this app process	Persiapan di proses aplikasi ini
 Build log	Log persiapan
 Free space	Ruang kosong
@@ -1442,6 +1442,10 @@ Android did not let graphics setup start. Open the app and tap Retry.	Android ti
 Finishing graphics setup needs the game to start, and a game is running. Close it, then tap Retry.	Menyelesaikan setup grafis perlu memulai game, dan ada game yang berjalan. Tutup, lalu ketuk Ulangi.
 Finishing graphics setup: %,d of %,d	Menyelesaikan setup grafis: %,d dari %,d
 Finishing graphics setup could not make its folder.	Menyelesaikan setup grafis tidak bisa membuat foldernya.
+Finishing graphics setup stopped. {}\n{}	Penyelesaian setup grafis berhenti. {}\n{}
+This phone is not ready for the game, so its graphics setup cannot finish. 	HP ini belum siap untuk game ini, jadi setup grafisnya tidak bisa selesai. 
+This phone is not ready for the game, so its graphics setup cannot finish. Missing: {}.	HP ini belum siap untuk game ini, jadi setup grafisnya tidak bisa selesai. Kurang: {}.
+This phone is not ready for the game, so its graphics setup cannot finish. Missing: {}. Another GPU driver may have it: pick one in Settings › GPU driver, then tap Retry.	HP ini belum siap untuk game ini, jadi setup grafisnya tidak bisa selesai. Kurang: {}. Driver GPU lain mungkin memilikinya: pilih satu di Pengaturan › Driver GPU, lalu ketuk Ulangi.
 This can take a minute.	Ini bisa makan waktu semenit.
 This usually takes a few seconds.	Biasanya hanya beberapa detik.
 Updating the game's shaders for this app version	Memperbarui shader game untuk versi aplikasi ini
@@ -1941,6 +1945,9 @@ Next start	Start berikutnya
 Running	Berjalan
 The game stopped this cheat. The others go on.	Game menghentikan cheat ini. Yang lain lanjut.
 This build of the game does not list the places 3decker-NX rewrote. Build the game again to use code cheats.	Hasil persiapan game ini tidak mencantumkan tempat yang ditulis ulang 3decker-NX. Siapkan game lagi untuk memakai cheat kode.
+3decker-NX rewrote this place of the game's code while building it, so this cheat cannot change it.	3decker-NX menulis ulang tempat ini di kode game saat menyiapkannya, jadi cheat ini tidak bisa mengubahnya.
+Its change waits for a moment when the game can be stopped.	Perubahannya menunggu saat game bisa dihentikan sejenak.
+It found nothing to change yet: the game has not made that part.	Belum menemukan yang bisa diubah: game belum membuat bagian itu.
 Add	Tambah
 Add cheats or mods from this device	Tambah cheat atau mod dari perangkat ini
 Added earlier	Ditambahkan sebelumnya
@@ -3371,6 +3378,8 @@ The last automatic backup did not work: {}	Cadangan otomatis terakhir gagal: {}
 The last automatic backup did not work	Cadangan otomatis terakhir gagal
 Automatic copies stay inside the app; uninstalling it can delete them	Salinan otomatis ada di dalam aplikasi; bisa terhapus kalau aplikasi dicopot
 No automatic backup made	Cadangan otomatis tidak dibuat
+The app cannot reach the folder with the save of {}, so there is no new copy. The save was not changed, and your earlier backups stay. Allow file access in Settings › Library, or put its SD card back: the copy is made the next time you open the app.	Aplikasi tidak bisa menjangkau folder simpanan {}, jadi tidak ada salinan baru. Simpanannya tidak diubah, dan cadanganmu yang lama tetap ada. Izinkan akses file di Pengaturan › Koleksi, atau pasang lagi kartu SD-nya: salinannya dibuat saat kamu membuka aplikasi berikutnya.
+The save is in: {}	Simpanannya ada di: {}
 The save of {} could not be copied. It was only read, never changed, and your earlier backups stay. The app tries again after the next session.	Simpanan {} tidak bisa disalin. Simpanannya hanya dibaca, tidak diubah, dan cadanganmu yang lama tetap ada. Aplikasi mencoba lagi setelah sesi berikutnya.
 Copies go to: {}	Salinan masuk ke: {}
 Works well for {n} players with your {gpu}	Berjalan baik untuk {n} pemain dengan {gpu} kamu
@@ -3510,6 +3519,7 @@ Here it takes under 1 min.	Di sini kurang dari 1 mnt.
 Here it takes about {} to {} min.	Di sini sekitar {} sampai {} mnt.
 Here it takes about {} h.	Di sini sekitar {} jam.
 Your game files and saves stay as they are.	File game dan simpananmu tetap seperti semula.
+This does not change the game's version. To add a newer game update, tap Import again on the game's page: it needs your original game file (NSP or XCI) and the update file, both in your folders.	Ini tidak mengubah versi game. Untuk menambah update game yang lebih baru, ketuk Impor lagi di halaman game: perlu file asli game kamu (NSP atau XCI) dan file update-nya, keduanya di foldermu.
 Make player 1	Jadikan pemain 1
 This controller is player 1 now.	Controller ini sekarang pemain 1.
 Random game	Game acak
@@ -4120,6 +4130,10 @@ Banana Native (ported parts)	Banana Native (bagian yang di-port)
 seedds, Swap2-Native contributors, EddizEge	seedds, kontributor Swap2-Native, EddizEge
 The Switch 2 engine, by Link-248 and contributors	Mesin Switch 2, oleh Link-248 dan kontributor
 All license texts	Semua teks lisensi
+Other libraries	Pustaka lain
+The Java, Kotlin and native libraries in this app, their licenses and source code	Pustaka Java, Kotlin, dan native di aplikasi ini, lisensi, dan kode sumbernya
+The letters of Wii U games' menus, by Adobe	Huruf pada menu game Wii U, oleh Adobe
+The messages on GameCube and Wii games' picture, by Bitstream, Inc.	Pesan di atas gambar game GameCube dan Wii, oleh Bitstream, Inc.
 Every license and notice in this app	Semua lisensi dan pemberitahuan di aplikasi ini
 Built-in frame generation	Pembuatan frame bawaan
 Nintendo 3DS games, by the Azahar and Citra projects	Game Nintendo 3DS, oleh proyek Azahar dan Citra
@@ -6769,3 +6783,17 @@ Plays one of the game's limited-time events on any day of the year. It can leave
 This changes your save. The game saves the rewards and the progress of the event you play, also out of its season, and turning this off does not take them back. Make a copy of your save first. Nobody has tried yet what the game or an online service does with such rewards.	Ini mengubah data simpanan Anda. Game menyimpan hadiah dan kemajuan acara yang Anda mainkan, juga di luar musimnya, dan mematikan ini tidak menghapusnya. Buat dulu salinan data simpanan Anda. Belum ada yang mencoba apa yang dilakukan game atau layanan online dengan hadiah seperti itu.
 Only this event is on. The rest of the game keeps today's date. Experimental	Hanya acara ini yang aktif. Bagian game lainnya tetap memakai tanggal hari ini. Eksperimental
 Only for version 3.0.0 of the game. In 2.0.1 it does nothing. The rest of the game keeps today's date. Experimental	Hanya untuk versi 3.0.0 game; di 2.0.1 tidak berpengaruh. Bagian game lainnya tetap memakai tanggal hari ini. Eksperimental
+Private data was removed. Look through it before posting it in public.	Data pribadi sudah dihapus. Periksa dulu sebelum mempostingnya di tempat umum.
+The log was not shared: {}	Log tidak dibagikan: {}
+Game, title ID or version (2.0.4)	Game, ID judul, atau versi (2.0.4)
+added in {}	ditambahkan di {}
+added in 1.4.0 or earlier	ditambahkan di 1.4.0 atau sebelumnya
+No game was added in that version.	Tidak ada game yang ditambahkan di versi itu.
+Join a world hosted in Recompia on a PC on the same Wi-Fi. Enter the host's IPv4 address.	Gabung ke dunia yang di-host di Recompia pada PC di Wi-Fi yang sama. Masukkan alamat IPv4 host.
+Enter the PC's address on this Wi-Fi: it starts with 192.168, 10 or 172.16 to 172.31.	Masukkan alamat PC di Wi-Fi ini: diawali 192.168, 10, atau 172.16 sampai 172.31.
+The controller stays as it was. To be asked again, unplug it and plug it in while a game runs.	Kontroler tetap seperti semula. Agar ditanya lagi, cabut lalu pasang kembali saat game berjalan.
+Support the project	Dukung proyek ini
+Voluntary, on Ko-fi. The app is free and complete for everyone.	Sukarela, di Ko-fi. Aplikasi ini gratis dan lengkap untuk semua orang.
+Support 3decker-NX	Dukung 3decker-NX
+Donate on Ko-fi	Donasi di Ko-fi
+3decker-NX is free and complete for everyone. If you want to, you can help pay for test phones, the server and tools. Donating is voluntary and gives nothing in return.\n\nYou can find this later in Settings › About.	3decker-NX gratis dan lengkap untuk semua orang. Kalau mau, kamu bisa membantu membayar ponsel uji, server, dan alat. Donasi bersifat sukarela dan tidak memberi imbalan apa pun.\n\nKamu bisa menemukannya lagi di Pengaturan › Tentang.

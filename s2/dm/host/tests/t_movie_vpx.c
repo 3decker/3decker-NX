@@ -129,6 +129,7 @@ static void vorbis_flush(void) {
     puts("Vorbis movie sound: the samples come again after a Flush");
 }
 
+#if PLAT_APPLE   // the phone's AAC decoder is its own (plat, MediaCodec)
 // Generate AAC with the system encoder, then seek back to the first packet.
 // A flushed decoder must produce the same samples as a freshly opened decoder,
 // not overlap them with the tail of the old playback position. No game media.
@@ -214,6 +215,7 @@ static void aac_he(void) {
     AudioConverterDispose(d.aac); free(d.out[0].frm); free(d.vhdr[0]);
     puts("HE-AAC: the configuration is read from esds, and a packet is 2,048 samples at the full rate");
 }
+#endif
 // At a window change each packet leaves with (previous blocksize + its blocksize) / 4 samples. With blocksizes 64 / 256, stb_vorbis gives 176 and 32 for a long window before a short one and the short one,
 // where the specification has 128 and 80. Samples kept across a change do not survive a Flush
 static void vorbis_window_change(void) {
@@ -344,7 +346,9 @@ int main(void) {
     wide_colours();
     argb(); playing();
     vorbis_flush();
+#if PLAT_APPLE
     aac_flush(2); aac_flush(6); aac_he();
+#endif
     vorbis_window_change();
     vorbis_split();
     int w = 0, h = 0;

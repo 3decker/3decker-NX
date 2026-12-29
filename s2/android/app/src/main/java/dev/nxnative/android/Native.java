@@ -253,6 +253,13 @@ final class Native {
     /** A cheat on or off while the game runs, by its key (Cheats.Entry.key: the name, "Name #2" for a duplicate's second entry), for a game started with its Cheats switch on
      *  (hle_cheats.c nxhost_cheat_set, which also rewrites the folder's &lt;build&gt;.enabled): 1 now in that state, 0 no plain cheat, -1 no such key, -2 not in this host */
     static native int cheatSet(String key, boolean on);
+    /** 3DECKER-NX: every cheat's state while the game runs, a line each: "key \t state \t flags \t reason" (hle_cheats.c nxhost_cheat_status; read by Cheats.status); null when no
+     *  cheat file is loaded or this host has no such call */
+    static String cheatStatus() { byte[] b = cheatStatusUtf8(); return b == null || b.length == 0 ? null : new String(b, java.nio.charset.StandardCharsets.UTF_8); }
+    private static native byte[] cheatStatusUtf8();
+    /** 3DECKER-NX: the game's &lt;build&gt;.txt read again while the game runs, the switches kept (nxhost_cheats_reload): the entries loaded, -1 a file that cannot be read (all as it was),
+     *  -2 not in this host */
+    static native int cheatsReload();
     /** Game resolution while the game runs, for a game with graphics_scale rows (Profile.resolutionLive): the graphics scale (0-2, -1 following the operation mode) and the operation mode
      *  (0 handheld, 1 console, -1 the profile's own); the host posts the console's change notifications and the game queries them again (hle_oe.c nxhost_graphics_mode_set). False when this host has no such call */
     static native boolean graphicsModeSet(int scale, int opmode);

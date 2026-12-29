@@ -12,6 +12,7 @@
 #include "../nvn/nvn_syncrec.h"
 #include "../../host/dm.h"
 #include "vka_fmtlist.h"
+#include "vka_ctlenv.h"   // 3DECKER-NX: the switches set live (VKA_ENV_STR)
 #include "vka_soft.h"
 
 #define VLOG(...) LOG("[vk] " __VA_ARGS__)
@@ -83,6 +84,15 @@ static inline int vka_picture_trace(uint32_t width) {
 // area change (Android)", whose owner is not proven
 static inline VkCommandBufferResetFlags vka_cb_reset_flags(void) { return VKA_ENV("DM_VK_CB_RELEASE", 0) ? VK_COMMAND_BUFFER_RESET_RELEASE_RESOURCES_BIT : 0; }
 int vka_env_str(const char *key, char *out, size_t n);   // a string switch as live control sees it (1 = set); not cached: for switches read rarely
+// 3DECKER-NX: VKA_ENV_STR("DM_VK_<NAME>") is a string switch as live control sees it (NULL when unset or empty), cached per call site and thread (vka_ctlenv.h): one compare while
+// nothing changed, so it takes getenv's place on a hot path. Live control never changes the process environment, so a switch it can set is read through this, VKA_ENV or
+// vka_env_str, never getenv. The text stays valid on the calling thread until that call site's next call (Peanuts Native #3572)
+const char *vka_env_str_slow(vka_ctlenv_strc *c, uint32_t gen, const char *key);   // vka_ctl.c
+static inline const char *vka_env_str_c(vka_ctlenv_strc *c, const char *key) {
+    uint32_t g = atomic_load_explicit(&vka_env_gen, memory_order_acquire);   // acquire: the table a newer generation was bumped after is what the refresh reads
+    return c->gen == g ? (c->set ? c->v : NULL) : vka_env_str_slow(c, g, key);
+}
+#define VKA_ENV_STR(key) ({ static _Thread_local vka_ctlenv_strc c_; vka_env_str_c(&c_, key); })
 // A thread that calls the driver's shader compiler (vkCreate*Pipelines: prewarm, the asynchronous and optimizer threads, the replay worker) is started with the stack of a
 // process's main thread, VKA_COMPILER_STACK: Android's default for a pthread is about 1 MiB, and a compiler that recurses over a long chain of dependent instructions can
 // need more. Qualcomm's compiler (driver v863.1, Adreno 740) overflowed a prewarm thread's 1 MiB stack in notllvm-qgl.so while making Pokémon Pokopia's compute pipelines
@@ -252,6 +262,9 @@ uint64_t vka_tick_queued(void);                     // the last tick handed to t
 uint64_t vka_tick_done(void);                       // the last tick completed, its effects run
 void vka_tick_wait(uint64_t tick);                  // (or a GPU hang)
 int vka_fence_ended(uint64_t fence);
+uint64_t vka_fence_reserved(void);   // 3DECKER-NX: vka_dev.c: takes no lock
+void vka_work_draw(uint64_t vs, uint64_t fs, uint64_t ind);   // 3DECKER-NX: noted for a crash report (vka_exec.c gpu_state); ind: the indirect record, 0 none
+void vka_work_dispatch(uint64_t cs, uint64_t ind);
 // The replay (vka_exec.c), entered by the replay worker (vka_worker.c) or inline by the mtl_* calls of the submitting thread
 void vka_rp_sub_begin(void);
 void vka_rp_next_fence(uint64_t f);   // vka_exec.c: the fence of the submission the next vka_rp_sub_begin starts (the replay worker)
@@ -1026,6 +1039,7 @@ int vka_state_op(vka_dstate *d, uint32_t op, const void *a);   // 1 = a state re
 void vka_draw_slot_done(unsigned slot);                         // its submission is done on the GPU: its descriptor pools are free for any slot
 void vka_draw_sub_begin(VkCommandBuffer cb, unsigned slot);    // the slot's per-draw descriptor sets are free again (its last fence is done)
 void vka_rp_end(void);
+void vka_rp_end_why(int why);                         // the same, with what ended it (vka_passbar.h VKPB_E_*) for the replay statistics
 int vka_rp_split_ok(const p_set_rt *rt, int has_rt);
 void vka_later_read(uint64_t serial);
 void vka_later_dispatch(const vka_dstate *d);
@@ -1063,6 +1077,8 @@ void vka_clear_outside(const vka_pclear *c);         // the clear on the image, 
 int vka_rp_clear(const p_set_rt *rt, int has_rt, const vka_dstate *d, const vka_pclear *c);
 void vka_draw(vka_dstate *d, const p_set_rt *rt, int has_rt, const p_scissor *sc, int has_sc, const p_draw *dw, const p_draw_idx *di);
 void vka_dispatch(vka_dstate *d, const p_dispatch *dp);
+void vka_dispatch_op(vka_dstate *d, const p_dispatch *dp, int cond);   // 3DECKER-NX: the record, counted when it does not run (vka_dispmiss.h)
+void vka_draw_cond(void);   // 3DECKER-NX
 // Whether the game is a Switch 2 one (NVN2: its compute reads the group counts at c0 + DMSH_C0_DISPATCH_NVN2): dm_sdk_ounce() unless set (the replayer sets it from the capture)
 int vka_nvn2(void);
 void vka_set_nvn2(int on);
@@ -1154,6 +1170,7 @@ uint64_t vka_dead_draws(void);   // vka_draw.c: the draws so far that changed no
 void vka_oq_pass_end(void);      // the open pass ends, or a clear is recorded inside it: its query ends
 vka_span vka_rcg_draw(int single, vka_span *args);  // predicate for one indirect draw, or begin conditional rendering
 void vka_visibility_setup(unsigned mode);   // register the crash snapshot when the device is selected
+void vka_gpu_state_setup(void);   // 3DECKER-NX: and the GPU's state for a crash report (vka_crashgpu.h)
 void vka_rcg_pass_end(void);     // the open pass ends: conditional rendering begun in it ends
 int vka_rcg_results(void);    // vka_exec.c: a pass has ended: the results of its occlusion queries for render conditions later in the submission
 int vka_is_ndve_key(uint64_t k);

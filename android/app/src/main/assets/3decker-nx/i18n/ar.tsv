@@ -1315,7 +1315,7 @@ The app was updated.	تم تحديث التطبيق.
 The process ended itself.	أنهت العملية نفسها.
 Android 10 keeps no record of how the app's processes ended.	لا يحتفظ Android 10 بسجل لكيفية انتهاء عمليات التطبيق.
 Android has no record of an ended process of this app.	ليس لدى Android سجل لعملية منتهية لهذا التطبيق.
-Attach this .zip to the issue as it is. It holds logs and this summary only: no keys, game files, saves or packs.	أرفق ملف .zip هذا بالبلاغ كما هو. فيه السجلات وهذا الملخص فقط: لا مفاتيح ولا ملفات ألعاب ولا حفظ ولا حزم.
+It holds logs and this summary only: no keys, game files, saves or packs. Paths, file names, names of players and addresses were removed; look through it before posting it in public.	فيه السجلات وهذا الملخص فقط: لا مفاتيح ولا ملفات ألعاب ولا ملفات حفظ ولا ألعاب مجهزة. أزيلت المسارات وأسماء الملفات وأسماء اللاعبين والعناوين؛ راجعه قبل نشره.
 Build in this app process	التجهيز في عملية التطبيق هذه
 Build log	سجل التجهيز
 Free space	المساحة الحرة
@@ -1443,6 +1443,10 @@ Android did not let graphics setup start. Open the app and tap Retry.	لم يس�
 Finishing graphics setup needs the game to start, and a game is running. Close it, then tap Retry.	إنهاء إعداد الرسوميات يحتاج إلى تشغيل اللعبة، وهناك لعبة تعمل. أغلقها ثم المس «إعادة المحاولة».
 Finishing graphics setup: %,d of %,d	إنهاء إعداد الرسوميات: %,d من %,d
 Finishing graphics setup could not make its folder.	تعذر على إنهاء إعداد الرسوميات إنشاء مجلده.
+Finishing graphics setup stopped. {}\n{}	توقف إنهاء إعداد الرسوميات. {}\n{}
+This phone is not ready for the game, so its graphics setup cannot finish. 	هذا الهاتف غير جاهز لهذه اللعبة، لذلك لا يمكن إنهاء إعداد الرسوميات. 
+This phone is not ready for the game, so its graphics setup cannot finish. Missing: {}.	هذا الهاتف غير جاهز لهذه اللعبة، لذلك لا يمكن إنهاء إعداد الرسوميات. الناقص: {}.
+This phone is not ready for the game, so its graphics setup cannot finish. Missing: {}. Another GPU driver may have it: pick one in Settings › GPU driver, then tap Retry.	هذا الهاتف غير جاهز لهذه اللعبة، لذلك لا يمكن إنهاء إعداد الرسوميات. الناقص: {}. قد يتوفر ذلك في تعريف GPU آخر: اختر واحدًا من الإعدادات › تعريف GPU ثم اضغط إعادة المحاولة.
 This can take a minute.	قد يستغرق هذا دقيقة.
 This usually takes a few seconds.	يستغرق هذا عادةً بضع ثوانٍ.
 Updating the game's shaders for this app version	جارٍ تحديث مظللات اللعبة لإصدار التطبيق هذا
@@ -1942,6 +1946,9 @@ Next start	التشغيل التالي
 Running	يعمل
 The game stopped this cheat. The others go on.	أوقفت اللعبة هذا الكود. وتستمر البقية.
 This build of the game does not list the places 3decker-NX rewrote. Build the game again to use code cheats.	لا يسرد تجهيز اللعبة هذا الأماكن التي أعاد 3decker-NX كتابتها. جهز اللعبة مجددًا لاستخدام أكواد البرمجة.
+3decker-NX rewrote this place of the game's code while building it, so this cheat cannot change it.	أعاد 3decker-NX كتابة هذا المكان من كود اللعبة أثناء تجهيزها، لذلك لا يستطيع هذا الكود تغييره.
+Its change waits for a moment when the game can be stopped.	ينتظر تغييره لحظة يمكن فيها إيقاف اللعبة.
+It found nothing to change yet: the game has not made that part.	لم يجد شيئًا يغيره بعد: لم تنشئ اللعبة ذلك الجزء.
 Add	إضافة
 Add cheats or mods from this device	إضافة أكواد غش أو تعديلات من هذا الجهاز
 Added earlier	أضيف سابقًا
@@ -3372,6 +3379,8 @@ The last automatic backup did not work: {}	لم تنجح آخر نسخة احت�
 The last automatic backup did not work	لم تنجح آخر نسخة احتياطية تلقائية
 Automatic copies stay inside the app; uninstalling it can delete them	تبقى النسخ التلقائية داخل التطبيق؛ وإلغاء تثبيته قد يحذفها
 No automatic backup made	لم تُنشأ نسخة احتياطية تلقائية
+The app cannot reach the folder with the save of {}, so there is no new copy. The save was not changed, and your earlier backups stay. Allow file access in Settings › Library, or put its SD card back: the copy is made the next time you open the app.	لا يستطيع التطبيق الوصول إلى المجلد الذي فيه حفظ {}، لذلك لا توجد نسخة جديدة. لم يتغير الحفظ، ونسخك الاحتياطية السابقة باقية. اسمح بالوصول للملفات من الإعدادات › المكتبة، أو أعد بطاقة SD: تُنشأ النسخة في المرة التالية التي تفتح فيها التطبيق.
+The save is in: {}	الحفظ موجود في: {}
 The save of {} could not be copied. It was only read, never changed, and your earlier backups stay. The app tries again after the next session.	تعذّر نسخ حفظ {}. قُرئ الحفظ فقط ولم يتغير، ونسخك الاحتياطية السابقة باقية. يحاول التطبيق مجددًا بعد الجلسة التالية.
 Copies go to: {}	تذهب النسخ إلى: {}
 Works well for {n} players with your {gpu}	تعمل جيدًا لـ {n} لاعبين بـ {gpu} لديك
@@ -3511,6 +3520,7 @@ Here it takes under 1 min.	يستغرق هنا أقل من دقيقة.
 Here it takes about {} to {} min.	يستغرق هنا نحو {} إلى {} دقيقة.
 Here it takes about {} h.	يستغرق هنا نحو {} ساعة.
 Your game files and saves stay as they are.	تبقى ملفات لعبتك وبيانات حفظك كما هي.
+This does not change the game's version. To add a newer game update, tap Import again on the game's page: it needs your original game file (NSP or XCI) and the update file, both in your folders.	هذا لا يغيّر إصدار اللعبة. لإضافة تحديث أحدث للعبة، المس «استيراد مجددًا» في صفحة اللعبة: يحتاج إلى ملف اللعبة الأصلي (NSP أو XCI) وملف التحديث، وكلاهما في مجلداتك.
 Make player 1	جعله اللاعب 1
 This controller is player 1 now.	يد التحكم هذه هي اللاعب 1 الآن.
 Random game	لعبة عشوائية
@@ -4121,6 +4131,10 @@ Banana Native (ported parts)	Banana Native (أجزاء منقولة)
 seedds, Swap2-Native contributors, EddizEge	seedds ومساهمو Swap2-Native وEddizEge
 The Switch 2 engine, by Link-248 and contributors	محرك Switch 2، من Link-248 والمساهمين
 All license texts	كل نصوص التراخيص
+Other libraries	مكتبات أخرى
+The Java, Kotlin and native libraries in this app, their licenses and source code	مكتبات Java وKotlin والمكتبات الأصلية في هذا التطبيق وتراخيصها وشيفرتها المصدرية
+The letters of Wii U games' menus, by Adobe	حروف قوائم ألعاب Wii U، من Adobe
+The messages on GameCube and Wii games' picture, by Bitstream, Inc.	الرسائل فوق صورة ألعاب GameCube وWii، من Bitstream, Inc.
 Every license and notice in this app	كل ترخيص وإشعار في هذا التطبيق
 Built-in frame generation	توليد الإطارات المدمج
 Nintendo 3DS games, by the Azahar and Citra projects	ألعاب Nintendo 3DS، من مشروعي Azahar وCitra
@@ -6770,3 +6784,17 @@ Plays one of the game's limited-time events on any day of the year. It can leave
 This changes your save. The game saves the rewards and the progress of the event you play, also out of its season, and turning this off does not take them back. Make a copy of your save first. Nobody has tried yet what the game or an online service does with such rewards.	هذا يغيّر حفظك. تحفظ اللعبة مكافآت الحدث الذي تلعبه وتقدمه، حتى خارج موسمه، وإيقاف هذا الخيار لا يزيلها. انسخ حفظك أولًا. لم يجرّب أحد بعد ما تفعله اللعبة أو خدمة عبر الإنترنت بهذه المكافآت.
 Only this event is on. The rest of the game keeps today's date. Experimental	هذا الحدث وحده مفعّل. تبقى بقية اللعبة على تاريخ اليوم. تجريبي
 Only for version 3.0.0 of the game. In 2.0.1 it does nothing. The rest of the game keeps today's date. Experimental	للإصدار 3.0.0 من اللعبة فقط؛ لا يفعل شيئًا في 2.0.1. تبقى بقية اللعبة على تاريخ اليوم. تجريبي
+Private data was removed. Look through it before posting it in public.	أُزيلت البيانات الخاصة. راجعه قبل نشره للعامة.
+The log was not shared: {}	لم تتم مشاركة السجل: {}
+Game, title ID or version (2.0.4)	لعبة أو معرّفها أو إصدار (2.0.4)
+added in {}	أُضيفت في {}
+added in 1.4.0 or earlier	أُضيفت في 1.4.0 أو قبله
+No game was added in that version.	لم تُضف أي لعبة في ذلك الإصدار.
+Join a world hosted in Recompia on a PC on the same Wi-Fi. Enter the host's IPv4 address.	انضم إلى عالم مستضاف في Recompia على كمبيوتر على شبكة Wi-Fi نفسها. أدخل عنوان IPv4 للمضيف.
+Enter the PC's address on this Wi-Fi: it starts with 192.168, 10 or 172.16 to 172.31.	أدخل عنوان الكمبيوتر على شبكة Wi-Fi هذه: يبدأ بـ 192.168 أو 10 أو من 172.16 إلى 172.31.
+The controller stays as it was. To be asked again, unplug it and plug it in while a game runs.	تبقى يد التحكم كما كانت. ليظهر السؤال مرة أخرى، افصلها ثم وصّلها أثناء تشغيل لعبة.
+Support the project	دعم المشروع
+Voluntary, on Ko-fi. The app is free and complete for everyone.	اختياري، عبر Ko-fi. التطبيق مجاني وكامل للجميع.
+Support 3decker-NX	ادعم 3decker-NX
+Donate on Ko-fi	تبرع على Ko-fi
+3decker-NX is free and complete for everyone. If you want to, you can help pay for test phones, the server and tools. Donating is voluntary and gives nothing in return.\n\nYou can find this later in Settings › About.	تطبيق 3decker-NX مجاني وكامل للجميع. إن أردت، يمكنك المساعدة في دفع تكاليف هواتف الاختبار والخادم والأدوات. التبرع اختياري ولا يمنح أي شيء في المقابل.\n\nيمكنك العثور على هذا لاحقًا في الإعدادات › حول.

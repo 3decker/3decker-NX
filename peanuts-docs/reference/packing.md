@@ -742,3 +742,11 @@
 - **Fix:** `tocs` and `older_tocs` pass over a folder that is not there. `romfs.py` is unchanged: it is part of every pack's module key, and a change there would convert finished games again.
 - **Check:** `test_a_base_game_without_its_update` in `dm/gfx/tests/test_frostbite.py` and `s2/dm/gfx/tests/test_frostbite.py`, on a synthetic base game in a `.nup`: the same error before. Not run with the game.
 - **Found on:** EA SPORTS FC 27 1.0.0 without update, report #4155.
+
+### "children unsorted or not unique" while a .nup is prepared
+
+- **Symptom:** Prepare stops with `nup.Error: ... directory N: children unsorted or not unique (b'Pack', b'ActorInfo.product.sbyml')`; the host refuses the same file ("children are not sorted by name").
+- **Cause:** the SPEC wants a directory's children in name order and our readers search them by halves, so they refused a file whose writer listed them otherwise (here folders first). The table of contents matched its SHA-256, which is checked before, so the copy is not damaged; a plaintext NSP cannot give this, its table is sorted when it is made.
+- **Fix:** `nup.py` `_check_dirs` and `nup_image.h` `nup_sort_kids` (both engines) put such a directory in name order in memory. The file is not changed. A name twice in a directory is still refused.
+- **Check:** `test_nup.py` `test_children_in_another_order` and `t_fs.c` "children in another order" (both engines), on synthetic files. Not run with the game.
+- **Found on:** The Legend of Zelda: Breath of the Wild (Switch 2 Edition), app 2.0.4, report #4394.

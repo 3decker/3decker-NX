@@ -2,7 +2,6 @@ package dev.nxnative.android;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.content.ClipData;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.net.Uri;
@@ -71,6 +70,7 @@ public final class MainActivity extends Activity {
         if (saved != null) settingsPage = saved.getBoolean("settings");
         if (saved != null && saved.getString("game_settings") != null)   // a fold or unfold makes the activity again: the game's settings page stays open
             for (Game g : Game.load(this)) if (g.gameDir.equals(saved.getString("game_settings")) && !GameList.otherProgram(g.titleId, saved.getString("game_settings_id"), g.gameDir)) { settingsGame = g; break; }
+        if (saved != null && settingsGame != null) pageBack = saved.getStringArray("page_back");
         FrameLayout frame = new FrameLayout(this);
         bananas = new BananaBackgroundView(this);
         bananas.stopWhenIdle();   // Home stops drawing while nobody uses it (dev.peanuts.ui.Ambient)
@@ -88,6 +88,7 @@ public final class MainActivity extends Activity {
         else if (saved != null && saved.getInt("home_y", 0) > 0) dev.peanuts.ui.PagePlace.at(saved.getInt("home_y")).restore(pageScroll());   // PEANUTS: Home too, its scroll only (3decker-nx)
         if (saved == null) { setIntent(gated(getIntent())); fromIntent(getIntent()); if (!dev.peanuts.GameReturn.back(this, getIntent())) { dev.peanuts.users.WhoPlaysActivity.appOpened(this, getIntent()); if (Intent.ACTION_MAIN.equals(getIntent().getAction()) && getIntent().hasCategory(Intent.CATEGORY_LAUNCHER) && AllGamesActivity.openHere(this)) AllGamesActivity.open(this); } /* PEANUTS: Home made anew by the app's icon while a game runs (GameReturn); else, opened by the icon, "Who's playing?" first with two users or more (dev.peanuts.users) */ }   // start() reads no_pause from getIntent() too
         if (saved == null) { android.content.Context app = getApplicationContext(); new Thread(() -> dev.peanuts.launch.RecentGames.refresh(app), "peanuts-shortcuts").start(); }   // 3DECKER-NX: the icon's Choose GPU driver before any game was played, in the app's language
+        if (saved == null) dev.peanuts.ui.BuildLogUi.sweep(this);   // PEANUTS: the copies of logs made for sharing go after a day
         GpuGl.probe(this, () -> { if (!isFinishing() && settingsGame != null) gameSettingsAgain(); });   // the GPU's name and, before any readiness check, the system driver's facts for the recommendations
         dev.peanuts.ui.Seasonal.splash(this);   // 3DECKER-NX: the launch screen's icon for the next start in the season (Android 13+)
         Updater.onStart(this);   // the release app: a newer release on GitHub opens the update popup (once per process start: not on a resume or a rotation)
@@ -98,6 +99,7 @@ public final class MainActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         out.putBoolean("settings", settingsPage);
+        if (pageBack != null) out.putStringArray("page_back", pageBack);
         if (settingsGame != null) { out.putString("game_settings", settingsGame.gameDir); out.putString("game_settings_id", settingsGame.titleId); }   // PEANUTS: the title too: a collection's games share one .nup
         if (!onHome()) dev.peanuts.ui.PagePlace.save(out, pageScroll(), advancedOpen);   // PEANUTS: the page's scroll position and focused row (dev.peanuts.ui.PagePlace)
         else if (pageScroll() != null) out.putInt("home_y", pageScroll().getScrollY());   // 3DECKER-NX: Home's scroll, for the activity made again (Android ended it during a game)
@@ -135,8 +137,18 @@ public final class MainActivity extends Activity {
         if (resumed) onResumeViews();
     }
 
+    String[] pageBack;   // 3DECKER-NX: where All consoles was when it opened this game's page (GamePageLink), null when the page came from Home
+
+    /** 3DECKER-NX: Back from a game's page or from Settings: Home, or All consoles again when the page came from there */
+    private void leavePage() {
+        String[] back = pageBack;
+        page(false);
+        if (back != null) AllGamesActivity.again(this, back);
+    }
+
     public void page(boolean settings) {
         advancedOpen = false;
+        pageBack = null;
         if (settingsPage == settings && settingsGame == null) return;
         boolean backFromGame = !settings && settingsGame != null;
         boolean backFromSettings = !settings && settingsPage && settingsGame == null;
@@ -164,6 +176,7 @@ public final class MainActivity extends Activity {
             if (gameBox.isInTouchMode()) libraryPlace = dev.peanuts.ui.PagePlace.of(pageScroll());   // PEANUTS
             libraryCover = g.titleId;
         }
+        if (settingsGame == null || !settingsGame.titleId.equalsIgnoreCase(g.titleId)) pageBack = null;
         advancedOpen = false;
         settingsGame = g;
         settingsPage = false;
@@ -236,7 +249,7 @@ public final class MainActivity extends Activity {
         if (ReleasePage.back(this)) { OpinionForm.again(this); return; }   // the release page over Home
         if (dev.peanuts.ui.SettingsPage.onBack(this)) return;   // PEANUTS: a tablet's Settings: from a section's page back to the tiles of the sections (dev.peanuts.ui.SettingsPage)
         if (advancedOpen) closeAdvanced();
-        else if (settingsPage || settingsGame != null) page(false);
+        else if (settingsPage || settingsGame != null) leavePage();
         else super.onBackPressed();
     }
 
@@ -250,7 +263,7 @@ public final class MainActivity extends Activity {
         poppedText = null;
         if (settingsGame != null) for (Game x : Game.load(this)) if (x.gameDir.equals(settingsGame.gameDir) && !GameList.otherProgram(x.titleId, settingsGame.titleId, x.gameDir)) { settingsGame = x; break; }   // its folders as they are now (Folders, Import pack)
         if (advancedOpen) { gameBox = null; overlayRow = null; AdvancedPage.build(this, content, advancedTitleId, advancedName, this::closeAdvanced); }
-        else if (settingsGame != null) { gameBox = null; overlayRow = null; GameSettings.build(this, content, settingsGame, this::gameSettingsAgain, () -> page(false)); }
+        else if (settingsGame != null) { gameBox = null; overlayRow = null; GameSettings.build(this, content, settingsGame, this::gameSettingsAgain, this::leavePage); }
         else if (settingsPage) buildSettings(content);
         else if (dev.peanuts.ui.BuildsPage.lay(this, content)) { gameBox = null; overlayRow = null; }   // PEANUTS: the Builds page in Home's place while it is open (dev.peanuts.ui.BuildsPage)
         else { buildHome(content); frame.addView(addButton(), addButtonPlace()); dev.peanuts.ui.Seasonal.home(this, frame); }   // 3DECKER: Add game floats at Home's bottom right, as on the Switch 2 side; 3DECKER-NX: the season's snow behind the page, New Year's fireworks once a day (dev.peanuts.ui.Seasonal)
@@ -680,6 +693,7 @@ public final class MainActivity extends Activity {
         super.onWindowFocusChanged(focus);
         awake();   // a focus change (a dialog came or went) moves the background again (dev.peanuts.ui.Ambient)
         if (focus) refreshSettings();   // back from a dialog (GPU driver, Folders, …)
+        if (!focus && resumed) DonateAsk.covered();   // 3DECKER-NX: another window came over Home
         if (focus) OpinionForm.again(this);   // 3DECKER-NX: Home was not free (a slow start, another window) when its turn came
     }
 
@@ -714,6 +728,7 @@ public final class MainActivity extends Activity {
         if (fg != null) { fromFrontend(new File(fg)); return; }
         String ag = i.getStringExtra("add_game");   // Add game's own path for a picked folder or .nup (gamePicked), without the picker
         if (ag != null) { if (!needAccess(new File(ag))) gamePicked(new File(ag)); return; }
+        if (GamePageLink.take(this, i)) return;   // 3DECKER-NX: a Switch 1 game's page, from All consoles
         if (fromSwitch2Taken()) return;   // 3DECKER-NX: a Switch 1 game picked on the Switch 2 side (fromSwitch2)
         String game = i.getStringExtra("game");
         if (game == null) return;
@@ -807,6 +822,7 @@ public final class MainActivity extends Activity {
     /** The bananas stop while the screen is covered (a game, the self-test, settings) or off */
     @Override protected void onPause() {
         resumed = false;
+        DonateAsk.left();
         bananas.setRunning(false);
         Ondevice.pause(this);
         ExitWatch.pause();
@@ -1821,6 +1837,7 @@ public final class MainActivity extends Activity {
     }
 
     public void launch(Game card) {
+        DonateAsk.starting();   // 3DECKER-NX: its window never comes over a start
         final Game first = card;
         if (dev.peanuts.ui.Library.updateFirst(this, card.titleId, () -> launch(first))) return;   // 3DECKER-NX: an app update left its pack behind: Update, or Play now
         if (DamagedAsk.ask(this, card, () -> launch(first))) return;   // 3DECKER-NX: a .nup whose copy was cut: said before the start, once a file
@@ -2130,6 +2147,7 @@ public final class MainActivity extends Activity {
 
     /** switched: the start of oe::ExecuteProgram's next program (ProgramSwitchActivity.take), with its launch parameter, its user and the display of the program before */
     private void startWithDriver(Game g, ProgramSwitchActivity.Handoff switched) {
+        DonateAsk.starting();
         Game.touch(this, g);   // the entry played last is the one kept if the list ever holds this game twice
         Intent intent = new Intent(this, GameActivity.class).putExtra("title_id", g.titleId).putExtra("name", g.name).putExtra("game", g.gameDir).putExtra("pack", g.packDir);
         if (noModsStart.remove(g.gameDir)) intent.putExtra("no_mods", true);   // 3DECKER-NX: Play without mods (playWithoutMods)
@@ -2150,12 +2168,12 @@ public final class MainActivity extends Activity {
         // PEANUTS end
         dev.peanuts.ctl.Ctl.started(listId, g.gameDir, g.packDir);   // PEANUTS: a control command's Play learns that the game was started, and with which pack
         dev.peanuts.GameReturn.remember(this, listId, g.name, g.gameDir, g.packDir);   // PEANUTS: the app's icon goes back to this game while it runs (GameReturn)
+        TvFocus.starting();
         if (switched != null) {   // the next program on the display of the program before, else here
             int display = switched.display;
             if (display == android.view.Display.INVALID_DISPLAY || display == android.view.Display.DEFAULT_DISPLAY || !dev.peanuts.Screens.startOn(this, intent, display)) startActivity(intent);
             return;
         }
-        TvFocus.starting();
         dev.peanuts.Screens.startGame(this, intent);   // PEANUTS: Swap screens falls back to the current display if Android refuses the other one (#131)
     }
 
@@ -2221,22 +2239,8 @@ public final class MainActivity extends Activity {
     /** One log file */
     void shareLog(File log) { shareLog(log, null); }
 
-    /** One log file, with its digest beside it when there is one (ExitWatch's notice: the log of the run that ended and LogDigest's text of it) */
-    public void shareLog(File log, File digest) {
-        Uri uri = LogProvider.uri(log);
-        Intent send;
-        if (digest == null) send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri);
-        else {
-            Uri du = LogProvider.uri(digest);
-            send = new Intent(Intent.ACTION_SEND_MULTIPLE).setType("text/plain").putParcelableArrayListExtra(Intent.EXTRA_STREAM, new ArrayList<>(List.of(uri, du)));
-        }
-        send.putExtra(Intent.EXTRA_SUBJECT, "3decker-NX log " + log.getName());
-        ClipData clip = ClipData.newRawUri(log.getName(), uri);
-        if (digest != null) clip.addItem(new ClipData.Item(LogProvider.uri(digest)));
-        send.setClipData(clip);
-        send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        startActivity(Intent.createChooser(send, dev.peanuts.ui.Lang.pick(this, "Share " + log.getName(), "Compartir " + log.getName(), "Compartilhar " + log.getName())));
-    }
+    /** One log file, with its digest beside it when there is one (ExitWatch's notice: the log of the run that ended and LogDigest's text of it): cleaned copies of them go */
+    public void shareLog(File log, File digest) { dev.peanuts.ui.BuildLogUi.shareClean(this, log, digest); }   // PEANUTS
 
     /** A web page (a rule's doc from ExitWatch's notice) in the phone's browser */
     /** 3DECKER-NX: the game with this title ID in Home's list, or null (FeedbackFlow.crash) */

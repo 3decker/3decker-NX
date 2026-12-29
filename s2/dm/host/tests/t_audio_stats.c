@@ -3,11 +3,11 @@
 #include <pthread.h>
 #include <stdatomic.h>
 #include <stdarg.h>
-#include <dispatch/dispatch.h>
+#include "../dm.h"
 #include <string.h>
 static _Thread_local int in_callback;
 static _Atomic int callback_io, block_report, reports, line_slots;
-static dispatch_semaphore_t report_entered, report_allow, report_done, released_event;
+static plat_sem_t *report_entered, *report_allow, *report_done, *released_event;
 static char lines[8][512];
 static void checked_flockfile(FILE *f) { (void)f; if (in_callback) atomic_fetch_add(&callback_io, 1); }
 static void checked_funlockfile(FILE *f) { (void)f; }
@@ -17,14 +17,14 @@ static int checked_fprintf(FILE *f, const char *fmt, ...) {
     if (in_callback) { atomic_fetch_add(&callback_io, 1); return 0; }
     if (!strstr(fmt, "device callbacks")) return 0;
     if (atomic_exchange(&block_report, 0)) {
-        dispatch_semaphore_signal(report_entered);
-        dispatch_semaphore_wait(report_allow, DISPATCH_TIME_FOREVER);
+        plat_sem_signal(report_entered);
+        plat_sem_wait_ns(report_allow, -1);
     }
     int n = atomic_fetch_add(&line_slots, 1);
     va_list ap; va_start(ap, fmt);
     if (n < 8) vsnprintf(lines[n], sizeof lines[n], fmt, ap);
     va_end(ap);
-    atomic_fetch_add(&reports, 1); dispatch_semaphore_signal(report_done);
+    atomic_fetch_add(&reports, 1); plat_sem_signal(report_done);
     return 0;
 }
 #define flockfile checked_flockfile
@@ -45,22 +45,21 @@ void *objmap_get(const void *k) { return k == key ? value : NULL; }
 void objmap_put(const void *k, void *v) { key = (void *)k; value = v; }
 void *objmap_del(const void *k) { void *v = objmap_get(k); key = value = NULL; return v; }
 static _Atomic int signals;
-void hle_signal_system_event(void *g) { (void)g; atomic_fetch_add(&signals, 1); dispatch_semaphore_signal(released_event); }
+void hle_signal_system_event(void *g) { (void)g; atomic_fetch_add(&signals, 1); plat_sem_signal(released_event); }
 int hle_signal_bound_system_event(void *g) { hle_signal_system_event(g); return 1; }
 void hle_bind_system_event(void *g, int c) { (void)g; (void)c; }
 module_t *module_of(const void *p) { (void)p; return NULL; }
-void dm_host_helper_qos(qos_class_t q) { (void)q; }
+void dm_host_helper_qos(plat_qos_t q) { (void)q; }
 static int checks, failures;
 #define CHECK(v, why) do { checks++; if (!(v)) { failures++; printf("FAIL: %s\n", why); } } while (0)
-static int wait_for(dispatch_semaphore_t s) { return !dispatch_semaphore_wait(s, dispatch_time(DISPATCH_TIME_NOW, 2000000000)); }
+static int wait_for(plat_sem_t *s) { return !plat_sem_wait_ns(s, 10000000000); }
 static int render(void *out, int count, int with_pcm) {
-    aout *a = ao(out);
+    aout *a = ao(out); struct aa_out o = {.a = a, .rate = RATE, .ch = 2};
     for (int i = 0; i < count; i++) {
         int frames = 1 + (i & 1); int16_t input[] = {123, -456, 789, -1234}, played[4] = {0};
         gbuf b = {.ptr = input, .cap = sizeof input, .size = (uint64_t)frames * 4};
         if (with_pcm && !h_au_Append(out, &b)) return 0;
-        AudioBufferList bl = {.mNumberBuffers = 1, .mBuffers = {{2, frames * 4, played}}};
-        in_callback = 1; au_render(a, NULL, NULL, 0, frames, &bl); in_callback = 0;
+        in_callback = 1; aa_render(NULL, &o, played, frames); in_callback = 0;
         if (with_pcm) {
             int woke = !a->event || wait_for(released_event);
             int same = !memcmp(input, played, (size_t)frames * 4);
@@ -76,9 +75,10 @@ static int render(void *out, int count, int with_pcm) {
 }
 static void *drain_stats(void *unused) { (void)unused; stats_drain(); return NULL; }
 int main(void) {
+    setenv("DM_LOG", "all", 1);   // the statistics are LOGQ lines: every log group starts off on Android
     setenv("DM_AUDIO", "0", 1); setenv("DM_AUDIO_MUTE", "0", 1);
-    report_entered = dispatch_semaphore_create(0); report_allow = dispatch_semaphore_create(0);
-    report_done = dispatch_semaphore_create(0); released_event = dispatch_semaphore_create(0);
+    report_entered = plat_sem_create(0); report_allow = plat_sem_create(0);
+    report_done = plat_sem_create(0); released_event = plat_sem_create(0);
     uint32_t out[16] = {0}; uint8_t prm[8] = {0}, ev[64] = {0};
     CHECK(!h_au_OpenDef(out, ev, prm), "open output with a guest release event");
     atomic_store(&ao(out)->state, STATE_STARTED); atomic_store(&block_report, 1);
@@ -90,7 +90,7 @@ int main(void) {
     CHECK(render(out, 6000, 1), "a blocked diagnostic writer never stops PCM or guest release events");
     CHECK(atomic_load(&signals) == 8000, "every event-driven PCM buffer is released while diagnostics are blocked");
     CHECK(!atomic_load(&callback_io), "backlogged diagnostics still use no callback stdio");
-    dispatch_semaphore_signal(report_allow);
+    plat_sem_signal(report_allow);
     pthread_join(logger, NULL); stats_drain();
     CHECK(wait_for(report_done) && wait_for(report_done), "helper drains two complete snapshots");
     CHECK(render(out, 2000, 1), "callbacks continue after the diagnostic backlog");
@@ -110,7 +110,7 @@ int main(void) {
     CHECK(render(out, 2000, 0), "publish a second report before close");
     h_au_Close(out);
     CHECK(atomic_load(&reports) == 4, "close drains the pending snapshot while the watchdog retains only a local copy");
-    dispatch_semaphore_signal(report_allow); pthread_join(logger, NULL);
+    plat_sem_signal(report_allow); pthread_join(logger, NULL);
     CHECK(atomic_load(&reports) == 5, "the watchdog logs its copied report after the output was freed");
     CHECK(!atomic_load(&signals), "statistics wakes never signal a guest buffer-release event");
     CHECK(!atomic_load(&callback_io), "all callback paths remain free of diagnostic stdio");
@@ -124,7 +124,7 @@ int main(void) {
     CHECK(atomic_load(&signals) == 100000, "all 100000 event-driven buffers are released");
     CHECK(!atomic_load(&callback_io), "release-handoff stress keeps diagnostics off the callback");
     h_au_Close(out);
-    dispatch_release(report_entered); dispatch_release(report_allow); dispatch_release(report_done); dispatch_release(released_event);
+    plat_sem_destroy(report_entered); plat_sem_destroy(report_allow); plat_sem_destroy(report_done); plat_sem_destroy(released_event);
     printf("audio callback statistics: %d checks, %d failures\n", checks, failures);
     return failures != 0;
 }

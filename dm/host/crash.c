@@ -2,6 +2,7 @@
 // Only signal handling itself lives here: diagnostic features (probes / UI messages / sampling) are in diag.c, and this file does not depend on them (the graphics unit tests link only this file).
 #include "dm.h"
 #include <signal.h>
+#include <setjmp.h>   // 3DECKER-NX
 #include <dlfcn.h>
 #include <unistd.h>
 #include <sys/mman.h>
@@ -330,7 +331,21 @@ static void crash_null_heaps(ucontext_t *uc) {
         fprintf(stderr, " +0xe0=%#llx +0xe8=%#llx\n", (unsigned long long)w[28], (unsigned long long)w[29]);
     }
 }
+// 3DECKER-NX: what the GPU was doing (vka_exec.c gpu_state, vka_crashgpu.h), for every fatal signal. Last of the report but the thread dump, and guarded: it reads what other threads may be
+// changing, so a fault in it comes back here (on_crash) and the report goes on without the rest of it. No lock is taken on the way: another thread may hold any
+static void (*_Atomic g_gpu_state)(void);
+void crash_set_gpu_state(void (*fn)(void)) { atomic_store(&g_gpu_state, fn); }
+static sigjmp_buf g_gpu_state_jb; static _Atomic uintptr_t g_gpu_state_in;   // the thread inside it
+static void crash_gpu_state(void) {
+    void (*say)(void) = atomic_load(&g_gpu_state); if (!say) return;
+    if (sigsetjmp(g_gpu_state_jb, 1)) { atomic_store(&g_gpu_state_in, 0); static const char no[] = "[dm] GPU at crash: reading it failed, the report goes on\n"; if (write(2, no, sizeof no - 1) < 0) {} return; }
+    atomic_store(&g_gpu_state_in, (uintptr_t)pthread_self());
+    sigset_t un, was; sigemptyset(&un); sigaddset(&un, SIGSEGV); sigaddset(&un, SIGBUS); pthread_sigmask(SIG_UNBLOCK, &un, &was);   // the signal being handled is blocked: a second one would end the process unheard
+    say();
+    atomic_store(&g_gpu_state_in, 0); pthread_sigmask(SIG_SETMASK, &was, 0);
+}
 static void on_crash(int sig, siginfo_t *si, void *uc_) {
+    if ((sig == SIGSEGV || sig == SIGBUS) && atomic_load(&g_gpu_state_in) == (uintptr_t)pthread_self()) siglongjmp(g_gpu_state_jb, 1);   // 3DECKER-NX: before the fault hooks, which take locks
     ucontext_t *uc = uc_;
     if (sig == SIGTRAP && g_trap_hook && g_trap_hook(uc)) return;
     // Armv9 pointer authentication on a host that has none. Switch 2 modules
@@ -384,6 +399,7 @@ static void on_crash(int sig, siginfo_t *si, void *uc_) {
     for (int i = 0; ftrylockfile(stderr); i++) {
         if (i < 100) { usleep(10000); continue; }
         crash_line("[dm] CRASH", sig, uc, "stderr held for 1 s, no dump");
+        crash_gpu_state();   // 3DECKER-NX: write() only, as the line above
         _exit(128 + sig);
     }
     crash_line("[dm] crash first", sig, uc, "the full report follows");   // 3DECKER-NX: before anything that can fault again (dladdr, the stdio report), so a log always has it;
@@ -435,6 +451,7 @@ static void on_crash(int sig, siginfo_t *si, void *uc_) {
         }
         fputc('\n', stderr); }
     if (g_file_reads && (sig == SIGSEGV || sig == SIGBUS)) { uint64_t x[29]; for (int i = 0; i < 29; i++) x[i] = PLAT_UC_X(uc, i); g_file_reads(x, 29); }   // 3DECKER-NX: after the backtrace, before the thread dump that ends a report's crash part
+    crash_gpu_state();   // 3DECKER-NX
     if (g_dump_hook) g_dump_hook();
     // Hand the signal on to the handler that was there before ours (debuggerd's, behind ART's libsigchain), so the phone also writes a tombstone and logs a native backtrace with
     // libnxhost's symbols. A fault returns and runs the instruction again into that handler; abort and the others are raised again. SIGALRM (the watchdogs) ends here

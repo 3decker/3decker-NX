@@ -10,6 +10,7 @@ int nvn_dirty_tracked(const void *addr, size_t len);
 void nvn_dirty_protect(const void *addr, size_t len);              // Set the covered pages read-only
 void nvn_dirty_hold(const void *addr, size_t len);                 // Unprotect (and stamp) every protected page of [addr, addr+len) and protect nothing more of it until nvn_dirty_unhold (same thread)
 void nvn_dirty_unhold(void);                                      // (a placement swapping those pages, vka_mem.c place: the tracker's protections must not change under it)
+void nvn_dirty_swap(uintptr_t lo, uintptr_t hi);                   // A swap of [lo, hi) begins (its pages go read-only: writers wait) or, with 0, 0, has ended
 #if defined(__ANDROID__)
 int nvn_dirty_give_hold(const void *addr, size_t len);             // nvn_dirty_hold for the give-back worker; 1 = no live range has a page of it
 void nvn_dirty_give_unhold(int untracked);

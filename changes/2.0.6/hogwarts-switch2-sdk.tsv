@@ -1,0 +1,9 @@
+games	04009570209F8000
+kind	estabilidad
+status	en prueba
+tier	todas
+reports	4470 4456
+es	Se cerraba al abrir porque la app no encontraba una parte del propio juego. Ahora la busca de otra forma y puede dejar de cerrarse ahí. Todavía no sabemos hasta dónde llega después. En prueba.
+pt	Fechava ao abrir porque o app não encontrava uma parte do próprio jogo. Agora ele a procura de outra forma e pode deixar de fechar ali. Ainda não sabemos até onde ele chega depois. Em teste.
+en	It closed on opening because the app did not find a part of the game itself. The app now looks for it in another way, and it may stop closing there. We do not know yet how far it gets after that. Being tested.
+source	s2 dm.h dm_sdk_module: nnSdk shipped as subsdk0; t_symbols on arm64 fails without it, synthetic modules only, not run with the game

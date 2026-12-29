@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Si la app no puede leer la carpeta donde un juego guarda la partida (sin acceso a archivos, o la tarjeta SD quitada), la copia automática ya no debería perderse en silencio: la app lo avisa una vez y la hace cuando puede leerla. En juegos de Switch 1 y Switch 2. En prueba.
+pt	Se o app não consegue ler a pasta em que um jogo salva (sem acesso a arquivos, ou com o cartão SD retirado), o backup automático não deve mais se perder em silêncio: o app avisa uma vez e faz a cópia quando conseguir ler. Em jogos de Switch 1 e Switch 2. Em teste.
+en	If the app cannot read the folder where a game keeps its save (no file access, or the SD card taken out), the automatic backup should no longer be lost in silence: the app says it once and makes the copy when it can read it. In Switch 1 and Switch 2 games. Being tested.
+source	AutoBackup.backup, SaveStore.unreachable (both launchers); not run on a phone

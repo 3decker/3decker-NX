@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	estabilidad
+status	en prueba
+tier	todas
+es	Cuando un truco cambia varias instrucciones seguidas del juego, la app las pone todas en el mismo instante, no solo una parte, sean las que sean. Si no caben en un instante o el juego está pasando por ellas, esperan juntas al siguiente. Los cambios que un truco hace en sitios separados pueden entrar uno tras otro. En prueba.
+pt	Quando um cheat muda várias instruções seguidas do jogo, o app coloca todas no mesmo instante, não só uma parte, sejam quantas forem. Se não couberem em um instante ou o jogo estiver passando por elas, esperam juntas pelo próximo. As mudanças que um cheat faz em lugares separados podem entrar uma depois da outra. Em teste.
+en	When a cheat changes several instructions in a row, the app puts them all in at the same moment, not only some of them, however many there are. If they do not fit in one moment, or the game is running through them, they wait together for the next one. Changes a cheat makes in separate places may go in one after another. Being tested.
+source	dm/peanuts/peanuts_cheats.inc (both engines): the queue holds every word, the 2,048 of one stop (PN_QMAX) and its 256 pages are cut between runs, a longer run has a stop of its own, a run with a page that cannot be written is not written at all; a refused mprotect is retried each pass; t_cheats on arm64 fails without it, synthetic code only, not run on a phone

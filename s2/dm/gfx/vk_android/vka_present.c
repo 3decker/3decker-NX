@@ -36,7 +36,7 @@
 #include <strings.h>
 #include <time.h>
 
-__attribute__((weak)) void dm_guest_frame_tick(void) {}
+__attribute__((weak)) void dm_guest_frame_tick(void) {}   // hle_nvn.c's present calls it; the host's is in hle_os.c
 int nvn_game_fps(void);   // hle_nvn.c: the game's own frame rate (60, 30 on present interval 2, or the host's cap)
 
 // ---------- The window ----------
@@ -193,8 +193,8 @@ static VkFormat raw_unorm_twin(VkFormat f) {
 // window texture's format when the image's list has it; DM_VK_PRESENT_OWNFMT=0 (live) keeps the image's format (A/B). Present thread only
 static VkFormat g_pfmt;
 int vka_swap_rb(void) {
-    const char *e = getenv("DM_VK_SWAP_RB");
-    if (e && *e) return atoi(e);
+    const char *e = VKA_ENV_STR("DM_VK_SWAP_RB");
+    if (e) return atoi(e);
 #if defined(DM_GAME_SWAP_RB)
     return DM_GAME_SWAP_RB;
 #else
@@ -912,7 +912,7 @@ static VkFormat present_fmt(const pq_item *it, const vka_img *im) {
 // The picture's rectangle for a crop of cw x ch: on the window as the user sees it (ww x wh; fit keeps the shape, DM_VK_STRETCH fills, DM_VK_PICTURE_SIZE, the
 // picture's place, DM_VK_PICTURE_ASPECT), and from there into the swapchain's buffer when it is device-scaled (picture_buf). Present thread
 static void picture_win(int ww, int wh, int cw, int ch, int fr[4]) {
-    int fw = cw; { const char *pa = getenv("DM_VK_PICTURE_ASPECT"); int aw = 0, ah = 0; if (pa && sscanf(pa, "%d:%d", &aw, &ah) == 2 && aw > 0 && ah > 0) fw = (int)((long)ch * aw / ah); }
+    int fw = cw; { const char *pa = VKA_ENV_STR("DM_VK_PICTURE_ASPECT"); int aw = 0, ah = 0; if (pa && sscanf(pa, "%d:%d", &aw, &ah) == 2 && aw > 0 && ah > 0) fw = (int)((long)ch * aw / ah); }
     vka_fit_rect(ww, wh, fw, ch, stretch_wanted(), picture_size(), g_place_x, g_place_y, fr);
 }
 static void picture_buf(int ew, int eh, int cw, int ch, int fr[4]) {   // within 2 pixels of the crop's size it is the crop's size (a copy, no scaling)
@@ -1270,8 +1270,9 @@ static void *present_main(void *arg) {
         it.hold = ng ? hold : game_period;
         int shown = present_one(&it, 0);
         vka_tex_drop(it.window);   // each submitted reader now holds its own reference through its fence
+        // The game's present already counted this frame (hle_nvn.c dump_frame, the `[nvn] frame` count): a second dm_guest_frame_tick here ran the DM_KEYS / DM_REC
+        // frame count and the DM_DETCLOCK clock at twice that count
         if (shown) {
-            dm_guest_frame_tick();
             int fps = nvn_game_fps();
             audio_sync_frame(fps);
         }

@@ -21,6 +21,7 @@
 // factor, so the order the update checks (Dist_LowTree above Dist_LowTreeShootLeaf) holds. The LOD ranges (Range_LowTree01 / 12) and the turf parameters stay the game's.
 #include "hle.h"
 #include "dm.h"
+#include "../live_env.h"
 #include <stdatomic.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -35,7 +36,7 @@ static _Atomic unsigned g_logged;                             // fields logged a
 static _Atomic int g_logged_pct;
 
 static int foliage_pct(void) {
-    const char *e = getenv("DM_OOT_FOLIAGE_DISTANCE");
+    char b[32]; const char *e = dm_live_env("DM_OOT_FOLIAGE_DISTANCE", b, sizeof b);   // live: the launcher's slider
     if (!e || !*e) return 100;
     char *end;
     long v = strtol(e, &end, 10);

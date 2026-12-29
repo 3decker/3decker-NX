@@ -133,9 +133,10 @@ typedef struct { int rate, ch; void *state; } opus_game_dec;
 static opus_game_api g_opus_game;
 static void opus_find_game(void) {
     enum { STB_GLOBAL = 1, STT_FUNC = 2, STV_PROTECTED = 3, SHN_LORESERVE = 0xff00 };
+    const module_t *sdk = dm_sdk_module();
     for (int i = 0; i < g_nmod; i++) {
         module_t *m = &g_mod[i];
-        if (m->nro || !m->loaded || !strcmp(m->name, "sdk")) continue;
+        if (m->nro || !m->loaded || m == sdk) continue;
         // Usually one hash lookup rules out this module. A name hit alone can be a data or private symbol.
         if (!module_sym(m, "opus_decoder_get_size")) continue;
         opus_game_api api = {0};

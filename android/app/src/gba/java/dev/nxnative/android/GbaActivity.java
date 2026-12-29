@@ -85,6 +85,7 @@ public final class GbaActivity extends ComponentActivity {
     @Override protected void onCreate(Bundle saved) {
         dev.peanuts.ui.Themes.apply(this);   // ThemeStart runs in the app's own process only: without the theme's colours the sheets' tabs and sliders are magenta
         super.onCreate(saved);
+        RetroScreen.turn(this);
         Intent in = getIntent();
         if (saved != null) wantBios = saved.getString(WANT_BIOS);
         path = in.getStringExtra("path");
@@ -922,6 +923,7 @@ public final class GbaActivity extends ComponentActivity {
 
     @Override public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
+        RetroScreen.turn(this);   // a fold: the other screen may want the other answer
         if (view == null) return;
         RetroPads.apply(this, padKey(), left, right);
         view.post(this::place);   // the view has its new size by then (a layout that does not change it says nothing)

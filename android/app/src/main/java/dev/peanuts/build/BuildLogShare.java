@@ -113,7 +113,7 @@ public final class BuildLogShare {
         m.name = name != null && !name.isEmpty() ? name : nameOf(jobs, log, t);
         if (!m.anything) return m;
         File out = new File(outDir, BuildLogBundle.zipName(t, now));
-        try (BuildLogBundle.Zip z = new BuildLogBundle.Zip(out)) {
+        try (BuildLogBundle.Zip z = new BuildLogBundle.Zip(out, folders(c))) {
             z.file("build/" + older.getName(), older);
             z.file("build/" + log.getName(), log);
             for (BuildLogBundle.Job j : jobs) {
@@ -127,7 +127,7 @@ public final class BuildLogShare {
                 File[] logs = j.logs().listFiles((d, n) -> n.endsWith(".log"));
                 if (logs != null) {
                     Arrays.sort(logs, Comparator.comparingLong(File::lastModified).reversed());   // the newest step first: when the bundle is full, the oldest steps are left out
-                    for (File f : logs) z.file(p + "logs/" + f.getName(), f);
+                    for (int i = 0; i < logs.length; i++) z.file(p + "logs/" + BuildLogBundle.stepName(logs[i].getName(), i + 1), logs[i]);
                 }
             }
             String lc = logcat();
@@ -146,6 +146,16 @@ public final class BuildLogShare {
         }
         android.util.Log.i(TAG, "build log of " + t + ": " + m.zip + " (" + m.files + " files, " + m.bytes + " bytes)");
         return m;
+    }
+
+    /** The player's own folders (games, builds), for the cleaning of a log: their names may have spaces */
+    public static String[] folders(Context c) {
+        Set<String> l = new LinkedHashSet<>();
+        try {
+            l.addAll(dev.peanuts.PeanutsPrefs.gameDirs(c));
+            l.addAll(dev.peanuts.PeanutsPrefs.buildDirs(c));
+        } catch (RuntimeException e) { /* none set, or not readable now */ }
+        return l.toArray(new String[0]);
     }
 
     /** The work folders to look in, and in where a line for each kind of place (the summary says where it looked) */
@@ -276,7 +286,7 @@ public final class BuildLogShare {
         BuildLogBundle.Text s = new BuildLogBundle.Text();
         s.line("3decker-NX build log of " + name + " (" + t + ")");
         s.kv("made", BuildLogBundle.time(now));
-        s.line("Attach this .zip to the issue as it is. It holds logs and this summary only: no keys, game files, saves or packs.");
+        s.line("It holds logs and this summary only: no keys, game files, saves or packs. Paths, file names, names of players and addresses were removed; look through it before posting it in public.");
         String logText = BuildLog.tail(log, 256 << 10);
         for (BuildLogBundle.Job j : jobs) {   // the first failed job's error first: its id, step and technical line, before the app and the phone
             String json = BuildLogBundle.head(j.file, 1 << 20);

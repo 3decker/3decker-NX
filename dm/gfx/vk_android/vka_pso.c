@@ -650,6 +650,7 @@ static int pstate_fill(pstate *P, vka_shader *const sh[VKA_NSTAGE], const vka_la
         if (!mesh || (base[i] != VK_DYNAMIC_STATE_PRIMITIVE_TOPOLOGY && base[i] != VK_DYNAMIC_STATE_PRIMITIVE_RESTART_ENABLE)) P->dyn[nd++] = base[i];
     if (!k->vin_static && !mesh) P->dyn[nd++] = VK_DYNAMIC_STATE_VERTEX_INPUT_EXT;
     if (V.fb_loop) P->dyn[nd++] = VK_DYNAMIC_STATE_ATTACHMENT_FEEDBACK_LOOP_ENABLE_EXT;   // PEANUTS: set at each draw (vka_draw.c: a draw sampling its own attachment)
+    if (V.coarse) P->dyn[nd++] = VK_DYNAMIC_STATE_FRAGMENT_SHADING_RATE_KHR;   // DM_VK_COARSE (vka_draw.c)
     P->dy = (VkPipelineDynamicStateCreateInfo){VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO, .dynamicStateCount = nd, .pDynamicStates = P->dyn};
     for (int i = 0; i < k->ncolor; i++) P->cf[i] = (VkFormat)k->cfmt[i];
     P->ri = (VkPipelineRenderingCreateInfo){VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO, .colorAttachmentCount = k->ncolor, .pColorAttachmentFormats = P->cf,
@@ -700,6 +701,7 @@ static uint64_t px_hash(const pstate *P, vka_shader *const sh[VKA_NSTAGE]) {
     uint32_t s[4] = {(uint32_t)P->ms.rasterizationSamples, (uint32_t)P->ri.depthAttachmentFormat, (uint32_t)P->ri.stencilAttachmentFormat, P->mesh ? 0u : (uint32_t)P->ia.topology};
     h = vkpx_hash(h, s, sizeof s); h = vkpx_hash(h, P->cf, P->ri.colorAttachmentCount * sizeof *P->cf);
     h = vkpx_hash(h, P->cb, P->bs.attachmentCount * sizeof *P->cb);
+    if (V.coarse) h = vkpx_hash(h, &V.coarse, sizeof V.coarse);   // (a crash with the shading rate on leaves nothing out once it is off)
     return h ? h : 1;
 }
 // 3DECKER-NX begin: the compute shaders this driver crashed on in earlier runs (vka_cscrash.h). DM_VK_CS_CRASH_SKIP=0 (restart; default 1) reads and writes nothing
@@ -989,7 +991,8 @@ static int dyn_part(VkDynamicState d) {
 }
 static void dyn_of(const pstate *P, int part, VkDynamicState *out, VkPipelineDynamicStateCreateInfo *dy) {
     uint32_t n = 0;
-    for (uint32_t i = 0; i < P->dy.dynamicStateCount; i++) { int d = dyn_part(P->dyn[i]); if (d == part || (part == L_PREFS && (d == L_PRE || d == L_FS))) out[n++] = P->dyn[i]; }
+    for (uint32_t i = 0; i < P->dy.dynamicStateCount; i++) { int d = dyn_part(P->dyn[i]); if (d == part || (part == L_PREFS && (d == L_PRE || d == L_FS))
+        || (part == L_PRE && P->dyn[i] == VK_DYNAMIC_STATE_FRAGMENT_SHADING_RATE_KHR)) out[n++] = P->dyn[i]; }   // (the shading rate is state of both the pre-rasterization and the fragment shader library)
     *dy = (VkPipelineDynamicStateCreateInfo){VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO, .dynamicStateCount = n, .pDynamicStates = out};
 }
 // One try of the probe: the library made (and destroyed), its result

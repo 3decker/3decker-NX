@@ -48,7 +48,7 @@ static treg_ent *g_treg; static int g_ntreg = N; static int g_slots_incomplete;
 static uint64_t vka_n_ahead, g_ahead_b, g_atlas_lim; static int vktl_atlas_room(uint64_t a, uint64_t b) { (void)a; (void)b; return 0; }
 static int tex_ahead(int id, const treg_ent *e) { (void)id; (void)e; return 0; } static void tex_ahead_begin(void) {}
 typedef struct { int kind, view; } vka_fmt; static int vka_fmt_of(int f, vka_fmt *o) { (void)f; o->kind = 0; return 1; }
-static VkImageView vka_placeholder_made(uint8_t dim) { (void)dim; return ZERO; }   // the 1x1 zero image
+static int no_ph; static VkImageView vka_placeholder_made(uint8_t dim) { (void)dim; return no_ph ? 0 : ZERO; }   // the 1x1 zero image; no_ph: it could not be made
 static _Thread_local int g_first_sampled;
 // The GPU: fences reserved and done; what waits for a fence (vka_after); the slots of the pool set; the views destroyed
 static uint64_t g_last, g_done; static struct { uint64_t f; vka_img *im; } A[8192]; static int nA;
@@ -143,10 +143,11 @@ static void finalize(int id) { vka_img *im = T[id].serial ? image(&T[id]) : NULL
 static int fresh[12], nfresh;   // the textures registered since the last submission: their slots are the ones being written
 static void game(void) { if (rand() % 6 == 0 && nfresh) finalize(fresh[rand() % nfresh]); }
 int main(int argc, char **argv) {
-    int mode = argc > 1 ? atoi(argv[1]) : 0, lag = argc > 2 ? atoi(argv[2]) : 3; V.driver_id = 1; static pool_t P[8]; uint64_t serial = 0, gen = 0; srand(7); KIDS = mode == 4;
+    int mode = argc > 1 ? atoi(argv[1]) : 0, lag = argc > 2 ? atoi(argv[2]) : 3, ph_at = argc > 3 ? atoi(argv[3]) : 0; V.driver_id = 1; static pool_t P[8]; uint64_t serial = 0, gen = 0; srand(7); KIDS = mode == 4;
     g_treg = calloc(N, sizeof *g_treg); g_pfb_st = calloc(MAXID, 1);
     for (int i = 0; i < 8; i++) P[i].gen = ++gen;
     for (int step = 0; step < 3000; step++) {
+        no_ph = step < ph_at;
         nfresh = 0; for (int k = 0; k < 12; k++) {   // the game registers textures and draws with some of them
             int id = 1 + rand() % (N - 1); if (T[id].serial) { if (rand() % 2) { vka_tex_get(&T[id], 0); dirty(&g_tdirty, &g_ntd, &g_tdcap, &g_tdflag, MAXID, id); } continue; }
             T[id] = (tex_t){.serial = ++serial, .mem = &T[id], .pool = &P[rand() % 8]}; fresh[nfresh++] = id; reg(id, &T[id], mode == 3 || (mode > 3 && rand() % 4 == 0)); vka_tex_get(&T[id], 0);
@@ -177,6 +178,10 @@ int main(int argc, char **argv) {
     for (int id = 1; id < N; id++) if (T[id].serial) { vka_tex_get(&T[id], 0); dirty(&g_tdirty, &g_ntd, &g_tdcap, &g_tdflag, MAXID, id); }
     for (int k = 0; k < 8; k++) { prepare(0); complete(g_last - 1); }
     for (int id = 1; id < N; id++) if (T[id].serial && T[id].pool->gen == g_treg[id].pgen && GPU[g_treg[id].img ? 2 : 0][id] != vw(image(&T[id]))) { printf("ID %d does not read its texture\n", id); return 3; }
+    // No placeholder yet, or never: one image a binding stands in for it, and their parents; every other one that waited went. Once there is one, none of them stays
+    int late = 0; for (vka_img *h = g_held; h; h = h->hnext) late += h->hfence + 64 < g_done;
+    if (RETIRE && late > (ph_at >= 3000 ? 4 : 0)) { printf("%d images are kept for good\n", late); return 4; }
+    if (ph_at >= 3000 && !late) { printf("nothing stands in for the placeholder: the case was not met\n"); return 5; }
     printf("%ld %ld\n", bad, early); return 0;
 }
 '''
@@ -226,7 +231,7 @@ class PoolSlotRetire(unittest.TestCase):
             raise unittest.SkipTest('needs a C compiler')
 
     # per mode: slots read through a view that is destroyed, and slots written with zeros while a submission that uses their texture is not done
-    def stale(self, retire, lag=3, null=0):   # null: the driver takes null descriptors (slots_clear_locked then clears the slots of images that went)
+    def stale(self, retire, lag=3, null=0, ph=0):   # null: the driver takes null descriptors (slots_clear_locked then clears the slots of images that went)
         with tempfile.TemporaryDirectory() as tmp:
             c, x = Path(tmp) / 't.c', Path(tmp) / 't'
             c.write_text(program(), encoding='utf-8', newline='')
@@ -237,7 +242,7 @@ class PoolSlotRetire(unittest.TestCase):
             # an image swapped once its texture went; finalized by another thread while the slots are being written (with the switch off that frees an image under the writer: not run)
             # 8: a streamed texture's levels change
             for mode in ('012345678' if retire else '012345'):
-                r = subprocess.run([str(x), mode, str(lag)], capture_output=True, text=True, env={**os.environ, 'ASAN_OPTIONS': 'detect_leaks=0'})
+                r = subprocess.run([str(x), mode, str(lag), str(ph)], capture_output=True, text=True, env={**os.environ, 'ASAN_OPTIONS': 'detect_leaks=0'})
                 self.assertEqual(r.returncode, 0, f'mode {mode}: ' + r.stdout + r.stderr[:4000])
                 out.append(tuple(int(v) for v in r.stdout.split()))
             return out
@@ -247,6 +252,11 @@ class PoolSlotRetire(unittest.TestCase):
             for null in (0, 1):
                 with self.subTest(lag=lag, null=null):
                     self.assertEqual(self.stale(1, lag, null), [(0, 0)] * 9)
+
+    def test_a_placeholder_that_cannot_be_made(self):
+        # not for the first 1500 submissions, and never: one image let go stands in for it, a binding, and the others go
+        for ph in (1500, 3000):
+            with self.subTest(ph=ph): self.assertEqual(self.stale(1, 3, ph=ph), [(0, 0)] * 9)
 
     def test_the_fault_shows_with_the_switch_off(self):
         n = self.stale(0)

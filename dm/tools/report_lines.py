@@ -51,7 +51,10 @@ SAME = {
     'game asks to show an error: game version mismatch',
     'game asks to show an error: add-on content version mismatch',
 }
-SAME_HEADS = ('GPU hang: gate %llu (submission %llu) pending: ',)
+SAME_HEADS = ('GPU hang: gate %llu (submission %llu) pending: ', 'sf: the game connects to service hid itself, ')
+# 2.0.6's lines, which both engines write: Feedback has a kind of their own for each (passes, dispatches, shaders, waits, hid), so its word alone says whether they go
+OWN_KINDS = ('a pass reopened on the same targets ', 'dispatches not run up to frame ', '; draws left out by a render condition ', '%s a shader with no key from ', 'missing shader ',
+             '%#llx (in no module)', 'write that never ended: ', 'hid service: ', 'sf: hid ')
 
 
 def call_texts(t):
@@ -119,9 +122,9 @@ def told(fmt): return max((len(s.strip()) for s in pieces(fmt)), default=0)
 
 
 def new_texts():
-    """[(format, where, how)] of the engine's lines that the base has not, without SAME"""
+    """[(format, where, how)] of the engine's lines that the base has not, without SAME and OWN_KINDS"""
     old = base()
-    return [(f, *w) for f, w in sorted(texts(tree_files()).items()) if digest(f) not in old and f not in SAME and not f.startswith(SAME_HEADS)
+    return [(f, *w) for f, w in sorted(texts(tree_files()).items()) if digest(f) not in old and f not in SAME and not f.startswith(SAME_HEADS + OWN_KINDS)
             and told(f) >= (12 if w[1] == 'piece' else 4)]
 
 

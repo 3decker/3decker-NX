@@ -1457,13 +1457,11 @@ HLE_FORCE("_ZN2nn3hid13FinalizeMouseERKNS0_11MouseHandleE", "mouse by handle: no
 HLE_FORCE("_ZN2nn3hid15InitializeMouseERKNS0_11MouseHandleE", "mouse by handle (SDK 20); not provided by the host", void, h_hid_InitMouseBy, const void *handle) { (void)handle; }
 HLE_FORCE("_ZN2nn3hid14GetMouseStatesEPNS0_10MouseStateEiRKNS0_11MouseHandleE", "mouse states by handle (SDK 20): a mouse on the host, else 0 entries", int, h_hid_MouseStatesBy, void *out, int n, const void *handle) { (void)handle; return usb_states(out, n); }
 // The console's own motion sensor (SDK 4), apart from the controllers': a handle to start and stop, no samples
-#define CONSOLE_SIX_AXIS_HANDLE 0x13u
-HLE_FORCE("_ZN2nn3hid30InitializeConsoleSixAxisSensorEv", "the console's motion sensor; not provided by the host", void, h_hid_ConsoleSixInit, void) {}
-HLE_FORCE("_ZN2nn3hid22GetSixAxisSensorHandleEPNS0_26ConsoleSixAxisSensorHandleE", "the console's motion sensor handle", void, h_hid_ConsoleSixHandle, uint32_t *out) { *out = CONSOLE_SIX_AXIS_HANDLE; }
-HLE_FORCE("_ZN2nn3hid18StartSixAxisSensorERKNS0_26ConsoleSixAxisSensorHandleE", "start the console's motion sensor; not provided by the host", void, h_hid_ConsoleSixStart, const uint32_t *handle) { (void)handle; }
-HLE_FORCE("_ZN2nn3hid17StopSixAxisSensorERKNS0_26ConsoleSixAxisSensorHandleE", "stop the console's motion sensor; not provided by the host", void, h_hid_ConsoleSixStop, const uint32_t *handle) { (void)handle; }
-// Accessories on the Joy-Con rail (Ring-Con): none; the output stays untouched
-HLE_FORCE("_ZN2nn6hidbus12GetBusHandleEPNS0_9BusHandleERKjNS0_7BusTypeE", "a controller's accessory bus: none", bool, h_hidbus_Handle, void *out, const uint32_t *npad, uint32_t type) { (void)out; (void)npad; (void)type; return false; }
+HLE_FORCE("_ZN2nn3hid30InitializeConsoleSixAxisSensorEv", "the console's motion sensor; not provided by the host", Result, h_hid_ConsoleSixInit, void) { return RES_OK; }
+HLE_FORCE("_ZN2nn3hid22GetSixAxisSensorHandleEPNS0_26ConsoleSixAxisSensorHandleE", "the console's motion sensor handle: the SDK's own", void, h_hid_ConsoleSixHandle, uint32_t *out) { if (out) *out = 0x13; }
+HLE_FORCE("_ZN2nn3hid18StartSixAxisSensorERKNS0_26ConsoleSixAxisSensorHandleE", "start the console's motion sensor; not provided by the host", Result, h_hid_ConsoleSixStart, const uint32_t *handle) { (void)handle; return RES_OK; }
+HLE_FORCE("_ZN2nn3hid17StopSixAxisSensorERKNS0_26ConsoleSixAxisSensorHandleE", "stop the console's motion sensor; not provided by the host", Result, h_hid_ConsoleSixStop, const uint32_t *handle) { (void)handle; return RES_OK; }
+HLE_FORCE("_ZN2nn3hid35SetSevenSixAxisSensorFusionStrengthEf", "console six-axis sensor fusion; not provided by the host", Result, h_hid_SevenStrength, float s) { (void)s; return RES_OK; }
 // Single state (13 Sentinels calls it every frame; without the hook the sdk aborts on its uninitialized mouse resource): MouseState is 0x28 bytes {sampling number i64, x, y, dx, dy, wheel dx, dy, buttons, attributes}; attributes 0 = not connected
 HLE_FORCE("_ZN2nn3hid13GetMouseStateEPNS0_10MouseStateE", "mouse state: a mouse on the host, else not connected (MouseState 0x28 bytes zeroed)", void, h_hid_MouseState, void *s) {
     if (usb_states(s, 1)) return;
@@ -1748,17 +1746,21 @@ PALMA_FAIL("_ZN2nn3hid19SuspendPalmaFeatureERKNS0_21PalmaConnectionHandleERKNS_4
 PALMA_FAIL("_ZN2nn3hid16ReadPalmaPlayLogERKNS0_21PalmaConnectionHandleERKt", "play log read", h_hid_PalmaLogRead, const void *h, const uint16_t *i)
 PALMA_FAIL("_ZN2nn3hid17ResetPalmaPlayLogERKNS0_21PalmaConnectionHandleERKt", "play log reset", h_hid_PalmaLogReset, const void *h, const uint16_t *i)
 
+HLE_FORCE("_ZN2nn3hid13GetMouseStateEPNS0_10MouseStateERKNS0_11MouseHandleE", "state of one mouse: as the only one", void, h_hid_MouseStateOf, void *s, const uint32_t *h) { (void)h; h_hid_MouseState(s); }
+
+// Accessories on the Joy-Con rail (Ring-Con): none; the output stays untouched
+HLE_FORCE("_ZN2nn6hidbus12GetBusHandleEPNS0_9BusHandleERKjNS0_7BusTypeE", "a controller's accessory bus: none", unsigned, h_hidbus_Handle, void *out, const uint32_t *npad, uint32_t type) { (void)out; (void)npad; (void)type; return 0; }
+
 // Controllers the host never presents (GameCube, Poké Ball Plus, the retro ones): a game that polls every style reads "not connected". The states with more after the common part are 0x30 bytes
 #define PAD_ABSENT(len, name, bit, more) \
     HLE_FORCE("_ZN2nn3hid12GetNpadStateEPNS0_" #len "Npad" #name "StateERKj", "controller of a kind the host does not present: not connected", void, h_hid_State##name, NpadState *s, const uint32_t *id) { fill(s, *id, 1u << (bit)); if (more) memset(s + 1, 0, 8); } \
     HLE_FORCE("_ZN2nn3hid13GetNpadStatesEPNS0_" #len "Npad" #name "StateEiRKj", "controller of a kind the host does not present: one state, not connected", int, h_hid_States##name, NpadState *s, int n, const uint32_t *id) { if (n <= 0) return 0; h_hid_State##name(s, id); return 1; }
 PAD_ABSENT(11, Gc, 5, 1)
 PAD_ABSENT(14, Palma, 6, 0)
-PAD_ABSENT(13, Lark, 7, 1)
+PAD_ABSENT(13, Lark, 7, 0)
 PAD_ABSENT(21, HandheldLark, 8, 1)
-PAD_ABSENT(14, Lucia, 9, 1)
-PAD_ABSENT(14, Lager, 10, 0)
-HLE_FORCE("_ZN2nn3hid13GetMouseStateEPNS0_10MouseStateERKNS0_11MouseHandleE", "state of one mouse: as the only one", void, h_hid_MouseStateOf, void *s, const uint32_t *h) { (void)h; h_hid_MouseState(s); }
+PAD_ABSENT(14, Lucia, 9, 0)
+PAD_ABSENT(14, Lager, 11, 0)   // (layouts and style bits: libnx hid.h)
 
 // Settings the SDK hands to the hid service, which the host does not open: nothing here changes with them. The answers are a console's without the device in question
 #define HID_IGNORED(mangled, cname) HLE_FORCE(mangled, "hid service setting without an effect on the host's input", Result, cname, void) { return RES_OK; }
@@ -1777,6 +1779,5 @@ HID_IGNORED("_ZN2nn3hid26EnableUsbFullKeyControllerEb", h_hid_UsbPadOn)
 HID_IGNORED("_ZN2nn3hid19EnableShowingCursorEb", h_hid_CursorOn)
 HID_IGNORED("_ZN2nn3hid24SendKeyboardLockKeyEventENS_4util10BitFlagSetILi32ENS0_20KeyboardLockKeyEventEEE", h_hid_LockKeys)
 HID_IGNORED("_ZN2nn3hid25SendVibrationGcErmCommandERKNS0_21VibrationDeviceHandleERKNS0_21VibrationGcErmCommandE", h_hid_GcErm)
-HID_IGNORED("_ZN2nn3hid35SetSevenSixAxisSensorFusionStrengthEf", h_hid_SevenStrength)
 HLE_FORCE("_ZN2nn3hid29IsUsbFullKeyControllerEnabledEv", "Pro Controller by cable: off", unsigned, h_hid_UsbPadQ, void) { return 0; }
 HLE_FORCE("_ZN2nn3hid31IsUsbFullKeyControllerConnectedERKj", "Pro Controller by cable: not by cable", unsigned, h_hid_UsbPadConn, const uint32_t *id) { (void)id; return 0; }

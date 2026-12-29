@@ -322,9 +322,11 @@ static vksm g_nomem;          // their serials (a set, as g_cpuw)
 static uint64_t g_nomem_at;   // now_ns() from which the next may be tried
 static int g_img_nomem;       // memory is why img_create_ made no image (vka_tex_get clears it first)
 // img_create_ made no image, Vulkan's answer was r. 1: log it (a refusal always; for want of memory, which is tried again, the first 64 and then ever fewer)
+_Thread_local int vka_img_quiet, vka_img_err;   // 3DECKER-NX: this thread makes a placeholder: why it failed goes to vka_draw.c placeholder, which says it once
 static int img_failed(VkResult r) {
     static uint64_t n;
     g_img_nomem = r == VK_ERROR_OUT_OF_HOST_MEMORY || r == VK_ERROR_OUT_OF_DEVICE_MEMORY || r == VK_ERROR_TOO_MANY_OBJECTS;
+    if (vka_img_quiet) { vka_img_err = r; return 0; }
     return !g_img_nomem || ++n <= 64 || !(n & (n - 1));
 }
 static void nomem_add(uint64_t s) { vksm_put(&g_nomem, s, NULL); g_nomem_at = now_ns() + 1000000000ull; }
@@ -3278,7 +3280,7 @@ static void upload_(vka_img *im, const tex_t *t, VkCommandBuffer cb, uint64_t *n
             else if (nvn_deswizzle(d, lv + im->base, ly, src, s.ptr, pitch)) { VRED_ONCE("texture serial %llu format %#x target %d: no CPU deswizzle", (unsigned long long)t->serial, d->format, d->target); free(part); return; }   // (image level lv is texture level lv + base: a soft texture's; a sparse pool's go above)
             if (d->format >= 0x79 && d->format <= 0x94 && vka_nan_on()) {   // DM_VK_NANSCAN: all-zero blocks of ASTC textures (an all-zero ASTC block is an error block)
                 uint64_t zb = 0, nb = piece / 16; for (uint64_t k = 0; k < nb; k++) if (!mem_any(s.ptr + 16 * k, 16)) zb++;
-                const char *dm = getenv("DM_VK_NANSCAN_DUMP"); static _Atomic int nd;   // <format>x<w>: level 0 of such textures written to DM_TEMP (diagnostic, at most 64)
+                const char *dm = VKA_ENV_STR("DM_VK_NANSCAN_DUMP"); static _Atomic int nd;   // <format>x<w>: level 0 of such textures written to DM_TEMP (diagnostic, at most 64)
                 if (dm && lv == 0 && ly == 0 && (int)strtol(dm, NULL, 16) == d->format && (uint32_t)atoi(strchr(dm, 'x') ? strchr(dm, 'x') + 1 : "0") == im->w && atomic_fetch_add(&nd, 1) < 64) {
                     char fn[512]; snprintf(fn, sizeof fn, "%s/nan-%llu-%#x-%ux%u.blk", getenv("DM_TEMP") ? getenv("DM_TEMP") : "/data/local/tmp", (unsigned long long)t->serial, d->format, w, h);
                     FILE *fo = fopen(fn, "wb"); if (fo) { fwrite(s.ptr, 1, piece, fo); fclose(fo); VLOG("NaN scan: level 0 of serial %llu written to %s", (unsigned long long)t->serial, fn); }
@@ -4932,17 +4934,22 @@ static uint8_t slot_dim(const treg_ent *e) {   // the shape a slot's texture is 
 }
 // After the slots of the IDs to write again (vka_tex_prepare): one let go that got no view there (its ID has no image now, or is registered for the other table) gets the
 // 1x1 zero image of its shape. Not a null descriptor: Qualcomm's driver takes none in vkUpdateDescriptorSets (vka_draw.c set_no_nulls)
+// While no placeholder can be made (a driver without memory for it, or one that never makes it), an image let go stands in for them: g_stand, one a binding at most (a view a
+// storage slot takes is a storage slot's), kept with its view, which every other slot let go is written with, so the other images go. It is read as old pixels where zeros
+// belong. Its slots are its chain's: once a placeholder is there it goes as any other image does, its slots written with zeros first
+static struct { vka_img *im; VkImageView v; } g_stand[3];
 static void slots_null_locked(void) {
     VkImageView vka_placeholder_made(uint8_t dim); int left = 0;
     for (int k = 0; k < g_nsnull; k++) {
         uint32_t ref = g_snull[k], b = ref & 3; vkps_lnk *s = vkps_at(g_sv, ref);
         if (!s || g_sv[b].e[ref >> 2].v || !s->full) continue;   // (written since)
         VkDescriptorImageInfo ii = {VK_NULL_HANDLE, vka_placeholder_made(s->dim), VK_IMAGE_LAYOUT_GENERAL};
-        if (!ii.imageView) { g_snull[left++] = ref; continue; }   // (not made yet: at the next submission)
+        const int zero = ii.imageView != VK_NULL_HANDLE; if (!zero) ii.imageView = g_stand[b].v;
+        if (!ii.imageView) { g_snull[left++] = ref; continue; }   // (slots_ready saw one: not reached)
         VkWriteDescriptorSet w = {VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, .dstSet = g_set, .dstBinding = b, .dstArrayElement = ref >> 2, .descriptorCount = 1,
                                   .descriptorType = b == 2 ? VK_DESCRIPTOR_TYPE_STORAGE_IMAGE : VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, .pImageInfo = &ii};
         vk.vkUpdateDescriptorSets(V.dev, 1, &w, 0, NULL);
-        s->full = 0;
+        if (zero) s->full = 0; else vkps_link(g_sv, b, ref >> 2, &g_stand[b].im->slots);
     }
     g_nsnull = left;
 }
@@ -4970,10 +4977,27 @@ static void img_slots_to(vka_img *im, vka_img *n) {   // im's VkImage is swapped
     if (im->slots) vkps_give(g_sv, &im->slots, &n->slots);
     img_kids_to(im, n);
 }
+// Every slot that still names im can be written with something else now: its placeholder is made, or an image stands in for it (g_stand), and there is room for the notes. If
+// not, im is kept, and its slots go on naming a view that lives: they were let go all the same, and named a destroyed view for the rest of the run. The first image of a
+// binding with neither (the driver had no memory for the 1x1 image; vka_draw.c vka_draw_sub_begin asks again) becomes its stand-in, held by a kheld of its own
+static int slots_ready(vka_img *im) {
+    VkImageView vka_placeholder_made(uint8_t dim); int n = g_nsnull;
+    vkps_lnk *s;
+    for (uint32_t ref = im->slots; (s = vkps_at(g_sv, ref)); ref = s->next, n++) {
+        const uint32_t b = ref & 3;
+        if (vka_placeholder_made(s->dim) || g_stand[b].im) continue;
+        if ((g_stand[b].v = (VkImageView)g_sv[b].e[ref >> 2].v)) { g_stand[b].im = im; im->kheld++; }
+        return 0;
+    }
+    if (n > g_snullcap) { int cap = g_snullcap ? g_snullcap : 64; while (cap < n) cap *= 2; void *p = realloc(g_snull, (size_t)cap * sizeof *g_snull); if (!p) return 0; g_snull = p; g_snullcap = cap; }
+    return 1;
+}
 static void held_poll_locked(void) {   // at a submission's start, before its slots are written
+    VkImageView vka_placeholder_made(uint8_t dim);
+    for (int b = 0; b < 3; b++) if (g_stand[b].im && vka_placeholder_made(1)) { g_stand[b].im->kheld--; g_stand[b].im = NULL; g_stand[b].v = VK_NULL_HANDLE; }   // (one made stands for every shape)
     uint64_t done = vka_done();
     for (vka_img **pp = &g_held, *im; (im = *pp);) {
-        if (im->kheld || (im->slots && im->hfence > done)) { pp = &im->hnext; continue; }
+        if (im->kheld || (im->slots && (im->hfence > done || !slots_ready(im)))) { pp = &im->hnext; continue; }
         *pp = im->hnext; im->hnext = NULL;
         vkps_let(g_sv, &im->slots, slot_null_note);
         uint64_t f = vto_retire_fence(vka_fence_last(), g_recorded_fence); if (f < im->hfence) f = im->hfence;

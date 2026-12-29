@@ -534,6 +534,7 @@ int nvn_tex_mirror_t2t(const tex_t *s, unsigned sl, unsigned ss, const NVNcopyRe
 // a stage whose code area was not yet in any memory pool then is computed the first time it is asked for. Returns 0 = no such stage
 int prog_key(const prog_t *p, unsigned stage, uint8_t key[8]);
 int nvn_prog_key_ready(const prog_t *p, unsigned stage, uint8_t key[8]);   // the stage's key when nvnProgramSetShaders computed it; 0 = not yet (prog_key would compute it)
+unsigned nvn_prog_keys_ready(const prog_t *p, uint8_t key[6][8]);   // all of them at once: bit i set = stage i's key, as nvn_prog_key_ready gives it
 // Compact layout in the seven formerly zero bytes of cap_prog. No guest
 // address or shader data travels with it. A zero tag means no layout.
 typedef struct {
@@ -544,6 +545,8 @@ int nvn_prog_restore_keys(const prog_t *p, const uint8_t key[6][8], uint8_t ok, 
 enum { NVN2_CAPTURE_SIZE = 0xd8 };  // includes the stage and compute layout, past the 0x48-byte key prefix
 const uint8_t *nvn_prog_ctl(const prog_t *p, unsigned stage, uint32_t *size);   // owned until the next SetShaders or Finalize. NULL and size 0 for an uncaptured stage
 const uint8_t *nvn_prog_tf(const prog_t *p, unsigned stage, uint32_t *size);    // an NVN2 stage's transform feedback table, owned as nvn_prog_ctl's; NULL and size 0: it has none
+#include "nvn_keylook.h"
+int nvn_prog_key_look(const prog_t *p, unsigned stage, const uint8_t key[8], nvn_keylook *o);   // 3DECKER-NX: for the line of a shader the library lacks; 0: no such stage
 void nvn_ctl_lens(const void *control, uint32_t *nctl, uint32_t *ncode);   // a control section's bytes in the shader key and its code area's length (NVN or NVN2), hle_nvn.c
 void mtl_reg_samp(int id, const samp_par *p);
 #ifdef __ANDROID__

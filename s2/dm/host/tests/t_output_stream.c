@@ -31,7 +31,7 @@ int hle_signal_bound_system_event(void *g) { hle_signal_system_event(g); return 
 void hle_bind_system_event(void *g, int autoclear) { (void)g; (void)autoclear; }
 module_t *module_of(const void *p) { (void)p; return NULL; }
 int dm_guest_as_contains(uintptr_t a) { (void)a; return 0; }
-void dm_host_helper_qos(qos_class_t q) { (void)q; }
+void dm_host_helper_qos(plat_qos_t q) { (void)q; }
 
 static int signalled(int since) { for (int i = 0; i < 500 && atomic_load(&g_sig) == since; i++) usleep(1000); return atomic_load(&g_sig) != since; }   // the notify thread signals
 static uint64_t wall_ms(uint64_t since) { return (now_ns() - since) / 1000000; }

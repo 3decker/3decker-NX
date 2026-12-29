@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import zlib  # PEANUTS(upstream-candidate): compressed ARC fixture
 from pathlib import Path
 from unittest import mock
@@ -149,14 +150,14 @@ class Targeted(unittest.TestCase):
     def game_tsv(self, build):
         (self.prof / 'game.tsv').write_text(f'title_id\t{GAME}\nbuild\tv0\t1.0.0\tmain={build}\nshader_groups\t/Shader/=shader\nshader_note\tTest shaders\n', encoding='utf-8', newline='')
 
-    def split(self, name, targeted, resume=None, files=None):
+    def split(self, name, targeted, resume=None, files=None, addon=None, addons='0'):   # addon: an add-on's RomFS; addons: DM_SPLIT_ADDONS
         out = self.tmp / name
-        env = dict(os.environ, DM_GAME=GAME, DM_GAMES_DIR=str(self.tmp / 'profiles'), J='1', DM_SPLIT_SELECTED='0')
+        env = dict(os.environ, DM_GAME=GAME, DM_GAMES_DIR=str(self.tmp / 'profiles'), J='1', DM_SPLIT_SELECTED='0', DM_SPLIT_ADDONS=addons)
         for k in ('DM_SPLIT_RESUME', 'DM_SPLIT_TARGETED', 'DM_SPLIT_FILES'): env.pop(k, None)
         if files: env['DM_SPLIT_FILES'] = str(files)
         if targeted: env['DM_SPLIT_TARGETED'] = '1'
         if resume: env['DM_SPLIT_RESUME'] = str(resume)
-        r = subprocess.run([sys.executable, REPO / 'dm/gfx/tools/shader_split.py', self.rom, self.main, out / 'pkg', *[out / t for t in TABLES]],
+        r = subprocess.run([sys.executable, REPO / 'dm/gfx/tools/shader_split.py', self.rom, self.main, out / 'pkg', *[out / t for t in TABLES], *([f'1={addon}'] if addon else [])],
                            capture_output=True, text=True, env=env)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         return out, r.stdout
@@ -365,6 +366,64 @@ class Targeted(unittest.TestCase):
         t, said = self.split('targeted', True)
         self.assertIn('not taken, the profile has no shader_map.tsv', said)
         self.same(full, t)
+
+    # Add-ons a profile was made without (DM_SPLIT_ADDONS). Xenoblade Chronicles 3's profile names the game's own shader archive only, and the heroes, costumes and areas of
+    # its four add-ons did not draw: their 7,958 shaders were in no prepared library
+    def addon(self, **files):
+        for name, data in files.items():
+            p = self.tmp / 'dlc/romfs/Chr' / (name + '.bnsh'); p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(data)
+        return self.tmp / 'dlc/romfs'
+
+    def keys(self, out): return {ln.split('\t')[3] for ln in (out / 'shader_map.tsv').read_text(encoding='utf-8').splitlines() if '.bin\t' in ln}
+
+    def test_the_shaders_of_an_addon_the_profile_does_not_know(self):
+        own, _ = self.split('own', False); self.profile_from(own)
+        dlc = self.addon(hero=bnsh(vs(5), ps(5)), costume=bnsh(vs(1), ps(2)))   # shaders of its own, and two of the game's in a pair no file of the game has
+        full, _ = self.split('full', False, addon=dlc)
+        t, said = self.split('targeted', True, addon=dlc, addons='1')
+        self.assertIn('progress: 4/4', said)   # the game's two files that hold shaders and the add-on's two, not all 25
+        self.assertNotIn('every file is scanned', said)
+        self.assertEqual(self.keys(t) - self.keys(own), {self.key(vs(5)), self.key(ps(5))})
+        self.assertIn(f'{self.key(vs(1))}\t{self.key(ps(2))}\n', (t / 'shader_pairs.tsv').read_text(encoding='utf-8'))
+        self.same(full, t)
+        t, said = self.split('without', True, addon=dlc)   # the PC's pack_android.py, whose library is the profile's list
+        self.same(own, t)
+
+    def test_a_large_addon_file_of_no_known_kind_is_not_read(self):
+        """A phone has no memory for a video or an unknown archive read whole; the add-on's other files are still read"""
+        own, _ = self.split('own', False); self.profile_from(own)
+        dlc = self.addon(hero=bnsh(vs(5), ps(5)), movie=b'no shaders here' * 2000)
+        with mock.patch.dict(os.environ, DM_SPLIT_LARGE='20000'): t, said = self.split('targeted', True, addon=dlc, addons='1')
+        self.assertIn('1 add-on file(s) of 0 MB or more that no archive reader takes are not read', said)
+        self.assertIn('aoc/1/Chr/movie.bnsh', said)
+        self.assertIn('progress: 3/3', said)
+        self.assertEqual(self.keys(t) - self.keys(own), {self.key(vs(5)), self.key(ps(5))})
+
+    def test_with_an_addon_the_games_own_shaders_are_still_compared(self):
+        self.write('Zdup/cross.bnsh', bnsh(vs(1), ps(2)))   # a pair the targeted scan does not see
+        own, _ = self.split('own', False); self.profile_from(own)
+        dlc = self.addon(hero=bnsh(vs(5), ps(5)))
+        t, said = self.split('targeted', True, addon=dlc, addons='1')
+        self.assertIn("made a shader_pairs.tsv that differs from the profile's: every file is scanned", said)
+        self.assertEqual(self.keys(t) - self.keys(own), {self.key(vs(5)), self.key(ps(5))})
+
+    def test_a_profile_made_with_the_addon_reads_the_files_it_names(self):
+        dlc = self.addon(hero=bnsh(vs(5), ps(5)), other=b'no shaders here')
+        full, _ = self.split('full', False, addon=dlc); self.profile_from(full)
+        t, said = self.split('targeted', True, addon=dlc, addons='1')
+        self.assertIn('progress: 3/3', said)
+        self.same(full, t)
+
+    def test_an_addon_that_stops_the_split_leaves_the_games_own(self):
+        own, _ = self.split('own', False); self.profile_from(own)
+        ctl, code = vs(6)
+        broken = bytearray(bnsh(vs(5), (ctl, ss.CS_MAGIC + code[4:])))
+        struct.pack_into('<QQ', broken, 0x148 + 8 * 4, 0, 0x240)   # the pixel stage's record as the compute stage's: its thread group is 0, which ends a split
+        dlc = self.addon(broken=bytes(broken))
+        t, said = self.split('targeted', True, self.tmp / 'scan', addon=dlc, addons='1')
+        self.assertIn("[RED] the add-ons' shaders are left out: [RED] compute shader", said)
+        self.assertNotIn('every file is scanned', said)
+        self.same(own, t)
 
     @staticmethod
     def key(s): return ss.skey(*s)

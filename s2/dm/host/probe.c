@@ -1,6 +1,7 @@
 // Probes DM_PROBE: when the debugger needs a system authorization prompt on the Mac, use this to print registers and a backtrace at a guest address.
 #include "dm.h"
 #include "drs_steps.h"
+#include "live_env.h"
 #include <math.h>
 #include <signal.h>
 #include <dlfcn.h>
@@ -386,7 +387,7 @@ static void watch_install(void) {
     watch_start();
 }
 static void watch_start(void) {   // DM_PROBE_WATCH at start, or later through the live control (probe_live)
-    const char *e = getenv("DM_PROBE_WATCH"); if (!e) return;
+    char wb[512]; const char *e = dm_live_env("DM_PROBE_WATCH", wb, sizeof wb); if (!e) return;
     char *end; uint64_t want = strtoull(e, &end, 16);
     if (g_wat) {   // a new address through the live control: the old page writable again, the arming thread takes the new one
         if (want == g_wat) return;
@@ -555,7 +556,7 @@ static void probe_live(void) {
     teleport_live();
     pose_live();
     pose_get_live();
-    module_t *m = main_mod(); const char *e = getenv("DM_PROBE_LIVE"); if (!e || !m) return;
+    module_t *m = main_mod(); char lb[512]; const char *e = dm_live_env("DM_PROBE_LIVE", lb, sizeof lb); if (!e || !m) return;
     if (!g_probe_limit) g_probe_limit = 6;
     char spec[512]; strlcpy(spec, e, sizeof spec);
     for (char *t = strtok(spec, ","); t; t = strtok(NULL, ",")) {
@@ -686,7 +687,7 @@ static void drs_fit(uint64_t ctrl, uint32_t w) {
 }
 static void drs_clamp(ucontext_t *uc) {
     if (&vka_env_gen) { static uint32_t gen; uint32_t g = atomic_load_explicit(&vka_env_gen, memory_order_relaxed);
-        if (g != gen) { gen = g; const char *e = getenv("DM_DRS"); int a = 0, b = 0; if (e) sscanf(e, "%d,%d", &a, &b);
+        if (g != gen) { gen = g; char db[32]; const char *e = dm_live_env("DM_DRS", db, sizeof db); int a = 0, b = 0; if (e) sscanf(e, "%d,%d", &a, &b);
             if (a < 10 || b < a) a = b = 0; if (b > 100) b = 100; uint32_t w = a > 0 ? (uint32_t)a << 16 | (uint32_t)b : 0;
             if (e && w != atomic_load(&g_drs_want)) atomic_store(&g_drs_want, w); } }   // the range chosen, else the game's own (its picks went to rate 1.0 for 0.6 s every few seconds: full size the GPU could not hold)
     uint32_t w = atomic_load(&g_drs_want); float lo, hi;

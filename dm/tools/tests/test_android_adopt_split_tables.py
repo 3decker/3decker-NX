@@ -120,6 +120,32 @@ class Adopt(unittest.TestCase):
         self.assertTrue(java(own, 'dump') and python(), "its own dump's tables")
         self.assertTrue(java('dump:' + tid) and java('unknown'), 'nothing to compare with')
 
+    def test_the_shaders_of_addons_the_profile_does_not_know(self):
+        """Xenoblade Chronicles 3 with its four add-ons: the split holds the profile's shaders and more, all from the add-ons' files, and they join the library"""
+        game = 'name\tA game\nbuild\tv0\t1.0\tmain=aa\nshader_versions\tv0\n'
+        row = lambda key, source: f'ps_0.bin\t0\tps\t{key}\t{source}\n'   # noqa: E731
+        prof = self.folder('a1', game=game, shader_map=ROWS + row('00000000000000cc', '/y'))
+        own = {f.name: f.read_bytes() for f in prof.iterdir()}
+        hero = row('00000000000000aa', '/aoc/1/chr.ard#BNSH@0x0')
+        self.assertEqual(self.java('addons', prof), 'addons true')
+        for name, rows, why in (('b1', ROWS + row('00000000000000cc', '/y') + row('00000000000000dd', '/z') + hero, "a shader of the game's own files that the profile lacks"),
+                                ('b2', ROWS + hero, "a shader of the profile's is missing"),
+                                ('b3', ROWS, 'nothing more')):
+            self.assertEqual(self.java('adoptversion', prof, self.folder(name, shader_map=rows), 0), 'adopt false', why)
+            self.assertEqual({f.name: f.read_bytes() for f in prof.iterdir()}, own, why)
+        split = self.folder('b4', shader_map=ROWS + row('00000000000000cc', '/y') + hero + row('00000000000000ee', '/ue_shaders/aoc/2/S.ushaderbytecode#UE0'))
+        self.assertEqual(self.java('holds', prof, split), 'holds false')
+        self.assertEqual(self.java('adoptversion', prof, split, 0), 'adopt true')
+        self.assertEqual((prof / 'shader_map.tsv').read_bytes(), (split / 'shader_map.tsv').read_bytes())
+        self.assertEqual(self.java('holds', prof, split), 'holds true', 'the job goes on with them')
+        self.assertEqual(self.java('restore', prof), 'restore true')
+        self.assertEqual({f.name: f.read_bytes() for f in prof.iterdir()}, own, 'the next dump, without the add-ons')
+        (prof / 'shader_optional.tsv').write_text('00000000000000cc\tnot in every dump\n', encoding='utf-8')
+        self.assertEqual(self.java('adoptversion', prof, self.tmp / 'b2', 0), 'adopt true', 'the missing one is optional')
+        for name, files in (('c1', {'shader_map': ROWS + hero}), ('c2', {'shader_map': ROWS, 'shader_seen': 'key\tstage\n'}),
+                            ('c3', {'shader_map': ROWS + row('00000000000000cc', '/glslc_capture/1')})):
+            self.assertEqual(self.java('addons', self.folder(name, game=game, **files)), 'addons false', name)
+
 
 class Library(unittest.TestCase):
     def test_the_pack_step_takes_a_library_of_the_dumps_tables(self):

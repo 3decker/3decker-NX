@@ -11,7 +11,8 @@ import javarun  # UTF-8 javac/java and a timeout on every OS
 
 REPO = Path(__file__).resolve().parents[3]
 APP = REPO / 'android/app/src'
-SRC = [APP / 'main/java/dev/peanuts/build/BuildLog.java', APP / 'main/java/dev/peanuts/build/BuildLogBundle.java']
+SRC = [APP / 'main/java/dev/peanuts/build/BuildLog.java', APP / 'main/java/dev/peanuts/build/BuildLogBundle.java',
+       APP / 'main/java/dev/nxnative/android/CleanLog.java', APP / 'main/java/dev/nxnative/android/Feedback.java', APP / 'main/java/dev/nxnative/android/NewLines.java', APP / 'main/java/dev/nxnative/android/SendOnce.java']
 TEST = APP / 'jvmtest/java/dev/peanuts/build/BuildLogJvmTest.java'
 
 

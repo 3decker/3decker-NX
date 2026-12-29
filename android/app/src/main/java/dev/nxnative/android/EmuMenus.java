@@ -56,7 +56,7 @@ final class EmuMenus {
                 });
             }
             @Override public void onActivityPreCreated(Activity a, Bundle b) {
-                if (a.getClass().getName().equals(DOLPHIN)) GcPads.beforeGame(a);   // Dolphin reads its controllers as the game starts
+                if (a.getClass().getName().equals(DOLPHIN)) { GcPads.beforeGame(a); GcButtonPlaces.beforeGame(a); }   // Dolphin reads its controllers as the game starts, its touch buttons' places as the screen is made
                 if (b == null && a.getClass().getName().equals(AZAHAR_SETTINGS) && !azaharSettingsLoaded()) a.finish();   // nothing is saved over what could not be read
             }
             @Override public void onActivityCreated(Activity a, Bundle b) {}

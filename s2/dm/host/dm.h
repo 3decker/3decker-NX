@@ -162,6 +162,13 @@ int dm_stack_region_matches(uint64_t start, uint64_t end);   // hle_svc.c: [star
 uint64_t dm_stack_place(uint64_t size, uint64_t align, uint64_t align_offset, uint64_t guard);   // hle_svc.c: the first free place for a stack with its guards, 0 when none fits
 void *guest_module_sym(uintptr_t base, const char *name);   // loader.c: a definition in the loaded module at exactly this base (nn::ro::LookupModuleSymbol by base)
 void *loaded_sym(const char *name);   // guest_sym for a caller that holds the module lock or relocates at startup
+// Nintendo's SDK among the modules loaded at startup: the one named "sdk", else the first that defines nn::mem::StandardAllocator::Allocate. A game can ship nnSdk under a subsdk name and no "sdk"
+// at all (Hogwarts Legacy for the Switch 2: main + subsdk0, issues 4470 and 4456: looked up by the name alone, its allocator was "not found in the SDK" and the host stopped). NULL = none
+static inline module_t *dm_sdk_module(void) {
+    for (int i = 0; i < g_nmod; i++) if (!g_mod[i].nro && !strcmp(g_mod[i].name, "sdk")) return &g_mod[i];
+    for (int i = 0; i < g_nmod; i++) if (!g_mod[i].nro && g_mod[i].nsym && module_sym(&g_mod[i], "_ZN2nn3mem17StandardAllocator8AllocateEm")) return &g_mod[i];
+    return NULL;
+}
 int dm_sdk_major(void);   // SDK major version from the sdk module's version string (loader.c); 0 = unknown
 int dm_sdk_ounce(void);   // 1 when the sdk module was built for the Switch 2 (its spec string "spec: Ounce", loader.c)
 int dm_sdk_nvn2_item(unsigned item, int *out);   // a constant NVN2's own nvnDeviceGetInteger answers for item, read from the sdk module (loader.c); 0 when it has none
@@ -235,6 +242,7 @@ uint64_t crash_watch_progress_count(void);
 void crash_set_abort_note(void (*fn)(void)); // SIGABRT, once: in the signal handler, the aborting thread may hold the allocator's lock. No allocation, no lock, no stdio.
 void crash_set_gpu_dump(void (*fn)(void));   // fatal signals and watchdogs. Only lock-free state and signal-safe output here.
 void crash_set_note(void (*fn)(void));   // called first on the thread of a fatal fault (not of an abort or a watchdog), after the hooks that resolve faults. Signal-safe calls only
+void crash_set_gpu_state(void (*fn)(void));   // 3DECKER-NX: fatal signals, near the end of the report: what the GPU was doing. No allocation, no lock, no stdio; a fault in it is caught
 void crash_dump_now(const char *why);   // Dump state on demand (threads + graphics wait points), without exiting
 // Diagnostic switches: read once from environment variables when main starts (getenv takes the libc global environment lock, and on a hot path it would make all guest threads queue up)
 extern uint64_t g_t0_ns;   // Host start time (now_ns), used for relative times in the log

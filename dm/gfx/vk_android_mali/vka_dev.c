@@ -2,6 +2,7 @@
 // Feature and extension choices follow the probe of android/spike (results/honor-pnm-n49.md): placed memory maps, buffer device addresses, update-after-bind arrays, display timing
 #if defined(__ANDROID__)
 #include "vka.h"
+#include "vka_crumb_gpu.h"   // 3DECKER-NX
 #include <dlfcn.h>
 #include <sys/mman.h>
 #include <stdio.h>
@@ -328,6 +329,7 @@ static int init_once(void) {
     if (x_mesh) dext[ndext++] = VK_EXT_MESH_SHADER_EXTENSION_NAME;
     int x_ph = has_ext(de, nde, "VK_QCOM_queue_perf_hint");
     if (x_ph) dext[ndext++] = "VK_QCOM_queue_perf_hint";
+    int x_mark = vka_crumb_gpu_want() && has_ext(de, nde, "VK_AMD_buffer_marker"); if (x_mark) dext[ndext++] = "VK_AMD_buffer_marker";   // 3DECKER-NX: DM_VK_BREADCRUMB=2 or 3 (vka_crumb_gpu.c)
     // VK_EXT_device_fault: after a lost device, what the driver knows of the fault (the address a GPU access faulted on, the kind), printed with the hang (fault_report).
     // DM_VK_DEVICE_FAULT=0 (restart) leaves it off
     const char *fault_env = getenv("DM_VK_DEVICE_FAULT");
@@ -682,6 +684,8 @@ static int init_once(void) {
                             .prof_one_lane = DM_GAME_NSUBGROUP_ONE_LANE, .prof_prepass_cut = DM_GAME_NMESH_PREPASS_CUT,
                             .prof_push_desc_off = DM_GAME_PUSH_DESC_QCOM_OLD_OFF}, pdr.driverName);   // PEANUTS: push_desc_qcom_old
     desc_lock_install(pdr.driverName);   // PEANUTS: DM_VK_DESC_LOCK, before the encoder takes the push entry
+    { void vka_gpu_state_setup(void); vka_gpu_state_setup(); }   // 3DECKER-NX: what the GPU was doing, in a crash report (vka_exec.c gpu_state)
+    vka_crumb_gpu_init(x_mark);   // 3DECKER-NX: DM_VK_BREADCRUMB=2 or 3; before the encoder, so its thread writes the steps in the order the driver gets the commands
     vka_enc_install();
     vka_gbar_install();   // on top of the encoder: sees every work command the replay records (vka_gbar.c)
     const VkPhysicalDeviceLimits *lim = &V.props.limits;
@@ -1329,6 +1333,7 @@ static void hang_declare(uint64_t want, uint64_t at, double s, const char *what)
     if (atomic_exchange(&g_hung, 1)) return;
     VRED("GPU hang: %s; fence %llu not reached in %.1f s (the timeline at %llu, %llu handed to the queue, %llu reserved): nothing more is submitted, every fence reads as done",
          what, (unsigned long long)want, s, (unsigned long long)at, (unsigned long long)vka_fence_queued(), (unsigned long long)vka_fence_last());
+    vka_crumb_gpu_report();   // 3DECKER-NX: DM_VK_BREADCRUMB=2 or 3
     vka_exec_hang_report(at + 1, strcmp(what, "no progress") != 0);
     if (strstr(what, "-4") && !atomic_exchange(&g_fault_reported, 1)) fault_report();   // (a lost device: the driver may know where the GPU faulted)
     if (!VKA_ENV("DM_VK_HANG_EXIT", 1)) { VRED("GPU hang: DM_VK_HANG_EXIT=0, the game runs on without the GPU"); return; }

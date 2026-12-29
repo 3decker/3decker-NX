@@ -230,6 +230,7 @@ public final class AllGamesActivity extends Activity {
         swipeActions();
         String start = getIntent().getStringExtra(CONSOLE);   // Home's Game Boy button: this console's games
         if (saved == null && start != null) filter = start;
+        if (saved == null && getIntent().getStringExtra(QUERY) != null) find.setText(getIntent().getStringExtra(QUERY));   // back from a game's page (again)
         LinearLayout card = Ui.add(content, Ui.card(this), 24);
         if (reporting()) card.setVisibility(View.GONE);   // only the games
         Ui.Setting dl = new Ui.Setting(this, "🖼️", es() ? "Descargar portadas" : "Download covers", null)
@@ -761,6 +762,9 @@ public final class AllGamesActivity extends Activity {
         render();
     }
 
+    /** A Switch 1 game's page, on Home's own screen (GamePageLink): a ready game's tiles, as from Home; else its Build area, which says what is missing */
+    private void switchPage(Item it) { GamePagePort.open(this, it.sw.titleId, it.sw.ready ? null : dev.peanuts.ui.GameAreas.BUILD); }
+
     /** The page whatever Tap a game to play it says (the hold's Game page when the tap plays) */
     private void tapPage(Item it) {
         if (it.s2 != null) startActivity(new Intent(Intent.ACTION_MAIN).setClassName(getPackageName(), "dev.nxnative.android.s2.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -783,7 +787,7 @@ public final class AllGamesActivity extends Activity {
             if (w == 0) favorite(it, !fav);
             else if (w == 2) addShortcut(it);
             else if (!plays) open(it);
-            else if (it.sw != null) SwitchGamesPort.open(this, it.sw.titleId);
+            else if (it.sw != null) switchPage(it);
             else tapPage(it);
         }).setNegativeButton(es() ? "Cerrar" : "Close", null).show();
     }
@@ -967,7 +971,7 @@ public final class AllGamesActivity extends Activity {
         if (it.wanted != null) { wanted(it); return; }
         if (reporting()) { report(it); return; }
         if (dev.peanuts.PeanutsPrefs.tapPlays(this)) { open(it); return; }
-        if (it.sw != null) { SwitchGamesPort.open(this, it.sw.titleId); return; }
+        if (it.sw != null) { switchPage(it); return; }
         if (it.s2 != null) {   // Asterwake's Home shows the page of the game with this title ID and pack (its MainActivity.fromIntent, tdx_game_page)
             startActivity(new Intent(Intent.ACTION_MAIN).setClassName(getPackageName(), "dev.nxnative.android.s2.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     .putExtra("tdx_game_page", it.s2.titleId).putExtra("tdx_game_page_dir", it.s2.game));
@@ -1055,8 +1059,8 @@ public final class AllGamesActivity extends Activity {
     /** A Switch game as a home-screen shortcut starts it (FrontendLaunch); one not built yet opens its page; any other in its emulator */
     private void open(Item it) {
         if (it.sw != null) {
-            if (!it.sw.ready) { SwitchGamesPort.open(this, it.sw.titleId); return; }
-            startActivity(new Intent(Intent.ACTION_MAIN).setClassName(getPackageName(), "dev.nxnative.android.FrontendLaunch").putExtra("title_id", it.sw.titleId));
+            if (!it.sw.ready) { switchPage(it); return; }
+            startActivity(new Intent(Intent.ACTION_MAIN).setClassName(getPackageName(), "dev.nxnative.android.FrontendLaunch").putExtra("title_id", it.sw.titleId).putExtra(GamePageLink.OWN, true));
             return;
         }
         if (it.s2 != null) {   // as Asterwake's own shortcuts: its FrontendLaunch finds the game on its Home by title ID
@@ -1077,6 +1081,19 @@ public final class AllGamesActivity extends Activity {
     }
 
     static void open(Activity a) { a.startActivity(new Intent(a, AllGamesActivity.class)); }
+
+    private static final String QUERY = "tdx_query";
+
+    /** 3DECKER-NX: the console and the search it shows, for the way back from a Switch 1 game's page (GamePageLink) */
+    String[] place() { return new String[] {filter, query}; }
+
+    /** This page again, where it was (place) */
+    static void again(Activity a, String[] place) {
+        Intent i = new Intent(a, AllGamesActivity.class);
+        if (place.length > 0 && place[0] != null) i.putExtra(CONSOLE, place[0]);
+        if (place.length > 1 && place[1] != null && !place[1].isEmpty()) i.putExtra(QUERY, place[1]);
+        a.startActivity(i);
+    }
 
     /** 3DECKER-NX: the page showing one console's games (Home's Game Boy button) */
     private static final String OPEN_FOLDERS = "tdx_folders";

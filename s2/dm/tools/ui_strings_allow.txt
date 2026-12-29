@@ -412,3 +412,5 @@ ondevice/java/dev/nxnative/android/PackService.java	tries again, and goes on wit
 main/java/dev/nxnative/android/GameActivity.java	 is in use: a backup or restore of it is working. Try again when it is done.
 # 3DECKER-NX: the button that goes back to a collection's menu: ProgramLaunch.say gives it to S2Hooks.t
 main/java/dev/nxnative/android/ProgramLaunch.java	Return to {}
+# 3DECKER-NX: the reason inside "not removed (...)", English like the others beside it ("a save: ", "holds a save: "); shown only if a copy starts between the list and the delete
+main/java/dev/nxnative/android/StorageScan.java	a copy that is being written now: 

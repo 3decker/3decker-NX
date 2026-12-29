@@ -17,7 +17,7 @@ import java.util.List;
 /** Opt-in phone-to-PC Link Play. Applied at the next start, before the game's typed environment lines (which win). */
 final class LinkPlay {
     private LinkPlay() {}
-    static boolean has(String titleId) { Profile p = Profile.of(titleId); return p != null && p.linkPlay; }
+    static boolean has(String titleId) { if (!LinkPlayConfig.MODULE) return false; Profile p = Profile.of(titleId); return p != null && p.linkPlay; }
 
     private static SharedPreferences p(Context c) { return Prefs.of(c); }
     private static String k(String key, String id) { return Prefs.gameKey("lp_" + key, id); }

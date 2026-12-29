@@ -22,6 +22,8 @@ import java.util.Map;
  *     (#1818). Kept until a shaders step runs again.</li>
  * <li><b>absent</b> n total: n of the total shaders the app knows for the game were not found in the game files, and Try anyway went on without them. A build again
  *     reads the same files, so the game asked for its Quick update after every one (A.O.T. 2: Final Battle, 29 of 739). Kept as failed is.</li>
+ * <li><b>addons</b>: the build's shaders step ran in an app that also looks in the add-ons a profile does not know (ShaderLibs.addonsUnlisted). Without the row
+ *     {@link Prepare} makes the shaders of such a pack again when the player builds the game; with it, add-ons that hold no shader do not ask for that twice.</li>
  * </ul>
  * No Android class here: the JVM tests drive it.
  */
@@ -29,7 +31,7 @@ public final class PackNote {
     private PackNote() {}
 
     public static final String FILE = "peanuts-pack.tsv";
-    private static final String STALE = "stale", WITHOUT = "without", FAILED = "failed", ABSENT = "absent";
+    private static final String STALE = "stale", WITHOUT = "without", FAILED = "failed", ABSENT = "absent", ADDONS = "addons";
 
     private static Map<String, String> read(File packDir) {
         Map<String, String> rows = new LinkedHashMap<>();
@@ -98,6 +100,16 @@ public final class PackNote {
         long[] f = pair(rows.get(FAILED)), a = pair(rows.get(ABSENT));
         return (f == null ? 0 : f[0]) + (a == null ? 0 : a[0]);
     }
+
+    /** A shaders step finished into this pack, after a split that read the add-ons */
+    public static void markAddonsRead(File packDir) throws IOException {
+        if (packDir == null || !packDir.isDirectory()) return;
+        Map<String, String> rows = read(packDir);
+        if (rows.put(ADDONS, "read") == null) write(packDir, rows);
+    }
+
+    /** Whether the pack's shaders were made after a split that read the add-ons */
+    public static boolean addonsRead(File packDir) { return read(packDir).containsKey(ADDONS); }
 
     /** {shaders the last shaders step could not make, its shaders}, null when it made every one (or the pack says nothing) */
     public static long[] failed(File packDir) { return pair(read(packDir).get(FAILED)); }

@@ -18,7 +18,7 @@ static int g_mjoin = -1; static int DM_GAME_MALI_COPY_JOIN = 1;   // the switch 
 static int64_t env_(const char *k, int64_t d) { return !strcmp(k, "DM_VK_SHORT_RANGE") ? g_env : !strcmp(k, "DM_VK_MALI_JOIN") && g_mjoin >= 0 ? g_mjoin : d; }
 #define VKA_ENV(k, d) env_(k, d)
 typedef struct { VkBuffer buf; uint8_t *ptr; VkDeviceSize off; } vka_span;
-static struct { VkDeviceSize sb_align, ub_align; VkDevice dev; int bda, mali_staging, mali_policy; VkPhysicalDeviceMemoryProperties memp; } V = {.sb_align = 64, .ub_align = 256, .mali_policy = 2};
+static struct { VkDeviceSize sb_align, ub_align, sb_range; VkDevice dev; int bda, mali_staging, mali_policy; VkPhysicalDeviceMemoryProperties memp; } V = {.sb_align = 64, .ub_align = 256, .sb_range = 128u << 20, .mali_policy = 2};
 static uint8_t *G; static uint64_t GA;                        // the guest's bytes: the pool [GA, GA + 2 SEG), then one page more that belongs to nothing
 static uint8_t *g_scr; static VkBuffer g_scr_buf; static VkDeviceSize g_scr_at, g_scr_cap = 64u << 20; static int g_copies;
 static int vka_scratch(VkDeviceSize n, VkDeviceSize al, vka_span *s) {
@@ -71,6 +71,34 @@ static void f_free(VkDevice d, VkDeviceMemory m, const void *c) { (void)d; (void
 static VkDeviceAddress f_bda(VkDevice d, const VkBufferDeviceAddressInfo *i) { (void)d; (void)i; return 0; }
 static struct { typeof(&f_req) vkGetBufferMemoryRequirements; typeof(&f_alloc) vkAllocateMemory; typeof(&f_bind) vkBindBufferMemory; typeof(&f_map) vkMapMemory; typeof(&f_unmap) vkUnmapMemory;
     typeof(&f_dbuf) vkDestroyBuffer; typeof(&f_free) vkFreeMemory; typeof(&f_bda) vkGetBufferDeviceAddress; } vk = {f_req, f_alloc, f_bind, f_map, f_unmap, f_dbuf, f_free, f_bda};
+// a storage buffer's binding (ssbo_desc): two segments, [GA, GA + SEG) and what follows it
+static VkBuffer g_seg_buf[2] = {(VkBuffer)(uintptr_t)0x11, (VkBuffer)(uintptr_t)0x22};
+static uint64_t vka_gpu_addr_run(uint64_t a, uint64_t n, VkBuffer *b, VkDeviceSize *o) {
+    if (a < GA || a >= GA + 2 * SEG) return 0;
+    int k = a >= GA + SEG; uint64_t r = GA + (uint64_t)(k + 1) * SEG - a; *b = g_seg_buf[k]; *o = a - GA - (uint64_t)k * SEG; return r < n ? r : n; }
+#ifdef HOST_s2
+enum { VKA_VP_SSBO = 1, VKA_VP_CS_SSBO = 2 };
+static uint64_t vka_buffer_range(uint64_t a, uint64_t n, int use, int soft, VkBuffer *b, VkDeviceSize *o, uint64_t *p, int *whole) { (void)use; (void)soft; *p = a; *whole = 1; return vka_gpu_addr_run(a, n, b, o); }
+static int vka_vp_on(int use) { (void)use; return 1; }
+static uint64_t vka_buffer_run(uint64_t a, uint64_t n, VkBuffer *b, VkDeviceSize *o, uint64_t *p) { *p = a; return vka_gpu_addr_run(a, n, b, o); }
+static uint64_t ssbo_piece; static void ssbo_unplaced(uint64_t a, uint64_t n, int mapped) { (void)a; (void)n; (void)mapped; }
+#define SSBO(a, n, w, bi) ssbo_desc(a, n, 0, w, bi, &(uint64_t){0})
+#else
+enum { UNP_STORAGE };
+#define UNPLACED(k, a) ((void)(a))
+static uint64_t vka_vwin_run(uint64_t a, uint64_t n, VkBuffer *b, VkDeviceSize *o) { (void)a; (void)n; (void)b; (void)o; return 0; }
+void mtl_pool_need(const void *a, uint64_t n, const char *why) { (void)a; (void)n; (void)why; }
+#define SSBO(a, n, w, bi) ssbo_desc(a, n, w, bi)
+#endif
+#ifdef HOST_mali   // (its table of bindings: off, as outside the copy mode)
+typedef struct { uint64_t addr, size, sub, gw_ep; uint32_t iv_gen, seg_gen; uint64_t ub_seq; int storage, valid; VkDescriptorBufferInfo bi; } sw_buf_ent_t;
+static sw_buf_ent_t g_sw_buf[1]; static int g_sw_cache_on, g_sw_hash; static uint64_t g_sw_sub, g_sw_hit, g_sw_miss; static struct { struct { uint64_t seq; } q; } UB;
+enum { M6E_SRC_SSBO };
+static uint64_t vka_tex_gw_epoch(void) { return 0; }
+static uint32_t vka_mali_iv_gen(void) { return 0; }
+static uint32_t vkbm_slot(uint64_t a, uint64_t n, uint64_t s, int h) { (void)a; (void)n; (void)s; (void)h; return 0; }
+static void vka_tex_gw_sync_cpu_to_gpu_src(uint64_t a, uint64_t n, int k, int src) { (void)a; (void)n; (void)k; (void)src; }
+#endif
 #include "engine.inc"
 
 #define CHECK(c) do { if (!(c)) { printf("line %d: %s\n", __LINE__, #c); return 1; } } while (0)
@@ -121,6 +149,16 @@ static int functions(void) {
     }
     g_mjoin = -1; DM_GAME_MALI_COPY_JOIN = 1; V.mali_staging = 0; g_nomem = 0; g_hole.lo = g_hole.hi = 0;
 #endif
+    // the storage buffers of Mario Kart 8 Deluxe's and Breath of the Wild's logs, 0x750 bytes at the end of a small pool: the shader gets all of them; whole, in place;
+    // one the shader may write: in place too, as far as its memory goes
+    g_npool = 2; g_pool[0] = (pool_ent){.id = 1, .mem = GA, .size = SEG}; g_pool[1] = (pool_ent){.id = 2, .mem = GA + SEG, .size = SEG};
+    const uint32_t left[] = {1792, 1536, 1280, 1024, 512, 4};
+    for (int i = 0; i < 6; i++) {
+        VkDescriptorBufferInfo bi = {0}; uint64_t at = SEG - left[i];
+        again(); CHECK(SSBO(GA + at, 0x750, 0, &bi) && bi.range == 0x750 && bi.buffer == g_scr_buf && !memcmp(g_scr + bi.offset, G + at, 0x750) && g_copies == 1);
+        CHECK(SSBO(GA + at, 0x750, 1, &bi) && bi.range == left[i] && bi.buffer == g_seg_buf[0] && bi.offset == at && g_copies == 1);
+        CHECK(SSBO(GA + at - 0x750, 0x750, 0, &bi) && bi.range >= 0x750 && bi.buffer == g_seg_buf[0] && bi.offset == at - 0x750 && g_copies == 1);
+    }
     // what a binding costs
     again(); g_clock = 1; enum { N = 2000000 }; volatile int sink = 0; double t; const uint64_t sz[] = {0x750, 65536, 1 << 20};
     t = secs(); for (int i = 0; i < N; i++) sink += short_fix(a, n, n, 0, 0, "t", &b, &o); printf("whole range: %.1f ns a binding\n", (secs() - t) * 1e9 / N);

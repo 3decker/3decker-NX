@@ -2739,6 +2739,15 @@ static void program_cache(uint64_t serial, vka_progsh *ps) {
     if (!ps->layer_gen || ps->layer_gen == vka_layer_gen()) pr_put(serial, ps);
     pthread_mutex_unlock(&g_mu);
 }
+// 3DECKER-NX: a second line for each shader named as not in the library (nvn_keylook.h). It stays on the phone (Feedback.java kind "shaders", not in logKinds)
+static void key_where(uint64_t a, char *b, size_t n) {
+    module_t *m = module_of((const void *)(uintptr_t)a);
+    if (m) snprintf(b, n, "%s+%#llx", m->name, (unsigned long long)(a - (uint64_t)(uintptr_t)m->base)); else snprintf(b, n, "%#llx (in no module)", (unsigned long long)a);
+}
+static void missing_line(const prog_t *p, unsigned i, uint64_t key, const uint8_t md[8]) {
+    nvn_keylook k; char b[480];
+    if (nvn_prog_key_look(p, i, md, &k)) { nvn_kl_line(b, sizeof b, key, &k, key_where); VLOG("%s", b); }
+}
 int vka_prog_shaders(const prog_t *p, vka_progsh *out) {
     if (!p || !p->serial) { memset(out, 0, sizeof *out); return 0; }
     pthread_mutex_lock(&g_mu);
@@ -2768,9 +2777,9 @@ int vka_prog_shaders(const prog_t *p, vka_progsh *out) {
     // on the frame path at the start
     // A library kept through a known transition is played as this version's: no stage is asked of the layer (the launcher does not verify it either, ShaderLibs.keptVerifies)
     vka_lyh *LH = vka_ly_get(&g_ly); const vka_shlib *LY = LH ? LH->obj : NULL; int ly = g_kept == VKA_KEPT_SAMPLED && (LY || layer_root()) ? 1 : 0, missing = 0, lacks = 0;
-    uint64_t keys[6] = {0}; const dmsh_vk_entry *prepared[6]; unsigned valid = 0;
+    uint64_t keys[6] = {0}; const dmsh_vk_entry *prepared[6]; unsigned valid = 0; uint8_t mds[6][8];
     for (unsigned i = 0; i < p->nstage && i < 6; i++) {
-        uint8_t md[8];
+        uint8_t *md = mds[i];
         if (!prog_key(p, i, md)) continue;
         const dmsh_vk_entry *entry = program_entry(p, i, md, LY);
         keys[i] = vka_shlib_key(md);
@@ -2780,7 +2789,7 @@ int vka_prog_shaders(const prog_t *p, vka_progsh *out) {
     }
     for (unsigned i = 0; i < p->nstage && i < 6; i++) {
         if (!(valid & (1u << i))) continue;
-        uint64_t key = keys[i];
+        uint64_t key = keys[i]; const uint8_t *md = mds[i];
         const dmsh_vk_entry *en = ly && LY ? vka_shlib_find(LY, key) : NULL; const vka_shlib *L = LY;
         if (en && !lacks) {
             const dmsh_vk_entry *mk = prepared[i];
@@ -2794,8 +2803,10 @@ int vka_prog_shaders(const prog_t *p, vka_progsh *out) {
             miss_note(p, i, key);
             miss_compute(p, i, key);
             static _Atomic int n;
-            if (atomic_fetch_add(&n, 1) < 32)
+            if (atomic_fetch_add(&n, 1) < 32) {
                 VRED("shader %016llx (program stage %u) is not in the shader library", (unsigned long long)key, i);
+                missing_line(p, i, key, md);   // 3DECKER-NX
+            }
             static const char *shd; static int shd_init;
             if (!shd_init) { shd = getenv("DM_NVN_SHDUMP"); shd_init = 1; if (shd && *shd) mkdir(shd, 0777); }
             if (shd && p->sd[i].control) {

@@ -7,12 +7,16 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-TESTS = HERE.parent
+TESTS = HERE.parent   # --tests: the Switch 2 engine's (s2/dm/host/tests: make arm64 there)
 B = 'build/arm64'
 OUT = TESTS / B
 # Tests that cannot run here, and why: (kind, reason). Not built
 SKIP = {
     't_audio_device': ('Mac', "CoreAudio's device changes: the Mac output it tests left hle_audio.c (92a13af86)"),
+    't_motion_apple': ('Mac', "Objective-C on GameController: a Mac's or an iPhone's controllers, no file of the app"),
+    't_pad_apple': ('Mac', "as t_motion_apple"),
+    't_motion_pro_mac': ('Mac', "as t_motion_apple, on IOKit"),
+    't_haptics_apple': ('Mac', "as t_motion_apple, on CoreHaptics"),
     't_movie_avc': ('Mac', 'hle_movie_avc.c on VideoToolbox, which the app does not build; the phone\'s decoder is t_android_mavc'),
 }
 # Tests that run and fail for a reason outside the app
@@ -37,6 +41,8 @@ def tools():
     def rt():
         return next(iter(glob.glob(f'{root}/usr/lib/llvm-{v}/lib/clang/*/lib/linux/libclang_rt.asan-aarch64.a')), None)
     want = ([] if rt() else [f'libclang-rt-{v}-dev:arm64']) + ([] if (root / 'usr/aarch64-linux-gnu/include/c++').is_dir() else [f'libstdc++-{gcc}-dev-arm64-cross'])
+    if '-lz' in (TESTS / 'Makefile').read_text() and not (root / 'usr/lib/aarch64-linux-gnu/libz.a').exists():
+        want.append('zlib1g-dev:arm64')
     if want:
         deb = root / 'deb'
         deb.mkdir(parents=True, exist_ok=True)
@@ -61,10 +67,10 @@ def library(env, game):
     lib.mkdir(exist_ok=True)
     flags = '-O1 -g -w -ffunction-sections -fdata-sections -I..'.split() + [f'-I../gen/{game}', f'-I../../games/{game}']
     objs = []
-    for src in ('arm64/start.c', '../plat/plat_android.c', '../hle_bigstack.c', 'arm64/aaudio.c', 'arm64/unreached.c', 'arm64/qemu.c'):
+    for src in (HERE / 'start.c', '../plat/plat_android.c', '../hle_bigstack.c', HERE / 'aaudio.c', HERE / 'unreached.c', HERE / 'qemu.c'):
         o = lib / (Path(src).stem + '.o')
-        subprocess.run(['arm64/cc', *flags, '-c', src, '-o', str(o)], cwd=TESTS, env=env, check=True)
-        if src != 'arm64/start.c':
+        subprocess.run([str(HERE / 'cc'), *flags, '-c', str(src), '-o', str(o)], cwd=TESTS, env=env, check=True)
+        if src != HERE / 'start.c':
             objs.append(str(o))
     a = lib / 'libplat.a'
     a.unlink(missing_ok=True)
@@ -85,12 +91,16 @@ def wrap():
 
 
 def main():
+    global TESTS, OUT
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--game', required=True)
     ap.add_argument('--jobs', type=int, default=4)
     ap.add_argument('--timeout', type=int, default=180, help='seconds for one test')
     ap.add_argument('only', nargs='*', help='tests to run (t_fs ...); all of them without')
+    ap.add_argument('--tests', type=Path, default=TESTS, help='the tests folder (its Makefile)')
     a = ap.parse_args()
+    TESTS = a.tests.resolve()
+    OUT = TESTS / B
     t0 = time.time()
     OUT.mkdir(parents=True, exist_ok=True)
     env = tools()
@@ -186,7 +196,8 @@ def main():
         print(f'passes alone, not beside others  {n}: {why}')
     if not a.only:
         for n, (kind, why) in SKIP.items():
-            print(f'not run  {n}: {kind}: {why}')
+            if glob.glob(f'{TESTS}/{n}.*'):
+                print(f'not run  {n}: {kind}: {why}')
     print('slowest: ' + ', '.join(f'{n} {s:.0f} s' for n, _, _, s in sorted(got, key=lambda g: -g[3])[:6]))
     good = sum(ok for _, ok, _, _ in got) + len(late)
     print(f'{good} of {len(got) + len(unbuilt)} tests pass on arm64 (built in {t1 - t0:.0f} s, run in {time.time() - t1:.0f} s)')

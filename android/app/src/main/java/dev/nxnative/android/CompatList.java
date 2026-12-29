@@ -35,6 +35,7 @@ final class CompatList {
     /** One game of the list: a profile of ours (status not empty), or one players reported that has none */
     static final class Game {
         final String id, console, name, versions, status;
+        String added = "";   // the version that added it, FIRST for 1.4.0 or earlier, "" when the list does not say
         Community community;
         final String key;   // folded name and title ID: the search matches only these
 
@@ -63,6 +64,25 @@ final class CompatList {
     }
 
     private static int num(String s) { try { return Integer.parseInt(s == null ? "" : s.trim()); } catch (NumberFormatException e) { return 0; } }
+
+    /** games.tsv's "added" for the versions before 1.4.1, which are not told apart (tools/compat/added.py) */
+    static final String FIRST = "1.4.0-";
+
+    /** "added in 2.0.4", or "" when the list does not say */
+    static String addedLine(Game g, String lang) {
+        if (FIRST.equals(g.added)) return pick(lang, "added in 1.4.0 or earlier", "añadido en la 1.4.0 o antes", "adicionado na 1.4.0 ou antes");
+        return isVersion(g.added) ? pick(lang, "added in " + g.added, "añadido en la " + g.added, "adicionado na " + g.added) : "";
+    }
+
+    /** A version of the app, "2.0.4" or "v2.0.4": typed in the search it asks for the games that version added */
+    static boolean isVersion(String typed) { return typed != null && typed.trim().matches("[vV]?\\d\\.\\d{1,2}\\.\\d{1,2}"); }
+
+    /** Whether the game is one of those the typed text looks for: a version's new games, else the name and the title ID only */
+    static boolean matches(Game g, String typed) {
+        if (isVersion(typed)) return typed.trim().replaceFirst("^[vV]", "").equals(FIRST.equals(g.added) ? "1.4.0" : g.added);
+        String q = fold(typed == null ? "" : typed.trim());
+        return q.isEmpty() || g.key.contains(q);
+    }
 
     static List<Community> community(String text) {
         List<Community> out = new ArrayList<>();
@@ -101,7 +121,9 @@ final class CompatList {
             String id = r.getOrDefault("id", "").toUpperCase(Locale.ROOT);
             if (id.isEmpty()) continue;
             String st = r.getOrDefault("status", PROFILE);
-            byId.put(id, new Game(id, r.getOrDefault("console", ""), r.getOrDefault("name", id), r.getOrDefault("versions", ""), st.isEmpty() ? PROFILE : st));
+            Game g = new Game(id, r.getOrDefault("console", ""), r.getOrDefault("name", id), r.getOrDefault("versions", ""), st.isEmpty() ? PROFILE : st);
+            g.added = r.getOrDefault("added", "");
+            byId.put(id, g);
         }
         if (extra != null) for (String[] e : extra) {
             String id = e[0].toUpperCase(Locale.ROOT);

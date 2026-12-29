@@ -227,7 +227,7 @@ This removes the driver from the whole app, also when you do it on a game's page
   GPU, its Vulkan version and the driver that loaded, and ends in "the system's driver" or "custom driver" and its
   name. **GPU driver picked** shows the driver picked in Settings. This screen checks that driver only: a game with a
   driver of its own has a line **Its own GPU driver**, which says when the game's driver is not the one checked.
-- The game's log, from **Share log** ([what the log is](../troubleshooting/README.md)): near its start, a line
+- The game's log, from **Share log** ([what the log is, and what to check before you post it](../troubleshooting/README.md#share-log)): near its start, a line
   `GPU driver: system`, or `GPU driver:` with the driver's name and version, followed by `(picked in the launcher; …)`.
   The line that starts with `[vk] driver:` names the driver that really ran. A line that starts with `[RED] vk:` and ends
   in `the system driver is used` means the custom driver could not be loaded, and the system driver ran instead.

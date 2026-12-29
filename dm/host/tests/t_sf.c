@@ -113,6 +113,14 @@ int main(void) {
     CHECK(request(dup, m, 5) == RES_OK && m[6] == 0x7c4u, "the duplicate answers as the camera");
     CHECK(request(dup, m, 4) == RES_OK && m[6] == RES_OK, "finalizing the camera library: success");
     h_sf_Close(dup); h_sf_Close(cam); h_sf_Close(h);
+    // hid, for a call hle_hid.c does not take over: what sets something the host has no such thing for succeeds, anything else is an unknown command; "hidbus" is another service
+    uint32_t hd = 0;
+    CHECK(h_sf_Connect(&hd, "hidbus") == 0xe15u && h_sf_Connect(&hd, "hid") == RES_OK && hd, "hid is served, hidbus is not");
+    CHECK(request(hd, m, 210) == RES_OK && m[4] == 0x4f434653 && m[6] == RES_OK && !(m[1] >> 31), "hid: EndPermitVibrationSession succeeds");
+    CHECK(request(hd, m, 402) == RES_OK && m[6] == RES_OK && !m[8], "hid: no Pro Controller by cable");
+    CHECK(request(hd, m, 0) == RES_OK && m[6] == 0x1ba0au && !(m[1] >> 31), "hid: no applet resource, and no handle with it");
+    CHECK(request(hd, m, 999) == RES_OK && m[6] == 0x1ba0au, "hid: an unknown command fails");
+    h_sf_Close(hd);
     printf("t_sf: %d checks, %d failed\n", checks, fails);
     return fails != 0;
 }

@@ -140,8 +140,9 @@ static int swap_fault(void *addr, int is_write, void *uc) {
 static void swap_prep(void *addr, size_t len) { uintptr_t a = (uintptr_t)addr; if (atomic_load(&g_sw_owner) == (long)gettid()) return; while (len && in_swap(a, a + len)) sched_yield(); }
 static uint64_t g_sw_reads;   // g_snap_reads at the swap's start (under g_swmu)
 static void swap_nomark_begin(void);
-// The swap's hooks go in before nvn_dirty's (hooks run in the order they were registered): mtl_pool_add registers them, and hle_nvn.c tracks a pool only after mtl_pool_add.
-// A pool is no longer placed at mtl_pool_add (DM_VK_PLACE_LAZY), so the first swap can come long after the tracker's hooks
+// Hooks run in the order they were registered, and nvn_dirty.c's go in when the library loads (dirty_init), before these, which mtl_pool_add or the first swap registers. So a write
+// that meets a swap comes to the tracker first: for a page it once protected it answers "run it again", and the write faults until the swap ends, without coming here. It must not
+// take that for a write that never ends and open the page: swap_begin and swap_end tell it (nvn_dirty_swap)
 // The last swaps for the crash report (fault_explain): range, end time and the function that ran it (under g_swmu; read without a lock by the crash report only)
 enum { NHIST = 64 };
 static struct { uintptr_t lo, hi; uint64_t end; void *by; } g_swhist[NHIST]; static unsigned g_nswhist; static void *g_sw_by;
@@ -160,6 +161,7 @@ static void swap_hooks(void) { static pthread_once_t o = PTHREAD_ONCE_INIT; pthr
 static __attribute__((noinline)) void swap_begin(uintptr_t lo, uintptr_t hi) {
     swap_hooks();
     pthread_mutex_lock(&g_swmu); atomic_store(&g_sw_hi, 0); atomic_store(&g_sw_lo, lo); atomic_store(&g_sw_owner, (long)gettid()); atomic_store(&g_sw_hi, hi);
+    nvn_dirty_swap(lo, hi);   // 3DECKER-NX: before the pages go read-only
     g_sw_by = __builtin_return_address(0);
     swap_nomark_begin();
 }
@@ -169,6 +171,7 @@ static void swap_end(void) {
     unsigned k = atomic_fetch_add(&g_nrecent, 1) % NRECENT;
     atomic_store(&g_recent[k].end, 0); atomic_store(&g_recent[k].lo, atomic_load(&g_sw_lo)); atomic_store(&g_recent[k].hi, atomic_load(&g_sw_hi)); atomic_store(&g_recent[k].end, mono_ns());
     { unsigned h = g_nswhist++ % NHIST; g_swhist[h].lo = atomic_load(&g_sw_lo); g_swhist[h].hi = atomic_load(&g_sw_hi); g_swhist[h].end = mono_ns(); g_swhist[h].by = g_sw_by; }
+    nvn_dirty_swap(0, 0);
     atomic_store(&g_sw_hi, 0); atomic_store(&g_sw_lo, 0); atomic_store(&g_sw_owner, 0);
     pthread_mutex_unlock(&g_swmu);
 }

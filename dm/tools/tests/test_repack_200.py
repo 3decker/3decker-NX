@@ -3,6 +3,7 @@ a jump table a profile registers (MY HERO ONE'S JUSTICE 2), and a main whose cod
 import ast
 import os
 from pathlib import Path
+import same_drive   # noqa: F401  (temporary files on this tree's drive)
 import struct
 import subprocess
 import sys

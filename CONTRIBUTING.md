@@ -9,7 +9,8 @@ the Thor.
 
 ## Reporting a problem
 
-Open an issue with the form that fits the problem: it asks for what a problem is traced with, the log of the run among
+A problem with a game is quickest reported from the app, with no GitHub account: hold its cover › **Report this game**. The app takes private data
+out and adds the device, the driver and the log. Otherwise, open an issue with the form that fits the problem: it asks for what a problem is traced with, the log of the run among
 it.
 
 - **The log.** Where the app shares it: [Where is the game log?](peanuts-docs/players/troubleshooting/README.md#where-the-logs-are). With `adb`, the logs
@@ -17,7 +18,9 @@ it.
   ([peanuts-docs/development/android/TESTING.md](peanuts-docs/development/android/TESTING.md#7-send-the-log-back)).
 - **A summary.** `python3 scripts/log_digest.py <log, folder of logs or zip>` prints about 50-80 lines: the device and
   driver, the stage the run reached, the crash, the `[RED]` lines and the frame rate. It leaves out key-like lines.
-- Look at what you attach before you attach it.
+- **What you attach is public: look through it first.** From 2.0.6 on, Share log takes out folder paths, file names, player names and network
+  addresses. Older versions share the log as it is. **A log pulled with `adb`, a logcat and the PC tool's logs are never cleaned**: take those
+  out by hand.
 
 Questions, ideas and device reports go in the **Question, device report or development topic** form.
 
@@ -127,7 +130,7 @@ Checks (paste the result lines)
 - `check-profiles.sh <title ID>`, `gen_runtime_profile.py check-all`. A new scalar profile key also needs `gen_runtime_profile.py c-regions --write` (the key in `game.py`, one `SCALAR` and one `LAYOUT` row in the generator first; see "Adding a key" under Keys in `dm/games/README.md`), then `sh peanuts/scripts/check-runtime-profile.sh`.
 
 Device evidence, in two tiers
-- Tier A, to land as a profile (source only): a named phone (model, chip, RAM, Android version), the driver and its exact version, a log attached (Settings > Help > Share log), and what you played.
+- Tier A, to land as a profile (source only): a named phone (model, chip, RAM, Android version), the driver and its exact version, a log attached (Settings > Help > Share log; [look through it first](#reporting-a-problem)), and what you played.
 - Tier B, to be considered for the release list: an Adreno phone (12 GB of RAM recommended; less is fine when the game runs fine on it, with no low-memory kill in the run), and a run on a named Turnip build (not 27.0.0-R3). At least 10 minutes of play past the first scene, with its log. The median and slowest frame times and the game speed at each cap the profile offers (10 game seconds should take 10 s). The memory peak. Runs on Mali, Xclipse or PowerVR phones, or only in menus, do not count.
 - A run on Qualcomm's own driver as well, with its log, counts as a bonus at either tier.
 - Say what you did not check.
@@ -178,7 +181,7 @@ screenshots; `quick`, `hang`, `prebuild` and `capture` are optional. `pr_ready.p
 without `save` or `reach`.
 
 No route of your own? Record the run on video (it shows each press) and attach it with that run's full log (it has the frame
-lines); the maintainers write `smoke.tsv` from them. Until then `pr_ready.py` lists the route as missing: say in the pull request that
+lines; [look through it first](#reporting-a-problem)); the maintainers write `smoke.tsv` from them. Until then `pr_ready.py` lists the route as missing: say in the pull request that
 the video and log are attached for it.
 
 A phone starts a game later than a Mac, so a route can carry its own values for one: `android_save`, `android_keys`, `android_secs`,
@@ -353,6 +356,7 @@ by what the change touches: [Before you open a pull request](peanuts-docs/agents
    Run it before every release. It needs `clang lld make qemu-user gcc-aarch64-linux-gnu libc6-dev-arm64-cross`, and arm64 as a known
    architecture (`dpkg --add-architecture arm64`, then `apt-get update`). Do not install the arm64 `libclang-rt`: it replaces the
    computer's own, so the script only unpacks it, in `dm/host/tests/build/arm64/tools`.
+   The Switch 2 engine has its own set, run the same way: `make -C s2/dm/host/tests GAME=<id> arm64`.
 2. **Python tests**: `DM_GAME=<id> python3 -m unittest discover -s dm/tools/tests`. They include the launcher's JVM
    tests (`test_android_*.py`) and the docs check (`test_docs.py`).
    `python3 tools/tests/run_all.py` runs every Python test of the repository, the main set and then the Switch 2 module's
@@ -395,7 +399,7 @@ Say what was not checked too.
 
 - **Never commit game files, keys, `.nup`s, packs, shader libraries, or anything extracted from a game.** These stay
   with the game's own dump/work folder on the device or build machine, never in the repository, never attached to an
-  issue or PR. Logs, screenshots, title IDs, build IDs, and offsets are fine. If you set up a pre-commit hook, have
+  issue or PR. Logs ([looked through first](#reporting-a-problem)), screenshots, title IDs, build IDs, and offsets are fine. If you set up a pre-commit hook, have
   it refuse a commit touching a `.nup`, `.so`, `.lib`, an APK, `prod.keys`, or `title.keys` — belt-and-suspenders on
   top of the rule above, not a replacement for actually checking what you're staging.
 - **Keep your game dump/work folder outside the repository and git-ignored**, and delete a title's folder once

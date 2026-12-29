@@ -35,6 +35,32 @@ test("what was typed in a game's keyboard goes; the game's title and the limits 
   same('mp: join from link 1 ("Ana", LocalCommunicationVersion 3) refused: 0x1', "mp: join from link 1 (<name>, LocalCommunicationVersion 3) refused: 0x1");
 });
 
+test("internet play's room code", () => {
+  same("internet play: this session's room code is AB12-CD34-EF56-GH78; visitors need it (set DM_COOP_ROOM to keep one)", "internet play: this session's room code is <code>; visitors need it (set DM_COOP_ROOM to keep one)");
+  same("internet play: room code AB12-CD34-EF56-GH78\n[nxlaunch] env DM_COOP_ROOM=AB12CD34EF56GH78", "internet play: room code <code>\n[nxlaunch] env DM_COOP_ROOM=<code>");
+  for (const l of ["mp: station link 2 up, room code proven", "room code <code>", "driver UUID 0a1b2c3d-0a1b-0a1b-0a1b-0a1b2c3d4e5f", "DM_COOP_ROOM="]) same(l, l);
+  same("joined room AB12-CD34-EF56-GH78, code: AB12-CD34-EF56-GH79", "joined room <code>, code: <code>");
+  same('room code AB12CD34EF56GH78; {"room":"AB12-CD34-EF56-GH78"}; room code AB12 CD34 EF56 GH78', 'room code <code>; {"room":"<code>"}; room code <code>');
+  same('DM_COOP_ROOM: AB12CD34EF56GH78, DM_COOP_ROOM="AB12 CD34"\nnext', "DM_COOP_ROOM: <code>, DM_COOP_ROOM=<code>\nnext");
+});
+
+test("tokens and a device's own numbers, by the word before them", () => {
+  same('access_token=tok3n&x=1 refresh_token: "1//tok3n"\nAuthorization: Bearer tok3n.abc, retry', "access_token=<secret>&x=1 refresh_token: <secret>\nAuthorization: Bearer <secret>, retry");
+  same("https://example.net/a?key=tok3n&n=3 ghp_" + "tok3n".repeat(5) + " ssh://Ana@nas/", "https://example.net/a?key=<secret>&n=3 <secret> ssh://<secret>@nas/");
+  same('ro.serialno=S3R14L device serial: S3R14L\nandroid_id 1a2b3c4d5e6f7a8b imei: 356938035643809', "ro.serialno=<id> device serial: <id>\nandroid_id <id> imei: <id>");
+  same('ssid "Casa de Ana" up\nSSID: Casa Ana, up', "ssid <name> up\nSSID: <name>, up");
+  for (const l of ["[vk] texture serial 881: 1920x1080x1", "serial number of the pass 4", "unexpected token ';' at 12:4", "room for 4096 more descriptors", "BuildId: 0123456789abcdef0123456789abcdef01234567"]) same(l, l);
+});
+
+test("paths and addresses: a home network's address never passes for a version, a driver's version stays", () => {
+  const ip = (...n) => n.join(".");   // built here: the repo's pre-push check sees no address in the file
+  assert.equal(scrubLog(`host api: ${ip(192, 168, 1, 5)}:8080, server version ${ip(10, 0, 0, 7)}, api ${ip(203, 0, 113, 7)}:80`), "host api: <address>, server version <address>, api <address>");
+  const home = "/home" + "/Ana/x", mac = "/Users" + "/Ana/y";
+  const v = "driver version 512.800.0.1, api 1.3.284.0, conformance 1.4.0.0; main.nso+0x1a2b; romfs:" + "/home" + "/menu/a.arc";
+  assert.equal(scrubLog(v), v);
+  assert.equal(scrubLog(`cp ${home} ${mac} ` + "\\\\NAS\\Ana\\z primary%3AAna%2Fx tree/primary:Ana/y mac 02-00-5e-00-53-01"), "cp <path> <path> <path> <path> <path> mac <address>");
+});
+
 test("other emulators' logs: user and nickname values", () => {
   same("[  1.0] Config <Info> WebService.eden_username: Ana, la de B", "[  1.0] Config <Info> WebService.eden_username: <name>");
   same("called, username='Ana B', timestamp=01, uuid=2", "called, username=<name>, timestamp=01, uuid=2");
@@ -50,7 +76,7 @@ test("every text of a post, twice the same as once, and quick on odd input", () 
   const all = [line, "account: 1 user(s), the game starts with Ana (<hex>)", "swkbd: title 'T' initial 'A' limit 1 min 1 → OK 'A'", "username: Ana"].join("\n");
   assert.equal(scrubLog(scrubLog(all)), scrubLog(all));
   const t = Date.now();
-  for (const x of ["swkbd: title '", "username", "username: ", "account: user selector: ", "DM_USERS=,", "swkbd: OK '\n", "mp: node 1 joins (\""]) scrubLog(x.repeat(5000));
+  for (const x of ["swkbd: title '", "username", "username: ", "account: user selector: ", "DM_USERS=,", "swkbd: OK '\n", "mp: node 1 joins (\"", "a", "a@", "a-", "a:", "room code ", "ssid: ", "AB12-", "key=", "?key=", "x://"]) scrubLog(x.repeat(5000));
   scrubLog(("[dm] account: 1 user(s), the game starts with Ana (<hex>)\n").repeat(9000));
   assert.ok(Date.now() - t < 3000, Date.now() - t);
 });

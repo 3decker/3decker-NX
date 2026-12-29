@@ -26,4 +26,17 @@ final class GameOrientation {
         int lo = Math.min(widthPx, heightPx), hi = Math.max(widthPx, heightPx);
         return lo / density < LARGE_SW_DP || (float)hi / lo >= NEAR_SQUARE;
     }
+
+    // ---- 3DECKER-NX: the other consoles' game screens. The answers are android.content.pm.ActivityInfo's SCREEN_ORIENTATION_ values
+    static final int UNSPECIFIED = -1, LANDSCAPE = 0, SENSOR_LANDSCAPE = 6, REVERSE_LANDSCAPE = 8;
+
+    /** Settings › Screen rotation (Prefs.ROTATION_, by its place in the list) as a landscape side or both: GameCube and Wii (GcRotation), whose touch buttons
+     *  lie over each other in an upright window, a foldable's inner screen above all. So Automatic turns between both landscape sides there, never upright */
+    static int landscape(int rotation) { return rotation == 1 ? LANDSCAPE : rotation == 2 ? REVERSE_LANDSCAPE : SENSOR_LANDSCAPE; }
+
+    /** The same setting for the screens that are at home upright too (RetroScreen.turn): GameActivity.fitOrientation's answer, and none until the player picked one
+     *  @param own the window is on the device's own screen, not on a TV or monitor */
+    static int retro(int rotation, boolean picked, boolean own, int widthPx, int heightPx, float density) {
+        return !picked || !own || !fixedLandscape(widthPx, heightPx, density, rotation == 3) ? UNSPECIFIED : landscape(rotation);
+    }
 }

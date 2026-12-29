@@ -142,8 +142,9 @@ int dm_sdk_major(void) {
     static int major = -1;
     if (major >= 0) return major;
     major = 0;
-    for (int i = 0; i < g_nmod; i++) if (!strcmp(g_mod[i].name, "sdk")) {
-        const char *b = (const char *)g_mod[i].base + g_mod[i].ro_off, *e = (const char *)g_mod[i].base + g_mod[i].key_page_off;   // read-only data, data and bss
+    const module_t *sdk = dm_sdk_module();
+    if (sdk) {
+        const char *b = (const char *)sdk->base + sdk->ro_off, *e = (const char *)sdk->base + sdk->key_page_off;   // read-only data, data and bss
         for (const char *p = b; (p = memmem(p, (size_t)(e - p), "_nnSdk-", 7)); p += 7) {
             if (p - b < 11 || strncasecmp(p - 11, "NintendoSDK", 11)) continue;
             const char *v = p + 7;
@@ -162,8 +163,9 @@ int dm_sdk_ounce(void) {
     static int ounce = -1;
     if (ounce >= 0) return ounce;
     ounce = 0;
-    for (int i = 0; i < g_nmod; i++) if (!strcmp(g_mod[i].name, "sdk")) {
-        const char *b = (const char *)g_mod[i].base + g_mod[i].ro_off, *e = (const char *)g_mod[i].base + g_mod[i].key_page_off;
+    const module_t *sdk = dm_sdk_module();
+    if (sdk) {
+        const char *b = (const char *)sdk->base + sdk->ro_off, *e = (const char *)sdk->base + sdk->key_page_off;
         if (memmem(b, (size_t)(e - b), "spec: Ounce", 11)) ounce = 1;
     }
     if (ounce) LOGQ(boot, "sdk: built for the Switch 2 (spec: Ounce)");
@@ -180,8 +182,9 @@ static pthread_once_t g_nvn2_once = PTHREAD_ONCE_INIT;
 static void nvn2_find_switch(void) {
     const uint8_t *table = NULL; const uint32_t *cases = NULL; unsigned last = 0; int found = 0;
     {
-        for (int i = 0; i < g_nmod && !found; i++) if (!strcmp(g_mod[i].name, "sdk")) {
-            const uint32_t *t = (const uint32_t *)g_mod[i].base; size_t n = g_mod[i].ro_off / 4;
+        const module_t *sdk = dm_sdk_module();
+        if (sdk) {
+            const uint32_t *t = (const uint32_t *)sdk->base; size_t n = sdk->ro_off / 4;
             for (size_t p = 8; p + 9 < n && !found; p++) if (t[p] == 0x52801CE0) {   // mov w0, #231
                 const uint8_t *tb = NULL; const uint32_t *adr = NULL; int lim = -1, ldrb = 0, br = 0;
                 for (size_t q = p - 8; q <= p + 8; q++) {
@@ -197,7 +200,7 @@ static void nvn2_find_switch(void) {
                     else if ((w & 0xFFFFFC1F) == 0xD61F0000) br = 1;       // br
                 }
                 if (!tb || !adr || lim <= 1 || !ldrb || !br) continue;
-                const char *ro = (const char *)g_mod[i].base + g_mod[i].ro_off, *ro_end = (const char *)g_mod[i].base + g_mod[i].key_page_off;
+                const char *ro = (const char *)sdk->base + sdk->ro_off, *ro_end = (const char *)sdk->base + sdk->key_page_off;
                 if ((const char *)tb < ro || (const char *)tb + lim >= ro_end) continue;
                 table = tb; cases = adr; last = (unsigned)lim; found = 1;
             }
@@ -957,9 +960,12 @@ static void shape_apply(module_t *m) {
 // fiber initialized on one thread and entered on another faults at autiasp with SIGILL (FPAC, ESR EC 0x1c: The Legend of Zelda: Ocarina of Time's nn.npln.
 // thread, sdk+0x16d40c). Switching those three instructions to APIBKey (pacib / autibsp) keeps the pointer authentication and pacga frame checksum intact across
 // threads
+static int g_sdk_named = 1;   // a module of the startup list is called "sdk" (load_modules)
+// Whether m can hold the SDK's code, asked while it is mapped, before its symbols are read: "sdk", or a subsdk of a game that ships no "sdk" (dm_sdk_module)
+static int may_be_sdk(const module_t *m) { return !m->nro && (g_sdk_named ? !strcmp(m->name, "sdk") : !strncmp(m->name, "subsdk", 6)); }
 static void fiber_pac_apply(module_t *m) {
 #if PLAT_ANDROID
-    if (strcmp(m->name, "sdk") || m->nro) return;
+    if (!may_be_sdk(m)) return;
     uint32_t *w = (uint32_t *)m->base; size_t n = m->text_end / 4;
     for (size_t i = 0; i + 0x90 < n; i++) {
         if (w[i] != 0xDAC10130u || w[i + 4] != 0xDAC10131u) continue;   // pacia x16, x9; ...; pacia x17, x9
@@ -974,7 +980,7 @@ static void fiber_pac_apply(module_t *m) {
     if (dm_fiber_tagged_entry(w, n))
         LOGQ(boot, "sdk: matched tagged fiber initialization and resume; cross-thread entry uses APIBKey");
 #else
-    (void)m;
+    (void)may_be_sdk(m);
 #endif
 }
 
@@ -1217,6 +1223,7 @@ void load_modules(const char *dir, const char **names, int n) {
         mdir[i] = variant_dir(dir, names[i], vdirs[i], sizeof vdirs[i]);
         if (!strcmp(names[i], "main")) strlcpy(g_main_dir, mdir[i], sizeof g_main_dir);   // main's own folder (a variant's): the cheat engine reads main.changed.tsv there
     }
+    g_sdk_named = 0; for (int i = 0; i < n; i++) g_sdk_named |= !strcmp(names[i], "sdk");
     // Map everything and parse the symbol tables first, then relocate all at once (cross-module symbols must all be in place first)
     // DM_BOOTPROF: breakdown of ① host loading (milliseconds), to set the upper bound for ③ pre-relocation / mmap
     uint64_t t0 = now_ns(), tm = 0, tp = 0, tg = 0, tr = 0, t;

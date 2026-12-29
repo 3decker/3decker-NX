@@ -63,8 +63,10 @@ class SessionStats {
     static final java.util.Map<String, Long> ends = new java.util.TreeMap<>();
     static java.util.Map<String, String> read(Context c, String id) { return ends.containsKey(id) ? java.util.Map.of("ended", "" + ends.get(id)) : null; }
 }
-class Folders { static File save(Context c, Game g) { return new File("app/saves/" + g.titleId); } }
-class UserSaves { static String user = ""; static File save(Context c, Game g) { return new File("app/saves/" + g.titleId + user); } }
+class Folders { static String at = "app/saves/"; static File save(Context c, Game g) { return new File(at + g.titleId); } }
+class UserSaves { static String user = ""; static File save(Context c, Game g) { return new File(Folders.at + g.titleId + user); } }
+class AppStorage { static File root(Context c) { return new File("app"); } }
+class Compat { static boolean all = true; static boolean allFiles() { return all; } }
 class SaveUi {
     static boolean access; static int k;
     static boolean exports(Context c, Game g) { return !access; }
@@ -97,8 +99,30 @@ class T {
         Prefs.P.m.remove("auto_backup_since"); write(new File("app/saves/" + A + "/slot"), "4", 4000); write(new File("app/saves/" + B + "/slot"), "4", 4000); played(A, t + 300000); played(B, t + 360000); home(a, all);
         yes(of(A) == 4 && of(B) == 3 && of(O) == 0, "after an update");
     }
+    /** A session too short for SessionStats' figures (about 70 s): the start's own mark is enough, and the figures of a longer one do not make it two */
+    static void shortSession(MainActivity a) throws Exception {
+        String S = "0100000000000D00"; List<Game> all = List.of(new Game(S, "s")); File slot = new File("app/saves/" + S + "/slot");
+        write(slot, "1", 1000); AutoBackup.started(a, S); yes(!SessionStats.ends.containsKey(S), "no figures"); home(a, all); yes(of(S) == 1, "a short session's save is copied: " + of(S));
+        home(a, all); yes(of(S) == 1, "once"); Thread.sleep(5);
+        AutoBackup.started(a, S); home(a, all); yes(of(S) == 1, "another one that saved nothing: no copy"); Thread.sleep(5);
+        write(slot, "2", 2000); AutoBackup.started(a, S); played(S, System.currentTimeMillis() + 90000); home(a, all); yes(of(S) == 2, "a longer one with its figures: one copy");
+        home(a, all); yes(of(S) == 2, "looked at");
+    }
+    /** The save folder out of the app's reach: the session stays, it is said once, and the copy is made when the folder can be read again */
+    static void unreachable(MainActivity a) throws Exception {
+        String U = "0100000000000E00"; List<Game> all = List.of(new Game(U, "u")); Folders.at = "sd/saves/"; File slot = new File("sd/saves/" + U + "/slot"); int n = shown; long t = System.currentTimeMillis() + 200000;
+        write(slot, "1", 1000); played(U, t); Compat.all = false; home(a, all);
+        yes(of(U) == 0 && shown == n + 1 && said.contains("cannot reach the folder with the save of u") && said.contains("The save is in: ") && !said.contains("cannot be read"), "said: " + said);
+        home(a, all); home(a, all); yes(shown == n + 1 && !AutoBackup.say(a, all), "once"); yes(AutoBackup.trouble(a, all).endsWith(": u"), "Settings says it meanwhile");
+        Compat.all = true; home(a, all); yes(of(U) == 1 && AutoBackup.failed(a, U) == null && shown == n + 1, "the access back: its copy");
+        // an SD card that is out: the folder and the one it was in are gone (another card's folder: Windows renames none with a lock file open in it)
+        Folders.at = "card/saves/"; write(new File("card/saves/" + U + "/slot"), "2", 2000); played(U, t + 60000); File card = new File("card"), out = new File("card-out"); yes(card.renameTo(out), "set up"); home(a, all);
+        yes(of(U) == 1 && shown == n + 2 && !card.exists(), "said, and no empty folder made in its place"); yes(out.renameTo(card), "set up"); home(a, all); yes(of(U) == 2 && shown == n + 2, "the card back: its copy");
+        // the folder there and no save in it: a game that never saved, nothing to say
+        yes(AutoBackup.backup(a, new Game("0100000000000F00", "f")) && AutoBackup.failed(a, "0100000000000F00") == null, "nothing saved yet"); Folders.at = "app/saves/";
+    }
     public static void main(String[] x) throws Exception {
-        sessions(new MainActivity());
+        sessions(new MainActivity()); shortSession(new MainActivity()); unreachable(new MainActivity()); shown = 0; said = null;
         MainActivity a = new MainActivity(); Game g = new Game("0100", "A game"); List<Game> all = List.of(g);
         File slot = new File("app/saves/0100/slot"); String app = "app/save-backups/0100", shared = "Switch2/save-backups/0100";
         // without All files access: into the app's own folder, not skipped
@@ -158,6 +182,11 @@ class Where(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr[-3000:])
             r = javarun.run(['java', '-cp', str(Path(t, 'c')), 'dev.nxnative.android.T'], capture_output=True, text=True, cwd=str(Path(t, 'run')))
             self.assertEqual((r.returncode, r.stdout.strip()), (0, 'ok'), r.stderr[-3000:])
+
+    def test_the_game_marks_its_start(self):   # a session under 70 s has no figures; a shader capture is not the player's session
+        s = read('GameActivity.java')
+        self.assertEqual(s.count('if (!dev.peanuts.build.ShaderCapture.active(this)) AutoBackup.started(this, id);'), 1)
+        self.assertIn('if (samples < 20) return;', read('SessionStats.java'))   # the figures themselves as they were
 
     def test_the_folder_is_restore_saves_own(self):   # what it writes without access is what Restore saves lists
         s = read('SaveUi.java')

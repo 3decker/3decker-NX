@@ -72,7 +72,7 @@ Measured on the phone (Honor PNM-N49, Android, the test app; runs p1a-p8 of 2026
 
 ## Link Play on Android
 
-Experimental phone-to-PC local wireless over IP ([issue #177](https://git.eden-emu.dev/moceure/BananaNative/issues/177)). This needs a host build with the optional co-op module and a compatible PC host. It does not provide Nintendo online services. The host mechanism is described once under [Opt-in LDN sessions and virtual UDP sockets](../../../docs/reference/services.md#opt-in-ldn-sessions-and-virtual-udp-sockets).
+Experimental phone-to-PC local wireless over IP ([issue #177](https://git.eden-emu.dev/moceure/BananaNative/issues/177)). This needs a host build with the optional co-op module and a compatible PC host. 3decker-NX's APKs are built without the module, so the app does not show the Link Play row (`LinkPlayConfig.MODULE`). It does not provide Nintendo online services. The host mechanism is described once under [Opt-in LDN sessions and virtual UDP sockets](../../../docs/reference/services.md#opt-in-ldn-sessions-and-virtual-udp-sockets).
 
 ### Joining a PC host
 

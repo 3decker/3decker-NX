@@ -107,6 +107,20 @@ public final class CheatsJvmTest {
             catch (IOException e) { check(e.getMessage().startsWith("Not a cheats export"), bad + ": " + e.getMessage()); }
         }
         check(Cheats.remove(folder, k2.getName()) && Cheats.importedFiles(folder).size() == 1, "an imported file removed");
+
+        // ---- 3DECKER-NX: the host's state of each cheat, and what the panel says ----
+        java.util.Map<String, String[]> st = Cheats.status("Money\ton\tcode\t\nSite\trefused\t\trewritten:writes main+0x304\nCave #2\ton\tcode,wait\twait:a thread\nOld\tunsupported\t\tunsupported:type E\nDies\trefused\tcode\tother:x\nHeap\ton\t\taccess:y\r\nOff\toff\t\t\n\nbroken line\n");
+        check(st.size() == 7 && st.containsKey("cave #2"), "a line per cheat, by key in lower case: " + st.keySet());
+        check(!Cheats.refused(st.get("money")) && Cheats.why(st.get("money")) == null && Cheats.why(st.get("off")) == null, "on, off: nothing to say");
+        check(Cheats.refused(st.get("site")) && Cheats.why(st.get("site")).startsWith("3decker-NX rewrote this place"), "a rewritten place: refused, with the reason");
+        check(Cheats.refused(st.get("old")) && Cheats.why(st.get("old")).startsWith("It uses a part of the cheat format"), "a code type the host does not run");
+        check(Cheats.why(st.get("dies")).startsWith("The game stopped this cheat"), "any other refusal");
+        check(!Cheats.refused(st.get("cave #2")) && Cheats.why(st.get("cave #2")).startsWith("Its change waits") && Cheats.why(st.get("heap")).startsWith("It found nothing"), "running, and what it waits for");
+        check(Cheats.status(null) == null && Cheats.status("") == null && !Cheats.refused(null) && Cheats.why(null) == null, "no status: nothing is said");
+        String s0 = Cheats.stamp(folder);
+        check(s0.equals(Cheats.stamp(folder)), "the imported files as they were: the same stamp");
+        Cheats.importFile(folder, u("build " + B + "\n[Late]\n04000000 00000010 00000001\n"), "late.txt", BUILDS);
+        check(!s0.equals(Cheats.stamp(folder)), "a file imported during play: another stamp");
         System.out.println("ok");
     }
 }

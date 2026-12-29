@@ -23,6 +23,7 @@ The test app starts empty: it needs its own keys, firmware and game folders (the
 pushed or uploaded.
 
 1. Put the release date in the in-app changelog heading (`## <version> (<date>)`), run `python peanuts/scripts/issue_forms.py` and `python peanuts/scripts/games_catalog.py --refresh`, commit.
+   Give the new games their version: `python -I tools/compat/added.py next <version>`, then `python -I tools/compat/games_list.py build`, and commit both files.
    Write the notes with `docs/release-notes-template.md` and check them: `python -I tools/release/lint_notes.py --version <version>` (and the GitHub
    notes file: `python -I tools/release/lint_notes.py <notes file>`). A FAIL stops `release.ps1`; read the WARN lines too.
    Then the public pages' own texts, which nobody can write for you:
@@ -49,6 +50,16 @@ pushed or uploaded.
    It first checks the `-Notes` file with `lint_notes.py` as well, then tags `v<version>`, pushes the branch and tag to the private repo and to the public one, makes the release "3decker-NX <version>" with the standard
    APK first, then Legacy and Mali, and checks that GitHub calls it the latest with all three APKs. Last, it updates the public pages (below).
 
+## The list of added games
+
+Every version's GitHub notes end with the full list of the games it adds, folded, in English and Spanish, and a second list of the games already there that
+got a newer game version. `added_games.py` makes both from the profiles (the last public release against the commit that is released), so commit first:
+
+```
+python -I tools/release/added_games.py write <notes file> --version <version>   # adds it, or replaces the one that is there
+python -I tools/release/added_games.py check <notes file> --version <version>   # what release.ps1 runs: it stops when the list is missing or old
+```
+
 ## The public pages
 
 `public_pages.py` keeps three pages up with each release. It writes only between their marks; every other word is written by hand.
@@ -72,6 +83,12 @@ script says what to run again; a page already up to date is left alone. A beta d
 To change the download page by hand, edit a copy of `index.html`, keep its `<!-- news:begin -->` and `<!-- news:end -->` marks, and publish it with
 `publish --only site --page <file> --push`.
 
+**The full list of games** (`games/index.html`, branch `gh-pages`) is not made by `public_pages.py`: after publishing, make it again and commit it to `gh-pages`:
+
+```
+python -I tools/release/games_page.py android/app/src/main/assets/3decker-nx/games.tsv <version> <gh-pages worktree>/games/index.html
+```
+
 The signing key is read from `NX_SIGN_STORE`, `NX_SIGN_ALIAS`, `NX_SIGN_PASS`, or from the `KEY=value` lines of `-SignFile` (default
 `.3decker-nx\sign.txt` in the user's folder). `-SkipBuild` checks APKs already in `android/app/out`; `-Force` lets a dry run go on past a dirty tree, a used
 tag or an unreleased changelog, to try the script.
@@ -79,5 +96,6 @@ tag or an unreleased changelog, to try the script.
 ## The reports Worker's snapshot, at each version
 
 `python -I tools/release/reports_snapshot.py refresh --repo <clone of 3decker-NX-reports>` makes `worker/snapshot.js` anew (the reports older than the newest
-200, already reduced) and tests it; then commit and push it there, and deploy the Worker with it. `check` only says how many reports still fit. Both end with
-code 3 and `ALARM` when fewer than 300 do, in the clone or in the live Worker: deploy then, without waiting for a version. Code 4: the live Worker did not answer, so ask again later.
+200, already reduced) and tests it; then commit and push it there, and deploy the Worker with it. `check` only says how many reports still fit. Between versions the
+Worker's timer keeps the newer ones (`tools/reports/worker/grow.js`), so no daily deploy is needed. Both end with code 3 and `ALARM` when fewer than 300 fit in the live Worker, which
+means the timer is not keeping up: deploy a new snapshot then, without waiting for a version. Code 4: the live Worker did not answer, so ask again later.

@@ -12,6 +12,8 @@
 //   8. a pause of the game's own that is still under way is waited for (the stop returned at once with that thread running, and nobody left to stop it);
 //   9. a thread that exits while a stop waits for it does not hold the stop up;
 //  10. two stoppers at once: one at a time, the second waits for the first within its bound, and is told "busy" (-2) when the bound is too short;
+//  12. (3DECKER-NX) a thread inside nvnWindowAcquireTexture, in its pacing sleep or waiting for the present queue, does not hold the stop up (hle_nvn.c's own code, cut out by the
+//      Makefile), and touches nothing of the game's while it is marked as waiting;
 //  11. where the threads stand: a return address on a thread's stack and a thread in a native wait are found in a code range, not only a pc.
 //  12. the suspended application: threads that never leave game code are held soon after, stay held through a stop and resume of all threads and through a signal, and run
 //      again after the resume; a suspend that ends at once holds nobody, and a thread the host made for itself runs on.
@@ -147,6 +149,7 @@ static void *stopper(void *arg) {
 static void *hold_stop(void *arg) { (void)arg; if (dm_guest_stop_all(1000000000ull) == 0) { atomic_store(&g_holders, 1); usleep(60000); atomic_store(&g_holders, 0); dm_guest_resume_all(); } return NULL; }
 
 void dm_thread_enter(uint64_t entry, uint64_t arg, uint64_t sp) {   // the assembly switch to a guest stack, as a C call
+    ((thr_t *)pthread_getspecific(g_keythr))->stack_top = (uint64_t)(uintptr_t)__builtin_frame_address(0);   // as the game's CreateThread names it: without one the search of a stack goes on for 1 MB, into what is mapped after it
     (void)sp; ((void (*)(uint64_t))entry)(arg);
     uint64_t r[32] = {0}; svc_thread(0x0A, r); abort();
 }
@@ -174,6 +177,59 @@ int dm_guest_stop_all(uint64_t timeout_ns); void dm_guest_resume_all(void); int 
 
 // This thread counts as a game thread, so the suspend signals it too, and a usleep would return at once
 static void nap(uint64_t us) { for (uint64_t end = now_ns() + us * 1000; now_ns() < end; ) usleep(1000); }
+
+// ---- 12: hle_nvn.c's acquire and its pacing sleep, over a graphics layer that only waits ----
+#include "nvn_obj.h"
+#include <sys/mman.h>
+#undef NVN
+#define NVN(name, ret, ...) static ret h_##name(__VA_ARGS__)
+typedef struct { win_t win; int idx; } acq_t;   // the game's: the window and the index the call answers in
+static acq_t *g_acq;                            // on a page of its own, out of reach while the thread is marked as waiting
+static _Atomic int g_acq_waits;                 // inside a wait now
+static uint64_t g_acq_ns;
+static void acq_wait(void) { atomic_store(&g_acq_waits, 1); uint64_t e = now_ns() + g_acq_ns; while (now_ns() < e) usleep(1000); atomic_store(&g_acq_waits, 0); }
+static void acq_native_wait(int entering) {
+    if (entering) dm_thread_native_wait(1);
+    if (mprotect(g_acq, 4096, entering ? PROT_NONE : PROT_READ | PROT_WRITE)) abort();
+    if (!entering) dm_thread_native_wait(0);
+}
+static uint64_t g_acq_wait_ns, g_pq_wait_ns, g_fs_start, g_fs_wait, g_fs_settle_at, g_frame; static _Atomic uint64_t g_fs_settle_seq;
+static uint64_t present_period(const win_t *o) { (void)o; return 33333333; }
+static uint64_t rt_period_ns(const win_t *o, uint64_t p) { (void)o; (void)p; return 0; }
+static void set_time_constraint(uint64_t p) { (void)p; }
+static void rt_comp_tick(uint64_t p) { (void)p; }
+static void trow(uint64_t f, const char *n, double v) { (void)f; (void)n; (void)v; }
+static int link_wait(const win_t *o, uint64_t t) { (void)o; (void)t; return 0; }
+int mtl_snap_on(void) { return 0; }
+int mtl_link_active(void) { return 0; }
+int mtl_link_stalled(void) { return 0; }
+uint64_t mtl_snap_acquire_wait(void) { return 0; }
+void mtl_present_wait(uint64_t tk) { (void)tk; acq_wait(); }
+static uint64_t mtl_acquire_fence(uint64_t f) { return f; }
+static void acq_timebase(plat_timebase_t *tb) { tb->numer = tb->denom = 1; }
+static void acq_wait_until(uint64_t t) { (void)t; acq_wait(); }
+#define plat_timebase acq_timebase
+#define plat_abs_time now_ns
+#define plat_wait_until acq_wait_until
+#define dm_thread_native_wait(entering) acq_native_wait(entering)
+static void sleep_until_ns(uint64_t dl);
+#include "acquire_body.h"
+#undef dm_thread_native_wait
+static work_t g_acquirer;
+__attribute__((noinline)) static void acq_call(void) { h_nvnWindowAcquireTexture((NVNwindow *)&g_acq->win, NULL, &g_acq->idx); }
+GUEST static void guest_acquire(work_t *w) { acq_call(); while (!atomic_load(&w->quit)) { atomic_fetch_add(&w->a, 1); atomic_fetch_add(&w->b, 1); } }
+static void t_acquire(uint64_t arg) { guest_acquire((work_t *)arg); }
+static void acquire_case(int present, const char *what) {
+    g_acq = mmap(NULL, 4096, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0); assert(g_acq != MAP_FAILED);
+    memset(&g_acquirer, 0, sizeof g_acquirer); g_acq_ns = 60000000;
+    g_acq->win.ntex = 2; if (present) g_acq->win.ticket[0] = 7; else g_acq->win.avail[0] = now_ns() + 1000000000ull;
+    start(t_acquire, &g_acquirer); while (!atomic_load(&g_acq_waits)) usleep(50);
+    int r = dm_guest_stop_all(20000000ull);   // the cheats' bound (peanuts_cheats.inc PN_STOP_NS)
+    int quiet = 0; if (r == 0) { usleep(80000); quiet = !atomic_load(&g_acq_waits) && !sum(&g_acquirer); dm_guest_resume_all(); }   // the wait ends while all is stopped
+    check(r == 0 && quiet, what);
+    until_moving(&g_acquirer); check(1, "and it runs the game's code after the resume");
+    atomic_store(&g_acquirer.quit, 1); usleep(20000);
+}
 
 int main(void) {
     signal(SIGALRM, on_alarm); alarm(60);
@@ -301,7 +357,7 @@ int main(void) {
     check(pc1 >= NSPIN, "and the threads standing in game code are still counted there");
     atomic_store(&g_outer_wait.in_host, 0); until_moving(&g_outer_wait);
 
-    // 12
+    // 13
     work_t *sp = g_spin;
     atomic_store(&g_suspended, 1); dm_guest_suspend_threads(1);
     int kept = 0; uint64_t at[NSPIN];
@@ -319,6 +375,10 @@ int main(void) {
     check(1, "after the suspend they run again");
     atomic_store(&g_suspended, 1); dm_guest_suspend_threads(1); atomic_store(&g_suspended, 0); dm_guest_suspend_threads(0); nap(900000);
     check(!still(sp, NSPIN), "a suspend that ends at once holds nobody");
+
+    // 12
+    acquire_case(0, "a thread in the acquire's pacing sleep (60 ms) does not hold the stop up, and stays out of game code when the sleep ends");
+    acquire_case(1, "nor does one that waits there for the present queue to give the texture back");
 
     // 6
     int bad = 0, gave_up = 0;

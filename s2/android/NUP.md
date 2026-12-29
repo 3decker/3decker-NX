@@ -100,7 +100,8 @@ works (`/proc/self/fd/<n>` reopened by path is not reliable on every provider). 
 ## Tools (Python: dm/tools/nup.py and its users)
 
 - `dm/tools/nup.py`: reader. Checks a `.nup` per SPEC §6.1 (TOC SHA-256 before any TOC value is used, bounds, no overlapping
-  extents but shared ones, sorted acyclic directories; unknown codec, kind, flags refused), lists packages, resolves selectors,
+  extents but shared ones, acyclic directories with no name twice; unknown codec, kind, flags refused), lists packages, resolves selectors,
+  (a directory whose children the writer listed in another order, against the SPEC, is put in name order in memory, here and in the host's `nup_image.h`: issue 4394)
   and gives walk / list / stat / read and seekable streams. zstd: in memory up to 64 MiB (a read near the start decodes only that far), streamed above that, a temp file in
   `$DM_TEMP` only when a caller needs a descriptor for mmap. CLI: `packages`, `ls`, `cat`, `verify`.
 - `dm/tools/romfs.py` (`Path`, `open`, `os`, `mmap` for paths inside images) is the access layer: a path with `.nup:` goes to

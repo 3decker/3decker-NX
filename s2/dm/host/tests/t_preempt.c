@@ -2,7 +2,20 @@
 // to model a host dispatch delay: it is guest-runnable as soon as StartThread or
 // a signal makes it ready, even though Mach still reports it stopped. Its payload
 // must precede the lower-priority caller's return, including delays over 5 ms.
+#include "../plat/plat.h"
+#include <stdatomic.h>
+#include <time.h>
+// What a phone short of processors does to the thread that wakes another: it is runnable and gets no processor (off_cpu), which nobody can order from a kernel
+static _Atomic int off_cpu;
+static int test_run_state(plat_thread_t t) { return atomic_load(&off_cpu) ? 1 : plat_thread_run_state(t); }
+static int64_t test_cpu_us(plat_thread_t t) { return atomic_load(&off_cpu) ? 1000 : plat_thread_cpu_us(t); }
+static __thread unsigned naps;   // how often this thread slept in the host code: whether a request waited, without a clock that a loaded PC stretches
+static int test_nanosleep(const struct timespec *a, struct timespec *b) { naps++; return nanosleep(a, b); }
+#define plat_thread_run_state test_run_state
+#define plat_thread_cpu_us test_cpu_us
+#define nanosleep test_nanosleep
 #include "../hle_thread.c"
+#undef nanosleep
 #include <assert.h>
 #include <unistd.h>
 
@@ -74,7 +87,7 @@ static void condition_order(void) {
 static void *work(void *arg) {
     (void)arg;
     pthread_setspecific(g_keythr, &worker);
-    worker.mport = pthread_mach_thread_np(pthread_self());
+    worker.mport = plat_thread_of(pthread_self());
     if (wait_kind == 0) {
         pthread_mutex_lock(&G);
         worker_ready = 1;
@@ -104,7 +117,7 @@ static void *work(void *arg) {
 static void *dispatch(void *arg) {
     (void)arg;
     usleep(dispatch_us);
-    assert(thread_resume(worker.mport) == KERN_SUCCESS);
+    plat_thread_resume(worker.mport);
     return NULL;
 }
 static int delayed_wake(unsigned delay, int kind, int exclusion) {
@@ -135,7 +148,7 @@ static int delayed_wake(unsigned delay, int kind, int exclusion) {
         if (waiting) break;
         usleep(100);
     }
-    assert(thread_suspend(worker.mport) == KERN_SUCCESS);
+    assert(!plat_thread_suspend(worker.mport));
     dispatch_us = delay; assert(!pthread_create(&d, NULL, dispatch, NULL));
     if (kind == 0) { r[0] = worker.handle; svc_thread(0x09, r); }
     else if (kind == 4) { r[0] = event_write; svc_thread(0x11, r); }
@@ -143,7 +156,9 @@ static int delayed_wake(unsigned delay, int kind, int exclusion) {
     else { r[0] = (uint64_t)&mutex_word; svc_thread(0x1B, r); }
     assert(r[0] == 0);
     self->mask = self_mask;
-    pthread_mutex_lock(&G); int ordered = atomic_load(&payload) == 2 && worker.exited; pthread_mutex_unlock(&G);
+    pthread_mutex_lock(&G); int ordered = atomic_load(&payload) == 2 && worker.exited;
+    if (exclusion == 5) { worker.pause_req = 0; pthread_cond_broadcast(&worker.pcv); }   // the resume of the suspension: the thread stands still until then
+    pthread_mutex_unlock(&G);
     pthread_join(d, NULL); pthread_join(w, NULL);
     pthread_mutex_lock(&G); g_all = worker.all;
     unsigned slot = worker.handle - 0x1000; g_h[slot].type = O_FREE; g_h[slot].obj = NULL;
@@ -318,7 +333,7 @@ static void *request_work(void *arg) {
     atomic_store(&payload, 2);
     thread_exit(t); return NULL;
 }
-static int service_request_start(int calls) {
+static int service_request_start(int calls, unsigned off_us) {
     static thr_t t; uint64_t r[32] = {0};
     memset(&t, 0, sizeof t);
     pthread_cond_init(&t.cv, NULL); pthread_cond_init(&t.pcv, NULL);
@@ -328,9 +343,11 @@ static int service_request_start(int calls) {
     atomic_store(&request_busy, 0); atomic_store(&request_seen, 0); atomic_store(&payload, 0);
     pthread_t w; assert(!pthread_create(&w, NULL, request_work, &t));
     for (;;) { pthread_mutex_lock(&G); int ready = worker_ready; pthread_mutex_unlock(&G); if (ready) break; usleep(100); }
+    atomic_store(&off_cpu, off_us != 0);
     r[0] = t.handle; svc_thread(0x09, r); assert(r[0] == 0);
     int held = atomic_load(&payload) == 2;   // the worker finished before the starter came back
-    atomic_store(&request_busy, 1);          // the store the game makes after StartThread
+    if (off_us) usleep(off_us);
+    atomic_store(&request_busy, 1); atomic_store(&off_cpu, 0);          // the store the game makes after StartThread
     pthread_join(w, NULL);
     int seen = atomic_load(&request_seen), busy = atomic_load(&request_busy);
     pthread_mutex_lock(&G); g_all = t.all;
@@ -339,12 +356,326 @@ static int service_request_start(int calls) {
     pthread_cond_destroy(&t.cv); pthread_cond_destroy(&t.pcv);
     // Without a request the starter is held to the end, so the flag stays set (the old behaviour of every file system call); with one the worker sees the flag and clears it
     int ok = calls ? !held && seen == 1 && busy == 0 : held && seen == 0 && busy == 1;
-    printf("%s: started worker with %d service requests: starter held to its end %d, worker saw the flag %d, flag afterwards %d\n", ok ? "PASS" : "FAIL", calls, held, seen, busy);
+    printf("%s: started worker with %d service requests%s: starter held to its end %d, worker saw the flag %d, flag afterwards %d\n", ok ? "PASS" : "FAIL", calls, off_us ? ", the starter off the processor" : "", held, seen, busy);
     return ok;
 }
+// 3DECKER-NX begin (as dm/host/tests/t_preempt.c): a long-lived worker on another core (like BotW's SaveMgrThread on core 1, prio 46) woken via SignalProcessWideKey + ArbitrateUnlock whose first
+// save-mount request waits for its waker to return to guest code + the remaining 200 us post-wake window, while non-save requests preserve wake_by without waiting,
+// stale wakes (>= 200 us), blocking sleeps, HLE event wakes, and thread-exit waits never stall (#299)
+static uint32_t wake_lk, wake_cv;
+static _Atomic int wake_done, wake_kept, wake_cleared;
+static void *request_wake_work(void *arg) {
+    thr_t *t = arg; pthread_setspecific(g_keythr, t); t->host_work = &dm_host_work;
+    uint64_t r[32] = {0};
+    st32((uint64_t)&wake_lk, t->handle);
+    pthread_mutex_lock(&G); worker_ready = 1; pthread_mutex_unlock(&G);
+    r[0] = (uint64_t)&wake_lk; r[1] = (uint64_t)&wake_cv; r[2] = t->handle; r[3] = (uint64_t)-1ll;
+    svc_thread(0x1C, r);
+    st32((uint64_t)&wake_lk, 0);
+    dm_thread_service_request();   // non-save preamble must not consume wake_by
+    pthread_mutex_lock(&G); atomic_store(&wake_kept, atomic_load(&t->wake_by) != NULL); pthread_mutex_unlock(&G);
+    dm_thread_save_request();
+    pthread_mutex_lock(&G); atomic_store(&wake_cleared, atomic_load(&t->wake_by) == NULL); pthread_mutex_unlock(&G);
+    atomic_store(&request_seen, atomic_load(&request_busy));
+    atomic_store(&request_busy, 0);
+    atomic_store(&wake_done, 1);
+    thread_exit(t); return NULL;
+}
+static int service_request_wake(unsigned off_us) {
+    static thr_t t; uint64_t r[32] = {0};
+    memset(&t, 0, sizeof t);
+    pthread_cond_init(&t.cv, NULL); pthread_cond_init(&t.pcv, NULL);
+    t.prio = 46; t.core = 1; t.mask = 2; t.started = 1; t.entered = 1;
+    pthread_mutex_lock(&G); t.handle = h_new(O_THREAD, &t); t.all = g_all; g_all = &t; pthread_mutex_unlock(&G);
+    wake_lk = 0; wake_cv = 0; worker_ready = 0;
+    atomic_store(&request_busy, 0); atomic_store(&request_seen, 0); atomic_store(&wake_done, 0);
+    atomic_store(&wake_kept, 0); atomic_store(&wake_cleared, 0);
+    pthread_t w; assert(!pthread_create(&w, NULL, request_wake_work, &t));
+    for (;;) { pthread_mutex_lock(&G); int ready = worker_ready && t.wkind == 2; pthread_mutex_unlock(&G); if (ready) break; usleep(100); }
+    st32((uint64_t)&wake_lk, main_handle); atomic_store(&off_cpu, off_us != 0);
+    r[0] = (uint64_t)&wake_cv; r[1] = 1; svc_thread(0x1D, r);
+    r[0] = (uint64_t)&wake_lk; svc_thread(0x1B, r);
+    { uint64_t s = now_ns(); while (now_ns() - s < 80000) {} }   // post-SVC guest instructions before publishing the busy flag (a spin: usleep overshoots 200 us on a loaded host)
+    if (off_us) usleep(off_us);
+    atomic_store(&request_busy, 1); atomic_store(&off_cpu, 0);   // the store the game makes right after SendMessageQueue returns
+    pthread_join(w, NULL);
+    int seen = atomic_load(&request_seen), busy = atomic_load(&request_busy), done = atomic_load(&wake_done);
+    int kept = atomic_load(&wake_kept), cleared = atomic_load(&wake_cleared);
+    pthread_mutex_lock(&G); g_all = t.all;
+    unsigned slot = t.handle - 0x1000; g_h[slot].type = O_FREE; g_h[slot].obj = NULL;
+    pthread_mutex_unlock(&G);
+    pthread_cond_destroy(&t.cv); pthread_cond_destroy(&t.pcv);
+    int ok = done && kept && cleared && seen == 1 && busy == 0;
+    printf("%s: woken cross-core save worker%s: kept %d, cleared %d, worker saw the flag %d, flag afterwards %d\n", ok ? "PASS" : "FAIL", off_us ? ", the waker off the processor" : "", kept, cleared, seen, busy);
+    return ok;
+}
+// The whole wait of a request has one limit (WAKER_WAIT_NS): here the waker (or starter) needs most of it to leave its call, and then does not come to run again
+static _Atomic uint64_t limit_took; static uint64_t limit_epoch;
+static void *limit_work(void *arg) {
+    thr_t *t = arg; pthread_setspecific(g_keythr, t); t->host_work = &dm_host_work;
+    thr_t *m = h_get(main_handle, O_THREAD);
+    pthread_mutex_lock(&G); t->nhand = 1; t->hand[0].by = m; t->hand[0].epoch = limit_epoch;
+    if (t->prio == 46) { t->wake_epoch = limit_epoch; t->wake_in_svc = 0; atomic_store(&t->wake_by, m); } else { t->start_by = m; t->start_epoch = limit_epoch; }
+    pthread_mutex_unlock(&G);
+    uint64_t s = now_ns(); if (t->prio == 46) dm_thread_save_request(); else dm_thread_service_request();
+    atomic_store(&limit_took, now_ns() - s);
+    pthread_mutex_lock(&G); hand_leave(t); pthread_mutex_unlock(&G);
+    thread_exit(t); return NULL;
+}
+static int request_limit(int save) {
+    static thr_t t; memset(&t, 0, sizeof t);
+    pthread_cond_init(&t.cv, NULL); pthread_cond_init(&t.pcv, NULL);
+    t.prio = save ? 46 : 45; t.core = 1; t.mask = 2; t.started = 1; t.entered = 1;
+    thr_t *m = h_get(main_handle, O_THREAD); atomic_store(&limit_took, 0); atomic_store(&off_cpu, 1);
+    pthread_mutex_lock(&G); t.handle = h_new(O_THREAD, &t); t.all = g_all; g_all = &t; limit_epoch = atomic_load(&m->hand_epoch); pthread_mutex_unlock(&G);
+    pthread_t w; assert(!pthread_create(&w, NULL, limit_work, &t));
+    usleep(150000); atomic_fetch_add(&m->hand_epoch, 1);   // back from the call after 150 ms
+    pthread_join(w, NULL); atomic_store(&off_cpu, 0);      // (this thread sleeps meanwhile: it uses no processor time)
+    pthread_mutex_lock(&G); g_all = t.all;
+    unsigned slot = t.handle - 0x1000; g_h[slot].type = O_FREE; g_h[slot].obj = NULL;
+    pthread_mutex_unlock(&G);
+    pthread_cond_destroy(&t.cv); pthread_cond_destroy(&t.pcv);
+    unsigned ms = (unsigned)(atomic_load(&limit_took) / 1000000); int ok = ms >= 150 && ms < 300;
+    printf("%s: %s whose other thread never comes back to run: %u ms (one limit of 200 ms)\n", ok ? "PASS" : "FAIL", save ? "a request on a save" : "a service request", ms);
+    return ok;
+}
+static unsigned g_stale_naps, g_svc_naps;
+static _Atomic int main_waits;   // main has made its last call and is about to block in a join
+static void main_blocked(void) {   // until it does: runnable, it would be waited for
+    thr_t *m = h_get(main_handle, O_THREAD);
+    while (!atomic_load(&main_waits) || plat_thread_run_state(m->mport) != 3) usleep(100);
+}
+static _Atomic int g_stale_kept, g_stale_cleared, g_sleep_cleared, g_samecore_seen;
+static void *stale_wake_work(void *arg) {
+    thr_t *t = arg; pthread_setspecific(g_keythr, t); t->host_work = &dm_host_work;
+    uint64_t r[32] = {0};
+    st32((uint64_t)&wake_lk, t->handle);
+    pthread_mutex_lock(&G); worker_ready = 1; pthread_mutex_unlock(&G);
+    r[0] = (uint64_t)&wake_lk; r[1] = (uint64_t)&wake_cv; r[2] = t->handle; r[3] = (uint64_t)-1ll;
+    svc_thread(0x1C, r);
+    st32((uint64_t)&wake_lk, 0);
+    main_blocked(); usleep(500);   // epoch moved well over 200 us ago: both calls must skip the 200 us sleep
+    unsigned a = naps; dm_thread_service_request(); unsigned b = naps;
+    pthread_mutex_lock(&G); atomic_store(&g_stale_kept, atomic_load(&t->wake_by) != NULL); pthread_mutex_unlock(&G);
+    dm_thread_save_request(); unsigned c = naps;
+    pthread_mutex_lock(&G); atomic_store(&g_stale_cleared, atomic_load(&t->wake_by) == NULL); pthread_mutex_unlock(&G);
+    g_svc_naps = b - a; g_stale_naps = c - b;
+    thread_exit(t); return NULL;
+}
+static void *samecore_save_work(void *arg) {
+    thr_t *t = arg; pthread_setspecific(g_keythr, t); t->host_work = &dm_host_work;
+    uint64_t r[32] = {0};
+    st32((uint64_t)&wake_lk, t->handle);
+    pthread_mutex_lock(&G); worker_ready = 1; pthread_mutex_unlock(&G);
+    r[0] = (uint64_t)&wake_lk; r[1] = (uint64_t)&wake_cv; r[2] = t->handle; r[3] = (uint64_t)-1ll;
+    svc_thread(0x1C, r);
+    st32((uint64_t)&wake_lk, 0);
+    dm_thread_save_request();   // main is still held inside 0x1B (hand_epoch unchanged): must release it, wait for hand_epoch, then wait 200 us
+    atomic_store(&g_samecore_seen, atomic_load(&request_busy));
+    atomic_store(&request_busy, 0);
+    thread_exit(t); return NULL;
+}
+static void *sleep_clear_work(void *arg) {
+    thr_t *t = arg; pthread_setspecific(g_keythr, t); t->host_work = &dm_host_work;
+    uint64_t r[32] = {0};
+    st32((uint64_t)&wake_lk, t->handle);
+    pthread_mutex_lock(&G); worker_ready = 1; pthread_mutex_unlock(&G);
+    r[0] = (uint64_t)&wake_lk; r[1] = (uint64_t)&wake_cv; r[2] = t->handle; r[3] = (uint64_t)-1ll;
+    svc_thread(0x1C, r);
+    st32((uint64_t)&wake_lk, 0);
+    dm_thread_service_request();   // clears nhand but preserves wake_by
+    r[0] = 50000; svc_thread(0x0B, r);   // blocking sleep must still clear wake_by
+    pthread_mutex_lock(&G); atomic_store(&g_sleep_cleared, atomic_load(&t->wake_by) == NULL); pthread_mutex_unlock(&G);
+    thread_exit(t); return NULL;
+}
+static void *exit_target_work(void *arg) {
+    thr_t *t = arg; pthread_setspecific(g_keythr, t); t->host_work = &dm_host_work;
+    pthread_mutex_lock(&G); worker_ready = 1; while (!t->started) pthread_cond_wait(&t->cv, &G); pthread_mutex_unlock(&G);
+    usleep(200);
+    thread_exit(t); return NULL;
+}
+static uint32_t g_hle_er;
+static _Atomic int g_hle_wake_seen, g_svcleave_seen;
+static unsigned g_reenter_naps;
+static void *hle_wait_work(void *arg) {
+    thr_t *t = arg; pthread_setspecific(g_keythr, t); t->host_work = &dm_host_work;
+    uint64_t r[32] = {0};
+    pthread_mutex_lock(&G); worker_ready = 1; pthread_mutex_unlock(&G);
+    r[0] = 0; r[1] = (uint64_t)&g_hle_er; r[2] = 1; r[3] = (uint64_t)-1ll;
+    svc_thread(0x18, r);
+    pthread_mutex_lock(&G);
+    atomic_store(&g_hle_wake_seen, atomic_load(&t->wake_by) != NULL);
+    pthread_mutex_unlock(&G);
+    thread_exit(t); return NULL;
+}
+static void *svcleave_stall_work(void *arg) {
+    thr_t *t = arg; pthread_setspecific(g_keythr, t); t->host_work = &dm_host_work;
+    uint64_t r[32] = {0};
+    pthread_mutex_lock(&G); worker_ready = 1; pthread_mutex_unlock(&G);
+    r[0] = (uint64_t)&wake_lk; r[1] = (uint64_t)&wake_cv; r[2] = t->handle; r[3] = (uint64_t)-1ll;
+    svc_thread(0x1C, r);
+    st32((uint64_t)&wake_lk, 0);
+    dm_thread_service_request();
+    dm_thread_save_request();
+    atomic_store(&g_svcleave_seen, atomic_load(&request_busy));
+    atomic_store(&request_busy, 0);
+    thread_exit(t); return NULL;
+}
+static void *reenter_svc_work(void *arg) {
+    thr_t *t = arg; pthread_setspecific(g_keythr, t); t->host_work = &dm_host_work;
+    uint64_t r[32] = {0};
+    pthread_mutex_lock(&G); worker_ready = 1; pthread_mutex_unlock(&G);
+    r[0] = (uint64_t)&wake_lk; r[1] = (uint64_t)&wake_cv; r[2] = t->handle; r[3] = (uint64_t)-1ll;
+    svc_thread(0x1C, r);
+    st32((uint64_t)&wake_lk, 0);
+    while (!atomic_load(&main_waits)) usleep(100);   // main has left 0x1B and entered a blocking SVC
+    usleep(500);
+    dm_thread_service_request();
+    unsigned n = naps; dm_thread_save_request(); g_reenter_naps = naps - n;
+    thread_exit(t); return NULL;
+}
+static int save_request_narrowed_cases(void) {
+    // 1. Stale wake (>= 200 us): dm_thread_service_request keeps wake_by, dm_thread_save_request clears it without sleeping
+    static thr_t t; uint64_t r[32] = {0};
+    memset(&t, 0, sizeof t); pthread_cond_init(&t.cv, NULL); pthread_cond_init(&t.pcv, NULL);
+    t.prio = 46; t.core = 1; t.mask = 2; t.started = 1; t.entered = 1;
+    pthread_mutex_lock(&G); t.handle = h_new(O_THREAD, &t); t.all = g_all; g_all = &t; pthread_mutex_unlock(&G);
+    wake_lk = 0; wake_cv = 0; worker_ready = 0; g_svc_naps = g_stale_naps = 99; atomic_store(&main_waits, 0);
+    atomic_store(&g_stale_kept, 0); atomic_store(&g_stale_cleared, 0);
+    pthread_t w; assert(!pthread_create(&w, NULL, stale_wake_work, &t));
+    for (;;) { pthread_mutex_lock(&G); int ready = worker_ready && t.wkind == 2; pthread_mutex_unlock(&G); if (ready) break; usleep(100); }
+    st32((uint64_t)&wake_lk, main_handle);
+    r[0] = (uint64_t)&wake_cv; r[1] = 1; svc_thread(0x1D, r);
+    r[0] = (uint64_t)&wake_lk; svc_thread(0x1B, r);
+    atomic_store(&main_waits, 1);
+    pthread_join(w, NULL);
+    pthread_mutex_lock(&G); g_all = t.all;
+    unsigned slot = t.handle - 0x1000; g_h[slot].type = O_FREE; g_h[slot].obj = NULL;
+    pthread_mutex_unlock(&G);
+    pthread_cond_destroy(&t.cv); pthread_cond_destroy(&t.pcv);
+    int fast_stale = atomic_load(&g_stale_kept) && atomic_load(&g_stale_cleared) && !g_svc_naps && !g_stale_naps;
+
+    // 2. Same-core higher-priority wake: waker still inside 0x1B (!moved path) is released and waited out
+    memset(&t, 0, sizeof t); pthread_cond_init(&t.cv, NULL); pthread_cond_init(&t.pcv, NULL);
+    t.prio = 30; t.core = 0; t.mask = 1; t.started = 1; t.entered = 1;
+    pthread_mutex_lock(&G); t.handle = h_new(O_THREAD, &t); t.all = g_all; g_all = &t; pthread_mutex_unlock(&G);
+    wake_lk = 0; wake_cv = 0; worker_ready = 0; atomic_store(&request_busy, 0); atomic_store(&g_samecore_seen, 0);
+    assert(!pthread_create(&w, NULL, samecore_save_work, &t));
+    for (;;) { pthread_mutex_lock(&G); int ready = worker_ready && t.wkind == 2; pthread_mutex_unlock(&G); if (ready) break; usleep(100); }
+    st32((uint64_t)&wake_lk, main_handle);
+    r[0] = (uint64_t)&wake_cv; r[1] = 1; svc_thread(0x1D, r);
+    r[0] = (uint64_t)&wake_lk; svc_thread(0x1B, r);
+    { uint64_t s = now_ns(); while (now_ns() - s < 80000) {} }
+    atomic_store(&request_busy, 1);
+    pthread_join(w, NULL);
+    int samecore_ok = atomic_load(&g_samecore_seen) == 1 && atomic_load(&request_busy) == 0;
+    pthread_mutex_lock(&G); g_all = t.all;
+    slot = t.handle - 0x1000; g_h[slot].type = O_FREE; g_h[slot].obj = NULL;
+    pthread_mutex_unlock(&G);
+    pthread_cond_destroy(&t.cv); pthread_cond_destroy(&t.pcv);
+
+    // 3. Blocking SleepThread clears wake_by even after dm_thread_service_request cleared nhand
+    memset(&t, 0, sizeof t); pthread_cond_init(&t.cv, NULL); pthread_cond_init(&t.pcv, NULL);
+    t.prio = 46; t.core = 1; t.mask = 2; t.started = 1; t.entered = 1;
+    pthread_mutex_lock(&G); t.handle = h_new(O_THREAD, &t); t.all = g_all; g_all = &t; pthread_mutex_unlock(&G);
+    wake_lk = 0; wake_cv = 0; worker_ready = 0; atomic_store(&g_sleep_cleared, 0);
+    assert(!pthread_create(&w, NULL, sleep_clear_work, &t));
+    for (;;) { pthread_mutex_lock(&G); int ready = worker_ready && t.wkind == 2; pthread_mutex_unlock(&G); if (ready) break; usleep(100); }
+    st32((uint64_t)&wake_lk, main_handle);
+    r[0] = (uint64_t)&wake_cv; r[1] = 1; svc_thread(0x1D, r);
+    r[0] = (uint64_t)&wake_lk; svc_thread(0x1B, r);
+    pthread_join(w, NULL);
+    int sleep_ok = atomic_load(&g_sleep_cleared);
+    pthread_mutex_lock(&G); g_all = t.all;
+    slot = t.handle - 0x1000; g_h[slot].type = O_FREE; g_h[slot].obj = NULL;
+    pthread_mutex_unlock(&G);
+    pthread_cond_destroy(&t.cv); pthread_cond_destroy(&t.pcv);
+
+    // 4. Thread exit and HLE event wakes never set wake_by (joiner does not stall on exiting thread)
+    thr_t *cur_thr = pthread_getspecific(g_keythr);
+    atomic_store(&cur_thr->wake_by, NULL);
+    memset(&t, 0, sizeof t); pthread_cond_init(&t.cv, NULL); pthread_cond_init(&t.pcv, NULL);
+    t.prio = 44; t.core = 0; t.mask = 1;
+    pthread_mutex_lock(&G); t.handle = h_new(O_THREAD, &t); t.all = g_all; g_all = &t; pthread_mutex_unlock(&G);
+    worker_ready = 0;
+    assert(!pthread_create(&w, NULL, exit_target_work, &t));
+    for (;;) { pthread_mutex_lock(&G); int ready = worker_ready; pthread_mutex_unlock(&G); if (ready) break; usleep(100); }
+    r[0] = t.handle; svc_thread(0x09, r);
+    r[0] = 0; r[1] = (uint64_t)&t.handle; r[2] = 1; r[3] = (uint64_t)-1ll;
+    svc_thread(0x18, r);
+    pthread_join(w, NULL);
+    int no_exit_wake = atomic_load(&cur_thr->wake_by) == NULL;
+    pthread_mutex_lock(&G); g_all = t.all;
+    slot = t.handle - 0x1000; g_h[slot].type = O_FREE; g_h[slot].obj = NULL;
+    pthread_mutex_unlock(&G);
+    pthread_cond_destroy(&t.cv); pthread_cond_destroy(&t.pcv);
+
+    // 5. HLE event signal never sets wake_by on a woken waiter
+    uint32_t ew = 0; g_hle_er = hle_new_event(&ew);
+    memset(&t, 0, sizeof t); pthread_cond_init(&t.cv, NULL); pthread_cond_init(&t.pcv, NULL);
+    t.prio = 46; t.core = 1; t.mask = 2; t.started = 1; t.entered = 1;
+    pthread_mutex_lock(&G); t.handle = h_new(O_THREAD, &t); t.all = g_all; g_all = &t; pthread_mutex_unlock(&G);
+    worker_ready = 0; atomic_store(&g_hle_wake_seen, 0);
+    assert(!pthread_create(&w, NULL, hle_wait_work, &t));
+    for (;;) { pthread_mutex_lock(&G); int ready = worker_ready && t.wkind == 4; pthread_mutex_unlock(&G); if (ready) break; usleep(100); }
+    pthread_mutex_lock(&G); { event_t *e = h_peek(ew, O_EVENT_W); e->signaled = 1; wake_sync_waiters(e); } pthread_mutex_unlock(&G);   // as hle_signal_system_event_binding
+    pthread_join(w, NULL);
+    int no_hle_wake = !atomic_load(&g_hle_wake_seen);
+    pthread_mutex_lock(&G); g_all = t.all;
+    slot = t.handle - 0x1000; g_h[slot].type = O_FREE; g_h[slot].obj = NULL;
+    pthread_mutex_unlock(&G);
+    pthread_cond_destroy(&t.cv); pthread_cond_destroy(&t.pcv);
+    r[0] = ew; svc_thread(0x16, r); r[0] = g_hle_er; svc_thread(0x16, r);
+
+    // 6. Waker stalled 15 ms inside thr_svc_enter..thr_svc_leave (past 5 ms SERVICE_START_WAIT_NS): worker waits it out via svc_gen
+    memset(&t, 0, sizeof t); pthread_cond_init(&t.cv, NULL); pthread_cond_init(&t.pcv, NULL);
+    t.prio = 46; t.core = 1; t.mask = 2; t.started = 1; t.entered = 1;
+    pthread_mutex_lock(&G); t.handle = h_new(O_THREAD, &t); t.all = g_all; g_all = &t; pthread_mutex_unlock(&G);
+    wake_lk = 0; wake_cv = 0; worker_ready = 0; atomic_store(&request_busy, 0); atomic_store(&g_svcleave_seen, 0);
+    assert(!pthread_create(&w, NULL, svcleave_stall_work, &t));
+    for (;;) { pthread_mutex_lock(&G); int ready = worker_ready && t.wkind == 2; pthread_mutex_unlock(&G); if (ready) break; usleep(100); }
+    st32((uint64_t)&wake_lk, main_handle);
+    thr_svc_enter(r, 0); r[0] = (uint64_t)&wake_cv; r[1] = 1; svc_thread(0x1D, r); thr_svc_leave();
+    thr_svc_enter(r, 0); r[0] = (uint64_t)&wake_lk; svc_thread(0x1B, r);
+    usleep(15000);   // simulate 15 ms OS preemption before thr_svc_leave completes
+    thr_svc_leave();
+    atomic_store(&request_busy, 1);
+    pthread_join(w, NULL);
+    int svcleave_ok = atomic_load(&g_svcleave_seen) == 1 && atomic_load(&request_busy) == 0;
+    pthread_mutex_lock(&G); g_all = t.all;
+    slot = t.handle - 0x1000; g_h[slot].type = O_FREE; g_h[slot].obj = NULL;
+    pthread_mutex_unlock(&G);
+    pthread_cond_destroy(&t.cv); pthread_cond_destroy(&t.pcv);
+
+    // 7. Waker leaves 0x1B and immediately re-enters another SVC (svc_state & 1 set again): worker does not falsely stall
+    memset(&t, 0, sizeof t); pthread_cond_init(&t.cv, NULL); pthread_cond_init(&t.pcv, NULL);
+    t.prio = 46; t.core = 1; t.mask = 2; t.started = 1; t.entered = 1;
+    pthread_mutex_lock(&G); t.handle = h_new(O_THREAD, &t); t.all = g_all; g_all = &t; pthread_mutex_unlock(&G);
+    wake_lk = 0; wake_cv = 0; worker_ready = 0; g_reenter_naps = 99; atomic_store(&main_waits, 0);
+    assert(!pthread_create(&w, NULL, reenter_svc_work, &t));
+    for (;;) { pthread_mutex_lock(&G); int ready = worker_ready && t.wkind == 2; pthread_mutex_unlock(&G); if (ready) break; usleep(100); }
+    st32((uint64_t)&wake_lk, main_handle);
+    thr_svc_enter(r, 0); r[0] = (uint64_t)&wake_cv; r[1] = 1; svc_thread(0x1D, r); thr_svc_leave();
+    thr_svc_enter(r, 0); r[0] = (uint64_t)&wake_lk; svc_thread(0x1B, r); thr_svc_leave();
+    thr_svc_enter(r, 0);   // simulate immediately entering a blocking SVC while worker runs
+    atomic_store(&main_waits, 1);
+    pthread_join(w, NULL);
+    thr_svc_leave();
+    int reenter_ok = !g_reenter_naps;
+    pthread_mutex_lock(&G); g_all = t.all;
+    slot = t.handle - 0x1000; g_h[slot].type = O_FREE; g_h[slot].obj = NULL;
+    pthread_mutex_unlock(&G);
+    pthread_cond_destroy(&t.cv); pthread_cond_destroy(&t.pcv);
+
+    int ok = fast_stale && samecore_ok && sleep_ok && no_exit_wake && no_hle_wake && svcleave_ok && reenter_ok;
+    printf("%s: narrowed save request (sleeps: svc %u, stale %u, reenter %u; samecore %d, sleep_clear %d, svcleave %d, exit_wake %d, hle_wake %d)\n",
+           ok ? "PASS" : "FAIL", g_svc_naps, g_stale_naps, g_reenter_naps, samecore_ok, sleep_ok, svcleave_ok, !no_exit_wake, !no_hle_wake);
+    return ok;
+}
+// 3DECKER-NX end
 int main(int argc, char **argv) {
     (void)argv;
-    alarm(10);
+    alarm(60);   // a hang: on a loaded PC all of it can take longer than the 10 s it had
     setenv("DM_PREEMPT", argc > 1 ? "1" : "0", 1);
     setenv("DM_YIELD_BACKOFF", "0", 1);   // plain yields only: a back-off sleep would end the yielding thread's handoff on its own
     main_handle = svc_thread_main_init();
@@ -352,8 +683,13 @@ int main(int argc, char **argv) {
     int ok = 1;
     ok &= native_wait_handoff();
     ok &= native_join_handoff();
-    ok &= service_request_start(0);
-    for (int i = 0; i < 20; i++) ok &= service_request_start(1 + i % 2);
+    ok &= service_request_start(0, 0);
+    for (int i = 0; i < 20; i++) ok &= service_request_start(1 + i % 2, 0);
+    for (int i = 0; i < 3; i++) ok &= service_request_start(1, 3000);   // 3DECKER-NX: the starter loses its processor for 3 ms before its store
+    for (int i = 0; i < 20; i++) ok &= service_request_wake(0);      // 3DECKER-NX: the same for a thread that was woken, not started
+    for (int i = 0; i < 3; i++) ok &= service_request_wake(3000);
+    ok &= request_limit(1); ok &= request_limit(0);
+    ok &= save_request_narrowed_cases();
     if (argc == 1) for (int kind = 0; kind <= 3; kind++) ok &= handoff_scope(kind);   // with every runnable peer checked (core_preempt), the busy peer holds the signaller by design
     for (int kind = 0; kind <= 4; kind++) if (kind != 3) {
         ok &= delayed_wake(1000, kind, 0);

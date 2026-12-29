@@ -31,6 +31,9 @@ Result dm_irs_serve(sf_req *r);   // hle_irs.c: the Joy-Con IR camera, none conn
 static int sf_always(void) { return 1; }
 static struct { const char *name; sf_serve serve; int (*when)(void); } const sf_serving[] = {{"audren:u", dm_audren_serve, dm_audren_served}, {"irs", dm_irs_serve, sf_always}};
 
+#include <stdatomic.h>
+#include "hid_service.h"   // 3DECKER-NX: hid, for the calls hle_hid.c does not take over
+
 static int sf_slot(uint32_t h) {
     unsigned i = h - SF_H0;
     return i < SF_MAX && g_sf[i].used ? (int)i : -1;
@@ -118,6 +121,7 @@ HLE_FORCE_BIG("_ZN2nn2sf4hipc20ConnectToHipcServiceEPNS_3svc6HandleEPKc", "conne
         if (!strncmp(name, sf_serving[k].name, 8) && sf_serving[k].when()) { *out = sf_new_session(sf_serving[k].name, sf_serving[k].serve); LOG("sf: %s → host session %#x (served by the host)", sf_serving[k].name, *out); return RES_OK; }
     for (size_t k = 0; k < sizeof sf_served / sizeof *sf_served; k++)
         if (!strncmp(name, sf_served[k], 8)) { *out = sf_new(sf_served[k], 0, NULL); LOG("sf: %s → host session %#x", sf_served[k], *out); return RES_OK; }   // PEANUTS(upstream-candidate): Bluetooth has command-specific replies
+    if (!strncmp(name, "hid", 8)) { *out = sf_new("hid", 0, hid_service_answer); LOG("sf: hid → host session %#x (a call hle_hid.c does not take over)", *out); return RES_OK; }   // 3DECKER-NX
     LOG("[RED] sf: the game connects to service %.8s itself, which the host does not serve", name);
     return 0xe15u;   // sm ResultNotRegistered
 }

@@ -121,6 +121,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_pwcost
 # PEANUTS: the preparing step guard (vka_psoguard.h)
 	$(B)/t_android_psoguard
+	$(B)/t_android_ctlenv   # 3DECKER-NX: the switches set live, without setenv (vka_ctlenv.h)
 	$(B)/t_android_vidhold   # 3DECKER-NX: the hold and the second copy of a video the game decodes (vka_vidhold.h)
 	$(B)/t_android_cscrash   # 3DECKER-NX: the compute shaders a driver crashed on (vka_cscrash.h)
 	$(B)/t_android_malifault   # 3DECKER-NX: the GPU faults Arm's Mali driver prints (vka_mali_fault.h)
@@ -182,6 +183,8 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_android_rbswap
 # PEANUTS: depth feedback loop keep-pass without fb_loop
 	$(B)/t_android_dloop
+# the pixel shaders drawn coarser and their rates (DM_VK_COARSE_PS)
+	$(B)/t_android_coarse
 # PEANUTS: occlusion queries out of tile memory (DM_VK_OQ_SYSMEM)
 	$(B)/t_android_oqsys
 # PEANUTS: render conditions the GPU decides (DM_VK_RC_GPU)
@@ -270,7 +273,7 @@ $(B)/t_nro: t_nro.c ../loader.c ../hle_ro.c ../hle.h ../dm.h $(GAME_H) | $(B)
 nro: $(B)/t_nro
 	$(B)/t_nro
 # the cheat engine (hle_cheats.c, compiled into the test with stubs for the loader, the heap and the keys)
-$(B)/t_cheats: t_cheats.c ../hle_cheats.c ../dm.h ../dm_input.h $(GAME_H) | $(B)
+$(B)/t_cheats: t_cheats.c ../hle_cheats.c ../../peanuts/peanuts_cheats.h ../../peanuts/peanuts_cheats.inc ../dm.h ../dm_input.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_cheats.c
 .PHONY: cheats
 cheats: $(B)/t_cheats
@@ -436,7 +439,7 @@ $(B)/t_altstack: t_altstack.c t_altstack_stub.c ../crash.c ../dm.h $(GAME_H) | $
 	$(CLANG) -O1 -Wno-unused-function -I.. $(GINC) -o $@ t_altstack.c t_altstack_stub.c ../crash.c
 $(B)/t_pctl: t_pctl.c ../hle_misc.c ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_pctl.c
-$(B)/t_sf: t_sf.c ../hle_sf.c ../hle_irs.c ../hle.h ../dm.h $(GAME_H) | $(B)
+$(B)/t_sf: t_sf.c ../hle_sf.c ../hid_service.h ../hle_irs.c ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -Wall -Werror -Wno-unused-function -I.. $(GINC) -o $@ t_sf.c
 $(B)/t_shared_font: t_shared_font.c ../hle_sdk16.c ../hle.h ../dm.h $(GAME_H) | $(B)
 	$(CLANG) -O1 -Wall -Werror -Wno-unused-function -Wno-frame-address -I.. $(GINC) -o $@ t_shared_font.c
@@ -746,6 +749,10 @@ $(B)/t_android_cscrash: t_android_cscrash.c $(VKA)/vka_cscrash.h | $(B)
 # 3DECKER-NX: pipelines the driver's compiler crashed on in earlier runs (vka_psocrash.h; vka_pso.c px_open, full_pipeline)
 $(B)/t_android_psocrash: t_android_psocrash.c $(VKA)/vka_psocrash.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_android_psocrash.c
+# 3DECKER-NX: the switches set live beside another thread's getenv (vka_ctlenv.h; vka_ctl.c apply)
+run: $(B)/t_android_ctlenv
+$(B)/t_android_ctlenv: t_android_ctlenv.c $(VKA)/vka_ctlenv.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -pthread -I.. -o $@ t_android_ctlenv.c
 # PEANUTS: the preparing step guard (vka_psoguard.h)
 # The preparing step's guard: programs a killed run ended in are left out, the MemAvailable floor (vka_psoguard.h; vka_pso.c pp_prepare)
 $(B)/t_android_psoguard: t_android_psoguard.c $(VKA)/vka_psoguard.h | $(B)
@@ -956,6 +963,11 @@ $(B)/t_rectime: t_rectime.c ../../gfx/nvn/nvn_obj.h $(VKA)/vka_rectime.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -I../../gfx/nvn -I../../gfx/nvn/include -o $@ t_rectime.c
 	$@
 run: $(B)/t_rectime
+# The dispatches recorded and not run, by reason (vka_dispmiss.h)
+$(B)/t_dispmiss: t_dispmiss.c $(VKA)/vka_dispmiss.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ t_dispmiss.c
+	$@
+run: $(B)/t_dispmiss
 # The recording thread's last segments (vka_segfront.h): the whole lookup's answers
 $(B)/t_android_segfront: t_android_segfront.c $(VKA)/vka_segfront.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -o $@ $<
@@ -1011,6 +1023,10 @@ $(B)/t_android_rbswap: t_android_rbswap.c $(VKA)/vka_rbswap.h | $(B)
 # PEANUTS: depth feedback loop keep-pass without fb_loop, and depth feedback splits (vka_dloop.h; vka_draw.c draw_body)
 run: $(B)/t_android_dloop
 $(B)/t_android_dloop: t_android_dloop.c $(VKA)/vka_dloop.h | $(B)
+	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ $<
+# The pixel shaders drawn coarser and their rates (vka_coarse.h; vka_dev.c reads the list, vka_draw.c sets the rate)
+run: $(B)/t_android_coarse
+$(B)/t_android_coarse: t_android_coarse.c $(VKA)/vka_coarse.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -Wno-unused-function -fsanitize=address,undefined -I.. -o $@ $<
 # PEANUTS: occlusion queries out of tile memory on Turnip (vka_oqsys.h; vka_draw.c draw_body, DM_VK_OQ_SYSMEM)
 run: $(B)/t_android_oqsys

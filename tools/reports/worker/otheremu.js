@@ -111,7 +111,7 @@ export function cleanJpeg(b64) {
 // other emulators' logs. Apps up to 1.7.0 send them (DM_USERS=<uid>:<name>,... and the engines' account lines). Same rules as the app's Feedback.names. Each line keeps
 // what helps: how many users, which one started, the game's own texts
 export function scrubNames(s) {
-  return String(s)
+  return scrubSecrets(String(s)
     .replace(/\bDM_USERS=(.*)/g, (m, v) => "DM_USERS=" + v.split(",").map(() => "<name>").join(","))   // a comma inside a name comes percent-encoded
     .replace(/\bDM_USER=[0-9a-f]{32}\b/gi, "DM_USER=<hex>")
     .replace(/\b(DM_NICK|DM_KBD)=.+/g, "$1=<name>")
@@ -125,19 +125,51 @@ export function scrubNames(s) {
     .replace(/(\bswkbd: the game's text check refused )'.{0,600}'( \(result )/g, "$1<name>$2")
     .replace(/(\bmp: (?:node|join from link) \d+ (?:joins )?\()".{0,600}"(, LocalCommunicationVersion)/g, "$1<name>$2")
     // "WebService.x_username: Ana", "called, username='Ana', timestamp=...", nickname = "Ana": a quoted value alone, else the rest of the line
-    .replace(/((?:user|nick|player|profile|account)[ _-]?name["']?[ \t]*(?:=|:(?!:))[ \t]*)(?:"[^"\n]*"(?=[ \t]*(?:[,;)}\]]|$))|'[^'\n]*'(?=[ \t]*(?:[,;)}\]]|$))|(?!<name>)\S.*)/gim, "$1<name>");
+    .replace(/((?:user|nick|player|profile|account)[ _-]?name["']?[ \t]*(?:=|:(?!:))[ \t]*)(?:"[^"\n]*"(?=[ \t]*(?:[,;)}\]]|$))|'[^'\n]*'(?=[ \t]*(?:[,;)}\]]|$))|(?!<name>)\S.*)/gim, "$1<name>"));
 }
+
+// What opens a door or names a device, by the word before it or by its shape. Same rules as the app's Feedback.SECRETS
+const VALUE = "(?:\"[^\"\\n]*\"|'[^'\\n]*'|[^\\s\"',;&)}\\]]+)";
+const SECRETS = [
+  // [the rule, what it leaves, a quicker look that says whether the text can have it (the Worker has little CPU time)]
+  // internet play's room code lets anyone in: four groups of four, one of them with a digit, or 16 symbols after the word
+  [new RegExp("\\b(DM_COOP_ROOM[\"']?[ \\t]*[=:][ \\t]*)" + VALUE, "gi"), "$1<code>"],
+  [/(?<![\w-])(?=[a-z-]*\d)[a-z0-9]{4}(?:-[a-z0-9]{4}){3}(?![\w-])/gi, "<code>", /-[a-z0-9]{4}-[a-z0-9]{4}-/i],
+  [/(\brooms?(?:[ _-]?codes?)?["']?(?: is| was)?[ \t]*[=:]?[ \t]*["']?)(?:[a-z0-9]{4}(?:-[a-z0-9]{4}){3}|(?=[a-z]*\d)[a-z0-9]{16})(?![\w-])/gi, "$1<code>"],
+  [/(\b[Rr]ooms?(?:[ _-]?[Cc]odes?)?["']?(?: is| was)?[ \t]*[=:]?[ \t]*["']?)[A-Z0-9]{4}(?: [A-Z0-9]{4}){3}(?![\w-])/g, "$1<code>"],
+  [/(\bauthorization["']?[ \t]*[=:][ \t]*["']?(?:(?:bearer|basic|token)[ \t]+)?)[^\s"',;]+/gi, "$1<secret>"],
+  [/(\bbearer[ \t]+)[\w.~+/=-]{16,}/gi, "$1<secret>"],
+  [new RegExp("(\\b(?:(?:access|refresh|id|auth|session|api|bearer|user)[ _-]?token|(?:api|client|access|auth|private)[ _-]?(?:key|secret))[\"']?[ \\t]*[=:][ \\t]*)" + VALUE, "gi"), "$1<secret>"],
+  [/([?&](?:key|token|sig|signature|auth|code|pass|password|secret|session|user)=)[^&\s"']+/gi, "$1<secret>"],
+  [/(\b[a-z][a-z0-9+.-]{1,15}:\/\/)[^/\s@]{1,200}@/gi, "$1<secret>@", /:\/\/[^/\s@]{1,200}@/],
+  [/\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|AIza[\w-]{20,}|eyJ[\w-]{8,}\.[\w-]{4,}(?:\.[\w-]*)?)/g, "<secret>"],
+  [new RegExp("(\\b(?:ro\\.(?:boot\\.)?serialno|(?:device|phone|hardware)[ _-]serial(?:[ _-]?(?:number|no))?|serial (?:number|no))[\"']?\\]?[ \\t]*[=:][ \\t]*\\[?)" + VALUE, "gi"), "$1<id>"],
+  [/(\b(?:android[ _-]?id|imei\d?|meid)["']?[ \t]*[=:]?[ \t]*)(?:"[^"\n]*"|(?=[a-f]*\d)[0-9a-f]{14,16}\b)/gi, "$1<id>"],
+  [/(\bb?ssid["']?[ \t]*[=:]?[ \t]*)"[^"\n]*"/gi, "$1<name>"],
+  [/(\bssid[ \t]*[=:][ \t]*)[^,;"\s][^,;"\n]*/gi, "$1<name>"],
+];
+export function scrubSecrets(s) {
+  for (const [re, to, may] of SECRETS) if (!may || may.test(s)) s = s.replace(re, to);
+  return s;
+}
+
+// A driver's four-number version stays (conformance 1.4.0.0); never a home network's address or one with a port, whatever the word before it
+const VERSION_BEFORE = /\b(?:conformance|version|driver|vulkan|api|firmware|sdk)[ :=]{0,3}v?$/i;
+const HOME = /^(?:10|127|192\.168|169\.254|172\.(?:1[6-9]|2\d|3[01])|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\.|:/;
+const address = (m, at, all) => !HOME.test(m) && VERSION_BEFORE.test(all.slice(Math.max(0, at - 24), at)) ? m : "<address>";
 
 // The app cleans the log; this is a second net for a path, a file name, an e-mail or an address it missed (the same rules as the app's Feedback.scrub), and for the players' names
 export function scrubLog(s) {
   return noFileNames(scrubNames(s)
-    .replace(/(?:content|file):\/\/\S*/gi, "<path>")
+    .replace(/(?:content|file|smb|s?ftp|nfs):\/\/\S*/gi, "<path>")
+    .replace(/(?:\b(?:tree|document)\/)?\b(?:primary|[0-9a-f]{4}-[0-9a-f]{4})%3A\S*|\b(?:tree|document)\/(?:primary|[0-9a-f]{4}-[0-9a-f]{4}):\S*/gi, "<path>")
+    .replace(/(?<![\w.:])(?:\/home\/[^\s/]+\/|\/Users\/|\/Volumes\/)\S*|(?<![\w:\\])\\\\[\w.$-]+\\\S*/g, "<path>")
     .replace(/(?<![\w.])\/(?:storage|sdcard|data|mnt)(?:\/\S*)?/g, "<path>")
     .replace(/\b[a-z]:[\\/]\S*/gi, "<path>")
     .replace(/[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63})+/g, "<mail>")   // bounded: an unbounded run before @ took seconds on a long token
-    .replace(/\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b/g, "<address>")
+    .replace(/\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b/g, address)
     .replace(/(?<![\w:])(?:fe80:(?:[0-9a-f]{0,4}:){1,6}|(?:2[0-9a-f]{3}|f[cd][0-9a-f]{2}):(?:[0-9a-f]{0,4}:){2,6})[0-9a-f]{1,4}(?![\w:])/gi, "<address>")
-    .replace(/\b[0-9a-f]{2}(?::[0-9a-f]{2}){5}\b/gi, "<address>"));
+    .replace(/\b[0-9a-f]{2}(?::[0-9a-f]{2}){5}\b|(?<![\w-])[0-9a-f]{2}(?:-[0-9a-f]{2}){5}(?![\w-])/gi, "<address>"));
 }
 
 // The files a player has (games of every console, saves, keys); not .nso, .npdm, .log or .tsv: the names the engine's own lines use

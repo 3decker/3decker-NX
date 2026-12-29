@@ -1077,6 +1077,15 @@ static void t_usb(void) {
     int seen[256] = {0}, twice = 0; for (int i = 0; i < 128; i++) twice += KBD_USAGE[i] && seen[KBD_USAGE[i]]++; CHECK(!twice && KBD_USAGE[28] == 0x28 && KBD_USAGE[57] == 0x2c && KBD_USAGE[83] == 0x63 && KBD_USAGE[111] == 0x4c, "every key once");
     atomic_store(&g_keys_seen, 0);
 }
+static void t_not_presented(void) {   // 3DECKER-NX: the kinds of controller the host never presents, the console's own motion sensor and the forced rumble session (Super Mario Party, reports #4415, #4416)
+    uint32_t id = 0, sensor = 0; NpadState s[2]; memset(s, 0xa5, sizeof s);
+    h_hid_StateGc(s, &id); CHECK(s[0].attributes == 0 && s[0].buttons == 0 && s[1].sampling == 0, "a GameCube controller: not connected, its triggers at rest");
+    memset(s, 0xa5, sizeof s); CHECK(h_hid_StatesLark(s, 2, &id) == 1 && s[0].attributes == 0 && s[1].sampling != 0, "a NES controller: one state, not connected, nothing written past it");
+    h_hid_ConsoleSixInit(); h_hid_ConsoleSixHandle(&sensor); h_hid_ConsoleSixStart(&sensor); h_hid_ConsoleSixStop(&sensor);
+    CHECK(sensor == 0x13, "the console's own motion sensor has the SDK's handle");
+    h_hid_VibForceBegin(); h_hid_VibForceEnd(); h_hid_VibForceEnd();
+}
+
 int main(void) {
     t_touch_dock();
     t_keyboard();
@@ -1107,6 +1116,7 @@ int main(void) {
     t_cached_pair();
     t_joy_mouse();
     t_usb();
+    t_not_presented();
     printf("hid players: %d checks, %d failed\n", checks, fails);
     return fails != 0;
 }

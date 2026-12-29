@@ -58,6 +58,7 @@ done_pack	The game is prepared. Now send it to the phone (step 4).
 done_version	The game is prepared, but 3decker-NX does not know this version of it and it may not work. Most games need their newest update: add it and create the .nup again.
 done_code	The code is prepared. Send it to the phone (step 4); the app will then prepare the graphics there.
 done_send	Done. Open 3decker-NX. If the game is not in your list, add the folder 3decker-NX/Games of the phone's storage in the app's Library settings.
+done_send_left	Done. Open 3decker-NX. A part of the old copy of this game stayed on the phone: it does no harm. To remove it, use Settings › Library › Storage in the app.
 cancelled	Cancelled. No half-made file was left as finished.
 ask_memory	Only {free} GB of memory is free. Preparing a big game may fail or be very slow. Close other programs first.\n\nGo on anyway?
 ask_send	Close the game on the phone before copying.\n\nIf the phone already has this game prepared, the new one replaces it. Your saves are not touched.
@@ -93,7 +94,15 @@ error_no_app	3decker-NX is not installed on the phone.
 error_version	The app on the phone is another version than the one the game was prepared with. Prepare it again with "Prepare with the app on my phone".
 error_phone_full	There is not enough space on the phone: {need} GB is needed and {free} GB is free.
 error_other_file	The phone already has another file with this name. It was not replaced: move or rename it on the phone.
-error_send	The copy to the phone was cut. Check the cable and try again.
+error_send	The copy to the phone could not be finished. See the details.
+error_lost	The connection to the phone was lost. Check the cable and try again.
+error_lost_swap	The connection to the phone was lost just as the copy was finishing. Check the cable and send the game again to be sure that it is in place.
+error_incomplete	A part of the copy disappeared from the phone before it was finished, so it was not used. Close 3decker-NX on the phone and any app that cleans files, and try again.
+error_phone_space	The phone ran out of space during the copy. Free some space and try again.
+error_phone_denied	The phone did not allow a file to be written or changed. Close 3decker-NX on the phone and try again. If it happens again, see the details.
+error_no_access	On this phone, this program cannot put the game where 3decker-NX can read it, so nothing was replaced. Do it by hand: with “Open folder”, find this game’s folder in “packs” and copy it to the phone’s Download folder. Then, in the app, open the game and use Files › Import pack. If the app does not take it, prepare this game on the phone.
+error_cannot_delete	Something from an earlier copy is in the way on the phone and could not be removed. In the app, open Settings › Library › Storage, remove the unfinished copies and try again.
+error_open_app	Open 3decker-NX on the phone once, then try again.
 error_no_pack	The prepared game is not in its folder any more. Prepare it again.
 error_other	Something went wrong. See the details.
 error_keys_bad	That file does not have a console's keys. Choose the prod.keys you dumped from yours.

@@ -11,6 +11,8 @@ does **not** carry are in [a section of their own](#in-the-source-not-in-this-ap
 Asterwake (the Android launcher in `android/app` and the hosts it builds, `libnxhost_*.so`) is a fork of [Banana Native](https://git.eden-emu.dev/moceure/BananaNative), which is based on [nxnative](https://github.com/seedds/nxnative) by seedds,
 which is MIT-licensed ([LICENSE-MIT](../LICENSE-MIT)).
 
+**In 3decker-NX** these sections cover the Switch 2 side of the standard APK only; the Legacy and Mali APKs have none of it, and the Thor NPU Kit, the Qualcomm QNN runtime and the FSR 4.1 and frame generation model files described below for private builds are in no 3decker-NX APK.
+
 **The Android build that includes LSFG is GPL-3.0-or-later.** By default the host links Lossless Scaling frame generation, a C port of
 [Eden](https://git.eden-emu.dev/eden-emu/eden)'s implementation (itself based on [lsfg-vk](https://github.com/PancakeTAS/lsfg-vk)), in
 [`dm/gfx/vk_android/lsfg`](../dm/gfx/vk_android/lsfg/LICENSE.md), licensed GPL-3.0-or-later. An APK or `libnxhost.so` built with it is therefore distributed as a

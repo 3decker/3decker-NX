@@ -2,7 +2,7 @@ games	0400C3F00006E000
 kind	gráficos
 status	problema conocido
 tier	todas
-es	Relación de aspecto: si preparaste el juego con la 2.0.5 o una versión anterior, la imagen 3D no se adapta a la forma elegida hasta que se actualice el código del juego. La app lo actualiza sola y conserva las partidas; mientras tanto, usa la forma original.
-pt	Proporção de tela: se você preparou o jogo com a 2.0.5 ou uma versão anterior, a imagem 3D não se adapta ao formato escolhido até que o código do jogo seja atualizado. O app atualiza sozinho e mantém os saves; enquanto isso, use o formato original.
-en	Aspect ratio: if you prepared the game with 2.0.5 or an earlier version, the 3D picture does not follow the shape you chose until the game's code is updated. The app updates it by itself and keeps your saves; until then, use the original shape.
+es	Relación de aspecto: si preparaste el juego con una versión anterior a la 2.1, la imagen 3D no se adapta a la forma elegida hasta que se actualice el código del juego. La app lo actualiza sola y conserva las partidas; mientras tanto, usa la forma original.
+pt	Proporção de tela: se você preparou o jogo com uma versão anterior à 2.1, a imagem 3D não se adapta ao formato escolhido até que o código do jogo seja atualizado. O app atualiza sozinho e mantém os saves; enquanto isso, use o formato original.
+en	Aspect ratio: if you prepared the game with a version before 2.1, the 3D picture does not follow the shape you chose until the game's code is updated. The app updates it by itself and keeps your saves; until then, use the original shape.
 source	independent review of the 2.0 engine: sead_wide.c, dm/tools/sead_view.py; not run on a phone

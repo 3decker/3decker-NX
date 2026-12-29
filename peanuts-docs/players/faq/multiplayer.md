@@ -63,6 +63,9 @@ row marked **This device**. The host can **Remove** a player, who can join again
 
 ### Can I play over the internet?
 
-Not in 0.2.0. Peanuts Online played a game's own online mode on [Nextendo Network](https://nextendo.network), an independent
-community service, but Nextendo has shut down its servers, so the Nextendo provider is switched off for now. Rooms with other
-Peanuts players across the internet are not in the app yet. See [Peanuts Online](../../multiplayer/online/README.md).
+Not with Switch games. Switch 1 games play together on the same Wi-Fi only, with [Peanuts Local](#can-i-play-with-friends). Switch 2
+games have no play between devices in the app yet, not even on the same Wi-Fi.
+
+A game's own online mode needs Nintendo's servers, and the app does not connect to them. It could use Nextendo Network, an independent
+community service, but Nextendo closed its servers in December 2026, so that part is switched off. Rooms with players across the
+internet are not in the app. See [Peanuts Online](../../multiplayer/online/README.md).

@@ -8,7 +8,7 @@ Start with the first steps below: they find most problems, and they give you wha
 2. Run the [Readiness check](#readiness-check): Settings › Help › **Readiness check**.
 3. For a black screen or a wrong picture, run the [Graphics self-test](#graphics-self-test): Settings › Help › **Graphics self-test**.
 4. When a game stops or misbehaves, [share its log](#share-log) right away, before you start the game again.
-5. Look up what you see in the [index](#what-you-see-and-where-to-look). If nothing there helps, [open an issue](#opening-an-issue).
+5. Look up what you see in the [index](#what-you-see-and-where-to-look). If nothing there helps, [report it](#opening-an-issue).
 
 ## Readiness check
 
@@ -47,6 +47,8 @@ To test another driver, pick it in Settings first: the self-test does not use a 
 
 Every start of a game writes a log, and every Graphics self-test too. **Share log** sends one through Android's share menu: to a mail, a chat, or a file you save. Nothing leaves the device unless you share it.
 
+From version 2.0.6 on, what it sends is a cleaned copy (**older versions send the log as it is**: update the app first, your logs stay): folder paths, file names, e-mail and network addresses, player names and lines that may hold a key are taken out, as in a report. The game's name and ID and the device's model stay, with every line about the GPU, the shaders and a crash. The log on your device is not changed, and the copy is deleted after a day. No cleaning is perfect: look through it before you post it in public. When the copy cannot be made, the app says so and shares nothing.
+
 Share log sends the newest log, and the next start of the game writes a new one. So share right after the problem, before you start the game again.
 
 | Where | What it sends |
@@ -62,7 +64,7 @@ When a game has a game log and a build log, Share log asks which: **Newest game 
 
 ### Where the logs are
 
-The app keeps its logs in its own folder on the device's storage, `Android/data/dev.nxnative.android.peanuts/files/logs/`. Share log is the easy way to get them.
+The app keeps its logs in its own folder on the device's storage, `Android/data/dev.nxnative.android.peanuts/files/logs/`. Share log is the easy way to get them. The files in that folder are not cleaned: do not post those in public.
 
 | Log | File name |
 |---|---|
@@ -95,9 +97,11 @@ For a problem with a game:
 
 For a build that went wrong: the build's `.zip` from **Share log** › **Newest build** ([Builds](builds.md)).
 
-Never attach, offer or link game files, keys or firmware. Logs, saves and screenshots are fine.
+Never attach, offer or link game files, keys or firmware. Logs, saves and screenshots are fine; [look through a log](#share-log) before you post it in public.
 
 ## Opening an issue
+
+Quickest, with no GitHub account: report it from the app. Hold the game's cover › **Report this game**. The app takes private data out and adds your device, the driver and the log. For anything else, Settings › Help › **Ask the developer**.
 
 Open an [issue](https://github.com/igawa6/peanuts-native/issues/new/choose) and pick the form that fits. Most fields are a pick from a list; the forms say where each thing is.
 

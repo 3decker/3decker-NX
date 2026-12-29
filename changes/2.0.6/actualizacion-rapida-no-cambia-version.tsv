@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	La pregunta de Actualización rápida ahora dice que no cambia la versión del juego. Para agregar una actualización más nueva del juego, usa Importar de nuevo: necesita tu archivo original del juego y el de la actualización. En prueba.
+pt	A pergunta de Atualização rápida agora diz que ela não muda a versão do jogo. Para adicionar uma atualização mais nova do jogo, use Importar de novo: precisa do seu arquivo original do jogo e do arquivo da atualização. Em teste.
+en	The Quick update question now says that it does not change the game's version. To add a newer game update, use Import again: it needs your original game file and the update file. Being tested.
+source	Library.askAppUpdate; not run on a phone

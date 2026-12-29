@@ -29,7 +29,9 @@ final class StorageUi {
         if (l != null) for (ActivityManager.RunningAppProcessInfo p : l) {
             if (p.processName == null) continue;
             if (p.processName.endsWith(":game")) return "A game is running: stop it first (its in-game panel › Stop the game).";
-            if (p.processName.endsWith(":pack")) return "Prepare is running: wait for it, or pause it, and close the app's Prepare first.";
+            // Android keeps the packer's process cached for minutes after a build ends: not busy then (a build runs in a foreground service)
+            if (p.processName.endsWith(":pack") && p.importance < ActivityManager.RunningAppProcessInfo.IMPORTANCE_CACHED)
+                return "Prepare is running: wait for it, or pause it, and close the app's Prepare first.";
         }
         if (GameCopy.running()) return "A copy into the app is running: wait for it.";
         for (Game g : games) if (SaveUi.busy(g.titleId) || PackUi.busy(g.titleId)) return "A save backup or a pack export of " + g.name + " is running: wait for it.";

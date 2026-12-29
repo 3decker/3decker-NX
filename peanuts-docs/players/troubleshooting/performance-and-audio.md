@@ -70,7 +70,7 @@ A report with the log of that run is the way to get it fixed for that game.
 
 1. Note where in the game it happens, and whether the frame rate drops at the same moment (the overlay shows it). Say both in the report.
 2. Right after it happens, before you start the game again, share the log of that run: the game menu's **Share log** while the game runs, the game's page › **Help** › **Share log…**, or Settings › Help › **Share log**.
-3. Open an issue with the **Game problem** form: the game and its version, where it happens, your device and the log. See [Troubleshooting](README.md).
+3. Use **Report this game** on the game's page, or open an issue with the **Game problem** form ([look through the log first](README.md#share-log)): the game and its version, where it happens, your device and the log. See [Troubleshooting](README.md).
 
 ## What to send
 

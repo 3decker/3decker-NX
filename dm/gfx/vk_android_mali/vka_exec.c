@@ -20,6 +20,9 @@
 #include "vka_qsched.h"
 #include "vka_cmdhandle.h"   // 3DECKER-NX: a handle that names no record is left out, as the standard tree (a87a44544; first audit C-3)
 #include "vka_rtown.h"
+#include "vka_crashgpu.h"   // 3DECKER-NX
+#include <unistd.h>   // write
+#include "vka_crumb_gpu.h"   // 3DECKER-NX
 #include "vka_rectime.h"
 #include "vka_bc1alpha.h"
 #include "vka_skipwarn.h"
@@ -715,8 +718,30 @@ void vka_perf_thread(int nice);   // vka_perf.c
 // What each recent submission held, by fence, for the [RED] lines of a GPU hang (vka_dev.c hang_declare): every submission from the first one not done (fence) on, with
 // how long before the hang it was handed to the queue (a device loss leaves the timeline unreadable: fence is then the first after the last one published done)
 enum { NHREC = 16 };
-static struct { uint64_t fence, frame, queue, draws, ops, skipped, t_ns, sub_ns; } g_hrec[NHREC];
+static vkcg_sub g_hrec[NHREC];
 static uint64_t g_sub_draws0, g_sub_ops0, g_sub_skip0, g_sub_t0;
+// 3DECKER-NX: the report of a crash or an abort (crash.c crash_gpu_state, in the signal handler: vka_crashgpu.h has what it may do). Nothing here asks the driver or takes a lock: the GPU's own progress
+// is what the completion thread last saw
+int vka_rp_area(uint32_t *w, uint32_t *h);   // vka_draw.c
+static void gpu_state_out(const char *s, size_t n) { if (write(2, s, n) < 0) {} }
+static void gpu_state(void) {
+    unsigned ns = g_ns ? g_ns : NSLOT_DEF, cur = (g_slot_i - 1) % ns;
+    vkcg_state s = {.done = vka_done(), .queued = vka_fence_queued(), .reserved = vka_fence_last(), .now = now_ns(), .frame = g_frame, .hung = vka_hung(), .sub = g_hrec, .nsub = NHREC};
+    s.pass = vka_rp_area(&s.w, &s.h);
+    if (g_cb) {
+        uint32_t part = g_cur_part < NCHUNK + 1 ? g_cur_part : NCHUNK; const m5b_part_t p = g_part_info[g_cur_slot < NSLOT ? g_cur_slot : 0][part];
+        s.part = part + 1; s.rec = (vkcg_part){p.draws, p.dispatches, p.copies, p.last_vs, p.last_fs, p.last_cs, p.last_ind};
+    }
+    for (unsigned k = 0; k < ns; k++) if (g_slot[k].fence == s.done + 1 && !(g_cb && k == cur) && g_slot_ts[k]) {
+        uint32_t np = g_slot_parts[k]; if (!np || np > NCHUNK + 1) np = NCHUNK + 1;
+        const m5b_part_t p = g_part_info[k][np - 1];
+        s.stuck = (vkcg_part){p.draws, p.dispatches, p.copies, p.last_vs, p.last_fs, p.last_cs, p.last_ind};
+        s.sparts = np; break;
+    }
+    vkcg_say(&s, gpu_state_out);
+    if (!s.hung) vka_crumb_gpu_crash(gpu_state_out);   // DM_VK_BREADCRUMB=2 or 3: the steps the GPU itself noted (a declared hang has said them)
+}
+void vka_gpu_state_setup(void) { crash_set_gpu_state(gpu_state); }
 void vka_exec_hang_report(uint64_t fence, int lost) {
     uint64_t t = now_ns();
     for (uint64_t f = fence; f < fence + NHREC; f++) {
@@ -845,7 +870,12 @@ void vka_rp_sub_begin(uint64_t reserved) {   // PEANUTS: known before texture pr
     if (ts_init()) {
         oa.ts = 1;
         if (g_stall_qp) { oa.stall = g_stall_qp; g_slot_nsteps[k] = 0; g_step_open[k] = 0; }
-        g_slot_frame[k] = g_frame; g_slot_ts[k] = 1; g_slot_parts[k] = 1; g_part_seen = 0; gpu_tag_begin(g_frame);
+        // 3DECKER-NX: the GPU time goes to the frame the game submitted this in (g_job_frame), not to the one it is at when the replay worker gets here. The worker runs a
+        // frame behind, so two submissions recorded during one game frame both counted there and the frame before read none: the frame step, the GPU clock floor, the ADPF
+        // reports and the [longframe] lines saw doubled frames the GPU never had. DM_VK_GPU_TIME_JOB=0 (live, a kill switch): as before. Peanuts Native #3016 (ZahakJ,
+        // GPL-3.0); the Switch 2 engine books it this way already
+        uint64_t gf = g_job_frame_set && VKA_ENV("DM_VK_GPU_TIME_JOB", 1) ? g_job_frame : g_frame;
+        g_slot_frame[k] = gf; g_slot_ts[k] = 1; g_slot_parts[k] = 1; g_part_seen = 0; gpu_tag_begin(gf);
         g_cur_slot = k; g_cur_part = 0; memset(g_part_info[k], 0, sizeof g_part_info[k]);
         { static uint64_t last_diag_f; if (V.mali_staging && g_frame >= last_diag_f + 300) { last_diag_f = g_frame; vka_m5b_diag_log("frame-300"); } }
         g_sq_n = 0; g_sq_base = (int)k * SEGQ; g_slot_nq[k] = 0; atomic_fetch_add(&g_slot_use[k], 1);
@@ -1090,7 +1120,7 @@ static uint64_t sub_commit(uint64_t reserved, int has_sig, uint64_t signal) {
         vka_scratch_retire(fence);
         vka_memu_retire(fence);
         c.gate = gate_take();
-        vka_enc_commit(commit_submit, &c, sizeof c);
+        if (!vka_enc_commit(commit_submit, &c, sizeof c)) { vka_enc_sync(); commit_submit(&c); }   // the encoder is off by now: the same end made here, after what it still held
         if (atomic_load_explicit(&g_synclog, memory_order_relaxed) > 0)
             VLOG("sync sub: frame %llu fence %llu: %llu draws, %d parts, recorded %.2f-%.2f ms, its end handed to the encoder", (unsigned long long)g_frame, (unsigned long long)fence,
                  (unsigned long long)(g_stat_draws - g_sub_draws0), g_nx + 1, (g_sub_t0 % 1000000000000ull) / 1e6, ms_now());
@@ -2961,15 +2991,15 @@ static int exec(const uint8_t *p, int depth) {   // 1: parked at a wait (g_pk ho
         case OP_COPY_T2T: if (g_cb) copy_t2t_over(a); break;
         case OP_DLSS: if (!S.rc_skip && g_cb) dlss_eval(a); break;
         case OP_BARRIER: if (g_cb && !bar_kept) { if (rp_bar_ended && vka_mali_bar_opt_on()) atomic_fetch_add_explicit(&g_m5b_diag.mali_bar_dedup, 1, memory_order_relaxed); else { int32_t bits; memcpy(&bits, a, 4); if (!vka_gbar_game(g_cb, (uint32_t)bits)) vka_barrier(g_cb); } } break;   // (vka_gbar.c: between dispatches, a compute-to-compute barrier at the next one)
-        case OP_DRAW: if (S.rc_skip) vka_rtlog_skip(&S.rt, S.has_rt, &S.d, "skipped by a render condition");
+        case OP_DRAW: if (S.rc_skip) { vka_draw_cond(); vka_rtlog_skip(&S.rt, S.has_rt, &S.d, "skipped by a render condition"); }
                       if (!S.rc_skip && g_cb) { p_draw t; const p_draw *d = draw_rec(a, h.size, &t); g_stat_draws++; mdx_before_draw(p, d); memu_before_draw(p, d); uint64_t sk = 0; if (g_oq_count) vka_draw_stats(NULL, &sk, NULL, NULL);
                           g_exec_cur_p = p; vka_draw(&S.d, &S.rt, S.has_rt, &S.sc, S.has_sc, d, NULL); g_exec_cur_p = NULL; oq_lost(sk); } else if (!S.rc_skip && g_oq_count) g_oq_lost++; break;
-        case OP_DRAW_IDX: if (S.rc_skip) vka_rtlog_skip(&S.rt, S.has_rt, &S.d, "skipped by a render condition");
+        case OP_DRAW_IDX: if (S.rc_skip) { vka_draw_cond(); vka_rtlog_skip(&S.rt, S.has_rt, &S.d, "skipped by a render condition"); }
                           if (!S.rc_skip && g_cb) { p_draw_idx t; g_stat_draws++; mdx_before_draw(p, NULL); memu_before_draw(p, NULL); uint64_t sk = 0; if (g_oq_count) vka_draw_stats(NULL, &sk, NULL, NULL);
                           g_exec_cur_p = p; vka_draw(&S.d, &S.rt, S.has_rt, &S.sc, S.has_sc, NULL, draw_idx_rec(a, h.size, &t)); g_exec_cur_p = NULL; oq_lost(sk); } else if (!S.rc_skip && g_oq_count) g_oq_lost++; break;
-        case OP_DISPATCH: mdx_write(); if (!S.rc_skip && g_cb) vka_dispatch(&S.d, a); break;
+        case OP_DISPATCH: mdx_write(); vka_dispatch_op(&S.d, a, S.rc_skip); break;
         case OP_TF_STATE: vka_tf_state(a, g_cb); break;   // PEANUTS: transform feedback's byte counts, and what was captured copied out at End / Pause (vka_tf.c); the state itself: vka_state_op above
-        case OP_DRAW_TEX: if (!draw_skip()) { if (g_cb) draw_tex(a); if (g_oq_count) { g_oq_lost++; g_oqs_skip++; } } break;   // 3DECKER-NX: drawn (vka_drawtex.inc); an occlusion count over it stays "not known"
+        case OP_DRAW_TEX: if (!draw_skip()) { if (g_cb) draw_tex(a); if (g_oq_count) { g_oq_lost++; g_oqs_skip++; } } else vka_draw_cond(); break;   // 3DECKER-NX: drawn (vka_drawtex.inc); an occlusion count over it stays "not known"
         default: break;   // state: taken by vka_state_op above
         }
         if (rct >= 0) rct_add(&g_rct, rct, now_ns() - rct_t0);

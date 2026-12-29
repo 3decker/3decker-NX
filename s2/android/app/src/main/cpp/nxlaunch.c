@@ -71,6 +71,7 @@ void nxhost_motion_sens(float factor);
 #pragma weak nxhost_overlay_set
 #pragma weak nxhost_overlay_state
 #pragma weak nxhost_framegen_set
+#pragma weak nxhost_framegen_request
 #pragma weak nxhost_framegen_quality
 #pragma weak nxhost_framegen_status
 #pragma weak nxhost_picture_place
@@ -565,7 +566,9 @@ JNIEXPORT jint JNICALL Java_dev_nxnative_android_s2_Native_overlayState(JNIEnv *
 // Frame generation (nxhost_framegen_set / _status): the in-game settings, and the state with its reason as "<state> <reason>" (state 0 off, 1 generating, 2 on and not
 // generating, -1 unavailable; "-2 ..." when this host has no frame generation)
 JNIEXPORT void JNICALL Java_dev_nxnative_android_s2_Native_frameGenSet(JNIEnv *env, jclass cls, jboolean on, jint mult, jint target, jint flow) {
-    (void)env; (void)cls; if (nxhost_framegen_set) nxhost_framegen_set(on, mult, target, flow);
+    (void)env; (void)cls;
+    if (nxhost_framegen_request) nxhost_framegen_request(on, mult, target, flow);   // live control keeps them (vka_ctl.c)
+    else if (nxhost_framegen_set) nxhost_framegen_set(on, mult, target, flow);
 }
 JNIEXPORT void JNICALL Java_dev_nxnative_android_s2_Native_frameGenQuality(JNIEnv *env, jclass cls, jboolean quality) {
     (void)env; (void)cls; if (nxhost_framegen_quality) nxhost_framegen_quality(quality);
@@ -762,6 +765,21 @@ JNIEXPORT jint JNICALL Java_dev_nxnative_android_s2_Native_cheatSet(JNIEnv *env,
     (void)cls; if (!nxhost_cheat_set) return -2;
     char *k = jstr(env, key); int r = k ? nxhost_cheat_set(k, on ? 1 : 0) : -1; free(k); return r;
 }
+// 3DECKER-NX begin (as android/app/src/main/cpp/nxlaunch.c): every cheat's state for the in-game panel (Native.cheatStatus, as UTF-8 bytes: a cheat's name may hold a character
+// outside the BMP) and a reload of the merged cheat file while the game runs (Native.cheatsReload): dm/peanuts/peanuts_cheats.inc. A host without them: no bytes, -2
+#pragma weak nxhost_cheat_status
+size_t nxhost_cheat_status(char *out, size_t cap);
+#pragma weak nxhost_cheats_reload
+int nxhost_cheats_reload(void);
+JNIEXPORT jbyteArray JNICALL Java_dev_nxnative_android_s2_Native_cheatStatusUtf8(JNIEnv *env, jclass cls) {
+    (void)cls; if (!nxhost_cheat_status) return jbytes(env, "");
+    size_t cap = 16384; char *b = malloc(cap); if (!b) return jbytes(env, "");
+    size_t n = nxhost_cheat_status(b, cap);
+    if (n + 1 > cap) { char *g = realloc(b, n + 1); if (g) { b = g; nxhost_cheat_status(b, n + 1); } }
+    jbyteArray a = jbytes(env, b); free(b); return a;
+}
+JNIEXPORT jint JNICALL Java_dev_nxnative_android_s2_Native_cheatsReload(JNIEnv *env, jclass cls) { (void)env; (void)cls; return nxhost_cheats_reload ? nxhost_cheats_reload() : -2; }
+// 3DECKER-NX end
 // Game resolution of a game that sizes its scenes by the graphics scale, live from the in-game panel (Native.graphicsModeSet): the host changes the scale and operation mode
 // and posts the console's notifications (300, 30 / 31), which the game answers by querying them again
 #pragma weak nxhost_graphics_mode_set

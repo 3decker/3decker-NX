@@ -9,10 +9,16 @@ n=$#
 while [ $n -gt 0 ]; do
     a=$1; shift; n=$((n - 1))
     case $a in
-        t_peanuts_frametime.c|t_peanuts_graph.c|t_peanuts_swtf.c|t_peanuts_shaderwatch.c|t_android_tf.c) android=; set -- "$@" "$a" ;;   # files a PC builds as they are: the NDK headers they ask for on Android are not here
+        t_peanuts_frametime.c|t_peanuts_graph.c|t_peanuts_swtf.c|t_peanuts_shaderwatch.c|t_android_tf.c|t_generic_profile.c) android=; set -- "$@" "$a" ;;   # files a PC builds as they are: the NDK headers they ask for on Android are not here
         -c|-E|-fsyntax-only) link=; set -- "$@" "$a" ;;
         -shared) link=; set -- "$@" "$a" ;;
         -D__ANDROID__*|-D__aarch64__*|-Istub_aaudio|-Istub_android|-D_GNU_SOURCE*) ;;
+        *entry.S|*nvn_thunks.S)   # the Switch 2 engine's assembly is Mach-O's: converted as its build does
+            for m in "$here"/../../../../s2/android/host/macho_asm_to_elf.py; do
+                if grep -q '\.zerofill\|@PAGE' "$a" && [ -f "$m" ]; then o="$ARM64_LIB/$$-$(basename "$a")"; python3 "$m" "$a" "$o" || exit 1; a=$o; fi
+            done
+            set -- "$@" "$a" ;;
+        -lz) set -- "$@" "$ARM64_ROOT/usr/lib/aarch64-linux-gnu/libz.a" "-isystem" "$ARM64_ROOT/usr/include" "-isystem" "$ARM64_ROOT/usr/include/aarch64-linux-gnu" ;;
         -Wl,-dead_strip) set -- "$@" -Wl,--gc-sections ;;
         -Wl,-U,*|-undefined|dynamic_lookup) ;;
         -framework) shift; n=$((n - 1)) ;;

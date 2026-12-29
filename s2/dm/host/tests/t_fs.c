@@ -13,19 +13,19 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <signal.h>
-#include <sys/clonefile.h>                // declared before the define, so only hle_fs.c's calls go to the fake
+#include "../dm.h"                // plat_clone_tree declared before the define, so only hle_fs.c's calls go to the fake
 static ssize_t fake_pwrite(int fd, const void *buf, size_t n, off_t off);
-static int fake_clonefile(const char *src, const char *dst, uint32_t flags);
+static int fake_clone_tree(const char *src, const char *dst);
 #define pwrite fake_pwrite
-#define clonefile fake_clonefile
+#define plat_clone_tree fake_clone_tree
 #include "../hle_fs.c"
 #undef pwrite
-#undef clonefile
+#undef plat_clone_tree
 ssize_t pwrite(int, const void *, size_t, off_t);
-static int g_clone_enotsup;                   // 1: clonefile fails as on HFS+ and exFAT (ENOTSUP), checked on disk images of both
-static int fake_clonefile(const char *src, const char *dst, uint32_t flags) {
+static int g_clone_enotsup;                   // 1: the clone fails as on HFS+ and exFAT (ENOTSUP), checked on disk images of both
+static int fake_clone_tree(const char *src, const char *dst) {
     if (g_clone_enotsup) { errno = ENOTSUP; return -1; }
-    return clonefile(src, dst, flags);
+    return plat_clone_tree(src, dst);
 }
 
 struct dm_flags g_flag; uint64_t g_t0_ns; uint64_t now_ns(void) { return 0; }   // stubs for log timestamps and the read path (not used by the write path)
@@ -229,6 +229,23 @@ static void nup_tests(const char *root) {
     snprintf(spec, sizeof spec, "%s:addon/040074a01bf13001", np); { romfs_img *m = img_open(spec); CHECK(m && m->n == 2, "addon/<title ID> selects the add-on"); romfs_image_close(m); }
     snprintf(spec, sizeof spec, "%s:update/1", np); CHECK(!img_open(spec), "an update that is not there is refused");
     snprintf(spec, sizeof spec, "%s:patch", np); CHECK(!img_open(spec), "an unknown selector is refused");
+    {   // Issue 4394: a .nup whose writer listed children in another order (folders first), its TOC's SHA-256 right: read in name order, every file found. A repeated name is refused
+        uint8_t c[8192]; memcpy(c, b, n);
+        uint8_t *toc = c + 0x80, *dirs = toc + 0x30 + 4 * 0x40, *files = dirs + NUP_ND * 0x18, *kids = files + NUP_NF * 0x50, *slot;
+        for (int d = 0; d < NUP_ND; d++) {   // every directory's children the other way round
+            uint32_t first = nup_u32(dirs + 0x18 * d + 8), cnt = nup_u32(dirs + 0x18 * d + 12);
+            for (uint32_t j = 0; j < cnt / 2; j++) { uint8_t t[4], *x = kids + 4 * (first + j), *y = kids + 4 * (first + cnt - 1 - j); memcpy(t, x, 4); memcpy(x, y, 4); memcpy(y, t, 4); }
+        }
+        slot = kids + 4 * nup_u32(dirs + 0x18 * 2 + 8); CHECK(nup_u32(slot) == NUP_ND + 3 && nup_u32(slot + 8) == NUP_ND + 1, "the fixture's data/ lists z, e, a");
+        plat_sha256(toc, nup_u64(c + 0x10), c + 0x18);
+        char up[1100]; snprintf(up, sizeof up, "%s/unsorted.nup", root); nup_write(up, c, n);
+        snprintf(spec, sizeof spec, "%s:base", up); setenv("DM_ROMFS", spec, 1); g_nmnt = 0;
+        CHECK(h_fs_MountRom("rom", NULL, 0) == RES_OK && read_fs("rom:/top.txt", got, sizeof got) && !strcmp(got, "base-top"), "children in another order: a file beside a folder is found");
+        CHECK(read_fs("rom:/data/a", got, sizeof got) && !strcmp(got, "hello") && read_fs("rom:/data/e", got, sizeof got) && !got[0] && read_fs("rom:/data/z", got, sizeof got) && !memcmp(got, want, 102000), "and every file of a folder");
+        g_nmnt = 0;
+        memcpy(files + 0x50 * 2, files + 0x50 * 1, 4);   // data/e named as data/a
+        plat_sha256(toc, nup_u64(c + 0x10), c + 0x18); nup_write(up, c, n); CHECK(!img_open(spec), "a folder that names two children alike is refused");
+    }
     // Both records name the application. The edition has the first record's lowercase data and the original the second's uppercase.
     {   uint8_t pair[8192]; memcpy(pair, b, n);
         uint8_t *toc = pair + 0x80, *edition = toc + 0x30, *app = edition + 0x40;
@@ -241,6 +258,13 @@ static void nup_tests(const char *root) {
         snprintf(spec, sizeof spec, "%s:program/1/romfs", path); setenv("DM_ROMFS_PROGRAM_1", spec, 1);
         CHECK(h_fs_MountRomIdx("orig", 0, NULL, 0) == RES_OK && read_fs("orig:/data/a", got, sizeof got) && !strcmp(got, "HELLO"), "Switch base by ID");
         CHECK(h_fs_MountRomIdx("edition", 1, NULL, 0) == RES_OK && read_fs("edition:/data/a", got, sizeof got) && !strcmp(got, "hello"), "Switch 2 base by ID");
+        g_nmnt = 0;
+        {   uint8_t alt[8192]; memcpy(alt, pair, n); uint8_t *dirs = alt + 0x80 + 0x30 + 4 * 0x40, *kids = dirs + NUP_ND * 0x18 + NUP_NF * 0x50;   // exefs/ listing main.npdm before main
+            for (int d = 10; d < 12; d++) { uint8_t *x = kids + 4 * nup_u32(dirs + 0x18 * d + 8), t[4]; memcpy(t, x, 4); memcpy(x, x + 4, 4); memcpy(x + 4, t, 4); }
+            plat_sha256(alt + 0x80, nup_u64(alt + 0x10), alt + 0x18); nup_write(path, alt, n);
+            CHECK(h_fs_MountRomIdx("edition", 1, NULL, 0) == RES_OK && read_fs("edition:/data/a", got, sizeof got) && !strcmp(got, "hello"), "a pair whose exefs lists its files in another order is told apart by its programs");
+            nup_write(path, pair, n);
+        }
         unsetenv("DM_ROMFS_PROGRAM_0"); unsetenv("DM_ROMFS_PROGRAM_1"); g_nmnt = 0;
         { romfs_img *m = img_open(path); CHECK(m && m->n == 2, "a pair defaults to the original's update"); romfs_image_close(m); }
         memcpy(edition, &other, 8); memset(app + 0x40 + 0x10, 0xff, 4);
@@ -277,7 +301,7 @@ static void *sdk_sym(const char *name) {
 
 int main(void) {
     char root[1024], save[1100], work[1200], p[1200];
-    const char *sp = getenv("TMPDIR"); snprintf(root, sizeof root, "%s/t_fs.XXXXXX", sp ? sp : "/private/tmp");
+    const char *sp = getenv("TMPDIR"); snprintf(root, sizeof root, "%s/t_fs.XXXXXX", sp ? sp : "/tmp");
     if (!mkdtemp(root)) { perror("mkdtemp"); return 1; }
     char rom[1100], overlay[1100], rdata[1200], odata[1200], fn[1300], got[64];
     snprintf(rom, sizeof rom, "%s/rom", root); snprintf(overlay, sizeof overlay, "%s/overlay", root); snprintf(rdata, sizeof rdata, "%s/data", rom); snprintf(odata, sizeof odata, "%s/data", overlay);
@@ -314,7 +338,7 @@ int main(void) {
         const char *paths[2] = {gone, fifo};
         for (int i = 0; i < 2; i++) {
             fflush(NULL); pid_t pid = fork();
-            if (!pid) { freopen(out, "w", stderr); setenv("DM_ROMFS", paths[i], 1); h_fs_MountRom("rom", NULL, 0); _exit(0); }
+            if (!pid) { freopen(out, "w", stderr); setvbuf(stderr, NULL, _IONBF, 0) /* as Bionic's stays: glibc buffers a reopened one */; setenv("DM_ROMFS", paths[i], 1); h_fs_MountRom("rom", NULL, 0); _exit(0); }
             int st = 0; waitpid(pid, &st, 0);
             char line[512] = {0}; FILE *f = fopen(out, "r"); if (f) { fread(line, 1, sizeof line - 1, f); fclose(f); }
             CHECK(WIFSIGNALED(st) && WTERMSIG(st) == SIGABRT && strstr(line, "FATAL the game files") && strstr(line, paths[i]), "%s game files stop the rom mount", i ? "a fifo as the" : "missing");
@@ -496,6 +520,7 @@ int main(void) {
 
     printf("⑧ a save folder that cannot clone, and symlinks in recursive deletes\n");
     {   g_nmnt = 0; g_clone_enotsup = 1; int nf1 = g_nfail;
+        rm_tree(work);   // a mount brings a .work left from last time up to date and clones only when there is none
         CHECK(h_fs_MountSave("save", NULL) == RES_OK && g_mnt[0].ro && g_nfail == nf1 + 1, "clonefile ENOTSUP: the committed save mounts read-only and the front end is told once");
         CHECK(read_fs("save:/a", got, sizeof got) && !strcmp(got, "ok3"), "the committed save still reads (a = %s)", got);
         CHECK(write_save("save:/a", "lost") != RES_OK, "a write is refused");
@@ -615,8 +640,8 @@ int main(void) {
         CHECK(same(p, geteuid() ? "again" : "pending") && access(neu, F_OK) != 0, "the committed a is unchanged and the unsynced .new is gone");
         unsetenv("DM_TEST_FS_FAILAT");
         CHECK(h_fs_Commit("save") == RES_OK && same(p, "synced"), "the next commit (the work directory still holds a=synced) goes through");
-        // a journal (the Android fallback swap's marker) beside the save that recovery could not finish: its .new is the only whole copy of the new version
-        mkdir(neu, 0755); put(nf, "journal"); put(m1, neu);
+        // a journal (the Android fallback swap's marker) beside the save that recovery cannot finish (it names a folder that is none of the save's): its .new is the only whole copy of the new version
+        char other[1200]; snprintf(other, sizeof other, "%s.other", save); mkdir(neu, 0755); put(nf, "journal"); put(m1, other);
         CHECK(write_save("save:/a", "blocked") == RES_OK && h_fs_Commit("save") == RES_FAIL, "a commit with a journal left beside the save is refused");
         CHECK(same(nf, "journal") && !access(m1, F_OK) && same(p, "synced"), "the journal's .new, its marker and the save are kept as they are");
         g_nmnt = 0;
@@ -625,6 +650,13 @@ int main(void) {
         CHECK(read_fs("save:/a", got, sizeof got) && !strcmp(got, "synced"), "the save still reads (a = %s)", got);
         unlink(m1); snprintf(cmd2, sizeof cmd2, "rm -rf '%s'", neu); system(cmd2); g_nmnt = 0;
         CHECK(h_fs_MountSave("save", NULL) == RES_OK && !g_mnt[0].ro && write_save("save:/a", "after") == RES_OK && h_fs_Commit("save") == RES_OK && same(p, "after"), "with the journal gone the save is writable and commits again");
+#if PLAT_ANDROID
+        // a journal that names the save's own .new is a swap a kill interrupted: the next mount, or the next commit of the same run, finishes it (plat_swap_recover)
+        mkdir(neu, 0755); put(nf, "finished"); put(m1, neu); g_nmnt = 0;
+        CHECK(h_fs_MountSave("save", NULL) == RES_OK && !g_mnt[0].ro && same(p, "finished") && access(m1, F_OK) && access(neu, F_OK), "a mount finishes the interrupted swap: the new version is the save, journal and .new gone");
+        mkdir(neu, 0755); put(nf, "half"); put(m1, neu);
+        CHECK(write_save("save:/a", "last") == RES_OK && h_fs_Commit("save") == RES_OK && same(p, "last") && access(m1, F_OK) && access(neu, F_OK), "a commit finishes the swap left part way first, then goes through");
+#endif
     }
 
     char cmd[1200]; snprintf(cmd, sizeof cmd, "rm -rf '%s'", root); system(cmd);

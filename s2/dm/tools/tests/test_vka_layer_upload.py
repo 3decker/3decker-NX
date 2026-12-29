@@ -18,6 +18,7 @@ HEAD = r"""
 #include <vulkan/vulkan_core.h>
 #include "vka_uprun.h"
 #define VKA_ENV(n, d) (!strcmp(n, "DM_VK_UPLOAD_MT") ? mt : (d))
+#define VKA_ENV_STR(n) ((const char *)NULL)
 #define VRED_ONCE(...) ((void)0)
 #define VLOG(...) ((void)0)
 #define VLOGQ(...) ((void)0)

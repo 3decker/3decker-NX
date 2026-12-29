@@ -56,6 +56,10 @@ public final class LinkPlayJvmTest {
         equal(code, LinkPlayConfig.room(" 0123 4567 89ab cdef "));
         equal(Arrays.asList("DM_COOP=join:localhost:47600", "DM_COOP_INTERNET=0", "DM_COOP_ROOM="),
                 LinkPlayConfig.env(true, "localhost", false, code));
+        // A Tailscale address without internet mode: the message names the choice only in a build that has it
+        String refused = LinkPlayConfig.addressError("100.64.0.8", false);
+        ok(refused != null);
+        equal(LinkPlayConfig.INTERNET, refused.contains("Tailscale"));
         System.out.println(checks + " Link Play configuration checks passed");
     }
 }

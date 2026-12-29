@@ -3,6 +3,7 @@ and without the rule odd_sp_frames that a profile names (patches.py RULES): Civi
 import ast
 import os
 import re
+import same_drive   # noqa: F401  (temporary files on this tree's drive)
 import shutil
 import subprocess
 import sys

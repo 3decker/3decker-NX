@@ -1315,7 +1315,7 @@ The app was updated.	L'app a été mise à jour.
 The process ended itself.	Le processus s'est arrêté tout seul.
 Android 10 keeps no record of how the app's processes ended.	Android 10 ne garde aucune trace de la façon dont les processus de l'app se sont arrêtés.
 Android has no record of an ended process of this app.	Android n'a aucune trace d'un processus arrêté de cette app.
-Attach this .zip to the issue as it is. It holds logs and this summary only: no keys, game files, saves or packs.	Joignez ce .zip au signalement tel quel. Il ne contient que les journaux et ce résumé : aucune clé, aucun fichier de jeu, sauvegarde ou pack.
+It holds logs and this summary only: no keys, game files, saves or packs. Paths, file names, names of players and addresses were removed; look through it before posting it in public.	Il ne contient que les journaux et ce résumé : ni clés, ni fichiers de jeu, ni sauvegardes, ni jeux préparés. Les chemins, les noms de fichiers, les noms de joueurs et les adresses ont été retirés ; relisez-le avant de le publier.
 Build in this app process	Préparation dans ce processus de l'app
 Build log	Journal de préparation
 Free space	Espace libre
@@ -1443,6 +1443,10 @@ Android did not let graphics setup start. Open the app and tap Retry.	Android n'
 Finishing graphics setup needs the game to start, and a game is running. Close it, then tap Retry.	Pour finir la configuration graphique, le jeu doit démarrer, et un jeu est en cours. Fermez-le, puis touchez Réessayer.
 Finishing graphics setup: %,d of %,d	Finalisation de la configuration graphique : %,d sur %,d
 Finishing graphics setup could not make its folder.	La finalisation de la configuration graphique n'a pas pu créer son dossier.
+Finishing graphics setup stopped. {}\n{}	La finalisation de la configuration graphique s'est arrêtée. {}\n{}
+This phone is not ready for the game, so its graphics setup cannot finish. 	Ce téléphone n'est pas prêt pour le jeu, sa configuration graphique ne peut donc pas se terminer. 
+This phone is not ready for the game, so its graphics setup cannot finish. Missing: {}.	Ce téléphone n'est pas prêt pour le jeu, sa configuration graphique ne peut donc pas se terminer. Il manque : {}.
+This phone is not ready for the game, so its graphics setup cannot finish. Missing: {}. Another GPU driver may have it: pick one in Settings › GPU driver, then tap Retry.	Ce téléphone n'est pas prêt pour le jeu, sa configuration graphique ne peut donc pas se terminer. Il manque : {}. Un autre pilote GPU peut l'avoir : choisissez-en un dans Paramètres › Pilote GPU, puis touchez Réessayer.
 This can take a minute.	Cela peut prendre une minute.
 This usually takes a few seconds.	Cela prend généralement quelques secondes.
 Updating the game's shaders for this app version	Mise à jour des shaders du jeu pour cette version de l'app
@@ -1942,6 +1946,9 @@ Next start	Prochain démarrage
 Running	En cours
 The game stopped this cheat. The others go on.	Le jeu a arrêté ce cheat. Les autres continuent.
 This build of the game does not list the places 3decker-NX rewrote. Build the game again to use code cheats.	Cette préparation du jeu ne liste pas les endroits que 3decker-NX a réécrits. Préparez à nouveau le jeu pour utiliser les cheats de code.
+3decker-NX rewrote this place of the game's code while building it, so this cheat cannot change it.	3decker-NX a réécrit cet endroit du code du jeu en le préparant, donc ce cheat ne peut pas le modifier.
+Its change waits for a moment when the game can be stopped.	Sa modification attend un moment où le jeu peut être arrêté.
+It found nothing to change yet: the game has not made that part.	Il n'a encore rien trouvé à modifier : le jeu n'a pas créé cette partie.
 Add	Ajouter
 Add cheats or mods from this device	Ajouter des cheats ou des mods depuis cet appareil
 Added earlier	Ajouté auparavant
@@ -3372,6 +3379,8 @@ The last automatic backup did not work: {}	La dernière copie automatique n'a pa
 The last automatic backup did not work	La dernière copie automatique n'a pas fonctionné
 Automatic copies stay inside the app; uninstalling it can delete them	Les copies automatiques restent dans l'app ; la désinstaller peut les effacer
 No automatic backup made	Aucune copie automatique faite
+The app cannot reach the folder with the save of {}, so there is no new copy. The save was not changed, and your earlier backups stay. Allow file access in Settings › Library, or put its SD card back: the copy is made the next time you open the app.	L'app ne peut pas accéder au dossier de la sauvegarde de {}, il n'y a donc pas de nouvelle copie. La sauvegarde n'a pas été modifiée, et vos copies précédentes restent. Autorisez l'accès aux fichiers dans Paramètres › Bibliothèque, ou remettez sa carte SD : la copie se fait à la prochaine ouverture de l'app.
+The save is in: {}	La sauvegarde est ici : {}
 The save of {} could not be copied. It was only read, never changed, and your earlier backups stay. The app tries again after the next session.	La sauvegarde de {} n'a pas pu être copiée. Elle a seulement été lue, jamais modifiée, et vos copies précédentes restent. L'app réessaie après la prochaine session.
 Copies go to: {}	Les copies vont dans : {}
 Works well for {n} players with your {gpu}	Fonctionne bien pour {n} joueurs avec votre {gpu}
@@ -3511,6 +3520,7 @@ Here it takes under 1 min.	Ici, cela prend moins d'1 min.
 Here it takes about {} to {} min.	Ici, cela prend environ {} à {} min.
 Here it takes about {} h.	Ici, cela prend environ {} h.
 Your game files and saves stay as they are.	Vos fichiers de jeu et vos sauvegardes restent tels quels.
+This does not change the game's version. To add a newer game update, tap Import again on the game's page: it needs your original game file (NSP or XCI) and the update file, both in your folders.	Cela ne change pas la version du jeu. Pour ajouter une mise à jour plus récente du jeu, touchez Importer à nouveau sur la page du jeu : il faut votre fichier de jeu d'origine (NSP ou XCI) et celui de la mise à jour, tous deux dans vos dossiers.
 Make player 1	Passer joueur 1
 This controller is player 1 now.	Cette manette est maintenant le joueur 1.
 Random game	Jeu au hasard
@@ -4121,6 +4131,10 @@ Banana Native (ported parts)	Banana Native (parties portées)
 seedds, Swap2-Native contributors, EddizEge	seedds, contributeurs de Swap2-Native, EddizEge
 The Switch 2 engine, by Link-248 and contributors	Le moteur Switch 2, par Link-248 et contributeurs
 All license texts	Tous les textes de licence
+Other libraries	Autres bibliothèques
+The Java, Kotlin and native libraries in this app, their licenses and source code	Les bibliothèques Java, Kotlin et natives de cette app, leurs licences et leur code source
+The letters of Wii U games' menus, by Adobe	Les lettres des menus des jeux Wii U, par Adobe
+The messages on GameCube and Wii games' picture, by Bitstream, Inc.	Les messages sur l'image des jeux GameCube et Wii, par Bitstream, Inc.
 Every license and notice in this app	Toutes les licences et mentions de cette app
 Built-in frame generation	Génération d'images intégrée
 Nintendo 3DS games, by the Azahar and Citra projects	Jeux Nintendo 3DS, par les projets Azahar et Citra
@@ -6773,3 +6787,17 @@ Plays one of the game's limited-time events on any day of the year. It can leave
 This changes your save. The game saves the rewards and the progress of the event you play, also out of its season, and turning this off does not take them back. Make a copy of your save first. Nobody has tried yet what the game or an online service does with such rewards.	Ceci modifie votre sauvegarde. Le jeu enregistre les récompenses et la progression de l'événement joué, même hors saison, et désactiver ceci ne les retire pas. Faites d'abord une copie de votre sauvegarde. Personne n'a encore essayé ce que le jeu ou un service en ligne fait de ces récompenses.
 Only this event is on. The rest of the game keeps today's date. Experimental	Seul cet événement est actif. Le reste du jeu garde la date du jour. Expérimental
 Only for version 3.0.0 of the game. In 2.0.1 it does nothing. The rest of the game keeps today's date. Experimental	Seulement pour la version 3.0.0 du jeu ; dans la 2.0.1, il ne fait rien. Le reste du jeu garde la date du jour. Expérimental
+Private data was removed. Look through it before posting it in public.	Les données privées ont été retirées. Relisez-le avant de le publier.
+The log was not shared: {}	Le journal n'a pas été partagé : {}
+Game, title ID or version (2.0.4)	Jeu, ID de titre ou version (2.0.4)
+added in {}	ajouté dans la {}
+added in 1.4.0 or earlier	ajouté dans la 1.4.0 ou avant
+No game was added in that version.	Aucun jeu n'a été ajouté dans cette version.
+Join a world hosted in Recompia on a PC on the same Wi-Fi. Enter the host's IPv4 address.	Rejoignez un monde hébergé dans Recompia sur un PC du même Wi-Fi. Saisissez l'adresse IPv4 de l'hôte.
+Enter the PC's address on this Wi-Fi: it starts with 192.168, 10 or 172.16 to 172.31.	Saisissez l'adresse du PC sur ce Wi-Fi : elle commence par 192.168, 10 ou de 172.16 à 172.31.
+The controller stays as it was. To be asked again, unplug it and plug it in while a game runs.	La manette reste comme elle était. Pour que la question soit posée à nouveau, débranchez-la et rebranchez-la pendant un jeu.
+Support the project	Soutenir le projet
+Voluntary, on Ko-fi. The app is free and complete for everyone.	Facultatif, sur Ko-fi. L'application est gratuite et complète pour tous.
+Support 3decker-NX	Soutenir 3decker-NX
+Donate on Ko-fi	Donner sur Ko-fi
+3decker-NX is free and complete for everyone. If you want to, you can help pay for test phones, the server and tools. Donating is voluntary and gives nothing in return.\n\nYou can find this later in Settings › About.	3decker-NX est gratuit et complet pour tous. Si vous le souhaitez, vous pouvez aider à payer des téléphones de test, le serveur et des outils. Le don est facultatif et ne donne rien en échange.\n\nVous retrouverez ceci plus tard dans Paramètres › À propos.

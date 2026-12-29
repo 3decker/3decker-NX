@@ -54,9 +54,11 @@ public final class S2BuildCleanJvmTest {
         for (File f : new File[] {ext, files, cache, nb, sd}) f.mkdirs();
         File game = put(new File(sd, "a.nup")), pack = new File(ext, "packs/" + A), work = new File(sd, A + "-work/ondevice");
         List<File> goes = Arrays.asList(put(new File(pack, "pack.tsv")), put(new File(pack, "shaders/v-1/dmsh_vk.lib")), put(new File(pack, "shaders/layer/built.tsv")), put(new File(ext, "packs/" + A + ".replaced/pack.tsv")),
-                put(new File(ext, "packs/" + A + ".partial/x")), put(new File(nb, "code-packs/" + STAMP + "/pack/pack.tsv")), put(new File(work, "job.json")), put(new File(work, "logs/split.log")),
+                put(new File(ext, "packs/" + A + ".partial/x")), put(new File(ext, "packs/" + A + ".3.replaced/x")), put(new File(nb, "code-packs/" + STAMP + "/pack/pack.tsv")), put(new File(work, "job.json")), put(new File(work, "logs/split.log")),
                 put(new File(nb, "split.scan/" + A + "/s")), put(new File(nb, "xlate/" + A + "/x")), put(new File(nb, "shader-index/" + A + "/" + A + ".tsv")), put(new File(nb, "glslc/" + A + "/1/glslc_capture/x")),
                 put(new File(cache, "prepare/" + A + "/shaders/x")), put(new File(ext, "temp/" + A + "/shader_layer/req/x")), put(new File(ext, "readiness-" + A + ".txt")));
+        File part = new File(ext, "packs/" + A + ".partial");   // an old one: one written in the last minutes is a copy from a PC that goes on (StorageScan.copying)
+        check(StorageScan.copying(part) && new File(part, "x").setLastModified(1_700_000_000_000L) && part.setLastModified(1_700_000_000_000L) && !StorageScan.copying(part), "a stopped copy");
         List<File> stays = new ArrayList<>(Arrays.asList(game, put(new File(ext, "saves/" + A + "/s")), put(new File(ext, "saves/" + A + "_device/s")), put(new File(ext, "save/" + A + "/s")), put(new File(ext, "save-backups/" + A + "/s")),
                 put(new File(files, "saves/" + A + "/s")), put(new File(ext, "games/copy.nup")), put(new File(ext, "converted-nx/x")), put(new File(ext, "temp/" + A + "_cache0/c")), put(new File(ext, "logs/" + A + "-1.log")),
                 put(new File(files, "mods/" + A + "/m")), put(new File(files, "cheats/" + A + "/c.txt")), put(new File(files, "aoc/" + A + "/l")), put(new File(nb, "prod.keys")), put(new File(nb, "generated-profiles/" + A + "/x")),
@@ -95,7 +97,7 @@ public final class S2BuildCleanJvmTest {
         check(none.items.isEmpty() && none.shared, "a pack two entries play");
 
         BuildClean.Plan p = BuildClean.plan(r, ws, list);
-        check(p.items.size() == 12 && p.total() == 10L * goes.size(), "the plan: " + p.items + " " + p.skipped);
+        check(p.items.size() == 13 && p.total() == 10L * goes.size(), "the plan: " + p.items + " " + p.skipped);
         check(p.items.get(0).file.getName().equals(A + ".replaced"), "the pack that would be put back goes before the pack");
         for (File f : stays) for (BuildClean.Item i : p.items) check(!f.toPath().startsWith(i.file.toPath()), "listed: " + f);
 

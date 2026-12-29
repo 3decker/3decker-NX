@@ -3,6 +3,7 @@ a FRAME_STEP that never reads the state page is a stub without a clock (Unravel 
 MATCH_STUBS places a stub by the function it patches (Kirby's Dream Buffet's BaseSystem ordering, from Banana Native via Cherry Native 1.2.0)."""
 import os
 from pathlib import Path
+import same_drive   # noqa: F401  (temporary files on this tree's drive)
 import shutil
 import struct
 import subprocess

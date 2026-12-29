@@ -1,9 +1,9 @@
 // Live control of the replay while the game runs (peanuts-docs/development/android/TESTING.md "Live control"): the host's DM_CTL reader (hle_hid.c ctl_main, a thread polling the file every 100 ms;
 // the launcher points DM_CTL at <app files>/ctl.txt) hands the Android-only lines to dm_gfx_ctl / dm_gfx_ctl_env here:
 //   "env KEY=VALUE"   queued, applied at the next frame boundary: the first submission after the next present (vka_ctl_sub, under the host's submit lock, so no submission is
-//                     being recorded). It sets the value for VKA_ENV readers (an override table, read before the process environment) and in the environment (setenv, for host
-//                     switches read at use), then bumps vka_env_gen: every VKA_ENV call site reads its switch again on its next call. "env KEY=" clears an override
-//                     (the switch reads as unset). Switches that need a restart are named in the log line (g_restart)
+//                     being recorded). It sets the value in an override table that vka_env_str, VKA_ENV and VKA_ENV_STR read before the process environment, then bumps
+//                     vka_env_gen: every such call site reads its switch again on its next call. "env KEY=" clears an override (the switch reads as unset). The process
+//                     environment is left alone (no setenv: vka_ctlenv.h), so a switch read with getenv takes the line at the next start
 //   "capture <n>"     the next n frames, one log line each: draws, skipped draws, render passes, full barriers, clears / copies, submissions, recording ms, GPU ms
 //   "screenshot [p]"  the next presented game frame (the window texture, before the present's scaling) as a PNG, by default ctl-shot-<frame>.png beside the control file
 //   "stats"           log lines now: the last 60 frames' averages, the frame rate, placed memory, pipelines, the switches set live, and the images by content and by why they stay
@@ -26,28 +26,13 @@ _Atomic uint32_t vka_env_gen = 1;   // 1: call sites' zeroed caches read their s
 __attribute__((visibility("default"))) void nxhost_env_changed(void) { atomic_fetch_add(&vka_env_gen, 1); }
 
 // ---------- Switches ----------
-enum { NOVR = 64 };
-static struct { char key[64]; char val[256]; int set; } g_ovr[NOVR];   // the switches set live; set 0 = cleared (reads as unset)
-static int g_novr;
-static pthread_mutex_t g_emu = PTHREAD_MUTEX_INITIALIZER;
-static struct { char key[64]; char val[256]; } g_pend[NOVR];   // queued by the control thread, applied at the frame boundary
-static int g_npend;
+static vka_ctlenv_tab g_env = VKA_CTLENV_INIT;   // the switches set live and the lines queued by the control thread (vka_ctlenv.h)
 static _Atomic int g_pending; static _Atomic uint64_t g_pend_frame;
 uint64_t vka_frame(void);
 
-static const char *ovr_find(const char *key, int *found) {   // under g_emu
-    for (int i = 0; i < g_novr; i++) if (!strcmp(g_ovr[i].key, key)) { *found = 1; return g_ovr[i].set ? g_ovr[i].val : NULL; }
-    *found = 0; return NULL;
-}
-static int str_get(const char *key, char *out, size_t n) {   // 1 = set (out holds the value)
-    pthread_mutex_lock(&g_emu);
-    int found; const char *v = ovr_find(key, &found);
-    if (!found) v = getenv(key);
-    int r = v && *v; if (r) snprintf(out, n, "%s", v);
-    pthread_mutex_unlock(&g_emu);
-    return r;
-}
+static int str_get(const char *key, char *out, size_t n) { return vka_ctlenv_get(&g_env, key, out, n); }   // 1 = set (out holds the value)
 int vka_env_str(const char *key, char *out, size_t n) { return str_get(key, out, n); }
+const char *vka_env_str_slow(vka_ctlenv_strc *c, uint32_t gen, const char *key) { return vka_ctlenv_str(c, gen, &g_env, key); }   // VKA_ENV_STR (vka.h)
 // An unset switch's default: a default gate's old one for a game below the gate's epoch (vka_dgate.h), with one [gate] line for the switch in the run; else the call site's
 static double gate_default(const char *key, double def) {
     const vka_dgate *gt = vka_dgate_of(vka_dgates, VKA_NDGATES, key, DM_GAME_BASELINE);
@@ -83,47 +68,58 @@ double vka_env_opt_slow(vka_envc *c, const char *key, const char *opt, double de
 static const char *const g_restart[] = {"DM_VK_ANISO", "DM_VK_LOD_BIAS", /* 3DECKER-NX: finer textures (vka_sampboost.h) */ "DM_VK_AHB_ALIAS", "DM_RES_SCALE_POT", /* PEANUTS: the resolution scale (vka_resscale.inc; DM_RES_SCALE itself is live: vka_rs_live) */ "DM_VK_VALIDATE", "DM_VK_DRIVER", "DM_VK_HOOKDIR", "DM_VK_PLACED", "DM_VK_PREFAULT", "DM_VK_PCACHE", "DM_VK_GUEST_FPCR", "DM_VK_COMPILE_TRACE", "DM_VK_BREADCRUMB", "DM_VK_CLIP_DIAG", /* PEANUTS: compile wrappers are installed at device creation */ "DM_VK_SHLIB", "DM_VK_SHLIB_CHECK", "DM_VK_GS_CLAIM", "DM_VK_GS_FILL", "DM_VK_QUAD_SHFL", /* PEANUTS */ "DM_VK_FB_LOOP", /* PEANUTS: the device extensions (vka_dev.c) */ "DM_VK_SUBGROUP_PIN", "DM_VK_GPL", "DM_VK_MESH", "DM_VK_SUBGROUP_GS", "DM_VK_SHUFFLE_LDS", "DM_VK_ONE_LANE", "DM_VK_ONE_LANE_BASE", "DM_VK_ONE_LANE_ZERO", "DM_VK_MALI_TBUF_ATOMIC_SSBO", /* 3DECKER-NX */ "DM_VK_ADPF", "DM_VK_ADPF_PIPELINE", "DM_VK_NANSCAN",
                                         "DM_VK_NANSCAN_STEP", "DM_VK_NANSCAN_DRAWS", "DM_VK_NANSCAN_SERIAL", "DM_VK_NANSCAN_FS", "DM_VK_WORKER", "DM_VK_WORKER_OFF",
                                         "DM_VK_WORKER_FRAMES", "DM_VK_TEST_HANG", "DM_LSFG_DLL", "DM_FPS", "NXHOST_VK_SELFTEST", "DM_CTL", "DM_VK_PREWARM", "DM_VK_PREWARM_MAX", "DM_VK_PREWARM_FILE", "DM_VK_LC_GLOBAL",
-                                        "DM_VK_GUEST_NONUNIFORM", "DM_VK_GUEST_RP_SPLIT", /* the guest Vulkan path (vka_guest.c) */ "DM_VK_PSO_ASYNC", "DM_VK_SPV_OVERRIDE", "DM_VK_TL_HOST", "DM_VK_TABLE_POOL", /* PEANUTS: handle tables through the pool (vka_shader.c tabpool) */ "DM_VK_CS_IMG_UBO", /* PEANUTS: compute UBO_PTR storage images (vka_shader.c csimg_of) */ "DM_VK_XFB", /* PEANUTS: transform feedback (vka_tf.c) */ "DM_VK_UBWC_RAWVIEW", /* PEANUTS: the device extension (vka_dev.c) */ "DM_VK_DEPTH_ONLY_BLEND", /* PEANUTS: read at pipeline creation (vka_pso.c pstate_fill) */ NULL};
+                                        "DM_VK_GUEST_NONUNIFORM", "DM_VK_GUEST_RP_SPLIT", /* the guest Vulkan path (vka_guest.c) */ "DM_VK_PSO_ASYNC", "DM_VK_SPV_OVERRIDE", "DM_VK_TL_HOST", "DM_VK_TABLE_POOL", /* PEANUTS: handle tables through the pool (vka_shader.c tabpool) */ "DM_VK_CS_IMG_UBO", /* PEANUTS: compute UBO_PTR storage images (vka_shader.c csimg_of) */ "DM_VK_XFB", /* PEANUTS: transform feedback (vka_tf.c) */ "DM_VK_UBWC_RAWVIEW", /* PEANUTS: the device extension (vka_dev.c) */ "DM_VK_DEPTH_ONLY_BLEND", /* PEANUTS: read at pipeline creation (vka_pso.c pstate_fill) */ "DM_VK_DISP_OBJ", /* its table is made at the first dispatch (vka_draw.c) */ NULL};
 // Switches the replay reads again after a change (VKA_ENV, or at use); a table, so the log line can say which kind a key is
 static const char *const g_live[] = {"DM_VK_TABLE_PREMAKE", /* PEANUTS: a table's first textures made at the draw (vka_draw.c make_images) */ "DM_VK_DRAW", "DM_VK_DRAW_TEX", "DM_VK_STATS", "DM_VK_HANG_S", "DM_VK_HANG_EXIT", "DM_VK_FRAME_RATE", "DM_VK_FRAME_RATE_HOLD", "DM_VK_PCACHE_PACE", "DM_VK_PCACHE_SAVE_S", "DM_VK_GPL_GIVEUP", "DM_VK_GPL_PROBE", "DM_VK_PREWARM_KEEP", "DM_VK_PRETRANSFORM", "DM_VK_FSR", "DM_VK_FSR_SHARP", "DM_VK_TEX_TRACK",
                                      "DM_VK_CHUNK", "DM_VK_PASS_CLEARS", "DM_VK_DS_CLEAR_PASS", "DM_VK_PASS_KEEP", "DM_VK_DYN_FILTER", "DM_VK_DS_PASS" /* PEANUTS(upstream-candidate) */, "DM_VK_PROF", "DM_VK_ROWS", "DM_VK_SYNCLOG", "DM_VK_UBWC", "DM_VK_IMG_UPGRADE", "DM_VK_IMG_UPGRADE_HELD", "DM_VK_DONE_LAST", "DM_VK_AFF_REPLAY", "DM_VK_AFF_ALL",
                                      "DM_VK_NANSCAN_DUMP", "DM_VK_TEX_STATS", "DM_VK_TEX_STATS_LINES", "DM_VK_TEX_STATS_DRAWS", "DM_VK_TEX_STATS_TABLE", "DM_VK_RT_LOG", "DM_VK_RT_LOG_LINES", "DM_VK_VB_FILTER", "DM_VK_ENC_BATCH", "DM_VK_ENC_SPIN", "DM_VK_BAR_KEEP", "DM_VK_BLEND_COPY" /* PEANUTS */, "DM_VK_DRV_MEMO", "DM_VK_PUSH_DELTA", "DM_VK_PCACHE_NULL", "DM_VK_VS_NOPAD", "DM_VK_VS_NOCLIP", "DM_VK_PSO_NO_FEEDBACK", "DM_VK_MALI_SW_CACHE", "DM_VK_MALI_GW_ROW_OPT2", "DM_VK_MALI_PREP_OPT", "DM_VK_MALI_BAR_OPT", "DM_VK_MALI_TBDR_OPT", "DM_VK_BC_PROF", "DM_VK_MALI_BC_DECODE", "DM_VK_MALI_BC_MIN_PX", "DM_VK_MALI_BC_ALIAS", "DM_VK_MALI_BC_RECTS", "DM_VK_UPLOAD_MT", "DM_VK_UPLOAD_MT_MIN",
                                      "DM_LSFG", "DM_LSFG_MULT", "DM_LSFG_TARGET", "DM_LSFG_FLOW", "DM_VK_DISPATCH_ORDER",
                                      "DM_VK_NDSR", "DM_VK_NDSR_SHARP", "DM_VK_NDSR_INPUT", "DM_VK_PRESENT_NEAREST", "DM_VK_FINISH", /* 3DECKER-NX: the picture touch-ups (vka_present_finish.inc) */ "DM_VK_CRT", "DM_VK_CRT_LINES", /* PEANUTS: the CRT filter (vka_present.c crt_copy) */
-                                     "DM_VK_PRESENT_SGSR", /* PEANUTS: SGSR 1 as the present's scaling step (vka_present.c sgsr_copy) */ "DM_RES_SCALE", /* PEANUTS: the resolution scale (vka_resscale.inc vka_rs_live) */ NULL};   // (the Upscaler: the in-game panel sends the first, second and fourth)
+                                     "DM_VK_PRESENT_SGSR", /* PEANUTS: SGSR 1 as the present's scaling step (vka_present.c sgsr_copy) */ "DM_RES_SCALE", /* PEANUTS: the resolution scale (vka_resscale.inc vka_rs_live) */ /* 3DECKER-NX: what the launcher sends live, and the diagnostics read through the table */ "DM_VK_PICTURE_ASPECT", "DM_VK_SWAP_RB", "DM_VK_STRETCH", "DM_VK_ZOOM", "DM_VK_GUEST_VIEW_W", "DM_VK_GUEST_VIEW_H", "DM_VK_GPU_FLOOR", "DM_LSFG_AUTO_BELOW", "DM_VK_SKIP_FS", "DM_VK_BISECT", "DM_VK_BIND_LOG", "DM_VK_DRAW_SKIP_KEY", "DM_VK_DISPATCH_SKIP", "DM_VK_DISPATCH_SKIP_KEY", "DM_PROBE_LIVE", "DM_PROBE_WATCH", "DM_DRS", NULL};   // (the Upscaler: the in-game panel sends the first, second and fourth)
 static int in(const char *const *t, const char *k) { for (; *t; t++) if (!strcmp(*t, k)) return 1; return 0; }
 
 void dm_gfx_ctl_env(const char *key, const char *val) {   // the control thread
-    if (!*key || strlen(key) >= sizeof g_pend[0].key || strlen(val) >= sizeof g_pend[0].val) { VLOG("ctl: env %s: key or value too long", key); return; }
-    pthread_mutex_lock(&g_emu);
-    int i = 0; while (i < g_npend && strcmp(g_pend[i].key, key)) i++;
-    if (i == g_npend && g_npend < NOVR) g_npend++;
-    if (i < NOVR) { snprintf(g_pend[i].key, sizeof g_pend[i].key, "%s", key); snprintf(g_pend[i].val, sizeof g_pend[i].val, "%s", val); }
-    pthread_mutex_unlock(&g_emu);
+    int q = vka_ctlenv_queue(&g_env, key, val);
+    if (q < 0) { VLOG("ctl: env %s: key or value too long", key); return; }
+    if (!q) { VRED("ctl: env %s=%s dropped: %d other switches are queued for the next frame already (frame %llu now)", key, val, VKA_CTLENV_N, (unsigned long long)vka_frame()); return; }
     atomic_store(&g_pend_frame, vka_frame()); atomic_store(&g_pending, 1);
     VLOG("ctl: env %s=%s queued for the next frame (frame %llu now)", key, val, (unsigned long long)vka_frame());
 }
-static int lsfg_int(const char *k, int def) { char b[64]; return str_get(k, b, sizeof b) ? atoi(b) : def; }
+// 3DECKER-NX: frame generation's settings as last asked for, by the in-game panel (nxhost_framegen_request) or a control line; at first the start's. A control line changes
+// only the settings it names (AutoTune's DM_LSFG_AUTO_BELOW line put the start's settings back over what the player had picked in the panel). Peanuts Native #3572
+static struct { int init, on, mult, target, flow; } g_fg; static pthread_mutex_t g_fgmu = PTHREAD_MUTEX_INITIALIZER;
+static int fg_num(const char *k, int def) { char b[64]; return str_get(k, b, sizeof b) ? atoi(b) : def; }
+static void fg_init_locked(void) {
+    if (g_fg.init) return;
+    g_fg.init = 1; g_fg.on = fg_num("DM_LSFG", 0) != 0; g_fg.mult = fg_num("DM_LSFG_MULT", 2); g_fg.target = fg_num("DM_LSFG_TARGET", 0); g_fg.flow = fg_num("DM_LSFG_FLOW", 75);
+}
+__attribute__((visibility("default"))) void nxhost_framegen_request(int on, int multiplier, int target_rate, int flow_pct) {   // the in-game panel (nxlaunch.c frameGenSet)
+    pthread_mutex_lock(&g_fgmu); fg_init_locked(); g_fg.on = on != 0; g_fg.mult = multiplier; g_fg.target = target_rate; g_fg.flow = flow_pct;
+    nxhost_framegen_set(on, multiplier, target_rate, flow_pct);   // under g_fgmu, as apply: the two set in the order they took the lock
+    pthread_mutex_unlock(&g_fgmu);
+}
+static int fg_line(const vka_ctlenv_line *l) {   // under g_fgmu: 1 = a frame generation setting, taken into g_fg ("env KEY=": the setting's default)
+    int *f = !strcmp(l->key, "DM_LSFG") ? &g_fg.on : !strcmp(l->key, "DM_LSFG_MULT") ? &g_fg.mult : !strcmp(l->key, "DM_LSFG_TARGET") ? &g_fg.target
+           : !strcmp(l->key, "DM_LSFG_FLOW") ? &g_fg.flow : NULL;
+    if (!f) return 0;
+    *f = l->val[0] ? atoi(l->val) : f == &g_fg.mult ? 2 : f == &g_fg.flow ? 75 : 0;
+    if (f == &g_fg.on) *f = *f != 0;
+    return 1;
+}
 static void apply(void) {
-    int lsfg = 0, pre = 0; char done[1024]; size_t dn = 0; done[0] = 0;
-    pthread_mutex_lock(&g_emu);
-    static typeof(g_pend[0]) p[NOVR];   // apply runs under the submit lock: one caller at a time
-    int n = g_npend; memcpy(p, g_pend, (size_t)n * sizeof p[0]); g_npend = 0;
+    static vka_ctlenv_line p[VKA_CTLENV_N]; static int st[VKA_CTLENV_N];   // apply's callers come one at a time
+    pthread_mutex_lock(&g_fgmu); fg_init_locked();   // before the lines are applied: the start's settings
+    int n = vka_ctlenv_apply(&g_env, p, st), lsfg = 0;   // the override table only: the process environment is not changed (vka_ctlenv.h)
     for (int i = 0; i < n; i++) {
-        int j = 0; while (j < g_novr && strcmp(g_ovr[j].key, p[i].key)) j++;
-        if (j == g_novr) { if (g_novr == NOVR) { VRED("ctl: more than %d live switches: %s dropped", NOVR, p[i].key); continue; } g_novr++; }
-        snprintf(g_ovr[j].key, sizeof g_ovr[j].key, "%s", p[i].key); snprintf(g_ovr[j].val, sizeof g_ovr[j].val, "%s", p[i].val); g_ovr[j].set = p[i].val[0] != 0;
-        if (p[i].val[0]) setenv(p[i].key, p[i].val, 1); else unsetenv(p[i].key);
-        lsfg |= !strncmp(p[i].key, "DM_LSFG", 7) && strcmp(p[i].key, "DM_LSFG_DLL"); pre |= !strcmp(p[i].key, "DM_VK_PRETRANSFORM");
+        if (!st[i]) { VRED("ctl: env %s=%s dropped: %d switches are set live already", p[i].key, p[i].val, VKA_CTLENV_N); continue; }
+        lsfg |= fg_line(&p[i]);
         const char *kind = in(g_restart, p[i].key) ? "restart only: takes effect at the next start" : in(g_live, p[i].key) ? "live"
-                         : !strncmp(p[i].key, "DM_VK_", 6) ? "not in the live table: live where its reader uses VKA_ENV" : "set in the environment (live where the host reads it at use)";
+                         : "not in the live table: live where its reader uses vka_env_str, VKA_ENV or VKA_ENV_STR; a getenv reader takes it at the next start";
         VLOG("ctl: env %s=%s applied at frame %llu (%s)", p[i].key, p[i].val, (unsigned long long)vka_frame(), kind);
-        dn += (size_t)snprintf(done + dn, dn < sizeof done ? sizeof done - dn : 0, "%s%s", dn ? " " : "", p[i].key); if (dn >= sizeof done) dn = sizeof done - 1;
     }
-    pthread_mutex_unlock(&g_emu);
-    atomic_fetch_add(&vka_env_gen, 1);
-    (void)pre;   // the present reads DM_VK_PRETRANSFORM through VKA_ENV and makes a new swapchain when it changed (vka_present.c)
-    if (lsfg) nxhost_framegen_set(lsfg_int("DM_LSFG", 0) != 0, lsfg_int("DM_LSFG_MULT", 2), lsfg_int("DM_LSFG_TARGET", 0), lsfg_int("DM_LSFG_FLOW", 75));
+    if (lsfg) nxhost_framegen_set(g_fg.on, g_fg.mult, g_fg.target, g_fg.flow);   // under g_fgmu: a panel request in between would be overwritten with these older settings
+    pthread_mutex_unlock(&g_fgmu);
+    atomic_fetch_add(&vka_env_gen, 1);   // the present reads DM_VK_PRETRANSFORM through VKA_ENV and makes a new swapchain when it changed (vka_present.c)
 }
 static pthread_mutex_t g_apply_mu = PTHREAD_MUTEX_INITIALIZER;   // 3DECKER-NX: from our vk_android: apply's callers, the replay's submissions and a guest Vulkan game's present (vka_ctl_guest)
 void vka_ctl_sub(void) {   // mtl_sub_begin: the submit lock is held, no submission is being recorded
@@ -167,9 +163,9 @@ static void stats_line(uint64_t f) {
     for (uint64_t i = f - (uint64_t)n; i < f; i++) { double g = mtl_gpu_ms(i); if (g >= 0) { gpu += g; ng++; } }
     float fps[5] = {0}; nxhost_fps(fps, 5); uint64_t peak, placed = vka_mem_placed_bytes(&peak), img_gw; int img_n; uint64_t img = vka_tex_mem(&img_n, &img_gw);
     char sw[600] = ""; size_t sn = 0;
-    pthread_mutex_lock(&g_emu);
-    for (int i = 0; i < g_novr && sn < sizeof sw; i++) sn += (size_t)snprintf(sw + sn, sizeof sw - sn, " %s=%s", g_ovr[i].key, g_ovr[i].set ? g_ovr[i].val : "(unset)");
-    pthread_mutex_unlock(&g_emu);
+    pthread_mutex_lock(&g_env.mu);
+    for (int i = 0; i < g_env.novr && sn < sizeof sw; i++) sn += (size_t)snprintf(sw + sn, sizeof sw - sn, " %s=%s", g_env.ovr[i].key, g_env.ovr[i].set ? g_env.ovr[i].val : "(unset)");
+    pthread_mutex_unlock(&g_env.mu);
     VLOG("ctl: stats at frame %llu, last %d frames: %.1f fps (%.1f presented), %.2f ms a frame; per frame %.0f draws (%.0f skipped), %.0f dispatches, %.0f render passes, %.0f full barriers, "
          "%.0f clears / copies, %.1f submissions, recording %.2f ms, GPU %.2f ms (%d frames); placed memory %.0f MB (peak %.0f); images %.0f MB (%d; GPU-written %.0f MB, from storage %.0f MB); switches set live:%s",
          (unsigned long long)f, n, fps[0], fps[1], (b->t - a->t) / 1e6 / k, (b->draws - a->draws) / k, (b->skipped - a->skipped) / k, (b->disp - a->disp) / k, (b->rp - a->rp) / k,

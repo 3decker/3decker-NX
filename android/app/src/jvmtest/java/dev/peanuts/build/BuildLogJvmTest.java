@@ -84,6 +84,7 @@ public final class BuildLogJvmTest {
             env();
             jobs(new File(root, "jobs"));
             zip(new File(root, "zip"));
+            privateData(new File(root, "private"));
             words();
             holds();   // PEANUTS: the build log's probe words
         } finally {
@@ -229,7 +230,7 @@ public final class BuildLogJvmTest {
         List<String> got = new ArrayList<>();
         for (BuildLogBundle.Job x : j) got.add((x.mods ? "m:" : "j:") + x.label + ":" + x.dir.getParentFile().getParentFile().getName());
         List<String> want = Arrays.asList("j:" + T + "-work:Mario Kart 8 Deluxe", "j:" + T + "-work-2:k1", "j:" + T + "-work-3:elsewhere", "j:" + T + "-work-4:second",
-                "m:" + T + "-mod-1a2b-work:Mario Kart 8 Deluxe", "m:" + T + "-x-work:Mario Kart 8 Deluxe");
+                "m:" + T + "-mod-1a2b-work:Mario Kart 8 Deluxe", "m:work:Mario Kart 8 Deluxe");   // a folder name the app does not make is not told
         check(got.equals(want), "the jobs: " + got);
         check(j.get(0).file.equals(new File(new File(work, "ondevice"), "job.json")) && j.get(0).logs().equals(new File(work, "ondevice/logs")), "a job's files");
         check(BuildLogBundle.jobs("nope", Collections.singletonList(work), null).isEmpty(), "no title, no jobs");
@@ -237,6 +238,42 @@ public final class BuildLogJvmTest {
         check("--modules\nmain".equals(BuildLogBundle.field("{\"mod_args\":\"--modules\\nmain\"}", "mod_args")), "a field is unescaped");
         check("/sdcard/a \"b\"".equals(BuildLogBundle.field("{\"dump\": \"\\/sdcard\\/a \\\"b\\\"\"}", "dump")), "escaped slashes and quotes");
         check(BuildLogBundle.field("{\"x\":1}", "title_id") == null, "a missing field");
+    }
+
+    /** Every entry of a bundle, whichever way it goes in, without what is private; the technical lines as they were */
+    static void privateData(File dir) throws IOException {
+        String tech = "[vk] GPU hang: frame 12, shader 0a1b2c3d4e5f6071\n[dm] CRASH sig=11 pc=main.nso+0x1a\nshaders: 1200/340000 done, 3 failed\n";
+        String mine = "input /storage/emulated/0/Juegos de Prueba/Un Juego [grupoX].nsp\nuser name: Fulano\nmail fulano@example.com at 192.0.2.7, fe80::1:2, 02:00:5e:00:53:01\n"
+                + "header_key = 0123456789abcdef0123456789abcdef\npassword: secreto\n";
+        String[] gone = {"Juegos", "Prueba", "Un Juego", "grupoX", "Fulano", "fulano", "example.com", "192.0.2", "fe80", "02:00:5e", "0123456789abcdef0123456789abcdef", "secreto", "storage"};
+        String json = "{\"title_id\":\"" + T + "\",\"dump\":\"\\/storage\\/emulated\\/0\\/Juegos de Prueba\\/Un Juego.nsp\",\"error_detail\":\"" + (tech + mine).replace("/", "\\/").replace("\n", "\\n") + "\",\"done\":7}";
+        File out = new File(dir, "private/" + BuildLogBundle.zipName(T, 0));
+        File log = write(new File(dir, "src/build.log"), tech + mine + tech), job = write(new File(dir, "src/job.json"), json);
+        try (BuildLogBundle.Zip z = new BuildLogBundle.Zip(out, "/storage/emulated/0/Juegos de Prueba")) {
+            check(z.file("build/" + T + ".log", log) && z.file("job/a/logs/shaders.log", log) && z.file("job/a/job.json", job), "the files");
+            z.text("job/a/env.txt", "BUILD_RAM_MB=7500\nTMP=/storage/emulated/0/Juegos de Prueba\n");
+            z.text("logcat.txt", tech + mine);
+            z.text("exits/anr-main.txt", tech + mine);
+            z.text("summary.txt", tech + mine + "game folder: /storage/emulated/0/Juegos de Prueba: 12.0 GB free of 100 GB\n");
+            z.finish();
+        }
+        Map<String, String> m = unzip(out);
+        check(m.size() == 7, "seven entries: " + m.keySet());
+        for (Map.Entry<String, String> e : m.entrySet()) {
+            for (String g : gone) check(!e.getValue().contains(g), e.getKey() + " has \"" + g + "\": " + e.getValue());
+            if (e.getKey().endsWith("env.txt")) check(e.getValue().equals("BUILD_RAM_MB=7500\nTMP=<path>\n"), "env.txt: " + e.getValue());
+            else if (e.getKey().endsWith(".json")) check(tech.equals(BuildLogBundle.field(e.getValue(), "error_detail").substring(0, tech.length())) && e.getValue().endsWith(",\"done\":7}"), "job.json: " + e.getValue());
+            else check(e.getValue().startsWith(tech), e.getKey() + ": its technical lines: " + e.getValue());
+        }
+        check(m.get("summary.txt").endsWith("game folder: <path>: 12.0 GB free of 100 GB\n"), "the free space stays");
+        check(read(log).equals(tech + mine + tech) && read(job).equals(json), "the files themselves are as they were");
+        check(BuildLogBundle.stepName("shaders.log", 1).equals("shaders.log") && BuildLogBundle.stepName("Fulano a.log", 2).equals("log-2.log"), "a step log's name");
+
+        // the cleaning fails: no bundle at all, not one with the file as it is
+        File bad = new File(dir, "private/" + BuildLogBundle.zipName(OTHER, 0));
+        boolean failed = false;
+        try (BuildLogBundle.Zip z = new BuildLogBundle.Zip(bad, new String[] {null})) { z.file("a.log", log); z.finish(); } catch (BuildLogBundle.Unclean e) { failed = true; }
+        check(failed && !bad.exists() && !new File(bad.getPath() + ".part").exists(), "a file that cannot be cleaned ends the bundle");
     }
 
     static void zip(File dir) throws IOException {
