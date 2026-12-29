@@ -404,6 +404,7 @@
     X(DM_VK_POOL_SHARE_LOG,      0, live, pool, "64", 1, "=<n>: lines naming the image a texture without one of its own got (pool share)") \
     X(DM_VK_POOL_SHARE_REDRAWN,  1, live, pool, "", 0, "(undocumented)") \
     X(DM_VK_POOL_SLOT_BIND,      0, live, pool, "", 0, "1: a direct texture or image binding writes its own view (its shape and class) into the pool table's slot, as...") \
+    X(DM_VK_POOL_SLOT_RETIRE,    V.driver_id == VK_DRIVER_ID_ARM_PROPRIETARY || V.driver_id == VK_DRIVER_ID_MESA_RADV || V.driver_id == VK_DRIVER_ID_SAMSUNG_PROPRIETARY, restart, pool, "", 0, "0 / 1: a pool slot whose image is destroyed or swapped is written again before the next submission, with zeros if its ID has no image...") \
     X(DM_VK_POOL_SWAP_LATE,      1, live, pool, "", 0, "0: a pool slot that gets a new image is written at once and an image is destroyed at its release, as before...") \
     X(DM_VK_POOL_SWAP_LATE_LIVE, 1, live, pool, "", 0, "0: a late pool slot swap looks for the old image in the map and the zombies only, not among the live images (default 1)") \
     X(DM_VK_POOL_SWAP_LATE_SAME, 1, live, pool, "", 0, "0: no late pool slot swap to the same image (default 1)") \

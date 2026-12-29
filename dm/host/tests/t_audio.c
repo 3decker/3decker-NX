@@ -15,7 +15,7 @@ int hle_signal_bound_system_event(void *g) { hle_signal_system_event(g); return 
 void hle_bind_system_event(void *g, int autoclear) { (void)g; (void)autoclear; }   // the real implementation needs a guest thread + SDK kernel event; the unit test only counts triggers
 module_t *module_of(const void *p) { (void)p; return NULL; }   // call sites in the log: no guest modules in the unit test
 int dm_guest_as_contains(uintptr_t a) { (void)a; return 0; }   // hle_svc.c: no guest address space in the unit test, so the big-stack take-overs (Start / Stop / CloseAudioOut, hle_bigstack.c) run on the calling host stack
-void dm_host_helper_qos(qos_class_t q) { (void)q; }   // hle_thread.c: the helper threads keep the default class in the unit test
+void dm_host_helper_qos(plat_qos_t q) { (void)q; }   // hle_thread.c: the helper threads keep the default class in the unit test
 
 // Exercise the actual device callback, not just a mixing helper. A stereo
 // device must hear every channel of a 5.1 guest buffer and release the complete
@@ -35,8 +35,8 @@ static int test_surround_output(void) {
         aout a = {.ch = 6};
         atomic_init(&a.state, STATE_STARTED); atomic_init(&a.vol, 0x3f800000u);
         a.q[0] = b; a.q[1] = b + 1; atomic_init(&a.q_tail, 2);
-        AudioBufferList bl = {.mNumberBuffers = 1, .mBuffers = {{2, sizeof out, out}}};
-        au_render(&a, NULL, NULL, 0, FRAMES, &bl);
+        struct aa_out o = {.a = &a, .rate = RATE, .ch = 2};
+        aa_render(NULL, &o, out, FRAMES);
         for (int f = 0; f < FRAMES; f++) for (int ch = 0; ch < 2; ch++) {
             if (out[f * 2 + ch] != expected[test][ch]) {
                 printf("FAIL surround callback: case %d frame %d channel %d expected %d got %d\n", test, f, ch, expected[test][ch], out[f * 2 + ch]); return 1;
@@ -103,7 +103,7 @@ int main(void) {
 
     // Scenario 2: the real audio output sink (PCM all 0, inaudible) plays 6 blocks of 100 ms each, pausing at 150 ms (app to background / incoming call) and resuming at 350 ms.
     // Expected: during the pause the silent sink takes over and consumes in real time, all 6 blocks are released in order with 6 events; total duration ~ 600 ms (real time, neither stalled by the pause nor sped up).
-    setenv("DM_AUDIO", "1", 1);
+    setenv("DM_AUDIO", "1", 1); setenv("DM_AUDIO_STALL_MS", "200", 1);   // the watchdog's wait of scenario 3
     if (test_output_lifetime()) return 1;
     char out2[64]; gbuf b2[6]; static int16_t pcm2[6][4800 * 2]; g_sig = 0;
     if (h_au_Open(out2, ev, NULL, prm)) return 1;
@@ -139,7 +139,7 @@ int main(void) {
     int got3 = 0, order3 = 1, cut = 0, standins = 0, sink = 0, restarted = 0, back = 0; uint64_t cb_restart = 0; double total3 = 0;
     while (!(got3 == 20 && back) && now_ns() - t0 < 20000000000ull) {
         uint64_t ms = (now_ns() - t0) / 1000000;
-        if (!cut && ms >= 150) { AudioOutputUnitStop(a3->au); cut = 1; }
+        if (!cut && ms >= 150) { AAudioStream_requestStop(a3->au->s); cut = 1; }
         // The watchdog changes the backend under g_aos_lock, and a restart comes at least 1 s after the silent sink stood in, so a 1 ms poll sees every stand-in and every restart
         pthread_mutex_lock(&g_aos_lock);
         if (cut && a3->backend == BK_NULL && a3->stalled) { standins += !sink; sink = 1; restarted = 0; }

@@ -42,7 +42,7 @@ const hle_shmem *hle_shmem_of(uint32_t handle) { return handle == 0x1042 ? &shar
 void dm_backtrace(uint64_t fp) { (void)fp; }
 void guest_clock_read_wait(void) {}
 uint64_t guest_ns(void) { return 0; }
-uint64_t guest_ticks(void) { return 0; }
+uint64_t guest_ticks(void) { return 0x5000; }   // not 0: hook_run looks where GetSystemTick puts it
 uint64_t dm_entropy64(void) { return 0; }
 int thr_limit_used(void) { return 0; }
 static uint64_t ue_heap, ue_heap_n;   // Unreal's heap outside the guest block (stack_place_taken); none elsewhere in this fixture
@@ -62,6 +62,9 @@ module_t *module_of(const void *p) {
 
 #ifdef TEST_REAL_DIRTY
 #include "../../gfx/nvn/nvn_dirty.h"
+#ifdef TEST_PAGE_16K
+int getpagesize(void) { return 0x4000; }   // nvn_dirty.c's too: this test is about two guest pages in one host page
+#endif
 static void (*write_prepare)(void *, size_t);
 static int (*fault_hook)(void *, int, void *);
 void dm_fault_hook_register(int (*fn)(void *, int, void *)) { fault_hook = fn; }
@@ -126,6 +129,9 @@ static uint64_t map(uintptr_t d, uintptr_t s, size_t n) { return call(4, d, s, n
 static uint64_t unmap(uintptr_t d, uintptr_t s, size_t n) { return call(5, d, s, n); }
 static uint64_t info(unsigned id) {
     uint64_t r[31] = {0, id}; svc_dispatch(0x29, r, 0); assert(!r[0]); return r[1];
+}
+static int info_refused(uint64_t id) {   // no such info type, as Horizon answers it: ResultInvalidEnumValue, x1 as it was
+    uint64_t r[31] = {0, id}; svc_dispatch(0x29, r, 0); return r[0] == 0xf001 && r[1] == id;
 }
 typedef struct { uint64_t base, size; uint32_t state, attr, perm, ipc, device, reserved; } memory_info;
 static memory_info query(uintptr_t a) {
@@ -227,14 +233,14 @@ static void ownership(void) {
     assert(!pages(1, alias + 15 * P, 2 * P));
     expect(alias + P, alias + P, 2 * P, 5, 1, 0);
     assert(*(uint8_t *)(alias + P) == 0x34);
-    expect(UINTPTR_MAX, UINTPTR_MAX - P + 1, P, 0, 0, 0);
+    { memory_info t = query(UINTPTR_MAX); assert(t.base > heap && t.base + t.size == 0 && !t.state && !t.attr && !t.perm); }   // host memory after the last region is one free span to 2^64
     assert(call(2, alias + P, P, 3) == BAD && call(3, alias + P, P, 0) == BAD);
     assert(unmap(stack + P, alias + P, P) == BAD);
     assert(unmap(stack + P, alias + 4 * P, 2 * P) == BAD);
     assert(!pages(0, alias, P) && !pages(1, alias, P));
     assert(*(uint8_t *)(alias + P) == 0x34);
     memset((void *)(stack + P), 0x76, 2 * P);
-    readonly_base = alias; readonly_size = memory_getpagesize();
+    readonly_base = (alias + P) / memory_getpagesize() * memory_getpagesize(); readonly_size = memory_getpagesize();   // the host page the copy back writes first
     assert(!mprotect((void *)readonly_base, readonly_size, PROT_READ));
     assert(!unmap(stack + P, alias + P, 2 * P) && !readonly_size);
     for (size_t i = P; i < 3 * P; ++i) assert(((uint8_t *)alias)[i] == 0x76);
@@ -411,12 +417,12 @@ static void fragmented_queries(void) {
     assert(!pages(0, alias, N * P));
 }
 static void lazy_commit(void) {
-    size_t n = DM_GAME_APP_POOL - DM_GAME_MEM_USED, pg = memory_getpagesize();
-    char *resident = malloc(n / pg); assert(resident);
+    size_t n = DM_GAME_APP_POOL - DM_GAME_MEM_USED, pg = memory_getpagesize(), real = (size_t)sysconf(_SC_PAGESIZE);   // mincore counts the machine's pages, not TEST_PAGE_16K's
+    unsigned char *resident = malloc(n / real); assert(resident);
     assert(!pages(1, alias, n));
     assert(!mincore((void *)alias, n, resident));
     size_t count = 0;
-    for (size_t i = 0; i < n / pg; ++i) count += !!(resident[i] & MINCORE_INCORE);
+    for (size_t i = 0; i < n / real; ++i) count += !!(resident[i] & 1);
     assert(count < 32); // metadata scans must not fault the anonymous backing in
     ((uint8_t *)alias)[0] = 0x98;
     assert(!pages(0, alias, pg) && !pages(1, alias, pg));
@@ -580,7 +586,7 @@ static void hook_tables(uint8_t *text) {   // main's rewriter tables: a site at 
 static void hook_run(void) {
     enum { PG = 0x4000, H = 0xFFFF8001 };
     g_hook_pack = 0;
-    assert(!info(65001) && !info(65000));                        // without a hook module: unknown, as before
+    assert(info_refused(65001) && info_refused(65000));                        // without a hook module: unknown, as before
     { uint64_t r[31] = {0xdead}; svc_dispatch(0x1E, r, 0); assert(!r[0] && r[1]); }   // GetSystemTick: x0 = Result 0, the tick in x1
     uintptr_t rw = (uintptr_t)g_as + 0x100000, some = 0x10000;   // free ASLR space before the alias region; a host address below every region
     g_hook_pack = 0;
@@ -594,7 +600,7 @@ static void hook_run(void) {
     uint8_t *a = (uint8_t *)(((uintptr_t)raw + 0x3fff) & ~(uintptr_t)0x3fff), *b = a + 3 * RTLD_PAGE;
     assert(raw && !mprotect(a, 3 * RTLD_PAGE + 0x18000, PROT_READ | PROT_WRITE));
     g_rtld = a; g_hook_pack = 1;
-    assert(info(65001) == H && !info(65000));
+    assert(info(65001) == H && info_refused(65000));
     { uint64_t r[31] = {0xdead}; svc_dispatch(0x1E, r, 0); assert(r[0] && r[0] == r[1]); }   // in a hook run the tick is in x0 as well
     g_mod[0] = (module_t){.name="main", .base=b, .size=0x18000, .text_end=0x8000, .ro_off=0x8000, .data_off=0xc000, .patch_off=0x14000,
                           .key_page_off=0x10000, .key_page_size=0x4000, .build_id="00112233445566778899aabbccddeeff", .loaded=1};
@@ -675,6 +681,7 @@ static void read_mapped_race(void) {
 // it succeeds; a memory read whose used memory, reported as is, comes within 64 MiB of it lifts it to the pool for the session. The profile's pool is small here, so any read lifts
 static void reported_lower(void) {
     const size_t half = DM_GAME_APP_POOL / 2, past = half - DM_GAME_MEM_USED + P;
+    g_rep_total = 0;                                                              // a new session: under a larger limit the steps before went past the profile's pool, which lifts it
     assert(reported_total() == DM_GAME_APP_POOL);                                 // no switch: the pool
     g_rep_total = half;
     assert(!pages(1, alias, past));                                              // past the reported total: not refused
@@ -728,7 +735,7 @@ int main(int argc, char **argv) {
         mem_init();
         assert(resize(g_heap_cap + 0x200000) == OOM);
         g_nmod = 1; g_mod[0].size = 0xa00000;
-        assert(resize(0x800000) == LIMIT);
+        assert(resize(DM_GAME_APP_POOL) == LIMIT);   // more than total - used, which is granted whatever the modules take
         return 0;
     }
     pthread_t threads[8]; uint64_t addresses[8];
@@ -757,6 +764,7 @@ int main(int argc, char **argv) {
     assert(image_bytes() == 0x10000000);
     // 3DECKER-NX: a heap of total - used is what GetInfo promised: granted although the modules take more than the used memory counts for them, and not a step more
     g_nmod = 1; g_mod[0] = (module_t){.size=DM_GAME_MEM_USED + 0x400000};
+    g_rep_total = 0;   // a new session: the 256 MB module above lifted the reported total under a larger limit
     uint64_t promised = info(I_TotalMem) - info(I_UsedMem);
     if (promised <= DM_GAME_APP_POOL && promised + 0x200000 <= g_heap_cap && !g_ml) { assert(!resize(promised) && g_heap_cur == promised); assert(resize(promised + 0x200000) == LIMIT); assert(!resize(0)); }
     else assert(!resize(promised) && !resize(0));

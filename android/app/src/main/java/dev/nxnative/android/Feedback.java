@@ -55,18 +55,21 @@ final class Feedback {
      *  was doing (a Switch 2 hang may write some 80: vk_android vka_hang_disp_dump, vka_crumbs_dump), the count of the ones left out included. The log on the phone keeps them all.
      *  A new line in the engine's default log gets its words in NEW_RED or NEW_REST */
     static final int LOG_NEW = 13;
-    private static final Pattern NEW_RED = Pattern.compile("\\[RED\\] (?:\\S+: no memory pool given |save commit: |web page: no answer to Back |\\[nxlaunch\\] another user's save has |the save is still in use )");
+    private static final Pattern NEW_RED = Pattern.compile("\\[RED\\] (?:\\S+: no memory pool given |save commit: |web page: no answer to Back |\\[nxlaunch\\] another user's save has |the save is still in use |\\[gl\\] beside NVN: )");
     private static final Pattern NEW_REST = Pattern.compile("\\[vk\\] (?:.{1,80}: read through a copy|.{1,60} in one piece of memory: |0x\\w+\\+0x\\w+ \\(.*\\) lies across parts of |copy over a new texture: |compute shader \\w+: listed for a limit|texture pool slots: \\d+ written |"
-        + "shader parts cache: its stamp renewed)|\\bfs rename to a read-only mount: |\\bthe save .* is in use \\(a backup or restore\\): |\\bthe save was free after ");
+        + "shader parts cache: its stamp renewed|guest copy kind \\d+: )|\\bfs rename to a read-only mount: |\\bthe save .* is in use \\(a backup or restore\\): |\\bthe save was free after ");
     private static final Pattern HANG_BEST = Pattern.compile("\\bGPU hang: (?:that address is |the part a readback waited for: |being recorded: frame |  that one is breadcrumb |breadcrumbs \\(|breadcrumb \\d+ \\(the last written\\))");
     private static final Pattern HANG_GOOD = Pattern.compile("\\bGPU hang: (?:recorded before: frame |breadcrumb \\d+ \\(written out of order\\)|[0-9a-f]{16}'s (?:queue|tree) at )");
     private static final Pattern HANG_REST = Pattern.compile("\\bGPU hang: (?:breadcrumb \\d+ \\(|what was recorded from submission |submission \\d+ part \\d+: |  node \\d+: |\\d+ dispatches and groups of draws from )");
 
     /** 3DECKER-NX: the kinds of these lines that go with a report. A word taken out of here keeps that kind on the phone, every line of it: hang (what the GPU was doing at a hang; that it
      *  hung and in which submission goes as before), driver (DRIVER), save (saves' errors and waits), memory (memory pools and copies), other (the rest of NEW_RED and NEW_REST).
-     *  Not in it, as nobody agreed to send it yet: copies (UNCHANGED, a part of the "pace cost" line on a Mali; without the word the line goes as in 2.0.4) */
+     *  Not in it, as nobody agreed to send it yet: copies (UNCHANGED, a part of the "pace cost" line on a Mali; without the word the line goes as in 2.0.4),
+     *  image (KIND_IMAGE: which copies between images a Vulkan game makes, vka_guest_fix.h gx_copy_seen; which shader or program the phone's OpenGL refuses in a game that uses
+     *  NVN too, vka_glcheck.h). With the word, the image lines from the middle of the log go too, inside the same LOG_NEW */
     static String logKinds = "hang driver save memory other";   // not final: the tests take words out
     private static final Pattern KIND_SAVE = Pattern.compile("\\[RED\\] save commit: |user's save has |\\bthe save (?:is still in use |.* is in use \\(a backup|was free after )|\\bfs rename to a read-only");
+    private static final Pattern KIND_IMAGE = Pattern.compile("\\[vk\\] guest copy kind \\d+: |\\[RED\\] \\[gl\\] beside NVN: ");
     private static final Pattern KIND_MEMORY = Pattern.compile("no memory pool given |read through a copy|in one piece of memory: |lies across parts of |\\] copy over a new texture: |\\] texture pool slots: ");
 
     private static final Pattern UNCHANGED = Pattern.compile("; copied again unchanged \\d+ % of \\d+ MB looked at \\([^()]*\\)");   // vk_android_mali vka_mem.c vka_mali_up_share
@@ -76,7 +79,7 @@ final class Feedback {
         if (l.contains("GPU hang: ")) return HANG_BEST.matcher(l).find() || HANG_GOOD.matcher(l).find() || HANG_REST.matcher(l).find() ? "hang" : null;
         if (DRIVER.matcher(l).find()) return "driver";
         if (!NEW_RED.matcher(l).find() && !NEW_REST.matcher(l).find()) return null;
-        return KIND_SAVE.matcher(l).find() ? "save" : KIND_MEMORY.matcher(l).find() ? "memory" : "other";
+        return KIND_IMAGE.matcher(l).find() ? "image" : KIND_SAVE.matcher(l).find() ? "save" : KIND_MEMORY.matcher(l).find() ? "memory" : "other";
     }
 
     /** Whether this line stays on the phone: of a kind that logKinds does not name */
@@ -238,6 +241,7 @@ final class Feedback {
         java.util.ArrayDeque<String> before = new java.util.ArrayDeque<>(), reds = new java.util.ArrayDeque<>();   // the last lines after the head, the last [RED] lines
         java.util.List<String> once = new java.util.ArrayList<>();   // the first ONCE lines after the head
         String driver = null;   // the last DRIVER line after the head
+        java.util.List<String> image = new java.util.ArrayList<>();   // the KIND_IMAGE lines after the head: the refusals first (none while logKinds has not their word)
         java.util.ArrayDeque<String> marked = new java.util.ArrayDeque<>();   // the last marks after the head
         java.util.List<String> pre = new java.util.ArrayList<>(), preRed = new java.util.ArrayList<>();   // as they were at the last CRASH line
         try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(new java.io.FileInputStream(log), StandardCharsets.UTF_8))) {
@@ -257,6 +261,7 @@ final class Feedback {
                 else {
                     if (once.size() < LOG_ONCE && ONCE.matcher(l).find()) once.add(l);
                     if (DRIVER.matcher(l).find()) driver = l;
+                    if (KIND_IMAGE.matcher(l).find()) { if (l.contains("[RED]")) image.add(0, l); else image.add(l); }
                     if (l.contains(MARK)) { marked.addLast(l); if (marked.size() > LOG_MARKS) marked.removeFirst(); }
                     tail.addLast(l);
                     if (qtrace(l) && ++traces > LOG_QTRACE) {   // the newest are the ones that tell what hung
@@ -276,6 +281,10 @@ final class Feedback {
         int skipped = n - head.size() - tail.size();
         java.util.List<String> end = new java.util.ArrayList<>(head); end.addAll(tail);
         java.util.List<Integer> out = newLeftOut(end, driver == null ? LOG_NEW : LOG_NEW - 1);   // 3DECKER-NX
+        int newRoom = driver == null ? LOG_NEW : LOG_NEW - 1;   // what the lines in the head and the tail leave of LOG_NEW, for the image lines between them
+        for (String l : end) { String k = kind(l); if (k != null && !k.equals("driver")) newRoom--; }
+        image.removeAll(new java.util.HashSet<>(end));
+        pre.removeAll(image); preRed.removeAll(image);   // (counted and sent once, below)
         if (!out.isEmpty()) {
             java.util.Set<String> gone = new java.util.HashSet<>(); for (int i : out) gone.add(end.get(i));
             int cut = head.size();
@@ -299,6 +308,8 @@ final class Feedback {
         String ts = cutTail(t.toString(), room);
         // 3DECKER-NX: the ONCE lines the tail does not have
         StringBuilder o = new StringBuilder();
+        if (image.size() > Math.max(0, newRoom)) image = image.subList(0, Math.max(0, newRoom));
+        once.addAll(0, image);
         if (driver != null) once.add(0, driver);
         for (String l : once) {
             StringBuilder one = new StringBuilder(); clean(l, one);

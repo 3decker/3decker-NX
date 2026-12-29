@@ -101,7 +101,9 @@ def tocs(romfs):
     """The superbundle tables of Data/ and Patch/ (Patch/ holds the update's bundles and chunks, which name Patch/ cas files)"""
     out = []
     for top in ('Data', 'Patch'):
-        for dp, _, fs in os.walk(os.path.join(romfs, top, 'NX')):
+        root = os.path.join(romfs, top, 'NX')
+        if not os.path.isdir(root): continue   # 3DECKER-NX: a base game without its update has no Patch/; walking a folder that is not there stops inside a .nup (#4155)
+        for dp, _, fs in os.walk(root):
             out += [os.path.join(dp, f) for f in sorted(fs) if f.endswith('.toc')]
     return out
 
@@ -132,6 +134,7 @@ def older_tocs(romfs):
     out = []
     for top in ('Data', 'Patch'):
         root = os.path.join(romfs, top)
+        if not os.path.isdir(root): continue   # as in tocs
         for dp, _, fs in os.walk(root):
             if dp != root: out += [(os.path.relpath(dp, root).split(os.sep)[0], os.path.join(dp, f)) for f in sorted(fs) if f.endswith('.toc')]
     return out

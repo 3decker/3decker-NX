@@ -4,6 +4,10 @@
 #include "../hle_uemalloc.c"
 #include <assert.h>
 
+// What the allocator's file calls as it loads (hle.c, loader.c)
+void gate_obs_set(int id, void (*fn)(uint64_t *regs, int param)) { (void)id; (void)fn; }
+module_t *g_mod; int g_nmod;
+
 int main(void) {
     ue4_page_allocations = true;
     assert(align_of(0xf000, 64) == 4096);

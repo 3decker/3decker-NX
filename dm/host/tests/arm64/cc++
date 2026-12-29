@@ -1,0 +1,5 @@
+#!/bin/sh
+# cc for the tests' few C++ files ($(CLANG)++). ARM64_ROOT: where the arm64 libstdc++ is unpacked, when the system has none (get-tools.sh)
+here=$(dirname "$0"); c=/usr/aarch64-linux-gnu/include/c++
+for v in "$ARM64_ROOT$c"/*; do l="$ARM64_ROOT/usr/lib/gcc-cross/aarch64-linux-gnu/$(basename "$v")"; [ -d "$v" ] && set -- "-L$l" "-isystem" "$v" "-isystem" "$v/aarch64-linux-gnu" "$@"; done
+ARM64_CLANG="${ARM64_CLANG:-clang}++" exec "$here/cc" "$@"

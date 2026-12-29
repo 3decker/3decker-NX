@@ -15,7 +15,7 @@ int hle_signal_bound_system_event(void *g) { hle_signal_system_event(g); return 
 void hle_bind_system_event(void *g, int autoclear) { (void)g; (void)autoclear; }
 module_t *module_of(const void *p) { (void)p; return NULL; }
 int dm_guest_as_contains(uintptr_t a) { (void)a; return 0; }
-void dm_host_helper_qos(qos_class_t q) { (void)q; }
+void dm_host_helper_qos(plat_qos_t q) { (void)q; }
 
 #define FAIL(...) do { printf("FAIL " __VA_ARGS__); puts(""); return 1; } while (0)
 int main(void) {

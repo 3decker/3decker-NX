@@ -36,6 +36,7 @@ static void other_hook(uint64_t vs, uint64_t vb, uint32_t stride, uint64_t ib, i
     (void)vs; (void)vb; (void)stride; (void)ib; (void)itype; (void)bv; (void)first; (void)count; (void)vpw; (void)vph;
 }
 static void builtin(uint64_t *regs, int param) { (void)regs; (void)param; }
+#define DM_MOD_LIBS getenv("DM_MOD_LIBS")   // the build's list of names, on Android
 #include "../hle_mod.c"   // (its table, g_host, is read below)
 
 static int is_open(const char *path) { void *h = dlopen(path, RTLD_NOW | RTLD_NOLOAD); if (h) dlclose(h); return h != NULL; }

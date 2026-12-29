@@ -74,7 +74,7 @@ static void condition_order(void) {
 static void *work(void *arg) {
     (void)arg;
     pthread_setspecific(g_keythr, &worker);
-    worker.mport = pthread_mach_thread_np(pthread_self());
+    worker.mport = plat_thread_of(pthread_self());
     if (wait_kind == 0) {
         pthread_mutex_lock(&G);
         worker_ready = 1;
@@ -104,7 +104,7 @@ static void *work(void *arg) {
 static void *dispatch(void *arg) {
     (void)arg;
     usleep(dispatch_us);
-    assert(thread_resume(worker.mport) == KERN_SUCCESS);
+    plat_thread_resume(worker.mport);
     return NULL;
 }
 static int delayed_wake(unsigned delay, int kind, int exclusion) {
@@ -135,7 +135,7 @@ static int delayed_wake(unsigned delay, int kind, int exclusion) {
         if (waiting) break;
         usleep(100);
     }
-    assert(thread_suspend(worker.mport) == KERN_SUCCESS);
+    assert(!plat_thread_suspend(worker.mport));
     dispatch_us = delay; assert(!pthread_create(&d, NULL, dispatch, NULL));
     if (kind == 0) { r[0] = worker.handle; svc_thread(0x09, r); }
     else if (kind == 4) { r[0] = event_write; svc_thread(0x11, r); }
@@ -143,7 +143,9 @@ static int delayed_wake(unsigned delay, int kind, int exclusion) {
     else { r[0] = (uint64_t)&mutex_word; svc_thread(0x1B, r); }
     assert(r[0] == 0);
     self->mask = self_mask;
-    pthread_mutex_lock(&G); int ordered = atomic_load(&payload) == 2 && worker.exited; pthread_mutex_unlock(&G);
+    pthread_mutex_lock(&G); int ordered = atomic_load(&payload) == 2 && worker.exited;
+    if (exclusion == 5) { worker.pause_req = 0; pthread_cond_broadcast(&worker.pcv); }   // the resume of the suspension: the thread stands still until then
+    pthread_mutex_unlock(&G);
     pthread_join(d, NULL); pthread_join(w, NULL);
     pthread_mutex_lock(&G); g_all = worker.all;
     unsigned slot = worker.handle - 0x1000; g_h[slot].type = O_FREE; g_h[slot].obj = NULL;

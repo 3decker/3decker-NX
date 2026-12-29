@@ -48,7 +48,7 @@ static int checks, fails;
 int main(void) {
     char root[1024], file[1100];
     const char *tmp = getenv("TMPDIR");
-    snprintf(root, sizeof root, "%s/t_fs_directory.XXXXXX", tmp ? tmp : "/private/tmp");
+    snprintf(root, sizeof root, "%s/t_fs_directory.XXXXXX", tmp ? tmp : "/tmp");
     if (!mkdtemp(root)) { perror("mkdtemp"); return 2; }
     snprintf(file, sizeof file, "%s/entry", root);
     FILE *f = fopen(file, "w");

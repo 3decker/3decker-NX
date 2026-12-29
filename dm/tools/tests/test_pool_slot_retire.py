@@ -69,7 +69,8 @@ static vka_img *vka_tex_get(const tex_t *t, VkCommandBuffer cb) {   // the image
         im->view = nfree ? freev[--nfree] : nextv++; if (nextv == NV) abort(); dead[im->view] = 0; }
     im->last_fence = g_last; return im;
 }
-static VkImageView view_of(const treg_ent *e, vka_img *im, int a, int b, VkFormat c, int d, void *f) { (void)e; (void)a; (void)b; (void)c; (void)d; (void)f; return im->view; }
+static void (*meanwhile)(void);   // what the game's threads do while write_tex has let the lock go
+static VkImageView view_of(const treg_ent *e, vka_img *im, int a, int b, VkFormat c, int d, void *f) { if (meanwhile) meanwhile(); (void)e; (void)a; (void)b; (void)c; (void)d; (void)f; return im->view; }
 static void img_own(vka_img *im, VkCommandBuffer cb) { (void)im; (void)cb; }
 static void img_storage_upgrade(vka_img *im, VkCommandBuffer cb, VkFormat f) { (void)im; (void)cb; (void)f; }
 static VkFormat img_view_learn(const treg_ent *e, vka_img *im) { (void)e; (void)im; return 0; }
@@ -93,15 +94,19 @@ static void gpu_reads(void) { for (int b = 0; b < 3; b += 2) for (int i = 0; i <
 // The memo and what the GPU has agree
 static void agree(void) { for (int b = 0; b < 3; b += 2) for (uint32_t i = 1; i < N && i < g_sv[b].n; i++) if (g_sv[b].e[i].v && (VkImageView)(uintptr_t)g_sv[b].e[i].v != GPU[b][i]) { printf("slot %u of %d: the memo and the set differ\n", i, b); exit(2); } }
 static void reg(int id, const tex_t *t, int img) { treg_ent *e = treg_add(id); e->t = *t; e->img = img; e->pgen = t->pool->gen; dirty(&g_tdirty, &g_ntd, &g_tdcap, &g_tdflag, TREG_GPU, id); }
+static tex_t T[N];
+static void game(void) { int id = 1 + rand() % (N - 1); if (rand() % 6 || !T[id].serial) return; smap_ent *e = map_get(T[id].serial); vka_img *im = e ? e->im : NULL; if (e) map_del(T[id].serial); if (im) unref_locked(im); T[id].serial = 0; }
 int main(int argc, char **argv) {
-    int lag = 3, mode = argc > 1 ? atoi(argv[1]) : 0; V.driver_id = 1; static pool_t P[8]; static tex_t T[N]; uint64_t serial = 0, gen = 0; srand(7);
+    int lag = 3, mode = argc > 1 ? atoi(argv[1]) : 0; V.driver_id = 1; static pool_t P[8]; uint64_t serial = 0, gen = 0; int late_game = 0; srand(7);
     for (int i = 0; i < 8; i++) P[i].gen = ++gen;
     for (int step = 0; step < 3000; step++) {
         for (int k = 0; k < 12; k++) {   // the game registers textures and draws with some of them
             int id = 1 + rand() % (N - 1); if (T[id].serial) { if (rand() % 2) { pthread_mutex_lock(&g_tmu); vka_tex_get(&T[id], 0); dirty(&g_tdirty, &g_ntd, &g_tdcap, &g_tdflag, TREG_GPU, id); pthread_mutex_unlock(&g_tmu); } continue; }
             T[id] = (tex_t){.serial = ++serial, .mem = &T[id], .pool = &P[rand() % 8]}; reg(id, &T[id], rand() % 4 == 0); vka_tex_get(&T[id], 0);
         }
-        prepare(0); agree(); gpu_reads();
+        if (mode == 4) { mode = 0; late_game = 1; }
+        if (late_game) meanwhile = game;
+        prepare(0); meanwhile = NULL; agree(); gpu_reads();
         if (mode != 1) { int id = 1 + rand() % (N - 1); if (T[id].serial) { smap_ent *e = map_get(T[id].serial); vka_img *im = e ? e->im : NULL; if (e) map_del(T[id].serial); if (im) unref_locked(im); T[id].serial = 0; } }   // nvnTextureFinalize (mtl_tex_release)
         if (mode != 0 && rand() % 20 == 0) {   // a match is left: a memory pool is finalized with its textures still registered
             pool_t *p = &P[rand() % 8]; vka_tex_drop_pool(p); for (int i = 1; i < N; i++) if (T[i].pool == p) T[i].serial = 0;
@@ -143,7 +148,7 @@ def program(engine):
     slots = s[s.index('static vkps g_sv[3];'):]
     slots = slots[:slots.index('\n}\n', slots.rindex('static int slot_put_locked(', 0, slots.index('static VkImageView '))) + 3]
     tables = s[s.index('    enum { BATCH = 64 }; VkWriteDescriptorSet w[BATCH]; VkDescriptorImageInfo ii[BATCH]; int nw = 0;\n    for (int k = 0; k < g_ntd; k++) {'):]
-    tables = tables[:tables.index('    g_ntd = 0;\n') + 15] + '    slots_null_locked();\n    if (nw) vk.vkUpdateDescriptorSets(V.dev, (uint32_t)nw, w, 0, NULL);\n'
+    tables = tables[:tables.index('\n', tables.index('slots_null_locked();')) + 1] + '    if (nw) vk.vkUpdateDescriptorSets(V.dev, (uint32_t)nw, w, 0, NULL);\n'
     decl = (next(l for l in s.split('\n') if l.startswith('static VkImageView g_null_view')) + '\n'
             'static void unref_locked(vka_img *im); static void pool_slots_let(vka_img *im); static int slot_retire(void);\n'
             'static int *g_tdirty, g_ntd, g_tdcap; static uint8_t *g_tdflag;\n')
@@ -168,7 +173,7 @@ class PoolSlotRetire(unittest.TestCase):
                                capture_output=True, text=True)
             self.assertEqual(b.returncode, 0, b.stderr[:6000])
             out = []
-            for mode in ('0', '1', '2', '3'):   # a texture object finalized, a pool finalized, both, and images made again with a freed handle
+            for mode in '01234':   # a texture object finalized, a pool finalized, both, images made again with a freed handle, and textures finalized by another thread while the slots are being written
                 r = subprocess.run([str(x), mode], capture_output=True, text=True, env={**os.environ, 'ASAN_OPTIONS': 'detect_leaks=0'})
                 self.assertEqual(r.returncode, 0, r.stdout + r.stderr[:4000])
                 out.append(int(r.stdout))
@@ -177,7 +182,7 @@ class PoolSlotRetire(unittest.TestCase):
     def test_no_slot_keeps_a_freed_view(self):
         for engine in ('vk_android_mali', 'vk_android'):
             with self.subTest(engine):
-                self.assertEqual(self.stale(engine, 1), [0, 0, 0, 0])
+                self.assertEqual(self.stale(engine, 1), [0] * 5)
                 self.assertTrue(all(n > 100 for n in self.stale(engine, 0)), 'the test does not show the fault with the switch off')
 
 

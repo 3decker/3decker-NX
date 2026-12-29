@@ -524,18 +524,28 @@ public final class Job {
         }
     }
 
+    /** 3DECKER-NX: whether the job's library is one taken over from a pack (adopt with the code only) that was made from other shader tables than this app's: the
+     *  pack step would refuse it (ShaderLibs.packerTakes). Never for the job's own library, which the shaders step has just made */
+    synchronized boolean refusedLibrary() {
+        if (o.optString("shader_cache", "").isEmpty() || Pack.guestVulkan(titleId()) || !Outputs.libraryComplete(shaderCache(), BuildConfig.NX_DMSH_VK_CHAIN)) return false;
+        Profile p = Profile.of(titleId());
+        return !ShaderLibs.packerTakes(new File(shaderCache(), "v-" + BuildConfig.NX_DMSH_VK_CHAIN), titleId(), p == null ? null : p.shaderInputs,
+                Pack.fromDumpTables(shaderCache().getParentFile(), titleId()));
+    }
+
     /**
      * Steps recorded done whose outputs went while a later step still needs them (Outputs.redo) are set pending again, with the steps made from them: the
      * rewrite when the pack folder lost its code (job.json is on shared storage beside the dump; the app's packs/&lt;id&gt; goes when the app is uninstalled, BananaNative
      * issue #3), the shaders step when its library is not in the folder the pack step copies from. Finished shader results (xlate/) stay: the shaders step rebuilds
-     * the library from them. → the steps set pending, empty when every output is there
+     * the library from them. A library taken over from a pack that the pack step would refuse ({@link #refusedLibrary}) counts as gone.
+     * → the steps set pending, empty when every output is there
      */
     synchronized java.util.List<String> dropMissing() {
         int n = STEPS.length;
         boolean[] done = new boolean[n], present = new boolean[n];
         for (int i = 0; i < n; i++) { done[i] = "done".equals(stepState(STEPS[i])); present[i] = true; }
         present[REWRITE] = Outputs.codeComplete(pack(), codeModules());
-        present[SHADERS] = Pack.guestVulkan(titleId()) || Outputs.libraryComplete(shaderCache(), BuildConfig.NX_DMSH_VK_CHAIN);   // a guest Vulkan game has no library (PackService.step)
+        present[SHADERS] = Pack.guestVulkan(titleId()) || Outputs.libraryComplete(shaderCache(), BuildConfig.NX_DMSH_VK_CHAIN) && !refusedLibrary();   // a guest Vulkan game has no library (PackService.step)
         boolean[] r = Outputs.redo(done, present, USES);
         java.util.List<String> out = new java.util.ArrayList<>();
         try {

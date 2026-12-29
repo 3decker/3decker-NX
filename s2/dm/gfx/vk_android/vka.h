@@ -411,6 +411,7 @@ typedef struct vka_img {
     uint64_t named_frame;    // the frame a texture ID was last found to name it, unused and its storage written (vka_tex.c reup_unused)
     uint64_t pfb_frame;      // the frame the GPU last read it through the texture pool (vka_tex.c pfb_hit; 0 = never): evicted, its slot reads 0 for a frame when read again
     uint8_t pool_named;      // a slot of the sampled pool table was written with a view of it (write_tex): parts in flight may read it through the pool until that slot is written again (mtl_tex_release)
+    uint32_t slots;          // 3DECKER-NX: the pool table slots that hold a view of it, a chain (vka_poolslot.h vkps_link), under g_tmu
     int no_storage;          // remaking it with storage use was refused (img_storage_upgrade): not tried again
     int holds;               // references taken from outside the recording thread (vka_tex_acquire / vka_tex_ref: the present, frame generation, capture), which read img unlocked: the image is not remade while held (img_storage_upgrade)
     // Content from guest storage (vka_tex.c storage_mode): track = re-uploaded when the CPU writes its pages (write-protected after each upload, nvn_dirty.c),
@@ -534,6 +535,7 @@ void vka_tex_writeback(VkCommandBuffer cb, uint64_t fence);   // mtl_sub_commit,
 enum { VKA_GUARD_WORDS = 32, VKA_GUARD_WORD = (1 << 15) - VKA_GUARD_WORDS, VKA_GUARD_SITES = 16, VKA_GUARD_KEYS = (VKA_GUARD_WORDS - 1) * 32, VKA_QUEUE_CTL = VKA_GUARD_WORD + VKA_GUARD_WORDS - 1 };
 int vka_guard_on(uint64_t key);               // vka_shader.c: the shader's loops have limits, its dispatch binds the bitmap's set
 uint64_t vka_guard_key(uint32_t slot);        // the shader of a bit, 0 = none
+int vka_guard_loops(uint64_t key);               // a listed shader's loops with a limit; 0: it has none, -1: not listed or not loaded yet, -2: the limit could not be put on them
 uint64_t vka_guard_site_key(uint32_t i);      // the listed shader whose loops the word VKA_GUARD_SITES + i names (DM_VK_LOOP_GUARD=1), 0 = none
 int vka_guard_any(void);                      // some shader has limits
 int vka_queue_ctl(VkCommandBuffer cb, uint32_t n);   // vka_tex.c: word VKA_QUEUE_CTL, how many empty looks at its queue a warp takes before it leaves (vka_spv_queue_exit), is n for the dispatches recorded after it

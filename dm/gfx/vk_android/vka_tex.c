@@ -6147,7 +6147,7 @@ void vka_tex_prepare(VkCommandBuffer cb, uint64_t fence) {   // PEANUTS: image r
         if (nw == BATCH) { vk.vkUpdateDescriptorSets(V.dev, (uint32_t)nw, w, 0, NULL); nw = 0; }
     }
     g_ntd = 0;
-    slots_null_locked();   // 3DECKER-NX: DM_VK_POOL_SLOT_RETIRE
+    if (g_nsnull) { if (nw) { vk.vkUpdateDescriptorSets(V.dev, (uint32_t)nw, w, 0, NULL); nw = 0; } slots_null_locked(); }   // 3DECKER-NX: DM_VK_POOL_SLOT_RETIRE (after the writes gathered above: one of them may be of an image let go since)
     for (int k = 0; k < g_nsd; k++) {
         int id = g_sdirty[k]; g_sdflag[id] = 0;
         if (id >= (int)g_nsamp_slots) { VRED_ONCE("sampler ID %d beyond the table (%u)", id, g_nsamp_slots); continue; }
