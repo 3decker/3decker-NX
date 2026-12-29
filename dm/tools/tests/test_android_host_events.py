@@ -189,7 +189,11 @@ class Save(unittest.TestCase):
                 journal = 'int plat_rename_swap(const char *a, const char *b);\n' + p[helper:end] + '\n' + p[p.index('static int swap_rm_cb'):p.index('// Linux keeps an application')]
                 if files:
                     self.assertEqual(journal.count(swap), 1); journal = journal.replace(swap, 'if (errno = EINVAL, !syscall(-1,')
-                gs = re.search(r'^static pthread_mutex_t g_gs_mu.*$', o, re.M)[0] + '\n' + func(o, 'void dm_guest_suspend(int on) {') + func(o, 'void dm_guest_suspend_wait(void) {')
+                # the Switch 2 engine also holds by a signal what still runs in game code half a second later (hle_thread.c): never a thread in host code, as a commit is, so its own
+                # weak stand-in, which does nothing, says the same here
+                late = re.search(r'^__attribute__\(\(weak\)\) void dm_guest_suspend_threads\(.*$', o, re.M)
+                self.assertEqual(late is not None, 'dm_guest_suspend_threads(on' in o)
+                gs = (late[0] + '\n' if late else '') + re.search(r'^static pthread_mutex_t g_gs_mu.*$', o, re.M)[0] + '\n' + func(o, 'void dm_guest_suspend(int on) {') + func(o, 'void dm_guest_suspend_wait(void) {')
                 life = func(l, 'static void suspend_apply(const char *why) {') + func(l, 'void nxhost_lifecycle(int ev) {')
                 c, exe = Path(t) / 't.c', Path(t) / 't.out'
                 c.write_text(KILL.replace('@JOURNAL@', journal).replace('@GUEST@', gs).replace('@LIFE@', life), encoding='utf-8')
