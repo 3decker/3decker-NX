@@ -6679,3 +6679,7 @@ The scenery casts no shadows. Those of the clouds stay. Experimental	O cenário 
 Near shadows	Sombras próximas
 Three quarters	Três quartos
 What is near the camera casts no shadows. Those of the scenery stay. Experimental	O que está perto da câmera não projeta sombras. As do cenário ficam. Experimental
+Game event	Evento do jogo
+Plays one of the game's limited-time events on any day of the year. It can leave rewards out of their season in your save. Experimental	Joga um dos eventos por tempo limitado em qualquer dia do ano. Pode deixar no seu save prêmios fora de época. Experimental
+This changes your save. The game saves the rewards and the progress of the event you play, also out of its season, and turning this off does not take them back. Make a copy of your save first. Nobody has tried yet what the game or an online service does with such rewards.	Isto muda o seu save. O jogo salva os prêmios e o progresso do evento que você jogar, também fora de época, e desligar isto não os remove. Faça antes uma cópia do seu save. Ninguém testou ainda o que o jogo ou um serviço online faz com esses prêmios.
+Only this event is on. The rest of the game keeps today's date. Experimental	Só este evento fica ativo. O resto do jogo mantém a data de hoje. Experimental

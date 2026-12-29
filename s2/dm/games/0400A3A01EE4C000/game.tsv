@@ -75,3 +75,15 @@ fps_limit_present	1
 # On phones of 12 GB or less, memory pools of 256 MiB or more go to the GPU by parts instead of whole: on 8 GB 580 MiB more were free at the load, and 13 of 13 loads worked against
 # 3 of 10 (Alpine 2.0.840's profile, GPL-3.0, its issue #699; README.md "Alpine's settings"). Not measured here
 low_ram_place_part_mb	256
+
+# 3DECKER-NX: the event picker, off by default, written into the game's code at the start (dm/host/game_opts.h, after Ounce2NX, MIT): no Prepare again. An event's name is the game's
+option_group	event	Game event	Plays one of the game's limited-time events on any day of the year. It can leave rewards out of their season in your save. Experimental	This changes your save. The game saves the rewards and the progress of the event you play, also out of its season, and turning this off does not take them back. Make a copy of your save first. Nobody has tried yet what the game or an online service does with such rewards.
+option	DM_PKP_EVENT_HOPPIP	More Spores for Hoppip	Only this event is on. The rest of the game keeps today's date. Experimental	settings group=event
+option	DM_PKP_EVENT_COPYCAT	Copycat Challenge	Only this event is on. The rest of the game keeps today's date. Experimental	settings group=event
+option	DM_PKP_EVENT_JUMPROPE	Bulbasaur's Jump Rope Contest	Only this event is on. The rest of the game keeps today's date. Experimental	settings group=event
+option	DM_PKP_EVENT_SABLEYE	Sableye's Gem Hunt	Only this event is on. The rest of the game keeps today's date. Experimental	settings group=event
+option	DM_PKP_EVENT_JIRACHI	Wish Upon a Jirachi	Only this event is on. The rest of the game keeps today's date. Experimental	settings group=event
+option	DM_PKP_EVENT_HIDE	Zorua's Hide-and-Sneak Contest	Only this event is on. The rest of the game keeps today's date. Experimental	settings group=event
+option	DM_PKP_EVENT_FEEBAS	Fetching Scales for Feebas	Only this event is on. The rest of the game keeps today's date. Experimental	settings group=event
+option	DM_PKP_EVENT_PUMPKABOO	Pumpkaboo's Sweet Surprises	Only this event is on. The rest of the game keeps today's date. Experimental	settings group=event
+option	DM_PKP_EVENT_APPLIN	Apples to Applin	Only this event is on. The rest of the game keeps today's date. Experimental	settings group=event

@@ -88,6 +88,10 @@ typedef struct { const char *env, *build, *module; const go_edit *e; uint8_t n; 
 #define DKB_SHADOW(f) S(0x81918, 0x1e220801, GOS_SCALES0, f), S(0x32f548, 0x1e220801, GOS_SCALES0, f)
 #define DKB_TERRAIN(f, far) GO_E(S(0x1730dc, 0x294b2668, GOS_TERRAIN, f), W(0x1731d8, 0x39038a7f, 0xd503201f), W(0x1908138, 0x52a84909, far))
 #define MTF_NRO "250a510a934129cb38e930c9a29082b6", "nro0"        // Mario Tennis Fever 1.1.1
+#define PKP2_MAIN "76a489f3bd3642fa5e18bd83d32c98ba", "main"      // Pokemon Pokopia 2.0.1
+#define PKP2_DAY(d) GO_E(C(0x4f1398, 0x9430e6ee, GOS_FIRSTDAY, d), S(0x4eb8d4, 0xeb080128, GOS_BELOW, d), C(0x4eb590, 0x97f0a41b, GOS_TODAY, d), C(0x4ed13c, 0x97f09d30, GOS_TODAY, d), \
+    C(0x488068, 0x97f23165, GOS_TODAY, d), C(0x4ee3a0, 0x97f09897, GOS_TODAY, d), C(0x4ee6b0, 0x97f097d3, GOS_TODAY, d), C(0x4ee7dc, 0x97f09788, GOS_TODAY, d), \
+    C(0x4ef200, 0x97f094ff, GOS_TODAY, d), C(0x4ef33c, 0x97f094b0, GOS_TODAY, d), C(0x4ef624, 0x97f093f6, GOS_TODAY, d), C(0x487e34, 0x97f231f2, GOS_TODAY, d))
 static const go_row go_rows[] = {
     // Fast Fusion: the shadow map the scene asks for (8192 a side, three of them) at most this wide; 64 and no draws without shadows
     {"DM_FF_SHADOW_4096", FF_MAIN, FF_SHADOW(4096)},
@@ -123,6 +127,16 @@ static const go_row go_rows[] = {
     {"DM_MTF_NEAR_768", MTF_NRO, GO_E(W(0x1246804, 0xb9405419, 0x52806019))},
     {"DM_MTF_NEAR_512", MTF_NRO, GO_E(W(0x1246804, 0xb9405419, 0x52804019))},
     {"DM_MTF_NEAR_OFF", MTF_NRO, GO_E(W(0x1246804, 0xb9405419, 0x52804019), W(0x11aa900, 0x7100053f, 0xb8746aa8), B(0x11aa904, 0x54ff776b, 0x11a9760))},
+    // Pokemon Pokopia: the day its events' code asks for, a day inside the chosen event at noon (day << 16 | month); the rest of the game keeps the real date
+    {"DM_PKP_EVENT_HOPPIP", PKP2_MAIN, PKP2_DAY(0x000b0003)},
+    {"DM_PKP_EVENT_COPYCAT", PKP2_MAIN, PKP2_DAY(0x00010004)},
+    {"DM_PKP_EVENT_JUMPROPE", PKP2_MAIN, PKP2_DAY(0x00160004)},
+    {"DM_PKP_EVENT_SABLEYE", PKP2_MAIN, PKP2_DAY(0x001e0004)},
+    {"DM_PKP_EVENT_JIRACHI", PKP2_MAIN, PKP2_DAY(0x00180006)},
+    {"DM_PKP_EVENT_HIDE", PKP2_MAIN, PKP2_DAY(0x00160007)},
+    {"DM_PKP_EVENT_FEEBAS", PKP2_MAIN, PKP2_DAY(0x000e0008)},
+    {"DM_PKP_EVENT_PUMPKABOO", PKP2_MAIN, PKP2_DAY(0x0012000a)},
+    {"DM_PKP_EVENT_APPLIN", PKP2_MAIN, PKP2_DAY(0x0011000b)},
 };
 #undef W
 #undef B

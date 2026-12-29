@@ -1,0 +1,8 @@
+games	0400A3A01EE4C000
+kind	nuevo
+status	en prueba
+tier	todas
+source	Ounce2NX (MIT), s2/dm/host/game_opts.h
+es	Puedes elegir un evento del juego y jugarlo cualquier día del año. Está apagado, en Opciones del juego › Evento del juego. Ojo: cambia tu partida, porque los premios y el avance se guardan aunque estén fuera de temporada, y apagarlo no los quita; haz antes una copia. No está probado con el juego: cuéntanos si el evento empieza.
+pt	Você pode escolher um evento do jogo e jogá-lo em qualquer dia do ano. Vem desligado, em Opções do jogo › Evento do jogo. Atenção: ele muda o seu save, porque os prêmios e o progresso são salvos mesmo fora de época, e desligá-lo não os remove; faça antes uma cópia. Não foi testado com o jogo: conte se o evento começa.
+en	You can choose one of the game's events and play it on any day of the year. It is off, in Game options › Game event. Careful: it changes your save, because the rewards and the progress are kept even out of season, and turning it off does not take them back; make a copy first. Not tested with the game: tell us whether the event starts.

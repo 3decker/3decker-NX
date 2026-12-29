@@ -80,7 +80,7 @@ HOST_BINDING = [
     ('', '', '250a510a934129cb38e930c9a29082b6', {'what': 'Mario Tennis Fever scene size callback (Phone 540p), frame skip callback, camera and 2D layer aspect callback and lighter graphics (game_opts.h) in nro0 1.1.1', 'now': 'build', 'goal': 'game', 'purpose': 'rendering',
      'why': "the size callback writes the scene's size record the game's own size function fills, the frame skip callback the game's draw flag after reading its job table, and the aspect callback the camera aspect its display layout setter stores, the fovy its projection builders load and the layout projection its setup copies; all are layouts of this build at fixed gate addresses (the two nn::ui2d sites are SDK code)",
      'blocked': 'one build on hand; the join of the size function (the 4/5 and 2/3 multiplies after GetCurrentGraphicsScale) and the layout setter (its two aspect stores into the camera array) could be found by function fingerprint'}),
-    ('', '', '76a489f3bd3642fa5e18bd83d32c98ba', {'what': 'Pokopia camera aspect hooks in main v2.0.1', 'now': 'build',
+    ('', '', '76a489f3bd3642fa5e18bd83d32c98ba', {'what': 'Pokopia camera aspect hooks, and its event picker (game_opts.h), in main v2.0.1', 'now': 'build',
      'goal': 'game', 'purpose': 'rendering',
      'checked': 'main 76a489f3bd3642fa5e18bd83d32c98ba (Fold 7 observation, 2026-11-11)',
      'why': 'camera layout/offsets are specific to this exact game build',

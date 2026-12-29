@@ -25,6 +25,7 @@ static uint32_t at(uint32_t off) { uint32_t w; memcpy(&w, img + off, 4); return 
 static uint32_t blocks[1024]; static int nblocks;
 static void find_blocks(void) {
     static const uint32_t more[] = {GO_CAVE, 
+        0x1145fc, 0x112af50,   // Pokemon Pokopia's date functions
     };
     for (uint32_t i = 0; i < 2 * GO_CAVE; i += 256) blocks[nblocks++] = i < GO_CAVE ? i : SIZE + i;
     for (unsigned i = 0; i < sizeof more / sizeof *more; i++) blocks[nblocks++] = (more[i] + (i ? GO_CAVE : 0)) & ~255u;
@@ -198,6 +199,31 @@ static void run_dkb(void) {
         assert(fl(o + 0x100) == (i ? 20 : 40) && fl(o + 0x11c) == (i ? 40 : 80) && r.x[8] == 11 && r.x[9] == 12);   // ldp w8, w9, [x19, #0x58]
     }
 }
+// Pokemon Pokopia: a date function of the game's own that writes 2 May 2030, 17:45:59, and answers 7
+static void date_fn(uint32_t off, int reg) {
+    static const uint16_t d[6] = {2030, 5, 2, 17, 45, 59};
+    for (int i = 0; i < 6; i++) { put(off + i * 8, 0x52800000u | (uint32_t)d[i] << 5 | 9); put(off + i * 8 + 4, 0x79000000u | (uint32_t)i << 10 | (uint32_t)reg << 5 | 9); }   // mov w9, #d; strh w9, [x<reg>, #2 * i]
+    put(off + 48, 0x528000e0u); put(off + 52, RET);
+}
+static void run_pkp(const char *b, uint32_t date, uint32_t first) {
+    regs r; uint16_t t[8]; int days = 0;
+    for (int i = 0; i < GO_NROWS; i++) {
+        const go_row *ev = &go_rows[i]; if (strcmp(ev->build, b)) continue;
+        days++; unsigned day = (unsigned)(ev->e[0].arg >> 16), month = ev->e[0].arg & 0xffff; assert(day >= 1 && day <= 31 && month >= 1 && month <= 12);
+        for (int k = 0; k < ev->n; k++) {
+            assert(ev->e[k].arg == ev->e[0].arg);
+            start(b, "main"); date_fn(date, 1); date_fn(first, 0); if (ev->e[k].stub != GOS_BELOW) assert(target(ev->e[k].off) == (ev->e[k].stub == GOS_FIRSTDAY ? first : date));
+            setenv(ev->env, "1", 1); apply(); memset(&r, 0, sizeof r); memset(t, 0xee, sizeof t);
+            if (ev->e[k].stub == GOS_BELOW) {
+                r.x[9] = 1000; r.x[8] = 10; go(ev->e[k].off, &r); assert(r.x[8] == 990 && r.x[9] == 1000 && !(r.nzcv >> 29 & 1));   // below: carry clear
+                continue;
+            }
+            int f = ev->e[k].stub == GOS_FIRSTDAY; r.x[f ? 0 : 1] = (uintptr_t)t; r.x[19] = 19; go(ev->e[k].off, &r);
+            assert(t[0] == (f ? 2027 : 2030) && t[1] == month && t[2] == day && t[3] == 12 && !t[4] && !t[5] && t[6] == 0xeeee && r.x[0] == (f ? 1u : 7u) && r.x[19] == 19);
+        }
+    }
+    assert(days >= 9);
+}
 #endif
 
 int main(void) {
@@ -213,6 +239,7 @@ int main(void) {
 #if defined __aarch64__
     run_ff();
     run_dkb();
+    run_pkp("76a489f3bd3642fa5e18bd83d32c98ba", 0x1145fc, 0x112af50);
     puts("t_game_opts: OK (stubs run)");
 #else
     puts("t_game_opts: OK (stubs not run: not arm64)");

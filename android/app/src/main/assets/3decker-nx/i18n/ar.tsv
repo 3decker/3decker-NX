@@ -6765,3 +6765,7 @@ The scenery casts no shadows. Those of the clouds stay. Experimental	لا يلق
 Near shadows	الظلال القريبة
 Three quarters	ثلاثة أرباع
 What is near the camera casts no shadows. Those of the scenery stay. Experimental	ما هو قريب من الكاميرا لا يلقي ظلالًا. تبقى ظلال المشهد. تجريبي
+Game event	حدث اللعبة
+Plays one of the game's limited-time events on any day of the year. It can leave rewards out of their season in your save. Experimental	يشغّل أحد أحداث اللعبة محدودة المدة في أي يوم من السنة. قد يترك في حفظك مكافآت خارج موسمها. تجريبي
+This changes your save. The game saves the rewards and the progress of the event you play, also out of its season, and turning this off does not take them back. Make a copy of your save first. Nobody has tried yet what the game or an online service does with such rewards.	هذا يغيّر حفظك. تحفظ اللعبة مكافآت الحدث الذي تلعبه وتقدمه، حتى خارج موسمه، وإيقاف هذا الخيار لا يزيلها. انسخ حفظك أولًا. لم يجرّب أحد بعد ما تفعله اللعبة أو خدمة عبر الإنترنت بهذه المكافآت.
+Only this event is on. The rest of the game keeps today's date. Experimental	هذا الحدث وحده مفعّل. تبقى بقية اللعبة على تاريخ اليوم. تجريبي

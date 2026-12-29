@@ -6768,3 +6768,7 @@ The scenery casts no shadows. Those of the clouds stay. Experimental	ฉาก�
 Near shadows	เงาระยะใกล้
 Three quarters	สามในสี่
 What is near the camera casts no shadows. Those of the scenery stay. Experimental	สิ่งที่อยู่ใกล้กล้องจะไม่ทอดเงา เงาของฉากยังอยู่ ทดลองใช้
+Game event	กิจกรรมในเกม
+Plays one of the game's limited-time events on any day of the year. It can leave rewards out of their season in your save. Experimental	เล่นกิจกรรมจำกัดเวลาของเกมได้ทุกวันของปี อาจทิ้งรางวัลนอกฤดูกาลไว้ในเซฟของคุณ ทดลองใช้
+This changes your save. The game saves the rewards and the progress of the event you play, also out of its season, and turning this off does not take them back. Make a copy of your save first. Nobody has tried yet what the game or an online service does with such rewards.	การตั้งค่านี้เปลี่ยนเซฟของคุณ เกมจะบันทึกรางวัลและความคืบหน้าของกิจกรรมที่คุณเล่น แม้อยู่นอกฤดูกาล และการปิดจะไม่นำสิ่งเหล่านั้นออก โปรดสำรองเซฟก่อน ยังไม่มีใครลองว่าเกมหรือบริการออนไลน์จะทำอย่างไรกับรางวัลแบบนี้
+Only this event is on. The rest of the game keeps today's date. Experimental	มีเพียงกิจกรรมนี้ที่เปิดอยู่ ส่วนอื่นของเกมยังใช้วันที่ของวันนี้ ทดลองใช้

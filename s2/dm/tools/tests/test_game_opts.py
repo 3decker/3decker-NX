@@ -116,6 +116,7 @@ class Table(unittest.TestCase):
                 elif r[0] == 'option' and r[1] in envs: texts = [r[3]] if r[1].startswith('DM_PKP_EVENT_') else r[2:4]   # an event's name is the game's own
                 else: continue
                 for t in texts:
+                    self.assertNotRegex(t, r'[;|"\\]')   # build.gradle writes these as others, and the text would lose its translation
                     for lang, have in tables.items(): self.assertIn(t, have, f'{lang}: {title}')
 
 

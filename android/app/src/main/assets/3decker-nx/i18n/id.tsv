@@ -6764,3 +6764,7 @@ The scenery casts no shadows. Those of the clouds stay. Experimental	Pemandangan
 Near shadows	Bayangan dekat
 Three quarters	Tiga perempat
 What is near the camera casts no shadows. Those of the scenery stay. Experimental	Yang dekat kamera tidak menghasilkan bayangan. Bayangan pemandangan tetap ada. Eksperimental
+Game event	Acara game
+Plays one of the game's limited-time events on any day of the year. It can leave rewards out of their season in your save. Experimental	Memainkan salah satu acara terbatas game pada hari apa pun. Bisa meninggalkan hadiah di luar musimnya di data simpanan Anda. Eksperimental
+This changes your save. The game saves the rewards and the progress of the event you play, also out of its season, and turning this off does not take them back. Make a copy of your save first. Nobody has tried yet what the game or an online service does with such rewards.	Ini mengubah data simpanan Anda. Game menyimpan hadiah dan kemajuan acara yang Anda mainkan, juga di luar musimnya, dan mematikan ini tidak menghapusnya. Buat dulu salinan data simpanan Anda. Belum ada yang mencoba apa yang dilakukan game atau layanan online dengan hadiah seperti itu.
+Only this event is on. The rest of the game keeps today's date. Experimental	Hanya acara ini yang aktif. Bagian game lainnya tetap memakai tanggal hari ini. Eksperimental
