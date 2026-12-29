@@ -166,7 +166,7 @@ function Push-Pack {
     # in place, but not whole after all: the old one comes back
     $miss = @(if (-not $DryRun) { Get-Missing $target -After })
     if ($miss.Count) {
-        Invoke-Phone $(if ($had) { "mv '$target' '$target.partial' && mv '$target.replaced' '$target'" } else { "mv '$target' '$target.partial'" }) -Write -Try | Out-Null
+        Invoke-Phone $(if ($had) { "mv '$target' '$target.partial' && mv '$target.replaced' '$target'" } else { "mv '$target' '$target.partial'" }) -Write -Try -After | Out-Null
         $back = $(if ($had -and $script:adbOk) { 'The one from before was put back.' } else { 'Copy again.' })
         Stop-Prep "a part of the copy went missing on the phone: $($miss[0]) ($($miss.Count) files). $back"
     }

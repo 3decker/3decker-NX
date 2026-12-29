@@ -124,7 +124,7 @@ def ended(c):
 def flick(c):
     """The cut or the cleaner of state.json, at its command"""
     F, C, part = S['flick'], S['clean'], '.partial' in c
-    if C == 'chmod' and part and '-type d' in c or C == 'late' and "' && mv '" in c: at(re.search(r"'([^']+\.partial)'", c)[1] + '/main.bin').unlink()
+    if C == 'chmod' and part and '-type d' in c or C == 'late' and "' && mv '" in c: at(re.search(r"'([^']+\.partial)'", c)[1] + '/main.bin').unlink(missing_ok=True)
     if F in ('perm', 'chmod') and part and 'chmod' in c or F == 'perm' and "stat -c '%u" in c: say('error: closed')
     if F in ('swap', 'swap_gone') and "' && mv '" in c:
         try: shell(c)
@@ -169,7 +169,7 @@ elif a == ['devices']: print('List of devices attached'); print('\n'.join(S['dev
 elif a[0] == 'shell':
     c = ' '.join(a[1:])
     if c.endswith('; echo nx-end $?'): flick(c[:-16]); ended(c[:-16])
-    else: shell(c)
+    else: flick(c); shell(c)
 elif a[0] == 'push':
     s, t = Path(a[1]), at(a[2])
     if s.is_dir():
