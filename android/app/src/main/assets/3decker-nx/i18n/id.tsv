@@ -1312,7 +1312,7 @@ The app was updated.	Aplikasi diperbarui.
 The process ended itself.	Proses mengakhiri dirinya.
 Android 10 keeps no record of how the app's processes ended.	Android 10 tidak menyimpan catatan bagaimana proses aplikasi berakhir.
 Android has no record of an ended process of this app.	Android tidak punya catatan proses aplikasi ini yang berakhir.
-Attach this .zip to the issue as it is. It holds logs and this summary only: no keys, game files, saves or packs.	Lampirkan .zip ini ke issue apa adanya. Isinya hanya log dan ringkasan ini: tanpa key, file game, simpanan, atau paket.
+It holds logs and this summary only: no keys, game files, saves or packs. Paths, file names, names of players and addresses were removed; look through it before posting it in public.	Isinya hanya log dan ringkasan ini: tanpa key, file game, save, atau game yang sudah disiapkan. Path, nama file, nama pemain, dan alamat sudah dihapus; periksa dulu sebelum membagikannya ke publik.
 Build in this app process	Persiapan di proses aplikasi ini
 Build log	Log persiapan
 Free space	Ruang kosong

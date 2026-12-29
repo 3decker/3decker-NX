@@ -1313,7 +1313,7 @@ The app was updated.	แอปถูกอัปเดต
 The process ended itself.	โปรเซสจบตัวเอง
 Android 10 keeps no record of how the app's processes ended.	Android 10 ไม่เก็บบันทึกว่าโปรเซสของแอปจบอย่างไร
 Android has no record of an ended process of this app.	Android ไม่มีบันทึกว่าโปรเซสของแอปนี้จบ
-Attach this .zip to the issue as it is. It holds logs and this summary only: no keys, game files, saves or packs.	แนบไฟล์ .zip นี้ไปกับ issue ตามที่เป็น มีแค่ log และสรุปนี้: ไม่มีคีย์ ไฟล์เกม เซฟ หรือแพ็ก
+It holds logs and this summary only: no keys, game files, saves or packs. Paths, file names, names of players and addresses were removed; look through it before posting it in public.	มีเฉพาะบันทึกและสรุปนี้: ไม่มีคีย์ ไฟล์เกม เซฟ หรือเกมที่เตรียมไว้ ลบเส้นทาง ชื่อไฟล์ ชื่อผู้เล่น และที่อยู่แล้ว ตรวจดูก่อนโพสต์สู่สาธารณะ
 Build in this app process	บิลด์ในโปรเซสนี้ของแอป
 Build log	log ของบิลด์
 Free space	พื้นที่ว่าง

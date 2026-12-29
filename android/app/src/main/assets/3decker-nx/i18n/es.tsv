@@ -1312,7 +1312,7 @@ The app was updated.	La app se actualizó.
 The process ended itself.	El proceso terminó por sí solo.
 Android 10 keeps no record of how the app's processes ended.	Android 10 no guarda registro de cómo terminaron los procesos de la app.
 Android has no record of an ended process of this app.	Android no tiene registro de un proceso terminado de esta app.
-Attach this .zip to the issue as it is. It holds logs and this summary only: no keys, game files, saves or packs.	Adjunta este .zip al issue tal como está. Solo tiene registros y este resumen: ni claves, ni archivos de juegos, ni partidas, ni paquetes.
+It holds logs and this summary only: no keys, game files, saves or packs. Paths, file names, names of players and addresses were removed; look through it before posting it in public.	Solo tiene registros y este resumen: ni claves, ni archivos del juego, ni partidas, ni juegos preparados. Se quitaron las rutas, los nombres de archivos, los nombres de jugadores y las direcciones; revísalo antes de publicarlo.
 Build in this app process	Preparación en este proceso de la app
 Build log	Registro de preparación
 Free space	Espacio libre

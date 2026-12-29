@@ -1313,7 +1313,7 @@ The app was updated.	앱이 업데이트됐어요.
 The process ended itself.	프로세스가 스스로 종료했어요.
 Android 10 keeps no record of how the app's processes ended.	Android 10은 앱 프로세스가 어떻게 끝났는지 기록하지 않아요.
 Android has no record of an ended process of this app.	Android에 이 앱의 종료된 프로세스 기록이 없어요.
-Attach this .zip to the issue as it is. It holds logs and this summary only: no keys, game files, saves or packs.	이 .zip을 그대로 이슈에 첨부하세요. 로그와 이 요약만 있어요: 키, 게임 파일, 세이브, 팩은 없어요.
+It holds logs and this summary only: no keys, game files, saves or packs. Paths, file names, names of players and addresses were removed; look through it before posting it in public.	로그와 이 요약만 있어요: 키, 게임 파일, 세이브, 준비된 게임은 없어요. 경로, 파일 이름, 플레이어 이름, 주소는 지웠어요. 공개하기 전에 확인하세요.
 Build in this app process	이 앱 프로세스의 빌드
 Build log	빌드 로그
 Free space	남은 공간

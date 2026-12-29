@@ -1313,7 +1313,7 @@ The app was updated.	تم تحديث التطبيق.
 The process ended itself.	أنهت العملية نفسها.
 Android 10 keeps no record of how the app's processes ended.	لا يحتفظ Android 10 بسجل لكيفية انتهاء عمليات التطبيق.
 Android has no record of an ended process of this app.	ليس لدى Android سجل لعملية منتهية لهذا التطبيق.
-Attach this .zip to the issue as it is. It holds logs and this summary only: no keys, game files, saves or packs.	أرفق ملف .zip هذا بالبلاغ كما هو. فيه السجلات وهذا الملخص فقط: لا مفاتيح ولا ملفات ألعاب ولا حفظ ولا حزم.
+It holds logs and this summary only: no keys, game files, saves or packs. Paths, file names, names of players and addresses were removed; look through it before posting it in public.	فيه السجلات وهذا الملخص فقط: لا مفاتيح ولا ملفات ألعاب ولا ملفات حفظ ولا ألعاب مجهزة. أزيلت المسارات وأسماء الملفات وأسماء اللاعبين والعناوين؛ راجعه قبل نشره.
 Build in this app process	التجهيز في عملية التطبيق هذه
 Build log	سجل التجهيز
 Free space	المساحة الحرة
