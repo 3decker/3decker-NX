@@ -1333,7 +1333,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             File save = dev.peanuts.build.ShaderCapture.save(this);   // PEANUTS: a preparation boot never opens the player's save
             if (save == null) {
                 try { save = saveDir(files, game, saveId, id); }
-                catch (SaveBusy e) { if (waitForSave(e.save, name)) return; throw e; }   // 3DECKER-NX: held by a backup: an automatic one stops for it, any other is waited for (SaveLockWait), then start() again
+                catch (SaveBusy e) { PickedNup.giveBack(nupFd); if (waitForSave(e.save, name)) return; throw e; }   // 3DECKER-NX: held by a backup: an automatic one stops for it, any other is waited for (SaveLockWait), then start() again
                 beforeNewBuild(save, game, id, saveId, packDir);   // PEANUTS: beforeNewBuild (#514)
             }
             SaveGuard.start(this);   // the quick menu's Save guard watches the save from its lock on (the Peanuts tab; none for a preparation boot)

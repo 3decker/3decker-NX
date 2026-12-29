@@ -132,6 +132,12 @@ public final class SaveStore {
         return l;
     }
 
+    /** 3DECKER-NX: whether this process holds the save's lock. The app's screens and a game have each their own process, so for a screen it means: a backup or restore works */
+    static boolean heldHere(File save) {
+        String key = canon(lockFile(save));
+        synchronized (CHANNELS) { return HELD.contains(key); }
+    }
+
     /** Whether the save is in use now (its game runs, or a backup or restore of it works): takes the lock and lets it go at once, through the process's one channel */
     static boolean inUse(File save) {
         // PEANUTS: the lock file's folder not there (a saves folder renamed, deleted, or on an SD card that is out): nothing can hold a lock in it, and taking

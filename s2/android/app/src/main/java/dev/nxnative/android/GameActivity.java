@@ -1229,7 +1229,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             String saveId = pack.application.isEmpty() ? id : pack.application;
             File save;
             try { save = saveDir(files, game, saveId, id); }
-            catch (SaveBusy e) { if (waitForSave(e.save, name)) return; throw e; }   // 3DECKER-NX: held by a backup: an automatic one stops for it, any other is waited for (SaveLockWait), then start() again
+            catch (SaveBusy e) { PickedNup.giveBack(nupFd); if (waitForSave(e.save, name)) return; throw e; }   // 3DECKER-NX: held by a backup: an automatic one stops for it, any other is waited for (SaveLockWait), then start() again
             File root = mkdirs(new File(files, "root"));
             // The DLC links live in internal app storage: the external files folder is shared storage (FUSE), which refuses symbolic links (errno not yet confirmed on a phone; a refused link is now a [RED] line), so
             // every link failed there and no game saw its DLC (docs/reference/packing.md "DLC links in shared storage"). Their targets stay where they are

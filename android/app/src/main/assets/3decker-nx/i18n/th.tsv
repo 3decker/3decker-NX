@@ -5175,6 +5175,7 @@ The drivers here are the same for every console: install one once and pick it fo
 Bundled for Switch 2: the app installs it for Switch 2 games.	มาพร้อมสำหรับ Switch 2: แอปติดตั้งให้เกม Switch 2
 GPU driver: {}	ไดรเวอร์ GPU: {}
 The save {} is in use: a backup or restore of it is working. Try again when it is done.	เซฟ {} กำลังถูกใช้: กำลังสำรองหรือกู้คืนอยู่ ลองใหม่เมื่อเสร็จ
+A save backup or restore of {} is still working.	การสำรองหรือกู้คืนเซฟของ {} ยังทำงานอยู่
 Interface fix	แก้ส่วนติดต่อ
 Draws the corners of cards, buttons and dialogs right. Turnip only. Restart the game to apply.	วาดมุมของการ์ด ปุ่ม และกล่องข้อความให้ถูกต้อง Turnip เท่านั้น รีสตาร์ตเกมเพื่อให้มีผล
 The update file you picked is for another game ({}), not {}. Pick this game's update on its page, or build without an update, then tap Retry.	ไฟล์อัปเดตที่เลือกเป็นของเกมอื่น ({}) ไม่ใช่ {} เลือกอัปเดตของเกมนี้ในหน้าของมัน หรือบิลด์โดยไม่มีอัปเดต แล้วแตะ ลองใหม่

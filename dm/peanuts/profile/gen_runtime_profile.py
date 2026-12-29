@@ -150,6 +150,7 @@ OLDER = [
     ('1.9.2', 0x4f6d7f8f, ('net_local_sockets', 'ldn_device_disabled', *_AFTER_203)),
     ('2.0.0', 0x10909994, ('ldn_device_disabled', *_AFTER_203)),
     ('2.0.3', 0x98dbf41a, _AFTER_203),
+    ('2.0.4', 0x8ff3bd42, ('mali_copy_join',)),
 ]
 
 

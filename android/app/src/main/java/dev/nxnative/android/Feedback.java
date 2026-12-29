@@ -49,8 +49,36 @@ final class Feedback {
     private static final Pattern ONCE = Pattern.compile("\\baudio #\\d+ (?:AAudio stream: |OpenAudioOut )|\\baudio #\\d+: the stream asks |\\bcompute lane: |\\bcompute crash memory: |\\bGPU (?:page fault|faults?) \\(Mali\\): |\\bbackground pipeline compiles: |"
         + "\\bStandardAllocator 0x\\w+ refused |\\ba32: (?:Luigi's Mansion 2 HD's|GPU memory pool |heap 0x)|\\bmemory maps by origin: ");   // a 32-bit game short of memory (reports 2132, 2649); Switch 2: whose the memory maps are (report 3457)
     /** 3DECKER-NX: the engine's line with the driver that really ran (vka_dev.c; the launcher's own names the one that was picked). One goes with a report, the newest: it counts as one of
-     *  the owner's limit of 13 new technical lines (2026-12-28). "custom GPU driver: " is another line, with a folder in it */
+     *  LOG_NEW. "custom GPU driver: " is another line, with a folder in it */
     private static final Pattern DRIVER = Pattern.compile("\\[vk\\] driver: ");
+    /** 3DECKER-NX: at most this many of the technical lines the engine writes since 2.0.5 go with a report, all kinds together: the DRIVER line, the NEW ones and what a GPU hang says the GPU
+     *  was doing (a Switch 2 hang may write some 80: vk_android vka_hang_disp_dump, vka_crumbs_dump), the count of the ones left out included. The log on the phone keeps them all.
+     *  A new line in the engine's default log gets its words in NEW_RED or NEW_REST */
+    static final int LOG_NEW = 13;
+    private static final Pattern NEW_RED = Pattern.compile("\\[RED\\] (?:\\S+: no memory pool given |save commit: |web page: no answer to Back |\\[nxlaunch\\] another user's save has |the save is still in use )");
+    private static final Pattern NEW_REST = Pattern.compile("\\[vk\\] (?:.{1,80}: read through a copy|.{1,60} in one piece of memory: |0x\\w+\\+0x\\w+ \\(.*\\) lies across parts of |copy over a new texture: |compute shader \\w+: listed for a limit|texture pool slots: \\d+ written |"
+        + "shader parts cache: its stamp renewed)|\\bfs rename to a read-only mount: |\\bthe save .* is in use \\(a backup or restore\\): |\\bthe save was free after ");
+    private static final Pattern HANG_BEST = Pattern.compile("\\bGPU hang: (?:that address is |the part a readback waited for: |being recorded: frame |  that one is breadcrumb |breadcrumbs \\(|breadcrumb \\d+ \\(the last written\\))");
+    private static final Pattern HANG_GOOD = Pattern.compile("\\bGPU hang: (?:recorded before: frame |breadcrumb \\d+ \\(written out of order\\)|[0-9a-f]{16}'s (?:queue|tree) at )");
+    private static final Pattern HANG_REST = Pattern.compile("\\bGPU hang: (?:breadcrumb \\d+ \\(|what was recorded from submission |submission \\d+ part \\d+: |  node \\d+: |\\d+ dispatches and groups of draws from )");
+
+    /** Of these lines, the ones past max of the new kinds: the least useful, and the later of two alike */
+    static java.util.List<Integer> newLeftOut(java.util.List<String> lines, int max) {
+        java.util.List<java.util.List<Integer>> rank = new java.util.ArrayList<>(); for (int i = 0; i < 4; i++) rank.add(new java.util.ArrayList<>());
+        int all = 0, last = -1;   // last: the dispatch's line, which "that one is breadcrumb" is about
+        for (int i = 0; i < lines.size(); i++) {
+            String l = lines.get(i); boolean hang = l.contains("GPU hang: ");
+            int r = !hang ? NEW_RED.matcher(l).find() ? 0 : NEW_REST.matcher(l).find() ? 3 : -1 : HANG_BEST.matcher(l).find() ? 0 : HANG_GOOD.matcher(l).find() ? 1 : HANG_REST.matcher(l).find() ? 2 : -1;
+            if (r < 0) continue;
+            if (r == 0 && l.contains("  that one is breadcrumb ") && last >= 0 && rank.get(2).remove((Integer) last)) rank.get(0).add(last);
+            if (r == 2 && l.contains(": compute ")) last = i;
+            rank.get(r).add(i); all++;
+        }
+        java.util.List<Integer> out = new java.util.ArrayList<>(); if (all <= max) return out;
+        int left = max - 1;
+        for (java.util.List<Integer> k : rank) for (int i : k) if (left > 0) left--; else out.add(i);
+        java.util.Collections.sort(out); return out;
+    }
     /** Log lines never sent: the player's own ids and the key and save locations */
     private static final Pattern LOG_DROP = Pattern.compile("(?i)\\b(?:DM_UID|DM_NX_KEYS|DM_SAVE|DM_ROMFS|DM_AOC_DIR|NX_SIGN|token|password)\\b");
 
@@ -224,9 +252,19 @@ final class Feedback {
             }
         } catch (java.io.IOException | RuntimeException e) { return null; }
         StringBuilder h = new StringBuilder(), t = new StringBuilder();
-        for (String l : head) clean(l, h);
-        for (String l : tail) clean(l, t);
         int skipped = n - head.size() - tail.size();
+        java.util.List<String> end = new java.util.ArrayList<>(head); end.addAll(tail);
+        java.util.List<Integer> out = newLeftOut(end, driver == null ? LOG_NEW : LOG_NEW - 1);   // 3DECKER-NX
+        if (!out.isEmpty()) {
+            java.util.Set<String> gone = new java.util.HashSet<>(); for (int i : out) gone.add(end.get(i));
+            int cut = head.size();
+            end.set(out.get(0), "… (" + out.size() + " more technical lines are in the phone's log) …");
+            for (int k = out.size() - 1; k > 0; k--) { int i = out.get(k); end.remove(i); if (i < cut) cut--; }
+            head = new java.util.ArrayList<>(end.subList(0, cut)); end = end.subList(cut, end.size());
+            pre.removeAll(gone); preRed.removeAll(gone);
+        } else end = end.subList(head.size(), end.size());
+        for (String l : head) clean(l, h);
+        for (String l : end) clean(l, t);
         String mid = skipped > 0 ? "… (" + skipped + " lines not sent) …\n" : "";
         StringBuilder c = new StringBuilder();
         for (String l : crash) clean(l, c);

@@ -66,6 +66,7 @@ static void logq_flush(void) {
 #include "vka_fileback.h"
 #include "vka_holes.h"   // PEANUTS: ranges given back inside a placed segment
 #include "vka_pend.h"
+#include "vka_freed.h"   // 3DECKER-NX: the pool memory given back last (a GPU hang's lines)
 #include "vka_orphan.h"   // 3DECKER-NX: CPU maps the driver leaves behind (orphan_drop)
 #include "../../host/plat/plat_guestmap.h"
 
@@ -742,9 +743,16 @@ static int detach(int i, segvec *v) {   // caller holds g_pl, and g_rw for writi
 // read-only: the completion thread writes events and counter reports into pools, and one that faults on this range would wait for the swap while the swap waits for it.
 // Memory the GPU is not known to be done with (the wait ran into the hang time, or a GPU hang was declared) is never freed: it stays allocated (leaked) behind the anonymous pages,
 // since a free under work the GPU still runs faults the GPU (freed anyway after 2 s before, on the way to a system restart on the phone)
+// 3DECKER-NX: the give-backs noted for a GPU hang's lines (vka_freed.h)
+static vkfr_ring g_freed; static pthread_mutex_t g_freed_mu = PTHREAD_MUTEX_INITIALIZER;
+static uint64_t freed_note(const seg_t *s, uint64_t fence) {
+    pthread_mutex_lock(&g_freed_mu); uint64_t id = vkfr_add(&g_freed, s->bda, s->hi - s->lo, s->lo, fence, mono_ns()); pthread_mutex_unlock(&g_freed_mu); return id;
+}
+static void freed_done(uint64_t id) { pthread_mutex_lock(&g_freed_mu); vkfr_done(&g_freed, id); pthread_mutex_unlock(&g_freed_mu); }
 _Atomic uint32_t vka_seg_gen;   // bumped whenever a segment's buffer is destroyed: views made over segment buffers (vka_tbuf.c) are made again
 static void seg_free(const seg_t *s, int waited, uint64_t fence) {
     atomic_fetch_add(&vka_seg_gen, 1);
+    uint64_t fid = freed_note(s, fence); if (waited) freed_done(fid);   // 3DECKER-NX
     if (waited) { if (s->fd_alias) vk.vkUnmapMemory(V.dev, s->mem); vk.vkDestroyBuffer(V.dev, s->buf, NULL); vk.vkFreeMemory(V.dev, s->mem, NULL); return; }
     static _Atomic int nk; if (atomic_fetch_add(&nk, 1) < 8) VRED("giving back pool memory %#lx+%#zx: the GPU is not known to be done with it (fence %llu%s): its Vulkan memory is kept, not freed",
                                                                (unsigned long)s->lo, (size_t)(s->hi - s->lo), (unsigned long long)fence, vka_hung() ? ", GPU hang" : " not reached in the hang time");
@@ -818,9 +826,9 @@ static int defer_free_on(void) {
     }
     return v;
 }
-typedef struct { VkBuffer buf; VkDeviceMemory mem; } seg_defer_t;
+typedef struct { VkBuffer buf; VkDeviceMemory mem; uint64_t fid; } seg_defer_t;   // fid: freed_note's
 static void seg_free_defer_cb(void *arg) {
-    seg_defer_t *d = arg;
+    seg_defer_t *d = arg; freed_done(d->fid);
     if (d->buf) vk.vkDestroyBuffer(V.dev, d->buf, NULL);
     if (d->mem) vk.vkFreeMemory(V.dev, d->mem, NULL);
     free(d);
@@ -910,7 +918,7 @@ static void unplace(const seg_t *sp) {
         if (defer) {
             atomic_fetch_add(&vka_seg_gen, 1);
             seg_defer_t *d = malloc(sizeof *d);
-            if (d) { *d = (seg_defer_t){s.buf, s.mem}; vka_after(fence, seg_free_defer_cb, d); }
+            if (d) { *d = (seg_defer_t){s.buf, s.mem, freed_note(&s, fence)}; vka_after(fence, seg_free_defer_cb, d); }
             else seg_free(&s, vka_wait_done(fence, vka_hang_ns()) && !vka_hung(), fence);
         } else {
             seg_free(&s, waited, fence);
@@ -1207,6 +1215,39 @@ void vka_mem_describe(uint64_t addr, char *out, size_t n) {
     for (int k = i - 1; k <= i + 1 && o < n; k++) if (k >= 0 && k < g_nsg)
         o += (size_t)snprintf(out + o, n - o, "%s[%#lx-%#lx refs %d mem %#llx] ", k == i ? "*" : "", (unsigned long)g_sg[k].lo, (unsigned long)g_sg[k].hi, g_sg[k].refs, (unsigned long long)(uintptr_t)g_sg[k].mem);
     pthread_rwlock_unlock(&g_rw);
+}
+// 3DECKER-NX: from Swap2 Native 51b2fd2 by seedds (MIT; LICENSE and NOTICE): the placed segment whose buffer holds a GPU address, or the nearest below it (vka_dev.c mali_fault)
+void vka_mem_describe_gpu(uint64_t va, char *out, size_t n) {
+    pthread_rwlock_rdlock(&g_rw);
+    int hit = -1, near = -1; uint64_t gap = ~0ull;
+    for (int k = 0; k < g_nsg; k++) {
+        uint64_t b = g_sg[k].bda, e = b + (g_sg[k].hi - g_sg[k].lo); if (!b) continue;
+        if (va >= b && va < e) { hit = k; break; }
+        if (va >= e && va - e < gap) { gap = va - e; near = k; }
+    }
+    if (hit >= 0) snprintf(out, n, "in placed segment [%#lx-%#lx] (device %#llx, +%#llx; refs %d)", (unsigned long)g_sg[hit].lo, (unsigned long)g_sg[hit].hi,
+                           (unsigned long long)g_sg[hit].bda, (unsigned long long)(va - g_sg[hit].bda), g_sg[hit].refs);
+    else if (near >= 0) snprintf(out, n, "no placed segment's buffer (%d segments; the nearest below, [%#lx-%#lx] device %#llx, ends %#llx before: an image, a freed segment or the driver's memory)",
+                                 g_nsg, (unsigned long)g_sg[near].lo, (unsigned long)g_sg[near].hi, (unsigned long long)g_sg[near].bda, (unsigned long long)gap);
+    else snprintf(out, n, "no placed segment's buffer (%d segments)", g_nsg);
+    pthread_rwlock_unlock(&g_rw);
+}
+// 3DECKER-NX: the same for a GPU hang's fault address, with the memory given back last (as the Mali engine). The locks are only tried, for 20 ms: the thread that declares the hang may hold one
+static int try_ms(int (*take)(void)) { for (int i = 0; i < 20; i++) { if (!take()) return 1; usleep(1000); } return 0; }
+static int take_rw(void) { return pthread_rwlock_tryrdlock(&g_rw); }
+static int take_freed(void) { return pthread_mutex_trylock(&g_freed_mu); }
+void vka_mem_describe_fault(uint64_t va, char *out, size_t n) {
+    size_t o = 0; out[0] = 0;
+    if (try_ms(take_freed)) {
+        const vkfr_ent *e = vkfr_find(&g_freed, va);
+        if (e) o = (size_t)snprintf(out, n, "in pool memory given back %.3f s ago (guest %#llx+%#llx, +%#llx, after fence %llu, %s); now ", (mono_ns() - e->t_ns) / 1e9, (unsigned long long)e->guest,
+                                    (unsigned long long)e->size, (unsigned long long)(va - e->bda), (unsigned long long)e->fence, e->freed ? "freed" : "not freed yet");
+        else o = (size_t)snprintf(out, n, "in none of the last %llu pools given back; ", (unsigned long long)(g_freed.n < VKFR_N ? g_freed.n : VKFR_N));
+        pthread_mutex_unlock(&g_freed_mu);
+    }
+    if (o >= n) return;
+    if (!try_ms(take_rw)) { snprintf(out + o, n - o, "the segment table is busy"); return; }
+    pthread_rwlock_unlock(&g_rw); vka_mem_describe_gpu(va, out + o, n - o);
 }
 uint64_t vka_addr_run(uint64_t addr, uint64_t len, VkBuffer *buf, VkDeviceSize *off) {
     seg_t tmp; const seg_t *g = lookup((uintptr_t)addr, &tmp); uint64_t n = 0;
