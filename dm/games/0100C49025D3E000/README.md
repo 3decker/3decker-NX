@@ -130,3 +130,17 @@ without a row the game keeps 30 fps at the right speed (the simulation at 60 and
 - 1.8d.6523, main `570dc9f1750fa7ea9df20b95b482d039`: `main+0x5d66b50` loads the regulator at `[main+0xda450d8]` and writes both doubles at `+0x8`; `main+0x9a09100` reads its rate from `+0x8`.
 - 1.8d.f570 (v524288), main `464512b32a94dd3b6517a5b5d711d0d0`: the same regulator behind `[main+0xda5d0f8]`. Found 2026-11-19 by disassembly of this main: the setter `main+0x5d75d90` is
   1.8d.310c's and 1.8d.6523's (GameRenderSettings.Enable at `+0x1f5`, the same store at `main+0x5d75db8`), and the tick `main+0x9a1ddc0` reads the rate as `ldr d0, [x8, #8]` from the same global.
+
+## 3decker-NX: the resolution scale (open)
+
+"The scale changes only one image" (report #3030). Seven logs of 1.8.4 to 1.9.5 with a scale on, Adreno and Mali: most scale-downs are `pass mix` (12 of 20 in #3030, 35 of 46 in #3306, 10 of 17 in
+#2351), that is, a pass with one target that cannot be scaled takes its other targets back to 1x, and their shapes stay there. What is left scaled is 1 to 7 of 14 to 30 passes a frame below 1x. It is not FIFA 23's
+case, where a compute shader's write undoes most of them: `storage` is 0 to 1 on Adreno. Which rule keeps the first target at 1x is not in any report: #3784 (2.0.2, Mali, the scale at 1x) lists the images
+refused (content 205, square 100, shape 4), not which of them shares a pass. The `res scale:` line now says it (`passes undone by a target of rule`). Until such a log is here no rule is changed.
+
+## 3decker-NX: a long frame about once a second (open)
+
+Report #3030 (Adreno 735, 60 fps, stutter of unknown cause 60 %): the 6 `[longframe]` lines whose texture prepare is led by `pool reads and pruning` (3.6 to 4.9 ms, frames of 21 to 27 ms, the game waiting for the
+texture lock) are all at the same frame number modulo 60. Two jobs of the replay run every 60 frames under that lock (`vka_tex.c`): the search for dead images and the check of the phone's memory
+(`/proc/meminfo`, `/proc/pressure/memory`, the driver's memory budget). It is not this game's alone: many other reports with two or more such lines have all of them at one remainder. From this version the line names which of the
+two it is (`the search for dead images`, `the memory check`); the one that costs it can then leave the lock. The other stutter of #1845 and #1854 (most of it unknown or the GPU) has no such pattern.

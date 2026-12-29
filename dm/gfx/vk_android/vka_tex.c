@@ -2654,9 +2654,12 @@ static void img_dead_sweep_locked(uint64_t cur_frame);   // PEANUTS: dead GPU-wr
 static void vka_tex_prune_locked(void) {
     uint64_t cur_frame = vka_frame();
     if (!cur_frame) return;
+    int lf = lfw_sub(&g_lfw, LFW_DEAD, now_ns());   // 3DECKER-NX: the two jobs of every 60 frames, each under its own name in the [longframe] line
     img_dead_sweep_locked(cur_frame);   // PEANUTS: before the limit: dead render targets go whatever the cache's size
+    lfw_sub(&g_lfw, LFW_LIMIT, now_ns());
     vktl_cfg cfg = img_cfg();
     img_limit_update(cur_frame);
+    lfw_back(&g_lfw, lf, now_ns());
     int pressed = g_psi.pressed;
     uint64_t limit_bytes = g_img_lim, total_bytes = g_img_bytes + vka_imem_zbytes();
     // DM_VK_PRUNE_MS=<ms> (0, the default: all at once): the most replay-thread time a frame gives to evictions. A prune takes the cache from its limit down a sixteenth,

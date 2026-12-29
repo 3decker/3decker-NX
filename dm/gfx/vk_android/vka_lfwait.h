@@ -8,8 +8,8 @@
 #include <stdio.h>
 #include <string.h>
 
-enum { LFW_START, LFW_WRITES, LFW_GPUW, LFW_CHANGED, LFW_TABLES, LFW_N };   // the prepare's parts, in the order they run
-static const char *const lfw_name[LFW_N] = {"pool reads and pruning", "queued writes", "storage the GPU wrote", "changed textures", "tables and first uses"};
+enum { LFW_START, LFW_WRITES, LFW_GPUW, LFW_CHANGED, LFW_TABLES, LFW_DEAD, LFW_LIMIT, LFW_N };   // the prepare's parts, in the order they run; the last two inside another (lfw_sub)
+static const char *const lfw_name[LFW_N] = {"pool reads and pruning", "queued writes", "storage the GPU wrote", "changed textures", "tables and first uses", "the search for dead images", "the memory check"};
 typedef struct { _Atomic uint32_t seq; _Atomic int part; _Atomic uint64_t t0, n, ns[LFW_N]; } vka_lfw;   // part: the running one + 1, 0 = none
 typedef struct { uint64_t n, ns[LFW_N]; } vka_lfw_sum;
 
@@ -21,6 +21,14 @@ static inline void lfw_part(vka_lfw *w, int part, uint64_t now) {   // part begi
     atomic_store_explicit(&w->part, part + 1, memory_order_relaxed); atomic_store_explicit(&w->t0, now, memory_order_relaxed);
     atomic_store_explicit(&w->seq, s + 2, memory_order_release);
 }
+// 3DECKER-NX: a part inside another, only while a prepare runs: returns the part it stops, for lfw_back. Two jobs run once every 60 frames under the texture lock, and "pool reads and
+// pruning" held both: in #3030 (FC 27, Adreno 735) all 6 long frames that name it are at the same frame number modulo 60, 3.6-4.9 ms each, and 10 of 10 in another report
+static inline int lfw_sub(vka_lfw *w, int part, uint64_t now) {
+    int was = atomic_load_explicit(&w->part, memory_order_relaxed) - 1;
+    if (was >= 0) lfw_part(w, part, now);
+    return was;
+}
+static inline void lfw_back(vka_lfw *w, int was, uint64_t now) { if (was >= 0) lfw_part(w, was, now); }
 static inline void lfw_count(vka_lfw *w) { atomic_fetch_add_explicit(&w->n, 1, memory_order_relaxed); }   // a texture read again from its storage
 static inline void lfw_read(vka_lfw *w, uint64_t now, vka_lfw_sum *o) {   // the totals up to now, the running part's time so far included
     int p = -1; uint64_t t0 = 0;

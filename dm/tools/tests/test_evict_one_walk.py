@@ -75,6 +75,7 @@ static int env(const char *key, int def) { return !strcmp(key, "DM_VK_PRUNE_MS")
 #define VKA_ENV(key, def) env(key, def)
 static uint64_t g_img_evict_n, g_img_evict_b, g_gpu_ev_n, g_gpu_ev_b, g_gpu_once_b, g_img_lim, g_prune_dry, g_img_ws; static int g_gpu_once_n, g_psi_shrink, g_img_pinned; static vktl_psi g_psi;
 static vktl_cfg img_cfg(void) { return vktl_cfg_default(); }
+enum { LFW_DEAD, LFW_LIMIT }; static int g_lfw; static int lfw_sub(int *w, int p, uint64_t t) { (void)w; (void)p; (void)t; return -1; } static void lfw_back(int *w, int p, uint64_t t) { (void)w; (void)p; (void)t; }   // (vka_lfwait.h: the time by part)
 static void img_limit_update(uint64_t f) { (void)f; }   // (each case sets g_img_lim)
 static int gpu_once_guard(void) { return 1; }
 static int gpu_allow(const vka_img *im, int guard) { (void)im; (void)guard; return 0; }

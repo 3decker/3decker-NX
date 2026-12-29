@@ -89,6 +89,17 @@ static void rs_no_line(char *b, size_t n) {
     size_t k = 0; b[0] = 0;
     for (int i = 1; i < 9 && k < n; i++) { unsigned c = atomic_load(&g_rs_no_n[i]); if (c) k += (size_t)snprintf(b + k, n - k, "%s%s %u", k ? ", " : "; images kept at 1x by rule: ", g_rs_no_short[i], c); }
 }
+// 3DECKER-NX: rs_no holds the rule (g_rs_no_short's number) or RS_NO_OTHER, and a pass that takes its scaled targets back to 1x counts the rule of the target that made it: "pass mix"
+// alone says that it happened and not why (FC 27: 10 of 17, 12 of 20 and 35 of 46 scale-downs, #2351 #3030 #3306), and vka_rp_rs's own lines are among those a report leaves out
+enum { RS_NO_DENIED = 7, RS_NO_OTHER = 9 };   // other: no memory, no image, or a turn that another thread's hold refused
+static uint32_t g_rs_mix_n[RS_NO_OTHER + 1];   // (written by the recording thread, under g_tmu)
+void vka_rs_mix_by(const vka_img *no) {
+    pthread_mutex_lock(&g_tmu); g_rs_mix_n[no && no->rs_no < RS_NO_OTHER ? no->rs_no : RS_NO_OTHER]++; pthread_mutex_unlock(&g_tmu);
+}
+static void rs_mix_line(char *b, size_t n) {
+    size_t k = 0; b[0] = 0;
+    for (int i = 1; i <= RS_NO_OTHER && k < n; i++) if (g_rs_mix_n[i]) k += (size_t)snprintf(b + k, n - k, "%s%s %u", k ? ", " : "; passes undone by a target of rule: ", i < RS_NO_OTHER ? g_rs_no_short[i] : "other", g_rs_mix_n[i]);
+}
 static void rs_no_note(const vka_img *im, int why) {
     if (why < 1 || why > 8) return;
     uint32_t n = atomic_fetch_add(&g_rs_no_n[why], 1);
@@ -102,7 +113,7 @@ static int rs_can_locked(vka_img *im) {
     if (im->rs_no || !im->inited) return 0;
     // An image that turns every frame and that another thread holds (the window's, held by the present) could find that thread reading it, and its pass's draws would be left
     // out for a frame: it stays at 1x
-    if (im->rs_turn && im->holds) { im->rs_no = 1; vka_rs_st.turn_full++; return 0; }
+    if (im->rs_turn && im->holds) { im->rs_no = RS_NO_OTHER; vka_rs_st.turn_full++; return 0; }
     const nvn_texdesc *d = &im->d; int no = 0;
     static int pot = -1; if (pot < 0) { const char *e = getenv("DM_RES_SCALE_POT"); pot = e && atoi(e) != 0; }
     uint32_t lim = V.props.limits.maxImageDimension2D;
@@ -115,7 +126,7 @@ static int rs_can_locked(vka_img *im) {
     else if (im->f.kind <= 2 && !rs_blit_ok(im->f.vk)) no = 6;                                           // a colour format without blits: no scaled copy into or out of it (an integer one blits nearest, #703)   // PEANUTS: #734
     else if (vkrs_deny_find(&g_rs_deny, (uint32_t)d->width, (uint32_t)d->height, (uint32_t)im->f.vk, (uint32_t)d->flags) >= 0) no = 7;
     if (0 && !no && (im->usage & VK_IMAGE_USAGE_STORAGE_BIT)) no = 8;   // 323: storage use alone no longer refuses (see no = 3)   // (remade with storage use since: a shader writes it in the texture's pixels; every swap keeps the use, so it is not asked again either)
-    if (no) { rs_no_note(im, no); im->rs_no = 1; return 0; }   // (none of these changes for an image; a shape denied later is found at the next question)
+    if (no) { rs_no_note(im, no); im->rs_no = (uint8_t)no; return 0; }   // (none of these changes for an image; a shape denied later is found at the next question)
     return 1;
 }
 static void rs_event(const vka_img *im, int up, int why, uint32_t ow, uint32_t oh, const char *content) {
@@ -149,7 +160,7 @@ static int rs_set_locked(vka_img *im, VkCommandBuffer cb, int up, int why, int s
     if (up && g_img_lim && vkrs_bytes(now, q) > g_img_lim / 4) {   // one image of a quarter of all the cache may hold: not worth what it would push out
         if (vka_rs_st.up_no_mem++ < 16) VLOG("res scale: texture serial %llu %ux%u format %#x stays at 1x: scaled it would take %.0f MiB of the image cache's %llu MiB", (unsigned long long)im->serial,
                                              im->d.width, im->d.height, im->d.format, vkrs_bytes(now, q) / 1048576.0, (unsigned long long)(g_img_lim >> 20));
-        im->rs_no = 1; return 0;
+        im->rs_no = RS_NO_OTHER; return 0;
     }
     int locked = 0;
     if (im->holds > self) { if (pthread_mutex_trylock(&vka_rs_mu)) { vka_rs_st.busy++; return -1; } locked = 1; }
@@ -159,7 +170,7 @@ static int rs_set_locked(vka_img *im, VkCommandBuffer cb, int up, int why, int s
     g_rswant = up ? (int)q : 0; vka_img *n = img_create(&t, &im->f, 0); g_rswant = 0;
     if (!n) { if (locked) pthread_mutex_unlock(&vka_rs_mu);
               static _Atomic int k; if (atomic_fetch_add(&k, 1) < 8) VRED("res scale: texture serial %llu %ux%u format %#x: no image at %s could be made: it stays as it is", (unsigned long long)im->serial, im->d.width, im->d.height, im->d.format, up ? "the scaled size" : "1x");
-              if (up) im->rs_no = 1;
+              if (up) im->rs_no = RS_NO_OTHER;
               return 0; }
     vka_img_barrier(cb, n->img, n->aspect, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
     if (why == RS_TURN || why == RS_MIX || im->rs_turn || im->rs_mix) vka_barrier(cb);   // 3DECKER-NX: the pass's or the dispatch's writes of im, before the blit reads them
@@ -195,7 +206,7 @@ static int rs_set_locked(vka_img *im, VkCommandBuffer cb, int up, int why, int s
     if (locked) pthread_mutex_unlock(&vka_rs_mu);
     atomic_fetch_add_explicit(&g_tgen, 1, memory_order_release);   // views of the old image are gone with it: the recording memo and the pool slots that name the image are made again
     redirty_ids(im);
-    if (!up && why >= 0) { int r = vkrs_deny_add(&g_rs_deny, (uint32_t)im->d.width, (uint32_t)im->d.height, (uint32_t)im->f.vk, (uint32_t)im->d.flags, (uint8_t)why); im->rs_no = 1;
+    if (!up && why >= 0) { int r = vkrs_deny_add(&g_rs_deny, (uint32_t)im->d.width, (uint32_t)im->d.height, (uint32_t)im->f.vk, (uint32_t)im->d.flags, (uint8_t)why); im->rs_no = RS_NO_DENIED;
                if (r < 0 && !vka_rs_st.deny_full++) VRED("res scale: the table of shapes kept at 1x is full (%d): further shapes may change scale again and again", VKRS_DENY_MAX); }
     rs_event(im, up, why, ow, oh, content);
     return 1;
@@ -263,12 +274,12 @@ void vka_rs_stats(char *b, size_t n, double frames) {
     int ni = 0; uint64_t by = 0, by1 = 0;
     pthread_mutex_lock(&g_tmu);
     for (int i = 0; i < g_nlive; i++) if (g_live[i]->rsc) { ni++; by += g_live[i]->bytes; by1 += g_live[i]->bytes * 16 / ((uint64_t)g_live[i]->rsq * g_live[i]->rsq); }
-    uint32_t nd = g_rs_deny.n; char rule[200]; rs_no_line(rule, sizeof rule);
+    uint32_t nd = g_rs_deny.n; char rule[200], mix[200]; rs_no_line(rule, sizeof rule); rs_mix_line(mix, sizeof mix);
     pthread_mutex_unlock(&g_tmu);
     uint64_t downs = 0; for (int i = 0; i < RS_WHY_N; i++) downs += s->down[i];
-    size_t k = (size_t)snprintf(b, n, "res scale: x%.2f, %d images scaled %.1f MiB (%.1f MiB at 1x); passes per frame %.1f scaled / %.1f at 1x / %.1f forced to 1x by a mix; scale-ups %llu (refused: memory %llu, busy %llu%s); scale-downs %llu [",
+    size_t k = (size_t)snprintf(b, n, "res scale: x%.2f, %d images scaled %.1f MiB (%.1f MiB at 1x); passes per frame %.1f scaled / %.1f at 1x / %.1f forced to 1x by a mix; scale-ups %llu (refused: memory %llu, busy %llu%s%s); scale-downs %llu [",
                                 vka_rs_q / 4.0, ni, by / 1048576.0, by1 / 1048576.0, (s->pass_s - p.pass_s) / frames, (s->pass_1 - p.pass_1) / frames, (s->pass_forced - p.pass_forced) / frames,
-                                (unsigned long long)s->up, (unsigned long long)s->up_no_mem, (unsigned long long)s->busy, rule, (unsigned long long)downs);
+                                (unsigned long long)s->up, (unsigned long long)s->up_no_mem, (unsigned long long)s->busy, rule, mix, (unsigned long long)downs);
     for (int i = 0; i < RS_WHY_N && k < n; i++) k += (size_t)snprintf(b + k, n - k, "%s%s %llu", i ? ", " : "", g_rs_short[i], (unsigned long long)s->down[i]);
     if (k < n) snprintf(b + k, n - k, "]; work left out %llu; shapes kept at 1x %u; converting copies per frame %.1f; draws and dispatches that fetch by pixel, per frame: all scaled %.1f / none %.1f / mixed %.1f; "
                         "shaders made %u: %u with the fetch helper, %u with a fetch or size query and no helper; turns for a compute shader's write per frame %.1f (%llu refused)",
