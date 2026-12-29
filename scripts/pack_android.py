@@ -1187,12 +1187,22 @@ def library_current(lib_dir, g):
 def library_from_dump(lib_dir, g):
     """3DECKER-NX: True when lib_dir holds this game's library and it was made from the shader tables of its own dump, not the profile's: the profile ships none, or
     the pack the library is in says so (pack.tsv's shader_tables row, from_dump_tables). Those tables are gone after an app update, and a pack step that only redoes
-    the code found "no current shader library". The launcher's rule: Pack.libraryProblem"""
+    the code found "no current shader library". The launcher's rule: Pack.libraryProblem. A profile that ships none counts as such too when an earlier dump's tables
+    are in it (its marker without shader_tables_shipped), for a library that is a pack's own"""
     st = lib_stamp(lib_dir)
     if not (lib_dir / VK_LIB).is_file() or st.get('game') != g.id or not st.get('inputs'): return False
     if not (g.dir / 'shader_map.tsv').is_file(): return True
     pt = lib_dir.parent.parent / 'pack.tsv'   # <pack>/shaders/v-<V>
+    if pt.is_file() and (g.dir / 'shader_tables_adopted').is_file() and not (g.dir / 'shader_tables_shipped').is_dir(): return True
     return pt.is_file() and 'shader_tables\tdump' in pt.read_text(encoding='utf-8').splitlines()
+
+
+def library_missing(lib_dir, g):
+    """3DECKER-NX: why the pack step on the phone, which builds no library, cannot take the one in lib_dir, in one sentence for the log and the report"""
+    if not (lib_dir / VK_LIB).is_file(): return f'no shader library in {lib_dir}: the shaders step has to make it first'
+    st = lib_stamp(lib_dir)
+    if st.get('game') != g.id: return f'the shader library in {lib_dir} is of {st.get("game") or "no game it names"}, not of {g.id}: the shaders step has to make this game\'s'
+    return f'the shader library in {lib_dir} was made from other shader tables (inputs {st.get("inputs") or "not named"}) than this app\'s ({dmsh_chain.inputs(g)}): the shaders step has to make it again'
 
 
 def from_dump_tables(lib, g):
@@ -1436,7 +1446,7 @@ def pack_shaders(a, g, work, out, vdir, parts=None, aoc=()):
     if current and not package_current(lib, pkg):   # PEANUTS: the profile's inputs are the same, the package is not (#670)
         print(f'shaders: {lib} was built from another shader package than {pkg}: building it again', flush=True); current = False
     if not current:
-        if a.in_process: raise Error(f'no current shader library {lib}: --in-process does not build one yet (vk_android_build.py starts the translator and spirv-val as programs); --no-shaders packs without')
+        if a.in_process: raise Error(library_missing(lib, g))   # 3DECKER-NX: the true reason (#4250)
         if not pkg.is_dir(): split_shaders(a, g, vdir, pkg, parts, aoc, collected_nros(work))   # also into a --shader-pkg folder that is not there yet
         py = shader_python(a.shader_python)
         print(f'shaders: building the Vulkan library {lib} from {pkg} with {py} (J={a.J}; about 10 minutes on DKB)', flush=True)

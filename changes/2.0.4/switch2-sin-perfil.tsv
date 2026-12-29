@@ -3,6 +3,7 @@ area	app
 kind	estabilidad
 status	en prueba
 tier	todas
+reports	4179
 es	Más juegos de Switch 2 sin perfil propio llegan a prepararse: si la app no puede leer un archivo o traducir un shader, sigue con lo demás y te dice cuánto falta. Si no encuentra ningún shader, los crea mientras juegas. La página del juego avisa de que está sin probar. En prueba.
 pt	Mais jogos de Switch 2 sem perfil próprio chegam a ser preparados: se o app não consegue ler um arquivo ou traduzir um shader, segue com o resto e diz quanto falta. Se não encontra nenhum shader, cria-os enquanto você joga. A página do jogo avisa que ele não foi testado. Em teste.
 en	More Switch 2 games without a profile of their own can be prepared: if the app cannot read a file or translate a shader, it goes on with the rest and tells you how much is missing. If it finds no shaders, it builds them while you play. The game page says that the game is not tested. Being tested.

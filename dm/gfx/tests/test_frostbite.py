@@ -1,8 +1,11 @@
 """frostbite.py on a synthetic Frostbite RomFS: layout.toc's install chunks, a superbundle toc whose one bundle has a CompiledBytecode resource and a texture, the bundle manifest in a cas file,
 the item's blocks (stored and through a decoder) and the VNVN record's code area and control section."""
+import contextlib
 from pathlib import Path
+import re
 import shutil
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -10,6 +13,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import frostbite as fb
 
+ROOT = Path(__file__).resolve().parents[3]
 CHUNK = 0xA3A00DE1   # installpackage_00's persistentIndex in EA SPORTS FC 27
 
 
@@ -78,6 +82,30 @@ class FrostbiteTests(unittest.TestCase):
         self.root, self.items, self.man = str(r), items, man
 
     def tearDown(self): self.tmp.cleanup()
+
+    @contextlib.contextmanager
+    def nup(self):
+        """The RomFS of the test inside a .nup, as the phone reads it → its path there"""
+        with tempfile.TemporaryDirectory() as t:
+            dump = Path(t) / 'dump/base'; (dump / 'exefs').mkdir(parents=True); shutil.copytree(self.root, dump / 'romfs')
+            meta = bytearray(0x100); meta[:4] = b'META'; meta[0xC] = 1; struct.pack_into('<II', meta, 0x70, 0x80, 0x20); meta[0x80:0x84] = b'ACI0'
+            struct.pack_into('<Q', meta, 0x90, 0x0100C49025D3E000)
+            (dump / 'exefs/main.npdm').write_bytes(meta); (dump / 'exefs/main').write_bytes(b'NSO0' + bytes(0x100))
+            out = Path(t) / 'game.nup'
+            r = subprocess.run([sys.executable, str(ROOT / 'dm/tools/nup_pack.py'), str(dump.parent), str(out)], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            yield f'{out}:base/romfs'
+
+    def test_a_base_game_without_its_update(self):
+        """EA SPORTS FC 27 1.0.0 alone (#4155): there is no Patch/, and walking it inside a .nup stopped the search with "no such file in the NUP\""""
+        self.assertFalse(Path(self.root, 'Patch').exists())
+        with self.nup() as rom:
+            self.assertEqual([re.split(r'[/\\]', p)[-1] for p in fb.tocs(rom)], ['test.toc'])
+            self.assertEqual(sorted(fb.resources(rom, fb.COMPILED_BYTECODE).values()), sorted(fb.resources(self.root, fb.COMPILED_BYTECODE).values()))
+        self.older()
+        for update in (False, True):
+            if update: (Path(self.root) / 'Patch').mkdir()
+            with self.nup() as rom: self.assertEqual({(o, n): v for (_, o, n), v in fb.resources(rom, 5).items()}, {(153, 9): (7, 'other')})
 
     def test_name_hash(self):
         self.assertEqual(fb.COMPILED_BYTECODE, 0x0e2b02f7)

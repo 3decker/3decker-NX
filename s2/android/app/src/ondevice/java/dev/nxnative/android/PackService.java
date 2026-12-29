@@ -1222,8 +1222,9 @@ public final class PackService extends Service {
         }
         if (code != 0) {
             String why = tail.reason();   // the last [RED] line, or a traceback's last line after it (PrepareText.StopReason)
+            // 3DECKER-NX: a few shaders that do not translate never cost the library, also with the shader layer off (#4179); an unread file only with it
             // Once more, from the kept results: only what did not read or build is tried again, then left out and counted (Pack.incomplete tells the player)
-            if (generated && !engine.simulated() && ShaderLibs.layerCovers(j.titleId(), Prefs.layerEnv(this, j.titleId())) && PrepareText.canLeaveOut(why) && leavesOut.add(s)) {
+            if (generated && !engine.simulated() && (s.equals("shaders") || ShaderLibs.layerCovers(j.titleId(), Prefs.layerEnv(this, j.titleId()))) && PrepareText.canLeaveOut(why) && leavesOut.add(s)) {
                 stepLog(j, "tries again, and goes on without what still fails: " + why);
                 return "interrupted";
             }

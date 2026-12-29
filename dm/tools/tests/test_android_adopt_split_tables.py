@@ -97,6 +97,29 @@ class Adopt(unittest.TestCase):
             self.assertEqual(self.java('adoptversion', p, new, 65536), 'adopt false', name)
             self.assertEqual((p / 'shader_map.tsv').read_bytes(), before)
 
+    def test_a_code_only_job_takes_only_a_library_the_pack_step_takes(self):
+        """A pack Peanuts Native had begun (EA SPORTS FC 27, #4250, #4256): its library is of its build kit's tables, which the launcher takes and the pack step refuses.
+        The answers here are pack_android.py's for the same folder"""
+        tid, own, kit = '0100C49025D3E000', '1e2ff640f1cf', 'aaaabbbbcccc'
+        pack = self.tmp / 'begun'; lib = pack / 'shaders/v-1'; lib.mkdir(parents=True)
+        prof = self.folder('p8', shader_map=ROWS); g = types.SimpleNamespace(id=tid, dir=prof)
+        head = lambda game, inputs: bytes(40) + game.encode().ljust(16, b'\0') + inputs.encode().ljust(16, b'\0') + bytes(200)   # noqa: E731
+        (pack / 'pack.tsv').write_text('format\t1\n', encoding='utf-8'); (lib / pack_android.VK_LIB).write_bytes(head(tid, own))
+        java = lambda inputs=own, *dump: self.java('takes', lib, tid, inputs, *dump) == 'takes true'   # noqa: E731
+        def python():
+            with mock.patch.object(pack_android.dmsh_chain, 'inputs', return_value=own):
+                return pack_android.library_current(lib, g) or pack_android.library_from_dump(lib, g)
+        for game, inputs, want in ((tid, own, True), (tid, kit, False), ('0100000000000001', own, False), (tid, '', False)):
+            (lib / 'inputs.tsv').write_text(f'# a stamp\ngame\t{game}\ninputs\t{inputs}\n', encoding='utf-8')
+            self.assertEqual((java(), bool(python())), (want, want), (game, inputs))
+        (lib / 'inputs.tsv').write_text(f'game\t{tid}\ninputs\t{kit}\n', encoding='utf-8')
+        with mock.patch.object(pack_android.dmsh_chain, 'inputs', return_value=own):
+            why = pack_android.library_missing(lib, g)
+        self.assertIn(kit, why); self.assertIn(own, why); self.assertIn('other shader tables', why)
+        (pack / 'pack.tsv').write_text('format\t1\nshader_tables\tdump\n', encoding='utf-8')
+        self.assertTrue(java(own, 'dump') and python(), "its own dump's tables")
+        self.assertTrue(java('dump:' + tid) and java('unknown'), 'nothing to compare with')
+
 
 class Library(unittest.TestCase):
     def test_the_pack_step_takes_a_library_of_the_dumps_tables(self):
@@ -122,8 +145,39 @@ class Library(unittest.TestCase):
             stamp.write_text(f'game\t{g.id}\ninputs\tabcd\n', encoding='utf-8'); (prof / 'shader_map.tsv').unlink()
             self.assertTrue(pack_android.library_from_dump(lib, g), 'a profile without tables'); self.assertFalse(pack_android.from_dump_tables(lib, g))
 
+    def test_a_profile_without_tables_that_holds_an_earlier_dumps(self):
+        """The profile ships no shader table and has those of the last dump prepared: a pack of another dump is still taken when only its code is redone"""
+        with tempfile.TemporaryDirectory(prefix='adopted_') as t:
+            pack, prof = Path(t) / 'pack', Path(t) / 'prof'; lib = pack / 'shaders/v-1'; lib.mkdir(parents=True); prof.mkdir()
+            g = types.SimpleNamespace(id='0100000000000000', dir=prof)
+            (lib / pack_android.VK_LIB).write_bytes(b'x'); (lib / 'inputs.tsv').write_text(f'game\t{g.id}\ninputs\tabcd\n', encoding='utf-8')
+            (prof / 'shader_map.tsv').write_text(ROWS, encoding='utf-8'); (prof / 'shader_tables_adopted').write_text('x', encoding='utf-8')
+            self.assertFalse(pack_android.library_from_dump(lib, g), "a job's own library, not a pack's")
+            (pack / 'pack.tsv').write_text('format\t1\n', encoding='utf-8')
+            self.assertTrue(pack_android.library_from_dump(lib, g))
+            (prof / 'shader_tables_shipped').mkdir()
+            self.assertFalse(pack_android.library_from_dump(lib, g), 'the profile has tables of its own')
+
+    def test_the_pack_step_says_what_is_missing(self):
+        with tempfile.TemporaryDirectory(prefix='why_') as t:
+            g = types.SimpleNamespace(id='0100000000000000', dir=Path(t)); lib = Path(t) / 'v-1'
+            self.assertIn('no shader library in', pack_android.library_missing(lib, g))
+            lib.mkdir(); (lib / pack_android.VK_LIB).write_bytes(b'x'); (lib / 'inputs.tsv').write_text('game\t0100000000000001\ninputs\tabcd\n', encoding='utf-8')
+            self.assertIn('is of 0100000000000001, not of 0100000000000000', pack_android.library_missing(lib, g))
+        self.assertNotIn('does not build one yet', (REPO / 'scripts/pack_android.py').read_text(encoding='utf-8'))
+
 
 class Sources(unittest.TestCase):
+    def test_a_job_makes_its_own_library_when_the_packs_would_be_refused(self):
+        job = (PACK_SERVICE.parent / 'Job.java').read_text(encoding='utf-8')
+        self.assertIn('BuildConfig.NX_DMSH_VK_CHAIN) && !refusedLibrary();', job.split('java.util.List<String> dropMissing()', 1)[1].split('Outputs.redo(', 1)[0])
+        rule = job.split('boolean refusedLibrary() {', 1)[1].split('\n    }', 1)[0]
+        self.assertIn('if (o.optString("shader_cache", "").isEmpty()', rule, "never the job's own library: it would be made again and again")
+        self.assertIn('ShaderLibs.packerTakes(', rule)
+        said = PACK_SERVICE.read_text(encoding='utf-8').split('private List<String> dropMissing(', 1)[1]
+        self.assertLess(said.index('j.refusedLibrary()'), said.index('j.dropMissing()'))
+        self.assertNotIn('packerTakes', (JAVA / 'Pack.java').read_text(encoding='utf-8'), 'the launcher asks no finished game for its shaders again')
+
     def test_the_apps_tables_come_back_before_any_step(self):
         src = PACK_SERVICE.read_text(encoding='utf-8')
         at = src.index('ShaderLibs.restoreShipped(')

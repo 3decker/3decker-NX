@@ -4,6 +4,7 @@ library when the cache has one and otherwise packs without, with no error and no
 import argparse
 import sys
 import tempfile
+import types
 import unittest
 from unittest import mock
 from pathlib import Path
@@ -34,6 +35,29 @@ class OptionalShaders(unittest.TestCase):
             d = Path(d)
             a = self.args(d); a.optional_shaders = False
             with self.assertRaises(pack_android.Error): pack_android.pack_shaders(a, g, d, d / 'out', d)
+
+    def test_a_profile_without_tables_takes_the_packs_own_library(self):
+        """3DECKER-NX: the profile ships no shader table, so the library is of the dump's; an app update takes those away and a job for the code alone stopped at the pack
+        step, though the launcher calls that library current (Pack.libraryProblem, shaderTotal 0). Any other library it refuses with the true reason (#4250)"""
+        with tempfile.TemporaryDirectory() as d:
+            pack, prof = Path(d) / 'pack', Path(d) / 'prof'; lib = pack / 'shaders/v-1'; lib.mkdir(parents=True); prof.mkdir()
+            g = types.SimpleNamespace(id='0400000000000000', dir=prof); stamp = lib / 'inputs.tsv'
+            self.assertIn('no shader library in', pack_android.library_missing(lib, g))
+            (lib / pack_android.VK_LIB).write_bytes(b'x'); stamp.write_text(f'game\t{g.id}\ninputs\tabcd\n', encoding='utf-8')
+            self.assertFalse(pack_android.library_from_dump(lib, g), "a job's own library, not a pack's")
+            (pack / 'pack.tsv').write_text('format\t1\n', encoding='utf-8')
+            self.assertTrue(pack_android.library_from_dump(lib, g))
+            (prof / 'shader_map.tsv').write_text('', encoding='utf-8')
+            self.assertFalse(pack_android.library_from_dump(lib, g), 'the profile has tables of its own')
+            with mock.patch.object(pack_android.dmsh_chain, 'inputs', return_value='1234'):
+                self.assertRegex(pack_android.library_missing(lib, g), r'other shader tables \(inputs abcd\) than this app\'s \(1234\)')
+            (prof / 'shader_tables_adopted').write_text('x', encoding='utf-8')
+            self.assertTrue(pack_android.library_from_dump(lib, g), "another dump's tables are in it")
+            stamp.write_text('game\t0400000000000001\ninputs\tabcd\n', encoding='utf-8')
+            self.assertFalse(pack_android.library_from_dump(lib, g)); self.assertIn('is of 0400000000000001, not of', pack_android.library_missing(lib, g))
+        src = (REPO / 'scripts/pack_android.py').read_text(encoding='utf-8')
+        self.assertIn('a.in_process and not generated and library_from_dump(lib, g)', src)
+        self.assertNotIn('does not build one yet', src)
 
     def test_pack_carries_programs_from_split_through_a_cached_repack(self):
         g = game.load('040074A01BF12000')

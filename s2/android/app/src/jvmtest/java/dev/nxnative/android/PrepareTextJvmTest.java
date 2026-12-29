@@ -66,6 +66,10 @@ public final class PrepareTextJvmTest {
         check(PrepareText.canLeaveOut("[RED] cannot publish a complete shader survey: 1 unreadable file(s), first: a.pak: bad")
                 && PrepareText.canLeaveOut("[RED] archive decoder service exited or sent an incomplete reply on a 256 \u2192 259 byte stream")
                 && PrepareText.canLeaveOut("[RED] 1 of 9769 shaders did not build: no library written (DMSH_VK_REQUIRE_ALL)"), "Prepare goes on by itself without single items");
+        PrepareText.StopReason cbc = new PrepareText.StopReason();   // 3DECKER-NX: Monster Hunter Stories 3's two shaders (#4179), its log's last lines
+        cbc.line("[RED] translation failed: 2 shaders, e.g. c90bf7e75d07bf2b: NotSupportedException: Ampere instruction cbc at 0x2f0 (0) is not implemented");
+        cbc.line("[RED] 2 of 45863 shaders did not build: no library written (DMSH_VK_REQUIRE_ALL)");
+        check(PrepareText.canLeaveOut(cbc.reason), "two shaders of 45,863 never cost the library");
         check(!PrepareText.canLeaveOut("[RED] The .nup is damaged: x does not match its SHA-256") && !PrepareText.canLeaveOut("[RED] MemoryError") && !PrepareText.canLeaveOut(null)
                 && !PrepareText.canLeaveOut("[RED] 9 of 9 shaders did not build: no library written (DMSH_VK_REQUIRE_ALL)"), "a damaged dump, a full memory, tools that build nothing: not by itself");
         f = PrepareText.toolStopped("Finding the shaders", 1, "[RED] 0100000000000000 uses guest vulkan; this Android renderer translates guest NVN", log, true);
