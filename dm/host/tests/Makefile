@@ -378,6 +378,10 @@ run: $(B)/t_a32_join.ran   # 3DECKER-NX: the largest free range with ART's unuse
 $(B)/t_a32_join: t_a32_join.c ../a32/a32_mem.c ../a32/a32_mem.h | $(B)
 	sed -n '/^static int by_lo/,/^}/p;/^a32_after a32_mem_after/,/^}/p;/^int a32_mem_sentinel_first/,/^}/p' ../a32/a32_mem.c > $(B)/a32_join_body.h
 	$(CLANG) -O1 -Wall -Wextra -Werror -I$(B) -o $@ t_a32_join.c
+run: $(B)/t_a32_where.ran   # 3DECKER-NX: DM_A32_WHERE's shares
+$(B)/t_a32_where: t_a32_where.c ../a32/a32_where.h ../a32/a32_host_app.c | $(B)
+	sed -n '/^enum { WHERE_MAX/,/^static void where_start/p;/^static void where_start/,/^}/p' ../a32/a32_host_app.c | awk '!(/^static void where_start/ && n++)' > $(B)/a32_where_body.h
+	$(CLANG) -O1 -Wall -Wextra -Werror -I$(B) -o $@ t_a32_where.c -lpthread
 run: $(B)/t_a32_fit.ran   # 3DECKER-NX: a smaller block for a 32-bit game's refused request
 $(B)/t_a32_fit: t_a32_fit.c ../a32/a32_fit.h | $(B)
 	$(CLANG) -O1 -Wall -Wextra -Werror -o $@ t_a32_fit.c
