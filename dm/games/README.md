@@ -1001,7 +1001,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Uncharted Waters IV with Power-Up Kit HD Version](0100F0E0136BE000/README.md) | `0100F0E0136BE000` | 1.0.2 | 10.4.1 | Koei Tecmo's KTGL; profile from nxnative, untested here | NVN |
 | [Valkyria Chronicles 4](01005C600AC68000/README.md) | `01005C600AC68000` | 1.0.0 | 4.5.0 | Sega's Fenrir engine, CRIWARE, NintendoSDK_movie; profile from nxnative, untested here | NVN |
 | [ABZU](0100C1300BBC6000/README.md) | `0100C1300BBC6000` | v0 | 5.3.0 | Unreal Engine 4; profile from peanuts-native, untested here | NVN |
-| [MotoGP™18](0100361007268000/README.md) | `0100361007268000` | 1.0.0 | 4.5.0 | Unreal Engine 4.19; profile from nx2android, untested here | NVN |
+| [MotoGP™18](0100361007268000/README.md) | `0100361007268000` | 1.0.0, 1.0.2 | 4.5.0 | Unreal Engine 4.19; profile from nx2android, untested here | NVN |
 | [The Outer Worlds](0100626011656000/README.md) | `0100626011656000` | 1.0.5 | 8.3.3 | Unreal Engine 4 (Obsidian), Wwise, NintendoSDK_movie; profile from peanuts-native, untested here | NVN |
 | [Atelier Escha & Logy: Alchemists of the Dusk Sky DX](0100E5600EE8E000/README.md) | `0100E5600EE8E000` | 1.0.0 | 8.2.1 | Gust's engine, NintendoSDK_movie; profile from nx2android, untested here | NVN |
 | [MY HERO ONE'S JUSTICE 2](01007E700DBF6000/README.md) | `01007E700DBF6000` | 1.1.5 | 6.4.0 | Unreal Engine 4, CRIWARE; profile from peanuts-native, untested here | NVN |

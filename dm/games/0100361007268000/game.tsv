@@ -14,7 +14,7 @@ app_category	public.app-category.games
 # ---- Versions ----
 build	v0	1.0.0	main=758a0602b2c99b4395277296bc002848	subsdk0=73f98f5f7a34d4c520bda7c1a19cd9bd	sdk=d95547528dcd684e2813ec83d338a472
 build	v131072	1.0.2	main=ee0e8e543858cd5b2af593479c257ae9	subsdk0=73f98f5f7a34d4c520bda7c1a19cd9bd	sdk=d95547528dcd684e2813ec83d338a472
-package	v0
+package	v131072
 shader_versions	v131072
 
 # ---- Files ----
