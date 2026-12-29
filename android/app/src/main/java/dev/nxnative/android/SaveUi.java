@@ -318,12 +318,12 @@ public final class SaveUi {
             String app = Folders.saveId(a, g);   // 3DECKER-NX: a game of a collection: the console and other apps name its save after the application
             List<File> several = SaveZip.backups(st, g.titleId);
             if (several.isEmpty() && !app.equals(g.titleId)) several = SaveZip.backups(st, app);   // 3DECKER: a folder of backups (Back up saves of Peanuts Native): the player picks one
-            if (!several.isEmpty()) return several;
+            if (!several.isEmpty()) return SaveZip.ready(several);
             return SaveZip.importRoot(st);
         }, (r, err) -> {
             if (err != null) {
                 SaveStore.deleteTree(st);
-                Ui.explain(a, "Not imported", "That " + (tree ? "folder" : "zip") + " could not be read as a save. Nothing was changed.", err + "\n" + doc).setPositiveButton("OK", null).show();
+                Ui.explain(a, "Not imported", SaveZip.SEVERAL.equals(err) ? dev.peanuts.ui.Lang.any(a, err) : "That " + (tree ? "folder" : "zip") + " could not be read as a save. Nothing was changed.", err + "\n" + doc).setPositiveButton("OK", null).show();
                 return;
             }
             String what = tree ? "the picked folder" : "the picked zip";
