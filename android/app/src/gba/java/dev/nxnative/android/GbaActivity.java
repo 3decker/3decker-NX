@@ -348,7 +348,7 @@ public final class GbaActivity extends ComponentActivity {
                 new Variable("reicast_frame_skipping", skipWord(), null),
                 new Variable("reicast_detect_vsync_swap_interval", "disabled", null),
                 new Variable("reicast_language", DcDisc.language(java.util.Locale.getDefault().getLanguage()), null),
-                new Variable("reicast_digital_triggers", "enabled", null),
+                new Variable("reicast_digital_triggers", "disabled", null),
                 new Variable("reicast_emulate_bba", "disabled", null),
                 new Variable("reicast_upnp", "disabled", null),
                 new Variable("reicast_dcnet", "disabled", null),
@@ -881,7 +881,7 @@ public final class GbaActivity extends ComponentActivity {
         if (!held.axesLetGo() || !ps1 && !psp && !dc) return;
         view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_LEFT, 0, 0, 0);
         if (psp) return;
-        if (!dc) view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_RIGHT, 0, 0, 0);
+        view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_RIGHT, 0, 0, 0);   // Dreamcast: L and R (dcTriggers)
         trigger(0, 0, KeyEvent.KEYCODE_BUTTON_L2);
         trigger(1, 0, KeyEvent.KEYCODE_BUTTON_R2);
     }
@@ -1090,7 +1090,8 @@ public final class GbaActivity extends ComponentActivity {
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
         if (view != null && !menuOpen && gamepadKey(k)) {
-            if (e.getRepeatCount() == 0) {
+            boolean axis = dc && (k == KeyEvent.KEYCODE_BUTTON_L2 || k == KeyEvent.KEYCODE_BUTTON_R2) && !dcTravel.buttons(e.getDeviceId());   // 3DECKER-NX: its axis says it better
+            if (e.getRepeatCount() == 0 && !axis) {
                 if (!padsHidden && e.getAction() == KeyEvent.ACTION_DOWN && (e.getSource() & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD) {   // a controller: the screen is the game's
                     showPads(false);
                     byController = true;
@@ -1119,11 +1120,11 @@ public final class GbaActivity extends ComponentActivity {
                 view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_RIGHT, stick(e.getAxisValue(zt ? MotionEvent.AXIS_RX : MotionEvent.AXIS_Z)), stick(e.getAxisValue(zt ? MotionEvent.AXIS_RY : MotionEvent.AXIS_RZ)), 0);
                 trigger(0, zt ? dev.peanuts.controllers.ZAxes.pressed(e.getAxisValue(MotionEvent.AXIS_Z)) : Math.max(e.getAxisValue(MotionEvent.AXIS_LTRIGGER), e.getAxisValue(MotionEvent.AXIS_BRAKE)), KeyEvent.KEYCODE_BUTTON_L2);
                 trigger(1, zt ? dev.peanuts.controllers.ZAxes.pressed(e.getAxisValue(MotionEvent.AXIS_RZ)) : Math.max(e.getAxisValue(MotionEvent.AXIS_RTRIGGER), e.getAxisValue(MotionEvent.AXIS_GAS)), KeyEvent.KEYCODE_BUTTON_R2);
-            } else if (dc) {   // 3DECKER-NX: the console's own stick, and L and R from a controller whose triggers are axes only
+            } else if (dc) {   // 3DECKER-NX: the console's own stick, and how far L and R are pressed (dcTriggers)
                 view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_LEFT, stick(e.getAxisValue(MotionEvent.AXIS_X)), stick(e.getAxisValue(MotionEvent.AXIS_Y)), 0);
                 boolean zt = dev.peanuts.controllers.PadView.zTriggers(e);
-                trigger(0, zt ? dev.peanuts.controllers.ZAxes.pressed(e.getAxisValue(MotionEvent.AXIS_Z)) : Math.max(e.getAxisValue(MotionEvent.AXIS_LTRIGGER), e.getAxisValue(MotionEvent.AXIS_BRAKE)), KeyEvent.KEYCODE_BUTTON_L2);
-                trigger(1, zt ? dev.peanuts.controllers.ZAxes.pressed(e.getAxisValue(MotionEvent.AXIS_RZ)) : Math.max(e.getAxisValue(MotionEvent.AXIS_RTRIGGER), e.getAxisValue(MotionEvent.AXIS_GAS)), KeyEvent.KEYCODE_BUTTON_R2);
+                dcTriggers(e.getDeviceId(), zt ? dev.peanuts.controllers.ZAxes.pressed(e.getAxisValue(MotionEvent.AXIS_Z)) : Math.max(e.getAxisValue(MotionEvent.AXIS_LTRIGGER), e.getAxisValue(MotionEvent.AXIS_BRAKE)),
+                        zt ? dev.peanuts.controllers.ZAxes.pressed(e.getAxisValue(MotionEvent.AXIS_RZ)) : Math.max(e.getAxisValue(MotionEvent.AXIS_RTRIGGER), e.getAxisValue(MotionEvent.AXIS_GAS)));
             } else if (psp) {   // 3DECKER-NX: the console's own stick
                 view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_LEFT, stick(e.getAxisValue(MotionEvent.AXIS_X)), stick(e.getAxisValue(MotionEvent.AXIS_Y)), 0);
             } else if (x == 0 && y == 0) {
@@ -1138,6 +1139,20 @@ public final class GbaActivity extends ComponentActivity {
             return true;
         }
         return super.dispatchGenericMotionEvent(e);
+    }
+
+    private final DcTriggers dcTravel = new DcTriggers();
+
+    /**
+     * 3DECKER-NX: a Dreamcast game's L and R from a controller's axes, 0 to 1. LibretroDroid has no way to tell the core how far a trigger is pressed; the console's
+     * controller has no right stick, so they go as that one's X and Y, which the core's patch reads (android/dclib)
+     */
+    private void dcTriggers(int device, float l, float r) {
+        if (dcTravel.first(device, l, r)) for (int k : new int[] {KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_BUTTON_R2}) {
+            held.sent(false, k);
+            view.sendKeyEvent(KeyEvent.ACTION_UP, k, 0);
+        }
+        view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_RIGHT, DcTriggers.travel(l), DcTriggers.travel(r), 0);
     }
 
     private final boolean[] triggers = new boolean[2];

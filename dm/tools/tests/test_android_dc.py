@@ -44,6 +44,14 @@ class OnTheJvm(unittest.TestCase):
             r = javarun.run(['java', '-cp', t, 'dev.nxnative.android.DcDiscJvmTest'], capture_output=True, text=True)
             self.assertEqual((r.returncode, r.stdout.strip()), (0, 'ok'), r.stderr)
 
+    def test_triggers(self):
+        with tempfile.TemporaryDirectory(prefix='dctrig_') as t:
+            srcs = [NX / 'DcTriggers.java', SRC / 'jvmtest' / PKG / 'DcTriggersJvmTest.java']
+            c = javarun.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', t] + [str(s) for s in srcs], capture_output=True, text=True)
+            self.assertEqual(c.returncode, 0, c.stderr)
+            r = javarun.run(['java', '-cp', t, 'dev.nxnative.android.DcTriggersJvmTest'], capture_output=True, text=True)
+            self.assertEqual((r.returncode, r.stdout.strip()), (0, 'ok'), r.stderr)
+
 
 class Wired(unittest.TestCase):
     def test_build_and_release(self):
@@ -115,8 +123,20 @@ class Wired(unittest.TestCase):
 
     def test_the_core_options(self):
         s = screen()
-        for k, v in (('hle_bios', 'enabled'), ('per_content_vmus', 'VMU A1'), ('threaded_rendering', 'enabled'), ('emulate_bba', 'disabled'), ('upnp', 'disabled'), ('dcnet', 'disabled')):
+        for k, v in (('hle_bios', 'enabled'), ('per_content_vmus', 'VMU A1'), ('threaded_rendering', 'enabled'), ('emulate_bba', 'disabled'), ('upnp', 'disabled'), ('dcnet', 'disabled'),
+                     ('digital_triggers', 'disabled')):
             self.assertIn('new Variable("reicast_%s", "%s", null)' % (k, v), s)
+
+    def test_how_far_a_trigger_is_pressed(self):
+        """The app sends L and R as the right stick's X and Y, and the core's patch reads them there; the on-screen ones and a controller's buttons are L2 and R2"""
+        s, lib = screen(), patch()['shell/libretro/libretro.cpp']
+        self.assertIn('view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_RIGHT, DcTriggers.travel(l), DcTriggers.travel(r), 0);', s)
+        self.assertIn('!dcTravel.buttons(e.getDeviceId())', s)
+        for side, axis in (('l', 'X'), ('r', 'Y')):
+            self.assertIn('int %s = input_cb(port, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_RIGHT, RETRO_DEVICE_ID_ANALOG_%s);' % (side, axis), lib)
+            self.assertIn('%st[port] = (ret & (1 << RETRO_DEVICE_ID_JOYPAD_%s2)) ? 0xFFFF : std::max(%s, 0) * 2;' % (side, side.upper(), side), lib)
+        away = s[s.index('private void letGo()'):][:900]   # the menu opens with a trigger held: it is put at rest
+        self.assertIn('\n        view.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_RIGHT, 0, 0, 0);', away)
 
     def test_the_patch(self):
         p = patch()

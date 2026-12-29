@@ -403,7 +403,7 @@ index 9bf4830..1c96aab 100644
 -	resources/i18n/zh_HK.po
 -	resources/i18n/zh_TW.po)
 diff --git a/shell/libretro/audiostream.cpp b/shell/libretro/audiostream.cpp
-index 63fe0a4..5f43bea 100644
+index 63fe0a4..2d7075c 100644
 --- a/shell/libretro/audiostream.cpp
 +++ b/shell/libretro/audiostream.cpp
 @@ -23,6 +23,8 @@
@@ -518,7 +518,7 @@ index 63fe0a4..5f43bea 100644
  	if (drop_samples)
  		return;
 diff --git a/shell/libretro/libretro.cpp b/shell/libretro/libretro.cpp
-index a4444c9..c6320d1 100644
+index a4444c9..e3a88c2 100644
 --- a/shell/libretro/libretro.cpp
 +++ b/shell/libretro/libretro.cpp
 @@ -114,6 +114,8 @@ extern void retro_audio_init(void);
@@ -734,7 +734,23 @@ index a4444c9..c6320d1 100644
  }
  
  unsigned retro_get_region()
-@@ -3892,7 +3971,7 @@ static bool read_m3u(const char *file)
+@@ -3215,8 +3294,13 @@ static void UpdateInputState(u32 port)
+ 			else
+ 			{
+ 				// -- analog triggers
+-				lt[port] = get_analog_trigger(ret, input_cb, port, RETRO_DEVICE_ID_JOYPAD_L2 ) * 2;
+-				rt[port] = get_analog_trigger(ret, input_cb, port, RETRO_DEVICE_ID_JOYPAD_R2 ) * 2;
++				// 3DECKER-NX: LibretroDroid cannot say how far a trigger is pressed. This controller has no right stick, so the app sends L and R there
++				// (X and Y, 0 to 1); a button pressed whole is L2 or R2 as before
++				int l = input_cb(port, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_RIGHT, RETRO_DEVICE_ID_ANALOG_X);
++				int r = input_cb(port, RETRO_DEVICE_ANALOG, RETRO_DEVICE_INDEX_ANALOG_RIGHT, RETRO_DEVICE_ID_ANALOG_Y);
++				lt[port] = (ret & (1 << RETRO_DEVICE_ID_JOYPAD_L2)) ? 0xFFFF : std::max(l, 0) * 2;
++				rt[port] = (ret & (1 << RETRO_DEVICE_ID_JOYPAD_R2)) ? 0xFFFF : std::max(r, 0) * 2;
++				joyrx[port] = joyry[port] = 0;
+ 			}
+ 		}
+ 		break;
+@@ -3892,7 +3976,7 @@ static bool read_m3u(const char *file)
  		if (line[0] == '"')
  			memmove(line, line + 1, strlen(line));
  
@@ -744,7 +760,7 @@ index a4444c9..c6320d1 100644
  
  		if (line[0] != '\0')
 diff --git a/shell/libretro/storage.cpp b/shell/libretro/storage.cpp
-index c67b622..d2b1ef1 100644
+index c67b622..66779f3 100644
 --- a/shell/libretro/storage.cpp
 +++ b/shell/libretro/storage.cpp
 @@ -20,6 +20,9 @@

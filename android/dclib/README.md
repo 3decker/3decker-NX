@@ -52,6 +52,7 @@ The patch, marked `3DECKER-NX` in the source:
   The reason goes to `saves/boot-error.txt`, also when a running game stops; LibretroDroid has no answer to the core's request to close.
 - **Memory card.** Each write reaches the file at once (the process ends without closing it); a card that cannot be read whole is kept as `.damaged` beside the new one.
 - **Save states.** The size and the state come from the same moment, and a state that does not load leaves the game as it was.
+- **Triggers.** L and R read how far they are pressed from the right stick's X and Y (below).
 - One controller with its memory card is plugged in from the start; the picture's buffer has the size of the chosen resolution.
 - **Left out:** the network, the arcade boards' lists of games, their settings and printers' letters, and the translations. The library's name starts with `lib`.
 
@@ -62,7 +63,8 @@ The patch, marked `3DECKER-NX` in the source:
 - **Saves:** each game's memory card is `dc/saves/<the disc's number>.A1.bin` in the app's external files folder. Save states and the autosave are the app's (`dc/states`, `dc/resume`); a state is about
   27 MB. A state brings its own copy of the memory card, which the game's next save writes to the file.
 - **Resolution:** Picture settings, 1x (640 x 480), 2x or 4x, used the next time a game opens. **Frame skip:** the game's menu, off to 3, kept for each game.
-- **L and R** are pressed whole or not at all: LibretroDroid gives the core no travel of a trigger.
+- **L and R:** a controller's triggers count by how far they are pressed (`DcTriggers`); the on-screen ones, and a controller's buttons, press them whole. LibretroDroid has no call for a trigger's travel,
+  so the app sends it as the right stick's X and Y, which the console's controller does not have, and the patch reads them there.
 - **Not there:** online play, cheats, texture packs, light gun, keyboard and mouse, a second player.
 
 ## In the app
