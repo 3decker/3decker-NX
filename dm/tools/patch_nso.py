@@ -2256,12 +2256,14 @@ def tail_call_padded(insl, j):
         if not {'x18', 'w18'} & {p.reg_name(r) for r in p.regs_access()[1]}: continue
         return p.mnemonic in ('ldr', 'ldp') and bool(re.fullmatch(r'x18, (x\d+, )?\[(x\d+|sp)(, #(0x[0-9a-f]+|\d+))?\]', p.op_str))
     return False
-def tail_call_proved(insl, j, code_ok, entries, found, failed, landing, noreturn, why=None):
+def tail_call_proved(insl, j, code_ok, entries, found, failed, landing, noreturn, why=None, pointed=lambda lo, hi: False):
     """3DECKER-NX: whether the br x18 leaves the function, whatever its instructions look like, by a walk of every path from the function's start (insl[0]): at the br the stack pointer, the frame
     pair and x19..x28 hold what the caller gave (a jump inside a function that made a frame would still have it), and x18 is a pointer as it was loaded from memory, returned by a call or
     given by the caller, or the address of code elsewhere in the module. Arithmetic on x18 (a table's base + entry) is never one. A pointer read from a table at a constant address (a computed goto's
     list of labels) counts only where every path made a frame and took it down again. Asked last, where the rewrite would stop. entries: branches into the function from elsewhere; found, failed:
     jump_prove's answer for its br; landing: its landing pads; noreturn(address): a callee that never returns. Those entries start with nothing known, so a br they reach is refused.
+    pointed(lo, hi): whether the module's data holds an address between them. A place inside the function whose address is taken (there, or by its own adr / adrp + add, unless that is a table's
+    base and the table is read) is a label a pointer from anywhere may lead to: refused.
     why: a list that gets the reason of a refusal, for the report. Assumed of compiled code, as tail_call does: nothing but the function's own fixed stores writes the registers it saved"""
     import jump_solver as js
     def no(reason):
@@ -2272,6 +2274,7 @@ def tail_call_proved(insl, j, code_ok, entries, found, failed, landing, noreturn
     def near(v): return v[0] in ('at', 'near')
     def join1(a, b):
         if a == b: return a
+        if 'sp' in (a[0], b[0]): return 'sp', None   # maybe an address on the stack, not known which
         if near(a) or near(b): return NEAR
         if SLOT in (a, b) and {a[0], b[0]} <= {'ptr', 'listed'}: return SLOT
         if a[0] in ('ptr', 'in') and b[0] in ('ptr', 'in') and 18 not in (a[1:] + b[1:]): return PTR
@@ -2288,7 +2291,7 @@ def tail_call_proved(insl, j, code_ok, entries, found, failed, landing, noreturn
         if a in at: flow(at[a], UNKNOWN)
     for p in insl:
         if p.mnemonic == 'bl' and p.operands[0].imm in at and p.operands[0].imm != insl[0].address: flow(at[p.operands[0].imm], UNKNOWN)
-    steps, lost = 0, []
+    steps, lost, taken = 0, [], set()
     while work and not lost:
         k = work.pop(); sp, regs, slots, framed = states[k]; p = insl[k]; m = p.mnemonic; ops = p.operands; regs = list(regs)
         steps += 1
@@ -2317,7 +2320,7 @@ def tail_call_proved(insl, j, code_ok, entries, found, failed, landing, noreturn
         if p.group(js.CS_GRP_JUMP) or p.group(js.CS_GRP_RET): return no(f'{m} at {p.address:x}')
         names = [p.reg_name(r) for r in p.regs_access()[1]]; reads = [js._name(p.reg_name(r)) for r in p.regs_access()[0]]
         def reg(i): return js._reg(p, ops[i]) if i < len(ops) else None
-        def val(r): return DATA if r in (None, 'zr') or r[1] == 32 and not near(regs[r[0]]) else regs[r[0]]
+        def val(r): return DATA if r in (None, 'zr') or r[1] == 32 and not near(regs[r[0]]) and regs[r[0]][0] != 'sp' else regs[r[0]]
         out = {}; nsp = sp
         mem = next((i for i, o in enumerate(ops) if o.type == js.ARM64_OP_MEM), None)
         if mem is not None:
@@ -2334,15 +2337,20 @@ def tail_call_proved(insl, j, code_ok, entries, found, failed, landing, noreturn
                     else: out[r[0]] = dict(slots).get(off + 8 * i, PTR if off >= 0 else NEAR)   # above the entry's sp: an argument the caller passed
             elif stack and index is None:
                 size = js._store_size(p, m, ops)
-                if off is None or size is None: slots = frozenset()
+                if off is None and not isp: slots = frozenset((o, v) for o, v in slots if v[0] == 'in' and v[1] in SAVED)
+                elif off is None or size is None: slots = frozenset()
                 else:
                     kept = {o: v for o, v in slots if not (o < off + size and off < o + 8)}
                     for i in (0, 1) if m in ('stp', 'stnp') else (0,) if m in ('str', 'stur', 'stlr') else ():
                         if (r := reg(i)) not in (None, 'zr') and r[1] == 64: kept[off + 8 * i] = val(r)
                     slots = frozenset(kept.items())
+            elif stack: slots = frozenset((o, v) for o, v in slots if v[0] == 'in' and v[1] in SAVED)   # an element of an array on the stack: maybe any slot but those (Assumed, above)
+            if m not in js.PURE_LOADS and not m.startswith(('st', 'prf')):   # an atomic (swp, ldadd, cas): Capstone does not say which register gets the old value
+                for i in range(len(ops)):
+                    if (r := reg(i)) not in (None, 'zr'): out[r[0]] = DATA
             if p.writeback:
                 if isp: nsp = None if sp is None or step is None else sp + step
-                elif br_ not in (None, 'zr'): out[br_[0]] = ('sp', bv[1] + step) if stack and bv[1] is not None and step is not None else NEAR if near(bv) or stack else DATA
+                elif br_ not in (None, 'zr'): out[br_[0]] = ('sp', None if bv[1] is None or step is None else bv[1] + step) if stack else NEAR if near(bv) else DATA
         elif ops and ops[0].type == js.ARM64_OP_REG and p.reg_name(ops[0].reg) in ('sp', 'wsp') and 'sp' in names:
             src = None if len(ops) < 2 or ops[1].type != js.ARM64_OP_REG else ('sp', sp) if p.reg_name(ops[1].reg) == 'sp' else val(js._name(p.reg_name(ops[1].reg)))
             nsp = src[1] if src and src[0] == 'sp' else None
@@ -2350,17 +2358,18 @@ def tail_call_proved(insl, j, code_ok, entries, found, failed, landing, noreturn
             elif m != 'mov': nsp = None
         elif (d := reg(0)) not in (None, 'zr') and d[1] == 64:
             src = reg(1); v = ('sp', sp) if len(ops) > 1 and ops[1].type == js.ARM64_OP_REG and p.reg_name(ops[1].reg) == 'sp' else val(src) if src else None
-            if v and v[0] == 'sp' and v[1] is None: v = NEAR
             if m in ('adrp', 'adr'): out[d[0]] = ('at', ops[1].imm)
             elif m == 'mov' and v and len(ops) == 2 and not ops[1].shift.value: out[d[0]] = v
-            elif m in ('add', 'sub') and v and v[0] in ('sp', 'at') and len(ops) == 3 and ops[2].type == js.ARM64_OP_IMM: out[d[0]] = (v[0], v[1] + js._imm(ops[2]) * (1 if m == 'add' else -1))
+            elif m in ('add', 'sub') and v and v[0] in ('sp', 'at') and v[1] is not None and len(ops) == 3 and ops[2].type == js.ARM64_OP_IMM: out[d[0]] = (v[0], v[1] + js._imm(ops[2]) * (1 if m == 'add' else -1))
             elif m == 'csel' and v and reg(2): out[d[0]] = join1(v, val(reg(2)))
         if nsp is not None:
             if nsp > 0: nsp = None   # more than the caller's: not read right
             else: slots = frozenset((o, v) for o, v in slots if o >= nsp); framed = framed or nsp < 0
-        taint = any(r not in (None, 'zr') and (near(regs[r[0]]) or regs[r[0]][0] == 'sp') for r in reads) and mem is None
+        taint = any(r not in (None, 'zr') and near(regs[r[0]]) for r in reads) and mem is None
+        onsp = mem is None and ('sp' in [p.reg_name(r) for r in p.regs_access()[0]] or any(r not in (None, 'zr') and regs[r[0]][0] == 'sp' for r in reads))
         for n in names:   # everything else it writes: a number, or something made from an address of the module
-            if (r := js._name(n)) not in (None, 'zr') and r[0] not in out: out[r[0]] = NEAR if taint else DATA
+            if (r := js._name(n)) not in (None, 'zr') and r[0] not in out: out[r[0]] = ('sp', None) if onsp else NEAR if taint else DATA
+        if m != 'adrp': taken |= {v[1] for v in out.values() if v[0] == 'at' and insl[0].address < v[1] < end}   # (an adrp is a page: its add says the address)
         sp = nsp
         for n, v in out.items(): regs[n] = v
         go(p.address + 4)
@@ -2371,6 +2380,8 @@ def tail_call_proved(insl, j, code_ok, entries, found, failed, landing, noreturn
     if kept := [f'x{n}' for n in SAVED if regs[n] != ('in', n)]: return no(' '.join(kept) + " not the caller's")
     if v[0] == 'at': ok = code_ok(v[1]) and not v[1] & 3 and not insl[0].address <= v[1] < end
     else: ok = v == PTR or v == SLOT and framed or v[0] == 'in' and v[1] < 18
+    if ok and (label := next((a for a in sorted(taken) if not found or at.get(a) not in states), None)): return no(f'the address of {label:x}, inside the function, is taken')
+    if ok and pointed(insl[0].address, end): return no('the module holds the address of a place inside the function')
     return ok or no(f"x18 is no pointer as it was loaded ({ {'data': 'a computed number', 'near': 'made from an address of the module', 'at': 'an address in the function', 'listed': 'from a table, without a frame', 'in': 'as the caller left it', 'sp': 'a stack address'}[v[0]]})")
 
 def tail_call(insl, j):
@@ -2664,7 +2675,10 @@ def analyse_fn(fa, fb):
                         code_ok = lambda a: any(s <= a < e for s, e in CODE_RANGES)
                         proved_ctx = (code_ok, jump_prove.branch_entries(IMG, CODE_RANGES, [(fa, fb)])[(fa, fb)], *proved, {a: c for a, c in jump_prove.landing_pads(IMG).items() if fa <= a < fb},
                                       jump_solver.CalleeAnalyzer(IMG, code_ok).noreturn)
-                    if tail_call_proved(insl, j, *proved_ctx, why=refused):
+                    def pointed(lo, hi):
+                        import loader_census
+                        return any(lo < v < hi for v in loader_census.got_values(IMG).values())
+                    if tail_call_proved(insl, j, *proved_ctx, why=refused, pointed=pointed):
                         tails.append(ins.address); print(f'br x18 {ins.address:x}: leaves its function, proved over it (tail_call_proved)'); continue
                 assert tgt, f'jump table {ins.address:x} ({"; ".join([proved[1].get(ins.address, "not a dispatch"), *refused])}; {" ".join(p.mnemonic for p in insl[max(0, j - 8):j + 4])}; {j} before, {len(insl) - j - 1} after)'   # the operation names, no operand: which form a report's module has
                 tabjumps[ins.address] = tgt; continue

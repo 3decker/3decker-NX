@@ -363,10 +363,10 @@ class Proved(unittest.TestCase):
         cls.scope = {'re': re}
         exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith('tail_call')], type_ignores=[]), 'patch_nso.py', 'exec'), cls.scope)
 
-    def proved(self, words, entries=(), found=None, failed=None, landing=None, noreturn=lambda a: False):
+    def proved(self, words, entries=(), found=None, failed=None, landing=None, noreturn=lambda a: False, pointed=lambda lo, hi: False):
         ins = decode(words); self.assertEqual(len(ins), len(words)); j = words.index(BR18)
         self.assertFalse(self.scope['tail_call'](ins, j) or self.scope['tail_call_padded'](ins, j), 'an older form reads it')
-        return self.scope['tail_call_proved'](ins, j, lambda a: 0 <= a < 0x100000, entries, found or {}, failed or {}, landing or {}, noreturn)
+        return self.scope['tail_call_proved'](ins, j, lambda a: 0 <= a < 0x100000, entries, found or {}, failed or {}, landing or {}, noreturn, pointed=pointed)
 
     def test_shapes_that_leave_the_function(self):
         for name, words in dict(method=METHOD, guard=GUARD, wrapped=WRAPPED, returned=RETURNED, picked=PICKED).items():
@@ -390,6 +390,27 @@ class Proved(unittest.TestCase):
         self.assertFalse(self.proved([0x90000012, 0x91004252, BR18, NOP, RET]), 'adrp x18; add x18, x18, #0x10: an address in the function')
         self.assertTrue(self.proved([0x90000012, 0x91100252, BR18, NOP, RET]), 'an address in another function')
         self.assertFalse(self.proved([NOP, BR18, RET]), "x18 as the caller left it")
+
+    def test_a_label_of_the_function_reached_through_memory_is_refused(self):
+        """A computed goto whose labels were put in memory (threaded code): the br is a jump inside the function, whose code may keep x16 and x17 across it, and a tail call's site writes both"""
+        threaded = [0xf8408412, BR18, 0x8b020021, 0x17fffffd]                          # ldr x18, [x0], #8; br x18; the label: add x1, x1, x2; b to the ldr
+        self.assertTrue(self.proved(threaded))
+        self.assertFalse(self.proved(threaded, pointed=lambda lo, hi: any(lo < a < hi for a in (8,))), 'the module holds the label')
+        self.assertTrue(self.proved(threaded, pointed=lambda lo, hi: any(lo < a < hi for a in (0, 0x10))), 'the function and the next one')
+        stored = [0x100000a9, STR(9, 1), NOP, LDR(18, 1), BR18, 0x8b020021, 0x17fffffd, RET]   # adr x9, the add; str x9, [x1]; ...; ldr x18, [x1]
+        self.assertFalse(self.proved(stored)); self.assertTrue(self.proved(self.swap(stored, 0, NOP)))
+
+    def test_a_number_through_the_stack_is_refused(self):
+        sub, add = 0xd10083ff, 0x910083ff                                              # sub / add sp, sp, #0x20
+        self.assertFalse(self.proved([sub, 0x8b2053e8, STR(9, 8, 8), LDR(18, 8, 8), add, BR18, RET]), 'add x8, sp, w0, uxtw #4: an element of an array')
+        self.assertFalse(self.proved([sub, 0x910023e8, 0x910043e9, 0x9a891108, 0x8b0b014c, STR(12, 31, 8), LDR(18, 8), add, BR18, RET]), 'csel of two of its slots')
+        loop = [PUSH, STR(19, 31, 0x10), 0xd10103ff, MOVR(19, 0), 0x910003e8, 0xf800851f, 0xeb13011f, 0x54ffffc1, LDR(18, 19), 0x910103ff, LDR(19, 31, 0x10), POP, BR18, BRK]
+        self.assertTrue(self.proved(loop), 'a loop that clears an array on the stack (str xzr, [x8], #8) leaves the saved registers')
+
+    def test_what_an_atomic_leaves_is_no_pointer(self):   # Capstone does not list the register that gets the old value
+        for name, w in dict(swp=0xf8208032, ldadd=0xf8200032, cas=0xc8b27c20).items():
+            with self.subTest(name): self.assertFalse(self.proved([LDR(18, 0), w, BR18, BRK]))
+        self.assertFalse(self.proved(METHOD[:11] + [0xf8200013] + METHOD[11:]), 'ldadd x0, x19, [x0] after x19 was restored')
 
     def test_unseen_ways_in_are_refused(self):
         self.assertFalse(self.proved(METHOD, entries=(0x14,)), 'a branch from elsewhere into the body')
@@ -415,9 +436,12 @@ class Proved(unittest.TestCase):
         """Through the real rewriter, which stopped at each ("jump table ... (not a table)"); a computed goto's list still stops it"""
         from test_nso import make_nso
         from test_nso_match import image
-        def rewrite(words):
+        def rewrite(words, label=None):   # label: held by the module's data, as its relocations say
             with tempfile.TemporaryDirectory() as tmp:
-                raw = image({0x100: words}); src = Path(tmp) / 'main'; src.write_bytes(make_nso((raw[:0x1000], raw[0x1000:0x3000], raw[0x3000:])))
+                raw = image({0x100: words, 0x1c0: [RET]})
+                if label:
+                    struct.pack_into('<i', raw, 0x24, 0x2100 - 0x20); struct.pack_into('<qQqQqQ', raw, 0x2100, 7, 0x2200, 8, 24, 0, 0); struct.pack_into('<QQq', raw, 0x2200, 0x2300, 1027, label)
+                src = Path(tmp) / 'main'; src.write_bytes(make_nso((raw[:0x1000], raw[0x1000:0x3000], raw[0x3000:])))
                 run = subprocess.run([sys.executable, str(TOOLS / 'patch_nso.py'), str(src), tmp, 'main', '--target', 'android'],
                                      env=dict(os.environ, DM_GAME='010015100B514000', DM_REWRITE_J='1'), capture_output=True, text=True)
                 return run, (Path(tmp) / 'main.patched.bin').read_bytes() if run.returncode == 0 else b''
@@ -427,12 +451,16 @@ class Proved(unittest.TestCase):
                 self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
                 self.assertIn(f'br x18 {at:x}: leaves its function', run.stdout)
                 self.assertEqual(struct.unpack_from('<I', img, at)[0] >> 26, 5, 'a b to the copy')
+        run, img = rewrite([0xf8408412, BR18, 0x8b020021, 0x17fffffd])
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        run, _ = rewrite([0xf8408412, BR18, 0x8b020021, 0x17fffffd], label=0x108)
+        self.assertNotEqual(run.returncode, 0); self.assertIn('the module holds the address of a place inside the function', run.stdout + run.stderr)
         run, _ = rewrite([0x90000008, 0x91100108, 0xf8605912, BR18, RET, RET])
         self.assertNotEqual(run.returncode, 0); self.assertIn('jump table 10c (not a table; x18 is no pointer as it was loaded (from a table, without a frame); adrp', run.stdout + run.stderr)   # what a report then says
 
     def test_asked_last(self):   # a module that was rewritten before keeps its bytes, and its pack stays current
         src = (TOOLS / 'patch_nso.py').read_text(encoding='utf-8')
-        at = src.index('if tail_call_proved(insl, j, *proved_ctx, why=refused)')
+        at = src.index('if tail_call_proved(insl, j, *proved_ctx, why=refused, pointed=pointed)')
         self.assertLess(src.index('if not tgt and tail_call_padded(insl, j)'), at)
         self.assertRegex(src[at:].split('\n')[2], r'^ +assert tgt, ')
 
