@@ -153,12 +153,16 @@ def remove(p):
 
 
 class Nup(Step):
+    KEYS = (('has no header_key', 'keys_bad'), ('has no key_area_key_application_00', 'keys_bad'), ('wrong header key, or not a dump?', 'keys_other'),   # the importer's words (dm/peanuts/import/nx_nca.c)
+            ('prod.keys has no titlekek_', 'keys_old'), ('prod.keys has no key_area_key_', 'keys_old'))
+
     def run(self, files, keys, out):
         exe = importer()
         if not exe: raise Failed('no_importer')
-        self.plan, res, partial, red = None, {}, None, []
+        self.plan, res, partial, red, wrong = None, {}, None, [], None
         def line(s):
-            nonlocal partial
+            nonlocal partial, wrong
+            s = s.replace(str(keys), '<prod.keys>')   # the importer names the file it could not use, and a player may copy these lines into a report
             if s.startswith('@@'):
                 d = json.loads(s[2:])
                 if 'plan' in d: self.plan = d['plan']; self.say(f'{self.plan["name"]} ({self.plan["title"]})')
@@ -166,18 +170,19 @@ class Nup(Step):
                 else: res.update(d)
             elif m := RE_IMPORT.match(s): self.at('nup', int(m[2]), int(m[3]))
             else:
-                self.say(s)
+                self.say(s); wrong = wrong or next((c for w, c in self.KEYS if w in s), None)
                 if '[RED]' in s: red.append(s)
         self.at('read')
         try: code = self.program([python(), '-u', HERE / 'make_nup.py', '--importer', exe, '--keys', keys, '--out', out, *files], line)
         finally:
             if partial: remove(partial)
         if 'done' in res and not code: return res['done']
-        raise Failed(res.pop('error', 'import'), '\n'.join(red), **res)
+        error = res.pop('error', 'import')
+        raise Failed(wrong if wrong and error in ('unreadable', 'import') else error, '\n'.join(red), **res)
 
 
 class Prepare(Step):
-    CODE = (('Oodle', 'oodle'), ('this version cannot be played', 'game_version'), ('has no profile for', 'no_profile'), ('only the phone does that', 'phone_only'), ('retail (encrypted)', 'encrypted'), ('no translator for this app', 'old_program'),
+    CODE = (('Oodle', 'oodle'), ('only the phone can save them', 'oodle'), ('this version cannot be played', 'game_version'), ('has no profile for', 'no_profile'), ('only the phone does that', 'phone_only'), ('retail (encrypted)', 'encrypted'), ('no translator for this app', 'old_program'),
             ('exactly one phone', 'phone'), ('is not installed on the phone', 'no_app'), ('is not a 3decker-NX APK', 'apk'), ('not a 3decker-NX APK', 'apk'), ('no Switch 2 side', 'no_profile'),
             ('MemoryError', 'memory'), ('No space left', 'disk_full'), ('cannot be read', 'game'), ('File is not a zip file', 'apk'), ('was not found', 'tools'), ("none of the profile's builds", 'game_version'))
 

@@ -96,3 +96,6 @@ error_other_file	The phone already has another file with this name. It was not r
 error_send	The copy to the phone was cut. Check the cable and try again.
 error_no_pack	The prepared game is not in its folder any more. Prepare it again.
 error_other	Something went wrong. See the details.
+error_keys_bad	That file does not have a console's keys. Choose the prod.keys you dumped from yours.
+error_keys_other	Those keys do not open this game. Choose the prod.keys from your own console. If it is that one, the game file is not a good copy.
+error_keys_old	Your prod.keys is older than this game. Update your console and dump the keys again.

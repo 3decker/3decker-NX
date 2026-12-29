@@ -266,7 +266,10 @@ class Window:
 
 
 def main():
-    root = tk.Tk(); w = Window(root)
+    root = tk.Tk()
+    try: root.iconbitmap(default=str(steps.REPO.parent / '3decker-NX PC.exe'))   # the program's own icon on the window and the taskbar (from a clone there is none)
+    except tk.TclError: pass
+    w = Window(root)
     if len(sys.argv) > 1: w.set_files(sys.argv[1:])   # files dropped on the program's icon
     root.mainloop()
 

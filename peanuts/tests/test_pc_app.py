@@ -17,7 +17,11 @@ IMPORTER = r'''
 import os, sys, time
 from pathlib import Path
 a = sys.argv[1:]
-if a[0] == '--keys': a = a[2:]
+keys = os.devnull
+if a[0] == '--keys': keys, a = a[1], a[2:]
+wrong = {'BAD': f'keys: {keys} has no header_key', 'OTHER': 'g.nsp: x.cnmt.nca does not read as an NCA, nor do any of the file\'s other NCAs (wrong header key, or not a dump?)',
+         'OLD': 'g.nsp: x.cnmt.nca: prod.keys has no key_area_key_application_15'}.get(Path(keys).read_text().strip())
+if wrong and a[0] == 'probe': print(wrong, file=sys.stderr); sys.exit('header_key' in wrong)
 def facts(f): return dict(l.split('=', 1) for l in Path(f).read_text(encoding='utf-8').splitlines() if '=' in l)
 if a[0] == 'probe':
     for f in a[1:]:
@@ -71,8 +75,19 @@ class Texts(unittest.TestCase):
         en = i18n.languages()['en']; w = (APP / 'window.pyw').read_text(encoding='utf-8'); s = (APP / 'steps.py').read_text(encoding='utf-8'); m = (APP / 'make_nup.py').read_text(encoding='utf-8')
         for k in re.findall(r"""(?:\bt|self\.t|self\.tell)\('(\w+)'[,)]""", w): self.assertIn(k, en)
         for k in re.findall(r"self\.at\('(\w+)'", s): self.assertIn('stage_' + k, en)
-        codes = set(re.findall(r"Failed\('(\w+)'", s)) | set(re.findall(r"Stop\('(\w+)'", m)) | set(re.findall(r"step\('(\w+)'", m)) | {c for _, c in steps.Prepare.CODE}
+        codes = set(re.findall(r"Failed\('(\w+)'", s)) | set(re.findall(r"Stop\('(\w+)'", m)) | set(re.findall(r"step\('(\w+)'", m)) | {c for _, c in steps.Prepare.CODE} | {c for _, c in steps.Nup.KEYS}
         for c in codes: self.assertIn('error_' + c, en)
+
+    def test_runtime_shaders(self):
+        """A game whose shaders only a phone can save is known by its profile, before the PC works on it for nothing"""
+        sys.path.insert(0, str(REPO / 'tools/pc-prep')); import pc_tools
+        rows = lambda t: dict.fromkeys(l.split('\t')[0] for l in (REPO / 'dm/games' / t / 'game.tsv').read_text(encoding='utf-8').splitlines() if '\t' in l and l[0] != '#')
+        ask = lambda t: pc_tools.runtime_shaders(REPO / 'dm/games' / t, rows(t))
+        self.assertTrue(ask('0100CAC01C2E4000')); self.assertTrue(ask('010055D009F78000')); self.assertFalse(ask('010015100B514000'))   # all of them, some, none
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t); (d / 'shader_map.tsv').write_text('package\tindex\tstage\tkey\tsource\nps_a.bin\t0\tpixel\tk1\t/glslc_capture/x.glslc#0\n')
+            self.assertTrue(pc_tools.runtime_shaders(d, {})); self.assertFalse(pc_tools.runtime_shaders(d, {'guest_vulkan': 1}))
+            (d / 'shader_optional.tsv').write_text('k1\n'); self.assertFalse(pc_tools.runtime_shaders(d, {})); self.assertTrue(pc_tools.runtime_shaders(d, {'glslc_outputs': '9'}))
 
     def test_spread(self):
         self.assertEqual(steps.spread(64 * steps.GB, 32), (6, 28, 'auto'))
@@ -153,6 +168,16 @@ class Steps(unittest.TestCase):
         with self.assertRaises(steps.Failed) as c: self.nup(base)
         self.assertEqual(c.exception.code, 'no_keys')
 
+    def test_wrong_keys(self):
+        """Each kind of wrong keys file has its own words, and its path is not in the lines a player may copy"""
+        f = self.game('a.nsp')
+        for text, code in (('BAD', 'keys_bad'), ('OTHER', 'keys_other'), ('OLD', 'keys_old')):
+            self.keys.write_text(text); self.said.clear()
+            with self.subTest(code), self.assertRaises(steps.Failed) as c: self.nup(f)
+            self.assertEqual(c.exception.code, code); self.assertNotIn(str(self.keys), '\n'.join(self.said) + c.exception.detail); self.assertEqual(self.left(), [])
+        nca = (REPO / 'dm/peanuts/import/nx_nca.c').read_text(encoding='utf-8')   # the words are the importer's own
+        for w, _ in steps.Nup.KEYS: self.assertIn(w, nca)
+
     def test_nup_cancel(self):
         s = self.step(steps.Nup); f = [self.game('a.nsp')]
         with mock.patch.dict(os.environ, FAKE_STEPS='400'): self.cancel_when(s, lambda: any(a[0] == 'nup' and a[2] for a in self.stages if len(a) > 2), lambda: s.run(f, str(self.keys), self.d / 'salida ñ'))
@@ -164,7 +189,7 @@ class Steps(unittest.TestCase):
         (self.d / 'j.nup').write_bytes(b'x' * 10)
         r = self.prepare(); self.assertEqual(Path(r['pack']), self.d / 'raíz' / 'packs' / TITLE); self.assertEqual(r['apk'], str(self.d / 'app ñ.apk'))
         self.prepare(); self.assertEqual(self.left('raíz/packs'), [TITLE])   # again: the new one in the old one's place
-        for red, code in (("the game's shaders are Oodle-compressed", 'oodle'), ('This app version (2.0.3) has no profile for X', 'no_profile'), ('no translator for this app version here', 'old_program'), ('odd', 'prepare')):
+        for red, code in (("the game's shaders are Oodle-compressed", 'oodle'), ('X makes shaders with its own compiler while it runs, and only the phone can save them', 'oodle'), ('This app version (2.0.3) has no profile for X', 'no_profile'), ('no translator for this app version here', 'old_program'), ('odd', 'prepare')):
             with self.subTest(code), mock.patch.dict(os.environ, FAKE_RED=red), self.assertRaises(steps.Failed) as c: self.prepare()
             self.assertEqual(c.exception.code, code); self.assertEqual(self.left('raíz/packs'), [TITLE])
         with mock.patch.object(steps, 'prepare_space', lambda *a: 1 << 60), self.assertRaises(steps.Failed) as c: self.prepare()

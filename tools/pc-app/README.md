@@ -19,7 +19,7 @@ Unpack the whole `.zip` into a folder and double-click `3decker-NX PC.exe`. Noth
 - On the phone it writes only in the app's own games folder (`3decker-NX/Games/Switch`) and in the app's packs folder (`Android/data/<app>/files/packs`,
   or `files/s2/packs` for a Switch 2 game). It needs USB debugging, not root.
 - The program and the app must be of the same version: it carries the shader translators of that version's APKs.
-- Games whose shaders are Oodle-compressed get their code prepared here and their shaders on the phone; the program offers it.
+- Games whose shaders are Oodle-compressed, or made by the game itself while it runs, get their code prepared here and their shaders on the phone; the program offers it.
 - Never share a `.nup` or a prepared game: they are made from your own copy.
 
 ## Files

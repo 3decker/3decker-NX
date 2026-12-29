@@ -96,3 +96,6 @@ error_other_file	El teléfono ya tiene otro archivo con este nombre. No se reemp
 error_send	Se cortó la copia al teléfono. Revisa el cable y prueba otra vez.
 error_no_pack	El juego preparado ya no está en su carpeta. Prepáralo otra vez.
 error_other	Algo salió mal. Mira los detalles.
+error_keys_bad	Ese archivo no tiene las claves de una consola. Elige el prod.keys que sacaste de la tuya.
+error_keys_other	Esas claves no abren este juego. Elige el prod.keys de tu propia consola. Si ya es ese, el archivo del juego no es una copia buena.
+error_keys_old	Tu prod.keys es más antiguo que este juego. Actualiza tu consola y saca las claves otra vez.
