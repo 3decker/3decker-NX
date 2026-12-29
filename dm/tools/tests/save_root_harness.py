@@ -391,11 +391,12 @@ static void s2_commit_list(void) {   // nn::fs::Commit(names, count)
     { const char *const l[] = {"save", "other"}; CHECK(h_fs_CommitList(l, 2) != RES_OK && is("n", "new n") && is("a", "old") && in(o, "m", "old m"), "the second one fails"); clean();
       CHECK(h_fs_CommitList(l, 2) == RES_OK && is("n", "new n") && in(o, "m", "new m"), "and is saved by the next"); }
 }
-static int lists(int argc, char **argv) {   // <save folder> [STOP_AT]: both saves changed and committed together, stopped before one change to the disk; then the next start. 0: each is whole
+static int lists(int argc, char **argv) {   // <save folder> [STOP_AT [FULL_AT [FULL_N]]]: both saves changed and committed together, stopped before one change to the disk; then the next start. 0: each is whole
     const char *const l[] = {"save", "other"}; char o[1100]; snprintf(o, sizeof o, "%s-2", S);
     if (!strcmp(argv[1], "list")) {
         mount_save(); mount_two("other", o, sizeof o); put("other:/m", "old m"); h_fs_Commit("other"); put("save:/a", "new"); h_fs_DeleteFile("save:/z"); put("other:/m", "new m"); put("other:/k", "new k");
-        steps = 0; stop_at = argc > 3 ? atol(argv[3]) : -1; return h_fs_CommitList(l, 2) != RES_OK;
+        steps = 0; stop_at = argc > 3 ? atol(argv[3]) : -1; if (argc > 4) full_at = atol(argv[4]); if (argc > 5) full_n = atol(argv[5]);
+        return h_fs_CommitList(l, 2) != RES_OK;
     }
     mount_save(); mount_two("other", o, sizeof o); if (g_mnt[0].ro || g_mnt[1].ro) return 14;
     int a = is("a", "new") && is("z", NULL) && is("d/b", "old b") ? 1 : old_whole() ? 0 : 9, b = in(o, "m", "new m") && in(o, "k", "new k") ? 1 : in(o, "m", "old m") && in(o, "k", NULL) ? 0 : 9;
@@ -456,6 +457,10 @@ int main(int argc, char **argv) {   // <what> <save folder> [STOP_AT [FULL_AT [F
         if ((e = getenv("TRACE"))) trace = fopen(e, "wb");
         syncs = 0; Result r = h_fs_Commit("save");
         return r == RES_OK ? 0 : notices ? 1 : 2;
+    }
+    if (!strcmp(argv[1], "open")) {   // the next start only reads: what it finds (as look), nothing written
+        if (mount_save() || g_mnt[0].ro || has("save:/a") != !is("a", NULL) || has("save:/d/b") != !is("d/b", NULL)) return 14;
+        return old_whole() ? 10 : new_whole() ? 11 : none() ? 12 : edit_whole(1) ? 16 : edit_whole(0) ? 17 : 13;
     }
     if (!strcmp(argv[1], "folders")) { make_old(); for (int i = 0; i < 30; i++) { char f[64]; snprintf(f, sizeof f, "save:/f%d", i); h_fs_CreateDirectory(f); strcat(f, "/x"); put(f, "x"); } return h_fs_Commit("save") != RES_OK; }
     if (!strcmp(argv[1], "look")) {   // the next start: 10 the old save, 11 the new one, 12 none, 13 a mix, 16 edit's, 17 mixed's
