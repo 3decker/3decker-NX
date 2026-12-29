@@ -195,3 +195,17 @@ its table. `/compat#new-2.0.4` opens it on that version, `#new-2.0.4-untested` a
 
 It reads `games.tsv` (its `added` column: `tools/compat/added.py`) and `community.tsv` from the public repository's `main`, so it follows each release by itself. Until `main`
 has that column the page looks as before, so either may go out first. It adds about 24 KB (compressed) to the page and draws 12 games until **Show more** is pressed.
+
+# Reports Worker: what was worked on in each game, loaded when a game is opened (`/compat`, after 2.0.5)
+
+> Not deployed yet. It goes out with the list above.
+
+The texts were nine tenths of the page. Now the page has the games' names, 12 drawn until **Show more**, and `GET /compat?lang=<es|en|pt>&history=1` (no change in `worker.js`)
+gives the texts the first time a game is opened, once a visit. When they do not come in 20 seconds, or at all, the game says so, with **Try again** and the link to the versions' notes.
+The links `/compat#h-<title ID>` work as before.
+
+- `worked.js`: the section and that answer, over `history.js`. Copy beside `compat.js`; `compat.js.worked.patch` wires it in, on top of `compat.js.games.patch`.
+  **Deploying takes `worked.js` as a module too.**
+- `worked.test.mjs`: its tests. They need `history.js` beside them, so here they are skipped.
+
+With 4,518 reports and 1,077 games, in Spanish: 1,109 KB before, 391 KB now (151 and 76 KB with gzip), and 39 KB more, with gzip, when the first game is opened.
