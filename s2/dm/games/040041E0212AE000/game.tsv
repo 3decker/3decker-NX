@@ -48,3 +48,21 @@ dlss_standin	1
 depth_mode	zero
 shader_groups	/objects/=objects /sets2/=sets2 /audio/=audio /particles/=particles /sets3/=sets3 /shaders/=shaders /menu/=menu /tracks/=tracks /sets/=sets /fonts/=fonts /bulletcache/=bulletcache /lightprobes/=lightprobes /terrain/=terrain /vibration/=vibration /materials/=materials /localize/=localize /ndsr/=ndsr /prefabs/=prefabs /scripts/=scripts /shadertextures/=shadertextures
 shader_note	Fast Fusion shaders
+
+# 3DECKER-NX: lighter graphics, off by default, written into the game's code at the start (dm/host/game_opts.h, after Ounce2NX, MIT): no Prepare again
+option_group	shadows	Shadows	Smaller shadows use less memory and graphics work, and their edges look coarser. Experimental
+option	DM_FF_SHADOW_4096	Half size	Smaller shadows use less memory and graphics work, and their edges look coarser. Experimental	settings group=shadows
+option	DM_FF_SHADOW_2048	A quarter	Smaller shadows use less memory and graphics work, and their edges look coarser. Experimental	settings group=shadows
+option	DM_FF_SHADOW_1024	An eighth	Smaller shadows use less memory and graphics work, and their edges look coarser. Experimental	settings group=shadows
+option	DM_FF_SHADOW_512	A sixteenth	Smaller shadows use less memory and graphics work, and their edges look coarser. Experimental	settings group=shadows
+option	DM_FF_SHADOW_OFF	No shadows	The game draws no shadows. Experimental	settings group=shadows
+option_group	reflections	Screen reflections	Reflections of what is on the screen. Lighter ones look blurrier. Experimental
+option	DM_FF_REFL_HALF	Half size	Draws these reflections at half size: blurrier and lighter. Experimental	settings group=reflections
+option	DM_FF_REFL_OFF	No reflections	Does not draw these reflections. The game's simpler ones stay. Experimental	settings group=reflections
+option_group	detail	Distant detail	How far away things keep their full detail. Less detail is lighter. Experimental
+option	DM_FF_LOD_LOW	Less detail	Things change to a simpler shape sooner. Experimental	settings group=detail
+option	DM_FF_LOD_LOWEST	Least detail	Things change to a simpler shape much sooner, and you can see it happen. Experimental	settings group=detail
+option	DM_FF_AO_OFF	No ambient occlusion	Turns off the soft shade in corners. The picture is flatter and lighter to draw. Experimental	settings
+option	DM_FF_BLUR_OFF	No motion blur	Turns off the blur of fast movement. The picture is sharper and lighter to draw. Experimental	settings
+option	DM_FF_FOG_LOW	Lighter fog	Draws the fog of the races with less detail. Experimental	settings
+option	DM_FF_GI_HALF	Lighter indirect light	Draws the light that bounces off things at half size: blurrier and lighter. Water may look a little different. Experimental	settings

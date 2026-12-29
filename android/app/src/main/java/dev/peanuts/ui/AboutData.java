@@ -111,6 +111,7 @@ public final class AboutData {   // 3DECKER: public for REQUEST_GAME (MainActivi
             {"Noto Sans", "The font games fall back to", "OFL-1.1", LegalText.ASSET + "fonts/OFL.txt"},
             {"Ryujinx", "Shader translation, the default Miis", "MIT", T + "dm/third_party/ryujinx/LICENSE.txt"},
             {"nx2android", "Some fixes, adapted", "MIT", "https://github.com/shirai91/nx2android"},
+            {"Ounce2NX", "Options of some Switch 2 games, adapted", "MIT", "https://github.com/traumzip/Ounce2NX"},
             {"vee", "The Miis' colours and face layout", "MIT", "https://github.com/j0lol/vee"},
             {"bcdec", "Unpacks the Mii parts' textures", "MIT", "https://github.com/iOrange/bcdec"},
             {"AmiiboAPI", "Every amiibo's name, use and picture", "MIT", "https://github.com/N3evin/AmiiboAPI"},

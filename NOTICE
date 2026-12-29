@@ -582,12 +582,16 @@ The host's answers to nn::oe::EnableGamePlayRecording and the reading of big-end
 
 The option that runs the modules' constructors from sdk to main (dm/host/loader.c, DM_INIT_ORDER_REVERSE) and its test: from igawa6/peanuts-native pull request 2851 (CerberusRev), GPL-3.0-or-later.
 
+The Switch 2 options written into a game's code at its start (s2/dm/host/game_opts.h: the places in each game's code and what their values mean; the code there is
+written for this app) after Ounce2NX (https://github.com/traumzip/Ounce2NX, commit 78c3e2592), under the MIT notice preserved below (Copyright (c) 2026 Ounce2NX
+contributors)
+
 ===============================================================================
 Preserved upstream MIT license notice
 ===============================================================================
 
-Portions of this repository originate from nxnative, Swap2-Native, and Anka
-Native under the MIT License, and other notices in this repository reference
+Portions of this repository originate from nxnative, Swap2-Native, Anka
+Native and Ounce2NX under the MIT License, and other notices in this repository reference
 this MIT permission notice. The original MIT notice is preserved verbatim below:
 
 MIT License
@@ -595,6 +599,7 @@ MIT License
 Copyright (c) 2026 seedds
 Copyright (c) 2026 Swap2-Native contributors
 Copyright (c) 2026 EddizEge (file-backed memory pools, from Anka Native)
+Copyright (c) 2026 Ounce2NX contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

@@ -1,0 +1,8 @@
+games	040041E0212AE000
+kind	gráficos
+status	en prueba
+tier	todas
+source	Ounce2NX (MIT), s2/dm/host/game_opts.h
+es	Siete ajustes para aligerar los gráficos: sombras, reflejos, detalle a lo lejos, oclusión ambiental, desenfoque, niebla y luz indirecta. Vienen apagados y están en Opciones del juego; se aplican al volver a abrir el juego, sin prepararlo otra vez. No están probados con el juego: cuéntanos cuáles ayudan y si algo se ve mal.
+pt	Sete ajustes para deixar os gráficos mais leves: sombras, reflexos, detalhes ao longe, oclusão de ambiente, desfoque, névoa e luz indireta. Vêm desligados e ficam em Opções do jogo; valem ao abrir o jogo de novo, sem prepará-lo outra vez. Não foram testados com o jogo: conte quais ajudam e se algo aparece errado.
+en	Seven settings for lighter graphics: shadows, reflections, distant detail, ambient occlusion, motion blur, fog and indirect light. They are off and in Game options; they apply when you open the game again, with no need to prepare it again. Not tested with the game: tell us which ones help and whether anything looks wrong.

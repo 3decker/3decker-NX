@@ -10,6 +10,7 @@
 #include "hle.h"
 #include "arm32_hooks.h"
 #include "fpslocker_plan.h"
+#include "game_opts.h"
 #include "fps_profile_plan.h"
 #if PLAT_ANDROID
 #include "android/fiber_entry.h"
@@ -1083,6 +1084,21 @@ static void fpslocker_install(module_t *m, enum fpslocker_method method) {
     LOG("FPS locker: applied measured frame clock for main %s", m->build_id);
 }
 
+// 3DECKER-NX: the profile's options that are words of the game's code (game_opts.h: what an option is and why it needs no Prepare again), written while the text is still
+// writable. cave: the page for their stubs (zero bytes, RW, sealed by the caller), or NULL when no option that is on needs one
+static void game_opts_say(int problem, const char *line) { if (problem) LOG("[RED] %s", line); else LOGQ(boot, "%s", line); }
+static void game_opts_apply(module_t *m, uint8_t *cave) {
+    go_state st = {0};
+    go_run(m->build_id, m->name, &st, m->base, m->text_end, cave, GO_CAVE, game_opts_say);
+    for (int i = 0; i < st.n; i++) plat_icache_invalidate(m->base + st.s[i].off, 4);
+}
+static size_t game_opts_extra(const module_t *m) { return go_wants_cave(m->build_id, m->name) ? GO_CAVE : 0; }   // the cave behind the module's image (module_span, map_image)
+static void game_opts_seal(module_t *m, uint8_t *cave) {
+    if (!cave) return;
+    if (mprotect(cave, GO_CAVE, PROT_READ | PROT_EXEC)) die("%s mprotect options", m->name);
+    plat_icache_invalidate(cave, GO_CAVE);
+}
+
 // The module arena (Android): modules back to back in load order, as Horizon's loader places them (main, subsdk*, sdk adjacent, each after the last), so a game that
 // reads a little past its own module gets the next one's bytes without a fault. The Legend of Zelda: Link's Awakening builds its main camera actor with actor profile
 // 0xFFFF and indexes the profile table with it unchecked (main+0x1c180): the byte read, main+0x214c889, lies in subsdk0 on the console, and on the Mac too, where
@@ -1106,6 +1122,7 @@ static size_t module_span(module_t *m, const char *dir) {   // what map_image ma
     char path[1024]; snprintf(path, sizeof path, "%s/%s.patched.bin", dir, m->name);
     struct stat st; if (stat(path, &st)) die("stat %s", path);
     size_t extra = fps_profile_select(m) ? 2 * FPW_AUX_PAGE : fpslocker_select(m, 0) == LOCKER_CLOCK ? 0x4000 : 0;
+    extra += game_opts_extra(m);
     return extra + (m->patch_off < 0 ? (size_t)-m->patch_off + m->image_size : ((size_t)st.st_size + 0x3FFF) & ~(size_t)0x3FFF);
 }
 static void arena_reserve(module_t *mods, int n, const char **mdir) {
@@ -1136,6 +1153,7 @@ static void map_image(module_t *m, const char *dir) {
     int profile = fps_profile_select(m);
     enum fpslocker_method locker = profile ? LOCKER_OFF : fpslocker_select(m, 1);
     size_t extra = profile ? 2 * FPW_AUX_PAGE : locker == LOCKER_CLOCK ? 0x4000 : 0;
+    const size_t opts = game_opts_extra(m), opts_at = extra; extra += opts;   // 3DECKER-NX: the options' cave, after the frame clock's pages
     if (m->patch_off < 0) {
         // Patch area before the base: file = the first part of the image (text + ro + data) + patch area; bss and the key page are anonymous zero pages. The gap from the patch area's end to the base is left inaccessible (PROT_NONE)
         // With a back patch area (patch_nso.py TWO) the file ends with it, BACK_LEN bytes, copied to BACK_OFF in the image
@@ -1149,10 +1167,14 @@ static void map_image(module_t *m, const char *dir) {
         memcpy(m->base, raw, fl); memcpy(a, raw + fl, sz - bl - fl); if (bl) memcpy(m->base + m->back_off, raw + sz - bl, bl);
         free(raw); install_key_page(m); window_apply(m); variant_apply(m); shape_apply(m); fiber_pac_apply(m); pac_patch_text(m); rt_pool_apply(m); fpslocker_install(m, locker);
         if (profile) fps_profile_install(m);
+        // the image can be longer than a branch reaches: the cave is the last page of the gap before the base when the gap has one free
+        uint8_t *cave = !opts ? NULL : pre >= m->patch_len + GO_CAVE ? m->base - GO_CAVE : m->base + m->size + opts_at;
+        game_opts_apply(m, cave);
         if (bl && mprotect(m->base + m->back_off, bl, PROT_READ | PROT_EXEC)) die("%s mprotect back patch", m->name);
         if (mprotect(m->base, m->text_rx_end, PROT_READ | PROT_EXEC)) die("%s mprotect text", m->name);
         if (mprotect(a, m->patch_len, PROT_READ | PROT_EXEC)) die("%s mprotect patch", m->name);
         if (pre > m->patch_len && mprotect(a + m->patch_len, pre - m->patch_len, PROT_NONE)) die("%s mprotect gap", m->name);
+        game_opts_seal(m, cave);
         return;
     }
     m->size = (sz + 0x3FFF) & ~0x3FFFull;
@@ -1160,6 +1182,8 @@ static void map_image(module_t *m, const char *dir) {
     if (m->base == MAP_FAILED) die("%s mmap", m->name);
     memcpy(m->base, raw, sz); free(raw); install_key_page(m); window_apply(m); variant_apply(m); shape_apply(m); fiber_pac_apply(m); pac_patch_text(m); rt_pool_apply(m); fpslocker_install(m, locker);
     if (profile) fps_profile_install(m);
+    uint8_t *cave = opts ? m->base + m->size + opts_at : NULL;
+    game_opts_apply(m, cave); game_opts_seal(m, cave);
     if (mprotect(m->base, m->text_rx_end, PROT_READ | PROT_EXEC)) die("%s mprotect text", m->name);
     uint64_t po = m->patch_off & ~0x3FFFull;
     if (mprotect(m->base + po, m->size - po, PROT_READ | PROT_EXEC)) die("%s mprotect patch", m->name);

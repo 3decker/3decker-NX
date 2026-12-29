@@ -6734,3 +6734,32 @@ Your report of {} could not be sent. It is only on this phone, and nothing is se
 The report stays on this phone, and the app offers it again when you open it. Nothing is sent until you press Send.	รายงานยังอยู่ในโทรศัพท์เครื่องนี้ และแอปจะถามอีกครั้งเมื่อคุณเปิดแอป จะไม่ส่งอะไรจนกว่าคุณจะกดส่ง
 Reports are public. This one is deleted from the phone when it is sent, or after 14 days.	รายงานเป็นสาธารณะ รายงานนี้จะถูกลบจากโทรศัพท์เมื่อส่งแล้ว หรือหลัง 14 วัน
 Deleted from this phone. It was not sent.	ลบออกจากโทรศัพท์เครื่องนี้แล้ว ไม่ได้ส่ง
+# Switch 2: options of a game (s2/dm/host/game_opts.h)
+Shadows	เงา
+Smaller shadows use less memory and graphics work, and their edges look coarser. Experimental	เงาที่เล็กลงใช้หน่วยความจำและงานกราฟิกน้อยลง แต่ขอบเงาจะหยาบขึ้น ทดลองใช้
+Half size	ขนาดครึ่งหนึ่ง
+A quarter	หนึ่งในสี่
+An eighth	หนึ่งในแปด
+A sixteenth	หนึ่งในสิบหก
+No shadows	ไม่มีเงา
+The game draws no shadows. Experimental	เกมจะไม่วาดเงา ทดลองใช้
+Screen reflections	แสงสะท้อนบนหน้าจอ
+Reflections of what is on the screen. Lighter ones look blurrier. Experimental	แสงสะท้อนของสิ่งที่อยู่บนหน้าจอ แบบที่เบากว่าจะเบลอกว่า ทดลองใช้
+Draws these reflections at half size: blurrier and lighter. Experimental	วาดแสงสะท้อนนี้ที่ขนาดครึ่งหนึ่ง เบลอขึ้นและเบาลง ทดลองใช้
+No reflections	ไม่มีแสงสะท้อน
+Does not draw these reflections. The game's simpler ones stay. Experimental	ไม่วาดแสงสะท้อนนี้ แสงสะท้อนแบบเรียบง่ายของเกมยังอยู่ ทดลองใช้
+Distant detail	รายละเอียดระยะไกล
+How far away things keep their full detail. Less detail is lighter. Experimental	ระยะที่สิ่งต่าง ๆ ยังคงรายละเอียดเต็มที่ รายละเอียดน้อยลงจะเบากว่า ทดลองใช้
+Less detail	รายละเอียดน้อยลง
+Things change to a simpler shape sooner. Experimental	สิ่งต่าง ๆ จะเปลี่ยนเป็นรูปทรงที่เรียบง่ายเร็วขึ้น ทดลองใช้
+Least detail	รายละเอียดน้อยที่สุด
+Things change to a simpler shape much sooner, and you can see it happen. Experimental	สิ่งต่าง ๆ จะเปลี่ยนเป็นรูปทรงที่เรียบง่ายเร็วขึ้นมาก และมองเห็นการเปลี่ยนได้ ทดลองใช้
+No ambient occlusion	ไม่มีเงาตามซอกมุม
+Turns off the soft shade in corners. The picture is flatter and lighter to draw. Experimental	ปิดเงานุ่มตามซอกมุม ภาพจะดูแบนลงและวาดเบาขึ้น ทดลองใช้
+No motion blur	ไม่มีภาพเบลอจากการเคลื่อนไหว
+Turns off the blur of fast movement. The picture is sharper and lighter to draw. Experimental	ปิดภาพเบลอเมื่อเคลื่อนที่เร็ว ภาพจะคมขึ้นและวาดเบาขึ้น ทดลองใช้
+Lighter fog	หมอกแบบเบา
+Draws the fog of the races with less detail. Experimental	วาดหมอกในการแข่งด้วยรายละเอียดน้อยลง ทดลองใช้
+Lighter indirect light	แสงทางอ้อมแบบเบา
+Draws the light that bounces off things at half size: blurrier and lighter. Water may look a little different. Experimental	วาดแสงที่สะท้อนจากสิ่งต่าง ๆ ที่ขนาดครึ่งหนึ่ง เบลอขึ้นและเบาลง น้ำอาจดูต่างไปเล็กน้อย ทดลองใช้
+Options of some Switch 2 games, adapted	ตัวเลือกของเกม Switch 2 บางเกม ดัดแปลงมาใช้

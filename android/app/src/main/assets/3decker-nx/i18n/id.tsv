@@ -6730,3 +6730,32 @@ Your report of {} could not be sent. It is only on this phone, and nothing is se
 The report stays on this phone, and the app offers it again when you open it. Nothing is sent until you press Send.	Laporan tetap di ponsel ini, dan aplikasi menawarkannya lagi saat Anda membukanya. Tidak ada yang dikirim sampai Anda menekan Kirim.
 Reports are public. This one is deleted from the phone when it is sent, or after 14 days.	Laporan bersifat publik. Laporan ini dihapus dari ponsel setelah dikirim, atau setelah 14 hari.
 Deleted from this phone. It was not sent.	Dihapus dari ponsel ini. Laporan tidak dikirim.
+# Switch 2: options of a game (s2/dm/host/game_opts.h)
+Shadows	Bayangan
+Smaller shadows use less memory and graphics work, and their edges look coarser. Experimental	Bayangan yang lebih kecil memakai lebih sedikit memori dan kerja grafis, dan tepinya tampak lebih kasar. Eksperimental
+Half size	Setengah ukuran
+A quarter	Seperempat
+An eighth	Seperdelapan
+A sixteenth	Seperenam belas
+No shadows	Tanpa bayangan
+The game draws no shadows. Experimental	Game tidak menggambar bayangan. Eksperimental
+Screen reflections	Pantulan layar
+Reflections of what is on the screen. Lighter ones look blurrier. Experimental	Pantulan dari apa yang ada di layar. Yang lebih ringan tampak lebih buram. Eksperimental
+Draws these reflections at half size: blurrier and lighter. Experimental	Menggambar pantulan ini setengah ukuran: lebih buram dan lebih ringan. Eksperimental
+No reflections	Tanpa pantulan
+Does not draw these reflections. The game's simpler ones stay. Experimental	Tidak menggambar pantulan ini. Pantulan game yang lebih sederhana tetap ada. Eksperimental
+Distant detail	Detail di kejauhan
+How far away things keep their full detail. Less detail is lighter. Experimental	Seberapa jauh benda tetap berdetail penuh. Detail yang lebih sedikit lebih ringan. Eksperimental
+Less detail	Detail lebih sedikit
+Things change to a simpler shape sooner. Experimental	Benda berganti ke bentuk yang lebih sederhana lebih cepat. Eksperimental
+Least detail	Detail paling sedikit
+Things change to a simpler shape much sooner, and you can see it happen. Experimental	Benda berganti ke bentuk yang lebih sederhana jauh lebih cepat, dan perubahannya terlihat. Eksperimental
+No ambient occlusion	Tanpa oklusi ambien
+Turns off the soft shade in corners. The picture is flatter and lighter to draw. Experimental	Mematikan bayangan halus di sudut. Gambar tampak lebih datar dan lebih ringan digambar. Eksperimental
+No motion blur	Tanpa kabur gerakan
+Turns off the blur of fast movement. The picture is sharper and lighter to draw. Experimental	Mematikan kabur pada gerakan cepat. Gambar lebih tajam dan lebih ringan digambar. Eksperimental
+Lighter fog	Kabut lebih ringan
+Draws the fog of the races with less detail. Experimental	Menggambar kabut balapan dengan detail lebih sedikit. Eksperimental
+Lighter indirect light	Cahaya tidak langsung lebih ringan
+Draws the light that bounces off things at half size: blurrier and lighter. Water may look a little different. Experimental	Menggambar cahaya yang memantul dari benda setengah ukuran: lebih buram dan lebih ringan. Air bisa tampak sedikit berbeda. Eksperimental
+Options of some Switch 2 games, adapted	Opsi beberapa game Switch 2, diadaptasi

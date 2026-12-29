@@ -289,6 +289,11 @@ $(B)/t_nro: t_nro.c ../loader.c ../hle_ro.c ../hle.h ../dm.h $(GAME_H) | $(B)
 .PHONY: nro
 nro: $(B)/t_nro
 	$(B)/t_nro
+# the profiles' options written into a module's code at load (no game files; on arm64 their code runs too)
+run: $(B)/t_game_opts
+	$(B)/t_game_opts
+$(B)/t_game_opts: t_game_opts.c ../game_opts.h | $(B)
+	$(CLANG) -O1 -g -Wall -Wextra -o $@ t_game_opts.c
 # the shared host's header with every game's build-keyed rows (game.py generic-header)
 $(B)/generic/game_profile.h: FORCE | $(B)
 	mkdir -p $(@D) && $(PYTHON) ../../games/game.py generic-header ../../../android/host/generic $@

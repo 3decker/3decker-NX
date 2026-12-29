@@ -6734,3 +6734,32 @@ Your report of {} could not be sent. It is only on this phone, and nothing is se
 The report stays on this phone, and the app offers it again when you open it. Nothing is sent until you press Send.	신고는 이 휴대폰에 남아 있고, 앱을 열면 다시 물어봐요. 보내기를 누르기 전에는 아무것도 보내지 않아요.
 Reports are public. This one is deleted from the phone when it is sent, or after 14 days.	신고는 공개돼요. 이 신고는 보내고 나면, 또는 14일이 지나면 휴대폰에서 지워져요.
 Deleted from this phone. It was not sent.	이 휴대폰에서 지웠어요. 보내지 않았어요.
+# Switch 2: options of a game (s2/dm/host/game_opts.h)
+Shadows	그림자
+Smaller shadows use less memory and graphics work, and their edges look coarser. Experimental	그림자가 작을수록 메모리와 그래픽 작업이 줄고, 가장자리가 더 거칠어 보여요. 실험 기능
+Half size	절반 크기
+A quarter	4분의 1
+An eighth	8분의 1
+A sixteenth	16분의 1
+No shadows	그림자 없음
+The game draws no shadows. Experimental	게임이 그림자를 그리지 않아요. 실험 기능
+Screen reflections	화면 반사
+Reflections of what is on the screen. Lighter ones look blurrier. Experimental	화면에 보이는 것의 반사예요. 가벼울수록 더 흐려 보여요. 실험 기능
+Draws these reflections at half size: blurrier and lighter. Experimental	이 반사를 절반 크기로 그려요. 더 흐리고 더 가벼워요. 실험 기능
+No reflections	반사 없음
+Does not draw these reflections. The game's simpler ones stay. Experimental	이 반사를 그리지 않아요. 게임의 더 단순한 반사는 남아요. 실험 기능
+Distant detail	먼 곳의 세부 묘사
+How far away things keep their full detail. Less detail is lighter. Experimental	어느 거리까지 사물을 자세히 그릴지 정해요. 덜 자세할수록 가벼워요. 실험 기능
+Less detail	덜 자세하게
+Things change to a simpler shape sooner. Experimental	사물이 더 일찍 단순한 모양으로 바뀌어요. 실험 기능
+Least detail	가장 단순하게
+Things change to a simpler shape much sooner, and you can see it happen. Experimental	사물이 훨씬 일찍 단순한 모양으로 바뀌고, 바뀌는 게 눈에 보여요. 실험 기능
+No ambient occlusion	주변광 차폐 없음
+Turns off the soft shade in corners. The picture is flatter and lighter to draw. Experimental	구석의 부드러운 음영을 꺼요. 화면이 더 평평해 보이고 그리기 가벼워요. 실험 기능
+No motion blur	모션 블러 없음
+Turns off the blur of fast movement. The picture is sharper and lighter to draw. Experimental	빠른 움직임의 흐림을 꺼요. 화면이 더 또렷하고 그리기 가벼워요. 실험 기능
+Lighter fog	가벼운 안개
+Draws the fog of the races with less detail. Experimental	레이스의 안개를 덜 자세하게 그려요. 실험 기능
+Lighter indirect light	가벼운 간접광
+Draws the light that bounces off things at half size: blurrier and lighter. Water may look a little different. Experimental	사물에 튕긴 빛을 절반 크기로 그려요. 더 흐리고 더 가벼워요. 물이 조금 달라 보일 수 있어요. 실험 기능
+Options of some Switch 2 games, adapted	일부 Switch 2 게임의 옵션, 수정해서 사용

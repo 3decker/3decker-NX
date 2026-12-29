@@ -6645,3 +6645,32 @@ Your report of {} could not be sent. It is only on this phone, and nothing is se
 The report stays on this phone, and the app offers it again when you open it. Nothing is sent until you press Send.	O relatório fica neste telefone, e o app o oferece de novo quando você o abrir. Nada é enviado até você tocar em Enviar.
 Reports are public. This one is deleted from the phone when it is sent, or after 14 days.	Os relatórios são públicos. Este é excluído do telefone quando for enviado, ou após 14 dias.
 Deleted from this phone. It was not sent.	Excluído deste telefone. Não foi enviado.
+# Switch 2: options of a game (s2/dm/host/game_opts.h)
+Shadows	Sombras
+Smaller shadows use less memory and graphics work, and their edges look coarser. Experimental	Sombras menores usam menos memória e menos trabalho gráfico, e suas bordas ficam mais grosseiras. Experimental
+Half size	Metade do tamanho
+A quarter	Um quarto
+An eighth	Um oitavo
+A sixteenth	Um dezesseis avos
+No shadows	Sem sombras
+The game draws no shadows. Experimental	O jogo não desenha sombras. Experimental
+Screen reflections	Reflexos de tela
+Reflections of what is on the screen. Lighter ones look blurrier. Experimental	Reflexos do que aparece na tela. Os mais leves ficam mais borrados. Experimental
+Draws these reflections at half size: blurrier and lighter. Experimental	Desenha esses reflexos na metade do tamanho: mais borrados e mais leves. Experimental
+No reflections	Sem reflexos
+Does not draw these reflections. The game's simpler ones stay. Experimental	Não desenha esses reflexos. Os mais simples do jogo ficam. Experimental
+Distant detail	Detalhes ao longe
+How far away things keep their full detail. Less detail is lighter. Experimental	Até que distância as coisas mantêm todos os detalhes. Menos detalhes é mais leve. Experimental
+Less detail	Menos detalhes
+Things change to a simpler shape sooner. Experimental	As coisas passam antes para uma forma mais simples. Experimental
+Least detail	O mínimo de detalhes
+Things change to a simpler shape much sooner, and you can see it happen. Experimental	As coisas passam muito antes para uma forma mais simples, e dá para notar a mudança. Experimental
+No ambient occlusion	Sem oclusão de ambiente
+Turns off the soft shade in corners. The picture is flatter and lighter to draw. Experimental	Desliga a sombra suave dos cantos. A imagem fica mais plana e mais leve de desenhar. Experimental
+No motion blur	Sem desfoque de movimento
+Turns off the blur of fast movement. The picture is sharper and lighter to draw. Experimental	Desliga o desfoque dos movimentos rápidos. A imagem fica mais nítida e mais leve de desenhar. Experimental
+Lighter fog	Névoa mais leve
+Draws the fog of the races with less detail. Experimental	Desenha a névoa das corridas com menos detalhes. Experimental
+Lighter indirect light	Luz indireta mais leve
+Draws the light that bounces off things at half size: blurrier and lighter. Water may look a little different. Experimental	Desenha na metade do tamanho a luz que reflete nas coisas: mais borrada e mais leve. A água pode ficar um pouco diferente. Experimental
+Options of some Switch 2 games, adapted	Opções de alguns jogos de Switch 2, adaptadas

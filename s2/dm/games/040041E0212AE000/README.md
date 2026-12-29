@@ -96,3 +96,16 @@ Regression level: moderate, because shared shader extraction and translation cha
 - Android, GRAPHICS modes: they have no effect on the phone right now, and more testing is required. Not established: whether the menu shows the live mode rather than the stored choice, whether the game's dynamic resolution scales the higher modes back down on a phone, and whether the choice is kept once the game saves; the higher modes' output sizes also need the host to report a larger TV when docked, which it does not ([Graphics on Android](#graphics-on-android)).
 - Android: `nvnCommandBufferSetProvokingVertexMode` is not implemented (logged once); shader `cded8d0899ba4a6d` reads unbound textures at binding 8 at race load; on Turnip one pipeline was still made on the frame path after prewarm (6.9 ms).
 - No on-device iOS validation. The app's icon is absent because the supplied NUP carries none.
+
+## Lighter graphics
+
+Off by default, in Game settings › Game options, from the next start and with no Prepare again: the host writes them into `main` at load ([`game_opts.h`](../../host/game_opts.h)), only on this build and only where the game's own words are. The places and what they mean come from [Ounce2NX](https://github.com/traumzip/Ounce2NX) (MIT), which runs this game on a Switch 1. **Not run here**: nobody has looked at these on a phone yet, so what each one saves is not known.
+
+| Option | What it changes |
+|---|---|
+| Shadows (half, a quarter, an eighth, a sixteenth) | the scenes ask for three shadow maps of 8192 x 8192; `w3d::ShadowMap`'s init (`main+0x4f528`) gets 4096, 2048, 1024 or 512. A map of 4096 or less (the menus') stays |
+| Shadows (none) | 64 x 64 maps that stay empty, and the deferred light leaves out its shadow passes, which would change nothing |
+| Screen reflections (half, none), No ambient occlusion, No motion blur | half: the renderer's own path for a scale below 1. The others: the engine's disable byte of that effect, as a script sets it |
+| Distant detail (less, least) | the pixel error of the mesh detail times 2 or 4, and the distances of its instances times a half or a quarter |
+| Lighter fog | the race's fog volume at most 64 across and 32 deep, from 106 and 64 |
+| Lighter indirect light | the light probes at half size, the renderer's own path, without the extra term of the water |

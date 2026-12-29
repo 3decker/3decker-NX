@@ -6731,3 +6731,32 @@ Your report of {} could not be sent. It is only on this phone, and nothing is se
 The report stays on this phone, and the app offers it again when you open it. Nothing is sent until you press Send.	يبقى البلاغ على هذا الهاتف، ويعرضه التطبيق مجددًا عند فتحه. لن يُرسل شيء حتى تضغط إرسال.
 Reports are public. This one is deleted from the phone when it is sent, or after 14 days.	البلاغات علنية. يُحذف هذا البلاغ من الهاتف عند إرساله، أو بعد 14 يومًا.
 Deleted from this phone. It was not sent.	حُذف من هذا الهاتف. لم يُرسل.
+# Switch 2: options of a game (s2/dm/host/game_opts.h)
+Shadows	الظلال
+Smaller shadows use less memory and graphics work, and their edges look coarser. Experimental	الظلال الأصغر تستخدم ذاكرة أقل وعملًا رسوميًا أقل، وتبدو حوافها أخشن. تجريبي
+Half size	نصف الحجم
+A quarter	الربع
+An eighth	الثُمن
+A sixteenth	جزء من ستة عشر
+No shadows	بلا ظلال
+The game draws no shadows. Experimental	لا ترسم اللعبة أي ظلال. تجريبي
+Screen reflections	انعكاسات الشاشة
+Reflections of what is on the screen. Lighter ones look blurrier. Experimental	انعكاسات ما يظهر على الشاشة. الأخف منها يبدو أكثر ضبابية. تجريبي
+Draws these reflections at half size: blurrier and lighter. Experimental	يرسم هذه الانعكاسات بنصف الحجم: أكثر ضبابية وأخف. تجريبي
+No reflections	بلا انعكاسات
+Does not draw these reflections. The game's simpler ones stay. Experimental	لا يرسم هذه الانعكاسات. تبقى انعكاسات اللعبة الأبسط. تجريبي
+Distant detail	التفاصيل البعيدة
+How far away things keep their full detail. Less detail is lighter. Experimental	المسافة التي تحتفظ فيها الأشياء بكامل تفاصيلها. التفاصيل الأقل أخف. تجريبي
+Less detail	تفاصيل أقل
+Things change to a simpler shape sooner. Experimental	تتحول الأشياء إلى شكل أبسط في وقت أقرب. تجريبي
+Least detail	أقل قدر من التفاصيل
+Things change to a simpler shape much sooner, and you can see it happen. Experimental	تتحول الأشياء إلى شكل أبسط في وقت أقرب بكثير، ويمكن ملاحظة ذلك. تجريبي
+No ambient occlusion	بلا إطباق محيطي
+Turns off the soft shade in corners. The picture is flatter and lighter to draw. Experimental	يوقف الظل الناعم في الزوايا. تبدو الصورة أكثر تسطحًا وأخف في الرسم. تجريبي
+No motion blur	بلا ضبابية الحركة
+Turns off the blur of fast movement. The picture is sharper and lighter to draw. Experimental	يوقف ضبابية الحركة السريعة. تبدو الصورة أوضح وأخف في الرسم. تجريبي
+Lighter fog	ضباب أخف
+Draws the fog of the races with less detail. Experimental	يرسم ضباب السباقات بتفاصيل أقل. تجريبي
+Lighter indirect light	إضاءة غير مباشرة أخف
+Draws the light that bounces off things at half size: blurrier and lighter. Water may look a little different. Experimental	يرسم الضوء المرتد عن الأشياء بنصف الحجم: أكثر ضبابية وأخف. قد يبدو الماء مختلفًا قليلًا. تجريبي
+Options of some Switch 2 games, adapted	خيارات بعض ألعاب Switch 2، مُكيَّفة
