@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://api.github.com https://3decker-nx-reports.3deckertool.workers.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src https://api.github.com https://3decker-nx-reports.3deckertool.workers.dev; base-uri 'none'; form-action 'none'">
 <title>3decker-NX para Android</title>
 <meta name="description" content="Juega tus propios juegos de varias consolas en Android. Gratis y de código abierto. Aquí ves qué versión va con tu teléfono.">
 <link rel="canonical" href="https://3decker.github.io/3decker-NX/">
@@ -93,6 +93,7 @@ section > h2, [data-only] h2 { font-size: 1.5rem; margin-bottom: 1rem; }
 footer { border-top: 1px solid var(--line); padding-top: 1.5rem; color: var(--soft); font-size: 1rem; }
 footer nav { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
 footer nav a { padding: .5rem 0; }
+footer nav .give { padding: .45rem .9rem; border: 1px solid var(--line); border-radius: .75rem; text-decoration: none; }
 footer p { margin-top: .75rem; max-width: 42rem; }
 @media (min-width: 48rem) {
   .top { grid-template-columns: 1.15fr 1fr; gap: 3rem; padding: 1.5rem 0 3.5rem; }
@@ -224,10 +225,12 @@ footer p { margin-top: .75rem; max-width: 42rem; }
       <a href="https://github.com/3decker/3decker-NX" data-t="source">Código fuente</a>
       <a id="help" href="https://3decker-nx-reports.3deckertool.workers.dev/help?lang=es" data-t="help">Ayuda</a>
       <a href="https://github.com/3decker/3decker-NX/blob/main/PRIVACY.md" data-t="privacy">Privacidad</a>
+      <a id="give" class="give" href="support/" data-t="give" hidden>Apoyar el proyecto</a>
     </nav>
     <p data-t="count">Contamos cuántas visitas recibe esta página en total, sin saber quién eres. La gráfica de tu teléfono solo se mira aquí para elegir la edición: no se envía.</p>
   </footer>
 </div>
+<script src="kofi.js"></script>
 <script>
 (function () {
   "use strict";
@@ -270,7 +273,7 @@ footer p { margin-top: .75rem; max-width: 42rem; }
       s2: "Open 3decker-NX and pick the folder with your games. The app tells you what else it needs.",
       s3: "Tap a game. If it says Prepare, wait until it finishes and then tap Play.",
       tutorial: "See the tutorial with pictures", tutorialText: "Step by step: install, add your games, play and change the GPU driver.",
-      source: "Source code", help: "Help", privacy: "Privacy",
+      source: "Source code", help: "Help", privacy: "Privacy", give: "Support the project",
       count: "We count how many visits this page gets in total, without knowing who you are. Your phone's graphics chip is only read here to pick the edition: it is not sent.",
       differ: "How we differ", base: "3decker-NX starts from", base2: ", an open source project that runs Switch 1 games. Its engine is its developers' work.",
       f1: "Many consoles in one app", g1: "Switch 1 and Switch 2, GameCube, Wii, Wii U, 3DS, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega and PlayStation. Some depend on the edition.",
@@ -308,7 +311,7 @@ footer p { margin-top: .75rem; max-width: 42rem; }
       s2: "Abra o 3decker-NX e escolha a pasta onde estão seus jogos. O app diz o que mais falta.",
       s3: "Toque em um jogo. Se aparecer Preparar, espere terminar e depois toque em Jogar.",
       tutorial: "Ver o tutorial com imagens", tutorialText: "Passo a passo: instalar, adicionar seus jogos, jogar e trocar o driver de GPU.",
-      source: "Código-fonte", help: "Ajuda", privacy: "Privacidade",
+      source: "Código-fonte", help: "Ajuda", privacy: "Privacidade", give: "Apoiar o projeto",
       count: "Contamos quantas visitas esta página recebe no total, sem saber quem você é. A GPU do seu celular só é lida aqui para escolher a edição: ela não é enviada.",
       differ: "O que nos diferencia", base: "O 3decker-NX parte do", base2: ", um projeto livre que executa jogos de Switch 1. O motor é trabalho dos seus desenvolvedores.",
       f1: "Muitos consoles em um app", g1: "Switch 1 e Switch 2, GameCube, Wii, Wii U, 3DS, Game Boy, Nintendo DS, Nintendo 64, NES, Super Nintendo, Sega e PlayStation. Alguns dependem da edição.",
@@ -428,6 +431,8 @@ footer p { margin-top: .75rem; max-width: 42rem; }
     all("[data-lang]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === lang)); });
     $("help").href = WORKER + "/help?lang=" + lang;
     $("tut").href = "tutorial/?lang=" + lang;
+    $("give").href = "support/?lang=" + lang;
+    $("give").hidden = !window.KOFI;   // kofi.js: no page yet, no button
     all("[data-ed]").forEach(function (li) {
       var ed = li.getAttribute("data-ed"), f = files[ed], a = li.querySelector("a"), name = t(NAME[ed]);
       a.href = f ? f.url : RELEASE;
