@@ -404,7 +404,7 @@ Looked at: nxnative d8470df7, peanuts-native (main a22ce495, dev 3086b518, open 
 Taken, untested: 50 games (`tools/profiles/imported.tsv`, the rows of this version); 44 from nxnative, five from peanuts-kits and one from a peanuts-native pull request.
 
 Taken later the same day, also untested, each with what its shader reader lacked:
-- ACE COMBAT 7: SKIES UNKNOWN DELUXE EDITION (`0100E3401D660000` and its cartridge edition `010039301B7E0000`): whole GLSLC outputs in an Unreal pak. nxnative also lets two cloud shaders ask for a texture's depth (its `a-query-only-texture-slot-with-no-other-instruction-gets-a-2d-binding`); that is the shader chain, not touched here, so the clouds may be cut into squares.
+- ACE COMBAT 7: SKIES UNKNOWN DELUXE EDITION (`0100E3401D660000` and its cartridge edition `010039301B7E0000`): whole GLSLC outputs in an Unreal pak. nxnative also lets two cloud shaders ask for a texture's depth (its `a-query-only-texture-slot-with-no-other-instruction-gets-a-2d-binding`); that is the shader chain, not touched here: each profile's `shader_facts_manual.tsv` names the texture as 3D instead (added later, not checked in the game).
 - Darksiders III (`0100F8F014190000`): nothing. Its shader code archives are Oodle entries of a version 9 pak, which the reader of One Piece Odyssey's LZ5 ones already hands to the decoder; a test in its form was added.
 - CrossCode (`01003D90058FC000`): the shaders its engine, Kha, keeps in `main` as Haxe text (`ssr_kha_main.py`).
 - Pokkén Tournament DX (`0100B3F000BE2000`): its version 4 `.drp` archives (`ssr_bndrp.py`).

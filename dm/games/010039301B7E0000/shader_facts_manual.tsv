@@ -1,0 +1,4 @@
+# 3DECKER-NX: trueSKY's two coarse cloud shaders only ask for the size of the 3D cloud volume on separate texture slot 131; without its type the translator takes a 2D texture, whose depth reads 1
+# (not 32) and cuts the clouds into squares. Slot, type and keys: seedds/nxnative's notes on the game (its issue #4313)
+1ab0afe629408955	{"tex":{"131":"3d"}}
+47617f333997d188	{"tex":{"131":"3d"}}

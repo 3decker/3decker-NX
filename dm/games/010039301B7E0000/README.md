@@ -4,7 +4,7 @@
 >
 > - Only the base game 1.0.0 (`v0`) is accepted, with no update.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
-> - The clouds may be cut into squares; this app does not correct it yet.
+> - Its clouds: two shaders ask for the depth of a volume whose kind the translator takes as 2D; [`shader_facts_manual.tsv`](shader_facts_manual.tsv) names it, for this title alone. Not checked in the game.
 
 The 1.0.0 cartridge (`v0`) ships its own main executable and shares the Nintendo SDK 15.3.2 and NintendoSDK_movie modules with [release `0100E3401D660000`](../0100E3401D660000/README.md). The profile records the cartridge's build ID. The supplied set has 12 licence-only add-ons.
 

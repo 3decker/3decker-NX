@@ -4,7 +4,7 @@
 >
 > - Only the base game 1.0.0 (`v0`) is accepted, with no update.
 > - It ships no shader tables: Prepare reads every file of the game and takes the shaders it finds as the profile's list, so finding them takes longer.
-> - The clouds may be cut into squares; this app does not correct it yet.
+> - Its clouds: two shaders ask for the depth of a volume whose kind the translator takes as 2D; [`shader_facts_manual.tsv`](shader_facts_manual.tsv) names it, for this title alone. Not checked in the game.
 
 Base release 1.0.0 (`v0`), Nintendo SDK 15.3.2 and NVN API 55.15. The game uses Unreal Engine 4.18.2 with trueSKY for clouds. RomFS holds `Nimbus/Content/Paks/Nimbus-Switch.pak` and 85 CRI USM movies. The pak contains Wwise audio banks. The host loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. The supplied 13 add-ons are licence-only.
 
