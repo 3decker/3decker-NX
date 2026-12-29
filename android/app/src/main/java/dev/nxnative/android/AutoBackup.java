@@ -22,6 +22,8 @@ final class AutoBackup {
 
     static final int KEEP = 5;
     static final String SUFFIX = "-auto";
+    /** failed's error for a save folder out of reach (SaveStore.unreachable): the session waits, and say has words of its own for it */
+    static final String UNREACHABLE = "the save folder cannot be read";
     /** How long the backup waits for the game's process to let go of the save, seconds */
     static final int WAIT_S = 60;
     private static volatile boolean running;
@@ -71,7 +73,9 @@ final class AutoBackup {
             String why = failed(a, g.titleId);
             if (why == null || Prefs.of(a).getBoolean("auto_backup_said_" + g.titleId, false)) continue;
             Prefs.of(a).edit().putBoolean("auto_backup_said_" + g.titleId, true).apply();
-            Ui.explain(a, "No automatic backup made", dev.peanuts.ui.Lang.format(a, "The save of {} could not be copied. It was only read, never changed, and your earlier backups stay. "
+            if (why.endsWith("\n" + UNREACHABLE)) Ui.explain(a, "No automatic backup made", dev.peanuts.ui.Lang.format(a, "The app cannot reach the folder with the save of {}, so there is no new copy. The save was not changed, and your earlier backups stay. Allow file access in Settings › Library, or put its SD card back: the copy is made the next time you open the app.", g.name),
+                    dev.peanuts.ui.Lang.format(a, "The save is in: {}", why.substring(0, why.indexOf('\n')))).setPositiveButton("OK", null).show();
+            else Ui.explain(a, "No automatic backup made", dev.peanuts.ui.Lang.format(a, "The save of {} could not be copied. It was only read, never changed, and your earlier backups stay. "
                     + "The app tries again after the next session.", g.name), dev.peanuts.ui.Lang.format(a, "Copies go to: {}", why)).setPositiveButton("OK", null).show();
             return true;
         }
@@ -84,14 +88,25 @@ final class AutoBackup {
         Session(String id, long ended, Game game) { this.id = id; this.ended = ended; this.game = game; }
     }
 
+    private static final String STARTED = ".run";
+
+    /** In the game's process, as it starts: that it ran, for the copy on Home, however short the session is (SessionStats keeps figures only after about 70 s of play) */
+    static void started(Context c, String id) {
+        if (id == null) return;
+        File dir = new File(c.getFilesDir(), "perf");
+        dir.mkdirs();
+        try { java.nio.file.Files.write(new File(dir, id + STARTED).toPath(), String.valueOf(System.currentTimeMillis()).getBytes(java.nio.charset.StandardCharsets.US_ASCII)); }
+        catch (java.io.IOException e) { android.util.Log.w(LogTags.APP, "automatic save backup: the start of " + id + " is not written: " + e); }   // its figures still tell, after a longer session
+    }
+
     /**
-     * The sessions not looked at yet, the newest first. Each title's record (SessionStats) keeps its last one, so games played one after another from All consoles,
+     * The sessions not looked at yet, the newest first. Each title's records (started, and SessionStats' figures) keep its last one, so games played one after another from All consoles,
      * a shortcut or a frontend, with no Home between them, are all here. Not the ones from before the first time this ran (auto_backup_since): a phone's whole
      * library is never copied at once
      */
     private static List<Session> due(Context c, List<Game> games) {
         List<Session> out = new java.util.ArrayList<>();
-        File[] fs = new File(c.getFilesDir(), "perf").listFiles((d, n) -> n.endsWith(".tsv") && !n.contains("@"));
+        File[] fs = new File(c.getFilesDir(), "perf").listFiles((d, n) -> (n.endsWith(".tsv") || n.endsWith(STARTED)) && !n.contains("@"));
         if (fs == null || fs.length == 0) return out;
         java.util.Arrays.sort(fs, (x, y) -> Long.compare(y.lastModified(), x.lastModified()));
         android.content.SharedPreferences p = Prefs.of(c);
@@ -103,22 +118,27 @@ final class AutoBackup {
             if (since < 0) return out;
             p.edit().putLong("auto_backup_since", since).apply();
         }
+        java.util.Set<String> ids = new java.util.HashSet<>();
         for (File f : fs) {
             String id = idOf(f);
             long seen = Math.max(since, p.getLong("auto_backup_session_" + id, 0));
             if (f.lastModified() + 2000 <= seen) continue;   // written when the session ended (a file system may keep even seconds only): not read again
             long ended = ended(c, id);
-            Game g = ended <= seen ? null : card(games, id);
+            Game g = ended <= seen || !ids.add(id) ? null : card(games, id);   // (a title has two records)
             if (g != null) out.add(new Session(id, ended, g));
         }
         return out;
     }
 
-    private static String idOf(File f) { return f.getName().substring(0, f.getName().length() - 4); }
+    private static String idOf(File f) { return f.getName().substring(0, f.getName().length() - 4); }   // .tsv and .run
 
     private static long ended(Context c, String id) {
         java.util.Map<String, String> m = SessionStats.read(c, id);
-        try { return m == null ? 0 : Long.parseLong(m.getOrDefault("ended", "0")); } catch (NumberFormatException e) { return 0; }
+        long started = 0, ended = 0;
+        try { started = Long.parseLong(new String(java.nio.file.Files.readAllBytes(new File(new File(c.getFilesDir(), "perf"), id + STARTED).toPath()), java.nio.charset.StandardCharsets.US_ASCII).trim()); }
+        catch (java.io.IOException | NumberFormatException e) { /* none, or cut */ }
+        try { ended = m == null ? 0 : Long.parseLong(m.getOrDefault("ended", "0")); } catch (NumberFormatException e) { /* cut */ }
+        return Math.max(started, ended);
     }
 
     private static Game card(List<Game> games, String id) {
@@ -156,11 +176,16 @@ final class AutoBackup {
     }
 
     /**
-     * False when the save is in use, or a game that starts wanted it while it was copied (SaveStore.Stop: the start never waits for a copy): the session is looked at
+     * False when the save folder is out of reach (said once, and kept to try again), when the save is in use, or when a game that starts wanted it while it was copied (SaveStore.Stop: the start never waits for a copy): the session is looked at
      * again next time Home shows. True when this session is done with
      */
     static boolean backup(Context c, Game g) {
         File own = Folders.save(c, g), save = UserSaves.save(c, g);
+        if (save != null && SaveStore.unreachable(save, AppStorage.root(c), Compat.allFiles())) {
+            android.util.Log.w(LogTags.APP, "automatic save backup of " + g.titleId + " waits: " + UNREACHABLE + ": " + save);
+            failed(c, g.titleId, save + "\n" + UNREACHABLE);
+            return false;
+        }
         if (save == null || !save.isDirectory()) return true;   // nothing saved yet
         SaveStore.Lock game = null;   // a game holds the lock of its own save folder, whichever user plays (GameActivity.holdLock): kept too, so none starts on a save being copied
         String key = "auto_backup_state_" + g.titleId;

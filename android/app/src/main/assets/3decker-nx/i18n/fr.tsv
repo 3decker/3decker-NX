@@ -3377,6 +3377,8 @@ The last automatic backup did not work: {}	La dernière copie automatique n'a pa
 The last automatic backup did not work	La dernière copie automatique n'a pas fonctionné
 Automatic copies stay inside the app; uninstalling it can delete them	Les copies automatiques restent dans l'app ; la désinstaller peut les effacer
 No automatic backup made	Aucune copie automatique faite
+The app cannot reach the folder with the save of {}, so there is no new copy. The save was not changed, and your earlier backups stay. Allow file access in Settings › Library, or put its SD card back: the copy is made the next time you open the app.	L'app ne peut pas accéder au dossier de la sauvegarde de {}, il n'y a donc pas de nouvelle copie. La sauvegarde n'a pas été modifiée, et vos copies précédentes restent. Autorisez l'accès aux fichiers dans Paramètres › Bibliothèque, ou remettez sa carte SD : la copie se fait à la prochaine ouverture de l'app.
+The save is in: {}	La sauvegarde est ici : {}
 The save of {} could not be copied. It was only read, never changed, and your earlier backups stay. The app tries again after the next session.	La sauvegarde de {} n'a pas pu être copiée. Elle a seulement été lue, jamais modifiée, et vos copies précédentes restent. L'app réessaie après la prochaine session.
 Copies go to: {}	Les copies vont dans : {}
 Works well for {n} players with your {gpu}	Fonctionne bien pour {n} joueurs avec votre {gpu}

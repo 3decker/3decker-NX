@@ -4626,6 +4626,40 @@
    "area": "app"
   },
   {
+   "id": "2.0.6-todas-consolas-parar-vuelve",
+   "version": "2.0.6",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Al parar un juego de Switch 1 abierto desde Todas las consolas, el teléfono mostraba su pantalla de inicio: ahora debería volver a Todas las consolas. Con un frontend o un acceso directo sigue como antes. En prueba.",
+    "pt": "Ao parar um jogo de Switch 1 aberto em Todos os consoles, o telefone mostrava a tela inicial: agora deve voltar a Todos os consoles. Com um frontend ou um atalho continua como antes. Em teste.",
+    "en": "Stopping a Switch 1 game opened from All consoles showed the phone's home screen: now it should go back to All consoles. With a frontend or a shortcut it stays as before. Being tested."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.0.6-todas-consolas-pagina-switch1",
+   "version": "2.0.6",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En Todas las consolas, tocar un juego de Switch 1 no hacía nada: ahora debería abrir su página, también desde el menú de mantener pulsado. Atrás vuelve a Todas las consolas, en la consola y la búsqueda en que estabas. En prueba.",
+    "pt": "Em Todos os consoles, tocar em um jogo de Switch 1 não fazia nada: agora deve abrir a página dele, também pelo menu de manter pressionado. Voltar leva de novo a Todos os consoles, no console e na busca em que você estava. Em teste.",
+    "en": "On All consoles, tapping a Switch 1 game did nothing: now it should open its page, from the hold menu too. Back returns to All consoles, on the console and the search you were in. Being tested."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.0.6-tiempo-gpu-cuadro-correcto",
    "version": "2.0.6",
    "date": "-",
@@ -4910,6 +4944,40 @@
     "es": "En GameCube y Wii los botones táctiles ya deberían quedar en su sitio en las dos pantallas de un teléfono plegable: antes, al abrirlo o cerrarlo, algunos quedaban fuera de la pantalla o unos encima de otros. Si moviste botones a mano, se conservan en la pantalla donde lo hiciste. En prueba.",
     "pt": "No GameCube e no Wii os botões de toque já devem ficar no lugar nas duas telas de um telefone dobrável: antes, ao abrir ou fechar, alguns ficavam fora da tela ou um em cima do outro. Se você moveu botões à mão, eles são mantidos na tela em que fez isso. Em teste.",
     "en": "In GameCube and Wii games the touch buttons should now stay in place on both screens of a foldable phone: before, some ended up off the screen or over each other when you opened or closed it. Buttons you moved by hand are kept for the screen you did it on. Being tested."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.0.6-copias-partidas-sesion-corta",
+   "version": "2.0.6",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Las copias automáticas de partidas de Switch 1 deberían hacerse también cuando juegas menos de minuto y medio: antes esas sesiones no contaban. Como siempre, solo si la partida cambió, y se guardan las 5 últimas. En prueba.",
+    "pt": "Os backups automáticos de salvamentos de Switch 1 devem ser feitos também quando você joga menos de um minuto e meio: antes essas sessões não contavam. Como sempre, só se o salvamento mudou, e os 5 últimos ficam. Em teste.",
+    "en": "Automatic save backups of Switch 1 games should now be made after sessions shorter than a minute and a half too: those did not count before. As always, only when the save changed, and the last 5 stay. Being tested."
+   },
+   "area": "app"
+  },
+  {
+   "id": "2.0.6-copias-partidas-carpeta-sin-acceso",
+   "version": "2.0.6",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si la app no puede leer la carpeta donde un juego guarda la partida (sin acceso a archivos, o la tarjeta SD quitada), la copia automática ya no debería perderse en silencio: la app lo avisa una vez y la hace cuando puede leerla. En juegos de Switch 1 y Switch 2. En prueba.",
+    "pt": "Se o app não consegue ler a pasta em que um jogo salva (sem acesso a arquivos, ou com o cartão SD retirado), o backup automático não deve mais se perder em silêncio: o app avisa uma vez e faz a cópia quando conseguir ler. Em jogos de Switch 1 e Switch 2. Em teste.",
+    "en": "If the app cannot read the folder where a game keeps its save (no file access, or the SD card taken out), the automatic backup should no longer be lost in silence: the app says it once and makes the copy when it can read it. In Switch 1 and Switch 2 games. Being tested."
    },
    "area": "app"
   },

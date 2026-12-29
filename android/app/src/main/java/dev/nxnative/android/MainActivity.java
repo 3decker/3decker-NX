@@ -70,6 +70,7 @@ public final class MainActivity extends Activity {
         if (saved != null) settingsPage = saved.getBoolean("settings");
         if (saved != null && saved.getString("game_settings") != null)   // a fold or unfold makes the activity again: the game's settings page stays open
             for (Game g : Game.load(this)) if (g.gameDir.equals(saved.getString("game_settings")) && !GameList.otherProgram(g.titleId, saved.getString("game_settings_id"), g.gameDir)) { settingsGame = g; break; }
+        if (saved != null && settingsGame != null) pageBack = saved.getStringArray("page_back");
         FrameLayout frame = new FrameLayout(this);
         bananas = new BananaBackgroundView(this);
         bananas.stopWhenIdle();   // Home stops drawing while nobody uses it (dev.peanuts.ui.Ambient)
@@ -98,6 +99,7 @@ public final class MainActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         out.putBoolean("settings", settingsPage);
+        if (pageBack != null) out.putStringArray("page_back", pageBack);
         if (settingsGame != null) { out.putString("game_settings", settingsGame.gameDir); out.putString("game_settings_id", settingsGame.titleId); }   // PEANUTS: the title too: a collection's games share one .nup
         if (!onHome()) dev.peanuts.ui.PagePlace.save(out, pageScroll(), advancedOpen);   // PEANUTS: the page's scroll position and focused row (dev.peanuts.ui.PagePlace)
         else if (pageScroll() != null) out.putInt("home_y", pageScroll().getScrollY());   // 3DECKER-NX: Home's scroll, for the activity made again (Android ended it during a game)
@@ -135,8 +137,18 @@ public final class MainActivity extends Activity {
         if (resumed) onResumeViews();
     }
 
+    String[] pageBack;   // 3DECKER-NX: where All consoles was when it opened this game's page (GamePageLink), null when the page came from Home
+
+    /** 3DECKER-NX: Back from a game's page or from Settings: Home, or All consoles again when the page came from there */
+    private void leavePage() {
+        String[] back = pageBack;
+        page(false);
+        if (back != null) AllGamesActivity.again(this, back);
+    }
+
     public void page(boolean settings) {
         advancedOpen = false;
+        pageBack = null;
         if (settingsPage == settings && settingsGame == null) return;
         boolean backFromGame = !settings && settingsGame != null;
         boolean backFromSettings = !settings && settingsPage && settingsGame == null;
@@ -164,6 +176,7 @@ public final class MainActivity extends Activity {
             if (gameBox.isInTouchMode()) libraryPlace = dev.peanuts.ui.PagePlace.of(pageScroll());   // PEANUTS
             libraryCover = g.titleId;
         }
+        if (settingsGame == null || !settingsGame.titleId.equalsIgnoreCase(g.titleId)) pageBack = null;
         advancedOpen = false;
         settingsGame = g;
         settingsPage = false;
@@ -236,7 +249,7 @@ public final class MainActivity extends Activity {
         if (ReleasePage.back(this)) { OpinionForm.again(this); return; }   // the release page over Home
         if (dev.peanuts.ui.SettingsPage.onBack(this)) return;   // PEANUTS: a tablet's Settings: from a section's page back to the tiles of the sections (dev.peanuts.ui.SettingsPage)
         if (advancedOpen) closeAdvanced();
-        else if (settingsPage || settingsGame != null) page(false);
+        else if (settingsPage || settingsGame != null) leavePage();
         else super.onBackPressed();
     }
 
@@ -250,7 +263,7 @@ public final class MainActivity extends Activity {
         poppedText = null;
         if (settingsGame != null) for (Game x : Game.load(this)) if (x.gameDir.equals(settingsGame.gameDir) && !GameList.otherProgram(x.titleId, settingsGame.titleId, x.gameDir)) { settingsGame = x; break; }   // its folders as they are now (Folders, Import pack)
         if (advancedOpen) { gameBox = null; overlayRow = null; AdvancedPage.build(this, content, advancedTitleId, advancedName, this::closeAdvanced); }
-        else if (settingsGame != null) { gameBox = null; overlayRow = null; GameSettings.build(this, content, settingsGame, this::gameSettingsAgain, () -> page(false)); }
+        else if (settingsGame != null) { gameBox = null; overlayRow = null; GameSettings.build(this, content, settingsGame, this::gameSettingsAgain, this::leavePage); }
         else if (settingsPage) buildSettings(content);
         else if (dev.peanuts.ui.BuildsPage.lay(this, content)) { gameBox = null; overlayRow = null; }   // PEANUTS: the Builds page in Home's place while it is open (dev.peanuts.ui.BuildsPage)
         else { buildHome(content); frame.addView(addButton(), addButtonPlace()); dev.peanuts.ui.Seasonal.home(this, frame); }   // 3DECKER: Add game floats at Home's bottom right, as on the Switch 2 side; 3DECKER-NX: the season's snow behind the page, New Year's fireworks once a day (dev.peanuts.ui.Seasonal)
@@ -715,6 +728,7 @@ public final class MainActivity extends Activity {
         if (fg != null) { fromFrontend(new File(fg)); return; }
         String ag = i.getStringExtra("add_game");   // Add game's own path for a picked folder or .nup (gamePicked), without the picker
         if (ag != null) { if (!needAccess(new File(ag))) gamePicked(new File(ag)); return; }
+        if (GamePageLink.take(this, i)) return;   // 3DECKER-NX: a Switch 1 game's page, from All consoles
         if (fromSwitch2Taken()) return;   // 3DECKER-NX: a Switch 1 game picked on the Switch 2 side (fromSwitch2)
         String game = i.getStringExtra("game");
         if (game == null) return;

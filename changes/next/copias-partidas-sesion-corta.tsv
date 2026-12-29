@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	arreglo
+status	en prueba
+tier	todas
+es	Las copias automáticas de partidas de Switch 1 deberían hacerse también cuando juegas menos de minuto y medio: antes esas sesiones no contaban. Como siempre, solo si la partida cambió, y se guardan las 5 últimas. En prueba.
+pt	Os backups automáticos de salvamentos de Switch 1 devem ser feitos também quando você joga menos de um minuto e meio: antes essas sessões não contavam. Como sempre, só se o salvamento mudou, e os 5 últimos ficam. Em teste.
+en	Automatic save backups of Switch 1 games should now be made after sessions shorter than a minute and a half too: those did not count before. As always, only when the save changed, and the last 5 stay. Being tested.
+source	AutoBackup.started; seen on the Fold 6 with 2.0.5; the fix is not run on a phone
