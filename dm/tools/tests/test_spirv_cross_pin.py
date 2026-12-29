@@ -10,6 +10,7 @@ import unittest
 REPO = Path(__file__).resolve().parents[3]
 BIN = REPO / 'dm/gfx/tools/spirv_cross_bin'
 sys.path.insert(0, str(REPO / 'dm/gfx/tools'))
+os.environ.pop('SPIRV_CROSS', None)   # (it names another one: tools/tests/run_all.py on Linux)
 import dmsh_chain  # noqa: E402
 import tool_lock  # noqa: E402
 

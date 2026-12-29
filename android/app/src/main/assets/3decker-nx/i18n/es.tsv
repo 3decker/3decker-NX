@@ -2424,7 +2424,7 @@ For your GPU we recommend staying on Turnip R2.	Para tu GPU te recomendamos segu
 For your GPU we recommend staying on Turnip R4.	Para tu GPU te recomendamos seguir con Turnip R4.
 We do not recommend it for your GPU yet.	Todavía no lo recomendamos para tu GPU.
 Not tested on your GPU: it may work, run slower, draw wrongly or close the game.	No se ha probado en tu GPU: puede funcionar, ir más lento, dibujar mal o cerrar el juego.
-For Mario Kart World, stay on Turnip R2: with this driver a large texture shows less detail.	Para Mario Kart World, sigue con Turnip R2: con este driver una textura grande se ve con menos detalle.
+In Mario Kart World, 2026.12.28 shows a large texture with less detail: use a newer date or Turnip R2.	En Mario Kart World, con 2026.12.28 una textura grande se ve con menos detalle: usa una fecha más nueva o Turnip R2.
 New date available: {}	Nueva fecha disponible: {}
 Turnip, the open Mesa driver, in one build for Adreno 6xx, 7xx and 8xx.	Turnip, el driver abierto de Mesa, en una sola compilación para Adreno 6xx, 7xx y 8xx.
 Turnip tuned for Switch 1 games: one zip for Adreno 6xx and 7xx, one for Adreno 8xx. Keeps the GPU clock floor working without root.	Turnip ajustado para juegos de Switch 1: un zip para Adreno 6xx y 7xx, otro para Adreno 8xx. Mantiene el piso de reloj de la GPU sin root.
@@ -4498,11 +4498,11 @@ This GPU driver draws broken on this phone: the picture and the app's own screen
 {} is in the build queue, {}.	{} está en la cola de preparación, {}.
 {} is ready to play.	{} está listo para jugar.
 {} needs a signed kit	{} necesita un kit firmado
-{} supported games match “{}”.	{} juegos compatibles coinciden con “{}”.
+{} games in the app's list match “{}”.	{} juegos de la lista de la app coinciden con “{}”.
 {} waits in the build queue.	{} espera en la cola de preparación.
 {}, for later	{}, para después
 1 game is in the build queue.	Hay 1 juego en la cola de preparación.
-1 supported game matches “{}”.	1 juego compatible coincide con “{}”.
+1 game in the app's list matches “{}”.	1 juego de la lista de la app coincide con “{}”.
 A fix for {} is ready	Hay un arreglo listo para {}
 A fix is ready	Hay un arreglo listo
 An app update changed how {} is built. Update makes only what changed and keeps the rest of your build.{}\nYour game files and saves stay as they are.	Una actualización de la app cambió cómo se prepara {}. Actualizar hace solo lo que cambió y conserva el resto de tu preparación.{}\nTus archivos del juego y tus partidas se quedan como están.
@@ -6314,6 +6314,8 @@ libcdio (in Flycast)	libcdio (en Flycast)
 What the disc format looks like. xBRZ and the sound chip's processor, also in Flycast, are under the GPL too	La forma del formato de disco. xBRZ y el procesador del chip de sonido, también en Flycast, están también bajo la GPL
 Libraries in Flycast	Bibliotecas de Flycast
 libchdr, vixl, libzip, Zstandard, LZMA SDK, libelf, GGPO and others	libchdr, vixl, libzip, Zstandard, LZMA SDK, libelf, GGPO y otras
+Shay Green's Blip_Buffer and T6W28_Apu, the V30MZ emulator, libretro-common	Blip_Buffer y T6W28_Apu, de Shay Green, el emulador del V30MZ, libretro-common
+Flycast 2.7 5aa091fde6 (LibretroDroid 0.14.0)	Flycast 2.7 5aa091fde6 (LibretroDroid 0.14.0)
 Picture touch-ups	Retoques de imagen
 Picture touch-ups · {}	Retoques de imagen · {}
 Touch-ups for this game	Retoques de este juego
@@ -6485,6 +6487,7 @@ This controller only tilts. Games use this device's gyroscope.	Este mando solo s
 Recommended for this phone, and not tried with this game yet: {}	Recomendado para este teléfono, y sin probar aún con este juego: {}
 Slow on this phone? Prepare it on your PC	¿Tarda mucho en este teléfono? Prepáralo en tu PC
 Opens in the browser the guide of 3decker-NX PC, a program for Windows. To read it on the PC: 3decker.github.io/3decker-NX/pc	Abre en el navegador la guía de 3decker-NX PC, un programa para Windows. Para leerla en la PC: 3decker.github.io/3decker-NX/pc
+Opens in the browser the guide of 3decker-NX PC, a program for Windows. To read it on the PC: {}	Abre en el navegador la guía de 3decker-NX PC, un programa para Windows. Para leerla en la PC: {}
 New: prepare your games on a PC	Nuevo: prepara tus juegos en una PC
 If a game takes long to prepare on this phone, a Windows PC usually does it much faster. The program is called 3decker-NX PC. It is an early version, and its guide shows every step. You also find the guide where you prepare a game.	Si un juego tarda mucho en prepararse en este teléfono, una PC con Windows suele hacerlo mucho más rápido. El programa se llama 3decker-NX PC. Es una primera versión, y su guía muestra cada paso. También encuentras la guía donde preparas un juego.
 See the guide	Ver la guía

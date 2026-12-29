@@ -41,7 +41,7 @@ public final class OwnDriver {
         new Advice(NO, "We do not recommend it for your GPU yet.", 620, 810, 845, 850),
         new Advice(UNTESTED, "Not tested on your GPU: it may work, run slower, draw wrongly or close the game."),
     };
-    static final String GAMES = "For Mario Kart World, stay on Turnip R2: with this driver a large texture shows less detail.";
+    static final String GAMES = "In Mario Kart World, 2026.12.28 shows a large texture with less detail: use a newer date or Turnip R2.";
 
     static Advice advice(String gpu) {
         int n = DriverAdvice.adreno(gpu);
