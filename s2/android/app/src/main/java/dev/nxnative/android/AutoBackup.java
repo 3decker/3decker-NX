@@ -78,8 +78,8 @@ final class AutoBackup {
         if (!names.toString().equals(p.getString(TROUBLE, ""))) p.edit().putString(TROUBLE, names.toString()).apply();
         if (first == null || !on(a) || a.isFinishing() || a.isDestroyed()) return false;
         p.edit().putBoolean("auto_backup_said_" + first.titleId, true).apply();
-        Ui.explain(a, S2Hooks.t(a, "No automatic backup made"), fill(S2Hooks.t(a, "The save of {} could not be copied. It was only read, never changed, and your earlier backups stay. "
-                + "The app tries again after the next session."), first.name), fill(S2Hooks.t(a, "Copies go to: {}"), failed(a, first.titleId))).setPositiveButton(android.R.string.ok, null).show();
+        Ui.explain(a, S2Hooks.t(a, "No automatic backup made"), fill(S2Hooks.t(a,
+                "The save of {} could not be copied. It was only read, never changed, and your earlier backups stay. The app tries again after the next session."), first.name), fill(S2Hooks.t(a, "Copies go to: {}"), failed(a, first.titleId))).setPositiveButton(android.R.string.ok, null).show();
         return true;
     }
 
