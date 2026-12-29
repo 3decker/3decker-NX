@@ -4941,9 +4941,9 @@
     "todas"
    ],
    "text": {
-    "es": "En GameCube y Wii los botones táctiles ya deberían quedar en su sitio en las dos pantallas de un teléfono plegable: antes, al abrirlo o cerrarlo, algunos quedaban fuera de la pantalla o unos encima de otros. Si moviste botones a mano, se conservan en la pantalla donde lo hiciste. En prueba.",
-    "pt": "No GameCube e no Wii os botões de toque já devem ficar no lugar nas duas telas de um telefone dobrável: antes, ao abrir ou fechar, alguns ficavam fora da tela ou um em cima do outro. Se você moveu botões à mão, eles são mantidos na tela em que fez isso. Em teste.",
-    "en": "In GameCube and Wii games the touch buttons should now stay in place on both screens of a foldable phone: before, some ended up off the screen or over each other when you opened or closed it. Buttons you moved by hand are kept for the screen you did it on. Being tested."
+    "es": "En GameCube y Wii los botones táctiles ya deberían quedar en su sitio en las dos pantallas de un teléfono plegable: antes, al abrirlo o cerrarlo, algunos quedaban fuera de la pantalla o unos encima de otros. Los botones que ya habías movido a mano se conservan, y desde ahora cada pantalla guarda los suyos. En prueba.",
+    "pt": "No GameCube e no Wii os botões de toque já devem ficar no lugar nas duas telas de um telefone dobrável: antes, ao abrir ou fechar, alguns ficavam fora da tela ou um em cima do outro. Os botões que você já tinha movido à mão são mantidos, e a partir de agora cada tela guarda os seus. Em teste.",
+    "en": "In GameCube and Wii games the touch buttons should now stay in place on both screens of a foldable phone: before, some ended up off the screen or over each other when you opened or closed it. Buttons you had already moved by hand are kept, and from now on each screen keeps its own. Being tested."
    },
    "area": "app"
   },
