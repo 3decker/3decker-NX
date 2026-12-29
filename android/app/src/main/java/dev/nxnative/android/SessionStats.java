@@ -208,9 +208,15 @@ final class SessionStats {
     static void started(Context c, String id) {
         if (id == null) return;
         GpuDriver.Info i = GpuDriver.selected(c, id);
+        started(c, id, i == null ? null : i.label());
+    }
+
+    /** The same with the driver's label, null for the phone's own (a Switch 2 game: S2Hooks.played, in :game_s2) */
+    static void started(Context c, String id, String driver) {
+        if (id == null) return;
         File dir = new File(c.getFilesDir(), "perf");
         dir.mkdirs();
-        String had = tried(c, id), now = DriversTried.add(had, i != null ? i.label() : "System");
+        String had = tried(c, id), now = DriversTried.add(had, driver != null ? driver : "System");
         if (!now.equals(had)) put(new File(dir, id + ".drivers"), now);
     }
 
@@ -221,9 +227,11 @@ final class SessionStats {
     }
 
     /** How many different drivers this game was played with here, the last session's too (a version before the list may have written it) */
-    static int driversTried(Context c, String id) {
+    static int driversTried(Context c, String id) { return triedNames(c, id).size(); }
+
+    private static java.util.List<String> triedNames(Context c, String id) {
         Map<String, String> last = read(c, id);
-        return DriversTried.names(DriversTried.add(tried(c, id), last == null ? null : last.get("driver"))).size();
+        return DriversTried.names(DriversTried.add(tried(c, id), last == null ? null : last.get("driver")));
     }
 
     static void delete(Context c, String name) { new File(new File(c.getFilesDir(), "perf"), name + ".tsv").delete(); }

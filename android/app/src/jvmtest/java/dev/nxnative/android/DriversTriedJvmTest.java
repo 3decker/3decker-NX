@@ -11,6 +11,8 @@ public final class DriversTriedJvmTest {
         check(DriversTried.add(s, null).equals(s) && DriversTried.names("").isEmpty(), "none known adds nothing");
         s = DriversTried.add(DriversTried.add(s, "Turnip A"), "Turnip\nB");
         check(DriversTried.names(s).size() == 3, "a name stays on one line: " + s);
+        check(DriversTried.count("2") == 2 && DriversTried.count("12") == 12, "the number a report carries");
+        check(DriversTried.count(null) == -1 && DriversTried.count("0") == -1 && DriversTried.count("x") == -1, "none known (a Switch 2 side made before it)");
         String many = "";
         for (int i = 0; i < 40; i++) many = DriversTried.add(many, "d" + i);
         check(DriversTried.names(many).size() == 12 && many.endsWith("d39"), "the newest are kept");

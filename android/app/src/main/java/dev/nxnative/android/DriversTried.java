@@ -27,9 +27,14 @@ final class DriversTried {
         return String.join("\n", l.subList(Math.max(0, l.size() - KEEP), l.size()));
     }
 
+    /** The number a report carries (drivers_tried), -1 when it has none */
+    static int count(String said) {
+        try { int n = Integer.parseInt(said == null ? "" : said.trim()); return n > 0 ? n : -1; } catch (NumberFormatException e) { return -1; }
+    }
+
     /** The kinds another driver can change: not the sound, a preparation, or a game that works */
     static boolean concerns(Feedback.Kind k) { return k == Feedback.Kind.CRASH || k == Feedback.Kind.GRAPHICS || k == Feedback.Kind.PERFORMANCE; }
 
-    /** tried: how many, -1 when the app does not know (Switch 2); told: the player already chose to send without trying more, for this game */
+    /** tried: how many, -1 when the app does not know (no play session since the app keeps the list); told: the player already chose to send without trying more, for this game */
     static boolean ask(Feedback.Kind k, int tried, boolean told) { return concerns(k) && !told && tried < ENOUGH; }
 }
