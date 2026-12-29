@@ -35,6 +35,7 @@ public final class RuntimeShaderMapTest {
             else if (args.length == 2 && args[1].equals("capture-ms")) System.out.println(RuntimeShaderMap.captureMs(args[0]));
             else if (args.length == 3 && args[2].equals("glslc-outputs")) System.out.println(RuntimeShaderMap.glslcOutputs(new FileInputStream(args[0]), args[1]) + " " + RuntimeShaderMap.compilesAtStart(new File(args[0]).getParentFile()));   // 3DECKER-NX
             else if (args.length == 4 && args[0].equals("settled")) System.out.println(RuntimeShaderMap.settled(Integer.parseInt(args[1]), Integer.parseInt(args[2]), Long.parseLong(args[3])));   // 3DECKER-NX
+            else if (args.length == 3 && args[2].equals("addons")) System.out.println(RuntimeShaderMap.addonsUnlisted(new FileInputStream(args[0]), args[1]));   // 3DECKER-NX
             else if (args.length == 2 && args[1].equals("all-runtime")) System.out.println(RuntimeShaderMap.allRuntime(new File(args[0])));   // PEANUTS
             else if (args.length > 2 && args[2].equals("capture-keys")) System.out.println("[" + RuntimeShaderMap.captureKeys(new FileInputStream(args[0]), args[1]) + "]");
             else if (args.length > 3 && args[3].equals("runtime-files")) System.out.println(RuntimeShaderMap.missingRuntime(new File(args[0]), new File(args[2])));
@@ -113,6 +114,16 @@ public final class RuntimeShaderMapTest {
         self.assertEqual(run(str(archive), '0100000000000000', 'glslc-outputs'), '0 false')
         for have, need, ms, over in ((2, 2, 0, 'true'), (0, 2, 90000, 'false'), (1, 2, 29000, 'false'), (1, 2, 30000, 'true')):
             self.assertEqual(run('settled', str(have), str(need), str(ms)), over, (have, need, ms))
+
+    def test_a_map_that_names_no_addon_file(self):
+        """3DECKER-NX: Xenoblade Chronicles 3's profile was made without its four add-ons: a pack of an app from before that was seen gets its shaders made again"""
+        t, row = '010074F013262000', 'vs_0.bin\t0\tvs\t00000000000000bb\t%s\n'
+        maps = {'own files': (row % '/chr/ch.ard#BNSH@0x0', {}, 'true'), 'an add-on': (row % '/x' + row % '/aoc/1/chr.ard#BNSH@0x0', {}, 'false'),
+                "an Unreal game's add-on": (row % '/ue_shaders/aoc/2/S.ushaderbytecode#UE0', {}, 'false'), 'made at run time': (row % '/glslc_capture/1', {}, 'false'),
+                'a selected set': (row % '/x', {'shader_seen.tsv': 'key\tstage\n'}, 'false')}
+        for name, (text, more, want) in maps.items():
+            self.assertEqual(self.detect({f'dm/games/{t}/shader_map.tsv': text, **{f'dm/games/{t}/{n}': x for n, x in more.items()}}, t, 'addons'), want, name)
+        self.assertEqual(self.detect({f'dm/games/{t}/game.tsv': 'name\tA game\n'}, t, 'addons'), 'false', 'a profile without a map')
 
     def test_capture_keys(self):
         t = '0100F9F00C696000'

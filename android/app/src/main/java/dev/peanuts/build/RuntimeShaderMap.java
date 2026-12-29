@@ -61,6 +61,27 @@ public final class RuntimeShaderMap {
         throw new IOException("The app's list for this game is missing. Install the app again, then tap Retry.\n" + titleId);
     }
 
+    /** 3DECKER-NX: ShaderLibs.addonsUnlisted of the profile in the app's tools or a kit, before a build unpacks it: a shader map that a split can replace and that names no add-on file */
+    static boolean addonsUnlisted(InputStream tools, String titleId) throws IOException {
+        String root = "dm/games/" + titleId + "/";
+        boolean listed = false;
+        try (ZipInputStream zip = new ZipInputStream(tools)) {
+            for (ZipEntry e; (e = zip.getNextEntry()) != null; ) {
+                String name = e.getName();
+                if (name.equals(root + "shader_seen.tsv")) return false;
+                if (!name.equals(root + "shader_map.tsv")) continue;
+                listed = true;
+                BufferedReader r = new BufferedReader(new InputStreamReader(PackedTable.open(zip, name), StandardCharsets.UTF_8));
+                for (String line; (line = r.readLine()) != null; ) {
+                    if (line.startsWith("#")) continue;
+                    String[] cols = line.split("\t");
+                    if (cols.length >= 5 && (cols[4].startsWith("/aoc/") || cols[4].startsWith("/ue_shaders/aoc/") || cols[4].startsWith("/glslc_capture/"))) return false;
+                }
+            }
+        }
+        return listed;
+    }
+
     /**
      * The profile's capture_keys row (game.tsv): the buttons a capture boot presses, in the host's DM_KEYS form, "" when the profile has none.
      * A capture boot starts on an empty save, and a game that then waits for a button before it compiles its shaders (Crash Team Racing Nitro-Fueled:

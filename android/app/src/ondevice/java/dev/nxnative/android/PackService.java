@@ -815,6 +815,8 @@ public final class PackService extends Service {
             }
             if (j.next() < 0) {
                 j.state("done", null, null);
+                try { if (!engine.simulated() && j.shadersRan()) dev.peanuts.build.PackNote.markAddonsRead(j.pack()); }   // 3DECKER-NX
+                catch (IOException e) { Log.w(TAG, "the pack's note: " + e.getMessage()); }
                 // the split and the translation results are not needed once the library is in the pack
                 try {
                     if (!dev.peanuts.build.ReuseCheck.due(getNoBackupFilesDir(), j.titleId())) Outputs.delete(new File(j.dir(), "split"));   // PEANUTS: kept for the full check of the shaders this build kept (checkKept), which deletes it

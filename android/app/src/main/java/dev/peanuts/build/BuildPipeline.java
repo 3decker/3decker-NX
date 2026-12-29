@@ -492,6 +492,9 @@ public final class BuildPipeline {
         return new Prepare(c).upToDate(packDir, game, titleId);
     }
 
+    /** 3DECKER-NX: Prepare.addonsUnread, for the Prepare card (Ondevice) */
+    public static boolean addonsUnread(Context c, File packDir, String titleId) { return Prepare.addonsUnread(c, packDir, titleId); }
+
     private static PackFits fits;
 
     private static synchronized PackFits fits(Context c) {
