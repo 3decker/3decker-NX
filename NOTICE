@@ -405,6 +405,8 @@ request #3016 by ZahakJ, GPL-3.0
 A large Unreal Engine 4 block aligned to its 64 KB region (dm/host/hle_uemalloc.c align_of, its test): Peanuts Native's open pull request #1607 by JohnnyM93, GPL-3.0
 Why a module's rewrite stopped (pack_android.py rewrite_stopped in both packers, PrepareText.java) and why the graphics setup could not start (ShaderCapture.java,
 RuntimeShaders.java), with their tests: Peanuts Native's open pull requests #3699 and #3697 by thehobbit85, GPL-3.0
+The memory guard of the shaders prepared while a game runs (vka_psoguard.h vkpg_pf_check and vka_pso.c pf_main in dm/gfx/vk_android and dm/gfx/vk_android_mali, its tests):
+Peanuts Native's open pull request #4050 by marcinsz89, GPL-3.0
 Switch 2: a samples-passed count that starts with its first report (s2/dm/gfx/vk_android/vka_exec.c): Peanuts Native 8fdd860c (pull request #1738) by tapionallanaire
 with igawa6, GPL-3.0; and the rows of linear textures with their padding (s2/dm/gfx/nvn/nvn_tex.c, hle_nvn.c, vka_tex.c, t_tex_layout.c): Peanuts Native 49d5a9d97 by
 CerberusRev with davdxpx, GPL-3.0
