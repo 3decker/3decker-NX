@@ -1126,7 +1126,14 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         String gpu = "GPU: " + Readiness.gpu(f) + "\nMemory: " + f.get("ram_gib") + " GiB as Android reports it.";
         // The notice is short (what is missing, by name); Details has each item's sentence, the GPU and Copy report
         if (!fails.isEmpty()) {
-            if (dev.peanuts.build.ShaderCapture.active(this)) { fail(readinessLine); return; }   // PEANUTS: report preparation failure to Build, no Play prompt
+            if (dev.peanuts.build.ShaderCapture.active(this)) {   // PEANUTS: report preparation failure to Build, no Play prompt. 3DECKER-NX: with what is missing
+                StringBuilder miss = new StringBuilder("Missing: ");
+                for (Readiness.Check c : fails) miss.append(c.title).append(", ");
+                miss.setLength(miss.length() - 2);
+                boolean otherDriver = !Readiness.failed(fails, "android.sdk") && (Readiness.customDriversFit(f) || dev.peanuts.ui.MaliDriver.arm(f));
+                fail(dev.peanuts.build.ShaderCapture.notReady(miss.toString(), otherDriver, readinessLine));
+                return;
+            }
             // 3DECKER-NX: Android 12 (API 31/32) with the standard APK: the app runs there, Switch games need the Legacy APK (or Mali's), whatever else is missing
             String apk = Readiness.failed(fails, "android.sdk") ? ApkFit.forOldAndroid(BuildConfig.NX_FLAVOR, Build.VERSION.SDK_INT, Readiness.maliApkFits(f)) : null;
             if (apk != null) { apkDialog(apk, details(fails, warns, gpu), report); return; }

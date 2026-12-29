@@ -48,6 +48,8 @@ typedef struct { int x; } env_keys;
 #define SKIP_COUNT(bad) ((void)(bad))
 #define VRED_ONCE(...) ((void)0)
 #define VKA_ENV(n, d) (d)
+#define VKA_ENV_STR(k) ((const char *)NULL)
+static int vka_env_str(const char *k, char *b, size_t n) { (void)k; (void)b; (void)n; return 0; }
 static uint64_t g_skipped, g_skip_dev[8], g_skip_warm, g_dispatches, g_disp_settled, g_disp_saved, vka_disp_cleared, g_spill_cap = 1 << 20, g_spill_range, g_oq_lost, g_oqs_skip;
 static struct { int n[VKA_NSTAGE]; } g_wk; static VkCommandBuffer g_cb; static _Atomic uint32_t vka_env_gen; static int g_oq_count, vka_pso_wait, g_rs_cur_has_rt; static void *g_rs_cur_rt;
 static struct { int rc_skip, rcg; vka_dstate d; } S;

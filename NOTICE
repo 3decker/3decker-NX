@@ -400,6 +400,13 @@ A keyboard over the app's windows on a second screen (CompanionPage, CompanionSc
 GPL-3.0
 A mod in the game's own title ID folder installs whatever its main.npdm says (ModImporter.java, its test), and a cheat file of master codes alone runs (ModCheats.java, its
 test): Peanuts Native 542ca129 and 2dc517a6 by thehobbit85, GPL-3.0
+Control lines set switches in a table and not in the process environment while a game runs (vka_ctlenv.h and vka_ctl.c in the three graphics trees, live_env.h in both hosts,
+t_android_ctlenv.c): Peanuts Native's open pull request #3572 by igawa6, GPL-3.0
+The GPU time of a submission goes to the frame it was submitted in (vka_exec.c in dm/gfx/vk_android and dm/gfx/vk_android_mali, DM_VK_GPU_TIME_JOB): Peanuts Native's open pull
+request #3016 by ZahakJ, GPL-3.0
+A large Unreal Engine 4 block aligned to its 64 KB region (dm/host/hle_uemalloc.c align_of, its test): Peanuts Native's open pull request #1607 by JohnnyM93, GPL-3.0
+Why a module's rewrite stopped (pack_android.py rewrite_stopped in both packers, PrepareText.java) and why the graphics setup could not start (ShaderCapture.java,
+RuntimeShaders.java), with their tests: Peanuts Native's open pull requests #3699 and #3697 by thehobbit85, GPL-3.0
 Switch 2: a samples-passed count that starts with its first report (s2/dm/gfx/vk_android/vka_exec.c): Peanuts Native 8fdd860c (pull request #1738) by tapionallanaire
 with igawa6, GPL-3.0; and the rows of linear textures with their padding (s2/dm/gfx/nvn/nvn_tex.c, hle_nvn.c, vka_tex.c, t_tex_layout.c): Peanuts Native 49d5a9d97 by
 CerberusRev with davdxpx, GPL-3.0

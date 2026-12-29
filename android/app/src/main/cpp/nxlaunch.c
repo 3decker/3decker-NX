@@ -70,6 +70,7 @@ void nxhost_motion_sens(float factor);
 #pragma weak peanuts_ovl_block   // PEANUTS: dm/peanuts/peanuts_graph.c, in libnxhost: the overlay graph's bars painted by the host every game frame
 void peanuts_ovl_block(int slot, void *px, int w, int h, int stride);   // PEANUTS: its prototype
 #pragma weak nxhost_framegen_set
+#pragma weak nxhost_framegen_request
 #pragma weak nxhost_framegen_status
 #pragma weak nxhost_swapchain_refused   // 3DECKER-NX: vka_swapalt.h
 #pragma weak nxhost_framegen_engine_set   // 3DECKER-NX: not in the Mali engine
@@ -639,7 +640,9 @@ JNIEXPORT jint JNICALL Java_dev_nxnative_android_Native_overlayState(JNIEnv *env
 // Frame generation (nxhost_framegen_set / _status): the in-game settings, and the state with its reason as "<state> <reason>" (state 0 off, 1 generating, 2 on and not
 // generating, -1 unavailable; "-2 ..." when this host has no frame generation)
 JNIEXPORT void JNICALL Java_dev_nxnative_android_Native_frameGenSet(JNIEnv *env, jclass cls, jboolean on, jint mult, jint target, jint flow) {
-    (void)env; (void)cls; if (nxhost_framegen_set) nxhost_framegen_set(on, mult, target, flow);
+    (void)env; (void)cls;
+    if (nxhost_framegen_request) nxhost_framegen_request(on, mult, target, flow);   // live control keeps them (vka_ctl.c)
+    else if (nxhost_framegen_set) nxhost_framegen_set(on, mult, target, flow);
 }
 // 3DECKER-NX: the engine (0 automatic, 1 Lossless Scaling, 2 built-in ZeroFG); a host without it ignores it
 JNIEXPORT void JNICALL Java_dev_nxnative_android_Native_frameGenEngine(JNIEnv *env, jclass cls, jint engine) {

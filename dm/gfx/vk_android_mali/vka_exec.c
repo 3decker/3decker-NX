@@ -870,7 +870,12 @@ void vka_rp_sub_begin(uint64_t reserved) {   // PEANUTS: known before texture pr
     if (ts_init()) {
         oa.ts = 1;
         if (g_stall_qp) { oa.stall = g_stall_qp; g_slot_nsteps[k] = 0; g_step_open[k] = 0; }
-        g_slot_frame[k] = g_frame; g_slot_ts[k] = 1; g_slot_parts[k] = 1; g_part_seen = 0; gpu_tag_begin(g_frame);
+        // 3DECKER-NX: the GPU time goes to the frame the game submitted this in (g_job_frame), not to the one it is at when the replay worker gets here. The worker runs a
+        // frame behind, so two submissions recorded during one game frame both counted there and the frame before read none: the frame step, the GPU clock floor, the ADPF
+        // reports and the [longframe] lines saw doubled frames the GPU never had. DM_VK_GPU_TIME_JOB=0 (live, a kill switch): as before. Peanuts Native #3016 (ZahakJ,
+        // GPL-3.0); the Switch 2 engine books it this way already
+        uint64_t gf = g_job_frame_set && VKA_ENV("DM_VK_GPU_TIME_JOB", 1) ? g_job_frame : g_frame;
+        g_slot_frame[k] = gf; g_slot_ts[k] = 1; g_slot_parts[k] = 1; g_part_seen = 0; gpu_tag_begin(gf);
         g_cur_slot = k; g_cur_part = 0; memset(g_part_info[k], 0, sizeof g_part_info[k]);
         { static uint64_t last_diag_f; if (V.mali_staging && g_frame >= last_diag_f + 300) { last_diag_f = g_frame; vka_m5b_diag_log("frame-300"); } }
         g_sq_n = 0; g_sq_base = (int)k * SEGQ; g_slot_nq[k] = 0; atomic_fetch_add(&g_slot_use[k], 1);

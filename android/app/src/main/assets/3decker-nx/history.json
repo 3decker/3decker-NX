@@ -4626,6 +4626,23 @@
    "area": "app"
   },
   {
+   "id": "2.0.6-tiempo-gpu-cuadro-correcto",
+   "version": "2.0.6",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En juegos de Switch 1, la app mide mejor cuánto trabaja la GPU en cada cuadro: antes podía sumar dos cuadros en uno y ninguno en el anterior. Con esa medida decide la velocidad de la GPU y el ritmo de los cuadros, así que deberían ser más estables. En prueba.",
+    "pt": "Em jogos de Switch 1, o app mede melhor quanto a GPU trabalha em cada quadro: antes podia somar dois quadros em um e nenhum no anterior. Com essa medida ele decide a velocidade da GPU e o ritmo dos quadros, que devem ficar mais estáveis. Em teste.",
+    "en": "In Switch 1 games, the app measures better how much the GPU works on each frame: it could count two frames in one and none in the frame before. It uses this to choose the GPU's speed and the pace of the frames, so both should be steadier. Being tested."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.0.6-switch2-trucos-codigo",
    "version": "2.0.6",
    "date": "-",
@@ -4696,6 +4713,23 @@
    "rebuild": true
   },
   {
+   "id": "2.0.6-preparar-motivo-claro",
+   "version": "2.0.6",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Si preparar un juego se detiene al convertir su código o en «Terminando la configuración gráfica», la app debería decir el motivo (por ejemplo, qué le falta al teléfono) en vez de solo un número de error, y sin esperar medio minuto. En prueba.",
+    "pt": "Se a preparação de um jogo parar ao converter o código ou em «Finalizando a configuração gráfica», o app deve dizer o motivo (por exemplo, o que falta no celular) em vez de só um número de erro, e sem esperar meio minuto. Em teste.",
+    "en": "If preparing a game stops while its code is converted or at “Finishing graphics setup”, the app should say why (for example, what the phone lacks) instead of only an error number, and without waiting half a minute. Being tested."
+   },
+   "area": "app"
+  },
+  {
    "id": "2.0.6-nup-orden-carpetas",
    "version": "2.0.6",
    "date": "-",
@@ -4714,6 +4748,23 @@
    "reports": [
     4394
    ]
+  },
+  {
+   "id": "2.0.6-memoria-alineada-unreal",
+   "version": "2.0.6",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Algunos juegos hechos con Unreal deberían dejar de cerrarse al arrancar: su sistema de sonido pedía bloques grandes de memoria que no empezaban donde lo hacen en la consola. En prueba.",
+    "pt": "Alguns jogos feitos com Unreal devem parar de fechar ao iniciar: o sistema de som deles pedia blocos grandes de memória que não começavam onde começam no console. Em teste.",
+    "en": "Some games made with Unreal should no longer close at start: their sound system asked for large blocks of memory that did not begin where they do on the console. Being tested."
+   },
+   "area": "app"
   },
   {
    "id": "2.0.6-mando-llamadas-que-faltaban",
@@ -4844,6 +4895,23 @@
     "en": "The Share log button sends a copy without private data: it takes out paths, file and player names, e-mail and network addresses, and lines that may hold a key. The build log's .zip too. Your log does not change. Reports now take out room codes too. Look through it before posting it in public. Being tested."
    },
    "area": "reportes"
+  },
+  {
+   "id": "2.0.6-ajustes-vivos-sin-cierre",
+   "version": "2.0.6",
+   "date": "-",
+   "games": [],
+   "kind": "estabilidad",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Cambiar un ajuste con el juego abierto (imagen, resolución, filtros, ajuste automático) ya no debería cerrar el juego de golpe: el cambio tocaba una memoria que otras partes del juego leían a la vez. También en juegos de Switch 2. Además, el ajuste automático ya no debería apagar la generación de cuadros que activaste con el juego abierto. En prueba.",
+    "pt": "Mudar um ajuste com o jogo aberto (imagem, resolução, filtros, ajuste automático) não deve mais fechar o jogo de repente: a mudança mexia em uma memória que outras partes do jogo liam ao mesmo tempo. Também em jogos de Switch 2. Além disso, o ajuste automático não deve mais desligar a geração de quadros que você ligou com o jogo aberto. Em teste.",
+    "en": "Changing a setting while the game is open (picture, resolution, filters, automatic tuning) should no longer close the game suddenly: the change touched memory that other parts of the game were reading at the same time. In Switch 2 games too. Automatic tuning should also no longer turn off the frame generation you turned on while playing. Being tested."
+   },
+   "area": "app"
   },
   {
    "id": "2.0.6-actualizacion-rapida-no-cambia-version",

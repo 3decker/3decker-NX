@@ -32,6 +32,7 @@
 //           at +12 and max y at +20 (narrower) pulled in by the margin, so a 16:9 movie plays in the middle.
 //   Thumb   main+0x284824 (ldr x8,[x8] before the blr of SetViewport; x1..x4 = x, y, w, h of 0,0,543,306): the save picture's texture gets the middle 16:9 (viewport made wider
 //           than the texture, or taller, centred).
+#include "../live_env.h"
 #include "wide_shape.h"
 
 #define OOT_MAIN_BUILD "e0f3ccfaf50065ae4ea01eb5aeb13b1a"
@@ -67,7 +68,7 @@ static pthread_mutex_t g_lod_lock = PTHREAD_MUTEX_INITIALIZER;
 static unsigned g_lod_logged;   // under g_lod_lock, with the scale last logged
 static double g_lod_k;
 static double lod_scale(void) {
-    const char *e = getenv("DM_OOT_LOD_SCALE");
+    char b[32]; const char *e = dm_live_env("DM_OOT_LOD_SCALE", b, sizeof b);   // live: the launcher's slider
     if (!e || !*e) return 1;
     char *end;
     double v = strtod(e, &end);

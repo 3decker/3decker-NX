@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	rendimiento
+status	en prueba
+tier	todas
+es	En juegos de Switch 1, la app mide mejor cuánto trabaja la GPU en cada cuadro: antes podía sumar dos cuadros en uno y ninguno en el anterior. Con esa medida decide la velocidad de la GPU y el ritmo de los cuadros, así que deberían ser más estables. En prueba.
+pt	Em jogos de Switch 1, o app mede melhor quanto a GPU trabalha em cada quadro: antes podia somar dois quadros em um e nenhum no anterior. Com essa medida ele decide a velocidade da GPU e o ritmo dos quadros, que devem ficar mais estáveis. Em teste.
+en	In Switch 1 games, the app measures better how much the GPU works on each frame: it could count two frames in one and none in the frame before. It uses this to choose the GPU's speed and the pace of the frames, so both should be steadier. Being tested.
+source	vka_exec.c (Adreno and Mali), after Peanuts Native #3016 (ZahakJ, GPL-3.0; measured there on an AYN Thor); DM_VK_GPU_TIME_JOB=0 goes back. The Switch 2 engine did it already. Not run on a phone here

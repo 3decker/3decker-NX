@@ -1441,6 +1441,8 @@ Android did not let graphics setup start. Open the app and tap Retry.	Android n'
 Finishing graphics setup needs the game to start, and a game is running. Close it, then tap Retry.	Pour finir la configuration graphique, le jeu doit démarrer, et un jeu est en cours. Fermez-le, puis touchez Réessayer.
 Finishing graphics setup: %,d of %,d	Finalisation de la configuration graphique : %,d sur %,d
 Finishing graphics setup could not make its folder.	La finalisation de la configuration graphique n'a pas pu créer son dossier.
+This phone is not ready for the game, so its graphics setup cannot finish. Missing: {}.	Ce téléphone n'est pas prêt pour le jeu, sa configuration graphique ne peut donc pas se terminer. Il manque : {}.
+This phone is not ready for the game, so its graphics setup cannot finish. Missing: {}. Another GPU driver may have it: pick one in Settings › GPU driver, then tap Retry.	Ce téléphone n'est pas prêt pour le jeu, sa configuration graphique ne peut donc pas se terminer. Il manque : {}. Un autre pilote GPU peut l'avoir : choisissez-en un dans Paramètres › Pilote GPU, puis touchez Réessayer.
 This can take a minute.	Cela peut prendre une minute.
 This usually takes a few seconds.	Cela prend généralement quelques secondes.
 Updating the game's shaders for this app version	Mise à jour des shaders du jeu pour cette version de l'app
