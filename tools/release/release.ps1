@@ -76,7 +76,9 @@ if ($Promote) {
   if ($LASTEXITCODE -ne 0) { throw "no GitHub release $t on $Repo" }
   if ($pre -ne 'true') { throw "$t is not a beta (pre-release): nothing to promote" }
   $editArgs = @('release', 'edit', $t, '--repo', $Repo, '--prerelease=false', '--latest')
-  if ($Notes) { if (-not (Test-Path $Notes)) { throw "no notes file $Notes" }; $editArgs += @('--notes-file', $Notes) }
+  if ($Notes) { if (-not (Test-Path $Notes)) { throw "no notes file $Notes" }
+    & python -I (Join-Path $PSScriptRoot 'added_games.py') check $Notes --version $Version --ref $t; if ($LASTEXITCODE -ne 0) { throw "the notes need the list of the games $t adds (above)" }
+    $editArgs += @('--notes-file', $Notes) }
   & gh @editArgs
   if ($LASTEXITCODE -ne 0) { throw "gh release edit $t failed" }
   $latest = gh api "repos/$Repo/releases/latest" --jq '.tag_name'
@@ -194,6 +196,11 @@ if ($Publish) {
   if ($LASTEXITCODE -ne 0) { Fail "the release notes $Notes do not pass tools/release/lint_notes.py (FAIL lines above)" }
   Ok "release notes: lint_notes.py passes"
 }
+# 3DECKER-NX: a player asked for the full list of the games each version adds: the notes end with it, made from the profiles (added_games.py), or nothing is published
+if ($Publish -or ($Notes -and (Test-Path $Notes))) {
+  cmd /c "`"$py`" -I tools/release/added_games.py check `"$((Resolve-Path $Notes).Path)`" --version $Version 2>&1"
+  if (Check ($LASTEXITCODE -ne 0) "the release notes lack the list of the games $Version adds, or it is not this commit's (tools/release/added_games.py, above)") { Ok 'release notes: the list of added games is right' }
+} else { Write-Host "  before -Publish: python -I tools/release/added_games.py write <notes file> --version $Version (the list of the games it adds)" -ForegroundColor Yellow }
 $forms = Get-Content (Join-Path $root '.github\ISSUE_TEMPLATE\1_game_problem.yml') -Raw -Encoding UTF8
 if ((Check ($forms -notmatch [regex]::Escape("$Version (the newest)")) "the issue forms do not list $Version as the newest") -and $formsOk) { Ok "issue forms list $Version as the newest" }
 # 3DECKER-NX: the Switch 2 module is generated (android/s2lib/src, not in git): it must match s2/android/app, or the release ships without a change (1.4.7 did)
@@ -205,7 +212,7 @@ if (Test-Path (Join-Path $root 'android\s2lib\src\main\AndroidManifest.xml')) {
 # ---- 2. Tests
 Step 'Tests'
 # 3DECKER-NX: these run here, on this PC, before every release: GitHub Actions is not used for this fork's checks (no Actions minutes)
-foreach ($t in 'peanuts/tests/test_issue_forms.py', 'peanuts/tests/test_settings_sections.py', 'dm/tools/tests/test_android_exitnotice.py', 'tools/release/test_lint_notes.py', 'tools/release/test_public_pages.py', 'tools/compat/test_compat_table.py',
+foreach ($t in 'peanuts/tests/test_issue_forms.py', 'peanuts/tests/test_settings_sections.py', 'dm/tools/tests/test_android_exitnotice.py', 'tools/release/test_lint_notes.py', 'tools/release/test_added_games.py', 'tools/release/test_public_pages.py', 'tools/compat/test_compat_table.py',
                'peanuts/tests/test_i18n_tables.py', 'peanuts/tests/test_check_untranslated.py', 'tools/history/test_history.py', 'tools/parity/test_one_copy.py',
                'dm/tools/tests/test_android_compat_list.py', 'peanuts/tests/test_check_apk_libs.py', 'peanuts/tests/test_check_apk_names.py', 'peanuts/tests/test_core_notices.py', 'dm/tools/tests/test_android_retro_save.py', 'dm/tools/tests/test_android_retro_play.py', 'dm/tools/tests/test_android_nes_snes.py', 'dm/tools/tests/test_android_sega_ps1.py', 'dm/tools/tests/test_android_psp.py', 'dm/tools/tests/test_android_dc.py', 'dm/tools/tests/test_android_small.py', 'dm/tools/tests/test_android_auto_backup.py',
                'dm/tools/tests/test_android_feedback.py', 'dm/tools/tests/test_android_update.py', 'dm/tools/tests/test_android_updatesaves.py') {   # the saves, what a report sends, the updater, the newer Android calls

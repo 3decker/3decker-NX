@@ -86,7 +86,7 @@ Version 2.0.3 alone: **4.7 out of 5**, from 79 opinions.
 | **What was done for each game** | Its page lists every change by version, and says if it is fixed or still being tested. |
 | **Saves copied by themselves** | After each Switch 1 session in which the save changed; the last five copies are kept. |
 | **Cheats and mods from the app** | It finds the cheats for your exact version, and searches mods for your game, in community sites. |
-| **Quick update** | When a new version changes how a game is prepared, the app redoes only what changed and keeps your prepared graphics where it can. |
+| **Quick update** | When a new version changes how a game is prepared, the app redoes only what changed and keeps your prepared graphics where it can. It does not change the game's version: for a newer game update, use [Import again](peanuts-docs/players/faq/building.md#does-quick-update-move-my-game-to-a-newer-version). |
 | **Prepare on a PC, Switch 2 too** | A Windows tool prepares Switch 1 and Switch 2 games with the tools of your own APK. |
 
 <sub>What we say of Peanuts Native comes from [its README](https://github.com/igawa6/peanuts-native#readme) (version 0.2.2.1), read on December 24, 2026. It keeps changing, and we bring its improvements here too. We have not measured one app against the other.</sub>
@@ -2550,6 +2550,10 @@ firmware or keys.
 **My game update is different from the table. Will it work?** The game's page tells you. Some games support more than
 one update; others need the exact one listed. For an unsupported update the app asks before building, and the result
 may not start.
+
+**Does Quick update move my game to a newer version?** No. It only prepares the game again for a new version of the
+app. For a newer game update, use Import again, with your original game file and the update in your folders:
+[how to](peanuts-docs/players/faq/building.md#does-quick-update-move-my-game-to-a-newer-version).
 
 **Can I share my built game or its shaders?** No. Both are made from your own game's files. Share nothing derived
 from a game, and point other players to their own dump instead.

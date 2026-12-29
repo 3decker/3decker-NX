@@ -3609,10 +3609,15 @@ public final class Library {
         askAppUpdate(r, () -> { if (r.game != null) play(r); else render(); });
     }
 
+    /** A player took Quick update for the way to a newer version of the game: the question says that it is not, and what is */
+    private static final String UPDATE_KEEPS_VERSION = "This does not change the game's version. To add a newer game update, tap Import again on the game's page: it needs your original game file (NSP or XCI) and the update file, both in your folders.";
+
     private void askAppUpdate(Row r, Runnable playNow) {
         String[] u = appUpdate(r);
         String what = "An app update changed how " + r.name() + " is built. Update makes only what changed and keeps the rest of your build."   // (one sentence a line: Lang's rows)
                 + (u[1] == null ? "" : "\nHere it takes " + u[1] + ".") + "\nYour game files and saves stay as they are.";
+        // its .nup is used as it is, so no update file goes in here (BuildService.NUP_WITHOUT_UPDATE); not for one whose choice changed: that Build imports again (resumeBuildAsked)
+        if (r.title.base != null && r.title.base.canReimport() && !GameSheet.differs(a, r.title)) what += "\n" + UPDATE_KEEPS_VERSION;
         new Sheet(a).setTitle(u[0]).setMessage(what)
                 .setPositiveButton("Update", (x, w) -> {
                     resumeBuild(r.title);

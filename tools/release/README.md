@@ -46,6 +46,16 @@ pushed or uploaded.
    It first checks the `-Notes` file with `lint_notes.py` as well, then tags `v<version>`, pushes the branch and tag to the private repo and to the public one, makes the release "3decker-NX <version>" with the standard
    APK first, then Legacy and Mali, and checks that GitHub calls it the latest with all three APKs. Last, it updates the public pages (below).
 
+## The list of added games
+
+Every version's GitHub notes end with the full list of the games it adds, folded, in English and Spanish, and a second list of the games already there that
+got a newer game version. `added_games.py` makes both from the profiles (the last public release against the commit that is released), so commit first:
+
+```
+python -I tools/release/added_games.py write <notes file> --version <version>   # adds it, or replaces the one that is there
+python -I tools/release/added_games.py check <notes file> --version <version>   # what release.ps1 runs: it stops when the list is missing or old
+```
+
 ## The public pages
 
 `public_pages.py` keeps three pages up with each release. It writes only between their marks; every other word is written by hand.

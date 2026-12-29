@@ -18,12 +18,17 @@ WARN:
     gama baja/media/alta, generic masculine "jugador/es" and "el desarrollador", "simplemente/fácil", "sin probar"
     said more than once in a section, a section over 4000 characters.
 
+The list of added games (added_games.py) is left out of a notes file: neither its length nor the games' names count.
+
 Python 3 standard library only; runs with python -I.
 """
 import argparse
 import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import added_games  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 CHANGELOG = REPO / 'android/app/src/main/assets/3decker-nx/changelog-versions.md'
@@ -121,8 +126,8 @@ def lint_block(where, first, lines):
     if len(untested) > 1:
         found.append(Finding('WARN', where, untested[1], 'sin probar', f'{len(untested)} veces',
                              'say it once, in the "Por probar" section'))
-    if len(body) > SECTION_MAX:
-        found.append(Finding('WARN', where, first, 'largo', f'{len(body)} caracteres',
+    if len(body.rstrip()) > SECTION_MAX:
+        found.append(Finding('WARN', where, first, 'largo', f'{len(body.rstrip())} caracteres',
                              f'keep the full note under {SECTION_MAX} characters; per-game detail goes on the game page'))
     return found
 
@@ -156,7 +161,7 @@ def main(argv=None):
         ap.error('give --version X.Y.Z, --all, or a notes file')
     path = Path(a.file) if a.file else CHANGELOG
     try:
-        text = path.read_text(encoding='utf-8')
+        text = added_games.without(path.read_text(encoding='utf-8'))
     except OSError as e:
         print(f'lint_notes: cannot read {path}: {e}', file=sys.stderr)
         return 2

@@ -91,6 +91,7 @@ When something goes wrong, start at [Troubleshooting](../troubleshooting/README.
 - [What notifications does a build show?](building.md#what-notifications-does-a-build-show)
 - [What is the difference between Build, Rebuild, Import again, Build again and Prepare again?](building.md#what-is-the-difference-between-build-rebuild-import-again-build-again-and-prepare-again)
 - [When do I need Rebuild?](building.md#when-do-i-need-rebuild)
+- [Does Quick update move my game to a newer version?](building.md#does-quick-update-move-my-game-to-a-newer-version)
 - [What is Import again, and when do I need it?](building.md#what-is-import-again-and-when-do-i-need-it)
 - [What does Prepare again do?](building.md#what-does-prepare-again-do)
 - [Does building a game use the internet?](building.md#does-building-a-game-use-the-internet)

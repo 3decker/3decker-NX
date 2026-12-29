@@ -24,6 +24,14 @@ public final class LangTextJvmTest {
             }
             String said = "Preparing the shaders should no longer close the game with Turnip drivers";
             if (Lang.text(said, m) != null) throw new AssertionError(a[i] + ": " + Lang.text(said, m));
+            // Quick update's question (Library.askAppUpdate), whole, with and without its time: no line stays in English
+            String keeps = "This does not change the game's version. To add a newer game update, tap Import again on the game's page: it needs your original game file (NSP or XCI) and the update file, both in your folders.";
+            for (String time : new String[] {"", "\nHere it takes about 3 to 6 min."}) {
+                String q = Lang.text("An app update changed how Pikmin 4 is built. Update makes only what changed and keeps the rest of your build." + time
+                        + "\nYour game files and saves stay as they are.\n" + keeps, m);
+                if (q == null || !q.contains("Pikmin 4") || !q.endsWith("\n" + m.get(keeps)) || q.contains("Here it") || q.contains("Your game") || q.contains("An app update"))
+                    throw new AssertionError(a[i] + ": " + q);
+            }
             for (String n : names) {   // a name fits as before
                 String e = Lang.text("Preparing " + n, m);
                 if (e == null || !e.contains(n)) throw new AssertionError(a[i] + ": Preparing " + n + ": " + e);
