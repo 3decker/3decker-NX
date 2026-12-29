@@ -426,6 +426,8 @@ static void run(const hdr *h) {
     case E_vkCmdSetPrimitiveRestartEnable: { C(r_val); R.vkCmdSetPrimitiveRestartEnable(r->cb, r->v[0]); break; }
     case E_vkCmdSetBlendConstants: { C(r_val); R.vkCmdSetBlendConstants(r->cb, r->f); break; }
     case E_vkCmdSetLineWidth: { C(r_val); R.vkCmdSetLineWidth(r->cb, r->f[0]); break; }
+    case E_vkCmdSetFragmentShadingRateKHR: { C(r_val); VkExtent2D s = {r->v[0], r->v[1]}; VkFragmentShadingRateCombinerOpKHR ops[2] = {(VkFragmentShadingRateCombinerOpKHR)r->v[2], (VkFragmentShadingRateCombinerOpKHR)r->v[3]};
+        R.vkCmdSetFragmentShadingRateKHR(r->cb, &s, ops); break; }
     case E_vkCmdPushDescriptorSetKHR: { C(r_push); R.vkCmdPushDescriptorSetKHR(r->cb, r->bp, r->l, r->set, r->n, r->w); break; }
     case E_vkCmdSetVertexInputEXT: { C(r_vin); R.vkCmdSetVertexInputEXT(r->cb, r->nb, r->b, r->na, r->a); break; }
     case E_vkCmdPushConstants: { C(r_pc); R.vkCmdPushConstants(r->cb, r->l, r->st, r->o, r->n, r->p); break; }
