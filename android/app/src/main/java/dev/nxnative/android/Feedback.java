@@ -63,10 +63,13 @@ final class Feedback {
     private static final Pattern HANG_REST = Pattern.compile("\\bGPU hang: (?:breadcrumb \\d+ \\(|what was recorded from submission |submission \\d+ part \\d+: |  node \\d+: |\\d+ dispatches and groups of draws from )");
 
     /** 3DECKER-NX: the kinds of these lines that go with a report. A word taken out of here keeps that kind on the phone, every line of it: hang (what the GPU was doing at a hang; that it
-     *  hung and in which submission goes as before), driver (DRIVER), save (saves' errors and waits), memory (memory pools and copies), other (the rest of NEW_RED and NEW_REST) */
+     *  hung and in which submission goes as before), driver (DRIVER), save (saves' errors and waits), memory (memory pools and copies), other (the rest of NEW_RED and NEW_REST).
+     *  Not in it, as nobody agreed to send it yet: copies (UNCHANGED, a part of the "pace cost" line on a Mali; without the word the line goes as in 2.0.4) */
     static String logKinds = "hang driver save memory other";   // not final: the tests take words out
     private static final Pattern KIND_SAVE = Pattern.compile("\\[RED\\] save commit: |user's save has |\\bthe save (?:is still in use |.* is in use \\(a backup|was free after )|\\bfs rename to a read-only");
     private static final Pattern KIND_MEMORY = Pattern.compile("no memory pool given |read through a copy|in one piece of memory: |lies across parts of |\\] copy over a new texture: |\\] texture pool slots: ");
+
+    private static final Pattern UNCHANGED = Pattern.compile("; copied again unchanged \\d+ % of \\d+ MB looked at \\([^()]*\\)");   // vk_android_mali vka_mem.c vka_mali_up_share
 
     /** The kind of a line (logKinds' words), null for one that is none of them */
     static String kind(String l) {
@@ -460,6 +463,7 @@ final class Feedback {
     }
 
     private static void clean(String l, StringBuilder out) {
+        if (l.contains("[vk] pace cost") && !java.util.Arrays.asList(logKinds.split(" ")).contains("copies")) l = UNCHANGED.matcher(l).replaceAll("");
         l = names(l);   // first: a name may hold anything the patterns below look for
         // 3DECKER-NX (report #470): the line that says why an import stopped names an NCA and a key by its name, and was left out whole as a key's line: 14 tries in
         // the report and not one reason. The NCA's name goes first; a line with a key's value still goes
