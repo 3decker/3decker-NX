@@ -507,11 +507,13 @@ final class ShaderLibs {
      * Not for a profile with a selected set or with shaders the game makes at run time: their lists are no split's.
      * anyway: Try anyway with a version the profile does not register. The older version's list was built then too, and the game drew with the few shaders both have:
      * Mortal Kombat 1 1.29.0 was black on every driver in 14 reports (#1367 #1550 #1697 #2163 ...), and fine in packs that another app made with the update's own shaders
+     * A split that also holds the shaders of add-ons the profile does not know ({@link #addsAddons}) is taken the same way.
      */
     static boolean adoptSplitTables(File profile, File split, long version) throws IOException { return adoptSplitTables(profile, split, version, false); }
     static boolean adoptSplitTables(File profile, File split, long version, boolean anyway) throws IOException {
         File map = new File(profile, "shader_map.tsv"), found = new File(split, "shader_map.tsv");
-        if (map.isFile() && !new File(profile, ADOPTED).isFile() && found.isFile() && !noNvnShaders(profile) && outsideTables(profile, version, anyway)
+        if (map.isFile() && !new File(profile, ADOPTED).isFile() && found.isFile() && !noNvnShaders(profile)
+                && (outsideTables(profile, version, anyway) || addsAddons(profile, found, version))
                 && !new File(profile, SELECTED).isFile() && !sameRows(map, found) && !runtimeRows(map)) {
             File kept = new File(profile, SHIPPED), tmp = new File(profile, SHIPPED + ".tmp");
             if (!kept.isDirectory()) {
@@ -523,6 +525,43 @@ final class ShaderLibs {
             Files.delete(map.toPath());
         }
         return adoptSplitTables(profile, split);
+    }
+
+    /**
+     * Whether the split of this profile reads the add-ons' files too (shader_split.py DM_SPLIT_ADDONS): only when {@link #adoptSplitTables} could take its tables, and the
+     * profile's map names no add-on file. Such a profile was made without the add-ons: Xenoblade Chronicles 3's four bring 7,958 shaders to its 27,055, and the
+     * heroes and costumes that use them did not draw
+     */
+    static boolean addonsUnlisted(File profile) throws IOException {
+        File map = new File(profile, "shader_map.tsv");
+        return map.isFile() && !noNvnShaders(profile) && !new File(profile, SELECTED).isFile() && !runtimeRows(map) && addonKeys(map).isEmpty();
+    }
+
+    /** Whether found, a split's map, has every shader of the profile's (but those a dump of this version may lack, {@link #mayLack}) and more, each from an add-on's files */
+    private static boolean addsAddons(File profile, File found, long version) throws IOException {
+        if (!addonsUnlisted(profile)) return false;
+        Set<String> own = mapKeys(new File(profile, "shader_map.tsv")), more = mapKeys(found), lacked = new HashSet<>(own);
+        lacked.removeAll(more);
+        more.removeAll(own);
+        return !more.isEmpty() && addonKeys(found).containsAll(more) && mayLack(profile, version).containsAll(lacked);
+    }
+
+    /** The keys of a shader_map.tsv whose source is an add-on's file (shader_split.py ADDON_SOURCES) */
+    private static Set<String> addonKeys(File map) throws IOException {
+        Set<String> keys = new HashSet<>();
+        try (BufferedReader r = rows(map)) {
+            for (String l; (l = row(r)) != null; ) {
+                String[] c = l.split("\t", 6);
+                if (c.length > 4 && (c[4].startsWith("/aoc/") || c[4].startsWith("/ue_shaders/aoc/"))) keys.add(c[3]);
+            }
+        }
+        return keys;
+    }
+
+    /** Whether the profile folder holds the tables of this split, taken by {@link #adoptSplitTables}: a job that goes on after its split keeps them */
+    static boolean holdsSplitTables(File profile, File split) throws IOException {
+        File map = new File(profile, "shader_map.tsv"), found = new File(split, "shader_map.tsv");
+        return new File(profile, ADOPTED).isFile() && map.isFile() && found.isFile() && sameRows(map, found);
     }
 
     /** Whether a shader_map.tsv has a shader the game compiles at run time (a /glslc_capture/ source), which no split finds */

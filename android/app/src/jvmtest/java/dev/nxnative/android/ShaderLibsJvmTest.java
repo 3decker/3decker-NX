@@ -124,6 +124,20 @@ public final class ShaderLibsJvmTest {
                     System.out.println("failed: " + e.getMessage());
                 }
                 break;
+            case "addons":   // 3DECKER-NX: addons <profile dir> → "addons true|false" (ShaderLibs.addonsUnlisted)
+                try {
+                    System.out.println("addons " + ShaderLibs.addonsUnlisted(new File(a[1])));
+                } catch (java.io.IOException e) {
+                    System.out.println("failed: " + e.getMessage());
+                }
+                break;
+            case "holds":   // 3DECKER-NX: holds <profile dir> <split dir> → "holds true|false" (ShaderLibs.holdsSplitTables)
+                try {
+                    System.out.println("holds " + ShaderLibs.holdsSplitTables(new File(a[1]), new File(a[2])));
+                } catch (java.io.IOException e) {
+                    System.out.println("failed: " + e.getMessage());
+                }
+                break;
             case "restore":   // 3DECKER-NX: restore <profile dir> → "restore true|false" (ShaderLibs.restoreShipped)
                 try {
                     System.out.println("restore " + ShaderLibs.restoreShipped(new File(a[1])));

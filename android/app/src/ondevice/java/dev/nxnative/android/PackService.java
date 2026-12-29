@@ -754,8 +754,9 @@ public final class PackService extends Service {
                 dev.peanuts.build.Kits.place(this, PackNative.repo(), j.titleId());   // PEANUTS: a remote APK's build kit, over the game's folder of the unpacked tools
             }
             if (!engine.simulated()) PackNative.game(j.titleId());   // 3DECKER-NX: its tables, before any step (a full storage is said here, not in the middle of one)
-            // 3DECKER-NX: the app's own tables again after a dump of another version took their place, unless this job goes on from that dump's split
-            if (!engine.simulated() && !(j.splitComplete() && ShaderLibs.outsideTables(PackNative.game(j.titleId()), j.version()))
+            // 3DECKER-NX: the app's own tables again after a dump of another version, or one with add-ons, took their place, unless this job goes on from that dump's split
+            if (!engine.simulated() && !(j.splitComplete() && (ShaderLibs.outsideTables(PackNative.game(j.titleId()), j.version())
+                            || ShaderLibs.holdsSplitTables(PackNative.game(j.titleId()), new File(j.dir(), "split"))))
                     && ShaderLibs.restoreShipped(PackNative.game(j.titleId()))) stepLog(j, "the app's own shader tables of " + j.titleId() + " are back in place");
             // 3DECKER-NX: a game with no NVN shaders, no shader tables and no guest Vulkan path (ShaderLibs.noShaderTables; Minecraft, #304): its rewrite and split took
             // minutes, then the shaders step stopped with "Tap Retry" (no list to compare the dump with), and a pack without a library would not play. One sentence
@@ -1461,6 +1462,8 @@ public final class PackService extends Service {
         // the split reads only the files the profile's shader_map.tsv names when the dump's build is the profile's, and keeps that result only when its tables are the
         // profile's; otherwise it scans every file (peanuts-docs/development/android/SHADERS.md, Targeted split)
         PackEngine.setenv("DM_SPLIT_TARGETED", "1");
+        // 3DECKER-NX: and every file of the add-ons when the profile was made without them: their shaders join the library (ShaderLibs.addsAddons)
+        PackEngine.setenv("DM_SPLIT_ADDONS", s.equals("split") && !engine.simulated() && ShaderLibs.addonsUnlisted(PackNative.game(j.titleId())) ? "1" : "0");
         // PEANUTS: an Unreal game's shader code archives are decoded by the split itself (ue_ondevice.py; the Mac's NSP script did it before the split): into the app's own storage,
         // Oodle-compressed shaders by the game's own decoder in this title's host library, loaded by a worker process (the probe on the Thor: Octopath Traveler 0, main+0x4f77e10)
         PackEngine.setenv("DM_UE_DECODE", j.ueShaders(this).getPath());

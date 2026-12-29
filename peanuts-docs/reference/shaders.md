@@ -690,6 +690,14 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Fix:** `shader_split.py` runs `uepak.v1_archives` on every add-on's RomFS too and labels its shaders `/ue_shaders/aoc/<index>/<archive>`, a source that is no RomFS file, so the targeted split takes them on every run. `dm/tools/tests/test_split_ue_dlc_archive.py` covers it.
 - **Found on:** The Outer Worlds (`0100626011656000`, update v327680): Peril on Gorgon's `ShaderArchive-Gorgon-GLSL_SWITCH.ushaderbytecode` (6,741 shaders) and Murder on Eridanos's `ShaderArchive-Eridanos-GLSL_SWITCH.ushaderbytecode` (6,568), 70,484 shaders in all against 57,175 without them.
 
+### The shaders of add-ons a profile was made without
+
+- **Symptom:** a game plays, but what its DLC brings does not draw: heroes without bodies, costumes and areas that are missing or black. The log counts draws whose shader is not in the library.
+- **Cause:** the phone's split got the add-ons, but the targeted scan reads only the files the profile's `shader_map.tsv` names, and a profile made without the add-ons names none of theirs. The library is built from that map too, so a full scan that did find more shaders ended as "the shaders differ from the app's list".
+- **Fix:** when the map names no add-on file, the phone's Prepare sets `DM_SPLIT_ADDONS=1`: the targeted scan also reads every file of the add-ons, and the comparison with the profile leaves out the shaders only they have. `ShaderLibs.adoptSplitTables` then takes the split's tables for this game, as it does for an update the tables were not made from, so the library holds both. The game's own shaders must still be the profile's. When the add-ons stop the split, one `[RED]` line says so and the game's own files are scanned alone. A profile made with the add-ons keeps the scan of the files it names. A game prepared before needs Prepare again. The PC's `pack_android.py` builds the profile's list only, as for other tables from the dump.
+- **Check:** `dm/tools/tests/test_split_targeted.py` and `test_android_adopt_split_tables.py` (synthetic files).
+- **Found on:** [Xenoblade Chronicles 3](../../dm/games/010074F013262000/README.md) 2.2.1 with its four add-ons: 7,958 shaders (22 geometry, 5,733 pixel, 2,203 vertex) beside the 27,055 of the profile.
+
 ### Unreal pak compression names are compared without case
 
 - **Symptom:** a split of an Unreal game with version 8 paks says `<file> is lz4-compressed in the pak` (or `Oodle- or LZ5-compressed game files`) for every LZ4 file of its inline-shader paks, though `uepak.py list` names the method.

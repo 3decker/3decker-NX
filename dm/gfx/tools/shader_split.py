@@ -6221,6 +6221,7 @@ def split_once():   # PEANUTS: was main(); its outputs are written by save
     if len(romfs_v) != len(main_v): red(f'{len(romfs_v)} RomFS and {len(main_v)} main: they must pair one to one')
     os.environ['DM_SPLIT_MAINS'] = '\n'.join(main_v[::-1])   # PEANUTS: the newest main first, for the readers that need main in the pool's workers (ea_main_images)
     files, results, common, dumps, nros = [], [], None, [], []
+    addon_files = []   # 3DECKER-NX: the add-ons' part of files (addon_jobs)
     ue_archived = False   # PEANUTS: the decoded shader code archives were taken (scan_jobs: ue_archived_files)
     for i, (romfs, mainnso) in enumerate(zip(romfs_v, main_v)):
         tag = os.path.basename(os.path.dirname(os.path.abspath(romfs))) if i else ''
@@ -6282,13 +6283,14 @@ def split_once():   # PEANUTS: was main(); its outputs are written by save
     for given, romfs in zip(dlc_n, dlc_v):
         name = os.path.basename(os.path.normpath(romfs))
         tag = 'aoc/' + (given or (name.removesuffix('.img') if is_image(romfs) else name))
-        files += sorted(((os.path.join(dp, f), tag + '/' + posix_rel(os.path.join(dp, f), romfs)) for dp, _, fs in os.walk(romfs) for f in fs), key=lambda t: t[1])   # by the '/' path: the same order on every system
+        addon_files += sorted(((os.path.join(dp, f), tag + '/' + posix_rel(os.path.join(dp, f), romfs)) for dp, _, fs in os.walk(romfs) for f in fs), key=lambda t: t[1])   # by the '/' path: the same order on every system
         # an add-on's own version 1 shader code archives, decoded as the game's above (uepak.v1_archives; igawa6/peanuts-native #3498, Connor Tapp, GPL-3.0-or-later): The Outer
         # Worlds' story add-ons each carry one (ShaderArchive-Gorgon-GLSL_SWITCH.ushaderbytecode in Gorgonpakchunk0-Switch.pak), and ue_legacy_jobs leaves archived paks out
         found = LastShaders([])
         for nm, b in uepak.v1_archives(romfs, mains=main_v): found += ue_shaders(b, f'/ue_shaders/{tag}/{nm}')
         if found.uniq: results.append(('main', found.uniq, var_pairs(found), {})); ue_archived = True
         b = None
+    files += addon_files
     zdicts = {k: v for r in romfs_v + dlc_v for k, v in zs_dicts(r).items()}   # Tears of the Kingdom's zstd dictionaries (zs_dicts)
     J = int(os.environ.get('J', '8'))
     rd = os.environ.get('DM_SPLIT_RESUME')   # the phone's split (PackService): kept results from a stopped run
@@ -6304,7 +6306,7 @@ def split_once():   # PEANUTS: was main(); its outputs are written by save
         if rd:   # PEANUTS: on-device split support (see file header) — the direct, the targeted and the full scan keep their results apart, so a scan the one before fell back to resumes as that scan
             os.makedirs(rd, exist_ok=True)
             for f in os.listdir(rd):
-                if f not in ('direct', 'targeted', 'full', 'direct.failed', 'targeted.failed'): _remove(os.path.join(rd, f))   # an older split's results, kept in the folder itself (direct/*.failed: PEANUTS)
+                if f not in ('direct', 'targeted', 'full', 'direct.failed', 'targeted.failed', 'direct.addons', 'targeted.addons'): _remove(os.path.join(rd, f))   # an older split's results, kept in the folder itself (direct/*.failed: PEANUTS)
         if want is not None:
             big, todo = scan_jobs(files, want, main_v, nros, ue_archived=ue_archived)   # PEANUTS: ue_archived
             dg = scan_digest(inputs, big + todo + mains)
@@ -6315,13 +6317,18 @@ def split_once():   # PEANUTS: was main(); its outputs are written by save
             modes: list[tuple[str, dict | None, str]] = [('targeted', None, dg)]   # PEANUTS(upstream-candidate): direct mode carries its container table
             if os.environ.get('DM_SPLIT_DIRECT') == '1' and (dt := direct_targets(todo)):
                 modes.insert(0, ('direct', dt, hashlib.sha256((dg + repr(sorted(dt.items()))).encode()).hexdigest()))
+            extra = addon_jobs(addon_files, main_v, nros, ue_archived)   # 3DECKER-NX
             for mode, direct, mdg in modes:
                 failed = os.path.join(rd, mode + '.failed') if rd else None
                 if failed and os.path.isfile(failed) and open(failed).read().strip() == mdg: why = f'the {mode} scan\'s tables were found to differ from the profile\'s by an earlier run on these inputs'; continue
                 if direct: print(f'direct split: {len(direct):,} of {len(todo):,} file jobs read only their recorded containers ({sum(len(t) for t, _ in direct.values()):,} containers, DM_SPLIT_DIRECT); the other {len(todo) - len(direct):,} and the {len(big):,} archive jobs are scanned whole', flush=True)
                 stage(f'reading the {len(want):,} files that hold shaders')
                 try:
-                    out = split_tables(list(results), big, todo, dumps, J, common, zdicts, ScanCache(os.path.join(rd, mode), mdg) if rd else None, targeted=True, direct=direct)
+                    if extra:   # 3DECKER-NX: with every file of the add-ons; when those stop the split, the game's own files alone, as before
+                        try: out = split_tables(list(results), big + extra[0], todo + extra[1], dumps, J, common, zdicts,
+                                                ScanCache(os.path.join(rd, mode + '.addons'), scan_digest([mdg], extra[0] + extra[1])) if rd else None, targeted=True, direct=direct)
+                        except (Fallback, SystemExit) as e: extra = None; print(f'[RED] the add-ons\' shaders are left out: {e}', flush=True)
+                    if out is None: out = split_tables(list(results), big, todo, dumps, J, common, zdicts, ScanCache(os.path.join(rd, mode), mdg) if rd else None, targeted=True, direct=direct)
                     stage('comparing the shaders found with the app\'s list')
                     why = profile_differs(out, pairsout, psopairsout, version)   # PEANUTS: compare with the profile's active version
                 except Fallback as e: why = str(e)
@@ -6453,12 +6460,42 @@ def profile_files(files, main_v, version=None):
         return None, 'the profile\'s shader_map.tsv names no shaders (a provisional profile: the full scan finds them)'
     return want, None
 
+# 3DECKER-NX begin: the shaders of add-ons a profile does not know (DM_SPLIT_ADDONS)
+ADDON_SOURCES = ('/aoc/', '/ue_shaders/aoc/')   # what an add-on's map sources start with (split_once)
+
+def addons_unlisted():
+    """DM_SPLIT_ADDONS=1 (the phone's split) and a profile whose shader_map.tsv names no add-on file: it was made without the game's add-ons, so it cannot say which of
+    their files hold shaders. One that names some was made with them, and keeps the targeted scan of those files"""
+    m = GAME.table('shader_map.tsv')
+    if os.environ.get('DM_SPLIT_ADDONS') != '1' or not os.path.isfile(m): return False
+    with open(m, encoding='utf-8') as f: return not any(len(c := ln.split('\t', 5)) > 4 and c[4].startswith(ADDON_SOURCES) for ln in f)
+
+def addon_jobs(files, mains, nros, ue_archived):
+    """The scan's jobs of every file of the add-ons, for a targeted scan of such a profile (scan_jobs' two lists), or None. Planned apart from the game's files: with
+    want, an archive finder keeps only the entries the profile's map names"""
+    if not files or not addons_unlisted(): return None
+    try: big, todo = scan_jobs(files, mains=mains, nros=nros, ue_archived=ue_archived)
+    except (Exception, SystemExit) as e: print(f'[RED] the add-ons\' files cannot be listed, their shaders are left out: {e}', flush=True); return None
+    print(f'targeted split: and all {len(files):,} files of the add-ons, which the profile\'s shader_map.tsv does not name', flush=True)
+    return big, todo
+
+def without_addons(t):
+    """split_tables' tables less the shaders only an add-on has: what a split without the add-ons gives, but for the pairs of two of the game's own shaders that only an
+    add-on's file has ('more') and a changed cover of the single-stage vertex shaders ('covered')"""
+    extra = {r[3] for r in t['rows'] if r[4].startswith(ADDON_SOURCES)}
+    if not extra: return t
+    print(f'targeted split: {len(extra):,} shaders of the add-ons are not in the profile\'s tables', flush=True)
+    return {**t, 'rows': [r for r in t['rows'] if r[3] not in extra], 'more': True,
+            **{k: absent_tables(n, t[k], extra) for k, n in (('map', 'shader_map.tsv'), ('facts', 'shader_facts.tsv'), ('pairs', 'shader_pairs.tsv'), ('pso', 'pso_pairs.tsv'))}}
+# 3DECKER-NX end
+
 def profile_differs(t, pairsout, psopairsout, version=None):
     """None when each table the targeted scan made is the profile's byte for byte (the profile's tables are a full scan's of the same build), else which is not.
     A file that holds only shaders found earlier is named in no row's source, but its variations can still pair them (var_pairs, mesh_facts): unless the profile's
     shader_files.tsv lists it, the targeted scan leaves it out, and this comparison sends such a dump to the full scan. A table the profile does not have is not compared.
     A registered build may lack keys of the map (shader_optional.tsv: Mario Kart World 1.8.0 as update 917504 lacks one agl compute program). The targeted scan reads the
     file each such key's row names, so a key it did not find is not in the dump: the profile's tables less those keys (absent_tables) are what a full scan of it makes"""
+    if addons_unlisted(): t = without_addons(t)   # 3DECKER-NX
     # PEANUTS: most profiles have no optional keys. Only read their map for comparison below.
     absent = set()
     optional = optional_keys()
@@ -6482,6 +6519,9 @@ def profile_differs(t, pairsout, psopairsout, version=None):
                     may_lack = {ln.rstrip('\n').split('\t', 1)[1] for ln in f if ln.startswith(version + '\t')}
                 missing = may_lack.difference(tables_data(text))
                 want = ''.join(ln for ln in want.splitlines(keepends=True) if ln.rstrip('\r\n') not in missing)
+        if t.get('more') and name in ('shader_pairs.tsv', 'pso_pairs.tsv'):   # 3DECKER-NX: each of the profile's pairs, and any more (without_addons)
+            rows = set(tables_data(text))
+            if all(ln in rows or ln.split('\t')[0] in t['covered'] for ln in tables_data(want)): continue
         compare = version_map_rows if version and name == 'shader_map.tsv' else tables_data   # PEANUTS: compare records by key even if this version's source order differs
         # the comment lines are left out: they name the game and the split's wording at the time, which a newer split or a renamed profile changes
         # (Orbitals Deluxe Edition: its map's first line named the title ID, the split now writes the game's name, and every file was scanned in full)
@@ -6727,6 +6767,7 @@ def split_tables(results, big, files, dumps, J, common, zdicts, cache, targeted=
     mesh_pairs = {x for x in pairs if x[2:] in (('mesh',), ('task',))}; pairs -= mesh_pairs
     prog = {(a, b) for a, b, *t in pairs if t} - pairs; pairs = {x for x in pairs if len(x) == 2}
     sp, cover = separable_pairs(keys); pairs |= sp
+    covered = {v for v, _ in sp}
     if cover: print(f'single-stage programs: {len({v for v, _ in sp}):,} vertex shaders are paired with a cover of {len(cover)} pixel shader(s) ({" ".join(cover)})')
     order = sorted(keys, key=lambda k: (group(keys[k][0]), keys[k][0], k))   # the same input gives byte-identical output
     for key in order:
@@ -6771,7 +6812,7 @@ def split_tables(results, big, files, dumps, J, common, zdicts, cache, targeted=
                + f'; compute shader answers {len(facts)} rows')
     tfiles = ('# kind: evidence  the RomFS files the split found shaders in, first appearances or not (generated by dm/gfx/tools/shader_split.py with DM_SPLIT_FILES, do not edit): '
               'the targeted split reads these and the files shader_map.tsv names\n' + ''.join(r + '\n' for r in holding))
-    return {'keys': keys, 'store': store, 'order': order, 'rows': rows, 'map': tmap, 'facts': tfacts, 'pairs': tpairs, 'pso': tpso, 'files': tfiles, 'npairs': len(pairs), 'bad': bad, 'summary': summary}
+    return {'keys': keys, 'store': store, 'order': order, 'rows': rows, 'map': tmap, 'facts': tfacts, 'pairs': tpairs, 'pso': tpso, 'files': tfiles, 'npairs': len(pairs), 'covered': covered, 'bad': bad, 'summary': summary}
 
 def write_outputs(t, pkg, mapout, factsout, pairsout, psopairsout):
     """The package (each record written as it is made: the package is never in memory whole) and the tables of split_tables"""
