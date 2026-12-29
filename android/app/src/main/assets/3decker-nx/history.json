@@ -4561,6 +4561,26 @@
  },
  "entries": [
   {
+   "id": "2.0.4-tiron-cada-60",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "rendimiento",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "En algunos juegos había un tirón pequeño cada 60 imágenes, más o menos una vez por segundo a 60 fps. Era un repaso de la memoria que detenía el juego. Ahora ese repaso se hace aparte o repartido entre varias imágenes. Falta comprobarlo en un teléfono: si sigues notando el tirón, envía un reporte.",
+    "pt": "Em alguns jogos havia uma travadinha a cada 60 quadros, mais ou menos uma vez por segundo a 60 fps. Era uma verificação da memória que parava o jogo. Agora ela é feita à parte ou dividida entre vários quadros. Falta conferir em um celular: se você ainda notar a travadinha, envie um relatório.",
+    "en": "Some games had a small hitch every 60 frames, about once a second at 60 fps. It was a check of the memory that held the game up. It is now done on the side or spread over several frames. It still has to be checked on a phone: if you still notice the hitch, send a report."
+   },
+   "area": "app",
+   "reports": [
+    3030
+   ]
+  },
+  {
    "id": "2.0.4-resonance-102-fps",
    "version": "2.0.4",
    "date": "-",

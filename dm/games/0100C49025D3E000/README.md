@@ -138,9 +138,12 @@ without a row the game keeps 30 fps at the right speed (the simulation at 60 and
 case, where a compute shader's write undoes most of them: `storage` is 0 to 1 on Adreno. Which rule keeps the first target at 1x is not in any report: #3784 (2.0.2, Mali, the scale at 1x) lists the images
 refused (content 205, square 100, shape 4), not which of them shares a pass. The `res scale:` line now says it (`passes undone by a target of rule`). Until such a log is here no rule is changed.
 
-## 3decker-NX: a long frame about once a second (open)
+## 3decker-NX: a long frame about once a second (changed, not tested with the game)
 
 Report #3030 (Adreno 735, 60 fps, stutter of unknown cause 60 %): the 6 `[longframe]` lines whose texture prepare is led by `pool reads and pruning` (3.6 to 4.9 ms, frames of 21 to 27 ms, the game waiting for the
 texture lock) are all at the same frame number modulo 60. Two jobs of the replay run every 60 frames under that lock (`vka_tex.c`): the search for dead images and the check of the phone's memory
 (`/proc/meminfo`, `/proc/pressure/memory`, the driver's memory budget). It is not this game's alone: many other reports with two or more such lines have all of them at one remainder. From this version the line names which of the
-two it is (`the search for dead images`, `the memory check`); the one that costs it can then leave the lock. The other stutter of #1845 and #1854 (most of it unknown or the GPU) has no such pattern.
+two it is (`the search for dead images`, `the memory check`); both have left it since (`DM_VK_IMG_BG`, default 1; `0` = as before): the memory is read by
+a thread of its own, and the search goes over several frames with one walk of the texture registry instead of one for each image whose object is gone. This game keeps its dead images (no `baseline`), so
+the search went on every 60 frames for a log line that had ended. In a synthetic test on a PC (3,000 images, 300 of them without their object, 290,000 texture IDs) its longest frame went from 220 to 2 ms, and a
+memory check made 4 ms slower from 4.2 to 0.06 ms. Which of the two it was on the phone is not known. The other stutter of #1845 and #1854 (most of it unknown or the GPU) has no such pattern.
