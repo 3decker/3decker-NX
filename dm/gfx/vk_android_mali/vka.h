@@ -391,7 +391,7 @@ typedef struct vka_img {
     uint8_t mali_astc_out;   // M9C-D: transcoded to ASTC 4x4 LDR when DM_VK_MALI_TEX_OUTPUT=1
     uint8_t gl_ahb;          // PEANUTS: the image of a GL texture's AHardwareBuffer, imported (vka_tex.c img_create_gl, vka_gl.c): GL draws its content
     uint64_t last_frame;
-    uint64_t wr_last; uint32_t wr_run;   // PEANUTS: the newest frame of a GPU write (0 = none) and its run of close written frames (vktl_gpu_wrote): whether the game draws it again (vktl_gpu_redrawn) (3DECKER-NX: d6c53de08)
+    uint64_t wr_last; uint32_t wr_run;   // PEANUTS: the newest frame of a GPU write (0 = none) and its run of close written frames (vktl_gpu_wrote): whether the game draws it again (vktl_gpu_redrawn) (3DECKER-NX: d6c53de08, + 24 with kheld, hnext, hfence)
     uint8_t zkept;           // 3DECKER-NX, from peanuts-native #3755: a depth target vka_tex_depth_follow has noted since the image was made
     uint16_t wgen;           // 3DECKER-NX: counts the image's GPU writes (vka_mixdepth.h); in what was padding, so the sizes below stay
     uint64_t linger;         // PEANUTS: the frame a GPU-drawn image's last texture object was finalized in, kept for one of the same storage and shape (vka_tex.c linger_*); 0 = not lingering
@@ -462,10 +462,11 @@ typedef struct vka_img {
     int32_t reg_id;    // the texture ID img_registered_locked last found it under (0: none), under g_tmu (3DECKER-NX: abda70601)
     int idl;   // 3DECKER-NX: evicted with others: the chain of its texture IDs, -1 = none yet; 0 outside that (vka_tex.c vka_ids_collect)
     uint32_t slots;   // 3DECKER-NX: the pool table slots that hold a view of it, a chain (vka_poolslot.h vkps_link), under g_tmu
+    uint32_t kheld; struct vka_img *hnext; uint64_t hfence;   // 3DECKER-NX: let go but kept while submissions read it through its slots (vka_tex.c img_let); kheld: its level children kept so
 } vka_img;
 // The image family and texel buffer switches (DM_VK_IMG_FAMILY, DM_VK_TBUF_STATIC) leave these as they were: the sizes and the offset below are
-// the ones before them on 64-bit Android (arm64-v8a). A change of either struct for another reason updates the numbers (PEANUTS: 808 with wr_last, wr_run; 3DECKER-NX: d6c53de08)
-_Static_assert(sizeof(void *) != 8 || (sizeof(vka_imem) == 40 && sizeof(vka_img) == 816 && __builtin_offsetof(vka_img, gl_ahb) == 270), "vka_imem / vka_img layout");   // Mali: 270 (its mali_bc_dec / mali_astc_out bytes come before gl_ahb)
+// the ones before them on 64-bit Android (arm64-v8a). A change of either struct for another reason updates the numbers (PEANUTS: 808 with wr_last, wr_run; 3DECKER-NX: d6c53de08, + 24 with kheld, hnext, hfence)
+_Static_assert(sizeof(void *) != 8 || (sizeof(vka_imem) == 40 && sizeof(vka_img) == 840 && __builtin_offsetof(vka_img, gl_ahb) == 270), "vka_imem / vka_img layout");   // Mali: 270 (its mali_bc_dec / mali_astc_out bytes come before gl_ahb)
 // PEANUTS begin: resolution scale (DM_RES_SCALE, live: vka_rs_live): vka_resscale.h the arithmetic, vka_resscale.inc (in vka_tex.c) the images and what the rest is for
 #include "vka_resscale.h"
 #include "vka_imgdecl.h"   // PEANUTS: the formats its shader images declare (vka_shader.c, vka_draw.c)

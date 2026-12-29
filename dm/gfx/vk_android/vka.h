@@ -411,10 +411,11 @@ typedef struct vka_img {
     uint32_t dg_n, dg_same; uint64_t dg_bytes, dg_hash;   // PEANUTS: DM_VK_REUP_LOG (vka_tex.c reup_note): re-uploads since the last line, those whose bytes matched the previous one, bytes, that hash
     int idl;   // 3DECKER-NX: evicted with others: the chain of its texture IDs, -1 = none yet; 0 outside that (vka_tex.c vka_ids_collect)
     uint32_t slots;   // 3DECKER-NX: the pool table slots that hold a view of it, a chain (vka_poolslot.h vkps_link), under g_tmu
+    uint32_t kheld; struct vka_img *hnext; uint64_t hfence;   // 3DECKER-NX: let go but kept while submissions read it through its slots (vka_tex.c img_let); kheld: its level children kept so
 } vka_img;
 // The image family and texel buffer switches (DM_VK_IMG_FAMILY, DM_VK_TBUF_STATIC) leave these as they were: the sizes and the offset below are
-// the ones before them on 64-bit Android (arm64-v8a). A change of either struct for another reason updates the numbers (PEANUTS: 848 with wr_last, wr_run and the re-upload fields; 3DECKER-NX: + 8 with idl)
-_Static_assert(sizeof(void *) != 8 || (sizeof(vka_imem) == 40 && sizeof(vka_img) == 856 && __builtin_offsetof(vka_img, gl_ahb) == 268), "vka_imem / vka_img layout");
+// the ones before them on 64-bit Android (arm64-v8a). A change of either struct for another reason updates the numbers (PEANUTS: 848 with wr_last, wr_run and the re-upload fields; 3DECKER-NX: + 8 with idl, + 24 with kheld, hnext, hfence)
+_Static_assert(sizeof(void *) != 8 || (sizeof(vka_imem) == 40 && sizeof(vka_img) == 880 && __builtin_offsetof(vka_img, gl_ahb) == 268), "vka_imem / vka_img layout");
 // PEANUTS begin: resolution scale (DM_RES_SCALE, live: vka_rs_live): vka_resscale.h the arithmetic, vka_resscale.inc (in vka_tex.c) the images and what the rest is for
 #include "vka_resscale.h"
 #include "vka_imgdecl.h"   // PEANUTS: the formats its shader images declare (vka_shader.c, vka_draw.c)

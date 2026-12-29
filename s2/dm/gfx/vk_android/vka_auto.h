@@ -12,7 +12,7 @@
 #include <string.h>
 #include "vka_psogate.h"
 
-enum { VKA_DRV_QCOM = 8, VKA_DRV_ARM = 9, VKA_DRV_TURNIP = 18, VKA_DRV_RADV = 3, VKA_DRV_SAMSUNG = 21 };   // VK_DRIVER_ID_QUALCOMM_PROPRIETARY, VK_DRIVER_ID_ARM_PROPRIETARY, VK_DRIVER_ID_MESA_TURNIP (vka_dev.c checks them against the Vulkan header)
+enum { VKA_DRV_QCOM = 8, VKA_DRV_ARM = 9, VKA_DRV_TURNIP = 18, VKA_DRV_RADV = 3, VKA_DRV_SAMSUNG = 21 };   // VK_DRIVER_ID_QUALCOMM_PROPRIETARY, VK_DRIVER_ID_ARM_PROPRIETARY, VK_DRIVER_ID_MESA_TURNIP, VK_DRIVER_ID_MESA_RADV, VK_DRIVER_ID_SAMSUNG_PROPRIETARY (vka_dev.c checks them against the Vulkan header)
 
 // Swap2 721e0c3c (seedds, GPL-3.0): Qualcomm's own driver before 512.891 writes nothing for a vkCmdFillBuffer below 64 KiB whose offset in its buffer is a multiple of 64 KiB
 // other than 0 (measured there on 512.800.75, an Adreno 830; 512.891.14 and .17 write them all). vka_dev.c fill_install writes those with vkCmdUpdateBuffer

@@ -64,12 +64,17 @@ int main(void) {
     n = vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_QCOM, .qcom_old = 1, .memu = 1}, r, 16);
     CHECK(!val(r, n, "DM_VK_VIN_DYN"), "old Qualcomm without the extension: nothing to turn off");
 
-    // Arm's own driver (Mali): a refused compute pipeline once more, and none of the others' rules
+    // Arm's own driver (Mali): a refused compute pipeline once more, the pool slots of images that go written again, and none of the others' rules
     n = vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_ARM, .mesh_ext = 1, .vin_dyn_ext = 1, .prof_one_lane = 1, .prof_prepass_cut = 1, .prof_oq_split = 1}, r, 16);
-    CHECK(n == 1 && (v = val(r, n, "DM_VK_CS_RETRY")) && !strcmp(v, "1"), "Arm: compute pipelines tried again (%d rules)", n);
+    CHECK(n == 2 && (v = val(r, n, "DM_VK_CS_RETRY")) && !strcmp(v, "1") && (v = val(r, n, "DM_VK_POOL_SLOT_RETIRE")) && !strcmp(v, "1"), "Arm: compute pipelines tried again, pool slots written again (%d rules)", n);
 
-    // Another driver (Samsung's, 21): nothing; the cap on the output is kept
-    CHECK(vka_auto_rules(&(vka_auto_in){.driver_id = 21, .mesh_ext = 1, .vin_dyn_ext = 1, .prof_one_lane = 1, .prof_prepass_cut = 1, .prof_oq_split = 1}, r, 16) == 0, "other driver: no rule");
+    // RADV and Samsung's driver (the Xclipse GPUs): the pool slots alone
+    for (int k = 0; k < 2; k++) {
+        n = vka_auto_rules(&(vka_auto_in){.driver_id = k ? VKA_DRV_SAMSUNG : VKA_DRV_RADV, .mesh_ext = 1, .vin_dyn_ext = 1, .prof_one_lane = 1, .prof_prepass_cut = 1, .prof_oq_split = 1}, r, 16);
+        CHECK(n == 1 && (v = val(r, n, "DM_VK_POOL_SLOT_RETIRE")) && !strcmp(v, "1"), "%s: pool slots written again, nothing else (%d rules)", k ? "Samsung" : "RADV", n);
+    }
+    // Another driver (Imagination's, 7): nothing; the cap on the output is kept
+    CHECK(vka_auto_rules(&(vka_auto_in){.driver_id = 7, .mesh_ext = 1, .vin_dyn_ext = 1, .prof_one_lane = 1, .prof_prepass_cut = 1, .prof_oq_split = 1}, r, 16) == 0, "other driver: no rule");
     CHECK(vka_auto_rules(&(vka_auto_in){.driver_id = VKA_DRV_TURNIP}, r, 2) == 2, "at most max rules");
 
     // The line
