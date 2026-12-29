@@ -6497,8 +6497,21 @@ def addon_jobs(files, mains, nros, ue_archived):
     if not files or not addons_unlisted(): return None
     try: big, todo = scan_jobs(files, mains=mains, nros=nros, ue_archived=ue_archived)
     except (Exception, SystemExit) as e: print(f'[RED] the add-ons\' files cannot be listed, their shaders are left out: {e}', flush=True); return None
-    print(f'targeted split: and all {len(files):,} files of the add-ons, which the profile\'s shader_map.tsv does not name', flush=True)
+    whole = [j for j in todo if len(j) == 2 and addon_too_large(*j)]
+    if whole:
+        print(f'targeted split: {len(whole)} add-on file(s) of {LARGE_FILE >> 20} MB or more that no archive reader takes are not read, any shader in them is left out (first: {whole[0][1]})', flush=True)
+        todo = [j for j in todo if j not in whole]
+    print(f'targeted split: and {"the other" if whole else "all"} {len(files) - len(whole):,} files of the add-ons, which the profile\'s shader_map.tsv does not name', flush=True)
     return big, todo
+
+def addon_too_large(path, rel):
+    """Whether scan_whole would hold this whole file in memory, LARGE_FILE bytes or more of it (a video, an archive of an unknown kind): Android closes a phone's split
+    for less, and before DM_SPLIT_ADDONS no targeted scan opened it. A Unity bundle and the files of the archive readers are read in parts"""
+    try:
+        if os.path.getsize(path) < LARGE_FILE: return False
+        with open(path, 'rb') as f: head = f.read(shader_readers.HEAD)
+        return head[:8] != b'UnityFS\0' and not any(r.takes(_SS, path, rel, head, (path, rel)) for r in shader_readers.READERS)
+    except OSError: return False   # scan_file says why it cannot be read
 
 def without_addons(t):
     """split_tables' tables less the shaders only an add-on has: what a split without the add-ons gives, but for the pairs of two of the game's own shaders that only an

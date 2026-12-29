@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import zlib  # PEANUTS(upstream-candidate): compressed ARC fixture
 from pathlib import Path
 from unittest import mock
@@ -387,6 +388,16 @@ class Targeted(unittest.TestCase):
         self.same(full, t)
         t, said = self.split('without', True, addon=dlc)   # the PC's pack_android.py, whose library is the profile's list
         self.same(own, t)
+
+    def test_a_large_addon_file_of_no_known_kind_is_not_read(self):
+        """A phone has no memory for a video or an unknown archive read whole; the add-on's other files are still read"""
+        own, _ = self.split('own', False); self.profile_from(own)
+        dlc = self.addon(hero=bnsh(vs(5), ps(5)), movie=b'no shaders here' * 2000)
+        with mock.patch.dict(os.environ, DM_SPLIT_LARGE='20000'): t, said = self.split('targeted', True, addon=dlc, addons='1')
+        self.assertIn('1 add-on file(s) of 0 MB or more that no archive reader takes are not read', said)
+        self.assertIn('aoc/1/Chr/movie.bnsh', said)
+        self.assertIn('progress: 3/3', said)
+        self.assertEqual(self.keys(t) - self.keys(own), {self.key(vs(5)), self.key(ps(5))})
 
     def test_with_an_addon_the_games_own_shaders_are_still_compared(self):
         self.write('Zdup/cross.bnsh', bnsh(vs(1), ps(2)))   # a pair the targeted scan does not see
