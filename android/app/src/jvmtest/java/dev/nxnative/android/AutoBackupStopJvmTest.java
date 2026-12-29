@@ -90,7 +90,7 @@ public final class AutoBackupStopJvmTest {
             t.start();
             while (t.isAlive()) {
                 File f = partial(backups);
-                if (at < 0 ? SaveStore.inUse(save) : f != null && count(f) >= at) break;
+                if (at < 0 ? SaveStore.heldHere(save) : f != null && count(f) >= at) break;
             }
             p.getOutputStream().write('\n'); p.getOutputStream().flush();
             String ms = out.readLine();
@@ -118,7 +118,7 @@ public final class AutoBackupStopJvmTest {
             File from = r.backup.dir;
             Thread t = new Thread(() -> { try { if (w == 0) SaveStore.backup(save, backups, "mine"); else SaveStore.restore(from, save, backups, "before"); } catch (Throwable e) { end[0] = e; } });
             t.start();
-            while (t.isAlive() && !SaveStore.inUse(save)) Thread.sleep(1);
+            while (t.isAlive() && !SaveStore.heldHere(save)) Thread.sleep(1);   // (not inUse: it takes the lock for a moment, which could refuse the copy)
             p.getOutputStream().write('\n'); p.getOutputStream().flush();
             String ms = out.readLine();
             t.join();

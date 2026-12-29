@@ -1,5 +1,6 @@
 """The texture pool's slots when an image goes: both engines' own code (vka_tex.c, cut out) with a GPU that lags behind. No slot may hold a view that is destroyed before
 the submissions recorded after it are done: a shader reads any slot of the pool by a handle from memory, and the host cannot see which."""
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -168,7 +169,7 @@ class PoolSlotRetire(unittest.TestCase):
             self.assertEqual(b.returncode, 0, b.stderr[:6000])
             out = []
             for mode in ('0', '1', '2', '3'):   # a texture object finalized, a pool finalized, both, and images made again with a freed handle
-                r = subprocess.run([str(x), mode], capture_output=True, text=True, env={'ASAN_OPTIONS': 'detect_leaks=0'})
+                r = subprocess.run([str(x), mode], capture_output=True, text=True, env={**os.environ, 'ASAN_OPTIONS': 'detect_leaks=0'})
                 self.assertEqual(r.returncode, 0, r.stdout + r.stderr[:4000])
                 out.append(int(r.stdout))
             return out
