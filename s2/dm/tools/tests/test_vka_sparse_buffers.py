@@ -73,6 +73,7 @@ int vka_map_ranges(void) { return 1; }
 uint64_t nvn_sparse_gen(void); uint64_t vka_map_gen(void) { return g_sg_gen + nvn_sparse_gen(); }
 void nvn_sparse_late(uint64_t a, uint64_t n);
 uint64_t vka_frame(void) { return 1; }
+static int short_fix(uint64_t addr, uint64_t want, uint64_t run, int writes, int whole_pool, const char *what, VkBuffer *b, VkDeviceSize *o) { return 0; }   // no copy of a cut range here (test_short_ranges.py)
 static int vka_hung(void) { return 0; }
 static uint64_t vka_rp_fence(void) { return 1; }
 static void vka_after(uint64_t f, void (*fn)(void *), void *arg) { fn(arg); }
@@ -171,7 +172,7 @@ int main(void) {
     buf_copy(src, va + 0x1ff0, 48);
     assert(copied == 48 && copies == 2 && write_dst == pa);
     VkDescriptorBufferInfo bi;
-    assert(ssbo_desc(va + 0xff0, 48, 0, &bi, &p) && bi.buffer == 2 && bi.offset == 0x1ff0 && bi.range == 48);
+    assert(ssbo_desc(va + 0xff0, 48, 0, 0, &bi, &p) && bi.buffer == 2 && bi.offset == 0x1ff0 && bi.range == 48);
     assert(mdi_ranges(va + 0xff0, va, 3, 20, 20, &b, &o, &cb, &co) && o == 0x1ff0 && co == 0x1000);
     assert(!mdi_ranges(va + 0x1ff0, va, 3, 20, 20, &b, &o, &cb, &co));
     assert(!mdi_ranges(va + 1, va, 1, 16, 16, &b, &o, &cb, &co));
@@ -185,18 +186,18 @@ int main(void) {
     copied = copies = 0;
     buf_update(phys, va + 0x1ff0, 48);
     assert(copied == 48 && copies == 2 && write_dst == pa);
-    assert(!ssbo_desc(va + 0x1ff0, 48, 0, &bi, &p));
+    assert(!ssbo_desc(va + 0x1ff0, 48, 0, 0, &bi, &p));
     assert(errors == 2);
     sparse_buffer_need(va + 0x1ff0, 48);
     assert(recorded == 96 && need == pa);
     vpt_set(&v, 0, 0x1000, phys + 0x4000);
-    assert(ssbo_desc(va, 64, 0, &bi, &p) && bi.offset == 0x4000);
+    assert(ssbo_desc(va, 64, 0, 0, &bi, &p) && bi.offset == 0x4000);
     sg[1].head = 0x100;
-    assert(ssbo_desc(va, 64, 0, &bi, &p) && bi.offset == 0x4100 && p == pa + 0x4000);
+    assert(ssbo_desc(va, 64, 0, 0, &bi, &p) && bi.offset == 0x4100 && p == pa + 0x4000);
     sg[1].head = 0;
     vpt_set(&v, 0, 0x1000, NULL);
-    assert(!ssbo_desc(va, 64, 0, &bi, &p));
-    assert(ssbo_desc(pa, 64, 0, &bi, &p) && bi.offset == 0);
+    assert(!ssbo_desc(va, 64, 0, 0, &bi, &p));
+    assert(ssbo_desc(pa, 64, 0, 0, &bi, &p) && bi.offset == 0);
     assert(p == pa);
     sparse_buffer_need(va + 0x3000, 64);  // recorded before mapping
     assert(recorded == 96);
@@ -241,16 +242,16 @@ int main(void) {
     vka_vp_bits = 511; g_rlc_tp = __builtin_thread_pointer(); errors = 0;
     vpt_set(&v, 0, 0x4000, NULL); vpt_set(&v, 0, 0x1000, phys + 0x4000); vpt_set(&v, 0x2000, 0x1000, phys + 0x1000);
     for (int again = 0; again < 2; again++) {
-        assert(ssbo_desc(va, 0x3000, 1, &bi, &p) && bi.buffer == WINDOW && bi.range == 0x3000 && !errors);
+        assert(ssbo_desc(va, 0x3000, 1, 0, &bi, &p) && bi.buffer == WINDOW && bi.range == 0x3000 && !errors);
         uint64_t at = bi.offset >> 12;
         assert(seen[at].mem == 22 && seen[at].off == 0x4000 && !seen[at + 1].mem && seen[at + 2].mem == 22 && seen[at + 2].off == 0x1000);
     }
-    assert(ssbo_desc(va, 0, 1, &bi, &p) && bi.buffer == WINDOW && bi.range == V.sb_range);   // a list bound with no size
+    assert(ssbo_desc(va, 0, 1, 0, &bi, &p) && bi.buffer == WINDOW && bi.range == V.sb_range);   // a list bound with no size
     vpt_set(&v, 0x2000, 0x1000, NULL); vpt_set(&v, 0x1000, 0x1000, phys);   // the window follows the mappings
-    assert(ssbo_desc(va, 0x3000, 1, &bi, &p) && bi.buffer == WINDOW);
+    assert(ssbo_desc(va, 0x3000, 1, 0, &bi, &p) && bi.buffer == WINDOW);
     assert(seen[(bi.offset >> 12) + 1].mem == 22 && !seen[(bi.offset >> 12) + 1].off && !seen[(bi.offset >> 12) + 2].mem);
     vpt_set(&v, 0, 0x4000, NULL);
-    assert(!ssbo_desc(va, 0x3000, 1, &bi, &p) && errors == 1);   // nothing mapped: no buffer (a null descriptor)
+    assert(!ssbo_desc(va, 0x3000, 1, 0, &bi, &p) && errors == 1);   // nothing mapped: no buffer (a null descriptor)
     g_nvp = 0; free(v.buffer_pages); v.buffer_pages = NULL;
     assert(!nvn_sparse_buffer_run(va + 0x1000, 4, &p));
     for (int i = 0; i < g_nvw; i++) free(g_vw[i].p);
