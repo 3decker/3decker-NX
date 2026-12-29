@@ -332,11 +332,10 @@ static void failures(void) {
       CHECK(is("a", "new") && is("d/b", "new b") && is("z", "old z"), "the next commit that goes through holds both changes, not one");
       put("save:/a", "old"); put("save:/d/b", "old b"); CHECK(h_fs_Commit("save") == RES_OK && old_whole(), "back"); }
 }
-#ifdef DM_S2
-// The Switch 2 host's own protections
+// Saves that are not to be written, and two saves committed together
 static Result mount_two(const char *name, char *o, size_t n) { snprintf(o, n, "%s-2", S); return mount_ex(name, o, 0, 1, 0); }
 static int in(const char *dir, const char *rel, const char *want) { char was[900]; strcpy(was, S); snprintf(S, sizeof S, "%s", dir); int r = is(rel, want); strcpy(S, was); return r; }
-static void s2_rename_ro(void) {   // a rename into a save that fell back to read-only
+static void own_rename_ro(void) {   // a rename into a save that fell back to read-only
     char o[1100]; make_old(); restart(); CHECK(mount_two("other", o, sizeof o) == RES_OK && put("other:/m", "moved") == RES_OK && h_fs_CreateDirectory("other:/dir") == RES_OK && h_fs_Commit("other") == RES_OK, "a second save");
     char w[1100]; snprintf(w, sizeof w, "%s.work", S); rm_tree(w);
     setenv("DM_TEST_FS_FAILAT", "mountclone:2", 1); CHECK(mount_save() == RES_OK && g_mnt[1].ro, "the first is mounted read-only"); setenv("DM_TEST_FS_FAILAT", "", 1);
@@ -346,7 +345,7 @@ static void s2_rename_ro(void) {   // a rename into a save that fell back to rea
     int n = notices; CHECK(put("other:/m", "moved 2") == RES_OK && h_fs_Commit("other") == RES_OK && notices == n && in(o, "m", "moved 2"), "and the other save goes on");
 }
 static void text(const char *p, const char *t) { FILE *f = fopen(p, "wb"); if (f) { fputs(t, f); fclose(f); } }
-static void s2_restore_left(void) {   // the launcher was stopped in a restore: its set file is there, and maybe a copy with a marker for one part only
+static void own_restore_left(void) {   // the launcher was stopped in a restore: its set file is there, and maybe a copy with a marker for one part only
     char dev[1000], set[1100], copy[1100], neu[1100], pend[1100], w[1100], f[1200]; struct stat st;
     snprintf(dev, sizeof dev, "%s_device", S); snprintf(set, sizeof set, "%s.restore-set", S); snprintf(copy, sizeof copy, "%s.restore", S);
     snprintf(neu, sizeof neu, "%s.new", S); snprintf(pend, sizeof pend, "%s.pend1", S); snprintf(w, sizeof w, "%s.work", S);
@@ -367,7 +366,7 @@ static void s2_restore_left(void) {   // the launcher was stopped in a restore: 
     char o[1100]; snprintf(f, sizeof f, "%s-2.restore-set", S); text(f, "names"); restart();
     CHECK(mount_save() == RES_OK && !g_mnt[0].ro && mount_two("other", o, sizeof o) == RES_OK && g_mnt[1].ro, "only the save it names");
 }
-static void s2_commit_list(void) {   // nn::fs::Commit(names, count)
+static void own_commit_list(void) {   // nn::fs::Commit(names, count)
     char o[1100], c[1100]; make_old(); CHECK(mount_two("other", o, sizeof o) == RES_OK && put("other:/m", "old m") == RES_OK && h_fs_Commit("other") == RES_OK && mount_ex("alias", S, 0, 1, 0) == RES_OK, "two saves, one with two names");
     snprintf(c, sizeof c, "%s.cache", S); CHECK(mount_ex("cache", c, 0, 0, 0) == RES_OK && mount_ex("rom", S, 1, 0, 0) == RES_OK, "a storage without a transaction, and one that is read-only");
     const char *const all[] = {"save", "cache", "other", "alias", "save"}, *const rev[] = {"other", "save"}, *const gone[] = {"save", "other", "no"}, *const nul[] = {"save", NULL}, *const ro[] = {"save", "rom"};
@@ -402,7 +401,8 @@ static int lists(int argc, char **argv) {   // <save folder> [STOP_AT [FULL_AT [
     int a = is("a", "new") && is("z", NULL) && is("d/b", "old b") ? 1 : old_whole() ? 0 : 9, b = in(o, "m", "new m") && in(o, "k", "new k") ? 1 : in(o, "m", "old m") && in(o, "k", NULL) ? 0 : 9;
     return a == 9 || b == 9 || b > a ? 13 : 10 + a + b;   // 10 both old, 11 the first new, 12 both new
 }
-static void s2_deletes(void) {   // a delete the storage refused; the game does not look and commits
+#ifdef DM_S2
+static void own_deletes(void) {   // a delete the storage refused; the game does not look and commits
     static const int storage[] = {EIO, ENOSPC, EROFS, EMFILE, ENOMEM}, name[] = {EPERM, EACCES, EINVAL, ENAMETOOLONG, ENOTSUP};
     make_old(); CHECK(h_fs_CreateDirectory("save:/v") == RES_OK && h_fs_Commit("save") == RES_OK && old_whole(), "a save");
     for (int k = 0; k < N(storage); k++) for (int m = 0; m < 6; m++) {   // a file, an empty folder, a folder and its contents, one emptied; then the folder that cannot be listed to find the name
@@ -432,15 +432,43 @@ static void s2_deletes(void) {   // a delete the storage refused; the game does 
     CHECK(h_fs_Commit("save") == RES_OK && notices == n && is("n", "new n"), "do not taint the save");
 }
 #endif
+static int play(unsigned seed) {   // a game that goes on whatever it is answered: files and folders made, moved within a save and between two, a temporary storage and the save, deleted, and committed by name and by list
+    static const char *const at[] = {"/a", "/b", "/d", "/d/x", "/d/y", "/e", "/e/f/z", "/Name"}, *const mnt[] = {"save", "save", "other", "temp"}; char o[1100], t[1100]; snprintf(t, sizeof t, "%s.temp", S); mkdir(t, 0755);
+    static const char *const one[] = {"save", "temp", "save"}, *const no[] = {"save", "no"};
+    mount_save(); mount_two("other", o, sizeof o); mount_ex("temp", t, 0, 0, 0);
+#define R(n) ((seed = seed * 1103515245u + 12345u) >> 16) % (n)
+    for (int i = 0; i < 400; i++) {
+        char p[64], q[64], text[32]; int k = R(4); snprintf(p, sizeof p, "%s:%s", mnt[k], at[R(8)]); k = R(4); snprintf(q, sizeof q, "%s:%s", mnt[k], at[R(8)]); snprintf(text, sizeof text, "text %d", i);
+        const int what = R(16); long r = 0;
+        switch (what) {
+        case 0: case 1: case 2: case 3: r = put(p, text); break;
+        case 4: case 5: case 6: r = h_fs_RenameFile(p, q); break;
+        case 7: case 8: r = h_fs_RenameDir(p, q); break;
+        case 9: r = h_fs_CreateDirectory(p); break;
+        case 10: r = h_fs_DeleteFile(p); break;
+        case 11: r = R(3) ? h_fs_DeleteDir(p) : h_fs_DeleteDirRec(p); break;
+        case 12: r = h_fs_Commit("save"); break;
+        case 13: r = h_fs_Commit("other"); break;
+        case 14: r = h_fs_CommitList(one, 1 + R(3)); break;
+        case 15: r = R(2) ? h_fs_CommitList(no, 2) : has(p); break;
+        }
+        printf("%d %s %s %lx\n", what, p, q, r);
+    }
+#undef R
+    printf("%d notices, read-only %d %d\n", notices, g_mnt[0].ro, g_mnt[1].ro); return 0;
+}
 int main(int argc, char **argv) {   // <what> <save folder> [STOP_AT [FULL_AT [FULL_N]]]
     snprintf(S, sizeof S, "%s", argv[2]); for (char *p = S; *p; p++) if (*p == '\\') *p = '/';
     if (!strcmp(argv[1], "all")) { char t[1000]; snprintf(t, sizeof t, "%s.temp", S); all(t); fprintf(stderr, "%d checks, %d failed\n", checks, fails); return fails != 0; }
     if (!strcmp(argv[1], "failures")) { failures(); fprintf(stderr, "%d checks, %d failed\n", checks, fails); return fails != 0; }
+    static const struct { const char *what; void (*run)(void); } own[] = {{"rename_ro", own_rename_ro}, {"restore_left", own_restore_left}, {"commit_list", own_commit_list},
 #ifdef DM_S2
-    static const struct { const char *what; void (*run)(void); } s2[] = {{"rename_ro", s2_rename_ro}, {"restore_left", s2_restore_left}, {"commit_list", s2_commit_list}, {"deletes", s2_deletes}};
-    for (int i = 0; i < N(s2); i++) if (!strcmp(argv[1], s2[i].what)) { s2[i].run(); fprintf(stderr, "%d checks, %d failed\n", checks, fails); return fails != 0; }
-    if (!strcmp(argv[1], "list") || !strcmp(argv[1], "looklist")) return lists(argc, argv);
+        {"deletes", own_deletes},
 #endif
+    };
+    for (int i = 0; i < N(own); i++) if (!strcmp(argv[1], own[i].what)) { own[i].run(); fprintf(stderr, "%d checks, %d failed\n", checks, fails); return fails != 0; }
+    if (!strcmp(argv[1], "list") || !strcmp(argv[1], "looklist")) return lists(argc, argv);
+    if (!strcmp(argv[1], "play")) return play((unsigned)atol(argv[3]));
     if (!strcmp(argv[1], "make")) { make_old(); return !old_whole(); }
     if (!strcmp(argv[1], "afresh") || !strcmp(argv[1], "erase")) {   // the game's start after a mount: deletes all and writes on, stopped before one change to the disk
         mount_save(); steps = 0; stop_at = argc > 3 ? atol(argv[3]) : -1; if (argc > 4) full_at = atol(argv[4]); if (argc > 5) full_n = atol(argv[5]);
@@ -499,7 +527,7 @@ def source(host):
     if s1: parts.append('static int sd_view_has(const char *p) { (void)p; return 0; }\n')
     parts += [between(fs, 'static Result err_res(', '// ---------- Mount'), between(fs, 'static const char *cache_dir(', '\n') + '\n',
               between(fs, 'HLE_FORCE("_ZN2nn2fs17MountCacheStorageEPKci"', 'HLE_FORCE("_ZN2nn2fs17MountCacheStorageEPKc"'),
-              between(fs, 'static Result commit_mount_locked(' if s1 else 'enum { COMMIT_ERR_NONE', '// A mount list is atomic only' if s1 else '// The overload with a CommitOption'),
+              between(fs, 'static Result commit_mount_locked(' if s1 else 'enum { COMMIT_ERR_NONE', '// The overload with a CommitOption'),
               between(fs, '// ---------- Path operations', '// file data cache (a global'),
               between(fs, 'HLE_FORCE("_ZN2nn2fs15DeleteDirectoryEPKc"', 'HLE_FORCE("_ZN2nn2fs12GetEntryTypeE')]
     opened = between(fs, '    int w = mode &' if s1 else '    const int w = mode &', '    struct stat st; fstat(fd, &st);')   # OpenFile past its image mounts
@@ -602,3 +630,96 @@ class SaveRootTests:
             with self.subTest(what):
                 found = [x for x in self.each(one, [(what, n, m) for n in range(4, 44, 2) for m in range(1, 20, 2)]) if x[1]]
                 self.assertTrue(found); self.assertEqual([x for x in found if x[2] not in (OLD, last)], [])
+
+    def own(self, what):
+        r = self.run_(what, self.d / what); self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_a_rename_into_a_save_that_is_read_only_is_refused(self): self.own('rename_ro')
+
+    def test_a_save_whose_restore_the_launcher_did_not_finish_is_not_written(self): self.own('restore_left')
+
+    def test_saves_committed_together_are_all_saved_or_none_with_a_failed_write(self): self.own('commit_list')
+
+    def test_a_full_storage_in_a_commit_of_two_saves_leaves_each_one_whole(self):
+        def one(n, k):   # from the n-th change on, k calls find it full
+            s = self.fresh('listfull', n, k); return self.run_('list', s, -1, n, k).returncode, self.run_('looklist', s).returncode
+        found = self.each(one, [(n, k) for n in range(1, 60) for k in (1, 2, 1 << 30)])
+        self.assertLessEqual({x for _, x in found}, {10, 11, 12}, found)
+        self.assertEqual([f for f in found if f[0] == 0 and f[1] != 12], [], 'a success that was none')
+        self.assertIn((1, 10), found); self.assertIn((1, 11), found)
+
+    def test_a_stop_in_a_commit_of_two_saves_leaves_each_one_whole(self):
+        def one(n):
+            s = self.fresh('list', n); return self.run_('list', s, n).returncode, self.run_('looklist', s).returncode
+        found = self.each(one, [(n,) for n in range(1, 80)]); seen = [x for c, x in found if c == 77]
+        self.assertEqual(found[-1], (0, 12), 'the stops cover the whole run')
+        self.assertEqual(set(seen), {10, 11, 12}, seen); self.assertEqual(seen, sorted(seen), 'the first one first, and never old again')
+
+
+def tree(s):
+    """Everything on the storage beside and in a save but the names of its folder: path → bytes (None: a folder) and the attributes the host keeps the guest's names in"""
+    out = {}
+    for p in sorted(s.parent.rglob('*')):
+        attrs = {k: os.getxattr(p, k) for k in os.listxattr(p)} if hasattr(os, 'listxattr') else {}
+        out[p.relative_to(s.parent).as_posix()] = (p.read_bytes() if p.is_file() else None, attrs)
+    return out
+
+
+class OtherVersionTests(SaveRootTests):
+    """The saves of an earlier version and this one's are the same: each reads what the other wrote, also when the other was stopped or found the storage full at any change to the disk"""
+    OLD = None   # its host folder (a checkout of its tag)
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        (cls.d / 'old').mkdir(); cls.new, cls.old = cls.exe, build(Path(cls.OLD), cls.d / 'old')
+
+    def by(self, exe, *a):
+        return subprocess.run([exe, *map(str, a)], capture_output=True).returncode
+
+    def test_the_same_bytes_and_an_old_save_read_unchanged(self):
+        for what, last in (('make', OLD), ('edit', EDIT), ('mixed', MIXED), ('afresh', NEW), ('erase', NONE), ('folders', OLD)):
+            with self.subTest(what):
+                found = []
+                for name, exe in (('old', self.old), ('new', self.new)):
+                    s = self.d / f'bytes_{what}_{name}' / 'save'; s.parent.mkdir()
+                    if what not in ('make', 'folders'): self.assertEqual(self.by(self.old, 'make', s), 0)
+                    self.assertEqual(self.by(exe, what, s), 0); found.append((s, tree(s)))
+                self.assertEqual(found[0][1], found[1][1], 'the two versions write the same')
+                s = found[0][0]; stat = {p: p.stat().st_mtime_ns for p in s.rglob('*')}; saved = {k: v for k, v in found[0][1].items() if k.split('/')[0] == 'save'}
+                self.assertEqual(self.by(self.new, 'open', s), last)
+                self.assertEqual({k: v for k, v in tree(s).items() if k.split('/')[0] == 'save'}, saved)
+                self.assertEqual({p: p.stat().st_mtime_ns for p in s.rglob('*')}, stat, 'opened, not written')
+                self.assertEqual(self.by(self.old, 'open', found[1][0]), last)
+
+    def test_each_finishes_what_the_other_left(self):
+        def one(what, a, b, n, full):
+            s = self.fresh('cross', what, a == self.old, n, full)
+            self.by(a, what, s, *((-1, n) if full else (n,)))
+            return what, n, full, self.by(b, 'look', s)
+        for a, b in ((self.new, self.old), (self.old, self.new)):
+            for what, last in (('edit', EDIT), ('mixed', MIXED), ('afresh', NEW), ('erase', NONE)):
+                with self.subTest(what, writer='new' if a == self.new else 'old'):
+                    found = self.each(one, [(what, a, b, n, full) for n in range(1, 60) for full in (0, 1)])
+                    self.assertEqual([f for f in found if f[3] not in (OLD, last)], []); self.assertEqual({f[3] for f in found}, {OLD, last})
+
+    def test_two_saves_committed_together_are_read_by_the_other(self):
+        def one(n):
+            s = self.fresh('crosslist', n); c = self.by(self.new, 'list', s, n); return c, self.by(self.old, 'looklist', s)
+        found = self.each(one, [(n,) for n in range(1, 80)])
+        self.assertEqual(found[-1], (0, 12)); self.assertEqual({x for _, x in found}, {10, 11, 12}, found)
+
+    def test_a_game_gets_the_answers_it_got(self):
+        """No call of a game whose save can be written is answered otherwise (a list of two saves apart: test_two_saves_committed_together…), and the same ends on the storage"""
+        def one(seed):
+            out = []
+            for name, exe in (('old', self.old), ('new', self.new)):
+                s = self.d / f'play_{seed}_{name}' / 'save'; s.parent.mkdir()
+                r = subprocess.run([exe, 'play', str(s), str(seed)], capture_output=True, text=True); out.append((r.returncode, r.stdout, tree(s)))
+            return seed, out[0] == out[1], out[0][0], out[0][1]
+        found = self.each(one, [(n,) for n in range(1, 81)])
+        self.assertEqual([f[0] for f in found if not f[1] or f[2]], [])
+        said = [l.split() for f in found for l in f[3].splitlines() if l[:2] in ('4 ', '5 ', '6 ', '7 ', '8 ')]
+        for a, b in (('save', 'save'), ('temp', 'save'), ('other', 'save'), ('save', 'temp')):   # renames of each kind were done, not only refused
+            self.assertGreater(sum(l[3] == '0' and l[1].startswith(a) and l[2].startswith(b) for l in said), 20, (a, b))
+        self.assertGreater(sum(f[3].count('\n14 ') for f in found), 500)

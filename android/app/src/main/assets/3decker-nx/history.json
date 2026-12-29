@@ -5838,6 +5838,23 @@
    "area": "partidas"
   },
   {
+   "id": "2.0.4-partidas-switch1-protecciones",
+   "version": "2.0.4",
+   "date": "-",
+   "games": [],
+   "kind": "arreglo",
+   "status": "en prueba",
+   "tier": [
+    "todas"
+   ],
+   "text": {
+    "es": "Switch 1: la partida está mejor protegida. Los juegos que guardan dos partidas a la vez ya las guardan, y un juego no escribe sobre una partida que solo se puede leer ni sobre una cuya restauración quedó a medias. Las partidas de antes se abren igual. En prueba.",
+    "pt": "Switch 1: o save está mais protegido. Os jogos que gravam dois saves ao mesmo tempo agora gravam os dois, e um jogo não grava sobre um save que só pode ser lido nem sobre um cuja restauração ficou pela metade. Os saves de antes abrem do mesmo jeito. Em teste.",
+    "en": "Switch 1: saves are better protected. Games that write two saves at once now get both saved, and a game does not write over a save that can only be read or one whose restore was left halfway. Earlier saves open as before. Being tested."
+   },
+   "area": "partidas"
+  },
+  {
    "id": "2.0.4-partida-importar-incompleta",
    "version": "2.0.4",
    "date": "-",
