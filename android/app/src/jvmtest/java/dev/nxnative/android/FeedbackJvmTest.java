@@ -167,6 +167,15 @@ public final class FeedbackJvmTest {
             java.nio.file.Files.write(log.toPath(), gsb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
             String gOff = Feedback.logExcerpt(log); Feedback.logKinds = allKinds + " steps"; String gOn = Feedback.logExcerpt(log); Feedback.logKinds = allKinds; log.delete();
             System.out.println("logsteps\t" + !allKinds.contains("steps") + " " + !gOff.contains("GPU steps") + " " + (gOff.contains("the device is lost") && gOff.contains("the host exits")) + " " + gOn.contains("NOT DONE"));
+            // 3DECKER-NX: what the GPU was doing at a crash (vka_crashgpu.h) and the second line of a shader the library lacks (nvn_keylook.h): on the phone only, each with its own word; the lines beside them go as before
+            String cg = "[dm] GPU at crash: timeline done 41, queued 45, reserved 46; 4 handed over and not done; no GPU hang declared\n", ms = "[dm] [vk] missing shader 51a93245e2fa265f: pixel, control 2176 bytes at main+0x10, code 640 bytes at 0x7000 (in no module); key made at SetShaders, its bytes now give the same key\n",
+                    old = "[dm] [RED] vk: shader 51a93245e2fa265f (program stage 0) is not in the shader library\n";
+            StringBuilder cgb = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.6\n").append(old).append(ms); for (int i = 0; i < 900; i++) cgb.append("[dm] frame ").append(i).append(" ok\n");
+            cgb.append(old).append(ms).append("[dm] CRASH sig=6 addr=0x1\n[dm] bt: main+0x1\n").append(cg).append("[dm] stack scan sp=0x1: main+0x2\n[dm] thread 0x1\n"); for (int i = 0; i < 700; i++) cgb.append("[dm] waits ").append(i).append('\n'); cgb.append(cg).append(ms);
+            java.nio.file.Files.write(log.toPath(), cgb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String cOff = Feedback.logExcerpt(log); Feedback.logKinds = allKinds + " steps"; String cGpu = Feedback.logExcerpt(log); Feedback.logKinds = allKinds + " shaders"; String cSh = Feedback.logExcerpt(log); Feedback.logKinds = allKinds; log.delete();
+            System.out.println("logcrash\t" + !allKinds.contains("shaders") + " " + !cOff.contains("GPU at crash") + " " + !cOff.contains("missing shader") + " " + (cOff.contains("is not in the shader library") && cOff.contains("stack scan"))
+                    + " " + (cGpu.contains("GPU at crash") && !cGpu.contains("missing shader")) + " " + (cSh.contains("missing shader") && !cSh.contains("GPU at crash")));
             // 3DECKER-NX: which copies a game makes and which OpenGL shader is refused: on the phone unless logKinds has "image"; with it, from the middle of the log too, all inside LOG_NEW
             StringBuilder pic = new StringBuilder("[nxlaunch] build 3decker-nx-2.0.5\n");
             for (int i = 0; i < 100; i++) pic.append("[dm] boot ").append(i).append('\n');
