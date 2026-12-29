@@ -1,0 +1,9 @@
+games	-
+area	app
+kind	nuevo
+status	en prueba
+tier	todas
+es	Los trucos que cambian el código del juego deberían funcionar también en los juegos de Switch 2, como ya funcionan en los de Switch 1. Al apagar uno, el juego vuelve a su código original. Si un truco no se puede aplicar, la app dice por qué. En prueba.
+pt	Os cheats que mudam o código do jogo devem funcionar também nos jogos de Switch 2, como já funcionam nos de Switch 1. Ao desligar um, o jogo volta ao código original. Se um cheat não puder ser aplicado, o app diz por quê. Em teste.
+en	Cheats that change the game's code should now work in Switch 2 games too, as they already do in Switch 1 games. Turning one off gives the game its own code back. If a cheat cannot be applied, the app says why. Being tested.
+source	s2 hle_cheats.c with dm/peanuts/peanuts_cheats.inc (as dm); t_cheats and t_cheats_alias on arm64, synthetic code only, not run on a phone
